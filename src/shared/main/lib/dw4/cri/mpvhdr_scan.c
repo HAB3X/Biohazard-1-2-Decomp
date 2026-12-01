@@ -1,0 +1,281 @@
+// cc: ee-gcc2.96 -O2 -G0
+/* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvhdr.c.
+   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
+   block below gives each one the Outbreak name of its address (a ported function the donor names by
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+#define mpv_DecPicHdr mpvhdec_DecPscSj
+#define mpv_DecSeqHdr mpvhdec_DecShcSj
+#define mpv_ReportError MPVERR_SetCode
+#define mpv_StartLower MPVM2V_DecodePicAtr
+
+#include "dw4/cri/mpv_ob.h" /* Outbreak's layout */
+#include "dw4/cri/mpv.h"
+#include "dw4/cri/mpvbits.h"
+#include "dw4/string.h"
+#include "dw4/cri/cri_adxt.h"
+#include "dw4/cri/sj.h"
+#include "dw4/stdlib.h"
+
+extern char mpv_tag_idcprec[];
+extern char mpv_tag_stccode[];
+
+
+/* "STCCODE" */
+// src: DW4 src/cri/mpvhdr.c MPV_SetUsrSj
+void MPV_SetUsrSj(MpvHn *mpv, int index, SfdSj *sj, M2vUsrDatFn fn, void *obj) {
+    M2vUsrSj *ent = &mpv->bufEnt[index];
+
+    ent->sj = sj;
+    ent->fn = fn;
+    ent->obj = obj;
+}
+
+void MPV_SetPicUsrBuf(MpvHn *mpv, char *buf, int size);
+
+
+// src: DW4 src/cri/mpvhdr.c MPV_GetPicUsr
+void MPV_GetPicUsr(MpvHn *mpv, char **buf, int *len) {
+    M2vPicUsr *usr = &mpv->picusr;
+
+    if (buf != 0) {
+        *buf = usr->buf;
+    }
+    if (len != 0) {
+        *len = usr->len;
+    }
+}
+
+int mpvhdec_GetCodec(MpvHn *mpv, SfdSjChunk *buf);
+int mpvhdec_GetCurDelim(SfdSj *sj);
+int mpvhdec_RecoverSj(MpvHn *mpv, int mask, SfdSj *sj);
+int mpv_DecSeqHdr(MpvHn *mpv, SfdSj *sj);
+int mpvhdec_DecGscSj(MpvHn *mpv, SfdSj *sj);
+int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj);
+int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type);
+int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type);
+
+
+/* Decodes the headers at the head of the stream joint, start code by start code, up to the first slice. */
+// src: DW4 src/cri/mpvhdr.c MPV_DecodePicAtrSj
+int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
+    SfdSjChunk ck;
+    SfdSjChunk head;
+    int type;
+    unsigned int kind; /* Outbreak compares it unsigned */
+    int err;
+
+    if (MPVLIB_CheckHn(mpv) != 0) {
+        return mpv_ReportError(0, 0xFF03020C);
+    }
+    mpv->picusr.len = 0;
+    sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, &ck);
+    sj->vtbl->ungetChunk(sj, 1, &ck);
+    head.data = ck.data;
+    head.len = ck.len;
+    if (mpvhdec_GetCodec(mpv, &head) == 2) {
+        return mpv_StartLower(mpv, sj);
+    }
+    type = 0;
+    for (;;) {
+        err = mpvhdec_RecoverSj(mpv, -1, sj);
+        if (err != 0) {
+            return mpv_ReportError(mpv, err);
+        }
+        kind = mpvhdec_GetCurDelim(sj);
+        if (kind == 0 || (kind & 3) != 0) {
+            break;
+        }
+        switch (kind) {
+        case 64:
+            type = 64;
+            mpv_DecSeqHdr(mpv, sj);
+            break;
+        case 8:
+            type = 8;
+            mpvhdec_DecGscSj(mpv, sj);
+            break;
+        case 4:
+            type = 4;
+            mpv_DecPicHdr(mpv, sj);
+            break;
+        case 16:
+            mpvhdec_DecEscSj(mpv, sj, type);
+            break;
+        case 32:
+            mpvhdec_DecUdscSj(mpv, sj, type);
+            break;
+        }
+    }
+    return 0;
+}
+
+int mpvhdec_GetCurDelim(SfdSj *sj);
+
+int MPV_DecodePicAtr(MpvHn *mpv, SfdSjChunk *buf, int *used);
+
+
+/* Decides once whether the stream is MPEG-1 (1) or MPEG-2 (2): MPEG-2 when the sequence header is
+ * followed by an extension. */
+// src: DW4 src/cri/mpvhdr.c mpvhdec_GetCodec
+int mpvhdec_GetCodec(MpvHn *mpv, SfdSjChunk *buf) {
+    char *p;
+    int kind;
+
+    if (mpv->strmType != 0) {
+        return mpv->strmType;
+    }
+    p = MPV_SearchDelim(buf->data, buf->len, 64);
+    if (p == 0) {
+        return mpv->strmType;
+    }
+    p += 4;
+    p = MPV_SearchDelim(p, buf->len - (p - buf->data), -1);
+    if (p == 0) {
+        return mpv->strmType;
+    }
+    kind = MPV_CheckDelim((unsigned char *)p);
+    if (kind & 0x10) {
+        mpv->strmType = 2;
+    } else if (kind != 0) {
+        mpv->strmType = 1;
+    }
+    return mpv->strmType;
+}
+
+int mpv_DecSeqHdr(MpvHn *mpv, SfdSj *sj);
+
+int mpvhdec_DecGscSj(MpvHn *mpv, SfdSj *sj);
+
+int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj);
+
+int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type);
+
+int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size);
+int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len);
+
+int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type);
+
+
+/* Copies the user data in data[0..len) into the stream joint registered for the current level, calls
+ * that level's callback, and keeps the CRI tags. Returns the tag scan's result, or -1 when the data holds no
+ * complete start-code-terminated block. */
+// src: DW4 src/cri/mpvhdr.c mpvhdec_AnalyUd
+int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len) {
+    int result = 0;
+    MpvUdLevel level = mpv->usrDatLevel;
+    int i;
+    int incomplete;
+    SfdSjChunk ck;
+    SfdSjChunk ck2;
+    SfdSj *sj;
+    int n;
+
+    for (i = 4; i < len - 3; i++) {
+        if (MPV_CheckDelim((unsigned char *)(data + i)) != 0) {
+            break;
+        }
+    }
+    incomplete = -1;
+    if (i != len - 3) {
+        incomplete = 0;
+    }
+    if (level == MPV_UDLVL_SEQ) {
+        result = mpvhdec_DecSeqUdsc(mpv, data, i);
+    }
+    sj = mpv->bufEnt[level].sj;
+    if (sj != 0) {
+        sj->vtbl->getChunk(sj, 0, i, &ck);
+        memcpy(ck.data, data, ck.len);
+        sj->vtbl->putChunk(sj, 1, &ck);
+        if (ck.len < i) {
+            sj->vtbl->getChunk(sj, 0, i - ck.len, &ck2);
+            memcpy(ck2.data, data + ck.len, ck2.len);
+            sj->vtbl->putChunk(sj, 1, &ck2);
+        }
+        if (mpv->bufEnt[level].fn != 0) {
+            mpv->bufEnt[level].fn(mpv->bufEnt[level].obj, level);
+        }
+    }
+    if (level == 3) {
+        if (mpv->picusr.buf != 0) {
+            n = mpv->picusr.size;
+            if (i < n) {
+                n = i;
+            }
+            mpv->picusr.len = n;
+            memcpy(mpv->picusr.buf, data, n);
+        }
+    }
+    if (result != 0) {
+        return result;
+    }
+    return incomplete;
+}
+
+
+/* Reads the CRI tags in user data: "IDCPREC" sets the IDCT precision, "STCCODE" the time code. */
+// src: DW4 src/cri/mpvhdr.c mpv_ScanUsrTags
+int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size) {
+    int n = size - 4;
+    char *base = buf + 4;
+    int i;
+    char *p;
+
+    for (i = 0; i < n; ) {
+        p = base + i;
+        i++;
+        if (strncmp(p, mpv_tag_idcprec, 7) == 0)
+            mpv->idcPrec = atoi(p + 16) != 0 ? 3 : 0;
+        if (strncmp(p, mpv_tag_stccode, 7) == 0) {
+            mpv->stc[0] = atoi(p + 16);
+            mpv->stc[1] = atoi(p + 24);
+            mpv->stc[2] = atoi(p + 32);
+        }
+        if (MPV_CheckDelim((unsigned char *)p) != 0)
+            break;
+    }
+    return 0;
+}
+
+int MPVHDEC_GoNextDelim(char **data, int *remaining, int *offset);
+
+int MPV_GoNextDelimSj(SfdSj *sj);
+
+
+/* Skips to the next start code in mask; a pending skip request drops one picture first. Returns 0, or
+ * -2 / -3 when none is found. */
+// src: DW4 src/cri/mpvhdr.c mpvhdec_RecoverSj
+int mpvhdec_RecoverSj(MpvHn *mpv, int mask, SfdSj *sj) {
+    MpvErrObj *err = &mpv->err;
+    int has = mpv->cond[1];
+    int result;
+    int kind;
+
+    if (mpv->skipReq != 0) {
+        mpv->skipReq = 0;
+        mpv->skipCnt += 1;
+        err->skipReqCnt += 1;
+        if (has == 0) {
+            return -2;
+        }
+        err->skipPicCnt += 1;
+    }
+    result = (has == 0) ? -2 : -3;
+    do {
+        kind = MPV_GoNextDelimSj(sj);
+        if (kind == 0) {
+            break;
+        }
+        if (kind & mask) {
+            result = 0;
+            break;
+        }
+    } while (MPV_MoveChunk(sj, 1, 4) == 4);
+    return result;
+}
+
+int MPV_MoveChunk(SfdSj *sj, int id, int n);
+
+int mpvhdec_ReturnZero1(void);
+
+int mpvhdec_ReturnZero2(void);

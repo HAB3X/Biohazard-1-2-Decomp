@@ -10326,3 +10326,157 @@ flSystemRenderOperation = 0x0023BA8C;
 flACRVIEWPORT = 0x00277220;
 // src: SF3
 ps2slot = 0x00292D60;
+// src: DW4
+ADXB_Create = 0x001245A0; // type:func
+// src: DW4
+ADXB_ExecServer = 0x00125558; // type:func
+// src: DW4
+ADXSJD_Create = 0x0012C718; // type:func
+// src: DW4
+ADXKEY_Init = 0x0012D800; // type:func
+// src: DW4
+ADXKEY_Finish = 0x0012D820; // type:func
+// src: DW4
+ADXSTMF_ExecHndl = 0x001308B8; // type:func
+// src: DW4
+ADXSTM_OpenCvfs = 0x00130D28; // type:func
+// src: DW4
+adxb_obj = 0x001EDED8;
+// src: DW4
+SKG_Finish = 0x00124278; // type:func
+// src: DW4
+ADXB_Init = 0x001244E0; // type:func
+// src: DW4
+ADXB_Finish = 0x00124518; // type:func
+// src: DW4
+MPV_GetBitRate = 0x00159058; // type:func
+// src: DW4
+MPV_GetVbvBufSiz = 0x001590B8; // type:func
+// src: DW4
+MPV_GetLinkFlg = 0x00159180; // type:func
+// src: DW4
+MPV_GetPicUsr = 0x00159238; // type:func
+// src: DW4
+mpvlib_InitHn = 0x0015B288; // type:func
+// src: DW4
+SFCON_WriteTotSmplQue = 0x00167C48; // type:func
+// src: DW4
+SFD_IsHnSize = 0x00169730; // type:func
+// src: DW4
+SFMPS_GetConcatCnt = 0x0016B928; // type:func
+// src: DW4
+sfmpv_SetMpvHd = 0x0016E0A0; // type:func
+// src: DW4
+sfmpv_GetHd = 0x00170098; // type:func
+// src: DW4
+SFMPVP_GetViBufInf = 0x001712C8; // type:func
+// src: DW4
+mpegError = 0x00171558; // type:func
+// src: DW4
+sfmpvps2_ExecIpu = 0x00171660; // type:func
+// src: DW4
+mpegStopDMA = 0x001716E0; // type:func
+// src: DW4
+mpegRestartDMA = 0x00171708; // type:func
+// src: DW4
+SFMPVP_Destroy = 0x00171730; // type:func
+// src: DW4
+sfmpvp_SaveMpvp = 0x001717B8; // type:func
+// src: DW4
+sfmpvp_RestoreMpvp = 0x001717E0; // type:func
+// src: DW4
+sfsee_ExecFinAnaly = 0x00174E60; // type:func
+// src: DW4
+SFTIM_InitTcode = 0x001759D8; // type:func
+// src: DW4
+sftim_ResetVtimeTmr = 0x00175C60; // type:func
+// src: DW4
+dtx_exechndl_cnt = 0x001FE9A8;
+// src: DW4
+mpv_tag_idcprec = 0x00220230;
+// src: DW4
+mpv_tag_stccode = 0x00220238;
+// src: DW4
+E20010703B_MWSFCRE_SetSupplySj = 0x002203F0;
+// src: DW4
+mwPlyAttachPicUsrBuf_short_msg = 0x00220508;
+// src: DW4
+E2053003_not_enough_work_sfx_wk = 0x00220788;
+// src: DW4
+E2053004_not_enough_work_ainfsj_buf = 0x002207B0;
+// src: DW4
+E301271_mwsffrm_DecideFrmType_Invalid_Pstruct = 0x00220948;
+// src: DW4
+E1122615_mwPlyRelCurFrm_inv_hn = 0x002209A8;
+// src: DW4
+E202231_mwPlyGetNumSkipDisp_inv_hn = 0x00220A10;
+// src: DW4
+mwsfd_sfd_version = 0x00220B58;
+// src: DW4
+E011081_mwPlySfdInit_Not_compatible_SFD_Version = 0x00220B60;
+// src: DW4
+sfd_build_str = 0x00253F10;
+// src: DW4
+MPV_SetPicUsrBuf = 0x00159220; // type:func
+// src: DW4
+mpv_BindHnBuffers = 0x0015B068; // type:func
+// src: DW4
+mpv_ResetPicInf = 0x0015B150; // type:func
+// src: DW4
+sfsee_GetInSjReadTot = 0x00174F50; // type:func
+// src: DW4
+sfmpvp_mpeg_errflg = 0x00258620;
+// src: DW4
+sfmpvp_mpeg_errdata = 0x00258628;
+// src: SF3
+utf82unicode = 0x001B52A0; // type:func
+// src: DW4
+E2053005_forgot_free = 0x002207D8;
+// src: DW4
+ADXSTMF_SetupHandleMember = 0x0012FE48; // type:func
+// src: DW4
+mpvlib_InitWork = 0x0015B0A0; // type:func
+// src: DW4
+sfmps_UpdateOther = 0x0016B3C0; // type:func
+// src: DW4
+sfmpv_GetTermDst = 0x0016C178; // type:func
+// src: DW4
+sfply_ChkCrePara = 0x00173290; // type:func
+// src: DW4
+adxstmf_nrml_ofst = 0x001FCE20;
+// src: DW4
+E02080805_ADXT_Destroy_parameter_error = 0x0021CB50;
+// src: DW4
+E02080840_ADXT_SetSvrFreq_parameter_error = 0x0021CE58;
+// src: DW4
+E02080811_ADXT_StartAfs_parameter_error = 0x0021D1F8;
+// src: DW4
+E8101202_ADXT_StartAfs_can_t_open = 0x0021D228;
+// src: DW4
+E02080809_ADXT_StartMem2_parameter_error = 0x0021D280;
+// src: DW4
+E8101207_can_t_create_sj_ADXT_StartMem = 0x0021D2B0;
+// src: DW4
+mpv_version_ptr = 0x00247168;
+// src: DW4
+sfmpv_DetectTcErr = 0x0016D938; // type:func
+// src: DW4
+sfmpv_DoReformTc = 0x0016D9C8; // type:func
+// src: DW4
+UTY_InitTmr = 0x0017E4B8; // type:func
+// src: DW4
+E02080839_ADXT_SetReloadSct_parameter_error = 0x0021CEB8;
+// src: DW4
+mpv_default_cond = 0x00220290;
+// src: DW4
+ADXRNA_SetOutBalance = 0x0012C568; // type:func
+// src: DW4
+E02080825_ADXT_SetOutPan_parameter_error = 0x0021CD08;
+// src: DW4
+E8101208_ADXT_SetOutPan_parameter_error = 0x0021CD38;
+// src: DW4
+E02080870_ADXT_SetOutBalance_parameter_error = 0x0021CD98;
+// src: DW4
+E204161_mwPlyGetHdrInf_NULL_pointer = 0x002207F0;
+// src: DW4
+E204162_mwPlyGetHdrInf_bufsize_error = 0x00220818;

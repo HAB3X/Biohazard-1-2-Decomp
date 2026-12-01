@@ -4,7 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define func_001493A0 func_0012C568
+#define func_001493A0 ADXRNA_SetOutBalance
 #define func_001493A8 ADXRNA_SetOutVol
 #define func_0015D820 func_0013ED78
 

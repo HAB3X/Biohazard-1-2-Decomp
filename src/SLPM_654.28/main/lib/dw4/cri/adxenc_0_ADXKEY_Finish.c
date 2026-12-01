@@ -4,7 +4,6 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define ADXKEY_Finish func_00124278
 #define adxkey_init_cnt skg_init_count
 #include "dw4/string.h"
 #include "dw4/cri/cri_adxt.h"
@@ -130,6 +129,7 @@ int ADXKEY_Init(void);
 
 
 // src: DW4 src/cri/adxenc.c ADXKEY_Finish
+int ADXKEY_Finish(void) __asm__("SKG_Finish");
 int ADXKEY_Finish(void) {
     adxkey_init_cnt -= 1;
     return 0;

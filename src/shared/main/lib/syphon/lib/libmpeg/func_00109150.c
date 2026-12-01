@@ -3,10 +3,10 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define UInt64_Multiply __muldi3
+#define __muldi3 __muldi3
 #define _getPtsDtsFlags _pictureTimeStamp
 #define F(p, o, T) (*(T *)((char *)(p) + (o)))
-extern long UInt64_Multiply(long, long);
+extern long __muldi3(long, long);
 
 // src: SYPHON src/lib/libmpeg/func_00109150.c _getPtsDtsFlags
 void _getPtsDtsFlags(void *m, void *pic, long *pts, long *dts, long *flags) {
@@ -17,7 +17,7 @@ void _getPtsDtsFlags(void *m, void *pic, long *pts, long *dts, long *flags) {
             n = F(m, 0xA0, long);
             f = F(m, 0xA8, int);
             odd = (n & 1) & ((f & 1) & (F(m, 0x90, long) & 1));
-            *pts = base + ((int)(UInt64_Multiply(F(m, 0x90, long), n) >> 1) + odd);
+            *pts = base + ((int)(__muldi3(F(m, 0x90, long), n) >> 1) + odd);
             if ((n & 1) & F(m, 0x90, long))
                 F(m, 0xA8, int) = f + 1;
         } else {

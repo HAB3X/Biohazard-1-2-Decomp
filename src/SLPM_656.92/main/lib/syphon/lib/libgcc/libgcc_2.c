@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
 #define Libc_Atanf atanf
-#define UInt64_Multiply __muldi3
+#define __muldi3 __muldi3
 #define SoftFloat_IntToDouble litodp
 #define SoftFloat_PackDouble __pack_d
 #include "syphon/types.h"
@@ -26,7 +26,7 @@ __inline__ int isinf_(fp_number_type* x);
 __inline__ int iszero_(fp_number_type* x);
 extern fp_number_type D_00499270;
 __inline__ fp_number_type* nan_(void);
-extern unsigned long UInt64_Multiply(unsigned long a, unsigned long b) ;
+extern unsigned long __muldi3(unsigned long a, unsigned long b) ;
 __inline__ fp_number_type* _fpmul_parts(fp_number_type* a, fp_number_type* b, fp_number_type* tmp);
 DFtype SoftFloat_DoubleMultiply(DFtype arg_a, DFtype arg_b);
 

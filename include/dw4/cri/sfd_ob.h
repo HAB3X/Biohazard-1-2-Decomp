@@ -336,10 +336,10 @@ typedef struct SfdCrePrm {
 } SfdCrePrm;
 
 /* A time stamp queued with the data it belongs to. */
-typedef struct SfdItem {
-    long long pos;            /* 0; negative = none */
-    unsigned int addr;        /* 8 */
-    unsigned int size;        /* 12 */
+typedef struct SfdItem {     /* 12 bytes in Outbreak */
+    int pos;                  /* 0; negative = none */
+    unsigned int addr;        /* 4 */
+    unsigned int size;        /* 8 */
 } SfdItem;
 
 /* The time-stamp queue of a ring buffer (SFPTS). */
@@ -449,10 +449,9 @@ typedef struct SfdMpsPrm {
     void *mps;                              /* 0: the MPS demultiplexer */
     int videoBound;                         /* 4: the most video streams a system header announced */
     int audioBound;                         /* 8: the most audio streams a system header announced */
-    int pad12;
-    long long startPts;                     /* 16 */
-    long long firstPts;                     /* 24; LONG_MAX when unset */
-    int nPics;                              /* 32 */
+    int startPts;                           /* 12: one word in Outbreak (SFMPS_Seek) */
+    int pad16;                              /* 16: no first PTS in Outbreak (SFMPS_GetConcatCnt) */
+    int nPics;                              /* 20 */
     int lastVid;                            /* 36: the last video stream id seen; INT_MAX when reset */
     int lastAud;                            /* 40: the last audio stream id seen */
     int firstVid;                           /* 44: the first video stream id seen; -1 when reset */

@@ -6,9 +6,7 @@
    declaration here. */
 #define ADXKEY_CallErrFunc func_0012D7C8
 #define ADXKEY_EntryErrFunc func_0012D7B0
-#define ADXKEY_Finish func_0012D820
 #define ADXKEY_GetDefKey func_0012D9F8
-#define ADXKEY_Init func_0012D800
 #define CRI_MW D_0021CA18
 #define adxkey_err_func D_001FACCC
 #define adxkey_err_obj D_001FACD0

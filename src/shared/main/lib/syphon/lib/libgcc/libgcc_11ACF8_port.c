@@ -249,7 +249,7 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 }
 
 UDItype
-Libgcc_Udivdi3 (UDItype n, UDItype d);
+__udivdi3 (UDItype n, UDItype d);
 
 typedef SItype Wtype;
 typedef USItype UWtype;

@@ -7,7 +7,12 @@ ADXF_LoadPtFromAfsNw  # link: undefined reference to `D_001EF7C0'
 ADXRNA_SetNumChan  # link: undefined reference to `PS2RNA_SetNumChan'
 ADXSJD_GetBlkSmpl  # link: uses a discarded function
 ADXSJD_GetSfreq  # link: uses a discarded function
+ADXSJD_Init  # link: uses a discarded function
 ADXSJD_SetInSj  # link: uses a discarded function
+ADXSJE_ExecServer  # link: first defined here
+ADXSJE_Finish  # link: undefined reference to `ADXKEY_Finish'
+ADXSJE_Init  # link: undefined reference to `ADXKEY_Init'
+ADXSTMF_CreateCvfs  # link: undefined reference to `adxstmf_nrml_num'
 CCnNetMsgBob_CnReadU8  # link: uses a discarded function
 CFT_GetMaxAlpha  # link: uses a discarded function
 CFT_GetVersionStr  # link: undefined reference to `cft_max_alpha'
@@ -25,8 +30,12 @@ M2VERR_Init  # link: uses a discarded function
 M2VERR_SetCode  # link: uses a discarded function
 M2V_Destroy  # link: uses a discarded function
 M2V_SetCond  # link: uses a discarded function
+MPVERR_SetCode  # link: undefined reference to `mpv_CallErrFn'
 MPVLIB_CheckHn  # link: undefined reference to `mpv_cur_hn'
+MWSFD_IsFrmDivField  # link: uses a discarded function
 MWSFLSC_GetStmFname  # link: uses a discarded function
+MWSFSFX_IsFrmCcs  # link: undefined reference to `SFX_GetTypeCcs'
+MWSFSFX_SetColAdj  # link: uses a discarded function
 MWSST_Destroy  # link: uses a discarded function
 McActConChk  # link: undefined reference to `D_00308D74'
 McActInit  # try.py: 17 of 19 instructions differ (9 here)
@@ -197,7 +206,11 @@ log  # link: multiple definition of `log'; build/SLPM_656.92/main/c/src_shared_m
 m2v_GetErrInf  # link: uses a discarded function
 m2v_SetErrFunc  # link: uses a discarded function
 mcsls_check_syncflag  # try.py: 80 of 81 instructions differ (61 here)
+mwPlyGetNumSkipDisp  # link: undefined reference to `E202231_mwPlyGetNumSkipDisp_inv_hn'
+mwPlyGetNumSkipEmptyB  # link: undefined reference to `D_002213F8'
+mwPlyRelCurFrm  # link: undefined reference to `E1122615_mwPlyRelCurFrm_inv_hn'
 mwl_convFrmInfToSFD  # link: uses a discarded function
+mwsffrm_DecideFrmType  # link: undefined reference to `E301271_mwsffrm_DecideFrmType_Invalid_Pstruct'
 mwsfsvr_UnlockEtc  # link: uses a discarded function
 mwsfsvr_VsyncEnd  # link: uses a discarded function
 mwsst_CalcWork  # link: uses a discarded function
@@ -235,8 +248,14 @@ sceSifLoadElfPart  # link: uses a discarded function
 sceSifSearchModuleByName  # link: uses a discarded function
 sceSifUnloadModule  # link: uses a discarded function
 sfadxt_RingAddRead  # link: uses a discarded function
+sfaoap_ChkTermFlg  # link: undefined reference to `func_001779A0'
 sfd_FinishModules  # link: uses a discarded function
+sfhds_GetHd  # link: uses a discarded function
+sfmps_GetHd  # link: uses a discarded function
+sfmps_RingAddRead  # link: uses a discarded function
+sfmpv_RingAddRead  # link: uses a discarded function
 sfvom_ChkPrepFlg  # link: uses a discarded function
+sfvom_ChkTermFlg  # link: undefined reference to `func_001779A0'
 sfxcnv_MakeYuv422ColAdjTbl  # link: uses a discarded function
 sinf  # link: multiple definition of `sinf'; build/SLPM_656.92/main/c/src_shared_main_lib_syphon_lib_libgcc_libgcc
 sqrt  # link: multiple definition of `sqrt'; build/SLPM_656.92/main/c/src_shared_main_lib_syphon_lib_libgcc_libgcc

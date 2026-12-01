@@ -40,8 +40,7 @@ typedef struct MwsfdWork {
     char pad92[8];
     int errCode;                   /* 100: the last error code, MWSFLIB_SetErrCode */
     MwsfdPly ply[MWSFD_NPLY];      /* 104 */
-    void *idleObj;                 /* not where DW4 has it (84) */
-} MwsfdWork;
+} MwsfdWork;                       /* 4328 bytes in Outbreak: no idle hook object */
 
 
 /* The three planes of a YCC frame: their addresses and strides. */

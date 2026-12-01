@@ -5,8 +5,8 @@
    Everything else of the file is a
    declaration here. */
 #define __clz_tab D_00219E20
-#define UInt64_Multiply __muldi3
-#define Libgcc_Divdi3 __divdi3
+#define __muldi3 __muldi3
+#define __divdi3 __divdi3
 
 typedef int SItype;
 typedef unsigned int USItype;
@@ -20,8 +20,8 @@ typedef union { struct DIstruct s; DItype ll; } DIunion;
   ({DIunion __w; umul_ppmm (__w.s.high, __w.s.low, u, v); __w.ll; })
 
 
-// src: SYPHON src/lib/libgcc/libgcc_119F58.c UInt64_Multiply
-DItype UInt64_Multiply(DItype u, DItype v) {
+// src: SYPHON src/lib/libgcc/libgcc_119F58.c __muldi3
+DItype __muldi3(DItype u, DItype v) {
     DIunion w;
     DIunion uu, vv;
 
@@ -271,9 +271,9 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 }
 
 
-// src: SYPHON src/lib/libgcc/libgcc_119F58.c Libgcc_Divdi3
+// src: SYPHON src/lib/libgcc/libgcc_119F58.c __divdi3
 DItype
-Libgcc_Divdi3 (DItype u, DItype v) {
+__divdi3 (DItype u, DItype v) {
   word_type c = 0;
   DIunion uu, vv;
   DItype w;

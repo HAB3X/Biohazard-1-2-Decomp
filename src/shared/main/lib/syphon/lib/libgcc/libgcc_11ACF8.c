@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define __clz_tab D_0021A020
-#define Libgcc_Udivdi3 __udivdi3
+#define __udivdi3 __udivdi3
 
 typedef unsigned char UQItype;
 typedef int SItype;
@@ -251,9 +251,9 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 }
 
 
-// src: SYPHON src/lib/libgcc/libgcc_11ACF8.c Libgcc_Udivdi3
+// src: SYPHON src/lib/libgcc/libgcc_11ACF8.c __udivdi3
 UDItype
-Libgcc_Udivdi3 (UDItype n, UDItype d) {
+__udivdi3 (UDItype n, UDItype d) {
   return __udivmoddi4 (n, d, (UDItype *) 0);
 }
 

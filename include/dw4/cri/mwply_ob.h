@@ -1,7 +1,5 @@
 /* The MWSFD player handle (MWPLY) as Outbreak's older Sofdec lays it out: 168 bytes shorter than DW4's
- * (dw4/cri/mwply.h). The members Outbreak's code shows it doesn't have where DW4's has them (compoSet, logWrite,
- * the picture log) are kept at the end, so every DW4 function still compiles; the offsets come from Outbreak's
- * code. It uses mwply.h's include guard: a file includes it first, and mwply.h then adds nothing. */
+ * (dw4/cri/mwply.h): it has no compoSet, logWrite or picture log; the offsets come from Outbreak's code. It uses mwply.h's include guard: a file includes it first, and mwply.h then adds nothing. */
 #ifndef DW4_CRI_MWPLY_H
 #define DW4_CRI_MWPLY_H
 
@@ -50,13 +48,10 @@ typedef struct MwsfdHdrInf {
     int width;
     int height;
     int rate;
-    int frmnum;      /* 20: total video frames (mwsffrm_AnalyTotalFrm), -1 when no header parses */
-    int compoMode;   /* 24: mwply_GetPicCompoMode */
-    int muxKind2;    /* 28: mwply_GetMuxKind2 */
-    int muxKind1;    /* 32: mwply_GetMuxKind1 */
-    int audioFreq;   /* 36 */
-    int audioNch;    /* 40: audio channels */
-} MwsfdHdrInf;
+    int audioFreq;   /* 20 */
+    int audioNch;    /* 24: audio channels */
+    int frmnum;      /* 28: total video frames (MWSFFRM_AnalyTotalFrmNum) */
+} MwsfdHdrInf;       /* 32 bytes in Outbreak: no composition or mux kinds */
 
 /* the player's own allocation pool */
 typedef struct MwsfdMemPool {
@@ -240,10 +235,7 @@ struct MwsfdPly {
     MwsfdSst sst;                   /* 660: the SST input */
     char pad684[8];
     int rsv;                        /* 524: cleared by mwSfdStopDec, read nowhere */
-    /* not where DW4 has them (Outbreak's code doesn't show where, or whether, it has them) */
-    int compoSet;
-    int logWrite;
-    MwsfdPicLog log[8];
+    /* Outbreak's handle ends here (528 bytes): it has no compoSet, logWrite or picture log */
 };
 
 #endif

@@ -1,13 +1,12 @@
-/* (Outbreak's layout, from dw4/cri/sfdply.h with sfd_ob.h's types; offsets from Outbreak's code. Members DW4
- * has where Outbreak's code shows nothing, or something else, are kept at the end of the handle so DW4's C
- * still compiles. It uses sfdply.h's include guard.)
+/* (Outbreak's layout, from dw4/cri/sfdply.h with sfd_ob.h's and sfmpv_ob.h's types; offsets from Outbreak's
+ * code. It uses sfdply.h's include guard.)
  * The SFD handle (SFD_Create): the one object every SFD file reads, with the seek record it is given. */
 #ifndef DW4_CRI_SFDPLY_H
 #define DW4_CRI_SFDPLY_H
 
 #include "dw4/cri/sj.h"
 #include "dw4/cri/sfd_ob.h"
-#include "dw4/cri/sfmpv.h"
+#include "dw4/cri/sfmpv_ob.h"
 
 typedef struct SfdPly SfdPly;
 
@@ -102,23 +101,19 @@ struct SfdPly {                   /* 11136 bytes in Outbreak */
     int cond2[SFD_COND_NUM];     /* 2864: the conditions a reset restores */
     SfdTim tim;                  /* 3264 */
     SfdBufEnt buf[8];            /* 4416 */
-    char vfrmOb[16][92];         /* 5344: the frames (Outbreak's are 92 bytes; DW4's vfrm is at the end) */
+    SfdVfrm vfrm[16];            /* 5344 */
     SfdTrnSlot trn[9];           /* 6816 */
-    char pad7428[4];
-    SfdMpsPrm mps;               /* 7432 */
-    char pad7784[176];
-    char mpvOb[2704];            /* 7960: Outbreak's MPV work (DW4's mpv is at the end) */
-    SfdAdxCtx adxt;              /* 10664 */
-    char pad10744[100];
+    SfdMpsPrm mps;               /* 7428: SFMPS_Create */
+    char pad7764[172];           /* the system stream work is 336 bytes in Outbreak */
+    SfdMpv mpv;                  /* 7936: SFMPV_Create */
+    SfdAdxCtx adxt;              /* 10672: func_001654B8 (SFADXT_Create) */
+    char pad10752[92];
     SfdAoap aoap;                /* 10844 */
     char pad10868[4];
     SfainfList uo;               /* 10872 */
     char pad10924[4];
     SfdRecSlot see;              /* 10928 */
     SfdTmrInf tmr;               /* 10944 */
-    /* DW4's members whose place in Outbreak's handle its code doesn't show */
-    SfdVfrm vfrm[16];
-    SfdMpv mpv;
 };
 
 #endif
