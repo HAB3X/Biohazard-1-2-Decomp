@@ -77,9 +77,11 @@ SUD_Init  # link: uses a discarded function
 SetFilterMode  # link: undefined reference to `D_003065A4'
 _ErrMessage  # link: undefined reference to `D_0021FDB8'
 _close_r  # link: uses a discarded function
+_copyAddRefImage  # link: undefined reference to `D_00143CB0'
 _doMC  # link: undefined reference to `func_00143C68'
 _fs_version  # link: undefined reference to `D_001EC2A0'
 _lf_version  # link: undefined reference to `D_001EC2A0'
+_lseek_r  # link: uses a discarded function
 _pictureData  # link: uses a discarded function
 _sceCd_ncmd_prechk  # link: undefined reference to `D_00219198'
 _sceCd_scmd_prechk  # link: undefined reference to `scmd_sema_keep_cmd'

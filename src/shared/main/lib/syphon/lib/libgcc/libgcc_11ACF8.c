@@ -5,6 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define __clz_tab D_0021A020
+#define Libgcc_Udivdi3 __udivdi3
 
 typedef unsigned char UQItype;
 typedef int SItype;

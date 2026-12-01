@@ -5,6 +5,8 @@
    Everything else of the file is a
    declaration here. */
 #define __clz_tab D_00219E20
+#define UInt64_Multiply __muldi3
+#define Libgcc_Divdi3 __divdi3
 
 typedef int SItype;
 typedef unsigned int USItype;

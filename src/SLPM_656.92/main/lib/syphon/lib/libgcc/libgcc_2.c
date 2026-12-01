@@ -4,6 +4,7 @@
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
 #define Libc_Atanf atanf
+#define UInt64_Multiply __muldi3
 #define SoftFloat_IntToDouble litodp
 #define SoftFloat_PackDouble __pack_d
 #include "syphon/types.h"

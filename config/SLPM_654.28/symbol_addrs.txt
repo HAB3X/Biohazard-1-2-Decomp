@@ -1753,13 +1753,13 @@ _write_r = 0x0010F670; // type:func
 // src: MH1-SYM 0x001A6960
 __swsetup = 0x0010F6D0; // type:func
 // src: MH1-SYM 0x001A6A70
-UInt64_Multiply = 0x0010F7E0; // type:func
+__muldi3 = 0x0010F7E0; // type:func
 // src: MH1-SYM 0x001A6AE8
-Libgcc_Divdi3 = 0x0010F858; // type:func
+__divdi3 = 0x0010F858; // type:func
 // src: MH1-SYM 0x001A7180
 __moddi3 = 0x0010FEF0; // type:func
 // src: MH1-SYM 0x001A7810
-Libgcc_Udivdi3 = 0x00110580; // type:func
+__udivdi3 = 0x00110580; // type:func
 // src: MH1-SYM 0x001A7D90
 __umoddi3 = 0x00110B00; // type:func
 // src: MH1-SYM 0x001A82F8
