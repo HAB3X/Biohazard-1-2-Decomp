@@ -1,0 +1,49 @@
+{
+  "f1": {
+    "elf": "SLPM_654.28",
+    "serial": "SLPM-65428",
+    "title": "Biohazard Outbreak (Japan)",
+    "system_cnf_ver": "1.04",
+    "compiler": {"cc": "mwcps2-3.0b52-030722", "flags": "-O3 -str readonly", "note": "-str readonly: string literals go in the function's .rodata, before its jump tables. 3.0b38/b50/b52 with -O3, -O3,s or -O4,s all match so far; b52 is what Capcom used for DMC3 (docs/COMPILER.md)"},
+    "overlays": {
+      "submain": "PROG/SUBMAIN.BIN",
+      "demo": "PROG/DEMO.BIN",
+      "game": "PROG/GAME.BIN",
+      "netwk": "PROG/NETWK.BIN",
+      "netdnas": "PROG/NETDNAS.BIN",
+      "nethttp": "PROG/NETHTTP.BIN",
+      "single": "PROG/SINGLE.BIN",
+      "netaq": "PROG/NETAQ.BIN"
+    },
+    "english": {
+      "patch": "REfan988 & Silent Hell, github.com/SilentHeII/Outbreak-Translation v2.1, 'File 1.xdelta'",
+      "changed": ["SLPM_654.28", "PROG/DEMO.BIN", "PROG/GAME.BIN", "PROG/NETWK.BIN"]
+    },
+    "obsrv": {"lobby_port": 8300, "game_port": 8690, "kddi_title_dir": "00000002"},
+    "notes": "The online server pushes a 0x7AA0-byte v1.01 code patch (see docs/NETWORK.md)."
+  },
+  "f2": {
+    "elf": "SLPM_656.92",
+    "serial": "SLPM-65692",
+    "title": "Biohazard Outbreak File 2 (Japan)",
+    "system_cnf_ver": "1.03",
+    "compiler": {"cc": "mwcps2-3.0b52-030722", "flags": "-O3 -str readonly", "note": "tested 2026-12-01: File 1's matching C on 134 File 2 twins (tools in the hab3x workspace: f2_from_f1.py) matches 71 with 3.0b38, b50 and b52 alike and only 19-26 with every 3.0.1 build (b74-b103), so File 2 is the 3.0 line like File 1; the others differ in struct offsets (File 2's structs are larger), not the compiler"},
+    "overlays": {
+      "submain": "BIN/0.DAT",
+      "demo": "BIN/1.DAT",
+      "game": "BIN/2.DAT",
+      "netwk": "BIN/3.DAT",
+      "netdnas": "BIN/4.DAT",
+      "nethttp": "BIN/5.DAT",
+      "insdnas": "BIN/6.DAT",
+      "single": "BIN/8.DAT",
+      "netaq": "BIN/9.DAT"
+    },
+    "english": {
+      "patch": "REfan988 & Silent Hell, github.com/SilentHeII/Outbreak-Translation v2.1, 'File 2.xdelta'",
+      "changed": ["SLPM_656.92", "BIN/1.DAT", "BIN/2.DAT", "BIN/3.DAT"]
+    },
+    "obsrv": {"lobby_port": 8200, "game_port": 8590, "kddi_title_dir": "00000010"},
+    "notes": ""
+  }
+}

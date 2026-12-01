@@ -1,0 +1,24 @@
+/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/lobby/b/lb_bz23.c.
+   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
+   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+   Everything else of MH1's file is
+   a declaration here. */
+#define ConnectLbsId D_008B8EE0
+#define LbsTryedWork D_008B8F00
+#define lbs_tryed_ctr D_0023C1E0
+#include "mh1/lobby_f.h"
+extern u8 lbs_tryed_ctr;
+extern char LbsTryedWork[];
+extern char ConnectLbsId[];
+
+
+// src: MH1 0x005B5D70
+void cnLbc_Set_NgServerId(void) {
+    u8 temp_a0;
+
+    temp_a0 = lbs_tryed_ctr;
+    if (temp_a0 < MH2V(0xA, 0x28)) {
+        memcpy((u8 *)&LbsTryedWork + (temp_a0 * 0x14), &ConnectLbsId, 0x14);
+        lbs_tryed_ctr = (u8) (lbs_tryed_ctr + 1);
+    }
+}

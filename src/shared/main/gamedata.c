@@ -1,0 +1,602 @@
+#include "common.h"
+#include "game.h"
+#include "options.h"
+
+/* The game's object pools: cleared for each game. Names are what they hold so far. */
+
+void *memset(void *dst, s32 c, u32 n);
+
+extern s32 D_0053AA10[0x2BC];
+extern s32 D_0053A910[0x40];
+
+void func_001B0090(void) {
+    s32 *p = D_0053AA10;
+    s32 i;
+
+    for (i = 0; i < 0x2BC; i++) {
+        *p++ = -1;
+    }
+}
+
+void func_001B0160(void) {
+    s32 *p = D_0053A910;
+    s32 i;
+
+    for (i = 0; i < 0x40; i++) {
+        *p++ = -1;
+    }
+}
+
+void func_001B11C0(void *p) {
+    memset(p, 0, 0xC84);
+}
+
+void func_001B11D0(void *p) {
+    memset(p, 0, 0x1F44);
+}
+
+void func_001B11E0(void *p) {
+    memset(p, 0, 0x3EC);
+}
+
+extern u8 D_004BBA40[0x1F44];
+extern u8 D_004B9AF0[0x1F44];
+extern u8 D_004B7BA0[0x1F44];
+extern u8 D_004A8180[8][0x1F44];
+extern u8 D_004948D0[10][0x1F44];
+extern u8 D_0048FDB0[6][0xC84];
+extern u8 D_0048E620[6][0x3EC];
+extern u8 D_0048C030[0x3E];
+
+void func_001B11F0(void) {
+    s32 i;
+
+    func_001B11D0(D_004BBA40);
+    func_001B11D0(D_004B9AF0);
+    func_001B11D0(D_004B7BA0);
+    for (i = 0; i < 8; i++) {
+        func_001B11D0(D_004A8180[i]);
+    }
+    for (i = 0; i < 10; i++) {
+        func_001B11D0(D_004948D0[i]);
+    }
+    for (i = 0; i < 6; i++) {
+        func_001B11C0(D_0048FDB0[i]);
+    }
+    for (i = 0; i < 6; i++) {
+        func_001B11E0(D_0048E620[i]);
+    }
+    for (i = 0x3D; i >= 0; i--) {
+        D_0048C030[i] = 0xFF;
+    }
+}
+
+/* 0x480 blocks of 0x190 bytes, handed out from a stack of pointers. */
+extern u8 D_004CA110[0x480][0x190];
+extern u8 *D_004BEEF0[];        /* the stack's end (it grows down) */
+extern u8 **D_0023BE20;         /* top */
+extern s16 D_0023BE24;          /* free */
+
+void func_001B0230(void) {
+    u8 *p;
+    s16 i;
+
+    memset(D_004CA110, 0, sizeof(D_004CA110));
+    p = D_004CA110[0x47F];
+    D_0023BE20 = D_004BEEF0;
+    for (i = 0; i < 0x480; i++) {
+        *--D_0023BE20 = p;
+        p -= 0x190;
+    }
+    D_0023BE24 = 0x480;
+}
+
+/* A free 0x190-byte block from the stack (NULL: none left). */
+u8 *func_001B0330(void) {
+    u8 *p;
+
+    if (D_0023BE24 == 0) {
+        return NULL;
+    }
+    p = *D_0023BE20;
+    *D_0023BE20 = NULL;
+    D_0023BE20++;
+    D_0023BE24--;
+    return p;
+}
+
+extern u8 D_004BDA90[0x258];
+
+void func_001B02B0(void) {
+    s16 i;
+
+    for (i = 0; i < 0x258; i++) {
+        memset((u8 *)D_004BEEF0 + i * 0x4C, 0, 0x4C);
+        D_004BDA90[i] = 0;
+    }
+}
+
+/* A free material id (0 if none). */
+// src: PAL-SERVER 0x001A9D30 GUESS (confidence: high)
+u16 slot_alloc_bitmap600(void) {
+    u16 i;
+
+    for (i = 0; i < 0x258; i++) {
+        if (D_004BDA90[i] == 0) {
+            D_004BDA90[i] = 1;
+            return i;
+        }
+    }
+    return 0;
+}
+
+extern u8 D_0048AC10[0x1254];
+
+void func_001AE6D0(void) {
+    memset(&D_0048BF60, 0, sizeof(D_0048BF60));
+    memset(D_0048AC10, 0, sizeof(D_0048AC10));
+}
+
+/* Left empty in the release (it took arguments). */
+void func_001B69A0(void) {
+}
+
+void func_001AE7F0(void) {
+    D_00306590.unkD = 1;
+}
+
+/* Left empty in the release. */
+void func_001CF590(void) {
+}
+
+extern s16 D_0048B9BC[];
+extern s16 D_0048B9BE[];
+extern u8 D_0048B9C0[];
+extern u8 D_0048A810[0x400];
+
+void func_001B1DE0(void) {
+    D_0048B9BC[0] = 0;
+    D_0048B9BE[0] = 0;
+    memset(D_0048B9C0, 0, 4);
+    memset(D_0048A810, 0xFF, sizeof(D_0048A810));
+}
+
+/* Freeing a model. */
+#include "model.h"
+
+extern s32 D_0053AA10[0x2BC];   /* packet groups in use (-1: free) */
+extern s32 D_0053A910[0x40];    /* memory handles in use (-1: free) */
+extern s32 D_004BDCF0[0x480];   /* blocks that aren't the pool's */
+
+/* Note a packet group as in use (in the first free entry). */
+// src: PAL-SERVER 0x001A99C0 GUESS (confidence: high)
+void handle_table700_add(s32 group) {
+    s32 *p = D_0053AA10;
+    s32 i;
+
+    for (i = 0; i < 0x2BC; i++, p++) {
+        if (*p == -1) {
+            *p = group;
+            return;
+        }
+    }
+}
+
+void func_001B0120(s32 group) {
+    s32 *p = D_0053AA10;
+    s32 i;
+
+    for (i = 0; i < 0x2BC; i++, p++) {
+        if (*p == group) {
+            *p = -1;
+        }
+    }
+}
+
+/* Note a memory handle as in use (in the first free entry). */
+// src: PAL-SERVER 0x001A9A90 GUESS (confidence: high)
+void handle_table64_add(s32 handle) {
+    s32 *p = D_0053A910;
+    s32 i;
+
+    for (i = 0; i < 0x40; i++, p++) {
+        if (*p == -1) {
+            *p = handle;
+            return;
+        }
+    }
+}
+
+// src: PAL-SERVER 0x001A9AE0 GUESS (confidence: high)
+void handle_table64_remove(s32 handle) {
+    s32 *p = D_0053A910;
+    s32 i;
+
+    for (i = 0; i < 0x40; i++, p++) {
+        if (*p == handle) {
+            *p = -1;
+        }
+    }
+}
+
+static s32 func_001B0370(u8 *block) {
+    s32 *p = D_004BDCF0;
+    s32 i;
+
+    for (i = 0; i < 0x480; i++, p++) {
+        if (*p == (s32)block) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Gives a block back to the pool. */
+void func_001B03B0(u8 *block) {
+    if (func_001B0370(block) != 1) {
+        D_0023BE24++;
+        *--D_0023BE20 = block;
+        memset(block, 0, 0x190);
+    }
+}
+
+void func_001B0A70(Slot1468 *m) {
+    u32 *p;
+    s32 i;
+    u32 *q;
+    s32 k;
+
+    for (i = 0, p = m->unk0; i < m->nblocks; i++, p++) {
+        func_001B03B0((u8 *)*p);
+        *p = 0;
+    }
+    m->unk0 = NULL;
+    q = m->unk4;
+    if (q != NULL && m->unk81C != 1) {
+        for (k = 0; k < m->nblocks; k++, q++) {
+            if (*q != 0) {
+                func_001B03B0((u8 *)*q);
+            }
+            *q = 0;
+        }
+    }
+    m->unk4 = NULL;
+    m->nblocks = 0;
+}
+
+void func_001B0B30(Slot1468 *m) {
+    s32 i;
+
+    for (i = 0; i < m->nids; i++) {
+        D_004BDA90[m->ids[i]] = 0;
+        memset((u8 *)D_004BEEF0 + m->ids[i] * 0x4C, 0, 0x4C);
+        m->ids[i] = 0;
+    }
+    m->nids = 0;
+}
+
+
+void func_001B1BF0(u8 *buf) {
+    GameWork *w = &D_0029B140;
+    s32 i;
+
+    for (i = 0; i < 100; i++) {
+        if (w->bufs[i] == buf) {
+            break;
+        }
+    }
+    if (i != 100) {
+        if (w->counts[i] != 0) {
+            memset(w->bufs[i], 0, w->counts[i] * 0x98);
+            w->owner[i] = 0;
+        }
+    }
+}
+
+s32 func_0018BF70(u32 n);
+s32 flReleaseInitMotionSetHandle(s32 handle);
+
+void func_001B0450(Slot1468 *m) {
+    s32 i;
+    s32 g;
+    s32 off;
+
+    if (m->buf == NULL) {
+        return;
+    }
+    for (i = 0; i < m->nparts; i++) {
+        off = i * 0x98;
+        g = *(s32 *)(m->buf + off);
+        if (g != -1 && g != 0) {
+            func_0018BF70(g);
+            func_001B0120(*(s32 *)(m->buf + off));
+            *(s32 *)(m->buf + off) = 0;
+        }
+    }
+    func_001B0B30(m);
+    func_001B0A70(m);
+    if (m->unk80C != 0) {
+        flReleaseInitMotionSetHandle(m->unk80C);
+        handle_table64_remove(m->unk80C);
+        m->unk80C = 0;
+    }
+    func_001B1BF0(m->buf);
+    m->buf = NULL;
+    m->nparts = 0;
+}
+
+void func_001B08C0(Slot1468 *m) {
+    s32 i;
+    s32 g;
+    s32 off;
+
+    if (m->buf == NULL) {
+        return;
+    }
+    for (i = 0; i < m->nparts; i++) {
+        off = i * 0x98;
+        g = *(s32 *)(m->buf + off);
+        if (g != -1 && g != 0) {
+            func_0018BF70(g);
+            func_001B0120(*(s32 *)(m->buf + off));
+            *(s32 *)(m->buf + off) = 0;
+        }
+    }
+    func_001B0B30(m);
+    func_001B1BF0(m->buf);
+    m->buf = NULL;
+    m->nparts = 0;
+}
+
+/* What a character holds: frees its model when there's one. */
+void func_001B1320(s8 *held) {
+    if (*held != 0) {
+        func_001B08C0((Slot1468 *)(held + 4));
+    }
+    *held = 0;
+}
+
+/* Motion sets: per character D_004A8180[8], the player's D_004B9AF0 and the shared D_004B7BA0. */
+#include "motion.h"
+
+s32 flReleaseMotionSetHandle(s32 handle);
+
+/* Frees anims first..first+n-1. */
+void func_001B0BE0(u16 *anims, s32 first, s32 n) {
+    s32 end = first + n;
+
+    for (; first < end; first++) {
+        if (anims[first] != 0) {
+            flReleaseMotionSetHandle(anims[first]);
+            anims[first] = 0;
+        }
+    }
+}
+
+/* A motion set (0x1F44 bytes), let go: its 2000 anims freed and its table cleared. */
+void func_001B0C60(u8 *set) {
+    func_001B0BE0((u16 *)(set + 4), 0, 2000);
+    memset(set + 0xFA4, 0, 0xFA0);
+    set[1] = 0;
+    set[0] = 0;
+}
+
+// src: PAL-SERVER 0x001AA580 GUESS (confidence: high)
+void zero_init_block_0x640(u16 *anims) {
+    func_001B0BE0(anims, 0, 0x640);
+}
+
+extern MotionRange D_00216910[];
+
+void func_001B0CC0(MotionSet *set, u8 mode) {
+    memset(&set->index[D_00216910[mode].index], 0, D_00216910[mode].nindex * 2);
+    func_001B0BE0(set->anims, D_00216910[mode].anim, D_00216910[mode].nanim);
+}
+
+void func_001B0D50(u8 mode) {
+    MotionSet *set;
+    s32 i;
+
+    func_001B0CC0((MotionSet *)D_004B9AF0, mode);
+    func_001B0CC0((MotionSet *)D_004B7BA0, mode);
+    for (i = 0; i < 8; i++) {
+        set = (MotionSet *)D_004A8180[i];
+        func_001B0CC0(set, mode);
+        if (mode == 1) {
+            func_001B0CC0(set, 0);
+        }
+    }
+}
+
+void func_001B0E90(void) {
+    func_001B0D50(0);
+    D_0048BF60.unk3F = 0;
+}
+
+void func_001B0EC0(void) {
+    func_001B0D50(1);
+    func_001B0D50(2);
+}
+
+s32 plAMOGetMaterialNum(void *p);
+void *tlv_entryA_payload_ptr(void *p, u32 n);
+void *plAMOGetTextureData(void *p, u32 n);
+s32 func_001D0460(s32 n);
+s32 rescache_lookup_current(s32 id);
+s32 rescache_lookup_by_index_array(s16 *tex, s32 n);
+
+/* The model's materials, each given a material id; their textures by the model's own texture list
+   (tex) or by number from the texture base (D_0023A0C4), else texture 0xFF0. */
+// src: PAL-SERVER 0x001D1740 GUESS (confidence: high)
+void load_character_stat_table(Slot1468 *m, void *model, s16 *tex) {
+    FileMaterial *fm;
+    Material *mt;
+    u16 *id;
+    s32 i;
+
+    m->nids = plAMOGetMaterialNum(model);
+    for (i = 0; i < m->nids; i++) {
+        fm = tlv_entryA_payload_ptr(model, i);
+        id = &m->ids[i];
+        *id = slot_alloc_bitmap600();
+        mt = (Material *)((u8 *)D_004BEEF0 + *id * 0x4C);
+        if (fm->textured != 0) {
+            s32 n = *(s32 *)plAMOGetTextureData(model, fm->tex);
+
+            if (tex == NULL) {
+                mt->tex = func_001D0460(n);
+                if (mt->tex == 0) {
+                    mt->tex = rescache_lookup_current(0xFF0);
+                }
+            } else {
+                mt->tex = rescache_lookup_by_index_array(tex, n);
+            }
+            mt->col2[0] = fm->col2[0];
+            mt->col2[1] = fm->col2[1];
+            mt->col2[2] = fm->col2[2];
+            mt->col2[3] = fm->col2[3];
+            mt->col1[0] = fm->col1[0];
+            mt->col1[1] = fm->col1[1];
+            mt->col1[2] = fm->col1[2];
+            mt->col1[3] = fm->col1[3];
+            mt->col3[0] = fm->col3[0];
+            mt->col3[1] = fm->col3[1];
+            mt->col3[2] = fm->col3[2];
+            mt->col3[3] = fm->col3[3];
+            mt->unk34[3] = 0;
+            mt->unk34[2] = 0;
+            mt->unk34[1] = 0;
+            mt->unk34[0] = 0;
+            mt->power = fm->power;
+        } else {
+            mt->col2[0] = fm->col2[0];
+            mt->col2[1] = fm->col2[1];
+            mt->col2[2] = fm->col2[2];
+            mt->col2[3] = fm->col2[3];
+            mt->col1[0] = fm->col1[0];
+            mt->col1[1] = fm->col1[1];
+            mt->col1[2] = fm->col1[2];
+            mt->col1[3] = fm->col1[3];
+            mt->col3[0] = fm->col3[0];
+            mt->col3[1] = fm->col3[1];
+            mt->col3[2] = fm->col3[2];
+            mt->col3[3] = fm->col3[3];
+            mt->unk34[3] = 0;
+            mt->unk34[2] = 0;
+            mt->unk34[1] = 0;
+            mt->unk34[0] = 0;
+            mt->power = fm->power;
+            mt->tex = 0;
+        }
+    }
+}
+
+extern u32 D_00218E30[];        /* packet layouts, by mode */
+s32 plAMOGetModelNum(void *p);
+s32 plAMOGetMaterialListNum(void *p, u32 n);
+s32 plAMOGetMaterialList(void *p, u32 n, s32 *out);
+s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n);
+s32 resource_entry_lookup_typed(void *out, void *p, u32 n);
+s32 ModelFile_GetPartList(s16 *out, void *p, u32 n);
+s32 func_00189790(void *mesh, u32 layout);
+void handle_table700_add(s32 group);
+void func_001D5B40(u32 *b, ModelPart *part);
+s32 flGetFrame(u32 *mark);
+void flReleaseFrame(u32 *mark);
+void flSetRenderState(s32 cmd, u32 arg);
+
+/* The model's parts: their materials (state commands 0x3A on), lighting blocks and packets. */
+void load_room_object_table(Slot1468 *m, void *model, u8 mode);
+#ifdef NON_MATCHING   /* one addu's operand order (the part's address in the material loop) */
+// src: PAL-SERVER 0x001D1960 GUESS (confidence: high)
+void load_room_object_table(Slot1468 *m, void *model, u8 mode) {
+    u32 mark[2];
+    u8 mesh[0x28];
+    u32 light[0x14];
+    s32 i;
+    s32 j;
+    u32 *layout;
+    s32 off;
+
+    m->nparts = plAMOGetModelNum(model);
+    layout = &D_00218E30[mode];
+    for (i = 0; i < m->nparts; i++) {
+        off = i * sizeof(ModelPart);
+        ((ModelPart *)(m->buf + off))->nmats = plAMOGetMaterialListNum(model, i);
+        plAMOGetMaterialList(model, i, ((ModelPart *)(m->buf + off))->mats);
+        for (j = 0; j < ((ModelPart *)(m->buf + off))->nmats; j++) {
+            flSetRenderState((j + 0x3A) & 0xFF,
+                          (u32)((u8 *)D_004BEEF0 + m->ids[((ModelPart *)(m->buf + off))->mats[j]] * 0x4C));
+        }
+        if (plAMOGetModelAttribute(light, model, i) >= 0) {
+            func_001D5B40(light, (ModelPart *)(m->buf + off));
+            ((ModelPart *)(m->buf + off))->lit = 1;
+        } else {
+            ((ModelPart *)(m->buf + off))->lit = 0;
+        }
+        flGetFrame(mark);
+        if (resource_entry_lookup_typed(mesh, model, i) != 0) {
+            ((ModelPart *)(m->buf + off))->group = func_00189790(mesh, *layout);
+            if (((ModelPart *)(m->buf + off))->group != 0) {
+                handle_table700_add(((ModelPart *)(m->buf + off))->group);
+            }
+        } else {
+            ((ModelPart *)(m->buf + off))->group = -1;
+        }
+        if (m->unk818 != NULL) {
+            ModelFile_GetPartList((s16 *)(m->unk818 + i * 0x42), model, i);
+        }
+        flReleaseFrame(mark);
+    }
+}
+#endif
+
+extern s32 D_0023A0D0[2];
+extern s32 D_0023A0D8[2];
+extern s32 D_0023A0E0[2];
+extern s32 D_0023A0E8[2];
+extern s32 D_0023A0F0[2];
+extern u32 D_00218EC0[];
+extern u32 D_00218EF0[];
+extern u32 D_00218F10[];
+
+/* A part's render block (a mesh's 0x48 bytes, plAMOGetModelAttribute) as drawing state commands. */
+void func_001D5B40(u32 *b, ModelPart *part) {
+    flSetRenderState(0x15, D_0023A0D0[b[1]]);
+    if (D_0023A0D0[b[1]] == 2) {
+        flSetRenderState(2, D_00218EF0[b[2]]);
+        part->unk8D = 0;
+        part->unk90 = b[5];
+    } else {
+        flSetRenderState(2, 0);
+        part->unk90 = 0;
+        if (b[2] & 1) {
+            part->unk8D = 1;
+        } else {
+            part->unk8D = 0;
+        }
+    }
+    flSetRenderState(0x12, D_0023A0D8[b[8]]);
+    flSetRenderState(1, D_00218EC0[b[5]]);
+    flSetRenderState(0x66, D_0023A0E0[b[9]]);
+    flSetRenderState(0x62, D_0023A0E8[b[7]]);
+    flSetRenderState(0xC, D_0023A0F0[b[4]]);
+    flSetRenderState(0, D_00218F10[b[3]]);
+    switch (b[10]) {
+    case 6:
+        flSetRenderState(0x5D, 0x06000000);
+        break;
+    case 5:
+        flSetRenderState(0x5D, 0x05000000);
+        break;
+    default:
+    case 0:
+        flSetRenderState(0x5D, 0);
+        break;
+    }
+    part->unk89 = b[11];
+    part->unk8A = b[12];
+    part->unk8B = b[13];
+    part->unk8C = (s32)b[16] >> 16;
+    part->unk8F = b[15];
+}

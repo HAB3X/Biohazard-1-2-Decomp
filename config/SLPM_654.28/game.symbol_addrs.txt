@@ -1,0 +1,33 @@
+// symbols that live in the game overlay
+
+// functions reached only through tables of function pointers, right after a tail call
+func_00639D70 = 0x00639D70; // type:func
+func_00639E20 = 0x00639E20; // type:func
+
+// Names from other decomps' C for the same code (tools/both-games, names.py)
+// src: MH1 0x001009B0
+str_play_vol = 0x00574D20; // type:func
+// src: MH1 0x00100A20
+str_play_sub = 0x00574DD0; // type:func
+// src: MH1 0x001207D0
+SetVector = 0x005B47E0; // type:func
+// src: MH1 0x00117BA0
+NormalClipFace = 0x005E57F0; // type:func
+// src: MH1 0x00174800
+flGetHierarchySI = 0x006022A0; // type:func
+// src: MH2 0x002EFDE0
+Bone_InitTree = 0x006022B0; // type:func
+// src: MH1 0x00179DB0
+flAdjustScreen = 0x006A7170; // type:func
+// src: MH2 0x008FE980
+QuestNet_IsRunning = 0x006AC4F0; // type:func
+// src: MH2 0x0021902C
+gSysDispAdjX = 0x00720AF8;
+// src: MH2 0x00219030
+gSysDispAdjY = 0x00720AFC;
+// src: MH1-SYM 0x001208D0
+UnitNormalVectorCCW = 0x0058F630; // type:func
+// src: MH1-SYM 0x0028CD20
+hit_cap_pk = 0x005E9DA0; // type:func
+// src: MH1-SYM 0x0028CE50
+hit_sphr_sphr = 0x005E9E80; // type:func

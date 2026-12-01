@@ -1,0 +1,562 @@
+#include "common.h"
+#include "thing.h"
+#include "options.h"
+#include "game.h"
+
+/* GAME.BIN: the per-frame update of one enemy kind: bookkeeping around its state handler
+   (D_006E49E0, by action). */
+
+typedef struct {
+    f32 x, y, z;
+} Vec3f;
+
+typedef struct {
+    s16 v[4];
+} Rot4;
+
+extern void (*D_006E49E0[])(Thing *t);
+extern u8 D_006E4C78[];
+extern EnemySet D_0071A030[];
+
+void func_00579A40(Thing *t, void *target);
+s32 func_00678750(Thing *t, s32 n);
+void func_006782F0(Thing *t);
+void func_00576690(Thing *t, s8 n);
+void func_005E5B40(f32 *p, u8 *kind, s32 want);
+void func_0067A960(Thing *t);
+void func_005516D0(Thing *t);
+void func_0062CA30(Thing *t);
+void func_005A9CC0(Thing *t, s32 a, s32 b);
+
+/* An enemy's request (2, 7) for this frame, unless 0x54A bit 2 says not. */
+void func_006031B0(Thing *t);
+#ifdef NON_MATCHING   /* an unfilled delay slot */
+void func_006031B0(Thing *t) {
+    if (!(t->unk54A & 4)) {
+        func_005A9CC0(t, 2, 7);
+    }
+}
+#endif
+void func_00577870(Thing *t, void *defs, void *ks);
+void func_0055C450(Thing *t, u8 arg, void *p);
+
+/* Applies t's two pushes; they last only one frame unless 0xD45 is set. */
+void func_006798F0(Thing *t) {
+    if (t->pushA.v != 0) {
+        func_0055C450(t, t->pushA.arg, &t->pushA);
+    }
+    if (t->pushB.v != 0) {
+        func_0055C450(t, t->pushB.arg, &t->pushB);
+    }
+    if (t->unkD45 == 0) {
+        t->pushA.v = 0;
+        t->pushB.v = 0;
+    }
+}
+void func_00576A70(Thing *t, s32 mode);
+extern s8 *D_0023AD30[2];
+
+/* func_00576A70 with mode 2 for types 0 and 8 with 0xBA7 set, 1 for type 1 where D_0023AD30
+   allows its scenario (none otherwise), else 0. */
+void func_00664570(Thing *t) {
+    if ((t->unk4 == 0 || t->unk4 == 8) && t->unkBA7 != 0) {
+        func_00576A70(t, 2);
+        return;
+    }
+    if (t->unk4 == 1) {
+        if (D_0023AD30[t->unkBAC[3]][t->scenario] >= 0) {
+            func_00576A70(t, 1);
+        }
+    } else {
+        func_00576A70(t, 0);
+    }
+}
+
+/* Counts unkC2E down on every other frame, to 0. */
+void func_0060EB00(Thing *t) {
+    if (t->unkC2E != 0 && (D_0048BF60.unk18 & 1)) {
+        t->unkC2E--;
+        if (t->unkC2E <= 0) {
+            t->unkC2E = 0;
+        }
+    }
+}
+
+void func_00664290(Thing *t) {
+    f32 p[3];
+    u8 kind;
+
+    *(Vec3f *)t->prevPos = *(Vec3f *)t->pos;
+    *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
+    t->unk54A = 0x10;
+    t->unkBA5 = 0;
+    t->unkC82 = 0;
+    t->unk32 = 0;
+    t->unkC36 = 0;
+    func_00579A40(t, t->target);
+    func_0060EB00(t);
+    if (t->parts[0x13F - 0xF4] != 0 && func_00678750(t, 0) != 0) {
+        func_006782F0(t);
+        if (t->unkB9C == 0) {
+            func_00576690(t, t->unk4 == 6 ? 0x2D : 0x2A);
+        }
+    }
+    *(Vec3f *)p = *(Vec3f *)t->pos;
+    p[1] += 200.0f;
+    func_005E5B40(p, &kind, 0x81);
+    if (kind == 0x81) {
+        t->unkD7D = 1;
+    } else {
+        t->unkD7D = 0;
+    }
+    func_0067A960(t);
+    t->unkC29 = t->unkBA3;
+    if (t->hp <= 0 || ((t->unkB9B & 1) && t->unkBAC[2] != 0)) {
+        t->unkC94 |= 1;
+        if (t->hp > 0) {
+            t->unkC94 &= ~0x200;
+        } else {
+            t->unkC94 |= 0x200;
+        }
+    } else {
+        t->unkC94 &= ~1;
+        t->unkC94 &= ~0x200;
+    }
+    t->unkC94 &= ~0x908;
+    if (t->unk4 == 6) {
+        t->unkC94 |= 0x10;
+    }
+    D_006E49E0[t->act[0]](t);
+    if (t->visible == 1) {
+        func_005516D0(t);
+    }
+    if (t->unkC82 == 0) {
+        func_0062CA30(t);
+    }
+    func_006031B0(t);
+    func_00577870(t, D_006E4C78, t->unkD1C);
+    func_006798F0(t);
+    func_00576690(t, t->unkC36);
+    func_00664570(t);
+    if (t->act[0] != 0 && (t->act[0] != 5 || t->act[1] != 0x11) &&
+        D_00306590.unk1C != D_0071A030[t->set].room) {
+        t->act[0] = 5;
+        t->act[1] = 0x11;
+        t->act[2] = 0;
+        t->act[3] = 0;
+    }
+}
+
+s32 func_0060EF30(Thing *t);
+s32 func_0067A830(Thing *t);
+void func_00577CA0(Thing *t, u8 motion);
+void func_0067A370(Thing *t, s32 n);
+
+/* While its enemy set is flagged (0x8) to wither: a thing standing (action 1, or 2 at step 7)
+   loses 5 hp a frame and, when that would kill it (and func_0060EF30 allows), goes down. */
+#ifdef NON_MATCHING   /* branch layout around the hp checks */
+void func_0067A960(Thing *t) {
+    s32 die = 0;
+    u8 m;
+
+    if (D_0071A030[t->set].unk45 & 8) {
+        if (t->act[0] == 1 || (t->act[0] == 2 && t->act[1] == 7)) {
+            if (t->hp != 0x7FFF) {
+                if (t->hp > 0) {
+                    t->hp -= 5;
+                    if (t->hp <= 0) {
+                        if (func_0060EF30(t)) {
+                            die = 1;
+                        } else {
+                            die = 0;
+                            t->hp = 1;
+                        }
+                    }
+                    if (die) {
+                        if (t->unk4 == 6) {
+                            t->act[1] = 6;
+                            m = 8;
+                            t->unkBA3 = 2;
+                        } else if (t->unk4 == 9) {
+                            m = 9;
+                            t->act[1] = 8;
+                            t->unkBA3 = 1;
+                        } else {
+                            t->act[1] = 2;
+                            t->unkBA3 = 1;
+                            if (func_0067A830(t)) {
+                                m = 0xB;
+                            } else {
+                                m = 2;
+                            }
+                        }
+                        func_00577CA0(t, m);
+                        D_0071A030[t->set].unk45 = 1;
+                        t->act[0] = 3;
+                        t->act[2] = 0;
+                        t->act[3] = 0;
+                        func_006782F0(t);
+                        func_0067A370(t, 1);
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
+
+extern f32 D_00239E7C;          /* -9.8 */
+extern void *D_006E0450[6];
+extern void *D_006DFD48[3];
+extern Vec4f **D_006F4C84[];
+extern u8 D_006E4CA0[];
+extern u8 D_006E4CC0[];
+
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+
+/* Whether t's variant is flagged (unk5) as a second form. */
+s32 func_006798B0(Thing *t) {
+    return D_00357500[t->kind].defs[t->def].unk5 == 1;
+}
+s32 is_idle(void);
+void func_005AF010(Thing *t, s32 n);
+void func_00679370(Thing *t, s32 motion, s8 mode);
+void func_00678E60(Thing *t, s32 motion, s8 mode);
+void func_00554600(Thing *t, s32 n);
+void func_00677CA0(Thing *t);
+void *memset(void *p, s32 c, u32 n);
+
+/* Action 0: sets the thing up (its gravity, motion set and first action) when it appears. */
+void func_00664600(Thing *t);
+#ifdef NON_MATCHING   /* the 0xF..0x11 test (a switch range check in the original, uses at) */
+void func_00664600(Thing *t) {
+    u8 k;
+
+    func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+    t->visible = 1;
+    t->unkF0 = 1.0f;
+    t->unkC80 = 0;
+    t->unk520 = -1;
+    t->unkC37 = 0;
+    t->unkC2E = 0;
+    t->unkBA5 = 1;
+    switch (t->def) {
+    case 0x50:
+        t->unkAA8 = D_00239E7C;
+        break;
+    case 0x51:
+        t->unkAA8 = -7.5f;
+        break;
+    case 0x55:
+        t->unkAA8 = -2.25f;
+        break;
+    }
+    t->unkC94 |= 0x201;
+    t->unkD45 = 0;
+    t->unkC9A = 0xFF;
+    t->unkC9B = 0xFF;
+    t->unk190 = 0x20FFFF;
+    t->unk194 = 0;
+    if (func_006798B0(t)) {
+        if (t->unk4 == 9) {
+            if (is_idle() == 1) {
+                t->unk1A8 = D_006E0450[5];
+            } else {
+                t->unk1A8 = D_006E0450[3];
+            }
+            t->unk1D8 = D_006DFD48[1];
+            t->unk1BC = t->unk1AC = t->unkC70 = *D_006F4C84[0][0];
+        } else {
+            t->unk1A8 = D_006E0450[1];
+            t->unk1D8 = D_006DFD48[1];
+            t->unk1BC = t->unk1AC = t->unkC70 = *D_006F4C84[0][0];
+        }
+        t->unkB9B = 1;
+        t->unkD55 = 0xE;
+        t->unk552 = 0xE;
+        t->unk551 = 8;
+        t->pushA.arg = 3;
+        t->pushB.arg = 8;
+    } else {
+        if (t->unk4 == 6) {
+            t->unk1A8 = D_006E0450[0];
+            t->unk1D8 = D_006DFD48[2];
+            t->unk1BC = t->unk1AC = t->unkC70 = *D_006F4C84[0][0];
+        } else if (t->unk4 == 9) {
+            if (is_idle() == 1) {
+                t->unk1A8 = D_006E0450[4];
+            } else {
+                t->unk1A8 = D_006E0450[2];
+            }
+            t->unk1D8 = D_006DFD48[0];
+            t->unk1BC = t->unk1AC = t->unkC70 = *D_006F4C84[0][1];
+        } else {
+            t->unk1A8 = D_006E0450[0];
+            t->unk1D8 = D_006DFD48[0];
+            t->unk1BC = t->unk1AC = t->unkC70 = *D_006F4C84[0][0];
+        }
+        t->unkB9B = 0;
+        t->unkD55 = 0x15;
+        t->unk551 = 0xA;
+        t->unk552 = 0x15;
+        t->unkBA8 = 0x18;
+        t->pushA.arg = 3;
+        t->pushB.arg = 0xA;
+    }
+    t->unkD2C = 0;
+    t->unkD40 = 0;
+    memset(t->unkBE8, 0, 4);
+    memset(t->unkC, 0, 8);
+    func_005AF010(t, 3);
+    if (D_00306590.unk1C != D_0071A030[t->set].room) {
+        t->act[0] = 5;
+        t->act[1] = 0x11;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->visible = 0;
+        func_00679370(t, 0, 0);
+        return;
+    }
+    if (D_0071A030[t->set].unk45 & 3) {
+        func_00678E60(t, D_006E4CA0[t->unkB9E], 0);
+        if (D_0071A030[t->set].unk45 & 1) {
+            t->act[2] = 5;
+            t->hp = 0;
+        } else {
+            t->act[2] = 6;
+        }
+        t->act[0] = 4;
+        t->act[1] = t->unkB9E;
+        t->act[3] = 0;
+        goto done;
+    }
+    if (t->unk4 == 0x63) {
+        t->unk4 = 0;
+        t->act[0] = 4;
+        t->act[1] = 1;
+        t->act[2] = 0;
+        t->act[3] = 0;
+    } else if ((k = t->unkC2B) != 0) {
+        func_00678E60(t, D_006E4CC0[k], 0);
+        t->act[0] = 5;
+        t->act[1] = t->unkC2B;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        if ((u32)(t->unkC2B - 0xF) < 2 || t->unkC2B == 0x11) {
+            t->visible = 0;
+        }
+        return;
+    } else {
+        func_00678E60(t, 0, 0);
+        if (D_0071A030[t->set].unk45 & 8) {
+            func_00554600(t, 3);
+        }
+        t->unkBA3 = 0;
+        if (t->unk4 == 6) {
+            func_00677CA0(t);
+            return;
+        }
+        if (t->unk4 == 9) {
+            func_00678E60(t, 0x33, 0);
+            t->act[0] = 1;
+            t->act[1] = 0x19;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            t->unkBA3 = 1;
+        } else {
+            t->act[0] = 1;
+            t->act[1] = 0;
+            t->act[2] = 0;
+            t->act[3] = 0;
+        }
+    }
+    func_006782F0(t);
+done:
+    func_0067A370(t, 0);
+}
+#endif
+
+extern void (*D_006E4B60[])(Thing *t);
+
+/* State 5 of D_006E49E0's kind: by its step (D_006E4B60), then flags 0x100. */
+void func_0066F600(Thing *t) {
+    D_006E4B60[t->act[1]](t);
+    t->unkC94 |= 0x100;
+}
+
+#define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
+
+extern u32 D_0048AD90[];        /* the event flags */
+extern Vec3f D_006E5670;        /* a step forward */
+extern f32 D_00239E18;          /* 2 pi */
+u16 func_001ADEF0(s32 n);
+void func_00679280(Thing *t, s32 motion, s8 mode, f32 frame);
+s8 func_0055C030(Thing *t, f32 speed);
+void func_0055C4E0(Thing *t);
+void flvecRotY(f32 *v, f32 angle);
+
+/* An enemy waiting for event flag 0xBB1 (in its own time, 0xBB2 tenths of a second): it idles
+   (motion 0x58 from a random frame) until the flag is set, then starts motion 0x25 or 0x10 (or,
+   in step 2, walks out of view); with the flag already set it stays hidden. */
+void func_00672060(Thing *t);
+#ifdef NON_MATCHING   /* the event flag tests (the original masks the flag number first) */
+void func_00672060(Thing *t) {
+    Vec3f d;
+
+    t->unk54A = 5;
+    t->unkBA5 = 1;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unkC82 = 1;
+    t->unkC94 |= 8;
+    switch (t->act[2]) {
+    case 0:
+        if (t->unkBAC[5] != 0 && BIT(D_0048AD90, t->unkBAC[5])) {
+            t->act[2] = 3;
+            t->visible = 0;
+            break;
+        }
+        t->act[2]++;
+        if ((t->unkCC = (f32)(u32)t->unkBAC[6] / 10.0f) <= 0.0f) {
+            t->unkCC = 1.0f;
+        }
+        t->unkD0 = t->unkCC / 2.5f;
+        func_00679280(t, 0x58, 0, (func_001ADEF0(1) & 0xFFFF) % 80);
+        func_0055C4E0(t);
+        break;
+    case 1:
+        func_0055C030(t, t->unkD0);
+        if (t->unkBAC[5] != 0 && BIT(D_0048AD90, t->unkBAC[5])) {
+            t->act[2]++;
+            if (func_001ADEF0(1) & 0xFFFF & 1) {
+                func_00678E60(t, 0x25, 0);
+            } else {
+                func_00678E60(t, 0x10, 0);
+            }
+        }
+        break;
+    case 2:
+        d = D_006E5670;
+        flvecRotY(&d.x, D_00239E18 * (u16)t->rot[1] / 65536.0f);
+        t->pos[0] += d.x;
+        t->pos[2] += d.z;
+        if (func_0055C030(t, t->unkCC) > 0) {
+            t->act[2]++;
+            t->visible = 0;
+        }
+        break;
+    case 3:
+        t->visible = 0;
+        break;
+    }
+}
+#endif
+
+extern u8 D_0023BF7C;           /* frames per game frame */
+void func_0067A500(Thing *t, s32 a);
+void func_00678180(Thing *t, s32 act, s32 step);
+
+/* An enemy held in motion 0x38 until its set's 0x2E: then, after its set's 0x41 seconds, it
+   goes to action 4 step 5. */
+void func_0066FF40(Thing *t) {
+    t->unk54A = 5;
+    t->unkBA5 = 1;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unkC94 |= 8;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkBA3 = 6;
+        func_00678E60(t, 0x38, 0);
+        break;
+    case 1:
+        if (D_0071A030[t->set].unk2E != 0) {
+            t->act[2]++;
+            t->unkE = (s16)D_0071A030[t->set].unk41 * 60 / D_0023BF7C;
+            func_0067A500(t, 0);
+        }
+        func_0055C030(t, 0.0f);
+        break;
+    case 2:
+        func_0055C030(t, 0.0f);
+        if (--t->unkE <= 0) {
+            func_00678180(t, 4, 5);
+        }
+        break;
+    }
+}
+
+/* Like func_0066FF40, idling in motion 0x61 (from a random frame), then to action 4 step 4. */
+void func_00670410(Thing *t) {
+    t->unk54A = 5;
+    t->unkBA5 = 1;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkBA3 = 6;
+        t->visible = 0;
+        func_00679280(t, 0x61, 0, (func_001ADEF0(1) & 0xFFFF) % 70);
+        func_0055C4E0(t);
+        break;
+    case 1:
+        if (D_0071A030[t->set].unk2E != 0) {
+            t->act[2]++;
+            t->visible = 1;
+            t->unkE = (s16)D_0071A030[t->set].unk41 * 60 / D_0023BF7C;
+            func_0067A500(t, 0);
+        }
+        func_0055C030(t, 1.0f);
+        break;
+    case 2:
+        func_0055C030(t, 1.0f);
+        if (--t->unkE <= 0) {
+            func_00678180(t, 4, 4);
+        }
+        break;
+    }
+}
+
+/* A hidden, waiting enemy (state 0x1F). */
+void func_00671730(Thing *t) {
+    t->visible = 0;
+    t->unk54A = 0x1F;
+    t->unk32 = 0xFF;
+    t->unkBA5 = 1;
+    t->unkC94 |= 0x201;
+    t->unkC94 |= 8;
+}
+
+extern Thing *D_0023BDF4;       /* the enemies in use */
+s32 func_001AF510(void);
+
+/* Leaving a room (not as a guest online): each enemy's place, health and target go back into
+   its set entry, for when the room is entered again. */
+void func_006880C0(void) {
+    Thing *t;
+    EnemySet *e;
+
+    if (func_001AF510() == 1) {
+        return;
+    }
+    for (t = D_0023BDF4; t != NULL; t = t->next) {
+        if ((u8)t->unkBA6 != 0) {
+            continue;
+        }
+        e = &D_0071A030[D_0071A030[t->set].unk27[0]];
+        e->pos[0] = t->pos[0];
+        e->pos[1] = t->pos[1];
+        e->pos[2] = t->pos[2];
+        e->rot[0] = t->rot[0];
+        e->rot[1] = t->rot[1];
+        e->hp = t->hp;
+        e->unk20 = t->unkBA3;
+        e->unk21 = t->unkB9E;
+        e->unk7 = t->unkC26;
+        if ((u8)t->unkC25 == 1) {
+            e->unk7 |= 0x80;
+        }
+    }
+}

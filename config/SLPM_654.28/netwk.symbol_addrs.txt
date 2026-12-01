@@ -1,0 +1,2575 @@
+// symbols that live in the netwk overlay
+
+// Names from other decomps' C for the same code (tools/both-games, names.py)
+// src: MH2 0x00364540
+ObjAttach_FreeUnkept = 0x00540390; // type:func
+// src: MH1 0x005C09B0
+cnLbc_CheckInFloorOrder = 0x00540B80; // type:func
+// src: MH2 0x007B18A0
+LobbyDialog_GetGrow = 0x00540C80; // type:func
+// src: MH1 0x005B25B0
+cpn_GetCNData = 0x00542DE0; // type:func
+// src: MH1 0x00591100
+Lb_eat_to_eat = 0x005432B0; // type:func
+// src: MH1 0x005C1600
+CallBack_Event_RoomCapacity = 0x0054DDB0; // type:func
+// src: MH1 0x005C1180
+func_0054DE40 = 0x0054DE40; // type:func
+// src: MH1 0x00261510
+Han2zen = 0x00554BB0; // type:func
+// src: MH2 0x00364100
+Obj_FreeUnkept = 0x00555EA0; // type:func
+// src: MH1 0x005AA590
+_cnet_RecvFromLbs_RequestConnectionPair = 0x00556420; // type:func
+// src: MH1 0x005AA5C0
+_cnet_RecvFromLbs_RequestFirstData = 0x00556450; // type:func
+// src: MH1 0x005AA690
+_cnet_RecvFromLbs_NoticeUserId = 0x00556520; // type:func
+// src: MH2 0x00707730
+LobbyNotify_LoginDone = 0x005566B0; // type:func
+// src: MH1 0x005AAAA0
+func_00556880 = 0x00556880; // type:func
+// src: MH1 0x005AAC80
+__cnet_SendReq_TopInformation = 0x00556A60; // type:func
+// src: MH1 0x005AADE0
+__cnet_Login_Return = 0x00556BC0; // type:func
+// src: MH1 0x005AB430
+__cnet_SendSet_ConnectionPair = 0x00557860; // type:func
+// src: MH1 0x005AB4F0
+__cnet_SendSet_FirstData = 0x00557920; // type:func
+// src: MH1 0x005AB680
+__cnet_SendSet_LoginFinish = 0x00557AB0; // type:func
+// src: MH1 0x005AB6C0
+__cnet_SendSet_TelephoneNumber = 0x00557AF0; // type:func
+// src: MH1 0x005AB720
+__cnet_SendSet_MiniDataRegist = 0x00557B50; // type:func
+// src: MH1 0x005AB7A0
+__cnet_SendReq_EchoPacket = 0x00557BD0; // type:func
+// src: MH2 0x007080D0
+__cnet_Recv_UserIDandHandle = 0x00557C30; // type:func
+// src: MH1 0x005AD140
+cnLBS_Set_CallBackNoticeEvent = 0x00557D40; // type:func
+// src: MH1 0x005AD160
+_cnetEvent_JumpCallBack = 0x00557D60; // type:func
+// src: MH1 0x005AD1B0
+_cnet_Return_CallBack = 0x00557DB0; // type:func
+// src: MH1 0x005AD240
+cnLBS_Init_LobbyBgProcess = 0x00557E30; // type:func
+// src: MH1 0x005AD260
+cnLBS_Init_LobbyBgBurstProcess = 0x00557E50; // type:func
+// src: MH1 0x005AD280
+__cnetSub_Set_BgProcess = 0x00557E70; // type:func
+// src: MH1 0x005AD310
+__cnetSub_Return_BgProcess = 0x00557F00; // type:func
+// src: MH1 0x005AD440
+__cnetSub_Run_BgProcess = 0x00558030; // type:func
+// src: MH1 0x005AD500
+__cnetSub_Get_RestBgWork = 0x005580F0; // type:func
+// src: MH1 0x005AD850
+__cnet_SendSet_Logout = 0x00558490; // type:func
+// src: MH2 0x00718B90
+LobbyReq_LobbyLeave = 0x00558540; // type:func
+// src: MH1 0x005AD970
+__cnet_SendSet_ShutDown = 0x005585B0; // type:func
+// src: MH1 0x005AD8A0
+_cnet_RecvFromLbs_AnswerLogOut = 0x00558600; // type:func
+// src: MH1 0x005ADA50
+_cnet_RecvFromLbs_RequestLineCheck = 0x00558690; // type:func
+// src: MH1 0x005ADA80
+__cnet_SendSet_LineCheck = 0x005586C0; // type:func
+// src: MH1 0x005ADAC0
+_cnet_RecvFromLbs_NoticeShutDown = 0x00558700; // type:func
+// src: MH1 0x005ADAF0
+_cnet_RecvFromLbs_NoticeShutDownOpponent = 0x00558730; // type:func
+// src: MH1 0x005ADB00
+_cnet_RecvFromLbs_NoticeMatchCancel = 0x00558740; // type:func
+// src: MH1 0x005ADB30
+_cnet_RecvFromLbs_NoticeLobbyFull = 0x00558770; // type:func
+// src: MH1 0x005ADB60
+GetRecvData8 = 0x005587A0; // type:func
+// src: MH1 0x005ADB70
+GetRecvData16 = 0x005587B0; // type:func
+// src: MH1 0x005ADB90
+GetRecvData32 = 0x005587D0; // type:func
+// src: MH1 0x005ADBC0
+GetRecvDataString = 0x00558800; // type:func
+// src: MH1 0x005ADC30
+GetRecvDataOption = 0x00558870; // type:func
+// src: MH1 0x005ADC70
+GetRecvDataOption3 = 0x005588B0; // type:func
+// src: MH1 0x005ADCE0
+__cnet_Recv_ServerMessage = 0x00558920; // type:func
+// src: MH2 0x00719240
+LobbyMsg_ReadU8U8Str = 0x00558AC0; // type:func
+// src: MH1 0x005ADEE0
+SetSendCommand = 0x00558B10; // type:func
+// src: MH1 0x005ADFE0
+Mcs_SetSendCommand = 0x00558C10; // type:func
+// src: MH1 0x005AE070
+SetSendCategory = 0x00558CA0; // type:func
+// src: MH1 0x005AE080
+SetSendResult = 0x00558CB0; // type:func
+// src: MH1 0x005AE090
+SetSendCommandLen = 0x00558CC0; // type:func
+// src: MH1 0x005AE0B0
+SetSendData8 = 0x00558CE0; // type:func
+// src: MH1 0x005AE0E0
+SetSendData16 = 0x00558D10; // type:func
+// src: MH1 0x005AE120
+SetSendData32 = 0x00558D50; // type:func
+// src: MH1 0x005AE160
+SetSendStringData = 0x00558D90; // type:func
+// src: MH1 0x005AE1C0
+SetSendStringData2 = 0x00558DF0; // type:func
+// src: MH1 0x005AE260
+SetSendEncodeStringData = 0x00558E90; // type:func
+// src: MH1 0x005AE300
+Write_Socket = 0x00558F30; // type:func
+// src: MH1 0x005ACB00
+__cnet_SendReq_MatchRejection = 0x00559070; // type:func
+// src: MH1 0x005A34D0
+cnLBS_Send_PersonalData = 0x005590D0; // type:func
+// src: MH1 0x005A3570
+__cnet_SendSet_PersonalDataName = 0x00559170; // type:func
+// src: MH1 0x005A35E0
+__cnet_SendSet_PersonalDataZip = 0x005591E0; // type:func
+// src: MH1 0x005A3650
+__cnet_SendSet_PersonalDataAddress = 0x00559250; // type:func
+// src: MH1 0x005A36C0
+__cnet_SendSet_PersonalDataTelephone = 0x005592C0; // type:func
+// src: MH1 0x005A3730
+__cnet_SendSet_PersonalDataAge = 0x00559330; // type:func
+// src: MH1 0x005A3780
+__cnet_SendSet_PersonalDataMailAddress = 0x00559380; // type:func
+// src: MH1 0x005A37F0
+__cnet_SendReq_PersonalDataRegisted = 0x005593F0; // type:func
+// src: MH2 0x00702BE0
+__cnet_KeepEntryFloorInfo = 0x005595D0; // type:func
+// src: MH1 0x005A3A30
+__cnet_ClearEntryFloorInfo = 0x00559620; // type:func
+// src: MH2 0x0070B7C0
+cnLBS_PlazaExit = 0x00559730; // type:func
+// src: MH2 0x0070C0F0
+LobbyReq_Level0Kind = 0x00559800; // type:func
+// src: MH1 0x005A3FF0
+cnLBS_Read_PlazaExplain = 0x00559BB0; // type:func
+// src: MH2 0x00703410
+LobbyReq_Level1Count = 0x00559E20; // type:func
+// src: MH2 0x007034E0
+LobbyReq_Level1Name = 0x00559EF0; // type:func
+// src: MH1 0x005A4930
+_cnet_RecvFromLbs_AnswerLobbyEntry = 0x0055A520; // type:func
+// src: MH1 0x005A4A20
+cnLBS_Read_RoomAllocation = 0x0055A560; // type:func
+// src: MH2 0x00713970
+LobbyReq_Level2Count = 0x0055A5C0; // type:func
+// src: MH2 0x00713CB0
+LobbyReq_Level2Name = 0x0055A690; // type:func
+// src: MH1 0x005A50F0
+cnLBS_Get_RoomJoinInfo = 0x0055AC00; // type:func
+// src: MH1 0x005A3C30
+cnLBS_Get_RoomProperty = 0x0055B100; // type:func
+// src: MH1 0x005A5880
+_cnet_RecvFromLbs_NoticeRoomCommer = 0x0055B360; // type:func
+// src: MH1 0x005A5890
+_cnet_RecvFromLbs_NoticeRoomLeaver = 0x0055B370; // type:func
+// src: MH1 0x005A58A0
+_sub_InOutRoomMember = 0x0055B380; // type:func
+// src: MH1 0x005A5AD0
+cnLBS_Read_RoomRuleAllocation = 0x0055B4C0; // type:func
+// src: MH1 0x005A5CF0
+cnLBS_Read_RoomPasswordPermission = 0x0055B6C0; // type:func
+// src: MH2 0x00716A10
+__cnet_SendReq_RoomPasswordPermission = 0x0055B780; // type:func
+// src: MH1 0x005A5EE0
+__cnet_SendReq_RoomPasswordInfo = 0x0055BAA0; // type:func
+// src: MH2 0x00704430
+LobbyReq_EnterLevels = 0x0055BB90; // type:func
+// src: MH2 0x007044F0
+LobbyPkt_EnterLevels = 0x0055BC90; // type:func
+// src: MH1 0x005A6290
+_cnet_RecvFromLbs_AnswerTopPageJump = 0x0055BD30; // type:func
+// src: MH2 0x007067F0
+LobbyReq_Level1SetGroupInfo = 0x0055BF00; // type:func
+// src: MH2 0x00700FE0
+LobbyReq_TownMsgTo = 0x0055BF80; // type:func
+// src: MH1 0x005A6670
+cnetGet_Room_LastRecvNumber = 0x0055C0A0; // type:func
+// src: MH1 0x005A66D0
+_cnet_RecvFromLbs_BothGameJoin = 0x0055C100; // type:func
+// src: MH1 0x005A5320
+_cnet_RecvFromLbs_AnswerRoomCreate = 0x0055C5A0; // type:func
+// src: MH1 0x005A6D20
+_cnet_RecvFromLbs_NoticePlazaRemove = 0x0055C5E0; // type:func
+// src: MH1 0x005A6D60
+_cnet_RecvFromLbs_NoticeLobbyRemove = 0x0055C620; // type:func
+// src: MH1 0x005A6DA0
+_cnet_RecvFromLbs_NoticeRoomRemove = 0x0055C660; // type:func
+// src: MH1 0x005A7710
+__cnet_bgProg_ReadRoomAllocation = 0x0055D040; // type:func
+// src: MH1 0x005A7B60
+_cnet_CallBack_Result_RoomRuleCaption = 0x0055D450; // type:func
+// src: MH1 0x005A7BA0
+__cnet_bgProg_ReadRoomRule = 0x0055D490; // type:func
+// src: MH2 0x00704C00
+__cnet_SendReq_PieceName = 0x0055DD60; // type:func
+// src: MH2 0x00704750
+__cnet_SendReq_PieceJoinUser = 0x0055DE20; // type:func
+// src: MH1 0x005A88F0
+__cnet_SendReq_PieceExplain = 0x0055DFA0; // type:func
+// src: MH2 0x00706870
+LobbyPkt_Level1SetGroupInfo = 0x0055E470; // type:func
+// src: MH2 0x00701080
+LobbyPkt_TownMsgTo = 0x0055E500; // type:func
+// src: MH1 0x005A8FC0
+__cnet_Recv_GameJoin = 0x0055E640; // type:func
+// src: MH1 0x005A9130
+__cnet_Recv_RuleControl = 0x0055E760; // type:func
+// src: MH1 0x005A9F50
+__cnet_SendReq_TimingValue = 0x0055EAF0; // type:func
+// src: MH2 0x00705130
+LobbyReq_CurrentPlace = 0x0055EB50; // type:func
+// src: MH2 0x00705230
+LobbyPkt_CurrentPlace = 0x0055EBC0; // type:func
+// src: MH1 0x005A9520
+_cnet_RecvFromLbs_NoticeAnnexLeaver = 0x0055EF10; // type:func
+// src: MH1 0x005A9530
+_cnet_RecvFromLbs_NoticeAnnexCommer = 0x0055EF20; // type:func
+// src: MH1 0x005A9860
+_cnet_RecvFromLbs_NoticeLobbyLeaver = 0x0055F0C0; // type:func
+// src: MH1 0x005A2A20
+_cnet_RecvFromLbs_NoticeMailMessage = 0x0055F510; // type:func
+// src: MH1 0x005A2BF0
+__cnet_Recv_MailMessage = 0x0055F6E0; // type:func
+// src: MH2 0x00701C10
+LobbyReq_DlFileInfo = 0x0055F730; // type:func
+// src: MH1 0x005A6150
+_cnet_RecvFromLbs_AnswerRoomMember = 0x0055F7F0; // type:func
+// src: MH1 0x005A6190
+__cnet_Recv_SearchUser = 0x0055F8A0; // type:func
+// src: MH2 0x0070AAD0
+LobbyPkt_PartyRoom = 0x0055F980; // type:func
+// src: MH1 0x005ABF80
+_cnet_RecvFromLbs_MatchStart = 0x0055FA70; // type:func
+// src: MH1 0x005A57C0
+__cnet_SendReq_SetRoomProperty = 0x0055FAF0; // type:func
+// src: MH1 0x005ACC20
+_cnet_RecvFromLbs_NoticePatchStart = 0x00560690; // type:func
+// src: MH1 0x005ACCA0
+__cnet_Recv_PatchStart = 0x005606F0; // type:func
+// src: MH1 0x005ACD90
+__cnet_Recv_PatchData = 0x005607E0; // type:func
+// src: MH1 0x005ACDF0
+_cnet_RecvFromLbs_ReqestPatchLineCheck = 0x00560840; // type:func
+// src: MH2 0x0070AE90
+__cnet_Send_PatchLineCheck = 0x00560880; // type:func
+// src: MH1 0x005ACEB0
+_cnet_RecvFromLbs_RequestPatchFinish = 0x00560900; // type:func
+// src: MH1 0x005ACFC0
+cnLBS_Get_PatchInformation = 0x00560A00; // type:func
+// src: MH1 0x005AD030
+__cnet_CheckCheckSum = 0x00560A70; // type:func
+// src: MH1 0x005F94B0
+historyBack = 0x00568500; // type:func
+// src: MH2 0x00740D70
+To_BodyMain_RcvSrc = 0x0056C7D0; // type:func
+// src: MH2 0x00740E30
+To_BodyMain_ActDsp = 0x0056C880; // type:func
+// src: MH2 0x00741010
+SetNextURL = 0x0056C9C0; // type:func
+// src: MH1 0x005FDA50
+BsHtmlMemcpy2 = 0x0056D130; // type:func
+// src: MH1 0x005FDAA0
+BsMakeErrorHtml = 0x0056D180; // type:func
+// src: MH1 0x005E5F90
+bs_request_queue_add = 0x0056D250; // type:func
+// src: MH1 0x005E60D0
+bs_route_queue_add = 0x0056D390; // type:func
+// src: MH1 0x005E6140
+bs_route_queue_forward = 0x0056D3F0; // type:func
+// src: MH1 0x005E6180
+bs_route_queue_back = 0x0056D430; // type:func
+// src: MH2 0x00722590
+NameList_DropFirst = 0x0056D460; // type:func
+// src: MH1 0x005E6260
+bs_route_queue_free_after = 0x0056D500; // type:func
+// src: MH1 0x005E6380
+bs_page_status_flag_set = 0x0056D610; // type:func
+// src: MH1 0x005E63C0
+bs_page_status_flag_get = 0x0056D650; // type:func
+// src: MH1 0x005E63E0
+bs_cache_queue_check = 0x0056D670; // type:func
+// src: MH1 0x005E64B0
+bs_cache_queue_get_last = 0x0056D740; // type:func
+// src: MH2 0x00722960
+NameCache_Release = 0x0056D780; // type:func
+// src: MH1 0x005E6580
+bs_cache_queue_get = 0x0056D810; // type:func
+// src: MH2 0x007235D0
+BrowserHist_Back = 0x0056DD50; // type:func
+// src: MH2 0x007236F0
+BrowserHist_CanBack = 0x0056DE20; // type:func
+// src: MH1 0x005E6D00
+BsRouteReloadCheck = 0x0056DF00; // type:func
+// src: MH1 0x005E76A0
+bs_request_set_task_core = 0x0056E8C0; // type:func
+// src: MH1 0x005E1100
+stockTitle = 0x0056F5C0; // type:func
+// src: MH1 0x005E1190
+Draw_Text = 0x0056F650; // type:func
+// src: MH1 0x005E1290
+Draw_LinkText = 0x0056F750; // type:func
+// src: MH1 0x005E1360
+stockSendButton = 0x0056F820; // type:func
+// src: MH1 0x005E1400
+stockResetButton = 0x0056F8C0; // type:func
+// src: MH2 0x0072B0F0
+Draw_InputImage = 0x0056F960; // type:func
+// src: MH1 0x005E1590
+stockSpButton = 0x0056FA50; // type:func
+// src: MH1 0x005E1630
+stockTextField = 0x0056FAF0; // type:func
+// src: MH1 0x005E1760
+stockPassField = 0x0056FC20; // type:func
+// src: MH1 0x005E1890
+stockStartPulldown = 0x0056FD50; // type:func
+// src: MH1 0x005E18F0
+stockMiddlePulldown = 0x0056FDB0; // type:func
+// src: MH1 0x005E1950
+Draw_SelectEnd = 0x0056FE10; // type:func
+// src: MH1 0x005E19F0
+Draw_Rule = 0x0056FEB0; // type:func
+// src: MH1 0x005E1A50
+stockRadioButton = 0x0056FF10; // type:func
+// src: MH1 0x005E1B20
+stockCheckBox = 0x0056FFE0; // type:func
+// src: MH2 0x0072B8F0
+Draw_Image = 0x00570160; // type:func
+// src: MH2 0x0072B9E0
+Draw_ImageMap = 0x00570250; // type:func
+// src: MH1 0x005E1E70
+Draw_Anchor = 0x00570350; // type:func
+// src: MH1 0x005E20B0
+Draw_Table = 0x00570580; // type:func
+// src: MH1 0x005E21D0
+Draw_StruckText = 0x00570690; // type:func
+// src: MH1 0x005E22A0
+Draw_UnderlinedText = 0x00570760; // type:func
+// src: MH1 0x005E2370
+stockActionURL = 0x00570830; // type:func
+// src: MH1 0x005E23D0
+stockHiddenField = 0x00570890; // type:func
+// src: MH1 0x005E2A20
+stockDrawEndpoint = 0x00570E80; // type:func
+// src: MH1 0x005E2C00
+UpdateEndpoint = 0x00571040; // type:func
+// src: MH2 0x0072CA10
+Page_IsDataPage = 0x00571100; // type:func
+// src: MH1 0x005E4C80
+BsCursorTrans = 0x005732B0; // type:func
+// src: MH1 0x005E54A0
+BsDialogTrans = 0x00573BB0; // type:func
+// src: MH1 0x005E5D40
+BsSetRenderState = 0x00574100; // type:func
+// src: MH1 0x005E5D50
+BsDrawTriangle = 0x00574140; // type:func
+// src: MH1 0x005E5E20
+Prim_DrawRect = 0x00574210; // type:func
+// src: MH2 0x00730210
+Prim_DrawSprite = 0x005742B0; // type:func
+// src: MH1 0x005E8420
+_inet_mem_get_this_cell = 0x00574C20; // type:func
+// src: MH1 0x005E8460
+BsMemAlloc = 0x00574C70; // type:func
+// src: MH1 0x005E8530
+BsMemFree = 0x00574D40; // type:func
+// src: MH1 0x005E8590
+BsMemRealloc = 0x00574DB0; // type:func
+// src: MH1 0x005E8890
+BsUrlCompare_SS = 0x00575100; // type:func
+// src: MH1 0x005E88A0
+BsUrlCopy_SS = 0x00575110; // type:func
+// src: MH1 0x005E8940
+bs_url_end = 0x005751B0; // type:func
+// src: MH1 0x005E89E0
+bs_url_extension = 0x00575230; // type:func
+// src: MH1 0x005E8A50
+bs_url_path = 0x00575280; // type:func
+// src: MH1 0x005E8B50
+bs_url_slash = 0x00575370; // type:func
+// src: MH1 0x005E8BA0
+bs_url_slash_slash = 0x005753B0; // type:func
+// src: MH1 0x005E8C00
+bs_url_dot_slash = 0x00575400; // type:func
+// src: MH1 0x005E8C70
+bs_url_dot_dot_slash = 0x00575460; // type:func
+// src: MH1 0x005E91C0
+_my_tolower = 0x00575940; // type:func
+// src: MH1 0x005E92C0
+bs_url_cmp_list = 0x00575A30; // type:func
+// src: MH1 0x005E9350
+BsUrlSchemeGet = 0x00575AB0; // type:func
+// src: MH1 0x005E9760
+euc2sjis_sub = 0x00575EA0; // type:func
+// src: MH2 0x00731F50
+PageObj_DrawLayer = 0x00576340; // type:func
+// src: MH2 0x007320F0
+PageTex_Get = 0x00576430; // type:func
+// src: MH1 0x005DBA80
+Draw_RectClipped = 0x005767D0; // type:func
+// src: MH1 0x005DBB70
+Draw_TriClipped = 0x005768A0; // type:func
+// src: MH2 0x007254C0
+Page_DrawMark = 0x00576900; // type:func
+// src: MH1 0x005DCEF0
+Draw_HLineClipped = 0x00577DB0; // type:func
+// src: MH1 0x005E0ED0
+chopLine = 0x005782A0; // type:func
+// src: MH1 0x005E09D0
+drawScreenFilter = 0x005783A0; // type:func
+// src: MH2 0x00742450
+Html_PageKeyword = 0x0057C7B0; // type:func
+// src: MH1 0x005FE580
+tagAct_030 = 0x0057F170; // type:func
+// src: MH1 0x005FE5A0
+tagAct_105 = 0x0057F190; // type:func
+// src: MH1 0x005FE1D0
+tagAct_046 = 0x0057F1C0; // type:func
+// src: MH1 0x005FF550
+tagAct_032 = 0x00580030; // type:func
+// src: MH1 0x005FF5E0
+tagAct_190 = 0x005800C0; // type:func
+// src: MH1 0x005FFFC0
+tagAct_050 = 0x00580A90; // type:func
+// src: MH1 0x00600020
+tagAct_318 = 0x00580AF0; // type:func
+// src: MH2 0x007490E0
+get_tag_in_parameter2 = 0x005823E0; // type:func
+// src: MH1 0x00602E40
+pos_cr = 0x00583490; // type:func
+// src: MH1 0x00603020
+Html_MapKeyCode = 0x00583670; // type:func
+// src: MH1 0x00604B60
+Init_Image = 0x00584440; // type:func
+// src: MH1 0x00604850
+tagoutprintf3 = 0x00584D10; // type:func
+// src: MH1 0x00604A00
+font_data_set = 0x00584F80; // type:func
+// src: MH2 0x0074C3B0
+Html_PopFont = 0x005850D0; // type:func
+// src: MH1 0x006057D0
+set_TR_position = 0x00585CC0; // type:func
+// src: MH1 0x00605A40
+set_TH_TD_position = 0x00585F20; // type:func
+// src: MH1 0x00606000
+check_upTD_rowspan2 = 0x005864B0; // type:func
+// src: MH2 0x0074EDD0
+Layout_MergeColumns = 0x00587620; // type:func
+// src: MHG 0x002128D0
+start_cancel_check = 0x0058B360; // type:func
+// src: MH2 0x007CEFB0
+LoginPad_Held = 0x0058D480; // type:func
+// src: MH1 0x0026C3E0
+Ncm_spr_kill_all = 0x0058DAD0; // type:func
+// src: MH1 0x0026C3F0
+Ncm_spr_kill_all_ex_BG = 0x0058DAE0; // type:func
+// src: MH1 0x0026C490
+Ncm_spr_kill2 = 0x0058DB80; // type:func
+// src: MH1 0x0026C4D0
+Ncm_spr_TITLE_set = 0x0058DBB0; // type:func
+// src: MH1 0x0026C570
+Ncm_spr_MESS_SET = 0x0058DC50; // type:func
+// src: MH1 0x0028A150
+dialog_close_set = 0x00595300; // type:func
+// src: MH1 0x0028B210
+mc_bs_chg = 0x00596180; // type:func
+// src: MH1 0x002702D0
+ncm_char_length = 0x00596210; // type:func
+// src: MH1 0x00100B10
+str_stop_all = 0x00598B30; // type:func
+// src: MH2 0x00741FD0
+Prim_Tri = 0x00599240; // type:func
+// src: MH2 0x00363D50
+Obj_FreeAll = 0x00599880; // type:func
+// src: MH2 0x00194820
+Stream_Server = 0x005998B0; // type:func
+// src: MH1 0x00155240
+clr_set_work = 0x00599AA0; // type:func
+// src: MH1 0x00154EE0
+clr_move_work = 0x00599BD0; // type:func
+// src: MH1 0x0023EF50
+apiask_19_Henkan = 0x00599F10; // type:func
+// src: MH1 0x0023EF80
+apiask_20_PrevKouho = 0x00599F40; // type:func
+// src: MH1 0x0023EFB0
+apiask_21_NextKouho = 0x00599F70; // type:func
+// src: MH1 0x0023EFE0
+apiask_24_AllKakutei = 0x00599FA0; // type:func
+// src: MH1 0x0023F010
+apiask_25_FirstKakutei = 0x00599FD0; // type:func
+// src: MH1 0x0023F050
+apiask_28_OpenDic = 0x0059A010; // type:func
+// src: MH1 0x0023F080
+apiask_33_LongerKouho = 0x0059A040; // type:func
+// src: MH1 0x0023F0B0
+apiask_34_ShorterKouho = 0x0059A070; // type:func
+// src: MH1 0x0023F0E0
+apiask_35_PrevBunsetu = 0x0059A0A0; // type:func
+// src: MH1 0x0023F110
+apiask_36_NextBunsetu = 0x0059A0D0; // type:func
+// src: MH1 0x0023F140
+apiask_37_FirstHenkanToKata = 0x0059A100; // type:func
+// src: MH1 0x0023F170
+apiask_38_FirstHenkanToHira = 0x0059A130; // type:func
+// src: MH1 0x0023F1C0
+init_roman = 0x0059A180; // type:func
+// src: MH1 0x0023F200
+init_edit0 = 0x0059A1C0; // type:func
+// src: MH1 0x0023F240
+trans_roman = 0x0059A200; // type:func
+// src: MH1 0x0023F730
+roman_makedisp = 0x0059A5B0; // type:func
+// src: MH1 0x0023F910
+FAskRom_Close = 0x0059A770; // type:func
+// src: MH1 0x0023F920
+FAskRom_Read = 0x0059A780; // type:func
+// src: MH1 0x0023F9A0
+FAskRom_Write = 0x0059A800; // type:func
+// src: MH1 0x0023E630
+disp_select = 0x0059AC60; // type:func
+// src: MH1 0x0023E7D0
+first_makedisp = 0x0059ADD0; // type:func
+// src: MH1 0x0023E8E0
+select_tostr = 0x0059AED0; // type:func
+// src: MH1 0x0023EB50
+prev_learn = 0x0059B110; // type:func
+// src: MH1 0x0023ED70
+clear_prevwd = 0x0059B320; // type:func
+// src: MH1 0x0023ED80
+add_prevwd = 0x0059B330; // type:func
+// src: MH1 0x0023EE70
+raw_newwd = 0x0059B410; // type:func
+// src: MH1 0x0023FB40
+to_zenkaku = 0x0059B4F0; // type:func
+// src: MH1 0x0023FB90
+to_zenkaku_spec = 0x0059B540; // type:func
+// src: MH1 0x0023FC20
+ext_jis = 0x0059B5C0; // type:func
+// src: MH1 0x0023FC40
+to_hankaku = 0x0059B5E0; // type:func
+// src: MH1 0x0023FD60
+can_daku = 0x0059B6E0; // type:func
+// src: MH1 0x0023FDE0
+can_handaku = 0x0059B760; // type:func
+// src: MH1 0x0023FE60
+srch_ucode = 0x0059B7E0; // type:func
+// src: MH1 0x0023FED0
+getbit = 0x0059B830; // type:func
+// src: MH1 0x0023FF10
+g2jodo = 0x0059B870; // type:func
+// src: MH1 0x00240080
+setu_end = 0x0059B9C0; // type:func
+// src: MH1 0x002409B0
+exist_synref = 0x0059C280; // type:func
+// src: MH1 0x00240A20
+next_wd = 0x0059C2E0; // type:func
+// src: MH1 0x00240BC0
+main_getsyn = 0x0059C460; // type:func
+// src: MH1 0x00240D50
+dic_get1wd = 0x0059C5D0; // type:func
+// src: MH1 0x00240E60
+get1wd = 0x0059C6C0; // type:func
+// src: MH1 0x00240FB0
+set_wds = 0x0059C800; // type:func
+// src: MH1 0x00241100
+getallwd = 0x0059C940; // type:func
+// src: MH1 0x00241270
+ins_wds = 0x0059CAA0; // type:func
+// src: MH1 0x002415A0
+clear_rtime = 0x0059CD30; // type:func
+// src: MH1 0x00241630
+clear_allrtime = 0x0059CDB0; // type:func
+// src: MH1 0x002419B0
+end_page = 0x0059D130; // type:func
+// src: MH1 0x00241A00
+shiftpage = 0x0059D170; // type:func
+// src: MH1 0x00241DF0
+dic_tmptouroku = 0x0059D520; // type:func
+// src: MH1 0x00241FE0
+dic_freeentid = 0x0059D6F0; // type:func
+// src: MH1 0x00242010
+dic_get1num = 0x0059D720; // type:func
+// src: MH1 0x002423A0
+ask_strncmp = 0x0059DA70; // type:func
+// src: MH1 0x00242850
+chk_entry2 = 0x0059DEE0; // type:func
+// src: MH1 0x00242990
+srch_page = 0x0059E010; // type:func
+// src: MH1 0x00242A80
+page_fix = 0x0059E0E0; // type:func
+// src: MH1 0x00242AD0
+calc_pulen = 0x0059E130; // type:func
+// src: MH1 0x00242B40
+prefix = 0x0059E1A0; // type:func
+// src: MH1 0x00242D60
+load_page = 0x0059E2F0; // type:func
+// src: MH1 0x00242E20
+update_nowpage = 0x0059E3B0; // type:func
+// src: MH1 0x00242FA0
+get_entid_tab = 0x0059E500; // type:func
+// src: MH1 0x00243010
+get_maxtime = 0x0059E560; // type:func
+// src: MH1 0x00243080
+update_entid_rtime = 0x0059E5D0; // type:func
+// src: MH1 0x002430E0
+free_entid_tab = 0x0059E630; // type:func
+// src: MH1 0x00243140
+clear_entid_tmpall = 0x0059E680; // type:func
+// src: MH1 0x00243190
+clear_entid_tmp = 0x0059E6D0; // type:func
+// src: MH1 0x00243400
+hashfunc = 0x0059E860; // type:func
+// src: MH1 0x002434F0
+srch_node = 0x0059E940; // type:func
+// src: MH1 0x00243740
+tmpoffset = 0x0059EB70; // type:func
+// src: MH1 0x00243780
+load_temp = 0x0059EBB0; // type:func
+// src: MH1 0x00243980
+newwdlen = 0x0059ED80; // type:func
+// src: MH1 0x002439F0
+updwdlen = 0x0059EDE0; // type:func
+// src: MH1 0x00243B20
+upd_record = 0x0059EF00; // type:func
+// src: MH1 0x00243E80
+tmp_getsyn = 0x0059F250; // type:func
+// src: MH1 0x002440D0
+update_nowtmp = 0x0059F470; // type:func
+// src: MH1 0x002440E0
+setkbuflen = 0x0059F480; // type:func
+// src: MH1 0x00244150
+setkbuf = 0x0059F4E0; // type:func
+// src: MH1 0x002441E0
+getkbuflen = 0x0059F560; // type:func
+// src: MH1 0x00244240
+getkbuf = 0x0059F5B0; // type:func
+// src: MH1 0x002442A0
+iskanji = 0x0059F610; // type:func
+// src: MH1 0x002442F0
+init_hchar = 0x0059F650; // type:func
+// src: MH1 0x00244350
+clear_hchar = 0x0059F6A0; // type:func
+// src: MH1 0x00244390
+free_hchar = 0x0059F6E0; // type:func
+// src: MH1 0x00244420
+free_hchar_one = 0x0059F760; // type:func
+// src: MH1 0x00245340
+make_bsmem = 0x005A05E0; // type:func
+// src: MH1 0x002455C0
+unify_bsmem = 0x005A0840; // type:func
+// src: MH1 0x002456C0
+save_fst_bslen = 0x005A0920; // type:func
+// src: MH1 0x00245840
+pword_list = 0x005A0A90; // type:func
+// src: MH1 0x00245B50
+not_bhead = 0x005A0D90; // type:func
+// src: MH1 0x00245C20
+is_kuten = 0x005A0E60; // type:func
+// src: MH1 0x00245CC0
+first_kouho = 0x005A0EF0; // type:func
+// src: MH1 0x00246280
+free_kouholists = 0x005A1440; // type:func
+// src: MH1 0x002462D0
+null_kouho = 0x005A1480; // type:func
+// src: MH1 0x00246320
+create_kouho = 0x005A14D0; // type:func
+// src: MH1 0x00246460
+kstrncpy = 0x005A1610; // type:func
+// src: MH1 0x00246520
+raw_kouho = 0x005A16C0; // type:func
+// src: MH1 0x002466C0
+kh_merge_getone = 0x005A1850; // type:func
+// src: MH1 0x00246A10
+kh_skip = 0x005A1B60; // type:func
+// src: MH1 0x00246A50
+kh_followed = 0x005A1B90; // type:func
+// src: MH1 0x00246A90
+kh_endof = 0x005A1BC0; // type:func
+// src: MH1 0x00246AD0
+kh_count = 0x005A1C00; // type:func
+// src: MH1 0x00246BB0
+take_kouho = 0x005A1CD0; // type:func
+// src: MH1 0x00246DA0
+kouho_set_num = 0x005A1E90; // type:func
+// src: MH1 0x00246E90
+kouho_makedisp = 0x005A1F50; // type:func
+// src: MH1 0x00246F50
+jiritu_makedisp = 0x005A2000; // type:func
+// src: MH1 0x00247200
+is_jis = 0x005A2290; // type:func
+// src: MH1 0x00247270
+is_kanji = 0x005A2300; // type:func
+// src: MH1 0x002472B0
+is_shift = 0x005A2350; // type:func
+// src: MH1 0x00247320
+setmean = 0x005A23C0; // type:func
+// src: MH1 0x00247440
+change_kind = 0x005A24D0; // type:func
+// src: MH1 0x00247490
+shiftlen = 0x005A2510; // type:func
+// src: MH1 0x002474F0
+sstrtom = 0x005A2570; // type:func
+// src: MH1 0x002475D0
+to_ucode = 0x005A2640; // type:func
+// src: MH1 0x00247660
+is_kata = 0x005A26D0; // type:func
+// src: MH1 0x002476B0
+is_jisknj = 0x005A2710; // type:func
+// src: MH1 0x002476C0
+is_jiskig = 0x005A2720; // type:func
+// src: MH1 0x00247710
+meantosjis = 0x005A2770; // type:func
+// src: MH1 0x00247830
+ask_sjis2jis = 0x005A2880; // type:func
+// src: MH1 0x00247A90
+alloc_mem = 0x005A2A60; // type:func
+// src: MH1 0x00247AC0
+free_mem = 0x005A2A90; // type:func
+// src: MH1 0x00247B10
+alloc_bsmem = 0x005A2AE0; // type:func
+// src: MH1 0x00247B70
+alloc_khmem = 0x005A2B40; // type:func
+// src: MH1 0x00247BD0
+free_pwmemlist = 0x005A2BA0; // type:func
+// src: MH1 0x00247C10
+free_chmemlist = 0x005A2BE0; // type:func
+// src: MH1 0x00247CB0
+free_bsmemlist = 0x005A2C70; // type:func
+// src: MH1 0x00247CF0
+free_khmemlist = 0x005A2CB0; // type:func
+// src: MH1 0x00247D70
+bs_prefer = 0x005A2D30; // type:func
+// src: MH1 0x00247EA0
+calc_point = 0x005A2E30; // type:func
+// src: MH1 0x00247F30
+bs_point = 0x005A2EC0; // type:func
+// src: MH1 0x00248050
+bs_prefix = 0x005A2FD0; // type:func
+// src: MH1 0x002480C0
+bs_ctd = 0x005A3040; // type:func
+// src: MH1 0x00248180
+ignore_syn = 0x005A3100; // type:func
+// src: MH1 0x002481C0
+setu_point = 0x005A3140; // type:func
+// src: MH1 0x00248A80
+kh_priority = 0x005A3990; // type:func
+// src: MH1 0x00248AB0
+is_alphanum = 0x005A39C0; // type:func
+// src: MH1 0x00248AD0
+is_num = 0x005A39E0; // type:func
+// src: MH1 0x00248AF0
+is_alpha = 0x005A3A00; // type:func
+// src: MH1 0x00248B10
+is_paren = 0x005A3A20; // type:func
+// src: MH1 0x00248E90
+ToUpper = 0x005A3D90; // type:func
+// src: MH1 0x00248EC0
+getrda2 = 0x005A3DC0; // type:func
+// src: MH1 0x002492C0
+bytesin_kana_buf = 0x005A41A0; // type:func
+// src: MH1 0x00249310
+count_byte_kana_buf = 0x005A41E0; // type:func
+// src: MH1 0x00249350
+api_funcent = 0x005A4220; // type:func
+// src: MH1 0x00249D20
+syn_2to3 = 0x005A4B50; // type:func
+// src: MH1 0x00249D60
+apis_dicname = 0x005A4B90; // type:func
+// src: MH2 0x00324230
+StageObj_FreeUnkept = 0x005A5030; // type:func
+// src: MH1 0x002667E0
+hk_yn_hardkeyboard_check = 0x005A7300; // type:func
+// src: MH1 0x002669B0
+kbd_insert = 0x005A74C0; // type:func
+// src: MH1 0x00535240
+Lb_mix_init_member = 0x005A7C80; // type:func
+// src: MH1 0x00537BA0
+Lb_shop_tag_init = 0x005A8470; // type:func
+// src: MH1 0x005B53F0
+connect_ps2 = 0x005BB5F0; // type:func
+// src: MH1 0x00262FF0
+kouhogun_table_set = 0x005BE690; // type:func
+// src: MH1 0x00263090
+yn_kouho_work_set = 0x005BE730; // type:func
+// src: MH2 0x00315030
+Kbd_OpenConv = 0x005BF380; // type:func
+// src: MH2 0x00314E00
+Sjis_PrevCharSize = 0x005BF390; // type:func
+// src: MH2 0x00314EF0
+Sjis_CharSizeAt = 0x005BF430; // type:func
+// src: MH1 0x005AE320
+lbs_encode_ex = 0x005BF6A0; // type:func
+// src: MH2 0x00753B50
+inflate_blocks_reset = 0x005C10F0; // type:func
+// src: MH2 0x00753C10
+inflate_blocks_new = 0x005C11B0; // type:func
+// src: MH2 0x00754C80
+inflate_blocks_free = 0x005C21B0; // type:func
+// src: MH2 0x00754CF0
+inflate_codes_new = 0x005C2220; // type:func
+// src: MH2 0x007557F0
+inflate_codes_free = 0x005C2C90; // type:func
+// src: MH2 0x00755810
+inflate_fast = 0x005C2CB0; // type:func
+// src: MH2 0x00755DD0
+inflateReset = 0x005C3200; // type:func
+// src: MH2 0x00755E40
+inflateEnd = 0x005C3270; // type:func
+// src: MH2 0x00755EC0
+inflateInit2_ = 0x005C32F0; // type:func
+// src: MH1 0x005EC3C0
+inflateInit_ = 0x005C3460; // type:func
+// src: MH2 0x00756690
+huft_build = 0x005C3A50; // type:func
+// src: MH2 0x00756C90
+inflate_trees_bits = 0x005C3F80; // type:func
+// src: MH2 0x00757010
+inflate_flush = 0x005C42E0; // type:func
+// src: MH2 0x007512E0
+Img_InitHeap = 0x005C4640; // type:func
+// src: MH1 0x005ED930
+_png_malloc = 0x005C4870; // type:func
+// src: MH2 0x007513F0
+Png_ReadInto = 0x005C4890; // type:func
+// src: MH1 0x005ED9E0
+_png_read_chunk = 0x005C4910; // type:func
+// src: MH2 0x007514E0
+Png_FilterRow = 0x005C4970; // type:func
+// src: MH2 0x007520C0
+Img_TexWidth = 0x005C5020; // type:func
+// src: MH2 0x00752860
+Img_TexSize = 0x005C50D0; // type:func
+// src: MH2 0x00753040
+plBMPSetContextFromImage = 0x005C5EE0; // type:func
+// src: MH1 0x0028B2E0
+check_sum_set_cn_file = 0x005C7090; // type:func
+// src: MH1 0x00533BD0
+yn_netcnf_search_usr_name = 0x005C7270; // type:func
+// src: MH1 0x00533C90
+yn_netcnf_work_to_ifc = 0x005C7300; // type:func
+// src: MH1 0x00533FD0
+yn_netcnf_work_to_dev = 0x005C7640; // type:func
+// src: MH1 0x005340C0
+yn_netcnf_dev_to_work = 0x005C7710; // type:func
+// src: MH2 0x00AD0300
+Yn_IsAddressSet = 0x005C7B20; // type:func
+// src: MH1 0x00534580
+yn_netcnf_set_current = 0x005C7B60; // type:func
+// src: MH1 0x00534740
+yn_netcnf_get_list = 0x005C7D20; // type:func
+// src: MH1 0x00534A20
+yn_netcnf_magicno_check_sub = 0x005C8010; // type:func
+// src: MH1 0x00534AF0
+yn_netcnf_get_filename = 0x005C80E0; // type:func
+// src: MH2 0x00AD0940
+Yn_ParseAddress = 0x005C8110; // type:func
+// src: MH1 0x00534B90
+yn_netcnf_num_to_ip = 0x005C8170; // type:func
+// src: MH2 0x00AD0D60
+Yn_SjisToUtf8 = 0x005C84F0; // type:func
+// src: MH1 0x00539140
+yn_adname_font_sub = 0x005CC160; // type:func
+// src: MH1 0x00539B60
+yn_dialog_font_ip_sub = 0x005CCB20; // type:func
+// src: MH2 0x00ACDA70
+Yn_Print = 0x005CCC90; // type:func
+// src: MH2 0x00ACDBF0
+Yn_CopyForPrint = 0x005CCDF0; // type:func
+// src: MH1 0x0053A100
+yn_strcpy = 0x005CCEF0; // type:func
+// src: MH2 0x00AC82B0
+sceNetcnfifCheck = 0x005CE118; // type:func
+// src: MH2 0x00AC82D0
+sceNetcnfifGetResult = 0x005CE120; // type:func
+// src: MH2 0x00AC8418
+sceNetcnfifGetList = 0x005CE268; // type:func
+// src: MH2 0x00AC84A8
+sceNetcnfifLoadEntry = 0x005CE2F8; // type:func
+// src: MH2 0x00AC91E0
+sceNetcnfifDataInit = 0x005CF028; // type:func
+// src: MH1 0x0053AFC0
+yn_mc_set_current = 0x005D0BE0; // type:func
+// src: MH1 0x0053AFD0
+yn_mc_get_current = 0x005D0BF0; // type:func
+// src: MH1 0x0053B0C0
+yn_mc_gmfile_current_set = 0x005D0CC0; // type:func
+// src: MH1 0x0053B1B0
+yn_mc_gmfile_save = 0x005D0DA0; // type:func
+// src: MH1 0x0053B1C0
+yn_mc_error_conv = 0x005D0DB0; // type:func
+// src: MH2 0x007018F0
+LobbyReq_DlData = 0x005D1100; // type:func
+// src: MH2 0x00701A20
+LobbyPkt_DlData = 0x005D1260; // type:func
+// src: MH2 0x007EEC10
+gErrorPageHead = 0x005E1A80;
+// src: MH2 0x007EED60
+gErrorPageEnd = 0x005E1BD0;
+// src: MH2 0x007EEDA0
+gErrorPageEndBack = 0x005E1C10;
+// src: MH2 0x007EEE10
+gErrorPageCodeLabel = 0x005E1C80;
+// src: MH1
+UrlSchemeList = 0x005E2FA0;
+// src: MH1
+rmspec = 0x005E6F10;
+// src: MH1
+dic_name = 0x005E6F40;
+// src: MH1
+asc2jis = 0x005E6FC0;
+// src: MH1
+spec_key_19 = 0x005E71C0;
+// src: MH1
+spec_tran_20 = 0x005E71D0;
+// src: MH1
+btoudata = 0x005E72A0;
+// src: MH1
+bitpool = 0x005E7360;
+// src: MH1
+rmtype = 0x005E8260;
+// src: MH1
+D_0034ABEC = 0x005E835C;
+// src: MH1
+tab_2to3 = 0x005E8460;
+// src: MH1
+yn_spell_tbl_2236 = 0x005E93D0;
+// src: MH2 0x007F1810
+inflate_mask = 0x005EB0E0;
+// src: MH2 0x00838EE8
+gAnchorNameFormat = 0x005F34A0;
+// src: MH1
+tmp_friend_data = 0x005FEC00;
+// src: MH1
+Friend_data = 0x005FF560;
+// src: MH1
+PlazaInfo = 0x00629600;
+// src: MH1
+ClassInfo_by39 = 0x0062DCB8;
+// src: MH2 0x008F8D4C
+gLobbyDialogGrow = 0x0062E236;
+// src: MH1
+CnetSys_w = 0x0064B6B0;
+// src: MH1
+recv_work = 0x0068AF30;
+// src: MH1
+send_work = 0x0068B540;
+// src: MH1
+net_common_w = 0x0068C5F0;
+// src: MH2 0x005D46A0
+gNetMode = 0x0068C604;
+// src: MH1
+tango_buf = 0x0068C950;
+// src: MH1
+yomi_buf = 0x0068C9A0;
+// src: MH1
+gAskRom = 0x0068C9F0;
+// src: MH1
+prev_yomi = 0x0068CA00;
+// src: MH1
+prev_tango = 0x0068CA50;
+// src: MH1
+newwd_219 = 0x0068CAA0;
+// src: MH1
+entid_tab = 0x0068CB00;
+// src: MH1
+mainindex = 0x0068F780;
+// src: MH1
+temp_pages = 0x00690B80;
+// src: MH1
+hash_tab = 0x00692B80;
+// src: MH1
+hchar = 0x00694660;
+// src: MH1
+wdsbuf = 0x00694F20;
+// src: MH1
+outbuf = 0x006A6EA0;
+// src: MH1
+meanbuf = 0x006A6F40;
+// src: MH1
+kana_ustr = 0x006A7070;
+// src: MH1
+kana_buf = 0x006A70A0;
+// src: MH2 0x0059E211
+gKbdCandText = 0x006A7D71;
+// src: MH2 0x005AE31D
+gKbdCandLinesCut = 0x006B7F7D;
+// src: MH2 0x008B2A80
+gPng = 0x006B8570;
+// src: PAL-SERVER netwk 0x005AC3E0 GUESS (confidence: high)
+set_top_menu_state_4 = 0x005400B0; // type:func
+// src: PAL-SERVER netwk 0x005ADCD0 GUESS (confidence: high)
+get_selected_room_field = 0x00540BD0; // type:func
+// src: PAL-SERVER netwk 0x005ADD90 GUESS (confidence: high)
+screen_obj_init_kind7 = 0x00540C90; // type:func
+// src: PAL-SERVER netwk 0x005AF2C0 GUESS (confidence: medium)
+ui_draw_set_color = 0x00542D50; // type:func
+// src: PAL-SERVER netwk 0x005AF2E0 GUESS (confidence: medium)
+ui_draw_set_size = 0x00542D70; // type:func
+// src: PAL-SERVER netwk 0x005AF2F0 GUESS (confidence: high)
+ui_sound_play_a = 0x00542D80; // type:func
+// src: PAL-SERVER netwk 0x005AF300 GUESS (confidence: high)
+ui_sound_play_b = 0x00542D90; // type:func
+// src: PAL-SERVER netwk 0x005AF310 GUESS (confidence: high)
+ui_sound_is_idle = 0x00542DA0; // type:func
+// src: PAL-SERVER netwk 0x005B09B0 GUESS (confidence: high)
+cursor_nav_byte = 0x005432F0; // type:func
+// src: PAL-SERVER netwk 0x005B0B40 GUESS (confidence: high)
+cursor_nav_short = 0x00543480; // type:func
+// src: PAL-SERVER netwk 0x005B1420 GUESS (confidence: high)
+input_pressed_L = 0x00543C90; // type:func
+// src: PAL-SERVER netwk 0x005B1460 GUESS (confidence: high)
+input_pressed_R = 0x00543CD0; // type:func
+// src: PAL-SERVER netwk 0x005B14B0 GUESS (confidence: high)
+input_pressed = 0x00543D20; // type:func
+// src: MH1-SYM 0x0028CD20
+hit_cap_pk = 0x00546B20; // type:func
+// src: MH1-SYM 0x0028CE50
+hit_sphr_sphr = 0x00546C00; // type:func
+// src: PAL-SERVER netwk 0x005B1A00 GUESS (confidence: high)
+run_menu_task_if_active = 0x00547620; // type:func
+// src: PAL-SERVER netwk 0x005B1B10 GUESS (confidence: high)
+namelist_widget_update = 0x00547740; // type:func
+// src: PAL-SERVER netwk 0x005B1D10 GUESS (confidence: high)
+clear_task_busy_flag = 0x00547940; // type:func
+// src: PAL-SERVER netwk 0x005B1FA0 GUESS (confidence: medium)
+msgbox_task_notice = 0x00547BF0; // type:func
+// src: PAL-SERVER netwk 0x005B2260 GUESS (confidence: medium)
+msgbox_task_yesno = 0x00547E80; // type:func
+// src: PAL-SERVER netwk 0x005B2470 GUESS (confidence: medium)
+net_action_if_link_ready = 0x00549810; // type:func
+// src: PAL-SERVER netwk 0x005B24E0 GUESS (confidence: high)
+lobby_menu_state_dispatch = 0x0054A910; // type:func
+// src: PAL-SERVER netwk 0x005B3B70 GUESS (confidence: high)
+can_enter_room_for_mode = 0x0054C0F0; // type:func
+// src: PAL-SERVER netwk 0x005B47A0 GUESS (confidence: high)
+error_notice_timeout_widget = 0x0054CD20; // type:func
+// src: PAL-SERVER netwk 0x005B4860 GUESS (confidence: medium)
+create_select_confirm_widget = 0x0054CDE0; // type:func
+// src: PAL-SERVER netwk 0x005B57A0 GUESS (confidence: medium)
+room_entry_field_commit = 0x0054DC70; // type:func
+// src: PAL-SERVER netwk 0x005B68E0 GUESS (confidence: high)
+timeout_counter_reset = 0x0054ECE0; // type:func
+// src: PAL-SERVER netwk 0x005B6900 GUESS (confidence: high)
+timeout_counter_tick = 0x0054ED00; // type:func
+// src: PAL-SERVER netwk 0x005B6F90 GUESS (confidence: medium)
+markup_tag_apply_attrs = 0x0054F2C0; // type:func
+// src: PAL-SERVER netwk 0x005B7FD0 GUESS (confidence: medium)
+spawn_menu_widgets_from_table = 0x00550220; // type:func
+// src: PAL-SERVER netwk 0x005B8130 GUESS (confidence: medium)
+alloc_menu_widget_obj = 0x00550380; // type:func
+// src: PAL-SERVER netwk 0x005B8190 GUESS (confidence: high)
+widget_tick_cursor_enable = 0x005503E0; // type:func
+// src: PAL-SERVER netwk 0x005B8A10 GUESS (confidence: high)
+widget_cb_icon_anim = 0x00550BD0; // type:func
+// src: PAL-SERVER netwk 0x005B9120 GUESS (confidence: high)
+widget_channel_matches = 0x00551180; // type:func
+// src: PAL-SERVER netwk 0x005BA4C0 GUESS (confidence: high)
+draw_displaylist_loop = 0x00552570; // type:func
+// src: PAL-SERVER netwk 0x005BA520 GUESS (confidence: high)
+draw_displaylist_entry = 0x005525D0; // type:func
+// src: PAL-SERVER netwk 0x005BA570 GUESS (confidence: high)
+spawn_room_header_widget = 0x00552620; // type:func
+// src: PAL-SERVER netwk 0x005BAA00 GUESS (confidence: high)
+progress_gauge_advance = 0x00552810; // type:func
+// src: PAL-SERVER netwk 0x005BAA60 GUESS (confidence: high)
+progress_gauge_dismiss = 0x00552870; // type:func
+// src: MH1-SYM 0x00260AF0
+kbd_reibun_input_sub = 0x00554220; // type:func
+// src: MH1-SYM 0x00261000
+setup_rw_sub = 0x005546B0; // type:func
+// src: MH1-SYM 0x00261110
+setup_rw_moji = 0x005547C0; // type:func
+// src: MH1-SYM lobby 0x005AA0F0
+cnLBS_Init_LoginLobbyServer = 0x00555F60; // type:func
+// src: PAL-SERVER netwk 0x005BD6E0 GUESS (confidence: high)
+cnLBS_Set_LoginFirstData = 0x00556130; // type:func
+// src: MH1-SYM lobby 0x005AA530
+cnetGet_Login_DecideUserHandle = 0x005563C0; // type:func
+// src: MH1-SYM lobby 0x005AA810
+_cnet_RecvFromLbs_AnswerMiniDataRegist = 0x005566A0; // type:func
+// src: MH1-SYM lobby 0x005AAA80
+cnLBS_Answer_LoginWarningMessage = 0x00556860; // type:func
+// src: MH1-SYM lobby 0x005AAB00
+cnLBS_Send_LoginFinish = 0x005568E0; // type:func
+// src: MH1-SYM lobby 0x005AAB20
+_cnet_RecvFromLbs_AnswerBillEstimate = 0x00556900; // type:func
+// src: MH1-SYM lobby 0x005AAB30
+_cnet_RecvFromLbs_AnswerUserBinary = 0x00556910; // type:func
+// src: PAL-SERVER netwk 0x005BDC30 GUESS (confidence: high)
+cnLBS_Get_TopInformation = 0x00556A20; // type:func
+// src: MH1-SYM lobby 0x005AAE30
+_cnet_RecvFromLbs_RequestTelephoneNumber = 0x00556C10; // type:func
+// src: MH1-SYM lobby 0x005AAE40
+_cnet_RecvFromLbs_RequestPersonalDataRegist = 0x00556C20; // type:func
+// src: PAL-SERVER netwk 0x005BDD60 GUESS (confidence: medium)
+copy_39_dwords_to_0x6cc064 = 0x00556C30; // type:func
+// src: MH1-SYM lobby 0x005AB600
+__cnet_SendReq_UserID = 0x00557A30; // type:func
+// src: MH1-SYM lobby 0x005AB8D0
+__cnet_Recv_UserID = 0x00557D10; // type:func
+// src: PAL-SERVER netwk 0x005BE620 GUESS (confidence: medium)
+reset_net_session_state = 0x005583B0; // type:func
+// src: MH1-SYM lobby 0x005ADA20
+cnLBS_Get_ServerMessage = 0x00558660; // type:func
+// src: MH1-SYM lobby 0x005ADD20
+__cnet_Recv_Byte = 0x00558960; // type:func
+// src: MH1-SYM lobby 0x005ADD30
+__cnet_Recv_Word = 0x00558970; // type:func
+// src: MH1-SYM lobby 0x005ADD50
+__cnet_Recv_ByteByte = 0x005589C0; // type:func
+// src: MH1-SYM lobby 0x005ADD90
+func_00558A00 = 0x00558A00; // type:func
+// src: PAL-SERVER netwk 0x005BEA90 GUESS (confidence: medium)
+cnLBS_RegistPersonalData = 0x00558F50; // type:func
+// src: MH1-SYM lobby 0x005A3840
+_cnet_RecvFromLbs_AnswerPersonalDataRegisted = 0x00559440; // type:func
+// src: PAL-SERVER netwk 0x005BF180 GUESS (confidence: high)
+__cnet_SetEntryFloorInfo = 0x00559670; // type:func
+// src: PAL-SERVER netwk 0x005C0470 GUESS (confidence: medium)
+create_slot_sm_arm = 0x0055AE60; // type:func
+// src: PAL-SERVER netwk 0x005C0F20 GUESS (confidence: medium)
+snapshot_area_data_block = 0x0055C0C0; // type:func
+// src: MH1-SYM lobby 0x005A7B00
+cnLBS_Get_AllocationProgressCount = 0x0055D3F0; // type:func
+// src: MH1-SYM lobby 0x005A8A90
+__cnet_SendReq_RoomEntry = 0x0055E120; // type:func
+// src: MH1-SYM lobby 0x005A9020
+__cnet_Recv_PieceName = 0x0055E660; // type:func
+// src: MH1-SYM lobby 0x005A90B0
+__cnet_Recv_PieceStatus = 0x0055E6E0; // type:func
+// src: MH1-SYM lobby 0x005A90F0
+__cnet_Recv_PieceExplain = 0x0055E720; // type:func
+// src: PAL-SERVER netwk 0x005C27D0 GUESS (confidence: medium)
+menu_build_entry_0xda_ret = 0x0055EE40; // type:func
+// src: MH1-SYM lobby 0x005A5640
+__cnet_SendReq_RoomProperty = 0x0055F2F0; // type:func
+// src: PAL-SERVER netwk 0x005C3E80 GUESS (confidence: medium)
+cnLBS_Get_RecvMessage = 0x0055F5C0; // type:func
+// src: MH1-SYM lobby 0x005A2B40
+_cnet_RecvFromLbs_AnswerSendMail = 0x0055F630; // type:func
+// src: MH1-SYM lobby 0x005A2B50
+__cnet_SendReq_SendMail = 0x0055F640; // type:func
+// src: MH1-SYM lobby 0x005A2CC0
+cnLBS_Get_SerchUserPlace = 0x0055F7A0; // type:func
+// src: MH1-SYM lobby 0x005A2D00
+cnLBS_Get_SerchUserPlaceMessage = 0x0055F7E0; // type:func
+// src: MH1-SYM lobby 0x005A2D50
+__cnet_SendReq_SearchUser = 0x0055F830; // type:func
+// src: MH1-SYM lobby 0x005A2E50
+_cnet_RecvFromLbs_RequestAdminMessage = 0x0055F930; // type:func
+// src: MH1-SYM lobby 0x005AC090
+cnLBS_MatchStart = 0x0055FB70; // type:func
+// src: MH1-SYM lobby 0x005ACB90
+cnLBS_Get_GameServerAddress = 0x00560600; // type:func
+// src: MH1-SYM lobby 0x005ACD60
+_cnet_RecvFromLbs_NoticeLoginOk = 0x005607B0; // type:func
+// src: MH1-SYM lobby 0x005ACEA0
+_cnet_RecvFromLbs_NoticePatchFooter = 0x005608F0; // type:func
+// src: MH1-SYM lobby 0x005ACF50
+cnLBS_Answer_PatchFinish = 0x00560990; // type:func
+// src: MH1-SYM lobby 0x005ACF70
+__cnet_Send_PatchFinish = 0x005609B0; // type:func
+// src: MH1-SYM lobby 0x005AD0F0
+_cnet_RecvFromLbs_RequestRegurationVersion = 0x00560AB0; // type:func
+// src: MH1-SYM lobby 0x005AD100
+_cnet_RecvFromLbs_NoticeRegurationAddress = 0x00560AC0; // type:func
+// src: MH1-SYM lobby 0x005AD110
+_cnet_RecvFromLbs_AnswerRegurationData = 0x00560AD0; // type:func
+// src: MH1-SYM lobby 0x005AB960
+__cnet_SendSet_ChatMessage = 0x00560B40; // type:func
+// src: MH1-SYM lobby 0x005AB9F0
+_cnet_RecvFromLbs_NoticeChatMessage = 0x00560BD0; // type:func
+// src: MH1-SYM lobby 0x005ABD20
+_cnet_RecvFromLbs_NoticeChatMessageTU = 0x00560D30; // type:func
+// src: MH1-SYM lobby 0x005ABE80
+__cnet_SendSet_ChatBinaryTU = 0x00560E80; // type:func
+// src: MH1-SYM lobby 0x005ABF20
+_cnet_RecvFromLbs_AnswerChatBinaryTU = 0x00560F20; // type:func
+// src: MH1-SYM lobby 0x005ABF30
+_cnet_RecvFromLbs_NoticeChatBinaryTU = 0x00560F30; // type:func
+// src: MH1-SYM lobby 0x005F27A0
+BsNormalMode = 0x00561650; // type:func
+// src: MH1-SYM lobby 0x005F2AF0
+BsRetValOnly = 0x00561C00; // type:func
+// src: MH1-SYM lobby 0x005F2C70
+BsInitMain = 0x00561DF0; // type:func
+// src: MH1-SYM lobby 0x005F41A0
+AppendWork = 0x005635E0; // type:func
+// src: MH1-SYM lobby 0x005F7190
+BsQuit01_Push1 = 0x00565DC0; // type:func
+// src: MH1-SYM lobby 0x005F7390
+BsCsMain = 0x00565FB0; // type:func
+// src: MH1-SYM lobby 0x005F73C0
+BsCsInit = 0x00565FE0; // type:func
+// src: MH1-SYM lobby 0x005FD3B0
+ScrollXY = 0x0056CA20; // type:func
+// src: PAL-SERVER netwk 0x005D6680 GUESS (confidence: high)
+list_node_unlink_clear = 0x0056D2A0; // type:func
+// src: MH1-SYM lobby 0x005E62B0
+bs_route_commit = 0x0056D540; // type:func
+// src: MH1-SYM lobby 0x005E6C60
+bs_route_current_page_status = 0x0056DE60; // type:func
+// src: MH1-SYM lobby 0x005E6D60
+BsRouteCurrent = 0x0056DF50; // type:func
+// src: PAL-SERVER netwk 0x005D7B60 GUESS (confidence: high)
+txn_apply_reply_status = 0x0056E730; // type:func
+// src: MH1-SYM lobby 0x005E0FE0
+Html_NewPage = 0x0056F4A0; // type:func
+// src: MH1-SYM lobby 0x005E10B0
+stockBaseURL = 0x0056F570; // type:func
+// src: MH1-SYM lobby 0x005E1F20
+stockTableOutline = 0x00570400; // type:func
+// src: MH1-SYM lobby 0x005E2980
+Page_SetStyle = 0x00570DE0; // type:func
+// src: MH1-SYM lobby 0x005D93A0
+BsParseInitialize = 0x00574820; // type:func
+// src: MH1-SYM lobby 0x005D93C0
+BsParseStart = 0x00574840; // type:func
+// src: MH1-SYM lobby 0x005D9400
+BsParseCancel = 0x00574880; // type:func
+// src: MH1-SYM lobby 0x005E88D0
+BsUrlSet = 0x00575140; // type:func
+// src: MH1-SYM lobby 0x005E88E0
+BsUrlBaseSet = 0x00575150; // type:func
+// src: PAL-SERVER netwk 0x005DEEA0 GUESS (confidence: high)
+url_find_last_slash = 0x005751F0; // type:func
+// src: PAL-SERVER netwk 0x005DF170 GUESS (confidence: medium)
+url_resolve_relative = 0x005754C0; // type:func
+// src: PAL-SERVER netwk 0x005DF7B0 GUESS (confidence: high)
+url_ext_to_content_type = 0x00575AE0; // type:func
+// src: MH1-SYM lobby 0x005DCB40
+drawDialogMenu = 0x005779F0; // type:func
+// src: PAL-SERVER netwk 0x005E19B0 GUESS (confidence: high)
+Draw_VLineClipped = 0x00577D30; // type:func
+// src: MH1-SYM lobby 0x005DD260
+Page_DrawThinFrame = 0x00578120; // type:func
+// src: PAL-SERVER netwk 0x005E6630 GUESS (confidence: high)
+parse_list_entry_fields = 0x0057CE00; // type:func
+// src: MH1-SYM lobby 0x005F1760
+parsetag_init = 0x0057DD60; // type:func
+// src: MH1-SYM lobby 0x005F21D0
+parsetag_ready = 0x0057E790; // type:func
+// src: MH1-SYM lobby 0x005FDC60
+Html_TagIgnore = 0x0057E880; // type:func
+// src: MH1-SYM lobby 0x005FDC70
+tagAct_001 = 0x0057E890; // type:func
+// src: MH1-SYM lobby 0x005FDD40
+tagAct_040 = 0x0057E960; // type:func
+// src: MH1-SYM lobby 0x005FDD60
+tagAct_047 = 0x0057E980; // type:func
+// src: MH1-SYM lobby 0x005FDD80
+tagAct_002 = 0x0057E9A0; // type:func
+// src: MH1-SYM lobby 0x005FDDA0
+tagAct_210 = 0x0057E9C0; // type:func
+// src: MH1-SYM lobby 0x005FDF20
+tagAct_028 = 0x0057EB40; // type:func
+// src: MH1-SYM lobby 0x005FDF50
+tagAct_029 = 0x0057EB70; // type:func
+// src: MH1-SYM lobby 0x005FDF80
+tagAct_038 = 0x0057EBA0; // type:func
+// src: MH1-SYM lobby 0x005FDFB0
+tagAct_039 = 0x0057EBD0; // type:func
+// src: MH1-SYM lobby 0x005FE0A0
+tagAct_044 = 0x0057ECC0; // type:func
+// src: MH1-SYM lobby 0x005FE140
+tagAct_042 = 0x0057ED60; // type:func
+// src: MH1-SYM lobby 0x005FE600
+tagAct_100 = 0x0057F1F0; // type:func
+// src: MH1-SYM lobby 0x005FE630
+tagAct_101 = 0x0057F220; // type:func
+// src: MH1-SYM lobby 0x005FE670
+tagAct_102 = 0x0057F260; // type:func
+// src: MH1-SYM lobby 0x005FE6B0
+tagAct_104 = 0x0057F2A0; // type:func
+// src: MH1-SYM lobby 0x005FE6F0
+tagAct_106 = 0x0057F2E0; // type:func
+// src: MH1-SYM lobby 0x005FE720
+Html_TagImgEnd = 0x0057F310; // type:func
+// src: MH1-SYM lobby 0x005FE740
+tagAct_700 = 0x0057F330; // type:func
+// src: MH1-SYM lobby 0x005FE770
+tagAct_701 = 0x0057F360; // type:func
+// src: MH1-SYM lobby 0x005FE7A0
+tagAct_710 = 0x0057F390; // type:func
+// src: MH1-SYM lobby 0x005FE7D0
+tagAct_711 = 0x0057F3C0; // type:func
+// src: MH1-SYM lobby 0x005FEA30
+tagAct_713 = 0x0057F5D0; // type:func
+// src: MH1-SYM lobby 0x005FEA60
+tagAct_714 = 0x0057F600; // type:func
+// src: MH1-SYM lobby 0x005FEBB0
+tagAct_125 = 0x0057F6A0; // type:func
+// src: MH1-SYM lobby 0x005FEBE0
+tagAct_121 = 0x0057F6D0; // type:func
+// src: MH1-SYM lobby 0x005FEC10
+tagAct_122 = 0x0057F700; // type:func
+// src: MH1-SYM lobby 0x005FEC40
+tagAct_123 = 0x0057F730; // type:func
+// src: MH1-SYM lobby 0x005FEC70
+tagAct_124 = 0x0057F760; // type:func
+// src: MH1-SYM lobby 0x005FECA0
+tagAct_120 = 0x0057F790; // type:func
+// src: MH1-SYM lobby 0x005FECC0
+tagAct_133 = 0x0057F7B0; // type:func
+// src: MH1-SYM lobby 0x005FED00
+tagAct_130 = 0x0057F7F0; // type:func
+// src: MH1-SYM lobby 0x005FEDD0
+tagAct_034 = 0x0057F8C0; // type:func
+// src: MH1-SYM lobby 0x005FEE00
+tagAct_141 = 0x0057F8F0; // type:func
+// src: MH1-SYM lobby 0x005FEE40
+tagAct_142 = 0x0057F930; // type:func
+// src: MH1-SYM lobby 0x005FEE70
+tagAct_143 = 0x0057F960; // type:func
+// src: MH1-SYM lobby 0x005FEEB0
+tagAct_144 = 0x0057F9A0; // type:func
+// src: MH1-SYM lobby 0x005FEF70
+Html_AttrInputChecked = 0x0057FA60; // type:func
+// src: MH1-SYM lobby 0x005FEF90
+Html_TagInputEnd = 0x0057FA80; // type:func
+// src: MH1-SYM lobby 0x005FEFB0
+tagAct_1401 = 0x0057FAA0; // type:func
+// src: MH1-SYM lobby 0x005FEFE0
+tagAct_1402 = 0x0057FAD0; // type:func
+// src: MH1-SYM lobby 0x005FF020
+tagAct_1403 = 0x0057FB10; // type:func
+// src: MH1-SYM lobby 0x005FF060
+tagAct_1404 = 0x0057FB50; // type:func
+// src: MH1-SYM lobby 0x005FF0A0
+Option_tag_close_check = 0x0057FB90; // type:func
+// src: MH1-SYM lobby 0x005FF0E0
+tagAct_163 = 0x0057FBD0; // type:func
+// src: MH1-SYM lobby 0x005FF140
+tagAct_162 = 0x0057FC30; // type:func
+// src: MH1-SYM lobby 0x005FF180
+tagAct_160 = 0x0057FC70; // type:func
+// src: MH1-SYM lobby 0x005FF1B0
+Html_AttrOptionSelected = 0x0057FCA0; // type:func
+// src: MH1-SYM lobby 0x005FF1D0
+tagAct_202 = 0x0057FCC0; // type:func
+// src: MH1-SYM lobby 0x005FF200
+tagAct_031 = 0x0057FCF0; // type:func
+// src: MH1-SYM lobby 0x005FF2B0
+tagAct_172 = 0x0057FDA0; // type:func
+// src: MH1-SYM lobby 0x005FF2F0
+Html_TagAEnd = 0x0057FDE0; // type:func
+// src: MH1-SYM lobby 0x005FF380
+tagAct_183 = 0x0057FE60; // type:func
+// src: MH1-SYM lobby 0x005FF3C0
+tagAct_062 = 0x0057FEA0; // type:func
+// src: MH1-SYM lobby 0x005FF4B0
+tagAct_182 = 0x0057FF90; // type:func
+// src: MH1-SYM lobby 0x005FF510
+tagAct_193 = 0x0057FFF0; // type:func
+// src: MH1-SYM lobby 0x005FF580
+tagAct_191 = 0x00580060; // type:func
+// src: MH1-SYM lobby 0x005FF5B0
+tagAct_192 = 0x00580090; // type:func
+// src: MH1-SYM lobby 0x005FF600
+tagAct_033 = 0x005800E0; // type:func
+// src: MH1-SYM lobby 0x005FF630
+tagAct_203 = 0x00580110; // type:func
+// src: MH1-SYM lobby 0x005FF670
+tagAct_037 = 0x00580150; // type:func
+// src: MH1-SYM lobby 0x005FF6B0
+tagAct_150 = 0x00580190; // type:func
+// src: MH1-SYM lobby 0x005FF6E0
+tagAct_200 = 0x005801C0; // type:func
+// src: MH1-SYM lobby 0x005FF700
+tagAct_201 = 0x005801E0; // type:func
+// src: MH1-SYM lobby 0x005FF740
+tagAct_300 = 0x00580220; // type:func
+// src: MH1-SYM lobby 0x005FF7C0
+tagAct_303 = 0x005802A0; // type:func
+// src: MH1-SYM lobby 0x005FF800
+tagAct_304 = 0x005802E0; // type:func
+// src: MH1-SYM lobby 0x005FF9C0
+tagAct_604 = 0x005804A0; // type:func
+// src: MH1-SYM lobby 0x005FFCB0
+tagAct_602 = 0x00580780; // type:func
+// src: MH1-SYM lobby 0x005FFD20
+tagAct_603 = 0x005807F0; // type:func
+// src: MH1-SYM lobby 0x00600430
+tagAct_319 = 0x00580EA0; // type:func
+// src: MH1-SYM lobby 0x00600A60
+tagAct_321 = 0x00581490; // type:func
+// src: MH1-SYM lobby 0x00600AA0
+tagAct_322 = 0x005814D0; // type:func
+// src: MH1-SYM lobby 0x00600CE0
+tagAct_052 = 0x00581700; // type:func
+// src: MH1-SYM lobby 0x00600E40
+tagAct_053 = 0x00581850; // type:func
+// src: MH1-SYM lobby 0x00601460
+tagAct_3401 = 0x00581E10; // type:func
+// src: MH1-SYM lobby 0x00601860
+DispFontSize = 0x005821F0; // type:func
+// src: MH1-SYM lobby 0x006018C0
+set_MAX_Y_SIZE = 0x00582250; // type:func
+// src: MH1-SYM lobby 0x00601900
+get_tag_in_parameter = 0x00582290; // type:func
+// src: MH1-SYM lobby 0x00601BC0
+get_tag_in_parameter3 = 0x005824F0; // type:func
+// src: MH1-SYM lobby 0x00601ED0
+get_numeric_parameter2 = 0x00582710; // type:func
+// src: PAL-SERVER netwk 0x005EC6D0 GUESS (confidence: high)
+get_numeric_parameter4 = 0x00582790; // type:func
+// src: MH1-SYM lobby 0x006021D0
+get_input_type = 0x005829E0; // type:func
+// src: MH1-SYM lobby 0x00602900
+get_center_data = 0x00582F80; // type:func
+// src: MH1-SYM lobby 0x00602BC0
+ck_line_no_add2 = 0x00583230; // type:func
+// src: MH1-SYM lobby 0x00603610
+Layout_InputEnd = 0x00583C40; // type:func
+// src: MH1-SYM lobby 0x00603780
+Disp_Start_PullDown = 0x00583DB0; // type:func
+// src: MH1-SYM lobby 0x006038E0
+Disp_End_PullDown = 0x00583F10; // type:func
+// src: MH1-SYM lobby 0x00603AE0
+Layout_DrawImage = 0x00584100; // type:func
+// src: MH1-SYM lobby 0x00603EA0
+Layout_Image = 0x005844B0; // type:func
+// src: MH1-SYM lobby 0x00604180
+set_2byte_lineBuf = 0x00584780; // type:func
+// src: MH1-SYM lobby 0x00604200
+set_1byte_lineBuf_nbsp = 0x00584800; // type:func
+// src: MH1-SYM lobby 0x006048E0
+tagoutprintf6 = 0x00584E60; // type:func
+// src: MH1-SYM lobby 0x00604990
+input_type_clear = 0x00584F10; // type:func
+// src: MH1-SYM lobby 0x006049E0
+font_data_clear = 0x00584F60; // type:func
+// src: MH1-SYM lobby 0x00604BD0
+body_data_set = 0x00585140; // type:func
+// src: MH1-SYM lobby 0x00604CC0
+Disp_Title = 0x00585220; // type:func
+// src: MH1-SYM lobby 0x00604D20
+init_table_data = 0x00585280; // type:func
+// src: MH1-SYM lobby 0x00604D70
+init_tr_data = 0x005852D0; // type:func
+// src: MH1-SYM lobby 0x00604D90
+init_td_data = 0x005852F0; // type:func
+// src: MH1-SYM lobby 0x00604F20
+set_align_data = 0x00585470; // type:func
+// src: MH1-SYM lobby 0x006051F0
+pushTableImage = 0x00585720; // type:func
+// src: MH1-SYM lobby 0x00605260
+pullTableImage = 0x00585790; // type:func
+// src: MH1-SYM lobby 0x00605A80
+set_TH_TD_disp_data = 0x00585F60; // type:func
+// src: PAL-SERVER netwk 0x005F16B0 GUESS (confidence: high)
+ui_column_width_distribute = 0x00587250; // type:func
+// src: MH1-SYM lobby 0x00607C20
+Disp_TABLE_Line = 0x00587D90; // type:func
+// src: MH1-SYM lobby 0x00607CA0
+Layout_DrawCellBox = 0x00587E10; // type:func
+// src: MH1-SYM lobby 0x00608B30
+Disp_Text_t = 0x00588C40; // type:func
+// src: MH1-SYM lobby 0x00608CE0
+Layout_CellBreakLine = 0x00588DE0; // type:func
+// src: MH1-SYM lobby 0x00609390
+tagoutprintf_cr_t = 0x00589440; // type:func
+// src: MH1-SYM lobby 0x00609550
+tagoutprintf4_t = 0x005895F0; // type:func
+// src: PAL-SERVER netwk 0x0061F9D0 GUESS (confidence: high)
+net_ready_flag_get = 0x00589900; // type:func
+// src: PAL-SERVER netwk 0x00620250 GUESS (confidence: medium)
+screen_sm_join = 0x0058B040; // type:func
+// src: MH1-SYM 0x002687C0
+ms_net_patch_set_init = 0x0058BB40; // type:func
+// src: PAL-SERVER netwk 0x0061E750 GUESS (confidence: high)
+input_edge_flags_read = 0x0058D460; // type:func
+// src: PAL-SERVER netwk 0x0061E800 GUESS (confidence: high)
+input_bit200_check_act_v2 = 0x0058D540; // type:func
+// src: PAL-SERVER netwk 0x0061E810 GUESS (confidence: high)
+cursor_index_step = 0x0058D550; // type:func
+// src: PAL-SERVER netwk 0x0061E860 GUESS (confidence: high)
+menu_cursor_navigate = 0x0058D5A0; // type:func
+// src: PAL-SERVER netwk 0x0061E9C0 GUESS (confidence: medium)
+ui_gfx_page_setup = 0x0058D6E0; // type:func
+// src: MH1-SYM 0x0026C040
+Net_fade_kill = 0x0058D710; // type:func
+// src: MH1-SYM 0x0026C0F0
+Net_demo_camera_set = 0x0058D770; // type:func
+// src: PAL-SERVER netwk 0x0061F0F0 GUESS (confidence: high)
+redraw_flags_hide_transition = 0x0058DAF0; // type:func
+// src: PAL-SERVER netwk 0x0061F1A0 GUESS (confidence: high)
+empty_stub_f1a0 = 0x0058DBA0; // type:func
+// src: PAL-SERVER netwk 0x0061F1D0 GUESS (confidence: high)
+Ncm_spr_set_diarog_b = 0x0058DBD0; // type:func
+// src: PAL-SERVER netwk 0x0061F1F0 GUESS (confidence: high)
+Ncm_spr_set_diarog_m = 0x0058DBF0; // type:func
+// src: PAL-SERVER netwk 0x0061F220 GUESS (confidence: high)
+Ncm_spr_set_diarog_s = 0x0058DC20; // type:func
+// src: PAL-SERVER netwk 0x0061F270 GUESS (confidence: high)
+element_config_show_A = 0x0058DC70; // type:func
+// src: PAL-SERVER netwk 0x0061F2D0 GUESS (confidence: high)
+element_config_show_B = 0x0058DD00; // type:func
+// src: MH1-SYM 0x0026C640
+Ncm_spr_CON_AN_set = 0x0058DD70; // type:func
+// src: PAL-SERVER netwk 0x0061F3B0 GUESS (confidence: high)
+redraw_flags_set_bit2000 = 0x0058DDC0; // type:func
+// src: PAL-SERVER netwk 0x0061F3D0 GUESS (confidence: high)
+text_field_reset_show_multi = 0x0058DDE0; // type:func
+// src: MH1-SYM 0x0026C920
+Ncm_err_mssage_disp_req = 0x0058DF90; // type:func
+// src: PAL-SERVER netwk 0x0061F680 GUESS (confidence: high)
+ui_menu_item_add_a = 0x0058E010; // type:func
+// src: PAL-SERVER netwk 0x0061F760 GUESS (confidence: high)
+ui_menu_item_add_b = 0x0058E0F0; // type:func
+// src: PAL-SERVER netwk 0x0061D6A0 GUESS (confidence: high)
+dnas_connect_state_machine = 0x00593740; // type:func
+// src: MH1-SYM 0x0028A110
+dialog_open_set = 0x005952C0; // type:func
+// src: PAL-SERVER netwk 0x0061E680 GUESS (confidence: low)
+ui_ctx_init_blob = 0x00598AD0; // type:func
+// src: PAL-SERVER netwk 0x006386F0 GUESS (confidence: low)
+halt_baddata_stub = 0x00599550; // type:func
+// src: PAL-SERVER netwk 0x005F4250 GUESS (confidence: high)
+load_single_resource = 0x005998C0; // type:func
+// src: MH1-SYM 0x0023F1A0
+kwin_length = 0x0059A160; // type:func
+// src: MH1-SYM 0x0023F1B0
+nwin_length = 0x0059A170; // type:func
+// src: MH1-SYM 0x0023F6C0
+into_editing = 0x0059A540; // type:func
+// src: MH1-SYM 0x00242000
+dic_getgaku = 0x0059D710; // type:func
+// src: MH1-SYM 0x00242420
+d_open = 0x0059DAD0; // type:func
+// src: MH1-SYM 0x00242430
+d_read = 0x0059DAE0; // type:func
+// src: MH1-SYM 0x00242440
+d_write = 0x0059DAF0; // type:func
+// src: MH1-SYM 0x00242450
+d_close = 0x0059DB00; // type:func
+// src: MH1-SYM 0x00242460
+d_seek = 0x0059DB10; // type:func
+// src: MH1-SYM 0x00242470
+set_dicname = 0x0059DB20; // type:func
+// src: MH1-SYM 0x00242480
+open_dic = 0x0059DB30; // type:func
+// src: MH1-SYM 0x002424D0
+close_dic = 0x0059DB80; // type:func
+// src: MH1-SYM 0x002425A0
+init_page = 0x0059DC40; // type:func
+// src: MH1-SYM 0x00243470
+free_node = 0x0059E8D0; // type:func
+// src: MH1-SYM 0x00243BB0
+tmp_touroku = 0x0059EF90; // type:func
+// src: MH1-SYM 0x00246590
+khmem_raw = 0x005A1730; // type:func
+// src: MH1-SYM 0x002479D0
+init_univmem = 0x005A2A20; // type:func
+// src: MH1-SYM 0x00249630
+get_kouhostr = 0x005A44D0; // type:func
+// src: PAL-SERVER netwk 0x005F5C10 GUESS (confidence: medium)
+text_censor_entry = 0x005A8DD0; // type:func
+// src: PAL-SERVER netwk 0x005F6970 GUESS (confidence: high)
+enter_screen_mode = 0x005A8EC0; // type:func
+// src: PAL-SERVER netwk 0x005F6A20 GUESS (confidence: medium)
+play_transition_sfx = 0x005A8F70; // type:func
+// src: PAL-SERVER netwk 0x005F6AA0 GUESS (confidence: high)
+connect_flow_router = 0x005A8FF0; // type:func
+// src: PAL-SERVER netwk 0x005F70A0 GUESS (confidence: high)
+reset_wait_overlay_state = 0x005A9560; // type:func
+// src: PAL-SERVER netwk 0x005F7440 GUESS (confidence: medium)
+check_confirm_input = 0x005A9870; // type:func
+// src: PAL-SERVER netwk 0x005F8D00 GUESS (confidence: high)
+set_prompt_state = 0x005AC220; // type:func
+// src: PAL-SERVER netwk 0x005F8E20 GUESS (confidence: high)
+roomlist_page_router = 0x005AC300; // type:func
+// src: PAL-SERVER netwk 0x005F9150 GUESS (confidence: high)
+join_room_router = 0x005AC620; // type:func
+// src: PAL-SERVER netwk 0x005F9BB0 GUESS (confidence: high)
+next_valid_char_slot = 0x005AD0D0; // type:func
+// src: PAL-SERVER netwk 0x005F9D40 GUESS (confidence: high)
+arealist_recompute_cursor_bounds = 0x005AD260; // type:func
+// src: PAL-SERVER netwk 0x005F9E50 GUESS (confidence: high)
+arealist_cursor_move = 0x005AD370; // type:func
+// src: PAL-SERVER netwk 0x005FA820 GUESS (confidence: high)
+lookup_id_to_byte = 0x005ADD50; // type:func
+// src: PAL-SERVER netwk 0x005FAA30 GUESS (confidence: high)
+wrap_index_mod = 0x005ADDC0; // type:func
+// src: PAL-SERVER netwk 0x005FC000 GUESS (confidence: high)
+roomlist_row_marker_widget_cb = 0x005AF640; // type:func
+// src: PAL-SERVER netwk 0x005FE4B0 GUESS (confidence: high)
+lookup_id_to_index = 0x005B17D0; // type:func
+// src: PAL-SERVER netwk 0x005FE730 GUESS (confidence: high)
+lobby_substate_dispatch = 0x005B19E0; // type:func
+// src: PAL-SERVER netwk 0x005FEC10 GUESS (confidence: high)
+screen_advance_step = 0x005B1E70; // type:func
+// src: PAL-SERVER netwk 0x00602670 GUESS (confidence: high)
+copy_name_padded17 = 0x005B5390; // type:func
+// src: PAL-SERVER netwk 0x006038F0 GUESS (confidence: high)
+emit_display_list_line = 0x005B6440; // type:func
+// src: PAL-SERVER netwk 0x00603940 GUESS (confidence: high)
+draw_scrolling_name_list = 0x005B6490; // type:func
+// src: PAL-SERVER netwk 0x00603D30 GUESS (confidence: medium)
+txn_set_action_1 = 0x005B96F0; // type:func
+// src: PAL-SERVER netwk 0x00603D50 GUESS (confidence: medium)
+txn_set_action_7 = 0x005B9710; // type:func
+// src: PAL-SERVER netwk 0x00603D70 GUESS (confidence: medium)
+txn_set_action_6 = 0x005B9730; // type:func
+// src: PAL-SERVER netwk 0x006052F0 GUESS (confidence: high)
+prepare_ctx_state_machine = 0x005BABC0; // type:func
+// src: PAL-SERVER netwk 0x006053E0 GUESS (confidence: high)
+alloc_draw_node = 0x005BACB0; // type:func
+// src: MH1-SYM lobby 0x005B53D0
+LobbyRecv_Reset = 0x005BB5D0; // type:func
+// src: PAL-SERVER netwk 0x00605FA0 GUESS (confidence: high)
+lobby_resolve_step_wrapper = 0x005BB810; // type:func
+// src: MH1-SYM lobby 0x005B7020
+internet_connect_minimum_cleanup = 0x005BC130; // type:func
+// src: PAL-SERVER netwk 0x00606C80 GUESS (confidence: high)
+reset_lobby_sm_flags = 0x005BC340; // type:func
+// src: PAL-SERVER netwk 0x00606CF0 GUESS (confidence: high)
+roomlist_screen_tick = 0x005BC3B0; // type:func
+// src: MH1-SYM lobby 0x005B5D30
+cnLbc_Init_NgServerId = 0x005BC460; // type:func
+// src: MH1-SYM lobby 0x005B5D70
+cnLbc_Set_NgServerId = 0x005BC4A0; // type:func
+// src: PAL-SERVER netwk 0x00606F60 GUESS (confidence: high)
+arm_screen_state1_mode7 = 0x005BCA20; // type:func
+// src: PAL-SERVER netwk 0x00606FA0 GUESS (confidence: high)
+set_substate5_with_val = 0x005BCA90; // type:func
+// src: PAL-SERVER netwk 0x00607A10 GUESS (confidence: high)
+txn_substate_dispatch = 0x005BD2F0; // type:func
+// src: PAL-SERVER netwk 0x00607CF0 GUESS (confidence: high)
+txn_state3_recover_resend = 0x005BD720; // type:func
+// src: PAL-SERVER netwk 0x00607F70 GUESS (confidence: high)
+build_menu_node_list = 0x005BD9A0; // type:func
+// src: PAL-SERVER netwk 0x00608090 GUESS (confidence: high)
+register_render_callback = 0x005BDA80; // type:func
+// src: MH1-SYM 0x00264080
+sk_zenkaku_ck = 0x005BF660; // type:func
+// src: PAL-SERVER netwk 0x00608C80 GUESS (confidence: high)
+inflate_blocks = 0x005C12C0; // type:func
+// src: PAL-SERVER netwk 0x00609C60 GUESS (confidence: high)
+inflate_codes = 0x005C22A0; // type:func
+// src: PAL-SERVER netwk 0x0060AE40 GUESS (confidence: high)
+inflate_blocks_statemachine = 0x005C3480; // type:func
+// src: PAL-SERVER netwk 0x0060BA40 GUESS (confidence: high)
+inflate_trees_dynamic = 0x005C4090; // type:func
+// src: MH1-SYM lobby 0x005ED350
+inflate_trees_fixed = 0x005C42B0; // type:func
+// src: PAL-SERVER netwk 0x0060BE50 GUESS (confidence: high)
+adler32 = 0x005C4490; // type:func
+// src: MH1-SYM lobby 0x005ED6F0
+zcfree = 0x005C4630; // type:func
+// src: PAL-SERVER netwk 0x0060C0A0 GUESS (confidence: high)
+pool_find_free_slot = 0x005C46E0; // type:func
+// src: MH1-SYM lobby 0x005ED7F0
+_zlib_calloc = 0x005C4730; // type:func
+// src: PAL-SERVER netwk 0x0060C1D0 GUESS (confidence: high)
+pool_free = 0x005C4810; // type:func
+// src: MH1-SYM lobby 0x005ED940
+_png_free_all = 0x005C4880; // type:func
+// src: MH1-SYM lobby 0x005EE1C0
+_png_read_start_row = 0x005C4BE0; // type:func
+// src: MH1-SYM lobby 0x005EE2B0
+_png_read_finish_row = 0x005C4CD0; // type:func
+// src: PAL-SERVER netwk 0x0060C6E0 GUESS (confidence: high)
+png_decode_idat = 0x005C4D20; // type:func
+// src: PAL-SERVER netwk 0x0060DE60 GUESS (confidence: high)
+bmp_pixel_data_offset = 0x005C63E0; // type:func
+// src: PAL-SERVER netwk 0x0060E440 GUESS (confidence: medium)
+voice_params_to_descriptor = 0x005C74F0; // type:func
+// src: PAL-SERVER netwk 0x0060E9B0 GUESS (confidence: medium)
+voice_descriptor_equal = 0x005C7A70; // type:func
+// src: PAL-SERVER netwk 0x0060EBA0 GUESS (confidence: medium)
+sound_dma_transfer_wait = 0x005C7C60; // type:func
+// src: PAL-SERVER netwk 0x0060ED40 GUESS (confidence: high)
+roomlist_populate_and_send = 0x005C7E00; // type:func
+// src: PAL-SERVER netwk 0x0060EF20 GUESS (confidence: high)
+roomlist_query_open = 0x005C7F40; // type:func
+// src: PAL-SERVER netwk 0x0060F210 GUESS (confidence: high)
+roomtable_find_by_keys = 0x005C81D0; // type:func
+// src: PAL-SERVER netwk 0x0060F5E0 GUESS (confidence: medium)
+snap_socket_recv_blocking = 0x005C8640; // type:func
+// src: PAL-SERVER netwk 0x0060F680 GUESS (confidence: medium)
+snap_socket_send_retry = 0x005C86E0; // type:func
+// src: MH1-SYM 0x00100C70
+str_outmode = 0x005CCCD0; // type:func
+// src: MH1-SYM yn 0x0053B2E8
+sceNetcnfifSetup = 0x005CDF00; // type:func
+// src: MH1-SYM yn 0x0053B390
+sceNetcnfifInit = 0x005CDFA8; // type:func
+// src: MH1-SYM yn 0x0053B3D0
+sceNetcnfifCreateCallbackThread = 0x005CDFE8; // type:func
+// src: MH1-SYM yn 0x0053B498
+sceNetcnfifDeleteCallbackThread = 0x005CE0B0; // type:func
+// src: MH1-SYM yn 0x0053B4F8
+sceNetcnfifSync = 0x005CE110; // type:func
+// src: MH1-SYM yn 0x0053B5D8
+sceNetcnfifSetFNoDecode = 0x005CE1F0; // type:func
+// src: MH1-SYM yn 0x0053B5E8
+sceNetcnfifGetCount = 0x005CE200; // type:func
+// src: MH1-SYM yn 0x0053B778
+sceNetcnfifLoadEntryAuto = 0x005CE390; // type:func
+// src: MH1-SYM yn 0x0053BB40
+sceNetcnfifAddEntry = 0x005CE758; // type:func
+// src: MH1-SYM yn 0x0053BBC8
+sceNetcnfifEditEntry = 0x005CE7E0; // type:func
+// src: MH1-SYM yn 0x0053BC68
+sceNetcnfifDeleteEntry = 0x005CE880; // type:func
+// src: MH1-SYM yn 0x0053BCE8
+sceNetcnfifSetLatestEntry = 0x005CE900; // type:func
+// src: MH1-SYM yn 0x0053BD68
+sceNetcnfifDeleteAll = 0x005CE980; // type:func
+// src: MH1-SYM yn 0x0053BDC0
+sceNetcnfifCheckCapacity = 0x005CE9D8; // type:func
+// src: MH1-SYM yn 0x0053BE18
+sceNetcnfifCheckAdditionalAT = 0x005CEA30; // type:func
+// src: MH1-SYM yn 0x0053BE70
+sceNetcnfifCheckSpecialProvider = 0x005CEA88; // type:func
+// src: MH1-SYM yn 0x0053BEF8
+sceNetcnfifGetAddr = 0x005CEB10; // type:func
+// src: MH1-SYM yn 0x0053BF30
+sceNetcnfifAllocWorkarea = 0x005CEB48; // type:func
+// src: MH1-SYM yn 0x0053BF70
+sceNetcnfifFreeWorkarea = 0x005CEB88; // type:func
+// src: MH1-SYM yn 0x0053BFA8
+sceNetcnfifSetEnv = 0x005CEBC0; // type:func
+// src: MH1-SYM yn 0x0053BFF8
+sceNetcnfifTerm = 0x005CEC10; // type:func
+// src: MH1-SYM yn 0x0053C038
+sce_callback = 0x005CEC50; // type:func
+// src: MH1-SYM yn 0x0053C120
+sce_callback_function = 0x005CED38; // type:func
+// src: MH1-SYM yn 0x0053C190
+sce_create_callback_thread = 0x005CEDA8; // type:func
+// src: MH1-SYM yn 0x0053C238
+sce_delete_callback_thread = 0x005CEE50; // type:func
+// src: MH1-SYM yn 0x0053C290
+sceNetcnfifConvAuthname = 0x005CEEA8; // type:func
+// src: MH1-SYM yn 0x0053C488
+sceNetcnfifDataDump = 0x005CF0A0; // type:func
+// src: MH1-SYM yn 0x0053C6F8
+sce_cbfunc = 0x005CF310; // type:func
+// src: MH1-SYM yn 0x0053C720
+sce_create_sema = 0x005CF338; // type:func
+// src: MH1-SYM yn 0x0053C778
+sce_delete_sema = 0x005CF390; // type:func
+// src: MH1-SYM yn 0x0053C7D0
+sce_call_rpc = 0x005CF3E8; // type:func
+// src: MH1-SYM yn 0x0053C860
+sce_sync = 0x005CF478; // type:func
+// src: PAL-SERVER netwk 0x00616C40 GUESS (confidence: high)
+room_scene_state_dispatch = 0x005CF5A0; // type:func
+// src: PAL-SERVER netwk 0x00617030 GUESS (confidence: high)
+room_phase01_intro_tick = 0x005CF870; // type:func
+// src: PAL-SERVER netwk 0x00617230 GUESS (confidence: high)
+room_phase03_wait_tick = 0x005CFA50; // type:func
+// src: PAL-SERVER netwk 0x006177D0 GUESS (confidence: high)
+modeB_scene_state_dispatch = 0x005CFEE0; // type:func
+// src: PAL-SERVER netwk 0x00617870 GUESS (confidence: high)
+modeB_state0_enter = 0x005CFF80; // type:func
+// src: PAL-SERVER netwk 0x00617910 GUESS (confidence: medium)
+modeB_state2_timeout_tick = 0x005D0020; // type:func
+// src: PAL-SERVER netwk 0x00617980 GUESS (confidence: high)
+modeB_state3_exit_tick = 0x005D0090; // type:func
+// src: PAL-SERVER netwk 0x006179E0 GUESS (confidence: high)
+mode8_object_init = 0x005D00F0; // type:func
+// src: PAL-SERVER netwk 0x00618210 GUESS (confidence: low)
+periph_async_state_reset = 0x005D08E0; // type:func
+// src: PAL-SERVER netwk 0x00618230 GUESS (confidence: low)
+periph_async_poll_sm = 0x005D0900; // type:func
+// src: PAL-SERVER netwk 0x00618460 GUESS (confidence: low)
+yn_mc_format = 0x005D0B30; // type:func
+// src: PAL-SERVER netwk 0x00618530 GUESS (confidence: high)
+net_endpoint_open_close_a = 0x005D0C00; // type:func
+// src: PAL-SERVER netwk 0x00618600 GUESS (confidence: high)
+yn_mc_gmfile_check = 0x005D0CD0; // type:func
+// src: MH1-SYM 0x0027CDB0
+eft26_e = 0x005D0EB0; // type:func
+// src: PAL-SERVER netwk 0x00618800 GUESS (confidence: high)
+async_request_begin = 0x005D0ED0; // type:func
+// src: MH1-SYM 0x0027CFA0
+cnLBS_Get_FileDownloadInfo = 0x005D0F60; // type:func
+// src: PAL-SERVER netwk 0x006193E0 GUESS (confidence: medium)
+presence_list_reset = 0x005D5C20; // type:func
+// src: PAL-SERVER netwk 0x00619680 GUESS (confidence: medium)
+presence_list_delay_sfx = 0x005D5E90; // type:func
+// src: PAL-SERVER netwk 0x00619750 GUESS (confidence: medium)
+presence_list_net_tick = 0x005D5F60; // type:func
+// src: MH1-SYM 0x0034E0E0
+free_rw_tbl = 0x005E0EB0;
+// src: MH1-SYM 0x0034E100
+reibun_rw_tbl = 0x005E0ED0;
+// src: MH1-SYM 0x0034E120
+board_tbl = 0x005E0EF0;
+// src: MH1-SYM lobby 0x00616D20
+lbs_command_tbl_h = 0x005E1140;
+// src: MH1-SYM lobby 0x00616E30
+lbs_command_tbl_l = 0x005E1240;
+// src: MH1-SYM lobby 0x00617050
+lbs_category_tbl = 0x005E1440;
+// src: MH1-SYM lobby 0x00652F90
+input_type_dat = 0x005E40A0;
+// src: MH1-SYM lobby 0x00652FE0
+tr_align_dat = 0x005E40F0;
+// src: MH1-SYM lobby 0x00653000
+tr_valign_dat = 0x005E4110;
+// src: MH1-SYM lobby 0x00651B40
+BFontSizeN = 0x005E49F0;
+// src: MH1-SYM lobby 0x00651B50
+BFontSizeH = 0x005E4A00;
+// src: MH1-SYM 0x0034E380
+yn_kigou_tbl = 0x005E9CD0;
+// src: MH1-SYM lobby 0x006509D0
+fixed_tl = 0x005E9FE0;
+// src: MH1-SYM lobby 0x006519D0
+fixed_td = 0x005EAFE0;
+// src: MH1-SYM yn 0x0053E2D8
+_f_no_decode = 0x005ECB68;
+// src: MH1-SYM yn 0x0053E2DC
+ginit = 0x005ECB6C;
+// src: MH1-SYM yn 0x0053E2E0
+g_sema_callrpc = 0x005ECB70;
+// src: MH1-SYM lobby 0x006762C0
+pFunc = 0x0064B600;
+// src: MH1-SYM 0x004FD4C0
+mydicname = 0x0068CAB0;
+// src: MH1-SYM 0x00505470
+mem = 0x00695320;
+// src: MH1-SYM 0x005170F0
+inpc_buf = 0x006A71E0;
+// src: MH1-SYM 0x0051F500
+kouho_work = 0x006A7D70;
+// src: MH1-SYM 0x0052F700
+kouhogun = 0x006B7F70;
+// src: MH1-SYM yn 0x00585BC0
+buf = 0x006B97C0;
+// src: MH1-SYM yn 0x00587C40
+gcallback = 0x006BB840;
+// src: MH1-SYM yn 0x00587C50
+gsd = 0x006BB850;
+// src: MH1-SYM yn 0x00587C98
+gqd = 0x006BB898;
+// src: MH1 0x005C1180
+CallBack_Event_PlazaName = 0x0054DD30; // type:func
+// src: MH1 0x0025F9C0
+sk_get_key_code = 0x00553390; // type:func
+// src: MH1 0x00260A40
+sk_reibun_input = 0x00554190; // type:func
+// src: MH1 0x00260B30
+sk_zen_han_check = 0x00554260; // type:func
+// src: MH1 0x00261FE0
+sk_set_etc_data = 0x005556C0; // type:func
+// src: MH1 0x00262010
+dakuten_ck_sub = 0x005556F0; // type:func
+// src: MH1 0x00262170
+palette_ng_sub = 0x00555860; // type:func
+// src: MH1 0x00262350
+palette_ng_sub2 = 0x00555A30; // type:func
+// src: MH1 0x00262490
+sk_daisyo_check = 0x00555B60; // type:func
+// src: MH1 0x00262620
+sk_board_ptr_replace = 0x00555CE0; // type:func
+// src: MH1 0x005AA170
+cnLBS_LoginLobbyServer = 0x00555FE0; // type:func
+// src: MH1 0x005AA310
+cnLBS_Send_LoginUserAccount = 0x00556170; // type:func
+// src: MH1 0x005AA430
+cnetGet_Login_NoOfUserAccount = 0x00556290; // type:func
+// src: MH1 0x005AA530
+cnetGet_Login_DecideUserID = 0x00556390; // type:func
+// src: MH1 0x005AA600
+_cnet_RecvFromLbs_AnswerEchoPacket = 0x00556490; // type:func
+// src: MH1 0x005AA6E0
+_cnet_RecvFromLbs_AnswerUserId = 0x00556570; // type:func
+// src: MH1 0x005AAA40
+cnLBS_Get_LoginWarningMessage = 0x00556820; // type:func
+// src: MH1 0x005AAB40
+cnLBS_Read_TopInformation = 0x00556920; // type:func
+// src: MH1 0x005AAFC0
+_cnet_RecvFromLbs_AnswerPersonalRecordHeader = 0x005570A0; // type:func
+// src: MH1 0x005AB0C0
+_cnet_RecvFromLbs_AnswerPersonalRecordData = 0x00557190; // type:func
+// src: MH1 0x005AB310
+_cnet_RecvFromLbs_AnswerPersonalRecordVide = 0x005573E0; // type:func
+// src: MH2 0x007188F0
+Lobby_DispatchCommand = 0x00558140; // type:func
+// src: MH2 0x00718AB0
+Lobby_HandleMessage = 0x005582E0; // type:func
+// src: MH1 0x005ADE10
+__cnet_Recv_WordWord = 0x00558A40; // type:func
+// src: MH1 0x005ADE50
+__cnet_Recv_WordLong = 0x00558A80; // type:func
+// src: MH1 0x005A6E20
+__cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20 = 0x00559450; // type:func
+// src: MH1 0x005A3890
+__cnet_bgProg_RegistPersonalData = 0x00559490; // type:func
+// src: MH1 0x005A3CF0
+_cnet_RecvFromLbs_AnswerPlazaName = 0x00559870; // type:func
+// src: MH1 0x005A3F60
+_cnet_RecvFromLbs_BothPlazaStatus = 0x00559B10; // type:func
+// src: MH1 0x005A4070
+_cnet_RecvFromLbs_BothPlazaExplain = 0x00559C20; // type:func
+// src: MH1 0x005A4110
+cnLBS_PlazaEntry = 0x00559CC0; // type:func
+// src: MH1 0x005A4480
+_cnet_RecvFromLbs_AnswerLobbyName = 0x00559F60; // type:func
+// src: MH1 0x005A46F0
+_cnet_RecvFromLbs_BothLobbyStatus = 0x0055A200; // type:func
+// src: MH1 0x005A4780
+cnLBS_Read_LobbyExplain = 0x0055A2A0; // type:func
+// src: MH1 0x005A4800
+_cnet_RecvFromLbs_AnswerLobbyExplain = 0x0055A350; // type:func
+// src: MH1 0x005A48A0
+cnLBS_LobbyEntry = 0x0055A3F0; // type:func
+// src: MH1 0x005A3C30
+cnLBS_Read_PlazaName = 0x0055A840; // type:func
+// src: MH1 0x005A4D00
+_cnet_RecvFromLbs_BothRoomStatus = 0x0055A870; // type:func
+// src: MH1 0x005A4E50
+_cnet_RecvFromLbs_BothRoomName = 0x0055A9C0; // type:func
+// src: MH1 0x005A4FD0
+_cnet_RecvFromLbs_BothRoomExplain = 0x0055AAF0; // type:func
+// src: MH1 0x005A5290
+cnLBS_RoomCreate = 0x0055ADA0; // type:func
+// src: MH1 0x005A5450
+cnLBS_RoomEntry = 0x0055AF50; // type:func
+// src: MH1 0x005A56B0
+_cnet_RecvFromLbs_BothRoomProperty = 0x0055B1A0; // type:func
+// src: MH1 0x005A5840
+cnLBS_Get_RoomLeaveUser = 0x0055B320; // type:func
+// src: MH1 0x005A46C0
+cnLBS_Get_LobbyStatus = 0x0055B860; // type:func
+// src: MH1 0x005A5FD0
+cnLBS_Read_RoomMemberList = 0x0055B990; // type:func
+// src: MH1 0x005A61D0
+_cnet_RecvFromLbs_AnswerAppointJump = 0x0055BC40; // type:func
+// src: MH1 0x005A67D0
+_cnet_RecvFromLbs_AnswerRuleListPermission = 0x0055C210; // type:func
+// src: MH1 0x005A6840
+_cnet_RecvFromLbs_AnswerRuleListNow = 0x0055C290; // type:func
+// src: MH1 0x005A68B0
+_cnet_RecvFromLbs_AnswerRuleListNumOf = 0x0055C310; // type:func
+// src: MH1 0x005A6DE0
+_cnet_RecvFromLbs_AnswerRoomRestTime = 0x0055C780; // type:func
+// src: MH1 0x005A8B20
+__cnet_SendReq_PieceExit = 0x0055DCC0; // type:func
+// src: MHG 0x005AD120
+__cnet_SendReq_PieceStatus = 0x0055DEE0; // type:func
+// src: MH1 0x005A89C0
+__cnet_SendReq_PieceEntry = 0x0055E060; // type:func
+// src: MH1 0x005A85D0
+__cnet_SendReq_PieceCount = 0x0055E1B0; // type:func
+// src: MH1 0x005A9180
+__cnet_SendReq_RoomCreate = 0x0055E7B0; // type:func
+// src: MH1 0x005A93E0
+_cnet_RecvFromLbs_AnswerLobbyMatchEntryUser = 0x0055EA10; // type:func
+// src: MH1 0x005A9460
+_cnet_RecvFromLbs_BothAnnexJoinUser = 0x0055ED00; // type:func
+// src: MH1 0x005A9900
+cnLBS_Get_MatchEntryJoinUser = 0x0055F150; // type:func
+// src: MH1 0x005A9940
+_cnet_RecvFromLbs_AnswerMatchEntryUser = 0x0055F1A0; // type:func
+// src: MH1 0x005A9A00
+_cnet_RecvFromLbs_NoticeMatchEntryUser = 0x0055F260; // type:func
+// src: MH1 0x005A9C00
+_cnet_RecvFromLbs_NoticeRoomMatchEntryTypeList = 0x0055F470; // type:func
+// src: MH1 0x005AC0D0
+cnLBS_Read_MatchInfomation = 0x0055FBB0; // type:func
+// src: MH1 0x005AC150
+_cnet_RecvFromLbs_MatchJoin = 0x0055FC30; // type:func
+// src: MH1 0x005AC1E0
+_cnet_RecvFromLbs_MatchPlSide = 0x0055FCB0; // type:func
+// src: MH1 0x005AC7B0
+_cnet_RecvFromLbs_MatchGameServerAddr = 0x00560250; // type:func
+// src: MH1 0x005AC860
+__cnet_Return_MatchInformation = 0x005602F0; // type:func
+// src: MH1 0x005AC8D0
+__cnet_SendReq_MatchJoin = 0x00560350; // type:func
+// src: MH1 0x005AC920
+__cnet_SendReq_MatchPlSide = 0x005603A0; // type:func
+// src: MH1 0x005AC980
+__cnet_SendReq_MatchOpponentInfo = 0x00560400; // type:func
+// src: MH1 0x005AAAA0
+__cnet_SendAns_WarningMessage = 0x00560460; // type:func
+// src: MH1 0x005ACB50
+cnLBS_Get_MatchInfomation = 0x005605D0; // type:func
+// src: MH1 0x005AB920
+cnLBS_Get_ChatMessage = 0x00560B00; // type:func
+// src: MH1 0x005ABAC0
+cnLBS_Get_ChatBinary = 0x00560C90; // type:func
+// src: MH1 0x005ABB70
+_cnet_RecvFromLbs_NoticeChatBinary = 0x00560CD0; // type:func
+// src: MH1 0x005A65D0
+cnLBS_Read_RoomRuleChoiceControl = 0x00560DF0; // type:func
+// src: MH2 0x007330C0
+Page_New = 0x00561C10; // type:func
+// src: MH2 0x00732D60
+Browser_RunLobbyStep = 0x00562280; // type:func
+// src: MH1 0x005F3920
+BsBody06_WaitCancel1 = 0x00562D50; // type:func
+// src: MH1 0x005F3A20
+BsBody07_WaitCancel2 = 0x00562E40; // type:func
+// src: MH1 0x005F3BF0
+BsBody11_WaitCancel6 = 0x00563020; // type:func
+// src: MH1 0x005F3C60
+BsBody12_WaitCancel7 = 0x00563080; // type:func
+// src: MH1 0x005F3D20
+BsBody14_WaitCancel9 = 0x00563130; // type:func
+// src: MH1 0x005F3DE0
+MoveAndTransSet = 0x005631F0; // type:func
+// src: MH1 0x005F6830
+CheckHTMLSource = 0x005652B0; // type:func
+// src: MH1 0x005F6C50
+CheckAllImages = 0x00565760; // type:func
+// src: MH1 0x005F9440
+historyForward = 0x00568490; // type:func
+// src: MH2 0x0073D4D0
+Page_Clamp = 0x005695E0; // type:func
+// src: MH1 0x005FD220
+To_QuitMain_Init = 0x0056C8C0; // type:func
+// src: MH1 0x005FD270
+To_NetErrorDialog = 0x0056C8F0; // type:func
+// src: MH1 0x005FD2C0
+To_ReqCancelWait = 0x0056C930; // type:func
+// src: MH1 0x005E6A60
+BsRouteForward = 0x0056DC30; // type:func
+// src: MH1 0x005E6B30
+BsRouteForwardCheck = 0x0056DD10; // type:func
+// src: MH1 0x005E7270
+bs_cache_request_image_core = 0x0056E4B0; // type:func
+// src: MH1 0x005E7940
+bs_request_set_task_image = 0x0056EB40; // type:func
+// src: MH1 0x005E8120
+BsRequestCancelHtml = 0x0056F350; // type:func
+// src: MH1 0x005E81C0
+BsRequestCancelAll = 0x0056F410; // type:func
+// src: MH1 0x005E0FF0
+stockMetaRefresh = 0x0056F4B0; // type:func
+// src: MH1 0x005E1070
+stockBgColor = 0x0056F540; // type:func
+// src: MH1 0x005E1BF0
+stockBgImage = 0x005700B0; // type:func
+// src: MH2 0x0072CA60
+Page_SetMargins = 0x00571150; // type:func
+// src: MH1 0x005E2DD0
+BsBgImgTrans = 0x00571260; // type:func
+// src: MH1 0x005E3240
+BsPageObjTrans = 0x00571780; // type:func
+// src: MH1 0x005E3530
+BsHScrlBarTrans = 0x00571A50; // type:func
+// src: MH1 0x005E38E0
+BsVScrlBarTrans = 0x00571FC0; // type:func
+// src: MH1 0x005E3CA0
+BsTitleBarTrans = 0x005723E0; // type:func
+// src: MH1 0x005E4040
+BsToolMenuTrans = 0x005727A0; // type:func
+// src: MH1 0x005E4420
+BsSoftKbdTrans = 0x00572C20; // type:func
+// src: MH1 0x005E8ED0
+BsUrlParse = 0x00575690; // type:func
+// src: MH1 0x005E9BE0
+BsWorkMove = 0x005762E0; // type:func
+// src: MH1 0x00163AB0
+TransReset = 0x00576670; // type:func
+// src: MH1 0x00163B00
+TransSet = 0x005766B0; // type:func
+// src: MH2 0x007265C0
+Page_DrawFrame = 0x00577E20; // type:func
+// src: MH2 0x00726C30
+Page_DrawObjBack = 0x00578BB0; // type:func
+// src: MH2 0x0072A0E0
+Page_TileImage = 0x0057C130; // type:func
+// src: MH2 0x00743800
+Html_ParseTag = 0x0057D4A0; // type:func
+// src: MH2 0x00743B70
+Html_Comment = 0x0057D7C0; // type:func
+// src: MH2 0x00744490
+Html_ParseSome = 0x0057DFD0; // type:func
+// src: MH1 0x005FDB70
+check_special_character = 0x0057E7A0; // type:func
+// src: MH1 0x005FDDC0
+tagAct_110 = 0x0057E9E0; // type:func
+// src: MH1 0x005FDE10
+tagAct_bon = 0x0057EA30; // type:func
+// src: MH2 0x007450D0
+Html_TagEndB = 0x0057EAB0; // type:func
+// src: MH1 0x005FDFE0
+tagAct_043 = 0x0057EC00; // type:func
+// src: MH1 0x005FE200
+tagAct_060 = 0x0057EE20; // type:func
+// src: MH1 0x005FE260
+tagAct_065 = 0x0057EE70; // type:func
+// src: MH1 0x005FE340
+tagAct_063 = 0x0057EF40; // type:func
+// src: MH1 0x005FE3B0
+tagAct_064 = 0x0057EFB0; // type:func
+// src: MH1 0x005FE410
+tagAct_041 = 0x0057F010; // type:func
+// src: MH1 0x005FE480
+tagAct_045 = 0x0057F080; // type:func
+// src: MH1 0x005FE510
+tagAct_061 = 0x0057F100; // type:func
+// src: MH2 0x00745D50
+Html_TagAreaEnd = 0x0057F630; // type:func
+// src: MH1 0x005FED30
+tagAct_131 = 0x0057F820; // type:func
+// src: MH1 0x005FED80
+tagAct_132 = 0x0057F870; // type:func
+// src: MH1 0x005FEF00
+tagAct_145 = 0x0057F9F0; // type:func
+// src: MH1 0x005FF230
+tagAct_171 = 0x0057FD20; // type:func
+// src: MH1 0x005FF400
+tagAct_180 = 0x0057FEE0; // type:func
+// src: MH1 0x005FF450
+tagAct_181 = 0x0057FF30; // type:func
+// src: MH1 0x005FF770
+tagAct_302 = 0x00580250; // type:func
+// src: MH1 0x005FF830
+tagAct_301 = 0x00580310; // type:func
+// src: MH2 0x00746C30
+Html_TagPre = 0x00580380; // type:func
+// src: MH2 0x00746CE0
+Html_TagEndPre = 0x00580420; // type:func
+// src: MH2 0x00746DE0
+Html_AttrDivAlign = 0x00580500; // type:func
+// src: MH2 0x00746F30
+Html_TagEndDiv = 0x00580640; // type:func
+// src: MH1 0x005FFD90
+tagAct_500 = 0x00580860; // type:func
+// src: MH1 0x005FFE00
+tagAct_501 = 0x005808D0; // type:func
+// src: MH1 0x005FFE70
+tagAct_502 = 0x00580940; // type:func
+// src: MH1 0x005FFEE0
+tagAct_503 = 0x005809B0; // type:func
+// src: MH1 0x005FFF50
+tagAct_504 = 0x00580A20; // type:func
+// src: MH1 0x006000A0
+tagAct_310 = 0x00580B70; // type:func
+// src: MH1 0x00600120
+tagAct_311 = 0x00580BF0; // type:func
+// src: MH1 0x006001A0
+tagAct_312 = 0x00580C60; // type:func
+// src: MH1 0x00600200
+tagAct_313 = 0x00580CB0; // type:func
+// src: MH1 0x00600260
+tagAct_314 = 0x00580D00; // type:func
+// src: MH1 0x00600300
+tagAct_315 = 0x00580D90; // type:func
+// src: MH1 0x00600360
+tagAct_316 = 0x00580DE0; // type:func
+// src: MH1 0x006003D0
+tagAct_317 = 0x00580E50; // type:func
+// src: MH2 0x00747960
+Html_TagEndTable = 0x00580ED0; // type:func
+// src: MH1 0x00600850
+tagAct_051 = 0x005812A0; // type:func
+// src: MH1 0x00600930
+tagAct_324 = 0x00581370; // type:func
+// src: MH1 0x006009B0
+tagAct_320 = 0x005813F0; // type:func
+// src: MH1 0x00600AE0
+tagAct_323 = 0x00581510; // type:func
+// src: MH2 0x007480D0
+Html_TagEndTr = 0x00581560; // type:func
+// src: MH1 0x00600D80
+tagAct_339 = 0x005817A0; // type:func
+// src: MH1 0x00600EA0
+tagAct_349 = 0x005818B0; // type:func
+// src: MH1 0x00600F20
+tagAct_340 = 0x00581930; // type:func
+// src: MH1 0x006010F0
+tagAct_341 = 0x00581AF0; // type:func
+// src: MH1 0x00601150
+tagAct_342 = 0x00581B50; // type:func
+// src: MH1 0x006011B0
+tagAct_343 = 0x00581BB0; // type:func
+// src: MH1 0x00601250
+tagAct_344 = 0x00581C40; // type:func
+// src: MH1 0x006012B0
+tagAct_345 = 0x00581C90; // type:func
+// src: MH1 0x00601330
+tagAct_346 = 0x00581D00; // type:func
+// src: MH1 0x006013B0
+tagAct_347 = 0x00581D70; // type:func
+// src: MH1 0x00601420
+tagAct_348 = 0x00581DE0; // type:func
+// src: MH2 0x00748AC0
+Html_TagEndTd = 0x00581E40; // type:func
+// src: MH1 0x00601CA0
+get_numeric_parameter5 = 0x005825B0; // type:func
+// src: MH2 0x00749710
+Html_ParseFontSize = 0x005828C0; // type:func
+// src: MH2 0x007497D0
+Html_SkipSpaces = 0x00582970; // type:func
+// src: MH2 0x00749AA0
+Layout_DrawRun = 0x00582AD0; // type:func
+// src: MH1 0x00602950
+Set_AnchorName = 0x00582FD0; // type:func
+// src: MH1 0x00602AF0
+Disp_Text = 0x00583160; // type:func
+// src: MH1 0x00602B90
+ck_line_no_add = 0x00583200; // type:func
+// src: MH1 0x00602C00
+DISP_HR_LINE = 0x00583270; // type:func
+// src: MH1 0x00602E70
+tagprintf_cr2 = 0x005834C0; // type:func
+// src: MH1 0x00602F20
+tag_button_x_over_check = 0x00583570; // type:func
+// src: MH1 0x006037D0
+Disp_Send_PullDown = 0x00583E00; // type:func
+// src: MH2 0x0074B470
+Layout_MapArea = 0x00584330; // type:func
+// src: MH1 0x006040C0
+tagprintf_cr = 0x005846C0; // type:func
+// src: MH1 0x00604240
+set_1byte_lineBuf = 0x00584840; // type:func
+// src: MH1 0x006042B0
+tagprintf = 0x005848B0; // type:func
+// src: MH1 0x00604520
+lineBuf_print = 0x00584AE0; // type:func
+// src: MH1 0x006045B0
+tagoutprintf_cr = 0x00584B70; // type:func
+// src: MH1 0x00604670
+tagoutprintf2 = 0x00584C20; // type:func
+// src: MH1-SYM lobby 0x00604850
+tagoutprintf4 = 0x00584DD0; // type:func
+// src: MH1 0x00604DE0
+set_valign_data = 0x00585340; // type:func
+// src: MH1 0x00604FF0
+SetTableData = 0x00585530; // type:func
+// src: MH1 0x006052B0
+set_TABLE_data_1st = 0x005857E0; // type:func
+// src: MH1 0x006053C0
+set_TABLE_position = 0x005858E0; // type:func
+// src: MH1 0x00605730
+set_TR_data_1st = 0x00585C20; // type:func
+// src: MH1 0x00605810
+set_TH_TD_data_1st = 0x00585D00; // type:func
+// src: MH2 0x0074D230
+Layout_CellSize = 0x00585DC0; // type:func
+// src: MH2 0x0074D4F0
+Layout_CellChainEnd = 0x00586040; // type:func
+// src: MH1 0x00605BB0
+check_rowspan_sub = 0x00586080; // type:func
+// src: MH1 0x00605F10
+check_upTD_rowspan = 0x005863D0; // type:func
+// src: MH1 0x00606070
+check_rowspan2 = 0x00586520; // type:func
+// src: MH1 0x00606160
+check_rowspan = 0x00586600; // type:func
+// src: MH2 0x0074DC40
+Layout_CellColSpan = 0x00586710; // type:func
+// src: MH1 0x00606580
+chack_TableTagClose = 0x005869F0; // type:func
+// src: MH2 0x0074E230
+Layout_BeforeClose = 0x00586C70; // type:func
+// src: MH2 0x0074E760
+Html_CloseTables = 0x00587120; // type:func
+// src: MH2 0x0074F180
+Layout_MeasureColumns = 0x00587940; // type:func
+// src: MH2 0x0074F800
+Layout_CellSkipSpaces = 0x00587F50; // type:func
+// src: MH2 0x0074F890
+Layout_CellRule = 0x00587FE0; // type:func
+// src: MH1 0x00608110
+tag_button_x_over_check_t = 0x00588270; // type:func
+// src: MH2 0x0074FFA0
+Layout_CellSelectEnd = 0x00588650; // type:func
+// src: MH2 0x007502F0
+Layout_CellImage = 0x00588960; // type:func
+// src: MH1 0x00608C10
+tagprintf_t_cr2 = 0x00588D20; // type:func
+// src: MH1 0x00608DE0
+tagprintf_t = 0x00588EE0; // type:func
+// src: MH1 0x00609300
+lineBuf_print_t = 0x005893B0; // type:func
+// src: MH1 0x00609460
+tagoutprintf3_t = 0x00589510; // type:func
+// src: MH1 0x00609640
+tagoutprintf6_t = 0x005896E0; // type:func
+// src: MH1 0x0023F8E0
+FAskRom_Open = 0x0059A750; // type:func
+// src: MH1 0x0023FA20
+FAskRom_Seek = 0x0059A870; // type:func
+// src: MH1 0x0023E720
+current_makedisp = 0x0059AD30; // type:func
+// src: MH1 0x0023E800
+unify_khmem = 0x0059AE00; // type:func
+// src: MH1 0x0023E920
+select_subtostr = 0x0059AF10; // type:func
+// src: MH1 0x0023EBE0
+wd_learn = 0x0059B1A0; // type:func
+// src: MH1 0x002402A0
+dic_open = 0x0059BBD0; // type:func
+// src: MH1 0x00240380
+dic_close = 0x0059BCC0; // type:func
+// src: MH1 0x00240870
+set_synref = 0x0059C160; // type:func
+// src: MH1 0x00240A60
+dic_getsyn = 0x0059C320; // type:func
+// src: MH1 0x00240FE0
+dic_getallwd = 0x0059C830; // type:func
+// src: MH1 0x00241390
+dic_learn = 0x0059CB30; // type:func
+// src: MH1 0x00241A80
+dic_delete = 0x0059D1E0; // type:func
+// src: MH1 0x00241C50
+delwd = 0x0059D3A0; // type:func
+// src: MH1 0x00241E90
+dic_newlearn = 0x0059D5C0; // type:func
+// src: MH1 0x00241F90
+isnum = 0x0059D6B0; // type:func
+// src: MH1 0x00242090
+set_num = 0x0059D790; // type:func
+// src: MH1 0x002422C0
+dic_getallnum = 0x0059D9A0; // type:func
+// src: MH1 0x00242510
+seek_dic = 0x0059DBC0; // type:func
+// src: MH1 0x002425D0
+read_head = 0x0059DC70; // type:func
+// src: MH1 0x002426C0
+flush_head = 0x0059DD60; // type:func
+// src: MH1 0x002427F0
+read_index = 0x0059DE90; // type:func
+// src: MH1 0x00242900
+set_entry2 = 0x0059DF80; // type:func
+// src: MH1 0x00242B90
+init_page_tab = 0x0059E1E0; // type:func
+// src: MH1 0x00242C90
+write_page = 0x0059E230; // type:func
+// src: MH1 0x00242D00
+read_page = 0x0059E290; // type:func
+// src: MH1 0x00242E30
+flush_pages = 0x0059E3C0; // type:func
+// src: MH1 0x00242E80
+init_entid_tab = 0x0059E410; // type:func
+// src: MH1 0x00242ED0
+set_entid_tab = 0x0059E440; // type:func
+// src: MH1 0x002431D0
+init_temp = 0x0059E720; // type:func
+// src: MH1 0x00243220
+flush_temp = 0x0059E770; // type:func
+// src: MH1 0x00243250
+init_node_tab = 0x0059E7A0; // type:func
+// src: MH1 0x00243310
+init_hash_tab = 0x0059E7F0; // type:func
+// src: MH1 0x00243360
+reset_temp = 0x0059E820; // type:func
+// src: MH1 0x00243430
+alloc_node = 0x0059E890; // type:func
+// src: MH1 0x00243480
+alloc_record = 0x0059E8E0; // type:func
+// src: MH1 0x002435F0
+page_gc = 0x0059EA40; // type:func
+// src: MH1 0x002437B0
+read_temp = 0x0059EBE0; // type:func
+// src: MH1 0x00243920
+write_temp = 0x0059ED30; // type:func
+// src: MH1 0x00243A50
+set_record = 0x0059EE30; // type:func
+// src: MH1 0x00243FA0
+shift_temp = 0x0059F360; // type:func
+// src: MH1 0x002444D0
+henkan = 0x0059F800; // type:func
+// src: MH1 0x00245650
+bunsetu_len = 0x005A08C0; // type:func
+// src: MH1 0x00245E70
+init_kouho = 0x005A1090; // type:func
+// src: MH1 0x00245FC0
+all_kouho = 0x005A11B0; // type:func
+// src: MH1 0x002460E0
+get_kouholist = 0x005A12C0; // type:func
+// src: MH1 0x002465F0
+kh_mergesort = 0x005A1790; // type:func
+// src: MH1 0x00246790
+kh_append_init = 0x005A1910; // type:func
+// src: MH1 0x00246840
+kh_append = 0x005A19B0; // type:func
+// src: MH1 0x00246960
+exist_kouho = 0x005A1AD0; // type:func
+// src: MH1 0x00246B20
+kh_length = 0x005A1C50; // type:func
+// src: MH1 0x00246C10
+disp_kouho = 0x005A1D20; // type:func
+// src: MH1 0x00246FD0
+inc_gun = 0x005A2080; // type:func
+// src: MH1 0x00247080
+next_gun = 0x005A2130; // type:func
+// src: MH1 0x00247130
+back_gun = 0x005A21D0; // type:func
+// src: MH1 0x00247BA0
+alloc_klmem = 0x005A2B70; // type:func
+// src: MH1 0x00247D30
+free_klmemlist = 0x005A2CF0; // type:func
+// src: MH1 0x00249120
+add_kana_buf = 0x005A3FF0; // type:func
+// src: MH1 0x00249540
+api_henkan = 0x005A43E0; // type:func
+// src: MH1 0x002496A0
+api_movekh = 0x005A4540; // type:func
+// src: MH1 0x00249800
+api_moveblk = 0x005A4680; // type:func
+// src: MH1 0x002498D0
+api_allfix = 0x005A4740; // type:func
+// src: MH1 0x00249940
+api_select = 0x005A47B0; // type:func
+// src: MH1 0x00249A90
+api_dicopen = 0x005A48F0; // type:func
+// src: MH1 0x00249B00
+api_dicclose = 0x005A4950; // type:func
+// src: MH1 0x00249D90
+api_khlong = 0x005A4BC0; // type:func
+// src: MH1 0x00249E80
+api_khshort = 0x005A4CA0; // type:func
+// src: MH1 0x00249F60
+api_backbunsetu = 0x005A4D70; // type:func
+// src: MH1 0x0024A060
+api_nextbunsetu = 0x005A4E60; // type:func
+// src: MH1 0x0024A130
+api_khhenkan = 0x005A4F30; // type:func
+// src: MH1 0x0024A230
+api_none = 0x005A5020; // type:func
+// src: MH1 0x00265880
+delete_all = 0x005A6520; // type:func
+// src: MH1 0x00266300
+backspace_all = 0x005A6E60; // type:func
+// src: MH1 0x00266A70
+sk_yn_check = 0x005A7580; // type:func
+// src: MH1 0x00266AB0
+sk_set_yn_kigou_f = 0x005A75B0; // type:func
+// src: MH1-SYM lobby 0x005ED6E0
+zcalloc = 0x005C4620; // type:func
+// src: MH2 0x00182010
+Packet_SetMode0 = 0x005CD130; // type:func
+// src: MH1
+moji_tbl_hira = 0x005DF890;
+// src: MH1
+moji_tbl_kata = 0x005DF9B0;
+// src: MH1
+moji_tbl_abn = 0x005DFAD0;
+// src: MH1
+moji_tbl_hira_s = 0x005DFD10;
+// src: MH1
+moji_tbl_kata_s = 0x005DFE30;
+// src: MH1
+moji_tbl_abn_s = 0x005DFF50;
+// src: MH1
+moji_tbl_kata_h = 0x005E0190;
+// src: MH1
+moji_tbl_kata_sh = 0x005E02B0;
+// src: MH1
+moji_tbl_mark = 0x005E03D0;
+// src: MH1
+moji_tbl_free = 0x005E0610;
+// src: MH1
+moji_tbl_illust = 0x005E0670;
+// src: MH1
+moji_tbl_abn_h = 0x005E06D0;
+// src: MH1
+moji_tbl_abn_sh = 0x005E0A30;
+// src: MH1
+palette_set_tbl = 0x005E10D0;
+// src: MH1
+han_zen_tbl_671 = 0x005E10E0;
+// src: MH1
+daisyo_tbl_1423 = 0x005E1120;
+// src: MH1
+normal_browser_jmp_383 = 0x005E1930;
+// src: MH2 0x007EEAF0
+gBrowserLobbySteps = 0x005E19A0;
+// src: MH2 0x007EFD40
+gHtmlModeTags = 0x005E3BC0;
+// src: MH1
+title = 0x005E7A40;
+// src: MH1
+lit_913_0034E410 = 0x005E9D60;
+// src: MH1
+lit_1405_00667348 = 0x005F4218;
+// src: MH1
+lit_1406_00667350 = 0x005F4220;
+// src: MH1
+lit_1407_00667358 = 0x005F4228;
+// src: MH1
+lit_1408_00667360 = 0x005F4230;
+// src: MH1
+lit_155_006676E0 = 0x005F4238;
+// src: MH1
+lit_457_006677A0 = 0x005F42F8;
+// src: MH1
+lit_458_006677A8 = 0x005F4300;
+// src: MH2 0x00839EF0
+gHtmlShapeRect = 0x005F4308;
+// src: MH1
+lit_1140_006677B8 = 0x005F4310;
+// src: MH1
+lit_1389_006677C0 = 0x005F4318;
+// src: MH1
+lit_1465_006677C8 = 0x005F4320;
+// src: MH2 0x0083A730
+gHtmlMapNoSrc = 0x005F4B50;
+// src: MH1
+lit_230_00541190 = 0x005FE6C0;
+// src: MH1
+BcCurrentPage = 0x0068AD10;
+// src: MH1
+recv_header = 0x0068B530;
+// src: MH1
+BsProxyUrlstr_S = 0x0068B850;
+// src: MH1
+BsProxyUrlstr = 0x0068B960;
+// src: MH1
+page_tab = 0x0068CF00;
+// src: MH1
+header = 0x00690780;
+// src: MH1
+node_tab = 0x00692CC0;
+// src: MH1
+table = 0x006BB8C0;
+// src: MH1 0x005A8F20
+__cnet_SendReq_RuleControl = 0x0055E5A0; // type:func
+// src: SYPHON
+initialize_mc2_socket = 0x005CDC18; // type:func
+// src: SYPHON
+create_mc2_socket = 0x005CDC58; // type:func
+// src: SYPHON
+delete_mc2_socket = 0x005CDD00; // type:func
+// src: SYPHON
+my_open = 0x005CDD50; // type:func
+// src: SYPHON
+my_read = 0x005CDE28; // type:func
+// src: SYPHON
+my_close = 0x005CDE58; // type:func
+// src: SYPHON
+sceNetcnfifCreateMc2Thread = 0x005CDE78; // type:func
+// src: PES6
+D_005FE168 = 0x005FE168;
+// src: PES6
+D_005FE5F0 = 0x005FE5F0;
+// src: SYPHON
+D_006B8640 = 0x006B8640;
+// src: SYPHON
+D_006B9640 = 0x006B9640;
+// src: SYPHON
+D_006B9660 = 0x006B9660;
+// src: SYPHON
+D_006B9680 = 0x006B9680;
+// src: PES6
+D_006B9780 = 0x006B9780;
+// src: PES6
+D_006BA840 = 0x006BA840;
+// src: SYPHON
+D_006BB844 = 0x006BB844;
+// src: SYPHON
+D_006BB848 = 0x006BB848;
+// src: SYPHON
+D_006BB84C = 0x006BB84C;

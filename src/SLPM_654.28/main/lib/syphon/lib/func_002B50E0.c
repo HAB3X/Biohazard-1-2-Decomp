@@ -1,0 +1,24 @@
+// cc: ee-gcc2.96 -O2 -G0
+/* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B50E0.c.
+   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
+   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+   Everything else of the file is a
+   declaration here. */
+#define func_002B50E0 sceMc2FormatAsync
+#define func_002BC7E8 func_001883A8
+typedef struct { int a; int op; int x8; int xC; } R2B50E0;
+extern int D_00211F90;
+extern R2B50E0 D_0025BA00;
+extern int func_00187458(void);
+extern void func_002BC7E8(void);
+
+// src: SYPHON src/lib/func_002B50E0.c func_002B50E0
+int func_002B50E0(int a) {
+    if (D_00211F90 == 0) return 0x81018001;
+    if (!func_00187458()) return 0x81018002;
+    if (D_0025BA00.op) return 0x81010010;
+    D_0025BA00.a = a;
+    D_0025BA00.op = 3;
+    func_002BC7E8();
+    return 0;
+}

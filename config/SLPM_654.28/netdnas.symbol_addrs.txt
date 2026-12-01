@@ -1,0 +1,37 @@
+// symbols that live in the netdnas overlay
+
+// Names from other decomps' C for the same code (tools/both-games, names.py)
+// src: MH1-SYM dnas_net 0x00A06398
+_sce_dnas2_symbol15 = 0x006C0198; // type:func
+// src: MH1-SYM dnas_net 0x00A06738
+_sce_dnas2_symbol20 = 0x006C0538; // type:func
+// src: MH1-SYM dnas_net 0x00A06748
+_sce_dnas2_symbol19 = 0x006C0548; // type:func
+// src: MH1-SYM dnas_net 0x00A06758
+_sce_dnas2_symbol22 = 0x006C0558; // type:func
+// src: MH1-SYM dnas_net 0x00A06780
+_sce_dnas2_symbol12 = 0x006C0580; // type:func
+// src: MH1-SYM dnas_net 0x00A07B10
+sceDNAS2InitNoHDD = 0x006C1910; // type:func
+// src: MH1-SYM dnas_net 0x00A07B30
+sceDNAS2AuthInstall = 0x006C1930; // type:func
+// src: MH1-SYM dnas_net 0x00A07CD8
+sceDNAS2AuthDataDownload = 0x006C1AD8; // type:func
+// src: MH1-SYM dnas_net 0x00A07EB0
+sceDNAS2AuthDataDownload2 = 0x006C1CB0; // type:func
+// src: MH1-SYM dnas_net 0x00A082F8
+sceDNAS2Shutdown = 0x006C20F8; // type:func
+// src: MH1-SYM dnas_net 0x00A085F0
+sceDNAS2Abort = 0x006C23F0; // type:func
+// src: MH1-SYM dnas_net 0x00A08708
+sceDNAS2GetStatus = 0x006C2508; // type:func
+// src: MH1-SYM dnas_net 0x00A08760
+sceDNAS2SetProxy = 0x006C2560; // type:func
+// src: MH1-SYM dnas_net 0x00A087E8
+sceDNAS2GetProxy = 0x006C25E8; // type:func
+// src: MH1-SYM dnas_net 0x00A08860
+sceDNAS2AuthRecordData = 0x006C2660; // type:func
+// src: MH1-SYM dnas_net 0x00A08A20
+sceDNAS2AuthNetStart = 0x006C2820; // type:func
+// src: MH1-SYM dnas_net 0x00A771B0
+_sce_dnas2_symbol110 = 0x00744130;

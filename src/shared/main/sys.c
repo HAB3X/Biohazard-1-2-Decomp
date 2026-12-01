@@ -1,0 +1,250 @@
+#include "sce.h"
+#include "kernel.h"
+#include "libgraph.h"
+#include "ps2mem.h"
+#include "cri.h"
+#include "system.h"
+
+/* Boot-time system setup: IOP reboot and modules, DMA channels, the GS and the frame timer. */
+
+typedef struct { s32 index; s32 argLen; char *args; } ModuleEntry;
+
+/* DRIVE.DAT: packed IOP modules */
+typedef struct { s32 offset; s32 size; } DriveEntry;
+typedef struct {
+    s32 unk0;
+    s32 count;
+    DriveEntry entry[1];  /* offset from the file start; IOP address once copied */
+} DriveDat;
+
+extern char D_00231A40[];        /* "cdrom0:\IOP\MODULES\DNAS280.IMG;1" (IOP replacement image) */
+extern char D_00231A70[];        /* "cdrom0:\IOP\MODULES\DRIVE.DAT;1" (packed IOP modules) */
+extern char D_00231A90[];        /* "cdrom0:\IOP\MODULES\USBD.IRX;1" */
+extern char D_00231AB0[];        /* "cdrom0:\IOP\MODULES\USBKB.IRX;1" */
+extern char D_00231AD0[];        /* "keybd=1" */
+extern ModuleEntry D_00216380[]; /* which modules of DRIVE.DAT to start, -1 terminated */
+
+void func_0018D1F0(char *path, s32 argLen, char *args, s32 tries);
+void func_001BB420(void);
+
+s32 func_001AA7D0(DriveDat *archive, s32 index, s32 argLen, char *args) {
+    s32 result;
+    void *module = (void *)archive->entry[index].offset;
+    while (sceSifLoadStartModuleBuffer(module, argLen, args, &result) < 0) {
+    }
+    return result;
+}
+
+/* Not matching yet: the DRIVE.DAT fix-up loop builds its pointer with lui/ori, the original with
+   lui/addiu, and allocates registers differently (7 instructions). */
+#ifdef NON_MATCHING
+void func_001AA830(void) {
+    sceSifDmaData dma;
+    s32 fd, size, id, n, i;
+    u8 *iop;
+    ModuleEntry *m;
+    DriveDat *drive = (DriveDat *)PS2_RAM(0x01000000);
+    DriveEntry *entry;
+
+    sceSifInitRpc(0);
+    sceSifInitIopHeap();
+    sceCdInit(0);
+    sceFsReset();
+    while ((sceSifRebootIop(D_00231A40) != 0) ^ 1) {
+    }
+    while ((sceSifSyncIop() != 0) ^ 1) {
+    }
+    sceSifInitRpc(0);
+    sceSifLoadFileReset();
+    sceFsReset();
+    sceSifInitIopHeap();
+    sceCdInit(0);
+    sceCdMmode(2);
+
+    /* read DRIVE.DAT, copy it to IOP memory, turn its offsets into IOP addresses */
+    while ((fd = sceOpen(D_00231A70, 1)) < 0) {
+    }
+    size = sceLseek(fd, 0, 2);
+    sceLseek(fd, 0, 0);
+    sceRead(fd, drive, size);
+    sceClose(fd);
+    while ((iop = sceSifAllocIopHeap(size)) == NULL) {
+    }
+    dma.src = drive;
+    dma.dest = iop;
+    dma.size = size;
+    dma.attr = 0;
+    FlushCache(0);
+    id = sceSifSetDma(&dma, 1);
+    while (sceSifDmaStat(id) >= 0) {
+    }
+    n = drive->count;
+    entry = drive->entry;
+    for (i = 0; i < n; i++) {
+        entry->offset += (s32)iop;
+        entry++;
+    }
+    for (m = D_00216380; m->index != -1; m++) {
+        if (m->index == 9) {
+            ADXPS2_SetupVoice(2, 1);   /* 2 stereo, 1 mono voices */
+        }
+        func_001AA7D0(drive, m->index, m->argLen, m->args);
+    }
+    sceSifFreeIopHeap(iop);
+    func_001BB420();
+    func_0018D1F0(D_00231A90, 0, NULL, 0);
+    func_0018D1F0(D_00231AB0, 0x10, D_00231AD0, 0);
+}
+#endif
+
+/* --- boot: system init (subsystem_init_build_table10_register, func_0019E9A0) --- */
+
+
+void sceVpu0Reset(void);
+void func_0018C8E0(DmaQueue *q, s32 size, s32 (*handler)(s32));
+s32 func_0018CC10(s32 channel);
+void func_0018D760(void);
+void func_0019ED40(void);
+void Gs_SetupDisplay(s32 a, s32 b, s32 c, s32 d, s32 e);
+void Gs_ShowFrame(s32 a, s32 b);
+void func_001A0E40(void);
+
+/* Memory: a 22 MiB heap from malloc; 14 MiB of it is managed by the block allocator. */
+extern s32 gModelCount;
+extern s32 gPalCount;
+extern s32 D_0023BA8C;
+extern s32 D_0023BA90;
+extern s32 D_0023BA94;
+extern s32 gTexCount;
+extern void *D_0023BAD0;    /* free() for the engine */
+extern void *D_0023BAD4;    /* malloc() for the engine */
+extern s32 D_0023BAA8;
+
+void func_001A02C0(u32 base, u32 size, s32 align);
+
+void func_0019E0A0(void) {
+    s32 i;
+
+    D_0023BA60 = 0;
+    D_0023BAA8 = 1;
+    for (i = 0; i < 6; i++) {
+        Mem_Fill(&D_0027E2C0[i], 0, sizeof(VramBlock));
+    }
+    D_0023BA68 = 0;
+    flVramList = NULL;
+    for (i = 0; i < 0x200; i++) {
+        Mem_Fill(&flVramControl[i], 0, sizeof(TexEntry));
+    }
+}
+
+s32 func_0019EA50(void) {
+    u32 mem;
+
+    Mem_Fill(&flPs2State, 0, sizeof(SysWork));
+    func_0019E0A0();
+    mem = ((u32)malloc(0x01600000 + 0x3F) + 0x3F) & ~0x3F;
+    if (mem == 0) {
+        return 0;
+    }
+    fmsInitialize(&flFMS, mem, 0x01600000, 0x40);
+    flPs2State.blockSize = 0xE00000;
+    mem = flAllocMemoryS(flPs2State.blockSize);
+    flPs2State.blockMem = mem;
+    func_001A02C0(mem, flPs2State.blockSize, 0x40);
+    flPs2State.unk3F0 = 0;
+    D_0023BAD4 = flAllocMemory;
+    gTexCount = 0;
+    gPalCount = 0;
+    D_0023BAD0 = free;
+    gModelCount = 0;
+    D_0023BA94 = 100;
+    flPs2State.unk3EC = -1;
+    D_0023BA90 = 0x202;
+    D_0023BA8C = 0x0138B032;
+    return 1;
+}
+
+/* The packet buffers: two 512 KiB blocks, one filled while the other is drawn. */
+void flPS2SystemTmpBuffFlush(void);
+u32 flPS2DmaWait(void);
+
+void func_0018D760(void) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        flPs2State.bufHandle[i] = Mem_Alloc(0x80000, 1);
+    }
+    flPS2SystemTmpBuffFlush();
+}
+
+// src: MH1 0x0016F900
+void flPS2SystemTmpBuffFlush(void) {
+    switch (flPs2State.bufState) {
+    case 0:
+    case 2:
+    case 1:
+        flPs2State.bufBase = flPS2GetSystemBuffAdrs(flPs2State.bufHandle[flPs2State.bufIndex]);
+        flPs2State.bufCur = flPs2State.bufBase;
+        flPs2State.bufEnd = flPs2State.bufBase + 0x80000;
+        break;
+    }
+}
+
+// src: PAL-SERVER 0x00195E00 GUESS (confidence: medium)
+s32 subsystem_init_build_table10_register(void) {
+    s32 i;
+
+    func_001AA830();
+    if (func_0019EA50() == 0) {
+        return 0;
+    }
+    sceGsResetPath();
+    sceDmaReset(1);
+    for (i = 0; i < 10; i++) {
+        flPs2State.dmaChan[i] = sceDmaGetChan(i);
+    }
+    sceVpu0Reset();
+    flPs2VIF1Control.channel = 1;
+    func_0018C8E0(&flPs2VIF1Control, 0x1000, func_0018CC10);
+    return 1;
+}
+
+s32 func_0019E9A0(s32 width, s32 height) {
+    if (subsystem_init_build_table10_register() == 0) {
+        return 0;
+    }
+    func_0018D760();
+    flPs2State.swapWait = 0;
+    flPs2State.nextSwapWait = 0;
+    flPs2State.vcount = 0;
+    func_0019ED40();
+    Gs_SetupDisplay(4, 4, 1, 0, 1);
+    Gs_ShowFrame(0, 1);
+    func_001A0E40();
+    while ((flPs2State.vsync = sceGsSyncV(0)) != 0) {
+    }
+    HW_REG32(0x10000810) = 0x80;   /* T1_MODE: count bus clocks */
+    HW_REG32(0x10000800) = 0;      /* T1_COUNT */
+    return 1;
+}
+
+void func_001A0280(void) {
+    flPs2State.bufState = 0;
+}
+
+// src: MH1 0x0018D890
+void flInitPhaseFinished(void) {
+    flPs2State.bufState = 2;
+}
+
+/* v-blanks per frame */
+// src: MH1-SYM 0x0018D8A0
+void flSetFPS(s32 wait) {
+    flPs2State.nextSwapWait = wait;
+}
+
+extern s32 D_0023BA2C;
+
+void func_001A02B0(s32 value) {
+    D_0023BA2C = value;
+}

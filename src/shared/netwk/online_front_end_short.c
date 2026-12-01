@@ -1,0 +1,65 @@
+/* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: outbreak, online front end). */
+#include "mh1/types.h"
+typedef long long s64;
+typedef unsigned long long u64;
+extern s32 D_003065F4[];
+extern s32 D_008B90EC[];
+
+int func_0059A740();
+int func_001B39B0();
+int func_001B4350();
+int func_001D7B80();
+int load_named_assets_pair();
+int func_00548020();
+int func_005BBB80();
+int func_001AE5C0();
+int clr_eft_work();
+extern s8 D_0062E64A[];
+extern s8 D_0062E64B[];
+extern s8 D_0062E230[];
+extern s8 D_0062EB91[];
+extern f32 D_0062EB98[];
+extern f32 D_0062EB9C[];
+
+void func_00540240(void) {
+    s32 temp_v0;
+
+    func_001B39B0(7);
+    func_001B4350(1);
+    func_001D7B80(0, 0, 0);
+    load_named_assets_pair();
+    temp_v0 = func_005489A0();
+    if (temp_v0 != 0) {
+        func_0059A740(D_003065F4[0] + 0x47640, temp_v0);
+        return;
+    }
+    func_0059A740(0, 0);
+}
+
+void func_005404B0(void) {
+    func_001AE5C0();
+    func_00548020();
+    clr_eft_work();
+    func_005BBB80();
+    D_0062E64B[0] = 0;
+    D_0062E64A[0] = 5;
+    D_008B90EC[0] = 0;
+}
+
+void func_0054DBB0(void) {
+    if ((D_0062E230[0] != 6) && (D_0062E230[0] == 5)) {
+        D_0062EB91[0] = 1;
+    }
+}
+
+void progress_gauge_advance(void) {
+    f32 temp_f1;
+
+    if (D_0062EB9C[0] <= 200.0f) {
+        temp_f1 = D_0062EB9C[0] + D_0062EB98[0];
+        D_0062EB9C[0] = temp_f1;
+        if (!(temp_f1 < 100.0f)) {
+            D_0062EB9C[0] = 100.0f;
+        }
+    }
+}

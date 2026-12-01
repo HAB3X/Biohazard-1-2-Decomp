@@ -1,0 +1,195 @@
+// symbols that live in the netwk overlay
+
+// Names from other decomps' C for the same code (tools/both-games, names.py)
+// src: PAL-SERVER netwk 0x005AC380 GUESS (confidence: medium)
+screen_gfx_reset = 0x00543080; // type:func
+// src: PAL-SERVER netwk 0x005AC400 GUESS (confidence: high)
+menu_state3_step = 0x00543100; // type:func
+// src: PAL-SERVER netwk 0x005ACA50 GUESS (confidence: high)
+menu_state4_enter = 0x00543650; // type:func
+// src: PAL-SERVER netwk 0x005AD530 GUESS (confidence: medium)
+screen_substate2_sm = 0x005444F0; // type:func
+// src: PAL-SERVER netwk 0x005ADDB0 GUESS (confidence: high)
+enter_screen2 = 0x00544D10; // type:func
+// src: PAL-SERVER netwk 0x005AE3E0 GUESS (confidence: medium)
+overlay_dialog_dispatch_54b4 = 0x00545350; // type:func
+// src: PAL-SERVER netwk 0x005AE770 GUESS (confidence: medium)
+overlay_dialog_dispatch_5197 = 0x005456A0; // type:func
+// src: PAL-SERVER netwk 0x00637F40 GUESS (confidence: medium)
+alloc_and_register_4100_buffer = 0x005465D0; // type:func
+// src: PAL-SERVER netwk 0x005AF840 GUESS (confidence: high)
+screen_build_score_list = 0x00546660; // type:func
+// src: PAL-SERVER netwk 0x005AFA40 GUESS (confidence: high)
+widget_cb_selection_marquee = 0x00546860; // type:func
+// src: PAL-SERVER netwk 0x005B0210 GUESS (confidence: high)
+widget_cb_cursor_slide = 0x00547010; // type:func
+// src: PAL-SERVER netwk 0x005B0550 GUESS (confidence: high)
+widget_cb_row_highlight = 0x00547350; // type:func
+// src: PAL-SERVER netwk 0x005B0660 GUESS (confidence: high)
+widget_alpha_fade_out = 0x00547460; // type:func
+// src: PAL-SERVER netwk 0x005B0750 GUESS (confidence: high)
+widget_alpha_fade_in = 0x00547550; // type:func
+// src: PAL-SERVER netwk 0x005B0950 GUESS (confidence: high)
+score_fetch_clamped = 0x00547750; // type:func
+// src: PAL-SERVER netwk 0x005B5F60 GUESS (confidence: medium)
+room_sel_apply_2u16_to_screen = 0x0054D480; // type:func
+// src: PAL-SERVER netwk 0x005B8E40 GUESS (confidence: high)
+spawn_message_widget_with_data = 0x005502D0; // type:func
+// src: PAL-SERVER netwk 0x005B8F60 GUESS (confidence: high)
+spawn_message_deco_pair = 0x005503F0; // type:func
+// src: PAL-SERVER netwk 0x005BA190 GUESS (confidence: high)
+deco_widget_cb = 0x00551530; // type:func
+// src: PAL-SERVER netwk 0x005BA7C0 GUESS (confidence: high)
+spawn_clock_widget = 0x00551B50; // type:func
+// src: PAL-SERVER netwk 0x005BA8D0 GUESS (confidence: high)
+clock_widget_cb = 0x00551C50; // type:func
+// src: PAL-SERVER netwk 0x005BAC60 GUESS (confidence: high)
+get_record_table_base = 0x00551FD0; // type:func
+// src: PAL-SERVER netwk 0x005BACF0 GUESS (confidence: low)
+return_zero_stub_f0 = 0x00552070; // type:func
+// src: PAL-SERVER netwk 0x005BB1F0 GUESS (confidence: medium)
+set_line_draw_params = 0x00552680; // type:func
+// src: PAL-SERVER netwk 0x005BB270 GUESS (confidence: medium)
+draw_message_line = 0x00552700; // type:func
+// src: PAL-SERVER netwk 0x005E82C0 GUESS (confidence: high)
+text_token_expand = 0x0057FC90; // type:func
+// src: PAL-SERVER netwk 0x0061F8D0 GUESS (confidence: high)
+net_conn_start_stop = 0x0058AD70; // type:func
+// src: PAL-SERVER netwk 0x0061F840 GUESS (confidence: high)
+stub_return_zero = 0x0058E050; // type:func
+// src: MH1-SYM 0x0010CAE0
+em_erase = 0x005941E0; // type:func
+// src: PAL-SERVER netwk 0x005F42C0 GUESS (confidence: high)
+load_resource_set = 0x00594410; // type:func
+// src: PAL-SERVER netwk 0x005F4B80 GUESS (confidence: high)
+softkbd_try_open = 0x005A2CB0; // type:func
+// src: PAL-SERVER netwk 0x005F58C0 GUESS (confidence: high)
+chatlog_spawn_line_objs = 0x005A3AD0; // type:func
+// src: PAL-SERVER netwk 0x005F5F80 GUESS (confidence: high)
+playerlist_ui_dispatch = 0x005A4250; // type:func
+// src: PAL-SERVER netwk 0x005F62E0 GUESS (confidence: high)
+build_roster_display_list = 0x005A45C0; // type:func
+// src: PAL-SERVER netwk 0x005F7690 GUESS (confidence: medium)
+goto_dialog_screen = 0x005A5930; // type:func
+// src: PAL-SERVER netwk 0x005F8060 GUESS (confidence: medium)
+exit_room_flow_sm = 0x005A62B0; // type:func
+// src: PAL-SERVER netwk 0x005F8220 GUESS (confidence: medium)
+room_leave_confirm_send = 0x005A6460; // type:func
+// src: PAL-SERVER netwk 0x005F8340 GUESS (confidence: high)
+build_room_detail_display = 0x005A6570; // type:func
+// src: PAL-SERVER netwk 0x005F8B50 GUESS (confidence: high)
+enter_roomlist_screen = 0x005A6D70; // type:func
+// src: PAL-SERVER netwk 0x005F8D40 GUESS (confidence: high)
+roomlist_screen_dispatch = 0x005A6F60; // type:func
+// src: PAL-SERVER netwk 0x005FB010 GUESS (confidence: high)
+screen_advance_or_error = 0x005A91E0; // type:func
+// src: PAL-SERVER netwk 0x005FB860 GUESS (confidence: high)
+back_nav_dispatch_sm = 0x005A9A30; // type:func
+// src: PAL-SERVER netwk 0x005FE620 GUESS (confidence: high)
+lobby_menu_router = 0x005AC880; // type:func
+// src: PAL-SERVER netwk 0x005FF950 GUESS (confidence: high)
+lobby_page_dispatcher = 0x005ADB20; // type:func
+// src: PAL-SERVER netwk 0x005FF9F0 GUESS (confidence: high)
+room_subpage_dispatcher = 0x005ADBC0; // type:func
+// src: PAL-SERVER netwk 0x005FFB20 GUESS (confidence: high)
+room_subpage_enter_timed = 0x005ADD00; // type:func
+// src: PAL-SERVER netwk 0x00607FE0 GUESS (confidence: medium)
+draw_cb_pick_position_by_sel = 0x005B5D90; // type:func
+// src: PAL-SERVER netwk 0x00608760 GUESS (confidence: medium)
+apply_option_flags = 0x005B64E0; // type:func
+// src: PAL-SERVER netwk 0x0060D4A0 GUESS (confidence: high)
+gs_free_texture_handle = 0x005BD930; // type:func
+// src: PAL-SERVER netwk 0x0060D4F0 GUESS (confidence: high)
+load_png_texture = 0x005BD980; // type:func
+// src: PAL-SERVER netwk 0x0060DEA0 GUESS (confidence: high)
+load_bmp_texture = 0x005BE310; // type:func
+// src: PAL-SERVER netwk 0x00617A00 GUESS (confidence: high)
+modeB_object_init = 0x005C79F0; // type:func
+// src: PAL-SERVER netwk 0x00627760 GUESS (confidence: high)
+msg_task_init_state2 = 0x005CB8B0; // type:func
+// src: PAL-SERVER netwk 0x00627A80 GUESS (confidence: high)
+roster_set_selected_local = 0x005CBBF0; // type:func
+// src: PAL-SERVER netwk 0x00627B00 GUESS (confidence: high)
+roster_selection_confirm_sm = 0x005CBC70; // type:func
+// src: PAL-SERVER netwk 0x00627D40 GUESS (confidence: high)
+msg_task_init_state9 = 0x005CBE90; // type:func
+// src: PAL-SERVER netwk 0x00627D60 GUESS (confidence: high)
+member_op23_task_dispatch = 0x005CBEB0; // type:func
+// src: PAL-SERVER netwk 0x00627EA0 GUESS (confidence: high)
+member_list_send_init = 0x005CBFF0; // type:func
+// src: PAL-SERVER netwk 0x00628E10 GUESS (confidence: high)
+charsel_room_task_dispatch = 0x005CCF50; // type:func
+// src: PAL-SERVER netwk 0x00628EE0 GUESS (confidence: high)
+charsel_task_reset = 0x005CD020; // type:func
+// src: PAL-SERVER netwk 0x00628F00 GUESS (confidence: high)
+charsel_task_init = 0x005CD040; // type:func
+// src: PAL-SERVER netwk 0x006290E0 GUESS (confidence: high)
+charsel_register_send_step = 0x005CD210; // type:func
+// src: PAL-SERVER netwk 0x00629160 GUESS (confidence: high)
+charsel_clamp_index = 0x005CD290; // type:func
+// src: PAL-SERVER netwk 0x00629330 GUESS (confidence: high)
+charsel_step_wait_dispatch_to2 = 0x005CD460; // type:func
+// src: PAL-SERVER netwk 0x006293F0 GUESS (confidence: high)
+room_password_entry_sm = 0x005CD520; // type:func
+// src: PAL-SERVER netwk 0x006296A0 GUESS (confidence: high)
+room_join_by_name_sm = 0x005CD7D0; // type:func
+// src: PAL-SERVER netwk 0x00629A40 GUESS (confidence: high)
+ui_menu_list_build_charsel = 0x005CDB70; // type:func
+// src: PAL-SERVER netwk 0x00629D00 GUESS (confidence: high)
+ui_alloc_render_record = 0x005CDE20; // type:func
+// src: PAL-SERVER netwk 0x0062A680 GUESS (confidence: high)
+menu_enter_state0 = 0x005CE800; // type:func
+// src: PAL-SERVER netwk 0x0062A8C0 GUESS (confidence: medium)
+name_entry_kbd_menu = 0x005CEA40; // type:func
+// src: PAL-SERVER netwk 0x0062B020 GUESS (confidence: medium)
+name_entry_kbd_menu2 = 0x005CF1E0; // type:func
+// src: PAL-SERVER netwk 0x0062B500 GUESS (confidence: high)
+text_tag_substitute = 0x005CF670; // type:func
+// src: PAL-SERVER netwk 0x0062B620 GUESS (confidence: high)
+copy_tag_until_gt = 0x005CF790; // type:func
+// src: PAL-SERVER netwk 0x0062BDA0 GUESS (confidence: high)
+roster_download_dispatch = 0x005CFF50; // type:func
+// src: PAL-SERVER netwk 0x0062BE30 GUESS (confidence: high)
+roster_fetch_init = 0x005CFFE0; // type:func
+// src: PAL-SERVER netwk 0x0062C350 GUESS (confidence: high)
+room_action_dispatch = 0x005D0540; // type:func
+// src: PAL-SERVER netwk 0x0062C580 GUESS (confidence: medium)
+name_entry_kbd_menu3 = 0x005D0770; // type:func
+// src: PAL-SERVER netwk 0x0062C750 GUESS (confidence: high)
+room_action_validate_step = 0x005D0940; // type:func
+// src: PAL-SERVER netwk 0x0062C7B0 GUESS (confidence: medium)
+dialog_result_branch = 0x005D09A0; // type:func
+// src: PAL-SERVER netwk 0x0062C870 GUESS (confidence: medium)
+dialog_anim_seq = 0x005D0A60; // type:func
+// src: PAL-SERVER netwk 0x0062CF50 GUESS (confidence: medium)
+enter_submachine_dispatch = 0x005D11D0; // type:func
+// src: PAL-SERVER netwk 0x0062CFD0 GUESS (confidence: medium)
+confirm_dialog_member_gate = 0x005D1250; // type:func
+// src: PAL-SERVER netwk 0x0062D0F0 GUESS (confidence: high)
+enter_step_dispatch = 0x005D1370; // type:func
+// src: PAL-SERVER netwk 0x0062D140 GUESS (confidence: medium)
+enter_request_init = 0x005D13C0; // type:func
+// src: PAL-SERVER netwk 0x0062D380 GUESS (confidence: medium)
+enter_step2_dispatch = 0x005D15F0; // type:func
+// src: PAL-SERVER netwk 0x0062D4E0 GUESS (confidence: high)
+lobby_state_reset_enter = 0x005D17C0; // type:func
+// src: PAL-SERVER netwk 0x0062D730 GUESS (confidence: medium)
+lobby_state0_area_select = 0x005D1A00; // type:func
+// src: PAL-SERVER netwk 0x0062D950 GUESS (confidence: high)
+lobby_state2_dispatch = 0x005D1C10; // type:func
+// src: PAL-SERVER netwk 0x0062DAE0 GUESS (confidence: high)
+roomlist_select_scan = 0x005D1DA0; // type:func
+// src: PAL-SERVER netwk 0x0062E2A0 GUESS (confidence: high)
+lobby_exit_teardown_sm = 0x005D2560; // type:func
+// src: PAL-SERVER netwk 0x0062F500 GUESS (confidence: high)
+room_ui_build_tasks = 0x005D37E0; // type:func
+// src: PAL-SERVER netwk 0x0062F990 GUESS (confidence: high)
+roster_ui_slot_task = 0x005D3C70; // type:func
+// src: PAL-SERVER netwk 0x0062FA80 GUESS (confidence: high)
+roster_ui_count_draw = 0x005D3D60; // type:func
+// src: PAL-SERVER netwk 0x0062FC20 GUESS (confidence: high)
+ui_task_anim_reset = 0x005D3F00; // type:func
+// src: PAL-SERVER netwk 0x005AF4D0 GUESS (confidence: medium)
+screen_build_title_menu = 0x00546290; // type:func
+// src: MH1-SYM lobby 0x005A9020
+__cnet_Recv_PieceJoinUser = 0x0055E310; // type:func

@@ -1,0 +1,14 @@
+// symbols that live in the single overlay
+func_0082A8A0 = 0x0082A8A0; // type:func
+
+// Names from other decomps' C for the same code (tools/both-games, names.py)
+// src: MH1 0x0022D740
+set_other_data = 0x00820E70; // type:func
+// src: MH1 0x0022D810
+sync_host_sub = 0x00821030; // type:func
+// src: MH1 0x00102B00
+eft01_set = 0x008300F0; // type:func
+// src: MH1 0x0058F500
+em07_local_init = 0x008301C0; // type:func
+// src: MH1-SYM 0x0028A3B0
+SaveNetFile_init = 0x00820AA0; // type:func

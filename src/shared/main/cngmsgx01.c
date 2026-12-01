@@ -1,0 +1,48 @@
+/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/main/net/cngmsgx01.c.
+   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
+   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+   Everything else of MH1's file is
+   a declaration here. */
+#include "mh1/types.h"
+
+typedef struct CNGMSG {
+    s8 x00;
+    u8 pad01[3];
+    s32 rd;             /* 0x04 */
+    u8 *base;           /* 0x08 */
+    s32 wr;             /* 0x0C */
+    s32 cap;            /* 0x10 */
+} CNGMSG;
+
+typedef struct CNGLIB {
+    u8 state;           /* 0x00 last status from CnInetNetworkAveTcpPoll */
+    u8 on;              /* 0x01 */
+    u8 x02;             /* 0x02 */
+    u8 pad03[5];
+    s32 x08;            /* 0x08 */
+} CNGLIB;
+extern CNGLIB cng_net_lib_w;
+
+void *memcpy(void *, const void *, int);
+int CnInetNetworkAveTcpEnvSet();
+int CnInetNetworkAveTcpPoll();
+int mcsls_critical_error();
+
+void CngNet_MSG_Clear(CNGMSG *m);
+void CngNet_MSG_Write(CNGMSG *m, u8 *src, int n);
+void CngNet_MSG_Read(CNGMSG *m, u8 *dst, int n);
+u16 CngNetSwapByteU16(u16 v);
+void swapb(u8 *buf, int n);
+
+
+// src: MH1 0x0022C760
+void CngNet_MSG_Write(CNGMSG *m, u8 *src, int n) {
+    int wr = m->wr;
+
+    if (wr + n > m->cap) {
+        mcsls_critical_error(4);
+    } else {
+        memcpy(m->base + wr, src, n);
+        m->wr = m->wr + n;
+    }
+}

@@ -1,0 +1,76 @@
+#ifndef GWX_H
+#define GWX_H
+/* game_w raw access by MH1 byte offset: GWX(o) maps the offsets G moved (see GAME_W in game.h).
+ * Every literal used with GWX needs a GWX_<literal> line. */
+#if defined(VERSION_MHG) || defined(VERSION_MH2)
+#define GWX_(o) GWX_##o
+#ifdef VERSION_MH2
+#define MH2_GW(g) ((g) < 0x16 ? (g) : (g) < 0xD0 ? (g) + 2 : (g) < 0x180 ? (g) + 0x40 : (g) + 0x80)
+#define GWX(o) MH2_GW(GWX_(o))
+#else
+#define GWX(o) GWX_(o)
+#endif
+#define GWX_0 0
+#define GWX_0x12 0x12
+#define GWX_0x124 0xF4
+#define GWX_0x17 0x17
+#define GWX_0x1B0 0x18C
+#define GWX_0x1B2 0x188
+#define GWX_0x1B3 0x189
+#define GWX_0x1DC 0x3F
+#define GWX_0x1E0 0x18E
+#define GWX_0x1DD 0xF1
+#define GWX_0x1E 0x1E
+#define GWX_0x20 0x20
+#define GWX_0x21 0x21
+#define GWX_0x210 0xFC
+#define GWX_0x211 0xFD
+#define GWX_0x212 0xFE
+#define GWX_0x21B 0x1EE
+#define GWX_0x21D 0xFF
+#define GWX_0x21E 0x1F1
+#define GWX_0x21F 0x1F5
+#define GWX_0x23 0x23
+#define GWX_0x24 0x24
+#define GWX_0x2C 0x2C
+#define GWX_0x2F 0x2F
+#define GWX_0x80 0x80
+#define GWX_0x81 0x81
+#define GWX_0x82 0x82
+#define GWX_0x83 0x83
+#define GWX_0x84 0x84
+#define GWX_0x85 0x85
+#define GWX_0x86 0x86
+#define GWX_0x87 0x87
+#define GWX_0xD1 0x3A
+#define GWX_0xD2 0x3B
+#define GWX_0xD3 0x3C
+#define GWX_0xD4 0x3D
+#define GWX_0xD5 0x3E
+/* the start handshake (net_start_ck / net_game_w_clear / game11, sys 3; G 0x4FBDA0, 0x4FBD10, 0x102790): the round at G
+ * +0xDA, each player's "loaded" at +0x190.. (these were identity placeholders before 24 Oct 2026, round 7) */
+#define GWX_0xD6 0xDA
+#define GWX_0xD7 0xDB
+#define GWX_0xD8 0x190
+#define GWX_0xD9 0x191
+#define GWX_0xDA 0x192
+#define GWX_0xDB 0x193
+#define GWX_0x1E8 0x1F6      /* the hunter ids per slot (Copy_user_id G 0x4C6900, sys 2) */
+#define GWX_0x208 0x1A4
+#define GWX_0x21C 0x1EF
+#define GWX_0x128 0x100
+#define GWX_0x1A8 0x180
+#define GWX_0xE 0xE
+#define GWX_0xF 0xF
+#else
+#define GWX(o) (o)
+#endif
+/* G renumbered its BGM streams (AFS00 entries) from 73 up: G id = MH1 id + 3 (bgm01..04, option) */
+#ifdef VERSION_MHG
+#define GBGM(x) ((x) + 3)
+#define GBGM2(x) ((x) + 2) /* the stream 0x1B (a special village track) moved by 2 */
+#else
+#define GBGM(x) (x)
+#define GBGM2(x) (x)
+#endif
+#endif

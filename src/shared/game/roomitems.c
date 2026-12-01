@@ -1,0 +1,1494 @@
+#include "common.h"
+#include "options.h"
+#include "game.h"
+#include "object.h"
+#include "item.h"
+#include "model.h"
+
+/* The room's items: placements (item%03d%02d.tbl, by difficulty and a random pick), the item
+   types and spots (item%03d.dat) and what the NPCs carry. */
+
+extern s32 D_0023BE5C;          /* items placed */
+extern s16 D_0023BF6C;          /* item types */
+extern u8 D_007177A0[0x300];
+extern u8 D_007175A0[0x200];
+extern u8 D_00716770[0x204];
+extern s8 D_00716510[600];
+extern u8 D_0048BDE2[0x20];
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+} Unk716100;
+
+extern Unk716100 D_00716100[0x81];
+void *memset(void *p, s32 c, u32 n);
+void *memcpy(void *dst, const void *src, u32 n);
+
+void func_00561640(void) {
+    s32 i;
+
+    memset(D_003967D0, 0, sizeof(D_003967D0));
+    D_0023BE5C = 0;
+    D_0023BF6C = 0;
+    memset(D_007177A0, 0, sizeof(D_007177A0));
+    memset(D_007175A0, 0, sizeof(D_007175A0));
+    memset(D_00716980, 0, 0xC18);
+    memset(D_00716770, 0, sizeof(D_00716770));
+    memset(D_00716510, 0xFF, sizeof(D_00716510));
+    for (i = 0; i < 0x81; i++) {
+        D_00716100[i].unk0 = 0x32;
+        D_00716100[i].unk4 = 0;
+        D_00716100[i].unk2 = 0;
+        D_00716100[i].unk6 = 0;
+    }
+    memset(D_0048BDE2, 0, sizeof(D_0048BDE2));
+}
+
+s8 func_00583D60(s16 id);
+
+/* A free item slot (not 0), set up for item id at place. */
+ItemSlot *func_00561720(s8 a, s16 place, s16 id);
+#ifdef NON_MATCHING   /* first draft */
+ItemSlot *func_00561720(s8 a, s16 place, s16 id) {
+    ItemSlot *found = NULL;
+    ItemSlot *e;
+    s8 i;
+
+    if (D_0023BE5C >= 0xFF) {
+        return NULL;
+    }
+    for (i = 1; i < 0x100; i++) {
+        e = &D_003967D0[i];
+        if (e->active == 0) {
+            memset(e, 0, sizeof(ItemSlot));
+            e->active = 1;
+            e->unk1 = a;
+            e->place = place;
+            e->index = i;
+            e->unk6 = id;
+            e->unk3 = 1;
+            found = e;
+            e->type = func_00583D60(e->unk6);
+            D_0023BE5C++;
+            break;
+        }
+    }
+    return found;
+}
+#endif
+
+extern char D_00709810[];   /* "%s/item%03d%02d.tbl" */
+extern char D_00709830[];   /* "data/rom/scene/item_set" */
+extern char D_00709850[];   /* "item%03d%02d.tbl" */
+u16 func_001ADEF0(s32 n);
+s32 file_size_query(const char *name);
+s32 func_0018D2A0(const char *name, void *buf, s32 size);
+s32 func_001A96E0(const char *name, void *buf);
+s32 sprintf(char *dst, const char *fmt, ...);
+
+/* Placements, online: per spot three picks {id, count, weight %}. */
+s32 func_00561970(u16 room);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00561970(u16 room) {
+    char name[0x40];
+    s32 table = D_0048BF60.unkBA * 4 + (func_001ADEF0(2) & 3);
+    s32 *buf = (s32 *)D_00306590.unk4C;
+    s32 r = func_001ADEF0(0) % 100;
+    s32 n;
+    s32 size;
+    s32 i;
+    s32 k;
+    s32 left;
+    u8 *spot;
+    u8 *pick;
+    ItemSlot *e;
+
+    if (D_00306590.unk17 == 0) {
+        sprintf(name, D_00709810, D_00709830, room);
+        size = file_size_query(name);
+        if (size == 0) {
+            return 0;
+        }
+        if (func_0018D2A0(name, buf, size) == 0) {
+            return 0;
+        }
+    } else {
+        sprintf(name, D_00709850, room, table);
+        if (func_001A96E0(name, buf) == 0) {
+            return 0;
+        }
+    }
+    n = buf[1];
+    if (buf[0] != 4 || n == 0) {
+        return 0;
+    }
+    spot = (u8 *)(buf + 2);
+    for (i = 0; i < n; i++, spot += 0xC) {
+        left = r;
+        pick = spot;
+        for (k = 0; k < 3; k++, pick += 4) {
+            left -= pick[3];
+            if (left < 0) {
+                if (*(u16 *)pick != 0xFFFF) {
+                    e = func_00561720(0, i + 1, 0);
+                    if (e != NULL) {
+                        e->unk6 = *(u16 *)pick;
+                        e->unk24 = (s8)pick[2];
+                        e->flags = 0x800;
+                        if (e->unk6 == 0x3717) {
+                            e->unk24 = D_00306590.unkC == 0 ? 1200 : 600;
+                        }
+                    }
+                }
+                break;
+            }
+        }
+    }
+    return 1;
+}
+#endif
+
+/* Placements, offline: one {id, count} per spot (table 0x10 + difficulty). */
+s32 func_00561B60(u16 room);
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00561B60(u16 room) {
+    char name[0x20];
+    s32 *buf = (s32 *)D_00306590.unk4C;
+    s32 n;
+    s32 size;
+    s32 i;
+    u8 *spot;
+    ItemSlot *e;
+
+    if (D_00306590.unk17 == 0) {
+        sprintf(name, D_00709810, D_00709830, room);
+        size = file_size_query(name);
+        if (size == 0) {
+            return 0;
+        }
+        if (func_0018D2A0(name, buf, size) == 0) {
+            return 0;
+        }
+    } else {
+        sprintf(name, D_00709850, room, D_0048BF60.unkBA + 0x10);
+        if (func_001A96E0(name, buf) == 0) {
+            return 0;
+        }
+    }
+    n = buf[1];
+    if (buf[0] != 4 || n == 0) {
+        return 0;
+    }
+    spot = (u8 *)(buf + 2);
+    for (i = 0; i < n; i++, spot += 4) {
+        if (*(u16 *)spot != 0xFFFF) {
+            e = func_00561720(0, i + 1, 0);
+            if (e != NULL) {
+                e->unk6 = *(u16 *)spot;
+                e->unk24 = (s8)spot[2];
+                e->flags = 0x800;
+                if (e->unk6 == 0x3717) {
+                    e->unk24 = D_00306590.unkC == 0 ? 1200 : 600;
+                }
+            }
+        }
+    }
+    return 1;
+}
+#endif
+
+s32 func_00561DF0(s32 *p);
+s32 func_00561F90(s32 *p);
+s32 func_005620C0(s32 *p);
+extern char D_00709870[];   /* "%s/item%03d.dat" */
+extern char D_00709880[];   /* "item%03d.dat" */
+
+/* The room's item file: {types, spots, D_00716100}, each {offset, count}. */
+void func_00561CE0(u16 room);
+#ifdef NON_MATCHING   /* first draft */
+void func_00561CE0(u16 room) {
+    char name[0x40];
+    u8 *buf = (u8 *)D_00306590.unk4C;
+    s32 *f;
+    s32 size;
+
+    if (D_00306590.unk17 == 0) {
+        sprintf(name, D_00709870, D_00709830, room);
+        size = file_size_query(name);
+        if (size == 0) {
+            return;
+        }
+        if (func_0018D2A0(name, buf, size) == 0) {
+            return;
+        }
+    } else {
+        sprintf(name, D_00709880, room);
+        if (func_001A96E0(name, buf) == 0) {
+            return;
+        }
+    }
+    f = (s32 *)D_00306590.unk60;
+    if (f[0] != 0 && f[1] != 0) {
+        func_00561DF0((s32 *)((u8 *)f + f[0]));
+    }
+    if (f[2] != 0 && f[3] != 0) {
+        func_00561F90((s32 *)(D_00306590.unk60 + f[2]));
+    }
+    if (f[4] != 0 && f[5] != 0) {
+        func_005620C0((s32 *)(D_00306590.unk60 + f[4]));
+    }
+}
+#endif
+
+/* Item types: {3, n, m, k, offsets of n * 0x18 (D_00716980), n * 4, k * 4, m * 2}. */
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00561DF0(s32 *p) {
+    s32 n = p[1];
+    s32 m = p[2];
+    s32 k = p[3];
+    s32 *offs = p + 4;
+    s16 id;
+    s8 i;
+
+    if (p[0] != 3 || n == 0) {
+        return 0;
+    }
+    D_0023BF6C = n;
+    if (offs[0] != 0 && n > 0) {
+        memcpy(D_00716980, (u8 *)p + offs[0], n * 0x18);
+    }
+    if (offs[1] != 0 && n > 0) {
+        memcpy(D_00716770, (u8 *)p + offs[1], n * 4);
+    }
+    if (offs[2] != 0 && k > 0) {
+        memcpy(D_007175A0, (u8 *)p + offs[2], k * 4);
+    }
+    if (offs[3] != 0 && m > 0) {
+        memcpy(D_007177A0, (u8 *)p + offs[3], m * 2);
+    }
+    for (i = 0; i < n; i++) {
+        id = D_00716980[i].id;
+        if (D_00716980[i].id >= 10000) {
+            id = D_00716980[i].id % 100 + 500;
+        }
+        if (id >= 0 && id < 600) {
+            D_00716510[id] = i;
+        }
+    }
+    return 1;
+}
+#endif
+
+/* Item spots: {3, n, n * 0x24 byte spots}, matched to the placed items by place. */
+typedef struct {
+    u16 unk0;
+    u16 place;          /* 0x02 */
+    f32 pos[3];         /* 0x04 */
+    u16 unk10;
+    u16 unk12;
+    u8 unk14;
+    u8 unk15;
+    u16 unk16;
+    f32 unk18[3];       /* 0x18 */
+} ItemSpot;
+
+#ifdef NON_MATCHING   /* first draft */
+s32 func_00561F90(s32 *p) {
+    s32 n = p[1];
+    ItemSpot *s = (ItemSpot *)(p + 2);
+    ItemSlot *e;
+    s32 i;
+    s32 k;
+
+    if (p[0] != 3 || n == 0) {
+        return 0;
+    }
+    for (i = 0; i < n; i++, s++) {
+        for (k = 0, e = D_003967D0; k < 0x100; k++, e++) {
+            if (e->active != 0 && e->place == s->place) {
+                e->unk1 = s->unk0;
+                e->pos[0] = s->pos[0];
+                e->pos[1] = s->pos[1];
+                e->pos[2] = s->pos[2];
+                e->unk14 = s->unk10;
+                e->unk16 = s->unk12;
+                e->unk2C = s->unk14;
+                e->unk2D = s->unk15;
+                e->unk2E = s->unk16;
+                e->unk30[0] = s->unk18[0];
+                e->unk30[1] = s->unk18[1];
+                e->unk30[2] = s->unk18[2];
+                e->flags |= 1;
+                e->type = func_00583D60(e->unk6);
+                break;
+            }
+        }
+    }
+    return 1;
+}
+#endif
+
+s32 func_005620C0(s32 *p) {
+    s32 n = p[0];
+
+    if (n <= 0) {
+        return 0;
+    }
+    memcpy(D_00716100, p + 1, n * 8);
+    return 1;
+}
+
+/* What the NPCs carry (D_006EF550 per NPC model: {item, count}). */
+typedef struct {
+    u16 item;
+    u16 count;
+} NpcItem;
+
+extern NpcItem D_006EF550[];
+extern u32 D_0023BE14;
+extern DrawObjFull D_00476DD0[];
+s32 func_005C1C50(DrawObjFull *obj);
+void func_005C1A60(DrawObjFull *obj, s8 slot);
+
+void func_00562100(void);
+#ifdef NON_MATCHING   /* first draft */
+void func_00562100(void) {
+    DrawObjFull *obj;
+    NpcItem *ni;
+    ItemSlot *e;
+    s32 i;
+    u16 item;
+    u16 count;
+
+    for (i = 0, obj = D_00476DD0; i < (s32)D_0023BE14; i++, obj++) {
+        if (obj->unkBB4 == 0 || obj->unkBB4 >= 0x99) {
+            continue;
+        }
+        if (func_005C1C50(obj) == 0) {
+            continue;
+        }
+        ni = &D_006EF550[(u16)(obj->unkBB4 - 1)];
+        item = ni->item;
+        count = ni->count;
+        if (item == 0xFFFF || count == 0) {
+            continue;
+        }
+        e = func_00561720(0, 0, item);
+        if (e != NULL) {
+            e->flags = 1;
+            e->unk3 = 0;
+            e->unk24 = count;
+            e->owner = i + 1;
+            func_005C1A60(obj, e->index);
+        }
+    }
+}
+#endif
+
+void func_00560880(void);
+extern ItemObj D_003C51B0[0x40];
+extern ItemObj *D_00386950[0x40];   /* the free ones */
+extern s16 D_0023BDB0;              /* how many */
+extern ItemObj *D_0023BDB4;         /* the list's first */
+extern ItemObj *D_0023BDB8;         /* its last */
+
+/* A new (cleared) item thing, put last in the list (first when at != 0); NULL when none is free. */
+ItemObj *func_00560900(s32 at) {
+    ItemObj *o;
+
+    if (D_0023BDB0 == 0) {
+        return NULL;
+    }
+    D_0023BDB0--;
+    o = D_00386950[D_0023BDB0];
+    memset(o, 0, sizeof(ItemObj));
+    o->slot = (u32)((u8 *)o - (u8 *)D_003C51B0) / sizeof(ItemObj);
+    if (D_0023BDB8 == NULL) {
+        D_0023BDB4 = o;
+        D_0023BDB8 = o;
+        o->next = NULL;
+        o->prev = NULL;
+    } else if (at == 0) {
+        o->prev = D_0023BDB8;
+        o->next = NULL;
+        D_0023BDB8->next = o;
+        D_0023BDB8 = o;
+    } else {
+        o->prev = NULL;
+        o->next = D_0023BDB4;
+        D_0023BDB4->prev = o;
+        D_0023BDB4 = o;
+    }
+    return o;
+}
+
+/* Gives an item thing back (0 when the pool is full). */
+s32 func_005609F0(ItemObj *o) {
+    if (D_0023BDB0 == 0x40) {
+        return 0;
+    }
+    D_00386950[D_0023BDB0] = o;
+    D_0023BDB0++;
+    if (D_0023BDB8 == o) {
+        if (o->prev == NULL) {
+            D_0023BDB4 = NULL;
+            D_0023BDB8 = NULL;
+        } else {
+            o->prev->next = NULL;
+            D_0023BDB8 = o->prev;
+        }
+        memset(o, 0, sizeof(ItemObj));
+        return 1;
+    }
+    if (D_0023BDB4 == o) {
+        if (o->next == NULL) {
+            D_0023BDB4 = NULL;
+            D_0023BDB8 = NULL;
+        } else {
+            o->next->prev = NULL;
+            D_0023BDB4 = o->next;
+        }
+        memset(o, 0, sizeof(ItemObj));
+        return 1;
+    }
+    o->next->prev = o->prev;
+    o->prev->next = o->next;
+    memset(o, 0, sizeof(ItemObj));
+    return 1;
+}
+
+extern RoomObjModel D_0039A3D0;
+extern void *D_006D5C30[];
+extern u8 D_00341EB0[];
+s16 func_00342450(s16 id);
+void flmatInit(f32 *m);
+void func_005AEA90(ItemObj *o, s32 a);
+
+/* A new thing for item id. */
+ItemObj *func_00560E80(s32 id, s32 a) {
+    u8 kind = 0;
+    ItemObj *o;
+    u8 type;
+    s32 i;
+    s16 sid;
+
+    if ((o = func_00560900(1)) == NULL) {
+        return NULL;
+    }
+    sid = id;
+    type = func_00583D60(sid);
+    if (type != 0xFF) {
+        kind = D_00716980[type].unk14;
+    }
+    o->active = 1;
+    o->unk2 = 8;
+    o->id = id;
+    o->unk4 = 0;
+    o->draw = D_00341EB0;
+    o->unk238 = 0xFF;
+    o->update = D_006D5C30[kind];
+    o->model = func_00342450(sid);
+    if (o->model >= 0) {
+        o->unk1 = 1;
+        for (i = 0; i < D_0039A3D0.count[o->model]; i++) {
+            o->partOn[i] = 1;
+            o->parts[i] = D_0039A3D0.world[o->model][i];
+        }
+    } else {
+        o->unk1 = 0;
+    }
+    o->pos[2] = 0.0f;
+    o->pos[1] = 0.0f;
+    o->pos[0] = 0.0f;
+    o->rot[2] = 0;
+    o->rot[1] = 0;
+    o->rot[0] = 0;
+    o->scale[2] = 1.0f;
+    o->scale[1] = 1.0f;
+    o->scale[0] = 1.0f;
+    flmatInit(o->mat);
+    func_005AEA90(o, a);
+    return o;
+}
+
+void *func_00561270(ItemSlot *e);
+
+/* The room's item things again (from the slots), and the items lying in this scenario. */
+void func_00561570(void) {
+    s32 i;
+    ItemSlot *e;
+    u8 *o;
+
+    func_00560880();
+    for (i = 0, e = D_003967D0; i < 0x100; i++, e++) {
+        if (e->active == 0) {
+            continue;
+        }
+        e->obj = NULL;
+        if (e->flags & 0x20000) {
+            e->obj = func_00560E80(e->unk6, 0);
+            if ((o = e->obj) != NULL) {
+                *(s32 *)(o + 0x23C) = e->flags;
+                ((u8 *)e->obj)[0x240] = (u8)e->index;
+            }
+        }
+        e->unk20 = 0;
+        if ((e->flags & 1) && (u16)e->owner == 0 && D_00306590.unk1C == (u8)e->unk1) {
+            func_00561270(e);
+        }
+    }
+}
+
+
+typedef struct {
+    f32 v[3];
+} ItemVec3;
+
+typedef struct {
+    u16 v;
+    u8 unk2[2];
+} Unk6EF3A0;
+
+extern Unk6EF3A0 D_006EF3A0[][7];
+ItemInfo *func_00583E30(u8 i);
+f32 func_005E5B80(const f32 *p, u8 *sub, s32 want);
+u16 func_001ADEF0(s32 n);
+void func_005614B0(ItemSlot *e);
+
+/* Makes the thing of the item lying in slot e (again): placed, raised by its type or with its
+   own pose (D_006EF3A0), and its collision. */
+void *func_00561270(ItemSlot *e) {
+    s8 posed = 0;
+    ItemObj *o;
+    s8 col;
+    s8 k;
+    u16 v;
+
+    if (e->obj != NULL) {
+        func_005609F0(e->obj);
+        e->obj = NULL;
+    }
+    o = func_00560E80(e->unk6, 0);
+    if (o == NULL) {
+        return NULL;
+    }
+    *(ItemVec3 *)o->pos = *(ItemVec3 *)e->pos;
+    o->rot[2] = e->unk14;
+    o->rot[1] = e->unk16;
+    o->flags = e->flags;
+    o->index = e->index;
+    e->obj = o;
+    if (e->unk6 == 0x3200) {
+        func_005E5B80(o->pos, o->unk241, 0xFF);
+    } else if ((u16)e->owner == 0) {
+        o->flags |= 0x80000;
+        col = func_00583E30(e->index)->unkC;
+        k = func_00583E30(e->index)->unkD;
+        if (e->unk3 == 0) {
+            v = D_006EF3A0[(s8)e->unk2D][col].v;
+            if (v != 0) {
+                o->rot[2] = v;
+                posed = 1;
+                o->unk218 = ((f32 *)D_007175A0)[k];
+            }
+        }
+        if (posed == 0) {
+            o->pos[1] += ((f32 *)D_00716770)[e->type];
+            o->unk218 = 0.0f;
+        }
+        if (e->unk3 == 0) {
+            e->flags &= ~0x200000;
+            o->flags &= ~0x200000;
+        }
+        if (!(e->flags & 0x200000)) {
+            func_005614B0(e);
+        }
+        if (o->flags & 0x800) {
+            o->unkE = (s16)(func_001ADEF0(1) & 0x1F) + 0x3C;
+            o->unk12 = 0;
+        }
+        func_005E5B80(o->pos, o->unk241, 0xFF);
+    }
+    return o;
+}
+
+/* Per item shape (D_006EF080, 0x28 bytes): its footprint's corners (x, z) and its top and
+   bottom. */
+typedef struct {
+    s32 corner[4][2];
+    s32 top;            /* 0x20 */
+    s32 bottom;         /* 0x24 */
+} ItemShape;
+
+extern ItemShape D_006EF080[];
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+void flvecApplyMat33_2(f32 *v, const f32 *m);
+void func_00590CC0(s32 h);
+s32 func_00595CD0(s32 index, s32 (*corners)[2], s32 top, s32 bottom);
+
+/* Item e's footprint corners in the room (its shape turned by its heading, at its place). */
+void func_00562410(ItemSlot *e, s8 shape, s32 (*out)[2]);
+#ifdef NON_MATCHING   /* v[1]/v[2] addresses kept in s registers (the usual unsolved pattern) */
+void func_00562410(ItemSlot *e, s8 shape, s32 (*out)[2]) {
+    f32 m[16];
+    f32 v[3];
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        func_00340310(0, e->unk16, 0, m);
+        v[0] = D_006EF080[shape].corner[i][0];
+        v[1] = 0.0f;
+        v[2] = D_006EF080[shape].corner[i][1];
+        flvecApplyMat33_2(v, m);
+        out[i][0] = e->pos[0] + v[0];
+        out[i][1] = e->pos[2] + v[2];
+    }
+}
+#endif
+
+/* (Re)makes item e's pick-up area. */
+void func_005614B0(ItemSlot *e) {
+    s32 c[4][2];
+    s32 top;
+    s32 bottom;
+    s32 y;
+
+    if (e == NULL) {
+        return;
+    }
+    func_00562410(e, e->unk2C, c);
+    y = e->pos[1];
+    top = y + D_006EF080[(s8)e->unk2C].top;
+    bottom = y + D_006EF080[(s8)e->unk2C].bottom;
+    if (e->unk20 != 0) {
+        func_00590CC0(e->unk20);
+    }
+    e->unk20 = func_00595CD0(e->index, c, top, bottom);
+}
+
+/* The slot of the item at place (> 0). */
+static ItemSlot *func_00562520(s16 place) {
+    ItemSlot *e;
+    s32 i;
+
+    if (place <= 0) {
+        return NULL;
+    }
+    for (i = 0, e = D_003967D0; i < 0x100; i++, e++) {
+        if (e->place == place) {
+            return e;
+        }
+    }
+    return NULL;
+}
+
+void func_00581320(u8 i);
+
+/* The functions on the item at a place return the slot only when it's inactive (they fall off
+   the end otherwise, as the original does; callers don't use it). */
+
+/* The item at place is placed again (flag 1, not 0x200000): its thing made if it hasn't one. */
+ItemSlot *func_00562580(s16 place);
+#ifdef NON_MATCHING   /* a nop the original leaves in a branch's delay slot */
+ItemSlot *func_00562580(s16 place) {
+    ItemSlot *e = func_00562520(place);
+
+    if (e != NULL) {
+        if (e->active == 0) {
+            return e;
+        }
+        if (e->unk3 != 0) {
+            e->flags |= 1;
+            e->flags &= ~0x200000;
+            if (e->obj == NULL || e->unk20 == 0) {
+                if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
+                    func_00561270(e);
+                }
+            }
+        }
+    }
+}
+#endif
+
+/* The item at place is taken: no longer placed, its thing and its (unk20) gone. */
+ItemSlot *func_00562630(s16 place) {
+    ItemSlot *e = func_00562520(place);
+
+    if (e != NULL) {
+        if (e->active == 0) {
+            return e;
+        }
+        if (e->unk3 != 0) {
+            e->flags &= ~0x200001;
+            if (e->obj != NULL || e->unk20 != 0) {
+                func_00581320(e->index);
+            }
+        }
+    }
+}
+
+
+void func_00581320(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active != 0) {
+        if (e->obj != NULL) {
+            func_005609F0(e->obj);
+            e->obj = NULL;
+        }
+        if (e->unk20 != 0) {
+            func_00590CC0(e->unk20);
+            e->unk20 = 0;
+        }
+    }
+}
+
+ItemSlot *func_00561720(s8 a, s16 place, s16 id);
+
+/* A new item id (count of it) that character who holds. */
+ItemSlot *func_005626B0(u16 who, s16 id, s16 count) {
+    ItemSlot *e = func_00561720(0, 0, id);
+
+    if (e == NULL) {
+        return NULL;
+    }
+    e->flags = 1;
+    e->unk3 = 0;
+    e->unk24 = count;
+    e->owner = who + 1;
+    return e;
+}
+
+void func_005614B0(ItemSlot *e);
+
+/* The item at place: shown (lying here: its thing made). */
+ItemSlot *func_00562720(s16 place) {
+    ItemSlot *e = func_00562520(place);
+
+    if (e != NULL) {
+        if (e->active == 0) {
+            return e;
+        }
+        if (e->unk3 != 0) {
+            e->flags |= 0x200001;
+            if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
+                func_00561270(e);
+            }
+        }
+    }
+}
+
+ItemSlot *func_005627B0(s16 place) {
+    ItemSlot *e = func_00562520(place);
+
+    if (e != NULL) {
+        if (e->active == 0) {
+            return e;
+        }
+        if (e->unk3 != 0) {
+            e->flags |= 1;
+            e->flags &= ~0x200000;
+            if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
+                func_005614B0(e);
+            }
+        }
+    }
+}
+
+/* Whether the item at place has been taken. */
+s32 func_00562840(s16 place) {
+    ItemSlot *e = func_00562520(place);
+
+    if (e == NULL) {
+        return 0;
+    }
+    if (e->active != 0 && e->unk3 == 0) {
+        return 1;
+    }
+    if (e->active == 0 && (e->flags & 0x20000000)) {
+        return 1;
+    }
+    return 0;
+}
+
+ItemSlot *func_00584500(s16 id, u16 *who);
+DrawObjFull *func_00651300(s32 i);
+void func_005C1430(DrawObjFull *o, u8 slot);
+void func_005C15E0(DrawObjFull *o);
+/* Frees slot i (flag 0x20000000: gone). */
+void func_00561810(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active != 0) {
+        e->active = 0;
+        e->flags &= ~1;
+        e->flags |= 0x20000000;
+        D_0023BE5C--;
+    }
+}
+extern DrawObjFull D_00476DD0[];
+
+/* Item id is taken from whoever holds it (players 0-3, then NPCs). */
+void func_005628C0(s16 id) {
+    u16 who;
+    ItemSlot *e = func_00584500(id, &who);
+    DrawObjFull *o;
+
+    if (e != NULL) {
+        if (e->obj != NULL) {
+            func_00581320(e->index);
+        }
+        if (who < 4) {
+            o = &D_00476DD0[who];
+        } else {
+            o = func_00651300(who - 4);
+        }
+        func_005C1430(o, e->index);
+        func_005C15E0(o);
+        func_00561810(e->index);
+    }
+}
+
+/* Flag 0x800 (0x400) of the item at place, and of its thing. */
+ItemSlot *func_00562970(s16 place, s32 on) {
+    ItemSlot *e = func_00562520(place);
+
+    if (e != NULL) {
+        if (e->active == 0) {
+            return e;
+        }
+        if (e->unk3 != 0) {
+            if (on != 0) {
+                e->flags |= 0x800;
+                if (e->obj != NULL) {
+                    *(s32 *)((u8 *)e->obj + 0x23C) |= 0x800;
+                }
+            } else {
+                e->flags &= ~0x800;
+                if (e->obj != NULL) {
+                    *(s32 *)((u8 *)e->obj + 0x23C) &= ~0x800;
+                }
+            }
+        }
+    }
+    return e;
+}
+
+ItemSlot *func_00562A10(s16 place, s32 on) {
+    ItemSlot *e = func_00562520(place);
+
+    if (e != NULL) {
+        if (e->active == 0) {
+            return e;
+        }
+        if (e->unk3 != 0) {
+            if (on != 0) {
+                e->flags |= 0x400;
+                if (e->obj != NULL) {
+                    *(s32 *)((u8 *)e->obj + 0x23C) |= 0x400;
+                }
+            } else {
+                e->flags &= ~0x400;
+                if (e->obj != NULL) {
+                    *(s32 *)((u8 *)e->obj + 0x23C) &= ~0x400;
+                }
+            }
+        }
+    }
+    return e;
+}
+
+void *func_00561050(u16 id, s32 a);
+
+/* The item at place is put (back) here: its thing made if it lies in this room. */
+ItemSlot *func_00562AB0(s16 place, s32 a);
+#ifdef NON_MATCHING   /* a delay slot left empty */
+ItemSlot *func_00562AB0(s16 place, s32 a) {
+    ItemSlot *e = func_00562520(place);
+    u8 *o;
+
+    if (e != NULL) {
+        if (e->active == 0) {
+            return e;
+        }
+        if (e->unk3 != 0) {
+            e->flags |= 1;
+            if (e->obj == NULL) {
+                if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
+                    e->flags &= ~0x200000;
+                    o = func_00561050(e->unk6, a);
+                    if (o != NULL) {
+                        o[0x240] = e->index;
+                        e->obj = o;
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
+
+/* Clears every room item's unk2A. */
+void func_005811A0(void) {
+    s32 i;
+    ItemSlot *e;
+
+    for (i = 0, e = D_003967D0; i < 0x100; i++, e++) {
+        if (e->active != 0) {
+            e->unk2A = 0;
+        }
+    }
+}
+
+/* The item type flags of mask that item thing o's type has. */
+u32 func_00562B70(ItemObj *o, u32 mask) {
+    u8 t;
+
+    if (o == NULL) {
+        return 0;
+    }
+    t = D_00716510[func_00583D60(o->id)];
+    if (t == 0xFF) {
+        return 0;
+    }
+    return mask & D_00716980[t].flags;
+}
+
+/* An item thing's glint: when its wait runs out it shines for 4 frames at its point (or off it
+   by unk218 along rot), then waits again. */
+f32 func_00340100(s16 a);
+f32 func_003400C0(s16 a);
+void func_005AD2D0(f32 *pos, s16 *wait);
+
+void func_005621E0(ItemObj *o) {
+    s16 z;
+    f32 p[3];
+
+    switch (o->id) {
+    case 0x12C:
+    case 0x12E:
+    case 0x12D:
+    case 0x27A6:
+        break;
+    default:
+        switch (o->glint) {
+        case 0:
+            if (--o->unkE < 0) {
+                o->flags |= 0x1000;
+                o->glint = 1;
+                o->unkE = 0;
+                if (o->unk218 != 0.0f && (z = o->rot[2]) != 0) {
+                    p[0] = o->pos[0] + o->unk218 * (func_00340100(o->rot[1]) * func_00340100(z));
+                    p[1] = o->pos[1] + -o->unk218 * func_003400C0(o->rot[2]);
+                    p[2] = o->pos[2] + o->unk218 * (func_003400C0(o->rot[1]) * func_00340100(o->rot[2]));
+                    func_005AD2D0(p, &o->unk12);
+                } else {
+                    func_005AD2D0(o->pos, &o->unk12);
+                }
+            }
+            break;
+        case 1:
+            o->unkE++;
+            if (o->unkE >= 4) {
+                o->flags &= ~0x1000;
+                o->unkE = o->unk12 & 0xFFF;
+                o->glint = 0;
+            }
+            break;
+        }
+        break;
+    }
+}
+
+/* Each frame, an item thing: one carried (flag 0x20000) shows only while its holder is
+   drawn in our game (and isn't us aiming); otherwise its matrix from rot and scale. */
+extern DrawObjFull D_00476DD0[];
+extern u8 D_0048AEA0[];
+void func_00581560(u8 slot);
+void func_005621E0(ItemObj *o);
+void func_00562390(ItemObj *o);
+f32 func_00191950(u32 a);
+void func_0018FE70(f32 rx, f32 ry, f32 rz, f32 *m);
+void func_0018F9F0(f32 *m, f32 *s);
+
+void func_00562F10(ItemObj *o);
+#ifdef NON_MATCHING   /* the original repeats a branch's delay-slot instruction after each early-return b (dead code ours lacks) */
+void func_00562F10(ItemObj *o) {
+    s16 c;
+    DrawObjFull *h;
+
+    if (o == NULL) {
+        return;
+    }
+    if (o->active == 0) {
+        return;
+    }
+    o->unk1 = 1;
+    if (o->flags & 0x80000000) {
+        o->unk1 = 0;
+    }
+    if (o->flags & 0x20000) {
+        c = (u16)D_003967D0[o->index].owner - 1;
+        if (c < 0) {
+            o->unk1 = 0;
+            return;
+        }
+        if (c < 4) {
+            h = &D_00476DD0[c];
+        } else {
+            h = func_00651300(c - 4);
+        }
+        if (h == NULL || h->active == 0 || (h->unkBA0 & 0x5E0)) {
+            func_00581560(o->index);
+            return;
+        }
+        if (D_00306590.unk1C != h->unk1E2) {
+            o->unk1 = 0;
+            return;
+        }
+        if (h->visible == 0) {
+            o->unk1 = 0;
+            return;
+        }
+        if (c < 4 && ((D_0048AEA0[0] != 0 && D_0048BF60.unk1D == c) ||
+                      (D_0048AEA0[1] != 0 && D_0048BF60.unk1D != c))) {
+            o->unk1 = 0;
+            return;
+        }
+        o->unk241[0] = h->unk175;
+        return;
+    }
+    if ((o->flags & 0x800) && !(o->flags & 0x400)) {
+        func_005621E0(o);
+    }
+    if (o->flags & 0x100000) {
+        func_00562390(o);
+    }
+    if (o->flags & 0x80000) {
+        func_0018FE70(func_00191950((u16)o->rot[0]), func_00191950((u16)o->rot[1]),
+                      func_00191950((u16)o->rot[2]), o->mat);
+        func_0018F9F0(o->mat, o->scale);
+    }
+}
+#endif
+
+/* An item spot zone's who-may-take test (0x44: 0 anyone, 1 the player numbered 0x46, 2 the
+   character 0x46; 0x48 says whether that must or mustn't be so). */
+typedef struct {
+    u8 unk0[0x44];
+    u16 test;           /* 0x44 */
+    u16 val;            /* 0x46 */
+    u16 want;           /* 0x48 */
+} ZoneWho;
+
+s32 func_00562BF0(ZoneWho *z, DrawObjFull *o) {
+    s32 r = 0;
+    s32 m;
+    u16 t;
+
+    if (z == NULL || o == NULL) {
+        return 0;
+    }
+    t = z->test;
+    if (t == 0) {
+        return 1;
+    }
+    m = (s32)o;
+    if (t == 1) {
+        if (o->kind == z->val) {
+            m = 1;
+        } else {
+            m = 0;
+        }
+    } else if (t == 2) {
+        if (o->unkB98 == z->val) {
+            m = 1;
+        } else {
+            m = 0;
+        }
+    }
+    if (m == z->want) {
+        r = 1;
+    }
+    return r;
+}
+
+extern u16 D_003065AA[];        /* the scenario */
+s32 func_00583EA0(u8 item, s32 flag);
+s32 func_005C14C0(DrawObjFull *o, u16 id);
+
+/* Whether character who (players 0-3, NPCs 4 on) may take item slot item: not a one-of-a-kind
+   (0x8000000) it has, nor (scenario 0x23) one of the 0x34BC-0x34BE set it can't hold together. */
+s32 func_00562C80(u16 who, u8 item) {
+    ItemSlot *it = &D_003967D0[item];
+    DrawObjFull *o;
+
+    if (*(s8 *)it == 0) {
+        return 0;
+    }
+    if (who < 4) {
+        o = &D_00476DD0[who];
+    } else {
+        o = func_00651300(who - 4);
+    }
+    if (o == NULL) {
+        return 0;
+    }
+    if (func_00583EA0(item, 0x8000000) && (u8)func_005C14C0(o, it->unk6)) {
+        return 0;
+    }
+    if (D_003065AA[0] == 0x23) {
+        switch (it->unk6) {
+        case 0x34BE:
+            if ((u8)func_005C14C0(o, 0x34BC) || (u8)func_005C14C0(o, 0x34BD)) {
+                return 0;
+            }
+            break;
+        case 0x34BC:
+            if ((u8)func_005C14C0(o, 0x34BE)) {
+                return 0;
+            }
+            break;
+        case 0x34BD:
+            if ((u8)func_005C14C0(o, 0x34BE)) {
+                return 0;
+            }
+            break;
+        }
+    }
+    return 1;
+}
+
+s8 func_005827B0(ItemSlot *a, ItemSlot *b);
+s8 func_00582870(ItemSlot *a, ItemSlot *b);
+s8 func_00582B30(ItemSlot *a, ItemSlot *b);
+s8 func_00582BA0(ItemSlot *a, ItemSlot *b);
+void func_005846A0(u8 slot, s32 id);
+void func_005815C0(u8 slot);
+
+/* Combine kind: a becomes item arg, b is used up (3). */
+s8 func_00582920(ItemSlot *a, ItemSlot *b, s32 arg) {
+    s8 r = 0;
+
+    if ((s16)arg >= 0) {
+        func_005846A0(a->index, arg);
+        func_005815C0(b->index);
+        r = 3;
+    }
+    return r;
+}
+
+/* Combine kind: a becomes item arg, b stays (1). */
+s8 func_00582970(ItemSlot *a, ItemSlot *b, s32 arg) {
+    s8 r = 0;
+
+    if ((s16)arg >= 0) {
+        func_005846A0(a->index, arg);
+        r = 1;
+    }
+    return r;
+}
+s8 func_005829B0(ItemSlot *a, ItemSlot *b, s16 arg);
+s8 func_00582C60(ItemSlot *a, ItemSlot *b, s16 arg);
+s8 func_00582CB0(ItemSlot *a, ItemSlot *b, s16 arg);
+s8 func_00582E30(ItemSlot *a, ItemSlot *b, s16 arg);
+s8 func_00582EB0(ItemSlot *a, ItemSlot *b, s16 arg);
+typedef struct {
+    s16 with;           /* the other item's id */
+    s16 arg;
+    s16 kind;           /* how they combine (func_005823A0) */
+} ItemCombo;
+s16 func_00583AD0(ItemSlot *a, ItemSlot *b, s16 *arg);
+ItemInfo *func_00583DD0(ItemSlot *a);
+
+/* How items a and b combine (and its arg): character 4 carrying both has her own ways for some
+   (func_00583AD0); else a's entries in D_007177A0. 0: they don't. */
+s16 func_005838F0(ItemSlot *a, ItemSlot *b, s16 *arg);
+#ifdef NON_MATCHING   /* first draft: the id switch's layout */
+s16 func_005838F0(ItemSlot *a, ItemSlot *b, s16 *arg) {
+    s16 kind = 0;
+    s16 *info;
+    s16 first;
+    s16 n;
+    s32 i;
+    ItemCombo *c;
+
+    if (a == NULL || b == NULL) {
+        return 0;
+    }
+    if (a == b) {
+        return 0;
+    }
+    if ((u16)a->owner < 5 && (u16)b->owner < 5 && D_00476DD0[a->owner - 1].unkB98 == 4 &&
+        D_00476DD0[b->owner - 1].unkB98 == 4) {
+        switch (a->unk6) {
+        case 0x1C:
+        case 0x66:
+        case 0x67:
+        case 0x6A:
+        case 0x6F:
+        case 0x76:
+        case 0x1C2:
+        case 0x1C7:
+            kind = func_00583AD0(a, b, arg);
+            if (kind != 0) {
+                return kind;
+            }
+            break;
+        }
+    }
+    first = func_00583DD0(a)->combo;
+    n = func_00583DD0(a)->combos;
+    if (first < 0 || n <= 0) {
+        return 0;
+    }
+    for (i = 0, c = (ItemCombo *)((s16 *)D_007177A0 + first); i < n; i++, c++) {
+        if (b->unk6 == c->with) {
+            *arg = c->arg;
+            kind = c->kind;
+            break;
+        }
+    }
+    return kind;
+}
+#endif
+void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o);
+
+/* Combines item slots ia and ib (both carried): func_005838F0 says how, each way its function;
+   0 nothing, 2 ia used up, 3 ib used up (as the combining functions say it). */
+s8 func_005823A0(u8 ia, u8 ib);
+#ifdef NON_MATCHING   /* first draft: the switch's layout and registers */
+s8 func_005823A0(u8 ia, u8 ib) {
+    ItemSlot *a = &D_003967D0[ia];
+    s8 r = 0;
+    s16 x = 0;
+    ItemSlot *b = &D_003967D0[ib];
+    s16 kind;
+    s16 arg;
+
+    if (*(s8 *)a == 0 || *(s8 *)b == 0) {
+        return 0;
+    }
+    if (a->owner == 0) {
+        return r;
+    }
+    if (b->owner == 0) {
+        return r;
+    }
+    kind = func_005838F0(a, b, &arg);
+    switch ((u8)kind) {
+    case 1:
+        r = func_005827B0(a, b);
+        break;
+    case 2:
+        r = func_005827B0(b, a);
+        if (r == 3) {
+            r = 2;
+        }
+        break;
+    case 3:
+        r = func_00582870(a, b);
+        break;
+    case 4:
+        r = func_00582920(a, b, arg);
+        break;
+    case 5:
+        r = func_00582920(a, b, arg);
+        break;
+    case 6:
+        r = func_00582920(b, a, arg);
+        if (r == 3) {
+            r = 2;
+        }
+        break;
+    case 7:
+        r = func_005829B0(a, b, arg);
+        break;
+    case 8:
+        r = func_005829B0(b, a, arg);
+        if (r == 3) {
+            r = 2;
+        }
+        break;
+    case 9:
+        r = func_00582970(a, b, arg);
+        break;
+    case 10:
+        r = func_00582970(b, a, arg);
+        break;
+    case 11:
+        r = func_00582B30(a, b);
+        break;
+    case 12:
+        r = func_00582B30(b, a);
+        break;
+    case 13:
+        r = func_00582BA0(a, b);
+        break;
+    case 14:
+        r = func_00582BA0(b, a);
+        if (r == 3) {
+            r = 2;
+        }
+        break;
+    case 15:
+        x = b->unk6;
+        r = func_00582C60(a, b, arg);
+        break;
+    case 16:
+        x = a->unk6;
+        r = func_00582C60(b, a, arg);
+        break;
+    case 17:
+        r = func_00582CB0(a, b, arg);
+        break;
+    case 18:
+        r = func_00582E30(a, b, arg);
+        break;
+    case 19:
+        r = func_00582E30(b, a, arg);
+        if (r == 2) {
+            r = 3;
+        }
+        break;
+    case 20:
+        r = func_00582EB0(a, b, arg);
+        break;
+    case 22:
+        r = func_005827B0(a, b);
+        break;
+    case 23:
+        r = func_005827B0(b, a);
+        if (r == 3) {
+            r = 2;
+        }
+        break;
+    }
+    if (r != 0) {
+        DrawObjFull *o;
+
+        if (*(s8 *)a != 0) {
+            o = &D_00476DD0[a->owner - 1];
+        } else {
+            o = &D_00476DD0[b->owner - 1];
+        }
+        func_005861E0(kind, arg, x, o);
+    }
+    return r;
+}
+#endif
+
+/* Slot e's item type (the empty one, D_00716980[0x80], for none). */
+ItemInfo *func_00583DD0(ItemSlot *e) {
+    if (e == NULL || e->active == 0) {
+        return &D_00716980[0x80];
+    }
+    if (e->type == 0xFF) {
+        return &D_00716980[0x80];
+    }
+    return &D_00716980[e->type];
+}
+
+/* Uses up the carried item in slot i (func_00581320, and its thing). */
+void func_005815C0(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active != 0 && (u16)e->owner != 0) {
+        func_00581320(i);
+        func_00561810(e->index);
+    }
+}
+
+void func_001D6C30(DrawObjFull *o);
+
+/* Shows the carried item in slot i in its holder's hand (its thing, flag 0x20000); the thing. */
+ItemObj *func_005813A0(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active == 0) {
+        return NULL;
+    }
+    if (!((u16)e->owner > 0)) {
+        return NULL;
+    }
+    func_00581320(i);
+    e->flags |= 0x20000;
+    e->obj = func_00560E80(e->unk6, 0);
+    if (e->obj != NULL) {
+        ((ItemObj *)e->obj)->flags = e->flags;
+        ((ItemObj *)e->obj)->index = i;
+    }
+    if (func_00583DD0(e)->flags & 1) {
+        if ((u16)e->owner <= D_0023BE14) {
+            func_001D6C30(&D_00476DD0[(u16)e->owner - 1]);
+        }
+    }
+    return e->obj;
+}
+
+/* Player who reserves slot i (being picked up). */
+void func_005810A0(u8 i, u8 who) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active != 0) {
+        e->unk2A = who + 1;
+    }
+}
+
+/* Player who (0xFF: anyone) lets go of slot i's reservation. */
+void func_005810E0(u8 i, u8 who) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active != 0) {
+        if (e->unk2A == who + 1) {
+            e->unk2A = 0;
+        }
+        if (who == 0xFF) {
+            e->unk2A = 0;
+        }
+    }
+}
+
+/* Whether slot i is reserved by someone other than who. */
+s32 func_00581140(u8 i, u8 who) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active == 0) {
+        return 0;
+    }
+    if (e->unk2A == 0) {
+        return 0;
+    }
+    return e->unk2A != who + 1;
+}
+
+/* Player who picks up the item in slot i: 2 if func_00562C80 says no; else it's carried (its
+   thing and collision go), 1. */
+s8 func_00581230(u8 i, u16 who) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active == 0) {
+        return 0;
+    }
+    e->flags |= 1;
+    if (func_00562C80(who, i) == 0) {
+        return 2;
+    }
+    e->owner = who + 1;
+    e->unk3 = 0;
+    e->flags |= 0x800;
+    e->flags &= ~0x400;
+    e->unk2C = func_00583DD0(e)->unkC + 2;
+    if (e->obj != NULL) {
+        func_005609F0(e->obj);
+        e->obj = NULL;
+    }
+    if (e->unk20 != 0) {
+        func_00590CC0(e->unk20);
+        e->unk20 = 0;
+    }
+    return 1;
+}

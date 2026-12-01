@@ -1,0 +1,45 @@
+# Decompiling a function
+
+1. **Pick one.** `asm/<ELF>/<target>/text.s` after `configure.py`. Start small; `tools/xmatch.py --list`
+   shows which File 2 functions are the same code as File 1 functions.
+2. **First draft.** `python -I tools/draft.py f1.main func_XXXXXXXX` runs
+   [m2c](https://github.com/matt-kempster/m2c) (cloned next to this repo) on the function, jump tables
+   included, and lists what it calls and which data it touches.
+3. **Iterate until it matches.** Put the C in a scratch file and run
+   `python -I tools/try.py f1.game scratch.c -v`. It compiles with the game's compiler and compares every
+   function in the file with the original, instruction by instruction (addresses masked). decomp.me also
+   works: PS2 platform, the compiler named in `config/versions.json`.
+4. **Add it to the build.** Move the C into `src/shared/<target>/<file>.c` when the other game has the function
+   too (`tools/xmatch.py`; File 2's twins carry File 1's names), else into `src/<ELF>/<target>/<file>.c`
+   ([LAYOUT.md](LAYOUT.md#source-layout-one-decomp-for-both-games)). Functions keep their `func_XXXXXXXX` names
+   (File 1's address) until we know better. Shared structs go in `include/`, with `#ifdef VERSION_F2` where
+   File 2's differ.
+5. **Check.** `python -I tools/build.py f1 f2` must still print OK for every target, and the target line now
+   says how many functions come from C. `build.py` cuts those functions out of the asm and links the compiled
+   ones at the same addresses; anything that's even one byte off shows up as a MISMATCH with its address.
+
+Notes
+
+- **Not matching yet?** A function that is correct but not byte-identical goes under `#ifdef NON_MATCHING`
+  with a one-line note of what differs. The PS2 build leaves those out (the asm stays), the PC build compiles them. Matching them later is
+  ordinary decomp work.
+- Hardware registers go through `HW_REG32`/`HW_REG64` (`include/ps2mem.h`), interrupt-handler epilogues
+  through `SYNC_EI()` (`include/system.h`), quadword clears through `U128_ZERO`, so the same C builds on PC.
+
+- A different compiler or flags for one file: put `// cc: mwcps2-3.0b52-030722 -O3` on its first line.
+- A shared function that matches in one game but not yet the other goes in
+  `config/<ELF>/<target>.shared_skip.txt` of the game where it doesn't, with the reason after a `#`.
+- C data (`.rodata`/`.data`/`.sdata`) isn't linked yet: functions with jump tables, float constants or
+  strings stay in asm for now.
+- English targets (`f1en.*`) compile the same sources with `-DENGLISH`.
+
+## Notes from matching
+
+- **Switch jump tables** work in C: `tools/mwo_sections.py` names a function's `.rodata` after it, and
+  `tools/build.py` links it at the original table's address (the data asm still holds the same values).
+- **Names the C uses for things outside its own target** (another overlay's variable or entry point, e.g.
+  `D_540080` in DEMO.BIN) get their address through a linker `PROVIDE`, so no hand-written definition is needed.
+- **Register allocation follows declaration order.** When only register numbers differ, try permuting the local
+  variable declarations before anything else.
+- `if (len > 4)` and `if (len >= 5)` compile differently (`slti $at` vs `slti $v0`).
+- An empty `case 0:` placed **last** in a switch is what produces the leading `beqz` the original has.

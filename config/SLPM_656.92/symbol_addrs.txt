@@ -1,0 +1,67 @@
+_start = 0x00100008; // type:func
+
+// Names from other decomps' C for the same code (tools/both-games, names.py)
+// src: MH1-SYM 0x00196390
+sceCdCallback = 0x00100250; // type:func
+// src: PAL-SERVER 0x001AE3E0 GUESS (confidence: low)
+measure_text_width = 0x001B6150; // type:func
+// src: MH1-SYM 0x00234CB0
+Ave_DhcpRequestNb = 0x001C8650; // type:func
+// src: PAL-SERVER 0x001CFB30 GUESS (confidence: high)
+send_op08_message = 0x001D7900; // type:func
+// src: PAL-SERVER 0x001D0C90 GUESS (confidence: high)
+load_npc_motion_table_if_allowed = 0x001D8A50; // type:func
+// src: PAL-SERVER 0x001D13D0 GUESS (confidence: medium)
+release_list_channels_and_flush = 0x001D9130; // type:func
+// src: PAL-SERVER 0x001D2E00 GUESS (confidence: high)
+load_costume_asset_31b0 = 0x001DAB30; // type:func
+// src: PAL-SERVER 0x001D3020 GUESS (confidence: high)
+load_stage_asset_variant = 0x001DAD60; // type:func
+// src: PAL-SERVER 0x001D4170 GUESS (confidence: high)
+register_lobby_texture_slots = 0x001DBD30; // type:func
+// src: MH1-SYM 0x0038A594
+MySnapHandle = 0x0024AE4C;
+// src: MH1-SYM 0x0038A598
+MySnapPerformance = 0x0024AE50;
+// src: MH1-SYM 0x004E5130
+aRecvUserBuff = 0x003259F0;
+// src: MH1-SYM 0x004E7130
+aSendBuff = 0x003279F0;
+// src: MH1-SYM 0x004E9130
+aRecvBuff = 0x003299F0;
+// src: MH1-SYM 0x004E4750
+MySnapRegWeb = 0x0032CEB0;
+// src: MH1-SYM 0x0030DE00
+adxsmp_init_cnt = 0x001F1A10;
+// src: MH1-SYM 0x0030F258
+adxcrs_lvl = 0x001F2DA0;
+// src: MH1-SYM 0x00314830
+adxm_stack_vsync = 0x001F8370;
+// src: MH1-SYM 0x0031D3C0
+adxstm_sj_internal_error_cnt = 0x00200EB8;
+// src: MH1-SYM 0x0031E314
+adxt_time_adjust_cnt = 0x00201D5C;
+// src: MH1-SYM 0x0031F784
+dvg_ci_err_func = 0x002031E4;
+// src: MH1-SYM 0x0031F788
+dvg_ci_err_obj = 0x002031E8;
+// src: MH1-SYM 0x0031F790
+dvci_execserver_enter_flg = 0x002031F0;
+// src: MH1-SYM 0x0032061C
+htg_ci_err_func = 0x0020407C;
+// src: MH1-SYM 0x00320620
+htg_ci_err_obj = 0x00204080;
+// src: MH1-SYM 0x00320624
+htci_execserver_enter_flg = 0x00204084;
+// src: MH1-SYM 0x00320690
+htg_ci_obj = 0x002040F0;
+// src: MH1-SYM 0x00327380
+rna_crs_lvl = 0x0020AD58;
+// src: MH1-SYM 0x00308C70
+cftlibwork = 0x00210E00;
+// src: MH1-SYM 0x0030D3C0
+mwsstmng = 0x00215550;
+// src: MH1-SYM 0x00362170
+skg_prim_tbl = 0x00221BE0;
+// src: MH1-SYM 0x0045DD6C
+mpvlib_mpvobj = 0x0025644C;

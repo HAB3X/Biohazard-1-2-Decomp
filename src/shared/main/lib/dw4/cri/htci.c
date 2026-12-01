@@ -1,0 +1,694 @@
+// cc: ee-gcc2.96 -O2 -G0
+/* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/htci.c.
+   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
+   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+   Everything else of the file is a
+   declaration here. */
+#include "dw4/cri/cri_cvfs.h"
+#include "dw4/string.h"
+#include "dw4/cri/svm.h"
+#include "dw4/cri/cri_srd.h"
+#include "dw4/cri/htci.h"
+#include "dw4/cri/adxmsg.h"
+
+typedef struct HtCiFile {
+    signed char used;       /* 0x00 */
+    signed char cached;     /* 0x01 */
+    signed char state;      /* 0x02 */
+    signed char rsv;        /* 0x03 */
+    long long size;         /* 0x08 */
+    int nsct;               /* 0x10 */
+    int end_fg;             /* 0x14 */
+    int fd;                 /* 0x18 */
+    int pos;                /* 0x1c */
+    char *buf;              /* 0x20 */
+    int req;                /* 0x24 */
+    int done;               /* 0x28 */
+    SrdObj *stm;            /* 0x2c */
+} HtCiFile;
+
+typedef struct HtCiFileLoc {
+    int fd;
+    int size;
+} HtCiFileLoc;
+
+typedef struct HtCiTable {
+    int files;
+    unsigned int nfiles;
+    int nent;
+    int namelen;
+} HtCiTable;
+
+void htCiExecServer(void);
+void htCiEntryErrFunc(void (*callback)(void *context, const char *message, void *detail), void *context);
+int htCiGetFileSize(const char *fname);
+HtCiFile *htCiOpen(const char *fname, void *atr, int rw);
+void htCiClose(HtCiFile *h);
+int htCiSeek(HtCiFile *h, int offset, int origin);
+int htCiTell(HtCiFile *h);
+int htCiReqRd(HtCiFile *h, int nsct, char *buf);
+void htCiStopTr(HtCiFile *h);
+int htCiGetStat(HtCiFile *h);
+int htCiGetSctLen(void);
+int htCiGetNumTr(HtCiFile *h);
+int htCiIsExistFileOnHost(const char *name);
+int htCiOptFn1(void *obj, int code);
+
+extern char *volatile htci_build;
+extern void (*htci_err_func)(void *context, const char *message, void *detail);
+extern void *htci_err_obj;
+extern int htci_lock;
+extern CvFsVtbl htci_vtbl;
+extern HtCiFile htci_files[13];
+extern char htci_path[304];
+extern HtCiTable htci_dir_table;
+extern int htci_open_mode;
+extern int htci_option;
+extern char htci_root_dir[264];
+extern char htci_prefix[40];
+extern char htci_dir_buf[4096];
+
+long htCiGetFileSize64(const char *fname);
+void htCiStopTr(HtCiFile *h);
+int htCiGetStat(HtCiFile *h);
+void htci_conv_fname(const char *name, char *out);
+int htci_analysis_flist(char *buf, char *list, int n, int nameLen);
+int open_file_all(HtCiFileLoc *files, int n);
+int close_file_all(void);
+void htci_init_flist(void);
+void htci_get_finf(const char *name, HtCiFileLoc *loc);
+
+void htCiSetFileSystem64(int sw);
+
+
+// src: DW4 src/cri/htci.c htCiGetFileSystem64
+int htCiGetFileSystem64(void) {
+    return SRD_GetFilesystem64();
+}
+
+
+// src: DW4 src/cri/htci.c htCiSetLockHost
+void htCiSetLockHost(int sw) {
+    SRD_SetLockHost(sw);
+}
+
+
+// src: DW4 src/cri/htci.c htCiGetLockHost
+int htCiGetLockHost(void) {
+    return SRD_GetLockHost();
+}
+
+
+// src: DW4 src/cri/htci.c htCiGetInterface
+CvFsVtbl *htCiGetInterface(void) {
+    htci_build;
+    htCiSetRootDir(0);
+    htCiSetAccessName(0);
+    return &htci_vtbl;
+}
+
+
+// src: DW4 src/cri/htci.c htci_wait
+void htci_wait(void) {
+    int count;
+    /* matching construct: hand search — GCC deletes this empty loop when the test is `count >= 0` */
+    for (count = 0x1FFF; count > -1; count -= 32) {
+    }
+}
+
+
+// src: DW4 src/cri/htci.c htci_call_errfn
+void htci_call_errfn(void *detail, const char *message) {
+    if (htci_err_func != 0) {
+        htci_err_func(htci_err_obj, message, detail);
+    }
+}
+
+
+// src: DW4 src/cri/htci.c htci_is_exec_hn
+int htci_is_exec_hn(void) {
+    int i;
+    for (i = 0; i < 13; i++) {
+        if (htci_files[i].used == 1 && htci_files[i].state == 2) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+
+// src: DW4 src/cri/htci.c htci_is_exec_hn_one
+int htci_is_exec_hn_one(HtCiFile *h) {
+    int result;
+    int ret;
+    SRD_SetHistory(0x4000);
+    result = SRD_SceIoctl(h->fd, 1, &h->end_fg);
+    SRD_SetHistory(0x4001);
+    ret = 0;
+    if (result >= 0) {
+        ret = h->end_fg != 1;
+    }
+    return ret;
+}
+
+
+// src: DW4 src/cri/htci.c htci_zero_padding
+void htci_zero_padding(HtCiFile *h, int nsct) {
+    unsigned long long end;
+    int n;
+    end = ((unsigned long long)h->pos + h->req) << 11;
+    if (h->size < end) {
+        n = end - h->size;
+        memset(h->buf + (h->req << 11) - n, 0, n);
+    }
+}
+
+void htCiExecHndl(HtCiFile *h);
+
+
+// src: DW4 src/cri/htci.c htCiExecServer
+void htCiExecServer(void) {
+    int i;
+    if (SVM_TestAndSet(&htci_lock) != 0) {
+        for (i = 0; i < 13; i++) {
+            if (htci_files[i].used == 1) {
+                htCiExecHndl(&htci_files[i]);
+            }
+        }
+        htci_lock = 0;
+    }
+}
+
+
+// src: DW4 src/cri/htci.c htCiEntryErrFunc
+void htCiEntryErrFunc(void (*callback)(void *context, const char *message, void *detail), void *context) {
+    htci_err_func = callback;
+    htci_err_obj = context;
+}
+
+
+// src: DW4 src/cri/htci.c htCiIsExistFileOnHost
+int htCiIsExistFileOnHost(const char *name) {
+    HtCiFileLoc loc;
+    int fd;
+    if (name == 0) {
+        return 0;
+    }
+    htci_get_finf(name, &loc);
+    if (loc.size == 0) {
+        htci_conv_fname(name, htci_path);
+        SRD_SetHistory(0x4200);
+        fd = SRD_SceOpen(htci_path, 1);
+        SRD_SetHistory(0x4201);
+        if (fd < 0) {
+            return 0;
+        }
+        SRD_SetHistory(0x4300);
+        SRD_SceClose(fd);
+        SRD_SetHistory(0x4301);
+    }
+    return 1;
+}
+
+
+// src: DW4 src/cri/htci.c htCiGetFileSize
+int htCiGetFileSize(const char *fname) {
+    return htCiGetFileSize64(fname);
+}
+
+long htCiGetFileSize64(const char *fname);
+
+
+// src: DW4 src/cri/htci.c htci_get_fsize_opened
+long htci_get_fsize_opened(int fd) {
+    long result;
+    SRD_SetHistory(0x4700);
+    result = SRD_SceLseek(fd, 0, 0);
+    SRD_SetHistory(0x4701);
+    if (result < 0) {
+        return 0;
+    }
+    SRD_SetHistory(0x4800);
+    result = SRD_SceLseek(fd, 0, 2);
+    SRD_SetHistory(0x4801);
+    if (result < 0) {
+        return 0;
+    }
+    return result;
+}
+
+
+// src: DW4 src/cri/htci.c htci_alloc
+HtCiFile *htci_alloc(void) {
+    HtCiFile *found = 0;
+    int i;
+    for (i = 0; i < 13; i++) {
+        if (htci_files[i].used == 0) {
+            found = &htci_files[i];
+        }
+    }
+    return found;
+}
+
+
+// src: DW4 src/cri/htci.c htci_free
+void htci_free(HtCiFile *h) {
+    memset(h, 0, sizeof(HtCiFile));
+}
+
+HtCiFile *htCiOpen(const char *fname, void *atr, int rw);
+
+void htCiClose(HtCiFile *h);
+
+
+extern char D_0021ED30[];
+// src: DW4 src/cri/htci.c htCiSeek
+int htCiSeek(HtCiFile *h, int offset, int origin) {
+    int position;
+    if (h == 0) {
+        htci_call_errfn(h, D_0021ED30 /* "E0092712:handl is null." */);
+        return 0;
+    }
+    if (origin == 0) {
+        h->pos = offset;
+    } else if (origin == 2) {
+        h->pos = h->nsct + offset;
+    } else if (origin == 1) {
+        h->pos += offset;
+    }
+    position = h->pos;
+    h->done = 0;
+    if (position >= h->nsct) {
+        position = h->nsct;
+    }
+    if (position < 0) {
+        position = 0;
+    }
+    h->pos = position;
+    return position;
+}
+
+
+extern char D_0021ED30[];
+// src: DW4 src/cri/htci.c htCiTell
+int htCiTell(HtCiFile *h) {
+    if (h == 0) {
+        htci_call_errfn(0, D_0021ED30 /* "E0092712:handl is null." */);
+        return 0;
+    }
+    return h->pos;
+}
+
+
+extern char D_0021ED30[];
+extern char D_0021ED48[];
+extern char D_0021ED68[];
+// src: DW4 src/cri/htci.c htCiReqRd
+int htCiReqRd(HtCiFile *h, int nsct, char *buf) {
+    unsigned long nbyte;
+    if (h == 0) {
+        htci_call_errfn(h, D_0021ED30 /* "E0092712:handl is null." */);
+        return 0;
+    }
+    if (nsct < 0) {
+        htci_call_errfn(h, D_0021ED48 /* "E0092713:nsct < 0.(htCiReqRd)" */);
+        return 0;
+    }
+    if (buf == 0) {
+        htci_call_errfn(h, D_0021ED68 /* "E0092714:buf is null.(htCiReqRd)" */);
+        return 0;
+    }
+    if (htci_is_exec_hn() == 1) {
+        return 0;
+    }
+    if (h->state == 2) {
+        return 0;
+    }
+    if (nsct == 0) {
+        h->state = 1;
+        return 0;
+    }
+    h->stm = SRD_Create();
+    if (h->stm == 0) {
+        return 0;
+    }
+    h->buf = buf;
+    h->req = (nsct < h->nsct - h->pos) ? nsct : h->nsct - h->pos;
+    nbyte = nsct << 11;
+    if (h->size < nbyte) {
+        nbyte = h->size;
+    }
+    htci_zero_padding(h, h->req);
+    if (SRD_ReqRdHst(h->stm, h->fd, h->pos, nbyte, buf) == 0) {
+        return 0;
+    }
+    if (htci_open_mode == 1) {
+        SRD_WaitForExecServer();
+        SRD_ExecServer();
+        h->pos += h->req;
+        SRD_Destroy(h->stm);
+        h->stm = 0;
+        h->state = 1;
+        h->done = h->req;
+    } else {
+        h->state = 2;
+        h->done = 0;
+    }
+    h->end_fg = 0;
+    return h->req;
+}
+
+void htCiStopTr(HtCiFile *h);
+
+
+extern char D_0021ED30[];
+// src: DW4 src/cri/htci.c htCiGetStat
+int htCiGetStat(HtCiFile *h) {
+    if (h == 0) {
+        htci_call_errfn(0, D_0021ED30 /* "E0092712:handl is null." */);
+        return 0;
+    }
+    return h->state;
+}
+
+
+// src: DW4 src/cri/htci.c htCiGetSctLen
+int htCiGetSctLen(void) {
+    return 0x800;
+}
+
+
+extern char D_0021ED30[];
+// src: DW4 src/cri/htci.c htCiGetNumTr
+int htCiGetNumTr(HtCiFile *h) {
+    if (h == 0) {
+        htci_call_errfn(0, D_0021ED30 /* "E0092712:handl is null." */);
+        return 0;
+    }
+    if (h->state == 1) {
+        return h->done << 11;
+    }
+    return 0;
+}
+
+
+// src: DW4 src/cri/htci.c htci_get_filesize64
+long htci_get_filesize64(const char *fname) {
+    return htCiGetFileSize64(fname);
+}
+
+
+// src: DW4 src/cri/htci.c htci_getnumtr_upper
+int htci_getnumtr_upper(h)
+    HtCiFile *h; {
+    unsigned long long size = (long long)h->done << 11;
+    return (long long)(h->size < size ? h->size : size) >> 32;
+}
+
+
+// src: DW4 src/cri/htci.c htci_getnumtr_lower
+int htci_getnumtr_lower(h)
+    HtCiFile *h; {
+    unsigned long long size = (long long)h->done << 11;
+    return (int)((h->size < size ? h->size : size) & 0xFFFFFFFF);
+}
+
+
+// src: DW4 src/cri/htci.c htci_filesize_upper
+int htci_filesize_upper(fname)
+    const char *fname; {
+    return htci_get_filesize64(fname) >> 0x20;
+}
+
+
+// src: DW4 src/cri/htci.c htci_filesize_lower
+int htci_filesize_lower(fname)
+    const char *fname; {
+    return (int)(htci_get_filesize64(fname) & 0xFFFFFFFF);
+}
+
+
+/* matching construct: old-style getter definitions called with no arguments; retail never loads a0 before these calls */
+// src: DW4 src/cri/htci.c htCiOptFn1
+int htCiOptFn1(void *obj, int code) {
+    int result;
+    result = 0;
+    if (obj == 0) {
+        return 0;
+    }
+    switch (code) {
+    case 200:
+        result = htci_getnumtr_upper();
+        break;
+    case 201:
+        result = htci_getnumtr_lower();
+        break;
+    case 202:
+    case 204:
+        result = htci_filesize_upper();
+        break;
+    case 203:
+    case 205:
+        result = htci_filesize_lower();
+        break;
+    case 299:
+        result = 1;
+        break;
+    }
+    return result;
+}
+
+
+// src: DW4 src/cri/htci.c htci_is_inc_colon
+int htci_is_inc_colon(const char *path) {
+    unsigned int len;
+    unsigned int i;
+    len = strlen(path);
+    if (len > 16) {
+        len = 16;
+    }
+    for (i = 0; i < len; i++) {
+        if (path[i] == ':') {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int htci_is_bgn_host(const char *tag);
+
+void htci_conv_fname(const char *name, char *out);
+
+
+// src: DW4 src/cri/htci.c htci_conv_cmp
+char htci_conv_cmp(char c) {
+    return ((c ^ 0x5C) != 0) ? c : 0x2F;
+}
+
+
+// src: DW4 src/cri/htci.c htci_charicmp
+int htci_charicmp(char a, char b) {
+    int ca;
+    ca = htci_conv_cmp(a);
+    return ((ca ^ htci_conv_cmp(b)) != 0) ? -1 : 0;
+}
+
+
+// src: DW4 src/cri/htci.c htci_stricmp
+int htci_stricmp(const char *a, const char *b) {
+    int len;
+    int i;
+    len = strlen(a);
+    if (len != strlen(b)) {
+        return -1;
+    }
+    for (i = 0; i < len; i++) {
+        if (htci_charicmp(a[i], b[i]) != 0) {
+            return -1;
+        }
+    }
+    return 0;
+}
+
+
+// src: DW4 src/cri/htci.c htci_analysis_flist
+int htci_analysis_flist(char *buf, char *list, int n, int nameLen) {
+    int i;
+    int start;
+    int count;
+    int len;
+    char *dst;
+    i = 0;
+    count = 0;
+    start = 0;
+    while (list[i] != 0) {
+        if (list[i] == '\\') {
+            list[i] = '/';
+        }
+        if (list[i] == '\n' || list[i] == '\r' || list[i] == 0) {
+            if (list[i + 1] == '\n' || list[i + 1] == '\r' || list[i + 1] == 0) {
+                i++;
+            }
+            len = i - start;
+            if (list[i - 1] == '\n' || list[i - 1] == '\r') {
+                list[i - 1] = 0;
+            }
+            dst = buf + (n * sizeof(HtCiFileLoc) + count * (nameLen + 1));
+            memcpy(dst, list + start, len);
+            if (dst[len - 1] != 0) {
+                dst[len] = 0;
+            }
+            start = i + 1;
+            count++;
+            if (count == n) {
+                break;
+            }
+        }
+        i++;
+    }
+    if (htci_dir_table.files == 0) {
+        htci_dir_table.files = (int)buf;
+        htci_dir_table.nfiles = count;
+        htci_dir_table.nent = n;
+        htci_dir_table.namelen = nameLen;
+    }
+    return count;
+}
+
+
+// src: DW4 src/cri/htci.c htci_load_flist
+int htci_load_flist(const char *name, void *buf) {
+    char path[256];
+    int fd;
+    long size;
+    int ret;
+    memset(path, 0, 256);
+    htci_conv_fname(name, path);
+    SRD_SetHistory(0x6000);
+    fd = SRD_SceOpen(path, 1);
+    SRD_SetHistory(0x6001);
+    if (fd < 0) {
+        return 0;
+    }
+    SRD_SetHistory(0x6100);
+    size = SRD_SceLseek(fd, 0, 2);
+    SRD_SetHistory(0x6101);
+    if (size < 0) {
+        return 0;
+    }
+    SRD_SetHistory(0x6200);
+    ret = SRD_SceLseek(fd, 0, 0);
+    SRD_SetHistory(0x6201);
+    if (ret < 0) {
+        return 0;
+    }
+    if (size > 4096) {
+        size = 4096;
+    }
+    SRD_SetHistory(0x6300);
+    ret = SRD_SceRead(fd, buf, size);
+    SRD_SetHistory(0x6301);
+    if (ret < 0) {
+        SRD_SetHistory(0x6500);
+        SRD_SceClose(fd);
+        SRD_SetHistory(0x6501);
+        return 0;
+    }
+    SRD_SetHistory(0x6400);
+    SRD_SceClose(fd);
+    SRD_SetHistory(0x6401);
+    return 1;
+}
+
+int open_file_all(HtCiFileLoc *files, int n);
+
+int close_file_all(void);
+
+
+/* matching construct: 16-variant sweep — the address sum */
+// src: DW4 src/cri/htci.c get_fstate
+void get_fstate(HtCiFileLoc *out, const char *name, HtCiFileLoc *entries, int n) {
+    int i;
+    for (i = 0; i < n; i++) {
+        const char *entryName = (char *)entries + (htci_dir_table.nent * sizeof(HtCiFileLoc) + i * (htci_dir_table.namelen + 1));
+        if (htci_stricmp(name, entryName) == 0) {
+            out->fd = entries[i].fd;
+            out->size = entries[i].size;
+            return;
+        }
+    }
+    out->fd = 0;
+    out->size = 0;
+}
+
+
+// src: DW4 src/cri/htci.c htci_init_flist
+void htci_init_flist(void) {
+    memset(&htci_dir_table, 0, sizeof(HtCiTable));
+}
+
+
+// src: DW4 src/cri/htci.c htci_get_finf
+void htci_get_finf(const char *name, HtCiFileLoc *loc) {
+    loc->fd = 0;
+    loc->size = 0;
+    if (htci_dir_table.files != 0) {
+        get_fstate(loc, name, (HtCiFileLoc *)htci_dir_table.files, htci_dir_table.nfiles);
+    }
+}
+
+int htCiLoadFcache(const char *path, void *buf, unsigned int size, int nameLen);
+
+
+// src: DW4 src/cri/htci.c htCiIsExistFcache
+int htCiIsExistFcache(const char *name) {
+    HtCiFileLoc loc;
+    htci_get_finf(name, &loc);
+    return loc.size != 0;
+}
+
+
+/* matching construct: switch — retail tests mode 0 separately before mode 1, which an if/else does not emit. */
+// src: DW4 src/cri/htci.c htCiSetOpenMode
+void htCiSetOpenMode(int mode) {
+    switch (mode) {
+    case 0:
+        htci_open_mode = 0x8001;
+        break;
+    case 1:
+        htci_open_mode = mode;
+        break;
+    default:
+        htci_open_mode = 0x8001;
+        break;
+    }
+}
+
+void htCiSetRootDir(const char *path);
+
+
+// src: DW4 src/cri/htci.c htCiGetRootDir
+char *htCiGetRootDir(void) {
+    return htci_root_dir;
+}
+
+void htCiSetAccessName(const char *prefix);
+
+
+// src: DW4 src/cri/htci.c htCiGetAccessName
+char *htCiGetAccessName(void) {
+    return htci_prefix;
+}
+
+
+// src: DW4 src/cri/htci.c htci_get_opmode
+int htci_get_opmode(void) {
+    return htci_open_mode;
+}
+
+void htCiSetOutputDebugLevel(int value);
+
+int htCiGetOutputDebugLevel(void);
+
+extern char htci_root_dir[264];
+extern char htci_prefix[40];

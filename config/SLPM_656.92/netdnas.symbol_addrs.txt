@@ -1,0 +1,9 @@
+// symbols that live in the netdnas overlay
+
+// Names from other decomps' C for the same code (tools/both-games, names.py)
+// src: MH1-SYM dnas_net 0x00A769B0
+InetDNAS2ConnectGetError = 0x006AF080; // type:func
+// src: MH1-SYM dnas_net 0x00A769C0
+InetDNAS2ConnectNetStart = 0x006AF090; // type:func
+// src: MH1-SYM dnas_net 0x00A769D0
+InetDNAS2ConnectInstall = 0x006AF0A0; // type:func

@@ -1,0 +1,352 @@
+/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/image_decode.c.
+   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
+   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+   Everything else of MH2's file is
+   a declaration here. */
+#define Png_FinishRow _png_read_finish_row
+#define Png_StartRows _png_read_start_row
+#define Png_FreeAll _png_free_all
+#define zcalloc _zlib_calloc
+#define Mem_GetAddr flPS2GetSystemBuffAdrs
+#define Mem_Free flPS2ReleaseSystemMemory
+#define Debug_Sprintf plReport
+#define Png_Alloc _png_malloc
+#define Png_Read _png_read_chunk
+
+#include "mh2/common.h"
+#include "mh2/html.h"
+#include "mh2/texture.h"
+#include "mh2/heap.h"
+#include "mh2/arena.h"
+
+void Arena_Free(Arena *h, void *p);
+s32 memcmp(const void *a, const void *b, u32 n);
+s32 Debug_Sprintf(const char *fmt, ...);
+u8 *Bmp_GetPixels(u8 *bmp);
+void *Mem_Alloc(u32 size, s32 flag);
+void *Mem_GetAddr(void *handle);
+void Mem_Free(void *handle);
+void *memcpy(void *dst, const void *src, u32 n);
+void *memset(void *dst, s32 c, u32 n);
+extern Arena gImgHeap;
+void Img_InitHeap(void);
+void Png_ReadRow(u8 *dst);
+s32 Img_TexWidth(s32 w, s32 h);
+s32 plPNGSetContextFromImage(Image *img, u8 *data);
+s32 Img_TexSize(s32 n);
+u32 Png_CreatePalette(s32 mode);
+void Png_ReadImage(Image *img, u8 *dst);
+
+extern const char gPngIHDR[];
+extern const char gPngIDAT[];
+extern const char gPngIEND[];
+extern const char gPngtRNS[];
+extern const u8 gPngSignature[8];
+extern const char gPngPLTE[];
+
+extern u8 gClutOrder[];
+
+void zcfree(void *opaque, void *ptr);
+
+
+/* n bytes from the image heap, cleared. */
+// src: MH2 0x007513D0
+// src: MH1 0x005ED930
+void *Png_Alloc(u32 n) {
+    return zcalloc(NULL, 1, n);
+}
+
+void Png_FreeAll(void);
+
+
+/* Reads n bytes of the file (fewer at its end) into dst; err -3 when
+ * nothing is left. Returns the bytes read. */
+// src: MH2 0x007513F0
+s32 Png_ReadInto(PngState *s, u8 *dst, s32 n) {
+    s32 left = s->left;
+
+    if (left == 0) {
+        s->err = -3;
+        return 0;
+    }
+    if (left < n) {
+        n = left;
+    }
+    memcpy(dst, s->data + (s->size - left), n);
+    s->left -= n;
+    return n;
+}
+
+
+/* Reads n bytes of the file (fewer at its end): s->ptr points at them;
+ * err -3 when nothing is left. Returns the bytes read. */
+// src: MH2 0x00751480
+// src: MH1 0x005ED9E0
+s32 Png_Read(PngState *s, s32 n) {
+    s32 left = s->left;
+
+    if (left == 0) {
+        s->err = -3;
+        return 0;
+    }
+    if (left < n) {
+        n = left;
+    }
+    s->ptr = s->data + (s->size - left);
+    s->left -= n;
+    return n;
+}
+
+
+/* Undoes a row's filter (the row's first byte): 1 Sub, 2 Up, 3 Average,
+ * 4 Paeth; prev is the row above (zeros for the first row). */
+// src: MH2 0x007514E0
+void Png_FilterRow(PngRowInfo *info, u8 *row, u8 *prev, s32 filter) {
+    switch (filter) {
+    case 0:
+        break;
+    case 1: {
+        u32 i;
+        u32 end = info->rowBytes;
+        u32 bpp = (info->pixelBits + 7) >> 3;
+        u8 *rp = row + bpp;
+        u8 *lp = row;
+
+        for (i = bpp; i < end; i++) {
+            *rp = *rp + *lp++;
+            rp++;
+        }
+        break;
+    }
+    case 2: {
+        u32 i;
+        u32 end = info->rowBytes;
+        u8 *rp = row;
+        u8 *pp = prev;
+
+        for (i = 0; i < end; i++) {
+            *rp = *rp + *pp++;
+            rp++;
+        }
+        break;
+    }
+    case 3: {
+        u32 i;
+        u8 *rp = row;
+        u8 *pp = prev;
+        u8 *lp = row;
+        u32 bpp = (info->pixelBits + 7) >> 3;
+        u32 end = info->rowBytes - bpp;
+
+        for (i = 0; i < bpp; i++) {
+            u32 v = (u32)*pp++ >> 1;
+            *rp = *rp + v;
+            rp++;
+        }
+        for (i = 0; i < end; i++) {
+            *rp = *rp + (*pp++ + *lp++) / 2;
+            rp++;
+        }
+        break;
+    }
+    case 4: {
+        u32 i;
+        u8 *rp = row;
+        u8 *pp = prev;
+        u8 *lp = row;
+        u8 *cp = prev;
+        u32 bpp = (info->pixelBits + 7) >> 3;
+        u32 end = info->rowBytes - bpp;
+
+        for (i = 0; i < bpp; i++) {
+            *rp = *rp + *pp++;
+            rp++;
+        }
+        for (i = 0; i < end; i++) {
+            s32 a, b, c, pa, pb, pc, p;
+
+            b = *pp++;
+            c = *cp++;
+            a = *lp++;
+            p = b - c;
+            pc = a - c;
+            pa = p < 0 ? -p : p;
+            pb = pc < 0 ? -pc : pc;
+            pc = (p + pc) < 0 ? -(p + pc) : p + pc;
+            p = (pa <= pb && pa <= pc) ? a : (pb <= pc) ? b : c;
+            *rp = *rp + p;
+            rp++;
+        }
+        break;
+    }
+    default:
+        *row = 0;
+        break;
+    }
+}
+
+
+/* Sets up the rows: the row buffer (32 bytes of room before it) and the
+ * previous row (zeros). */
+// src: MH2 0x00751C60
+// src: MH1-SYM lobby 0x005EE1C0
+void Png_StartRows(void) {
+    u32 n;
+    u8 depth;
+
+    gPng.zs.avail_in = 0;
+    gPng.rows = gPng.height;
+    gPng.rowWidth = gPng.width;
+    gPng.rowSize = gPng.rowBytes + 1;
+    depth = gPng.pixelBits;
+    n = (gPng.width + 7) & ~7;
+    n = ((n * depth + 7) >> 3) + 1 + ((depth + 7) >> 3);
+    gPng.rowAlloc = Png_Alloc(n + 0x40);
+    gPng.row = gPng.rowAlloc + 0x20;
+    gPng.prevRow = Png_Alloc(gPng.rowBytes + 1);
+    memset(gPng.prevRow, 0, gPng.rowBytes + 1);
+    gPng.started = 1;
+}
+
+
+/* The next row: after the last one, zlib is reset. */
+// src: MH2 0x00751D50
+// src: MH1-SYM lobby 0x005EE2B0
+void Png_FinishRow(void) {
+    gPng.rowNo++;
+    if (gPng.rowNo >= gPng.rows) {
+        inflateReset(&gPng.zs);
+    }
+}
+
+#define PNG_U32(p) (((p)[0] << 24) + ((p)[1] << 16) + ((p)[2] << 8) + (p)[3])
+
+void Png_ReadRow(u8 *dst);
+
+
+/* A texture width for an image w wide (see Img_TexSize); 8-bit images
+ * not 32 or 64 high are at least 128 wide. */
+// src: MH2 0x007520C0
+s32 Img_TexWidth(s32 w, s32 h) {
+    s32 r;
+
+    if (gPng.pixelBits != 8 || h == 32 || h == 64) {
+        return Img_TexSize(w);
+    }
+    switch (w) {
+    default:
+        if (w < 128) {
+            r = 128;
+        } else if (w < 256) {
+            r = 256;
+        } else {
+            r = 512;
+        }
+        return r;
+    case 512:
+    case 256:
+    case 128:
+        return w;
+    }
+}
+
+s32 plPNGSetContextFromImage(Image *img, u8 *data);
+
+
+/* A texture size for n: n itself for 32 .. 512, else the next of them. */
+// src: MH2 0x00752860
+s32 Img_TexSize(s32 n) {
+    s32 r;
+
+    switch (n) {
+    default:
+        if (n < 32) {
+            r = 32;
+        } else if (n < 64) {
+            r = 64;
+        } else if (n < 128) {
+            r = 128;
+        } else if (n < 256) {
+            r = 256;
+        } else {
+            r = 512;
+        }
+        return r;
+    case 512:
+    case 256:
+    case 128:
+    case 64:
+    case 32:
+        return n;
+    }
+}
+
+u32 Png_CreatePalette(s32 mode);
+
+void Png_ReadImage(Image *img, u8 *dst);
+
+s32 Png_CreateTexture(u8 *data, s32 size, s32 mode, u16 *w, u16 *h);
+
+typedef struct BmpHeader {
+    u16 type;       /* 0x00: "BM" */
+    u8 pad02[0x10];
+    u16 widthLo;    /* 0x12 */
+    u16 widthHi;    /* 0x14 */
+    u16 heightLo;   /* 0x16 */
+    u16 heightHi;   /* 0x18 */
+    u8 pad1A[2];
+    u16 bitCount;   /* 0x1C: 8 or 24 */
+} BmpHeader;
+
+
+/* plBMPSetContextFromImage: describes a BMP (8-bit palette or 24-bit
+ * RGB) in img. */
+extern char D_005FB1E0[];
+extern char D_005FB220[];
+// src: MH2 0x00753040
+s32 plBMPSetContextFromImage(Image *img, BmpHeader *bmp) {
+    u16 bits;
+
+    if (bmp->type != 0x4D42) {
+        Debug_Sprintf(D_005FB1E0 /* "This is not BMP image. @plBMPSetContextFromImage" */);
+        return 0;
+    }
+    img->width = bmp->widthLo | (bmp->widthHi << 16);
+    img->height = bmp->heightLo | (bmp->heightHi << 16);
+    bits = bmp->bitCount;
+    if (bits != 24 && bits != 8) {
+        Debug_Sprintf(D_005FB220 /* "Not support except 8bit or 24bit. @plCreateContextFromBMPImage" */);
+        return 0;
+    }
+    img->flags = 0;
+    if (bits == 24) {
+        img->bpp = 3;
+        img->pitch = img->width * 3;
+        IMAGE_RGB888(img);
+    } else {
+        img->flags |= IMAGE_INDEXED;
+        img->bpp = 1;
+        img->pitch = img->bpp * img->width;
+        img->r.shift = 0;
+        img->r.bits = 0;
+        img->r.mask = 0;
+        img->g.shift = 0;
+        img->g.bits = 0;
+        img->g.mask = 0;
+        img->b.shift = 0;
+        img->b.bits = 0;
+        img->b.mask = 0;
+        img->a.shift = 0;
+        img->a.bits = 0;
+        img->a.mask = 0;
+    }
+    return 1;
+}
+
+void Bmp_ReadImage(Image *img, u8 *dst, u8 *bits, s32 depth, u16 w, u16 h, BmpHeader *bmp);
+
+u32 Bmp_CreatePalette(s32 mode, u8 *bmp);
+
+s32 Bmp_CreateTexture(u8 *bmp, s32 mode, u16 *w, u16 *h);
+
+extern u8 gClutOrder[32];
