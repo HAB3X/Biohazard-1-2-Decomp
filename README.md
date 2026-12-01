@@ -4,7 +4,7 @@ A matching decompilation of **Biohazard Outbreak** and **Biohazard Outbreak File
 source rebuilds both Japanese executables byte for byte, from one shared source tree.
 
 * Games: Biohazard Outbreak (SLPM-65428), Biohazard Outbreak File 2 (SLPM-65692)
-* Progress: File 1 47.6%, File 2 38.4% of functions ([PROGRESS.md](PROGRESS.md))
+* Progress: File 1 47.9%, File 2 39.0% of functions ([PROGRESS.md](PROGRESS.md))
 * PC port: [Biohazard Outbreak PC](https://github.com/HAB3X/Biohazard-Outbreak-PC) (macOS, Windows, Linux)
 * License: CC0 1.0 ([LICENSE](LICENSE)); see [Credits and licences](#credits-and-licences)
 
@@ -17,14 +17,14 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 <!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,491 | 6,897 (47.6%) | 7,594 |
-| File 2 | 15,466 | 5,945 (38.4%) | 9,521 |
+| File 1 | 14,491 | 6,938 (47.9%) | 7,553 |
+| File 2 | 15,466 | 6,039 (39.0%) | 9,427 |
 
 ### By part of the program
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 4,144 / 5,358 (77.3%) | 1,214 | 3,488 / 5,461 (63.9%) | 1,973 |
+| main | engine, sound, video, system libraries | 4,185 / 5,358 (78.1%) | 1,173 | 3,582 / 5,461 (65.6%) | 1,879 |
 | game | gameplay: enemies, items, scenarios | 804 / 4,414 (18.2%) | 3,610 | 655 / 5,098 (12.8%) | 4,443 |
 | netwk | online lobby and networking | 1,017 / 2,381 (42.7%) | 1,364 | 924 / 2,391 (38.6%) | 1,467 |
 | nethttp | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
@@ -39,7 +39,7 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|
 | Capcom game code | 3,175 / 9,171 (34.6%) | 5,996 | 2,743 / 10,045 (27.3%) | 7,302 |
-| CRI ADX and Sofdec | 2,426 / 2,892 (83.9%) | 466 | 1,974 / 2,898 (68.1%) | 924 |
+| CRI ADX and Sofdec | 2,467 / 2,892 (85.3%) | 425 | 2,068 / 2,898 (71.4%) | 830 |
 | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
 | Sony runtime libraries | 583 / 814 (71.6%) | 231 | 494 / 818 (60.4%) | 324 |
 | Other | 30 / 35 (85.7%) | 5 | 51 / 111 (45.9%) | 60 |
