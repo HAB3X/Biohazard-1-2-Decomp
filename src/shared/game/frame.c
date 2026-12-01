@@ -497,7 +497,8 @@ typedef struct {
 #define ROOMSW ((RoomSw *)D_00470090)
 
 /* Each frame: the players' pending func_00540750, then the switches' animations. */
-#ifdef NON_MATCHING   /* regalloc in the switch loop (the original keeps the field addresses off D_00470090 + i * 0x60) */
+#pragma push
+#pragma optimization_level 4
 void func_005A7660(void) {
     s32 i;
     u8 p;
@@ -527,7 +528,7 @@ void func_005A7660(void) {
         a = D_006ED840[ROOMSW->sw[i].anim];
         if (ROOMSW->sw[i].unk2 != 0 && ROOMSW->sw[i].unk1 == 2) {
             c = a + ROOMSW->sw[i].step;
-            if (c[1] != 0xFF) {
+            if ((a + ROOMSW->sw[i].step)[1] != 0xFF) {
                 if (D_006ED780[c[1]][0] != 2) {
                     ROOMSW->sw[i].state = 1;
                     func_00683CF0(a[ROOMSW->sw[i].step], i);
@@ -550,7 +551,7 @@ void func_005A7660(void) {
         }
     }
 }
-#endif
+#pragma pop
 
 /* A task (func_00543800's, kind 5 in D_0023BDE8's list) that makes a kind-5 zone's effect
    at its point until event flag (or flag, bit 15) unk52 is set. */

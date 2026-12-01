@@ -1275,8 +1275,71 @@ s32 func_0018BC50(u32 n, s32 unused) {
 }
 #endif
 
+/* ab = a * b, dst = ab * c (4x4): the model-view matrix and model to clip space in one. Static and
+   defined before its callers, so they keep values in caller-saved registers across the call (as do the
+   other static VU0 helpers below). Was MH2's Vu1_MtxMulChain in vu1_packets.c. */
+// src: MH2 0x002F1840
+// src: MH1-SYM 0x0017BEA0
+static asm void flPS2matMul2(f32 *dst, f32 *ab, f32 *a, f32 *b, f32 *c) {
+    .set noreorder
+    lqc2 vf4, 0x0(a3)
+    lqc2 vf5, 0x10(a3)
+    lqc2 vf6, 0x20(a3)
+    lqc2 vf7, 0x30(a3)
+    lqc2 vf8, 0x0(a2)
+    lqc2 vf9, 0x10(a2)
+    lqc2 vf10, 0x20(a2)
+    lqc2 vf11, 0x30(a2)
+    vmulax.xyzw ACC, vf4, vf8x
+    vmadday.xyzw ACC, vf5, vf8y
+    vmaddaz.xyzw ACC, vf6, vf8z
+    vmaddw.xyzw vf8, vf7, vf8w
+    vmulax.xyzw ACC, vf4, vf9x
+    vmadday.xyzw ACC, vf5, vf9y
+    vmaddaz.xyzw ACC, vf6, vf9z
+    vmaddw.xyzw vf9, vf7, vf9w
+    vmulax.xyzw ACC, vf4, vf10x
+    vmadday.xyzw ACC, vf5, vf10y
+    vmaddaz.xyzw ACC, vf6, vf10z
+    vmaddw.xyzw vf10, vf7, vf10w
+    vmulax.xyzw ACC, vf4, vf11x
+    vmadday.xyzw ACC, vf5, vf11y
+    vmaddaz.xyzw ACC, vf6, vf11z
+    vmaddw.xyzw vf11, vf7, vf11w
+    sqc2 vf8, 0x0(a1)
+    sqc2 vf9, 0x10(a1)
+    sqc2 vf10, 0x20(a1)
+    sqc2 vf11, 0x30(a1)
+    lqc2 vf4, 0x0(t0)
+    lqc2 vf5, 0x10(t0)
+    lqc2 vf6, 0x20(t0)
+    lqc2 vf7, 0x30(t0)
+    vmulax.xyzw ACC, vf4, vf8x
+    vmadday.xyzw ACC, vf5, vf8y
+    vmaddaz.xyzw ACC, vf6, vf8z
+    vmaddw.xyzw vf8, vf7, vf8w
+    vmulax.xyzw ACC, vf4, vf9x
+    vmadday.xyzw ACC, vf5, vf9y
+    vmaddaz.xyzw ACC, vf6, vf9z
+    vmaddw.xyzw vf9, vf7, vf9w
+    vmulax.xyzw ACC, vf4, vf10x
+    vmadday.xyzw ACC, vf5, vf10y
+    vmaddaz.xyzw ACC, vf6, vf10z
+    vmaddw.xyzw vf10, vf7, vf10w
+    vmulax.xyzw ACC, vf4, vf11x
+    vmadday.xyzw ACC, vf5, vf11y
+    vmaddaz.xyzw ACC, vf6, vf11z
+    vmaddw.xyzw vf11, vf7, vf11w
+    sqc2 vf8, 0x0(a0)
+    sqc2 vf9, 0x10(a0)
+    sqc2 vf10, 0x20(a0)
+    sqc2 vf11, 0x30(a0)
+    jr ra
+    nop
+}
+
 /* out = a * b (4x4, rows). */
-void func_00198AE0(f32 *out, const f32 *a, const f32 *b) {
+static void func_00198AE0(f32 *out, const f32 *a, const f32 *b) {
     asm {
         .set noreorder
         lqc2 vf4, 0x0(b)
@@ -1319,7 +1382,7 @@ f32 sqrtf(f32 x);
 
 /* The point v in m's inverse, as three rows (x, 0, 0, 1), (y, ...), (z, ...); *f its scale. */
 // src: MH1-SYM 0x0017C1C0
-void PS2SHADER_ADD_LIGHTVECP1(f32 *out, f32 *f, const f32 *m, const f32 *v) {
+static void PS2SHADER_ADD_LIGHTVECP1(f32 *out, f32 *f, const f32 *m, const f32 *v) {
     f32 inv[16];
     f32 *p;
 
@@ -1353,7 +1416,7 @@ extern f32 D_00276664[4];       /* the ambient colour */
 extern f32 D_00276684[3];       /* the light colour */
 
 /* The ambient colour into a, the light's (times s, at most s; alpha 128) into b. */
-void func_00199380(f32 *a, f32 *b, f32 s) {
+static void func_00199380(f32 *a, f32 *b, f32 s) {
     a[0] = D_00276664[0];
     a[1] = D_00276664[1];
     a[2] = D_00276664[2];
@@ -1374,7 +1437,7 @@ void func_00199380(f32 *a, f32 *b, f32 s) {
 }
 
 /* Rows 0, 1 and 3 of the scratchpad matrix at 0x3FC0. */
-void func_00199430(f32 *out) {
+static void func_00199430(f32 *out) {
     f32 *m = (f32 *)PS2_SPR(0x70003FC0);
 
     asm {
@@ -1400,7 +1463,6 @@ extern f32 D_002766A0[3];       /* the light's direction */
 /* The draw packets' header for the lit VU1 programs: the matrices, the light and the fog, then
    a call into buf and the program's start (MSCAL code). */
 u32 func_0019B550(FlPacketGroup *g, u32 code, u32 buf);
-#ifdef NON_MATCHING   /* the original keeps a1 across its VU0 helpers (asm leaves in the same file) */
 u32 func_0019B550(FlPacketGroup *g, u32 code, u32 buf) {
     f32 m[16];
     f32 v[4];
@@ -1442,11 +1504,9 @@ u32 func_0019B550(FlPacketGroup *g, u32 code, u32 buf) {
     p[107] = 0;
     return (u32)p;
 }
-#endif
 
 /* The lit programs' header without fog. */
 u32 func_0019B760(FlPacketGroup *g, u32 code, u32 buf);
-#ifdef NON_MATCHING   /* the original keeps a1 across its VU0 helpers (asm leaves) */
 u32 func_0019B760(FlPacketGroup *g, u32 code, u32 buf) {
     f32 m[16];
     f32 v[4];
@@ -1484,11 +1544,10 @@ u32 func_0019B760(FlPacketGroup *g, u32 code, u32 buf) {
     p[103] = 0;
     return (u32)p;
 }
-#endif
 
 /* m = a * b; n = m's 3x3 rows normalized (w 0). */
 // src: MH1-SYM 0x0017C000
-void flPS2matMulNormalize33(f32 *n, f32 *m, const f32 *a, const f32 *b) {
+static void flPS2matMulNormalize33(f32 *n, f32 *m, const f32 *a, const f32 *b) {
     asm {
         .set noreorder
          lqc2       vf4, 0x0(b)
@@ -1549,7 +1608,7 @@ void flPS2matMulNormalize33(f32 *n, f32 *m, const f32 *a, const f32 *b) {
 /* Three lights into m's frame, as columns: the first a direction (normalized, through the 3x3
    part), the other two through all of m; f the lighting constants. */
 // src: MH1-SYM 0x0017C5D0
-void PS2SHADER_ADD_LIGHTVECD1P2_2(f32 *out, f32 *f, const f32 *m, const f32 *l) {
+static void PS2SHADER_ADD_LIGHTVECD1P2_2(f32 *out, f32 *f, const f32 *m, const f32 *l) {
     asm {
         .set noreorder
          lqc2       vf7, 0x0(m)
@@ -1601,7 +1660,7 @@ typedef struct {
 /* The three lights' colours: the ambient parts (w 0), then the light parts times s, at most s
    (alpha 128). */
 // src: MH1-SYM 0x0017C960
-void PS2SHADER_ADD_LIGHTCOL3_2(f32 *out, f32 s) {
+static void PS2SHADER_ADD_LIGHTCOL3_2(f32 *out, f32 s) {
     F32x4 v[6];
     F32x4 *p = v;
 
@@ -1651,7 +1710,6 @@ extern f32 D_00276770[3];
 /* The skinned lit programs' header: as func_0019B550's, with up to 32 bone matrices (and their
    normal matrices) and three lights. */
 u32 func_0019B290(FlPacketGroup *g, u32 code, u32 buf);
-#ifdef NON_MATCHING   /* the original keeps registers across its asm VU0 helpers */
 u32 func_0019B290(FlPacketGroup *g, u32 code, u32 buf) {
     f32 l[12];
     u32 *p = (u32 *)flPS2GetSystemTmpBuff(0xFB0, 0x10);
@@ -1706,11 +1764,9 @@ u32 func_0019B290(FlPacketGroup *g, u32 code, u32 buf) {
     p[1003] = 0;
     return (u32)p;
 }
-#endif
 
 /* The smallest header (the shadow programs): the light scale, the matrices, no Mat44 copy. */
 u32 func_001997A0(FlPacketGroup *g, u32 code, u32 buf);
-#ifdef NON_MATCHING   /* the original keeps p in v0 across its asm VU0 leaves */
 u32 func_001997A0(FlPacketGroup *g, u32 code, u32 buf) {
     f32 m[16];
     u32 *p = (u32 *)flPS2GetSystemTmpBuff(0xF0, 0x10);
@@ -1736,11 +1792,9 @@ u32 func_001997A0(FlPacketGroup *g, u32 code, u32 buf) {
     p[59] = 0;
     return (u32)p;
 }
-#endif
 
 /* The same for the unlit programs: the matrices only. */
 u32 func_0019BDE0(FlPacketGroup *g, u32 code, u32 buf);
-#ifdef NON_MATCHING   /* the original keeps p in v0 across its VU0 helpers (asm leaves) */
 u32 func_0019BDE0(FlPacketGroup *g, u32 code, u32 buf) {
     f32 m[16];
     u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x140, 0x10);
@@ -1771,7 +1825,6 @@ u32 func_0019BDE0(FlPacketGroup *g, u32 code, u32 buf) {
     p[79] = 0;
     return (u32)p;
 }
-#endif
 
 /* Frees packet group n (1-based). */
 s32 func_0018BF70(u32 n) {

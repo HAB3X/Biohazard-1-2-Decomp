@@ -52,24 +52,40 @@ void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m) {
 #ifdef NON_MATCHING   /* VU0 in the original */
 /* out = a + b */
 void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b) {
-    Vec3 d;
+    f32 va[4];
+    f32 vb[4];
+    f32 *pa = va;
+    f32 *pb = vb;
 
-    d.x = a->x + b->x;
-    d.y = a->y + b->y;
-    d.z = a->z + b->z;
-    *out = d;
+    *(Vec3 *)pa = *a;
+    *(Vec3 *)pb = *b;
+    asm {
+        lqc2 vf4, 0(pa)
+        lqc2 vf5, 0(pb)
+        vadd.xyz vf6, vf4, vf5
+        sqc2 vf6, 0(pa)
+    }
+    *out = *(Vec3 *)va;
 }
 #endif
 
 #ifdef NON_MATCHING   /* VU0 in the original */
 /* out = a - b */
 void func_00340560(Vec3 *out, Vec3 *a, Vec3 *b) {
-    Vec3 d;
+    f32 va[4];
+    f32 vb[4];
+    f32 *pa = va;
+    f32 *pb = vb;
 
-    d.x = a->x - b->x;
-    d.y = a->y - b->y;
-    d.z = a->z - b->z;
-    *out = d;
+    *(Vec3 *)pa = *a;
+    *(Vec3 *)pb = *b;
+    asm {
+        lqc2 vf4, 0(pa)
+        lqc2 vf5, 0(pb)
+        vsub.xyz vf6, vf4, vf5
+        sqc2 vf6, 0(pa)
+    }
+    *out = *(Vec3 *)va;
 }
 #endif
 
@@ -725,10 +741,10 @@ void func_003421D0(void *obj) {
 }
 #endif
 
-extern u8 D_003AEF74;           /* (GAME.BIN) */
-extern s8 D_0048AEA0;
-extern s8 D_0048AEA1;
-extern s8 D_0048AEA3;
+extern u8 D_003AEF74[];         /* (GAME.BIN) */
+extern u8 D_0048AEA0[];
+extern u8 D_0048AEA1[];
+extern u8 D_0048AEA3[];
 #ifdef PLATFORM_PC
 s8 func_005902F0(f32 *pos, s8 range);
 #else
@@ -736,45 +752,45 @@ s32 func_005902F0(f32 *pos, s8 range);  /* as the original declared it here (s8 
 #endif
 void func_00680590(DrawObjFull *o);
 
-#ifdef NON_MATCHING   /* first draft */
 /* An object's shadow, unless a debug switch or the camera says otherwise. */
 void func_00345020(void *obj) {
     DrawObjFull *o = obj;
 
     if (!(o->active & o->visible) || o->unk553 == 0) {
-        return;
+        goto end;
     }
     if (func_001B6980(0x14) != 0 && o->kind == 0) {
-        return;
+        goto end;
     }
     if (func_001B6980(0x15) != 0 && o->kind == 1) {
-        return;
+        goto end;
     }
     if (func_001B6980(0x19) != 0 && o->kind == 2) {
-        return;
+        goto end;
     }
     if (func_001B6980(0x1A) != 0 && o->kind == 3) {
-        return;
+        goto end;
     }
     if (o->type == 0) {
-        if (o->kind == D_003AEF74) {
-            if (D_0048AEA0 != 0) {
-                return;
+        if (o->kind == D_003AEF74[0]) {
+            if (D_0048AEA0[0] != 0) {
+                goto end;
             }
         } else {
-            if (D_0048AEA1 != 0) {
-                return;
+            if (D_0048AEA1[0] != 0) {
+                goto end;
             }
             if (func_005902F0(o->unk38, 1) != 0) {
-                return;
+                goto end;
             }
         }
-    } else if (D_0048AEA3 != 0 || func_005902F0(o->unk38, 1) != 0) {
-        return;
+    } else if (D_0048AEA3[0] != 0 || func_005902F0(o->unk38, 1) != 0) {
+        goto end;
     }
     func_00680590(o);
+end:
+    return;
 }
-#endif
 
 #include "enemy.h"
 extern u8 D_0048AEA2[];         /* the enemies' shadows are off */
@@ -912,7 +928,6 @@ void func_00345390(void) {
 extern s8 D_003BB520[][0x824];  /* (GAME.BIN) per character: what they hold */
 void func_00343E10(s8 *held, AnimEntry *anim, void *obj);
 
-#ifdef NON_MATCHING   /* first draft */
 /* Draws a character (its own draw function), then what it holds. */
 void func_00345210(void *obj) {
     DrawObjFull *o = obj;
@@ -921,26 +936,26 @@ void func_00345210(void *obj) {
     flSetRenderState(0x63, (void *)0);
     o->drawn = 0;
     if (!(o->active & o->visible)) {
-        return;
+        goto end;
     }
     if (func_001B6980(0x14) != 0 && o->kind == 0) {
-        return;
+        goto end;
     }
     if (func_001B6980(0x15) != 0 && o->kind == 1) {
-        return;
+        goto end;
     }
     if (func_001B6980(0x19) != 0 && o->kind == 2) {
-        return;
+        goto end;
     }
     if (func_001B6980(0x1A) != 0 && o->kind == 3) {
-        return;
+        goto end;
     }
-    if (o->kind == D_003AEF74) {
-        if (D_0048AEA0 != 0) {
-            return;
+    if (o->kind == D_003AEF74[0]) {
+        if (D_0048AEA0[0] != 0) {
+            goto end;
         }
-    } else if (D_0048AEA1 != 0 || func_005902F0(o->unk38, 1) != 0) {
-        return;
+    } else if (D_0048AEA1[0] != 0 || func_005902F0(o->unk38, 1) != 0) {
+        goto end;
     }
     o->draw(o);
     o->drawn = 1;
@@ -948,8 +963,9 @@ void func_00345210(void *obj) {
     if (held[0] != 0) {
         func_00343E10(held, &D_003559A0[o->unkB98], o);
     }
+end:
+    return;
 }
-#endif
 
 void func_001CF590(void);
 

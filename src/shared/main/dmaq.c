@@ -21,9 +21,9 @@ void func_0018C8E0(DmaQueue *q, s32 size, s32 (*handler)(s32)) {
     D_0023BA70 = AddIntcHandler(0, func_0018C830, 0);
 }
 
-/* Not matching yet: register allocation (10 instructions). */
-#ifdef NON_MATCHING
 /* Queue a packet for the frame being built. */
+#pragma push
+#pragma optimization_level 4
 s32 func_0018C9A0(u32 entry, DmaQueue *q) {
     u32 *list;
     s32 b = flPs2State.bufIndex;
@@ -41,7 +41,7 @@ s32 func_0018C9A0(u32 entry, DmaQueue *q) {
     }
     return -1;
 }
-#endif
+#pragma pop
 
 /* Queue a packet, or chain it onto the previous one when that one can be extended: an END tag becomes a NEXT
    to the new packet, a REFE becomes a REF. mode 1: the packet can't be extended itself; mode 2: never chain. */

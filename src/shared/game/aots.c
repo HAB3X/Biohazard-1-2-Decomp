@@ -349,12 +349,13 @@ Aot *func_00595710(Aot *a) {
 
 /* For a type 2 area a (on model p.w[1], unless p.w[4] is set): a new type 0x85 area (off), the
    box made 120 deep across the model's plane. */
-#ifdef NON_MATCHING   /* the original keeps &v[1], &v[2] in s-registers */
+#pragma push
+#pragma optimization_level 4
 Aot *func_00595AE0(Aot *a) {
-    f32 r[16];
-    f32 p[4];
-    f32 v[4];
     f32 t[4];
+    f32 v[4];
+    f32 p[4];
+    f32 r[16];
     Aot *c;
     u32 i;
 
@@ -394,7 +395,7 @@ Aot *func_00595AE0(Aot *a) {
     c->on = 0;
     return c;
 }
-#endif
+#pragma pop
 
 /* Type 5: starts off. */
 void func_00593FA0(Aot *a) {

@@ -932,48 +932,48 @@ void func_001B43C0(u8 *s) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* close: operand order / scheduling differs */
 /* UTF-8: decodes the character at *s and advances *s; -1 for a bad sequence. */
 u32 func_001B52A0(u8 **s) {
-    u32 c = *(*s)++;
     u32 c1, c2;
+    u32 c;
 
-    if ((s32)c < 0x80) {
-        return c;
+    c = **s;
+    (*s)++;
+    if ((s32)c > 0x7F) {
+        if ((s32)c >= 0xC0 && (s32)c < 0xE0) {
+            c1 = **s;
+            if (c1 == 0) {
+                return -1;
+            }
+            (*s)++;
+            if ((s32)c1 < 0x80 || (s32)c1 > 0xBF) {
+                return -1;
+            }
+            return ((c & 0x1F) << 6) | (c1 & 0x3F);
+        }
+        if ((s32)c >= 0xE0 && (s32)c < 0xF0) {
+            c1 = **s;
+            if (c1 == 0) {
+                return -1;
+            }
+            (*s)++;
+            if ((s32)c1 < 0x80 || (s32)c1 > 0xBF) {
+                return -1;
+            }
+            c2 = **s;
+            if (c2 == 0) {
+                return -1;
+            }
+            (*s)++;
+            if ((s32)c2 < 0x80 || (s32)c2 > 0xBF) {
+                return -1;
+            }
+            return ((c & 0xF) << 12) | ((c1 & 0x3F) << 6) | (c2 & 0x3F);
+        }
+        return -1;
     }
-    if ((s32)c >= 0xC0 && (s32)c < 0xE0) {
-        c1 = **s;
-        if (c1 == 0) {
-            return -1;
-        }
-        (*s)++;
-        if ((s32)c1 < 0x80 || (s32)c1 >= 0xC0) {
-            return -1;
-        }
-        return ((c & 0x1F) << 6) | (c1 & 0x3F);
-    }
-    if ((s32)c >= 0xE0 && (s32)c < 0xF0) {
-        c1 = **s;
-        if (c1 == 0) {
-            return -1;
-        }
-        (*s)++;
-        if ((s32)c1 < 0x80 || (s32)c1 >= 0xC0) {
-            return -1;
-        }
-        c2 = **s;
-        if (c2 == 0) {
-            return -1;
-        }
-        (*s)++;
-        if ((s32)c2 < 0x80 || (s32)c2 >= 0xC0) {
-            return -1;
-        }
-        return ((c & 0xF) << 12) | ((c1 & 0x3F) << 6) | (c2 & 0x3F);
-    }
-    return -1;
+    return c;
 }
-#endif
 
 /* The glyph for a Unicode character: a 256-entry page table at the start of the font, then
    pages of 256 u16 glyph numbers (+1, 0 = none). Missing ones become '?' when the font has

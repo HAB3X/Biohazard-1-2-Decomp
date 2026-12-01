@@ -27,22 +27,17 @@ s32 is_idle(void);
 void func_005A9CC0(DrawObjFull *o, s32 a, s32 b);
 
 void func_0062CC50(DrawObjFull *o);
-#ifdef NON_MATCHING   /* first draft */
 void func_0062CC50(DrawObjFull *o) {
-    if (D_0048BF60.unk28 == 1 || (o->unk54A & 4)) {
-        return;
+    if (D_0048BF60.unk28 != 1 && !(o->unk54A & 4)) {
+        if (is_idle() == 0 && o->type == 0 && o->kind != D_0048BF60.unk1D) {
+            func_005A9CC0(o, 1, 0);
+        } else if (o->type == 1) {
+            func_005A9CC0(o, 1, 0);
+        } else {
+            func_005A9CC0(o, 1, 3);
+        }
     }
-    if (is_idle() == 0 && o->type == 0 && o->kind != D_0048BF60.unk1D) {
-        func_005A9CC0(o, 1, 0);
-        return;
-    }
-    if (o->type == 1) {
-        func_005A9CC0(o, 1, 0);
-        return;
-    }
-    func_005A9CC0(o, 1, 3);
 }
-#endif
 
 extern f32 D_00239E18;          /* 2 pi */
 
@@ -885,6 +880,7 @@ s32 func_005E9EE0(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
     f32 q[3];
     f32 e[3];
     u8 hit;
+    f32 rr;
 
     hit = hit_sphr_sphr(p, c->mid, r, c->bound);
     if (!hit) {
@@ -898,8 +894,8 @@ s32 func_005E9EE0(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
     flvecOuterProduct(w, n, u);
     flvecNormalize(w);
     dist = flvecInnerProduct(w, t);
-    r += c->r;
-    if (!(flAbs(dist) <= r)) {
+    rr = r + c->r;
+    if (!(flAbs(dist) <= rr)) {
         return 0;
     }
     u[0] = dist * w[0];
@@ -912,7 +908,7 @@ s32 func_005E9EE0(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
     t[1] = q[1] - c->p0[1];
     t[2] = q[2] - c->p0[2];
     if (flvecInnerProduct(t, n) < 0.0f) {
-        if (!(flvecCalcDistance(c->p0, p) <= r)) {
+        if (!(flvecCalcDistance(c->p0, p) <= rr)) {
             return 0;
         }
         t[0] = p[0] - c->p0[0];
@@ -934,7 +930,7 @@ s32 func_005E9EE0(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
     n[1] = -n[1];
     n[2] = -n[2];
     if (flvecInnerProduct(t, n) < 0.0f) {
-        if (!(flvecCalcDistance(c->p1, p) <= r)) {
+        if (!(flvecCalcDistance(c->p1, p) <= rr)) {
             return 0;
         }
         t[0] = p[0] - c->p1[0];
@@ -1371,7 +1367,8 @@ void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
    last position plus the offset then, 0x1CC) to where it is, and pushes o out of the walls it
    meets (0x16C bit 0, with what func_005E63E0 found at 0x154 and 0x160). */
 void func_005A9AC0(DrawObjFull *o);
-#ifdef NON_MATCHING   /* the original keeps &off[2] and &to[2] in s registers */
+#pragma push
+#pragma optimization_level 4
 void func_005A9AC0(DrawObjFull *o) {
     f32 *sph = o->unk1AC;
     f32 from[4];
@@ -1412,7 +1409,7 @@ void func_005A9AC0(DrawObjFull *o) {
         o->unkF4[0x78] |= 1;
     }
 }
-#endif
+#pragma pop
 u16 func_005445D0(f32 *p);
 f32 func_005E5B80(const f32 *p, u8 *sub, s32 want);
 void func_0054BF70(f32 *to, f32 *from, f32 *out);
@@ -1533,18 +1530,16 @@ void func_00631F60(DrawObjFull *o, f32 *to, f32 *step, u32 frames) {
 
 /* The turn per frame from o's heading to to over frames frames. */
 void func_00632140(DrawObjFull *o, s16 *to, s16 *step, u32 frames);
-#ifdef NON_MATCHING   /* close: the two argument loads in the other order */
-void func_00632140(DrawObjFull *o, s16 *to, s16 *step, u32 frames) {
-    s16 t;
 
+/* An s16 read into a local: the call loads it before its other arguments (as the original does). */
+static inline s32 S16Val(s16 v) { return v; }
+void func_00632140(DrawObjFull *o, s16 *to, s16 *step, u32 frames) {
     if (frames == 0) {
         *step = 0;
         return;
     }
-    t = *to;
-    *step = func_00346F20(o->unk92, t, frames);
+    *step = func_00346F20(o->unk92, S16Val(*to), frames);
 }
-#endif
 
 /* Sets up o's push (0xD74 and 0xD8C over 0xD90 frames). */
 void func_00632180(DrawObjFull *o) {
@@ -1893,7 +1888,7 @@ typedef struct {
 
 extern PickShape D_006EF080[];
 extern f32 D_006E76E0[4];       /* the heights of the four ways to pick up */
-s32 func_005C0E20(DrawObjFull *o, u8 item);
+s32 func_005C0E20(DrawObjFull *o, u16 item);
 
 s32 func_005C0F30(DrawObjFull *o, u8 what);
 
@@ -1918,7 +1913,8 @@ s32 func_00637510(DrawObjFull *o, u8 item) {
 /* o starts to pick up item (motion 9, action 1/0x16) at the height it lies (or 2: carried by
    someone); 1 if it can't. */
 s32 func_00637810(DrawObjFull *o, u8 item);
-#ifdef NON_MATCHING   /* the slot's offset isn't kept (recomputed for the shape); the raw argument kept for unkC7A */
+#pragma push
+#pragma optimization_level 4
 s32 func_00637810(DrawObjFull *o, u8 item) {
     u32 i;
     f32 h;
@@ -1951,7 +1947,7 @@ s32 func_00637810(DrawObjFull *o, u8 item) {
     }
     return 0;
 }
-#endif
+#pragma pop
 
 /* (Offline) a player not in our scenario: kept still. */
 void func_00637B40(DrawObjFull *o) {
@@ -2129,7 +2125,6 @@ void func_00635920(DrawObjFull *o);
    kind 3). Stepping onto kind 3 with no such step starts step 0's; when hit (0xBA0 0x88) it goes
    back to where it was instead. */
 void func_00634670(DrawObjFull *o);
-#ifdef NON_MATCHING   /* delay slots and the loops' index masking differ */
 void func_00634670(DrawObjFull *o) {
     Vec3 p;
     u8 kind;
@@ -2155,7 +2150,7 @@ void func_00634670(DrawObjFull *o) {
                     }
                 }
                 if (i == 16) {
-                    return;
+                    break;
                 }
                 o->act[0] = 1;
                 o->act[1] = D_006DD930[0].s[i];
@@ -2163,12 +2158,12 @@ void func_00634670(DrawObjFull *o) {
                 o->act[3] = 0;
                 func_00635920(o);
                 o->unkCE2 |= 0x20;
-                return;
+                break;
             case 3:
                 if (o->unkBA0 & 0x88) {
                     *(Vec3 *)o->unk38 = *(Vec3 *)o->unk44;
                     *(Rot4 *)&o->unk90 = *(Rot4 *)o->unkA0;
-                    return;
+                    break;
                 }
                 for (i = 0; i < 16; i++) {
                     if (o->act[1] == D_006DD930[0].s[i]) {
@@ -2184,9 +2179,9 @@ void func_00634670(DrawObjFull *o) {
                 o->act[3] = 0;
                 func_00635920(o);
                 o->unkCE2 |= 0x20;
-                return;
+                break;
             }
-            return;
+            break;
         case 3:
             switch (kind) {
             case 2:
@@ -2206,7 +2201,7 @@ void func_00634670(DrawObjFull *o) {
                 o->act[3] = 0;
                 func_00635920(o);
                 o->unkCE2 |= 0x20;
-                return;
+                break;
             case 3:
                 for (i = 0; i < 16; i++) {
                     if (o->act[1] == D_006DD930[0].s[i]) {
@@ -2214,7 +2209,7 @@ void func_00634670(DrawObjFull *o) {
                     }
                 }
                 if (i == 16) {
-                    return;
+                    break;
                 }
                 o->act[0] = 1;
                 o->act[1] = D_006DD930[1].s[i];
@@ -2222,12 +2217,11 @@ void func_00634670(DrawObjFull *o) {
                 o->act[3] = 0;
                 func_00635920(o);
                 o->unkCE2 |= 0x20;
-                return;
+                break;
             }
         }
     }
 }
-#endif
 
 /* Remembers o's position and heading as where it started. */
 /* Whether the character is out of the game (gone, or status 0x5E0); with a != 0 always 0. */
@@ -2358,7 +2352,6 @@ extern f32 D_00239E90;
 /* Squashes the model when its head is under something low (0x874's height): the root's 0x74
    by how far, scaled to the character. */
 void func_005A6720(DrawObjFull *o);
-#ifdef NON_MATCHING   /* close: one load hoisted into a delay slot the original leaves empty */
 void func_005A6720(DrawObjFull *o) {
     ModelBones *b;
     f32 h;
@@ -2369,7 +2362,6 @@ void func_005A6720(DrawObjFull *o) {
         return;
     }
     b = (ModelBones *)&o->model->unk0[0x820];
-    s = 0.0f;
     h = FIELD(b->unk54, f32, 0x34) - o->unk38[1] - D_00239E8C;
     if (h <= 0.0f) {
         return;
@@ -2382,6 +2374,9 @@ void func_005A6720(DrawObjFull *o) {
     case 2:
         s = o->unkAA8;
         break;
+    default:
+        s = 0.0f;
+        break;
     }
     v = h * s / D_00239E90;
     if (v < s) {
@@ -2389,7 +2384,6 @@ void func_005A6720(DrawObjFull *o) {
     }
     FIELD(b->unk4, f32, 0x74) = v;
 }
-#endif
 
 /* Breathing: while alive and not busy, sets two bones' 0x74 from the curve at the timer, then
    advances it by s (looping). */
@@ -2400,7 +2394,7 @@ void func_005A61C0(DrawObjFull *o, f32 s) {
     ModelBones *b;
 
     if (o->unk54D == 0 && D_0048BF88[0] == 0 && FIELD(o, u16, 0x232) == 0 && o->unk544 > 0) {
-        if ((u8)o->unkB99) {
+        if (*(u8 *)&o->unkB99) {
             k = D_006D75D0;
         } else {
             k = D_006D75A0;

@@ -715,13 +715,13 @@ extern char D_00238170[];   /* "..\\data\\rom\\motion\\enemy\\" */
 
 /* Loads type's motion file kind into a free buffer. */
 void func_001D2B90(u16 type, s16 sub, u8 kind);
-#ifdef NON_MATCHING   /* first draft (registers) */
 void func_001D2B90(u16 type, s16 sub, u8 kind) {
-    char name[0x100];
     EnemyMotionSlot *s;
+    char name[0x100];
     s32 size;
 
-    if (group_slot_find_by_id_pair(type, kind) != NULL) {
+    s = group_slot_find_by_id_pair(type, kind);
+    if (s != NULL) {
         return;
     }
     s = group_slot_find_empty();
@@ -738,7 +738,6 @@ void func_001D2B90(u16 type, s16 sub, u8 kind) {
         s->kind = kind;
     }
 }
-#endif
 
 /* Whether a motion handle is in a buffer. */
 // src: PAL-SERVER 0x001CE810 GUESS (confidence: high)
@@ -1037,15 +1036,16 @@ void func_001D6700(s32 unused, u8 type, u8 variant) {
 #endif
 
 extern Slot1468 D_003F3090[];       /* the NPCs' models */
-void send_member_op3_aux(s32 held, u8 model);
+void send_member_op3_aux(u8 held, u8 model);
 
 /* NPC slot's model (textures 0x1400 + slot * 8; 0x1600 for kind 1, which also gets its held
    item). */
-void send_room_member_op(u8 slot, u8 model, u8 kind, s8 held);
+void send_room_member_op(u8 slot, u8 model, u8 kind, u8 held);
 #ifdef NON_MATCHING   /* first draft */
 // src: PAL-SERVER 0x001CF7C0 GUESS (confidence: medium)
-void send_room_member_op(u8 slot, u8 model, u8 kind, s8 held) {
+void send_room_member_op(u8 slot, u8 model, u8 kind, u8 held) {
     Slot1468 *m;
+    s32 t;
 
     if (kind == 1) {
         func_001D0440(slot * 8 + 0x1600);
@@ -1053,15 +1053,20 @@ void send_room_member_op(u8 slot, u8 model, u8 kind, s8 held) {
         func_001D0440(slot * 8 + 0x1400);
     }
     set_default_msg_attributes();
+    t = 2;
+    if (kind == 1) {
+        t++;
+    }
+    t |= model << 16;
     m = &D_003F3090[slot];
-    m->buf = record_pool_reserve(0x20, (kind == 1 ? 3 : 2) | (model << 16));
+    m->buf = record_pool_reserve(0x20, t);
     m->unk0 = (u32 *)m->unk820;
     m->unk4 = (u32 *)m->unkA20;
     m->unk818 = m->unkC20;
     if (kind != 1) {
-        held = -1;
+        held = 0xFF;
     }
-    func_001D24C0(m, model, model, 3, 0, held);
+    func_001D24C0(m, model, model, 3, 0, (s8)held);
     if (kind == 1) {
         send_member_op3_aux(held, model);
     }

@@ -200,7 +200,8 @@ void flmatCopy(f32 *dst, const f32 *src);
 /* Copies the local matrices and scales of o's bones that motion layer layer moves into the
    second skeleton (model unk4). */
 void func_005A3A70(DrawObjFull *o, u16 layer);
-#ifdef NON_MATCHING   /* the call's second argument is computed later; a0/a1 swapped */
+#pragma push
+#pragma optimization_level 4
 void func_005A3A70(DrawObjFull *o, u16 layer) {
     u8 i;
     Slot1468 *m;
@@ -222,7 +223,7 @@ void func_005A3A70(DrawObjFull *o, u16 layer) {
         }
     }
 }
-#endif
+#pragma pop
 
 /* Notes (0xCE0, 0xCE1) which motion set a motion comes from: the shared or own (by unkB99),
    the character's (players: +2; NPCs: 10), or another character's (0xFF and its kind). */

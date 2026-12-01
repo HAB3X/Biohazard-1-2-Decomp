@@ -493,7 +493,8 @@ typedef struct {
 } GridXY;               /* a cell of the objects' grid */
 
 s8 func_0067E570(GridXY *out, f32 *pos);
-#ifdef NON_MATCHING   /* scheduling: the grid word's address, xy.z loaded through a pointer, r = 3's slot */
+#pragma push
+#pragma optimization_level 4
 s8 func_0067E570(GridXY *out, f32 *pos) {
     s8 r = 0;
     s8 k = -1;
@@ -527,9 +528,10 @@ s8 func_0067E570(GridXY *out, f32 *pos) {
             r = 2;
         }
     } else if (lvl > 0) {
-        r = 3;
         if (lvl == (s8)((s32)(1.0f + (func_005E5B40(pos, &kind, 0xFF) - D_00395EA0.y)) / 50)) {
             r = 0;
+        } else {
+            r = 3;
         }
     }
     if (out != NULL) {
@@ -537,4 +539,4 @@ s8 func_0067E570(GridXY *out, f32 *pos) {
     }
     return r;
 }
-#endif
+#pragma pop

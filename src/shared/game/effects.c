@@ -20,15 +20,13 @@ void func_00620490(Obj250L *at, Obj250L *p, u8 list);
 
 /* A free effect in list (where: 0 first, 1 last, 2 after at, 3 before at). */
 Obj250L *func_00620280(Obj250L *at, u8 list, s8 where);
-#ifdef NON_MATCHING   /* first draft */
 Obj250L *func_00620280(Obj250L *at, u8 list, s8 where) {
     Obj250L *p = NULL;
 
     if (D_0023BDC0 != 0) {
         p = D_0023BDC8;
         D_0023BDC8 = p->prev;
-        D_0023BDC0--;
-        if (D_0023BDC0 == 0) {
+        if (--D_0023BDC0 == 0) {
             D_0023BDC4 = NULL;
         }
         memset(p, 0, sizeof(Obj250L));
@@ -53,13 +51,13 @@ Obj250L *func_00620280(Obj250L *at, u8 list, s8 where) {
     }
     return p;
 }
-#endif
 
 extern Obj250L *D_0023BDD0[2];  /* each list's last */
 extern Obj250L *D_0023BDD8[2];  /* each list's first */
 
 /* Puts p first in list. */
-#ifdef NON_MATCHING   /* the list offset is computed once in the original */
+#pragma push
+#pragma optimization_level 4
 void func_006203B0(Obj250L *p, u8 list) {
     if (D_0023BDD8[list] == NULL && D_0023BDD0[list] == NULL) {
         D_0023BDD0[list] = p;
@@ -71,10 +69,11 @@ void func_006203B0(Obj250L *p, u8 list) {
     D_0023BDD8[list]->prev = p;
     D_0023BDD8[list] = p;
 }
-#endif
+#pragma pop
 
 /* Puts p last in list. */
-#ifdef NON_MATCHING   /* the list offset is computed once in the original */
+#pragma push
+#pragma optimization_level 4
 void func_00620420(Obj250L *p, u8 list) {
     if (D_0023BDD8[list] == NULL && D_0023BDD0[list] == NULL) {
         D_0023BDD0[list] = p;
@@ -86,7 +85,7 @@ void func_00620420(Obj250L *p, u8 list) {
     D_0023BDD0[list]->next = p;
     D_0023BDD0[list] = p;
 }
-#endif
+#pragma pop
 
 /* Puts p before at in list. */
 void func_00620490(Obj250L *at, Obj250L *p, u8 list) {
@@ -118,13 +117,11 @@ void func_006204E0(Obj250L *at, Obj250L *p, u8 list) {
     }
 }
 
-s16 func_003426E0(s16 id);
+s16 func_003426E0(s32 id);     /* s32: func_00620B70 extends its s16 id for the call */
 void func_006216E0(Obj250L *p, s16 kind);
 
 /* A new effect of model id (none when it isn't loaded). */
 Obj250L *func_00620B70(s16 id);
-#ifdef NON_MATCHING   /* matches as (s32 id), declarations swapped and the call tested in the if; but func_00620DB0
-                         here then extends its id for the call: the two were likely in different files */
 Obj250L *func_00620B70(s16 id) {
     Obj250L *p;
     s16 k = func_003426E0(id);
@@ -137,7 +134,6 @@ Obj250L *func_00620B70(s16 id) {
     }
     return NULL;
 }
-#endif
 
 typedef struct {
     u8 unk0[4];

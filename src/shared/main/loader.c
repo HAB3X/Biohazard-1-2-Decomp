@@ -148,51 +148,50 @@ extern char D_0022ED08[];   /* "scenario/" */
 extern char D_0022ED18[];   /* "RFFF_H.BIN" */
 extern char D_0022ED28[];   /* "R%03d_H.BIN" */
 
-#ifdef NON_MATCHING   /* first draft */
 /* Make `room`'s archive the room partition (0xFFFF: the common room). */
+#pragma push
+#pragma optimization_level 4
 void func_001A9510(u32 room) {
     char path[0x100];
     s32 fid;
     s32 *h;
 
-    if (D_0023BB00 == NULL || (D_0023BB00->ptinfo != NULL && D_0023BB00->room == room)) {
-        return;
-    }
-    if (D_00306590.roomBuf == NULL) {
-        while (1) {
+    if (D_0023BB00 != NULL && (D_0023BB00->ptinfo == NULL || D_0023BB00->room != room)) {
+        if (D_00306590.roomBuf == NULL) {
+            while (1) {
+            }
+        }
+        D_0023BB00->ptinfo = D_00306590.roomBuf;
+        D_0023BB00->names = D_00306590.roomBuf + 0x6000;
+        if (room == 0xFFFF) {
+            strcpy(path, D_0022ECE0);
+        } else {
+            sprintf(path, D_0022ECF0, D_0022ED08, room, room);
+        }
+        func_001A90B0(path, D_0023BB00, 0x6000);
+        D_0023BB00->room = room;
+        if (room == 0xFFFF) {
+            sprintf(path, D_0022ED18, room);
+        } else {
+            sprintf(path, D_0022ED28, room);
+        }
+        fid = func_001A8D30(path);
+        if (fid >= 0) {
+            while ((D_0023BB04 = ADXF_OpenAfs(10, fid)) == NULL) {
+            }
+            ADXF_ReadNw(D_0023BB04, ADXF_GetFsizeSct(D_0023BB04), D_0023BB00->names);
+            while (ADXF_GetStat(D_0023BB04) != 3) {
+            }
+            ADXF_Close(D_0023BB04);
+            D_0023BB04 = NULL;
+            h = D_0023BB00->names;
+            D_0023BB00->base = h[0];
+            D_0023BB00->count = h[1];
+            D_0023BB00->names = (u8 *)D_0023BB00->names + 8;
         }
     }
-    D_0023BB00->ptinfo = D_00306590.roomBuf;
-    D_0023BB00->names = D_00306590.roomBuf + 0x6000;
-    if (room == 0xFFFF) {
-        strcpy(path, D_0022ECE0);
-    } else {
-        sprintf(path, D_0022ECF0, D_0022ED08, room, room);
-    }
-    func_001A90B0(path, D_0023BB00, 0x6000);
-    D_0023BB00->room = room;
-    if (room == 0xFFFF) {
-        sprintf(path, D_0022ED18, room);
-    } else {
-        sprintf(path, D_0022ED28, room);
-    }
-    fid = func_001A8D30(path);
-    if (fid < 0) {
-        return;
-    }
-    while ((D_0023BB04 = ADXF_OpenAfs(10, fid)) == NULL) {
-    }
-    ADXF_ReadNw(D_0023BB04, ADXF_GetFsizeSct(D_0023BB04), D_0023BB00->names);
-    while (ADXF_GetStat(D_0023BB04) != 3) {
-    }
-    ADXF_Close(D_0023BB04);
-    D_0023BB04 = NULL;
-    h = D_0023BB00->names;
-    D_0023BB00->base = h[0];
-    D_0023BB00->count = h[1];
-    D_0023BB00->names = (u8 *)D_0023BB00->names + 8;
 }
-#endif
+#pragma pop
 
 /* From the room's archive */
 s32 func_001A96E0(const char *name, void *buf) {
@@ -597,11 +596,12 @@ void func_001A9FF0(const char *name, s16 *ids, s32 base) {
    when asked (and not flags & 0x80). */
 void func_001AA150(const char *name, Slot1468 *m, s16 *tex, s32 id, s32 mode, u32 flags,
                    s32 motion);
-#ifdef NON_MATCHING   /* first draft */
+#pragma push
+#pragma optimization_level 4
 void func_001AA150(const char *name, Slot1468 *m, s16 *tex, s32 id, s32 mode, u32 flags,
                    s32 motion) {
-    char path[0x100];
     s32 hdr[12];
+    char path[0x100];
     u8 *buf;
 
     if (id == -1) {
@@ -614,7 +614,7 @@ void func_001AA150(const char *name, Slot1468 *m, s16 *tex, s32 id, s32 mode, u3
     }
     memcpy(hdr, buf, 0x30);
     func_001D0440(id);
-    if ((flags & 0x7F) < 2) {
+    if ((s32)(flags & 0x7F) < 2) {
         if (motion == 0) {
             return;
         }
@@ -629,4 +629,4 @@ void func_001AA150(const char *name, Slot1468 *m, s16 *tex, s32 id, s32 mode, u3
         model_load_dispatch_by_id(id, m, buf + hdr[9]);
     }
 }
-#endif
+#pragma pop

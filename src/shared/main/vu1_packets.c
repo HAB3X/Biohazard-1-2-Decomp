@@ -4,7 +4,6 @@
    Everything else of MH2's file is
    a declaration here. */
 #define Vu1_PutLightDirs PS2SHADER_ADD_LIGHTVECD3
-#define Vu1_MtxMulChain flPS2matMul2
 
 #include "mh2/common.h"
 #include "mh2/model.h"
@@ -78,67 +77,6 @@ void Vu1_SelectProgram(ModelEntry *entry, MeshDesc *mesh);
 
 void Vu1_MtxMul(f32 *dst, f32 *a, f32 *b);
 
-
-/* ab = a * b, dst = ab * c (4x4): the model-view matrix and model to clip space in one. */
-// src: MH2 0x002F1840
-// src: MH1-SYM 0x0017BEA0
-asm void Vu1_MtxMulChain(f32 *dst, f32 *ab, f32 *a, f32 *b, f32 *c) {
-    .set noreorder
-    lqc2 vf4, 0x0(a3)
-    lqc2 vf5, 0x10(a3)
-    lqc2 vf6, 0x20(a3)
-    lqc2 vf7, 0x30(a3)
-    lqc2 vf8, 0x0(a2)
-    lqc2 vf9, 0x10(a2)
-    lqc2 vf10, 0x20(a2)
-    lqc2 vf11, 0x30(a2)
-    vmulax.xyzw ACC, vf4, vf8x
-    vmadday.xyzw ACC, vf5, vf8y
-    vmaddaz.xyzw ACC, vf6, vf8z
-    vmaddw.xyzw vf8, vf7, vf8w
-    vmulax.xyzw ACC, vf4, vf9x
-    vmadday.xyzw ACC, vf5, vf9y
-    vmaddaz.xyzw ACC, vf6, vf9z
-    vmaddw.xyzw vf9, vf7, vf9w
-    vmulax.xyzw ACC, vf4, vf10x
-    vmadday.xyzw ACC, vf5, vf10y
-    vmaddaz.xyzw ACC, vf6, vf10z
-    vmaddw.xyzw vf10, vf7, vf10w
-    vmulax.xyzw ACC, vf4, vf11x
-    vmadday.xyzw ACC, vf5, vf11y
-    vmaddaz.xyzw ACC, vf6, vf11z
-    vmaddw.xyzw vf11, vf7, vf11w
-    sqc2 vf8, 0x0(a1)
-    sqc2 vf9, 0x10(a1)
-    sqc2 vf10, 0x20(a1)
-    sqc2 vf11, 0x30(a1)
-    lqc2 vf4, 0x0(t0)
-    lqc2 vf5, 0x10(t0)
-    lqc2 vf6, 0x20(t0)
-    lqc2 vf7, 0x30(t0)
-    vmulax.xyzw ACC, vf4, vf8x
-    vmadday.xyzw ACC, vf5, vf8y
-    vmaddaz.xyzw ACC, vf6, vf8z
-    vmaddw.xyzw vf8, vf7, vf8w
-    vmulax.xyzw ACC, vf4, vf9x
-    vmadday.xyzw ACC, vf5, vf9y
-    vmaddaz.xyzw ACC, vf6, vf9z
-    vmaddw.xyzw vf9, vf7, vf9w
-    vmulax.xyzw ACC, vf4, vf10x
-    vmadday.xyzw ACC, vf5, vf10y
-    vmaddaz.xyzw ACC, vf6, vf10z
-    vmaddw.xyzw vf10, vf7, vf10w
-    vmulax.xyzw ACC, vf4, vf11x
-    vmadday.xyzw ACC, vf5, vf11y
-    vmaddaz.xyzw ACC, vf6, vf11z
-    vmaddw.xyzw vf11, vf7, vf11w
-    sqc2 vf8, 0x0(a0)
-    sqc2 vf9, 0x10(a0)
-    sqc2 vf10, 0x20(a0)
-    sqc2 vf11, 0x30(a0)
-    jr ra
-    nop
-}
 
 
 /* Takes the three light directions dirs[0..2] into model space (each times the transpose

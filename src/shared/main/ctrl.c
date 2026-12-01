@@ -56,7 +56,7 @@ void func_001A53E0(s32 i, s16 *a, s16 *b, s16 *c) {
 s16 func_001A1050(f32 scale, s16 v, s16 dead) {
     s32 sign = 1;
 
-    if (v != 0) {
+    if (v) {
         if (v < 0) {
             v = -v;
             sign = -1;
@@ -64,7 +64,7 @@ s16 func_001A1050(f32 scale, s16 v, s16 dead) {
         if (v < dead) {
             v = 0;
         }
-        if (v != 0) {
+        if (v) {
             v = (s32)(scale * (v - (dead - 1)));
         }
         v = v * sign;

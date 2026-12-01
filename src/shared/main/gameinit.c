@@ -201,7 +201,9 @@ extern char D_00239B90[];       /* "1000" */
 char *strncpy(char *dst, const char *src, u32 n);
 
 /* Not matching yet: the original keeps the struct address in a register. */
-#ifdef NON_MATCHING
+#pragma push
+#pragma opt_propagation off
+#pragma opt_common_subs off
 void func_001D9790(void) {
     BuildInfo *info = &D_00334580;
 
@@ -211,7 +213,7 @@ void func_001D9790(void) {
     strncpy(info->version, D_00239B90, 4);
     info->unk14 = 0;
 }
-#endif
+#pragma pop
 
 /* The game's persistent state (what goes into a save), cleared at start-up. */
 typedef struct {

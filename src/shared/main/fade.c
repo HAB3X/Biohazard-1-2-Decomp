@@ -64,7 +64,8 @@ typedef struct {
 extern AlphaFade D_002F8820;
 
 void func_001BA570(void);
-#ifdef NON_MATCHING   /* loads the target pointer before the colour; the original the other way round */
+#pragma push
+#pragma optimization_level 4
 void func_001BA570(void) {
     AlphaFade *f = &D_002F8820;
     s32 a;
@@ -112,7 +113,7 @@ void func_001BA570(void) {
         break;
     }
 }
-#endif
+#pragma pop
 
 typedef struct {
     s16 x0, y0;
@@ -218,32 +219,34 @@ void func_001BA6C0(void) {
 extern FadeArea D_002172A0[];
 extern u32 D_00239FA8[2];       /* fade colours */
 
-void func_001BA7A0(s16 id);
-#ifdef NON_MATCHING   /* first draft */
+void func_001BA7A0(s32 id);
 /* Start coloured fade `id` (1-based, D_002172A0). */
-void func_001BA7A0(s16 id) {
+void func_001BA7A0(s32 id) {
     AlphaFade *f;
     FadeArea *a;
+    u8 from;
+    u8 to;
 
     f = &D_002F8820;
     D_002F8820.active = id;
     a = &D_002172A0[id - 1];
     D_002F8820.target = (u8 *)a;
-    if (a->to < a->from) {
+    from = a->from;
+    to = a->to;
+    if (to < from) {
         f->mode = 1;
-        f->step = a->from - a->to;
+        f->step = from - to;
     } else {
         f->mode = 2;
-        f->step = a->to - a->from;
+        f->step = to - from;
     }
     f->frames = a->frames;
     f->step = f->step / f->frames;
     if (f->mode == 1) {
         f->step = -f->step;
     }
-    f->color = ((a->from & 0xFF) << 24) | (D_00239FA8[a->colorIndex] & 0xFFFFFF);
+    f->color = ((from & 0xFF) << 24) | (D_00239FA8[a->colorIndex] & 0xFFFFFF);
 }
-#endif
 
 void func_001BA940(void);
 

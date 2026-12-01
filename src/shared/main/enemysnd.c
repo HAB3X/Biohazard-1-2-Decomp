@@ -29,7 +29,6 @@ void func_001B6A40(void) {
 
 /* 0 more to do, 1 done, -1 failed. */
 s32 func_001B6A50(u8 *types);
-#ifdef NON_MATCHING   /* the 0x8003F adds are emitted as lui/addu/addiu in the original */
 s32 func_001B6A50(u8 *types) {
     char name[0x100];
     s32 n2;
@@ -44,11 +43,11 @@ s32 func_001B6A50(u8 *types) {
         if (types[0] == 0) {
             return -1;
         }
-        flSndJointInit((u8 *)((u32)((u8 *)D_00306590.unk4C + 0x80000 + 0x3F) & ~0x3F),
-                      (u8 *)((u32)((u8 *)D_00306590.unk4C + 0xC0000 + 0x3F) & ~0x3F));
+        flSndJointInit((u8 *)((u32)((u8 *)D_00306590.unk4C + 0x80000) + 0x3F & ~0x3F),
+                      (u8 *)((u32)((u8 *)D_00306590.unk4C + 0xC0000) + 0x3F & ~0x3F));
         sprintf(name, D_00231ED8, D_00231EF0);
-        p = name;
         buf = (u8 *)((u32)((u8 *)D_00306590.unk4C + 0x4000) + 0x3F & ~0x3F);
+        p = name;
         n = gfx_decode_image_dispatch(p, buf, 1, 0);
         if (n <= 0) {
             return -1;
@@ -94,4 +93,3 @@ s32 func_001B6A50(u8 *types) {
     }
     return r;
 }
-#endif

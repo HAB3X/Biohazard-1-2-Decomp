@@ -303,7 +303,6 @@ void func_003493B0(void) {
     func_003490F0((u32 *)D_0023BD28->sprite[1], 0, (D_00281DC0[0] - h) / 2, 1, D_00281DBC[0], h);
 }
 
-#ifdef NON_MATCHING   /* first draft */
 /* Uploads frame (unless it's 0, or justDraw) and draws the picture. */
 void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw) {
     if (D_003065D5[0] == 2) {
@@ -317,6 +316,7 @@ void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw) {
                 }
                 D_0023BD24 = frame;
                 func_00349070(D_0023BD28->blocks, frame, w, h);
+                ((sceDmaChan *)D_0028217C[0])->chcr.TTE = 0;
                 FlushCache(0);
                 flPS2DmaWait();
                 sceDmaSend((sceDmaChan *)D_0028217C[0], D_0023BD28->upload);
@@ -329,7 +329,6 @@ void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw) {
         }
     }
 }
-#endif
 
 void func_00349680(u32 frame, s32 w, s32 h) {
     if (D_003065D5[0] == 2) {

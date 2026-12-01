@@ -467,15 +467,18 @@ void func_001D5DE0(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
 
 /* Models 0x2100-0x23FF: the world matrices of root 0's numbered bones (unk174) into
    Options.unk68. */
-#ifdef NON_MATCHING   /* registers */
 // src: PAL-SERVER 0x001D2170 GUESS (confidence: high)
 void load_model_records_single(Slot1468 *m, void *motion) {
-    f32 ident[4][4];
     u32 hdr[4];
-    Mat44 *out = (Mat44 *)D_00306590.unk68;
-    s32 n = plAHIGetModelNum(motion);
-    FlBone *b = (FlBone *)(D_00306590.unk4C + 0x200000);
+    f32 ident[4][4];
     s32 i;
+    s32 n;
+    FlBone *b;
+    Mat44 *out;
+
+    out = (Mat44 *)D_00306590.unk68;
+    n = plAHIGetModelNum(motion);
+    b = (FlBone *)(D_00306590.unk4C + 0x200000);
 
     flmatInit((f32 *)ident);
     func_001D6670(hdr, b, motion, 0);
@@ -492,7 +495,6 @@ void load_model_records_single(Slot1468 *m, void *motion) {
     handle_table64_remove(m->unk80C);
     m->unk80C = 0;
 }
-#endif
 
 /* Another motion file layout: up to 8 groups {count, offset of count motion offsets}; group k's
    motions go to anims[base + k * stride + i]. */

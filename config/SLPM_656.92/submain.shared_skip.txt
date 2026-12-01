@@ -4,13 +4,16 @@
 func_00341A70  # link: undefined reference to `D_00320A42'
 func_00344AB0  # build: File 2 data differs (D_00306590 field)
 func_00345170  # try.py: 27 of 40 instructions differ (38 here)
+func_00345210  # try.py: 1 of 94 instructions differ
 func_00345390  # try.py: 2 of 57 instructions differ
 func_00346900  # try.py: 1 of 36 instructions differ
 func_00347320  # bytes: links, but differs
 func_00348DB0  # try.py: 35 of 58 instructions differ (44 here)
 func_00348E60  # try.py: 22 of 28 instructions differ (23 here)
 func_003493B0  # link: undefined reference to `D_003065E6'
+func_00349530  # try.py: 18 of 85 instructions differ (83 here)
 func_00349780  # link: undefined reference to `D_003065CC'
 func_00349E20  # link: undefined reference to `D_003065CC'
 func_0034A3D0  # link: undefined reference to `D_003065CC'
 func_0034AFB0  # link: undefined reference to `D_003065CC'
+func_0034B100  # try.py: 1 of 87 instructions differ

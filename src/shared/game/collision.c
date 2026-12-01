@@ -175,7 +175,8 @@ s32 func_005E58E0(CollTri *t, const f32 *p) {
 /* Whether the segment from-to crosses the triangle; hit gets the crossing (nudged past it). Only
    triangles facing the segment count, unless *flag is set (then set again). */
 s32 func_005491E0(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag);
-#ifdef NON_MATCHING   /* the plane maths' register use */
+#pragma push
+#pragma optimization_level 4
 s32 func_005491E0(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag) {
     u8 back = 0;
     s32 res = 0;
@@ -215,7 +216,7 @@ s32 func_005491E0(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag
     e[1] = to[1] - from[1];
     k = -(t->d + (t->n[0] * from[0] + t->n[1] * from[1] + t->n[2] * from[2]));
     den = t->n[0] * e[0] + t->n[1] * e[1] + t->n[2] * e[2];
-    if (den != 0.0f) {
+    if (den) {
         k = k / den;
     }
     hit[0] = from[0] + e[0] * k;
@@ -236,7 +237,7 @@ s32 func_005491E0(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag
     *flag = back;
     return res;
 }
-#endif
+#pragma pop
 
 /* The cells of grid 1 the segment from-to crosses (in x/z), in order, without repeats; out ends
    with 0. */

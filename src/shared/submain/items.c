@@ -45,7 +45,8 @@ extern s8 D_00359AC0[];         /* by scenario: which lists */
 extern ItemLists D_00359AF0[];
 
 void func_0034B100(void);
-#ifdef NON_MATCHING   /* the bit test is ordered differently */
+#pragma push
+#pragma optimization_level 4
 void func_0034B100(void) {
     u32 seen[2];
     ItemPlace *p;
@@ -71,4 +72,4 @@ void func_0034B100(void) {
         }
     }
 }
-#endif
+#pragma pop

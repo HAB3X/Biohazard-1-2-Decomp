@@ -399,12 +399,10 @@ u8 *func_006A9550(MapState *st, u8 *p) {
 
 /* And its texture. */
 u8 *func_006A95D0(MapState *st, u8 *p);
-#ifdef NON_MATCHING   /* argument scheduling (the original copies st aside first) */
 u8 *func_006A95D0(MapState *st, u8 *p) {
-    return (u8 *)func_001B56E0((u32 *)p, (u32)st->unk18, st->tbp, st->width >> 6, 0x14, 0, 0,
+    return (u8 *)func_001B56E0((u32 *)p, *(u32 *)&st->unk18, st->tbp, st->width >> 6, 0x14, 0, 0,
                                st->width, st->height);
 }
-#endif
 
 /* Sets the map module up from the opened map: its tables, its palettes (the second colour
    lit in the two other copies) and its two draw packets after them in p. */

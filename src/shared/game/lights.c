@@ -493,9 +493,9 @@ f32 func_005607B0(LightKey *keys, s32 frame, s32 n) {
 }
 
 
-#ifdef NON_MATCHING   /* two addu operands swapped in the last key's address */
 void func_0055FBF0(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k) {
     f32 f = func_005607B0(&d->keys[k], p->frames[ch], n);
+    LightKey *key;
 
     switch (ch) {
     case 0:
@@ -568,8 +568,8 @@ void func_0055FBF0(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k) {
     if (n != 0) {
         n--;
     }
-    if ((&d->keys[k])[n].b <= p->frames[ch]) {
+    key = &(&d->keys[k])[n];
+    if (key->b <= p->frames[ch]) {
         p->frames[ch] = 0;
     }
 }
-#endif

@@ -172,9 +172,9 @@ typedef struct {
     u8 data[0x24];
 } OwnerMsg;
 
-void func_0064E940(s8 a, s8 b, s8 c, s16 d);
+void func_0064E940(u8 a, u8 b, u8 c, s16 d);
 /* Online: tells the others about a thing's holder. */
-void func_0064E940(s8 a, s8 b, s8 c, s16 d) {
+void func_0064E940(u8 a, u8 b, u8 c, s16 d) {
     OwnerMsg m;
 
     if (func_001AF510() == 0 || is_idle() == 1) {
@@ -202,8 +202,9 @@ s32 func_001AF110(s32 i);
 void func_0064BFC0(s32 id, u8 on, s32 player);
 
 void func_0064EB50(void);
-#ifdef NON_MATCHING   /* first draft */
 /* Online: drops what players who left were holding. */
+#pragma push
+#pragma optimization_level 4
 void func_0064EB50(void) {
     s32 i;
     s32 j;
@@ -212,7 +213,7 @@ void func_0064EB50(void) {
     if (is_idle() == 1) {
         return;
     }
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < (s32)D_0023BE14; i++) {
         if (func_001AF110(i) != 0) {
             continue;
         }
@@ -227,15 +228,16 @@ void func_0064EB50(void) {
         }
     }
 }
-#endif
+#pragma pop
 
 s32 func_001AF0A0(void);
-u8 func_00634640(DrawObjFull *o, s32 a);
+s32 func_00634640(DrawObjFull *o, s32 a);
 extern DrawObjFull D_00476DD0[8];
 
 void func_0064E9F0(void);
-#ifdef NON_MATCHING   /* first draft */
 /* Things whose holder is gone (dead offline, out of the session online) are let go. */
+#pragma push
+#pragma optimization_level 4
 void func_0064E9F0(void) {
     s32 i;
 
@@ -264,7 +266,7 @@ void func_0064E9F0(void) {
         }
     }
 }
-#endif
+#pragma pop
 
 extern u8 D_0048BFF8[4];        /* our effects as last seen */
 extern u8 D_0048BFFC[4];
@@ -687,6 +689,9 @@ void func_0055D330(Mark *m) {
 
 s8 func_005CCE40(s8 room, s8 a, u8 *out);
 void func_00576B30(EnemySetRoom *e, u8 a, u8 b);
+
+/* A u8 read into a local: the call loads it before m->unk8 (as the original does). */
+static inline u32 U8Val(u8 v) { return v; }
 void func_0055D5F0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
 
 typedef struct {
@@ -759,7 +764,6 @@ void func_0055D3A0(Mark *m) {
 #endif
 
 /* An enemy mark's step: 1 after its wait, 3 ... */
-#ifdef NON_MATCHING   /* argument load order of r vs m->unk8 in the func_00576B30 call */
 void func_0055D510(Mark *m) {
     EnemySetRoom *e = &D_0071A030[m->id];
     u8 r;
@@ -772,7 +776,7 @@ void func_0055D510(Mark *m) {
         case 1:
             if (m->unk12 <= 0) {
                 func_005CCE40((s8)e->room, m->unk8, &r);
-                func_00576B30(e, m->unk8, r);
+                func_00576B30(e, m->unk8, U8Val(r));
                 m->state = 0;
             } else {
                 m->unk12--;
@@ -787,7 +791,6 @@ void func_0055D510(Mark *m) {
         break;
     }
 }
-#endif
 
 s32 func_1AF0A0(void);
 

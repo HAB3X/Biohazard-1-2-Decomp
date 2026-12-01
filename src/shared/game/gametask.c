@@ -1122,7 +1122,8 @@ void func_005903E0(MsgMove *m);
 /* Each frame of a message: the next scene when its time comes (or both its move lists ended),
    then the scene's moves due now. */
 void func_005BDD10(void);
-#ifdef NON_MATCHING   /* a1/a2 swapped for the message pointer and &ended */
+#pragma push
+#pragma optimization_level 4
 void func_005BDD10(void) {
     MsgScene *e;
     MsgMove *m;
@@ -1172,7 +1173,7 @@ void func_005BDD10(void) {
         D_003613B0[D_0023BE7C->scene][i] = m;
     }
 }
-#endif
+#pragma pop
 
 /* Per set, 7 lists of moves (0x24 bytes an entry, 0xFFFF time ends it). */
 typedef struct {
@@ -1835,7 +1836,6 @@ void func_005BC140(void) {
    streams stop, (2) the old room goes, (3) the new one loads (func_005BDA70) and fades in, (4)
    online until everyone's there (else on to 5), (5) the room starts: the characters, the items,
    the fade in, back to state 2. */
-#ifdef NON_MATCHING   /* first draft (266 vs 262) */
 void func_005CE2F0(void) {
     GameState *g = &D_0048BF60;
     DrawObjFull *p;
@@ -1848,7 +1848,7 @@ void func_005CE2F0(void) {
         func_001AC9F0();
         if ((s8)g->unk65 != 0) {
             g->step = 2;
-            return;
+            break;
         }
         func_001B80D0();
         func_001AD680(0, 0, 10);
@@ -1856,7 +1856,7 @@ void func_005CE2F0(void) {
         func_001B9BA0(0x10, 0xFF000000);
         func_001AF620();
         g->step++;
-        return;
+        break;
     case 1:
         if (func_001B9EB0() != 0) {
             func_001AE8E0(0);
@@ -1866,10 +1866,10 @@ void func_005CE2F0(void) {
             func_001AD420(2);
             func_001AC210();
             g->step++;
-            return;
+            break;
         }
         func_005CDE40();
-        return;
+        break;
     case 2:
         func_001AD190(0);
         func_001AD420(1);
@@ -1881,11 +1881,11 @@ void func_005CE2F0(void) {
         if (D_0048BF88[0] == 0) {
             func_001B9BA0(0x10, 0xFF000000);
             g->step = 4;
-            return;
+            break;
         }
         func_001B2C90();
         g->step++;
-        return;
+        break;
     case 3:
         if (func_005BDA70() != 0) {
             func_001B9BA0(1, 0xFF000000);
@@ -1905,7 +1905,7 @@ void func_005CE2F0(void) {
             func_006206C0();
             func_00543CA0();
         }
-        return;
+        break;
     case 4:
         if (g->unk29 != 0) {
             func_005BCBF0();
@@ -1915,7 +1915,7 @@ void func_005CE2F0(void) {
             func_001AEE30();
             func_005CE710(0xC);
             func_001B8F00();
-            return;
+            break;
         }
         if (g->unkA7 != 0) {
             func_005BCBF0();
@@ -1925,15 +1925,15 @@ void func_005CE2F0(void) {
             func_001AEE30();
             func_005CE710(0xC);
             func_001B8F00();
-            return;
+            break;
         }
         func_00341B20();
         func_001AE8E0(0);
         g->step++;
-        return;
+        break;
     case 5:
         func_0064FAD0();
-        for (i = 0, p = D_00476DD0; i < 8; i++, p++) {
+        for (p = D_00476DD0, i = 0; i < 8; p++, i++) {
             func_005BB710(i, p);
         }
         func_001B0E90();
@@ -1951,7 +1951,7 @@ void func_005CE2F0(void) {
         }
         func_005CE280();
         D_00306590.unk18 = 0;
-        for (i = 0, p = D_00476DD0; i < 8; i++, p++) {
+        for (p = D_00476DD0, i = 0; i < 8; p++, i++) {
             func_001D6BA0(p);
         }
         func_006383E0();
@@ -1967,4 +1967,3 @@ void func_005CE2F0(void) {
         break;
     }
 }
-#endif

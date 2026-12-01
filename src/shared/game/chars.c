@@ -347,27 +347,34 @@ s32 func_0062E0F0(DrawObjFull *obj) {
 extern u8 D_006FFFF0[];
 extern u8 D_00700040[];
 
-#ifdef NON_MATCHING   /* first draft (the switch) */
+typedef struct { u8 b[8]; } Bytes8;
+extern Bytes8 D_0023B280;          /* {8, 9, 5, 4, 7, 4, 3, 2}: t's initializer (.sdata) */
+
 u8 func_006BC9D0(DrawObjFull *obj) {
-    u8 t[8] = {8, 9, 5, 4, 7, 4, 3, 2};
+    Bytes8 t = D_0023B280;
+    u8 r = 0;
 
     switch (obj->type) {
     case 0:
         if (obj->isNpc == 0) {
-            return 10;
+            r = 10;
+        } else {
+            r = t.b[obj->unkB98];
         }
-        return t[obj->unkB98];
+        break;
     case 1:
-        return 30;
+        r = 30;
+        break;
     case 2:
         if (is_idle() == 1) {
-            return D_00700040[obj->kind];
+            r = D_00700040[obj->kind];
+        } else {
+            r = D_006FFFF0[obj->kind];
         }
-        return D_006FFFF0[obj->kind];
+        break;
     }
-    return 0;
+    return r;
 }
-#endif
 
 /* Character slot's model, let go. */
 extern u8 D_0070E4D4[];         /* D_0070E4D0.slot */

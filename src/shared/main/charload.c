@@ -266,23 +266,26 @@ void func_001D5110(u8 room, u8 a, u8 b) {
 }
 
 void func_001D3C30(u8 room, u8 a, u8 b);
-#ifdef NON_MATCHING   /* first draft */
+#pragma push
+#pragma opt_propagation off
 void func_001D3C30(u8 room, u8 a, u8 b) {
     s32 i;
+    Slot1468 *m;
 
     if (D_00306590.unk17 != 0) {
         func_001A97A0(D_00306590.unk1A, D_00306590.unk1C, D_00306590.unk1E);
         return;
     }
     func_001D0440((D_0023BE2C << 7) + 0x1800);
-    D_004700F0.buf = record_pool_reserve(0x80, 6);
-    D_004700F0.unk818 = NULL;
-    func_001D1310((room << 16) | (a << 8) | b, -1, &D_004700F0, 2);
-    for (i = 0; i < D_004700F0.nparts; i++) {
+    m = &D_004700F0;
+    m->buf = record_pool_reserve(0x80, 6);
+    m->unk818 = NULL;
+    func_001D1310((room << 16) | (a << 8) | b, -1, m, 2);
+    for (i = 0; i < m->nparts; i++) {
         D_00470090[0x8A0 + i] = 1;
     }
 }
-#endif
+#pragma pop
 
 /* The room's effects (e%03d%02d%02d.bin): {n1, n1 * 8 bytes} {n2, n2 * 12} {n3, n3 * 0x30} and
    the rest for func_0055FB60; the object model (D_0038E774) draws them. */
