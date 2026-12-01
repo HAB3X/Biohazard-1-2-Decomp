@@ -72,6 +72,7 @@ dvci_call_errfn  # link: undefined reference to `dvci_err_func'
 flArcCos  # link: undefined reference to `acosf'
 flPADDestroy  # link: undefined reference to `tarPADDestroy'
 flPS2DmaTerminate  # try.py: 8 of 36 instructions differ (34 here)
+flPS2GetTextureBuffWidth  # link: multiple definition of `flPS2GetTextureBuffWidth'; build/SLPM_656.92/main/c/src_shared_main_fltex.c.
 flPS2ReleaseSystemMemory  # link: uses a discarded function
 flPS2RetouchMaterialTexData  # bytes: links, but differs
 flmatMakeViewport  # link: undefined reference to `D_00277220'

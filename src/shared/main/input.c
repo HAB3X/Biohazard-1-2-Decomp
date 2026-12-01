@@ -137,18 +137,15 @@ void func_001A0EB0(PadCfg *cfg, s32 i) {
 s32 func_001A12B0(s32 n);
 #ifdef NON_MATCHING   /* the pad base is loaded before the multiply */
 s32 func_001A12B0(s32 n) {
-    u8 *in = D_0023BAB8 + n * 0x78;
-    u16 type;
     s32 r;
 
-    if (in[0] == 0) {
+    if (D_0023BAB8[n * 0x78] == 0) {
         return 0;
     }
-    type = *(u16 *)(in + 2);
     r = 0;
-    if (type != 0) {
+    if (*(u16 *)(D_0023BAB8 + n * 0x78 + 2) != 0) {
         r = 1;
-        if (type == 0x8000) {
+        if (*(u16 *)(D_0023BAB8 + n * 0x78 + 2) == 0x8000) {
             r = 0;
         }
     }

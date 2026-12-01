@@ -63,13 +63,13 @@ s32 func_005E5340(const f32 *p) {
 s32 func_005E5040(const f32 *p);
 #ifdef NON_MATCHING   /* load order of the grid's sizes (registers) */
 s32 func_005E5040(const f32 *p) {
-    s32 r;
-    f32 dz;
-    u32 d;
     s32 cz;
-    u32 w;
     f32 dx;
     s32 cx;
+    f32 dz;
+    s32 r;
+    u32 w;
+    u32 d;
 
     r = 0;
     dz = p[2] - D_003938A8.g[0].unk14;
@@ -242,16 +242,16 @@ s32 func_005491E0(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag
    with 0. */
 #ifdef NON_MATCHING   /* float register allocation and the loop's shape */
 s32 func_0054CF00(const f32 *from, const f32 *to, s32 **out) {
+    f32 step;
+    s32 cx;
+    f32 v[3];
+    s32 n = 0;
+    f32 len;
     f32 x;
     f32 z;
-    f32 step;
-    f32 len;
-    f32 s;
-    f32 v[3];
     f32 p[3];
-    s32 n = 0;
-    s32 cx;
     s32 cz;
+    f32 s;
     s32 *cell;
 
     *out = 0;
@@ -296,16 +296,16 @@ s32 func_0054CF00(const f32 *from, const f32 *to, s32 **out) {
 s32 func_00549610(const f32 *from, const f32 *to, s32 **out);
 #ifdef NON_MATCHING   /* float register allocation and the loop's shape (as func_0054CF00) */
 s32 func_00549610(const f32 *from, const f32 *to, s32 **out) {
+    f32 step;
+    s32 cx;
+    f32 v[3];
+    s32 n = 0;
+    f32 len;
     f32 x;
     f32 z;
-    f32 step;
-    f32 len;
-    f32 s;
-    f32 v[3];
     f32 p[3];
-    s32 n = 0;
-    s32 cx;
     s32 cz;
+    f32 s;
     s32 *cell;
 
     *out = 0;
@@ -406,11 +406,13 @@ s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
 
 /* A triangle's flags with its kind as a bit (kinds 0-15). */
 s32 func_005E61E0(u32 info);
-#ifdef NON_MATCHING   /* register choice */
 s32 func_005E61E0(u32 info) {
-    return (info & 0xFFFF0000) | (1 << (info & 0xF));
+    s32 bit = info & 0xF;
+    s32 r = info & 0xFFFF0000;
+
+    r = r | (1 << bit);
+    return r;
 }
-#endif
 
 /* Whether a triangle of a cell's list (that func_005E6050 accepts for kind, a) blocks from-to;
    *which gets the blocker's func_005E61E0 (0xFF: none). */
@@ -439,10 +441,9 @@ f32 flvecCalcDistance(const f32 *a, const f32 *b);
 
 /* The nearest of a cell's triangles (of mask's kinds, not b's) the line from-to hits: how many
    it hits; hit, normal and kind (0xFF none) for the nearest. */
-s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask,
+s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal, u32 mask,
                   s32 b, s32 *kind);
-#ifdef NON_MATCHING   /* close: the hit's last two coordinates go through an address register; s-register pairs */
-s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask,
+s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal, u32 mask,
                   s32 b, s32 *kind) {
     f32 p[3];
     u8 flag;
@@ -487,7 +488,6 @@ s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *norma
     }
     return n;
 }
-#endif
 
 /* The nearest hit along from-to on grid 0 and the objects' triangles (of mask's kinds): 1 when
    there is one (hit, normal and kind set). */

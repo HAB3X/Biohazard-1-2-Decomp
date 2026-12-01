@@ -350,19 +350,8 @@ s32 Pal_FindFree(void) {
     return (i + 1) << 16;
 }
 
-#ifdef NON_MATCHING   /* first draft */
 /* log2 of a power of two from 2 to 1024 (1 otherwise). */
-s16 flPS2GetTextureBuffWidth(s16 n) {
-    s32 i;
-
-    for (i = 1; i < 11; i++) {
-        if (n <= 1 << i) {
-            return i;
-        }
-    }
-    return 1;
-}
-#endif
+s16 flPS2GetTextureBuffWidth(s16 n);  /* built from the ported library copy */
 
 /* VRAM blocks a texture needs: whole pages per mipmap level. */
 // src: MH1 0x00189FF0
@@ -565,7 +554,7 @@ s32 func_0019CD70(s32 n, s32 *handles) {
                     flPS2AddVramList(at, t);
                 } else {
                     do {
-                        at = VramSlot_FindVictim(t, handles, n);
+                        at = (FlVramNode *)VramSlot_FindVictim(t, handles, n);
                     } while (at == (FlVramNode *)-1);
                     flPS2RewriteVramList(at, t);
                 }

@@ -1275,53 +1275,79 @@ s32 func_0018BC50(u32 n, s32 unused) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* VU0 in the original */
 /* out = a * b (4x4, rows). */
 void func_00198AE0(f32 *out, const f32 *a, const f32 *b) {
-    f32 t[16];
-    s32 i;
-    s32 j;
-
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 4; j++) {
-            t[i * 4 + j] = a[i * 4 + 0] * b[0 * 4 + j] + a[i * 4 + 1] * b[1 * 4 + j] +
-                           a[i * 4 + 2] * b[2 * 4 + j] + a[i * 4 + 3] * b[3 * 4 + j];
-        }
-    }
-    for (i = 0; i < 16; i++) {
-        out[i] = t[i];
+    asm {
+        .set noreorder
+        lqc2 vf4, 0x0(b)
+        lqc2 vf5, 0x10(b)
+        lqc2 vf6, 0x20(b)
+        lqc2 vf7, 0x30(b)
+        lqc2 vf8, 0x0(a)
+        lqc2 vf9, 0x10(a)
+        lqc2 vf10, 0x20(a)
+        lqc2 vf11, 0x30(a)
+        vmulax.xyzw ACC, vf4, vf8x
+        vmadday.xyzw ACC, vf5, vf8y
+        vmaddaz.xyzw ACC, vf6, vf8z
+        vmaddw.xyzw vf8, vf7, vf8w
+        vmulax.xyzw ACC, vf4, vf9x
+        vmadday.xyzw ACC, vf5, vf9y
+        vmaddaz.xyzw ACC, vf6, vf9z
+        vmaddw.xyzw vf9, vf7, vf9w
+        vmulax.xyzw ACC, vf4, vf10x
+        vmadday.xyzw ACC, vf5, vf10y
+        vmaddaz.xyzw ACC, vf6, vf10z
+        vmaddw.xyzw vf10, vf7, vf10w
+        vmulax.xyzw ACC, vf4, vf11x
+        vmadday.xyzw ACC, vf5, vf11y
+        vmaddaz.xyzw ACC, vf6, vf11z
+        vmaddw.xyzw vf11, vf7, vf11w
+        sqc2 vf8, 0x0(out)
+        sqc2 vf9, 0x10(out)
+        sqc2 vf10, 0x20(out)
+        sqc2 vf11, 0x30(out)
     }
 }
-#endif
 
 void flmatInvert(f32 *out, const f32 *m);
-extern f32 flPS2ATTENUATION1;
-extern f32 D_0027664C;
-extern f32 D_00276650;
+extern f32 flPS2ATTENUATION1[3];
+extern f32 D_0027664C[];
+extern f32 D_00276650[];
 extern f32 D_002766CC[4], D_002766EC[4], D_00276734[4], D_00276754[4];
 f32 sqrtf(f32 x);
 
-#ifdef NON_MATCHING   /* VU0 in the original */
 /* The point v in m's inverse, as three rows (x, 0, 0, 1), (y, ...), (z, ...); *f its scale. */
 // src: MH1-SYM 0x0017C1C0
 void PS2SHADER_ADD_LIGHTVECP1(f32 *out, f32 *f, const f32 *m, const f32 *v) {
     f32 inv[16];
-    f32 w[4];
-    s32 i;
+    f32 *p;
 
     flmatInvert(inv, m);
-    for (i = 0; i < 4; i++) {
-        w[i] = v[0] * inv[i] + v[1] * inv[4 + i] + v[2] * inv[8 + i] + v[3] * inv[12 + i];
+    p = inv;
+    asm {
+        .set noreorder
+        lqc2 vf4, 0x0(v)
+        lqc2 vf5, 0x0(p)
+        lqc2 vf6, 0x10(p)
+        lqc2 vf7, 0x20(p)
+        lqc2 vf8, 0x30(p)
+        vmulax.xyzw ACC, vf5, vf4x
+        vmadday.xyzw ACC, vf6, vf4y
+        vmaddaz.xyzw ACC, vf7, vf4z
+        vmaddw.xyzw vf4, vf8, vf4w
+        vmove.xyzw vf5, vf0
+        vmove.xyzw vf6, vf0
+        vmove.xyzw vf7, vf0
+        vaddx.x vf5, vf5, vf4x
+        vaddy.x vf6, vf6, vf4y
+        vaddz.x vf7, vf7, vf4z
+        sqc2 vf5, 0x0(out)
+        sqc2 vf6, 0x10(out)
+        sqc2 vf7, 0x20(out)
     }
-    for (i = 0; i < 3; i++) {
-        out[i * 4 + 0] = w[i];
-        out[i * 4 + 1] = 0.0f;
-        out[i * 4 + 2] = 0.0f;
-        out[i * 4 + 3] = 1.0f;
-    }
-    *f = flPS2ATTENUATION1;
+    *f = flPS2ATTENUATION1[0];
 }
-#endif
 
 extern f32 D_00276664[4];       /* the ambient colour */
 extern f32 D_00276684[3];       /* the light colour */
@@ -1347,19 +1373,20 @@ void func_00199380(f32 *a, f32 *b, f32 s) {
     }
 }
 
-#ifdef NON_MATCHING   /* VU0 in the original */
 /* Rows 0, 1 and 3 of the scratchpad matrix at 0x3FC0. */
 void func_00199430(f32 *out) {
     f32 *m = (f32 *)PS2_SPR(0x70003FC0);
-    s32 i;
 
-    for (i = 0; i < 4; i++) {
-        out[i] = m[i];
-        out[4 + i] = m[4 + i];
-        out[8 + i] = m[12 + i];
+    asm {
+        .set noreorder
+        lqc2 vf4, 0x0(m)
+        lqc2 vf5, 0x10(m)
+        lqc2 vf6, 0x30(m)
+        sqc2 vf4, 0x0(out)
+        sqc2 vf5, 0x10(out)
+        sqc2 vf6, 0x20(out)
     }
 }
-#endif
 
 extern f32 D_002772A0[4];
 extern f32 D_002772B0[4];
@@ -1459,20 +1486,63 @@ u32 func_0019B760(FlPacketGroup *g, u32 code, u32 buf) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* VU0 in the original */
 /* m = a * b; n = m's 3x3 rows normalized (w 0). */
 // src: MH1-SYM 0x0017C000
 void flPS2matMulNormalize33(f32 *n, f32 *m, const f32 *a, const f32 *b) {
-    s32 i;
-    f32 l;
-
-    func_00198AE0(m, a, b);
-    for (i = 0; i < 3; i++) {
-        l = 1.0f / sqrtf(m[i * 4] * m[i * 4] + m[i * 4 + 1] * m[i * 4 + 1] + m[i * 4 + 2] * m[i * 4 + 2]);
-        n[i * 4 + 0] = m[i * 4 + 0] * l;
-        n[i * 4 + 1] = m[i * 4 + 1] * l;
-        n[i * 4 + 2] = m[i * 4 + 2] * l;
-        n[i * 4 + 3] = 0.0f;
+    asm {
+        .set noreorder
+         lqc2       vf4, 0x0(b)
+         lqc2       vf5, 0x10(b)
+         lqc2       vf6, 0x20(b)
+         lqc2       vf7, 0x30(b)
+         lqc2       vf8, 0x0(a)
+         lqc2       vf9, 0x10(a)
+         lqc2       vf10, 0x20(a)
+         lqc2       vf11, 0x30(a)
+         vmulax.xyzw ACC, vf4, vf8x
+         vmadday.xyzw ACC, vf5, vf8y
+         vmaddaz.xyzw ACC, vf6, vf8z
+         vmaddw.xyzw vf8, vf7, vf8w
+         vmulax.xyzw ACC, vf4, vf9x
+         vmadday.xyzw ACC, vf5, vf9y
+         vmaddaz.xyzw ACC, vf6, vf9z
+         vmaddw.xyzw vf9, vf7, vf9w
+         vmulax.xyzw ACC, vf4, vf10x
+         vmadday.xyzw ACC, vf5, vf10y
+         vmaddaz.xyzw ACC, vf6, vf10z
+         vmaddw.xyzw vf10, vf7, vf10w
+         vmulax.xyzw ACC, vf4, vf11x
+         vmadday.xyzw ACC, vf5, vf11y
+         vmaddaz.xyzw ACC, vf6, vf11z
+         vmaddw.xyzw vf11, vf7, vf11w
+         sqc2       vf8, 0x0(m)
+         sqc2       vf9, 0x10(m)
+         sqc2       vf10, 0x20(m)
+         sqc2       vf11, 0x30(m)
+         vmul.xyz   vf5, vf8, vf8
+         vmul.xyz   vf6, vf9, vf9
+         vmul.xyz   vf7, vf10, vf10
+         vsub.w     vf8, vf0, vf0
+         vaddy.x    vf5, vf5, vf5y
+         vaddy.x    vf6, vf6, vf6y
+         vaddy.x    vf7, vf7, vf7y
+         vsub.w     vf9, vf0, vf0
+         vaddz.x    vf5, vf5, vf5z
+         vaddz.x    vf6, vf6, vf6z
+         vaddz.x    vf7, vf7, vf7z
+         vsub.w     vf10, vf0, vf0
+         vrsqrt     Q, vf0w, vf5x
+         vwaitq
+         vmulq.xyz  vf8, vf8, Q
+         vrsqrt     Q, vf0w, vf6x
+         vwaitq
+         vmulq.xyz  vf9, vf9, Q
+         vrsqrt     Q, vf0w, vf7x
+         vwaitq
+         vmulq.xyz  vf10, vf10, Q
+         sqc2       vf8, 0x0(n)
+         sqc2       vf9, 0x10(n)
+         sqc2       vf10, 0x20(n)
     }
 }
 
@@ -1480,56 +1550,99 @@ void flPS2matMulNormalize33(f32 *n, f32 *m, const f32 *a, const f32 *b) {
    part), the other two through all of m; f the lighting constants. */
 // src: MH1-SYM 0x0017C5D0
 void PS2SHADER_ADD_LIGHTVECD1P2_2(f32 *out, f32 *f, const f32 *m, const f32 *l) {
-    f32 d[3];
-    f32 a[4];
-    f32 b[4];
-    f32 k;
-    s32 i;
-
-    for (i = 0; i < 3; i++) {
-        d[i] = l[0] * m[i] + l[1] * m[4 + i] + l[2] * m[8 + i];
-    }
-    k = 1.0f / sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
-    for (i = 0; i < 4; i++) {
-        a[i] = l[4] * m[i] + l[5] * m[4 + i] + l[6] * m[8 + i] + l[7] * m[12 + i];
-        b[i] = l[8] * m[i] + l[9] * m[4 + i] + l[10] * m[8 + i] + l[11] * m[12 + i];
-    }
-    for (i = 0; i < 3; i++) {
-        out[i * 4 + 3] = m[i * 4 + 3];
-        out[i * 4 + 0] = d[i] * k;
-        out[i * 4 + 1] = a[i];
-        out[i * 4 + 2] = b[i];
+    asm {
+        .set noreorder
+         lqc2       vf7, 0x0(m)
+         lqc2       vf8, 0x10(m)
+         lqc2       vf9, 0x20(m)
+         lqc2       vf10, 0x30(m)
+         lqc2       vf11, 0x0(l)
+         vmulax.xyz ACC, vf7, vf11x
+         vmadday.xyz ACC, vf8, vf11y
+         vmaddz.xyz vf11, vf9, vf11z
+         vmul.xyz   vf12, vf11, vf11
+         vaddy.x    vf12, vf12, vf12y
+         vaddz.x    vf12, vf12, vf12z
+         vrsqrt     Q, vf0w, vf12x
+         vwaitq
+         vmulq.xyz  vf4, vf11, Q
+         lqc2       vf11, 0x10(l)
+         lqc2       vf12, 0x20(l)
+         vmulax.xyzw ACC, vf7, vf11x
+         vmadday.xyzw ACC, vf8, vf11y
+         vmaddaz.xyzw ACC, vf9, vf11z
+         vmaddw.xyzw vf5, vf10, vf11w
+         vmulax.xyzw ACC, vf7, vf12x
+         vmadday.xyzw ACC, vf8, vf12y
+         vmaddaz.xyzw ACC, vf9, vf12z
+         vmaddw.xyzw vf6, vf10, vf12w
+         vaddx.x    vf7, vf0, vf4x
+         vaddy.x    vf8, vf0, vf4y
+         vaddz.x    vf9, vf0, vf4z
+         vaddx.y    vf7, vf0, vf5x
+         vaddy.y    vf8, vf0, vf5y
+         vaddz.y    vf9, vf0, vf5z
+         vaddx.z    vf7, vf0, vf6x
+         vaddy.z    vf8, vf0, vf6y
+         vaddz.z    vf9, vf0, vf6z
+         sqc2       vf7, 0x0(out)
+         sqc2       vf8, 0x10(out)
+         sqc2       vf9, 0x20(out)
     }
     f[0] = 0.0f;
-    f[1] = D_0027664C;
-    f[2] = D_00276650;
+    f[1] = D_0027664C[0];
+    f[2] = D_00276650[0];
 }
+
+typedef struct {
+    f32 w[4];
+} F32x4;
 
 /* The three lights' colours: the ambient parts (w 0), then the light parts times s, at most s
    (alpha 128). */
 // src: MH1-SYM 0x0017C960
 void PS2SHADER_ADD_LIGHTCOL3_2(f32 *out, f32 s) {
-    const f32 *amb[3];
-    const f32 *col[3];
-    s32 i;
-    s32 j;
+    F32x4 v[6];
+    F32x4 *p = v;
 
-    amb[0] = D_00276664;
-    col[0] = D_00276684;
-    amb[1] = D_002766CC;
-    col[1] = D_002766EC;
-    amb[2] = D_00276734;
-    col[2] = D_00276754;
-    for (i = 0; i < 3; i++) {
-        for (j = 0; j < 3; j++) {
-            out[i * 4 + j] = amb[i][j];
-            out[12 + i * 4 + j] = col[i][j] * s < s ? col[i][j] * s : s;
-        }
-        out[i * 4 + 3] = 0.0f;
-        out[12 + i * 4 + 3] = 128.0f;
+    v[0] = *(F32x4 *)D_00276664;
+    v[1] = *(F32x4 *)D_00276684;
+    v[2] = *(F32x4 *)D_002766CC;
+    v[3] = *(F32x4 *)D_002766EC;
+    v[4] = *(F32x4 *)D_00276734;
+    v[5] = *(F32x4 *)D_00276754;
+    asm {
+        .set noreorder
+        lqc2 vf4, 0x0(p)
+        lqc2 vf5, 0x20(p)
+        lqc2 vf6, 0x40(p)
+        lqc2 vf7, 0x10(p)
+        lqc2 vf8, 0x30(p)
+        lqc2 vf9, 0x50(p)
+        vsub.w vf4, vf0, vf0
+        vsub.w vf5, vf0, vf0
+        vsub.w vf6, vf0, vf0
+        mfc1 t0, s
+        ctc2.ni t0, vi21
+        sqc2 vf4, 0x0(out)
+        sqc2 vf5, 0x10(out)
+        sqc2 vf6, 0x20(out)
+        vmuli.xyz vf7, vf7, I
+        vmuli.xyz vf8, vf8, I
+        vmuli.xyz vf9, vf9, I
+        vnop
+        vminii.xyz vf7, vf7, I
+        vminii.xyz vf8, vf8, I
+        vminii.xyz vf9, vf9, I
+        vnop
+        sqc2 vf7, 0x30(out)
+        sqc2 vf8, 0x40(out)
+        sqc2 vf9, 0x50(out)
     }
+    out[23] = 128.0f;
+    out[19] = 128.0f;
+    out[15] = 128.0f;
 }
-#endif
 
 extern f32 D_00276694[3];       /* the three lights: the first's direction */
 extern f32 D_00276708[3];

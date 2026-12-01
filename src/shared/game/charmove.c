@@ -3086,17 +3086,20 @@ extern u16 D_006DD9B0[][2];     /* per zone action: its step (alone, and from 0x
    1 when it acted. */
 #ifdef NON_MATCHING   /* close: an extra mask of the zone action before the compares; one branch order */
 s32 func_0061D7A0(DrawObjFull *o, u8 b) {
+    s32 k;
+
     if (!o->unkAB8) {
         return 0;
     }
     o->unkAB8 = 0;
-    if (!o->unkAB9) {
+    k = o->unkAB9;
+    if (!k) {
         return 0;
     }
     if (o->unkBA0 & 0x80) {
-        if (o->unkAB9 != 0x2F && o->unkAB9 != 0x30 && o->unkAB9 != 0x20 && o->unkAB9 != 0x1F &&
-            o->unkAB9 != 7 && o->unkAB9 != 0x29 && o->unkAB9 != 0x1A && o->unkAB9 != 2 &&
-            o->unkAB9 != 1) {
+        if (k != 0x2F && k != 0x30 && k != 0x20 && k != 0x1F &&
+            k != 7 && k != 0x29 && k != 0x1A && k != 2 &&
+            k != 1) {
             return 0;
         }
     }
@@ -3122,7 +3125,7 @@ s32 func_0061D7A0(DrawObjFull *o, u8 b) {
     case 2:
         if (b == 0) {
             o->act[0] = 1;
-            o->act[1] = o->unkABA ? 0x17 : 0x18;
+            o->act[1] = o->unkABA ? 0x17U : 0x18U;
             o->act[2] = 0;
             o->act[3] = 0;
             func_00635920(o);
@@ -4400,7 +4403,6 @@ void func_0058C240(DrawObjFull *o);
 
 /* Death (health 0: falls, action 4), then the action's step: actions 3 and up (dying, down)
    on their own, else the usual movement. */
-#ifdef NON_MATCHING   /* branch to the epilogue (delay slot) */
 void func_0058C0C0(DrawObjFull *o) {
     if (o->unk544 == 0) {
         switch (o->act[0]) {
@@ -4441,6 +4443,7 @@ void func_0058C0C0(DrawObjFull *o) {
             o->unkFB9[1] = 0;
             o->unkFB9[2] = 0;
         }
+        return;
     } else {
         o->unkBA0 &= ~0x100000;
         if (o->unkBA0 & 0x80000) {
@@ -4450,7 +4453,6 @@ void func_0058C0C0(DrawObjFull *o) {
         }
     }
 }
-#endif
 
 #include "item.h"
 

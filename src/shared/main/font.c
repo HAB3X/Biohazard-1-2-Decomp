@@ -288,8 +288,8 @@ extern TextLines D_002F7440;
 void func_001B3400(void);
 
 /* 1 if a line of size at y doesn't cross one above prio and a line is free. */
-s32 func_001B3490(s32 prio, s32 x, s32 y, s32 size);
-s32 func_001B3490(s32 prio, s32 x, s32 y, s32 size) {
+static s32 func_001B3490(s32 prio, s32 x, s32 y, s32 size);
+static s32 func_001B3490(s32 prio, s32 x, s32 y, s32 size) {
     TextLines *t = &D_002F7440;
     TextLine *l;
     s32 i;
@@ -324,7 +324,6 @@ s32 func_001B3550(s32 x, s32 y, u8 *text) {
 /* Puts up a line of text (fade 0: at once, else fading in) if nothing above prio is in its way;
    its alpha, or NULL. */
 u8 *func_001B35E0(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text, s32 fade);
-#ifdef NON_MATCHING   /* two argument copies in the prologue are scheduled the other way round */
 u8 *func_001B35E0(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text, s32 fade) {
     TextLines *t = &D_002F7440;
     TextLine *l;
@@ -359,7 +358,6 @@ u8 *func_001B35E0(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text, s32 fad
     l->fade = (s16)fade;
     return &l->color;
 }
-#endif
 
 /* Shows text at x, y for timer frames (prio 1, no fade) at alpha. */
 void func_001B37E0(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha) {
@@ -980,14 +978,13 @@ u32 func_001B52A0(u8 **s) {
 /* The glyph for a Unicode character: a 256-entry page table at the start of the font, then
    pages of 256 u16 glyph numbers (+1, 0 = none). Missing ones become '?' when the font has
    all of Unicode. */
-#ifdef NON_MATCHING   /* close: operand order / scheduling differs */
 s32 func_001B53D0(DrawList *dl, u32 c) {
     u8 *font = dl->font;
     u8 page = font[(c >> 8) & 0xFF];
     u16 g;
 
     if (page != 0) {
-        g = *(u16 *)((page << 9) + font - 0x100 + (c & 0xFF) * 2);
+        g = ((u16 (*)[0x100])(font - 0x100))[page][c & 0xFF];
         if (g != 0) {
             return g - 1;
         }
@@ -997,7 +994,6 @@ s32 func_001B53D0(DrawList *dl, u32 c) {
     }
     return func_001B53D0(dl, '?');
 }
-#endif
 
 s32 func_001B5440(DrawList *dl, u32 glyph) {
     return glyph < dl->glyphCount;

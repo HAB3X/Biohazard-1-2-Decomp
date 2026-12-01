@@ -212,7 +212,6 @@ extern u8 *D_003937A0[0x40];    /* the objects that can be hit this frame */
 /* Clears o's hits for the frame and, unless it is still in its hit wait (0x32; 0xFF: never),
    lists it among the targets (when it has a hit shape, 0x1D8). */
 void func_005ABA30(u8 *o);
-#ifdef NON_MATCHING   /* the original leaves nops in its branch delay slots */
 void func_005ABA30(u8 *o) {
     u8 w;
 
@@ -226,12 +225,14 @@ void func_005ABA30(u8 *o) {
         if ((w & 0xFF) != 0xFF) {
             o[0x32] = w - 1;
         }
-    } else if ((u16)D_0023BE08 < 0x40 && *(s32 *)(o + 0x1D8) != 0) {
+        return;
+    }
+    if ((u16)D_0023BE08 < 0x40 && *(s32 *)(o + 0x1D8) != 0) {
         D_003937A0[(u16)D_0023BE08] = o;
         (*(u16 *)&D_0023BE08)++;
+        return;
     }
 }
-#endif
 
 /* A character's hit spheres (0x1D8, ended by radius -1): offset from a bone, radius, bone. */
 typedef struct {
@@ -272,20 +273,19 @@ void func_005AB840(u8 *o) {
 
 /* The same for a thing, by its own matrix (0x50). */
 void func_005AB930(u8 *o);
-#ifdef NON_MATCHING   /* the original keeps &p.y and &p.z in s registers; loop layout */
 void func_005AB930(u8 *o) {
     HitSphere *h = *(HitSphere **)(o + 0x1D8);
     f32 *out;
-    s32 n;
     f32 *m;
+    s32 n;
     Vec3f p;
 
     if (h == NULL) {
         return;
     }
     out = *(f32 **)(o + 0x1DC);
-    m = (f32 *)(o + 0x50);
     for (n = 0; h->r != -1.0f; h++, out += 3) {
+        m = (f32 *)(o + 0x50);
         flvecApplyMat33(&p.x, h->off, m);
         n++;
         out[0] = p.x + m[12];
@@ -294,4 +294,3 @@ void func_005AB930(u8 *o) {
     }
     o[0x1E0] = n;
 }
-#endif

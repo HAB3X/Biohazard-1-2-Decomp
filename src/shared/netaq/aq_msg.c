@@ -51,20 +51,19 @@ void func_00821850(s16 v) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* the message sits 8 bytes higher on the stack, and two argument loads swap */
 /* message 4 (8 bytes): byte 0 type, 1 size, 2 sender, 3 type again, 4 1, 5 player, 6 its state (unk_0x1E2), 7 0 */
 void func_00821400(int player, int a1, int a2) {
-    u8 m[8];
+    u8 m[16];
 
     if (player < 4 && a2 == 0) {
         u16 v = D_00476DD0[player].unk_0x1E2;
 
         if (v < 0x80) {
             m[1] = 8;
-            m[5] = player;
             m[4] = 1;
             m[6] = v;
             m[0] = 4;
+            m[5] = player;
             m[3] = 4;
             m[7] = 0;
             m[2] = D_0048BF7D[0];
@@ -72,4 +71,3 @@ void func_00821400(int player, int a1, int a2) {
         }
     }
 }
-#endif

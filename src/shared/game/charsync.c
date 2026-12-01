@@ -1065,20 +1065,18 @@ s32 func_005C1430(DrawObjFull *o, u8 slot) {
 
 /* Room left in the character's four slots (an item with flag 0x20000 takes two). */
 s32 func_005C1C50(DrawObjFull *o);
-#ifdef NON_MATCHING   /* the original picks 1 or 2 with movz; ours branches */
 s32 func_005C1C50(DrawObjFull *o) {
     u32 i = 0;
     s32 n = 0;
 
     do {
         if (o->unkC84[i] != 0) {
-            n += func_00583EA0(o->unkC84[i], 0x20000) != 0 ? 2 : 1;
+            n += func_00583EA0(o->unkC84[i], 0x20000) != 0 ? 2U : 1U;
         }
         i++;
     } while (i < 4);
     return 4 - n;
 }
-#endif
 
 /* Room for item (slot) in character 6's extra four, or character 7's three for each of the
    items 0x12C-0x12E. */

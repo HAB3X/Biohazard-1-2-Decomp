@@ -7,28 +7,28 @@ kept as original code by design.
 <!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,491 | 6,353 (43.8%) | 8,138 |
-| File 2 | 15,466 | 5,456 (35.3%) | 10,010 |
+| File 1 | 14,491 | 6,383 (44.0%) | 8,108 |
+| File 2 | 15,466 | 5,474 (35.4%) | 9,992 |
 
 ### By part of the program
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 3,727 / 5,358 (69.6%) | 1,631 | 3,047 / 5,461 (55.8%) | 2,414 |
-| game | gameplay: enemies, items, scenarios | 706 / 4,414 (16.0%) | 3,708 | 615 / 5,098 (12.1%) | 4,483 |
+| main | engine, sound, video, system libraries | 3,739 / 5,358 (69.8%) | 1,619 | 3,057 / 5,461 (56.0%) | 2,404 |
+| game | gameplay: enemies, items, scenarios | 718 / 4,414 (16.3%) | 3,696 | 620 / 5,098 (12.2%) | 4,478 |
 | netwk | online lobby and networking | 1,017 / 2,381 (42.7%) | 1,364 | 924 / 2,391 (38.6%) | 1,467 |
 | nethttp | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
 | single | offline mode | 93 / 329 (28.3%) | 236 | 65 / 347 (18.7%) | 282 |
-| submain | helper code | 71 / 190 (37.4%) | 119 | 51 / 191 (26.7%) | 140 |
+| submain | helper code | 76 / 190 (40.0%) | 114 | 54 / 191 (28.3%) | 137 |
 | demo | title and demo screens | 37 / 172 (21.5%) | 135 | 51 / 312 (16.3%) | 261 |
-| netaq | network extras | 19 / 68 (27.9%) | 49 | 20 / 72 (27.8%) | 52 |
+| netaq | network extras | 20 / 68 (29.4%) | 48 | 20 / 72 (27.8%) | 52 |
 | DNAS | online disc check | original code | — | original code | — |
 
 ### By kind of code
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|
-| Capcom game code | 3,015 / 9,171 (32.9%) | 6,156 | 2,672 / 10,045 (26.6%) | 7,373 |
+| Capcom game code | 3,045 / 9,171 (33.2%) | 6,126 | 2,690 / 10,045 (26.8%) | 7,355 |
 | CRI ADX and Sofdec | 2,044 / 2,892 (70.7%) | 848 | 1,558 / 2,898 (53.8%) | 1,340 |
 | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
 | Sony runtime libraries | 582 / 814 (71.5%) | 232 | 493 / 818 (60.3%) | 325 |

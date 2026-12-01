@@ -41,8 +41,8 @@ void func_001D1750(GameWork *w) {
     do {
         memset(ref, 0, sizeof(EnemyModel));
         memset(slot, 0, sizeof(Slot1468));
-        slot->unk0 = slot->unk820;
-        slot->unk4 = slot->unkA20;
+        slot->unk0 = (u32 *)slot->unk820;
+        slot->unk4 = (u32 *)slot->unkA20;
         slot->unk818 = slot->unkC20;
         slot->buf = buf;
         ref->index = i;
@@ -408,13 +408,13 @@ void func_001D24E0(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 share
    keep them loaded); flags 0x80000000 the scenario holds them, 0x40000000 (2), else the room;
    0x20000000 the _N variant. */
 s32 func_001D2260(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared);
-#ifdef NON_MATCHING   /* first draft (registers) */
 s32 func_001D2260(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared) {
     EnemyModel *m;
     EnemyTex *t;
     s16 *tex;
     s32 group = 0;
     s32 mode;
+    s32 key;
     s32 load;
     s32 alt;
     u16 n;
@@ -439,7 +439,8 @@ s32 func_001D2260(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared) {
     alt = (flags & 0x20000000) != 0;
     load = 0;
     n = alt << 15;
-    m = modelcache_find_by_key(group, id | n);
+    key = id | n;
+    m = modelcache_find_by_key(group, key);
     if (m != NULL) {
         m->flags = mode | (m->flags & ~mode);
         if (owner != NULL) {
@@ -455,7 +456,7 @@ s32 func_001D2260(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared) {
             return 0;
         }
         m->flags = mode;
-        m->id = id | n;
+        m->id = key;
         m->refs = 1;
         m->group = group;
     }
@@ -482,7 +483,6 @@ s32 func_001D2260(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared) {
     }
     return 1;
 }
-#endif
 
 /* The same, held by the scenario when it is for no object. */
 void func_001D24C0(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared, s32 unused) {

@@ -346,12 +346,10 @@ extern u8 D_00711080[4][0x480]; /* per floor: the walkable grid, 96 x 96 bits (0
 extern s8 D_0023AE60[4];        /* the floors */
 extern u8 D_003967B0[8][4];
 void func_0067C1A0(void);
-#ifdef NON_MATCHING
 /* (roomsets.c's func_0067B020 is static there; this copy serves the drafts here) */
 static s8 *func_0067B020(RoomObj *o) {
-    return (s8 *)&D_006EF480[D_00716000[o->type].model] + (o->unk14 & 3) * 4;
+    return (s8 *)&D_006EF480[D_00716000[(u16)o->type].model] + ((u16)o->unk14 & 3) * 4;
 }
-#endif
 s8 func_0067D8B0(s8 x, s8 y);
 void *memset(void *p, s32 c, u32 n);
 

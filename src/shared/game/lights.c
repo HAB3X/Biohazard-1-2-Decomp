@@ -168,18 +168,17 @@ typedef struct {
 } RoomFx2;              /* 0xC */
 
 extern RoomFx2 D_003632F0[];
-extern s32 D_003639A4;
+extern s32 D_003639A4[];
 void func_00547680(Obj250L *p);
 
 void func_00546FE0(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_00546FE0(void) {
+    s32 i;
     RoomFx2 *f;
     Obj250L *p;
-    s32 i;
     s32 k;
 
-    for (i = 0, f = D_003632F0; i < D_003639A4; i++, f++) {
+    for (i = 0, f = D_003632F0; i < D_003639A4[0]; i++, f++) {
         p = func_00620BE0(NULL, func_00547680, 0, 1);
         if (p != NULL) {
             u8 *q = (u8 *)p;
@@ -200,7 +199,6 @@ void func_00546FE0(void) {
         }
     }
 }
-#endif
 
 extern s16 D_0023BB98;
 extern s16 D_0023BB94;
@@ -468,14 +466,18 @@ extern f32 D_00239D44;
 /* The value at frame of n keys (each a value and the frame it is reached at), in a straight
    line between them. */
 f32 func_005607B0(LightKey *keys, s32 frame, s32 n);
-#ifdef NON_MATCHING   /* the key loop's compare into $at; lo's two fields in swapped registers */
+/* A key's value (an inline accessor: the original reads hi's before lo's). */
+static inline s16 key_value(LightKey *k) {
+    return k->a;
+}
+
 f32 func_005607B0(LightKey *keys, s32 frame, s32 n) {
     s32 i;
     LightKey *lo;
     LightKey *hi;
 
     for (i = 0; i < n; i++) {
-        if (frame < keys[i].b) {
+        if (keys[i].b > frame) {
             break;
         }
     }
@@ -487,9 +489,8 @@ f32 func_005607B0(LightKey *keys, s32 frame, s32 n) {
     }
     lo = &keys[i - 1];
     hi = &keys[i];
-    return lo->a + (f32)(hi->a - lo->a) * ((f32)(frame - lo->b) / (f32)(hi->b - lo->b));
+    return lo->a + (f32)(key_value(hi) - key_value(lo)) * ((f32)(frame - lo->b) / (f32)(hi->b - lo->b));
 }
-#endif
 
 
 #ifdef NON_MATCHING   /* two addu operands swapped in the last key's address */

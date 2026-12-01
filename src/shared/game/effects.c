@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "options.h"
 #include "object.h"
@@ -238,9 +239,10 @@ void func_00556CE0(Obj250L *p);
 
 /* (Room 0x18) three of effect 0x21 around a player. */
 void func_00556BD0(DrawObjFull *player);
-#ifdef NON_MATCHING   /* first draft */
 void func_00556BD0(DrawObjFull *player) {
     void *def[2];
+    void *d0;
+    void *d1;
     Obj250L *p;
     s32 i;
 
@@ -251,24 +253,24 @@ void func_00556BD0(DrawObjFull *player) {
         return;
     }
     for (i = 0; i < 3; i++) {
-        p = func_00620280(NULL, 0, 1);
-        if (p == NULL) {
+        if ((p = func_00620280(NULL, 0, 1)) == NULL) {
             return;
         }
         func_00621600(p, 0x21, 0);
-        func_00560400(0, def, p->unk206);
+        func_00560400((s32)p, def, (u16)p->unk206);
+        d0 = def[0];
+        d1 = def[1];
         p->update = func_00556CE0;
         p->kind = 0xC;
         p->draw = D_00343030;
         p->mtx = NULL;
         p->target = player;
         p->flags = 0x1AB93;
-        func_00620C50(p, def[0], def[1], -1);
+        func_00620C50(p, d0, d1, -1);
         p->unk5 = i;
         p->unk1FF = 0;
     }
 }
-#endif
 
 void flmatCopy(Mat44 *dst, const Mat44 *src);
 
@@ -308,11 +310,10 @@ void func_00622DD0(Obj250L *p);
 
 /* (A poisoned player) its effect. */
 void func_005AEDB0(DrawObjFull *player);
-#ifdef NON_MATCHING   /* first draft */
 void func_005AEDB0(DrawObjFull *player) {
-    Obj250L *p = func_00620B70(7);
+    Obj250L *p;
 
-    if (p != NULL) {
+    if ((p = func_00620B70(7)) != NULL) {
         func_00621600(p, 7, -1);
         p->unk0 = 1;
         p->unk1 = 0;
@@ -321,10 +322,9 @@ void func_005AEDB0(DrawObjFull *player) {
         p->kind = 0x15;
         p->unk4 = 0;
         p->target = player;
-        p->unkC = func_001ADEF0(1) & 0xF;
+        p->unkC = (s16)func_001ADEF0(1) & 0xF;
     }
 }
-#endif
 
 void flmatInit(Mat44 *m);
 void flmatCopy33(Mat44 *dst, Mat44 *src);

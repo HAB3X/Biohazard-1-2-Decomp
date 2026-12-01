@@ -93,11 +93,11 @@ static Chunk *GetFileHeadAAN(void *p) {
 MotionFileTrack *func_001A1320(void *p, s32 n);
 
 /* Motion n's chunk. */
-#ifdef NON_MATCHING   /* first draft (registers/scheduling) */
 MotionFileTrack *func_001A1320(void *p, s32 n) {
-    u8 *c = (u8 *)GetFileHeadAAN(p) + 0x14;
-    MotionFileTrack *t = (MotionFileTrack *)c;
     s32 i;
+    u8 *h = (u8 *)GetFileHeadAAN(p);
+    u8 *c = h + 0x14;
+    MotionFileTrack *t = (MotionFileTrack *)(h + 0x14);
 
     for (i = 0; i < n; i++) {
         c += t->size;
@@ -105,7 +105,6 @@ MotionFileTrack *func_001A1320(void *p, s32 n) {
     }
     return t;
 }
-#endif
 
 /* The loop time (0 and 0 when the motions don't loop). */
 // src: MH1 0x0018F180
@@ -975,24 +974,20 @@ static s32 func_001A2CB0(WChunkFile *m, u32 n) {
 }
 
 static s32 func_001A2D30(WChunkFile *m);
-#ifdef NON_MATCHING   /* first draft (registers) */
 /* All strips' counts. */
 static s32 func_001A2D30(WChunkFile *m) {
-    u32 i;
     u32 n;
-    s32 sum;
+    u32 i;
+    s32 sum = 0;
 
-    sum = 0;
-    n = GetIndexListNumAMOModelMesh(m);
-    if (n == -1) {
-        return n;
+    if ((n = GetIndexListNumAMOModelMesh(m)) == -1) {
+        return -1;
     }
     for (i = 0; i < n; i++) {
         sum += func_001A2CB0(m, i);
     }
     return sum;
 }
-#endif
 
 /* Vertex count (-1: none). */
 // src: MH1 0x00191270

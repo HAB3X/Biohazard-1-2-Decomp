@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "sce.h"
 #include "mcjob.h"
 
@@ -6,11 +7,10 @@
 extern u8 D_00308C80[][0x100];  /* each socket's buffer */
 extern u8 D_0023BBD0[8];        /* the clock when the cards were opened */
 
-#ifdef NON_MATCHING   /* the original keeps pointers to the socket parameters' fields in saved registers */
 void func_001BD8F0(void) {
-    McJob *mc = &MemcardWork;
     sceMc2SocketParam p;
     s32 i;
+    McJob *mc = &MemcardWork;
 
     memset(mc, 0, sizeof(McJob));
     MemcardWork.ports = 1;
@@ -24,4 +24,3 @@ void func_001BD8F0(void) {
     }
     sceCdReadClock(D_0023BBD0);
 }
-#endif

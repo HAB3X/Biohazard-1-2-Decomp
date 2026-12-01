@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "options.h"
 #include "task.h"
@@ -988,7 +989,6 @@ void build_and_send_list_screen_msg(void);
 void func_001D7260(s32 mode);
 
 /* The message's scene: its room, its things and their sets (1: not ready yet). */
-#ifdef NON_MATCHING   /* the sets loop: the original keeps &sets[i].id and &sets[i].n in their own registers (frame 0x60) */
 s32 func_005BC430(void) {
     s32 i;
     u8 *t;
@@ -1026,9 +1026,9 @@ s32 func_005BC430(void) {
         }
     }
     load_demo_bg_motion(D_00306590.unk1A, D_0035FFD0.a, D_0035FFD0.b, D_0035FFD0.who);
-    for (i = 0; i < 0x10; i++) {
-        for (j = 0; j < D_0035FFD0.sets[i].n; j++) {
-            func_0064A6F0(D_0035FFD0.sets[i].id, D_0035FFD0.a, D_0035FFD0.sets[i].a[j][0], D_0035FFD0.sets[i].b[j][0]);
+    for (j = 0; j < 0x10; j++) {
+        for (i = 0; i < D_0035FFD0.sets[j].n; i++) {
+            func_0064A6F0(D_0035FFD0.sets[j].id, D_0035FFD0.a, D_0035FFD0.sets[j].a[i][0], D_0035FFD0.sets[j].b[i][0]);
         }
     }
     func_001D5670();
@@ -1036,7 +1036,6 @@ s32 func_005BC430(void) {
     func_001D7260(0);
     return 0;
 }
-#endif
 
 extern MsgWork *D_0023BE7C;     /* the message (D_0035FFD0) */
 void func_005BC7D0(void);

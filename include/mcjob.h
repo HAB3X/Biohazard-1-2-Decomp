@@ -9,6 +9,7 @@ typedef struct {
     s32 type;           /* 2: memory card */
     s32 port;
     s32 slot;
+    u8 unkC[0x14];      /* not set here; the caller's frame shows the struct is over 0x10 bytes */
 } sceMc2SocketParam;
 
 typedef struct {

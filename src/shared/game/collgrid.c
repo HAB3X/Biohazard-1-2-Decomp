@@ -51,8 +51,8 @@ void func_005E4E00(CollFile *f) {
     D_003938A8.g[0].unk10 = f->unk18;
     D_003938A8.g[0].unk14 = f->unk1C;
     D_003938A8.g[0].cells = (s32 **)(base + f->cells);
-    D_003938A8.unk40[0] = 0;
     D_003938A8.g[0].list = base + f->list;
+    D_003938A8.unk40[0] = 0;
     func_005E8600();
     for (y = 0; y < ((CollFile *)(base - 8))->ny; y++) {
         for (x = 0; x < ((CollFile *)(base - 8))->nx; x++) {
@@ -80,8 +80,8 @@ void func_005E4F30(CollFile *f) {
     D_003938A8.g[1].unk10 = f->unk18;
     D_003938A8.g[1].unk14 = f->unk1C;
     D_003938A8.g[1].cells = (s32 **)(base + f->cells);
-    D_003938A8.unk40[1] = 0;
     D_003938A8.g[1].list = base + f->list;
+    D_003938A8.unk40[1] = 0;
     for (y = 0; y < ((CollFile *)(base - 8))->ny; y++) {
         for (x = 0; x < ((CollFile *)(base - 8))->nx; x++) {
             c = &D_003938A8.g[1].cells[x + y * ((CollFile *)(base - 8))->nx];

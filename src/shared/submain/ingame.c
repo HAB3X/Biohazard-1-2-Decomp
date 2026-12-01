@@ -27,31 +27,27 @@ void Mtx_Mul(Mat44 *out, Mat44 *a, Mat44 *b);
 void func_00190BF0(Mat44 *m);
 
 f32 func_00191950(u32 a);
-void flmatRotXYZ33(f32 rx, f32 ry, f32 rz, Mat44 *m);
+void flmatRotXYZ33(Mat44 *m, f32 rx, f32 ry, f32 rz);
 
 void func_00340210(s32 rx, s32 ry, s32 rz, Mat44 *m);
-#ifdef NON_MATCHING   /* a float move is scheduled one slot earlier */
 /* Rotates m by three 16-bit angles (x, then y, then z). */
 void func_00340210(s32 rx, s32 ry, s32 rz, Mat44 *m) {
     f32 x = func_00191950((u16)rx);
     f32 y = func_00191950((u16)ry);
 
-    flmatRotXYZ33(x, y, func_00191950((u16)rz), m);
+    flmatRotXYZ33(m, x, y, func_00191950((u16)rz));
 }
-#endif
 
-void flmatSetXYZ33(f32 rx, f32 ry, f32 rz, Mat44 *m);
+void flmatSetXYZ33(Mat44 *m, f32 rx, f32 ry, f32 rz);
 
 void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
-#ifdef NON_MATCHING   /* a float move is scheduled one slot earlier */
 /* A rotation matrix from three 16-bit angles. */
 void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m) {
     f32 x = func_00191950((u16)rx);
     f32 y = func_00191950((u16)ry);
 
-    flmatSetXYZ33(x, y, func_00191950((u16)rz), m);
+    flmatSetXYZ33(m, x, y, func_00191950((u16)rz));
 }
-#endif
 
 #ifdef NON_MATCHING   /* VU0 in the original */
 /* out = a + b */
@@ -425,17 +421,13 @@ void func_003424B0(void *obj) {
 void func_00344960(RoomPart *p, s32 *a);
 /* The glow pass n's 8 KiB of the work area (0xFF: the current pass); 0 past 8. */
 s32 func_00344AB0(u8 n);
-#ifdef NON_MATCHING   /* the original leaves a nop in the first branch's delay slot */
 s32 func_00344AB0(u8 n) {
-    if (n == 0xFF) {
-        n = D_0023BCC0;
-    }
+    n = n == 0xFF ? D_0023BCC0 : n;
     if (n >= 8) {
         return 0;
     }
     return D_00306590.unk4C + 0x2BF000 + (n << 13);
 }
-#endif
 
 void func_00344A40(void);
 void func_00344B00(f32 *pos, s16 *rot, f32 *m, f32 *u, f32 *v);
@@ -469,7 +461,7 @@ void func_003435F0(void *obj, u8 *shown, AnimEntry *anim, void (*extra)(void *, 
     FlBone *b;
 
     flmatMakeTrans(0.0f, 0.0f, 0.0f, (f32 *)&m);
-    flmatSetXYZ33(0.0f, 0.0f, 0.0f, &m);
+    flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
     flSetRenderState(0x19, &m);
     flSetRenderState(0x5E, (void *)0x32);
     glowed = 0;
@@ -645,7 +637,7 @@ void func_00341EB0(void *obj) {
         func_003445C0(o);
         break;
     case 8:
-        func_00680EF0(o->unk200, o->unk241);
+        func_00680EF0((f32 *)o->unk200, o->unk241);
         func_003424B0(o);
         break;
     case 13:
@@ -1148,11 +1140,11 @@ void func_00342740(void *e0) {
     flSetRenderState(0x60, NULL);
     if (e->flags & 0x200) {
         flmatMakeTrans(e->uv[0] + e->uvOfs[0], e->uv[1] + e->uvOfs[1], 0.0f, (f32 *)&m3);
-        flmatSetXYZ33(0.0f, 0.0f, e->uvRot, &m3);
+        flmatSetXYZ33(&m3, 0.0f, 0.0f, e->uvRot);
         flmatScaleFactor33(&m3, e->uvScale[0], e->uvScale[1], 1.0f);
     } else {
         flmatMakeTrans(0.0f, 0.0f, 0.0f, (f32 *)&m3);
-        flmatSetXYZ33(0.0f, 0.0f, 0.0f, &m3);
+        flmatSetXYZ33(&m3, 0.0f, 0.0f, 0.0f);
     }
     flSetRenderState(0x19, &m3);
     if (e->flags & 0x400) {

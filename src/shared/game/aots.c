@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "item.h"
 #include "options.h"
@@ -410,17 +411,16 @@ void func_00593FA0(Aot *a) {
 }
 
 /* Type 6: corners 1 and 2 taken through model p.w[8]'s matrix (from its frame). */
-#ifdef NON_MATCHING   /* the original keeps &v[1], &v[2] in s-registers */
 void func_005960A0(Aot *a) {
-    f32 r[16];
-    f32 p[4];
-    f32 v[4];
     f32 t[4];
+    f32 v[4];
+    f32 p[4];
+    f32 r[16];
     u32 i;
 
     flmatGetTrans(t, D_00470090.mats[a->p.w[8]]);
     flmatInvert(r, D_00470090.mats[a->p.w[8]]);
-    for (i = 1; i < 3; i++) {
+    for (i = 1; i <= 2; i++) {
         v[0] = a->corner[i][0];
         v[1] = 0.0f;
         v[2] = a->corner[i][1];
@@ -432,7 +432,6 @@ void func_005960A0(Aot *a) {
         a->corner[i][1] = p[2];
     }
 }
-#endif
 
 
 /* A new item area (type 0x80): footprint c, heights top/bottom, for item slot index. */
