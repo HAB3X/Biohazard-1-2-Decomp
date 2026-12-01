@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -75,7 +76,6 @@ s32 func_0065AFA0(u32 *args) {
 }
 
 s32 func_0065AFD0(u32 *args);
-#ifdef NON_MATCHING   /* regalloc: two address registers swapped */
 /* 0x05: starts our timer args[0] (args[1] frames, args[2] what for) unless it runs */
 s32 func_0065AFD0(u32 *args) {
     u32 i = args[0];
@@ -90,7 +90,6 @@ s32 func_0065AFD0(u32 *args) {
     D_0048BE24[D_0048BF60.unk1D].count[i] = c;
     return 0;
 }
-#endif
 
 /* 0x06: stops our timer args[0] */
 s32 func_0065B050(u32 *args) {
@@ -251,13 +250,11 @@ s32 func_0065B560(u32 *args) {
 void func_0058EC30(f32 scale, s16 a, u8 b, s16 c);
 
 s32 func_0065B5F0(u32 *args);
-#ifdef NON_MATCHING   /* the args pointer is copied to a2 */
 /* 0x17: args[3] is a percentage */
 s32 func_0065B5F0(u32 *args) {
-    func_0058EC30((f32)args[3] / 100.0f, *(s16 *)&args[1], *(u8 *)&args[0], *(s16 *)&args[2]);
+    func_0058EC30((f32)args[3] / 100.0f, (s16)args[1], (u8)args[0], (s16)args[2]);
     return 0;
 }
-#endif
 
 /* 0x18: if (D_003AEF50.unk3 == args[0]) is args[1] */
 s32 func_0065B660(u32 *args) {
@@ -417,15 +414,11 @@ s32 func_0065B890(u32 *args) {
 void func_00562970(s16 a, s8 b);
 
 s32 func_0065BA00(u32 *args);
-#ifdef NON_MATCHING   /* first draft: registers/order differ */
 /* 0x38 */
 s32 func_0065BA00(u32 *args) {
-    s16 a = *(s16 *)&args[0];
-
-    func_00562970(a, *(s8 *)&args[1]);
+    func_00562970((s16)args[0], (s8)args[1]);
     return 0;
 }
-#endif
 
 ItemSlot *func_005626B0(u16 owner, u16 id, s16 arg);
 extern s8 D_0023BE14;                   /* characters in the game */
@@ -1046,15 +1039,14 @@ s32 func_005BD280(MsgFile *src, MsgFile *acc) {
 
 /* Load the messages being shown (D_0048BF60.msgs: file dm<text><text><speaker>.bin each) and
    merge their tables in work memory. mode 0 uses unk4C/unk68's memory, 1 unk6C's. */
-#ifdef NON_MATCHING   /* register allocation: the original keeps &acc.n1 in fp */
 s32 func_005BCEA0(s32 mode) {
+    s32 i;
     char name[0x80];
+    u8 *p;
     MsgFile f;
     MsgFile acc;
     u8 *buf;
-    u8 *p;
     u8 *q;
-    s32 i;
 
     acc.unk0 = 0;
     acc.n1 = 0;
@@ -1138,7 +1130,6 @@ s32 func_005BCEA0(s32 mode) {
     func_001D7260(mode);
     return 0;
 }
-#endif
 
 void func_005BF080(void);
 void func_005BF2A0(void);
@@ -1578,7 +1569,6 @@ s32 func_0065EF50(u32 *args) {
 }
 
 s32 func_0065F070(u32 *args);
-#ifdef NON_MATCHING   /* the original compares with sltiu at (an expanded bgeu) after a nop; registers differ */
 s32 func_0065F070(u32 *args) {
     u8 slot;
     u8 kind;
@@ -1614,17 +1604,16 @@ s32 func_0065F070(u32 *args) {
     j->args[4] = args[6];
     return 0;
 }
-#endif
 
 extern u16 D_0048AFB0[][6];
 
 s32 func_0065FEC0(s32 *args);
-#ifdef NON_MATCHING   /* the constant 1's register */
 s32 func_0065FEC0(s32 *args) {
-    D_0048AFB0[args[0]][5] |= 1 << args[1];
+    u32 b = args[1];
+
+    D_0048AFB0[args[0]][5] |= 1 << b;
     return 0;
 }
-#endif
 
 void func_00540620(s32 row, s32 bit, s32 col);
 void func_00540670(s32 row, s32 bit, s32 col);
@@ -1633,36 +1622,28 @@ void func_00540700(s32 row, s32 bit, s32 col);
 
 /* Flag word bits (D_0048AFB0, column 0): set, clear, and set/clear telling the others. */
 s32 func_0065C220(s32 *args);
-#ifdef NON_MATCHING   /* args[1] is read through args + 1 first */
 s32 func_0065C220(s32 *args) {
-    func_00540670(args[0], args[1], 0);
+    func_00540670(args[0], *(s32 *)((s32)args + 4), 0);
     return 0;
 }
-#endif
 
 s32 func_0065C250(s32 *args);
-#ifdef NON_MATCHING   /* args[1] is read through args + 1 first */
 s32 func_0065C250(s32 *args) {
-    func_00540620(args[0], args[1], 0);
+    func_00540620(args[0], *(s32 *)((s32)args + 4), 0);
     return 0;
 }
-#endif
 
 s32 func_0065C280(s32 *args);
-#ifdef NON_MATCHING   /* args[1] is read through args + 1 first */
 s32 func_0065C280(s32 *args) {
-    func_005406B0(args[0], args[1], 0);
+    func_005406B0(args[0], *(s32 *)((s32)args + 4), 0);
     return 0;
 }
-#endif
 
 s32 func_0065C2B0(s32 *args);
-#ifdef NON_MATCHING   /* args[1] is read through args + 1 first */
 s32 func_0065C2B0(s32 *args) {
-    func_00540700(args[0], args[1], 0);
+    func_00540700(args[0], *(s32 *)((s32)args + 4), 0);
     return 0;
 }
-#endif
 
 extern u16 D_0048AFB0[][6];
 
@@ -1812,12 +1793,11 @@ typedef struct {
 extern RoomPair D_0048A010[][4];
 
 s32 func_0065DE30(u32 *args);
-#ifdef NON_MATCHING   /* registers, the room offset recomputed */
 s32 func_0065DE30(u32 *args) {
     s32 room = args[0];
+    s32 i;
     u16 a = args[1];
     u16 b = args[2];
-    s32 i;
 
     for (i = 0; i < 4; i++) {
         if (D_0048A010[room][i].a == 0xFFFF && D_0048A010[room][i].b == 0xFFFF) {
@@ -1828,7 +1808,6 @@ s32 func_0065DE30(u32 *args) {
     }
     return 0;
 }
-#endif
 
 /* NPCs by model id: ids from 200 are the room's (D_0048BE80[id] + 200). */
 extern u8 D_0048BE80[];
@@ -1869,17 +1848,15 @@ s32 func_0065DAB0(u32 *args) {
 }
 
 s32 func_0065DB30(u16 *args);
-#ifdef NON_MATCHING   /* args[1]'s address is made in both paths */
 s32 func_0065DB30(u16 *args) {
     s32 id = args[0];
 
     if (id >= 200) {
         id = (u16)(D_0048BE80[id] + 200);
     }
-    func_00652610(id, *(s32 *)(args + 2), 0x40000000);
+    func_00652610(id, *(s32 *)((s32)args + 4), 0x40000000);
     return 0;
 }
-#endif
 
 s32 func_0065DB90(u32 *args) {
     s32 id = *(u16 *)args;

@@ -1741,7 +1741,6 @@ s32 func_00635450(DrawObjFull *obj, s32 a, f32 r);
 /* Whether something (of the kinds that can be opened or pushed) stands in the way to the next
    point, near enough (55) and func_00635450 says so. */
 s32 func_0082A1C0(DrawObjFull *obj);
-#ifdef NON_MATCHING   /* the original returns r (s0) where ours folds it to 0; the near-test's branches */
 s32 func_0082A1C0(DrawObjFull *obj) {
     s32 r = 0;
     s32 kind;
@@ -1767,13 +1766,10 @@ s32 func_0082A1C0(DrawObjFull *obj) {
                 r = 1;
             }
             break;
-        default:
-            return r;
         }
     }
     return r;
 }
-#endif
 
 /* The heading the partner should take (unk1038): toward its next point (sw -1), or at the
    zone of switch sw (its own heading for kinds 0/1/2/6, else toward it); 0 when it may walk

@@ -471,7 +471,6 @@ void func_00579170(s32 frame, Thing *t, f32 speed) {
 
 /* Mode 0: voice sound (0x115 cleared), 1; mode 2: 0x115 bit 0. */
 s32 func_00579240(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed);
-#ifdef NON_MATCHING   /* the return paths (an extra b to the epilogue) */
 s32 func_00579240(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed) {
     if (func_00543460(t, 0, frame, speed)) {
         switch (mode) {
@@ -482,13 +481,10 @@ s32 func_00579240(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed) {
             t->parts[0x21] = 0;
             func_005A9960(t, sound, 1);
             return 1;
-        default:
-            return 0;
         }
     }
     return 0;
 }
-#endif
 
 void func_005792F0(s32 frame, Thing *t, f32 speed) {
     if (func_00543460(t, 0, frame, speed)) {

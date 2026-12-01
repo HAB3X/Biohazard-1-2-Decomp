@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -245,9 +246,10 @@ void func_00639800(void) {
             func_005AEDB0(p);
         }
     }
+    p = &D_00476DD0[D_0048BF60.unk1D];
     for (t = D_0023BDF4; t != NULL; t = t->next) {
         if (t->active != 0 && t->visible != 0) {
-            u8 *seen = (u8 *)&D_00476DD0[D_0048BF60.unk1D] + 0xFB0;
+            u8 *seen = (u8 *)p + 0xFB0;
 
             if (seen[t->kind] != 0xFF) {
                 seen[t->kind]++;
@@ -519,7 +521,6 @@ void flMemcpy(void *dst, void *src, s32 size);
 /* Takes the room's start points from f and puts each player not yet placed (and not in one of
    the 0x5E0 states) on its own. */
 void func_00631290(s32 *f);
-#ifdef NON_MATCHING   /* two base registers swapped */
 void func_00631290(s32 *f) {
     DrawObjFull *p;
     StartPoint *s;
@@ -545,4 +546,3 @@ void func_00631290(s32 *f) {
         }
     }
 }
-#endif

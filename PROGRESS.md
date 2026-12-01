@@ -7,20 +7,20 @@ kept as original code by design.
 <!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,491 | 6,383 (44.0%) | 8,108 |
-| File 2 | 15,466 | 5,474 (35.4%) | 9,992 |
+| File 1 | 14,491 | 6,430 (44.4%) | 8,061 |
+| File 2 | 15,466 | 5,490 (35.5%) | 9,976 |
 
 ### By part of the program
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 3,739 / 5,358 (69.8%) | 1,619 | 3,057 / 5,461 (56.0%) | 2,404 |
-| game | gameplay: enemies, items, scenarios | 718 / 4,414 (16.3%) | 3,696 | 620 / 5,098 (12.2%) | 4,478 |
+| main | engine, sound, video, system libraries | 3,741 / 5,358 (69.8%) | 1,617 | 3,059 / 5,461 (56.0%) | 2,402 |
+| game | gameplay: enemies, items, scenarios | 756 / 4,414 (17.1%) | 3,658 | 634 / 5,098 (12.4%) | 4,464 |
 | netwk | online lobby and networking | 1,017 / 2,381 (42.7%) | 1,364 | 924 / 2,391 (38.6%) | 1,467 |
 | nethttp | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
-| single | offline mode | 93 / 329 (28.3%) | 236 | 65 / 347 (18.7%) | 282 |
+| single | offline mode | 95 / 329 (28.9%) | 234 | 65 / 347 (18.7%) | 282 |
 | submain | helper code | 76 / 190 (40.0%) | 114 | 54 / 191 (28.3%) | 137 |
-| demo | title and demo screens | 37 / 172 (21.5%) | 135 | 51 / 312 (16.3%) | 261 |
+| demo | title and demo screens | 42 / 172 (24.4%) | 130 | 51 / 312 (16.3%) | 261 |
 | netaq | network extras | 20 / 68 (29.4%) | 48 | 20 / 72 (27.8%) | 52 |
 | DNAS | online disc check | original code | — | original code | — |
 
@@ -28,7 +28,7 @@ kept as original code by design.
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|
-| Capcom game code | 3,045 / 9,171 (33.2%) | 6,126 | 2,690 / 10,045 (26.8%) | 7,355 |
+| Capcom game code | 3,092 / 9,171 (33.7%) | 6,079 | 2,706 / 10,045 (26.9%) | 7,339 |
 | CRI ADX and Sofdec | 2,044 / 2,892 (70.7%) | 848 | 1,558 / 2,898 (53.8%) | 1,340 |
 | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
 | Sony runtime libraries | 582 / 814 (71.5%) | 232 | 493 / 818 (60.3%) | 325 |

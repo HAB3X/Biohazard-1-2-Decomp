@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 #include "cri.h"
 #include "sce.h"
 
@@ -404,7 +405,6 @@ void func_001ADC30(s32 n) {
 }
 
 void func_001AD680(s32 n, s32 limit, s32 frames);
-#ifdef NON_MATCHING   /* the original computes n * 0x18 once */
 /* Fades stream n's volume to limit (at most its set volume) over the given frames. */
 void func_001AD680(s32 n, s32 limit, s32 frames) {
     if (D_0029B060[n].target < limit) {
@@ -413,7 +413,6 @@ void func_001AD680(s32 n, s32 limit, s32 frames) {
     D_0029B060[n].speed = ((f32)limit - D_0029B060[n].fvol) / (f32)frames;
     D_0029B060[n].limit = limit;
 }
-#endif
 
 /* Whether stream n is fading. */
 s32 func_001AD700(s32 n) {

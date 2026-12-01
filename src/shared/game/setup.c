@@ -13,7 +13,6 @@ s32 func_001AF500(void);
 u16 func_001ADEF0(s32 which);
 
 void func_005BA5A0(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_005BA5A0(void) {
     Options *opt = &D_00306590;
     GameState *g = &D_0048BF60;
@@ -30,21 +29,20 @@ void func_005BA5A0(void) {
     for (i = 0; i < sel[4]; i++, o++) {
         o->unkB98 = sel[8 + i];
         o->costume = sel[0xC + i];
-        o->unkBB4 = ((s16 *)&sel[0x10])[i];
+        o->unkBB4 = ((s16 *)sel)[8 + i];
         o->isNpc = 0;
     }
     for (i = 0; i < sel[5]; i++, o++) {
         o->unkB98 = sel[0x18 + i];
         o->costume = sel[0x1A + i];
-        o->unkBB4 = ((s16 *)&sel[0x1C])[i];
+        o->unkBB4 = ((s16 *)sel)[0xE + i];
         o->isNpc = 1;
     }
     D_0023BE14 = sel[4] + sel[5];
-    g->unkBF = D_0023BE14;
+    D_0048BF60.unkBF = D_0023BE14;
     g->unkBA = sel[2];
     D_0023BB28 = func_001ADEF0(3) & 3;
 }
-#endif
 
 extern u8 D_00718B40[0x980];
 extern u8 D_0023BF78[2];
@@ -489,22 +487,21 @@ void func_00688640(void) {
 #endif
 
 /* Which loaded enemy model set (2) holds a type, and its index per room. */
-extern u16 D_0048B9B0[2];
+/* The scene data (D_0048AC10) as this file reads it: the two set types are at 0xDA0 (D_0048B9B0). */
+extern struct { u8 pad[0xDA0]; u16 types[2]; } D_0048AC10;
 extern u16 D_0048B7B0[2][0x80];
 
 u16 func_00577730(s8 type, s16 room);
-#ifdef NON_MATCHING   /* first draft */
 u16 func_00577730(s8 type, s16 room) {
     s8 i;
 
     for (i = 0; i < 2; i++) {
-        if (type == D_0048B9B0[i]) {
+        if (type == D_0048AC10.types[i]) {
             return D_0048B7B0[i][room];
         }
     }
     return 0xFFFF;
 }
-#endif
 
 extern s8 **D_006FD570[];           /* by scenario: by model index: by unk5D: rooms (-1 ends) */
 

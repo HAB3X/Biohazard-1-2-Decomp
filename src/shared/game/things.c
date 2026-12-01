@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -52,7 +53,6 @@ void func_001D6700(u8 slot, u8 type, u8 def);
 
 /* Gives a thing's model slot the model, textures and motions of its type's entry n. */
 void func_00688390(u8 n, u8 slot, u8 type, u8 def, s32 shared);
-#ifdef NON_MATCHING   /* first draft */
 void func_00688390(u8 n, u8 slot, u8 type, u8 def, s32 shared) {
     ThingDef *defs = D_00357500[type].defs;
 
@@ -66,7 +66,6 @@ void func_00688390(u8 n, u8 slot, u8 type, u8 def, s32 shared) {
         func_001D6700(slot, type, def);
     }
 }
-#endif
 
 extern u8 D_00720030[];     /* per scenario: its enemy sets */
 extern u8 D_007200B0[];     /* per scenario: the first */
@@ -464,40 +463,38 @@ void func_00689980(Thing *t, EnemySet *e) {
 }
 
 /* Some types' things outside their room start differently. */
-#ifdef NON_MATCHING   /* first draft */
 void func_00578850(Thing *t) {
     if (t == NULL) {
         return;
     }
     t->visible = 0;
     switch (t->kind) {
-    case 0x2D:
-        t->unkC2B = 1;
-        break;
-    case 0x2B:
-        t->unkC2B = 4;
-        break;
-    case 0x29:
-        t->unkC2B = 2;
-        break;
-    case 0x21:
-        t->unkC2B = 2;
-        break;
-    case 0x20:
-        t->unkC2B = 6;
-        break;
-    case 0x1B:
-        t->unkC2B = 1;
+    case 1:
+        t->unkC2B = 0x11;
         break;
     case 0x16:
         t->unkC2B = 1;
         break;
-    case 1:
-        t->unkC2B = 0x11;
+    case 0x1B:
+        t->unkC2B = 1;
+        break;
+    case 0x20:
+        t->unkC2B = 6;
+        break;
+    case 0x21:
+        t->unkC2B = 2;
+        break;
+    case 0x29:
+        t->unkC2B = 2;
+        break;
+    case 0x2B:
+        t->unkC2B = 4;
+        break;
+    case 0x2D:
+        t->unkC2B = 1;
         break;
     }
 }
-#endif
 
 extern s8 D_0023BF7C;
 extern u8 D_0023BF84[4];

@@ -1263,7 +1263,6 @@ void sync_host_sub(FwdMsg *f, s32 to) {
 
 /* (Offline) player 0 leaves room (gone 0: tells the others its room; else it leaves room's
    list D_0083B960, when unk5). */
-#ifdef NON_MATCHING   /* the original adds 0x1E2 to the index before the base; ours folds it into the load; loop registers differ */
 void func_00821B10(s32 player, s32 room, s32 gone) {
     struct {
         u8 type;
@@ -1277,8 +1276,8 @@ void func_00821B10(s32 player, s32 room, s32 gone) {
         u8 pad[8];
     } m;
     s32 i;
-    u8 *e;
     s32 j;
+    u8 *e;
     u16 r;
 
     if (player != 0) {
@@ -1286,7 +1285,7 @@ void func_00821B10(s32 player, s32 room, s32 gone) {
     }
     if (player < 4) {
     if (gone == 0) {
-        r = *(u16 *)(D_00476DD0 + (player * 0x10E0 + 0x1E2));
+        r = ((u16 *)(D_00476DD0 + 0x1E2))[player * (0x10E0 / 2)];
         if (r < 0x80 && player == D_0048BF60.unk1D) {
             m.len = 8;
             m.room = r;
@@ -1301,8 +1300,8 @@ void func_00821B10(s32 player, s32 room, s32 gone) {
     } else if (D_0084E040.unk5 != 0) {
         for (i = 0, e = D_0083B960[room]; i < 4; i++, e++) {
             if (*e == (u8)player) {
-                u8 *q = e;
-                for (j = i; j < 3; j++, q++) {
+                u8 *q;
+                for (j = i, q = e; j < 3; j++, q++) {
                     q[0] = q[1];
                 }
                 *q = 0xFF;
@@ -1311,4 +1310,3 @@ void func_00821B10(s32 player, s32 room, s32 gone) {
     }
     }
 }
-#endif

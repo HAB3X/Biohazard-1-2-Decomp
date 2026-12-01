@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -172,7 +173,6 @@ extern s16 D_0048AEAA[];
 void func_0058E400(void);
 
 void func_005A74C0(void);
-#ifdef NON_MATCHING   /* register allocation in the loops differs */
 void func_005A74C0(void) {
     Work470090 *w;
     s32 i;
@@ -208,7 +208,6 @@ void func_005A74C0(void) {
     D_0048BF60.unk3A = 0;
     func_0058E400();
 }
-#endif
 
 extern u8 D_00720BE0[0x3444];
 extern u8 D_00720BF0[];
@@ -799,22 +798,17 @@ s32 func_00620530(Obj250L *p) {
     return 1;
 }
 
-#ifdef NON_MATCHING   /* the list number is kept in a different register */
 /* Frees every object of a list. */
 void func_006201F0(u8 list) {
-    Obj250L **head;
     Obj250L *p;
-    s32 n = list;
 
-    head = &D_0023BDD8[n];
-    for (p = *head; p != NULL; p = p->next) {
+    for (p = D_0023BDD8[list]; p != NULL; p = p->next) {
         func_00620530(p);
     }
-    *head = NULL;
-    D_0023BDD0[n] = NULL;
-    D_0023BDCC[n] = 0;
+    D_0023BDD8[list] = NULL;
+    D_0023BDD0[list] = NULL;
+    D_0023BDCC[list] = 0;
 }
-#endif
 
 extern u8 D_0070F8B0[0x848];
 
@@ -833,14 +827,16 @@ s32 func_00346F60(Vec3 *pos);
 void func_00345D00(Obj250L *o);
 extern u8 D_00343330[];         /* (SUBMAIN.BIN) the callback */
 
-#ifdef NON_MATCHING   /* the vector's element addresses are kept in registers in the original */
+/* Built optimizing for speed (-O4,p): the vector's element addresses stay in registers. */
+#pragma push
+#pragma optimize_for_size off
 void func_006208B0(void) {
     Obj250L *o;
-    Mat44 m;
     f32 v[4];
+    Mat44 m;
 
     for (o = D_0023BDD8[0]; o != NULL; o = o->next) {
-        if ((o->owner != NULL && o->owner->drawn == 0) || o->unk0 == 0 || o->unk1 == 0) {
+        if ((o->owner != NULL && (u8)o->owner->drawn == 0) || o->unk0 == 0 || o->unk1 == 0) {
             continue;
         }
         if (o->flags & 0x8000) {
@@ -866,13 +862,15 @@ void func_006208B0(void) {
         }
     }
 }
-#endif
+#pragma pop
 
-#ifdef NON_MATCHING   /* the vector's element addresses are kept in registers in the original */
+/* Built optimizing for speed (-O4,p): the vector's element addresses stay in registers. */
+#pragma push
+#pragma optimize_for_size off
 void func_00620A30(void) {
     Obj250L *o;
-    Mat44 m;
     f32 v[4];
+    Mat44 m;
 
     for (o = D_0023BDD8[1]; o != NULL; o = o->next) {
         if (o->unk0 == 0 || o->unk1 == 0) {
@@ -897,7 +895,7 @@ void func_00620A30(void) {
         }
     }
 }
-#endif
+#pragma pop
 
 void func_00620740(void) {
     func_006208B0();

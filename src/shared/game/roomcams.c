@@ -95,6 +95,8 @@ f32 flvecCalcDistance(const f32 *a, const f32 *b);
 
 /* Sets the room's cameras up from f. */
 void func_0058DE60(RoomCamFile *f);
+void func_0058FDB0(RoomCam *c, s32 which);
+
 #ifdef NON_MATCHING   /* first draft */
 void func_0058DE60(RoomCamFile *f) {
     RoomCams *t = &D_003AEF50;
@@ -369,15 +371,17 @@ f32 func_00590240(RoomCam *c, s32 which) {
 
 /* For point (x, z): its distance in from end which's first edge over the sum of that and its
    distance in from the second (each along its edge direction). */
-#ifdef NON_MATCHING   /* the multiply-adds take their operands the other way round */
 f32 func_00590280(f32 *ends, s32 which, f32 x, f32 z) {
     f32 *e = ends + which * 6;
-    f32 a = e[12] * (x - e[0]) + e[14] * (z - e[2]);
-    f32 b = e[15] * (x - e[3]) + e[17] * (z - e[5]);
+    f32 dx0 = x - e[0];
+    f32 dz0 = z - e[2];
+    f32 dx1 = x - e[3];
+    f32 dz1 = z - e[5];
+    f32 a = dx0 * e[12] + dz0 * e[14];
+    f32 b = dx1 * e[15] + dz1 * e[17];
 
     return a / (a + b);
 }
-#endif
 /* The point at t:u between camera c's points pair (out). */
 void func_0058F5A0(u8 pair, f32 *out, f32 t, RoomCam *c, f32 u) {
     f32 sum = t + u;

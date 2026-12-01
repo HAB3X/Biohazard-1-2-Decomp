@@ -252,20 +252,17 @@ void func_005F4B30(u8 slot) {
 
 /* Whether NPC record i's model is one the scenario loads (1) or not (-1). */
 s32 func_00652AC0(s32 i, s32 scenario);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_00652AC0(s32 i, s32 scenario) {
     NpcRecord *r = &D_003614F0[i];
-    NpcModel *m = D_0048A010[scenario];
     s32 k;
 
     for (k = 0; k < 4; k++) {
-        if (r->model == m[k].model) {
+        if (r->model == D_0048A010[scenario][k].model) {
             return 1;
         }
     }
     return -1;
 }
-#endif
 
 void func_0064F690(u8 type, s16 id);
 void flMemcpy(void *dst, const void *src, s32 n);

@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 #include "common.h"
 #include "options.h"
 #include "item.h"
@@ -118,15 +119,11 @@ s32 func_00680CA0(void *l);
 
 /* Makes entry i of the picked record a light (the second set, kind 1). */
 void func_0067FCD0(u8 i);
-#ifdef NON_MATCHING   /* the original's early return jumps to ld ra with the index masked in its delay slot */
 void func_0067FCD0(u8 i) {
     RoomSet *s = &D_003AD380[D_003062BE[0]];
     LightDef l;
 
-    if (D_003062BE[0] < 0) {
-        return;
-    }
-    if (s->unk0 == 0) {
+    if (D_003062BE[0] < 0 || s->unk0 == 0) {
         return;
     }
     if (s->entries[i].range <= 0.0f) {
@@ -141,7 +138,6 @@ void func_0067FCD0(u8 i) {
     D_00712320[i] = func_00680D00(&l, 0, 1);
     s->lit |= 1 << i;
 }
-#endif
 
 /* Takes entry i's light away again. */
 void func_0067FE20(u8 i) {
@@ -233,7 +229,6 @@ void func_0067C6E0(void);
 
 /* With D_0023BF54: when a slot is for this room, takes d (and sets D_0023BF50). */
 void func_0067B550(RoomExtraDef *d);
-#ifdef NON_MATCHING   /* loop registers; the flags address is kept */
 void func_0067B550(RoomExtraDef *d) {
     s32 i;
     RoomExtraSlot *s;
@@ -264,7 +259,6 @@ void func_0067B550(RoomExtraDef *d) {
         func_0067C6E0();
     }
 }
-#endif
 
 /* The cells (x0, y0, x1, y1) slot s takes for its turn. (Static: its callers keep values in
    a/t registers across it, which only a static callee gives. doors.c's callers, from the same
@@ -420,7 +414,7 @@ extern SlotNormals D_006E58C0;  /* the sides' normals */
 extern SlotTris D_006E58F0;     /* the sides' triangles (corner numbers) */
 extern SlotNormals D_006E5910;  /* the sides' outward directions */
 void *memset(void *p, s32 c, u32 n);
-void func_003405D0(f32 s, f32 *out, const f32 *v);
+void func_003405D0(f32 *out, const f32 *v, f32 s);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 void func_005E84F0(f32 *a, f32 *b, f32 *c, f32 *n);
@@ -496,7 +490,7 @@ void func_0067CB00(RoomExtraSlot *s) {
         c[0] = (box[(i + 3) & 7][0] + (box[(i + 2) & 7][0] + (box[i][0] + box[i + 1][0]))) / 4.0f;
         c[1] = (box[(i + 3) & 7][1] + (box[(i + 2) & 7][1] + (box[i][1] + box[i + 1][1]))) / 4.0f;
         c[2] = (box[(i + 3) & 7][2] + (box[(i + 2) & 7][2] + (box[i][2] + box[i + 1][2]))) / 4.0f;
-        func_003405D0(90.0f, dir, dirs.v[i / 2]);
+        func_003405D0(dir, dirs.v[i / 2], 90.0f);
         func_003404F0(to, c, dir);
         if (func_00549860(c, to, 0x4FFFF, 0, &hit)) {
             func_003404F0(offs[i], offs[i], dir);
@@ -617,7 +611,6 @@ s32 func_0067E490(s32 *cell, const f32 *p) {
 /* Whether o, at the point it reaches (0x1AC through its matrix), is at a side of slot item's
    thing it faces from (by its heading, the slot's sides) and not on a cell of the slot. */
 s32 func_0067E9C0(DrawObjFull *o, u8 item);
-#ifdef NON_MATCHING   /* close: delay slots in the side switch (the original leaves nops) */
 s32 func_0067E9C0(DrawObjFull *o, u8 item) {
     s32 c[2];
     Vec3 p;
@@ -657,7 +650,6 @@ s32 func_0067E9C0(DrawObjFull *o, u8 item) {
     }
     return r;
 }
-#endif
 
 /* A placed thing's item update: once pushed long enough it moves a cell the way it is pushed
    and its areas follow. */

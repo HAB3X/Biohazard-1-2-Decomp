@@ -362,10 +362,9 @@ void func_008223C0(DrawObjFull *p, s32 mode);   /* SINGLE.BIN */
 /* Script op: the partner AI mode args[2] for player args[1] (args[0] 0), or for the partners
    playing character args[1]. */
 s32 func_006CF070(u32 *args);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_006CF070(u32 *args) {
-    s32 mode = args[2];
     s32 who = args[1];
+    s32 mode = args[2];
     DrawObjFull *p;
     u32 i;
 
@@ -375,15 +374,14 @@ s32 func_006CF070(u32 *args) {
             func_008223C0(p, mode);
         }
     } else {
-        for (i = 0, p = D_00476DD0; i < D_0023BE14; i++, p++) {
+        for (p = D_00476DD0, i = 0; i < D_0023BE14; i++, p++) {
             if (p->active != 0 && p->isNpc != 0 && p->unkB98 == who) {
-                func_008223C0(p, mode);
+                func_008223C0(p, (u32)mode);
             }
         }
     }
     return 0;
 }
-#endif
 
 /* The partner script ops (offline): on player args[0] when it is a partner. */
 s32 func_006CF400(u32 *args) {
@@ -428,7 +426,6 @@ void func_00823340(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
 void func_0082A690(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
 
 s32 func_006CF4F0(u32 *args);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_006CF4F0(u32 *args) {
     s32 a = args[1];
     s32 k = args[2];
@@ -439,6 +436,12 @@ s32 func_006CF4F0(u32 *args) {
     }
     p->unk10A0 = a;
     switch (k) {
+    default:
+        p->unk109C = -1;
+        break;
+    case 0:
+        p->unk109C = 4;
+        break;
     case 1:
         p->unk109C = 2;
         break;
@@ -448,15 +451,11 @@ s32 func_006CF4F0(u32 *args) {
     case 3:
         p->unk109C = 1;
         break;
-    default:
-        p->unk109C = k != 0 ? -1 : 4;
-        break;
     }
     func_00823340(p, 0);
     func_0082A690(p, 0);
     return 0;
 }
-#endif
 
 s32 func_006CF5E0(u32 *args) {
     DrawObjFull *p = &D_00476DD0[args[0]];
@@ -543,7 +542,13 @@ s32 func_006CF790(u32 *args) {
 /* Our partner leaves when event flag args[1] (args[0] 0: the shared one, else this player's)
    is args[2]. */
 s32 func_006CF860(u32 *args);
-#ifdef NON_MATCHING   /* and operand order in the flag tests */
+/* Bit n of a flag array (the word is read before the mask is made). */
+static inline s32 BitTest(u32 *a, u32 n) {
+    u32 w = a[n >> 5];
+
+    return w & (1 << (n & 0x1F));
+}
+
 s32 func_006CF860(u32 *args) {
     s32 which = args[0];
     u32 n = args[1];
@@ -555,9 +560,9 @@ s32 func_006CF860(u32 *args) {
         return 0;
     }
     if (which == 0) {
-        if (v != 0 && ((1 << (n & 0x1F)) & ((s32 *)D_0048AD90)[n >> 5])) {
+        if (v != 0 && BitTest(D_0048AD90, n)) {
             hit = 1;
-        } else if (v == 0 && !((1 << (n & 0x1F)) & ((s32 *)D_0048AD90)[n >> 5])) {
+        } else if (v == 0 && !BitTest(D_0048AD90, n)) {
             hit = 1;
         }
     } else {
@@ -574,7 +579,6 @@ s32 func_006CF860(u32 *args) {
     }
     return 0;
 }
-#endif
 
 void func_00826420(s32 a, s32 b, s32 c);        /* SINGLE.BIN */
 

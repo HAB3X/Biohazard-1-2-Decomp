@@ -445,7 +445,7 @@ extern HitEntry D_00386650[];
 extern s16 D_0023BD94;          /* entries */
 extern f32 D_00239E88;          /* (the least overlap that counts) */
 f32 flvecInnerProduct(const f32 *a, const f32 *b);
-void func_003405D0(f32 s, f32 *out, const f32 *v);
+void func_003405D0(f32 *out, const f32 *v, f32 s);
 u8 func_006BCEF0(f32 ra, f32 rb, f32 *ca, f32 *cb, f32 *push);
 u8 func_006BCFB0(f32 r, HitShape *w, f32 *c, f32 *push);
 f32 flAbs(f32 x);
@@ -460,13 +460,12 @@ void func_006BDCC0(f32 r, f32 len, f32 *v, f32 *push) {
         if (len < D_00239E88) {
             len = D_00239E88;
         }
-        func_003405D0(r / len, push, v);
+        func_003405D0(push, v, r / len);
     }
 }
 
 /* The point of segment a..b (direction dir, length len) closest to p. */
 void func_006BDD20(f32 len, f32 *a, f32 *b, f32 *dir, f32 *p, f32 *out);
-#ifdef NON_MATCHING   /* the scale call's arguments: the original sets dir (a1) in the branch's delay slot */
 void func_006BDD20(f32 len, f32 *a, f32 *b, f32 *dir, f32 *p, f32 *out) {
     Vec3 v;
     f32 t;
@@ -481,11 +480,10 @@ void func_006BDD20(f32 len, f32 *a, f32 *b, f32 *dir, f32 *p, f32 *out) {
         flvecCopy(out, b);
         return;
     }
-    func_003405D0(t, &v.x, dir);
+    func_003405D0(&v.x, dir, t);
     func_003404F0((Vec3 *)out, (Vec3 *)a, &v);
 
 }
-#endif
 
 /* Capsule a against capsule b (radii summed): 1 when they overlap, with how to push a off (out of
    b) in push. The axes' closest points: parallel axes by their distance and ends, else clamped to
@@ -554,12 +552,12 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
                 flvecOuterProduct(&n.x, &da.x, &c.x);
             }
             flvecNormalize(&n);
-            func_003405D0(rs, &n.x, &n.x);
+            func_003405D0(&n.x, &n.x, rs);
         } else {
-            func_003405D0(t, &n.x, &da.x);
+            func_003405D0(&n.x, &da.x, t);
             func_003404F0(&p, (Vec3 *)a->a, &n);
             func_00340560(&n, (Vec3 *)b->a, &p);
-            func_003405D0((rs - dist) / dist, &n.x, &n.x);
+            func_003405D0(&n.x, &n.x, (rs - dist) / dist);
         }
         if (t < 0.0f) {
             func_00340560(&c, (Vec3 *)b->b, (Vec3 *)a->a);
@@ -571,14 +569,14 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
             if (t < u) {
                 l = flvecCalcLength(&c.x);
                 if (l <= rs) {
-                    func_003405D0((rs - l) / l, push, &c.x);
+                    func_003405D0(push, &c.x, (rs - l) / l);
                     return 1;
                 }
                 return 0;
             }
             l = flvecCalcLength(&d.x);
             if (l <= rs) {
-                func_003405D0((rs - l) / l, push, &d.x);
+                func_003405D0(push, &d.x, (rs - l) / l);
                 return 1;
             }
             return 0;
@@ -596,14 +594,14 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
         if (t < u) {
             l = func_00341860(dist * dist + la);
             if (l <= rs) {
-                func_003405D0((rs - l) / l, push, &d.x);
+                func_003405D0(push, &d.x, (rs - l) / l);
                 return 1;
             }
             return 0;
         }
         l = func_00341860(dist * dist + u * u);
         if (l <= rs) {
-            func_003405D0((rs - l) / l, push, &c.x);
+            func_003405D0(push, &c.x, (rs - l) / l);
             return 1;
         }
         return 0;
@@ -676,16 +674,16 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
             }
             return 0;
         case 1:
-            func_003405D0(sa, &d.x, &da.x);
+            func_003405D0(&d.x, &da.x, sa);
             func_003404F0(&p, (Vec3 *)a->a, &d);
-            func_003405D0(sb, &d.x, &db.x);
+            func_003405D0(&d.x, &db.x, sb);
             func_003404F0(&q, (Vec3 *)b->a, &d);
             func_00340560(&d, &q, &p);
             l = flvecCalcLength(&d.x);
             if (l <= rs) {
                 if (l < D_00239E88) {
                     flvecOuterProduct(&d.x, &da.x, &db.x);
-                    func_003405D0(rs, push, &d.x);
+                    func_003405D0(push, &d.x, rs);
                 } else {
                     func_006BDCC0(rs, l, &d.x, push);
                 }
@@ -782,7 +780,7 @@ void func_006BC600(s8 ki, s8 kj, f32 *push) {
     da = flvecCalcDistance(a->unk38, a->unk44);
     db = flvecCalcDistance(b->unk38, b->unk44);
     if ((da == 0.0f && db == 0.0f) || (da != 0.0f && db != 0.0f)) {
-        func_003405D0(0.5f, h, push);
+        func_003405D0(h, push, 0.5f);
         a->unk38[0] += h[0];
         a->unk38[2] += h[2];
         D_00724230[i].x += h[0];
@@ -894,7 +892,7 @@ u8 func_006BC150(DrawObjFull *o, HitShape *w, u16 mask, s8 i) {
         break;
     case 2:
         r = func_006BCFB0(w->r, &w2, w->c, push);
-        func_003405D0(-1.0f, push, push);
+        func_003405D0(push, push, -1.0f);
         break;
     case 3:
         r = func_006BD1F0(&w2, w, push);
@@ -1196,11 +1194,10 @@ s32 func_00680CA0(RoomLight *l) {
 
 /* Adds a light of the second set from def (0x34 bytes: color on), of the group and kind. */
 RoomLight *func_00680D00(void *def, u8 group, u8 kind);
-#ifdef NON_MATCHING   /* the original tests the saved result (s0) with a nop in the delay slot */
 RoomLight *func_00680D00(void *def, u8 group, u8 kind) {
-    RoomLight *l = func_00680C30();
+    RoomLight *l;
 
-    if (l != NULL) {
+    if ((l = func_00680C30()) != NULL) {
         if (def != NULL) {
             memcpy(l->color, def, 0x34);
         }
@@ -1209,7 +1206,6 @@ RoomLight *func_00680D00(void *def, u8 group, u8 kind) {
     }
     return l;
 }
-#endif
 
 /* How bright light l (from its colour) is at p: its brightest channel, falling off with the
    distance; -1 without either. */

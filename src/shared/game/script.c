@@ -1,4 +1,4 @@
-// cc: mwcps2-3.0b38-030307 -O3 -str readonly
+// cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 #include "common.h"
 #include "options.h"
 #include "script.h"
@@ -217,7 +217,6 @@ void func_005403E0(s32 id, s32 arg);
 void func_005405F0(s32 id, s32 arg, s32 arg2);
 
 void func_0065A8C0(s32 arg);
-#ifdef NON_MATCHING   /* the else branch's andi is hoisted into the delay slot */
 /* The script's delayed sounds. */
 void func_0065A8C0(s32 arg) {
     s32 i;
@@ -235,7 +234,6 @@ void func_0065A8C0(s32 arg) {
         }
     }
 }
-#endif
 
 /* Each frame: the delayed sounds, thread 0, func_005A7630, thread 1. After 2.5 hours the game
    is over. */
@@ -284,7 +282,6 @@ s32 func_0065AAA0(u32 insn) {
 }
 
 void func_0065AAF0(void);
-#ifdef NON_MATCHING   /* one more instruction: the 0xE4 test's scheduling */
 /* A false if: skips to the matching else (0xE4, run what follows) or endif (0xE5). */
 void func_0065AAF0(void) {
     s32 depth;
@@ -322,7 +319,6 @@ void func_0065AAF0(void) {
         }
     }
 }
-#endif
 
 /* At an else: skips to the matching endif. */
 void func_0065ACF0(void) {

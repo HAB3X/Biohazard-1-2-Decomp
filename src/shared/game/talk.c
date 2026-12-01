@@ -425,7 +425,7 @@ s32 func_00686BB0(DrawObjFull *p) {
     return r;
 }
 
-void func_00686F10(DrawObjFull *p);
+void func_00686F10(void);
 s32 func_006862A0(DrawObjFull *p);
 
 void func_00686F30(void);
@@ -622,7 +622,6 @@ s32 func_00686840(DrawObjFull *p) {
 }
 s32 func_006862A0(DrawObjFull *p);
 
-#ifdef NON_MATCHING   /* a nop left in func_00686F10's delay slot */
 void func_00685D80(DrawObjFull *p) {
     s32 i;
     s32 k;
@@ -699,7 +698,7 @@ void func_00685D80(DrawObjFull *p) {
     p->unkDD0 = 0;
     if (func_00686BB0(p) == 0) {
         if (p->kind == D_0048BF60.unk1D) {
-            func_00686F10(p);
+            func_00686F10();
         }
         if (func_00686840(p) == 0) {
             n = p->type == 0 ? 5000 : 6000;
@@ -718,7 +717,6 @@ void func_00685D80(DrawObjFull *p) {
     }
     p->talk = 0;
 }
-#endif
 
 void func_00686290(DrawObjFull *p, s32 n) {
 }
@@ -1160,7 +1158,9 @@ void func_00687420(Speech *s, s32 ch) {
 #endif
 
 /* Queues speech s on channel ch, kept in order of timer (largest first); 16 at most. */
-#ifdef NON_MATCHING   /* the swap's second store isn't moved into the loop branch's delay slot */
+/* Built at optimization level 4. */
+#pragma push
+#pragma optimization_level 4
 void func_00687AD0(Speech *s, s32 ch) {
     s16 *n;
     s32 i;
@@ -1183,14 +1183,14 @@ void func_00687AD0(Speech *s, s32 ch) {
                     }
                     q[j - 1] = s;
                     q[j] = t;
-                    i--;
                     j--;
+                    i--;
                 } while (i >= 0);
             }
         }
     }
 }
-#endif
+#pragma pop
 
 #ifdef NON_MATCHING   /* the second clearing loop's store stays out of its bnez delay slot in the original */
 void func_006871E0(void) {

@@ -688,7 +688,6 @@ void func_00581320(u8 i);
 
 /* The item at place is placed again (flag 1, not 0x200000): its thing made if it hasn't one. */
 ItemSlot *func_00562580(s16 place);
-#ifdef NON_MATCHING   /* a nop the original leaves in a branch's delay slot */
 ItemSlot *func_00562580(s16 place) {
     ItemSlot *e = func_00562520(place);
 
@@ -702,12 +701,12 @@ ItemSlot *func_00562580(s16 place) {
             if (e->obj == NULL || e->unk20 == 0) {
                 if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
                     func_00561270(e);
+                    return;
                 }
             }
         }
     }
 }
-#endif
 
 /* The item at place is taken: no longer placed, its thing and its (unk20) gone. */
 ItemSlot *func_00562630(s16 place) {
@@ -901,7 +900,6 @@ void *func_00561050(u16 id, s32 a);
 
 /* The item at place is put (back) here: its thing made if it lies in this room. */
 ItemSlot *func_00562AB0(s16 place, s32 a);
-#ifdef NON_MATCHING   /* a delay slot left empty */
 ItemSlot *func_00562AB0(s16 place, s32 a) {
     ItemSlot *e = func_00562520(place);
     u8 *o;
@@ -919,13 +917,13 @@ ItemSlot *func_00562AB0(s16 place, s32 a) {
                     if (o != NULL) {
                         o[0x240] = e->index;
                         e->obj = o;
+                        return;
                     }
                 }
             }
         }
     }
 }
-#endif
 
 /* Clears every room item's unk2A. */
 void func_005811A0(void) {

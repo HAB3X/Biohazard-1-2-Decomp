@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 #include "system.h"
 #include "ps2mem.h"
 
@@ -23,7 +24,6 @@ s32 flPS2psAddQueue(u32 *pkt) {
     return 1;
 }
 
-#ifdef NON_MATCHING   /* register allocation: the byte pointers */
 /* PS2 alpha (0-128) from 0-255: the alpha only, or (all 0) every channel. */
 u32 func_001982C0(u32 c, s32 alphaOnly) {
     u8 b[4];
@@ -56,7 +56,6 @@ u32 func_001982C0(u32 c, s32 alphaOnly) {
     }
     return b[2] | ((b[1] << 8) | ((b[3] << 24) | (b[0] << 16)));
 }
-#endif
 
 typedef struct {
     s16 x0, y0;
