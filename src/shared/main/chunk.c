@@ -741,20 +741,20 @@ typedef struct {
 #define WNEXT(c) ((WChunk *)((u8 *)(c) + (c)->size))
 
 WChunk *plAMOGetModelHead(void *p, u32 n);
-WChunk *GetSubDataAMO(WChunkFile *f, s32 type, u32 n);
+static WChunk *GetSubDataAMO(WChunkFile *f, s32 type, s32 n);
 WChunk *plAMOGetMaterialHead(void *p, u32 n);
 WChunk *plAMOGetTextureHead(void *p, u32 n);
-s32 SearchDirectoryAMO(WChunkFile *f, s32 type);
-s32 func_001A2CB0(WChunkFile *m, u32 n);
-s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k);
-s32 func_001A2D30(WChunkFile *m);
-s32 func_001A2C30(WChunkFile *m, u32 n);
+static s32 SearchDirectoryAMO(WChunkFile *f, s32 type);
+static s32 func_001A2CB0(WChunkFile *m, u32 n);
+static s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k);
+static s32 func_001A2D30(WChunkFile *m);
+static s32 func_001A2C30(WChunkFile *m, u32 n);
 
 WChunk *plAMOGetModelHead(void *p, u32 n);
-WChunk *GetSubDataAMO(WChunkFile *f, s32 type, u32 n);
+static WChunk *GetSubDataAMO(WChunkFile *f, s32 type, s32 n);
 
 s32 ModelFile_GetPartList(s16 *out, void *p, u32 n);
-s32 SearchDirectoryAMO(WChunkFile *f, s32 type);
+static s32 SearchDirectoryAMO(WChunkFile *f, s32 type);
 /* Mesh n's material (0x48 bytes; version 0x1xxxx). */
 // src: MH1 0x00190720
 s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n) {
@@ -795,7 +795,7 @@ s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n) {
 }
 
 static WChunkFile *GetFileHeadAMO(void *p);
-s32 SearchDirectoryAMO(WChunkFile *f, s32 type);
+static s32 SearchDirectoryAMO(WChunkFile *f, s32 type);
 
 /* Mesh count. */
 // src: MH1 0x00190850
@@ -874,7 +874,56 @@ static WChunkFile *GetFileHeadAMO(void *p) {
     return p;
 }
 
-s32 func_001A2C30(WChunkFile *m, u32 n);
+/* 0 when f has a child chunk of the type, else -1. */
+// src: MH2 0x002F6FA0
+// src: MH1 0x00190E30
+static s32 SearchDirectoryAMO(WChunkFile *f, s32 type) {
+    WChunk *c = (WChunk *)f;   /* walks the children; shares the parameter's register */
+    u32 i = 0;
+    u32 count = c->count;
+
+    for (c = c + 1; i < count; i++) {
+        if (c->type == type) {
+            return 0;
+        }
+        c = WNEXT(c);
+    }
+    return -1;
+}
+
+/* f's n-th child chunk of the type, or its n-th child of any type for type -1; NULL when there is none.
+   Both are static: the callers below keep values in caller-saved registers across the calls (see
+   model_file.c). */
+// src: MH2 0x002F7000
+// src: MH1 0x00190E90
+static WChunk *GetSubDataAMO(WChunkFile *f, s32 type, s32 n) {
+    s32 i;
+    s32 count;
+    WChunk *c = (WChunk *)f;   /* walks the children; shares the parameter's register */
+
+    if (type != -1) {
+        count = c->count;
+        i = 0;
+        for (c = c + 1; i < count; i++) {
+            if (c->type == type) {
+                if (n == 0) {
+                    return c;
+                }
+                n--;
+            }
+            c = WNEXT(c);
+        }
+    } else if ((u32)n < c->count) {
+        c = c + 1;
+        for (i = 0; i < n; i++) {
+            c = WNEXT(c);
+        }
+        return c;
+    }
+    return NULL;
+}
+
+static s32 func_001A2C30(WChunkFile *m, u32 n);
 /* Strip count (-1: none). */
 // src: MH1 0x00190FC0
 static s32 GetIndexListNumAMOModelMesh(WChunkFile *m) {
@@ -886,59 +935,57 @@ static s32 GetIndexListNumAMOModelMesh(WChunkFile *m) {
     return c->count;
 }
 
-s32 func_001A2C30(WChunkFile *m, u32 n);
-#ifdef NON_MATCHING   /* first draft (registers) */
+static s32 func_001A2C30(WChunkFile *m, u32 n);
 /* Strip n's type. */
-s32 func_001A2C30(WChunkFile *m, u32 n) {
+static s32 func_001A2C30(WChunkFile *m, u32 n) {
     WChunk *c = GetSubDataAMO(m, 5, 0);
     s32 i;
 
     if (c == NULL) {
         return -1;
     }
-    if (n >= c->count) {
+    if (c->count <= n) {
         return -1;
     }
-    c = ((WChunkFile *)c)->first;
+    c = c + 1;
     for (i = 0; i < (s32)n; i++) {
         c = WNEXT(c);
     }
     return c->type;
 }
-#endif
 
-s32 func_001A2CB0(WChunkFile *m, u32 n);
-s32 func_001A2D30(WChunkFile *m);
-#ifdef NON_MATCHING   /* first draft (registers) */
+static s32 func_001A2CB0(WChunkFile *m, u32 n);
+static s32 func_001A2D30(WChunkFile *m);
 /* Strip n's count. */
-s32 func_001A2CB0(WChunkFile *m, u32 n) {
+static s32 func_001A2CB0(WChunkFile *m, u32 n) {
     WChunk *c = GetSubDataAMO(m, 5, 0);
     s32 i;
 
     if (c == NULL) {
         return -1;
     }
-    if (n >= c->count) {
+    if (c->count <= n) {
         return -1;
     }
-    c = ((WChunkFile *)c)->first;
+    c = c + 1;
     for (i = 0; i < (s32)n; i++) {
         c = WNEXT(c);
     }
     return c->count;
 }
-#endif
 
-s32 func_001A2D30(WChunkFile *m);
+static s32 func_001A2D30(WChunkFile *m);
 #ifdef NON_MATCHING   /* first draft (registers) */
 /* All strips' counts. */
-s32 func_001A2D30(WChunkFile *m) {
-    s32 sum = 0;
-    u32 n = GetIndexListNumAMOModelMesh(m);
+static s32 func_001A2D30(WChunkFile *m) {
     u32 i;
+    u32 n;
+    s32 sum;
 
-    if (n == (u32)-1) {
-        return -1;
+    sum = 0;
+    n = GetIndexListNumAMOModelMesh(m);
+    if (n == -1) {
+        return n;
     }
     for (i = 0; i < n; i++) {
         sum += func_001A2CB0(m, i);
@@ -949,7 +996,7 @@ s32 func_001A2D30(WChunkFile *m) {
 
 /* Vertex count (-1: none). */
 // src: MH1 0x00191270
-s32 GetVertexNumAMOModelMesh(WChunkFile *m) {
+static s32 GetVertexNumAMOModelMesh(WChunkFile *m) {
     WChunk *c = GetSubDataAMO(m, 0x70000, 0);
 
     if (c == NULL) {
@@ -958,12 +1005,12 @@ s32 GetVertexNumAMOModelMesh(WChunkFile *m) {
     return c->count;
 }
 
-s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k);
-s32 func_001A2F30(WChunkFile *m, s32 n, s32 k);
-#ifdef NON_MATCHING   /* first draft (registers) */
+static s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k);
+static s32 func_001A2F30(WChunkFile *m, s32 n, s32 k);
 /* Strip n's k-th index. */
-s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k) {
+static s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k) {
     WChunk *c;
+    WChunk *d;
     s32 sum = 0;
     s32 i;
 
@@ -974,10 +1021,10 @@ s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k) {
     if (c == NULL) {
         return -1;
     }
-    c = ((WChunkFile *)c)->first;
+    d = c + 1;
     for (i = 0; i < n; i++) {
-        sum += c->count;
-        c = WNEXT(c);
+        sum += d->count;
+        d = WNEXT(d);
     }
     sum += k;
     c = GetSubDataAMO(m, 0x60000, 0);
@@ -986,12 +1033,10 @@ s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k) {
     }
     return ((s32 *)c->data)[sum];
 }
-#endif
 
 /* Strip n's k-th primitive's length (each is {flags | length, length words}). */
-s32 func_001A2E80(WChunkFile *m, s32 n, s32 k);
-#ifdef NON_MATCHING   /* needs GetSubDataAMO to match (callers rely on its registers) */
-s32 func_001A2E80(WChunkFile *m, s32 n, s32 k) {
+static s32 func_001A2E80(WChunkFile *m, s32 n, s32 k);
+static s32 func_001A2E80(WChunkFile *m, s32 n, s32 k) {
     WChunk *c;
     u32 *p;
     u32 len;
@@ -1004,24 +1049,22 @@ s32 func_001A2E80(WChunkFile *m, s32 n, s32 k) {
     if (c == NULL) {
         return -1;
     }
-    c = ((WChunkFile *)c)->first;
+    p = (u32 *)((WChunkFile *)c)->first;
     for (i = 0; i < n; i++) {
-        c = WNEXT(c);
+        p = (u32 *)WNEXT((WChunk *)p);
     }
-    p = (u32 *)c->data;
+    p = (u32 *)((WChunk *)p)->data;
     for (i = 0; i <= k; i++) {
         len = *p & 0x7FFFFFFF;
-        p += len + 1;
+        p = (u32 *)((u8 *)p + (len * 4 + 4));
     }
     return len;
 }
-#endif
 
-s32 func_001A2F30(WChunkFile *m, s32 n, s32 k);
-s32 func_001A2FF0(WChunkFile *m, s32 n, s32 k, s32 j);
-#ifdef NON_MATCHING   /* first draft (registers) */
+static s32 func_001A2F30(WChunkFile *m, s32 n, s32 k);
+static s32 func_001A2FF0(WChunkFile *m, s32 n, s32 k, s32 j);
 /* Strip n's k-th primitive's flag (bit 31). */
-s32 func_001A2F30(WChunkFile *m, s32 n, s32 k) {
+static s32 func_001A2F30(WChunkFile *m, s32 n, s32 k) {
     WChunk *c;
     u32 *p;
     u32 flag;
@@ -1034,25 +1077,24 @@ s32 func_001A2F30(WChunkFile *m, s32 n, s32 k) {
     if (c == NULL) {
         return -1;
     }
-    c = ((WChunkFile *)c)->first;
+    p = (u32 *)((WChunkFile *)c)->first;
     for (i = 0; i < n; i++) {
-        c = WNEXT(c);
+        p = (u32 *)WNEXT((WChunk *)p);
     }
-    p = (u32 *)c->data;
+    p = (u32 *)((WChunk *)p)->data;
     for (i = 0; i <= k; i++) {
         flag = *p & 0x80000000;
-        p += (*p & 0x7FFFFFFF) + 1;
+        p = (u32 *)((u8 *)p + ((*p & 0x7FFFFFFF) * 4 + 4));
     }
     return flag != 0;
 }
-#endif
 
-s32 func_001A2FF0(WChunkFile *m, s32 n, s32 k, s32 j);
-#ifdef NON_MATCHING   /* first draft (registers) */
+static s32 func_001A2FF0(WChunkFile *m, s32 n, s32 k, s32 j);
 /* Strip n's k-th primitive's j-th word. */
-s32 func_001A2FF0(WChunkFile *m, s32 n, s32 k, s32 j) {
+static s32 func_001A2FF0(WChunkFile *m, s32 n, s32 k, s32 j) {
     WChunk *c;
     u32 *p;
+    u32 *q;
     s32 i;
 
     if (GetIndexListNumAMOModelMesh(m) < n) {
@@ -1062,25 +1104,24 @@ s32 func_001A2FF0(WChunkFile *m, s32 n, s32 k, s32 j) {
     if (c == NULL) {
         return -1;
     }
-    c = ((WChunkFile *)c)->first;
+    p = (u32 *)((WChunkFile *)c)->first;
     for (i = 0; i < n; i++) {
-        c = WNEXT(c);
+        p = (u32 *)WNEXT((WChunk *)p);
     }
-    p = (u32 *)c->data;
+    p = (u32 *)((WChunk *)p)->data;
     for (i = 0; i < k; i++) {
-        p += (*p & 0x7FFFFFFF) + 1;
+        p = (u32 *)((u8 *)p + ((*p & 0x7FFFFFFF) * 4 + 4));
     }
+    q = p + 1;
     if (j >= (s32)(*p & 0x7FFFFFFF)) {
         return -1;
     }
-    return p[1 + j];
+    return q[j];
 }
-#endif
 
 /* Vertex n (3 floats). */
-f32 *func_001A30D0(WChunkFile *m, s32 n);
-#ifdef NON_MATCHING   /* needs GetSubDataAMO to match (callers rely on its registers) */
-f32 *func_001A30D0(WChunkFile *m, s32 n) {
+static f32 *func_001A30D0(WChunkFile *m, s32 n);
+static f32 *func_001A30D0(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0x70000, 0);
 
     if (c == NULL) {
@@ -1088,12 +1129,10 @@ f32 *func_001A30D0(WChunkFile *m, s32 n) {
     }
     return (f32 *)c->data + n * 3;
 }
-#endif
 
 /* Normal n. */
-f32 *func_001A3120(WChunkFile *m, s32 n);
-#ifdef NON_MATCHING   /* needs GetSubDataAMO to match (callers rely on its registers) */
-f32 *func_001A3120(WChunkFile *m, s32 n) {
+static f32 *func_001A3120(WChunkFile *m, s32 n);
+static f32 *func_001A3120(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0x80000, 0);
 
     if (c == NULL) {
@@ -1101,12 +1140,10 @@ f32 *func_001A3120(WChunkFile *m, s32 n) {
     }
     return (f32 *)c->data + n * 3;
 }
-#endif
 
 /* UV n. */
-f32 *func_001A3170(WChunkFile *m, s32 n);
-#ifdef NON_MATCHING   /* needs GetSubDataAMO to match (callers rely on its registers) */
-f32 *func_001A3170(WChunkFile *m, s32 n) {
+static f32 *func_001A3170(WChunkFile *m, s32 n);
+static f32 *func_001A3170(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0xA0000, 0);
 
     if (c == NULL) {
@@ -1114,12 +1151,10 @@ f32 *func_001A3170(WChunkFile *m, s32 n) {
     }
     return (f32 *)c->data + n * 2;
 }
-#endif
 
 /* Color n. */
-f32 *func_001A31B0(WChunkFile *m, s32 n);
-#ifdef NON_MATCHING   /* needs GetSubDataAMO to match (callers rely on its registers) */
-f32 *func_001A31B0(WChunkFile *m, s32 n) {
+static f32 *func_001A31B0(WChunkFile *m, s32 n);
+static f32 *func_001A31B0(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0xB0000, 0);
 
     if (c == NULL) {
@@ -1127,48 +1162,51 @@ f32 *func_001A31B0(WChunkFile *m, s32 n) {
     }
     return (f32 *)c->data + n * 4;
 }
-#endif
 
 /* Vertex n's weight count (each vertex: {count, count * {bone, weight}}). */
-s32 func_001A31F0(WChunkFile *m, s32 n);
-#ifdef NON_MATCHING   /* needs GetSubDataAMO to match (callers rely on its registers) */
-s32 func_001A31F0(WChunkFile *m, s32 n) {
+static s32 func_001A31F0(WChunkFile *m, s32 n);
+static s32 func_001A31F0(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0xC0000, 0);
     s32 *p;
     s32 i;
+    s32 k;
 
     if (c == NULL) {
         return -1;
     }
     p = (s32 *)c->data;
     for (i = 0; i < n; i++) {
-        p += 1 + *p * 2;
+        k = *p;
+        p++;
+        p += k * 2;
     }
     return *p;
 }
-#endif
 
 /* Vertex n's k-th weight ({bone, weight}). */
-s32 *func_001A3250(WChunkFile *m, s32 n, s32 k);
-#ifdef NON_MATCHING   /* needs GetSubDataAMO to match (callers rely on its registers) */
-s32 *func_001A3250(WChunkFile *m, s32 n, s32 k) {
+static s32 *func_001A3250(WChunkFile *m, s32 n, s32 k);
+static s32 *func_001A3250(WChunkFile *m, s32 n, s32 k) {
     WChunk *c = GetSubDataAMO(m, 0xC0000, 0);
     s32 *p;
     s32 i;
+    s32 j;
 
     if (c == NULL) {
         return NULL;
     }
     p = (s32 *)c->data;
     for (i = 0; i < n; i++) {
-        p += 1 + *p * 2;
+        j = *p;
+        p++;
+        p += j * 2;
     }
     if (k >= *p) {
         return NULL;
     }
-    return p + 1 + k * 2;
+    p++;
+    p += k * 2;
+    return p;
 }
-#endif
 
 /* A mesh converted for drawing (built in work memory: Options.unk4C + 0x200000 / + 0x240000). */
 typedef struct {
@@ -1192,10 +1230,10 @@ typedef struct MeshVertex {
     u32 weights;        /* 0x28: their weights (0-255, adding up to 255) */
 } MeshVertex;           /* 0x2C */
 
-s32 func_001A33E0(MeshOut *out, WChunkFile *m);
+static s32 func_001A33E0(MeshOut *out, WChunkFile *m);
 
 s32 resource_entry_lookup_typed(MeshOut *out, void *p, u32 n);
-s32 func_001A3430(WChunkFile *m);
+static s32 func_001A3430(WChunkFile *m);
 #ifdef NON_MATCHING   /* first draft (registers) */
 /* Mesh n of the file, converted (only type 4 meshes; 3, 6, 7, 8 are skipped). */
 // src: PAL-SERVER 0x0019AAF0 GUESS (confidence: medium)
@@ -1228,28 +1266,27 @@ s32 resource_entry_lookup_typed(MeshOut *out, void *p, u32 n) {
 }
 #endif
 
-s32 func_001A34C0(MeshOut *out, WChunkFile *m);
-s32 func_001A3AE0(MeshOut *out, WChunkFile *m);
+static s32 func_001A34C0(MeshOut *out, WChunkFile *m);
+static s32 func_001A3AE0(MeshOut *out, WChunkFile *m);
 
-#ifdef NON_MATCHING   /* needs GetSubDataAMO to match (callers rely on its registers) */
-s32 func_001A33E0(MeshOut *out, WChunkFile *m) {
+static s32 func_001A33E0(MeshOut *out, WChunkFile *m) {
     if (SearchDirectoryAMO(m, 0xC0000) != 0) {
         return func_001A34C0(out, m);
     }
     return func_001A3AE0(out, m);
 }
-#endif
 
-s32 func_001A3430(WChunkFile *m);
-#ifdef NON_MATCHING   /* first draft (registers) */
+static s32 func_001A3430(WChunkFile *m);
 /* 1 when the strips' indices aren't all the same as strip 0's first. */
-s32 func_001A3430(WChunkFile *m) {
-    s32 first = func_001A2DD0(m, 0, 0);
-    s32 n = GetIndexListNumAMOModelMesh(m);
-    s32 count;
+static s32 func_001A3430(WChunkFile *m) {
     s32 i;
     s32 k;
+    s32 n;
+    s32 count;
+    s32 first;
 
+    first = func_001A2DD0(m, 0, 0);
+    n = GetIndexListNumAMOModelMesh(m);
     for (i = 0; i < n; i++) {
         count = func_001A2CB0(m, i);
         for (k = 0; k < count; k++) {
@@ -1260,7 +1297,6 @@ s32 func_001A3430(WChunkFile *m) {
     }
     return 0;
 }
-#endif
 
 extern s32 D_0023BAC8;          /* the biggest converted mesh part so far (bytes) */
 extern u8 *D_003065DC;          /* Options.unk4C: work memory */
@@ -1269,7 +1305,7 @@ extern u8 *D_003065DC;          /* Options.unk4C: work memory */
    (colours to bytes, weights to 0-255 over at most 4 bones, the strongest last one taking what the
    rounding left). 0 when a part is too big (over 0x40000 bytes) or there's no work memory. */
 #ifdef NON_MATCHING   /* first draft */
-s32 func_001A3AE0(MeshOut *out, WChunkFile *m) {
+static s32 func_001A3AE0(MeshOut *out, WChunkFile *m) {
     s32 bones[4];
     s32 w[4];
     MeshVertex *v;
@@ -1414,7 +1450,7 @@ s32 func_001A3AE0(MeshOut *out, WChunkFile *m) {
    position, normal, colour and (when the mesh has UVs) UV: 0x24 bytes, or 0x1C without UVs (the
    buffer is sized for 0x24 either way). */
 #ifdef NON_MATCHING   /* first draft */
-s32 func_001A34C0(MeshOut *out, WChunkFile *m) {
+static s32 func_001A34C0(MeshOut *out, WChunkFile *m) {
     u8 *v;
     u16 *p;
     f32 *f;

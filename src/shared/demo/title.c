@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "options.h"
 #include "task.h"
@@ -2270,7 +2271,6 @@ void func_00548EB0(Sprite2D *s, s32 z);
 s32 net_flps0004(Rect2D *r);
 s32 func_001AB4F0(Tri2D *t);
 
-#ifdef NON_MATCHING   /* first draft from m2c */
 /* Draws n of the select screen's pictures: blend mode by kind, mirrored (c) or flipped (d). */
 void func_00548A00(SelectWork *s, UiElem *e, s32 n) {
     Sprite2D sp;
@@ -2377,7 +2377,6 @@ void func_00548A00(SelectWork *s, UiElem *e, s32 n) {
         }
     }
 }
-#endif
 
 /* --- select step 9: the character (and costume) --- */
 

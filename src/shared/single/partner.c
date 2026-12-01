@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "object.h"
 #include "options.h"
@@ -1116,7 +1117,6 @@ s32 func_00835300(DrawObjFull *obj, u8 *item) {
 /* Whether the partner should load the weapon in hand (the ammunition func_00836490 finds into
    *at): with no enemy, or with few rounds left and its enemy out of D_0083A1F0's range. */
 s32 func_008359A0(DrawObjFull *obj, u8 *item, u8 *at);
-#ifdef NON_MATCHING   /* the rounds compare's registers (the original's goes through $at) */
 s32 func_008359A0(DrawObjFull *obj, u8 *item, u8 *at) {
     s32 r = 0;
     u8 a;
@@ -1135,7 +1135,7 @@ s32 func_008359A0(DrawObjFull *obj, u8 *item, u8 *at) {
             return 0;
         }
         a = func_00836490(obj, obj->unkC7C);
-        if (a != 0 && D_0023B980[obj->unkB98] >= D_003967D0[obj->unkC7C].unk24) {
+        if (a != 0 && D_003967D0[obj->unkC7C].unk24 <= D_0023B980[obj->unkB98]) {
             if (!(D_00385490[obj->kind][(u8)obj->unk106E].dist <= D_0083A1F0[obj->unkB98])) {
                 *item = obj->unkC7C;
                 r = 1;
@@ -1145,7 +1145,6 @@ s32 func_008359A0(DrawObjFull *obj, u8 *item, u8 *at) {
     }
     return r;
 }
-#endif
 
 /* The partner's requests (0x1096: 1 pick up an item, 2 ..., 4, 8 items), each taken once: 1 when
    one starts its thinking step (7, 8, 9); none while func_00823B90. */

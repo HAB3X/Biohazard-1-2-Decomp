@@ -379,7 +379,6 @@ extern char D_002389C8[];   /* "%s/r%02d.epp" */
 extern char D_002389E0[];   /* "data/rom/scene/em_set" */
 
 void func_001D7B10(void);
-#ifdef NON_MATCHING   /* the bgtz delay slot is left empty */
 /* The room's enemy placements. */
 void func_001D7B10(void) {
     char name[0x100];
@@ -388,9 +387,9 @@ void func_001D7B10(void) {
     sprintf(name, D_002389C8, D_002389E0, D_00306590.unk1A);
     if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) <= 0) {
         *buf = -1;
+        return;
     }
 }
-#endif
 
 extern char D_002384F0[];   /* "data\rom\scene\pit_tex\cockpit.tex" */
 extern char D_00238518[];   /* "%ssii_%03d.tm2" */

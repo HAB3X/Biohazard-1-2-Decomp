@@ -208,6 +208,7 @@ func_001D7090  # link: undefined reference to `D_008534C0'
 func_001D7150  # bytes: links, but differs
 func_001D7260  # bytes: links, but differs
 func_001D76A0  # bytes: links, but differs
+func_001D7B10  # D_00306590.emSet is at another offset in File 2 (the match hid it: relocations are masked)
 get_fp_from_fname  # link: uses a discarded function
 get_fstate  # link: uses a discarded function
 htCiExecServer  # link: undefined reference to `htci_lock'

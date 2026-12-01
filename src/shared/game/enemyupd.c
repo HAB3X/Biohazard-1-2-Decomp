@@ -30,13 +30,12 @@ void func_005A9CC0(Thing *t, s32 a, s32 b);
 
 /* An enemy's request (2, 7) for this frame, unless 0x54A bit 2 says not. */
 void func_006031B0(Thing *t);
-#ifdef NON_MATCHING   /* an unfilled delay slot */
 void func_006031B0(Thing *t) {
     if (!(t->unk54A & 4)) {
         func_005A9CC0(t, 2, 7);
+        return;
     }
 }
-#endif
 void func_00577870(Thing *t, void *defs, void *ks);
 void func_0055C450(Thing *t, u8 arg, void *p);
 

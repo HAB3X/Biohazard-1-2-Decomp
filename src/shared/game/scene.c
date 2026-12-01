@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "options.h"
 #include "scene.h"
@@ -190,7 +191,6 @@ void flvecNormalize(Vec3 *v);
 static void func_00681340(Vec3 *out, Vec3 *v, Vec3 *a);
 extern Vec3 D_006EC0C8;         /* the direction lights point at angle 0 */
 
-#ifdef NON_MATCHING   /* the light-direction copies go through pointers in the original */
 /* Mode 0: three lights from angles (the third may follow the camera), ambient and fog. */
 void func_0067F320(void) {
     Mat44 m;
@@ -238,7 +238,6 @@ void func_0067F320(void) {
     flSetRenderState(0x14, D_00305FA0.fogColor[2] | ((D_00305FA0.fogColor[0] << 16) | 0xFF000000 |
                                                  (D_00305FA0.fogColor[1] << 8)));
 }
-#endif
 
 /* Mode 1: ambient and the first light as it is. */
 

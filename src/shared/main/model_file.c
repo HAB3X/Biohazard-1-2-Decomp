@@ -167,52 +167,9 @@ s32 ModelFile_GetPartMats(u8 *modelFile, u32 partIdx, s32 *outMatIds) {
 ModelChunk *ModelFile_Header(u8 *file);
 
 
-/* 0 when parent has a child chunk of the type, else -1. */
-// src: MH2 0x002F6FA0
-// src: MH1 0x00190E30
-s32 ModelChunk_Check(ModelChunk *parent, s32 type) {
-    u32 childIdx = 0;
-    u32 childCount = parent->count;
-
-    for (parent = MODEL_CHUNK_FIRST(parent); childIdx < childCount; childIdx++) {
-        if (parent->type == type) {
-            return 0;
-        }
-        parent = MODEL_CHUNK_NEXT(parent);
-    }
-    return -1;
-}
-
-
-/* Parent's idx-th child chunk of the type, or its idx-th child of any type for
- * MODEL_CHUNK_ANY; NULL when there is none. */
-// src: MH2 0x002F7000
-// src: MH1 0x00190E90
-ModelChunk *ModelChunk_Get(ModelChunk *parent, s32 type, s32 idx) {
-    s32 childIdx;
-    s32 childCount;
-
-    if (type != MODEL_CHUNK_ANY) {
-        childCount = parent->count;
-        childIdx = 0;
-        for (parent = MODEL_CHUNK_FIRST(parent); childIdx < childCount; childIdx++) {
-            if (parent->type == type) {
-                if (idx == 0) {
-                    return parent;
-                }
-                idx--;
-            }
-            parent = MODEL_CHUNK_NEXT(parent);
-        }
-    } else if ((u32)idx < parent->count) {
-        parent = MODEL_CHUNK_FIRST(parent);
-        for (childIdx = 0; childIdx < idx; childIdx++) {
-            parent = MODEL_CHUNK_NEXT(parent);
-        }
-        return parent;
-    }
-    return NULL;
-}
+/* ModelChunk_Check and ModelChunk_Get are chunk.c's static SearchDirectoryAMO and GetSubDataAMO: the game's
+   callers after them keep values in caller-saved registers across the calls, which only a static callee
+   defined earlier in the same file gives. */
 
 s32 ModelPart_StripGroupCount(ModelChunk *part);
 

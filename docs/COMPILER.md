@@ -18,6 +18,14 @@ prove it ourselves.
   DMC3. All 10 decompiled functions (main ELF and `game` overlay) match with it. b38/b50 and the `,s`
   variants still need a function that tells them apart.
 - Every overlay is in Metrowerks' `MWo3` format, so the Metrowerks linker built them.
+- **Some files are 3.0b38 (2026-12-01).** Where a `switch`'s cases start above 0, 3.0b38 (and the older 3.0
+  builds) index the jump table with a trapping `addi` (splat marks it "handwritten instruction"); b50 and b52
+  use `addiu`. The game has both, and b38 and b52 also schedule and allocate differently elsewhere (two
+  `scriptops.c` functions match only with b52). So the files whose functions all still match with b38 and
+  where some draft matches only with it start with `// cc: mwcps2-3.0b38-030307 -O3 -str readonly`:
+  `title.c`, `roomitems.c`, `hits.c`, `charmove.c`, `scene.c`, `script.c`, `collision.c`; also `partner.c`, whose
+  two route drafts come within one operand order of matching with b38 (58 instructions off with b52). The workspace's
+  `tools/drafts/ccscore.py <cc> <file.c> [f1|f2]` compares a file under two compilers.
 
 ## Step 1: read the fingerprints
 

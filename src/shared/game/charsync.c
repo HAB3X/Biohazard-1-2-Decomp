@@ -146,7 +146,6 @@ f32 func_00636600(u32 n);
 
 /* (Online) the message for our virus passing 50, 70 or 90% (0x21-0x23) going from to to. */
 void func_00636440(DrawObjFull *o, u32 from, u32 to);
-#ifdef NON_MATCHING   /* close: three delay slots the original leaves empty */
 void func_00636440(DrawObjFull *o, u32 from, u32 to) {
     f32 a;
     f32 b;
@@ -164,10 +163,10 @@ void func_00636440(DrawObjFull *o, u32 from, u32 to) {
         }
         if (a < 90.0f && !(b < 90.0f)) {
             func_0034B7D0(0x23, 0, 0);
+            return;
         }
     }
 }
-#endif
 
 /* Our player's virus gauge, in % (o isn't used). */
 f32 func_00636540(DrawObjFull *o) {

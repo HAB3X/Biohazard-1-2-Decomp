@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "vu0.h"
 
@@ -569,7 +570,6 @@ s32 func_0054D4F0(const f32 *from, const f32 *to, s32 kind, s32 skip) {
    bit 0x80): its height (p's own when none), normal, info, and with doMtx a matrix tilting to it. */
 f32 func_005E5C20(const f32 *p, f32 *normal, f32 *m, u8 *kind, s32 want, u8 *sub, u16 *id,
                   u8 doMtx);
-#ifdef NON_MATCHING   /* the 2D copies' addressing (addiu per element in the original) */
 f32 func_005E5C20(const f32 *p, f32 *normal, f32 *m, u8 *kind, s32 want, u8 *sub, u16 *id,
                   u8 doMtx) {
     CollTri *hit = NULL;
@@ -651,7 +651,6 @@ f32 func_005E5C20(const f32 *p, f32 *normal, f32 *m, u8 *kind, s32 want, u8 *sub
     }
     return best;
 }
-#endif
 
 /* The height of the floor under p (want: a kind, 0xFF any); kind gets the floor's. */
 f32 func_005E5B40(const f32 *p, u8 *kind, s32 want) {

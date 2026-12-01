@@ -186,7 +186,7 @@ static u32 InputTim2AlignRegulation(Tim2File *tim, u32 n) {
 }
 
 #ifdef NON_MATCHING   /* register allocation around the static alignment helper differs */
-Tim2Picture *func_001A4DE0(Tim2File *tim, s32 index) {
+static Tim2Picture *func_001A4DE0(Tim2File *tim, s32 index) {
     s32 i;
     Tim2File *f = tim;
     u8 *p = (u8 *)tim;
@@ -206,25 +206,36 @@ Tim2Picture *func_001A4DE0(Tim2File *tim, s32 index) {
 }
 #endif
 
+/* After a picture header with mipmaps: the levels' GS registers, then each level's image size (level 1 on). */
+typedef struct {
+    u64 miptbp1;
+    u64 miptbp2;
+    u32 sizes[0];   /* 0x10 */
+} Tim2MipHeader;
+
 #ifdef NON_MATCHING   /* register allocation around the static alignment helper differs */
 /* The image of a mipmap level. */
 u8 *func_001A4E60(Tim2File *tim, s32 index, s32 mip) {
     u32 *sizes[8];
-    Tim2Picture *ph = func_001A4DE0(tim, 0);
-    u8 *p = (u8 *)ph;
+    u8 *p = (u8 *)func_001A4DE0(tim, 0);
+    Tim2Picture *ph = (Tim2Picture *)p;
     s32 n = ph->mipmaps;
     s32 hsize = 0x30;
     s32 i;
     s32 off;
+    s32 k;
+    Tim2MipHeader *pm;
 
-    if (n >= 2) {
-        for (i = 0; i < n - 1; i++) {
-            sizes[i] = (u32 *)((u8 *)ph + 0x30 + i * 4 + 0x10);
+    if (n > 1) {
+        pm = (Tim2MipHeader *)(ph + 1);
+        k = n - 1;
+        for (i = 0; i < k; i++) {
+            sizes[i] = &pm->sizes[i];
         }
         hsize += n < 5 ? 0x20 : 0x30;
     }
     p += InputTim2AlignRegulation(tim, hsize);
-    if (ph->mipmaps >= 2) {
+    if (ph->mipmaps > 1) {
         off = 0;
         for (i = 0; i < mip; i++) {
             off += InputTim2AlignRegulation(tim, *sizes[i]);
@@ -238,12 +249,11 @@ u8 *func_001A4E60(Tim2File *tim, s32 index, s32 mip) {
 #ifdef NON_MATCHING   /* register allocation around the static alignment helper differs */
 /* The palette, or NULL. */
 u8 *func_001A4F40(Tim2File *tim, s32 index) {
-    Tim2Picture *ph = func_001A4DE0(tim, 0);
-    u8 *p = (u8 *)ph;
+    u8 *p = (u8 *)func_001A4DE0(tim, 0);
+    Tim2Picture *ph = (Tim2Picture *)p;
     s32 hsize = 0x30;
-
-    if (ph->mipmaps >= 2) {
-        hsize += ph->mipmaps < 5 ? 0x20 : 0x30;
+    if (ph->mipmaps > 1) {
+        hsize += ph->mipmaps <= 4 ? 0x20 : 0x30;
     }
     p += InputTim2AlignRegulation(tim, hsize);
     if (ph->clutSize != 0) {

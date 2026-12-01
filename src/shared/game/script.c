@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "options.h"
 #include "script.h"
@@ -145,7 +146,6 @@ extern DiffEntry D_006E36D0[];
 extern RoomTbl D_00470090;
 extern u8 D_0048C01A[];
 
-#ifdef NON_MATCHING   /* first draft */
 void func_005A7450(void) {
     s32 i;
     s32 j;
@@ -156,7 +156,6 @@ void func_005A7450(void) {
         }
     }
 }
-#endif
 
 /* The interpreter: runs thread t until an instruction yields (0x0A, 0x0D) or it sleeps. Each
    instruction is a word: the opcode in the low 24 bits, log2 of its length in words above. */

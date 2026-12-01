@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -247,7 +248,6 @@ typedef struct {
 
 /* Where o's hit spheres are this frame (into 0x1DC, their number into 0x1E0), by its bones. */
 void func_005AB840(u8 *o);
-#ifdef NON_MATCHING   /* the original keeps &p.y and &p.z in s registers */
 void func_005AB840(u8 *o) {
     HitSphere *h = *(HitSphere **)(o + 0x1D8);
     f32 *out;
@@ -269,7 +269,6 @@ void func_005AB840(u8 *o) {
     }
     o[0x1E0] = n;
 }
-#endif
 
 /* The same for a thing, by its own matrix (0x50). */
 void func_005AB930(u8 *o);

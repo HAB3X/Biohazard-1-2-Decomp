@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -628,7 +629,6 @@ s32 func_00595CD0(s32 index, s32 (*corners)[2], s32 top, s32 bottom);
 
 /* Item e's footprint corners in the room (its shape turned by its heading, at its place). */
 void func_00562410(ItemSlot *e, s8 shape, s32 (*out)[2]);
-#ifdef NON_MATCHING   /* v[1]/v[2] addresses kept in s registers (the usual unsolved pattern) */
 void func_00562410(ItemSlot *e, s8 shape, s32 (*out)[2]) {
     f32 m[16];
     f32 v[3];
@@ -644,7 +644,6 @@ void func_00562410(ItemSlot *e, s8 shape, s32 (*out)[2]) {
         out[i][1] = e->pos[2] + v[2];
     }
 }
-#endif
 
 /* (Re)makes item e's pick-up area. */
 void func_005614B0(ItemSlot *e) {

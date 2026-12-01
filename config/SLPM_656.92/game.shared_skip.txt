@@ -70,6 +70,7 @@ func_005A8DA0  # try.py: 102 of 104 instructions differ (66 here)
 func_005A9680  # try.py: 2 of 48 instructions differ
 func_005A9C70  # link: uses a discarded function
 func_005A9D20  # try.py: 32 of 30 instructions differ (34 here)
+func_005AB840  # try.py: 47 of 63 instructions differ (59 here)
 func_005ABAC0  # try.py: 20 of 29 instructions differ (31 here)
 func_005ABB80  # try.py: 1 of 24 instructions differ
 func_005AC1C0  # link: undefined reference to `D_003938E8'
@@ -152,6 +153,7 @@ func_0062E950  # try.py: 294 of 298 instructions differ (166 here)
 func_0062EE10  # try.py: 14 of 105 instructions differ
 func_00631760  # try.py: 114 of 119 instructions differ (112 here)
 func_00632180  # try.py: 6 of 17 instructions differ
+func_00633BC0  # try.py: 1 of 18 instructions differ
 func_00634640  # try.py: 2 of 12 instructions differ
 func_00634A10  # try.py: 51 of 58 instructions differ (74 here)
 func_006350A0  # try.py: 15 of 30 instructions differ (32 here)
@@ -168,6 +170,7 @@ func_00637C60  # try.py: 47 of 53 instructions differ (50 here)
 func_00638BE0  # try.py: 1 of 5 instructions differ
 func_00639D50  # try.py: 26 of 34 instructions differ (8 here)
 func_00639DF0  # try.py: 102 of 111 instructions differ (12 here)
+func_0063A5F0  # try.py: 129 of 204 instructions differ (209 here)
 func_0063B2C0  # try.py: 6 of 108 instructions differ
 func_0064BFC0  # try.py: 41 of 51 instructions differ (53 here)
 func_0064E360  # try.py: 19 of 137 instructions differ

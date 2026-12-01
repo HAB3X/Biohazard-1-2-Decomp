@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -467,7 +468,6 @@ void func_00633C10(DrawObjFull *o, s32 flags);
 void func_00633C60(DrawObjFull *o, s32 flags);
 
 void func_00633BC0(DrawObjFull *o);
-#ifdef NON_MATCHING   /* first draft */
 void func_00633BC0(DrawObjFull *o) {
     s32 f = o->unkBA4;
 
@@ -477,9 +477,9 @@ void func_00633BC0(DrawObjFull *o) {
     }
     if (f & 0x8000) {
         func_00633C60(o, f);
+        return;
     }
 }
-#endif
 
 #include "vu0.h"
 void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
@@ -5349,7 +5349,6 @@ void func_005A7320(DrawObjFull *o);
 /* Kinds 3-8 of action 1: walking (6), and walking while turning (7, 8). */
 /* Action 1, steps 3-5: walking (turning left 4, right 5), its motion 0x2003 at the walking speed. */
 void func_0063A5F0(DrawObjFull *o);
-#ifdef NON_MATCHING   /* the jump table's addi (as func_0063A940) */
 void func_0063A5F0(DrawObjFull *o) {
     f32 start = 0.0f;
     u8 r;
@@ -5449,7 +5448,6 @@ void func_0063A5F0(DrawObjFull *o) {
     }
     func_005A7320(o);
 }
-#endif
 
 /* Action 1, step 0x15 (?): turning round on the spot (motion 0x200A, then 0x200B), then
    standing. */
@@ -5500,7 +5498,6 @@ void func_0063B2C0(DrawObjFull *o) {
 }
 
 void func_0063A940(DrawObjFull *o);
-#ifdef NON_MATCHING   /* only the jump table's addi (ours addiu) */
 void func_0063A940(DrawObjFull *o) {
     f32 start = 0.0f;
     u8 r;
@@ -5603,6 +5600,7 @@ void func_0063A940(DrawObjFull *o) {
     func_005A7320(o);
 }
 
+#ifdef NON_MATCHING   /* first drafts */
 /* The motion layers as func_0063A4D0 sees them (cf. objmot.c ObjLayer at 0x1E4). */
 typedef struct {
     u8 unk0[0x1E4];
