@@ -112,7 +112,7 @@ void func_001A0E40(void);
 /* Memory: a 22 MiB heap from malloc; 14 MiB of it is managed by the block allocator. */
 extern s32 gModelCount;
 extern s32 gPalCount;
-extern s32 D_0023BA8C;
+extern s32 flSystemRenderOperation;
 extern s32 D_0023BA90;
 extern s32 D_0023BA94;
 extern s32 gTexCount;
@@ -160,7 +160,7 @@ s32 func_0019EA50(void) {
     D_0023BA94 = 100;
     flPs2State.unk3EC = -1;
     D_0023BA90 = 0x202;
-    D_0023BA8C = 0x0138B032;
+    flSystemRenderOperation = 0x0138B032;
     return 1;
 }
 
@@ -228,7 +228,7 @@ s32 func_0019E9A0(s32 width, s32 height) {
     return 1;
 }
 
-void func_001A0280(void) {
+void flInitPhaseStarted(void) {
     flPs2State.bufState = 0;
 }
 

@@ -695,7 +695,7 @@ extern u8 D_00216B9F[];
 extern u8 D_00216BAA[];
 
 #ifdef NON_MATCHING   /* first draft */
-s32 func_001B5190(u32 c) {
+s32 ascii2sjis_sce(u32 c) {
     c &= 0xFF;
     if (c < 0x21) {
         return 0x8140;
@@ -737,14 +737,14 @@ s32 func_001B5250(s32 c) {
 
 s32 func_001B5160(u32 c, s32 encoding) {
     if (encoding == 0) {
-        return func_001B5190(c);
+        return ascii2sjis_sce(c);
     }
     return func_001B5250(c);
 }
 
 #ifdef NON_MATCHING   /* first draft */
 /* Shift-JIS to JIS (the other mapping) */
-u32 func_001B5040(u32 sj) {
+u32 sjis2jis_nec(u32 sj) {
     u16 hi = (sj >> 8) & 0xFF;
     u16 lo = sj & 0xFF;
     u16 h;
@@ -773,7 +773,7 @@ u32 func_001B50D0(u32 c, s32 encoding) {
         j = Font_SjisToJis(c);
         return ((j >> 8) - 0x21) * 94 + ((j & 0xFF) - 0x21);
     }
-    j = func_001B5040(c);
+    j = sjis2jis_nec(c);
     return (j & 0xFF) - 0x21 + (((j >> 8) & 0xFF) - 0x21) * 94;
 }
 #endif

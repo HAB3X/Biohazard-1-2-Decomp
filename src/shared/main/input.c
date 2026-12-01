@@ -66,31 +66,31 @@ s32 func_001A51A0(void) {
     D_00292D00.buttons = 0xFFFF;
     neutral = D_00292D00;
     D_00292D20[0] = neutral;
-    gPadPort[0].state = 0;
-    gPadPort[0].tries = 0;
-    gPadPort[0].port = 0;
-    gPadPort[0].slot = 0;
-    gPadPort[0].vibrate = 0;
-    gPadPort[0].buffer = D_00292B80;
+    ps2slot[0].state = 0;
+    ps2slot[0].tries = 0;
+    ps2slot[0].port = 0;
+    ps2slot[0].slot = 0;
+    ps2slot[0].vibrate = 0;
+    ps2slot[0].buffer = D_00292B80;
     if (D_00239F08 == -1) {
-        PADPortOpen(0, 0, &gPadPort[0]);
+        PADPortOpen(0, 0, &ps2slot[0]);
     } else if (D_00239F08 == 0) {
         for (i = 0; i < D_0023BAD8; i++) {
-            PADPortOpen(D_00239F08, i, &gPadPort[i]);
+            PADPortOpen(D_00239F08, i, &ps2slot[i]);
         }
         if (i <= 0) {
-            PADPortOpen(1, 0, &gPadPort[i]);
+            PADPortOpen(1, 0, &ps2slot[i]);
         }
     } else {
-        PADPortOpen(0, 0, &gPadPort[0]);
+        PADPortOpen(0, 0, &ps2slot[0]);
         for (i = 0; i < D_0023BAD8; i++) {
-            PADPortOpen(D_00239F08, i, &gPadPort[i + 1]);
+            PADPortOpen(D_00239F08, i, &ps2slot[i + 1]);
         }
     }
     tmp = D_00239F10;
     *(u64 *)D_0023BAE8 = tmp;
-    D_00292D80[0].port = gPadPort[0].port;
-    D_00292D80[0].slot = gPadPort[0].slot;
+    D_00292D80[0].port = ps2slot[0].port;
+    D_00292D80[0].slot = ps2slot[0].slot;
     D_0023BADC = 0;
     D_0023BAE0 = 0;
     return 1;

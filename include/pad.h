@@ -58,7 +58,7 @@ typedef struct {
 extern PadData D_00292D00;          /* "nothing pressed" */
 extern PadData D_00292D20[1];       /* last frame */
 extern PadData D_00292D40[1];       /* this frame */
-extern PadPort gPadPort[2];
+extern PadPort ps2slot[2];
 extern PadInfo D_00292D80[1];
 extern PadMap D_00292C80[1][16];    /* button map in use */
 

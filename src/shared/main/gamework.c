@@ -37,7 +37,7 @@ void func_001B1910(s32 count) {
     D_00306590.unk10[3] = 1;
 }
 
-void func_001B2870(const char *fmt, ...);     /* debug print, empty */
+void cScriptBase_sm_printf(const char *fmt, ...);     /* debug print, empty */
 extern char D_00231C80[];
 extern char D_00231CA0[];
 
@@ -68,17 +68,17 @@ u8 *record_pool_reserve(s32 count, s32 owner) {
     s32 n;
 
     if (D_00306590.unk10[3] == 0) {
-        func_001B2870(D_00231C80);
+        cScriptBase_sm_printf(D_00231C80);
     }
     if ((p = func_001B1A40(count, owner)) != NULL) {
         return p;
     }
     w = &D_0029B140;
     if (D_0029B140.nbufs == 100) {
-        func_001B2870(D_00231CA0);
+        cScriptBase_sm_printf(D_00231CA0);
     }
     if (w->count - w->used < count) {
-        func_001B2870(D_00231CA0);
+        cScriptBase_sm_printf(D_00231CA0);
     }
     n = w->nbufs;
     p = w->unk10 + w->used * 0x98;

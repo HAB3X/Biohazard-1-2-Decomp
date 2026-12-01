@@ -33,7 +33,7 @@ void func_001B8D90(void) {
 void func_001B8DB0(s32 port) {
     Vibration *v = &D_002F87D0;
 
-    if (gPadPort[port].state != 1) {
+    if (ps2slot[port].state != 1) {
         v->enabled = 0;
         v->timer = 0;
         v->step = 0;
@@ -45,7 +45,7 @@ void func_001B8DB0(s32 port) {
 }
 
 void func_001B8F10(s32 port, u8 *motor) {
-    PadPort *pp = &gPadPort[port];
+    PadPort *pp = &ps2slot[port];
     u8 mode;
     u16 d;
 

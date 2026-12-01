@@ -815,13 +815,13 @@ extern u32 D_0023BCF4;          /* the packet's start */
 extern u32 D_0023BCF8;          /* where the packet ends so far */
 extern EffectReq D_0035C8D0[];
 extern f32 D_0035C8C0[4];
-extern u32 D_0023BA8C;
+extern u32 flSystemRenderOperation;
 
 void func_00348680(void);
 void func_00347BB0(s32 obj);
 void func_00348880(u16 a);
 s32 func_0018C9A0(u32 entry, DmaQueue *q);
-s32 func_00197330(s32 flags, s32 ctx);
+s32 flPS2SendRenderState_ALPHA(s32 flags, s32 ctx);
 extern u16 D_003062CC;          /* (Scene) */
 
 #ifdef NON_MATCHING   /* first draft */
@@ -869,7 +869,7 @@ void func_003479E0(void) {
         ((u64 *)D_0023BCF4)[2] = (u32)(n - 1) | (0x8000 | ((u64)0x10000000 << 32));
         ((u64 *)D_0023BCF4)[3] = 0xE;
         func_0018C9A0(start & 0x0FFFFFFF, &flPs2VIF1Control);
-        func_00197330(D_0023BA8C, 2);
+        flPS2SendRenderState_ALPHA(flSystemRenderOperation, 2);
     }
 }
 #endif

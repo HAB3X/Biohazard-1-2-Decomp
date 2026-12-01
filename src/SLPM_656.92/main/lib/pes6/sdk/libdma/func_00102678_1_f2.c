@@ -1,0 +1,28 @@
+// cc: ee-gcc2.9-991111 -O2
+/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/libdma/func_00102678.c.
+   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
+   block below gives each one the Outbreak name of its address. Everything else of the file is a
+   declaration here. */
+#define func_00102748 func_00102550
+#define func_00102788 func_00102598
+#define func_00102798 func_001025A8
+
+int func_00102748(void);
+void func_00102788(unsigned short addr);
+unsigned short func_00102798(void);
+
+
+// src: PES6 src/sdk/libdma/func_00102678.c func_00102678
+int func_001023E8(void) {
+    int resumed = 0;
+
+    switch (func_00102748()) {
+    case 1:
+    case 2:
+    case 3:
+        resumed = 1;
+        func_00102788(func_00102798());
+        break;
+    }
+    return resumed;
+}

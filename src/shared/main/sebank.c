@@ -781,7 +781,7 @@ typedef struct {
 extern SeMerge hdpack;
 extern char D_00231AE8[];   /* "SND DATA OVER!" */
 s32 func_001BCA40(s32 n, u8 **seqs, u8 *out);
-void func_001B2870(const char *fmt, ...);
+void cScriptBase_sm_printf(const char *fmt, ...);
 void MWSFD_GetCcirFx(void);
 void MWSFD_CnvFrmUpHalfARGB8888(void);
 
@@ -839,7 +839,7 @@ s32 func_001AC4C0(u8 *data, u8 *work, u32 slot) {
     memset(work, 0, 0x40000);
     n = func_001BCA40(hdpack.count, hdpack.seqs, work);
     if (*(s32 *)(snd + 0x1C) + (n + hdpack.waveSize) > 0xBFFE0) {
-        func_001B2870(D_00231AE8, n, hdpack.waveSize, *(s32 *)(snd + 0x1C));
+        cScriptBase_sm_printf(D_00231AE8, n, hdpack.waveSize, *(s32 *)(snd + 0x1C));
     }
     r = func_001A6DA0(slot, (u32)work, n, (u32)hdpack.waveBase, hdpack.waveSize,
                       (u32)(snd + *(s32 *)(snd + 0x18)), *(s32 *)(snd + 0x1C));

@@ -206,8 +206,8 @@ typedef struct {
 extern s32 gModelPktSteps[];
 extern s32 D_002122E0[][2];
 extern s32 D_00212340[][3];
-extern f32 D_0023BA1C;          /* frame height / next power of two */
-extern f32 D_0023BA20;          /* frame width / next power of two */
+extern f32 flPS2FrameTexScaleY;          /* frame height / next power of two */
+extern f32 flPS2FrameTexScaleX;          /* frame width / next power of two */
 extern char D_00223800[];       /* the size mismatch message */
 s32 flLogOut(const char *fmt, ...);
 f32 flPS2HalfColorSub(u32 c, s32 unit);
@@ -763,8 +763,8 @@ void Model_BuildVifPackets(void *mesh, FlPacketGroup *g) {
                     ((u32 *)q)[2] = 0x3F800000;
                     ((u32 *)q)[3] = 0;
                     if (g->layout & 0x20) {
-                        ((f32 *)q)[0] *= D_0023BA20;
-                        ((f32 *)q)[1] *= D_0023BA1C;
+                        ((f32 *)q)[0] *= flPS2FrameTexScaleX;
+                        ((f32 *)q)[1] *= flPS2FrameTexScaleY;
                     }
                     q += 0x10;
                 }
@@ -803,8 +803,8 @@ void Model_BuildVifPackets(void *mesh, FlPacketGroup *g) {
                     ((u32 *)q)[2] = 0x3F800000;
                     ((u32 *)q)[3] = 0;
                     if (g->layout & 0x20) {
-                        ((f32 *)q)[0] *= D_0023BA20;
-                        ((f32 *)q)[1] *= D_0023BA1C;
+                        ((f32 *)q)[0] *= flPS2FrameTexScaleX;
+                        ((f32 *)q)[1] *= flPS2FrameTexScaleY;
                     }
                     q += 0x10;
                 }
@@ -859,7 +859,7 @@ void Model_BuildVifPackets(void *mesh, FlPacketGroup *g) {
 /* The material state slots (0x4C bytes, set by gfxstate commands 0x3A on). */
 /* Each used material's texture, and the different ones. */
 s32 func_00197C50(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, u32 flags);
-extern u32 D_0023BA8C;          /* default drawing flags */
+extern u32 flSystemRenderOperation;          /* default drawing flags */
 extern s32 D_0023BA54;          /* the second texture (gfxstate cmd 5) */
 u128 *flPS2DmaAddCallTag(u128 *p, s32 qwc, u32 addr, s32 irq);
 u32 *flPS2DmaAddEndTag(u32 *tag, s32 qwc, s32 irq, s32 unused);
@@ -869,7 +869,7 @@ u32 *flPS2DmaAddEndTag(u32 *tag, s32 qwc, s32 irq, s32 unused);
 // src: MH1 0x0016D0A0
 void flPS2SetMaterialData_sub(s32 tex, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2) {
     if (tex != 0) {
-        func_00197C50(tex, texa, tex1, tex0, clamp, mip1, mip2, D_0023BA8C);
+        func_00197C50(tex, texa, tex1, tex0, clamp, mip1, mip2, flSystemRenderOperation);
         texa[1] = 0x3B;
         tex1[1] = 0x14;
         tex0[1] = 6;
@@ -898,7 +898,7 @@ void flPS2SetMaterialData_sub(s32 tex, u64 *texa, u64 *tex1, u64 *tex0, u64 *cla
 void flPS2SetMaterialData_sub_mult(s32 tex, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, s32 tex2,
                    u64 *tex1b, u64 *tex0b, u64 *clampb, u64 *mip1b, u64 *mip2b) {
     if (tex != 0) {
-        func_00197C50(tex, texa, tex1, tex0, clamp, mip1, mip2, D_0023BA8C);
+        func_00197C50(tex, texa, tex1, tex0, clamp, mip1, mip2, flSystemRenderOperation);
         texa[1] = 0x3B;
         tex1[1] = 0x14;
         tex0[1] = 6;
@@ -920,7 +920,7 @@ void flPS2SetMaterialData_sub_mult(s32 tex, u64 *texa, u64 *tex1, u64 *tex0, u64
         mip2[1] = 0x36;
     }
     if (tex2 != 0) {
-        func_00197C50(tex2, texa, tex1b, tex0b, clampb, mip1b, mip2b, D_0023BA8C);
+        func_00197C50(tex2, texa, tex1b, tex0b, clampb, mip1b, mip2b, flSystemRenderOperation);
         texa[1] = 0x3B;
         tex1b[1] = 0x15;
         tex0b[1] = 7;

@@ -152,7 +152,7 @@ void func_001A5420(void) {
     if (func_001A5600(0) != 0) {
         p = &D_00292D80[0];
         dz = &D_0023BAE8[0];
-        p->vibrate = gPadPort[0].vibrate;
+        p->vibrate = ps2slot[0].vibrate;
         p->buttons = (p->buttons & 0xFFF0) | D_002136A0[p->buttons & 0xF];
         func_001A5940(&p->right, dz->y);
         func_001A5940(&p->left, dz->z);
@@ -175,20 +175,20 @@ extern PadMap D_002135A0[16];       /* map for an analog pad */
 
 #ifdef NON_MATCHING   /* first draft (the original unrolls the copies) */
 /* The motor: level 0-7 for `frames` frames (0: stop). */
-s32 func_001A6450(s32 port, s32 level, s32 frames) {
+s32 flPADShockSet(s32 port, s32 level, s32 frames) {
     u8 data[3];
     u8 mode;
     s32 n;
     s32 m;
     u8 v;
 
-    if (gPadPort[port].actuators == 0) {
+    if (ps2slot[port].actuators == 0) {
         return 0;
     }
-    gPadPort[port].vibTimer = frames;
+    ps2slot[port].vibTimer = frames;
     if (frames == 0) {
         m = 3;
-        gPadPort[port].actuators = m;
+        ps2slot[port].actuators = m;
         if (m != 0) {
             mode = 3;
             n = 2;
@@ -202,7 +202,7 @@ s32 func_001A6450(s32 port, s32 level, s32 frames) {
     } else {
         v = ((level & 7) << 5) | 0xF;
         m = 3;
-        gPadPort[port].actuators = m;
+        ps2slot[port].actuators = m;
         if (m != 0) {
             mode = 3;
             n = 2;
@@ -214,7 +214,7 @@ s32 func_001A6450(s32 port, s32 level, s32 frames) {
             n = 1;
         }
     }
-    sceVibSetActParam(gPadPort[port].socket, 1, &mode, n, data);
+    sceVibSetActParam(ps2slot[port].socket, 1, &mode, n, data);
     return 1;
 }
 #endif
@@ -230,7 +230,7 @@ void func_001A5C20(s32 port) {
     s32 i;
 
     *raw = D_00292D20[port];
-    pp = &gPadPort[port];
+    pp = &ps2slot[port];
     switch (scePad2GetState(pp->socket)) {
     case 1:
         pp->state = 2;
@@ -312,7 +312,7 @@ void func_001A5C20(s32 port) {
                 break;
             }
             if (pp->vibTimer != 0 && --pp->vibTimer == 0) {
-                func_001A6450(port, 0, 0);
+                flPADShockSet(port, 0, 0);
             }
         }
         D_00292D80[port].status = pp->state;
@@ -347,7 +347,7 @@ s32 func_001A5600(s32 port) {
     s32 i;
     u32 b;
 
-    if (gPadPort[port].state == 0) {
+    if (ps2slot[port].state == 0) {
         return 0;
     }
     func_001A5C20(port);

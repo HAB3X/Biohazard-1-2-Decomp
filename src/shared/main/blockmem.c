@@ -147,7 +147,7 @@ void flpad_ram_clear(u32 *dst, s32 size) {
 extern BlockMem sysmemmgr;
 extern MemBlock D_00282290[0x1000];
 
-void func_001A0280(void);
+void flInitPhaseStarted(void);
 
 void func_001A02C0(u32 base, u32 size, s32 align) {
     plmemInit(&sysmemmgr, D_00282290, 0x1000, base, size, align, 1);

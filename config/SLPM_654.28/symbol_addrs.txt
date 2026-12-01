@@ -1358,8 +1358,6 @@ gPacketEnd = 0x002821BC;
 gPacketCur = 0x002821C0;
 // src: MH2 0x00219140
 gFrameImage = 0x00282240;
-// src: MH2 0x0024BE10
-gPadPort = 0x00292D60;
 // src: MH2 0x0026C384
 gSndStageHeads = 0x00295B14;
 // src: MH2 0x0026C394
@@ -10234,6 +10232,36 @@ sftim_IsGrExecTime = 0x00176FF8; // type:func
 SFTIM_GetSpeed = 0x00177188; // type:func
 // src: DW4
 SFTRN_SetPrepFlg = 0x00177970; // type:func
+// src: PES6
+sceVuCheckBusy = 0x00102350; // type:func
+// src: PES6
+sceVu0MemWriteQ = 0x00102380; // type:func
+// src: PES6
+sceVu0MemReadQ = 0x001023C0; // type:func
+// src: PES6
+sceDevVu1PutDBit = 0x001024D0; // type:func
+// src: PES6
+sceDevVu1PutTBit = 0x00102500; // type:func
+// src: PES6
+sceDevVu1GetCnd = 0x001025D0; // type:func
+// src: PES6
+sceDevVu1PutCnd = 0x00102760; // type:func
+// src: SYPHON
+sceMc2WriteFile = 0x00181C58; // type:func
+// src: SYPHON
+sceMc2CreateFile = 0x00181C98; // type:func
+// src: SYPHON
+sceMc2Delete = 0x00181CD8; // type:func
+// src: SYPHON
+sceMc2Rename = 0x00181D18; // type:func
+// src: SYPHON
+sceMc2Mkdir = 0x00181D58; // type:func
+// src: SYPHON
+sceMc2Chdir = 0x00181D98; // type:func
+// src: SYPHON
+sceMc2SearchFile = 0x00181E58; // type:func
+// src: SYPHON
+sceMc2GetEntSpace = 0x00181E98; // type:func
 // src: SYPHON
 _sceMcpWriteUserClustOnCache = 0x00186980; // type:func
 // src: SYPHON
@@ -10256,3 +10284,45 @@ E303112_MWSST_Create_cant_create_SJ = 0x002220C8;
 E303112_MWSST_Create_cant_create_corehn = 0x002220F0;
 // src: DW4
 mwply_lnk_err_msg = 0x00222120;
+// src: SF3
+flmatMakeViewport = 0x0018F3A0; // type:func
+// src: SF3
+flPS2SendRenderState_SCISSOR = 0x00196C20; // type:func
+// src: SF3
+flPS2SendRenderState_ZBUF = 0x00196F00; // type:func
+// src: SF3
+flPS2SendRenderState_TEST = 0x00197080; // type:func
+// src: SF3
+flPS2SendRenderState_ALPHA = 0x00197330; // type:func
+// src: SF3
+flPS2SendRenderState_FOGCOL = 0x00197A50; // type:func
+// src: SF3
+flPS2SendRenderState_TEX1 = 0x00197B10; // type:func
+// src: SF3
+flInitPhaseStarted = 0x001A0280; // type:func
+// src: SF3
+flPADShockSet = 0x001A6450; // type:func
+// src: SYPHON
+cScriptBase_sm_printf = 0x001B2870; // type:func
+// src: SF3
+sjis2jis_nec = 0x001B5040; // type:func
+// src: SF3
+ascii2sjis_sce = 0x001B5190; // type:func
+// src: SF3
+clm_tbl8_ptr = 0x00213510;
+// src: SF3
+flPS2FrameTexScaleY = 0x0023BA1C;
+// src: SF3
+flPS2FrameTexScaleX = 0x0023BA20;
+// src: SF3
+flViewportDY = 0x0023BA48;
+// src: SF3
+flViewportDX = 0x0023BA4C;
+// src: SF3
+flFogColor = 0x0023BA80;
+// src: SF3
+flSystemRenderOperation = 0x0023BA8C;
+// src: SF3
+flACRVIEWPORT = 0x00277220;
+// src: SF3
+ps2slot = 0x00292D60;

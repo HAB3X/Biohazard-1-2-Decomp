@@ -3885,3 +3885,10 @@ D_008B90A0 = 0x0086BD50;
 D_008B90AC = 0x0086BD5C;
 D_008B9120 = 0x0086BDD0;
 D_008B9128 = 0x0086BDD8;
+// File 2 twins a link asked for (tools/both-games/sweep_twin_names.py)
+D_0062EBA8 = 0x0062E790;
+D_0064AFCB = 0x006375DB;
+PageObj_DrawLayer = 0x005775F0;
+__cnet_SendReq_PieceJoinUser = 0x0055DAD0;
+func_00599AE0 = 0x005945D0;
+func_005BDD00 = 0x005B60A0;

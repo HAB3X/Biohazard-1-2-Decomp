@@ -60,7 +60,7 @@ static void state_regs(u64 *p, s32 ctx, u64 value, s32 reg1, s32 reg2) {
 /* Not matching yet: first draft. */
 #ifdef NON_MATCHING
 /* SCISSOR: clipped to the frame buffer. */
-s32 func_00196C20(s32 x, s32 y, s32 w, s32 h, s32 ctx) {
+s32 flPS2SendRenderState_SCISSOR(s32 x, s32 y, s32 w, s32 h, s32 ctx) {
     s32 x1;
     s32 y1;
     u64 v;
@@ -105,7 +105,7 @@ s32 func_00196C20(s32 x, s32 y, s32 w, s32 h, s32 ctx) {
 /* Not matching yet: first draft. */
 #ifdef NON_MATCHING
 /* ZBUF: flags bit 15 enables Z writes. */
-s32 func_00196F00(s32 flags, s32 ctx) {
+s32 flPS2SendRenderState_ZBUF(s32 flags, s32 ctx) {
     u64 v = ((u64)((flags & 0x8000) != 0x8000) << 32) | ((u64)(flPs2State.zbp >> 5) | ((u64)flPs2State.zPsm << 24));
     u64 *p = state_packet(ctx);
 
@@ -124,7 +124,7 @@ s32 func_00196F00(s32 flags, s32 ctx) {
 /* Not matching yet: first draft. */
 #ifdef NON_MATCHING
 /* TEST: alpha test from flags bits 19-21, depth test from bits 12-14. */
-s32 func_00197080(s32 flags, s32 ctx) {
+s32 flPS2SendRenderState_TEST(s32 flags, s32 ctx) {
     s32 aref = D_0023BA74;
     s32 atst;
     s32 ztst;
@@ -176,7 +176,7 @@ s32 func_00197080(s32 flags, s32 ctx) {
    Unknown combinations leave the state alone. */
 /* Not matching yet: first draft. */
 #ifdef NON_MATCHING
-s32 func_00197330(s32 flags, s32 ctx) {
+s32 flPS2SendRenderState_ALPHA(s32 flags, s32 ctx) {
     u64 a;
     u64 *p = state_packet(ctx);
     s32 f = flags & 0xF0;
@@ -342,7 +342,7 @@ s32 func_00197330(s32 flags, s32 ctx) {
 /* Not matching yet: first draft. */
 #ifdef NON_MATCHING
 /* FOGCOL from 0x00BBGGRR... colour as the engine keeps it (0x00RRGGBB). */
-s32 func_00197A50(u32 color) {
+s32 flPS2SendRenderState_FOGCOL(u32 color) {
     u64 *p = (u64 *)flPS2GetSystemTmpBuff(0x30, 0x10);
 
     p[0] = (u32)(0xF000 << 16) | 2;
@@ -358,7 +358,7 @@ s32 func_00197A50(u32 color) {
 #endif
 
 /* TEX1: bilinear filtering unless flags bit 16. */
-s32 func_00197B10(s32 flags, s32 ctx) {
+s32 flPS2SendRenderState_TEX1(s32 flags, s32 ctx) {
     u64 *p = (u64 *)flPS2GetSystemTmpBuff(0x30, 0x10);
 
     p[0] = (u32)(0xF000 << 16) | 2;
@@ -391,7 +391,7 @@ extern u64 D_00212740[];
 extern u64 D_00212750[];
 extern s32 D_0023BA58;      /* mipmap K (cmd 6) */
 extern u32 D_0023BA5C;      /* mipmap L (cmd 7) */
-extern s32 D_0023BA8C;
+extern s32 flSystemRenderOperation;
 s32 flPS2psAddQueue(u32 *pkt);
 s16 Tex_LevelVram(FlTexture *t, u32 mip);
 s32 func_00197C50(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, u32 flags);
@@ -399,7 +399,7 @@ s32 func_00197C50(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1,
 /* Use texture handle h for drawing (0 if it isn't in GS memory). */
 // src: MH1 0x00179570
 s32 flPS2SendTextureRegister(u32 h) {
-    if (func_00197C50(h, D_00212700, D_00212710, D_00212720, D_00212730, D_00212740, D_00212750, D_0023BA8C) == 0) {
+    if (func_00197C50(h, D_00212700, D_00212710, D_00212720, D_00212730, D_00212740, D_00212750, flSystemRenderOperation) == 0) {
         return 0;
     }
     flPS2psAddQueue(D_002126E0);
@@ -516,13 +516,13 @@ s32 func_00197C50(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1,
 }
 #endif
 
-extern s32 D_0023BA80;      /* fog colour */
-extern s32 D_0023BA8C;      /* default drawing flags */
-extern f32 D_0023BA1C;      /* frame height / next power of two */
-extern f32 D_0023BA20;      /* frame width / next power of two */
+extern s32 flFogColor;      /* fog colour */
+extern s32 flSystemRenderOperation;      /* default drawing flags */
+extern f32 flPS2FrameTexScaleY;      /* frame height / next power of two */
+extern f32 flPS2FrameTexScaleX;      /* frame width / next power of two */
 extern s32 flPs2FBA;
 extern f32 flPS2INITMATRIX[4][4];
-void func_001A0280(void);
+void flInitPhaseStarted(void);
 void flInitPhaseFinished(void);
 
 /* Not matching yet: register allocation in the power-of-two loops. */
@@ -531,18 +531,18 @@ void Gs_ResetState(void) {
     s32 i;
     s32 n;
 
-    func_001A0280();
-    func_00197330(D_0023BA8C, 2);
-    func_00197080(D_0023BA8C, 2);
-    func_00196F00(D_0023BA8C, 2);
-    func_00196C20(0, 0, flWidth, flHeight, 2);
-    func_00197A50(D_0023BA80);
-    func_00197B10(D_0023BA8C, 0);
+    flInitPhaseStarted();
+    flPS2SendRenderState_ALPHA(flSystemRenderOperation, 2);
+    flPS2SendRenderState_TEST(flSystemRenderOperation, 2);
+    flPS2SendRenderState_ZBUF(flSystemRenderOperation, 2);
+    flPS2SendRenderState_SCISSOR(0, 0, flWidth, flHeight, 2);
+    flPS2SendRenderState_FOGCOL(flFogColor);
+    flPS2SendRenderState_TEX1(flSystemRenderOperation, 0);
     flPs2FBA = 0;
     flInitPhaseFinished();
     for (i = 0; (n = 1 << i) < flWidth; i++) {
     }
-    D_0023BA20 = (f32)flWidth / (f32)n;
+    flPS2FrameTexScaleX = (f32)flWidth / (f32)n;
     for (i = 0; (n = 1 << i) < flHeight; i++) {
     }
     flPS2INITMATRIX[0][1] = 0.0f;
@@ -561,6 +561,6 @@ void Gs_ResetState(void) {
     flPS2INITMATRIX[3][0] = 0.0f;
     flPS2INITMATRIX[3][1] = 0.0f;
     flPS2INITMATRIX[3][2] = 0.0f;
-    D_0023BA1C = (f32)flHeight / (f32)n;
+    flPS2FrameTexScaleY = (f32)flHeight / (f32)n;
 }
 #endif

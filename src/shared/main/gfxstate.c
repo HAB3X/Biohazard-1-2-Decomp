@@ -21,14 +21,14 @@ typedef struct {
 } Fog;              /* 0x68 */
 
 extern u32 D_0023BA90;      /* render flags */
-extern u32 D_0023BA8C;      /* GS state flags */
+extern u32 flSystemRenderOperation;      /* GS state flags */
 extern u32 D_0023BA50;      /* cmd 4-7: four values */
 extern u32 D_0023BA58;
 extern u32 D_0023BA5C;
 extern u32 D_0023BA74;
 extern u32 D_0023BA78;      /* colour (cmd 0x67) */
 extern u32 D_0023BA7C;      /* colour (cmd 0x0E) */
-extern u32 D_0023BA80;
+extern u32 flFogColor;
 extern f32 D_0023BA84;
 extern f32 D_0023BA88;
 extern u32 D_0023BAA8;
@@ -37,19 +37,19 @@ extern Fog D_00276660[3];
 extern f32 flPS2ATTENUATION1[3];
 extern f32 D_002772A0[4];
 extern f32 D_002772B0[4];
-extern u8 D_002771A0[], D_002771E0[], D_00277220[];
+extern u8 D_002771A0[], D_002771E0[], flACRVIEWPORT[];
 
 void flvecNormalize(void *p);
 void func_0019CD60(s32 mode, u32 *v);
 s32 flPS2SendTextureRegister(u32 v);
-void func_00197330(u32 flags, s32 unused);
-void func_00197A50(u32 v);
+void flPS2SendRenderState_ALPHA(u32 flags, s32 unused);
+void flPS2SendRenderState_FOGCOL(u32 v);
 void func_00196C00(u32 v);
 void Mtx_Mul(void *out, void *a, void *b);
 void func_0018F2B0(s32 id, s32 a, s32 b, s32 c, s32 d, f32 e, f32 f);
-void func_00197080(u32 flags, s32 unused);
-void func_00197B10(u32 flags, s32 unused);
-void func_00196F00(u32 flags, s32 unused);
+void flPS2SendRenderState_TEST(u32 flags, s32 unused);
+void flPS2SendRenderState_TEX1(u32 flags, s32 unused);
+void flPS2SendRenderState_ZBUF(u32 flags, s32 unused);
 
 #define SPR_MATRIX 0x70003700   /* 32 matrices */
 
@@ -159,24 +159,24 @@ s32 func_00195970(u8 cmd, u32 arg) {
         }
         break;
     case 0x0D:
-        if ((D_0023BA8C & 0xC00) != arg) {
-            D_0023BA8C &= ~0xC00;
-            D_0023BA8C |= arg;
-            func_00197330(D_0023BA8C, 0);
+        if ((flSystemRenderOperation & 0xC00) != arg) {
+            flSystemRenderOperation &= ~0xC00;
+            flSystemRenderOperation |= arg;
+            flPS2SendRenderState_ALPHA(flSystemRenderOperation, 0);
         }
         break;
     case 0x5E:
-        if ((D_0023BA8C & 0xFF) != arg) {
-            D_0023BA8C &= ~0xFF;
-            D_0023BA8C |= arg;
-            func_00197330(D_0023BA8C, 0);
+        if ((flSystemRenderOperation & 0xFF) != arg) {
+            flSystemRenderOperation &= ~0xFF;
+            flSystemRenderOperation |= arg;
+            flPS2SendRenderState_ALPHA(flSystemRenderOperation, 0);
         }
         break;
     case 0x61:
-        if ((D_0023BA8C & 0x1000000) != arg) {
-            D_0023BA8C &= ~0x1000000;
-            D_0023BA8C |= arg;
-            func_00197330(D_0023BA8C, 0);
+        if ((flSystemRenderOperation & 0x1000000) != arg) {
+            flSystemRenderOperation &= ~0x1000000;
+            flSystemRenderOperation |= arg;
+            flPS2SendRenderState_ALPHA(flSystemRenderOperation, 0);
         }
         break;
     case 0x0E:
@@ -199,9 +199,9 @@ s32 func_00195970(u8 cmd, u32 arg) {
         }
         break;
     case 0x0F:
-        if (D_0023BA80 != arg) {
-            D_0023BA80 = arg;
-            func_00197A50(arg);
+        if (flFogColor != arg) {
+            flFogColor = arg;
+            flPS2SendRenderState_FOGCOL(arg);
         }
         break;
     case 0x10:
@@ -233,7 +233,7 @@ s32 func_00195970(u8 cmd, u32 arg) {
     case 0x17:
         *(Mat44 *)PS2_SPR(0x70003F00) = *(Mat44 *)arg;
         Mtx_Mul(D_002771A0, PS2_SPR(0x70003F00), PS2_SPR(0x70003F80));
-        Mtx_Mul(D_002771E0, PS2_SPR(0x70003F00), D_00277220);
+        Mtx_Mul(D_002771E0, PS2_SPR(0x70003F00), flACRVIEWPORT);
         break;
     case 0x18:
         func_0018F2B0(0x22, ((s32 *)arg)[0], ((s32 *)arg)[1], ((s32 *)arg)[2], ((s32 *)arg)[3],
@@ -273,16 +273,16 @@ s32 func_00195970(u8 cmd, u32 arg) {
             arg = 0x180000;
             break;
         }
-        if ((D_0023BA8C & 0x380000) != arg) {
-            D_0023BA8C &= ~0x380000;
-            D_0023BA8C |= arg;
-            func_00197080(D_0023BA8C, 0);
+        if ((flSystemRenderOperation & 0x380000) != arg) {
+            flSystemRenderOperation &= ~0x380000;
+            flSystemRenderOperation |= arg;
+            flPS2SendRenderState_TEST(flSystemRenderOperation, 0);
         }
         break;
     case 0x60:
         if (arg != D_0023BA74) {
             D_0023BA74 = arg;
-            func_00197080(D_0023BA8C, 0);
+            flPS2SendRenderState_TEST(flSystemRenderOperation, 0);
         }
         break;
     case 0x62:
@@ -292,16 +292,16 @@ s32 func_00195970(u8 cmd, u32 arg) {
         }
         break;
     case 0x63:
-        D_0023BA8C &= ~0x10000;
+        flSystemRenderOperation &= ~0x10000;
         if (arg == 0x10000) {
-            D_0023BA8C |= 0x10000;
+            flSystemRenderOperation |= 0x10000;
         }
-        func_00197B10(D_0023BA8C, 0);
+        flPS2SendRenderState_TEX1(flSystemRenderOperation, 0);
         break;
     case 0x64:
-        D_0023BA8C &= ~0x60000;
+        flSystemRenderOperation &= ~0x60000;
         if (arg != 0 && arg == 0x20000) {
-            D_0023BA8C |= 0x20000;
+            flSystemRenderOperation |= 0x20000;
         }
         break;
     case 0x65:
@@ -328,17 +328,17 @@ s32 func_00195970(u8 cmd, u32 arg) {
         D_0023BA58 = arg;
         break;
     case 0x6B:
-        if ((D_0023BA8C & 0xC00000) != arg) {
-            D_0023BA8C &= ~0xC00000;
-            D_0023BA8C |= arg;
+        if ((flSystemRenderOperation & 0xC00000) != arg) {
+            flSystemRenderOperation &= ~0xC00000;
+            flSystemRenderOperation |= arg;
         }
         break;
     case 0x6C:
         arg = (arg == 1) ? 0x8000 : 0;
-        if ((D_0023BA8C & 0x8000) != arg) {
-            D_0023BA8C &= ~0x8000;
-            D_0023BA8C |= arg;
-            func_00196F00(D_0023BA8C, 0);
+        if ((flSystemRenderOperation & 0x8000) != arg) {
+            flSystemRenderOperation &= ~0x8000;
+            flSystemRenderOperation |= arg;
+            flPS2SendRenderState_ZBUF(flSystemRenderOperation, 0);
         }
         break;
     case 0x6D:
@@ -361,10 +361,10 @@ s32 func_00195970(u8 cmd, u32 arg) {
         case 6:
             break;
         }
-        if ((D_0023BA8C & 0x7000) != arg) {
-            D_0023BA8C &= ~0x7000;
-            D_0023BA8C |= arg;
-            func_00197080(D_0023BA8C, 0);
+        if ((flSystemRenderOperation & 0x7000) != arg) {
+            flSystemRenderOperation &= ~0x7000;
+            flSystemRenderOperation |= arg;
+            flPS2SendRenderState_TEST(flSystemRenderOperation, 0);
         }
         break;
     }
@@ -397,11 +397,11 @@ s32 func_001966F0(u8 cmd) {
         }
         break;
     case 0x0D:
-        return D_0023BA8C & 0xC00;
+        return flSystemRenderOperation & 0xC00;
     case 0x0E:
         return D_0023BA7C;
     case 0x0F:
-        return D_0023BA80;
+        return flFogColor;
     case 0x12:
         if ((D_0023BA90 & 0x18000) == 0x8000) {
             r = 1;
@@ -425,9 +425,9 @@ s32 func_001966F0(u8 cmd) {
     case 0x5D:
         return D_0023BA90 & 0xFF000000;
     case 0x5E:
-        return (u8)D_0023BA8C;
+        return (u8)flSystemRenderOperation;
     case 0x5F:
-        switch (D_0023BA8C & 0x380000) {
+        switch (flSystemRenderOperation & 0x380000) {
         case 0x080000:
             return 1;
         case 0x100000:
@@ -450,7 +450,7 @@ s32 func_001966F0(u8 cmd) {
     case 0x60:
         return D_0023BA74;
     case 0x61:
-        if ((D_0023BA8C & 0x01000000) == 0x01000000) {
+        if ((flSystemRenderOperation & 0x01000000) == 0x01000000) {
             r = 1;
         }
         break;
@@ -460,9 +460,9 @@ s32 func_001966F0(u8 cmd) {
         }
         break;
     case 0x63:
-        return D_0023BA8C & 0x10000;
+        return flSystemRenderOperation & 0x10000;
     case 0x64:
-        return D_0023BA8C & 0x60000;
+        return flSystemRenderOperation & 0x60000;
     case 0x66:
         if ((D_0023BA90 & 0x20000) == 0x20000) {
             r = 1;
@@ -473,14 +473,14 @@ s32 func_001966F0(u8 cmd) {
     case 0x6A:
         return D_0023BA58;
     case 0x6B:
-        return D_0023BA8C & 0xC00000;
+        return flSystemRenderOperation & 0xC00000;
     case 0x6C:
-        if ((D_0023BA8C & 0x8000) == 0x8000) {
+        if ((flSystemRenderOperation & 0x8000) == 0x8000) {
             r = 1;
         }
         break;
     case 0x6D:
-        switch (D_0023BA8C & 0x7000) {
+        switch (flSystemRenderOperation & 0x7000) {
         case 0x1000:
             return 1;
         case 0x2000:

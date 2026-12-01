@@ -66,66 +66,15 @@ void mwsfsfx_SetSfxBufInf(SfxPlane *plane, int addr, int pitch, int height);
 void mwsfsfx_SetSfxInfTag(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm);
 
 
-// src: DW4 src/cri/mwsfsfx.c mwsfsfx_SetPicFmtToSfx
-void mwsfsfx_SetPicFmtToSfx(MwsfdPly *ply, SfxFrame *prm) {
-    SfxPicFmt *dst = &prm->fmt;
-    MwsfdPicInf *src;
-
-    dst->pictureStructure = mwsfsfx_CnvPicStructToSfx(ply);
-    src = &ply->pic;
-    dst->chromaFormat = mwsfsfx_CnvChromaFmtToSfx(ply);
-    dst->progressiveFrame = src->progressiveFrame;
-    dst->topFieldFirst = src->topFieldFirst;
-    dst->repeatFirstField = src->repeatFirstField;
-    dst->chromaPosH = mwsfsfx_CnvChromaPosToSfx(src->chromaPosH);
-    dst->chromaPosV = mwsfsfx_CnvChromaPosToSfx(src->chromaPosV);
-}
+/* mwsfsfx_SetPicFmtToSfx: built from src/shared/main/lib/godhand/cod/00347008.c */
 
 
 extern char D_00221550[];
-// src: DW4 src/cri/mwsfsfx.c mwsfsfx_CnvPicStructToSfx
-int mwsfsfx_CnvPicStructToSfx(MwsfdPly *ply) {
-    int result = 3;
-
-    switch (ply->pic.pictureStructure) {
-    case 1:
-        result = 1;
-        break;
-    case 2:
-        result = 2;
-        break;
-    case 3:
-        result = 3;
-        break;
-    default:
-        MWSFSVM_Error(D_00221550 /* "E301272 : picture_structure is invalid." */);
-        break;
-    }
-    return result;
-}
+/* mwsfsfx_CnvPicStructToSfx: built from src/shared/main/lib/godhand/cod/00347008.c */
 
 
 extern char D_00221578[];
-// src: DW4 src/cri/mwsfsfx.c mwsfsfx_CnvChromaFmtToSfx
-SfxChromaFmt mwsfsfx_CnvChromaFmtToSfx(MwsfdPly *ply) {
-    SfxChromaFmt result = SFX_CHROMA_FMT_1;
-
-    switch (ply->pic.chromaFormat) {
-    case 1:
-        result = 1;
-        break;
-    case 2:
-        result = 2;
-        break;
-    case 3:
-        result = 3;
-        break;
-    default:
-        MWSFSVM_Error(D_00221578 /* "E301273 : chroma_format is invalid." */);
-        break;
-    }
-    return result;
-}
+/* mwsfsfx_CnvChromaFmtToSfx: built from src/shared/main/lib/godhand/cod/00347008.c */
 
 int mwsfsfx_CnvChromaPosToSfx(MwsfdChromaPos position);
 

@@ -59,7 +59,7 @@ void func_0018F0E0(f32 a, f32 b, f32 fov, f32 aspect, s32 slot) {
 #include "system.h"
 
 void flPS2MakeClipViewport(s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf);
-void func_0018F3A0(Mat44 *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf);
+void flmatMakeViewport(Mat44 *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf);
 
 extern Mat44 flPS2VIEWPORT;
 extern f32 flViewportCY;
@@ -86,7 +86,7 @@ void flPS2MakeClipViewport(s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
 #endif
 
 /* The viewport: screen matrices for (x, y, w, h) and depths zn..zf. */
-void func_0018F3A0(Mat44 *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
+void flmatMakeViewport(Mat44 *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     s32 hw = w / 2;
     f32 fw;
     f32 fh;
@@ -147,7 +147,7 @@ s32 func_00196C20(s32 x, s32 y, s32 w, s32 h, s32 ctx);
 
 /* A viewport in matrix slot `slot` (and the GS scissor for it). */
 void func_0018F2B0(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
-    func_0018F3A0(&((Mat44 *)PS2_SPR(0x70003700))[slot], x, y, w, h, zn, zf);
+    flmatMakeViewport(&((Mat44 *)PS2_SPR(0x70003700))[slot], x, y, w, h, zn, zf);
     flPS2MakeClipProjection(PS2_SPR(0x70003F00));
     Mtx_Mul(&D_002771A0, PS2_SPR(0x70003F00), PS2_SPR(0x70003F80));
     Mtx_Mul(&D_002771E0, PS2_SPR(0x70003F00), &D_00277220);
