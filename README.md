@@ -31,7 +31,31 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 - File 2's own online data layout.
 - Near matches needing small fixes: 353 in File 1, 416 in File 2.
 
-Full tables by part of the program and kind of code: [PROGRESS.md](PROGRESS.md).
+### By part of the program
+
+| Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left |
+|---|---|---|---|---|---|
+| main | engine, sound, video, system libraries | 3,342 / 5,358 (62.4%) | 2,016 | 2,152 / 5,447 (39.5%) | 3,295 |
+| game | gameplay: enemies, items, scenarios | 648 / 4,414 (14.7%) | 3,766 | 244 / 5,098 (4.8%) | 4,854 |
+| netwk | online lobby and networking | 1,013 / 2,381 (42.5%) | 1,368 | 585 / 2,391 (24.5%) | 1,806 |
+| nethttp | HTTPS library | 680 / 1,549 (43.9%) | 869 | 15 / 1,549 (1.0%) | 1,534 |
+| single | offline mode | 88 / 329 (26.7%) | 241 | 38 / 347 (11.0%) | 309 |
+| submain | helper code | 65 / 190 (34.2%) | 125 | 39 / 191 (20.4%) | 152 |
+| demo | title and demo screens | 34 / 172 (19.8%) | 138 | 8 / 312 (2.6%) | 304 |
+| netaq | network extras | 19 / 68 (27.9%) | 49 | 13 / 72 (18.1%) | 59 |
+| DNAS | online disc check | original code | — | original code | — |
+
+### By kind of code
+
+| Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
+|---|---|---|---|---|
+| Capcom game code | 2,878 / 9,171 (31.4%) | 6,293 | 1,623 / 10,041 (16.2%) | 8,418 |
+| CRI ADX and Sofdec | 1,849 / 2,892 (63.9%) | 1,043 | 1,167 / 2,894 (40.3%) | 1,727 |
+| HTTPS library | 680 / 1,549 (43.9%) | 869 | 15 / 1,549 (1.0%) | 1,534 |
+| Sony runtime libraries | 462 / 814 (56.8%) | 352 | 257 / 812 (31.7%) | 555 |
+| Other | 20 / 35 (57.1%) | 15 | 32 / 111 (28.8%) | 79 |
+
+"Left" includes functions with draft C that isn't byte-exact yet (634 in File 1, 460 in File 2).
 
 ## Building
 
