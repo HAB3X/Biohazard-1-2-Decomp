@@ -97,10 +97,10 @@ typedef struct {
     s8 i;
     s8 take;
     s16 count;
+    u8 pad[0x28];
 } LockMsg;
 
 void func_0064E600(s32 i, s32 take, s16 value);
-#ifdef NON_MATCHING   /* the message's stack slot and store order differ */
 void func_0064E600(s32 i, s32 take, s16 value) {
     LockMsg m;
 
@@ -117,9 +117,9 @@ void func_0064E600(s32 i, s32 take, s16 value) {
         }
         m.i = i;
         m.type = 2;
-        m.take = take;
         m.len = 8;
         m.unk3 = 3;
+        m.take = take;
         m.count = D_0048AE70[i];
         func_001AF000(5, (NetMsg *)&m, 1, 4);
         return;
@@ -134,7 +134,6 @@ void func_0064E600(s32 i, s32 take, s16 value) {
     }
     D_0048AE20[i] = 0xFF;
 }
-#endif
 
 typedef struct {
     u8 unk0[0x210];
@@ -170,22 +169,19 @@ typedef struct {
     s8 c;
     u8 pad;
     s16 d;
+    u8 data[0x24];
 } OwnerMsg;
 
 void func_0064E940(s8 a, s8 b, s8 c, s16 d);
-#ifdef NON_MATCHING   /* first draft */
 /* Online: tells the others about a thing's holder. */
 void func_0064E940(s8 a, s8 b, s8 c, s16 d) {
     OwnerMsg m;
 
-    if (func_001AF510() == 0) {
+    if (func_001AF510() == 0 || is_idle() == 1) {
         return;
     }
-    if (is_idle() == 1) {
-        return;
-    }
-    m.len = 0xA;
     m.type = 3;
+    m.len = 0xA;
     m.unk3 = 3;
     m.a = a;
     m.b = b;
@@ -193,7 +189,6 @@ void func_0064E940(s8 a, s8 b, s8 c, s16 d) {
     m.d = d;
     func_001AF000(7, (NetMsg *)&m, 0, 4);
 }
-#endif
 
 typedef struct {
     u8 unk0[0x1214];
@@ -318,11 +313,11 @@ void func_0064FDD0(u8 player);
 
 /* (Online) tells the others we are leaving the game. */
 void func_00650050(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_00650050(void) {
     struct {
         u8 type;
         u8 len;
+        u8 data[38];
     } m;
 
     if (func_001AF510() == 1) {
@@ -334,7 +329,6 @@ void func_00650050(void) {
         }
     }
 }
-#endif
 
 extern u8 D_0070F8B0[0x848];   /* {queued, changes, the message (to 0x148)}, then the marks */
 u8 func_0064F7A0(Mark *m);

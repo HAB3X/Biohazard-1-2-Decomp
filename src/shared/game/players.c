@@ -172,7 +172,6 @@ void func_00639400(DrawObjFull *p) {
 
 /* A player's state when a room starts. */
 void func_00639650(DrawObjFull *p);
-#ifdef NON_MATCHING   /* first draft */
 void func_00639650(DrawObjFull *p) {
     u8 i;
 
@@ -219,7 +218,6 @@ void func_00639650(DrawObjFull *p) {
     }
     func_001AF1C0(p->kind);
 }
-#endif
 
 /* The players when a room starts, then what goes with them. */
 void func_00639800(void);

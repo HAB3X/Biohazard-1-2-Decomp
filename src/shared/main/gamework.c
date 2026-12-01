@@ -220,18 +220,13 @@ void func_001B1E70(void) {
 
 /* Whether an enemy set of a group's type is in the same area (by the group's table) as us. */
 s32 func_001B2340(EnemySet *e);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_001B2340(EnemySet *e) {
     if (e->type == D_0048AC10.type[0] &&
         D_0048AC10.areaA[D_00306590.unk1C] == D_0048AC10.areaA[e->room]) {
         return 1;
     }
-    if (e->type == D_0048AC10.type[1]) {
-        if (D_0048AC10.areaB[D_00306590.unk1C] == D_0048AC10.areaB[e->room]) {
-            return 1;
-        }
-        return 0;
+    if (e->type == D_0048AC10.type[1] && D_0048AC10.areaB[D_00306590.unk1C] == D_0048AC10.areaB[e->room]) {
+        return 1;
     }
     return 0;
 }
-#endif

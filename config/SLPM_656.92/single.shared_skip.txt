@@ -2,7 +2,9 @@
 # (settle.py) in the hab3x workspace. try.py: the C compiles to other instructions here (in File 2 mostly a
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 func_00820200  # link: undefined reference to `D_0048BF60'
+func_00820530  # link: undefined reference to `D_0048BF60'
 func_00820EF0  # bytes: links, but differs
+func_00820FD0  # link: undefined reference to `D_0048BF60'
 func_008232F0  # try.py: 1 of 20 instructions differ
 func_00823340  # try.py: 7 of 20 instructions differ
 func_00823390  # try.py: 413 of 418 instructions differ (252 here)

@@ -25,10 +25,9 @@ void func_005A9C70(void) {
 }
 
 extern DrawObjFull D_00476DD0[];
-void func_00551590(u8 a, u8 b, DrawObjFull *player);
+void func_00551590(u8 a, s32 b, DrawObjFull *player);
 
 void func_005BAED0(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_005BAED0(void) {
     DrawObjFull *p;
 
@@ -42,4 +41,3 @@ void func_005BAED0(void) {
         D_0048BF60.unk37 = 0;
     }
 }
-#endif

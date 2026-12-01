@@ -2251,3 +2251,4 @@ recv_work = 0x00671C50;
 send_work = 0x00672260;
 D_006C5BA8 = 0x006B4BA8;
 D_006C5C58 = 0x006B4C58;
+mpvhook_fn_IsDecodable = 0x007076C0; // twin of File 1's 0x007186C0 (overlay data 0x11000 lower)

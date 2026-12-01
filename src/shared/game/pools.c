@@ -180,8 +180,8 @@ void func_005A74C0(void) {
     D_00470090.unk1C = 0;
     D_00470090.unk0 = 1;
     D_00470090.unk1 = 1;
-    D_00470090.unk2 = 4;
     w = &D_00470090;
+    D_00470090.unk2 = 4;
     for (i = 0; i < 8; i++) {
         w->unk6D35[i] = 0;
     }
@@ -804,14 +804,15 @@ s32 func_00620530(Obj250L *p) {
 void func_006201F0(u8 list) {
     Obj250L **head;
     Obj250L *p;
+    s32 n = list;
 
-    head = &D_0023BDD8[list];
+    head = &D_0023BDD8[n];
     for (p = *head; p != NULL; p = p->next) {
         func_00620530(p);
     }
     *head = NULL;
-    D_0023BDD0[list] = NULL;
-    D_0023BDCC[list] = 0;
+    D_0023BDD0[n] = NULL;
+    D_0023BDCC[n] = 0;
 }
 #endif
 

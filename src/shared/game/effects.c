@@ -122,14 +122,14 @@ void func_006216E0(Obj250L *p, s16 kind);
 
 /* A new effect of model id (none when it isn't loaded). */
 Obj250L *func_00620B70(s16 id);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* matches as (s32 id), declarations swapped and the call tested in the if; but func_00620DB0
+                         here then extends its id for the call: the two were likely in different files */
 Obj250L *func_00620B70(s16 id) {
-    s16 k = func_003426E0(id);
     Obj250L *p;
+    s16 k = func_003426E0(id);
 
     if (k != -1) {
-        p = func_00620280(NULL, 0, 1);
-        if (p != NULL) {
+        if ((p = func_00620280(NULL, 0, 1)) != NULL) {
             func_006216E0(p, k);
         }
         return p;
@@ -221,18 +221,17 @@ void func_00621600(Obj250L *p, u16 id, s16 variant) {
 }
 #endif
 
-extern u8 *D_0036396C;
+extern u8 *D_0036396C[];      /* (one pointer; an array so it is not gp-addressed) */
 
 /* The definition (and its parts) of effect n. */
 void func_00560400(s32 unused, void **out, s32 n);
-#ifdef NON_MATCHING   /* first draft */
 void func_00560400(s32 unused, void **out, s32 n) {
-    s32 *def = (s32 *)(D_0036396C + n * 0x14);
+    s32 *def = (s32 *)(D_0036396C[0] + n * 0x14);
+    u8 *part = D_0036396C[0] + def[0];
 
     out[0] = def;
-    out[1] = D_0036396C + def[0];
+    out[1] = part;
 }
-#endif
 
 extern u8 D_00343030[];
 void func_00556CE0(Obj250L *p);

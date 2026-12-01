@@ -85,7 +85,6 @@ void flPS2MakeClipViewport(s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* stores scheduled in a different order */
 /* The viewport: screen matrices for (x, y, w, h) and depths zn..zf. */
 void func_0018F3A0(Mat44 *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     s32 hw = w / 2;
@@ -100,9 +99,9 @@ void func_0018F3A0(Mat44 *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flmatInit(&D_00277220);
     D_00277220.m[0][0] = fw;
     D_00277220.m[1][1] = -fh;
-    D_00277220.m[3][3] = 1.0f;
     D_00277220.m[3][2] = zn;
     dz = zf - zn;
+    D_00277220.m[3][3] = 1.0f;
     D_00277220.m[2][2] = dz;
     D_00277220.m[3][0] = (f32)x + fw;
     D_00277220.m[3][1] = (f32)y + fh;
@@ -143,7 +142,6 @@ void func_0018F3A0(Mat44 *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flViewportLY = 2048.0f - flViewportLY;
     flPS2MakeClipViewport(0, 0, flViewportLX, flViewportLY, zn, zf);
 }
-#endif
 
 s32 func_00196C20(s32 x, s32 y, s32 w, s32 h, s32 ctx);
 

@@ -5,7 +5,6 @@
    Everything else of the file is a
    declaration here. */
 #define mpvhook_fn_Create time_func
-#define mpvhook_fn_IsDecodable D_007186C0
 
 #include "dw4/cri/mpv.h"
 #include "dw4/cri/mpvhook.h"

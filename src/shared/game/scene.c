@@ -1183,22 +1183,17 @@ RoomLight *func_00680C30(void) {
 
 /* Frees a light of the second set; 1 when it was on. */
 s32 func_00680CA0(RoomLight *l);
-#ifdef NON_MATCHING   /* the original sets the not-on return 0 after the branch, not in its delay slot */
 s32 func_00680CA0(RoomLight *l) {
     if (D_0023BF60 <= 0) {
         return 0;
     }
-    if (l != NULL) {
-        if (l->on != 0) {
-            memset(l, 0, sizeof(RoomLight));
-            D_0023BF60--;
-            return 1;
-        }
-        return 0;
+    if (l != NULL && l->on != 0) {
+        memset(l, 0, sizeof(RoomLight));
+        D_0023BF60--;
+        return 1;
     }
     return 0;
 }
-#endif
 
 /* Adds a light of the second set from def (0x34 bytes: color on), of the group and kind. */
 RoomLight *func_00680D00(void *def, u8 group, u8 kind);

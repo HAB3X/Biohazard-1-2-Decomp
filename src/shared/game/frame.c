@@ -220,12 +220,11 @@ void func_006BE5C0(void);
 void func_005A9CA0(void);
 
 void func_006BC030(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_006BC030(void) {
     u8 work[0x40];
     HitEntry *h;
-    DrawObjFull *o;
     s32 i;
+    DrawObjFull *o;
 
     memset(D_00724230, 0, D_0023BD94 * 0xC);
     for (i = 0; i < D_0023BD94; i++) {
@@ -248,7 +247,6 @@ void func_006BC030(void) {
     func_006BE5C0();
     func_005A9CA0();
 }
-#endif
 
 /* The room's animated textures and such (D_00470090). */
 extern u8 D_00470090[0x6D40];
@@ -371,18 +369,21 @@ extern u8 D_004747C0[][0x60];
 /* The state of the room's switch id: 1 / 2 / 3 by its flags (columns 2, 0, 3 of the room's row);
    else by its kind (4-6), 0 if the room has no such switch. */
 s32 func_00551C20(s32 id);
-#ifdef NON_MATCHING   /* the three ands take their operands the other way round */
 s32 func_00551C20(s32 id) {
     s32 bit = 1 << (u16)id;
     u16 room = D_00306590.unk1C;
+    u16 *w;
 
-    if (D_0048AFB4[room][0] & bit) {
+    w = &D_0048AFB4[room][0];
+    if (*w & bit) {
         return 1;
     }
-    if (D_0048AFB0[room][0] & bit) {
+    w = &D_0048AFB0[room][0];
+    if (*w & bit) {
         return 2;
     }
-    if (D_0048AFB6[room][0] & bit) {
+    w = &D_0048AFB6[room][0];
+    if (*w & bit) {
         return 3;
     }
     if (func_00551820(id) == NULL) {
@@ -398,7 +399,6 @@ s32 func_00551C20(s32 id) {
     }
     return 0;
 }
-#endif
 void func_00682CC0(RoomSwitch *e, u8 *anim);
 
 /* Starts switch n (when the room has it) as its zone says. */

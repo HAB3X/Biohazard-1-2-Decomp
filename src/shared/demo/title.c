@@ -2700,35 +2700,37 @@ void func_00544330(SelectWork *s) {
     s->sub = 0;
 }
 
-#ifdef NON_MATCHING   /* first draft from m2c */
 /* The character's item list off, and on. */
 void func_00544540(SelectWork *s) {
     s32 i;
+    UiElem *e = &s->elems[0x38 + 128];
 
     for (i = 0x38; i < 0x5D; i++) {
-        s->elems[i + 128].visible = 0;
+        e->visible = 0;
+        e++;
     }
 }
-#endif
 
-#ifdef NON_MATCHING   /* first draft from m2c */
 void func_00544570(SelectWork *s) {
     s32 i;
+    UiElem *e = &s->elems[0x38 + 128];
 
     for (i = 0x38; i < 0x5D; i++) {
-        s->elems[i + 128].visible = 1;
+        e->visible = 1;
+        e++;
     }
+    e = &s->elems[0x4D + 128];
     for (i = 0x4D; i < 0x52; i++) {
         if (i - 0x4D == s->file[s->cur]) {
-            s->elems[i + 128].visible = 1;
+            e->visible = 1;
         } else {
-            s->elems[i + 128].visible = 0;
+            e->visible = 0;
         }
+        e++;
     }
     s->elems[189].bh = s->unk831C[s->file[s->cur]];
     s->scroll = 0;
 }
-#endif
 
 extern s16 D_005594F0[][2];     /* the character wheel's places */
 

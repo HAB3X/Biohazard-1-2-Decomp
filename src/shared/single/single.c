@@ -222,20 +222,18 @@ void func_00820A60(void) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* registers and the copy loop's shape differ */
 s32 func_00820530(void) {
     D_0084E040.unk7 = 0;
     D_0084E040.unk4 = 1;
     D_0084E040.unk5 = 1;
-    D_0084E040.unk3 = 5;
     D_0084E040.state++;
+    D_0084E040.unk3 = 5;
     D_0084E040.unk48 = func_001AB8E0();
     D_00306590.unk3B = 2;
     D_0048BF60.unk1D = D_0084E040.unk7;
     func_00820A60();
     return 1;
 }
-#endif
 
 static inline void copy_bytes(u8 *d, u8 *src, u32 n) {
     u32 i;
@@ -338,10 +336,10 @@ extern char D_0083B188[];
 #ifdef NON_MATCHING   /* registers differ */
 /* Sends what the four outgoing buffers hold. */
 void func_008215A0(void) {
-    s32 i;
     s32 j;
-    MsgQueue *q;
     Msg m;
+    MsgQueue *q;
+    s32 i;
 
     for (i = 0; i < 4; i++) {
         q = &D_0083B930[i];
@@ -589,16 +587,14 @@ static u8 *func_00826240(s32 i) {
     return p + k * 64;
 }
 
-#ifdef NON_MATCHING   /* first draft */
 static s32 func_00826280(s32 i) {
     s32 *p = (s32 *)func_008261A0(i);
 
     if (p == NULL) {
         return 0;
     }
-    return p[p[0] / 4 + 1];
+    return *(s32 *)((u8 *)p + (p[0] / 4) * 4 + 4);
 }
-#endif
 
 static u8 *func_008262D0(s32 i) {
     s32 *p = (s32 *)func_008261A0(i);
@@ -1114,21 +1110,19 @@ typedef struct {
 
 /* Answers player to's item request req with r (as the server would). */
 void func_00820FD0(s32 to, s32 r, s32 req);
-#ifdef NON_MATCHING   /* the 7 is copied from v1 into a0 in the original */
 void func_00820FD0(s32 to, s32 r, s32 req) {
     ItemReply m;
     s32 n = 7;
 
-    m.to = to + 1;
     m.r = r;
     m.req = req;
     m.len = n;
+    m.to = to + 1;
     m.type = 0;
     m.unk3 = 0;
     m.from = D_0048BF60.unk1D;
     func_00820940(n, (Msg *)&m, 0, 4);
 }
-#endif
 s32 func_00821C30(s32 player);
 s32 func_00581140(u8 item, u8 who);
 void func_005810A0(u8 item, u8 who);

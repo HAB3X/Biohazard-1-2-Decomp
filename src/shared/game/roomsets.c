@@ -242,7 +242,7 @@ void func_0067B550(RoomExtraDef *d) {
 
     if (D_0023BF54 != 0) {
         room = D_00306590.unk1C;
-        for (i = 0, s = D_00395720; i < 32; i++, s++) {
+        for (s = D_00395720, i = 0; i < 32; i++, s++) {
             if (s->used != 0 && s->room == room) {
                 *(Vec3 *)D_00395EA0.pos = *(Vec3 *)d->pos;
                 D_00395EA0.unkC = d->unkC;
@@ -595,7 +595,6 @@ void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 /* The room grid's cell (50 units each from its origin) under p, into cell when given: whether
    it is inside the grid. */
 s32 func_0067E490(s32 *cell, const f32 *p);
-#ifdef NON_MATCHING   /* close: the last test's branch sense */
 s32 func_0067E490(s32 *cell, const f32 *p) {
     f32 x;
     f32 z;
@@ -609,14 +608,11 @@ s32 func_0067E490(s32 *cell, const f32 *p) {
         cell[0] = x;
         cell[1] = z;
     }
-    if (!(x < 0.0f) && x < D_00395EA0.unkC && !(z < 0.0f)) {
-        if (z < D_00395EA0.unkE) {
-            return 1;
-        }
+    if (x < 0.0f || x >= D_00395EA0.unkC || z < 0.0f || z >= D_00395EA0.unkE) {
+        return 0;
     }
-    return 0;
+    return 1;
 }
-#endif
 
 /* Whether o, at the point it reaches (0x1AC through its matrix), is at a side of slot item's
    thing it faces from (by its heading, the slot's sides) and not on a cell of the slot. */

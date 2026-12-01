@@ -244,22 +244,17 @@ s32 func_006CE8A0(u32 *args) {
 }
 
 s32 func_006CD410(u32 n);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_006CD410(u32 n) {
     s32 p = D_0023C004;
-    s32 bit;
-    u32 w;
+    u32 *w;
 
     if (p == 0) {
-        bit = 1 << (n & 0x1F);
-        w = D_0048ACD0[n >> 5];
-    } else {
-        bit = 1 << (n & 0x1F);
-        w = D_0048AC90[p][n >> 5];
+        w = &D_0048ACD0[n >> 5];
+        return *w & (1 << (n & 0x1F));
     }
-    return w & bit;
+    w = &D_0048AC90[p][n >> 5];
+    return *w & (1 << (n & 0x1F));
 }
-#endif
 
 void func_006CD480(u32 n) {
     s32 p = D_0023C004;
@@ -411,10 +406,9 @@ s32 func_006CF400(u32 *args) {
 
 /* Every partner: unk1034 = (args[0] == 1). */
 s32 func_006CF480(u32 *args);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_006CF480(u32 *args) {
-    s32 v = args[0];
     s32 i;
+    s32 v = args[0];
     DrawObjFull *p;
 
     for (i = 0; i < 8; i++) {
@@ -429,7 +423,6 @@ s32 func_006CF480(u32 *args) {
     }
     return 0;
 }
-#endif
 
 void func_00823340(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
 void func_0082A690(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
@@ -480,27 +473,29 @@ s32 func_006CF5E0(u32 *args) {
 
 /* Every partner: unk10A8 = args[0] (0-2). */
 s32 func_006CF670(u32 *args);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_006CF670(u32 *args) {
-    s32 v = args[0];
     s32 i;
+    s32 v = args[0];
     DrawObjFull *p;
 
     for (i = 0; i < 8; i++) {
         p = &D_00476DD0[i];
         if (p->active != 0 && p->isNpc != 0) {
-            if (v == 2) {
-                p->unk10A8 = 2;
-            } else if (v == 1) {
-                p->unk10A8 = 1;
-            } else {
+            switch (v) {
+            default:
                 p->unk10A8 = 0;
+                break;
+            case 1:
+                p->unk10A8 = 1;
+                break;
+            case 2:
+                p->unk10A8 = 2;
+                break;
             }
         }
     }
     return 0;
 }
-#endif
 
 void func_005C5A90(DrawObjFull *p, s32 a);
 

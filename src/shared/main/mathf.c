@@ -93,17 +93,17 @@ extern f32 D_00239C94;          /* pi */
 extern f32 D_00239C98;          /* -2 pi */
 
 f32 func_00191950(u32 a);
-#ifdef NON_MATCHING   /* float registers differ */
 /* A 16-bit angle (0x10000 = a full turn) in radians, -pi..pi */
 f32 func_00191950(u32 a) {
-    f32 r = D_00239C94 * (0.0054931640625f * a) / 180.0f;
+    f32 r = 0.0054931640625f * a;
+
+    r = D_00239C94 * r / 180.0f;
 
     if (!(r <= D_00239C94)) {
         r += D_00239C98;
     }
     return r;
 }
-#endif
 
 void flmatMakeScale33(f32 x, f32 y, f32 z, f32 *m);    /* VU0: scale matrix */
 void flmatMul33_2(f32 *a, const f32 *b);           /* VU0: a = a * b */

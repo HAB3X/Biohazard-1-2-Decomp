@@ -398,26 +398,23 @@ void func_00687E60(s32 n, s32 on) {
 extern u8 D_0048AEA5[];
 
 s32 func_00685060(void);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_00685060(void) {
-    u8 *script = D_00306590.script;
-    s32 *table = ((s32 **)script)[0x18];
-    s32 n = 0;
     u8 i;
+    u8 *script = D_00306590.script;
+    s32 n;
+    s32 *table = ((s32 **)script)[0x18];
 
     if (table == NULL) {
         return -1;
     }
-    while (table[n] != -1) {
-        n++;
+    for (n = 0; table[n] != -1; n++) {
     }
     i = D_0048AEA5[0];
     if (n < i) {
         return -1;
     }
-    return script[table[i] + D_00306590.unk1C];
+    return (script + table[i])[D_00306590.unk1C];
 }
-#endif
 
 void *memcpy(void *d, const void *s, u32 n);
 

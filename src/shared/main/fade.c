@@ -520,19 +520,18 @@ void func_001B9CC0(void) {
     func_001B9DA0();
 }
 
-#ifdef NON_MATCHING   /* first draft */
 void func_001B9DA0(void) {
+    LevelFade *f = &D_002F8890;
     u32 a;
 
     if (func_001B6980(0x58) == 0 && D_002F8890.wait != 0) {
-        a = 255.0f * D_002F8890.level;
+        a = 255.0f * f->level;
         if (a != 0) {
             flSetRenderState(0x6C, 0);
-            *(u32 *)&D_002F8890.pad1C = (D_002F8890.color & 0xFFFFFF) | ((a & 0xFF) << 24);
+            *(u32 *)&f->pad1C = (f->color & 0xFFFFFF) | ((a & 0xFF) << 24);
             func_001AE430(4, 5);
             flSetRenderState(0x5E, 0x32);
             net_flps0004((Rect2D *)&D_002F8890.x);
         }
     }
 }
-#endif

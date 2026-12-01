@@ -105,7 +105,6 @@ extern u32 D_006E6C70[];        /* per character: the virus count that is 100% *
 
 /* Player i's health in four steps: 0 from 75%, 1 from 50%, 2 from 25%, 3 below. */
 s32 func_005C6170(s32 i);
-#ifdef NON_MATCHING   /* close: the last two returns are laid out the other way */
 s32 func_005C6170(s32 i) {
     DrawObjFull *p = &D_00476DD0[i];
     f32 v;
@@ -115,15 +114,17 @@ s32 func_005C6170(s32 i) {
     } else {
         v = 1.0f;
     }
-    if (!(v < 0.75f)) {
+    if (v >= 0.75f) {
         return 0;
     }
-    if (!(v < 0.5f)) {
+    if (v >= 0.5f) {
         return 1;
     }
-    return v < 0.25f ? 3 : 2;
+    if (v >= 0.25f) {
+        return 2;
+    }
+    return 3;
 }
-#endif
 
 /* Player i's virus gauge in four steps: 0 below 50%, 1 below 80%, 2 below 90%, 3. */
 s32 func_005C6240(s32 i) {

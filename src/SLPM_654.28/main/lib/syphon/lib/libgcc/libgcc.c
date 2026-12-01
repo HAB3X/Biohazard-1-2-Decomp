@@ -95,7 +95,7 @@ DFtype SoftFloat_PackDouble(fp_number_type *src);
 
 /* merge_units: end func_0011BDB0 */
 
-/* merge_units: begin func_0011BE88 */
+/* merge_units: begin sceSifStopModule */
 // src: SYPHON src/lib/libgcc/libgcc.c SoftFloat_UnpackDouble
 void SoftFloat_UnpackDouble(FLO_union_type *src, fp_number_type *dst) __asm__("__unpack_d");
 void SoftFloat_UnpackDouble(FLO_union_type *src, fp_number_type *dst) {

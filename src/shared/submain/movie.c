@@ -96,16 +96,14 @@ void func_003498B0(s16 w, s16 h);
 void func_00349DE0(void);
 void func_00349E20(void);
 
-#ifdef NON_MATCHING   /* first draft */
 void func_003479A0(void) {
-    s8 i;
+    s32 i;
 
     for (i = 0; i < 0x14; i++) {
         D_0035C810[i].used = 0;
         D_0035C810[i].id = i;
     }
 }
-#endif
 
 /* GS memory for a full-width 448-line picture. */
 void func_003478F0(void) {
@@ -206,15 +204,15 @@ u32 *func_00348EC0(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* first draft */
 /* Points the upload packet's macroblock transfers at a frame. */
 void func_00349070(u32 *p, u32 src, s32 w, s32 h) {
+    s32 x = 0;
+    s32 y;
     s32 bh = h / 16;
     s32 bw = w / 16;
-    s32 y, x;
 
     /* macroblocks column by column */
-    for (x = 0; x < bw; x++) {
+    for (; x < bw; x++) {
         for (y = 0; y < bh; y++) {
             p[21] = src;
             p += 24;
@@ -225,7 +223,6 @@ void func_00349070(u32 *p, u32 src, s32 w, s32 h) {
         }
     }
 }
-#endif
 
 #ifdef NON_MATCHING   /* first draft */
 /* The sprite packet: the picture at (x, y), w x h on screen. */
@@ -356,7 +353,6 @@ void func_00349700(u32 frame, s32 w, s32 h) {
     }
 }
 
-#ifdef NON_MATCHING   /* first draft */
 /* The player's memory for movie kind D_003065CC. */
 void func_00349780(s16 w, s16 h) {
     u32 size;
@@ -376,8 +372,8 @@ void func_00349780(s16 w, s16 h) {
     case 1:
     case 2:
         size = 0x4E4000;
-        packets = 0x16000;
         D_0023BD28 = (MovieMem *)D_0030662C[0];
+        packets = 0x16000;
         break;
     }
     memset(D_0023BD28, 0, size);
@@ -388,7 +384,6 @@ void func_00349780(s16 w, s16 h) {
     D_0023BD28->width = w;
     D_0023BD28->height = h;
 }
-#endif
 
 #ifdef NON_MATCHING   /* first draft */
 /* Creates the player for movies up to w x h. */
@@ -801,14 +796,13 @@ void func_0034A7E0(void) {
 #endif
 
 void func_0034A970(void);
-#ifdef NON_MATCHING   /* first draft (like func_0034A7E0) */
 /* The menu background: part 2 of the title movie, looping. */
 void func_0034A970(void) {
     s32 fid;
 
     if (func_001B6980(0xE) == 0) {
-        D_0023BC70 = &D_003209B0;
         D_003065CC[0] = 2;
+        D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
             func_003498B0(0x200, 0x1C0);
             if (D_0023BC70->ply == NULL) {
@@ -830,19 +824,17 @@ void func_0034A970(void) {
         mwPlyStartSeamless(D_0023BC70->ply);
     }
 }
-#endif
 
 extern char D_0035BB48[];        /* "PS2select.sfd" */
 
 void func_0034A3D0(void);
-#ifdef NON_MATCHING   /* first draft (like func_0034A7E0) */
 /* The select screen's background movie, looping. */
 void func_0034A3D0(void) {
     s32 fid;
 
     if (func_001B6980(0xE) == 0) {
-        D_0023BC70 = &D_003209B0;
         D_003065CC[0] = 2;
+        D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
             func_003498B0(0x200, 0x1A0);
             if (D_0023BC70->ply == NULL) {
@@ -850,26 +842,23 @@ void func_0034A3D0(void) {
                 return;
             }
         }
-        fid = func_001AA5C0(D_0035BB48);
-        if (fid == -1) {
+        if ((fid = func_001AA5C0(D_0035BB48)) == -1) {
             func_00349E20();
             return;
         }
         mwPlyStartAfsLp(D_0023BC70->ply, 3, fid);
     }
 }
-#endif
 
 extern char D_0035BC48[], D_0035BC58[];     /* PS2demo01/02.sfd */
 
-#ifdef NON_MATCHING   /* first draft */
 /* An attract-mode movie. */
 void func_0034AFB0(s32 which) {
     s32 fid;
 
     if (func_001B6980(0xE) == 0) {
-        D_0023BC70 = &D_003209B0;
         D_003065CC[0] = 2;
+        D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
             func_003498B0(0x200, 0x1C0);
             if (D_0023BC70->ply == NULL) {
@@ -889,4 +878,3 @@ void func_0034AFB0(s32 which) {
         mwPlyStartAfs(D_0023BC70->ply, 3, fid);
     }
 }
-#endif

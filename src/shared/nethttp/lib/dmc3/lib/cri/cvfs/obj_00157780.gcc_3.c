@@ -4,7 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define D_0052BCB8 D_007186C0
+#define D_0052BCB8 mpvhook_fn_IsDecodable
 #define func_001578F8 R_time_set_import_func
 extern char D_00592EB8[];
 

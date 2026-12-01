@@ -10166,3 +10166,93 @@ D_00322818 = 0x00322818;
 D_00322881 = 0x00322881;
 // src: SYPHON
 D_003228C1 = 0x003228C1;
+// src: DW4
+sceSifStopModule = 0x0011BE88; // type:func
+// src: DW4
+MPV_SetUsrSj = 0x001591F8; // type:func
+// src: DW4
+sfadxt_IsPrepEnd = 0x00165100; // type:func
+// src: DW4
+SFADXT_Stop = 0x00165B18; // type:func
+// src: DW4
+SFBUF_GetRingSj = 0x00166CE8; // type:func
+// src: DW4
+SFCON_UpdateConcatTime = 0x00167BC0; // type:func
+// src: DW4
+SFD_GetTimePerFile = 0x00167DD0; // type:func
+// src: DW4
+sfsup_ExecServer = 0x00169C48; // type:func
+// src: DW4
+sfsup_AddWrite = 0x00169CC0; // type:func
+// src: DW4
+sfmpv_FixedStartTtu = 0x0016C3D0; // type:func
+// src: DW4
+sfmpv_CalcVideoTotTime = 0x0016D110; // type:func
+// src: DW4
+sfmpv_CalcAudioTotTime = 0x0016D1A0; // type:func
+// src: DW4
+SFMPVF_SearchFrmObj = 0x00170210; // type:func
+// src: DW4
+SFMPVP_GetFrameCount = 0x00171B98; // type:func
+// src: DW4
+SFPLY_IsTermSupply = 0x00173CD0; // type:func
+// src: DW4
+SFD_EntrySeek = 0x001743E8; // type:func
+// src: DW4
+SFD_SetSeekPosTbl = 0x00174440; // type:func
+// src: DW4
+SFD_IsHeadAnalyEnd = 0x00174500; // type:func
+// src: DW4
+SFD_IsSeekAble = 0x00174888; // type:func
+// src: DW4
+SFD_Seek = 0x00174BA0; // type:func
+// src: DW4
+SFD_SetFileSize = 0x00174C98; // type:func
+// src: DW4
+SFD_SetTotTime = 0x00174D08; // type:func
+// src: DW4
+SFD_SetByteRate = 0x00174D90; // type:func
+// src: DW4
+SFD_SetSeekPos = 0x00174E00; // type:func
+// src: DW4
+sfsee_UpdateEByteRate = 0x00174F98; // type:func
+// src: DW4
+SFTIM_InitTtu = 0x00175990; // type:func
+// src: DW4
+SFTIM_UpdateItime = 0x001759F8; // type:func
+// src: DW4
+SFTIM_GetNextItime = 0x00175A98; // type:func
+// src: DW4
+sftim_IsVbinStIncre = 0x00175C38; // type:func
+// src: DW4
+SFD_GetPlayFps = 0x00176BE0; // type:func
+// src: DW4
+sftim_IsTakeOffExecTime = 0x00176F80; // type:func
+// src: DW4
+sftim_IsGrExecTime = 0x00176FF8; // type:func
+// src: DW4
+SFTIM_GetSpeed = 0x00177188; // type:func
+// src: DW4
+SFTRN_SetPrepFlg = 0x00177970; // type:func
+// src: SYPHON
+_sceMcpWriteUserClustOnCache = 0x00186980; // type:func
+// src: SYPHON
+_sceMcCoreGetCardSpec = 0x00187588; // type:func
+// src: SYPHON
+_sceMcCoreCheckNewCard = 0x001878C0; // type:func
+// src: DW4
+E02120501_Internal_Error_mwsfcre_AttachPicUsrBuf = 0x00220490;
+// src: DW4
+E02120502_mwsfcre_AttachPicUsrBuf_usrdatbuf_is_short = 0x002204C8;
+// src: DW4
+E2053001_MWSFD_Malloc_cnt_over = 0x00220848;
+// src: DW4
+E1122629_mwPlySetFrmSync_inv_hn = 0x00220870;
+// src: DW4
+E303111_MWSST_Create_worksize_is_short = 0x00222098;
+// src: DW4
+E303112_MWSST_Create_cant_create_SJ = 0x002220C8;
+// src: DW4
+E303112_MWSST_Create_cant_create_corehn = 0x002220F0;
+// src: DW4
+mwply_lnk_err_msg = 0x00222120;

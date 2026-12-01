@@ -407,10 +407,7 @@ s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
 s32 func_005E61E0(u32 info);
 #ifdef NON_MATCHING   /* register choice */
 s32 func_005E61E0(u32 info) {
-    u32 hi = info & 0xFFFF0000;
-
-    info &= 0xF;
-    return hi | (1 << info);
+    return (info & 0xFFFF0000) | (1 << (info & 0xF));
 }
 #endif
 

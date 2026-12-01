@@ -4,7 +4,6 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define _sceMcCoreCheckNewCard func_001878C0
 typedef struct { int x0, x4, x8, xC, x10, x14, x18; } E2BBD00;
 extern E2BBD00 D_0026DDC8[];
 extern char D_0026FE80[];

@@ -335,9 +335,16 @@ void *func_005A3FB0(DrawObjFull *o, s8 set) {
 
 s8 flGetMotionSetLoopInfo(s32 motion, f32 *out);
 
+/* Motion f's first slot in set's anims (the original adds index's offset to the set itself; File 2 also
+   masks the slot to 15 bits). */
+#ifdef VERSION_F2
+#define MOT_SLOT(set, f) (*(u16 *)((u8 *)(set) + 0xFA4 + ((f) & 0x7FFF) * 2) & 0x7FFF)
+#else
+#define MOT_SLOT(set, f) (*(u16 *)((u8 *)(set) + 0xFA4 + ((f) & 0x7FFF) * 2))
+#endif
+
 /* The length (in frames, 0 or more) of motion id's layer-0 (which 0) or layer-1 (1) motion. */
 f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which);
-#ifdef NON_MATCHING   /* one addu's operands swapped */
 f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which) {
     MotInfo info;
     MotRef m;
@@ -359,13 +366,12 @@ f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which) {
     if (set == NULL) {
         return 0.0f;
     }
-    flGetMotionSetLoopInfo(set->anims[set->index[f & 0x7FFF] + which], &len);
+    flGetMotionSetLoopInfo(set->anims[MOT_SLOT(set, f) + which], &len);
     if (len < 0.0f) {
         len = 0.0f;
     }
     return len;
 }
-#endif
 
 /* A character's motion layer (0x20 bytes from 0x1E4; cf. objmot.c's ObjLayer). */
 typedef struct {
@@ -384,7 +390,6 @@ f32 flGetMotionSetTime(s32 motion);
 
 /* The last frame of motion id's layer-0 (which 0) or layer-1 (1) motion. */
 f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which);
-#ifdef NON_MATCHING   /* one addu's operands swapped (as func_005A41B0) */
 f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which) {
     MotInfo info;
     MotRef m;
@@ -405,9 +410,8 @@ f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which) {
     if (set == NULL) {
         return 0.0f;
     }
-    return flGetMotionSetTime(set->anims[set->index[f & 0x7FFF] + which]);
+    return flGetMotionSetTime(set->anims[MOT_SLOT(set, f) + which]);
 }
-#endif
 
 /* Where layer `which` is in motion id, mapped from its own frames (begin..end) onto id's
    (func_005A41B0..func_005A40D0). */

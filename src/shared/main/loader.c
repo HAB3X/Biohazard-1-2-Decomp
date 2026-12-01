@@ -114,12 +114,11 @@ void func_001AEF20(void) {
     }
 }
 
-#ifdef NON_MATCHING   /* first draft */
 /* Read a whole file into buf; returns its size (sectors * 2048), 0 if it isn't there. */
 s32 func_001A9270(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
-    s32 online = func_001A8AD0(7, 1);
     s32 fid;
     s32 n;
+    s32 online = func_001A8AD0(7, 1);
 
     if (byNumber == 0) {
         fid = func_001A90C0(pt, name);
@@ -142,7 +141,6 @@ s32 func_001A9270(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
     D_0023BB04 = NULL;
     return n << 11;
 }
-#endif
 
 extern char D_0022ECE0[];   /* "rfff/rfff.afs" */
 extern char D_0022ECF0[];   /* "%sr%03d/r%03d.afs" */
@@ -207,19 +205,17 @@ s32 func_001A9780(const char *name, void *buf) {
     return func_001A9270(D_0023BAFC, name, buf, 0);
 }
 
-#ifdef NON_MATCHING   /* first draft */
 /* Load a file: flags 0x10000 from the room, else from ROMDATA.AFS. */
 // src: PAL-SERVER 0x001CB360 GUESS (confidence: medium)
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber) {
     if (flags & 0x10000) {
         return func_001A96E0(name, buf);
     }
-    if (flags & 0xFFFF) {
-        return func_001A9780(name, buf);
+    if ((flags & 0xFFFF) == 0) {
+        return 0;
     }
-    return 0;
+    return func_001A9780(name, buf);
 }
-#endif
 
 /* A character's model file (the release: *.NBD in ROMDATA.AFS): its textures (LZ packed, ids
    0x1000 + 8 * kind, 0x1100 for the high detail), model, motion and what it holds. */

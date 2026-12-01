@@ -855,7 +855,7 @@ typedef struct {
 } MapScreen;
 
 extern MapScreen D_00720BE0;
-extern s8 D_00723F94;
+extern s8 D_00723F94[];
 extern u8 *D_0023BFBC;
 void *memset(void *p, s32 c, u32 n);
 void func_0064E360(void *p, s32 a, u8 b);
@@ -866,7 +866,6 @@ void func_006A5A10(s32 a);
 
 /* Whether the map screen is up (with 0x63 on; open 2 only when unk1E is set). */
 s32 func_006AC490(void);
-#ifdef NON_MATCHING   /* the compiler folds the last two returns into set-if-not-zero */
 s32 func_006AC490(void) {
     u8 open;
 
@@ -877,15 +876,11 @@ s32 func_006AC490(void) {
     if (open == 0) {
         return 0;
     }
-    if (open == 2) {
-        if (D_0048BF60.unk1E[0] != 0) {
-            return 1;
-        }
+    if (open == 2 && D_0048BF60.unk1E[0] == 0) {
         return 0;
     }
     return 1;
 }
-#endif
 
 /* Closes the map screen. */
 void func_006AE930(void);
@@ -901,7 +896,7 @@ void func_006AE930(void) {
         if (D_0023BFBC[0x310D] != 0) {
             func_0064E360(p, 2, p[0xC7A]);
         }
-        D_00723F94 = 0;
+        D_00723F94[0] = 0;
         func_006B9910();
         func_001B6EB0();
         FIELD(&D_0048BF60, s8, 0xB0) = 0;

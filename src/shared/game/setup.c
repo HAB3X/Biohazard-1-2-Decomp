@@ -97,11 +97,11 @@ typedef struct {
 } PlayerDB0;
 
 void func_00685280(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_00685280(void) {
     s32 i;
-    u32 n;
     PlayerDB0 *p;
+    u32 cnt;
+    u32 n;
 
     memset(&D_007194C0, 0, sizeof(D_007194C0));
     func_00685470();
@@ -112,9 +112,10 @@ void func_00685280(void) {
         D_00717B20[i].a = -1;
         D_00717B20[i].b = 0;
     }
+    cnt = D_0023BE14;
     D_0023BF74 = 0;
     D_0023BF70 = 0;
-    for (n = 0; n < D_0023BE14; n++) {
+    for (n = 0; n < cnt; n++) {
         p = &((PlayerDB0 *)D_00476DD0)[n];
         p->unkDB4 = 0;
         p->unkDB8 = 0;
@@ -130,15 +131,14 @@ void func_00685280(void) {
         p->unkDB0 = 0;
     }
 }
-#endif
 
 /* The same without clearing D_007194C0. */
 void func_00685380(void);
-#ifdef NON_MATCHING   /* like func_00685280 */
 void func_00685380(void) {
     s32 i;
-    u32 n;
     PlayerDB0 *p;
+    u32 cnt;
+    u32 n;
 
     func_00685470();
     for (i = 0x1F; i >= 0; i--) {
@@ -148,9 +148,10 @@ void func_00685380(void) {
         D_00717B20[i].a = -1;
         D_00717B20[i].b = 0;
     }
+    cnt = D_0023BE14;
     D_0023BF74 = 0;
     D_0023BF70 = 0;
-    for (n = 0; n < D_0023BE14; n++) {
+    for (n = 0; n < cnt; n++) {
         p = &((PlayerDB0 *)D_00476DD0)[n];
         p->unkDB4 = 0;
         p->unkDB8 = 0;
@@ -166,7 +167,6 @@ void func_00685380(void) {
         p->unkDB0 = 0;
     }
 }
-#endif
 
 extern u8 D_0048BE24[0x40];
 
@@ -531,26 +531,26 @@ s8 *func_006A1ED0(EnemySlot *s) {
 }
 
 s8 func_006A1F80(s8 room, s8 *list);
-#ifdef NON_MATCHING   /* first draft */
 s8 func_006A1F80(s8 room, s8 *list) {
     s8 i;
+    s8 r;
 
-    for (i = 0; list[i] >= 0; i++) {
+    i = 0;
+    r = -1;
+    for (; list[i] >= 0; i++) {
         if (room == list[i]) {
-            return i;
+            r = i;
+            break;
         }
     }
-    return -1;
+    return r;
 }
-#endif
 
-#ifdef NON_MATCHING   /* first draft */
 void func_00689DF0(EnemySlot *s) {
     s8 *list;
     s8 r = -1;
 
-    list = func_006A1ED0(s);
-    if (list != NULL) {
+    if ((list = func_006A1ED0(s)) != NULL) {
         r = func_006A1F80(s->room, list);
         if (r < 0) {
             r = -1;
@@ -558,7 +558,6 @@ void func_00689DF0(EnemySlot *s) {
     }
     s->unk40 = r;
 }
-#endif
 
 /* The room's items, then (offline, with the start option's bit 0) the ones left alone get
    unk24 = 1. */

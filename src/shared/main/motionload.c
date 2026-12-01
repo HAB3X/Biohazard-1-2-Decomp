@@ -20,7 +20,7 @@ typedef struct {
     u8 unk18[0x20 - 0x18];
 } MotionTmp;
 
-extern u8 *D_003065DC;
+extern u8 *D_003065DC[];     /* (one pointer; an array so it is not gp-addressed) */
 typedef struct {
     u16 index;
     u16 anim;
@@ -55,7 +55,7 @@ void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) 
     index = D_00218E40[mode].index;
     anim = D_00218E40[mode].anim;
     end = base + g->offs;
-    work = (u8 *)(((u32)D_003065DC + size + 0x3F) & ~0x3F);
+    work = (u8 *)(((u32)D_003065DC[0] + size + 0x3F) & ~0x3F);
     for (; grp < 20; g++, grp++) {
         if ((u8 *)g >= end) {
             return;
@@ -101,14 +101,14 @@ void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) 
 
 /* Motion file: {u16 count, u16 per, ...} then the groups at 8. */
 void decode_roster_into_grid20(u16 *file, MotionSet *set, s32 size, u8 mode);
-#ifdef NON_MATCHING   /* first draft (callers depend on func_001D4880's registers) */
 // src: PAL-SERVER 0x001D09C0 GUESS (confidence: high)
 void decode_roster_into_grid20(u16 *file, MotionSet *set, s32 size, u8 mode) {
+    u8 per = file[2];
+
     set->count = file[0];
-    set->per = file[2];
+    set->per = per;
     func_001D4880((u8 *)file, set, (MotionGroup *)(file + 4), size, mode);
 }
-#endif
 
 extern MotionSet D_004B9AF0;
 extern MotionSet D_004B7BA0;
@@ -140,21 +140,19 @@ s32 sprintf(char *dst, const char *fmt, ...);
 /* The player motions (once). */
 void func_001D4C40(void);
 void func_001D4E10(u8 room);
-#ifdef NON_MATCHING   /* first draft (callers depend on func_001D4880's registers) */
 void func_001D4C40(void) {
     char name[0x80];
     u8 *buf;
 
     if (D_0048BF60.unk3F == 0) {
         func_001B0E90();
-        buf = D_003065DC;
+        buf = D_003065DC[0];
         sprintf(name, D_00238350);
         decode_dual_roster_grids20((s32 *)buf, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
         func_001B1D40();
         D_0048BF60.unk3F = 1;
     }
 }
-#endif
 
 extern char D_00238380[];   /* "data\\rom\\motion\\player\\pc_%03d.bin" */
 extern char D_002383B0[];   /* "data\\rom\\motion\\player\\pl%02d_pc_%03d.bin" */
@@ -191,15 +189,13 @@ extern MotionSet D_004948D0;
 
 /* The room's motions. */
 void func_001D4E10(u8 room);
-#ifdef NON_MATCHING   /* first draft (callers depend on func_001D4880's registers) */
 void func_001D4E10(u8 room) {
     char name[0x80];
-    u8 *buf = D_003065DC;
+    u8 *buf = D_003065DC[0];
 
     sprintf(name, D_002383E0, room);
     decode_roster_into_grid20((u16 *)buf, &D_004948D0, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 2);
 }
-#endif
 
 void func_001D6680(MotionTmp *tmp, u8 *work, s32 *src) {
     func_001A1540(tmp, work, src);
@@ -212,7 +208,6 @@ void rpc_call_sync_3arg(void *a, void *b, s32 c);
 
 /* Loads the code of the room's enemy types. */
 void stream_decode_loop(u8 *types);
-#ifdef NON_MATCHING   /* first draft */
 // src: PAL-SERVER 0x001D3130 GUESS (confidence: medium)
 void stream_decode_loop(u8 *types) {
     u8 *buf = (u8 *)D_00306590.unk4C;
@@ -220,14 +215,12 @@ void stream_decode_loop(u8 *types) {
 
     cmdring_push_byte(0xC);
     func_001B6A40();
-    do {
-        r = func_001B6A50(types);
-    } while (r == 0);
+    while (!(r = func_001B6A50(types))) {
+    }
     if (r >= 0) {
         rpc_call_sync_3arg(buf, (u8 *)D_00306590.unk4C + 0x4000, 0xC);
     }
 }
-#endif
 
 extern Mat44 D_00470BB0[];
 extern Mat44 D_00474DC0[];
@@ -508,7 +501,7 @@ void load_model_records_single(Slot1468 *m, void *motion) {
 void decode_member_grid_8row(u8 *file, MotionSet *set, s32 stride, MotionGroup *g, s32 size, s32 base) {
     MotionTmp tmp;
     u8 *end = file + g->offs;
-    u8 *work = (u8 *)(((u32)D_003065DC + size + 0x3F) & ~0x3F);
+    u8 *work = (u8 *)(((u32)D_003065DC[0] + size + 0x3F) & ~0x3F);
     u16 k;
     u16 i;
     u32 count;

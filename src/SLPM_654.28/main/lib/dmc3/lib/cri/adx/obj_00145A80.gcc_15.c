@@ -4,7 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define func_00145DA8 func_00186980
+#define func_00145DA8 _sceMcpWriteUserClustOnCache
 #define func_00145E38 func_00186EA8
 void func_00145DA8();
 

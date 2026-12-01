@@ -11,19 +11,18 @@
 extern s8 D_00306390[0x10];        /* options as saved */
 extern s8 D_00231B30[0x10];        /* default saved options */
 
-#ifdef NON_MATCHING   /* loads the first field through the base pointer; original uses an absolute load */
 void func_001AE0A0(void) {
     Options *o = &D_00306590;
 
-    if (o->unk2C >= 6) {
+    if (o->unk2C > 5) {
         o->unk2C = 0;
     }
     o->vibration &= 1;
     o->sound &= 1;
-    if (o->bgmVol >= 8) {
+    if (o->bgmVol > 7) {
         o->bgmVol = 7;
     }
-    if (o->seVol >= 8) {
+    if (o->seVol > 7) {
         o->seVol = 7;
     }
     if (o->adjustX < -10 || o->adjustX > 10) {
@@ -32,11 +31,10 @@ void func_001AE0A0(void) {
     if (o->adjustY < -10 || o->adjustY > 10) {
         o->adjustY = 0;
     }
-    if (o->brightness < 0x38 || o->brightness >= 0xA5) {
+    if (o->brightness < 0x38 || o->brightness > 0xA4) {
         o->brightness = 0x80;
     }
 }
-#endif
 
 void func_001B6970(void);
 

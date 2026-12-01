@@ -34,7 +34,7 @@ CpInetTcpClose  # link: uses a discarded function
 CpInetTcpDelayCloseReset  # link: undefined reference to `tcp_delay_close_num'
 InitSystemCallTableAddress  # link: undefined reference to `D_0011D478'
 LobbyToMcsInit  # try.py: 60 of 57 instructions differ (62 here)
-M2VERR_Init  # link: uses a discarded function
+M2VERR_Init  # link: undefined reference to `m2verrinf'
 M2VERR_SetCode  # link: uses a discarded function
 M2VLIB_CheckHn  # link: undefined reference to `m2vlib_m2vobj'
 M2V_Create  # link: undefined reference to `m2vlib_SearchFreeHn'
@@ -81,6 +81,8 @@ _doMC  # link: undefined reference to `func_00143C68'
 _fs_version  # link: undefined reference to `D_001EC2A0'
 _lf_version  # link: undefined reference to `D_001EC2A0'
 _pictureData  # link: uses a discarded function
+_sceCd_ncmd_prechk  # link: undefined reference to `D_00219198'
+_sceCd_scmd_prechk  # link: undefined reference to `scmd_sema_keep_cmd'
 _sceMpegError  # link: uses a discarded function
 _sceMpegError1  # link: uses a discarded function
 _sceSifLoadElfPart  # link: uses a discarded function
@@ -130,6 +132,7 @@ func_001A8BD0  # try.py: 45 of 66 instructions differ (85 here)
 func_001A8D30  # link: undefined reference to `D_00214760'
 func_001A8EF0  # link: undefined reference to `D_002147A0'
 func_001A8FD0  # try.py: 53 of 2 instructions differ (53 here)
+func_001A9270  # try.py: 1 of 67 instructions differ
 func_001A9380  # try.py: 1 of 49 instructions differ
 func_001A9450  # try.py: 1 of 46 instructions differ
 func_001AA5A0  # try.py: 34 of 34 instructions differ (7 here)
@@ -162,6 +165,7 @@ func_001B0EC0  # try.py: 9 of 2 instructions differ (9 here)
 func_001B11D0  # try.py: 1 of 3 instructions differ
 func_001B11F0  # try.py: 5 of 74 instructions differ
 func_001B1D60  # link: undefined reference to `D_0048B5B0'
+func_001B2D00  # link: undefined reference to `D_0048BF60'
 func_001B3400  # link: undefined reference to `D_48C024'
 func_001B63C0  # link: undefined reference to `D_48BF7C'
 func_001B6850  # link: undefined reference to `D_540080'
@@ -182,6 +186,8 @@ func_001B9CC0  # try.py: 42 of 66 instructions differ (54 here)
 func_001BACB0  # try.py: 12 of 25 instructions differ (26 here)
 func_001BAE10  # link: undefined reference to `func_001BAE80'
 func_001BB420  # try.py: 17 of 62 instructions differ (53 here)
+func_001BDEA0  # try.py: 3 of 46 instructions differ
+func_001BF610  # try.py: 12 of 61 instructions differ
 func_001C0020  # try.py: 11 of 11 instructions differ (6 here)
 func_001C0180  # try.py: 14 of 19 instructions differ (14 here)
 func_001C0220  # try.py: 11 of 11 instructions differ (6 here)
@@ -189,6 +195,7 @@ func_001C0240  # try.py: 11 of 11 instructions differ (6 here)
 func_001C0460  # link: undefined reference to `func_001B5FB0'
 func_001CF7B0  # link: undefined reference to `func_00349E20'
 func_001D35E0  # try.py: 2 of 100 instructions differ
+func_001D4C40  # try.py: 23 of 36 instructions differ (34 here)
 func_001D4CD0  # try.py: 70 of 25 instructions differ (73 here)
 func_001D4E00  # try.py: 36 of 36 instructions differ (2 here)
 func_001D5030  # try.py: 1 of 48 instructions differ
@@ -218,6 +225,7 @@ localeconv  # link: uses a discarded function
 m2v_GetErrInf  # link: uses a discarded function
 m2v_SetErrFunc  # link: uses a discarded function
 mcsls_check_syncflag  # try.py: 80 of 81 instructions differ (61 here)
+mwPlyGetInputSj  # link: undefined reference to `D_00221468'
 mwPlyGetSfdHn  # link: undefined reference to `D_00220F58'
 mwPlyIsNextFrmReady  # link: undefined reference to `E1122618_mwPlyIsNextFrmReady_inv_hn'
 mwPlySfdStandby  # link: undefined reference to `D_00220C70'
@@ -257,10 +265,14 @@ sceSifLoadElf  # link: uses a discarded function
 sceSifLoadElfPart  # link: uses a discarded function
 sceSifSearchModuleByName  # link: uses a discarded function
 sceSifUnloadModule  # link: uses a discarded function
+sfadxt_RingAddRead  # link: uses a discarded function
+sfaoap_ChkPrepFlg  # link: undefined reference to `SFTRN_SetPrepFlg'
 sfd_FinishModules  # link: uses a discarded function
-sfply_ExecOneSub  # link: undefined reference to `sfply_TrExecServer'
+sfply_ExecOneSub  # link: undefined reference to `SFSEE_ExecServer'
+sfvom_ChkPrepFlg  # link: uses a discarded function
 sfx_GetVersionStr  # link: undefined reference to `sfx_ver_str'
 srd_wait_hst  # link: uses a discarded function
 strcasecmp  # link: undefined reference to `D_002193E8'
+stream_decode_loop  # bytes: links, but differs
 sud_GetVersionStr  # link: undefined reference to `sud_ver_str'
 tlv_entryA_payload_ptr  # link: uses a discarded function

@@ -52,7 +52,7 @@ typedef struct {
     u8 data[0x10C0];
 } VoicePt;
 
-extern VoicePt *D_00306638;     /* (Options.voice) */
+extern VoicePt *D_00306638[];     /* (Options.voice) */
 
 s32 func_001AA720(s32 player, s32 kind);
 #ifdef NON_MATCHING   /* player * 0x10C0 is a mult in the original */
@@ -67,7 +67,7 @@ s32 func_001AA720(s32 player, s32 kind) {
         return 0;
     }
     pt = player + 5;
-    ADXF_LoadPtFromAfsNw(pt, 3, fid, &D_00306638[player]);
+    ADXF_LoadPtFromAfsNw(pt, 3, fid, &D_00306638[0][player]);
     while (ADXF_GetPtStat(pt) != 3) {
     }
     return 1;

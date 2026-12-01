@@ -347,17 +347,19 @@ s32 McActResult(void) {
 
 /* Takes the file offsets/sizes from a packed file (count, then {offset, size} pairs) into the
    current layout's files 1-4 and returns the save's size in clusters. */
-#ifdef NON_MATCHING   /* register allocation differs (the original reuses pack's register for the second loop) */
 s32 func_001BF610(s32 *pack) {
-    SaveDesc *d = mc_file_tbl[MemcardWork.layout];
-    s32 n, blocks, i, j;
+    s32 blocks;
+    s32 j;
     s32 base;
+    s32 i;
+    s32 n;
+    SaveDesc *d = mc_file_tbl[MemcardWork.layout];
 
     if (pack != NULL) {
         n = pack[1];
         base = (s32)pack;
         pack += 2;
-        for (i = 1; i < 5; i++) {
+        for (i = 1; i <= 4; i++) {
             if (n <= 0) {
                 break;
             }
@@ -381,7 +383,6 @@ s32 func_001BF610(s32 *pack) {
     blocks += (n + 1) / 2;
     return d->blocks = blocks + 2;
 }
-#endif
 
 /* Memory card job: one step of the current operation per frame. */
 typedef void (*McStep)(McJob *mc);
@@ -411,7 +412,7 @@ s32 func_001C37F0(HddWork *w);
 void func_001C3BB0(void);
 void PlComebackCameraRequest(void);
 
-extern u8 D_002F88D2;
+extern u8 D_002F88D2[];
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* Save-data screen, mode 6 (from the select screen): load the save from slot 1. */
@@ -422,7 +423,7 @@ s32 func_001C1BF0(HddWork *w) {
     case 0:
         w->step++;
         w->msg = 8;
-        D_002F88D2 = 0;
+        D_002F88D2[0] = 0;
         McActSave0Set(w->unk24, w->buf1, 1);
         w->unk10 = 0x3C;
     case 1:
@@ -1117,7 +1118,6 @@ s32 Card_GetDirEntry(McJob *mc) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* branch layout / scheduling differs */
 /* Reads the save's file into mc->buf: 0 done, 1 error. */
 s32 func_001BDEA0(McJob *mc) {
     switch (mc->sub) {
@@ -1125,7 +1125,7 @@ s32 func_001BDEA0(McJob *mc) {
         if (func_001BDB80(mc) < 0) {
             break;
         }
-        if (sceMc2ReadFileAsync(D_0023BBD8[mc->port], mc->path, (void *)mc->buf, 0, mc->size) < 0) {
+        if (sceMc2ReadFileAsync(D_0023BBD8[mc->port], mc->path, (void *)mc->buf, 0, (u32)mc->size) < 0) {
             return 1;
         }
         mc->sub++;
@@ -1139,7 +1139,6 @@ s32 func_001BDEA0(McJob *mc) {
     }
     return -1;
 }
-#endif
 
 // src: MH1-SYM 0x0027FEA0
 void McActStopSet(s32 result) {

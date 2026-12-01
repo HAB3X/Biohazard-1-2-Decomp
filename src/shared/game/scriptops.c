@@ -106,27 +106,28 @@ s32 func_0065B080(u32 *args) {
 }
 
 s32 func_0065B0F0(u32 *args);
-#ifdef NON_MATCHING   /* the bit test's mask is computed before the word address */
 /* 0x08: if event flag args[0] is (byte) args[1] */
 s32 func_0065B0F0(u32 *args) {
     u32 n = args[0];
     s8 v = args[1];
+    u32 *w;
 
     D_0048BE70.unk78[CUR]++;
     if (v != 0) {
-        if (!BIT_TEST(D_0048AD90, n)) {
+        w = &D_0048AD90[n >> 5];
+        if (!(*w & (1 << (n & 0x1F)))) {
             func_0065AAF0();
             return 2;
         }
     } else {
-        if (BIT_TEST(D_0048AD90, n)) {
+        w = &D_0048AD90[n >> 5];
+        if (*w & (1 << (n & 0x1F))) {
             func_0065AAF0();
             return 2;
         }
     }
     return 0;
 }
-#endif
 
 /* 0x0B: back to the loop start */
 s32 func_0065B1C0(u32 *args) {
@@ -474,16 +475,15 @@ s32 func_0065BA30(u32 *args) {
 #endif
 
 s32 func_0065BB60(u32 *args);
-#ifdef NON_MATCHING   /* first draft: registers/order differ */
 /* 0x3A: puts effect args[1] on the character of kind args[0] */
 s32 func_0065BB60(u32 *args) {
-    s8 kind = *(s8 *)&args[0];
-    s16 arg = *(s16 *)&args[2];
+    s32 i;
     s16 id = *(s16 *)&args[1];
+    s32 n;
+    s16 arg = *(s16 *)&args[2];
+    s8 kind = *(s8 *)&args[0];
     ItemSlot *e;
     DrawObjFull *obj;
-    s32 n;
-    s32 i;
 
     if (kind < 0 || id < 0) {
         return 0;
@@ -515,7 +515,6 @@ s32 func_0065BB60(u32 *args) {
     }
     return 0;
 }
-#endif
 
 typedef struct {
     u8 unk0;
@@ -529,16 +528,15 @@ typedef struct {
 extern Unk3614F0 D_003614F0[0x40];
 
 s32 func_0065BCB0(u32 *args);
-#ifdef NON_MATCHING   /* first draft: registers/order differ */
 /* 0x3B: puts effect args[1] on enemy args[0] */
 s32 func_0065BCB0(u32 *args) {
-    s16 n = *(s16 *)&args[0];
-    s16 arg = *(s16 *)&args[2];
-    s16 id = *(s16 *)&args[1];
-    ItemSlot *e;
-    Unk3614F0 *q;
     s32 k;
+    ItemSlot *e;
     s32 i;
+    s16 n = *(s16 *)&args[0];
+    s16 id = *(s16 *)&args[1];
+    s16 arg = *(s16 *)&args[2];
+    Unk3614F0 *q;
 
     if (n < 0 || id < 0) {
         return 0;
@@ -560,7 +558,6 @@ s32 func_0065BCB0(u32 *args) {
     }
     return 0;
 }
-#endif
 
 #include "message.h"
 
@@ -1548,7 +1545,6 @@ void func_005707C0(Job *j) {
 /* Script op: start job args[1] (kind args[0]) running the room's function with args[2..6],
    unless it runs. */
 s32 func_0065EF50(u32 *args);
-#ifdef NON_MATCHING   /* the original compares with slti at (as func_0065F070), ours with sltiu v0 */
 s32 func_0065EF50(u32 *args) {
     s32 p = 0;
     u8 slot;
@@ -1559,7 +1555,7 @@ s32 func_0065EF50(u32 *args) {
     if (is_idle() == 1) {
         me = D_0048BF60.unk1D;
         if (me != 0) {
-            if (me >= 3) {
+            if (me > 2) {
                 return 0;
             }
             p = me;
@@ -1580,21 +1576,20 @@ s32 func_0065EF50(u32 *args) {
     j->args[4] = args[6];
     return 0;
 }
-#endif
 
 s32 func_0065F070(u32 *args);
 #ifdef NON_MATCHING   /* the original compares with sltiu at (an expanded bgeu) after a nop; registers differ */
 s32 func_0065F070(u32 *args) {
-    u32 p = 0;
     u8 slot;
     u8 kind;
     Job *j;
+    u32 p = 0;
     u32 me;
 
     if (is_idle() == 1) {
         me = D_0048BF60.unk1D;
         if (me != 0) {
-            if (me >= 3) {
+            if (me > 2) {
                 return 0;
             }
             p = me;
@@ -1673,27 +1668,28 @@ extern u16 D_0048AFB0[][6];
 
 /* if flag word args[0]'s bit args[1] (column 0) is args[2] */
 s32 func_0065EA10(u32 *args);
-#ifdef NON_MATCHING   /* the bit test's and takes its operands the other way round */
 s32 func_0065EA10(u32 *args) {
     s32 row = args[0];
     s32 bit = args[1];
     s32 v = args[2];
+    u16 *w;
 
     D_0048BE70.unk78[CUR]++;
     if (v != 0) {
-        if (!((1 << bit) & D_0048AFB0[row][0])) {
+        w = &D_0048AFB0[row][0];
+        if (!(*w & (1 << bit))) {
             func_0065AAF0();
             return 2;
         }
     } else {
-        if ((1 << bit) & D_0048AFB0[row][0]) {
+        w = &D_0048AFB0[row][0];
+        if (*w & (1 << bit)) {
             func_0065AAF0();
             return 2;
         }
     }
     return 0;
 }
-#endif
 
 extern u16 D_0048BF28[8];
 extern s16 D_0048BF18[8];

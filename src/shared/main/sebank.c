@@ -150,23 +150,21 @@ s32 reqqueue_enqueue_16(char *name, s32 slot) {
 }
 
 s32 func_001ACA30(SeBankLoader *q);
-#ifdef NON_MATCHING   /* first draft */
 /* Take the next request */
 s32 func_001ACA30(SeBankLoader *q) {
-    u8 h;
+    s32 h = -1;
 
     if (q->count == 0) {
         q->state = 0;
-        return -1;
+    } else {
+        h = q->head++;
+        if (q->head >= 8) {
+            q->head = 0;
+        }
+        q->count--;
     }
-    h = q->head++;
-    if (q->head >= 8) {
-        q->head = 0;
-    }
-    q->count--;
     return h;
 }
-#endif
 
 s32 func_001A6FB0(s32 port);
 

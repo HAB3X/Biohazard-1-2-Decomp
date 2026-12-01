@@ -228,7 +228,6 @@ void *memset(void *p, s32 c, u32 n);
 
 /* Action 0: sets the thing up (its gravity, motion set and first action) when it appears. */
 void func_00664600(Thing *t);
-#ifdef NON_MATCHING   /* the 0xF..0x11 test (a switch range check in the original, uses at) */
 void func_00664600(Thing *t) {
     u8 k;
 
@@ -342,7 +341,7 @@ void func_00664600(Thing *t) {
         t->act[1] = t->unkC2B;
         t->act[2] = 0;
         t->act[3] = 0;
-        if ((u32)(t->unkC2B - 0xF) < 2 || t->unkC2B == 0x11) {
+        if ((u32)(t->unkC2B - 0xF) <= 1 || t->unkC2B == 0x11) {
             t->visible = 0;
         }
         return;
@@ -374,7 +373,6 @@ void func_00664600(Thing *t) {
 done:
     func_0067A370(t, 0);
 }
-#endif
 
 extern void (*D_006E4B60[])(Thing *t);
 

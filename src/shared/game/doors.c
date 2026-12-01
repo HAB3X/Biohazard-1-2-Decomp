@@ -449,7 +449,6 @@ s8 func_0067D8B0(s8 x, s8 y);
 
 /* The object (area) under pos, when pos is on top of one. */
 s32 func_0067DA50(s8 *out, f32 *pos);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_0067DA50(s8 *out, f32 *pos) {
     s32 xy[2];
     s32 r = 0;
@@ -470,7 +469,6 @@ s32 func_0067DA50(s8 *out, f32 *pos) {
     }
     return r;
 }
-#endif
 
 /* How high the object (area) i lifts who stands on it. */
 f32 func_0067DAF0(u8 i) {

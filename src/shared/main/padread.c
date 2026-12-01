@@ -75,25 +75,24 @@ void func_001A10F0(void) {
 
 extern f32 D_00239CAC;      /* stick scale */
 
-#ifdef NON_MATCHING   /* first draft */
 /* A stick axis (0-255) to -127..127, with a dead zone from 88 to 167. */
 s32 func_001A5550(u32 v) {
     f32 f = v;
 
-    if (f < 128.0f) {
-        if (f > 87.0f) {
-            f = 87.0f;
-        }
-        f -= 87.0f;
-    } else {
+    if (f >= 128.0f) {
         f -= 168.0f;
         if (f < 0.0f) {
             f = 0.0f;
         }
+    } else {
+        if (f > 87.0f) {
+            f = 87.0f;
+        }
+        f -= 87.0f;
     }
-    return f * D_00239CAC;
+    f *= D_00239CAC;
+    return f;
 }
-#endif
 
 extern f32 D_00239CB0;      /* 2 pi */
 

@@ -7,30 +7,20 @@
 
 /* The point at 0x1AC: last frame's kept, then moved towards its target over unkCB2 frames. */
 void func_0062CD00(DrawObjFull *o);
-#ifdef NON_MATCHING   /* first draft */
+typedef struct { f32 v[4]; } F32x4;     /* four floats copied as one (four loads, then four stores) */
 void func_0062CD00(DrawObjFull *o) {
-    f32 *t;
-
-    o->unk1BC[0] = o->unk1AC[0];
-    o->unk1BC[1] = o->unk1AC[1];
-    o->unk1C4[0] = o->unk1B4[0];
-    o->unk1C4[1] = o->unk1B4[1];
-    if (FIELD(o, u8, 0xCB2) == 0) {
+    *(F32x4 *)o->unk1BC = *(F32x4 *)o->unk1AC;
+    if (o->unkCB1[1] == 0) {
         return;
     }
-    if (--FIELD(o, u8, 0xCB2) != 0) {
+    if (--o->unkCB1[1] != 0) {
         o->unk1AC[0] += FIELD(o, f32, 0xCC8);
         o->unk1AC[1] += FIELD(o, f32, 0xCCC);
         o->unk1B4[0] += FIELD(o, f32, 0xCD0);
         return;
     }
-    t = (f32 *)o->unkCB8;
-    o->unk1AC[0] = t[0];
-    o->unk1AC[1] = t[1];
-    o->unk1B4[0] = t[2];
-    o->unk1B4[1] = t[3];
+    *(F32x4 *)o->unk1AC = *(F32x4 *)(u32)o->unkCB8;
 }
-#endif
 
 s32 is_idle(void);
 void func_005A9CC0(DrawObjFull *o, s32 a, s32 b);
@@ -497,11 +487,10 @@ void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
 /* Moves a character by its velocity (0x4E4, in its own frame: through its rotation and its
    x/z scale, times its speed factor). */
 void func_0062CA30(DrawObjFull *o);
-#ifdef NON_MATCHING   /* first draft */
 void func_0062CA30(DrawObjFull *o) {
-    f32 s[16];
-    f32 m[16];
     f32 v[4];
+    f32 m[16];
+    f32 s[16];
 
     flmatInit(m);
     func_00340310(o->unk90, o->unk92, o->unk94, (Mat44 *)m);
@@ -518,7 +507,6 @@ void func_0062CA30(DrawObjFull *o) {
     o->unk38[1] += v[1];
     o->unk38[2] += v[2];
 }
-#endif
 
 void func_005C5A90(DrawObjFull *o, s32 a);
 void func_00635920(DrawObjFull *o);
@@ -1165,11 +1153,11 @@ void func_005910F0(Zone *z);
 void func_005516D0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* first draft */
 void func_005516D0(DrawObjFull *o) {
-    s32 xz[2];
-    Zone *z;
-    f32 top;
-    f32 y;
     s32 hit;
+    s32 xz[2];
+    f32 y;
+    f32 top;
+    Zone *z;
 
     if (D_0023BD88 == 0x80) {
         return;
@@ -1570,11 +1558,10 @@ s32 func_00633D80(DrawObjFull *o);
 /* The character's world matrix (at 0x50) from its angles and position, its facing (0xA8), and
    the frame's pushes (0xD8 in its own frame, 0xE4 in the world's) applied. */
 void func_0062CB30(DrawObjFull *o);
-#ifdef NON_MATCHING   /* first draft */
 void func_0062CB30(DrawObjFull *o) {
-    f32 r[16];
-    f32 z[4];
     f32 d[4];
+    f32 z[4];
+    f32 r[16];
     f32 *m = (f32 *)((u8 *)o + 0x50);
 
     flmatInit(m);
@@ -1600,7 +1587,6 @@ void func_0062CB30(DrawObjFull *o) {
     m[13] = o->unk38[1];
     m[14] = o->unk38[2];
 }
-#endif
 
 u16 func_001ADEF0(s32 n);
 void func_00634260(DrawObjFull *o, s32 a);
@@ -2639,7 +2625,6 @@ s32 func_0061C490(DrawObjFull *o, u8 set) {
 
 /* Running (up with run held). */
 s32 func_0061C4F0(DrawObjFull *o, u8 set);
-#ifdef NON_MATCHING   /* close: which instruction fills one branch's delay slot */
 s32 func_0061C4F0(DrawObjFull *o, u8 set) {
     u32 c;
 
@@ -2647,20 +2632,16 @@ s32 func_0061C4F0(DrawObjFull *o, u8 set) {
         return 0;
     }
     c = o->ctrl.cur;
-    if (c & 0x10) {
-        if (c & 1) {
-            o->act[0] = 1;
-            o->act[1] = D_006DD930[set].s[6];
-            o->act[2] = 0;
-            o->act[3] = 0;
-            func_00635920(o);
-            return 1;
-        }
-        return 0;
+    if ((c & 0x10) && (c & 1)) {
+        o->act[0] = 1;
+        o->act[1] = D_006DD930[set].s[6];
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
     }
     return 0;
 }
-#endif
 
 s32 func_0061C580(DrawObjFull *o, s32 a) {
     return 0;
@@ -2721,7 +2702,6 @@ s32 func_0061CE50(DrawObjFull *o) {
 }
 
 /* The quick turn (run pressed while backing away). */
-#ifdef NON_MATCHING   /* close: which instruction fills one branch's delay slot */
 s32 func_0061CF40(DrawObjFull *o) {
     if (o->unkBA0 & 0x98) {
         return 0;
@@ -2732,41 +2712,32 @@ s32 func_0061CF40(DrawObjFull *o) {
     if ((u16)o->unkCA8 != 0 && !(D_006E5940[(u16)o->unkCA8].flags & 4)) {
         return 0;
     }
-    if (o->ctrl.pressed & 0x10) {
-        if (o->ctrl.cur & 2) {
+    if ((o->ctrl.pressed & 0x10) && (o->ctrl.cur & 2)) {
             o->act[0] = 1;
             o->act[1] = 0x15;
             o->act[2] = 0;
             o->act[3] = 0;
             func_00635920(o);
-            return 1;
-        }
-        return 0;
+        return 1;
     }
     return 0;
 }
-#endif
 
 /* Using the item in hand (0x800). */
-#ifdef NON_MATCHING   /* close: which instruction fills one branch's delay slot */
 s32 func_0061D000(DrawObjFull *o) {
     if (o->unkBA0 & 0x98) {
         return 0;
     }
-    if (o->unkC7C != 0) {
-        if (func_005561A0(o, o->unkC7C) && (o->ctrl.pressed & 0x800)) {
-            o->act[0] = 1;
-            o->act[1] = 0x38;
-            o->act[2] = 0;
-            o->act[3] = 0;
-            func_00635920(o);
-            return 1;
-        }
-        return 0;
+    if (o->unkC7C != 0 && func_005561A0(o, o->unkC7C) && (o->ctrl.pressed & 0x800)) {
+        o->act[0] = 1;
+        o->act[1] = 0x38;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
     }
     return 0;
 }
-#endif
 
 /* (Busy, 0xBA0 & 0x80) 0x20 pressed: step 0xB7. */
 s32 func_0061D090(DrawObjFull *o) {
@@ -2785,7 +2756,6 @@ s32 func_0061D090(DrawObjFull *o) {
 }
 
 /* The right stick flicked (0xF00000): up for step 0x11, down for 0x3C. */
-#ifdef NON_MATCHING   /* close: which instruction fills one branch's delay slot */
 s32 func_0061D0F0(DrawObjFull *o) {
     s32 q;
 
@@ -2807,20 +2777,16 @@ s32 func_0061D0F0(DrawObjFull *o) {
         func_00635920(o);
         return 1;
     }
-    if (q == 2) {
-        if (o->unk54F != 0x42) {
-            o->act[0] = 1;
-            o->act[1] = 0x3C;
-            o->act[2] = 0;
-            o->act[3] = 0;
-            func_00635920(o);
-            return 1;
-        }
-        return 0;
+    if (q == 2 && o->unk54F != 0x42) {
+        o->act[0] = 1;
+        o->act[1] = 0x3C;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
     }
     return 0;
 }
-#endif
 
 s32 func_0061D1E0(DrawObjFull *o) {
     return 0;
@@ -2850,27 +2816,22 @@ s32 func_0061E3F0(DrawObjFull *o) {
 }
 
 /* (Character 1, ours) 0x10 with 0x440 held: action 2/0x15/10. */
-#ifdef NON_MATCHING   /* close: which instruction fills one branch's delay slot */
 s32 func_0061E810(DrawObjFull *o) {
     u32 c;
 
     if (o->unkBA0 & 0x98) {
         return 0;
     }
-    if (o->unkB98 == 1) {
-        if (o->kind == D_0048BF7D[0] && ((c = o->ctrl.cur) & 0x10) && (c & 0x440)) {
-            o->act[0] = 2;
-            o->act[1] = 0x15;
-            o->act[2] = 10;
-            o->act[3] = 0;
-            func_00635920(o);
-            return 1;
-        }
-        return 0;
+    if (o->unkB98 == 1 && o->kind == D_0048BF7D[0] && ((c = o->ctrl.cur) & 0x10) && (c & 0x440)) {
+        o->act[0] = 2;
+        o->act[1] = 0x15;
+        o->act[2] = 10;
+        o->act[3] = 0;
+        func_00635920(o);
+        return 1;
     }
     return 0;
 }
-#endif
 
 f32 func_003400C0(s16 a);
 f32 func_00340100(s16 a);
@@ -3177,7 +3138,6 @@ void func_0064E360(DrawObjFull *o, s32 a, u8 b);
 /* (Also with the map up) the item and pick-up checks (func_0061D7A0), held 0xAB8 (in motion
    0x16: step 0xDD), and standing idle (0xBBD frames; 20/40 in motions 1, 3 starts step 0xAE
    for 900/1800 frames). 1 when an action started. */
-#ifdef NON_MATCHING   /* close: one branch's delay slot (the original leaves a nop before the shared return 0) */
 s32 func_0061D9A0(DrawObjFull *o) {
     u8 old = o->unkBBD;
 
@@ -3209,26 +3169,22 @@ s32 func_0061D9A0(DrawObjFull *o) {
     if (o->unkBBD == old) {
         o->unkBBD = 0;
     }
-    if (!(o->unkBA0 & 0x90)) {
-        if (o->unkBBD >= (D_00306590.unkC ? 20 : 40)) {
-            switch (o->unk54F) {
-            case 1:
-            case 3:
-                o->unkC = D_00306590.unkC ? 900 : 1800;
-                o->act[0] = 1;
-                o->act[1] = 0xAE;
-                o->act[2] = 0;
-                o->act[3] = 0;
-                func_00635920(o);
-                func_0064E360(o, 3, o->unkCB0);
-                return 1;
-            }
+    if (!(o->unkBA0 & 0x90) && o->unkBBD >= (D_00306590.unkC ? 20 : 40)) {
+        switch (o->unk54F) {
+        case 1:
+        case 3:
+            o->unkC = D_00306590.unkC ? 900 : 1800;
+            o->act[0] = 1;
+            o->act[1] = 0xAE;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            func_0064E360(o, 3, o->unkCB0);
+            return 1;
         }
-        return 0;
     }
     return 0;
 }
-#endif
 
 /* Turning (left 8, right 4 in 0xF80): standing turns at once; walking and the other motions
    turn their way, pressed (0xF78) for a quick turn, held (act[2] 1) to keep turning. */
@@ -4286,10 +4242,8 @@ void func_0062E0F0(DrawObjFull *o);
 
 /* Whether o's condition changed since its motion started (then action 1/0x62 plays the
    change; not while bleeding). */
-#ifdef NON_MATCHING   /* register of the loaded unkB9C */
 s32 func_0061DF00(DrawObjFull *o) {
     u8 cond;
-    s32 r;
 
     if (o->unkBA0 & 0x80) {
         return 0;
@@ -4299,19 +4253,17 @@ s32 func_0061DF00(DrawObjFull *o) {
     if (o->unkBA0 & 8) {
         cond = 3;
     }
-    r = 0;
-    if (o->unkB9C != cond) {
+    if (cond != o->unkB9C) {
         o->unk54A |= 0x10;
         o->act[0] = 1;
         o->act[1] = 0x62;
         o->act[2] = 0;
         o->act[3] = 0;
         func_00635920(o);
-        r = 1;
+        return 1;
     }
-    return r;
+    return 0;
 }
-#endif
 
 DrawObjFull *func_006350A0(DrawObjFull *o);
 void func_0061DF90(DrawObjFull *o, s32 k);
@@ -6198,19 +6150,12 @@ s32 func_0061EDC0(DrawObjFull *o) {
 
 /* Whether a player (not an NPC) is in func_0061D9A0's state. */
 s32 func_0061AC60(DrawObjFull *o);
-#ifdef NON_MATCHING   /* the type is loaded into v0 (ours v1) and the nop after its branch */
 s32 func_0061AC60(DrawObjFull *o) {
-    s32 r = 0;
-
-    if (o->type == 0) {
-        if (func_0061D9A0(o) != 0) {
-            return 1;
-        }
-        r = 0;
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
     }
-    return r;
+    return 0;
 }
-#endif
 
 s32 func_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
 DrawObjFull *func_00651300(s32 i);
@@ -6414,20 +6359,13 @@ void func_0063B470(DrawObjFull *o) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* as func_0061AC60 */
 /* The same check as func_0061AC60 (another action's). */
 s32 func_00619840(DrawObjFull *o) {
-    s32 r = 0;
-
-    if (o->type == 0) {
-        if (func_0061D9A0(o) != 0) {
-            return 1;
-        }
-        r = 0;
+    if (o->type == 0 && func_0061D9A0(o) != 0) {
+        return 1;
     }
-    return r;
+    return 0;
 }
-#endif
 
 void *func_00543800(void *owner, void *fn);
 s32 func_005436F0(void *t);

@@ -3536,7 +3536,6 @@ s8 func_00825B80(DrawObjFull *obj, f32 *pos, s32 mode) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* argument scheduling */
 void func_00825DB0(DrawObjFull *obj, s8 v) {
     u8 b[4];
 
@@ -3546,7 +3545,6 @@ void func_00825DB0(DrawObjFull *obj, s8 v) {
     b[3] = 0;
     func_0064FB70(0, obj->kind, b, -1);
 }
-#endif
 
 void func_0082C640(DrawObjFull *obj);
 void func_0082BE00(DrawObjFull *obj);

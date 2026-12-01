@@ -208,7 +208,6 @@ extern char D_00709880[];   /* "item%03d.dat" */
 
 /* The room's item file: {types, spots, D_00716100}, each {offset, count}. */
 void func_00561CE0(u16 room);
-#ifdef NON_MATCHING   /* first draft */
 void func_00561CE0(u16 room) {
     char name[0x40];
     u8 *buf = (u8 *)D_00306590.unk4C;
@@ -217,8 +216,7 @@ void func_00561CE0(u16 room) {
 
     if (D_00306590.unk17 == 0) {
         sprintf(name, D_00709870, D_00709830, room);
-        size = file_size_query(name);
-        if (size == 0) {
+        if ((size = file_size_query(name)) == 0) {
             return;
         }
         if (func_0018D2A0(name, buf, size) == 0) {
@@ -241,7 +239,6 @@ void func_00561CE0(u16 room) {
         func_005620C0((s32 *)(D_00306590.unk60 + f[4]));
     }
 }
-#endif
 
 /* Item types: {3, n, m, k, offsets of n * 0x18 (D_00716980), n * 4, k * 4, m * 2}. */
 #ifdef NON_MATCHING   /* first draft */
@@ -1015,15 +1012,11 @@ void func_0018FE70(f32 rx, f32 ry, f32 rz, f32 *m);
 void func_0018F9F0(f32 *m, f32 *s);
 
 void func_00562F10(ItemObj *o);
-#ifdef NON_MATCHING   /* the original repeats a branch's delay-slot instruction after each early-return b (dead code ours lacks) */
 void func_00562F10(ItemObj *o) {
     s16 c;
     DrawObjFull *h;
 
-    if (o == NULL) {
-        return;
-    }
-    if (o->active == 0) {
+    if (o == NULL || o->active == 0) {
         return;
     }
     o->unk1 = 1;
@@ -1073,7 +1066,6 @@ void func_00562F10(ItemObj *o) {
         func_0018F9F0(o->mat, o->scale);
     }
 }
-#endif
 
 /* An item spot zone's who-may-take test (0x44: 0 anyone, 1 the player numbered 0x46, 2 the
    character 0x46; 0x48 says whether that must or mustn't be so). */

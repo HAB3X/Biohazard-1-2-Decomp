@@ -255,7 +255,6 @@ static TexSlot *rescache_find_by_id_incref(s32 id) {
 s32 Tex_CreateFromTim2(void *tim, u32 owner);
 s32 func_0019CF50(PixFormat *fmt, s32 handle);
 
-#ifdef NON_MATCHING   /* the original stores the id after the call */
 /* Loads the TIM2 picture at addr as texture id. */
 // src: PAL-SERVER 0x001CB5F0 GUESS (confidence: high)
 TexSlot *rescache_alloc_load_variantA(s32 id, u32 addr) {
@@ -268,8 +267,8 @@ TexSlot *rescache_alloc_load_variantA(s32 id, u32 addr) {
     }
     t->tex = Tex_CreateFromTim2((void *)addr, 4);
     if ((ok = t->tex) != 0) {
-        t->id = id;
         if (func_0019CF50(&fmt, ok & 0xFFFF) == 1) {
+            t->id = id;
             t->w = fmt.width;
             t->h = fmt.height;
             t->bpp = fmt.bpp;
@@ -280,7 +279,6 @@ TexSlot *rescache_alloc_load_variantA(s32 id, u32 addr) {
     rescache_decref_and_free(t);
     return NULL;
 }
-#endif
 
 extern u8 *D_003065DC[];    /* (Options) work memory */
 
@@ -404,7 +402,6 @@ s32 func_001D99C0(void) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* the id is computed later in the original */
 /* Releases textures first..first+n-1. */
 void func_001D0300(s32 first, s32 n) {
     TexSlot *t;
@@ -421,7 +418,6 @@ void func_001D0300(s32 first, s32 n) {
         }
     }
 }
-#endif
 
 void flCompact(void);
 
@@ -537,7 +533,6 @@ TexSlot *rescache_alloc_load_type4(s32 id, s16 w, s16 h) {
    and 4 a file whose id is its word 2 (these return the id). */
 extern u8 *D_0023BC7C;      /* the load buffer */
 
-#ifdef NON_MATCHING   /* the last if's loads are scheduled differently */
 s32 func_001D0020(const char *name, s32 id, s32 mode) {
     TexSlot *t;
     s32 *hdr;
@@ -594,12 +589,11 @@ s32 func_001D0020(const char *name, s32 id, s32 mode) {
     if (t == NULL) {
         return 0;
     }
-    if (mode >= 3) {
+    if (mode > 2) {
         return t->id;
     }
     return t->tex;
 }
-#endif
 
 /* Texture file names, by texture id range (see func_001D0960); kind 0 is a texture (DATA\ROM\TEX\
    ... .TEX), 1 a model (DATA\ROM\MODEL\...). */

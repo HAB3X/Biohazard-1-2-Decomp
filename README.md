@@ -4,7 +4,7 @@ A matching decompilation of **Biohazard Outbreak** and **Biohazard Outbreak File
 source rebuilds both Japanese executables byte for byte, from one shared source tree.
 
 * Games: Biohazard Outbreak (SLPM-65428), Biohazard Outbreak File 2 (SLPM-65692)
-* Progress: File 1 40.6%, File 2 25.1% of functions ([PROGRESS.md](PROGRESS.md))
+* Progress: File 1 42.4%, File 2 26.3% of functions ([PROGRESS.md](PROGRESS.md))
 * PC port: [Biohazard Outbreak PC](https://github.com/HAB3X/Biohazard-Outbreak-PC) (macOS, Windows, Linux)
 * License: CC0 1.0 ([LICENSE](LICENSE)); see [Credits and licences](#credits-and-licences)
 
@@ -14,34 +14,23 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 
 ## Current status
 
+<!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,491 | 5,889 (40.6%) | 8,602 |
-| File 2 | 15,452 | 3,872 (25.1%) | 11,580 |
-
-**Done**
-- All 19 executables and overlays rebuild byte for byte.
-- One source tree for both games: shared code is written once and built for each.
-- Sony runtime libraries, CRI ADX/Sofdec and the HTTPS library: most of File 1's functions matching.
-- Online lobby and networking: 1,013 of File 1's 2,381 functions matching.
-- File 2 shares the HTTPS library with File 1: 680 functions in each.
-
-**Left**
-- Capcom's game code (gameplay, enemies, items, rooms): 6,293 functions in File 1, 8,418 in File 2.
-- File 2's own online data layout.
-- Near matches needing small fixes: 353 in File 1, 416 in File 2.
+| File 1 | 14,491 | 6,149 (42.4%) | 8,342 |
+| File 2 | 15,452 | 4,067 (26.3%) | 11,385 |
 
 ### By part of the program
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 3,342 / 5,358 (62.4%) | 2,016 | 2,265 / 5,447 (41.6%) | 3,182 |
-| game | gameplay: enemies, items, scenarios | 648 / 4,414 (14.7%) | 3,766 | 244 / 5,098 (4.8%) | 4,854 |
+| main | engine, sound, video, system libraries | 3,541 / 5,358 (66.1%) | 1,817 | 2,442 / 5,447 (44.8%) | 3,005 |
+| game | gameplay: enemies, items, scenarios | 696 / 4,414 (15.8%) | 3,718 | 257 / 5,098 (5.0%) | 4,841 |
 | netwk | online lobby and networking | 1,013 / 2,381 (42.5%) | 1,368 | 585 / 2,391 (24.5%) | 1,806 |
-| nethttp | HTTPS library | 680 / 1,549 (43.9%) | 869 | 680 / 1,551 (43.8%) | 871 |
-| single | offline mode | 88 / 329 (26.7%) | 241 | 38 / 347 (11.0%) | 309 |
-| submain | helper code | 65 / 190 (34.2%) | 125 | 39 / 191 (20.4%) | 152 |
-| demo | title and demo screens | 34 / 172 (19.8%) | 138 | 8 / 312 (2.6%) | 304 |
+| nethttp | HTTPS library | 681 / 1,549 (44.0%) | 868 | 681 / 1,551 (43.9%) | 870 |
+| single | offline mode | 92 / 329 (28.0%) | 237 | 40 / 347 (11.5%) | 307 |
+| submain | helper code | 71 / 190 (37.4%) | 119 | 41 / 191 (21.5%) | 150 |
+| demo | title and demo screens | 36 / 172 (20.9%) | 136 | 8 / 312 (2.6%) | 304 |
 | netaq | network extras | 19 / 68 (27.9%) | 49 | 13 / 72 (18.1%) | 59 |
 | DNAS | online disc check | original code | — | original code | — |
 
@@ -49,13 +38,26 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|
-| Capcom game code | 2,878 / 9,171 (31.4%) | 6,293 | 1,623 / 10,041 (16.2%) | 8,418 |
-| CRI ADX and Sofdec | 1,849 / 2,892 (63.9%) | 1,043 | 1,214 / 2,894 (41.9%) | 1,680 |
-| HTTPS library | 680 / 1,549 (43.9%) | 869 | 680 / 1,551 (43.8%) | 871 |
-| Sony runtime libraries | 462 / 814 (56.8%) | 352 | 319 / 812 (39.3%) | 493 |
-| Other | 20 / 35 (57.1%) | 15 | 36 / 111 (32.4%) | 75 |
+| Capcom game code | 2,962 / 9,171 (32.3%) | 6,209 | 1,654 / 10,041 (16.5%) | 8,387 |
+| CRI ADX and Sofdec | 2,006 / 2,892 (69.4%) | 886 | 1,360 / 2,894 (47.0%) | 1,534 |
+| HTTPS library | 681 / 1,549 (44.0%) | 868 | 681 / 1,551 (43.9%) | 870 |
+| Sony runtime libraries | 479 / 814 (58.8%) | 335 | 334 / 812 (41.1%) | 478 |
+| Other | 21 / 35 (60.0%) | 14 | 38 / 111 (34.2%) | 73 |
+<!-- /progress -->
 
-"Left" includes functions with draft C that isn't byte-exact yet (634 in File 1, 460 in File 2).
+**Done**
+- All 19 executables and overlays rebuild byte for byte.
+- One source tree for both games: shared code is written once and built for each.
+- Sony runtime libraries, CRI ADX/Sofdec and the HTTPS library: most of File 1's functions matching.
+- Online lobby and networking: about 40% of File 1's functions matching.
+- File 2 shares the HTTPS library with File 1: 680 functions in each.
+
+**Left**
+- Capcom's game code (gameplay, enemies, items, rooms): most of what's left (see "By kind of code").
+- File 2's own online data layout.
+- Near matches and draft C that need small fixes to match exactly.
+
+"Left" includes functions with draft C that isn't byte-exact yet.
 
 ## Building
 

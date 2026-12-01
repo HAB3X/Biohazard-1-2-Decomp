@@ -28,7 +28,7 @@ s32 func_0018C9A0(u32 entry, DmaQueue *q) {
     u32 *list;
     s32 b = flPs2State.bufIndex;
 
-    if (q->size - 1 >= q->count[b]) {
+    if (q->count[b] <= q->size - 1) {
         list = (u32 *)flPS2GetSystemBuffAdrs(q->handle[b]);
         q->count[b]++;
         list[q->wr[b]++] = entry;

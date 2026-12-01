@@ -187,10 +187,10 @@ static u32 InputTim2AlignRegulation(Tim2File *tim, u32 n) {
 
 #ifdef NON_MATCHING   /* register allocation around the static alignment helper differs */
 Tim2Picture *func_001A4DE0(Tim2File *tim, s32 index) {
+    s32 i;
     Tim2File *f = tim;
     u8 *p = (u8 *)tim;
     Tim2Picture *ph;
-    s32 i;
 
     p += InputTim2AlignRegulation(f, 0x10);
     ph = (Tim2Picture *)p;

@@ -37,6 +37,7 @@ void func_001B4380(u32 color) {
     D_00239F80->color = color;
 }
 
+u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
 #ifdef NON_MATCHING   /* first draft */
 /* GS packet: an image upload of w x h pixels from src to (dx, dy) in the buffer at dbp. */
 u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h) {
@@ -105,17 +106,15 @@ u32 *func_001B55A0(u32 *p, s32 size) {
     return p + 16;
 }
 
-#ifdef NON_MATCHING   /* first draft */
 /* Upload the palettes */
 u32 *func_001B5860(DrawList *dl, u32 *p) {
     u32 i = 0;
 
     for (; i < (u32)dl->cluts; i++) {
-        p = func_001B56E0(p, (u32)dl->clut + (i << 6), dl->cbp + i, 1, 0, 0, 0, 8, 2);
+        p = func_001B56E0(p, (u32)((u8 *)dl->clut + (i << 6)), dl->cbp + i, 1, 0, 0, 0, 8, 2);
     }
     return p;
 }
-#endif
 
 typedef struct {
     s32 encoding;
@@ -290,26 +289,24 @@ void func_001B3400(void);
 
 /* 1 if a line of size at y doesn't cross one above prio and a line is free. */
 s32 func_001B3490(s32 prio, s32 x, s32 y, s32 size);
-#ifdef NON_MATCHING   /* the first loop's base isn't folded into its relocation (D_002F7450); the second loop's registers swap */
 s32 func_001B3490(s32 prio, s32 x, s32 y, s32 size) {
     TextLines *t = &D_002F7440;
     TextLine *l;
     s32 i;
     s32 bottom = y + size;
 
-    for (i = 0, l = D_002F7440.line; i < 32; i++, l++) {
+    for (l = D_002F7440.line, i = 0; i < 32; i++, l++) {
         if (l->used != 0 && l->prio < prio && l->y < bottom && y < l->y + l->size) {
             return 0;
         }
     }
-    for (i = 0, l = t->line; i < 32; i++, l++) {
+    for (l = t->line, i = 0; i < 32; i++, l++) {
         if (l->used == 0) {
             return 1;
         }
     }
     return 0;
 }
-#endif
 
 /* 0 if text is shown at y already. */
 s32 func_001B3550(s32 x, s32 y, u8 *text) {
@@ -469,7 +466,6 @@ void func_001B3960(void);
 void func_006AE930(void);           /* GAME.BIN */
 
 void func_001B2D00(void);
-#ifdef NON_MATCHING   /* an argument register is set one slot later */
 /* Once a frame: the lines' timers and fades. */
 void func_001B2D00(void) {
     TextLine *l;
@@ -529,7 +525,6 @@ void func_001B2D00(void) {
         }
     }
 }
-#endif
 
 #define SJIS_LEAD(c) (((c) >= 0x80 && (c) < 0xA0) || ((c) >= 0xE0 && (c) < 0x100))
 
@@ -584,7 +579,7 @@ s32 func_001B2EA0(u8 *s) {
 #endif
 
 extern u32 D_00216980[];    /* colours for <c n> */
-extern u32 D_0021699C;      /* default colour */
+extern u32 D_0021699C[];      /* default colour */
 void func_001B43C0(u8 *s);
 
 #ifdef NON_MATCHING   /* first draft */
@@ -618,7 +613,7 @@ void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
     func_001B4300(size);
     func_001B4370(0);
     a = (alpha & 0xFF) << 24;
-    func_001B4380(a | (D_0021699C & 0xFFFFFF));
+    func_001B4380(a | (D_0021699C[0] & 0xFFFFFF));
     func_001B4320(x, y);
     done = 0;
     half = size / 2;

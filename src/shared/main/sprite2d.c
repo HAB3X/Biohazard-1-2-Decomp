@@ -111,7 +111,6 @@ extern u64 D_00213520[];    /* full-screen packet */
 extern s32 flHeight;
 extern s32 flWidth;
 
-#ifdef NON_MATCHING   /* load order of the offsets */
 /* Clear the screen to a colour: mode 0 with Z test, 1 without. */
 s32 func_001A0170(u8 mode, u32 c) {
     switch (mode) {
@@ -127,12 +126,11 @@ s32 func_001A0170(u8 mode, u32 c) {
     D_00213520[8] = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16)) |
                     ((u64)1 << 32);
     D_00213520[10] = (flPs2State.offsetX << 4) | ((u64)(flPs2State.offsetY << 4) << 16);
-    D_00213520[14] = flPs2State.test[0];
     D_00213520[12] = ((flPs2State.offsetX + flWidth) << 4) | ((u64)((flPs2State.offsetY + flHeight) << 4) << 16);
+    D_00213520[14] = flPs2State.test[0];
     flPS2psAddQueue((u32 *)D_00213520);
     return 0;
 }
-#endif
 
 /* A textured rectangle (the current texture) in 640x448 screen coordinates. */
 typedef struct {

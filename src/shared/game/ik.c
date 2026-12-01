@@ -32,11 +32,10 @@ void func_005A5380(IkChain *ik, u8 *bone, f32 *parent);
     flmatSetTrans(p[0], p[1], p[2], m);                                             \
     flmatCopy(out, m)
 
-void func_005A5740(IkChain *ik, s32 mode, u8 *b0, u8 *b1, u8 *b2, f32 *scale, f32 angle, f32 x,
-                   f32 y, f32 z);
+/* (angle goes in f12 wherever it is listed; listed third, callers load it first, as the original does) */
+void func_005A5740(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale, f32 x, f32 y, f32 z);
 #ifdef NON_MATCHING   /* first draft */
-void func_005A5740(IkChain *ik, s32 mode, u8 *b0, u8 *b1, u8 *b2, f32 *scale, f32 angle, f32 x,
-                   f32 y, f32 z) {
+void func_005A5740(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale, f32 x, f32 y, f32 z) {
     f32 m[16];
     f32 r[16];
     f32 w0[16];
@@ -113,7 +112,6 @@ extern f32 D_00239E00;
 extern f32 D_00239E04;
 
 void func_005A5FC0(DrawObjFull *obj);
-#ifdef NON_MATCHING   /* first draft */
 void func_005A5FC0(DrawObjFull *obj) {
     u8 *bones;
 
@@ -121,15 +119,11 @@ void func_005A5FC0(DrawObjFull *obj) {
         return;
     }
     bones = (u8 *)obj->model + 0x820;
-    if (*(s32 *)bones == 0 || bones == NULL) {
-        return;
+    if (*(s32 *)bones != 0 && bones != NULL) {
+        func_005A5740((IkChain *)((u8 *)obj + 0x560), 2, D_00239E00, *(u8 **)(bones + 0x1C), *(u8 **)(bones + 0x20), *(u8 **)(bones + 0x24), obj->unkB4, 1.0f, 0.0f, 0.0f);
+        func_005A5740((IkChain *)((u8 *)obj + 0x620), 2, D_00239E04, *(u8 **)(bones + 0x10), *(u8 **)(bones + 0x14), *(u8 **)(bones + 0x18), obj->unkB4, -1.0f, 0.0f, 0.0f);
     }
-    func_005A5740((IkChain *)((u8 *)obj + 0x560), 2, *(u8 **)(bones + 0x1C), *(u8 **)(bones + 0x20),
-                  *(u8 **)(bones + 0x24), obj->unkB4, D_00239E00, 1.0f, 0.0f, 0.0f);
-    func_005A5740((IkChain *)((u8 *)obj + 0x620), 2, *(u8 **)(bones + 0x10), *(u8 **)(bones + 0x14),
-                  *(u8 **)(bones + 0x18), obj->unkB4, D_00239E04, -1.0f, 0.0f, 0.0f);
 }
-#endif
 
 void func_00346B30(DrawObjFull *o);
 void flmatGetTrans(f32 *out, const f32 *m);
@@ -300,12 +294,11 @@ extern Vec3 D_006D7550;         /* (1, 1, 1) */
 
 /* A bone's world matrix from its parent's (whose scale px, py, pz it takes back out): its own
    scale (0x104, also into scale for its children), turn (0x40) and place (0x70). */
-#ifdef NON_MATCHING   /* stack slot order of the four matrices; trailing nop */
 void func_005A5140(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py, f32 pz) {
-    f32 m50[16];
-    f32 m90[16];
-    f32 mD0[16];
     f32 m110[16];
+    f32 mD0[16];
+    f32 m90[16];
+    f32 m50[16];
 
     flmatInit(m110);
     scale[0] = *(f32 *)(bone + 0x104);
@@ -324,7 +317,6 @@ void func_005A5140(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py, f32 pz) {
     Mtx_Mul(m50, m90, mD0);
     Mtx_Mul((f32 *)bone, m50, parent);
 }
-#endif
 
 /* The chain's middle bone: posed with its first (func_005A5380). */
 void func_005A5370(IkChain *ik, u8 *bone, f32 *parent) {

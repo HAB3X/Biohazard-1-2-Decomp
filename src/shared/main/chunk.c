@@ -584,12 +584,11 @@ static ChunkFile *GetFileHeadAHI(void *p) {
     return p;
 }
 
-#ifdef NON_MATCHING   /* registers */
 /* The first chunk of this type. */
 // src: MH1-SYM 0x00190240
 Chunk *GetDataHeadAHI(ChunkFile *f, s32 type) {
-    u32 n = GetFileHeadAHI(f)->count;
     u32 i;
+    u32 n = GetFileHeadAHI(f)->count;
 
     f = (ChunkFile *)f->first;
     for (i = 0; i < n; i++) {
@@ -600,15 +599,13 @@ Chunk *GetDataHeadAHI(ChunkFile *f, s32 type) {
     }
     return NULL;
 }
-#endif
 
-#ifdef NON_MATCHING   /* registers */
 /* The n-th chunk that isn't a type 0 one. */
 // src: MH1-SYM 0x001902B0
 Chunk *GetModelDataHeadAHI(ChunkFile *f, u32 n) {
     u32 k = 0;
-    u32 count = GetFileHeadAHI(f)->count;
     u32 i;
+    u32 count = GetFileHeadAHI(f)->count;
 
     if (n < count) {
         f = (ChunkFile *)f->first;
@@ -624,7 +621,6 @@ Chunk *GetModelDataHeadAHI(ChunkFile *f, u32 n) {
     }
     return NULL;
 }
-#endif
 
 /* Bone n's data. */
 // src: MH1 0x00190340

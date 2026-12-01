@@ -394,7 +394,7 @@ extern char D_002380E0[];   /* "DATA\\ROM\\MODEL\\ST_HIT\\r%03d\\w%s" */
 extern char D_00238100[];   /* "w%s" */
 extern char D_00238110[];   /* "DATA\\ROM\\MODEL\\ST_HIT\\r%03d\\g%s" */
 extern char D_00238130[];   /* "g%s" */
-extern u8 *D_003065FC;          /* (Options) */
+extern u8 *D_003065FC[];          /* (Options) */
 void func_005E4E00(u8 *walls);
 void func_005E4F30(u8 *ground);
 
@@ -405,7 +405,7 @@ s32 load_paired_data_files(u8 room, u8 a, u8 b) {
     char id[0x100];
     char name[0x100];
     s32 r = 0;
-    u8 *buf = D_003065FC;
+    u8 *buf = D_003065FC[0];
     u32 off = 0;
     s32 n;
 

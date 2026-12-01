@@ -97,8 +97,8 @@ typedef struct {
 
 extern NpcModelInfo D_006E2490[];
 extern s32 D_006E2480[];
-extern s32 D_006E7C30;
-extern f32 **D_006E7C50;
+extern s32 D_006E7C30[];
+extern f32 **D_006E7C50[];
 extern s32 D_0023AE88;
 extern u8 D_00341EB0[];
 extern u8 D_003F3090[][0x1468];     /* the NPC models */
@@ -159,8 +159,8 @@ Npc *func_00651810(u16 model) {
     n->unkE4[1] = 0;
     n->unkE4[0] = 0;
     n->unkF0 = 1.0f;
-    n->unk1A8 = D_006E7C30;
-    m = *D_006E7C50;
+    n->unk1A8 = D_006E7C30[0];
+    m = *D_006E7C50[0];
     n->unk1AC[0] = m[0];
     n->unk1AC[1] = m[1];
     n->unk1B4[0] = m[2];
@@ -169,7 +169,7 @@ Npc *func_00651810(u16 model) {
     n->unk1BC[1] = n->unk1AC[1];
     n->unk1C4[0] = n->unk1B4[0];
     n->unk1C4[1] = n->unk1B4[1];
-    n->unkCB8 = (s32)*D_006E7C50;
+    n->unkCB8 = (s32)*D_006E7C50[0];
     n->unkAB0 = D_0023AE88;
     n->unk1D8 = D_006E2480[info->unk4];
     n->unk1DC = n->unkAEC;
@@ -606,14 +606,13 @@ void func_00651340(void) {
 
 /* Script op: the NPCs of model args[0] hold item args[1] (if they carry it). */
 s32 func_0065C020(u32 *args);
-#ifdef NON_MATCHING   /* registers */
 s32 func_0065C020(u32 *args) {
     s8 model = *(s8 *)&args[0];
-    s16 id = *(s16 *)&args[1];
-    NpcRecord *r;
     s32 i;
     s32 k;
     u8 s;
+    s16 id = *(s16 *)&args[1];
+    NpcRecord *r;
 
     if (model < 0 || id < 0) {
         return 0;
@@ -631,7 +630,6 @@ s32 func_0065C020(u32 *args) {
     }
     return 0;
 }
-#endif
 
 /* The (first unplaced) NPC record of a model: its hp (if >= 0) and its flags (top bits: 0x80000000
    clear, 0x40000000 set, 0x20000000 assign the low byte); flags2 follows flags 0x10 and 0x40. */
@@ -736,20 +734,18 @@ s32 func_00652540(u16 model, s8 scenario, f32 *pos, u16 heading) {
 #endif
 
 /* The NPC of a model is no longer placed. */
-s32 func_006527B0(u16 model);
-#ifdef NON_MATCHING   /* first draft */
-s32 func_006527B0(u16 model) {
+s32 func_006527B0(u32 model);
+s32 func_006527B0(u32 model) {
     u8 i;
 
     for (i = 0; i < 0x40; i++) {
         if (model == D_003614F0[i].model) {
             D_003614F0[i].flags &= ~1;
-            return 0;
+            break;
         }
     }
     return 0;
 }
-#endif
 
 void flCompact(void);
 void func_001D50F0(u8 slot, u8 model, u8 a);
@@ -900,20 +896,15 @@ extern DrawObjFull *D_0023BDF4;     /* the things */
 /* Whether player p will do: 2 not (gone, hidden or down: 0xBA0 & 0x1E0), 1 the NPC is held
    (0xBA0 & 0x80000), 0 yes. */
 s32 func_005F3C30(Npc *n, DrawObjFull *p);
-#ifdef NON_MATCHING   /* nop left in the visible test's delay slot and a second 'return 2' */
 s32 func_005F3C30(Npc *n, DrawObjFull *p) {
-    if (p->active) {
-        if (p->visible) {
-            if (n->unkBA0 & 0x80000) {
-                return 1;
-            }
-            return (p->unkBA0 & 0x1E0) ? 2 : 0;
+    if (p->active && p->visible) {
+        if (n->unkBA0 & 0x80000) {
+            return 1;
         }
-        return 2;
+        return (p->unkBA0 & 0x1E0) ? 2 : 0;
     }
     return 2;
 }
-#endif
 f32 func_00634380(Npc *n, f32 *pos);
 
 /* Finds what the NPC looks for (0xFCD's way, 0xFF6) into 0x1024: 0 the player numbered, 1 the
