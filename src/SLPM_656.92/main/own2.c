@@ -1,0 +1,46 @@
+/* File 2's own functions (no File 1 twin), first drafted with m2c, matching. Names and types are placeholders until
+   someone works out what they do. */
+#include "common.h"
+
+extern s32 * D_00313890[];
+extern s32 * D_00313894[];
+extern s32 * D_00313898[];
+extern s32 D_00324580[];
+extern s32 D_0032C580[];
+extern s32 D_00334580[];
+s32 func_001B0FB0();
+s32 func_001B10C0();
+s32 func_001B1A60();
+s32 func_001B1BD0();
+s32 func_001C6C80(s32);
+s32 func_001C6CB0(s32);
+s32 func_001C7230(s32, s32, s32);
+
+void func_001B1DF0(void);
+void func_001C69D0(void);
+s32 func_001C6DC0(void *arg0);
+
+void func_001B1DF0(void) {
+    func_001B1A60();
+    func_001B1BD0();
+    func_001B0FB0();
+    func_001B10C0();
+}
+
+void func_001C69D0(void) {
+    D_00313890[0] = D_00324580;
+    D_00313894[0] = D_0032C580;
+    D_00313898[0] = D_00334580;
+}
+
+s32 func_001C6DC0(void *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = *(s32 *)((u8 *)arg0 + 0xEC);
+    if (func_001C7230(temp_s0, 0x2030, *(s32 *)((u8 *)arg0 + 0x20)) < 0) {
+        return -1;
+    }
+    func_001C6C80(temp_s0 + 0x10);
+    func_001C6CB0(temp_s0 + 0x30);
+    return 0;
+}
