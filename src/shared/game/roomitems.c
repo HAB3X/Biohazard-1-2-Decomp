@@ -52,11 +52,10 @@ s8 func_00583D60(s16 id);
 
 /* A free item slot (not 0), set up for item id at place. */
 ItemSlot *func_00561720(s8 a, s16 place, s16 id);
-#ifdef NON_MATCHING   /* first draft */
 ItemSlot *func_00561720(s8 a, s16 place, s16 id) {
+    s32 i;
     ItemSlot *found = NULL;
     ItemSlot *e;
-    s8 i;
 
     if (D_0023BE5C >= 0xFF) {
         return NULL;
@@ -79,7 +78,6 @@ ItemSlot *func_00561720(s8 a, s16 place, s16 id) {
     }
     return found;
 }
-#endif
 
 extern char D_00709810[];   /* "%s/item%03d%02d.tbl" */
 extern char D_00709830[];   /* "data/rom/scene/item_set" */
@@ -293,12 +291,11 @@ typedef struct {
     f32 unk18[3];       /* 0x18 */
 } ItemSpot;
 
-#ifdef NON_MATCHING   /* first draft */
 s32 func_00561F90(s32 *p) {
+    s32 i;
     s32 n = p[1];
     ItemSpot *s = (ItemSpot *)(p + 2);
     ItemSlot *e;
-    s32 i;
     s32 k;
 
     if (p[0] != 3 || n == 0) {
@@ -308,17 +305,13 @@ s32 func_00561F90(s32 *p) {
         for (k = 0, e = D_003967D0; k < 0x100; k++, e++) {
             if (e->active != 0 && e->place == s->place) {
                 e->unk1 = s->unk0;
-                e->pos[0] = s->pos[0];
-                e->pos[1] = s->pos[1];
-                e->pos[2] = s->pos[2];
+                *(Vec3 *)e->pos = *(Vec3 *)s->pos;
                 e->unk14 = s->unk10;
                 e->unk16 = s->unk12;
                 e->unk2C = s->unk14;
                 e->unk2D = s->unk15;
                 e->unk2E = s->unk16;
-                e->unk30[0] = s->unk18[0];
-                e->unk30[1] = s->unk18[1];
-                e->unk30[2] = s->unk18[2];
+                *(Vec3 *)e->unk30 = *(Vec3 *)s->unk18;
                 e->flags |= 1;
                 e->type = func_00583D60(e->unk6);
                 break;
@@ -327,7 +320,6 @@ s32 func_00561F90(s32 *p) {
     }
     return 1;
 }
-#endif
 
 s32 func_005620C0(s32 *p) {
     s32 n = p[0];

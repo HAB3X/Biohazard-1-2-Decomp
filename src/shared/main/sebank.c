@@ -807,12 +807,11 @@ s32 rpc_call_sync_3arg(u8 *data, u8 *work, u32 slot) {
     return r;
 }
 
-#ifdef NON_MATCHING   /* first draft */
 s32 func_001AC4C0(u8 *data, u8 *work, u32 slot) {
     u8 *snd;
+    s8 *src;
     SeInfo *dst;
     SeInfo *d0;
-    u8 *src;
     s32 i;
     s32 n;
     s32 r;
@@ -821,8 +820,9 @@ s32 func_001AC4C0(u8 *data, u8 *work, u32 slot) {
         return -1;
     }
     snd = D_003065DC[0];
-    d0 = dst = D_00295C50[slot];
-    src = snd + *(s32 *)(snd + 0x20) + 0x10;
+    d0 = D_00295C50[slot];
+    dst = d0;
+    src = (s8 *)(snd + *(s32 *)(snd + 0x20) + 0x10);
     memset(dst, 0, sizeof(D_00295C50[0]));
     for (i = 0; i < 0x80 && (u32)i < (*(u32 *)(snd + 0x24) - 0x10) >> 4; i++) {
         dst->b0 = src[0];
@@ -851,7 +851,6 @@ s32 func_001AC4C0(u8 *data, u8 *work, u32 slot) {
     func_001A7280(1);
     return 0;
 }
-#endif
 
 /* The bank's table and its first piece's waves: {.., 0x18 table offset, 0x1C size, 0x20 info
    offset, 0x24 info size} with the table and the waves after a 0x40-byte header. */

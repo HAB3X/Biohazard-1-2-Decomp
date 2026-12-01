@@ -425,11 +425,11 @@ extern s8 D_0023BE14;                   /* characters in the game */
 extern DrawObjFull D_00476DD0[];
 
 s32 func_0065BA30(u32 *args);
-#ifdef NON_MATCHING   /* first draft: registers/order differ */
 /* 0x39: puts effect args[1] on character args[0] */
 s32 func_0065BA30(u32 *args) {
     s16 n = *(s16 *)&args[0];
     s16 id = *(s16 *)&args[1];
+    s16 c = *(s16 *)&args[2];
     ItemSlot *e;
     DrawObjFull *obj;
     s32 i;
@@ -437,35 +437,33 @@ s32 func_0065BA30(u32 *args) {
     if (n < 0 || id < 0) {
         return 0;
     }
-    e = func_005626B0(n, id, *(s16 *)&args[2]);
+    e = func_005626B0(n, id, c);
     if (e == NULL) {
         return 0;
     }
-    if (n >= D_0023BE14) {
-        return 0;
-    }
-    obj = &D_00476DD0[n];
-    if (obj->active == 0) {
-        return 0;
-    }
-    if (id >= 400 && id < 421) {
-        for (i = 0; i < 0x20; i++) {
-            if (obj->unkC88[i] == 0) {
-                obj->unkC88[i] = e->index;
-                break;
-            }
+    if (n < D_0023BE14) {
+        obj = &D_00476DD0[n];
+        if (obj->active == 0) {
+            return 0;
         }
-    } else {
-        for (i = 0; i < 4; i++) {
-            if (obj->unkC84[i] == 0) {
-                obj->unkC84[i] = e->index;
-                break;
+        if (id >= 400 && id < 421) {
+            for (i = 0; i < 0x20; i++) {
+                if (obj->unkC88[i] == 0) {
+                    obj->unkC88[i] = e->index;
+                    return 0;
+                }
+            }
+        } else {
+            for (i = 0; i < 4; i++) {
+                if (obj->unkC84[i] == 0) {
+                    obj->unkC84[i] = e->index;
+                    return 0;
+                }
             }
         }
     }
     return 0;
 }
-#endif
 
 s32 func_0065BB60(u32 *args);
 /* 0x3A: puts effect args[1] on the character of kind args[0] */
@@ -715,15 +713,21 @@ s32 func_0065F2F0(u32 *args) {
 
 /* if event flag args[0] is set and its D_0048ADD0 bit clear, is args[1] */
 s32 func_0065F910(u32 *args);
-#ifdef NON_MATCHING   /* and operand order in the flag tests */
+/* Is event flag n set in flags? (The word is read into a local first: that is the original's
+   operand order.) */
+static inline u32 FlagTest(u32 *flags, u32 n) {
+    u32 w = flags[n >> 5];
+    return w & (1 << (n & 0x1F));
+}
+
 s32 func_0065F910(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
 
     D_0048BE70.unk78[CUR]++;
     if (v != 0) {
-        if ((D_0048AD90[n >> 5] & (1 << (n & 0x1F)))) {
-            if ((D_0048ADD0[n >> 5] & (1 << (n & 0x1F)))) {
+        if (FlagTest(D_0048AD90, n)) {
+            if (FlagTest(D_0048ADD0, n)) {
                 func_0065AAF0();
                 return 2;
             }
@@ -732,14 +736,13 @@ s32 func_0065F910(u32 *args) {
             return 2;
         }
     } else {
-        if ((D_0048AD90[n >> 5] & (1 << (n & 0x1F))) && !(D_0048ADD0[n >> 5] & (1 << (n & 0x1F)))) {
+        if (FlagTest(D_0048AD90, n) && !FlagTest(D_0048ADD0, n)) {
             func_0065AAF0();
             return 2;
         }
     }
     return 0;
 }
-#endif
 
 /* if D_0048BF60.unkBA compares with (byte) args[0] by (byte) args[1]: ==, !=, >=, <=, >, < */
 s32 func_0065FB30(u32 *args) {
@@ -793,7 +796,7 @@ void func_006ABD70(u8 a, u8 b, s32 c, s32 d);
    the item's holder (unkB99) ... */
 #ifdef NON_MATCHING   /* the item holder's number is masked late */
 u8 func_005BF590(s32 kind) {
-    u8 n;
+    u32 n;
     u8 r = 0;
 
     switch (kind) {
@@ -806,11 +809,10 @@ u8 func_005BF590(s32 kind) {
         if (n == 0) {
             return 0;
         }
-        if (*(u8 *)&(D_00476DD0 - 1)[n].unkB99 != 0) {
-            r = 1;
-        } else {
+        if ((u8)(D_00476DD0 - 1)[(u8)n].unkB99 == 0) {
             return 0;
         }
+        r = 1;
         break;
     case 2:
         r = D_00476DD0[D_0048BF60.unk1D].unkB98;
@@ -820,7 +822,7 @@ u8 func_005BF590(s32 kind) {
         if (n == 0) {
             r = D_00476DD0[D_0048BF60.unk1D].unkB98;
         } else {
-            r = (D_00476DD0 - 1)[n].unkB98;
+            r = (D_00476DD0 - 1)[(u8)n].unkB98;
         }
         break;
     }
@@ -1736,8 +1738,8 @@ s32 func_00662BB0(u32 *args) {
     s32 n = 0;
     u8 has = 0;
     s32 count = args[1];
-    u16 id = args[0];
     s32 who = -1;
+    u16 id = args[0];
     DrawObjFull *p;
     s32 i;
     s32 k;
@@ -1748,37 +1750,37 @@ s32 func_00662BB0(u32 *args) {
     if (count == 0) {
         return 0;
     }
-    if (id < 0x12C || id >= 0x12F) {
-        return 0;
-    }
-    for (i = 0, p = D_00476DD0; i < *(s32 *)&D_0023BE14; i++, p++) {
-        if (p->active != 0 && p->unkB98 == 7) {
-            who = i;
-            for (k = 0; k < 0x20; k++) {
-                if ((slot = p->unkC88[k]) != 0) {
-                    it = D_003967D0[slot].unk6;
-                    if (it == 0x19D) {
-                        has = 1;
-                    } else if (id == it) {
-                        n++;
+    if (id >= 0x12C && id < 0x12F) {
+        for (i = 0, p = D_00476DD0; i < *(s32 *)&D_0023BE14; i++, p++) {
+            if (p->active != 0 && p->unkB98 == 7) {
+                who = i;
+                for (k = 0; k < 0x20; k++) {
+                    if ((slot = p->unkC88[k]) != 0) {
+                        it = D_003967D0[slot].unk6;
+                        if (it == 0x19D) {
+                            has = 1;
+                        } else if (id == it) {
+                            n++;
+                        }
                     }
                 }
+                break;
             }
-            break;
         }
-    }
-    if (who < 0 || has == 0 || n >= 3) {
-        return 0;
-    }
-    if (count + n >= 4) {
-        count = 3 - n;
-    }
-    for (k = 0; k < count; k++) {
-        e = func_005626B0(who, id, 1);
-        if (e == NULL) {
+        if (who < 0 || has == 0 || n >= 3) {
             return 0;
         }
-        func_005C1AC0(p, e->index);
+        if (count + n >= 4) {
+            count = 3 - n;
+        }
+        for (k = 0; k < count; k++) {
+            e = func_005626B0(who, id, 1);
+            if (e == NULL) {
+                return 0;
+            }
+            func_005C1AC0(p, e->index);
+        }
+        return 0;
     }
     return 0;
 }

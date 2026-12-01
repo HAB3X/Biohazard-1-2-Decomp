@@ -330,7 +330,6 @@ void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);
 /* A point of o's: the offset va from bone a, vb from bone b, or halfway between them (moved by
    o's last step); o's position with neither (0xFF). */
 void func_006BCAA0(DrawObjFull *o, f32 *out, u8 a, u8 b, f32 *va, f32 *vb);
-#ifdef NON_MATCHING   /* two address adds take their operands the other way round */
 void func_006BCAA0(DrawObjFull *o, f32 *out, u8 a, u8 b, f32 *va, f32 *vb) {
     Vec3 pa;
     Vec3 pb;
@@ -343,16 +342,16 @@ void func_006BCAA0(DrawObjFull *o, f32 *out, u8 a, u8 b, f32 *va, f32 *vb) {
         return;
     }
     if (a != 0xFF) {
-        flvecApplyMat33(&pa, (Vec3 *)va, (Mat44 *)((FlBone **)((Slot1468 *)o->model)->unk820)[a]);
-        func_003404F0(&pa, &pa, (Vec3 *)((FlBone **)((Slot1468 *)o->model)->unk820)[a]->world[3]);
+        flvecApplyMat33(&pa, (Vec3 *)va, (Mat44 *)*(FlBone **)((s32)o->model + (a << 2) + 0x820));
+        func_003404F0(&pa, &pa, (Vec3 *)(*(FlBone **)((a << 2) + (s32)o->model + 0x820))->world[3]);
         if (b == 0xFF) {
             *(Vec3 *)out = *&pa;
             return;
         }
     }
     if (b != 0xFF) {
-        flvecApplyMat33(&pb, (Vec3 *)vb, (Mat44 *)((FlBone **)((Slot1468 *)o->model)->unk820)[b]);
-        func_003404F0(&pb, &pb, (Vec3 *)((FlBone **)((Slot1468 *)o->model)->unk820)[b]->world[3]);
+        flvecApplyMat33(&pb, (Vec3 *)vb, (Mat44 *)*(FlBone **)((s32)o->model + (b << 2) + 0x820));
+        func_003404F0(&pb, &pb, (Vec3 *)(*(FlBone **)((b << 2) + (s32)o->model + 0x820))->world[3]);
         if (a == 0xFF) {
             *(Vec3 *)out = *&pb;
             return;
@@ -364,7 +363,6 @@ void func_006BCAA0(DrawObjFull *o, f32 *out, u8 a, u8 b, f32 *va, f32 *vb) {
     func_00340560(&d, (Vec3 *)o->unk38, (Vec3 *)o->unk44);
     func_003404F0((Vec3 *)out, (Vec3 *)out, &d);
 }
-#endif
 
 /* A character's blob shadow, as its shadow def says: kind 0 under one point between two bones,
    kind 1 stretched between two such points. */
@@ -994,7 +992,6 @@ void func_006BE5C0(void) {
 }
 
 void func_006BE3B0(DrawObjFull *o);
-#ifdef NON_MATCHING   /* the missing-def return's branch layout */
 void func_006BE3B0(DrawObjFull *o) {
     f32 p[4];
     f32 a[4];
@@ -1008,25 +1005,26 @@ void func_006BE3B0(DrawObjFull *o) {
         if (d == NULL) {
             return;
         }
-        if (d->kind == 0) {
-            func_006BCAA0(o, p, d->b0, d->b1, d->v0, d->v1);
-            o->unk19C = p[0];
-            o->unk1A0 = p[2];
-            o->unk1A4 = 0;
-            o->unk1A6 = 0;
-        } else if (d->kind == 1) {
-            func_006BCAA0(o, a, d->b0, d->b1, d->v0, d->v1);
-            func_006BCAA0(o, b, d->b2, d->b3, d->v2, d->v3);
-            o->unk19C = 0.5f * (a[0] + b[0]);
-            o->unk1A0 = 0.5f * (a[2] + b[2]);
-            dx = a[0] - o->unk19C;
-            dz = a[2] - o->unk1A0;
-            o->unk1A4 = func_00341860(dx * dx + dz * dz);
-            o->unk1A6 = func_00346C50(a, b);
-        }
+    } else {
+        return;
+    }
+    if (d->kind == 0) {
+        func_006BCAA0(o, p, d->b0, d->b1, d->v0, d->v1);
+        o->unk19C = p[0];
+        o->unk1A0 = p[2];
+        o->unk1A4 = 0;
+        o->unk1A6 = 0;
+    } else if (d->kind == 1) {
+        func_006BCAA0(o, a, d->b0, d->b1, d->v0, d->v1);
+        func_006BCAA0(o, b, d->b2, d->b3, d->v2, d->v3);
+        o->unk19C = 0.5f * (a[0] + b[0]);
+        o->unk1A0 = 0.5f * (a[2] + b[2]);
+        dx = a[0] - o->unk19C;
+        dz = a[2] - o->unk1A0;
+        o->unk1A4 = func_00341860(dx * dx + dz * dz);
+        o->unk1A6 = func_00346C50(a, b);
     }
 }
-#endif
 f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
 void func_001B1460(void *fn, void *a, void *b);
 

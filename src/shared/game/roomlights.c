@@ -103,7 +103,6 @@ void func_0067FEB0(u8 n) {
 /* Copies the room's light sets from f (version 2), takes three more bytes after them, and sets
    the first. */
 void func_00680090(LightFile *f);
-#ifdef NON_MATCHING   /* the n == 0 exit's layout and registers */
 void func_00680090(LightFile *f) {
     s32 version;
     s32 i;
@@ -112,23 +111,25 @@ void func_00680090(LightFile *f) {
     LightSet *l;
     u32 w;
 
+    off = (s32 *)f;
     version = f->version;
     n = f->n;
     l = D_003ACD80;
-    off = f->offs;
-    memset(D_003ACD80, 0, sizeof(D_003ACD80));
+    off += 2;
+    memset(l, 0, sizeof(D_003ACD80));
     if (version == 2) {
         if (n == 0) {
             return;
         }
-        for (i = 0; i < n; i++, off++, l++) {
-            memcpy(l, (u8 *)f + *off, sizeof(LightSet));
-        }
-        memcpy(&w, (u8 *)off + n * sizeof(LightSet), 4);
-        D_0030627E[0] = w;
-        D_0030627C[0] = w >> 16;
-        D_0030627D[0] = w >> 8;
-        func_0067FEB0(0);
+    } else {
+        return;
     }
+    for (i = 0; i < n; i++, off++, l++) {
+        memcpy(l, (u8 *)f + *off, sizeof(LightSet));
+    }
+    memcpy(&w, (u8 *)off + n * sizeof(LightSet), 4);
+    D_0030627E[0] = w;
+    D_0030627C[0] = w >> 16;
+    D_0030627D[0] = w >> 8;
+    func_0067FEB0(0);
 }
-#endif

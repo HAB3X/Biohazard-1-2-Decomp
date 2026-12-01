@@ -199,7 +199,7 @@ void func_00540340(TitleWork *w) {
     }
 }
 
-void func_00540C40(TitleWork *w) {
+static void func_00540C40(TitleWork *w) {
     w->sub = 0;
     w->step = 0;
     w->unk3 = 0;
@@ -249,37 +249,35 @@ void func_005415E0(s32 tex, Sprite2D *s) {
     }
 }
 
-extern u8 D_00558070, D_00558071, D_00558072, D_00558073;
-extern Sprite2D D_00558080[13];     /* the menu pictures (0: the logo) */
-extern Sprite2D D_00558094;
-extern Sprite2D D_005580A8;
-extern Sprite2D D_005580BC;
+extern u8 D_00558070[];
+extern u8 D_00558071;
+extern u8 D_00558072;
+extern u8 D_00558073[];
+extern Sprite2D D_00558080[14];     /* the menu pictures (0: the logo; 13: "PRESS START") */
 
-#ifdef NON_MATCHING   /* struct copies differ */
+/* Draws picture tex with sprite src (copied into s) in the given colour. (Copying from a table
+   entry that isn't 16-byte aligned makes MW copy word by word, as the original does.) */
+static inline void DrawPicAt(s32 tex, Sprite2D *s, Sprite2D *src, u32 color) {
+    *s = *src;
+    s->color = color;
+    func_005415E0(tex, s);
+}
+
 /* The title pictures: the logo (0), or the three title parts (1). */
 void func_00541680(TitleWork *w, s32 which) {
     Sprite2D s;
 
     switch (which) {
     case 0:
-        s = D_00558080[0];
-        s.color = 0xFFFFFFFF;
-        func_005415E0(w->tex[D_00558070], &s);
+        DrawPicAt(w->tex[D_00558070[0]], &s, &D_00558080[0], 0xFFFFFFFF);
         break;
     case 1:
-        s = D_00558094;
-        s.color = 0xFF555555;
-        func_005415E0(w->tex[D_00558071], &s);
-        s = D_005580A8;
-        s.color = 0xFFCCCCCC;
-        func_005415E0(w->tex[D_00558072], &s);
-        s = D_005580BC;
-        s.color = 0xFFFFFFFF;
-        func_005415E0(w->tex[D_00558073], &s);
+        DrawPicAt(w->tex[D_00558070[1]], &s, &D_00558080[1], 0xFF555555);
+        DrawPicAt(w->tex[D_00558070[2]], &s, &D_00558080[2], 0xFFCCCCCC);
+        DrawPicAt(w->tex[D_00558070[3]], &s, &D_00558080[3], 0xFFFFFFFF);
         break;
     }
 }
-#endif
 
 /* Sub 0: the splash, 160 frames (start skips to the last 20). */
 void func_00540E30(TitleWork *w) {
@@ -341,11 +339,10 @@ void func_00540CD0(TitleWork *w) {
     w->unk6 = 1;
 }
 
-extern u8 D_0055807D;
+extern u8 D_0055807D[];
 extern Sprite2D D_00558184;     /* "PRESS START" */
 extern f32 D_00239CB0;          /* pi * 2 (gp) */
 
-#ifdef NON_MATCHING   /* the original copies the sprite word by word (its data is in this file) */
 /* "PRESS START", pulsing. */
 void func_00540D00(TitleWork *w) {
     Sprite2D s;
@@ -353,11 +350,9 @@ void func_00540D00(TitleWork *w) {
 
     w->unk60 = (w->unk60 + 0x300) & 0x7FFF;
     a = 255.0f * func_00191B60(D_00239CB0 * (f32)(u32)(u16)w->unk60 / 65536.0f);
-    s = D_00558184;
-    s.color = (a << 24) | 0xFFFFFF;
-    func_005415E0(w->tex[D_0055807D], &s);
+    a = (a << 24) | 0xFFFFFF;
+    DrawPicAt(w->tex[D_0055807D[0]], &s, &D_00558080[13], a);   /* D_00558184 */
 }
-#endif
 
 /* Stops the movie: wait 10 frames for it, 1 if none is running. */
 void func_005411F0(TitleWork *w) {
@@ -452,13 +447,12 @@ void func_00540F30(TitleWork *w) {
     }
 }
 
-void func_001ADA60(s32 stream, s32 a, const char *name, s32 b);   /* play an ADX file */
+void func_001ADA60(s32 stream, s32 a, s32 name, s32 b);   /* play an ADX file */
 void func_001ADC30(s32 stream);                                     /* stop an ADX stream */
 void func_0034AFB0(s32 which);  /* SUBMAIN: an attract movie */
 extern char D_0055FC70[];       /* "demo/battle.adx" */
 extern char D_0055FC80[];       /* "demo/hint.adx" */
 
-#ifdef NON_MATCHING   /* argument order of the ADX calls, registers in step 3 */
 /* Sub 1: attract mode, the two demo movies in turn (each with its own sound). */
 void func_005412A0(TitleWork *w) {
     switch (w->step) {
@@ -470,9 +464,9 @@ void func_005412A0(TitleWork *w) {
             w->unk8 = 0x96;
             func_0034AFB0(w->demo);
             if (w->demo == 0) {
-                func_001ADA60(1, 0, D_0055FC70, 0);
+                func_001ADA60(1, 0, (s32)D_0055FC70, 0);
             } else {
-                func_001ADA60(1, 0, D_0055FC80, 0);
+                func_001ADA60(1, 0, (s32)D_0055FC80, 0);
             }
         }
         w->demo ^= 1;
@@ -546,7 +540,6 @@ void func_005412A0(TitleWork *w) {
         break;
     }
 }
-#endif
 
 /* --- state 1: the main menu --- */
 
@@ -726,20 +719,20 @@ void func_005403E0(TitleWork *w) {
 }
 
 
-#ifdef NON_MATCHING   /* first draft: two loop counters in the original */
 /* The menu pictures: the frame opens, flashes, the entries appear; then the highlight. */
 void func_00541800(TitleWork *w) {
     s32 i;
+    s32 j;
 
     switch (w->step) {
     case 0:
         for (i = 0; i < 10; i++) {
-            w->visible[i] = 0;
             w->itemTex[i] = 0;
+            w->visible[i] = 0;
         }
-        for (i = 3; i < 10; i++) {
-            w->itemTex[i] = w->tex[(&D_00558070)[i]];
-            w->items[i] = D_00558080[i];
+        for (j = 3, i = 3; i < 10; i++, j++) {
+            w->itemTex[i] = w->tex[D_00558070[j]];
+            w->items[i] = D_00558080[j];
             if (i == 3) {
                 w->items[i].color = -1;
                 w->visible[i] = 1;
@@ -769,7 +762,9 @@ void func_00541800(TitleWork *w) {
         }
         break;
     case 2: {
-        s32 a = (u8)(w->items[2].color >> 24) - 0x10;
+        s32 a = (w->items[2].color >> 24) & 0xFF;
+
+        a -= 0x10;
 
         if (a <= 0) {
             w->visible[2] = 0;
@@ -845,7 +840,6 @@ void func_00541800(TitleWork *w) {
         }
     }
 }
-#endif
 
 void func_001B4300(s32 size);
 void func_001B4320(s32 x, s32 y);
@@ -868,7 +862,7 @@ void func_00540940(TitleWork *w, s32 first, s32 n) {
     func_001B4340(-2);
     func_001B4300(0x1C);
     func_001B4370(0);
-    for (i = first, y = 0x11E; i < first + n; i++, y += 0x18) {
+    for (y = 0x11E, i = first; i < first + n; y += 0x18, i++) {
         strcpy((char *)buf, func_001C0240(i));
         x = (0x280 - strlen((char *)buf) * 14) / 2;
         if (i == w->unkC + first) {
@@ -1043,7 +1037,6 @@ void func_00541FB0(TitleWork *w) {
     }
 }
 
-#ifdef NON_MATCHING   /* first draft: struct copies */
 /* The sub-menu's pictures: its frame and two entries (the second one depends on D_00301D7F). */
 void func_00541CB0(TitleWork *w) {
     s32 i;
@@ -1052,19 +1045,19 @@ void func_00541CB0(TitleWork *w) {
     switch (w->step) {
     case 0:
         for (i = 0; i < 13; i++) {
-            w->visible[i] = 0;
             w->itemTex[i] = 0;
+            w->visible[i] = 0;
         }
-        w->itemTex[3] = w->tex[D_00558073];
+        w->itemTex[3] = w->tex[D_00558073[0]];
         w->items[3] = D_00558080[3];
         w->items[3].color = -1;
         w->visible[3] = 1;
-        w->itemTex[4] = w->tex[(&D_00558070)[10]];
+        w->itemTex[4] = w->tex[(&D_00558070[0])[10]];
         w->items[4] = D_00558080[10];
         w->items[4].color = 0xFF555555;
         w->visible[4] = 1;
         k = (D_00301D7F[0] & 1) ? 11 : 12;
-        w->itemTex[5] = w->tex[(&D_00558070)[k]];
+        w->itemTex[5] = w->tex[(&D_00558070[0])[k]];
         w->items[5] = D_00558080[k];
         w->items[5].color = 0xFF555555;
         w->visible[5] = 1;
@@ -1101,7 +1094,6 @@ void func_00541CB0(TitleWork *w) {
         }
     }
 }
-#endif
 
 
 /* --- the player select screen (select.tex) --- */
@@ -1917,20 +1909,21 @@ void func_00543A40(SelectWork *s) {
     }
 }
 
-#ifdef NON_MATCHING   /* first draft from m2c */
+#ifdef NON_MATCHING   /* matches once func_00543A40 is static (it keeps s in a0 across the call); its other caller func_00544620 is still asm */
 /* Back from the item list to the wheel. */
 void func_00544390(SelectWork *s) {
     s32 i;
+    UiElem *e;
 
     func_00543A40(s);
-    for (i = 0; i < 0x3B; i++) {
-        s->elems[36 + i].visible = 1;
+    for (e = &s->elems[36], i = 0; i < 0x3B; i++, e++) {
+        e->visible = 1;
     }
-    for (i = 62; i < 99; i++) {
-        s->elems[i].visible = 0;
+    for (e = &s->elems[62], i = 62; i < 99; i++, e++) {
+        e->visible = 0;
     }
-    for (i = 35; i < 62; i++) {
-        s->elems[i].visible = 1;
+    for (e = &s->elems[35], i = 35; i < 62; i++, e++) {
+        e->visible = 1;
     }
     s->elems[36].visible = 0;
     s->elems[37].visible = 0;
@@ -2820,15 +2813,14 @@ void func_00544FA0(UiElem *e, s32 n) {
 
 extern s32 D_00558B28;
 
-#ifdef NON_MATCHING   /* first draft from m2c */
 /* Puts the characters' portraits on the wheel, the chosen one in the middle. */
 void func_00545290(TitleWork *w, SelectWork *s) {
     UiElem *e;
     UiDef *d;
     s32 i;
     s32 t;
-    s32 n;
     s32 end = 0x11;
+    s32 n;
     s32 k;
 
     if (s->extraCount != 0) {
@@ -2859,7 +2851,6 @@ void func_00545290(TitleWork *w, SelectWork *s) {
     }
     s->elems[146].page = D_005589C0[18].page;
 }
-#endif
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* The character wheel at rest, the first character in front. */

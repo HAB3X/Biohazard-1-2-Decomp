@@ -276,9 +276,8 @@ void func_00678E60(Thing *t, s32 motion, s8 mode) {
 
 /* func_00678E60 from frame start, with fewer special blends. */
 void func_00679280(Thing *t, s32 motion, s8 mode, f32 start);
-#ifdef NON_MATCHING   /* the original loads 10.0f again for the second blend (ours reuses it) */
 void func_00679280(Thing *t, s32 motion, s8 mode, f32 start) {
-    f32 blend = 10.0f * (f32)(u32)D_0023BF7C;
+    f32 blend = 10.0f * (f32)D_0023BF7C;
     s16 cur = t->unk520;
 
     if (cur != motion) {
@@ -301,7 +300,6 @@ void func_00679280(Thing *t, s32 motion, s8 mode, f32 start) {
         func_0055C030(t, 1.0f);
     }
 }
-#endif
 
 /* func_00678E60 without blending. */
 void func_00679370(Thing *t, s32 motion, s8 mode) {

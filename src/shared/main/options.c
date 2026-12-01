@@ -123,40 +123,29 @@ extern void *D_0029B0A8[4];      /* work areas */
 extern void *D_0029B0B8[3];      /* ADXT handles */
 extern s32 D_00216570[];         /* volume (0-127) to ADX attenuation, x10 */
 
-#ifdef NON_MATCHING   /* register allocation/order differs */
 s32 func_001AD350(s32 n, s32 vol) {
-    AdxStream *s;
-    f32 f;
-
     vol &= 0x7F;
     ADXT_SetOutVol(D_0029B0B8[n], D_00216570[vol] / 10);
-    s = &D_0029B060[n];
-    s->target = vol;
-    if (vol < s->vol) {
-        s->vol = vol;
+    D_0029B060[n].target = vol;
+    if (vol < D_0029B060[n].vol) {
+        D_0029B060[n].vol = vol;
     }
-    f = vol;
-    if (!(s->fvol <= f)) {
-        s->fvol = f;
+    if (D_0029B060[n].fvol > vol) {
+        D_0029B060[n].fvol = vol;
     }
     return 0;
 }
-#endif
 
-#ifdef NON_MATCHING   /* MW hoists 127*f out of the loop; the original recomputes it */
 /* SE volume (0-7) */
 void func_001B6DA0(s32 vol) {
     f32 f = (f32)vol / 7.0f;
     s32 i;
 
     func_001AC160(-1, (s32)(256.0f * f));
-    i = 1;
-    do {
-        func_001AD350(i, (s32)(127.0f * f));
-        i++;
-    } while (i < 3);
+    for (i = 1; i < 3; i++) {
+        func_001AD350(i, (s32)(127.0f * ((f32)vol / 7.0f)));
+    }
 }
-#endif
 
 /* BGM volume (0-7) */
 void func_001B6E30(s32 vol) {

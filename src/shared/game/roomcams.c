@@ -226,10 +226,12 @@ void flvecNormalize(f32 *v);
 
 /* Works out end which of c: its four corners (on the ground), and from them the edges. */
 void func_0058FDB0(RoomCam *c, s32 which);
-#ifdef NON_MATCHING   /* registers and frame size */
+#pragma push
+#pragma optimization_level 4
 void func_0058FDB0(RoomCam *c, s32 which) {
-    f32 p[4][3];
+    f32 *q;
     f32 n[4];
+    f32 p[4][3];
 
     if (which == 0) {
         p[0][0] = c->unk28[D_006D6CD0[c->unkF0 & 3][0]][0];
@@ -254,16 +256,17 @@ void func_0058FDB0(RoomCam *c, s32 which) {
     p[1][1] = 0.0f;
     p[2][1] = 0.0f;
     p[3][1] = 0.0f;
-    *(Vec3 *)c->ends[which][0] = *(Vec3 *)p[0];
-    *(Vec3 *)c->ends[which][1] = *(Vec3 *)p[3];
+    *(Vec3 *)((u8 *)c->ends + which * 24) = *(Vec3 *)p[0];
+    *(Vec3 *)((u8 *)c->ends + which * 24 + 12) = *(Vec3 *)p[3];
     func_00341140(p[0], p[1], p[2], n);
-    func_00340410(c->dirs[which * 2], p[1], n);
+    q = p[2];
+    func_00340410(c->dirs[which * 2], q, n);
     flvecNormalize(c->dirs[which * 2]);
-    func_00341140(p[2], p[3], p[0], n);
+    func_00341140(q, p[3], p[0], n);
     func_00340410(c->dirs[which * 2 + 1], p[0], n);
     flvecNormalize(c->dirs[which * 2 + 1]);
 }
-#endif
+#pragma pop
 
 extern u8 D_0048AC10[];         /* (0x290-0x293: the camera's four switches) */
 f32 flvecInnerProduct(const f32 *a, const f32 *b);

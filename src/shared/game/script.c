@@ -60,10 +60,8 @@ void func_0065A370(void) {
 extern u8 D_0023AD18[];
 
 void func_0065A2B0(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_0065A2B0(void) {
     s32 i;
-    s8 k;
 
     D_0048BE70.wait[0] = 0;
     D_0048BE70.wait[4] = 0;
@@ -78,12 +76,11 @@ void func_0065A2B0(void) {
     D_0048BE70.unkCC = 0;
     D_0048BE70.unkD0 = 0;
     D_0048BE70.unkD4 = 0;
-    for (k = 7; k >= 0; k--) {
-        D_0048BE70.unkA8[k] = -1;
-        D_0048BE70.unkD8[k] = k;
+    for (i = 7; i >= 0; i--) {
+        D_0048BE70.unkA8[i] = -1;
+        D_0048BE70.unkD8[i] = i;
     }
 }
-#endif
 
 /* The scene's tables from the script: header entries 8-11 (lists ending with 0xFF; 10 and 11 start
    with an enemy type each) and 14-15 (lists ending with 0xFFFF). */
@@ -183,7 +180,7 @@ void func_0065A770(s8 t) {
     D_0048BE70.unk78[(u8)t] = 0;
     for (;;) {
         insn = *D_0048BE70.pc[(u8)t];
-        if (!(D_0048BE70.wait[(u8)t] == 0)) {
+        if (!((D_0048BE70.wait[(u8)t] != 0) ^ 1)) {
             D_0048BE70.wait[(u8)t]--;
             return;
         }
@@ -191,7 +188,9 @@ void func_0065A770(s8 t) {
         r = D_006E3870[op](D_0048BE70.pc[(u8)t] + 1);
         if (r == 2) {
             insn = *D_0048BE70.pc[(u8)t];
-        } else if (op == 0xA || op == 0xD) {
+        } else if (op == 0xA) {
+            return;
+        } else if (op == 0xD) {
             return;
         }
         if (r == 0) {

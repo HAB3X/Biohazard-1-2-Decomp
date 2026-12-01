@@ -145,7 +145,6 @@ RecordNode *func_0034B950(void) {
 
 /* Makes room in the log by dropping the oldest entries of the lowest levels (up to 9). */
 s32 func_0034BAC0(void);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_0034BAC0(void) {
     RecordNode *n;
     RecordNode *next;
@@ -158,12 +157,12 @@ s32 func_0034BAC0(void) {
     }
     n = D_0023BD38;
     while (n != NULL) {
-        if (D_0023BD2C >= n->level) {
+        if ((u8)n->level <= D_0023BD2C) {
             next = n->next;
-            n = next;
             if (func_0034B9F0(n) == 0) {
                 return 0;
             }
+            n = next;
         } else {
             n = n->next;
         }
@@ -171,7 +170,6 @@ s32 func_0034BAC0(void) {
     D_0023BD2C++;
     return 1;
 }
-#endif
 
 /* Logs event id now. */
 void func_0034B720(u16 id);
@@ -181,7 +179,7 @@ void func_0034B720(u16 id) {
     u32 t;
 
     for (;;) {
-        if (D_0023BD30 != 0) {
+        if (!((D_0023BD30 != 0) ^ 1)) {
             n = func_0034B950();
             if (n != NULL) {
                 n->used = 1;
@@ -194,7 +192,7 @@ void func_0034B720(u16 id) {
                 n->id = id;
                 n->level = 9;
             }
-            return;
+            break;
         }
         if (D_0023BD2C >= 9 || func_0034BAC0() == 0) {
             return;

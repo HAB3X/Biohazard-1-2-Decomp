@@ -353,7 +353,7 @@ void func_006895F0(Thing *t) {
     case 1:
         if (D_006FB508[row][0] == 4) {
             t->unkBA4 = 2;
-            for (j = 1, i = 0; j < 5; j++, i++) {
+            for (i = 0, j = 1; i < 4; i++, j++) {
                 t->unkBB6[i] = D_006FB4E0[1][row][j];
             }
         } else {

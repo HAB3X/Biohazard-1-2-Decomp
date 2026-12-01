@@ -34,7 +34,6 @@ void func_005AEDB0(DrawObjFull *p);
 
 /* Us (or, online, a player of this machine). */
 void func_006391E0(DrawObjFull *p);
-#ifdef NON_MATCHING   /* first draft */
 void func_006391E0(DrawObjFull *p) {
     p->unk1E2 = D_00306590.unk1C;
     p->visible = 1;
@@ -55,6 +54,10 @@ void func_006391E0(DrawObjFull *p) {
     case 4:
         p->unkBA4 |= 4;
         return;
+    case 1:
+    case 2:
+    case 3:
+    case 5:
     default:
         if (p->unk54F == 0x28) {
             p->unkBA4 |= 4;
@@ -95,7 +98,6 @@ void func_006391E0(DrawObjFull *p) {
         return;
     }
 }
-#endif
 
 /* The others. */
 void func_00639400(DrawObjFull *p);
@@ -222,7 +224,6 @@ void func_00639650(DrawObjFull *p) {
 
 /* The players when a room starts, then what goes with them. */
 void func_00639800(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_00639800(void) {
     DrawObjFull *p;
     Thing *t;
@@ -249,15 +250,12 @@ void func_00639800(void) {
     p = &D_00476DD0[D_0048BF60.unk1D];
     for (t = D_0023BDF4; t != NULL; t = t->next) {
         if (t->active != 0 && t->visible != 0) {
-            u8 *seen = (u8 *)p + 0xFB0;
-
-            if (seen[t->kind] != 0xFF) {
-                seen[t->kind]++;
+            if (*(u8 *)((s32)p + t->kind + 0xFB0) != 0xFF) {
+                (*(u8 *)((s32)p + t->kind + 0xFB0))++;
             }
         }
     }
 }
-#endif
 
 extern s16 D_0023BF0C;
 void func_00822290(void);

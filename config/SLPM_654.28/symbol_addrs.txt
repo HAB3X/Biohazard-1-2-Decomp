@@ -102,6 +102,7 @@ sceSifSyncIop = 0x0011C998; // type:func
 sceSifLoadStartModuleBuffer = 0x0011C270; // type:func
 sceDmaGetChan = 0x00103118; // type:func
 D_01000000 = 0x01000000; // type:u8 size:0x1000000
+D_01000008 = 0x01000008; // DRIVE.DAT entries (sys.c func_001AA830)
 // identified by behaviour and position in the Sony libraries (not by signature yet)
 sceCdInit = 0x001010A8; // type:func
 sceCdMmode = 0x00101CF0; // type:func

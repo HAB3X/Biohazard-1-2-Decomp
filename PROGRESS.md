@@ -7,20 +7,20 @@ kept as original code by design.
 <!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,491 | 6,857 (47.3%) | 7,634 |
-| File 2 | 15,466 | 5,929 (38.3%) | 9,537 |
+| File 1 | 14,491 | 6,897 (47.6%) | 7,594 |
+| File 2 | 15,466 | 5,945 (38.4%) | 9,521 |
 
 ### By part of the program
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 4,139 / 5,358 (77.2%) | 1,219 | 3,485 / 5,461 (63.8%) | 1,976 |
-| game | gameplay: enemies, items, scenarios | 781 / 4,414 (17.7%) | 3,633 | 646 / 5,098 (12.7%) | 4,452 |
+| main | engine, sound, video, system libraries | 4,144 / 5,358 (77.3%) | 1,214 | 3,488 / 5,461 (63.9%) | 1,973 |
+| game | gameplay: enemies, items, scenarios | 804 / 4,414 (18.2%) | 3,610 | 655 / 5,098 (12.8%) | 4,443 |
 | netwk | online lobby and networking | 1,017 / 2,381 (42.7%) | 1,364 | 924 / 2,391 (38.6%) | 1,467 |
 | nethttp | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
-| single | offline mode | 95 / 329 (28.9%) | 234 | 65 / 347 (18.7%) | 282 |
-| submain | helper code | 80 / 190 (42.1%) | 110 | 55 / 191 (28.8%) | 136 |
-| demo | title and demo screens | 42 / 172 (24.4%) | 130 | 51 / 312 (16.3%) | 261 |
+| single | offline mode | 100 / 329 (30.4%) | 229 | 67 / 347 (19.3%) | 280 |
+| submain | helper code | 81 / 190 (42.6%) | 109 | 56 / 191 (29.3%) | 135 |
+| demo | title and demo screens | 48 / 172 (27.9%) | 124 | 52 / 312 (16.7%) | 260 |
 | netaq | network extras | 20 / 68 (29.4%) | 48 | 20 / 72 (27.8%) | 52 |
 | DNAS | online disc check | original code | — | original code | — |
 
@@ -28,7 +28,7 @@ kept as original code by design.
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|
-| Capcom game code | 3,135 / 9,171 (34.2%) | 6,036 | 2,727 / 10,045 (27.1%) | 7,318 |
+| Capcom game code | 3,175 / 9,171 (34.6%) | 5,996 | 2,743 / 10,045 (27.3%) | 7,302 |
 | CRI ADX and Sofdec | 2,426 / 2,892 (83.9%) | 466 | 1,974 / 2,898 (68.1%) | 924 |
 | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
 | Sony runtime libraries | 583 / 814 (71.6%) | 231 | 494 / 818 (60.4%) | 324 |

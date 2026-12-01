@@ -843,17 +843,16 @@ extern s8 D_0023B980[8];        /* per character: rounds below which to reload w
 /* Ammunition for the weapon in slot w when it isn't full: the fullest other weapon of its kind
    (func_00583880 12) with more in it, else the fullest box that loads it (1 or 0x16); 0 none. */
 u8 func_00836490(DrawObjFull *obj, u8 w);
-#ifdef NON_MATCHING   /* registers differ (the two best slots, the slot pointer/entry) */
 u8 func_00836490(DrawObjFull *obj, u8 w) {
     u8 slots[8];
-    s32 n;
-    s32 i;
     s16 have;
-    s16 boxes = 0;
-    s16 most = 0;
-    u8 box = 0;
+    s32 i;
     u8 gun = 0;
+    u8 box = 0;
     s8 k;
+    s16 most = 0;
+    s32 n;
+    s16 boxes = 0;
 
     k = func_00584800(w);
     if (k == 0 || !(D_006E5940[k].flags & 0x10)) {
@@ -865,9 +864,10 @@ u8 func_00836490(DrawObjFull *obj, u8 w) {
     }
     n = func_00836BD0(obj, slots);
     for (i = 0; i < n; i++) {
+        ItemSlot *e;
         u8 *p = &slots[i];
         if (*p != 0 && *p != w) {
-            ItemSlot *e = &D_003967D0[*p];
+            e = &D_003967D0[*p];
             if (e != NULL && e->active != 0) {
                 s16 c = func_00583880(w, *p);
                 if (c == 12 && have < e->unk24 && most < e->unk24) {
@@ -889,7 +889,6 @@ u8 func_00836490(DrawObjFull *obj, u8 w) {
     }
     return gun;
 }
-#endif
 typedef struct {
     u16 id;             /* 0xFFFF ends */
     u8 min;             /* rounds in it, min-max */
@@ -966,14 +965,13 @@ u8 func_00836150(DrawObjFull *obj, u8 slot) {
 /* With its enemy out of D_0083A1F0's range: the best (func_00836150) of the partner's other
    weapons that can be loaded (func_00836490) into *item, 1; else 0. */
 s32 func_008356E0(DrawObjFull *obj, u8 *item);
-#ifdef NON_MATCHING   /* registers differ (rank/best/loop counters) */
 s32 func_008356E0(DrawObjFull *obj, u8 *item) {
-    u8 slots[8];
-    f32 dist = 10000;
     u8 rank = 0xFF;
-    s32 n;
+    u8 slots[8];
     s32 i;
+    s32 n;
     u8 best = 0;
+    f32 dist = 10000;
     u8 c;
 
     if ((u8)obj->unk106E != 0xFF) {
@@ -995,7 +993,7 @@ s32 func_008356E0(DrawObjFull *obj, u8 *item) {
         if (*p != 0 && *p != obj->unkC7C) {
             u8 w = func_00836490(obj, *p);
             if (w != 0) {
-                if ((u8)obj->unk106E != 0xFF && D_0023B980[obj->unkB98] < D_003967D0[*p].unk24) {
+                if ((u8)obj->unk106E != 0xFF && D_003967D0[*p].unk24 > D_0023B980[obj->unkB98]) {
                     continue;
                 }
                 {
@@ -1014,7 +1012,6 @@ s32 func_008356E0(DrawObjFull *obj, u8 *item) {
     }
     return 0;
 }
-#endif
 
 s16 func_008363A0(DrawObjFull *obj, u8 slot);
 
@@ -1948,7 +1945,7 @@ void func_0082BB30(DrawObjFull *obj, s32 how) {
             if (d < 0x8001) {
                 obj->ctrl.cur |= 8;
             }
-            if (!(d < 0x8001)) {
+            if (d > 0x8000) {
                 obj->ctrl.cur |= 4;
             }
         } else {
@@ -1996,7 +1993,7 @@ void func_0082BB30(DrawObjFull *obj, s32 how) {
             if (d < 0x8001) {
                 obj->ctrl.cur |= 8;
             }
-            if (!(d < 0x8001)) {
+            if (d > 0x8000) {
                 obj->ctrl.cur |= 4;
             }
         }
@@ -2638,7 +2635,6 @@ s32 func_00828340(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 de
 }
 #endif
 
-#ifdef NON_MATCHING   /* the original's frame is 0x20 bigger (more spill slots); registers */
 s8 func_00827FC0(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist) {
     s32 nb2 = -1;
@@ -2697,17 +2693,16 @@ s8 func_00827FC0(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32
         } else {
             *nb = to;
         }
-        *(F3 *)pa = *(F3 *)pl[*na].pos;
-        *(F3 *)pb = *(F3 *)pl[*nb].pos;
+        *(F3 *)pa = *(F3 *)((SglPlace *)((*na << 6) + (s32)pl))->pos;
+        *(F3 *)pb = *(F3 *)((SglPlace *)((*nb << 6) + (s32)pl))->pos;
     } else {
         *na = from;
         *nb = from;
-        *(F3 *)pa = *(F3 *)pl[*na].pos;
-        *(F3 *)pb = *(F3 *)pl[*nb].pos;
+        *(F3 *)pa = *(F3 *)((SglPlace *)((*na << 6) + (s32)pl))->pos;
+        *(F3 *)pb = *(F3 *)((SglPlace *)((*nb << 6) + (s32)pl))->pos;
     }
     return r;
 }
-#endif
 
 s32 func_008288F0(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
                   f32 *dist);
@@ -2764,7 +2759,6 @@ s32 func_008288F0(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 de
 #endif
 
 /* Search 1 for the way from `from` to `to`: the first route step, then func_008288F0 on. */
-#ifdef NON_MATCHING   /* the original's frame is 0x20 bigger (more spill slots); registers */
 s8 func_00828570(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist) {
     s32 nb2 = -1;
@@ -2823,19 +2817,24 @@ s8 func_00828570(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32
         } else {
             *nb = to;
         }
-        *(F3 *)pa = *(F3 *)pl[*na].pos;
-        *(F3 *)pb = *(F3 *)pl[*nb].pos;
+        *(F3 *)pa = *(F3 *)((SglPlace *)((*na << 6) + (s32)pl))->pos;
+        *(F3 *)pb = *(F3 *)((SglPlace *)((*nb << 6) + (s32)pl))->pos;
     } else {
         *na = from;
         *nb = from;
-        *(F3 *)pa = *(F3 *)pl[*na].pos;
-        *(F3 *)pb = *(F3 *)pl[*nb].pos;
+        *(F3 *)pa = *(F3 *)((SglPlace *)((*na << 6) + (s32)pl))->pos;
+        *(F3 *)pb = *(F3 *)((SglPlace *)((*nb << 6) + (s32)pl))->pos;
     }
     return r;
 }
-#endif
 
 extern u16 D_0048AFB0[][6];
+
+/* Bit b of w. (Through an inline the test stays a branch, as in the original, instead of
+   folding into a set-if.) */
+static inline s32 BitOf(u16 w, s32 b) {
+    return w & (1 << b);
+}
 s32 func_0082A090(DrawObjFull *obj, s32 n, s32 id);
 
 /* Switch n of room id if it concerns the partner (kind 1: by who), else -1. */
@@ -2939,7 +2938,6 @@ Zone *func_00829FA0(DrawObjFull *obj, Zone **zones, s32 n, s32 sw) {
 }
 
 /* Whether switch n of room id lets the partner through. */
-#ifdef NON_MATCHING   /* if (bit) return 0; return 1; folds into sltu/xori */
 s32 func_008291D0(DrawObjFull *obj, s32 n, s32 id) {
     SglSwitch *sw = D_0084E2B0[id].sw + n;
 
@@ -2949,10 +2947,10 @@ s32 func_008291D0(DrawObjFull *obj, s32 n, s32 id) {
         if (func_0082A090(obj, n, id) == -1) {
             return 0;
         }
-        if (D_0048AFB0[id][0] & (1 << sw->id)) {
+        if (BitOf(D_0048AFB0[id][0], sw->id)) {
             return 0;
         }
-        return 1;
+        break;
     case 1:
     case 6:
     case 13:
@@ -3022,7 +3020,6 @@ s32 func_008291D0(DrawObjFull *obj, s32 n, s32 id) {
     }
     return 1;
 }
-#endif
 
 /* Whether the partner may go from place `from` to `to` (-1: just whether it may leave `from`)
    in room id: the way's kind, its conditions, and the place's switch. */

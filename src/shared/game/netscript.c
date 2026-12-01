@@ -314,26 +314,28 @@ void func_00540450(s32 id, s32 on);
 /* Script op online: flag args[1] set (args[2]) as args[0] says: 0 an event flag (told as ours),
    1 a per-player flag, 2 an event flag (told as the scene's). */
 s32 func_006CD950(u32 *args);
-#ifdef NON_MATCHING   /* the case tests */
 s32 func_006CD950(u32 *args) {
     s32 kind = args[0];
-    u8 on = args[2];
     s32 n = args[1];
+    s32 on = (u8)args[2];
 
-    if (kind == 2) {
-        func_00540450(n, on);
-    } else if (kind == 1) {
-        if (on == 0) {
+    switch (kind) {
+    case 0:
+        func_005403E0(n, on);
+        break;
+    case 1:
+        if ((u8)on == 0) {
             func_006CD5E0(n);
         } else {
             func_006CD480(n);
         }
-    } else if (kind == 0) {
-        func_005403E0(n, on);
+        break;
+    case 2:
+        func_00540450(n, on);
+        break;
     }
     return 0;
 }
-#endif
 
 /* Script op: flag args[1] of the second event set on or off (args[2]), locally (args[0] 0) or
    told to the others too. */

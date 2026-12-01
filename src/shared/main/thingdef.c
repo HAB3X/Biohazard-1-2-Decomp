@@ -38,7 +38,12 @@ typedef struct {
 } RoomSound;            /* 0x3C */
 
 extern RoomSound D_003938F0[4];
-extern RoomSoundDef D_00394EA0[4];
+/* The sound work (pools.c's Work3941A0): the room's sound defs at 0xD00. */
+typedef struct {
+    u8 unk0[0xD00];
+    RoomSoundDef amb[4];    /* 0xD00 */
+} SoundWork;
+extern SoundWork D_003941A0;
 extern void *D_002170D0[];
 extern s32 D_00394F14[];    /* [0]: reverb depth (0: 0x300) */
 extern u8 D_00394F13[];     /* [0]: reverb delay */
@@ -46,7 +51,6 @@ extern u8 D_00394F18[];     /* [0]: reverb feedback */
 s32 flSndSetRev(u32 core, u32 mode, s32 depth, s32 delay, s32 feedback);
 
 s32 func_001B7D60(void);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_001B7D60(void) {
     RoomSound *s;
     RoomSoundDef *d;
@@ -55,7 +59,7 @@ s32 func_001B7D60(void) {
 
     for (i = 0; i < 4; i++) {
         s = &D_003938F0[i];
-        d = &D_00394EA0[i];
+        d = &D_003941A0.amb[i];
         s->active = 0;
         s->unk4[3] = 0;
         s->unk4[2] = 0;
@@ -69,9 +73,7 @@ s32 func_001B7D60(void) {
             s->def = d;
             s->fn = D_002170D0[s->kind];
             s->unk38 = d->unk1;
-            s->pos[0] = d->pos[0];
-            s->pos[1] = d->pos[1];
-            s->pos[2] = d->pos[2];
+            *(Vec3 *)s->pos = *(Vec3 *)d->pos;
             if (s->fn == NULL) {
                 for (;;) {
                 }
@@ -85,7 +87,6 @@ s32 func_001B7D60(void) {
     flSndSetRev(1, 4, depth, D_00394F13[0], D_00394F18[0]);
     return 0;
 }
-#endif
 
 /* Once a frame: the room's sounds. */
 void func_001B7F70(void) {

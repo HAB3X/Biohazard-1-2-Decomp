@@ -214,9 +214,10 @@ extern u32 D_0023BE14;          /* players */
 
 #ifdef NON_MATCHING   /* registers and the copy loop's shape differ */
 void func_00820A60(void) {
+    u32 n = D_0023BE14;
     u32 i;
 
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < n; i++) {
         D_0084E040.unk38[i] = 1;
     }
 }
@@ -329,7 +330,7 @@ typedef struct {
     u8 data[0x6C];
 } Msg;
 
-void func_00820940(s16 to, Msg *m, s32 kind, s32 a3);
+void func_00820940(s32 to, Msg *m, s32 kind, s32 a3);
 extern char D_0083B150[];
 extern char D_0083B188[];
 
@@ -654,38 +655,44 @@ extern char D_0083B0B8[];
 
 #ifdef NON_MATCHING   /* first draft */
 /* Sends a message: kind 0 to one receiver, 1 to everyone. */
-void func_00820940(s16 to, Msg *msg, s32 kind, s32 a3) {
+void func_00820940(s32 to, Msg *msg, s32 kind, s32 a3) {
     MsgRec r;
     MsgRec *p;
 
-    if (to <= 0 || to >= 10) {
+    if (to > 0) {
+        if (to >= 10) {
+            return;
+        }
+    } else {
         return;
     }
-    if (msg->len > 0xF0) {
-        func_001B2600(0xD, 5, 0xFFFF0000, D_0083B0B8);
-        return;
+    {
+        if (msg->len > 0xF0U) {
+            func_001B2600(0xD, 5, 0xFFFF0000, D_0083B0B8);
+        } else {
+        r.kind = a3;
+        p = &r;
+        r.len = msg->len;
+        r.time = D_0084E040.frames;
+        r.type = msg->type;
+        switch (kind) {
+        case 0:
+            p->to = to;
+            p->from = *(u16 *)&p->to;
+            p->flags = 0;
+            break;
+        case 1:
+            p->to = 7;
+            p->from = D_0048BF60.unk1D + 1;
+            p->flags = 0x80;
+            break;
+        }
+        memcpy(p->data, msg, p->len);
+        D_0084E040.unk24++;
+        D_0084E040.unk28 += p->len + 0x10;
+        func_00820860(p);
+        }
     }
-    r.kind = a3;
-    p = &r;
-    r.len = msg->len;
-    r.time = D_0084E040.frames;
-    r.type = msg->type;
-    switch (kind) {
-    case 0:
-        p->to = to;
-        p->from = p->to;
-        p->flags = 0;
-        break;
-    case 1:
-        p->to = 7;
-        p->from = D_0048BF60.unk1D + 1;
-        p->flags = 0x80;
-        break;
-    }
-    memcpy(p->data, msg, p->len);
-    D_0084E040.unk24++;
-    D_0084E040.unk28 += p->len + 0x10;
-    func_00820860(p);
 }
 #endif
 

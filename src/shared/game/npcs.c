@@ -205,12 +205,14 @@ s32 func_00583EA0(s16 id, s32 a);
 void *func_005813A0(u8 slot);
 s16 func_005C1240(void *o);
 
-void func_00635390(DrawObjFull *o, u8 slot);
-#ifdef NON_MATCHING   /* first draft */
-void func_00635390(DrawObjFull *o, u8 slot) {
+void func_00635390(DrawObjFull *o, s32 slot);
+void func_00635390(DrawObjFull *o, s32 slot) {
     s32 owner;
 
-    if (slot == 0 || func_00583EA0(*(s16 *)D_003967D2[slot], 1) == 0) {
+    if (slot == 0) {
+        return;
+    }
+    if (func_00583EA0(D_003967D2[(u8)slot][0], 1) == 0) {
         return;
     }
     o->unkC7C = slot;
@@ -223,7 +225,6 @@ void func_00635390(DrawObjFull *o, u8 slot) {
     func_005813A0(o->unkC7C);
     o->unkCA8 = func_005C1240(o);
 }
-#endif
 
 void func_005E91A0(Npc *n) {
     s16 i;
@@ -630,9 +631,10 @@ s32 func_0065C020(u32 *args) {
 
 /* The (first unplaced) NPC record of a model: its hp (if >= 0) and its flags (top bits: 0x80000000
    clear, 0x40000000 set, 0x20000000 assign the low byte); flags2 follows flags 0x10 and 0x40. */
-s32 func_00652610(u16 model, s16 hp, u32 flags);
-#ifdef NON_MATCHING   /* first draft */
-s32 func_00652610(u16 model, s16 hp, u32 flags) {
+s32 func_00652610(s32 model, s32 hp, u32 flags);
+#pragma push
+#pragma optimization_level 4
+s32 func_00652610(s32 model, s32 hp, u32 flags) {
     u8 i;
     NpcRecord *r;
 
@@ -645,7 +647,7 @@ s32 func_00652610(u16 model, s16 hp, u32 flags) {
             if (flags & 0x80000000) {
                 D_003614F0[i].flags &= ~(flags & 0xFFFFFFF);
             } else if (flags & 0x40000000) {
-                D_003614F0[i].flags |= flags;
+                D_003614F0[i].flags |= flags & 0xFFFFFFF;
             } else if (flags & 0x20000000) {
                 D_003614F0[i].flags = flags;
             }
@@ -661,12 +663,12 @@ s32 func_00652610(u16 model, s16 hp, u32 flags) {
             } else {
                 D_003614F0[i].flags2 &= ~0x20;
             }
-            return 0;
+            break;
         }
     }
     return 0;
 }
-#endif
+#pragma pop
 
 u16 func_001ADEF0(s32 n);
 
@@ -674,17 +676,19 @@ void func_00652360(void) {
 }
 
 /* The NPC of a model (in this variant) is placed at (x, y, z); its map mark shown. */
-s32 func_00652370(u16 model, s32 x, s32 y, s32 z);
-#ifdef NON_MATCHING   /* first draft */
-s32 func_00652370(u16 model, s32 x, s32 y, s32 z) {
+s32 func_00652370(s32 model, s32 x, s32 y, s32 z);
+#pragma push
+#pragma optimization_level 4
+s32 func_00652370(s32 model, s32 x, s32 y, s32 z) {
     u8 i;
-    NpcRecord *r;
     s32 ok;
+    NpcRecord *r;
 
     for (i = 0; i < 0x40; i++) {
         r = &D_003614F0[i];
         ok = 1;
-        if (r->only != 0 && r->only - 1 != (func_001ADEF0(2) & 3)) {
+        if (r->only != 0 && (s8)(s32)r->only - 1
+ != (func_001ADEF0(2) & 3)) {
             ok = 0;
         }
         if (model == r->model && ok) {
@@ -701,33 +705,34 @@ s32 func_00652370(u16 model, s32 x, s32 y, s32 z) {
             } else if (D_003614F0[i].mark != 0) {
                 func_0064F690(1, i);
             }
-            return 0;
+            break;
         }
     }
     return 0;
 }
-#endif
+#pragma pop
 
 /* Where an unplaced NPC of a model will be: its scenario, position and heading. */
-s32 func_00652540(u16 model, s8 scenario, f32 *pos, u16 heading);
+s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading);
 #ifdef NON_MATCHING   /* first draft */
-s32 func_00652540(u16 model, s8 scenario, f32 *pos, u16 heading) {
+#pragma push
+#pragma optimization_level 4
+s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading) {
     u8 i;
 
     for (i = 0; i < 0x40; i++) {
         if (model == D_003614F0[i].model && !(D_003614F0[i].flags & 1)) {
             D_003614F0[i].scenario = scenario;
-            D_003614F0[i].pos[0] = pos[0];
-            D_003614F0[i].pos[1] = pos[1];
-            D_003614F0[i].pos[2] = pos[2];
+            *(Vec3 *)D_003614F0[i].pos = *(Vec3 *)pos;
             D_003614F0[i].heading = heading;
             D_003614F0[i].state = 0;
             D_003614F0[i].unk28 = 0;
-            return 0;
+            break;
         }
     }
     return 0;
 }
+#pragma pop
 #endif
 
 /* The NPC of a model is no longer placed. */
@@ -892,8 +897,8 @@ void func_005F4BB0(Npc *n, s8 s) {
 extern DrawObjFull *D_0023BDF4;     /* the things */
 /* Whether player p will do: 2 not (gone, hidden or down: 0xBA0 & 0x1E0), 1 the NPC is held
    (0xBA0 & 0x80000), 0 yes. */
-s32 func_005F3C30(Npc *n, DrawObjFull *p);
-s32 func_005F3C30(Npc *n, DrawObjFull *p) {
+static s32 func_005F3C30(Npc *n, DrawObjFull *p);
+static s32 func_005F3C30(Npc *n, DrawObjFull *p) {
     if (p->active && p->visible) {
         if (n->unkBA0 & 0x80000) {
             return 1;
@@ -908,7 +913,6 @@ f32 func_00634380(Npc *n, f32 *pos);
    character, 2 the NPC of that model, 3 the thing of that kind, 4/5 the nearest/farthest player
    in its room (within 0xFD8), 6/7 NPCs and 8/9 things the same way, 10 its target. */
 void func_005F3C90(Npc *n);
-#ifdef NON_MATCHING   /* matches once func_005F3C30 is matching (static) C */
 void func_005F3C90(Npc *n) {
     DrawObjFull *best = NULL;
     s32 i;
@@ -1045,7 +1049,6 @@ void func_005F3C90(Npc *n) {
     }
     n->unk1024 = best;
 }
-#endif
 /* Queues a func_00652B50 request (0x1138, 0x1139). */
 void func_005F4BD0(Npc *n, u8 kind) {
     n->unk1138 = 1;

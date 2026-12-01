@@ -301,28 +301,29 @@ void func_001AF000(s32 cmd, u8 *data, s32 a, s32 size);
 
 /* Once a frame: the game over count-down (state in unkAA, timer unkAB). */
 void func_005D3010(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_005D3010(void) {
     u8 msg[6];
+    u8 *g;
 
     if (D_0023BB98 != 0) {
         return;
     }
+    g = (u8 *)&D_0048BF60;
     switch (FIELD(&D_0048BF60, s8, 0xAA)) {
     case 0:
-        if (FIELD(&D_0048BF60, s8, 0xA7) == 0) {
+        if (FIELD(g, s8, 0xA7) == 0) {
             break;
         }
-        FIELD(&D_0048BF60, s8, 0xAA)++;
+        FIELD(g, s8, 0xAA)++;
     case 1:
         func_001BA7A0(5);
         func_001AD680(0, 0, 0xA);
         func_001AD680(1, 0, 0xA);
-        FIELD(&D_0048BF60, s8, 0xAA)++;
-        FIELD(&D_0048BF60, s8, 0xAB) = 0x50;
+        FIELD(g, s8, 0xAA)++;
+        FIELD(g, s8, 0xAB) = 0x50;
         break;
     case 2:
-        if (--FIELD(&D_0048BF60, s8, 0xAB) <= 0) {
+        if (--FIELD(g, s8, 0xAB) <= 0) {
             FIELD(&D_0048BF60, s8, 0xA6) = 1;
             if (func_001AF510() == 1) {
                 msg[0] = 4;
@@ -339,4 +340,3 @@ void func_005D3010(void) {
         break;
     }
 }
-#endif

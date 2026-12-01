@@ -15,6 +15,7 @@ func_00826850  # try.py: 210 of 222 instructions differ (221 here)
 func_00826BD0  # try.py: 41 of 183 instructions differ
 func_00826EB0  # try.py: 22 of 129 instructions differ
 func_00827390  # try.py: 18 of 39 instructions differ
+func_008291D0  # try.py: 1 of 78 instructions differ
 func_0082A030  # link: undefined reference to `D_0023BD90'
 func_0082A090  # try.py: 5 of 74 instructions differ
 func_0082A2F0  # try.py: 29 of 73 instructions differ (76 here)

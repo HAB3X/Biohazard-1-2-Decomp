@@ -24,6 +24,8 @@ extern char D_00231AB0[];        /* "cdrom0:\IOP\MODULES\USBKB.IRX;1" */
 extern char D_00231AD0[];        /* "keybd=1" */
 extern ModuleEntry D_00216380[]; /* which modules of DRIVE.DAT to start, -1 terminated */
 
+extern DriveEntry D_01000008[]; /* DRIVE.DAT's entries once it is loaded at 0x01000000 */
+
 void func_0018D1F0(char *path, s32 argLen, char *args, s32 tries);
 void func_001BB420(void);
 
@@ -35,16 +37,14 @@ s32 func_001AA7D0(DriveDat *archive, s32 index, s32 argLen, char *args) {
     return result;
 }
 
-/* Not matching yet: the DRIVE.DAT fix-up loop builds its pointer with lui/ori, the original with
-   lui/addiu, and allocates registers differently (7 instructions). */
-#ifdef NON_MATCHING
 void func_001AA830(void) {
+    s32 fd, size, id;
+    DriveEntry *entry;
     sceSifDmaData dma;
-    s32 fd, size, id, n, i;
+    s32 i, n;
+    DriveDat *drive = (DriveDat *)PS2_RAM(0x01000000);
     u8 *iop;
     ModuleEntry *m;
-    DriveDat *drive = (DriveDat *)PS2_RAM(0x01000000);
-    DriveEntry *entry;
 
     sceSifInitRpc(0);
     sceSifInitIopHeap();
@@ -79,14 +79,18 @@ void func_001AA830(void) {
     while (sceSifDmaStat(id) >= 0) {
     }
     n = drive->count;
-    entry = drive->entry;
+    entry = D_01000008;
     for (i = 0; i < n; i++) {
         entry->offset += (s32)iop;
         entry++;
     }
     for (m = D_00216380; m->index != -1; m++) {
         if (m->index == 9) {
+#ifdef VERSION_F2
+            ADXPS2_SetupVoice(1, 2);   /* 1 stereo, 2 mono voices */
+#else
             ADXPS2_SetupVoice(2, 1);   /* 2 stereo, 1 mono voices */
+#endif
         }
         func_001AA7D0(drive, m->index, m->argLen, m->args);
     }
@@ -95,7 +99,6 @@ void func_001AA830(void) {
     func_0018D1F0(D_00231A90, 0, NULL, 0);
     func_0018D1F0(D_00231AB0, 0x10, D_00231AD0, 0);
 }
-#endif
 
 /* --- boot: system init (subsystem_init_build_table10_register, func_0019E9A0) --- */
 

@@ -686,21 +686,19 @@ s32 func_006623C0(u32 *args) {
     return 0;
 }
 
-void func_0064F390(u8 i, s8 v, u8 group);
+void func_0064F390(u8 i, s8 v);
 
 /* The enemy of group (its number sub in it): unk2E = v, told on. */
 void func_00578AA0(u8 group, u8 sub, s8 v);
-#ifdef NON_MATCHING   /* first draft */
 void func_00578AA0(u8 group, u8 sub, s8 v) {
-    EnemySlot *s = D_0071A030;
     s16 i;
+    EnemySlot *s = D_0071A030;
 
     for (i = 0; i < D_0048BF60.unkBE; i++, s++) {
         if (s->unk4 == group && s->unk2D == sub) {
             s->unk2E = v;
-            func_0064F390(i, v, group);
+            func_0064F390(i, v);
             return;
         }
     }
 }
-#endif

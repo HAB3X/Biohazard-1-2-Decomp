@@ -360,30 +360,29 @@ extern s16 D_0071956A[];        /* (1-based) a talk entry asked for */
 
 /* For our own player: unkA of the talk entry asked for (D_0071956A), else 0x63. */
 s32 func_00687130(DrawObjFull *p);
-#ifdef NON_MATCHING   /* the 0x63 returns (the first jumps past ld ra) and D_0071956A's sign-extension in its own block */
 s32 func_00687130(DrawObjFull *p) {
     TalkEntry *e;
     u8 me;
-    s16 n;
+    s32 n;
 
     if (p->type == 0) {
         me = D_0048BF60.unk1D;
         if (p->kind != me) {
             return 0x63;
         }
-        n = D_0071956A[0];
-        if (n == 0) {
-            return 0x63;
-        }
-        e = func_00685190(D_00476DD0[me].unkB98, n - 1, 1);
-        if (e == NULL) {
-            return 0x63;
-        }
-        return e->unkA;
+    } else {
+        return 0x63;
     }
-    return 0x63;
+    n = D_0071956A[0];
+    if (n == 0) {
+        return 0x63;
+    }
+    e = func_00685190(D_00476DD0[me].unkB98, (s16)n - 1, 1);
+    if (e == NULL) {
+        return 0x63;
+    }
+    return e->unkA;
 }
-#endif
 
 /* Replies (kind 6): the first p's character may give now; 1 if it is to talk. */
 s32 func_00686BB0(DrawObjFull *p);
@@ -506,10 +505,9 @@ s32 func_006862A0(DrawObjFull *p) {
 /* p answers o when o's last talk was to p (or to everyone): with one of the kind-4 entries
    o's talk lists as its replies. */
 s32 func_00686910(DrawObjFull *p, DrawObjFull *o);
-#ifdef NON_MATCHING   /* the original sets match with daddiu and tests it with one beqz to the end */
 s32 func_00686910(DrawObjFull *p, DrawObjFull *o) {
     s32 r;
-    s32 match;
+    u8 match;
     TalkEntry *f;
     s32 i;
     TalkEntry *e;
@@ -542,62 +540,61 @@ s32 func_00686910(DrawObjFull *p, DrawObjFull *o) {
             match = 1;
         }
     }
-    if (match == 0) {
-        return 0;
-    }
-    r = o->unkDB4;
-    if (r == 0) {
-        return 0;
-    }
-    if (p->type == 0) {
-        if (o->type == 0) {
-            f = func_00685190(o->unkB98, r - 1, 1);
-        } else {
-            f = func_00685190(8, r - 1, 1);
-        }
-    } else {
-        if (o->type == 0) {
-            f = func_00685190(o->unkB98, r - 1, 1);
-        } else {
+    if (match) {
+        r = o->unkDB4;
+        if (r == 0) {
             return 0;
         }
-    }
-    if (f == NULL) {
-        return 0;
-    }
-    for (i = 0; i < 4; i++) {
-        id = f->replies[i];
-        if (id == 0) {
-            continue;
-        }
         if (p->type == 0) {
-            e = func_00685190(p->unkB98, id & 0xFFFF, 0);
+            if (o->type == 0) {
+                f = func_00685190(o->unkB98, r - 1, 1);
+            } else {
+                f = func_00685190(8, r - 1, 1);
+            }
         } else {
-            e = func_00685190(8, id & 0xFFFF, 0);
+            if (o->type == 0) {
+                f = func_00685190(o->unkB98, r - 1, 1);
+            } else {
+                return 0;
+            }
         }
-        if (e != NULL && e->id >= 0 && e->kind == 4 && D_007194C0.unkC4[e->kind] == 0) {
-            func_00686F80(p, e);
+        if (f == NULL) {
+            return 0;
         }
-    }
-    if (D_007194C0.unkC4[4] != 0) {
-        D_007194C0.unkC4[7] = 0;
-        D_007194C0.unkC4[6] = 0;
-        D_007194C0.unkC4[5] = 0;
-        D_007194C0.unkC4[3] = 0;
-        D_007194C0.unkC4[2] = 0;
-        D_007194C0.unkC4[1] = 0;
-        D_007194C0.unkC4[0] = 0;
-        if (is_idle() == 1) {
-            o->unkDB4 = 0;
+        for (i = 0; i < 4; i++) {
+            id = f->replies[i];
+            if (id == 0) {
+                continue;
+            }
+            if (p->type == 0) {
+                e = func_00685190(p->unkB98, id & 0xFFFF, 0);
+            } else {
+                e = func_00685190(8, id & 0xFFFF, 0);
+            }
+            if (e != NULL && e->id >= 0 && e->kind == 4 && D_007194C0.unkC4[e->kind] == 0) {
+                func_00686F80(p, e);
+            }
         }
+        if (D_007194C0.unkC4[4] != 0) {
+            D_007194C0.unkC4[7] = 0;
+            D_007194C0.unkC4[6] = 0;
+            D_007194C0.unkC4[5] = 0;
+            D_007194C0.unkC4[3] = 0;
+            D_007194C0.unkC4[2] = 0;
+            D_007194C0.unkC4[1] = 0;
+            D_007194C0.unkC4[0] = 0;
+            if (is_idle() == 1) {
+                o->unkDB4 = 0;
+            }
+        }
+        func_006862A0(p);
+        if (p->unkDC0) {
+            p->unkDC0 = 2;
+        }
+        return p->unkDC0;
     }
-    func_006862A0(p);
-    if (p->unkDC0) {
-        p->unkDC0 = 2;
-    }
-    return p->unkDC0;
+    return 0;
 }
-#endif
 
 /* Whether p answers someone who talked to it: our player answers the last talker (others
    answer us); NPCs answer unkB8, then unkB4. */
