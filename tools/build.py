@@ -151,6 +151,26 @@ JT_PLACED = []
 DISCARDED = []
 
 
+def name_gnu_rodata(obj, rel, label):
+    """An ee-gcc object keeps its read-only data (switch jump tables, float and double constants) in one `.rodata`.
+    When a single function uses it, rename it `.rodata.<function>` so it is placed like a Metrowerks function's jump
+    tables (JUMP_TABLES): at the original's address. A no-op for objects without `.rodata`."""
+    if not any(n == ".rodata" and size for n, size in mwo_sections.sections(obj)):
+        return
+    users, cur = set(), None
+    for line in run([f"{CROSS}objdump", "-r", obj]).splitlines():
+        if m := re.match(r"RELOCATION RECORDS FOR \[\.text\.(\S+)\]:", line):
+            cur = m.group(1)
+        elif line.startswith("RELOCATION RECORDS FOR"):
+            cur = None
+        elif cur and re.search(r"\s\.rodata(?:[+-]0x[0-9a-f]+)?$", line):
+            users.add(cur)
+    if len(users) != 1:
+        sys.exit(f"[{label}] {rel}: its .rodata is used by {sorted(users) or 'no function'}; "
+                 "keep one function that uses read-only data per file")
+    run([f"{CROSS}objcopy", f"--rename-section=.rodata=.rodata.{users.pop()}", obj])
+
+
 def compile_sources(label, o, b):
     """Compile src/<ELF>/<target>/**.c and src/shared/<target>/**.c. Returns {name: (obj, section, size)} of the
     functions to link."""
@@ -207,6 +227,7 @@ def compile_sources(label, o, b):
         # sections after symbols, not C names (`__asm__("name")` labels, tools/both-games); a no-op once done, so an
         # object compiled by a run that stopped early still gets it
         mwo_sections.rename_to_symbols(obj)
+        name_gnu_rodata(obj, rel, label)
         weak = obj.with_suffix(".weak")
         unlinked = [n.split(".", 2)[2] for n, _ in mwo_sections.sections(obj)
                     if shared and n.startswith(".text.") and n.split(".", 2)[2] not in links]
@@ -238,6 +259,18 @@ def split_text(text_s):
     return parts[0], pieces
 
 
+def hi_lo_addresses(text):
+    """{symbol: address} from the %hi/%lo pairs' encoded immediates. File 2's asm names its twins of File 1's data
+    after File 1's addresses (tools/both-games), so a `D_<address>` name isn't always where the symbol is."""
+    hi, lo = {}, {}
+    for word, sym in re.findall(r"/\* [0-9A-F]+ [0-9A-F]{8} ([0-9A-F]{8}) \*/\s+lui\s+\$\w+, %hi\(([\w.]+)\)", text):
+        hi.setdefault(sym, int.from_bytes(bytes.fromhex(word), "little") & 0xFFFF)
+    for word, sym in re.findall(r"/\* [0-9A-F]+ [0-9A-F]{8} ([0-9A-F]{8}) \*/\s+\w+\s+[^\n]*%lo\(([\w.]+)\)", text):
+        imm = int.from_bytes(bytes.fromhex(word), "little") & 0xFFFF
+        lo.setdefault(sym, imm - 0x10000 if imm & 0x8000 else imm)
+    return {s: (h << 16) + lo[s] for s, h in hi.items() if s in lo}
+
+
 def splice(text_s, vram, cfuncs, b):
     """Replace C-provided functions in one asm text file. Returns ([(file, section, offset)], abs_syms)."""
     header, pieces = split_text(text_s)
@@ -264,7 +297,8 @@ def splice(text_s, vram, cfuncs, b):
                 # from a literal or a jump table.
                 jobj, jsec, _ = JUMP_TABLES[name]
                 named = mwo_sections.undefined_symbols(jobj)
-                refs = sorted(int(a_, 16) for s_, a_ in
+                at = hi_lo_addresses(t)
+                refs = sorted(at.get(s_, int(a_, 16)) for s_, a_ in
                               re.findall(r"%hi\(((?:jtbl|D)_([0-9A-F]{8}))\)", t) if s_ not in named)
                 if not refs:
                     sys.exit(f"{name}: its C has read-only data (jump tables or strings) but I can't "
@@ -367,8 +401,9 @@ def build_target(label, cfgp, quiet=False):
     for jobj, jsec, ja in JT_PLACED:
         ld.append(f"    .jt{jsec.replace('.', '_')} {ja:#x} (NOLOAD) : {{ {jobj.relative_to(ROOT)}({jsec}); }}")
     ld += [f"    /DISCARD/ : {{ {obj.relative_to(ROOT)}({sec}) }}" for obj, sec in DISCARDED]
+    # .discard.*: code a library file needs only to compile to the game's bytes (a donor's same-TU stubs)
     ld += ["    /DISCARD/ : { *(.reginfo) *(.MIPS.abiflags) *(.pdr) *(.gnu.attributes) *(.comment) *(.mdebug*)"
-           " *(.mwcats*) *(.rel.mwcats*) *(.rel.pdr) *(.note*) }",
+           " *(.mwcats*) *(.rel.mwcats*) *(.rel.pdr) *(.note*) *(.discard.*) }",
            "}"] + [f"{lab} = {la:#x};" for lab, la in abs_syms] + c_addr_syms(label) + [""]
     script = b / "link.ld"
     script.write_text("\n".join(ld))

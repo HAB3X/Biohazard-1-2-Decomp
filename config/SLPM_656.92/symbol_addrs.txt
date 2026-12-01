@@ -65,3 +65,24 @@ mwsstmng = 0x00215550;
 skg_prim_tbl = 0x00221BE0;
 // src: MH1-SYM 0x0045DD6C
 mpvlib_mpvobj = 0x0025644C;
+
+// File 1's names for File 2 twins the shape match can't pair (syscall stubs differ only in their number), read off
+// the shared functions that use them (hab3x-donors)
+_EnableIntc = 0x00114020; // type:func
+_DisableIntc = 0x00114030; // type:func
+_EnableDmac = 0x00114040; // type:func
+_DisableDmac = 0x00114050; // type:func
+D_0011D280 = 0x0011D200;
+D_002193E8 = 0x0021FFE8;
+// libdev's VU0 reset and condition check (they differ from File 1's only in their jump tables), and the symbols
+// libmpeg's _doMC, _copyAddRefImage and _ErrMessage use
+func_00101EE8 = 0x00101E50; // type:func
+func_00102420 = 0x00102388; // type:func
+func_00143C68 = 0x00143BE8; // type:func
+D_00143CB0 = 0x00143C30;
+D_0021FDB8 = 0x002269B8;
+// libkernl's timer counters: File 1's StopTimerCounter, GetTimerBaseTime and GetTimerCount (one shape, so the
+// shape match can't pair them, and each sits 0x80 below its File 1 twin)
+StopTimerCounter = 0x0011E950; // type:func
+GetTimerBaseTime = 0x0011EAB8; // type:func
+GetTimerCount = 0x0011EB78; // type:func
