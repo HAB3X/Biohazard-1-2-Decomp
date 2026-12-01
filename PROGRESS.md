@@ -7,7 +7,7 @@ kept as original code by design.
 | Game | Functions | Matching | Left |
 |---|---|---|---|
 | File 1 | 14,491 | 5,889 (40.6%) | 8,602 |
-| File 2 | 15,450 | 3,094 (20.0%) | 12,356 |
+| File 2 | 15,452 | 3,872 (25.1%) | 11,580 |
 
 ## By part of the program
 
@@ -29,10 +29,10 @@ kept as original code by design.
 
 | Part | Functions | Matching | Left |
 |---|---|---|---|
-| main | 5,447 | 2,152 (39.5%) | 3,295 |
+| main | 5,447 | 2,265 (41.6%) | 3,182 |
 | game | 5,098 | 244 (4.8%) | 4,854 |
 | netwk | 2,391 | 585 (24.5%) | 1,806 |
-| nethttp | 1,549 | 15 (1.0%) | 1,534 |
+| nethttp | 1,551 | 680 (43.8%) | 871 |
 | single | 347 | 38 (11.0%) | 309 |
 | demo | 312 | 8 (2.6%) | 304 |
 | submain | 191 | 39 (20.4%) | 152 |
@@ -44,16 +44,14 @@ kept as original code by design.
 | Kind | File 1 | File 1 left | File 2 | File 2 left |
 |---|---|---|---|---|
 | Capcom game code | 2,878 / 9,171 (31.4%) | 6,293 | 1,623 / 10,041 (16.2%) | 8,418 |
-| CRI ADX and Sofdec | 1,849 / 2,892 (63.9%) | 1,043 | 1,167 / 2,894 (40.3%) | 1,727 |
-| HTTPS library | 680 / 1,549 (43.9%) | 869 | 15 / 1,549 (1.0%) | 1,534 |
-| Sony runtime libraries | 462 / 814 (56.8%) | 352 | 257 / 812 (31.7%) | 555 |
-| Other | 20 / 35 | 15 | 32 / 111 | 79 |
+| CRI ADX and Sofdec | 1,849 / 2,892 (63.9%) | 1,043 | 1,214 / 2,894 (41.9%) | 1,680 |
+| HTTPS library | 680 / 1,549 (43.9%) | 869 | 680 / 1,551 (43.8%) | 871 |
+| Sony runtime libraries | 462 / 814 (56.8%) | 352 | 319 / 812 (39.3%) | 493 |
+| Other | 20 / 35 | 15 | 36 / 111 | 75 |
 
 ## Left to do
 
 1. Capcom's game code: gameplay, enemies, items, rooms and scenarios. Most of the remaining work.
-2. File 2's HTTPS library (15 of 1,549 matching).
-3. 330 File 2-only library functions, held back for now.
-4. 163 further library matches found in other PS2 decomps (72 for File 1, 91 for File 2), not yet brought in.
-5. Near matches needing small fixes: 353 in File 1, 416 in File 2.
-6. File 2's own online data layout (it uses File 1's for now).
+2. 163 further library matches found in other PS2 decomps (72 for File 1, 91 for File 2), not yet brought in.
+3. Near matches needing small fixes: 353 in File 1, 416 in File 2.
+4. File 2's own online data layout (it uses File 1's for now).

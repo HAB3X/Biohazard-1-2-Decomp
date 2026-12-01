@@ -1,0 +1,173 @@
+// cc: ee-gcc2.96 -O2 -G0
+/* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgcc/libgcc_2.c.
+   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
+   block below gives each one the Outbreak name of its address. Everything else of the file is a
+   declaration here. */
+#define Libc_Atanf atanf
+#define SoftFloat_IntToDouble litodp
+#define SoftFloat_PackDouble __pack_d
+#include "syphon/types.h"
+typedef unsigned long fractype;
+typedef unsigned int halffractype;
+typedef double DFtype;
+typedef enum { CLASS_SNAN, CLASS_QNAN, CLASS_ZERO, CLASS_NUMBER, CLASS_INFINITY } fp_class_type;
+typedef struct {
+    fp_class_type class;
+    unsigned int sign;
+    int normal_exp;
+    union { fractype ll; halffractype l[2]; } fraction;
+} fp_number_type;
+typedef union { DFtype value; fractype value_raw; } FLO_union_type;
+extern void SoftFloat_UnpackDouble(FLO_union_type* src, fp_number_type* dst);
+extern DFtype SoftFloat_PackDouble(fp_number_type* src);
+__inline__ int isnan_(fp_number_type* x);
+__inline__ int isinf_(fp_number_type* x);
+__inline__ int iszero_(fp_number_type* x);
+extern fp_number_type D_00499270;
+__inline__ fp_number_type* nan_(void);
+extern unsigned long UInt64_Multiply(unsigned long a, unsigned long b) ;
+__inline__ fp_number_type* _fpmul_parts(fp_number_type* a, fp_number_type* b, fp_number_type* tmp);
+DFtype SoftFloat_DoubleMultiply(DFtype arg_a, DFtype arg_b);
+
+__inline__ fp_number_type* _fpdiv_parts(fp_number_type* a, fp_number_type* b);
+DFtype SoftFloat_DoubleDivide(DFtype arg_a, DFtype arg_b);
+
+typedef struct {
+    fp_class_type class;
+    unsigned int sign;
+    int normal_exp;
+    union { unsigned long ll; unsigned int l[2]; } fraction;
+} fp_number_type_c_11C630;
+__inline__ int isnan(fp_number_type_c_11C630* x);
+__inline__ int isinf(fp_number_type_c_11C630* x);
+__inline__ int iszero(fp_number_type_c_11C630* x);
+
+int SoftFloat_DoubleCompare(fp_number_type_c_11C630* a, fp_number_type_c_11C630* b);
+
+#if 0 /* merge_units */
+extern int SoftFloat_DoubleCompare(fp_number_type* a, fp_number_type* b);
+#endif /* merge_units */
+#define SoftFloat_DoubleCompare(a0, a1) (SoftFloat_DoubleCompare((fp_number_type_c_11C630 *)(a0), (fp_number_type_c_11C630 *)(a1))) /* merge_units */
+
+int SoftFloat_UnpackAndCompare(DFtype arg_a, DFtype arg_b);
+#undef SoftFloat_DoubleCompare /* merge_units */
+
+
+/* merge_units: end func_0011C750 */
+
+/* merge_units: begin func_0011C7A0 */
+DFtype SoftFloat_IntToDouble(int arg_a);
+
+int SoftFloat_DoubleToInt(DFtype arg_a);
+
+DFtype SoftFloat_MakeDouble(fp_class_type class, unsigned int sign, int exp, fractype frac);
+
+extern float SoftFloat_MakeFloat(fp_class_type class, unsigned int sign, int exp, unsigned int frac);
+float SoftFloat_DoubleToFloat(DFtype arg_a);
+
+unsigned int func_0011C980(DFtype arg_a);
+
+typedef int __int32_t;
+typedef unsigned int __uint32_t;
+typedef union { double value; struct { __uint32_t lsw; __uint32_t msw; } parts; } ieee_double_shape_type;
+#define EXTRACT_WORDS(ix0,ix1,d) do { ieee_double_shape_type ew_u; ew_u.value = (d); (ix0) = ew_u.parts.msw; (ix1) = ew_u.parts.lsw; } while (0)
+#define GET_HIGH_WORD(i,d) do { ieee_double_shape_type gh_u; gh_u.value = (d); (i) = gh_u.parts.msw; } while (0)
+#define GET_LOW_WORD(i,d) do { ieee_double_shape_type gl_u; gl_u.value = (d); (i) = gl_u.parts.lsw; } while (0)
+#define INSERT_WORDS(d,ix0,ix1) do { ieee_double_shape_type iw_u; iw_u.parts.msw = (ix0); iw_u.parts.lsw = (ix1); (d) = iw_u.value; } while (0)
+#define SET_LOW_WORD(d,v) do { ieee_double_shape_type sl_u; sl_u.value = (d); sl_u.parts.lsw = (v); (d) = sl_u.value; } while (0)
+#define SET_HIGH_WORD(d,v) do { ieee_double_shape_type sh_u; sh_u.value = (d); sh_u.parts.msw = (v); (d) = sh_u.value; } while (0)
+
+extern double Libc_Fabs(double);
+extern int func_0011F0A8(double*, double*, int, int, int, const __int32_t*);
+
+extern const __int32_t two_over_pi[];
+
+extern const __int32_t npio2_hw[];
+
+extern const double
+zero,
+half,
+two24,
+invpio2,
+pio2_1,
+pio2_1t,
+pio2_2,
+pio2_2t,
+pio2_3,
+pio2_3t;
+
+__int32_t func_0011CA20(double x, double *y);
+
+typedef union { float value; unsigned int word; } ieee_float_shape_type;
+#define GET_FLOAT_WORD(i,d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
+#define SET_FLOAT_WORD(d,i) do { ieee_float_shape_type sf_u; sf_u.word = (i); (d) = sf_u.value; } while (0)
+extern float Math_Sqrtf(float x);
+
+// src: SYPHON src/lib/libgcc/libgcc_2.c Math_AcosKernel
+float Math_AcosKernel(float x) __asm__("Math_Atan2Kernel");
+float Math_AcosKernel(float x) {
+	const float
+	one =  1.0000000000e+00,
+	pi =  3.1415925026e+00,
+	pio2_hi =  1.5707962513e+00,
+	pio2_lo =  7.5497894159e-08,
+	pS0 =  1.6666667163e-01,
+	pS1 = -3.2556581497e-01,
+	pS2 =  2.0121252537e-01,
+	pS3 = -4.0055535734e-02,
+	pS4 =  7.9153501429e-04,
+	pS5 =  3.4793309169e-05,
+	qS1 = -2.4033949375e+00,
+	qS2 =  2.0209457874e+00,
+	qS3 = -6.8828397989e-01,
+	qS4 =  7.7038154006e-02;
+	float z,p,q,r,w,s,c,df;
+	int hx,ix;
+	GET_FLOAT_WORD(hx,x);
+	ix = hx&0x7fffffff;
+	if(ix==0x3f800000) {
+	    if(hx>0) return 0.0;
+	    else return pi+(float)2.0*pio2_lo;
+	} else if(ix>0x3f800000) {
+	    return (x-x)/(x-x);
+	}
+	if(ix<0x3f000000) {
+	    if(ix<=0x23000000) return pio2_hi+pio2_lo;
+	    z = x*x;
+	    p = z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))));
+	    q = one+z*(qS1+z*(qS2+z*(qS3+z*qS4)));
+	    r = p/q;
+	    return pio2_hi - (x - (pio2_lo-x*r));
+	} else  if (hx<0) {
+	    z = (one+x)*(float)0.5;
+	    p = z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))));
+	    q = one+z*(qS1+z*(qS2+z*(qS3+z*qS4)));
+	    s = Math_Sqrtf(z);
+	    r = p/q;
+	    w = r*s-pio2_lo;
+	    return pi - (float)2.0*(s+w);
+	} else {
+	    int idf;
+	    z = (one-x)*(float)0.5;
+	    s = Math_Sqrtf(z);
+	    df = s;
+	    GET_FLOAT_WORD(idf,df);
+	    SET_FLOAT_WORD(df,idf&0xfffff000);
+	    c  = (z-df*df)/(s+df);
+	    p = z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))));
+	    q = one+z*(qS1+z*(qS2+z*(qS3+z*qS4)));
+	    r = p/q;
+	    w = r*s+c;
+	    return (float)2.0*(df+w);
+	}
+}
+float Math_Atan2Kernel__as___ieee754_atan2f(float y, float x) __asm__("__ieee754_atan2f");
+float Libc_Fabsf__as_fabsf(float x) __asm__("fabsf");
+
+extern float Libc_Fabsf__as_fabsf(float x);
+float Math_AsinfImpl(float x);
+
+extern float Libc_Atanf(float x);
+
+float Math_Atan2Kernel__as___ieee754_atan2f(float y, float x);
+

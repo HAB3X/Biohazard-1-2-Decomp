@@ -155,6 +155,7 @@ qsort = 0x00108F48; // type:func
 srand = 0x00109938; // type:func
 rand = 0x00109950; // type:func
 _read_r = 0x001099B8; // type:func
+realloc = 0x00109A18; // type:func
 _realloc_r = 0x00109A80; // type:func
 lflush = 0x0010A020; // type:func
 __srefill = 0x0010A058; // type:func
