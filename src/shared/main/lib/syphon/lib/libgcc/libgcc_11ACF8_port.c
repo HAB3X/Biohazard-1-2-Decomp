@@ -3,8 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define Libgcc_Floatdidf __floatdidf
-
 typedef unsigned char UQItype;
 typedef int SItype;
 typedef unsigned int USItype;
@@ -497,6 +495,7 @@ typedef double DFtype;
 #define HIGH_HALFWORD_COEFF (((UDItype) 1) << (WORD_SIZE / 2))
 #define HIGH_WORD_COEFF (((UDItype) 1) << WORD_SIZE)
 // src: SYPHON src/lib/libgcc/libgcc_11ACF8.c Libgcc_Floatdidf
+DFtype Libgcc_Floatdidf(DItype u) __asm__("__floatdidf");
 DFtype Libgcc_Floatdidf(DItype u) {
   DFtype d;
 

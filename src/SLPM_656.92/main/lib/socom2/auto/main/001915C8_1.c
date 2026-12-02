@@ -4,8 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 #define _calloc_r _realloc_r
-#define calloc realloc
-
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -28,6 +26,7 @@ s32 _calloc_r(s32, s32, s32);
 extern s32 _impure_ptr;
 
 // src: SOCOM2 src/auto/main/001915C8.c calloc
+s32 calloc(s32 arg0, s32 arg1) __asm__("realloc");
 s32 calloc(s32 arg0, s32 arg1) {
     s32 temp_s1;
 

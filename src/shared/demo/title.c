@@ -1180,6 +1180,9 @@ typedef struct {
     s32 order[35];      /* 0x750: the files' places on the wheel */
     s32 order2[35];     /* 0x7DC: during a turn */
     u8 unk868[0x8F4 - 0x868];
+#ifdef VERSION_F2
+    u8 f2_unk8F4[4];    /* File 2: tex is at 0x8F8 */
+#endif
     s32 tex[0x1B];      /* 0x8F4: select.tex pictures */
     u8 unk960[0x974 - 0x960];
     UiElem elems[283];  /* 0x974 */
@@ -1520,7 +1523,11 @@ void free_channel_slots_4200_and_flush(s32 n);
 /* Leaving the select screen: stop the music, free select.tex. */
 void func_00542F70(TitleWork *w) {
     func_001AD470();
+#ifdef VERSION_F2
+    free_channel_slots_4200_and_flush(0x24);
+#else
     free_channel_slots_4200_and_flush(0x1C);
+#endif
 }
 
 extern Sprite2D D_005595B0;     /* the save data picture */
@@ -1698,8 +1705,6 @@ void func_00542640(TitleWork *w) {
 #endif
 
 void func_00348DA0(void);
-void func_00543A40(SelectWork *s);
-void func_00543B40(SelectWork *s, s32 dir);
 void func_00543DA0(SelectWork *s, s32 dir);
 void func_005440C0(UiElem *e, s32 n);
 void func_00544310(SelectWork *s);
@@ -1708,12 +1713,92 @@ void func_00544390(SelectWork *s);
 void func_00544430(SelectWork *s);
 void func_00544B80(SelectWork *s);
 
-#ifdef NON_MATCHING   /* first draft from m2c */
+extern s16 D_005593B0[35], D_00559400[35], D_00559450[35], D_005594A0[35];   /* wheel places */
+
+/* Puts the files on the wheel, the current one in front. */
+static void func_00543A40(SelectWork *s) {
+    UiElem *e;
+    s32 k;
+    s32 t = s->cur;
+    s16 *px = D_005593B0;
+    s16 *py = D_00559400;
+    s16 *pw = D_00559450;
+    s16 *ph = D_005594A0;
+
+    for (k = 0; k < 35; k++) {
+        e = &s->elems[t];
+        e->visible = 1;
+        e->bx = *px++;
+        e->by = *py++;
+        e->bw = *pw++;
+        e->bh = *ph++;
+        if (e->bx < 0) {
+            if (e->bx + e->bw <= 0) {
+                e->visible = 0;
+            }
+        } else if (e->bx >= 0x280) {
+            e->visible = 0;
+        }
+        if (t == s->cur) {
+            e->color = -1;
+        } else {
+            e->color = 0xFF808080;
+        }
+        if (++t == 35) {
+            t = 0;
+        }
+    }
+}
+
+#pragma push
+#pragma optimization_level 4
+/* Starts a turn of the wheel (dir 1: backwards). */
+static void func_00543B40(SelectWork *s, s32 dir) {
+    s32 i;
+    s32 v;
+
+    if (dir == 1) {
+        for (i = 0; i < 35; i++) {
+            v = s->order[i] + 1;
+            if (v == 35) {
+                v = 0;
+            }
+            s->order2[i] = v;
+        }
+    } else {
+        for (i = 0; i < 35; i++) {
+            v = s->order[i] - 1;
+            if (v < 0) {
+                v += 35;
+            }
+            s->order2[i] = v;
+        }
+    }
+    for (i = 0; i < 35; i++) {
+        s->fx[i] = (s16)D_005593B0[s->order[i]];
+        s->tx[i] = (s16)D_005593B0[s->order2[i]];
+        s->angle[i] = 0;
+        if (dir == 1) {
+            s->dx[i] = (s->tx[i] - s->fx[i]) / 8.0f;
+        } else {
+            s->dx[i] = -1.0f * ((s->fx[i] - s->tx[i]) / 8.0f);
+        }
+        s->speed[i] = 0x1000;
+        s->dy[i] = (f32)((s16)D_00559400[s->order2[i]] - (s16)D_00559400[s->order[i]]) / 8.0f;
+        s->dh[i] = (f32)((s16)D_005594A0[s->order2[i]] - (s16)D_005594A0[s->order[i]]) / 4.0f;
+        s->dw[i] = (f32)((s16)D_00559450[s->order2[i]] - (s16)D_00559450[s->order[i]]) / 4.0f;
+        s->elems[i].color = (s->elems[i].color & 0xFF000000) | 0x808080;
+    }
+}
+#pragma pop
+
 /* Select step 8: choose a save file (a wheel of files; the items list on request). */
 void func_00544620(TitleWork *w, SelectWork *s) {
     s32 i;
     s32 k;
     s32 v;
+    UiElem *e;
+    s32 *p;
 
     switch (s->sel) {
     case 0:
@@ -1721,22 +1806,23 @@ void func_00544620(TitleWork *w, SelectWork *s) {
             s->order[i] = i;
             s->order2[i] = i;
         }
-        for (k = 0; k < s->cur; k++) {
-            for (i = 0; i < 35; i++) {
-                v = s->order[i] - 1;
+        for (i = 0; i < s->cur; i++) {
+            for (k = 0; k < 35; k++) {
+                p = &s->order[k];
+                v = *p - 1;
                 if (v < 0) {
                     v += 35;
                 }
-                s->order[i] = v;
-                s->order2[i] = v;
+                *p = v;
+                s->order2[k] = v;
             }
         }
         func_00543A40(s);
-        for (i = 35; i < 62; i++) {
-            s->elems[i].visible = 1;
+        for (e = &s->elems[35], i = 35; i < 62; i++, e++) {
+            e->visible = 1;
         }
-        for (i = 62; i < 83; i++) {
-            s->elems[i].visible = 0;
+        for (e = &s->elems[62], i = 62; i < 83; i++, e++) {
+            e->visible = 0;
         }
         s->elems[36].visible = 0;
         s->elems[37].visible = 0;
@@ -1770,15 +1856,12 @@ void func_00544620(TitleWork *w, SelectWork *s) {
             s->timer2 = 0x14;
             func_001BA7A0(7);
             break;
-        } else if (((s->nav & 8) && s->cur != s->files - 1 && (s->sub = 0, 1)) ||
-                   ((s->nav & 4) && s->cur != 0 && (s->sub = 1, 1))) {
-            func_00544370(s);
-            func_001B6EF0(6);
-            s->timer2 = 8;
-            func_00543B40(s, s->sub);
-            func_00544B80(s);
-            s->sel = 2;
-            return;
+        } else if ((s->nav & 8) && s->cur != s->files - 1) {
+            s->sub = 0;
+            goto turn;
+        } else if ((s->nav & 4) && s->cur != 0) {
+            s->sub = 1;
+            goto turn;
         }
         func_005440C0(&s->elems[36], 0x24);
         func_005440C0(&s->elems[37], 0x25);
@@ -1826,17 +1909,18 @@ void func_00544620(TitleWork *w, SelectWork *s) {
     case 4:
         if (--s->timer2 == 0) {
             v = 1;
-            if (s->unk24 == 1) {
+            if (s->unk24 == v) {
                 if (func_001B6980(0xE) != 0) {
-                    v = 1;
+                    s->timer2 = 1;
                 } else {
                     func_00349E20();
-                    v = 10;
+                    s->timer2 = 10;
                 }
+            } else {
+                s->timer2 = v;
             }
-            s->timer2 = v;
             s->sel++;
-            break;
+            return;
         }
         break;
     case 5:
@@ -1854,8 +1938,15 @@ void func_00544620(TitleWork *w, SelectWork *s) {
         return;
     }
     func_00544B80(s);
+    return;
+turn:
+    func_00544370(s);
+    func_001B6EF0(6);
+    s->timer2 = 8;
+    func_00543B40(s, s->sub);
+    func_00544B80(s);
+    s->sel = 2;
 }
-#endif
 
 
 void func_00544310(SelectWork *s) {
@@ -1872,44 +1963,7 @@ void func_00544370(SelectWork *s) {
     s->elems[37].visible = 0;
 }
 
-extern s16 D_005593B0[35], D_00559400[35], D_00559450[35], D_005594A0[35];   /* wheel places */
 
-/* Puts the files on the wheel, the current one in front. */
-void func_00543A40(SelectWork *s) {
-    UiElem *e;
-    s32 k;
-    s32 t = s->cur;
-    s16 *px = D_005593B0;
-    s16 *py = D_00559400;
-    s16 *pw = D_00559450;
-    s16 *ph = D_005594A0;
-
-    for (k = 0; k < 35; k++) {
-        e = &s->elems[t];
-        e->visible = 1;
-        e->bx = *px++;
-        e->by = *py++;
-        e->bw = *pw++;
-        e->bh = *ph++;
-        if (e->bx < 0) {
-            if (e->bx + e->bw <= 0) {
-                e->visible = 0;
-            }
-        } else if (e->bx >= 0x280) {
-            e->visible = 0;
-        }
-        if (t == s->cur) {
-            e->color = -1;
-        } else {
-            e->color = 0xFF808080;
-        }
-        if (++t == 35) {
-            t = 0;
-        }
-    }
-}
-
-#ifdef NON_MATCHING   /* matches once func_00543A40 is static (it keeps s in a0 across the call); its other caller func_00544620 is still asm */
 /* Back from the item list to the wheel. */
 void func_00544390(SelectWork *s) {
     s32 i;
@@ -1928,78 +1982,38 @@ void func_00544390(SelectWork *s) {
     s->elems[36].visible = 0;
     s->elems[37].visible = 0;
 }
-#endif
 
-#ifdef NON_MATCHING   /* first draft from m2c */
 /* The current file's item list. */
 void func_00544430(SelectWork *s) {
     s32 i;
+    UiElem *e;
 
-    for (i = 35; i < 62; i++) {
-        s->elems[i].visible = 0;
+    for (e = &s->elems[35], i = 35; i < 62; i++, e++) {
+        e->visible = 0;
     }
-    for (i = 0; i < 6; i++) {
-        s->elems[i].visible = 0;
+    for (e = &s->elems[0], i = 0; i < 6; i++, e++) {
+        e->visible = 0;
     }
-    for (i = 36; i < 0x3B; i++) {
-        s->elems[i].visible = 0;
+    for (e = &s->elems[36], i = 36; i < 0x3B; i++, e++) {
+        e->visible = 0;
     }
-    for (i = 62; i < 99; i++) {
-        s->elems[i].visible = 1;
+    for (e = &s->elems[62], i = 62; i < 99; i++, e++) {
+        e->visible = 1;
     }
-    for (i = 0x53; i < 0x58; i++) {
+    for (e = &s->elems[0x53], i = 0x53; i < 0x58; i++, e++) {
         if (i - 0x53 == s->file[s->cur]) {
-            s->elems[i].visible = 1;
+            e->visible = 1;
         } else {
-            s->elems[i].visible = 0;
+            e->visible = 0;
         }
     }
     s->elems[67].bh = s->unk831C[s->file[s->cur]];
     s->scroll = 0;
 }
-#endif
 
 /* Built at optimization level 4 (the wheel's turn). */
 #pragma push
 #pragma optimization_level 4
-/* Starts a turn of the wheel (dir 1: backwards). */
-void func_00543B40(SelectWork *s, s32 dir) {
-    s32 i;
-    s32 v;
-
-    if (dir == 1) {
-        for (i = 0; i < 35; i++) {
-            v = s->order[i] + 1;
-            if (v == 35) {
-                v = 0;
-            }
-            s->order2[i] = v;
-        }
-    } else {
-        for (i = 0; i < 35; i++) {
-            v = s->order[i] - 1;
-            if (v < 0) {
-                v += 35;
-            }
-            s->order2[i] = v;
-        }
-    }
-    for (i = 0; i < 35; i++) {
-        s->fx[i] = (s16)D_005593B0[s->order[i]];
-        s->tx[i] = (s16)D_005593B0[s->order2[i]];
-        s->angle[i] = 0;
-        if (dir == 1) {
-            s->dx[i] = (s->tx[i] - s->fx[i]) / 8.0f;
-        } else {
-            s->dx[i] = -1.0f * ((s->fx[i] - s->tx[i]) / 8.0f);
-        }
-        s->speed[i] = 0x1000;
-        s->dy[i] = (f32)((s16)D_00559400[s->order2[i]] - (s16)D_00559400[s->order[i]]) / 8.0f;
-        s->dh[i] = (f32)((s16)D_005594A0[s->order2[i]] - (s16)D_005594A0[s->order[i]]) / 4.0f;
-        s->dw[i] = (f32)((s16)D_00559450[s->order2[i]] - (s16)D_00559450[s->order[i]]) / 4.0f;
-        s->elems[i].color = (s->elems[i].color & 0xFF000000) | 0x808080;
-    }
-}
 
 /* One frame of the wheel's turn. */
 void func_00543DA0(SelectWork *s, s32 dir) {
@@ -2118,11 +2132,10 @@ extern char D_00560720[];       /* no items */
 extern char D_00560740[];       /* "%3d%%" (found) */
 extern char *D_00558410[];      /* debug: file names */
 
-#ifdef NON_MATCHING   /* first draft from m2c */
 /* Draws the file wheel, or the item list. */
 void func_00544B80(SelectWork *s) {
     UiElem tmp;
-    char buf[0x30];
+    char buf[0x10];
     UiElem *e;
     char **lines;
     s32 file;
@@ -2133,16 +2146,17 @@ void func_00544B80(SelectWork *s) {
     if (s->sel == 3) {
         s->elems[67].visible = 1;
         s->elems[67].bh = s->unk831C[s->file[s->cur]];
+        e = &s->elems[67];
         if (s->elems[67].bh != 0) {
-            s->elems[67].by = s->unk8362[s->file[s->cur]] * s->scroll + 0x9A;
-            func_00548A00(s, &s->elems[67], 1);
+            e->by = s->unk8362[s->file[s->cur]] * s->scroll + 0x9A;
+            func_00548A00(s, e, 1);
         }
         s->elems[67].visible = 0;
-        for (i = 0; i < 8; i++) {
+        for (e = &s->elems[90], i = 0; i < 8; i++, e++) {
             if (s->unk8438[s->file[s->cur]][i] != 0) {
-                s->elems[90 + i].color = -1;
+                e->color = -1;
             } else {
-                s->elems[90 + i].color = 0xFF404040;
+                e->color = 0xFF404040;
             }
         }
     }
@@ -2181,10 +2195,13 @@ void func_00544B80(SelectWork *s) {
                 func_001B43C0((u8 *)D_00560720);
             } else {
                 func_001B4300(0x14);
-                for (i = s->scroll, y = 0x90; i < s->itemCount[s->file[s->cur]] && i - s->scroll < 12; i++, y += 0x14) {
+                for (i = s->scroll, y = 0x90; i < s->itemCount[s->file[s->cur]]; y += 0x14, i++) {
+                    if (i - s->scroll > 11) {
+                        break;
+                    }
                     func_001B4320(0x90, y);
                     file = s->file[s->cur];
-                    func_001B43C0((u8 *)func_001C02A0(file, s->items[file][i]));
+                    func_001B43C0((u8 *)func_001C02A0(file, (u8)s->items[file][i]));
                 }
                 func_001B4320(0x1F4, 0x6E);
                 sprintf(buf, D_00560740, s->unk83AC[s->file[s->cur]]);
@@ -2194,15 +2211,14 @@ void func_00544B80(SelectWork *s) {
         }
         func_001B4300(0x14);
         func_001B4320(0x54, 0x12A);
-        for (lines = func_001C0260(s->file[s->cur]); *lines != NULL; lines++) {
-            func_001B43C0((u8 *)*lines);
+        for (lines = func_001C0260(s->file[s->cur]); *lines != NULL;) {
+            func_001B43C0((u8 *)*lines++);
         }
         if (func_001B6980(0) != 0) {
             func_001B43C0((u8 *)D_00558410[s->file[s->cur]]);
         }
     }
 }
-#endif
 
 
 typedef struct {
@@ -2727,23 +2743,10 @@ void func_00544570(SelectWork *s) {
 
 extern s16 D_005594F0[][2];     /* the character wheel's places */
 
-#ifdef NON_MATCHING   /* first draft from m2c */
+extern s16 D_005594F2[][2];   /* D_005594F0[][1] through its own symbol */
 /* The character screen's pictures: which are shown at first, and where. */
 void func_00544FA0(UiElem *e, s32 n) {
     switch (n) {
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-        e->visible = 1;
-        e->bx = D_005594F0[n - 9][0];
-        e->by = D_005594F0[n - 9][1];
-        break;
     case 0:
     case 1:
     case 2:
@@ -2757,12 +2760,28 @@ void func_00544FA0(UiElem *e, s32 n) {
         e->bx = D_005594F0[2][0];
         e->by = D_005594F0[2][1];
         break;
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+        n -= 9;
+        e->visible = 1;
+        e->bx = D_005594F0[n][0];
+        e->by = D_005594F2[n][0];
+        break;
+    case 0x12:
+        e->visible = 1;
+        break;
     case 0x17:
     case 0x18:
         e->bw = 0x1E;
         e->bh = 0x1E;
         break;
-    case 0x12:
     case 0x13:
     case 0x14:
     case 0x15:
@@ -2796,11 +2815,11 @@ void func_00544FA0(UiElem *e, s32 n) {
     case 0x33:
     case 0x34:
     case 0x35:
-    case 0x36:
-    case 0x37:
     case 0x5D:
     case 0x5E:
     case 0x5F:
+    case 0x36:
+    case 0x37:
     case 0x60:
         e->visible = 1;
         break;
@@ -2809,7 +2828,6 @@ void func_00544FA0(UiElem *e, s32 n) {
         break;
     }
 }
-#endif
 
 extern s32 D_00558B28;
 
@@ -3911,4 +3929,40 @@ void func_00540B10(TitleWork *w) {
         func_005403B0(w);
         break;
     }
+}
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4[2];
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+} DemoWork;
+extern DemoWork *D_0023BE40;
+
+/* Clears the demo work's counters. */
+void func_00549AC0(void) {
+    D_0023BE40->unk3 = 0;
+    D_0023BE40->unk2 = 0;
+    D_0023BE40->unk1 = 0;
+    D_0023BE40->unkA = 0;
+    D_0023BE40->unk8 = 0;
+    D_0023BE40->unk6 = 0;
+}
+
+void *memcpy(void *dst, const void *src, u32 n);
+void func_001B9410(void);
+extern u8 D_00306390[];
+
+/* Copies the demo work's 16 bytes at 0xC (File 2: 0x14) to D_00306390, then func_001B9410. */
+void func_0054A0C0(void) {
+#ifdef VERSION_F2
+    memcpy(D_00306390, (u8 *)D_0023BE40 + 0x14, 0x10);
+#else
+    memcpy(D_00306390, (u8 *)D_0023BE40 + 0xC, 0x10);
+#endif
+    func_001B9410();
 }

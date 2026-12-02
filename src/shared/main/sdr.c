@@ -175,7 +175,11 @@ void func_001AB9D0(void) {
     func_001AB980();
 }
 
+#ifdef VERSION_F2
+extern u8 D_00295B40[0x1C8];
+#else
 extern u8 D_00295B40[0x108];
+#endif
 extern s32 D_00295B48[];
 extern s32 D_003065DC[];
 
@@ -238,16 +242,17 @@ s32 func_001A67B0(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag) {
 #endif
 
 s32 func_001A68D0(u32 key);
-#ifdef NON_MATCHING   /* first draft: loop shape */
 /* SdrSeCancel: drop queued requests for the sound and queue a stop (opcode 8), once. */
 s32 func_001A68D0(u32 key) {
     s32 i = D_00292DB8[0];
+    u32 k = key & 0x7F7F7F;
     s32 w = sque_w_idx[0];
     SdrSlot *s;
+    s32 id;
 
-    while ((s = &sndque_tbl[i])->id >= 0) {
-        if ((s->id & 0x7F7F7F) == (key & 0x7F7F7F)) {
-            if ((s->id >> 24) == 8) {
+    while ((id = (s = &sndque_tbl[i])->id) >= 0) {
+        if ((id & 0x7F7F7F) == k) {
+            if ((id >> 24) == 8) {
                 return 0;
             }
             s->id = 0x7F000000;
@@ -262,11 +267,11 @@ s32 func_001A68D0(u32 key) {
         printf(D_00223D30);
         return -1;
     }
-    s->id = ((key << 8) >> 8) | 0x08000000;
-    sque_w_idx[0] = (sque_w_idx[0] + 1) % 32;
+    w = sque_w_idx[0];
+    s->id = (key & 0xFFFFFF) | 0x08000000;
+    sque_w_idx[0] = (w + 1) % 32;
     return 0;
 }
-#endif
 
 s32 func_001A69F0(u32 key, s8 vol, s8 pan, s16 pitch);
 #ifdef NON_MATCHING   /* first draft: as func_001A67B0 */

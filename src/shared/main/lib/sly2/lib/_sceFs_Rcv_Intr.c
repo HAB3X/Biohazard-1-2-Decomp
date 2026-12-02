@@ -7,9 +7,9 @@
 #define D_002C4A78 ee_retbuf_sel
 #define D_002C4A80 _fs_rcv_bufdbl
 #define D_0044B300 _rcv_data_cmd
-#define func_0023320C memcpy
 #define func_00234A50 iSignalSema
 
+void * func_0023320C__as_memcpy(void *, const void *, unsigned int) __asm__("memcpy");
 typedef struct { char b[0x440]; } FsPkt;
 typedef struct { int sema; int cmd; void *dst; int size; } RcvHdr;
 typedef struct { char c[4]; } W;
@@ -21,7 +21,7 @@ extern int D_002C4A80;
 extern int D_002C4A78;
 extern volatile int D_002C49F8[32];
 extern FsPkt D_0044B300[];
-void *func_0023320C(void *, const void *, unsigned int);
+void *func_0023320C__as_memcpy(void *, const void *, unsigned int);
 int func_00234A50(int);
 
 // src: SLY2 src/lib/_sceFs_Rcv_Intr.c _sceFs_Rcv_Intr
@@ -53,7 +53,7 @@ void _sceFs_Rcv_Intr(SifCmdHdr *cmd, void *userData) {
     *(W *)&h.dst = *(W *)(p + 8);
     *(W *)&h.size = *(W *)(p + 12);
     if (h.sema >= 0)
-        func_0023320C(h.dst, p + 0x10, h.size);
+        func_0023320C__as_memcpy(h.dst, p + 0x10, h.size);
     switch (h.cmd) {
     case 2:
         rd = (RdTail *)(p + 0x14);
@@ -91,7 +91,7 @@ void _sceFs_Rcv_Intr(SifCmdHdr *cmd, void *userData) {
             d.size = 0x400;
             n = 0x400;
         }
-        func_0023320C(d.dst, p + 0x1C, n);
+        func_0023320C__as_memcpy(d.dst, p + 0x1C, n);
         break;
     }
     if (h.sema < 0) {

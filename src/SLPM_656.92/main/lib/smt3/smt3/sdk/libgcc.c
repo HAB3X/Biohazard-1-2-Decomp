@@ -3,8 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define sdfUnpackDouble __unpack_d
-#define sdfUnpackFloat __unpack_f
 #include "smt3/common.h"
 #include "smt3/ps2asm.h"
 
@@ -270,6 +268,7 @@ typedef struct fp_number_type {
     u32 fraction;
 } fp_number_type;
 
+void sdfUnpackFloat(const void *input, fp_number_type *number) __asm__("__unpack_f");
 extern void sdfUnpackFloat(const void *x, fp_number_type *u);
 
 extern f32 sdfPackFloat(const fp_number_type *u);
@@ -308,6 +307,7 @@ typedef struct fp_number_type_df {
 
 extern f64 __pack_df(const fp_number_type_df *u);
 
+void sdfUnpackDouble(const double *x, fp_number_type_df *u) __asm__("__unpack_d");
 extern void sdfUnpackDouble(const double *x, fp_number_type_df *u);
 
 extern const fp_number_type_df *libc_2D1590(const fp_number_type_df *a, const fp_number_type_df *b, fp_number_type_df *r);

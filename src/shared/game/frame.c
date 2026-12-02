@@ -263,34 +263,46 @@ void func_005A7630(void) {
         (D_00470090 + 0x4730 + i * 0x60)[2] = 0;
     }
 }
+/* Sets the room's 0x80 words at 0x920 to -1. */
+void func_005A7AF0(void);
+void func_005A7AF0(void) {
+    s32 i;
+
+    for (i = 0x7F; i >= 0; i--) {
+        *(s32 *)(D_00470090 + i * 4 + 0x920) = -1;
+    }
+}
+
+
 
 void func_005A78C0(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_005A78C0(void) {
     s32 i;
+    u8 *g;
+    u8 *f;
     u8 *e;
 
+    g = D_00470090;
     if (FIELD(D_00470090, s32, 0x894) != -1) {
         for (i = 0; i < 0x80; i++) {
-            ((s32 *)(D_00470090 + 0x920))[i] = FIELD(D_00470090, s32, 0x894);
+            *(s32 *)(g + i * 4 + 0x920) = FIELD(g, s32, 0x894);
         }
     }
     if (func_001B6980(0x64) != 0 && D_00306590.unk1A == 1 && D_00306590.unk1C == 0x19) {
         func_00663560();
     }
     for (i = 0; i < 0x10; i++) {
-        e = D_00470090 + 0x4730 + i * 0x60;
-        if (e[0xB] != 0 && e[3] == 0) {
+        e = g + i * 0x60;
+        if (*(f = e + 0x473B) != 0 && e[0x4733] == 0) {
             func_006833D0(i);
-            e[0xB] = 0;
+            *f = 0;
         }
     }
     func_005A7660();
     for (i = 0x17; i >= 0; i--) {
-        ((s16 *)(D_00470090 + 0x4700))[i] = 0;
+        *(s16 *)(D_00470090 + i * 2 + 0x4700) = 0;
     }
 }
-#endif
 
 extern u32 D_003938E8[];
 
@@ -366,6 +378,42 @@ extern u16 D_0048AFB0[][6];
 extern u16 D_0048AFB6[][6];      /* (column 3) */
 extern u8 D_004747C0[][0x60];
 
+void *func_00551950(u8 id);
+
+/* Switch id's zone (ids from 0x10 are pooled objects, func_00551950): *kind, *room and *bit as the
+   switch flags take them; 0 when there is none. */
+s32 func_005519C0(u8 id, u8 *kind, u8 *room, u8 *bit);
+s32 func_005519C0(u8 id, u8 *kind, u8 *room, u8 *bit) {
+    u8 *z;
+
+    if (id >= 0x10) {
+        if ((z = func_00551950(id - 0x10)) == NULL) {
+            return 0;
+        }
+    } else {
+        if ((z = func_00551820(id)) == NULL) {
+            return 0;
+        }
+    }
+    switch (z[0x30]) {
+    case 0:
+        *kind = 1;
+        *room = FIELD(z, s32, 0x44);
+        *bit = FIELD(z, s32, 0x48);
+        return 1;
+    case 2:
+        *kind = 0;
+        return 1;
+    case 1:
+        *kind = 1;
+        *room = FIELD(z, s32, 0x44);
+        *bit = FIELD(z, s32, 0x48) + 0x10;
+        return 1;
+    }
+    return 0;
+}
+
+
 /* The state of the room's switch id: 1 / 2 / 3 by its flags (columns 2, 0, 3 of the room's row);
    else by its kind (4-6), 0 if the room has no such switch. */
 s32 func_00551C20(s32 id);
@@ -400,6 +448,58 @@ s32 func_00551C20(s32 id) {
     return 0;
 }
 void func_00682CC0(RoomSwitch *e, u8 *anim);
+
+/* Sets switch n up as its zone (kind 0 or 2) says, in state 1: its animation by type, its model
+   and first key. */
+void func_00683590(s32 unused, u8 n);
+void func_00683590(s32 unused, u8 n) {
+    RoomSwitch *e;
+    SwitchZone *z;
+    u8 model;
+    u8 type;
+    u8 base;
+    u8 *a;
+
+    e = (RoomSwitch *)(D_00470090 + n * 0x60 + 0x4730);
+    z = func_00551820(n);
+    if (z == NULL) {
+        return;
+    }
+    switch (z->kind) {
+    case 0:
+        model = z->model0;
+        base = D_0023A8F0[z->base0];
+        type = z->type0;
+        break;
+    case 2:
+        model = z->model2;
+        base = D_0023A8F0[z->base2];
+        type = z->type2;
+        break;
+    }
+    switch (type) {
+    case 0:
+        e->anim = base + 7;
+        break;
+    case 1:
+        e->anim = 9;
+        break;
+    case 3:
+        e->anim = 0x17;
+        break;
+    }
+    func_005A79E0(model, &e->mtx);
+    e->model = model;
+    e->state = 1;
+    e->unk4 = 1;
+    a = D_006ED840[e->anim];
+    e->step = 0;
+    e->unkA = a[e->step];
+    e->step++;
+    e->unk1 = D_006ED780[a[e->step]][0];
+    e->unk9 = a[e->step] << 2;
+}
+
 
 /* Starts switch n (when the room has it) as its zone says. */
 void func_00683A80(u8 n);
@@ -900,6 +1000,27 @@ void func_005AD2D0(f32 *pos, s16 *wait) {
     }
     *wait |= n;
 }
+void func_00622660(Obj250L *e);
+extern f32 D_00239DCC;
+
+/* A splash effect (0x41) at t's model's point 0x848 (x, z) and t's height. */
+void func_005ADB20(u8 *t);
+void func_005ADB20(u8 *t) {
+    f32 v[3];
+    Obj250L *e;
+    u8 *m = FIELD(t, u8 *, 0x34);
+
+    v[0] = FIELD(FIELD(m, u8 *, 0x848), f32, 0x30);
+    v[1] = FIELD(t, f32, 0x3C);
+    v[2] = FIELD(FIELD(m, u8 *, 0x848), f32, 0x38);
+    e = func_00620DB0(NULL, v, -1, 0x41, 0, 0x1A193, func_00622660);
+    if (e != NULL) {
+        e->unk23E = 0x100;
+        FIELD(e, f32, 0xA8) = D_00239DCC;
+    }
+}
+
+
 
 /* A task (func_00543800's) that turns room model `model` by the keyframes D_0023AB00 (with
    D_0023AB04's timing) while go is 1, then puts the model's matrix back. */

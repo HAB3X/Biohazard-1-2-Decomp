@@ -137,13 +137,13 @@ extern s32 gModelCount;          /* groups in use */
 #ifdef NON_MATCHING   /* first draft */
 void func_0018BB50(FlPacketGroup *g) {
     u32 old = g->base;
-    u32 base = flPS2GetSystemBuffAdrs(g->mem);
-    u32 *start;
-    u8 *head;
     u32 i;
-    u32 chain;
-    u32 *tag;
+    u32 *start;
+    u32 base = flPS2GetSystemBuffAdrs(g->mem);
     u32 t;
+    u32 chain;
+    u8 *head;
+    u32 *tag;
 
     g->base = base;
     start = (u32 *)(base + g->starts);
@@ -160,8 +160,10 @@ void func_0018BB50(FlPacketGroup *g) {
                 tag = (u32 *)((u8 *)tag + ((t & 0xFFFF) + 1) * 16);
                 break;
             case 0x20000000:            /* next */
-                tag[1] = tag[1] - old + base;
-                tag = (u32 *)tag[1];
+                t = tag[1] - old;
+                t += base;
+                tag[1] = t;
+                tag = (u32 *)t;
                 break;
             case 0x60000000:            /* ret */
                 chain = 0;

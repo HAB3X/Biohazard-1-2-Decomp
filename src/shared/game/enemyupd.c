@@ -157,49 +157,57 @@ void func_0067A370(Thing *t, s32 n);
 void func_0067A960(Thing *t) {
     s32 die = 0;
     u8 m;
+    s16 hp;
 
-    if (D_0071A030[t->set].unk45 & 8) {
-        if (t->act[0] == 1 || (t->act[0] == 2 && t->act[1] == 7)) {
-            if (t->hp != 0x7FFF) {
-                if (t->hp > 0) {
-                    t->hp -= 5;
-                    if (t->hp <= 0) {
-                        if (func_0060EF30(t)) {
-                            die = 1;
-                        } else {
-                            die = 0;
-                            t->hp = 1;
-                        }
-                    }
-                    if (die) {
-                        if (t->unk4 == 6) {
-                            t->act[1] = 6;
-                            m = 8;
-                            t->unkBA3 = 2;
-                        } else if (t->unk4 == 9) {
-                            m = 9;
-                            t->act[1] = 8;
-                            t->unkBA3 = 1;
-                        } else {
-                            t->act[1] = 2;
-                            t->unkBA3 = 1;
-                            if (func_0067A830(t)) {
-                                m = 0xB;
-                            } else {
-                                m = 2;
-                            }
-                        }
-                        func_00577CA0(t, m);
-                        D_0071A030[t->set].unk45 = 1;
-                        t->act[0] = 3;
-                        t->act[2] = 0;
-                        t->act[3] = 0;
-                        func_006782F0(t);
-                        func_0067A370(t, 1);
-                    }
-                }
+    if (!(D_0071A030[t->set].unk45 & 8)) {
+        return;
+    }
+    if (t->act[0] == 1 || (t->act[0] == 2 && t->act[1] == 7)) {
+    } else {
+        return;
+    }
+    if (t->hp == 0x7FFF) {
+        return;
+    }
+    if (t->hp <= 0) {
+        return;
+    }
+    if (t->hp > 0) {
+        t->hp -= 5;
+        if (t->hp <= 0) {
+        if (func_0060EF30(t)) {
+            die = 1;
+        } else {
+            die = 0;
+            t->hp = 1;
+        }
+    }
+    }
+    if (die) {
+        if (t->unk4 == 6) {
+            t->act[1] = 6;
+            m = 8;
+            t->unkBA3 = 2;
+        } else if (t->unk4 == 9) {
+            m = 9;
+            t->act[1] = 8;
+            t->unkBA3 = 1;
+        } else {
+            t->act[1] = 2;
+            t->unkBA3 = 1;
+            if (func_0067A830(t)) {
+                m = 0xB;
+            } else {
+                m = 2;
             }
         }
+        func_00577CA0(t, m);
+        D_0071A030[t->set].unk45 = 1;
+        t->act[0] = 3;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        func_006782F0(t);
+        func_0067A370(t, 1);
     }
 }
 #endif

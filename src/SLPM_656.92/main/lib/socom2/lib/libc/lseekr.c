@@ -3,7 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define _lseek_r Newlib_OpenR
 #define lseek func_001149A0
 
 #include "socom2/lib/libc/newlib.h"
@@ -19,6 +18,7 @@ typedef int ptrdiff_t;
 extern off_t lseek(int fd, off_t pos, int whence);
 
 // src: SOCOM2 src/lib/libc/lseekr.c _lseek_r
+off_t _lseek_r(struct _reent *ptr, int fd, off_t pos, int whence) __asm__("Newlib_OpenR");
 off_t _lseek_r(struct _reent *ptr, int fd, off_t pos, int whence) {
 	off_t ret;
 

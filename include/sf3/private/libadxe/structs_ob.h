@@ -267,7 +267,8 @@ typedef struct {
     Sint8 unk5D;
     Sint8 unk5E;
     Sint8 unk5F;
-    char pad54[12];         /* 96 bytes in Outbreak */
+    char pad54[8];
+    Sint32 unk2C;           /* 0x5c: the IOP buffer size, here in Outbreak's handle; 96 bytes in all */
 } ADXRNA_OBJ;
 
 typedef ADXRNA_OBJ* ADXRNA;

@@ -99,6 +99,7 @@ func_005D00E0  # link: undefined reference to `func_005D0110'
 kbd_reibun_input_sub  # try.py: 1 of 15 instructions differ
 menu_build_entry_0xda_ret  # try.py: 1 of 19 instructions differ
 palette_ng_sub2  # try.py: 3 of 67 instructions differ
+sce_cbfunc  # link: undefined reference to `func_00114390'
 setup_rw_moji  # link: undefined reference to `moji_tbl_abn_h'
 sk_board_ptr_replace  # try.py: 6 of 90 instructions differ
 sk_daisyo_check  # try.py: 1 of 21 instructions differ

@@ -3,7 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define SFTIM_InitTcode func_001759D8
+#define SFTIM_InitTcode SFTIM_UpdateItime
 #define NULL ((void *)0)
 typedef enum bool {
     false,

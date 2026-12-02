@@ -27,6 +27,42 @@ void func_005A9C70(void) {
 extern DrawObjFull D_00476DD0[];
 void func_00551590(u8 a, s32 b, DrawObjFull *player);
 
+void func_00550220(u8 a);
+void func_005508A0(s32 b, DrawObjFull *player);
+void func_00550CF0(s32 b, DrawObjFull *player);
+
+/* The room reset request a (1 and 5 func_00550220, 2 func_005508A0, 4 func_00550CF0). */
+void func_00551590(u8 a, s32 b, DrawObjFull *player) {
+    switch (a) {
+    case 0:
+    case 3:
+        break;
+    case 1:
+    case 5:
+        func_00550220(a);
+        break;
+    case 2:
+        func_005508A0(b, player);
+        break;
+    case 4:
+        func_00550CF0(b, player);
+        break;
+    }
+}
+
+void func_005510C0(u8 a);
+void func_00551450(u8 a);
+
+/* Room reset step a: 0-0xF func_005510C0, from 0x10 func_00551450. */
+void func_00551550(u8 a);
+void func_00551550(u8 a) {
+    if (a >= 0x10) {
+        func_00551450(a - 0x10);
+    } else {
+        func_005510C0(a);
+    }
+}
+
 void func_005BAED0(void);
 void func_005BAED0(void) {
     DrawObjFull *p;

@@ -13,6 +13,53 @@ s32 is_idle(void);
 void func_0064BFC0(s32 id, s32 on, s32 player);
 void func_0064C0A0(s32 row, s32 bit, s32 on, s32 col);
 
+void func_00540140(s32 a, s32 b, s32 c, s32 d, s32 e);
+void func_00682FC0(void *o, u8 model);
+
+/* func_00540140 for a with c, d, mode 2. */
+void func_005400A0(s32 a, s32 c, s32 d);
+void func_005400A0(s32 a, s32 c, s32 d) {
+    func_00540140(a, 2, c, d, 1);
+}
+
+
+/* func_00540140 for a with d and mode 1. */
+void func_005400E0(s32 a, s32 d);
+void func_005400E0(s32 a, s32 d) {
+    func_00540140(a, 0, 0, d, 1);
+}
+/* func_00540140 for a with d and e. */
+void func_00540120(s32 a, s32 d, s32 e);
+void func_00540120(s32 a, s32 d, s32 e) {
+    func_00540140(a, 0, 0, d, e);
+}
+
+
+
+/* func_00682FC0. */
+void func_00540260(void *o, u8 model);
+void func_00540260(void *o, u8 model) {
+    func_00682FC0(o, model);
+}
+void func_00683D90(void *e);
+void *func_00543800(void *owner, void *fn);
+void func_005A79E0(u8 k, void *m);
+
+/* For a player (type 0): a job (func_00683D90) holding room model `model` with b. */
+void func_00540270(u8 *o, u8 model, u8 b);
+void func_00540270(u8 *o, u8 model, u8 b) {
+    u8 *e;
+
+    if (o[2] == 0 && (e = func_00543800(0, func_00683D90)) != NULL) {
+        func_005A79E0(model, e + 0x30);
+        e[6] = model;
+        e[4] = b;
+        FIELD(e, u8 *, 0x28) = o;
+    }
+}
+
+
+
 void func_00540370(u32 n) {
     D_0048AD90[n >> 5] |= 1 << (n & 0x1F);
 }
@@ -142,6 +189,22 @@ extern u8 D_0071A000[][0x60];
 extern u8 D_0048BE24[][0x10];
 extern u8 D_0048BE28[][0x10];
 extern u16 D_0048BE2C[][8];
+
+/* Mark i's state for us: 0 ours (online, only when its value is up to date), else 2 when
+   D_0048AE30 has it, 1 when not. */
+s32 func_0064EC30(s32 i);
+s32 func_0064EC30(s32 i) {
+    if (is_idle() == 1 || func_001AF510() == 0) {
+        if (D_0048BF60.unk1D == D_0048AE20[i]) {
+            return 0;
+        }
+    } else {
+        if (D_0048BF60.unk1D == D_0048AE20[i] && D_0048AE70[i] == D_0048AE50[i]) {
+            return 0;
+        }
+    }
+    return D_0048AE30[i] == 0 ? 1 : 2;
+}
 
 /* A flag message from another player (online): 0 an event flag, 1 a flag word, 2 / 3 a mark
    taken or given back (the server's word on it when we're it, func_001AF0A0), 4 several flag

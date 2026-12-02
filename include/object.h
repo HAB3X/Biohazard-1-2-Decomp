@@ -33,13 +33,69 @@ typedef struct {
 
 /* File 2 keeps unk524 where File 1 has unk522, so its 0x528-0x553 sit 4 bytes lower (unk544 at 0x540, ...) and
    unk554 is 4 bytes longer: from 0x560 on the two agree again. Measured from the two games' identical functions
-   (their load and store offsets); the fields from 0xB1E on differ too, and aren't done yet. */
+   (their load and store offsets). From 0xB1C on they differ again (comments give File 1's offsets):
+   - 0x18 more bytes before unkB1C (0xB1C-0xBAF sit 0x18 higher);
+   - unkB98-unkBBF are reordered: no unkB9A, isNpc (File 1's 0xFF0) at 0xBB4, unkBB0 after unkBBF (0xBD4),
+     unkBB4-unkBBF 0x14 higher;
+   - 0xBC0-0xBE3 0x18 higher, the pad before unkBF0 8 bytes shorter (0xBF0-0xCCF 0x10 higher), the pad at
+     0xCD4 8 bytes shorter (0xCDC-0xCFF 8 higher) and no unkD00 (0xD04-0xDAB 4 higher);
+   - after OBJ_FIELDS, DrawObjFull's others are u16 and have a second u16[4] beside them (0xDAC-0xDB0 take 0x10
+     bytes), so from talkWait on its fields sit 0x10 higher, from unkFB0 0x1C, and the partner's tail differs
+     again (its size is 0x1100). Npc is 0x1180 bytes. */
 #ifdef VERSION_F2
 #define OBJ_FIELDS_522 s8 unk524; /* 0x522 */ u8 unk523;
 #define OBJ_UNK554 0x550
+#define OBJ_F2_B1C u8 f2_unkB1C[0x18];
+#define OBJ_FIELDS_B98 \
+    u8 unkB98;          /* 0xBB0: the character */ \
+    s8 unkB99;          /* 0xBB1: uses the shared motions */ \
+    u8 unkB9B;          /* 0xBB2: condition */ \
+    u8 unkB9C;          /* 0xBB3 */ \
+    u8 isNpc;           /* 0xBB4: (players) a computer-controlled partner */ \
+    u8 unkBB5[3]; \
+    s32 unkBA0;         /* 0xBB8: status */ \
+    s32 unkBA4;         /* 0xBBC: flags */ \
+    f32 unkBA8;         /* 0xBC0: its motion's speed */ \
+    s32 unkBAC;         /* 0xBC4 */ \
+    u16 unkBB4;         /* 0xBC8: (NPCs) their model + 1 */ \
+    u16 unkBB6;         /* 0xBCA */ \
+    u16 unkBB8;         /* 0xBCC */ \
+    u16 unkBBA;         /* 0xBCE */ \
+    u8 costume;         /* 0xBD0 */ \
+    u8 unkBBD; \
+    u8 unkBBE;          /* 0xBD2 */ \
+    u8 unkBBF; \
+    f32 unkBB0;         /* 0xBD4: D_00712280[kind] */
+#define OBJ_PAD_BE4 4
+#define OBJ_PAD_CD0 4
+#define OBJ_FIELDS_D00
 #else
 #define OBJ_FIELDS_522 u8 unk522[2]; s8 unk524; /* 0x524 */ u8 unk525[0x528 - 0x525];
 #define OBJ_UNK554 0x554
+#define OBJ_F2_B1C
+#define OBJ_FIELDS_B98 \
+    u8 unkB98;          /* 0xB98: the character */ \
+    s8 unkB99;          /* 0xB99: uses the shared motions */ \
+    u8 unkB9A;          /* 0xB9A */ \
+    u8 unkB9B;          /* 0xB9B: condition (0 fine, 1 caution, 2 danger, 3 ...) */ \
+    u8 unkB9C;          /* 0xB9C */ \
+    u8 unkB9D[0xBA0 - 0xB9D]; \
+    s32 unkBA0;         /* 0xBA0: status (2: danger, 8: poisoned...) */ \
+    s32 unkBA4;         /* 0xBA4: flags */ \
+    f32 unkBA8;         /* 0xBA8: its motion's speed */ \
+    s32 unkBAC;         /* 0xBAC */ \
+    f32 unkBB0;         /* 0xBB0: D_00712280[kind] */ \
+    u16 unkBB4;         /* 0xBB4: (NPCs) their model + 1 */ \
+    u16 unkBB6;         /* 0xBB6: (players) the virus held back: 1 */ \
+    u16 unkBB8;         /* 0xBB8: 2 */ \
+    u16 unkBBA;         /* 0xBBA */ \
+    u8 costume;         /* 0xBBC */ \
+    u8 unkBBD; \
+    u8 unkBBE;          /* 0xBBE: (NPCs) the model's virus rate (D_006E6BF0, by its low 3 bits) */ \
+    u8 unkBBF;
+#define OBJ_PAD_BE4 (0xBF0 - 0xBE4)
+#define OBJ_PAD_CD0 (0xCDC - 0xCD0)
+#define OBJ_FIELDS_D00 u8 unkD00[4];
 #endif
 
 /* The fields every character shares (up to 0xDA2); T is the struct's own tag. */
@@ -164,7 +220,9 @@ typedef struct {
     u8 unkAD4;          /* 0xAD4: a reaction pending */ \
     u8 unkAD5;          /* 0xAD5: which (D_006DDA80) */ \
     u8 unkAD6[0xAEC - 0xAD6]; \
-    u8 unkAEC[0xB34 - 0xAEC]; \
+    u8 unkAEC[0xB1C - 0xAEC]; \
+    OBJ_F2_B1C \
+    u8 unkB1C[0xB34 - 0xB1C]; \
     u8 unkB34;          /* 0xB34: (online) the server's answer to picking up (1 yes, 2 no) */ \
     u8 unkB35;          /* 0xB35: (online) for which request (cf. 0xDA7) */ \
     u8 unkB36[0xB40 - 0xB36]; \
@@ -178,25 +236,7 @@ typedef struct {
     u8 unkB64[0xB90 - 0xB64]; \
     f32 unkB90;         /* 0xB90: how far tilted to the ground (0-1) */ \
     f32 unkB94;         /* 0xB94: its speed */ \
-    u8 unkB98;          /* 0xB98: the character */ \
-    s8 unkB99;          /* 0xB99: uses the shared motions */ \
-    u8 unkB9A;          /* 0xB9A */ \
-    u8 unkB9B;          /* 0xB9B: condition (0 fine, 1 caution, 2 danger, 3 ...) */ \
-    u8 unkB9C;          /* 0xB9C */ \
-    u8 unkB9D[0xBA0 - 0xB9D]; \
-    s32 unkBA0;         /* 0xBA0: status (2: danger, 8: poisoned...) */ \
-    s32 unkBA4;         /* 0xBA4: flags */ \
-    f32 unkBA8;         /* 0xBA8: its motion's speed */ \
-    s32 unkBAC;         /* 0xBAC */ \
-    f32 unkBB0;         /* 0xBB0: D_00712280[kind] */ \
-    u16 unkBB4;         /* 0xBB4: (NPCs) their model + 1 */ \
-    u16 unkBB6;         /* 0xBB6: (players) the virus held back: 1 */ \
-    u16 unkBB8;         /* 0xBB8: 2 */ \
-    u16 unkBBA;         /* 0xBBA */ \
-    u8 costume;         /* 0xBBC */ \
-    u8 unkBBD; \
-    u8 unkBBE;          /* 0xBBE: (NPCs) the model's virus rate (D_006E6BF0, by its low 3 bits) */ \
-    u8 unkBBF; \
+    OBJ_FIELDS_B98 \
     f32 unkBC0;         /* 0xBC0 */ \
     f32 unkBC4;         /* 0xBC4 */ \
     u8 unkBC8[6]; \
@@ -208,7 +248,7 @@ typedef struct {
     s16 unkBD8[2];      /* 0xBD8: the head's angles (x, y; 0x10000 a turn) */ \
     s16 unkBDC[2];      /* 0xBDC: the same, as last set */ \
     struct DrawObjFull *unkBE0; /* 0xBE0: who it looks at */ \
-    u8 unkBE4[0xBF0 - 0xBE4]; \
+    u8 unkBE4[OBJ_PAD_BE4]; \
     f32 unkBF0[16];     /* 0xBF0: the head bone's matrix */ \
     s16 unkC30;         /* 0xC30: frames before it looks for someone else */ \
     u8 unkC32[2]; \
@@ -218,7 +258,8 @@ typedef struct {
     u8 unkC4E[2]; \
     u16 unkC50;         /* 0xC50: the breathing timer */ \
     u8 unkC52;          /* 0xC52: its key */ \
-    u8 unkC53[0xC58 - 0xC53]; \
+    u8 unkC53;          /* 0xC53: (partners) it has a target ... */ \
+    s32 unkC54;         /* 0xC54: ... this character (unk1068) */ \
     u16 unkC58;         /* 0xC58: (poison) frames to its next hurt */ \
     u16 unkC5A;         /* 0xC5A: (poison) frames left */ \
     u8 unkC5C[2]; \
@@ -253,7 +294,7 @@ typedef struct {
     s32 unkCB8;         /* 0xCB8 */ \
     u8 unkCBC[0xCCC - 0xCBC]; \
     u8 color[4];        /* 0xCCC: r, g, b, a */ \
-    u8 unkCD0[0xCDC - 0xCD0]; \
+    u8 unkCD0[OBJ_PAD_CD0]; \
     u8 unkCDC;          /* 0xCDC */ \
     u8 unkCDD; \
     u16 unkCDE;         /* 0xCDE: frames pushed against a wall */ \
@@ -266,7 +307,7 @@ typedef struct {
     s32 unkCEC;         /* 0xCEC */ \
     s32 unkCF0;         /* 0xCF0 */ \
     f32 unkCF4[3];      /* 0xCF4: the last move */ \
-    u8 unkD00[4]; \
+    OBJ_FIELDS_D00 \
     void *motions2[3];  /* 0xD04: (as motions) */ \
     u8 unkD10[0xD28 - 0xD10]; \
     s32 unkD28;         /* 0xD28 */ \
@@ -294,7 +335,12 @@ typedef struct DrawObjFull {
     s8 talk;            /* 0xDA8: (players) wants to ad-lib */
     s8 talkCmd;         /* 0xDA9: which (D_0023AFA8 / D_0023AFB0) */
     s16 unkDAA;         /* 0xDAA */
+#ifdef VERSION_F2
+    u16 others[4];      /* 0xDB0: (players) the other players' characters (0xFF: none) */
+    u16 othersModel[4]; /* 0xDB8: and the NPC model + 1 each has (0: none) */
+#else
     s8 others[4];       /* 0xDAC: (players) the other players' characters (-1: none) */
+#endif
     s32 talkWait;       /* 0xDB0: frames before it may talk again */
     s32 unkDB4;         /* 0xDB4: the reply it talks with */
     u8 unkDB8[0xDBC - 0xDB8];
@@ -317,6 +363,9 @@ typedef struct DrawObjFull {
     s8 unkFAA;          /* 0xFAA: (players) keep the old direction since the cut */
     u8 unkFAB;
     s32 unkFAC;         /* 0xFAC: (players, online) */
+#ifdef VERSION_F2
+    u8 f2_unkFB0[0xC];  /* 0xC more here: from unkFB0 on File 2's fields sit 0x1C higher */
+#endif
     u8 unkFB0[0xFB4 - 0xFB0];
     u8 held;            /* 0xFB4: (enemies) what they hold, 0xFF nothing */
     u8 unkFB5[2];
@@ -327,7 +376,11 @@ typedef struct DrawObjFull {
     u8 unkFCD[0xFDC - 0xFCD];
     f32 unkFDC[3];      /* 0xFDC: (way 1) where it walks to */
     u8 unkFE8[0xFF0 - 0xFE8];
+#ifdef VERSION_F2
+    u8 f2_unk100C;      /* (isNpc is at 0xBB4) */
+#else
     u8 isNpc;           /* 0xFF0: (players) a computer-controlled partner */
+#endif
     /* the partner's AI (SINGLE.BIN) */
     u8 unkFF1;          /* 0xFF1 */
     u8 unkFF2[2];
@@ -348,7 +401,16 @@ typedef struct DrawObjFull {
     s32 unk1034;        /* 0x1034 */
     u16 unk1038;        /* 0x1038: (partners) the heading it wants */
     u8 unk103A;         /* 0x103A: (partners) the moving step's state */
-    u8 unk103B[0x1054 - 0x103B];
+    u8 unk103B;         /* 0x103B: (partners) the thinking step's next state */
+    u8 unk103C[2];
+    u8 unk103E;         /* 0x103E: (partners) an index into D_0083952C */
+    u8 unk103F;         /* 0x103F */
+    u16 unk1040;        /* 0x1040: (partners) a step's frame limit */
+    u16 unk1042;
+    u16 unk1044;        /* 0x1044: (partners) a step's frame count */
+    u8 unk1046[2];
+    u32 unk1048;        /* 0x1048: (partners) flags (4, 0x10) */
+    u8 unk104C[0x1054 - 0x104C];
     u16 unk1054;        /* 0x1054: (partners) how it moves (1, 2, 8, 9: climbing...) */
     u16 unk1056;        /* 0x1056 */
     u16 unk1058;        /* 0x1058: (partners) the room it heads for */
@@ -360,7 +422,7 @@ typedef struct DrawObjFull {
     s8 unk1065;         /* 0x1065: (partners) the place it was at when it last looked for a way */
     s8 unk1066;         /* 0x1066: (partners) unk100C when it set out */
     s8 mode;            /* 0x1067: its D_00838860 entry */
-    u8 unk1068[4];
+    struct DrawObjFull *unk1068; /* 0x1068: (partners) the character it watches */
     u8 unk106C;         /* 0x106C: (partners) how near the nearest dangerous enemy is (0-2, 3 none) */
     u8 unk106D;         /* 0x106D: unk106C last frame */
     s8 unk106E;         /* 0x106E: that enemy (D_003FFCA0 index; -1 none) */
@@ -371,6 +433,9 @@ typedef struct DrawObjFull {
     u8 unk1075;         /* 0x1075 */
     u8 unk1076;         /* 0x1076: unk1075 last frame */
     u8 unk1077;         /* 0x1077: in danger (by D_00838CD0) */
+#ifdef VERSION_F2
+    u8 f2_unk1094[4];   /* File 2: from unk1078 on its fields sit 0x20 higher */
+#endif
     u8 unk1078;         /* 0x1078: func_005C6170's */
     u8 unk1079;         /* 0x1079: unk1078 last frame */
     u8 unk107A;         /* 0x107A: func_005C6240's */
@@ -386,6 +451,23 @@ typedef struct DrawObjFull {
     u16 unk1086;        /* 0x1086 */
     u16 unk1088;        /* 0x1088 */
     u16 unk108A;        /* 0x108A */
+#ifdef VERSION_F2
+    u8 unk108C[1];      /* 0x10AC */
+    u8 unk1090;         /* 0x10AD: (partners) an item */
+    u8 unk1094;         /* 0x10AE: (partners) where the item is */
+    u8 unk1095;         /* 0x10AF: (partners) an item was found */
+    u16 unk1096;        /* 0x10B0 */
+    u8 f2_unk10B2[2];
+    u16 f2_unk10B4;     /* 0x10B4: (partners) set: busy (func_00832B20) */
+    u8 f2_unk10B6[4];
+    u16 f2_unk10BA;     /* 0x10BA: (partners) 0x100: no healing (func_00835C50) */
+    u8 unk1098;         /* 0x10BC */
+    u8 unk1099;         /* 0x10BD */
+    u16 unk109A;        /* 0x10BE */
+    s32 unk109C;        /* 0x10C0 */
+    s32 unk10A0;        /* 0x10C4 */
+    u8 f2_unk10C8[4];   /* from unk10A4 on File 2's fields sit 0x28 higher */
+#else
     u8 unk108C[4];
     s32 unk1090;        /* 0x1090: (partners) an item (func_00835C50's, or ours in hand) */
     u8 unk1094;         /* 0x1094: (partners) where the item is */
@@ -396,6 +478,7 @@ typedef struct DrawObjFull {
     u16 unk109A;        /* 0x109A */
     s32 unk109C;        /* 0x109C */
     s32 unk10A0;        /* 0x10A0 */
+#endif
     u32 unk10A4;        /* 0x10A4: (partners) frames stuck */
     s8 unk10A8;         /* 0x10A8 */
     u8 unk10A9;         /* 0x10A9 */
@@ -405,15 +488,25 @@ typedef struct DrawObjFull {
     u8 unk10B8[8];      /* 0x10B8 */
     u8 unk10C0[8];      /* 0x10C0 */
     u8 unk10C8[8];      /* 0x10C8: unk10B0 + unk10B8 + unk10C0 */
+#ifdef VERSION_F2
+    u8 unk10D0[0x10E0 - 0x10D0 - 8];
+#else
     u8 unk10D0[0x10E0 - 0x10D0];
+#endif
 } DrawObjFull;          /* 0x10E0: a player's size (enemies are 0x1170, things 0xD90) */
 
 /* The NPCs (survivors and such, pool D_003E8230[10]: 0x1170 bytes). */
 typedef struct Npc {
     OBJ_FIELDS(Npc)
     u8 unkDA2[0xE58 - 0xDA2];
+#ifdef VERSION_F2
+    u8 f2_unkE5C[0xC];  /* File 2: from unkE58 on 0x10 higher (OBJ_FIELDS ends 4 higher) */
+#endif
     s32 unkE58[4][2][9]; /* 0xE58 */
     u8 unkF78[0xFB4 - 0xF78];
+#ifdef VERSION_F2
+    u8 f2_unkFC4[0xC];  /* from held on 0x1C higher */
+#endif
     u8 held;            /* 0xFB4 */
     u8 slot;            /* 0xFB5: its D_003614F0 record */
     u8 unkFB6;
@@ -442,7 +535,11 @@ typedef struct Npc {
     s8 unk102C;         /* 0x102C */
     u8 unk102D[0x1040 - 0x102D];
     s32 unk1040[3];     /* 0x1040 */
+#ifdef VERSION_F2
+    u8 unk104C[0x1134 - 0x104C - 4]; /* File 2: from unk1134 on 0x18 higher */
+#else
     u8 unk104C[0x1134 - 0x104C];
+#endif
     u8 unk1134[4];      /* 0x1134 */
     s8 unk1138;         /* 0x1138: a func_00652B50 request pending */
     u8 unk1139;         /* 0x1139: its argument */
@@ -453,7 +550,11 @@ typedef struct Npc {
     u8 unk1154;         /* 0x1154 */
     u8 unk1155[0x1162 - 0x1155];
     s8 unk1162;         /* 0x1162 */
+#ifdef VERSION_F2
+    u8 unk1163[0x1170 - 0x1163 - 8];
+#else
     u8 unk1163[0x1170 - 0x1163];
-} Npc;                  /* 0x1170 */
+#endif
+} Npc;                  /* 0x1170 (File 2: 0x1180) */
 
 #endif

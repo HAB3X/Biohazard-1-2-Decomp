@@ -3,7 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define SyncDCache InvalidDCache
 #define _sceSDC _sceIDC
 #include "smt3/common.h"
 #include "smt3/newlib_stat.h"
@@ -207,6 +206,7 @@ s32 unlink(const char *path);
 extern void _sceSDC(void *start, void *end);
 
 // src: SMT3 src/smt3/sdk/libkernl.c SyncDCache
+void SyncDCache(void *start, void *end) __asm__("InvalidDCache");
 void SyncDCache(void *start, void *end) {
     u32 status;
 

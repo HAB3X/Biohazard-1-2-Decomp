@@ -38,16 +38,15 @@ s32 func_001A8AD0(s32 id, s32 slot) {
     return 0;
 }
 
-#ifdef NON_MATCHING   /* first draft */
 /* A file's number in a partition, or -1. */
 s32 func_001A90C0(RoomPart *pt, const char *name) {
-    char tmp[0x10];
-    char end;
-    char base[0x100];
     char up[0x100];
-    char *p;
-    char *names;
     s32 i;
+    char *names;
+    char base[0x100];
+    char *p;
+    char tmp[0x11];
+    char *e;
 
     strcpy(up, name);
     if (pt->kind == 0) {
@@ -65,12 +64,11 @@ s32 func_001A90C0(RoomPart *pt, const char *name) {
             strcpy(base, p + 1);
         }
     }
-    p = base;
     if (strlen(base) == 0) {
         return -1;
     }
-    for (; *p != 0; p++) {
-        if (*p == '\\') {
+    for (p = base; *p != 0; p++) {
+        if ((s8)(s32)*p == '\\') {
             *p = '_';
         }
         if (*p == '/') {
@@ -84,16 +82,17 @@ s32 func_001A90C0(RoomPart *pt, const char *name) {
         }
     }
     names = pt->names;
-    for (i = 0; i < pt->count; i++, names += 0x10) {
+    i = 0;
+    e = &tmp[0x10];
+    for (; i < pt->count; names += 0x10, i++) {
         memcpy(tmp, names, 0x10);
-        end = 0;
+        *e = 0;
         if (strcmp(base, tmp) == 0) {
             return i + pt->base;
         }
     }
     return -1;
 }
-#endif
 
 /* While a file loads online, keep the connection serviced */
 void func_001AEF20(void) {
@@ -114,11 +113,17 @@ void func_001AEF20(void) {
     }
 }
 
+#ifdef VERSION_F2
+#define ONLINE_CHECK 9      /* func_001A8AD0's check for "online" (File 2 numbers them differently) */
+#else
+#define ONLINE_CHECK 7
+#endif
+
 /* Read a whole file into buf; returns its size (sectors * 2048), 0 if it isn't there. */
 s32 func_001A9270(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
     s32 fid;
     s32 n;
-    s32 online = func_001A8AD0(7, 1);
+    s32 online = func_001A8AD0(ONLINE_CHECK, 1);
 
     if (byNumber == 0) {
         fid = func_001A90C0(pt, name);
@@ -440,7 +445,7 @@ void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flag
 
 /* Reads file fid of the partition into buf. */
 void func_001A9380(RoomPart *pt, s32 fid, void *buf) {
-    s32 online = func_001A8AD0(7, 1);
+    s32 online = func_001A8AD0(ONLINE_CHECK, 1);
 
     while ((D_0023BB04 = ADXF_OpenAfs(pt->ptid, fid)) == NULL) {
     }
@@ -482,24 +487,26 @@ u8 *record_pool_reserve(s32 count, s32 owner);
 void func_001A97A0(u8 room, u8 a, u8 b);
 #ifdef NON_MATCHING   /* first draft */
 void func_001A97A0(u8 room, u8 a, u8 b) {
-    char name[0x100];
-    RoomNbdHeader hdr;
-    u8 *buf = D_003065DC;
+    s32 i;
+    Slot1468 *m;
+    Slot1468 *om;
+    u8 *buf = (u8 *)D_00306590.unk4C;
     u8 *packed;
     u8 *out;
     s32 *list;
     s32 n;
     s32 id;
-    s32 i;
+    RoomNbdHeader hdr;
+    char name[0x100];
 
     sprintf(name, D_0022ED40, room, a, b);
     if (func_001A96E0(name, buf) <= 0) {
         return;
     }
     memcpy(&hdr, buf, sizeof(hdr));
-    packed = D_003065DC + 0x180000;
+    packed = (u8 *)(D_00306590.unk4C + 0x180000);
     D_0023BE2C ^= 1;
-    out = packed + 0xC0000;
+    out = (u8 *)((s32)packed + 0xC0000);
     list = (s32 *)(buf + hdr.tex);
     n = *list++;
     id = (D_0023BE2C << 7) + 0x1800;
@@ -511,11 +518,12 @@ void func_001A97A0(u8 room, u8 a, u8 b) {
     }
     flCompact();
     func_001D0440((D_0023BE2C << 7) + 0x1800);
-    D_004700F0.buf = record_pool_reserve(0x80, 6);
-    D_004700F0.unk818 = NULL;
-    func_001D2720(&D_004700F0, 2, buf + hdr.model, buf + hdr.motion, NULL);
+    m = &D_004700F0;
+    m->buf = record_pool_reserve(0x80, 6);
+    m->unk818 = NULL;
+    func_001D2720(m, 2, buf + hdr.model, buf + hdr.motion, NULL);
     flCompact();
-    for (i = 0; i < D_004700F0.nparts; i++) {
+    for (i = 0; i < m->nparts; i++) {
         D_00470090[0x8A0 + i] = 1;
     }
     if (hdr.objModel != 0) {
@@ -527,9 +535,10 @@ void func_001A97A0(u8 room, u8 a, u8 b) {
         flSetRenderState(0xC, 0);
         flSetRenderState(0x66, 1);
         flSetRenderState(2, 0);
-        D_0038E774.buf = record_pool_reserve(0x400, 7);
-        D_0038E774.unk818 = NULL;
-        func_001D2720(&D_0038E774, 2, buf + hdr.objModel, buf + hdr.objMotion, NULL);
+        om = &D_0038E774;
+        om->buf = record_pool_reserve(0x400, 7);
+        om->unk818 = NULL;
+        func_001D2720(om, 2, buf + hdr.objModel, buf + hdr.objMotion, NULL);
     }
 }
 #endif
@@ -545,15 +554,15 @@ void func_001D0440(s32 base);
 void func_001A9FF0(const char *name, s16 *ids, s32 base);
 #ifdef NON_MATCHING   /* first draft */
 void func_001A9FF0(const char *name, s16 *ids, s32 base) {
+    struct { s32 w0, off, w2, n, rest[8]; } hdr;
     char path[0x100];
-    s32 hdr[12];
     u8 *buf;
     u8 *p;
     u8 *tim;
-    s32 *id;
     s32 n;
     s32 size;
     s32 i;
+    s32 *id;
 
     ids[0] = -1;
     if (base == -1) {
@@ -564,26 +573,23 @@ void func_001A9FF0(const char *name, s16 *ids, s32 base) {
     if (func_001A9780(path, buf) <= 0) {
         return;
     }
-    memcpy(hdr, buf, 0x30);
+    memcpy(&hdr, buf, 0x30);
     func_001D0440(base);
-    n = hdr[3];
-    if (hdr[1] == 0) {
+    n = hdr.n;
+    if (hdr.off == 0) {
         return;
     }
-    p = buf + hdr[1];
+    p = buf + hdr.off;
     tim = (u8 *)D_00306590.unk4C + 0x180000;
-    i = 0;
-    if (n > 0) {
-        id = (s32 *)(tim + 8);
-        for (; i < n; i++) {
-            size = *(s32 *)p;
-            lz_decompress_halfwords(p + 4, tim);
-            if (func_001D0250((u32)tim, *id) != 0) {
-                *ids = *id;
-            }
-            ids++;
-            p = p + 4 + size;
+    id = (s32 *)(tim + 8);
+    for (i = 0; i < n; i++) {
+        size = *(s32 *)p;
+        lz_decompress_halfwords(p + 4, tim);
+        if (func_001D0250((u32)tim, *id) != 0) {
+            *ids = *id;
         }
+        ids++;
+        p = p + 4 + size;
     }
     if (i < 7) {
         *ids = -1;

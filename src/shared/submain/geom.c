@@ -12,6 +12,7 @@ s16 func_00346C50(const f32 *a, const f32 *b);
 #ifdef NON_MATCHING   /* the original keeps d on the stack */
 s16 func_00346C50(const f32 *a, const f32 *b) {
     f32 d[3];
+    f32 *p = d;
 
     d[0] = b[0] - a[0];
     d[1] = b[1] - a[1];
@@ -19,7 +20,7 @@ s16 func_00346C50(const f32 *a, const f32 *b) {
     if (d[0] == 0.0f) {
         d[0] = D_00239CE4;
     }
-    return flConvertRtoS(func_00191B50(d[0], d[2]));
+    return flConvertRtoS(func_00191B50(p[0], p[2]));
 }
 #endif
 
@@ -184,6 +185,24 @@ void func_003411E0(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     out[1] = a[1] + dz * t;
 }
 
+/* out = a - b */
+void PointToPoint(f32 *out, const f32 *a, const f32 *b) {
+    f32 vb[4];
+    f32 va[4];
+    f32 *pb = vb;
+    f32 *pa = va;
+
+    *(Vec3 *)pb = *(Vec3 *)b;
+    *(Vec3 *)pa = *(Vec3 *)a;
+    asm volatile {
+        lqc2 vf4, 0(pb)
+        lqc2 vf5, 0(pa)
+        vsub.xyz vf6, vf5, vf4
+        sqc2 vf6, 0(pb)
+    }
+    *(Vec3 *)out = *(Vec3 *)vb;
+}
+
 void func_00340480(f32 *out, const f32 *a, const f32 *b);
 /* out = a - b (x, z). */
 void func_00340480(f32 *out, const f32 *a, const f32 *b) {
@@ -202,6 +221,58 @@ void func_00340480(f32 *out, const f32 *a, const f32 *b) {
     }
     out[0] = vb[0];
     out[1] = vb[1];
+}
+
+/* out = a + b */
+void func_003404F0(f32 *out, const f32 *a, const f32 *b) {
+    f32 va[4];
+    f32 vb[4];
+    f32 *pa = va;
+    f32 *pb = vb;
+
+    *(Vec3 *)pa = *(Vec3 *)a;
+    *(Vec3 *)pb = *(Vec3 *)b;
+    asm volatile {
+        lqc2 vf4, 0(pa)
+        lqc2 vf5, 0(pb)
+        vadd.xyz vf6, vf4, vf5
+        sqc2 vf6, 0(pa)
+    }
+    *(Vec3 *)out = *(Vec3 *)va;
+}
+
+/* out = a - b */
+void func_00340560(f32 *out, const f32 *a, const f32 *b) {
+    f32 va[4];
+    f32 vb[4];
+    f32 *pa = va;
+    f32 *pb = vb;
+
+    *(Vec3 *)pa = *(Vec3 *)a;
+    *(Vec3 *)pb = *(Vec3 *)b;
+    asm volatile {
+        lqc2 vf4, 0(pa)
+        lqc2 vf5, 0(pb)
+        vsub.xyz vf6, vf4, vf5
+        sqc2 vf6, 0(pa)
+    }
+    *(Vec3 *)out = *(Vec3 *)va;
+}
+
+/* out = v * s */
+void func_003405D0(f32 *out, const f32 *v, f32 s) {
+    f32 vv[4];
+    f32 *pv = vv;
+
+    *(Vec3 *)pv = *(Vec3 *)v;
+    asm volatile {
+        mfc1 t0, s
+        qmtc2.ni t0, vf4
+        lqc2 vf5, 0(pv)
+        vmulx.xyz vf6, vf5, vf4x
+        sqc2 vf6, 0(pv)
+    }
+    *(Vec3 *)out = *(Vec3 *)vv;
 }
 
 /* Point-in-polygon tests in the x-z plane (points are (x, z) pairs). */
@@ -421,4 +492,9 @@ s32 UnitNormalVectorCCW(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     flvecOuterProduct(out, w, u);
     flvecNormalize(out);
     return flvecCalcLength(out) != 0.0f;
+}
+
+/* x with its fraction dropped (towards 0). */
+f32 func_00341850(f32 x) {
+    return (s32)x;
 }

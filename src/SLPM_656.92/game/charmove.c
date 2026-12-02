@@ -232,9 +232,9 @@ s32 func_0063BCB0(DrawObjFull *o);
 
 void func_0063AB00(DrawObjFull *o);
 
-/* A player's frame counters (0xD2C, 0xD28): counting unless stopped (-1). */
+/* A player's frame counter unkD28 (File 2's 0xD2C): counting unless stopped (-1). */
 void func_0063AB00(DrawObjFull *o) {
-    if (o != NULL && o->type == 0 && o->unkD2C != -1) {
-        o->unkD2C++;
+    if (o != NULL && o->type == 0 && o->unkD28 != -1) {
+        o->unkD28++;
     }
 }

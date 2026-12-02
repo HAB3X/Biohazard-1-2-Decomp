@@ -37,7 +37,8 @@ typedef struct Thing {
     u8 act[4]; /* 0x008: action, its step and sub-steps */
     u8 unkC[2]; /* 0x00C */
     s16 unkE; /* 0x00E: (a timer) */
-    u8 unk10[4];
+    u8 unk10[2];
+    s16 unk12; /* 0x012: (a countdown, func_00605690) */
     void *update; /* 0x014: (per kind) */
     void *draw; /* 0x018 */
     struct Thing *next; /* 0x01C */
@@ -112,7 +113,11 @@ typedef struct Thing {
     f32 unkAA8; /* 0xAA8: gravity */
     u8 padAAC[0xAEC - 0xAAC];
     u8 unkAEC[4]; /* 0xAEC */
-    u8 padAF0[0xB28 - 0xAF0];
+    u8 padAF0[0xB1D - 0xAF0];
+    u8 unkB1D; /* 0xB1D: (func_00579C10) the candidate's number */
+    u8 unkB1E; /* 0xB1E */
+    u8 padB1F[0xB24 - 0xB1F];
+    void *unkB24; /* 0xB24: a candidate target */
     f32 unkB28[3]; /* 0xB28: carried along (0x54A bit 5) */
     u8 padB34[0xB98 - 0xB34];
     u8 set; /* 0xB98: its D_0071A030 entry */
@@ -123,7 +128,7 @@ typedef struct Thing {
     u8 unkB9D; /* 0xB9D */
     u8 unkB9E; /* 0xB9E */
     s8 unkB9F; /* 0xB9F */
-    u8 padBA0[0xBA1 - 0xBA0];
+    u8 unkBA0; /* 0xBA0: (func_005B3F70) its next step */
     u8 unkBA1; /* 0xBA1 */
     u8 padBA2[0xBA3 - 0xBA2];
     u8 unkBA3; /* 0xBA3 */
@@ -147,7 +152,8 @@ typedef struct Thing {
     s16 unkBDC; /* 0xBDC */
     u8 padBDE[0xBE8 - 0xBDE];
     u8 unkBE8[4]; /* 0xBE8 */
-    u8 padBEC[0xC20 - 0xBEC];
+    u8 padBEC[0xBF8 - 0xBEC];
+    s16 unkBF8[2][10]; /* 0xBF8 */
     s8 unkC20; /* 0xC20 */
     s8 unkC21; /* 0xC21 */
     s8 unkC22; /* 0xC22 */
@@ -163,17 +169,21 @@ typedef struct Thing {
     u8 unkC2C; /* 0xC2C: told the others (func_00576A70) */
     u8 padC2D;
     s16 unkC2E; /* 0xC2E */
-    u8 padC30[0xC36 - 0xC30];
+    s16 unkC30; /* 0xC30 */
+    u8 padC32[0xC36 - 0xC32];
     s8 unkC36; /* 0xC36 */
     u8 unkC37; /* 0xC37 */
-    u8 padC38[0xC3C - 0xC38];
+    u8 padC38;
+    u8 unkC39; /* 0xC39: its route point (unkC44) is set */
+    u8 padC3A[0xC3C - 0xC3A];
     f32 unkC3C; /* 0xC3C: unkBD4 last frame */
-    u8 padC40[0xC70 - 0xC40];
+    f32 unkC40; /* 0xC40: the start frame of the next motion 0x1A */
+    u8 unkC44[0xC70 - 0xC44]; /* 0xC44: (its route, func_00602250) */
     Vec4f unkC70; /* 0xC70 */
     u8 unkC80; /* 0xC80 */
     u8 padC81;
     u8 unkC82; /* 0xC82 */
-    u8 padC83;
+    u8 unkC83; /* 0xC83: its target is out of view */
     s8 unkC84; /* 0xC84 */
     u8 unkC85; /* 0xC85 */
     u8 unkC86; /* 0xC86 */
@@ -189,12 +199,16 @@ typedef struct Thing {
     u8 padC99;
     u8 unkC9A; /* 0xC9A */
     u8 unkC9B; /* 0xC9B */
-    u8 padC9C[0xCA0 - 0xC9C];
+    u8 unkC9C; /* 0xC9C */
+    s8 unkC9D; /* 0xC9D: frames to the next look at its target */
+    u8 padC9E[0xCA0 - 0xC9E];
     s8 unkCA0; /* 0xCA0 */
     u8 unkCA1; /* 0xCA1 */
     u8 padCA2[0xCCC - 0xCA2];
     u8 color[4]; /* 0xCCC */
-    u8 padCD0[0xCF8 - 0xCD0];
+    u8 padCD0[0xCE6 - 0xCD0];
+    u8 unkCE6; /* 0xCE6 */
+    u8 padCE7[0xCF8 - 0xCE7];
     ThingPush pushA; /* 0xCF8 */
     ThingPush pushB; /* 0xD0A */
     u8 unkD1C[0x10]; /* 0xD1C */
@@ -203,9 +217,21 @@ typedef struct Thing {
     u8 unkD40; /* 0xD40 */
     u8 padD41[0xD45 - 0xD41];
     s8 unkD45; /* 0xD45 */
-    u8 padD46[0xD55 - 0xD46];
+    u8 padD46[0xD48 - 0xD46];
+    s16 unkD48; /* 0xD48 */
+    u8 padD4A[0xD4E - 0xD4A];
+    s16 unkD4E; /* 0xD4E: the hp it staggers at */
+    u8 padD50[0xD55 - 0xD50];
     u8 unkD55; /* 0xD55 */
-    u8 padD56[0xD7D - 0xD56];
+    u8 padD56[0xD65 - 0xD56];
+    u8 unkD65; /* 0xD65 */
+    u8 padD66[0xD68 - 0xD66];
+    u8 unkD68; /* 0xD68 */
+    u8 padD69[0xD78 - 0xD69];
+    u8 unkD78; /* 0xD78 */
+    u8 padD79[0xD7B - 0xD79];
+    u8 unkD7B; /* 0xD7B: (func_006651B0) tries */
+    u8 padD7C;
     u8 unkD7D; /* 0xD7D: standing on a kind-0x81 floor */
     u8 padD7E[0xD90 - 0xD7E];
 } Thing;                /* 0xD90 */

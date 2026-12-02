@@ -220,6 +220,44 @@ void func_005CD660(void) {
     func_001AEF80();
 }
 
+extern u16 D_003065AA[];
+extern s8 *D_006D8EB0[];
+s8 *func_005CD060(s8 from, s8 *tbl);
+s8 func_005CCF30(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
+
+/* The next room on the way from room `from` to `to` (scenario table D_006D8EB0): a direct link
+   (3-byte entries, -1 ends) gives its door in *next; else a search (func_005CCF30). -1 when
+   already there. */
+s8 func_005CCE40(s8 from, s8 to, s8 *next);
+s8 func_005CCE40(s8 from, s8 to, s8 *next) {
+    s32 steps;
+    s8 *tbl = D_006D8EB0[D_003065AA[0]];
+    s8 *p;
+    s8 r;
+
+    steps = 0;
+    if (from == to) {
+        return -1;
+    }
+    if ((p = func_005CD060(from, tbl)) != NULL) {
+        goto test;
+    loop:
+        if (to == p[0]) {
+            *next = p[2];
+            return to;
+        }
+        p += 3;
+    test:
+        if (p[0] != -1) {
+            goto loop;
+        }
+    }
+    r = func_005CCF30(from, to, tbl, 0, &steps);
+    *next = steps - 1;
+    return r;
+}
+
+
 void func_005CD580(Task *t) {
     switch (t->step) {
     case 0:
@@ -495,6 +533,112 @@ extern char D_0070AEA0[];
 extern char D_0070AEC0[];
 extern char D_0070AEE0[];
 void func_001ADA60(s32 n, s32 byId, s32 file, s32 ptid);
+
+/* A 2D sprite (12 bytes): its picture (D_006D8F80), or (kind not 0) a plain box. */
+typedef struct {
+    s16 id;
+    s8 kind;
+    s8 flip;
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} Sprite2;
+
+typedef struct {
+    s32 tex;
+    u16 u;
+    u16 v;
+    u16 w;
+    u16 h;
+} SpritePicW;          /* a picture: its texture (in D_0023BEA4's table) and where in it */
+
+typedef struct {
+    s16 x, y, w, h;
+    u32 color;
+    s16 u0, v0, u1, v1;
+} SpriteQuad;
+
+typedef struct {
+    s16 x0, y0, x1, y1;
+    u32 color;
+} SpriteBox;
+
+extern SpritePicW D_006D8F80[];
+extern u32 *D_0023BEA4;
+void func_001AE430(s32 a, s32 b);
+int flSetRenderState(int state, u32 value);
+void func_0019CD60(s32 n, u32 *tex);
+void func_001AAB10(SpriteQuad *q);
+void net_flps0004(SpriteBox *b);
+
+#pragma push
+#pragma optimize_for_size off
+/* Draws n sprites in color (blend mode 5, or 1 when opaque); the original's loop jumps to its
+   test first, as pools.c's func_006B9650. */
+void func_005D1B20(Sprite2 *s, s32 n, u32 color, s32 opaque);
+void func_005D1B20(Sprite2 *s, s32 n, u32 color, s32 opaque) {
+    u32 tex;
+    SpriteBox b;
+    SpriteQuad q;
+    SpriteQuad *qp;
+    SpritePicW *d;
+    s32 i;
+
+    i = 0;
+    goto test;
+loop:
+    {
+        if (s->kind == 0) {
+            d = &D_006D8F80[s->id];
+            tex = D_0023BEA4[d->tex + 3];
+            qp = &q;
+            if (tex != 0) {
+                if (opaque == 0) {
+                    func_001AE430(4, 5);
+                } else {
+                    func_001AE430(4, 1);
+                }
+                flSetRenderState(0x63, 0x10000);
+                flSetRenderState(0x6C, 0);
+                func_0019CD60(1, &tex);
+                flSetRenderState(4, tex);
+                qp->x = s->x;
+                qp->y = s->y;
+                qp->w = s->w;
+                qp->h = s->h;
+                qp->color = color;
+                if (s->flip) {
+                    qp->u0 = d->u + d->w - 1;
+                    qp->u1 = d->u;
+                    qp->v0 = d->v;
+                    qp->v1 = d->v + d->h - 1;
+                } else {
+                    qp->u0 = d->u;
+                    qp->u1 = d->u + d->w - 1;
+                    qp->v0 = d->v;
+                    qp->v1 = d->v + d->h - 1;
+                }
+                func_001AAB10(qp);
+            }
+        } else {
+            func_001AE430(4, 5);
+            b.x0 = s->x;
+            b.y0 = s->y;
+            b.x1 = b.x0 + s->w;
+            b.y1 = b.y0 + s->h;
+            b.color = color;
+            net_flps0004(&b);
+        }
+        i++;
+        s++;
+    }
+test:
+    if (i < n) {
+        goto loop;
+    }
+}
+#pragma pop
 
 /* Kevin (character 1) is playing. */
 s32 func_005D2860(void) {

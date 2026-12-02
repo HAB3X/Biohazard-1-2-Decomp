@@ -136,7 +136,9 @@ Npc *func_00651810(u16 model) {
     n->held = 0xFF;
     func_005BB7C0(n->kind, n->unkBB4, n->unk54D, n->held);
     n->unkB99 = info->shared;
+#ifndef VERSION_F2 /* File 2 has no unkB9A */
     n->unkB9A = info->unk3;
+#endif
     n->unk544 = info->hp;
     n->unk546 = n->unk544;
     func_0062E0F0(n);
@@ -249,6 +251,15 @@ void func_005F4B30(u8 slot) {
     b[2] = 0;
     b[3] = 0;
     func_0064FB70(1, slot, b, D_0048BF60.unk1D);
+}
+
+/* Starts NPC n's next step: unkFD0 cleared, the step count up. */
+void func_0068A6E0(Npc *n);
+void func_0068A6E0(Npc *n) {
+    n->unkFD0[0] = 0;
+    n->unk1150++;
+    n->unkFD0[2] = 0;
+    n->unkFD0[3] = 0;
 }
 
 /* Whether NPC record i's model is one the scenario loads (1) or not (-1). */
@@ -506,6 +517,18 @@ f32 func_0067DAF0(u8 area);
 
 /* Once a frame: the NPCs (only those in our scenario do anything). */
 void func_00651340(void);
+/* Placement fields, each through its own symbol (stride 0x78 like D_003614F0). */
+typedef struct { s8 v; u8 pad[0x77]; } NpcPlaceS8;
+typedef struct { f32 v[3]; u8 pad[0x6C]; } NpcPlaceVec;
+typedef struct { u16 v; u8 pad[0x76]; } NpcPlaceU16;
+typedef struct { u8 v; u8 pad[0x77]; } NpcPlaceU8;
+typedef struct { s32 v; u8 pad[0x74]; } NpcPlaceS32;
+extern NpcPlaceS8 D_003614F1[0x40];     /* .scenario */
+extern NpcPlaceVec D_003614F8[0x40];    /* .pos */
+extern NpcPlaceU16 D_00361504[0x40];    /* .heading */
+extern NpcPlaceU8 D_0036150E[0x40];     /* .state */
+extern NpcPlaceS32 D_00361518[0x40];    /* .unk28 */
+
 #ifdef NON_MATCHING   /* first draft */
 void func_00651340(void) {
     NpcRecord *r;
@@ -714,7 +737,6 @@ s32 func_00652370(s32 model, s32 x, s32 y, s32 z) {
 
 /* Where an unplaced NPC of a model will be: its scenario, position and heading. */
 s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading);
-#ifdef NON_MATCHING   /* first draft */
 #pragma push
 #pragma optimization_level 4
 s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading) {
@@ -722,18 +744,17 @@ s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading) {
 
     for (i = 0; i < 0x40; i++) {
         if (model == D_003614F0[i].model && !(D_003614F0[i].flags & 1)) {
-            D_003614F0[i].scenario = scenario;
-            *(Vec3 *)D_003614F0[i].pos = *(Vec3 *)pos;
-            D_003614F0[i].heading = heading;
-            D_003614F0[i].state = 0;
-            D_003614F0[i].unk28 = 0;
+            D_003614F1[i].v = scenario;
+            *(Vec3 *)D_003614F8[i].v = *(Vec3 *)pos;
+            D_00361504[i].v = heading;
+            D_0036150E[i].v = 0;
+            D_00361518[i].v = 0;
             break;
         }
     }
     return 0;
 }
 #pragma pop
-#endif
 
 /* The NPC of a model is no longer placed. */
 s32 func_006527B0(u32 model);
@@ -1143,51 +1164,8 @@ void func_0068B150(Npc *n) {
 }
 s32 func_0068B1B0(Npc *n);
 s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
-typedef struct {
-    s32 unk0;
-    f32 pos[3];         /* 0x04 */
-    u8 unk10[0x30];
-} WayNode;              /* 0x40 */
-
-WayNode *func_00602220(void);    /* (navnodes.c, as NavNode *) */
-s8 func_00602290(const f32 *pos);
-u8 func_00602230(s32 from, s32 to);
-
-/* The next point on the way from b to a (through the room's way nodes): the next node's spot,
-   or a itself; the next node (-1 none). */
-s32 func_00602A20(f32 *out, f32 *a, f32 *b);
-#ifdef NON_MATCHING   /* registers (b isn't kept in the original) and the vector copies' order */
-s32 func_00602A20(f32 *out, f32 *a, f32 *b) {
-    WayNode *nodes = func_00602220();
-    s8 from = func_00602290(b);
-    s8 to = func_00602290(a);
-    u8 next;
-
-    if (from < 0 || to < 0) {
-        out[0] = a[0];
-        out[1] = a[1];
-        out[2] = a[2];
-        return -1;
-    }
-    if (from == to) {
-        out[0] = a[0];
-        out[1] = a[1];
-        out[2] = a[2];
-        return to;
-    }
-    next = func_00602230(from, to);
-    if (next == 0xFF) {
-        out[0] = a[0];
-        out[1] = a[1];
-        out[2] = a[2];
-        return -1;
-    }
-    out[0] = nodes[next].pos[0];
-    out[1] = nodes[next].pos[1];
-    out[2] = nodes[next].pos[2];
-    return (s8)next;
-}
-#endif
+/* The next point on the way from b to a through the room's route nodes (navnodes.c). */
+s8 func_00602A20(f32 *out, f32 *a, f32 *b);
 
 /* Walking up to player p: aims at where they stand (or, past a wall or with the 0x78th part
    flag, func_00602A20's way round), and stops within 100 or blocked. */
@@ -1212,6 +1190,31 @@ void func_0068AD40(Npc *n, DrawObjFull *p) {
         break;
     }
 }
+/* Walking to `to`: as func_0068AD40, stopping within 50. */
+void func_0068AE50(Npc *n, f32 *to);
+void func_0068AE50(Npc *n, f32 *to) {
+    s32 hit;
+
+    switch ((u8)n->unkFD0[3]) {
+    case 0:
+        *(Vec3 *)n->unkFDC = *(Vec3 *)to;
+        if (func_00549860(n->unk38, to, 0x4FFFF, 0, &hit) != 1 && !(n->unkF4[0x16C - 0xF4] & 1)) {
+            break;
+        }
+        n->unkFD0[3] = 1;
+        func_00602A20(n->unkFDC, to, n->unk38);
+    case 1:
+        if (func_00549860(n->unk38, n->unkFDC, 0x4FFFF, 0, &hit) == 1 || (n->unkF4[0x16C - 0xF4] & 1)) {
+            n->unkFD0[3] = 0;
+        }
+        if (func_00634380(n, n->unkFDC) < 50.0f) {
+            n->unkFD0[3] = 0;
+        }
+        break;
+    }
+}
+
+
 
 /* Following its player (0x1020): stays put near (100), walks up (func_0068AD40) further away,
    and gives up past 300. */

@@ -148,7 +148,54 @@ Sint32 PS2RNA_GetNumData(ADXRNA rna);
 
 Sint32 PS2RNA_GetNumRoom(ADXRNA rna);
 
-void PS2RNA_ExecHndl(ADXRNA rna);
+// src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_ExecHndl
+void PS2RNA_ExecHndl(ADXRNA rna) {
+    SJCK chunk;
+    Sint32 var_s2;
+    Sint32 i;
+
+    if (rna->unk5C != 1) {
+        return;
+    }
+
+    var_s2 = 0;
+
+    for (i = 0; i < rna->num_chan; i++) {
+        if (DTR_GetStat(rna->dtr[i]) == 1) {
+            continue;
+        }
+
+        if (SJ_GetNumData(rna->psj[i]->unk8, 0) != rna->unk2C) {
+            continue;
+        }
+
+        var_s2 += 1;
+    }
+
+    if (var_s2 != rna->num_chan) {
+        return;
+    }
+
+    i = 0;
+
+    if (var_s2 <= 0) {
+        return;
+    }
+
+    for (i = 0; i < rna->num_chan; i++) {
+        SJ_GetChunk(rna->psj[i]->unk8, 0, SJCK_LEN_MAX, &chunk);
+        SJ_PutChunk(rna->psj[i]->unk8, 0, &chunk);
+        SJ_GetChunk(rna->psj[i]->unk8, 0, SJCK_LEN_MAX, &chunk);
+
+        if (chunk.len != rna->unk2C) {
+            while (1) {}
+        }
+
+        SJ_PutChunk(rna->psj[i]->unk8, 0, &chunk);
+        rna->unk5F = 0;
+        DTR_Start(rna->dtr[i]);
+    }
+}
 
 
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_ExecServer

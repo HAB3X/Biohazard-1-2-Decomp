@@ -32,7 +32,11 @@ void func_001B11C0(void *p) {
 }
 
 void func_001B11D0(void *p) {
+#ifdef VERSION_F2
+    memset(p, 0, 0x1F48);       /* File 2's motion set is 4 bytes bigger */
+#else
     memset(p, 0, 0x1F44);
+#endif
 }
 
 void func_001B11E0(void *p) {

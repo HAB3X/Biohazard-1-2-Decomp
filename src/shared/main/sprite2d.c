@@ -234,3 +234,31 @@ s32 func_001AB4F0(Tri2D *t) {
     return 1;
 }
 #endif
+
+extern s32 D_00282154[];        /* the screen's x offset */
+extern s32 D_00282158[];        /* and y */
+extern f32 gSysZMax[];          /* (an array: read absolutely) */
+
+/* Whether (x, y, z) is on the 4096x4096 drawing area (after the screen offset) and in depth. */
+s32 func_00193860(f32 x, f32 y, f32 z) {
+    s32 lim = 0xFFF;
+
+    x += (f32)D_00282154[0];
+    y += (f32)D_00282158[0];
+    if ((f32)lim < x) {
+        return 0;
+    }
+    if (!(0.0f <= x)) {
+        return 0;
+    }
+    if ((f32)lim < y) {
+        return 0;
+    }
+    if (!(0.0f <= y)) {
+        return 0;
+    }
+    if (z < 0.0f) {
+        return 0;
+    }
+    return !(gSysZMax[0] < z);
+}

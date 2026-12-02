@@ -31,8 +31,6 @@ aSendBuff = 0x003279F0;
 aRecvBuff = 0x003299F0;
 // src: MH1-SYM 0x004E4750
 MySnapRegWeb = 0x0032CEB0;
-// src: MH1-SYM 0x0030DE00
-adxsmp_init_cnt = 0x001F1A10;
 // src: MH1-SYM 0x0030F258
 adxcrs_lvl = 0x001F2DA0;
 // src: MH1-SYM 0x00314830
@@ -86,3 +84,12 @@ D_0021FDB8 = 0x002269B8;
 StopTimerCounter = 0x0011E950; // type:func
 GetTimerBaseTime = 0x0011EAB8; // type:func
 GetTimerCount = 0x0011EB78; // type:func
+// libm's atan2f and acosf: one 6-instruction shape (a jump to the kernel), so the shape match can't pair them
+atan2f = 0x001223B0; // type:func
+acosf = 0x00122398; // type:func
+// Fields of D_00306590 that File 2's twins read at the same offsets (D_00306590 = 0x003137A0; from 0x3065D0 on
+// File 2 sits 0x10 further)
+D_003065A4 = 0x003137B4;
+D_003065CC = 0x003137DC;
+D_003065E6 = 0x00313806;
+D_0030662C = 0x0031384C;

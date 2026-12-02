@@ -722,7 +722,6 @@ void func_006530F0(ThingRec *t, u8 a, u8 b);
 void func_00653090(ThingRec *t);
 
 /* A thing mark's step: 1 places it after its wait, 2 moves it round 7 spots every 150 frames. */
-#ifdef NON_MATCHING   /* loads the stack byte r before m->unk8 for func_006530F0 (as func_0055D510) */
 void func_0055D3A0(Mark *m) {
     ThingRec *t = &D_3614F0[m->id];
     u8 r;
@@ -735,7 +734,7 @@ void func_0055D3A0(Mark *m) {
         case 1:
             if (m->unk12 <= 0) {
                 if (func_005CCE40((s8)t->room, m->unk8, &r) >= 0) {
-                    func_006530F0(t, m->unk8, r);
+                    func_006530F0(t, m->unk8, U8Val(r));
                 }
                 m->state = 0;
             } else {
@@ -759,7 +758,6 @@ void func_0055D3A0(Mark *m) {
         break;
     }
 }
-#endif
 
 /* An enemy mark's step: 1 after its wait, 3 ... */
 void func_0055D510(Mark *m) {

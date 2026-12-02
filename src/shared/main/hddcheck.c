@@ -26,9 +26,18 @@ s32 func_001BBA60(void) {
 
 extern u32 *D_002180B0[];   /* messages */
 
+#ifdef VERSION_F2
+extern u8 D_003065CD[];         /* (Options) the language */
+extern u32 **D_0021ECA0[];      /* per language */
+
+u32 *func_001C0220(s32 id) {
+    return D_0021ECA0[D_003065CD[0]][id];
+}
+#else
 u32 *func_001C0220(s32 id) {
     return D_002180B0[id];
 }
+#endif
 
 void func_001B4340(s32 z);
 void func_001B4300(s32 size);
@@ -96,4 +105,15 @@ s32 func_001BB210(Task *t) {
         break;
     }
     return 1;
+}
+
+void func_001BC530(s32 *job, s32 err);
+
+void func_001BBD30(s32 *job, s32 err) {
+    if (err == -5) {
+        job[2] = -5;
+    } else {
+        job[2] = -99;
+    }
+    func_001BC530(job, err);
 }

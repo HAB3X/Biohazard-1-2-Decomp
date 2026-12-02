@@ -1,0 +1,536 @@
+#include "common.h"
+
+/* File 1's demo menus: text items drawn with func_005578F0. */
+
+typedef struct {
+    s16 id;             /* 0x0: the picture (font entry) */
+    s8 kind;            /* 0x2: 0 a picture, else a filled box */
+    s8 flip;            /* 0x3: mirrored */
+    s16 x;              /* 0x4 */
+    s16 y;              /* 0x6 */
+    s16 w;              /* 0x8 */
+    s16 h;              /* 0xA */
+} MenuText;             /* 0xC */
+
+typedef struct {
+    s32 tex;            /* 0x0: its texture (rescache id - 0x2600) */
+    u16 u, v, w, h;     /* 0x4 */
+} MenuFont;             /* 0xC */
+
+typedef struct {
+    s16 x, y, w, h;
+    u32 color;
+    s16 u0, v0, u1, v1;
+} Sprite2D;
+
+typedef struct {
+    s16 r[4];           /* x0, y0, x1, y1 */
+    u32 c[1];
+} Box2D;
+
+void func_005578F0(MenuText *t, MenuFont *font, s32 n, u32 color);
+s32 rescache_lookup_current(s32 id);
+void func_001AE430(s32 a, s32 b);
+void flSetRenderState(s32 cmd, u32 arg);
+void func_0019CD60(s32 n, s32 *handles);
+s32 func_001AAB10(Sprite2D *s);
+void net_flps0004(Box2D *b);
+void func_001B3720(s32 a, s32 x, s32 y, s32 b, s32 c, s32 d);
+
+extern MenuFont D_0055CA80[];
+extern MenuText D_0055CE00[];     /* the menus' texts */
+extern s32 D_0055FAA0[];
+
+void func_00555990(void) {
+    func_005578F0(&D_0055CE00[1], D_0055CA80, 5, -1);
+    func_001B3720(0, 0x140, 0x2A, 1, 0x18, D_0055FAA0[0]);
+}
+
+/* A menu cursor's reset: state 2, step 2, frame 0. */
+void func_00554EA0(u8 *c) {
+    c[1] = 2;
+    c[2] = 2;
+    c[3] = 0;
+}
+
+typedef struct {
+    u8 unk0[0xC];
+    s32 value;          /* 0xC */
+} MenuNum;
+
+/* value as decimal digits (strings 0x15 on), right to left from D_0055CF08's place. */
+void func_005562A0(MenuNum *m) {
+    MenuText t = D_0055CE00[22];
+    s32 v;
+    s16 *x = &t.x;
+
+    v = m->value;
+    if (v < 0) {
+        v = 0;
+    }
+    do {
+        t.id = v % 10 + 0x15;
+        func_005578F0(&t, D_0055CA80, 1, -1);
+        *x -= 0x10;
+        v /= 10;
+    } while (v > 0);
+}
+
+/* Draws n menu items: pictures from font, or boxes, in color. */
+void func_005578F0(MenuText *t, MenuFont *font, s32 n, u32 color) {
+    s32 tex;
+    Box2D b;
+    Sprite2D s;
+    Sprite2D *sp;
+    MenuFont *f;
+    s32 i;
+    s16 *y0;
+    s16 *x1;
+    s16 *y1;
+    u32 *c;
+
+    for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
+        if (t->kind == 0) {
+            sp = &s;
+            f = &font[t->id];
+            tex = rescache_lookup_current(f->tex + 0x2600);
+            if (tex == 0) {
+                continue;
+            }
+            func_001AE430(4, 5);
+            flSetRenderState(0x63, 0x10000);
+            flSetRenderState(0x6C, 0);
+            func_0019CD60(1, &tex);
+            flSetRenderState(4, tex);
+            sp->x = t->x;
+            sp->y = t->y;
+            sp->w = t->w;
+            sp->h = t->h;
+            sp->color = color;
+            if (t->flip) {
+                sp->u0 = f->u + f->w - 1;
+                sp->u1 = f->u;
+                sp->v0 = f->v;
+                sp->v1 = f->v + f->h - 1;
+            } else {
+                sp->u0 = f->u;
+                sp->u1 = f->u + f->w - 1;
+                sp->v0 = f->v;
+                sp->v1 = f->v + f->h - 1;
+            }
+            func_001AAB10(sp);
+        } else {
+            b.r[0] = t->x;
+            *y0 = t->y;
+            *x1 = b.r[0] + t->w;
+            *y1 = *y0 + t->h;
+            *c = color;
+            net_flps0004(&b);
+        }
+    }
+}
+
+extern void *D_0023BE40;        /* the demo work */
+void func_001AD470(void);
+void func_001B6EF0(s32 id);
+
+void func_0054BFE0(void) {
+    D_0023BE40 = NULL;
+    func_001AD470();
+}
+
+/* A menu cursor moved by up (4) or down (8) step at a time within 0..max-1; a sound when it moves. */
+s32 func_0054A700(u16 keys, s32 cur, s32 max, s32 step) {
+    s32 old = cur;
+
+    if ((keys & 4) && cur - step >= 0) {
+        cur -= step;
+    }
+    if ((keys & 8) && cur + step < max) {
+        cur += step;
+    }
+    if (cur != old) {
+        func_001B6EF0(2);
+    }
+    return cur;
+}
+
+/* A menu's per-frame step: state D_005A4420[0] 0 runs func_00552C10 on it, 1 advances c[1]. */
+extern u8 D_005A4420[];
+void func_00552C10(u8 *s);
+void func_001B3960(void);
+
+void func_00552BA0(s8 *c) {
+    func_001B3960();
+    switch (D_005A4420[0]) {
+    case 0:
+        func_00552C10(D_005A4420);
+        break;
+    case 1:
+        c[1]++;
+        break;
+    }
+}
+
+/* A menu's fade (bytes at 0x30): in (1) fades from black and holds, else fades out; 1 when it is done. */
+typedef struct {
+    u8 unk0[0x30];
+    u8 state;           /* 0x30 */
+    s8 hold;            /* 0x31 */
+    s8 wait;            /* 0x32 */
+    u8 alpha;           /* 0x33 */
+    u8 unk34;
+    u8 mode;            /* 0x35 */
+} MenuFade;
+
+u8 func_00555780(MenuFade *f, s32 in) {
+    u8 done = 0;
+
+    if (in) {
+        switch (f->state) {
+        case 0:
+            f->state++;
+            f->hold = 0;
+            f->wait = 0;
+            f->alpha = 0;
+            f->mode = 1;
+            func_001B6EF0(6);
+            break;
+        case 1:
+            if (f->alpha >= 0xDF) {
+                f->state++;
+                f->alpha = 0xFF;
+                f->mode = 0;
+            } else {
+                f->alpha += 0x20;
+            }
+            break;
+        case 2:
+            if (++f->wait >= 3) {
+                f->state++;
+                f->wait = 3;
+            }
+            break;
+        case 3:
+            if (++f->hold >= 4) {
+                f->alpha = 0;
+                done = 1;
+            }
+            break;
+        }
+    } else {
+        switch (f->state) {
+        case 0:
+            f->state++;
+            f->hold = 4;
+            f->wait = 3;
+            f->alpha = 0xFF;
+            f->mode = 0;
+            func_001B6EF0(5);
+            break;
+        case 1:
+            if (--f->hold <= 0) {
+                f->state++;
+                f->hold = 0;
+            }
+            break;
+        case 2:
+            if (--f->wait <= 0) {
+                f->state++;
+                f->wait = 0;
+                f->mode = 1;
+            }
+            break;
+        case 3:
+            if (f->alpha <= 0x40) {
+                f->alpha = 0;
+                done = 1;
+                f->mode = 2;
+            } else {
+                f->alpha -= 0x20;
+            }
+            break;
+        }
+    }
+    return done;
+}
+
+/* Draws n menu items like func_005578F0, with the title's fonts (D_00559690, textures from the demo work's list
+   at 0x18; entry 2 is left out while its 0x15C is set). */
+typedef struct {
+    u8 unk0[0x18];
+    s32 tex[(0x15C - 0x18) / 4]; /* 0x18 */
+    s32 unk15C;         /* 0x15C */
+} MenuWork;
+extern MenuFont D_00559690[];
+
+void func_0054BFF0(MenuText *t, s32 n, u32 color) {
+    s32 tex;
+    Box2D b;
+    Sprite2D s;
+    Sprite2D *sp;
+    MenuFont *f;
+    s32 i;
+    s16 *y0;
+    s16 *x1;
+    s16 *y1;
+    u32 *c;
+
+    flSetRenderState(0x5F, 5);
+    flSetRenderState(0x60, 0);
+    flSetRenderState(0x6C, 0);
+    for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
+        if (t->kind == 0) {
+            f = &D_00559690[t->id];
+            sp = &s;
+            if (((MenuWork *)D_0023BE40)->unk15C != 0 && t->id == 2) {
+                continue;
+            }
+            tex = ((MenuWork *)D_0023BE40)->tex[f->tex];
+            if (tex == 0) {
+                continue;
+            }
+            func_001AE430(4, 5);
+            flSetRenderState(0x63, 0x10000);
+            flSetRenderState(0x6C, 0);
+            func_0019CD60(1, &tex);
+            flSetRenderState(4, tex);
+            sp->x = t->x;
+            sp->y = t->y;
+            sp->w = t->w;
+            sp->h = t->h;
+            sp->color = color;
+            if (t->flip) {
+                sp->u0 = f->u + f->w - 1;
+                sp->u1 = f->u;
+                sp->v0 = f->v;
+                sp->v1 = f->v + f->h - 1;
+            } else {
+                sp->u0 = f->u;
+                sp->u1 = f->u + f->w - 1;
+                sp->v0 = f->v;
+                sp->v1 = f->v + f->h - 1;
+            }
+            func_001AAB10(sp);
+        } else {
+            b.r[0] = t->x;
+            *y0 = t->y;
+            *x1 = b.r[0] + t->w;
+            *y1 = *y0 + t->h;
+            *c = color;
+            net_flps0004(&b);
+        }
+    }
+}
+
+/* Bit `bit` of player who's (-1: the first) two 256-bit sets. */
+extern u32 D_00305DF4[][8];
+extern u32 D_00305E54[][8];
+
+s32 func_00554EC0(s8 who, u16 bit);
+#ifdef NON_MATCHING   /* the original keeps a dead copy of the else block after the who == -1 test (3 instructions) */
+s32 func_00554EC0(s8 who, u16 bit) {
+    return (D_00305DF4[(u8)(who == -1 ? 0 : (u8)who)][(u32)bit >> 5] & (1 << (bit & 0x1F))) != 0;
+}
+#endif
+
+s32 func_00554F30(s8 who, u16 bit);
+#ifdef NON_MATCHING   /* the original keeps a dead copy of the else block after the who == -1 test (3 instructions) */
+s32 func_00554F30(s8 who, u16 bit) {
+    return (D_00305E54[(u8)(who == -1 ? 0 : (u8)who)][(u32)bit >> 5] & (1 << (bit & 0x1F))) != 0;
+}
+#endif
+
+/* Draws n boxes (the items' places) shaded with four corner colours. */
+typedef struct {
+    s16 r[4];           /* x0, y0, x1, y1 */
+    u32 c[4];
+} Box4;
+void func_001AB0A0(Box4 *b);
+
+void func_00557AF0(MenuText *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3) {
+    Box4 b;
+    s32 i;
+    s16 *y0;
+    s16 *x1;
+    s16 *y1;
+    u32 *p0;
+    u32 *p1;
+    u32 *p2;
+    u32 *p3;
+
+    for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], p0 = &b.c[0], p1 = &b.c[1], p2 = &b.c[2], p3 = &b.c[3];
+         i < n; i++, t++) {
+        b.r[0] = t->x;
+        *y0 = t->y;
+        *x1 = b.r[0] + t->w;
+        *y1 = *y0 + t->h;
+        *p0 = c0;
+        *p1 = c1;
+        *p2 = c2;
+        *p3 = c3;
+        func_001AB0A0(&b);
+    }
+}
+
+/* A white box at D_0055FBC0[k] that shrinks to its centre as f closes (a quarter of its width per hold
+   step, a third of its height per wait step, 2 high at last), drawn in f's alpha. */
+typedef struct {
+    u16 x, y, w, h;
+} MenuRect;
+extern MenuRect D_0055FBC0[];
+
+void func_00557790(MenuFade *f, u8 k);
+#ifdef NON_MATCHING   /* register allocation and the width test's block order differ (the original keeps the width in a1 across both arms) */
+void func_00557790(MenuFade *f, u8 k) {
+    MenuText t;
+    u16 cw;
+    u16 ch;
+    u16 w;
+    u16 h;
+    u16 x;
+    u16 y;
+
+    if (f->alpha != 0) {
+        cw = D_0055FBC0[k].w;
+        if (f->hold >= 4) {
+            w = 0;
+        } else {
+            w = cw - (u16)(((u32)cw >> 2) * f->hold);
+        }
+        x = (u16)(((u32)cw >> 1) + D_0055FBC0[k].x) - ((u32)w >> 1);
+        ch = D_0055FBC0[k].h;
+        if (f->wait >= 3) {
+            h = 2;
+        } else {
+            h = ch - (u16)(ch / 3 * f->wait);
+        }
+        y = (u16)(((u32)ch >> 1) + D_0055FBC0[k].y) - ((u32)h >> 1);
+        t.w = w;
+        t.x = x;
+        t.h = h;
+        t.y = y;
+        t.id = 0;
+        t.kind = 1;
+        t.flip = 0;
+        func_005578F0(&t, D_0055CA80, 1, (f->alpha << 24) | 0xFFFFFF);
+    }
+}
+#endif
+
+/* A list's scroll bar for page kind (0-4): its line count (0x158), the bar's share of 200 (13 lines show) and
+   its step per line. */
+typedef struct {
+    u8 unk0[0x158];
+    s32 lines;          /* 0x158 */
+    u8 unk15C[0x170 - 0x15C];
+    f32 bar;            /* 0x170 */
+    f32 step;           /* 0x174 */
+} MenuList;
+s32 func_0054D8D0(void);
+s32 func_0054E0C0(void);
+s32 func_0054DC10(void);
+s32 func_0054E2F0(void);
+s32 func_0054EE40(void);
+
+void func_00551D20(MenuList *l, s32 kind) {
+    s32 n;
+    f32 r;
+
+    switch (kind) {
+    case 0:
+        n = func_0054D8D0();
+        break;
+    case 1:
+        n = func_0054E0C0();
+        break;
+    case 2:
+        n = func_0054DC10();
+        break;
+    case 3:
+        n = func_0054E2F0();
+        break;
+    case 4:
+        n = func_0054EE40();
+        break;
+    }
+    if (n <= 13) {
+        r = 0.0f;
+    } else {
+        r = 13.0f / n;
+    }
+    if (n - 13 <= 0) {
+        l->bar = 200.0f;
+        l->step = 0.0f;
+    } else {
+        l->bar = 200.0f * r;
+        l->step = (200.0f - l->bar) / ((f32)(n - 1) - 12.0f);
+    }
+    l->lines = (s16)n;
+}
+
+/* A list's scroll bar: n = shown - total lines (at least 1) pieces of text 103, 8 apart, from y plus pos's
+   share of the free height. */
+
+void func_00557510(void *w, s16 x, s16 y, s16 shown, s16 total, s16 pos, s16 height) {
+    MenuText t = D_0055CE00[103];
+    s16 n;
+    s16 i;
+    s16 *ty;
+
+    t.x = x;
+    n = shown - total;
+    if (n <= 0) {
+        n = 1;
+    }
+    ty = &t.y;
+    *ty = pos * ((f32)(height - n * 8) / total);
+    *ty += y;
+    for (i = 0; i < n; i++) {
+        func_005578F0(&t, D_0055CA80, 1, -1);
+        *ty += 8;
+    }
+}
+
+/* The same for the second set of pages. */
+s32 func_0054F660(void);
+s32 func_0054FE50(void);
+s32 func_0054F9A0(void);
+s32 func_00550080(void);
+s32 func_00551500(void);
+
+void func_00551E50(MenuList *l, s32 kind) {
+    s32 n;
+    f32 r;
+
+    switch (kind) {
+    case 0:
+        n = func_0054F660();
+        break;
+    case 1:
+        n = func_0054FE50();
+        break;
+    case 2:
+        n = func_0054F9A0();
+        break;
+    case 3:
+        n = func_00550080();
+        break;
+    case 4:
+        n = func_00551500();
+        break;
+    }
+    if (n <= 13) {
+        r = 0.0f;
+    } else {
+        r = 13.0f / n;
+    }
+    if (n - 13 <= 0) {
+        l->bar = 200.0f;
+        l->step = 0.0f;
+    } else {
+        l->bar = 200.0f * r;
+        l->step = (200.0f - l->bar) / ((f32)(n - 1) - 12.0f);
+    }
+    l->lines = (s16)n;
+}

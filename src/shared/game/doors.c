@@ -355,18 +355,19 @@ void *memset(void *p, s32 c, u32 n);
 
 /* Once a frame: the grid the room's solid objects block, per floor. */
 void func_0067C6E0(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_0067C6E0(void) {
-    RoomObj *o;
     u32 *grid;
-    s8 *r;
     s32 k;
+    s8 *r;
     s32 i;
     s32 x;
-    s32 y;
-    s32 x1;
-    s32 y1;
     s32 j;
+    u32 *row;
+    s32 x0;
+    s32 x1;
+    s32 y;
+    RoomObj *o;
+    s32 y1;
     u8 *e;
 
     if (D_0023BF50 == 0) {
@@ -376,37 +377,37 @@ void func_0067C6E0(void) {
     for (k = 1; k < 4; k++) {
         grid = (u32 *)D_00711080[k];
         memset(grid, 0xFF, 0x480);
-        for (i = 0, o = D_00395720; i < 0x20; i++, o++) {
+        for (o = D_00395720, i = 0; i < 0x20; i++, o++) {
             if (o->active == 0 || !(o->flags & 1) || (u8)o->unk1 != D_00306590.unk1C ||
-                D_00716000[o->type].unk1 <= 0 || o->unk1F[1] != D_0023AE60[k]) {
+                D_00716000[(u16)o->type].unk1 <= 0 || o->unk1F[1] != D_0023AE60[k]) {
                 continue;
             }
             if (o->flags & 4) {
-                x = o->unk18;
+                x0 = o->unk18;
                 y = o->unk19;
-                x1 = x + o->unk1F[0];
+                x1 = x0 + o->unk1F[0];
                 y1 = y + o->unk1F[2];
             } else {
                 r = func_0067B020(o);
-                x = o->unk18 + r[0];
+                x0 = o->unk18 + r[0];
                 x1 = o->unk18 + r[2];
                 y = o->unk19 + r[1];
                 y1 = o->unk19 + r[3];
             }
-            for (; x < x1; x++) {
+            for (x = x0; x < x1; x++) {
+                row = grid + x * 3;
                 for (j = y; j < y1; j++) {
-                    grid[x * 3 + (j >> 5)] &= ~(1 << (j & 0x1F));
+                    row[j >> 5] &= ~(1 << (j & 0x1F));
                 }
             }
         }
     }
     for (i = 0, e = D_003967B0[0]; i < 8; i++, e += 4) {
-        if (e[0] != 0) {
+        if ((s8)e[0] != 0) {
             e[3] = func_0067D8B0(e[1], e[2]);
         }
     }
 }
-#endif
 
 /* A character moved from the object (area) prev onto now: their counts. */
 void func_0067D7C0(s8 now, s8 prev);
@@ -544,3 +545,23 @@ s8 func_0067E570(GridXY *out, f32 *pos) {
     return r;
 }
 #pragma pop
+
+/* func_0067E570, where a cell (1) taken by an object other than skip that is full (as many
+   characters on it as its type allows) counts as 2. */
+s8 func_0067E790(GridXY *out, f32 *pos, s8 skip);
+s8 func_0067E790(GridXY *out, f32 *pos, s8 skip) {
+    s8 r = func_0067E570(out, pos);
+    s8 n;
+    RoomObj *o;
+
+    if (r == 1) {
+        n = func_0067D8B0(out->x, out->z);
+        o = &D_00395720[n];
+        if (skip != n) {
+            if (D_00716000[(u16)o->type].unk1 <= o->unk1B) {
+                r = 2;
+            }
+        }
+    }
+    return r;
+}

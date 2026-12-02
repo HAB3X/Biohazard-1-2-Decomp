@@ -331,7 +331,11 @@ void func_001A9450(void) {
     D_0023BAFC->room = 0;
     D_0023BAFC->names = D_002147F0;
     D_0023BAFC->base = 0;
+#ifdef VERSION_F2
+    D_0023BAFC->count = 0x575;
+#else
     D_0023BAFC->count = 0x540;
+#endif
     func_001A90B0(D_0022ECD0, D_0023BAFC, 0x6000);
     func_001AA690();
     func_001AA5A0();

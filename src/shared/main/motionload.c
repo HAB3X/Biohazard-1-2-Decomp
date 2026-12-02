@@ -373,13 +373,13 @@ extern u8 D_00389750[];
 
 #ifdef NON_MATCHING   /* first draft */
 void func_001D6480(Slot1468 *m, void *motion, s32 kind) {
-    u32 hdr[4];
-    u16 first[0x208];
-    BodyParts *bp;
-    FlBone *b;
+    u16 k;
     FlBone *buf;
     u16 r;
-    u16 k;
+    BodyParts *bp;
+    u16 first[0x208];
+    FlBone *b;
+    u32 hdr[4];
 
     if (kind == 0) {
         bp = (BodyParts *)D_00389750;

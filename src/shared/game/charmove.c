@@ -503,8 +503,117 @@ void func_0062CA30(DrawObjFull *o) {
     o->unk38[2] += v[2];
 }
 
-void func_005C5A90(DrawObjFull *o, s32 a);
+u32 func_005859B0(s8 who, u8 *items, s32 n);
+void func_00581560(u8 slot);
+void *memset(void *p, s32 c, u32 n);
+
+/* Drops what character o holds (a: 0 our own player only, 1 the others only, else any): puts
+   away the item in hand, then once (0x2000000) drops the effects' items (unkC84, and unkC88 for
+   character 6). Returns how many dropped, -1 when nothing. */
+s32 func_005C5A90(DrawObjFull *o, s32 a);
+s32 func_005C5A90(DrawObjFull *o, s32 a) {
+    s32 n;
+    s32 m;
+
+    if (o->type != 0) {
+        return -1;
+    }
+    m = (u8)a;
+    switch (m) {
+    case 0:
+        if (o->kind != D_0048BF60.unk1D) {
+            return -1;
+        }
+        break;
+    case 1:
+        if (o->kind == D_0048BF60.unk1D) {
+            return -1;
+        }
+        break;
+    }
+    if (o->unkC7C != 0) {
+        func_00581560(o->unkC7C);
+        o->unkC7C = 0;
+        o->unkCA8 = 0;
+    }
+    if (o->unkBA4 & 0x2000000) {
+        return -1;
+    }
+    o->unkBA4 |= 0x2000000;
+    if (o->unkC84[0] == 0 && o->unkC88[0] == 0) {
+        return -1;
+    }
+    n = (s8)func_005859B0(o->kind, o->unkC84, 4);
+    if (o->unkB98 == 6) {
+        n = (s8)(n + func_005859B0(o->kind, o->unkC88, 0x20));
+    }
+    memset(o->unkC84, 0, 4);
+    memset(o->unkC88, 0, 0x20);
+    if (m == 1) {
+        return n;
+    }
+    o->unkD92 |= 0x2000;
+    return n;
+}
+
+extern DrawObjFull D_00476DD0[];
+extern u32 D_0023BE14;
+extern u16 D_00389692[];
+void func_0034B7D0(s32 a, s32 b, s32 c);
+
+/* o was hit by its attacker (unkB24) on behalf of player 0x149 (or 0x14B): an online hit counts
+   (D_00389692) and is reported (messages 7 and 8) unless both are on the same team. */
+void func_00635610(DrawObjFull *o);
+void func_00635610(DrawObjFull *o) {
+    DrawObjFull *q;
+    DrawObjFull *p = FIELD(o, DrawObjFull *, 0xB24);
+
+    if (FIELD(o, u8, 0x148) != 0) {
+        if (FIELD(o, u8, 0x14A) != 0) {
+            return;
+        }
+        if (FIELD(o, u8, 0x14B) >= D_0023BE14) {
+            return;
+        }
+        q = &D_00476DD0[FIELD(o, u8, 0x14B)];
+    } else {
+        if (FIELD(o, u8, 0x149) >= D_0023BE14) {
+            return;
+        }
+        q = &D_00476DD0[FIELD(o, u8, 0x149)];
+    }
+    if (p == NULL || p->active == 0 || p->visible == 0) {
+        return;
+    }
+    if (p->type == 0 && q->unkB98 == p->unkB98) {
+        return;
+    }
+    if (func_001AF540(q) == 1) {
+        D_00389692[0]++;
+        if (p->type == 0) {
+            func_0034B7D0(7, p->unkB98, 0);
+        }
+    }
+    if (func_001AF540(p) == 1 && p->type == 0) {
+        func_0034B7D0(8, q->unkB98, 0);
+    }
+}
+
+
 void func_00635920(DrawObjFull *o);
+
+extern u8 D_003065A8[];
+
+/* o stops (unkBD0) with status 0x10000; for our own player D_003065A8 is set. */
+void func_00637B90(DrawObjFull *o);
+void func_00637B90(DrawObjFull *o) {
+    o->unkBD0 = 0;
+    o->unkBA0 |= 0x10000;
+    if (func_001AF540(o) == 1) {
+        D_003065A8[0] = 1;
+    }
+}
+
 
 void func_00637C60(DrawObjFull *o) {
     s32 f;
@@ -577,42 +686,37 @@ void func_005E9CF0(void *bones, void *face, u8 n) {
 }
 
 void func_005E9220(DrawObjFull *o);
-#ifdef NON_MATCHING   /* first draft */
 void func_005E9220(DrawObjFull *o) {
     u8 n;
 
-    if (o->active == 0 || o->visible == 0 || (o->unk54A & 0x40)) {
-        return;
-    }
+    if (o->active != 0 && o->visible != 0 && !(o->unk54A & 0x40)) {
     switch (o->type) {
-    default:
-        return;
     case 0:
         if (o->unkBB4 == 0) {
             if (o->unk54D == 1) {
-                n = D_0023ABA8[o->unkB98];
+                n = D_0023ABA8[o->unkB98]; switch (n) { case 0xFF: return; }
             } else if (o->costume == 0) {
-                n = D_0023ABA0[o->unkB98];
+                n = D_0023ABA0[o->unkB98]; switch (n) { case 0xFF: return; }
             } else {
                 return;
             }
         } else {
-            n = D_006DB4FF[o->unkBB4];
+            n = D_006DB4FF[o->unkBB4]; switch (n) { case 0xFF: return; }
         }
         break;
+    default:
+        return;
     case 1:
         if (o->unk54D == 1) {
-            n = D_006DB5E0[o->unkBB4];
+            n = D_006DB5E0[o->unkBB4]; switch (n) { case 0xFF: return; }
         } else {
-            n = D_006DB500[o->unkBB4];
+            n = D_006DB500[o->unkBB4]; switch (n) { case 0xFF: return; }
         }
         break;
     }
-    if (n != 0xFF) {
-        func_005E9CF0((u8 *)o->model + 0x820, D_006DB880[n], n);
+    func_005E9CF0((u8 *)o->model + 0x820, D_006DB880[n], n);
     }
 }
-#endif
 
 /* An eye (or a pair of them) of a face: a chain of bones turned to look at a point ahead. */
 typedef struct {
@@ -1188,6 +1292,38 @@ void func_005516D0(DrawObjFull *o) {
         }
     }
 }
+/* Whether p stands in zone z: inside its outline (func_00340940) and between its bottom and up to
+   200 below its top. */
+s32 func_005AC010(Zone *z, f32 *p);
+s32 func_005AC010(Zone *z, f32 *p) {
+    s32 xz[2];
+    f32 y;
+    f32 top;
+    s32 hit;
+
+    xz[0] = p[0];
+    xz[1] = p[2];
+    if (!func_00340940(z, xz, 4)) {
+        return 0;
+    }
+    top = z->top;
+    y = p[1];
+    hit = 0;
+    if (!(top <= y)) {
+        if (top <= y + 200.0f) {
+            hit = 1;
+        }
+    } else if (top < y) {
+        if (!(z->bottom < y)) {
+            hit = 1;
+        }
+    } else {
+        hit = 1;
+    }
+    return hit;
+}
+
+
 
 #include "item.h"
 
@@ -1591,6 +1727,36 @@ void func_0062EBF0(DrawObjFull *o, s32 cond);
 extern u8 D_0048BF92[];
 extern u8 D_0048BF93[];
 
+void func_0064C620(DrawObjFull *o, s32 kind);
+
+/* o is put down (status 0x18) with action 1 step 0x60 (sub-step step); one that is out (0x800) or
+   held (0x143 bit 8) instead goes to action 4 (status 0x40000800, motion 0xA0). */
+void func_0062E1E0(DrawObjFull *o, s32 step);
+void func_0062E1E0(DrawObjFull *o, s32 step) {
+    if ((o->unkBA0 & 0x800) || (FIELD(o, u8, 0x143) & 8)) {
+        o->unkBA0 |= 0x40000800;
+        func_005C5A90(o, 0);
+        FIELD(o, u8, 0x54F) = 0xA0;
+        o->act[0] = 4;
+        o->act[1] = 0;
+        o->act[2] = step;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_0064C620(o, 1);
+        func_005C5A90(o, 0);
+    } else {
+        o->unkBA0 &= ~0xA8;
+        o->unkBA0 |= 0x18;
+        o->act[0] = 1;
+        o->act[1] = 0x60;
+        o->act[2] = step;
+        o->act[3] = 0;
+        func_00635920(o);
+        func_0064C620(o, 1);
+    }
+}
+
+
 /* Bleeding (0xBA0 & 1: 1 damage every 20 frames) and poison (& 2: 5 every 60, for a random
    40-150 seconds, then it wears off), while above 1 health; 0x18 cleared while alive. Counts
    are halved at 30 fps (Options.unkC). */
@@ -1848,6 +2014,144 @@ s32 func_006359D0(DrawObjFull *o) {
 s32 func_006AC490(void);
 s32 func_00585EF0(DrawObjFull *o);
 
+extern u8 D_006FB3E0[][4];      /* per hit kind: its damage set, health set and stagger chance */
+extern u16 D_006F9BE0[][4][8];  /* damage sets: by difficulty, eight to pick from */
+extern u16 D_006FA7E0[][4][8];  /* the second set (func_0062E6A0) */
+extern u8 D_0048C01A[];         /* the difficulty */
+s32 func_001AF510(void);
+s32 func_001AF340(u8 player);
+void func_0062E6A0(DrawObjFull *o, u16 a, s32 b);
+void func_0062ED10(DrawObjFull *o, s32 a);
+
+/* Character o is hit by kind: our own player (or, online, a character we run) takes damage from
+   the kind's sets, picked at random by difficulty, and staggers by its chance (in %). */
+void func_00636770(DrawObjFull *o, u8 kind);
+void func_00636770(DrawObjFull *o, u8 kind) {
+    u16 dmg;
+    u16 dmg2;
+    f32 chance;
+
+    switch (o->type) {
+    case 0:
+        if (o->kind != D_0048BF60.unk1D) {
+            return;
+        }
+        if (func_001AF540(o) == 1) {
+            func_00634260(o, 3);
+            func_006AC7D0();
+        }
+        break;
+    case 1:
+        if (func_001AF510() == 1 && !func_001AF340(D_0048BF60.unk1D)) {
+            return;
+        }
+        break;
+    }
+    if (o->unkBA0 & 0x400000) {
+        return;
+    }
+    dmg = D_006F9BE0[D_006FB3E0[kind][0]][D_0048C01A[0] & 3][func_001ADEF0(1) & 7];
+    dmg2 = D_006FA7E0[D_006FB3E0[kind][1]][D_0048C01A[0] & 3][func_001ADEF0(1) & 7];
+    chance = D_006FB3E0[kind][2];
+    if (func_0062E5B0(o, dmg, 0)) {
+        o->unk544 = 1;
+    }
+    func_0062E6A0(o, dmg2, 0);
+    if ((f32)(func_001ADEF0(1) % 100) < chance) {
+        func_0062ED10(o, 2);
+    }
+}
+
+typedef struct {
+    u8 unk0[4];
+    f32 crit;           /* 0x4: % chance of a critical hit */
+    u8 unk8[0x44 - 8];
+} WeaponDef;
+extern WeaponDef D_006E5948[];
+void func_001B9060(s32 arg);
+
+/* Damage factor of o's hit with item: 2 on a critical (the weapon's chance plus o's unkBB0, sure
+   with status 0x800), else 1. */
+f32 func_00636990(DrawObjFull *o, u8 *item);
+f32 func_00636990(DrawObjFull *o, u8 *item) {
+    f32 c;
+
+    if (item[0xD] >= 100) {
+        c = 0.0f;
+    } else {
+        c = D_006E5948[item[0xD]].crit;
+    }
+    if (c == 0.0f) {
+        return 1.0f;
+    }
+    c += o->unkBB0;
+    if (!(c < 100.0f)) {
+        c = 100.0f;
+    }
+    if (c < 0.0f) {
+        c = 0.0f;
+    }
+    if (!(o->unkBA4 & 0x800)) {
+        if (!((f32)((u16)func_001ADEF0(1) % 100) < c)) {
+            return 1.0f;
+        }
+    }
+    if (func_001AF540(o) == 1) {
+        func_001B9060(8);
+    }
+    return 2.0f;
+}
+
+
+void func_0055C520(DrawObjFull *o);
+void func_005A4490(DrawObjFull *o, s16 id, f32 a, f32 b);
+s8 func_0055C030(DrawObjFull *o, f32 speed);
+
+/* o is knocked down: facing the hit (from model point 0x874) or not picks the motion; already
+   hurt (unk544) or out (status 0x80) it goes to action 3 step 0x11 / 0x10 instead. */
+void func_00636AD0(DrawObjFull *o);
+void func_00636AD0(DrawObjFull *o) {
+    s32 front = (u16)((s16)func_00346C50(o->unk38, (f32 *)(FIELD(FIELD(o, u8 *, 0x34), u8 *, 0x874) + 0x30)) - o->unk92 + 0x4000) < 0x8000;
+
+    if (o->unk544 == 0 && !(o->unkBA0 & 0x80)) {
+        if (o->type == 1) {
+            func_005C5A90(o, 0);
+            FIELD(o, u8, 0x54F) = 0xA0;
+            o->act[0] = 4;
+            o->act[1] = 0;
+            o->act[2] = 10;
+            o->act[3] = 0;
+            func_00635920(o);
+        } else {
+            func_0062E1E0(o, 10);
+        }
+        switch (o->unk520) {
+        case 0x1043:
+            func_0055C030(o, 1.0f);
+            break;
+        case 0x1044:
+            func_0055C030(o, 1.0f);
+            break;
+        default:
+            func_0055C520(o);
+            if (front) {
+                func_005A4490(o, 0x1043, 0.0f, 10.0f);
+            } else {
+                func_005A4490(o, 0x1044, 0.0f, 10.0f);
+            }
+            break;
+        }
+    } else {
+        o->act[0] = 3;
+        o->act[1] = front ? 0x11 : 0x10;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        func_00635920(o);
+    }
+    func_0064C620(o, 1);
+}
+
+
 /* func_00585EF0 for o, unless it's ours and the map's request is on, or in motion 0x15. */
 void func_00636CF0(DrawObjFull *o) {
     if ((func_001AF540(o) != 1 || !func_006AC490()) && o->unk54F != 0x15) {
@@ -1878,6 +2182,16 @@ void func_00636D50(DrawObjFull *o) {
         }
     }
 }
+/* Whether o (character 2) is in motion 0x41. */
+s32 func_00636F60(DrawObjFull *o);
+s32 func_00636F60(DrawObjFull *o) {
+    if (o->unkB98 != 2) {
+        return 0;
+    }
+    return FIELD(o, u8, 0x54F) == 0x41;
+}
+
+
 
 typedef struct {
     s32 corner[4][2];
@@ -1958,14 +2272,13 @@ void func_00637B40(DrawObjFull *o) {
     func_00637C60(o);
 }
 
-s32 func_0062CDE0(u8 item);
+s32 func_0062CDE0(DrawObjFull *o, u8 item);
 void func_0062CF10(DrawObjFull *o, u8 item);
 s8 func_00582220(u8 item, DrawObjFull *o);
 void func_001B7310(DrawObjFull *o, s32 a);
 
 /* The item in hand's per-frame work (bit 31 of unkBA0 asked for it). */
 void func_0062D2C0(DrawObjFull *o);
-#ifdef NON_MATCHING   /* first draft */
 void func_0062D2C0(DrawObjFull *o) {
     u8 item = o->unkC7C;
 
@@ -1974,27 +2287,25 @@ void func_0062D2C0(DrawObjFull *o) {
         return;
     }
     if (o->type == 0 && o->kind == D_0048BF60.unk1D) {
-        if (func_0062CDE0(item) != 0) {
+        if (func_0062CDE0(o, item) != 0) {
             func_0062CF10(o, item);
         }
-        return;
-    }
-    if (o->type == 1) {
-        switch (func_00582220(item, o)) {
-        case 0:
-            func_001B7310(o, 1);
-            return;
-        case 1:
-            if (func_0062CDE0(item) != 0) {
-                func_0062CF10(o, item);
+    } else {
+        if (o->type == 1) {
+            switch (func_00582220(item, o)) {
+            case 0:
+                func_001B7310(o, 1);
+                return;
+            case 1:
+                if (func_0062CDE0(o, item) == 0) {
+                    return;
+                }
+                break;
             }
-            break;
         }
-        return;
+        func_0062CF10(o, item);
     }
-    func_0062CF10(o, item);
 }
-#endif
 
 /* Requests for this frame (32 at most): a character and what to do for it. */
 typedef struct {
@@ -2024,6 +2335,19 @@ extern f32 D_00239CD0;          /* 0.1 */
 void flvecRotY(f32 *v, f32 angle);
 f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
 f32 func_00340100(s16 a);
+
+/* Starts o's colour fade (status 0x8000): alpha a over b frames, as 0xFFFFFF | a << 24 and the
+   step (a / b) << 24. */
+void func_00633D00(DrawObjFull *o, s32 a, s32 b);
+void func_00633D00(DrawObjFull *o, s32 a, s32 b) {
+    u8 k = a;
+
+    o->unkBA4 |= 0x8000;
+    FIELD(o, u32, 0xCE8) = (k << 24) | 0xFFFFFF;
+    FIELD(o, u32, 0xCF0) = b;
+    FIELD(o, u32, 0xCEC) = (k / FIELD(o, u32, 0xCF0)) << 24;
+}
+
 
 /* Tilts o to the ground under it (when 0x548 bit 0 is on; players and NPCs start it when 0xBA0
    bit 3 is set): three floor heights around it give the slope, and the matrix is blended toward
@@ -2219,6 +2543,26 @@ void func_00634670(DrawObjFull *o) {
                 break;
             }
         }
+    }
+}
+
+f32 plFCVFcurveInterpolateHermite(f32 t, f32 p0, f32 t0, f32 m0, f32 p1, f32 t1, f32 m1);
+
+/* *h eased (Hermite, 0 to 1) from *from to *to over n frames, t in. */
+void func_00634580(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
+void func_00634580(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n) {
+    f32 r;
+
+    if (n == 0.0f) {
+        r = 1.0f;
+    } else {
+        r = t / n;
+    }
+    r = plFCVFcurveInterpolateHermite(r, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f);
+    {
+        f32 d = (s16)(*to - *from);
+
+        *h = *from + (s16)(d * r);
     }
 }
 
@@ -2440,6 +2784,121 @@ void func_00634B40(DrawObjFull *o) {
     }
 }
 
+/* Clears a player's unkD2C. */
+void func_006352F0(DrawObjFull *o);
+void func_006352F0(DrawObjFull *o) {
+    if (o != NULL && o->type == 0) {
+        o->unkD2C = 0;
+    }
+}
+
+extern void (*D_006DEC90[])(DrawObjFull *o);
+
+/* Runs o's action handler (D_006DEC90). */
+void func_00639D30(DrawObjFull *o);
+void func_00639D30(DrawObjFull *o) {
+    D_006DEC90[o->act[0]](o);
+}
+
+void func_006AE930(void);
+
+/* Clears D_0048BF60.unk1E[0] and runs func_006AE930. */
+void func_005C4260(void);
+void func_005C4260(void) {
+    D_0048BF60.unk1E[0] = 0;
+    func_006AE930();
+}
+
+s32 func_00583140(u8 item, u8 other, u8 holder);
+s32 func_005C1430(DrawObjFull *o, u8 slot);
+void func_005C15E0(DrawObjFull *p);
+
+/* o uses item (with other, from holder): mode 0 only for our own player, mode 1 only for the
+   others (an NPC, type 1, always). Returns func_00583140's result (0 nothing, 1 done, 2/3 item or
+   other used up: removed and the inventory redrawn), or -1 when it isn't o's turn. Outside mode 1
+   the use is recorded in unkD92 (0x1000) and unkDA2-4 for the network. */
+s8 func_005C4270(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder);
+s8 func_005C4270(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder) {
+    s8 r = 0;
+    s8 k;
+
+    if (o->type != 1) {
+        switch (mode) {
+        case 0:
+            if (o->kind != D_0048BF7D[0]) {
+                return -1;
+            }
+            break;
+        case 1:
+            if (o->kind == D_0048BF7D[0]) {
+                return -1;
+            }
+            break;
+        }
+    }
+    k = func_00583140(item, other, holder);
+    switch (k) {
+    case 0:
+        return 0;
+    case 1:
+        r = 1;
+        break;
+    case 2:
+        r = 2;
+        func_005C1430(o, item);
+        func_005C15E0(o);
+        break;
+    case 3:
+        r = 3;
+        func_005C1430(o, other);
+        func_005C15E0(o);
+        break;
+    }
+    if (mode == 1) {
+        return r;
+    }
+    o->unkD92 |= 0x1000;
+    o->unkDA2 = item;
+    o->unkDA3 = other;
+    o->unkDA4 = holder;
+    return r;
+}
+
+void func_00346DE0(DrawObjFull *o, DrawObjFull *p, s16 *ang);
+
+/* Whether p is in front of o: by p's heading (how 0) or by the direction to it (1), within 90
+   degrees either way of o's heading. */
+s32 func_0062DA50(DrawObjFull *o, DrawObjFull *p, s8 how);
+s32 func_0062DA50(DrawObjFull *o, DrawObjFull *p, s8 how) {
+    s16 ang[4];
+
+    switch (how) {
+    case 0:
+        return (u16)(s16)(p->unk92 - o->unk92 + 0x4000) < 0x8001;
+    case 1:
+        func_00346DE0(o, p, ang);
+        return (u16)(ang[1] - o->unk92 + 0x4000) < 0x8001;
+    }
+}
+
+/* Counts a hit on player o (unkD30, up to 0xFFFF). */
+void func_006352B0(DrawObjFull *o);
+void func_006352B0(DrawObjFull *o) {
+    if (o != NULL && o->type == 0 && *(u16 *)o->unkD30 < 0xFFFF) {
+        (*(u16 *)o->unkD30)++;
+    }
+}
+
+/* Our own player puts its item in hand away: kept in unkC7F, item event 0x20 (unkD92) for it. */
+void func_0062CDA0(DrawObjFull *o);
+void func_0062CDA0(DrawObjFull *o) {
+    if (o->type == 0 && o->kind == D_0048BF60.unk1D) {
+        o->unkC7F = o->unkC7C;
+        o->unkD92 |= 0x20;
+        o->unkDA2 = o->kind;
+    }
+}
+
 void func_0064C620(DrawObjFull *o, s32 kind);
 void func_0062F130(DrawObjFull *o);
 s32 func_001AF510(void);
@@ -2466,8 +2925,8 @@ extern s16 D_0023BB98;
 void func_005C41A0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* close: register pair swapped; the outer default's branch */
 void func_005C41A0(DrawObjFull *o) {
+    s32 w;
     s32 k;
-    u8 w;
 
     if (o->type != 0) {
         return;
@@ -2483,15 +2942,12 @@ void func_005C41A0(DrawObjFull *o) {
     case 3:
     case 4:
         switch (D_0023BB98) {
+        case 1:
+            goto one;
         default:
             if (k == w && !func_006AC490()) {
                 D_0048BF7E[0] = 0;
                 return;
-            }
-            break;
-        case 1:
-            if (w == 0) {
-                func_006AE930();
             }
             break;
         }
@@ -2499,9 +2955,58 @@ void func_005C41A0(DrawObjFull *o) {
     default:
         break;
     }
+    return;
+one:
+    if (w == 0) {
+        func_006AE930();
+    }
 }
 #endif
 void func_0062E1E0(DrawObjFull *o, s32 a);
+
+/* Restores o's health (1), clears status bits 1 / 2, or both, by what; then func_0064C620 0xE. */
+void func_0062EBF0(DrawObjFull *o, s32 what);
+void func_0062EBF0(DrawObjFull *o, s32 what) {
+    switch ((u8)what) {
+    case 0:
+        break;
+    case 1:
+        o->unk544 = o->unk546;
+        break;
+    case 2:
+        o->unkBA0 &= ~1;
+        break;
+    case 3:
+        o->unkBA0 &= ~2;
+        break;
+    case 4:
+        o->unk544 = o->unk546;
+        o->unkBA0 &= ~1;
+        o->unkBA0 &= ~2;
+        break;
+    case 5:
+        o->unkBA0 &= ~1;
+        o->unkBA0 &= ~2;
+        break;
+    case 6:
+        o->unk544 = o->unk546;
+        o->unkBA0 &= ~1;
+        break;
+    case 7:
+        o->unk544 = o->unk546;
+        o->unkBA0 &= ~2;
+        break;
+    case 8:
+        break;
+    case 9:
+        o->unk544 = o->unk546;
+        o->unkBA0 &= ~1;
+        o->unkBA0 &= ~2;
+        break;
+    }
+    func_0064C620(o, 0xE);
+}
+
 
 /* Out of health, standing or walking (action 1, 2): NPCs die at once (action 4/0); players
    die (4/3, 0xBA0 |= 0x120) unless something holds them (0x1F0: 0x80 waits 0xC5E frames for
@@ -2857,6 +3362,60 @@ s32 func_0061D7A0(DrawObjFull *o, u8 b);
 f32 flvecInnerProduct(const f32 *a, const f32 *b);
 f32 func_00340100(s16 a);
 void func_005AC0F0(f32 *pos, DrawObjFull *o, u8 a);
+
+/* An enemy set slot as func_00631920 sees it (0x60 bytes). */
+typedef struct {
+    u8 unk0;
+    u8 thing;           /* 0x01: its thing in D_003FFCA0 */
+    u8 unk2[0x60 - 0x2];
+} SetThing;
+
+extern DrawObjFull D_00476DD0[];
+extern Npc D_003E8230[];
+extern SetThing D_0071A030[];
+
+/* Character n of type 0 (a player), 1 (an NPC) or 2 (the thing of enemy set slot n). */
+void *func_00631920(u8 type, u8 n);
+void *func_00631920(u8 type, u8 n) {
+    void *p = NULL;
+
+    switch (type) {
+    case 0:
+        p = &D_00476DD0[n];
+        break;
+    case 1:
+        p = &D_003E8230[n];
+        break;
+    case 2:
+        p = &D_003FFCA0[D_0071A030[n].thing];
+        break;
+    }
+    return p;
+}
+
+void func_00630E90(DrawObjFull *o);
+s8 func_00630FC0(DrawObjFull *o);
+
+/* unkCDD read signed: the low 7 bits a count, bit 7 doubles what func_00631060 takes. */
+#define CDD(o) (*(s8 *)&(o)->unkCDD)
+
+/* Takes func_00630FC0 (twice with bit 7 set) from the low 7 bits of unkCDD, down to 0; returns
+   what is left. */
+s8 func_00631060(DrawObjFull *o);
+s8 func_00631060(DrawObjFull *o) {
+    s8 n;
+    s32 k;
+
+    func_00630E90(o);
+    n = CDD(o) & 0x7F;
+    k = (CDD(o) & 0x80) ? 2 : 1;
+    n -= (s8)(func_00630FC0(o) * k);
+    if (n <= 0) {
+        n = 0;
+    }
+    CDD(o) = (CDD(o) & 0x80) | n;
+    return CDD(o) & 0x7F;
+}
 
 /* Sets off the trigger zones at the player (what 0), just ahead of it (1, 3) or what is in
    front of it (2, func_005AC0F0), for zone kind kind. */
@@ -4267,7 +4826,7 @@ s32 func_0061DF00(DrawObjFull *o) {
 DrawObjFull *func_006350A0(DrawObjFull *o);
 void func_0061DF90(DrawObjFull *o, s32 k);
 s32 func_001AF510(void);
-s16 func_00635120(s32 k);
+u16 func_00635120(DrawObjFull *o);
 void func_0064C620(DrawObjFull *o, s32 kind);
 s32 func_001AF540(DrawObjFull *o);
 void func_005C4260(void);
@@ -4316,7 +4875,7 @@ s32 func_0061E020(DrawObjFull *o) {
                         case 0:
                             o->unkC64 = 2;
                             o->unkC65 = 3;
-                            o->unkC66 = func_00635120(k);
+                            o->unkC66 = func_00635120((DrawObjFull *)k);
                             func_0064C620(o, 8);
                             break;
                         case 1:
@@ -4325,7 +4884,7 @@ s32 func_0061E020(DrawObjFull *o) {
                     }
                     o->unkC64 = 0;
                     o->unkC65 = 0;
-                    o->unkC66 = func_00635120(k);
+                    o->unkC66 = func_00635120((DrawObjFull *)k);
                     o->unkBA0 |= 0x80000;
                     o->act[0] = 1;
                     o->act[1] = 0xAC;
@@ -4392,7 +4951,7 @@ s32 func_0061E020(DrawObjFull *o) {
     return 0;
 }
 
-void func_005C5A90(DrawObjFull *o, s32 a);
+s32 func_005C5A90(DrawObjFull *o, s32 a);
 void func_0062F130(DrawObjFull *o);
 void func_00639D50(DrawObjFull *o);
 void func_0058C240(DrawObjFull *o);
@@ -5237,6 +5796,18 @@ DrawObjFull *func_006350A0(DrawObjFull *o) {
     return r;
 }
 
+/* o's identity for the network: a player's number, or an NPC's model + 1 with bit 0x8000. */
+u16 func_00635120(DrawObjFull *o);
+u16 func_00635120(DrawObjFull *o) {
+    switch (o->type) {
+    case 0:
+        return o->kind;
+    case 1:
+        return o->unkBB4 | 0x8000;
+    }
+}
+
+
 /* Whether the floor 30 ahead of o (50 up; behind it when it moves backwards, 0x4EC < 0) is of
    kind 1; out gets the point. */
 u8 func_00635160(DrawObjFull *o, f32 *out) {
@@ -5673,10 +6244,10 @@ f32 func_005A6FF0(DrawObjFull *o, u16 motion) {
     switch (o->unkB9B) {
     case 0:
     case 1:
-        m = D_006EFA60[from][to];
+        m = D_006EFA60[0][to + from * 4];
         break;
     case 2:
-        m = D_00719F00[from][to];
+        m = D_00719F00[0][to + from * 4];
         break;
     case 3:
     default:

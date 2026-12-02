@@ -54,24 +54,32 @@ void func_001A1220(Input *in) {
 
 void func_001A5420(void);
 
-#ifdef NON_MATCHING   /* first draft */
+/* Copies port 0's state into the game's controller view and updates its buttons. */
+#pragma push
+#pragma opt_propagation off
 void func_001A10F0(void) {
+    Input *in;
+    PadInfo *p;
+
     func_001A5420();
+    p = &D_00292D80[0];
     D_0023BAAC = 0;
-    D_0023BAB8->status = D_00292D80[0].status;
-    D_0023BAB8->flags = D_00292D80[0].flags;
-    D_0023BAB8->type = D_00292D80[0].type;
-    *(f32 *)D_0023BAB8->id = *(f32 *)&D_00292D80[0].port;
-    if (D_0023BAB8->type != 0 && D_0023BAB8->type != 0x8000) {
+    D_0023BAB8->status = p->status;
+    D_0023BAB8->flags = p->flags;
+    D_0023BAB8->type = p->type;
+    *(f32 *)D_0023BAB8->id = *(f32 *)&p->port;
+    in = D_0023BAB8;
+    if (in->type != 0 && in->type != 0x8000) {
         D_0023BAAC++;
     }
-    D_0023BAB8->right = D_00292D80[0].right;
-    D_0023BAB8->left = D_00292D80[0].left;
-    flupdate_pad_button_data(D_0023BAB8, D_00292D80[0].buttons);
+    p = &D_00292D80[0];
+    in->right = p->right;
+    in->left = p->left;
+    flupdate_pad_button_data(in, p->buttons);
     func_001A1220(D_0023BAB8);
     D_0023BAB8->pressed2 = D_0023BAB8->pressed;
 }
-#endif
+#pragma pop
 
 extern f32 D_00239CAC;      /* stick scale */
 
@@ -96,34 +104,38 @@ s32 func_001A5550(u32 v) {
 
 extern f32 D_00239CB0;      /* 2 pi */
 
-#ifdef NON_MATCHING   /* first draft */
 /* A stick's angle and how far it's pushed; below `dead` it counts as centred. */
+#pragma push
+#pragma opt_propagation off
 void func_001A5940(PadStick *s, s16 dead) {
+    f32 zero;
     f32 rad;
 
-    if ((s->x | s->y) == 0) {
-        rad = 0.0f;
+    if ((s->y | s->x) == 0) {
+        zero = 0.0f;
+        rad = zero;
     } else {
         rad = atan2(-s->y, s->x);
-        if (rad < 0.0f) {
+        zero = 0.0f;
+        if (rad < zero) {
             rad += D_00239CB0;
         }
     }
     s->rad = rad;
     s->angle = 360.0f * (rad / D_00239CB0);
     s->mag = sqrt((double)(s->x * s->x) + (double)(s->y * s->y));
-    if (s->mag >= 0x80) {
+    if (s->mag > 0x7F) {
         s->mag = 0x7F;
     }
     if (s->mag < dead) {
         s->x = 0;
         s->y = 0;
-        s->rad = 0.0f;
+        s->rad = zero;
         s->angle = 0;
         s->mag = 0;
     }
 }
-#endif
+#pragma pop
 
 extern u8 D_002136B0[];     /* direction bits for 16 angles */
 
@@ -142,7 +154,9 @@ extern u8 D_0023BADC;
 extern u8 D_0023BAE0;
 s32 func_001A5600(s32 port);
 
-#ifdef NON_MATCHING   /* first draft */
+/* Reads port 0 into D_00292D80: d-pad cleanup, stick angles and their direction bits. */
+#pragma push
+#pragma opt_propagation off
 void func_001A5420(void) {
     PadInfo *p;
     PadVec *dz;
@@ -157,13 +171,13 @@ void func_001A5420(void) {
         func_001A5940(&p->right, dz->y);
         func_001A5940(&p->left, dz->z);
         r = lever_analog_to_digital(&p->right) & 0xFF;
-        l = (lever_analog_to_digital(&p->left) & 0xFF) << 20;
+        l = lever_analog_to_digital(&p->left) & 0xFF;
         p->buttons |= r << 16;
-        p->buttons |= l;
+        p->buttons |= l << 20;
     }
     D_0023BADC = D_0023BAE0;
 }
-#endif
+#pragma pop
 
 s32 scePad2GetState(s32 socket);
 s32 scePad2Read(s32 socket, u8 *data);

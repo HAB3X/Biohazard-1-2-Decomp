@@ -138,3 +138,29 @@ void func_001B4C50(void) {
     }
     Loading_Request();
 }
+
+extern u8 *D_00239F84;            /* double-byte forms of the single-byte characters */
+
+/* Copies Shift-JIS text, turning single-byte characters into their double-byte forms (D_00239F84). */
+void func_001B6310(u8 *src, u8 *dst);
+#ifdef NON_MATCHING   /* the original reloads *src for the lead-byte test (signed compares) and keeps the loop's load for the table index */
+void func_001B6310(u8 *src, u8 *dst) {
+    u8 *p;
+
+    while (*src != 0) {
+        if ((*src >= 0x80 && *src < 0xA0) || (*src >= 0xE0 && *src < 0x100)) {
+            dst[0] = src[0];
+            dst[1] = src[1];
+            src += 2;
+            dst += 2;
+        } else {
+            p = &D_00239F84[*src * 2];
+            src++;
+            dst[0] = p[0];
+            dst[1] = p[1];
+            dst += 2;
+        }
+    }
+    *dst = 0;
+}
+#endif

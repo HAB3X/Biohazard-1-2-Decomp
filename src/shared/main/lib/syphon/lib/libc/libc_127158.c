@@ -4,7 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 #define Newlib_B2d _b2d
-#define Newlib_Ratio _ratio
 #define SoftFloat_DoubleDivide dpdiv
 __asm__(".set nomove");  /* the original was assembled without delay-slot filling */
 typedef unsigned int __ULong;
@@ -33,6 +32,7 @@ extern double Newlib_B2d(_Bigint *a, int *e);
 extern double SoftFloat_DoubleDivide(double a, double b);
 
 // src: SYPHON src/lib/libc/libc_127158.c Newlib_Ratio
+double Newlib_Ratio(_Bigint *a, _Bigint *b) __asm__("_ratio");
 double Newlib_Ratio(_Bigint *a, _Bigint *b) {
     union double_union da, db;
     int k, ka, kb;

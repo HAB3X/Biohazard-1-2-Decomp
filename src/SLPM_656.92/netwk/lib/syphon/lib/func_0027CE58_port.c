@@ -5,20 +5,20 @@
    here, and its data stays in the game's data. */
 #define D_00504080 D_006B9780
 #define D_005040C0 buf
-#define Libc_Strcpy strcpy
 #define sceNetcnfifCheckAdditionalAT func_005C6220
+void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
 typedef struct { int x0; int x4; int x8; int xC; char name[0x400]; } McArg;
 extern RpcCd D_00504080;
 extern McArg D_005040C0;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
-extern void Libc_Strcpy(char *, const char *);
+extern void Libc_Strcpy__as_strcpy(char *, const char *);
 // src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT
 int sceNetcnfifCheckAdditionalAT(const char *name) {
     McArg *p;
     sceNetcnfifInit();
     p = &D_005040C0;
-    Libc_Strcpy(p->name, name);
+    Libc_Strcpy__as_strcpy(p->name, name);
     return sce_call_rpc(&D_00504080, p, 9);
 }

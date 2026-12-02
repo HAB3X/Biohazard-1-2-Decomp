@@ -4,11 +4,11 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 #define __muldi3 __muldi3
-#define _getPtsDtsFlags _pictureTimeStamp
 #define F(p, o, T) (*(T *)((char *)(p) + (o)))
 extern long __muldi3(long, long);
 
 // src: SYPHON src/lib/libmpeg/func_00109150.c _getPtsDtsFlags
+void _getPtsDtsFlags(void *m, void *pic, long *pts, long *dts, long *flags) __asm__("_pictureTimeStamp");
 void _getPtsDtsFlags(void *m, void *pic, long *pts, long *dts, long *flags) {
     int base, n, f, odd;
 

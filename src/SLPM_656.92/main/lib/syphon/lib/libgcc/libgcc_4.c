@@ -3,7 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
-#define Libc_Atan2f func_00122398
 #define Math_CosKernel __kernel_cosf
 #define Math_RemPio2 __ieee754_rem_pio2f
 #define Math_SinKernel __kernel_sinf
@@ -59,10 +58,7 @@ int Libc_Asinf(float f12) {
 extern int Math_Atan2Kernel(float, float);
 
 
-// src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Atan2f
-int Libc_Atan2f(float f12, float f13) {
-    return Math_Atan2Kernel(f12, f13);
-}
+/* Libc_Atan2f (acosf) is src/shared/main/lib/syphon/lib/libgcc/libgcc_4.c's. */
 
 extern int func_0011D980(float);
 

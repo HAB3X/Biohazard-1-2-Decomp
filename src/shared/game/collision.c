@@ -353,9 +353,10 @@ s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open);
 s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
     s32 ok = 0;
     s32 i;
-    u32 hi;
-    u32 info;
     u32 k;
+    s32 j;
+    u32 info;
+    u32 hi;
 
     if ((u8)want != 0xFFFF) {
         for (i = 0; i < 0x10; i++) {
@@ -373,8 +374,8 @@ s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
         return 0;
     }
     if ((u8)skip != 0xFFFF) {
-        for (i = 0; i < 0x10; i++) {
-            if (((u16)skip & (1 << i)) && (info & 0xFF) == i) {
+        for (j = 0; j < 0x10; j++) {
+            if (((u16)skip & (1 << j)) && (info & 0xFF) == j) {
                 return 0;
             }
         }
@@ -547,6 +548,34 @@ s32 func_0054D360(CollTri **list, const f32 *from, const f32 *to, s32 kind, s32 
     return 0;
 }
 
+s32 func_0054D150(s32 *cell, const f32 *from, const f32 *to, f32 *hit, s32 a, u8 *kind);
+
+/* How many cells of the segment from-to have a hit (func_0054D150); stops at the first. */
+s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, s32 a, s32 unused4, s32 unused5, u8 *kind);
+s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, s32 a, s32 unused4, s32 unused5, u8 *kind) {
+    s32 *cells[256];
+    s32 hits;
+    s32 n;
+    s32 i;
+
+    hits = 0;
+    n = func_0054CF00(from, to, cells);
+    i = 0;
+    goto test;
+loop:
+    if (func_0054D150(cells[i], from, to, hit, a, kind)) {
+        i = n;
+        hits++;
+    }
+    i++;
+test:
+    if (i < n) {
+        goto loop;
+    }
+    return hits;
+}
+
+
 /* Whether anything of kind (0xFF: any) other than skip blocks the line from-to. */
 s32 func_0054D4F0(const f32 *from, const f32 *to, s32 kind, s32 skip) {
     s32 *cells[256];
@@ -710,6 +739,44 @@ extern s16 D_0023BECC;
 extern s8 D_0023BEC8;
 s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *n, f32 *q);
 s16 func_005E7280(CollSweep *s, f32 *push);
+
+f32 func_00191950(u32 a);
+extern u16 D_003065AC[];
+extern s16 D_00472FB0[][24];
+extern u16 D_00470928[];
+
+/* Probes from o's position (at off's height) to off turned by ang; on a hit of a door-like
+   triangle (0x4000) returns its lock state (D_00470928, 2 bits by the triangle's id). */
+s32 func_005E6200(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal);
+#ifdef NON_MATCHING   /* 7 off: the kind & 0x4000 exit and the shared return 0 */
+s32 func_005E6200(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
+    f32 m[16];
+    f32 from[3];
+    f32 to[3];
+    u32 kind;
+
+    flmatInit(m);
+    flmatRotY33(func_00191950(ang), m);
+    flvecApplyMat33(to, off, m);
+    *(Vec3 *)from = *(Vec3 *)(o + 0x38);
+    from[1] += off[1];
+    to[0] += FIELD(o, f32, 0x38);
+    to[1] += FIELD(o, f32, 0x3C);
+    to[2] += FIELD(o, f32, 0x40);
+    if (func_005494C0(from, to, hit, normal, -1, 0, (s32 *)&kind)) {
+        if (kind & 0x4000) {
+            kind = ((kind >> 16) & 0xF00) >> 8;
+            if (D_00472FB0[D_003065AC[0]][kind] > 0) {
+                return (D_00470928[0] >> (kind * 2)) & 3;
+            }
+        } else {
+            return 0;
+        }
+    }
+    return 0;
+}
+#endif
+
 
 /* A sphere of radius r moving from from to to against the walls (the triangles of the four
    cells round to, then the objects' own) that func_005E6050 says count for want, skip and

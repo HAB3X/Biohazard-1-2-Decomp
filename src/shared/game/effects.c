@@ -201,6 +201,95 @@ extern u8 D_003639B0[];
 extern s8 D_00363BB0[];
 u16 func_001ADEF0(s32 n);
 
+void func_00620670(EffectPart *e);
+
+/* Frees effect p's parts. */
+void func_00621540(Obj250L *p);
+void func_00621540(Obj250L *p) {
+    EffectPartTab *tab = (EffectPartTab *)p->partIds;
+    s32 i;
+
+    for (i = 0; i < p->nparts; i++) {
+        func_00620670(tab->parts[i]);
+    }
+}
+
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+
+/* t's matrix from its angles and position. */
+void func_00621710(Thing *t);
+void func_00621710(Thing *t) {
+    func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+    t->mtx[12] = t->pos[0];
+    t->mtx[13] = t->pos[1];
+    t->mtx[14] = t->pos[2];
+    t->mtx[15] = 1.0f;
+}
+
+
+/* Gives effect p and its parts the colour (r, g, b) at full strength (flag 0x40). */
+void func_00621770(Obj250L *p, f32 r, f32 g, f32 b);
+void func_00621770(Obj250L *p, f32 r, f32 g, f32 b) {
+    EffectPartTab *tab;
+    EffectPart *e;
+    s32 i;
+
+    if (p != NULL) {
+        tab = (EffectPartTab *)p->partIds;
+        p->flags |= 0x40;
+        FIELD(p, f32, 0x208) = r;
+        FIELD(p, f32, 0x20C) = g;
+        FIELD(p, f32, 0x210) = b;
+        FIELD(p, f32, 0x214) = 1.0f;
+        for (i = 0; i < p->nparts; i++) {
+            e = tab->parts[i];
+            if (e != NULL) {
+                e->unk4 |= 0x40;
+                FIELD(e, f32, 0xC) = r;
+                FIELD(e, f32, 0x10) = g;
+                FIELD(e, f32, 0x14) = b;
+                FIELD(e, f32, 0x18) = 1.0f;
+            }
+        }
+    }
+}
+extern f32 D_00306338[3];
+void func_00340410(f32 *out, const f32 *a, const f32 *b);
+void func_00340FC0(f32 s, const f32 *dir, const f32 *p, f32 *out);
+
+/* Puts o's 0x1E4 point s along the line from the camera to e, and e there. */
+#pragma push
+#pragma opt_common_subs off
+void func_0055C520(DrawObjFull *o);
+void func_005A4490(DrawObjFull *o, s32 motion, f32 start, f32 blend);
+
+/* o is knocked down: facing the hit (from model point 0x874) or not picks the motion; already
+   hurt (unk544) or out (status 0x80) it goes to action 3 step 0x11 / 0x10 instead. */
+void func_006214C0(u8 *o, Obj250L *e, f32 s);
+void func_006214C0(u8 *o, Obj250L *e, f32 s) {
+    f32 dir[4];
+
+    func_00340410(dir, D_00306338, (f32 *)((u8 *)e + 0x24));
+    func_00340FC0(s, dir, (f32 *)((u8 *)e + 0x24), (f32 *)(o + 0x1E4));
+    FIELD(e, f32, 0x24) = FIELD(o, f32, 0x1E4);
+    FIELD(e, f32, 0x28) = FIELD(o, f32, 0x1E8);
+    FIELD(e, f32, 0x2C) = FIELD(o, f32, 0x1EC);
+}
+#pragma pop
+
+
+extern f32 D_0048BE14[4];
+
+/* e's colour from D_0048BE14 (func_00621770), its 0xA8 from the fourth, flag 0x100. */
+void func_005BA250(Obj250L *e);
+void func_005BA250(Obj250L *e) {
+    func_00621770(e, D_0048BE14[0], D_0048BE14[1], D_0048BE14[2]);
+    FIELD(e, f32, 0xA8) = D_0048BE14[3];
+    e->unk23E |= 0x100;
+}
+
+
+
 /* Sets an effect's kind and its variant (-1: a random one of the kind's). */
 void func_00621600(Obj250L *p, u16 id, s16 variant);
 void func_00621600(Obj250L *p, u16 id, s16 variant) {
@@ -300,6 +389,34 @@ Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 fl
     }
     return p;
 }
+
+void func_006217F0(Obj250L *p);
+
+/* func_00620DB0 with func_006217F0 as the update. */
+Obj250L *func_00620DA0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
+Obj250L *func_00620DA0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags) {
+    return func_00620DB0(m, ofs, mask, id, variant, flags, func_006217F0);
+}
+extern u8 D_006DE480[];
+
+/* Effect kind (its mask from D_006DE480) on matrix m at ofs (or 0), its 0xC set to c. */
+void func_005AFD60(s16 kind, Mat44 *m, f32 *ofs, s16 c);
+#ifdef NON_MATCHING   /* 7 off: kind is passed on unextended (as an s16 parameter would be) yet indexes the table */
+void func_005AFD60(s16 kind, Mat44 *m, f32 *ofs, s16 c) {
+    f32 zero[3] = {0};
+    Obj250L *e;
+
+    if (ofs == NULL) {
+        ofs = zero;
+    }
+    e = func_00620DA0(m, ofs, D_006DE480[kind], kind, 0, 0x1A193);
+    if (e != NULL) {
+        e->unkC = c;
+    }
+}
+#endif
+
+
 
 extern u8 D_00341EB0[];
 void func_00622DD0(Obj250L *p);

@@ -22,17 +22,20 @@ void func_006AB300(s32 room);
 #ifdef NON_MATCHING   /* first draft */
 void func_006AB300(s32 room) {
     s32 parts[16];
+    MapData *m;
     s32 *r;
     u8 *e;
-    s32 n = 0;
+    s32 n;
     s32 i;
     s32 k;
 
     func_006AB4B0();
+    n = 0;
+    m = &D_00720990;
     if (D_00720990.loaded == 0) {
         return;
     }
-    D_00720990.seen[room] = 1;
+    m->seen[room] = 1;
     for (i = 15; i >= 0; i--) {
         parts[i] = -1;
     }
@@ -46,11 +49,11 @@ void func_006AB300(s32 room) {
         if (parts[i] == -1) {
             continue;
         }
-        r = D_00720990.rooms;
+        r = m->rooms;
         for (k = 0; k < parts[i]; k++) {
-            r = (s32 *)((u8 *)r + 4 + r[0] * 8);
+            r = (s32 *)((u8 *)(r + 1) + r[0] * 8);
         }
-        if ((u8 *)r >= D_00720990.end) {
+        if ((u8 *)r >= m->end) {
             continue;
         }
         e = (u8 *)(r + 1);
@@ -528,14 +531,15 @@ s32 func_006A8860(u8 room, s16 y) {
     MapFloor *f;
     u8 *p;
     u32 i;
+    u32 j;
     s32 k;
 
     for (i = 0; i < n; i++) {
         f = &st->floors[i];
-        if (i == n - 1 || st->floors[i + 1].group != f->group || y < st->floors[i + 1].height) {
-            p = f->parts + buf;
+        if (i == n - 1 || st->floors[j = i + 1].group != f->group || y < (s16)(s32)st->floors[j].height) {
+            p = (u8 *)(f->parts + (s32)buf);
             for (k = 0; k < f->nparts; p += 6, k++) {
-                if (st->rooms[p[0]].id == room) {
+                if (room == st->rooms[p[0]].id) {
                     return i;
                 }
             }
@@ -613,7 +617,6 @@ void func_006A7BE0(s32 room, s32 *parts) {
 /* Opens the map: loads its file (once per room), reads its header, and sets up the floors
    with the one we are on shown. */
 s32 func_006A6710(MapView *m);
-#ifdef NON_MATCHING   /* the last floor lookup's registers */
 s32 func_006A6710(MapView *m) {
     u8 cnt[16];
     u8 *buf;
@@ -687,10 +690,11 @@ s32 func_006A6710(MapView *m) {
     m->scroll[3] = 0;
     func_006A8970(m->unk48);
     m->unk20 = func_006A89C0(m->floor);
-    m->unk37 = D_00720AA0.floors[m->floor].level;
+    r = D_00720AA0.floors;
+    r += m->floor;
+    m->unk37 = r->level;
     return func_006A5A30();
 }
-#endif
 
 /* Reloads the map, when there is one. */
 void func_006AB4B0(void) {
@@ -698,6 +702,23 @@ void func_006AB4B0(void) {
         func_006A6620(D_00306590.mapBuf);
         func_006A6710(D_0023BFB8);
     }
+}
+
+u32 strlen(const char *s);
+
+/* Copies src to dst with every byte inverted (at most its length), then a 0. */
+void func_006AB960(s8 *src, s8 *dst);
+void func_006AB960(s8 *src, s8 *dst) {
+    s32 n = strlen((char *)src);
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        if (*src == 0) {
+            break;
+        }
+        *dst++ = *src++ ^ 0xFF;
+    }
+    *dst = 0;
 }
 
 /* Loads the item messages (which -1: as the state says). */
@@ -910,6 +931,17 @@ void func_006AE930(void) {
     func_006A5A10(0);
     func_006AC8A0();
 }
+extern u8 D_00720B98[];
+extern u8 D_00720B81[];
+
+/* Clears D_00720B98 and sets D_00720B81. */
+void func_006AF4A0(void);
+void func_006AF4A0(void) {
+    D_00720B98[0] = 0;
+    D_00720B81[0] = 1;
+}
+
+
 
 extern u8 D_00389740[0x10];
 extern u8 D_00723F9E;

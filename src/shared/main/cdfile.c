@@ -45,3 +45,41 @@ void func_001BC780(char *dst, const char *name) {
 void func_001BC7C0(char *dst, const char *name) {
     sprintf(dst, D_00232220, name);
 }
+
+extern char D_002321B0[];   /* "PP.SLPM-65428..NETBIO" (the HDD partition) */
+extern char D_00232208[];   /* "pfs0:" */
+s32 sceMount(const char *dev, const char *blockdev, s32 flag, void *arg, s32 len);
+
+extern char D_00232228[];   /* "hdd0:%s," */
+
+/* "hdd0:<name>," and an 8-character password made from key (digits and letters). */
+void func_001BC7D0(char *dst, const char *name, s32 key) {
+    s32 n;
+    char *p;
+    u16 k;
+    u16 c;
+
+    sprintf(dst, D_00232228, name);
+    p = dst + strlen(dst);
+    k = key;
+    for (n = 0; n < 8;) {
+        if (k == 0) {
+            k = 1;
+        }
+        k = k * 0xB0 % 0xFF53;
+        c = k & 0x7F;
+        if ((c >= 0x30 && c <= 0x39) || (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A)) {
+            *p++ = c;
+            n++;
+        }
+    }
+    *p = 0;
+}
+
+/* Mounts the game's HDD partition as pfs0: (flag 4 added to mode). */
+s32 func_001BC720(s32 mode) {
+    char path[0x100];
+
+    func_001BC7D0(path, D_002321B0, 0x1234);
+    return sceMount(D_00232208, path, mode | 4, NULL, 0);
+}

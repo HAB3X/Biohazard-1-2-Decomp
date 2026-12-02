@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
 #define func_00145DA8 __ieee754_atan2f
-#define func_00145E38 func_001223B0
+#define func_00145E38 atan2f
 void func_00145DA8();
 
 

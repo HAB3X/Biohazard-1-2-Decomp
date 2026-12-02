@@ -758,11 +758,13 @@ extern char D_0035BBC0[], D_0035BBE0[], D_0035BC00[], D_0035BC20[];   /* PS2titl
 /* The title movie: part 1 once, then part 2 over and over. */
 void func_0034A7E0(void) {
     s32 fid1, fid2;
+    void *ply;
 
     if (func_001B6980(0xE) == 0) {
         D_0023BC70 = &D_003209B0;
+        ply = D_0023BC70->ply;
         D_003065CC[0] = 2;
-        if (D_0023BC70->ply == NULL) {
+        if (ply == NULL) {
             func_003498B0(0x200, 0x1C0);
             if (D_0023BC70->ply == NULL) {
                 D_003065CC[0] = 0;
@@ -788,6 +790,8 @@ void func_0034A7E0(void) {
         mwPlyEntryAfs(D_0023BC70->ply, 3, fid2);
         mwPlySetLpFlg(D_0023BC70->ply, 0);
         mwPlyStartSeamless(D_0023BC70->ply);
+    } else {
+        return;
     }
 }
 #endif

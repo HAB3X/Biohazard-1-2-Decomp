@@ -169,10 +169,10 @@ void *memcpy(void *dst, const void *src, u32 n);
 
 void libsnap_send_op04_create_slot(void);
 void func_001D3D30(u8 room);
-#ifdef NON_MATCHING   /* first draft */
 // src: PAL-SERVER 0x001D0040 GUESS (confidence: high)
 void libsnap_send_op04_create_slot(void) {
-    char name[0x100];
+    char name[0x20];
+    void *p;
     u8 *buf;
     s32 n;
 
@@ -186,19 +186,21 @@ void libsnap_send_op04_create_slot(void) {
     flSetRenderState(2, 0);
     flSetRenderState(0x12, 0);
     flSetRenderState(0, 0);
+    p = &D_00389750;
     D_00389750.buf = record_pool_reserve(0x400, 4);
     D_00389750.unk818 = NULL;
     if (D_00306590.unk17 == 0) {
-        func_001D1310(D_00306590.unk1A, -1, &D_00389750, 2);
+        func_001D1310(D_00306590.unk1A, -1, p, 2);
     } else {
         memset(name, 0, 0x20);
         sprintf(name, D_002382D0, D_00306590.unk1A);
-        asset_load_named_or_indexed(name, &D_00389750, 0x2000, 0x10002);
+        asset_load_named_or_indexed(name, p, 0x2000, 0x10002);
     }
+    p = &D_00363950;
     D_00363950.unk20 = 0;
     D_00363950.unk24 = 0;
     D_00363950.model = &D_00389750;
-    buf = D_003065DC + 0x2FF000;
+    buf = (u8 *)(D_00306590.unk4C + 0x2FF000);
     memset(name, 0, 0x20);
     sprintf(name, D_002382E0, D_00306590.unk1A);
     if (D_00306590.unk17 != 0) {
@@ -207,10 +209,9 @@ void libsnap_send_op04_create_slot(void) {
     n = gfx_decode_image_dispatch(name, buf, 0x10001, 0);
     if (n != 0) {
         memcpy(D_00363950.data, buf, n);
-        D_00363950.unk1C = D_00363950.unk460;
+        ((EffectData *)p)->unk1C = D_00363950.unk460;
     }
 }
-#endif
 
 /* The room's "ST" textures (loose files only). */
 // src: PAL-SERVER 0x001D1640 GUESS (confidence: medium)
@@ -406,12 +407,15 @@ s32 load_paired_data_files(u8 room, u8 a, u8 b);
 s32 load_paired_data_files(u8 room, u8 a, u8 b) {
     char id[0x100];
     char name[0x100];
-    s32 r = 0;
-    u8 *buf = D_003065FC[0];
-    u32 off = 0;
+    s32 r;
+    u8 *buf;
+    u32 off;
     s32 n;
 
     sprintf(id, D_002380C0, room, a, b);
+    r = 0;
+    buf = D_003065FC[0];
+    off = 0;
     if (D_00306590.unk17 == 0) {
         sprintf(name, D_002380E0, room, id);
         n = gfx_decode_image_dispatch(name, buf, 1, 0);

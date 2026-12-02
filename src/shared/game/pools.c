@@ -120,6 +120,103 @@ void func_005A9740(void) {
     D_0023BE08 = 0;
 }
 
+/* A sound definition (0x20 bytes): which entry of its bank table, and more. */
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2[0xC - 0x2];
+    u8 unkC;
+    u8 unkD;
+    u8 bank;            /* 0x0E: its entry in the bank table (8 bytes each) */
+    u8 unkF[0x13 - 0xF];
+    u8 unk13;           /* 0x13: (table 0) the id it plays as */
+    u8 unk14[0x20 - 0x14];
+} SndDef;
+
+typedef struct {
+    u8 unk0[8];
+} SndBank;
+
+/* A playing sound (0x40 bytes, pool D_003B8490). */
+typedef struct {
+    void *prev;
+    void *next;
+    void *owner;        /* 0x08 */
+    u8 on;              /* 0x0C */
+    u8 id;              /* 0x0D */
+    u8 unkE;
+    u8 unkF;
+    SndBank *bank;      /* 0x10 */
+    SndDef *def;        /* 0x14 */
+    u8 unk18;
+    u8 unk19;
+    u8 unk1A;
+    u8 unk1B[0x28 - 0x1B];
+    u8 unk28;
+    u8 unk29;
+    u8 table;           /* 0x2A */
+    u8 unk2B;
+    void *unk2C;        /* 0x2C: the owner's unk28 */
+    u8 unk30[0x40 - 0x30];
+} SndSlot;
+
+typedef struct {
+    u8 unk0[0x28];
+    void *unk28;
+} SndOwner;
+
+extern SndDef D_006E7C90[];
+extern SndBank D_006EBFA0[];
+extern SndDef D_006E0750[];
+extern SndBank D_006E2090[];
+extern SndDef D_006D6010[];
+extern SndBank D_006D6120[];
+
+SndSlot *func_005A97C0(s32 last);
+
+/* Starts sound id of table (0, 1 or 2) for owner. */
+void func_005A9960(SndOwner *owner, s32 id, u8 table);
+void func_005A9960(SndOwner *owner, s32 id, u8 table) {
+    SndSlot *s;
+    SndDef *d;
+
+    if ((s = func_005A97C0(1)) != NULL) {
+        if (owner->unk28 != NULL) {
+            s->unk2C = owner->unk28;
+        } else {
+            s->unk2C = NULL;
+        }
+        s->owner = owner;
+        switch (table) {
+        case 0:
+            d = &D_006E7C90[id];
+            s->bank = &D_006EBFA0[d->bank];
+            s->id = d->unk13;
+            break;
+        case 1:
+            d = &D_006E0750[id];
+            s->bank = &D_006E2090[d->bank];
+            s->id = id;
+            break;
+        case 2:
+            d = &D_006D6010[id];
+            s->bank = &D_006D6120[d->bank];
+            s->id = id;
+            break;
+        }
+        s->on = 1;
+        s->def = d;
+        s->unkE = d->unk0;
+        s->unkF = d->unk1;
+        s->unk19 = d->unkC;
+        s->unk1A = d->unkD;
+        s->table = table;
+        s->unk2B = 0;
+        s->unk28 = 0;
+        s->unk29 = 0;
+    }
+}
+
 typedef struct { u8 unk0[0xC4]; } ObjC4;
 extern ObjC4 D_003B2290[0x80];
 extern ObjC4 *D_00386410[0x80];
@@ -137,6 +234,38 @@ void func_00590B60(void) {
     for (i = 0; i < 0x80; i++) {
         D_00386410[i] = &D_003B2290[i];
     }
+}
+
+/* A pooled object (D_003B2290) as func_00551950 sees it. */
+typedef struct ObjC4View {
+    u8 unk0[0x28];
+    struct ObjC4View *next;     /* 0x28 */
+    u8 unk2C[4];
+    u8 kind;                    /* 0x30 */
+    u8 unk31[0x40 - 0x31];
+    s32 id;                     /* 0x40 */
+} ObjC4View;
+
+/* The object in use (list D_0023BD90) of kind 1 with id; NULL when none. */
+ObjC4View *func_00551950(u8 id);
+ObjC4View *func_00551950(u8 id) {
+    ObjC4View *p;
+
+    if (D_0023BD88 == 0x80) {
+        return NULL;
+    }
+    p = (ObjC4View *)D_0023BD90;
+    while (p != NULL) {
+        if (p->kind == 1) {
+            if (p->id == id) {
+                return p;
+            }
+            p = p->next;
+        } else {
+            p = p->next;
+        }
+    }
+    return NULL;
 }
 
 typedef struct { s32 w[16]; } Blk40;
@@ -763,6 +892,51 @@ void func_0058E400(void) {
     D_003AEF75[0] = 0;
 }
 
+extern u8 D_003AEF55[];
+
+/* A record of 0x198 bytes in D_003AEF84 (its first byte: in use). */
+typedef struct {
+    u8 used;
+    u8 unk1[0x198 - 0x1];
+} Rec198;
+
+extern Rec198 D_003AEF84[];
+
+/* Starts entry n with value v: marks it used and sets the state to 4. */
+void func_0058EB70(u8 n, s16 v);
+void func_0058EB70(u8 n, s16 v) {
+    D_003AEF56[0] = v;
+    D_003AEF55[0] = n;
+    D_003AEF75[0] = 4;
+    D_003AEF84[n].used = 1;
+}
+
+void func_0058E7B0(void);
+
+/* Ends the current entry (D_003AEF55, 0xFF none): its state, its in-use mark and value cleared,
+   then func_0058E7B0. */
+void func_0058EBC0(void);
+void func_0058EBC0(void) {
+    u8 n = D_003AEF55[0];
+
+    if (n != 0xFF) {
+        D_003AEF75[0] = 0;
+        D_003AEF84[n].used = 0;
+        D_003AEF55[0] = 0xFF;
+        D_003AEF56[0] = 0;
+        func_0058E7B0();
+    }
+}
+
+extern u8 D_003AEF52[];
+
+/* Sets the state (D_003AEF75) to s and clears D_003AEF52. */
+void func_00590B40(s8 s);
+void func_00590B40(s8 s) {
+    D_003AEF75[0] = s;
+    D_003AEF52[0] = 0;
+}
+
 /* Returns an object to the free list. */
 s32 func_00620530(Obj250L *p) {
     Obj250L *prev;
@@ -904,8 +1078,233 @@ void func_00620740(void) {
 
 extern u8 D_00724030[0x200];
 
+extern s32 D_00723EE0[];
+extern u8 D_00723EE4[];
+
+void func_006B9910(void) {
+    D_00723EE0[0] = 0;
+    D_00723EE4[0] = 0;
+}
+
+/* A 2D sprite (12 bytes): its picture (D_006FE570), or (kind not 0) a plain box. */
+typedef struct {
+    s16 id;             /* 0x0: in D_006FE570 */
+    s8 kind;            /* 0x2: 0 a picture, else a box */
+    s8 flip;            /* 0x3: mirrored */
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} Sprite2;
+
+/* A picture: its texture (D_00720BE0's table at 0x32D4) and where in it. */
+typedef struct {
+    s32 tex;
+    u8 u;
+    u8 v;
+    u8 w;
+    u8 h;
+} SpritePic;
+
+typedef struct {
+    s16 x, y, w, h;
+    u32 color;
+    s16 u0, v0, u1, v1;
+} SpriteQuad;
+
+typedef struct {
+    s16 x0, y0, x1, y1;
+    u32 color;
+} SpriteBox;
+
+extern SpritePic D_006FE570[];
+void func_001AE430(s32 a, s32 b);
+void func_0019CD60(s32 n, u32 *tex);
+void func_001AAB10(SpriteQuad *q);
+void net_flps0004(SpriteBox *b);
+
+/* How many sprites there are in the list s (it ends with a negative id). */
+s32 func_006B5B30(Sprite2 *s) {
+    s32 n = 0;
+
+    while (s->id >= 0) {
+        n++;
+        s++;
+    }
+    return n;
+}
+extern u8 D_00723F95[];
+void func_006A5A10(s32 a);
+void func_001AEC40(void (*fn)(void));
+void func_006B9450(void);
+
+/* Once: func_006A5A10 1 and the per-frame hook func_006B9450. */
+void func_006B95C0(void);
+void func_006B95C0(void) {
+    if (D_00723F95[0] == 0) {
+        func_006A5A10(1);
+        D_00723F95[0] = 1;
+        func_001AEC40(func_006B9450);
+    }
+}
+
+
+
+#pragma push
+#pragma optimize_for_size off
+/* Draws n sprites in color. */
+void func_006B9650(Sprite2 *s, s32 n, u32 color);
+void func_006B9650(Sprite2 *s, s32 n, u32 color) {
+    u32 tex;
+    SpriteBox b;
+    SpriteQuad q;
+    SpriteQuad *qp;
+    SpritePic *d;
+    s32 i;
+
+    /* the original's loop jumps to its test first (a goto loop, not a rotated while) */
+    i = 0;
+    goto test;
+loop:
+    {
+        if (s->kind == 0) {
+            d = &D_006FE570[s->id];
+            tex = ((u32 *)D_00720BE0)[d->tex + 0x32D4 / 4];
+            qp = &q;
+            if (tex != 0) {
+                func_001AE430(4, 5);
+                flSetRenderState(0x63, 0x10000);
+                flSetRenderState(0x6C, 0);
+                func_0019CD60(1, &tex);
+                flSetRenderState(4, tex);
+                qp->x = s->x;
+                qp->y = s->y;
+                qp->w = s->w;
+                qp->h = s->h;
+                qp->color = color;
+                if (s->flip) {
+                    qp->u0 = d->u + d->w - 1;
+                    qp->u1 = d->u;
+                    qp->v0 = d->v;
+                    qp->v1 = d->v + d->h - 1;
+                } else {
+                    qp->u0 = d->u;
+                    qp->u1 = d->u + d->w - 1;
+                    qp->v0 = d->v;
+                    qp->v1 = d->v + d->h - 1;
+                }
+                func_001AAB10(qp);
+            }
+        } else {
+            b.x0 = s->x;
+            b.y0 = s->y;
+            b.x1 = b.x0 + s->w;
+            b.y1 = b.y0 + s->h;
+            b.color = color;
+            net_flps0004(&b);
+        }
+        i++;
+        s++;
+    }
+test:
+    if (i < n) {
+        goto loop;
+    }
+}
+#pragma pop
+
+extern u8 (*D_006FFEB0[])(DrawObjFull *o, s32 a);
+void func_0064C620(DrawObjFull *o, s32 a);
+
+/* Runs handler i for o; an item event it left (unkD92) is passed on (func_0064C620 7) and
+   cleared. Returns the handler's result. */
+u8 func_006B9940(s32 i, DrawObjFull *o, s32 a);
+u8 func_006B9940(s32 i, DrawObjFull *o, s32 a) {
+    u8 r = D_006FFEB0[i](o, a);
+
+    if (o->unkD92 != 0) {
+        func_0064C620(o, 7);
+        o->unkD92 = 0;
+    }
+    return r;
+}
+
+extern u8 D_0048C000[];
+
+/* For our own player: item event 0x80 and D_0048C000 set. */
+void func_006B99B0(DrawObjFull *o);
+void func_006B99B0(DrawObjFull *o) {
+    if ((u8 *)o == &D_00476DD0[D_0048BF60.unk1D * 0x10E0]) {
+        o->unkD92 |= 0x80;
+        D_0048C000[0] = 1;
+    }
+}
+
+
 void func_006B9A00(void) {
     memset(D_00724030, 0, sizeof(D_00724030));
+}
+
+/* A thing's place as a network message gives it. */
+typedef struct {
+    u8 set;             /* 0x00: the thing's set (Thing.set) */
+    u8 room;            /* 0x01: 0xFF none */
+    u8 unk2[0x10 - 0x2];
+    s32 pos[3];         /* 0x10 */
+    u8 unk1C[0x22 - 0x1C];
+    u8 variant;         /* 0x22: the room variant it was sent in */
+} ThingPosMsg;
+
+/* A thing in the pool D_003FFCA0, as func_0060D670 sees it. */
+typedef struct {
+    s8 active;
+    u8 unk1[0x8 - 0x1];
+    u8 act;             /* 0x08 */
+    u8 unk9[0x38 - 0x9];
+    f32 pos[3];         /* 0x38 */
+    u8 unk44[0xB98 - 0x44];
+    u8 set;             /* 0xB98 */
+    u8 unkB99[0xC98 - 0xB99];
+    u8 unkC98;          /* 0xC98 */
+    u8 unkC99[0xD90 - 0xC99];
+} ThingPos;
+
+/* The thing msg names: in another room variant it takes msg's place; otherwise an active one is
+   marked (unkC98) and returned. NULL otherwise. */
+ThingPos *func_0060D670(ThingPosMsg *msg);
+ThingPos *func_0060D670(ThingPosMsg *msg) {
+    ThingPos *found;
+    s8 i;
+    ThingPos *t;
+
+    if (D_00306590.unk10[2] == 1) {
+        return NULL;
+    }
+    if (msg->room == 0xFF) {
+        return NULL;
+    }
+    found = NULL;
+    for (i = 0; i < 50; i++) {
+        t = &((ThingPos *)D_003FFCA0)[i];
+        if (t->active != 0 && msg->set == t->set) {
+            found = t;
+            break;
+        }
+    }
+    if (found == NULL) {
+        return NULL;
+    }
+    if (D_00306590.unk1C != msg->variant) {
+        found->pos[0] = msg->pos[0];
+        found->pos[1] = msg->pos[1];
+        found->pos[2] = msg->pos[2];
+        return NULL;
+    }
+    if (found->act == 0) {
+        return NULL;
+    }
+    found->unkC98 = 1;
+    return found;
 }
 
 void func_0060DE80(void) {
@@ -915,6 +1314,146 @@ void func_0060F2B0(void) {
 }
 
 void func_0060F2C0(void) {
+}
+
+/* Writes the low n (1-32) bits of v into the byte stream at p from bit `bit` (0-7) on; the bit
+   it ends at goes to *end. Returns where it ends. */
+u8 *func_0060E700(s32 v, u8 *p, s8 bit, s8 n, s8 *end);
+u8 *func_0060E700(s32 v, u8 *p, s8 bit, s8 n, s8 *end) {
+    s8 done;
+    s8 pos;
+    s8 k;
+
+    if (p == NULL) {
+        return p;
+    }
+    if (n <= 0 || n > 32) {
+        return p;
+    }
+    pos = bit;
+    if (pos < 0 || pos >= 8) {
+        return p;
+    }
+    for (done = 0; done < n; done += k, v >>= k) {
+        k = 8 - pos;
+        if (k >= n - done) {
+            k = n - done;
+        }
+        *p &= (1 << pos) - 1;
+        *p |= (v & ((1 << k) - 1)) << pos;
+        pos += k;
+        if (pos >= 8) {
+            p++;
+            pos = 0;
+        }
+    }
+    *end = pos;
+    return p;
+}
+
+/* Reads n (1-32) bits from the byte stream at p from bit `bit` (0-7) on into *out; the bit it
+   ends at goes to *end. Returns where it ends. */
+u8 *func_0060E830(s32 *out, u8 *p, s8 bit, s8 n, s8 *end);
+u8 *func_0060E830(s32 *out, u8 *p, s8 bit, s8 n, s8 *end) {
+    s8 pos;
+    s8 done;
+    s8 k;
+    s32 v;
+
+    if (p == NULL) {
+        return p;
+    }
+    if (n <= 0 || n > 32) {
+        return p;
+    }
+    pos = bit;
+    if (pos < 0 || pos >= 8) {
+        return p;
+    }
+    v = 0;
+    for (done = 0; done < n; done += k) {
+        k = 8 - pos;
+        if (k >= n - done) {
+            k = n - done;
+        }
+        v &= (1 << done) - 1;
+        v |= (((u32)*p >> pos) & ((1 << k) - 1)) << done;
+        pos += k;
+        if (pos >= 8) {
+            p++;
+            pos = 0;
+        }
+    }
+    *out = v;
+    *end = pos;
+    return p;
+}
+
+s32 func_001AF510(void);
+s32 func_001AF440(u16 slot);
+
+/* A thing as func_0060EF30 sees it. */
+typedef struct {
+    u8 unk0[0x1E2];
+    u16 slot;           /* 0x1E2 */
+} ThingSlot;
+
+/* Whether thing t is ours to run: offline, or its slot's player is us. */
+s32 func_0060EF30(ThingSlot *t);
+s32 func_0060EF30(ThingSlot *t) {
+    s32 p;
+
+    if (func_001AF510() == 1) {
+        p = func_001AF440(t->slot);
+        if (D_0048BF60.unk1D != p) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* Writes v's three coordinates as 18-bit integers into the bit stream at p (func_0060E700). */
+u8 *func_0060E940(f32 *v, u8 *p, s8 bit, s8 *end);
+u8 *func_0060E940(f32 *v, u8 *p, s8 bit, s8 *end) {
+    s8 b = bit;
+
+    p = func_0060E700(v[0], p, bit, 18, &b);
+    p = func_0060E700(v[1], p, b, 18, &b);
+    p = func_0060E700(v[2], p, b, 18, &b);
+    *end = b;
+    return p;
+}
+
+/* Reads three signed 18-bit integers from the bit stream at p into out (func_0060E830). */
+u8 *func_0060E9D0(s32 *out, u8 *p, s8 bit, s8 *end);
+u8 *func_0060E9D0(s32 *out, u8 *p, s8 bit, s8 *end) {
+    s8 b = bit;
+    s32 v;
+    u16 i;
+
+    for (i = 0; i < 3; i++) {
+        p = func_0060E830(&v, p, b, 18, &b);
+        if (v & 0x20000) {
+            v = (v & 0x3FFFF) | 0xFFFC0000;
+        }
+        *out++ = v;
+    }
+    *end = b;
+    return p;
+}
+
+/* A thing as its kind's handlers (D_006DC7E0) see it. */
+typedef struct {
+    u8 unk0[3];
+    u8 kind;            /* 0x3 */
+} ThingKindHead;
+
+extern void (*D_006DC7E0[])(ThingKindHead *t);
+
+/* Runs t's kind's first handler (D_006DC7E0). */
+void func_0060F1E0(ThingKindHead *t);
+void func_0060F1E0(ThingKindHead *t) {
+    D_006DC7E0[t->kind](t);
 }
 
 /* A thing as func_0060EF10 sees it. */

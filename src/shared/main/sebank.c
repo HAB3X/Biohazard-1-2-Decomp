@@ -14,18 +14,17 @@ s32 FlushCache(s32 op);
 /* Look a file name up in a partition's name table (stored XORed with 0xFF). Leading ROM\, RDT\ or
    EDIT\ is dropped and \ / . - become _. */
 s32 func_001AA320(char **table, s32 n, const char *name);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_001AA320(char **table, s32 n, const char *name) {
-    char tmp[0x100];
-    char key[0x100];
-    char up[0x100];
-    char *p;
-    char *q;
-    char *src;
-    s32 len;
-    s32 i;
     s32 found;
+    char *q;
+    char up[0x100];
     s32 k;
+    char *p;
+    char key[0x100];
+    s32 i;
+    s32 len;
+    char tmp[0x100];
+    char *src;
 
     strcpy(up, name);
     strupr(up);
@@ -34,17 +33,17 @@ s32 func_001AA320(char **table, s32 n, const char *name) {
     i = 0;
     found = 0;
     while (*p != 0) {
-        if (p[0] == 'R' && p[1] == 'O' && p[2] == 'M' && (p[3] == '\\' || p[3] == '/')) {
+        if ((s8)(s32)p[0] == 'R' && p[1] == 'O' && p[2] == 'M' && (p[3] == '\\' || p[3] == '/')) {
             found = 1;
             p += 4;
             break;
         }
-        if (p[0] == 'R' && p[1] == 'D' && p[2] == 'T' && (p[3] == '\\' || p[3] == '/')) {
+        if ((s8)(s32)p[0] == 'R' && p[1] == 'D' && p[2] == 'T' && (p[3] == '\\' || p[3] == '/')) {
             found = 1;
             p += 4;
             break;
         }
-        if (p[0] == 'E' && p[1] == 'D' && p[2] == 'I' && p[3] == 'T' && (p[4] == '\\' || p[4] == '/')) {
+        if ((s8)(s32)p[0] == 'E' && p[1] == 'D' && p[2] == 'I' && p[3] == 'T' && (p[4] == '\\' || p[4] == '/')) {
             found = 1;
             p += 5;
             break;
@@ -55,9 +54,12 @@ s32 func_001AA320(char **table, s32 n, const char *name) {
             break;
         }
     }
-    strcpy(key, found ? p : up);
+    if (!found) {
+        p = up;
+    }
+    strcpy(key, p);
     for (q = key; *q != 0; q++) {
-        if (*q == '\\') {
+        if ((s8)(s32)*q == '\\') {
             *q = '_';
         }
         if (*q == '/') {
@@ -70,7 +72,7 @@ s32 func_001AA320(char **table, s32 n, const char *name) {
             *q = '_';
         }
     }
-    for (k = 0; k < n; k++, table++) {
+    for (k = 0; k < n; table++, k++) {
         src = *table;
         len = strlen(src);
         for (i = 0; i < len; i++) {
@@ -83,13 +85,20 @@ s32 func_001AA320(char **table, s32 n, const char *name) {
     }
     return -1;
 }
-#endif
 
 extern char *D_00215CF0[];  /* partition 3's names */
 
 /* (the movie player's copy) */
+#ifdef VERSION_F2
+extern char *D_00219E10[];  /* File 2's name table for this lookup (0x73D names) */
+#endif
+
 s32 func_001AA5C0(const char *name) {
+#ifdef VERSION_F2
+    return func_001AA320(D_00219E10, 0x73D, name);
+#else
     return func_001AA320(D_00215CF0, 420, name);
+#endif
 }
 
 s32 func_001AA5E0(const char *name) {
@@ -193,24 +202,44 @@ extern SeInfo D_00295C50[14][128];
 s32 func_001A6DA0(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2);
 s32 func_001A7280(s32 nowait);
 
+typedef struct {
+    u8 unk0[8];
+    s32 off0;           /* 0x08 */
+    s32 n0;             /* 0x0C */
+    s32 off1;           /* 0x10 */
+    s32 n1;             /* 0x14 */
+    s32 off2;           /* 0x18 */
+    s32 n2;             /* 0x1C */
+    s32 tblOff;         /* 0x20: the sound table (16-byte entries after a 16-byte header) */
+    u32 tblSize;        /* 0x24 */
+} SndHead;
+
 s32 func_001AC250(u8 *snd, u32 slot);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* rewritten from the asm: register choices (slot, n) and the loop bound's hoisted -0x10 */
 /* Send a loaded .snd file to the driver as bank `slot`; keeps its sound table for the game. */
+#pragma push
+#pragma opt_propagation off
 s32 func_001AC250(u8 *snd, u32 slot) {
-    SeInfo *dst;
-    u8 *src;
-    s32 i;
-    s32 r;
     u32 n;
+    s32 i;
+    SndHead *h;
+    s32 r;
+    u8 *base;
+    SeInfo *dst;
+    SeInfo *tbl;
+    s8 *src;
 
     if (slot >= 14) {
         return -1;
     }
-    dst = D_00295C50[slot];
-    src = snd + *(s32 *)(snd + 0x20) + 0x10;
-    memset(D_00295C50[slot], 0, sizeof(D_00295C50[0]));
-    n = *(u32 *)(snd + 0x24) >> 4;
-    for (i = 0; i < 0x80 && (u32)i < (*(u32 *)(snd + 0x24) - 0x10) >> 4; i++) {
+    base = snd;
+    h = (SndHead *)snd;
+    tbl = D_00295C50[slot];
+    dst = tbl;
+    src = (s8 *)(snd + h->tblOff + 0x10);
+    memset(tbl, 0, sizeof(D_00295C50[0]));
+    n = h->tblSize >> 4;
+    for (i = 0; i <= 0x7F && (u32)i < (h->tblSize - 0x10) >> 4; i++) {
         dst->b0 = src[0];
         dst->b5 = src[9];
         dst->b4 = src[8];
@@ -223,16 +252,17 @@ s32 func_001AC250(u8 *snd, u32 slot) {
         src += 0x10;
         dst++;
     }
-    r = func_001A6DA0(slot, (u32)(snd + *(s32 *)(snd + 0x8)), *(s32 *)(snd + 0xC), (u32)(snd + *(s32 *)(snd + 0x10)),
-                      *(s32 *)(snd + 0x14), (u32)(snd + *(s32 *)(snd + 0x18)), *(s32 *)(snd + 0x1C));
+    r = func_001A6DA0(slot, (u32)(base + h->off0), h->n0, (u32)(base + h->off1), h->n1, (u32)(base + h->off2),
+                      h->n2);
     if (r < 0) {
-        memset(D_00295C50[slot], 0xFF, sizeof(D_00295C50[0]));
+        memset(tbl, 0xFF, sizeof(D_00295C50[0]));
         return r;
     }
     FlushCache(0);
     func_001A7280(1);
     return n;
 }
+#pragma pop
 #endif
 
 s32 SdrChkSendReq(s32 nowait);
@@ -445,7 +475,7 @@ s32 func_001A68D0(u32 key);
    the table's, -1: as is) and pan (-1: the table's) apply to all of them; pitch and volume get the
    table's random spread. */
 s32 func_001ABAA0(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag);
-#ifdef NON_MATCHING   /* first draft: block order */
+#ifdef NON_MATCHING   /* rewritten from the asm: only s-register choices differ (key/sign, tbl/pitch), as func_001ABE10 */
 s32 func_001ABAA0(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag) {
     SeInfo *tbl = D_00295C50[bank];
     SeInfo *e = &tbl[id];
@@ -453,35 +483,29 @@ s32 func_001ABAA0(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s
     s32 sign;
     s32 pitch;
     s32 v;
+    u8 *st;
 
+    st = (u8 *)&D_00295B40;
     if (D_00295C34[bank] == 0) {
-        key = (bank & 0x7F) << 16;
-    } else if (D_00295B40.slotState[bank] == 2) {
-        key = (bank & 0x7F) << 16;
-    } else {
-        return -1;
+        goto start;
     }
-    for (;;) {
-        if ((u32)id >= 0x80) {
-            return 0;
-        }
+    if (((u8 *)(bank + (s32)st))[0xE4] == 2) {
+        goto start;
+    }
+    return -1;
+loop:
+    if ((u32)id < 0x80) {
         if (e->b0 == 0) {
             if (e->b5 != 0xFF || pan == -1) {
                 pan = e->b5;
             }
             if (e->b7 != 0) {
-                sign = 1;
-                if (!(func_001ADEF0(1) & 1)) {
-                    sign = -1;
-                }
-                pitch = (e->h2 + 0x2000 + (func_001ADEF0(1) % e->b7) * sign * 32) & 0x3FFF;
+                sign = (func_001ADEF0(1) & 1) ? 1 : -1;
+                pitch = ((u16)e->h2 + 0x2000 + (func_001ADEF0(1) % e->b7) * sign * 32) & 0x3FFF;
             } else {
-                pitch = (e->h2 + 0x2000) & 0x3FFF;
+                pitch = ((u16)e->h2 + 0x2000) & 0x3FFF;
             }
-            sign = 1;
-            if (!(func_001ADEF0(1) & 1)) {
-                sign = -1;
-            }
+            sign = (func_001ADEF0(1) & 1) ? 1 : -1;
             if (e->b6 != 0) {
                 v = e->b4 + (func_001ADEF0(1) % e->b6) * sign;
             } else {
@@ -489,7 +513,7 @@ s32 func_001ABAA0(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s
             }
             if (v < 0) {
                 v = 0;
-            } else if (v >= 0x80) {
+            } else if (v > 0x7F) {
                 v = 0x7F;
             }
             if (vol == (u32)-1) {
@@ -497,23 +521,29 @@ s32 func_001ABAA0(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s
             } else {
                 vol = (f32)v * ((f32)vol / 128.0f);
             }
-            if (func_001A67B0(key | ((id & 0x7F) << 8) | ((e->b9 & 1) << 7) | (e->b8 & 0x7F), vol, pan, pitch,
-                              flag) < 0) {
-                return 0;
+            if (func_001A67B0((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F)), vol, pan,
+                              pitch, flag) < 0) {
+                goto out;
             }
         } else if (e->b0 == 1) {
-            if (func_001A68D0(key | ((id & 0x7F) << 8) | ((e->b9 & 1) << 7) | (e->b8 & 0x7F)) < 0) {
-                return 0;
+            if (func_001A68D0((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F))) < 0) {
+                goto out;
             }
         } else {
             return 0;
         }
         if (e->bB == 0xFF || e->bB == id) {
-            return 0;
+            goto out;
         }
         id = e->bB;
         e = &tbl[id];
+        goto loop;
     }
+out:
+    return 0;
+start:
+    key = (bank & 0x7F) << 16;
+    goto loop;
 }
 #endif
 
@@ -522,7 +552,7 @@ s32 func_001ABAA0(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s
    the table's) and pan (-1: the table's), with the table's random spread. */
 s32 func_001A69F0(u32 key, s8 vol, s8 pan, s16 pitch);
 s32 func_001ABE10(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
-#ifdef NON_MATCHING   /* first draft: as func_001ABAA0 */
+#ifdef NON_MATCHING   /* rewritten from the asm: only s-register choices differ (key/sign, tbl/pitch) */
 s32 func_001ABE10(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2) {
     SeInfo *tbl = D_00295C50[bank];
     SeInfo *e = &tbl[id];
@@ -530,35 +560,29 @@ s32 func_001ABE10(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2) {
     s32 sign;
     s32 pitch;
     s32 v;
+    u8 *st;
 
+    st = (u8 *)&D_00295B40;
     if (D_00295C34[bank] == 0) {
-        key = (bank & 0x7F) << 16;
-    } else if (D_00295B40.slotState[bank] == 2) {
-        key = (bank & 0x7F) << 16;
-    } else {
-        return -1;
+        goto start;
     }
-    for (;;) {
-        if ((u32)id >= 0x80) {
-            return 0;
-        }
+    if (((u8 *)(bank + (s32)st))[0xE4] == 2) {
+        goto start;
+    }
+    return -1;
+loop:
+    if ((u32)id < 0x80) {
         if (e->b0 == 0) {
             if (e->b5 != 0xFF || pan == -1) {
                 pan = e->b5;
             }
             if (e->b7 != 0) {
-                sign = 1;
-                if (!(func_001ADEF0(1) & 1)) {
-                    sign = -1;
-                }
-                pitch = (e->h2 + 0x2000 + (func_001ADEF0(1) % e->b7) * sign * 32) & 0x3FFF;
+                sign = (func_001ADEF0(1) & 1) ? 1 : -1;
+                pitch = ((u16)e->h2 + 0x2000 + (func_001ADEF0(1) % e->b7) * sign * 32) & 0x3FFF;
             } else {
-                pitch = (e->h2 + 0x2000) & 0x3FFF;
+                pitch = ((u16)e->h2 + 0x2000) & 0x3FFF;
             }
-            sign = 1;
-            if (!(func_001ADEF0(1) & 1)) {
-                sign = -1;
-            }
+            sign = (func_001ADEF0(1) & 1) ? 1 : -1;
             if (e->b6 != 0) {
                 v = e->b4 + (func_001ADEF0(1) % e->b6) * sign;
             } else {
@@ -566,27 +590,33 @@ s32 func_001ABE10(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2) {
             }
             if (v < 0) {
                 v = 0;
-            } else if (v >= 0x80) {
+            } else if (v > 0x7F) {
                 v = 0x7F;
             }
             vol = (f32)v * ((f32)vol / 128.0f);
-            if (func_001A69F0(key | ((id & 0x7F) << 8) | ((e->b9 & 1) << 7) | (e->b8 & 0x7F), vol, pan,
+            if (func_001A69F0((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F)), vol, pan,
                               pitch) < 0) {
-                return 0;
+                goto out;
             }
         } else if (e->b0 == 1) {
-            if (func_001A68D0(key | ((id & 0x7F) << 8) | ((e->b9 & 1) << 7) | (e->b8 & 0x7F)) < 0) {
-                return 0;
+            if (func_001A68D0((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F))) < 0) {
+                goto out;
             }
         } else {
             return 0;
         }
         id = e->bB;
         if (id == 0xFF) {
-            return 0;
+            goto out;
         }
         e = &tbl[id];
+        goto loop;
     }
+out:
+    return 0;
+start:
+    key = (bank & 0x7F) << 16;
+    goto loop;
 }
 #endif
 
@@ -613,6 +643,13 @@ void func_001B7A70(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 
         } else {
             func_001ABE10(bank, id, unused, vol, pan, 0x2000);
         }
+    }
+}
+
+/* Sound se of bank 12 at o's position, when o has a voice (unk554) or a flag (unk31[2], byte 0x33). */
+void func_001B79B0(DrawObjFull *o, s32 se) {
+    if (o->unk554[0] != 0 || o->unk31[2] != 0) {
+        func_001B7A70(12, se, o->unk554[0], o->unk38, 1, 0, o->unk31[2]);
     }
 }
 
@@ -691,6 +728,20 @@ void func_001B6FD0(f32 *pos, s32 id) {
             func_001B7A70(2, id, 0, pos, 1, 0, 0);
         }
         D_0023BB40 = id;
+    }
+}
+
+u16 func_001ADEF0(s32 n);
+void func_001B71C0(DrawObjFull *o, s32 n);
+
+/* One of two sounds at random: a player's own (1 or 2), or an enemy's (func_001B71C0, 0 or 1). */
+void func_001B7290(DrawObjFull *o) {
+    s32 n = (func_001ADEF0(1) & 0xFFFF & 1) + 1;
+
+    if (o->type == 0) {
+        func_001B7A70(o->kind + 4, n, o->kind, o->unk38, 1, 0, 0);
+    } else if (o->type == 1) {
+        func_001B71C0(o, n - 1);
     }
 }
 
@@ -1168,3 +1219,58 @@ s32 func_001B8AA0(u8 *snd) {
 s32 func_001B8AB0(u8 *snd) {
     return rpc_call_sync_2arg(snd, 2);
 }
+
+/* Sound id of bank 1: at pos when given, else plain. */
+void func_001B70B0(f32 *pos, s32 id) {
+    if (pos == NULL) {
+        func_001B7A50(1, id, 0);
+    } else {
+        func_001B7A70(1, id, 0, pos, 1, 0, 0);
+    }
+}
+
+/* Sound se of bank 13 at an enemy's (type 1) position, its kind giving 9 - kind as the third value. File 2 leaves
+   out enemies with byte 0x1177 set and passes its model's flag (D_00724131, 0x14 bytes each). */
+#ifdef VERSION_F2
+extern u8 D_00724131[][0x14];
+
+void func_001B71C0(DrawObjFull *o, s32 se) {
+    if (o->type == 1 && ((u8 *)o)[0x1177] == 0) {
+        func_001B7A70(13, se, 9 - o->kind, o->unk38, 1, 0, D_00724131[o->unkBB4][0]);
+    }
+}
+#else
+void func_001B71C0(DrawObjFull *o, s32 se) {
+    if (o->type == 1) {
+        func_001B7A70(13, se, 9 - o->kind, o->unk38, 1, 0, 0);
+    }
+}
+#endif
+
+s8 func_00584790(u8 item);           /* GAME.BIN */
+
+/* A hit's sound se: an enemy's own (se 0, 6, 0x19: its sounds 6, 8, 9), or for a player the item in hand's
+   (bank 8 + kind) when func_00584790 knows the item. */
+void func_001B7310(DrawObjFull *o, s32 se);
+#ifdef NON_MATCHING   /* open class: the original keeps dead copies of the next compare's constant after each b (3 instructions) */
+void func_001B7310(DrawObjFull *o, s32 se) {
+    u8 item = o->unkC7C;
+
+    if (o->type != 0) {
+        if (se == 0) {
+            func_001B71C0(o, 6);
+            return;
+        }
+        if (se == 6) {
+            func_001B71C0(o, 8);
+            return;
+        }
+        if (se == 0x19) {
+            func_001B71C0(o, 9);
+            return;
+        }
+    } else if (func_00584790(item) != -1) {
+        func_001B7A70(o->kind + 8, se, o->kind, o->unk38, 1, 0, 0);
+    }
+}
+#endif

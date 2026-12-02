@@ -220,6 +220,23 @@ void flmatCopy33(Mat44 *dst, Mat44 *src) {
 void flmatMakeScale33(f32 x, f32 y, f32 z, f32 *m);   /* VU0: a scale into rows 0-2 */
 void flmatMul33_2(f32 *a, const f32 *b);          /* VU0 */
 
+/* The 3x3 part of m times s (VU0). */
+asm void func_0018F980(f32 *m, f32 s) {
+    .set noreorder
+    mfc1 a2, f12
+    lqc2 vf4, 0x0(a0)
+    lqc2 vf5, 0x10(a0)
+    lqc2 vf6, 0x20(a0)
+    qmtc2.ni a2, vf20
+    vmulx.xyz vf4, vf4, vf20x
+    vmulx.xyz vf5, vf5, vf20x
+    vmulx.xyz vf6, vf6, vf20x
+    sqc2 vf4, 0x0(a0)
+    sqc2 vf5, 0x10(a0)
+    jr ra
+    sqc2 vf6, 0x20(a0)
+}
+
 /* Scales m by (x, y, z). */
 // src: MH1 0x00171E50
 void flmatScaleFactor33(Mat44 *m, f32 x, f32 y, f32 z) {

@@ -736,6 +736,17 @@ void func_00581320(u8 i) {
     }
 }
 
+/* Takes item slot i out of play: func_00581320, and flag 0x20000 cleared. */
+void func_00581560(u8 i);
+void func_00581560(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active != 0) {
+        func_00581320(i);
+        e->flags &= ~0x20000;
+    }
+}
+
 ItemSlot *func_00561720(s8 a, u16 place, u16 id);
 
 /* A new item id (count of it) that character who holds. */
@@ -1057,6 +1068,12 @@ void func_00562F10(ItemObj *o) {
                       func_00191950((u16)o->rot[2]), o->mat);
         func_0018F9F0(o->mat, o->scale);
     }
+}
+
+/* (Does nothing.) */
+s32 func_00563260(void);
+s32 func_00563260(void) {
+    return 0;
 }
 
 /* An item spot zone's who-may-take test (0x44: 0 anyone, 1 the player numbered 0x46, 2 the

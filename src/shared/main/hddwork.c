@@ -146,6 +146,53 @@ void func_001C0940(s32 mode, s32 kind) {
 /* Loads a whole file from the disc through ADXF. */
 extern s32 func_001BF610(s32 *pack);
 
+void func_001BD9D0(u8 *a);
+void func_001C34C0(u8 *a);
+void func_001C3510(u8 *b);
+void func_001C3550(u8 *a, u8 *b);
+void func_001C35D0(u8 *b);
+void func_001C38E0(u8 *w);
+
+typedef struct {
+    u8 unk0[0xE8];
+    u8 *work;           /* 0xE8 */
+} HddOwner;
+
+void *memset(void *dst, s32 c, u32 n);
+extern u8 D_00306658[];
+extern u8 D_002FAD60[];
+extern u8 D_002F88B0[];
+
+/* For modes 0 and 1, clears the HDD caches (D_002FAD60, D_002F88B0). */
+void func_001C3860(HddOwner *o) {
+    switch (*(s32 *)((u8 *)o + 0x20)) {
+    case 0:
+    case 1:
+        D_00306658[0] = 0;
+        memset(D_002FAD60, 0, 0x7000);
+        memset(D_002F88B0, 0, 0x30);
+        break;
+    case 2:
+    case 3:
+    case 4:
+        break;
+    }
+}
+
+/* Shuts down the owner's work: its two halves (at 8 and 0x108), then the whole. */
+void func_001C3630(HddOwner *o) {
+    u8 *w = o->work;
+    u8 *a = w + 8;
+    u8 *b = w + 0x108;
+
+    func_001BD9D0(a);
+    func_001C34C0(a);
+    func_001C3510(b);
+    func_001C3550(a, b);
+    func_001C35D0(b);
+    func_001C38E0(w);
+}
+
 void func_001C3B00(HddWork *w, s32 buf, char *name) {
     ADXF adxf;
 
@@ -692,6 +739,15 @@ void McActSave0Set(s32 port, s32 buf, s32 flags) {
     MemcardWork.flags = flags;
     sprintf(MemcardWork.path, D_00232370, d->files[0].name, d->files[0].name);
     MemcardWork.size = d->files[0].size;
+}
+
+/* Starts job 1 (check the card in port 0). */
+void McActCheckSet(void) {
+    MemcardWork.step = 0;
+    MemcardWork.sub = 0;
+    MemcardWork.job = 1;
+    MemcardWork.result = -1;
+    MemcardWork.port = 0;
 }
 
 /* Starts job 2. */

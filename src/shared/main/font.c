@@ -1,3 +1,4 @@
+#include "mh2/ee_stdarg.h"
 #include "system.h"
 #include "sce.h"
 #include "drawlist.h"
@@ -357,6 +358,17 @@ u8 *func_001B35E0(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text, s32 fad
     }
     l->fade = (s16)fade;
     return &l->color;
+}
+
+s32 func_001A8AD0(s32 id, s32 slot);
+s32 func_006AC490(void);             /* GAME.BIN */
+
+/* Shows text (no fade), unless it is busy (func_001A8AD0) online and func_006AC490 says the game shows it (prio < 6). */
+void func_001B3720(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text) {
+    if (func_001A8AD0(2, 0) && D_00306590.unk0 != 0 && prio < 6 && func_006AC490()) {
+        return;
+    }
+    func_001B35E0(prio, x, y, timer, size, text, 0);
 }
 
 /* Shows text at x, y for timer frames (prio 1, no fade) at alpha. */
@@ -724,13 +736,17 @@ u32 sjis2jis_nec(u32 sj);
 
 #ifdef NON_MATCHING   /* first draft */
 /* Glyph number of a character */
+static inline s32 JisCell(u32 v) {
+    return (v & 0xFF) - 0x21;
+}
+
 u32 func_001B50D0(u32 c, s32 encoding) {
     u32 j;
     u32 r;
 
     if (encoding == 0) {
         j = Font_SjisToJis(c);
-        r = ((u16)(j >> 8) - 0x21) * 94 + ((j & 0xFF) - 0x21);
+        r = ((u16)(j >> 8) - 0x21) * 94 + JisCell(j);
     } else {
         j = sjis2jis_nec(c);
         r = (j & 0xFF) - 0x21 + (((j >> 8) & 0xFF) - 0x21) * 94;
@@ -1006,3 +1022,65 @@ s32 func_001B5450(u8 *s) {
     return n;
 }
 #endif
+
+/* Empty hooks (the first answers 1). */
+s32 func_001B5ED0(void) {
+    return 1;
+}
+
+void func_001B5EE0(void) {
+}
+
+void func_001B5EF0(void) {
+}
+
+void func_001B5F00(void) {
+}
+
+void func_001B5F10(void) {
+}
+
+void func_001B5F20(void) {
+}
+
+void func_001B5F30(void) {
+}
+
+/* The text attributes again (a second set of setters, func_001B4300's family) */
+void func_001B5F40(u32 size, u32 height) {
+    D_00239F80->size = size;
+    D_00239F80->height = height;
+}
+
+void func_001B5F60(s32 x, s32 y) {
+    D_00239F80->x = x;
+    D_00239F80->y = y;
+}
+
+void func_001B5F80(s32 z) {
+    D_00239F80->z = z;
+}
+
+void func_001B5F90(s32 clut) {
+    D_00239F80->clutIndex = clut;
+}
+
+void flSndOutputMode(u32 color) {
+    D_00239F80->color = color;
+}
+
+s32 vsprintf(char *buf, const char *fmt, va_list ap);
+void func_001B5FB0(char *s);
+
+/* printf through func_001B5FB0. */
+void func_001B6180(const char *fmt, ...) {
+    char buf[0x200];
+    char *p;
+    va_list ap;
+
+    va_start(ap, fmt);
+    p = buf;
+    p += vsprintf(p, fmt, ap);
+    *p = 0;
+    func_001B5FB0(buf);
+}

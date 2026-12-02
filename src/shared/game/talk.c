@@ -1193,7 +1193,6 @@ void func_00687AD0(Speech *s, s32 ch) {
 }
 #pragma pop
 
-#ifdef NON_MATCHING   /* the second clearing loop's store stays out of its bnez delay slot in the original */
 void func_006871E0(void) {
     s32 i;
     s32 j;
@@ -1215,8 +1214,9 @@ void func_006871E0(void) {
         }
         for (i = 0; i < 2; i++) {
             for (j = 1; j < 0x10; j++) {
-                if (D_00718AC0[i][j] != NULL) {
-                    D_00718AC0[i][j]->active = 0;
+                Speech *t = D_00718AC0[i][j];
+                if (t != NULL) {
+                    t->active = 0;
                 }
                 D_00718AC0[i][j] = NULL;
             }
@@ -1237,7 +1237,6 @@ void func_006871E0(void) {
         }
     }
 }
-#endif
 
 /* Counts how long each talk entry has been going (0 once it stops). */
 void func_00685CF0(void) {

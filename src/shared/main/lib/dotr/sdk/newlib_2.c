@@ -3,7 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define memchr Libc_Memchr
 #include "dotr/common.h"
 #include "dotr/sce/libc.h"
 
@@ -299,6 +298,7 @@ void *_malloc_r(s32 reent_ptr, s32 bytes);
 s32 _mbtowc_r(void *r, s32 *pwc, const char *s, u32 n, s32 *state);
 
 // src: DOTR src/sdk/newlib_2.c memchr
+void *memchr(const void *s, s32 c, u32 n) __asm__("Libc_Memchr");
 void *memchr(const void *s, s32 c, u32 n) {
     register s32 r4 __asm__("$4");
 

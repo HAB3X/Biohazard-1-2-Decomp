@@ -5,7 +5,6 @@
    here, and its data stays in the game's data. */
 #define Copy_2 func_0011CBE0
 #define GetEntryAddress_1 GetEntryAddress
-#define GetSystemCallTableEntry InitSystemCallTableAddress
 #define TLBFunctionsImage tlbsrc
 #define execArgumentBlock _kExecArg
 #define iPutTLBEntry SetTLBEntry
@@ -1077,6 +1076,7 @@ extern u32 *FindAddress(u32 *start, const u32 *end, u32 instruction);
 /* Outbreak's GetSystemCallTableEntry looks for the kCopy copy beside it (func_0011D478), not the TLB one */
 extern s32 kCopy_syscalls(u32 *dst, const u32 *src, u32 count) __asm__("func_0011D478");
 // src: DDS src/dds1/sdk/libkernl.c GetSystemCallTableEntry
+void GetSystemCallTableEntry(void) __asm__("InitSystemCallTableAddress");
 void GetSystemCallTableEntry(void) {
     u32 *searchEntry;
     u32 *copyEntry;

@@ -3,8 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define sceTimerFreq2BusClock TimerFreq2BusClock
-
 #include "dw4/support/eekernel.h"
 #include "dw4/sony/libkernl.h"
 #include "dw4/third_party/libc/string.h"
@@ -197,6 +195,7 @@ u_long sceTimerUSec2BusClock(unsigned int sec, unsigned int usec);
 float sceTimerBusClock2Freq(u_long clocks);
 
 // src: DW4 src/sony/libkernl/timer.c sceTimerFreq2BusClock
+u_long sceTimerFreq2BusClock(float freq) __asm__("TimerFreq2BusClock");
 u_long sceTimerFreq2BusClock(float freq) {
     return 147456000.0f / freq;
 }

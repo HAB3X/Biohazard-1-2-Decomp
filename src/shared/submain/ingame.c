@@ -49,46 +49,6 @@ void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m) {
     flmatSetXYZ33(m, x, y, func_00191950((u16)rz));
 }
 
-#ifdef NON_MATCHING   /* VU0 in the original */
-/* out = a + b */
-void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b) {
-    f32 va[4];
-    f32 vb[4];
-    f32 *pa = va;
-    f32 *pb = vb;
-
-    *(Vec3 *)pa = *a;
-    *(Vec3 *)pb = *b;
-    asm {
-        lqc2 vf4, 0(pa)
-        lqc2 vf5, 0(pb)
-        vadd.xyz vf6, vf4, vf5
-        sqc2 vf6, 0(pa)
-    }
-    *out = *(Vec3 *)va;
-}
-#endif
-
-#ifdef NON_MATCHING   /* VU0 in the original */
-/* out = a - b */
-void func_00340560(Vec3 *out, Vec3 *a, Vec3 *b) {
-    f32 va[4];
-    f32 vb[4];
-    f32 *pa = va;
-    f32 *pb = vb;
-
-    *(Vec3 *)pa = *a;
-    *(Vec3 *)pb = *b;
-    asm {
-        lqc2 vf4, 0(pa)
-        lqc2 vf5, 0(pb)
-        vsub.xyz vf6, vf4, vf5
-        sqc2 vf6, 0(pa)
-    }
-    *out = *(Vec3 *)va;
-}
-#endif
-
 extern f32 D_00239E88;          /* (the least that counts) */
 f32 flAbs(f32 x);
 

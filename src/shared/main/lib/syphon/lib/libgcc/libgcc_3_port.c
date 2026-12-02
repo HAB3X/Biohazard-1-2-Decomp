@@ -4,9 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 #define D_00499BA8 D_0021AF30
-#define Libc_Fabs fabs
-#define Libc_Floor floor
-
 __asm__(".set nomove");  /* the original was assembled without delay-slot filling */
 typedef union { double value; struct { unsigned int lsw; unsigned int msw; } parts; } ieee_double_shape_type;
 #define GET_HIGH_WORD(i,d) do { ieee_double_shape_type gh_u; gh_u.value = (d); (i) = gh_u.parts.msw; } while (0)
@@ -17,6 +14,7 @@ extern int func_0011CA20(double x, double *y);
 double Libc_Cos(double x);
 
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabs
+double Libc_Fabs(double x) __asm__("fabs");
 double Libc_Fabs(double x) {
     unsigned int high;
     do { ieee_double_shape_type gh_u; gh_u.value = (x); (high) = gh_u.parts.msw; } while (0);
@@ -36,6 +34,7 @@ extern const double D_00499BA8;
 #define huge D_00499BA8
 
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floor
+double Libc_Floor(double x) __asm__("floor");
 double Libc_Floor(double x) {
 	int i0,i1,j0;
 	unsigned int i,j;

@@ -234,38 +234,42 @@ extern u32 D_48C020[];          /* (SUBMAIN.BIN) menu buttons */
 
 #ifdef NON_MATCHING   /* first draft */
 void func_001AFE90(void) {
-    Ctrl *m = &D_003063E0;
-    Ctrl *c = &D_003064D0[0];
     u32 v;
+    u32 t0;
+    u32 t1;
+    u32 t2;
 
-    m->prev[2] = m->prev[1];
-    m->prev[1] = m->prev[0];
-    m->prev[0] = m->cur;
-    m->cur = c->cur;
-    m->rx = c->rx;
-    m->ry = c->ry;
-    m->pressed = m->cur & ~m->prev[0];
-    m->released = m->prev[0] & ~m->cur;
-    m->lx = c->lx;
-    m->ly = c->ly;
-    m->rmag = c->rmag;
-    m->lmag = c->lmag;
-    m->rangle = c->rangle;
-    m->langle = c->langle;
-    func_001AFA90(m);
-    m->pressed |= (m->pressed & 0xF0000) >> 16;
-    m->cur |= (m->cur & 0xF0000) >> 16;
-    m->repeat |= (m->repeat & 0xF0000) >> 16;
+    D_003063E0.prev[2] = D_003063E0.prev[1];
+    D_003063E0.prev[1] = D_003063E0.prev[0];
+    D_003063E0.prev[0] = D_003063E0.cur;
+    D_003063E0.cur = D_003064D0[0].cur;
+    D_003063E0.rx = D_003064D0[0].rx;
+    D_003063E0.ry = D_003064D0[0].ry;
+    D_003063E0.pressed = D_003063E0.cur & ~D_003063E0.prev[0];
+    D_003063E0.released = D_003063E0.prev[0] & ~D_003063E0.cur;
+    D_003063E0.lx = D_003064D0[0].lx;
+    D_003063E0.ly = D_003064D0[0].ly;
+    D_003063E0.rmag = D_003064D0[0].rmag;
+    D_003063E0.lmag = D_003064D0[0].lmag;
+    D_003063E0.rangle = D_003064D0[0].rangle;
+    D_003063E0.langle = D_003064D0[0].langle;
+    func_001AFA90(&D_003063E0);
+    D_003063E0.pressed |= (D_003063E0.pressed & 0xF0000) >> 16;
+    D_003063E0.cur |= (D_003063E0.cur & 0xF0000) >> 16;
+    D_003063E0.repeat |= (D_003063E0.repeat & 0xF0000) >> 16;
+    t0 = D_002168C0[D_00306590.unk2C][0];
+    t1 = D_002168C0[D_00306590.unk2C][1];
+    t2 = D_002168C0[D_00306590.unk2C][2];
     v = 0;
-    if (m->pressed & 0x100) {
-        v |= D_002168C0[D_00306590.unk2C][0];
+    if (D_003063E0.pressed & 0x100) {
+        v |= t0;
     }
-    if (m->pressed & 0x10) {
-        v |= D_002168C0[D_00306590.unk2C][1];
+    if (D_003063E0.pressed & 0x10) {
+        v |= t1;
     }
-    if (m->pressed & 0x20) {
-        v |= D_002168C0[D_00306590.unk2C][2];
+    if (D_003063E0.pressed & 0x20) {
+        v |= t2;
     }
-    D_48C020[0] = (m->pressed & ~0x130) | v;
+    D_48C020[0] = (D_003063E0.pressed & ~0x130) | v;
 }
 #endif

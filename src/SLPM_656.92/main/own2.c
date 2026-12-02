@@ -44,3 +44,36 @@ s32 func_001C6DC0(void *arg0) {
     func_001C6CB0(temp_s0 + 0x30);
     return 0;
 }
+
+extern s32 D_00292DA8[];        /* bytes in the send buffer */
+extern u8 D_00293000[];         /* the sound driver's send buffer (ended by 0xFF) */
+
+/* Appends the top n (at most 4) bytes of v to the sound driver's send buffer; -1 when it won't fit. */
+s32 func_001A7DD0(u32 v, s32 n) {
+    s32 sh;
+
+    if (n > 4) {
+        return -1;
+    }
+    if (D_00292DA8[0] + n >= 0x200) {
+        return -1;
+    }
+    for (sh = 24; n > 0; sh -= 8, n--) {
+        D_00293000[D_00292DA8[0]] = v >> sh;
+        D_00292DA8[0]++;
+    }
+    D_00293000[D_00292DA8[0]] = 0xFF;
+    return 0;
+}
+
+/* Sets bit n of a bit array. */
+void func_001AFED0(u32 *bits, s32 n) {
+    bits[n >> 5] |= 1 << (n & 0x1F);
+}
+
+extern u8 D_003065CD[];         /* (Options) the language */
+extern char **D_0021EC60[];     /* per language */
+
+char *func_001C1980(s32 n) {
+    return D_0021EC60[D_003065CD[0]][n];
+}

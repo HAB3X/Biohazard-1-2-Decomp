@@ -3,14 +3,10 @@
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 func_005400D0  # try.py: 84 of 87 instructions differ (84 here)
 func_00540340  # try.py: 27 of 32 instructions differ (25 here)
-func_00540A50  # bytes: links, but differs
 func_00540B10  # link: undefined reference to `D_002F88D1'
 func_00540D00  # link: undefined reference to `D_00239CB0'
 func_00540E30  # link: uses a discarded function
-func_00541800  # link: undefined reference to `@376'
 func_00542020  # try.py: 203 of 195 instructions differ (226 here)
-func_00542F70  # try.py: 1 of 9 instructions differ
 func_00543B40  # try.py: 25 of 149 instructions differ
 func_00544370  # try.py: 4 of 5 instructions differ
 func_00545A70  # try.py: 6 of 16 instructions differ
-func_00548A00  # try.py: 1 of 297 instructions differ

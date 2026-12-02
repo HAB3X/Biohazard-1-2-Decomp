@@ -2458,6 +2458,51 @@ s32 func_0065E6B0(u32 *args) {
 }
 
 extern u8 D_0048BF7E[];
+
+/* The players' status words (D_00476DD0's unkBA0) seen through their own symbol. */
+typedef struct {
+    s32 status;
+    u8 pad[0x10E0 - 4];
+} PlayerStatusView;
+extern PlayerStatusView D_00477970[];
+
+/* Whether our player is busy: D_0048BF7E is set or its status has bit 0x80000. */
+s32 func_00589C90(void) {
+    if (D_0048BF7E[0] != 0 || (D_00477970[D_0048BF60.unk1D].status & 0x80000)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Whether our player is busy, or its status has bit 0x20000. */
+s32 func_00589C20(void) {
+    DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
+
+    if ((p->unkBA0 & 0x20000) || func_00589C90()) {
+        return 1;
+    }
+    return 0;
+}
+void func_00540CC0(DrawObjFull *o, s32 a);
+
+/* When our player is busy (func_00589C20's test), stores v in j[4] and with mode 1
+   func_00540CC0; returns whether it was. */
+s32 func_00589B70(u8 *j, u8 v, s32 mode);
+s32 func_00589B70(u8 *j, u8 v, s32 mode) {
+    DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
+
+    if ((p->unkBA0 & 0x20000) || func_00589C90()) {
+        j[4] = v;
+        if (mode == 1) {
+            func_00540CC0(p, 0);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+
+
 /* Two hooks: a job and the per-frame function (func_001AEC40) it runs. */
 typedef struct {
     s32 unk0;
@@ -2489,6 +2534,64 @@ void func_00589EF0(Job *j) {
         break;
     }
 }
+typedef struct {
+    s16 x, y, w, h;
+    u32 color;
+    s16 u0, v0, u1, v1;
+} SpriteQuad;
+typedef struct {
+    s8 u, v, w, h;
+} PicRect;
+typedef struct {
+    PicRect r[12];
+} PicRects;
+extern s16 D_006D6800[];
+extern PicRects D_006D6820;
+void func_001AAB10(SpriteQuad *q);
+
+/* Draws picture pic of D_006D6820 at column col (D_006D6800) in color. */
+void func_0058A350(s8 col, s8 pic, u32 color);
+void func_0058A350(s8 col, s8 pic, u32 color) {
+    PicRects t;
+    SpriteQuad q;
+
+    t = D_006D6820;
+    q.x = D_006D6800[col];
+    q.y = 0x18;
+    q.w = t.r[pic].w;
+    q.h = t.r[pic].h;
+    q.color = color;
+    q.u0 = t.r[pic].u;
+    q.v0 = t.r[pic].v;
+    q.u1 = q.u0 + q.w;
+    q.v1 = q.v0 + q.h;
+    func_001AAB10(&q);
+}
+extern s16 D_006E35F0[];
+extern PicRects D_006E3610;
+
+/* Draws picture pic of D_006E3610 at column col (D_006E35F0), opaque white. */
+void func_00660E90(s8 col, s8 pic);
+void func_00660E90(s8 col, s8 pic) {
+    PicRects t;
+    SpriteQuad q;
+
+    t = D_006E3610;
+    q.x = D_006E35F0[col];
+    q.y = 0x18;
+    q.w = t.r[pic].w;
+    q.h = t.r[pic].h;
+    q.color = -1;
+    q.u0 = t.r[pic].u;
+    q.v0 = t.r[pic].v;
+    q.u1 = q.u0 + q.w;
+    q.v1 = q.v0 + q.h;
+    func_001AAB10(&q);
+}
+
+
+
+
 
 void func_0058A8B0(s32 a);
 

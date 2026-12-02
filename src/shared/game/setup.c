@@ -542,6 +542,35 @@ s8 func_006A1F80(s8 room, s8 *list) {
     }
     return r;
 }
+/* The rooms either side of `at` in ring (out[0] before, out[2] after, out[1] o's own 0x22), with
+   wrap-around and 0 meaning o's own. */
+void func_006A2D30(u8 *o, s8 *ring, s8 at, s8 *out);
+void func_006A2D30(u8 *o, s8 *ring, s8 at, s8 *out) {
+    s8 i;
+
+    out[1] = o[0x22];
+    i = at - 1;
+    if (i < 0) {
+        for (i = 0; ring[(s8)(s32)i] > 0; i++) {
+        }
+    }
+    if ((out[0] = ring[(s8)(s32)i]) <= 0) {
+        if (out[0] == 0) {
+            out[0] = out[1];
+        } else {
+            out[0] = ring[(s8)(s32)i - 1];
+        }
+    }
+    if ((out[2] = ring[at + 1]) <= 0) {
+        if (out[2] == 0) {
+            out[2] = out[1];
+        } else {
+            out[2] = ring[0];
+        }
+    }
+}
+
+
 
 void func_00689DF0(EnemySlot *s) {
     s8 *list;
@@ -618,6 +647,98 @@ void func_00574B40(void) {
         *dst = 0;
     }
 }
+
+void func_00574C40(s32 msg, u16 color, s32 mode);
+void func_00574E70(u16 color);
+
+/* func_00574C40 in mode 0. */
+void func_00574C00(s32 msg, u16 color);
+void func_00574C00(s32 msg, u16 color) {
+    func_00574C40(msg, color, 0);
+}
+
+/* func_00574C40 in mode 0, then func_00574E70. */
+void func_00574C10(s32 msg, u16 color);
+void func_00574C10(s32 msg, u16 color) {
+    func_00574C40(msg, color, 0);
+    func_00574E70(color);
+}
+
+void func_001B3720(s32 a, s32 x, s32 y, u16 color, s32 size, u8 *text);
+
+/* Draws the first one or two of n text lines at x, y (the second 0x16 lower) in color. */
+void func_00574D30(u8 **lines, s16 color, u8 n, s32 x, s32 y);
+void func_00574D30(u8 **lines, s16 color, u8 n, s32 x, s32 y) {
+    if (n--) {
+        func_001B3720(0, x, y, color, 0x18, lines[0]);
+        if (n) {
+            func_001B3720(0, x, y + 0x16, color, 0x18, lines[1]);
+        }
+    }
+}
+
+/* A job as func_00574ED0 sees it. */
+typedef struct {
+    u8 unk0[4];
+    s8 result;          /* 0x04 */
+    u8 unk5[0xC - 0x5];
+    s16 side;           /* 0x0C */
+    u8 unkE[2];
+    s16 timer;          /* 0x10 */
+} SideJob;
+
+void func_00575030(SideJob *j);
+void func_0058A880(s32 a, SideJob *j, void (*fn)(SideJob *j));
+
+/* Shows side's message lines (D_0070E280: both marked 0x37) for 15 frames, run by func_00575030. */
+void func_00574ED0(SideJob *j, s8 side);
+void func_00574ED0(SideJob *j, s8 side) {
+    j->side = side;
+    j->timer = 0xF;
+    D_0070E280[side][2] = 0x37;
+    D_0070E280[side ^ 1][2] = 0x37;
+    func_0058A880(0, j, func_00575030);
+}
+
+extern s32 D_003063E0[];        /* buttons pressed */
+extern s32 D_00387650[];        /* (the job hooks: hook 0's first word) */
+void DemoCameraRequest(s32 id, s32 bank);
+
+/* The yes/no choice of job j: after its timer, up and down (or the 0x10 button) pick a side,
+   with a sound; the 0x20 button takes it (yes for side 0, else no). Returns the result. */
+s8 func_00574F30(SideJob *j, s8 yes, s8 no);
+s8 func_00574F30(SideJob *j, s8 yes, s8 no) {
+    u8 old;
+
+    if (j->timer != 0) {
+        j->timer--;
+        return j->result;
+    }
+    old = j->side;
+    if (*(s32 *)D_0048BF60.unkC0 & 0x20) {
+        if (j->side == 0) {
+            j->result = yes;
+        } else {
+            j->result = no;
+        }
+        DemoCameraRequest(0xC, 0);
+    } else {
+        if (*(s32 *)D_0048BF60.unkC0 & 0x10) {
+            j->side = 1;
+        } else if (D_003063E0[0] & 8) {
+            j->side = 1;
+        } else if (D_003063E0[0] & 4) {
+            j->side = 0;
+        }
+        if (j->side != old) {
+            DemoCameraRequest(0xB, 0);
+        }
+    }
+    D_00387650[0] = 1;
+    func_0058A880(0, j, func_00575030);
+    return j->result;
+}
+
 
 /* The room's doors (door%03d.dat). */
 typedef struct {

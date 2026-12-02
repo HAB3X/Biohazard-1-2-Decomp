@@ -21,6 +21,11 @@ void F_DragonEscapeCamera(u8 *e);
 void PlayerDieCameraRequest(void);
 
 
+/* Outbreak's own: demo camera 0 */
+void func_001C3BB0(void) {
+    DemoCameraRequest(0, 0);
+}
+
 // src: MH1 0x00225EE0
 void PlComebackCameraRequest(void) {
     DemoCameraRequest(2, 0);

@@ -3,7 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define Exit sfply_ExecOneSub
 #define TerminateLibrary func_001723E0
 #define libc_2DBAC0 func_00174538
 #include "dds/common.h"
@@ -192,6 +191,7 @@ s32 fstat(s32 fd, struct stat *st);
 
 s32 libc_2DC670(void);
 
+void Exit(s32 status) __asm__("sfply_ExecOneSub");
 extern void Exit(s32 status);
 
 s32 kill(s32 pid, s32 signal);

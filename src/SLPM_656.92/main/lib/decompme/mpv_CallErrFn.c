@@ -3,7 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define mpverr_SetCodeSub func_00158C48
+#define mpverr_SetCodeSub mpv_CallErrFn
 #define NULL ((void *)0)
 typedef enum bool {
     false,

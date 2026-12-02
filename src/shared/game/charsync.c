@@ -34,71 +34,70 @@ s32 func_001AF440(u16 room);
 void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
 /* Whether o (action 1) is in one of the steps that count as standing for the others. */
 s32 func_006332D0(DrawObjFull *o);
-#ifdef NON_MATCHING   /* the return blocks' order */
 s32 func_006332D0(DrawObjFull *o) {
-    if (o->act[0] != 1) {
-        return 0;
-    }
-    switch (o->act[1]) {
-    case 0x0:
-    case 0x1:
-    case 0x2:
-    case 0x3:
-    case 0x4:
-    case 0x5:
-    case 0x6:
-    case 0x7:
-    case 0x8:
-    case 0x9:
-    case 0xA:
-    case 0xB:
-    case 0xC:
-    case 0xD:
-    case 0xE:
-    case 0x31:
-    case 0x32:
-    case 0x98:
-    case 0x99:
-    case 0x9A:
-    case 0x9B:
-    case 0x9C:
-    case 0x9D:
-    case 0x9E:
-    case 0x9F:
-    case 0xA0:
-    case 0x24:
-    case 0x74:
-    case 0x75:
-    case 0x76:
-    case 0x77:
-    case 0x78:
-    case 0x79:
-    case 0x7A:
-    case 0x7B:
-    case 0x7C:
-    case 0x4A:
-    case 0x4B:
-    case 0x4C:
-    case 0x4D:
-    case 0x4E:
-    case 0x4F:
-    case 0x50:
-    case 0x51:
-    case 0x52:
-    case 0x53:
-    case 0x54:
-    case 0x55:
-    case 0xCD:
-    case 0xD0:
-    case 0xD1:
-    case 0x81:
-    case 0x82:
-    case 0x83:
-        return 1;
+    switch (o->act[0]) {
+    case 1:
+        switch (o->act[1]) {
+        case 0x0:
+        case 0x1:
+        case 0x2:
+        case 0x3:
+        case 0x4:
+        case 0x5:
+        case 0x6:
+        case 0x7:
+        case 0x8:
+        case 0x9:
+        case 0xA:
+        case 0xB:
+        case 0xC:
+        case 0xD:
+        case 0xE:
+        case 0x31:
+        case 0x32:
+        case 0x98:
+        case 0x99:
+        case 0x9A:
+        case 0x9B:
+        case 0x9C:
+        case 0x9D:
+        case 0x9E:
+        case 0x9F:
+        case 0xA0:
+        case 0x24:
+        case 0x74:
+        case 0x75:
+        case 0x76:
+        case 0x77:
+        case 0x78:
+        case 0x79:
+        case 0x7A:
+        case 0x7B:
+        case 0x7C:
+        case 0x4A:
+        case 0x4B:
+        case 0x4C:
+        case 0x4D:
+        case 0x4E:
+        case 0x4F:
+        case 0x50:
+        case 0x51:
+        case 0x52:
+        case 0x53:
+        case 0x54:
+        case 0x55:
+        case 0xCD:
+        case 0xD0:
+        case 0xD1:
+        case 0x81:
+        case 0x82:
+        case 0x83:
+            return 1;
+        }
+        break;
     }
     return 0;
 }
-#endif
 DrawObjFull *func_00634C00(s32 i);
 void flMemcpy(void *dst, void *src, s32 size);
 extern u32 D_006E6C70[];        /* per character: the virus count that is 100% */
@@ -854,16 +853,15 @@ s32 func_005C7FB0(TalkCond *c, DrawObjFull *p) {
 
 /* Kind 0x14: the health of the one p talks to (read as a player's even for an NPC) against val. */
 s32 func_005C7A30(TalkCond *c, DrawObjFull *p);
-#ifdef NON_MATCHING   /* where &p->unkDC2 is taken (the original after each test) */
 s32 func_005C7A30(TalkCond *c, DrawObjFull *p) {
-    s16 *who = &p->unkDC2;
+    s16 *who;
     DrawObjFull *q;
 
     if (p->unkDC7 < 0) {
-        if (*who < 0) {
+        if (*(who = &p->unkDC2) < 0) {
             return 0;
         }
-    } else if (func_00651300(*who) == NULL) {
+    } else if (func_00651300(*(who = &p->unkDC2)) == NULL) {
         return 0;
     }
     q = &D_00476DD0[*who];
@@ -884,7 +882,6 @@ s32 func_005C7A30(TalkCond *c, DrawObjFull *p) {
         return 0;
     }
 }
-#endif
 
 /* The slot holding item id: the character's four (0xC84), then the 0x20 extra ones (0xC88). */
 u8 func_005C14C0(DrawObjFull *o, u16 id) {

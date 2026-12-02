@@ -185,26 +185,27 @@ static u32 InputTim2AlignRegulation(Tim2File *tim, u32 n) {
     return n;
 }
 
-#ifdef NON_MATCHING   /* register allocation around the static alignment helper differs */
+/* Picture header `index` of a TIM2 file (built with opt_lifetimes off: p and ph stay apart). */
+#pragma push
+#pragma opt_lifetimes off
 static Tim2Picture *func_001A4DE0(Tim2File *tim, s32 index) {
     s32 i;
     Tim2File *f = tim;
-    u8 *p = (u8 *)tim;
     Tim2Picture *ph;
 
-    p += InputTim2AlignRegulation(f, 0x10);
-    ph = (Tim2Picture *)p;
+    tim = (Tim2File *)((u8 *)tim + InputTim2AlignRegulation(f, 0x10));
+    ph = (Tim2Picture *)tim;
     for (i = 0; i < index; i++) {
-        if (i >= tim->pictures) {
+        if (i >= f->pictures) {
             break;
         }
-        p += InputTim2AlignRegulation(tim, 0x30);
-        p += ph->totalSize;
-        ph = (Tim2Picture *)p;
+        tim = (Tim2File *)((u8 *)tim + InputTim2AlignRegulation(f, 0x30));
+        tim = (Tim2File *)((u8 *)tim + ph->totalSize);
+        ph = (Tim2Picture *)tim;
     }
     return ph;
 }
-#endif
+#pragma pop
 
 /* After a picture header with mipmaps: the levels' GS registers, then each level's image size (level 1 on). */
 typedef struct {
@@ -246,7 +247,6 @@ u8 *func_001A4E60(Tim2File *tim, s32 index, s32 mip) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* register allocation around the static alignment helper differs */
 /* The palette, or NULL. */
 u8 *func_001A4F40(Tim2File *tim, s32 index) {
     u8 *p = (u8 *)func_001A4DE0(tim, 0);
@@ -261,4 +261,3 @@ u8 *func_001A4F40(Tim2File *tim, s32 index) {
     }
     return NULL;
 }
-#endif

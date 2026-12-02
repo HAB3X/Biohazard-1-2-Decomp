@@ -112,7 +112,7 @@ def shared_links(label, asm):
     1's names, config/<ELF>/*.shared.symbol_addrs.txt), less config/<ELF>/<target>.shared_skip.txt (twins whose
     shared C doesn't build this game's bytes yet, each with its reason)."""
     key, _, target = label.partition(".")
-    have = set(re.findall(r"(?m)^glabel (\w+)", (asm / "text.s").read_text()))
+    have = set(re.findall(r"(?m)^[ga]label (\w+)$", (asm / "text.s").read_text()))
     skip = ROOT / "config" / VERSIONS[base_key(key)]["elf"] / f"{target}.shared_skip.txt"
     skipped = {line.split("#")[0].strip() for line in skip.read_text().splitlines()} if skip.exists() else set()
     return have - skipped
@@ -253,7 +253,7 @@ def split_text(text_s):
     parts = re.split(r"(?m)^(?=nonmatching )", src)
     pieces = []
     for p in parts[1:]:
-        name = re.match(r"nonmatching (\w+)", p).group(1)
+        name = re.match(r"nonmatching ([\w.$]+)", p).group(1)
         a = re.search(r"/\* [0-9A-F]+ ([0-9A-F]{8}) ", p)
         pieces.append((int(a.group(1), 16), name, p))
     return parts[0], pieces
@@ -317,7 +317,12 @@ def splice(text_s, vram, cfuncs, b):
     for item, sec, off in out:
         if isinstance(item, list):
             f = cdir / f"{text_s.stem}_{item[0]:08X}.s"
-            f.write_text(header + "".join(item[1]))
+            body = "".join(item[1])
+            # a data label splat ends past a C function (the DNAS overlays' data in .text) starts in another
+            # chunk: its end can't size it here
+            starts = set(re.findall(r"(?m)^[gad]label (\S+)$", body))
+            body = re.sub(r"(?m)^end(?:d)?label (\S+)\n", lambda m: m.group(0) if m.group(1) in starts else "", body)
+            f.write_text(header + body)
             files.append((f, sec, off, False))
         else:
             files.append((item, sec, off, True))

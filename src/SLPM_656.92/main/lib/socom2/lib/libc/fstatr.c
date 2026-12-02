@@ -3,8 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define _fstat_r Newlib_FstatR
-
 #include "socom2/lib/libc/newlib.h"
 
 #undef errno
@@ -18,6 +16,7 @@ typedef int ptrdiff_t;
 extern int fstat(int fd, struct stat *pstat);
 
 // src: SOCOM2 src/lib/libc/fstatr.c _fstat_r
+int _fstat_r(struct _reent *ptr, int fd, struct stat *pstat) __asm__("Newlib_FstatR");
 int _fstat_r(struct _reent *ptr, int fd, struct stat *pstat) {
 	int ret;
 

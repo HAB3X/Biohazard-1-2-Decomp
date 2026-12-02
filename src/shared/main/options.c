@@ -215,16 +215,32 @@ void func_001B9240(void) {
 
 /* Stop streams that are playing */
 void func_001AD470(void) {
+#ifdef VERSION_F2
+    void **h;
+    s32 i = 0;
+    void *s;
+#else
     s32 i = 0;
     void **h;
+#endif
 
     do {
         h = &D_0029B0B8[i];
+#ifdef VERSION_F2
+        /* File 2 stops every stream, playing or not */
+        if ((s = *h) != NULL) {
+            D_0029B060[i].active = 0;
+            D_0029B060[i].started = 0;
+            ADXT_Pause(s, 0);
+            ADXT_Stop(*h);
+        }
+#else
         if (*h != NULL && ADXT_GetStat(*h) == 3) {
             D_0029B060[i].active = 0;
             ADXT_Pause(*h, 0);
             ADXT_Stop(*h);
         }
+#endif
         i++;
     } while (i < 3);
 }
@@ -300,8 +316,19 @@ s32 func_001AD190(s32 n) {
 }
 
 /* Stops stream n. */
+#ifdef VERSION_F2
+typedef struct {
+    s8 started;
+    u8 unk1[0x18 - 1];
+} AdxStreamStarted;             /* AdxStream from its started field */
+extern AdxStreamStarted D_0029B063[3];
+#endif
+
 s32 func_001AD420(s32 n) {
     D_0029B060[n].active = 0;
+#ifdef VERSION_F2
+    D_0029B063[n].started = 0;
+#endif
     ADXT_Stop(D_0029B0B8[n]);
     return 0;
 }

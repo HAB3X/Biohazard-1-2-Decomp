@@ -3,7 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define Math_RemPio2 __ieee754_rem_pio2f
 #define Math_RemPio2Kernel __kernel_rem_pio2f
 
 #include "syphon/types.h"
@@ -16,6 +15,7 @@ extern const int D_0021AD7C[];  /* the game's label is the npio2_hw[n - 1] addre
 extern float Libc_Fabsf(float x) __asm__("fabsf");  /* a call, not gcc's inline fabsf */
 extern int Math_RemPio2Kernel(float *x, float *y, int e0, int nx, int prec, const int *ipio2);
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_RemPio2
+int Math_RemPio2(float x, float *y) __asm__("__ieee754_rem_pio2f");
 int Math_RemPio2(float x, float *y) {
 	const float
 	zero =  0.0000000000e+00,

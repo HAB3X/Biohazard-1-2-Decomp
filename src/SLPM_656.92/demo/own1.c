@@ -3,6 +3,7 @@
 #include "common.h"
 
 extern s32 D_0024B080;
+extern u8 D_00312758[];
 extern s32 D_0024B084;
 extern s32 D_0024B08C;
 extern s32 D_00565540[];
@@ -36,7 +37,7 @@ s32 func_00542F70(s32);
 extern s32 func_00543C40[];
 extern s32 func_005442B0[];
 s32 func_00549A70();
-s32 func_0054BDB0(s32 *, s32 *, s32, s32);
+void func_0054BDB0();
 s32 func_0054D8C0(s32);
 s32 func_0054D8F0(s32);
 s32 func_0054D910(s32);
@@ -245,6 +246,24 @@ void func_0054FAA0(void) {
     }
 }
 
+/* The sum of the eight counters at 0x8B40. */
+s32 func_00552060(u8 *w) {
+    s32 sum = 0;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        sum += *(s32 *)(w + i * 4 + 0x8B40);
+    }
+    return sum;
+}
+
+/* Bit `bit` of row `row` of a bit table (0x964 bytes a row). */
+s32 func_00551690(s32 row, s32 bit) {
+    u32 w = ((u32 *)(D_00312758 + row * 0x964))[bit >> 5];
+
+    return w & (1 << (bit % 32));
+}
+
 s32 func_005516E0(s32 arg0) {
     return *(u8 *)0x311D55 & (1 << arg0);
 }
@@ -375,4 +394,221 @@ void func_0055F720(void) {
     D_0024B08C = 0;
     func_001AD470();
     func_001B39B0(6);
+}
+
+/* File 2's menu items: 0xE bytes (File 1's 0xC with a word after the flip). */
+typedef struct {
+    s16 id;             /* 0x0 */
+    s8 kind;            /* 0x2 */
+    s8 flip;            /* 0x3 */
+    s16 unk4;
+    s16 x;              /* 0x6 */
+    s16 y;              /* 0x8 */
+    s16 w;              /* 0xA */
+    s16 h;              /* 0xC */
+} MenuText2;
+
+typedef struct {
+    s16 r[4];           /* x0, y0, x1, y1 */
+    u32 c[4];
+} Box4;
+void func_001AB0A0(Box4 *b);
+
+/* Draws n boxes (the items' places) shaded with four corner colours. */
+void func_00557AF0(MenuText2 *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3) {
+    Box4 b;
+    s32 i;
+    s16 *y0;
+    s16 *x1;
+    s16 *y1;
+    u32 *p0;
+    u32 *p1;
+    u32 *p2;
+    u32 *p3;
+
+    for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], p0 = &b.c[0], p1 = &b.c[1], p2 = &b.c[2], p3 = &b.c[3];
+         i < n; i++, t++) {
+        b.r[0] = t->x;
+        *y0 = t->y;
+        *x1 = b.r[0] + t->w;
+        *y1 = *y0 + t->h;
+        *p0 = c0;
+        *p1 = c1;
+        *p2 = c2;
+        *p3 = c3;
+        func_001AB0A0(&b);
+    }
+}
+
+/* File 2's take on File 1's title menu drawing (demo_menu.c func_0054BFF0): fonts D_0056A160, textures from
+   the demo work's list at 0x20, entry 0x3B left out, and bilinear filtering (state 0x63) only for pictures
+   drawn at their own width (the id ranges the test names can never all hold). */
+typedef struct {
+    s16 id;             /* 0x0: the picture (font entry) */
+    s8 kind;            /* 0x2: 0 a picture, else a filled box */
+    s8 flip;            /* 0x3: mirrored */
+    s16 x;              /* 0x4 */
+    s16 y;              /* 0x6 */
+    s16 w;              /* 0x8 */
+    s16 h;              /* 0xA */
+} MenuText;
+
+typedef struct {
+    s32 tex;            /* 0x0 */
+    u16 u, v, w, h;     /* 0x4 */
+} MenuFont;
+
+typedef struct {
+    s16 x, y, w, h;
+    u32 color;
+    s16 u0, v0, u1, v1;
+} Sprite2D;
+
+typedef struct {
+    s16 r[4];
+    u32 c[1];
+} Box2D;
+
+typedef struct {
+    u8 unk0[0x20];
+    s32 tex[1];         /* 0x20 */
+} MenuWork2;
+
+extern MenuFont D_0056A160[];
+void net_flps0004(Box2D *b);
+
+void func_0054BFF0(MenuText *t, s32 n, u32 color) {
+    s32 tex;
+    Box2D b;
+    Sprite2D s;
+    Sprite2D *sp;
+    MenuFont *f;
+    s32 i;
+    s16 *y0;
+    s16 *x1;
+    s16 *y1;
+    u32 *c;
+
+    flSetRenderState(0x5F, 5);
+    flSetRenderState(0x60, 0);
+    flSetRenderState(0x6C, 0);
+    for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
+        if (t->kind == 0) {
+            f = &D_0056A160[t->id];
+            sp = &s;
+            if (t->id == 0x3B) {
+                continue;
+            }
+            tex = ((MenuWork2 *)D_0024B08C)->tex[f->tex];
+            if (tex == 0) {
+                continue;
+            }
+            func_001AE430(4, 5);
+            if (t->w != f->w && t->id < 3 && t->id > 5 && t->id < 0x17 && t->id > 0x1D) {
+                flSetRenderState(0x63, 0);
+            } else {
+                flSetRenderState(0x63, 0x10000);
+            }
+            flSetRenderState(0x6C, 0);
+            func_0019CD60(1, &tex);
+            flSetRenderState(4, tex);
+            sp->x = t->x;
+            sp->y = t->y;
+            sp->w = t->w;
+            sp->h = t->h;
+            sp->color = color;
+            if (t->flip) {
+                sp->u0 = f->u + f->w - 1;
+                sp->u1 = f->u;
+                sp->v0 = f->v;
+                sp->v1 = f->v + f->h - 1;
+            } else {
+                sp->u0 = f->u;
+                sp->u1 = f->u + f->w - 1;
+                sp->v0 = f->v;
+                sp->v1 = f->v + f->h - 1;
+            }
+            func_001AAB10((s32 *)sp);
+        } else {
+            b.r[0] = t->x;
+            *y0 = t->y;
+            *x1 = b.r[0] + t->w;
+            *y1 = *y0 + t->h;
+            *c = color;
+            net_flps0004(&b);
+        }
+    }
+}
+
+void func_0054E4B0(Box2D *b, s32 d);
+
+/* File 2's func_005578F0: n items of 0xE bytes, pictures from font, plain boxes (kind 1) or boxes drawn by
+   func_0054E4B0 (kind 2), then bilinear filtering back on. */
+void func_0054BDB0(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
+    s32 tex;
+    Box2D b;
+    Sprite2D s;
+    Sprite2D *sp;
+    MenuFont *f;
+    s32 i;
+    s16 *y0;
+    s16 *x1;
+    s16 *y1;
+    u32 *c;
+
+    for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
+        switch (t->kind) {
+        case 0:
+            sp = &s;
+            f = &font[t->id];
+            tex = rescache_lookup_current(f->tex + 0x2600);
+            if (tex == 0) {
+                break;
+            }
+            func_001AE430(4, 5);
+            flSetRenderState(0x63, 0);
+            flSetRenderState(0x6C, 0);
+            func_0019CD60(1, &tex);
+            flSetRenderState(4, tex);
+            sp->x = t->x;
+            sp->y = t->y;
+            sp->w = t->w;
+            sp->h = t->h;
+            sp->color = color;
+            if (t->flip) {
+                sp->u0 = f->u + f->w - 1;
+                sp->u1 = f->u;
+                sp->v0 = f->v;
+                sp->v1 = f->v + f->h - 1;
+            } else {
+                sp->u0 = f->u;
+                sp->u1 = f->u + f->w - 1;
+                sp->v0 = f->v;
+                sp->v1 = f->v + f->h - 1;
+            }
+            func_001AAB10((s32 *)sp);
+            break;
+        case 1:
+            func_001AE430(4, 5);
+            flSetRenderState(0x6C, 0);
+            b.r[0] = t->x;
+            *y0 = t->y;
+            *x1 = b.r[0] + t->w;
+            *y1 = *y0 + t->h;
+            *c = color;
+            net_flps0004(&b);
+            break;
+        case 2:
+            func_001AE430(4, 1);
+            flSetRenderState(0x6C, 1);
+            b.r[0] = t->x;
+            *y0 = t->y;
+            *x1 = b.r[0] + t->w;
+            *y1 = *y0 + t->h;
+            *c = color;
+            func_0054E4B0(&b, -16);
+            break;
+        }
+    }
+    flSetRenderState(0x63, 0x10000);
 }

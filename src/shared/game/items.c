@@ -172,6 +172,65 @@ s16 func_00584910(u8 i) {
     }
     return D_00716980[e->type].max;
 }
+s32 func_001AF510(void);
+void func_001AF000(s32 cmd, u8 *data, s32 a, s32 size);
+
+/* Online: sends message 9/8 (a, b, c) with func_001AF000 5. */
+void func_00585370(u8 a, s32 b, s32 c);
+#ifdef NON_MATCHING   /* 9 off: the original stores slot unmasked (callers see a u8 parameter, the body an int) */
+void func_00585370(u8 a, s32 b, s32 c) {
+    u8 m[0x30];
+
+    if (func_001AF510()) {
+        m[0] = 9;
+        m[1] = 8;
+        *(s16 *)&m[4] = a;
+        m[6] = b;
+        m[7] = c;
+        func_001AF000(5, m, 0, 4);
+    }
+}
+#endif
+extern u8 *D_0023BDB8;
+f32 flAbs(f32 x);
+f32 flvecCalcDistance(const f32 *a, const f32 *b);
+
+/* The nearest pickup (kind 0x3200, active, its item present) to pos within 100 in height: its
+   place into out and its item slot returned; 0 when none. */
+u8 func_00585620(f32 *pos, f32 *out);
+u8 func_00585620(f32 *pos, f32 *out) {
+    f32 best = 10000;
+    u8 r = 0;
+    u8 *p;
+    u8 *hit = NULL;
+    f32 d;
+
+    p = D_0023BDB8;
+    goto test;
+loop:
+    if ((s8)p[0] != 0 && (s8)p[1] != 0 && FIELD(p, u16, 0x36) == 0x3200 && *(s8 *)&D_003967D0[p[0x240]] != 0
+        && flAbs(pos[1] - FIELD(p, f32, 0x204)) < 100.0f) {
+        d = flvecCalcDistance(pos, (f32 *)(p + 0x200));
+        if (d < best) {
+            best = d;
+            hit = p;
+        }
+    }
+    p = FIELD(p, u8 *, 0x1C);
+test:
+    if (p != NULL) {
+        goto loop;
+    }
+    if (hit != NULL) {
+        *(Vec3 *)out = *(Vec3 *)(hit + 0x200);
+        r = hit[0x240];
+    }
+    return r;
+}
+
+
+
+
 
 s32 func_001AF540(DrawObjFull *o);
 void func_0034B7D0(s32 a, s32 b, s32 c);

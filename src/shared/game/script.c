@@ -154,6 +154,25 @@ void func_005A7450(void) {
     }
 }
 
+extern s32 D_004709B0[];        /* the script's variables */
+
+/* Sets the script variable that entry i of the script's variable map (its header word 0x8004)
+   names. */
+void func_005A7AB0(u8 i, s32 v);
+void func_005A7AB0(u8 i, s32 v) {
+    D_004709B0[(*(u8 **)(D_00306590.script + 0x8004))[i]] = v;
+}
+
+extern s32 D_00472D00[];        /* bit flags */
+extern s32 D_00472D10[];        /* a value per flag */
+
+/* Clears flag n and its value. */
+void func_005A7A60(u8 n);
+void func_005A7A60(u8 n) {
+    D_00472D00[n >> 5] &= ~(1 << (n & 0x1F));
+    D_00472D10[n] = 0;
+}
+
 /* The interpreter: runs thread t until an instruction yields (0x0A, 0x0D) or it sleeps. Each
    instruction is a word: the opcode in the low 24 bits, log2 of its length in words above. */
 typedef s32 (*ScriptOp)(u32 *args);
@@ -163,13 +182,13 @@ s32 is_idle(void);
 void func_006CCEE0(s8 t);
 
 void func_0065A770(s8 t);
-#ifdef NON_MATCHING   /* first draft */
 void func_0065A770(s8 t) {
     u32 insn;
     u32 op;
     s32 r;
 
-    if (is_idle() == 1) {
+    op = is_idle();
+    if (op == 1) {
         func_006CCEE0(t);
         return;
     }
@@ -198,7 +217,6 @@ void func_0065A770(s8 t) {
         }
     }
 }
-#endif
 
 void func_0065A960(void) {
     D_0048BE70.entry[0] = 0;

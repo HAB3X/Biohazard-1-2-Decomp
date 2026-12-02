@@ -17,6 +17,7 @@ options:
   symbol_addrs_path:
     - config/SLPM_656.92/symbol_addrs.txt
     - config/SLPM_656.92/shared.symbol_addrs.txt
+    - config/SLPM_656.92/main-overlay-refs.symbol_addrs.txt
   undefined_funcs_auto_path: build/SLPM_656.92/main/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/SLPM_656.92/main/undefined_syms_auto.txt
   o_as_suffix: True

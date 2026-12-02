@@ -71,31 +71,37 @@ void func_005BB480(DrawObjFull *obj) {
 }
 
 void func_005BB5A0(s32 slot, DrawObjFull *obj);
-#ifdef NON_MATCHING   /* first draft */
 /* Character slot's model, reloaded when it holds another kind (or detail). */
 void func_005BB5A0(s32 slot, DrawObjFull *obj) {
-    s32 shared = 0;
+    LoadedChars *p;
+    s32 shared;
+    u8 *kind;
     s32 i;
     s32 tex;
 
+    p = &D_0070E4D0;
+    shared = 0;
     for (i = 0; i < 8; i++) {
-        if (D_0070E4D0.slot[i].kind == obj->unkB98) {
+        if (p->slot[i].kind == obj->unkB98) {
             shared = 1;
             break;
         }
     }
-    if (D_0070E4D0.slot[slot].kind != 0xFF) {
-        if (D_0070E4D0.slot[slot].kind == obj->unkB98 && D_0070E4D0.slot[slot].high == obj->unk54D) {
+    kind = (u8 *)((slot << 1) + (s32)p + 4);
+    if (*kind != 0xFF) {
+        if (*kind != obj->unkB98 || p->slot[slot].high != obj->unk54D) {
+            if (p->slot[slot].high == 1) {
+                tex = 0x1100;
+            } else {
+                tex = 0x1000;
+            }
+            func_005BB4B0(slot, obj, tex);
+            func_005BB580(*kind);
+            flCompact();
+        } else {
             func_00638C00(obj, obj->unkB98);
             return;
         }
-        tex = 0x1000;
-        if (D_0070E4D0.slot[slot].high == 1) {
-            tex = 0x1100;
-        }
-        func_005BB4B0(slot, obj, tex);
-        func_005BB580(D_0070E4D0.slot[slot].kind);
-        flCompact();
     }
     if (D_00306590.unk17 == 0) {
         func_005BB420(slot, obj);
@@ -108,11 +114,10 @@ void func_005BB5A0(s32 slot, DrawObjFull *obj) {
             func_005BB480(obj);
         }
     }
-    D_0070E4D0.slot[slot].kind = obj->unkB98;
-    D_0070E4D0.slot[slot].high = obj->unk54D;
+    *kind = obj->unkB98;
+    p->slot[slot].high = obj->unk54D;
     flCompact();
 }
-#endif
 
 extern f32 D_00712280[];
 s32 is_idle(void);
@@ -143,16 +148,18 @@ void func_001A97A0(u8 room, u8 a, u8 b);
 void func_001D56F0(u8 room, u8 a, u8 b);
 
 void func_005BB2D0(u8 room, u8 a, u8 b);
-#ifdef NON_MATCHING   /* first draft */
 void func_005BB2D0(u8 room, u8 a, u8 b) {
-    if (D_0070E4D0.room != room || D_0070E4D0.sub1 != a || D_0070E4D0.sub2 != b) {
+    LoadedChars *p;
+
+    p = &D_0070E4D0;
+    if (D_0070E4D0.room != room || p->sub1 != a || p->sub2 != b) {
         func_001B08C0(D_004700F0);
         func_001B08C0(D_0038E774);
         func_001D0300(0x1800, 0x800);
         flCompact();
-        D_0070E4D0.room = room;
-        D_0070E4D0.sub1 = a;
-        D_0070E4D0.sub2 = b;
+        p->room = room;
+        p->sub1 = a;
+        p->sub2 = b;
         if (D_00306590.unk17 == 0) {
             func_001D5110(room, a, b);
             flCompact();
@@ -168,7 +175,6 @@ void func_005BB2D0(u8 room, u8 a, u8 b) {
         func_001D56F0(room, a, b);
     }
 }
-#endif
 
 /* A character's setup: model, parts, motions and the per-character tables; when the characters
    are set up already only the start position (unless Options.unk18). */
@@ -244,7 +250,9 @@ void func_00638C00(DrawObjFull *obj, u8 kind) {
             func_00637D30(obj, obj->unkBB4);
         } else {
             obj->unkB99 = D_0023AE78[obj->unkB98];
+#ifndef VERSION_F2 /* File 2 has no unkB9A */
             obj->unkB9A = D_0023AE80[obj->unkB98];
+#endif
             obj->unk544 = D_006E6ED0[obj->unkB98];
             obj->unk546 = D_006E6ED0[obj->unkB98];
             obj->unkB4[0] = D_006E6CB0[obj->unkB98][0];
@@ -397,7 +405,7 @@ void func_005BB710(s32 slot, DrawObjFull *obj) {
                 t = 0x1000;
             }
             func_005BB4B0(slot, obj, t);
-            kind = &(o + base)[4];
+            kind = (u8 *)(o + (s32)base) + 4;
             func_005BB580(*kind);
             *kind = 0xFF;
             *high = 0xFF;

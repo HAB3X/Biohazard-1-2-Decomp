@@ -1,3 +1,4 @@
+#include "mh2/ee_stdarg.h"
 #include "system.h"
 #include "ps2mem.h"
 #include "libgraph.h"
@@ -218,4 +219,94 @@ void func_0018C030(u32 n, s32 i, s32 tex);
 
 void func_001B23F0(u32 n, s32 i, s32 tex) {
     func_0018C030(n, i, tex);
+}
+
+extern u16 D_003065E4[];
+extern s32 D_0029CC80[];
+
+void func_001B2B50(s32 a, s32 b) {
+    if (D_003065E4[0] != 0) {
+        D_0029CC80[0] = a;
+        D_0029CC80[1] = b;
+    }
+}
+
+/* The clear colour from an RGBA word (halved channels, red and blue swapped), when D_003065E4 is set. */
+void func_001B2900(u32 c) {
+    if (D_003065E4[0] != 0) {
+        D_0029CC80[5] = ((c >> 16 & 0xFF) >> 1) | (((c >> 8 & 0xFF) >> 1) << 8
+                        | ((((c >> 24) & 0x80) << 24) | (((c & 0xFF) >> 1) << 16)));
+    }
+}
+
+void func_001B28D0(s32 a, s32 b) {
+    if (D_003065E4[0] != 0) {
+        D_0029CC80[2] = a;
+        D_0029CC80[3] = b;
+    }
+}
+
+s32 vsprintf(char *buf, const char *fmt, va_list ap);
+void func_001B29F0(char *s);
+
+/* printf to the screen's debug text (func_001B29F0). */
+void func_001B2960(const char *fmt, ...) {
+    char buf[0x80];
+    char *p;
+    va_list ap;
+
+    va_start(ap, fmt);
+    p = buf;
+    p += vsprintf(p, fmt, ap);
+    *p = 0;
+    func_001B29F0(buf);
+}
+
+extern char D_0029B480[];
+
+/* printf at (x, y) in color, in the debug text's 8x12 font (then back to 8x8 and white). */
+void func_001B2600(s32 x, s32 y, s32 color, const char *fmt, ...) {
+    va_list ap;
+
+    va_start(ap, fmt);
+    vsprintf(D_0029B480, fmt, ap);
+    func_001B2900(color);
+    func_001B2B50(8, 12);
+    func_001B28D0(x, y);
+    func_001B2960(D_0029B480);
+    func_001B2B50(8, 8);
+    func_001B2900(-1);
+}
+
+extern char D_0029BC80[];
+extern u8 D_00239F68[2];        /* the debug text's font sizes (width, height) */
+extern u8 D_00239F69[2];
+
+/* printf at (x, y) in color in font size `size` (then back to 8x8 and white). */
+void func_001B26D0(s32 x, s32 y, s32 size, s32 color, const char *fmt, ...) {
+    va_list ap;
+
+    va_start(ap, fmt);
+    vsprintf(D_0029BC80, fmt, ap);
+    func_001B2900(color);
+    func_001B2B50(D_00239F68[size * 2], D_00239F69[size * 2]);
+    func_001B28D0(x, y);
+    func_001B2960(D_0029BC80);
+    func_001B2B50(8, 8);
+    func_001B2900(-1);
+}
+
+extern char D_0029C480[];
+
+/* printf at (x, y) in the 8x12 font, white. */
+void func_001B27B0(s32 x, s32 y, const char *fmt, ...) {
+    va_list ap;
+
+    va_start(ap, fmt);
+    vsprintf(D_0029C480, fmt, ap);
+    func_001B2900(-1);
+    func_001B2B50(8, 12);
+    func_001B28D0(x, y);
+    func_001B2960(D_0029C480);
+    func_001B2B50(8, 8);
 }

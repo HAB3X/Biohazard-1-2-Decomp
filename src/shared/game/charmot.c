@@ -442,6 +442,13 @@ f32 func_005A42B0(DrawObjFull *o, s32 id, u16 which) {
 
 /* Starts motion m on o: its move per frame, its layers' motions. */
 void func_005A4890(DrawObjFull *o, MotRef *m, f32 a, f32 b);
+
+/* Starts motion m on o and records its id (m's last number) in unk520. */
+void func_005A4880(DrawObjFull *o, MotRef *m, f32 a, f32 b);
+void func_005A4880(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
+    o->unk520 = ((u16 *)m->v)[3];
+    func_005A4890(o, m, a, b);
+}
 #ifdef NON_MATCHING   /* first draft */
 void func_005A4890(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
     MotInfo info;

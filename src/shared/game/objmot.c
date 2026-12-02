@@ -160,6 +160,16 @@ s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 star
 f32 plFCVFcurveInterpolateHermite(f32 t, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3);
 void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
 
+/* Mixes layer's motion into o's other motion by w (and inv), when it has one. */
+void func_0055CB30(DrawObjFull *o, u16 layer, f32 w, f32 inv);
+void func_0055CB30(DrawObjFull *o, u16 layer, f32 w, f32 inv) {
+    void **m = (void **)o->model;
+
+    if (*(void **)m[1] != NULL) {
+        flBlendMotionEx(((ObjAnim *)m[0])->anim, *(void **)m[1], layer, w, inv);
+    }
+}
+
 /* Advances layer's blend: mixes the motion in (and, on layer 0, the root position). Returns the
    blend frames left (0 when not blending). */
 u8 func_0055C190(DrawObjFull *o, u16 layer);
@@ -215,6 +225,27 @@ void func_0055C3D0(DrawObjFull *o, ObjAnim *a) {
     a->root->delta.x = 0.0f;
     a->root->delta.y = 0.0f;
     a->root->delta.z = 0.0f;
+}
+void func_00340210(s32 rx, s32 ry, s32 rz, f32 *m);
+
+/* Builds the rotation r (x, y, z) into o's model part k's matrix (+0x40). */
+void func_0055C450(DrawObjFull *o, u8 k, s16 *r);
+void func_0055C450(DrawObjFull *o, u8 k, s16 *r) {
+    u8 *m = FIELD(o, u8 *, 0x34);
+
+    func_00340210(r[0], r[1], r[2], (f32 *)(((u8 **)(m + 0x820))[k] + 0x40));
+}
+
+
+
+/* Clears the start-over mark of every motion layer of o (both copies, 0x1F0 and 0x370). */
+void func_0055C4B0(DrawObjFull *o) {
+    u32 i;
+
+    for (i = 0; i < (u8)o->unk524; i++) {
+        ((u8 *)o)[0x1F0 + i * 0x20] = 0;
+        ((u8 *)o)[0x370 + i * 0x20] = 0;
+    }
 }
 
 /* Marks every motion layer of o (both copies, 0x1F0 and 0x370) to start over. */
@@ -444,6 +475,46 @@ s8 func_0055C030(DrawObjFull *o, f32 speed) {
     }
     return r;
 }
+
+/* Advances layer of o's first (which 0) or second motion by speed (twice at 30 fps) and poses
+   it; func_0055BC80's result, -1 when there is no such motion. */
+s8 func_0055CE10(DrawObjFull *o, u16 layer, s32 which, f32 speed);
+s8 func_0055CE10(DrawObjFull *o, u16 layer, s32 which, f32 speed) {
+    void **m = (void **)o->model;
+    s32 first = (which != 0) ^ 1;
+    void *anim;
+    s8 r;
+    ObjLayer *l;
+
+    if (first) {
+        anim = ((ObjAnim *)m[0])->anim;
+    } else {
+        anim = *(void **)m[1];
+    }
+    if (first) {
+        l = (ObjLayer *)((u8 *)o + (layer << 5) + 0x1E4);
+    } else {
+        l = (ObjLayer *)((u8 *)o + (layer << 5) + 0x364);
+    }
+    if (anim == NULL) {
+        return -1;
+    }
+    if (D_00306590.unkC) {
+        speed *= 2.0f;
+    }
+    r = func_0055BC80(l, speed);
+    func_00192BD0(anim, layer, l->start);
+    return r;
+}
+void func_0055CEF0(DrawObjFull *o, s32 m, s32 x);
+
+/* func_0055CEF0 with o's motion set (0x518). */
+void func_0055D060(DrawObjFull *o, s32 x);
+void func_0055D060(DrawObjFull *o, s32 x) {
+    func_0055CEF0(o, FIELD(o, s32, 0x518), x);
+}
+
+
 
 /* A motion layer's play state (0x20 bytes from 0x1E4). */
 typedef struct {
