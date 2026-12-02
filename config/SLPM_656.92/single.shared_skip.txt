@@ -3,6 +3,7 @@
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 func_00820200  # link: undefined reference to `D_0048BF60'
 func_00820530  # link: undefined reference to `D_0048BF60'
+func_00820AC0  # try.py: 136 of 246 instructions differ (233 here)
 func_00820EF0  # bytes: links, but differs
 func_00820FD0  # link: undefined reference to `D_0048BF60'
 func_008232F0  # try.py: 1 of 20 instructions differ
@@ -25,6 +26,7 @@ func_0082A6D0  # try.py: 1 of 17 instructions differ
 func_0082B1C0  # try.py: 4 of 40 instructions differ
 func_0082B260  # try.py: 4 of 37 instructions differ
 func_0082B870  # try.py: 165 of 158 instructions differ (174 here)
+func_0082BB30  # try.py: 53 of 180 instructions differ
 func_0082BE60  # try.py: 1 of 17 instructions differ
 func_00835C50  # try.py: 112 of 113 instructions differ (100 here)
 func_008360C0  # try.py: 2 of 33 instructions differ

@@ -290,14 +290,6 @@ void func_001A5C20(s32 port) {
             raw->unk1 = 0;
             raw->buttons = (d[0] << 8) | d[1];
             switch (pp->kind) {
-            case 0:
-                break;
-            case 1:
-                raw->stick[0] = d[2];
-                raw->stick[1] = d[3];
-                raw->stick[2] = d[4];
-                raw->stick[3] = d[5];
-                break;
             case 2:
                 raw->stick[0] = d[2];
                 raw->stick[1] = d[3];
@@ -306,6 +298,14 @@ void func_001A5C20(s32 port) {
                 for (i = 0; i < 12; i++) {
                     raw->pressure[i] = d[6 + i];
                 }
+                break;
+            case 1:
+                raw->stick[0] = d[2];
+                raw->stick[1] = d[3];
+                raw->stick[2] = d[4];
+                raw->stick[3] = d[5];
+                break;
+            case 0:
                 break;
             default:
                 *raw = D_00292D00;
@@ -367,12 +367,12 @@ s32 func_001A5600(s32 port) {
     }
     raw->buttons = ~raw->buttons;
     switch (out->type) {
-    case 0x20:
-    case 0x10:
-    case 0x08:
-    case 0x04:
-    case 0x02:
     case 0x01:
+    case 0x02:
+    case 0x04:
+    case 0x08:
+    case 0x10:
+    case 0x20:
         b = 0;
         for (i = 0; i < 16; i++) {
             if (raw->buttons & D_00292C80[port][i].mask) {

@@ -433,23 +433,19 @@ s32 is_idle(void) {
 
 /* Whether player o is played here: offline the first (the others are partners), online ours. */
 s32 func_001AF540(DrawObjFull *o);
-#ifdef NON_MATCHING   /* the compiler folds the returns into set-if-equal */
 s32 func_001AF540(DrawObjFull *o) {
     if (o->type != 0) {
         return 0;
     }
     if (is_idle() == 1) {
-        if (o->kind != 0) {
-            return 0;
+        if (o->kind == 0) {
+            return 1;
         }
-        return 1;
-    }
-    if (D_0048BF60.unk1D == o->kind) {
+    } else if (D_0048BF60.unk1D == o->kind) {
         return 1;
     }
     return 0;
 }
-#endif
 
 extern u32 D_0023BE14;          /* players */
 extern u8 D_00476DC5[];         /* per player: a pending reset (D_00470090 + 0x6D35) */

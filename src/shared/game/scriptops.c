@@ -794,10 +794,9 @@ void func_006ABD70(u8 a, u8 b, s32 c, s32 d);
 
 /* Who says a message of this kind: 2 our character, 3 the item's holder (or us), 1 and 5 whether
    the item's holder (unkB99) ... */
-#ifdef NON_MATCHING   /* the item holder's number is masked late */
-u8 func_005BF590(s32 kind) {
+s32 func_005BF590(s32 kind) {
     u32 n;
-    u8 r = 0;
+    s32 r = 0;
 
     switch (kind) {
     case 1:
@@ -828,7 +827,6 @@ u8 func_005BF590(s32 kind) {
     }
     return r;
 }
-#endif
 
 /* Show the next queued message, with the ones of the same exchange after it. */
 void func_005BF6E0(s16 unused);
@@ -1168,16 +1166,20 @@ extern u8 *D_0023A950[2];
 void func_001B3720(s32 a, s32 b, u8 *c, s16 d, s32 e, u8 *f);
 
 /* Start the current cue's effect when its time comes. */
-#ifdef NON_MATCHING   /* register allocation */
+/* Read through a call so the argument is loaded first. */
+static inline s32 S32Val(s32 v) {
+    return v;
+}
+
 void func_005BF080(void) {
     MsgCue *e = D_0023BD74;
-    u16 t;
     u16 now;
-    u8 *base;
-    s32 *tab;
-    u8 **pp;
+    u16 t;
     s32 n;
     s32 i;
+    u8 **pp;
+    u8 *base;
+    s32 *tab;
 
     if (e == NULL) {
         return;
@@ -1189,7 +1191,7 @@ void func_005BF080(void) {
         now >>= 1;
     }
     if (t == now) {
-        base = D_00306590.unk6C + 0x10000;
+        base = (u8 *)((s32)D_00306590.unk6C + 0x10000);
         tab = (s32 *)(base + 4);
         memset(&D_0070E530, 0, sizeof(D_0070E530));
         if (*tab != 0) {
@@ -1197,9 +1199,9 @@ void func_005BF080(void) {
             D_0070E530.index = e->fx;
             D_0070E530.data = (s32 *)(base + tab[D_0070E530.index * 2]);
             n = tab[D_0070E530.index * 2 + 1];
-            pp = &D_0023A950[n - 1];
+            pp = D_0023A950 + n - 1;
             for (i = 0; i < n; i++) {
-                func_001B3720(0, 0, *pp + i * 0x16, D_0070E530.dur, 0x18, base + D_0070E530.data[i]);
+                func_001B3720(0, 0, *pp + i * 0x16, S32Val(D_0070E530.dur), 0x18, base + D_0070E530.data[i]);
             }
         }
         e++;
@@ -1209,27 +1211,26 @@ void func_005BF080(void) {
     }
     D_0023BD74 = e;
 }
-#endif
 
 extern u8 *D_0023A948[2];
 
 /* The same from the room's speech data. */
 void func_005BEC50(void);
-#ifdef NON_MATCHING   /* register allocation, like func_005BF080 */
+extern MsgWork *D_0023BE7C;
 void func_005BEC50(void) {
     MsgCue *e = D_0023BD74;
     u16 t;
     u16 now;
-    u8 *base;
-    s32 *tab;
-    u8 **pp;
     s32 n;
     s32 i;
+    u8 **pp;
+    u8 *base;
+    s32 *tab;
 
     if (e == NULL) {
         return;
     }
-    now = D_0035FFD0.frames;
+    now = D_0023BE7C->frames;
     t = e->time;
     if (D_00306590.unkC != 0) {
         t >>= 1;
@@ -1244,9 +1245,9 @@ void func_005BEC50(void) {
             D_0070E530.index = e->fx;
             D_0070E530.data = (s32 *)(base + tab[D_0070E530.index * 2]);
             n = tab[D_0070E530.index * 2 + 1];
-            pp = &D_0023A948[n - 1];
+            pp = D_0023A948 + n - 1;
             for (i = 0; i < n; i++) {
-                func_001B3720(0, 0, *pp + i * 0x16, D_0070E530.dur, 0x18, base + D_0070E530.data[i]);
+                func_001B3720(0, 0, *pp + i * 0x16, S32Val(D_0070E530.dur), 0x18, base + D_0070E530.data[i]);
             }
         }
         e++;
@@ -1256,7 +1257,6 @@ void func_005BEC50(void) {
     }
     D_0023BD74 = e;
 }
-#endif
 
 
 extern u8 D_00470090[];
@@ -1304,7 +1304,6 @@ void func_005BF2A0(void) {
     }
 }
 
-extern MsgWork *D_0023BE7C;
 
 /* The same while a message plays in a room change (through D_0023BE7C). */
 void func_005BEAE0(void) {
@@ -1750,7 +1749,10 @@ s32 func_00662BB0(u32 *args) {
     if (count == 0) {
         return 0;
     }
-    if (id >= 0x12C && id < 0x12F) {
+    if (id <= 0x12B) {
+        return 0;
+    }
+    if (id < 0x12F) {
         for (i = 0, p = D_00476DD0; i < *(s32 *)&D_0023BE14; i++, p++) {
             if (p->active != 0 && p->unkB98 == 7) {
                 who = i;
@@ -1770,7 +1772,7 @@ s32 func_00662BB0(u32 *args) {
         if (who < 0 || has == 0 || n >= 3) {
             return 0;
         }
-        if (count + n >= 4) {
+        if (count + n > 3) {
             count = 3 - n;
         }
         for (k = 0; k < count; k++) {

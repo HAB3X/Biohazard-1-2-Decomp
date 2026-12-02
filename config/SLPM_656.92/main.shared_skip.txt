@@ -133,6 +133,7 @@ func_001AF110  # link: undefined reference to `func_00821D00'
 func_001AF190  # link: undefined reference to `func_00820F30'
 func_001AF240  # link: undefined reference to `func_008212F0'
 func_001AF440  # link: undefined reference to `func_00821D20'
+func_001AF540  # link: undefined reference to `D_0048BF60'
 func_001AF710  # try.py: 26 of 40 instructions differ (37 here)
 func_001B0230  # link: undefined reference to `D_004BEEF0'
 func_001B02B0  # link: undefined reference to `D_004BEEF0'

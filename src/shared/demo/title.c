@@ -1836,7 +1836,7 @@ void func_00544620(TitleWork *w, SelectWork *s) {
             }
             s->timer2 = v;
             s->sel++;
-            return;
+            break;
         }
         break;
     case 5:
@@ -2731,6 +2731,37 @@ extern s16 D_005594F0[][2];     /* the character wheel's places */
 /* The character screen's pictures: which are shown at first, and where. */
 void func_00544FA0(UiElem *e, s32 n) {
     switch (n) {
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+        e->visible = 1;
+        e->bx = D_005594F0[n - 9][0];
+        e->by = D_005594F0[n - 9][1];
+        break;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        e->visible = 0;
+        e->bx = D_005594F0[2][0];
+        e->by = D_005594F0[2][1];
+        break;
+    case 0x17:
+    case 0x18:
+        e->bw = 0x1E;
+        e->bh = 0x1E;
+        break;
     case 0x12:
     case 0x13:
     case 0x14:
@@ -2772,37 +2803,6 @@ void func_00544FA0(UiElem *e, s32 n) {
     case 0x5F:
     case 0x60:
         e->visible = 1;
-        break;
-    case 0x17:
-    case 0x18:
-        e->bw = 0x1E;
-        e->bh = 0x1E;
-        break;
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-        e->visible = 0;
-        e->bx = D_005594F0[2][0];
-        e->by = D_005594F0[2][1];
-        break;
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-        e->visible = 1;
-        e->bx = D_005594F0[n - 9][0];
-        e->by = D_005594F0[n - 9][1];
         break;
     default:
         e->visible = 0;
@@ -3262,7 +3262,7 @@ void func_00547340(TitleWork *w, SelectWork *s) {
             w->unkC = 0;
             w->unkD[0] = 0;
             s->sel++;
-            return;
+            break;
         case 1:
             func_001B4320(0x40, 0x60);
             func_001B4380(0x80008000);
@@ -3277,17 +3277,17 @@ void func_00547340(TitleWork *w, SelectWork *s) {
             if (s->pressed & 0x200) {
                 D_002F88B0[5] = 2;
                 s->sel++;
-                return;
+                break;
             }
             if (s->pressed & 0x10) {
                 s->sel = 3;
-                return;
+                break;
             }
-            return;
+            break;
         case 2:
             if (s->pressed & 0x10) {
                 func_00544310(s);
-                return;
+                break;
             }
             if (w->pressed & 0xC) {
                 w->unkD[0] ^= 1;
@@ -3329,7 +3329,7 @@ void func_00547340(TitleWork *w, SelectWork *s) {
             case 3:
                 if (s->pressed & 0x20) {
                     s->sel++;
-                    return;
+                    break;
                 }
                 break;
             }
@@ -3377,10 +3377,10 @@ void func_00547340(TitleWork *w, SelectWork *s) {
             func_001B4320(0x28, w->unkC * 0x14 + 0x54);
             func_001B4380(0x80008000);
             func_001B43C0((u8 *)D_005608E0);
-            return;
+            break;
         case 3:
             func_00544350(s);
-            return;
+            break;
         }
         return;
     }
@@ -3399,7 +3399,7 @@ void func_00547340(TitleWork *w, SelectWork *s) {
                 s->back = 1;
                 func_00544310(s);
                 func_00546D40(w, s);
-                return;
+                break;
             }
             s->back = 0;
             if (D_002F88B0[5] != 0) {
@@ -3553,7 +3553,7 @@ void func_005482F0(TitleWork *w, SelectWork *s) {
             func_001B9140(3);
             func_00542F70(w);
             w->unk70 = 1;
-            return;
+            break;
         }
         func_001B4320(0x48, 0x5C);
         func_001B4380(s->sel == 1 ? 0x80000080 : 0x80808080);

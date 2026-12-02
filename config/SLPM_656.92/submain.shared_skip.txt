@@ -17,3 +17,4 @@ func_00349E20  # link: undefined reference to `D_003065CC'
 func_0034A3D0  # link: undefined reference to `D_003065CC'
 func_0034AFB0  # link: undefined reference to `D_003065CC'
 func_0034B100  # try.py: 1 of 87 instructions differ
+func_0034B720  # link: undefined reference to `D_0048BF60'

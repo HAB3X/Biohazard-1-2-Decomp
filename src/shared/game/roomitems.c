@@ -51,8 +51,8 @@ void func_00561640(void) {
 s8 func_00583D60(s16 id);
 
 /* A free item slot (not 0), set up for item id at place. */
-ItemSlot *func_00561720(s8 a, s16 place, s16 id);
-ItemSlot *func_00561720(s8 a, s16 place, s16 id) {
+ItemSlot *func_00561720(s8 a, u16 place, u16 id);
+ItemSlot *func_00561720(s8 a, u16 place, u16 id) {
     s32 i;
     ItemSlot *found = NULL;
     ItemSlot *e;
@@ -92,21 +92,21 @@ s32 sprintf(char *dst, const char *fmt, ...);
 s32 func_00561970(u16 room);
 #ifdef NON_MATCHING   /* first draft */
 s32 func_00561970(u16 room) {
-    char name[0x40];
-    s32 table = D_0048BF60.unkBA * 4 + (func_001ADEF0(2) & 3);
-    s32 *buf = (s32 *)D_00306590.unk4C;
-    s32 r = func_001ADEF0(0) % 100;
-    s32 n;
-    s32 size;
     s32 i;
-    s32 k;
+    s32 table = D_0048BF60.unkBA * 4 + (func_001ADEF0(2) & 3);
+    s32 size;
     s32 left;
-    u8 *spot;
+    s32 k;
+    char name[0x40];
+    s32 r = func_001ADEF0(0) % 100;
     u8 *pick;
     ItemSlot *e;
+    s32 *buf = (s32 *)D_00306590.unk4C;
+    u8 *spot;
+    s32 n;
 
     if (D_00306590.unk17 == 0) {
-        sprintf(name, D_00709810, D_00709830, room);
+        sprintf(name, D_00709810, D_00709830, room, table);
         size = file_size_query(name);
         if (size == 0) {
             return 0;
@@ -138,7 +138,7 @@ s32 func_00561970(u16 room) {
                         e->unk24 = (s8)pick[2];
                         e->flags = 0x800;
                         if (e->unk6 == 0x3717) {
-                            e->unk24 = D_00306590.unkC == 0 ? 1200 : 600;
+                            e->unk24 = D_00306590.unkC != 0 ? 600 : 1200;
                         }
                     }
                 }
@@ -152,18 +152,18 @@ s32 func_00561970(u16 room) {
 
 /* Placements, offline: one {id, count} per spot (table 0x10 + difficulty). */
 s32 func_00561B60(u16 room);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_00561B60(u16 room) {
-    char name[0x20];
-    s32 *buf = (s32 *)D_00306590.unk4C;
-    s32 n;
-    s32 size;
-    s32 i;
-    u8 *spot;
+    char name[0x40];
     ItemSlot *e;
+    s32 lang = D_0048BF60.unkBA + 0x10;
+    s32 i;
+    s32 n;
+    u8 *spot;
+    s32 *buf = (s32 *)D_00306590.unk4C;
+    s32 size;
 
     if (D_00306590.unk17 == 0) {
-        sprintf(name, D_00709810, D_00709830, room);
+        sprintf(name, D_00709810, D_00709830, room, lang);
         size = file_size_query(name);
         if (size == 0) {
             return 0;
@@ -172,7 +172,7 @@ s32 func_00561B60(u16 room) {
             return 0;
         }
     } else {
-        sprintf(name, D_00709850, room, D_0048BF60.unkBA + 0x10);
+        sprintf(name, D_00709850, room, lang);
         if (func_001A96E0(name, buf) == 0) {
             return 0;
         }
@@ -185,19 +185,19 @@ s32 func_00561B60(u16 room) {
     for (i = 0; i < n; i++, spot += 4) {
         if (*(u16 *)spot != 0xFFFF) {
             e = func_00561720(0, i + 1, 0);
-            if (e != NULL) {
-                e->unk6 = *(u16 *)spot;
-                e->unk24 = (s8)spot[2];
-                e->flags = 0x800;
-                if (e->unk6 == 0x3717) {
-                    e->unk24 = D_00306590.unkC == 0 ? 1200 : 600;
-                }
+            if (e == NULL) {
+                break;
+            }
+            e->unk6 = *(u16 *)spot;
+            e->unk24 = (s8)spot[2];
+            e->flags = 0x800;
+            if (e->unk6 == 0x3717) {
+                e->unk24 = D_00306590.unkC != 0 ? 600 : 1200;
             }
         }
     }
     return 1;
 }
-#endif
 
 s32 func_00561DF0(s32 *p);
 s32 func_00561F90(s32 *p);
@@ -240,35 +240,38 @@ void func_00561CE0(u16 room) {
 }
 
 /* Item types: {3, n, m, k, offsets of n * 0x18 (D_00716980), n * 4, k * 4, m * 2}. */
-#ifdef NON_MATCHING   /* first draft */
 s32 func_00561DF0(s32 *p) {
+    s32 t = p[0];
     s32 n = p[1];
     s32 m = p[2];
     s32 k = p[3];
-    s32 *offs = p + 4;
     s16 id;
-    s8 i;
+    s32 i;
+    s32 off;
+    s32 *buf = p;
 
-    if (p[0] != 3 || n == 0) {
+    p += 4;
+    if (t != 3 || n == 0) {
         return 0;
     }
     D_0023BF6C = n;
-    if (offs[0] != 0 && n > 0) {
-        memcpy(D_00716980, (u8 *)p + offs[0], n * 0x18);
+    if ((off = *p++) != 0 && n > 0) {
+        memcpy(D_00716980, (u8 *)buf + off, n * 0x18);
     }
-    if (offs[1] != 0 && n > 0) {
-        memcpy(D_00716770, (u8 *)p + offs[1], n * 4);
+    if ((off = *p++) != 0 && n > 0) {
+        memcpy(D_00716770, (u8 *)buf + off, n * 4);
     }
-    if (offs[2] != 0 && k > 0) {
-        memcpy(D_007175A0, (u8 *)p + offs[2], k * 4);
+    if ((off = *p++) != 0 && k > 0) {
+        memcpy(D_007175A0, (u8 *)buf + off, k * 4);
     }
-    if (offs[3] != 0 && m > 0) {
-        memcpy(D_007177A0, (u8 *)p + offs[3], m * 2);
+    if ((off = *p++) != 0 && m > 0) {
+        memcpy(D_007177A0, (u8 *)buf + off, m * 2);
     }
     for (i = 0; i < n; i++) {
-        id = D_00716980[i].id;
         if (D_00716980[i].id >= 10000) {
             id = D_00716980[i].id % 100 + 500;
+        } else {
+            id = D_00716980[i].id;
         }
         if (id >= 0 && id < 600) {
             D_00716510[id] = i;
@@ -276,7 +279,6 @@ s32 func_00561DF0(s32 *p) {
     }
     return 1;
 }
-#endif
 
 /* Item spots: {3, n, n * 0x24 byte spots}, matched to the placed items by place. */
 typedef struct {
@@ -341,42 +343,43 @@ extern NpcItem D_006EF550[];
 extern u32 D_0023BE14;
 extern DrawObjFull D_00476DD0[];
 s32 func_005C1C50(DrawObjFull *obj);
-void func_005C1A60(DrawObjFull *obj, s8 slot);
+void func_005C1A60(DrawObjFull *obj, u8 slot);
 
 void func_00562100(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_00562100(void) {
-    DrawObjFull *obj;
-    NpcItem *ni;
+    u16 item;
     ItemSlot *e;
     s32 i;
-    u16 item;
+    u16 k;
+    NpcItem *ni;
     u16 count;
+    DrawObjFull *obj;
 
     for (i = 0, obj = D_00476DD0; i < (s32)D_0023BE14; i++, obj++) {
         if (obj->unkBB4 == 0 || obj->unkBB4 >= 0x99) {
             continue;
         }
+        k = obj->unkBB4 - 1;
         if (func_005C1C50(obj) == 0) {
             continue;
         }
-        ni = &D_006EF550[(u16)(obj->unkBB4 - 1)];
+        ni = &D_006EF550[k];
         item = ni->item;
         count = ni->count;
         if (item == 0xFFFF || count == 0) {
             continue;
         }
         e = func_00561720(0, 0, item);
-        if (e != NULL) {
-            e->flags = 1;
-            e->unk3 = 0;
-            e->unk24 = count;
-            e->owner = i + 1;
-            func_005C1A60(obj, e->index);
+        if (e == NULL) {
+            return;
         }
+        e->flags = 1;
+        e->unk3 = 0;
+        e->unk24 = count;
+        e->owner = i + 1;
+        func_005C1A60(obj, e->index);
     }
 }
-#endif
 
 void func_00560880(void);
 extern ItemObj D_003C51B0[0x40];
@@ -733,10 +736,10 @@ void func_00581320(u8 i) {
     }
 }
 
-ItemSlot *func_00561720(s8 a, s16 place, s16 id);
+ItemSlot *func_00561720(s8 a, u16 place, u16 id);
 
 /* A new item id (count of it) that character who holds. */
-ItemSlot *func_005626B0(u16 who, s16 id, s16 count) {
+ItemSlot *func_005626B0(u16 who, u16 id, s16 count) {
     ItemSlot *e = func_00561720(0, 0, id);
 
     if (e == NULL) {
@@ -1188,14 +1191,13 @@ ItemInfo *func_00583DD0(ItemSlot *a);
 /* How items a and b combine (and its arg): character 4 carrying both has her own ways for some
    (func_00583AD0); else a's entries in D_007177A0. 0: they don't. */
 s16 func_005838F0(ItemSlot *a, ItemSlot *b, s16 *arg);
-#ifdef NON_MATCHING   /* first draft: the id switch's layout */
 s16 func_005838F0(ItemSlot *a, ItemSlot *b, s16 *arg) {
     s16 kind = 0;
     s16 *info;
-    s16 first;
-    s16 n;
-    s32 i;
+    s32 first;
     ItemCombo *c;
+    s32 i;
+    s32 n;
 
     if (a == NULL || b == NULL) {
         return 0;
@@ -1203,8 +1205,8 @@ s16 func_005838F0(ItemSlot *a, ItemSlot *b, s16 *arg) {
     if (a == b) {
         return 0;
     }
-    if ((u16)a->owner < 5 && (u16)b->owner < 5 && D_00476DD0[a->owner - 1].unkB98 == 4 &&
-        D_00476DD0[b->owner - 1].unkB98 == 4) {
+    if ((u16)a->owner < 5 && (u16)b->owner < 5 && D_00476DD0[(u16)a->owner - 1].unkB98 == 4 &&
+        D_00476DD0[(u16)b->owner - 1].unkB98 == 4) {
         switch (a->unk6) {
         case 0x1C:
         case 0x66:
@@ -1235,7 +1237,6 @@ s16 func_005838F0(ItemSlot *a, ItemSlot *b, s16 *arg) {
     }
     return kind;
 }
-#endif
 void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o);
 
 /* Combines item slots ia and ib (both carried): func_005838F0 says how, each way its function;

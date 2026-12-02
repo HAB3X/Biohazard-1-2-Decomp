@@ -253,8 +253,9 @@ s32 func_00583EA0(u8 item, s32 flag);
    item of its own; 0 not. */
 s32 func_00833530(DrawObjFull *obj, u8 item, u8 *at);
 #ifdef NON_MATCHING   /* one instruction short; register allocation differs */
+static inline s32 S32Val(s32 v) { return v; }
 s32 func_00833530(DrawObjFull *obj, u8 item, u8 *at) {
-    s32 need = func_00583EA0(item, 0x20000) == 0 ? 1 : 2;
+    s32 need = func_00583EA0(item, 0x20000) != 0 ? 2 : 1;
     s32 room = func_005C1C50(obj);
     s32 extra;
     s32 i;
@@ -270,22 +271,20 @@ s32 func_00833530(DrawObjFull *obj, u8 item, u8 *at) {
         }
     }
     k = func_008360C0(obj, D_003967D0[item].unk6);
-    if ((s32)k > 0) {
+    if ((s32)k > 0 && (s16)func_00583880(item, k) == 3) {
         *at = k;
-        if ((s16)func_00583880(item, k) == 3) {
-            return 4;
-        }
+        return 4;
     }
     for (i = 0; i < 4; i++) {
         if (obj->unkC84[i] != 0 && func_00583E30(obj->unkC84[i])[0x15] <= 0 &&
-            (func_00583EA0(obj->unkC84[i], 0x20000) == 0 ? 1 : 2) + room >= need) {
+            (func_00583EA0(obj->unkC84[i], 0x20000) != 0 ? 2 : 1) + S32Val(room) >= need) {
             return 2;
         }
     }
     if (obj->unkB98 == 6) {
         for (i = 0; i < 4; i++) {
             if (obj->unkC84[i] != 0 && func_00583E30(obj->unkC88[i + 1])[0x15] <= 0 &&
-                (func_00583EA0(obj->unkC88[i + 1], 0x20000) == 0 ? 1 : 2) + extra >= need) {
+                (func_00583EA0(obj->unkC88[i + 1], 0x20000) != 0 ? 2 : 1) + S32Val(extra) >= need) {
                 return 2;
             }
         }
@@ -515,9 +514,9 @@ void func_00834A20(DrawObjFull *obj) {
                 if (x != 0) {
                     b = x;
                     switch (D_003967D0[x].unk6) {
-                    case 0x1C5:
-                    case 0x1C8:
                     case 0x1C6:
+                    case 0x1C8:
+                    case 0x1C5:
                         func_00834E60(obj, a, x);
                         break;
                     }
@@ -603,12 +602,11 @@ extern ItemIds6 D_0083A258;     /* what cures poison, in order */
 extern ItemIds3 D_0023B990;     /* what heals */
 s8 func_00581B30(u8 slot, DrawObjFull *obj);
 void func_005C13D0(DrawObjFull *obj, u8 slot);
-f32 func_00636540(u8 who);
+f32 func_00636540(void);
 
 /* Request 2's second pass: the partner uses item 0x137 when bleeding, a cure when poisoned
    (0xBA0 & 1), item 0x138 or (unhurt otherwise and its health low) a healing item. */
 void func_00834F00(DrawObjFull *obj);
-#ifdef NON_MATCHING   /* first draft: the loops' index select and the ids' copies */
 void func_00834F00(DrawObjFull *obj) {
     u8 k;
     s32 i;
@@ -634,20 +632,20 @@ void func_00834F00(DrawObjFull *obj) {
         }
     }
     if (obj->unkBA4 & 0x1000) {
-        return;
+        goto end;
     }
     k = func_008360C0(obj, 0x138);
     if (k != 0) {
         if (func_00581B30(k, obj) == 2) {
             func_005C13D0(obj, k);
         }
-        return;
+        goto end;
     }
     if (obj->unkBB6 != 0 || obj->unkBB8 != 0 || obj->unkBBA != 0) {
-        return;
+        goto end;
     }
-    if (func_00636540(obj->unkB98) < D_0083A1B0[obj->unkB98].hp) {
-        return;
+    if (func_00636540() < D_0083A1B0[obj->unkB98].hp) {
+        goto end;
     }
     heal = D_0023B990;
     for (i = 0; i < 3; i++) {
@@ -656,11 +654,12 @@ void func_00834F00(DrawObjFull *obj) {
             if (func_00581B30(k, obj) == 2) {
                 func_005C13D0(obj, k);
             }
-            return;
+            goto end;
         }
     }
+end:
+    return;
 }
-#endif
 typedef struct {
     u16 v[10];
 } ItemIds10;
@@ -669,7 +668,6 @@ extern ItemIds10 D_0083A270;    /* the healing items, in order */
 /* Request 2's third pass: while its health is under its character's share, the partner uses
    healing items (0 from func_00581B30 stops it). */
 void func_00835180(DrawObjFull *obj);
-#ifdef NON_MATCHING   /* first draft: the loops' layout */
 void func_00835180(DrawObjFull *obj) {
     ItemIds10 ids = D_0083A270;
     f32 limit = (f32)obj->unk546 * D_0083A1B0[obj->unkB98].pct / 100.0f;
@@ -681,24 +679,21 @@ void func_00835180(DrawObjFull *obj) {
         for (i = 0; i < 10; i++) {
             k = func_008360C0(obj, ids.v[D_0083A1B0[obj->unkB98].flags & 4 ? 9 - i : i]);
             if (k != 0) {
+                r = func_00581B30(k, obj);
+                switch (r) {
+                case 0:
+                    return;
+                case 2:
+                    func_005C13D0(obj, k);
+                }
                 break;
             }
         }
-        if (i < 10) {
-            r = func_00581B30(k, obj);
-            if (r == 0) {
-                return;
-            }
-            if (r == 2) {
-                func_005C13D0(obj, k);
-            }
-        }
-        if (!(i < 10)) {
+        if (i >= 10) {
             return;
         }
     }
 }
-#endif
 void func_008360B0(DrawObjFull *obj) {
     func_005C15E0(obj);
 }
@@ -1924,9 +1919,8 @@ void func_0082B260(DrawObjFull *obj) {
     }
 }
 
-#ifdef NON_MATCHING   /* the original's switch uses addi (ours addiu); load order of the heading difference */
 void func_0082BB30(DrawObjFull *obj, s32 how) {
-    u16 d;
+    u16 d; u16 h;
     u16 cam;
 
     switch (how) {
@@ -1934,7 +1928,8 @@ void func_0082BB30(DrawObjFull *obj, s32 how) {
         break;
     default:
     case 0:
-        d = (u16)obj->unk92 - obj->unk1038;
+        h = obj->unk1038;
+        d = (u16)obj->unk92 - h;
         if ((u16)(d - 0x7800) < 0x1000) {
             if (obj->unk54F != 5) {
                 obj->ctrl.cur |= 2;
@@ -1962,7 +1957,8 @@ void func_0082BB30(DrawObjFull *obj, s32 how) {
         }
         break;
     case 2:
-        d = (u16)obj->unk92 - obj->unk1038;
+        h = obj->unk1038;
+        d = (u16)obj->unk92 - h;
         if ((u16)(d + 0x100) > 0x200) {
             if (d < 0x8001) {
                 obj->ctrl.cur |= 8;
@@ -1979,7 +1975,8 @@ void func_0082BB30(DrawObjFull *obj, s32 how) {
         }
         break;
     case 4:
-        d = (u16)obj->unk92 - obj->unk1038;
+        h = obj->unk1038;
+        d = (u16)obj->unk92 - h;
         if ((u16)(d - 0x7800) < 0x1000) {
             if (obj->unk54F != 5) {
                 obj->ctrl.cur |= 2;
@@ -2009,7 +2006,6 @@ void func_0082BB30(DrawObjFull *obj, s32 how) {
     }
     obj->ctrl.released = 0;
 }
-#endif
 
 /* Movement 0: stop (or wait for the way). */
 void func_0082A8A0(DrawObjFull *obj) {
@@ -3090,8 +3086,8 @@ s32 func_00828FC0(DrawObjFull *obj, s32 from, s32 to, s32 id) {
             switch (c) {
             case 0:
                 break;
-            case 1:
             case 3:
+            case 1:
                 if ((*ids)[i] == 0) {
                     return 0;
                 }
@@ -3211,26 +3207,24 @@ u8 *func_00829480(s32 n) {
 }
 
 /* Clears player n's buffer and its bit in every room's places. */
-#ifdef NON_MATCHING   /* room and its row pointer swap a2/a3 */
 void func_008294A0(s32 n) {
-    u32 i;
+    s32 i;
     u8 *p;
     s32 k;
     u8 mask;
     s32 room;
 
     p = func_00829480(n);
-    for (i = 0; i < D_0084E2A0.size; i++) {
+    for (i = 0; (u32)i < D_0084E2A0.size; i++) {
         *p++ = 0;
     }
     mask = ~(1 << n);
-    for (room = 0; room < 0x80; room++) {
+    for (i = 0; i < 0x80; i++) {
         for (k = 0x7F; k >= 0; k--) {
-            D_0084E2B0[room].seen[k] &= mask;
+            D_0084E2B0[i].seen[k] &= mask;
         }
     }
 }
-#endif
 
 /* Place `place` of room id's: its point. */
 void func_00827130(f32 *out, s32 id, s32 place) {

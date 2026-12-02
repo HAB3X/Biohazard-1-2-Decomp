@@ -72,9 +72,12 @@ void func_001D6960(void) {
         }
         if (p->fn != NULL) {
             switch (p->call) {
-            case 2:
-                if (size[0] != 0 && size[1] != 0) {
-                    p->fn(copy[0], copy[1]);
+            case 99:
+                p->fn();
+                break;
+            case 0:
+                if (size[0] != 0) {
+                    p->fn(copy[0], size[0]);
                 }
                 break;
             case 1:
@@ -82,13 +85,10 @@ void func_001D6960(void) {
                     p->fn(copy[1]);
                 }
                 break;
-            case 0:
-                if (size[0] != 0) {
-                    p->fn(copy[0], size[0]);
+            case 2:
+                if (size[0] != 0 && size[1] != 0) {
+                    p->fn(copy[0], copy[1]);
                 }
-                break;
-            case 99:
-                p->fn();
                 break;
             }
         }

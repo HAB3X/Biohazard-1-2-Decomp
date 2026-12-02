@@ -450,11 +450,11 @@ void func_00825E30(s32 mode) {
     D_0084E2A0.unk8 = func_00826040();
     D_0084E2A0.buf = func_00826080();
     switch (mode) {
-    case 0:
-        func_006CCD20();
-        break;
     case 1:
         func_006CCDA0(D_00476DD0);
+        break;
+    case 0:
+        func_006CCD20();
         break;
     }
 }
@@ -949,26 +949,31 @@ void func_001B27B0(s32 x, s32 line, const char *fmt, ...);
 void func_0064C130(u8 *m, s32 from);
 void func_00822090(u8 a, u8 *p);
 void func_0064E590(u8 a, u8 b, u8 c);
-void func_00821FE0(u8 *m, u8 from);
+void func_00821FE0(u8 *m, s32 from);
 void func_00821B10(s32 player, s32 room, s32 gone);
 void func_0064FCB0(u8 n, u8 *m, s32 a);
 void func_00609590(s32 n, u8 *m, s32 a);
 void func_006531C0(u8 *m, s32 a);
 
 /* A message of kind n received (m[2]: who from). */
-#ifdef NON_MATCHING   /* first draft */
 void func_00820AC0(s32 n, u8 *m) {
-    u8 from;
-    u8 bit;
+    s32 from;
+    s32 bit;
 
     if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
         func_001B27B0(n % 4 * 6 + 0xD, n / 4 + 7, D_0083B0C0, n);
     }
-    if (n < 0 || (u32)n >= 10) {
+    if (n < 0) {
         return;
     }
     from = m[2];
     switch (n) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        break;
     case 5:
         if (D_0048BF60.unkA6 == 0 && from != D_0048BF60.unk1D) {
             func_0064C130(m, from);
@@ -1008,10 +1013,14 @@ void func_00820AC0(s32 n, u8 *m) {
                 }
                 break;
             }
-        } else if (m[0] == 4) {
-            bit = 1 << m[4];
-            if (!(D_0048BF60.unkB6 & bit)) {
-                D_0048BF60.unkB6 |= bit;
+        } else {
+            switch (m[0]) {
+            case 4:
+                bit = 1 << m[4];
+                if (!(D_0048BF60.unkB6 & bit)) {
+                    D_0048BF60.unkB6 |= bit;
+                }
+                break;
             }
         }
         break;
@@ -1047,7 +1056,7 @@ void func_00820AC0(s32 n, u8 *m) {
         }
         break;
     case 8:
-        if (from & 0x80) {
+        if ((u8)from & 0x80) {
             func_0064FCB0(n, m, 0);
         } else if (D_0048BF60.unkA6 == 0) {
             func_00609590(n, m, 0);
@@ -1060,7 +1069,6 @@ void func_00820AC0(s32 n, u8 *m) {
         break;
     }
 }
-#endif
 
 /* Another kind of message n received. */
 extern char D_0083B118[];

@@ -600,7 +600,7 @@ s32 func_001A7A20(SdrSlot *s) {
         return func_001A78D0(cmd, 2);
     default:
         printf(D_00224190);
-        return -1;
+        break;
     }
 }
 #endif

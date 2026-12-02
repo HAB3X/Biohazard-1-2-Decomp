@@ -305,8 +305,8 @@ void func_00688C40(void) {
         case 0x59:
             has |= 2;
             break;
-        case 2:
         case 3:
+        case 2:
             has |= 4;
             break;
         default:
@@ -338,7 +338,6 @@ void func_00688C40(void) {
 extern u8 D_006FB4E0[][8][5];
 extern u8 D_006FB508[][5];
 
-#ifdef NON_MATCHING   /* first draft */
 void func_006895F0(Thing *t) {
     u8 row = D_0071A030[t->set].unk42;
     s16 i;
@@ -353,8 +352,8 @@ void func_006895F0(Thing *t) {
     case 1:
         if (D_006FB508[row][0] == 4) {
             t->unkBA4 = 2;
-            for (i = 0, j = 1; i < 4; i++, j++) {
-                t->unkBB6[i] = D_006FB4E0[1][row][j];
+            for (i = 1, j = 0; i < 5; i++, j++) {
+                t->unkBB6[j] = D_006FB4E0[1][row][i];
             }
         } else {
             for (i = 0; i < 4; i++) {
@@ -369,7 +368,6 @@ void func_006895F0(Thing *t) {
         break;
     }
 }
-#endif
 
 extern s32 D_006F6E40[];
 extern s32 D_006F6E60[];

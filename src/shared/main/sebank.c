@@ -169,7 +169,9 @@ s32 func_001ACA30(SeBankLoader *q) {
 s32 func_001A6FB0(s32 port);
 
 // src: PAL-SERVER 0x001A5440 GUESS (confidence: medium)
-void cmdring_push_byte(u8 slot) {
+void cmdring_push_byte(slot)
+    u8 slot;
+{
     func_001A6FB0(slot);
 }
 
@@ -237,15 +239,16 @@ s32 SdrChkSendReq(s32 nowait);
 s32 SdrGetState(u32 cmd, s32 arg);
 
 void func_001ACA80(void);
-#ifdef NON_MATCHING   /* first draft */
 /* Once a frame: work on the bank queue. */
 void func_001ACA80(void) {
     SeBankLoader *q = &D_00295B40;
-    char path[0x40];
-    u8 slot;
+    char path[0x100];
+    s32 slot;
     s32 fid;
 
     switch (q->state) {
+    case 0:
+        break;
     case 1:
         q->cur = func_001ACA30(q);
         if (q->cur < 0) {
@@ -303,7 +306,6 @@ void func_001ACA80(void) {
         break;
     }
 }
-#endif
 
 void ADXM_Lock(void);   /* CRI: hold the disc for us */
 void ADXM_Unlock(void);   /* and let it go */

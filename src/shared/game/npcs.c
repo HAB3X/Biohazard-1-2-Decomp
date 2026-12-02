@@ -342,6 +342,9 @@ s32 func_00651EF0(void) {
             n->visible = 0;
         }
         switch (n->unkBB4) {
+        default:
+            n->update = NULL;
+            break;
         case 0xC:
             n->update = func_00692080;
             break;
@@ -378,9 +381,6 @@ s32 func_00651EF0(void) {
             break;
         case 0xCE:
             n->update = func_0068FB70;
-            break;
-        default:
-            n->update = NULL;
             break;
         }
         n->unkFD0[0] = 0;

@@ -101,7 +101,6 @@ void func_006391E0(DrawObjFull *p) {
 
 /* The others. */
 void func_00639400(DrawObjFull *p);
-#ifdef NON_MATCHING   /* first draft */
 void func_00639400(DrawObjFull *p) {
     if (func_001AF510() == 0) {
         p->unk1E2 = D_00306590.unk1C;
@@ -139,29 +138,34 @@ void func_00639400(DrawObjFull *p) {
         if (p->act[0] == 1 && p->act[1] == 0xD7) {
             p->unkBA4 &= ~1;
         }
-        if (!(p->unkBA4 & 1)) {
-            p->unkBA4 |= 4;
-            return;
-        }
-        p->unkBA4 &= ~1;
-        switch (p->act[0]) {
-        case 4:
-            p->unkBA4 |= 4;
-            return;
-        case 1:
-            if (p->act[1] == 0x60) {
+        if (p->unkBA4 & 1) {
+            p->unkBA4 &= ~1;
+            switch (p->act[0]) {
+            case 4:
                 p->unkBA4 |= 4;
                 return;
+            case 1:
+                if (p->act[1] == 0x60) {
+                    p->unkBA4 |= 4;
+                    return;
+                }
+            case 0:
+            case 2:
+            case 3:
+            case 5:
+            default:
+                p->act[0] = 1;
+                p->act[1] = 0;
+                p->act[2] = 0;
+                p->act[3] = 0;
+                func_00635920(p);
+                return;
+            case 6:
+            case 7:
+                break;
             }
-        default:
-            p->act[0] = 1;
-            p->act[1] = 0;
-            p->act[2] = 0;
-            p->act[3] = 0;
-            func_00635920(p);
-            return;
-        case 6:
-        case 7:
+        } else {
+            p->unkBA4 |= 4;
             return;
         }
     }
@@ -171,7 +175,6 @@ void func_00639400(DrawObjFull *p) {
         p->unkBA4 &= ~0x81;
     }
 }
-#endif
 
 /* A player's state when a room starts. */
 void func_00639650(DrawObjFull *p);
@@ -446,12 +449,12 @@ void func_00638850(void) {
                     break;
                 case 2:
                     switch (p->unk520) {
+                    default:
+                        func_0062F9B0(p, 1);
+                        break;
                     case 0x2011:
                     case 0x2014:
                         func_0062F930(p, 1);
-                        break;
-                    default:
-                        func_0062F9B0(p, 1);
                         break;
                     }
                     break;

@@ -49,6 +49,7 @@ func_00577730  # try.py: 1 of 30 instructions differ
 func_00578B30  # try.py: 154 of 18 instructions differ (158 here)
 func_00579A40  # try.py: 6 of 34 instructions differ
 func_005813A0  # try.py: 16 of 62 instructions differ (64 here)
+func_005838F0  # try.py: 98 of 115 instructions differ (119 here)
 func_00584910  # try.py: 22 of 27 instructions differ (38 here)
 func_00585EF0  # try.py: 109 of 2 instructions differ (109 here)
 func_00588A80  # try.py: 118 of 123 instructions differ (105 here)
@@ -107,6 +108,8 @@ func_005BB580  # try.py: 1 of 6 instructions differ
 func_005BB880  # try.py: 345 of 368 instructions differ (237 here)
 func_005BBF30  # try.py: 8 of 22 instructions differ (17 here)
 func_005BCEA0  # try.py: 156 of 243 instructions differ (245 here)
+func_005BF080  # try.py: 70 of 103 instructions differ (96 here)
+func_005BF590  # try.py: 59 of 75 instructions differ (83 here)
 func_005C05B0  # try.py: 2 of 38 instructions differ
 func_005C0F30  # try.py: 60 of 83 instructions differ (75 here)
 func_005C1240  # try.py: 1 of 12 instructions differ

@@ -42,7 +42,7 @@ s32 func_0034B410(RoomEvent *e, u8 cond) {
         if (D_0048BBE0[e->arg[0]] == D_0048BF60.unk1D + 1) {
             return 1;
         }
-        return 0;
+        break;
     case 3:
         if (BIT(D_0048AD90, e->arg[0])) {
             return 1;
@@ -173,7 +173,6 @@ s32 func_0034BAC0(void) {
 
 /* Logs event id now. */
 void func_0034B720(u16 id);
-#ifdef NON_MATCHING   /* first draft */
 void func_0034B720(u16 id) {
     RecordNode *n;
     u32 t;
@@ -181,25 +180,25 @@ void func_0034B720(u16 id) {
     for (;;) {
         if (!((D_0023BD30 != 0) ^ 1)) {
             n = func_0034B950();
-            if (n != NULL) {
-                n->used = 1;
-                n->time = D_0048BF60.unk18;
-                t = n->time;
-                if (t > 0xA4C478) {
-                    t = 0xA4C478;
-                }
-                n->time = t;
-                n->id = id;
-                n->level = 9;
+            if (n == NULL) {
+                return;
             }
-            break;
+            n->used = 1;
+            n->time = D_0048BF60.unk18;
+            t = n->time;
+            if (t > 0xA4C478) {
+                t = 0xA4C478;
+            }
+            n->time = t;
+            n->id = id;
+            n->level = 9;
+            return;
         }
         if (D_0023BD2C >= 9 || func_0034BAC0() == 0) {
             return;
         }
     }
 }
-#endif
 
 extern u32 D_00389698[];        /* events done */
 extern s32 D_003896A0[];        /* [0]: points */

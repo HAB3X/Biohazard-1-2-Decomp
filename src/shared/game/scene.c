@@ -398,7 +398,6 @@ extern HitPush D_00724230[];    /* per hit entry: a push this frame (x, z) */
 
 /* o's hit shape (hit entry i): its shadow def's point(s), moved by the entry's push. */
 void func_006BCCC0(DrawObjFull *o, HitShape *w, s16 i);
-#ifdef NON_MATCHING   /* kind 1: the original loads the push again for b (ours reuses it) */
 void func_006BCCC0(DrawObjFull *o, HitShape *w, s16 i) {
     ShadowDef *d = (ShadowDef *)o->unk1A8;
 
@@ -420,8 +419,8 @@ void func_006BCCC0(DrawObjFull *o, HitShape *w, s16 i) {
         func_006BCAA0(o, w->b, d->b2, d->b3, d->v2, d->v3);
         w->a[0] += D_00724230[i].x;
         w->a[2] += D_00724230[i].z;
-        w->b[0] += D_00724230[i].x;
-        w->b[2] += D_00724230[i].z;
+        w->b[0] += D_00724230[(s16)i].x;
+        w->b[2] += D_00724230[(s16)i].z;
         func_00340560((Vec3 *)w->d, (Vec3 *)w->b, (Vec3 *)w->a);
         w->c[0] = 0.5f * (w->a[0] + w->b[0]);
         w->c[1] = 0.5f * (w->a[1] + w->b[1]);
@@ -430,7 +429,6 @@ void func_006BCCC0(DrawObjFull *o, HitShape *w, s16 i) {
         w->bound = w->r + flvecCalcDistance(w->a, w->c);
     }
 }
-#endif
 
 /* The things held to be hit this frame. */
 typedef struct {
@@ -639,7 +637,7 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
                 func_006BDCC0(rs, l, &d.x, push);
                 return 1;
             }
-            return 0;
+            break;
         case 2:
             func_006BDD20(la, a->a, a->b, &da.x, b->b, &q.x);
             func_00340560(&c, (Vec3 *)b->b, &q);
@@ -712,7 +710,7 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
                 func_006BDCC0(rs, l, &d.x, push);
                 return 1;
             }
-            return 0;
+            break;
         case 2:
             func_006BDD20(la, a->a, a->b, &da.x, b->b, &q.x);
             func_00340560(&c, (Vec3 *)b->b, &q);

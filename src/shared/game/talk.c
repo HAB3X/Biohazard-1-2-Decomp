@@ -171,9 +171,14 @@ extern u8 D_00719EF4[];         /* per character: its speech slot */
 
 /* Talk entry i of character who (8: the room's own, slot 4), from the room's speech data. */
 TalkEntry *func_00685190(s32 who, s32 i, s32 alt);
-#ifdef NON_MATCHING   /* the slot-4 return's last addu sits in its b's delay slot in the original */
+/* Read through a call so the value is added last. */
+static inline s32 S32Val(s32 v) {
+    return v;
+}
+
 TalkEntry *func_00685190(s32 who, s32 i, s32 alt) {
     s32 *tbl;
+    TalkEntry *r;
 
     if (who == 8) {
         if (alt != 0) {
@@ -182,30 +187,29 @@ TalkEntry *func_00685190(s32 who, s32 i, s32 alt) {
             tbl = D_00719EB8[4];
         }
         if (tbl == NULL) {
-            return NULL;
+            r = NULL;
+        } else if ((who = tbl[i]) == 0) {
+            r = NULL;
+        } else {
+            r = (TalkEntry *)((s32)D_00306590.speech + 0x50000 + who);
         }
-        who = tbl[i];
-        if (who == 0) {
-            return NULL;
-        }
-        return (TalkEntry *)((s32)D_00306590.speech + 0x50000 + who);
-    }
-    who = D_00719EF4[who];
-    if (alt != 0) {
-        tbl = D_00719ECC[who];
     } else {
-        tbl = D_00719EB8[who];
+        who = D_00719EF4[who];
+        if (alt != 0) {
+            tbl = D_00719ECC[who];
+        } else {
+            tbl = D_00719EB8[who];
+        }
+        if (tbl == NULL) {
+            r = NULL;
+        } else if ((i = tbl[i]) == 0) {
+            r = NULL;
+        } else {
+            r = (TalkEntry *)((s32)D_00306590.speech + 0x6000 + who * 0x12800 + S32Val(i));
+        }
     }
-    if (tbl == NULL) {
-        return NULL;
-    }
-    i = tbl[i];
-    if (i == 0) {
-        return NULL;
-    }
-    return (TalkEntry *)(D_00306590.speech + 0x6000 + who * 0x12800 + i);
+    return r;
 }
-#endif
 s8 func_005C6480(u8 *cond, DrawObjFull *p);
 
 /* Whether talk entry e may be said by p: its conditions (anded or ored as e->ops say), not
