@@ -116,20 +116,24 @@ extern MotionSet D_004B7BA0;
 /* The player motion file: the player's groups at 8, the shared ones at 0xA8. */
 void decode_dual_roster_grids20(s32 *file, s32 size, u8 mode);
 void func_001D4C40(void);
-#ifdef NON_MATCHING   /* first draft (callers depend on func_001D4880's registers) */
 // src: PAL-SERVER 0x001D0A50 GUESS (confidence: high)
+#pragma push
+#pragma opt_propagation off
 void decode_dual_roster_grids20(s32 *file, s32 size, u8 mode) {
     s32 count = file[0];
     s32 per = file[1];
+    MotionSet *g;
 
-    D_004B9AF0.count = count & 0xFFFF;
-    D_004B9AF0.per = per & 0xFFFF;
-    func_001D4880((u8 *)file, &D_004B9AF0, (MotionGroup *)(file + 2), size, mode);
-    D_004B7BA0.count = count & 0xFFFF;
-    D_004B7BA0.per = per & 0xFFFF;
-    func_001D4880((u8 *)file, &D_004B7BA0, (MotionGroup *)((u8 *)file + 0xA8), size, mode);
+    g = &D_004B9AF0;
+    g->count = (u16)count;
+    g->per = (u16)per;
+    func_001D4880((u8 *)file, g, (MotionGroup *)(file + 2), size, mode);
+    g = &D_004B7BA0;
+    g->count = (u16)count;
+    g->per = (u16)per;
+    func_001D4880((u8 *)file, g, (MotionGroup *)((u8 *)file + 0xA8), size, mode);
 }
-#endif
+#pragma pop
 
 extern char D_00238350[];   /* "data\\rom\\motion\\player\\pc_000.bin" */
 void func_001B0E90(void);

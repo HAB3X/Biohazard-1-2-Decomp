@@ -35,9 +35,10 @@ void func_001D4E00(u8 kind);
 void func_001A9A10(s32 slot, DrawObjFull *obj);
 
 void func_005BB4B0(s32 slot, DrawObjFull *obj, s32 tex);
-#ifdef NON_MATCHING   /* first draft: the model's buf is a separate symbol in the original */
+typedef struct { u8 *buf; u8 pad[0x1468 - 4]; } SlotBufView;
+extern SlotBufView D_0047FCD8[];    /* D_0047F4D0[].buf (0x808) */
 void func_005BB4B0(s32 slot, DrawObjFull *obj, s32 tex) {
-    u8 **buf = &D_0047F4D0[slot].buf;
+    u8 **buf = &D_0047FCD8[slot].buf;
 
     if (*buf != NULL) {
         func_001B0450(&D_0047F4D0[slot]);
@@ -51,7 +52,6 @@ void func_005BB4B0(s32 slot, DrawObjFull *obj, s32 tex) {
     obj->visible = 0;
     *buf = NULL;
 }
-#endif
 
 void func_005BB580(s32 kind) {
     func_001B0C60(D_004A8180[kind]);
@@ -314,13 +314,13 @@ void func_00638C00(DrawObjFull *obj, u8 kind) {
 #endif
 
 /* The condition from the health percentage (D_006E6EE0: the two thresholds) and the status. */
-extern f32 D_006E6EE0[2];
+extern f32 D_006E6EE0[];
 
-#ifdef NON_MATCHING   /* first draft */
 s32 func_0062E0F0(DrawObjFull *obj) {
     u8 i;
+    f32 r;
 
-    if (obj->type >= 2) {
+    if (obj->type > 1) {
         return 0;
     }
     if (obj->unkBA0 & 8) {
@@ -331,8 +331,9 @@ s32 func_0062E0F0(DrawObjFull *obj) {
         obj->unkB9B = 2;
         return 0;
     }
+    r = 100.0f * obj->unk544 / obj->unk546;
     for (i = 0; i < 2; i++) {
-        if (!(100.0f * obj->unk544 / obj->unk546 < D_006E6EE0[i])) {
+        if (!(r < D_006E6EE0[i])) {
             obj->unkB9B = i;
             return 0;
         }
@@ -340,7 +341,6 @@ s32 func_0062E0F0(DrawObjFull *obj) {
     obj->unkB9B = 2;
     return 0;
 }
-#endif
 
 /* The character's unk199 (players: by character, partners 10; type 1: 30; type 2: per slot,
    offline or online table). */
@@ -386,17 +386,24 @@ void func_005BB710(s32 slot, DrawObjFull *obj) {
     s32 o = slot * 2;
     u8 *high;
     u8 *kind;
+    s32 t;
 
     if (D_0070E4D4[o] != 0xFF) {
         high = &(o + base)[5];
-        if (*high == 0xFF) {
+        if (*high != 0xFF) {
+            if (*high == 1) {
+                t = 0x1100;
+            } else {
+                t = 0x1000;
+            }
+            func_005BB4B0(slot, obj, t);
+            kind = &(o + base)[4];
+            func_005BB580(*kind);
+            *kind = 0xFF;
+            *high = 0xFF;
+        } else {
             return;
         }
-        func_005BB4B0(slot, obj, *high == 1 ? 0x1100 : 0x1000);
-        kind = &(o + base)[4];
-        func_005BB580(*kind);
-        *kind = 0xFF;
-        *high = 0xFF;
     }
 }
 #endif

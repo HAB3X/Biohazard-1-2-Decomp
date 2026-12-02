@@ -363,15 +363,15 @@ void func_005A5380(IkChain *ik, u8 *bone, f32 *parent) {
     *dy = ik->tgt[1] - m1F0[13];
     *dz = ik->tgt[2] - m1F0[14];
     switch (ik->mode) {
-    case 0:
-        break;
-    case 1:
-        flvecApplyMat33(u, ik->up, parent);
-        break;
     case 2:
         u[0] = ik->up[0] - m1F0[12];
         u[1] = ik->up[1] - m1F0[13];
         u[2] = ik->up[2] - m1F0[14];
+        break;
+    case 1:
+        flvecApplyMat33(u, ik->up, parent);
+        break;
+    case 0:
         break;
     }
     func_00190F50(m1F0, d, u);

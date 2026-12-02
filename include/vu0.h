@@ -52,6 +52,6 @@ f32 flvecCalcDistance(const f32 *a, const f32 *b);
 f32 flvecInnerProduct(const f32 *a, const f32 *b);
 void flvecOuterProduct(f32 *out, const f32 *a, const f32 *b);
 /* SUBMAIN.BIN: out = v * s */
-void func_003405D0(f32 s, f32 *out, const f32 *v);
+void func_003405D0(f32 *out, const f32 *v, f32 s);
 
 #endif

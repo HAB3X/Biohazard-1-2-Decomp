@@ -145,14 +145,14 @@ void func_005C15E0(DrawObjFull *p) {
             k = p->unkC88[i];
             if (k != 0) {
                 switch (D_003967D0[k].unk6) {
-                case 0x12C:
-                    c[1 + n1++] = k;
+                case 0x12E:
+                    c[19 + n3++] = k;
                     break;
                 case 0x12D:
                     c[10 + n2++] = k;
                     break;
-                case 0x12E:
-                    c[19 + n3++] = k;
+                case 0x12C:
+                    c[1 + n1++] = k;
                     break;
                 default:
                     c[0x1C] = k;

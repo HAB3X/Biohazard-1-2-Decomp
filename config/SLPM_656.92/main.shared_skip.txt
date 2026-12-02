@@ -18,6 +18,8 @@ CFT_GetMaxAlpha  # link: uses a discarded function
 CFT_GetVersionStr  # link: undefined reference to `cft_max_alpha'
 CFT_Init  # link: uses a discarded function
 CFT_SetMaxAlpha  # link: uses a discarded function
+Card_GetDirEntry  # try.py: 1 of 59 instructions differ
+Card_GetInfo  # try.py: 9 of 128 instructions differ
 CngNet_MSG_Read  # try.py: 1 of 30 instructions differ
 CpInetDhcpTimer  # link: undefined reference to `Ave_DhcpTimer'
 CpInetNdgCleanup  # link: undefined reference to `Ave_NdgDisp'
@@ -86,6 +88,7 @@ flPS2ReleaseSystemMemory  # link: uses a discarded function
 flPS2RetouchMaterialTexData  # bytes: links, but differs
 flmatMakeViewport  # link: undefined reference to `D_00277220'
 func_00128400  # link: undefined reference to `D_001EF7C0'
+func_00189790  # link: undefined reference to `U32Val'
 func_0018F0E0  # link: undefined reference to `D_00277220'
 func_0018F2B0  # link: uses a discarded function
 func_00191B50  # link: undefined reference to `atan2f'
@@ -202,6 +205,7 @@ load_asset_with_callback  # link: undefined reference to `func_0065A370'
 load_character_stat_table  # link: undefined reference to `D_004BEEF0'
 load_model_archive  # bytes: links, but differs
 load_model_records_single  # bytes: links, but differs
+load_room_object_table  # link: undefined reference to `D_004BEEF0'
 localeconv  # link: uses a discarded function
 log  # link: multiple definition of `log'; build/SLPM_656.92/main/c/src_shared_main_lib_syphon_lib_libgcc_libgcc_
 m2v_GetErrInf  # link: uses a discarded function

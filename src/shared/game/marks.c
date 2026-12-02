@@ -268,15 +268,14 @@ void func_0064E9F0(void) {
 }
 #pragma pop
 
-extern u8 D_0048BFF8[4];        /* our effects as last seen */
-extern u8 D_0048BFFC[4];
+extern u8 D_0048BFF8[];        /* our effects as last seen */
+extern u8 D_0048BFFC[];
 extern DrawObjFull D_00476DD0[];
 void func_0064C620(DrawObjFull *p, s32 what);
 void memcpy(void *dst, const void *src, s32 n);
 
 /* Once a frame: tells (func_0064C620) when our character's effects change. */
 void func_0064FE20(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_0064FE20(void) {
     DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
     u8 *a;
@@ -286,7 +285,7 @@ void func_0064FE20(void) {
     if (p->active == 0) {
         return;
     }
-    for (i = 0, a = p->unkC84, b = D_0048BFF8; i < 4; i++, a++, b++) {
+    for (a = p->unkC84, b = D_0048BFF8, i = 0; i < 4; i++, a++, b++) {
         if (*a != *b) {
             if (FIELD(&D_0048BF60, u8, 0xA0) == 0) {
                 func_0064C620(p, 0xC);
@@ -296,7 +295,7 @@ void func_0064FE20(void) {
         }
     }
     if (p->unkB98 == 6) {
-        for (i = 0, a = &p->unkC88[1], b = D_0048BFFC; i < 4; i++, a++, b++) {
+        for (b = D_0048BFFC, a = &p->unkC88[1], i = 0; i < 4; i++, a++, b++) {
             if (*a != *b) {
                 if (FIELD(&D_0048BF60, u8, 0xA0) == 0) {
                     func_0064C620(p, 0xF);
@@ -308,7 +307,6 @@ void func_0064FE20(void) {
     }
     FIELD(&D_0048BF60, u8, 0xA0) = 0;
 }
-#endif
 
 s32 func_001AF0A0(void);
 void func_0064FDD0(u8 player);

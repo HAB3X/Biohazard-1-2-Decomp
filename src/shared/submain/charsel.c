@@ -41,8 +41,8 @@ u8 func_0034D610(u8 n);
 #ifdef NON_MATCHING   /* first draft */
 /* How much of save file n's item list is found, in percent. */
 u8 func_0034D610(u8 n) {
-    s32 found;
     s32 i;
+    s32 found;
     s32 total;
     s32 pct;
 
@@ -52,15 +52,15 @@ u8 func_0034D610(u8 n) {
     }
     found = 0;
     for (i = 0; i < D_00301D60[n + 0x69C]; i++) {
-        if (((s32 *)(D_00301D60 + n * 8 + 0x51C))[i >> 5] & (1 << (i & 0x1F))) {
+        if ((1 << (i & 0x1F)) & ((s32 *)(D_00301D60 + n * 8 + 0x51C))[i >> 5]) {
             found = (u8)(found + 1);
         }
     }
     pct = (u8)(((u8)found * 100) / total);
     if (pct < 0) {
-        pct = 0;
+        return 0;
     } else if (pct > 100) {
-        pct = 100;
+        return 100;
     }
     return pct;
 }

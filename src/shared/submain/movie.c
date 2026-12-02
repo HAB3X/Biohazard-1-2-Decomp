@@ -552,7 +552,6 @@ s32 func_00349AF0(void) {
 /* Play the movies of the messages being shown ("<text>_<text>_<speaker>"; kind 0x63: the
    continue movie); none found stops the player. */
 void func_00349B40(void);
-#ifdef NON_MATCHING   /* first draft: the message bytes' loads and the counters' registers */
 void func_00349B40(void) {
     s32 skip;
     s32 i;
@@ -584,22 +583,22 @@ void func_00349B40(void) {
     n = 0;
     if (D_00306590.unk0 != 0) {
         for (i = 0; i < D_0048BF60.unk3B; i++) {
-            a = D_0048BF60.msgs[i][0];
             t = D_0048BF60.msgs[i][1];
             c = D_0048BF60.msgs[i][2];
+            a = D_0048BF60.msgs[i][0];
             if (a == 0x63) {
                 if (func_00349AF0() == 0) {
                     continue;
                 }
-                n++;
             } else {
                 sprintf((char *)D_0035D350, D_0035BA60, a, t, c);
-                D_0023A148 = fid = func_003418C0((char *)D_0035D350);
-                if (fid != -1) {
-                    mwPlyEntryAfs(D_0023BC70->ply, 2, fid);
-                    n++;
+                if ((fid = func_003418C0((char *)D_0035D350)) == -1) {
+                    continue;
                 }
+                D_0023A148 = fid;
+                mwPlyEntryAfs(D_0023BC70->ply, 2, fid);
             }
+            n++;
         }
         if (n == 0) {
             func_00349E20();
@@ -612,7 +611,6 @@ void func_00349B40(void) {
     D_0023BC70->unk91 = 0;
     func_001AE8E0(0);
 }
-#endif
 
 /* Stops the movie (it ends at its end). */
 void func_00349DE0(void) {

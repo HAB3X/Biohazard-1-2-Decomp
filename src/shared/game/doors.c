@@ -88,11 +88,10 @@ void func_0067ACB0(void) {
     D_0023BF44 = 0;
 }
 
-RoomObj *func_0067AD30(s8 a, s8 b, s16 type);
-#ifdef NON_MATCHING   /* first draft */
-RoomObj *func_0067AD30(s8 a, s8 b, s16 type) {
+RoomObj *func_0067AD30();
+RoomObj *func_0067AD30(a, b, type) s8 a; s8 b; s16 type; {
+    s32 i;
     RoomObj *o;
-    s8 i;
 
     if (D_0023BF54 >= 0x1F) {
         return NULL;
@@ -110,15 +109,15 @@ RoomObj *func_0067AD30(s8 a, s8 b, s16 type) {
             return o;
         }
     }
-    return NULL;
+    /* no return value here in the original */
 }
-#endif
 
 RoomObj *func_0067AE00(RoomObjSpot *s);
-#ifdef NON_MATCHING   /* first draft */
+#pragma push
+#pragma optimization_level 4
 RoomObj *func_0067AE00(RoomObjSpot *s) {
-    RoomObj *o;
     u16 type;
+    RoomObj *o;
 
     if (s->flags & 4) {
         type = 0x1F;
@@ -129,8 +128,8 @@ RoomObj *func_0067AE00(RoomObjSpot *s) {
     if (o == NULL) {
         return NULL;
     }
-    o->unk18 = o->unk16 = s->c;
-    o->unk19 = o->unk17 = s->d;
+    o->unk16 = o->unk18 = s->c;
+    o->unk17 = o->unk19 = s->d;
     o->unk14 = s->e & 3;
     o->unk1A = s->f & 0xF;
     o->flags = s->flags | 1;
@@ -146,7 +145,7 @@ RoomObj *func_0067AE00(RoomObjSpot *s) {
     o->unk22 = D_00716000[type].unk4;
     return o;
 }
-#endif
+#pragma pop
 
 extern char D_0070BE60[];   /* "%s/r%03d.sto" */
 extern char D_0070BE70[];   /* "data/rom/scene/obj_set" */
@@ -164,15 +163,14 @@ void func_0067B310(void);
 void func_0067B310(void) {
     char name[0x40];
     s32 *buf = (s32 *)D_00306590.unk4C;
-    RoomObjSpot *spot;
     s32 size;
     s32 n;
     s32 i;
+    RoomObjSpot *spot;
 
     if (D_00306590.unk17 == 0) {
         sprintf(name, D_0070BE60, D_0070BE70, D_00306590.unk1A);
-        size = file_size_query(name);
-        if (size == 0) {
+        if ((size = file_size_query(name)) == 0) {
             return;
         }
         if (func_0018D2A0(name, buf, size) == 0) {
@@ -187,11 +185,12 @@ void func_0067B310(void) {
     n = buf[1];
     spot = (RoomObjSpot *)(buf + 2);
     if (buf[0] == 2) {
-        if (n == 0) {
+        if (n != 0) {
+            for (i = 0; i < n; i++, spot++) {
+                func_0067AE00(spot);
+            }
+        } else {
             return;
-        }
-        for (i = 0; i < n; i++, spot++) {
-            func_0067AE00(spot);
         }
     }
 }
@@ -199,38 +198,39 @@ void func_0067B310(void) {
 
 /* Types: {?, n, offset of n types, offset of n s16}. */
 void func_0067B420(u16 room);
-#ifdef NON_MATCHING   /* first draft */
 void func_0067B420(u16 room) {
     char name[0x40];
-    s32 *buf = (s32 *)D_00306590.unk4C;
     s32 size;
     s32 n;
+    s32 *p = (s32 *)D_00306590.unk4C;
+    s32 off;
+    s32 *buf;
 
     if (D_00306590.unk17 == 0) {
         sprintf(name, D_0070BEA0, room);
-        size = file_size_query(name);
-        if (size == 0) {
+        if ((size = file_size_query(name)) == 0) {
             return;
         }
-        if (func_0018D2A0(name, buf, size) == 0) {
+        if (func_0018D2A0(name, p, size) == 0) {
             return;
         }
     } else {
         sprintf(name, D_0070BEC8, room);
-        if (func_001A96E0(name, buf) == 0) {
+        if (func_001A96E0(name, p) == 0) {
             return;
         }
     }
-    n = buf[1];
+    buf = p;
+    n = p[1];
     D_0023BF68 = n;
-    if (buf[2] != 0) {
-        memcpy(D_00716000, (u8 *)buf + buf[2], n * 8);
+    p += 2;
+    if ((off = *p++) != 0) {
+        memcpy(D_00716000, (u8 *)buf + off, n * 8);
     }
-    if (buf[3] != 0) {
-        memcpy(D_00715FC0, (u8 *)buf + buf[3], n * 2);
+    if ((off = *p++) != 0) {
+        memcpy(D_00715FC0, (u8 *)buf + off, n * 2);
     }
 }
-#endif
 
 extern s8 D_0023BF50;           /* objects are on */
 extern s8 D_0023BF4C;           /* objects placed */
@@ -419,24 +419,28 @@ void func_0067D7C0(s8 now, s8 prev) {
     }
     if (now >= 0) {
         o = &D_00395720[now & 0x1F];
-        if (o != NULL) {
-            if (o->active == 0) {
-                return;
-            }
+        if (o == NULL) {
+            return;
+        }
+        if (o->active != 0) {
             if (o->unk1B < D_00716000[o->type].unk1) {
                 o->unk1B++;
             }
+        } else {
+            return;
         }
     }
     if (prev >= 0) {
         o = &D_00395720[prev & 0x1F];
-        if (o != NULL) {
-            if (o->active == 0) {
-                return;
-            }
+        if (o == NULL) {
+            return;
+        }
+        if (o->active != 0) {
             if (o->unk1B > 0) {
                 o->unk1B--;
             }
+        } else {
+            return;
         }
     }
 }

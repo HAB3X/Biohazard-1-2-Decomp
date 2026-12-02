@@ -116,50 +116,48 @@ typedef struct {
 } RoomFx;               /* 0x8 */
 
 extern RoomFx D_00363910[];
-extern s32 D_0036399C;
+extern s32 D_0036399C[];
 extern u8 D_00389750[];
 extern u8 D_004BEEF0[][0x4C];
 Obj250L *func_00620BE0(Obj250L *at, void *update, u8 list, s8 where);
 void func_00547530(Obj250L *p);
-void func_003419F0(s32 a, void *update);
+void func_003419F0(s32 a);
 s32 rescache_lookup_current(s32 id);
 
 void func_00546EB0(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_00546EB0(void) {
+    s32 i;
     RoomFx *f;
     Obj250L *p;
-    s32 i;
     s32 done = 0;
     u16 tex;
+    u8 *e;
 
-    for (i = 0, f = D_00363910; i < D_0036399C; i++, f++) {
+    for (i = 0, f = D_00363910; i < D_0036399C[0]; i++, f++) {
         if (f->kind == 0xFF) {
             continue;
         }
         if (f->kind & 0x80) {
-            p = func_00620BE0(NULL, func_00547530, 0, 1);
-            if (p != NULL) {
+            if ((p = func_00620BE0(NULL, func_00547530, 0, 1)) != NULL) {
                 u8 *q = (u8 *)p;
 
                 q[0x13B] = f->kind & 0x7F;
-                q[0x13D] = f->unk1;
-                q[0x13F] = f->unk1;
+                q[0x13F] = q[0x13D] = f->unk1;
                 q[0x13E] = f->unk2;
                 q[0x13C] = f->unk3;
                 p->unk10 = f->unk4;
             }
         } else {
-            func_003419F0(1, func_00547530);
+            func_003419F0(1);
             if (done == 0) {
                 tex = *(u16 *)(D_00389750 + 0x502C + f->kind * 2);
-                *(s32 *)(D_004BEEF0[tex] + 0x44) = rescache_lookup_current(0xFF0);
+                e = D_004BEEF0[tex];
+                *(s32 *)(e + 0x44) = rescache_lookup_current(0xFF0);
                 done++;
             }
         }
     }
 }
-#endif
 
 typedef struct {
     u8 unk0[2];
@@ -318,9 +316,13 @@ void flmatSetTrans(f32 x, f32 y, f32 z, f32 *m);
 void flmatGetTrans(f32 *out, const f32 *m);
 
 void func_005470B0(Obj250L *p0);
-#ifdef NON_MATCHING   /* operand order in the group walk; the w copy and delay store through address registers */
+/* i read through this goes second in first + i (as in the original). */
+static inline s32 S32Val(s32 v) { return v; }
+#pragma push
+#pragma optimization_level 4
 void func_005470B0(Obj250L *p0) {
     LightFx *p = (LightFx *)p0;
+    s32 *dl;
     s32 i;
     LightDef *d = p->def;
     RoomLight *l;
@@ -384,7 +386,7 @@ void func_005470B0(Obj250L *p0) {
     }
     if (p->group != 0) {
         for (i = 0; i < d->groups[p->group - 1].n; i++) {
-            e = &d->parts[d->groups[p->group - 1].first + i];
+            e = &d->parts[d->groups[p->group - 1].first + S32Val(i)];
             func_0055FBF0(p, d, e->c, e->b, e->a);
         }
     }
@@ -413,8 +415,8 @@ void func_005470B0(Obj250L *p0) {
         flmatSetTrans(D_00306338[0], D_00306338[1], D_00306338[2], (f32 *)&p->own);
     }
     if (p->blink != 0) {
-        if (p->delay != 0) {
-            p->delay--;
+        if (*(dl = &p->delay) != 0) {
+            (*dl)--;
             goto end;
         }
         if (p->timer <= 0) {
@@ -439,14 +441,16 @@ void func_005470B0(Obj250L *p0) {
         if (p->mtx != NULL) {
             flmatCopy((f32 *)&m, (f32 *)p->mtx);
             func_0018FA40(p->pos[0], p->pos[1], p->pos[2], (f32 *)&m);
-            *(LightVec *)w = *(LightVec *)m.m[3];
+            w[0] = m.m[3][0];
+            w[1] = m.m[3][1];
+            w[2] = m.m[3][2];
         } else {
             w[0] = p->pos[0];
             w[1] = p->pos[1];
             w[2] = p->pos[2];
         }
         f = func_005906C0(l->range[0], l->range[1], w);
-        if (f == 0.0f) {
+        if (!f) {
             p->visible = 0;
             return;
         }
@@ -456,7 +460,7 @@ void func_005470B0(Obj250L *p0) {
 end:
     func_0055FB20(p0);
 }
-#endif
+#pragma pop
 
 
 /* Steps channel ch of light effect p along its n keys from k (func_005607B0 reads the value at

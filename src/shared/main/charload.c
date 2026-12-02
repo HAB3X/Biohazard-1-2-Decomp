@@ -222,10 +222,9 @@ void queue_stream_request_2a00_if_online(u16 room) {
 
 /* The room's object model (objS%02d, textures 0x2A00). */
 void func_001D3D30(u8 room);
-#ifdef NON_MATCHING   /* first draft */
 void func_001D3D30(u8 room) {
     char name[0x100];
-    Slot1468 *m = &D_0039A3D0;
+    Slot1468 *m;
 
     func_001D0440(0x2A00);
     flSetRenderState(0x15, 2);
@@ -236,6 +235,7 @@ void func_001D3D30(u8 room) {
     flSetRenderState(0x62, 1);
     flSetRenderState(0, 0x20);
     flSetRenderState(2, 0);
+    m = &D_0039A3D0;
     m->buf = record_pool_reserve(0x240, 8);
     m->unk818 = NULL;
     if (D_00306590.unk17 == 0) {
@@ -245,7 +245,6 @@ void func_001D3D30(u8 room) {
     sprintf(name, D_00238218, room);
     asset_load_named_or_indexed(name, m, 0x2A00, 0x10003);
 }
-#endif
 
 
 /* The room's geometry: loose files (textures first, buffered 0/1). */

@@ -159,19 +159,20 @@ typedef struct {
 } EffectPart;
 
 extern u8 D_00363950[];
-EffectPart *func_00620610(u8 a);
+EffectPart *func_00620610(void);
 
+/* partIds and parts as one table (the original walks both from one base register). */
+typedef struct { s16 ids[16]; EffectPart *parts[16]; } EffectPartTab;
 /* Starts an effect from its definition: a part for each (made when there is room). */
 void func_00620C50(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask);
-#ifdef NON_MATCHING   /* first draft */
 void func_00620C50(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask) {
+    EffectPartTab *tab = (EffectPartTab *)p->partIds;
     EffectPart *e;
     s32 i;
 
     p->unk0 = 1;
     p->unkC = 0;
-    p->unkE = def->unk12;
-    p->unk240 = def->unk12;
+    p->unk240 = p->unkE = def->unk12;
     p->unk10 = 0;
     p->unk12 = 0;
     p->nparts = 0;
@@ -179,8 +180,7 @@ void func_00620C50(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask) {
     p->unk1F4 = D_00363950;
     p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
     for (i = 0; i < def->nparts; i++, parts++) {
-        e = func_00620610((u8)(u32)p);
-        if (e != NULL) {
+        if ((e = func_00620610()) != NULL) {
             e->owner = p;
             e->unk2 = func_003426E0(parts->unk4);
             e->unk1 = parts->unk5;
@@ -188,35 +188,35 @@ void func_00620C50(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask) {
             if (!(mask & (1 << i))) {
                 e->unk4 |= 0x800;
             }
-            p->partIds[i] = parts->unk6;
+            tab->ids[i] = parts->unk6;
             p->nparts++;
         } else {
-            p->partIds[i] = -1;
+            tab->ids[i] = -1;
         }
-        p->parts[i] = e;
+        tab->parts[i] = e;
     }
 }
-#endif
 
-extern s16 D_003639B0[];
-extern s16 D_00363BB0[];
+extern u8 D_003639B0[];
+extern s8 D_00363BB0[];
 u16 func_001ADEF0(s32 n);
 
 /* Sets an effect's kind and its variant (-1: a random one of the kind's). */
 void func_00621600(Obj250L *p, u16 id, s16 variant);
-#ifdef NON_MATCHING   /* first draft */
 void func_00621600(Obj250L *p, u16 id, s16 variant) {
+    s8 *counts = D_00363BB0;
+    u8 *first = D_003639B0;
+
     p->id = id;
-    p->unk23A = func_003426E0(id);
+    p->unk23A = func_003426E0((s16)id);
     if (variant == -1) {
-        variant = D_00363BB0[(u16)id];
+        variant = counts[id];
         if (variant > 0) {
-            variant = (s16)((func_001ADEF0(1) & 0xFFFF) % variant);
+            variant = (s16)((func_001ADEF0(1) & 0xFFFF) % (s16)(s32)variant);
         }
     }
-    p->unk206 = variant + D_003639B0[(u16)id];
+    p->unk206 = variant + first[id];
 }
-#endif
 
 extern u8 *D_0036396C[];      /* (one pointer; an array so it is not gp-addressed) */
 

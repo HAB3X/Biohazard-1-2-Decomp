@@ -1021,6 +1021,10 @@ void Model_BuildPartPacket(u32 chain, u8 *p, u32 matKind, s32 mat) {
         COLOURS4(p + 0xC0, m + 0x14);
         power = *(s32 *)(m + 0x48);
         switch (power) {
+        default:
+            shift = power - 1;
+            exact = 0;
+            break;
         case 0:
         case 1:
         case 2:
@@ -1054,10 +1058,6 @@ void Model_BuildPartPacket(u32 chain, u8 *p, u32 matKind, s32 mat) {
         case 0x100:
             shift = 8;
             exact = 1;
-            break;
-        default:
-            shift = power - 1;
-            exact = 0;
             break;
         }
         ((s32 *)p)[0x34] = shift;
@@ -1105,7 +1105,8 @@ void Model_BuildPartPacket(u32 chain, u8 *p, u32 matKind, s32 mat) {
 /* A packet group from a converted mesh (MeshOut, chunk.c) in this layout: its number (1-based),
    0 when it couldn't be built. Unless layout bit 2, a copy of the mesh is kept with it. */
 s32 func_00189790(u32 *mesh, u32 layout);
-#ifdef NON_MATCHING   /* first draft: registers and the copy's pointer */
+/* A size read through this loads before the copy's other arguments (as the original does). */
+static inline u32 U32Val(u32 v) { return v; }
 s32 func_00189790(u32 *mesh, u32 layout) {
     u32 i;
     FlPacketGroup *g;
@@ -1131,8 +1132,9 @@ s32 func_00189790(u32 *mesh, u32 layout) {
         p = (u8 *)flPS2GetSystemBuffAdrs(g->copy);
         flMemcpy((s8 *)p, (s8 *)mesh, 0x24);
         p += 0x30;
-        flMemcpy((s8 *)p, (s8 *)mesh[2], mesh[7]);
-        flMemcpy((s8 *)(p + ((mesh[7] + 0xF) & ~0xF)), (s8 *)mesh[4], mesh[6]);
+        flMemcpy((s8 *)p, (s8 *)mesh[2], U32Val(mesh[7]));
+        p += (mesh[7] + 0xF) & ~0xF;
+        flMemcpy((s8 *)p, (s8 *)mesh[4], U32Val(mesh[6]));
     }
     g->drawFlags = D_0023BA90;
     if (flPS2CreateClay(g, mesh) == 0) {
@@ -1141,7 +1143,6 @@ s32 func_00189790(u32 *mesh, u32 layout) {
     }
     return i + 1;
 }
-#endif
 
 extern s32 D_002821A4[];        /* drawing is off */
 extern u32 D_002821A0[];        /* the VU1 program's ... (in doublewords) */

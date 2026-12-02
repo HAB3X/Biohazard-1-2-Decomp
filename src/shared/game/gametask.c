@@ -494,7 +494,7 @@ extern char *D_006DA370[];      /* ... with Kevin */
 extern char D_0070AEA0[];
 extern char D_0070AEC0[];
 extern char D_0070AEE0[];
-void func_001ADA60(s32 n, s32 byId, char *file, s32 ptid);
+void func_001ADA60(s32 n, s32 byId, s32 file, s32 ptid);
 
 /* Kevin (character 1) is playing. */
 s32 func_005D2860(void) {
@@ -517,30 +517,28 @@ s32 func_005D2860(void) {
 }
 
 /* The music for the rooms that start with some (the event's arg is unused). */
-#ifdef NON_MATCHING   /* the constant args' order in the calls */
 void func_005D2920(s16 a) {
     switch (D_00306590.unk1A) {
     case 1:
         if (func_005D2860() == 0) {
-            func_001ADA60(1, 0, D_006DA350[D_00476DD0[D_0048BF60.unk1D].unkB98], 0);
+            func_001ADA60(1, 0, (s32)D_006DA350[D_00476DD0[D_0048BF60.unk1D].unkB98], 0);
         } else {
-            func_001ADA60(1, 0, D_006DA370[D_00476DD0[D_0048BF60.unk1D].unkB98], 0);
+            func_001ADA60(1, 0, (s32)D_006DA370[D_00476DD0[D_0048BF60.unk1D].unkB98], 0);
         }
         break;
     case 2:
         break;
     case 0x1C:
-        func_001ADA60(1, 0, D_0070AEA0, 0);
+        func_001ADA60(1, 0, (s32)D_0070AEA0, 0);
         break;
     case 0x23:
-        func_001ADA60(1, 0, D_0070AEC0, 0);
+        func_001ADA60(1, 0, (s32)D_0070AEC0, 0);
         break;
     case 0x29:
-        func_001ADA60(1, 0, D_0070AEE0, 0);
+        func_001ADA60(1, 0, (s32)D_0070AEE0, 0);
         break;
     }
 }
-#endif
 
 void func_005D2F00(void) {
     s32 i;
@@ -671,28 +669,30 @@ void libsnap_send_op04_create_slot(void);
 void queue_stream_request_2a00_if_online(u16 room);
 void func_001D3D30(u8 room);
 
-#ifdef NON_MATCHING   /* first draft: register allocation and the ids sum's order */
 void func_005BA810(void) {
-    s32 mode = D_0048BF60.unk20[D_0048BF60.unk27];
-    u8 *ids;
     DrawObjFull *obj;
     s32 i;
+    s32 mode = D_0048BF60.unk20[D_0048BF60.unk27];
+    u8 *ids;
 
     if (func_001AF510() == 0) {
-        ids = D_006D8630[mode] + 1;
+        ids = D_006D8630[mode];
+        ids++;
     }
-    for (i = 0, obj = D_00476DD0; i < (s32)D_0023BE14; i++, obj++) {
+    for (obj = D_00476DD0, i = 0; i < (s32)D_0023BE14; i++, obj++) {
         func_005BB5A0(i, obj);
         if (D_00306590.unk17 == 0 && func_00347340(obj, 0, obj->unkB98) != 0) {
             func_00347580(obj, obj->kind);
         }
         if (func_001AF510() == 1) {
             func_001AF500();
+            ids = D_006D8630[mode];
             if (mode == 3) {
-                ids = D_006D8630[mode] + (D_00476DD0[i].unkB98 & 1) * 4 + 1;
+                ids += (D_00476DD0[i].unkB98 & 1) * 4;
             } else {
-                ids = D_006D8630[mode] + i * 4 + 1;
+                ids += i * 4;
             }
+            ids++;
         }
         if (D_002F88D0[0] == 0) {
             obj->unk1E2 = *ids;
@@ -708,7 +708,6 @@ void func_005BA810(void) {
     func_001D3D30(D_00306590.unk1A);
     flCompact();
 }
-#endif
 
 void func_00639100(DrawObjFull *obj);
 
@@ -1190,14 +1189,14 @@ void func_005BDEA0(void);
 #ifdef NON_MATCHING   /* register allocation of the loop pointers (20 differ) */
 void func_005BDEA0(void) {
     MsgSetMove *m;
-    MsgSetMove **pp;
-    u16 t;
-    u16 now;
     s32 i;
     s32 j;
-    s8 *ty;
-    s32 *id;
+    u16 t;
+    MsgSetMove **pp;
     MsgSetMove **row;
+    s8 *ty;
+    u16 now;
+    s32 *id;
 
     for (i = 0; i < D_0035FFD0.unk16; i++) {
         row = D_00360E80[i];

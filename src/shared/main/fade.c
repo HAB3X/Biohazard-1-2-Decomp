@@ -275,8 +275,9 @@ extern Letterbox D_002F8860;
 void func_001BA060(s32 top, s32 bottom);
 
 void func_001B9ED0(Task *t);
-#ifdef NON_MATCHING   /* first draft */
 void func_001B9ED0(Task *t) {
+    s32 a;
+
     if (t->step == 0) {
         t->step++;
         memset(&D_002F8860, 0, sizeof(Letterbox));
@@ -294,21 +295,22 @@ void func_001B9ED0(Task *t) {
             D_002F8860.mode = 0;
             break;
         }
+        a = D_002F8860.timer * 255 / D_002F8860.duration;
         D_002F8860.color &= 0xFFFFFF;
-        D_002F8860.color |= ((D_002F8860.timer * 255 / D_002F8860.duration) & 0xFF) << 24;
+        D_002F8860.color |= (a & 0xFF) << 24;
         D_002F8860.color2 = D_002F8860.color;
         break;
     case 1:
         if (D_002F8860.timer > 0) {
             D_002F8860.timer--;
         }
+        a = (D_002F8860.duration - D_002F8860.timer) * 255 / D_002F8860.duration;
         D_002F8860.color &= 0xFFFFFF;
-        D_002F8860.color |= (((D_002F8860.duration - D_002F8860.timer) * 255 / D_002F8860.duration) & 0xFF) << 24;
+        D_002F8860.color |= (a & 0xFF) << 24;
         D_002F8860.color2 = D_002F8860.color;
         break;
     }
 }
-#endif
 
 #ifdef NON_MATCHING   /* first draft */
 /* Bars of these heights at the top and bottom of the 640x448 screen. */

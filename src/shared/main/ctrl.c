@@ -51,10 +51,9 @@ void func_001A53E0(s32 i, s16 *a, s16 *b, s16 *c) {
     *c = D_0023BAE8[i].z;
 }
 
-#ifdef NON_MATCHING   /* first draft */
 /* An axis past the dead zone, rescaled to reach 127. */
 s16 func_001A1050(f32 scale, s16 v, s16 dead) {
-    s32 sign = 1;
+    s16 sign = 1;
 
     if (v) {
         if (v < 0) {
@@ -67,13 +66,11 @@ s16 func_001A1050(f32 scale, s16 v, s16 dead) {
         if (v) {
             v = (s32)(scale * (v - (dead - 1)));
         }
-        v = v * sign;
+        v *= sign;
     }
     return v;
 }
-#endif
 
-#ifdef NON_MATCHING   /* first draft */
 /* A stick with the player's dead zone applied. */
 void func_001A0F00(s32 player, s32 which, PadStick *out) {
     s16 unused;
@@ -90,12 +87,11 @@ void func_001A0F00(s32 player, s32 which, PadStick *out) {
     d = dead - 1;
     scale = 127.0f / (127.0f - d);
     if (out->mag != 0) {
-        out->mag = (u32)(scale * (out->mag - d));
+        out->mag = (u32)(scale * ((s16)(s32)out->mag - d));
     }
     out->x = func_001A1050(scale, out->x, dead);
     out->y = func_001A1050(scale, out->y, dead);
 }
-#endif
 
 #ifdef NON_MATCHING   /* first draft: the original doesn't share these two helpers the same way */
 static void ctrl_clear(Ctrl *c) {

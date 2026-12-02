@@ -355,20 +355,20 @@ extern DnasData D_00334580;
 extern u8 D_00324580[0x8000];
 extern u8 D_0032C580[0x8000];
 s32 func_743F50(s8 *a, s8 *b, u8 *data, s32 size, s32 bufSize);
-void func_001D9790(s32 a);
+void func_001D9790(void);
 void func_001D9810(s32 a);
 void *memcpy(void *dst, const void *src, u32 n);
 
-#ifdef NON_MATCHING   /* first draft */
 s32 func_001D99C0(void) {
     s32 r;
+    DnasData *f = &D_00334580;
 
     if (DP_end != 0) {
-        return DP_end;
+        return (s8)(s32)DP_end;
     }
     switch (DR_NO_0) {
     case 0:
-        if (D_00334580.size == 0) {
+        if (f->size == 0) {
             DP_end = 1;
             break;
         }
@@ -382,7 +382,7 @@ s32 func_001D99C0(void) {
     case 2:
         DR_NO_0++;
     case 3:
-        r = func_743F50(&DP_r_no, &DP_cnt, D_0032C580, D_00334580.size, 0x8000);
+        r = func_743F50(&DP_r_no, &DP_cnt, D_0032C580, f->size, 0x8000);
         if (r > 0) {
             func_001D9810(0);
             DR_NO_0 = 0;
@@ -390,7 +390,7 @@ s32 func_001D99C0(void) {
             DP_r_no = 0;
             DP_cnt = 0;
         } else if (r < 0) {
-            func_001D9790(0);
+            func_001D9790();
             DR_NO_0 = 0;
             DP_end = -1;
             DP_r_no = 0;
@@ -400,7 +400,6 @@ s32 func_001D99C0(void) {
     }
     return DP_end;
 }
-#endif
 
 /* Releases textures first..first+n-1. */
 void func_001D0300(s32 first, s32 n) {
@@ -798,8 +797,8 @@ char *func_001D0960(s32 id, u32 arg, s32 kind, s32 alt) {
             }
         }
         switch (sub) {
-        case 0:
         case 1:
+        case 0:
             return D_0023A0A4[arg & 0xFFFF];
         case 2:
             return D_0023A0A8[arg & 0xFFFF];

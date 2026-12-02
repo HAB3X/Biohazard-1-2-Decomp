@@ -428,16 +428,14 @@ s32 func_001C1BF0(HddWork *w) {
         w->unk10 = 0x3C;
     case 1:
         switch (r = McActResult()) {
-        case -0xFE:
         case -0xFD:
+        case -0xFE:
             w->msg = 7;
             return 0;
         case -0x100:
             w->msg = 9;
             w->step = 0x63;
             w->error = 1;
-            break;
-        case -1:
             break;
         case -0xFB:
             w->msg = 9;
@@ -449,6 +447,8 @@ s32 func_001C1BF0(HddWork *w) {
             w->step++;
             w->msg = 0x26;
             McActNewClr();
+            break;
+        case -1:
             break;
         default:
             w->error = r & 0xFF;
@@ -487,17 +487,17 @@ s32 func_001C1BF0(HddWork *w) {
             w->step = 0x63;
             w->error = r & 0xFF;
             switch (w->error) {
-            case 4:
-                w->msg = 0x17;
-                break;
-            case 3:
-                w->msg = 7;
+            case 1:
+                w->msg = 5;
                 break;
             case 2:
                 w->msg = 6;
                 break;
-            case 1:
-                w->msg = 5;
+            case 3:
+                w->msg = 7;
+                break;
+            case 4:
+                w->msg = 0x17;
                 break;
             }
             w->unk14 = ps2_v_counter;
@@ -1015,7 +1015,6 @@ s32 func_001BDB80(McJob *mc) {
     return -(sceMc2CheckAsync(&mc->mcCmd, &mc->mcResult) == 0);
 }
 
-#ifdef NON_MATCHING   /* branch layout / scheduling differs */
 /* Is there a card in the port? Returns -1 while checking, else the card state. */
 s32 Card_GetInfo(McJob *mc) {
     s32 st;
@@ -1032,7 +1031,11 @@ s32 Card_GetInfo(McJob *mc) {
             if (--mc->retries > 0) {
                 break;
             }
-            goto none;
+        none:
+            mc->sub = 0;
+            mc->card[mc->port] = 0;
+            mc->free[mc->port] = 0;
+            return 0;
         }
         mc->sub++;
         break;
@@ -1060,34 +1063,30 @@ s32 Card_GetInfo(McJob *mc) {
         case 0x2F:
         retry:
             if (--mc->retries > 0) {
+            again:
                 mc->sub = 1;
                 return -1;
             }
             mc->card[mc->port] = 3;
             mc->free[mc->port] = 8000;
-        done:
-            mc->sub = 0;
-            return mc->card[mc->port];
+            goto done;
         default:
-            if (--mc->retries <= 0) {
-                goto none;
+            if (--mc->retries > 0) {
+                goto again;
             }
-            mc->sub = 1;
-            return -1;
+            goto none;
         }
+    done:
+        mc->sub = 0;
+        return mc->card[mc->port];
     }
     return -1;
-none:
-    mc->sub = 0;
-    mc->card[mc->port] = 0;
-    mc->free[mc->port] = 0;
-    return 0;
 }
-#endif
 
-#ifdef NON_MATCHING   /* branch layout / scheduling differs */
 /* Looks for the save's file: 0 found, 1 not there, 3 no save directory, 2 error. */
 s32 Card_GetDirEntry(McJob *mc) {
+    s32 r;
+
     switch (mc->sub) {
     case 0:
         if (func_001BDB80(mc) < 0) {
@@ -1105,18 +1104,22 @@ s32 Card_GetDirEntry(McJob *mc) {
         mc->sub = 0;
         switch ((u16)mc->mcResult) {
         case 0:
-            return 0;
+            r = 0;
+            break;
         case 2:
-            return 1;
+            r = 1;
+            break;
         case 0x9002:
-            return 3;
+            r = 3;
+            break;
         default:
-            return 2;
+            r = 2;
+            break;
         }
+        return r;
     }
     return -1;
 }
-#endif
 
 /* Reads the save's file into mc->buf: 0 done, 1 error. */
 s32 func_001BDEA0(McJob *mc) {

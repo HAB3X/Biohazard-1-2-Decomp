@@ -36,7 +36,7 @@ extern f32 D_00239CA8;  /* 0.001 */
 u32 flConvertRtoS(f32 rad);
 f32 flArcCos(f32 x);
 void func_00340FC0(f32 s, const f32 *dir, const f32 *p, f32 *out);
-void func_003405D0(f32 s, f32 *out, const f32 *v);
+void func_003405D0(f32 *out, const f32 *v, f32 s);
 s32 func_00340C50(const f32 *poly, const f32 *p, s32 n);
 void func_00341460(const f32 *n, const f32 *a, const f32 *b, f32 *m);
 void flmatInit(f32 *m);
@@ -61,7 +61,6 @@ s32 func_005E5340(const f32 *p) {
 
 /* Which quarter of its grid-0 cell p is in: +1 in the far half along x, +2 along z. */
 s32 func_005E5040(const f32 *p);
-#ifdef NON_MATCHING   /* load order of the grid's sizes (registers) */
 s32 func_005E5040(const f32 *p) {
     s32 cz;
     f32 dx;
@@ -71,12 +70,14 @@ s32 func_005E5040(const f32 *p) {
     u32 w;
     u32 d;
 
+    s32 grid = 0;     /* a variable in the original: the loads keep its order */
+
     r = 0;
-    dz = p[2] - D_003938A8.g[0].unk14;
-    d = D_003938A8.g[0].unk4;
+    dz = p[2] - D_003938A8.g[grid].unk14;
+    d = D_003938A8.g[grid].unk4;
     cz = dz / d;
-    w = D_003938A8.g[0].unk0;
-    dx = p[0] - D_003938A8.g[0].unk10;
+    w = D_003938A8.g[grid].unk0;
+    dx = p[0] - D_003938A8.g[grid].unk10;
     cx = dx / w;
     if (!(dx < w / 2 + cx * w)) {
         r = 1;
@@ -86,7 +87,6 @@ s32 func_005E5040(const f32 *p) {
     }
     return r;
 }
-#endif
 
 /* The triangle list of grid 0's cell under p. */
 CollTri **func_005E5490(const f32 *p) {
@@ -241,18 +241,17 @@ s32 func_005491E0(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag
 
 /* The cells of grid 1 the segment from-to crosses (in x/z), in order, without repeats; out ends
    with 0. */
-#ifdef NON_MATCHING   /* float register allocation and the loop's shape */
 s32 func_0054CF00(const f32 *from, const f32 *to, s32 **out) {
     f32 step;
     s32 cx;
     f32 v[3];
     s32 n = 0;
-    f32 len;
     f32 x;
     f32 z;
     f32 p[3];
     s32 cz;
     f32 s;
+    f32 len;
     s32 *cell;
 
     *out = 0;
@@ -268,7 +267,7 @@ s32 func_0054CF00(const f32 *from, const f32 *to, s32 **out) {
     flvecNormalize(v);
     s = 0.0f;
     for (;;) {
-        func_003405D0(s, p, v);
+        func_003405D0(p, v, s);
         cx = (u32)((s32)(x + p[0]) - D_003938A8.g[1].unk10) / (u32)D_003938A8.g[1].unk0;
         cz = (u32)((s32)(z + p[2]) - D_003938A8.g[1].unk14) / (u32)D_003938A8.g[1].unk4;
         if (cx < 0 || cz < 0 || cx >= D_003938A8.g[1].ny || cz >= D_003938A8.g[1].nx) {
@@ -291,22 +290,20 @@ s32 func_0054CF00(const f32 *from, const f32 *to, s32 **out) {
     }
     return n;
 }
-#endif
 
 /* The same for grid 0, in steps of 0.4 cells. */
 s32 func_00549610(const f32 *from, const f32 *to, s32 **out);
-#ifdef NON_MATCHING   /* float register allocation and the loop's shape (as func_0054CF00) */
 s32 func_00549610(const f32 *from, const f32 *to, s32 **out) {
     f32 step;
     s32 cx;
     f32 v[3];
     s32 n = 0;
-    f32 len;
     f32 x;
     f32 z;
     f32 p[3];
     s32 cz;
     f32 s;
+    f32 len;
     s32 *cell;
 
     *out = 0;
@@ -322,7 +319,7 @@ s32 func_00549610(const f32 *from, const f32 *to, s32 **out) {
     flvecNormalize(v);
     s = 0.0f;
     for (;;) {
-        func_003405D0(s, p, v);
+        func_003405D0(p, v, s);
         cx = (u32)((s32)(x + p[0]) - D_003938A8.g[0].unk10) / (u32)D_003938A8.g[0].unk0;
         cz = (u32)((s32)(z + p[2]) - D_003938A8.g[0].unk14) / (u32)D_003938A8.g[0].unk4;
         if (cx < 0 || cz < 0 || cx >= D_003938A8.g[0].ny || cz >= D_003938A8.g[0].nx) {
@@ -345,7 +342,6 @@ s32 func_00549610(const f32 *from, const f32 *to, s32 **out) {
     }
     return n;
 }
-#endif
 
 extern u8 D_004747C0[0x10][0x60];   /* (D_00470090's switch entries, see aots.c) */
 
@@ -357,8 +353,8 @@ s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open);
 s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
     s32 ok = 0;
     s32 i;
-    u32 info;
     u32 hi;
+    u32 info;
     u32 k;
 
     if ((u8)want != 0xFFFF) {
@@ -394,11 +390,10 @@ s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
         if (open != 0 && D_004747C0[k][0x14] != 2) {
             return 1;
         }
-        if (D_004747C0[k][1] != 2) {
-            return 1;
-        }
-        if (!((hi >> 16) & 0x40)) {
-            return 0;
+        if (D_004747C0[k][1] == 2) {
+            if (!((hi >> 16) & 0x40)) {
+                return 0;
+            }
         }
     }
     return 1;
@@ -887,6 +882,8 @@ s32 func_005E55D0(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
         side |= 2;
     }
     switch (side) {
+    default:
+        return side;
     case 0:
     case 3:
         side = 0;
@@ -894,23 +891,21 @@ s32 func_005E55D0(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
     case 1:
         k = flvecInnerProduct(fwd, n);
         if (k == 0.0f || !(k != 0.0f)) {
-            func_003405D0(da, w, n);
+            func_003405D0(w, n, da);
         } else {
-            func_003405D0(da / k, w, fwd);
+            func_003405D0(w, fwd, da / k);
         }
         func_00340410(out, s->pos, w);
         break;
     case 2:
         k = flvecInnerProduct(back, n);
         if (k == 0.0f || !(k != 0.0f)) {
-            func_003405D0(db, w, n);
+            func_003405D0(w, n, db);
         } else {
-            func_003405D0(db / k, w, back);
+            func_003405D0(w, back, db / k);
             func_00340410(out, s->from, w);
         }
         break;
-    default:
-        return side;
     }
     return side;
 }
@@ -971,7 +966,7 @@ s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
     how = (d <= 0.0f) ? 1 : 0;
     *(Vec3f *)v = *(Vec3f *)s->pos;
     if (flAbs(d) < s->r) {
-        func_003405D0(d, &c.x, t->n);
+        func_003405D0(&c.x, t->n, d);
         func_00340410(&c.x, s->pos, &c.x);
     } else {
         if (!func_005E55D0(s, t->n, t->v[0], &c.x)) {
@@ -1024,7 +1019,7 @@ s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
         }
         switch (side) {
         case 0:
-            func_003405D0(d, &c.x, v);
+            func_003405D0(&c.x, v, d);
             func_003404F0(&c.x, &c.x, a + 3);
             break;
         case 1:
@@ -1086,12 +1081,12 @@ s8 func_005E8180(CollSweep *s, f32 *out, s8 k) {
         n[0] = D_0070EF90[i].n[0];
         n[1] = D_0070EF90[i].n[1];
         n[2] = D_0070EF90[i].n[2];
-        func_003405D0(s->r, b, n);
+        func_003405D0(b, n, s->r);
         func_003404F0(a, D_0070EED0[i], b);
         func_00340410(b, a, D_0070EF30[i]);
         l = flvecCalcLength(b);
         flvecNormalize(b);
-        func_003405D0(l, a, b);
+        func_003405D0(a, b, l);
     } else {
         switch (D_0070EE60[i]) {
         case 0:
@@ -1105,7 +1100,7 @@ s8 func_005E8180(CollSweep *s, f32 *out, s8 k) {
             break;
         }
         flvecNormalize(a);
-        func_003405D0(s->r, b, a);
+        func_003405D0(b, a, s->r);
         func_003404F0(a, p, b);
         c[0] = D_0070EF30[i][0];
         c[1] = D_0070EF30[i][1];
@@ -1116,7 +1111,7 @@ s8 func_005E8180(CollSweep *s, f32 *out, s8 k) {
             return 0;
         }
         flvecNormalize(b);
-        func_003405D0(l, a, b);
+        func_003405D0(a, b, l);
     }
     out[0] = a[0];
     out[1] = a[1];
@@ -1233,7 +1228,7 @@ s16 func_005E7280(CollSweep *s, f32 *push) {
                 }
             }
             flvecNormalize(v);
-            func_003405D0(len, out, v);
+            func_003405D0(out, v, len);
             push[0] += out[0];
             push[1] += out[1];
             push[2] += out[2];
@@ -1368,7 +1363,7 @@ s16 func_005E7280(CollSweep *s, f32 *push) {
             }
         }
         flvecNormalize(acc);
-        func_003405D0(len, out, acc);
+        func_003405D0(out, acc, len);
         push[0] += out[0];
         push[1] += out[1];
         push[2] += out[2];

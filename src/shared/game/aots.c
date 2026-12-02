@@ -1059,6 +1059,8 @@ void func_00591160(DoorZone *z) {
             o->unkAB9 = D_0023A8F0[z->type] + 0x27;
         } else {
             switch (z->state) {
+            default:
+                return;
             case 0:
                 if (D_0048AFB0[room][2] & bit) {
                     o->unkAB9 = 7;
@@ -1078,8 +1080,6 @@ void func_00591160(DoorZone *z) {
                 o->unkACC = 168.0f;
                 o->unkAB9 = 0x29;
                 break;
-            default:
-                return;
             }
         }
         flmatGetTrans(v, D_00470090.mats[z->model]);

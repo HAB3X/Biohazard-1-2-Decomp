@@ -724,13 +724,13 @@ void func_006AB4E0(s32 which) {
         FIELD(&D_0048BF60, s8, 0xAE) = 0;
     }
     switch (which) {
+    case 1:
+        FIELD(&D_0048BF60, u8, 0xAC) = 0;
+        break;
     case 0:
     case 2:
     case 3:
         FIELD(&D_0048BF60, u8, 0xAD) = 0;
-        break;
-    case 1:
-        FIELD(&D_0048BF60, u8, 0xAC) = 0;
         break;
     }
     if (which == 1) {
@@ -882,17 +882,18 @@ s32 func_006AC490(void) {
 
 /* Closes the map screen. */
 void func_006AE930(void);
-#ifdef NON_MATCHING   /* first draft */
 void func_006AE930(void) {
-    u8 *p = (u8 *)&D_00476DD0[D_0048BF60.unk1D];
+    MapScreen *m;
+    s32 k = D_0048BF60.unk1D;
 
-    FIELD(p, u32, 0xBA0) &= ~0x8000;
-    switch (D_00720BE0.open) {
+    m = &D_00720BE0;
+    D_00476DD0[k].unkBA0 &= ~0x8000;
+    switch (m->open) {
     case 0:
         return;
     case 1:
         if (D_0023BFBC[0x310D] != 0) {
-            func_0064E360(p, 2, p[0xC7A]);
+            func_0064E360((u8 *)&D_00476DD0[k], 2, D_00476DD0[k].unkC7A);
         }
         D_00723F94[0] = 0;
         func_006B9910();
@@ -903,13 +904,12 @@ void func_006AE930(void) {
         func_001B6EB0();
         break;
     }
-    D_00720BE0.open = 0;
+    m->open = 0;
     func_006B9610();
     FIELD(&D_0048BF60, s8, 0x1E) = 0;
     func_006A5A10(0);
     func_006AC8A0();
 }
-#endif
 
 extern u8 D_00389740[0x10];
 extern u8 D_00723F9E;
@@ -1124,15 +1124,6 @@ void func_006AC510(void) {
         func_006AC3C0();
         func_006AA8A0();
         switch (D_00723F9E) {
-        case 0:
-            func_006AF010();
-            break;
-        case 1:
-            func_006B3600();
-            break;
-        case 2:
-            func_006B32D0();
-            break;
         default:
             if (m->pad & 0x10) {
                 func_006AE930();
@@ -1141,6 +1132,15 @@ void func_006AC510(void) {
             } else if (m->pad & 0x800) {
                 m->unk33C0 = 2;
             }
+            break;
+        case 0:
+            func_006AF010();
+            break;
+        case 1:
+            func_006B3600();
+            break;
+        case 2:
+            func_006B32D0();
             break;
         }
         break;

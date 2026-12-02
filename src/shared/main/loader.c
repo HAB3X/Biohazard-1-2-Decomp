@@ -290,14 +290,14 @@ void func_001A9A10(s32 slot, DrawObjFull *obj) {
         }
     } else {
         switch (obj->unk54D) {
-        case 1:
-            sprintf(name, D_0022ED60, D_0022ED70, obj->unkB98);
+        default:
+            sprintf(name, D_0022EDC0, D_0022ED70, obj->unkB98, obj->costume);
             break;
         case 0:
             sprintf(name, D_0022EDA0, D_0022ED70, obj->unkB98, obj->costume);
             break;
-        default:
-            sprintf(name, D_0022EDC0, D_0022ED70, obj->unkB98, obj->costume);
+        case 1:
+            sprintf(name, D_0022ED60, D_0022ED70, obj->unkB98);
             break;
         }
     }

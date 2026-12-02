@@ -143,8 +143,6 @@ void func_0058E420(void) {
         break;
     case 5:
         switch (f->step) {
-        case 1:
-            break;
         case 0:
             o = func_00543800(0, func_005A94E0);
             if (o != NULL) {
@@ -156,6 +154,8 @@ void func_0058E420(void) {
             } else {
                 f->mode = 0;
             }
+            break;
+        case 1:
             break;
         }
         break;

@@ -149,19 +149,16 @@ f32 plAANGetMotionStartTime(MotionAnim *a);
 
 /* Load the file's motions to mem (MotionHdr in out). */
 s32 func_001A1540(MotionHdr *out, u32 mem, void *p);
-#ifdef NON_MATCHING   /* first draft (registers/scheduling) */
 s32 func_001A1540(MotionHdr *out, u32 mem, void *p) {
-    s32 size = plGetMotionSetSizeFromAAN(p);
-    MotionHdr *h;
-    MotionAnim **a;
-    s32 n;
     s32 i;
-    f32 end;
     f32 start;
     f32 loop;
+    f32 end;
+    MotionHdr *h;
+    s32 size = plGetMotionSetSizeFromAAN(p);
     f32 v;
-    u32 *src;
-    u32 *dst;
+    MotionAnim **a;
+    s32 n;
 
     D_0023BAC0 = mem;
     plFCVSetBaseAddress(mem);
@@ -202,23 +199,14 @@ s32 func_001A1540(MotionHdr *out, u32 mem, void *p) {
         ((u32 *)h->anims)[i] -= D_0023BAC0;
     }
     h->anims -= D_0023BAC0;
-    src = (u32 *)h;
-    dst = (u32 *)out;
-    for (i = 4; i > 0; i--) {
-        dst[0] = src[0];
-        dst[1] = src[1];
-        src += 2;
-        dst += 2;
-    }
+    *out = *h;
     out->unk14 = mem;
     return 1;
 }
-#endif
 
 void func_001A1830(void *p, MotionAnim *a, MotionFileTrack *m, s32 unused);
 
 /* Motion n into a. */
-#ifdef NON_MATCHING   /* first draft (registers/scheduling) */
 void func_001A1760(MotionAnim *a, void *p, s32 n) {
     MotionFileTrack *m;
     MotionFile *f;
@@ -226,8 +214,7 @@ void func_001A1760(MotionAnim *a, void *p, s32 n) {
     if (plAANGetModelNum(p) < n) {
         return;
     }
-    m = func_001A1320(p, n);
-    if (m == NULL) {
+    if ((m = func_001A1320(p, n)) == NULL) {
         return;
     }
     f = (MotionFile *)GetFileHeadAAN(p);
@@ -235,31 +222,29 @@ void func_001A1760(MotionAnim *a, void *p, s32 n) {
         return;
     }
     switch (f->kind) {
-    case 2:
-        a->flags = 0x2000;
-        break;
     case 1:
         a->flags = 0x1000;
         break;
+    case 2:
+        a->flags = 0x2000;
+        break;
     }
     switch (a->flags & 0xF000) {
-    case 0x2000:
     case 0x1000:
+    case 0x2000:
         func_001A1830(p, a, m, 0);
         break;
     }
 }
-#endif
 
 void plCreateFcurveDataAAN(MotionFileTrack *t, MotionTrack *k);
 
 /* A motion's tracks (unused ones kind 0x20). */
-#ifdef NON_MATCHING   /* first draft (registers/scheduling) */
 void func_001A1830(void *p, MotionAnim *a, MotionFileTrack *m, s32 unused) {
+    MotionTrack *tracks;
+    MotionFileTrack *t;
     s32 n = m->count;
     MotionTrack *k;
-    MotionFileTrack *t;
-    MotionTrack *tracks;
     u32 type;
     s32 i;
 
@@ -277,32 +262,32 @@ void func_001A1830(void *p, MotionAnim *a, MotionFileTrack *m, s32 unused) {
             k = &tracks[i];
             plCreateFcurveDataAAN(t, k);
             switch (type & 0x1FF) {
-            case 0x100:
-                k->interp = 8;
-                break;
-            case 0x80:
-                k->interp = 7;
-                break;
-            case 0x40:
-                k->interp = 6;
-                break;
-            case 0x20:
-                k->interp = 5;
-                break;
-            case 0x10:
-                k->interp = 4;
-                break;
-            case 8:
-                k->interp = 3;
-                break;
-            case 4:
-                k->interp = 2;
+            case 1:
+                k->interp = 0;
                 break;
             case 2:
                 k->interp = 1;
                 break;
-            case 1:
-                k->interp = 0;
+            case 4:
+                k->interp = 2;
+                break;
+            case 8:
+                k->interp = 3;
+                break;
+            case 0x10:
+                k->interp = 4;
+                break;
+            case 0x20:
+                k->interp = 5;
+                break;
+            case 0x40:
+                k->interp = 6;
+                break;
+            case 0x80:
+                k->interp = 7;
+                break;
+            case 0x100:
+                k->interp = 8;
                 break;
             }
         }
@@ -310,7 +295,6 @@ void func_001A1830(void *p, MotionAnim *a, MotionFileTrack *m, s32 unused) {
     }
     a->tracks -= D_0023BAC0;
 }
-#endif
 
 void plCreateFcurveDataAAN_Linear(MotionFileTrack *t, MotionTrack *k);
 void plCreateFcurveDataAAN_Hermite(MotionFileTrack *t, MotionTrack *k);
@@ -666,13 +650,12 @@ typedef struct {
 } Qword;
 
 s32 func_001A2350(Qword *hdr, Skeleton *out, ChunkFile *f, s32 root);
-#ifdef NON_MATCHING   /* first draft */
 /* Builds root's skeleton in out; hdr gets out's header with word 2 pointing at out. */
 s32 func_001A2350(Qword *hdr, Skeleton *out, ChunkFile *f, s32 root) {
-    SkelBone *b;
     s32 *src;
     s32 n;
     s32 first;
+    SkelBone *b;
     s32 i;
     s32 k;
 
@@ -706,9 +689,9 @@ s32 func_001A2350(Qword *hdr, Skeleton *out, ChunkFile *f, s32 root) {
         }
         b->unkA = src[0x10];
         for (k = 0; k < 4; k++) {
-            b->m[0][k] = ((f32 *)src)[4 + k];
-            b->m[1][k] = ((f32 *)src)[8 + k];
-            b->m[2][k] = ((f32 *)src)[12 + k];
+            b->m[0][k] = *(f32 *)((s32)src + (k * 4 + 16));
+            b->m[1][k] = *(f32 *)((s32)src + (k * 4 + 32));
+            b->m[2][k] = *(f32 *)((s32)src + (k * 4 + 48));
         }
         b++;
     }
@@ -716,7 +699,6 @@ s32 func_001A2350(Qword *hdr, Skeleton *out, ChunkFile *f, s32 root) {
     ((Skeleton **)hdr)[2] = out;
     return 1;
 }
-#endif
 
 /* The second kind of chunk file (meshes): word types. Type 2 is the table of meshes (sub-files),
    5 the strips (count = the strip's length), 6 indices, 7 vertices (12 bytes), 8 normals (12),
@@ -1233,29 +1215,30 @@ static s32 func_001A3430(WChunkFile *m);
 /* Mesh n of the file, converted (only type 4 meshes; 3, 6, 7, 8 are skipped). */
 // src: PAL-SERVER 0x0019AAF0 GUESS (confidence: medium)
 s32 resource_entry_lookup_typed(MeshOut *out, void *p, u32 n) {
-    WChunk *c = GetSubDataAMO(GetFileHeadAMO(p), 2, 0);
+    WChunk *c;
     WChunk *m;
 
+    GetFileHeadAMO(p);  /* the original passes p on, not the result */
+    c = GetSubDataAMO(p, 2, 0);
     if (c == NULL) {
         return 0;
     }
-    if (n >= c->count) {
+    if (c->count <= n) {
         return 0;
     }
-    m = plAMOGetModelHead(p, n);
-    if (m == NULL) {
+    if ((m = plAMOGetModelHead(p, n)) == NULL) {
         return 0;
     }
     switch (m->type) {
+    case 3:
+    case 6:
+    case 7:
+        return 0;
+    case 8:
+        return 0;
     case 4:
         out->nbones = plAMOGetMaterialListNum(p, n);
         return func_001A33E0(out, (WChunkFile *)m);
-    case 8:
-        return 0;
-    case 7:
-    case 6:
-    case 3:
-        return 0;
     }
     return 0;
 }

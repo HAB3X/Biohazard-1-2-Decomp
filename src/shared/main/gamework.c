@@ -42,7 +42,7 @@ extern char D_00231C80[];
 extern char D_00231CA0[];
 
 /* A free part buffer of count entries handed out before (to owner). */
-u8 *func_001B1A40(s16 count, u8 owner) {
+u8 *func_001B1A40(count, owner) s16 count; u8 owner; {
     GameWork *w = &D_0029B140;
     s32 i;
 
@@ -80,8 +80,8 @@ u8 *record_pool_reserve(s32 count, s32 owner) {
     if (w->count - w->used < count) {
         cScriptBase_sm_printf(D_00231CA0);
     }
-    n = w->nbufs;
     p = w->unk10 + w->used * 0x98;
+    n = w->nbufs;
     w->bufs[n] = p;
     w->counts[n] = count;
     w->owner[n] = (u8)owner + 1;

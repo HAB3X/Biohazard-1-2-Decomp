@@ -35,14 +35,13 @@ typedef struct {
 /* message 2 (0x18 bytes): this console's player's position and its unk_0x92 */
 void func_00821850(s16 v) {
     AQMSG_POS m;
-    AQPLAYER *p = D_00476DD0;
     int me = D_0048BF7D[0];
+    AQPLAYER *p = &D_00476DD0[me];
 
     m.size = 0x18;
     m.unk_0x2 = 0;
     m.type = 2;
     m.unk_0x3 = 2;
-    p += me;
     m.pos = p->pos;
     m.unk_0x12 = v;
     m.unk_0x10 = p->unk_0x92;

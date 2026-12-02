@@ -1418,14 +1418,10 @@ s16 func_005C9270(u8 *c, DrawObjFull *p);
 /* A talk (or event) condition (8 bytes: its kind first) for p: each kind's check; 0xFF is
    always true. */
 s16 func_005C6480(u8 *c, DrawObjFull *p);
-#ifdef NON_MATCHING   /* the compare chain: the original fills every other beq's delay slot */
 s16 func_005C6480(u8 *c, DrawObjFull *p) {
     s16 r;
 
     switch (c[0]) {
-    default:
-        r = 0;
-        break;
     case 0x0:
         r = func_005C6A40((TalkCond *)c, p);
         break;
@@ -1570,7 +1566,9 @@ s16 func_005C6480(u8 *c, DrawObjFull *p) {
     case 0xFF:
         r = 1;
         break;
+    default:
+        r = 0;
+        break;
     }
-    return r;
+    return (s16)(s32)r;
 }
-#endif

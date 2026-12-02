@@ -54,10 +54,10 @@ s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q) {
 
     if (mode != 2 && q->lastTag != 0 && q->lastPtr != NULL) {
         switch (q->lastTag >> 28) {
-        case 0:
-        case 3:
-        case 4:
         case 5:
+        case 4:
+        case 3:
+        case 0:
             t = q->lastPtr[0];
             if ((t & 0x70000000) != 0x70000000) {
                 break;

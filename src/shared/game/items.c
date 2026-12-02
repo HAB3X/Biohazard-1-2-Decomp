@@ -220,8 +220,8 @@ void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o) {
         case 0x73:
             func_0034B7D0(0x1C, 0, 0);
             return;
-        case 0:
         case 1:
+        case 0:
             func_0034B7D0(0x1D, 0, 0);
             return;
         case 0xB:

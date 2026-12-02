@@ -16,9 +16,14 @@ func_005437C0  # link: undefined reference to `D_0023BDE8'
 func_00543860  # link: undefined reference to `D_0023BDE8'
 func_00543F00  # link: undefined reference to `func_00340410'
 func_00546E30  # link: undefined reference to `D_003639A0'
+func_00546EB0  # link: undefined reference to `D_0036399C'
 func_00546FE0  # link: undefined reference to `D_003639A4'
+func_005470B0  # link: undefined reference to `D_0048AE9C'
 func_005491E0  # link: undefined reference to `D_00239CA8'
+func_00549610  # link: undefined reference to `D_003938A8'
+func_0054CF00  # link: undefined reference to `D_003938A8'
 func_00551690  # bytes: links, but differs
+func_005516D0  # try.py: 1 of 82 instructions differ
 func_00551820  # link: undefined reference to `D_0023BD88'
 func_005518B0  # link: undefined reference to `D_0023BD88'
 func_00551C20  # link: undefined reference to `D_004747C0'
@@ -70,6 +75,7 @@ func_005A3D10  # try.py: 1 of 84 instructions differ
 func_005A3E60  # try.py: 5 of 82 instructions differ
 func_005A3FB0  # try.py: 1 of 71 instructions differ
 func_005A4490  # try.py: 207 of 255 instructions differ (249 here)
+func_005A61C0  # try.py: 17 of 166 instructions differ
 func_005A6720  # try.py: 3 of 70 instructions differ
 func_005A7320  # try.py: 4 of 75 instructions differ
 func_005A74C0  # try.py: 3 of 90 instructions differ
@@ -125,6 +131,7 @@ func_005CD890  # bytes: links, but differs
 func_005D3010  # try.py: 1 of 81 instructions differ
 func_005E4E00  # link: undefined reference to `D_003938A8'
 func_005E4F30  # link: undefined reference to `D_003938A8'
+func_005E5040  # link: undefined reference to `D_003938A8'
 func_005E51F0  # link: undefined reference to `D_003938A8'
 func_005E5340  # link: undefined reference to `D_003938A8'
 func_005E5490  # link: undefined reference to `D_003938A8'
@@ -159,6 +166,8 @@ func_0061DE60  # try.py: 2 of 35 instructions differ
 func_0061DF00  # try.py: 5 of 36 instructions differ
 func_0061E020  # try.py: 201 of 250 instructions differ (240 here)
 func_0061E810  # try.py: 5 of 37 instructions differ
+func_0061E8B0  # try.py: 87 of 98 instructions differ (100 here)
+func_0061EA40  # try.py: 74 of 89 instructions differ (88 here)
 func_0061EDC0  # try.py: 1 of 9 instructions differ
 func_0061EDF0  # try.py: 1 of 17 instructions differ
 func_0061EE40  # try.py: 1 of 17 instructions differ
@@ -168,6 +177,7 @@ func_00620B70  # link: undefined reference to `func_006216E0'
 func_00620DB0  # try.py: 49 of 75 instructions differ (69 here)
 func_0062CD00  # try.py: 6 of 40 instructions differ
 func_0062DAE0  # try.py: 1 of 53 instructions differ
+func_0062E0F0  # try.py: 5 of 57 instructions differ
 func_0062E950  # try.py: 294 of 298 instructions differ (166 here)
 func_0062EE10  # try.py: 14 of 105 instructions differ
 func_00631760  # try.py: 114 of 119 instructions differ (112 here)
@@ -190,6 +200,7 @@ func_00637C60  # try.py: 47 of 53 instructions differ (50 here)
 func_00638BE0  # try.py: 1 of 5 instructions differ
 func_00639D50  # try.py: 26 of 34 instructions differ (8 here)
 func_00639DF0  # try.py: 102 of 111 instructions differ (12 here)
+func_0063A4D0  # try.py: 2 of 71 instructions differ
 func_0063A5F0  # try.py: 129 of 204 instructions differ (209 here)
 func_0063B2C0  # try.py: 6 of 108 instructions differ
 func_0064BFC0  # try.py: 41 of 51 instructions differ (53 here)
@@ -197,6 +208,7 @@ func_0064E360  # try.py: 19 of 137 instructions differ
 func_0064E600  # try.py: 19 of 106 instructions differ (102 here)
 func_0064F7A0  # try.py: 20 of 67 instructions differ (69 here)
 func_0064FD50  # link: undefined reference to `D_0048BF7D'
+func_0064FE20  # try.py: 71 of 77 instructions differ (79 here)
 func_0064FF60  # try.py: 1 of 40 instructions differ
 func_00651040  # try.py: 4 of 39 instructions differ
 func_006510E0  # try.py: 2 of 62 instructions differ
@@ -268,6 +280,7 @@ func_0068B150  # try.py: 5 of 21 instructions differ
 func_0068B4E0  # try.py: 19 of 82 instructions differ
 func_006A7BE0  # try.py: 83 of 80 instructions differ (94 here)
 func_006AB4B0  # try.py: 5 of 12 instructions differ
+func_006AE930  # try.py: 53 of 68 instructions differ (66 here)
 func_006BC030  # try.py: 76 of 89 instructions differ (69 here)
 func_006BC9D0  # try.py: 3 of 49 instructions differ
 func_006CD480  # link: undefined reference to `D_0048AC50'

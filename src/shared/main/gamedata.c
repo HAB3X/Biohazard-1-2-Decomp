@@ -507,7 +507,6 @@ void flSetRenderState(s32 cmd, u32 arg);
 
 /* The model's parts: their materials (state commands 0x3A on), lighting blocks and packets. */
 void load_room_object_table(Slot1468 *m, void *model, u8 mode);
-#ifdef NON_MATCHING   /* one addu's operand order (the part's address in the material loop) */
 // src: PAL-SERVER 0x001D1960 GUESS (confidence: high)
 void load_room_object_table(Slot1468 *m, void *model, u8 mode) {
     u32 mark[2];
@@ -524,9 +523,9 @@ void load_room_object_table(Slot1468 *m, void *model, u8 mode) {
         off = i * sizeof(ModelPart);
         ((ModelPart *)(m->buf + off))->nmats = plAMOGetMaterialListNum(model, i);
         plAMOGetMaterialList(model, i, ((ModelPart *)(m->buf + off))->mats);
-        for (j = 0; j < ((ModelPart *)(m->buf + off))->nmats; j++) {
+        for (j = 0; j < ((ModelPart *)(off + (s32)m->buf))->nmats; j++) {
             flSetRenderState((j + 0x3A) & 0xFF,
-                          (u32)((u8 *)D_004BEEF0 + m->ids[((ModelPart *)(m->buf + off))->mats[j]] * 0x4C));
+                          (u32)((u8 *)D_004BEEF0 + m->ids[((ModelPart *)(off + (s32)m->buf))->mats[j]] * 0x4C));
         }
         if (plAMOGetModelAttribute(light, model, i) >= 0) {
             func_001D5B40(light, (ModelPart *)(m->buf + off));
@@ -549,7 +548,6 @@ void load_room_object_table(Slot1468 *m, void *model, u8 mode) {
         flReleaseFrame(mark);
     }
 }
-#endif
 
 extern s32 D_0023A0D0[2];
 extern s32 D_0023A0D8[2];

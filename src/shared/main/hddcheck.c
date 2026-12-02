@@ -36,7 +36,6 @@ void func_001B4370(s32 clut);
 void func_001BC600(s32 install);
 void func_001C07C0(u32 *msg, s32 x, s32 y);
 
-#ifdef NON_MATCHING   /* first draft; register allocation differs */
 /* 0: carry on, 1: still here */
 s32 func_001BB210(Task *t) {
     u16 pressed = D_003064D0[0];
@@ -68,7 +67,7 @@ s32 func_001BB210(Task *t) {
             t->unkB[0] = 0x20;
             break;
         }
-        return 1;
+        break;
     case 1:
         func_001BC600(1);
         D_00306590.unk10[1] = 2;
@@ -83,7 +82,7 @@ s32 func_001BB210(Task *t) {
             func_001C07C0(func_001C0220(2), 0x30, 0x188);
         }
         func_001C07C0(func_001C0220(7), 0x30, 0x138);
-        return 1;
+        break;
     case 0x5B:
         if (t->unkB[0] != 0) {
             t->unkB[0]--;
@@ -94,8 +93,7 @@ s32 func_001BB210(Task *t) {
             func_001C07C0(func_001C0220(2), 0x30, 0x188);
         }
         func_001C07C0(func_001C0220(6), 0x30, 0x138);
-        return 1;
+        break;
     }
     return 1;
 }
-#endif

@@ -428,6 +428,8 @@ s32 func_001966F0(u8 cmd) {
         return (u8)flSystemRenderOperation;
     case 0x5F:
         switch (flSystemRenderOperation & 0x380000) {
+        default:
+            return 0;
         case 0x080000:
             return 1;
         case 0x100000:
@@ -443,8 +445,6 @@ s32 func_001966F0(u8 cmd) {
         case 0x380000:
             r = 7;
             break;
-        default:
-            return 0;
         }
         break;
     case 0x60:

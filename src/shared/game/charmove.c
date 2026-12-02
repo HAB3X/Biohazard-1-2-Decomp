@@ -585,6 +585,8 @@ void func_005E9220(DrawObjFull *o) {
         return;
     }
     switch (o->type) {
+    default:
+        return;
     case 0:
         if (o->unkBB4 == 0) {
             if (o->unk54D == 1) {
@@ -605,8 +607,6 @@ void func_005E9220(DrawObjFull *o) {
             n = D_006DB500[o->unkBB4];
         }
         break;
-    default:
-        return;
     }
     if (n != 0xFF) {
         func_005E9CF0((u8 *)o->model + 0x820, D_006DB880[n], n);
@@ -640,7 +640,7 @@ void flvecCopy(f32 *dst, const f32 *src);
 extern f32 D_0023ABB0[2];
 void func_00340410(f32 *out, f32 *a, f32 *b);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-void func_003405D0(f32 s, f32 *out, const f32 *v);
+void func_003405D0(f32 *out, const f32 *v, f32 s);
 void flmatGetTrans(f32 *out, const f32 *m);
 f32 func_00191B50(f32 y, f32 x);
 f32 func_00341860(f32 x);
@@ -662,7 +662,7 @@ s32 func_006BDDF0(f32 *p, f32 *c, f32 *dir, f32 *out, f32 r) {
         return 0;
     }
     dot += r;
-    func_003405D0(dot, out, n);
+    func_003405D0(out, n, dot);
     return 1;
 }
 
@@ -752,12 +752,12 @@ void func_005E9600(DrawObjFull *o, u8 n) {
             v[0] = 0.0f;
             flvecApplyMat33(dir, v, (*bp)->world[0]);
             func_00340410(d, pos, wpos);
-            func_003405D0(D_006DB7C0[(*dp)->pull], d, d);
+            func_003405D0(d, d, D_006DB7C0[(*dp)->pull]);
             func_003404F0(dir, dir, d);
             flvecOuterProduct(x, dir, a);
             flvecOuterProduct(y, x, dir);
             flvecNormalize(y);
-            func_003405D0(flvecInnerProduct(y, a), y, y);
+            func_003405D0(y, y, flvecInnerProduct(y, a));
             e = (f32 *)(eyes + 0xE58 + j * 0x24);
             func_003404F0(e, e, y);
             func_003404F0(dir, dir, e);
@@ -805,7 +805,7 @@ void func_005E9600(DrawObjFull *o, u8 n) {
             flvecCopy((*bp)->local[0], &m[0]);
             flvecCopy((*bp)->local[1], &m[4]);
             flvecCopy((*bp)->local[2], &m[8]);
-            func_003405D0(D_0023ABB0[(*dp)->decay], e, e);
+            func_003405D0(e, e, D_0023ABB0[(*dp)->decay]);
         }
     }
     func_00192BE0(bones[first], hm);
@@ -1086,6 +1086,18 @@ void func_005E9390(DrawObjFull *o) {
             k = o->type;
         }
         switch (k) {
+        default:
+            return;
+        case 1:
+            if (o->unk54D == 1) {
+                n = D_006DB5E0[o->unkBB4];
+            } else {
+                n = D_006DB500[o->unkBB4];
+            }
+            if (n == 0xFF) {
+                return;
+            }
+            break;
         case 0:
             k = 1;
             if (o->unkBB4 == 0) {
@@ -1120,18 +1132,6 @@ void func_005E9390(DrawObjFull *o) {
                 break;
             }
             break;
-        case 1:
-            if (o->unk54D == 1) {
-                n = D_006DB5E0[o->unkBB4];
-            } else {
-                n = D_006DB500[o->unkBB4];
-            }
-            if (n == 0xFF) {
-                return;
-            }
-            break;
-        default:
-            return;
         }
         func_005E9600(o, n);
         func_005E9CF0((u8 *)o->model + 0x820, D_006DB890[n], n);
@@ -1147,7 +1147,6 @@ void func_005910F0(Zone *z);
 
 /* The floor switches (zones of kind 0x85 whose switch is armed) a character steps on. */
 void func_005516D0(DrawObjFull *o);
-#ifdef NON_MATCHING   /* first draft */
 void func_005516D0(DrawObjFull *o) {
     s32 hit;
     s32 xz[2];
@@ -1161,34 +1160,34 @@ void func_005516D0(DrawObjFull *o) {
     z = D_0023BD90;
     xz[0] = o->unk38[0];
     xz[1] = o->unk38[2];
-    for (; z != NULL; z = z->next) {
-        if (z->kind != 0x85) {
-            continue;
-        }
-        if (D_00470090[0x4731 + z->u.def[0x10] * 0x60] != 2 || func_00340940(z, xz, 4) != 1) {
-            continue;
-        }
-        top = z->top;
-        y = o->unk38[1];
-        hit = 0;
-        if (!(top <= y)) {
-            if (top <= y + 200.0f) {
-                hit = 1;
+    while (z != NULL) {
+        if (z->kind == 0x85) {
+            if (D_00470090[0x4731 + z->u.def[0x10] * 0x60] == 2 && func_00340940(z, xz, 4) == 1) {
+                top = z->top;
+                y = o->unk38[1];
+                hit = 0;
+                if (!(top <= y)) {
+                    if (top <= y + 200.0f) {
+                        hit = 1;
+                    }
+                } else if (top < y) {
+                    if (!(z->bottom < y)) {
+                        hit = 1;
+                    }
+                } else {
+                    hit = 1;
+                }
+                if (hit) {
+                    z->who = o;
+                    func_005910F0(z);
+                }
             }
-        } else if (top < y) {
-            if (!(z->bottom < y)) {
-                hit = 1;
-            }
+            z = z->next;
         } else {
-            hit = 1;
-        }
-        if (hit) {
-            z->who = o;
-            func_005910F0(z);
+            z = z->next;
         }
     }
 }
-#endif
 
 #include "item.h"
 
@@ -2388,7 +2387,6 @@ void func_005A6720(DrawObjFull *o) {
 /* Breathing: while alive and not busy, sets two bones' 0x74 from the curve at the timer, then
    advances it by s (looping). */
 void func_005A61C0(DrawObjFull *o, f32 s);
-#ifdef NON_MATCHING   /* close: the loop-around keeps a different address in a register */
 void func_005A61C0(DrawObjFull *o, f32 s) {
     BreathKey *k;
     ModelBones *b;
@@ -2401,7 +2399,7 @@ void func_005A61C0(DrawObjFull *o, f32 s) {
         }
         b = (ModelBones *)&o->model->unk0[0x820];
         FIELD(b->unk60, f32, 0x74) = ((f32)o->unkC50 - k[o->unkC52].t) *
-                                     (k[o->unkC52 + 1].val - k[o->unkC52].val) /
+                                     (k[1 + o->unkC52].val - k[o->unkC52].val) /
                                      (k[o->unkC52 + 1].t - k[o->unkC52].t);
         FIELD(b->unk60, f32, 0x74) += k[o->unkC52].val;
         FIELD(b->unk68, f32, 0x74) = FIELD(b->unk60, f32, 0x74);
@@ -2410,13 +2408,17 @@ void func_005A61C0(DrawObjFull *o, f32 s) {
         if (!((f32)o->unkC50 < k[o->unkC52 + 1].t)) {
             o->unkC52++;
             if (k[o->unkC52 + 1].t == -1.0f) {
-                o->unkC50 = (f32)o->unkC50 - k[o->unkC52].t;
-                o->unkC52 = 0;
+                if (k[o->unkC52].val) {     /* both arms the same in the original */
+                    o->unkC50 = (f32)o->unkC50 - k[o->unkC52].t;
+                    o->unkC52 = 0;
+                } else {
+                    o->unkC50 = (f32)o->unkC50 - k[o->unkC52].t;
+                    o->unkC52 = 0;
+                }
             }
         }
     }
 }
-#endif
 
 /* The kind 0x81 surface at o (looked for from 1000 above it): 0x188 whether there is one, 0x184
    its height. */
@@ -3038,6 +3040,8 @@ s32 func_0061D1F0(DrawObjFull *o) {
         o->unkCDE = 0;
     }
     switch (w) {
+    case 0:
+        return 0;
     case 2:
         if (func_001AF540(o) == 1 && !(o->unkBA0 & 0x90)) {
             if (o->ctrl.cur & 1) {
@@ -3063,8 +3067,6 @@ s32 func_0061D1F0(DrawObjFull *o) {
             }
         }
         break;
-    case 0:
-        return 0;
     }
     return 0;
 }
@@ -3453,6 +3455,17 @@ s32 func_00632DC0(DrawObjFull *o) {
     switch (o->act[0]) {
     case 1:
         switch (o->act[1]) {
+        default:
+            if (o->unkD90 != 0) {
+                *(Vec3 *)o->unk38 = *(Vec3 *)o->unkD74;
+                o->unk92 = o->unkD8C;
+                o->unkD90 = 0;
+                o->unkD80[0] = 0.0f;
+                o->unkD80[1] = 0.0f;
+                o->unkD80[2] = 0.0f;
+                o->unkD8E = 0;
+            }
+            return 0;
         case 0:
         case 1:
         case 0x2:
@@ -3531,17 +3544,6 @@ s32 func_00632DC0(DrawObjFull *o) {
                 o->unkD8E = 0;
             }
             return 1;
-        default:
-            if (o->unkD90 != 0) {
-                *(Vec3 *)o->unk38 = *(Vec3 *)o->unkD74;
-                o->unk92 = o->unkD8C;
-                o->unkD90 = 0;
-                o->unkD80[0] = 0.0f;
-                o->unkD80[1] = 0.0f;
-                o->unkD80[2] = 0.0f;
-                o->unkD8E = 0;
-            }
-            return 0;
         }
     default:
         if (o->unkD90 != 0) {
@@ -5596,7 +5598,6 @@ void func_0063A940(DrawObjFull *o) {
     func_005A7320(o);
 }
 
-#ifdef NON_MATCHING   /* first drafts */
 /* The motion layers as func_0063A4D0 sees them (cf. objmot.c ObjLayer at 0x1E4). */
 typedef struct {
     u8 unk0[0x1E4];
@@ -5610,6 +5611,8 @@ typedef struct {
     u8 unk36C[0x4FC - 0x36C];
     f32 root[3];        /* 0x4FC */
 } MotLayers;
+
+#ifdef NON_MATCHING   /* first drafts */
 
 /* Per character: the frame ranges of one motion and where they carry over to in another. */
 typedef struct {
@@ -5701,11 +5704,13 @@ f32 func_005A6FF0(DrawObjFull *o, u16 motion) {
     return func_005A42B0(o, motion, 0);
 }
 
+#endif
+
 extern u8 D_30659C[];
 u8 func_00635160(DrawObjFull *o, f32 *out);
 s8 func_0055BC80(void *l, f32 speed);
 void func_192BD0(f32 frame, s32 a, s32 b);
-void flCalcTransVelocity(f32 frame, f32 *root, void *b);
+s32 flCalcTransVelocity(f32 t0, f32 t1, f32 *out, void *b);
 
 /* Steps an extra motion layer along with the main one (twice as fast with D_30659C set). */
 void func_0063A4D0(DrawObjFull *o) {
@@ -5715,29 +5720,25 @@ void func_0063A4D0(DrawObjFull *o) {
     f32 k;
     s32 a;
 
-    if (func_00635160(o, tmp) != 1) {
-        return;
+    if (func_00635160(o, tmp) == 1) {
+        len = l->len;
+        if (len != 0.0f && (l->flags0 & 8)) {
+            k = 1.0f;
+            if (D_30659C[0]) {
+                k *= 2.0f;
+            }
+            func_0055BC80(&l->frame, k * (o->unkBA8 * (len / l->len0)));
+            a = **(s32 **)((u8 *)o->model + 4);
+            if (a != 0) {
+                func_192BD0(l->frame, a, 0);
+                flCalcTransVelocity(l->frame - o->unkBA8 * (k * (l->len / l->len0)), l->frame, l->root, *(void **)((u8 *)o->model + 0xA24));
+                (*(s32 **)((u8 *)o->model + 0xA24))[0x70 / 4] = 0;
+                (*(s32 **)((u8 *)o->model + 0xA24))[0x74 / 4] = 0;
+                (*(s32 **)((u8 *)o->model + 0xA24))[0x78 / 4] = 0;
+            }
+        }
     }
-    len = l->len;
-    if (len == 0.0f || !(l->flags0 & 8)) {
-        return;
-    }
-    k = 1.0f;
-    if (D_30659C[0]) {
-        k *= 2.0f;
-    }
-    func_0055BC80(&l->frame, k * (o->unkBA8 * (len / l->len0)));
-    a = **(s32 **)((u8 *)o->model + 4);
-    if (a == 0) {
-        return;
-    }
-    func_192BD0(l->frame, a, 0);
-    flCalcTransVelocity(l->frame - o->unkBA8 * (k * (l->len / l->len0)), l->root, *(void **)((u8 *)o->model + 0xA24));
-    (*(s32 **)((u8 *)o->model + 0xA24))[0x70 / 4] = 0;
-    (*(s32 **)((u8 *)o->model + 0xA24))[0x74 / 4] = 0;
-    (*(s32 **)((u8 *)o->model + 0xA24))[0x78 / 4] = 0;
 }
-#endif
 
 /* The actions a character may start this frame, first come first served (players only for
    most). */
@@ -5970,61 +5971,59 @@ s32 func_005A5130(DrawObjFull *o) {
 
 /* Walking: turning (0x8 left, 0x4 right: action 1's step from the floor's step set) unless
    0xBA0 & 0x2000 (then func_0061C650 for players); else carrying on (func_005A5130). */
-#ifdef NON_MATCHING   /* the floor switch's compares (as func_0061EA40), delay slots */
 s32 func_0061E8B0(DrawObjFull *o) {
     u32 c = o->ctrl.cur;
     u8 k;
 
-    if (c & 1) {
-        return 0;
-    }
-    switch (o->unk54F) {
-    default:
-        k = 0;
-        break;
-    case 3:
-    case 1:
-    case 2:
-    case 4:
-        k = 0;
-        break;
-    case 0x2E:
-    case 0x2F:
-        k = 2;
-        break;
-    case 0x22:
-    case 0x24:
-    case 0x23:
-        k = 1;
-        break;
-    }
-    if (!(o->unkBA0 & 0x2000)) {
-        if (c & 8) {
-            o->act[0] = 1;
-            o->act[1] = D_006DD930[k].s[1];
-            o->act[2] = 0;
-            o->act[3] = 0;
-            func_00635920(o);
+    if (!(c & 1)) {
+        switch (o->unk54F) {
+        case 3:
+        case 1:
+        case 2:
+        case 4:
+            k = 0;
+            break;
+        case 0x2E:
+        case 0x2F:
+            k = 2;
+            break;
+        case 0x22:
+        case 0x24:
+        case 0x23:
+            k = 1;
+            break;
+        default:
+            k = 0;
+            break;
+        }
+        if (!(o->unkBA0 & 0x2000)) {
+            if (c & 8) {
+                o->act[0] = 1;
+                o->act[1] = D_006DD930[k].s[1];
+                o->act[2] = 0;
+                o->act[3] = 0;
+                func_00635920(o);
+                return 1;
+            }
+            if (c & 4) {
+                o->act[0] = 1;
+                o->act[1] = D_006DD930[k].s[2];
+                o->act[2] = 0;
+                o->act[3] = 0;
+                func_00635920(o);
+                return 1;
+            }
+        } else if (o->type == 0 && func_0061C650(o, 0)) {
             return 1;
         }
-        if (c & 4) {
-            o->act[0] = 1;
-            o->act[1] = D_006DD930[k].s[2];
-            o->act[2] = 0;
-            o->act[3] = 0;
-            func_00635920(o);
-            return 1;
+        if (!func_005A5130(o)) {
+            return 0;
         }
-    } else if (o->type == 0 && func_0061C650(o, 0)) {
+        o->act[2] = 0xFF;
         return 1;
     }
-    if (!func_005A5130(o)) {
-        return 0;
-    }
-    o->act[2] = 0xFF;
-    return 1;
+    return 0;
 }
-#endif
 
 /* With 0x1 held: walking (action 1, step 3). */
 s32 func_0061EDF0(DrawObjFull *o) {
@@ -6054,16 +6053,12 @@ s32 func_0061EE40(DrawObjFull *o) {
 
 /* Turning on the spot from the controls (0x8 left, 0x4 right: action 1's step from the floor's
    step set); with 0x1 held, backing (step 3) unless 0x10. */
-#ifdef NON_MATCHING   /* the floor switch's compares: ours leaves a nop in every beq delay slot, the original fills every other */
 s32 func_0061EA40(DrawObjFull *o) {
     u32 c = o->ctrl.cur;
     u8 k;
 
     if (!(c & 1)) {
         switch (o->unk54F) {
-        default:
-            k = 0;
-            break;
         case 3:
         case 1:
         case 2:
@@ -6078,6 +6073,9 @@ s32 func_0061EA40(DrawObjFull *o) {
         case 0x24:
         case 0x23:
             k = 1;
+            break;
+        default:
+            k = 0;
             break;
         }
         if (c & 8) {
@@ -6109,7 +6107,6 @@ s32 func_0061EA40(DrawObjFull *o) {
     }
     return 0;
 }
-#endif
 
 
 /* Starts action 1 step s[1] / s[2] of set when its button (8 / 4) is pressed. */
@@ -6916,13 +6913,13 @@ s32 func_0063C1B0(DrawObjFull *o, u8 how) {
         func_005A4D20(o, (s16)(o->unkC4C - h) > 0 ? 0x201B : 0x201C,
                       (s16)(o->unkC4C - h) > 0 ? 0x201B : 0x201C, t);
         switch (how) {
+        case 0:
+            break;
         case 1:
             ref = *func_005A3E60(o, D_006E78F0[o->unkAB9].motion);
             func_005A3D10(o, &info, &ref);
             func_0055BB70(o, info.frame1, 1, 0.0f, -1.0f * FIELD(o, f32, 0x1E8));
             FIELD(o, s32, 0x388) = 0;
-            break;
-        case 0:
             break;
         }
         FIELD(o, s16, 0x12) = (FIELD(o, f32, 0x1E8) - 12.0f) / sp;
@@ -7021,22 +7018,22 @@ s32 func_0063BCB0(DrawObjFull *o) {
             break;
         }
         switch (o->unkAB9) {
-        case 0x13:
-        case 0x28:
-        case 0x22:
-        case 0xA:
-        case 6:
-        case 4:
-        case 2:
-            m = 0x201C;
-            if (!((u16)((s16)func_00346C50(o->unk38, o->unkC34) - o->unkC4C) < 0x8001)) {
-                m = 0x201B;
-            }
-            break;
         default:
             m = 0x201B;
             if ((u16)((s16)func_00346C50(o->unk38, o->unkC34) - o->unkC4C) < 0x8000) {
                 m = 0x201C;
+            }
+            break;
+        case 2:
+        case 4:
+        case 6:
+        case 0xA:
+        case 0x22:
+        case 0x28:
+        case 0x13:
+            m = 0x201C;
+            if (!((u16)((s16)func_00346C50(o->unk38, o->unkC34) - o->unkC4C) < 0x8001)) {
+                m = 0x201B;
             }
             break;
         }

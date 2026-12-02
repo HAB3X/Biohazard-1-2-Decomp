@@ -235,7 +235,7 @@ typedef struct {
 
 extern GameState D_00301D60;
 extern s16 D_002167D0[];        /* bits set at start, -1 terminated */
-extern u8 D_00239F58[];         /* name slots, 0xFF terminated */
+extern u8 D_00239F58[8];        /* name slots, 0xFF terminated */
 extern char *D_002167B0[];
 extern char D_00231C70[];       /* "%s" */
 
@@ -243,8 +243,8 @@ extern char D_00231C70[];       /* "%s" */
 #ifdef NON_MATCHING
 void func_001AE160(void) {
     s32 i;
-    s16 bit;
-    s8 n;
+    s32 bit;
+    s32 n;
     u8 slot;
 
     memset(&D_00301D60, 0, sizeof(GameState));

@@ -417,17 +417,24 @@ void func_001B2CC0(void) {
 #ifdef NON_MATCHING   /* first draft */
 /* Hide lines covered by a higher-priority line */
 void func_001B3350(void) {
+    TextLines *t = &D_002F7440;
     TextLine *a = D_002F7440.line;
     TextLine *b;
     s32 i;
     s32 j;
+    s32 y;
+    s32 end;
+    s32 prio;
 
     for (i = 0; i < 32; i++, a++) {
         if (a->used == 0) {
             continue;
         }
-        for (j = 0, b = D_002F7440.line; j < 32; j++, b++) {
-            if (b->used != 0 && b->prio < a->prio && b->y < a->y + a->size && a->y < b->y + b->size) {
+        y = a->y;
+        end = y + a->size;
+        prio = a->prio;
+        for (j = 0, b = t->line; j < 32; j++, b++) {
+            if (b->used != 0 && b->prio < prio && b->y < end && y < b->y + b->size) {
                 a->used = 0;
                 break;
             }
@@ -688,36 +695,8 @@ void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
 }
 #endif
 
-/* Half-width (ASCII, katakana) to the full-width Shift-JIS character */
-extern u8 D_00216B9F[];
-extern u8 D_00216BAA[];
-
-#ifdef NON_MATCHING   /* first draft */
-s32 ascii2sjis_sce(u32 c) {
-    c &= 0xFF;
-    if (c < 0x21) {
-        return 0x8140;
-    }
-    if (c < 0x7F) {
-        return c + 0x7FFF + 0x6D7F;
-    }
-    if (c < 0xA1) {
-        return 0x8140;
-    }
-    if (c < 0xA6) {
-        return D_00216B9F[c] + 0x7FFF + 0x6E01;
-    }
-    switch (c) {
-    case 0xB0:
-        return 0xEEBA;
-    case 0xDE:
-        return 0xEEAA;
-    case 0xDF:
-        return 0xEEA9;
-    }
-    return D_00216BAA[c] + 0x7FFF + 0x6F01;
-}
-#endif
+/* Half-width (ASCII, katakana) to the full-width Shift-JIS character (matched in the sf3 library, knjsub.c) */
+s32 ascii2sjis_sce(u32 c);
 
 s32 func_001B5250(s32 c) {
     c &= 0xFF;
@@ -740,49 +719,33 @@ s32 func_001B5160(u32 c, s32 encoding) {
     return func_001B5250(c);
 }
 
-#ifdef NON_MATCHING   /* first draft */
-/* Shift-JIS to JIS (the other mapping) */
-u32 sjis2jis_nec(u32 sj) {
-    u16 hi = (sj >> 8) & 0xFF;
-    u16 lo = sj & 0xFF;
-    u16 h;
-    u16 l;
-
-    h = (u16)((u16)(hi - (hi < 0xA0 ? 0x71 : 0xB1)) * 2 + 1);
-    if (lo >= 0x80) {
-        lo--;
-    }
-    if (lo >= 0x9E) {
-        l = lo - 0x7D;
-        h++;
-    } else {
-        l = lo - 0x1F;
-    }
-    return (h << 8) | l;
-}
-#endif
+/* Shift-JIS to JIS, NEC mapping (matched in the sf3 library, knjsub.c) */
+u32 sjis2jis_nec(u32 sj);
 
 #ifdef NON_MATCHING   /* first draft */
 /* Glyph number of a character */
 u32 func_001B50D0(u32 c, s32 encoding) {
     u32 j;
+    u32 r;
 
     if (encoding == 0) {
         j = Font_SjisToJis(c);
-        return ((j >> 8) - 0x21) * 94 + ((j & 0xFF) - 0x21);
+        r = ((u16)(j >> 8) - 0x21) * 94 + ((j & 0xFF) - 0x21);
+    } else {
+        j = sjis2jis_nec(c);
+        r = (j & 0xFF) - 0x21 + (((j >> 8) & 0xFF) - 0x21) * 94;
     }
-    j = sjis2jis_nec(c);
-    return (j & 0xFF) - 0x21 + (((j >> 8) & 0xFF) - 0x21) * 94;
+    return r;
 }
 #endif
 
-#ifdef NON_MATCHING   /* first draft */
 /* The glyph's pixels, expanded into this frame's upload buffer when the font is packed */
 u8 *func_001B4960(DrawList *dl, s32 glyph) {
     u8 *src = dl->font + glyph * dl->glyphBytes;
     u8 *dst;
-    u8 *start;
     s32 i;
+    s32 n;
+    u8 *start;
     u8 b;
 
     if (dl->packed == 0 && dl->unk14 == 1) {
@@ -794,14 +757,14 @@ u8 *func_001B4960(DrawList *dl, s32 glyph) {
         return dst;
     }
     start = dst;
-    for (i = 0; i < (s32)((u32)(dl->glyphSize * ((dl->glyphSize + 3) & ~3)) >> 2); i++) {
+    n = (u32)(dl->glyphSize * ((dl->glyphSize + 3) & ~3)) >> 2;
+    for (i = 0; i < n; i++) {
         b = *src++;
-        *(u16 *)dst = ((b & 3) << 12) | ((b & 0xC) << 6) | ((b & 0xC0) >> 6) | (b & 0x30);
+        *(u16 *)dst = ((b & 0xC0) >> 6) | (b & 0x30) | ((b & 0xC) << 6) | ((b & 3) << 12);
         dst += 2;
     }
     return start;
 }
-#endif
 
 #ifdef NON_MATCHING   /* first draft */
 /* GS packet: upload the glyph and draw it as a sprite at the list's position */
@@ -1012,7 +975,10 @@ s32 func_001B5450(u8 *s) {
     }
     n = 2;
     if (dl->encoding != 2) {
-        if ((c >= 0x80 && c < 0xC0) || (c >= 0xE0 && c < 0x100)) {
+        if (c >= 0x80 && c < 0xC0) {
+            return 0x12;
+        }
+        if (c >= 0xE0 && c < 0x100) {
             return 0x12;
         }
         return 1;
