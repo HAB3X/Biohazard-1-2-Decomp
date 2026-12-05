@@ -4,14 +4,6 @@
 #include "thing.h"
 #include "object.h"
 
-s32 func_001B7950(Thing *t) {
-    return D_00357500[t->kind].defs[t->def].unk6 != 0;
-}
-
-s8 func_001B7980(Thing *t) {
-    return D_00357500[t->kind].defs[t->def].variant;
-}
-
 /* The room's sounds (up to 4, from the room data) and its reverb. */
 typedef struct {
     u8 used;            /* 0x00 */
@@ -38,19 +30,30 @@ typedef struct {
 } RoomSound;            /* 0x3C */
 
 extern RoomSound D_003938F0[4];
+
 /* The sound work (pools.c's Work3941A0): the room's sound defs at 0xD00. */
 typedef struct {
     u8 unk0[0xD00];
     RoomSoundDef amb[4];    /* 0xD00 */
 } SoundWork;
+
 extern SoundWork D_003941A0;
 extern void *D_002170D0[];
 extern s32 D_00394F14[];    /* [0]: reverb depth (0: 0x300) */
 extern u8 D_00394F13[];     /* [0]: reverb delay */
 extern u8 D_00394F18[];     /* [0]: reverb feedback */
 s32 flSndSetRev(u32 core, u32 mode, s32 depth, s32 delay, s32 feedback);
+void func_001B7A70(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag);
+s32 func_001B8000(void *obj, f32 *pos);
 
-s32 func_001B7D60(void);
+s32 func_001B7950(Thing *t) {
+    return D_00357500[t->kind].defs[t->def].unk6 != 0;
+}
+
+s8 func_001B7980(Thing *t) {
+    return D_00357500[t->kind].defs[t->def].variant;
+}
+
 s32 func_001B7D60(void) {
     RoomSound *s;
     RoomSoundDef *d;
@@ -99,9 +102,6 @@ void func_001B7F70(void) {
         }
     }
 }
-
-void func_001B7A70(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag);
-s32 func_001B8000(void *obj, f32 *pos);
 
 /* Leaving the room: the sounds that don't loop play their end, then all are cleared. */
 void func_001B80D0(void) {

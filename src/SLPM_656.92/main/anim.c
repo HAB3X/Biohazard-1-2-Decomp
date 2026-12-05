@@ -4,13 +4,8 @@
 #include "model.h"
 FlBone *flFindGroupRoot(FlBone *n, u16 id);
 /* The first node in layer id under root (depth first), or NULL. */
-FlBone *flFindGroupRoot(FlBone *n, u16 id);
 s32 func_00192920(FlBone *n, u16 id);
 s32 func_00193000(FlBone *n, u16 id);
-
-s32 func_001928E0(FlBone *root, u16 id);
-s32 func_00192920(FlBone *n, u16 id);
-s32 func_00192FC0(FlBone *root, u16 id);
 
 s32 func_001928E0(FlBone *root, u16 id) {
     FlBone *n = flFindGroupRoot(root, id);

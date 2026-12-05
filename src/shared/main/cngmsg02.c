@@ -11,8 +11,6 @@ int mcsls_critical_error();
 
 void CngNet_MSG_Write(CNGMSG *m, u8 *src, int n);
 
-void CngNet_MSG_Read(CNGMSG *m, u8 *dst, int n);
-
 // src: MH1 0x0022C7D0
 void CngNet_MSG_Read(CNGMSG *m, u8 *dst, int n) {
     if (m->wr < m->rd + n) {

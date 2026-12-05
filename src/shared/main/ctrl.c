@@ -3,8 +3,8 @@
 #include "common.h"
 #include "pad.h"
 #include "options.h"
-
 #include "ctrl.h"
+#include "object.h"
 
 extern s8 D_0023BB90;           /* players */
 extern Ctrl D_003063E0;         /* menus: player 1 with repeat */
@@ -12,6 +12,43 @@ extern Ctrl D_00306410[4];
 extern Ctrl D_003064D0[4];
 extern f32 D_00239CA0;          /* pi */
 extern f32 D_00239CA4;          /* 0x10000 / 360 */
+
+/* Confirm/cancel/... buttons for each button layout (three words a layout, each read through its own symbol). */
+typedef struct {
+    u32 v;
+    u8 pad[8];
+} BtnMapWord;
+
+extern BtnMapWord D_002168C0[], D_002168C4[], D_002168C8[];
+
+/* The pads' words and halfwords (D_00306410's fields, stride 0x30) through their own symbols. */
+typedef struct {
+    u32 v;
+    u8 pad[0x2C];
+} PadWord;
+
+typedef struct {
+    s16 v;
+    u8 pad[0x2E];
+} PadHalf;
+
+extern PadWord D_00306418[];
+
+extern PadHalf D_00306430[], D_00306432[], D_00306434[], D_00306436[], D_00306438[], D_0030643A[], D_0030643C[],
+    D_0030643E[];
+
+s32 func_001AF500(void);
+s32 is_idle(void);
+extern s8 D_0023BB38[8];        /* per character: its pad */
+extern u8 D_0048BF7D[];         /* our player number */
+
+#ifdef VERSION_F2
+#define CTRL_IS_NPC(p) ((p)->unkB9C)    /* File 2 reads its computer-partner flag there */
+#else
+#define CTRL_IS_NPC(p) ((p)->isNpc)
+#endif
+
+extern u32 D_48C020[];          /* (SUBMAIN.BIN) menu buttons */
 
 /* Radians to the game's angle units (0x10000 a turn). */
 // src: MH1 0x00173320
@@ -142,41 +179,8 @@ void func_001AFA90(Ctrl *c) {
     c->repeat = c->repeat | (c->pressed & 0x8FF0);
 }
 
-/* Confirm/cancel/... buttons for each button layout (three words a layout, each read through its own symbol). */
-typedef struct {
-    u32 v;
-    u8 pad[8];
-} BtnMapWord;
-extern BtnMapWord D_002168C0[], D_002168C4[], D_002168C8[];
-/* The pads' words and halfwords (D_00306410's fields, stride 0x30) through their own symbols. */
-typedef struct {
-    u32 v;
-    u8 pad[0x2C];
-} PadWord;
-typedef struct {
-    s16 v;
-    u8 pad[0x2E];
-} PadHalf;
-extern PadWord D_00306418[];
-extern PadHalf D_00306430[], D_00306432[], D_00306434[], D_00306436[], D_00306438[], D_0030643A[], D_0030643C[],
-    D_0030643E[];
-
-#include "object.h"
-
-s32 func_001AF500(void);
-s32 is_idle(void);
-extern s8 D_0023BB38[8];        /* per character: its pad */
-extern u8 D_0048BF7D[];         /* our player number */
-
-#ifdef VERSION_F2
-#define CTRL_IS_NPC(p) ((p)->unkB9C)    /* File 2 reads its computer-partner flag there */
-#else
-#define CTRL_IS_NPC(p) ((p)->isNpc)
-#endif
-
 /* A player's controls for this frame (at 0xF78): online ours from pad 0, offline from the
    character's pad (partners have none); confirm/cancel/... mapped by the button layout. */
-void func_001AFC60(DrawObjFull *p);
 void func_001AFC60(DrawObjFull *p) {
     Ctrl *c;
     u32 cur;
@@ -231,7 +235,6 @@ void func_001AFC60(DrawObjFull *p) {
     c->rangle = D_00306432[n].v;
     c->langle = D_0030643A[n].v;
 }
-extern u32 D_48C020[];          /* (SUBMAIN.BIN) menu buttons */
 
 #ifdef NON_MATCHING   /* register use and the order of the loads differ */
 void func_001AFE90(void) {

@@ -27,10 +27,15 @@
 #include "mh2/mem_util.h"
 #include "mh2/packet_tim2.h"
 
-u128 *Dma_BuildLoadImage(u128 *pkt, u32 irq, u32 src, u32 size, s16 dbp, s16 dbw, s16 psm, s16 dx,
-                         s16 dy, s16 w, s16 h);
+u128 *Dma_BuildLoadImage(u128 *pkt, u32 irq, u32 src, u32 size, s16 dbp, s16 dbw, s16 psm, s16 dx, s16 dy, s16 w,
+                         s16 h);
 
 extern DmaQueue gDmaQueue;
+
+s32 Tex_SetupRec(Image *img, u32 levels, u32 handle, s32 mode);
+u32 Tex_FindFree(void);
+extern char D_00223A00[];
+extern char D_00223A40[];
 
 /*
  * Creates a texture handle from img (one mip level) with mode (the
@@ -61,8 +66,6 @@ u32 flCreateTextureHandle(Image *img, s32 mode) {
     }
     return handle;
 }
-
-s32 Tex_SetupRec(Image *img, u32 levels, u32 handle, s32 mode);
 
 /* Sends the texture to GS memory unless mode is TEX_MODE_DEFERRED or
  * TEX_MODE_ON_DEMAND (it becomes TEX_MODE_ON_DEMAND also when no GS memory
@@ -140,7 +143,8 @@ void Tex_SendLevels(TexRec *rec) {
         pkt = Packet_Alloc(Dma_ImagePacketSize(size), 16);
         vram = Tex_LevelVram(rec, i);
         if (rec->swizzled == 0) {
-            last = Dma_BuildLoadImage(pkt, 1, src, size, vram, levelWidth / 64, rec->psm, 0, 0, levelWidth, levelHeight);
+            last =
+                Dma_BuildLoadImage(pkt, 1, src, size, vram, levelWidth / 64, rec->psm, 0, 0, levelWidth, levelHeight);
         } else {
             last = Dma_BuildLoadImage(pkt, 1, src, size, vram, rec->xferW / 64, 0, 0, 0, rec->xferW, rec->xferH);
         }
@@ -197,18 +201,12 @@ s32 Tex_LevelVram(TexRec *rec, u32 level) {
     return vram;
 }
 
-u32 Tex_FindFree(void);
-
 /*
  * Fills the palette record of handle from img: format (16, 24 or 32 bits),
  * mode, size as a texture (16 x 16 for 256 colours, 8 x 2 for 16), one
  * level, GS memory blocks and bytes. Returns 1, 0 (with a debug message)
  * when img is more than one row or of another depth.
  */
-extern char D_00223A00[];
-
-extern char D_00223A40[];
-
 // src: MH2 0x0017BAD0
 // src: MH1 0x00188570
 s32 Pal_SetupRec(Image *img, u32 handle, s32 mode) {

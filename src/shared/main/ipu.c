@@ -1,9 +1,14 @@
 /* Pictures decoded by the IPU (the PS2's MPEG decoder) frame by frame. */
 #include "common.h"
+#include "options.h"
 
 extern u8 D_003209B0[];
 extern u8 *D_0023BC70;
 void func_001CF890(u8 *dec);
+
+void func_00349E20(void);       /* SUBMAIN.BIN: the movie stops */
+void func_001D0300(s32 first, s32 n);
+void *memset(void *p, s32 c, u32 n);
 
 void func_001CF840(void) {
     D_0023BC70 = D_003209B0;
@@ -11,11 +16,6 @@ void func_001CF840(void) {
         func_001CF890(D_0023BC70);
     }
 }
-
-#include "options.h"
-void func_00349E20(void);       /* SUBMAIN.BIN: the movie stops */
-void func_001D0300(s32 first, s32 n);
-void *memset(void *p, s32 c, u32 n);
 
 /* The movie (or picture) is let go: its texture slot freed and its state cleared. */
 void func_001CF7B0(void) {

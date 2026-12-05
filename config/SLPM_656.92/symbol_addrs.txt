@@ -522,3 +522,9 @@ SUD_AnalyTypeDivField = 0x0017E268; // type:func
 SUD_AnalyTypeCcs = 0x0017E2A8; // type:func
 // src: CFE-SYM exact
 flAllocMemoryS = 0x0018DA90; // type:func
+// src: MH1 same C as File 1 and mh1-xbox cpinet01.c
+CpInetInitialize = 0x001C8C00; // type:func
+// src: MH1 same body as File 1 tarPADDestroy
+tarPADDestroy = 0x001A5A60; // type:func
+// src: MH1 same C as File 1 Pal_ReleaseKeep
+Pal_ReleaseKeep = 0x0019D230; // type:func

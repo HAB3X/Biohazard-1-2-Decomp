@@ -10,12 +10,26 @@ typedef struct {
 } MotionChannel;
 
 /* The keys (the frame is what the lookups need; the evaluators read the rest by index). */
-typedef struct { f32 value, frame; } KeyF1;                         /* 0x21 */
-typedef struct { f32 value, frame, in, out; } KeyF2;                /* 0x22 */
-typedef struct { s32 type; f32 value, frame, in, out; } KeyF3;      /* 0x23 */
-typedef struct { s16 value, frame; } KeyS1;                         /* 0x11 */
-typedef struct { s16 value, frame, in, out; } KeyS2;                /* 0x12 */
-typedef struct { s32 type; s16 value, frame, in, out; } KeyS3;      /* 0x13 */
+typedef struct {
+    f32 value, frame;
+} KeyF1;                         /* 0x21 */
+typedef struct {
+    f32 value, frame, in, out;
+} KeyF2;                /* 0x22 */
+typedef struct {
+    s32 type;
+    f32 value, frame, in, out;
+} KeyF3;      /* 0x23 */
+typedef struct {
+    s16 value, frame;
+} KeyS1;                         /* 0x11 */
+typedef struct {
+    s16 value, frame, in, out;
+} KeyS2;                /* 0x12 */
+typedef struct {
+    s32 type;
+    s16 value, frame, in, out;
+} KeyS3;      /* 0x13 */
 
 extern u8 *D_0023BA10;          /* the current motion's data */
 

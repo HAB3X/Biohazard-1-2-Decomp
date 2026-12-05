@@ -10,9 +10,154 @@ s32 strlen(const char *s);
 char *strupr(char *s);
 s32 FlushCache(s32 op);
 
-/* Look a file name up in a partition's name table (stored XORed with 0xFF). Leading ROM\, RDT\ or
+extern char *D_00215CF0[];  /* partition 3's names */
+
+#ifdef VERSION_F2
+extern char *D_00219E10[];  /* File 2's name table for this lookup (0x73D names) */
+#endif
+
+typedef struct {
+    u8 state;           /* 0x000: 0 idle, 1 next request, 2 reading, 3-5 sending */
+    u8 count;           /* 0x001: requests queued */
+    u8 head;            /* 0x002 */
+    u8 tail;            /* 0x003: where the next request goes */
+    s32 cur;            /* 0x004: request being loaded */
+    u8 *buffer;         /* 0x008 */
+    u8 slot[8];         /* 0x00C: each request's bank slot */
+    s16 result[8];      /* 0x014 */
+    char name[8][16];   /* 0x024 */
+    char *loaded[16];   /* 0x0A4: name of the bank in each slot */
+    u8 slotState[16];   /* 0x0E4: 1 loading, 2 loaded */
+    u8 slotUsed[16];    /* 0x0F4 */
+    ADXF adxf;          /* 0x104 */
+} SeBankLoader;
+
+extern SeBankLoader D_00295B40;
+extern char D_00231AF8[];   /* "%s.snd" */
+extern u8 D_003065D5[];     /* GS memory for movies: 2 a movie's */
+s32 SdrPortClr(s32 port);
+
+typedef struct {
+    u8 b0;
+    u8 pad1;
+    s16 h2;
+    u8 b4;
+    u8 b5;
+    u8 b6;
+    u8 b7;
+    u8 b8;
+    u8 b9;
+    u8 bA;
+    u8 bB;
+} SeInfo;               /* 0x0C */
+
+extern SeInfo D_00295C50[14][128];
+s32 SdrDmaLoadReq(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2);
+s32 SdrSendReq(s32 nowait);
+
+typedef struct {
+    u8 unk0[8];
+    s32 off0;           /* 0x08 */
+    s32 n0;             /* 0x0C */
+    s32 off1;           /* 0x10 */
+    s32 n1;             /* 0x14 */
+    s32 off2;           /* 0x18 */
+    s32 n2;             /* 0x1C */
+    s32 tblOff;         /* 0x20: the sound table (16-byte entries after a 16-byte header) */
+    u32 tblSize;        /* 0x24 */
+} SndHead;
+
+s32 func_001AC250(u8 *snd, u32 slot);
+s32 SdrChkSendReq(s32 nowait);
+s32 SdrGetState(u32 cmd, s32 arg);
+void ADXM_Lock(void);   /* CRI: hold the disc for us */
+void ADXM_Unlock(void);   /* and let it go */
+extern s32 D_0023BAF4;      /* CRI file system up */
+extern s32 D_0023BB08;      /* disc hold count */
+s32 sceGsSyncV(s32 mode);
+extern char D_00238648[];   /* ".snd" */
+extern u8 *D_003065DC[];    /* (Options) bank buffer */
+extern char D_002385E8[];   /* "common" */
+s32 SdrSetRev(u32 core, u32 mode, s16 depth, u8 delay, u8 feedback);
+extern char D_002385F0[];   /* "start" */
+extern char D_002385F8[];   /* "download" */
+extern char D_00238608[];   /* "result" */
+extern char D_00238610[];   /* "shop" */
+extern u8 D_00295C34[];     /* banks that are always there (no loading) */
+u16 func_001ADEF0(s32 which);   /* random numbers */
+s32 SdrSeReq(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag);
+s32 SdrSeCancel(u32 key);
+s32 func_001ABAA0(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag);
+s32 SdrSeChg(u32 key, s8 vol, s8 pan, s16 pitch);
+s32 func_001ABE10(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
+extern s32 *D_00217080[];
+s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan);
+extern u16 D_003065AA[]; /* the scenario */
+extern s16 D_006FC730[]; /* (GAME.BIN) per scenario: the sound for each of bank 2's */
+extern s16 D_006FC8D0[];
+extern s16 D_006FCA70[];
+extern s16 D_006FCC10[];
+extern s16 D_006FCDB0[];
+extern s16 D_0023BB40; /* the last such sound */
+u16 func_001ADEF0(s32 n);
+void func_001B71C0(DrawObjFull *o, s32 n);
+extern s8 D_006FCF50[][2]; /* (GAME.BIN) per NPC model: [1] its footstep sound's offset */
+extern s8 D_006FD080[][3]; /* (GAME.BIN) per character and costume */
+u16 func_5445D0(f32 *pos);
+void flmatInvert(Mat44 *out, const Mat44 *m);
+extern Mat44 D_003062E0;
+
+/* The enemy sound bank: pieces (sequences and waves) added one by one, then merged and sent as
+   one bank. */
+typedef struct {
+    s32 count; /* pieces */
+    u8 *seqs[4]; /* each piece's sequences */
+    s32 seqSize; /* sequence bytes so far */
+    s32 waveSize; /* wave bytes so far */
+    u8 *seqBase; /* where the sequences go */
+    u8 *waveBase; /* where the waves go */
+} SeMerge;
+
+extern SeMerge hdpack;
+extern char D_00231AE8[]; /* "SND DATA OVER!" */
+s32 func_001BCA40(s32 n, u8 **seqs, u8 *out);
+void cScriptBase_sm_printf(const char *fmt, ...);
+void MWSFD_GetCcirFx(void);
+void MWSFD_CnvFrmUpHalfARGB8888(void);
+s32 func_001AC4C0(u8 *data, u8 *work, u32 slot);
+void flSndJointSet(u8 *snd);
+extern char D_00238628[]; /* "s01_npc00" */
+void SdrAllStop(void);
+
+/* Merging sound-driver sequence banks: each piece is a 16-byte header, a 0x28-byte header of chunk
+   offsets (-1: none) and up to five chunks, each {4 words: the 3rd its size, the 4th its last
+   index} then a table of entry offsets (-1: none) and the entries. The merge keeps piece 0's
+   headers and concatenates the entries, renumbering what entries refer to in the chunk before. */
+typedef struct {
+    u8 *base; /* the piece */
+    u8 *base2;
+    u8 *hdr; /* base + 0x10 */
+    u8 *c24; /* its chunks (or (u8 *)-1) */
+    u8 *c14;
+    u8 *c18;
+    u8 *c1C;
+    u8 *c20;
+} SePiece;
+
+extern u8 *D_003089D0; /* the output */
+extern u8 *D_003089D4; /* its header */
+extern u8 *D_003089D8; /* its chunk-offset header */
+extern u8 *D_003089E0; /* the chunks written */
+extern u8 *D_003089E4;
+extern u8 *D_003089E8;
+extern u8 *D_003089EC;
+extern SePiece D_003089F0[16];
+void Mem_Fill(void *p, s32 c, u32 n);
+s8 func_00584790(u8 item); /* GAME.BIN */
+void func_001B7310(DrawObjFull *o, s32 se);
+
+/* Looks a file name up in a partition's name table (stored XORed with 0xFF). Leading ROM\, RDT\ or
    EDIT\ is dropped and \ / . - become _. */
-s32 func_001AA320(char **table, s32 n, const char *name);
 s32 func_001AA320(char **table, s32 n, const char *name) {
     s32 found;
     char *q;
@@ -85,13 +230,6 @@ s32 func_001AA320(char **table, s32 n, const char *name) {
     return -1;
 }
 
-extern char *D_00215CF0[];  /* partition 3's names */
-
-/* (the movie player's copy) */
-#ifdef VERSION_F2
-extern char *D_00219E10[];  /* File 2's name table for this lookup (0x73D names) */
-#endif
-
 s32 func_001AA5C0(const char *name) {
 #ifdef VERSION_F2
     return func_001AA320(D_00219E10, 0x73D, name);
@@ -103,27 +241,6 @@ s32 func_001AA5C0(const char *name) {
 s32 func_001AA5E0(const char *name) {
     return func_001AA320(D_00215CF0, 420, name);
 }
-
-typedef struct {
-    u8 state;           /* 0x000: 0 idle, 1 next request, 2 reading, 3-5 sending */
-    u8 count;           /* 0x001: requests queued */
-    u8 head;            /* 0x002 */
-    u8 tail;            /* 0x003: where the next request goes */
-    s32 cur;            /* 0x004: request being loaded */
-    u8 *buffer;         /* 0x008 */
-    u8 slot[8];         /* 0x00C: each request's bank slot */
-    s16 result[8];      /* 0x014 */
-    char name[8][16];   /* 0x024 */
-    char *loaded[16];   /* 0x0A4: name of the bank in each slot */
-    u8 slotState[16];   /* 0x0E4: 1 loading, 2 loaded */
-    u8 slotUsed[16];    /* 0x0F4 */
-    ADXF adxf;          /* 0x104 */
-} SeBankLoader;
-
-extern SeBankLoader D_00295B40;
-extern char D_00231AF8[];   /* "%s.snd" */
-
-extern u8 D_003065D5[];     /* GS memory for movies: 2 a movie's */
 
 /* Queues loading sound bank name into slot (-1 if it can't now). */
 // src: PAL-SERVER 0x001A5BB0 GUESS (confidence: medium)
@@ -157,7 +274,6 @@ s32 reqqueue_enqueue_16(char *name, s32 slot) {
     return 0;
 }
 
-s32 func_001ACA30(SeBankLoader *q);
 /* Take the next request */
 s32 func_001ACA30(SeBankLoader *q) {
     s32 h = -1;
@@ -174,48 +290,15 @@ s32 func_001ACA30(SeBankLoader *q) {
     return h;
 }
 
-s32 func_001A6FB0(s32 port);
-
 // src: PAL-SERVER 0x001A5440 GUESS (confidence: medium)
-void cmdring_push_byte(slot)
-    u8 slot;
+void cmdring_push_byte(slot) u8 slot;
 {
-    func_001A6FB0(slot);
+    SdrPortClr(slot);
 }
 
-typedef struct {
-    u8 b0;
-    u8 pad1;
-    s16 h2;
-    u8 b4;
-    u8 b5;
-    u8 b6;
-    u8 b7;
-    u8 b8;
-    u8 b9;
-    u8 bA;
-    u8 bB;
-} SeInfo;               /* 0x0C */
-
-extern SeInfo D_00295C50[14][128];
-s32 func_001A6DA0(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2);
-s32 func_001A7280(s32 nowait);
-
-typedef struct {
-    u8 unk0[8];
-    s32 off0;           /* 0x08 */
-    s32 n0;             /* 0x0C */
-    s32 off1;           /* 0x10 */
-    s32 n1;             /* 0x14 */
-    s32 off2;           /* 0x18 */
-    s32 n2;             /* 0x1C */
-    s32 tblOff;         /* 0x20: the sound table (16-byte entries after a 16-byte header) */
-    u32 tblSize;        /* 0x24 */
-} SndHead;
-
-s32 func_001AC250(u8 *snd, u32 slot);
 #ifdef NON_MATCHING   /* rewritten from the asm: register choices (slot, n) and the loop bound's hoisted -0x10 */
 /* Send a loaded .snd file to the driver as bank `slot`; keeps its sound table for the game. */
+/* likely: flSndPackLoadSub (medium; MH1 flSnd: sends one loaded bank to the driver) */
 #pragma push
 #pragma opt_propagation off
 s32 func_001AC250(u8 *snd, u32 slot) {
@@ -251,23 +334,18 @@ s32 func_001AC250(u8 *snd, u32 slot) {
         src += 0x10;
         dst++;
     }
-    r = func_001A6DA0(slot, (u32)(base + h->off0), h->n0, (u32)(base + h->off1), h->n1, (u32)(base + h->off2),
-                      h->n2);
+    r = SdrDmaLoadReq(slot, (u32)(base + h->off0), h->n0, (u32)(base + h->off1), h->n1, (u32)(base + h->off2), h->n2);
     if (r < 0) {
         memset(tbl, 0xFF, sizeof(D_00295C50[0]));
         return r;
     }
     FlushCache(0);
-    func_001A7280(1);
+    SdrSendReq(1);
     return n;
 }
 #pragma pop
 #endif
 
-s32 SdrChkSendReq(s32 nowait);
-s32 SdrGetState(u32 cmd, s32 arg);
-
-void func_001ACA80(void);
 /* Once a frame: work on the bank queue. */
 void func_001ACA80(void) {
     SeBankLoader *q = &D_00295B40;
@@ -336,11 +414,6 @@ void func_001ACA80(void) {
     }
 }
 
-void ADXM_Lock(void);   /* CRI: hold the disc for us */
-void ADXM_Unlock(void);   /* and let it go */
-extern s32 D_0023BAF4;      /* CRI file system up */
-extern s32 D_0023BB08;      /* disc hold count */
-
 void MWSFD_GetCcirFx(void) {
     if (D_0023BAF4 != 0) {
         if (D_0023BB08 == 0) {
@@ -366,8 +439,6 @@ void MWSFD_CnvFrmUpHalfARGB8888(void) {
     }
 }
 
-s32 sceGsSyncV(s32 mode);
-
 /* Send a bank and wait until the driver has it. */
 // src: PAL-SERVER 0x001A4CD0 GUESS (confidence: medium)
 s32 rpc_call_sync_2arg(u8 *snd, u32 slot) {
@@ -387,9 +458,6 @@ s32 rpc_call_sync_2arg(u8 *snd, u32 slot) {
     MWSFD_CnvFrmUpHalfARGB8888();
     return r;
 }
-
-extern char D_00238648[];   /* ".snd" */
-extern u8 *D_003065DC[];    /* (Options) bank buffer */
 
 /* Load a .snd file into bank `slot` now. */
 void func_001D6EF0(const char *name, u32 slot) {
@@ -416,23 +484,14 @@ void func_001D6EF0(const char *name, u32 slot) {
     rpc_call_sync_2arg(buf, slot);
 }
 
-extern char D_002385E8[];   /* "common" */
-
 void Execute__8CItemCtlFv(void) {
     func_001D6EF0(D_002385E8, 0);
 }
 
-s32 func_001A7190(u32 core, u32 mode, s16 depth, u8 delay, u8 feedback);
-
 // src: MH1 0x00216030
 s32 flSndSetRev(u32 core, u32 mode, s32 depth, s32 delay, s32 feedback) {
-    return func_001A7190(core, mode, depth, delay, feedback);
+    return SdrSetRev(core, mode, depth, delay, feedback);
 }
-
-extern char D_002385F0[];   /* "start" */
-extern char D_002385F8[];   /* "download" */
-extern char D_00238608[];   /* "result" */
-extern char D_00238610[];   /* "shop" */
 
 /* The sound bank and reverb of a front-end screen. */
 void func_001D6D10(s32 screen) {
@@ -465,16 +524,11 @@ void func_001D6CD0(void) {
     func_001D6D10(0);
 }
 
-extern u8 D_00295C34[];     /* banks that are always there (no loading) */
-u16 func_001ADEF0(s32 which);   /* random numbers */
-s32 func_001A67B0(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag);
-s32 func_001A68D0(u32 key);
-
 /* Plays sound `id` of sound effect bank `bank`, then the sounds chained after it. vol (scaled from
    the table's, -1: as is) and pan (-1: the table's) apply to all of them; pitch and volume get the
    table's random spread. */
-s32 func_001ABAA0(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag);
-#ifdef NON_MATCHING   /* rewritten from the asm: only s-register choices differ (key/sign, tbl/pitch), as func_001ABE10 */
+#ifdef NON_MATCHING /* rewritten from the asm: only s-register choices differ (key/sign, tbl/pitch), as func_001ABE10 */
+/* likely: flSndRequest (medium; MH1 flSnd order and job: plays a sound and those chained to it) */
 s32 func_001ABAA0(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag) {
     SeInfo *tbl = D_00295C50[bank];
     SeInfo *e = &tbl[id];
@@ -520,12 +574,12 @@ loop:
             } else {
                 vol = (f32)v * ((f32)vol / 128.0f);
             }
-            if (func_001A67B0((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F)), vol, pan,
-                              pitch, flag) < 0) {
+            if (SdrSeReq((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F)), vol, pan, pitch,
+                              flag) < 0) {
                 goto out;
             }
         } else if (e->b0 == 1) {
-            if (func_001A68D0((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F))) < 0) {
+            if (SdrSeCancel((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F))) < 0) {
                 goto out;
             }
         } else {
@@ -546,12 +600,10 @@ start:
 }
 #endif
 
-
 /* Changes sound `id` of bank `bank` (and those chained after it) as it plays: volume (scaled from
    the table's) and pan (-1: the table's), with the table's random spread. */
-s32 func_001A69F0(u32 key, s8 vol, s8 pan, s16 pitch);
-s32 func_001ABE10(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
-#ifdef NON_MATCHING   /* rewritten from the asm: only s-register choices differ (key/sign, tbl/pitch) */
+#ifdef NON_MATCHING /* rewritten from the asm: only s-register choices differ (key/sign, tbl/pitch) */
+/* likely: flSndChange (medium; MH1 order after flSndRequest; changes a playing sound) */
 s32 func_001ABE10(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2) {
     SeInfo *tbl = D_00295C50[bank];
     SeInfo *e = &tbl[id];
@@ -593,12 +645,12 @@ loop:
                 v = 0x7F;
             }
             vol = (f32)v * ((f32)vol / 128.0f);
-            if (func_001A69F0((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F)), vol, pan,
-                              pitch) < 0) {
+            if (SdrSeChg((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F)), vol, pan, pitch) <
+                0) {
                 goto out;
             }
         } else if (e->b0 == 1) {
-            if (func_001A68D0((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F))) < 0) {
+            if (SdrSeCancel((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F))) < 0) {
                 goto out;
             }
         } else {
@@ -623,9 +675,6 @@ start:
 s32 func_001B7A50(s32 bank, s32 id, s32 unused) {
     return func_001ABAA0(bank, id, unused, -1, -1, -1, 0);
 }
-
-extern s32 *D_00217080[];
-s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan);
 
 /* Play a sound effect at pos (volume and pan from the listener, table k), once or (once 0)
    with flag. */
@@ -686,13 +735,6 @@ void func_001B6F00(s32 id) {
     func_001B7A50(12, id, 0);
 }
 
-extern u16 D_003065AA[];        /* the scenario */
-extern s16 D_006FC730[];        /* (GAME.BIN) per scenario: the sound for each of bank 2's */
-extern s16 D_006FC8D0[];
-extern s16 D_006FCA70[];
-extern s16 D_006FCC10[];
-extern s16 D_006FCDB0[];
-
 /* Bank 2's sound as the scenario has it (scenarios 1, 2, 0x1C, 0x23, 0x29 remap theirs). */
 s32 func_001B6F10(s32 sound) {
     switch (D_003065AA[0]) {
@@ -714,7 +756,6 @@ s32 func_001B6F10(s32 sound) {
     }
     return sound;
 }
-extern s16 D_0023BB40;      /* the last such sound */
 
 /* Plays a sound effect of bank 2 (func_001B6F10 picks it; 0xFF: none), at pos if given. */
 void func_001B6FD0(f32 *pos, s32 id) {
@@ -729,9 +770,6 @@ void func_001B6FD0(f32 *pos, s32 id) {
         D_0023BB40 = id;
     }
 }
-
-u16 func_001ADEF0(s32 n);
-void func_001B71C0(DrawObjFull *o, s32 n);
 
 /* One of two sounds at random: a player's own (1 or 2), or an enemy's (func_001B71C0, 0 or 1). */
 void func_001B7290(DrawObjFull *o) {
@@ -751,10 +789,6 @@ void func_001B7250(DrawObjFull *o, s32 se) {
     }
 }
 
-u16 func_001ADEF0(s32 n);
-extern s8 D_006FCF50[][2];      /* (GAME.BIN) per NPC model: [1] its footstep sound's offset */
-extern s8 D_006FD080[][3];      /* (GAME.BIN) per character and costume */
-
 /* The footstep sound's offset for a character (NPCs by model, players by character and costume). */
 s8 func_001B75E0(DrawObjFull *o) {
     if (o->unkBB4 != 0) {
@@ -763,11 +797,7 @@ s8 func_001B75E0(DrawObjFull *o) {
         return D_006FCF50[i][1];
     }
     return *(&D_006FD080[0][o->costume] + o->unkB98 * 3);
-
 }
-u16 func_5445D0(f32 *pos);
-void flmatInvert(Mat44 *out, const Mat44 *m);
-extern Mat44 D_003062E0;
 
 /* A character's footstep (kind 0/1 left and right foot, 2, 3, 4): bank 3's sound for it (players
    add their floor's, func_001B75E0) at its feet, plus the floor's (func_5445D0: low byte, high
@@ -819,26 +849,6 @@ void func_001B7410(DrawObjFull *o, s8 kind) {
     }
 }
 
-/* The enemy sound bank: pieces (sequences and waves) added one by one, then merged and sent as
-   one bank. */
-typedef struct {
-    s32 count;          /* pieces */
-    u8 *seqs[4];        /* each piece's sequences */
-    s32 seqSize;        /* sequence bytes so far */
-    s32 waveSize;       /* wave bytes so far */
-    u8 *seqBase;        /* where the sequences go */
-    u8 *waveBase;       /* where the waves go */
-} SeMerge;
-
-extern SeMerge hdpack;
-extern char D_00231AE8[];   /* "SND DATA OVER!" */
-s32 func_001BCA40(s32 n, u8 **seqs, u8 *out);
-void cScriptBase_sm_printf(const char *fmt, ...);
-void MWSFD_GetCcirFx(void);
-void MWSFD_CnvFrmUpHalfARGB8888(void);
-
-s32 func_001AC4C0(u8 *data, u8 *work, u32 slot);
-
 /* Merges the pieces into work and sends them as bank slot (waiting until the driver has it). */
 // src: PAL-SERVER 0x001A56F0 GUESS (confidence: medium)
 s32 rpc_call_sync_3arg(u8 *data, u8 *work, u32 slot) {
@@ -859,6 +869,7 @@ s32 rpc_call_sync_3arg(u8 *data, u8 *work, u32 slot) {
     return r;
 }
 
+/* likely: flSndPackLoadSub2 (medium; MH1 order before flSndJointInit, 0x1E4 bytes to its 0x1E8; sends joined pieces) */
 s32 func_001AC4C0(u8 *data, u8 *work, u32 slot) {
     u8 *snd;
     s8 *src;
@@ -893,14 +904,14 @@ s32 func_001AC4C0(u8 *data, u8 *work, u32 slot) {
     if (*(s32 *)(snd + 0x1C) + (n + hdpack.waveSize) > 0xBFFE0) {
         cScriptBase_sm_printf(D_00231AE8, n, hdpack.waveSize, *(s32 *)(snd + 0x1C));
     }
-    r = func_001A6DA0(slot, (u32)work, n, (u32)hdpack.waveBase, hdpack.waveSize,
-                      (u32)(snd + *(s32 *)(snd + 0x18)), *(s32 *)(snd + 0x1C));
+    r = SdrDmaLoadReq(slot, (u32)work, n, (u32)hdpack.waveBase, hdpack.waveSize, (u32)(snd + *(s32 *)(snd + 0x18)),
+                      *(s32 *)(snd + 0x1C));
     if (r < 0) {
         memset(d0, 0, sizeof(D_00295C50[0]));
         return r;
     }
     FlushCache(0);
-    func_001A7280(1);
+    SdrSendReq(1);
     return 0;
 }
 
@@ -929,47 +940,16 @@ void flSndJointInit(u8 *seqs, u8 *waves) {
     hdpack.waveSize = 0;
 }
 
-/* Adds a piece (.snd: sequences at +8, waves at +0x10). */
-void flSndJointSet(u8 *snd);
-extern char D_00238628[];   /* "s01_npc00" */
-
 /* The NPC voice bank. */
 void func_001D6E20(s32 unused) {
     func_001D6EF0(D_00238628, 0xD);
 }
 
-void func_001A6F20(void);
-
-void func_001AC210(void) {
-    func_001A6F20();
+void flSndAllStop(void) {
+    SdrAllStop();
 }
 
-/* Merging sound-driver sequence banks: each piece is a 16-byte header, a 0x28-byte header of chunk
-   offsets (-1: none) and up to five chunks, each {4 words: the 3rd its size, the 4th its last
-   index} then a table of entry offsets (-1: none) and the entries. The merge keeps piece 0's
-   headers and concatenates the entries, renumbering what entries refer to in the chunk before. */
-typedef struct {
-    u8 *base;           /* the piece */
-    u8 *base2;
-    u8 *hdr;            /* base + 0x10 */
-    u8 *c24;            /* its chunks (or (u8 *)-1) */
-    u8 *c14;
-    u8 *c18;
-    u8 *c1C;
-    u8 *c20;
-} SePiece;
-
-extern u8 *D_003089D0;      /* the output */
-extern u8 *D_003089D4;      /* its header */
-extern u8 *D_003089D8;      /* its chunk-offset header */
-extern u8 *D_003089E0;      /* the chunks written */
-extern u8 *D_003089E4;
-extern u8 *D_003089E8;
-extern u8 *D_003089EC;
-extern SePiece D_003089F0[16];
-void Mem_Fill(void *p, s32 c, u32 n);
-
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 #define CH_SIZE(c) (*(s32 *)((c) + 8))
 #define CH_LAST(c) (*(s32 *)((c) + 0xC))
@@ -1247,12 +1227,9 @@ void func_001B71C0(DrawObjFull *o, s32 se) {
 }
 #endif
 
-s8 func_00584790(u8 item);           /* GAME.BIN */
-
 /* A hit's sound se: an enemy's own (se 0, 6, 0x19: its sounds 6, 8, 9), or for a player the item in hand's
    (bank 8 + kind) when func_00584790 knows the item. */
-void func_001B7310(DrawObjFull *o, s32 se);
-#ifdef NON_MATCHING   /* open class: the original keeps dead copies of the next compare's constant after each b (3 instructions) */
+#ifdef NON_MATCHING /* open class: the original keeps dead copies of the next compare's constant after each b (3 instructions) */
 void func_001B7310(DrawObjFull *o, s32 se) {
     u8 item = o->unkC7C;
 

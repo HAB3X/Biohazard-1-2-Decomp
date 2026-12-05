@@ -14,9 +14,6 @@ void func_007D3430(u8 player, s32 a, s32 b);
 #include "object.h"
 
 s32 func_001AF500(void);
-s32 func_001ADDB0(s32 unused);
-void func_001AF800(u8 player);
-void func_001AF900(u8 player);
 
 s32 func_001ADDB0(s32 unused) {
     func_001330E8();

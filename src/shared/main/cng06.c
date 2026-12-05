@@ -8,13 +8,12 @@ int CngNetAQSessionWait();
 
 void CngSessionStart_online(CNGP2P *p);
 
-int CngNetAQSessionWait();
-
 int CngSessionStatGet(CNGP2P *s);
 
 void CngNetMcsP2PPoll(CNGP2P *p);
 
-void CngNetAQSendBuffReset(CNGAQ *q);
+void CngExitSession_online(CNGP2P *p);
+void CngExitSession(CNGP2P *p);
 
 // src: MH1 0x0022ED30
 void CngNetAQSendBuffReset(CNGAQ *q) {
@@ -23,10 +22,6 @@ void CngNetAQSendBuffReset(CNGAQ *q) {
     }
     q->scur = q->sbuf;
 }
-
-void CngExitSession_online(CNGP2P *p);
-
-void CngExitSession(CNGP2P *p);
 
 // src: MH1 (mh1-xbox cng06.c), the three below
 void CngNetAQSessionInit_online(CNGAQ *q) {

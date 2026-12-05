@@ -16,11 +16,8 @@ extern s32 Inet_interface_status[4];
 
 int Ave_SifBindRpc();
 
-int func_001C8C00(void);
-
-/* likely: CpInetInitialize (high; same code as File 1's function of that name) */
 // src: MH1 0x00235260
-int func_001C8C00(void) {
+int CpInetInitialize(void) {
     Inet_device_change_flag[0] = 0;
     Inet_device_change_num[0] = 0;
     Inet_interface_status[0] = 0;

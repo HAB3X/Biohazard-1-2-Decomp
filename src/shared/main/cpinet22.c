@@ -16,8 +16,8 @@ void al_cbfunc();
 void CpInetDelayThread();
 
 // src: MH1 0x00237900
-void CpInetDelayThread(ms)
-int ms;  {
+void CpInetDelayThread(ms) int ms;
+{
     int id;
 
     id = GetThreadId();

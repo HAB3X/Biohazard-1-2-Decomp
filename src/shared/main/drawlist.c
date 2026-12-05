@@ -5,13 +5,16 @@
 #include "options.h"
 
 void func_00195970(u8 cmd, ...);
-s32 func_0018C9A0(u32 entry, DmaQueue *q);
+s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q);
 void func_001B4390();    /* (s32 alt); called once with a stray second argument */
 void func_6AC010(void);          /* GAME.BIN */
 s32 flPS2DmaWait(void);
 void Loading_Request(void);
 
 #define D2_CHCR 0x1000A000       /* DMA channel 2 (GIF) */
+
+extern u8 *D_00239F84;            /* double-byte forms of the single-byte characters */
+void func_001B6310(u8 *src, u8 *dst);
 
 /* Close the main list and queue it, then flip its buffers. */
 void func_001B6210(void) {
@@ -33,7 +36,7 @@ void func_001B6210(void) {
             p[1] = 0;
             p[2] = 0;
             p[3] = 0;
-            func_0018C9A0(dl->head[dl->cur] & 0x0FFFFFFF, &flPs2VIF1Control);
+            flPS2DmaAddQueue(dl->head[dl->cur] & 0x0FFFFFFF, &flPs2VIF1Control);
         }
         dl->cur ^= 1;
         dl->ptr = dl->buf[dl->cur];
@@ -108,7 +111,7 @@ void func_001B4C50(void) {
             p[1] = 0;
             p[2] = 0;
             p[3] = 0;
-            func_0018C9A0(l->head[l->cur] & 0x0FFFFFFF, &flPs2VIF1Control);
+            flPS2DmaAddQueue(l->head[l->cur] & 0x0FFFFFFF, &flPs2VIF1Control);
             func_00195970(0x6C, 1);
         }
     flip:
@@ -138,11 +141,8 @@ void func_001B4C50(void) {
     Loading_Request();
 }
 
-extern u8 *D_00239F84;            /* double-byte forms of the single-byte characters */
-
 /* Copies Shift-JIS text, turning single-byte characters into their double-byte forms (D_00239F84). */
-void func_001B6310(u8 *src, u8 *dst);
-#ifdef NON_MATCHING   /* the original reloads *src for the lead-byte test (signed compares) and keeps the loop's load for the table index */
+#ifdef NON_MATCHING /* the original reloads *src for the lead-byte test (signed compares) and keeps the loop's load for the table index */
 void func_001B6310(u8 *src, u8 *dst) {
     u8 *p;
 

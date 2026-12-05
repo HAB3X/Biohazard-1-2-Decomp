@@ -27,7 +27,6 @@ void func_001B6A40(void) {
 }
 
 /* 0 more to do, 1 done, -1 failed. */
-s32 func_001B6A50(u8 *types);
 s32 func_001B6A50(u8 *types) {
     char name[0x100];
     s32 n2;
@@ -43,7 +42,7 @@ s32 func_001B6A50(u8 *types) {
             return -1;
         }
         flSndJointInit((u8 *)((u32)((u8 *)D_00306590.unk4C + 0x80000) + 0x3F & ~0x3F),
-                      (u8 *)((u32)((u8 *)D_00306590.unk4C + 0xC0000) + 0x3F & ~0x3F));
+                       (u8 *)((u32)((u8 *)D_00306590.unk4C + 0xC0000) + 0x3F & ~0x3F));
         sprintf(name, D_00231ED8, D_00231EF0);
         buf = (u8 *)((u32)((u8 *)D_00306590.unk4C + 0x4000) + 0x3F & ~0x3F);
         p = name;

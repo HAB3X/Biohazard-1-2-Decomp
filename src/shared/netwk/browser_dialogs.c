@@ -112,6 +112,23 @@ void func_00572850(NetBsWork *w) {
     }
 }
 
+u32 strlen(const char *);
+char *strcpy(char *, const char *);
+extern char D_005F3548[];
+void func_00553470(s32, u8, u16, char *);
+
+void func_00572A80(char *msg, s16 len, s32 color) {
+    if ((u32)len > 0xFF) {
+        len = 0xFF;
+    }
+    if (strlen(msg) > 0xFF) {
+        strcpy((char *)D_0023C08C + 0x68E89, D_005F3548);
+    } else {
+        strcpy((char *)D_0023C08C + 0x68E89, msg);
+    }
+    func_00553470(0, color, len, msg);
+}
+
 /* The same code as _cnet_RecvFromLbs_NoticeAnnexCommer, other symbols. */
 void BsSoftKbdTrans(void) {
     PageObj_DrawLayer(4);
@@ -168,6 +185,40 @@ void func_00572CD0(NetBsWork *w) {
 // src: MH1 0x005E4C80
 void DlgPointer_DrawAll(void) {
     PageObj_DrawLayer(BLAYER_POINTER);
+}
+
+void func_00573380(NetBsWork *);
+void func_005733E0(NetBsWork *);
+s32 func_00576160(s32, s32);
+
+void func_005732C0(s32 mode) {
+    NetBsWork *w;
+
+    switch (mode) {
+    case 1:
+        w = (NetBsWork *)func_00576160(8, 0);
+        if (w != 0) {
+            w->drawn = 1;
+            w->active = 1;
+            w->task = func_00573380;
+            w->trans = func_005733E0;
+            w->unk34 = 150.0f;
+            w->unk38 = 100.0f;
+            w->unk4C = 0;
+            w->unk50 = 0;
+            w->unk40 = 20.0f;
+            w->unk44 = 20.0f;
+            w->unk6 = 0;
+            w->unk7 = 0;
+            w->unkA = 0;
+            w->unkC = 5;
+            w->unkE = 0;
+            w->unk10 = 0;
+            D_0023C08C->unk68E86 = 1;
+            *((u8 *)D_0023C08C + 0x68E88) = 0;
+        }
+        break;
+    }
 }
 
 void func_00573380(NetBsWork *w) {

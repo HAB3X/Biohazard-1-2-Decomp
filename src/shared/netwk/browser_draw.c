@@ -42,6 +42,28 @@ void Font_Printf(const char *fmt, ...);
  * first parameter, as in the line draws: only in this order do the callers
  * set up their arguments as the game's code does.
  */
+void func_001AE290(void);
+void flSetRenderState(s32, s32);
+extern s32 D_0023C0A4;
+extern void (*D_0068AD30[])(void);
+
+void func_00576720(void) {
+    void (**fn)(void);
+    s32 n;
+
+    func_001AE290();
+    flSetRenderState(0xD, 0);
+    flSetRenderState(0x5F, 4);
+    flSetRenderState(0x60, 0);
+    flSetRenderState(0x5E, 0x32);
+    flSetRenderState(0x63, 0x10000);
+    flSetRenderState(0x6C, 0);
+    for (n = D_0023C0A4, fn = D_0068AD30; n != 0; n--, fn++) {
+        (*fn)();
+    }
+    flSetRenderState(0x6C, 1);
+}
+
 // src: MH2 0x00725360
 // src: MH1 0x005DBA80
 void Draw_RectClipped(s32 color, f32 left, f32 top, f32 right, f32 bottom) {

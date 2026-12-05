@@ -6,10 +6,17 @@
 #include "cri.h"
 #include "system.h"
 
-typedef struct { s32 index; s32 argLen; char *args; } ModuleEntry;
+typedef struct {
+    s32 index;
+    s32 argLen;
+    char *args;
+} ModuleEntry;
 
 /* DRIVE.DAT: packed IOP modules */
-typedef struct { s32 offset; s32 size; } DriveEntry;
+typedef struct {
+    s32 offset;
+    s32 size;
+} DriveEntry;
 typedef struct {
     s32 unk0;
     s32 count;
@@ -27,6 +34,27 @@ extern DriveEntry D_01000008[]; /* DRIVE.DAT's entries once it is loaded at 0x01
 
 void func_0018D1F0(char *path, s32 argLen, char *args, s32 tries);
 void func_001BB420(void);
+
+void sceVpu0Reset(void);
+void flPS2DmaInitControl(DmaQueue *q, s32 size, s32 (*handler)(s32));
+s32 flPS2DmaInterrupt(s32 channel);
+void flPS2VramFullClear(void);
+void Gs_SetupDisplay(s32 a, s32 b, s32 c, s32 d, s32 e);
+void Gs_ShowFrame(s32 a, s32 b);
+void flPADInitialize(void);
+extern s32 gModelCount;
+extern s32 gPalCount;
+extern s32 flSystemRenderOperation;
+extern s32 D_0023BA90;
+extern s32 D_0023BA94;
+extern s32 gTexCount;
+extern void *D_0023BAD0;    /* free() for the engine */
+extern void *D_0023BAD4;    /* malloc() for the engine */
+extern s32 D_0023BAA8;
+void mflInit(u32 base, u32 size, s32 align);
+void flPS2SystemTmpBuffFlush(void);
+u32 flPS2DmaWait(void);
+extern s32 D_0023BA2C;
 
 s32 func_001AA7D0(DriveDat *archive, s32 index, s32 argLen, char *args) {
     s32 result;
@@ -99,30 +127,7 @@ void func_001AA830(void) {
     func_0018D1F0(D_00231AB0, 0x10, D_00231AD0, 0);
 }
 
-void sceVpu0Reset(void);
-void func_0018C8E0(DmaQueue *q, s32 size, s32 (*handler)(s32));
-s32 func_0018CC10(s32 channel);
-void func_0018D760(void);
-void func_0019ED40(void);
-void Gs_SetupDisplay(s32 a, s32 b, s32 c, s32 d, s32 e);
-void Gs_ShowFrame(s32 a, s32 b);
-void func_001A0E40(void);
-
-/* Memory: a 22 MiB heap from malloc; 14 MiB of it is managed by the block allocator. */
-extern s32 gModelCount;
-extern s32 gPalCount;
-extern s32 flSystemRenderOperation;
-extern s32 D_0023BA90;
-extern s32 D_0023BA94;
-extern s32 gTexCount;
-extern void *D_0023BAD0;    /* free() for the engine */
-extern void *D_0023BAD4;    /* malloc() for the engine */
-extern s32 D_0023BAA8;
-
-void func_001A02C0(u32 base, u32 size, s32 align);
-
-/* likely: flPS2VramInit (high; same two clearing loops as mh1-xbox flPS2VramInit) */
-void func_0019E0A0(void) {
+void flPS2VramInit(void) {
     s32 i;
 
     D_0023BA60 = 0;
@@ -137,12 +142,12 @@ void func_0019E0A0(void) {
     }
 }
 
-/* likely: system_work_init (high; clears flPs2State, flPS2VramInit, heap, fmsInitialize, mflInit: mh1-xbox flsys) */
-s32 func_0019EA50(void) {
+/* Memory: a 22 MiB heap from malloc; 14 MiB of it is managed by the block allocator. */
+s32 system_work_init(void) {
     u32 mem;
 
     Mem_Fill(&flPs2State, 0, sizeof(SysWork));
-    func_0019E0A0();
+    flPS2VramInit();
     mem = ((u32)malloc(0x01600000 + 0x3F) + 0x3F) & ~0x3F;
     if (mem == 0) {
         return 0;
@@ -151,7 +156,7 @@ s32 func_0019EA50(void) {
     flPs2State.blockSize = 0xE00000;
     mem = flAllocMemoryS(flPs2State.blockSize);
     flPs2State.blockMem = mem;
-    func_001A02C0(mem, flPs2State.blockSize, 0x40);
+    mflInit(mem, flPs2State.blockSize, 0x40);
     flPs2State.unk3F0 = 0;
     D_0023BAD4 = flAllocMemory;
     gTexCount = 0;
@@ -166,11 +171,7 @@ s32 func_0019EA50(void) {
 }
 
 /* The packet buffers: two 512 KiB blocks, one filled while the other is drawn. */
-void flPS2SystemTmpBuffFlush(void);
-u32 flPS2DmaWait(void);
-
-/* likely: flPS2SystemTmpBuffInit (high; two 512 KiB handles then flPS2SystemTmpBuffFlush, as mh1-xbox) */
-void func_0018D760(void) {
+void flPS2SystemTmpBuffInit(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
@@ -197,7 +198,7 @@ s32 subsystem_init_build_table10_register(void) {
     s32 i;
 
     func_001AA830();
-    if (func_0019EA50() == 0) {
+    if (system_work_init() == 0) {
         return 0;
     }
     sceGsResetPath();
@@ -207,23 +208,22 @@ s32 subsystem_init_build_table10_register(void) {
     }
     sceVpu0Reset();
     flPs2VIF1Control.channel = 1;
-    func_0018C8E0(&flPs2VIF1Control, 0x1000, func_0018CC10);
+    flPS2DmaInitControl(&flPs2VIF1Control, 0x1000, flPS2DmaInterrupt);
     return 1;
 }
 
-/* likely: flInitialize (high; (640, 448) and the same sequence as mh1-xbox flInitialize) */
-s32 func_0019E9A0(s32 width, s32 height) {
+s32 flInitialize(s32 width, s32 height) {
     if (subsystem_init_build_table10_register() == 0) {
         return 0;
     }
-    func_0018D760();
+    flPS2SystemTmpBuffInit();
     flPs2State.swapWait = 0;
     flPs2State.nextSwapWait = 0;
     flPs2State.vcount = 0;
-    func_0019ED40();
+    flPS2VramFullClear();
     Gs_SetupDisplay(4, 4, 1, 0, 1);
     Gs_ShowFrame(0, 1);
-    func_001A0E40();
+    flPADInitialize();
     while ((flPs2State.vsync = sceGsSyncV(0)) != 0) {
     }
     HW_REG32(0x10000810) = 0x80;   /* T1_MODE: count bus clocks */
@@ -245,8 +245,6 @@ void flInitPhaseFinished(void) {
 void flSetFPS(s32 wait) {
     flPs2State.nextSwapWait = wait;
 }
-
-extern s32 D_0023BA2C;
 
 void func_001A02B0(s32 value) {
     D_0023BA2C = value;

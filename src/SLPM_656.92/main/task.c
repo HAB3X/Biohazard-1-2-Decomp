@@ -8,7 +8,6 @@ s32 func_001AF500(void);
 
 void func_001B6630(void (*fn)(Task *), s16 slot);
 void func_001B67C0(s8 ovl, s8 ovl2);
-void func_001B7A10(void);
 
 void func_001B7A10(void) {
     func_001AF500();

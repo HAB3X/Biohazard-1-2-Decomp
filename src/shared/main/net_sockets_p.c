@@ -17,7 +17,7 @@
 #include "mh2/libkernl.h"
 #pragma optimization_level 4
 
-void * memset(void *p, s32 c, u32 n);
+void *memset(void *p, s32 c, u32 n);
 
 extern s32 gHostCacheNext;
 
@@ -42,6 +42,8 @@ extern HostSlot gHostCache[8];
 s32 atoi(s8 *s);
 
 u32 strlen(s8 *s);
+
+s32 *net_gethostbyname(s8 *name);
 
 /*
  * inet_addr(): the dotted-quad address in str, in network order. Returns 0 when str is not
@@ -97,8 +99,6 @@ s32 net_inet_addr(s8 *str) {
     return ((oct3 << 24) & 0xFF000000) | (((oct2 << 16) & 0xFF0000) | ((oct0 & 0xFF) | ((oct1 << 8) & 0xFF00)));
 }
 
-s32 *net_gethostbyname(s8 *name);
-
 /*
  * The address of host, in network order: a dotted address directly, otherwise a DNS lookup
  * (net_gethostbyname). Returns -1 when the lookup fails.
@@ -119,7 +119,8 @@ s32 net_resolve(s8 *host) {
         return -1;
     }
     addrBytes = (u8 *)hent->h_addr_list[0];
-    return ((addrBytes[3] << 24) & 0xFF000000) | (((addrBytes[2] << 16) & 0xFF0000) | (addrBytes[0] | ((addrBytes[1] << 8) & 0xFF00)));
+    return ((addrBytes[3] << 24) & 0xFF000000) |
+           (((addrBytes[2] << 16) & 0xFF0000) | (addrBytes[0] | ((addrBytes[1] << 8) & 0xFF00)));
 }
 
 /* Empties net_gethostbyname's cache (gHostCache), holding the socket lock. */

@@ -12,6 +12,21 @@ extern char D_00238590[];   /* "%s/r%03d%02d%02d.rdt" */
 extern char D_002385A8[];   /* "data/rdt" */
 extern char D_002385C0[];   /* "r%03d%02d%02d.rdt" */
 
+typedef struct {
+    void (*fn)();       /* 0x0 */
+    s32 part;           /* 0x4: (99: none) */
+    s32 slot;           /* 0x8: where it is copied, 0 or 1 (99: not) */
+    s32 call;           /* 0xC: 0 fn(copy 0, size), 1 fn(copy 1), 2 fn(copy 0, copy 1), 99 fn(), 999 end */
+} RoomPart;
+
+extern RoomPart D_00218F20[];
+void func_001D6960(void);
+extern char D_00238728[]; /* "%s/dm%03d.bin" */
+extern char D_00238738[]; /* "data/edit/eve" */
+extern char D_00238748[]; /* "dm%03d.bin" */
+s32 sprintf(char *s, const char *fmt, ...);
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 size);
+
 void func_001D68C0(void) {
     char name[0x100];
     Options *o = &D_00306590;
@@ -25,16 +40,6 @@ void func_001D68C0(void) {
     }
 }
 
-typedef struct {
-    void (*fn)();       /* 0x0 */
-    s32 part;           /* 0x4: (99: none) */
-    s32 slot;           /* 0x8: where it is copied, 0 or 1 (99: not) */
-    s32 call;           /* 0xC: 0 fn(copy 0, size), 1 fn(copy 1), 2 fn(copy 0, copy 1), 99 fn(), 999 end */
-} RoomPart;
-
-extern RoomPart D_00218F20[];
-
-void func_001D6960(void);
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 void func_001D6960(void) {
@@ -95,13 +100,6 @@ void func_001D6960(void) {
     }
 }
 #endif
-
-extern char D_00238728[]; /* "%s/dm%03d.bin" */
-extern char D_00238738[]; /* "data/edit/eve" */
-extern char D_00238748[]; /* "dm%03d.bin" */
-s32 sprintf(char *s, const char *fmt, ...);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 size);
-s32 func_001A96E0(const char *name, void *buf);
 
 /* Load the room's dm file (mode 0: to Options.speech, 1: to unk6C + 0x10000); a missing one
    leaves a zero word. */

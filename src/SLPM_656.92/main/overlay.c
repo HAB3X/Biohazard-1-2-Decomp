@@ -6,7 +6,6 @@
 extern u8 D_0030665A[];     /* (Options) overlay to come back to */
 
 void func_001A8990(u32 ovl);
-void func_001A9080(void);
 
 /* Loads SINGLE.BIN/NETAQ.BIN's slot (overlay 4). */
 void func_001A9080(void) {

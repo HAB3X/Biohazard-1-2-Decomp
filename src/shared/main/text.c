@@ -8,6 +8,15 @@ extern u8 *D_00306650[];            /* (Options) the event list (evelist.dat) */
 extern char D_00308F30[];           /* converted text */
 s32 strlen(const char *s);
 
+extern char *D_002180F0[90];        /* the extra characters' names */
+
+#ifdef VERSION_F2
+extern u8 D_003065CD[];             /* (Options) the language */
+extern char **D_0021ECC0[];         /* per language: the extra characters' names */
+#endif
+
+extern char *D_002176F0[];
+
 /* The event list's text is stored inverted: dst = each byte of src xor 0xFF, up to its end. */
 void func_001BFFB0(u8 *src, char *dst) {
     s32 n = strlen((char *)src);
@@ -73,13 +82,6 @@ char *func_001C02A0(s32 file, s32 item) {
     return D_00308F30;
 }
 
-extern char *D_002180F0[90];        /* the extra characters' names */
-
-#ifdef VERSION_F2
-extern u8 D_003065CD[];             /* (Options) the language */
-extern char **D_0021ECC0[];         /* per language: the extra characters' names */
-#endif
-
 char *func_001C0180(s32 n) {
 #ifdef VERSION_F2
     if (n < 0 || n >= 93) {
@@ -95,8 +97,6 @@ char *func_001C0180(s32 n) {
 }
 
 /* System message id's text. */
-extern char *D_002176F0[];
-
 #ifdef VERSION_F2
 extern char **D_0021EAE0[];         /* per language */
 extern char **D_0021EB20[];

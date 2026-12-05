@@ -13,12 +13,9 @@
 #include "mh2/mem_util.h"
 #include "mh2/packet_tim2.h"
 
-s32 func_0019D230(u32 handle);
-
 /* As flReleasePaletteHandle, without flushing the DMA queue first. */
-/* likely: Pal_ReleaseKeep (high; same code as File 1's function of that name) */
 // src: MH2 0x0017C000
-s32 func_0019D230(u32 handle) {
+s32 Pal_ReleaseKeep(u32 handle) {
     TexRec *palRec = &gPalRecs[handle - 1];
 
     if (handle == 0) {

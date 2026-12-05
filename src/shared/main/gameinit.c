@@ -12,23 +12,121 @@ extern HeapMark D_0029B100[8];
 extern s32 D_0023BB20;          /* deepest mark used */
 extern s32 D_0023BB24;          /* most memory taken under one mark */
 
+extern u8 D_00306590[0xE0];
+s32 flGetFrame(u32 *mark);
+void func_001AE160(void);
+void func_001B98A0(void);
+void flReleaseFrame(u32 *mark);
+
+/* A simple arena carved from the big block. */
+typedef struct {
+    u32 base;
+    u32 size;
+    u32 used;
+    u32 left;
+} Arena;
+
+extern Arena D_0029B0F0;
+extern u8 D_0023BB38[8];
+extern char D_00217248[];       /* "Nov 17 2003" */
+extern char D_00217258[];       /* "22:18:28" */
+extern char *D_00217270[12];    /* "Jan" ... "Dec" */
+extern char D_00232020[];       /* "%02d" */
+extern char D_00232028[];       /* "0%s" */
+extern char D_00232030[];       /* "%s" */
+extern char D_00232038[];       /* "%s%s%s%s%s" */
+extern char D_002F87F0[];
+char *strtok(char *s, const char *delim);
+s32 strcmp(const char *a, const char *b);
+extern u8 D_00324580[0x8000];
+extern u8 D_0032C580[0x8000];
+
+typedef struct {
+    char build[10];     /* "YYMMDDhh" */
+    char version[10];   /* "1000" */
+    s32 unk14;
+} BuildInfo;
+
+extern BuildInfo D_00334580;
+extern char D_00239B90[];       /* "1000" */
+char *strncpy(char *dst, const char *src, u32 n);
+
+/* The game's persistent state (what goes into a save), cleared at start-up. */
+typedef struct {
+    u8 unk0[0x1C];
+    u8 unk1C;
+    u8 unk1D[3];
+    u8 nameCount;               /* 0x20 */
+    u8 unk21[2];
+    u8 unk23;
+    u8 unk24[0x9C - 0x24];
+    char names[1][0x18];        /* 0x9C */
+    u8 unkB4[0x2394 - 0xB4];
+    s32 unk2394;
+    u8 unk2398[0x4078 - 0x2398];
+    s32 unk4078;
+    u8 unk407C[0x4094 - 0x407C];
+    u32 unlocked[(0x4234 - 0x4094) / 4];     /* 0x4094: bit set */
+} GameState;
+
+extern GameState D_00301D60;
+extern s16 D_002167D0[];        /* bits set at start, -1 terminated */
+extern u8 D_00239F58[8];        /* name slots, 0xFF terminated */
+extern char *D_002167B0[];
+extern char D_00231C70[];       /* "%s" */
+extern s16 D_0023BBA4;
+extern s16 D_0023BB94;
+extern u32 D_0023BB68[2];       /* heap mark for the game */
+
+typedef struct {
+    u32 a3065D8;
+    u32 a3065DC;
+    u32 a3065E0;
+    u8 pad3065E4[0xc];
+    u32 a3065F0;
+    u32 a3065F4;
+    u32 a3065F8;
+    u32 a3065FC;
+    u32 a306600;
+    u32 a306604;
+    u32 a306608;
+    u32 a30660C;
+    u32 a306610;
+    u32 a306614;
+    u32 a306618;
+    u32 a30661C;
+    u32 a306620;
+    u32 a306624;
+    u32 a306628;
+    u32 a30662C;
+    u32 a306630;
+    u32 a306634;
+    u32 a306638;
+    u32 a30663C;
+    u32 a306640;
+} GameAreas;
+
+extern GameAreas D_003065D8;   /* addresses of the game's memory areas */
+void flSetFPS(s32 wait);
+void func_001A02B0(s32 value);
+
+/* The build-id delimiters " :\t\n" (see func_001B98A0). */
+typedef struct {
+    char s[5];
+} Delims;
+
+extern Delims D_00239FA0;
+
 void func_001ADEA0(void) {
     memset(D_0029B100, 0, sizeof(D_0029B100));
     D_0023BB20 = 0;
     D_0023BB24 = 0;
 }
 
-extern u8 D_00306590[0xE0];
-
 void func_001ADE70(void) {
     memset(D_00306590, 0, sizeof(D_00306590));
     func_001ADEA0();
 }
-
-s32 flGetFrame(u32 *mark);
-void func_001AE160(void);
-void func_001B98A0(void);
-void func_001D9790(void);
 
 void func_001AE9E0(u32 *mark) {
     s32 i = 0;
@@ -67,8 +165,6 @@ u32 func_001AE950(u32 size) {
     return flAllocMemory(size);
 }
 
-void flReleaseFrame(u32 *mark);
-
 /* Gives back everything taken since a mark (and the marks inside it). */
 void func_001AEA90(u32 *mark) {
     s32 i = 0;
@@ -93,16 +189,6 @@ void func_001AEA90(u32 *mark) {
 void func_001AEB40(void) {
 }
 
-/* A simple arena carved from the big block. */
-typedef struct {
-    u32 base;
-    u32 size;
-    u32 used;
-    u32 left;
-} Arena;
-
-extern Arena D_0029B0F0;
-
 void func_001AEB50(u32 base, u32 size) {
     memset(&D_0029B0F0, 0, sizeof(Arena));
     D_0029B0F0.base = base;
@@ -122,8 +208,6 @@ u32 func_001AEBB0(u32 size) {
     return p;
 }
 
-extern u8 D_0023BB38[8];
-
 void func_001AFB80(void) {
     memset(D_0023BB38, 0xFF, sizeof(D_0023BB38));
 }
@@ -133,39 +217,30 @@ s32 func_001A85B0(s32 unused) {
 }
 
 /* The build id, from the date and time the executable was built: "YYMMDDhhmm". */
-extern char D_00217248[];       /* "Nov 17 2003" */
-extern char D_00217258[];       /* "22:18:28" */
-extern char *D_00217270[12];    /* "Jan" ... "Dec" */
-extern char D_00232020[];       /* "%02d" */
-extern char D_00232028[];       /* "0%s" */
-extern char D_00232030[];       /* "%s" */
-extern char D_00232038[];       /* "%s%s%s%s%s" */
-extern char D_002F87F0[];
-char *strtok(char *s, const char *delim);
-s32 strcmp(const char *a, const char *b);
-
-#ifdef NON_MATCHING   /* the stack layout of the local buffers differs */
+/* match: the buffers are declared in the order the original's stack holds them. The delimiters are a
+   char array initialised with " :\t\n" in the original; its bytes stay in the data assembly (the build takes
+   no data from C yet), so they are copied from there as one struct. */
 void func_001B98A0(void) {
-    char date[0x20];
-    char time[0x20];
-    char minute[8];
-    char hour[8];
-    char day[8];
-    char month[8];
-    char year2[8];
-    char hh[8];
-    char mi[8];
+    Delims delim = D_00239FA0;
+    char year[8];
     char mon[8];
     char dd[8];
-    char year[8];
-    char delim[] = " :\t\n";
+    char hh[8];
+    char mi[8];
+    char year2[8];
+    char month[8];
+    char day[8];
+    char hour[8];
+    char minute[8];
+    char date[0x20];
+    char time[0x20];
     s32 i;
 
     strcpy(date, D_00217248);
     strcpy(time, D_00217258);
-    strcpy(mon, strtok(date, delim));
-    strcpy(dd, strtok(NULL, delim));
-    strcpy(year, strtok(NULL, delim));
+    strcpy(mon, strtok(date, delim.s));
+    strcpy(dd, strtok(NULL, delim.s));
+    strcpy(year, strtok(NULL, delim.s));
     strcpy(year2, year + 2);
     for (i = 0; i < 12; i++) {
         if (strcmp(D_00217270[i], mon) == 0) {
@@ -178,25 +253,12 @@ void func_001B98A0(void) {
     } else {
         sprintf(day, D_00232030, dd);
     }
-    strcpy(hh, strtok(time, delim));
-    strcpy(mi, strtok(NULL, delim));
+    strcpy(hh, strtok(time, delim.s));
+    strcpy(mi, strtok(NULL, delim.s));
     sprintf(hour, D_00232030, hh);
     sprintf(minute, D_00232030, mi);
     sprintf(D_002F87F0, D_00232038, year2, month, day, hour, minute);
 }
-#endif
-
-extern u8 D_00324580[0x8000];
-extern u8 D_0032C580[0x8000];
-typedef struct {
-    char build[10];     /* "YYMMDDhh" */
-    char version[10];   /* "1000" */
-    s32 unk14;
-} BuildInfo;
-
-extern BuildInfo D_00334580;
-extern char D_00239B90[];       /* "1000" */
-char *strncpy(char *dst, const char *src, u32 n);
 
 #pragma push
 #pragma opt_propagation off
@@ -212,30 +274,6 @@ void func_001D9790(void) {
     info->unk14 = 0;
 }
 #pragma pop
-
-/* The game's persistent state (what goes into a save), cleared at start-up. */
-typedef struct {
-    u8 unk0[0x1C];
-    u8 unk1C;
-    u8 unk1D[3];
-    u8 nameCount;               /* 0x20 */
-    u8 unk21[2];
-    u8 unk23;
-    u8 unk24[0x9C - 0x24];
-    char names[1][0x18];        /* 0x9C */
-    u8 unkB4[0x2394 - 0xB4];
-    s32 unk2394;
-    u8 unk2398[0x4078 - 0x2398];
-    s32 unk4078;
-    u8 unk407C[0x4094 - 0x407C];
-    u32 unlocked[(0x4234 - 0x4094) / 4];     /* 0x4094: bit set */
-} GameState;
-
-extern GameState D_00301D60;
-extern s16 D_002167D0[];        /* bits set at start, -1 terminated */
-extern u8 D_00239F58[8];        /* name slots, 0xFF terminated */
-extern char *D_002167B0[];
-extern char D_00231C70[];       /* "%s" */
 
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 void func_001AE160(void) {
@@ -260,44 +298,8 @@ void func_001AE160(void) {
 #endif
 
 /* Memory for the game's systems: a 5.75 MiB block from the heap, split into named areas. */
-extern s16 D_0023BBA4;
-extern s16 D_0023BB94;
-extern u32 D_0023BB68[2];       /* heap mark for the game */
-typedef struct {
-    u32 a3065D8;
-    u32 a3065DC;
-    u32 a3065E0;
-    u8 pad3065E4[0xc];
-    u32 a3065F0;
-    u32 a3065F4;
-    u32 a3065F8;
-    u32 a3065FC;
-    u32 a306600;
-    u32 a306604;
-    u32 a306608;
-    u32 a30660C;
-    u32 a306610;
-    u32 a306614;
-    u32 a306618;
-    u32 a30661C;
-    u32 a306620;
-    u32 a306624;
-    u32 a306628;
-    u32 a30662C;
-    u32 a306630;
-    u32 a306634;
-    u32 a306638;
-    u32 a30663C;
-    u32 a306640;
-} GameAreas;
-
-extern GameAreas D_003065D8;   /* addresses of the game's memory areas */
-void flSetFPS(s32 wait);
-void func_001A02B0(s32 value);
-
 #ifdef NON_MATCHING   /* constant and register order near the end (11 instructions) differ */
-   differently from the original */
-void func_001B94E0(void) {
+differently from the original * / void func_001B94E0(void) {
     func_001A85B0(0);
     D_0023BBA4 = 0;
     func_001AFB80();

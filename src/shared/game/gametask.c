@@ -987,7 +987,7 @@ s32 func_001B9EB0(void);
 void func_00341B20(void);
 void func_001AD190(s32 n);
 void func_001AD420(s32 n);
-void func_001AC210(void);
+void flSndAllStop(void);
 void func_005CDE40(void);
 void func_00348DA0(void);
 void func_005BC140(void);
@@ -1218,7 +1218,7 @@ s32 func_005C0C60(void) {
 #endif
 
 void func_001B3960(void);
-void func_001AC210(void);
+void flSndAllStop(void);
 void func_00349DE0(void);
 void func_00349E20(void);
 void func_001AD1E0(s32 n);
@@ -1789,7 +1789,7 @@ void func_005BD690(void) {
             func_001B3960();
             func_001AD420(1);
             func_001AD420(2);
-            func_001AC210();
+            flSndAllStop();
             if (D_0023BE7C->kind != 0) {
                 func_00349DE0();
                 func_00349E20();
@@ -1809,7 +1809,7 @@ void func_005BD690(void) {
             D_0048BF60.unk3D[1] = 0;
             func_001AD420(1);
             func_001AD420(2);
-            func_001AC210();
+            flSndAllStop();
             func_001B3960();
         } else {
             for (i = 0; i < 0x10; i++) {
@@ -2009,7 +2009,7 @@ void func_005CE2F0(void) {
             func_001AD190(0);
             func_001AD420(1);
             func_001AD420(2);
-            func_001AC210();
+            flSndAllStop();
             g->step++;
             break;
         }
@@ -2019,7 +2019,7 @@ void func_005CE2F0(void) {
         func_001AD190(0);
         func_001AD420(1);
         func_001AD420(2);
-        func_001AC210();
+        flSndAllStop();
         func_001B80D0();
         func_00348DA0();
         func_005BC140();

@@ -144,5 +144,3 @@ s32 ModelFile_GetPartMats(u8 *modelFile, u32 partIdx, s32 *outMatIds) {
     }
     return 1;
 }
-
-ModelChunk *ModelFile_Header(u8 *file);

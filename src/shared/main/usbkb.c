@@ -26,6 +26,9 @@ extern s32 D_0023BCA0;
 extern s32 D_0023BCA4;
 extern UsbKbInfo gUsbKbInfo;
 
+typedef s32 (*KbStep)(s8 *step);
+extern KbStep jtbl_00219060[];     /* func_001D7E00, usbkbdm_Init, ... */
+
 /* Start the library: done (0) if it can't or no keyboard can connect. */
 // src: MH1 0x0023D3C0
 s32 usbkbdm_Init(s8 *step) {
@@ -115,9 +118,6 @@ s32 func_001D8080(s8 *step) {
     D_0023BC94 = 1;
     return 0;
 }
-
-typedef s32 (*KbStep)(s8 *step);
-extern KbStep jtbl_00219060[];     /* func_001D7E00, usbkbdm_Init, ... */
 
 // src: MH1 0x0023D370
 s32 usbkbdm_init(void) {

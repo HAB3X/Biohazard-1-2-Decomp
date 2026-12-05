@@ -19,7 +19,65 @@ extern u8 *D_0023BC80;
 extern Slot1468 *D_0023BC84;
 
 void func_001D1750(GameWork *w);
-#ifdef NON_MATCHING   /* the second loop's registers differ */
+
+void texset_free_contained_handles(s16 *tex);
+void func_001D1C90(u8 group, u16 id, s16 *tex);
+void func_001D0300(s32 first, s32 n);
+char *func_001D0960(s32 id, u32 arg, s32 kind, s32 alt);
+void func_001A9FF0(const char *name, s16 *tex, s32 base, s32 a);
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+s32 func_001D0020(const char *name, s32 id, s32 mode);
+extern char D_00238090[];   /* ".tm2" */
+extern char D_00238138[];   /* "EM\\%s" */
+extern char D_00238140[];   /* "NPC\\%s" */
+static EnemyModel *modelcache_find_by_key(u8 group, u16 id);
+void modelcache_decref_and_free(EnemyModel *m);
+void func_001B0540(Slot1468 *m);
+void func_001D24E0(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group, Slot1468 *owner);
+void func_001AA150(const char *name, Slot1468 *m, s16 *tex, s32 base, u32 flags, s32 load, Slot1468 *owner);
+void load_character_stat_table(Slot1468 *m, void *model, s16 *tex);
+void func_001B1D30(Slot1468 *m);
+void load_room_object_table(Slot1468 *m, void *model, u8 mode);
+void model_load_dispatch_by_id(s32 id, Slot1468 *m, void *motion);
+extern char D_00238098[];   /* ".AMO" */
+extern char D_002380A0[];   /* ".AHI" */
+extern char D_00238148[];   /* "_N.AMO" */
+void zero_init_block_0x640(u16 *anims);
+void decode_roster_into_grid8(u16 *file, EnemyMotions *out, s32 size, s32 per, s32 base);
+extern char D_00238150[];   /* "%se%02d_%03d.bin" */
+extern char D_00238170[];   /* "..\\data\\rom\\motion\\enemy\\" */
+void flCompact(void);
+void func_001D0440(s32 base);
+void set_default_msg_attributes(void);
+extern u8 D_0048C030[];
+void func_001D2DC0(void);
+extern ThingKind D_00357E60[];
+extern s16 D_0023BB98;
+extern Slot1468 D_0042A2C0[];
+u8 *record_pool_reserve(s32 count, s32 owner);
+void func_001B1BF0(u8 *buf);
+void func_001D3AE0(u8 kind, u8 slot, u8 n, u8 sub, s32 shared);
+
+/* A 500-anim motion bank (an enemy type's extra motions). */
+typedef struct {
+    u8 count;
+    u8 per;
+    u8 unk2; /* 0x2: 2 once loaded */
+    u8 unk3;
+    u16 anims[500];
+} EnemyMotions500; /* 0x3EC */
+
+extern EnemyMotions D_0048FDB0[6];
+extern EnemyMotions500 D_0048E620[6];
+extern char *D_00358050[]; /* motion files by def unk2 */
+extern char *D_00358110[]; /* extra motion files (< 50) */
+void func_001D6700(s32 unused, u8 type, u8 variant);
+extern Slot1468 D_003F3090[]; /* the NPCs' models */
+void send_member_op3_aux(u8 held, u8 model);
+void send_room_member_op(u8 slot, u8 model, u8 kind, u8 held);
+
+/* Clears the texture, model and motion slots and gives each model slot its buffers in the work memory. */
+/* match: the motion buffers are walked by a second pointer, set before the count: the original's registers. */
 void func_001D1750(GameWork *w) {
     s32 i;
     EnemyModel *ref;
@@ -27,6 +85,7 @@ void func_001D1750(GameWork *w) {
     Slot1468 *slot;
     u8 *buf;
     s32 j;
+    u8 *mot;
     EnemyMotionSlot *b;
 
     memset(D_00321450, 0, sizeof(D_00321450));
@@ -57,19 +116,18 @@ void func_001D1750(GameWork *w) {
         info++;
     } while (i < 0x10);
     memset(D_00321350, 0, sizeof(D_00321350));
+    mot = (u8 *)(w->unk14 + 0x27680);
     b = D_00321350;
     i = 0;
-    buf = (u8 *)(w->unk14 + 0x27680);
     do {
-        b->buf = (EnemyMotions *)buf;
+        b->buf = (EnemyMotions *)mot;
         memset(b->buf, 0, 0x1000);
         b->index = i;
-        buf += 0x1000;
+        mot += 0x1000;
         i++;
         b++;
     } while (i < 4);
 }
-#endif
 
 /* Texture slots. */
 
@@ -85,8 +143,6 @@ static EnemyTex *texset_find_free_slot(s32 mode) {
     }
     return NULL;
 }
-
-void texset_free_contained_handles(s16 *tex);
 
 // src: PAL-SERVER 0x001CD4C0 GUESS (confidence: high)
 void texset_decref_and_free(EnemyTex *t) {
@@ -109,8 +165,6 @@ static EnemyTex *texset_find_by_key(u8 group, u16 id) {
     }
     return NULL;
 }
-
-void func_001D1C90(u8 group, u16 id, s16 *tex);
 
 /* The texture slot of id (loaded when new): its index, -1 when all are taken. */
 // src: PAL-SERVER 0x001CD570 GUESS (confidence: high)
@@ -180,8 +234,6 @@ void texset_bulk_clear_by_flags(s32 mode, s32 group) {
     }
 }
 
-void func_001D0300(s32 first, s32 n);
-
 // src: PAL-SERVER 0x001CD7C0 GUESS (confidence: high)
 void texset_free_contained_handles(s16 *tex) {
     s32 i;
@@ -193,14 +245,6 @@ void texset_free_contained_handles(s16 *tex) {
         func_001D0300(*tex, 1);
     }
 }
-
-char *func_001D0960(s32 id, u32 arg, s32 kind, s32 alt);
-void func_001A9FF0(const char *name, s16 *tex, s32 base, s32 a);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-s32 func_001D0020(const char *name, s32 id, s32 mode);
-extern char D_00238090[];   /* ".tm2" */
-extern char D_00238138[];   /* "EM\\%s" */
-extern char D_00238140[];   /* "NPC\\%s" */
 
 /* Loads a model's textures (up to 7 from its list file; from the archive in the release). */
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
@@ -295,9 +339,6 @@ end:
 
 /* Model slots. */
 
-static EnemyModel *modelcache_find_by_key(u8 group, u16 id);
-void modelcache_decref_and_free(EnemyModel *m);
-
 /* Lets go of a model slot for mode. */
 // src: PAL-SERVER 0x001CDA90 GUESS (confidence: high)
 void modelcache_deref_with_flags(s32 mode, s32 group, s32 id) {
@@ -332,8 +373,6 @@ static EnemyModel *modelcache_find_free_slot(s32 mode) {
     }
     return NULL;
 }
-
-void func_001B0540(Slot1468 *m);
 
 // src: PAL-SERVER 0x001CDBB0 GUESS (confidence: high)
 void modelcache_decref_and_free(EnemyModel *m) {
@@ -400,13 +439,9 @@ void modelcache_bulk_clear_by_flags(s32 mode, s32 group) {
     }
 }
 
-void func_001D24E0(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group,
-                   Slot1468 *owner);
-
 /* Loads model id with textures tex (or takes the slots that have them) for owner (NULL: just
    keep them loaded); flags 0x80000000 the scenario holds them, 0x40000000 (2), else the room;
    0x20000000 the _N variant. */
-s32 func_001D2260(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared);
 s32 func_001D2260(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared) {
     EnemyModel *m;
     EnemyTex *t;
@@ -491,21 +526,10 @@ void func_001D24C0(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared, s3
     func_001D2260(owner, id, texId, flags, shared);
 }
 
-void func_001AA150(const char *name, Slot1468 *m, s16 *tex, s32 base, u32 flags, s32 load,
-                   Slot1468 *owner);
-void load_character_stat_table(Slot1468 *m, void *model, s16 *tex);
-void func_001B1D30(Slot1468 *m);
-void load_room_object_table(Slot1468 *m, void *model, u8 mode);
-void model_load_dispatch_by_id(s32 id, Slot1468 *m, void *motion);
-extern char D_00238098[];   /* ".AMO" */
-extern char D_002380A0[];   /* ".AHI" */
-extern char D_00238148[];   /* "_N.AMO" */
-
 /* Loads a model (load & 0x7F >= 2: its mesh, then its skeleton when for an object; 0x80: the _N
    variant, without one). */
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
-void func_001D24E0(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group,
-                   Slot1468 *owner) {
+void func_001D24E0(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group, Slot1468 *owner) {
     char name[0x100];
     char *path;
     char *p;
@@ -625,9 +649,6 @@ s32 roster_id_present_in_any_group(Slot1468 *m) {
 }
 
 /* Motion buffers. */
-
-void zero_init_block_0x640(u16 *anims);
-
 // src: PAL-SERVER 0x001CE4B0 GUESS (confidence: high)
 void group_slot_free_by_ids(u16 type, u16 kind) {
     EnemyMotionSlot *s;
@@ -708,12 +729,7 @@ s32 group_roster_update_by_id(EnemyMotions *dst, u16 type, s32 kind, s16 a) {
     return 1;
 }
 
-void decode_roster_into_grid8(u16 *file, EnemyMotions *out, s32 size, s32 per, s32 base);
-extern char D_00238150[];   /* "%se%02d_%03d.bin" */
-extern char D_00238170[];   /* "..\\data\\rom\\motion\\enemy\\" */
-
 /* Loads type's motion file kind into a free buffer. */
-void func_001D2B90(u16 type, s16 sub, u8 kind);
 void func_001D2B90(u16 type, s16 sub, u8 kind) {
     EnemyMotionSlot *s;
     char name[0x100];
@@ -784,15 +800,9 @@ void collect_state1_entity_ids(u16 *models, u16 *texs, u16 *motions) {
     }
 }
 
-void flCompact(void);
-void func_001D0440(s32 base);
-void set_default_msg_attributes(void);
-extern u8 D_0048C030[];
-
 /* Loads what the room's enemy groups need for the scenario and lets go of what they no longer
    do. */
-void func_001D2DC0(void);
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 void func_001D2DC0(void) {
     u16 models[0x10];
@@ -906,7 +916,6 @@ void func_001D2DC0(void) {
 }
 #endif
 
-
 /* The scenario's NPC models (texture ids 0x1400..). */
 // src: PAL-SERVER 0x001CEF80 GUESS (confidence: medium)
 void broadcast_state2_members(void) {
@@ -932,15 +941,7 @@ void broadcast_state2_members(void) {
 
 /* A model of enemy type n (kind 0) or NPC type n (kind 1, D_00357E60), variant sub, into slot
    (textures from 0x1200/0x1300 + slot * 4); shared models (D_0023BB98 not 1) get 0x80000000. */
-extern ThingKind D_00357E60[];
-extern s16 D_0023BB98;
-extern Slot1468 D_0042A2C0[];
-u8 *record_pool_reserve(s32 count, s32 owner);
-void func_001B1BF0(u8 *buf);
-void func_001D0440(s32 base);
-
-void func_001D3AE0(u8 kind, u8 slot, u8 n, u8 sub, s32 shared);
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 void func_001D3AE0(u8 kind, u8 slot, u8 n, u8 sub, s32 shared) {
     u32 flags = 0;
@@ -973,31 +974,15 @@ void func_001D3AE0(u8 kind, u8 slot, u8 n, u8 sub, s32 shared) {
 }
 #endif
 
-/* A 500-anim motion bank (an enemy type's extra motions). */
-typedef struct {
-    u8 count;
-    u8 per;
-    u8 unk2;            /* 0x2: 2 once loaded */
-    u8 unk3;
-    u16 anims[500];
-} EnemyMotions500;      /* 0x3EC */
-
 // src: PAL-SERVER 0x001D0A10 GUESS (confidence: medium)
 void decode_roster_grid8_state2(u16 *file, EnemyMotions500 *out, s32 size) {
     decode_roster_into_grid8(file, (EnemyMotions *)out, size, 500, 0);
     out->unk2 = 2;
 }
 
-extern u8 D_0048C030[];             /* by enemy type: its motion bank (0xFF: none) */
-extern EnemyMotions D_0048FDB0[6];
-extern EnemyMotions500 D_0048E620[6];
-extern char *D_00358050[];          /* motion files by def unk2 */
-extern char *D_00358110[];          /* extra motion files (< 50) */
-
 /* Enemy type's motions into a free bank (copied from a loaded slot, or read), and its extra
    motions. */
-void func_001D6700(s32 unused, u8 type, u8 variant);
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 void func_001D6700(s32 unused, u8 type, u8 variant) {
     u8 *bank = &D_0048C030[type];
@@ -1024,7 +1009,8 @@ void func_001D6700(s32 unused, u8 type, u8 variant) {
     m = &D_0048FDB0[i];
     if (group_roster_update_by_id(m, type, variant, i) != 1) {
         buf = (u8 *)D_00306590.unk4C;
-        decode_roster_into_grid8((u16 *)buf, m, gfx_decode_image_dispatch(D_00358050[defs[variant].unk2], buf, 0x20001, 0), 200, 0);
+        decode_roster_into_grid8((u16 *)buf, m,
+                                 gfx_decode_image_dispatch(D_00358050[defs[variant].unk2], buf, 0x20001, 0), 200, 0);
     }
     buf = (u8 *)D_00306590.unk4C;
     k = defs[variant].unk2;
@@ -1037,13 +1023,9 @@ void func_001D6700(s32 unused, u8 type, u8 variant) {
 }
 #endif
 
-extern Slot1468 D_003F3090[];       /* the NPCs' models */
-void send_member_op3_aux(u8 held, u8 model);
-
 /* NPC slot's model (textures 0x1400 + slot * 8; 0x1600 for kind 1, which also gets its held
    item). */
-void send_room_member_op(u8 slot, u8 model, u8 kind, u8 held);
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
+#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
 // src: PAL-SERVER 0x001CF7C0 GUESS (confidence: medium)
 void send_room_member_op(u8 slot, u8 model, u8 kind, u8 held) {
     Slot1468 *m;

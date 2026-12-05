@@ -4,7 +4,9 @@
    contributors; include/mh1/LICENSE): src/main/net/cpinet19.c. */
 #include "mh1/types.h"
 
-typedef struct SEMAP { int cur, max, init, wait, attr, opt; } SEMAP;
+typedef struct SEMAP {
+    int cur, max, init, wait, attr, opt;
+} SEMAP;
 
 void *memset();
 

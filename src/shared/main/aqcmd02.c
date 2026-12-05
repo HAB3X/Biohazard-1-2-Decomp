@@ -75,10 +75,6 @@ void CngNetAQcommandSort(AQLIST *l) {
     UpdateAQcommandList(l, v);
 }
 
-void MakePointerList(AQNODE **v, AQLIST *l);
-
-void UpdateAQcommandList(AQLIST *l, AQNODE **v);
-
 // src: MH1 0x0022F620
 void AQQuickSort(AQNODE **v, int n) {
     if (n > 1) {

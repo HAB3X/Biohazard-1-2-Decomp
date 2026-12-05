@@ -4,6 +4,35 @@
 void func_001BACB0(Task *t);
 void func_001BAE10(Task *t);
 
+void func_001A8990(u32 ovl);
+void func_001B67A0(s16 slot, void (*onKill)(void));
+void Tsk_Execute(void (*fn)(Task *), s16 slot);
+void func_001BB200(void);
+void func_001BD8F0(void);
+void func_001B8D00(Task *t);
+void func_001B2C90(void);
+void Execute__8CItemCtlFv(void);
+extern s8 D_0023BB90;
+s32 func_001D99C0(void);
+void func_001A8B40(void);
+void PatchLoadinDNAS_Init(void);
+void func_001BB190(void);
+void func_001D5320(void);
+extern s32 D_0023BBB0;      /* the update check's answer */
+s32 func_001AFB10(void);
+s32 func_001BB210(void);
+void func_001C0940(s32 a, s32 b);
+s32 func_001C0C20(void);
+void func_001BA7A0(s16 id);
+s32 usbkbdm_init(void);
+void flSetRenderState(s32 cmd, u32 arg);
+void func_001BAD50(s32 logo);
+void func_001B9CC0(void);
+void func_001B9240(void);
+void func_001BA870(void);
+void func_001B6850(void);
+void func_001B66A0(s16 slot);
+
 void func_001BAC60(Task *t) {
     switch (t->step) {
     case 0:
@@ -14,16 +43,6 @@ void func_001BAC60(Task *t) {
         break;
     }
 }
-
-void func_001A8990(u32 ovl);
-void func_001B67A0(s16 slot, void (*onKill)(void));
-void Tsk_Execute(void (*fn)(Task *), s16 slot);
-void func_001BB200(void);
-void func_001BD8F0(void);
-void func_001B8D00(Task *t);
-void func_001B2C90(void);
-void Execute__8CItemCtlFv(void);
-extern s8 D_0023BB90;
 
 void func_001BACB0(Task *t) {
     t->step++;
@@ -36,13 +55,6 @@ void func_001BACB0(Task *t) {
     func_001B2C90();
     Execute__8CItemCtlFv();
 }
-
-s32 func_001D99C0(void);
-void func_001A8B40(void);
-void PatchLoadinDNAS_Init(void);
-void func_001BB190(void);
-void func_001D5320(void);
-extern s32 D_0023BBB0;      /* the update check's answer */
 
 void func_001BAE50(void) {
     if (D_0023BBB0 == 0) {
@@ -59,20 +71,6 @@ void func_001BAD20(void) {
     func_001BB190();
     func_001D5320();
 }
-
-s32 func_001AFB10(void);
-s32 func_001BB210(void);
-void func_001C0940(s32 a, s32 b);
-s32 func_001C0C20(void);
-void func_001BA7A0(s16 id);
-s32 usbkbdm_init(void);
-void flSetRenderState(s32 cmd, u32 arg);
-void func_001BAD50(s32 logo);
-void func_001B9CC0(void);
-void func_001B9240(void);
-void func_001BA870(void);
-void func_001B6850(void);
-void func_001B66A0(s16 slot);
 
 #ifdef NON_MATCHING   /* the original reads the step into a2 */
 /* The boot sequence: controllers, memory card, hard disk, then the logos, then the title (DEMO.BIN). */

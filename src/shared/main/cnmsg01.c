@@ -33,8 +33,6 @@ f32 CngNet_MSG_ReadFloat32(CCnNetMsg *);
 
 int CCnNetMsgBob_CnReadU16(void *);
 
-int CCnNetMsg_CnReadU8(void *);
-
 int CCnNetMsgBob_CnReadU8(void *);
 
 void CCnNetMsgBob_Construct(void *, void *);
@@ -45,7 +43,13 @@ void *memmove(void *, void *, u32);
 
 void tmplCCnNetMsg_CnClear(CCnNetMsg *, void *, int);
 
-void CCnNetMsg_CnClear(CCnNetMsg *);
+int CpInetTcpSelect2();
+int CCnNetMsg_CnGetReadSize(CCnNetMsg *);
+int CCnNetMsg_CnRead();
+int CnInetCheckMcsPacket2(void *msg, s32 *len);
+void CCnNetMsg_CnPurgeData(CCnNetMsg *, int);
+void tmplCCnNetMsg_CnClear(CCnNetMsg *m, void *buf, int size);
+int CCnNetMsgBob_CnGetReadSize(CCnNetMsg *);
 
 /* Receives up to 0x384 bytes (and no more than the free space) into the message buffer; returns the byte count. */
 // src: MH1 0x00230070
@@ -69,16 +73,6 @@ int CnInetMcsInitialize(int sock) {
     tmplCCnNetMsg_CnClear(&mcs_recv_buff, _mcs_recv_buff, 0x400);
     return 0;
 }
-
-int CpInetTcpSelect2();
-
-int CCnNetMsg_CnGetReadSize(CCnNetMsg *);
-
-int CCnNetMsg_CnRead();
-
-int CnInetCheckMcsPacket2(void *msg, s32 *len);
-
-void CCnNetMsg_CnPurgeData(CCnNetMsg *, int);
 
 /* Pulls whole packets from the mcs socket into out (at most max bytes): type-1 packets (>= 12 bytes) get a 2 byte
    header (length, 0x60) in front, type-2 packets (>= 2 bytes) are copied as they are. Returns the byte count,
@@ -202,8 +196,6 @@ int CCnNetMsgBob_CnGetReadSize(CCnNetMsg *m) {
     return m->size - m->rd;
 }
 
-void tmplCCnNetMsg_CnClear(CCnNetMsg *m, void *buf, int size);
-
 // src: MH1 (mh1-xbox cnmsg01.c)
 void CCnNetMsg_CnReadTop(CCnNetMsg *m) {
     CngNet_MSG_ReadTop(m);
@@ -268,5 +260,3 @@ void CCnNetMsg_CnPurgeData(CCnNetMsg *m, int n) {
         m->rd = 0;
     }
 }
-
-int CCnNetMsgBob_CnGetReadSize(CCnNetMsg *);

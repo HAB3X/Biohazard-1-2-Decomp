@@ -70,6 +70,11 @@ s32 sceDmaSync(DmaChan *chan, s32 mode, s32 timeout);
 
 #pragma optimization_level 4
 
+#define GS_SET_DISPFB(fbp, fbw, psm) ((u64)(fbp) | ((u64)(fbw) << 9) | ((u64)(psm) << 15))
+
+#define GS_SET_DISPLAY(dx, dy, magh, dw, dh) \
+    ((u64)(dx) | ((u64)(dy) << 12) | ((u64)(magh) << 23) | ((u64)(dw) << 32) | ((u64)(dh) << 44))
+
 /* Level 4. The clear packet's stores follow the game's order: the store
  * order decides where the compiler schedules the two stores of 71
  * (GS_REG_TEST_1, also the VBlank callback's argument) and the two
@@ -173,8 +178,9 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
         gSysWork.fbPageH = 32;
         break;
     }
-    size = fbDepth * (gSysWork.fbPageH * (((frameHeight + gSysWork.fbPageH - 1) / gSysWork.fbPageH) *
-                                    (gSysWork.fbPageW * ((frameWidth + gSysWork.fbPageW - 1) / gSysWork.fbPageW))));
+    size =
+        fbDepth * (gSysWork.fbPageH * (((frameHeight + gSysWork.fbPageH - 1) / gSysWork.fbPageH) *
+                                       (gSysWork.fbPageW * ((frameWidth + gSysWork.fbPageW - 1) / gSysWork.fbPageW))));
     gSysWork.fbBlock[0] = Vram_AllocBlock(size) & 0xFFFF;
     gSysWork.fbBlock[1] = Vram_AllocBlock(size) & 0xFFFF;
     switch (gSysWork.zDepth) {
@@ -205,8 +211,10 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
         gSysWork.zMax = 16777000.0f;
         break;
     }
-    gSysWork.zBlock = Vram_AllocBlock(zDepth * (gSysWork.zPageW * ((frameWidth + gSysWork.zPageW - 1) / gSysWork.zPageW) *
-                                           (gSysWork.zPageH * ((frameHeight + gSysWork.zPageH - 1) / gSysWork.zPageH)))) & 0xFFFF;
+    gSysWork.zBlock =
+        Vram_AllocBlock(zDepth * (gSysWork.zPageW * ((frameWidth + gSysWork.zPageW - 1) / gSysWork.zPageW) *
+                                  (gSysWork.zPageH * ((frameHeight + gSysWork.zPageH - 1) / gSysWork.zPageH)))) &
+        0xFFFF;
     gSysWork.scrollX = 0;
     gSysWork.scrollY = 0;
     gFrameImage.width = frameWidth;
@@ -243,7 +251,8 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     secondEnv[2] = 0x1000000000008008;
     secondEnv[3] = GIF_REG_AD;
     fbw = (u64)(gDispWidth / 64) << 16;
-    gDrawEnv[0][6] = gDrawEnv[0][4] = ((u64)gSysWork.fbPsm << 24) | ((u64)(gSysWork.fbBlock[1] >> 5) | fbw) | ((u64)1 << 32);
+    gDrawEnv[0][6] = gDrawEnv[0][4] =
+        ((u64)gSysWork.fbPsm << 24) | ((u64)(gSysWork.fbBlock[1] >> 5) | fbw) | ((u64)1 << 32);
     gDrawEnv[0][5] = GS_REG_FRAME_1;
     gDrawEnv[0][7] = GS_REG_FRAME_2;
     secondEnv[4] = ((u64)gSysWork.fbPsm << 24) | ((u64)(gSysWork.fbBlock[0] >> 5) | fbw) | ((u64)1 << 32);
@@ -277,7 +286,7 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     secondEnv[18] = 1;
     firstEnv[19] = GS_REG_COLCLAMP;
     secondEnv[19] = GS_REG_COLCLAMP;
-    DmaTag_End((u128 *) &gClearPacket, 19, 1, 0);
+    DmaTag_End((u128 *)&gClearPacket, 19, 1, 0);
     gClearPacket.fba.data = 0;
     gClearPacket.vifFlush = VIF_FLUSHA;
     gClearPacket.scissor.data = 0;
@@ -322,10 +331,6 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
 }
 
 #pragma optimization_level reset
-#define GS_SET_DISPFB(fbp, fbw, psm) ((u64)(fbp) | ((u64)(fbw) << 9) | ((u64)(psm) << 15))
-
-#define GS_SET_DISPLAY(dx, dy, magh, dw, dh) \
-    ((u64)(dx) | ((u64)(dy) << 12) | ((u64)(magh) << 23) | ((u64)(dw) << 32) | ((u64)(dh) << 44))
 
 /*
  * Shows frame buffer buf (0 or 1): sends its draw environment

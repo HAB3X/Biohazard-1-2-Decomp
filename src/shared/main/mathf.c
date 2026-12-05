@@ -16,15 +16,20 @@ typedef struct {
     f32 x, y, z;
 } Vec3f;
 
+void flSinCos(f32 *s, f32 *c, f32 x);
+void flvecRotY(f32 *v, f32 angle);
+f32 flArcTan(f32 x);
+extern f32 D_00239C94;          /* pi */
+extern f32 D_00239C98;          /* -2 pi */
+void flmatMakeScale33(f32 x, f32 y, f32 z, f32 *m);    /* VU0: scale matrix */
+void flmatMul33_2(f32 *a, const f32 *b);           /* VU0: a = a * b */
+
 // src: MH1 0x00173300
 void flvecCopy(f32 *dst, const f32 *src) {
     *(Vec3f *)dst = *(const Vec3f *)src;
 }
 
-void flSinCos(f32 *s, f32 *c, f32 x);
-
 /* Turns v by angle about y. */
-void flvecRotY(f32 *v, f32 angle);
 /* |x| */
 // src: MH1 0x00173540
 f32 flAbs(f32 x) {
@@ -38,8 +43,6 @@ f32 flAbs(f32 x) {
 f32 flArcCos(f32 x) {
     return acosf(x);
 }
-
-f32 flArcTan(f32 x);
 
 /* asin */
 // src: MH1 0x00173570
@@ -64,7 +67,6 @@ f32 func_00191B70(f32 x) {
     return func_0018EED0(x);
 }
 
-void flSinCos(f32 *s, f32 *c, f32 x);
 #ifdef NON_MATCHING   /* the original keeps s and c in a2/t1 across the VU0 call */
 // src: MH1-SYM 0x00173620
 void flSinCos(f32 *s, f32 *c, f32 x) {
@@ -88,10 +90,6 @@ f32 func_00191BD0(f32 x) {
     return modff(x, &ip);
 }
 
-extern f32 D_00239C94;          /* pi */
-extern f32 D_00239C98;          /* -2 pi */
-
-f32 func_00191950(u32 a);
 /* A 16-bit angle (0x10000 = a full turn) in radians, -pi..pi */
 f32 func_00191950(u32 a) {
     f32 r = 0.0054931640625f * a;
@@ -104,9 +102,6 @@ f32 func_00191950(u32 a) {
     return r;
 }
 
-void flmatMakeScale33(f32 x, f32 y, f32 z, f32 *m);    /* VU0: scale matrix */
-void flmatMul33_2(f32 *a, const f32 *b);           /* VU0: a = a * b */
-
 /* Scales matrix m by s. */
 void func_0018F9F0(f32 *m, const f32 *s) {
     f32 t[16];
@@ -116,7 +111,6 @@ void func_0018F9F0(f32 *m, const f32 *s) {
 }
 
 /* sqrt of |x| */
-/* likely: flAbsSqrt (high; automodellista exact; sqrt of |x|) */
-f32 func_00191AA0(f32 x) {
+f32 flAbsSqrt(f32 x) {
     return flSqrt(flAbs(x));
 }

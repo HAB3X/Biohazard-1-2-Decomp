@@ -15,8 +15,6 @@ void func_001B5FB0(char *s);
 char *func_001C05A0(char *s, char *tag);
 char *func_001C0600(char *s, char *out);
 void func_001C06A0(u8 *tag);
-s32 func_001C1FF0(s32 x, s32 y, char *s, s32 max);
-s32 func_001C2250(s32 x, s32 y, char *s, s32 max);
 
 /* Draws a line of tagged text at (x, y); with max > 0 only its first max characters.
    Returns how many characters were drawn when it stopped early, else 0. */

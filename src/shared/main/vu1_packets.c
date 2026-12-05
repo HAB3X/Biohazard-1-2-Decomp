@@ -10,6 +10,7 @@
 #include "mh2/vu1_packets.h"
 #include "mh2/packet_tim2.h"
 
+/* clang-format off */
 /* Takes the three light directions dirs[0..2] into model space (each times the transpose
  * of the 3x3 part of model, the model's matrix, which undoes its rotation), normalises them
  * and stores them transposed in dst, so that the VU1 program gets the three N.L with
@@ -75,3 +76,4 @@ asm void Vu1_PutLightDirs(f32 *dst, f32 *model, f32 *dirs) {
     jr ra
     nop
 }
+/* clang-format on */

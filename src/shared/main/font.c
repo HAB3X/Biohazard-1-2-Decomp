@@ -10,6 +10,72 @@
 s32 strlen(const char *s);
 void func_001B4390();
 
+u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
+
+typedef struct {
+    s32 encoding;
+    s32 glyphSize;
+    s32 packed;
+    s32 unk14;
+    s32 uploadBytes;
+    u8 *clutData;       /* 0x14: 2 bytes per entry */
+    s32 cluts;
+    s32 glyphs;
+    s32 glyphBytes;
+    s32 fontSize;       /* 0x24 */
+    s32 pad[3];
+} FontInfo;             /* 0x34 */
+
+extern FontInfo D_00216A80[];
+extern u32 D_00239F78[2];       /* DMA addresses of the two packet buffers */
+extern u8 D_002C0FC0[0x24170];
+extern u8 D_0029CE40[0x24170];
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+extern char *D_00216C20[]; /* font file names */
+extern s32 D_0023BB30;
+extern void (*D_0029B0D0[8])(void);
+
+/* Debug text lines */
+typedef struct {
+    s16 used; /* 0x00 */
+    s16 x;
+    s16 y;
+    s16 timer; /* 0x06: frames left */
+    u8 size; /* 0x08 */
+    s8 fade; /* 0x09: 1 fading in, 2 fading out at the end */
+    u8 color; /* 0x0A: alpha */
+    u8 prio; /* 0x0B */
+    u8 text[0x80]; /* 0x0C */
+} TextLine; /* 0x8C */
+
+typedef struct {
+    u8 unk0[0x10];
+    TextLine line[32]; /* 0x10 */
+} TextLines;
+
+extern TextLines D_002F7440;
+void func_001B3400(void);
+s32 func_001A8AD0(s32 id, s32 slot);
+s32 func_006AC490(void); /* GAME.BIN */
+void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 color);
+extern u8 D_48C024[]; /* (SUBMAIN.BIN) */
+void func_001B3960(void);
+void func_006AE930(void); /* GAME.BIN */
+#define SJIS_LEAD(c) (((c) >= 0x80 && (c) < 0xA0) || ((c) >= 0xE0 && (c) < 0x100))
+extern char D_00231CB8[]; /* "<p >" */
+extern char D_00231CC0[]; /* "<c >" */
+/* utf82unicode: the library copy at lib/sf3/.../knjsub_scan.c (flfntGetUTF8 in Auto Modellista): the character at
+   *str, moving str on; -1 for a bad sequence. */
+s32 utf82unicode(const u8 **str);
+extern u32 D_00216980[]; /* colours for <c n> */
+extern u32 D_0021699C[]; /* default colour */
+void func_001B43C0(u8 *s);
+s32 ascii2sjis_sce(u32 c);
+u32 sjis2jis_nec(u32 sj);
+s32 func_001B6980(s32 id);
+s32 vsprintf(char *buf, const char *fmt, va_list ap);
+void func_001B5FB0(char *s);
+
 /* Text attributes of the list text currently goes to */
 void func_001B4300(s32 size) {
     D_00239F80->size = size;
@@ -37,7 +103,6 @@ void func_001B4380(u32 color) {
     D_00239F80->color = color;
 }
 
-u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* GS packet: an image upload of w x h pixels from src to (dx, dy) in the buffer at dbp. */
 u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h) {
@@ -116,26 +181,7 @@ u32 *func_001B5860(DrawList *dl, u32 *p) {
     return p;
 }
 
-typedef struct {
-    s32 encoding;
-    s32 glyphSize;
-    s32 packed;
-    s32 unk14;
-    s32 uploadBytes;
-    u8 *clutData;       /* 0x14: 2 bytes per entry */
-    s32 cluts;
-    s32 glyphs;
-    s32 glyphBytes;
-    s32 fontSize;       /* 0x24 */
-    s32 pad[3];
-} FontInfo;             /* 0x34 */
-
-extern FontInfo D_00216A80[];
-extern u32 D_00239F78[2];       /* DMA addresses of the two packet buffers */
-extern u8 D_002C0FC0[0x24170];
-extern u8 D_0029CE40[0x24170];
-
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 /* Set up the main list for font `mode` loaded at `font`. */
 void func_001B3B20(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
@@ -201,10 +247,7 @@ void func_001B3B20(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
 }
 #endif
 
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-extern char *D_00216C20[];      /* font file names */
-
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
+#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Load font `mode` (top bit: already loaded) and start the text list. */
 void func_001B39B0(u32 mode) {
     u8 *buf;
@@ -230,9 +273,6 @@ ready:
 #endif
 
 /* Per-frame callbacks */
-extern s32 D_0023BB30;
-extern void (*D_0029B0D0[8])(void);
-
 void func_001AEC40(void (*fn)(void)) {
     s32 i;
 
@@ -267,29 +307,7 @@ void func_001AECB0(void (*fn)(void)) {
     D_0023BB30--;
 }
 
-/* Debug text lines */
-typedef struct {
-    s16 used;           /* 0x00 */
-    s16 x;
-    s16 y;
-    s16 timer;          /* 0x06: frames left */
-    u8 size;            /* 0x08 */
-    s8 fade;            /* 0x09: 1 fading in, 2 fading out at the end */
-    u8 color;           /* 0x0A: alpha */
-    u8 prio;            /* 0x0B */
-    u8 text[0x80];      /* 0x0C */
-} TextLine;             /* 0x8C */
-
-typedef struct {
-    u8 unk0[0x10];
-    TextLine line[32];  /* 0x10 */
-} TextLines;
-
-extern TextLines D_002F7440;
-void func_001B3400(void);
-
 /* 1 if a line of size at y doesn't cross one above prio and a line is free. */
-static s32 func_001B3490(s32 prio, s32 x, s32 y, s32 size);
 static s32 func_001B3490(s32 prio, s32 x, s32 y, s32 size) {
     TextLines *t = &D_002F7440;
     TextLine *l;
@@ -324,7 +342,6 @@ s32 func_001B3550(s32 x, s32 y, u8 *text) {
 
 /* Puts up a line of text (fade 0: at once, else fading in) if nothing above prio is in its way;
    its alpha, or NULL. */
-u8 *func_001B35E0(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text, s32 fade);
 u8 *func_001B35E0(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text, s32 fade) {
     TextLines *t = &D_002F7440;
     TextLine *l;
@@ -359,9 +376,6 @@ u8 *func_001B35E0(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text, s32 fad
     l->fade = (s16)fade;
     return &l->color;
 }
-
-s32 func_001A8AD0(s32 id, s32 slot);
-s32 func_006AC490(void);             /* GAME.BIN */
 
 /* Shows text (no fade), unless it is busy (func_001A8AD0) online and func_006AC490 says the game shows it (prio < 6). */
 void func_001B3720(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text) {
@@ -417,7 +431,6 @@ void func_001B2C90(void) {
 }
 
 /* The text is cleared and its drawing taken off the frame's jobs. */
-void func_001B2CC0(void);
 void func_001B2CC0(void) {
     func_001B3960();
     func_001AECB0(func_001B3400);
@@ -426,26 +439,27 @@ void func_001B2CC0(void) {
     }
 }
 
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Hide lines covered by a higher-priority line */
+/* match: b is set between y and end, and prio declared before them: the original's registers. */
 void func_001B3350(void) {
     TextLines *t = &D_002F7440;
     TextLine *a = D_002F7440.line;
     TextLine *b;
     s32 i;
     s32 j;
+    s32 prio;
     s32 y;
     s32 end;
-    s32 prio;
 
     for (i = 0; i < 32; i++, a++) {
         if (a->used == 0) {
             continue;
         }
         y = a->y;
+        b = t->line;
         end = y + a->size;
         prio = a->prio;
-        for (j = 0, b = t->line; j < 32; j++, b++) {
+        for (j = 0; j < 32; j++, b++) {
             if (b->used != 0 && b->prio < prio && b->y < end && y < b->y + b->size) {
                 a->used = 0;
                 break;
@@ -453,10 +467,6 @@ void func_001B3350(void) {
         }
     }
 }
-#endif
-
-void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 color);
-extern u8 D_48C024[];   /* (SUBMAIN.BIN) */
 
 void func_001B3400(void) {
     TextLine *l;
@@ -477,11 +487,6 @@ void func_001B3400(void) {
     }
 }
 
-s32 func_001A8AD0(s32 id, s32 slot);
-void func_001B3960(void);
-void func_006AE930(void);           /* GAME.BIN */
-
-void func_001B2D00(void);
 /* Once a frame: the lines' timers and fades. */
 void func_001B2D00(void) {
     TextLine *l;
@@ -542,12 +547,7 @@ void func_001B2D00(void) {
     }
 }
 
-#define SJIS_LEAD(c) (((c) >= 0x80 && (c) < 0xA0) || ((c) >= 0xE0 && (c) < 0x100))
-
-extern char D_00231CB8[];   /* "<p >" */
-extern char D_00231CC0[];   /* "<c >" */
-
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 /* Width of a line in half-width units (tags don't count) */
 s32 func_001B2EA0(u8 *s) {
@@ -595,11 +595,7 @@ s32 func_001B2EA0(u8 *s) {
 }
 #endif
 
-extern u32 D_00216980[];    /* colours for <c n> */
-extern u32 D_0021699C[];      /* default colour */
-void func_001B43C0(u8 *s);
-
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 /* Draw a string at (x, y); \\n starts a new line at x. */
 void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
@@ -710,8 +706,6 @@ void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
 #endif
 
 /* Half-width (ASCII, katakana) to the full-width Shift-JIS character (matched in the sf3 library, knjsub.c) */
-s32 ascii2sjis_sce(u32 c);
-
 s32 func_001B5250(s32 c) {
     c &= 0xFF;
     if (c < 0x60) {
@@ -734,9 +728,7 @@ s32 func_001B5160(u32 c, s32 encoding) {
 }
 
 /* Shift-JIS to JIS, NEC mapping (matched in the sf3 library, knjsub.c) */
-u32 sjis2jis_nec(u32 sj);
-
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 /* Glyph number of a character */
 static inline s32 JisCell(u32 v) {
@@ -785,7 +777,7 @@ u8 *func_001B4960(DrawList *dl, s32 glyph) {
     return start;
 }
 
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 /* GS packet: upload the glyph and draw it as a sprite at the list's position */
 u32 *func_001B58E0(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
@@ -821,12 +813,12 @@ u32 *func_001B58E0(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
     ((u64 *)p)[2] = 3 | ((u64)0x10000000 << 32);
     ((u64 *)p)[3] = 0xE;
     ((u64 *)p)[4] = 0;
-    ((u64 *)p)[5] = 0x3F;   /* TEXFLUSH */
+    ((u64 *)p)[5] = 0x3F; /* TEXFLUSH */
     ((u64 *)p)[6] = (u32)dl->tbp | 0x55404000 | ((u64)5 << 32) | ((u64)(u32)(dl->cbp + dl->clutIndex) << 37) |
                     ((u64)0x20000000 << 32);
-    ((u64 *)p)[7] = 6;      /* TEX0_1 */
+    ((u64 *)p)[7] = 6; /* TEX0_1 */
     ((u64 *)p)[8] = 0x60;
-    ((u64 *)p)[9] = 0x14;   /* TEX1_1 */
+    ((u64 *)p)[9] = 0x14; /* TEX1_1 */
     ((u64 *)p)[10] = 0x8001 | ((u64)0x64000000 << 32);
     ((u64 *)p)[11] = 0x535310;
     ((u64 *)p)[12] = 0x156; /* PRIM: sprite, textured, blended, UV */
@@ -839,9 +831,7 @@ u32 *func_001B58E0(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
 }
 #endif
 
-s32 func_001B6980(s32 id);
-
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
+#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Add a string's characters to the list (with a black shadow unless turned off). */
 void func_001B43C0(u8 *s) {
     DrawList *dl = &D_0029CD80;
@@ -915,50 +905,6 @@ void func_001B43C0(u8 *s) {
 }
 #endif
 
-/* UTF-8: decodes the character at *s and advances *s; -1 for a bad sequence. */
-/* The symbol list calls this utf82unicode. likely: flfntGetUTF8 (high; automodellista exact) */
-u32 func_001B52A0(u8 **s) {
-    u32 c1, c2;
-    u32 c;
-
-    c = **s;
-    (*s)++;
-    if ((s32)c > 0x7F) {
-        if ((s32)c >= 0xC0 && (s32)c < 0xE0) {
-            c1 = **s;
-            if (c1 == 0) {
-                return -1;
-            }
-            (*s)++;
-            if ((s32)c1 < 0x80 || (s32)c1 > 0xBF) {
-                return -1;
-            }
-            return ((c & 0x1F) << 6) | (c1 & 0x3F);
-        }
-        if ((s32)c >= 0xE0 && (s32)c < 0xF0) {
-            c1 = **s;
-            if (c1 == 0) {
-                return -1;
-            }
-            (*s)++;
-            if ((s32)c1 < 0x80 || (s32)c1 > 0xBF) {
-                return -1;
-            }
-            c2 = **s;
-            if (c2 == 0) {
-                return -1;
-            }
-            (*s)++;
-            if ((s32)c2 < 0x80 || (s32)c2 > 0xBF) {
-                return -1;
-            }
-            return ((c & 0xF) << 12) | ((c1 & 0x3F) << 6) | (c2 & 0x3F);
-        }
-        return -1;
-    }
-    return c;
-}
-
 /* The glyph for a Unicode character: a 256-entry page table at the start of the font, then
    pages of 256 u16 glyph numbers (+1, 0 = none). Missing ones become '?' when the font has
    all of Unicode. */
@@ -983,7 +929,7 @@ s32 func_001B5440(DrawList *dl, u32 glyph) {
     return glyph < dl->glyphCount;
 }
 
-#ifdef NON_MATCHING   /* the Shift-JIS lead-byte test is laid out differently */
+#ifdef NON_MATCHING /* the Shift-JIS lead-byte test is laid out differently */
 /* Bytes in the character at s, | 0x10 when the font has no glyph for it (0 at the end). */
 s32 func_001B5450(u8 *s) {
     s32 n;
@@ -1012,7 +958,7 @@ s32 func_001B5450(u8 *s) {
     } else {
         return 1;
     }
-    u = func_001B52A0(&s);
+    u = utf82unicode((const u8 **)&s);
     if (dl->unicode == 0) {
         if (u < 0x10) {
             return n | 0x10;
@@ -1074,9 +1020,6 @@ void flSndOutputMode(u32 color) {
     D_00239F80->color = color;
 }
 
-s32 vsprintf(char *buf, const char *fmt, va_list ap);
-void func_001B5FB0(char *s);
-
 /* printf through func_001B5FB0. */
 void func_001B6180(const char *fmt, ...) {
     char buf[0x200];
@@ -1097,7 +1040,6 @@ void func_001B42D0(void) {
     D_0029CD80.unk50 = D_0029CD80.unk9C;
 }
 
-u32 *func_001B5BE0(u32 *p, u32 n);
 /* Ends the packet at p with an end tag, queues n for the VIF1 channel, and gives where the next one goes. */
 u32 *func_001B5BE0(u32 *p, u32 n) {
     p[0] = 0xF0000000;

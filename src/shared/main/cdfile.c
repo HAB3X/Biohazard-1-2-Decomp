@@ -8,8 +8,25 @@ extern char D_00232220[];   /* "pfs0:%s" */
 extern s32 D_0023BAF4;      /* non-zero: hold the disc lock around file access */
 
 #include "sce.h"
+#include "options.h"
 void ADXM_Lock(void);                              /* disc lock */
 void ADXM_Unlock(void);                              /* disc unlock */
+
+extern char D_002321B0[];   /* "PP.SLPM-65428..NETBIO" (the HDD partition) */
+extern char D_00232208[];   /* "pfs0:" */
+s32 sceMount(const char *dev, const char *blockdev, s32 flag, void *arg, s32 len);
+extern char D_00232228[];   /* "hdd0:%s," */
+s32 sceRemove(const char *path);
+extern s32 D_00239FE0;      /* hdd0: status (0: there) */
+extern s32 D_0023BBB4;      /* the game's partition: 0 none, 1 ok, 2 broken */
+extern s32 D_0023BBB8;      /* files come from the HDD */
+extern char D_002321E8[];   /* "HST:" */
+extern char D_002321F0[];   /* a backslash */
+extern char D_002321F8[];   /* "HST:pfs0:" */
+extern u8 D_00306647[];     /* (D_00306590 + 0xB7, past the struct as the header has it) */
+s32 func_001BC770(void);
+void func_001A7F90(const char *host, const char *prefix);
+void func_001A8BD0(void);
 
 /* Size in bytes of a file on the disc, 0 if it doesn't exist. */
 /* likely: flFileLength (medium; MH1 flFileLength with an optional disc lock added) */
@@ -51,12 +68,6 @@ void func_001BC7C0(char *dst, const char *name) {
     sprintf(dst, D_00232220, name);
 }
 
-extern char D_002321B0[];   /* "PP.SLPM-65428..NETBIO" (the HDD partition) */
-extern char D_00232208[];   /* "pfs0:" */
-s32 sceMount(const char *dev, const char *blockdev, s32 flag, void *arg, s32 len);
-
-extern char D_00232228[];   /* "hdd0:%s," */
-
 /* "hdd0:<name>," and an 8-character password made from key (digits and letters). */
 void func_001BC7D0(char *dst, const char *name, s32 key) {
     s32 n;
@@ -88,19 +99,6 @@ s32 func_001BC720(s32 mode) {
     func_001BC7D0(path, D_002321B0, 0x1234);
     return sceMount(D_00232208, path, mode | 4, NULL, 0);
 }
-
-#include "options.h"
-s32 sceRemove(const char *path);
-extern s32 D_00239FE0;      /* hdd0: status (0: there) */
-extern s32 D_0023BBB4;      /* the game's partition: 0 none, 1 ok, 2 broken */
-extern s32 D_0023BBB8;      /* files come from the HDD */
-extern char D_002321E8[];   /* "HST:" */
-extern char D_002321F0[];   /* a backslash */
-extern char D_002321F8[];   /* "HST:pfs0:" */
-extern u8 D_00306647[];     /* (D_00306590 + 0xB7, past the struct as the header has it) */
-s32 func_001BC770(void);
-void func_001A7F90(const char *host, const char *prefix);
-void func_001A8BD0(void);
 
 /* Deletes the game's HDD partition. */
 s32 func_001BC6F0(void) {

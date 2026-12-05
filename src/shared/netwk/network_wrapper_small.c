@@ -350,6 +350,34 @@ s32 func_00596D80(void) {
     return 1;
 }
 
+extern u8 D_0068C5F1[], D_0068C5F2[];
+void func_001AA7C0(void);
+void clr_set_work(void);
+void func_00540190(void);
+s32 ObjAttach_FreeUnkept(void);
+
+s32 func_00598740(void) {
+    s32 r = 0;
+
+    switch (D_0068C5F1[0]) {
+    case 0:
+        D_0068C5F1[0]++;
+        func_001AA7C0();
+        break;
+    case 1:
+        if (--D_0068C5F2[0] == 0) {
+            clr_set_work();
+            D_0068C5F1[0]++;
+            func_00540190();
+        }
+        break;
+    case 2:
+        r = ObjAttach_FreeUnkept();
+        break;
+    }
+    return r;
+}
+
 s32 func_00598800(void) {
     return 1;
 }

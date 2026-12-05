@@ -1,6 +1,7 @@
 /* Free lists the game rebuilds every frame: the draw callbacks, sorted by depth, and the id stack they come from. */
 #include "common.h"
 #include "sce.h"
+#include "drawcb.h"
 
 void plplInit(s32 count, u32 *items);   /* util.c */
 
@@ -9,6 +10,18 @@ extern u8 D_0023BB7C;
 extern u16 *D_0023BB70;          /* top of the id stack */
 extern u16 D_002F8AE0[];         /* the id stack ends here */
 extern s16 D_0023BB78;           /* ids on the stack */
+
+extern s32 D_0023BB30;           /* per-frame callbacks registered */
+extern void (*D_0029B0D0[])(void);
+extern s16 D_0023BB74;
+u32 plplNext(u32 *list);  /* util.c */
+
+typedef struct {
+    f32 v[4];
+} F4;
+
+extern f32 D_00306338[3];       /* the camera */
+f32 flvecCalcDistance(const f32 *a, const f32 *b);
 
 void func_001B1360(void) {
     s32 id;
@@ -27,9 +40,6 @@ void func_001B1360(void) {
     D_0023BB78 = 0x100;
 }
 
-extern s32 D_0023BB30;           /* per-frame callbacks registered */
-extern void (*D_0029B0D0[])(void);
-
 void func_001AED60(void) {
     void (**cb)(void);
     s32 n;
@@ -43,8 +53,6 @@ void func_001AED60(void) {
         cb++;
     }
 }
-
-extern s16 D_0023BB74;
 
 /* The same id stack, after clearing its first entry (the original clears the same 0x20 bytes
    256 times). */
@@ -69,10 +77,6 @@ void func_001B13D0(void) {
 
 /* Depth-sorted draw callbacks: 0xA0 buckets threaded into one list (D_002FAAE0); an entry is
    linked in after its bucket (plplAdd), so walking the list visits them far to near. */
-#include "drawcb.h"
-
-u32 plplNext(u32 *list);  /* util.c */
-
 /* Runs this frame's draw callbacks. */
 void func_001B17C0(void) {
     u32 p = (u32)D_002FAAE0;
@@ -85,13 +89,6 @@ void func_001B17C0(void) {
         ((DrawCb *)p)->fn((DrawCb *)p);
     }
 }
-
-typedef struct {
-    f32 v[4];
-} F4;
-
-extern f32 D_00306338[3];       /* the camera */
-f32 flvecCalcDistance(const f32 *a, const f32 *b);
 
 /* Takes a callback from the pool (cleared), NULL when none is left. */
 DrawCb *func_001B1810(void) {

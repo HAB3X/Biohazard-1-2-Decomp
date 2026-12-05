@@ -18,7 +18,7 @@ extern void func_00422BF0(s32 alarmId, u16 time, void *common);
 
 
 // src: MVC2 src/register_packet_wait_00422C20.c func_00422C20
-s32 func_001A6580(s32 mode) {
+s32 SdrDelayThread(s32 mode) {
     s32 threadId;
     s32 result;
 

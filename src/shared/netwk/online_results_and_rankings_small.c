@@ -3,6 +3,7 @@
 #include "mh1/types.h"
 #include "mh1/sk_g.h"
 #include "netwk_front.h"
+#include "netwk_widget.h"
 
 extern s8 D_0062F1D7[];
 extern s32 D_0023C1D0;
@@ -43,7 +44,7 @@ extern s8 D_0023C1E0;
 #define NULL 0
 extern u8 D_006A7D60[], D_006A7D50[];
 extern s8 D_0062E64A[];
-u8 *func_00548050(void);
+u8 *func_00548050();
 void func_005BDAC0(u8 *);
 void func_005BFC60(s32, s32);
 
@@ -74,6 +75,7 @@ typedef struct {
 extern NetLobbySel D_0062EB00[];
 
 typedef struct { s8 used; u8 pad1[0x2F]; } ObSlot30;
+typedef struct { s8 name[0x30]; } NetListName;
 typedef struct { u8 unk0[0x18]; s32 unk18; u8 unk1C[0x14]; } ObUser30b;
 extern ObUser30b D_006A7330[];
 extern s8 D_0062E230[], D_0062E65B[], D_0062E777[], D_0062EBAA[];
@@ -81,7 +83,7 @@ extern s16 D_006294A2[];
 void func_0055EC90(void *);
 void func_005407B0(void *);
 
-typedef struct { u32 unk0; u32 unk4; u32 unk8; u8 unkC[0xC]; u8 unk18; u8 unk19; u8 unk1A; } NetPadState;
+typedef struct { u32 unk0; u32 unk4; u32 unk8; u32 unkC; u32 unk10; u32 unk14; u8 unk18; u8 unk19; u8 unk1A; } NetPadState;
 extern NetPadState D_0062DCD0;
 extern u8 D_0023C1C0;
 
@@ -147,7 +149,7 @@ void func_005A8AA0(u8 kind) {
 
 void func_00550EC0();
 extern u8 D_0062E7F8[];
-void func_005510F0(u8, s32);
+void func_005510F0();
 
 void play_transition_sfx(s8 kind) {
     switch (kind) {
@@ -214,6 +216,36 @@ s8 func_005A9920(void) {
     return D_0062F1D7[0];
 }
 
+typedef struct { s16 unk0; s16 unk2; u8 unk4; s8 unk5; u8 unk6[2]; s32 unk8; } NetRowDef;
+typedef struct { s16 a, b; } NetRowSize;
+extern NetRowDef *D_0023B7D0[2];
+extern NetRowSize D_005E9710[];
+void func_00548020(void);
+void spawn_room_header_widget();
+void func_00552740(void);
+
+void func_005AAA10(s8 kind) {
+    NetRowDef *d;
+    NetWidget *o;
+
+    func_00548020();
+    for (d = D_0023B7D0[kind]; d->unk0 >= 0; d++) {
+        o = (NetWidget *)func_00548050();
+        if (o == 0) {
+            return;
+        }
+        o->unk0 = 1;
+        o->unk1 = 1;
+        o->unk22 = d->unk0;
+        o->unkC = (void *)d->unk8;
+        o->unk3 = d->unk5;
+        o->unk26 = D_005E9710[d->unk2].a;
+        o->unk28 = D_005E9710[d->unk2].b;
+    }
+    spawn_room_header_widget(0xD);
+    func_00552740();
+}
+
 void func_005AAAD0(s32 chan) {
     u8 *t = func_00548050();
 
@@ -227,6 +259,54 @@ void func_005AAAD0(s32 chan) {
 
 void func_005AAC00(void) {
     draw_displaylist_loop(D_005DDD1C[0]);
+}
+
+extern u8 D_0062EBB0[], D_0062EBB4[];
+void func_005480D0();
+
+void func_005AAC10(s8 *w) {
+    switch (w[4]) {
+    case 0:
+        w[4]++;
+    case 1:
+        if (D_0062EBB0[0] > w[3]) {
+            w[1] = 1;
+            if (D_0062EBB4[w[3] * 0x9D] == 0) {
+                *(s16 *)(w + 0x22) = 0x7A;
+            } else {
+                *(s16 *)(w + 0x22) = 0x7B;
+            }
+        } else {
+            w[1] = 0;
+        }
+        break;
+    case 2:
+        func_005480D0(w);
+        break;
+    }
+}
+
+typedef struct { char name[8]; char comment[0x10]; s32 unk18; u8 unk1C[0x14]; } NetFriendRow;
+s32 func_005BA240(NetListName *, u8, char *);
+s32 func_005BA2D0(ObSlot30 *, u8);
+char *strncpy(char *, const char *, int);
+
+/* Puts name and comment in a list of 50 rows: 0 if the name was there, 1 if a free row was taken, -1 if none. */
+s32 func_005AB210(NetFriendRow *list, char *name, char *comment) {
+    s32 i;
+    s32 isNew;
+
+    if ((i = func_005BA240((NetListName *)list, 0x32, name)) != -1) {
+        isNew = 0;
+    } else if ((i = func_005BA2D0((ObSlot30 *)list, 0x32)) != -1) {
+        isNew = 1;
+        strcpy(list[i].name, name);
+        list[i].unk18 = 0;
+    } else {
+        return -1;
+    }
+    strncpy(list[i].comment, comment, 0x10);
+    return isNew;
 }
 
 void func_005AB360(void) {
@@ -246,6 +326,57 @@ extern s8 D_0062E230[], D_0062E23E[], D_0062E23F[], D_0062E240[], D_0062E241[];
 extern u8 D_0062DCBC[], D_0062DCC0[], D_0062BED0[];
 void func_00542840(u8 *);
 void *memset(void *, int, unsigned int);
+
+void Lb_mix_init_member(void);
+extern u8 D_0062EB00raw[];
+
+void func_001B6F00(s32);
+
+void func_005AB3B0(u8 *obj) {
+    s8 *w = (s8 *)obj;
+    s8 *f = (s8 *)D_0062E230;
+
+    switch (w[4]) {
+    case 0:
+        if (f[0x981] != 0) {
+            w[4] = 1;
+            w[8] = 0xC;
+            w[9] = 0;
+            if (f[0x983] != 0) {
+                func_001B6F00(3);
+                f[0x983] = 0;
+            }
+        } else {
+            *(s16 *)(w + 0x22) = 0x39;
+        }
+        break;
+    case 1:
+        if (f[0x981] == 0) {
+            w[4] = 0;
+            *(s16 *)(w + 0x22) = 0x39;
+        } else if (--w[8] < 0) {
+            w[9] ^= 1;
+            w[8] = 0xC;
+            *(s16 *)(w + 0x22) = w[9] + 0x39;
+        }
+        break;
+    }
+}
+
+void func_005AB490(void) {
+    Lb_mix_init_member();
+    D_0062E231[0] = 0;
+    D_0062E230[0] = 2;
+    D_0062E23E[0] = 0;
+    D_0062E23F[0] = 0;
+    D_0062E240[0] = 0;
+    D_0062E241[0] = 0;
+    func_00542840((u8 *)D_0062E230);
+    D_0062DCBC[0] = 0;
+    D_0062DCC0[0] = 0;
+    memset(D_0062BED0, 0, 0x1B30);
+    memset(D_0062EB00, 0, 0x20);
+}
 
 void func_005AB530(void) {
     D_0062E23F[0] = 0;
@@ -295,6 +426,74 @@ void func_005AB620(u8 *o) {
     }
 }
 
+void func_005AD680();
+void func_005AD980();
+void func_005ADDF0();
+void func_005AE130();
+void set_prompt_state(s32);
+void func_005AE300();
+void func_005AE450();
+
+typedef struct { s16 a, b, c; } NetTabDef;
+extern NetTabDef D_005E97B0[];
+void func_005ABAB0();
+void spawn_menu_widgets_from_table();
+void func_0054F080(s32, s32, void *);
+void func_005AB360(void);
+void func_005A8AA0(u8);
+
+void func_005AB9D0(u8 *w) {
+    NetWidget *o;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        o = (NetWidget *)func_00548050();
+        if (o == 0) {
+            return;
+        }
+        o->unk0 = 1;
+        o->unk1 = 1;
+        o->unk22 = D_005E97B0[i].a;
+        o->unk34 = D_005E97B0[i].b;
+        o->unk30 = D_005E97B0[i].c;
+        o->unk2 = i;
+        o->unkC = func_005ABAB0;
+    }
+    spawn_menu_widgets_from_table(1, 0, w + 0x8D6, 3);
+    func_0054F080(4, 2, w + 0x8D6);
+    func_005AB360();
+    spawn_room_header_widget(5);
+    func_005A8AA0(0);
+    func_00552740();
+}
+
+void func_005AD5D0(s8 *w) {
+    switch (w[0xF]) {
+    case 0:
+        func_005AD680();
+        break;
+    case 1:
+        func_005AD980();
+        break;
+    case 2:
+        func_005ADDF0();
+        break;
+    case 3:
+        func_005AE130();
+        break;
+    case 4:
+        w[0x94C] = 4;
+        set_prompt_state(0x89);
+        break;
+    case 5:
+        func_005AE300();
+        break;
+    case 6:
+        func_005AE450();
+        break;
+    }
+}
+
 /* the id table D_00358F00 ends with id 999; ids there are stored minus 1 */
 s32 lookup_id_to_byte(s32 id) {
     s32 i = 0;
@@ -322,6 +521,34 @@ s32 wrap_index_mod(u8 *o, s32 i) {
 void func_005AEB80();
 void func_005AEC50();
 void func_005AEDA0();
+s32 cnLbc_CheckInFloorOrder(s32);
+typedef struct { u8 unk0; u8 unk1[0x15C - 1]; } NetFloorRow;
+extern NetFloorRow D_0062960E[];
+extern s8 D_0062E673[], D_0062E66E[], D_0062E66D[];
+void clear_task_busy_flag(u8 *);
+void SoftKeyboard_exit(void);
+void func_00551170(s32);
+
+s32 func_005AEA60(void) {
+    s32 n;
+
+    n = cnLbc_CheckInFloorOrder(2) - 1;
+    switch (D_0062960E[n].unk0) {
+    case 3:
+    case 4:
+        return 0;
+    }
+    D_0062E23F[0] = 4;
+    D_0062E673[0] = 1;
+    D_0062E240[0] = 0;
+    clear_task_busy_flag((u8 *)D_0062E230);
+    D_0062E66E[0] = 0;
+    D_0062E66D[0] = 0x4C;
+    SoftKeyboard_exit();
+    func_00551170(0x4C);
+    return 1;
+}
+
 /* Runs the step byte 0xf of o selects. */
 void func_005AEB10(u8 *o) {
     switch (*(s8 *)(o + 0xf)) {
@@ -337,10 +564,198 @@ void func_005AEB10(u8 *o) {
     }
 }
 
+void timeout_counter_tick();
+void func_005AFBD0();
+void func_0055A4B0(void (*)());
+
+void func_005AEB80(s8 *w) {
+    switch (w[0x10]) {
+    case 0:
+        w[0x10]++;
+        func_005510F0(0x14, w + 0x5C8);
+        *(s16 *)(w + 0x16) = 0x2E;
+        break;
+    case 1:
+        if (--*(s16 *)(w + 0x16) < 0) {
+            w[0x10]++;
+        }
+        break;
+    case 2:
+        w[0x10]++;
+        timeout_counter_reset();
+        w[0x42B] = 0x11;
+        func_0055A4B0(func_005AFBD0);
+        break;
+    case 3:
+        timeout_counter_tick();
+        break;
+    }
+}
+
+void func_005AFC50();
+void func_0055B020(void (*)());
+
+void func_005AEDA0(s8 *w) {
+    switch (w[0x10]) {
+    case 0:
+        w[0x10]++;
+        func_005510F0(0x14, w + 0x5C8);
+        *(s16 *)(w + 0x16) = 0x2E;
+        break;
+    case 1:
+        if (--*(s16 *)(w + 0x16) < 0) {
+            w[0x10]++;
+        }
+        break;
+    case 2:
+        w[0x10]++;
+        timeout_counter_reset();
+        w[0x42B] = 0x12;
+        func_0055B020(func_005AFC50);
+        break;
+    case 3:
+        timeout_counter_tick();
+        break;
+    }
+}
+
+typedef struct { s16 x, y; } NetRowPos;
+extern NetRowPos D_005E9800[];
+extern s8 D_0062E674[];
+typedef struct { u8 unk0; u8 unk1[0x15C - 1]; } NetRowFlag;
+extern NetRowFlag D_0062960F[];
+
+void roomlist_row_marker_widget_cb(s8 *w) {
+    switch (w[4]) {
+    case 0:
+        w[4]++;
+        *(s16 *)(w + 0x26) = D_005E9800[w[3]].x;
+        *(s16 *)(w + 0x28) = D_005E9800[w[3]].y;
+    case 1:
+        if (D_0062960F[D_0062E674[0] + w[3]].unk0 != 0) {
+            w[1] = 1;
+        } else {
+            w[1] = 0;
+        }
+        break;
+    case 2:
+        func_005480D0(w);
+        break;
+    }
+}
+
 void func_005B00F0(u8 *o) {
     o[1] = 1;
     *(s32 *)(o + 0x30) = 0;
     *(s32 *)(o + 0x34) = -0x1A;
+}
+
+extern s8 D_00630E54[];
+typedef struct { u8 unk0[0x3A8]; } NetSlot3A8;
+typedef struct { u8 unk0[0xC8]; s16 unkC8; s16 unkCA; u8 unkCC[0x3A8 - 0xCC]; } NetRoom3A8;
+typedef struct { u8 unk0[0x2C40]; NetRoom3A8 rooms[8]; } NetRoomView;
+
+s32 func_005432C0(void);
+char *func_00552A80(s8);
+s32 func_00552BA0(s8);
+unsigned int strlen(const char *);
+extern s16 gLobbyDialogGrow[];
+
+void func_005B0110(s8 *w) {
+    char *s;
+
+    switch (w[4]) {
+    case 0:
+        w[4]++;
+        w[1] = 1;
+    case 1:
+        if (func_005432C0() != 0) {
+            w[1] = 1;
+        } else {
+            w[1] = 0;
+        }
+        if ((s = func_00552A80(*(s8 *)gLobbyDialogGrow)) != 0) {
+            *(s16 *)(w + 0x26) = strlen(s) * 10 + 0x84;
+            *(s16 *)(w + 0x28) = 0x6C;
+            *(s16 *)(w + 0x22) = (s8)func_00552BA0(*(s8 *)gLobbyDialogGrow) + 0x5F;
+        } else {
+            w[1] = 0;
+        }
+        break;
+    }
+}
+
+void func_005B0E70(u8 *o) {
+    NetRoom3A8 *r;
+
+    if (D_00630E54[*(s8 *)(o + 3) * 0x3A8] == 0) {
+        o[1] = 0;
+    } else {
+        o[1] = 1;
+    }
+    r = &((NetRoomView *)D_0062E230)->rooms[*(s8 *)(o + 3)];
+    if (r->unkCA != 0) {
+        *(s16 *)(o + 0x22) = 0xC1;
+    } else {
+        *(s16 *)(o + 0x22) = r->unkC8 + 0xB9;
+    }
+}
+
+void func_005B1620(u8 *w) {
+    char *s;
+
+    *(s32 *)(w + 0x30) = 0;
+    if (func_005432C0() != 0) {
+        if ((s = func_00552A80(*(s8 *)gLobbyDialogGrow)) != 0) {
+            *(s16 *)(w + 0x26) = strlen(s) * 9 + 0x138;
+            *(s16 *)(w + 0x28) = 0x136;
+            w[1] = 1;
+            *(s16 *)(w + 0x22) = (s8)func_00552BA0(*(s8 *)gLobbyDialogGrow) + 0x5F;
+        } else {
+            w[1] = 0;
+        }
+    } else {
+        w[1] = 0;
+    }
+}
+
+typedef struct { u8 unk0[4]; u8 unk4[8]; u32 unkC[4]; } NetUnlocks;
+extern NetUnlocks D_00301D60;
+typedef struct { u8 kind; u8 sub; u8 id; u8 unk3; } NetListEntry;
+typedef struct { u8 unk0[0xA]; s16 count; u8 unkC[0x1A - 0xC]; NetListEntry e[1]; } NetListView;
+
+void func_005B16C0(u8 *w) {
+    NetListView *v = (NetListView *)w;
+    s32 n = 0;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 8; i++) {
+        NetListEntry *e = &v->e[n++];
+        u8 bits;
+
+        e->kind = 0;
+        e->sub = 0;
+        e->id = i;
+        bits = D_00301D60.unk4[i];
+        for (j = 0; j < 2; j++) {
+            if (bits & (1 << j)) {
+                e = &v->e[n++];
+                e->kind = 0;
+                e->id = i;
+                e->sub = j + 1;
+            }
+        }
+    }
+    for (i = 0; i < 0x80; i++) {
+        if (D_00301D60.unkC[i >> 5] & (1 << (i % 32))) {
+            v->e[n].kind = 1;
+            v->e[n].sub = 0;
+            v->e[n].id = D_00358F00[i].id + 1;
+            n++;
+        }
+    }
+    v->count = n;
 }
 
 s32 lookup_id_to_index(s32 id) {
@@ -368,6 +783,38 @@ void func_005B2040();
 void func_005B2660();
 void func_005B2730();
 void screen_advance_step();
+s32 func_00542890(u8 *);
+void lobby_substate_dispatch(u8 *);
+void func_005B97E0(u8 *);
+void prepare_ctx_state_machine(u8 *, s32);
+void func_005B68B0(u8 *);
+void func_005A9930(u8 *);
+
+void func_005B1920(u8 *w) {
+    if (func_00542890(w) == 0) {
+        switch (*(s8 *)(w + 1)) {
+        case 0:
+            lobby_substate_dispatch(w);
+            break;
+        case 1:
+            func_005B97E0(w);
+            break;
+        case 7:
+            prepare_ctx_state_machine(w, 0);
+            break;
+        case 6:
+            prepare_ctx_state_machine(w, 1);
+            break;
+        case 2:
+            func_005B68B0(w);
+            break;
+        case 3:
+            func_005A9930(w);
+            break;
+        }
+    }
+}
+
 /* Runs the step byte 0xf of o selects. */
 void lobby_substate_dispatch(u8 *o) {
     switch (*(s8 *)(o + 0xf)) {
@@ -401,9 +848,66 @@ void lobby_substate_dispatch(u8 *o) {
     }
 }
 
+void func_005B1AB0(s8 *w) {
+    w[0x8D6] = 0;
+    w[0x8D7] = 0;
+    w[0x8D8] = 0;
+    w[0x448] = 0;
+    if (w[0x94D] != 0 || w[0x94E] != 0) {
+        w[0xF] = 4;
+        w[0x10] = 0;
+    } else {
+        w[0xF]++;
+        w[0x10] = 0;
+    }
+    w[0x547] = 0;
+    func_00548020();
+    *(s32 *)(w + 0x954) = 0x3C;
+    *(s32 *)(w + 0x958) = 0x14;
+    w[0x94F] = 0;
+}
+
 void screen_advance_step(u8 *o) {
     ((s8 *)o)[0xF]++;
     o[0x10] = 0;
+}
+
+s32 func_005A7CE0(void);
+s32 func_005A7C90(void);
+s32 input_pressed(s32);
+void cursor_nav_byte(s8 *, s32, s32);
+void func_005A8650(s32);
+void func_005B3DB0();
+void func_0055C6A0(u16, void (*)());
+extern u8 D_0062DCC0[];
+
+void func_005B1E90(u8 *obj) {
+    s8 *w = (s8 *)obj;
+
+    if (w[0x94F] != 0) {
+        w[0x94F] = 0;
+        func_0055C6A0(D_0062DCC0[0], func_005B3DB0);
+    }
+    if (func_005A7CE0() == 0) {
+        w[0x962] = 1;
+        if (func_005A7C90() != 0) {
+            return;
+        }
+        if (input_pressed(0x20) != 0) {
+            w[0xF]++;
+            w[0x10] = 0;
+            func_001B6F00(1);
+            *(s16 *)(w + 0x16) = 8;
+            w[0x962] = 0;
+        } else if (input_pressed(0x10) != 0) {
+            func_001B6F00(2);
+            w[0x8D6] = 1;
+            w[0x962] = 0;
+        } else {
+            cursor_nav_byte(w + 0x8D6, 1, 3);
+        }
+    }
+    func_005A8650(0);
 }
 
 void func_005B1F70(u8 *o) {
@@ -420,7 +924,6 @@ void func_005B2B70();
 void func_005B2C10();
 void func_005B31B0();
 void func_005B3B30();
-void timeout_counter_tick(NetFrontWork *);
 
 void func_005B1FD0(NetFrontWork *w) {
     switch (w->unk10) {
@@ -440,7 +943,103 @@ void func_005B1FD0(NetFrontWork *w) {
 
 extern u16 D_0062E682[], D_0062E684[], D_0062E66A[];
 extern s8 D_0062E680[];
-void Lb_mix_init_member(void);
+
+void func_0055FA80(s32, void (*)());
+void func_005B40E0();
+void func_005B2800(s8 *, s32);
+
+void func_005B2660(s8 *w) {
+    switch (w[0x10]) {
+    case 0:
+        w[0x10]++;
+        timeout_counter_reset();
+        w[0x42B] = 0x17;
+        func_0055FA80(0, func_005B40E0);
+        break;
+    case 1:
+        timeout_counter_tick();
+        break;
+    case 2:
+        w[0x10]++;
+        w[0x8D6] = 0;
+        *(s16 *)(w + 0x16) = 0xA;
+        break;
+    case 3:
+        (*(s16 *)(w + 0x16))--;
+        if (*(s16 *)(w + 0x16) < 0) {
+            func_005B2800(w, 0);
+        }
+        break;
+    }
+}
+
+void func_005B4150();
+
+void func_005B2730(s8 *w) {
+    switch (w[0x10]) {
+    case 0:
+        w[0x10]++;
+        *(s16 *)(w + 0x16) = 0x4C;
+        func_005510F0(0x14, w + 0x5C8);
+        break;
+    case 1:
+        (*(s16 *)(w + 0x16))--;
+        if (*(s16 *)(w + 0x16) < 0) {
+            w[0x10]++;
+        }
+        break;
+    case 2:
+        w[0x10]++;
+        timeout_counter_reset();
+        w[0x42B] = 0x18;
+        func_0055B020(func_005B4150);
+        break;
+    case 3:
+        timeout_counter_tick();
+        break;
+    }
+}
+
+void func_005B2800(s8 *w, s32 again) {
+    if (again == 0) {
+        w[1] = 0;
+        w[0xE] = 0;
+        w[0xF] = 8;
+        w[0x10] = 2;
+        w[0x11] = 0;
+    } else {
+        w[1] = 0;
+        w[0xE] = 0;
+        w[0xF] = 8;
+        w[0x10] = 0;
+        w[0x11] = 0;
+        w[0x443] = 1;
+    }
+    func_00542840((u8 *)w);
+    clear_task_busy_flag((u8 *)w);
+    w[0x43D] = 0x4C;
+    w[0x43E] = 0;
+    SoftKeyboard_exit();
+    w[0x459] = 2;
+}
+
+extern u8 D_0062EB7D[], D_0062EB7E[];
+
+void func_005B2890(void) {
+    D_0062E231[0] = 0;
+    D_0062E23E[0] = 0;
+    D_0062E230[0] = 4;
+    D_0062E23F[0] = 0;
+    D_0062E240[0] = 0;
+    D_0062E241[0] = 0;
+    Lb_mix_init_member();
+    func_00542840((u8 *)D_0062E230);
+    D_0062E682[0] = 0;
+    D_0062E680[0] = 1;
+    D_0062E684[0] = 0;
+    D_0062EB7D[0] = 0;
+    D_0062EB7E[0] = 0;
+}
 
 void func_005B2920(void) {
     D_0062E23E[0] = 0;
@@ -456,10 +1055,7 @@ void func_005B2920(void) {
     D_0062E66A[0] = 0;
 }
 
-s32 func_00542890(u8 *);
 void func_005B2A30(u8 *);
-void func_005B97E0(u8 *);
-void func_005B68B0(u8 *);
 void func_005B2D90(u8 *);
 
 void func_005B29A0(u8 *w) {
@@ -498,6 +1094,47 @@ void func_005B2A30(u8 *o) {
         break;
     case 4:
         func_005B3B30(o);
+        break;
+    }
+}
+
+void func_005B41E0();
+void cnLBS_Read_TimingValue(void (*)());
+
+void func_005B2AD0(s8 *w) {
+    switch (w[0xF]) {
+    case 0:
+        timeout_counter_reset();
+        w[0x42B] = 0x20;
+        cnLBS_Read_TimingValue(func_005B41E0);
+        w[0xF]++;
+        memset((u8 *)(D_003065F4[0] + 0xD8588), 0, sizeof(u8[0x2080]));
+        break;
+    case 1:
+        timeout_counter_tick();
+        break;
+    }
+}
+
+void func_005B4290();
+void func_005B4390();
+void func_0055ED40(void (*)());
+void func_0055EC20(void (*)());
+
+void func_005B2B70(s8 *w) {
+    switch (w[0xF]) {
+    case 0:
+        timeout_counter_reset();
+        func_0055ED40(func_005B4290);
+        func_0055EC20(func_005B4390);
+        w[0xF]++;
+        break;
+    case 1:
+        timeout_counter_tick();
+        break;
+    case 2:
+        w[0xE]++;
+        w[0xF] = 0;
         break;
     }
 }
@@ -571,11 +1208,10 @@ s8 func_005B68A0() {
     return D_0062F1D7[0];
 }
 
-void func_005B7530(void);
-void func_005B7590(void);
+void func_005B7530(u8 *, s8 *);
+void func_005B7590(u8 *, s8 *);
 
 void func_00542E70(void);
-void func_00548020(void);
 void func_005B8CE0(u8 *, s32);
 
 s32 func_005B6A80(u8 *w, s8 *step) {
@@ -631,10 +1267,72 @@ void func_005B6D20(u8 *w, s8 *step) {
 s32 func_005B74E0(void *w, s8 *p) {
     switch (p[1]) {
     case 0:
-        func_005B7530();
+        func_005B7530(w, p);
         break;
     case 1:
-        func_005B7590();
+        func_005B7590(w, p);
+        break;
+    }
+    return -1;
+}
+
+void SoftKeyboard_pos_set(f32, s16);
+void func_00553470(s32, u8, u16, char *);
+
+void func_005B7530(u8 *w, s8 *step) {
+    step[1]++;
+    step[2] = 0;
+    SoftKeyboard_pos_set(76.0f, 0x118);
+    func_00553470(1, 6, 6, (char *)w + 0xF0A);
+}
+
+void func_005B7720();
+void func_005B7750();
+void func_005B7880();
+void func_005B7970();
+void func_005B7D30();
+
+s32 func_00553820();
+
+void func_005B7590(u8 *w, s8 *step) {
+    s32 i;
+    NetPadState *pad = &D_0062DCD0;
+    s32 r = func_00553820(w + 0xF0A, pad->unk0, pad->unk8 | pad->unk10);
+
+    switch ((s8)r) {
+    case 0:
+        break;
+    case 1:
+        memset(w + 0xF12, 0, 0x14);
+        i = func_005BA240((NetListName *)tmp_friend_data, 0x32, (char *)w + 0xF0A);
+        if (i != -1) {
+            strncpy((char *)w + 0xF12, (char *)&((NetListName *)tmp_friend_data)[i].name[8], 0x10);
+        }
+    case -1:
+        step[0] = 1;
+        step[1] = 0;
+        step[2] = 0;
+        SoftKeyboard_exit();
+        break;
+    }
+}
+
+s32 func_005B7680(void *w, s8 *p) {
+    switch (p[1]) {
+    case 0:
+        func_005B7720();
+        break;
+    case 1:
+        func_005B7750();
+        break;
+    case 2:
+        func_005B7880();
+        break;
+    case 3:
+        func_005B7970();
+        break;
+    case 4:
+        func_005B7D30();
         break;
     }
     return -1;
@@ -723,6 +1421,68 @@ typedef struct { u8 unk0; s8 unk1; u8 unk2; u8 pad3[0x15]; s32 unk18; } ObStepTi
 extern u8 ClassInfo_by39[];
 extern u8 D_0062DCBC[], D_0062DCC0[];
 
+typedef struct { s8 unk0; s8 unk1; s8 unk2; u8 unk3[0x15]; s32 unk18; } NetStepT;
+
+void func_005B7F80(u8 *w, s8 *step) {
+    NetStepT *p = (NetStepT *)step;
+
+    switch (p->unk2) {
+    case 0:
+        p->unk18--;
+        if (p->unk18 <= 0) {
+            p->unk2++;
+            p->unk18 = 0x4C;
+            /* match: w is passed as a third argument, which func_005510F0 does not read */
+            func_005510F0(0x14, (s32)w + 0x5C8, w);
+        }
+        break;
+    case 1:
+        p->unk18--;
+        if (p->unk18 <= 0) {
+            p->unk0 = 1;
+            p->unk1 = 0;
+            p->unk2 = 0;
+            func_00551170(0x4C);
+        }
+        break;
+    }
+}
+
+void func_005B8150();
+void func_005B81C0();
+void func_005B82F0();
+void func_005B8340();
+void func_005B8380();
+void func_005B8400();
+void func_005B8510();
+
+s32 func_005B8030(void *w, s8 *p) {
+    switch (p[1]) {
+    case 0:
+        func_005B8150();
+        break;
+    case 1:
+        func_005B81C0();
+        break;
+    case 2:
+        func_005B82F0();
+        break;
+    case 3:
+        func_005B8340();
+        break;
+    case 4:
+        func_005B8380();
+        break;
+    case 5:
+        func_005B8400();
+        break;
+    case 6:
+        func_005B8510();
+        break;
+    }
+    return -1;
+}
+
 s32 func_005B80E0(NetFrontWork *w) {
     s32 r = 0;
     u16 level = w->unkFA8;
@@ -765,7 +1525,6 @@ extern u16 D_0062F1D8[];
 extern u16 D_0062F1DA[];
 void enter_screen_mode(s32);
 
-void func_00551170(s32);
 void cnLBS_Get_ServerMessage(void *);
 
 void func_005B87F0(NetResult res) {
@@ -891,8 +1650,6 @@ void func_005B8B60(s32 obj, u8 *o) {
 void func_005AC0C0(void);
 void func_005B2890(void);
 
-extern u8 D_0062DCC0[];
-
 void func_005B8BC0(NetResult res) {
     if (D_0062E230[0] != 6 && (u8)D_0062E65B[0] == 0x1E) {
         D_0062E65B[0] = 0;
@@ -921,9 +1678,81 @@ void func_005B8C80(NetFrontWork *w) {
     }
 }
 
+void func_005B93E0(s8 *w) {
+    s8 *sel = (s8 *)D_0062EB00;
+    s32 n;
+
+    if (w[4] == 0) {
+        *(s32 *)(w + 0x2C) = 0x32003CFF;
+        w[4]++;
+    }
+    w[1] = 0;
+    n = w[3];
+    if (n == 0) {
+        if (sel[0] == 3 && sel[1] == 1) {
+            w[1] = 1;
+        }
+    } else if ((s8)n == 2) {
+        if (sel[0] == 4 && sel[1] == 2 && sel[2] == 1) {
+            w[1] = 1;
+        }
+    }
+}
+
 void func_005B9490(void) {
     D_0023C1D0 = 0;
     D_0023C1CC = 0;
+}
+
+extern s32 D_0023C1D0, D_0023C1CC;
+void func_005B9680();
+
+s32 func_005B94A0(s8 *w) {
+    switch (D_0023C1D0) {
+    case 0:
+        w[0x456] = 0;
+        if (w[0] == 4) {
+            timeout_counter_reset();
+            w[0x42B] = 0x17;
+            func_0055FA80(0, func_005B9680);
+            D_0023C1D0++;
+        } else {
+            w[0x456] = 1;
+            return 2;
+        }
+        break;
+    case 1:
+        timeout_counter_tick((NetFrontWork *)w);
+        break;
+    case 2:
+        return D_0023C1CC;
+    }
+    return 0;
+}
+
+void func_005B9610();
+
+s32 func_005B9550(s8 *w) {
+    switch (D_0023C1D0) {
+    case 0:
+        if (w[0] == 4) {
+            timeout_counter_reset();
+            w[0x42B] = 0x16;
+            func_0055FA80(1, func_005B9610);
+            D_0023C1D0++;
+        } else {
+            w[0x456] = 1;
+            return 2;
+        }
+        break;
+    case 1:
+        timeout_counter_tick((NetFrontWork *)w);
+        break;
+    case 2:
+        w[0x456] = 1;
+        return D_0023C1CC;
+    }
+    return 0;
 }
 
 void txn_set_action_1(u8 *o) {
@@ -981,6 +1810,46 @@ extern char D_0062FC0C[];
 s32 strncmp(const char *, const char *, u32);
 s32 strcmp(const char *, const char *);
 
+void func_005B98C0(u8 *);
+s32 func_005B9B20(u8 *);
+
+void func_005B97E0(u8 *w) {
+    switch (*(s8 *)(w + 0xE)) {
+    case 0:
+        w[0xE] = 1;
+        func_005B98C0(w);
+        break;
+    case 1:
+        if (func_005B9B20(w) == 0) {
+            w[1] = 0;
+            if (*(s8 *)w == 0xE) {
+                w[0xE] = 3;
+                w[0xF] = 0;
+                w[0x10] = 0;
+                w[0x11] = 0;
+                w[0x8D6] = 0;
+                w[0x8D7] = *(s8 *)(w + 0x448);
+                w[0x8D8] = 0;
+            } else if (*(s8 *)w == 4) {
+                w[0xE] = 0;
+                w[0xF] = 6;
+                w[0x10] = 0;
+                w[0x11] = 0;
+            } else {
+                if (*(s8 *)(w + 0xFA6) != 0) {
+                    w[0xE] = 4;
+                } else {
+                    w[0xE] = 0;
+                }
+                w[0xF] = 0;
+                w[0x10] = 0;
+                w[0x11] = 0;
+            }
+        }
+        break;
+    }
+}
+
 s32 func_005BA160(char *name) {
     s32 i;
 
@@ -1007,8 +1876,6 @@ s32 func_005BA1F0(ObSlot30 *p, u8 n) {
     }
     return count;
 }
-
-typedef struct { s8 name[0x30]; } NetListName;
 
 s32 func_005BA240(NetListName *list, u8 count, char *name) {
     s32 i;
@@ -1239,7 +2106,6 @@ void func_005BCF80(s8 *w) {
 typedef struct { s16 id; u8 unk2[6]; void (*fn)(void); } NetNodeDef;
 extern NetNodeDef D_005E9C90[];
 void spawn_room_header_widget(s32);
-void func_00552740(void);
 
 void build_menu_node_list(void) {
     NetNodeDef *d;
@@ -1306,7 +2172,6 @@ s8 func_005BE130(void) {
     return D_0062E6CB[0];
 }
 
-char *strncpy(char *, const char *, int);
 int apiask_19_Henkan();
 extern u8 *lpSKey;
 #define SKS8(o) (*(s8 *)(lpSKey + SKO(o)))
@@ -1392,7 +2257,6 @@ int kbd_insert();
 
 s32 sk_yn_check(void);
 void func_005544F0(void);
-void func_001B6F00(s32);
 void func_005BE3D0(void);
 s32 func_005BE2A0(void);
 

@@ -22,10 +22,8 @@ typedef struct {
 
 #define NEXT_CHUNK(c) ((Chunk *)((u8 *)(c) + (c)->size))
 
-static Chunk *GetFileHeadAAN(void *p);
 static ChunkFile *GetFileHeadAHI(void *p);
 Chunk *GetDataHeadAHI(ChunkFile *f, s32 type);
-Chunk *GetModelDataHeadAHI(ChunkFile *f, u32 n);
 static void *GetModelDataAHI(ChunkFile *f, u32 n);
 static s32 plAHIGetTreeModelNum2(ChunkFile *f, s32 bone);
 static void GetTreeModelNum(ChunkFile *f, s32 bone);
@@ -84,15 +82,110 @@ void plFCVSetBaseAddress(u32 base);
 f32 plGetFcurveStartTime(MotionTrack *t);
 f32 plGetFcurveTime(MotionTrack *t);
 
+s32 plGetMotionSizeFromAAN(MotionFileTrack *m);
+void plCreateMotionFromAAN(MotionAnim *a, void *p, s32 n);
+f32 plAANGetMotionEndTime(MotionAnim *a);
+f32 plAANGetMotionStartTime(MotionAnim *a);
+void plCreateMotionFromAANSub_SRT(void *p, MotionAnim *a, MotionFileTrack *m, s32 unused);
+void plCreateFcurveDataAAN(MotionFileTrack *t, MotionTrack *k);
+void plCreateFcurveDataAAN_Linear(MotionFileTrack *t, MotionTrack *k);
+void plCreateFcurveDataAAN_Hermite(MotionFileTrack *t, MotionTrack *k);
+void plCreateFcurveDataAAN_Complex(MotionFileTrack *t, MotionTrack *k);
+void plCreateFcurveDataAAN_LinearShort(MotionFileTrack *t, MotionTrack *k);
+void plCreateFcurveDataAAN_HermiteShort(MotionFileTrack *t, MotionTrack *k);
+void plCreateFcurveDataAAN_ComplexShort(MotionFileTrack *t, MotionTrack *k);
+
+typedef struct {
+    s16 id;             /* 0x00 */
+    s16 unk2;           /* 0x02 */
+    s16 unk4;
+    s16 child;          /* 0x06: -1: none */
+    s16 sibling;        /* 0x08 */
+    s16 unkA;           /* 0x0A */
+    u8 unkC[4];
+    f32 m[3][4];        /* 0x10 */
+} SkelBone;
+
+typedef struct {
+    s16 unk0;
+    s16 n;              /* 0x02 */
+    s32 unk4;           /* 0x04: 0x10 */
+    s32 unk8;
+    s32 size;           /* 0x0C */
+    SkelBone bones[0];  /* 0x10 */
+} Skeleton;
+
+typedef struct {
+    f32 w[4];
+} Qword;
+
+typedef struct {
+    s32 type;
+    u32 count;          /* 0x04 */
+    u32 size;           /* 0x08 */
+    u8 data[0];         /* 0x0C */
+} WChunk;
+
+typedef struct {
+    s32 type;
+    u32 count;          /* 0x04 */
+    u32 unk8;
+    WChunk first[0];    /* 0x0C */
+} WChunkFile;
+
+#define WNEXT(c) ((WChunk *)((u8 *)(c) + (c)->size))
+WChunk *plAMOGetModelHead(void *p, u32 n);
+static WChunk *GetSubDataAMO(WChunkFile *f, s32 type, s32 n);
+WChunk *plAMOGetMaterialHead(void *p, u32 n);
+WChunk *plAMOGetTextureHead(void *p, u32 n);
+static s32 SearchDirectoryAMO(WChunkFile *f, s32 type);
+static s32 GetPrimitiveNumAMOModelMesh(WChunkFile *m, u32 n);
+static s32 GetMaterialIndexAMOModelMesh(WChunkFile *m, s32 n, s32 k);
+static s32 GetAllPrimitiveNumAMOModelMesh(WChunkFile *m);
+static s32 GetIndexListDescAMOModelMesh(WChunkFile *m, u32 n);
+s32 ModelFile_GetPartList(s16 *out, void *p, u32 n);
+static WChunkFile *GetFileHeadAMO(void *p);
+s32 plAMOGetMaterialList(void *p, u32 n, s32 *out);
+static s32 GetPrimCullTypeAMOModelMesh(WChunkFile *m, s32 n, s32 k);
+static s32 GetPrimVertexIndexAMOModelMesh(WChunkFile *m, s32 n, s32 k, s32 j);
+
+/* A mesh converted for drawing (built in work memory: Options.unk4C + 0x200000 / + 0x240000). */
+typedef struct {
+    u32 flags;          /* 0x00: 0x100000 primitives carry an index, 0x200000 a type, 0x1000 their words */
+    s32 count;          /* 0x04: primitives */
+    u16 *prims;         /* 0x08: per primitive: length | 0x8000 (flagged) or 0x4000, then the above */
+    u32 format;         /* 0x0C */
+    struct MeshVertex *verts; /* 0x10 */
+    s32 nverts;         /* 0x14 */
+    s32 vertSize;       /* 0x18: bytes */
+    s32 primSize;       /* 0x1C: bytes */
+    s16 nbones;         /* 0x20 */
+} MeshOut;
+
+typedef struct MeshVertex {
+    f32 pos[3];         /* 0x00 */
+    f32 normal[3];      /* 0x0C */
+    u32 color;          /* 0x18: ARGB */
+    f32 uv[2];          /* 0x1C */
+    u32 bones;          /* 0x24: four bytes, the first in the top byte */
+    u32 weights;        /* 0x28: their weights (0-255, adding up to 255) */
+} MeshVertex;           /* 0x2C */
+
+static s32 ConvertModelMeshAMO(MeshOut *out, WChunkFile *m);
+s32 resource_entry_lookup_typed(MeshOut *out, void *p, u32 n);
+static s32 CheckMaterialChangeAMO(WChunkFile *m);
+static s32 ConvertModelMeshAMO_NormalModel(MeshOut *out, WChunkFile *m);
+static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m);
+extern s32 D_0023BAC8;          /* the biggest converted mesh part so far (bytes) */
+extern u8 *D_003065DC;          /* Options.unk4C: work memory */
+
 // src: MH1-SYM 0x0018F0B0
 static Chunk *GetFileHeadAAN(void *p) {
     return p;
 }
 
-MotionFileTrack *func_001A1320(void *p, s32 n);
-
 /* Motion n's chunk. */
-MotionFileTrack *func_001A1320(void *p, s32 n) {
+MotionFileTrack *GetModelHeadAAN(void *p, s32 n) {
     s32 i;
     u8 *h = (u8 *)GetFileHeadAAN(p);
     u8 *c = h + 0x14;
@@ -122,8 +215,6 @@ s32 plGetLoopInfoAan(void *p, f32 *loop) {
     return r;
 }
 
-s32 plGetMotionSizeFromAAN(MotionFileTrack *m);
-
 /* The bytes the loaded motions take. */
 // src: MH1 0x0018F1D0
 s32 plGetMotionSetSizeFromAAN(void *p) {
@@ -133,7 +224,7 @@ s32 plGetMotionSetSizeFromAAN(void *p) {
     s32 size = n * 4 + 0x20;
 
     for (i = 0; i < n; i++) {
-        m = func_001A1320(p, i);
+        m = GetModelHeadAAN(p, i);
         size += 8;
         size += m->count * 8;
         size += plGetMotionSizeFromAAN(m);
@@ -141,14 +232,8 @@ s32 plGetMotionSetSizeFromAAN(void *p) {
     return size;
 }
 
-/* The bytes a motion's keys take. */
-void func_001A1760(MotionAnim *a, void *p, s32 n);
-f32 plAANGetMotionEndTime(MotionAnim *a);
-f32 plAANGetMotionStartTime(MotionAnim *a);
-
 /* Load the file's motions to mem (MotionHdr in out). */
-s32 func_001A1540(MotionHdr *out, u32 mem, void *p);
-s32 func_001A1540(MotionHdr *out, u32 mem, void *p) {
+s32 plCreateMotionSetFromAAN(MotionHdr *out, u32 mem, void *p) {
     s32 i;
     f32 start;
     f32 loop;
@@ -162,19 +247,19 @@ s32 func_001A1540(MotionHdr *out, u32 mem, void *p) {
     D_0023BAC0 = mem;
     plFCVSetBaseAddress(mem);
     fmsInitialize(&D_00292340, mem, size, 1);
-    h = (MotionHdr *)func_00189500(&D_00292340, 0x20, 0);
+    h = (MotionHdr *)fmsAllocMemory(&D_00292340, 0x20, 0);
     n = plAANGetModelNum(p);
     h->flags = 0;
     h->n = n;
-    h->anims = func_00189500(&D_00292340, n * 4, 0);
+    h->anims = fmsAllocMemory(&D_00292340, n * 4, 0);
     end = 0.0f;
     h->unk14 = 0;
     h->size = size;
     a = (MotionAnim **)h->anims;
     start = D_00239E08;
     for (i = 0; i < n; i++) {
-        *a = (MotionAnim *)func_00189500(&D_00292340, 8, 0);
-        func_001A1760(*a, p, i);
+        *a = (MotionAnim *)fmsAllocMemory(&D_00292340, 8, 0);
+        plCreateMotionFromAAN(*a, p, i);
         v = plAANGetMotionEndTime(*a);
         if (v > end) {
             end = v;
@@ -203,17 +288,15 @@ s32 func_001A1540(MotionHdr *out, u32 mem, void *p) {
     return 1;
 }
 
-void func_001A1830(void *p, MotionAnim *a, MotionFileTrack *m, s32 unused);
-
 /* Motion n into a. */
-void func_001A1760(MotionAnim *a, void *p, s32 n) {
+void plCreateMotionFromAAN(MotionAnim *a, void *p, s32 n) {
     MotionFileTrack *m;
     MotionFile *f;
 
     if (plAANGetModelNum(p) < n) {
         return;
     }
-    if ((m = func_001A1320(p, n)) == NULL) {
+    if ((m = GetModelHeadAAN(p, n)) == NULL) {
         return;
     }
     f = (MotionFile *)GetFileHeadAAN(p);
@@ -231,15 +314,13 @@ void func_001A1760(MotionAnim *a, void *p, s32 n) {
     switch (a->flags & 0xF000) {
     case 0x1000:
     case 0x2000:
-        func_001A1830(p, a, m, 0);
+        plCreateMotionFromAANSub_SRT(p, a, m, 0);
         break;
     }
 }
 
-void plCreateFcurveDataAAN(MotionFileTrack *t, MotionTrack *k);
-
 /* A motion's tracks (unused ones kind 0x20). */
-void func_001A1830(void *p, MotionAnim *a, MotionFileTrack *m, s32 unused) {
+void plCreateMotionFromAANSub_SRT(void *p, MotionAnim *a, MotionFileTrack *m, s32 unused) {
     MotionTrack *tracks;
     MotionFileTrack *t;
     s32 n = m->count;
@@ -248,7 +329,7 @@ void func_001A1830(void *p, MotionAnim *a, MotionFileTrack *m, s32 unused) {
     s32 i;
 
     a->n = n;
-    tracks = (MotionTrack *)func_00189500(&D_00292340, n * 8, 0);
+    tracks = (MotionTrack *)fmsAllocMemory(&D_00292340, n * 8, 0);
     a->tracks = (u32)tracks;
     for (i = 0; i < n; i++) {
         tracks[i].kind = 0x20;
@@ -295,13 +376,6 @@ void func_001A1830(void *p, MotionAnim *a, MotionFileTrack *m, s32 unused) {
     a->tracks -= D_0023BAC0;
 }
 
-void plCreateFcurveDataAAN_Linear(MotionFileTrack *t, MotionTrack *k);
-void plCreateFcurveDataAAN_Hermite(MotionFileTrack *t, MotionTrack *k);
-void plCreateFcurveDataAAN_Complex(MotionFileTrack *t, MotionTrack *k);
-void plCreateFcurveDataAAN_LinearShort(MotionFileTrack *t, MotionTrack *k);
-void plCreateFcurveDataAAN_HermiteShort(MotionFileTrack *t, MotionTrack *k);
-void plCreateFcurveDataAAN_ComplexShort(MotionFileTrack *t, MotionTrack *k);
-
 /* A track's keys, by kind. */
 // src: MH1 0x0018F9F0
 void plCreateFcurveDataAAN(MotionFileTrack *t, MotionTrack *k) {
@@ -337,7 +411,7 @@ void plCreateFcurveDataAAN_Linear(MotionFileTrack *t, MotionTrack *k) {
     k->kind = 0x21;
     k->interp = 0;
     k->n = t->count;
-    dst = (f32 *)func_00189500(&D_00292340, k->n * 8, 0);
+    dst = (f32 *)fmsAllocMemory(&D_00292340, k->n * 8, 0);
     k->keys = (u32)dst;
     for (i = 0; i < k->n; i++) {
         dst[0] = src[0];
@@ -358,7 +432,7 @@ void plCreateFcurveDataAAN_Hermite(MotionFileTrack *t, MotionTrack *k) {
     k->kind = 0x22;
     k->interp = 0;
     k->n = t->count;
-    dst = (f32 *)func_00189500(&D_00292340, k->n * 16, 0);
+    dst = (f32 *)fmsAllocMemory(&D_00292340, k->n * 16, 0);
     k->keys = (u32)dst;
     for (i = 0; i < k->n; i++) {
         dst[0] = src[0];
@@ -381,7 +455,7 @@ void plCreateFcurveDataAAN_Complex(MotionFileTrack *t, MotionTrack *k) {
     k->kind = 0x23;
     k->interp = 0;
     k->n = t->count;
-    dst = (f32 *)func_00189500(&D_00292340, k->n * 20, 0);
+    dst = (f32 *)fmsAllocMemory(&D_00292340, k->n * 20, 0);
     k->keys = (u32)dst;
     for (i = 0; i < k->n; i++) {
         ((u32 *)dst)[0] = ((u32 *)src)[0];
@@ -405,7 +479,7 @@ void plCreateFcurveDataAAN_LinearShort(MotionFileTrack *t, MotionTrack *k) {
     k->kind = 0x11;
     k->interp = 0;
     k->n = t->count;
-    dst = (u16 *)func_00189500(&D_00292340, k->n * 4, 0);
+    dst = (u16 *)fmsAllocMemory(&D_00292340, k->n * 4, 0);
     k->keys = (u32)dst;
     for (i = 0; i < k->n; i++) {
         dst[0] = src[0];
@@ -426,7 +500,7 @@ void plCreateFcurveDataAAN_HermiteShort(MotionFileTrack *t, MotionTrack *k) {
     k->kind = 0x12;
     k->interp = 0;
     k->n = t->count;
-    dst = (u16 *)func_00189500(&D_00292340, k->n * 8, 0);
+    dst = (u16 *)fmsAllocMemory(&D_00292340, k->n * 8, 0);
     k->keys = (u32)dst;
     for (i = 0; i < k->n; i++) {
         dst[0] = src[0];
@@ -449,7 +523,7 @@ void plCreateFcurveDataAAN_ComplexShort(MotionFileTrack *t, MotionTrack *k) {
     k->kind = 0x13;
     k->interp = 0;
     k->n = t->count;
-    dst = (u16 *)func_00189500(&D_00292340, k->n * 12, 0);
+    dst = (u16 *)fmsAllocMemory(&D_00292340, k->n * 12, 0);
     k->keys = (u32)dst;
     for (i = 0; i < k->n; i++) {
         *(u32 *)dst = *(u32 *)src;
@@ -624,33 +698,8 @@ static s32 plGetInitMotionSetSizeFromAHI(ChunkFile *f, s32 root) {
     return (plAHIGetTreeModelNum(f, root) << 6) + 0x10;
 }
 
-typedef struct {
-    s16 id;             /* 0x00 */
-    s16 unk2;           /* 0x02 */
-    s16 unk4;
-    s16 child;          /* 0x06: -1: none */
-    s16 sibling;        /* 0x08 */
-    s16 unkA;           /* 0x0A */
-    u8 unkC[4];
-    f32 m[3][4];        /* 0x10 */
-} SkelBone;
-
-typedef struct {
-    s16 unk0;
-    s16 n;              /* 0x02 */
-    s32 unk4;           /* 0x04: 0x10 */
-    s32 unk8;
-    s32 size;           /* 0x0C */
-    SkelBone bones[0];  /* 0x10 */
-} Skeleton;
-
-typedef struct {
-    f32 w[4];
-} Qword;
-
-s32 func_001A2350(Qword *hdr, Skeleton *out, ChunkFile *f, s32 root);
 /* Builds root's skeleton in out; hdr gets out's header with word 2 pointing at out. */
-s32 func_001A2350(Qword *hdr, Skeleton *out, ChunkFile *f, s32 root) {
+s32 plCreateInitMotionSetFromAHI(Qword *hdr, Skeleton *out, ChunkFile *f, s32 root) {
     s32 *src;
     s32 n;
     s32 first;
@@ -704,37 +753,6 @@ s32 func_001A2350(Qword *hdr, Skeleton *out, ChunkFile *f, s32 root) {
    10 uvs (8), 11 colors (16), 12 weights, 0x50000 bone ids, 0xF0000 a material, 0x100000 bone
    palette. */
 
-typedef struct {
-    s32 type;
-    u32 count;          /* 0x04 */
-    u32 size;           /* 0x08 */
-    u8 data[0];         /* 0x0C */
-} WChunk;
-
-typedef struct {
-    s32 type;
-    u32 count;          /* 0x04 */
-    u32 unk8;
-    WChunk first[0];    /* 0x0C */
-} WChunkFile;
-
-#define WNEXT(c) ((WChunk *)((u8 *)(c) + (c)->size))
-
-WChunk *plAMOGetModelHead(void *p, u32 n);
-static WChunk *GetSubDataAMO(WChunkFile *f, s32 type, s32 n);
-WChunk *plAMOGetMaterialHead(void *p, u32 n);
-WChunk *plAMOGetTextureHead(void *p, u32 n);
-static s32 SearchDirectoryAMO(WChunkFile *f, s32 type);
-static s32 func_001A2CB0(WChunkFile *m, u32 n);
-static s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k);
-static s32 func_001A2D30(WChunkFile *m);
-static s32 func_001A2C30(WChunkFile *m, u32 n);
-
-WChunk *plAMOGetModelHead(void *p, u32 n);
-static WChunk *GetSubDataAMO(WChunkFile *f, s32 type, s32 n);
-
-s32 ModelFile_GetPartList(s16 *out, void *p, u32 n);
-static s32 SearchDirectoryAMO(WChunkFile *f, s32 type);
 /* Mesh n's material (0x48 bytes; version 0x1xxxx). */
 // src: MH1 0x00190720
 s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n) {
@@ -774,9 +792,6 @@ s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n) {
     return 0;
 }
 
-static WChunkFile *GetFileHeadAMO(void *p);
-static s32 SearchDirectoryAMO(WChunkFile *f, s32 type);
-
 /* Mesh count. */
 // src: MH1 0x00190850
 s32 plAMOGetModelNum(void *p) {
@@ -784,7 +799,6 @@ s32 plAMOGetModelNum(void *p) {
     WChunk *c;
 
     if (SearchDirectoryAMO(f, 2) != 0) {
-
         return 0;
     }
     c = GetSubDataAMO(f, 2, 0);
@@ -810,7 +824,6 @@ s32 plAMOGetMaterialNum(void *p) {
     return c->count;
 }
 
-WChunk *plAMOGetMaterialHead(void *p, u32 n);
 // src: PAL-SERVER 0x0019A110 GUESS (confidence: medium)
 void *tlv_entryA_payload_ptr(void *p, u32 n) {
     WChunk *c = plAMOGetMaterialHead(p, n);
@@ -821,8 +834,6 @@ void *tlv_entryA_payload_ptr(void *p, u32 n) {
     return c->data;
 }
 
-WChunk *plAMOGetTextureHead(void *p, u32 n);
-s32 plAMOGetMaterialList(void *p, u32 n, s32 *out);
 // src: MH1-SYM 0x00190C70
 void *plAMOGetTextureData(void *p, u32 n) {
     WChunk *c = plAMOGetTextureHead(p, n);
@@ -848,7 +859,6 @@ s32 plAMOGetMaterialListNum(void *p, u32 n) {
     return c->count;
 }
 
-s32 plAMOGetMaterialList(void *p, u32 n, s32 *out);
 // src: MH1-SYM 0x00190E20
 static WChunkFile *GetFileHeadAMO(void *p) {
     return p;
@@ -903,7 +913,6 @@ static WChunk *GetSubDataAMO(WChunkFile *f, s32 type, s32 n) {
     return NULL;
 }
 
-static s32 func_001A2C30(WChunkFile *m, u32 n);
 /* Strip count (-1: none). */
 // src: MH1 0x00190FC0
 static s32 GetIndexListNumAMOModelMesh(WChunkFile *m) {
@@ -915,9 +924,8 @@ static s32 GetIndexListNumAMOModelMesh(WChunkFile *m) {
     return c->count;
 }
 
-static s32 func_001A2C30(WChunkFile *m, u32 n);
 /* Strip n's type. */
-static s32 func_001A2C30(WChunkFile *m, u32 n) {
+static s32 GetIndexListDescAMOModelMesh(WChunkFile *m, u32 n) {
     WChunk *c = GetSubDataAMO(m, 5, 0);
     s32 i;
 
@@ -934,10 +942,8 @@ static s32 func_001A2C30(WChunkFile *m, u32 n) {
     return c->type;
 }
 
-static s32 func_001A2CB0(WChunkFile *m, u32 n);
-static s32 func_001A2D30(WChunkFile *m);
 /* Strip n's count. */
-static s32 func_001A2CB0(WChunkFile *m, u32 n) {
+static s32 GetPrimitiveNumAMOModelMesh(WChunkFile *m, u32 n) {
     WChunk *c = GetSubDataAMO(m, 5, 0);
     s32 i;
 
@@ -954,9 +960,8 @@ static s32 func_001A2CB0(WChunkFile *m, u32 n) {
     return c->count;
 }
 
-static s32 func_001A2D30(WChunkFile *m);
 /* All strips' counts. */
-static s32 func_001A2D30(WChunkFile *m) {
+static s32 GetAllPrimitiveNumAMOModelMesh(WChunkFile *m) {
     u32 n;
     u32 i;
     s32 sum = 0;
@@ -965,7 +970,7 @@ static s32 func_001A2D30(WChunkFile *m) {
         return -1;
     }
     for (i = 0; i < n; i++) {
-        sum += func_001A2CB0(m, i);
+        sum += GetPrimitiveNumAMOModelMesh(m, i);
     }
     return sum;
 }
@@ -981,10 +986,8 @@ static s32 GetVertexNumAMOModelMesh(WChunkFile *m) {
     return c->count;
 }
 
-static s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k);
-static s32 func_001A2F30(WChunkFile *m, s32 n, s32 k);
 /* Strip n's k-th index. */
-static s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k) {
+static s32 GetMaterialIndexAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     WChunk *c;
     WChunk *d;
     s32 sum = 0;
@@ -1011,8 +1014,7 @@ static s32 func_001A2DD0(WChunkFile *m, s32 n, s32 k) {
 }
 
 /* Strip n's k-th primitive's length (each is {flags | length, length words}). */
-static s32 func_001A2E80(WChunkFile *m, s32 n, s32 k);
-static s32 func_001A2E80(WChunkFile *m, s32 n, s32 k) {
+static s32 GetPrimVertexNumAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     WChunk *c;
     u32 *p;
     u32 len;
@@ -1037,10 +1039,8 @@ static s32 func_001A2E80(WChunkFile *m, s32 n, s32 k) {
     return len;
 }
 
-static s32 func_001A2F30(WChunkFile *m, s32 n, s32 k);
-static s32 func_001A2FF0(WChunkFile *m, s32 n, s32 k, s32 j);
 /* Strip n's k-th primitive's flag (bit 31). */
-static s32 func_001A2F30(WChunkFile *m, s32 n, s32 k) {
+static s32 GetPrimCullTypeAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     WChunk *c;
     u32 *p;
     u32 flag;
@@ -1065,9 +1065,8 @@ static s32 func_001A2F30(WChunkFile *m, s32 n, s32 k) {
     return flag != 0;
 }
 
-static s32 func_001A2FF0(WChunkFile *m, s32 n, s32 k, s32 j);
 /* Strip n's k-th primitive's j-th word. */
-static s32 func_001A2FF0(WChunkFile *m, s32 n, s32 k, s32 j) {
+static s32 GetPrimVertexIndexAMOModelMesh(WChunkFile *m, s32 n, s32 k, s32 j) {
     WChunk *c;
     u32 *p;
     u32 *q;
@@ -1096,8 +1095,7 @@ static s32 func_001A2FF0(WChunkFile *m, s32 n, s32 k, s32 j) {
 }
 
 /* Vertex n (3 floats). */
-static f32 *func_001A30D0(WChunkFile *m, s32 n);
-static f32 *func_001A30D0(WChunkFile *m, s32 n) {
+static f32 *GetVertexAMOModelMesh(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0x70000, 0);
 
     if (c == NULL) {
@@ -1107,8 +1105,7 @@ static f32 *func_001A30D0(WChunkFile *m, s32 n) {
 }
 
 /* Normal n. */
-static f32 *func_001A3120(WChunkFile *m, s32 n);
-static f32 *func_001A3120(WChunkFile *m, s32 n) {
+static f32 *GetNormalAMOModelMesh(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0x80000, 0);
 
     if (c == NULL) {
@@ -1118,8 +1115,7 @@ static f32 *func_001A3120(WChunkFile *m, s32 n) {
 }
 
 /* UV n. */
-static f32 *func_001A3170(WChunkFile *m, s32 n);
-static f32 *func_001A3170(WChunkFile *m, s32 n) {
+static f32 *GetStAMOModelMesh(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0xA0000, 0);
 
     if (c == NULL) {
@@ -1129,8 +1125,7 @@ static f32 *func_001A3170(WChunkFile *m, s32 n) {
 }
 
 /* Color n. */
-static f32 *func_001A31B0(WChunkFile *m, s32 n);
-static f32 *func_001A31B0(WChunkFile *m, s32 n) {
+static f32 *GetVertexColorAMOModelMesh(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0xB0000, 0);
 
     if (c == NULL) {
@@ -1140,8 +1135,7 @@ static f32 *func_001A31B0(WChunkFile *m, s32 n) {
 }
 
 /* Vertex n's weight count (each vertex: {count, count * {bone, weight}}). */
-static s32 func_001A31F0(WChunkFile *m, s32 n);
-static s32 func_001A31F0(WChunkFile *m, s32 n) {
+static s32 GetWeightNumAMOModelMesh(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0xC0000, 0);
     s32 *p;
     s32 i;
@@ -1160,8 +1154,7 @@ static s32 func_001A31F0(WChunkFile *m, s32 n) {
 }
 
 /* Vertex n's k-th weight ({bone, weight}). */
-static s32 *func_001A3250(WChunkFile *m, s32 n, s32 k);
-static s32 *func_001A3250(WChunkFile *m, s32 n, s32 k) {
+static s32 *GetWeightAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     WChunk *c = GetSubDataAMO(m, 0xC0000, 0);
     s32 *p;
     s32 i;
@@ -1184,40 +1177,16 @@ static s32 *func_001A3250(WChunkFile *m, s32 n, s32 k) {
     return p;
 }
 
-/* A mesh converted for drawing (built in work memory: Options.unk4C + 0x200000 / + 0x240000). */
-typedef struct {
-    u32 flags;          /* 0x00: 0x100000 primitives carry an index, 0x200000 a type, 0x1000 their words */
-    s32 count;          /* 0x04: primitives */
-    u16 *prims;         /* 0x08: per primitive: length | 0x8000 (flagged) or 0x4000, then the above */
-    u32 format;         /* 0x0C */
-    struct MeshVertex *verts; /* 0x10 */
-    s32 nverts;         /* 0x14 */
-    s32 vertSize;       /* 0x18: bytes */
-    s32 primSize;       /* 0x1C: bytes */
-    s16 nbones;         /* 0x20 */
-} MeshOut;
-
-typedef struct MeshVertex {
-    f32 pos[3];         /* 0x00 */
-    f32 normal[3];      /* 0x0C */
-    u32 color;          /* 0x18: ARGB */
-    f32 uv[2];          /* 0x1C */
-    u32 bones;          /* 0x24: four bytes, the first in the top byte */
-    u32 weights;        /* 0x28: their weights (0-255, adding up to 255) */
-} MeshVertex;           /* 0x2C */
-
-static s32 func_001A33E0(MeshOut *out, WChunkFile *m);
-
-s32 resource_entry_lookup_typed(MeshOut *out, void *p, u32 n);
-static s32 func_001A3430(WChunkFile *m);
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
+#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Mesh n of the file, converted (only type 4 meshes; 3, 6, 7, 8 are skipped). */
+/* likely: plAMOCreateClayFromImage (medium; Monster Hunter 1 and 2 list this run of model readers in the same
+   order, between GetWeightAMOModelMesh and ConvertModelMeshAMO) */
 // src: PAL-SERVER 0x0019AAF0 GUESS (confidence: medium)
 s32 resource_entry_lookup_typed(MeshOut *out, void *p, u32 n) {
     WChunk *c;
     WChunk *m;
 
-    GetFileHeadAMO(p);  /* the original passes p on, not the result */
+    GetFileHeadAMO(p); /* the original passes p on, not the result */
     c = GetSubDataAMO(p, 2, 0);
     if (c == NULL) {
         return 0;
@@ -1237,37 +1206,33 @@ s32 resource_entry_lookup_typed(MeshOut *out, void *p, u32 n) {
         return 0;
     case 4:
         out->nbones = plAMOGetMaterialListNum(p, n);
-        return func_001A33E0(out, (WChunkFile *)m);
+        return ConvertModelMeshAMO(out, (WChunkFile *)m);
     }
     return 0;
 }
 #endif
 
-static s32 func_001A34C0(MeshOut *out, WChunkFile *m);
-static s32 func_001A3AE0(MeshOut *out, WChunkFile *m);
-
-static s32 func_001A33E0(MeshOut *out, WChunkFile *m) {
+static s32 ConvertModelMeshAMO(MeshOut *out, WChunkFile *m) {
     if (SearchDirectoryAMO(m, 0xC0000) != 0) {
-        return func_001A34C0(out, m);
+        return ConvertModelMeshAMO_NormalModel(out, m);
     }
-    return func_001A3AE0(out, m);
+    return ConvertModelMeshAMO_WeightModel(out, m);
 }
 
-static s32 func_001A3430(WChunkFile *m);
 /* 1 when the strips' indices aren't all the same as strip 0's first. */
-static s32 func_001A3430(WChunkFile *m) {
+static s32 CheckMaterialChangeAMO(WChunkFile *m) {
     s32 i;
     s32 k;
     s32 n;
     s32 count;
     s32 first;
 
-    first = func_001A2DD0(m, 0, 0);
+    first = GetMaterialIndexAMOModelMesh(m, 0, 0);
     n = GetIndexListNumAMOModelMesh(m);
     for (i = 0; i < n; i++) {
-        count = func_001A2CB0(m, i);
+        count = GetPrimitiveNumAMOModelMesh(m, i);
         for (k = 0; k < count; k++) {
-            if (first != func_001A2DD0(m, i, k)) {
+            if (first != GetMaterialIndexAMOModelMesh(m, i, k)) {
                 return 1;
             }
         }
@@ -1275,15 +1240,11 @@ static s32 func_001A3430(WChunkFile *m) {
     return 0;
 }
 
-extern s32 D_0023BAC8;          /* the biggest converted mesh part so far (bytes) */
-extern u8 *D_003065DC;          /* Options.unk4C: work memory */
-
 /* Convert a mesh with vertex weights: its primitives to a u16 list, its vertices to MeshVertex
    (colours to bytes, weights to 0-255 over at most 4 bones, the strongest last one taking what the
    rounding left). 0 when a part is too big (over 0x40000 bytes) or there's no work memory. */
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
-static s32 func_001A3AE0(MeshOut *out, WChunkFile *m) {
+#ifdef NON_MATCHING /* not matching (register use and layout); checked against the original's instructions: same behaviour */
+static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m) {
     s32 bones[4];
     s32 w[4];
     MeshVertex *v;
@@ -1305,15 +1266,15 @@ static s32 func_001A3AE0(MeshOut *out, WChunkFile *m) {
     SearchDirectoryAMO(m, 0xA0000);
     out->flags = 0x221000;
     nstrips = GetIndexListNumAMOModelMesh(m);
-    out->count = func_001A2D30(m);
+    out->count = GetAllPrimitiveNumAMOModelMesh(m);
     total = 0;
-    if (func_001A3430(m) == 1) {
+    if (CheckMaterialChangeAMO(m) == 1) {
         out->flags |= 0x100000;
     }
     for (i = 0; i < nstrips; i++) {
-        nprims = func_001A2CB0(m, i);
+        nprims = GetPrimitiveNumAMOModelMesh(m, i);
         for (k = 0; k < nprims; k++) {
-            total += func_001A2E80(m, i, k);
+            total += GetPrimVertexNumAMOModelMesh(m, i, k);
         }
     }
     size = (out->count + total) * 2;
@@ -1336,19 +1297,19 @@ static s32 func_001A3AE0(MeshOut *out, WChunkFile *m) {
     out->primSize = size;
     p = out->prims;
     for (i = 0; i < nstrips; i++) {
-        nprims = func_001A2CB0(m, i);
-        type = func_001A2C30(m, i);
+        nprims = GetPrimitiveNumAMOModelMesh(m, i);
+        type = GetIndexListDescAMOModelMesh(m, i);
         for (k = 0; k < nprims; k++) {
-            len = func_001A2E80(m, i, k);
+            len = GetPrimVertexNumAMOModelMesh(m, i, k);
             *p = len;
-            if (func_001A2F30(m, i, k) != 0) {
+            if (GetPrimCullTypeAMOModelMesh(m, i, k) != 0) {
                 *p |= 0x8000;
             } else {
                 *p |= 0x4000;
             }
             p++;
             if (out->flags & 0x100000) {
-                *p++ = func_001A2DD0(m, i, k);
+                *p++ = GetMaterialIndexAMOModelMesh(m, i, k);
             }
             if (out->flags & 0x200000) {
                 if (type == 0x40000) {
@@ -1360,7 +1321,7 @@ static s32 func_001A3AE0(MeshOut *out, WChunkFile *m) {
             }
             if (out->flags & 0x1000) {
                 for (j = 0; j < len; j++) {
-                    *p++ = func_001A2FF0(m, i, k, j);
+                    *p++ = GetPrimVertexIndexAMOModelMesh(m, i, k, j);
                 }
             }
         }
@@ -1382,27 +1343,27 @@ static s32 func_001A3AE0(MeshOut *out, WChunkFile *m) {
     out->vertSize = size;
     v = out->verts;
     for (i = 0; i < out->nverts; i++, v++) {
-        f = func_001A30D0(m, i);
+        f = GetVertexAMOModelMesh(m, i);
         v->pos[0] = f[0];
         v->pos[1] = f[1];
         v->pos[2] = f[2];
-        f = func_001A3120(m, i);
+        f = GetNormalAMOModelMesh(m, i);
         v->normal[0] = f[0];
         v->normal[1] = f[1];
         v->normal[2] = f[2];
-        f = func_001A3170(m, i);
+        f = GetStAMOModelMesh(m, i);
         v->uv[0] = f[0];
         v->uv[1] = f[1];
-        f = func_001A31B0(m, i);
+        f = GetVertexColorAMOModelMesh(m, i);
         v->color = ((u32)f[3] << 24) | ((u32)f[0] << 16) | ((u32)f[1] << 8) | (u32)f[2];
         v->bones = 0;
         v->weights = 0;
-        n = func_001A31F0(m, i);
+        n = GetWeightNumAMOModelMesh(m, i);
         w[0] = w[1] = w[2] = w[3] = 0;
         bones[0] = bones[1] = bones[2] = bones[3] = 0;
         last = 0;
         for (k = 0; k < n; k++) {
-            wt = func_001A3250(m, i, k);
+            wt = GetWeightAMOModelMesh(m, i, k);
             w[k] = (s32)(255.0f * *(f32 *)&wt[1] / 100.0f) & 0xFF;
             if (w[k] > 0) {
                 last = k;
@@ -1424,12 +1385,11 @@ static s32 func_001A3AE0(MeshOut *out, WChunkFile *m) {
 }
 #endif
 
-/* Convert a mesh without vertex weights: primitives as func_001A3AE0's (no type), vertices of
+/* Convert a mesh without vertex weights: primitives as ConvertModelMeshAMO_WeightModel's (no type), vertices of
    position, normal, colour and (when the mesh has UVs) UV: 0x24 bytes, or 0x1C without UVs (the
    buffer is sized for 0x24 either way). */
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
-static s32 func_001A34C0(MeshOut *out, WChunkFile *m) {
+#ifdef NON_MATCHING /* not matching (register use and layout); checked against the original's instructions: same behaviour */
+static s32 ConvertModelMeshAMO_NormalModel(MeshOut *out, WChunkFile *m) {
     u8 *v;
     u16 *p;
     f32 *f;
@@ -1448,15 +1408,15 @@ static s32 func_001A34C0(MeshOut *out, WChunkFile *m) {
     }
     out->flags = 0x21000;
     nstrips = GetIndexListNumAMOModelMesh(m);
-    out->count = func_001A2D30(m);
+    out->count = GetAllPrimitiveNumAMOModelMesh(m);
     total = 0;
-    if (func_001A3430(m) == 1) {
+    if (CheckMaterialChangeAMO(m) == 1) {
         out->flags |= 0x100000;
     }
     for (i = 0; i < nstrips; i++) {
-        nprims = func_001A2CB0(m, i);
+        nprims = GetPrimitiveNumAMOModelMesh(m, i);
         for (k = 0; k < nprims; k++) {
-            total += func_001A2E80(m, i, k);
+            total += GetPrimVertexNumAMOModelMesh(m, i, k);
         }
     }
     size = (out->count + total) * 2;
@@ -1476,22 +1436,22 @@ static s32 func_001A34C0(MeshOut *out, WChunkFile *m) {
     out->primSize = size;
     p = out->prims;
     for (i = 0; i < nstrips; i++) {
-        nprims = func_001A2CB0(m, i);
+        nprims = GetPrimitiveNumAMOModelMesh(m, i);
         for (k = 0; k < nprims; k++) {
-            len = func_001A2E80(m, i, k);
+            len = GetPrimVertexNumAMOModelMesh(m, i, k);
             *p = len;
-            if (func_001A2F30(m, i, k) != 0) {
+            if (GetPrimCullTypeAMOModelMesh(m, i, k) != 0) {
                 *p |= 0x8000;
             } else {
                 *p |= 0x4000;
             }
             p++;
             if (out->flags & 0x100000) {
-                *p++ = func_001A2DD0(m, i, k);
+                *p++ = GetMaterialIndexAMOModelMesh(m, i, k);
             }
             if (out->flags & 0x1000) {
                 for (j = 0; j < len; j++) {
-                    *p++ = func_001A2FF0(m, i, k, j);
+                    *p++ = GetPrimVertexIndexAMOModelMesh(m, i, k, j);
                 }
             }
         }
@@ -1515,20 +1475,20 @@ static s32 func_001A34C0(MeshOut *out, WChunkFile *m) {
     out->vertSize = size;
     v = (u8 *)out->verts;
     for (i = 0; i < out->nverts; i++) {
-        f = func_001A30D0(m, i);
+        f = GetVertexAMOModelMesh(m, i);
         ((f32 *)v)[0] = f[0];
         ((f32 *)v)[1] = f[1];
         ((f32 *)v)[2] = f[2];
-        f = func_001A3120(m, i);
+        f = GetNormalAMOModelMesh(m, i);
         ((f32 *)v)[3] = f[0];
         ((f32 *)v)[4] = f[1];
         ((f32 *)v)[5] = f[2];
         if (uv) {
-            f = func_001A3170(m, i);
+            f = GetStAMOModelMesh(m, i);
             ((f32 *)v)[7] = f[0];
             ((f32 *)v)[8] = f[1];
         }
-        f = func_001A31B0(m, i);
+        f = GetVertexColorAMOModelMesh(m, i);
         ((u32 *)v)[6] = ((u32)f[3] << 24) | ((u32)f[0] << 16) | ((u32)f[1] << 8) | (u32)f[2];
         v += uv ? 0x24 : 0x1C;
     }

@@ -4,6 +4,26 @@
 
 extern char D_002238D0[];   /* "Can't load module %s" */
 
+extern s32 D_00239FE0;      /* hdd0: status (3: no HDD) */
+extern s32 D_0023BBB4;      /* game data on the HDD: 0 no, 1 yes, 2 out of date */
+extern char D_002320F0[];   /* "dev9" */
+extern char D_00232100[];   /* "cdrom0:\IOP\MODULES\DEV9.IRX;1" */
+extern char D_00232120[];   /* "...ATAD.IRX;1" */
+extern char D_00232140[];   /* "...HDD.IRX;1" */
+extern char D_00232160[];   /* "...PFS.IRX;1" */
+extern char D_00232180[];   /* "hdd0:" */
+extern char D_00217368[];   /* HDD.IRX args: "-o" "2" "-n" "3" */
+extern char D_00217380[];   /* PFS.IRX args: "-m" "2" "-n" "24" "-o" "8" */
+void func_001BB570(void);
+void func_001BB6F0(void);
+void func_001BB610(void *arg);
+void D_001BB6E0(void *sema);     /* the power-off callback (signals the semaphore), inside func_001BB610's code */
+extern u8 D_003069D0[0x2000];    /* the thread's stack */
+extern s32 D_00239FE4;          /* its semaphore */
+extern s32 D_00239FE8;          /* the thread */
+extern s32 _gp;
+void *sceCdPOffCallback(void (*func)(void *), void *data);
+
 /* Load an IOP module from disc, retrying `tries` times (0: once, report failure). */
 void func_0018D1F0(char *path, s32 argLen, char *args, s32 tries) {
     s32 i;
@@ -31,19 +51,6 @@ s32 func_001BB500(char *path, s32 argLen, char *args) {
     return -(result == 1);
 }
 
-extern s32 D_00239FE0;      /* hdd0: status (3: no HDD) */
-extern s32 D_0023BBB4;      /* game data on the HDD: 0 no, 1 yes, 2 out of date */
-extern char D_002320F0[];   /* "dev9" */
-extern char D_00232100[];   /* "cdrom0:\IOP\MODULES\DEV9.IRX;1" */
-extern char D_00232120[];   /* "...ATAD.IRX;1" */
-extern char D_00232140[];   /* "...HDD.IRX;1" */
-extern char D_00232160[];   /* "...PFS.IRX;1" */
-extern char D_00232180[];   /* "hdd0:" */
-extern char D_00217368[];   /* HDD.IRX args: "-o" "2" "-n" "3" */
-extern char D_00217380[];   /* PFS.IRX args: "-m" "2" "-n" "24" "-o" "8" */
-void func_001BB570(void);
-void func_001BB6F0(void);
-
 /* HDD setup: load the HDD driver stack and check for the game's data on the HDD. */
 void func_001BB420(void) {
     D_00239FE0 = 3;
@@ -66,14 +73,6 @@ void func_001BB420(void) {
     D_00239FE0 = sceDevctl(D_00232180, 0x4807, NULL, 0, NULL, 0);
     func_001BB6F0();
 }
-
-void func_001BB610(void *arg);
-void D_001BB6E0(void *sema);     /* the power-off callback (signals the semaphore), inside func_001BB610's code */
-extern u8 D_003069D0[0x2000];    /* the thread's stack */
-extern s32 D_00239FE4;          /* its semaphore */
-extern s32 D_00239FE8;          /* the thread */
-extern s32 _gp;
-void *sceCdPOffCallback(void (*func)(void *), void *data);
 
 /* Starts the thread that waits for the console's power-off (func_001BB610, woken through the semaphore by the
    CD/DVD library's power-off callback). */

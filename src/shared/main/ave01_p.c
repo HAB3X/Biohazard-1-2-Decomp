@@ -4,7 +4,9 @@
    contributors; include/mh1/LICENSE): src/main/net/ave01.c. */
 #include "mh1/types.h"
 
-typedef struct SEMAP { int cur, max, init, wait, attr, opt; } SEMAP;
+typedef struct SEMAP {
+    int cur, max, init, wait, attr, opt;
+} SEMAP;
 
 extern int Inet_rpc_sema[4];
 
@@ -14,7 +16,10 @@ extern s16 Inet_rpc_non_blocking_call_enable[8];
 
 extern u8 SifRpcWork[0x400];
 
-extern struct { u8 x00[0x24]; int serve; } Ave_wrap_sif;
+extern struct {
+    u8 x00[0x24];
+    int serve;
+} Ave_wrap_sif;
 
 void *memset();
 
@@ -24,13 +29,13 @@ int sceSifBindRpc();
 
 int sceSifCallRpc();
 
-s16 Ave_SifCallRpc();
-
 s16 Ave_SifCallRpcNb();
 
 int Ave_SifCallRpcEnd();
 
 #define W16(o) (*(s16 *)(SifRpcWork + (o)))
+
+int Ave_SifCallRpcEnd(void);
 
 // src: MH1 0x00233B10
 s16 Ave_SifBindRpc(void) {
@@ -64,7 +69,8 @@ s16 Ave_SifCallRpc(int cmd, int ssize, int rsize) {
     if (Inet_rpc_non_blocking_call_enable[0] != 0) {
         return Ave_SifCallRpcNb(cmd, ssize, rsize);
     }
-    r = sceSifCallRpc(&Ave_wrap_sif, cmd, 0, SifRpcWork, (16 - ssize % 16) + ssize, SifRpcWork, (16 - rsize % 16) + rsize, 0, 0);
+    r = sceSifCallRpc(&Ave_wrap_sif, cmd, 0, SifRpcWork, (16 - ssize % 16) + ssize, SifRpcWork,
+                      (16 - rsize % 16) + rsize, 0, 0);
     if (r < 0) {
         return -33;
     }
@@ -78,11 +84,10 @@ s16 Ave_SifCallRpcNb(int cmd, int ssize, int rsize) {
     if (Ave_SifCallRpcEnd() == 0) {
         return -33;
     }
-    r = sceSifCallRpc(&Ave_wrap_sif, cmd, 1, SifRpcWork, (16 - ssize % 16) + ssize, SifRpcWork, (16 - rsize % 16) + rsize, 0, 0);
+    r = sceSifCallRpc(&Ave_wrap_sif, cmd, 1, SifRpcWork, (16 - ssize % 16) + ssize, SifRpcWork,
+                      (16 - rsize % 16) + rsize, 0, 0);
     if (r < 0) {
         return -33;
     }
     return 0;
 }
-
-int Ave_SifCallRpcEnd(void);

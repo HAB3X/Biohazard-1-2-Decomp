@@ -11,6 +11,9 @@ void func_001AE430(s32 a, s32 b);
 s32 func_0019CD60(s32 n, s32 *handles);
 s32 func_001AAB10(Sprite2D *s);
 
+extern Sprite2D D_00216880;
+void func_001B9140(s32 a);
+
 void func_001BAD50(s32 logo) {
     s32 tex;
     s32 wide = logo >= 2;
@@ -31,9 +34,6 @@ void func_001BAD50(s32 logo) {
 }
 
 /* The "now loading" picture (texture 0, a 256x128 sprite at 368,320) drawn for 3 frames. */
-extern Sprite2D D_00216880;
-void func_001B9140(s32 a);
-
 void func_001AF710(void) {
     s32 tex;
     s32 i;

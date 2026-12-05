@@ -19,6 +19,8 @@
  * debug message when bmp has no BMP_SIGNATURE. The lobby calls it. */
 extern char D_00223B70[];
 
+f32 sqrtf(f32 x);
+
 // src: MH2 0x002F8F00
 // src: MH1 0x00192DD0
 u8 *Bmp_GetPixels(u8 *bmp) {
@@ -30,8 +32,6 @@ u8 *Bmp_GetPixels(u8 *bmp) {
     }
     return bmp + (header->offBits[0] | (header->offBits[1] << 16));
 }
-
-f32 sqrtf(f32 x);
 
 /* |vec| (the length of a 3-vector). */
 // src: MH2 0x002F9280

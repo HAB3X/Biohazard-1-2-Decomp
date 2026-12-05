@@ -28,6 +28,12 @@ void Model_CollectTextures(ModelEntry *e, s32 unused);
 
 extern s32 gModelCount;
 
+extern s32 gModelPktSteps[];
+void Model_SetupEntry(MeshDesc *hdr, ModelEntry *entry, s32 unused);
+void Model_BuildVifPackets(MeshDesc *mesh, ModelEntry *entry);
+void Model_BuildPartPacket(u8 *part, u32 *dst, s32 prog, s32 mat);
+extern s32 gModelPktSteps[8];
+
 /*
  * Sets up model entry from its mesh hdr: picks the VU1 program, sizes and allocates its
  * data, builds the VIF and part packets and collects the textures. Returns 1, or 0 when no
@@ -41,7 +47,8 @@ s32 Model_Setup(ModelEntry *entry, MeshDesc *hdr) {
         Model_SetupEntry(hdr, entry, 0);
         Model_BuildVifPackets(hdr, entry);
         Model_CollectTextures(entry, 0);
-        Model_BuildPartPackets(entry, entry->partCount, entry->progInfo->pktKind, entry->pktOfs + (s32)Mem_GetAddr(entry->data), entry->mat);
+        Model_BuildPartPackets(entry, entry->partCount, entry->progInfo->pktKind,
+                               entry->pktOfs + (s32)Mem_GetAddr(entry->data), entry->mat);
     } else {
         return 0;
     }
@@ -69,12 +76,6 @@ void Model_ReadHeader(ModelEntry *entry, MeshDesc *hdr) {
     hdr->verts = data;
 }
 
-extern s32 gModelPktSteps[];
-
-void Model_SetupEntry(MeshDesc *hdr, ModelEntry *entry, s32 unused);
-
-void Model_BuildVifPackets(MeshDesc *mesh, ModelEntry *entry);
-
 /* The DMA packets of the n parts mat[] of model e (Model_BuildPartPacket, a step of gModelPktSteps[prog]
  * bytes each) from dst, closed by an END tag. */
 // src: MH2 0x002EA030
@@ -100,8 +101,6 @@ void Model_BuildPartPackets(ModelEntry *entry, s32 n, s32 prog, s32 dst, u8 *mat
     ((u32 *)dst)[7] = 0;
 }
 
-void Model_BuildPartPacket(u8 *part, u32 *dst, s32 prog, s32 mat);
-
 /* The textures of e: partTex[i] = the texture of part i's material, tex[] the distinct ones. */
 // src: MH2 0x002EAC30
 void Model_CollectTextures(ModelEntry *entry, s32 unused) {
@@ -125,5 +124,3 @@ void Model_CollectTextures(ModelEntry *entry, s32 unused) {
     next:;
     }
 }
-
-extern s32 gModelPktSteps[8];

@@ -25,10 +25,6 @@ int mcsls_check_syncflag(int flag);
 
 void mcsls_set_status(int st);
 
-int mcsls_calc_master_id();
-
-int mcsls_app_que_recv_is_stock();
-
 // src: MH1 0x00231050
 void mcsls_r0_wait_start(void) {
     switch (mcsls_w.x07) {
@@ -36,7 +32,7 @@ void mcsls_r0_wait_start(void) {
         if (mcsls_w.x150 == 0) {
             mcsls_w.x07++;
             mcsls_send_command_syncfrag(2);
-    case 1:
+        case 1:
             if (mcsls_check_syncflag(2) != 0) {
                 mcsls_set_status(4);
             }

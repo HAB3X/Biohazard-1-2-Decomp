@@ -3,7 +3,10 @@
    contributors; include/mh1/LICENSE): src/main/net/netdev14.c. */
 #include "mh1/types.h"
 
-typedef struct DEVREC { s32 type; s32 sub; } DEVREC;
+typedef struct DEVREC {
+    s32 type;
+    s32 sub;
+} DEVREC;
 
 extern DEVREC *CurDevice;
 

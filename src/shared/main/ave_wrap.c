@@ -56,6 +56,10 @@ char *strcpy(char *dst, char *src);
 
 char *strncpy(char *dst, char *src, u32 n);
 
+s16 AveWrap_Call(s32 funcNo, s32 sendSize, s32 recvSize);
+void AveWrap_Lock(void);
+void AveWrap_Unlock(void);
+
 /* Forgets the RPC binding by clearing gAveWrapClient. Returns 0. */
 // src: MH2 0x00305F30
 // src: MH1 0x00233BE0
@@ -64,18 +68,12 @@ s32 AveWrap_Unbind(void) {
     return 0;
 }
 
-s16 AveWrap_Call(s32 funcNo, s32 sendSize, s32 recvSize);
-
 /* Returns 1 when no call to the wrapper is in progress, 0 while one is. */
 // src: MH2 0x00306160
 // src: MH1 0x00233DA0
 s32 AveWrap_IsIdle(void) {
     return (s16)!sceSifCheckStatRpc(&gAveWrapClient);
 }
-
-void AveWrap_Lock(void);
-
-void AveWrap_Unlock(void);
 
 /*
  * Brings the network interface up: sends ifFlag and ifKind in the first

@@ -161,6 +161,18 @@ char *func_00574A10(int kind, int idx) {
     return 0;
 }
 
+/* Sets up the browser's heap in the first 0x1A000 bytes of its work: one list from the first cell to the last. */
+void func_00574AF0(void) {
+    memset(D_0023C08C->cells, 0, sizeof(D_0023C08C->cells));
+    D_0023C08C->cells[0].used = 0x10;
+    D_0023C08C->cells[0].id = (s32)((u8 *)D_0023C08C - 0x10);
+    D_0023C08C->cells[0].next = &D_0023C08C->cells[0x1FF];
+    D_0023C08C->cells[0x1FF].used = 1;
+    D_0023C08C->cells[0x1FF].id = (s32)((u8 *)D_0023C08C + 0x1A000);
+    D_0023C08C->cells[0x1FF].next = 0;
+    memset(D_0023C08C, 0, 0x1A000);
+}
+
 /* The first unused cell of the browser's heap list. */
 NetMemCell *func_00574BC0(void) {
     s32 i;
@@ -215,4 +227,36 @@ s32 tagAct_200(void) {
 }
 
 void func_005897E0(void) {
+}
+
+s32 func_0058E1D0(void);
+void func_0058D720(s32);
+void func_0058D730(void);
+extern s32 D_0068C61C[];
+void func_001A8B70(void);
+void func_001A8B40(void);
+
+s32 func_005897F0(s32 mode) {
+    s32 done = 0;
+
+    if (func_0058E1D0() == 0) {
+        switch (mode) {
+        case 0:
+            func_0058D720(0);
+            func_0058D730();
+            D_0068C61C[0] = 0;
+            func_001A8B70();
+            break;
+        case 1:
+            func_0058D720(0);
+            func_0058D730();
+            D_0068C61C[0] = 0;
+            func_001A8B40();
+            break;
+        case 2:
+            break;
+        }
+        done = 1;
+    }
+    return done;
 }

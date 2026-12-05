@@ -2,6 +2,7 @@
 #include "common.h"
 #include "options.h"
 #include "cri.h"
+#include "object.h"
 
 extern char D_00238638[];   /* "s%02d_com" */
 extern char D_002319D0[];   /* "s%02denv.afs" */
@@ -20,30 +21,7 @@ s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused
 s32 func_001A96E0(const char *name, void *buf);
 s32 is_idle(void);
 
-/* Left empty in the release. */
-void func_001AB970(u16 scenario) {
-}
-
-/* The scenario's common sound bank. */
-void func_001D6E30(u16 scenario) {
-    char name[0x80];
-
-    sprintf(name, D_00238638, D_00306590.unk1A);
-    func_001D6EF0(name, 1);
-}
-
 extern u8 D_00294C80[];
-
-/* The scenario's environment archive. */
-void func_001AA600(s32 scenario) {
-    char name[0x10];
-
-    sprintf(name, D_002319D0, scenario);
-    func_001A8E10(name, D_00294C80, 4, 1);
-}
-
-/* Player p's voice archive, from the sound archive (partition 3) into partition p + 5; waits
-   for it. 0 when the file isn't there. */
 extern char D_00231A08[];   /* "vo001%02d.afs" */
 s32 func_001AA5C0(const char *name);
 
@@ -52,95 +30,13 @@ typedef struct {
 } VoicePt;
 
 extern VoicePt *D_00306638[];     /* (Options.voice) */
-
 s32 func_001AA720(s32 player, s32 kind);
-#ifdef NON_MATCHING   /* player * 0x10C0 is a mult in the original */
-s32 func_001AA720(s32 player, s32 kind) {
-    char name[0x100];
-    s32 fid;
-    s32 pt;
-
-    sprintf(name, D_00231A08, kind);
-    fid = func_001AA5C0(name);
-    if (fid < 0) {
-        return 0;
-    }
-    pt = player + 5;
-    ADXF_LoadPtFromAfsNw(pt, 3, fid, &D_00306638[0][player]);
-    while (ADXF_GetPtStat(pt) != 3) {
-    }
-    return 1;
-}
-#endif
-
 extern u8 D_0035C580[];         /* (SUBMAIN.BIN) */
-
-/* The scenario's movie archive. */
-void func_001AA640(void) {
-    char name[0x10];
-
-    sprintf(name, D_002319E0, D_00306590.unk1A);
-    func_001A8E10(name, D_0035C580, 2, 2);
-}
-
 void func_0065A370(void);
 void func_0065A2B0(void);
-
-/* The room script, from loose files or (the release) the AFS archives. */
-// src: PAL-SERVER 0x001D3240 GUESS (confidence: high)
-void load_asset_with_callback(void) {
-    char name[0x80];
-    Options *opt = &D_00306590;
-    u8 *buf = D_00306590.script;
-
-    if (D_00306590.unk17 == 0) {
-        sprintf(name, D_00238650, D_00238660, opt->unk1A);
-        if (gfx_decode_image_dispatch(name, buf, 1, 0) > 0) {
-            func_0065A370();
-        } else {
-            func_0065A2B0();
-        }
-    } else {
-        sprintf(name, D_00238678, opt->unk1A);
-        if (func_001A96E0(name, buf) != 0) {
-            func_0065A370();
-        } else {
-            func_0065A2B0();
-        }
-    }
-}
-
 extern s32 D_008534C0[];        /* (SINGLE.BIN) the offline script */
 void func_008263B0(void);
 void func_00825E30(s32 a);
-
-/* Offline: the scenario's single-player script. */
-void func_001D7090(void) {
-    char name[0x80];
-    Options *opt = &D_00306590;
-    s32 *buf;
-    s32 n;
-
-    if (is_idle() == 0) {
-        return;
-    }
-    buf = D_008534C0;
-    if (D_00306590.unk17 == 0) {
-        sprintf(name, D_00238688, D_002386A0, opt->unk1A);
-        n = gfx_decode_image_dispatch(name, buf, 1, 0);
-    } else {
-        sprintf(name, D_002386B8, opt->unk1A);
-        n = func_001A96E0(name, buf);
-    }
-    if (n <= 0) {
-        buf[0] = 0;
-        return;
-    }
-    func_008263B0();
-    func_00825E30(2);
-}
-
-/* The room's NPC placements (r%03d.npc). */
 
 typedef struct {
     s32 a;              /* 0x00 */
@@ -199,8 +95,148 @@ extern char D_002388E0[];   /* "data/rom/scene/npc_set" */
 extern char D_002388F8[];   /* "r%03d.npc" */
 extern NpcSet D_003614F0[0x40];
 void flMemcpy(void *dst, void *src, s32 size);
-
 void func_001D7720(void);
+extern char D_002385D8[]; /* "weapon%02d" */
+extern char D_00238618[]; /* "pl%02d_voi" */
+s8 func_00584790(u8 item);
+void func_00682750(u8 kind, s32 weapon);
+void reqqueue_enqueue_16(char *name, s32 slot);
+extern char D_002386C8[]; /* "%s/r%03d.bin" */
+extern char D_002386E0[]; /* "data/rom/scene/message" */
+extern char D_002386F8[]; /* "%s/r%03du.bin" */
+extern char D_00238708[]; /* "r%03d.bin" */
+extern char D_00238718[]; /* "r%03du.bin" */
+extern char D_002388A0[]; /* "data/rom/scene/rtp/r%02d.rtp" */
+extern char D_002388C0[]; /* "r%02d.rtp" */
+extern char D_002389C8[]; /* "%s/r%02d.epp" */
+extern char D_002389E0[]; /* "data/rom/scene/em_set" */
+extern char D_002384F0[]; /* "data\rom\scene\pit_tex\cockpit.tex" */
+extern char D_00238518[]; /* "%ssii_%03d.tm2" */
+extern char D_00238530[]; /* "data\rom\scene\item_msg\" */
+extern char D_00238550[]; /* "sii_%03d.itt" */
+extern s32 D_00218E50[4]; /* offsets of the cockpit's 4 textures */
+char *strcpy(char *dst, const char *src);
+void lz_decompress_halfwords(s32 src, s32 dst);
+void rescache_alloc_load_variantA(s32 tex, s32 addr);
+void func_001D0020(const char *name, s32 tex, s32 flags);
+extern char D_00238760[]; /* "data/rom/scene/spk/r%03d/sp%02d%02d%02d.bin" */
+extern char D_00238790[]; /* "sp%02d%02d%02d.bin" */
+extern char D_002387B0[]; /* "data/rom/scene/spk/r%03d/sp%02d%02d08.bin" */
+extern char D_002387E0[]; /* "sp%02d%02d08.bin" */
+extern char D_00238800[]; /* "data/rom/scene/spk/r%03d/spm%02d%02d%02d.bin" */
+extern char D_00238830[]; /* "spm%02d%02d%02d.bin" */
+extern char D_00238850[]; /* "data/rom/scene/spk/r%03d/spm%02d%02d08.bin" */
+extern char D_00238880[]; /* "spm%02d%02d08.bin" */
+extern u32 D_0023BE14;
+extern DrawObjFull D_00476DD0[];
+extern u8 D_0048AEA4[];
+s32 func_00685060(void);
+void func_00685380(void);
+void func_00684FC0(u8 *data, s32 kind, s32 slot);
+void func_001D7320(void);
+extern char D_00238D40[];
+extern char D_00238D48[];
+
+/* Left empty in the release. */
+void func_001AB970(u16 scenario) {
+}
+
+/* The scenario's common sound bank. */
+void func_001D6E30(u16 scenario) {
+    char name[0x80];
+
+    sprintf(name, D_00238638, D_00306590.unk1A);
+    func_001D6EF0(name, 1);
+}
+
+/* The scenario's environment archive. */
+void func_001AA600(s32 scenario) {
+    char name[0x10];
+
+    sprintf(name, D_002319D0, scenario);
+    func_001A8E10(name, D_00294C80, 4, 1);
+}
+
+/* Player p's voice archive, from the sound archive (partition 3) into partition p + 5; waits
+   for it. 0 when the file isn't there. */
+#ifdef NON_MATCHING   /* player * 0x10C0 is a mult in the original */
+s32 func_001AA720(s32 player, s32 kind) {
+    char name[0x100];
+    s32 fid;
+    s32 pt;
+
+    sprintf(name, D_00231A08, kind);
+    fid = func_001AA5C0(name);
+    if (fid < 0) {
+        return 0;
+    }
+    pt = player + 5;
+    ADXF_LoadPtFromAfsNw(pt, 3, fid, &D_00306638[0][player]);
+    while (ADXF_GetPtStat(pt) != 3) {
+    }
+    return 1;
+}
+#endif
+
+/* The scenario's movie archive. */
+void func_001AA640(void) {
+    char name[0x10];
+
+    sprintf(name, D_002319E0, D_00306590.unk1A);
+    func_001A8E10(name, D_0035C580, 2, 2);
+}
+
+/* The room script, from loose files or (the release) the AFS archives. */
+// src: PAL-SERVER 0x001D3240 GUESS (confidence: high)
+void load_asset_with_callback(void) {
+    char name[0x80];
+    Options *opt = &D_00306590;
+    u8 *buf = D_00306590.script;
+
+    if (D_00306590.unk17 == 0) {
+        sprintf(name, D_00238650, D_00238660, opt->unk1A);
+        if (gfx_decode_image_dispatch(name, buf, 1, 0) > 0) {
+            func_0065A370();
+        } else {
+            func_0065A2B0();
+        }
+    } else {
+        sprintf(name, D_00238678, opt->unk1A);
+        if (func_001A96E0(name, buf) != 0) {
+            func_0065A370();
+        } else {
+            func_0065A2B0();
+        }
+    }
+}
+
+/* Offline: the scenario's single-player script. */
+void func_001D7090(void) {
+    char name[0x80];
+    Options *opt = &D_00306590;
+    s32 *buf;
+    s32 n;
+
+    if (is_idle() == 0) {
+        return;
+    }
+    buf = D_008534C0;
+    if (D_00306590.unk17 == 0) {
+        sprintf(name, D_00238688, D_002386A0, opt->unk1A);
+        n = gfx_decode_image_dispatch(name, buf, 1, 0);
+    } else {
+        sprintf(name, D_002386B8, opt->unk1A);
+        n = func_001A96E0(name, buf);
+    }
+    if (n <= 0) {
+        buf[0] = 0;
+        return;
+    }
+    func_008263B0();
+    func_00825E30(2);
+}
+
+/* The room's NPC placements (r%03d.npc). */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 void func_001D7720(void) {
@@ -280,13 +316,6 @@ void func_001D7720(void) {
 #endif
 
 /* The character's weapon sound bank (slot kind + 8) and voice bank (slot kind + 4). */
-#include "object.h"
-
-extern char D_002385D8[]; /* "weapon%02d" */
-extern char D_00238618[]; /* "pl%02d_voi" */
-s8 func_00584790(u8 item);
-void func_00682750(u8 kind, s32 weapon);
-
 void func_001D6BA0(DrawObjFull *obj) {
     char name[0x80];
     s32 item = obj->unkC7C;
@@ -301,8 +330,6 @@ void func_001D6BA0(DrawObjFull *obj) {
         }
     }
 }
-
-void reqqueue_enqueue_16(char *name, s32 slot);
 
 /* The same, loaded at once (reqqueue_enqueue_16). */
 void func_001D6C30(DrawObjFull *obj) {
@@ -326,12 +353,6 @@ void func_001D6DD0(DrawObjFull *obj) {
     sprintf(name, D_00238618, obj->unkB98);
     func_001D6EF0(name, obj->kind + 4);
 }
-
-extern char D_002386C8[]; /* "%s/r%03d.bin" */
-extern char D_002386E0[]; /* "data/rom/scene/message" */
-extern char D_002386F8[]; /* "%s/r%03du.bin" */
-extern char D_00238708[]; /* "r%03d.bin" */
-extern char D_00238718[]; /* "r%03du.bin" */
 
 /* The room's messages. */
 void func_001D7150(void) {
@@ -360,9 +381,6 @@ void func_001D7150(void) {
     }
 }
 
-extern char D_002388A0[]; /* "data/rom/scene/rtp/r%02d.rtp" */
-extern char D_002388C0[]; /* "r%02d.rtp" */
-
 /* The room's r%02d.rtp. */
 void func_001D76A0(void) {
     char name[0x30];
@@ -375,10 +393,6 @@ void func_001D76A0(void) {
     gfx_decode_image_dispatch(name, D_00306590.rtp, 0x10001, 0);
 }
 
-extern char D_002389C8[]; /* "%s/r%02d.epp" */
-extern char D_002389E0[]; /* "data/rom/scene/em_set" */
-
-void func_001D7B10(void);
 /* The room's enemy placements. */
 void func_001D7B10(void) {
     char name[0x100];
@@ -390,16 +404,6 @@ void func_001D7B10(void) {
         return;
     }
 }
-
-extern char D_002384F0[]; /* "data\rom\scene\pit_tex\cockpit.tex" */
-extern char D_00238518[]; /* "%ssii_%03d.tm2" */
-extern char D_00238530[]; /* "data\rom\scene\item_msg\" */
-extern char D_00238550[]; /* "sii_%03d.itt" */
-extern s32 D_00218E50[4]; /* offsets of the cockpit's 4 textures */
-char *strcpy(char *dst, const char *src);
-void lz_decompress_halfwords(s32 src, s32 dst);
-void rescache_alloc_load_variantA(s32 tex, s32 addr);
-void func_001D0020(const char *name, s32 tex, s32 flags);
 
 /* The status screen's textures (the "cockpit") and the room's item pictures. */
 void func_001D5200(void) {
@@ -429,24 +433,6 @@ void func_001D5200(void) {
 
 /* The room's speech data for the scene variant func_00685060 picks: per character (and a shared
    one, slot 4) sp%02d%02d%02d.bin and spm...bin. */
-#include "object.h"
-
-extern char D_00238760[]; /* "data/rom/scene/spk/r%03d/sp%02d%02d%02d.bin" */
-extern char D_00238790[]; /* "sp%02d%02d%02d.bin" */
-extern char D_002387B0[]; /* "data/rom/scene/spk/r%03d/sp%02d%02d08.bin" */
-extern char D_002387E0[]; /* "sp%02d%02d08.bin" */
-extern char D_00238800[]; /* "data/rom/scene/spk/r%03d/spm%02d%02d%02d.bin" */
-extern char D_00238830[]; /* "spm%02d%02d%02d.bin" */
-extern char D_00238850[]; /* "data/rom/scene/spk/r%03d/spm%02d%02d08.bin" */
-extern char D_00238880[]; /* "spm%02d%02d08.bin" */
-extern u32 D_0023BE14;
-extern DrawObjFull D_00476DD0[];
-extern u8 D_0048AEA4[];
-s32 func_00685060(void);
-void func_00685380(void);
-void func_00684FC0(u8 *data, s32 kind, s32 slot);
-
-void func_001D7320(void);
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 void func_001D7320(void) {
@@ -503,9 +489,6 @@ void func_001D7320(void) {
     D_0048AEA4[0] = v;
 }
 #endif
-
-extern char D_00238D40[];
-extern char D_00238D48[];
 
 /* Loads the two named files D_00238D40 (slot 1) and D_00238D48 (slot 12) */
 // src: PAL-SERVER GUESS (the name)

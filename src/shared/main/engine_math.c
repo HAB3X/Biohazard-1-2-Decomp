@@ -49,6 +49,13 @@ void Math_SinCos(f32 *out, f32 angle);
 
 extern u8 gMtxIdentity[];
 
+typedef struct Vec3Copy {
+    f32 x, y, z;
+} Vec3Copy;
+
+void Math_GetSinCos(f32 *sinOut, f32 *cosOut, f32 angle);
+
+/* clang-format off */
 /* mtx = the identity matrix (copied from gMtxIdentity). */
 // src: MH2 0x002ECDD0
 // src: MH1 0x00171CE0
@@ -860,11 +867,7 @@ asm void Mtx_RotateZXY(f32 *mtx, f32 x, f32 y, f32 z) {
     ld ra, 0x0(sp)
     jr ra
     addiu sp, sp, 0x40
-}
-
-typedef struct Vec3Copy {
-    f32 x, y, z;
-} Vec3Copy;
+}/* clang-format on */
 
 /* mtx = the view matrix of a camera at eye looking at target, with up as the up direction. */
 // src: MH2 0x002EDBC0
@@ -902,6 +905,7 @@ void Mtx_LookAt(f32 *mtx, f32 *eye, f32 *target, f32 *up) {
     mtx[14] = -Vec_Dot(eye, back);
 }
 
+/* clang-format off */
 /* Transposes the 3x3 part of mtx. */
 // src: MH2 0x002EDD20
 // src: MH1 0x001729E0
@@ -1290,7 +1294,7 @@ asm void Vec_Project(f32 *out, f32 *vec, f32 *mtx) {
     swc1 f0, 0xC(a0)
     jr ra
     addiu sp, sp, 0x10
-}
+}/* clang-format on */
 
 /* vec rotated by angle about the x axis. */
 // src: MH2 0x002EE3B0
@@ -1333,6 +1337,7 @@ void Vec_RotateZ(f32 *vec, f32 angle) {
     vec[1] = sinA * orig.x + cosA * orig.y;
 }
 
+/* clang-format off */
 /* |vec|. */
 // src: MH2 0x002EE530
 // src: MH1 0x001730F0
@@ -1491,10 +1496,9 @@ asm void Vec_Cross(f32 *out, f32 *lhs, f32 *rhs) {
     swc1 f0, 0x8(a0)
     jr ra
     addiu sp, sp, 0x20
-}
+}/* clang-format on */
 
-void Math_GetSinCos(f32 *sinOut, f32 *cosOut, f32 angle);
-
+/* clang-format off */
 /* sqrt x (VU0). */
 // src: MH2 0x002EEAD0
 // src: MH1 0x00173680
@@ -1511,6 +1515,7 @@ asm f32 Math_Sqrtf(f32 x) {
     jr ra
     nop
 }
+/* clang-format on */
 
 /* The rotation matrix of quaternion quat (x, y, z, w), scaled by 2 / |quat|^2 (0 for a
  * zero quat). */

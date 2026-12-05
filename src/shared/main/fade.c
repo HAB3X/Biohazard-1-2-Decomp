@@ -22,32 +22,6 @@ typedef struct {
 
 extern Fade D_002F8800;
 
-void func_001BA960(void) {
-    Fade *f = &D_002F8800;
-
-    switch (D_002F8800.state) {
-    case 0:
-        break;
-    case 1:
-        if (f->fadeIn == 0) {
-            if ((f->level -= f->speed) <= 0.0f) {
-                f->state = 0;
-                f->level = 0.0f;
-            }
-            f->alpha = 255.0f * f->level;
-        } else {
-            if (!((f->level += f->speed) < 1.0f)) {
-                f->state = 2;
-                f->level = 1.0f;
-            }
-            f->alpha = 255.0f * f->level;
-        }
-        break;
-    case 2:
-        break;
-    }
-}
-
 typedef struct {
     u8 unk0;
     u8 colorIndex;  /* 0x01 */
@@ -75,8 +49,75 @@ typedef struct {
 } AlphaFade;
 
 extern AlphaFade D_002F8820;
+void Loading_Request(void);
+void flSetRenderState(s32 cmd, u32 arg);
+s32 func_001B6980(s32 id);
+void func_001AE430(s32 a, s32 b);
+s32 net_flps0004(Rect2D *r);
+s32 func_001A0170(u8 mode, u32 c);
+s32 func_00195970(u8 cmd, u32 arg);
+extern FadeArea D_002172A0[];
+extern u32 D_00239FA8[2];       /* fade colours */
+void clear_pause_work__Fv(void);
 
-void func_001BA570(void);
+/* Letterbox bars (top and bottom), fading in or out. */
+typedef struct {
+    u8 mode;            /* 0x00: 0 idle, 1 fading in, 2 fading out */
+    s32 timer;          /* 0x04 */
+    s32 duration;       /* 0x08 */
+    Rect2D top;         /* 0x0C: top bar */
+    Rect2D bottom;      /* 0x18 */
+} Letterbox;
+
+extern Letterbox D_002F8860;
+void func_001BA060(s32 top, s32 bottom);
+
+/* A full-screen fade with a float level. */
+typedef struct {
+    u8 mode;            /* 0x00: 1 rising, 2 falling, 0x63 done */
+    s32 wait;           /* 0x04 */
+    u32 color;          /* 0x08 */
+    f32 level;          /* 0x0C */
+    f32 step;           /* 0x10 */
+    Rect2D rect;        /* 0x14: the screen; its colour is the fade's with the level as alpha */
+} LevelFade;
+
+extern LevelFade D_002F8890;
+extern Rect2D D_002F884C;
+s32 func_001B6980(s32 slot);
+void func_001B9DA0(void);
+extern u8 D_002F8840[0x18];     /* the message backdrop's state (the rectangle at +0xC) */
+extern MsgAction *D_0023BD40;   /* the message backdrop's colour now (a kind-2 message action) */
+void func_001BA180(void);
+
+/* likely: updateFadeBuffer1 (low; reof2 describes it so: steps the black fade) */
+void func_001BA960(void) {
+    Fade *f = &D_002F8800;
+
+    switch (D_002F8800.state) {
+    case 0:
+        break;
+    case 1:
+        if (f->fadeIn == 0) {
+            if ((f->level -= f->speed) <= 0.0f) {
+                f->state = 0;
+                f->level = 0.0f;
+            }
+            f->alpha = 255.0f * f->level;
+        } else {
+            if (!((f->level += f->speed) < 1.0f)) {
+                f->state = 2;
+                f->level = 1.0f;
+            }
+            f->alpha = 255.0f * f->level;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
+
+/* likely: updateFadeBuffers (low; reof2 describes it so: steps both fades) */
 #pragma push
 #pragma optimization_level 4
 void func_001BA570(void) {
@@ -127,14 +168,6 @@ void func_001BA570(void) {
     }
 }
 #pragma pop
-
-void Loading_Request(void);
-void flSetRenderState(s32 cmd, u32 arg);
-s32 func_001B6980(s32 id);
-void func_001AE430(s32 a, s32 b);
-s32 net_flps0004(Rect2D *r);
-s32 func_001A0170(u8 mode, u32 c);
-s32 func_00195970(u8 cmd, u32 arg);
 
 /* Draw the fade to black over the whole screen. */
 void func_001BAAB0(void) {
@@ -210,11 +243,8 @@ void func_001BA6C0(void) {
     }
 }
 
-extern FadeArea D_002172A0[];
-extern u32 D_00239FA8[2];       /* fade colours */
-
-void func_001BA7A0(s32 id);
 /* Start coloured fade `id` (1-based, D_002172A0). */
+/* likely: triggerFade (low; reof2 describes it so: starts a fade from its table) */
 void func_001BA7A0(s32 id) {
     AlphaFade *f;
     FadeArea *a;
@@ -242,8 +272,6 @@ void func_001BA7A0(s32 id) {
     f->color = ((from & 0xFF) << 24) | (D_00239FA8[a->colorIndex] & 0xFFFFFF);
 }
 
-void clear_pause_work__Fv(void);
-
 void func_001BA870(void) {
     D_002F8820.state = 0;
     D_002F8820.active = 0;
@@ -253,22 +281,6 @@ void func_001BA870(void) {
     clear_pause_work__Fv();
 }
 
-/* Letterbox bars (top and bottom), fading in or out. */
-typedef struct {
-    u8 mode;            /* 0x00: 0 idle, 1 fading in, 2 fading out */
-    s32 timer;          /* 0x04 */
-    s32 duration;       /* 0x08 */
-    s16 x0, y0, x1, y1; /* 0x0C: top bar */
-    u32 color;          /* 0x14 */
-    s16 bx0, by0, bx1, by1; /* 0x18: bottom bar */
-    u32 color2;         /* 0x20 */
-} Letterbox;
-
-extern Letterbox D_002F8860;
-
-void func_001BA060(s32 top, s32 bottom);
-
-void func_001B9ED0(Task *t);
 void func_001B9ED0(Task *t) {
     s32 a;
 
@@ -290,66 +302,54 @@ void func_001B9ED0(Task *t) {
             break;
         }
         a = D_002F8860.timer * 255 / D_002F8860.duration;
-        D_002F8860.color &= 0xFFFFFF;
-        D_002F8860.color |= (a & 0xFF) << 24;
-        D_002F8860.color2 = D_002F8860.color;
+        D_002F8860.top.color &= 0xFFFFFF;
+        D_002F8860.top.color |= (a & 0xFF) << 24;
+        D_002F8860.bottom.color = D_002F8860.top.color;
         break;
     case 1:
         if (D_002F8860.timer > 0) {
             D_002F8860.timer--;
         }
         a = (D_002F8860.duration - D_002F8860.timer) * 255 / D_002F8860.duration;
-        D_002F8860.color &= 0xFFFFFF;
-        D_002F8860.color |= (a & 0xFF) << 24;
-        D_002F8860.color2 = D_002F8860.color;
+        D_002F8860.top.color &= 0xFFFFFF;
+        D_002F8860.top.color |= (a & 0xFF) << 24;
+        D_002F8860.bottom.color = D_002F8860.top.color;
         break;
     }
 }
 
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
+/* match: setting each rectangle through this inline loads 640 before the first store, as the original does;
+   written out, the constant is loaded later. */
+static inline void SetRect(Rect2D *r, s32 x0, s32 y0, s32 x1, s32 y1) {
+    r->y1 = y1;
+    r->y0 = y0;
+    r->x0 = x0;
+    r->x1 = x1;
+}
+
 /* Bars of these heights at the top and bottom of the 640x448 screen. */
 void func_001BA060(s32 top, s32 bottom) {
-    D_002F8860.y1 = top;
-    D_002F8860.y0 = 0;
-    D_002F8860.x0 = 0;
-    D_002F8860.by1 = 0x1C0;
-    D_002F8860.by0 = 0x1C0 - bottom;
-    D_002F8860.x1 = 0x280;
-    D_002F8860.bx1 = 0x280;
-    D_002F8860.bx0 = 0;
+    SetRect(&D_002F8860.top, 0, 0, 0x280, top);
+    SetRect(&D_002F8860.bottom, 0, 0x1C0 - bottom, 0x280, 0x1C0);
 }
-#endif
 
 /* The bars come in (out != 0: go) over frames. */
 void func_001BA0B0(s32 frames, s32 out) {
     D_002F8860.timer = frames;
     D_002F8860.duration = frames;
-    D_002F8860.color = 0;
-    D_002F8860.color2 = 0;
+    D_002F8860.top.color = 0;
+    D_002F8860.bottom.color = 0;
     D_002F8860.mode = out == 0 ? 1 : 2;
 }
-
-/* A full-screen fade with a float level. */
-typedef struct {
-    u8 mode;            /* 0x00: 1 rising, 2 falling, 0x63 done */
-    s32 wait;           /* 0x04 */
-    u32 color;          /* 0x08 */
-    f32 level;          /* 0x0C */
-    f32 step;           /* 0x10 */
-    s16 x, y, w, h;     /* 0x14 */
-    u8 pad1C[4];
-} LevelFade;
-
-extern LevelFade D_002F8890;
 
 void func_001B9A60(Task *t) {
     if (t->step == 0) {
         t->step = 1;
         memset(&D_002F8890, 0, sizeof(LevelFade));
-        D_002F8890.x = 0;
-        D_002F8890.w = 0x280;
-        D_002F8890.h = 0x1E0;
-        D_002F8890.y = 0;
+        D_002F8890.rect.x0 = 0;
+        D_002F8890.rect.x1 = 0x280;
+        D_002F8890.rect.y1 = 0x1E0;
+        D_002F8890.rect.y0 = 0;
         return;
     }
     switch (D_002F8890.mode) {
@@ -427,16 +427,6 @@ s32 func_001B9EB0(void) {
 
 /* Drawing the fades. */
 
-extern Rect2D D_002F884C;
-s32 func_001B6980(s32 slot);
-s32 net_flps0004(Rect2D *r);
-void func_001AE430(s32 a, s32 b);
-void flSetRenderState(s32 cmd, u32 arg);
-void func_001B9DA0(void);
-
-extern u8 D_002F8840[0x18];     /* the message backdrop's state (the rectangle at +0xC) */
-extern MsgAction *D_0023BD40;   /* the message backdrop's colour now (a kind-2 message action) */
-
 /* A kind-2 message action sets the backdrop's colour from now on. */
 void func_001BA160(MsgAction *e) {
     if (e->kind == 2) {
@@ -445,8 +435,7 @@ void func_001BA160(MsgAction *e) {
 }
 
 /* The backdrop's colour: blended toward the next kind-2 action's by the time between them. */
-void func_001BA180(void);
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 void func_001BA180(void) {
     MsgAction *n;
@@ -514,8 +503,8 @@ void func_001B9CC0(void) {
         flSetRenderState(0x6C, 0);
         func_001AE430(4, 5);
         flSetRenderState(0x5E, 0x32);
-        net_flps0004((Rect2D *)&D_002F8860.x0);
-        net_flps0004((Rect2D *)&D_002F8860.bx0);
+        net_flps0004(&D_002F8860.top);
+        net_flps0004(&D_002F8860.bottom);
     }
     func_001B9DA0();
 }
@@ -528,10 +517,10 @@ void func_001B9DA0(void) {
         a = 255.0f * f->level;
         if (a != 0) {
             flSetRenderState(0x6C, 0);
-            *(u32 *)&f->pad1C = (f->color & 0xFFFFFF) | ((a & 0xFF) << 24);
+            f->rect.color = (f->color & 0xFFFFFF) | ((a & 0xFF) << 24);
             func_001AE430(4, 5);
             flSetRenderState(0x5E, 0x32);
-            net_flps0004((Rect2D *)&D_002F8890.x);
+            net_flps0004(&D_002F8890.rect);
         }
     }
 }

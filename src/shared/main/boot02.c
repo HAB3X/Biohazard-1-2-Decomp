@@ -26,6 +26,25 @@ extern u8 ConnWork[0x2C];
 
 extern s32 *CurDevice;
 
+extern s32 D_0023BC30;
+
+/* the first DNS server set by hand (0: none) */
+extern s32 D_0023BC2C;
+
+/* the second */
+extern u8 D_0031FA70[0x100];
+
+extern s8 D_0023BC38;
+
+/* how the Ethernet address is got: 1 DHCP, 2 PPPoE, 0 fixed */
+extern s32 D_0023BC08[2];
+
+int CpInetPppGetDns();
+short CpInetDhcpGetDns();
+int CpInetDnsInitialize();
+void InetDnsCacheInitialize();
+void CpInetHttpResolvCacheInitialize();
+
 // src: MH1 0x0022FE70
 void InetConnectInitialize(void) {
     memset(InetSys, 0, 0x10);
@@ -73,33 +92,9 @@ void LobbyToMcsInit(s8 a, s8 b, char *name) {
     atoi(name + 5);
 }
 
-extern s32 D_0023BC30;
-
-/* the first DNS server set by hand (0: none) */
-extern s32 D_0023BC2C;
-
-/* the second */
-extern u8 D_0031FA70[0x100];
-
-extern s8 D_0023BC38;
-
-/* how the Ethernet address is got: 1 DHCP, 2 PPPoE, 0 fixed */
-extern s32 D_0023BC08[2];
-
-int CpInetPppGetDns();
-
-short CpInetDhcpGetDns();
-
-int CpInetDnsInitialize();
-
-void InetDnsCacheInitialize();
-
-void CpInetHttpResolvCacheInitialize();
-
 /* Starts the DNS resolver with the servers set by hand, or else the ones PPP or DHCP gave. Monster Hunter's
    InetDnsSetAll (mh1-xbox netdev2_nm.c, a draft there), with Outbreak's address names for the globals. */
-/* likely: InetDnsSetAll (high; same logic as mh1-xbox's InetDnsSetAll draft) */
-void func_001CD2E0(void) {
+void InetDnsSetAll(void) {
     s32 out[6];
     s32 a2;
     s32 a0;

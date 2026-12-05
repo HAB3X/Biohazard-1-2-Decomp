@@ -13,9 +13,9 @@ int CnInetNetworkAveTcpEnvSet();
 
 // src: MH1 0x0022C670
 void CnInetNetworkInitialize_online(void) {
-  cng_net_lib_w.x02 = 1;
-  cng_net_lib_w.on = 1;
-  cng_net_lib_w.state = 2;
-  cng_net_lib_w.x08 = -1;
-  CnInetNetworkAveTcpEnvSet(2);
+    cng_net_lib_w.x02 = 1;
+    cng_net_lib_w.on = 1;
+    cng_net_lib_w.state = 2;
+    cng_net_lib_w.x08 = -1;
+    CnInetNetworkAveTcpEnvSet(2);
 }

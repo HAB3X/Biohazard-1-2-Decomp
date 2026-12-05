@@ -35,68 +35,10 @@ extern u8 D_003065CD[];
 extern u8 D_00307FD0[];
 extern u8 D_003137AB[];
 s32 f2_func_001AD420();
-s32 func_001A7280();
+s32 SdrSendReq();
 s32 func_001AD1B0();
 s32 func_001BC2A0();
 void func_001DD9A0();
-
-void func_001A0980(s32 x);
-void func_001A0990(s32 x);
-s32 func_001A8A90(void);
-s32 func_001AC0A0(void);
-void func_001AC0B0(void);
-void func_001AC0C0(void);
-void func_001AC0D0(void);
-void func_001AC0E0(void);
-void func_001AC0F0(void);
-s32 func_001AC140(s32 arg0);
-s32 func_001AC9C0(void);
-void func_001AEDF0(void);
-void func_001AF180(void);
-u8 func_001B0420(void);
-void func_001B3450(void);
-void func_001B3800(void);
-void func_001B3810(void);
-s32 func_001B3820(void);
-void func_001B7A80(void);
-s32 func_001B98E0(s32 arg0, s32 arg1, s32 arg2);
-void func_001BA950(void);
-u8 func_001BBD90(void);
-void func_001BC1A0(void);
-s32 func_001BC6C0(s32 arg0);
-void func_001BFBE0(void);
-s32 func_001C1BC0(void);
-s32 func_001C1BE0(void);
-s32 func_001C1C00(void);
-s32 func_001C1C20(void);
-s32 func_001C1C40(void);
-s32 func_001C1C60(void);
-s32 func_001C1C80(void);
-s32 func_001C1CA0(void);
-s32 func_001C1CC0(void);
-s32 func_001C1CE0(void);
-s32 func_001C1D00(void);
-s32 func_001C1D20(void);
-s32 func_001C1D40(void);
-s32 func_001C1D60(void);
-s32 func_001C1D80(void);
-s32 func_001C1DA0(void);
-s32 func_001C1DC0(void);
-s32 func_001C1DE0(void);
-s32 func_001C1E00(void);
-s32 func_001C1E20(void);
-s32 func_001C1E40(void);
-s32 func_001C1E60(void);
-s32 func_001C1E80(void);
-s32 func_001C1EA0(void);
-s32 func_001C1F20(void);
-s32 func_001C50A0(void);
-void func_001CCB60(void);
-void func_001CCB70(void);
-void func_001CF860(void);
-void func_001D0560(s32 x);
-s32 func_001D0990(void);
-void func_001D30E0(void);
 
 /* likely: flSetFPS (high; follows flInitPhaseFinished as in File 1 sys.c and stores the v-blank wait) */
 void func_001A0980(s32 x) {
@@ -131,7 +73,7 @@ void func_001AC0F0(void) {
 }
 
 s32 func_001AC140(s32 arg0) {
-    return func_001A7280(arg0);
+    return SdrSendReq(arg0);
 }
 
 s32 func_001AC9C0(void) {

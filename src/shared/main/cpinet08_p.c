@@ -18,6 +18,31 @@ void CpInetTcpDelayCloseReset(void);
 
 int common_error(int);
 
+int Ave_PppInit();
+int Ave_TcpStat();
+
+typedef struct PPPSTX {
+    s32 v0;
+    s32 v1;
+    s16 v2;
+    s16 h2A;
+    s32 v3;
+    s16 h30;
+    s16 h32;
+    s32 rest[5];
+} PPPSTX;
+
+typedef struct PPPOUT {
+    s32 x00;
+    s32 x04;
+    s32 x08;
+    s16 x0C;
+    s16 x0E;
+    s16 x10;
+} PPPOUT;
+
+int Ave_PppStatus();
+
 /* Starts the TCP stack for the interface kind (1 ethernet, 2/3 modem / ppp) and provider; returns the Ave result. */
 // src: MH1 0x002354C0
 int CpInetTcpInitialize(int kind, int prov) {
@@ -53,10 +78,6 @@ int CpInetTcpInitialize(int kind, int prov) {
     return r;
 }
 
-int Ave_PppInit();
-
-int Ave_TcpStat();
-
 // src: MH1 (mh1-xbox cpinet03.c)
 s16 CpInetPppInitialize(void) {
     s16 r = Ave_PppInit();
@@ -70,6 +91,7 @@ int CpInetTcpGetOption(int sock, int buf) {
     int r;
 
     r = common_error((s16)Ave_GetOpt(sock, 0x2008, 4, buf));
+    /* match: the empty branch gives the original's early out (here and below); "if (r < 0)" compiles differently. */
     if (r >= 0) {
     } else {
         return r;
@@ -143,11 +165,6 @@ int CpInetTcpGetStatus(int sock, s16 *st) {
 /* Reads the IOP's PPP status and maps its phase (0..9) and detail (0..13) codes to the game's numbering. The struct
    layouts are MH1's guesses from use. */
 // src: MH1 (mh1-xbox cpinet26.c)
-typedef struct PPPSTX { s32 v0; s32 v1; s16 v2; s16 h2A; s32 v3; s16 h30; s16 h32; s32 rest[5]; } PPPSTX;
-
-typedef struct PPPOUT { s32 x00; s32 x04; s32 x08; s16 x0C; s16 x0E; s16 x10; } PPPOUT;
-
-int Ave_PppStatus();
 
 int CpInetPppGetStatus(PPPOUT *o) {
     PPPSTX st;

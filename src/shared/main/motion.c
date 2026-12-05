@@ -12,6 +12,8 @@ typedef struct {
 
 extern u32 D_0023BACC;          /* the motions' base address */
 
+f32 plGetFcurveEndTime(MotionTrack *t);
+
 // src: MH1-SYM 0x00192E30
 void plFCVSetBaseAddress(u32 base) {
     D_0023BACC = base;
@@ -67,8 +69,6 @@ f32 plGetFcurveStartTime(MotionTrack *t) {
     }
     return f;
 }
-
-f32 plGetFcurveEndTime(MotionTrack *t);
 
 // src: MH1-SYM 0x00192FA0
 f32 plGetFcurveTime(MotionTrack *t) {

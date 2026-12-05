@@ -19,7 +19,7 @@ extern f32 D_00239D44;          /* pi / 180 */
 extern f32 D_00239DA0;          /* 4 / 3 */
 extern f32 D_00239D48;          /* 4 / 3 */
 
-void func_0018F0E0(f32 far, f32 near, f32 fov, f32 aspect, s32 n);
+void flmatrMakeProjection(f32 far, f32 near, f32 fov, f32 aspect, s32 n);
 void flSetRenderState(s32 cmd, u32 arg);
 void flmatInit(Mat44 *m);
 void func_001911F0(Mat44 *m, Vec3 *dir, Vec3 *up);
@@ -110,7 +110,7 @@ void func_00345740(void) {
     } else {
         D_00306320.width = 0x280;
     }
-    func_0018F0E0(D_00306320.far, D_00306320.near, D_00239D44 * D_00306320.fov, D_00239D48, 0x20);
+    flmatrMakeProjection(D_00306320.far, D_00306320.near, D_00239D44 * D_00306320.fov, D_00239D48, 0x20);
     flSetRenderState(0x18, (u32)&D_00306320);
     func_00345870();
     flSetRenderState(0x16, (u32)&D_003062E0);
@@ -154,7 +154,7 @@ void func_00345480(void) {
     if (D_00306320.fov == 0.0f) {
         D_00306320.fov = D_00239D9C;
     }
-    func_0018F0E0(D_00306320.far, D_00306320.near, D_00239D44 * D_00306320.fov, D_00239DA0, 0x20);
+    flmatrMakeProjection(D_00306320.far, D_00306320.near, D_00239D44 * D_00306320.fov, D_00239DA0, 0x20);
     flSetRenderState(0x18, (u32)&D_00306320);
     func_00345740();
 }
@@ -436,7 +436,7 @@ void flmatMakeLookAt(Mat44 *m, const f32 *eye, const f32 *at, const f32 *up);
 void func_00345800(void) {
     Mat44 m;
 
-    func_0018F0E0((f32)50000, 1.0f, D_00239CEC, D_00239D38, 0x20);
+    flmatrMakeProjection((f32)50000, 1.0f, D_00239CEC, D_00239D38, 0x20);
     flmatMakeLookAt(&m, D_00358B90, D_00358B9C, D_00358BA8);
     flSetRenderState(0x16, (u32)&m);
 }
@@ -814,7 +814,7 @@ extern u32 flSystemRenderOperation;
 void func_00348680(void);
 void func_00347BB0(s32 obj);
 void func_00348880(u16 a);
-s32 func_0018C9A0(u32 entry, DmaQueue *q);
+s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q);
 s32 flPS2SendRenderState_ALPHA(s32 flags, s32 ctx);
 extern u16 D_003062CC;          /* (Scene) */
 
@@ -862,7 +862,7 @@ void func_003479E0(void) {
         ((u32 *)D_0023BCF4)[3] = n | 0x50000000;
         ((u64 *)D_0023BCF4)[2] = (u32)(n - 1) | (0x8000 | ((u64)0x10000000 << 32));
         ((u64 *)D_0023BCF4)[3] = 0xE;
-        func_0018C9A0(start & 0x0FFFFFFF, &flPs2VIF1Control);
+        flPS2DmaAddQueue(start & 0x0FFFFFFF, &flPs2VIF1Control);
         flPS2SendRenderState_ALPHA(flSystemRenderOperation, 2);
     }
 }
@@ -971,14 +971,14 @@ f32 func_00341860(f32 x) {
     return flSqrt(x);
 }
 
-f32 func_00191AA0(f32 x);
+f32 flAbsSqrt(f32 x);
 
 /* sqrt of |x|, 0 for 0. */
 f32 func_00341890(f32 x) {
     if (x == 0.0f) {
         return 0.0f;
     }
-    return func_00191AA0(x);
+    return flAbsSqrt(x);
 }
 
 #include "drawcb.h"

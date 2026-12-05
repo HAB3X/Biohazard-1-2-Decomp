@@ -235,18 +235,35 @@ func_005A6DB0  # try.py: 7 of 39 instructions differ
 func_005A73C0  # try.py: 20 of 63 instructions differ
 func_005A7F60  # try.py: 2 of 34 instructions differ
 func_005A98C0  # try.py: 1 of 15 instructions differ
+func_005AAC10  # try.py: 2 of 42 instructions differ
 func_005AB530  # try.py: 22 of 30 instructions differ (34 here)
 func_005AB5C0  # try.py: 19 of 18 instructions differ (21 here)
 func_005AC0C0  # try.py: 29 of 35 instructions differ (32 here)
+func_005AC140  # try.py: 34 of 53 instructions differ
 func_005AC6C0  # try.py: 2 of 34 instructions differ
+func_005AD5D0  # try.py: 24 of 55 instructions differ (43 here)
+func_005AEA60  # try.py: 30 of 39 instructions differ (43 here)
 func_005AEB10  # try.py: 28 of 32 instructions differ (25 here)
 func_005AF8D0  # try.py: 1 of 37 instructions differ
 func_005AFB00  # try.py: 1 of 31 instructions differ
 func_005AFB80  # try.py: 1 of 19 instructions differ
+func_005AFBD0  # try.py: 1 of 31 instructions differ
 func_005AFD40  # try.py: 1 of 30 instructions differ
+func_005B0110  # try.py: 1 of 50 instructions differ
+func_005B0E70  # try.py: 4 of 29 instructions differ
+func_005B1620  # try.py: 1 of 37 instructions differ
+func_005B16C0  # try.py: 107 of 107 instructions differ (68 here)
+func_005B1AB0  # try.py: 39 of 43 instructions differ (32 here)
+func_005B1E90  # try.py: 43 of 54 instructions differ (55 here)
 func_005B1F70  # try.py: 1 of 21 instructions differ
 func_005B1FD0  # try.py: 4 of 25 instructions differ
+func_005B2660  # try.py: 2 of 49 instructions differ
+func_005B2730  # try.py: 2 of 51 instructions differ
+func_005B2800  # try.py: 13 of 37 instructions differ (35 here)
 func_005B2920  # try.py: 1 of 29 instructions differ
+func_005B2AD0  # try.py: 3 of 38 instructions differ
+func_005B3900  # try.py: 2 of 42 instructions differ
+func_005B3B30  # try.py: 2 of 51 instructions differ
 func_005B3C00  # try.py: 3 of 35 instructions differ
 func_005B3FE0  # try.py: 1 of 32 instructions differ
 func_005B4060  # try.py: 1 of 29 instructions differ

@@ -3927,14 +3927,14 @@ void func_005D98C0(Thing *t) {
         FIELD(t, u8, 0xD01) = 0;
 }
 
-void *func_001A0320(s32 handle);
+void *mflRetrieve(s32 handle);
 
 /* Clears the word at 0xC6 of the model parts that motion n (set n / 100, number n % 100 of
    t's motion file) lists. */
 void func_005A1680(Thing *t, s16 n) {
     u8 *m = t->motions[0];
     s32 k = ((n / 100) * 200 + (n % 100) * m[1] - m[0]) * 2;
-    void *r = func_001A0320(FIELD(k + (s32)m, u16, 4));
+    void *r = mflRetrieve(FIELD(k + (s32)m, u16, 4));
     u32 i;
     void **parts = (void **)((u8 *)t->model + 0x820);
 

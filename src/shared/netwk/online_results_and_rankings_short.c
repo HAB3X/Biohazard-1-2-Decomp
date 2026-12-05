@@ -103,7 +103,7 @@ void func_005A98C0(void) {
 void func_005AC0C0(void);
 void func_00551170(s32);
 
-u8 *func_00548050(void);
+u8 *func_00548050();
 void func_005ABC90(void);
 extern s8 D_0062DCBE[];
 extern u8 D_0062E677[];
@@ -164,6 +164,43 @@ void func_005AC0C0(void) {
     memset(PlazaInfo, 0, 0x28C8);
 }
 
+void func_005AC140(s8 *w, s32 how) {
+    switch (how) {
+    case 0:
+        w[0xE] = 4;
+        w[0xF] = 0;
+        w[0x10] = 2;
+        w[0x11] = 0;
+        break;
+    case 1:
+        w[0xE] = 4;
+        w[0xF] = 0;
+        w[0x10] = 0;
+        w[0x11] = 0;
+        break;
+    case 2:
+        w[0xE] = 4;
+        w[0xF] = 2;
+        w[0x10] = 0;
+        w[0x11] = 0;
+        break;
+    case 3:
+        w[0xE] = 4;
+        w[0xF] = 2;
+        w[0x10] = 2;
+        w[0x11] = 0;
+        break;
+    }
+    w[1] = 0;
+    w[0x962] = 0;
+    func_00542840((u8 *)w);
+    func_00551170(0x4C);
+    w[0x443] = 1;
+    w[0x458] = 2;
+    w[0x459] = 2;
+    SoftKeyboard_exit();
+}
+
 void set_prompt_state(s8 arg0) {
     D_0062E245[0] = arg0;
     D_0062E240[0] = 0;
@@ -177,6 +214,31 @@ void func_005AC490();
 void func_005AD5D0();
 void func_005AEB10();
 void join_room_router();
+s32 func_00542890(u8 *);
+void roomlist_page_router(u8 *);
+void func_005B97E0(u8 *);
+void func_005B68B0(u8 *);
+void func_005A9930(u8 *);
+
+void func_005AC260(u8 *w) {
+    if (func_00542890(w) == 0) {
+        switch (*(s8 *)(w + 1)) {
+        case 0:
+            roomlist_page_router(w);
+            break;
+        case 1:
+            func_005B97E0(w);
+            break;
+        case 2:
+            func_005B68B0(w);
+            break;
+        case 3:
+            func_005A9930(w);
+            break;
+        }
+    }
+}
+
 /* Runs the step byte 0xe of o selects. */
 void roomlist_page_router(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
@@ -325,6 +387,22 @@ void func_005AFB80(void) {
 
 void enter_screen_mode(s32);
 
+void func_005AB530(void);
+
+void func_005AFBD0(NetResult r) {
+    if (D_0062E230[0] != 6 && (u8)D_0062E65B[0] == 0x11) {
+        D_0062E65B[0] = 0;
+        if (r.val == 0) {
+            func_005AB530();
+        } else {
+            D_0062E23F[0] = 0;
+            D_0062E240[0] = 0;
+            D_0062E241[0] = 0;
+            func_00551170(0x4C);
+        }
+    }
+}
+
 void func_005AFC50(NetResult res) {
     if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x12) {
         D_0062E65B[0] = 0;
@@ -382,6 +460,62 @@ extern u8 D_00630BD4[];
 typedef struct { u8 unk0[0x2C24]; u8 unk2C24[8]; u8 unk2C2C[0x14]; u8 unk2C40[0x3A8 - 0x1C]; } NetFrontRoom;
 void func_0055BA20(u16, u8 *, u8 *, u8 *);
 
+typedef struct { char name[0x3A8]; } NetSlotName;
+typedef struct { u8 unk0[0x2C24]; NetSlotName slots[4]; } NetSlotsView;
+extern char D_00631CF4[];
+int strcmp(const char *, const char *);
+
+s32 func_005B3900(s32 i, s32 dir) {
+    s32 n = 0;
+    s32 start = i;
+
+    do {
+        if (dir == 0) {
+            i--;
+        } else {
+            i++;
+        }
+        i &= 3;
+        if (((NetSlotsView *)D_0062E230)->slots[i].name[0] != 0 && strcmp(D_00631CF4, ((NetSlotsView *)D_0062E230)->slots[i].name) != 0) {
+            goto found;
+        }
+        n++;
+    } while (n <= 4);
+    i = start;
+found:
+    return i;
+}
+
+void func_005407B0(u8 *);
+void func_005510F0();
+void func_005B43E0();
+void LobbyReq_CurrentPlace(void (*)());
+
+void func_005B3B30(s8 *w) {
+    switch (w[0xF]) {
+    case 0:
+        w[0xF]++;
+        *(s16 *)(w + 0x16) = 0x4C;
+        func_005510F0(0x14, w + 0x5C8);
+        break;
+    case 1:
+        (*(s16 *)(w + 0x16))--;
+        if (*(s16 *)(w + 0x16) < 0) {
+            func_005407B0((u8 *)D_0062E230);
+        }
+        break;
+    case 2:
+        w[0xF]++;
+        timeout_counter_reset();
+        w[0x42B] = 0x21;
+        LobbyReq_CurrentPlace(func_005B43E0);
+        break;
+    case 3:
+        timeout_counter_tick();
+        break;
+    }
+}
+
 void func_005B3C00(NetResult res) {
     s32 i;
 
@@ -393,6 +527,23 @@ void func_005B3C00(NetResult res) {
 
                 func_0055BA20(i, r + 0x2C24, r + 0x2C2C, r + 0x2C40);
             }
+        }
+    }
+}
+
+extern u8 D_006294B8[][0x15C];
+extern s16 gLobbyDialogGrow[];
+void cnLBS_Get_RoomProperty(u16, u8 *);
+
+void func_005B3C90(NetResult r) {
+    if (D_0062E230[0] != 6) {
+        u32 n = D_0062DCC0[0];
+
+        if (r.val == 0) {
+            cnLBS_Get_RoomProperty(n, (u8 *)&PlazaInfo[n - 1] + 0x14);
+            gLobbyDialogGrow[0] = D_006294B8[n][0];
+        } else {
+            *(s32 *)D_006294B8[n] = 0;
         }
     }
 }

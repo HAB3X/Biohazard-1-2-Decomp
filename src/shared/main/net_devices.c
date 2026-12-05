@@ -27,7 +27,7 @@
 #include "mh2/libkernl.h"
 #pragma optimization_level 4
 
-void * memset(void *p, s32 c, u32 n);
+void *memset(void *p, s32 c, u32 n);
 
 extern s32 gNetDevCount;
 
@@ -39,6 +39,17 @@ extern NetDevice *gNetDevCur;
 #pragma rodata off
 
 extern s16 gUsbKbReady;
+
+void Irx_Unload(s32 modId);
+void Net_LoadIrx(char *path, s32 argc, char *argv, s32 startResult, s32 tries);
+extern SifClientData gNetDevRpc;
+extern s32 gNetStopReq;
+extern char *gNetIrxUsbsrch;
+extern char D_0046A560[23];
+extern char D_0046A580[19];
+extern char D_0046A5A0[17];
+s32 NetDev_Refresh(void);
+void SifRpc_BindWait(SifClientData *client, u32 serverId);
 
 /*
  * The device in use, for the lobby: its vendor and product ids, whether the USB keyboard
@@ -62,12 +73,6 @@ void Net_GetDeviceState(s16 *outVendor, s16 *outProduct, s16 *outKbReady, s16 *o
     }
 }
 
-void Irx_Unload(s32 modId);
-
-void Net_LoadIrx(char *path, s32 argc, char *argv, s32 startResult, s32 tries);
-
-extern SifClientData gNetDevRpc;
-
 /*
  * When no device is in use, clears the device list and sets both counts to -1, so the next
  * NetDev_Refresh reads it again. Only the first 32 bytes of gNetDevs are filled with 255.
@@ -82,17 +87,7 @@ void NetDev_ClearList(void) {
     }
 }
 
-extern s32 gNetStopReq;
-
-extern char *gNetIrxUsbsrch;
-
 #pragma rodata on
-
-extern char D_0046A560[23];
-
-extern char D_0046A580[19];
-
-extern char D_0046A5A0[17];
 
 #pragma rodata off
 
@@ -151,11 +146,5 @@ s32 Net_StopDevice(void) {
 #pragma explicit_zero_data reset
 #pragma rodata off
 
-s32 NetDev_Refresh(void);
-
-void SifRpc_BindWait(SifClientData *client, u32 serverId);
-
 #pragma rodata on
 #pragma rodata off
-
-extern char *gNetIrxUsbsrch;

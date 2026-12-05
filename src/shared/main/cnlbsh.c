@@ -7,7 +7,8 @@
 // src: MH1 0x005AE7F0
 int read_col_numeric(str, n)
 char *str;
-int n;  {
+int n;
+{
     int v = 0;
     int i;
     int d;

@@ -6,6 +6,14 @@ extern s32 D_00239FE0;      /* HDD found by the IOP set-up: 0 yes, 1 unformatted
 extern s32 D_0023BBB4;      /* the game's partition: 0 none, 1 ok, 2 broken */
 extern u16 D_003064D0[];    /* player 1's buttons pressed (Ctrl.pressed) */
 
+extern u32 *D_002180B0[];   /* messages */
+void func_001B4340(s32 z);
+void func_001B4300(s32 size);
+void func_001B4370(s32 clut);
+void func_001BC600(s32 install);
+void func_001C07C0(u32 *msg, s32 x, s32 y);
+void func_001BC530(s32 *job, s32 err);
+
 s32 func_001BBA60(void) {
     switch (D_00239FE0) {
     case 1:
@@ -23,8 +31,6 @@ s32 func_001BBA60(void) {
     return 0;
 }
 
-extern u32 *D_002180B0[];   /* messages */
-
 #ifdef VERSION_F2
 extern u8 D_003065CD[];         /* (Options) the language */
 extern u32 **D_0021ECA0[];      /* per language */
@@ -37,12 +43,6 @@ u32 *func_001C0220(s32 id) {
     return D_002180B0[id];
 }
 #endif
-
-void func_001B4340(s32 z);
-void func_001B4300(s32 size);
-void func_001B4370(s32 clut);
-void func_001BC600(s32 install);
-void func_001C07C0(u32 *msg, s32 x, s32 y);
 
 /* 0: carry on, 1: still here */
 s32 func_001BB210(Task *t) {
@@ -105,8 +105,6 @@ s32 func_001BB210(Task *t) {
     }
     return 1;
 }
-
-void func_001BC530(s32 *job, s32 err);
 
 void func_001BBD30(s32 *job, s32 err) {
     if (err == -5) {

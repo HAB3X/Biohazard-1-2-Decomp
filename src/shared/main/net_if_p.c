@@ -88,9 +88,12 @@ char *strcat(char *dst, char *src);
 
 s32 sprintf(char *dst, char *fmt, ...);
 
+s32 NetTcp_Term(void);
+s32 NetPpp_GetStatus(NetConnInfo *out);
+
 /*
  * Clears the pending network event, the connection state (gNetIfState)
- * and the error-check switch, then binds the AVE wrapper's RPC client
+ * and the error-check switch, then forgets the AVE wrapper's RPC binding
  * (AveWrap_Bind). Returns 0.
  */
 // src: MH2 0x003075C0
@@ -102,8 +105,6 @@ s32 NetTcp_Init(void) {
     AveWrap_Bind();
     return 0;
 }
-
-s32 NetTcp_Term(void);
 
 /*
  * Passes an AVE result code through unchanged; every NetTcp_* call
@@ -365,8 +366,6 @@ s32 NetPpp_SetClosed(s32 unused0) {
     gNetIfState = NET_IF_CLOSED;
     return 0;
 }
-
-s32 NetPpp_GetStatus(NetConnInfo *out);
 
 /*
  * Starts the Ethernet link in link mode phyMode (gNetPhyMode) and sets

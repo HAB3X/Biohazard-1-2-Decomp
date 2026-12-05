@@ -19,6 +19,9 @@ s32 vsprintf(char *buf, const char *fmt, va_list ap);
 
 s32 Heap_AllocTopAligned(Heap *heap, u32 size);
 
+u32 Heap_FreeSize(Heap *heap);
+s32 Heap_NewRecord(Heap *heap);
+
 /*
  * Allocates size bytes where the next block goes (heap->cur): upward
  * heaps place it at cur and move cur past it, aligned up to align;
@@ -182,10 +185,6 @@ u32 Heap_Compact(Heap *heap) {
     }
     return heap->cur;
 }
-
-u32 Heap_FreeSize(Heap *heap);
-
-s32 Heap_NewRecord(Heap *heap);
 
 static inline HeapBlock *Heap_Blocks(Heap *heap) {
     return heap->blocks;

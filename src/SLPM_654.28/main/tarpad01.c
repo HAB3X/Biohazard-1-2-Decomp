@@ -13,5 +13,3 @@ void tarPADDestroy(void) {
     ps2PADWorkClear();
     PADDeviceDestroy();
 }
-
-void ps2PADWorkClear(void);

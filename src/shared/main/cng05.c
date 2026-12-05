@@ -14,16 +14,6 @@ int CngNet_MSG_Init();
 
 void CngNetMcsP2PInit(CNGP2P *p);
 
-s8 CngIsHost(CNGP2P *s);
-
-int CngGetConnectID(CNGP2P *s);
-
-u8 *CngGetSessionInfo(CNGP2P *s);
-
-void CngHostIPSet(CNGP2P *s, char *ip);
-
-f32 CngSessionTimeGet(CNGP2P *s);
-
 // src: MH1 0x0022E860
 s8 CngIsHost(CNGP2P *s) {
     return s->host;

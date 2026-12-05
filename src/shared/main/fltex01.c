@@ -37,8 +37,6 @@ extern TEXH flTexture[0x100];
 
 extern char lit_401_0035BEB0[], lit_402_0035BEF0[], lit_554_0035BF30[], lit_555_0035BF70[];
 
-int flPS2GetTextureInfoFromContext(TEXCTX *c, int a, int h, int b);
-
 int flPS2GetTextureBuffWidth();
 
 int flPS2GetTextureVramBlock(TEXH *t);

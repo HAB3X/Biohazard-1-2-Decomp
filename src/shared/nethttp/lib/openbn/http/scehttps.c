@@ -470,3 +470,35 @@ void https_dump_name(X509_NAME *name);
 void https_dump_cert(X509 *x);
 
 void https_dump_name(X509_NAME *name);
+
+/* certificates loaded from files (ca_num entries in x509_list), the one given from memory, and the user's key */
+extern X509 **x509_list;
+extern int ca_num;
+extern X509 *user_cert_X509;
+extern EVP_PKEY *user_pkey;
+extern void (*free_func)(void *);
+
+// src: OPENBN src/http/scehttps.c sceHTTPSTerminate
+int sceHTTPSTerminate(void) {
+    int i;
+
+    if (x509_list != 0) {
+        for (i = 0; i < ca_num; i++) {
+            if (x509_list[i] != 0) {
+                X509_free(x509_list[i]);
+            }
+        }
+        free_func(x509_list);
+        x509_list = 0;
+    }
+    if (user_cert_X509 != 0) {
+        X509_free(user_cert_X509);
+        user_cert_X509 = 0;
+    }
+    if (user_pkey != 0) {
+        EVP_PKEY_free(user_pkey);
+        user_pkey = 0;
+    }
+    SSL_library_cleanup();
+    return 0;
+}

@@ -9,6 +9,24 @@ double sqrt(double x);
 extern u8 D_0023BAAC;           /* a controller of a known type is in */
 extern u32 D_00223790[];        /* the game's button bits, in libpad2 order */
 
+void func_001A5420(void);
+extern f32 D_00239CAC;      /* stick scale */
+extern f32 D_00239CB0;      /* 2 pi */
+extern u8 D_002136B0[];     /* direction bits for 16 angles */
+extern u8 D_002136A0[];         /* d-pad: opposite directions cancel */
+extern u8 D_0023BADC;
+extern u8 D_0023BAE0;
+s32 func_001A5600(s32 port);
+s32 scePad2GetState(s32 socket);
+s32 scePad2Read(s32 socket, u8 *data);
+s32 scePad2GetButtonProfile(s32 socket, u8 *profile);
+s32 sceVibGetProfile(s32 socket, u8 *info); /* libdbc: actuator info */
+s32 sceVibSetActParam(s32 socket, s32 n, u8 *mode, s32 len, u8 *data); /* libdbc: send actuator data */
+extern PadMap D_00213620[16]; /* map for a digital pad */
+extern PadMap D_002135A0[16]; /* map for an analog pad */
+void func_001A5C20(s32 port);
+s32 func_001A5550(u32 v);
+
 // src: MH1 0x0018EFD0
 void flupdate_pad_button_data(Input *in, u32 buttons) {
     in->prev = in->cur;
@@ -18,6 +36,7 @@ void flupdate_pad_button_data(Input *in, u32 buttons) {
     in->changed = in->pressed | in->released;
 }
 
+/* likely: updateInputHoldTimers (low; reof2 describes it so: counts the frames each button is held) */
 void func_001A1220(Input *in) {
     s16 i;
 
@@ -31,8 +50,6 @@ void func_001A1220(Input *in) {
         }
     }
 }
-
-void func_001A5420(void);
 
 /* Copies port 0's state into the game's controller view and updates its buttons. */
 #pragma push
@@ -61,8 +78,6 @@ void func_001A10F0(void) {
 }
 #pragma pop
 
-extern f32 D_00239CAC;      /* stick scale */
-
 /* A stick axis (0-255) to -127..127, with a dead zone from 88 to 167. */
 s32 func_001A5550(u32 v) {
     f32 f = v;
@@ -81,8 +96,6 @@ s32 func_001A5550(u32 v) {
     f *= D_00239CAC;
     return f;
 }
-
-extern f32 D_00239CB0;      /* 2 pi */
 
 /* A stick's angle and how far it's pushed; below `dead` it counts as centred. */
 /* likely: update_pad_stick_dir (medium; MH1 tarpad01 signature (stick, dead zone), works out angle and push) */
@@ -118,8 +131,6 @@ void func_001A5940(PadStick *s, s16 dead) {
 }
 #pragma pop
 
-extern u8 D_002136B0[];     /* direction bits for 16 angles */
-
 // src: MH1-SYM 0x00195670
 u8 lever_analog_to_digital(PadStick *s) {
     if (s->mag < 0x25) {
@@ -127,11 +138,6 @@ u8 lever_analog_to_digital(PadStick *s) {
     }
     return D_002136B0[(u32)(s->angle / 22.5f)];
 }
-
-extern u8 D_002136A0[];         /* d-pad: opposite directions cancel */
-extern u8 D_0023BADC;
-extern u8 D_0023BAE0;
-s32 func_001A5600(s32 port);
 
 /* Reads port 0 into D_00292D80: d-pad cleanup, stick angles and their direction bits. */
 /* likely: tarPADRead (medium; reads the port and works out the stick directions, as MH1 tarPADRead; called once a frame) */
@@ -158,14 +164,6 @@ void func_001A5420(void) {
     D_0023BADC = D_0023BAE0;
 }
 #pragma pop
-
-s32 scePad2GetState(s32 socket);
-s32 scePad2Read(s32 socket, u8 *data);
-s32 scePad2GetButtonProfile(s32 socket, u8 *profile);
-s32 sceVibGetProfile(s32 socket, u8 *info); /* libdbc: actuator info */
-s32 sceVibSetActParam(s32 socket, s32 n, u8 *mode, s32 len, u8 *data); /* libdbc: send actuator data */
-extern PadMap D_00213620[16]; /* map for a digital pad */
-extern PadMap D_002135A0[16]; /* map for an analog pad */
 
 #ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants (the original unrolls the copies) */
 /* The motor: level 0-7 for `frames` frames (0: stop). */
@@ -216,6 +214,7 @@ s32 flPADShockSet(s32 port, s32 level, s32 frames) {
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original (the original unrolls the copies) */
 /* Read a socket: connect, read the button profile once, then the buttons and sticks every frame. */
+/* likely: PADReadSub (medium; MH1 order between PADDeviceDestroy and flPADShockSet) */
 void func_001A5C20(s32 port) {
     PadData *raw = &D_00292D40[port];
     PadPort *pp;
@@ -331,9 +330,6 @@ void func_001A5C20(s32 port) {
 }
 #endif
 
-void func_001A5C20(s32 port);
-s32 func_001A5550(u32 v);
-
 /* This frame's buttons and sticks for a port. */
 /* likely: PADRead_for_PS2 (low; per-port read under tarPADRead, MH1 tarpad01 name) */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
@@ -405,8 +401,7 @@ void tarPADFixedAnalogSelectSwitch(u8 v) {
     D_0023BAE0 = v;
 }
 
-/* likely: flPADFixedAnalogSelectSwitch (high; only forwards to tarPADFixedAnalogSelectSwitch; automodellista neighbour) */
-void func_001A1300(u8 v) {
+void flPADFixedAnalogSelectSwitch(u8 v) {
     tarPADFixedAnalogSelectSwitch(v);
 }
 
@@ -424,6 +419,6 @@ s32 func_001AFB10(void) {
             return -1;
         }
     }
-    func_001A1300(1);
+    flPADFixedAnalogSelectSwitch(1);
     return (s8)func_00151CB0();
 }

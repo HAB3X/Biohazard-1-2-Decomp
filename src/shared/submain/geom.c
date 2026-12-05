@@ -803,7 +803,7 @@ void func_003419E0(void) {
 }
 void flmatInit(Mat44 *m);
 void flSetRenderState(s32 cmd, u32 arg);
-void func_00191A10(f32 *out, const f32 *pos);
+void flvecrRotTransPers(f32 *out, const f32 *pos);
 
 /* Whether pos is on the screen (640 x 448, depth 0-1). */
 s32 func_00346F60(const f32 *pos);
@@ -814,7 +814,7 @@ s32 func_00346F60(const f32 *pos) {
 
     flmatInit(&m);
     flSetRenderState(0x1A, (u32)&m);
-    func_00191A10(v, pos);
+    flvecrRotTransPers(v, pos);
     if (v[0] < 0.0f || v[0] > 640.0f) {
         return 0;
     }

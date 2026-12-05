@@ -10,10 +10,6 @@ int mcsls_app_push_is_ready();
 
 int mcsls_app_push();
 
-int CngSendMsg(CNGP2P *s, int a1, CNGMSG *msg);
-
-int CngGetTrafficLevel(CNGP2P *s);
-
 // src: MH1 0x0022E5F0
 int CngGetTrafficLevel(CNGP2P *s) {
     if (s->state == 3 && mcsls_get_execute_state() != 1 && mcsls_app_push_is_ready(0x2BC) != 0) {

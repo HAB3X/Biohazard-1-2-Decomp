@@ -4,10 +4,6 @@
 #include "mh1/types.h"
 #include "mh1/mcsls.h"
 
-void mcsls_set_status(int st);
-
-void mcsls_set_error(int a, int b, int c);
-
 // src: MH1 0x002324A0
 void mcsls_set_status(int st) {
     mcsls_w.state = st;

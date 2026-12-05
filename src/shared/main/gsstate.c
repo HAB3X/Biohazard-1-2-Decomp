@@ -7,17 +7,35 @@ u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
 
 #define PHYS(p) ((u32)(p) & 0x0FFFFFFF)
 
-s32 flPS2SendRenderState_SCISSOR(s32 x, s32 y, s32 w, s32 h, s32 ctx);  /* matched in the sf3 library (flps2render.c) */
+s32 flPS2SendRenderState_SCISSOR(s32 x, s32 y, s32 w, s32 h, s32 ctx); /* matched in the sf3 library (flps2render.c) */
 
-s32 flPS2SendRenderState_ZBUF(s32 flags, s32 ctx);  /* matched in the sf3 library (flps2render.c) */
+s32 flPS2SendRenderState_ZBUF(s32 flags, s32 ctx); /* matched in the sf3 library (flps2render.c) */
 
-s32 flPS2SendRenderState_TEST(s32 flags, s32 ctx);  /* matched in the sf3 library (flps2render.c) */
+s32 flPS2SendRenderState_TEST(s32 flags, s32 ctx); /* matched in the sf3 library (flps2render.c) */
 
 /* ALPHA: blend mode from flags (bits 0-3 the operation, 4-7 the factor, 10-11 the source of alpha).
    Unknown combinations leave the state alone. */
-s32 flPS2SendRenderState_ALPHA(s32 flags, s32 ctx);  /* matched in the sf3 library (flps2render.c) */
+s32 flPS2SendRenderState_ALPHA(s32 flags, s32 ctx); /* matched in the sf3 library (flps2render.c) */
 
-s32 flPS2SendRenderState_FOGCOL(u32 color);  /* matched in the sf3 library (flps2render.c) */
+s32 flPS2SendRenderState_FOGCOL(u32 color); /* matched in the sf3 library (flps2render.c) */
+
+/* The texture-state packet in .data: a header and six A+D writes (TEXA, TEX1, TEX0, CLAMP,
+   MIPTBP1, MIPTBP2) that flPS2SendTextureRegister fills in for one texture and sends. */
+extern u32 D_002126E0[];
+
+extern u64 D_00212700[];
+extern u64 D_00212710[];
+extern u64 D_00212720[];
+extern u64 D_00212730[];
+extern u64 D_00212740[];
+extern u64 D_00212750[];
+extern s32 D_0023BA58; /* mipmap K (cmd 6) */
+extern u32 D_0023BA5C; /* mipmap L (cmd 7) */
+extern s32 flSystemRenderOperation;
+s32 flPS2psAddQueue(u32 *pkt);
+s16 Tex_LevelVram(FlTexture *t, u32 mip);
+s32 flPS2SetTextureRegister(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, u32 flags);
+void Gs_ResetState(void); /* matched in the sf3 library (flps2render.c) */
 
 /* TEX1: bilinear filtering unless flags bit 16. */
 s32 flPS2SendRenderState_TEX1(s32 flags, s32 ctx) {
@@ -42,26 +60,11 @@ s32 flPS2SendRenderState_TEX1(s32 flags, s32 ctx) {
     return 1;
 }
 
-/* The texture-state packet in .data: a header and six A+D writes (TEXA, TEX1, TEX0, CLAMP,
-   MIPTBP1, MIPTBP2) that flPS2SendTextureRegister fills in for one texture and sends. */
-extern u32 D_002126E0[];
-extern u64 D_00212700[];
-extern u64 D_00212710[];
-extern u64 D_00212720[];
-extern u64 D_00212730[];
-extern u64 D_00212740[];
-extern u64 D_00212750[];
-extern s32 D_0023BA58;      /* mipmap K (cmd 6) */
-extern u32 D_0023BA5C;      /* mipmap L (cmd 7) */
-extern s32 flSystemRenderOperation;
-s32 flPS2psAddQueue(u32 *pkt);
-s16 Tex_LevelVram(FlTexture *t, u32 mip);
-s32 func_00197C50(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, u32 flags);
-
 /* Use texture handle h for drawing (0 if it isn't in GS memory). */
 // src: MH1 0x00179570
 s32 flPS2SendTextureRegister(u32 h) {
-    if (func_00197C50(h, D_00212700, D_00212710, D_00212720, D_00212730, D_00212740, D_00212750, flSystemRenderOperation) == 0) {
+    if (flPS2SetTextureRegister(h, D_00212700, D_00212710, D_00212720, D_00212730, D_00212740, D_00212750,
+                      flSystemRenderOperation) == 0) {
         return 0;
     }
     flPS2psAddQueue(D_002126E0);
@@ -70,8 +73,8 @@ s32 flPS2SendTextureRegister(u32 h) {
 
 /* The GS registers for texture handle h: flags bit 16 point sampling, bits 17-18 clamp to the
    texture's size, bits 22-23 mipmapping (1 nearest level, 2/3 blend levels). */
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
-s32 func_00197C50(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, u32 flags) {
+#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
+s32 flPS2SetTextureRegister(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, u32 flags) {
     FlTexture *t = &flTexture[(h & 0xFFFF) - 1];
     FlTexture *c;
     s32 tbp[6];
@@ -110,15 +113,19 @@ s32 func_00197C50(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1,
         }
     } else if ((flags & 0xC00000) == 0x400000) {
         if ((flags & 0x10000) == 0x10000) {
-            *tex1 = ((u64)(t->mips - 1) << 2 | 0x80) | (u64)D_0023BA5C << 19 | (u64)(u32)((D_0023BA58 << 4) & 0xFFF) << 32;
+            *tex1 =
+                ((u64)(t->mips - 1) << 2 | 0x80) | (u64)D_0023BA5C << 19 | (u64)(u32)((D_0023BA58 << 4) & 0xFFF) << 32;
         } else {
-            *tex1 = ((u64)(t->mips - 1) << 2 | 0x120) | (u64)D_0023BA5C << 19 | (u64)(u32)((D_0023BA58 << 4) & 0xFFF) << 32;
+            *tex1 =
+                ((u64)(t->mips - 1) << 2 | 0x120) | (u64)D_0023BA5C << 19 | (u64)(u32)((D_0023BA58 << 4) & 0xFFF) << 32;
         }
     } else {
         if ((flags & 0x10000) == 0x10000) {
-            *tex1 = ((u64)(t->mips - 1) << 2 | 0xC0) | (u64)D_0023BA5C << 19 | (u64)(u32)((D_0023BA58 << 4) & 0xFFF) << 32;
+            *tex1 =
+                ((u64)(t->mips - 1) << 2 | 0xC0) | (u64)D_0023BA5C << 19 | (u64)(u32)((D_0023BA58 << 4) & 0xFFF) << 32;
         } else {
-            *tex1 = ((u64)(t->mips - 1) << 2 | 0x160) | (u64)D_0023BA5C << 19 | (u64)(u32)((D_0023BA58 << 4) & 0xFFF) << 32;
+            *tex1 =
+                ((u64)(t->mips - 1) << 2 | 0x160) | (u64)D_0023BA5C << 19 | (u64)(u32)((D_0023BA58 << 4) & 0xFFF) << 32;
         }
     }
 
@@ -133,16 +140,16 @@ s32 func_00197C50(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1,
         } else {
             *texa = (u64)0x80 << 32;
         }
-        *tex0 = (u64)t->vram | (u64)bw << 14 | (u64)(u32)t->psm << 20 | (u64)t->tw << 26 | (u64)t->th << 30
-              | (u64)4 << 32 | (u64)c->vram << 37 | (u64)(u32)c->psm << 51 | (u64)0x40000000 << 32;
+        *tex0 = (u64)t->vram | (u64)bw << 14 | (u64)(u32)t->psm << 20 | (u64)t->tw << 26 | (u64)t->th << 30 |
+                (u64)4 << 32 | (u64)c->vram << 37 | (u64)(u32)c->psm << 51 | (u64)0x40000000 << 32;
     } else {
         if (t->bpp == 3) {
             *texa = 0x80 | (u64)0x80 << 32;
         } else {
             *texa = (u64)0x80 << 32;
         }
-        *tex0 = (u64)t->vram | (u64)bw << 14 | (u64)(u32)t->psm << 20 | (u64)t->tw << 26 | (u64)t->th << 30
-              | (u64)4 << 32;
+        *tex0 =
+            (u64)t->vram | (u64)bw << 14 | (u64)(u32)t->psm << 20 | (u64)t->tw << 26 | (u64)t->th << 30 | (u64)4 << 32;
     }
 
     switch (flags & 0x60000) {
@@ -172,10 +179,10 @@ s32 func_00197C50(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1,
         }
         w >>= 1;
     }
-    *mip1 = (u64)tbp[0] | (u64)tbw[0] << 14 | (u64)tbp[1] << 20 | (u64)tbw[1] << 34 | (u64)tbp[2] << 40 | (u64)tbw[2] << 54;
-    *mip2 = (u64)tbp[3] | (u64)tbw[3] << 14 | (u64)tbp[4] << 20 | (u64)tbw[4] << 34 | (u64)tbp[5] << 40 | (u64)tbw[5] << 54;
+    *mip1 =
+        (u64)tbp[0] | (u64)tbw[0] << 14 | (u64)tbp[1] << 20 | (u64)tbw[1] << 34 | (u64)tbp[2] << 40 | (u64)tbw[2] << 54;
+    *mip2 =
+        (u64)tbp[3] | (u64)tbw[3] << 14 | (u64)tbp[4] << 20 | (u64)tbw[4] << 34 | (u64)tbp[5] << 40 | (u64)tbw[5] << 54;
     return 1;
 }
 #endif
-
-void Gs_ResetState(void);  /* matched in the sf3 library (flps2render.c) */

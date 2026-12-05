@@ -22,8 +22,6 @@ void CngHostIPSet(CNGP2P *s, char *ip);
 
 f32 CngSessionTimeGet(CNGP2P *s);
 
-int CngNetAQdataToObj();
-
 int CngNetAQPacketMake();
 
 void CngNetAQImageTrans(CNGAQ *q);
@@ -35,8 +33,6 @@ int CngNet_MSG_GetReadSize();
 int CngNet_MSG_ReadTop();
 
 void *memmove(void *, const void *, int);
-
-int CngNetAQConnectIdGet();
 
 int CngSendMsg(CNGP2P *s, int a1, CNGMSG *msg);
 

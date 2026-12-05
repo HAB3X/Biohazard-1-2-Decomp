@@ -48,13 +48,13 @@ s32 f2_func_001B2B50(s32);
 extern s32 flFMS[];
 s32 flPS2ReleaseSystemMemory(s32);
 s32 flSetRenderState(s32, s32);
-s32 func_00189500(s32 *, s32, s32);
+s32 fmsAllocMemory(s32 *, s32, s32);
 s32 func_0019CD60(s32, s32 *);
 s32 func_001A0980();
 s32 func_001A8AD0(s32, s32);
 s32 func_001A90C0(void *, s32);
 s32 func_001AAB10(s32 *);
-s32 func_001AC210();
+s32 flSndAllStop();
 s32 func_001AD470();
 s32 func_001ADEA0();
 s32 func_001AE290();
@@ -90,57 +90,11 @@ s32 rescache_lookup_current(s32);
 extern s32 sysmemmgr[];
 s32 tarPADFixedAnalogSelectSwitch();
 
-void flAllocMemoryS(s32 arg0);
-void func_001A0A20(s32 arg0);
-void func_001A19F0(void);
-void func_001A7960(void);
-void func_001A8960(void);
-s32 func_001A9770(s32 arg0, s32 arg1);
-void func_001AE540(void);
-void func_001AEC20(void);
-void func_001AEFE0(s8 arg0);
-void func_001AFF00(void);
-s32 func_001B0CE0(void);
-void func_001B1BD0(void);
-void func_001B2A80(void);
-void func_001B2B20(void);
-void func_001B4710(void);
-void func_001B5030(s32 arg0);
-s32 func_001BB080(void);
-void func_001BC1B0(void);
-void func_001BC200(void);
-void func_001BC740(void);
-s32 *func_001C1B20(s32 arg0);
-s32 *func_001C1B70(s32 arg0);
-void func_001C2920(void);
-s32 func_001C6AF0(void *arg0);
-void func_001C6C80(s32 arg0);
-void func_001C6CB0(s32 arg0);
-s32 func_001C6E20(void *arg0);
-s32 func_001C6E50(void *arg0);
-s32 func_001C6EA0(void *arg0);
-s32 func_001C7AB0(s16 sock);
-s32 func_001C7FA0(void);
-s32 func_001C7FE0(void);
-s32 func_001C8130(void);
-s32 func_001C8340(void);
-s32 func_001C8380(void);
-s32 func_001C8420(void);
-s32 func_001C8460(void);
-s32 func_001C84A0(void);
-s32 func_001C8750(void);
-s32 func_001CE5C0(void);
-void func_001CE810(void);
-void func_001CE820(void);
-void func_001CF870(void);
-s8 func_001CFC40(CNGP2P *s);
-void func_001D30B0(void);
-
 void flAllocMemoryS(s32 arg0) {
-    func_00189500(flFMS, arg0, 1);
+    fmsAllocMemory(flFMS, arg0, 1);
 }
 
-/* likely: mflRelease (high; only releases a handle of the block memory, as File 1 func_001A0330) */
+/* likely: mflRelease (high; only releases a handle of the block memory, as File 1 mflRelease) */
 void func_001A0A20(s32 arg0) {
     plmemRelease(sysmemmgr, arg0);
 }
@@ -197,7 +151,7 @@ void func_001AEC20(void) {
     if (func_001A8AD0(2, 0) != 0) {
         func_5BE900();
     }
-    func_001AC210();
+    flSndAllStop();
     func_001AD470();
     func_344AD0();
     func_001CFC50();
@@ -362,7 +316,7 @@ s32 func_001C7AB0(s16 sock) {
 
     Ave_SifCallRpcSemaWait();
     D_0030909C[0] = sock;
-    r = (s16) (Ave_SifCallRpc(0xB, 0x22, 0x20));
+    r = (s16)(Ave_SifCallRpc(0xB, 0x22, 0x20));
     Ave_SifCallRpcSemaSignal();
     return r;
 }
@@ -372,7 +326,7 @@ s32 func_001C7FA0(void) {
     s32 r;
 
     Ave_SifCallRpcSemaWait();
-    r = (s16) (Ave_SifCallRpc(0x21, 0x20, 0x20));
+    r = (s16)(Ave_SifCallRpc(0x21, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
     return r;
 }
@@ -382,7 +336,7 @@ s32 func_001C7FE0(void) {
     s32 r;
 
     Ave_SifCallRpcSemaWait();
-    r = (s16) (Ave_SifCallRpc(0x22, 0x20, 0x20));
+    r = (s16)(Ave_SifCallRpc(0x22, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
     return r;
 }
@@ -392,7 +346,7 @@ s32 func_001C8130(void) {
     s32 r;
 
     Ave_SifCallRpcSemaWait();
-    r = (s16) (Ave_SifCallRpc(0x24, 0x20, 0x20));
+    r = (s16)(Ave_SifCallRpc(0x24, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
     return r;
 }
@@ -402,7 +356,7 @@ s32 func_001C8340(void) {
     s32 r;
 
     Ave_SifCallRpcSemaWait();
-    r = (s16) (Ave_SifCallRpc(0x29, 0x20, 0x20));
+    r = (s16)(Ave_SifCallRpc(0x29, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
     return r;
 }
@@ -412,7 +366,7 @@ s32 func_001C8380(void) {
     s32 r;
 
     Ave_SifCallRpcSemaWait();
-    r = (s16) (Ave_SifCallRpc(0x2A, 0x20, 0x20));
+    r = (s16)(Ave_SifCallRpc(0x2A, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
     return r;
 }
@@ -422,7 +376,7 @@ s32 func_001C8420(void) {
     s32 r;
 
     Ave_SifCallRpcSemaWait();
-    r = (s16) (Ave_SifCallRpc(0x2C, 0x20, 0x20));
+    r = (s16)(Ave_SifCallRpc(0x2C, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
     return r;
 }
@@ -432,7 +386,7 @@ s32 func_001C8460(void) {
     s32 r;
 
     Ave_SifCallRpcSemaWait();
-    r = (s16) (Ave_SifCallRpc(0x2D, 0x20, 0x20));
+    r = (s16)(Ave_SifCallRpc(0x2D, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
     return r;
 }
@@ -442,7 +396,7 @@ s32 func_001C84A0(void) {
     s32 r;
 
     Ave_SifCallRpcSemaWait();
-    r = (s16) (Ave_SifCallRpc(0x2E, 0x20, 0x20));
+    r = (s16)(Ave_SifCallRpc(0x2E, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
     return r;
 }
@@ -452,7 +406,7 @@ s32 func_001C8750(void) {
     s32 r;
 
     Ave_SifCallRpcSemaWait();
-    r = (s16) (Ave_SifCallRpc(0x38, 0x20, 0x20));
+    r = (s16)(Ave_SifCallRpc(0x38, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
     return r;
 }

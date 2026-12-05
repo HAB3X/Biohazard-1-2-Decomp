@@ -3,12 +3,22 @@
 #include "system.h"
 #include "kernel.h"
 #include "sce.h"
+#include "ps2mem.h"
 
 extern s32 D_0023BA70;
-s32 func_0018C830(s32 cause);
+s32 IntGsStoreImageHandler(s32 cause);
 
-/* likely: flPS2DmaInitControl (high; same signature and steps as mh1-xbox fldma01.c) */
-void func_0018C8E0(DmaQueue *q, s32 size, s32 (*handler)(s32)) {
+extern u32 adxt;          /* image read-back: destination */
+extern u32 D_0023BA04;          /* image read-back: quadwords */
+extern u64 D_0023BA08;          /* GS IMR saved during a read-back */
+extern u32 D_00212370[10];      /* each DMA channel's CHCR register address */
+extern u128 D_00212360;         /* VIF code MSKPATH3 0 */
+#define VIF1_STAT 0x10003C00
+#define VIF1_FIFO 0x10005000
+#define GS_INTC 0
+void func_0018CF10(void);
+
+void flPS2DmaInitControl(DmaQueue *q, s32 size, s32 (*handler)(s32)) {
     s32 i;
 
     q->size = size;
@@ -21,14 +31,13 @@ void func_0018C8E0(DmaQueue *q, s32 size, s32 (*handler)(s32)) {
     q->handlerId = AddDmacHandler(q->channel, handler, 0);
     q->flags = 0;
     EnableDmac(q->channel);
-    D_0023BA70 = AddIntcHandler(0, func_0018C830, 0);
+    D_0023BA70 = AddIntcHandler(0, IntGsStoreImageHandler, 0);
 }
 
 /* Queue a packet for the frame being built. */
-/* likely: flPS2DmaAddQueue (high; automodellista exact) */
 #pragma push
 #pragma optimization_level 4
-s32 func_0018C9A0(u32 entry, DmaQueue *q) {
+s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q) {
     u32 *list;
     s32 b = flPs2State.bufIndex;
 
@@ -105,22 +114,10 @@ s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q) {
 
 /* Sending the queue: on each DMA-end interrupt the next packet of the frame being drawn goes out, until the
    queue is empty. Type 2 entries read an image back from the GS: the GS "finish" interrupt starts that
-   transfer (func_0018C830). */
-
-#include "ps2mem.h"
-
-extern u32 adxt;          /* image read-back: destination */
-extern u32 D_0023BA04;          /* image read-back: quadwords */
-extern u64 D_0023BA08;          /* GS IMR saved during a read-back */
-extern u32 D_00212370[10];      /* each DMA channel's CHCR register address */
-extern u128 D_00212360;         /* VIF code MSKPATH3 0 */
-
-#define VIF1_STAT 0x10003C00
-#define VIF1_FIFO 0x10005000
-#define GS_INTC 0
+   transfer (IntGsStoreImageHandler). */
 
 /* GS finish interrupt: start reading the image back. */
-s32 func_0018C830(s32 cause) {
+s32 IntGsStoreImageHandler(s32 cause) {
     sceDmaChan *chan;
 
     if (D_0023BA04 != 0) {
@@ -178,8 +175,7 @@ static void send_entry(sceDmaChan *chan, u32 entry, s32 inInterrupt) {
     }
 }
 
-/* likely: flPS2DmaInterrupt (high; the handler flPS2DmaInitControl installs; mh1-xbox name) */
-s32 func_0018CC10(s32 channel) {
+s32 flPS2DmaInterrupt(s32 channel) {
     DmaQueue *q = &flPs2VIF1Control;
     u32 chcr;
     s32 b;
@@ -255,8 +251,6 @@ s32 flPS2DmaWait(void) {
     }
     return 1;
 }
-
-void func_0018CF10(void);
 
 /* Finish everything queued: wait for the frame being drawn, then send and wait for the one being built. */
 // src: MH1 0x0016F050

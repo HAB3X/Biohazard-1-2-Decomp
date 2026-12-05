@@ -11,8 +11,6 @@ typedef struct AQNODE {
     u8 flag;                /* 0x0F bit 0x20: node in use */
 } AQNODE;
 
-void AQSwap(AQNODE **a, AQNODE **b);
-
 // src: MH1 0x0022F790
 void AQSwap(AQNODE **a, AQNODE **b) {
     AQNODE *t = *a;

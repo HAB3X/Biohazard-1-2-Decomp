@@ -44,13 +44,19 @@ void flPS2SendRenderState_ALPHA(u32 flags, s32 unused);
 void flPS2SendRenderState_FOGCOL(u32 v);
 void func_00196C00(u32 v);
 void Mtx_Mul(void *out, void *a, void *b);
-void func_0018F2B0(s32 id, s32 a, s32 b, s32 c, s32 d, f32 e, f32 f);
+void flmatrMakeViewport(s32 id, s32 a, s32 b, s32 c, s32 d, f32 e, f32 f);
 void flPS2SendRenderState_TEST(u32 flags, s32 unused);
 void flPS2SendRenderState_TEX1(u32 flags, s32 unused);
 void flPS2SendRenderState_ZBUF(u32 flags, s32 unused);
 
 #define SPR_MATRIX 0x70003700   /* 32 matrices */
 
+extern u32 D_00282150[];
+s32 func_00196C10(s32 cmd);
+s32 func_001966F0(u8 cmd);
+
+/* likely: flSetRenderState (medium; MH2 order after flEndRender; the symbol list gives that name to the wrapper in
+   misc2.c) */
 s32 func_00195970(u8 cmd, u32 arg) {
     s32 n;
     s32 i;
@@ -234,8 +240,8 @@ s32 func_00195970(u8 cmd, u32 arg) {
         Mtx_Mul(D_002771E0, PS2_SPR(0x70003F00), flACRVIEWPORT);
         break;
     case 0x18:
-        func_0018F2B0(0x22, ((s32 *)arg)[0], ((s32 *)arg)[1], ((s32 *)arg)[2], ((s32 *)arg)[3],
-                      ((f32 *)arg)[4], ((f32 *)arg)[5]);
+        flmatrMakeViewport(0x22, ((s32 *)arg)[0], ((s32 *)arg)[1], ((s32 *)arg)[2], ((s32 *)arg)[3], ((f32 *)arg)[4],
+                      ((f32 *)arg)[5]);
         break;
     case 0x19:
         *(Mat44 *)PS2_SPR(0x70003FC0) = *(Mat44 *)arg;
@@ -369,11 +375,6 @@ s32 func_00195970(u8 cmd, u32 arg) {
     return 1;
 }
 
-extern u32 D_00282150[];
-
-s32 func_00196C10(s32 cmd);
-
-s32 func_001966F0(u8 cmd);
 #ifdef NON_MATCHING   /* the switch is laid out differently */
 /* Reads back a piece of the renderer's state (the commands of func_00195970). */
 s32 func_001966F0(u8 cmd) {

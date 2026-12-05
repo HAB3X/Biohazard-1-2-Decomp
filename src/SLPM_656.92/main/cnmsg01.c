@@ -9,8 +9,6 @@
 
 void CngNet_MSG_ReadTop(CCnNetMsg *);
 
-void func_001CE750(CCnNetMsg *m);
-
 /* likely: CCnNetMsg_CnReadTop (high; same code as the mh1-xbox function; MH1 symbol neighbours) */
 // src: MH1 0x002305A0
 void func_001CE750(CCnNetMsg *m) {

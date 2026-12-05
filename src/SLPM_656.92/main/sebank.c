@@ -12,8 +12,6 @@ extern char *D_002147F0[];
 #define CH_OFF(c, j) (*(s32 *)((c) + 0x10 + (j) * 4))
 
 s32 func_001B7A50(s32 bank, s32 id, s32 unused);
-s32 func_001AACC0(const char *name);
-void func_001B7FF0(void);
 
 /* (the movie player's copy) */
 s32 func_001AACC0(const char *name) {

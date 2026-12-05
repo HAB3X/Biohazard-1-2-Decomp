@@ -24,6 +24,8 @@
 #include "mh2/mem_util.h"
 #include "mh2/tim2_file.h"
 
+void Tex_AlphaToGs(u8 *pixels, s32 width, s32 height);
+
 /*
  * Makes a texture (and, for 4- and 8-bit pictures, a palette) from
  * picture 0 of the TIM2 file tim2 with all its mip levels: copies the
@@ -115,5 +117,3 @@ u32 Tex_CreateFromTim2(u8 *file, s32 mode) {
     }
     return texHandle | palHandle;
 }
-
-void Tex_AlphaToGs(u8 *pixels, s32 width, s32 height);

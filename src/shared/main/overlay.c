@@ -19,6 +19,14 @@ typedef struct {
 
 void MWo3_Init(void *image, s32 size);   /* Metrowerks runtime: clears bss, runs static initialisers */
 
+extern const char *D_002136C0[];   /* overlay file names */
+extern u32 D_002136F0[];           /* where each is read to */
+extern s8 D_00239F30;              /* overlay at 0x540000, -1 none */
+extern s8 D_00239F34;              /* overlay at 0x820000 */
+extern s8 D_00239F38;              /* overlay at 0x6C0000 */
+void func_001D9810(s32 id);        /* apply the patches downloaded for overlay `id` */
+extern u8 D_0030665A[];     /* (Options) overlay to come back to */
+
 /* Copy a loaded overlay to where it runs and start it. */
 s32 func_001A8870(OvlHeader *h) {
     s32 size;
@@ -51,13 +59,6 @@ s32 func_001A88F0(const char *name, void *buf) {
     ADXF_Close(adxf);
     return 1;
 }
-
-extern const char *D_002136C0[];   /* overlay file names */
-extern u32 D_002136F0[];           /* where each is read to */
-extern s8 D_00239F30;              /* overlay at 0x540000, -1 none */
-extern s8 D_00239F34;              /* overlay at 0x820000 */
-extern s8 D_00239F38;              /* overlay at 0x6C0000 */
-void func_001D9810(s32 id);        /* apply the patches downloaded for overlay `id` */
 
 void func_001A8990(u32 ovl) {
     s8 *slot;
@@ -113,8 +114,6 @@ void func_001A8990(u32 ovl) {
         }
     }
 }
-
-extern u8 D_0030665A[];     /* (Options) overlay to come back to */
 
 /* Loads SINGLE.BIN/NETAQ.BIN's slot (overlay 4). */
 void func_001A8B40(void) {

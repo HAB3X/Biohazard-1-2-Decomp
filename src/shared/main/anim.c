@@ -18,15 +18,36 @@ extern s32 D_00239F00;          /* its handle */
 AnimMotion *flPS2GetSystemBuffAdrs(s32 handle);
 void flFCVSetBaseAddress(void *p);
 
+struct AnimTrack;
+s32 func_001927B0(struct AnimTrack *t, f32 *bind, f32 time, f32 *tmp, f32 *m, u8 *x);
+FlBone *flFindGroupRoot(FlBone *n, u16 id);
+void flmatBlend(f32 *out, const f32 *a, const f32 *b, f32 s, f32 u);
+s32 flBlendMotionExSub(FlBone *n, FlBone *m, f32 a, f32 b, u16 id);
+s32 func_00192540(FlBone *n, u16 id);
+s32 flSetMotionExSub(FlBone *n, u32 *data, u16 id);
+s32 flGetFcurveValue(void *track, f32 *bind, f32 *cur, f32 frame, void *state);
+s32 flGetMatrixWithoutScale(f32 *m, f32 *v);
+s32 func_00192AF0(f32 frame, FlBone *b, u16 id);
+
+/* A node's track in a motion: its channels' keys (8 bytes each, byte 1 the channel). */
+typedef struct AnimTrack {
+    u16 flags;          /* 0xF000: 0x1000 channels as stored, 0x2000 packed (angles in 0x10000
+                           a turn, the rest in 16ths) */
+    s16 n;              /* 0x2: channels */
+    s32 keys;           /* 0x4: offset from the motion */
+} AnimTrack;
+
+f32 flFCVGetValue2(f32 time, u8 *chan, u16 *last);
+void flmatMakeScale(f32 x, f32 y, f32 z, f32 *m);
+void flmatRotXYZ33(f32 rx, f32 ry, f32 rz, f32 *m);
+extern f32 D_00239D34;          /* 2 pi / 0x10000 */
+
 /* Makes motion the current one. */
 // src: MH1 0x00173A50
 void flMotionSetBaseAddress(s32 motion) {
     D_0023BA14 = flPS2GetSystemBuffAdrs(motion);
     flFCVSetBaseAddress(D_0023BA14);
 }
-
-struct AnimTrack;
-s32 func_001927B0(struct AnimTrack *t, f32 *bind, f32 time, f32 *tmp, f32 *m, u8 *x);
 
 /* How far bone b's own motion moves it from time t0 to time t1 (its matrices' translations). */
 // src: MH1 0x00173BD0
@@ -45,10 +66,6 @@ s32 flCalcTransVelocity(f32 t0, f32 t1, f32 *out, FlBone *b) {
     out[2] = m1[14] - m0[14];
     return 1;
 }
-
-FlBone *flFindGroupRoot(FlBone *n, u16 id);
-void flmatBlend(f32 *out, const f32 *a, const f32 *b, f32 s, f32 u);
-s32 flBlendMotionExSub(FlBone *n, FlBone *m, f32 a, f32 b, u16 id);
 
 /* Blends the pose of layer id of tree src into tree dst's: a parts dst's, b parts src's. */
 // src: MH1 0x00173CA0
@@ -121,13 +138,7 @@ s32 func_001924A0(FlBone *n) {
     }
 }
 
-/* The first node in layer id under root (depth first), or NULL. */
-FlBone *flFindGroupRoot(FlBone *n, u16 id);
-
 /* Clears layer id of root's tree. */
-
-s32 func_00192540(FlBone *n, u16 id);
-
 s32 func_00192500(FlBone *root, u16 id) {
     FlBone *n = flFindGroupRoot(root, id);
 
@@ -136,8 +147,6 @@ s32 func_00192500(FlBone *root, u16 id) {
     }
     return 1;
 }
-
-s32 flSetMotionExSub(FlBone *n, u32 *data, u16 id);
 
 /* Takes the motion off the nodes of layer id from root on (descending only into those). */
 s32 func_00192540(FlBone *n, u16 id) {
@@ -216,6 +225,7 @@ top:
     return 1;
 }
 
+/* The first node in layer id under root (depth first), or NULL. */
 // src: MH1 0x00174210
 FlBone *flFindGroupRoot(FlBone *n, u16 id) {
     FlBone *root = n;
@@ -263,10 +273,6 @@ s8 flGetMotionSetLoopInfo(s32 motion, f32 *out) {
     return 0;
 }
 
-s32 func_00193620(void *track, f32 *bind, f32 *cur, f32 frame, void *state);
-s32 flGetMatrixWithoutScale(f32 *m, f32 *v);
-s32 func_00192AF0(f32 frame, FlBone *b, u16 id);
-
 /* Poses root's layer id at frame. */
 // src: MH1 0x00174550
 s32 flPlayMotionExSI(FlBone *root, u16 id, f32 frame) {
@@ -286,7 +292,7 @@ s32 func_00192AF0(f32 frame, FlBone *b, u16 id) {
             (&b->cur[0][0])[i] = (&b->bind[0][0])[i];
         }
         if (b->motion != 0) {
-            func_00193620((void *)(b->track + (u32)D_0023BA14), &b->bind[0][0], &b->cur[0][0], frame, b->unk15C);
+            flGetFcurveValue((void *)(b->track + (u32)D_0023BA14), &b->bind[0][0], &b->cur[0][0], frame, b->unk15C);
         }
         flGetMatrixWithoutScale((f32 *)b->local, &b->cur[0][0]);
         if (b->child != NULL) {
@@ -302,19 +308,6 @@ s32 func_00192AF0(f32 frame, FlBone *b, u16 id) {
 s32 func_00192BD0(FlBone *root, u16 id, f32 frame) {
     return flPlayMotionExSI(root, id, frame);
 }
-
-/* A node's track in a motion: its channels' keys (8 bytes each, byte 1 the channel). */
-typedef struct AnimTrack {
-    u16 flags;          /* 0xF000: 0x1000 channels as stored, 0x2000 packed (angles in 0x10000
-                           a turn, the rest in 16ths) */
-    s16 n;              /* 0x2: channels */
-    s32 keys;           /* 0x4: offset from the motion */
-} AnimTrack;
-
-f32 flFCVGetValue2(f32 time, u8 *chan, u16 *last);
-void flmatMakeScale(f32 x, f32 y, f32 z, f32 *m);
-void flmatRotXYZ33(f32 rx, f32 ry, f32 rz, f32 *m);
-extern f32 D_00239D34;          /* 2 pi / 0x10000 */
 
 /* The matrix m of a node at time: v gets its scale, rotation and translation (the bind pose's,
    bind, with the channels track animates); last keeps each channel's last key. */
@@ -376,7 +369,7 @@ s32 func_001929E0(FlBone *b, f32 frame) {
     }
     if (b->motion != 0) {
         flMotionSetBaseAddress(b->motion);
-        func_00193620((void *)(b->track + (u32)D_0023BA14), &b->bind[0][0], &b->cur[0][0], frame, b->unk15C);
+        flGetFcurveValue((void *)(b->track + (u32)D_0023BA14), &b->bind[0][0], &b->cur[0][0], frame, b->unk15C);
     }
     flGetMatrixWithoutScale((f32 *)b->local, &b->cur[0][0]);
     if (b->child != NULL) {

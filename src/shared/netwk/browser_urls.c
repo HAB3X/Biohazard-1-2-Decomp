@@ -312,6 +312,29 @@ extern s32 D_0023C0A4;
 extern s32 D_0023C0A0;
 extern s32 D_0068AD30[];
 
+void func_00576480(char *, s32);
+extern char D_005F3670[], D_005F36A0[], D_005F36D0[], D_005F3700[], D_005F3730[];
+
+void func_005765A0(s32 mode) {
+    switch (mode) {
+    case 1:
+        func_00576480(D_005F3670, 1);
+        func_00576480(D_005F36A0, 1);
+        break;
+    case 2:
+        func_00576480(D_005F3670, 1);
+        func_00576480(D_005F36A0, 1);
+        break;
+    case 3:
+        func_00576480(D_005F36D0, 0);
+        break;
+    case 4:
+        func_00576480(D_005F3700, 0);
+        func_00576480(D_005F3730, 0);
+        break;
+    }
+}
+
 void TransReset(void) {
     s32 i;
 

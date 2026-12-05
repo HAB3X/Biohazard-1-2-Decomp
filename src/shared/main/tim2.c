@@ -28,6 +28,13 @@
     (f)->b.shift = 0; (f)->b.bits = 0; (f)->b.mask = 0; \
     (f)->a.shift = 0; (f)->a.bits = 0; (f)->a.mask = 0
 
+/* After a picture header with mipmaps: the levels' GS registers, then each level's image size (level 1 on). */
+typedef struct {
+    u64 miptbp1;
+    u64 miptbp2;
+    u32 sizes[0];   /* 0x10 */
+} Tim2MipHeader;
+
 /* Mipmap levels after the first. */
 // src: MH1 0x001935C0
 s32 plTIM2GetMipmapTextureNum(Tim2File *tim, s32 unused) {
@@ -205,13 +212,6 @@ static Tim2Picture *func_001A4DE0(Tim2File *tim, s32 index) {
     return ph;
 }
 #pragma pop
-
-/* After a picture header with mipmaps: the levels' GS registers, then each level's image size (level 1 on). */
-typedef struct {
-    u64 miptbp1;
-    u64 miptbp2;
-    u32 sizes[0];   /* 0x10 */
-} Tim2MipHeader;
 
 #ifdef NON_MATCHING   /* register allocation around the static alignment helper differs */
 /* The image of a mipmap level. */

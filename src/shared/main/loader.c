@@ -3,6 +3,8 @@
 #include "sce.h"
 #include "fs.h"
 #include "options.h"
+#include "object.h"
+#include "model.h"
 
 s32 sprintf(char *dst, const char *fmt, ...);
 s32 strlen(const char *s);
@@ -14,6 +16,93 @@ s32 func_001AF500(void);
 void func_822180(void);     /* NETAQ.BIN: keep the connection going while loading */
 
 extern ADXF D_0023BB04;     /* file being read */
+
+#ifdef VERSION_F2
+#define ONLINE_CHECK 9      /* func_001A8AD0's check for "online" (File 2 numbers them differently) */
+#else
+#define ONLINE_CHECK 7
+#endif
+
+extern char D_0022ECE0[];   /* "rfff/rfff.afs" */
+extern char D_0022ECF0[];   /* "%sr%03d/r%03d.afs" */
+extern char D_0022ED08[];   /* "scenario/" */
+extern char D_0022ED18[];   /* "RFFF_H.BIN" */
+extern char D_0022ED28[];   /* "R%03d_H.BIN" */
+
+typedef struct {
+    s32 unk0;
+    s32 tex;            /* 0x04: offset of the textures ({size, LZ data}...) */
+    s32 unk8;
+    s32 ntex;           /* 0x0C */
+    s32 unk10;
+    s32 model;          /* 0x14 */
+    s32 unk18[3];
+    s32 motion;         /* 0x24 */
+    s32 unk28[7];
+    s32 unk44;          /* 0x44: 0x1324 bytes for D_0023BCD0 */
+    s32 unk48[3];
+    s32 held;           /* 0x54: the held item's model */
+    s32 unk58[10];
+} NbdHeader;
+
+extern u8 *D_003065DC;          /* (Options.unk4C) work memory */
+extern u8 *D_00306640;          /* (Options) */
+extern u8 *D_0023BCD0;
+extern char D_0022ED60[];   /* "%sPL\\HP%02d.NBD" */
+extern char D_0022ED70[];   /* "COMMON\\" */
+extern char D_0022ED80[];   /* "%sNPC\\N%02d.NBD" */
+extern char D_0022ED90[];   /* "%sNPC\\N%d.NBD" */
+extern char D_0022EDA0[];   /* "%sPL\\P%02d_%02d.NBD" */
+extern char D_0022EDC0[];   /* "%sPL\\EP%02d_%02d.NBD" */
+extern Slot1468 D_0047F4D0[];
+extern u8 D_003BB520[][0x824];
+void lz_decompress_halfwords(void *src, void *dst);
+s32 func_001D0250(u32 tim, s32 id);
+void func_001D0440(s32 base);
+void flCompact(void);
+void flMemcpy(void *dst, void *src, s32 size);
+void func_001D35E0(DrawObjFull *obj, u8 kind, u8 costume);
+void prepare_area_member_update_aux(DrawObjFull *obj, u8 kind);
+s32 func_001D2720(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex);
+void func_00638C00(DrawObjFull *obj, u8 kind);
+void func_001A9A10(s32 slot, DrawObjFull *obj);
+extern char D_0022EDD8[]; /* ".NBD" */
+extern char D_0022EDE0[]; /* "%s.NBD" */
+extern char D_0022EDE8[]; /* "%s%s.NBD" */
+s32 func_001D0450(void);
+char *func_001D0960(s32 id, u32 arg, s32 kind, s32 alt);
+s32 func_001A96E0(const char *name, void *buf);
+char *strcpy(char *dst, const char *src);
+char *strcat(char *dst, const char *src);
+char *strrchr(const char *s, s32 c);
+void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flags);
+
+/* The room's geometry (R%03d%02d%02d.NBD): its textures (files of the room's archive, ids
+   0x1800 + 0x80 * the double buffer), model (D_004700F0) and its object model (D_0038E774,
+   textures 0x2100 + 0x30 * the buffer). */
+typedef struct {
+    s32 unk0;
+    s32 tex; /* 0x04: {count, count file ids} */
+    s32 unk8[3];
+    s32 model; /* 0x14 */
+    s32 unk18[3];
+    s32 motion; /* 0x24 */
+    s32 unk28[3];
+    s32 objModel; /* 0x34 */
+    s32 unk38[3];
+    s32 objMotion; /* 0x44 */
+    s32 unk48[2];
+} RoomNbdHeader;
+
+extern char D_0022ED40[]; /* "R%03d%02d%02d.NBD" */
+extern u8 D_0023BE2C; /* the room texture buffer in use (0/1) */
+extern Slot1468 D_004700F0; /* (Room + 0x60) */
+extern u8 D_00470090[]; /* Room */
+extern Slot1468 D_0038E774;
+void flSetRenderState(s32 cmd, u32 arg);
+u8 *record_pool_reserve(s32 count, s32 owner);
+void func_001A97A0(u8 room, u8 a, u8 b);
+void func_001A9FF0(const char *name, s16 *ids, s32 base);
 
 /* Is overlay `id` loaded in range `slot` (0: 0x540000, 1: 0x820000, 2: 0x6C0000)? */
 s32 func_001A8AD0(s32 id, s32 slot) {
@@ -112,12 +201,6 @@ void func_001AEF20(void) {
     }
 }
 
-#ifdef VERSION_F2
-#define ONLINE_CHECK 9      /* func_001A8AD0's check for "online" (File 2 numbers them differently) */
-#else
-#define ONLINE_CHECK 7
-#endif
-
 /* Read a whole file into buf; returns its size (sectors * 2048), 0 if it isn't there. */
 s32 func_001A9270(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
     s32 fid;
@@ -145,12 +228,6 @@ s32 func_001A9270(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
     D_0023BB04 = NULL;
     return n << 11;
 }
-
-extern char D_0022ECE0[];   /* "rfff/rfff.afs" */
-extern char D_0022ECF0[];   /* "%sr%03d/r%03d.afs" */
-extern char D_0022ED08[];   /* "scenario/" */
-extern char D_0022ED18[];   /* "RFFF_H.BIN" */
-extern char D_0022ED28[];   /* "R%03d_H.BIN" */
 
 /* Make `room`'s archive the room partition (0xFFFF: the common room). */
 #pragma push
@@ -222,47 +299,6 @@ s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumb
 
 /* A character's model file (the release: *.NBD in ROMDATA.AFS): its textures (LZ packed, ids
    0x1000 + 8 * kind, 0x1100 for the high detail), model, motion and what it holds. */
-#include "object.h"
-#include "model.h"
-
-typedef struct {
-    s32 unk0;
-    s32 tex;            /* 0x04: offset of the textures ({size, LZ data}...) */
-    s32 unk8;
-    s32 ntex;           /* 0x0C */
-    s32 unk10;
-    s32 model;          /* 0x14 */
-    s32 unk18[3];
-    s32 motion;         /* 0x24 */
-    s32 unk28[7];
-    s32 unk44;          /* 0x44: 0x1324 bytes for D_0023BCD0 */
-    s32 unk48[3];
-    s32 held;           /* 0x54: the held item's model */
-    s32 unk58[10];
-} NbdHeader;
-
-extern u8 *D_003065DC;          /* (Options.unk4C) work memory */
-extern u8 *D_00306640;          /* (Options) */
-extern u8 *D_0023BCD0;
-extern char D_0022ED60[];   /* "%sPL\\HP%02d.NBD" */
-extern char D_0022ED70[];   /* "COMMON\\" */
-extern char D_0022ED80[];   /* "%sNPC\\N%02d.NBD" */
-extern char D_0022ED90[];   /* "%sNPC\\N%d.NBD" */
-extern char D_0022EDA0[];   /* "%sPL\\P%02d_%02d.NBD" */
-extern char D_0022EDC0[];   /* "%sPL\\EP%02d_%02d.NBD" */
-extern Slot1468 D_0047F4D0[];
-extern u8 D_003BB520[][0x824];
-void lz_decompress_halfwords(void *src, void *dst);
-s32 func_001D0250(u32 tim, s32 id);
-void func_001D0440(s32 base);
-void flCompact(void);
-void flMemcpy(void *dst, void *src, s32 size);
-void func_001D35E0(DrawObjFull *obj, u8 kind, u8 costume);
-void prepare_area_member_update_aux(DrawObjFull *obj, u8 kind);
-s32 func_001D2720(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex);
-void func_00638C00(DrawObjFull *obj, u8 kind);
-
-void func_001A9A10(s32 slot, DrawObjFull *obj);
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 void func_001A9A10(s32 slot, DrawObjFull *obj) {
@@ -358,17 +394,6 @@ void func_001A9A10(s32 slot, DrawObjFull *obj) {
 
 /* A model file (*.NBD) by name (from the room's archive with 0x10000 in flags, else COMMON\ in
    ROMDATA.AFS), or with no name the one texture id's list names; textures from id on. */
-extern char D_0022EDD8[]; /* ".NBD" */
-extern char D_0022EDE0[]; /* "%s.NBD" */
-extern char D_0022EDE8[]; /* "%s%s.NBD" */
-s32 func_001D0450(void);
-char *func_001D0960(s32 id, u32 arg, s32 kind, s32 alt);
-s32 func_001A96E0(const char *name, void *buf);
-char *strcpy(char *dst, const char *src);
-char *strcat(char *dst, const char *src);
-char *strrchr(const char *s, s32 c);
-
-void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flags);
 #ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
 // src: PAL-SERVER 0x001A1750 GUESS (confidence: medium)
 void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flags) {
@@ -459,32 +484,6 @@ void func_001A9380(RoomPart *pt, s32 fid, void *buf) {
     D_0023BB04 = NULL;
 }
 
-/* The room's geometry (R%03d%02d%02d.NBD): its textures (files of the room's archive, ids
-   0x1800 + 0x80 * the double buffer), model (D_004700F0) and its object model (D_0038E774,
-   textures 0x2100 + 0x30 * the buffer). */
-typedef struct {
-    s32 unk0;
-    s32 tex; /* 0x04: {count, count file ids} */
-    s32 unk8[3];
-    s32 model; /* 0x14 */
-    s32 unk18[3];
-    s32 motion; /* 0x24 */
-    s32 unk28[3];
-    s32 objModel; /* 0x34 */
-    s32 unk38[3];
-    s32 objMotion; /* 0x44 */
-    s32 unk48[2];
-} RoomNbdHeader;
-
-extern char D_0022ED40[]; /* "R%03d%02d%02d.NBD" */
-extern u8 D_0023BE2C; /* the room texture buffer in use (0/1) */
-extern Slot1468 D_004700F0; /* (Room + 0x60) */
-extern u8 D_00470090[]; /* Room */
-extern Slot1468 D_0038E774;
-void flSetRenderState(s32 cmd, u32 arg);
-u8 *record_pool_reserve(s32 count, s32 owner);
-
-void func_001A97A0(u8 room, u8 a, u8 b);
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 void func_001A97A0(u8 room, u8 a, u8 b) {
@@ -544,15 +543,8 @@ void func_001A97A0(u8 room, u8 a, u8 b) {
 }
 #endif
 
-extern char D_0022EDE8[]; /* "%s%s.NBD" */
-extern char D_0022ED70[]; /* "COMMON\\" */
-void lz_decompress_halfwords(void *src, void *dst);
-s32 func_001D0250(u32 tim, s32 id);
-void func_001D0440(s32 base);
-
 /* The pictures of COMMON\name.NBD as textures from base; ids gets their ids (up to 7, -1
    ends). */
-void func_001A9FF0(const char *name, s16 *ids, s32 base);
 #ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
 void func_001A9FF0(const char *name, s16 *ids, s32 base) {
     struct {
@@ -603,7 +595,6 @@ void func_001A9FF0(const char *name, s16 *ids, s32 base) {
 
 /* A model from COMMON\name.NBD (textures from id): its parts unless flags & 0x7F < 2, its motion
    when asked (and not flags & 0x80). */
-void func_001AA150(const char *name, Slot1468 *m, s16 *tex, s32 id, s32 mode, u32 flags, s32 motion);
 #pragma push
 #pragma optimization_level 4
 void func_001AA150(const char *name, Slot1468 *m, s16 *tex, s32 id, s32 mode, u32 flags, s32 motion) {

@@ -7,8 +7,6 @@
 #include "cri.h"
 #include "system.h"
 
-void func_001A0970(void);
-
 /* likely: flInitPhaseFinished (high; same C as File 1; automodellista exact) */
 // src: MH1 0x0018D890
 void func_001A0970(void) {

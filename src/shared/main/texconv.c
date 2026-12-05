@@ -25,6 +25,10 @@ extern s32 gSwizzle8BlockOrder[32];
 
 extern s32 *gTexSwizzle4Tbls[4];
 
+void Tex_Swizzle4(s32 width, s32 height, u8 *src, u8 *dst);
+void Tex_Swizzle8(s32 width, s32 height, u8 *src, u8 *dst);
+void Tex_Swizzle8Kernel(u8 *src, u8 *dst, s32 widthBlocks);
+
 /*
  * Bytes of a texture of psm, width x height at the top level, over levels
  * mip levels (each half the width and height of the one before).
@@ -78,8 +82,6 @@ s32 Tex_Swizzle(s32 width, s32 height, u8 *src, u8 *dst, s32 is8Bit) {
     }
 }
 
-void Tex_Swizzle4(s32 width, s32 height, u8 *src, u8 *dst);
-
 /* A 128 x 128 block of 4-bit pixels (rows of 64 bytes) into GS memory,
  * as 32 swizzled 32 x 16 pieces. */
 // src: MH2 0x0017E370
@@ -93,7 +95,9 @@ void Tex_Swizzle4Block(u8 *block, u8 *dst, s32 widthBlocks) {
     for (y = 0; y < 8; y++) {
         for (x = 0; x < 4; x++) {
             piece = *pieceOrder++;
-            Tex_Swizzle4Kernel(block + ((y * 16) << 6) + x * 16, dst + widthBlocks * (gSwizzleBlockRow[piece] << 11) + (gSwizzleBlockCol[piece] << 5), widthBlocks);
+            Tex_Swizzle4Kernel(block + ((y * 16) << 6) + x * 16,
+                               dst + widthBlocks * (gSwizzleBlockRow[piece] << 11) + (gSwizzleBlockCol[piece] << 5),
+                               widthBlocks);
         }
     }
 }
@@ -138,8 +142,6 @@ void Tex_Swizzle4Kernel(u8 *src, u8 *dst, s32 widthBlocks) {
     }
 }
 
-void Tex_Swizzle8(s32 width, s32 height, u8 *src, u8 *dst);
-
 /* A 128 x 64 block of 8-bit pixels into GS memory, as 32 swizzled
  * 16 x 16 pieces. */
 // src: MH2 0x0017E6E0
@@ -153,22 +155,12 @@ void Tex_Swizzle8Block(u8 *block, u8 *dst, s32 widthBlocks) {
     for (y = 0; y < 4; y++) {
         for (x = 0; x < 8; x++) {
             piece = *pieceOrder++;
-            Tex_Swizzle8Kernel(block + ((y * 16) << 7) + x * 16, dst + widthBlocks * (gSwizzleBlockRow[piece] << 11) + (gSwizzleBlockCol[piece] << 5), widthBlocks);
+            Tex_Swizzle8Kernel(block + ((y * 16) << 7) + x * 16,
+                               dst + widthBlocks * (gSwizzleBlockRow[piece] << 11) + (gSwizzleBlockCol[piece] << 5),
+                               widthBlocks);
         }
     }
 }
-
-void Tex_Swizzle8Kernel(u8 *src, u8 *dst, s32 widthBlocks);
-
-extern s32 gSwizzleBlockCol[32];
-
-extern s32 gSwizzleBlockRow[32];
-
-extern s32 gSwizzle4BlockOrder[32];
-
-extern s32 gSwizzle8BlockOrder[32];
-
-extern s32 *gTexSwizzle4Tbls[4];
 
 #pragma rodata on
 #pragma rodata off

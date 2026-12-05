@@ -8,8 +8,6 @@ void *memcpy(void *, const void *, int);
 
 int mcsls_critical_error();
 
-void CngNet_MSG_Write(CNGMSG *m, u8 *src, int n);
-
 // src: MH1 0x0022C760
 void CngNet_MSG_Write(CNGMSG *m, u8 *src, int n) {
     int wr = m->wr;

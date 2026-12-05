@@ -25,6 +25,8 @@ extern s32 D_0023BB58;
 extern s32 D_0023BB5C;
 s32 sceVibSetActParam(s32 socket, s32 n, u8 *mode, s32 len, u8 *data);
 
+extern VibStep *D_00217220[9];  /* the patterns */
+
 void func_001B8D90(void) {
     memset(&D_002F87D0, 0, sizeof(Vibration));
 }
@@ -106,8 +108,6 @@ void func_001B8D00(Task *t) {
         break;
     }
 }
-
-extern VibStep *D_00217220[9];  /* the patterns */
 
 /* Start vibration pattern n (when vibration is on and the pad has a motor). */
 void func_001B8E00(s32 port, s32 n) {

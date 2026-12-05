@@ -852,6 +852,34 @@ void init_entid_tab(void) {
     }
 }
 
+// src: MH1 0x00243400 (set_entid_tab)
+int set_entid_tab(int a, int b, int c, int rt) {
+    ENTID *e = entid_tab;
+    int free = -1;
+    int i;
+
+    for (i = 0; i < 128; i++, e++) {
+        if (e->cnt == 0) {
+            if (free == -1) {
+                free = i;
+            }
+        } else if (e->a == a && e->b == b && e->c == c) {
+            e->cnt++;
+            return i;
+        }
+    }
+    if (free == -1) {
+        return -1;
+    }
+    e = &entid_tab[free];
+    e->cnt = 1;
+    e->a = a;
+    e->b = b;
+    e->c = c;
+    e->rtime = rt;
+    return free;
+}
+
 // src: MH1 0x002431D0
 void init_temp(void) {
     init_node_tab();

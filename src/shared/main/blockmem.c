@@ -30,12 +30,16 @@ typedef struct {
 void func_001A5030(void *dst, s32 value, u32 size);
 void Heap_Move(u32 dst, u32 src, u32 size);
 u32 plmemGetFreeSpace(BlockMem *mem);
-s32 Heap_NewRecord(BlockMem *mem);
 void Heap_Link(BlockMem *mem, s32 i);
 void Heap_Unlink(BlockMem *mem, s32 i);
-s32 plmemRegister(BlockMem *mem, u32 size);
 s32 plmemRegisterAlign(BlockMem *mem, u32 size, s32 align);
 u32 Heap_Compact(BlockMem *mem);
+
+/* The game's block memory */
+extern BlockMem sysmemmgr;
+
+extern MemBlock D_00282290[0x1000];
+void flInitPhaseStarted(void);
 
 // src: MH1 0x0018D940
 void plmemInit(BlockMem *mem, MemBlock *blocks, s32 count, u32 base, u32 size, s32 align, s32 upwards) {
@@ -143,43 +147,30 @@ void flpad_ram_clear(u32 *dst, s32 size) {
     }
 }
 
-/* The game's block memory */
-extern BlockMem sysmemmgr;
-extern MemBlock D_00282290[0x1000];
-
-void flInitPhaseStarted(void);
-
-/* likely: mflInit (high; automodellista exact; initialises the one block memory) */
-void func_001A02C0(u32 base, u32 size, s32 align) {
+void mflInit(u32 base, u32 size, s32 align) {
     plmemInit(&sysmemmgr, D_00282290, 0x1000, base, size, align, 1);
 }
 
-/* likely: mflRegisterS (medium; automodellista neighbour; calls Heap_Alloc (first gap)) */
-s32 func_001A02F0(u32 size) {
+s32 mflRegisterS(u32 size) {
     return Heap_Alloc(&sysmemmgr, size);
 }
 
-/* likely: mflRegister (medium; automodellista neighbour; calls plmemRegister) */
-s32 func_001A0300(u32 size) {
+s32 mflRegister(u32 size) {
     return plmemRegister(&sysmemmgr, size);
 }
 
-/* likely: mflTemporaryUse (high; calls only plmemTemporaryUse; automodellista neighbour) */
-u32 func_001A0310(u32 size) {
+u32 mflTemporaryUse(u32 size) {
     return plmemTemporaryUse(&sysmemmgr, size);
 }
 
-/* likely: mflRetrieve (high; calls only plmemRetrieve; automodellista neighbour) */
-u32 func_001A0320(s32 handle) {
+u32 mflRetrieve(s32 handle) {
     return plmemRetrieve(&sysmemmgr, handle);
 }
 
-/* likely: mflRelease (high; calls only plmemRelease; automodellista and MH1 neighbour) */
-s32 func_001A0330(s32 handle) {
+s32 mflRelease(s32 handle) {
     return plmemRelease(&sysmemmgr, handle);
 }
 
-/* likely: mflCompact (high; automodellista exact) */
-u32 func_001A0340(void) {
+u32 mflCompact(void) {
     return Heap_Compact(&sysmemmgr);
 }

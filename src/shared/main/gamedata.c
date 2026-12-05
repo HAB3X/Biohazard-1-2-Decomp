@@ -1,12 +1,88 @@
-/* The game's object pools: cleared for each game. Names are what they hold so far. */
+/* The game's object pools, cleared for each game: model blocks, materials, the packet groups and memory
+   handles in use and the motion sets; loading a model's materials and parts, and freeing models. */
 #include "common.h"
 #include "game.h"
 #include "options.h"
+#include "model.h"
+#include "motion.h"
 
 void *memset(void *dst, s32 c, u32 n);
 
-extern s32 D_0053AA10[0x2BC];
-extern s32 D_0053A910[0x40];
+extern s32 D_0053AA10[0x2BC];   /* packet groups in use (-1: free) */
+extern s32 D_0053A910[0x40];    /* memory handles in use (-1: free) */
+
+extern u8 D_004BBA40[0x1F44];
+extern u8 D_004B9AF0[0x1F44];
+extern u8 D_004B7BA0[0x1F44];
+extern u8 D_004A8180[8][0x1F44];
+extern u8 D_004948D0[10][0x1F44];
+extern u8 D_0048FDB0[6][0xC84];
+extern u8 D_0048E620[6][0x3EC];
+extern u8 D_0048C030[0x3E];
+
+/* 0x480 blocks of 0x190 bytes, handed out from a stack of pointers. */
+extern u8 D_004CA110[0x480][0x190];
+
+extern u8 *D_004BEEF0[];        /* the stack's end (it grows down) */
+extern u8 **D_0023BE20;         /* top */
+extern s16 D_0023BE24;          /* free */
+extern u8 D_004BDA90[0x258];
+extern u8 D_0048AC10[0x1254];
+s32 func_001A8AD0(s32 id, s32 flag);
+void func_005BB110(s32 a, s32 b);
+void group_table_free_all(void);
+void func_001CFC50(void);
+void func_001B0990(void);
+void func_001B0A10(void);
+void func_001B1180(void);
+void func_001B1DF0(void);
+void func_005BA2B0(void);
+void func_00548CD0(void);
+void flSndAllStop(void);
+void func_001AD470(void);
+void func_003419C0(void);
+void func_001B9240(void);
+void func_001B9E90(void);
+void func_00347950(void);
+void func_001B2CC0(void);
+void func_001BA870(void);
+extern s16 D_0048B9BC[];
+extern s16 D_0048B9BE[];
+extern u8 D_0048B9C0[];
+extern u8 D_0048A810[0x400];
+extern s32 D_004BDCF0[0x480];   /* blocks that aren't the pool's */
+s32 func_0018BF70(u32 n);
+s32 flReleaseInitMotionSetHandle(s32 handle);
+void func_001B19F0(void);
+s32 flReleaseMotionSetHandle(s32 handle);
+extern MotionRange D_00216910[];
+s32 plAMOGetMaterialNum(void *p);
+void *tlv_entryA_payload_ptr(void *p, u32 n);
+void *plAMOGetTextureData(void *p, u32 n);
+s32 func_001D0460(s32 n);
+s32 rescache_lookup_current(s32 id);
+s32 rescache_lookup_by_index_array(s16 *tex, s32 n);
+extern u32 D_00218E30[];        /* packet layouts, by mode */
+s32 plAMOGetModelNum(void *p);
+s32 plAMOGetMaterialListNum(void *p, u32 n);
+s32 plAMOGetMaterialList(void *p, u32 n, s32 *out);
+s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n);
+s32 resource_entry_lookup_typed(void *out, void *p, u32 n);
+s32 ModelFile_GetPartList(s16 *out, void *p, u32 n);
+s32 func_00189790(void *mesh, u32 layout);
+void handle_table700_add(s32 group);
+void func_001D5B40(u32 *b, ModelPart *part);
+s32 flGetFrame(u32 *mark);
+void flReleaseFrame(u32 *mark);
+void flSetRenderState(s32 cmd, u32 arg);
+extern s32 D_0023A0D0[2];
+extern s32 D_0023A0D8[2];
+extern s32 D_0023A0E0[2];
+extern s32 D_0023A0E8[2];
+extern s32 D_0023A0F0[2];
+extern u32 D_00218EC0[];
+extern u32 D_00218EF0[];
+extern u32 D_00218F10[];
 
 void func_001B0090(void) {
     s32 *p = D_0053AA10;
@@ -42,15 +118,6 @@ void func_001B11E0(void *p) {
     memset(p, 0, 0x3EC);
 }
 
-extern u8 D_004BBA40[0x1F44];
-extern u8 D_004B9AF0[0x1F44];
-extern u8 D_004B7BA0[0x1F44];
-extern u8 D_004A8180[8][0x1F44];
-extern u8 D_004948D0[10][0x1F44];
-extern u8 D_0048FDB0[6][0xC84];
-extern u8 D_0048E620[6][0x3EC];
-extern u8 D_0048C030[0x3E];
-
 void func_001B11F0(void) {
     s32 i;
 
@@ -73,12 +140,6 @@ void func_001B11F0(void) {
         D_0048C030[i] = 0xFF;
     }
 }
-
-/* 0x480 blocks of 0x190 bytes, handed out from a stack of pointers. */
-extern u8 D_004CA110[0x480][0x190];
-extern u8 *D_004BEEF0[];        /* the stack's end (it grows down) */
-extern u8 **D_0023BE20;         /* top */
-extern s16 D_0023BE24;          /* free */
 
 void func_001B0230(void) {
     u8 *p;
@@ -108,8 +169,6 @@ u8 *func_001B0330(void) {
     return p;
 }
 
-extern u8 D_004BDA90[0x258];
-
 void func_001B02B0(void) {
     s16 i;
 
@@ -133,30 +192,9 @@ u16 slot_alloc_bitmap600(void) {
     return 0;
 }
 
-extern u8 D_0048AC10[0x1254];
-
-s32 func_001A8AD0(s32 id, s32 flag);
-void func_005BB110(s32 a, s32 b);
-void group_table_free_all(void);
-void func_001CFC50(void);
-void func_001B0990(void);
-void func_001B0A10(void);
-void func_001B1180(void);
-void func_001B1DF0(void);
-void func_005BA2B0(void);
-void func_00548CD0(void);
-void func_001AC210(void);
-void func_001AD470(void);
-void func_003419C0(void);
-void func_001B9240(void);
-void func_001B9E90(void);
-void func_00347950(void);
-void func_001B2CC0(void);
-void func_001BA870(void);
-
 /* Resets the sound, options, textures, fades and the rest of the shell's own state. */
 void func_001AE560(void) {
-    func_001AC210();
+    flSndAllStop();
     func_001AD470();
     func_003419C0();
     func_001CFC50();
@@ -211,11 +249,6 @@ void func_001AE7F0(void) {
 void func_001CF590(void) {
 }
 
-extern s16 D_0048B9BC[];
-extern s16 D_0048B9BE[];
-extern u8 D_0048B9C0[];
-extern u8 D_0048A810[0x400];
-
 void func_001B1DE0(void) {
     D_0048B9BC[0] = 0;
     D_0048B9BE[0] = 0;
@@ -224,15 +257,6 @@ void func_001B1DE0(void) {
 }
 
 /* Freeing a model. */
-#include "model.h"
-
-extern s32 D_0053AA10[0x2BC];   /* packet groups in use (-1: free) */
-extern s32 D_0053A910[0x40];    /* memory handles in use (-1: free) */
-extern s32 D_004BDCF0[0x480];   /* blocks that aren't the pool's */
-
-s32 func_0018BF70(u32 n);
-s32 flReleaseInitMotionSetHandle(s32 handle);
-void func_001B19F0(void);
 
 /* Frees every packet group in use, then resets the other tables (func_001B02B0, func_001B0230, func_001B19F0). */
 void func_001B0990(void) {
@@ -370,7 +394,6 @@ void func_001B0B30(Slot1468 *m) {
     m->nids = 0;
 }
 
-
 void func_001B1BF0(u8 *buf) {
     GameWork *w = &D_0029B140;
     s32 i;
@@ -388,9 +411,6 @@ void func_001B1BF0(u8 *buf) {
     }
 }
 
-s32 func_0018BF70(u32 n);
-s32 flReleaseInitMotionSetHandle(s32 handle);
-
 void func_001B0450(Slot1468 *m) {
     s32 i;
     s32 g;
@@ -401,11 +421,11 @@ void func_001B0450(Slot1468 *m) {
     }
     for (i = 0; i < m->nparts; i++) {
         off = i * 0x98;
-        g = *(s32 *)(m->buf + off);
+        g = ((ModelPart *)(m->buf + off))->group;
         if (g != -1 && g != 0) {
             func_0018BF70(g);
-            func_001B0120(*(s32 *)(m->buf + off));
-            *(s32 *)(m->buf + off) = 0;
+            func_001B0120(((ModelPart *)(m->buf + off))->group);
+            ((ModelPart *)(m->buf + off))->group = 0;
         }
     }
     func_001B0B30(m);
@@ -430,11 +450,11 @@ void func_001B08C0(Slot1468 *m) {
     }
     for (i = 0; i < m->nparts; i++) {
         off = i * 0x98;
-        g = *(s32 *)(m->buf + off);
+        g = ((ModelPart *)(m->buf + off))->group;
         if (g != -1 && g != 0) {
             func_0018BF70(g);
-            func_001B0120(*(s32 *)(m->buf + off));
-            *(s32 *)(m->buf + off) = 0;
+            func_001B0120(((ModelPart *)(m->buf + off))->group);
+            ((ModelPart *)(m->buf + off))->group = 0;
         }
     }
     func_001B0B30(m);
@@ -452,9 +472,6 @@ void func_001B1320(s8 *held) {
 }
 
 /* Motion sets: per character D_004A8180[8], the player's D_004B9AF0 and the shared D_004B7BA0. */
-#include "motion.h"
-
-s32 flReleaseMotionSetHandle(s32 handle);
 
 /* Frees anims first..first+n-1. */
 void func_001B0BE0(u16 *anims, s32 first, s32 n) {
@@ -468,20 +485,18 @@ void func_001B0BE0(u16 *anims, s32 first, s32 n) {
     }
 }
 
-/* A motion set (0x1F44 bytes), let go: its 2000 anims freed and its table cleared. */
-void func_001B0C60(u8 *set) {
-    func_001B0BE0((u16 *)(set + 4), 0, 2000);
-    memset(set + 0xFA4, 0, 0xFA0);
-    set[1] = 0;
-    set[0] = 0;
+/* A motion set, let go: its 2000 anims freed and its table cleared. */
+void func_001B0C60(MotionSet *set) {
+    func_001B0BE0(set->anims, 0, 2000);
+    memset(set->index, 0, sizeof(set->index));
+    set->per = 0;
+    set->count = 0;
 }
 
 // src: PAL-SERVER 0x001AA580 GUESS (confidence: high)
 void zero_init_block_0x640(u16 *anims) {
     func_001B0BE0(anims, 0, 0x640);
 }
-
-extern MotionRange D_00216910[];
 
 void func_001B0CC0(MotionSet *set, u8 mode) {
     memset(&set->index[D_00216910[mode].index], 0, D_00216910[mode].nindex * 2);
@@ -512,13 +527,6 @@ void func_001B0EC0(void) {
     func_001B0D50(1);
     func_001B0D50(2);
 }
-
-s32 plAMOGetMaterialNum(void *p);
-void *tlv_entryA_payload_ptr(void *p, u32 n);
-void *plAMOGetTextureData(void *p, u32 n);
-s32 func_001D0460(s32 n);
-s32 rescache_lookup_current(s32 id);
-s32 rescache_lookup_by_index_array(s16 *tex, s32 n);
 
 /* The model's materials, each given a material id; their textures by the model's own texture list
    (tex) or by number from the texture base (D_0023A0C4), else texture 0xFF0. */
@@ -586,22 +594,7 @@ void load_character_stat_table(Slot1468 *m, void *model, s16 *tex) {
     }
 }
 
-extern u32 D_00218E30[];        /* packet layouts, by mode */
-s32 plAMOGetModelNum(void *p);
-s32 plAMOGetMaterialListNum(void *p, u32 n);
-s32 plAMOGetMaterialList(void *p, u32 n, s32 *out);
-s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n);
-s32 resource_entry_lookup_typed(void *out, void *p, u32 n);
-s32 ModelFile_GetPartList(s16 *out, void *p, u32 n);
-s32 func_00189790(void *mesh, u32 layout);
-void handle_table700_add(s32 group);
-void func_001D5B40(u32 *b, ModelPart *part);
-s32 flGetFrame(u32 *mark);
-void flReleaseFrame(u32 *mark);
-void flSetRenderState(s32 cmd, u32 arg);
-
 /* The model's parts: their materials (state commands 0x3A on), lighting blocks and packets. */
-void load_room_object_table(Slot1468 *m, void *model, u8 mode);
 // src: PAL-SERVER 0x001D1960 GUESS (confidence: high)
 void load_room_object_table(Slot1468 *m, void *model, u8 mode) {
     u32 mark[2];
@@ -620,7 +613,7 @@ void load_room_object_table(Slot1468 *m, void *model, u8 mode) {
         plAMOGetMaterialList(model, i, ((ModelPart *)(m->buf + off))->mats);
         for (j = 0; j < ((ModelPart *)(off + (s32)m->buf))->nmats; j++) {
             flSetRenderState((j + 0x3A) & 0xFF,
-                          (u32)((u8 *)D_004BEEF0 + m->ids[((ModelPart *)(off + (s32)m->buf))->mats[j]] * 0x4C));
+                             (u32)((u8 *)D_004BEEF0 + m->ids[((ModelPart *)(off + (s32)m->buf))->mats[j]] * 0x4C));
         }
         if (plAMOGetModelAttribute(light, model, i) >= 0) {
             func_001D5B40(light, (ModelPart *)(m->buf + off));
@@ -643,15 +636,6 @@ void load_room_object_table(Slot1468 *m, void *model, u8 mode) {
         flReleaseFrame(mark);
     }
 }
-
-extern s32 D_0023A0D0[2];
-extern s32 D_0023A0D8[2];
-extern s32 D_0023A0E0[2];
-extern s32 D_0023A0E8[2];
-extern s32 D_0023A0F0[2];
-extern u32 D_00218EC0[];
-extern u32 D_00218EF0[];
-extern u32 D_00218F10[];
 
 /* A part's render block (a mesh's 0x48 bytes, plAMOGetModelAttribute) as drawing state commands. */
 void func_001D5B40(u32 *b, ModelPart *part) {

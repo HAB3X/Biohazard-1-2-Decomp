@@ -40,6 +40,9 @@ s32 sceWrite(s32 fd, const void *buf, s32 size);
 #define IO_CREATE 0x200
 #define IO_TRUNCATE 0x400
 
+extern char gCdromPrefix[8];
+extern char gCdromSuffix[16];
+
 /*
  * Creates or truncates cdrom0:NAME;1 (NAME upper-cased) and writes size
  * bytes of buf to it. Returns 1, or 0 when the file cannot be opened.
@@ -69,10 +72,6 @@ s32 File_Write(const char *name, const void *buf, s32 size) {
 }
 
 #pragma rodata on
-
-extern char gCdromPrefix[8];
-
-extern char gCdromSuffix[16];
 
 #pragma explicit_zero_data on
 #pragma explicit_zero_data reset

@@ -10,8 +10,6 @@ int CCnNetMsg_CnWriteU16();
 
 void mcsls_set_error(int a, int b, int c);
 
-void mcsls_syssend_command_drop2(int a, int b);
-
 // src: MH1 0x00232A90
 void mcsls_syssend_command_drop2(int a, int b) {
     CCnNetMsg_CnWriteU16(&app_recv_que, 0xF003);

@@ -9,6 +9,7 @@
 #include "mh2/anim_curve.h"
 #pragma optimization_level 4
 
+/* clang-format off */
 /* The value at time on the line through (prevTime, prevValue) and (nextTime, nextValue). */
 // src: MH2 0x002EC170
 // src: MH1 0x001710E0
@@ -109,3 +110,4 @@ asm f32 Anim_CubicKeys(f32 time, f32 prevValue, f32 prevTime, f32 prevOutSlope, 
     jr ra
     nop
 }
+/* clang-format on */

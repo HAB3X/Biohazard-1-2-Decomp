@@ -13,10 +13,6 @@ int SignalSema();
 
 s16 Ave_SifCallRpc();
 
-int Ave_SifCallRpcSemaWait();
-
-int Ave_SifCallRpcSemaSignal();
-
 #define W16(o) (*(s16 *)(SifRpcWork + (o)))
 
 s16 Ave_SifCallRpc(int cmd, int ssize, int rsize);

@@ -9,6 +9,16 @@ u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
 
 void func_00189618(u128 *src, u128 *dst, s32 n);   /* copy n quadwords (assembly) */
 
+extern u32 D_00216460[];    /* sprite packet: tags, PRIM, RGBAQ, XYZ2 x2 */
+extern u64 D_00213520[];    /* full-screen packet */
+extern s32 flHeight;
+extern s32 flWidth;
+extern u32 D_00216410[];    /* textured sprite packet: tags, PRIM, RGBAQ, UV, XYZ2, UV, XYZ2 */
+extern u32 D_00216510[]; /* textured triangle packet: tags, PRIM, RGBAQ, (UV, XYZ2) x3 */
+extern s32 D_00282154[]; /* the screen's x offset */
+extern s32 D_00282158[]; /* and y */
+extern f32 gSysZMax[]; /* (an array: read absolutely) */
+
 /* Queue a GS packet (DMA tag, VIF codes, GIF data) built in place: copied to the frame's packet buffer
    and sent through VIF1 DIRECT. */
 // src: MH1 0x00175120
@@ -57,8 +67,6 @@ u32 func_001982C0(u32 c, s32 alphaOnly) {
     return b[2] | ((b[1] << 8) | ((b[3] << 24) | (b[0] << 16)));
 }
 
-extern u32 D_00216460[];    /* sprite packet: tags, PRIM, RGBAQ, XYZ2 x2 */
-
 #ifdef NON_MATCHING   /* register allocation, one instruction more */
 /* Draw a rectangle given in 640x448 screen coordinates. */
 s32 net_flps0004(Rect2D *r) {
@@ -91,18 +99,15 @@ s32 net_flps0004(Rect2D *r) {
     y1 += oy;
     func_00189618((u128 *)D_00216460, (u128 *)PS2_SPR(0x70000000), 3);
     c = func_001982C0(r->color, 1);
-    *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
-                                   ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) | ((u64)1 << 32);
+    *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
+                                   ((u64)((c >> 24) & 0xFF) << 24)) |
+                                  ((u64)1 << 32);
     *(u64 *)PS2_SPR(0x70000030) = ((u64)(u32)flPs2State.zMax << 32) | ((s64)x0 | ((s64)y0 << 16));
     *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)flPs2State.zMax << 32) | ((s64)x1 | ((s64)y1 << 16));
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 #endif
-
-extern u64 D_00213520[];    /* full-screen packet */
-extern s32 flHeight;
-extern s32 flWidth;
 
 /* Clear the screen to a colour: mode 0 with Z test, 1 without. */
 s32 func_001A0170(u8 mode, u32 c) {
@@ -116,8 +121,8 @@ s32 func_001A0170(u8 mode, u32 c) {
     default:
         return 0;
     }
-    D_00213520[8] = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16)) |
-                    ((u64)1 << 32);
+    D_00213520[8] =
+        ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16)) | ((u64)1 << 32);
     D_00213520[10] = (flPs2State.offsetX << 4) | ((u64)(flPs2State.offsetY << 4) << 16);
     D_00213520[12] = ((flPs2State.offsetX + flWidth) << 4) | ((u64)((flPs2State.offsetY + flHeight) << 4) << 16);
     D_00213520[14] = flPs2State.test[0];
@@ -126,9 +131,7 @@ s32 func_001A0170(u8 mode, u32 c) {
 }
 
 /* A textured rectangle (the current texture) in 640x448 screen coordinates. */
-extern u32 D_00216410[];    /* textured sprite packet: tags, PRIM, RGBAQ, UV, XYZ2, UV, XYZ2 */
-
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 s32 func_001AAB10(Sprite2D *s) {
     s32 ox;
@@ -157,7 +160,8 @@ s32 func_001AAB10(Sprite2D *s) {
         func_00189618((u128 *)D_00216410, (u128 *)PS2_SPR(0x70000000), 3);
         c = func_001982C0(s->color, 0);
         *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
-                                       ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) | ((u64)1 << 32);
+                                       ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) |
+                                      ((u64)1 << 32);
         *(u64 *)PS2_SPR(0x70000030) = (s64)(s->u0 * 16 + 8) | ((s64)(s->v0 * 16 + 8) << 16);
         *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)flPs2State.zMax << 32) | ((s64)x | ((s64)y << 16));
         *(u64 *)PS2_SPR(0x70000040) = (s64)(s->u1 * 16 + 8) | ((s64)(s->v1 * 16 + 8) << 16);
@@ -169,9 +173,7 @@ s32 func_001AAB10(Sprite2D *s) {
 #endif
 
 /* A textured triangle (the current texture) in 640x448 screen coordinates. */
-extern u32 D_00216510[];    /* textured triangle packet: tags, PRIM, RGBAQ, (UV, XYZ2) x3 */
-
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 s32 func_001AB4F0(Tri2D *t) {
     s32 ox;
@@ -206,8 +208,9 @@ s32 func_001AB4F0(Tri2D *t) {
     y2 += oy;
     func_00189618((u128 *)D_00216510, (u128 *)PS2_SPR(0x70000000), 3);
     c = func_001982C0(t->color, 0);
-    *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
-                                   ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) | ((u64)1 << 32);
+    *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
+                                   ((u64)((c >> 24) & 0xFF) << 24)) |
+                                  ((u64)1 << 32);
     *(u64 *)PS2_SPR(0x70000030) = (s64)(t->u0 * 16 + 8) | ((s64)(t->v0 * 16 + 8) << 16);
     *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)flPs2State.zMax << 32) | ((s64)x0 | ((s64)y0 << 16));
     *(u64 *)PS2_SPR(0x70000040) = (s64)(t->u1 * 16 + 8) | ((s64)(t->v1 * 16 + 8) << 16);
@@ -218,10 +221,6 @@ s32 func_001AB4F0(Tri2D *t) {
     return 1;
 }
 #endif
-
-extern s32 D_00282154[];        /* the screen's x offset */
-extern s32 D_00282158[];        /* and y */
-extern f32 gSysZMax[];          /* (an array: read absolutely) */
 
 /* Whether (x, y, z) is on the 4096x4096 drawing area (after the screen offset) and in depth. */
 s32 func_00193860(f32 x, f32 y, f32 z) {

@@ -74,6 +74,23 @@ void func_00596240(u8 *s, s32 *wide, s32 *single) {
 extern u8 D_0068C704[], D_0068C740[];
 void func_00599930(void *, void *);
 
+void func_00596240(u8 *, s32 *, s32 *);
+s32 func_001B5ED0(s32);
+
+s32 func_005962B0(u8 *s, s32 width) {
+    s32 wide = 0;
+    s32 single = 0;
+    s32 half;
+
+    func_00596240(s, &wide, &single);
+    if (func_001B5ED0(0) != 0) {
+        half = width / 2;
+    } else {
+        half = (width * 2) / 3;
+    }
+    return (s16)((0x280 - width * wide - single * half) / 2);
+}
+
 void func_00596CA0(void) {
     memset(net_common_w, 0, 0x15C);
     func_00599930(D_0068C704, D_0068C740);

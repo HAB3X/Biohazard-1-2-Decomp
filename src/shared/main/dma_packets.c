@@ -11,6 +11,9 @@
 #include "mh2/dma.h"
 #pragma optimization_level 4
 
+u128 *DmaTag_End(u128 *tag, s32 qwc, s32 irq, s32 unused);
+u128 *Vif_DirectHL(u128 *pos, s32 qwc);
+
 /*
  * Writes a REF tag at tag: qwc quadwords are sent from addr, then the chain
  * goes on after the tag. An addr in scratchpad memory (top nibble 7) gets
@@ -59,10 +62,6 @@ u128 *DmaTag_RefE(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
     }
     return tag + 1;
 }
-
-u128 *DmaTag_End(u128 *tag, s32 qwc, s32 irq, s32 unused);
-
-u128 *Vif_DirectHL(u128 *pos, s32 qwc);
 
 /* An END tag (qwc 3) and a GIF packet whose one A+D write is 0 to GS_REG_TEXFLUSH.
  * The tags are written through the u64 view (`(u128 *)p`, which orders the

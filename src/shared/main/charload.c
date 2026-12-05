@@ -11,6 +11,104 @@ void func_001D1010(u32 arg, s32 id);
 s32 func_001D1310(u32 arg, s32 id, Slot1468 *m, u32 flags);
 u8 *record_pool_reserve(s32 count, s32 owner);
 
+extern u8 D_003BB520[][0x824];      /* per character: what they hold (byte 0: loaded) */
+extern Slot1468 D_0047F4D0[];
+
+typedef struct {
+    u8 unk0[0xC];
+    s32 unkC;
+    u8 unk10[4];
+} Unk3559A0;
+
+extern Unk3559A0 D_003559A0[];
+extern s32 D_0023A0C4;
+void load_character_stat_table(Slot1468 *m, void *model, s16 *tex);
+void func_001B1D30(Slot1468 *m);
+void load_room_object_table(Slot1468 *m, void *model, u8 mode);
+void model_load_dispatch_by_id(s32 id, Slot1468 *m, void *motion);
+char *func_001D0960(s32 id, u32 arg, s32 mode, s32 high);
+char *strcpy(char *dst, const char *src);
+char *strcat(char *dst, const char *src);
+u32 strlen(const char *s);
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+extern u8 *D_0023BC7C;      /* the load buffer */
+extern char D_00238098[];   /* ".AMO" */
+extern char D_002380A0[];   /* ".AHI" */
+
+/* The room's effects model (ef%02d, textures 0x2000) and its effect table (efdata%02d.bin). */
+typedef struct {
+    u8 unk0[0x18];
+    Slot1468 *model;    /* 0x18 */
+    u8 *unk1C;          /* 0x1C: -> unk460 */
+    s32 unk20;
+    s32 unk24;
+    u8 unk28[0x60 - 0x28];
+    u8 data[0x400];     /* 0x60 */
+    u8 unk460[4];
+} EffectData;
+
+extern EffectData D_00363950;
+extern Slot1468 D_00389750;
+extern Slot1468 D_0039A3D0;
+extern char D_002382D0[];   /* "ef%02d" */
+extern char D_002382E0[];   /* "data\\rom\\etc\\efdata%02d.bin" */
+extern char D_00238300[];   /* "efdata%02d.bin" */
+extern char D_00238218[];   /* "objS%02d" */
+extern u8 *D_003065DC;
+void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flags);
+s32 sprintf(char *dst, const char *fmt, ...);
+void *memset(void *p, s32 c, u32 n);
+void *memcpy(void *dst, const void *src, u32 n);
+void func_001D3D30(u8 room);
+extern u8 D_0023BE2C;           /* the room texture buffer in use (0/1) */
+extern Slot1468 D_004700F0;     /* (Room + 0x60) */
+extern u8 D_00470090[];         /* Room */
+extern Slot1468 D_0038E774;
+void func_001A97A0(u8 room, u8 a, u8 b);
+
+/* The room's effects (e%03d%02d%02d.bin): {n1, n1 * 8 bytes} {n2, n2 * 12} {n3, n3 * 0x30} and
+   the rest for func_0055FB60; the object model (D_0038E774) draws them. */
+typedef struct {
+    u8 unk0[0x18];
+    Slot1468 *model;    /* 0x18 */
+    u8 unk1C[4];
+    s32 n1;             /* 0x20 */
+    s32 n3;             /* 0x24 */
+    s32 n2;             /* 0x28 */
+} RoomEffects;
+
+extern RoomEffects D_0036397C;
+extern Slot1468 *D_00363994;    /* (D_0036397C.model) */
+extern u8 D_00363910[];
+extern u8 D_003632F0[];
+extern u8 D_00363310[];
+extern u8 D_0037B9B0[];
+extern char *D_0023A0F8;
+extern char D_00238230[];   /* "%sr%03d\\e%03d%02d%02d.bin" */
+extern char D_00238250[];   /* "e%03d%02d%02d.bin" */
+extern char D_00238270[];   /* "ROOM EFFECT OVER!! (num %d)" */
+extern char D_00238290[];   /* "ROOM EFFECT OVER!! (size %x)" */
+extern char D_002382B0[];   /* "    ARE U OK?" */
+extern char D_002382C0[];   /* "   PUSH START" */
+extern s16 D_0023BB98;          /* debug checks */
+extern u32 D_003064D0[];        /* (pad 1: buttons) */
+s32 func_001A96E0(const char *name, void *buf);
+void func_001AF820(void);
+void func_001AE8E0(s32 a);
+void func_001B26D0(s32 x, s32 y, s32 color, s32 a, const char *fmt, ...);
+void func_001B9140(s32 a);
+void func_0055FB60(void *data, RoomEffects *fx, u8 *out);
+void func_001D3E40(u8 room, u8 a, u8 b);
+extern char D_002380C0[]; /* "%03d%02d%02d.bin" */
+extern char D_002380E0[]; /* "DATA\\ROM\\MODEL\\ST_HIT\\r%03d\\w%s" */
+extern char D_00238100[]; /* "w%s" */
+extern char D_00238110[]; /* "DATA\\ROM\\MODEL\\ST_HIT\\r%03d\\g%s" */
+extern char D_00238130[]; /* "g%s" */
+extern u8 *D_003065FC[]; /* (Options) */
+void func_005E4E00(u8 *walls);
+void func_005E4F30(u8 *ground);
+s32 load_paired_data_files(u8 room, u8 a, u8 b);
+
 /* The render state models are loaded under. */
 // src: PAL-SERVER 0x001CF360 GUESS (confidence: high)
 void set_default_msg_attributes(void) {
@@ -43,15 +141,6 @@ void func_001D5030(DrawObjFull *obj, u8 kind, u8 costume) {
     }
     func_001D1010((costume << 16) | kind, obj->kind * 8 + 0x1000);
 }
-
-extern u8 D_003BB520[][0x824];      /* per character: what they hold (byte 0: loaded) */
-extern Slot1468 D_0047F4D0[];
-typedef struct {
-    u8 unk0[0xC];
-    s32 unkC;
-    u8 unk10[4];
-} Unk3559A0;
-extern Unk3559A0 D_003559A0[];
 
 /* The held item's model (only for characters whose kind has one). */
 // src: PAL-SERVER 0x001CF570 GUESS (confidence: medium)
@@ -119,21 +208,6 @@ void func_001D35E0(DrawObjFull *obj, u8 kind, u8 costume) {
     }
 }
 
-extern s32 D_0023A0C4;
-void load_character_stat_table(Slot1468 *m, void *model, s16 *tex);
-void func_001B1D30(Slot1468 *m);
-void load_room_object_table(Slot1468 *m, void *model, u8 mode);
-void model_load_dispatch_by_id(s32 id, Slot1468 *m, void *motion);
-
-char *func_001D0960(s32 id, u32 arg, s32 mode, s32 high);
-char *strcpy(char *dst, const char *src);
-char *strcat(char *dst, const char *src);
-u32 strlen(const char *s);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-extern u8 *D_0023BC7C;      /* the load buffer */
-extern char D_00238098[];   /* ".AMO" */
-extern char D_002380A0[];   /* ".AHI" */
-
 /* Loads a model by its file name (func_001D0960; id -1: the current texture id base): the .AMO file sets the
    model up (1), the .AHI file its motion (2). The sum of what was loaded. */
 s32 func_001D1310(u32 arg, s32 id, Slot1468 *m, u32 flags) {
@@ -193,34 +267,6 @@ s32 func_001D2720(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex) {
 void func_001D4E00(u8 kind) {
 }
 
-/* The room's effects model (ef%02d, textures 0x2000) and its effect table (efdata%02d.bin). */
-typedef struct {
-    u8 unk0[0x18];
-    Slot1468 *model;    /* 0x18 */
-    u8 *unk1C;          /* 0x1C: -> unk460 */
-    s32 unk20;
-    s32 unk24;
-    u8 unk28[0x60 - 0x28];
-    u8 data[0x400];     /* 0x60 */
-    u8 unk460[4];
-} EffectData;
-
-extern EffectData D_00363950;
-extern Slot1468 D_00389750;
-extern Slot1468 D_0039A3D0;
-extern char D_002382D0[];   /* "ef%02d" */
-extern char D_002382E0[];   /* "data\\rom\\etc\\efdata%02d.bin" */
-extern char D_00238300[];   /* "efdata%02d.bin" */
-extern char D_00238218[];   /* "objS%02d" */
-extern u8 *D_003065DC;
-void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flags);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-s32 sprintf(char *dst, const char *fmt, ...);
-void *memset(void *p, s32 c, u32 n);
-void *memcpy(void *dst, const void *src, u32 n);
-
-void libsnap_send_op04_create_slot(void);
-void func_001D3D30(u8 room);
 // src: PAL-SERVER 0x001D0040 GUESS (confidence: high)
 void libsnap_send_op04_create_slot(void) {
     char name[0x20];
@@ -274,7 +320,6 @@ void queue_stream_request_2a00_if_online(u16 room) {
 }
 
 /* The room's object model (objS%02d, textures 0x2A00). */
-void func_001D3D30(u8 room);
 void func_001D3D30(u8 room) {
     char name[0x100];
     Slot1468 *m;
@@ -299,14 +344,7 @@ void func_001D3D30(u8 room) {
     asset_load_named_or_indexed(name, m, 0x2A00, 0x10003);
 }
 
-
 /* The room's geometry: loose files (textures first, buffered 0/1). */
-extern u8 D_0023BE2C;           /* the room texture buffer in use (0/1) */
-extern Slot1468 D_004700F0;     /* (Room + 0x60) */
-extern u8 D_00470090[];         /* Room */
-extern Slot1468 D_0038E774;
-void func_001A97A0(u8 room, u8 a, u8 b);
-
 void func_001D5110(u8 room, u8 a, u8 b) {
     u8 old;
 
@@ -317,7 +355,6 @@ void func_001D5110(u8 room, u8 a, u8 b) {
     }
 }
 
-void func_001D3C30(u8 room, u8 a, u8 b);
 #pragma push
 #pragma opt_propagation off
 void func_001D3C30(u8 room, u8 a, u8 b) {
@@ -339,41 +376,7 @@ void func_001D3C30(u8 room, u8 a, u8 b) {
 }
 #pragma pop
 
-/* The room's effects (e%03d%02d%02d.bin): {n1, n1 * 8 bytes} {n2, n2 * 12} {n3, n3 * 0x30} and
-   the rest for func_0055FB60; the object model (D_0038E774) draws them. */
-typedef struct {
-    u8 unk0[0x18];
-    Slot1468 *model;    /* 0x18 */
-    u8 unk1C[4];
-    s32 n1;             /* 0x20 */
-    s32 n3;             /* 0x24 */
-    s32 n2;             /* 0x28 */
-} RoomEffects;
-
-extern RoomEffects D_0036397C;
-extern Slot1468 *D_00363994;    /* (D_0036397C.model) */
-extern u8 D_00363910[];
-extern u8 D_003632F0[];
-extern u8 D_00363310[];
-extern u8 D_0037B9B0[];
-extern char *D_0023A0F8;
-extern char D_00238230[];   /* "%sr%03d\\e%03d%02d%02d.bin" */
-extern char D_00238250[];   /* "e%03d%02d%02d.bin" */
-extern char D_00238270[];   /* "ROOM EFFECT OVER!! (num %d)" */
-extern char D_00238290[];   /* "ROOM EFFECT OVER!! (size %x)" */
-extern char D_002382B0[];   /* "    ARE U OK?" */
-extern char D_002382C0[];   /* "   PUSH START" */
-extern s16 D_0023BB98;          /* debug checks */
-extern u32 D_003064D0[];        /* (pad 1: buttons) */
-s32 func_001A96E0(const char *name, void *buf);
-void func_001AF820(void);
-void func_001AE8E0(s32 a);
-void func_001B26D0(s32 x, s32 y, s32 color, s32 a, const char *fmt, ...);
-void func_001B9140(s32 a);
-void func_0055FB60(void *data, RoomEffects *fx, u8 *out);
-
-void func_001D3E40(u8 room, u8 a, u8 b);
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 void func_001D3E40(u8 room, u8 a, u8 b) {
     char name[0x100];
@@ -403,8 +406,7 @@ void func_001D3E40(u8 room, u8 a, u8 b) {
     D_0036397C.n2 = 0;
     memset(name, 0, sizeof(name));
     if (D_00306590.unk17 == 0) {
-        sprintf(name, D_00238230, D_0023A0F8, D_00306590.unk1A, D_00306590.unk1A, D_00306590.unk1C,
-                D_00306590.unk1E);
+        sprintf(name, D_00238230, D_0023A0F8, D_00306590.unk1A, D_00306590.unk1A, D_00306590.unk1C, D_00306590.unk1E);
         size = gfx_decode_image_dispatch(name, p, 1, 0);
     } else {
         sprintf(name, D_00238250, D_00306590.unk1A, D_00306590.unk1C, D_00306590.unk1E);
@@ -445,17 +447,7 @@ void func_001D3E40(u8 room, u8 a, u8 b) {
 #endif
 
 /* The room's hit data (w%03d%02d%02d.bin walls, g... ground); 1 and 2 say which loaded. */
-extern char D_002380C0[];   /* "%03d%02d%02d.bin" */
-extern char D_002380E0[];   /* "DATA\\ROM\\MODEL\\ST_HIT\\r%03d\\w%s" */
-extern char D_00238100[];   /* "w%s" */
-extern char D_00238110[];   /* "DATA\\ROM\\MODEL\\ST_HIT\\r%03d\\g%s" */
-extern char D_00238130[];   /* "g%s" */
-extern u8 *D_003065FC[];          /* (Options) */
-void func_005E4E00(u8 *walls);
-void func_005E4F30(u8 *ground);
-
-s32 load_paired_data_files(u8 room, u8 a, u8 b);
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
+#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
 // src: PAL-SERVER 0x001CD160 GUESS (confidence: high)
 s32 load_paired_data_files(u8 room, u8 a, u8 b) {
     char id[0x100];

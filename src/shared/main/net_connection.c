@@ -18,7 +18,7 @@
 #include "mh2/net_connection.h"
 #pragma optimization_level 4
 
-void * memset(void *p, s32 c, u32 n);
+void *memset(void *p, s32 c, u32 n);
 
 extern s32 gNetHostCacheNext;
 
@@ -30,6 +30,13 @@ typedef struct HostEntry {
 } HostEntry;
 
 extern HostEntry gNetHostCache[8];
+
+typedef s32 (*NetMsgFn)(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *cancelHold, u16 *retries, u16 *retries2,
+                        s8 *err);
+
+extern NetMsgFn gNetMsgHandlers[];
+extern char D_0046A860[33];
+extern NetMsgFn gNetMsgHandlers[4];
 
 /* Empties Net_ResolveHost's cache (gNetHostCache). Returns 0. */
 // src: MH2 0x0030B0C0
@@ -56,12 +63,12 @@ s32 NetDev_CheckLink(void) {
     if (gNetDevCur->type != NET_DEV_ETHERNET) {
         return 0;
     }
-    res = NetIf_PollEvent((s32 *) event);
+    res = NetIf_PollEvent((s32 *)event);
     switch (res) {
     case 0:
         return 0;
     case 1:
-        if ((NetIf_GetEvent(0, (s32 *) status) > 0) && (NetIf_GetState() == 0) && (NetIf_AckEvent(status[0]) == 0)) {
+        if ((NetIf_GetEvent(0, (s32 *)status) > 0) && (NetIf_GetState() == 0) && (NetIf_AckEvent(status[0]) == 0)) {
             gNetDevCur->status = status[0];
             return 0;
         }
@@ -71,13 +78,7 @@ s32 NetDev_CheckLink(void) {
     }
 }
 
-typedef s32 (*NetMsgFn)(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *cancelHold, u16 *retries, u16 *retries2, s8 *err);
-
-extern NetMsgFn gNetMsgHandlers[];
-
 #pragma rodata on
-
-extern char D_0046A860[33];
 
 #pragma rodata off
 
@@ -88,7 +89,8 @@ extern char D_0046A860[33];
  */
 // src: MH2 0x0030B720
 // src: MH1 0x00238110
-s32 NetMsg_Dispatch(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *cancelHold, u16 *retries, u16 *retries2, s8 *err) {
+s32 NetMsg_Dispatch(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *cancelHold, u16 *retries, u16 *retries2,
+                    s8 *err) {
     Net_DebugLog(1, 27, 1, D_0046A860, *timer, *handler, *step, *discStep, *err);
     return gNetMsgHandlers[*handler](handler, step, discStep, timer, cancelHold, retries, retries2, err);
 }
@@ -99,5 +101,3 @@ s32 NetMsg_Dispatch(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *cancel
 #pragma rodata off
 #pragma rodata on
 #pragma rodata off
-
-extern NetMsgFn gNetMsgHandlers[4];

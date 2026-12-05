@@ -25,19 +25,16 @@ typedef struct TEXH {
     s8 resident;                /* 0x35 */
 } TEXH;
 
-typedef struct FLST { u8 _pad00[0x48]; int vram_top; } FLST;
+typedef struct FLST {
+    u8 _pad00[0x48];
+    int vram_top;
+} FLST;
 
 extern FLST flPs2State;
 
 extern VRC flVramControl[0x200];
 
 extern VRC *flVramList;
-
-VRC *flPS2PullVramWork();
-
-int flPS2AddVramList(VRC *, TEXH *);
-
-VRC *flPS2SearchVramSpace(u32, int);
 
 VRC *flPS2PullVramWork();
 

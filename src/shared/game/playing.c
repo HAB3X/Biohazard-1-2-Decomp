@@ -164,7 +164,7 @@ void func_001B9140(s32 a);
 void func_005CE710(s8 state);
 void func_00650050(void);
 void func_001AD470(void);
-void func_001AC210(void);
+void flSndAllStop(void);
 void func_001AEE30(void);
 
 /* State 2: playing (or the map, while unkC4). */
@@ -193,7 +193,7 @@ void func_005CDB90(void) {
     if (func_005CDFB0() != 0) {
         func_005CDAD0();
         func_001AD470();
-        func_001AC210();
+        flSndAllStop();
         func_001AEE30();
         func_005CE710(0xC);
         return;

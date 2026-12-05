@@ -4,12 +4,35 @@
 #include "options.h"
 #include "model.h"
 #include "enemy.h"
+#include "game.h"
 
 void func_001D1750(GameWork *w);
 
 void func_001AE9E0(u32 *mark);
 u32 func_001AE950(u32 size);
 void func_001AEA90(u32 *mark);
+
+void cScriptBase_sm_printf(const char *fmt, ...);     /* debug print, empty */
+extern char D_00231C80[];
+extern char D_00231CA0[];
+u8 *record_pool_reserve(s32 count, s32 owner);
+extern u16 D_0048B9B8[];    /* the player motion set loaded */
+extern s16 D_0048B9BA[];
+extern u16 D_0048B5B0[];    /* per scenario: its player motion set */
+void func_001B0EC0(void);
+void func_001D4CD0(u16 id);
+extern u16 D_0048B7B0[];
+extern u16 D_0048B8B0[];
+extern u16 D_0048B9B0[];
+extern u16 D_0048B9B2[];
+extern u16 D_0048B9BC[];
+extern u16 D_0048B9BE[];
+extern s8 D_0023BD84;
+extern s8 D_0023BD85;
+extern u32 D_006D6150[];
+extern EnemySet D_0071A030[];
+#define BIT(a, n) ((1 << ((n) & 0x1F)) & (a)[(n) >> 5])
+void func_001B1E70(void);
 
 /* Takes the game's work memory (again), with room for count entries. */
 void func_001B1910(s32 count) {
@@ -37,12 +60,11 @@ void func_001B1910(s32 count) {
     D_00306590.unk10[3] = 1;
 }
 
-void cScriptBase_sm_printf(const char *fmt, ...);     /* debug print, empty */
-extern char D_00231C80[];
-extern char D_00231CA0[];
-
 /* A free part buffer of count entries handed out before (to owner). */
-u8 *func_001B1A40(count, owner) s16 count; u8 owner; {
+u8 *func_001B1A40(count, owner)
+s16 count;
+u8 owner;
+{
     GameWork *w = &D_0029B140;
     s32 i;
 
@@ -58,7 +80,6 @@ u8 *func_001B1A40(count, owner) s16 count; u8 owner; {
     return NULL;
 }
 
-u8 *record_pool_reserve(s32 count, s32 owner);
 #ifdef NON_MATCHING   /* registers/scheduling of the stores */
 /* A part buffer of count entries for owner. */
 // src: PAL-SERVER 0x001AB460 GUESS (confidence: medium)
@@ -91,17 +112,10 @@ u8 *record_pool_reserve(s32 count, s32 owner) {
 }
 #endif
 
-extern u16 D_0048B9B8[];    /* the player motion set loaded */
-extern s16 D_0048B9BA[];
-
 void func_001B1D40(void) {
     D_0048B9B8[0] = 0;
     D_0048B9BA[0] = 0;
 }
-
-extern u16 D_0048B5B0[];    /* per scenario: its player motion set */
-void func_001B0EC0(void);
-void func_001D4CD0(u16 id);
 
 /* (empty) */
 void func_001B1D30(Slot1468 *m) {
@@ -124,22 +138,6 @@ void func_001B1D60(void) {
 
 /* The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups:
    the lists before are kept in prev*, and D_0023BD84/5 say the group's table changed. */
-#include "game.h"
-
-extern u16 D_0048B7B0[];
-extern u16 D_0048B8B0[];
-extern u16 D_0048B9B0[];
-extern u16 D_0048B9B2[];
-extern u16 D_0048B9BC[];
-extern u16 D_0048B9BE[];
-extern s8 D_0023BD84;
-extern s8 D_0023BD85;
-extern u32 D_006D6150[];
-extern EnemySet D_0071A030[];
-
-#define BIT(a, n) ((1 << ((n) & 0x1F)) & (a)[(n) >> 5])
-
-void func_001B1E70(void);
 #ifdef NON_MATCHING   /* two unrolled passes in the original */
 void func_001B1E70(void) {
     u16 id = D_00306590.unk1C;
@@ -197,8 +195,7 @@ void func_001B1E70(void) {
             if (found == 0) {
                 D_0048A810.kinds[g][nk++] = e->variant;
             }
-            model = g == 0 ? D_0048AC10.modelA[D_0048AC10.areaA[id]]
-                           : D_0048AC10.modelB[D_0048AC10.areaB[id]];
+            model = g == 0 ? D_0048AC10.modelA[D_0048AC10.areaA[id]] : D_0048AC10.modelB[D_0048AC10.areaB[id]];
             found = 0;
             for (j = 0; j < nm; j++) {
                 if (D_0048A810.models[g][j] == model) {
@@ -219,10 +216,8 @@ void func_001B1E70(void) {
 #endif
 
 /* Whether an enemy set of a group's type is in the same area (by the group's table) as us. */
-s32 func_001B2340(EnemySet *e);
 s32 func_001B2340(EnemySet *e) {
-    if (e->type == D_0048AC10.type[0] &&
-        D_0048AC10.areaA[D_00306590.unk1C] == D_0048AC10.areaA[e->room]) {
+    if (e->type == D_0048AC10.type[0] && D_0048AC10.areaA[D_00306590.unk1C] == D_0048AC10.areaA[e->room]) {
         return 1;
     }
     if (e->type == D_0048AC10.type[1] && D_0048AC10.areaB[D_00306590.unk1C] == D_0048AC10.areaB[e->room]) {

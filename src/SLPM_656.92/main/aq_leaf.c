@@ -5,8 +5,6 @@
 void *memcpy(void *, const void *, int);
 extern u8 D_00306390[];
 
-void func_001C6860(void *dst);
-
 void func_001C6860(void *dst) {
     memcpy(dst, D_00306390, 0x10);
 }

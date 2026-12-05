@@ -7,11 +7,7 @@ extern u8 mcsls_w[];
 
 int CngNet_MSGBOB_ReadU16();
 
-int CCnNetMsgBob_CnReadU16(void *);
-
 int CCnNetMsg_CnReadU8(void *);
-
-int CCnNetMsgBob_CnReadU8(void *);
 
 // src: MH1 0x00230710
 int CCnNetMsgBob_CnReadU16(void *a) {

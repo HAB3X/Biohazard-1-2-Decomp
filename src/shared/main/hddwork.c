@@ -1,4 +1,5 @@
-/* Work area for the boot-time HDD/network setup screens. */
+/* The memory card: the save-data screens (HddWork, one step a frame), their messages in tagged text,
+   and the card job (McJob over libmc2) that checks the card and reads or writes the save. */
 #include "common.h"
 #include "options.h"
 #include "cri.h"
@@ -40,10 +41,81 @@ typedef struct {
 extern HddWork *D_0023BBE0;
 extern s32 D_003065DC[];        /* (Options) work memory */
 
-
-
-
 void *memset(void *dst, s32 c, u32 n);
+
+extern s32 func_001BF610(s32 *pack);
+void func_001BD9D0(u8 *a);
+void func_001C34C0(u8 *a);
+void func_001C3510(u8 *b);
+void func_001C3550(u8 *a, u8 *b);
+void func_001C35D0(u8 *b);
+void func_001C38E0(u8 *w);
+
+extern u8 D_00306658[];
+extern u8 D_002FAD60[];
+extern u8 D_002F88B0[];
+extern s32 D_003063E0[];
+extern s32 D_003063E8[];
+extern s32 D_003063F8[];
+extern u8 D_00306646[];
+s32 McActResult(void);
+void McActMain(void);
+s32 func_001C0FD0(HddWork *w);
+s32 func_001C1400(HddWork *w);
+s32 func_001C1840(HddWork *w);
+s32 func_001C1BF0(HddWork *w);
+s32 func_001C1F00(HddWork *w);
+s32 func_001C25F0(HddWork *w);
+s32 func_001C2BC0(HddWork *w);
+s32 func_001C2EE0(HddWork *w);
+s32 func_001C3020(HddWork *w);
+
+/* Memory card job: one step of the current operation per frame. */
+typedef void (*McStep)(McJob *mc);
+
+extern McStep D_00217570[];
+void MWSFD_GetCcirFx(void);
+void MWSFD_CnvFrmUpHalfARGB8888(void);
+extern s32 ps2_v_counter;
+void McActSave0Set(s32 a, s32 buf, s32 c);
+void McActLoadSet(s32 a, s32 buf);
+void McActNewClr(void);
+void func_001C3150(HddWork *w);
+void func_001C33F0(HddWork *w);
+s32 func_001C37F0(HddWork *w);
+void func_001C3BB0(void);
+void PlComebackCameraRequest(void);
+extern u8 D_002F88D2[];
+s32 sprintf(char *buf, const char *fmt, ...);
+extern char D_00232370[];   /* "%s/%s" */
+extern char D_00232368[];   /* the pattern: "%s", a slash and a star */
+
+/* Save-data screen messages: lines of text, NULL-terminated. */
+extern char **D_00217E40[];
+
+void func_001B4300(s32 size);
+void func_001B4380(u32 color);
+void func_001B43C0(char *s);
+s32 func_001C0340(s32 x, s32 y, char *s, s32 max);
+s32 func_001C0460(s32 x, s32 y, char *s, s32 max);
+void func_001C0720(char *buf, s32 n);
+char *strstr(const char *s, const char *find);
+char *strcpy(char *dst, const char *src);
+char *strcat(char *dst, const char *src);
+s32 func_001B5450(char *s);
+void func_001B4320(s32 x, s32 y);
+void func_001B4340(s32 z);
+void func_001B5FB0(char *s);
+extern u32 D_00218480[];    /* text colours */
+extern char D_00217E20[];   /* "０１２...９" */
+char *strncpy(char *dst, const char *src, u32 n);
+extern McInfo D_00308C28;
+extern McDirEntry D_00308BF0;
+s32 func_001C39A0(u8 *buf);
+void func_001C36A0(u8 *a);
+void func_001C3700(u8 *b);
+void func_001C3720(u8 *b);
+void func_001C3790(u8 *b);
 
 // src: MH1 0x0027FDF0
 void McActInit(s32 layout) {
@@ -143,29 +215,9 @@ void func_001C0940(s32 mode, s32 kind) {
     }
 }
 
-/* Loads a whole file from the disc through ADXF. */
-extern s32 func_001BF610(s32 *pack);
-
-void func_001BD9D0(u8 *a);
-void func_001C34C0(u8 *a);
-void func_001C3510(u8 *b);
-void func_001C3550(u8 *a, u8 *b);
-void func_001C35D0(u8 *b);
-void func_001C38E0(u8 *w);
-
-typedef struct {
-    u8 unk0[0xE8];
-    u8 *work;           /* 0xE8 */
-} HddOwner;
-
-void *memset(void *dst, s32 c, u32 n);
-extern u8 D_00306658[];
-extern u8 D_002FAD60[];
-extern u8 D_002F88B0[];
-
 /* For modes 0 and 1, clears the HDD caches (D_002FAD60, D_002F88B0). */
-void func_001C3860(HddOwner *o) {
-    switch (*(s32 *)((u8 *)o + 0x20)) {
+void func_001C3860(HddWork *w) {
+    switch (w->mode) {
     case 0:
     case 1:
         D_00306658[0] = 0;
@@ -179,9 +231,9 @@ void func_001C3860(HddOwner *o) {
     }
 }
 
-/* Shuts down the owner's work: its two halves (at 8 and 0x108), then the whole. */
-void func_001C3630(HddOwner *o) {
-    u8 *w = o->work;
+/* Shuts down what buf1 holds: its two parts (at 8 and 0x108), then the whole. */
+void func_001C3630(HddWork *hdd) {
+    u8 *w = (u8 *)hdd->buf1;
     u8 *a = w + 8;
     u8 *b = w + 0x108;
 
@@ -193,6 +245,7 @@ void func_001C3630(HddOwner *o) {
     func_001C38E0(w);
 }
 
+/* Loads file name into buf through ADXF, waiting for it, then takes the save's files from it. */
 void func_001C3B00(HddWork *w, s32 buf, char *name) {
     ADXF adxf;
 
@@ -207,23 +260,6 @@ void func_001C3B00(HddWork *w, s32 buf, char *name) {
 }
 
 /* Boot-time save-data screens: one step per frame, returns 0 when finished. */
-extern s32 D_003063E0[];
-extern s32 D_003063E8[];
-extern s32 D_003063F8[];
-extern u8 D_00306646[];
-
-s32 McActResult(void);
-void McActMain(void);
-s32 func_001C0FD0(HddWork *w);
-s32 func_001C1400(HddWork *w);
-s32 func_001C1840(HddWork *w);
-s32 func_001C1BF0(HddWork *w);
-s32 func_001C1F00(HddWork *w);
-s32 func_001C25F0(HddWork *w);
-s32 func_001C2BC0(HddWork *w);
-s32 func_001C2EE0(HddWork *w);
-s32 func_001C3020(HddWork *w);
-
 s32 func_001C0C20(void) {
     HddWork *w = D_0023BBE0;
 
@@ -391,7 +427,6 @@ s32 McActResult(void) {
     return MemcardWork.result;
 }
 
-
 /* Takes the file offsets/sizes from a packed file (count, then {offset, size} pairs) into the
    current layout's files 1-4 and returns the save's size in clusters. */
 s32 func_001BF610(s32 *pack) {
@@ -431,12 +466,6 @@ s32 func_001BF610(s32 *pack) {
     return d->blocks = blocks + 2;
 }
 
-/* Memory card job: one step of the current operation per frame. */
-typedef void (*McStep)(McJob *mc);
-extern McStep D_00217570[];
-void MWSFD_GetCcirFx(void);
-void MWSFD_CnvFrmUpHalfARGB8888(void);
-
 void McActMain(void) {
     MWSFD_GetCcirFx();
     D_00217570[MemcardWork.job](&MemcardWork);
@@ -447,19 +476,6 @@ void McActMain(void) {
 // src: MH1-SYM 0x0027FEC0
 void mc_act_stop(McJob *mc) {
 }
-
-/* Save-data screen, mode 0 (boot): check the memory card in slot 1. */
-extern s32 ps2_v_counter;
-void McActSave0Set(s32 a, s32 buf, s32 c);
-void func_001BE830(s32 a, s32 buf);
-void McActNewClr(void);
-void func_001C3150(HddWork *w);
-void func_001C33F0(HddWork *w);
-s32 func_001C37F0(HddWork *w);
-void func_001C3BB0(void);
-void PlComebackCameraRequest(void);
-
-extern u8 D_002F88D2[];
 
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Save-data screen, mode 6 (from the select screen): load the save from slot 1. */
@@ -490,7 +506,7 @@ s32 func_001C1BF0(HddWork *w) {
             w->error = 1;
             break;
         case 0:
-            func_001BE830(w->unk24, w->buf2);
+            McActLoadSet(w->unk24, w->buf2);
             w->step++;
             w->msg = 0x26;
             McActNewClr();
@@ -565,6 +581,7 @@ s32 func_001C1BF0(HddWork *w) {
 }
 #endif
 
+/* Save-data screen, mode 0 (boot): check the memory card in slot 1. */
 s32 func_001C0FD0(HddWork *w) {
     s32 r;
 
@@ -589,7 +606,7 @@ s32 func_001C0FD0(HddWork *w) {
             w->cursor = 1;
             break;
         case 0:
-            func_001BE830(w->unk24, w->buf2);
+            McActLoadSet(w->unk24, w->buf2);
             w->step = 2;
             w->msg = 3;
             break;
@@ -722,9 +739,6 @@ s32 func_001C0FD0(HddWork *w) {
     return 1;
 }
 
-s32 sprintf(char *buf, const char *fmt, ...);
-extern char D_00232370[];   /* "%s/%s" */
-
 /* Starts job 3: read the save into buf. */
 // src: MH1-SYM 0x00280180
 void McActSave0Set(s32 port, s32 buf, s32 flags) {
@@ -751,7 +765,7 @@ void McActCheckSet(void) {
 }
 
 /* Starts job 2. */
-void func_001BE830(s32 port, s32 buf) {
+void McActLoadSet(s32 port, s32 buf) {
     SaveDesc *d = mc_file_tbl[MemcardWork.layout];
 
     MemcardWork.job = 2;
@@ -790,8 +804,6 @@ void McActFormatSet(s32 port) {
     MemcardWork.sub = 0;
 }
 
-extern char D_00232368[];   /* the pattern: "%s", a slash and a star */
-
 /* Starts job 9: list the directory dir of the card in port into buf. */
 void McActListSet(s32 port, char *dir, s32 buf) {
     MemcardWork.step = 0;
@@ -808,22 +820,9 @@ void McActNewClr(void) {
     MemcardWork.newCards = 0;
 }
 
-/* Save-data screen messages: lines of text, NULL-terminated. */
-extern char **D_00217E40[];
-
 char **func_001C01E0(s32 id) {
     return D_00217E40[id];
 }
-
-void func_001B4300(s32 size);
-void func_001B4380(u32 color);
-void func_001B43C0(char *s);
-s32 func_001C0340(s32 x, s32 y, char *s, s32 max);
-s32 func_001C0460(s32 x, s32 y, char *s, s32 max);
-void func_001C0720(char *buf, s32 n);
-char *strstr(const char *s, const char *find);
-char *strcpy(char *dst, const char *src);
-char *strcat(char *dst, const char *src);
 
 /* Draws the current message. "%s" becomes slot 1, "%a" the save's size in clusters, and "%r"
    ends the line with a "press a button" line after the message. */
@@ -932,13 +931,7 @@ void func_001C33F0(HddWork *w) {
     func_001B43C0(m[5]);
 }
 
-/* Text with <tags>: "<Cn>" sets colour n. */
-s32 func_001B5450(char *s);
-void func_001B4320(s32 x, s32 y);
-void func_001B4340(s32 z);
-void func_001B5FB0(char *s);
-
-/* If s starts with a tag, copies its name to tag and returns what follows it. */
+/* Text with <tags> ("<Cn>" sets colour n). If s starts with a tag, copies its name to tag and returns what follows it. */
 char *func_001C05A0(char *s, char *tag) {
     u8 c;
 
@@ -979,8 +972,6 @@ char *func_001C0600(char *s, char *out) {
     return s;
 }
 
-extern u32 D_00218480[];    /* text colours */
-
 void func_001C06A0(u8 *tag) {
     s32 i;
 
@@ -997,9 +988,6 @@ void func_001C06A0(u8 *tag) {
 }
 
 /* Writes n (0-999) as three full-width digits. */
-extern char D_00217E20[];   /* "０１２...９" */
-char *strncpy(char *dst, const char *src, u32 n);
-
 void func_001C0720(char *buf, s32 n) {
     s32 i;
     s32 div;
@@ -1101,12 +1089,8 @@ s32 func_001C0460(s32 x, s32 y, char *s, s32 max) {
     return 0;
 }
 
-
-extern McInfo D_00308C28;
-extern McDirEntry D_00308BF0;
-
 /* 0 when the last memory card command has finished, -1 while it runs. */
-s32 func_001BDB80(McJob *mc) {
+s32 mc_sync(McJob *mc) {
     return -(sceMc2CheckAsync(&mc->mcCmd, &mc->mcResult) == 0);
 }
 
@@ -1116,7 +1100,7 @@ s32 Card_GetInfo(McJob *mc) {
 
     switch (mc->sub) {
     case 0:
-        if (func_001BDB80(mc) < 0) {
+        if (mc_sync(mc) < 0) {
             break;
         }
         mc->sub++;
@@ -1135,7 +1119,7 @@ s32 Card_GetInfo(McJob *mc) {
         mc->sub++;
         break;
     case 2:
-        if (func_001BDB80(mc) < 0) {
+        if (mc_sync(mc) < 0) {
             break;
         }
         switch ((u16)mc->mcResult) {
@@ -1184,7 +1168,7 @@ s32 Card_GetDirEntry(McJob *mc) {
 
     switch (mc->sub) {
     case 0:
-        if (func_001BDB80(mc) < 0) {
+        if (mc_sync(mc) < 0) {
             break;
         }
         if (sceMc2SearchFileAsync(D_0023BBD8[mc->port], mc->path, &D_00308BF0) < 0) {
@@ -1193,7 +1177,7 @@ s32 Card_GetDirEntry(McJob *mc) {
         mc->sub++;
         break;
     case 1:
-        if (func_001BDB80(mc) < 0) {
+        if (mc_sync(mc) < 0) {
             break;
         }
         mc->sub = 0;
@@ -1217,10 +1201,10 @@ s32 Card_GetDirEntry(McJob *mc) {
 }
 
 /* Reads the save's file into mc->buf: 0 done, 1 error. */
-s32 func_001BDEA0(McJob *mc) {
+s32 mc_read_file(McJob *mc) {
     switch (mc->sub) {
     case 0:
-        if (func_001BDB80(mc) < 0) {
+        if (mc_sync(mc) < 0) {
             break;
         }
         if (sceMc2ReadFileAsync(D_0023BBD8[mc->port], mc->path, (void *)mc->buf, 0, (u32)mc->size) < 0) {
@@ -1229,7 +1213,7 @@ s32 func_001BDEA0(McJob *mc) {
         mc->sub++;
         break;
     case 1:
-        if (func_001BDB80(mc) < 0) {
+        if (mc_sync(mc) < 0) {
             break;
         }
         mc->sub = 0;
@@ -1251,9 +1235,8 @@ void mc_act_return(McJob *mc) {
     }
 }
 
-
 /* Job 3: load the save (with flags 0 only check it's there). */
-void func_001BEB00(McJob *mc) {
+void mc_act_save0(McJob *mc) {
     SaveDesc *d = mc_file_tbl[mc->layout];
 
     switch (mc->step) {
@@ -1303,7 +1286,7 @@ void func_001BEB00(McJob *mc) {
         }
         break;
     case 2:
-        switch (func_001BDEA0(mc)) {
+        switch (mc_read_file(mc)) {
         case 0:
             mc->step = 0;
             if (mc->mcResult == mc->size) {
@@ -1328,12 +1311,6 @@ void func_001BEB00(McJob *mc) {
     }
     mc_act_return(mc);
 }
-
-s32 func_001C39A0(u8 *buf);
-void func_001C36A0(u8 *a);
-void func_001C3700(u8 *b);
-void func_001C3720(u8 *b);
-void func_001C3790(u8 *b);
 
 /* Checks buf2 (func_001C39A0; -1 when it fails), then sets up its part at 8 and its part at 0x108. */
 s32 func_001C37F0(HddWork *w) {

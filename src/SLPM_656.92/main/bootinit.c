@@ -18,11 +18,6 @@ extern char D_00237F70[];   /* ".TEX" */
 extern char D_002472C0[];
 extern char D_002472D0[];
 
-char *func_001D4060(s32 n, s32 kind);
-char *func_001D40D0(s32 n, s32 kind);
-s32 func_001D6FA0(u32 addr);
-s32 func_001D6FC0(u32 addr);
-
 char *func_001D4060(s32 n, s32 kind) {
     sprintf(D_00320A50, D_002472C0, D_0023A0C8[kind], n);
     if (kind == 0) {

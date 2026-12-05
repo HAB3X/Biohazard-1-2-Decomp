@@ -3,13 +3,155 @@
    streams the game keeps for music and sound effects. */
 #include "cri.h"
 #include "sce.h"
-
 #include "options.h"
 #include "game.h"
 #include "object.h"
 
 extern s8 D_00306390[0x10];        /* options as saved */
 extern s8 D_00231B30[0x10];        /* default saved options */
+
+void func_001B6970(void);
+extern s32 D_0028216C[];
+extern s32 D_00282170[];
+s32 SdrSeMasterVol(u16 vol);
+s32 SdrMasterVol(u8 ch, u16 vol);
+s32 SdrAllMute(s32 mute);
+s32 SdrSetOutputMode(s32 on);
+extern s32 D_0023BB0C;   /* everything muted */
+void ADXT_SetOutputMono(void);
+
+#ifdef VERSION_F2
+s32 func_001ADDB0(s32 unused);
+#endif
+
+/* The ADX streams: 0 BGM, 1 and 2 sound effects. */
+typedef struct {
+    s8 active;     /* 0x00 */
+    s8 nch;        /* 0x01 */
+    s8 wait;       /* 0x02: started paused, waiting for the go */
+    s8 started;    /* 0x03 */
+    s32 vol;       /* 0x04 */
+    s32 target;    /* 0x08 */
+    f32 speed;     /* 0x0C: volume fade per frame */
+    f32 fvol;      /* 0x10 */
+    s32 limit;     /* 0x14: the fade stops here */
+} AdxStream;
+
+extern s32 D_0029B050[3];
+extern AdxStream D_0029B060[3];
+extern void *D_0029B0A8[4];      /* work areas */
+extern void *D_0029B0B8[3];      /* ADXT handles */
+extern s32 D_00216570[];         /* volume (0-127) to ADX attenuation, x10 */
+void func_001B7FE0(void);
+extern u8 D_3938F0[0xF0];
+extern s32 D_0023BB10;   /* streams created */
+extern u32 D_0023BB18[];
+extern s8 D_00239F50[3]; /* channels per stream */
+void func_001AE9E0(u32 *mark);
+u32 func_001AE950(u32 size);
+void ADXT_SetAutoRcvr(void *adxt, s32 n);
+
+/* ADXT_CALC_WORK for one stream: input buffer for 1.2 MB (stereo) or 0.6 MB (mono) a second,
+   sector aligned, plus the output buffer. */
+#define ADX_WORK(nch, ibuf) ((nch) * 0x40C0 + (((ibuf) + 0x800) / 0x800) * 0x800 + 0x24 + 0x40)
+
+s32 func_001AA5C0(const char *name);
+s32 func_001B6980(s32 slot);
+
+/* Stops stream n. */
+#ifdef VERSION_F2
+typedef struct {
+    s8 started;
+    u8 unk1[0x18 - 1];
+} AdxStreamStarted;             /* AdxStream from its started field */
+extern AdxStreamStarted D_0029B063[3];
+#endif
+
+extern u32 D_0023BE14;          /* players */
+extern u8 D_00476DC5[];         /* per player: a pending reset (D_00470090 + 0x6D35) */
+extern u8 D_00470090[];
+
+typedef struct {
+    u8 unk0[0x6D35];
+    u8 pend;
+} PendAt;
+
+extern DrawObjFull D_00476DD0[];
+void func_00540750(DrawObjFull *o);
+void func_008201D0(s32 a);    /* SINGLE.BIN */
+void func_00821B50(s32 a);    /* NETAQ.BIN */
+void func_00820200(void);     /* SINGLE.BIN */
+void func_00821D60(void);     /* NETAQ.BIN */
+void func_00820820(void);     /* SINGLE.BIN */
+void func_00822760(void);     /* NETAQ.BIN */
+s32 func_00821750(void);      /* SINGLE.BIN */
+s32 func_00820F20(void);      /* NETAQ.BIN */
+s32 func_00821D00(s32 i);     /* SINGLE.BIN */
+s32 func_00821570(s32 i);     /* NETAQ.BIN */
+void func_00821170(s32 to, void *msg, s32 kind, s32 a3);  /* SINGLE.BIN */
+void func_00820860(s32 to, void *msg, s32 kind, s32 a3);  /* NETAQ.BIN */
+void func_00821B10(s32 player, s32 a, s32 b);  /* SINGLE.BIN */
+void func_008212F0(s32 player, s32 a, s32 b);  /* NETAQ.BIN */
+s32 func_00821D20(s32 room);   /* SINGLE.BIN */
+s32 func_00821590(s32 room);   /* NETAQ.BIN */
+void func_00820F30(void);     /* NETAQ.BIN */
+void func_00821950(u8 player, s32 a, s32 b);  /* SINGLE.BIN */
+void func_00821130(u8 player, s32 a, s32 b);  /* NETAQ.BIN */
+void func_00820AA0(void);     /* SINGLE.BIN */
+void func_008229C0(void);     /* NETAQ.BIN */
+void ADXM_ExecMain(void);    /* CRI ADX: run the server */
+extern u16 D_0023BBA0; /* random seed (game) */
+extern u16 D_0023BB9C; /* random seed (sounds, effects) */
+extern u8 D_0023BB28;
+extern s32 D_0048BFB4[]; /* the music on each stream */
+s32 func_001ACCC0(s32 n, s32 fid, s32 ptid);
+s32 ADXT_GetOutPan(ADXT adxt, s32 a);
+s32 ADXT_GetErrCode(ADXT adxt);
+void func_001AD1E0(s32 n);
+s32 func_001B87F0(s32 n, s32 bgm, s32 c);
+extern s32 *D_00217084[]; /* D_00217080[1] */
+s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan);
+extern char D_00231B18[];
+extern char D_00231FB0[]; /* "vo001%02d.afs" */
+s32 func_001AA720(s32 player, s32 kind);
+extern s8 D_0023BB90;
+s32 func_001A12B0(s32 pad);
+extern s8 D_0023BB38[8]; /* per character: its pad */
+
+/* A sound at a place (an SE on bank 2, or music on stream 1): its volume and pan follow the
+   listener (func_001B7B50), eased over 4 frames. */
+typedef struct {
+    s8 unk0;
+    s8 kind; /* 0x01: 0 an SE, else music */
+    s8 id; /* 0x02 */
+    s8 unk3;
+    s8 state; /* 0x04 */
+    u8 unk5[3];
+    s16 tVol; /* 0x08: frames of easing left */
+    s16 tPan; /* 0x0A */
+    s32 curVol; /* 0x0C */
+    s32 curPan; /* 0x10 */
+    s32 vol; /* 0x14: what it eases to */
+    s32 pan; /* 0x18 */
+    f32 stepVol; /* 0x1C */
+    f32 stepPan; /* 0x20 */
+    u8 unk24[0x2C - 0x24];
+    f32 pos[3]; /* 0x2C */
+    s16 unk38; /* 0x38: D_00239F90 entry */
+} PlacedSound;
+
+extern s8 D_00239F90[8];
+extern s32 *D_00217080[];
+extern f32 D_003062E0[16]; /* the camera's view matrix */
+extern f32 D_00239CFC;
+void flmatInvert(f32 *out, const f32 *m);
+void flmatInit(f32 *m);
+void flSetRenderState(s32 cmd, u32 arg);
+void flvecrRotTransPers(f32 *out, const f32 *v);
+f32 flFloor(f32 x);
+f32 func_00341860(f32 x);
+s32 func_001ABAA0(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag);
+s32 func_001ABE10(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
 
 void func_001AE0A0(void) {
     Options *o = &D_00306590;
@@ -36,8 +178,6 @@ void func_001AE0A0(void) {
     }
 }
 
-void func_001B6970(void);
-
 void func_001ADFC0(void) {
     memset(D_00306390, 0, sizeof(D_00306390));
     memcpy(D_00306390, D_00231B30, sizeof(D_00306390));
@@ -50,9 +190,6 @@ void func_001B6970(void) {
 void func_001B6990(s32 id) {
 }
 
-extern s32 D_0028216C[];
-extern s32 D_00282170[];
-
 void func_001983C0(s32 x, s32 y) {
     D_0028216C[0] = x;
     D_00282170[0] = y & ~1;
@@ -62,45 +199,33 @@ void func_001AE9D0(s32 x, s32 y) {
     func_001983C0(x, y);
 }
 
-s32 func_001A6B30(u16 vol);
-s32 func_001A6BD0(u8 ch, u16 vol);
-s32 func_001A7050(s32 mute);
-s32 func_001A70F0(s32 on);
-extern s32 D_0023BB0C;   /* everything muted */
-
 /* Sound effect master volume (ch -1) or one channel's; volume 0 mutes everything. */
 s32 func_001AC160(s32 ch, s32 vol) {
     if (vol == 0) {
-        if (func_001A7050(1) < 0) {
+        if (SdrAllMute(1) < 0) {
             return -1;
         }
         D_0023BB0C = 1;
     } else if (D_0023BB0C != 0) {
-        if (func_001A7050(0) < 0) {
+        if (SdrAllMute(0) < 0) {
             return -1;
         }
         D_0023BB0C = 0;
     }
     if (ch == -1) {
-        return func_001A6B30(vol);
+        return SdrSeMasterVol(vol);
     }
-    return func_001A6BD0(ch, vol);
+    return SdrMasterVol(ch, vol);
 }
 
 void func_001AC200(s32 mono) {
-    func_001A70F0(mono ^ 1);
+    SdrSetOutputMode(mono ^ 1);
 }
-
-void ADXT_SetOutputMono(void);
 
 s32 func_001AD660(s32 unused) {
     ADXT_SetOutputMono();
     return 0;
 }
-
-#ifdef VERSION_F2
-s32 func_001ADDB0(s32 unused);
-#endif
 
 void func_001B6D70(s32 sound) {
     func_001AC200(sound);
@@ -110,25 +235,6 @@ void func_001B6D70(s32 sound) {
     func_001AD660(sound);
 #endif
 }
-
-/* The ADX streams: 0 BGM, 1 and 2 sound effects. */
-typedef struct {
-    s8 active;     /* 0x00 */
-    s8 nch;        /* 0x01 */
-    s8 wait;       /* 0x02: started paused, waiting for the go */
-    s8 started;    /* 0x03 */
-    s32 vol;       /* 0x04 */
-    s32 target;    /* 0x08 */
-    f32 speed;     /* 0x0C: volume fade per frame */
-    f32 fvol;      /* 0x10 */
-    s32 limit;     /* 0x14: the fade stops here */
-} AdxStream;
-
-extern s32 D_0029B050[3];
-extern AdxStream D_0029B060[3];
-extern void *D_0029B0A8[4];      /* work areas */
-extern void *D_0029B0B8[3];      /* ADXT handles */
-extern s32 D_00216570[];         /* volume (0-127) to ADX attenuation, x10 */
 
 s32 func_001AD350(s32 n, s32 vol) {
     vol &= 0x7F;
@@ -159,14 +265,10 @@ void func_001B6E30(s32 vol) {
     func_001AD350(0, (s32)(127.0f * ((f32)vol / 7.0f)));
 }
 
-void func_001B7FE0(void);
-
 void func_001B69C0(void) {
     func_001AC160(-1, (s32)(256.0f * (D_00306590.seVol / 7.0f)));
     func_001B7FE0();
 }
-
-extern u8 D_3938F0[0xF0];
 
 void func_001B7FE0(void) {
     memset(D_3938F0, 0, sizeof(D_3938F0));
@@ -221,6 +323,7 @@ void func_001B9240(void) {
 }
 
 /* Stop streams that are playing */
+/* likely: audioCleanupAllChannels (low; reof2 describes it so: stops the three streams) */
 void func_001AD470(void) {
 #ifdef VERSION_F2
     void **h;
@@ -252,18 +355,8 @@ void func_001AD470(void) {
     } while (i < 3);
 }
 
-extern s32 D_0023BB10;   /* streams created */
-extern u32 D_0023BB18[];
-extern s8 D_00239F50[3]; /* channels per stream */
-void func_001AE9E0(u32 *mark);
-u32 func_001AE950(u32 size);
-void ADXT_SetAutoRcvr(void *adxt, s32 n);
-
-/* ADXT_CALC_WORK for one stream: input buffer for 1.2 MB (stereo) or 0.6 MB (mono) a second,
-   sector aligned, plus the output buffer. */
-#define ADX_WORK(nch, ibuf) ((nch) * 0x40C0 + (((ibuf) + 0x800) / 0x800) * 0x800 + 0x24 + 0x40)
-
 #ifdef NON_MATCHING   /* work-size arithmetic schedules differently */
+/* likely: initializeAudioChannels (low; reof2 describes it so: creates the three ADX streams) */
 s32 func_001ACEA0(void) {
     s32 i;
     AdxStream *s;
@@ -311,25 +404,12 @@ s32 func_001ACEA0(void) {
 }
 #endif
 
-s32 func_001AA5C0(const char *name);
-s32 func_001B6980(s32 slot);
-
-/* Sets stream n's volume now (vol 0-127, scaled by its set volume), stopping any fade. */
 /* Pauses stream n. */
 s32 func_001AD190(s32 n) {
     D_0029B060[n].active = 1;
     ADXT_Pause(D_0029B0B8[n], 1);
     return 0;
 }
-
-/* Stops stream n. */
-#ifdef VERSION_F2
-typedef struct {
-    s8 started;
-    u8 unk1[0x18 - 1];
-} AdxStreamStarted;             /* AdxStream from its started field */
-extern AdxStreamStarted D_0029B063[3];
-#endif
 
 s32 func_001AD420(s32 n) {
     D_0029B060[n].active = 0;
@@ -350,6 +430,7 @@ void func_001ADD90(s32 n) {
     }
 }
 
+/* Sets stream n's volume now (vol 0-127, scaled by its set volume), stopping any fade. */
 s32 func_001AD260(s32 n, s32 vol) {
     s32 v;
 
@@ -427,8 +508,8 @@ void func_001ADC30(s32 n) {
     }
 }
 
-void func_001AD680(s32 n, s32 limit, s32 frames);
 /* Fades stream n's volume to limit (at most its set volume) over the given frames. */
+/* likely: audioFadeTransition (low; reof2 describes it so: starts a stream's volume fade) */
 void func_001AD680(s32 n, s32 limit, s32 frames) {
     if (D_0029B060[n].target < limit) {
         limit = D_0029B060[n].target;
@@ -466,7 +547,6 @@ s32 is_idle(void) {
 }
 
 /* Whether player o is played here: offline the first (the others are partners), online ours. */
-s32 func_001AF540(DrawObjFull *o);
 s32 func_001AF540(DrawObjFull *o) {
     if (o->type != 0) {
         return 0;
@@ -480,16 +560,6 @@ s32 func_001AF540(DrawObjFull *o) {
     }
     return 0;
 }
-
-extern u32 D_0023BE14;          /* players */
-extern u8 D_00476DC5[];         /* per player: a pending reset (D_00470090 + 0x6D35) */
-extern u8 D_00470090[];
-typedef struct {
-    u8 unk0[0x6D35];
-    u8 pend;
-} PendAt;
-extern DrawObjFull D_00476DD0[];
-void func_00540750(DrawObjFull *o);
 
 /* The players whose reset is pending: offline all of them, online ours. */
 void func_001AF620(void) {
@@ -512,20 +582,6 @@ void func_001AF620(void) {
     }
 }
 
-void func_008201D0(s32 a);    /* SINGLE.BIN */
-void func_00821B50(s32 a);    /* NETAQ.BIN */
-void func_00820200(void);     /* SINGLE.BIN */
-void func_00821D60(void);     /* NETAQ.BIN */
-void func_00820820(void);     /* SINGLE.BIN */
-void func_00822760(void);     /* NETAQ.BIN */
-s32 func_00821750(void);      /* SINGLE.BIN */
-s32 func_00820F20(void);      /* NETAQ.BIN */
-s32 func_00821D00(s32 i);     /* SINGLE.BIN */
-s32 func_00821570(s32 i);     /* NETAQ.BIN */
-
-void func_00821170(s32 to, void *msg, s32 kind, s32 a3);  /* SINGLE.BIN */
-void func_00820860(s32 to, void *msg, s32 kind, s32 a3);  /* NETAQ.BIN */
-
 /* Sends a message to the others (offline: to the partners' code). */
 void func_001AF000(s32 to, void *msg, s32 kind, s32 a3) {
     switch (func_001AF500()) {
@@ -540,9 +596,6 @@ void func_001AF000(s32 to, void *msg, s32 kind, s32 a3) {
         break;
     }
 }
-
-void func_00821B10(s32 player, s32 a, s32 b);  /* SINGLE.BIN */
-void func_008212F0(s32 player, s32 a, s32 b);  /* NETAQ.BIN */
 
 /* Player leaves the room (the others are told). */
 void func_001AF240(s32 player) {
@@ -586,9 +639,6 @@ s32 func_001AF110(s32 i) {
     }
     return i == 0;
 }
-
-s32 func_00821D20(s32 room);   /* SINGLE.BIN */
-s32 func_00821590(s32 room);   /* NETAQ.BIN */
 
 /* Which player is in room (-1: nobody; outside the network modes, us when it's ours). */
 s32 func_001AF440(s32 room) {
@@ -659,10 +709,6 @@ void func_001AEF80(void) {
     }
 }
 
-void func_00820F30(void);     /* NETAQ.BIN */
-void func_00821950(u8 player, s32 a, s32 b);  /* SINGLE.BIN */
-void func_00821130(u8 player, s32 a, s32 b);  /* NETAQ.BIN */
-
 void func_001AF190(void) {
     if (func_001AF500() == 1) {
         func_00820F30();
@@ -684,9 +730,6 @@ void func_001AF1C0(u8 player) {
     }
 }
 
-void func_00820AA0(void);     /* SINGLE.BIN */
-void func_008229C0(void);     /* NETAQ.BIN */
-
 void func_001AEE30(void) {
     switch (func_001AF500()) {
     case 0:
@@ -701,11 +744,10 @@ void func_001AEE30(void) {
     }
 }
 
-void ADXM_ExecMain(void);    /* CRI ADX: run the server */
-
-#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 /* Volume fades of the three ADX streams, once a frame. */
+/* likely: updateAudioChannelFade (low; reof2 describes it so: steps the three streams' fades) */
 void func_001AD740(void) {
     s32 i;
     s32 j;
@@ -756,10 +798,6 @@ void func_001AD740(void) {
 }
 #endif
 
-extern u16 D_0023BBA0;      /* random seed (game) */
-extern u16 D_0023BB9C;      /* random seed (sounds, effects) */
-extern u8 D_0023BB28;
-
 /* Random numbers: 0 the game seed as is, 1 and 3 the next number from each generator
    (x * 176 mod 65363), 2 a byte the game keeps. */
 u16 func_001ADEF0(s32 which) {
@@ -790,11 +828,6 @@ u16 func_001ADEF0(s32 which) {
     return 0;
 }
 
-extern s32 D_0048BFB4[];    /* the music on each stream */
-s32 func_001ACCC0(s32 n, s32 fid, s32 ptid);
-s32 ADXT_GetOutPan(ADXT adxt, s32 a);
-s32 ADXT_GetErrCode(ADXT adxt);
-
 /* What stream n is doing: 0 its ADXT status, 1 its volume, 2 / 3 two more of its handle's,
    4 whether it's in use. */
 s32 func_001AD570(s32 n, s32 what) {
@@ -819,20 +852,17 @@ s32 func_001AD570(s32 n, s32 what) {
     }
     return r;
 }
-void func_001AD1E0(s32 n);
 
-s32 func_001B87F0(s32 n, s32 bgm, s32 c);
-#ifdef NON_MATCHING   /* branch operand order */
 /* Plays music `bgm` on stream n; if it's already playing (paused), fades it back in. */
 s32 func_001B87F0(s32 n, s32 bgm, s32 c) {
     s32 r;
+    /* match: the id on the stream read into a local first gives the original's operand order in the compare. */
+    s32 cur = D_0048BFB4[n];
 
-    if (D_0048BFB4[n] != bgm) {
+    if (cur != bgm) {
         D_0048BFB4[n] = bgm;
         func_001ACCC0(n, bgm, c);
-        return 0;
-    }
-    if (func_001AD570(n, 4) != 0) {
+    } else if (func_001AD570(n, 4) != 0) {
         r = func_001AD570(n, 0);
         if (r == 0 || r == 5) {
             func_001ACCC0(n, bgm, c);
@@ -846,7 +876,6 @@ s32 func_001B87F0(s32 n, s32 bgm, s32 c) {
     }
     return 0;
 }
-#endif
 
 /* Starts file `fid` of partition ptid (0 if negative) on stream n at its set volume. */
 s32 func_001ACCC0(s32 n, s32 fid, s32 ptid) {
@@ -870,9 +899,6 @@ s32 func_001ACCC0(s32 n, s32 fid, s32 ptid) {
     D_0029B060[n].active = 0;
     return 0;
 }
-
-extern s32 *D_00217084[];   /* D_00217080[1] */
-s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan);
 
 /* Says voice clip id for o on stream 2 (its character's archive, 5 for any but players), at the
    volume its distance gives (table 1); -1 if there's none or the stream is busy. */
@@ -906,8 +932,6 @@ s32 func_001B88D0(DrawObjFull *o, s32 unused, s32 id) {
     return 0;
 }
 
-extern char D_00231B18[];
-
 /* Starts the stream for an event on the BGM stream (paused until it is ready). */
 void func_001ADDF0(void) {
     s32 fid;
@@ -926,9 +950,6 @@ void func_001ADDF0(void) {
 }
 
 /* Player p's voice archive (the name it builds is left unused). */
-extern char D_00231FB0[];   /* "vo001%02d.afs" */
-s32 func_001AA720(s32 player, s32 kind);
-
 void func_001B8AC0(s32 player, s32 kind) {
     char name[0x100];
 
@@ -942,18 +963,12 @@ void func_001B8AC0(s32 player, s32 kind) {
     }
 }
 
-/* Each character in the game is handed its pad. */
-#include "object.h"
-
-extern s8 D_0023BB90;
-extern DrawObjFull D_00476DD0[];
-s32 func_001A12B0(s32 pad);
-extern s8 D_0023BB38[8];         /* per character: its pad */
-
+/* Gives a character its pad. */
 void func_001AFB90(DrawObjFull *obj, s8 pad) {
     D_0023BB38[obj->kind] = pad;
 }
 
+/* Each character in the game is handed its pad. */
 void func_001AFBB0(void) {
     s8 pad;
     s8 n;
@@ -970,41 +985,8 @@ void func_001AFBB0(void) {
     }
 }
 
-/* A sound at a place (an SE on bank 2, or music on stream 1): its volume and pan follow the
-   listener (func_001B7B50), eased over 4 frames. */
-typedef struct {
-    s8 unk0;
-    s8 kind;            /* 0x01: 0 an SE, else music */
-    s8 id;              /* 0x02 */
-    s8 unk3;
-    s8 state;           /* 0x04 */
-    u8 unk5[3];
-    s16 tVol;           /* 0x08: frames of easing left */
-    s16 tPan;           /* 0x0A */
-    s32 curVol;         /* 0x0C */
-    s32 curPan;         /* 0x10 */
-    s32 vol;            /* 0x14: what it eases to */
-    s32 pan;            /* 0x18 */
-    f32 stepVol;        /* 0x1C */
-    f32 stepPan;        /* 0x20 */
-    u8 unk24[0x2C - 0x24];
-    f32 pos[3];         /* 0x2C */
-    s16 unk38;          /* 0x38: D_00239F90 entry */
-} PlacedSound;
-
-extern s8 D_00239F90[8];
-extern s32 *D_00217080[];
 /* A placed sound's volume (from tbl, one entry per 300 units, eased between) and pan (from where
    pos is on screen) as the camera hears it: 0 when out of range (4800) or silent. */
-extern f32 D_003062E0[16];      /* the camera's view matrix */
-extern f32 D_00239CFC;
-void flmatInvert(f32 *out, const f32 *m);
-void flmatInit(f32 *m);
-void flSetRenderState(s32 cmd, u32 arg);
-void func_00191A10(f32 *out, const f32 *v);
-f32 flFloor(f32 x);
-f32 func_00341860(f32 x);
-
 s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan) {
     f32 d;
     f32 dx;
@@ -1033,7 +1015,7 @@ s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan) {
     } else {
         flmatInit((f32 *)&m);
         flSetRenderState(0x1A, (u32)&m);
-        func_00191A10(scr, pos);
+        flvecrRotTransPers(scr, pos);
         if (scr[0] < 0.0f) {
             scr[0] = 0.0f;
         }
@@ -1054,8 +1036,6 @@ s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan) {
     *pan = p;
     return 1;
 }
-s32 func_001ABAA0(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag);
-s32 func_001ABE10(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
 
 void func_001B8230(PlacedSound *s) {
     s32 k = D_00239F90[s->unk38];

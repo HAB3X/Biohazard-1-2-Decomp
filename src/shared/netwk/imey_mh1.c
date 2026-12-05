@@ -370,6 +370,31 @@ s32 func_005A5B20(void);
 void func_005A6DB0(void);
 void delete_all(void *, u16);
 
+s32 palette_ng_sub(s32, u8 *, u8 *);
+void func_00555E50(void);
+void sk_disp_palette_set(void);
+void sk_palette_cursor_set(void);
+void sk_set_etc_data(void);
+void sk_set_yn_kigou_f(void);
+
+void func_005A6040(void) {
+    s32 se = 5;
+
+    if (D_0023C050[0x33] == 0 && *(s32 *)(*(u8 **)(D_0023C050 + 0x10) + 0x20) != 0) {
+        if (palette_ng_sub(4, D_0023C050 + 0x23, D_0023C050 + 0x22) == 0) {
+            func_00555E50();
+            sk_disp_palette_set();
+            sk_palette_cursor_set();
+            sk_set_etc_data();
+            sk_set_yn_kigou_f();
+            se = 1;
+        } else {
+            D_0023C050[0x39] = 0;
+        }
+    }
+    func_001B6F00(se);
+}
+
 void func_005A6490(void) {
     s32 se = 5;
 

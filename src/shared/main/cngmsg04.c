@@ -3,8 +3,6 @@
    contributors; include/mh1/LICENSE): src/main/net/cngmsg04.c. */
 #include "mh1/types.h"
 
-u16 CngNetSwapByteU16(u16 v);
-
 void swapb(u8 *buf, int n);
 
 // src: MH1 0x0022CB50

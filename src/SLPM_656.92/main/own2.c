@@ -2,9 +2,9 @@
    someone works out what they do. */
 #include "common.h"
 
-extern s32 * D_00313890[];
-extern s32 * D_00313894[];
-extern s32 * D_00313898[];
+extern s32 *D_00313890[];
+extern s32 *D_00313894[];
+extern s32 *D_00313898[];
 extern s32 D_00324580[];
 extern s32 D_0032C580[];
 extern s32 D_00334580[];
@@ -16,9 +16,10 @@ s32 func_001C6C80(s32);
 s32 func_001C6CB0(s32);
 s32 func_001C7230(s32, s32, s32);
 
-void func_001B1DF0(void);
-void func_001C69D0(void);
-s32 func_001C6DC0(void *arg0);
+extern s32 D_00292DA8[];        /* bytes in the send buffer */
+extern u8 D_00293000[];         /* the sound driver's send buffer (ended by 0xFF) */
+extern u8 D_003065CD[];         /* (Options) the language */
+extern char **D_0021EC60[];     /* per language */
 
 void func_001B1DF0(void) {
     func_001B1A60();
@@ -45,9 +46,6 @@ s32 func_001C6DC0(void *arg0) {
     return 0;
 }
 
-extern s32 D_00292DA8[];        /* bytes in the send buffer */
-extern u8 D_00293000[];         /* the sound driver's send buffer (ended by 0xFF) */
-
 /* Appends the top n (at most 4) bytes of v to the sound driver's send buffer; -1 when it won't fit. */
 s32 func_001A7DD0(u32 v, s32 n) {
     s32 sh;
@@ -70,9 +68,6 @@ s32 func_001A7DD0(u32 v, s32 n) {
 void func_001AFED0(u32 *bits, s32 n) {
     bits[n >> 5] |= 1 << (n & 0x1F);
 }
-
-extern u8 D_003065CD[];         /* (Options) the language */
-extern char **D_0021EC60[];     /* per language */
 
 char *func_001C1980(s32 n) {
     return D_0021EC60[D_003065CD[0]][n];

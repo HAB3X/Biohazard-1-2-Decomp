@@ -16,24 +16,15 @@ s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 s32 flLogOut(const char *fmt, ...);
 void flPS2Conv4_8_32(s16 w, s16 h, u8 *src, u8 *dst, s32 is8bit);
 
-u128 *flPS2DmaAddCntTag(u128 *p, s32 qwc, s32 irq, s32 unused);
 u128 *flPS2DmaAddRefTag(u128 *p, s32 qwc, u32 addr, s32 irq);
 u128 *flPS2DmaAddRefeTag(u128 *p, s32 qwc, u32 addr, s32 irq);
 u32 *flPS2DmaAddEndTag(u32 *tag, s32 qwc, s32 irq, s32 unused);
-u128 *flPS2VIF1CodeAddDirectHL(u128 *p, s32 n);
-s32 flPS2VIF1CalcLoadImageSize(u32 size);
-s32 flPS2VIF1CalcEndLoadImageSize(u32 size);
-u128 *Dma_BuildLoadImage(u128 *p, s32 irq, u32 src, u32 size, s16 dbp, s16 dbw, s16 psm, s16 dsax,
-                    s16 dsay, s16 w, s16 h);
+u128 *Dma_BuildLoadImage(u128 *p, s32 irq, u32 src, u32 size, s16 dbp, s16 dbw, s16 psm, s16 dsax, s16 dsay, s16 w,
+                         s16 h);
 void flPS2VIF1MakeEndLoadImage(u128 *p, s32 irq);
 void flMemcpy(s8 *dst, s8 *src, s32 size);
-void Tex_AlphaToGs(u8 *p, s32 w, s32 h);
-s32 Tex_FindFree(void);
-s32 Pal_FindFree(void);
 s16 flPS2GetTextureBuffWidth(s16 n);
 s32 flPS2GetTextureSize(s32 psm, s16 w, s16 h, s32 mips);
-s16 flPS2GetTextureVramBlock(FlTexture *t);
-s16 flPS2GetPaletteVramBlock(FlTexture *t);
 s32 flPS2GetTextureInfoFromContext(PixFormat *fmt, s32 mips, s32 handle, u32 owner);
 s32 flPS2GetPaletteInfoFromContext(PixFormat *fmt, s32 handle, u32 owner);
 s16 Tex_LevelVram(FlTexture *t, u32 mip);
@@ -42,11 +33,16 @@ FlVramNode *flPS2PullVramWork(void);
 void flPS2ChainVramWork(FlVramNode *after, FlVramNode *node);
 s32 flPS2AddVramList(FlVramNode *after, FlTexture *t);
 FlVramNode *flPS2SearchVramSpace(s16 size, s16 align);
-s32 flPS2GetVramFreeArea(s32 *handles, s32 n);
 s32 flPS2CreateTextureHandle(s32 handle, u32 owner);
 s32 flPS2CreatePaletteHandle(s32 handle, u32 owner);
 
 /* --- DMA/VIF/GIF packet pieces --- */
+
+s32 flPS2DeleteVramList(FlTexture *t);
+s32 flPS2ReleaseSystemMemory(s32 handle);
+s32 flPS2DmaTerminate(void);
+void flPS2PushVramWork(FlVramNode *e);
+extern void *D_0023BA10;
 
 /* DMA cnt tag: qwc quadwords follow. */
 // src: MH1 0x0016D9C0
@@ -190,14 +186,8 @@ s32 Tex_FindFree(void) {
     return i + 1;
 }
 
-/* A free palette slot, as a handle's high half. */
-s32 flPS2DeleteVramList(FlTexture *t);
-s32 flPS2ReleaseSystemMemory(s32 handle);
-s32 flPS2DmaTerminate(void);
-
 /* Free texture handle tex: out of VRAM, its pixels released, its slot cleared. */
-/* likely: flReleaseTextureHandle (high; frees a texture handle, its VRAM and pixels; automodellista neighbour) */
-s32 func_0019CAA0(u32 tex) {
+s32 flReleaseTextureHandle(u32 tex) {
     FlTexture *t = &flTexture[tex - 1];
 
     if (tex == 0) {
@@ -220,7 +210,7 @@ s32 func_0019CAA0(u32 tex) {
 }
 
 /* Free palette slot pal (1-based), the same way. */
-s32 func_0019CC00(u32 pal) {
+s32 flReleasePaletteHandle(u32 pal) {
     FlTexture *t = &gPalRecs[pal - 1];
 
     if (pal == 0) {
@@ -242,6 +232,7 @@ s32 func_0019CC00(u32 pal) {
     return 1;
 }
 
+/* A free palette slot, as a handle's high half (0x101 << 16 when full). */
 s32 Pal_FindFree(void) {
     s32 i;
 
@@ -252,9 +243,6 @@ s32 Pal_FindFree(void) {
     }
     return (i + 1) << 16;
 }
-
-/* log2 of a power of two from 2 to 1024 (1 otherwise). */
-s16 flPS2GetTextureBuffWidth(s16 n);  /* built from the ported library copy */
 
 /* VRAM blocks a texture needs: whole pages per mipmap level. */
 // src: MH1 0x00189FF0
@@ -352,11 +340,8 @@ s32 flPS2GetVramFreeArea(s32 *handles, s32 n) {
     return 1;
 }
 
-/* Registers texture (handle); unless it's kept in main memory (owner 1 or 4), uploads it now
-   (if VRAM is full it's kept in main memory after all). */
 /* Describes a texture's pixels. */
-/* likely: flRetrieveTextureInfo (high; automodellista exact; describes a texture handle's pixels) */
-s32 func_0019CF50(PixFormat *fmt, s32 handle) {
+s32 flRetrieveTextureInfo(PixFormat *fmt, s32 handle) {
     FlTexture *t = &flTexture[(handle & 0xFFFF) - 1];
 
     fmt->width = t->w;
@@ -365,64 +350,74 @@ s32 func_0019CF50(PixFormat *fmt, s32 handle) {
     fmt->pitch = fmt->width * fmt->bpp;
     switch (t->psm) {
     case PSMCT32:
-        fmt->r.bits = 8; fmt->r.shift = 16; fmt->r.mask = 0xFF;
-        fmt->g.bits = 8; fmt->g.shift = 8; fmt->g.mask = 0xFF;
-        fmt->b.bits = 8; fmt->b.shift = 0; fmt->b.mask = 0xFF;
-        fmt->a.bits = 8; fmt->a.shift = 24; fmt->a.mask = 0xFF;
-        fmt->r.shift = 0; fmt->b.shift = 16;
+        fmt->r.bits = 8;
+        fmt->r.shift = 16;
+        fmt->r.mask = 0xFF;
+        fmt->g.bits = 8;
+        fmt->g.shift = 8;
+        fmt->g.mask = 0xFF;
+        fmt->b.bits = 8;
+        fmt->b.shift = 0;
+        fmt->b.mask = 0xFF;
+        fmt->a.bits = 8;
+        fmt->a.shift = 24;
+        fmt->a.mask = 0xFF;
+        fmt->r.shift = 0;
+        fmt->b.shift = 16;
         break;
     case PSMCT24:
-        fmt->r.bits = 8; fmt->r.shift = 16; fmt->r.mask = 0xFF;
-        fmt->g.bits = 8; fmt->g.shift = 8; fmt->g.mask = 0xFF;
-        fmt->b.bits = 8; fmt->b.shift = 0; fmt->b.mask = 0xFF;
-        fmt->a.bits = 0; fmt->a.shift = 0; fmt->a.mask = 0;
-        fmt->r.shift = 0; fmt->b.shift = 16;
+        fmt->r.bits = 8;
+        fmt->r.shift = 16;
+        fmt->r.mask = 0xFF;
+        fmt->g.bits = 8;
+        fmt->g.shift = 8;
+        fmt->g.mask = 0xFF;
+        fmt->b.bits = 8;
+        fmt->b.shift = 0;
+        fmt->b.mask = 0xFF;
+        fmt->a.bits = 0;
+        fmt->a.shift = 0;
+        fmt->a.mask = 0;
+        fmt->r.shift = 0;
+        fmt->b.shift = 16;
         break;
     case PSMCT16:
-        fmt->r.bits = 5; fmt->r.shift = 10; fmt->r.mask = 0x1F;
-        fmt->g.bits = 5; fmt->g.shift = 5; fmt->g.mask = 0x1F;
-        fmt->b.bits = 5; fmt->b.shift = 0; fmt->b.mask = 0x1F;
-        fmt->a.bits = 1; fmt->a.shift = 15; fmt->a.mask = 1;
-        fmt->r.shift = 0; fmt->b.shift = 10;
-        fmt->g.bits = 5; fmt->g.mask = 0x1F;
+        fmt->r.bits = 5;
+        fmt->r.shift = 10;
+        fmt->r.mask = 0x1F;
+        fmt->g.bits = 5;
+        fmt->g.shift = 5;
+        fmt->g.mask = 0x1F;
+        fmt->b.bits = 5;
+        fmt->b.shift = 0;
+        fmt->b.mask = 0x1F;
+        fmt->a.bits = 1;
+        fmt->a.shift = 15;
+        fmt->a.mask = 1;
+        fmt->r.shift = 0;
+        fmt->b.shift = 10;
+        fmt->g.bits = 5;
+        fmt->g.mask = 0x1F;
         break;
     case PSMT8:
     case PSMT4:
-        fmt->r.mask = 0; fmt->r.shift = 0; fmt->r.bits = 0;
-        fmt->g.mask = 0; fmt->g.shift = 0; fmt->g.bits = 0;
-        fmt->b.mask = 0; fmt->b.shift = 0; fmt->b.bits = 0;
-        fmt->a.mask = 0; fmt->a.shift = 0; fmt->a.bits = 0;
+        fmt->r.mask = 0;
+        fmt->r.shift = 0;
+        fmt->r.bits = 0;
+        fmt->g.mask = 0;
+        fmt->g.shift = 0;
+        fmt->g.bits = 0;
+        fmt->b.mask = 0;
+        fmt->b.shift = 0;
+        fmt->b.bits = 0;
+        fmt->a.mask = 0;
+        fmt->a.shift = 0;
+        fmt->a.bits = 0;
         break;
     }
     return 1;
 }
 
-void flPS2PushVramWork(FlVramNode *e);
-
-#ifdef NON_MATCHING   /* only used by the non-matching VramSlot_FindVictim */
-static s32 in_handles(FlVramNode *node, s32 *handles, s32 n) {
-    s32 i;
-    s32 h;
-    u32 c;
-
-    for (i = 0; i < n; i++) {
-        h = handles[i];
-        if ((h & 0xFFFF) != 0 && &flTexture[(h & 0xFFFF) - 1] == node->tex) {
-            return 1;
-        }
-        c = (u32)(h & 0xFFFF0000) >> 16;
-        if (c != 0 && &gPalRecs[c - 1] == node->tex) {
-            return 1;
-        }
-    }
-    return 0;
-}
-#endif
-
-#define EVICTABLE(pass, node) ((pass) != 0 || (node)->owner == 1 || (node)->owner == 4)
-
-/* Where t can go by throwing out other textures (none of handles): first only ones kept in
-   main memory anyway, then any. Returns the node to take over (1: room at the end, -1: none). */
 /* Makes the textures and palettes of n handles resident in VRAM (uploading what isn't).
    Returns how many were uploaded. */
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
@@ -480,8 +475,6 @@ s32 func_0019CD70(s32 n, s32 *handles) {
 s32 func_0019CD60(s32 n, s32 *handles) {
     return func_0019CD70(n, handles);
 }
-
-extern void *D_0023BA10;
 
 /* Sets D_0023BA10 (the current motion's data). */
 // src: MH1-SYM 0x00170230

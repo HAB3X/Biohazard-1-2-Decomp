@@ -49,6 +49,27 @@ extern char D_00224520[];   /* "%snetbio00.dat" */
 extern char D_00224530[];   /* "%snetbio01.dat" */
 extern char D_00224540[];   /* "%snetbio02.dat" */
 
+extern u8 D_002958B0[];          /* partition 10: NETBIO00.DAT */
+extern u8 D_00295760[];          /* partition 13: NETBIO01.DAT */
+extern u8 D_00295620[];          /* partition 14: NETBIO02.DAT */
+extern RoomPart D_002955D0[2];
+void func_001A9450(void);
+extern const char *D_00214760[];  /* NETBIO00.DAT: ROMDATA_AFS, R001_AFS, R001_H_BIN, ... */
+extern const char *D_002147A0[];  /* NETBIO01.DAT: ADXSND_AFS, BGM_AFS, ... */
+extern const char *D_002147D0[];  /* NETBIO02.DAT: MOVIE001_AFS, ... */
+extern void *D_00306618[];       /* ROMDATA.AFS partition info buffer */
+extern const char *D_002147F0[];
+extern char D_0022ECD0[];        /* "romdata.afs" */
+void func_001AA690(void);
+void func_001AA5A0(void);
+extern const char *D_00239F40[2];
+extern s32 D_00239F48[2];        /* number of files in each */
+extern u8 D_002939D0[];
+extern char D_002319C0[];   /* "adxsnd.afs" */
+extern u8 D_00294E20[];
+extern char D_00231AE0[];   /* "\\" */
+extern u8 D_003065A7[];
+
 void func_001A7DF0(const char *host, const char *dvd) {
     D_00293310[0] = 0;
     D_0023BAF8 = 0;
@@ -145,12 +166,6 @@ again:
     return 1;
 }
 
-extern u8 D_002958B0[];          /* partition 10: NETBIO00.DAT */
-extern u8 D_00295760[];          /* partition 13: NETBIO01.DAT */
-extern u8 D_00295620[];          /* partition 14: NETBIO02.DAT */
-extern RoomPart D_002955D0[2];
-void func_001A9450(void);
-
 void func_001A8BD0(void) {
     char path[0x100];
 
@@ -177,10 +192,6 @@ void func_001A8BD0(void) {
 }
 
 /* Index of an archive in one of the name tables ("R001.AFS" -> "R001_AFS"), -1 if not there. */
-extern const char *D_00214760[];  /* NETBIO00.DAT: ROMDATA_AFS, R001_AFS, R001_H_BIN, ... */
-extern const char *D_002147A0[];  /* NETBIO01.DAT: ADXSND_AFS, BGM_AFS, ... */
-extern const char *D_002147D0[];  /* NETBIO02.DAT: MOVIE001_AFS, ... */
-
 s32 func_001A8D30(const char *path) {
     char name[0x20];
     char *p;
@@ -310,12 +321,6 @@ void func_001A90B0(const char *name, RoomPart *part, s32 unused) {
     func_001A8E10(name, part->ptinfo, part->ptid, 0);
 }
 
-extern void *D_00306618[];       /* ROMDATA.AFS partition info buffer */
-extern const char *D_002147F0[];
-extern char D_0022ECD0[];        /* "romdata.afs" */
-void func_001AA690(void);
-void func_001AA5A0(void);
-
 void func_001A9450(void) {
     if (D_0023BAFC == NULL) {
         while (1) {
@@ -340,10 +345,6 @@ void func_001A9450(void) {
 }
 
 /* The two sound archives that stay loaded: ADXSND.AFS and BGM.AFS (partitions 0 and 1). */
-extern const char *D_00239F40[2];
-extern s32 D_00239F48[2];        /* number of files in each */
-extern u8 D_002939D0[];
-
 void func_001AA690(void) {
     s32 i = 0;
     u8 *ptinfo = D_002939D0;
@@ -355,9 +356,6 @@ void func_001AA690(void) {
     } while (i < 2);
 }
 
-extern char D_002319C0[];   /* "adxsnd.afs" */
-extern u8 D_00294E20[];
-
 void func_001AA5A0(void) {
     func_001A8E10(D_002319C0, D_00294E20, 3, 1);
 }
@@ -367,9 +365,6 @@ void func_001AA7C0(void) {
 
 void func_001AB8F0(void) {
 }
-
-extern char D_00231AE0[];   /* "\\" */
-extern u8 D_003065A7[];
 
 void func_001AB900(void) {
     func_001A7DF0(NULL, D_00231AE0);

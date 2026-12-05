@@ -10517,3 +10517,175 @@ ADXT_StartSj = 0x00131A58; // type:func
 ADXT_StartFname = 0x001332C0; // type:func
 // src: MESSAGE the function's own error message: E02080810 ADXT_StartMemIdx: parameter error
 ADXT_StartMemIdx = 0x00133448; // type:func
+// src: STRING its own driver message says "SDR: SdrDelayThread: Error: SetAlarm faild."
+SdrDelayThread = 0x001A6580; // type:func
+// src: STRING its own driver message says "SDR: SdrInit: Error: ..."
+SdrInit = 0x001A66A0; // type:func
+// src: STRING its own driver message says "SDR: SdrSeReq: Warning: sndque overflow!"
+SdrSeReq = 0x001A67B0; // type:func
+// src: STRING its own driver message says "SDR: SdrSeCancel: Warning: sndque overflow!"
+SdrSeCancel = 0x001A68D0; // type:func
+// src: STRING its own driver message says "SDR: SdrSeChg: Warning: sndque overflow!"
+SdrSeChg = 0x001A69F0; // type:func
+// src: STRING its own driver message says "SDR: SdrSeMasterVol: Warning: sndque overflow!"
+SdrSeMasterVol = 0x001A6B30; // type:func
+// src: STRING its own driver message says "SDR: SdrMasterVol: Warning: sndque overflow!"
+SdrMasterVol = 0x001A6BD0; // type:func
+// src: STRING its own driver message says "SDR: SdrDmaLoadReq: Error: ..."
+SdrDmaLoadReq = 0x001A6DA0; // type:func
+// src: STRING its own driver message says "SDR: SdrAllStop: Warning: sndque overflow!"
+SdrAllStop = 0x001A6F20; // type:func
+// src: STRING its own driver message says "SDR: SdrPortClr: Warning: sndque overflow!"
+SdrPortClr = 0x001A6FB0; // type:func
+// src: STRING its own driver message says "SDR: SdrAllMute: Warning: sndque overflow!"
+SdrAllMute = 0x001A7050; // type:func
+// src: STRING its own driver message says "SDR: SdrSetOutputMode: Warning: sndque overflow!"
+SdrSetOutputMode = 0x001A70F0; // type:func
+// src: STRING its own driver message says "SDR: SdrSetRev: Error: ..."
+SdrSetRev = 0x001A7190; // type:func
+// src: STRING its own driver message says "SDR: SdrSendReq: Error: Rpc faild."
+SdrSendReq = 0x001A7280; // type:func
+// src: STRING its own driver message says "SDR: SdrGetStateSend: Error: Rpc faild."
+SdrGetStateSend = 0x001A7440; // type:func
+// src: STRING its own driver message says "SDR: snddrv.c: makebuff8: Error: ..."
+makebuff8 = 0x001A7730; // type:func
+// src: STRING its own driver message says "SDR: snddrv.c: makebuff: Error: ..."
+makebuff = 0x001A78D0; // type:func
+// src: STRING its own driver message says "SDR: snddrv.c: makebuff_ext: Error: ..."
+makebuff_ext = 0x001A7980; // type:func
+// src: STRING its own driver message says "SDR: snddrv.c: sending_req: Error: ..."
+sending_req = 0x001A7A20; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/res_all.c, in the same order
+GetModelHeadAAN = 0x001A1320; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/res_all.c, in the same order
+plCreateMotionSetFromAAN = 0x001A1540; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/res_all.c, in the same order
+plCreateMotionFromAAN = 0x001A1760; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/res_all.c, in the same order
+plCreateMotionFromAANSub_SRT = 0x001A1830; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/res_all.c, in the same order
+plCreateInitMotionSetFromAHI = 0x001A2350; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetIndexListDescAMOModelMesh = 0x001A2C30; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetPrimitiveNumAMOModelMesh = 0x001A2CB0; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetAllPrimitiveNumAMOModelMesh = 0x001A2D30; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetMaterialIndexAMOModelMesh = 0x001A2DD0; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetPrimVertexNumAMOModelMesh = 0x001A2E80; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetPrimCullTypeAMOModelMesh = 0x001A2F30; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetPrimVertexIndexAMOModelMesh = 0x001A2FF0; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetVertexAMOModelMesh = 0x001A30D0; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetNormalAMOModelMesh = 0x001A3120; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetStAMOModelMesh = 0x001A3170; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetVertexColorAMOModelMesh = 0x001A31B0; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetWeightNumAMOModelMesh = 0x001A31F0; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+GetWeightAMOModelMesh = 0x001A3250; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+ConvertModelMeshAMO = 0x001A33E0; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+CheckMaterialChangeAMO = 0x001A3430; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+ConvertModelMeshAMO_NormalModel = 0x001A34C0; // type:func
+// src: MH1 same logic as mh1-xbox src/main/fl/amo_all.c, in the same order
+ConvertModelMeshAMO_WeightModel = 0x001A3AE0; // type:func
+// src: MH1 same logic as mh1-xbox flInitPostureHierarchySISub (flnode05_nm.c), the worker of flInitPostureHierarchySI
+flInitPostureHierarchySISub = 0x00193130; // type:func
+// src: MH1 same logic as mh1-xbox flInitPostureHierarchyMAYASub, the worker of flInitPostureHierarchyMAYA
+flInitPostureHierarchyMAYASub = 0x00193240; // type:func
+// src: MH1 same logic as mh1-xbox flGetFcurveValue
+flGetFcurveValue = 0x00193620; // type:func
+// src: MH1 same signature and logic as mh1-xbox flsettex01.c flPS2SetTextureRegister
+flPS2SetTextureRegister = 0x00197C50; // type:func
+// src: MH1 the INTC 0 handler flPS2DmaInitControl registers, as in mh1-xbox fldma01.c
+IntGsStoreImageHandler = 0x0018C830; // type:func
+// src: MH1 same logic as mh1-xbox fldma01.c
+flPS2DmaInitControl = 0x0018C8E0; // type:func
+// src: MH1 passed to flPS2DmaInitControl for the VIF1 queue, as in mh1-xbox flsys02.c
+flPS2DmaInterrupt = 0x0018CC10; // type:func
+// src: MH1 same logic as mh1-xbox fs02.c
+flPS2SystemTmpBuffInit = 0x0018D760; // type:func
+// src: MH1 same logic as mh1-xbox vr01.c
+flPS2VramInit = 0x0019E0A0; // type:func
+// src: MH1 same steps as mh1-xbox flsys02.c flInitialize
+flInitialize = 0x0019E9A0; // type:func
+// src: MH1 same steps as mh1-xbox flsys02.c system_work_init
+system_work_init = 0x0019EA50; // type:func
+// src: MH1 same steps as mh1-xbox flsys02.c flFlip
+flFlip = 0x0019ECB0; // type:func
+// src: MH1 same logic as mh1-xbox flsys02.c
+flPS2VramFullClear = 0x0019ED40; // type:func
+// src: MH1 same logic as mh1-xbox flmw01.c flmwFlip, called by flFlip
+flmwFlip = 0x001A84A0; // type:func
+// src: MH1 same logic as mh1-xbox tx02.c flReleasePaletteHandle for textures; automodellista neighbour
+flReleaseTextureHandle = 0x0019CAA0; // type:func
+// src: MH1 same logic as mh1-xbox tx02.c
+flReleasePaletteHandle = 0x0019CC00; // type:func
+// src: MH1 same logic as mh1-xbox netdev2_nm.c InetDnsSetAll
+InetDnsSetAll = 0x001CD2E0; // type:func
+// src: AUTOMODELLISTA exact code match (map/names-automodellista.csv), checked against the C
+flRetrieveTextureInfo = 0x0019CF50; // type:func
+// src: AUTOMODELLISTA exact code match (map/names-automodellista.csv), checked against the C
+flPS2DmaAddQueue = 0x0018C9A0; // type:func
+// src: AUTOMODELLISTA exact code match (map/names-automodellista.csv), checked against the C
+fmsAllocMemory = 0x00189500; // type:func
+// src: AUTOMODELLISTA exact code match (map/names-automodellista.csv), checked against the C
+flAbsSqrt = 0x00191AA0; // type:func
+// src: AUTOMODELLISTA exact code match (map/names-automodellista.csv), checked against the C
+flmatrMakeProjection = 0x0018F0E0; // type:func
+// src: AUTOMODELLISTA exact code match (map/names-automodellista.csv), checked against the C
+flmatrMakeViewport = 0x0018F2B0; // type:func
+// src: AUTOMODELLISTA exact code match (map/names-automodellista.csv), checked against the C
+flmatScale33 = 0x0018F980; // type:func
+// src: AUTOMODELLISTA exact code match (map/names-automodellista.csv), checked against the C
+flvecrRotTransPers = 0x00191A10; // type:func
+// src: AUTOMODELLISTA exact code match (map/names-automodellista.csv), checked against the C
+render_end = 0x001AE2D0; // type:func
+// src: AUTOMODELLISTA exact code match (map/names-automodellista.csv), checked against the C
+flPADConfigSetACRtoXX = 0x001A53B0; // type:func
+// src: SF3 same code as sf3-3s-decomp AcrSDK/common/memfound.c, in the same order
+mflInit = 0x001A02C0; // type:func
+// src: SF3 same code as sf3-3s-decomp AcrSDK/common/memfound.c, in the same order
+mflRegisterS = 0x001A02F0; // type:func
+// src: SF3 same code as sf3-3s-decomp AcrSDK/common/memfound.c, in the same order
+mflRegister = 0x001A0300; // type:func
+// src: SF3 same code as sf3-3s-decomp AcrSDK/common/memfound.c, in the same order
+mflTemporaryUse = 0x001A0310; // type:func
+// src: SF3 same code as sf3-3s-decomp AcrSDK/common/memfound.c, in the same order
+mflRetrieve = 0x001A0320; // type:func
+// src: SF3 same code as sf3-3s-decomp AcrSDK/common/memfound.c, in the same order
+mflRelease = 0x001A0330; // type:func
+// src: SF3 same code as sf3-3s-decomp AcrSDK/common/memfound.c, in the same order
+mflCompact = 0x001A0340; // type:func
+// src: MH1 same steps as mh1-xbox flpad01.c flPADInitialize
+flPADInitialize = 0x001A0E40; // type:func
+// src: MH1 mh1-xbox flPADInitialize calls it in this place; clears the pad work
+flPADWorkClear = 0x001A0EA0; // type:func
+// src: MH1 same logic as mh1-xbox flPADConfigSet
+flPADConfigSet = 0x001A0EB0; // type:func
+// src: MH1 same steps as mh1-xbox tarPADInit
+tarPADInit = 0x001A51A0; // type:func
+// src: MH1 only forwards to tarPADFixedAnalogSelectSwitch; automodellista neighbour
+flPADFixedAnalogSelectSwitch = 0x001A1300; // type:func
+// src: MH1 mh1-xbox f_mc.c mc_sync: the same test of whether the card command finished, called the same way
+mc_sync = 0x001BDB80; // type:func
+// src: MH1 the read step mc_act_save0 calls where mh1-xbox calls mc_read_file
+mc_read_file = 0x001BDEA0; // type:func
+// src: MH1 same code as mh1-xbox f_mc.c McActLoadSet
+McActLoadSet = 0x001BE830; // type:func
+// src: MH1 same job logic as mh1-xbox f_mc.c mc_act_save0, started by McActSave0Set
+mc_act_save0 = 0x001BEB00; // type:func
+// src: MH1 only calls SdrSendReq, as mh1-xbox flsnd05.c flSndControll; flmwFlip calls it first
+flSndControll = 0x001AB9C0; // type:func
+// src: MH1 only calls SdrAllStop, as mh1-xbox flsnd00.c flSndAllStop
+flSndAllStop = 0x001AC210; // type:func

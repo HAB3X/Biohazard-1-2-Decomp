@@ -19,6 +19,47 @@ extern u8 D_003209B0[0x98];
 extern void *D_0023BC70;
 extern f32 D_00239C88;    /* 59.94 Hz */
 
+extern u8 D_00321590[0x1000];
+extern s32 D_0023A0C4;
+extern s32 D_0023BC7C;
+extern s32 D_0023BC80;
+extern s32 D_003065DC[];
+extern s32 D_0023BB2C;
+extern s32 D_0023BB30;
+extern s32 D_0029B0D0[8];
+
+/* sceCdCLOCK: the console's real-time clock, BCD */
+typedef struct {
+    u8 stat;
+    u8 second;
+    u8 minute;
+    u8 hour;
+    u8 pad;
+    u8 day;
+    u8 month;
+    u8 year;
+} sceCdCLOCK;
+
+s32 sceCdReadClock(sceCdCLOCK *clock);
+extern s32 D_00239F98;          /* frames until the next clock read */
+extern sceCdCLOCK D_0023BB88;
+extern u8 D_0023BB28;
+extern u16 D_0023BB9C;
+extern u16 D_0023BBA0;
+s32 func_001ACEA0(void);
+void func_001B69C0(void);
+void func_001ADFC0(void);
+void func_001B9240(void);
+extern s32 D_0023BB80;
+extern void *D_0023BB50;
+extern u8 D_00217080[];
+u32 Vram_AllocBlock(u32 size);    /* GS memory block (vram.c) */
+extern u16 D_003065E4[];
+extern u8 D_002F8800[0x20];
+extern u8 D_002F8820[0x18];
+void func_001AB9D0(void);
+void func_001AB900(void);
+
 void func_001CF5C0(void) {
     MwsfdInitPrm prm;
 
@@ -35,22 +76,12 @@ void func_001CF5C0(void) {
 void Loading_Request(void) {
 }
 
-extern u8 D_00321590[0x1000];
-extern s32 D_0023A0C4;
-extern s32 D_0023BC7C;
-extern s32 D_0023BC80;
-extern s32 D_003065DC[];
-
 void func_001CFC00(void) {
     memset(D_00321590, 0, sizeof(D_00321590));
     D_0023A0C4 = -1;
     D_0023BC80 = D_003065DC[0];
     D_0023BC7C = D_003065DC[0] + 0x10000;
 }
-
-extern s32 D_0023BB2C;
-extern s32 D_0023BB30;
-extern s32 D_0029B0D0[8];
 
 void clr_eft_work(void) {
     s32 i;
@@ -64,23 +95,6 @@ void clr_eft_work(void) {
     } while (i >= 0);
 }
 
-/* sceCdCLOCK: the console's real-time clock, BCD */
-typedef struct {
-    u8 stat;
-    u8 second;
-    u8 minute;
-    u8 hour;
-    u8 pad;
-    u8 day;
-    u8 month;
-    u8 year;
-} sceCdCLOCK;
-
-s32 sceCdReadClock(sceCdCLOCK *clock);
-
-extern s32 D_00239F98;          /* frames until the next clock read */
-extern sceCdCLOCK D_0023BB88;
-
 /* Read the clock every 20 calls. */
 void func_001B9720(void) {
     if (--D_00239F98 == 0) {
@@ -89,27 +103,16 @@ void func_001B9720(void) {
     }
 }
 
-extern u8 D_0023BB28;
-extern u16 D_0023BB9C;
-extern u16 D_0023BBA0;
-
 void func_001ADED0(void) {
     D_0023BB28 = 0;
     D_0023BBA0 = D_0023BB88.second;
     D_0023BB9C = D_0023BB88.second;
 }
 
-
 // src: MH1-SYM 0x00125060
 void SchedulerInit(void) {
     memset(tcb_w, 0, sizeof(tcb_w));
 }
-
-s32 func_001ACEA0(void);
-void func_001B69C0(void);
-void func_001ADFC0(void);
-void func_001B9240(void);
-extern s32 D_0023BB80;
 
 void func_001B9830(void) {
     func_001ACEA0();
@@ -126,15 +129,9 @@ void func_001B9830(void) {
     D_0023BB80 = 0;
 }
 
-extern void *D_0023BB50;
-extern u8 D_00217080[];
-
 void func_001B6E70(s32 unused) {
     D_0023BB50 = D_00217080;
 }
-
-u32 Vram_AllocBlock(u32 size);    /* GS memory block (vram.c) */
-extern u16 D_003065E4[];
 
 void func_001B3980(void) {
     D_003065E4[0] = Vram_AllocBlock(0x2000);
@@ -146,9 +143,6 @@ void func_001B28B0(s32 unused) {
 void func_001B28A0(void) {
 }
 
-extern u8 D_002F8800[0x20];
-extern u8 D_002F8820[0x18];
-
 void clear_pause_work__Fv(void) {
     memset(D_002F8800, 0, sizeof(D_002F8800));
 }
@@ -158,9 +152,6 @@ void snap_submodule_init_0x337d40(void) {
     memset(D_002F8820, 0, sizeof(D_002F8820));
     clear_pause_work__Fv();
 }
-
-void func_001AB9D0(void);
-void func_001AB900(void);
 
 void func_001B97D0(void) {
     func_001AB9D0();

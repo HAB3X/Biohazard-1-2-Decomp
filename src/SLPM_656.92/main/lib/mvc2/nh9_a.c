@@ -20,7 +20,7 @@ extern void func_00423890(void);
 
 
 // src: MVC2 src/nh9_a.c func_004238A0
-s32 func_001A7440(s32 a, s32 b) {
+s32 SdrGetStateSend(s32 a, s32 b) {
     extern void func_00103E20(s32);
     extern void func_00103E00(s32);
     extern s32 func_00106E68(u8 *, s32, s32, void *, s32, void *, s32, void *, s32);

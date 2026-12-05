@@ -2,6 +2,7 @@
    matrices the renderer derives from it. */
 #include "common.h"
 #include "ps2mem.h"
+#include "system.h"
 
 void flPS2SinCosFast(f32 *out, f32 x);   /* VU0: sin and cos of x */
 
@@ -9,6 +10,31 @@ void flSinCos(f32 *s, f32 *c, f32 x);   /* mathf.c */
 
 void flmatInit(Mat44 *m);           /* VU0: identity */
 void flmatCopy(Mat44 *dst, Mat44 *src);
+
+extern Mat44 flPS2CLIPPROJ;
+extern f32 flViewportLY;
+extern f32 flViewportLX;
+extern f32 flViewportDH;
+extern f32 flViewportDW;
+void Mtx_Mul(void *out, void *a, void *b);
+extern Mat44 D_002771A0;
+extern Mat44 D_002771E0;
+extern Mat44 D_00277220;
+void flPS2MakeClipViewport(s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf);
+extern Mat44 flPS2VIEWPORT;
+extern f32 flViewportCY;
+extern f32 flViewportCX;
+extern f32 D_0023BA48;
+extern f32 D_0023BA4C;
+extern s32 flHeight;          /* frame buffer height */
+extern s32 flWidth;          /* frame buffer width */
+s32 func_00196C20(s32 x, s32 y, s32 w, s32 h, s32 ctx);
+void flmatTranspose33(Mat44 *m);                       /* VU0: transpose the 3x3 part */
+void flvecApplyMat33(f32 *out, Vec3 *v, Mat44 *m);    /* VU0: v times the 3x3 part */
+void flmatMakeScale33(f32 x, f32 y, f32 z, f32 *m);   /* VU0: a scale into rows 0-2 */
+void flmatMul33_2(f32 *a, const f32 *b);          /* VU0 */
+void flmatMul2(f32 *a, const f32 *b);          /* VU0: a = a * b */
+void flvecApplyMatTrans(f32 *out, const f32 *v, const f32 *m);
 
 /* A perspective matrix (fov in radians, aspect = width / height). */
 // src: MH1 0x00171660
@@ -27,12 +53,6 @@ void flmatMakeProjection(Mat44 *m, f32 a, f32 b, f32 fov, f32 aspect) {
     m->m[3][3] = 0;
 }
 
-extern Mat44 flPS2CLIPPROJ;
-extern f32 flViewportLY;
-extern f32 flViewportLX;
-extern f32 flViewportDH;
-extern f32 flViewportDW;
-
 /* The projection scaled to the screen. */
 // src: MH1 0x00171730
 void flPS2MakeClipProjection(Mat44 *m) {
@@ -41,13 +61,7 @@ void flPS2MakeClipProjection(Mat44 *m) {
     flPS2CLIPPROJ.m[1][1] = 2.0f * flPS2CLIPPROJ.m[1][1] / (flViewportLY / (0.5f * flViewportDH));
 }
 
-void Mtx_Mul(void *out, void *a, void *b);
-extern Mat44 D_002771A0;
-extern Mat44 D_002771E0;
-extern Mat44 D_00277220;
-
-/* likely: flmatrMakeProjection (high; automodellista exact; flmatMakeProjection into a matrix slot) */
-void func_0018F0E0(f32 a, f32 b, f32 fov, f32 aspect, s32 slot) {
+void flmatrMakeProjection(f32 a, f32 b, f32 fov, f32 aspect, s32 slot) {
     Mat44 *m = &((Mat44 *)PS2_SPR(0x70003700))[slot];
 
     flmatMakeProjection(m, a, b, fov, aspect);
@@ -55,19 +69,6 @@ void func_0018F0E0(f32 a, f32 b, f32 fov, f32 aspect, s32 slot) {
     Mtx_Mul(&D_002771A0, PS2_SPR(0x70003F00), PS2_SPR(0x70003F80));
     Mtx_Mul(&D_002771E0, PS2_SPR(0x70003F00), &D_00277220);
 }
-
-#include "system.h"
-
-void flPS2MakeClipViewport(s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf);
-void flmatMakeViewport(Mat44 *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf);
-
-extern Mat44 flPS2VIEWPORT;
-extern f32 flViewportCY;
-extern f32 flViewportCX;
-extern f32 D_0023BA48;
-extern f32 D_0023BA4C;
-extern s32 flHeight;          /* frame buffer height */
-extern s32 flWidth;          /* frame buffer width */
 
 #ifdef NON_MATCHING   /* stores scheduled in a different order */
 /* The screen matrix for a w x h viewport centred at the GS offset. */
@@ -143,11 +144,8 @@ void flmatMakeViewport(Mat44 *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flPS2MakeClipViewport(0, 0, flViewportLX, flViewportLY, zn, zf);
 }
 
-s32 func_00196C20(s32 x, s32 y, s32 w, s32 h, s32 ctx);
-
 /* A viewport in matrix slot `slot` (and the GS scissor for it). */
-/* likely: flmatrMakeViewport (high; automodellista exact; flmatMakeViewport into a matrix slot) */
-void func_0018F2B0(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
+void flmatrMakeViewport(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flmatMakeViewport(&((Mat44 *)PS2_SPR(0x70003700))[slot], x, y, w, h, zn, zf);
     flPS2MakeClipProjection(PS2_SPR(0x70003F00));
     Mtx_Mul(&D_002771A0, PS2_SPR(0x70003F00), PS2_SPR(0x70003F80));
@@ -158,9 +156,6 @@ void func_0018F2B0(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     }
     func_00196C20(x, y, w, h, 2);
 }
-
-void flmatTranspose33(Mat44 *m);                       /* VU0: transpose the 3x3 part */
-void flvecApplyMat33(f32 *out, Vec3 *v, Mat44 *m);    /* VU0: v times the 3x3 part */
 
 /* Inverts a rotation + translation matrix in place. */
 void func_00190BF0(Mat44 *m) {
@@ -218,12 +213,9 @@ void flmatCopy33(Mat44 *dst, Mat44 *src) {
     dst->m[2][2] = src->m[2][2];
 }
 
-void flmatMakeScale33(f32 x, f32 y, f32 z, f32 *m);   /* VU0: a scale into rows 0-2 */
-void flmatMul33_2(f32 *a, const f32 *b);          /* VU0 */
-
+/* clang-format off */
 /* The 3x3 part of m times s (VU0). */
-/* likely: flmatScale33 (high; automodellista exact; scales the 3x3 part) */
-asm void func_0018F980(f32 *m, f32 s) {
+asm void flmatScale33(f32 *m, f32 s) {
     .set noreorder
     mfc1 a2, f12
     lqc2 vf4, 0x0(a0)
@@ -238,6 +230,7 @@ asm void func_0018F980(f32 *m, f32 s) {
     jr ra
     sqc2 vf6, 0x20(a0)
 }
+/* clang-format on */
 
 /* Scales m by (x, y, z). */
 // src: MH1 0x00171E50
@@ -248,13 +241,9 @@ void flmatScaleFactor33(Mat44 *m, f32 x, f32 y, f32 z) {
     flmatMul33_2((f32 *)m, (f32 *)&s);
 }
 
-void flmatMul2(f32 *a, const f32 *b);          /* VU0: a = a * b */
-void flvecApplyMatTrans(f32 *out, const f32 *v, const f32 *m);
-
 /* v on screen: through the world-to-view (scratchpad 0x3700), view-to-screen (0x3F40) and
    D_002771E0 matrices. */
-/* likely: flvecrRotTransPers (high; automodellista exact; transforms a point to the screen through the slot matrices) */
-void func_00191A10(f32 *out, const f32 *v) {
+void flvecrRotTransPers(f32 *out, const f32 *v) {
     Mat44 m;
 
     Mtx_Mul(&m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40));

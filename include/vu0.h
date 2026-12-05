@@ -31,7 +31,7 @@ f32 flFCVFcurveInterpolateHermite(f32 t, f32 y0, f32 x0, f32 m0, f32 y1, f32 x1,
 void flmatMakeScale33(f32 x, f32 y, f32 z, f32 *m);
 void flmatMakeTrans(f32 x, f32 y, f32 z, f32 *m);
 void func_0018F930(f32 s, f32 *m);
-void func_0018F980(f32 s, f32 *m);
+void flmatScale33(f32 s, f32 *m);
 void flmatRotY33(f32 a, f32 *m);
 void flmatRotZ33(f32 a, f32 *m);
 void func_0018FE70(f32 rx, f32 ry, f32 rz, f32 *m);
