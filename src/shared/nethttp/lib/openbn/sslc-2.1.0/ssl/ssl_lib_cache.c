@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_cache.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_cache.c). ssl_set_cert_masks and ssl_update_cache, from
+   ssl/ssl_lib.c. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,12 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * ssl_set_cert_masks and ssl_update_cache, from ssl/ssl_lib.c.
- */
-/* SSL-C: struct ssl_rw_st (the two symmetric blocks of ssl_st) is in ssl.h: ssl3_change_cipher_state
- * uses it too. */
-/* Used to change an SSL_CTXs default SSL method type */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
@@ -74,126 +69,126 @@
 
 /* Used to change an SSL_CTXs default SSL method type */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_cache.c ssl_set_cert_masks
-void ssl_set_cert_masks(c)
-CERT *c; {
+void ssl_set_cert_masks(c) CERT *c;
+{
     CERT_PKEY *cpk;
-    int rsa_enc,rsa_tmp,rsa_sign,dh_tmp,dh_rsa,dh_dsa,dsa_sign;
-    int rsa_enc_export,rsa_enc_export1024,dh_rsa_export,dh_dsa_export;
-    int rsa_tmp_b,rsa_tmp_c,dh_tmp_export;
-    unsigned long mask,emask;
+    int rsa_enc, rsa_tmp, rsa_sign, dh_tmp, dh_rsa, dh_dsa, dsa_sign;
+    int rsa_enc_export, rsa_enc_export1024, dh_rsa_export, dh_dsa_export;
+    int rsa_tmp_b, rsa_tmp_c, dh_tmp_export;
+    unsigned long mask, emask;
 
-    if ((c == NULL) || (c->valid)) return;
-
-    rsa_tmp=((c->rsa_tmp != NULL) || (c->rsa_tmp_cb != NULL))?1:0;
-    rsa_tmp_b=((c->rsa_tmp_b != NULL) || (c->rsa_tmp_cb != NULL))?1:0;
-    rsa_tmp_c=((c->rsa_tmp_c != NULL) || (c->rsa_tmp_cb != NULL))?1:0;
-
-    if (!SSL_feature_test(1))
-        dh_tmp=dh_tmp_export=0;
-    else
-        {
-        dh_tmp=((c->dh_tmp != NULL) || (c->dh_tmp_cb != NULL))?1:0;
-        dh_tmp_export=((c->dh_tmp_b != NULL) || (c->dh_tmp_cb != NULL))?1:0;
-        }
-
-    cpk= &(c->pkeys[SSL_PKEY_RSA_ENC]);
-    rsa_enc= ((cpk->x509 != NULL) && (cpk->privatekey != NULL))?1:0;
-    rsa_enc_export=(rsa_enc &&
-        (SSL_EVP_PKEY_size(cpk->privatekey)*8 <= 512))?1:0;
-    rsa_enc_export1024=(rsa_enc &&
-        (SSL_EVP_PKEY_size(cpk->privatekey)*8 <= 1024))?1:0;
-    cpk= &(c->pkeys[SSL_PKEY_RSA_SIGN]);
-    rsa_sign=((cpk->x509 != NULL) && (cpk->privatekey != NULL))?1:0;
-    cpk= &(c->pkeys[SSL_PKEY_DSA_SIGN]);
-    dsa_sign=((cpk->x509 != NULL) && (cpk->privatekey != NULL))?1:0;
-    cpk= &(c->pkeys[SSL_PKEY_DH_RSA]);
-    dh_rsa=  ((cpk->x509 != NULL) && (cpk->privatekey != NULL))?1:0;
-    dh_rsa_export=(dh_rsa &&
-        (SSL_EVP_PKEY_size(cpk->privatekey)*8 <= 512))?1:0;
-    cpk= &(c->pkeys[SSL_PKEY_DH_DSA]);
-    dh_dsa=  ((cpk->x509 != NULL) && (cpk->privatekey != NULL))?1:0;
-    dh_dsa_export=(dh_dsa &&
-        (SSL_EVP_PKEY_size(cpk->privatekey)*8 <= 512))?1:0;
-
-    mask=0;
-    emask=0;
-
-    if (rsa_enc || (rsa_tmp && rsa_sign))
-        mask|=SSL_kRSA;
-    if (rsa_enc_export || rsa_enc_export1024 ||
-        (rsa_tmp && (rsa_sign || rsa_enc)))
-        emask|=SSL_kRSA;
-
-    if (dh_tmp_export)
-        emask|=SSL_kEDH;
-
-    if (dh_tmp)
-        mask|=SSL_kEDH;
-
-    if (dh_rsa) mask|=SSL_kDHr;
-    if (dh_rsa_export) emask|=SSL_kDHr;
-
-    if (dh_dsa) mask|=SSL_kDHd;
-    if (dh_dsa_export) emask|=SSL_kDHd;
-
-    if (rsa_enc || rsa_sign)
-        {
-        mask|=SSL_aRSA;
-        emask|=SSL_aRSA;
-        }
-
-    if (dsa_sign)
-        {
-        mask|=SSL_aDSS;
-        emask|=SSL_aDSS;
-        }
-
-    if (SSL_feature_test(8))
-        {
-        mask|=SSL_aNULL;
-        emask|=SSL_aNULL;
-        }
-
-    c->mask=mask;
-    c->export_mask=emask;
-    c->valid=1;
+    if ((c == NULL) || (c->valid)) {
+        return;
     }
+
+    rsa_tmp = ((c->rsa_tmp != NULL) || (c->rsa_tmp_cb != NULL)) ? 1 : 0;
+    rsa_tmp_b = ((c->rsa_tmp_b != NULL) || (c->rsa_tmp_cb != NULL)) ? 1 : 0;
+    rsa_tmp_c = ((c->rsa_tmp_c != NULL) || (c->rsa_tmp_cb != NULL)) ? 1 : 0;
+
+    if (!SSL_feature_test(1)) {
+        dh_tmp = dh_tmp_export = 0;
+    } else {
+        dh_tmp = ((c->dh_tmp != NULL) || (c->dh_tmp_cb != NULL)) ? 1 : 0;
+        dh_tmp_export = ((c->dh_tmp_b != NULL) || (c->dh_tmp_cb != NULL)) ? 1 : 0;
+    }
+
+    cpk = &(c->pkeys[SSL_PKEY_RSA_ENC]);
+    rsa_enc = ((cpk->x509 != NULL) && (cpk->privatekey != NULL)) ? 1 : 0;
+    rsa_enc_export = (rsa_enc && (SSL_EVP_PKEY_size(cpk->privatekey) * 8 <= 512)) ? 1 : 0;
+    rsa_enc_export1024 = (rsa_enc && (SSL_EVP_PKEY_size(cpk->privatekey) * 8 <= 1024)) ? 1 : 0;
+    cpk = &(c->pkeys[SSL_PKEY_RSA_SIGN]);
+    rsa_sign = ((cpk->x509 != NULL) && (cpk->privatekey != NULL)) ? 1 : 0;
+    cpk = &(c->pkeys[SSL_PKEY_DSA_SIGN]);
+    dsa_sign = ((cpk->x509 != NULL) && (cpk->privatekey != NULL)) ? 1 : 0;
+    cpk = &(c->pkeys[SSL_PKEY_DH_RSA]);
+    dh_rsa = ((cpk->x509 != NULL) && (cpk->privatekey != NULL)) ? 1 : 0;
+    dh_rsa_export = (dh_rsa && (SSL_EVP_PKEY_size(cpk->privatekey) * 8 <= 512)) ? 1 : 0;
+    cpk = &(c->pkeys[SSL_PKEY_DH_DSA]);
+    dh_dsa = ((cpk->x509 != NULL) && (cpk->privatekey != NULL)) ? 1 : 0;
+    dh_dsa_export = (dh_dsa && (SSL_EVP_PKEY_size(cpk->privatekey) * 8 <= 512)) ? 1 : 0;
+
+    mask = 0;
+    emask = 0;
+
+    if (rsa_enc || (rsa_tmp && rsa_sign)) {
+        mask |= SSL_kRSA;
+    }
+    if (rsa_enc_export || rsa_enc_export1024 || (rsa_tmp && (rsa_sign || rsa_enc))) {
+        emask |= SSL_kRSA;
+    }
+
+    if (dh_tmp_export) {
+        emask |= SSL_kEDH;
+    }
+
+    if (dh_tmp) {
+        mask |= SSL_kEDH;
+    }
+
+    if (dh_rsa) {
+        mask |= SSL_kDHr;
+    }
+    if (dh_rsa_export) {
+        emask |= SSL_kDHr;
+    }
+
+    if (dh_dsa) {
+        mask |= SSL_kDHd;
+    }
+    if (dh_dsa_export) {
+        emask |= SSL_kDHd;
+    }
+
+    if (rsa_enc || rsa_sign) {
+        mask |= SSL_aRSA;
+        emask |= SSL_aRSA;
+    }
+
+    if (dsa_sign) {
+        mask |= SSL_aDSS;
+        emask |= SSL_aDSS;
+    }
+
+    if (SSL_feature_test(8)) {
+        mask |= SSL_aNULL;
+        emask |= SSL_aNULL;
+    }
+
+    c->mask = mask;
+    c->export_mask = emask;
+    c->valid = 1;
+}
 
 extern char D_0071E0F8[];
 /* match: the original's __FILE__ string stays in the game's data. */
 #undef __FILE__
 #define __FILE__ D_0071E0F8
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_cache.c ssl_update_cache
-void ssl_update_cache(s,mode)
-SSL *s;
-int mode; {
+void ssl_update_cache(s, mode) SSL *s;
+int mode;
+{
     int i;
 
     /* If the session_id_length is 0, we are not supposed to cache it,
      * and it would be rather hard to do anyway :-) */
-    if (s->session->session_id_length == 0) return;
+    if (s->session->session_id_length == 0) {
+        return;
+    }
 
-    if ((s->ctx->session_cache_mode & mode)
-        && (!s->hit)
-        && SSL_CTX_add_session(s->ctx,s->session)
-        && (s->ctx->new_session_cb != NULL))
-        {
-        #line 1823 /* the line number is part of the binary */
-        CRYPTO_add(&s->session->references,1,CRYPTO_LOCK_SSL_SESSION);
-        if (!s->ctx->new_session_cb(s,s->session))
+    if ((s->ctx->session_cache_mode & mode) && (!s->hit) && SSL_CTX_add_session(s->ctx, s->session) &&
+        (s->ctx->new_session_cb != NULL)) {
+#line 1823 /* the line number is part of the binary */
+        CRYPTO_add(&s->session->references, 1, CRYPTO_LOCK_SSL_SESSION);
+        if (!s->ctx->new_session_cb(s, s->session)) {
             SSL_SESSION_free(s->session);
         }
+    }
 
     /* auto flush every 255 connections */
-    i=s->ctx->session_cache_mode;
-    if ((!(i & SSL_SESS_CACHE_NO_AUTO_CLEAR)) &&
-        ((i & mode) == mode))
-        {
-        if (  (((mode & SSL_SESS_CACHE_CLIENT)
-            ?s->ctx->sess_connect_good
-            :s->ctx->sess_accept_good) & 0xff) == 0xff)
-            {
-            SSL_CTX_flush_sessions(s->ctx,1);
-            }
+    i = s->ctx->session_cache_mode;
+    if ((!(i & SSL_SESS_CACHE_NO_AUTO_CLEAR)) && ((i & mode) == mode)) {
+        if ((((mode & SSL_SESS_CACHE_CLIENT) ? s->ctx->sess_connect_good : s->ctx->sess_accept_good) & 0xff) == 0xff) {
+            SSL_CTX_flush_sessions(s->ctx, 1);
         }
     }
+}

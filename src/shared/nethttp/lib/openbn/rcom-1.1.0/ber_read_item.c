@@ -1,13 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c). */
-/*
- * Reading BER items: the header setters, BER_read_item and the item vector (BER_ITEMS_SK_init,
- * BER_ITEMS_SK_get).
- */
-/* BER_ITEMS_SK_*: a vector of BER_ITEM structures (not of pointers, as the STACK of SSL-C). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c). Reading BER items: the header setters,
+   BER_read_item and the item vector (BER_ITEMS_SK_init, BER_ITEMS_SK_get). */
 
 #include <string.h>
-
 #include "openbn/rcom-1.1.0/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
 
@@ -24,8 +19,9 @@ int BER_read_item(BER_ITEM *item, unsigned char *buf, unsigned long len) {
     unsigned long contentLen; /* match: 64-bit content lengths of up to eight bytes */
 
     pos = 0;
-    if (len < 2)
+    if (len < 2) {
         return 2;
+    }
 
     idByte = buf[pos++];
     item->flags = idByte & 0xe0;
@@ -33,25 +29,30 @@ int BER_read_item(BER_ITEM *item, unsigned char *buf, unsigned long len) {
     if (tag == 31) {
         n = 0;
         tag = 0;
-        if (pos >= len)
+        if (pos >= len) {
             return 2;
+        }
         for (;;) {
             tagByte = buf[pos++];
             tag = tag | (tagByte & 0x7f);
-            if (tagByte & 0x80)
+            if (tagByte & 0x80) {
                 break;
+            }
             n += 7;
-            if (n > 32)
+            if (n > 32) {
                 return 1;
+            }
             tag = tag << 7;
-            if (pos >= len)
+            if (pos >= len) {
                 return 2;
+            }
         }
     }
     item->tag = tag;
 
-    if (pos >= len)
+    if (pos >= len) {
         return 2;
+    }
     contentLen = buf[pos++];
     if (contentLen & 0x80) {
         contentLen = contentLen & 0x7f;
@@ -59,10 +60,12 @@ int BER_read_item(BER_ITEM *item, unsigned char *buf, unsigned long len) {
             item->flags = item->flags | 2;
             item->state = item->state | 8;
         } else {
-            if (contentLen > 8)
+            if (contentLen > 8) {
                 return 3;
-            if (pos + contentLen >= len)
+            }
+            if (pos + contentLen >= len) {
                 return 2;
+            }
             n = contentLen;
             contentLen = buf[pos++];
             while (--n != 0) {

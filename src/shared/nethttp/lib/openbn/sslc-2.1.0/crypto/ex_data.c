@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (ex_data.c). */
+
 /* crypto/ex_data.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,8 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: frees a CRYPTO_EX_DATA_FUNCS. */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
@@ -66,10 +65,13 @@
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 
+/* SSL-C: frees a CRYPTO_EX_DATA_FUNCS. */
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_EX_DATA_FUNCS_free
-void CRYPTO_EX_DATA_FUNCS_free(a)
-char *a; {
-    if (a != NULL) Free(a);
+void CRYPTO_EX_DATA_FUNCS_free(a) char *a;
+{
+    if (a != NULL) {
+        Free(a);
     }
+}
 
 #line 31 /* the line number is part of the binary */

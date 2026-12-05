@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (b_print.c). */
-#define R_DIAG_count D_00715370
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (b_print.c). Stolen from tjh's ssl/ssl_trc.c stuff. */
+
 /* crypto/bio/b_print.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -58,10 +58,9 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * Stolen from tjh's ssl/ssl_trc.c stuff.
- */
 
+/* the donor headers' and sources' names for these */
+#define R_DIAG_count D_00715370
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
@@ -69,9 +68,11 @@
 extern int R_DIAG_count;
 
 extern char D_0071B3A8[];
+
 /* match: the original's __FILE__ string stays in the game's data. */
 #undef __FILE__
 #define __FILE__ D_0071B3A8
+
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/b_print.c BIO_printf
 int BIO_printf(BIO *bio, ...) {
     VAR_BDEFN(args, BIO *, bio);
@@ -81,23 +82,23 @@ int BIO_printf(BIO *bio, ...) {
     char diagbuf[16];
 
     /* SSL-C: stack diagnostics hook */
-    diagbuf[0]='\0';
-    R_DIAG_check_stack((unsigned int)diagbuf,__FILE__,26,++R_DIAG_count);
+    diagbuf[0] = '\0';
+    R_DIAG_check_stack((unsigned int)diagbuf, __FILE__, 26, ++R_DIAG_count);
 
     VAR_INIT(args, BIO *, bio);
     VAR_ARG(args, char *, format);
 
-    hugebuf[0]='\0';
+    hugebuf[0] = '\0';
 
 /* no-one uses _doprnt anymore and it appears to be broken under SunOS 4.1.4 */
 #if 0 && defined(sun) && !defined(VAR_ANSI) /**/
     _doprnt(hugebuf,format,args);
 #else /* !sun */
-    vsprintf(hugebuf,format,args);
+    vsprintf(hugebuf, format, args);
 #endif /* sun */
 
-    ret=BIO_write(bio,hugebuf,strlen(hugebuf));
+    ret = BIO_write(bio, hugebuf, strlen(hugebuf));
 
-    VAR_END( args );
-    return(ret);
-    }
+    VAR_END(args);
+    return (ret);
+}

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (obj_dat.c). */
+
 /* crypto/objects/obj_dat.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,137 +58,120 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include <ctype.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/crypto/asn1/asn1.h"
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
-
-
 #ifndef NOPROTO
-int sn_cmp(ASN1_OBJECT **a, ASN1_OBJECT **b);
-int ln_cmp(ASN1_OBJECT **a, ASN1_OBJECT **b);
-int obj_cmp(ASN1_OBJECT **a, ASN1_OBJECT **b);
 #else
-int sn_cmp();
-int ln_cmp();
-int obj_cmp();
 #endif
-
 #define ADDED_DATA  0
 #define ADDED_SNAME 1
 #define ADDED_LNAME 2
 #define ADDED_NID   3
 
-typedef struct added_obj_st
-    {
+typedef struct added_obj_st {
     int type;
     ASN1_OBJECT *obj;
-    } ADDED_OBJ;
+} ADDED_OBJ;
 
-extern int D_0071849C; /* the next free object number */
+extern int D_0071849C;
+
+/* the next free object number */
 
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c add_hash
 unsigned long add_hash(ca)
-ADDED_OBJ *ca; {
+ADDED_OBJ *ca;
+{
     ASN1_OBJECT *a;
     int i;
-    unsigned long ret=0;
+    unsigned long ret = 0;
     unsigned char *p;
 
-    a=ca->obj;
-    switch (ca->type)
-        {
+    a = ca->obj;
+    switch (ca->type) {
     case ADDED_DATA:
-        ret=a->length<<20L;
-        p=(unsigned char *)a->data;
-        for (i=0; i<a->length; i++)
-            ret^=p[i]<<((i*3)%24);
+        ret = a->length << 20L;
+        p = (unsigned char *)a->data;
+        for (i = 0; i < a->length; i++) {
+            ret ^= p[i] << ((i * 3) % 24);
+        }
         break;
     case ADDED_SNAME:
-        ret=lh_strhash(a->sn);
+        ret = lh_strhash(a->sn);
         break;
     case ADDED_LNAME:
-        ret=lh_strhash(a->ln);
+        ret = lh_strhash(a->ln);
         break;
     case ADDED_NID:
-        ret=a->nid;
+        ret = a->nid;
         break;
     /* SSL-C: no abort() */
     default:
         break;
-        }
-    ret&=0x3fffffffL;
-    ret|=ca->type<<30L;
-    return(ret);
     }
-
-int obj_cmp();
-
-int sn_cmp();
-
-int ln_cmp();
+    ret &= 0x3fffffffL;
+    ret |= ca->type << 30L;
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c add_cmp
-int add_cmp(ca,cb)
-ADDED_OBJ *ca,*cb; {
-    ASN1_OBJECT *a,*b;
+int add_cmp(ca, cb)
+ADDED_OBJ *ca, *cb;
+{
+    ASN1_OBJECT *a, *b;
     int i;
 
-    i=ca->type-cb->type;
-    if (i) return(i);
-    a=ca->obj;
-    b=cb->obj;
-    switch (ca->type)
-        {
+    i = ca->type - cb->type;
+    if (i) {
+        return (i);
+    }
+    a = ca->obj;
+    b = cb->obj;
+    switch (ca->type) {
     case ADDED_DATA:
-        i=(a->length - b->length);
-        if (i) return(i);
-        return(memcmp(a->data,b->data,a->length));
+        i = (a->length - b->length);
+        if (i) {
+            return (i);
+        }
+        return (memcmp(a->data, b->data, a->length));
     case ADDED_SNAME:
-        if (a->sn == NULL) return(-1);
-        else if (b->sn == NULL) return(1);
-        else return(strcmp(a->sn,b->sn));
+        if (a->sn == NULL) {
+            return (-1);
+        } else if (b->sn == NULL) {
+            return (1);
+        } else {
+            return (strcmp(a->sn, b->sn));
+        }
     case ADDED_LNAME:
-        if (a->ln == NULL) return(-1);
-        else if (b->ln == NULL) return(1);
-        else return(strcmp(a->ln,b->ln));
+        if (a->ln == NULL) {
+            return (-1);
+        } else if (b->ln == NULL) {
+            return (1);
+        } else {
+            return (strcmp(a->ln, b->ln));
+        }
     case ADDED_NID:
-        return(a->nid-b->nid);
+        return (a->nid - b->nid);
     default:
         /* RCOM: no abort(), as in add_hash */
         break;
-        }
-    return(1);
     }
-
-int obj_cmp();
-
-int sn_cmp();
-
-int ln_cmp();
+    return (1);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c cleanup1
-void cleanup1(a)
-ADDED_OBJ *a; {
-    a->obj->nid=0;
-    a->obj->flags|=ASN1_OBJECT_FLAG_DYNAMIC|
-                    ASN1_OBJECT_FLAG_DYNAMIC_STRINGS|
-                    ASN1_OBJECT_FLAG_DYNAMIC_DATA;
-    }
-
-int obj_cmp();
-
-int sn_cmp();
-
-int ln_cmp();
+void cleanup1(a) ADDED_OBJ *a;
+{
+    a->obj->nid = 0;
+    a->obj->flags |= ASN1_OBJECT_FLAG_DYNAMIC | ASN1_OBJECT_FLAG_DYNAMIC_STRINGS | ASN1_OBJECT_FLAG_DYNAMIC_DATA;
+}
 
 /* Hands out the next num object numbers. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c OBJ_new_nid
-int OBJ_new_nid(int num)
-{
+int OBJ_new_nid(int num) {
     int i = D_0071849C;
 
     D_0071849C += num;

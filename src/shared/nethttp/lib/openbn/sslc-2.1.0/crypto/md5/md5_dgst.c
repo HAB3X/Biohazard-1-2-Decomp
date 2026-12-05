@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -DPURIFY -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (md5_dgst.c). */
+
 /* crypto/md5/md5_dgst.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,43 +58,34 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/md5/md5_locl.h"
-
 #define INIT_DATA_A (unsigned long)0x67452301L
 #define INIT_DATA_B (unsigned long)0xefcdab89L
 #define INIT_DATA_C (unsigned long)0x98badcfeL
 #define INIT_DATA_D (unsigned long)0x10325476L
-
 #ifndef NOPROTO
-#  ifdef MD5_ASM
-void md5_block_x86(MD5_CTX *c, unsigned long *p,int num);
-#    define md5_block md5_block_x86
-#  endif
+#ifdef MD5_ASM
+#endif
 #else
-#  ifdef MD5_ASM
-void md5_block_x86();
-#    define md5_block md5_block_x86
-#  endif
+#ifdef MD5_ASM
+#endif
 #endif
 
 // src: OPENBN ref/sslc-2.1.0/crypto/md5/md5_dgst.c MD5_Init
-void MD5_Init(c)
-MD5_CTX *c; {
-    c->A=INIT_DATA_A;
-    c->B=INIT_DATA_B;
-    c->C=INIT_DATA_C;
-    c->D=INIT_DATA_D;
-    c->Nl=0;
-    c->Nh=0;
-    c->num=0;
-    memset(c->data,0,MD5_CBLOCK);
-    }
+void MD5_Init(c) MD5_CTX *c;
+{
+    c->A = INIT_DATA_A;
+    c->B = INIT_DATA_B;
+    c->C = INIT_DATA_C;
+    c->D = INIT_DATA_D;
+    c->Nl = 0;
+    c->Nh = 0;
+    c->num = 0;
+    memset(c->data, 0, MD5_CBLOCK);
+}
 
 #ifndef MD5_ASM
-
 #endif
-
 #ifdef undef
 #endif

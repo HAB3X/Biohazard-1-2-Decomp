@@ -1,46 +1,33 @@
-// cc: ee-gcc2.9-991111 -O2 -G0
-/* Sony's HTTP library (libhttp, as linked into NETHTTP.BIN): small accessors of a client. Names from the game's
-   symbol lists (MH1's symbols); offsets read from the original code. */
+// cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* NETHTTP.BIN: Sony's HTTP library (libhttp): small accessors of a client. The names are the game's symbol lists'
+   (Monster Hunter's symbols). */
+#include "openbn/http/scehttp.h"
 
-typedef struct {
-    unsigned char unk0[0x14];
-    int lap;                    /* 0x14 */
-} sceHTTPTimer;
-
-typedef struct {
-    unsigned char unk0[0x20];
-    int client_error;           /* 0x020 */
-    unsigned char unk24[0xE0 - 0x24];
-    unsigned char response[0x118 - 0xE0];  /* 0x0E0 */
-    long content_length;        /* 0x118 */
-    unsigned char unk120[0x160 - 0x120];
-    int io_flags;               /* 0x160: 8 aborted, 4 interrupted */
-} sceHTTPClient;
-
-void lap_start(sceHTTPTimer *t) {
-    t->lap = 0;
+void lap_start(struct sceHTTPClient *conn) {
+    conn->start_time = 0;
 }
 
-int laptime(sceHTTPTimer *t) {
-    return t->lap;
+int laptime(struct sceHTTPClient *conn) {
+    return conn->start_time;
 }
 
-int io_interrupted(sceHTTPClient *c) {
-    return c->io_flags & 0xC;
+/* An alarm ended the transfer, or it was aborted. */
+int io_interrupted(struct sceHTTPClient *conn) {
+    return conn->sock_flags & 0xC;
 }
 
-int io_aborted(sceHTTPClient *c) {
-    return c->io_flags & 0x8;
+int io_aborted(struct sceHTTPClient *conn) {
+    return conn->sock_flags & 0x8;
 }
 
-void *sceHTTPGetResponse(sceHTTPClient *c) {
-    return c->response;
+struct sceHTTPResponse *sceHTTPGetResponse(struct sceHTTPClient *conn) {
+    return &conn->response;
 }
 
-int sceHTTPGetClientError(sceHTTPClient *c) {
-    return c->client_error;
+int sceHTTPGetClientError(struct sceHTTPClient *conn) {
+    return conn->client_error;
 }
 
-long sceHTTPGetContentLength(sceHTTPClient *c) {
-    return c->content_length;
+long long sceHTTPGetContentLength(struct sceHTTPClient *conn) {
+    return conn->response.content_length;
 }

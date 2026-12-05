@@ -1,14 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_001C4698 memcmp
-#define func_00BB3380 ERR_put_error
-#define func_00BB8398 OBJ_obj2nid
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
-#define func_00BC68D0 RSA_size
-#define func_00BC6CF8 RSA_public_decrypt
-#define func_00BE28F0 d2i_X509_SIG
-#define func_00BE2B28 X509_SIG_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: rsa_verify_cb; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL 0.9.1c, crypto/rsa/rsa_sign.c (RSA_verify). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -66,66 +58,77 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/err.h"
+#include "nethttp/sslc/mem.h"
 #include "pes6/https/ssleay_091b_types.h"
 
 typedef struct X509_sig_st {
     X509_ALGOR *algor;
     ASN1_STRING *digest;
 } X509_SIG;
-extern int func_00BC68D0(RSA *rsa);
-extern void func_00BB3380(int lib, int func, int reason, char *file, int line);
-extern void *func_00BC0A38(unsigned int size);
-extern int func_00BC6CF8(int length, unsigned char *from, unsigned char *to, RSA *rsa, int padding);
-extern X509_SIG *func_00BE28F0(X509_SIG **out, unsigned char **input, long length);
-extern int func_00BB8398(ASN1_OBJECT *object), func_001C4698(const void *, const void *, unsigned int);
-extern void func_00BE2B28(X509_SIG *sig), func_00BC0A88(void *data);
+
+extern int RSA_size(RSA *rsa);
+
+extern int RSA_public_decrypt(int length, unsigned char *from, unsigned char *to, RSA *rsa, int padding);
+
+extern X509_SIG *d2i_X509_SIG(X509_SIG **out, unsigned char **input, long length);
+
+extern int OBJ_obj2nid(ASN1_OBJECT *object), memcmp(const void *, const void *, unsigned int);
+
+extern void X509_SIG_free(X509_SIG *sig), R_free(void *data);
+
 extern void *memset(void *, int, unsigned int);
 
 extern enum {
-    RSA_LIBRARY = 4, RSA_VERIFY = 127,
-    RSA_ALLOCATION_FAILURE = 33, RSA_BAD_SIGNATURE = 103,
-    RSA_WRONG_SIGNATURE_LENGTH = 117, RSA_ALGORITHM_MISMATCH = 118
+    RSA_LIBRARY = 4,
+    RSA_VERIFY = 127,
+    RSA_ALLOCATION_FAILURE = 33,
+    RSA_BAD_SIGNATURE = 103,
+    RSA_WRONG_SIGNATURE_LENGTH = 117,
+    RSA_ALGORITHM_MISMATCH = 118
 };
 
 // src: PES6 src/overlays/https/func_00BD6FD0.c func_00BD6FD0
-int rsa_verify_cb(int type, unsigned char *digest, unsigned int length,
-                  unsigned char *encoded, unsigned int encodedLength, RSA *rsa) {
+int rsa_verify_cb(int type, unsigned char *digest, unsigned int length, unsigned char *encoded,
+                  unsigned int encodedLength, RSA *rsa) {
     int decodedLength, valid = 0, algorithm;
     unsigned char *cursor, *buffer;
     X509_SIG *signature = 0;
 
-    if (encodedLength != (unsigned int)func_00BC68D0(rsa)) {
-        func_00BB3380(RSA_LIBRARY, RSA_VERIFY, RSA_WRONG_SIGNATURE_LENGTH, 0, 0);
+    if (encodedLength != (unsigned int)RSA_size(rsa)) {
+        ERR_put_error(RSA_LIBRARY, RSA_VERIFY, RSA_WRONG_SIGNATURE_LENGTH, 0, 0);
         return 0;
     }
-    buffer = func_00BC0A38(encodedLength);
+    buffer = R_malloc(encodedLength);
     if (!buffer) {
-        func_00BB3380(RSA_LIBRARY, RSA_VERIFY, RSA_ALLOCATION_FAILURE, 0, 0);
+        ERR_put_error(RSA_LIBRARY, RSA_VERIFY, RSA_ALLOCATION_FAILURE, 0, 0);
         goto cleanup;
     }
-    decodedLength = func_00BC6CF8((int)encodedLength, encoded, buffer, rsa, 1);
-    if (decodedLength <= 0)
+    decodedLength = RSA_public_decrypt((int)encodedLength, encoded, buffer, rsa, 1);
+    if (decodedLength <= 0) {
         goto cleanup;
+    }
     cursor = buffer;
-    signature = func_00BE28F0(0, &cursor, (long)decodedLength);
-    if (!signature)
-        goto cleanup;
-    algorithm = func_00BB8398(signature->algor->algorithm);
-    if (algorithm != type) {
-        func_00BB3380(RSA_LIBRARY, RSA_VERIFY, RSA_ALGORITHM_MISMATCH, 0, 0);
+    signature = d2i_X509_SIG(0, &cursor, (long)decodedLength);
+    if (!signature) {
         goto cleanup;
     }
-    if ((unsigned int)signature->digest->length != length ||
-        func_001C4698(digest, signature->digest->data, length) != 0)
-        func_00BB3380(RSA_LIBRARY, RSA_VERIFY, RSA_BAD_SIGNATURE, 0, 0);
-    else
+    algorithm = OBJ_obj2nid(signature->algor->algorithm);
+    if (algorithm != type) {
+        ERR_put_error(RSA_LIBRARY, RSA_VERIFY, RSA_ALGORITHM_MISMATCH, 0, 0);
+        goto cleanup;
+    }
+    if ((unsigned int)signature->digest->length != length || memcmp(digest, signature->digest->data, length) != 0) {
+        ERR_put_error(RSA_LIBRARY, RSA_VERIFY, RSA_BAD_SIGNATURE, 0, 0);
+    } else {
         valid = 1;
+    }
 
 cleanup:
-    if (signature)
-        func_00BE2B28(signature);
+    if (signature) {
+        X509_SIG_free(signature);
+    }
     memset(buffer, 0, encodedLength);
-    func_00BC0A88(buffer);
+    R_free(buffer);
     return valid;
 }

@@ -1,14 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp): string helpers (allocating copies and concatenation, prefix
-   comparison, decimal parsing). */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp): string helpers (allocating copies and concatenation, prefix comparison,
+   decimal parsing). */
+
 #include <ctype.h>
 #include <stdarg.h>
 #include <string.h>
-
 #include "openbn/http/scehttp.h"
 
 /* newlib's character table, at the address the code reads it (the lower-case bit is _L) */
 #define _ctype_ D_002193E8
+
 extern char _ctype_[];
 
 /* The PS2 library's upper case, through newlib's table (open-bn's Linux build uses glibc's).
@@ -19,39 +20,43 @@ static __inline__ int to_upper(int c) {
 
 /* strdup with xmalloc; 0 for a NULL s. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrsave
-char *sceHTTPLibStrsave(const char *s)
-{
+char *sceHTTPLibStrsave(const char *s) {
     char *buf;
 
-    if (s == 0)
+    if (s == 0) {
         return 0;
+    }
     buf = xmalloc(strlen(s) + 1);
-    if (buf == 0)
+    if (buf == 0) {
         return 0;
+    }
     strcpy(buf, s);
     return buf;
 }
 
 /* Returns a copy of at most n bytes of s, NUL-terminated. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrnsave
-char *sceHTTPLibStrnsave(const char *s, unsigned int n)
-{
+char *sceHTTPLibStrnsave(const char *s, unsigned int n) {
     unsigned int len;
     char *buf;
 
-    if (s == 0)
+    if (s == 0) {
         return 0;
+    }
 
     len = strlen(s);
-    if (len < n)
+    if (len < n) {
         n = len;
+    }
 
     buf = xmalloc(n + 1);
-    if (buf == 0)
+    if (buf == 0) {
         return 0;
+    }
 
-    if (n != 0)
+    if (n != 0) {
         strncpy(buf, s, n);
+    }
 
     buf[n] = 0;
     return buf;
@@ -60,24 +65,26 @@ char *sceHTTPLibStrnsave(const char *s, unsigned int n)
 /* Appends s1 to s0, reallocating s0 (or copying s1 if s0 is NULL).
  * Returns s0 unchanged if s1 is NULL, empty or s0 itself, 0 on failure. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcatsave
-char *sceHTTPLibStrcatsave(char *s0, const char *s1)
-{
-    if (s1 == 0 || *s1 == 0 || s1 == s0)
+char *sceHTTPLibStrcatsave(char *s0, const char *s1) {
+    if (s1 == 0 || *s1 == 0 || s1 == s0) {
         return s0;
+    }
 
     if (s0 != 0) {
         unsigned int len0 = strlen(s0);
         unsigned int len1 = strlen(s1);
         char *buf = xrealloc(s0, len0 + len1 + 1);
 
-        if (buf == 0)
+        if (buf == 0) {
             return 0;
+        }
         strcpy(buf + len0, s1);
         s0 = buf;
     } else {
         s0 = xmalloc(strlen(s1) + 1);
-        if (s0 == 0)
+        if (s0 == 0) {
             return 0;
+        }
         strcpy(s0, s1);
     }
     return s0;
@@ -86,8 +93,7 @@ char *sceHTTPLibStrcatsave(char *s0, const char *s1)
 /* Returns a new string made of s followed by the NULL-terminated list of
  * arguments, and frees s. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibVStrcat
-char *sceHTTPLibVStrcat(char *s, ...)
-{
+char *sceHTTPLibVStrcat(char *s, ...) {
     va_list ap;
     char *first;
     char *acc;
@@ -101,8 +107,9 @@ char *sceHTTPLibVStrcat(char *s, ...)
         acc = 0;
     } else {
         acc = sceHTTPLibStrsave(s);
-        if (acc == 0)
+        if (acc == 0) {
             return 0;
+        }
     }
     while ((q = va_arg(ap, char *)) != 0) {
         r = sceHTTPLibStrcatsave(acc, q);
@@ -113,14 +120,14 @@ char *sceHTTPLibVStrcat(char *s, ...)
         acc = r;
     }
     va_end(ap);
-    if (r != 0 && first != 0)
+    if (r != 0 && first != 0) {
         xfree(first);  /* @bug: with no varargs this frees and returns s */
+    }
     return r;
 }
 
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcasecmp
-int sceHTTPLibStrcasecmp(const char *s1, const char *s2)
-{
+int sceHTTPLibStrcasecmp(const char *s1, const char *s2) {
     const char *p1 = s1;
     const char *p2 = s2;
     char c1, c2;
@@ -130,10 +137,12 @@ int sceHTTPLibStrcasecmp(const char *s1, const char *s2)
         c1 = *p1;
         c2 = *p2;
         diff = to_upper(c1) - to_upper(c2);
-        if (diff != 0)
+        if (diff != 0) {
             return diff;
-        if (c1 == 0)
+        }
+        if (c1 == 0) {
             return 0;
+        }
         p1++;
         p2++;
     }
@@ -141,18 +150,19 @@ int sceHTTPLibStrcasecmp(const char *s1, const char *s2)
 
 /* Compares s1 with the prefix s2, ignoring case; 0 if s1 starts with s2. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcasesub
-int sceHTTPLibStrcasesub(const char *s1, const char *s2)
-{
+int sceHTTPLibStrcasesub(const char *s1, const char *s2) {
     unsigned int len;
     int diff;
 
-    if (s2 == 0)
+    if (s2 == 0) {
         return 0;
+    }
     len = strlen(s2);
     while (len != 0) {
         diff = to_upper(*s1) - to_upper(*s2);
-        if (diff != 0)
+        if (diff != 0) {
             return diff;
+        }
         s1++;
         len--;
         s2++;
@@ -162,18 +172,19 @@ int sceHTTPLibStrcasesub(const char *s1, const char *s2)
 
 /* Compares s1 with the prefix s2; 0 if s1 starts with s2. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrsub
-int sceHTTPLibStrsub(const char *s1, const char *s2)
-{
+int sceHTTPLibStrsub(const char *s1, const char *s2) {
     unsigned int len;
     int diff;
 
-    if (s2 == 0)
+    if (s2 == 0) {
         return 0;
+    }
     len = strlen(s2);
     while (len != 0) {
         diff = *s1 - *s2;
-        if (diff != 0)
+        if (diff != 0) {
             return diff;
+        }
         s1++;
         len--;
         s2++;
@@ -183,12 +194,12 @@ int sceHTTPLibStrsub(const char *s1, const char *s2)
 
 /* Parses a decimal number into a 64-bit value and stores the end in *end. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrtodi
-long long sceHTTPLibStrtodi(const char *p, const char **end)
-{
+long long sceHTTPLibStrtodi(const char *p, const char **end) {
     long long val = 0;
 
-    if (p == 0)
+    if (p == 0) {
         goto out;
+    }
     while (isdigit(*p)) {
         val = val * 10 + (*p - '0');
         p++;

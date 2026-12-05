@@ -1,8 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_verify.c). */
-/*
- * RSA_verify of the SSL-C fork.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_verify.c). RSA_verify of the SSL-C fork. */
 
 #include <string.h>
 #include <stdio.h>
@@ -14,8 +11,8 @@
 
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_verify.c RSA_verify
 #line 14
-int RSA_verify(int type, unsigned char *m, unsigned int m_len,
-               unsigned char *sigbuf, unsigned int siglen, RSA *rsa) {
+
+int RSA_verify(int type, unsigned char *m, unsigned int m_len, unsigned char *sigbuf, unsigned int siglen, RSA *rsa) {
     int result = 0;
     int itemLen2;
     unsigned char *buf = 0;
@@ -24,30 +21,36 @@ int RSA_verify(int type, unsigned char *m, unsigned int m_len,
     int itemLen = 0;
 
     ctx = rsa_get_pk_ctx(rsa);
-    if (ctx == 0)
+    if (ctx == 0) {
         goto end;
+    }
 
-    if (R_EITEMS_find_item(rsa->eitems, 16, 16, &itemLen, &item, 0) != 0)
+    if (R_EITEMS_find_item(rsa->eitems, 16, 16, &itemLen, &item, 0) != 0) {
         goto end;
+    }
 
-    if (item == 0)
+    if (item == 0) {
         goto end;
+    }
 
     itemLen2 = item->length;
-    if ((buf = R_malloc(itemLen2)) == 0)
+    if ((buf = R_malloc(itemLen2)) == 0) {
         goto end;
+    }
 
-    if (PK_pub_dec(ctx, buf, &itemLen2, (void *)itemLen2, sigbuf, (void *)siglen, 0) != 0)
+    if (PK_pub_dec(ctx, buf, &itemLen2, (void *)itemLen2, sigbuf, (void *)siglen, 0) != 0) {
         goto end;
+    }
 
-    if ((m_len != 0) && ((unsigned int)itemLen2 > m_len) &&
-        (memcmp(m, (char *)buf + (itemLen2 - m_len), m_len) == 0))
+    if ((m_len != 0) && ((unsigned int)itemLen2 > m_len) && (memcmp(m, (char *)buf + (itemLen2 - m_len), m_len) == 0)) {
         result = 1;
-    else
+    } else {
         result = 0;
+    }
 
 end:
-    if (buf != 0)
+    if (buf != 0) {
         R_free(buf);
+    }
     return result;
 }

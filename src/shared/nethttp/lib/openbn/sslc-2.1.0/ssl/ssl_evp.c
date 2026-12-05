@@ -1,19 +1,17 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_evp.c). */
-/*
- * SSL_EVP_PKEY_* and SSL_X509_certificate_type*: SSL-C wrappers of the EVP_PKEY_* functions.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_evp.c). SSL_EVP_PKEY_* and SSL_X509_certificate_type*: SSL-C
+   wrappers of the EVP_PKEY_* functions. */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
-
 #define SSL_EVP_GATED_TYPE 116
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_EVP_PKEY_bits
 int SSL_EVP_PKEY_bits(EVP_PKEY *pkey) {
     if (pkey->type == SSL_EVP_GATED_TYPE) {
-        if (SSL_feature_test(2) == 0)
+        if (SSL_feature_test(2) == 0) {
             goto zero;
+        }
     }
     return EVP_PKEY_bits(pkey);
 zero:
@@ -22,8 +20,9 @@ zero:
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_EVP_PKEY_missing_parameters
 int SSL_EVP_PKEY_missing_parameters(EVP_PKEY *pkey) {
-    if (SSL_feature_test(2) != 0)
+    if (SSL_feature_test(2) != 0) {
         return EVP_PKEY_missing_parameters(pkey);
+    }
     return 0;
 }
 
@@ -33,62 +32,67 @@ int SSL_EVP_PKEY_key_type(int type) {
 }
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_X509_certificate_type_ex
-int SSL_X509_certificate_type_ex(sig_type,pkey)
+int SSL_X509_certificate_type_ex(sig_type, pkey)
 int sig_type;
-EVP_PKEY *pkey; {
+EVP_PKEY *pkey;
+{
     int ret;
 
-    ret=0;
-    if (pkey == NULL) return(0);
+    ret = 0;
+    if (pkey == NULL) {
+        return (0);
+    }
 
-    switch (SSL_EVP_PKEY_key_type((int)pkey))
-        {
+    switch (SSL_EVP_PKEY_key_type((int)pkey)) {
     case 6:
-        ret=0x11;
-        ret|=0x20;
+        ret = 0x11;
+        ret |= 0x20;
         break;
     case 116:
-        ret=0x12;
+        ret = 0x12;
         break;
     case 28:
-        ret=0x44;
+        ret = 0x44;
         break;
     default:
         break;
-        }
+    }
 
-    switch (sig_type)
-        {
+    switch (sig_type) {
     case 6:
-        ret|=0x100;
+        ret |= 0x100;
         break;
     case 512:
-        ret|=0x200;
+        ret |= 0x200;
         break;
     default:
         break;
-        }
-
-    if (SSL_EVP_PKEY_size(pkey) < 513)
-        ret|=0x1000;
-
-    return(ret);
     }
+
+    if (SSL_EVP_PKEY_size(pkey) < 513) {
+        ret |= 0x1000;
+    }
+
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_X509_certificate_type
-int SSL_X509_certificate_type(x,pkey)
+int SSL_X509_certificate_type(x, pkey)
 X509 *x;
-EVP_PKEY *pkey; {
+EVP_PKEY *pkey;
+{
     EVP_PKEY *pk;
 
-    if (x == NULL)
-        {
-        return(0);
-        }
-    if (pkey == NULL)
-        pk=SSLCERT_get_pubkey(x);
-    else
-        pk=pkey;
-    if (pk == NULL) return(0);
-    return(SSL_X509_certificate_type_ex(SSLCERT_get_signature_type(x),pk));
+    if (x == NULL) {
+        return (0);
     }
+    if (pkey == NULL) {
+        pk = SSLCERT_get_pubkey(x);
+    } else {
+        pk = pkey;
+    }
+    if (pk == NULL) {
+        return (0);
+    }
+    return (SSL_X509_certificate_type_ex(SSLCERT_get_signature_type(x), pk));
+}

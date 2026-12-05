@@ -1,48 +1,46 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA7608.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BA3E08 BN_mod
-#define func_00BA4178 BN_value_one
-#define func_00BA4268 BN_num_bits
-#define func_00BA42B0 BN_clear_free
-#define func_00BA4480 BN_init
-#define func_00BA4808 BN_set_word
-#define func_00BA4A70 BN_ucmp
-#define func_00BA4CC0 BN_is_bit_set
-#define func_00BA51C8 BN_mod_mul_montgomery
-#define func_00BA53D0 BN_from_montgomery
-#define func_00BA5600 BN_MONT_CTX_new
-#define func_00BA5690 BN_MONT_CTX_free
-#define func_00BA7608 BN_mod_exp2_mont
-#define func_00BA8C68 BN_MONT_CTX_set_word
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_mod_exp2_mont.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA7608.c. */
 
 #include "pes6/https/ssleay_091b_types.h"
+
 typedef struct bn_mont_ctx_st {
     unsigned char reserved_00[12];
     BIGNUM RR;
     unsigned char reserved_20[56];
 } BN_MONT_CTX;
-extern BIGNUM *func_00BA4178(void);
-extern int func_00BA4268(BIGNUM *a);
-extern void func_00BA4480(BIGNUM *);
-extern void func_00BA42B0(BIGNUM *a);
-extern int func_00BA3E08(BIGNUM *rem, BIGNUM *m, BIGNUM *d, BN_CTX *ctx);
-extern int func_00BA4808(BIGNUM *a, unsigned long w);
-extern int func_00BA4CC0(BIGNUM *a, int n);
-extern int func_00BA4A70(BIGNUM *a, BIGNUM *b);
-extern BN_MONT_CTX *func_00BA5600(void);
-extern int func_00BA51C8(BIGNUM *r, BIGNUM *a, BIGNUM *b, BN_MONT_CTX *mont, BN_CTX *ctx);
-extern int func_00BA53D0(BIGNUM *r, BIGNUM *a, BN_MONT_CTX *mont, BN_CTX *ctx);
-extern void func_00BA5690(BN_MONT_CTX *mont);
-extern int func_00BA8C68(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx);
 
+extern BIGNUM *BN_value_one(void);
 
+extern int BN_num_bits(BIGNUM *a);
+
+extern void BN_init(BIGNUM *);
+
+extern void BN_clear_free(BIGNUM *a);
+
+extern int BN_mod(BIGNUM *rem, BIGNUM *m, BIGNUM *d, BN_CTX *ctx);
+
+extern int BN_set_word(BIGNUM *a, unsigned long w);
+
+extern int BN_is_bit_set(BIGNUM *a, int n);
+
+extern int BN_ucmp(BIGNUM *a, BIGNUM *b);
+
+extern BN_MONT_CTX *BN_MONT_CTX_new(void);
+
+extern int BN_mod_mul_montgomery(BIGNUM *r, BIGNUM *a, BIGNUM *b, BN_MONT_CTX *mont, BN_CTX *ctx);
+
+extern int BN_from_montgomery(BIGNUM *r, BIGNUM *a, BN_MONT_CTX *mont, BN_CTX *ctx);
+
+extern void BN_MONT_CTX_free(BN_MONT_CTX *mont);
+
+extern int BN_MONT_CTX_set_word(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx);
+
+/* @bug: with both exponents zero the 1 is put in a temporary, rr is never written and the two BN_CTX temporaries are
+   not given back. */
 // src: PES6 src/overlays/https/func_00BA7608.c func_00BA7608
-int func_00BA7608(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BIGNUM *m,
-                  BN_CTX *ctx, BN_MONT_CTX *in_mont) {
+int BN_mod_exp2_mont(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BIGNUM *m, BN_CTX *ctx,
+                     BN_MONT_CTX *in_mont) {
     int i;
     int j;
     int k;
@@ -70,57 +68,67 @@ int func_00BA7608(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BI
     }
     d = &ctx->bn[ctx->tos++];
     r = &ctx->bn[ctx->tos++];
-    bits1 = func_00BA4268(p1);
-    bits2 = func_00BA4268(p2);
+    bits1 = BN_num_bits(p1);
+    bits2 = BN_num_bits(p2);
     if ((bits1 == 0) && (bits2 == 0)) {
-        func_00BA4808(r, 1);
+        BN_set_word(r, 1);
         return 1;
     }
     bits = (bits1 > bits2) ? (bits1) : (bits2);
-    if (in_mont != 0)
+    if (in_mont != 0) {
         mont = in_mont;
-    else {
-        if ((mont = func_00BA5600()) == 0)
+    } else {
+        if ((mont = BN_MONT_CTX_new()) == 0) {
             goto err;
-        if (!func_00BA8C68(mont, m, ctx))
+        }
+        if (!BN_MONT_CTX_set_word(mont, m, ctx)) {
             goto err;
+        }
     }
-    func_00BA4480(&val[0][0]);
-    func_00BA4480(&val[1][1]);
-    func_00BA4480(&val[0][1]);
-    func_00BA4480(&val[1][0]);
+    BN_init(&val[0][0]);
+    BN_init(&val[1][1]);
+    BN_init(&val[0][1]);
+    BN_init(&val[1][0]);
     ts = 1;
-    if (func_00BA4A70(a1, m) >= 0) {
-        func_00BA3E08(&val[1][0], a1, m, ctx);
+    if (BN_ucmp(a1, m) >= 0) {
+        BN_mod(&val[1][0], a1, m, ctx);
         aa1 = &val[1][0];
-    } else
+    } else {
         aa1 = a1;
-    if (func_00BA4A70(a2, m) >= 0) {
-        func_00BA3E08(&val[0][1], a2, m, ctx);
+    }
+    if (BN_ucmp(a2, m) >= 0) {
+        BN_mod(&val[0][1], a2, m, ctx);
         aa2 = &val[0][1];
-    } else
+    } else {
         aa2 = a2;
-    if (!func_00BA51C8(&val[1][0], aa1, &mont->RR, mont, ctx))
+    }
+    if (!BN_mod_mul_montgomery(&val[1][0], aa1, &mont->RR, mont, ctx)) {
         goto err;
-    if (!func_00BA51C8(&val[0][1], aa2, &mont->RR, mont, ctx))
+    }
+    if (!BN_mod_mul_montgomery(&val[0][1], aa2, &mont->RR, mont, ctx)) {
         goto err;
-    if (!func_00BA51C8(&val[1][1], &val[1][0], &val[0][1], mont, ctx))
+    }
+    if (!BN_mod_mul_montgomery(&val[1][1], &val[1][0], &val[0][1], mont, ctx)) {
         goto err;
+    }
     window = 2;
     k = 1 << window;
     for (x = 0; x < k; x++) {
         if (x >= 2) {
-            func_00BA4480(&val[x][0]);
-            func_00BA4480(&val[x][1]);
-            if (!func_00BA51C8(&val[x][0], &val[1][0], &val[x - 1][0], mont, ctx))
+            BN_init(&val[x][0]);
+            BN_init(&val[x][1]);
+            if (!BN_mod_mul_montgomery(&val[x][0], &val[1][0], &val[x - 1][0], mont, ctx)) {
                 goto err;
-            if (!func_00BA51C8(&val[x][1], &val[1][0], &val[x - 1][1], mont, ctx))
+            }
+            if (!BN_mod_mul_montgomery(&val[x][1], &val[1][0], &val[x - 1][1], mont, ctx)) {
                 goto err;
+            }
         }
         for (y = 2; y < k; y++) {
-            func_00BA4480(&val[x][y]);
-            if (!func_00BA51C8(&val[x][y], &val[x][y - 1], &val[0][1], mont, ctx))
+            BN_init(&val[x][y]);
+            if (!BN_mod_mul_montgomery(&val[x][y], &val[x][y - 1], &val[0][1], mont, ctx)) {
                 goto err;
+            }
         }
     }
 
@@ -130,58 +138,67 @@ int func_00BA7608(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BI
     yvalue = 0;
     wstart = bits - 1;
     wend = 0;
-    if (!func_00BA51C8(r, func_00BA4178(), &mont->RR, mont, ctx))
+    if (!BN_mod_mul_montgomery(r, BN_value_one(), &mont->RR, mont, ctx)) {
         goto err;
+    }
     for (;;) {
-        xvalue = func_00BA4CC0(p1, wstart);
-        yvalue = func_00BA4CC0(p2, wstart);
+        xvalue = BN_is_bit_set(p1, wstart);
+        yvalue = BN_is_bit_set(p2, wstart);
         if (!(xvalue || yvalue)) {
             if (!start) {
-                if (!func_00BA51C8(r, r, r, mont, ctx))
+                if (!BN_mod_mul_montgomery(r, r, r, mont, ctx)) {
                     goto err;
+                }
             }
             wstart--;
-            if (wstart < 0)
+            if (wstart < 0) {
                 break;
+            }
             continue;
         }
         j = wstart;
         wend = 0;
         for (i = 1; i < window; i++) {
-            if ((wstart - i) < 0)
+            if ((wstart - i) < 0) {
                 break;
+            }
             xvalue += xvalue;
-            xvalue |= func_00BA4CC0(p1, wstart - i);
+            xvalue |= BN_is_bit_set(p1, wstart - i);
             yvalue += yvalue;
-            yvalue |= func_00BA4CC0(p2, wstart - i);
+            yvalue |= BN_is_bit_set(p2, wstart - i);
         }
 
-        if (!start)
+        if (!start) {
             for (j = 0; j < i; j++) {
-                if (!func_00BA51C8(r, r, r, mont, ctx))
+                if (!BN_mod_mul_montgomery(r, r, r, mont, ctx)) {
                     goto err;
+                }
             }
+        }
 
         if (xvalue || yvalue) {
-            if (!func_00BA51C8(r, r, &val[xvalue][yvalue], mont, ctx))
+            if (!BN_mod_mul_montgomery(r, r, &val[xvalue][yvalue], mont, ctx)) {
                 goto err;
+            }
         }
         wstart -= i;
         start = 0;
-        if (wstart < 0)
+        if (wstart < 0) {
             break;
+        }
     }
 
-    func_00BA53D0(rr, r, mont, ctx);
+    BN_from_montgomery(rr, r, mont, ctx);
     ret = 1;
 err:
-    if ((in_mont == 0) && (mont != 0))
-        func_00BA5690(mont);
+    if ((in_mont == 0) && (mont != 0)) {
+        BN_MONT_CTX_free(mont);
+    }
 
     ctx->tos -= 2;
     for (i = 0; i < ts; i++) {
         for (j = 0; j < ts; j++) {
-            func_00BA42B0(&val[i][j]);
+            BN_clear_free(&val[i][j]);
         }
     }
 

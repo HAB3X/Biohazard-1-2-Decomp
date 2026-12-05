@@ -1,23 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00B9CC38 d2i_ASN1_BIT_STRING
-#define func_00B9DD38 d2i_ASN1_INTEGER
-#define func_00B9EFB0 ASN1_get_object
-#define func_00B9F3D0 asn1_Finish
-#define func_00B9F450 asn1_GetSequence
-#define func_00B9F690 ASN1_STRING_free
-#define func_00B9F740 asn1_add_error
-#define func_00B9FC88 d2i_X509_NAME
-#define func_00BA0268 d2i_ASN1_SET
-#define func_00BB3380 ERR_put_error
-#define func_00BD9F08 sk_pop
-#define func_00BE0020 d2i_X509_ALGOR
-#define func_00BE0B08 X509_CINF_new
-#define func_00BE0BD0 X509_CINF_free
-#define func_00BE1E10 d2i_X509_EXTENSION
-#define func_00BE20F0 X509_EXTENSION_free
-#define func_00BE2220 d2i_X509_PUBKEY
-#define func_00BE2C38 d2i_X509_VAL
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_X509_CINF; code derived from SSLeay / OpenSSL. */
+
 /* PAL d2i_X509_CINF, adapted from crypto/asn1/x_cinf.c and asn1_mac.h
  * in SSLeay 0.9.1b. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -76,7 +59,7 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/err.h"
 #include "pes6/https/ssleay_091b_types.h"
 
 typedef struct asn1_ctx_st {
@@ -86,7 +69,9 @@ typedef struct asn1_ctx_st {
     unsigned char *max, *q, **pp;
     int line;
 } ASN1_CTX;
+
 typedef struct X509_name_st X509_NAME;
+
 typedef struct x509_cinf_st {
     ASN1_STRING *version, *serialNumber;
     X509_ALGOR *signature;
@@ -98,23 +83,37 @@ typedef struct x509_cinf_st {
     STACK *extensions;
 } X509_CINF;
 
-extern X509_CINF *func_00BE0B08(void);
-extern void func_00BE0BD0(X509_CINF *certificate);
-extern int func_00B9F450(ASN1_CTX *ctx, long *length);
-extern int func_00B9EFB0(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
-extern ASN1_STRING *func_00B9DD38(ASN1_STRING **value, unsigned char **cursor, long size);
-extern ASN1_STRING *func_00B9CC38(ASN1_STRING **value, unsigned char **cursor, long size);
-extern X509_ALGOR *func_00BE0020(X509_ALGOR **value, unsigned char **cursor, long size);
-extern X509_NAME *func_00B9FC88(X509_NAME **value, unsigned char **cursor, long size);
-extern X509_VAL *func_00BE2C38(X509_VAL **value, unsigned char **cursor, long size);
-extern X509_PUBKEY *func_00BE2220(X509_PUBKEY **value, unsigned char **cursor, long size);
-extern void func_00B9F690(ASN1_STRING *value);
-extern char *func_00BD9F08(STACK *stack);
-extern X509_EXTENSION *func_00BE1E10(X509_EXTENSION **value, unsigned char **cursor, long size);
-extern void func_00BE20F0(X509_EXTENSION *extension);
-extern int func_00B9F3D0(ASN1_CTX *ctx);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
-extern void func_00B9F740(unsigned char *start, int offset);
+extern X509_CINF *X509_CINF_new(void);
+
+extern void X509_CINF_free(X509_CINF *certificate);
+
+extern int asn1_GetSequence(ASN1_CTX *ctx, long *length);
+
+extern int ASN1_get_object(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
+
+extern ASN1_STRING *d2i_ASN1_INTEGER(ASN1_STRING **value, unsigned char **cursor, long size);
+
+extern ASN1_STRING *d2i_ASN1_BIT_STRING(ASN1_STRING **value, unsigned char **cursor, long size);
+
+extern X509_ALGOR *d2i_X509_ALGOR(X509_ALGOR **value, unsigned char **cursor, long size);
+
+extern X509_NAME *d2i_X509_NAME(X509_NAME **value, unsigned char **cursor, long size);
+
+extern X509_VAL *d2i_X509_VAL(X509_VAL **value, unsigned char **cursor, long size);
+
+extern X509_PUBKEY *d2i_X509_PUBKEY(X509_PUBKEY **value, unsigned char **cursor, long size);
+
+extern void ASN1_STRING_free(ASN1_STRING *value);
+
+extern char *sk_pop(STACK *stack);
+
+extern X509_EXTENSION *d2i_X509_EXTENSION(X509_EXTENSION **value, unsigned char **cursor, long size);
+
+extern void X509_EXTENSION_free(X509_EXTENSION *extension);
+
+extern int asn1_Finish(ASN1_CTX *ctx);
+
+extern void asn1_add_error(unsigned char *start, int offset);
 
 #define READ_FIELD(field, decoder, sourceLine) { \
     c.q = c.p; \
@@ -129,7 +128,7 @@ extern void func_00B9F740(unsigned char *start, int offset);
     if (c.slen && ((*c.p & ~0x20) == (0x80 | (tag)))) { \
         unsigned char originalTag = *c.p; \
         *c.p = (originalTag & ~0x1f) | 3; \
-        READ_FIELD(field, func_00B9CC38, sourceLine); \
+        READ_FIELD(field, d2i_ASN1_BIT_STRING, sourceLine); \
         *c.q = originalTag; \
     } \
 }
@@ -144,7 +143,7 @@ X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
     c.q = *input;
     c.error = 4;
     if (!out || !*out) {
-        ret = func_00BE0B08();
+        ret = X509_CINF_new();
         if (!ret) {
             c.line = 59;
             goto error;
@@ -154,7 +153,7 @@ X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
     }
     c.p = *input;
     c.max = length == 0 ? 0 : c.p + length;
-    if (!func_00B9F450(&c, &length)) {
+    if (!asn1_GetSequence(&c, &length)) {
         c.line = 62;
         goto error;
     }
@@ -163,38 +162,39 @@ X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
             int info, tag, tagClass;
             long innerLength;
             c.q = c.p;
-            info = func_00B9EFB0(&c.p, &innerLength, &tag, &tagClass, c.slen);
+            info = ASN1_get_object(&c.p, &innerLength, &tag, &tagClass, c.slen);
             if ((info & 0x80) || innerLength > c.slen - (c.p - c.q)) {
                 c.error = 5;
                 c.line = 66;
                 goto error;
             }
-            if (!func_00B9DD38(&ret->version, &c.p, innerLength)) {
+            if (!d2i_ASN1_INTEGER(&ret->version, &c.p, innerLength)) {
                 c.line = 66;
                 goto error;
             }
             c.slen -= c.p - c.q;
         }
-        if (ret->version->data)
+        if (ret->version->data) {
             version = ret->version->data[0];
+        }
     } else if (ret->version) {
-        func_00B9F690(ret->version);
+        ASN1_STRING_free(ret->version);
         ret->version = 0;
     }
 
-    READ_FIELD(serialNumber, func_00B9DD38, 78);
-    READ_FIELD(signature, func_00BE0020, 79);
-    READ_FIELD(issuer, func_00B9FC88, 80);
-    READ_FIELD(validity, func_00BE2C38, 81);
-    READ_FIELD(subject, func_00B9FC88, 82);
-    READ_FIELD(key, func_00BE2220, 83);
+    READ_FIELD(serialNumber, d2i_ASN1_INTEGER, 78);
+    READ_FIELD(signature, d2i_X509_ALGOR, 79);
+    READ_FIELD(issuer, d2i_X509_NAME, 80);
+    READ_FIELD(validity, d2i_X509_VAL, 81);
+    READ_FIELD(subject, d2i_X509_NAME, 82);
+    READ_FIELD(key, d2i_X509_PUBKEY, 83);
     if (version >= 1) {
         if (ret->issuerUID) {
-            func_00B9F690(ret->issuerUID);
+            ASN1_STRING_free(ret->issuerUID);
             ret->issuerUID = 0;
         }
         if (ret->subjectUID) {
-            func_00B9F690(ret->subjectUID);
+            ASN1_STRING_free(ret->subjectUID);
             ret->subjectUID = 0;
         }
         READ_OPTIONAL_UID(issuerUID, 1, 97);
@@ -202,21 +202,22 @@ X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
     }
     if (version >= 2) {
         if (ret->extensions) {
-            while (ret->extensions->num)
-                func_00BE20F0((X509_EXTENSION *)func_00BD9F08(ret->extensions));
+            while (ret->extensions->num) {
+                X509_EXTENSION_free((X509_EXTENSION *)sk_pop(ret->extensions));
+            }
         }
         if (c.slen && *c.p == 0xa3) {
             int info, tag, tagClass;
             long innerLength;
             c.q = c.p;
-            info = func_00B9EFB0(&c.p, &innerLength, &tag, &tagClass, c.slen);
+            info = ASN1_get_object(&c.p, &innerLength, &tag, &tagClass, c.slen);
             if ((info & 0x80) || innerLength > c.slen - (c.p - c.q)) {
                 c.error = 5;
                 c.line = 108;
                 goto error;
             }
-            if (!func_00BA0268(&ret->extensions, &c.p, innerLength, (char *(*)())func_00BE1E10,
-                               (void (*)())func_00BE20F0, 16, 0)) {
+            if (!d2i_ASN1_SET(&ret->extensions, &c.p, innerLength, (char *(*)())d2i_X509_EXTENSION,
+                              (void (*)())X509_EXTENSION_free, 16, 0)) {
                 c.line = 108;
                 goto error;
             }
@@ -224,19 +225,21 @@ X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
         }
     }
 
-    if (!func_00B9F3D0(&c)) {
+    if (!asn1_Finish(&c)) {
         c.line = 110;
         goto error;
     }
     *input = c.p;
-    if (out)
+    if (out) {
         *out = ret;
+    }
     return ret;
 
 error:
-    func_00BB3380(13, 162, c.error, 0, 0);
-    func_00B9F740(*input, (int)(c.q - *input));
-    if (ret && (!out || *out != ret))
-        func_00BE0BD0(ret);
+    ERR_put_error(13, 162, c.error, 0, 0);
+    asn1_add_error(*input, (int)(c.q - *input));
+    if (ret && (!out || *out != ret)) {
+        X509_CINF_free(ret);
+    }
     return 0;
 }

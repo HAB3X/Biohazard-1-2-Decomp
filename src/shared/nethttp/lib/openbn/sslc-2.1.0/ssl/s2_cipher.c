@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_cipher.c). */
+
 /* ssl/s2_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,38 +58,37 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_cipher.c ssl2_enc
-void ssl2_enc(s,send)
-SSL *s;
-int send; {
+void ssl2_enc(s, send) SSL *s;
+int send;
+{
     EVP_CIPHER_CTX *ds;
     unsigned long l;
     int bs;
 
-    if (send)
-        {
-        ds=s->enc_write_ctx;
-        l=s->s2->wlength;
-        }
-    else
-        {
-        ds=s->enc_read_ctx;
-        l=s->s2->rlength;
-        }
+    if (send) {
+        ds = s->enc_write_ctx;
+        l = s->s2->wlength;
+    } else {
+        ds = s->enc_read_ctx;
+        l = s->s2->rlength;
+    }
 
     /* check for NULL cipher */
-    if (ds == NULL) return;
+    if (ds == NULL) {
+        return;
+    }
 
     /* SSL-C: EVP_CIPHER_CTX_block_size is a function. */
-    bs=EVP_CIPHER_CTX_block_size(ds);
+    bs = EVP_CIPHER_CTX_block_size(ds);
     /* This should be using (bs-1) and bs instead of 7 and 8, but
      * what the hell. */
-    if (bs == 8)
-        l=(l+7)/8*8;
-
-    EVP_Cipher(ds,s->s2->mac_data,s->s2->mac_data,l);
+    if (bs == 8) {
+        l = (l + 7) / 8 * 8;
     }
+
+    EVP_Cipher(ds, s->s2->mac_data, s->s2->mac_data, l);
+}

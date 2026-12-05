@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_clnt.c). */
+
 /* ssl/s3_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,15 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSLerr(SSL_F_SSL3_GET_SERVER_HELLO,ERR_R_MALLOC_FAILURE);
- * SSLerr(SSL_F_SSL3_GET_SERVER_CERTIFICATE,ERR_R_MALLOC_FAILURE);
- * SSLerr(SSL_F_SSL3_GET_SERVER_HELLO,ERR_R_MALLOC_FAILURE);
- * SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE,ERR_R_MALLOC_FAILURE);
- * SSLerr(SSL_F_SSL3_GET_CERTIFICATE_REQUEST,ERR_R_MALLOC_FAILURE);
- * SSLerr(SSL_F_SSL3_GET_SERVER_DONE,ERR_R_MALLOC_FAILURE);
-SSLerr(SSL_F_SSL3_GET_SERVER_HELLO,SSL_R_SSL3_SESSION_ID_TOO_SHORT);
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"
@@ -73,226 +65,174 @@ SSLerr(SSL_F_SSL3_GET_SERVER_HELLO,SSL_R_SSL3_SESSION_ID_TOO_SHORT);
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #include "openbn/rcom-1.1.0/r_rand.h"
-
-#define BREAK break
-
 #ifndef NOPROTO
-int ssl3_client_hello(SSL *s);
-int ssl3_get_server_hello(SSL *s);
-int ssl3_get_certificate_request(SSL *s);
-int ca_dn_cmp(X509_NAME **a,X509_NAME **b);
-int ssl3_get_server_done(SSL *s);
-int ssl3_send_client_verify(SSL *s);
-int ssl3_send_client_certificate(SSL *s);
+
 int ssl3_send_client_key_exchange(SSL *s);
-int ssl3_get_key_exchange(SSL *s);
-int ssl3_get_server_certificate(SSL *s);
-int ssl3_check_cert_and_algorithm(SSL *s);
+
 #else
-int ssl3_client_hello();
-int ssl3_get_server_hello();
-int ssl3_get_certificate_request();
-int ca_dn_cmp();
-int ssl3_get_server_done();
-int ssl3_send_client_verify();
-int ssl3_send_client_certificate();
+
 int ssl3_send_client_key_exchange();
-int ssl3_get_key_exchange();
-int ssl3_get_server_certificate();
-int ssl3_check_cert_and_algorithm();
+
 #endif
-
-int ssl3_client_hello();
-
-int ssl3_get_server_hello();
-
 #line 672 /* the line number is part of the binary */
-int ssl3_get_server_certificate();
-
 #line 820 /* the line number is part of the binary */
-int ssl3_get_key_exchange();
-
-int ssl3_get_certificate_request();
-
-int ca_dn_cmp();
-
-int ssl3_get_server_done();
-
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_send_client_key_exchange
 #line 1346
+
 int ssl3_send_client_key_exchange(s)
 SSL *s;
 {
-    unsigned char *p,*q,*d;
-    int n,max;
+    unsigned char *p, *q, *d;
+    int n, max;
     unsigned long l;
     unsigned long alg2;
-    EVP_PKEY *pkey=NULL;
+    EVP_PKEY *pkey = NULL;
     unsigned char *pub;
     int pub_len;
-    DH *dh_srvr=NULL,*dh_clnt=NULL;
+    DH *dh_srvr = NULL, *dh_clnt = NULL;
 
-    if (s->state == SSL3_ST_CW_KEY_EXCH_A)
-        {
-        d=(unsigned char *)s->init_buf->data;
-        max=s->init_buf->max;
-        p= &(d[4]);
+    if (s->state == SSL3_ST_CW_KEY_EXCH_A) {
+        d = (unsigned char *)s->init_buf->data;
+        max = s->init_buf->max;
+        p = &(d[4]);
 
-        l=s->s3->tmp.new_cipher->algorithms;
-        alg2=s->s3->tmp.new_cipher->algorithm2;
+        l = s->s3->tmp.new_cipher->algorithms;
+        alg2 = s->s3->tmp.new_cipher->algorithm2;
 
 #ifndef NO_RSA
-        if (l & SSL_kRSA)
-            {
+        if (l & SSL_kRSA) {
             RSA *rsa;
             unsigned char tmp_buf[48];
 
             /* SSL-C: temporary key by export length */
-            if ((l & SSL_EXP) && ((int)(alg2 & 0xff00) == 0x400) &&
-                (s->session->cert->rsa_tmp_c != NULL))
-                rsa=s->session->cert->rsa_tmp_c;
-            else if ((l & SSL_EXP) && (s->session->cert->rsa_tmp_b != NULL))
-                rsa=s->session->cert->rsa_tmp_b;
-            else if (!(l & SSL_EXP) && (s->session->cert->rsa_tmp != NULL))
-                rsa=s->session->cert->rsa_tmp;
-            else
-                {
-                pkey=SSLCERT_get_pubkey(s->session->cert->pkeys[SSL_PKEY_RSA_ENC].x509);
-                if ((pkey == NULL) ||
-                    (pkey->type != EVP_PKEY_RSA) ||
-                    (pkey->pkey.rsa == NULL))
-                    {
+            if ((l & SSL_EXP) && ((int)(alg2 & 0xff00) == 0x400) && (s->session->cert->rsa_tmp_c != NULL)) {
+                rsa = s->session->cert->rsa_tmp_c;
+            } else if ((l & SSL_EXP) && (s->session->cert->rsa_tmp_b != NULL)) {
+                rsa = s->session->cert->rsa_tmp_b;
+            } else if (!(l & SSL_EXP) && (s->session->cert->rsa_tmp != NULL)) {
+                rsa = s->session->cert->rsa_tmp;
+            } else {
+                pkey = SSLCERT_get_pubkey(s->session->cert->pkeys[SSL_PKEY_RSA_ENC].x509);
+                if ((pkey == NULL) || (pkey->type != EVP_PKEY_RSA) || (pkey->pkey.rsa == NULL)) {
 #line 1390 /* the line number is part of the binary */
-                    SSLerr(153,157);
+                    SSLerr(153, 157);
                     goto err;
-                    }
-                rsa=pkey->pkey.rsa;
                 }
-
-            tmp_buf[0]=s->client_version>>8;
-            tmp_buf[1]=s->client_version&0xff;
-            R_rand_bytes(R_rand_get_default(),&(tmp_buf[2]),SSL_MAX_MASTER_KEY_LENGTH-2);
-
-            s->session->master_key_length=SSL_MAX_MASTER_KEY_LENGTH;
-
-            q=p;
-            /* Fix buf for TLS and beyond */
-            if (s->version > SSL3_VERSION)
-                p+=2;
-            n=RSA_public_encrypt(SSL_MAX_MASTER_KEY_LENGTH,
-                tmp_buf,p,rsa,RSA_PKCS1_PADDING);
-            /* SSL-C: the PKCS1_CHECK block is compiled in */
-            if (s->options & 0x08000000L) p[1]++;
-            if (s->options & 0x10000000L) tmp_buf[0]=0x70;
-            if (n <= 0)
-                {
-#line 1415 /* the line number is part of the binary */
-                SSLerr(153,SSL_R_BAD_RSA_ENCRYPT);
-                goto err;
-                }
-
-            /* Fix buf for TLS and beyond */
-            if (s->version > SSL3_VERSION)
-                {
-                s2n(n,q);
-                n+=2;
-                }
-
-            if ((s->session->master_key_length=
-                s->method->ssl3_enc->generate_master_secret(s,
-                    s->session->master_key,
-                    tmp_buf,48)) == 0)
-                goto err;
-            memset(tmp_buf,0,48);
+                rsa = pkey->pkey.rsa;
             }
-        else
+
+            tmp_buf[0] = s->client_version >> 8;
+            tmp_buf[1] = s->client_version & 0xff;
+            R_rand_bytes(R_rand_get_default(), &(tmp_buf[2]), SSL_MAX_MASTER_KEY_LENGTH - 2);
+
+            s->session->master_key_length = SSL_MAX_MASTER_KEY_LENGTH;
+
+            q = p;
+            /* Fix buf for TLS and beyond */
+            if (s->version > SSL3_VERSION) {
+                p += 2;
+            }
+            n = RSA_public_encrypt(SSL_MAX_MASTER_KEY_LENGTH, tmp_buf, p, rsa, RSA_PKCS1_PADDING);
+            /* SSL-C: the PKCS1_CHECK block is compiled in */
+            if (s->options & 0x08000000L) {
+                p[1]++;
+            }
+            if (s->options & 0x10000000L) {
+                tmp_buf[0] = 0x70;
+            }
+            if (n <= 0) {
+#line 1415 /* the line number is part of the binary */
+                SSLerr(153, SSL_R_BAD_RSA_ENCRYPT);
+                goto err;
+            }
+
+            /* Fix buf for TLS and beyond */
+            if (s->version > SSL3_VERSION) {
+                s2n(n, q);
+                n += 2;
+            }
+
+            if ((s->session->master_key_length =
+                     s->method->ssl3_enc->generate_master_secret(s, s->session->master_key, tmp_buf, 48)) == 0) {
+                goto err;
+            }
+            memset(tmp_buf, 0, 48);
+        } else
 #endif
 #ifndef NO_DH
-        if (l & (SSL_kEDH|SSL_kDHr|SSL_kDHd))
-            {
-            if ((l & SSL_EXP) && (s->session->cert->dh_tmp_b != NULL))
-                dh_srvr=s->session->cert->dh_tmp_b;
-            else if (!(l & SSL_EXP) && (s->session->cert->dh_tmp != NULL))
-                dh_srvr=s->session->cert->dh_tmp;
-            else
-                {
+            if (l & (SSL_kEDH | SSL_kDHr | SSL_kDHd)) {
+            if ((l & SSL_EXP) && (s->session->cert->dh_tmp_b != NULL)) {
+                dh_srvr = s->session->cert->dh_tmp_b;
+            } else if (!(l & SSL_EXP) && (s->session->cert->dh_tmp != NULL)) {
+                dh_srvr = s->session->cert->dh_tmp;
+            } else {
                 /* we get them from the cert */
-                ssl3_send_alert(s,SSL3_AL_FATAL,SSL_AD_HANDSHAKE_FAILURE);
+                ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_HANDSHAKE_FAILURE);
 #line 1448 /* the line number is part of the binary */
-                SSLerr(153,238);
+                SSLerr(153, 238);
                 goto err;
-                }
+            }
 
             /* generate a new random key */
-            if ((dh_clnt=DH_params_dup(dh_srvr)) == NULL)
-                {
-                SSLerr(153,2053);
+            if ((dh_clnt = DH_params_dup(dh_srvr)) == NULL) {
+                SSLerr(153, 2053);
                 goto err;
-                }
-            if (!DH_generate_key(dh_clnt))
-                {
-                SSLerr(153,2053);
+            }
+            if (!DH_generate_key(dh_clnt)) {
+                SSLerr(153, 2053);
                 goto err;
-                }
+            }
 
             /* use the 'p' output buffer for the DH key, but
              * make sure to clear it out afterwards */
 
-            DH_get(dh_srvr,3,&pub,&pub_len);
-            if (DH_compute_key(p,&n,max-(p-d),pub,pub_len,dh_clnt) <= 0)
-                {
+            DH_get(dh_srvr, 3, &pub, &pub_len);
+            if (DH_compute_key(p, &n, max - (p - d), pub, pub_len, dh_clnt) <= 0) {
 #line 1471 /* the line number is part of the binary */
-                SSLerr(153,2053);
+                SSLerr(153, 2053);
                 goto err;
-                }
+            }
 
             /* generate master key from the result */
-            if ((s->session->master_key_length=
-                s->method->ssl3_enc->generate_master_secret(s,
-                    s->session->master_key,p,n)) == 0)
+            if ((s->session->master_key_length =
+                     s->method->ssl3_enc->generate_master_secret(s, s->session->master_key, p, n)) == 0) {
                 goto err;
+            }
             /* clean up */
-            memset(p,0,n);
+            memset(p, 0, n);
 
             /* send off the data */
-            DH_get(dh_clnt,3,&pub,&n);
-            s2n(n,p);
-            memcpy(p,pub,n);
-            n+=2;
+            DH_get(dh_clnt, 3, &pub, &n);
+            s2n(n, p);
+            memcpy(p, pub, n);
+            n += 2;
 
             DH_free(dh_clnt);
-            dh_clnt=NULL;
-            }
-        else
+            dh_clnt = NULL;
+        } else
 #endif
-            {
-            ssl3_send_alert(s,SSL3_AL_FATAL,SSL_AD_HANDSHAKE_FAILURE);
+        {
+            ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_HANDSHAKE_FAILURE);
 #line 1499 /* the line number is part of the binary */
-            SSLerr(153,157);
+            SSLerr(153, 157);
             goto err;
-            }
-
-        *(d++)=SSL3_MT_CLIENT_KEY_EXCHANGE;
-        l2n3(n,d);
-
-        s->state=SSL3_ST_CW_KEY_EXCH_B;
-        /* number of bytes to write */
-        s->init_num=n+4;
-        s->init_off=0;
         }
 
-    /* SSL3_ST_CW_KEY_EXCH_B */
-    return(ssl3_do_write(s,SSL3_RT_HANDSHAKE));
-err:
-    if (dh_clnt != NULL) DH_free(dh_clnt);
-    return(-1);
+        *(d++) = SSL3_MT_CLIENT_KEY_EXCHANGE;
+        l2n3(n, d);
+
+        s->state = SSL3_ST_CW_KEY_EXCH_B;
+        /* number of bytes to write */
+        s->init_num = n + 4;
+        s->init_off = 0;
     }
 
-int ssl3_send_client_verify();
-
-int ssl3_send_client_certificate();
-
-#define has_bits(i,m)   (((i)&(m)) == (m))
-
-int ssl3_check_cert_and_algorithm();
+    /* SSL3_ST_CW_KEY_EXCH_B */
+    return (ssl3_do_write(s, SSL3_RT_HANDSHAKE));
+err:
+    if (dh_clnt != NULL) {
+        DH_free(dh_clnt);
+    }
+    return (-1);
+}

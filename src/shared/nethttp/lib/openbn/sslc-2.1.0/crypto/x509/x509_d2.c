@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_d2.c). */
+
 /* crypto/x509/x509_d2.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,52 +58,51 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/crypto.h"
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
-
 #ifndef NO_STDIO
 
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_d2.c X509_STORE_load_locations
 #line 87
-int X509_STORE_load_locations(ctx,file,path)
+
+int X509_STORE_load_locations(ctx, file, path)
 X509_STORE *ctx;
 char *file;
-char *path; {
+char *path;
+{
     X509_LOOKUP *lookup;
-    int i= -1,j= -1;
+    int i = -1, j = -1;
 
-    if (file != NULL)
-        {
-        lookup=X509_STORE_add_lookup(ctx,X509_LOOKUP_file());
-        if (lookup == NULL) return(0);
-        i=X509_LOOKUP_ctrl(lookup,X509_L_FILE_LOAD,file,
-            (long)X509_FILETYPE_PEM,NULL);
+    if (file != NULL) {
+        lookup = X509_STORE_add_lookup(ctx, X509_LOOKUP_file());
+        if (lookup == NULL) {
+            return (0);
         }
-    if (path != NULL)
-        {
-        lookup=X509_STORE_add_lookup(ctx,X509_LOOKUP_hash_dir());
-        if (lookup == NULL) return(0);
-        j=X509_LOOKUP_ctrl(lookup,X509_L_ADD_DIR,path,
-            (long)X509_FILETYPE_PEM,NULL);
-        }
-    if ((i == -1) && (j == -1))
-        {
-#line 64 /* the line number is part of the binary */
-        X509err(226,158);
-        return(0);
-        }
-    else if ((i == 0) && (j == 0))
-        return(0);
-    else if (((i == 0) && (j == -1)) || ((i == -1) && (j == 0)))
-        return(0);
-    else if (((i > 0) && (j == -1)) || ((i == -1) && (j > 0)))
-        return((j < i)?i:j);
-    return(1);
+        i = X509_LOOKUP_ctrl(lookup, X509_L_FILE_LOAD, file, (long)X509_FILETYPE_PEM, NULL);
     }
+    if (path != NULL) {
+        lookup = X509_STORE_add_lookup(ctx, X509_LOOKUP_hash_dir());
+        if (lookup == NULL) {
+            return (0);
+        }
+        j = X509_LOOKUP_ctrl(lookup, X509_L_ADD_DIR, path, (long)X509_FILETYPE_PEM, NULL);
+    }
+    if ((i == -1) && (j == -1)) {
+#line 64 /* the line number is part of the binary */
+        X509err(226, 158);
+        return (0);
+    } else if ((i == 0) && (j == 0)) {
+        return (0);
+    } else if (((i == 0) && (j == -1)) || ((i == -1) && (j == 0))) {
+        return (0);
+    } else if (((i > 0) && (j == -1)) || ((i == -1) && (j > 0))) {
+        return ((j < i) ? i : j);
+    }
+    return (1);
+}
 
 #endif

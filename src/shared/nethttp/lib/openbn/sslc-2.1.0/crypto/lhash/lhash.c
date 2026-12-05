@@ -88,11 +88,11 @@ LHASH_NODE **getrn();
 #endif
 
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_doall
-void lh_doall(lh, func)
-LHASH *lh;
-void (*func)(); {
-    lh_doall_arg(lh,func,NULL);
-    }
+void lh_doall(lh, func) LHASH *lh;
+void (*func)();
+{
+    lh_doall_arg(lh, func, NULL);
+}
 
 void expand();
 

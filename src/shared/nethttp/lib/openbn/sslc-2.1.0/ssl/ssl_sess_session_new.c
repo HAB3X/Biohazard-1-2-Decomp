@@ -1,7 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c). */
-#define R_time_import mpvhook_IsDecodable
-#define ssl_session_meth D_0071994C
 /* ssl/ssl_sess.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,6 +58,9 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define R_time_import mpvhook_IsDecodable
+#define ssl_session_meth D_0071994C
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"

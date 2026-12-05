@@ -4852,3 +4852,77 @@ void func_005525D0(const char *text, s32 x, s32 y, s32 lineH) {
         func_001B43C0((u8 *)buf);
     }
 }
+
+#ifdef NON_MATCHING   /* 16 differ: the original adds the row's offset first in each tile address */
+void func_001B6EF0(s32 id);
+
+/* The demo work's square grid of tiles (n a side, rows of 5; -1 the hole). */
+typedef struct {
+#ifdef VERSION_F2
+    u8 unk0[0x74];
+    s32 n;                  /* 0x74 */
+    u8 unk78[0xDC - 0x78];
+#else
+    u8 unk0[0x6C];
+    s32 n;                  /* 0x6C */
+    u8 unk70[0xD4 - 0x70];
+#endif
+    s32 tile[5][5];         /* 0xD4 (File 2 0xDC) */
+} TileWork;
+
+#define TW ((TileWork *)D_0023BE40)
+
+/* Slides the tile next to the hole into it, from the side dir names (0 below, 1 above, 2 right, 3 left),
+   with the sound when asked. */
+void func_0054D2A0(s32 dir, s32 sound) {
+    s32 row;
+    s32 col;
+
+    for (row = 0; row < TW->n; row++) {
+        for (col = 0; col < TW->n; col++) {
+            if (TW->tile[row][col] == -1) {
+                goto found;
+            }
+        }
+    }
+found:
+    switch (dir) {
+    case 0:
+        if (row + 1 < TW->n) {
+            TW->tile[row][col] = TW->tile[row + 1][col];
+            TW->tile[row + 1][col] = -1;
+            if (sound) {
+                func_001B6EF0(2);
+            }
+        }
+        break;
+    case 1:
+        if (row - 1 >= 0) {
+            TW->tile[row][col] = TW->tile[row - 1][col];
+            TW->tile[row - 1][col] = -1;
+            if (sound) {
+                func_001B6EF0(2);
+            }
+        }
+        break;
+    case 2:
+        if (col + 1 < TW->n) {
+            TW->tile[row][col] = TW->tile[row][col + 1];
+            TW->tile[row][col + 1] = -1;
+            if (sound) {
+                func_001B6EF0(2);
+            }
+        }
+        break;
+    case 3:
+        if (col - 1 >= 0) {
+            TW->tile[row][col] = TW->tile[row][col - 1];
+            TW->tile[row][col - 1] = -1;
+            if (sound) {
+                func_001B6EF0(2);
+            }
+        }
+        break;
+    }
+}
+#endif

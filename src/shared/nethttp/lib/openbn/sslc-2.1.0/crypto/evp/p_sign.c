@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_sign.c). */
+
 /* crypto/evp/p_sign.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,26 +58,25 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
-
 #ifdef undef
-
 #endif
 
 /* SSL-C: tmp_ctx is allocated (EVP_MD_CTX_new, EVP_MD_CTX_copy) and freed right after the check of
  * ctx->digest->sign. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_sign.c EVP_SignFinal
 #line 85
-int EVP_SignFinal(ctx,sigret,siglen,pkey)
+
+int EVP_SignFinal(ctx, sigret, siglen, pkey)
 EVP_MD_CTX *ctx;
 unsigned char *sigret;
 unsigned int *siglen;
-EVP_PKEY *pkey; {
+EVP_PKEY *pkey;
+{
     unsigned char m[EVP_MAX_MD_SIZE];
     unsigned int m_len;
     int i;
@@ -84,41 +84,39 @@ EVP_PKEY *pkey; {
     int type;
     EVP_MD_CTX *tmp_ctx;
 
-    ret=0;
-    tmp_ctx=NULL;
-    *siglen=0;
-    tmp_ctx=EVP_MD_CTX_new();
-    if (tmp_ctx == NULL)
+    ret = 0;
+    tmp_ctx = NULL;
+    *siglen = 0;
+    tmp_ctx = EVP_MD_CTX_new();
+    if (tmp_ctx == NULL) {
         goto err;
-    EVP_MD_CTX_copy(tmp_ctx,ctx);
-    EVP_DigestFinal(tmp_ctx,m,&m_len);
-    for (i=0; i<4; i++)
-        {
-        type=ctx->digest->required_pkey_type[i];
-        if (type == 0)
-            break;
-        if (pkey->type == type)
-            {
-            ret=1;
-            break;
-            }
-        }
-    if (!ret)
-        {
-#line 66 /* the line number is part of the binary */
-        EVPerr(EVP_F_EVP_SIGNFINAL,EVP_R_WRONG_PUBLIC_KEY_TYPE);
-        goto err;
-        }
-    if (ctx->digest->sign == NULL)
-        {
-        EVPerr(EVP_F_EVP_SIGNFINAL,EVP_R_NO_SIGN_FUNCTION_CONFIGURED);
-        goto err;
-        }
-    EVP_MD_CTX_free(tmp_ctx);
-    return(ctx->digest->sign(ctx->digest->type,m,m_len,sigret,siglen,
-        pkey->pkey.ptr));
-err:
-    if (tmp_ctx != NULL)
-        EVP_MD_CTX_free(tmp_ctx);
-    return(0);
     }
+    EVP_MD_CTX_copy(tmp_ctx, ctx);
+    EVP_DigestFinal(tmp_ctx, m, &m_len);
+    for (i = 0; i < 4; i++) {
+        type = ctx->digest->required_pkey_type[i];
+        if (type == 0) {
+            break;
+        }
+        if (pkey->type == type) {
+            ret = 1;
+            break;
+        }
+    }
+    if (!ret) {
+#line 66 /* the line number is part of the binary */
+        EVPerr(EVP_F_EVP_SIGNFINAL, EVP_R_WRONG_PUBLIC_KEY_TYPE);
+        goto err;
+    }
+    if (ctx->digest->sign == NULL) {
+        EVPerr(EVP_F_EVP_SIGNFINAL, EVP_R_NO_SIGN_FUNCTION_CONFIGURED);
+        goto err;
+    }
+    EVP_MD_CTX_free(tmp_ctx);
+    return (ctx->digest->sign(ctx->digest->type, m, m_len, sigret, siglen, pkey->pkey.ptr));
+err:
+    if (tmp_ctx != NULL) {
+        EVP_MD_CTX_free(tmp_ctx);
+    }
+    return (0);
+}

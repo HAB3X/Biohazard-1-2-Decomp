@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_rc4.c). */
-#define r4_40_cipher D_00716908
+
 /* crypto/evp/e_rc4.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -58,47 +58,45 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #ifndef NO_RC4
 
+/* the donor headers' and sources' names for these */
+#define r4_40_cipher D_00716908
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
-
 #ifndef NOPROTO
-void rc4_init_key(EVP_CIPHER_CTX *ctx, unsigned char *key,
-    unsigned char *iv,int enc);
-void rc4_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out,
-    unsigned char *in, unsigned int inl);
+
+void rc4_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out, unsigned char *in, unsigned int inl);
+
 #else
-void rc4_init_key();
+
 void rc4_cipher();
+
 #endif
 
-typedef struct
-    {
+typedef struct {
     unsigned char key[EVP_RC4_KEY_SIZE];
     RC4_KEY ks; /* working key */
-    } RC4_EX_KEY;
+} RC4_EX_KEY;
 
 extern EVP_CIPHER r4_40_cipher;
 
-void rc4_init_key();
-
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_rc4.c rc4_cipher
-void rc4_cipher(ctx,out,in,inl)
-EVP_CIPHER_CTX *ctx;
+void rc4_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;
 unsigned char *in;
-unsigned int inl; {
-    RC4_EX_KEY *k=(RC4_EX_KEY *)ctx->cipher_data;
+unsigned int inl;
+{
+    RC4_EX_KEY *k = (RC4_EX_KEY *)ctx->cipher_data;
 
-    RC4(&(k->ks),inl,in,out);
-    }
+    RC4(&(k->ks), inl, in, out);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_rc4.c EVP_rc4_40
 EVP_CIPHER *EVP_rc4_40() {
-    return(&r4_40_cipher);
-    }
+    return (&r4_40_cipher);
+}
+
 #endif

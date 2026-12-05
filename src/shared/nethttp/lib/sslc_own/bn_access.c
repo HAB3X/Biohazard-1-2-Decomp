@@ -8,10 +8,12 @@ typedef struct {
     int max;
     int neg;
     int flags;
-} BIGNUM;                       /* 0x14 */
+} BIGNUM;
 
-extern BIGNUM D_0071B420;       /* one */
+/* 0x14 */
+extern BIGNUM D_0071B420;
 
+/* one */
 BIGNUM *BN_value_one(void) {
     return &D_0071B420;
 }

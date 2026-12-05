@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_v3.c). */
+
 /* crypto/x509/x509_v3.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,7 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/stack/stack.h"
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
@@ -66,47 +66,59 @@
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/x509/x509.h"
 #line 21 /* the line number is part of the binary */
-
 #ifndef NOPROTO
-X509_EXTENSION_METHOD *find_by_nid(int nid);
+
 int xem_cmp(X509_EXTENSION_METHOD **a, X509_EXTENSION_METHOD **b);
+
 #else
-X509_EXTENSION_METHOD *find_by_nid();
+
 int xem_cmp();
+
 #endif
 
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509v3_get_ext_count
 int X509v3_get_ext_count(x)
-STACK *x; {
-    if (x == NULL) return(0);
-    return(sk_num(x));
+STACK *x;
+{
+    if (x == NULL) {
+        return (0);
     }
+    return (sk_num(x));
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509_EXTENSION_get_object
 ASN1_OBJECT *X509_EXTENSION_get_object(ex)
-X509_EXTENSION *ex; {
-    if (ex == NULL) return(NULL);
-    return(ex->object);
+X509_EXTENSION *ex;
+{
+    if (ex == NULL) {
+        return (NULL);
     }
+    return (ex->object);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509_EXTENSION_get_data
 ASN1_OCTET_STRING *X509_EXTENSION_get_data(ex)
-X509_EXTENSION *ex; {
-    if (ex == NULL) return(NULL);
-    return(ex->value);
+X509_EXTENSION *ex;
+{
+    if (ex == NULL) {
+        return (NULL);
     }
+    return (ex->value);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509_EXTENSION_get_critical
 int X509_EXTENSION_get_critical(ex)
-X509_EXTENSION *ex; {
-    if (ex == NULL) return(0);
-    return(ex->critical);
+X509_EXTENSION *ex;
+{
+    if (ex == NULL) {
+        return (0);
     }
-
-X509_EXTENSION_METHOD *find_by_nid();
+    return (ex->critical);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c xem_cmp
-int xem_cmp(a,b)
-X509_EXTENSION_METHOD **a,**b; {
-    return((*a)->nid-(*b)->nid);
-    }
+int xem_cmp(a, b)
+X509_EXTENSION_METHOD **a, **b;
+{
+    return ((*a)->nid - (*b)->nid);
+}

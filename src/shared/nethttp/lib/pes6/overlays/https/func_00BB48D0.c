@@ -1,27 +1,31 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB48D0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BB48D0 EVP_MD_CTX_free
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_MD_CTX_free.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB48D0.c. */
+
 #include "pes6/m2c.h"
 
-s32 func_001C48E8__as_memset(s32 *, s32, s32) __asm__("memset");
-extern s32 func_001C48E8__as_memset(s32 *, s32, s32);
+/* a digest context, as far as this reaches it */
+typedef struct {
+    /* 0x00 */ char unk_00[0x8];
+    /* 0x08 */ s32 size;
+    /* 0x0C */ s32 *md_data;
+} EvpMdCtx;
 
-M2C_UNK func_00BC0A88(s32 *);
+/* match: the calls go through labels so that gcc cannot use its built-in functions */
+s32 memset_call(s32 *, s32, s32) __asm__("memset");
 
+extern s32 memset_call(s32 *, s32, s32);
+
+M2C_UNK R_free(s32 *);
 
 // src: PES6 src/overlays/https/func_00BB48D0.c func_00BB48D0
-void func_00BB48D0(s32 *arg0) {
+void EVP_MD_CTX_free(s32 *arg0) {
     s32 *temp_a0;
 
-    temp_a0 = M2C_FIELD(arg0, s32 **, 0xC);
+    temp_a0 = ((EvpMdCtx *)arg0)->md_data;
     if (temp_a0 != NULL) {
-        func_001C48E8__as_memset(temp_a0, 0, M2C_FIELD(arg0, s32 *, 8));
-        func_00BC0A88(M2C_FIELD(arg0, s32 **, 0xC));
+        memset_call(temp_a0, 0, ((EvpMdCtx *)arg0)->size);
+        R_free(((EvpMdCtx *)arg0)->md_data);
     }
-    func_00BC0A88(arg0);
+    R_free(arg0);
 }

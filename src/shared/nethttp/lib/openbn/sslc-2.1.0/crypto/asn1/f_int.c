@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (f_int.c). */
+
 /* crypto/asn1/f_int.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,124 +58,125 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
-
 #line 53 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/f_int.c a2i_ASN1_INTEGER
 #line 106
-int a2i_ASN1_INTEGER(bp,bs,buf,size)
+
+int a2i_ASN1_INTEGER(bp, bs, buf, size)
 BIO *bp;
 ASN1_INTEGER *bs;
 char *buf;
-int size; {
-    int ret=0;
-    int i,j,k,m,n,again,bufsize;
-    unsigned char *s=NULL,*sp;
+int size;
+{
+    int ret = 0;
+    int i, j, k, m, n, again, bufsize;
+    unsigned char *s = NULL, *sp;
     unsigned char *bufp;
-    int num=0,slen=0,first=1;
+    int num = 0, slen = 0, first = 1;
 
-    bs->type=V_ASN1_INTEGER;
+    bs->type = V_ASN1_INTEGER;
 
-    bufsize=BIO_gets(bp,buf,size);
-    for (;;)
-        {
-        if (bufsize < 1) goto err_sl;
-        i=bufsize;
-        if (buf[i-1] == '\n') buf[--i]='\0';
-        if (i == 0) goto err_sl;
-        if (buf[i-1] == '\r') buf[--i]='\0';
-        if (i == 0) goto err_sl;
-        again=(buf[i-1] == '\\');
+    bufsize = BIO_gets(bp, buf, size);
+    for (;;) {
+        if (bufsize < 1) {
+            goto err_sl;
+        }
+        i = bufsize;
+        if (buf[i - 1] == '\n') {
+            buf[--i] = '\0';
+        }
+        if (i == 0) {
+            goto err_sl;
+        }
+        if (buf[i - 1] == '\r') {
+            buf[--i] = '\0';
+        }
+        if (i == 0) {
+            goto err_sl;
+        }
+        again = (buf[i - 1] == '\\');
 
-        for (j=0; j<i; j++)
-            {
-            if (!(	((buf[j] >= '0') && (buf[j] <= '9')) ||
-                ((buf[j] >= 'a') && (buf[j] <= 'f')) ||
-                ((buf[j] >= 'A') && (buf[j] <= 'F'))))
-                {
-                i=j;
+        for (j = 0; j < i; j++) {
+            if (!(((buf[j] >= '0') && (buf[j] <= '9')) || ((buf[j] >= 'a') && (buf[j] <= 'f')) ||
+                  ((buf[j] >= 'A') && (buf[j] <= 'F')))) {
+                i = j;
                 break;
-                }
             }
-        buf[i]='\0';
+        }
+        buf[i] = '\0';
         /* We have now cleared all the crap off the end of the
          * line */
-        if (i < 2) goto err_sl;
+        if (i < 2) {
+            goto err_sl;
+        }
 
-        bufp=(unsigned char *)buf;
-        if (first)
-            {
-            first=0;
-            if ((bufp[0] == '0') && (buf[1] == '0'))
-                {
-                bufp+=2;
-                i-=2;
-                }
+        bufp = (unsigned char *)buf;
+        if (first) {
+            first = 0;
+            if ((bufp[0] == '0') && (buf[1] == '0')) {
+                bufp += 2;
+                i -= 2;
             }
-        k=0;
-        i-=again;
-        if (i%2 != 0)
-            {
-            ASN1err(ASN1_F_A2I_ASN1_INTEGER,ASN1_R_ODD_NUMBER_OF_CHARS);
+        }
+        k = 0;
+        i -= again;
+        if (i % 2 != 0) {
+            ASN1err(ASN1_F_A2I_ASN1_INTEGER, ASN1_R_ODD_NUMBER_OF_CHARS);
             goto err;
+        }
+        i /= 2;
+        if (num + i > slen) {
+            if (s == NULL) {
+                sp = (unsigned char *)R_malloc((unsigned int)num + i * 2);
+            } else {
+                sp = (unsigned char *)R_realloc(s, (unsigned int)num + i * 2, (unsigned int)slen);
             }
-        i/=2;
-        if (num+i > slen)
-            {
-            if (s == NULL)
-                sp=(unsigned char *)R_malloc(
-                    (unsigned int)num+i*2);
-            else
-                sp=(unsigned char *)R_realloc(s,
-                    (unsigned int)num+i*2,(unsigned int)slen);
-            if (sp == NULL)
-                {
-                ASN1err(ASN1_F_A2I_ASN1_INTEGER,ERR_R_MALLOC_FAILURE);
-                if (s != NULL) R_free((char *)s);
+            if (sp == NULL) {
+                ASN1err(ASN1_F_A2I_ASN1_INTEGER, ERR_R_MALLOC_FAILURE);
+                if (s != NULL) {
+                    R_free((char *)s);
+                }
                 goto err;
-                }
-            s=sp;
-            slen=num+i*2;
             }
-        for (j=0; j<i; j++,k+=2)
-            {
-            for (n=0; n<2; n++)
-                {
-                m=bufp[k+n];
-                if ((m >= '0') && (m <= '9'))
-                    m-='0';
-                else if ((m >= 'a') && (m <= 'f'))
-                    m=m-'a'+10;
-                else if ((m >= 'A') && (m <= 'F'))
-                    m=m-'A'+10;
-                else
-                    {
-                    ASN1err(ASN1_F_A2I_ASN1_INTEGER,ASN1_R_NON_HEX_CHARACTERS);
+            s = sp;
+            slen = num + i * 2;
+        }
+        for (j = 0; j < i; j++, k += 2) {
+            for (n = 0; n < 2; n++) {
+                m = bufp[k + n];
+                if ((m >= '0') && (m <= '9')) {
+                    m -= '0';
+                } else if ((m >= 'a') && (m <= 'f')) {
+                    m = m - 'a' + 10;
+                } else if ((m >= 'A') && (m <= 'F')) {
+                    m = m - 'A' + 10;
+                } else {
+                    ASN1err(ASN1_F_A2I_ASN1_INTEGER, ASN1_R_NON_HEX_CHARACTERS);
                     goto err;
-                    }
-                s[num+j]<<=4;
-                s[num+j]|=m;
                 }
+                s[num + j] <<= 4;
+                s[num + j] |= m;
             }
-        num+=i;
-        if (again)
-            bufsize=BIO_gets(bp,buf,size);
-        else
+        }
+        num += i;
+        if (again) {
+            bufsize = BIO_gets(bp, buf, size);
+        } else {
             break;
         }
-    bs->length=num;
-    bs->data=s;
-    ret=1;
-err:
-    if (0)
-        {
-err_sl:
-        ASN1err(ASN1_F_A2I_ASN1_INTEGER,ASN1_R_SHORT_LINE);
-        }
-    return(ret);
     }
+    bs->length = num;
+    bs->data = s;
+    ret = 1;
+err:
+    if (0) {
+    err_sl:
+        ASN1err(ASN1_F_A2I_ASN1_INTEGER, ASN1_R_SHORT_LINE);
+    }
+    return (ret);
+}

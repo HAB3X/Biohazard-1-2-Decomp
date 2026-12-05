@@ -1,29 +1,36 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB9120.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BA1198 BER_ITEMS_SK_init
-#define func_00BA14B0 BER_ITEMS_SK_free
-#define func_00BB9120 OP_CTX_reset
+/* NETHTTP.BIN: library code: OP_CTX_reset.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB9120.c. */
+
 #include "pes6/m2c.h"
 
-s32 func_001C48E8__as_memset(s32 *, s32, s32) __asm__("memset");
-extern s32 func_001C48E8__as_memset(s32 *, s32, s32);
-extern void func_00BA1198(void *, s32, s32, s32);
+/* a coding operation's context, as far as this reaches it */
+typedef struct {
+    /* 0x00 */ char unk_00[0x10];
+    /* 0x10 */ s32 items; /* the BER items serialising writes */
+    /* 0x14 */ char unk_14[0x1C];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ char unk_34[0x9C];
+    /* 0xD0 */ s32 unk_D0; /* where parsing stood before its last move */
+} OpCtx;
 
-M2C_UNK func_00BA14B0(void *);
+/* match: the calls go through labels so that gcc cannot use its built-in functions */
+s32 memset_call(s32 *, s32, s32) __asm__("memset");
 
+extern s32 memset_call(s32 *, s32, s32);
+
+extern void BER_ITEMS_SK_init(void *, s32, s32, s32);
+
+M2C_UNK BER_ITEMS_SK_free(void *);
 
 // src: PES6 src/overlays/https/func_00BB9120.c func_00BB9120
-void func_00BB9120(void *arg0) {
+void OP_CTX_reset(void *arg0) {
     void *temp_s1;
 
     temp_s1 = arg0 + 8;
-    func_00BA14B0(temp_s1);
-    func_00BA1198(temp_s1, 0, 0, 0);
-    M2C_FIELD(arg0, s32 *, 0x30) = 0;
-    M2C_FIELD(arg0, s32 *, 0xD0) = -1;
-    func_001C48E8__as_memset(arg0 + 0x48, 0, 0x80);
+    BER_ITEMS_SK_free(temp_s1);
+    BER_ITEMS_SK_init(temp_s1, 0, 0, 0);
+    ((OpCtx *)arg0)->unk_30 = 0;
+    ((OpCtx *)arg0)->unk_D0 = -1;
+    memset_call(arg0 + 0x48, 0, 0x80);
 }

@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries. */
-#define func_00BA19E0 BER_parse
+/* NETHTTP.BIN: library code: OP_CTX_decode. */
+
 #include "pes6/types.h"
 
 typedef struct {
@@ -10,13 +10,14 @@ typedef struct {
     s32 previous;
 } BufferOperation;
 
-extern s32 func_00BA19E0(s32 *value, void *buffer, s32 length, s32 mode);
+extern s32 BER_parse(s32 *value, void *buffer, s32 length, s32 mode);
 
 // src: PES6 src/overlays/https/func_00BB91F8.c func_00BB91F8
 s32 OP_CTX_decode(BufferOperation *op, void *buffer, s32 length, s32 mode) {
     s32 before = op->value;
-    s32 result = func_00BA19E0(&op->value, buffer, length, mode);
-    if (result == 0 && before != op->value)
+    s32 result = BER_parse(&op->value, buffer, length, mode);
+    if (result == 0 && before != op->value) {
         op->previous = before;
+    }
     return result;
 }

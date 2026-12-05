@@ -1,26 +1,20 @@
-// cc: ee-gcc2.9-991111 -O2 -G0
-/* Sony's HTTPS layer (libhttps over SSL-C): small accessors. Names from the game's symbol lists (MH1's symbols);
-   offsets read from the original code. */
+// cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* NETHTTP.BIN: Sony's HTTPS layer (libhttps over SSL-C): small accessors. The names are the game's symbol lists'
+   (Monster Hunter's symbols). */
+#include "openbn/http/scehttp.h"
 
-typedef struct {
-    unsigned char unk0[0x168];
-    int ssl_error;              /* 0x168 */
-    unsigned char unk16C[0x174 - 0x16C];
-    int option;                 /* 0x174 */
-} sceHTTPSClient;
-
-int sceHTTPSSetDefaultOption(sceHTTPSClient *c) {
-    c->option = 0x1D;
+int sceHTTPSSetDefaultOption(struct sceHTTPClient *conn) {
+    conn->ssl_flags = 0x1D;
     return 0;
 }
 
-int sceHTTPSClearErrnum(sceHTTPSClient *c) {
-    c->ssl_error = 0;
+int sceHTTPSClearErrnum(struct sceHTTPClient *conn) {
+    conn->ssl_errnum = 0;
     return 0;
 }
 
-int sceHTTPGetSSLError(sceHTTPSClient *c) {
-    return c->ssl_error;
+int sceHTTPGetSSLError(struct sceHTTPClient *conn) {
+    return conn->ssl_errnum;
 }
 
 void flowpoint_output(void) {

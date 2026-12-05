@@ -1,9 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem.c). */
-/*
- * The R_EITEM items of RCOM: the list of type-coded extra items that replaces the BIGNUM fields of the
- * key objects (R_EITEM_init, R_EITEM_set, R_EITEMS_dup, R_EITEM_free).
- */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem.c). The R_EITEM items of RCOM: the list of
+   type-coded extra items that replaces the BIGNUM fields of the key objects (R_EITEM_init, R_EITEM_set, R_EITEMS_dup,
+   R_EITEM_free). */
 
 #include "openbn/rcom-1.1.0/r_com.h"
 #include "openbn/rcom-1.1.0/r_eitems.h"
@@ -20,6 +18,7 @@ void R_EITEM_init(R_EITEM *item) {
  * otherwise it keeps the pointer and drops flag 2. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEM_set
 #line 21
+
 int R_EITEM_set(R_EITEM *item, int key1, int key2, unsigned char *data, unsigned int length, int mode) {
     unsigned char *newbuf;
 
@@ -92,6 +91,7 @@ fail:
 
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEM_free
 #line 93
+
 void R_EITEM_free(R_EITEM *item) {
     if (item->flags & 2) {
         if (item->data != 0) {

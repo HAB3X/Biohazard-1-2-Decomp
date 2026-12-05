@@ -1,79 +1,79 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7FF0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define D_00C3EFA0 added
-#define func_00BB61D0 lh_insert
-#define func_00BB7EB0 init_added
-#define func_00BB7FF0 OBJ_add_object
-#define func_00BB89C8 OBJ_dup
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: OBJ_add_object.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7FF0.c. */
+
+#include "nethttp/sslc/mem.h"
+#include "nethttp/sslc/asn1.h"
 
 typedef unsigned int size_t;
-extern void func_00BC0A88(void *);
-extern void *func_00BC0A38(size_t __size);
+
 typedef struct lhash_st LHASH;
-extern char *func_00BB61D0(LHASH *lh, char *data);
-typedef struct asn1_object_st {
-    char *sn;
-    char *ln;
-    int nid;
-    int length;
-    unsigned char *data;
-    int flags;
-} ASN1_OBJECT;
-extern ASN1_OBJECT *func_00BB89C8(ASN1_OBJECT *o);
+
+extern char *lh_insert(LHASH *lh, char *data);
+
+extern ASN1_OBJECT *OBJ_dup(ASN1_OBJECT *o);
+
 typedef struct added_obj_st {
     int type;
     ASN1_OBJECT *obj;
 } ADDED_OBJ;
-extern LHASH *D_00C3EFA0;
-extern int func_00BB7EB0();
 
+extern LHASH *added;
 
+extern int init_added();
+
+/* @bug: when OBJ_dup fails, the error path frees the four entries of ao before any has been set (as SSLeay's
+   obj_dat.c does). */
 // src: PES6 src/overlays/https/func_00BB7FF0.c func_00BB7FF0
-int func_00BB7FF0(ASN1_OBJECT *obj) {
+int OBJ_add_object(ASN1_OBJECT *obj) {
     ASN1_OBJECT *o;
     ADDED_OBJ *ao[4];
     ADDED_OBJ *aop;
     int i;
-    if (D_00C3EFA0 == ((void *)0))
-        if (!func_00BB7EB0())
+    if (added == ((void *)0)) {
+        if (!init_added()) {
             return 0;
-    if ((o = func_00BB89C8(obj)) == ((void *)0))
+        }
+    }
+    if ((o = OBJ_dup(obj)) == ((void *)0)) {
         goto err;
+    }
     ao[0] = (void *)0;
     ao[1] = (void *)0;
     ao[2] = (void *)0;
     ao[3] = (void *)0;
-    ao[3] = (ADDED_OBJ *)func_00BC0A38(sizeof(ADDED_OBJ));
-    if ((o->length != 0) && (obj->data != ((void *)0)))
-        ao[0] = (ADDED_OBJ *)func_00BC0A38(sizeof(ADDED_OBJ));
-    if (o->sn != ((void *)0))
-        ao[1] = (ADDED_OBJ *)func_00BC0A38(sizeof(ADDED_OBJ));
-    if (o->ln != ((void *)0))
-        ao[2] = (ADDED_OBJ *)func_00BC0A38(sizeof(ADDED_OBJ));
+    ao[3] = (ADDED_OBJ *)R_malloc(sizeof(ADDED_OBJ));
+    if ((o->length != 0) && (obj->data != ((void *)0))) {
+        ao[0] = (ADDED_OBJ *)R_malloc(sizeof(ADDED_OBJ));
+    }
+    if (o->sn != ((void *)0)) {
+        ao[1] = (ADDED_OBJ *)R_malloc(sizeof(ADDED_OBJ));
+    }
+    if (o->ln != ((void *)0)) {
+        ao[2] = (ADDED_OBJ *)R_malloc(sizeof(ADDED_OBJ));
+    }
     for (i = 0; i <= 3; i++) {
         if (ao[i] != ((void *)0)) {
             ao[i]->type = i;
             ao[i]->obj = o;
-            aop = (ADDED_OBJ *)func_00BB61D0(D_00C3EFA0, (char *)ao[i]);
-            if (aop != ((void *)0))
-                func_00BC0A88((char *)aop);
+            aop = (ADDED_OBJ *)lh_insert(added, (char *)ao[i]);
+            if (aop != ((void *)0)) {
+                R_free((char *)aop);
+            }
         }
     }
 
     o->flags &= ~((0x01 | 0x04) | 0x08);
     return o->nid;
 err:
-    for (i = 0; i <= 3; i++)
-        if (ao[i] != ((void *)0))
-            func_00BC0A88((char *)ao[i]);
+    for (i = 0; i <= 3; i++) {
+        if (ao[i] != ((void *)0)) {
+            R_free((char *)ao[i]);
+        }
+    }
 
-    if (o != ((void *)0))
-        func_00BC0A88((char *)o);
+    if (o != ((void *)0)) {
+        R_free((char *)o);
+    }
     return 0;
 }

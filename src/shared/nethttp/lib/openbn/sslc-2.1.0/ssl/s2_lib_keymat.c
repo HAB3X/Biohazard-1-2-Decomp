@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib_keymat.c). */
-/*
- * ssl2_generate_key_material, from ssl/s2_lib.c.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib_keymat.c). ssl2_generate_key_material, from ssl/s2_lib.c. */
+
 /* ssl/s2_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,39 +58,37 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: through the EVP API, not MD5_* directly. */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/rsa/rsa.h"
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* SSL-C: through the EVP API, not MD5_* directly. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_keymat.c ssl2_generate_key_material
-void ssl2_generate_key_material(s)
-SSL *s; {
+void ssl2_generate_key_material(s) SSL *s;
+{
     unsigned int i;
     unsigned int outlen;
     EVP_MD_CTX *ctx;
     unsigned char *km;
-    unsigned char c='0';
+    unsigned char c = '0';
     int n;
 
-    ctx=EVP_MD_CTX_new();
-    EVP_DigestInit(ctx,EVP_md5_digest());
-    n=EVP_MD_CTX_size(ctx);
+    ctx = EVP_MD_CTX_new();
+    EVP_DigestInit(ctx, EVP_md5_digest());
+    n = EVP_MD_CTX_size(ctx);
 
-    km=s->s2->key_material;
-    for (i=0; i<s->s2->key_material_length; i+=n)
-        {
-        EVP_DigestInit(ctx,NULL);
+    km = s->s2->key_material;
+    for (i = 0; i < s->s2->key_material_length; i += n) {
+        EVP_DigestInit(ctx, NULL);
 
-        EVP_DigestUpdate(ctx,s->session->master_key,s->session->master_key_length);
-        EVP_DigestUpdate(ctx,(unsigned char *)&c,1);
+        EVP_DigestUpdate(ctx, s->session->master_key, s->session->master_key_length);
+        EVP_DigestUpdate(ctx, (unsigned char *)&c, 1);
         c++;
-        EVP_DigestUpdate(ctx,s->s2->challenge,s->s2->challenge_length);
-        EVP_DigestUpdate(ctx,s->s2->conn_id,s->s2->conn_id_length);
-        EVP_DigestFinal(ctx,km,&outlen);
-        km+=n;
-        }
-    EVP_MD_CTX_free(ctx);
+        EVP_DigestUpdate(ctx, s->s2->challenge, s->s2->challenge_length);
+        EVP_DigestUpdate(ctx, s->s2->conn_id, s->s2->conn_id_length);
+        EVP_DigestFinal(ctx, km, &outlen);
+        km += n;
     }
+    EVP_MD_CTX_free(ctx);
+}

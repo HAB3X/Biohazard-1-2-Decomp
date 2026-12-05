@@ -1,15 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define D_00C3F1BC app_locks
-#define D_00C4C108 D_0071D598
-#define func_001C7E10 strcmp
-#define func_00BAA7C0 BUF_strdup
-#define func_00BC03B0 r_lock_get_name_unsafe
-#define func_00BC05D8 R_lock_num
-#define func_00BC0748 R_lock_ctrl
-#define func_00BC0A88 R_free
-#define func_00BD9A70 sk_new
-#define func_00BD9E98 sk_push
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: R_lockid_new; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from SSLeay 0.9.0b, crypto/cryptlib.c (CRYPTO_get_new_lockid).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,10 +60,20 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define D_00C3F1BC app_locks
+#define D_00C4C108 D_0071D598
+#define func_00BC03B0 r_lock_get_name_unsafe
+#define func_00BC05D8 R_lock_num
+#define func_00BC0748 R_lock_ctrl
+#define func_00BC0A88 R_free
+#define func_00BD9A70 sk_new
+#define func_00BD9E98 sk_push
 #include "pes6/https/lock_names.h"
 
-extern int func_001C7E10(const char *left, const char *right);
-extern char *func_00BAA7C0(const char *name);
+extern int strcmp(const char *left, const char *right);
+
+extern char *BUF_strdup(const char *name);
 
 // src: PES6 src/overlays/https/func_00BC0418.c func_00BC0418
 int R_lockid_new(char *name) {
@@ -83,24 +84,26 @@ int R_lockid_new(char *name) {
     if (name) {
         for (i = 0; i < count; i++) {
             entry = func_00BC03B0(i);
-            if (entry && func_001C7E10(entry, name) == 0)
+            if (entry && strcmp(entry, name) == 0) {
                 goto done;
+            }
         }
     }
     if (!D_00C3F1BC && !(D_00C3F1BC = func_00BD9A70(0))) {
         i = 0;
         goto done;
     }
-    entry = func_00BAA7C0(name);
+    entry = BUF_strdup(name);
     if (!entry) {
         i = 0;
         goto done;
     }
     i = func_00BD9E98(D_00C3F1BC, entry);
-    if (!i)
+    if (!i) {
         func_00BC0A88(entry);
-    else
+    } else {
         i += PAL_BUILTIN_LOCKS - 1;
+    }
 done:
     func_00BC0748(CRYPTO_UNLOCK | CRYPTO_WRITE, PAL_APP_LOCK, D_00C4C108, 165);
     return i;

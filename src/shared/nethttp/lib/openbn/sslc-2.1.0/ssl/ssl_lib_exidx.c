@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_exidx.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_exidx.c). SSL_get_ex_data_X509_STORE_CTX_idx and the verify
+   and read_ahead getters and setters, from ssl/ssl_lib.c. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,12 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * SSL_get_ex_data_X509_STORE_CTX_idx and the verify and read_ahead getters and setters, from
- * ssl/ssl_lib.c.
- */
-/* SSL-C: struct ssl_rw_st (the two symmetric blocks of ssl_st) is in ssl.h: ssl3_change_cipher_state
- * uses it too. */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
@@ -71,50 +66,55 @@
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_mode
 int SSL_get_verify_cb(s)
-SSL *s; {
-    return(s->verify_mode);
-    }
+SSL *s;
+{
+    return (s->verify_mode);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_depth
 int SSL_get_info_cb(s)
-SSL *s; {
-    return(s->verify_depth);
-    }
+SSL *s;
+{
+    return (s->verify_depth);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_cb
-int (*SSL_get_alert_info_cb(s))()
-SSL *s; {
-    return(s->verify_callback);
-    }
+int (*SSL_get_alert_info_cb(s))() SSL *s;
+{
+    return (s->verify_callback);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_CTX_get_verify_mode
 int SSL_CTX_get_verify_mode(ctx)
-SSL_CTX *ctx; {
-    return(ctx->default_verify_mode);
-    }
+SSL_CTX *ctx;
+{
+    return (ctx->default_verify_mode);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_CTX_get_verify_depth
 int SSL_CTX_get_verify_depth(ctx)
-SSL_CTX *ctx; {
-    return(ctx->default_verify_depth);
-    }
+SSL_CTX *ctx;
+{
+    return (ctx->default_verify_depth);
+}
 
 /* SSL-C: the binary has the _cb name. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_CTX_get_verify_cb
-int (*SSL_CTX_get_verify_cb(ctx))()
-SSL_CTX *ctx; {
-    return(ctx->default_verify_callback);
-    }
+int (*SSL_CTX_get_verify_cb(ctx))() SSL_CTX *ctx;
+{
+    return (ctx->default_verify_callback);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_set_read_ahead
-void SSL_set_read_ahead(s, yes)
-SSL *s;
-int yes; {
-    s->read_ahead=yes;
-    }
+void SSL_set_read_ahead(s, yes) SSL *s;
+int yes;
+{
+    s->read_ahead = yes;
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_read_ahead
 int SSL_get_read_ahead(s)
-SSL *s; {
-    return(s->read_ahead);
-    }
+SSL *s;
+{
+    return (s->read_ahead);
+}

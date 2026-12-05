@@ -27,6 +27,26 @@ typedef struct AQUNIT {
     AQLIST b;               /* 0x18 */
 } AQUNIT;
 
+/* A command as it arrives. */
+typedef struct {
+    u16 pl;
+    u8 kind;
+    u8 len;
+    u32 time;
+    u16 id;
+    u8 x0A;
+    u8 x0B;
+    u8 data[0xF4];
+} AQPKT;    /* 0x100 */
+
+int CngNet_MSG_ReadU16();
+int CngNet_MSG_ReadU8();
+u32 CngNet_MSG_ReadU32();
+int CngNet_MSG_Read();
+void *memcpy(void *, const void *, u32);
+AQNODE *func_001C7A50(AQLIST *l);
+s32 func_001C7A10(AQUNIT *u, u8 flag);
+
 void AQQuickSortSub(AQNODE **v, int lo, int hi);
 
 void MakePointerList(AQNODE **v, AQLIST *l);
@@ -34,6 +54,7 @@ void MakePointerList(AQNODE **v, AQLIST *l);
 void UpdateAQcommandList(AQLIST *l, AQNODE **v);
 
 void AQQuickSort(AQNODE **v, int n);
+void AQSwap(AQNODE **a, AQNODE **b);
 
 void CngNetAQcommandSort(AQLIST *l);
 
@@ -53,6 +74,59 @@ AQNODE *func_001C7A50(AQLIST *l) {
     }
     return 0;
 }
+
+/* Reads one received command from m into a free node of the list the mode's top bit picks; 0 when it is full. */
+// src: mh1-xbox CngNetAQdataToObj
+/* likely: CngNetAQdataToObj (high; mh1-xbox's code) */
+#ifdef NON_MATCHING /* registers: the list, the message and the length pointer rotate */
+int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
+    AQNODE *n;
+    AQLIST *l;
+    AQPKT p;
+    u8 *len;
+    int k;
+
+    if (mode & 0x80) {
+        l = &w->b;
+    } else {
+        l = &w->a;
+    }
+    if (func_001C7A10(w, mode) == 0) {
+        return 0;
+    }
+    n = func_001C7A50(l);
+    if (n == 0) {
+        return 0;
+    }
+    if (l->count == 0) {
+        n->prev = 0;
+        l->head = n;
+    } else {
+        n->prev = l->tail;
+        l->tail->next = n;
+    }
+    l->tail = n;
+    n->next = 0;
+    p.pl = CngNet_MSG_ReadU16(m);
+    p.kind = CngNet_MSG_ReadU8(m);
+    len = &p.len;
+    *len = CngNet_MSG_ReadU8(m);
+    p.time = CngNet_MSG_ReadU32(m);
+    p.id = CngNet_MSG_ReadU16(m);
+    p.x0A = (CngNet_MSG_ReadU8(m) & 0xFF) | 0x7F;
+    p.x0B = CngNet_MSG_ReadU8(m);
+    k = *len;
+    if (k % 4 != 0) {
+        k = p.len + (4 - k % 4);
+    }
+    CngNet_MSG_Read(m, p.data, k - 0xC);
+    memcpy((u8 *)n + 8, (u8 *)&p + 4, l->esize);
+    n->flag = n->flag | 0x20;
+    l->count = l->count + 1;
+    l->dirty = 1;
+    return 1;
+}
+#endif
 
 u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
     AQLIST *l;
@@ -112,8 +186,61 @@ void MakePointerList(AQNODE **v, AQLIST *l) {
     }
 }
 
+/* Relinks the list in v's order. */
+// src: mh1-xbox UpdateAQcommandList
+void UpdateAQcommandList(AQLIST *l, AQNODE **v) {
+    int i;
+    AQNODE *n;
+
+    l->head = v[0];
+    l->tail = v[l->count - 1];
+    for (i = 0; i < l->count; i++) {
+        n = v[i];
+        if (i - 1 < 0) {
+            n->prev = 0;
+        } else {
+            n->prev = v[i - 1];
+        }
+        if (i + 1 < l->count) {
+            n->next = v[i + 1];
+        } else {
+            n->next = 0;
+        }
+    }
+}
+
 void AQQuickSort(AQNODE **v, int n) {
     if (n > 1) {
         AQQuickSortSub(v, 0, n - 1);
+    }
+}
+
+/* Sorts v[lo..hi] by packet time (quicksort around the middle element). */
+// src: mh1-xbox AQQuickSortSub
+void AQQuickSortSub(AQNODE **v, int lo, int hi) {
+    int i = lo;
+    int j = hi;
+    u32 pivot = v[(lo + hi) / 2]->time;
+
+    for (;;) {
+        while (v[i]->time < pivot) {
+            i++;
+        }
+        while (v[j]->time > pivot) {
+            j--;
+        }
+        if (i < j) {
+            AQSwap(&v[i], &v[j]);
+            i++;
+            j--;
+            continue;
+        }
+        break;
+    }
+    if (lo < i - 1) {
+        AQQuickSortSub(v, lo, i - 1);
+    }
+    if (j + 1 < hi) {
+        AQQuickSortSub(v, j + 1, hi);
     }
 }

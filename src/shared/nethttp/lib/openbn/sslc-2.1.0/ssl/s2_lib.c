@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib.c). */
-#define ssl2_default_timeout func_006F9578
+
 /* ssl/s2_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -63,31 +63,32 @@
 #include "openbn/sslc-2.1.0/crypto/rsa/rsa.h"
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
-
 #ifndef NOPROTO
-long ssl2_default_timeout(void );
+
+long ssl2_default_timeout(void);
+
 #else
+
 long ssl2_default_timeout();
+
 #endif
-
-#define SSL2_NUM_CIPHERS (sizeof(ssl2_ciphers)/sizeof(SSL_CIPHER))
-
-extern SSL_CIPHER ssl2_ciphers[11];
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_default_timeout
 long ssl2_default_timeout() {
-    return(300);
-    }
+    return (300);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_pending
 int ssl2_pending(s)
-SSL *s; {
-    return(s->s2->ract_data_length);
-    }
+SSL *s;
+{
+    return (s->s2->ract_data_length);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_shutdown
 int ssl2_shutdown(s)
-SSL *s; {
-    s->shutdown=(SSL_SENT_SHUTDOWN|SSL_RECEIVED_SHUTDOWN);
-    return(1);
-    }
+SSL *s;
+{
+    s->shutdown = (SSL_SENT_SHUTDOWN | SSL_RECEIVED_SHUTDOWN);
+    return (1);
+}

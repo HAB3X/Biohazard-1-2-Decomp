@@ -6,7 +6,6 @@
 #define BcImageBuf D_0023C064
 #define BcRoute_cur D_0023C060
 #define BsProxyUseFlag D_0023C0B8
-#define HttpTaskPull func_00712950
 
 #include "mh1/lobby_f.h"
 #include "netwk_browser.h"
@@ -322,7 +321,7 @@ extern char *bs_strtbl_cap_dialog[];
 extern char *bs_strtbl_err_dialog[2];
 
 void txn_apply_reply_status();
-s32 func_007129E0(void);
+s32 HttpTaskPullCheck(void);
 void func_0056E9D0();
 void bs_request_set_task_image(BSNODE *r);
 
@@ -344,7 +343,7 @@ void func_0056EC80(void) {
             }
             break;
         case 4:
-            if (func_007129E0() != 0) {
+            if (HttpTaskPullCheck() != 0) {
                 switch (r->unk10D) {
                 case 1:
                     func_0056E9D0(r);

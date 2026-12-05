@@ -3176,19 +3176,13 @@ key_file_path = 0x00720130;
 // src: MH1-SYM lobby 0x00674660
 free_type = 0x00720720;
 // src: PES6
-func_006E9828 = 0x006E9828; // type:func
 // src: PES6
-func_006E9850 = 0x006E9850; // type:func
 // src: PES6
-func_006EBA78 = 0x006EBA78; // type:func
 // src: PES6
 func_0070D378 = 0x0070D378; // type:func
 // src: PES6
-func_0070D3A8 = 0x0070D3A8; // type:func
 // src: PES6
-func_0070D3D8 = 0x0070D3D8; // type:func
 // src: PES6
-func_0070E370 = 0x0070E370; // type:func
 // src: PES6
 D_00715330 = 0x00715330;
 // src: PES6
@@ -3423,3 +3417,69 @@ D_00720730 = 0x00720730;
 mpvhook_fn_IsDecodable = 0x007186C0;
 func_006C5BA8 = 0x006C5BA8; // type:func
 func_006C5C58 = 0x006C5C58; // type:func
+// src: MH1-SYM Monster Hunter's name; it lies right before HttpTaskCleanup as there and sets libhttp and its CA up
+HttpTaskInitialize = 0x00712860; // type:func
+// src: MH1-SYM Monster Hunter's name; follows HttpTaskCleanup as there and hands out a free transfer slot
+HttpTaskPull = 0x00712950; // type:func
+// src: MH1-SYM Monster Hunter's name; follows HttpTaskPull as there and reports whether a slot is free
+HttpTaskPullCheck = 0x007129E0; // type:func
+// src: MH1-SYM Monster Hunter's name; follows HttpTaskPush as there and dispatches on the state through the table of http_test_NN
+http_test_proc = 0x00712A60; // type:func
+// src: MH1-SYM entry 0 of http_test_proc's table, whose entries 1 2 6 15 16 17 19 20 already carry Monster Hunter's names of those numbers
+http_test_00 = 0x00712B00; // type:func
+// src: MH1-SYM entry 3 of http_test_proc's table (as the other http_test_NN)
+http_test_03 = 0x00712FF0; // type:func
+// src: MH1-SYM entry 4 of http_test_proc's table (as the other http_test_NN)
+http_test_04 = 0x007136E0; // type:func
+// src: MH1-SYM entry 5 of http_test_proc's table (as the other http_test_NN)
+http_test_05 = 0x00713950; // type:func
+// src: MH1-SYM entry 7 of http_test_proc's table (as the other http_test_NN)
+http_test_07 = 0x00713CC0; // type:func
+// src: MH1-SYM entry 8 of http_test_proc's table (as the other http_test_NN)
+http_test_08 = 0x007140F0; // type:func
+// src: MH1-SYM entry 9 of http_test_proc's table (as the other http_test_NN)
+http_test_09 = 0x007143F0; // type:func
+// src: MH1-SYM entry 10 of http_test_proc's table; same body as Monster Hunter's http_test_10
+http_test_10 = 0x00714520; // type:func
+// src: MH1-SYM entry 11 of http_test_proc's table (as the other http_test_NN)
+http_test_11 = 0x00714530; // type:func
+// src: MH1-SYM entry 12 of http_test_proc's table; same body as Monster Hunter's http_test_12
+http_test_12 = 0x00714720; // type:func
+// src: MH1-SYM entry 13 of http_test_proc's table (as the other http_test_NN)
+http_test_13 = 0x00714730; // type:func
+// src: MH1-SYM entry 14 of http_test_proc's table; same tests and results as Monster Hunter's http_test_14
+http_test_14 = 0x007149D0; // type:func
+// src: MH1-SYM entry 18 of http_test_proc's table (as the other http_test_NN)
+http_test_18 = 0x00714C20; // type:func
+// src: OPENBN ref/rcom-1.1.0/bn_bnme.c; the only exact match: bounds check then entry of the 16-byte cache
+BN_bnme_get_info = 0x006D7BC8; // type:func
+// src: OPENBN the only exact match (115 instructions), in open-bn's reconstruction of SSL-C
+SSLCERT_OID_to_string = 0x006DDE80; // type:func
+// src: SSLEAY obj_dat.c: strcmp of two ASN1_OBJECTs' short names
+sn_cmp = 0x006E9828; // type:func
+// src: SSLEAY obj_dat.c: strcmp of two ASN1_OBJECTs' long names
+ln_cmp = 0x006E9850; // type:func
+// src: SSLEAY PEM_ASN1_read_bio with d2i_X509 and the string CERTIFICATE
+PEM_read_bio_X509 = 0x006EBA40; // type:func
+// src: SSLEAY PEM_ASN1_read_bio with d2i_X509_CRL and the string X509 CRL
+PEM_read_bio_X509_CRL = 0x006EBA78; // type:func
+// src: SSLEAY PEM_ASN1_read_bio with d2i_PrivateKey and the string PRIVATE KEY
+PEM_read_bio_PrivateKey = 0x006EBAB0; // type:func
+// src: OPENBN ref/rcom-1.1.0/r_lock.c; the only exact match (39 instructions): frees the application's lock names
+R_lockids_free = 0x006EFA58; // type:func
+// src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c: returns 300, in the file that holds it
+ssl2_default_timeout = 0x006F9578; // type:func
+// src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c: returns the SSLv2 method table (version 2, ssl2_new) after setting it up
+sslv2_base_method = 0x006F9580; // type:func
+// src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c: returns 7200, in the file that holds it
+ssl3_default_timeout = 0x006FB650; // type:func
+// src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c: returns the SSLv3 method table (version 0x300, ssl3_new)
+sslv3_base_method = 0x006FB658; // type:func
+// src: SSLEAY ssl_lib.c: the cipher's name, or (NONE) without one
+SSL_CIPHER_get_name = 0x00707BE0; // type:func
+// src: SSLEAY ASN1_dup with i2d_X509_NAME and d2i_X509_NAME
+X509_NAME_dup = 0x0070D3A8; // type:func
+// src: SSLEAY ASN1_dup with i2d_X509_NAME_ENTRY and d2i_X509_NAME_ENTRY
+X509_NAME_ENTRY_dup = 0x0070D3D8; // type:func
+// src: OPENBN the only exact match (34 instructions): frees the list of added extension methods
+X509v3_cleanup_extensions = 0x0070E370; // type:func

@@ -1,12 +1,11 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c). */
-#define sslcert_methods D_00720430
-/*
- * The SSLCERT layer of SSL-C: a table of methods over the X509 functions and the private keys,
- * filled by SSLCERT_normal_setup through SSLCERT_set_field, and the trampolines that call them. A
- * trampoline with an empty slot reports ERR_put_error(26, function, 14) and returns 0 unless noted.
- */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c). The SSLCERT layer of SSL-C: a table of
+   methods over the X509 functions and the private keys, filled by SSLCERT_normal_setup through SSLCERT_set_field, and
+   the trampolines that call them. A trampoline with an empty slot reports ERR_put_error(26, function, 14) and returns 0
+   unless noted. */
 
+/* the donor headers' and sources' names for these */
+#define sslcert_methods D_00720430
 #include <stdio.h>
 #include <string.h>
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
@@ -70,7 +69,7 @@ typedef struct SSLCERT_METHOD_TABLE {
     void *pkey_from_binary_fn;             /* 216 case51 d2i_PrivateKey */
     void *pkey_from_pubkey_binary_fn;      /* 220 case54 static */
     void *pkey_reference_inc_fn;           /* 224 case55 SSL_EVP_PKEY_reference_inc */
-    void *get_version_fn;                  /* 228 never set (NOTE: bug: normal_setup asks for case 56, which does not exist) */
+    void *get_version_fn; /* 228 never set (@bug: normal_setup asks for case 56, which does not exist) */
 } SSLCERT_METHOD_TABLE;
 
 extern SSLCERT_METHOD_TABLE sslcert_methods;
@@ -79,66 +78,179 @@ extern SSLCERT_METHOD_TABLE sslcert_methods;
  * store nothing. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_set_field
 int SSLCERT_set_field(which, fn)
-    int which;
-    void *fn; {
+int which;
+void *fn;
+{
     int ret = 1;
     switch (which) {
-    case 1: sslcert_methods.new_fn = fn; break;
-    case 2: sslcert_methods.free_fn = fn; break;
-    case 3: sslcert_methods.verify_fn = fn; break;
-    case 4: sslcert_methods.digest_fn = fn; break;
-    case 5: sslcert_methods.to_binary_fn = fn; break;
-    case 6: sslcert_methods.from_binary_fn = fn; break;
-    case 7: sslcert_methods.reference_inc_fn = fn; break;
-    case 8: sslcert_methods.get_signature_type_fn = fn; break;
-    case 9: sslcert_methods.subject_name_cmp_fn = fn; break;
-    case 10: sslcert_methods.get_issuer_name_fn = fn; break;
-    case 11: sslcert_methods.get_subject_name_fn = fn; break;
-    case 12: sslcert_methods.get_pubkey_fn = fn; break;
-    case 13: sslcert_methods.get_serialNumber_info_fn = fn; break;
-    case 14: sslcert_methods.get_notAfter_fn = fn; break;
-    case 15: sslcert_methods.get_notBefore_fn = fn; break;
-    case 16: sslcert_methods.name_new_fn = fn; break;
-    case 17: sslcert_methods.name_free_fn = fn; break;
-    case 18: sslcert_methods.name_dup_fn = fn; break;
-    case 19: sslcert_methods.name_hash_fn = fn; break;
-    case 21: sslcert_methods.name_cmp_fn = fn; break;
-    case 22: sslcert_methods.name_from_binary_fn = fn; break;
-    case 31: sslcert_methods.name_to_binary_fn = fn; break;
-    case 23: sslcert_methods.name_get_info_fn = fn; break;
-    case 24: sslcert_methods.name_get_entry_count_fn = fn; break;
-    case 25: sslcert_methods.name_get_entry_fn = fn; break;
-    case 26: sslcert_methods.name_entry_get_info_fn = fn; break;
-    case 35: sslcert_methods.store_new_fn = fn; break;
-    case 36: sslcert_methods.store_free_fn = fn; break;
-    case 37: sslcert_methods.store_load_locations_fn = fn; break;
-    case 38: sslcert_methods.store_set_default_paths_fn = fn; break;
-    case 39: sslcert_methods.store_set_verify_cb_fn = fn; break;
-    case 27: sslcert_methods.store_get_by_subject_fn = fn; break;
-    case 40: sslcert_methods.store_ctx_new_fn = fn; break;
-    case 41: sslcert_methods.store_ctx_init_fn = fn; break;
-    case 42: sslcert_methods.store_ctx_free_fn = fn; break;
-    case 43: sslcert_methods.store_ctx_cleanup_fn = fn; break;
-    case 44: sslcert_methods.store_ctx_get_ex_new_index_fn = fn; break;
-    case 45: sslcert_methods.store_ctx_cleanup_ex_data_fn = fn; break;
-    case 46: sslcert_methods.store_ctx_set_ex_data_fn = fn; break;
-    case 47: sslcert_methods.store_ctx_get_ex_data_fn = fn; break;
-    case 48: sslcert_methods.store_ctx_get_error_fn = fn; break;
-    case 49: sslcert_methods.store_ctx_set_error_fn = fn; break;
-    case 50: sslcert_methods.store_ctx_get_error_depth_fn = fn; break;
-    case 59: sslcert_methods.store_ctx_get_current_cert_fn = fn; break;
-    case 28: sslcert_methods.reserved_28_fn = fn; break;
-    case 33: sslcert_methods.pem_read_bio_fn = fn; break;
-    case 32: sslcert_methods.check_private_key_fn = fn; break;
-    case 34: sslcert_methods.from_binary_bio_fn = fn; break;
-    case 29: sslcert_methods.do_application_cb_fn = fn; break;
-    case 30: sslcert_methods.do_verify_cb_fn = fn; break;
-    case 52: sslcert_methods.pkey_new_fn = fn; break;
-    case 53: sslcert_methods.pkey_free_fn = fn; break;
-    case 51: sslcert_methods.pkey_from_binary_fn = fn; break;
-    case 54: sslcert_methods.pkey_from_pubkey_binary_fn = fn; break;
-    case 55: sslcert_methods.pkey_reference_inc_fn = fn; break;
-    default: ret = 0; break;
+    case 1:
+        sslcert_methods.new_fn = fn;
+        break;
+    case 2:
+        sslcert_methods.free_fn = fn;
+        break;
+    case 3:
+        sslcert_methods.verify_fn = fn;
+        break;
+    case 4:
+        sslcert_methods.digest_fn = fn;
+        break;
+    case 5:
+        sslcert_methods.to_binary_fn = fn;
+        break;
+    case 6:
+        sslcert_methods.from_binary_fn = fn;
+        break;
+    case 7:
+        sslcert_methods.reference_inc_fn = fn;
+        break;
+    case 8:
+        sslcert_methods.get_signature_type_fn = fn;
+        break;
+    case 9:
+        sslcert_methods.subject_name_cmp_fn = fn;
+        break;
+    case 10:
+        sslcert_methods.get_issuer_name_fn = fn;
+        break;
+    case 11:
+        sslcert_methods.get_subject_name_fn = fn;
+        break;
+    case 12:
+        sslcert_methods.get_pubkey_fn = fn;
+        break;
+    case 13:
+        sslcert_methods.get_serialNumber_info_fn = fn;
+        break;
+    case 14:
+        sslcert_methods.get_notAfter_fn = fn;
+        break;
+    case 15:
+        sslcert_methods.get_notBefore_fn = fn;
+        break;
+    case 16:
+        sslcert_methods.name_new_fn = fn;
+        break;
+    case 17:
+        sslcert_methods.name_free_fn = fn;
+        break;
+    case 18:
+        sslcert_methods.name_dup_fn = fn;
+        break;
+    case 19:
+        sslcert_methods.name_hash_fn = fn;
+        break;
+    case 21:
+        sslcert_methods.name_cmp_fn = fn;
+        break;
+    case 22:
+        sslcert_methods.name_from_binary_fn = fn;
+        break;
+    case 31:
+        sslcert_methods.name_to_binary_fn = fn;
+        break;
+    case 23:
+        sslcert_methods.name_get_info_fn = fn;
+        break;
+    case 24:
+        sslcert_methods.name_get_entry_count_fn = fn;
+        break;
+    case 25:
+        sslcert_methods.name_get_entry_fn = fn;
+        break;
+    case 26:
+        sslcert_methods.name_entry_get_info_fn = fn;
+        break;
+    case 35:
+        sslcert_methods.store_new_fn = fn;
+        break;
+    case 36:
+        sslcert_methods.store_free_fn = fn;
+        break;
+    case 37:
+        sslcert_methods.store_load_locations_fn = fn;
+        break;
+    case 38:
+        sslcert_methods.store_set_default_paths_fn = fn;
+        break;
+    case 39:
+        sslcert_methods.store_set_verify_cb_fn = fn;
+        break;
+    case 27:
+        sslcert_methods.store_get_by_subject_fn = fn;
+        break;
+    case 40:
+        sslcert_methods.store_ctx_new_fn = fn;
+        break;
+    case 41:
+        sslcert_methods.store_ctx_init_fn = fn;
+        break;
+    case 42:
+        sslcert_methods.store_ctx_free_fn = fn;
+        break;
+    case 43:
+        sslcert_methods.store_ctx_cleanup_fn = fn;
+        break;
+    case 44:
+        sslcert_methods.store_ctx_get_ex_new_index_fn = fn;
+        break;
+    case 45:
+        sslcert_methods.store_ctx_cleanup_ex_data_fn = fn;
+        break;
+    case 46:
+        sslcert_methods.store_ctx_set_ex_data_fn = fn;
+        break;
+    case 47:
+        sslcert_methods.store_ctx_get_ex_data_fn = fn;
+        break;
+    case 48:
+        sslcert_methods.store_ctx_get_error_fn = fn;
+        break;
+    case 49:
+        sslcert_methods.store_ctx_set_error_fn = fn;
+        break;
+    case 50:
+        sslcert_methods.store_ctx_get_error_depth_fn = fn;
+        break;
+    case 59:
+        sslcert_methods.store_ctx_get_current_cert_fn = fn;
+        break;
+    case 28:
+        sslcert_methods.reserved_28_fn = fn;
+        break;
+    case 33:
+        sslcert_methods.pem_read_bio_fn = fn;
+        break;
+    case 32:
+        sslcert_methods.check_private_key_fn = fn;
+        break;
+    case 34:
+        sslcert_methods.from_binary_bio_fn = fn;
+        break;
+    case 29:
+        sslcert_methods.do_application_cb_fn = fn;
+        break;
+    case 30:
+        sslcert_methods.do_verify_cb_fn = fn;
+        break;
+    case 52:
+        sslcert_methods.pkey_new_fn = fn;
+        break;
+    case 53:
+        sslcert_methods.pkey_free_fn = fn;
+        break;
+    case 51:
+        sslcert_methods.pkey_from_binary_fn = fn;
+        break;
+    case 54:
+        sslcert_methods.pkey_from_pubkey_binary_fn = fn;
+        break;
+    case 55:
+        sslcert_methods.pkey_reference_inc_fn = fn;
+        break;
+    default:
+        ret = 0;
+        break;
     }
     return ret;
 }

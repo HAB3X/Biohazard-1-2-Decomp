@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_cbc_r2.c). */
+
 /* crypto/evp/e_cbc_r2.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,39 +58,31 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #ifndef NO_RC2
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
-
 #ifndef NOPROTO
-void rc2_cbc_init_key(EVP_CIPHER_CTX *ctx, unsigned char *key,
-    unsigned char *iv,int enc);
-void rc2_cbc_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out,
-    unsigned char *in, unsigned int inl);
+
+void rc2_cbc_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out, unsigned char *in, unsigned int inl);
+
 #else
-void rc2_cbc_init_key();
+
 void rc2_cbc_cipher();
+
 #endif
 
-void rc2_cbc_init_key();
-
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_r2.c rc2_cbc_cipher
-void rc2_cbc_cipher(ctx,out,in,inl)
-EVP_CIPHER_CTX *ctx;
+void rc2_cbc_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;
 unsigned char *in;
-unsigned int inl; {
+unsigned int inl;
+{
     RC2_KEY *ks;
 
-    ks=(RC2_KEY *)ctx->cipher_data;
-    RC2_cbc_encrypt(
-        in,out,(long)inl,
-        ks,&(ctx->iv[0]),
-        ctx->encrypt);
-    }
+    ks = (RC2_KEY *)ctx->cipher_data;
+    RC2_cbc_encrypt(in, out, (long)inl, ks, &(ctx->iv[0]), ctx->encrypt);
+}
 
 #endif

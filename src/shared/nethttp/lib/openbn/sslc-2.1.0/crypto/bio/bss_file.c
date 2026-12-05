@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c). */
-#define methods_filep D_0071B500
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c). 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of
+   stdin/stdout with binary data (e.g. asn1parse -inform DER < xxx) under Windows */
+
 /* crypto/bio/bss_file.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -58,94 +59,64 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * 03-Dec-1997  rdenny@dc3.com  Fix bug preventing use of stdin/stdout
- *      with binary data (e.g. asn1parse -inform DER < xxx) under
- *      Windows
- */
-
 #ifndef HEADER_BSS_FILE_C
 #define HEADER_BSS_FILE_C
 
+/* the donor headers' and sources' names for these */
+#define methods_filep D_0071B500
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
-
 #if !defined(NO_STDIO)
-
 #ifndef NOPROTO
-int MS_CALLBACK file_write(BIO *h,char *buf,int num);
-int MS_CALLBACK file_read(BIO *h,char *buf,int size);
-int MS_CALLBACK file_puts(BIO *h,char *str);
-int MS_CALLBACK file_gets(BIO *h,char *str,int size);
-long MS_CALLBACK file_ctrl(BIO *h,int cmd,long arg1,char *arg2);
+
 int MS_CALLBACK file_new(BIO *h);
-int MS_CALLBACK file_free(BIO *data);
+
 #else
-int MS_CALLBACK file_write();
-int MS_CALLBACK file_read();
-int MS_CALLBACK file_puts();
-int MS_CALLBACK file_gets();
-long MS_CALLBACK file_ctrl();
+
 int MS_CALLBACK file_new();
-int MS_CALLBACK file_free();
+
 #endif
 
 extern BIO_METHOD methods_filep;
 
 /* SSL-C: BIO_new_file goes through BIO_open_file, which uses BIO_ctrl command 136. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_open_file
-int BIO_open_file(bio,filename,mode)
+int BIO_open_file(bio, filename, mode)
 BIO *bio;
 char *filename;
-char *mode; {
-    struct  {
+char *mode;
+{
+    struct {
         char *filename;
         char *mode;
-        } args;
-    int ret= -1;
+    } args;
+    int ret = -1;
 
-    args.filename=filename;
-    args.mode=mode;
-    if (BIO_ctrl(bio,136,1,(char *)&args))
-        ret=1;
-    return(ret);
+    args.filename = filename;
+    args.mode = mode;
+    if (BIO_ctrl(bio, 136, 1, (char *)&args)) {
+        ret = 1;
     }
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_s_file
 BIO_METHOD *BN_get_default_exp_table() {
-    return(&methods_filep);
-    }
+    return (&methods_filep);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_new
 int MS_CALLBACK file_new(bi)
-BIO *bi; {
-    bi->init=0;
-    bi->num=0;
-    bi->ptr=NULL;
-    return(1);
-    }
-
-int MS_CALLBACK file_free();
-
-int MS_CALLBACK file_read();
-
-int MS_CALLBACK file_write();
-
-extern struct bio_file_open
-    {
-    char *name;
-    char *mode;
-    };
-
-long MS_CALLBACK file_ctrl();
-
-int MS_CALLBACK file_gets();
-
-int MS_CALLBACK file_puts();
+BIO *bi;
+{
+    bi->init = 0;
+    bi->num = 0;
+    bi->ptr = NULL;
+    return (1);
+}
 
 #endif /* NO_STDIO */
-
 #endif /* HEADER_BSS_FILE_C */

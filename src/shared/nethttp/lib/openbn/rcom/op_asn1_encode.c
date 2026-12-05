@@ -1,15 +1,13 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c). Opcodes op_label, op_asn1_encode and op_call of the RCOM BER interpreter. */
+
+/* the donor headers' and sources' names for these */
 #define s_derFalse D_0071D1E8
 #define s_derTrue D_0071D1E0
-/*
- * Opcodes op_label, op_asn1_encode and op_call of the RCOM BER interpreter.
- */
-/* Ignores its operands and returns 0. */
-
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
 extern const unsigned char s_derTrue[1];
+
 extern const unsigned char s_derFalse[1];
 
 /*
@@ -34,30 +32,35 @@ int op_asn1_encode(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, uns
 
     if (!(mode & 8)) {
         status = BER_ITEMS_SK_get(&ctx->sk, &idx);
-        if (status != 0)
+        if (status != 0) {
             return status;
+        }
         item = (&ctx->sk)->arr + idx;
     } else {
-        if (ctx->cur < 0)
+        if (ctx->cur < 0) {
             return 2;
+        }
         item = (&ctx->sk)->arr + ctx->cur;
     }
 
     switch (mode) {
     case 0:
         ctx->curItem = item;
-        if (ctx->callback == 0)
+        if (ctx->callback == 0) {
             return 4;
+        }
         status = ctx->callback(ctx, ctx->arg, ctx->regs, val1, val2, val3);
         break;
     case 1:
         ctx->curItem = item;
-        if (ctx->callback == 0)
+        if (ctx->callback == 0) {
             return 4;
+        }
         status = ctx->callback(ctx, ctx->arg, ctx->regs, 2, val1, val2);
         if (item->len != 0) {
-            if ((unsigned char)(item->data[0] & 0x80))
+            if ((unsigned char)(item->data[0] & 0x80)) {
                 BER_ITEM_set_prefix_byte(item, 0);
+            }
         }
         break;
     case 2:
@@ -83,10 +86,11 @@ int op_asn1_encode(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, uns
     if (!(mode & 8)) {
         if (ctx->cur >= 0) {
             prev = (&ctx->sk)->arr + ctx->cur;
-            if (ctx->nest)
+            if (ctx->nest) {
                 BER_ITEMS_under(prev, item);
-            else
+            } else {
                 BER_ITEMS_append(prev, item);
+            }
         }
         ctx->cur = idx;
         ctx->nest = 0;

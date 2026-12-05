@@ -1,26 +1,23 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9260.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BC0350 R_time_size
-#define func_00BD9260 SSL_SESSION_set_time
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSL_SESSION_set_time.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9260.c. */
+
 #include "pes6/m2c.h"
+#include "nethttp/sslc/session.h"
 
-M2C_UNK func_001C4730__as_memcpy(s32, s32, s32) __asm__("memcpy");
-M2C_UNK func_001C4730__as_memcpy(s32, s32, s32);
-extern s32 func_00BC0350(void);
+/* match: the calls go through labels so that gcc cannot use its built-in functions */
+M2C_UNK memcpy_call(s32, s32, s32) __asm__("memcpy");
 
+extern s32 R_time_size(void);
 
 // src: PES6 src/overlays/https/func_00BD9260.c func_00BD9260
-s32 func_00BD9260(void *arg0, s32 arg1) {
+s32 SSL_SESSION_set_time(void *arg0, s32 arg1) {
     s32 temp_s0;
 
     if ((arg0 == NULL) || (arg1 == 0)) {
         return 0;
     }
-    temp_s0 = M2C_FIELD(arg0, s32 *, 0xA8);
-    func_001C4730__as_memcpy(temp_s0, arg1, func_00BC0350());
+    temp_s0 = ((SslcSession *)arg0)->time;
+    memcpy_call(temp_s0, arg1, R_time_size());
     return arg1;
 }

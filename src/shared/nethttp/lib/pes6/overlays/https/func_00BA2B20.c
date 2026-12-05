@@ -1,9 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BAD1A0 get_common_global
-#define func_00BB4FC0 CRYPTO_free_ex_data
-#define func_00BC0778 R_locked_add
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BIO_free; code derived from SSLeay / OpenSSL. */
+
 /* PAL BIO_free, adapted from SSLeay 0.9.1b, crypto/bio/bio_lib.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -62,8 +59,9 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/mem.h"
 #include "pes6/https/ssleay_091b_types.h"
+#include "nethttp/sslc/common_global.h"
 
 typedef struct PalBio {
     BIO_METHOD *method;
@@ -74,34 +72,38 @@ typedef struct PalBio {
     CRYPTO_EX_DATA *extra;
 } PalBio;
 
-extern void *func_00BAD1A0(void);
-extern int func_00BC0778(int *reference, int amount, int lock, char *file, int line);
-extern void func_00BB4FC0(STACK *methods, char *object, CRYPTO_EX_DATA *extra);
-extern void func_00BC0A88(void *data);
+extern int R_locked_add(int *reference, int amount, int lock, char *file, int line);
+
+extern void CRYPTO_free_ex_data(STACK *methods, char *object, CRYPTO_EX_DATA *extra);
 
 extern char D_0071B3D0[];
+
 // src: PES6 src/overlays/https/func_00BA2B20.c func_00BA2B20
 int BIO_free(PalBio *bio) {
-    STACK *methods = *(STACK **)func_00BAD1A0();
+    STACK *methods = (STACK *)get_common_global()->bio_ex_meth;
     int references;
 
-    if (!bio)
+    if (!bio) {
         return 0;
-    references = func_00BC0778(&bio->references, -1, 18, D_0071B3D0 /* "./bio/../bio/bio_lib.c" */, 127);
-    if (references > 0)
+    }
+    references = R_locked_add(&bio->references, -1, 18, D_0071B3D0 /* "./bio/../bio/bio_lib.c" */, 127);
+    if (references > 0) {
         return 1;
+    }
     if (bio->callback) {
         int result = (int)bio->callback(bio, 1, 0, 0, 0L, 1L);
-        if (result <= 0)
+        if (result <= 0) {
             return result;
+        }
     }
     if (bio->extra) {
-        func_00BB4FC0(methods, (char *)bio, bio->extra);
-        func_00BC0A88(bio->extra);
+        CRYPTO_free_ex_data(methods, (char *)bio, bio->extra);
+        R_free(bio->extra);
     }
-    if (!bio->method || !bio->method->destroy)
+    if (!bio->method || !bio->method->destroy) {
         return 1;
+    }
     bio->method->destroy(bio);
-    func_00BC0A88(bio);
+    R_free(bio);
     return 1;
 }

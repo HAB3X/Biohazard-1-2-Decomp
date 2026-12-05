@@ -1,28 +1,27 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA9208.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BA29D8 BIO_new
-#define func_00BA2B20 BIO_free
-#define func_00BA91C0 BIO_open_file
-#define func_00BA9208 BIO_new_file
-#define func_00BA92E0 BIO_s_file
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BIO_new_file.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA9208.c. */
+
 #include "pes6/types.h"
+
 typedef struct Bio Bio;
+
 typedef struct BioMethod BioMethod;
-extern BioMethod *func_00BA92E0(void);
-extern Bio *func_00BA29D8(BioMethod *);
-extern int func_00BA91C0(Bio *, const char *, const char *), func_00BA2B20(Bio *);
+
+extern BioMethod *BIO_s_file(void);
+
+extern Bio *BIO_new(BioMethod *);
+
+extern int BIO_open_file(Bio *, const char *, const char *), BIO_free(Bio *);
 
 // src: PES6 src/overlays/https/func_00BA9208.c func_00BA9208
-Bio *func_00BA9208(const char *name, const char *mode) {
-    Bio *bio = func_00BA29D8(func_00BA92E0());
+Bio *BIO_new_file(const char *name, const char *mode) {
+    Bio *bio = BIO_new(BIO_s_file());
     if (bio) {
-        if (func_00BA91C0(bio, name, mode) > 0)
+        if (BIO_open_file(bio, name, mode) > 0) {
             return bio;
-        func_00BA2B20(bio);
+        }
+        BIO_free(bio);
     }
     return 0;
 }

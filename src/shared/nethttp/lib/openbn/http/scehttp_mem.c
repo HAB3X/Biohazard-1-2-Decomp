@@ -1,5 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-common -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp_mem.c). */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp_mem.c). Memory of the HTTP library: the xmalloc family (through
+   replaceable function pointers), the user allocation hooks and the internal page pool. */
+
+/* the donor headers' and sources' names for these */
 #define calloc Libc_Calloc
 #define pool_free lfree
 #define pool_init lmalloc_init
@@ -13,39 +16,38 @@
 #define pool_head first_free
 #define pool_lock memlock
 #define pool_low min_free_memory_size
-/*
- * Memory of the HTTP library: the xmalloc family (through replaceable
- * function pointers), the user allocation hooks and the internal page pool.
- */
-/* The allocator used by xmalloc and friends (NULL = libc), then the user
- * hooks and the caller address saved by the trampolines. */
-
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
-
 #include "openbn/http/scehttp.h"
 
 extern void *(*sceHTTPLibMallocFunction)(size_t);
+
 extern void *(*sceHTTPLibReallocFunction)(void *, size_t);
+
 extern void (*sceHTTPLibFreeFunction)(void *);
 
 /* calloc through the replaceable malloc; fails on overflow of n * size. */
+/* The allocator used by xmalloc and friends (NULL = libc), then the user
+ * hooks and the caller address saved by the trampolines. */
 // src: OPENBN src/http/scehttp_mem.c xcalloc
 void *xcalloc(size_t n, size_t size) {
     size_t total = size * n;
     void *p;
 
     if ((size | n) > 0xffff) {
-        if (n == 0)
+        if (n == 0) {
             return 0;
-        if (total / n != size)
+        }
+        if (total / n != size) {
             return 0;
+        }
     }
     if (sceHTTPLibMallocFunction) {
         p = (*sceHTTPLibMallocFunction)(total);
-        if (p)
+        if (p) {
             memset(p, 0, total);
+        }
     } else {
         p = calloc(n, size);
     }
@@ -53,29 +55,35 @@ void *xcalloc(size_t n, size_t size) {
 }
 
 struct PoolEntry {
-      char type;
+    char type;
     char pad_01[3];
-      unsigned int next;
-      unsigned int prev;
-      int count;
-};
-
-struct PoolChunk {
-      int next;
-      int prev;
+    unsigned int next;
+    unsigned int prev;
+    int count;
 };
 
 extern struct PoolEntry *pool_table;
+
 extern char *pool_data;
+
 extern int pool_npages;
+
 extern unsigned int pool_free_list[8];
+
 /* first free block, -1 = pool not initialized */
 extern unsigned int pool_head;
+
 /* the pool's lock is a kernel semaphore here: WaitSema and SignalSema take its id */
 extern int pool_lock;
+
 extern unsigned int pool_avail;
-extern unsigned int pool_low; /* lowest pool_avail so far */
-extern char D_0071A988[]; /* the semaphore's name, "httpLock" */
+
+extern unsigned int pool_low;
+
+/* lowest pool_avail so far */
+extern char D_0071A988[];
+
+/* the semaphore's name, "httpLock" */
 struct SemaParam {
     int currentCount;
     int maxCount;
@@ -84,16 +92,18 @@ struct SemaParam {
     unsigned int attr;
     unsigned int option;
 };
+
 int CreateSema(struct SemaParam *param);
+
 int WaitSema(int id);
+
 int SignalSema(int id);
 
 int pool_free(void *p);
 
 /* Sets up the pool in the memory at mem; returns 0, or -1 if too small. */
 // src: OPENBN src/http/scehttp_mem.c pool_init
-int pool_init(unsigned int mem, int size)
-{
+int pool_init(unsigned int mem, int size) {
     char *aligned;
     int pad, pages, i, usable;
     struct SemaParam sema;
@@ -103,8 +113,9 @@ int pool_init(unsigned int mem, int size)
     pages = (size - pad) >> 12;
     i = (pages * 16 + 4095) >> 12;
     usable = pages - i;
-    if (usable <= 0)
+    if (usable <= 0) {
         return -1;
+    }
     pool_data = aligned + i * 4096;
     pool_npages = usable;
     pool_table = (struct PoolEntry *)aligned;
@@ -114,8 +125,9 @@ int pool_init(unsigned int mem, int size)
     pool_table->next = -1;
     pool_table->count = pool_npages;
     pool_table->prev = -1;
-    for (i = 4; i < 12; i++)
+    for (i = 4; i < 12; i++) {
         pool_free_list[i - 4] = -1;
+    }
     sema.option = (unsigned int)D_0071A988;
     sema.initCount = 1;
     pool_avail = pool_npages << 12;
@@ -135,10 +147,12 @@ int pool_free(void *p);
  * Returns 0, or -1 if the area is too small. */
 // src: OPENBN src/http/scehttp_mem.c sceHTTPInitMemory
 int sceHTTPInitMemory(unsigned int pool, unsigned int size) {
-    if (pool == 0)
+    if (pool == 0) {
         return 0;
-    if (pool_init(pool, size))
+    }
+    if (pool_init(pool, size)) {
         return -1;
+    }
     sceHTTPLibMallocFunction = pool_malloc;
     sceHTTPLibReallocFunction = pool_realloc;
     sceHTTPLibFreeFunction = (void (*)(void *))pool_free;
@@ -209,11 +223,17 @@ int sceHTTPGetMemoryStatus(unsigned int *out_free, unsigned int *out_min) {
 #define SET_GP(v) __asm__ __volatile__("move $gp, %0" : : "r"(v))
 
 extern void *(*raw_malloc)(size_t);
+
 extern void *(*raw_realloc)(void *, size_t);
+
 extern void *(*raw_free)(void *);
+
 extern void *raw_malloc_gp;
+
 extern void *raw_realloc_gp;
+
 extern void *raw_free_gp;
+
 extern void *last_mfunc_ra;
 
 void *cooked_malloc(size_t size) {

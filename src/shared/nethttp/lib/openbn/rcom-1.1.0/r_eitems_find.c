@@ -1,10 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitems_find.c). */
-/*
- * R_EITEMS_find_item and R_EITEMS_compact.
- */
-/* Finds the first item whose two keys match (a key of 0 matches anything). *pIndex is the index to
- * start from and gets the index found + 1. With flag & 4 the search wraps around once. */
 
 #include "openbn/rcom-1.1.0/r_com.h"
 #include "openbn/rcom-1.1.0/r_eitems.h"
@@ -14,8 +9,14 @@
 /* Moves the data of the items into one block: sums their lengths, allocates the block, copies each
  * one in order, frees the old buffers the items owned (flag 2, then cleared) and replaces
  * eitems->extra with the block. The second argument is not used. */
+/*
+ * R_EITEMS_find_item and R_EITEMS_compact.
+ */
+/* Finds the first item whose two keys match (a key of 0 matches anything). *pIndex is the index to
+ * start from and gets the index found + 1. With flag & 4 the search wraps around once. */
 // src: OPENBN ref/rcom-1.1.0/r_eitems_find.c R_EITEMS_compact
 #line 70
+
 int R_EITEMS_compact(R_EITEMS *eitems, int unused) {
     int i;
     int total;

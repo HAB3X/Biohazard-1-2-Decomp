@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib.c). */
+
 /* ssl/s2_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,40 +58,34 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/rsa/rsa.h"
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
 #ifndef NOPROTO
-long ssl2_default_timeout(void );
 #else
-long ssl2_default_timeout();
 #endif
-
-#define SSL2_NUM_CIPHERS (sizeof(ssl2_ciphers)/sizeof(SSL_CIPHER))
-
-extern SSL_CIPHER ssl2_ciphers[11];
-
-long ssl2_default_timeout();
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_new
 int ssl2_new(s)
-SSL *s; {
+SSL *s;
+{
     SSL2_CTX *s2;
 
-    if ((s2=(SSL2_CTX *)Malloc(sizeof(SSL2_CTX))) == 0) goto err;
-    memset(s2,0,sizeof(SSL2_CTX));
+    if ((s2 = (SSL2_CTX *)Malloc(sizeof(SSL2_CTX))) == 0) {
+        goto err;
+    }
+    memset(s2, 0, sizeof(SSL2_CTX));
 
-    s2->rbuf=NULL;
-    s2->wbuf=NULL;
-    s->s2=s2;
+    s2->rbuf = NULL;
+    s2->wbuf = NULL;
+    s->s2 = s2;
 
     ssl2_clear(s);
-    return(1);
+    return (1);
 err:
-    if (s2 != NULL)
+    if (s2 != NULL) {
         Free(s2);
-    return(0);
     }
+    return (0);
+}

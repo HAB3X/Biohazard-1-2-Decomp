@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509name.c). */
+
 /* crypto/x509/x509name.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,7 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/stack/stack.h"
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
@@ -67,22 +67,27 @@
 #include "openbn/sslc-2.1.0/crypto/x509/x509.h"
 
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509name.c X509_NAME_get_text_by_OBJ
-int X509_NAME_get_text_by_OBJ(name,obj,buf,len)
+int X509_NAME_get_text_by_OBJ(name, obj, buf, len)
 X509_NAME *name;
 ASN1_OBJECT *obj;
 char *buf;
-int len; {
+int len;
+{
     int i;
     ASN1_STRING *data;
 
-    i=X509_NAME_get_index_by_OBJ(name,obj,-1);
-    if (i < 0) return(-1);
-    data=X509_NAME_ENTRY_get_data(X509_NAME_get_entry(name,i));
-    i=((unsigned int)(data->length+1) > (unsigned int)len)?(len-1):data->length;
-    if (buf == NULL) return(data->length);
-    memcpy(buf,data->data,i);
-    buf[i]='\0';
-    return(i);
+    i = X509_NAME_get_index_by_OBJ(name, obj, -1);
+    if (i < 0) {
+        return (-1);
     }
+    data = X509_NAME_ENTRY_get_data(X509_NAME_get_entry(name, i));
+    i = ((unsigned int)(data->length + 1) > (unsigned int)len) ? (len - 1) : data->length;
+    if (buf == NULL) {
+        return (data->length);
+    }
+    memcpy(buf, data->data, i);
+    buf[i] = '\0';
+    return (i);
+}
 
 #line 69 /* the line number is part of the binary */

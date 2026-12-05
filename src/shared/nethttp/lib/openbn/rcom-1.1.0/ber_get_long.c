@@ -1,11 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_get_long.c). */
-/*
- * BER_ITEM_get_long: reads a BER INTEGER item into a long.
- */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_get_long.c). BER_ITEM_get_long: reads a BER
+   INTEGER item into a long. */
 
 #include <string.h>
-
 #include "openbn/rcom-1.1.0/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
 
@@ -19,8 +16,9 @@ int BER_ITEM_get_long(BER_ITEM *item, long *outVal) {
     long accum;
 
     status = BER_ITEM_cmp_tag(item, 2);
-    if (status != 0)
+    if (status != 0) {
         return status;
+    }
 
     /* i is first the flag of the cached prefix byte, then the loop counter. */
     i = ((item->state & 4) != 0);
@@ -30,24 +28,28 @@ int BER_ITEM_get_long(BER_ITEM *item, long *outVal) {
         return 0;
     }
     /* 5 or more content bytes do not fit in a long: error 9. */
-    if (len >= 9)
+    if (len >= 9) {
         return 9;
+    }
 
     ptr = item->data;
-    if (i)
+    if (i) {
         curByte = item->prefix;
-    else
+    } else {
         curByte = *ptr++;
+    }
 
-    if (curByte & 0x80)
+    if (curByte & 0x80) {
         accum = -256;
-    else
+    } else {
         accum = 0;
+    }
     i = 0;
     for (;;) {
         accum = accum | curByte;
-        if (!((i = i + 1) < len))
+        if (!((i = i + 1) < len)) {
             break;
+        }
         accum = accum << 8;
         curByte = *ptr++;
     }

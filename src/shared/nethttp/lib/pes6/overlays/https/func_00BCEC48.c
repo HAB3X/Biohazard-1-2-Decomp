@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSL_set_ssl_method; code derived from SSLeay / OpenSSL. */
+
 /* PAL SSL_set_ssl_method, adapted from OpenSSL 0.9.4, ssl/ssl_lib.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,7 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include "pes6/https/ssl_lifetime.h"
 
 // src: PES6 src/overlays/https/func_00BCEC48.c func_00BCEC48

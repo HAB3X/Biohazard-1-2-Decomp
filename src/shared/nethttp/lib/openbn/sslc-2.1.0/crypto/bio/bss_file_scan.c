@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c). 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of
+   stdin/stdout with binary data (e.g. asn1parse -inform DER < xxx) under Windows */
+
 /* crypto/bio/bss_file.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,61 +59,16 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * 03-Dec-1997  rdenny@dc3.com  Fix bug preventing use of stdin/stdout
- *      with binary data (e.g. asn1parse -inform DER < xxx) under
- *      Windows
- */
-
 #ifndef HEADER_BSS_FILE_C
 #define HEADER_BSS_FILE_C
-
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
-
 #if !defined(NO_STDIO)
-
 #ifndef NOPROTO
-int MS_CALLBACK file_write(BIO *h,char *buf,int num);
-int MS_CALLBACK file_read(BIO *h,char *buf,int size);
-int MS_CALLBACK file_puts(BIO *h,char *str);
-int MS_CALLBACK file_gets(BIO *h,char *str,int size);
-long MS_CALLBACK file_ctrl(BIO *h,int cmd,long arg1,char *arg2);
-int MS_CALLBACK file_new(BIO *h);
-int MS_CALLBACK file_free(BIO *data);
 #else
-int MS_CALLBACK file_write();
-int MS_CALLBACK file_read();
-int MS_CALLBACK file_puts();
-int MS_CALLBACK file_gets();
-long MS_CALLBACK file_ctrl();
-int MS_CALLBACK file_new();
-int MS_CALLBACK file_free();
 #endif
-
-int MS_CALLBACK file_new();
-
-int MS_CALLBACK file_free();
-
-int MS_CALLBACK file_read();
-
-int MS_CALLBACK file_write();
-
-extern struct bio_file_open
-    {
-    char *name;
-    char *mode;
-    };
-
-long MS_CALLBACK file_ctrl();
-
-int MS_CALLBACK file_gets();
-
-int MS_CALLBACK file_puts();
-
 #endif /* NO_STDIO */
-
 #endif /* HEADER_BSS_FILE_C */

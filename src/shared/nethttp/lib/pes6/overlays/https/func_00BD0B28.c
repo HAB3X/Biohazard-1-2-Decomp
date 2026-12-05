@@ -1,11 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD0B28.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BD0B28 ssl3_get_client_method
-#define func_00BD0B58 SSLv3_client_method
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl3_get_client_method.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD0B28.c. */
 
 typedef struct ssl_cipher_st {
     int valid;
@@ -15,6 +10,7 @@ typedef struct ssl_cipher_st {
     unsigned long algorithm2;
     unsigned long mask;
 } SSL_CIPHER;
+
 typedef struct ssl_method_st {
     int version;
     int (*ssl_new)();
@@ -39,6 +35,7 @@ typedef struct ssl_method_st {
     long (*get_timeout)();
     struct ssl3_enc_method *ssl3_enc;
 } SSL_METHOD;
+
 typedef struct ssl3_enc_method {
     int (*enc)();
     int (*mac)();
@@ -54,13 +51,14 @@ typedef struct ssl3_enc_method {
     int server_finished_len;
     int (*alert_value)();
 } SSL3_ENC_METHOD;
-extern SSL_METHOD *func_00BD0B58();
 
+extern SSL_METHOD *SSLv3_client_method();
 
 // src: PES6 src/overlays/https/func_00BD0B28.c func_00BD0B28
-SSL_METHOD *func_00BD0B28(int ver) {
-    if (ver == 0x0300)
-        return func_00BD0B58();
-    else
+SSL_METHOD *ssl3_get_client_method(int ver) {
+    if (ver == 0x0300) {
+        return SSLv3_client_method();
+    } else {
         return (void *)0;
+    }
 }

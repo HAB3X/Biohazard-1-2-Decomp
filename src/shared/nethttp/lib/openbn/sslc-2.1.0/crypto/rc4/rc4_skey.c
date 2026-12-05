@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc4_skey.c). */
+
 /* crypto/rc4/rc4_skey.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,7 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include "openbn/sslc-2.1.0/crypto/rc4/rc4.h"
 #include "openbn/sslc-2.1.0/crypto/rc4/rc4_locl.h"
 
@@ -69,21 +69,22 @@
  * Date: Wed, 14 Sep 1994 06:35:31 GMT
  */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_skey.c RC4_set_key
-void RC4_set_key(key, len, data)
-RC4_KEY *key;
+void RC4_set_key(key, len, data) RC4_KEY *key;
 int len;
-unsigned char *data; {
-        RC4_INT *d;
-        int id1,id2;
-        int i;
-        RC4_INT tmp;
+unsigned char *data;
+{
+    RC4_INT *d;
+    int id1, id2;
+    int i;
+    RC4_INT tmp;
 
-        key->x = 0;
-        key->y = 0;
-        d= &(key->data[0]);
-    for (i=0; i<256; i++)
-        d[i]=i;
-        id1=id2=0;
+    key->x = 0;
+    key->y = 0;
+    d = &(key->data[0]);
+    for (i = 0; i < 256; i++) {
+        d[i] = i;
+    }
+    id1 = id2 = 0;
 
 #define SK_LOOP(n) { \
         tmp=d[(n)]; \
@@ -92,15 +93,15 @@ unsigned char *data; {
         d[(n)]=d[id2]; \
         d[id2]=tmp; }
 
-    for (i=0; i < 256; i++)
-        {
+    for (i = 0; i < 256; i++) {
         SK_LOOP(i);
-        }
     }
+}
 
 /* SSL-C: a fixed options string. */
 extern char D_0071D798[];
+
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_skey.c RC4_options
 char *RC4_options() {
-    return(D_0071D798 /* "rc4(i f)" */);
-    }
+    return (D_0071D798 /* "rc4(i f)" */);
+}

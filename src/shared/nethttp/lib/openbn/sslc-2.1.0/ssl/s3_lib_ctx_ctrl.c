@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c). */
-#define ssl3_set_tmp_dh set_dh
-#define ssl3_set_tmp_rsa set_rsa
+
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,33 +59,28 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define ssl3_set_tmp_dh set_dh
+#define ssl3_set_tmp_rsa set_rsa
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define SSL3_NUM_CIPHERS    (sizeof(ssl3_ciphers)/sizeof(SSL_CIPHER))
-
 #ifndef NOPROTO
-long ssl3_default_timeout(void );
-void ssl3_cleanup_tmp(SSL *s);
+
 int ssl3_set_tmp_dh(DH **pp, DH *dh);
+
 int ssl3_set_tmp_rsa(RSA **pp, RSA *rsa);
+
 #else
-long ssl3_default_timeout();
-void ssl3_cleanup_tmp();
+
 int ssl3_set_tmp_dh();
+
 int ssl3_set_tmp_rsa();
+
 #endif
-
-extern SSL_CIPHER ssl3_ciphers[35];
-
-long ssl3_default_timeout();
-
 #line 467 /* the line number is part of the binary */
-
-void ssl3_cleanup_tmp();
-
 #line 683 /* the line number is part of the binary */
+
 int ssl3_set_tmp_dh();
 
 int ssl3_set_tmp_rsa();
@@ -95,118 +89,114 @@ int ssl3_set_tmp_rsa();
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_ctx_ctrl
 #line 700
-long ssl3_ctx_ctrl(ctx,cmd,larg,parg)
+
+long ssl3_ctx_ctrl(ctx, cmd, larg, parg)
 SSL_CTX *ctx;
 int cmd;
 long larg;
-char *parg; {
+char *parg;
+{
     CERT *cert;
 
-    cert=ctx->default_cert;
+    cert = ctx->default_cert;
 
-    switch (cmd)
-        {
+    switch (cmd) {
     case SSL_CTRL_NEED_TMP_RSA:
     case SSL_CTRL_RCOM_NEED_TMP_RSA_ALT:
-        if (    (cert->rsa_tmp_b == NULL) &&
-            ((cert->pkeys[SSL_PKEY_RSA_ENC].privatekey == NULL) ||
-             (SSL_EVP_PKEY_size(cert->pkeys[SSL_PKEY_RSA_ENC].privatekey) > (512/8)))
-            )
-            return(1);
-        else
-            return(0);
+        if ((cert->rsa_tmp_b == NULL) && ((cert->pkeys[SSL_PKEY_RSA_ENC].privatekey == NULL) ||
+                                          (SSL_EVP_PKEY_size(cert->pkeys[SSL_PKEY_RSA_ENC].privatekey) > (512 / 8)))) {
+            return (1);
+        } else {
+            return (0);
+        }
     case SSL_CTRL_RCOM_NEED_TMP_RSA_C:
-        if (    (cert->rsa_tmp_c == NULL) &&
-            ((cert->pkeys[SSL_PKEY_RSA_ENC].privatekey == NULL) ||
-             (SSL_EVP_PKEY_size(cert->pkeys[SSL_PKEY_RSA_ENC].privatekey) > (1024/8)))
-            )
-            return(1);
-        else
-            return(0);
+        if ((cert->rsa_tmp_c == NULL) && ((cert->pkeys[SSL_PKEY_RSA_ENC].privatekey == NULL) ||
+                                          (SSL_EVP_PKEY_size(cert->pkeys[SSL_PKEY_RSA_ENC].privatekey) > (1024 / 8)))) {
+            return (1);
+        } else {
+            return (0);
+        }
     case SSL_CTRL_SET_TMP_RSA:
-    case SSL_CTRL_RCOM_SET_TMP_RSA_ALT:
-        {
+    case SSL_CTRL_RCOM_SET_TMP_RSA_ALT: {
         RSA *rsa;
         int bits;
 
-        if (parg == NULL)
-            {
-            SSLerr(217,ERR_R_PASSED_NULL_PARAMETER);
-            return(0);
-            }
-        rsa=(RSA *)parg;
-        bits=RSA_size(rsa)*8;
-        if (bits < 513)
-            {
-            if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp_b),rsa)) return(0);
-            if (cert->rsa_tmp == NULL)
-                if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp),rsa)) return(0);
-            }
-        else
-            {
-            if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp),rsa)) return(0);
-            }
-        return(1);
+        if (parg == NULL) {
+            SSLerr(217, ERR_R_PASSED_NULL_PARAMETER);
+            return (0);
         }
-    case SSL_CTRL_RCOM_SET_TMP_RSA_C:
-        {
+        rsa = (RSA *)parg;
+        bits = RSA_size(rsa) * 8;
+        if (bits < 513) {
+            if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp_b), rsa)) {
+                return (0);
+            }
+            if (cert->rsa_tmp == NULL) {
+                if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp), rsa)) {
+                    return (0);
+                }
+            }
+        } else {
+            if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp), rsa)) {
+                return (0);
+            }
+        }
+        return (1);
+    }
+    case SSL_CTRL_RCOM_SET_TMP_RSA_C: {
         RSA *rsa;
-        if (parg == NULL)
-            {
-            SSLerr(217,ERR_R_PASSED_NULL_PARAMETER);
-            return(0);
-            }
-        rsa=(RSA *)parg;
-        if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp_c),rsa))
-            return(0);
-        return(1);
+        if (parg == NULL) {
+            SSLerr(217, ERR_R_PASSED_NULL_PARAMETER);
+            return (0);
         }
+        rsa = (RSA *)parg;
+        if (!ssl3_set_tmp_rsa(&(cert->rsa_tmp_c), rsa)) {
+            return (0);
+        }
+        return (1);
+    }
     case SSL_CTRL_SET_TMP_RSA_CB:
-        cert->rsa_tmp_cb=(RSA *(*)())parg;
+        cert->rsa_tmp_cb = (RSA * (*)()) parg;
         break;
-    case SSL_CTRL_SET_TMP_DH:
-        {
-
+    case SSL_CTRL_SET_TMP_DH: {
         DH *dh;
         int bits;
 
-        if (parg == NULL)
-            {
-            SSLerr(217,ERR_R_PASSED_NULL_PARAMETER);
-            return(0);
+        if (parg == NULL) {
+            SSLerr(217, ERR_R_PASSED_NULL_PARAMETER);
+            return (0);
+        }
+        dh = (DH *)parg;
+        bits = DH_size(dh) * 8;
+        if (bits < 513) {
+            if (!ssl3_set_tmp_dh(&(cert->dh_tmp_b), dh)) {
+                return (0);
             }
-        dh=(DH *)parg;
-        bits=DH_size(dh)*8;
-        if (bits < 513)
-            {
-            if (!ssl3_set_tmp_dh(&(cert->dh_tmp_b),dh))
-                return(0);
-            if (cert->dh_tmp == NULL)
-                {
-                if (!ssl3_set_tmp_dh(&(cert->dh_tmp),dh))
-                    return(0);
+            if (cert->dh_tmp == NULL) {
+                if (!ssl3_set_tmp_dh(&(cert->dh_tmp), dh)) {
+                    return (0);
                 }
             }
-        else
-            {
-            if (!ssl3_set_tmp_dh(&(cert->dh_tmp),dh))
-                return(0);
+        } else {
+            if (!ssl3_set_tmp_dh(&(cert->dh_tmp), dh)) {
+                return (0);
             }
-        return(1);
         }
+        return (1);
+    }
     case SSL_CTRL_SET_TMP_DH_CB:
-        cert->dh_tmp_cb=(DH *(*)())parg;
+        cert->dh_tmp_cb = (DH * (*)()) parg;
         break;
     case SSL_CTRL_CTX_EXTRA_CHAIN_CERT:
-        if (ctx->extra_certs == NULL)
-            {
-            if ((ctx->extra_certs=sk_new(NULL)) == NULL)
-                return(0);
+        if (ctx->extra_certs == NULL) {
+            if ((ctx->extra_certs = sk_new(NULL)) == NULL) {
+                return (0);
             }
-        sk_push(ctx->extra_certs,(char *)parg);
+        }
+        sk_push(ctx->extra_certs, (char *)parg);
         break;
     default:
-        return(0);
-        }
-    return(1);
+        return (0);
     }
+    return (1);
+}

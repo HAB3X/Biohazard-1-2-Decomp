@@ -1,20 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAE3B8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BAE3B8 R_rand_lib_cleanup
-#define func_00BC0F80 R_rand_free
-#define func_00BC1088 R_rand_get_default
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: R_rand_lib_cleanup.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAE3B8.c. */
+
 #include "pes6/m2c.h"
 
-M2C_UNK func_00BC0F80(s32);
-extern s32 func_00BC1088(void);
+M2C_UNK R_rand_free(s32);
 
+extern s32 R_rand_get_default(void);
 
 // src: PES6 src/overlays/https/func_00BAE3B8.c func_00BAE3B8
-s32 func_00BAE3B8(void) {
-    func_00BC0F80(func_00BC1088());
+s32 R_rand_lib_cleanup(void) {
+    R_rand_free(R_rand_get_default());
     return 0;
 }

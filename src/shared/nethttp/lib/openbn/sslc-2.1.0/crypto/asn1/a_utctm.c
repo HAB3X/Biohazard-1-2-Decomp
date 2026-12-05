@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_utctm.c). */
+
 /* crypto/asn1/a_utctm.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -18,19 +19,18 @@
  * Copyright remains Eric Young's, and as such any Copyright notices in
  * the code are not to be removed.
  */
-/* ASN1err(ASN1_F_ASN1_UTCTIME_NEW,ASN1_R_UTCTIME_TOO_LONG);
- * ASN1err(ASN1_F_D2I_ASN1_UTCTIME,ASN1_R_EXPECTING_A_UTCTIME);
- */
-
 #include <stdio.h>
 #include <time.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/asn1/asn1.h"
 
+/* ASN1err(ASN1_F_ASN1_UTCTIME_NEW,ASN1_R_UTCTIME_TOO_LONG);
+ * ASN1err(ASN1_F_D2I_ASN1_UTCTIME,ASN1_R_EXPECTING_A_UTCTIME);
+ */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_utctm.c i2d_ASN1_UTCTIME
-int i2d_ASN1_UTCTIME(a,pp)
+int i2d_ASN1_UTCTIME(a, pp)
 ASN1_UTCTIME *a;
-unsigned char **pp; {
-    return(i2d_ASN1_bytes((ASN1_STRING *)a,pp,
-        V_ASN1_UTCTIME,V_ASN1_UNIVERSAL));
-    }
+unsigned char **pp;
+{
+    return (i2d_ASN1_bytes((ASN1_STRING *)a, pp, V_ASN1_UTCTIME, V_ASN1_UNIVERSAL));
+}

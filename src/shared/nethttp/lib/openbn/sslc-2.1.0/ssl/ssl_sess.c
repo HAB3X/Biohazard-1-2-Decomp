@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c). */
+
 /* ssl/ssl_sess.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,74 +58,64 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
 #include "openbn/rcom-1.1.0/r_rand.h"
-
 #ifndef NOPROTO
-void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s);
-void SSL_SESSION_list_add(SSL_CTX *ctx,SSL_SESSION *s);
-int ssl_session_remove_locked(SSL_CTX *ctx, SSL_SESSION *c);
 #else
-void SSL_SESSION_list_remove();
-void SSL_SESSION_list_add();
-int ssl_session_remove_locked();
 #endif
-
 #line 157 /* the line number is part of the binary */
 
-int ssl_session_remove_locked();
-
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_SESSION_set_timeout
-long SSL_SESSION_set_timeout(s,t)
+long SSL_SESSION_set_timeout(s, t)
 SSL_SESSION *s;
-long t; {
-    if (s == NULL) return(0);
-    s->timeout=t;
-    return(1);
+long t;
+{
+    if (s == NULL) {
+        return (0);
     }
+    s->timeout = t;
+    return (1);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_SESSION_get_timeout
 long SSL_SESSION_get_timeout(s)
-SSL_SESSION *s; {
-    if (s == NULL) return(0);
-    return(s->timeout);
+SSL_SESSION *s;
+{
+    if (s == NULL) {
+        return (0);
     }
+    return (s->timeout);
+}
 
 #undef SSL_CTX_get_timeout
 #undef SSL_CTX_set_timeout
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_CTX_set_timeout
-long SSL_CTX_set_timeout(ctx,t)
+long SSL_CTX_set_timeout(ctx, t)
 SSL_CTX *ctx;
-long t; {
+long t;
+{
     long l;
 
-    if (ctx == NULL) return(0);
-    l=ctx->session_timeout;
-    ctx->session_timeout=t;
-    return(l);
+    if (ctx == NULL) {
+        return (0);
     }
+    l = ctx->session_timeout;
+    ctx->session_timeout = t;
+    return (l);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_CTX_get_timeout
 long SSL_CTX_get_timeout(ctx)
-SSL_CTX *ctx; {
-    if (ctx == NULL) return(0);
-    return(ctx->session_timeout);
+SSL_CTX *ctx;
+{
+    if (ctx == NULL) {
+        return (0);
     }
-
-typedef struct timeout_param_st
-    {
-    SSL_CTX *ctx;
-    void *rtime;
-    LHASH *cache;
-    } TIMEOUT_PARAM;
+    return (ctx->session_timeout);
+}
 
 void timeout();
-
-void SSL_SESSION_list_remove();
-
-void SSL_SESSION_list_add();

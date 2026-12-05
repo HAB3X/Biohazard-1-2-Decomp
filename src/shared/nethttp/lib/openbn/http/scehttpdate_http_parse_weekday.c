@@ -1,15 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c). */
-/*
- * HTTP dates: parsing of the RFC 1123, RFC 850 and asctime formats into
- * seconds since the epoch, and formatting as RFC 1123.
- */
-/* Days per month, [leap year][month - 1]. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c). HTTP dates: parsing of the RFC 1123, RFC 850 and asctime
+   formats into seconds since the epoch, and formatting as RFC 1123. */
 
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
-
 #include "openbn/http/scehttp.h"
 
 /* clang-format on */
@@ -19,38 +14,50 @@
 int wkday(const char *str) {
     switch (str[0]) {
     case 'M':
-        if (str[1] != 'o')
+        if (str[1] != 'o') {
             goto bad;
-        if (str[2] != 'n')
+        }
+        if (str[2] != 'n') {
             goto bad;
+        }
         return 1;
     case 'T':
-        if (str[1] == 'u' && str[2] == 'e')
+        if (str[1] == 'u' && str[2] == 'e') {
             return 2;
-        if (str[1] != 'h')
+        }
+        if (str[1] != 'h') {
             goto bad;
-        if (str[2] != 'u')
+        }
+        if (str[2] != 'u') {
             goto bad;
+        }
         return 4;
     case 'W':
-        if (str[1] != 'e')
+        if (str[1] != 'e') {
             goto bad;
-        if (str[2] != 'd')
+        }
+        if (str[2] != 'd') {
             goto bad;
+        }
         return 3;
     case 'F':
-        if (str[1] != 'r')
+        if (str[1] != 'r') {
             goto bad;
-        if (str[2] != 'i')
+        }
+        if (str[2] != 'i') {
             goto bad;
+        }
         return 5;
     case 'S':
-        if (str[1] == 'u' && str[2] == 'n')
+        if (str[1] == 'u' && str[2] == 'n') {
             return 0;
-        if (str[1] != 'a')
+        }
+        if (str[1] != 'a') {
             goto bad;
-        if (str[2] != 't')
+        }
+        if (str[2] != 't') {
             goto bad;
+        }
         return 6;
     }
 bad:

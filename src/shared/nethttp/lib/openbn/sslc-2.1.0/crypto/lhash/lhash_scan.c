@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (lhash.c). */
+
 /* crypto/lhash/lhash.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,41 +58,15 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/rcom-1.1.0/r_com.h"
-
 #undef MIN_NODES
-#define MIN_NODES   16
-#define UP_LOAD     (2*LH_LOAD_MULT) /* load times 256  (default 2) */
-#define DOWN_LOAD   (LH_LOAD_MULT)   /* load times 256  (default 1) */
-
 #ifndef NOPROTO
-
-#define P_CP    char *
-#define P_CPP   char *,char *
-void expand(LHASH *lh);
-void contract(LHASH *lh);
-LHASH_NODE **getrn(LHASH *lh, char *data, unsigned long *rhash);
-
 #else
-
-#define P_CP
-#define P_CPP
-void expand();
-void contract();
-LHASH_NODE **getrn();
-
 #endif
-
-void expand();
-
-void contract();
-
-LHASH_NODE **getrn();
 
 /*
 static unsigned long lh_strhash(str)
@@ -115,30 +90,31 @@ char *str;
  */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_strhash
 unsigned long lh_strhash(c)
-char *c; {
-    unsigned long ret=0;
+char *c;
+{
+    unsigned long ret = 0;
     long n;
     unsigned long v;
     int r;
 
-    if ((c == NULL) || (*c == '\0'))
-        return(ret);
+    if ((c == NULL) || (*c == '\0')) {
+        return (ret);
+    }
 /*
     unsigned char b[16];
     MD5(c,strlen(c),b);
     return(b[0]|(b[1]<<8)|(b[2]<<16)|(b[3]<<24));
 */
 
-    n=0x100;
-    while (*c)
-        {
-        v=n|(*c);
-        n+=0x100;
-        r= (int)((v>>2)^v)&0x0f;
-        ret=(ret<<r)|(ret>>(32-r));
-        ret&=0xFFFFFFFFL;
-        ret^=v*v;
+    n = 0x100;
+    while (*c) {
+        v = n | (*c);
+        n += 0x100;
+        r = (int)((v >> 2) ^ v) & 0x0f;
+        ret = (ret << r) | (ret >> (32 - r));
+        ret &= 0xFFFFFFFFL;
+        ret ^= v * v;
         c++;
-        }
-    return((ret>>16)^ret);
     }
+    return ((ret >> 16) ^ ret);
+}

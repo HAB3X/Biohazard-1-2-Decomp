@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bf_buff.c). */
-#define methods_buffer D_00715378
+
 /* crypto/bio/bf_buff.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -59,71 +59,61 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define methods_buffer D_00715378
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
-
 #ifndef NOPROTO
-int buffer_write(BIO *h,char *buf,int num);
-int buffer_read(BIO *h,char *buf,int size);
-int buffer_puts(BIO *h,char *str);
-int buffer_gets(BIO *h,char *str,int size);
-long buffer_ctrl(BIO *h,int cmd,long arg1,char *arg2);
-int buffer_new(BIO *h);
-int buffer_free(BIO *data);
-#else
-int buffer_write();
-int buffer_read();
-int buffer_puts();
-int buffer_gets();
-long buffer_ctrl();
-int buffer_new();
-int buffer_free();
-#endif
 
+int buffer_new(BIO *h);
+
+#else
+
+int buffer_new();
+
+#endif
 #define DEFAULT_BUFFER_SIZE 1024
 
 extern BIO_METHOD methods_buffer;
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bf_buff.c BIO_f_buffer
 BIO_METHOD *BIO_f_buffer() {
-    return(&methods_buffer);
-    }
+    return (&methods_buffer);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bf_buff.c buffer_new
 int buffer_new(bi)
-BIO *bi; {
+BIO *bi;
+{
     BIO_F_BUFFER_CTX *ctx;
 
-    ctx=(BIO_F_BUFFER_CTX *)Malloc(sizeof(BIO_F_BUFFER_CTX));
-    if (ctx == NULL) return(0);
-    ctx->ibuf=(char *)Malloc(DEFAULT_BUFFER_SIZE);
-    if (ctx->ibuf == NULL) { Free(ctx); return(0); }
-    ctx->obuf=(char *)Malloc(DEFAULT_BUFFER_SIZE);
-    if (ctx->obuf == NULL) { Free(ctx->ibuf); Free(ctx); return(0); }
-    ctx->ibuf_size=DEFAULT_BUFFER_SIZE;
-    ctx->obuf_size=DEFAULT_BUFFER_SIZE;
-    ctx->ibuf_len=0;
-    ctx->ibuf_off=0;
-    ctx->obuf_len=0;
-    ctx->obuf_off=0;
-
-    bi->init=1;
-    bi->ptr=(char *)ctx;
-    bi->flags=0;
-    return(1);
+    ctx = (BIO_F_BUFFER_CTX *)Malloc(sizeof(BIO_F_BUFFER_CTX));
+    if (ctx == NULL) {
+        return (0);
     }
+    ctx->ibuf = (char *)Malloc(DEFAULT_BUFFER_SIZE);
+    if (ctx->ibuf == NULL) {
+        Free(ctx);
+        return (0);
+    }
+    ctx->obuf = (char *)Malloc(DEFAULT_BUFFER_SIZE);
+    if (ctx->obuf == NULL) {
+        Free(ctx->ibuf);
+        Free(ctx);
+        return (0);
+    }
+    ctx->ibuf_size = DEFAULT_BUFFER_SIZE;
+    ctx->obuf_size = DEFAULT_BUFFER_SIZE;
+    ctx->ibuf_len = 0;
+    ctx->ibuf_off = 0;
+    ctx->obuf_len = 0;
+    ctx->obuf_off = 0;
 
-int buffer_free();
-
-int buffer_read();
-
-int buffer_write();
-
-long buffer_ctrl();
-
-int buffer_gets();
-
-int buffer_puts();
+    bi->init = 1;
+    bi->ptr = (char *)ctx;
+    bi->flags = 0;
+    return (1);
+}

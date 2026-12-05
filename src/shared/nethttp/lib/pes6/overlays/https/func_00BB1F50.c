@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_DigestUpdate. */
+
 #include "pes6/https/rcom_digest.h"
 
 // src: PES6 src/overlays/https/func_00BB1F50.c func_00BB1F50

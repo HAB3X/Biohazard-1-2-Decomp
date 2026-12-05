@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (hmac.c). */
+
 /* crypto/hmac/hmac.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,9 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: HMAC_new, HMAC_free, HMAC_digest and HMAC_copy; md_ctx, i_ctx and o_ctx are allocated, and
- * HMAC_Init and HMAC_Final return an int. The allocator is R_malloc/R_free. */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -67,16 +65,17 @@
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
 
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_copy
-int HMAC_copy(dst,src)
+int HMAC_copy(dst, src)
 HMAC_CTX *dst;
-HMAC_CTX *src; {
-    dst->md=src->md;
-    if (EVP_MD_CTX_copy(dst->md_ctx,src->md_ctx) == 0 ||
-        EVP_MD_CTX_copy(dst->i_ctx,src->i_ctx) == 0 ||
-        EVP_MD_CTX_copy(dst->o_ctx,src->o_ctx) == 0)
+HMAC_CTX *src;
+{
+    dst->md = src->md;
+    if (EVP_MD_CTX_copy(dst->md_ctx, src->md_ctx) == 0 || EVP_MD_CTX_copy(dst->i_ctx, src->i_ctx) == 0 ||
+        EVP_MD_CTX_copy(dst->o_ctx, src->o_ctx) == 0) {
         return 0;
-    dst->reserved=src->reserved;
-    dst->key_length=src->key_length;
-    memcpy(dst->key,src->key,HMAC_MAX_MD_CBLOCK);
-    return 1;
     }
+    dst->reserved = src->reserved;
+    dst->key_length = src->key_length;
+    memcpy(dst->key, src->key, HMAC_MAX_MD_CBLOCK);
+    return 1;
+}

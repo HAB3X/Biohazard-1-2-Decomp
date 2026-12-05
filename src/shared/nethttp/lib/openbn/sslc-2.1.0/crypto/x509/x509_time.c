@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_time.c). */
+
 /* crypto/x509/x509_lu.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,26 +58,26 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* RCOM: X509_gmtime_adj/X509_cmp_current_time are not stock: they are
- * written on the RCOM time object (R_time_* of r_com.h). */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
 
+/* RCOM: X509_gmtime_adj/X509_cmp_current_time are not stock: they are
+ * written on the RCOM time object (R_time_* of r_com.h). */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_time.c X509_gmtime_adj
-ASN1_UTCTIME *X509_gmtime_adj(s,adj)
+ASN1_UTCTIME *X509_gmtime_adj(s, adj)
 ASN1_UTCTIME *s;
-long adj; {
-    void *tv=NULL;
-    ASN1_UTCTIME *ret=NULL;
+long adj;
+{
+    void *tv = NULL;
+    ASN1_UTCTIME *ret = NULL;
 
-    tv=R_time_new();
+    tv = R_time_new();
     R_time(tv);
     /* match: the offset is passed as an int */
-    ((void *(*)(void *,void *,int,long))R_time_offset)(tv,tv,adj,0);
-    ret=ASN1_UTCTIME_set(s,tv);
+    ((void *(*)(void *, void *, int, long))R_time_offset)(tv, tv, adj, 0);
+    ret = ASN1_UTCTIME_set(s, tv);
     R_time_free(tv);
-    return(ret);
-    }
+    return (ret);
+}

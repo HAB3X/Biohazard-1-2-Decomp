@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_pkt.c). */
+
 /* ssl/s23_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,66 +58,65 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include <errno.h>
-#define USE_SOCKETS
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_pkt.c ssl23_write_bytes
 int ssl23_write_bytes(s)
-SSL *s; {
-    int i,num,tot;
+SSL *s;
+{
+    int i, num, tot;
     char *buf;
 
-    buf=s->init_buf->data;
-    tot=s->init_off;
-    num=s->init_num;
-    for (;;)
-        {
-        s->rwstate=SSL_WRITING;
-        i=BIO_write(s->wbio,&(buf[tot]),num);
+    buf = s->init_buf->data;
+    tot = s->init_off;
+    num = s->init_num;
+    for (;;) {
+        s->rwstate = SSL_WRITING;
+        i = BIO_write(s->wbio, &(buf[tot]), num);
         /* SSL-C: the guard is i <= 0. */
-        if (i <= 0)
-            {
-            s->init_off=tot;
-            s->init_num=num;
-            return(i);
-            }
-        s->rwstate=SSL_NOTHING;
-        if (i == num) return(tot+i);
-
-        num-=i;
-        tot+=i;
+        if (i <= 0) {
+            s->init_off = tot;
+            s->init_num = num;
+            return (i);
         }
+        s->rwstate = SSL_NOTHING;
+        if (i == num) {
+            return (tot + i);
+        }
+
+        num -= i;
+        tot += i;
     }
+}
 
 /* only return when we have read 'n' bytes */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_pkt.c ssl23_read_bytes
-int ssl23_read_bytes(s,n)
+int ssl23_read_bytes(s, n)
 SSL *s;
-int n; {
+int n;
+{
     unsigned char *p;
     int j;
 
-    if (s->packet_length < (unsigned int)n)
-        {
-        p=s->packet;
+    if (s->packet_length < (unsigned int)n) {
+        p = s->packet;
 
-        for (;;)
-            {
-            s->rwstate=SSL_READING;
-            j=BIO_read(s->rbio,(char *)&(p[s->packet_length]),
-                n-s->packet_length);
-            if (j <= 0)
-                return(j);
-            s->rwstate=SSL_NOTHING;
-            s->packet_length+=j;
-            if (s->packet_length >= (unsigned int)n)
-                return(s->packet_length);
+        for (;;) {
+            s->rwstate = SSL_READING;
+            j = BIO_read(s->rbio, (char *)&(p[s->packet_length]), n - s->packet_length);
+            if (j <= 0) {
+                return (j);
+            }
+            s->rwstate = SSL_NOTHING;
+            s->packet_length += j;
+            if (s->packet_length >= (unsigned int)n) {
+                return (s->packet_length);
             }
         }
-    return(n);
     }
+    return (n);
+}

@@ -44,6 +44,14 @@ void *memmove(void *, void *, u32);
 void tmplCCnNetMsg_CnClear(CCnNetMsg *, void *, int);
 
 int CpInetTcpSelect2();
+int CpInetTcpGetStatus(int sock, s16 *st);
+
+typedef struct {
+    s16 state;
+    s16 unk2;
+    u16 unk4;
+    u16 unk6;
+} CpTcpState; /* 0x8 */
 int CCnNetMsg_CnGetReadSize(CCnNetMsg *);
 int CCnNetMsg_CnRead();
 int CnInetCheckMcsPacket2(void *msg, s32 *len);
@@ -260,3 +268,41 @@ void CCnNetMsg_CnPurgeData(CCnNetMsg *m, int n) {
         m->rd = 0;
     }
 }
+
+/* The socket's state (CpInetTcpGetStatus): nonzero when it is ready for kind (0 connected, 2 readable, 3 writable;
+   -6 when reading or writing a socket that is not connected). */
+// src: mh1-xbox 0x0022DF30
+#ifdef NON_MATCHING /* 2 differ: the compare chain's default branches over the return's load */
+int CpInetTcpSelect2(int sock, int kind) {
+    CpTcpState st;
+    int r;
+
+    r = CpInetTcpGetStatus(sock, &st.state);
+    if (r == 0) {
+        switch (kind) {
+        case 0:
+            if (st.state == 4) {
+                r = 1;
+            }
+            break;
+        case 1:
+            break;
+        case 2:
+            if (st.state != 4) {
+                r = -6;
+            } else if (st.unk6 != 0) {
+                r = 1;
+            }
+            break;
+        case 3:
+            if (st.state != 4) {
+                r = -6;
+            } else if (st.unk4 != 0) {
+                r = 1;
+            }
+            break;
+        }
+    }
+    return r;
+}
+#endif

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_time.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_time.c). SSL_enable_time, from ssl/ssl_lib.c. */
+
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,10 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * SSL_enable_time, from ssl/ssl_lib.c.
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
@@ -74,5 +71,5 @@ int SSL_enable_time() {
     R_time_set_cmp_func(R_mtime_cmp);
     R_time_set_import_func(R_mtime_import);
     R_time_set_export_func(R_mtime_export);
-    return(1);
-    }
+    return (1);
+}

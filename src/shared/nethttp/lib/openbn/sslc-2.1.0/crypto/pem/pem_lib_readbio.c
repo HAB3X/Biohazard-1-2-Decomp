@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pem_lib_readbio.c). */
-/*
- * PEM_read_bio, from crypto/pem/pem_lib.c of SSLeay.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pem_lib_readbio.c). PEM_read_bio, from crypto/pem/pem_lib.c of
+   SSLeay. */
+
 /* crypto/pem/pem_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,8 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the EVP_ENCODE_CTX is allocated (EVP_ENCODE_CTX_new) and freed on both paths. */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
@@ -75,181 +72,207 @@
 #endif
 
 extern char D_0071D3B0[];
+
 extern char D_0071D3C0[];
+
 extern char D_0071D3C8[];
+
+/* SSL-C: the EVP_ENCODE_CTX is allocated (EVP_ENCODE_CTX_new) and freed on both paths. */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib_readbio.c PEM_read_bio
 #line 75
+
 int PEM_read_bio(bp, name, header, data, len)
 BIO *bp;
 char **name;
 char **header;
 unsigned char **data;
-long *len; {
+long *len;
+{
     EVP_ENCODE_CTX *ctx;
-    int end=0,i,k,bl=0,hl=0,nohead=0;
+    int end = 0, i, k, bl = 0, hl = 0, nohead = 0;
     char buf[256];
     BUF_MEM *nameB;
     BUF_MEM *headerB;
-    BUF_MEM *dataB,*tmpB;
+    BUF_MEM *dataB, *tmpB;
 
-    nameB=BUF_MEM_new();
-    headerB=BUF_MEM_new();
-    dataB=BUF_MEM_new();
-    ctx=EVP_ENCODE_CTX_new();
-    if ((nameB == NULL) || (headerB == NULL) || (dataB == NULL) || (ctx == NULL))
-        {
-        #line 646 /* the line number is part of the binary */
-        PEMerr(PEM_F_PEM_READ_BIO,ERR_R_MALLOC_FAILURE);
+    nameB = BUF_MEM_new();
+    headerB = BUF_MEM_new();
+    dataB = BUF_MEM_new();
+    ctx = EVP_ENCODE_CTX_new();
+    if ((nameB == NULL) || (headerB == NULL) || (dataB == NULL) || (ctx == NULL)) {
+#line 646 /* the line number is part of the binary */
+        PEMerr(PEM_F_PEM_READ_BIO, ERR_R_MALLOC_FAILURE);
         goto err;
-        }
+    }
 
-    buf[254]='\0';
-    for (;;)
-        {
-        i=BIO_gets(bp,buf,254);
+    buf[254] = '\0';
+    for (;;) {
+        i = BIO_gets(bp, buf, 254);
 
-        if (i <= 0)
-            {
-            PEMerr(PEM_F_PEM_READ_BIO,PEM_R_NO_START_LINE);
+        if (i <= 0) {
+            PEMerr(PEM_F_PEM_READ_BIO, PEM_R_NO_START_LINE);
             goto err;
-            }
+        }
 
-        while ((i >= 0) && (buf[i] <= ' ')) i--;
-        buf[++i]='\n'; buf[++i]='\0';
+        while ((i >= 0) && (buf[i] <= ' ')) {
+            i--;
+        }
+        buf[++i] = '\n';
+        buf[++i] = '\0';
 
-        if (strncmp(buf,D_0071D3B0 /* "-----BEGIN " */,11) == 0)
-            {
-            i=strlen(&(buf[11]));
+        if (strncmp(buf, D_0071D3B0 /* "-----BEGIN " */, 11) == 0) {
+            i = strlen(&(buf[11]));
 
-            if (strncmp(&(buf[11+i-6]),D_0071D3C0 /* "-----\n" */,6) != 0)
+            if (strncmp(&(buf[11 + i - 6]), D_0071D3C0 /* "-----\n" */, 6) != 0) {
                 continue;
-            if (!BUF_MEM_grow(nameB,i+9))
-                {
-                PEMerr(PEM_F_PEM_READ_BIO,ERR_R_MALLOC_FAILURE);
+            }
+            if (!BUF_MEM_grow(nameB, i + 9)) {
+                PEMerr(PEM_F_PEM_READ_BIO, ERR_R_MALLOC_FAILURE);
                 goto err;
-                }
-            strncpy(nameB->data,&(buf[11]),(unsigned int)i-6);
-            nameB->data[i-6]='\0';
+            }
+            strncpy(nameB->data, &(buf[11]), (unsigned int)i - 6);
+            nameB->data[i - 6] = '\0';
             break;
-            }
         }
-    hl=0;
-    if (!BUF_MEM_grow(headerB,256))
-        { PEMerr(PEM_F_PEM_READ_BIO,ERR_R_MALLOC_FAILURE); goto err; }
-    headerB->data[0]='\0';
-    for (;;)
-        {
-        i=BIO_gets(bp,buf,254);
-        if (i <= 0) break;
-
-        while ((i >= 0) && (buf[i] <= ' ')) i--;
-        buf[++i]='\n'; buf[++i]='\0';
-
-        if (buf[0] == '\n') break;
-        if (!BUF_MEM_grow(headerB,hl+i+9))
-            { PEMerr(PEM_F_PEM_READ_BIO,ERR_R_MALLOC_FAILURE); goto err; }
-        if (strncmp(buf,D_0071D3C8 /* "-----END " */,9) == 0)
-            {
-            nohead=1;
-            break;
-            }
-        strncpy(&(headerB->data[hl]),buf,(unsigned int)i);
-        headerB->data[hl+i]='\0';
-        hl+=i;
-        }
-
-    bl=0;
-    if (!BUF_MEM_grow(dataB,1024))
-        { PEMerr(PEM_F_PEM_READ_BIO,ERR_R_MALLOC_FAILURE); goto err; }
-    dataB->data[0]='\0';
-    if (!nohead)
-        {
-        for (;;)
-            {
-            i=BIO_gets(bp,buf,254);
-            if (i <= 0) break;
-
-            while ((i >= 0) && (buf[i] <= ' ')) i--;
-            buf[++i]='\n'; buf[++i]='\0';
-
-            if (i != 65) end=1;
-            if (strncmp(buf,D_0071D3C8 /* "-----END " */,9) == 0)
-                break;
-            if (i > 65) break;
-            if (!BUF_MEM_grow(dataB,i+bl+9))
-                {
-                PEMerr(PEM_F_PEM_READ_BIO,ERR_R_MALLOC_FAILURE);
-                goto err;
-                }
-            strncpy(&(dataB->data[bl]),buf,(unsigned int)i);
-            dataB->data[bl+i]='\0';
-            bl+=i;
-            if (end)
-                {
-                buf[0]='\0';
-                i=BIO_gets(bp,buf,254);
-                if (i <= 0) break;
-
-                while ((i >= 0) && (buf[i] <= ' ')) i--;
-                buf[++i]='\n'; buf[++i]='\0';
-
-                break;
-                }
-            }
-        }
-    else
-        {
-        tmpB=headerB;
-        headerB=dataB;
-        dataB=tmpB;
-        bl=hl;
-        }
-    i=strlen(nameB->data);
-    if (	(strncmp(buf,D_0071D3C8 /* "-----END " */,9) != 0) ||
-        (strncmp(nameB->data,&(buf[9]),(unsigned int)i) != 0) ||
-        (strncmp(&(buf[9+i]),D_0071D3C0 /* "-----\n" */,6) != 0))
-        {
-        PEMerr(PEM_F_PEM_READ_BIO,PEM_R_BAD_END_LINE);
+    }
+    hl = 0;
+    if (!BUF_MEM_grow(headerB, 256)) {
+        PEMerr(PEM_F_PEM_READ_BIO, ERR_R_MALLOC_FAILURE);
         goto err;
+    }
+    headerB->data[0] = '\0';
+    for (;;) {
+        i = BIO_gets(bp, buf, 254);
+        if (i <= 0) {
+            break;
         }
+
+        while ((i >= 0) && (buf[i] <= ' ')) {
+            i--;
+        }
+        buf[++i] = '\n';
+        buf[++i] = '\0';
+
+        if (buf[0] == '\n') {
+            break;
+        }
+        if (!BUF_MEM_grow(headerB, hl + i + 9)) {
+            PEMerr(PEM_F_PEM_READ_BIO, ERR_R_MALLOC_FAILURE);
+            goto err;
+        }
+        if (strncmp(buf, D_0071D3C8 /* "-----END " */, 9) == 0) {
+            nohead = 1;
+            break;
+        }
+        strncpy(&(headerB->data[hl]), buf, (unsigned int)i);
+        headerB->data[hl + i] = '\0';
+        hl += i;
+    }
+
+    bl = 0;
+    if (!BUF_MEM_grow(dataB, 1024)) {
+        PEMerr(PEM_F_PEM_READ_BIO, ERR_R_MALLOC_FAILURE);
+        goto err;
+    }
+    dataB->data[0] = '\0';
+    if (!nohead) {
+        for (;;) {
+            i = BIO_gets(bp, buf, 254);
+            if (i <= 0) {
+                break;
+            }
+
+            while ((i >= 0) && (buf[i] <= ' ')) {
+                i--;
+            }
+            buf[++i] = '\n';
+            buf[++i] = '\0';
+
+            if (i != 65) {
+                end = 1;
+            }
+            if (strncmp(buf, D_0071D3C8 /* "-----END " */, 9) == 0) {
+                break;
+            }
+            if (i > 65) {
+                break;
+            }
+            if (!BUF_MEM_grow(dataB, i + bl + 9)) {
+                PEMerr(PEM_F_PEM_READ_BIO, ERR_R_MALLOC_FAILURE);
+                goto err;
+            }
+            strncpy(&(dataB->data[bl]), buf, (unsigned int)i);
+            dataB->data[bl + i] = '\0';
+            bl += i;
+            if (end) {
+                buf[0] = '\0';
+                i = BIO_gets(bp, buf, 254);
+                if (i <= 0) {
+                    break;
+                }
+
+                while ((i >= 0) && (buf[i] <= ' ')) {
+                    i--;
+                }
+                buf[++i] = '\n';
+                buf[++i] = '\0';
+
+                break;
+            }
+        }
+    } else {
+        tmpB = headerB;
+        headerB = dataB;
+        dataB = tmpB;
+        bl = hl;
+    }
+    i = strlen(nameB->data);
+    if ((strncmp(buf, D_0071D3C8 /* "-----END " */, 9) != 0) ||
+        (strncmp(nameB->data, &(buf[9]), (unsigned int)i) != 0) ||
+        (strncmp(&(buf[9 + i]), D_0071D3C0 /* "-----\n" */, 6) != 0)) {
+        PEMerr(PEM_F_PEM_READ_BIO, PEM_R_BAD_END_LINE);
+        goto err;
+    }
 
     EVP_DecodeInit(ctx);
-    i=EVP_DecodeUpdate(ctx,
-        (unsigned char *)dataB->data,&bl,
-        (unsigned char *)dataB->data,bl);
-    if (i < 0)
-        {
-        PEMerr(PEM_F_PEM_READ_BIO,PEM_R_BAD_BASE64_DECODE);
+    i = EVP_DecodeUpdate(ctx, (unsigned char *)dataB->data, &bl, (unsigned char *)dataB->data, bl);
+    if (i < 0) {
+        PEMerr(PEM_F_PEM_READ_BIO, PEM_R_BAD_BASE64_DECODE);
         goto err;
-        }
-    i=EVP_DecodeFinal(ctx,(unsigned char *)&(dataB->data[bl]),&k);
-    if (i < 0)
-        {
-        PEMerr(PEM_F_PEM_READ_BIO,PEM_R_BAD_BASE64_DECODE);
+    }
+    i = EVP_DecodeFinal(ctx, (unsigned char *)&(dataB->data[bl]), &k);
+    if (i < 0) {
+        PEMerr(PEM_F_PEM_READ_BIO, PEM_R_BAD_BASE64_DECODE);
         goto err;
-        }
-    bl+=k;
+    }
+    bl += k;
 
-    if (bl == 0) goto err;
-    *name=nameB->data;
-    *header=headerB->data;
-    *data=(unsigned char *)dataB->data;
-    *len=bl;
+    if (bl == 0) {
+        goto err;
+    }
+    *name = nameB->data;
+    *header = headerB->data;
+    *data = (unsigned char *)dataB->data;
+    *len = bl;
     R_free(nameB);
     R_free(headerB);
     R_free(dataB);
     EVP_ENCODE_CTX_free(ctx);
-    return(1);
+    return (1);
 err:
-    /* NOTE: bug: the guard of the second free tests nameB instead of headerB (harmless:
+    /* @bug: the guard of the second free tests nameB instead of headerB (harmless:
      * BUF_MEM_free checks for NULL). */
-    if (ctx != NULL)
+    if (ctx != NULL) {
         EVP_ENCODE_CTX_free(ctx);
-    if (nameB != NULL)
-        BUF_MEM_free(nameB);
-    if (nameB != NULL)
-        BUF_MEM_free(headerB);
-    if (dataB != NULL)
-        BUF_MEM_free(dataB);
-    return(0);
     }
+    if (nameB != NULL) {
+        BUF_MEM_free(nameB);
+    }
+    if (nameB != NULL) {
+        BUF_MEM_free(headerB);
+    }
+    if (dataB != NULL) {
+        BUF_MEM_free(dataB);
+    }
+    return (0);
+}

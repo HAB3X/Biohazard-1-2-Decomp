@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c). */
+
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,8 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the two HMAC contexts are allocated (HMAC_new/HMAC_free) */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "nethttp/sslc-2.1.0/crypto/hmac/hmac.h"
@@ -66,99 +65,92 @@
 
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_enc
 #line 393
-int tls1_enc(s,send)
+
+int tls1_enc(s, send)
 SSL *s;
 int send;
 {
     SSL3_RECORD *rec;
     EVP_CIPHER_CTX *ds;
     unsigned long l;
-    int bs,i,ii,j,k,n=0;
+    int bs, i, ii, j, k, n = 0;
     EVP_CIPHER *enc;
     struct ssl_rw_st *rw;
 
-    if (send)
-        {
-        rw=(struct ssl_rw_st *)&(s->write_hash_size);
-        rec= &(s->s3->wrec);
-        }
-    else
-        {
-        rw=(struct ssl_rw_st *)&(s->read_hash_size);
-        rec= &(s->s3->rrec);
-        }
+    if (send) {
+        rw = (struct ssl_rw_st *)&(s->write_hash_size);
+        rec = &(s->s3->wrec);
+    } else {
+        rw = (struct ssl_rw_st *)&(s->read_hash_size);
+        rec = &(s->s3->rrec);
+    }
 
-    if (rw->hash != NULL)
-        n=rw->mac_size;
-    ds=rw->enc_ctx;
-    if (rw->enc_ctx == NULL)
-        enc=NULL;
-    else
-        enc=EVP_CIPHER_CTX_cipher(rw->enc_ctx);
+    if (rw->hash != NULL) {
+        n = rw->mac_size;
+    }
+    ds = rw->enc_ctx;
+    if (rw->enc_ctx == NULL) {
+        enc = NULL;
+    } else {
+        enc = EVP_CIPHER_CTX_cipher(rw->enc_ctx);
+    }
 
-    if ((s->session == NULL) || (ds == NULL) || (enc == NULL))
-        {
-        memcpy(rec->data,rec->input,rec->length);
-        rec->input=rec->data;
-        }
-    else
-        {
-        l=rec->length;
-        bs=EVP_CIPHER_CTX_block_size(ds);
+    if ((s->session == NULL) || (ds == NULL) || (enc == NULL)) {
+        memcpy(rec->data, rec->input, rec->length);
+        rec->input = rec->data;
+    } else {
+        l = rec->length;
+        bs = EVP_CIPHER_CTX_block_size(ds);
 
-        if ((bs != 1) && send)
-            {
-            i=bs-((int)l%bs);
+        if ((bs != 1) && send) {
+            i = bs - ((int)l % bs);
 
             /* Add weird padding of upto 256 bytes */
 
             /* we need to add 'i' padding bytes of value j */
-            j=i-1;
-            if (s->options & SSL_OP_TLS_BLOCK_PADDING_BUG)
-                {
-                if (s->s3->flags & TLS1_FLAGS_TLS_PADDING_BUG)
+            j = i - 1;
+            if (s->options & SSL_OP_TLS_BLOCK_PADDING_BUG) {
+                if (s->s3->flags & TLS1_FLAGS_TLS_PADDING_BUG) {
                     j++;
                 }
-            for (k=(int)l; k<(int)(l+i); k++)
-                rec->input[k]=j;
-            l+=i;
-            rec->length+=i;
             }
+            for (k = (int)l; k < (int)(l + i); k++) {
+                rec->input[k] = j;
+            }
+            l += i;
+            rec->length += i;
+        }
 
         /* match: the result is unused and the length goes as an int */
-        ((void (*)())EVP_Cipher)(ds,rec->data,rec->input,(int)l);
+        ((void (*)())EVP_Cipher)(ds, rec->data, rec->input, (int)l);
 
-        if ((bs != 1) && !send)
-            {
-            ii=i=rec->data[l-1];
+        if ((bs != 1) && !send) {
+            ii = i = rec->data[l - 1];
             i++;
-            if (s->options&SSL_OP_TLS_BLOCK_PADDING_BUG)
-                {
+            if (s->options & SSL_OP_TLS_BLOCK_PADDING_BUG) {
                 /* First packet is even in size, so check */
-                if ((memcmp(s->s3->read_sequence,
-                    "\0\0\0\0\0\0\0\0",8) == 0) && !(ii & 1))
-                    s->s3->flags|=TLS1_FLAGS_TLS_PADDING_BUG;
-                if (s->s3->flags & TLS1_FLAGS_TLS_PADDING_BUG)
+                if ((memcmp(s->s3->read_sequence, "\0\0\0\0\0\0\0\0", 8) == 0) && !(ii & 1)) {
+                    s->s3->flags |= TLS1_FLAGS_TLS_PADDING_BUG;
+                }
+                if (s->s3->flags & TLS1_FLAGS_TLS_PADDING_BUG) {
                     i--;
                 }
-            if (i > (int)rec->length)
-                {
-#line 470 /* the line number is part of the binary */
-                SSLerr(211,129);
-                ssl3_send_alert(s,SSL3_AL_FATAL,SSL_AD_DECRYPTION_FAILED);
-                return(0);
-                }
-            for (j=(int)(l-i); j<(int)l; j++)
-                {
-                if (rec->data[j] != ii)
-                    {
-                    SSLerr(211,147);
-                    ssl3_send_alert(s,SSL3_AL_FATAL,SSL_AD_DECRYPTION_FAILED);
-                    return(0);
-                    }
-                }
-            rec->length-=i;
             }
+            if (i > (int)rec->length) {
+#line 470 /* the line number is part of the binary */
+                SSLerr(211, 129);
+                ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECRYPTION_FAILED);
+                return (0);
+            }
+            for (j = (int)(l - i); j < (int)l; j++) {
+                if (rec->data[j] != ii) {
+                    SSLerr(211, 147);
+                    ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECRYPTION_FAILED);
+                    return (0);
+                }
+            }
+            rec->length -= i;
         }
-    return(1);
     }
+    return (1);
+}

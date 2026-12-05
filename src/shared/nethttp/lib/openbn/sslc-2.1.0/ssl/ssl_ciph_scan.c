@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c). */
+
 /* ssl/ssl_ciph.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,59 +58,7 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
 #undef ERR_file_name
-#define ERR_file_name "./ssl/../ssl/ssl_ciph.c"
-
-#define SSL_ENC_DES_IDX     0
-#define SSL_ENC_3DES_IDX    1
-#define SSL_ENC_RC4_IDX     2
-#define SSL_ENC_RC2_IDX     3
-#define SSL_ENC_IDEA_IDX    4
-#define SSL_ENC_eFZA_IDX    5
-#define SSL_ENC_NULL_IDX    6
-#define SSL_ENC_NUM_IDX     7
-
-#define SSL_MD_MD5_IDX  0
-#define SSL_MD_SHA1_IDX 1
-#define SSL_MD_NUM_IDX  2
-
-typedef struct cipher_sort_st
-    {
-    SSL_CIPHER *cipher;
-    int pref;
-    } CIPHER_SORT;
-
-#define CIPHER_ADD  1
-#define CIPHER_KILL 2
-#define CIPHER_DEL  3
-#define CIPHER_ORD  4
-
-typedef struct cipher_choice_st
-    {
-    char *name;
-    int type;
-    unsigned long algorithms;
-    unsigned long mask;
-    int single;
-    unsigned long id;
-    } CIPHER_CHOICE;
-
-typedef struct cipher_order_st
-    {
-    SSL_CIPHER *cipher;
-    int active;
-    int dead;
-    struct cipher_order_st *next,*prev;
-    } CIPHER_ORDER;
-
-void load_ciphers();
-
-void load_ciphers();
-
-#define ITEM_SEP(a) \
-    (((a) == ':') || ((a) == ' ') || ((a) == ';') || ((a) == ','))

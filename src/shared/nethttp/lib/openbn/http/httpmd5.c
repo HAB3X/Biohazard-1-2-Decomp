@@ -1,16 +1,17 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (httpmd5.c). */
-/*
- * MD5 message digest (RFC 1321, RSAREF md5c.c) for the HTTP Digest
- * authentication. The target is little-endian.
- */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (httpmd5.c). MD5 message digest (RFC 1321, RSAREF md5c.c) for the HTTP
+   Digest authentication. The target is little-endian. */
 
 #include "openbn/http/httpmd5.h"
 
 void MD5Transform(unsigned int *state, const unsigned char *block);
+
 void Encode(unsigned char *output, unsigned int *input, unsigned int len);
+
 void Decode(unsigned int *output, const unsigned char *input, unsigned int len);
+
 void MD5_memcpy(unsigned char *output, const unsigned char *input, unsigned int len);
+
 void MD5_memset(unsigned char *output, int value, unsigned int len);
 
 extern unsigned char PADDING[64];
@@ -21,8 +22,9 @@ void MD5Update(MD5_CTX *context, const unsigned char *input, unsigned int inputL
 
     index = (unsigned int)((context->count[0] >> 3) & 0x3F);
 
-    if ((context->count[0] += ((unsigned int)inputLen << 3)) < ((unsigned int)inputLen << 3))
+    if ((context->count[0] += ((unsigned int)inputLen << 3)) < ((unsigned int)inputLen << 3)) {
         context->count[1]++;
+    }
     context->count[1] += ((unsigned int)inputLen >> 29);
 
     partLen = 64 - index;
@@ -31,12 +33,14 @@ void MD5Update(MD5_CTX *context, const unsigned char *input, unsigned int inputL
         MD5_memcpy(&context->buffer[index], input, partLen);
         MD5Transform(context->state, context->buffer);
 
-        for (i = partLen; i + 63 < inputLen; i += 64)
+        for (i = partLen; i + 63 < inputLen; i += 64) {
             MD5Transform(context->state, &input[i]);
+        }
 
         index = 0;
-    } else
+    } else {
         i = 0;
+    }
 
     MD5_memcpy(&context->buffer[index], &input[i], inputLen - i);
 }
@@ -75,12 +79,10 @@ void MD5Final(unsigned char digest[16], MD5_CTX *context) {
 #define S42 10
 #define S43 15
 #define S44 21
-
 #define F(x, y, z) (((x) & (y)) | ((~x) & (z)))
 #define G(x, y, z) (((x) & (z)) | ((y) & (~z)))
 #define H(x, y, z) ((x) ^ (y) ^ (z))
 #define I(x, y, z) ((y) ^ ((x) | (~z)))
-
 #define ROTATE_LEFT(x, n) (((x) << (n)) | ((x) >> (32 - (n))))
 
 #define FF(a, b, c, d, x, s, ac) { \
@@ -88,16 +90,19 @@ void MD5Final(unsigned char digest[16], MD5_CTX *context) {
     (a) = ROTATE_LEFT((a), (s)); \
     (a) += (b); \
   }
+
 #define GG(a, b, c, d, x, s, ac) { \
     (a) += G((b), (c), (d)) + (x) + (unsigned int)(ac); \
     (a) = ROTATE_LEFT((a), (s)); \
     (a) += (b); \
   }
+
 #define HH(a, b, c, d, x, s, ac) { \
     (a) += H((b), (c), (d)) + (x) + (unsigned int)(ac); \
     (a) = ROTATE_LEFT((a), (s)); \
     (a) += (b); \
   }
+
 #define II(a, b, c, d, x, s, ac) { \
     (a) += I((b), (c), (d)) + (x) + (unsigned int)(ac); \
     (a) = ROTATE_LEFT((a), (s)); \
@@ -209,23 +214,26 @@ void Encode(unsigned char *output, unsigned int *input, unsigned int len) {
 void Decode(unsigned int *output, const unsigned char *input, unsigned int len) {
     unsigned int i, j;
 
-    for (i = 0, j = 0; j < len; i++, j += 4)
-        output[i] = ((unsigned int)input[j]) | (((unsigned int)input[j + 1]) << 8)
-            | (((unsigned int)input[j + 2]) << 16) | (((unsigned int)input[j + 3]) << 24);
+    for (i = 0, j = 0; j < len; i++, j += 4) {
+        output[i] = ((unsigned int)input[j]) | (((unsigned int)input[j + 1]) << 8) |
+                    (((unsigned int)input[j + 2]) << 16) | (((unsigned int)input[j + 3]) << 24);
+    }
 }
 
 // src: OPENBN src/http/httpmd5.c MD5_memcpy
 void MD5_memcpy(unsigned char *output, const unsigned char *input, unsigned int len) {
     unsigned int i;
 
-    for (i = 0; i < len; i++)
+    for (i = 0; i < len; i++) {
         output[i] = input[i];
+    }
 }
 
 // src: OPENBN src/http/httpmd5.c MD5_memset
 void MD5_memset(unsigned char *output, int value, unsigned int len) {
     unsigned int i;
 
-    for (i = 0; i < len; i++)
+    for (i = 0; i < len; i++) {
         ((char *)output)[i] = (char)value;
+    }
 }

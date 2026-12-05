@@ -1,8 +1,11 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
-/* Flat 2D rectangles (fades, the screen clear) built as GS packets. */
+/* Capcom's fl 2D primitives (lines, sprites and triangles as GS packets built on the scratchpad), and the
+   flat rectangles the fades and the screen clear draw. */
 #include "system.h"
 #include "ps2mem.h"
 #include "sprite2d.h"
+#include "fltex.h"
+#include "vu0.h"
 
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
@@ -19,6 +22,34 @@ extern s32 D_00282154[]; /* the screen's x offset */
 extern s32 D_00282158[]; /* and y */
 extern f32 gSysZMax[]; /* (an array: read absolutely) */
 
+/* GS packet templates (DMA tag, GIF tag, PRIM), one per primitive. */
+extern u128 D_002123C0[], D_00212400[], D_00212450[], D_002124A0[], D_00212500[], D_00212540[], D_00212590[],
+    D_002125E0[], D_00212620[], D_00212670[];
+extern u16 D_0023BAA8;      /* the current texture */
+extern f32 D_002771E0[];    /* the third of the three matrices a 3D point goes through */
+
+s32 flPS2psAddQueue(u32 *pkt);
+u32 func_001982C0(u32 c, s32 alphaOnly);
+s16 flPS2ConvScreenX(s16 x);
+s16 flPS2ConvScreenY(s16 y);
+f32 flPS2ConvScreenFX(f32 x);
+f32 flPS2ConvScreenFY(f32 y);
+f32 flPS2ConvScreenFZ(f32 z);
+void flPS2CheckUV(s16 *t, u16 *u, u16 *v);
+
+/* RGBAQ from a 0xAARRGGBB colour and Q's bits. */
+#define PRIM_RGBAQ(c, q)                                                                                               \
+    ((u64)(((c) >> 16) & 0xFF) | ((u64)(((c) >> 8) & 0xFF) << 8) | ((u64)((c) & 0xFF) << 16) |                         \
+     ((u64)(((c) >> 24) & 0xFF) << 24) | ((u64)(q) << 32))
+/* XYZ2 from screen coordinates, at the far end of the depth range. */
+#define PRIM_XYZ(x, y)                                                                                                 \
+    (((u64)(u32)flPs2State.zMax << 32) |                                                                               \
+     (((flPs2State.offsetX + (s16)(x)) << 4) | ((u64)((flPs2State.offsetY + (s16)(y)) << 4) << 16)))
+#define PRIM_XYZF(x, y, z)                                                                                             \
+    (((u64)(u32)(z) << 32) | (((s32)((f32)flPs2State.offsetX + (x)) << 4) |                                            \
+                              ((u64)((s32)((f32)flPs2State.offsetY + (y)) << 4) << 16)))
+#define PRIM_ST(s, t) ((u64)(s) | ((u64)(t) << 32))
+
 /* Queue a GS packet (DMA tag, VIF codes, GIF data) built in place: copied to the frame's packet buffer
    and sent through VIF1 DIRECT. */
 // src: MH1 0x00175120
@@ -31,6 +62,393 @@ s32 flPS2psAddQueue(u32 *pkt) {
     pkt[3] = (n - 1) | 0x51000000;  /* DIRECT n - 1 */
     func_00189618((u128 *)pkt, (u128 *)dst, n);
     DmaQueue_AddChain(0, (dst & 0x0FFFFFFF) | 0x40000000, (u32 *)dst, &flPs2VIF1Control);
+    return 1;
+}
+
+/* Whether (x, y, z), after the screen offset, is on the 4096x4096 drawing area and in depth. */
+static s32 func_00193860(f32 x, f32 y, f32 z) {
+    s32 lim = 0xFFF;
+
+    x += (f32)D_00282154[0];
+    y += (f32)D_00282158[0];
+    if ((f32)lim < x) {
+        return 0;
+    }
+    if (!(0.0f <= x)) {
+        return 0;
+    }
+    if ((f32)lim < y) {
+        return 0;
+    }
+    if (!(0.0f <= y)) {
+        return 0;
+    }
+    if (z < 0.0f) {
+        return 0;
+    }
+    return !(gSysZMax[0] < z);
+}
+
+/* A line, dropped when an end is off the drawing area. */
+/* likely: flps0002 (high; mh1-xbox's line handler, our clip test; packet PRIM is a line) */
+// src: mh1-xbox flps0.c flps0002
+s32 func_00193920(Rect2D *r) {
+    u32 c;
+    s32 x;
+    s32 y;
+
+    if (flPs2State.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618(D_002123C0, (u128 *)PS2_SPR(0x70000000), 3);
+    c = func_001982C0(r->color, 1);
+    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
+    x = flPS2ConvScreenX(r->x0);
+    y = flPS2ConvScreenY(r->y0);
+    if (!func_00193860((s16)x, (s16)y, 1.0f)) {
+        return 0;
+    }
+    *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZ(x, y);
+    x = flPS2ConvScreenX(r->x1);
+    y = flPS2ConvScreenY(r->y1);
+    if (!func_00193860((s16)x, (s16)y, 1.0f)) {
+        return 0;
+    }
+    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
+    flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+
+/* A textured sprite. */
+/* likely: flps0008 (medium; mh1-xbox's, without its UV clamp; packet PRIM is a textured sprite) */
+// src: mh1-xbox flps0.c flps0008
+s32 func_00193BA0(Sprite2D *s) {
+    u32 c;
+    s32 x;
+    s32 y;
+
+    if (flPs2State.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618(D_00212400, (u128 *)PS2_SPR(0x70000000), 3);
+    c = func_001982C0(s->color, 0);
+    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
+    *(u64 *)PS2_SPR(0x70000030) = (s64)(s->u0 << 4) | ((s64)(s->v0 << 4) << 16);
+    x = flPS2ConvScreenX(s->x);
+    y = flPS2ConvScreenY(s->y);
+    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
+    *(u64 *)PS2_SPR(0x70000040) = (s64)(s->u1 << 4) | ((s64)(s->v1 << 4) << 16);
+    x = flPS2ConvScreenX(s->x + s->w);
+    y = flPS2ConvScreenY(s->y + s->h);
+    *(u64 *)PS2_SPR(0x70000048) = PRIM_XYZ(x, y);
+    flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+
+/* A flat triangle. */
+/* likely: flps0009 (high; mh1-xbox's matched C builds this code) */
+// src: mh1-xbox flps0.c flps0009
+s32 func_00193E00(FlatTri2D *t) {
+    u32 c;
+    s32 x;
+    s32 y;
+
+    if (flPs2State.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618(D_00212450, (u128 *)PS2_SPR(0x70000000), 3);
+    c = func_001982C0(t->color, 1);
+    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
+    x = flPS2ConvScreenX(t->x0);
+    y = flPS2ConvScreenY(t->y0);
+    *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZ(x, y);
+    x = flPS2ConvScreenX(t->x1);
+    y = flPS2ConvScreenY(t->y1);
+    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
+    x = flPS2ConvScreenX(t->x2);
+    y = flPS2ConvScreenY(t->y2);
+    *(u64 *)PS2_SPR(0x70000040) = PRIM_XYZ(x, y);
+    flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+
+/* A textured triangle of the current texture, its UVs kept inside it. */
+/* likely: flps000C (high; mh1-xbox's, with a fixed colour) */
+// src: mh1-xbox flps0.c flps000C
+s32 func_001940B0(TexTri2D *t) {
+    FlTexture *tex;
+    s32 x;
+    s32 y;
+
+    if (flPs2State.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618(D_002124A0, (u128 *)PS2_SPR(0x70000000), 3);
+    tex = &flTexture[D_0023BAA8 - 1];
+    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(0x80808080, 1);
+    flPS2CheckUV((s16 *)tex, (u16 *)&t->u0, (u16 *)&t->v0);
+    *(u64 *)PS2_SPR(0x70000030) = (s64)(t->u0 << 4) | ((s64)(t->v0 << 4) << 16);
+    x = flPS2ConvScreenX(t->x0);
+    y = flPS2ConvScreenY(t->y0);
+    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
+    flPS2CheckUV((s16 *)tex, (u16 *)&t->u1, (u16 *)&t->v1);
+    *(u64 *)PS2_SPR(0x70000040) = (s64)(t->u1 << 4) | ((s64)(t->v1 << 4) << 16);
+    x = flPS2ConvScreenX(t->x1);
+    y = flPS2ConvScreenY(t->y1);
+    *(u64 *)PS2_SPR(0x70000048) = PRIM_XYZ(x, y);
+    flPS2CheckUV((s16 *)tex, (u16 *)&t->u2, (u16 *)&t->v2);
+    *(u64 *)PS2_SPR(0x70000050) = (s64)(t->u2 << 4) | ((s64)(t->v2 << 4) << 16);
+    x = flPS2ConvScreenX(t->x2);
+    y = flPS2ConvScreenY(t->y2);
+    *(u64 *)PS2_SPR(0x70000058) = PRIM_XYZ(x, y);
+    flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+
+/* A sprite at screen-space float corners. */
+/* likely: flps0D00 (high; mh1-xbox's matched C builds this code) */
+// src: mh1-xbox flps0.c flps0D00
+s32 func_001943E0(Sprite3D *l) {
+    u32 c;
+    f32 x;
+    f32 y;
+    f32 z;
+
+    if (flPs2State.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618(D_00212500, (u128 *)PS2_SPR(0x70000000), 3);
+    c = func_001982C0(l->color, 1);
+    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&l->q0);
+    x = flPS2ConvScreenFX(l->x0);
+    y = flPS2ConvScreenFY(l->y0);
+    z = flPS2ConvScreenFZ(l->z0);
+    *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZF(x, y, z);
+    x = flPS2ConvScreenFX(l->x1);
+    y = flPS2ConvScreenFY(l->y1);
+    z = flPS2ConvScreenFZ(l->z1);
+    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+
+/* A textured sprite at float corners, taken to GS screen space by hand. */
+/* likely: flps0F00 (high; mh1-xbox's matched C builds this code) */
+// src: mh1-xbox flps0.c flps0F00
+s32 func_00194610(TexSprite3D *s) {
+    u32 c;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 st;
+    f32 tt;
+
+    if (flPs2State.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618(D_00212540, (u128 *)PS2_SPR(0x70000000), 3);
+    c = func_001982C0(s->color, 0);
+    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&s->q0);
+    st = s->s0 * s->q0;
+    tt = s->t0 * s->q0;
+    *(u64 *)PS2_SPR(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    x = s->x0 - (f32)flPs2State.unk3AC;
+    if (flPs2State.field == 0) {
+        y = 0.5f * (s->y0 - (f32)flPs2State.unk3B0);
+    } else {
+        y = s->y0 - (f32)flPs2State.unk3B0;
+    }
+    z = -0.5f * (s->z0 - 1.0f) * flPs2State.zMax;
+    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    st = s->s1 * s->q1;
+    tt = s->t1 * s->q1;
+    *(u64 *)PS2_SPR(0x70000040) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    x = s->x1 - (f32)flPs2State.unk3AC;
+    if (flPs2State.field == 0) {
+        y = 0.5f * (s->y1 - (f32)flPs2State.unk3B0);
+    } else {
+        y = s->y1 - (f32)flPs2State.unk3B0;
+    }
+    z = -0.5f * (s->z1 - 1.0f) * flPs2State.zMax;
+    *(u64 *)PS2_SPR(0x70000048) = PRIM_XYZF(x, y, z);
+    flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+
+/* A 3D line through the world, view and projection matrices, dropped when an end is clipped. */
+/* likely: flps1300 (low; mh1-xbox's sprite handler, with a clip test and a line packet) */
+// src: mh1-xbox flps0.c flps1300
+s32 func_00194960(WorldLine *l) {
+    u32 c;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 v[4];
+    f32 m[16];
+
+    if (flPs2State.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618(D_00212590, (u128 *)PS2_SPR(0x70000000), 3);
+    Mtx_Mul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
+    Mtx_Mul(m, m, D_002771E0);
+    flvecApplyMatTrans(v, l->v0, m);
+    v[3] = 1.0f / v[3];
+    c = func_001982C0(l->color[0], 1);
+    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    x = flPS2ConvScreenFX(v[0]);
+    y = flPS2ConvScreenFY(v[1]);
+    z = flPS2ConvScreenFZ(v[2]);
+    if (!func_00193860(x, y, z)) {
+        return 0;
+    }
+    *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZF(x, y, z);
+    flvecApplyMatTrans(v, l->v1, m);
+    v[3] = 1.0f / v[3];
+    c = func_001982C0(l->color[1], 1);
+    *(u64 *)PS2_SPR(0x70000038) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    x = flPS2ConvScreenFX(v[0]);
+    y = flPS2ConvScreenFY(v[1]);
+    z = flPS2ConvScreenFZ(v[2]);
+    if (!func_00193860(x, y, z)) {
+        return 0;
+    }
+    *(u64 *)PS2_SPR(0x70000040) = PRIM_XYZF(x, y, z);
+    flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+
+/* A 3D sprite through the matrices. */
+/* likely: flps1300 (high; mh1-xbox's matched C builds this code) */
+// src: mh1-xbox flps0.c flps1300
+s32 func_00194CC0(WorldSprite *l) {
+    u32 c;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 v[4];
+    f32 m[16];
+
+    if (flPs2State.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618(D_002125E0, (u128 *)PS2_SPR(0x70000000), 3);
+    Mtx_Mul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
+    Mtx_Mul(m, m, D_002771E0);
+    flvecApplyMatTrans(v, l->v0, m);
+    v[3] = 1.0f / v[3];
+    c = func_001982C0(l->color, 1);
+    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    x = flPS2ConvScreenFX(v[0]);
+    y = flPS2ConvScreenFY(v[1]);
+    z = flPS2ConvScreenFZ(v[2]);
+    *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZF(x, y, z);
+    flvecApplyMatTrans(v, l->v1, m);
+    v[3] = 1.0f / v[3];
+    x = flPS2ConvScreenFX(v[0]);
+    y = flPS2ConvScreenFY(v[1]);
+    z = flPS2ConvScreenFZ(v[2]);
+    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+
+/* A textured 3D sprite through the matrices. */
+/* likely: flps1400 (high; mh1-xbox's matched C builds this code) */
+// src: mh1-xbox flps0.c flps1400
+s32 func_00194F90(TexWorldSprite *s) {
+    u32 c;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 st;
+    f32 tt;
+    f32 v[4];
+    f32 m[16];
+
+    if (flPs2State.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618(D_00212620, (u128 *)PS2_SPR(0x70000000), 3);
+    Mtx_Mul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
+    Mtx_Mul(m, m, D_002771E0);
+    c = func_001982C0(s->color, 0);
+    flvecApplyMatTrans(v, s->v0, m);
+    v[3] = 1.0f / v[3];
+    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    st = s->s0 * v[3];
+    tt = s->t0 * v[3];
+    *(u64 *)PS2_SPR(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    x = flPS2ConvScreenFX(v[0]);
+    y = flPS2ConvScreenFY(v[1]);
+    z = flPS2ConvScreenFZ(v[2]);
+    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    flvecApplyMatTrans(v, s->v1, m);
+    v[3] = 1.0f / v[3];
+    st = s->s1 * v[3];
+    tt = s->t1 * v[3];
+    *(u64 *)PS2_SPR(0x70000040) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    x = flPS2ConvScreenFX(v[0]);
+    y = flPS2ConvScreenFY(v[1]);
+    z = flPS2ConvScreenFZ(v[2]);
+    *(u64 *)PS2_SPR(0x70000048) = PRIM_XYZF(x, y, z);
+    flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
+    return 1;
+}
+
+/* A Gouraud-shaded, textured 3D triangle through the matrices. */
+/* likely: flps1600 (high; mh1-xbox's matched C builds this code) */
+// src: mh1-xbox flps0.c flps1600
+s32 func_001952C0(WorldTri *t) {
+    u32 c;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 st;
+    f32 tt;
+    f32 v[4];
+    f32 m[16];
+
+    if (flPs2State.unk3F4 != 0) {
+        return 1;
+    }
+    func_00189618(D_00212670, (u128 *)PS2_SPR(0x70000000), 3);
+    Mtx_Mul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
+    Mtx_Mul(m, m, D_002771E0);
+    c = func_001982C0(t->color[0], 0);
+    flvecApplyMatTrans(v, t->v0, m);
+    v[3] = 1.0f / v[3];
+    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    st = t->st[0][0] * v[3];
+    tt = t->st[0][1] * v[3];
+    *(u64 *)PS2_SPR(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    x = flPS2ConvScreenFX(v[0]);
+    y = flPS2ConvScreenFY(v[1]);
+    z = flPS2ConvScreenFZ(v[2]);
+    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    c = func_001982C0(t->color[1], 0);
+    flvecApplyMatTrans(v, t->v1, m);
+    v[3] = 1.0f / v[3];
+    *(u64 *)PS2_SPR(0x70000040) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    st = t->st[1][0] * v[3];
+    tt = t->st[1][1] * v[3];
+    *(u64 *)PS2_SPR(0x70000048) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    x = flPS2ConvScreenFX(v[0]);
+    y = flPS2ConvScreenFY(v[1]);
+    z = flPS2ConvScreenFZ(v[2]);
+    *(u64 *)PS2_SPR(0x70000050) = PRIM_XYZF(x, y, z);
+    c = func_001982C0(t->color[2], 0);
+    flvecApplyMatTrans(v, t->v2, m);
+    v[3] = 1.0f / v[3];
+    *(u64 *)PS2_SPR(0x70000058) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    st = t->st[2][0] * v[3];
+    tt = t->st[2][1] * v[3];
+    *(u64 *)PS2_SPR(0x70000060) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    x = flPS2ConvScreenFX(v[0]);
+    y = flPS2ConvScreenFY(v[1]);
+    z = flPS2ConvScreenFZ(v[2]);
+    *(u64 *)PS2_SPR(0x70000068) = PRIM_XYZF(x, y, z);
+    flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
@@ -221,27 +639,3 @@ s32 func_001AB4F0(Tri2D *t) {
     return 1;
 }
 #endif
-
-/* Whether (x, y, z) is on the 4096x4096 drawing area (after the screen offset) and in depth. */
-s32 func_00193860(f32 x, f32 y, f32 z) {
-    s32 lim = 0xFFF;
-
-    x += (f32)D_00282154[0];
-    y += (f32)D_00282158[0];
-    if ((f32)lim < x) {
-        return 0;
-    }
-    if (!(0.0f <= x)) {
-        return 0;
-    }
-    if ((f32)lim < y) {
-        return 0;
-    }
-    if (!(0.0f <= y)) {
-        return 0;
-    }
-    if (z < 0.0f) {
-        return 0;
-    }
-    return !(gSysZMax[0] < z);
-}

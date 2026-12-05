@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_LOOKUP_new; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_LOOKUP_new).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -60,24 +59,22 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/mem.h"
 #include "pes6/https/certificate_store.h"
-
-extern void *func_00BC0A38(size_t size);
-extern void func_00BC0A88(void *block);
 
 // src: PES6 src/overlays/https/func_00BDD190.c func_00BDD190
 X509_LOOKUP *X509_LOOKUP_new(X509_LOOKUP_METHOD *method) {
-    X509_LOOKUP *lookup = func_00BC0A38(sizeof(*lookup));
-    if (!lookup)
+    X509_LOOKUP *lookup = R_malloc(sizeof(*lookup));
+    if (!lookup) {
         return 0;
+    }
     lookup->init = 0;
     lookup->skip = 0;
     lookup->method = method;
     lookup->method_data = 0;
     lookup->store_ctx = 0;
     if (method->new_item && !method->new_item(lookup)) {
-        func_00BC0A88(lookup);
+        R_free(lookup);
         return 0;
     }
     return lookup;

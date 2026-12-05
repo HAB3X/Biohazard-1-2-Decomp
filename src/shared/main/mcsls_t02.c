@@ -5,6 +5,8 @@
 #include "mh1/mcsls.h"
 
 int CCnNetMsg_CnWriteU8();
+int CCnNetMsg_CnWrite();
+extern CNMSG D_003120B0[];
 
 int CCnNetMsg_CnWriteNetTime(CNMSG *, f32);
 
@@ -56,4 +58,31 @@ void mcsls_send_command_ping(int id) {
     CCnNetMsg_CnWriteU8(&tcp_send_buff, id);
     CCnNetMsg_CnWriteNetTime(&tcp_send_buff, mcsls_w.time);
     mcsls_w.pl[mcsls_w.me].ping_id = id;
+}
+
+/* Queues an app data packet (length, tag with our player number, data) for ourselves and sends it to the others;
+   a 0x28-byte packet is padded by one byte and its tag marked (+0x30). */
+// src: mh1-xbox 0x00232900
+/* likely: mcsls_send_command_app_data (high; mh1-xbox's matched C builds the same code) */
+void func_001CA8D0(u8 *data, int n, int tag) {
+    int len = n;
+    int t = tag;
+
+    mcsls_w.pl[mcsls_w.me].sent++;
+    CCnNetMsg_CnWriteU8(&D_003120B0[mcsls_w.me], (len + 2) & 0xFF);
+    CCnNetMsg_CnWriteU8(&D_003120B0[mcsls_w.me], (u8)((u8)t | (mcsls_w.me & 0xF)));
+    if (len != 0) {
+        CCnNetMsg_CnWrite(&D_003120B0[mcsls_w.me], data, len);
+    }
+    mcsls_w.pl[mcsls_w.me].stock++;
+    mcsls_w.x30 = mcsls_w.x30 + 1;
+    if (len + 2 == 0x28) {
+        len++;
+        t = (t + 0x30) & 0xFF;
+    }
+    CCnNetMsg_CnWriteU8(&tcp_send_buff, (len + 2) & 0xFF);
+    CCnNetMsg_CnWriteU8(&tcp_send_buff, (u8)((u8)t | (mcsls_w.me & 0xF)));
+    if (len != 0) {
+        CCnNetMsg_CnWrite(&tcp_send_buff, data, len);
+    }
 }

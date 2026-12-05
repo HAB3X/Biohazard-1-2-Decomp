@@ -1,12 +1,11 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c). */
-#define sslcert_methods D_00720430
-/*
- * The SSLCERT layer of SSL-C: a table of methods over the X509 functions and the private keys,
- * filled by SSLCERT_normal_setup through SSLCERT_set_field, and the trampolines that call them. A
- * trampoline with an empty slot reports ERR_put_error(26, function, 14) and returns 0 unless noted.
- */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c). The SSLCERT layer of SSL-C: a table of
+   methods over the X509 functions and the private keys, filled by SSLCERT_normal_setup through SSLCERT_set_field, and
+   the trampolines that call them. A trampoline with an empty slot reports ERR_put_error(26, function, 14) and returns 0
+   unless noted. */
 
+/* the donor headers' and sources' names for these */
+#define sslcert_methods D_00720430
 #include <stdio.h>
 #include <string.h>
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
@@ -70,7 +69,7 @@ typedef struct SSLCERT_METHOD_TABLE {
     void *pkey_from_binary_fn;             /* 216 case51 d2i_PrivateKey */
     void *pkey_from_pubkey_binary_fn;      /* 220 case54 static */
     void *pkey_reference_inc_fn;           /* 224 case55 SSL_EVP_PKEY_reference_inc */
-    void *get_version_fn;                  /* 228 never set (NOTE: bug: normal_setup asks for case 56, which does not exist) */
+    void *get_version_fn; /* 228 never set (@bug: normal_setup asks for case 56, which does not exist) */
 } SSLCERT_METHOD_TABLE;
 
 extern SSLCERT_METHOD_TABLE sslcert_methods;
@@ -84,8 +83,9 @@ void sslcert_set_clear() {
 
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_set_flag
 int SSLCERT_set_flag(which, value)
-    int which;
-    int value; {
+int which;
+int value;
+{
     int ret = 1;
     switch (which) {
     case 0:
@@ -103,7 +103,8 @@ int SSLCERT_set_flag(which, value)
 
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_flag
 int SSLCERT_get_flag(which)
-    int which; {
+int which;
+{
     int ret = -1;
     switch (which) {
     case 0:
@@ -120,18 +121,20 @@ int SSLCERT_get_flag(which)
 
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_ENTRY_get_oid_info
 int SSLCERT_NAME_ENTRY_get_oid_info(entry, oid_type, oid_data, oid_len)
-    X509_NAME_ENTRY *entry;
-    int *oid_type;
-    unsigned char **oid_data;
-    int *oid_len; {
+X509_NAME_ENTRY *entry;
+int *oid_type;
+unsigned char **oid_data;
+int *oid_len;
+{
     return SSLCERT_NAME_ENTRY_get_info(entry, oid_type, oid_data, oid_len, 0, 0, 0);
 }
 
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_ENTRY_get_data_info
 int SSLCERT_NAME_ENTRY_get_data_info(entry, val_type, val_data, val_len)
-    X509_NAME_ENTRY *entry;
-    int *val_type;
-    char **val_data;
-    int *val_len; {
+X509_NAME_ENTRY *entry;
+int *val_type;
+char **val_data;
+int *val_len;
+{
     return SSLCERT_NAME_ENTRY_get_info(entry, 0, 0, 0, val_type, val_data, val_len);
 }

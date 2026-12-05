@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc4_enc.c). */
+
 /* crypto/rc4/rc4_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,35 +58,29 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* RC4 as implemented from a posting from
- * Newsgroups: sci.crypt
- * From: sterndark@netcom.com (David Sterndark)
- * Subject: RC4 Algorithm revealed.
- * Message-ID: <sternCvKL4B.Hyy@netcom.com>
- * Date: Wed, 14 Sep 1994 06:35:31 GMT
- */
-
 #include "openbn/sslc-2.1.0/crypto/rc4/rc4.h"
 #include "openbn/sslc-2.1.0/crypto/rc4/rc4_locl.h"
 
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_enc.c RC4
-void RC4(key, len, indata, outdata)
-RC4_KEY *key;
+void RC4(key, len, indata, outdata) RC4_KEY *key;
 unsigned long len;
 unsigned char *indata;
-unsigned char *outdata; {
-    RC4_INT tx,ty,x,y;
+unsigned char *outdata;
+{
+    RC4_INT tx, ty, x, y;
     RC4_INT *d;
     RC4_INT tz;
 
-    if (len == 0) return;
+    if (len == 0) {
+        return;
+    }
 
-    d=key->data;
-    x=((key->x+1)&0xff);
-    y=key->y;
-    tx=d[x];
+    d = key->data;
+    x = ((key->x + 1) & 0xff);
+    y = key->y;
+    tx = d[x];
 
-#define RC4_LOOP(in,out) \
+#define RC4_LOOP(in, out) \
         (out)=( y=((y+tx)&0xff), \
             ty=d[y], \
             tz=((tx+ty)&0xff), \
@@ -96,10 +91,9 @@ unsigned char *outdata; {
             (in) )^((unsigned char)d[tz])
 
     /* match: the library does not unroll the loop */
-    do
-        {
-        RC4_LOOP(*(indata++),*(outdata++));
-        } while (--len);
-    key->x=((x-1)&0xff);
-    key->y=y;
-    }
+    do {
+        RC4_LOOP(*(indata++), *(outdata++));
+    } while (--len);
+    key->x = ((x - 1) & 0xff);
+    key->y = y;
+}

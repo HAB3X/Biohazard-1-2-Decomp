@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_cbc_d.c). */
+
 /* crypto/evp/e_cbc_d.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,49 +58,49 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
-
 #ifndef NOPROTO
-void des_cbc_init_key(EVP_CIPHER_CTX *ctx, unsigned char *key,
-    unsigned char *iv,int enc);
-void des_cbc_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out,
-    unsigned char *in, unsigned int inl);
+
+void des_cbc_init_key(EVP_CIPHER_CTX *ctx, unsigned char *key, unsigned char *iv, int enc);
+
+void des_cbc_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out, unsigned char *in, unsigned int inl);
+
 #else
+
 void des_cbc_init_key();
+
 void des_cbc_cipher();
+
 #endif
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_d.c des_cbc_init_key
-void des_cbc_init_key(ctx,key,iv,enc)
-EVP_CIPHER_CTX *ctx;
+void des_cbc_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
 unsigned char *iv;
-int enc; {
-    des_key_schedule *ks=(des_key_schedule *)ctx->cipher_data;
+int enc;
+{
+    des_key_schedule *ks = (des_key_schedule *)ctx->cipher_data;
 
-    if (iv != NULL)
-        memcpy(&(ctx->oiv[0]),iv,8);
-    memcpy(&(ctx->iv[0]),&(ctx->oiv[0]),8);
-    if (key != NULL)
-        des_set_key((des_cblock *)key,*ks);
+    if (iv != NULL) {
+        memcpy(&(ctx->oiv[0]), iv, 8);
     }
+    memcpy(&(ctx->iv[0]), &(ctx->oiv[0]), 8);
+    if (key != NULL) {
+        des_set_key((des_cblock *)key, *ks);
+    }
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_d.c des_cbc_cipher
-void des_cbc_cipher(ctx,out,in,inl)
-EVP_CIPHER_CTX *ctx;
+void des_cbc_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;
 unsigned char *in;
-unsigned int inl; {
+unsigned int inl;
+{
     des_key_schedule *ks;
 
-    ks=(des_key_schedule *)ctx->cipher_data;
-    des_ncbc_encrypt(
-        (des_cblock *)in,(des_cblock *)out,
-        (long)inl, *ks,
-        (des_cblock *)&(ctx->iv[0]),
-        ctx->encrypt);
-    }
+    ks = (des_key_schedule *)ctx->cipher_data;
+    des_ncbc_encrypt((des_cblock *)in, (des_cblock *)out, (long)inl, *ks, (des_cblock *)&(ctx->iv[0]), ctx->encrypt);
+}

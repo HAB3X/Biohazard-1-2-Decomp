@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BA4428 bn_fix_top
-#define func_00BA4490 BN_new
-#define func_00BA45C8 bn_expand2
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_bin2bn; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_bin2bn).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -62,24 +60,31 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BA4428 bn_fix_top
+#define func_00BA4490 BN_new
+#define func_00BA45C8 bn_expand2
 #include "pes6/https/bignum.h"
 
 // src: PES6 src/overlays/https/func_00BA4890.c func_00BA4890
 BIGNUM *BN_bin2bn(const unsigned char *source, int length, BIGNUM *result) {
     unsigned int i, offset, remaining;
     unsigned long word;
-    if (!result)
+    if (!result) {
         result = func_00BA4490();
-    if (!result)
+    }
+    if (!result) {
         return 0;
+    }
     word = 0;
     remaining = length;
     if (!remaining) {
         result->top = 0;
         return result;
     }
-    if (!bn_expand_bytes(result, (int)(remaining + 2)))
+    if (!bn_expand_bytes(result, (int)(remaining + 2))) {
         return 0;
+    }
     i = (remaining - 1) / BN_BYTES + 1;
     offset = (remaining - 1) % BN_BYTES;
     result->top = i;

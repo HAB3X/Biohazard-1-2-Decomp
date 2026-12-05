@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_enc.c). */
+
 /* ssl/s3_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,31 +58,30 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the digest context is the md_ctx that SSL_new allocates, not an EVP_MD_CTX on the
- * stack. The digest buffers are EVP_MAX_MD_SIZE, 32 in the fork (evp.h). */
-/* SSL-C: the EVP_MD is stateful: ssl3_mac uses hash itself as the digest context. */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define RCOM_HCTX(h)    ((EVP_MD_CTX *)(h))
-
 #ifndef NO_PROTO
-int ssl3_handshake_mac(SSL *s, EVP_MD_CTX *in_ctx,
-    unsigned char *sender, int len, unsigned char *p);
-#else
-int ssl3_handshake_mac();
-#endif
 
+int ssl3_handshake_mac(SSL *s, EVP_MD_CTX *in_ctx, unsigned char *sender, int len, unsigned char *p);
+
+#else
+
+int ssl3_handshake_mac();
+
+#endif
 #line 145 /* the line number is part of the binary */
 
+/* SSL-C: the digest context is the md_ctx that SSL_new allocates, not an EVP_MD_CTX on the
+ * stack. The digest buffers are EVP_MAX_MD_SIZE, 32 in the fork (evp.h). */
+/* SSL-C: the EVP_MD is stateful: ssl3_mac uses hash itself as the digest context. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_cert_verify_mac
-int ssl3_cert_verify_mac(s,ctx,p)
+int ssl3_cert_verify_mac(s, ctx, p)
 SSL *s;
 EVP_MD_CTX *ctx;
-unsigned char *p; {
-    return(ssl3_handshake_mac(s,ctx,NULL,0,p));
-    }
+unsigned char *p;
+{
+    return (ssl3_handshake_mac(s, ctx, NULL, 0, p));
+}
 
 int ssl3_handshake_mac();

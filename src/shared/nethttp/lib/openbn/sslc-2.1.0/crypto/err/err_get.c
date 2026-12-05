@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_get.c). */
-/*
- * ERR_put_error, ERR_clear_error, ERR_get_error and ERR_peek_error, from crypto/err/err.c of SSLeay.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_get.c). ERR_put_error, ERR_clear_error, ERR_get_error and
+   ERR_peek_error, from crypto/err/err.c of SSLeay. */
+
 /* crypto/err/err.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,7 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/crypto/crypto.h"
@@ -69,17 +67,16 @@
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
 #include "openbn/sslc-2.1.0/crypto/err/err_locl.h"
 #include "openbn/sslc-2.1.0/crypto/crypto.h"
-
 #ifndef NO_ERR
-
 #endif
 
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_get.c ERR_clear_error
 #line 77
+
 void ERR_clear_error() {
     ERR_STATE *es;
 
-    es=ERR_get_state();
+    es = ERR_get_state();
 
 #if 0
     /* hmm... is this needed */
@@ -91,5 +88,5 @@ void ERR_clear_error() {
         err_clear_data(es,i);
         }
 #endif
-    es->top=es->bottom=0;
-    }
+    es->top = es->bottom = 0;
+}

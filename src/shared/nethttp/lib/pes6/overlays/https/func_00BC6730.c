@@ -1,44 +1,51 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC6730.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BBDD68 PK_CTX_free
-#define func_00BBFDA0 R_EITEMS_free
-#define func_00BC0778 R_locked_add
-#define func_00BC0A88 R_free
-#define func_00BC6730 RSA_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: RSA_free.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC6730.c. */
+
 #include "pes6/m2c.h"
 
-M2C_UNK func_00BBDD68(s32);
-M2C_UNK func_00BBFDA0(s32);
-s32 func_00BC0778(s32, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK);
-M2C_UNK func_00BC0A88(void *);
+/* an RSA key, as far as this reaches it */
+typedef struct {
+    /* 0x00 */ char unk_00[0x4];
+    /* 0x04 */ s32 eitems;
+    /* 0x08 */ char unk_08[0x4];
+    /* 0x0C */ s32 pk_ctx;
+    /* 0x10 */ s32 references;
+    /* 0x14 */ char unk_14[0x4];
+    /* 0x18 */ void *extra_buf;
+} RsaKey;
+
+M2C_UNK PK_CTX_free(s32);
+
+M2C_UNK R_EITEMS_free(s32);
+
+s32 R_locked_add(s32, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK);
+
+M2C_UNK R_free(void *);
+
 extern char D_0071D7A8[];
 
-
 // src: PES6 src/overlays/https/func_00BC6730.c func_00BC6730
-void func_00BC6730(void *arg0) {
+void RSA_free(void *arg0) {
     s32 temp_a0;
     s32 temp_a0_2;
     void *temp_a0_3;
 
     if (arg0 != NULL) {
-        if (func_00BC0778(arg0 + 0x10, -1, 9, ((void *)D_0071D7A8), 0xDB) <= 0) {
-            temp_a0 = M2C_FIELD(arg0, s32 *, 0xC);
+        if (R_locked_add(arg0 + 0x10, -1, 9, ((void *)D_0071D7A8), 0xDB) <= 0) {
+            temp_a0 = ((RsaKey *)arg0)->pk_ctx;
             if (temp_a0 != 0) {
-                func_00BBDD68(temp_a0);
+                PK_CTX_free(temp_a0);
             }
-            temp_a0_2 = M2C_FIELD(arg0, s32 *, 4);
+            temp_a0_2 = ((RsaKey *)arg0)->eitems;
             if (temp_a0_2 != 0) {
-                func_00BBFDA0(temp_a0_2);
+                R_EITEMS_free(temp_a0_2);
             }
-            temp_a0_3 = M2C_FIELD(arg0, void **, 0x18);
+            temp_a0_3 = ((RsaKey *)arg0)->extra_buf;
             if (temp_a0_3 != NULL) {
-                func_00BC0A88(temp_a0_3);
+                R_free(temp_a0_3);
             }
-            func_00BC0A88(arg0);
+            R_free(arg0);
         }
     }
 }

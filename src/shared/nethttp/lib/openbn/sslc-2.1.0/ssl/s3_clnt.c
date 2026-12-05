@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_clnt.c). */
+
 /* ssl/s3_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,6 +58,25 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
+#include <stdio.h>
+#include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
+#include "openbn/sslc-2.1.0/crypto/rand/rand.h"
+#include "openbn/sslc-2.1.0/crypto/objects/objects.h"
+#include "openbn/sslc-2.1.0/crypto/evp/evp.h"
+#include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
+#include "openbn/rcom-1.1.0/r_rand.h"
+#ifndef NOPROTO
+
+int ca_dn_cmp(X509_NAME **a, X509_NAME **b);
+
+#else
+
+int ca_dn_cmp();
+
+#endif
+#line 672 /* the line number is part of the binary */
+#line 820 /* the line number is part of the binary */
+
 /* SSLerr(SSL_F_SSL3_GET_SERVER_HELLO,ERR_R_MALLOC_FAILURE);
  * SSLerr(SSL_F_SSL3_GET_SERVER_CERTIFICATE,ERR_R_MALLOC_FAILURE);
  * SSLerr(SSL_F_SSL3_GET_SERVER_HELLO,ERR_R_MALLOC_FAILURE);
@@ -65,69 +85,9 @@
  * SSLerr(SSL_F_SSL3_GET_SERVER_DONE,ERR_R_MALLOC_FAILURE);
 SSLerr(SSL_F_SSL3_GET_SERVER_HELLO,SSL_R_SSL3_SESSION_ID_TOO_SHORT);
  */
-
-#include <stdio.h>
-#include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
-#include "openbn/sslc-2.1.0/crypto/rand/rand.h"
-#include "openbn/sslc-2.1.0/crypto/objects/objects.h"
-#include "openbn/sslc-2.1.0/crypto/evp/evp.h"
-#include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
-#include "openbn/rcom-1.1.0/r_rand.h"
-
-#define BREAK break
-
-#ifndef NOPROTO
-int ssl3_client_hello(SSL *s);
-int ssl3_get_server_hello(SSL *s);
-int ssl3_get_certificate_request(SSL *s);
-int ca_dn_cmp(X509_NAME **a,X509_NAME **b);
-int ssl3_get_server_done(SSL *s);
-int ssl3_send_client_verify(SSL *s);
-int ssl3_send_client_certificate(SSL *s);
-int ssl3_send_client_key_exchange(SSL *s);
-int ssl3_get_key_exchange(SSL *s);
-int ssl3_get_server_certificate(SSL *s);
-int ssl3_check_cert_and_algorithm(SSL *s);
-#else
-int ssl3_client_hello();
-int ssl3_get_server_hello();
-int ssl3_get_certificate_request();
-int ca_dn_cmp();
-int ssl3_get_server_done();
-int ssl3_send_client_verify();
-int ssl3_send_client_certificate();
-int ssl3_send_client_key_exchange();
-int ssl3_get_key_exchange();
-int ssl3_get_server_certificate();
-int ssl3_check_cert_and_algorithm();
-#endif
-
-int ssl3_client_hello();
-
-int ssl3_get_server_hello();
-
-#line 672 /* the line number is part of the binary */
-int ssl3_get_server_certificate();
-
-#line 820 /* the line number is part of the binary */
-int ssl3_get_key_exchange();
-
-int ssl3_get_certificate_request();
-
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ca_dn_cmp
-int ca_dn_cmp(a,b)
-X509_NAME **a,**b; {
-    return(SSLCERT_NAME_cmp(*a,*b));
-    }
-
-int ssl3_get_server_done();
-
-int ssl3_send_client_key_exchange();
-
-int ssl3_send_client_verify();
-
-int ssl3_send_client_certificate();
-
-#define has_bits(i,m)   (((i)&(m)) == (m))
-
-int ssl3_check_cert_and_algorithm();
+int ca_dn_cmp(a, b)
+X509_NAME **a, **b;
+{
+    return (SSLCERT_NAME_cmp(*a, *b));
+}

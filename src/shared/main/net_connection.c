@@ -35,6 +35,13 @@ typedef s32 (*NetMsgFn)(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *ca
                         s8 *err);
 
 extern NetMsgFn gNetMsgHandlers[];
+u32 parse_ipv4_string(const char *s);
+int strncmp(const char *a, const char *b, u32 n);
+char *strncpy(char *d, const char *s, u32 n);
+s32 CpInetDnsGetTicket(const char *name);
+s32 CpInetDnsLookUp(s32 ticket, s32 *addr);
+void CpInetDnsReleaseTicket(s32 ticket);
+extern s16 D_0023BC5C;    /* the DNS query's ticket */
 extern char D_0046A860[33];
 extern NetMsgFn gNetMsgHandlers[4];
 
@@ -55,6 +62,68 @@ s32 Net_ClearHostCache(void) {
  */
 // src: MH2 0x0030B530
 // src: MH1 0x00237F40
+/* Resolves name to an address, a step a call: a dotted address or one of the last eight looked up at once, else a
+   DNS query. *state and *timer are the caller's; 1 with *addr set, 0 while waiting, -1 on failure. */
+// src: mh1-xbox InetDnsGetIPAddress
+/* likely: InetDnsGetIPAddress (high; mh1-xbox's code, our cache) */
+s32 func_001CD0D0(s8 *state, s16 *timer, u32 *addr, char *name) {
+    s32 ip;
+    s32 i;
+    HostEntry *e;
+    s32 r;
+
+    switch (*state) {
+    case 0:
+        *addr = parse_ipv4_string(name);
+        if (*addr != 0) {
+            *state = 0;
+            *timer = 0;
+            return 1;
+        }
+        for (i = 0; i < 8; i++) {
+            e = &gNetHostCache[i];
+            if (strncmp((char *)e->name, name, 0x100) == 0) {
+                *state = 0;
+                *timer = 0;
+                *addr = e->addr;
+                return 1;
+            }
+        }
+        D_0023BC5C = CpInetDnsGetTicket(name);
+        if (D_0023BC5C == -1) {
+            return -1;
+        }
+        (*state)++;
+        *timer = 0;
+        break;
+    case 1:
+        r = CpInetDnsLookUp(D_0023BC5C, &ip);
+        switch (r) {
+        case -3:
+            return 0;
+        default:
+        case -2:
+        case -1:
+            CpInetDnsReleaseTicket(D_0023BC5C);
+            *state = 0;
+            *timer = 0;
+            return -1;
+        case 1:
+            CpInetDnsReleaseTicket(D_0023BC5C);
+            *state = 0;
+            *timer = 0;
+            *addr = ip;
+            e = &gNetHostCache[gNetHostCacheNext];
+            strncpy((char *)e->name, name, 0x100);
+            e->addr = ip;
+            gNetHostCacheNext++;
+            gNetHostCacheNext = gNetHostCacheNext % 8;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 s32 NetDev_CheckLink(void) {
     s32 event[1];
     s32 status[1];

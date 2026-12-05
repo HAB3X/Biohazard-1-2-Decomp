@@ -540,7 +540,7 @@ void func_005CF7E0(u8 *owner, s8 kind) {
         o->unk22 = d->unk0;
         o->unkC = (void *)d->unk8;
         o->unk3 = d->unk5;
-        *(u8 **)o->unk10 = owner;
+        o->unk10 = owner;
         o->unk26 = D_005EBEF0[d->unk2].a;
         o->unk28 = D_005EBEF0[d->unk2].b;
     }
@@ -563,7 +563,7 @@ void func_005D0EF0(u8 *owner, s8 kind) {
         o->unk22 = d->unk0;
         o->unkC = (void *)d->unk8;
         o->unk3 = d->unk5;
-        *(u8 **)o->unk10 = owner;
+        o->unk10 = owner;
         o->unk26 = f2_D_005EBF80[d->unk2].a;
         o->unk28 = f2_D_005EBF80[d->unk2].b;
     }
@@ -1105,7 +1105,7 @@ void func_005CC920(u8 *owner, s32 kind) {
         o->unk22 = d->unk0;
         o->unkC = (void *)d->unk8;
         o->unk3 = d->unk5;
-        *(u8 **)o->unk10 = owner;
+        o->unk10 = owner;
         o->unk26 = D_005EBAC0[d->unk2].a;
         o->unk28 = D_005EBAC0[d->unk2].b;
     }
@@ -1136,7 +1136,7 @@ void ui_menu_list_build_charsel(u8 *owner, s8 kind) {
         o->unk22 = d->unk0;
         o->unkC = (void *)d->unk8;
         o->unk3 = d->unk5;
-        *(u8 **)o->unk10 = owner;
+        o->unk10 = owner;
         o->unk26 = D_005EBD40[d->unk2].a;
         o->unk28 = D_005EBD40[d->unk2].b;
     }

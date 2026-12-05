@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DDES_PTR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (des_enc.c). */
+
 /* crypto/des/des_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,9 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include "openbn/sslc-2.1.0/crypto/des/des_locl.h"
-
 #ifndef DES_DEFAULT_OPTIONS
-
 #endif /* DES_DEFAULT_OPTIONS */

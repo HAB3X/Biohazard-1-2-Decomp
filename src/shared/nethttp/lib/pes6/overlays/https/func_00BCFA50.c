@@ -1,70 +1,71 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCFA50.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BA29D8 BIO_new
-#define func_00BA2B20 BIO_free
-#define func_00BA2FC0 BIO_ctrl
-#define func_00BA92E0 BIO_s_file
-#define func_00BACE68 SSLCERT_PKEY_free
-#define func_00BB3380 ERR_put_error
-#define func_00BBAC00 func_006EBAB0
-#define func_00BCF9C8 SSL_CTX_use_PrivateKey
-#define func_00BCFA50 SSL_CTX_use_PrivateKey_file
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSL_CTX_use_PrivateKey_file.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCFA50.c. */
+
+#include "nethttp/sslc/err.h"
 
 typedef struct bio_method_st BIO_METHOD;
+
 typedef struct bio_st BIO;
-extern BIO_METHOD *func_00BA92E0(void);
-extern BIO *func_00BA29D8(BIO_METHOD *type);
-extern int func_00BA2B20(BIO *a);
-extern long func_00BA2FC0(BIO *bp, int cmd, long larg, char *parg);
+
+extern BIO_METHOD *BIO_s_file(void);
+
+extern BIO *BIO_new(BIO_METHOD *type);
+
+extern int BIO_free(BIO *a);
+
+extern long BIO_ctrl(BIO *bp, int cmd, long larg, char *parg);
+
 typedef struct evp_pkey_st EVP_PKEY;
-extern void func_00BACE68(EVP_PKEY *pkey);
+
+extern void SSLCERT_PKEY_free(EVP_PKEY *pkey);
+
 typedef int pem_password_cb(char *buf, int size, int rwflag);
-extern EVP_PKEY *func_00BBAC00(BIO *bp, EVP_PKEY **x, pem_password_cb *);
-extern void func_00BB3380(int lib, int func, int reason, const char *file, int line);
+
+extern EVP_PKEY *PEM_read_bio_PrivateKey(BIO *bp, EVP_PKEY **x, pem_password_cb *);
+
 typedef struct ssl_ctx_st SSL_CTX;
+
 extern struct ssl_ctx_st {
     unsigned char reserved_00[216];
     pem_password_cb *default_passwd_callback;
     unsigned char reserved_dc[44];
 };
-extern int func_00BCF9C8(SSL_CTX *ctx, EVP_PKEY *pkey);
 
+extern int SSL_CTX_use_PrivateKey(SSL_CTX *ctx, EVP_PKEY *pkey);
 
 // src: PES6 src/overlays/https/func_00BCFA50.c func_00BCFA50
-int func_00BCFA50(SSL_CTX *ctx, const char *file, int type) {
+int SSL_CTX_use_PrivateKey_file(SSL_CTX *ctx, const char *file, int type) {
     int j;
     int ret = 0;
     BIO *in;
     EVP_PKEY *pkey = 0;
-    in = func_00BA29D8(func_00BA92E0());
+    in = BIO_new(BIO_s_file());
     if (in == 0) {
-        func_00BB3380(20, 176, 2055, 0, 0);
+        ERR_put_error(20, 176, 2055, 0, 0);
         goto end;
     }
-    if (func_00BA2FC0(in, 108, 0x01 | 0x02, (char *)file) <= 0) {
-        func_00BB3380(20, 176, 2050, 0, 0);
+    if (BIO_ctrl(in, 108, 0x01 | 0x02, (char *)file) <= 0) {
+        ERR_put_error(20, 176, 2050, 0, 0);
         goto end;
     }
     if (type == 1) {
         j = 0x809;
-        pkey = func_00BBAC00(in, 0, ctx->default_passwd_callback);
+        pkey = PEM_read_bio_PrivateKey(in, 0, ctx->default_passwd_callback);
     } else {
-        func_00BB3380(20, 176, 124, 0, 0);
+        ERR_put_error(20, 176, 124, 0, 0);
         goto end;
     }
     if (pkey == 0) {
-        func_00BB3380(20, 176, j, 0, 0);
+        ERR_put_error(20, 176, j, 0, 0);
         goto end;
     }
-    ret = func_00BCF9C8(ctx, pkey);
-    func_00BACE68(pkey);
+    ret = SSL_CTX_use_PrivateKey(ctx, pkey);
+    SSLCERT_PKEY_free(pkey);
 end:
-    if (in != 0)
-        func_00BA2B20(in);
+    if (in != 0) {
+        BIO_free(in);
+    }
 
     return ret;
 }

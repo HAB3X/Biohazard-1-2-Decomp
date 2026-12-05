@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both.c). */
+
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,7 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"
@@ -66,148 +66,122 @@
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-#define l2n3c(l,c)  ((c)[0]=(((l)>>16)&0xff), \
+#define l2n3c(l, c)  ((c)[0]=(((l)>>16)&0xff), \
              (c)[1]=(((l)>> 8)&0xff), \
              (c)[2]=(((l)    )&0xff), \
              (c)+=3)
 
-#define n2l3p(c,l)  (l=(((unsigned long)(c)[0])<<16)| \
-               (((unsigned long)(c)[1])<<8)| \
-               ((unsigned long)(c)[2]), (c)+=3)
-
-#define BREAK   break
-
 #line 80 /* the line number is part of the binary */
-
-
 #line 163 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both.c ssl3_output_cert_chain
 #line 163
-unsigned long ssl3_output_cert_chain(s,x)
+
+unsigned long ssl3_output_cert_chain(s, x)
 SSL *s;
 X509 *x;
 {
     char *p;
-    int n,i;
-    unsigned long l=7;
+    int n, i;
+    unsigned long l = 7;
     BUF_MEM *buf;
-    X509_STORE_CTX *xs_ctx=NULL;
+    X509_STORE_CTX *xs_ctx = NULL;
     X509_OBJECT obj;
 
     /* TLSv1 sends a chain with nothing in it, instead of an alert */
-    buf=s->init_buf;
-    if (!BUF_MEM_grow(buf,(int)(2048)))
-        {
-        SSLerr(148,ERR_R_BUF_LIB);
-        return(0);
-        }
-    if (x != NULL)
-        {
-        if (s->ctx->cert_store != NULL)
-            {
-            xs_ctx=SSLCERT_STORE_CTX_new();
-            if (xs_ctx == NULL)
-                return(0);
-            SSLCERT_STORE_CTX_init(xs_ctx,s->ctx->cert_store,
-                NULL,NULL);
+    buf = s->init_buf;
+    if (!BUF_MEM_grow(buf, (int)(2048))) {
+        SSLerr(148, ERR_R_BUF_LIB);
+        return (0);
+    }
+    if (x != NULL) {
+        if (s->ctx->cert_store != NULL) {
+            xs_ctx = SSLCERT_STORE_CTX_new();
+            if (xs_ctx == NULL) {
+                return (0);
             }
+            SSLCERT_STORE_CTX_init(xs_ctx, s->ctx->cert_store, NULL, NULL);
+        }
 
         for (;;) /* match: a loop, entered at its body */
-            {
-        n=SSLCERT_to_binary(x,NULL);
-        if (!BUF_MEM_grow(buf,(int)(n+l+3)))
-            {
-            SSLerr(148,ERR_R_BUF_LIB);
-            return(0);
+        {
+            n = SSLCERT_to_binary(x, NULL);
+            if (!BUF_MEM_grow(buf, (int)(n + l + 3))) {
+                SSLerr(148, ERR_R_BUF_LIB);
+                return (0);
             }
-        p=(char *)&(buf->data[l]);
-        l2n3c(n,p);
-        SSLCERT_to_binary(x,(unsigned char **)&p);
-        l+=3+n;
-        if (SSLCERT_NAME_cmp(SSLCERT_get_subject_name(x),
-            SSLCERT_get_issuer_name(x)) == 0) break;
-        if (s->ctx->cert_store == NULL) break;
-        if (s->extra_certs != NULL) break;
+            p = (char *)&(buf->data[l]);
+            l2n3c(n, p);
+            SSLCERT_to_binary(x, (unsigned char **)&p);
+            l += 3 + n;
+            if (SSLCERT_NAME_cmp(SSLCERT_get_subject_name(x), SSLCERT_get_issuer_name(x)) == 0) {
+                break;
+            }
+            if (s->ctx->cert_store == NULL) {
+                break;
+            }
+            if (s->extra_certs != NULL) {
+                break;
+            }
 
-        i=SSLCERT_STORE_get_by_subject(xs_ctx,X509_LU_X509,
-            SSLCERT_get_issuer_name(x),&obj);
-        if (i <= 0) break;
-        x=obj.data.x509;
+            i = SSLCERT_STORE_get_by_subject(xs_ctx, X509_LU_X509, SSLCERT_get_issuer_name(x), &obj);
+            if (i <= 0) {
+                break;
+            }
+            x = obj.data.x509;
         /* Count is one too high since the X509_STORE_get uped the
          * ref count */
-        SSLCERT_free(x);
-            }
-        if (s->ctx->cert_store != NULL)
-            {
+            SSLCERT_free(x);
+        }
+        if (s->ctx->cert_store != NULL) {
             SSLCERT_STORE_CTX_cleanup(xs_ctx);
             SSLCERT_STORE_CTX_free(xs_ctx);
-            }
         }
+    }
 
     /* SSL-C: the extra certificates of the SSL come before those of the CTX. */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    if (s->extra_certs != NULL)
-    for (i=0; i<sk_num(s->extra_certs); i++)
-        {
-        x=(X509 *)s->extra_certs->data[i];
-        n=SSLCERT_to_binary(x,NULL);
-        if (!BUF_MEM_grow(buf,(int)(n+l+3)))
-            {
-            SSLerr(148,ERR_R_BUF_LIB);
-            return(0);
+    if (s->extra_certs != NULL) {
+        for (i = 0; i < sk_num(s->extra_certs); i++) {
+            x = (X509 *)s->extra_certs->data[i];
+            n = SSLCERT_to_binary(x, NULL);
+            if (!BUF_MEM_grow(buf, (int)(n + l + 3))) {
+                SSLerr(148, ERR_R_BUF_LIB);
+                return (0);
             }
-        p=(char *)&(buf->data[l]);
-        l2n3c(n,p);
-        SSLCERT_to_binary(x,(unsigned char **)&p);
-        l+=3+n;
+            p = (char *)&(buf->data[l]);
+            l2n3c(n, p);
+            SSLCERT_to_binary(x, (unsigned char **)&p);
+            l += 3 + n;
         }
+    }
 
     /* Thawte special :-) */
 
-
-
-
-    if (s->ctx->extra_certs != NULL)
-    for (i=0; i<sk_num(s->ctx->extra_certs); i++)
-        {
-        x=(X509 *)s->ctx->extra_certs->data[i];
-        n=SSLCERT_to_binary(x,NULL);
-        if (!BUF_MEM_grow(buf,(int)(n+l+3)))
-            {
-            SSLerr(148,ERR_R_BUF_LIB);
-            return(0);
+    if (s->ctx->extra_certs != NULL) {
+        for (i = 0; i < sk_num(s->ctx->extra_certs); i++) {
+            x = (X509 *)s->ctx->extra_certs->data[i];
+            n = SSLCERT_to_binary(x, NULL);
+            if (!BUF_MEM_grow(buf, (int)(n + l + 3))) {
+                SSLerr(148, ERR_R_BUF_LIB);
+                return (0);
             }
-        p=(char *)&(buf->data[l]);
-        l2n3c(n,p);
-        SSLCERT_to_binary(x,(unsigned char **)&p);
-        l+=3+n;
+            p = (char *)&(buf->data[l]);
+            l2n3c(n, p);
+            SSLCERT_to_binary(x, (unsigned char **)&p);
+            l += 3 + n;
         }
-
-    l-=7;
-    p=(char *)&(buf->data[4]);
-    l2n3c(l,p);
-    l+=3;
-    p=(char *)&(buf->data[0]);
-    *(p++)=SSL3_MT_CERTIFICATE;
-    l2n3c(l,p);
-    l+=4;
-    return(l);
     }
+
+    l -= 7;
+    p = (char *)&(buf->data[4]);
+    l2n3c(l, p);
+    l += 3;
+    p = (char *)&(buf->data[0]);
+    *(p++) = SSL3_MT_CERTIFICATE;
+    l2n3c(l, p);
+    l += 4;
+    return (l);
+}
 
 #line 289 /* the line number is part of the binary */

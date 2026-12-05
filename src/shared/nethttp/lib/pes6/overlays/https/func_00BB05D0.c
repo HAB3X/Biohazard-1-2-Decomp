@@ -1,20 +1,13 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB05D0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BAFBF0 des_encrypt2
-#define func_00BB05D0 des_encrypt3
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: des_encrypt3.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB05D0.c. */
 
 #include "pes6/https/ssleay_091b_types.h"
 
-extern void func_00BAFBF0(unsigned long *data, des_key_schedule ks, int enc);
-
+extern void des_encrypt2(unsigned long *data, des_key_schedule ks, int enc);
 
 // src: PES6 src/overlays/https/func_00BB05D0.c func_00BB05D0
-void func_00BB05D0(unsigned long *data, des_key_schedule ks1, des_key_schedule ks2,
-                   des_key_schedule ks3) {
+void des_encrypt3(unsigned long *data, des_key_schedule ks1, des_key_schedule ks2, des_key_schedule ks3) {
     register unsigned long l;
     register unsigned long r;
     l = data[0];
@@ -29,9 +22,9 @@ void func_00BB05D0(unsigned long *data, des_key_schedule ks1, des_key_schedule k
     };
     data[0] = l;
     data[1] = r;
-    func_00BAFBF0((unsigned long *)data, ks1, 1);
-    func_00BAFBF0((unsigned long *)data, ks2, 0);
-    func_00BAFBF0((unsigned long *)data, ks3, 1);
+    des_encrypt2((unsigned long *)data, ks1, 1);
+    des_encrypt2((unsigned long *)data, ks2, 0);
+    des_encrypt2((unsigned long *)data, ks3, 1);
     l = data[0];
     r = data[1];
     {

@@ -1,21 +1,14 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_code.c). */
-/*
- * OP_CTX_code, OP_CTX_free, OP_CTX_reset and OP_CTX_encode.
- */
-/* A pass over the code words that OP_CTX_run will execute: builds the label table (opcode 0x20,
- * label N in the high 16 bits: labels[N] = the index of the word; the table grows with R_realloc and
- * the gaps hold 0xFFFF) and counts the registers used (opcodes 0x10-0x13), allocating ctx->marks
- * with one zeroed word per register. Opcode 0x92 has one more argument word. ctx->codeLen gets the
- * number of words scanned. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_code.c). OP_CTX_code, OP_CTX_free, OP_CTX_reset
+   and OP_CTX_encode. */
 
 #include "openbn/rcom-1.1.0/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
-
 #include "openbn/rcom-1.1.0/r_com.h"
 
 // src: OPENBN ref/rcom-1.1.0/op_ctx_code.c OP_CTX_code
 #line 15
+
 int OP_CTX_code(OpCtx *ctx, unsigned long *code) {
     int maxReg = 0;
     unsigned long word;
@@ -49,8 +42,9 @@ int OP_CTX_code(OpCtx *ctx, unsigned long *code) {
     for (;;) {
         word = code[cursor++];
         ctx->codeLen++;
-        if (word == 0)
+        if (word == 0) {
             break;
+        }
 
         operand3 = 0;
         operand2 = 0;
@@ -80,36 +74,42 @@ int OP_CTX_code(OpCtx *ctx, unsigned long *code) {
                 labels = (unsigned int *)R_realloc((char *)labels, (label + 5) * 4, cap * 4);
                 cap = label + 4;
                 ctx->labelCount = cap;
-                for (j = highWater; j < cap; j++)
+                for (j = highWater; j < cap; j++) {
                     labels[j] = 0xffff;
+                }
             }
-            if (labels[label] != 0xffff) {  /* redundant as written */
+            if (labels[label] != 0xffff) { /* redundant as written */
             }
             labels[label] = cursor;
-            if (highWater < label + 1)
+            if (highWater < label + 1) {
                 highWater = label + 1;
+            }
         }
-        if (reg > maxReg)
+        if (reg > maxReg) {
             maxReg = reg;
+        }
     }
 
     ctx->labelCount = highWater;
-    if (ctx->labels != 0)
+    if (ctx->labels != 0) {
         R_free(ctx->labels);
+    }
     ctx->labels = labels;
     labels = 0;
     maxReg = maxReg + 1;
     ctx->markCount = maxReg;
     if (maxReg > 0) {
-        if (ctx->marks != 0)
+        if (ctx->marks != 0) {
             R_free(ctx->marks);
+        }
         ctx->marks = (int *)R_malloc(maxReg * 4);
         memset(ctx->marks, 0, maxReg * 4);
     } else {
         ctx->marks = 0;
     }
     status = 0;
-    if (labels != 0)
+    if (labels != 0) {
         R_free(labels);
+    }
     return status;
 }

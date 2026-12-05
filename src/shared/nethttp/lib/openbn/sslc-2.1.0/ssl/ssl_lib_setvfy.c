@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_setvfy.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_setvfy.c). SSL_CTX_set_verify and SSL_CTX_set_verify_depth,
+   from ssl/ssl_lib.c. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,31 +58,29 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * SSL_CTX_set_verify and SSL_CTX_set_verify_depth, from ssl/ssl_lib.c.
- */
-/* SSL-C: SSL_CTX_set_verify calls the SSLCERT_ trampoline instead of the macro
- * X509_STORE_set_verify_cb_func. */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* SSL-C: SSL_CTX_set_verify calls the SSLCERT_ trampoline instead of the macro
+ * X509_STORE_set_verify_cb_func. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_setvfy.c SSL_CTX_set_verify
-void SSL_CTX_set_verify(ctx,mode,cb)
-SSL_CTX *ctx;
+void SSL_CTX_set_verify(ctx, mode, cb) SSL_CTX *ctx;
 int mode;
-int (*cb)(); {
-    ctx->default_verify_mode=mode;
-    ctx->default_verify_callback=cb;
-    if (ctx->cert_store != NULL) /* RCOM: guardia + trampolino SSLCERT_ */
-        SSLCERT_STORE_set_verify_cb(ctx->cert_store,cb);
+int (*cb)();
+{
+    ctx->default_verify_mode = mode;
+    ctx->default_verify_callback = cb;
+    if (ctx->cert_store != NULL) { /* RCOM: guardia + trampolino SSLCERT_ */
+        SSLCERT_STORE_set_verify_cb(ctx->cert_store, cb);
     }
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_setvfy.c SSL_CTX_set_verify_depth
-void SSL_CTX_set_verify_depth(ctx,depth)
-SSL_CTX *ctx;
-int depth; {
-    ctx->default_verify_depth=depth;
-    }
+void SSL_CTX_set_verify_depth(ctx, depth) SSL_CTX *ctx;
+int depth;
+{
+    ctx->default_verify_depth = depth;
+}

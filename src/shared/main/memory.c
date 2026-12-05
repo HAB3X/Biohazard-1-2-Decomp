@@ -219,6 +219,8 @@ typedef struct {
 } F32x4;
 
 extern f32 D_00276694[3]; /* the three lights: the first's direction */
+extern f32 D_002766FC[3]; /* (the directional programs' second and third) */
+extern f32 D_00276764[3];
 extern f32 D_00276708[3];
 extern f32 D_00276770[3];
 
@@ -1557,6 +1559,451 @@ static void func_00199430(f32 *out) {
     /* clang-format on */
 }
 
+/* Takes the three light directions dirs[0..2] into model space (each times the transpose
+ * of the 3x3 part of model, the model's matrix, which undoes its rotation), normalises them
+ * and stores them transposed in dst, so that the VU1 program gets the three N.L with
+ * one matrix product. */
+// src: MH2 0x002F1920
+// src: MH1-SYM 0x0017C0E0
+static asm void PS2SHADER_ADD_LIGHTVECD3(f32 *dst, f32 *model, f32 *dirs) {
+    .set noreorder
+    lqc2 vf7, 0x0(a1)
+    lqc2 vf8, 0x10(a1)
+    lqc2 vf9, 0x20(a1)
+    vaddx.x vf4, vf0, vf7x
+    vaddy.x vf5, vf0, vf7y
+    vaddz.x vf6, vf0, vf7z
+    vaddx.y vf4, vf0, vf8x
+    vaddy.y vf5, vf0, vf8y
+    vaddz.y vf6, vf0, vf8z
+    vaddx.z vf4, vf0, vf9x
+    vaddy.z vf5, vf0, vf9y
+    vaddz.z vf6, vf0, vf9z
+    lqc2 vf7, 0x0(a2)
+    lqc2 vf8, 0x10(a2)
+    lqc2 vf9, 0x20(a2)
+    vmulax.xyz ACC, vf4, vf7x
+    vmadday.xyz ACC, vf5, vf7y
+    vmaddz.xyz vf7, vf6, vf7z
+    vmulax.xyz ACC, vf4, vf8x
+    vmadday.xyz ACC, vf5, vf8y
+    vmaddz.xyz vf8, vf6, vf8z
+    vmulax.xyz ACC, vf4, vf9x
+    vmadday.xyz ACC, vf5, vf9y
+    vmaddz.xyz vf9, vf6, vf9z
+    vmul.xyz vf10, vf7, vf7
+    vaddy.x vf10, vf10, vf10y
+    vaddz.x vf10, vf10, vf10z
+    vrsqrt Q, vf0w, vf10x
+    vwaitq
+    vmulq.xyz vf7, vf7, Q
+    vmul.xyz vf10, vf8, vf8
+    vaddy.x vf10, vf10, vf10y
+    vaddz.x vf10, vf10, vf10z
+    vrsqrt Q, vf0w, vf10x
+    vwaitq
+    vmulq.xyz vf8, vf8, Q
+    vmul.xyz vf10, vf9, vf9
+    vaddy.x vf10, vf10, vf10y
+    vaddz.x vf10, vf10, vf10z
+    vrsqrt Q, vf0w, vf10x
+    vwaitq
+    vmulq.xyz vf9, vf9, Q
+    vaddx.x vf10, vf0, vf7x
+    vaddy.x vf11, vf0, vf7y
+    vaddz.x vf12, vf0, vf7z
+    vaddx.y vf10, vf0, vf8x
+    vaddy.y vf11, vf0, vf8y
+    vaddz.y vf12, vf0, vf8z
+    vaddx.z vf10, vf0, vf9x
+    vaddy.z vf11, vf0, vf9y
+    vaddz.z vf12, vf0, vf9z
+    sqc2 vf10, 0x0(a0)
+    sqc2 vf11, 0x10(a0)
+    sqc2 vf12, 0x20(a0)
+    jr ra
+    nop
+}
+/* clang-format on */
+
+/* Three lights into m's frame, as columns: the first a direction (normalized, through the transpose of the
+   3x3 part), the other two through m's inverse; f the lighting constants. */
+// src: MH1-SYM 0x0017C3E0 GUESS (confidence: high; PS2SHADER_ADD_LIGHTVECD1P2_2 with an inverse)
+static void PS2SHADER_ADD_LIGHTVECD1P2(f32 *out, f32 *f, const f32 *m, const f32 *l) {
+    f32 inv[16];
+    f32 *p;
+
+    flmatInvert(inv, m);
+    p = inv;
+    /* clang-format off */
+    asm {
+        .set noreorder
+        lqc2 vf10, 0x0(m)
+        lqc2 vf11, 0x10(m)
+        lqc2 vf12, 0x20(m)
+        vaddx.x vf7, vf0, vf10x
+        vaddy.x vf8, vf0, vf10y
+        vaddz.x vf9, vf0, vf10z
+        vaddx.y vf7, vf0, vf11x
+        vaddy.y vf8, vf0, vf11y
+        vaddz.y vf9, vf0, vf11z
+        vaddx.z vf7, vf0, vf12x
+        vaddy.z vf8, vf0, vf12y
+        vaddz.z vf9, vf0, vf12z
+        lqc2 vf10, 0x0(l)
+        vmulax.xyz ACC, vf7, vf10x
+        vmadday.xyz ACC, vf8, vf10y
+        vmaddz.xyz vf10, vf9, vf10z
+        vmul.xyz vf7, vf10, vf10
+        vaddy.x vf7, vf7, vf7y
+        vaddz.x vf7, vf7, vf7z
+        vrsqrt Q, vf0w, vf7x
+        vwaitq
+        vmulq.xyz vf4, vf10, Q
+        lqc2 vf7, 0x0(p)
+        lqc2 vf8, 0x10(p)
+        lqc2 vf9, 0x20(p)
+        lqc2 vf10, 0x30(p)
+        lqc2 vf11, 0x10(l)
+        lqc2 vf12, 0x20(l)
+        vmulax.xyzw ACC, vf7, vf11x
+        vmadday.xyzw ACC, vf8, vf11y
+        vmaddaz.xyzw ACC, vf9, vf11z
+        vmaddw.xyzw vf5, vf10, vf11w
+        vmulax.xyzw ACC, vf7, vf12x
+        vmadday.xyzw ACC, vf8, vf12y
+        vmaddaz.xyzw ACC, vf9, vf12z
+        vmaddw.xyzw vf6, vf10, vf12w
+        vaddx.x vf7, vf0, vf4x
+        vaddy.x vf8, vf0, vf4y
+        vaddz.x vf9, vf0, vf4z
+        vaddx.y vf7, vf0, vf5x
+        vaddy.y vf8, vf0, vf5y
+        vaddz.y vf9, vf0, vf5z
+        vaddx.z vf7, vf0, vf6x
+        vaddy.z vf8, vf0, vf6y
+        vaddz.z vf9, vf0, vf6z
+        sqc2 vf7, 0x0(out)
+        sqc2 vf8, 0x10(out)
+        sqc2 vf9, 0x20(out)
+    }
+    /* clang-format on */
+    f[0] = 0.0f;
+    f[1] = D_0027664C[0];
+    f[2] = D_00276650[0];
+}
+
+/* The three lights' colours folded into one: the ambient parts (w 0), then the ambient plus light times s, at
+   most s (alpha 128). */
+// src: MH1-SYM 0x0017C8A0 GUESS (confidence: medium; PS2SHADER_ADD_LIGHTCOL3_2's one-colour form)
+static void PS2SHADER_ADD_LIGHTCOL3(f32 *out, f32 s) {
+    F32x4 v[6];
+    F32x4 *p = v;
+
+    v[0] = *(F32x4 *)D_00276664;
+    v[1] = *(F32x4 *)D_00276684;
+    v[2] = *(F32x4 *)D_002766CC;
+    v[3] = *(F32x4 *)D_002766EC;
+    v[4] = *(F32x4 *)D_00276734;
+    v[5] = *(F32x4 *)D_00276754;
+    /* clang-format off */
+    asm {
+        .set noreorder
+        lqc2 vf4, 0x0(p)
+        lqc2 vf5, 0x20(p)
+        lqc2 vf6, 0x40(p)
+        lqc2 vf7, 0x10(p)
+        lqc2 vf8, 0x30(p)
+        lqc2 vf9, 0x50(p)
+        vsub.w vf4, vf0, vf0
+        vsub.w vf5, vf0, vf0
+        vsub.w vf6, vf0, vf0
+        mfc1 t0, s
+        ctc2.ni t0, vi21
+        vadda.xyz ACC, vf7, vf8
+        vmaddw.xyz vf10, vf9, vf0w
+        sqc2 vf4, 0x0(out)
+        sqc2 vf5, 0x10(out)
+        sqc2 vf6, 0x20(out)
+        vmuli.xyz vf10, vf10, I
+        vminii.xyz vf10, vf10, I
+        sqc2 vf10, 0x30(out)
+    }
+    /* clang-format on */
+    out[15] = 128.0f;
+}
+
+/* Packet header for the simplest unlit program: the ambient colour (scaled) and the matrices. */
+u32 func_001994B0(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0xC0, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x2000000B;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C090000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    flPS2matMul2(f + 12, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 28, m, (f32 *)&flPS2CLIPPROJ);
+    p[44] = code | 0x15000000;
+    p[45] = 0;
+    p[46] = 0;
+    p[47] = 0;
+    return (u32)p;
+}
+
+/* The same with the fade colour. */
+u32 func_00199AC0(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0xD0, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x2000000C;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C0A0000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_002772A0[0];
+    f[13] = D_002772A0[1];
+    f[14] = D_002772A0[2];
+    f[15] = D_002772A0[3];
+    flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    p[48] = code | 0x15000000;
+    p[49] = 0;
+    p[50] = 0;
+    p[51] = 0;
+    return (u32)p;
+}
+
+/* Fade colour, matrices and the UV scroll. */
+u32 func_00199C10(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x100, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x2000000F;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C0D0000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_002772A0[0];
+    f[13] = D_002772A0[1];
+    f[14] = D_002772A0[2];
+    f[15] = D_002772A0[3];
+    flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    func_00199430(f + 48);
+    p[60] = code | 0x15000000;
+    p[61] = 0;
+    p[62] = 0;
+    p[63] = 0;
+    return (u32)p;
+}
+
+/* Fade colour, matrices, UV scroll and fog. */
+u32 func_00199D60(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x110, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x20000010;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C0E0000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_002772A0[0];
+    f[13] = D_002772A0[1];
+    f[14] = D_002772A0[2];
+    f[15] = D_002772A0[3];
+    flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    func_00199430(f + 48);
+    f[60] = D_0023BA84;
+    f[61] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[62] = 0;
+    p[63] = 0;
+    p[64] = code | 0x15000000;
+    p[65] = 0;
+    p[66] = 0;
+    p[67] = 0;
+    return (u32)p;
+}
+
+/* Fade colour, matrices, UV scroll, fog and the viewport. */
+u32 func_00199EE0(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x150, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x20000014;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C120000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_002772A0[0];
+    f[13] = D_002772A0[1];
+    f[14] = D_002772A0[2];
+    f[15] = D_002772A0[3];
+    flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    func_00199430(f + 48);
+    *(Mat44 *)(f + 64) = flPS2VIEWPORT;
+    f[60] = D_0023BA84;
+    f[61] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[62] = 0;
+    p[63] = 0;
+    p[80] = code | 0x15000000;
+    p[81] = 0;
+    p[82] = 0;
+    p[83] = 0;
+    return (u32)p;
+}
+
+/* Fade colour, matrices and the viewport. */
+u32 func_0019A090(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x110, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x20000010;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C0E0000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_002772A0[0];
+    f[13] = D_002772A0[1];
+    f[14] = D_002772A0[2];
+    f[15] = D_002772A0[3];
+    flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    *(Mat44 *)(f + 48) = flPS2VIEWPORT;
+    p[64] = code | 0x15000000;
+    p[65] = 0;
+    p[66] = 0;
+    p[67] = 0;
+    return (u32)p;
+}
+
+/* Three directional lights: ambient, matrices, light directions and colour, UV scroll. */
+u32 func_001995D0(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    f32 v[12];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x160, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x20000015;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C130000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    flPS2matMul2(f + 12, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 28, m, (f32 *)&flPS2CLIPPROJ);
+    v[0] = -D_00276694[0];
+    v[1] = -D_00276694[1];
+    v[2] = -D_00276694[2];
+    v[4] = -D_002766FC[0];
+    v[5] = -D_002766FC[1];
+    v[6] = -D_002766FC[2];
+    v[8] = -D_00276764[0];
+    v[9] = -D_00276764[1];
+    v[10] = -D_00276764[2];
+    PS2SHADER_ADD_LIGHTVECD3(f + 44, (f32 *)PS2_SPR(0x70003700), v);
+    PS2SHADER_ADD_LIGHTCOL3(f + 56, ((VuProg *)g->unk4C)->unk24);
+    func_00199430(f + 72);
+    p[84] = code | 0x15000000;
+    p[85] = 0;
+    p[86] = 0;
+    p[87] = 0;
+    return (u32)p;
+}
+
+/* The same with fog. */
+u32 func_001998C0(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    f32 v[12];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x170, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x20000016;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C140000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    flPS2matMul2(f + 12, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 28, m, (f32 *)&flPS2CLIPPROJ);
+    v[0] = -D_00276694[0];
+    v[1] = -D_00276694[1];
+    v[2] = -D_00276694[2];
+    v[4] = -D_002766FC[0];
+    v[5] = -D_002766FC[1];
+    v[6] = -D_002766FC[2];
+    v[8] = -D_00276764[0];
+    v[9] = -D_00276764[1];
+    v[10] = -D_00276764[2];
+    PS2SHADER_ADD_LIGHTVECD3(f + 44, (f32 *)PS2_SPR(0x70003700), v);
+    PS2SHADER_ADD_LIGHTCOL3(f + 56, ((VuProg *)g->unk4C)->unk24);
+    func_00199430(f + 72);
+    f[84] = D_0023BA84;
+    f[85] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[86] = 0;
+    p[87] = 0;
+    p[88] = code | 0x15000000;
+    p[89] = 0;
+    p[90] = 0;
+    p[91] = 0;
+    return (u32)p;
+}
+
 /* The draw packets' header for the lit VU1 programs: the matrices, the light and the fog, then
    a call into buf and the program's start (MSCAL code). */
 u32 func_0019B550(FlPacketGroup *g, u32 code, u32 buf) {
@@ -1799,6 +2246,474 @@ static void PS2SHADER_ADD_LIGHTCOL3_2(f32 *out, f32 s) {
     out[19] = 128.0f;
     out[15] = 128.0f;
 }
+
+/* A directional and two point lights: fog, matrices, light vectors and colours. */
+u32 func_0019A210(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    f32 l[12];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x170, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x20000016;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C140000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_0023BA84;
+    f[13] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[14] = 0;
+    p[15] = 0;
+    flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    l[0] = -D_00276694[0];
+    l[1] = -D_00276694[1];
+    l[2] = -D_00276694[2];
+    l[3] = 1.0f;
+    l[4] = D_00276708[0];
+    l[5] = D_00276708[1];
+    l[6] = D_00276708[2];
+    l[7] = 1.0f;
+    l[8] = D_00276770[0];
+    l[9] = D_00276770[1];
+    l[10] = D_00276770[2];
+    l[11] = 1.0f;
+    PS2SHADER_ADD_LIGHTVECD1P2(f + 48, f + 60, (f32 *)PS2_SPR(0x70003700), l);
+    PS2SHADER_ADD_LIGHTCOL3_2(f + 64, ((VuProg *)g->unk4C)->unk24);
+    p[88] = code | 0x15000000;
+    p[89] = 0;
+    p[90] = 0;
+    p[91] = 0;
+    return (u32)p;
+}
+
+/* The same with the viewport matrix. */
+u32 func_0019A690(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    f32 l[12];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x1B0, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x2000001A;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C180000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_0023BA84;
+    f[13] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[14] = 0;
+    p[15] = 0;
+    flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    *(Mat44 *)(f + 48) = flPS2VIEWPORT;
+    l[0] = -D_00276694[0];
+    l[1] = -D_00276694[1];
+    l[2] = -D_00276694[2];
+    l[3] = 1.0f;
+    l[4] = D_00276708[0];
+    l[5] = D_00276708[1];
+    l[6] = D_00276708[2];
+    l[7] = 1.0f;
+    l[8] = D_00276770[0];
+    l[9] = D_00276770[1];
+    l[10] = D_00276770[2];
+    l[11] = 1.0f;
+    PS2SHADER_ADD_LIGHTVECD1P2(f + 64, f + 76, (f32 *)PS2_SPR(0x70003700), l);
+    PS2SHADER_ADD_LIGHTCOL3_2(f + 80, ((VuProg *)g->unk4C)->unk24);
+    p[104] = code | 0x15000000;
+    p[105] = 0;
+    p[106] = 0;
+    p[107] = 0;
+    return (u32)p;
+}
+
+/* The same as func_0019A210 with the fade colour. */
+u32 func_0019AB70(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    f32 l[12];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x180, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x20000017;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C150000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_002772A0[0];
+    f[13] = D_002772A0[1];
+    f[14] = D_002772A0[2];
+    f[15] = D_002772A0[3];
+    f[16] = D_0023BA84;
+    f[17] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[18] = 0;
+    p[19] = 0;
+    flPS2matMul2(f + 20, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 36, m, (f32 *)&flPS2CLIPPROJ);
+    l[0] = -D_00276694[0];
+    l[1] = -D_00276694[1];
+    l[2] = -D_00276694[2];
+    l[3] = 1.0f;
+    l[4] = D_00276708[0];
+    l[5] = D_00276708[1];
+    l[6] = D_00276708[2];
+    l[7] = 1.0f;
+    l[8] = D_00276770[0];
+    l[9] = D_00276770[1];
+    l[10] = D_00276770[2];
+    l[11] = 1.0f;
+    PS2SHADER_ADD_LIGHTVECD1P2(f + 52, f + 64, (f32 *)PS2_SPR(0x70003700), l);
+    PS2SHADER_ADD_LIGHTCOL3_2(f + 68, ((VuProg *)g->unk4C)->unk24);
+    p[92] = code | 0x15000000;
+    p[93] = 0;
+    p[94] = 0;
+    p[95] = 0;
+    return (u32)p;
+}
+
+/* The same with the fade colour and UV scroll. */
+u32 func_0019B050(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 m[16];
+    f32 l[12];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x1B0, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x2000001A;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6C180000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_002772A0[0];
+    f[13] = D_002772A0[1];
+    f[14] = D_002772A0[2];
+    f[15] = D_002772A0[3];
+    f[16] = D_0023BA84;
+    f[17] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[18] = 0;
+    p[19] = 0;
+    flPS2matMul2(f + 20, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 36, m, (f32 *)&flPS2CLIPPROJ);
+    func_00199430(f + 52);
+    l[0] = -D_00276694[0];
+    l[1] = -D_00276694[1];
+    l[2] = -D_00276694[2];
+    l[3] = 1.0f;
+    l[4] = D_00276708[0];
+    l[5] = D_00276708[1];
+    l[6] = D_00276708[2];
+    l[7] = 1.0f;
+    l[8] = D_00276770[0];
+    l[9] = D_00276770[1];
+    l[10] = D_00276770[2];
+    l[11] = 1.0f;
+    PS2SHADER_ADD_LIGHTVECD1P2(f + 64, f + 76, (f32 *)PS2_SPR(0x70003700), l);
+    PS2SHADER_ADD_LIGHTCOL3_2(f + 80, ((VuProg *)g->unk4C)->unk24);
+    p[104] = code | 0x15000000;
+    p[105] = 0;
+    p[106] = 0;
+    p[107] = 0;
+    return (u32)p;
+}
+
+/* Skinned, a directional and two point lights: fog, matrices and up to 32 bones with their normal matrices. */
+u32 func_0019A410(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 l[12];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0xF70, 0x10);
+    f32 *f = (f32 *)p;
+    s32 i;
+
+    p[0] = 0x200000F6;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6CF40000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_0023BA84;
+    f[13] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[14] = 0;
+    p[15] = 0;
+    *(Mat44 *)(f + 16) = D_002771A0;
+    *(Mat44 *)(f + 32) = flPS2CLIPPROJ;
+    for (i = 0; i < 32; i++) {
+        if (g->unk54 & (1 << i)) {
+            flPS2matMulNormalize33(f + 600 + i * 12, f + 88 + i * 16, (f32 *)PS2_SPR(0x70003700) + i * 16,
+                                   PS2_SPR(0x70003F40));
+        }
+    }
+    l[0] = -D_00276694[0];
+    l[1] = -D_00276694[1];
+    l[2] = -D_00276694[2];
+    l[3] = 1.0f;
+    l[4] = D_00276708[0];
+    l[5] = D_00276708[1];
+    l[6] = D_00276708[2];
+    l[7] = 1.0f;
+    l[8] = D_00276770[0];
+    l[9] = D_00276770[1];
+    l[10] = D_00276770[2];
+    l[11] = 1.0f;
+    PS2SHADER_ADD_LIGHTVECD1P2_2(f + 48, f + 60, (f32 *)PS2_SPR(0x70003F40), l);
+    PS2SHADER_ADD_LIGHTCOL3_2(f + 64, ((VuProg *)g->unk4C)->unk24);
+    p[984] = code | 0x15000000;
+    p[985] = 0;
+    p[986] = 0;
+    p[987] = 0;
+    return (u32)p;
+}
+
+/* The same with the viewport matrix. */
+u32 func_0019A8C0(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 l[12];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0xFB0, 0x10);
+    f32 *f = (f32 *)p;
+    s32 i;
+
+    p[0] = 0x200000FA;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6CF80000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_0023BA84;
+    f[13] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[14] = 0;
+    p[15] = 0;
+    *(Mat44 *)(f + 16) = D_002771A0;
+    *(Mat44 *)(f + 32) = flPS2CLIPPROJ;
+    *(Mat44 *)(f + 48) = flPS2VIEWPORT;
+    for (i = 0; i < 32; i++) {
+        if (g->unk54 & (1 << i)) {
+            flPS2matMulNormalize33(f + 616 + i * 12, f + 104 + i * 16, (f32 *)PS2_SPR(0x70003700) + i * 16,
+                                   PS2_SPR(0x70003F40));
+        }
+    }
+    l[0] = -D_00276694[0];
+    l[1] = -D_00276694[1];
+    l[2] = -D_00276694[2];
+    l[3] = 1.0f;
+    l[4] = D_00276708[0];
+    l[5] = D_00276708[1];
+    l[6] = D_00276708[2];
+    l[7] = 1.0f;
+    l[8] = D_00276770[0];
+    l[9] = D_00276770[1];
+    l[10] = D_00276770[2];
+    l[11] = 1.0f;
+    PS2SHADER_ADD_LIGHTVECD1P2_2(f + 64, f + 76, (f32 *)PS2_SPR(0x70003F40), l);
+    PS2SHADER_ADD_LIGHTCOL3_2(f + 80, ((VuProg *)g->unk4C)->unk24);
+    p[1000] = code | 0x15000000;
+    p[1001] = 0;
+    p[1002] = 0;
+    p[1003] = 0;
+    return (u32)p;
+}
+
+/* The same as func_0019A410 with the fade colour. */
+u32 func_0019ADA0(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 l[12];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0xF80, 0x10);
+    f32 *f = (f32 *)p;
+    s32 i;
+
+    p[0] = 0x200000F7;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6CF50000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_002772A0[0];
+    f[13] = D_002772A0[1];
+    f[14] = D_002772A0[2];
+    f[15] = D_002772A0[3];
+    f[16] = D_0023BA84;
+    f[17] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[18] = 0;
+    p[19] = 0;
+    *(Mat44 *)(f + 20) = D_002771A0;
+    *(Mat44 *)(f + 36) = flPS2CLIPPROJ;
+    for (i = 0; i < 32; i++) {
+        if (g->unk54 & (1 << i)) {
+            flPS2matMulNormalize33(f + 604 + i * 12, f + 92 + i * 16, (f32 *)PS2_SPR(0x70003700) + i * 16,
+                                   PS2_SPR(0x70003F40));
+        }
+    }
+    l[0] = -D_00276694[0];
+    l[1] = -D_00276694[1];
+    l[2] = -D_00276694[2];
+    l[3] = 1.0f;
+    l[4] = D_00276708[0];
+    l[5] = D_00276708[1];
+    l[6] = D_00276708[2];
+    l[7] = 1.0f;
+    l[8] = D_00276770[0];
+    l[9] = D_00276770[1];
+    l[10] = D_00276770[2];
+    l[11] = 1.0f;
+    PS2SHADER_ADD_LIGHTVECD1P2_2(f + 52, f + 64, (f32 *)PS2_SPR(0x70003F40), l);
+    PS2SHADER_ADD_LIGHTCOL3_2(f + 68, ((VuProg *)g->unk4C)->unk24);
+    p[988] = code | 0x15000000;
+    p[989] = 0;
+    p[990] = 0;
+    p[991] = 0;
+    return (u32)p;
+}
+
+/* The same as func_0019A410 with UV scroll. */
+u32 func_0019BB50(FlPacketGroup *g, u32 code, u32 buf) {
+    f32 l[12];
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0xFA0, 0x10);
+    f32 *f = (f32 *)p;
+    s32 i;
+
+    p[0] = 0x200000F9;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6CF70000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    f[12] = D_0023BA84;
+    f[13] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[14] = 0;
+    p[15] = 0;
+    *(Mat44 *)(f + 16) = D_002771A0;
+    *(Mat44 *)(f + 32) = flPS2CLIPPROJ;
+    for (i = 0; i < 32; i++) {
+        if (g->unk54 & (1 << i)) {
+            flPS2matMulNormalize33(f + 612 + i * 12, f + 100 + i * 16, (f32 *)PS2_SPR(0x70003700) + i * 16,
+                                   PS2_SPR(0x70003F40));
+        }
+    }
+    func_00199430(f + 48);
+    l[0] = -D_00276694[0];
+    l[1] = -D_00276694[1];
+    l[2] = -D_00276694[2];
+    l[3] = 1.0f;
+    l[4] = D_00276708[0];
+    l[5] = D_00276708[1];
+    l[6] = D_00276708[2];
+    l[7] = 1.0f;
+    l[8] = D_00276770[0];
+    l[9] = D_00276770[1];
+    l[10] = D_00276770[2];
+    l[11] = 1.0f;
+    PS2SHADER_ADD_LIGHTVECD1P2_2(f + 60, f + 72, (f32 *)PS2_SPR(0x70003F40), l);
+    PS2SHADER_ADD_LIGHTCOL3_2(f + 76, ((VuProg *)g->unk4C)->unk24);
+    p[996] = code | 0x15000000;
+    p[997] = 0;
+    p[998] = 0;
+    p[999] = 0;
+    return (u32)p;
+}
+
+/* Copies the scratchpad matrices (from 0x70003700) whose bit is set in mask to out. */
+/* likely: PS2SHADER_FLMATRIX_COPY (medium; mh1-xbox's helper in the same place and signature) */
+#ifdef NON_MATCHING /* func_00199460: 10 differ (which registers the four quadwords go through); func_0019B950 matches
+   with it here, as it keeps the packet in v0 across the call */
+static void func_00199460(u128 *out, u32 mask) {
+    u32 bit = 1;
+    u128 *src = (u128 *)PS2_SPR(0x70003700);
+
+    do {
+        if (mask & bit) {
+            u128 a = src[0];
+            u128 b = src[1];
+            u128 c = src[2];
+            u128 d = src[3];
+
+            out[0] = a;
+            out[1] = b;
+            out[2] = c;
+            out[3] = d;
+        }
+        bit <<= 1;
+        out += 4;
+        src += 4;
+    } while (bit != 0);
+}
+
+/* Skinned, three directional lights: the bones' matrices, light directions and colour, fog and UV scroll. */
+u32 func_0019B950(FlPacketGroup *g, u32 code, u32 buf) {
+    u32 *p = (u32 *)flPS2GetSystemTmpBuff(0xF70, 0x10);
+    f32 *f = (f32 *)p;
+
+    p[0] = 0x200000F6;
+    p[1] = buf;
+    ((u64 *)p)[1] = 0;
+    p[4] = 0x13000000;
+    p[5] = 0;
+    p[6] = 0x01000404;
+    p[7] = 0x6CF40000;
+    f[8] = D_002772B0[0] * ((VuProg *)g->unk4C)->unk24;
+    f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
+    f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
+    f[11] = D_002772B0[3];
+    func_00198AE0(f + 12, (f32 *)PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    func_00198AE0(f + 28, (f32 *)PS2_SPR(0x70003F40), (f32 *)&flPS2CLIPPROJ);
+    f[44] = -D_00276694[0];
+    f[45] = -D_00276694[1];
+    f[46] = -D_00276694[2];
+    f[48] = -D_002766FC[0];
+    f[49] = -D_002766FC[1];
+    f[50] = -D_002766FC[2];
+    f[52] = -D_00276764[0];
+    f[53] = -D_00276764[1];
+    f[54] = -D_00276764[2];
+    func_00199460((u128 *)(f + 88), g->unk54);
+    PS2SHADER_ADD_LIGHTCOL3(f + 56, ((VuProg *)g->unk4C)->unk24);
+    f[72] = D_0023BA84;
+    f[73] = 1.0f / (D_0023BA84 - D_0023BA88);
+    p[74] = 0;
+    p[75] = 0;
+    func_00199430(f + 76);
+    p[984] = code | 0x15000000;
+    p[985] = 0;
+    p[986] = 0;
+    p[987] = 0;
+    return (u32)p;
+}
+#endif
 
 /* The skinned lit programs' header: as func_0019B550's, with up to 32 bone matrices (and their
    normal matrices) and three lights. */

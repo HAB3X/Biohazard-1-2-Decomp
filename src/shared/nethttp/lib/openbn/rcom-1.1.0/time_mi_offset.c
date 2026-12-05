@@ -1,12 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_offset.c). */
-/*
- * time_mi_offset.
- */
-/* As time_mi_loffset, with the offset in milliseconds. */
 
 #include "nethttp/rcom-1.1.0/time_mi.h"
 
+/* As time_mi_loffset, with the offset in milliseconds. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_offset.c time_mi_offset
 int time_mi_offset(void *dstScratch, void *srcScratch, long ms) {
     int ret;

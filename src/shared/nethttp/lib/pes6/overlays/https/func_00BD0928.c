@@ -1,28 +1,20 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD0928.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BD02E0 ssl2_write
-#define func_00BD0928 ssl2_do_write
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl2_do_write.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD0928.c. */
+
+#include "nethttp/sslc/stack.h"
 
 typedef struct buf_mem_st {
     int length;
     char *data;
     int max;
 } BUF_MEM;
-typedef struct stack_st {
-    int num;
-    char **data;
-    int sorted;
-    int num_alloc;
-    int (*comp)();
-} STACK;
+
 typedef struct crypto_ex_data_st {
     STACK *sk;
     int dummy;
 } CRYPTO_EX_DATA;
+
 typedef struct comp_method_st {
     int type;
     const char *name;
@@ -33,6 +25,7 @@ typedef struct comp_method_st {
     long (*ctrl)();
     long (*callback_ctrl)();
 } COMP_METHOD;
+
 typedef struct comp_ctx_st {
     COMP_METHOD *meth;
     unsigned long compress_in;
@@ -41,6 +34,7 @@ typedef struct comp_ctx_st {
     unsigned long expand_out;
     CRYPTO_EX_DATA ex_data;
 } COMP_CTX;
+
 typedef struct bio_method_st {
     int type;
     const char *name;
@@ -53,6 +47,7 @@ typedef struct bio_method_st {
     int (*destroy)();
     long (*callback_ctrl)();
 } BIO_METHOD;
+
 typedef struct bio_st {
     BIO_METHOD *method;
     long (*callback)(struct bio_st *, int, const char *, int, long, long);
@@ -70,12 +65,14 @@ typedef struct bio_st {
     unsigned long num_write;
     CRYPTO_EX_DATA ex_data;
 } BIO;
+
 typedef struct MD2state_st {
     int num;
     unsigned char data[16];
     unsigned int cksm[16];
     unsigned int state[16];
 } MD2_CTX;
+
 typedef struct MD5state_st {
     unsigned int A;
     unsigned int B;
@@ -86,6 +83,7 @@ typedef struct MD5state_st {
     unsigned int data[64 / 4];
     int num;
 } MD5_CTX;
+
 typedef struct SHAstate_st {
     unsigned int h0;
     unsigned int h1;
@@ -97,6 +95,7 @@ typedef struct SHAstate_st {
     unsigned int data[16];
     int num;
 } SHA_CTX;
+
 typedef struct RIPEMD160state_st {
     unsigned int A;
     unsigned int B;
@@ -108,7 +107,9 @@ typedef struct RIPEMD160state_st {
     unsigned int data[64 / 4];
     int num;
 } RIPEMD160_CTX;
+
 typedef unsigned char des_cblock[8];
+
 typedef struct des_ks_struct {
     union {
         des_cblock cblock;
@@ -116,29 +117,36 @@ typedef struct des_ks_struct {
     } ks;
     int weak_key;
 } des_key_schedule[16];
+
 typedef struct rc4_key_st {
     unsigned int x;
     unsigned int y;
     unsigned int data[256];
 } RC4_KEY;
+
 typedef struct rc2_key_st {
     unsigned int data[64];
 } RC2_KEY;
+
 typedef struct rc5_key_st {
     int rounds;
     unsigned long data[2 * (16 + 1)];
 } RC5_32_KEY;
+
 typedef struct bf_key_st {
     unsigned int P[16 + 2];
     unsigned int S[4 * 256];
 } BF_KEY;
+
 typedef struct cast_key_st {
     unsigned long data[32];
     int short_key;
 } CAST_KEY;
+
 typedef struct idea_key_st {
     unsigned int data[9][6];
 } IDEA_KEY_SCHEDULE;
+
 typedef struct mdc2_ctx_st {
     int num;
     unsigned char data[8];
@@ -146,6 +154,7 @@ typedef struct mdc2_ctx_st {
     des_cblock hh;
     int pad_type;
 } MDC2_CTX;
+
 typedef struct bignum_st {
     unsigned long *d;
     int top;
@@ -153,6 +162,7 @@ typedef struct bignum_st {
     int neg;
     int flags;
 } BIGNUM;
+
 typedef struct bignum_ctx {
     int tos;
     BIGNUM bn[12];
@@ -161,12 +171,14 @@ typedef struct bignum_ctx {
     int pos[12];
     int too_many;
 } BN_CTX;
+
 typedef struct bn_blinding_st {
     int init;
     BIGNUM *A;
     BIGNUM *Ai;
     BIGNUM *mod;
 } BN_BLINDING;
+
 typedef struct bn_mont_ctx_st {
     int ri;
     BIGNUM RR;
@@ -175,7 +187,9 @@ typedef struct bn_mont_ctx_st {
     unsigned long n0;
     int flags;
 } BN_MONT_CTX;
+
 typedef struct rsa_st RSA;
+
 typedef struct rsa_meth_st {
     const char *name;
     int (*rsa_pub_enc)(int flen, unsigned char *from, unsigned char *to, RSA *rsa, int padding);
@@ -183,17 +197,17 @@ typedef struct rsa_meth_st {
     int (*rsa_priv_enc)(int flen, unsigned char *from, unsigned char *to, RSA *rsa, int padding);
     int (*rsa_priv_dec)(int flen, unsigned char *from, unsigned char *to, RSA *rsa, int padding);
     int (*rsa_mod_exp)(BIGNUM *r0, BIGNUM *I, RSA *rsa);
-    int (*bn_mod_exp)(BIGNUM *r, BIGNUM *a, const BIGNUM *p, const BIGNUM *m, BN_CTX *ctx,
-                      BN_MONT_CTX *m_ctx);
+    int (*bn_mod_exp)(BIGNUM *r, BIGNUM *a, const BIGNUM *p, const BIGNUM *m, BN_CTX *ctx, BN_MONT_CTX *m_ctx);
     int (*init)(RSA *rsa);
     int (*finish)(RSA *rsa);
     int flags;
     char *app_data;
-    int (*rsa_sign)(int type, unsigned char *m, unsigned int m_len, unsigned char *sigret,
-                    unsigned int *siglen, RSA *rsa);
-    int (*rsa_verify)(int dtype, unsigned char *m, unsigned int m_len, unsigned char *sigbuf,
-                      unsigned int siglen, RSA *rsa);
+    int (*rsa_sign)(int type, unsigned char *m, unsigned int m_len, unsigned char *sigret, unsigned int *siglen,
+                    RSA *rsa);
+    int (*rsa_verify)(int dtype, unsigned char *m, unsigned int m_len, unsigned char *sigbuf, unsigned int siglen,
+                      RSA *rsa);
 } RSA_METHOD;
+
 extern struct rsa_st {
     int pad;
     int version;
@@ -215,18 +229,20 @@ extern struct rsa_st {
     char *bignum_data;
     BN_BLINDING *blinding;
 };
+
 typedef struct dh_st DH;
+
 typedef struct dh_method {
     const char *name;
     int (*generate_key)(DH *dh);
     int (*compute_key)(unsigned char *key, BIGNUM *pub_key, DH *dh);
-    int (*bn_mod_exp)(DH *dh, BIGNUM *r, BIGNUM *a, const BIGNUM *p, const BIGNUM *m, BN_CTX *ctx,
-                      BN_MONT_CTX *m_ctx);
+    int (*bn_mod_exp)(DH *dh, BIGNUM *r, BIGNUM *a, const BIGNUM *p, const BIGNUM *m, BN_CTX *ctx, BN_MONT_CTX *m_ctx);
     int (*init)(DH *dh);
     int (*finish)(DH *dh);
     int flags;
     char *app_data;
 } DH_METHOD;
+
 extern struct dh_st {
     int pad;
     int version;
@@ -246,18 +262,21 @@ extern struct dh_st {
     CRYPTO_EX_DATA ex_data;
     DH_METHOD *meth;
 };
+
 typedef struct dsa_st DSA;
+
 typedef struct DSA_SIG_st {
     BIGNUM *r;
     BIGNUM *s;
 } DSA_SIG;
+
 typedef struct dsa_method {
     const char *name;
     DSA_SIG *(*dsa_do_sign)(const unsigned char *dgst, int dlen, DSA *dsa);
     int (*dsa_sign_setup)(DSA *dsa, BN_CTX *ctx_in, BIGNUM **kinvp, BIGNUM **rp);
     int (*dsa_do_verify)(const unsigned char *dgst, int dgst_len, DSA_SIG *sig, DSA *dsa);
-    int (*dsa_mod_exp)(DSA *dsa, BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2,
-                       BIGNUM *m, BN_CTX *ctx, BN_MONT_CTX *in_mont);
+    int (*dsa_mod_exp)(DSA *dsa, BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BIGNUM *m, BN_CTX *ctx,
+                       BN_MONT_CTX *in_mont);
     int (*bn_mod_exp)(DSA *dsa, BIGNUM *r, BIGNUM *a, const BIGNUM *p, const BIGNUM *m, BN_CTX *ctx,
                       BN_MONT_CTX *m_ctx);
     int (*init)(DSA *dsa);
@@ -265,6 +284,7 @@ typedef struct dsa_method {
     int flags;
     char *app_data;
 } DSA_METHOD;
+
 extern struct dsa_st {
     int pad;
     int version;
@@ -282,6 +302,7 @@ extern struct dsa_st {
     CRYPTO_EX_DATA ex_data;
     DSA_METHOD *meth;
 };
+
 typedef struct asn1_object_st {
     const char *sn;
     const char *ln;
@@ -290,26 +311,42 @@ typedef struct asn1_object_st {
     unsigned char *data;
     int flags;
 } ASN1_OBJECT;
+
 typedef struct asn1_string_st {
     int length;
     int type;
     unsigned char *data;
     long flags;
 } ASN1_STRING;
+
 typedef struct asn1_string_st ASN1_INTEGER;
+
 typedef struct asn1_string_st ASN1_ENUMERATED;
+
 typedef struct asn1_string_st ASN1_BIT_STRING;
+
 typedef struct asn1_string_st ASN1_OCTET_STRING;
+
 typedef struct asn1_string_st ASN1_PRINTABLESTRING;
+
 typedef struct asn1_string_st ASN1_T61STRING;
+
 typedef struct asn1_string_st ASN1_IA5STRING;
+
 typedef struct asn1_string_st ASN1_GENERALSTRING;
+
 typedef struct asn1_string_st ASN1_UNIVERSALSTRING;
+
 typedef struct asn1_string_st ASN1_BMPSTRING;
+
 typedef struct asn1_string_st ASN1_UTCTIME;
+
 typedef struct asn1_string_st ASN1_GENERALIZEDTIME;
+
 typedef struct asn1_string_st ASN1_VISIBLESTRING;
+
 typedef struct asn1_string_st ASN1_UTF8STRING;
+
 typedef struct asn1_type_st {
     int type;
     union {
@@ -334,9 +371,11 @@ typedef struct asn1_type_st {
         ASN1_STRING *sequence;
     } value;
 } ASN1_TYPE;
+
 typedef struct stack_st_ASN1_OBJECT {
     STACK stack;
 } STACK_ASN1_OBJECT;
+
 typedef struct evp_pkey_st {
     int type;
     int save_type;
@@ -350,6 +389,7 @@ typedef struct evp_pkey_st {
     int save_parameters;
     STACK *attributes;
 } EVP_PKEY;
+
 typedef struct env_md_st {
     int type;
     int pkey_type;
@@ -363,6 +403,7 @@ typedef struct env_md_st {
     int block_size;
     int ctx_size;
 } EVP_MD;
+
 typedef struct env_md_ctx_st {
     const EVP_MD *digest;
     union {
@@ -374,6 +415,7 @@ typedef struct env_md_ctx_st {
         MDC2_CTX mdc2;
     } md;
 } EVP_MD_CTX;
+
 typedef struct evp_cipher_st {
     int nid;
     int block_size;
@@ -386,6 +428,7 @@ typedef struct evp_cipher_st {
     int (*set_asn1_parameters)();
     int (*get_asn1_parameters)();
 } EVP_CIPHER;
+
 typedef struct evp_cipher_ctx_st {
     const EVP_CIPHER *cipher;
     int encrypt;
@@ -418,37 +461,46 @@ typedef struct evp_cipher_ctx_st {
         CAST_KEY cast_ks;
     } c;
 } EVP_CIPHER_CTX;
+
 typedef struct X509_algor_st {
     ASN1_OBJECT *algorithm;
     ASN1_TYPE *parameter;
 } X509_ALGOR;
+
 typedef struct stack_st_X509_ALGOR {
     STACK stack;
 } STACK_X509_ALGOR;
+
 typedef struct X509_val_st {
     ASN1_UTCTIME *notBefore;
     ASN1_UTCTIME *notAfter;
 } X509_VAL;
+
 typedef struct X509_pubkey_st {
     X509_ALGOR *algor;
     ASN1_BIT_STRING *public_key;
     EVP_PKEY *pkey;
 } X509_PUBKEY;
+
 typedef struct stack_st_X509_NAME_ENTRY {
     STACK stack;
 } STACK_X509_NAME_ENTRY;
+
 typedef struct X509_name_st {
     STACK_X509_NAME_ENTRY *entries;
     int modified;
     BUF_MEM *bytes;
     unsigned long hash;
 } X509_NAME;
+
 typedef struct stack_st_X509_NAME {
     STACK stack;
 } STACK_X509_NAME;
+
 typedef struct stack_st_X509_EXTENSION {
     STACK stack;
 } STACK_X509_EXTENSION;
+
 typedef struct x509_cinf_st {
     ASN1_INTEGER *version;
     ASN1_INTEGER *serialNumber;
@@ -461,6 +513,7 @@ typedef struct x509_cinf_st {
     ASN1_BIT_STRING *subjectUID;
     STACK_X509_EXTENSION *extensions;
 } X509_CINF;
+
 typedef struct x509_cert_aux_st {
     STACK_ASN1_OBJECT *trust;
     STACK_ASN1_OBJECT *reject;
@@ -468,6 +521,7 @@ typedef struct x509_cert_aux_st {
     ASN1_OCTET_STRING *keyid;
     STACK_X509_ALGOR *other;
 } X509_CERT_AUX;
+
 typedef struct x509_st {
     X509_CINF *cert_info;
     X509_ALGOR *sig_alg;
@@ -484,13 +538,17 @@ typedef struct x509_st {
     unsigned char sha1_hash[20];
     X509_CERT_AUX *aux;
 } X509;
+
 typedef struct stack_st_X509 {
     STACK stack;
 } STACK_X509;
+
 typedef struct stack_st_X509_LOOKUP {
     STACK stack;
 } STACK_X509_LOOKUP;
+
 typedef struct x509_store_state_st X509_STORE_CTX;
+
 typedef struct x509_store_st {
     int cache;
     char *certs;
@@ -501,6 +559,7 @@ typedef struct x509_store_st {
     int references;
     int depth;
 } X509_STORE;
+
 extern struct x509_store_state_st {
     X509_STORE *ctx;
     int current_method;
@@ -517,11 +576,13 @@ extern struct x509_store_state_st {
     X509 *current_cert;
     CRYPTO_EX_DATA ex_data;
 };
+
 typedef struct lhash_node_st {
     void *data;
     struct lhash_node_st *next;
     unsigned long hash;
 } LHASH_NODE;
+
 typedef struct lhash_st {
     LHASH_NODE **b;
     int (*comp)();
@@ -548,7 +609,9 @@ typedef struct lhash_st {
     unsigned long num_hash_comps;
     int error;
 } LHASH;
+
 typedef int pem_password_cb(char *buf, int size, int rwflag, void *userdata);
+
 typedef struct ssl_cipher_st {
     int valid;
     const char *name;
@@ -561,11 +624,15 @@ typedef struct ssl_cipher_st {
     unsigned long mask;
     unsigned long mask_strength;
 } SSL_CIPHER;
+
 typedef struct stack_st_SSL_CIPHER {
     STACK stack;
 } STACK_SSL_CIPHER;
+
 typedef struct ssl_st SSL;
+
 typedef struct ssl_ctx_st SSL_CTX;
+
 typedef struct ssl_method_st {
     int version;
     int (*ssl_new)(SSL *s);
@@ -593,6 +660,7 @@ typedef struct ssl_method_st {
     long (*ssl_callback_ctrl)(SSL *s, int cb_id, void (*fp)());
     long (*ssl_ctx_callback_ctrl)(SSL_CTX *s, int cb_id, void (*fp)());
 } SSL_METHOD;
+
 typedef struct ssl_session_st {
     int ssl_version;
     unsigned int key_arg_length;
@@ -618,14 +686,17 @@ typedef struct ssl_session_st {
     struct ssl_session_st *prev;
     struct ssl_session_st *next;
 } SSL_SESSION;
+
 typedef struct ssl_comp_st {
     int id;
     char *name;
     COMP_METHOD *method;
 } SSL_COMP;
+
 typedef struct stack_st_SSL_COMP {
     STACK stack;
 } STACK_SSL_COMP;
+
 extern struct ssl_ctx_st {
     SSL_METHOD *method;
     unsigned long options;
@@ -680,6 +751,7 @@ extern struct ssl_ctx_st {
     STACK_X509 *extra_certs;
     STACK_SSL_COMP *comp_methods;
 };
+
 extern struct ssl_st {
     int version;
     int type;
@@ -736,6 +808,7 @@ extern struct ssl_st {
     int first_packet;
     int client_version;
 };
+
 typedef struct ssl2_state_st {
     int three_byte_header;
     int clear_text;
@@ -785,6 +858,7 @@ typedef struct ssl2_state_st {
         unsigned int rlen;
     } tmp;
 } SSL2_STATE;
+
 typedef struct ssl3_record_st {
     int type;
     unsigned int length;
@@ -793,11 +867,13 @@ typedef struct ssl3_record_st {
     unsigned char *input;
     unsigned char *comp;
 } SSL3_RECORD;
+
 typedef struct ssl3_buffer_st {
     unsigned char *buf;
     int offset;
     int left;
 } SSL3_BUFFER;
+
 typedef struct ssl3_state_st {
     long flags;
     int delay_buf_pop_ret;
@@ -856,10 +932,12 @@ typedef struct ssl3_state_st {
         int cert_request;
     } tmp;
 } SSL3_STATE;
+
 typedef struct cert_pkey_st {
     X509 *x509;
     EVP_PKEY *privatekey;
 } CERT_PKEY;
+
 typedef struct cert_st {
     CERT_PKEY *key;
     int valid;
@@ -872,6 +950,7 @@ typedef struct cert_st {
     CERT_PKEY pkeys[5];
     int references;
 } CERT;
+
 typedef struct sess_cert_st {
     STACK_X509 *cert_chain;
     int peer_cert_type;
@@ -881,6 +960,7 @@ typedef struct sess_cert_st {
     DH *peer_dh_tmp;
     int references;
 } SESS_CERT;
+
 typedef struct ssl3_enc_method {
     int (*enc)(SSL *, int);
     int (*mac)(SSL *, unsigned char *, int);
@@ -896,17 +976,19 @@ typedef struct ssl3_enc_method {
     int server_finished_label_len;
     int (*alert_value)(int);
 } SSL3_ENC_METHOD;
-extern int func_00BD02E0(SSL *s, const void *_buf, int len);
 
+extern int ssl2_write(SSL *s, const void *_buf, int len);
 
 // src: PES6 src/overlays/https/func_00BD0928.c func_00BD0928
-int func_00BD0928(SSL *s) {
+int ssl2_do_write(SSL *s) {
     int ret;
-    ret = func_00BD02E0(s, &s->init_buf->data[s->init_off], s->init_num);
-    if (ret == s->init_num)
+    ret = ssl2_write(s, &s->init_buf->data[s->init_off], s->init_num);
+    if (ret == s->init_num) {
         return 1;
-    if (ret < 0)
+    }
+    if (ret < 0) {
         return -1;
+    }
     s->init_off += ret;
     s->init_num -= ret;
     return 0;

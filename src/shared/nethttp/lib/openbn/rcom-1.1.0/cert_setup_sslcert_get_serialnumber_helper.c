@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert_setup.c). */
-/*
- * The default methods of the SSLCERT layer and SSLCERT_normal_setup, which registers them.
- */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert_setup.c). The default methods of the SSLCERT
+   layer and SSLCERT_normal_setup, which registers them. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/asn1/asn1.h"
@@ -14,8 +12,9 @@
 
 // src: OPENBN ref/rcom-1.1.0/cert_setup.c sslcert_get_serialNumber_helper
 int sslcert_get_serialNumber_info(cert, out)
-    X509 *cert;
-    sslcert_info *out; {
+X509 *cert;
+sslcert_info *out;
+{
     int ret;
     ASN1_STRING *value;
 
@@ -32,8 +31,9 @@ int sslcert_get_serialNumber_info(cert, out)
 
 // src: OPENBN ref/rcom-1.1.0/cert_setup.c sslcert_get_notAfter_helper
 int sslcert_get_notAfter_info(cert, out)
-    X509 *cert;
-    sslcert_info *out; {
+X509 *cert;
+sslcert_info *out;
+{
     int ret;
     ASN1_STRING *value;
 
@@ -50,8 +50,9 @@ int sslcert_get_notAfter_info(cert, out)
 
 // src: OPENBN ref/rcom-1.1.0/cert_setup.c sslcert_get_notBefore_helper
 int sslcert_get_notBefore_info(cert, out)
-    X509 *cert;
-    sslcert_info *out; {
+X509 *cert;
+sslcert_info *out;
+{
     int ret;
     ASN1_STRING *value;
 
@@ -68,9 +69,9 @@ int sslcert_get_notBefore_info(cert, out)
 
 /* Case 23: the length (i2d_X509_NAME) and the DER bytes of an X509_NAME, type 45. */
 // src: OPENBN ref/rcom-1.1.0/cert_setup.c sslcert_name_get_info_helper
-int sslcert_name_get_info(name, out)
-    void *name;
-    sslcert_info *out; {
+int sslcert_name_get_info(name, out) void *name;
+sslcert_info *out;
+{
     int ret;
     X509_NAME *nm;
 

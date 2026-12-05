@@ -43,15 +43,17 @@ long long sceNetGlueRecv(int sock, void *buf, int len, int flags);
 long long sceNetGlueSend(int sock, const void *buf, int len, int flags);
 int *__sceNetGlueErrnoLoc(void);
 int sceHTTPLibCleanUpThreads(struct sceHTTPClient *conn);
-extern char D_0071A480[];
-extern char D_0071A4B0[];
-extern char D_0071A4C8[];
-extern char D_0071A4E0[];
-extern char D_0071A4F8[];
-extern char D_0071A510[];
-extern char D_0071A520[];
+extern char D_0071A480[]; /* "libhttp open" */
+extern char D_0071A4B0[]; /* "libhttp io_rwait" */
+extern char D_0071A4C8[]; /* "libhttp io_rdone" */
+extern char D_0071A4E0[]; /* "libhttp io_swait" */
+extern char D_0071A4F8[]; /* "libhttp io_sdone" */
+extern char D_0071A510[]; /* "libhttp recieve" */
+extern char D_0071A520[]; /* "libhttp send" */
 void func_006C5BA8(struct sceHTTPClient *conn);
 
+/* Receives len bytes, through SSL when the connection uses it; with once, a single receive. Returns the bytes
+   received, or the failing call's result. */
 int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
     int left = len;
     int n;
@@ -83,6 +85,7 @@ int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
     return len - left;
 }
 
+/* Sends len bytes as recv_stream receives them. */
 int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) {
     int left = len;
     int n;
@@ -162,6 +165,7 @@ void func_006C5BA8(struct sceHTTPClient *conn) {
 }
 
 /* The alarm that ends a receive that takes too long. */
+/* likely: ralarm_handler (medium; the send's twin is salarm_handler and the connect's calarm_handler) */
 int func_006C5C58(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
     struct SemaParam status;
     unsigned int sec;
@@ -178,6 +182,7 @@ int func_006C5C58(int id, unsigned long long scheduled, unsigned long long actua
     return 0;
 }
 
+/* The alarm that ends a send that takes too long. */
 int salarm_handler(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
     struct SemaParam status;
     unsigned int sec;
@@ -194,6 +199,7 @@ int salarm_handler(int id, unsigned long long scheduled, unsigned long long actu
     return 0;
 }
 
+/* Makes the connection's four semaphores and its receive and send threads, with stacks of size bytes each. */
 int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) {
     struct SemaParam sema;
     struct ThreadParam thread;
@@ -250,7 +256,10 @@ fail:
     return -1;
 }
 
-#ifdef NON_MATCHING   /* the compiler reuses StartThread's result for the -1 it stores; the original keeps the constant */
+/* Opens the connection: at once, or on a thread of its own when unk_B0 is set. */
+#ifdef NON_MATCHING /* after StartThread fails the compiler stores its result as the thread id's -1 and keeps a third saved
+                         register; the original compares with and stores the -1 it already holds. A 64-bit or unsigned
+                         comparison frees the register but loads the -1 again */
 int sceHTTPOpen(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
     int id;

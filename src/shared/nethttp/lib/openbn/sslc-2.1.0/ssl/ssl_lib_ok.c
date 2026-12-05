@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ok.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ok.c). ssl_ok, from ssl/ssl_lib.c. */
+
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,10 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * ssl_ok, from ssl/ssl_lib.c.
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
@@ -68,6 +65,7 @@
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ok.c ssl_ok
 int ssl_ok(s)
-SSL *s; {
-    return(1);
-    }
+SSL *s;
+{
+    return (1);
+}

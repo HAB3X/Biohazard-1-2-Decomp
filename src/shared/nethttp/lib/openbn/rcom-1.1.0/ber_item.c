@@ -1,16 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c). */
-/*
- * The BER item tree of RCOM: computing the lengths of a tree (BER_ITEMS_recalc_length) and writing
- * it back as DER (BER_ITEMS_encode).
- */
-/* Recomputes the BER lengths of the tree rooted at root, walking it without recursion: down to the
- * first child, across to the next sibling, up to the parent (goingUp tells from where the walk came).
- * A constructed item (or one with a prefix byte) starts its length at 1 or 0 and goes down; the
- * others add their content and header length to the parent, or to the total at the root. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c). The BER item tree of RCOM: computing the
+   lengths of a tree (BER_ITEMS_recalc_length) and writing it back as DER (BER_ITEMS_encode). */
 
 #include <string.h>
-
 #include "openbn/rcom-1.1.0/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
 
@@ -22,6 +14,10 @@ int ber_header_len(BER_ITEM *item);
  * short. */
 /* The length of the header of an item: the tag octets (1 to 4) and the length octets (1 for the
  * indefinite length, otherwise short or long form). */
+/* Recomputes the BER lengths of the tree rooted at root, walking it without recursion: down to the
+ * first child, across to the next sibling, up to the parent (goingUp tells from where the walk came).
+ * A constructed item (or one with a prefix byte) starts its length at 1 or 0 and goes down; the
+ * others add their content and header length to the parent, or to the total at the root. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c ber_len_of_len
 int ber_header_len(BER_ITEM *item) {
     int n;
@@ -29,31 +25,29 @@ int ber_header_len(BER_ITEM *item) {
     unsigned int len;
 
     tag = item->tag;
-    if (tag < 31)
+    if (tag < 31) {
         n = 1;
-    else if (tag < 128)
+    } else if (tag < 128) {
         n = 2;
-    else if (tag < 16384)
+    } else if (tag < 16384) {
         n = 3;
-    else
+    } else {
         n = 4;
+    }
 
     len = item->len;
-    if (item->flags & 2)
+    if (item->flags & 2) {
         n += 1;
-    else if (len < 128)
+    } else if (len < 128) {
         n += 1;
-    else if (len < 256)
+    } else if (len < 256) {
         n += 2;
-    else if (len <= 0xffff)
+    } else if (len <= 0xffff) {
         n += 3;
-    else if (len <= 0xffffff)
+    } else if (len <= 0xffffff) {
         n += 4;
-    else
+    } else {
         n += 5;
+    }
     return n;
 }
-
-int ber_write_header(char *buf, BER_ITEM *item);
-
-int ber_write_header(char *buf, BER_ITEM *item);

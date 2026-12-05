@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_mem.c). */
+
 /* crypto/bio/bss_mem.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,110 +58,93 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
-
 #ifndef NOPROTO
-int mem_write(BIO *h,char *buf,int num);
-int mem_read(BIO *h,char *buf,int size);
-int mem_puts(BIO *h,char *str);
-int mem_gets(BIO *h,char *str,int size);
-long mem_ctrl(BIO *h,int cmd,long arg1,char *arg2);
-int mem_new(BIO *h);
+
+long mem_ctrl(BIO *h, int cmd, long arg1, char *arg2);
+
 int mem_free(BIO *data);
+
 #else
-int mem_write();
-int mem_read();
-int mem_puts();
-int mem_gets();
+
 long mem_ctrl();
-int mem_new();
+
 int mem_free();
+
 #endif
 
-int mem_new();
-
 int mem_free();
 
-int mem_read();
-
-int mem_write();
-
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_ctrl
-long mem_ctrl(b,cmd,num,ptr)
+long mem_ctrl(b, cmd, num, ptr)
 BIO *b;
 int cmd;
 long num;
-char *ptr; {
-    long ret=1;
+char *ptr;
+{
+    long ret = 1;
     char **pptr;
 
-    BUF_MEM *bm=(BUF_MEM *)b->ptr;
+    BUF_MEM *bm = (BUF_MEM *)b->ptr;
 
-    switch (cmd)
-        {
+    switch (cmd) {
     case BIO_CTRL_RESET:
-        if (bm->data != NULL)
-            memset(bm->data,0,bm->max);
-        bm->length=0;
+        if (bm->data != NULL) {
+            memset(bm->data, 0, bm->max);
+        }
+        bm->length = 0;
         break;
     case BIO_CTRL_EOF:
-        ret=(long)(bm->length == 0);
+        ret = (long)(bm->length == 0);
         break;
     /* SSL-C: a new command. */
     case BIO_C_RCOM_SET_NUM:
-        b->num=(int)num;
+        b->num = (int)num;
         break;
     case BIO_CTRL_INFO:
-        ret=(long)bm->length;
-        if (ptr != NULL)
-            {
-            pptr=(char **)ptr;
-            *pptr=(char *)&(bm->data[0]);
-            }
+        ret = (long)bm->length;
+        if (ptr != NULL) {
+            pptr = (char **)ptr;
+            *pptr = (char *)&(bm->data[0]);
+        }
         break;
     case BIO_C_SET_BUF_MEM:
         mem_free(b);
         /* SSL-C: the BIO_CLOSE bit of num, as 0 or 1 */
-        b->shutdown=(num & BIO_CLOSE)?1:0;
-        b->ptr=ptr;
+        b->shutdown = (num & BIO_CLOSE) ? 1 : 0;
+        b->ptr = ptr;
         break;
     case BIO_C_GET_BUF_MEM_PTR:
-        if (ptr != NULL)
-            {
-            pptr=(char **)ptr;
-            *pptr=(char *)bm;
-            }
+        if (ptr != NULL) {
+            pptr = (char **)ptr;
+            *pptr = (char *)bm;
+        }
         break;
     case BIO_CTRL_GET_CLOSE:
-        ret=(long)b->shutdown;
+        ret = (long)b->shutdown;
         break;
     case BIO_CTRL_SET_CLOSE:
-        b->shutdown=(num & BIO_CLOSE)?1:0;
+        b->shutdown = (num & BIO_CLOSE) ? 1 : 0;
         break;
 
     case BIO_CTRL_WPENDING:
-        ret=0L;
+        ret = 0L;
         break;
     case BIO_CTRL_PENDING:
-        ret=(long)bm->length;
+        ret = (long)bm->length;
         break;
     case BIO_CTRL_DUP:
     case BIO_CTRL_FLUSH:
-        ret=1;
+        ret = 1;
         break;
     case BIO_CTRL_PUSH:
     case BIO_CTRL_POP:
     default:
-        ret=0;
+        ret = 0;
         break;
-        }
-    return(ret);
     }
-
-int mem_gets();
-
-int mem_puts();
+    return (ret);
+}

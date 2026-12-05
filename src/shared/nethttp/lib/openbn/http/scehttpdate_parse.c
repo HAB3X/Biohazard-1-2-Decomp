@@ -1,5 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c). */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c). HTTP dates: parsing of the RFC 1123, RFC 850 and asctime
+   formats into seconds since the epoch, and formatting as RFC 1123. */
+
+/* the donor headers' and sources' names for these */
 #define g_days_in_month ndays
 #define g_monthName monstr
 #define g_wdayName wdaystr
@@ -9,16 +12,9 @@
 #define http_parse_month month3
 #define http_parse_weekday wkday
 #define http_parse_weekday_long weekday
-/*
- * HTTP dates: parsing of the RFC 1123, RFC 850 and asctime formats into
- * seconds since the epoch, and formatting as RFC 1123.
- */
-/* Days per month, [leap year][month - 1]. */
-
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
-
 #include "openbn/http/scehttp.h"
 
 extern char g_days_in_month[2][12];
@@ -43,6 +39,7 @@ long long http_make_time(int year, int month, int day, int hour, int min, int se
    with the full weekday name and '-' between the date fields. Returns 0, or
    -1 on error. */
 extern char D_0071A700[];
+
 // src: OPENBN src/http/scehttpdate.c http_parse_date_fmt2
 long long rfc_date2time(const char *str, int len, long long *out) {
     const char *end;
@@ -50,78 +47,101 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     int day, month, year, hour, min, sec, leap;
 
     end = sceHTTPLibSkipToken((char *)str);
-    if ((end - str == 3 ? http_parse_weekday(str) : http_parse_weekday_long(str, end - str)) < 0)
+    if ((end - str == 3 ? http_parse_weekday(str) : http_parse_weekday_long(str, end - str)) < 0) {
         goto bad;
+    }
     len -= end - str;
-    if (len < 26)
+    if (len < 26) {
         goto bad;
+    }
     str = end;
-    if (*str++ != ',')
+    if (*str++ != ',') {
         goto bad;
+    }
     sep1 = *str++;
-    if (sep1 != ' ')
+    if (sep1 != ' ') {
         goto bad;
+    }
     day = http_parse_2digits(str);
-    if (day <= 0)
+    if (day <= 0) {
         goto bad;
+    }
     str += 2;
     if (*str != sep1 && *str != '-') {
-bad: /* match: the shared failure sits here */
+    bad: /* match: the shared failure sits here */
         return -1;
     }
     sep2 = *str++;
     month = http_parse_month(str);
-    if (month <= 0)
+    if (month <= 0) {
         goto bad;
-    if (month >= 13)
+    }
+    if (month >= 13) {
         goto bad;
+    }
     str += 3;
-    if (*str++ != sep2)
+    if (*str++ != sep2) {
         goto bad;
+    }
     year = http_parse_4digits(str);
-    if (year < 1970)
+    if (year < 1970) {
         goto bad;
+    }
     str += 4;
-    if (*str++ != ' ')
+    if (*str++ != ' ') {
         goto bad;
+    }
     hour = http_parse_2digits(str);
-    if (hour < 0)
+    if (hour < 0) {
         goto bad;
-    if (hour >= 24)
+    }
+    if (hour >= 24) {
         goto bad;
+    }
     str += 2;
     sep2 = *str++;
-    if (sep2 != ':')
+    if (sep2 != ':') {
         goto bad;
+    }
     min = http_parse_2digits(str);
-    if (min < 0)
+    if (min < 0) {
         goto bad;
-    if (min >= 60)
+    }
+    if (min >= 60) {
         goto bad;
+    }
     str += 2;
-    if (*str++ != sep2)
+    if (*str++ != sep2) {
         goto bad;
+    }
     sec = http_parse_2digits(str);
-    if (sec < 0)
+    if (sec < 0) {
         goto bad;
-    if (sec >= 60)
+    }
+    if (sec >= 60) {
         goto bad;
-    if (sceHTTPLibStrsub(str + 2, D_0071A700 /* " GMT" */) != 0)
+    }
+    if (sceHTTPLibStrsub(str + 2, D_0071A700 /* " GMT" */) != 0) {
         goto bad;
-    if (year % 4 != 0)
+    }
+    if (year % 4 != 0) {
         goto notleap;
-    if (year % 100 != 0)
+    }
+    if (year % 100 != 0) {
         goto isleap;
-    if (year % 400 != 0)
+    }
+    if (year % 400 != 0) {
         goto notleap;
+    }
 isleap:
     leap = 1;
     goto gotleap;
 notleap:
     leap = 0;
 gotleap:
-    if (g_days_in_month[leap][month - 1] < day)
+    if (g_days_in_month[leap][month - 1] < day) {
         goto bad;
+    }
     *out = http_make_time(year, month, day, hour, min, sec);
     return 0;
 }
@@ -135,67 +155,88 @@ long long asctime_date2time(const char *str, int len, long long *out) {
     int day, month, year, hour, min, sec, leap;
 
     end = sceHTTPLibSkipToken((char *)str);
-    if ((end - str == 3 ? http_parse_weekday(str) : http_parse_weekday_long(str, end - str)) < 0)
+    if ((end - str == 3 ? http_parse_weekday(str) : http_parse_weekday_long(str, end - str)) < 0) {
         goto bad;
+    }
     len -= end - str;
-    if (len < 21)
+    if (len < 21) {
         return -1;
+    }
     str = end;
     sep = *str++;
-    if (sep != ' ')
+    if (sep != ' ') {
         goto bad;
+    }
     month = http_parse_month(str);
-    if (month <= 0)
+    if (month <= 0) {
         goto bad;
-    if (month >= 13)
+    }
+    if (month >= 13) {
         goto bad;
+    }
     str += 3;
     c = *str++;
-    if (c != sep)
+    if (c != sep) {
         goto bad;
+    }
     sep = c;
     day = http_parse_2digits(str);
-    if (day <= 0)
+    if (day <= 0) {
         goto bad;
+    }
     str += 2;
     c = *str++;
-    if (c != sep)
+    if (c != sep) {
         goto bad;
+    }
     sep = c;
     year = http_parse_4digits(str);
-    if (year < 1970)
+    if (year < 1970) {
         goto bad;
+    }
     str += 4;
-    if (*str++ != sep)
+    if (*str++ != sep) {
         goto bad;
+    }
     hour = http_parse_2digits(str);
-    if (hour < 0)
+    if (hour < 0) {
         goto bad;
-    if (hour >= 24)
+    }
+    if (hour >= 24) {
         goto bad;
+    }
     str += 2;
     sep = *str++;
-    if (sep != ':')
+    if (sep != ':') {
         goto bad;
+    }
     min = http_parse_2digits(str);
-    if (min < 0)
+    if (min < 0) {
         goto bad;
-    if (min >= 60)
+    }
+    if (min >= 60) {
         goto bad;
+    }
     str += 2;
-    if (*str++ != sep)
+    if (*str++ != sep) {
         goto bad;
+    }
     sec = http_parse_2digits(str);
-    if (sec < 0)
+    if (sec < 0) {
         goto bad;
-    if (sec >= 60)
+    }
+    if (sec >= 60) {
         goto bad;
-    if (year % 4 != 0)
+    }
+    if (year % 4 != 0) {
         goto notleap;
-    if (year % 100 != 0)
+    }
+    if (year % 100 != 0) {
         goto isleap;
-    if (year % 400 != 0)
+    }
+    if (year % 400 != 0) {
         goto notleap;
+    }
 isleap:
     leap = 1;
     goto gotleap;
@@ -203,7 +244,7 @@ notleap:
     leap = 0;
 gotleap:
     if (g_days_in_month[leap][month - 1] < day) {
-bad: /* match: the shared failure sits here */
+    bad: /* match: the shared failure sits here */
         return -1;
     }
     *out = http_make_time(year, month, day, hour, min, sec);
@@ -213,6 +254,7 @@ bad: /* match: the shared failure sits here */
 /* Formats t (seconds since the epoch, UTC) as an RFC 1123 date in a new
    32-byte buffer. */
 extern char D_0071A708[];
+
 // src: OPENBN src/http/scehttpdate.c sceHTTPLibTimeToDate
 char *sceHTTPLibTimeToDate(long long when) {
     unsigned int t; /* match: the time is split up as 32-bit */
@@ -221,8 +263,9 @@ char *sceHTTPLibTimeToDate(long long when) {
     int wday, years, yday, mon, leap;
 
     buf = xmalloc(32);
-    if (buf == 0)
+    if (buf == 0) {
         return 0;
+    }
 
     t = (int)when;
     sec = t % 60;
@@ -233,8 +276,9 @@ char *sceHTTPLibTimeToDate(long long when) {
     t /= 24;
     wday = (t + 4) % 7;
     years = t / 365;
-    if (years * 365 + (years + 1) / 4 > t)
+    if (years * 365 + (years + 1) / 4 > t) {
         years--;
+    }
     yday = t - (years * 365 + (years + 1) / 4);
 
     leap = years % 4 == 2;
@@ -243,15 +287,16 @@ char *sceHTTPLibTimeToDate(long long when) {
     if (yday >= 0) {
         do {
             mon++;
-            if (mon >= 12)
+            if (mon >= 12) {
                 break;
+            }
             yday -= g_days_in_month[leap][mon];
         } while (yday >= 0);
     }
 
     yday += g_days_in_month[leap][mon] + 1;
-    sprintf(buf, D_0071A708 /* "%s, %02d %s %4d %02d:%02d:%02d GMT" */, g_wdayName[wday], yday, g_monthName[mon], years + 1970,
-        hour, min, sec);
+    sprintf(buf, D_0071A708 /* "%s, %02d %s %4d %02d:%02d:%02d GMT" */, g_wdayName[wday], yday, g_monthName[mon],
+            years + 1970, hour, min, sec);
     buf[29] = 0;
     return buf;
 }

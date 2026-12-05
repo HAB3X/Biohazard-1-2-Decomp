@@ -1,36 +1,31 @@
-// cc: ee-gcc2.9-991111 -O2 -G0
-/* Sony's HTTP library (libhttp, as linked into NETHTTP.BIN): small functions. Names from the game's symbol
-   lists (MH1's symbols); the layouts below are only what these functions read. */
+// cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* NETHTTP.BIN: Sony's HTTP library (libhttp): cleaning up a response, a client's last errors, and releasing the
+   library's alarm and semaphore. The names are the game's symbol lists' (Monster Hunter's symbols). */
+#include "openbn/http/scehttp.h"
 
-int cleanup_response(void *client, int a);
+int cleanup_response(struct sceHTTPClient *conn, int keep);
 int ReleaseTimerAlarm(int id);
 int DeleteSema(int sema);
 void lock_terminate(void);
-extern int date_timer;
-extern int memlock;
+extern int date_timer; /* the alarm sceHTTPLibGetTime sets, -1 without one */
+extern int memlock;    /* the semaphore of libhttp's allocator, -1 without one */
 
-typedef struct {
-    unsigned char unk0[0x24];
-    int socket_error;           /* 0x24 */
-    int resolve_error;          /* 0x28 */
-} sceHTTPConn;
-
-int sceHTTPCleanUpResponse(void *client) {
-    return cleanup_response(client, 1);
+int sceHTTPCleanUpResponse(struct sceHTTPClient *conn) {
+    return cleanup_response(conn, 1);
 }
 
-int sceHTTPGetSocketError(sceHTTPConn *c) {
-    if (c == 0) {
+int sceHTTPGetSocketError(struct sceHTTPClient *conn) {
+    if (conn == 0) {
         return -1;
     }
-    return c->socket_error;
+    return conn->socket_error;
 }
 
-int sceHTTPGetResolveError(sceHTTPConn *c) {
-    if (c == 0) {
+int sceHTTPGetResolveError(struct sceHTTPClient *conn) {
+    if (conn == 0) {
         return -1;
     }
-    return c->resolve_error;
+    return conn->resolve_error;
 }
 
 void sceHTTPLibReleaseDateTimer(void) {

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bn_mulw.c). */
+
 /* crypto/bn/bn_mulw.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,25 +58,20 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* match: the library builds without a double-word type */
-/* Outbreak's name for bn_div64 */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/bn/bn.h"
-
 #undef BN_LLONG
 #include "nethttp/sslc-2.1.0/crypto/bn/bn_lcl.h"
-
-#define bn_div64 bn_div_words
-
 #ifdef BN_LLONG
 
+/* match: the library builds without a double-word type */
+/* Outbreak's name for bn_div64 */
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_mulw.c bn_mul_add_words
 BN_ULONG bn_mul_add_words(rp,ap,num,w)
 BN_ULONG *rp,*ap;
 int num;
-BN_ULONG w; {
+BN_ULONG w;  {
     BN_ULONG c1=0;
 
     for (;;)
@@ -99,7 +95,7 @@ BN_ULONG w; {
 BN_ULONG bn_mul_words(rp,ap,num,w)
 BN_ULONG *rp,*ap;
 int num;
-BN_ULONG w; {
+BN_ULONG w;  {
     BN_ULONG c1=0;
 
     for (;;)
@@ -121,7 +117,7 @@ BN_ULONG w; {
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_mulw.c bn_sqr_words
 void bn_sqr_words(r,a,n)
 BN_ULONG *r,*a;
-int n; {
+int n;  {
     for (;;)
         {
         BN_ULLONG t;
@@ -153,7 +149,7 @@ int n; {
 BN_ULONG bn_mul_add_words(rp,ap,num,w)
 BN_ULONG *rp,*ap;
 int num;
-BN_ULONG w; {
+BN_ULONG w;  {
     BN_ULONG c=0;
     BN_ULONG bl,bh;
 
@@ -181,7 +177,7 @@ BN_ULONG w; {
 BN_ULONG bn_mul_words(rp,ap,num,w)
 BN_ULONG *rp,*ap;
 int num;
-BN_ULONG w; {
+BN_ULONG w;  {
     BN_ULONG carry=0;
     BN_ULONG bl,bh;
 
@@ -208,7 +204,7 @@ BN_ULONG w; {
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_mulw.c bn_sqr_words
 void bn_sqr_words(r,a,n)
 BN_ULONG *r,*a;
-int n; {
+int n;  {
     if (n <= 0) return;
     for (;;)
         {
@@ -230,9 +226,6 @@ int n; {
     }
 
 #endif
-
 #if defined(BN_LLONG) && defined(BN_DIV2W)
-
 #else
-
 #endif

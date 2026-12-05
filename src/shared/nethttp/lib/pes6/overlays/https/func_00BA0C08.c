@@ -1,15 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_001C48E8 memset
-#define func_00BB1E68 EVP_DigestInit
-#define func_00BB1F50 EVP_DigestUpdate
-#define func_00BB3380 ERR_put_error
-#define func_00BB4858 EVP_MD_CTX_new
-#define func_00BB48D0 EVP_MD_CTX_free
-#define func_00BB4C10 EVP_OBJ_get_digestbyobj
-#define func_00BBAA30 EVP_VerifyFinal
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_verify; code derived from SSLeay / OpenSSL. */
+
 /* PAL ASN1_verify, adapted from SSLeay 0.9.1b, crypto/asn1/a_verify.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,14 +60,23 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_001C48E8 memset
+#define func_00BB1E68 EVP_DigestInit
+#define func_00BB3380 ERR_put_error
+#define func_00BB4858 EVP_MD_CTX_new
+#define func_00BB48D0 EVP_MD_CTX_free
+#define func_00BB4C10 EVP_OBJ_get_digestbyobj
+#define func_00BC0A38 R_malloc
+#define func_00BC0A88 R_free
 #include "pes6/https/algorithm_lookup.h"
 #include "pes6/https/hmac_state.h"
 
-extern int func_00BBAA30(RcomEvpDigest *ctx, unsigned char *signature, unsigned int size, EVP_PKEY *key);
+extern int EVP_VerifyFinal(RcomEvpDigest *ctx, unsigned char *signature, unsigned int size, EVP_PKEY *key);
 
 // src: PES6 src/overlays/https/func_00BA0C08.c func_00BA0C08
-int ASN1_verify(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, ASN1_STRING *signature,
-                  char *data, EVP_PKEY *key) {
+int ASN1_verify(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, ASN1_STRING *signature, char *data,
+                EVP_PKEY *key) {
     RcomEvpDigest *ctx = 0;
     const EVP_MD *method;
     unsigned char *cursor, *encoded = 0;
@@ -88,8 +88,9 @@ int ASN1_verify(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, 
         goto done;
     }
     ctx = func_00BB4858();
-    if (!ctx)
+    if (!ctx) {
         goto done;
+    }
     length = encode(data, 0);
     encoded = func_00BC0A38(length);
     if (!encoded) {
@@ -98,11 +99,12 @@ int ASN1_verify(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, 
     }
     cursor = encoded;
     encode(data, &cursor);
-    if (!func_00BB1E68(ctx, method))
+    if (!func_00BB1E68(ctx, method)) {
         goto done;
-    func_00BB1F50(ctx, encoded, length);
+    }
+    EVP_DigestUpdate(ctx, encoded, length);
     func_001C48E8(encoded, 0, length);
-    if (func_00BBAA30(ctx, signature->data, signature->length, key) <= 0) {
+    if (EVP_VerifyFinal(ctx, signature->data, signature->length, key) <= 0) {
         func_00BB3380(13, 121, 0x806, 0, 0);
         ret = 0;
         goto done;
@@ -110,9 +112,11 @@ int ASN1_verify(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, 
     ret = 1;
 
 done:
-    if (encoded)
+    if (encoded) {
         func_00BC0A88(encoded);
-    if (ctx)
+    }
+    if (ctx) {
         func_00BB48D0(ctx);
+    }
     return ret;
 }

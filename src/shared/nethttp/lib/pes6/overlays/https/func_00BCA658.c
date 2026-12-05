@@ -1,29 +1,29 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCA658.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BCA658 ssl3_send_finished
-#define func_00BD4A88 ssl3_do_write
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl3_send_finished.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCA658.c. */
 
 typedef struct SSL SSL;
+
 typedef struct {
     unsigned char reserved00[0xf8];
     void *finish_dgst1, *finish_dgst2;
 } SSL3_STATE;
+
 typedef struct {
     char reserved00[0x14];
     int (*final_finish_mac)(SSL *, void *, void *, unsigned char *, int, unsigned char *);
 } SSL3_ENC_METHOD;
+
 typedef struct {
     char reserved00[0x54];
     SSL3_ENC_METHOD *ssl3_enc;
 } SSL_METHOD;
+
 typedef struct {
     int length;
     char *data;
 } BUF_MEM;
+
 extern struct SSL {
     char reserved00[8];
     SSL_METHOD *method;
@@ -35,10 +35,11 @@ extern struct SSL {
     char reserved48[0xc];
     SSL3_STATE *s3;
 };
-extern int func_00BD4A88(SSL *, int);
+
+extern int ssl3_do_write(SSL *, int);
 
 // src: PES6 src/overlays/https/func_00BCA658.c func_00BCA658
-int func_00BCA658(SSL *s, int a, int b, unsigned char *sender, int slen) {
+int ssl3_send_finished(SSL *s, int a, int b, unsigned char *sender, int slen) {
     unsigned char *p;
     unsigned char *d;
     int i;
@@ -46,10 +47,10 @@ int func_00BCA658(SSL *s, int a, int b, unsigned char *sender, int slen) {
     if (s->state == a) {
         d = (unsigned char *)s->init_buf->data;
         p = &d[4];
-        i = s->method->ssl3_enc->final_finish_mac(s, s->s3->finish_dgst1, s->s3->finish_dgst2,
-                                                  sender, slen, p);
-        if (!i)
+        i = s->method->ssl3_enc->final_finish_mac(s, s->s3->finish_dgst1, s->s3->finish_dgst2, sender, slen, p);
+        if (!i) {
             return -1;
+        }
         p += i;
         l = i;
         *(d++) = 20;
@@ -60,5 +61,5 @@ int func_00BCA658(SSL *s, int a, int b, unsigned char *sender, int slen) {
         s->init_off = 0;
         s->state = b;
     }
-    return func_00BD4A88(s, 22);
+    return ssl3_do_write(s, 22);
 }

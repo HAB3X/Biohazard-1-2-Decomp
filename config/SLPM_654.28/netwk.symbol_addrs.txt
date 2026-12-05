@@ -2654,3 +2654,13 @@ func_00561740 = 0x00561740; // type:func
 func_005619D0 = 0x005619D0; // type:func
 func_00561A20 = 0x00561A20; // type:func
 func_00566050 = 0x00566050; // type:func
+// called here, defined in nethttp
+HttpTaskInitialize = 0x00712860; // type:func
+// called here, defined in nethttp
+HttpTaskPull = 0x00712950; // type:func
+// called here, defined in nethttp
+HttpTaskPullCheck = 0x007129E0; // type:func
+// called here, defined in nethttp
+http_test_proc = 0x00712A60; // type:func
+// called here, defined in nethttp
+http_test_18 = 0x00714C20; // type:func

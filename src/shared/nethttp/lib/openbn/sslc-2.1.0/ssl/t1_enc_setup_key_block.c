@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c). */
+
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,8 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the two HMAC contexts are allocated (HMAC_new/HMAC_free) */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "nethttp/sslc-2.1.0/crypto/hmac/hmac.h"
@@ -68,128 +67,186 @@ int tls1_generate_key_block();
 
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_setup_key_block
 #line 332
+
 int tls1_setup_key_block(s)
-SSL *s; {
-    unsigned char *p1,*p2;
+SSL *s;
+{
+    unsigned char *p1, *p2;
     EVP_CIPHER *c;
     EVP_MD *hash;
-    int num,exp;
+    int num, exp;
 
-    if (s->s3->tmp.key_block_length != 0)
-        return(1);
+    if (s->s3->tmp.key_block_length != 0) {
+        return (1);
+    }
 
-    if (!ssl_cipher_get_evp(s->session->cipher,&c,&hash))
-        {
-        SSLerr(212,SSL_R_CIPHER_OR_HASH_UNAVAILABLE);
-        return(0);
-        }
+    if (!ssl_cipher_get_evp(s->session->cipher, &c, &hash)) {
+        SSLerr(212, SSL_R_CIPHER_OR_HASH_UNAVAILABLE);
+        return (0);
+    }
 
-    s->s3->tmp.new_sym_enc=c;
-    s->s3->tmp.new_hash=hash;
+    s->s3->tmp.new_sym_enc = c;
+    s->s3->tmp.new_hash = hash;
 
-    exp=(s->session->cipher->algorithms & SSL_EXPORT)?1:0;
+    exp = (s->session->cipher->algorithms & SSL_EXPORT) ? 1 : 0;
 
-    num=EVP_CIPHER_key_length(c)+EVP_MD_size(hash)+EVP_CIPHER_iv_length(c);
-    num*=2;
+    num = EVP_CIPHER_key_length(c) + EVP_MD_size(hash) + EVP_CIPHER_iv_length(c);
+    num *= 2;
     num++;
 
     ssl3_cleanup_key_block(s);
 
-    if ((p1=(unsigned char *)Malloc(num)) == NULL)
+    if ((p1 = (unsigned char *)Malloc(num)) == NULL) {
         goto err;
-    if ((p2=(unsigned char *)Malloc(num)) == NULL)
+    }
+    if ((p2 = (unsigned char *)Malloc(num)) == NULL) {
         goto err;
-
-    s->s3->tmp.key_block_length=num;
-    s->s3->tmp.key_block=p1;
-
-#ifdef TLS_DEBUG
-printf("client random\n");
-{ int z; for (z=0; z<SSL3_RANDOM_SIZE; z++) printf("%02X%c",s->s3->client_random[z],((z+1)%16)?' ':'\n'); }
-printf("server random\n");
-{ int z; for (z=0; z<SSL3_RANDOM_SIZE; z++) printf("%02X%c",s->s3->server_random[z],((z+1)%16)?' ':'\n'); }
-printf("pre-master\n");
-{ int z; for (z=0; z<s->session->master_key_length; z++) printf("%02X%c",s->session->master_key[z],((z+1)%16)?' ':'\n'); }
-#endif
-    if (!tls1_generate_key_block(s,p1,p2,num))
-        goto err2;
-    memset(p2,0,num);
-    Free(p2);
-#ifdef TLS_DEBUG
-printf("\nkey block\n");
-{ int z; for (z=0; z<num; z++) printf("%02X%c",p1[z],((z+1)%16)?' ':'\n'); }
-#endif
-
-    return(1);
-err:
-
-    SSLerr(212,ERR_R_MALLOC_FAILURE);
-err2:
-    return(0);
     }
 
+    s->s3->tmp.key_block_length = num;
+    s->s3->tmp.key_block = p1;
+
+#ifdef TLS_DEBUG
+    printf("client random\n");
+    {
+        int z;
+        for (z = 0; z < SSL3_RANDOM_SIZE; z++) {
+            printf("%02X%c", s->s3->client_random[z], ((z + 1) % 16) ? ' ' : '\n');
+        }
+    }
+    printf("server random\n");
+    {
+        int z;
+        for (z = 0; z < SSL3_RANDOM_SIZE; z++) {
+            printf("%02X%c", s->s3->server_random[z], ((z + 1) % 16) ? ' ' : '\n');
+        }
+    }
+    printf("pre-master\n");
+    {
+        int z;
+        for (z = 0; z < s->session->master_key_length; z++) {
+            printf("%02X%c", s->session->master_key[z], ((z + 1) % 16) ? ' ' : '\n');
+        }
+    }
+#endif
+    if (!tls1_generate_key_block(s, p1, p2, num)) {
+        goto err2;
+    }
+    memset(p2, 0, num);
+    Free(p2);
+#ifdef TLS_DEBUG
+    printf("\nkey block\n");
+    {
+        int z;
+        for (z = 0; z < num; z++) {
+            printf("%02X%c", p1[z], ((z + 1) % 16) ? ' ' : '\n');
+        }
+    }
+#endif
+
+    return (1);
+err:
+
+    SSLerr(212, ERR_R_MALLOC_FAILURE);
+err2:
+    return (0);
+}
+
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_mac
-int tls1_mac(ssl,md,send)
+int tls1_mac(ssl, md, send)
 SSL *ssl;
 unsigned char *md;
-int send; {
+int send;
+{
     SSL3_RECORD *rec;
-    unsigned char *mac_sec,*seq;
+    unsigned char *mac_sec, *seq;
     unsigned int md_size;
     int i;
     HMAC_CTX *hash;
     EVP_MD *m;
     unsigned char buf[5];
 
-    if (send)
-        {
-        rec= &(ssl->s3->wrec);
-        mac_sec= &(ssl->s3->write_mac_secret[0]);
-        seq= &(ssl->s3->write_sequence[0]);
-        hash=(HMAC_CTX *)ssl->write_hash;
-        }
-    else
-        {
-        rec= &(ssl->s3->rrec);
-        mac_sec= &(ssl->s3->read_mac_secret[0]);
-        seq= &(ssl->s3->read_sequence[0]);
-        hash=(HMAC_CTX *)ssl->read_hash;
-        }
+    if (send) {
+        rec = &(ssl->s3->wrec);
+        mac_sec = &(ssl->s3->write_mac_secret[0]);
+        seq = &(ssl->s3->write_sequence[0]);
+        hash = (HMAC_CTX *)ssl->write_hash;
+    } else {
+        rec = &(ssl->s3->rrec);
+        mac_sec = &(ssl->s3->read_mac_secret[0]);
+        seq = &(ssl->s3->read_sequence[0]);
+        hash = (HMAC_CTX *)ssl->read_hash;
+    }
 
-    m=HMAC_digest(hash);
-    md_size=EVP_MD_size(m);
+    m = HMAC_digest(hash);
+    md_size = EVP_MD_size(m);
 
-    buf[0]=rec->type;
-    buf[1]=TLS1_VERSION_MAJOR;
-    buf[2]=TLS1_VERSION_MINOR;
-    buf[3]=rec->length>>8;
-    buf[4]=rec->length&0xff;
+    buf[0] = rec->type;
+    buf[1] = TLS1_VERSION_MAJOR;
+    buf[2] = TLS1_VERSION_MINOR;
+    buf[3] = rec->length >> 8;
+    buf[4] = rec->length & 0xff;
 
     /* I should fix this up TLS TLS TLS TLS TLS XXXXXXXX */
-    if (!HMAC_Init(hash,mac_sec,md_size,NULL))
-        return(0);
-    HMAC_Update(hash,seq,8);
-    HMAC_Update(hash,buf,5);
-    HMAC_Update(hash,rec->input,rec->length);
-    if (!HMAC_Final(hash,md,&md_size))
-        return(0);
-
-#ifdef TLS_DEBUG
-printf("sec=");
-{int z; for (z=0; z<md_size; z++) printf("%02X ",mac_sec[z]); printf("\n"); }
-printf("seq=");
-{int z; for (z=0; z<8; z++) printf("%02X ",seq[z]); printf("\n"); }
-printf("buf=");
-{int z; for (z=0; z<5; z++) printf("%02X ",buf[z]); printf("\n"); }
-printf("rec=");
-{int z; for (z=0; z<rec->length; z++) printf("%02X ",buf[z]); printf("\n"); }
-#endif
-
-    for (i=7; i>=0; i--)
-        if (++seq[i]) break;
-
-#ifdef TLS_DEBUG
-{int z; for (z=0; z<md_size; z++) printf("%02X ",md[z]); printf("\n"); }
-#endif
-    return(md_size);
+    if (!HMAC_Init(hash, mac_sec, md_size, NULL)) {
+        return (0);
     }
+    HMAC_Update(hash, seq, 8);
+    HMAC_Update(hash, buf, 5);
+    HMAC_Update(hash, rec->input, rec->length);
+    if (!HMAC_Final(hash, md, &md_size)) {
+        return (0);
+    }
+
+#ifdef TLS_DEBUG
+    printf("sec=");
+    {
+        int z;
+        for (z = 0; z < md_size; z++) {
+            printf("%02X ", mac_sec[z]);
+        }
+        printf("\n");
+    }
+    printf("seq=");
+    {
+        int z;
+        for (z = 0; z < 8; z++) {
+            printf("%02X ", seq[z]);
+        }
+        printf("\n");
+    }
+    printf("buf=");
+    {
+        int z;
+        for (z = 0; z < 5; z++) {
+            printf("%02X ", buf[z]);
+        }
+        printf("\n");
+    }
+    printf("rec=");
+    {
+        int z;
+        for (z = 0; z < rec->length; z++) {
+            printf("%02X ", buf[z]);
+        }
+        printf("\n");
+    }
+#endif
+
+    for (i = 7; i >= 0; i--) {
+        if (++seq[i]) {
+            break;
+        }
+    }
+
+#ifdef TLS_DEBUG
+    {
+        int z;
+        for (z = 0; z < md_size; z++) {
+            printf("%02X ", md[z]);
+        }
+        printf("\n");
+    }
+#endif
+    return (md_size);
+}

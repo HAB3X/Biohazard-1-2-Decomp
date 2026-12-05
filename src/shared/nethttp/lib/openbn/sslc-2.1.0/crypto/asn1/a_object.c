@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_object.c). */
+
 /* crypto/asn1/a_object.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,11 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* ASN1err(ASN1_F_ASN1_OBJECT_NEW,ASN1_R_EXPECTING_AN_OBJECT);
- * ASN1err(ASN1_F_D2I_ASN1_OBJECT,ASN1_R_BAD_OBJECT_HEADER);
- * ASN1err(ASN1_F_I2T_ASN1_OBJECT,ASN1_R_BAD_OBJECT_HEADER);
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
@@ -69,79 +65,87 @@
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 
 extern char D_0071B2D8[];
+
 extern char D_0071B2E0[];
+
+/* ASN1err(ASN1_F_ASN1_OBJECT_NEW,ASN1_R_EXPECTING_AN_OBJECT);
+ * ASN1err(ASN1_F_D2I_ASN1_OBJECT,ASN1_R_BAD_OBJECT_HEADER);
+ * ASN1err(ASN1_F_I2T_ASN1_OBJECT,ASN1_R_BAD_OBJECT_HEADER);
+ */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_object.c i2t_ASN1_OBJECT
-int i2t_ASN1_OBJECT(buf,buf_len,a)
+int i2t_ASN1_OBJECT(buf, buf_len, a)
 char *buf;
 int buf_len;
-ASN1_OBJECT *a; {
-    int i,idx=0,n=0,len,nid;
+ASN1_OBJECT *a;
+{
+    int i, idx = 0, n = 0, len, nid;
     unsigned long l;
     unsigned char *p;
     char *s;
     char tbuf[48];
 
-    if (buf_len <= 0) return(0);
-
-    if ((a == NULL) || (a->data == NULL))
-        {
-        buf[0]='\0';
-        return(0);
-        }
-
-    nid=OBJ_obj2nid(a);
-    if (nid == NID_undef)
-        {
-        len=a->length;
-        p=a->data;
-
-        idx=0;
-        l=0;
-        while (idx < a->length)
-            {
-            l|=(p[idx]&0x7f);
-            if (!(p[idx] & 0x80)) break;
-            l<<=7L;
-            idx++;
-            }
-        idx++;
-        i=(int)(l/40);
-        if (i > 2) i=2;
-        l-=(long)(i*40);
-
-        sprintf(tbuf,D_0071B2D8 /* "%d.%ld" */,i,l);
-        i=strlen(tbuf);
-        strncpy(buf,tbuf,buf_len);
-        buf_len-=i;
-        buf+=i;
-        n+=i;
-
-        l=0;
-        for (; idx<len; idx++)
-            {
-            l|=p[idx]&0x7f;
-            if (!(p[idx] & 0x80))
-                {
-                sprintf(tbuf,D_0071B2E0 /* ".%ld" */,l);
-                i=strlen(tbuf);
-                if (buf_len > 0)
-                    strncpy(buf,tbuf,buf_len);
-                buf_len-=i;
-                buf+=i;
-                n+=i;
-                l=0;
-                }
-            l<<=7L;
-            }
-        }
-    else
-        {
-        s=(char *)OBJ_nid2ln(nid);
-        if (s == NULL)
-            s=(char *)OBJ_nid2sn(nid);
-        strncpy(buf,s,buf_len);
-        n=strlen(s);
-        }
-    buf[buf_len-1]='\0';
-    return(n);
+    if (buf_len <= 0) {
+        return (0);
     }
+
+    if ((a == NULL) || (a->data == NULL)) {
+        buf[0] = '\0';
+        return (0);
+    }
+
+    nid = OBJ_obj2nid(a);
+    if (nid == NID_undef) {
+        len = a->length;
+        p = a->data;
+
+        idx = 0;
+        l = 0;
+        while (idx < a->length) {
+            l |= (p[idx] & 0x7f);
+            if (!(p[idx] & 0x80)) {
+                break;
+            }
+            l <<= 7L;
+            idx++;
+        }
+        idx++;
+        i = (int)(l / 40);
+        if (i > 2) {
+            i = 2;
+        }
+        l -= (long)(i * 40);
+
+        sprintf(tbuf, D_0071B2D8 /* "%d.%ld" */, i, l);
+        i = strlen(tbuf);
+        strncpy(buf, tbuf, buf_len);
+        buf_len -= i;
+        buf += i;
+        n += i;
+
+        l = 0;
+        for (; idx < len; idx++) {
+            l |= p[idx] & 0x7f;
+            if (!(p[idx] & 0x80)) {
+                sprintf(tbuf, D_0071B2E0 /* ".%ld" */, l);
+                i = strlen(tbuf);
+                if (buf_len > 0) {
+                    strncpy(buf, tbuf, buf_len);
+                }
+                buf_len -= i;
+                buf += i;
+                n += i;
+                l = 0;
+            }
+            l <<= 7L;
+        }
+    } else {
+        s = (char *)OBJ_nid2ln(nid);
+        if (s == NULL) {
+            s = (char *)OBJ_nid2sn(nid);
+        }
+        strncpy(buf, s, buf_len);
+        n = strlen(s);
+    }
+    buf[buf_len - 1] = '\0';
+    return (n);
+}

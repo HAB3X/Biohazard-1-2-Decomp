@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c). */
+
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,47 +58,25 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define SSL3_NUM_CIPHERS    (sizeof(ssl3_ciphers)/sizeof(SSL_CIPHER))
-
 #ifndef NOPROTO
-long ssl3_default_timeout(void );
-void ssl3_cleanup_tmp(SSL *s);
-int ssl3_set_tmp_dh(DH **pp, DH *dh);
-int ssl3_set_tmp_rsa(RSA **pp, RSA *rsa);
 #else
-long ssl3_default_timeout();
-void ssl3_cleanup_tmp();
-int ssl3_set_tmp_dh();
-int ssl3_set_tmp_rsa();
 #endif
-
-extern SSL_CIPHER ssl3_ciphers[35];
-
-long ssl3_default_timeout();
-
 #line 467 /* the line number is part of the binary */
-
-void ssl3_cleanup_tmp();
-
 #line 683 /* the line number is part of the binary */
-int ssl3_set_tmp_dh();
-
-int ssl3_set_tmp_rsa();
-
 #line 729 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_write
 #line 999
-int ssl3_write(s,buf,len)
+
+int ssl3_write(s, buf, len)
 SSL *s;
 char *buf;
-int len; {
-    int ret,n;
+int len;
+{
+    int ret, n;
 
 #if 0
     if (s->shutdown & SSL_SEND_SHUTDOWN)
@@ -107,49 +86,49 @@ int len; {
         }
 #endif
     clear_sys_error();
-    if (s->s3->renegotiate) ssl3_renegotiate_check(s);
+    if (s->s3->renegotiate) {
+        ssl3_renegotiate_check(s);
+    }
 
     /* This is an experimental flag that sends the
      * last handshake message in the same packet as the first
      * use data - used to see if it helps the TCP protocol during
      * session-id reuse */
     /* The second test is because the buffer may have been removed */
-    if ((s->s3->flags & SSL3_FLAGS_POP_BUFFER) && (s->wbio == s->bbio))
-        {
+    if ((s->s3->flags & SSL3_FLAGS_POP_BUFFER) && (s->wbio == s->bbio)) {
         /* First time through, we write into the buffer */
-        if (s->s3->delay_buf_pop_ret == 0)
-            {
-            ret=ssl3_write_bytes(s,SSL3_RT_APPLICATION_DATA,
-                (char *)buf,len);
-            if (ret <= 0) return(ret);
-
-            s->s3->delay_buf_pop_ret=ret;
+        if (s->s3->delay_buf_pop_ret == 0) {
+            ret = ssl3_write_bytes(s, SSL3_RT_APPLICATION_DATA, (char *)buf, len);
+            if (ret <= 0) {
+                return (ret);
             }
-flush:
-        s->rwstate=SSL_WRITING;
-        n=BIO_flush(s->wbio);
-        if (n <= 0) return(n);
-        s->rwstate=SSL_NOTHING;
+
+            s->s3->delay_buf_pop_ret = ret;
+        }
+    flush:
+        s->rwstate = SSL_WRITING;
+        n = BIO_flush(s->wbio);
+        if (n <= 0) {
+            return (n);
+        }
+        s->rwstate = SSL_NOTHING;
 
         /* We have flushed the buffer, so remove it */
         ssl_free_wbio_buffer(s);
-        s->s3->flags&= ~SSL3_FLAGS_POP_BUFFER;
+        s->s3->flags &= ~SSL3_FLAGS_POP_BUFFER;
 
-        ret=s->s3->delay_buf_pop_ret;
-        s->s3->delay_buf_pop_ret=0;
+        ret = s->s3->delay_buf_pop_ret;
+        s->s3->delay_buf_pop_ret = 0;
+    } else {
+        ret = ssl3_write_bytes(s, SSL3_RT_APPLICATION_DATA, (char *)buf, len);
+        if (ret <= 0) {
+            return (ret);
         }
-    else
-        {
-        ret=ssl3_write_bytes(s,SSL3_RT_APPLICATION_DATA,
-            (char *)buf,len);
-        if (ret <= 0) return(ret);
-        if ((s->s3->flags & SSL3_FLAGS_POP_BUFFER) &&
-            (s->wbio == s->bbio))
-            {
-            s->s3->delay_buf_pop_ret=ret;
+        if ((s->s3->flags & SSL3_FLAGS_POP_BUFFER) && (s->wbio == s->bbio)) {
+            s->s3->delay_buf_pop_ret = ret;
             goto flush;
-            }
         }
-
-    return(ret);
     }
+
+    return (ret);
+}

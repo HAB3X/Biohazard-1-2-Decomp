@@ -1,10 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00B9F628 ASN1_STRING_type_new
-#define func_00BB3380 ERR_put_error
-#define func_00BC0A38 R_malloc
-#define func_00BE0218 X509_ALGOR_new
-#define func_00BE0B08 X509_CINF_new
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_new; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL_0_9_2b, crypto/asn1/x_x509.c (X509_new). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -62,11 +58,12 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/err.h"
+#include "nethttp/sslc/mem.h"
 #include "pes6/types.h"
+
 typedef unsigned int size_t;
-extern void *func_00BC0A38(size_t __size);
-extern void func_00BB3380(int lib, int func, int reason, char *file, int line);
+
 typedef struct asn1_ctx_st {
     unsigned char *p;
     int eos;
@@ -80,10 +77,15 @@ typedef struct asn1_ctx_st {
     unsigned char **pp;
     int line;
 } ASN1_CTX;
+
 typedef struct asn1_string_st ASN1_STRING;
-extern ASN1_STRING *func_00B9F628(int type);
+
+extern ASN1_STRING *ASN1_STRING_type_new(int type);
+
 typedef struct X509_cinf_st X509_CINF;
+
 typedef struct X509_algor_st X509_ALGOR;
+
 typedef struct {
     u32 field00;
     X509_CINF *certInfo;
@@ -92,29 +94,34 @@ typedef struct {
     int valid, references;
     char *name;
 } PalCertificate;
-extern X509_CINF *func_00BE0B08(void);
-extern X509_ALGOR *func_00BE0218(void);
+
+extern X509_CINF *X509_CINF_new(void);
+
+extern X509_ALGOR *X509_ALGOR_new(void);
 
 // src: PES6 src/overlays/https/func_00BE31C8.c func_00BE31C8
 PalCertificate *X509_new(void) {
     PalCertificate *cert;
     ASN1_CTX context;
 
-    cert = func_00BC0A38(sizeof(*cert));
+    cert = R_malloc(sizeof(*cert));
     if (!cert) {
         context.line = 82;
-        func_00BB3380(13, 213, 33, 0, 0);
+        ERR_put_error(13, 213, 33, 0, 0);
         return 0;
     }
     cert->references = 1;
     cert->field00 = 0;
     cert->valid = 0;
     cert->name = 0;
-    if (!(cert->certInfo = func_00BE0B08()))
+    if (!(cert->certInfo = X509_CINF_new())) {
         return 0;
-    if (!(cert->sigAlg = func_00BE0218()))
+    }
+    if (!(cert->sigAlg = X509_ALGOR_new())) {
         return 0;
-    if (!(cert->signature = func_00B9F628(3)))
+    }
+    if (!(cert->signature = ASN1_STRING_type_new(3))) {
         return 0;
+    }
     return cert;
 }

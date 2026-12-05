@@ -1,13 +1,13 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_me_word.c). */
-/*
- * BN_ME_METH_word: the Montgomery method on words and its context functions.
- */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_me_word.c). BN_ME_METH_word: the Montgomery method
+   on words and its context functions. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/bn/bn.h"
 #include "openbn/rcom-1.1.0/bn_me.h"
+
 void bn_zexpand(BIGNUM *a, int words);
+
 #include "openbn/rcom-1.1.0/r_com.h"
 #include <string.h>
 
@@ -17,9 +17,8 @@ void bn_zexpand(BIGNUM *a, int words);
  * back through nwords. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_word.c bn_mont_ctx_set_word
 #line 65
-int bn_mont_ctx_set_word(BN_ME_WORD *ctxArg, BIGNUM *mod, int mode, int flags,
-    BN_CTX *bnctx)
-{
+
+int bn_mont_ctx_set_word(BN_ME_WORD *ctxArg, BIGNUM *mod, int mode, int flags, BN_CTX *bnctx) {
     int r;
     BN_MONT_CTX *mont;
     int nwords;
@@ -40,14 +39,17 @@ int bn_mont_ctx_set_word(BN_ME_WORD *ctxArg, BIGNUM *mod, int mode, int flags,
         return r == 0;
     } else if (mode == 3) {
         i = BN_gen_exp_bits(mod, &prog, flags, bnctx);
-        if (i < 2)
+        if (i < 2) {
             return 1;
+        }
 
-        if (ctxArg->prog != 0)
+        if (ctxArg->prog != 0) {
             R_free(ctxArg->prog);
+        }
 
-        if ((ctxArg->prog = R_malloc(i)) == 0)
+        if ((ctxArg->prog = R_malloc(i)) == 0) {
             return 1;
+        }
 
         memcpy(ctxArg->prog, prog, i);
 

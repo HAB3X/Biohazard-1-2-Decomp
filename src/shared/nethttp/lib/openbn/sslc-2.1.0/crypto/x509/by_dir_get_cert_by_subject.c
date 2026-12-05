@@ -1,18 +1,19 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (by_dir.c). */
-#define stat stat_glue
+
 /* crypto/x509/by_dir.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  * See crypto/README for full SSLeay licensing terms.
  */
 
+/* the donor headers' and sources' names for these */
+#define stat stat_glue
 #include <stdio.h>
 #include <time.h>
 #include <errno.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
@@ -26,33 +27,26 @@ typedef struct lookup_dir_st
     int num_dirs_alloced;
     } BY_DIR;
 
-int new_dir();
-void free_dir();
-int dir_ctrl();
-int add_cert_dir();
 int get_cert_by_subject();
 
-int dir_ctrl();
-
-int new_dir();
-
-void free_dir();
-
-int add_cert_dir();
-
 extern char D_0071BC88[];
+
 extern char D_0071BC90[];
+
 extern char D_0071BCA0[];
+
 /* match: the original's __FILE__ string stays in the game's data. */
 #undef __FILE__
 #define __FILE__ D_0071BCA0
+
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/by_dir.c get_cert_by_subject
 #line 188
+
 int get_cert_by_subject(xl,type,name,ret)
 X509_LOOKUP *xl;
 int type;
 X509_NAME *name;
-X509_OBJECT *ret; {
+X509_OBJECT *ret;  {
     BY_DIR *ctx;
     union   {
         struct  {

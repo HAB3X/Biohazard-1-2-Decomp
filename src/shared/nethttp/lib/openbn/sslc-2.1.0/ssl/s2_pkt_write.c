@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_pkt.c). */
+
 /* ssl/s2_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,118 +58,98 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_PEER_ERROR_NO_CIPHER);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_PEER_ERROR_NO_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_PEER_ERROR_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_PEER_ERROR_UNSUPPORTED_CERTIFICATE_TYPE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_UNKNOWN_REMOTE_ERROR_TYPE);
- */
-
 #include <stdio.h>
 #include <errno.h>
-#define USE_SOCKETS
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
 #ifndef NOPROTO
-int read_n(SSL *s,unsigned int n,unsigned int max,unsigned int extend);
+
 int do_ssl_write(SSL *s, char *buf, unsigned int len);
-int write_pending(SSL *s, char *buf, unsigned int len);
-int ssl_mt_error(int n);
+
 #else
-int read_n();
+
 int do_ssl_write();
-int write_pending();
-int ssl_mt_error();
+
 #endif
-
 #line 234 /* the line number is part of the binary */
-int read_n();
-
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c ssl2_write
 #line 338
+
 int ssl2_write(s, buf, len)
 SSL *s;
 char *buf;
 int len;
 {
-    unsigned int n,tot;
+    unsigned int n, tot;
     int i;
-    void (*cb)()=NULL;
-    void *cbarg=NULL;
+    void (*cb)() = NULL;
+    void *cbarg = NULL;
 
-    if (SSL_state(s) & SSL_ST_INIT)
-        {
-        if (!s->in_handshake)
-            {
-            if (s->handshake_func == NULL)
-                {
+    if (SSL_state(s) & SSL_ST_INIT) {
+        if (!s->in_handshake) {
+            if (s->handshake_func == NULL) {
 #line 352 /* the line number is part of the binary */
-                SSLerr(127,1101);
-                return(-1);
-                }
-            i=s->handshake_func(s);
-            if (i < 0) return(i);
-            if (i == 0)
-                {
-                SSLerr(127,229);
-                return(-1);
-                }
+                SSLerr(127, 1101);
+                return (-1);
+            }
+            i = s->handshake_func(s);
+            if (i < 0) {
+                return (i);
+            }
+            if (i == 0) {
+                SSLerr(127, 229);
+                return (-1);
             }
         }
-
-    if (s->error)
-        {
-        ssl2_write_error(s);
-        if (s->error)
-            return(-1);
-        }
-
-    clear_sys_error();
-    s->rwstate=SSL_NOTHING;
-    if (len <= 0) return(len);
-
-    tot=s->s2->wnum;
-    s->s2->wnum=0;
-
-    n=(len-tot);
-for (;;) /* match: a loop, which the compiler aligns */
-        {
-        i=do_ssl_write(s,&(buf[tot]),n);
-        if (!s->in_handshake)
-            {
-            if (s->app_data_cb != NULL)
-                {
-                cb=s->app_data_cb;
-                cbarg=s->app_data_cb_arg;
-                }
-            else if (s->ctx->ctx_app_data_cb != NULL)
-                {
-                cb=s->ctx->ctx_app_data_cb;
-                cbarg=s->ctx->ctx_app_data_cb_arg;
-                }
-            if (cb != NULL)
-                cb(s,8,cbarg);
-            }
-        if (i <= 0)
-            {
-            s->s2->wnum=tot;
-            return(i);
-            }
-        if (i == (int)n) return(tot+i);
-
-        n-=i;
-        tot+=i;
-        }
-
     }
 
+    if (s->error) {
+        ssl2_write_error(s);
+        if (s->error) {
+            return (-1);
+        }
+    }
+
+    clear_sys_error();
+    s->rwstate = SSL_NOTHING;
+    if (len <= 0) {
+        return (len);
+    }
+
+    tot = s->s2->wnum;
+    s->s2->wnum = 0;
+
+    n = (len - tot);
+    for (;;) /* match: a loop, which the compiler aligns */
+    {
+        i = do_ssl_write(s, &(buf[tot]), n);
+        if (!s->in_handshake) {
+            if (s->app_data_cb != NULL) {
+                cb = s->app_data_cb;
+                cbarg = s->app_data_cb_arg;
+            } else if (s->ctx->ctx_app_data_cb != NULL) {
+                cb = s->ctx->ctx_app_data_cb;
+                cbarg = s->ctx->ctx_app_data_cb_arg;
+            }
+            if (cb != NULL) {
+                cb(s, 8, cbarg);
+            }
+        }
+        if (i <= 0) {
+            s->s2->wnum = tot;
+            return (i);
+        }
+        if (i == (int)n) {
+            return (tot + i);
+        }
+
+        n -= i;
+        tot += i;
+    }
+}
+
 #line 410 /* the line number is part of the binary */
-int write_pending();
 
 int do_ssl_write();
 
 #line 589 /* the line number is part of the binary */
-
-
-int ssl_mt_error();

@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: crypto_sslc_random_seed. */
+
+/* the donor headers' and sources' names for these */
 #define func_00BC0E30 R_rand_seed
 #define func_00BC1088 R_rand_get_default
 #include "pes6/https/byte_source.h"

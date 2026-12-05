@@ -3,6 +3,7 @@
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 ObjAttach_FreeUnkept  # try.py: 87 of 94 instructions differ (67 here)
 Prim_DrawSprite  # try.py: 18 of 55 instructions differ (57 here)
+func_00540820  # try.py: 92 of 77 instructions differ (102 here)
 func_00542890  # try.py: 54 of 81 instructions differ (69 here)
 func_00542BF0  # try.py: 44 of 54 instructions differ (45 here)
 func_00543F30  # try.py: 122 of 125 instructions differ (5 here)
@@ -16,7 +17,13 @@ func_00553470  # try.py: 109 of 131 instructions differ (103 here)
 func_0056E600  # try.py: 60 of 76 instructions differ (75 here)
 func_00599AE0  # try.py: 55 of 48 instructions differ (57 here)
 func_005A9570  # try.py: 49 of 76 instructions differ (72 here)
+func_005AE130  # try.py: 79 of 152 instructions differ (116 here)
+func_005AE300  # try.py: 75 of 18 instructions differ (84 here)
 func_005B16C0  # try.py: 107 of 107 instructions differ (68 here)
+func_005B2040  # try.py: 176 of 221 instructions differ (205 here)
+func_005B4D60  # try.py: 51 of 83 instructions differ
+func_005BC860  # link: undefined reference to `D_008B90A4'
+func_005BD590  # try.py: 72 of 86 instructions differ (97 here)
 func_005BF880  # try.py: 15 of 17 instructions differ (21 here)
 func_005BF8E0  # try.py: 181 of 187 instructions differ (47 here)
 func_005CB870  # try.py: 160 of 185 instructions differ (132 here)

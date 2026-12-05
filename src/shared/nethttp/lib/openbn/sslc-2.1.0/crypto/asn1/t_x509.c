@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (t_x509.c). */
+
 /* crypto/asn1/t_x509.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,11 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C 2.1.0 build: of this file only ASN1_UTCTIME_print is compiled.
- * X509_print_fp, X509_print, ASN1_STRING_print and X509_NAME_print are not
- * in the binary, and neither are their literals: in .rodata the months of
- * ASN1_UTCTIME_print follow the __FILE__ of x_exten.c directly. */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
@@ -76,64 +72,81 @@
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
 
 /* a static of ASN1_UTCTIME_print in the donor; it stays in the game's data */
-extern char * D_00719A80[12];
+extern char *D_00719A80[12];
 
 extern char D_0071F830[];
+
 extern char D_0071F850[];
+
 extern char D_0071F860[];
+
+/* SSL-C 2.1.0 build: of this file only ASN1_UTCTIME_print is compiled.
+ * X509_print_fp, X509_print, ASN1_STRING_print and X509_NAME_print are not
+ * in the binary, and neither are their literals: in .rodata the months of
+ * ASN1_UTCTIME_print follow the __FILE__ of x_exten.c directly. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/t_x509.c ASN1_UTCTIME_print
-int ASN1_UTCTIME_print(bp,tm)
+int ASN1_UTCTIME_print(bp, tm)
 BIO *bp;
-ASN1_UTCTIME *tm; {
+ASN1_UTCTIME *tm;
+{
     char *v;
-    char tzchar=0;
+    char tzchar = 0;
 
-    int isgmt=0;
+    int isgmt = 0;
     int i;
-    int y=0,M=0,d=0,h=0,m=0,s=-1;
-    int tzh=0,tzm=0;
-    int tzstart=12;
+    int y = 0, M = 0, d = 0, h = 0, m = 0, s = -1;
+    int tzh = 0, tzm = 0;
+    int tzstart = 12;
 
-    i=tm->length;
-    v=(char *)tm->data;
+    i = tm->length;
+    v = (char *)tm->data;
 
-    if (i < 10) goto err;
-    if (v[i-1] == 'Z') isgmt=1;
-    for (i=0; i<10; i++)
-        if ((v[i] > '9') || (v[i] < '0')) goto err;
-    y= (v[0]-'0')*10+(v[1]-'0');
-    if (y < 50) y+=100;
-    M= (v[2]-'0')*10+(v[3]-'0');
-    if ((M > 12) || (M < 1)) goto err;
-    d= (v[4]-'0')*10+(v[5]-'0');
-    h= (v[6]-'0')*10+(v[7]-'0');
-    m=  (v[8]-'0')*10+(v[9]-'0');
-    if (	(v[10] >= '0') && (v[10] <= '9') &&
-        (v[11] >= '0') && (v[11] <= '9'))
-        s=  (v[10]-'0')*10+(v[11]-'0');
-
-    if (!isgmt)
-        {
-        if (s == -1)
-            {
-            tzstart=10;
-            s=0;
-            }
-        tzchar=v[tzstart++];
-        tzh=(v[tzstart]-'0')*10+(v[tzstart+1]-'0');
-        tzm=(v[tzstart+2]-'0')*10+(v[tzstart+3]-'0');
-        }
-
-    if (BIO_printf(bp,D_0071F830 /* "%s %2d %02d:%02d:%02d %d GMT" */,
-        D_00719A80[M-1],d,h,m,s,y+1900) <= 0)
-        return(0);
-    if (!isgmt)
-        {
-        if (BIO_printf(bp,D_0071F850 /* "%c%02d:%02d" */,tzchar,tzh,tzm) <= 0)
-            return(0);
-        }
-    return(1);
-err:
-    BIO_write(bp,D_0071F860 /* "Bad time value" */,14);
-    return(0);
+    if (i < 10) {
+        goto err;
     }
+    if (v[i - 1] == 'Z') {
+        isgmt = 1;
+    }
+    for (i = 0; i < 10; i++) {
+        if ((v[i] > '9') || (v[i] < '0')) {
+            goto err;
+        }
+    }
+    y = (v[0] - '0') * 10 + (v[1] - '0');
+    if (y < 50) {
+        y += 100;
+    }
+    M = (v[2] - '0') * 10 + (v[3] - '0');
+    if ((M > 12) || (M < 1)) {
+        goto err;
+    }
+    d = (v[4] - '0') * 10 + (v[5] - '0');
+    h = (v[6] - '0') * 10 + (v[7] - '0');
+    m = (v[8] - '0') * 10 + (v[9] - '0');
+    if ((v[10] >= '0') && (v[10] <= '9') && (v[11] >= '0') && (v[11] <= '9')) {
+        s = (v[10] - '0') * 10 + (v[11] - '0');
+    }
+
+    if (!isgmt) {
+        if (s == -1) {
+            tzstart = 10;
+            s = 0;
+        }
+        tzchar = v[tzstart++];
+        tzh = (v[tzstart] - '0') * 10 + (v[tzstart + 1] - '0');
+        tzm = (v[tzstart + 2] - '0') * 10 + (v[tzstart + 3] - '0');
+    }
+
+    if (BIO_printf(bp, D_0071F830 /* "%s %2d %02d:%02d:%02d %d GMT" */, D_00719A80[M - 1], d, h, m, s, y + 1900) <= 0) {
+        return (0);
+    }
+    if (!isgmt) {
+        if (BIO_printf(bp, D_0071F850 /* "%c%02d:%02d" */, tzchar, tzh, tzm) <= 0) {
+            return (0);
+        }
+    }
+    return (1);
+err:
+    BIO_write(bp, D_0071F860 /* "Bad time value" */, 14);
+    return (0);
+}

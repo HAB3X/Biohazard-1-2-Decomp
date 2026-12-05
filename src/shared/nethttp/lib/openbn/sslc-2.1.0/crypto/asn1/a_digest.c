@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_digest.c). */
+
 /* crypto/asn1/a_digest.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,12 +58,10 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include <time.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/x509/x509.h"
@@ -70,36 +69,48 @@
 
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_digest.c ASN1_digest
 #line 71
-int ASN1_digest(i2d,type,data,md,len)
-int (*i2d)();
+
+int ASN1_digest(i2d, type, data, md, len) int (*i2d)();
+
 EVP_MD *type;
+
 char *data;
+
 unsigned char *md;
-unsigned int *len; {
-    EVP_MD_CTX *ctx=NULL;
-    int i,ret=0;
-    unsigned char *str=NULL,*p;
 
-    ctx=EVP_MD_CTX_new();
-    if (ctx == NULL)
+unsigned int *len;
+
+{
+    EVP_MD_CTX *ctx = NULL;
+    int i, ret = 0;
+    unsigned char *str = NULL, *p;
+
+    ctx = EVP_MD_CTX_new();
+    if (ctx == NULL) {
         goto err;
+    }
 
-    i=i2d(data,NULL);
-    if (i > 0)
-        {
-        if ((str=(unsigned char *)R_malloc(i)) == NULL)
+    i = i2d(data, NULL);
+    if (i > 0) {
+        if ((str = (unsigned char *)R_malloc(i)) == NULL) {
             goto err;
         }
-    p=str;
-    i2d(data,&p);
-
-    if (!EVP_DigestInit(ctx,type))
-        goto err;
-    EVP_DigestUpdate(ctx,str,i);
-    EVP_DigestFinal(ctx,md,len);
-    ret=1;
-err:
-    if (str != NULL) R_free((char *)str);
-    if (ctx != NULL) EVP_MD_CTX_free(ctx);
-    return(ret);
     }
+    p = str;
+    i2d(data, &p);
+
+    if (!EVP_DigestInit(ctx, type)) {
+        goto err;
+    }
+    EVP_DigestUpdate(ctx, str, i);
+    EVP_DigestFinal(ctx, md, len);
+    ret = 1;
+err:
+    if (str != NULL) {
+        R_free((char *)str);
+    }
+    if (ctx != NULL) {
+        EVP_MD_CTX_free(ctx);
+    }
+    return (ret);
+}

@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib_buf.c). */
-/*
- * ssl2_setup_buffers and ssl2_alloc_read_buf of the SSL-C fork, from ssl/s2_lib.c.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib_buf.c). ssl2_setup_buffers and ssl2_alloc_read_buf of the
+   SSL-C fork, from ssl/s2_lib.c. */
+
 /* ssl/s2_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,7 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/rsa/rsa.h"
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
@@ -68,68 +66,71 @@
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_buf.c ssl2_setup_buffers
 #line 69
+
 int ssl2_setup_buffers(s)
-SSL *s; {
-    unsigned char *wbuf=NULL;
+SSL *s;
+{
+    unsigned char *wbuf = NULL;
     int len;
 
-    if (s->s2->rbuf == NULL)
-        {
-        if (!ssl2_alloc_read_buf(s,s->rbuf_size))
+    if (s->s2->rbuf == NULL) {
+        if (!ssl2_alloc_read_buf(s, s->rbuf_size)) {
             goto err;
         }
+    }
 
-    if (s->s2->wbuf == NULL)
-        {
-        if ((s->wbuf_size <= 0) ||
-            (s->wbuf_size > (SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2)))
-            s->wbuf_size=SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2;
-        len=s->wbuf_size;
-
-        if ((wbuf=(unsigned char *)R_malloc(len)) == NULL)
-            goto err;
-        s->s2->wbuf=wbuf;
+    if (s->s2->wbuf == NULL) {
+        if ((s->wbuf_size <= 0) || (s->wbuf_size > (SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER + 2))) {
+            s->wbuf_size = SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER + 2;
         }
-    return(1);
+        len = s->wbuf_size;
+
+        if ((wbuf = (unsigned char *)R_malloc(len)) == NULL) {
+            goto err;
+        }
+        s->s2->wbuf = wbuf;
+    }
+    return (1);
 err:
 #line 385 /* the line number is part of the binary */
-    SSLerr(219,33);
-    return(0);
-    }
+    SSLerr(219, 33);
+    return (0);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_buf.c ssl2_alloc_read_buf
 #line 99
-int ssl2_alloc_read_buf(s,len)
+
+int ssl2_alloc_read_buf(s, len)
 SSL *s;
-int len; {
+int len;
+{
     unsigned char *buf;
     int used;
 
-    if (len <= 0)
-        len=SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2;
-
-    if ((s->rbuf_size < len) || (s->s2->rbuf == NULL))
-        {
-        buf=s->s2->rbuf;
-        used=s->packet-buf;
-
-        if (buf != NULL)
-            {
-            if (!(buf=(unsigned char *)R_realloc(buf,len,s->rbuf_size)))
-                goto err;
-            }
-        else
-            {
-            if (!(buf=(unsigned char *)R_malloc(len)))
-                goto err;
-            }
-
-        s->s2->rbuf=buf;
-        s->packet=buf+used;
-        s->rbuf_size=len;
-        }
-    return(1);
-err:
-    SSLerr(218,33);
-    return(0);
+    if (len <= 0) {
+        len = SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER + 2;
     }
+
+    if ((s->rbuf_size < len) || (s->s2->rbuf == NULL)) {
+        buf = s->s2->rbuf;
+        used = s->packet - buf;
+
+        if (buf != NULL) {
+            if (!(buf = (unsigned char *)R_realloc(buf, len, s->rbuf_size))) {
+                goto err;
+            }
+        } else {
+            if (!(buf = (unsigned char *)R_malloc(len))) {
+                goto err;
+            }
+        }
+
+        s->s2->rbuf = buf;
+        s->packet = buf + used;
+        s->rbuf_size = len;
+    }
+    return (1);
+err:
+    SSLerr(218, 33);
+    return (0);
+}

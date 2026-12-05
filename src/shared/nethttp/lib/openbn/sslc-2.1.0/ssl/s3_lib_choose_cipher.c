@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c). */
+
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,88 +58,63 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define SSL3_NUM_CIPHERS    (sizeof(ssl3_ciphers)/sizeof(SSL_CIPHER))
-
 #ifndef NOPROTO
-long ssl3_default_timeout(void );
-void ssl3_cleanup_tmp(SSL *s);
-int ssl3_set_tmp_dh(DH **pp, DH *dh);
-int ssl3_set_tmp_rsa(RSA **pp, RSA *rsa);
 #else
-long ssl3_default_timeout();
-void ssl3_cleanup_tmp();
-int ssl3_set_tmp_dh();
-int ssl3_set_tmp_rsa();
 #endif
-
-extern SSL_CIPHER ssl3_ciphers[35];
-
-long ssl3_default_timeout();
-
 #line 467 /* the line number is part of the binary */
-
-void ssl3_cleanup_tmp();
-
 #line 683 /* the line number is part of the binary */
-int ssl3_set_tmp_dh();
-
-int ssl3_set_tmp_rsa();
-
 #line 729 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_choose_cipher
-SSL_CIPHER *ssl3_choose_cipher(s,have,pref)
+SSL_CIPHER *ssl3_choose_cipher(s, have, pref)
 SSL *s;
-STACK *have,*pref; {
-    SSL_CIPHER *c,*ret=NULL;
-    int i,j,ok;
+STACK *have, *pref;
+{
+    SSL_CIPHER *c, *ret = NULL;
+    int i, j, ok;
     CERT *cert;
-    unsigned long alg,mask,emask;
+    unsigned long alg, mask, emask;
 
     /* Lets see which ciphers we can supported */
-    if (s->cert != NULL)
-        cert=s->cert;
-    else
-        cert=s->ctx->default_cert;
+    if (s->cert != NULL) {
+        cert = s->cert;
+    } else {
+        cert = s->ctx->default_cert;
+    }
 
     ssl_set_cert_masks(cert);
-    mask=cert->mask;
-    emask=cert->export_mask;
+    mask = cert->mask;
+    emask = cert->export_mask;
 
-    sk_set_cmp_func(pref,ssl_cipher_ptr_id_cmp);
+    sk_set_cmp_func(pref, ssl_cipher_ptr_id_cmp);
 
-    for (i=0; i<sk_num(have); i++)
-        {
-        c=(SSL_CIPHER *)sk_value(have,i);
-        alg=c->algorithms&(SSL_MKEY_MASK|SSL_AUTH_MASK);
-        if (c->algorithms & SSL_EXPORT)
-            {
-            ok=((alg & emask) == alg)?1:0;
+    for (i = 0; i < sk_num(have); i++) {
+        c = (SSL_CIPHER *)sk_value(have, i);
+        alg = c->algorithms & (SSL_MKEY_MASK | SSL_AUTH_MASK);
+        if (c->algorithms & SSL_EXPORT) {
+            ok = ((alg & emask) == alg) ? 1 : 0;
 #ifdef CIPHER_DEBUG
-            printf("%d:[%08lX:%08lX]%s\n",ok,alg,mask,c->name);
+            printf("%d:[%08lX:%08lX]%s\n", ok, alg, mask, c->name);
 #endif
-            }
-        else
-            {
-            ok=((alg & mask) == alg)?1:0;
+        } else {
+            ok = ((alg & mask) == alg) ? 1 : 0;
 #ifdef CIPHER_DEBUG
-            printf("%d:[%08lX:%08lX]%s\n",ok,alg,mask,c->name);
+            printf("%d:[%08lX:%08lX]%s\n", ok, alg, mask, c->name);
 #endif
-            }
-
-        if (!ok) continue;
-
-        j=sk_find(pref,(char *)c);
-        if (j >= 0)
-            {
-            ret=(SSL_CIPHER *)sk_value(pref,j);
-            break;
-            }
         }
-    return(ret);
+
+        if (!ok) {
+            continue;
+        }
+
+        j = sk_find(pref, (char *)c);
+        if (j >= 0) {
+            ret = (SSL_CIPHER *)sk_value(pref, j);
+            break;
+        }
     }
+    return (ret);
+}

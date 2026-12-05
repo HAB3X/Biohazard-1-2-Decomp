@@ -1,9 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rsa_pk1.c). */
-/*
- * rsa_padding_add_pkcs1_type_1: PKCS #1 block type 1 (00 01 FF..FF 00 message), for signatures. The
- * first argument is not used.
- */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rsa_pk1.c). rsa_padding_add_pkcs1_type_1: PKCS #1
+   block type 1 (00 01 FF..FF 00 message), for signatures. The first argument is not used. */
 
 #include <string.h>
 

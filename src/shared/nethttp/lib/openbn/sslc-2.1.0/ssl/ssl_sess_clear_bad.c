@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c). */
+
 /* ssl/ssl_sess.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,58 +58,28 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #include "openbn/rcom-1.1.0/r_rand.h"
-
 #ifndef NOPROTO
-void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s);
-void SSL_SESSION_list_add(SSL_CTX *ctx,SSL_SESSION *s);
-int ssl_session_remove_locked(SSL_CTX *ctx, SSL_SESSION *c);
 #else
-void SSL_SESSION_list_remove();
-void SSL_SESSION_list_add();
-int ssl_session_remove_locked();
 #endif
-
 #line 157 /* the line number is part of the binary */
-
-int ssl_session_remove_locked();
-
 #undef SSL_CTX_get_timeout
 #undef SSL_CTX_set_timeout
 
-long SSL_CTX_set_timeout();
-
-long SSL_CTX_get_timeout();
-
-typedef struct timeout_param_st
-    {
-    SSL_CTX *ctx;
-    void *rtime;
-    LHASH *cache;
-    } TIMEOUT_PARAM;
-
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c ssl_clear_bad_session
 int ssl_clear_bad_session(s)
-SSL *s; {
-    if (    (s->session != NULL) &&
-        !(s->shutdown & SSL_SENT_SHUTDOWN) &&
-        (SSL_in_init(s) != SSL_state(s)) &&
-        !SSL_in_before(s) &&
-        !SSL_is_init_finished(s))
-        {
-        s->session->not_resumable=1;
-        SSL_CTX_remove_session(s->ctx,s->session);
-        return(1);
-        }
-    else
-        return(0);
+SSL *s;
+{
+    if ((s->session != NULL) && !(s->shutdown & SSL_SENT_SHUTDOWN) && (SSL_in_init(s) != SSL_state(s)) &&
+        !SSL_in_before(s) && !SSL_is_init_finished(s)) {
+        s->session->not_resumable = 1;
+        SSL_CTX_remove_session(s->ctx, s->session);
+        return (1);
+    } else {
+        return (0);
     }
-
-void SSL_SESSION_list_remove();
-
-void SSL_SESSION_list_add();
+}

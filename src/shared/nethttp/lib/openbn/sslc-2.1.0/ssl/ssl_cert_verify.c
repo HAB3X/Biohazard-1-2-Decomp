@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_cert_verify.c). */
-/*
- * ssl_verify_cert_chain, from ssl/ssl_cert.c.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_cert_verify.c). ssl_verify_cert_chain, from ssl/ssl_cert.c. */
+
 /* ssl/ssl_cert.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,41 +58,39 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: no X509_STORE_CTX on the stack: the verification goes through the SSLCERT_ functions */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
 #include "nethttp/sslc-2.1.0/crypto/pem/pem.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
 #line 129 /* the line number is part of the binary */
 
+/* SSL-C: no X509_STORE_CTX on the stack: the verification goes through the SSLCERT_ functions */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_cert_verify.c ssl_verify_cert_chain
 #line 72
-int ssl_verify_cert_chain(s,sk)
+
+int ssl_verify_cert_chain(s, sk)
 SSL *s;
-STACK *sk; {
-    int i=0;
+STACK *sk;
+{
+    int i = 0;
 
-    if ((sk == NULL) || (sk_num(sk) == 0))
-        return(0);
-
-    if (s->ctx->app_verify_callback != NULL)
-        i=SSLCERT_do_application_cb(s,sk,
-            s->ctx->app_verify_callback,
-            s->ctx->app_verify_arg,
-            &s->verify_result);
-    else
-        i=SSLCERT_do_verify_cb(s,sk,
-            s->ctx->cert_store,
-            s->ctx->verify_cb,
-            s->ctx->verify_cb_arg,
-            &s->verify_result);
-
-    if (s->verify_result == 50)
-        SSLerr(208,194);
-    if (i)
-        ERR_clear_error();
-    return(i);
+    if ((sk == NULL) || (sk_num(sk) == 0)) {
+        return (0);
     }
+
+    if (s->ctx->app_verify_callback != NULL) {
+        i = SSLCERT_do_application_cb(s, sk, s->ctx->app_verify_callback, s->ctx->app_verify_arg, &s->verify_result);
+    } else {
+        i = SSLCERT_do_verify_cb(s, sk, s->ctx->cert_store, s->ctx->verify_cb, s->ctx->verify_cb_arg,
+                                 &s->verify_result);
+    }
+
+    if (s->verify_result == 50) {
+        SSLerr(208, 194);
+    }
+    if (i) {
+        ERR_clear_error();
+    }
+    return (i);
+}

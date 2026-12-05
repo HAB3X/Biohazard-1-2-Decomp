@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_enc.c). */
+
 /* ssl/s2_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,67 +58,68 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_enc.c ssl2_enc_init
 #line 63
+
 int ssl2_enc_init(s, client)
 SSL *s;
-int client; {
+int client;
+{
     /* Max number of bytes needed */
-    EVP_CIPHER_CTX *rs,*ws;
+    EVP_CIPHER_CTX *rs, *ws;
     EVP_CIPHER *c;
     EVP_MD *md;
     struct ssl_rw_st *p[2];
-    int num,i;
+    int num, i;
 
-    if (!ssl_cipher_get_evp(s->session->cipher,&c,&md))
-        {
-        ssl2_return_error(s,SSL2_PE_NO_CIPHER);
+    if (!ssl_cipher_get_evp(s->session->cipher, &c, &md)) {
+        ssl2_return_error(s, SSL2_PE_NO_CIPHER);
 #line 45 /* the line number is part of the binary */
-        SSLerr(124,206);
-        return(0);
-        }
+        SSLerr(124, 206);
+        return (0);
+    }
 
-    p[0]=(struct ssl_rw_st *)&(s->read_hash_size);
-    p[1]=(struct ssl_rw_st *)&(s->write_hash_size);
+    p[0] = (struct ssl_rw_st *)&(s->read_hash_size);
+    p[1] = (struct ssl_rw_st *)&(s->write_hash_size);
 
-    for (i=0; i<2; i++)
-        {
-        if ((p[i]->hash == NULL) &&
-            ((p[i]->hash=(EVP_MD *)EVP_MD_CTX_new()) == NULL))
-            goto err;
-        if (!EVP_DigestInit((EVP_MD_CTX *)p[i]->hash,md))
-            goto err;
-        p[i]->mac_size=EVP_MD_size(md);
-        if ((p[i]->enc_ctx == NULL) &&
-            ((p[i]->enc_ctx=EVP_CIPHER_CTX_new()) == NULL))
-            goto err;
-        if (!EVP_CIPHER_CTX_init(p[i]->enc_ctx))
+    for (i = 0; i < 2; i++) {
+        if ((p[i]->hash == NULL) && ((p[i]->hash = (EVP_MD *)EVP_MD_CTX_new()) == NULL)) {
             goto err;
         }
-    s->hash_free=EVP_MD_CTX_free;
+        if (!EVP_DigestInit((EVP_MD_CTX *)p[i]->hash, md)) {
+            goto err;
+        }
+        p[i]->mac_size = EVP_MD_size(md);
+        if ((p[i]->enc_ctx == NULL) && ((p[i]->enc_ctx = EVP_CIPHER_CTX_new()) == NULL)) {
+            goto err;
+        }
+        if (!EVP_CIPHER_CTX_init(p[i]->enc_ctx)) {
+            goto err;
+        }
+    }
+    s->hash_free = EVP_MD_CTX_free;
 
-    rs= s->enc_read_ctx;
-    ws= s->enc_write_ctx;
+    rs = s->enc_read_ctx;
+    ws = s->enc_write_ctx;
 
-    num=EVP_CIPHER_key_length(c);
-    s->s2->key_material_length=num*2;
+    num = EVP_CIPHER_key_length(c);
+    s->s2->key_material_length = num * 2;
 
     ssl2_generate_key_material(s);
 
-    if (!EVP_EncryptInit(ws,c,&(s->s2->key_material[(client)?num:0]),
-        s->session->key_arg))
+    if (!EVP_EncryptInit(ws, c, &(s->s2->key_material[(client) ? num : 0]), s->session->key_arg)) {
         goto err;
-    if (!EVP_DecryptInit(rs,c,&(s->s2->key_material[(client)?0:num]),
-        s->session->key_arg))
-        goto err;
-    s->s2->read_key=  &(s->s2->key_material[(client)?0:num]);
-    s->s2->write_key= &(s->s2->key_material[(client)?num:0]);
-    return(1);
-err:
-    SSLerr(124,33);
-    return(0);
     }
+    if (!EVP_DecryptInit(rs, c, &(s->s2->key_material[(client) ? 0 : num]), s->session->key_arg)) {
+        goto err;
+    }
+    s->s2->read_key = &(s->s2->key_material[(client) ? 0 : num]);
+    s->s2->write_key = &(s->s2->key_material[(client) ? num : 0]);
+    return (1);
+err:
+    SSLerr(124, 33);
+    return (0);
+}

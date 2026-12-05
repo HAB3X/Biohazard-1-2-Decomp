@@ -1,14 +1,14 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem_copy.c). */
+
+#include "openbn/rcom-1.1.0/r_eitem.h"
+#include "openbn/rcom-1.1.0/r_eitems.h"
+
 /*
  * R_EITEM_copy and R_EITEMS_check_list.
  */
 /* Copies src into dst with R_EITEM_set (a private copy when src or otherFlags has flag 2), then
  * copies the type, which R_EITEM_set clears. */
-
-#include "openbn/rcom-1.1.0/r_eitem.h"
-#include "openbn/rcom-1.1.0/r_eitems.h"
-
 // src: OPENBN ref/rcom-1.1.0/r_eitem_copy.c R_EITEM_copy
 int R_EITEM_copy(R_EITEM *dst, R_EITEM *src, int otherFlags) {
     int ret;

@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_cert.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_cert.c). ssl_cert_type and ssl_verify_alarm_type, from
+   ssl/s3_both.c. */
+
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,10 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * ssl_cert_type and ssl_verify_alarm_type, from ssl/s3_both.c.
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"
@@ -71,14 +69,14 @@
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_cert.c ssl_verify_alarm_type
 int ssl_verify_alarm_type(type)
-long type; {
+long type;
+{
     int al;
 
-    switch(type)
-        {
+    switch (type) {
     case X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT:
     case X509_V_ERR_UNABLE_TO_GET_CRL:
-        al=SSL_AD_UNKNOWN_CA;
+        al = SSL_AD_UNKNOWN_CA;
         break;
     case X509_V_ERR_UNABLE_TO_DECRYPT_CERT_SIGNATURE:
     case X509_V_ERR_UNABLE_TO_DECRYPT_CRL_SIGNATURE:
@@ -89,35 +87,35 @@ long type; {
     case X509_V_ERR_ERROR_IN_CRL_NEXT_UPDATE_FIELD:
     case X509_V_ERR_CERT_NOT_YET_VALID:
     case X509_V_ERR_CRL_NOT_YET_VALID:
-        al=SSL_AD_BAD_CERTIFICATE;
+        al = SSL_AD_BAD_CERTIFICATE;
         break;
     case X509_V_ERR_CERT_SIGNATURE_FAILURE:
     case X509_V_ERR_CRL_SIGNATURE_FAILURE:
-        al=SSL_AD_DECRYPT_ERROR;
+        al = SSL_AD_DECRYPT_ERROR;
         break;
     case X509_V_ERR_CERT_HAS_EXPIRED:
     case X509_V_ERR_CRL_HAS_EXPIRED:
-        al=SSL_AD_CERTIFICATE_EXPIRED;
+        al = SSL_AD_CERTIFICATE_EXPIRED;
         break;
     case X509_V_ERR_CERT_REVOKED:
-        al=SSL_AD_CERTIFICATE_REVOKED;
+        al = SSL_AD_CERTIFICATE_REVOKED;
         break;
     case X509_V_ERR_OUT_OF_MEM:
-        al=SSL_AD_INTERNAL_ERROR;
+        al = SSL_AD_INTERNAL_ERROR;
         break;
     case X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT:
     case X509_V_ERR_SELF_SIGNED_CERT_IN_CHAIN:
     case X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT_LOCALLY:
     case X509_V_ERR_UNABLE_TO_VERIFY_LEAF_SIGNATURE:
     case X509_V_ERR_CERT_CHAIN_TOO_LONG:
-        al=SSL_AD_UNKNOWN_CA;
+        al = SSL_AD_UNKNOWN_CA;
         break;
     case X509_V_ERR_APPLICATION_VERIFICATION:
-        al=SSL_AD_HANDSHAKE_FAILURE;
+        al = SSL_AD_HANDSHAKE_FAILURE;
         break;
     default:
-        al=SSL_AD_CERTIFICATE_UNKNOWN;
+        al = SSL_AD_CERTIFICATE_UNKNOWN;
         break;
-        }
-    return(al);
     }
+    return (al);
+}

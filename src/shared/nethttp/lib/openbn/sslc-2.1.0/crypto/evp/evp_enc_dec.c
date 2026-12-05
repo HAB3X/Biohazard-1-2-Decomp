@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_enc_dec.c). */
-/*
- * EVP_EncryptInit, EVP_DecryptInit, EVP_DecryptUpdate and EVP_DecryptFinal, from crypto/evp/evp_enc.c.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_enc_dec.c). EVP_EncryptInit, EVP_DecryptInit, EVP_DecryptUpdate
+   and EVP_DecryptFinal, from crypto/evp/evp_enc.c. */
+
 /* crypto/evp/evp_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,65 +59,62 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_dec.c EVP_EncryptInit
-int EVP_EncryptInit(ctx,cipher,key,iv)
+int EVP_EncryptInit(ctx, cipher, key, iv)
 EVP_CIPHER_CTX *ctx;
 EVP_CIPHER *cipher;
 unsigned char *key;
-unsigned char *iv; {
-    if (cipher != NULL)
-        {
-        if (!EVP_CIPHER_CTX_set_cipher(ctx,cipher))
-            return(0);
+unsigned char *iv;
+{
+    if (cipher != NULL) {
+        if (!EVP_CIPHER_CTX_set_cipher(ctx, cipher)) {
+            return (0);
         }
-    ctx->cipher->init(ctx,key,iv,1);
-    ctx->encrypt=1;
-    ctx->buf_len=0;
-    return(1);
     }
+    ctx->cipher->init(ctx, key, iv, 1);
+    ctx->encrypt = 1;
+    ctx->buf_len = 0;
+    return (1);
+}
 
 /* SSL-C: keeps the last full block in ctx->buf, for the padding EVP_DecryptFinal removes; the rest
  * goes through EVP_EncryptUpdate, since do_cipher follows ctx->encrypt. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_dec.c EVP_DecryptUpdate
-void EVP_DecryptUpdate(ctx,out,outl,in,inl)
-EVP_CIPHER_CTX *ctx;
+void EVP_DecryptUpdate(ctx, out, outl, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;
 int *outl;
 unsigned char *in;
-int inl; {
-    int bl,b,n,fix_len;
+int inl;
+{
+    int bl, b, n, fix_len;
 
-    fix_len=0;
-    *outl=0;
-    if (inl == 0)
+    fix_len = 0;
+    *outl = 0;
+    if (inl == 0) {
         return;
-    b=ctx->cipher->block_size;
-    if (b >= 2)
-        {
-        bl=ctx->buf_len;
-        n=inl+bl;
-        if ((n%b) == 0)
-            {
-            if (inl < b)
-                {
-                memcpy(&(ctx->buf[bl]),in,inl);
-                ctx->buf_len=b;
-                *outl=0;
+    }
+    b = ctx->cipher->block_size;
+    if (b >= 2) {
+        bl = ctx->buf_len;
+        n = inl + bl;
+        if ((n % b) == 0) {
+            if (inl < b) {
+                memcpy(&(ctx->buf[bl]), in, inl);
+                ctx->buf_len = b;
+                *outl = 0;
                 return;
-                }
-            fix_len=1;
-            inl-=b;
             }
-        }
-    EVP_EncryptUpdate(ctx,out,outl,in,inl);
-    if (fix_len != 0)
-        {
-        memcpy(ctx->buf,&(in[inl]),b);
-        ctx->buf_len=b;
+            fix_len = 1;
+            inl -= b;
         }
     }
+    EVP_EncryptUpdate(ctx, out, outl, in, inl);
+    if (fix_len != 0) {
+        memcpy(ctx->buf, &(in[inl]), b);
+        ctx->buf_len = b;
+    }
+}

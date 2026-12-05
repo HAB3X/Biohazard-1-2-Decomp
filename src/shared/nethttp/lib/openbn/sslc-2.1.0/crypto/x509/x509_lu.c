@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_lu.c). */
-#define X509_free X509_reference_inc
-#define x509_store_meth D_00719AB0
+
 /* crypto/x509/x509_lu.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,6 +59,9 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define X509_free X509_reference_inc
+#define x509_store_meth D_00719AB0
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
@@ -70,107 +72,124 @@ extern STACK *x509_store_meth;
 /* SSL-C: compares the key type with EVP_PKEY_key_type, and RSA keys with RSA_get and memcmp. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c x509_object_hash
 unsigned long x509_object_hash(a)
-X509_OBJECT *a; {
+X509_OBJECT *a;
+{
     unsigned long h;
 
     /* SSL-C: no X509_LU_CRL case and no abort(). */
 
-    switch (a->type)
-        {
+    switch (a->type) {
     case X509_LU_X509:
-        h=X509_NAME_hash(X509_get_subject_name(a->data.x509));
+        h = X509_NAME_hash(X509_get_subject_name(a->data.x509));
         break;
 
     default:
-        h=0;
-        }
-    return(h);
+        h = 0;
     }
+    return (h);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c x509_object_cmp
-int x509_object_cmp(a,b)
-X509_OBJECT *a,*b; {
+int x509_object_cmp(a, b)
+X509_OBJECT *a, *b;
+{
     int ret;
 
-    ret=(a->type - b->type);
-    if (ret) return(ret);
+    ret = (a->type - b->type);
+    if (ret) {
+        return (ret);
+    }
     /* SSL-C: as above, only X509_LU_X509, default 0, no abort(). */
 
-    switch (a->type)
-        {
+    switch (a->type) {
     case X509_LU_X509:
-        ret=X509_subject_name_cmp(a->data.x509,b->data.x509);
+        ret = X509_subject_name_cmp(a->data.x509, b->data.x509);
         break;
     default:
-        ret=0;
+        ret = 0;
         break;
-        }
-    return(ret);
     }
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_STORE_new
 X509_STORE *X509_STORE_new() {
     X509_STORE *ret;
 
-    if ((ret=(X509_STORE *)Malloc(sizeof(X509_STORE))) == NULL)
-        return(NULL);
-    ret->certs=lh_new(x509_object_hash,x509_object_cmp);
-    ret->cache=1;
-    ret->get_cert_methods=sk_new_null();
-    ret->verify=NULL;
-    ret->verify_cb=NULL;
-    memset(&ret->ex_data,0,sizeof(CRYPTO_EX_DATA));
-    ret->references=1;
-    CRYPTO_new_ex_data(x509_store_meth,(char *)ret,&(ret->ex_data));
-    return(ret);
+    if ((ret = (X509_STORE *)Malloc(sizeof(X509_STORE))) == NULL) {
+        return (NULL);
     }
+    ret->certs = lh_new(x509_object_hash, x509_object_cmp);
+    ret->cache = 1;
+    ret->get_cert_methods = sk_new_null();
+    ret->verify = NULL;
+    ret->verify_cb = NULL;
+    memset(&ret->ex_data, 0, sizeof(CRYPTO_EX_DATA));
+    ret->references = 1;
+    CRYPTO_new_ex_data(x509_store_meth, (char *)ret, &(ret->ex_data));
+    return (ret);
+}
 
 /* SSL-C: only X509_LU_X509, freed with X509_free. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_OBJECT_free_contents
-void X509_OBJECT_up_ref_count(a)
-X509_OBJECT *a; {
-    switch (a->type)
-        {
+void X509_OBJECT_up_ref_count(a) X509_OBJECT *a;
+{
+    switch (a->type) {
     case X509_LU_X509:
         X509_free(a->data.x509);
         break;
-        }
     }
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_check_private_key
-int X509_check_private_key(x,k)
+int X509_check_private_key(x, k)
 X509 *x;
-EVP_PKEY *k; {
-    EVP_PKEY *xk=NULL;
-    int ok=0;
+EVP_PKEY *k;
+{
+    EVP_PKEY *xk = NULL;
+    int ok = 0;
     int xktype;
-    unsigned char *na,*nb;
-    int la,lb;
+    unsigned char *na, *nb;
+    int la, lb;
 
-    xk=X509_get_pubkey(x);
-    xktype=EVP_PKEY_key_type(xk);
-    if (xktype != EVP_PKEY_key_type(k)) goto err;
-    switch (xktype)
-        {
+    xk = X509_get_pubkey(x);
+    xktype = EVP_PKEY_key_type(xk);
+    if (xktype != EVP_PKEY_key_type(k)) {
+        goto err;
+    }
+    switch (xktype) {
     case EVP_PKEY_RSA:
-        if (RSA_get(xk->pkey.rsa,16,&na,&la)) goto err;
-        if (RSA_get(k->pkey.rsa,16,&nb,&lb)) goto err;
-        if (la != lb || memcmp(na,nb,la) != 0) goto err;
-        if (RSA_get(xk->pkey.rsa,17,&na,&la)) goto err;
-        if (RSA_get(k->pkey.rsa,17,&nb,&lb)) goto err;
-        if (la != lb || memcmp(na,nb,la) != 0) goto err;
+        if (RSA_get(xk->pkey.rsa, 16, &na, &la)) {
+            goto err;
+        }
+        if (RSA_get(k->pkey.rsa, 16, &nb, &lb)) {
+            goto err;
+        }
+        if (la != lb || memcmp(na, nb, la) != 0) {
+            goto err;
+        }
+        if (RSA_get(xk->pkey.rsa, 17, &na, &la)) {
+            goto err;
+        }
+        if (RSA_get(k->pkey.rsa, 17, &nb, &lb)) {
+            goto err;
+        }
+        if (la != lb || memcmp(na, nb, la) != 0) {
+            goto err;
+        }
         break;
     case EVP_PKEY_DSA:
-        if (BN_cmp(xk->pkey.dsa->pub_key,k->pkey.dsa->pub_key) != 0)
+        if (BN_cmp(xk->pkey.dsa->pub_key, k->pkey.dsa->pub_key) != 0) {
             goto err;
+        }
         break;
     case EVP_PKEY_DH:
         goto err;
     default:
         goto err;
-        }
-
-    ok=1;
-err:
-    return(ok);
     }
+
+    ok = 1;
+err:
+    return (ok);
+}

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c). */
+
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,87 +58,62 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define SSL3_NUM_CIPHERS    (sizeof(ssl3_ciphers)/sizeof(SSL_CIPHER))
-
 #ifndef NOPROTO
-long ssl3_default_timeout(void );
-void ssl3_cleanup_tmp(SSL *s);
-int ssl3_set_tmp_dh(DH **pp, DH *dh);
-int ssl3_set_tmp_rsa(RSA **pp, RSA *rsa);
 #else
-long ssl3_default_timeout();
-void ssl3_cleanup_tmp();
-int ssl3_set_tmp_dh();
-int ssl3_set_tmp_rsa();
 #endif
-
-extern SSL_CIPHER ssl3_ciphers[35];
-
-long ssl3_default_timeout();
-
 #line 467 /* the line number is part of the binary */
 
-void ssl3_cleanup_tmp();
-
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_ctrl
-long ssl3_ctrl(s,cmd,larg,parg)
+long ssl3_ctrl(s, cmd, larg, parg)
 SSL *s;
 int cmd;
 long larg;
-char *parg; {
-    int ret=0;
+char *parg;
+{
+    int ret = 0;
 
-    switch (cmd)
-        {
+    switch (cmd) {
     case SSL_CTRL_GET_CLIENT_CERT_REQUEST:
         break;
     case SSL_CTRL_GET_NUM_RENEGOTIATIONS:
-        ret=s->s3->num_renegotiations;
+        ret = s->s3->num_renegotiations;
         break;
     case SSL_CTRL_CLEAR_NUM_RENEGOTIATIONS:
-        ret=s->s3->num_renegotiations;
-        s->s3->num_renegotiations=0;
+        ret = s->s3->num_renegotiations;
+        s->s3->num_renegotiations = 0;
         break;
     case SSL_CTRL_GET_TOTAL_RENEGOTIATIONS:
-        ret=s->s3->total_renegotiations;
+        ret = s->s3->total_renegotiations;
         break;
     case SSL_CTRL_GET_FLAGS:
-        ret=(int)(s->s3->flags);
+        ret = (int)(s->s3->flags);
         break;
     case SSL_CTRL_EXTRA_CHAIN_CERT:
-        if (s->extra_certs == NULL)
-            {
-            if ((s->extra_certs=sk_new(NULL)) == NULL)
-                return(0);
+        if (s->extra_certs == NULL) {
+            if ((s->extra_certs = sk_new(NULL)) == NULL) {
+                return (0);
             }
-        if (sk_push(s->extra_certs,(char *)parg) > 0)
-            {
+        }
+        if (sk_push(s->extra_certs, (char *)parg) > 0) {
             SSLCERT_reference_inc((X509 *)parg);
-            ret=1;
-            }
+            ret = 1;
+        }
         break;
     case SSL_CTRL_CLEAR_EXTRA_CHAIN_CERTS:
-        if (s->extra_certs != NULL)
-            {
-            sk_pop_free(s->extra_certs,SSLCERT_free);
-            s->extra_certs=NULL;
-            }
-        ret=1;
+        if (s->extra_certs != NULL) {
+            sk_pop_free(s->extra_certs, SSLCERT_free);
+            s->extra_certs = NULL;
+        }
+        ret = 1;
         break;
     default:
         break;
-        }
-    return(ret);
     }
+    return (ret);
+}
 
 #line 683 /* the line number is part of the binary */
-int ssl3_set_tmp_dh();
-
-int ssl3_set_tmp_rsa();
-
 #line 729 /* the line number is part of the binary */

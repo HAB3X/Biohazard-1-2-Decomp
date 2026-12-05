@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BA4428 bn_fix_top
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_mask_bits; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_mask_bits).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -60,6 +60,8 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BA4428 bn_fix_top
 #include "pes6/https/bignum.h"
 
 // src: PES6 src/overlays/https/func_00BA4D18.c func_00BA4D18
@@ -67,8 +69,9 @@ int BN_mask_bits(BIGNUM *number, int bits) {
     int word = bits / BN_BITS2;
     int remainder = bits % BN_BITS2;
 
-    if (word >= number->top)
+    if (word >= number->top) {
         return 0;
+    }
     if (!remainder) {
         number->top = word;
     } else {

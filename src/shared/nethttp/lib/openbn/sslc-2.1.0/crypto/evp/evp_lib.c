@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_lib.c). */
+
 /* crypto/evp/evp_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -58,7 +59,6 @@
  * [including the GNU Public Licence.]
  */
 /* SSL-C: the accessors that SSLeay has as macros. */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
@@ -66,18 +66,21 @@
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_MD_type
 int EVP_MD_type(md)
-EVP_MD *md; {
-    return(md->type);
-    }
+EVP_MD *md;
+{
+    return (md->type);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_MD_CTX_size
 int EVP_MD_CTX_size(ctx)
-EVP_MD_CTX *ctx; {
-    return(ctx->digest->md_size);
-    }
+EVP_MD_CTX *ctx;
+{
+    return (ctx->digest->md_size);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_CIPHER_CTX_block_size
 int EVP_CIPHER_CTX_block_size(ctx)
-EVP_CIPHER_CTX *ctx; {
-    return(ctx->cipher->block_size);
-    }
+EVP_CIPHER_CTX *ctx;
+{
+    return (ctx->cipher->block_size);
+}

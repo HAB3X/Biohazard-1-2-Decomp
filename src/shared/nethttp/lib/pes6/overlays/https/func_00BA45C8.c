@@ -1,10 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define D_00C3BEA0 D_007153A0
-#define func_001C4730 memcpy
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
-#define func_00BC1128 R_DIAG_check_stack
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: bn_expand2; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (bn_expand2).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -63,32 +59,37 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include "pes6/https/bignum.h"
-
 #include "pes6/types.h"
 
-extern int D_00C3BEA0;
-extern int func_00BC1128(u32 stackPosition, const char *file, int line, int hit);
-extern void *func_00BC0A38(u32 size);
-extern void func_00BC0A88(void *block);
-extern void *func_001C4730(void *dest, const void *src, u32 size);
+extern int D_007153A0;
+
+extern int R_DIAG_check_stack(u32 stackPosition, const char *file, int line, int hit);
+
+extern void *R_malloc(u32 size);
+
+extern void R_free(void *block);
+
+extern void *memcpy(void *dest, const void *src, u32 size);
 
 extern char D_0071B448[];
+
 // src: PES6 src/overlays/https/func_00BA45C8.c func_00BA45C8
 BIGNUM *bn_expand2(BIGNUM *number, int words) {
     char stackMarker = 0;
     unsigned long *replacement;
-    func_00BC1128((u32)&stackMarker, D_0071B448 /* "./bn/../bn/bn_lib.c" */, 340, ++D_00C3BEA0);
+    R_DIAG_check_stack((u32)&stackMarker, D_0071B448 /* "./bn/../bn/bn_lib.c" */, 340, ++D_007153A0);
     if (words > number->max) {
-        if (number->flags & BN_FLG_STATIC_DATA)
+        if (number->flags & BN_FLG_STATIC_DATA) {
             return 0;
-        replacement = func_00BC0A38(sizeof(*replacement) * (words + 1));
-        if (!replacement)
+        }
+        replacement = R_malloc(sizeof(*replacement) * (words + 1));
+        if (!replacement) {
             return 0;
+        }
         if (number->d) {
-            func_001C4730(replacement, number->d, number->top * sizeof(*replacement));
-            func_00BC0A88(number->d);
+            memcpy(replacement, number->d, number->top * sizeof(*replacement));
+            R_free(number->d);
         }
         number->d = replacement;
         number->max = words;

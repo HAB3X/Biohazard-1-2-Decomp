@@ -1,12 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00B9D490 asn1_collate_primative
-#define func_00B9EFB0 ASN1_get_object
-#define func_00B9F608 ASN1_STRING_new
-#define func_00B9F690 ASN1_STRING_free
-#define func_00BB3380 ERR_put_error
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_ASN1_bytes; code derived from SSLeay / OpenSSL. */
+
 /* PAL d2i_ASN1_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -65,16 +59,18 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/err.h"
+#include "nethttp/sslc/mem.h"
 #include "pes6/https/ssleay_091b_types.h"
 
-extern int func_00B9EFB0(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
-extern void *func_00BC0A38(size_t size);
-extern void func_00BC0A88(void *block);
+extern int ASN1_get_object(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
+
 extern void *memcpy(void *dest, const void *source, size_t size);
-extern void func_00B9F690(ASN1_STRING *string);
-extern ASN1_STRING *func_00B9F608(void);
+
+extern void ASN1_STRING_free(ASN1_STRING *string);
+
+extern ASN1_STRING *ASN1_STRING_new(void);
+
 typedef struct asn1_ctx_st {
     unsigned char *p;
     int eos, error, inf, tag, xclass;
@@ -83,11 +79,11 @@ typedef struct asn1_ctx_st {
     int line;
 } ASN1_CTX;
 
-extern int func_00B9D490(ASN1_STRING *string, ASN1_CTX *ctx);
+extern int asn1_collate_primative(ASN1_STRING *string, ASN1_CTX *ctx);
 
+/* @bug: when the new buffer cannot be allocated, the string keeps the pointer already freed. */
 // src: PES6 src/overlays/https/func_00B9D240.c func_00B9D240
-ASN1_STRING *d2i_ASN1_bytes(ASN1_STRING **out, unsigned char **input, long length, int expectedTag,
-                           int expectedClass) {
+ASN1_STRING *d2i_ASN1_bytes(ASN1_STRING **out, unsigned char **input, long length, int expectedTag, int expectedClass) {
     ASN1_STRING *ret = 0;
     unsigned char *p, *data;
     long len;
@@ -95,14 +91,15 @@ ASN1_STRING *d2i_ASN1_bytes(ASN1_STRING **out, unsigned char **input, long lengt
     int reason = 0;
 
     if (!out || !*out) {
-        ret = func_00B9F608();
-        if (!ret)
+        ret = ASN1_STRING_new();
+        if (!ret) {
             return 0;
+        }
     } else {
         ret = *out;
     }
     p = *input;
-    info = func_00B9EFB0(&p, &len, &tag, &tagClass, length);
+    info = ASN1_get_object(&p, &len, &tag, &tagClass, length);
     if ((info & 0x80) || len > length - (p - *input)) {
         reason = 101;
         goto error;
@@ -120,15 +117,17 @@ ASN1_STRING *d2i_ASN1_bytes(ASN1_STRING **out, unsigned char **input, long lengt
         c.tag = expectedTag;
         c.xclass = expectedClass;
         c.max = length == 0 ? 0 : p + length;
-        if (!func_00B9D490(ret, &c))
+        if (!asn1_collate_primative(ret, &c)) {
             goto error;
+        }
         p = c.p;
     } else {
         if (len) {
             if ((unsigned int)ret->length < len + 1 || !ret->data) {
-                if (ret->data)
-                    func_00BC0A88(ret->data);
-                data = func_00BC0A38((int)len + 1);
+                if (ret->data) {
+                    R_free(ret->data);
+                }
+                data = R_malloc((int)len + 1);
                 if (!data) {
                     reason = 33;
                     goto error;
@@ -141,21 +140,24 @@ ASN1_STRING *d2i_ASN1_bytes(ASN1_STRING **out, unsigned char **input, long lengt
             p += len;
         } else {
             data = 0;
-            if (ret->data)
-                func_00BC0A88(ret->data);
+            if (ret->data) {
+                R_free(ret->data);
+            }
         }
         ret->length = (int)len;
         ret->data = data;
         ret->type = expectedTag;
     }
-    if (out)
+    if (out) {
         *out = ret;
+    }
     *input = p;
     return ret;
 
 error:
-    if (ret && (!out || *out != ret))
-        func_00B9F690(ret);
-    func_00BB3380(13, 126, reason, 0, 0);
+    if (ret && (!out || *out != ret)) {
+        ASN1_STRING_free(ret);
+    }
+    ERR_put_error(13, 126, reason, 0, 0);
     return 0;
 }

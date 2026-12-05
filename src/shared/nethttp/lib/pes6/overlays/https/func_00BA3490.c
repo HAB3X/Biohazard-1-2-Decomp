@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BA4428 bn_fix_top
-#define func_00BA45C8 bn_expand2
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_usub; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_add.c (BN_usub).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -61,6 +60,9 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BA4428 bn_fix_top
+#define func_00BA45C8 bn_expand2
 #include "pes6/https/bignum.h"
 
 // src: PES6 src/overlays/https/func_00BA3490.c func_00BA3490
@@ -68,12 +70,14 @@ int BN_usub(BIGNUM *result, const BIGNUM *a, const BIGNUM *b) {
     int max, min, i, borrow;
     const unsigned long *ap, *bp;
     unsigned long x, y, *rp;
-    if (a->top < b->top)
+    if (a->top < b->top) {
         return 0;
+    }
     max = a->top;
     min = b->top;
-    if (!bn_wexpand(result, max))
+    if (!bn_wexpand(result, max)) {
         return 0;
+    }
     ap = a->d;
     bp = b->d;
     rp = result->d;
@@ -96,23 +100,28 @@ int BN_usub(BIGNUM *result, const BIGNUM *a, const BIGNUM *b) {
             x = *ap++;
             y = x - 1;
             *rp++ = y;
-            if (x > y)
+            if (x > y) {
                 break;
+            }
         }
     }
     if (rp != ap) {
         for (;;) {
-            if (i++ >= max)
+            if (i++ >= max) {
                 break;
+            }
             rp[0] = ap[0];
-            if (i++ >= max)
+            if (i++ >= max) {
                 break;
+            }
             rp[1] = ap[1];
-            if (i++ >= max)
+            if (i++ >= max) {
                 break;
+            }
             rp[2] = ap[2];
-            if (i++ >= max)
+            if (i++ >= max) {
                 break;
+            }
             rp[3] = ap[3];
             rp += 4;
             ap += 4;

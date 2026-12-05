@@ -39,6 +39,153 @@ s32 func_0082BE60(u8 *);
 s32 func_007D5ED0(void);
 void func_007E99D0(u8 *arg0);
 
+typedef struct {
+    u8 unk0[2];
+    u8 unk2;                /* 0x2: its kind (ItemSlot_GetInfo) */
+    s8 unk3;
+    u16 unk4;
+    u8 unk6[0x22];
+    u16 unk28;
+} ItemEnt;
+
+typedef struct {
+    u8 unk0[0x15];
+    u8 unk15;
+    u8 unk16;
+} ItemKind;
+
+/* By stage (-1 ends): a table of rows and their count (func_007E97D0). */
+typedef struct {
+    s32 stage;
+    u8 *rows;
+    u32 count;
+} StageRows;
+
+/* By stage (-1 ends): seven-byte rows (0xFF ends): the area, its room and the mode there. */
+typedef struct {
+    s32 stage;
+    u8 *rows;
+} StageAreas;
+
+typedef struct {
+    u8 b[0x38];
+} ModeEntry;
+
+typedef struct {
+    s32 off;
+    s32 size;
+} PackPair;
+
+extern StageRows D_007F23C0[];
+extern StageAreas D_008391A0[];
+extern ModeEntry D_007F0000[];  /* the partner's mode entries */
+extern u16 D_003137BA[];
+extern u16 D_003137BC[];
+extern u16 D_003137BE[];
+extern s32 D_003137FC[];
+extern char D_007F2650[];
+ItemKind *ItemSlot_GetInfo(u8 kind);
+void *memcpy(void *d, const void *s, u32 n);
+void *memset(void *p, s32 c, u32 n);
+char *strcpy(char *d, const char *s);
+s32 gfx_decode_image_dispatch(char *name, void *buf, s32 flags, s32 unused);
+void lz_decompress_halfwords(void *src, void *dst);
+void rescache_alloc_load_variantA(s32 id, void *data);
+s32 rescache_lookup_current(s32 id);
+void func_001D0440(s32 id);
+void func_006BA8C0(void);
+void func_006AB4E0(s32 a);
+
+/* Loads the offline mode's textures (rescache 0x2600 on, kept at D_0024B518 + 0xC) from D_007F2650. */
+void func_007D40A0(void) {
+    s32 *tex;
+    s32 i;
+    u8 *file;
+    u8 *out;
+    char path[0x100];
+    PackPair *entry;
+    s32 n;
+
+    func_001D0440(0x2600);
+    file = (u8 *)D_003137FC[0];
+    out = (u8 *)(D_003137FC[0] + 0x100000);
+    strcpy(path, D_007F2650);
+    if (gfx_decode_image_dispatch(path, file, 1, 0) != 0) {
+        n = ((s32 *)file)[1];
+        entry = (PackPair *)(file + 8);
+        for (tex = (s32 *)(D_0024B518 + 0xC), i = 0; i < n; i++, tex++) {
+            lz_decompress_halfwords(file + (entry++)->off, out);
+            rescache_alloc_load_variantA(i + 0x2600, out);
+            *tex = rescache_lookup_current(i + 0x2600);
+        }
+        func_006BA8C0();
+        func_006AB4E0(-1);
+    }
+}
+
+extern s32 D_00313814[];
+extern s32 D_0031381C[];
+extern char D_007F2680[];
+extern char D_007F26B0[];
+void func_001DAC80(void);
+void func_007D40A0(void);
+s32 func_006BA8B0(void);
+void func_0034F0B0(s32 a);
+
+/* The offline mode's work at D_0024B518, as far as func_007D4190 sets it up. */
+typedef struct {
+    u8 unk0[0x4C];
+    s32 unk4C;              /* 0x4C: a buffer */
+    u8 unk50[0x90 - 0x50];
+    s32 unk90;
+    u8 unk94[0xB4 - 0x94];
+    s32 unkB4;              /* 0xB4: the next free byte of that buffer */
+} SingleWork;
+
+#define SW ((SingleWork *)D_0024B518)
+
+/* Clears the offline mode's work and loads its images and textures. */
+void func_007D4190(void) {
+    s32 n;
+
+    D_0024B518 = (u8 *)D_00313814[0];
+    memset(D_0024B518, 0, 0x320);
+    SW->unk4C = D_0031381C[0];
+    n = gfx_decode_image_dispatch(D_007F2680, (void *)SW->unk4C, 1, 0);
+    SW->unkB4 = SW->unk4C + n;
+    gfx_decode_image_dispatch(D_007F26B0, (void *)SW->unkB4, 1, 0);
+    func_001DAC80();
+    func_007D40A0();
+    SW->unk90 = func_006BA8B0();
+    func_0034F0B0(1);
+}
+
+/* What makes a partner speak, by its own and the lead's characters (D_007F1370) and by itself
+   (D_007F1320): by unk1078, by unk107A, and by the lead's or its own bad status. */
+typedef struct {
+    u8 by1078[4];
+    u8 by107A[4];
+    u8 hurt;
+} RemarkRule;
+
+extern RemarkRule D_007F1370[][8];
+extern RemarkRule D_007F1320[];
+extern u8 D_003967D6[][0x3C];   /* ItemSlot's item id */
+extern u32 D_00728500[];
+extern f32 D_00249154;
+u8 func_005C6170(s32 i);
+u8 Player_GetVirusLevel(s32 i);
+
+s32 func_00836BD0(DrawObjFull *o, u8 *slots, s32 n);
+u8 func_007E7060(DrawObjFull *o, u8 *slots, s32 n);
+s16 Char_GetItemRoom(DrawObjFull *o);
+s32 func_005C1CD0(DrawObjFull *o, u8 kind);
+s32 func_005C1430(DrawObjFull *o, u8 item);
+void func_005860C0(u8 item);
+void func_005C63C0(DrawObjFull *o, s32 kind);
+void func_005C6420(DrawObjFull *o, s32 kind);
+void func_00566860(s16 id);
+
 /* Runs the step D_0024B518 asks for: 1 func_007D4900 or func_007D50F0, 2 func_00838070. */
 void func_007D4890(void) {
     if (D_0024B518 != NULL) {
@@ -81,6 +228,22 @@ s32 func_007E3A20(DrawObjFull *o) {
         return 0;
     }
     return func_001ADEF0(1) % 100 < 50;
+}
+
+/* Whether item entry e can be used here: not a kind with unk16 while unk28 is 0, nor entry 0x54 in
+   stage 6. */
+s32 func_007E4B20(void *o, ItemEnt *e) {
+    if (e->unk28 == 0) {
+        if (ItemSlot_GetInfo(e->unk2)->unk16 != 0) {
+            return 0;
+        }
+    }
+    if (D_003137BA[0] == 6) {
+        if (e->unk28 == 0 && e->unk3 != 0 && e->unk4 == 0x54) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 /* For each of the four items on the partner (unkC84) other than the one in hand: loads the first of
@@ -136,6 +299,166 @@ s8 func_007E85E0(DrawObjFull *o, u8 *list, s32 n) {
     return best;
 }
 
+/* Which of list's n room items with ids 0xF to 0x12 func_00836150 rates lowest for obj (-1: none). */
+s8 func_007E8790(DrawObjFull *obj, u8 *list, s32 n) {
+    s32 i;
+    s8 best;
+    u8 low;
+    u8 rate;
+
+    best = -1;
+    low = 0xFF;
+    for (i = 0; i < n; i++) {
+        if (list[i] != 0 && D_003967D0[list[i]].unk6 >= 0xF && D_003967D0[list[i]].unk6 < 0x13) {
+            rate = func_00836150(obj, list[i]);
+            if (rate < low) {
+                best = i;
+                low = rate;
+            }
+        }
+    }
+    return best;
+}
+
+/* How a partner reacts to the lead's item (0xFF: not): 0xF at low health, 0x10-0x11 by status, 0x12
+   by unkBAC against the lead's D_00728500. */
+u8 func_007E8930(DrawObjFull *o, s32 item) {
+    f32 hp;
+    u8 r = 0xFF;
+
+    if (*(s16 *)D_003967F4[(u8)item] <= 0) {
+        return r;
+    }
+    switch (*(u16 *)D_003967D6[(u8)item]) {
+    case 0xF:
+        hp = (f32)D_00476DD0[0].unk544 / (f32)D_00476DD0[0].unk546;
+        if (hp <= D_002492A4) {
+            r = 8;
+        }
+        break;
+    case 0x10:
+        if (D_00476DD0[0].unkBA0 & 2) {
+            r = 7;
+        }
+        break;
+    case 0x11:
+        if (D_00476DD0[0].unkBA0 & 1) {
+            r = 9;
+        }
+        break;
+    case 0x12:
+        if (!((f32)(u32)D_00476DD0[0].unkBAC / (f32)(u32)D_00728500[D_00476DD0[0].unkB98] <= D_00249154)) {
+            r = 0xA;
+        }
+        break;
+    }
+    return r;
+}
+
+/* The item the partner should load: func_007E7060's (while talk state 2) or the one of its own
+   (below 0x190) with the most func_00836150. */
+u8 func_007E6EF0(DrawObjFull *o) {
+    u8 r = 0;
+    s32 n;
+    u8 it;
+    u8 slots[8];
+    u8 v;
+    s32 i;
+    s32 best = -1;
+    u8 most = 0;
+    s32 j;
+
+    if (o->unkBA4 & 0x2000000) {
+        return 0;
+    }
+    if (o->f2_unk10BA & 0x20) {
+        return 0;
+    }
+    n = func_00836BD0(o, slots, 8);
+    for (i = 0; i < n; i++) {
+        if (slots[i] == o->unkC7C) {
+            slots[i] = 0;
+        }
+    }
+    if (o->unk1077 == 2) {
+        r = func_007E7060(o, slots, n);
+    }
+    if (r == 0) {
+        for (j = 0; j < n; j++) {
+            it = slots[j];
+            if (it != 0 && D_003967D0[it].unk6 < 0x190) {
+                v = func_00836150(o, it);
+                if (v >= most) {
+                    most = v;
+                    best = j;
+                }
+            }
+        }
+        if (best >= 0) {
+            r = slots[best];
+        }
+    }
+    return r;
+}
+
+/* The partner says kind's line (unkB98 6 has a second set): with none left, first reloads the
+   item that gives it; sound, when set, plays after. */
+s32 func_007E9040(DrawObjFull *o, s32 kind, s16 sound) {
+    s8 how = 0;
+    s16 a;
+    s16 b;
+    s8 from;
+    u8 item;
+    s32 i;
+
+    a = Char_GetItemRoom(o);
+    b = o->unkB98 == 6 ? (s16)func_005C1CD0(o, (u8)kind) : 0;
+    if ((u8)kind == 0) {
+        return 0;
+    }
+    if (a + b <= 0) {
+        from = 0;
+        item = 0;
+        for (i = 0; i < 4; i++) {
+            if (o->unkC84[i] != 0 && ItemSlot_GetInfo(o->unkC84[i])->unk15 <= 0 && func_00836150(o, o->unkC84[i]) > 0) {
+                item = o->unkC84[i];
+                from = 1;
+            }
+        }
+        if (o->unkB98 == 6) {
+            for (i = 0; i < 4; i++) {
+                if (o->unkC88[i + 1] != 0 && ItemSlot_GetInfo(o->unkC88[i + 1])->unk15 <= 0 &&
+                    func_00836150(o, o->unkC88[i + 1]) > 0) {
+                    item = o->unkC88[i + 1];
+                    from = 2;
+                }
+            }
+        }
+        if (from != 0 && func_005C1430(o, item) == 0) {
+            func_005860C0(item);
+            how = from;
+        }
+    } else if (a > 0) {
+        how = 1;
+    } else if (b > 0) {
+        how = 2;
+    }
+    switch (how) {
+    case 1:
+        func_005C63C0(o, kind);
+        break;
+    case 2:
+        func_005C6420(o, kind);
+        break;
+    default:
+        return 0;
+    }
+    if (sound > 0) {
+        func_00566860(sound);
+    }
+    return 1;
+}
+
 /* What the first player is told about item (its D_003967F4 count 0 or less) by status and health. */
 u8 func_007E8AD0(DrawObjFull *o, u8 item) {
     f32 hp;
@@ -157,6 +480,114 @@ u8 func_007E8AD0(DrawObjFull *o, u8 item) {
     return r;
 }
 
+
+/* Puts partner o in mode n of the stage's table (by the lead's and its own character), with the
+   mode's entry. */
+/* (File 2's 0x10D8-0x10F3; object.h has no fields there.) */
+void func_007E97D0(DrawObjFull *o, u32 n) {
+    s32 mode = 0x309;
+    u32 count;
+    StageRows *s;
+    u8 *rows;
+    DrawObjFull *lead = D_00476DD0;
+
+    for (s = D_007F23C0, rows = NULL; s->stage != -1; s++) {
+        if (s->stage == D_003137BA[0]) {
+            rows = s->rows;
+            count = s->count;
+            break;
+        }
+    }
+    if (rows == NULL) {
+        mode = 0;
+    }
+    if (n >= count) {
+        mode = 0;
+    }
+    if (mode == 0x309) {
+        mode = rows[lead->unkB98 + n * 0x40 + o->unkB98 * 8];
+        if (mode >= 0x57U) {
+            mode = 0;
+        }
+    }
+    o->mode = n;
+    o->f2_unk100C = mode;
+    FIELD(o, ModeEntry *, 0x10D8) = &D_007F0000[mode];
+    memcpy((u8 *)o + 0x10DC, &D_007F0000[mode], 8);
+    memset((u8 *)o + 0x10E4, 0, 8);
+    memset((u8 *)o + 0x10EC, 0, 8);
+}
+
+/* Gives the three players the area's mode (D_008391A0). */
+void func_007E98E0(void) {
+    StageAreas *s;
+    u8 *rows;
+    s32 mode = 0;
+    u32 i;
+
+    for (s = D_008391A0, rows = NULL; s->stage != -1; s++) {
+        if (s->stage == D_003137BA[0]) {
+            rows = s->rows;
+            break;
+        }
+    }
+    if (rows != NULL) {
+        for (; rows[0] != 0xFF; rows += 7) {
+            if (rows[0] == D_003137BC[0] && rows[1] == D_003137BE[0]) {
+                mode = rows[2];
+                break;
+            }
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        func_007E97D0(&D_00476DD0[i], mode);
+    }
+}
+
+/* Once a frame, every player: remembers its states and sets what it has to say (f2_unk1094). */
+void func_007E9620(void) {
+    s32 i;
+    DrawObjFull *p;
+    DrawObjFull *lead = D_00476DD0;
+    RemarkRule *r;
+
+    for (i = 0; i < 8; i++) {
+        p = &D_00476DD0[i];
+        p->unk1082 = 0;
+        p->f2_unk1094[1] = 0;
+        p->f2_unk1094[0] = 0;
+        if (p->unk1076 != p->unk1075) {
+            p->unk1082 = 1;
+        }
+        p->unk1076 = p->unk1075;
+        p->unk106F = p->unk54F;
+        p->unk1079 = p->unk1078;
+        p->unk107B = p->unk107A;
+        p->unk1078 = func_005C6170(i);
+        p->unk107A = Player_GetVirusLevel(i);
+        /* match: the index in this order. */
+        r = (RemarkRule *)((u8 *)D_007F1370 + (lead->unkB98 * 9 + p->unkB98 * 72));
+        if (r->by1078[lead->unk1078] != 0) {
+            p->f2_unk1094[0] = 1;
+        }
+        if (r->by107A[lead->unk107A] != 0) {
+            p->f2_unk1094[0] = 1;
+        }
+        if (((lead->unkBA0 & 1) || (lead->unkBA0 & 2)) && r->hurt != 0) {
+            p->f2_unk1094[0] = 1;
+        }
+        r = &D_007F1320[p->unkB98];
+        if (r->by1078[p->unk1078] != 0) {
+            p->f2_unk1094[1] = 1;
+        }
+        if (r->by107A[p->unk107A] != 0) {
+            p->f2_unk1094[1] = 1;
+        }
+        if (((p->unkBA0 & 1) || (p->unkBA0 & 2)) && r->hurt != 0) {
+            p->f2_unk1094[1] = 1;
+        }
+    }
+}
 
 void func_007E99D0(u8 *arg0) {
     s32 var_a1;

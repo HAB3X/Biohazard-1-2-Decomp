@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_bufs.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_bufs.c). ssl3_setup_buffers, from ssl/s3_both.c. */
+
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,11 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * ssl3_setup_buffers, from ssl/s3_both.c.
- */
-/* SSL-C: the read buffer is allocated by ssl3_alloc_read_buf. */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"
@@ -69,37 +65,39 @@
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
 #line 500 /* the line number is part of the binary */
 
+/* SSL-C: the read buffer is allocated by ssl3_alloc_read_buf. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_bufs.c ssl3_setup_buffers
 #line 74
+
 int ssl3_setup_buffers(s)
-SSL *s; {
+SSL *s;
+{
     unsigned char *p;
     int len;
 
-    if (s->s3->rbuf.buf == NULL)
-        {
-        if (!ssl3_alloc_read_buf(s,s->rbuf_size))
+    if (s->s3->rbuf.buf == NULL) {
+        if (!ssl3_alloc_read_buf(s, s->rbuf_size)) {
             goto err;
         }
-
-    if (s->s3->wbuf.buf == NULL)
-        {
-        if ((s->wbuf_size <= 0) ||
-            (s->wbuf_size > 16384))
-            s->wbuf_size=16384;
-        len=s->wbuf_size;
-        len+=57;
-        if ((p=(unsigned char *)Malloc(len)) == NULL)
-            goto err;
-        s->s3->wbuf.buf=p;
-        s->s3->wbuf.alloc_size=len;
-        }
-    s->packet= &(s->s3->rbuf.buf[0]);
-    return(1);
-err:
-    SSLerr(157,ERR_R_MALLOC_FAILURE);
-    return(0);
     }
+
+    if (s->s3->wbuf.buf == NULL) {
+        if ((s->wbuf_size <= 0) || (s->wbuf_size > 16384)) {
+            s->wbuf_size = 16384;
+        }
+        len = s->wbuf_size;
+        len += 57;
+        if ((p = (unsigned char *)Malloc(len)) == NULL) {
+            goto err;
+        }
+        s->s3->wbuf.buf = p;
+        s->s3->wbuf.alloc_size = len;
+    }
+    s->packet = &(s->s3->rbuf.buf[0]);
+    return (1);
+err:
+    SSLerr(157, ERR_R_MALLOC_FAILURE);
+    return (0);
+}

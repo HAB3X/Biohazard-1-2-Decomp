@@ -1,10 +1,7 @@
 // cc: ee-gcc2.9-991111+as210 -O0 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC2220.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BC2220 RC2_encrypt
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: RC2_encrypt.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC2220.c. */
+
 #include "pes6/types.h"
 
 #define ROTATE_LEFT(v, n)                                                                          \
@@ -13,7 +10,9 @@
         (v) >>= 16 - (n);                                                                          \
         (v) |= t;                                                                                  \
     }
+
 #define MIX(v, prev, other, next) ((v) += ((prev) & (other)) + (~(prev) & (next)))
+
 #define MIX_FIRST_THREE(k)                                                                         \
     {                                                                                              \
         MIX(a, d, c, b);                                                                           \
@@ -34,6 +33,7 @@
         a += schedule[(k) + 4];                                                                    \
         ROTATE_LEFT(d, 5);                                                                         \
     }
+
 #define END_ROUND_GROUP(k)                                                                         \
     {                                                                                              \
         MIX_FIRST_THREE(k);                                                                        \
@@ -41,6 +41,7 @@
         d += ~c & a;                                                                               \
         ROTATE_LEFT(d, 5);                                                                         \
     }
+
 #define MASH()                                                                                     \
     {                                                                                              \
         a += schedule[d & 63];                                                                     \
@@ -49,9 +50,8 @@
         d += schedule[c & 63];                                                                     \
     }
 
-
 // src: PES6 src/overlays/https/func_00BC2220.c func_00BC2220
-void func_00BC2220(u64 *block, const u16 *key) {
+void RC2_encrypt(u64 *block, const u16 *key) {
     u16 t;
     u16 a, b, c, d;
     const u16 *schedule;

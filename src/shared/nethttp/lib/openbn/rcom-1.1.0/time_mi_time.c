@@ -1,18 +1,14 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_time.c). */
-/*
- * time_mi_time.
- */
-/* match: the PS2 clock gives whole seconds */
 
 #include <sys/time.h>
-
 #include "nethttp/rcom-1.1.0/time_mi.h"
 
 long sceGetTime(void);
 
 /* Fills the scratch with the current time (gettimeofday): R_ERROR_BAD_VALUE when it fails, R_ERROR_NULL_ARG when the
  * scratch is 0. */
+/* match: the PS2 clock gives whole seconds */
 // src: OPENBN ref/rcom-1.1.0/time_mi_time.c time_mi_time
 int time_mi_time(void *scratch) {
     long now;

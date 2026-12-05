@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_pubkey.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_pubkey.c).
+   ASN1err(ASN1_F_D2I_X509_PUBKEY,ASN1_R_LENGTH_MISMATCH); ASN1err(ASN1_F_X509_PUBKEY_NEW,ASN1_R_LENGTH_MISMATCH); */
+
 /* crypto/asn1/x_pubkey.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,28 +59,24 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * ASN1err(ASN1_F_D2I_X509_PUBKEY,ASN1_R_LENGTH_MISMATCH);
- * ASN1err(ASN1_F_X509_PUBKEY_NEW,ASN1_R_LENGTH_MISMATCH);
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/asn1/asn1_mac.h"
 
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_pubkey.c i2d_X509_PUBKEY
-int i2d_X509_PUBKEY(a,pp)
+int i2d_X509_PUBKEY(a, pp)
 X509_PUBKEY *a;
-unsigned char **pp; {
+unsigned char **pp;
+{
     M_ASN1_I2D_vars(a);
 
-    M_ASN1_I2D_len(a->algor,    i2d_X509_ALGOR);
-    M_ASN1_I2D_len(a->public_key,   i2d_ASN1_BIT_STRING);
+    M_ASN1_I2D_len(a->algor, i2d_X509_ALGOR);
+    M_ASN1_I2D_len(a->public_key, i2d_ASN1_BIT_STRING);
 
     M_ASN1_I2D_seq_total();
 
-    M_ASN1_I2D_put(a->algor,    i2d_X509_ALGOR);
-    M_ASN1_I2D_put(a->public_key,   i2d_ASN1_BIT_STRING);
+    M_ASN1_I2D_put(a->algor, i2d_X509_ALGOR);
+    M_ASN1_I2D_put(a->public_key, i2d_ASN1_BIT_STRING);
 
     M_ASN1_I2D_finish();
-    }
+}

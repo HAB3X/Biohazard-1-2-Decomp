@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pem_lib.c). */
+
 /* crypto/pem/pem_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,10 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* PEMerr(PEM_F_PEM_WRITE_BIO,ERR_R_MALLOC_FAILURE);
- * PEMerr(PEM_F_PEM_READ_BIO,ERR_R_MALLOC_FAILURE);
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
@@ -72,14 +69,15 @@
 #ifndef NO_DES
 #include "openbn/sslc-2.1.0/crypto/des/des.h"
 #endif
-
-#define MIN_LENGTH  4
 #define PEM_BUFSIZE 1024
-
 #ifndef NOPROTO
-int load_iv(unsigned char **fromp,unsigned char *to, int num);
+
+int load_iv(unsigned char **fromp, unsigned char *to, int num);
+
 #else
+
 int load_iv();
+
 #endif
 
 /* SSL-C: this unit keeps PEM_do_header, PEM_get_EVP_CIPHER_CTX and load_iv; PEM_read_bio is in
@@ -87,111 +85,140 @@ int load_iv();
 
 /* SSL-C: cipher is an EVP_CIPHER_CTX already set up with cipher and IV, and EVP_DecryptInit is
  * called again on it with NULL type and iv. The key buffer is 32 bytes. */
+/* PEMerr(PEM_F_PEM_WRITE_BIO,ERR_R_MALLOC_FAILURE);
+ * PEMerr(PEM_F_PEM_READ_BIO,ERR_R_MALLOC_FAILURE);
+ */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib.c PEM_do_header
 #line 91
+
 int PEM_do_header(cipher, data, plen, callback)
 EVP_CIPHER_CTX *cipher;
 unsigned char *data;
 long *plen;
-int (*callback)(); {
-    int i,j,o,klen;
+int (*callback)();
+
+{
+    int i, j, o, klen;
     long len;
     unsigned char key[32];
     char buf[PEM_BUFSIZE];
 
-    len= *plen;
+    len = *plen;
 
-    if (EVP_CIPHER_CTX_cipher(cipher) == NULL) return(1);
-    if (callback == NULL)
-        klen=pem_pwd_def_cb(buf,PEM_BUFSIZE,0);
-    else
-        klen=callback(buf,PEM_BUFSIZE,0);
-    if (klen <= 0)
-        {
-#line 388 /* the line number is part of the binary */
-        PEMerr(PEM_F_PEM_DO_HEADER,PEM_R_BAD_PASSWORD_READ);
-        return(0);
-        }
-    if (!EVP_BytesToKey(EVP_CIPHER_CTX_cipher(cipher),EVP_md5_digest(),
-        EVP_CIPHER_CTX_iv(cipher),(unsigned char *)buf,klen,1,key,NULL))
-        return(0);
-
-    j=(int)len;
-    if (!EVP_DecryptInit(cipher,NULL,key,NULL))
-        return(0);
-    EVP_DecryptUpdate(cipher,data,&i,data,j);
-    o=EVP_DecryptFinal(cipher,&(data[i]),&j);
-    EVP_CIPHER_CTX_cleanup(cipher);
-    memset((char *)buf,0,sizeof(buf));
-    memset((char *)key,0,sizeof(key));
-    j+=i;
-    if (!o)
-        {
-#line 407 /* the line number is part of the binary */
-        PEMerr(PEM_F_PEM_DO_HEADER,PEM_R_BAD_DECRYPT);
-        return(0);
-        }
-    *plen=j;
-    return(1);
+    if (EVP_CIPHER_CTX_cipher(cipher) == NULL) {
+        return (1);
     }
+    if (callback == NULL) {
+        klen = pem_pwd_def_cb(buf, PEM_BUFSIZE, 0);
+    } else {
+        klen = callback(buf, PEM_BUFSIZE, 0);
+    }
+    if (klen <= 0) {
+#line 388 /* the line number is part of the binary */
+        PEMerr(PEM_F_PEM_DO_HEADER, PEM_R_BAD_PASSWORD_READ);
+        return (0);
+    }
+    if (!EVP_BytesToKey(EVP_CIPHER_CTX_cipher(cipher), EVP_md5_digest(), EVP_CIPHER_CTX_iv(cipher),
+                        (unsigned char *)buf, klen, 1, key, NULL)) {
+        return (0);
+    }
+
+    j = (int)len;
+    if (!EVP_DecryptInit(cipher, NULL, key, NULL)) {
+        return (0);
+    }
+    EVP_DecryptUpdate(cipher, data, &i, data, j);
+    o = EVP_DecryptFinal(cipher, &(data[i]), &j);
+    EVP_CIPHER_CTX_cleanup(cipher);
+    memset((char *)buf, 0, sizeof(buf));
+    memset((char *)key, 0, sizeof(key));
+    j += i;
+    if (!o) {
+#line 407 /* the line number is part of the binary */
+        PEMerr(PEM_F_PEM_DO_HEADER, PEM_R_BAD_DECRYPT);
+        return (0);
+    }
+    *plen = j;
+    return (1);
+}
 
 /* SSL-C: cipher is an EVP_CIPHER_CTX the caller allocated, set up here with EVP_DecryptInit; the
  * IV is a local buffer of EVP_CIPHER_iv_length(enc) bytes. */
 extern char D_0071D380[];
+
 extern char D_0071D390[];
+
 extern char D_0071D3A0[];
+
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib.c PEM_get_EVP_CIPHER_CTX
 #line 140
-int PEM_get_EVP_CIPHER_CTX(header,cipher)
+
+int PEM_get_EVP_CIPHER_CTX(header, cipher)
 char *header;
-EVP_CIPHER_CTX *cipher; {
-    EVP_CIPHER *enc=NULL;
-    char *p,c;
+EVP_CIPHER_CTX *cipher;
+{
+    EVP_CIPHER *enc = NULL;
+    char *p, c;
     unsigned char iv[EVP_MAX_IV_LENGTH];
 
     EVP_CIPHER_CTX_cleanup(cipher);
-    if ((header == NULL) || (*header == '\0') || (*header == '\n'))
-        return(1);
-    if (strncmp(header,D_0071D380 /* "Proc-Type: " */,11) != 0)
+    if ((header == NULL) || (*header == '\0') || (*header == '\n')) {
+        return (1);
+    }
+    if (strncmp(header, D_0071D380 /* "Proc-Type: " */, 11) != 0)
 #line 432 /* the line number is part of the binary */
-        { PEMerr(PEM_F_PEM_GET_EVP_CIPHER_CTX,PEM_R_NOT_PROC_TYPE); return(0); }
-    header+=11;
-    if (*header != '4') return(0); header++;
-    if (*header != ',') return(0); header++;
-    if (strncmp(header,D_0071D390 /* "ENCRYPTED" */,9) != 0)
-        { PEMerr(PEM_F_PEM_GET_EVP_CIPHER_CTX,PEM_R_NOT_ENCRYPTED); return(0); }
+    {
+        PEMerr(PEM_F_PEM_GET_EVP_CIPHER_CTX, PEM_R_NOT_PROC_TYPE);
+        return (0);
+    }
+    header += 11;
+    if (*header != '4') {
+        return (0);
+    }
+    header++;
+    if (*header != ',') {
+        return (0);
+    }
+    header++;
+    if (strncmp(header, D_0071D390 /* "ENCRYPTED" */, 9) != 0) {
+        PEMerr(PEM_F_PEM_GET_EVP_CIPHER_CTX, PEM_R_NOT_ENCRYPTED);
+        return (0);
+    }
     for (; (*header != '\n') && (*header != '\0'); header++)
         ;
-    if (*header == '\0')
-        { PEMerr(PEM_F_PEM_GET_EVP_CIPHER_CTX,PEM_R_SHORT_HEADER); return(0); }
-    header++;
-    if (strncmp(header,D_0071D3A0 /* "DEK-Info: " */,10) != 0)
-        { PEMerr(PEM_F_PEM_GET_EVP_CIPHER_CTX,PEM_R_NOT_DEK_INFO); return(0); }
-    header+=10;
-
-    p=header;
-    for (;;)
-        {
-        c= *header;
-        if (!(	((c >= 'A') && (c <= 'Z')) || (c == '-') ||
-            ((c >= '0') && (c <= '9'))))
-            break;
-        header++;
-        }
-    *header='\0';
-    enc=EVP_OBJ_get_cipherbyname(p);
-    *header=c;
-    header++;
-
-    if (enc == NULL)
-        {
-        PEMerr(PEM_F_PEM_GET_EVP_CIPHER_CTX,PEM_R_UNSUPPORTED_ENCRYPTION);
-        return(0);
-        }
-    if (!load_iv((unsigned char **)&header,iv,EVP_CIPHER_iv_length(enc)))
-        return(0);
-
-    return(EVP_DecryptInit(cipher,enc,NULL,iv));
+    if (*header == '\0') {
+        PEMerr(PEM_F_PEM_GET_EVP_CIPHER_CTX, PEM_R_SHORT_HEADER);
+        return (0);
     }
+    header++;
+    if (strncmp(header, D_0071D3A0 /* "DEK-Info: " */, 10) != 0) {
+        PEMerr(PEM_F_PEM_GET_EVP_CIPHER_CTX, PEM_R_NOT_DEK_INFO);
+        return (0);
+    }
+    header += 10;
+
+    p = header;
+    for (;;) {
+        c = *header;
+        if (!(((c >= 'A') && (c <= 'Z')) || (c == '-') || ((c >= '0') && (c <= '9')))) {
+            break;
+        }
+        header++;
+    }
+    *header = '\0';
+    enc = EVP_OBJ_get_cipherbyname(p);
+    *header = c;
+    header++;
+
+    if (enc == NULL) {
+        PEMerr(PEM_F_PEM_GET_EVP_CIPHER_CTX, PEM_R_UNSUPPORTED_ENCRYPTION);
+        return (0);
+    }
+    if (!load_iv((unsigned char **)&header, iv, EVP_CIPHER_iv_length(enc))) {
+        return (0);
+    }
+
+    return (EVP_DecryptInit(cipher, enc, NULL, iv));
+}
 
 int load_iv();

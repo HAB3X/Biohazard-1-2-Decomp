@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ctxctrl.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ctxctrl.c). SSL_CTX_ctrl, ssl_cipher_id_cmp and
+   ssl_cipher_ptr_id_cmp, from ssl/ssl_lib.c. */
+
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,13 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * SSL_CTX_ctrl, ssl_cipher_id_cmp and ssl_cipher_ptr_id_cmp, from ssl/ssl_lib.c.
- */
-/* SSL-C: struct ssl_rw_st (the two symmetric blocks of ssl_st) is in ssl.h: ssl3_change_cipher_state
- * uses it too. */
-/* SSL-C: a switch(cmd) dispatcher, not the stock one-liner. */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"

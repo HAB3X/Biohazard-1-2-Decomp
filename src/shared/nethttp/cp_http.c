@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
-/* NETHTTP.BIN: Capcom's HTTP client over Sony's libhttp (the CpInet code of the game's network test). Each state
-   handler is one entry of the table func_00712A60 dispatches on `state`; a failing handler sets `error` and
-   `error_stage` and goes to the state that cleans up. */
+/* NETHTTP.BIN: Capcom's HTTP client over Sony's libhttp: the slots of a transfer, its state handlers and what they
+   clean up. http_test_proc dispatches on `state` through the table at jtbl_00719EF0; a handler that fails sets the
+   error and its stage and goes to a state that cleans up. The names HttpTask* and http_test_* are Monster Hunter's,
+   whose table holds the same handlers at the same places. */
+#include "nethttp/cp_http.h"
 
 /* netwk's functions, by the names its lists give them: File 1's nethttp lists don't have those, File 2's don't
    have the address names. */
@@ -13,7 +15,7 @@
 #define SetSendStringData2 func_00558DF0
 #define Write_Socket func_00558F30
 #define lbs_encode_ex func_005BF6A0
-#define CP_CMD_URL 0xC7  /* the commands func_00714730 sends */
+#define CP_CMD_URL 0xC7  /* the commands http_test_13 sends */
 #define CP_CMD_FORM 0xC8
 #else
 #define func_00574C70 BsMemAlloc
@@ -28,102 +30,12 @@
 #define CP_CMD_FORM 0xCC
 #endif
 
-typedef struct {
-    char unk_0[8];
-    unsigned short status; /* 0x8 */
-    char unk_A[0x26];
-    int unk_30;
-} CpResponse;
-
-typedef struct {
-    char *username;
-    char *realm;
-    char *password;
-    char *uri;
-    char *nonce;
-    char *cnonce;
-    char *opaque;
-    int algorithm;
-    int nc;
-    int qop;
-    int method;
-    char *entity;
-    int entity_len;
-} CpDigest;
-
-struct sceHTTPAuthList {
-    char unk_0[8];
-    int type; /* 0x8 */
-    char *realm;
-    char unk_10[8];
-    char *nonce;  /* 0x18 */
-    char *opaque; /* 0x1C */
-    char unk_20[4];
-    int algorithm; /* 0x24 */
-    int qop;       /* 0x28 */
-};
-
-struct sceHTTPParsedURI {
-    char unk_0[0x14];
-    char *path;
-};
-
-typedef struct {
-    char *url;
-} CpLocations;
-
-typedef struct CpHttp {
-    /* 0x00 */ signed char unk_00;
-    /* 0x01 */ signed char flags;
-    /* 0x02 */ signed char no_cache;
-    /* 0x03 */ char unk_03;
-    /* 0x04 */ char *url;
-    /* 0x08 */ char unk_08[8];
-    /* 0x10 */ unsigned char *buf;
-    /* 0x14 */ int buf_size;
-    /* 0x18 */ char *referer;
-    /* 0x1C */ char *user;
-    /* 0x20 */ char *password;
-    /* 0x24 */ char *proxy_user;
-    /* 0x28 */ char *proxy_password;
-    /* 0x2C */ signed char method;
-    /* 0x2D */ char unk_2D[3];
-    /* 0x30 */ char *post;
-    /* 0x34 */ signed char unk_34;
-    /* 0x35 */ signed char abort;
-    /* 0x36 */ char unk_36[2];
-    /* 0x38 */ int len;
-    /* 0x3C */ signed char error_stage;
-    /* 0x3D */ signed char error;
-    /* 0x3E */ signed char unk_3E;
-    /* 0x3F */ signed char sjis;
-    /* 0x40 */ unsigned char state;
-    /* 0x41 */ unsigned char step;
-    /* 0x42 */ short timer;
-    /* 0x44 */ short unk_44;
-    /* 0x46 */ signed char unk_46;
-    /* 0x47 */ char unk_47[0xD];
-    /* 0x54 */ char cnonce[0x10];
-    /* 0x64 */ void (*run)(struct CpHttp *http);
-    /* 0x68 */ signed char used;
-    /* 0x69 */ signed char result;
-    /* 0x6A */ char unk_6A[2];
-    /* 0x6C */ struct sceHTTPClient *client;
-    /* 0x70 */ struct sceHTTPParsedURI *uri_70;
-    /* 0x74 */ struct sceHTTPParsedURI *uri_74;
-    /* 0x78 */ struct sceHTTPParsedURI *uri_78;
-    /* 0x7C */ CpResponse *response;
-    /* 0x80 */ struct sceHTTPAuthList *auth_list;
-    /* 0x84 */ struct sceHTTPAuthInfo *auth_info;
-    /* 0x88 */ CpDigest digest;
-    /* 0xBC */ struct sceHTTPHeaderList *headers;
-} CpHttp; /* size 0xC0 */
-
+/* the network test's work area, as far as the client reaches it */
 typedef struct CpWork {
-    char unk_0[0x4DB5C];
-    char *mem_files[3];
-    char unk_4DB68[0x1D54];
-    CpHttp http[1];
+    /* 0x00000 */ char unk_00000[0x4DB5C];
+    /* 0x4DB5C */ char *mem_files[3]; /* the pages built into memory */
+    /* 0x4DB68 */ char unk_4DB68[0x1D54];
+    /* 0x4F8BC */ CpHttp http[1];
 } CpWork;
 
 typedef struct {
@@ -140,10 +52,10 @@ extern const char D_00719AF0[];
 extern CpHttp *D_0023C248;
 extern unsigned char D_0068B540[];
 typedef struct {
-    unsigned int status; /* 0x0 */
-    char unk_4[9];
-    unsigned char unk_D;
-    unsigned short unk_E;
+    /* 0x0 */ unsigned int status;
+    /* 0x4 */ char unk_4[0x9];
+    /* 0xD */ unsigned char unk_D; /* set once a request has been sent to the lobby server */
+    /* 0xE */ unsigned short unk_E; /* the seed lbs_encode_ex takes */
 } CpRecv;
 extern CpRecv D_0064C690;
 
@@ -177,9 +89,11 @@ void func_00575FC0(unsigned char *buf);
 void SlashToBackslash(char *path);
 int file_size_query(char *path);
 void func_0018D2A0(char *path, unsigned char *buf, int size);
+/* Looks for a byte only Shift-JIS starts a character with (0x81-0xA0, not 0x8E) and remembers the answer. */
 int is_sjis(CpHttp *http, unsigned char *s, int n);
 int func_001A9730(int n, unsigned char *buf);
-void func_00712A60(CpHttp *http);
+void http_test_proc(CpHttp *http);
+/* libhttp's request callback: stores its result in the byte given as the argument. */
 void func_00712A90(int unused, unsigned char value, unsigned char *dst);
 struct sceHTTPHeaderList *sceHTTPAddHeaderList(struct sceHTTPHeaderList *list, const char *name, const char *value);
 void SetSendCommand(unsigned char *buf, int cmd);
@@ -215,17 +129,13 @@ int rand(void);
 int sprintf(char *s, const char *fmt, ...);
 extern const char D_0071FBE0[];
 
-/* the result bytes every state sets when it ends the transfer */
-#define CP_HTTP_END(http, code, kind, next) \
-    do { (http)->error = (code); (http)->error_stage = (kind); (http)->state = (next); } while (0)
-
-void func_00712A90(int unused, unsigned char value, unsigned char *dst)
-{
+void func_00712A90(int unused, unsigned char value, unsigned char *dst) {
     *dst = value;
 }
 
-int func_00712860(void)
-{
+/* Clears the header lists and the first transfer slot, starts libhttp with the browser's allocator and loads the one CA
+   certificate for libhttps. Returns 0, or -1 when either fails. */
+int HttpTaskInitialize(void) {
     CaData ca;
 
     D_0023C258 = 0;
@@ -246,8 +156,8 @@ int func_00712860(void)
     return -(sceHTTPSInitCertFromMemory(0, 1, &ca, 0, 0) < 0);
 }
 
-CpHttp *func_00712950(void)
-{
+/* Hands out a free transfer slot (there is one), cleared and set to run the state table; 0 when none is free. */
+CpHttp *HttpTaskPull(void) {
     unsigned int i;
     CpHttp *http;
 
@@ -255,16 +165,16 @@ CpHttp *func_00712950(void)
         if (http->used == 0) {
             memset(http, 0, sizeof(CpHttp));
             http->used = 1;
-            http->run = func_00712A60;
-            http->unk_46 = i;
+            http->run = http_test_proc;
+            http->index = i;
             return http;
         }
     }
     return 0;
 }
 
-int func_007129E0(void)
-{
+/* Returns 1 when a transfer slot is free. */
+int HttpTaskPullCheck(void) {
     unsigned int i;
     CpHttp *http;
 
@@ -276,8 +186,7 @@ int func_007129E0(void)
     return 0;
 }
 
-int is_sjis(CpHttp *http, unsigned char *s, int n)
-{
+int is_sjis(CpHttp *http, unsigned char *s, int n) {
     while (n > 0) {
         if ((*s >= 0x81 && *s <= 0x8D) || (*s >= 0x8F && *s <= 0xA0)) {
             http->sjis = 1;
@@ -290,8 +199,8 @@ int is_sjis(CpHttp *http, unsigned char *s, int n)
     return 0;
 }
 
-void func_007143F0(CpHttp *http)
-{
+/* State 9: frees what the request made, the libhttp client and the URLs, and steps on. */
+void http_test_09(CpHttp *http) {
     if (http->auth_list != 0) {
         sceHTTPFreeAuthList(http->auth_list);
     }
@@ -337,36 +246,35 @@ void func_007143F0(CpHttp *http)
     http->state++;
 }
 
-void func_00714C20(CpHttp *http)
-{
+/* State 18: has func_001A9730 fill the buffer for the number at url + 9, and steps on. */
+void http_test_18(CpHttp *http) {
     http->len = func_001A9730(atoi(http->url + 9), http->buf);
     http->state++;
 }
 
-void func_00714520(CpHttp *http)
-{
+/* States 10 and 12: the transfer is over; turns the interface-problem checks back on. */
+void http_test_10(CpHttp *http) {
     http->used = 2;
     CpInetInterfaceProblemEnable(1);
 }
 
-void func_00714720(CpHttp *http)
-{
+void http_test_12(CpHttp *http) {
     http->used = 2;
     CpInetInterfaceProblemEnable(1);
 }
 
-void http_test_15(CpHttp *http)
-{
+/* States 15 and 17: the transfer is over. */
+void http_test_15(CpHttp *http) {
     http->used = 2;
 }
 
-void http_test_17(CpHttp *http)
-{
+void http_test_17(CpHttp *http) {
     http->used = 2;
 }
 
-void func_00714530(CpHttp *http)
-{
+/* State 11, after an error: releases as much as error_stage says was set up (each case falls into the next), turns
+   libhttp's error into the number left in error_stage (1 to 8), and goes to state 12. */
+void http_test_11(CpHttp *http) {
     int code;
 
     code = 0;
@@ -461,8 +369,9 @@ void func_00714530(CpHttp *http)
     http->state = 0xC;
 }
 
-void func_00712B00(CpHttp *http)
-{
+/* State 0: picks by the URL's scheme what to do: a file, one of the three pages built into memory, a request to the
+   lobby server, or a request over the network. */
+void http_test_00(CpHttp *http) {
     char path[0x100];
     int size;
     int n;
@@ -486,7 +395,7 @@ void func_00712B00(CpHttp *http)
             func_0018D2A0(path, http->buf, size);
             http->buf[size] = 0;
             http->len = size;
-            if (http->unk_34) {
+            if (http->convert) {
                 if (!is_sjis(http, http->buf, size)) {
                     func_00575FC0(http->buf);
                 }
@@ -514,7 +423,7 @@ void func_00712B00(CpHttp *http)
                 memcpy(http->buf, D_0023C08C->mem_files[n], size);
                 http->buf[size] = 0;
                 http->len = size;
-                if (http->unk_34) {
+                if (http->convert) {
                     if (!is_sjis(http, http->buf, size)) {
                         func_00575FC0(http->buf);
                     }
@@ -536,7 +445,7 @@ void func_00712B00(CpHttp *http)
         if (CpInetInterfaceGetStatus() != 3) {
             CP_HTTP_END(http, 0xF, 0, 0xB);
         } else {
-            http->unk_00 = 0;
+            http->https = 0;
             http->state++;
             http->step = 0;
         }
@@ -545,7 +454,7 @@ void func_00712B00(CpHttp *http)
         if (CpInetInterfaceGetStatus() != 3) {
             CP_HTTP_END(http, 0xF, 0, 0xB);
         } else {
-            http->unk_00 = 1;
+            http->https = 1;
             http->state++;
             http->step = 0;
         }
@@ -556,8 +465,9 @@ void func_00712B00(CpHttp *http)
     }
 }
 
-void func_00713CC0(CpHttp *http)
-{
+/* State 7: closes the connection and goes by the status code: follows a redirection, asks for the user's name and
+   password on 401 and 407, notes other errors, and checks the Authentication-Info the server sent. */
+void http_test_07(CpHttp *http) {
     CpLocations *loc;
 
     if (http->abort) {
@@ -568,7 +478,7 @@ void func_00713CC0(CpHttp *http)
         CP_HTTP_END(http, 8, 2, 0xB);
         return;
     }
-    http->unk_3E = 0;
+    http->http_error = 0;
     switch (http->response->status) {
     case 300:
     case 301:
@@ -628,7 +538,7 @@ void func_00713CC0(CpHttp *http)
     case 504:
     case 505:
     case 507:
-        http->unk_3E = 1;
+        http->http_error = 1;
         http->state += 2;
         break;
     default:
@@ -665,8 +575,9 @@ void func_00713CC0(CpHttp *http)
     }
 }
 
-void func_007140F0(CpHttp *http)
-{
+/* State 8: answers the server's or the proxy's authentication challenge (Basic or Digest) and sends the request
+   again. */
+void http_test_08(CpHttp *http) {
     short status;
     int method;
 
@@ -728,7 +639,7 @@ void func_007140F0(CpHttp *http)
             http->digest.qop = http->auth_list->qop & 2;
         }
         if (http->digest.qop != 0) {
-            int seed = http->response->unk_30;
+            int seed = http->response->date;
 
             sprintf(http->cnonce, D_0071FBE0, seed + rand());
             http->digest.cnonce = http->cnonce;
@@ -758,11 +669,8 @@ void func_007140F0(CpHttp *http)
     http->password = 0;
 }
 
-#define CP_OPTION(http, failed) \
-    do { if (failed) { CP_HTTP_END(http, 3, 2, 0xB); return; } } while (0)
-
-void func_00712FF0(CpHttp *http)
-{
+/* State 3: sets the request's options, step 0, and the Referer and no-cache headers, step 1. */
+void http_test_03(CpHttp *http) {
     int version;
 
     if (http->abort) {
@@ -847,12 +755,12 @@ void func_00712FF0(CpHttp *http)
             CP_HTTP_END(http, 3, 2, 0xB);
             return;
         }
-        /* the same code as func_00712A90, inside func_00712A60's piece of the asm */
-        if (sceHTTPSetOption(http->client, 0x17, (char *)func_00712A60 + 0x20, &http->result) < 0) {
+        /* the same code as func_00712A90, inside http_test_proc's piece of the asm */
+        if (sceHTTPSetOption(http->client, 0x17, (char *)http_test_proc + 0x20, &http->result) < 0) {
             CP_HTTP_END(http, 3, 2, 0xB);
             return;
         }
-        if (http->unk_00) {
+        if (http->https) {
             if (http->flags & 2) {
                 if (sceHTTPSetOption(http->client, 4, http->uri_78) < 0) {
                     CP_HTTP_END(http, 3, 2, 0xB);
@@ -912,8 +820,9 @@ void func_00712FF0(CpHttp *http)
     }
 }
 
-void func_00714730(CpHttp *http)
-{
+/* State 13: sends the request through the lobby server instead: the URL, or for a POST the URL and each form field
+   encoded. */
+void http_test_13(CpHttp *http) {
     int count = 1;
 
     if (http->abort) {

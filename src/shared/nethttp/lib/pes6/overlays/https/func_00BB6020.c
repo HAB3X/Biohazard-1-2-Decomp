@@ -1,19 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB6020.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BB6020 lh_new
-#define func_00BB6818 lh_strhash
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: lh_new.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB6020.c. */
+
+#include "nethttp/sslc/mem.h"
 
 typedef unsigned int size_t;
+
 extern int strcmp(const char *, const char *);
-extern void func_00BC0A88(void *);
-extern void *func_00BC0A38(size_t __size);
+
 typedef struct lhash_node_st LHASH_NODE;
+
 typedef struct lhash_st {
     LHASH_NODE **b;
     int (*comp)();
@@ -40,22 +36,25 @@ typedef struct lhash_st {
     unsigned long num_hash_comps;
     int error;
 } LHASH;
-extern unsigned long func_00BB6818(char *c);
 
+extern unsigned long lh_strhash(char *c);
 
 // src: PES6 src/overlays/https/func_00BB6020.c func_00BB6020
-LHASH *func_00BB6020(unsigned long (*h)(), int (*c)()) {
+LHASH *lh_new(unsigned long (*h)(), int (*c)()) {
     LHASH *ret;
     int i;
-    if ((ret = (LHASH *)func_00BC0A38(sizeof(LHASH))) == ((void *)0))
+    if ((ret = (LHASH *)R_malloc(sizeof(LHASH))) == ((void *)0)) {
         goto err0;
-    if ((ret->b = (LHASH_NODE **)func_00BC0A38((sizeof(LHASH_NODE *)) * 16)) == ((void *)0))
+    }
+    if ((ret->b = (LHASH_NODE **)R_malloc((sizeof(LHASH_NODE *)) * 16)) == ((void *)0)) {
         goto err1;
-    for (i = 0; i < 16; i++)
+    }
+    for (i = 0; i < 16; i++) {
         ret->b[i] = (void *)0;
+    }
 
     ret->comp = (c == ((void *)0)) ? ((int (*)())strcmp) : (c);
-    ret->hash = (h == ((void *)0)) ? ((unsigned long (*)())func_00BB6818) : (h);
+    ret->hash = (h == ((void *)0)) ? ((unsigned long (*)())lh_strhash) : (h);
     ret->num_nodes = 16 / 2;
     ret->num_alloc_nodes = 16;
     ret->p = 0;
@@ -79,7 +78,7 @@ LHASH *func_00BB6020(unsigned long (*h)(), int (*c)()) {
     ret->error = 0;
     return ret;
 err1:
-    func_00BC0A88((char *)((char *)ret));
+    R_free((char *)((char *)ret));
 
 err0:
     return (void *)0;

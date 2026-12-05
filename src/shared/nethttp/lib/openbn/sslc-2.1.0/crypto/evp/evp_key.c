@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_key.c). */
-#define prompt_string D_007206A8
+
 /* crypto/evp/evp_key.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -58,8 +58,9 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* should be init to zeros. */
 
+/* the donor headers' and sources' names for these */
+#define prompt_string D_007206A8
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/x509/x509.h"
@@ -71,19 +72,22 @@ extern char prompt_string[80];
 #ifdef NO_DES
 #endif
 
+/* should be init to zeros. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_key.c EVP_set_pw_prompt
-void EVP_set_pw_prompt(prompt)
-char *prompt; {
-    if (prompt == NULL)
-        prompt_string[0]='\0';
-    else
-        strncpy(prompt_string,prompt,79);
+void EVP_set_pw_prompt(prompt) char *prompt;
+{
+    if (prompt == NULL) {
+        prompt_string[0] = '\0';
+    } else {
+        strncpy(prompt_string, prompt, 79);
     }
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_key.c EVP_get_pw_prompt
 char *EVP_get_pw_prompt() {
-    if (prompt_string[0] == '\0')
-        return(NULL);
-    else
-        return(prompt_string);
+    if (prompt_string[0] == '\0') {
+        return (NULL);
+    } else {
+        return (prompt_string);
     }
+}

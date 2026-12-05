@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_sock.c). */
+
 /* crypto/bio/bss_sock.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,54 +58,34 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #if !defined(NO_SOCK) || defined(BIO_FD)
-
 #include <stdio.h>
 #include <errno.h>
-#define USE_SOCKETS
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
 #include "openbn/rcom/sio.h"
-
 #ifndef NOPROTO
-int sock_write(BIO *h,char *buf,int num);
-int sock_read(BIO *h,char *buf,int size);
-int sock_puts(BIO *h,char *str);
-long sock_ctrl(BIO *h,int cmd,long arg1,char *arg2);
+
 int sock_new(BIO *h);
-int sock_free(BIO *data);
+
 #else
-int sock_write();
-int sock_read();
-int sock_puts();
-long sock_ctrl();
+
 int sock_new();
-int sock_free();
+
 #endif
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_new
 int sock_new(bi)
 
-BIO *bi; {
-    bi->init=0;
-    bi->num=0;
-    bi->ptr=NULL;
-    bi->flags=0;
-    return(1);
-    }
-
-int sock_free();
-
-int sock_read();
-
-int sock_write();
-
-long sock_ctrl();
+BIO *bi;
+{
+    bi->init = 0;
+    bi->num = 0;
+    bi->ptr = NULL;
+    bi->flags = 0;
+    return (1);
+}
 
 #ifdef undef
 #endif
-
-int sock_puts();
-
 #endif

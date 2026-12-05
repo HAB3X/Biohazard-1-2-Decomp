@@ -1,10 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj.c). */
-#define rsa_default_meth_hook D_00718718
-/* SSL-C: the RSA of the fork keeps its key as an R_EITEMS list and its method as a PK_METH;
- * pk_ctx is created on first use, under the lock. */
-/* ---- costruttore/distruttore reali ---- */
 
+/* the donor headers' and sources' names for these */
+#define rsa_default_meth_hook D_00718718
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/rcom-1.1.0/r_eitems.h"
@@ -32,16 +30,20 @@ int RSA_get(RSA *r, int component, unsigned char **data, int *len) {
 
     result = R_EITEMS_find_item(r->eitems, 16, component, 0, &item, 0);
     if (item != 0) {
-        if (data != 0)
+        if (data != 0) {
             *data = item->data;
-        if (len != 0)
+        }
+        if (len != 0) {
             *len = item->length;
+        }
         return 0;
     } else {
-        if (data != 0)
+        if (data != 0) {
             *data = 0;
-        if (len != 0)
+        }
+        if (len != 0) {
             *len = 0;
+        }
         return 0;
     }
 }
@@ -55,8 +57,9 @@ int RSA_size(RSA *r) {
     R_EITEMS_find_item(r->eitems, 16, 16, &index, &item, 0);
     if (item != 0) {
         result = item->length;
-        if (item->data[0] == 0)
+        if (item->data[0] == 0) {
             result -= 1;
+        }
     }
     return result;
 }

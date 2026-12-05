@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c). */
-#define SSL_CIPHER_get_name func_00707BE0
+
 /* ssl/ssl_ciph.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -62,117 +62,77 @@
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
-
 #undef ERR_file_name
-#define ERR_file_name "./ssl/../ssl/ssl_ciph.c"
-
-#define SSL_ENC_DES_IDX     0
-#define SSL_ENC_3DES_IDX    1
-#define SSL_ENC_RC4_IDX     2
-#define SSL_ENC_RC2_IDX     3
-#define SSL_ENC_IDEA_IDX    4
-#define SSL_ENC_eFZA_IDX    5
-#define SSL_ENC_NULL_IDX    6
-#define SSL_ENC_NUM_IDX     7
-
-#define SSL_MD_MD5_IDX  0
-#define SSL_MD_SHA1_IDX 1
-#define SSL_MD_NUM_IDX  2
-
-typedef struct cipher_sort_st
-    {
-    SSL_CIPHER *cipher;
-    int pref;
-    } CIPHER_SORT;
-
-#define CIPHER_ADD  1
-#define CIPHER_KILL 2
-#define CIPHER_DEL  3
-#define CIPHER_ORD  4
-
-typedef struct cipher_choice_st
-    {
-    char *name;
-    int type;
-    unsigned long algorithms;
-    unsigned long mask;
-    int single;
-    unsigned long id;
-    } CIPHER_CHOICE;
-
-typedef struct cipher_order_st
-    {
-    SSL_CIPHER *cipher;
-    int active;
-    int dead;
-    struct cipher_order_st *next,*prev;
-    } CIPHER_ORDER;
-
-void load_ciphers();
 
 /* SSL-C: three stacks, not two (sk_new(NULL) and two comparators) */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c cmp_by_id
-int cmp_by_num(a,b)
-SSL_CIPHER **a,**b; {
-    unsigned long l,r;
+int cmp_by_num(a, b)
+SSL_CIPHER **a, **b;
+{
+    unsigned long l, r;
 
-    l=(*a)->id;
-    r=(*b)->id;
-    l&=0xffffffL;
-    r&=0xffffffL;
-    if (l == r)
-        return(0);
-    else
-        return((l > r)?1:-1);
+    l = (*a)->id;
+    r = (*b)->id;
+    l &= 0xffffffL;
+    r &= 0xffffffL;
+    if (l == r) {
+        return (0);
+    } else {
+        return ((l > r) ? 1 : -1);
     }
-
-void load_ciphers();
-
-#define ITEM_SEP(a) \
-    (((a) == ':') || ((a) == ' ') || ((a) == ';') || ((a) == ','))
+}
 
 /* return the actual cipher being used */
 extern char D_0071F540[];
+
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_name
 char *SSL_CIPHER_get_name(c)
-SSL_CIPHER *c; {
-    if (c != NULL)
-        return(c->name);
-    return(D_0071F540 /* "(NONE)" */);
+SSL_CIPHER *c;
+{
+    if (c != NULL) {
+        return (c->name);
     }
+    return (D_0071F540 /* "(NONE)" */);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_valid
 int SSL_CIPHER_get_valid(c)
-SSL_CIPHER *c; {
-    return(c->valid);
-    }
+SSL_CIPHER *c;
+{
+    return (c->valid);
+}
 
 /* number of bits for symetric cipher */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_bits
-int SSL_CIPHER_get_bits(c,alg_bits)
+int SSL_CIPHER_get_bits(c, alg_bits)
 SSL_CIPHER *c;
-int *alg_bits; {
-    int ret=0,a=0;
+int *alg_bits;
+{
+    int ret = 0, a = 0;
     EVP_CIPHER *enc;
     EVP_MD *md;
 
-    if (c != NULL)
-        {
-        if (!ssl_cipher_get_evp(c,&enc,&md))
-            return(0);
-
-        a=EVP_CIPHER_key_length(enc)*8;
-        /* SSL-C: for DES/3DES the real bits are 7 of 8 (parity), and the
-         * effective bits come from algorithm2 (key bytes) when set */
-        if (c->algorithms & (SSL_DES|SSL_3DES))
-            a=a*7/8;
-
-        ret=(int)(c->algorithm2&0xff)*8;
-        if (ret == 0)
-            ret=a;
+    if (c != NULL) {
+        if (!ssl_cipher_get_evp(c, &enc, &md)) {
+            return (0);
         }
 
-    if (alg_bits != NULL) *alg_bits=a;
+        a = EVP_CIPHER_key_length(enc) * 8;
+        /* SSL-C: for DES/3DES the real bits are 7 of 8 (parity), and the
+         * effective bits come from algorithm2 (key bytes) when set */
+        if (c->algorithms & (SSL_DES | SSL_3DES)) {
+            a = a * 7 / 8;
+        }
 
-    return(ret);
+        ret = (int)(c->algorithm2 & 0xff) * 8;
+        if (ret == 0) {
+            ret = a;
+        }
     }
+
+    if (alg_bits != NULL) {
+        *alg_bits = a;
+    }
+
+    return (ret);
+}

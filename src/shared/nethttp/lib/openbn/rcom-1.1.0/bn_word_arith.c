@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_word_arith.c). */
+
 /* crypto/bn/bn_word.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,7 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/bn/bn_lcl.h"
@@ -65,23 +65,26 @@
 // src: OPENBN ref/rcom-1.1.0/bn_word_arith.c BN_div_word
 BN_ULONG BN_div_word(a, w)
 BIGNUM *a;
-unsigned long w; {
+unsigned long w;
+{
     BN_ULONG ret;
     int i;
 
-    if (a->top == 0) return(0);
-    ret=0;
-    w&=BN_MASK2;
-    for (i=a->top-1; i>=0; i--)
-        {
-        BN_ULONG l,d;
-
-        l=a->d[i];
-        d=bn_div_words(ret,l,w);
-        ret=(l-((d*w)&BN_MASK2))&BN_MASK2;
-        a->d[i]=d;
-        }
-    if (a->top > 0 && a->d[a->top-1] == 0)
-        a->top--;
-    return(ret);
+    if (a->top == 0) {
+        return (0);
     }
+    ret = 0;
+    w &= BN_MASK2;
+    for (i = a->top - 1; i >= 0; i--) {
+        BN_ULONG l, d;
+
+        l = a->d[i];
+        d = bn_div_words(ret, l, w);
+        ret = (l - ((d * w) & BN_MASK2)) & BN_MASK2;
+        a->d[i] = d;
+    }
+    if (a->top > 0 && a->d[a->top - 1] == 0) {
+        a->top--;
+    }
+    return (ret);
+}

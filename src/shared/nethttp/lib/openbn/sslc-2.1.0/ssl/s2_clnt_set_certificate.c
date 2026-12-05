@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_clnt.c). */
+
 /* ssl/s2_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,7 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
@@ -65,145 +65,112 @@
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/rcom-1.1.0/r_rand.h"
-
 #ifndef NOPROTO
-int get_server_finished(SSL *s);
-int get_server_verify(SSL *s);
-int get_server_hello(SSL *s);
-int client_hello(SSL *s);
-int client_master_key(SSL *s);
-int client_finished(SSL *s);
-int client_certificate(SSL *s);
-int ssl_rsa_public_encrypt(CERT *c, int len, unsigned char *from,
-    unsigned char *to,int padding);
 #else
-int get_server_finished();
-int get_server_verify();
-int get_server_hello();
-int client_hello();
-int client_master_key();
-int client_finished();
-int client_certificate();
-int ssl_rsa_public_encrypt();
 #endif
-
-#define BREAK   break
-
-#define n2sp(c,s)   ((s)=(((unsigned int)((c)[0]))<< 8)| \
-                 ((unsigned int)((c)[1])), (c)+=2)
-int get_server_hello();
-
-int client_hello();
-
-int client_master_key();
-
-int client_finished();
-
-int client_certificate();
-
 #line 799 /* the line number is part of the binary */
-int get_server_verify();
-
-int get_server_finished();
 
 /* loads in the certificate from the server */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c ssl2_set_certificate
 #line 952
+
 int ssl2_set_certificate(s, type, len, data)
 SSL *s;
 int type;
 int len;
-unsigned char *data; {
-    STACK *sk=NULL;
-    EVP_PKEY *pkey=NULL;
-    CERT *c=NULL;
+unsigned char *data;
+{
+    STACK *sk = NULL;
+    EVP_PKEY *pkey = NULL;
+    CERT *c = NULL;
     int i;
-    X509 *x509=NULL;
-    int ret=0;
-    void (*cb)()=NULL;
-    void *cbarg=NULL;
+    X509 *x509 = NULL;
+    int ret = 0;
+    void (*cb)() = NULL;
+    void *cbarg = NULL;
 
-    if (s->alert_info_cb != NULL)
-        {
-        cb=s->alert_info_cb;
-        cbarg=s->alert_info_cb_arg;
-        }
-    else if (s->ctx->ctx_alert_info_cb != NULL)
-        {
-        cb=s->ctx->ctx_alert_info_cb;
-        cbarg=s->ctx->ctx_alert_info_cb_arg;
-        }
+    if (s->alert_info_cb != NULL) {
+        cb = s->alert_info_cb;
+        cbarg = s->alert_info_cb_arg;
+    } else if (s->ctx->ctx_alert_info_cb != NULL) {
+        cb = s->ctx->ctx_alert_info_cb;
+        cbarg = s->ctx->ctx_alert_info_cb_arg;
+    }
 
-    x509=SSLCERT_from_binary(NULL,&data,len);
-    if (x509 == NULL)
-        {
-        if (cb != NULL)
-            cb(s,16388,0,cbarg);
-        SSLerr(126,2059);
+    x509 = SSLCERT_from_binary(NULL, &data, len);
+    if (x509 == NULL) {
+        if (cb != NULL) {
+            cb(s, 16388, 0, cbarg);
+        }
+        SSLerr(126, 2059);
         goto err;
-        }
+    }
 
-    if (((sk=sk_new(NULL)) == NULL) ||
-        (!sk_push(sk,(char *)x509)))
-        {
-        if (cb != NULL)
-            cb(s,16388,0,cbarg);
-        SSLerr(126,33);
+    if (((sk = sk_new(NULL)) == NULL) || (!sk_push(sk, (char *)x509))) {
+        if (cb != NULL) {
+            cb(s, 16388, 0, cbarg);
+        }
+        SSLerr(126, 33);
         goto err;
+    }
+
+    i = ssl_verify_cert_chain(s, sk);
+
+    if ((s->verify_mode != SSL_VERIFY_NONE) && (!i)) {
+        if (cb != NULL) {
+            cb(s, 16388, 0, cbarg);
         }
-
-    i=ssl_verify_cert_chain(s,sk);
-
-    if ((s->verify_mode != SSL_VERIFY_NONE) && (!i))
-        {
-        if (cb != NULL)
-            cb(s,16388,0,cbarg);
-        SSLerr(126,134);
+        SSLerr(126, 134);
         goto err;
-        }
+    }
 
     /* cert for ssl */
-    c=ssl_cert_new();
-    if (c == NULL)
-        {
-        ret= -1;
+    c = ssl_cert_new();
+    if (c == NULL) {
+        ret = -1;
         goto err;
-        }
+    }
 
     /* cert for session */
-    if (s->session->cert) ssl_cert_free(s->session->cert);
-    s->session->cert=c;
+    if (s->session->cert) {
+        ssl_cert_free(s->session->cert);
+    }
+    s->session->cert = c;
 
 /*  c->cert_type=type; */
 
-    c->pkeys[SSL_PKEY_RSA_ENC].x509=x509;
-    c->key= &(c->pkeys[SSL_PKEY_RSA_ENC]);
+    c->pkeys[SSL_PKEY_RSA_ENC].x509 = x509;
+    c->key = &(c->pkeys[SSL_PKEY_RSA_ENC]);
 
-    pkey=SSLCERT_get_pubkey(x509);
-    x509=NULL;
-    if (pkey == NULL)
-        {
-        if (cb != NULL)
-            cb(s,16388,0,cbarg);
-        SSLerr(126,237);
-        goto err;
+    pkey = SSLCERT_get_pubkey(x509);
+    x509 = NULL;
+    if (pkey == NULL) {
+        if (cb != NULL) {
+            cb(s, 16388, 0, cbarg);
         }
-    if (pkey->type != EVP_PKEY_RSA)
-        {
-        if (cb != NULL)
-            cb(s,16388,0,cbarg);
-        SSLerr(126,210);
+        SSLerr(126, 237);
         goto err;
+    }
+    if (pkey->type != EVP_PKEY_RSA) {
+        if (cb != NULL) {
+            cb(s, 16388, 0, cbarg);
         }
-
-    if (!ssl_set_cert_type(c,SSL2_CT_X509_CERTIFICATE))
+        SSLerr(126, 210);
         goto err;
-    ret=1;
-err:
-    if (sk != NULL) sk_free(sk);
-    if (x509 != NULL) SSLCERT_free(x509);
-    return(ret);
     }
 
+    if (!ssl_set_cert_type(c, SSL2_CT_X509_CERTIFICATE)) {
+        goto err;
+    }
+    ret = 1;
+err:
+    if (sk != NULL) {
+        sk_free(sk);
+    }
+    if (x509 != NULL) {
+        SSLCERT_free(x509);
+    }
+    return (ret);
+}
+
 #line 1016 /* the line number is part of the binary */
-int ssl_rsa_public_encrypt();

@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BB37E8 ERR_get_state
+/* NETHTTP.BIN: library code: err_get_error_values; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (get_error_values).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -60,17 +60,22 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BB37E8 ERR_get_state
 #include "pes6/https/error_state.h"
 
 extern char D_0071C1A0[];
+
 extern char D_0071C1A8[];
+
 // src: PES6 src/overlays/https/func_00BB35C0.c func_00BB35C0
 unsigned long err_get_error_values(int consume, char **file, int *line, char **data, int *flags) {
     ERR_STATE *state = func_00BB37E8();
     unsigned long error;
     int index;
-    if (state->bottom == state->top)
+    if (state->bottom == state->top) {
         return 0;
+    }
     index = (state->bottom + 1) % ERR_NUM_ERRORS;
     error = state->err_buffer[index];
     if (consume) {
@@ -89,12 +94,14 @@ unsigned long err_get_error_values(int consume, char **file, int *line, char **d
     if (data) {
         if (!state->err_data[index]) {
             *data = D_0071C1A8 /* "" */;
-            if (flags)
+            if (flags) {
                 *flags = 0;
+            }
         } else {
             *data = state->err_data[index];
-            if (flags)
+            if (flags) {
                 *flags = state->err_data_flags[index];
+            }
         }
     }
     return error;

@@ -1,15 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_001530E0.gcc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define D_00631A18 D_0071FA20
-#define func_001530E0 X509_get_default_cert_file_env
-extern char D_00631A18[];
+/* NETHTTP.BIN: SSL-C's X509_get_default_cert_file_env: returns a fixed string.
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_001530E0.gcc.c. */
 
+extern char D_0071FA20[];
 
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
-int func_001530E0() {
-    return (int)D_00631A18;
+char *X509_get_default_cert_file_env(void) {
+    return D_0071FA20;
 }

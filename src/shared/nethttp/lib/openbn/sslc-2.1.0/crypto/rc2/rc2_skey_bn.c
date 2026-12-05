@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc2_skey_bn.c). */
-#define key_table D_0071D670
-#define rc2_default_key D_00720738
+
 /* crypto/rc2/rc2_skey.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,6 +59,9 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define key_table D_0071D670
+#define rc2_default_key D_00720738
 #include "nethttp/sslc-2.1.0/crypto/rc2/rc2.h"
 #include "openbn/sslc-2.1.0/crypto/rc2/rc2_locl.h"
 
@@ -68,39 +70,44 @@ extern const unsigned char key_table[256];
 extern unsigned char rc2_default_key[1];
 
 // src: OPENBN ref/sslc-2.1.0/crypto/rc2/rc2_skey_bn.c RC2_set_key
-void RC2_set_key(key,len,data,bits)
-RC2_KEY *key;
+void RC2_set_key(key, len, data, bits) RC2_KEY *key;
 int len;
 unsigned char *data;
-int bits; {
+int bits;
+{
     unsigned char k[128];
     int i;
     int nbits;
     int j;
     int c;
 
-    if (len < 0)
-        {
-        len=1;
-        data=rc2_default_key;
-        }
-    else if (len > 128) len=128;
-    if (bits == 0) bits=1024;
-
-    nbits=bits;
-    j=(nbits+7)/8;
-    c= ~(255 << (nbits+8-j*8));
-
-    memcpy(k,data,len);
-
-    for (i=len; i<128; i++)
-        k[i]=key_table[(k[i-1]+k[i-len])&0xff];
-
-    k[128-j]=key_table[k[128-j]&c];
-
-    for (i=127-j; i>=0; i--)
-        k[i]=key_table[(k[i+1]^k[i+j])&0xff];
-
-    for (i=0; i<128; i+=2)
-        key->data[i/2]=k[i]|(k[i+1]<<8);
+    if (len < 0) {
+        len = 1;
+        data = rc2_default_key;
+    } else if (len > 128) {
+        len = 128;
     }
+    if (bits == 0) {
+        bits = 1024;
+    }
+
+    nbits = bits;
+    j = (nbits + 7) / 8;
+    c = ~(255 << (nbits + 8 - j * 8));
+
+    memcpy(k, data, len);
+
+    for (i = len; i < 128; i++) {
+        k[i] = key_table[(k[i - 1] + k[i - len]) & 0xff];
+    }
+
+    k[128 - j] = key_table[k[128 - j] & c];
+
+    for (i = 127 - j; i >= 0; i--) {
+        k[i] = key_table[(k[i + 1] ^ k[i + j]) & 0xff];
+    }
+
+    for (i = 0; i < 128; i += 2) {
+        key->data[i / 2] = k[i] | (k[i + 1] << 8);
+    }
+}

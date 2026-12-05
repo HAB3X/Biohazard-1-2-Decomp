@@ -1,32 +1,30 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC7270.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define D_00C3F4E0 D_00718A10
-#define D_00CC9648 D_007207A0
-#define func_00BC7210 ssl2_get_client_method
-#define func_00BC7270 SSLv2_client_method
-#define func_00BC73C8 ssl2_connect
-#define func_00BC7DD0 func_006F9580
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSLv2_client_method.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC7270.c. */
 
 #include "pes6/https/client_method.h"
+
 extern void *memcpy(void *, const void *, unsigned int);
-extern int D_00C3F4E0;
-extern PalClientMethod D_00CC9648;
-extern const PalClientMethod *func_00BC7DD0(void);
+
+extern int D_00718A10;
+
+extern PalClientMethod D_007207A0;
+
+extern const PalClientMethod *sslv2_base_method(void);
+
 extern struct ssl_st;
-extern int func_00BC73C8(struct ssl_st *);
-extern SSL_METHOD *func_00BC7210(int version);
+
+extern int ssl2_connect(struct ssl_st *);
+
+extern SSL_METHOD *ssl2_get_client_method(int version);
 
 // src: PES6 src/overlays/https/func_00BC7270.c func_00BC7270
-SSL_METHOD *func_00BC7270(void) {
-    if (D_00C3F4E0) {
-        D_00C3F4E0 = 0;
-        memcpy((char *)&D_00CC9648, (char *)func_00BC7DD0(), sizeof(PalClientMethod));
-        D_00CC9648.base.ssl_connect = func_00BC73C8;
-        D_00CC9648.base.get_ssl_method = func_00BC7210;
+SSL_METHOD *SSLv2_client_method(void) {
+    if (D_00718A10) {
+        D_00718A10 = 0;
+        memcpy((char *)&D_007207A0, (char *)sslv2_base_method(), sizeof(PalClientMethod));
+        D_007207A0.base.ssl_connect = ssl2_connect;
+        D_007207A0.base.get_ssl_method = ssl2_get_client_method;
     }
-    return &D_00CC9648.base;
+    return &D_007207A0.base;
 }

@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BA45C8 bn_expand2
-#define func_00BA5F08 BN_add_word
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_sub_word; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_sub_word).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -61,14 +60,18 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BA45C8 bn_expand2
+#define func_00BA5F08 BN_add_word
 #include "pes6/https/bignum.h"
 
 // src: PES6 src/overlays/https/func_00BA6058.c func_00BA6058
 int BN_sub_word(BIGNUM *number, unsigned long word) {
     unsigned long first;
     int i;
-    if (!word)
+    if (!word) {
         return 1;
+    }
     if (number->neg) {
         number->neg = 0;
         i = func_00BA5F08(number, word);
@@ -77,8 +80,9 @@ int BN_sub_word(BIGNUM *number, unsigned long word) {
     }
     if (number->top <= 1) {
         if (number->top == 0) {
-            if (!bn_wexpand(number, 1))
+            if (!bn_wexpand(number, 1)) {
                 return 0;
+            }
             number->d[0] = word;
             number->neg = 1;
             number->top = 1;
@@ -105,7 +109,8 @@ int BN_sub_word(BIGNUM *number, unsigned long word) {
         i++;
         word = 1;
     }
-    if (number->d[i] == 0 && i == number->top - 1)
+    if (number->d[i] == 0 && i == number->top - 1) {
         number->top--;
+    }
     return 1;
 }

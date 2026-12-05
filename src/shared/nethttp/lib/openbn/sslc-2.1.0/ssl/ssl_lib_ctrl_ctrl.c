@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ctrl.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ctrl.c). SSL_shutdown and SSL_ctrl, from ssl/ssl_lib.c. */
+
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,13 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * SSL_shutdown and SSL_ctrl, from ssl/ssl_lib.c.
- */
-/* SSL-C: struct ssl_rw_st (the two symmetric blocks of ssl_st) is in ssl.h: ssl3_change_cipher_state
- * uses it too. */
-/* Used to change an SSL_CTXs default SSL method type */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
@@ -71,74 +65,69 @@
 
 /* SSL-C: a switch(cmd) dispatcher, not the stock one-liner. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ctrl.c SSL_ctrl
-long SSL_ctrl(s,cmd,larg,parg)
+long SSL_ctrl(s, cmd, larg, parg)
 SSL *s;
 int cmd;
 long larg;
-char *parg; {
+char *parg;
+{
     long ret;
 
-    switch (cmd)
-        {
+    switch (cmd) {
     case SSL_CTRL_GET_READ_AHEAD:
-        return(s->read_ahead);
+        return (s->read_ahead);
     case SSL_CTRL_SET_READ_AHEAD:
-        ret=s->read_ahead;
-        s->read_ahead=larg;
-        return(ret);
+        ret = s->read_ahead;
+        s->read_ahead = larg;
+        return (ret);
     case SSL_CTRL_SET_RCOM_LIMIT:
-        ret=0;
-        if (((long)parg == SSL_CTRL_RCOM_SEL_FIRST) ||
-            ((long)parg == SSL_CTRL_RCOM_SEL_BOTH))
-            {
-            s->rcom_limit=larg;
-            ret=1;
-            }
-        if (((long)parg == SSL_CTRL_RCOM_SEL_SECOND) ||
-            ((long)parg == SSL_CTRL_RCOM_SEL_BOTH))
-            {
-            s->max_cert_list=larg;
-            ret=1;
-            }
-        return(ret);
-    case SSL_CTRL_GET_RCOM_LIMIT:
-        ret=102400;
-        if ((long)parg == SSL_CTRL_RCOM_SEL_FIRST)
-            {
-            if (s->rcom_limit != 0)
-                ret=s->rcom_limit;
-            }
-        else if ((long)parg == SSL_CTRL_RCOM_SEL_SECOND)
-            {
-            if (s->max_cert_list != 0)
-                ret=s->max_cert_list;
-            }
-        else
-            ret=0;
-        return(ret);
-    case SSL_CTRL_OPTIONS:
-        return(s->options|=larg);
-    case SSL_CTRL_GET_DEFAULT_WBUF_SIZE:
-        ret=s->wbuf_size;
-        return(ret);
-    case SSL_CTRL_SET_DEFAULT_WBUF_SIZE:
-        ret=s->wbuf_size;
-        s->wbuf_size=larg;
-        return(ret);
-    case SSL_CTRL_GET_DEFAULT_RBUF_SIZE:
-        ret=s->rbuf_size;
-        return(ret);
-    case SSL_CTRL_SET_DEFAULT_RBUF_SIZE:
-        ret=s->rbuf_size;
-        s->rbuf_size=larg;
-        return(ret);
-    case SSL_CTRL_SET_DEBUG:
-        ret=s->debug;
-        s->debug=larg;
-        return(ret);
-    case SSL_CTRL_GET_REFERENCES:
-        return(s->references);
-    default:
-        return(s->method->ssl_ctrl(s,cmd,larg,parg));
+        ret = 0;
+        if (((long)parg == SSL_CTRL_RCOM_SEL_FIRST) || ((long)parg == SSL_CTRL_RCOM_SEL_BOTH)) {
+            s->rcom_limit = larg;
+            ret = 1;
         }
+        if (((long)parg == SSL_CTRL_RCOM_SEL_SECOND) || ((long)parg == SSL_CTRL_RCOM_SEL_BOTH)) {
+            s->max_cert_list = larg;
+            ret = 1;
+        }
+        return (ret);
+    case SSL_CTRL_GET_RCOM_LIMIT:
+        ret = 102400;
+        if ((long)parg == SSL_CTRL_RCOM_SEL_FIRST) {
+            if (s->rcom_limit != 0) {
+                ret = s->rcom_limit;
+            }
+        } else if ((long)parg == SSL_CTRL_RCOM_SEL_SECOND) {
+            if (s->max_cert_list != 0) {
+                ret = s->max_cert_list;
+            }
+        } else {
+            ret = 0;
+        }
+        return (ret);
+    case SSL_CTRL_OPTIONS:
+        return (s->options |= larg);
+    case SSL_CTRL_GET_DEFAULT_WBUF_SIZE:
+        ret = s->wbuf_size;
+        return (ret);
+    case SSL_CTRL_SET_DEFAULT_WBUF_SIZE:
+        ret = s->wbuf_size;
+        s->wbuf_size = larg;
+        return (ret);
+    case SSL_CTRL_GET_DEFAULT_RBUF_SIZE:
+        ret = s->rbuf_size;
+        return (ret);
+    case SSL_CTRL_SET_DEFAULT_RBUF_SIZE:
+        ret = s->rbuf_size;
+        s->rbuf_size = larg;
+        return (ret);
+    case SSL_CTRL_SET_DEBUG:
+        ret = s->debug;
+        s->debug = larg;
+        return (ret);
+    case SSL_CTRL_GET_REFERENCES:
+        return (s->references);
+    default:
+        return (s->method->ssl_ctrl(s, cmd, larg, parg));
     }
+}

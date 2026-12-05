@@ -1,11 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEDB8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BDEDB8 X509v3_pack_type_by_NID
-#define func_00BDEDE0 find_by_nid
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509v3_pack_type_by_NID.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEDB8.c. */
 
 typedef struct x509_extension_method_st {
     int nid;
@@ -21,14 +16,16 @@ typedef struct x509_extension_method_st {
     int (*a2i)();
     int (*i2a)();
 } X509_EXTENSION_METHOD;
-extern X509_EXTENSION_METHOD *func_00BDEDE0(int nid);
+
+extern X509_EXTENSION_METHOD *find_by_nid(int nid);
 
 // src: PES6 src/overlays/https/func_00BDEDB8.c func_00BDEDB8
-int func_00BDEDB8(int nid) {
+int X509v3_pack_type_by_NID(int nid) {
     X509_EXTENSION_METHOD *x;
-    x = func_00BDEDE0(nid);
-    if (x == 0)
+    x = find_by_nid(nid);
+    if (x == 0) {
         return 1;
-    else
+    } else {
         return x->pack_type;
+    }
 }

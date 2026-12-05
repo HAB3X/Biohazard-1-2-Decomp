@@ -1,5 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c). */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c). HTTPS layer of the HTTP library on SSL-C: certificate and
+   key loading, the TLS handshake with its verification callbacks, encrypted I/O, and the debug traces of the handshake. */
+
+/* the donor headers' and sources' names for these */
 #define g_https_acc1 Read_dump_buf
 #define g_https_acc1_len Read_dump_buf_len
 #define g_https_acc2 Write_dump_buf
@@ -15,18 +18,10 @@
 #define g_https_trace_level debug
 #define https_busy_wait signal_output
 #define https_trace flowpoint_output
-/*
- * HTTPS layer of the HTTP library on SSL-C: certificate and key loading,
- * the TLS handshake with its verification callbacks, encrypted I/O, and
- * the debug traces of the handshake.
- */
-/* loaded certificates (g_https_ncert entries) */
-
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-
 #include "openbn/http/scehttp.h"
 #include "openbn/rcom-1.1.0/r_com.h"
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
@@ -34,10 +29,13 @@
 #include "openbn/rcom-1.1.0/sslcert.h"
 
 extern int g_https_acc1_len;
+
 extern int g_https_acc2_len;
 
 extern int g_https_msg_len;
+
 extern int g_https_alert_flag;
+
 extern int g_https_buf_len;
 
 extern int g_https_trace_level;
@@ -45,40 +43,47 @@ extern int g_https_trace_level;
 extern int g_https_sslver;
 
 extern char g_https_acc1[256];
+
 extern char g_https_acc2[256];
 
 extern int g_https_last_state;
 
 extern char g_https_msg[50];
+
 extern char g_https_buf[256];
 
 void https_trace(int c);
+
 void https_busy_wait(void);
 
-void https_dump_cert(X509 *x);
-
-int https_verify_chain(void *unused, void *chain, int ncert, struct sceHTTPClient *conn, int *out);
 void ssl_info_cb(SSL *ssl, int where, int ret);
+
 void https_alert_cb(SSL *ssl, int where, int ret);
+
 int bio_dump_cb(void *unused1, int type, const char *src, int len, int unused5, int ret);
 
 /* SSL info callback: records the protocol version, traces each client
    state change with one character and flushes the trace buffers. */
 extern char D_0071AC90[];
+
 extern char D_0071AC98[];
+
 extern char D_0071ACA0[];
+
+/* loaded certificates (g_https_ncert entries) */
 // src: OPENBN src/http/scehttps.c https_info_cb
 void ssl_info_cb(SSL *ssl, int where, int ret) {
     int state;
 
-    if (strcmp(SSL_get_version(ssl), D_0071AC90 /* "SSLv2" */) == 0)
+    if (strcmp(SSL_get_version(ssl), D_0071AC90 /* "SSLv2" */) == 0) {
         g_https_sslver = 2;
-    else if (strcmp(SSL_get_version(ssl), D_0071AC98 /* "SSLv3" */) == 0)
+    } else if (strcmp(SSL_get_version(ssl), D_0071AC98 /* "SSLv3" */) == 0) {
         g_https_sslver = 3;
-    else if (strcmp(SSL_get_version(ssl), D_0071ACA0 /* "TLSv1" */) == 0)
+    } else if (strcmp(SSL_get_version(ssl), D_0071ACA0 /* "TLSv1" */) == 0) {
         g_https_sslver = 1;
-    else
+    } else {
         g_https_sslver = -1;
+    }
 
     if (g_https_msg_len > 0 && g_https_trace_level == 3) {
         https_busy_wait();
@@ -189,8 +194,9 @@ void ssl_info_cb(SSL *ssl, int where, int ret) {
     }
 
     if (g_https_acc1_len > 0) {
-        if (g_https_trace_level == 3)
+        if (g_https_trace_level == 3) {
             https_busy_wait();
+        }
         if (g_https_acc1_len != 0) {
             memset(g_https_buf, 0, 256);
             g_https_buf_len = 0;
@@ -199,8 +205,9 @@ void ssl_info_cb(SSL *ssl, int where, int ret) {
         }
     }
     if (g_https_acc2_len > 0) {
-        if (g_https_trace_level == 3)
+        if (g_https_trace_level == 3) {
             https_busy_wait();
+        }
         if (g_https_acc2_len != 0) {
             memset(g_https_acc2, 0, 256);
             g_https_acc2_len = 0;
@@ -210,20 +217,13 @@ void ssl_info_cb(SSL *ssl, int where, int ret) {
 
 void https_alert_cb(SSL *ssl, int where, int ret);
 
-int https_match_hostname(const char *host, X509 *cert);
-
-int https_match_hostname(const char *host, X509 *cert);
-
-#define HTTPS_SET_INTERNAL_ERR(p)   do { *(p) = -2003; } while (0)
-
-int https_verify_chain(void *unused, void *chain, int ncert, struct sceHTTPClient *conn, int *out);
-
 /* SSL alert callback: traces each alert with one character (64 + code
    when sending, 80 + code when receiving) and flushes the trace buffers. */
 // src: OPENBN src/http/scehttps.c https_alert_cb
 void https_alert_cb(SSL *ssl, int where, int ret) {
-    if (!(where & 0x4000))
+    if (!(where & 0x4000)) {
         return;
+    }
     if (where & 8) {
         switch (ret & 0xff) {
         case 0:
@@ -404,23 +404,26 @@ void https_alert_cb(SSL *ssl, int where, int ret) {
     }
     if (g_https_sslver == 2) {
         if (g_https_msg_len > 0) {
-            if (g_https_trace_level == 3)
+            if (g_https_trace_level == 3) {
                 https_busy_wait();
+            }
             memset(g_https_msg, 0, 50);
             g_https_msg_len = 0;
         }
         return;
     }
     if (g_https_acc1_len > 0 && (where & 4)) {
-        if (g_https_trace_level == 3)
+        if (g_https_trace_level == 3) {
             https_busy_wait();
+        }
         memset(g_https_acc1, 0, 256);
         g_https_acc1_len = 0;
         return;
     }
     if (g_https_acc2_len > 0 && (where & 8)) {
-        if (g_https_trace_level == 3)
+        if (g_https_trace_level == 3) {
             https_busy_wait();
+        }
         memset(g_https_acc2, 0, 256);
         g_https_acc2_len = 0;
     }
@@ -432,13 +435,15 @@ void https_alert_cb(SSL *ssl, int where, int ret) {
 int bio_dump_cb(void *unused1, int type, const char *src, int len, int unused5, int ret) {
     int n;
 
-    if (ret < 0)
+    if (ret < 0) {
         return ret;
+    }
 
     if (type == 130) {
         n = g_https_acc1_len;
-        if (n >= 255)
+        if (n >= 255) {
             return ret;
+        }
         if (n + len < 255) {
             memcpy(g_https_acc1 + n, src, len);
             g_https_acc1_len = g_https_acc1_len + len;
@@ -448,8 +453,9 @@ int bio_dump_cb(void *unused1, int type, const char *src, int len, int unused5, 
         }
     } else if (type == 131) {
         n = g_https_acc2_len;
-        if (n >= 255)
+        if (n >= 255) {
             return ret;
+        }
         if (n + len < 255) {
             memcpy(g_https_acc2 + n, src, len);
             g_https_acc2_len = g_https_acc2_len + len;
@@ -465,17 +471,15 @@ void https_busy_wait(void);
 
 void https_trace(int c);
 
-void https_dump_name(X509_NAME *name);
-
-void https_dump_cert(X509 *x);
-
-void https_dump_name(X509_NAME *name);
-
 /* certificates loaded from files (ca_num entries in x509_list), the one given from memory, and the user's key */
 extern X509 **x509_list;
+
 extern int ca_num;
+
 extern X509 *user_cert_X509;
+
 extern EVP_PKEY *user_pkey;
+
 extern void (*free_func)(void *);
 
 // src: OPENBN src/http/scehttps.c sceHTTPSTerminate

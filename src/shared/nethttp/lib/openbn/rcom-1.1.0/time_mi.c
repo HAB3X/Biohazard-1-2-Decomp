@@ -1,17 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi.c). */
-/*
- * The machine-independent time of RCOM: time_mi_loffset and time_mi_cmp. The functions work on a
- * 20-byte scratch: an 8-byte header and the 12-byte time (R_TimeMiPayload).
- */
-/* dstScratch = src + (seconds, nsec), src being srcScratch + 8 or crypto_epoch when srcScratch is 0;
- * the nanoseconds carry into the seconds as in a timespec normalized to [0, 1e9). The sign of nsec
- * is inverted when src->secHi is negative. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi.c). The machine-independent time of RCOM:
+   time_mi_loffset and time_mi_cmp. The functions work on a 20-byte scratch: an 8-byte header and the 12-byte time
+   (R_TimeMiPayload). */
 
 #include "openbn/rcom-1.1.0/time_mi.h"
 
 /* Compares two times field by field, the first signed, the other two unsigned; a 0 scratch stands
  * for a zero time. *result gets 1, -1 or 0; returns 0. */
+/* dstScratch = src + (seconds, nsec), src being srcScratch + 8 or crypto_epoch when srcScratch is 0;
+ * the nanoseconds carry into the seconds as in a timespec normalized to [0, 1e9). The sign of nsec
+ * is inverted when src->secHi is negative. */
 // src: OPENBN ref/rcom-1.1.0/time_mi.c time_mi_cmp
 int time_mi_cmp(void *scratch1, void *scratch2, int *result) {
     int ret = 0;

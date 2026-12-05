@@ -1,26 +1,21 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c). */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c). HTTP authentication: Basic and Digest (RFC 2617)
+   Authorization headers, parsing of the WWW-Authenticate and Authentication-Info headers, and verification of the
+   server's rspauth. */
+
+/* the donor headers' and sources' names for these */
 #define MD5Init md5Init
 #define digestMethod D_00715178
 #define http_free_auth_data freevec
 #define http_parse_realm parseb
-/*
- * HTTP authentication: Basic and Digest (RFC 2617) Authorization headers,
- * parsing of the WWW-Authenticate and Authentication-Info headers, and
- * verification of the server's rspauth.
- */
 /* Appends an "Authorization: Basic <base64(user:pass)>" header (or
    Proxy-Authorization) to the request headers. Returns 0, or -1 with
    client_error SCE_HTTP_ERR_INVALID (':' in user) or SCE_HTTP_ERR_NOMEM (no memory). */
-
 #include <stdio.h>
 #include <string.h>
-
 #include "openbn/http/scehttp.h"
 #include "openbn/http/httpmd5.h"
 #include "openbn/http/scebase64.h"
-
-#define HTTP_SET_ERR(c, e) do { (c)->client_error = (e); } while (0)
 
 /* Writes 16 bytes as 32 lowercase hex digits, without a NUL. */
 // src: OPENBN src/http/scehttpauth.c http_hex32
@@ -44,21 +39,27 @@ extern const char *digestMethod[8];
 /* Computes HA1 = MD5(username ":" realm ":" password) in hex; for MD5-sess
    (algorithm 2) MD5(HA1 ":" nonce ":" cnonce), hashing the binary HA1. */
 extern char D_0071A730[];
+
 // src: OPENBN src/http/scehttpauth.c digest_ha1
 int digest_skey(struct sceHTTPDigest *au, char *out) {
     MD5_CTX ctx;
     unsigned char digest[16];
 
-    if (au == 0)
+    if (au == 0) {
         goto bad;
-    if (out == 0)
+    }
+    if (out == 0) {
         goto bad;
-    if (au->username == 0)
+    }
+    if (au->username == 0) {
         goto bad;
-    if (au->password == 0)
+    }
+    if (au->password == 0) {
         goto bad;
-    if (au->realm == 0)
+    }
+    if (au->realm == 0) {
         goto bad;
+    }
     MD5Init(&ctx);
     MD5Update(&ctx, au->username, strlen(au->username));
     MD5Update(&ctx, D_0071A730 /* ":" */, 1);
@@ -67,11 +68,13 @@ int digest_skey(struct sceHTTPDigest *au, char *out) {
     MD5Update(&ctx, au->password, strlen(au->password));
     MD5Final(digest, &ctx);
     if (au->algorithm == 2) {
-        if (au->nonce == 0)
+        if (au->nonce == 0) {
             goto bad;
-        if (au->cnonce == 0)
-bad:
+        }
+        if (au->cnonce == 0) {
+        bad:
             return -1;
+        }
         MD5Init(&ctx);
         MD5Update(&ctx, digest, 16);
         MD5Update(&ctx, D_0071A730 /* ":" */, 1);
@@ -90,8 +93,9 @@ int digest_entity(const void *data, unsigned int len, char *out) {
     MD5_CTX ctx;
     unsigned char digest[16];
 
-    if (data == 0 || out == 0)
+    if (data == 0 || out == 0) {
         return -1;
+    }
     MD5Init(&ctx);
     MD5Update(&ctx, data, len);
     MD5Final(digest, &ctx);
@@ -103,9 +107,13 @@ int digest_entity(const void *data, unsigned int len, char *out) {
    without the method when flags is set and with ha2 only for auth-int, then
    MD5(HA1 ":" nonce ":" [nc ":" cnonce ":" qop ":"] HA2) in hex. */
 extern char D_0071A730[];
+
 extern char D_0071A7A8[];
+
 extern char D_0071A7B8[];
+
 extern char D_0071A7C0[];
+
 // src: OPENBN src/http/scehttpauth.c digest_response
 int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, int flags) {
     MD5_CTX ctx;
@@ -115,26 +123,34 @@ int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, i
     char ncbuf[9];
     const char *qop;
 
-    if (au == 0)
+    if (au == 0) {
         goto bad;
-    if (ha1 == 0)
+    }
+    if (ha1 == 0) {
         goto bad;
-    if (out == 0)
+    }
+    if (out == 0) {
         goto bad;
-    if (au->uri == 0)
+    }
+    if (au->uri == 0) {
         goto bad;
-    if (au->nonce == 0)
+    }
+    if (au->nonce == 0) {
         goto bad;
-    if (au->method >= 8)
+    }
+    if (au->method >= 8) {
         goto bad;
+    }
     MD5Init(&ctx);
-    if (flags == 0)
+    if (flags == 0) {
         MD5Update(&ctx, digestMethod[au->method], strlen(digestMethod[au->method]));
+    }
     MD5Update(&ctx, D_0071A730 /* ":" */, 1);
     MD5Update(&ctx, au->uri, strlen(au->uri));
     if (au->qop == 2) {
-        if (ha2 == 0)
+        if (ha2 == 0) {
             return -1;
+        }
         MD5Update(&ctx, D_0071A730 /* ":" */, 1);
         MD5Update(&ctx, ha2, 32);
     }
@@ -146,9 +162,10 @@ int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, i
     MD5Update(&ctx, au->nonce, strlen(au->nonce));
     MD5Update(&ctx, D_0071A730 /* ":" */, 1);
     if (au->qop != 0) {
-        if (au->cnonce == 0)
-bad:
+        if (au->cnonce == 0) {
+        bad:
             return -1;
+        }
         qop = au->qop == 2 ? D_0071A7A8 /* "auth-int" */ : D_0071A7B8 /* "auth" */;
         sprintf(ncbuf, D_0071A7C0 /* "%08x" */, au->nc);
         MD5Update(&ctx, ncbuf, 8);
@@ -170,14 +187,17 @@ struct sceHTTPAuthList *addlist(struct sceHTTPAuthList *list, const struct sceHT
     struct sceHTTPAuthList *n;
 
     n = (struct sceHTTPAuthList *)xcalloc(1, 72);
-    if (n == 0)
+    if (n == 0) {
         return 0;
+    }
     n->auth = *data;
-    while (list != 0 && list->next != 0)
+    while (list != 0 && list->next != 0) {
         list = list->next;
+    }
     n->prev = list;
-    if (list != 0)
+    if (list != 0) {
         list->next = n;
+    }
     return n;
 }
 
@@ -193,8 +213,9 @@ void **addvec(void **list, void *item) {
 
     if (list == 0) {
         list = (void **)xmalloc(8);
-        if (list == 0)
+        if (list == 0) {
             return 0;
+        }
         list[0] = item;
         list[1] = 0;
     } else {
@@ -208,11 +229,13 @@ void **addvec(void **list, void *item) {
         }
         need = n + 1;
         cap = 2;
-        while (need >= cap)
+        while (need >= cap) {
             cap <<= 1;
+        }
         nl = (void **)xrealloc(list, cap * 4);
-        if (nl == 0)
+        if (nl == 0) {
             return 0;
+        }
         list = nl;
         list[n] = item;
         list[n + 1] = 0;
@@ -224,6 +247,7 @@ void http_free_auth_data(void *data);
 
 /* Parses realm="..." at str into a new string in *out. Returns 0, or -1. */
 extern char D_0071A7C8[];
+
 // src: OPENBN src/http/scehttpauth.c http_parse_realm
 int http_parse_realm(char *str, char **out) {
     char *end;
@@ -234,10 +258,12 @@ int http_parse_realm(char *str, char **out) {
     int quote;
     char *val;
 
-    if (str == 0)
+    if (str == 0) {
         goto bad;
-    if (*str == 0)
+    }
+    if (*str == 0) {
         goto bad;
+    }
     goto body;
 bad:
     return -1;
@@ -245,23 +271,28 @@ body:
     end = str + strlen(str);
     str = sceHTTPLibSkipWS(str);
     tok = sceHTTPLibSkipToken(str);
-    if (tok == str)
+    if (tok == str) {
         return -1;
-    if (tok == 0)
+    }
+    if (tok == 0) {
         return -1;
+    }
 
     c = *tok;
     *tok = 0;
-    if (sceHTTPLibStrcasecmp(str, D_0071A7C8 /* "realm" */) != 0)
+    if (sceHTTPLibStrcasecmp(str, D_0071A7C8 /* "realm" */) != 0) {
         return -1;
+    }
     *tok = c;
 
     p = sceHTTPLibSkipWS(tok);
-    if (*p != '=')
+    if (*p != '=') {
         return -1;
+    }
     p = sceHTTPLibSkipWS(p + 1);
-    if (*p++ != '"')
+    if (*p++ != '"') {
         return -1;
+    }
 
     quote = '"';
     q = end;
@@ -276,23 +307,17 @@ body:
     }
     tok = 0;
 found:
-    if (tok == 0)
+    if (tok == 0) {
         goto bad;
+    }
 
     val = sceHTTPLibStrnsave(p, tok - p);
-    if (val == 0)
+    if (val == 0) {
         goto bad;
+    }
     *out = val;
     return 0;
 }
-
-#define HTTP_SKIP_EQ(p, q, c) do { \
-    *(q) = (c); \
-    (p) = sceHTTPLibSkipWS(q); \
-    if (*(p) != '=') \
-        goto fail; \
-    (p) = sceHTTPLibSkipWS((p) + 1); \
-} while (0)
 
 // src: OPENBN src/http/scehttpauth.c sceHTTPFreeAuthList
 int sceHTTPFreeAuthList(struct sceHTTPAuthList *node) {
@@ -300,14 +325,18 @@ int sceHTTPFreeAuthList(struct sceHTTPAuthList *node) {
 
     while (node != 0) {
         next = node->next;
-        if (node->auth.realm)
+        if (node->auth.realm) {
             xfree(node->auth.realm);
-        if (node->auth.nonce)
+        }
+        if (node->auth.nonce) {
             xfree(node->auth.nonce);
-        if (node->auth.opaque)
+        }
+        if (node->auth.opaque) {
             xfree(node->auth.opaque);
-        if (node->auth.domain)
+        }
+        if (node->auth.domain) {
             http_free_auth_data(node->auth.domain);
+        }
         xfree(node);
         node = next;
     }
@@ -317,15 +346,18 @@ int sceHTTPFreeAuthList(struct sceHTTPAuthList *node) {
 /* Frees an auth info; returns -1 if p is NULL. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPFreeAuthInfo
 int sceHTTPFreeAuthInfo(struct sceHTTPAuthInfo *p) {
-
-    if (p == 0)
+    if (p == 0) {
         return -1;
-    if (p->nextnonce)
+    }
+    if (p->nextnonce) {
         xfree(p->nextnonce);
-    if (p->cnonce)
+    }
+    if (p->cnonce) {
         xfree(p->cnonce);
-    if (p->rspauth)
+    }
+    if (p->rspauth) {
         xfree(p->rspauth);
+    }
     xfree(p);
     return 0;
 }

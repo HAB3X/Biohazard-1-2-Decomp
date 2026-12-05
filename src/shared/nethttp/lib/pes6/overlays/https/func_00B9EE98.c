@@ -1,11 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_001C80F0 strlen
-#define func_00B9F628 ASN1_STRING_type_new
-#define func_00BB3380 ERR_put_error
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
-#define func_00BC1448 R_time_export
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_UTCTIME_set; code derived from SSLeay / OpenSSL. */
+
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -63,38 +58,48 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BC1448 R_time_export
 #include "pes6/https/ssleay_091b_types.h"
 #include "pes6/https/time_callbacks.h"
 
-extern ASN1_STRING *func_00B9F628(s32 type);
-extern void *func_00BC0A38(u32 size);
-extern void func_00BC0A88(void *data);
-extern u32 func_001C80F0(const char *text);
-extern void func_00BB3380(s32 library, s32 function, s32 reason, const char *file, s32 line);
+extern ASN1_STRING *ASN1_STRING_type_new(s32 type);
+
+extern void *R_malloc(u32 size);
+
+extern void R_free(void *data);
+
+extern u32 strlen(const char *text);
+
+extern void ERR_put_error(s32 library, s32 function, s32 reason, const char *file, s32 line);
 
 extern enum { UTC_TIME_TYPE = 23, UTC_BUFFER_SIZE = 17, UTC_ENCODE_LENGTH = 14 };
 
 // src: PES6 src/overlays/https/func_00B9EE98.c func_00B9EE98
 ASN1_STRING *ASN1_UTCTIME_set(ASN1_STRING *value, const HttpsTime *time) {
-    if (!time)
+    if (!time) {
         return 0;
+    }
     if (!value) {
-        value = func_00B9F628(UTC_TIME_TYPE);
-        if (!value)
+        value = ASN1_STRING_type_new(UTC_TIME_TYPE);
+        if (!value) {
             return 0;
+        }
     }
     if (!value->data || (u32)value->length < UTC_BUFFER_SIZE) {
-        if (value->data)
-            func_00BC0A88(value->data);
-        value->data = func_00BC0A38(UTC_BUFFER_SIZE);
-        if (!value->data)
+        if (value->data) {
+            R_free(value->data);
+        }
+        value->data = R_malloc(UTC_BUFFER_SIZE);
+        if (!value->data) {
             return 0;
+        }
     }
     if (!func_00BC1448(time, 1, value->data, UTC_ENCODE_LENGTH)) {
         value->type = UTC_TIME_TYPE;
-        value->length = func_001C80F0((const char *)value->data);
+        value->length = strlen((const char *)value->data);
         return value;
     }
-    func_00BB3380(13, 224, 123, 0, 0);
+    ERR_put_error(13, 224, 123, 0, 0);
     return 0;
 }

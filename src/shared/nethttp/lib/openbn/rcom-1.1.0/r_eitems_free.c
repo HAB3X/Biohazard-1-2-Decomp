@@ -1,8 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitems_free.c). */
-/*
- * R_EITEMS_free.
- */
 
 #include "openbn/rcom-1.1.0/r_com.h"
 #include "openbn/rcom-1.1.0/r_eitem.h"
@@ -10,6 +7,7 @@
 
 // src: OPENBN ref/rcom-1.1.0/r_eitems_free.c R_EITEMS_free
 #line 10
+
 void R_EITEMS_free(R_EITEMS *eitems) {
     int i;
 

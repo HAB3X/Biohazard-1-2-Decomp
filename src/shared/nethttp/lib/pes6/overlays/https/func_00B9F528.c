@@ -1,8 +1,8 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_001C80F0 strlen
-#define func_00BC0A38 R_malloc
-#define func_00BC0A60 R_realloc
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_STRING_set; code derived from SSLeay / OpenSSL. */
+
+#include "nethttp/sslc/mem.h"
+
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -59,12 +59,14 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 typedef unsigned int size_t;
-extern void *func_00BC0A38(size_t __size);
-extern void *func_00BC0A60(void *__r, size_t __size, size_t oldBytes);
+
+extern void *R_realloc(void *__r, size_t __size, size_t oldBytes);
+
 extern void *memcpy(void *, const void *, size_t);
-extern size_t func_001C80F0(const char *);
+
+extern size_t strlen(const char *);
+
 typedef struct asn1_string_st {
     int length;
     int type;
@@ -76,17 +78,19 @@ typedef struct asn1_string_st {
 int ASN1_STRING_set(ASN1_STRING *str, unsigned char *data, int len) {
     char *c;
     if (len < 0) {
-        if (data == ((void *)0))
+        if (data == ((void *)0)) {
             return 0;
-        else
-            len = func_001C80F0((char *)data);
+        } else {
+            len = strlen((char *)data);
+        }
     }
     if ((str->length < len) || (str->data == ((void *)0))) {
         c = (char *)str->data;
-        if (c == ((void *)0))
-            str->data = (unsigned char *)func_00BC0A38(len + 1);
-        else
-            str->data = (unsigned char *)func_00BC0A60(c, len + 1, 0);
+        if (c == ((void *)0)) {
+            str->data = (unsigned char *)R_malloc(len + 1);
+        } else {
+            str->data = (unsigned char *)R_realloc(c, len + 1, 0);
+        }
         if (str->data == ((void *)0)) {
             str->data = (unsigned char *)c;
             return 0;

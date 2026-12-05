@@ -1,12 +1,41 @@
+// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* mcs session: waiting for the start, choosing the master player and handing received data to the game.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; include/mh1/LICENSE): src/main/net/mcsls_r02.c. */
+/* The donor's name for a symbol the game's lists name otherwise. */
+#define send_health_ans D_0023BBE4
+
 #include "mh1/g_alias.h"
 #include "mh1/types.h"
 #include "mh1/mcsls.h"
 
 extern f32 D_003181F4[], D_00239C90;
 int func_001C9320(void);
+
+#define MCSLS_ERR_SYNC()                                                                                               \
+    do {                                                                                                               \
+        mcsls_set_error(5, 0, 0);                                                                                      \
+        mcsls_w.code = 0x15;                                                                                           \
+        if (mcsls_w.x168 >= 0x384) {                                                                                   \
+            mcsls_w.code = 0x10;                                                                                       \
+        }                                                                                                              \
+    } while (0)
+
+extern CNMSG D_003120B0[];
+void mcsls_set_error(int a, int b, int c);
+int CCnNetMsg_CnWriteU16();
+int CCnNetMsg_CnWrite();
+int CCnNetMsg_CnWriteU8();
+void func_001CAB50(CNMSG *dst, CNMSG *src);
+void func_001CA8D0(u8 *data, int n, int tag);
+int CCnNetMsg_CnReadTop();
+int CCnNetMsg_CnReadU8();
+int CCnNetMsg_CnClear();
+void mcsls_syssend_command_drop2(int a, int b);
+int func_001CA540(CNMSG *q);
+int CpInetTcpSend();
+void *memmove(void *, void *, u32);
+void *memcpy(void *, const void *, u32);
 
 int CCnNetMsg_CnGetBuffSizeLeft();
 
@@ -69,6 +98,88 @@ int mcsls_app_push_is_ready(int n) {
     return 0;
 }
 
+/* Appends an app message (n bytes, tagged with our player number) to the outgoing queue; error 5 when it does
+   not fit. */
+// src: mh1-xbox mcsls_app_push
+void mcsls_app_push(int data, int n) {
+    if (CCnNetMsg_CnGetBuffSizeLeft(&app_send_que) <= n + 2) {
+        MCSLS_ERR_SYNC();
+        return;
+    }
+    CCnNetMsg_CnWriteU16(&app_send_que, ((mcsls_w.me << 12) | (n & 0xFFF)) & 0xFFFF);
+    CCnNetMsg_CnWrite(&app_send_que, data, n);
+    mcsls_w.napp++;
+}
+
+/* Moves waiting app messages (up to 0xC8 bytes, splitting a longer one into fragments) into app data packets,
+   when the send window and our own queue have room. */
+// src: mh1-xbox mcsls_app_que_send
+/* likely: mcsls_app_que_send (high; mh1-xbox's matched C builds the same code) */
+int func_001C9320(void) {
+    CNMSG q;
+    s16 head;
+    f32 d;
+    int me;
+    int room_r;
+    int rest;
+    int room_t;
+    int len;
+    int over;
+    int n;
+    int h;
+
+    if (mcsls_w.f10 <= mcsls_w.f144) {
+        d = mcsls_w.f144 - mcsls_w.f10;
+        mcsls_w.i14C = (u32)(600.0f * d);
+        if (!(d <= D_00239C90)) {
+            return 0;
+        }
+    }
+    me = mcsls_w.me;
+    room_t = CCnNetMsg_CnGetBuffSizeLeft(&tcp_send_buff);
+    room_r = CCnNetMsg_CnGetBuffSizeLeft(&D_003120B0[me]);
+    if (mcsls_w.pl[me].stock + mcsls_w.pl[me].nfrag < 8 && room_t > 0xC8 && room_r > 0xC8) {
+        len = 0;
+        over = 0;
+        if (CCnNetMsg_CnGetMsgSize(&app_send_que) != 0) {
+            func_001CAB50(&q, &app_send_que);
+            while (CCnNetMsg_CnGetReadSize(&q) != 0) {
+                h = CCnNetMsg_CnReadU16(&q) & 0xFFFF;
+                n = h & 0xFFF;
+                CCnNetMsg_CnReadSeek(&q, n);
+                if (n + 4 + len < 0xC9) {
+                    len += n + 2;
+                    if (((h >> 12) & 0xF) != 0xF) {
+                        break;
+                    }
+                } else {
+                    if (len == 0) {
+                        over = n - 0xC4;
+                        len = 0xC6;
+                    }
+                    break;
+                }
+            }
+        }
+        if (len != 0) {
+            if (over != 0) {
+                func_001CA8D0(app_send_que.buf, len, 0x50);
+                rest = app_send_que.size - len;
+                memmove(app_send_que.buf + 2, app_send_que.buf + len, rest);
+                app_send_que.size = rest + 2;
+                app_send_que.rd = 0;
+                head = (over & 0xFFF) | 0xF000;
+                memcpy(app_send_que.buf, &head, 2);
+            } else {
+                func_001CA8D0(app_send_que.buf, len, 0x40);
+                CCnNetMsg_CnPurgeData(&app_send_que, len);
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
 // src: MH1 0x00231570
 int mcsls_app_que_recv_is_stock(void) {
     int i;
@@ -93,6 +204,111 @@ int mcsls_calc_master_id(void) {
     }
     return -1;
 }
+
+/* Moves the next packet of each player's received queue to the game's queue, joining a fragmented one, and drops a
+   player who left once its last packet is taken; 0 when nothing is ready or a packet is broken. */
+// src: mh1-xbox mcsls_app_que_recv_rot
+/* likely: mcsls_app_que_recv_rot (high; mh1-xbox's matched C) */
+#ifdef NON_MATCHING /* 32 differ built with -O4,s (registers of the player, its record and two fields rotate) */
+int func_001C9680(void) {
+    int i;
+    int j;
+    int len0;
+    int l;
+    int t;
+    int v;
+
+    if (mcsls_app_que_recv_is_stock() == 0) {
+        return 0;
+    }
+    for (i = 0; i < mcsls_w.num; i++) {
+        if (mcsls_w.pl[i].stock != 0) {
+            CCnNetMsg_CnReadTop(&D_003120B0[i]);
+            if (mcsls_w.pl[i].fragsize != 0) {
+                CCnNetMsg_CnReadSeek(&D_003120B0[i], mcsls_w.pl[i].fragsize);
+            }
+            len0 = CCnNetMsg_CnReadU8(&D_003120B0[i]) & 0xFF;
+            v = CCnNetMsg_CnReadU8(&D_003120B0[i]) & 0xFF;
+            switch (v & 0xF0) {
+            case 0x40:
+                if (mcsls_w.pl[i].alive == 2 && mcsls_w.pl[i].stock == 1) {
+                    mcsls_w.pl[i].alive = 0;
+                    mcsls_w.alive--;
+                    mcsls_w.master = mcsls_calc_master_id();
+                    mcsls_syssend_command_drop2(i & 0xFF, mcsls_w.master);
+                    CCnNetMsg_CnClear(&D_003120B0[i]);
+                    mcsls_w.pl[i].npull++;
+                    mcsls_w.pl[i].stock = 0;
+                    mcsls_w.pl[i].fragsize = 0;
+                    mcsls_w.pl[i].nfrag = 0;
+                    break;
+                }
+                CCnNetMsg_CnReadTop(&D_003120B0[i]);
+                if (mcsls_w.pl[i].nfrag != 0) {
+                    for (j = 0; j < mcsls_w.pl[i].nfrag; j++) {
+                        v = CCnNetMsg_CnReadU8(&D_003120B0[i]) & 0xFF;
+                        CCnNetMsg_CnReadU8(&D_003120B0[i]);
+                        if (j > 0) {
+                            CCnNetMsg_CnReadU16(&D_003120B0[i]);
+                            v = (v - 2) & 0xFF;
+                        }
+                        t = (v & 0xFF) - 2;
+                        CCnNetMsg_CnWrite(&app_recv_que, CCnNetMsg_CnGetReadTopPtr(&D_003120B0[i]), t);
+                        CCnNetMsg_CnReadSeek(&D_003120B0[i], t);
+                    }
+                    l = CCnNetMsg_CnReadU8(&D_003120B0[i]) & 0xFF;
+                    CCnNetMsg_CnReadU8(&D_003120B0[i]);
+                    CCnNetMsg_CnReadU16(&D_003120B0[i]);
+                    l = l & 0xFF;
+                    if (l < 5) {
+                        MCSLS_ERR_SYNC();
+                        return 0;
+                    }
+                    t = l - 4;
+                    if (t > 0) {
+                        CCnNetMsg_CnWrite(&app_recv_que, CCnNetMsg_CnGetReadTopPtr(&D_003120B0[i]), t);
+                        CCnNetMsg_CnReadSeek(&D_003120B0[i], t);
+                    }
+                } else {
+                    l = CCnNetMsg_CnReadU8(&D_003120B0[i]) & 0xFF;
+                    CCnNetMsg_CnReadU8(&D_003120B0[i]);
+                    t = (l & 0xFF) - 2;
+                    if (t != 0) {
+                        CCnNetMsg_CnWrite(&app_recv_que, CCnNetMsg_CnGetReadTopPtr(&D_003120B0[i]), t);
+                        CCnNetMsg_CnReadSeek(&D_003120B0[i], t);
+                    }
+                }
+                CCnNetMsg_CnPurgeData(&D_003120B0[i], -1);
+                mcsls_w.pl[i].npull++;
+                mcsls_w.pl[i].stock--;
+                mcsls_w.pl[i].fragsize = 0;
+                mcsls_w.pl[i].nfrag = 0;
+                if (mcsls_w.pl[i].stock != 0 || mcsls_w.pl[i].nfrag != 0) {
+                    if (D_003120B0[i].size == 0) {
+                        MCSLS_ERR_SYNC();
+                        return 0;
+                    }
+                }
+                break;
+            case 0x50:
+                mcsls_w.pl[i].fragsize += len0 & 0xFF;
+                mcsls_w.pl[i].nfrag++;
+                mcsls_w.pl[i].stock--;
+                if ((mcsls_w.pl[i].stock != 0 || mcsls_w.pl[i].nfrag != 0) && D_003120B0[i].size == 0) {
+                    MCSLS_ERR_SYNC();
+                    return 0;
+                }
+                break;
+            default:
+                MCSLS_ERR_SYNC();
+                return 0;
+            }
+            CCnNetMsg_CnReadTop(&D_003120B0[i]);
+        }
+    }
+    return 1;
+}
+#endif
 
 // src: MH1 0x00231AC0
 int mcsls_app_pull(s32 *data, s32 *tag) {
@@ -122,4 +338,47 @@ void mcsls_r0_error(void) {
 }
 
 void mcsls_r0_close(void) {
+}
+
+/* Sends the queued bytes to the server, as many whole packets as func_001CA540 allows; a keep-alive packet first
+   when nothing has gone out for a second or the server asked for one. */
+// src: mh1-xbox mcsls_send
+/* likely: mcsls_send (high; mh1-xbox's matched C builds the same code) */
+void func_001C9B90(void) {
+    int n;
+    int r;
+    f32 d;
+
+    if (mcsls_w.state == 7) {
+        return;
+    }
+    if ((CCnNetMsg_CnGetMsgSize(&tcp_send_buff) == 0 && (mcsls_w.time - mcsls_w.t_send) > 1.0f) ||
+        send_health_ans != 0) {
+        CCnNetMsg_CnWriteU8(&tcp_send_buff, 2);
+        CCnNetMsg_CnWriteU8(&tcp_send_buff, ((mcsls_w.me & 0xF) | 0xF0) & 0xFF);
+        send_health_ans = 0;
+    }
+    while ((n = func_001CA540(&tcp_send_buff)) != 0) {
+        if (n != 0) {
+            r = CpInetTcpSend(mcsls_w.sock, tcp_send_buff.buf, (s16)n);
+            if (r < -1) {
+                mcsls_set_error(2, r, 0);
+                mcsls_w.code = 4;
+                if (mcsls_w.x168 >= 0x384) {
+                    mcsls_w.code = 0x10;
+                }
+                return;
+            }
+            mcsls_w.nsent += n;
+            mcsls_w.nsent16 += n;
+            d = (f32)n * mcsls_w.f148;
+            if (mcsls_w.f10 < mcsls_w.f144) {
+                mcsls_w.f144 = mcsls_w.f10 + d;
+            } else {
+                mcsls_w.f144 = mcsls_w.f144 + d;
+            }
+            CCnNetMsg_CnPurgeData(&tcp_send_buff, n);
+            mcsls_w.t_send = mcsls_w.time;
+        }
+    }
 }

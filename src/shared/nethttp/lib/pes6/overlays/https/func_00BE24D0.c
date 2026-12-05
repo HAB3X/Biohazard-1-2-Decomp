@@ -1,20 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00B9E938 ASN1_OBJECT_free
-#define func_00B9F528 ASN1_STRING_set
-#define func_00B9F608 ASN1_STRING_new
-#define func_00BA0A58 ASN1_TYPE_new
-#define func_00BA0AB0 ASN1_TYPE_free
-#define func_00BB3380 ERR_put_error
-#define func_00BB5BF8 i2d_DSAparams
-#define func_00BB5DB8 i2d_PublicKey
-#define func_00BB8168 OBJ_nid2obj
-#define func_00BBA670 EVP_PKEY_key_type
-#define func_00BC0778 R_locked_add
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
-#define func_00BE23F0 X509_PUBKEY_new
-#define func_00BE2470 X509_PUBKEY_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_PUBKEY_set; code derived from SSLeay / OpenSSL. */
+
 /* PAL X509_PUBKEY_set, adapted from SSLeay 0.9.1b, crypto/asn1/x_pubkey.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,26 +59,36 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/err.h"
+#include "nethttp/sslc/mem.h"
 #include "pes6/https/ssleay_091b_types.h"
 
-extern X509_PUBKEY *func_00BE23F0(void);
-extern void func_00BE2470(X509_PUBKEY *key);
-extern int func_00BBA670(void *key);
-extern ASN1_OBJECT *func_00BB8168(int nid);
-extern void func_00B9E938(ASN1_OBJECT *object);
-extern ASN1_TYPE *func_00BA0A58(void);
-extern void func_00BA0AB0(ASN1_TYPE *value);
-extern ASN1_STRING *func_00B9F608(void);
-extern int func_00B9F528(ASN1_STRING *string, unsigned char *data, int size);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
-extern int func_00BB5BF8(DSA *dsa, unsigned char **output);
-extern int func_00BB5DB8(EVP_PKEY *key, unsigned char **output);
-extern void *func_00BC0A38(size_t size);
-extern void func_00BC0A88(void *data);
-extern int func_00BC0778(int *reference, int amount, int lock, char *file, int line);
+extern X509_PUBKEY *X509_PUBKEY_new(void);
+
+extern void X509_PUBKEY_free(X509_PUBKEY *key);
+
+extern int EVP_PKEY_key_type(void *key);
+
+extern ASN1_OBJECT *OBJ_nid2obj(int nid);
+
+extern void ASN1_OBJECT_free(ASN1_OBJECT *object);
+
+extern ASN1_TYPE *ASN1_TYPE_new(void);
+
+extern void ASN1_TYPE_free(ASN1_TYPE *value);
+
+extern ASN1_STRING *ASN1_STRING_new(void);
+
+extern int ASN1_STRING_set(ASN1_STRING *string, unsigned char *data, int size);
+
+extern int i2d_DSAparams(DSA *dsa, unsigned char **output);
+
+extern int i2d_PublicKey(EVP_PKEY *key, unsigned char **output);
+
+extern int R_locked_add(int *reference, int amount, int lock, char *file, int line);
 
 extern char D_0071FAC0[];
+
 // src: PES6 src/overlays/https/func_00BE24D0.c func_00BE24D0
 int X509_PUBKEY_set(X509_PUBKEY **out, EVP_PKEY *key) {
     int ok = 0;
@@ -102,62 +98,69 @@ int X509_PUBKEY_set(X509_PUBKEY **out, EVP_PKEY *key) {
     unsigned char *buffer, *p;
     int length;
 
-    if (!out)
+    if (!out) {
         return 0;
-    pk = func_00BE23F0();
-    if (!pk)
+    }
+    pk = X509_PUBKEY_new();
+    if (!pk) {
         goto error;
+    }
     algorithm = pk->algor;
-    object = func_00BB8168(func_00BBA670(key));
-    if (!object)
+    object = OBJ_nid2obj(EVP_PKEY_key_type(key));
+    if (!object) {
         goto error;
-    func_00B9E938(algorithm->algorithm);
+    }
+    ASN1_OBJECT_free(algorithm->algorithm);
     algorithm->algorithm = object;
 
     if (!key->save_parameters || key->type == 6) {
         if (!algorithm->parameter || algorithm->parameter->type != 5) {
-            func_00BA0AB0(algorithm->parameter);
-            algorithm->parameter = func_00BA0A58();
+            ASN1_TYPE_free(algorithm->parameter);
+            algorithm->parameter = ASN1_TYPE_new();
             algorithm->parameter->type = 5;
         }
     } else if (key->type == 116) {
         unsigned char *cursor;
         DSA *dsa = key->pkey.dsa;
         dsa->write_params = 0;
-        func_00BA0AB0(algorithm->parameter);
-        length = func_00BB5BF8(dsa, 0);
-        p = func_00BC0A38(length);
+        ASN1_TYPE_free(algorithm->parameter);
+        length = i2d_DSAparams(dsa, 0);
+        p = R_malloc(length);
         cursor = p;
-        func_00BB5BF8(dsa, &cursor);
-        algorithm->parameter = func_00BA0A58();
+        i2d_DSAparams(dsa, &cursor);
+        algorithm->parameter = ASN1_TYPE_new();
         algorithm->parameter->type = 16;
-        algorithm->parameter->value.sequence = func_00B9F608();
-        func_00B9F528(algorithm->parameter->value.sequence, p, length);
-        func_00BC0A88(p);
+        algorithm->parameter->value.sequence = ASN1_STRING_new();
+        ASN1_STRING_set(algorithm->parameter->value.sequence, p, length);
+        R_free(p);
     } else {
-        func_00BB3380(11, 210, 153, 0, 0);
+        ERR_put_error(11, 210, 153, 0, 0);
         goto error;
     }
-    length = func_00BB5DB8(key, 0);
-    buffer = func_00BC0A38(length + 1);
-    if (!buffer)
+    length = i2d_PublicKey(key, 0);
+    buffer = R_malloc(length + 1);
+    if (!buffer) {
         goto error;
+    }
     p = buffer;
-    func_00BB5DB8(key, &p);
-    if (!func_00B9F528(pk->public_key, buffer, length))
+    i2d_PublicKey(key, &p);
+    if (!ASN1_STRING_set(pk->public_key, buffer, length)) {
         goto error;
-    func_00BC0A88(buffer);
+    }
+    R_free(buffer);
 
-    func_00BC0778(&key->references, 1, 10, D_0071FAC0 /* "./crypto/asn1/../../crypto/asn1/x_pubkey.c" */, 150);
+    R_locked_add(&key->references, 1, 10, D_0071FAC0 /* "./crypto/asn1/../../crypto/asn1/x_pubkey.c" */, 150);
     pk->pkey = key;
-    if (*out)
-        func_00BE2470(*out);
+    if (*out) {
+        X509_PUBKEY_free(*out);
+    }
     *out = pk;
     pk = 0;
     ok = 1;
 
 error:
-    if (pk)
-        func_00BE2470(pk);
+    if (pk) {
+        X509_PUBKEY_free(pk);
+    }
     return ok;
 }

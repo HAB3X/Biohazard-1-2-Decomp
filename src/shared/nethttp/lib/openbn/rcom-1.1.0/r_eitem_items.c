@@ -1,23 +1,24 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem_items.c). */
+
+#include "openbn/rcom-1.1.0/r_eitem.h"
+#include "openbn/rcom-1.1.0/r_eitems.h"
+#include "openbn/rcom-1.1.0/r_com.h"
+
 /*
  * R_EITEMS_add_item and the growing of an item list.
  */
 /* Grows the items array to n entries. Returns 1 when the allocation fails, 0 otherwise (also when
  * there is nothing to do: n not above count, or not positive). */
-
-#include "openbn/rcom-1.1.0/r_eitem.h"
-#include "openbn/rcom-1.1.0/r_eitems.h"
-
-#include "openbn/rcom-1.1.0/r_com.h"
-
 // src: OPENBN ref/rcom-1.1.0/r_eitem_items.c R_EITEMS_resize
 #line 13
+
 int r_eitems_expand(R_EITEMS *eitems, int n) {
     void *p;
 
-    if (eitems->capacity >= n || n <= 0)
+    if (eitems->capacity >= n || n <= 0) {
         return 0;
+    }
 
     if (eitems->items == 0) {
         p = R_malloc(n * 4);

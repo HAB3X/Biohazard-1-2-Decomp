@@ -1,20 +1,17 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_parse.c). */
-/*
- * BER_parse: builds the BER item tree of an encoding.
- */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_parse.c). BER_parse: builds the BER item tree of
+   an encoding. */
+
+#include <string.h>
+#include "openbn/rcom-1.1.0/bsafe.h"
+#include "nethttp/rcom-1.1.0/ber_item.h"
+
 /* Builds the BER_ITEM tree in the vector sk from data (dataLen bytes); *outConsumed gets the bytes
  * used. Two states in one loop: 1 reads the next item (a new slot from BER_ITEMS_SK_get, then
  * BER_read_item) and links it as first child or as next sibling; 2 goes up one level. The parent is
  * kept both as a pointer and as an index, because BER_ITEMS_SK_get may move the vector. Errors: 2 out
  * of the buffer, 11 an end of contents outside an indefinite-length item, 12 the end of contents in
  * an item that is not constructed. */
-
-#include <string.h>
-
-#include "openbn/rcom-1.1.0/bsafe.h"
-#include "nethttp/rcom-1.1.0/ber_item.h"
-
 // src: OPENBN ref/rcom-1.1.0/ber_parse.c BER_parse
 int BER_parse(BER_ITEMS_SK *sk, char *data, long dataLen, long *outConsumed) {
     int parentIdx;
@@ -40,22 +37,25 @@ int BER_parse(BER_ITEMS_SK *sk, char *data, long dataLen, long *outConsumed) {
         switch (state) {
         case 1:
             status = BER_ITEMS_SK_get(sk, &newIdx);
-            if (status != 0)
+            if (status != 0) {
                 goto ret;
+            }
 
             item = sk->arr + newIdx;
             status = BER_read_item(item, p, limit - p);
-            if (status != 0)
+            if (status != 0) {
                 goto ret;
+            }
 
             flagA = item->flags & 0x2;
             flagC = item->flags & 0x20;
             p += item->lenOfLen;
 
-            if (parentIdx == -1)
+            if (parentIdx == -1) {
                 parent = 0;
-            else
+            } else {
                 parent = sk->arr + parentIdx;
+            }
 
             if (descend) {
                 item->parent = parent;
@@ -84,11 +84,9 @@ int BER_parse(BER_ITEMS_SK *sk, char *data, long dataLen, long *outConsumed) {
             parent = item;
             parentIdx = newIdx;
 
-            if (parent->tag == 0 && parent->len == 0 &&
-                !(parent->flags & 0xc0)) {
+            if (parent->tag == 0 && parent->len == 0 && !(parent->flags & 0xc0)) {
                 if (flagB) {
-                    parent->parent->len =
-                        p - (char *)parent->parent->data;
+                    parent->parent->len = p - (char *)parent->parent->data;
                     state = 2;
                     break;
                 } else {
@@ -113,10 +111,11 @@ int BER_parse(BER_ITEMS_SK *sk, char *data, long dataLen, long *outConsumed) {
                 goto ret;
             }
 
-            if (p == limit)
+            if (p == limit) {
                 state = 2;
-            else
+            } else {
                 state = 1;
+            }
 
             if (flagA && !flagC) {
                 status = 12;
@@ -138,8 +137,7 @@ int BER_parse(BER_ITEMS_SK *sk, char *data, long dataLen, long *outConsumed) {
                 if (flagB) {
                     limit = end;
                 } else {
-                    limit = (char *)parent->parent->data +
-                            parent->parent->len;
+                    limit = (char *)parent->parent->data + parent->parent->len;
                     if (limit < (char *)parent->parent->data) {
                         status = 3;
                         goto ret;
@@ -170,8 +168,9 @@ int BER_parse(BER_ITEMS_SK *sk, char *data, long dataLen, long *outConsumed) {
     }
 
 done:
-    if (outConsumed != 0)
+    if (outConsumed != 0) {
         *outConsumed = p - data;
+    }
 ret:
     return status;
 }

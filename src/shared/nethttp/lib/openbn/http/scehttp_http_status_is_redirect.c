@@ -1,11 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). */
-/*
- * HTTP client library: connections, request building and sending, response
- * parsing (status line, headers, Keep-Alive, Content-Length and chunked
- * bodies), redirects, and the library tables and settings.
- */
-/* Library ID string, never read. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). HTTP client library: connections, request building and
+   sending, response parsing (status line, headers, Keep-Alive, Content-Length and chunked bodies), redirects, and the
+   library tables and settings. */
 
 #include <ctype.h>
 #include <pthread.h>
@@ -13,14 +9,7 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
-
 #include "openbn/http/scehttp.h"
-
-struct HttpMethod {
-    int id;
-    const char *name;
-    int flag;
-};
 
 /* Returns 1 if the response is a redirect to follow. */
 // src: OPENBN src/http/scehttp.c http_status_is_redirect
@@ -42,7 +31,7 @@ int check_state(struct sceHTTPClient *conn) {
             ret = 0;
             break;
         }
-    case 1:  /* NOTE: bug: case 3 falls through, so this always returns 0 */
+    case 1:  /* @bug: case 3 falls through, so this always returns 0 */
     case 2:
     case 4:
     case 5:

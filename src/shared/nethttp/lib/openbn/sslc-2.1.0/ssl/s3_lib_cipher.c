@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c). */
+
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,128 +58,102 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define SSL3_NUM_CIPHERS    (sizeof(ssl3_ciphers)/sizeof(SSL_CIPHER))
-
 #ifndef NOPROTO
-long ssl3_default_timeout(void );
-void ssl3_cleanup_tmp(SSL *s);
-int ssl3_set_tmp_dh(DH **pp, DH *dh);
-int ssl3_set_tmp_rsa(RSA **pp, RSA *rsa);
 #else
-long ssl3_default_timeout();
-void ssl3_cleanup_tmp();
-int ssl3_set_tmp_dh();
-int ssl3_set_tmp_rsa();
 #endif
-
-extern SSL_CIPHER ssl3_ciphers[35];
-
-long ssl3_default_timeout();
 
 /* The problem is that it may not be the correct record type */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_pending
 int ssl3_pending(s)
-SSL *s; {
-    if (s->rstate == SSL_ST_READ_BODY)
-        {
-        return(0);
-        }
-    else
-        {
-        return(s->s3->rrec.length);
-        }
+SSL *s;
+{
+    if (s->rstate == SSL_ST_READ_BODY) {
+        return (0);
+    } else {
+        return (s->s3->rrec.length);
     }
+}
 
 #line 467 /* the line number is part of the binary */
-
-void ssl3_cleanup_tmp();
-
 #line 683 /* the line number is part of the binary */
-int ssl3_set_tmp_dh();
-
-int ssl3_set_tmp_rsa();
-
 #line 729 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_get_req_cert_type
-int ssl3_get_req_cert_type(s,p)
+int ssl3_get_req_cert_type(s, p)
 SSL *s;
-unsigned char *p; {
-    int ret=0;
+unsigned char *p;
+{
+    int ret = 0;
     unsigned long alg;
 
-    alg=s->s3->tmp.new_cipher->algorithms;
+    alg = s->s3->tmp.new_cipher->algorithms;
 
     /* SSL-C: the NO_DH / NO_DSA compile guards are runtime guards on SSL_feature_test. */
-    if (SSL_feature_test(1))
-        {
-        if (alg & (SSL_kDHr|SSL_kEDH))
-            {
-            p[ret++]=SSL3_CT_RSA_FIXED_DH;
-            p[ret++]=SSL3_CT_DSS_FIXED_DH;
-            }
-        if ((s->version == SSL3_VERSION) &&
-            (alg & (SSL_kEDH|SSL_kDHd|SSL_kDHr)))
-            {
-            p[ret++]=SSL3_CT_RSA_EPHEMERAL_DH;
-            p[ret++]=SSL3_CT_DSS_EPHEMERAL_DH;
-            }
+    if (SSL_feature_test(1)) {
+        if (alg & (SSL_kDHr | SSL_kEDH)) {
+            p[ret++] = SSL3_CT_RSA_FIXED_DH;
+            p[ret++] = SSL3_CT_DSS_FIXED_DH;
         }
-    p[ret++]=SSL3_CT_RSA_SIGN;
-    if (SSL_feature_test(2))
-        p[ret++]=SSL3_CT_DSS_SIGN;
-    return(ret);
+        if ((s->version == SSL3_VERSION) && (alg & (SSL_kEDH | SSL_kDHd | SSL_kDHr))) {
+            p[ret++] = SSL3_CT_RSA_EPHEMERAL_DH;
+            p[ret++] = SSL3_CT_DSS_EPHEMERAL_DH;
+        }
     }
+    p[ret++] = SSL3_CT_RSA_SIGN;
+    if (SSL_feature_test(2)) {
+        p[ret++] = SSL3_CT_DSS_SIGN;
+    }
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_shutdown
 int ssl3_shutdown(s)
-SSL *s; {
+SSL *s;
+{
     int ret;
 
     /* Don't do anything much if we have not done the handshake or
      * we don't want to send messages :-) */
-    if ((SSL_ctrl(s,SSL_CTRL_OPTIONS,0,NULL) & 0x00020000L) ||
-        ((s->state == SSL_ST_BEFORE) &&
-        (SSL_ctrl(s,SSL_CTRL_OPTIONS,0,NULL) & 0x00040000L)))
-        {
-        s->shutdown=(SSL_SENT_SHUTDOWN|SSL_RECEIVED_SHUTDOWN);
-        return(1);
-        }
+    if ((SSL_ctrl(s, SSL_CTRL_OPTIONS, 0, NULL) & 0x00020000L) ||
+        ((s->state == SSL_ST_BEFORE) && (SSL_ctrl(s, SSL_CTRL_OPTIONS, 0, NULL) & 0x00040000L))) {
+        s->shutdown = (SSL_SENT_SHUTDOWN | SSL_RECEIVED_SHUTDOWN);
+        return (1);
+    }
 
-    if (!(s->shutdown & SSL_SENT_SHUTDOWN))
-        {
-        s->shutdown|=SSL_SENT_SHUTDOWN;
-        ret=ssl3_send_alert(s,SSL3_AL_WARNING,SSL_AD_CLOSE_NOTIFY);
-        if (ret <= 0) return(ret);
+    if (!(s->shutdown & SSL_SENT_SHUTDOWN)) {
+        s->shutdown |= SSL_SENT_SHUTDOWN;
+        ret = ssl3_send_alert(s, SSL3_AL_WARNING, SSL_AD_CLOSE_NOTIFY);
+        if (ret <= 0) {
+            return (ret);
+        }
         /* our shutdown alert has been sent now, and if it still needs
          * to be written, s->s3->alert_dispatch will be true */
-        }
-    else if (s->s3->alert_dispatch)
-        {
+    } else if (s->s3->alert_dispatch) {
         /* resend it if not sent */
-        ret=ssl3_dispatch_alert(s);
-        if (ret <= 0) return(ret);
+        ret = ssl3_dispatch_alert(s);
+        if (ret <= 0) {
+            return (ret);
         }
-
-    if ((s->shutdown & SSL_SENT_SHUTDOWN) &&
-        (SSL_ctrl(s,SSL_CTRL_OPTIONS,0,NULL) & 0x00040000L))
-        return(1);
-
-    if (!(s->shutdown & SSL_RECEIVED_SHUTDOWN))
-        {
-        /* If we are waiting for a close from our peer, we are closed */
-        ret=ssl3_read_bytes(s,0,NULL,0);
-        if (ret <= 0) return(ret);
-        }
-
-    if ((s->shutdown == (SSL_SENT_SHUTDOWN|SSL_RECEIVED_SHUTDOWN)) &&
-        !s->s3->alert_dispatch)
-        return(1);
-    else
-        return(0);
     }
+
+    if ((s->shutdown & SSL_SENT_SHUTDOWN) && (SSL_ctrl(s, SSL_CTRL_OPTIONS, 0, NULL) & 0x00040000L)) {
+        return (1);
+    }
+
+    if (!(s->shutdown & SSL_RECEIVED_SHUTDOWN)) {
+        /* If we are waiting for a close from our peer, we are closed */
+        ret = ssl3_read_bytes(s, 0, NULL, 0);
+        if (ret <= 0) {
+            return (ret);
+        }
+    }
+
+    if ((s->shutdown == (SSL_SENT_SHUTDOWN | SSL_RECEIVED_SHUTDOWN)) && !s->s3->alert_dispatch) {
+        return (1);
+    } else {
+        return (0);
+    }
+}

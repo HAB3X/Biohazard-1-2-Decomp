@@ -1,26 +1,36 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2368.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BA42B0 BN_clear_free
-#define func_00BA5690 BN_MONT_CTX_free
-#define func_00BB2368 DSA_free_internal
-#define func_00BC0778 R_locked_add
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: DSA_free_internal.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2368.c. */
+
 #include "pes6/m2c.h"
 
-extern void func_00BA42B0(s32);
+/* a DSA key, in SSLeay's layout */
+typedef struct {
+    /* 0x00 */ char unk_00[0xC];
+    /* 0x0C */ s32 p;
+    /* 0x10 */ s32 q;
+    /* 0x14 */ s32 g;
+    /* 0x18 */ s32 pub_key;
+    /* 0x1C */ s32 priv_key;
+    /* 0x20 */ s32 kinv;
+    /* 0x24 */ s32 r;
+    /* 0x28 */ s32 flags;
+    /* 0x2C */ s32 method_mont_p;
+    /* 0x30 */ s32 references;
+} DsaKey;
 
-M2C_UNK func_00BA5690(s32);
-s32 func_00BC0778(s32, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK);
-M2C_UNK func_00BC0A88(void *);
+extern void BN_clear_free(s32);
+
+M2C_UNK BN_MONT_CTX_free(s32);
+
+s32 R_locked_add(s32, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK);
+
+M2C_UNK R_free(void *);
+
 extern char D_0071C160[];
 
-
 // src: PES6 src/overlays/https/func_00BB2368.c func_00BB2368
-void func_00BB2368(void *arg0) {
+void DSA_free_internal(void *arg0) {
     s32 temp_a0;
     s32 temp_a0_2;
     s32 temp_a0_3;
@@ -31,40 +41,40 @@ void func_00BB2368(void *arg0) {
     s32 temp_a0_8;
 
     if (arg0 != NULL) {
-        if (func_00BC0778(arg0 + 0x30, -1, 8, ((void *)D_0071C160), 0x45) <= 0) {
-            temp_a0 = M2C_FIELD(arg0, s32 *, 0xC);
+        if (R_locked_add(arg0 + 0x30, -1, 8, ((void *)D_0071C160), 0x45) <= 0) {
+            temp_a0 = ((DsaKey *)arg0)->p;
             if (temp_a0 != 0) {
-                func_00BA42B0(temp_a0);
+                BN_clear_free(temp_a0);
             }
-            temp_a0_2 = M2C_FIELD(arg0, s32 *, 0x10);
+            temp_a0_2 = ((DsaKey *)arg0)->q;
             if (temp_a0_2 != 0) {
-                func_00BA42B0(temp_a0_2);
+                BN_clear_free(temp_a0_2);
             }
-            temp_a0_3 = M2C_FIELD(arg0, s32 *, 0x14);
+            temp_a0_3 = ((DsaKey *)arg0)->g;
             if (temp_a0_3 != 0) {
-                func_00BA42B0(temp_a0_3);
+                BN_clear_free(temp_a0_3);
             }
-            temp_a0_4 = M2C_FIELD(arg0, s32 *, 0x18);
+            temp_a0_4 = ((DsaKey *)arg0)->pub_key;
             if (temp_a0_4 != 0) {
-                func_00BA42B0(temp_a0_4);
+                BN_clear_free(temp_a0_4);
             }
-            temp_a0_5 = M2C_FIELD(arg0, s32 *, 0x1C);
+            temp_a0_5 = ((DsaKey *)arg0)->priv_key;
             if (temp_a0_5 != 0) {
-                func_00BA42B0(temp_a0_5);
+                BN_clear_free(temp_a0_5);
             }
-            temp_a0_6 = M2C_FIELD(arg0, s32 *, 0x20);
+            temp_a0_6 = ((DsaKey *)arg0)->kinv;
             if (temp_a0_6 != 0) {
-                func_00BA42B0(temp_a0_6);
+                BN_clear_free(temp_a0_6);
             }
-            temp_a0_7 = M2C_FIELD(arg0, s32 *, 0x24);
+            temp_a0_7 = ((DsaKey *)arg0)->r;
             if (temp_a0_7 != 0) {
-                func_00BA42B0(temp_a0_7);
+                BN_clear_free(temp_a0_7);
             }
-            temp_a0_8 = M2C_FIELD(arg0, s32 *, 0x2C);
+            temp_a0_8 = ((DsaKey *)arg0)->method_mont_p;
             if (temp_a0_8 != 0) {
-                func_00BA5690(temp_a0_8);
+                BN_MONT_CTX_free(temp_a0_8);
             }
-            func_00BC0A88(arg0);
+            R_free(arg0);
         }
     }
 }

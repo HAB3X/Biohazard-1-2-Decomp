@@ -1,33 +1,19 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). */
-#define http_crlf crlf
-/*
- * HTTP client library: connections, request building and sending, response
- * parsing (status line, headers, Keep-Alive, Content-Length and chunked
- * bodies), redirects, and the library tables and settings.
- */
-/* Library ID string, never read. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). HTTP client library: connections, request building and
+   sending, response parsing (status line, headers, Keep-Alive, Content-Length and chunked bodies), redirects, and the
+   library tables and settings. */
 
+/* the donor headers' and sources' names for these */
+#define http_crlf crlf
 #include <ctype.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
-
 #include "nethttp/http/scehttp.h"
 
-extern int sceHTTPLibIDV[6];
-
-extern struct HttpMethod {
-    int id;
-    const char *name;
-    int flag;
-};
-
 extern const char http_crlf[3];
-
-extern int sceHTTPLibIDV[];
 
 /* Appends data to the line in *pbuf up to the first "\r\n" or bare "\n",
    and stores in *consumed the bytes of data used. Returns 3 if the line is
@@ -61,26 +47,31 @@ int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, 
         len++;
     }
 
-    if (*pbuf != 0)
+    if (*pbuf != 0) {
         nb = xrealloc(*pbuf, len);
-    else
+    } else {
         nb = xmalloc(len);
-    if (nb == 0)
+    }
+    if (nb == 0) {
         return -1;
+    }
     memcpy(nb + start, data, len - start);
     *pbuf = nb;
     *consumed = datalen;
     return 3;
 
 grow:
-    if (*pbuf != 0)
+    if (*pbuf != 0) {
         nb = xrealloc(*pbuf, len + 1);
-    else
+    } else {
         nb = xmalloc(len + 1);
-    if (nb == 0)
+    }
+    if (nb == 0) {
         return -1;
-    if (start < len)
+    }
+    if (start < len) {
         memcpy(nb + start, data, len - start);
+    }
     nb[len] = 0;
     *pbuf = nb;
     return len == 0 ? 2 : 1;

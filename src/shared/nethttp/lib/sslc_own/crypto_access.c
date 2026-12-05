@@ -26,8 +26,12 @@ typedef struct {
     int (*function)();          /* 0xC8 */
 } OP_CTX;
 
-extern char D_00715528[];       /* the common globals */
-extern char D_00718528[];       /* DH's PK method */
+extern char D_00715528[];
+
+/* the common globals */
+extern char D_00718528[];
+
+/* DH's PK method */
 extern void *time_func;
 
 void *get_common_global(void) {

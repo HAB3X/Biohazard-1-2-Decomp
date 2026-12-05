@@ -18,18 +18,53 @@ void func_00344C80(void) {
     func_001B3920();
 }
 
-/* File 2's room object model, as far as this reads it: its object ids sit in 4-byte entries. */
+/* A 0x40-byte block of the room object model. */
 typedef struct {
-    u8 unk0[0x12820];
+    s32 v[0x10];
+} Block64;
+
+/* File 2's room object model, as far as this reads it: blocks per set, and the objects' ids with their sets. */
+typedef struct {
+    u8 unk0[0x820];
+    Block64 blocks[0xC0][6];    /* 0x820: per set */
     s16 nroots;             /* 0x12820 */
-    u8 unk12822[0x128E4 - 0x12822];
+    u8 unk12822[2];
+    s16 nBlocks[0x60];      /* 0x12824: per set */
     struct {
         s16 id;
-        u8 unk2[2];
+        s8 set;
+        u8 unk3;
     } root[0x60];           /* 0x128E4 */
 } RoomObjModel2;
 
 extern RoomObjModel2 D_0039B740;
+
+/* What func_00345610 fills of its caller's work. */
+typedef struct {
+    u8 unk0[0x30];
+    u8 on[0x10];            /* 0x30 */
+    Block64 blocks[8];      /* 0x40 */
+    u8 unk240[2];
+    s16 set;                /* 0x242 */
+} ModelBlocks;
+
+/* Copies object id's set of blocks from the room object model into w; the set (-1: no such object). */
+s32 func_00345610(ModelBlocks *w, s16 id) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < D_0039B740.nroots; i++) {
+        if (id == D_0039B740.root[i].id) {
+            w->set = D_0039B740.root[i].set;
+            for (j = 0; j < D_0039B740.nBlocks[w->set]; j++) {
+                w->on[j] = 1;
+                w->blocks[j] = D_0039B740.blocks[w->set][j];
+            }
+            return w->set;
+        }
+    }
+    return -1;
+}
 
 /* As SUBMAIN's func_00342450: which of the room's object models is id (-1: none). */
 s16 func_00345710(s16 id) {

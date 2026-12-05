@@ -12,16 +12,44 @@ typedef struct NetWidget {
     u8 unk5[3];
     s8 unk8;                    /* 0x08 */
     s8 unk9;                    /* 0x09 */
-    u8 unkA[2];
+    u8 unkA;
+    s8 unkB;                    /* 0x0B */
     void *unkC;                 /* 0x0C: its task */
-    u8 unk10[0x22 - 0x10];
+    void *unk10;                /* 0x10: depends on the widget; list widgets: the chosen line of the watched page */
+    u8 unk14[0x22 - 0x14];
     s16 unk22;                  /* 0x22 */
-    u8 unk24[2];
+    u16 unk24;                  /* 0x24: flags */
     s16 unk26;                  /* 0x26 */
     s16 unk28;                  /* 0x28 */
-    u8 unk2A[0x30 - 0x2A];
+    u8 unk2A[2];
+    u32 unk2C;                  /* 0x2C: a colour */
     s32 unk30;                  /* 0x30 */
     s32 unk34;                  /* 0x34 */
+    s8 unk38;                   /* 0x38 */
+    u8 unk39;
+    s16 unk3A;                  /* 0x3A: how far unk40 moves back each frame */
+    s16 unk3C;                  /* 0x3C: a size */
+    s16 unk3E;                  /* 0x3E */
+    s16 unk40;                  /* 0x40: 0-0x3F */
+    s16 unk42;                  /* 0x42 */
+    s16 unk44;                  /* 0x44 */
+    s16 unk46;                  /* 0x46 */
 } NetWidget;
+
+/* One widget of a screen's table (0xC bytes; a table ends at kind < 0): where it goes (pos, into a position
+   table) and its task. */
+typedef struct {
+    s16 kind;
+    s16 pos;
+    u8 unk4;
+    s8 chan;
+    u8 pad6[2];
+    void *fn;
+} WidgetDef;
+
+typedef struct {
+    s16 x;
+    s16 y;
+} NetMenuPos;
 
 #endif

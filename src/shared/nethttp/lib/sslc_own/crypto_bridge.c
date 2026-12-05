@@ -2,8 +2,8 @@
 /* NETHTTP.BIN: RSA's SSL-C, the layer that runs the RCOM crypto component's digests, ciphers and public keys behind
    one context type. Names from the game's symbol lists. Structs and members are named by what the code does with
    them; no header of this layer exists in any source this decomp may use. */
-#include <string.h>
 
+#include <string.h>
 #define ERR_FAILED 0x2711
 #define ERR_NO_MEMORY 0x2715
 #define ERR_NO_ITEM 0x2718
@@ -58,23 +58,36 @@ typedef struct {
 } CryptoCtx;
 
 int EVP_DigestInit(void *md_ctx, void *md);
-void EVP_DigestUpdate(void *md_ctx, void *data, unsigned int len);
+
 int HMAC_Init(void *ctx, void *key, int len, void *md);
+
 void *HMAC_new(void);
+
 void HMAC_free(void *ctx);
+
 CipherCtx *EVP_CIPHER_CTX_new(void);
+
 void EVP_CIPHER_CTX_free(void *ctx);
+
 int EVP_CIPHER_CTX_init(void *ctx);
+
 void *R_rand_get_default(void);
+
 int R_EITEMS_add(void *items, int a, int b, int c, void *value, int d, int e);
+
 int R_EITEMS_find_item(void *items, int a, int b, void **c, ParamValue **value, int d);
+
 void *PK_METH_rsa_pkcs1(void);
-void *PK_METH_dh(void);
+
 int PK_CTX_set(void *ctx, void *method, void *items, int a, int b);
+
 int PK_phase1(void *ctx, int a);
+
 int PK_phase2(void *ctx, unsigned char *out, unsigned int *out_len, unsigned int max, unsigned char *peer,
               unsigned int peer_len, int a);
+
 int PK_get_info(void *ctx, int what, int a, unsigned int *value);
+
 int PK_get_pubkey(void *ctx, unsigned char *out, unsigned int *out_len, unsigned int max, int a);
 
 int crypto_sslc_digest_init(CryptoCtx *ctx, KeyItem *key) {

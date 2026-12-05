@@ -1,11 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00B9EFB0 ASN1_get_object
-#define func_00B9F628 ASN1_STRING_type_new
-#define func_00B9F690 ASN1_STRING_free
-#define func_00BB3380 ERR_put_error
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_ASN1_INTEGER; code derived from SSLeay / OpenSSL. */
+
 /* PAL d2i_ASN1_INTEGER, adapted from SSLeay 0.9.1b, crypto/asn1/a_int.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -64,17 +59,20 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/err.h"
+#include "nethttp/sslc/mem.h"
 #include "pes6/https/ssleay_091b_types.h"
 
-extern int func_00B9EFB0(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
-extern void *func_00BC0A38(size_t size);
-extern void func_00BC0A88(void *block);
-extern void *memcpy(void *dest, const void *source, size_t size);
-extern void func_00B9F690(ASN1_STRING *string);
-extern ASN1_STRING *func_00B9F628(int type);
+extern int ASN1_get_object(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
 
+extern void *memcpy(void *dest, const void *source, size_t size);
+
+extern void ASN1_STRING_free(ASN1_STRING *string);
+
+extern ASN1_STRING *ASN1_STRING_type_new(int type);
+
+/* @bug: a negative INTEGER is negated byte by byte, one added to each, so values of more than one byte decode wrongly
+   (as SSLeay 0.9.1b does). */
 // src: PES6 src/overlays/https/func_00B9DD38.c func_00B9DD38
 ASN1_STRING *d2i_ASN1_INTEGER(ASN1_STRING **out, unsigned char **input, long length) {
     ASN1_STRING *ret = 0;
@@ -84,15 +82,16 @@ ASN1_STRING *d2i_ASN1_INTEGER(ASN1_STRING **out, unsigned char **input, long len
     int status = 0;
 
     if (!out || !*out) {
-        ret = func_00B9F628(2);
-        if (!ret)
+        ret = ASN1_STRING_type_new(2);
+        if (!ret) {
             return 0;
+        }
         ret->type = 2;
     } else {
         ret = *out;
     }
     p = *input;
-    info = func_00B9EFB0(&p, &len, &tag, &tagClass, length);
+    info = ASN1_get_object(&p, &len, &tag, &tagClass, length);
     if ((info & 0x80) || len > length - (p - *input)) {
         status = 101;
         goto error;
@@ -101,7 +100,7 @@ ASN1_STRING *d2i_ASN1_INTEGER(ASN1_STRING **out, unsigned char **input, long len
         status = 113;
         goto error;
     }
-    data = func_00BC0A38((int)len + 1);
+    data = R_malloc((int)len + 1);
     if (!data) {
         status = 33;
         goto error;
@@ -113,8 +112,9 @@ ASN1_STRING *d2i_ASN1_INTEGER(ASN1_STRING **out, unsigned char **input, long len
             ++p;
             --len;
         }
-        for (status = (int)len; status > 0; --status)
+        for (status = (int)len; status > 0; --status) {
             *dest++ = (~*p++) + 1;
+        }
     } else {
         ret->type = 2;
         if (*p == 0 && len != 1) {
@@ -124,18 +124,21 @@ ASN1_STRING *d2i_ASN1_INTEGER(ASN1_STRING **out, unsigned char **input, long len
         memcpy(data, p, (int)len);
         p += len;
     }
-    if (ret->data)
-        func_00BC0A88(ret->data);
+    if (ret->data) {
+        R_free(ret->data);
+    }
     ret->data = data;
     ret->length = (int)len;
-    if (out)
+    if (out) {
         *out = ret;
+    }
     *input = p;
     return ret;
 
 error:
-    func_00BB3380(13, 128, status, 0, 0);
-    if (ret && (!out || *out != ret))
-        func_00B9F690(ret);
+    ERR_put_error(13, 128, status, 0, 0);
+    if (ret && (!out || *out != ret)) {
+        ASN1_STRING_free(ret);
+    }
     return 0;
 }

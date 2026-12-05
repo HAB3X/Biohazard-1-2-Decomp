@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BA45C8 bn_expand2
-#define func_00BA46D0 BN_copy
-#define func_00BA5C50 bn_sqr_normal
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_sqr; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_sqr.c (BN_sqr).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -62,43 +60,51 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BA45C8 bn_expand2
+#define func_00BA46D0 BN_copy
 #include "pes6/https/bignum.h"
 
-extern void func_00BA5C50(unsigned long *out, unsigned long *in, int words, unsigned long *temporary);
+extern void bn_sqr_normal(unsigned long *out, unsigned long *in, int words, unsigned long *temporary);
 
 // src: PES6 src/overlays/https/func_00BA5AC0.c func_00BA5AC0
 int BN_sqr(BIGNUM *result, BIGNUM *a, BN_CTX *ctx) {
     BIGNUM *temporary = &ctx->bn[ctx->tos];
     BIGNUM *work;
     int aWords, words;
-    if (a == result)
+    if (a == result) {
         work = &ctx->bn[ctx->tos + 1];
-    else
+    } else {
         work = result;
+    }
     aWords = a->top;
     if (aWords <= 0) {
         result->top = 0;
         return 1;
     }
     words = aWords * 2;
-    if (!bn_wexpand(work, words))
+    if (!bn_wexpand(work, words)) {
         return 0;
+    }
     work->top = words;
     work->neg = 0;
     if (aWords == 4) {
         unsigned long buffer[8];
-        func_00BA5C50(work->d, a->d, 4, buffer);
+        bn_sqr_normal(work->d, a->d, 4, buffer);
     } else if (aWords == 8) {
         unsigned long buffer[16];
-        func_00BA5C50(work->d, a->d, 8, buffer);
+        bn_sqr_normal(work->d, a->d, 8, buffer);
     } else {
-        if (!bn_wexpand(temporary, words))
+        if (!bn_wexpand(temporary, words)) {
             return 0;
-        func_00BA5C50(work->d, a->d, aWords, temporary->d);
+        }
+        bn_sqr_normal(work->d, a->d, aWords, temporary->d);
     }
-    if (words > 0 && !work->d[words - 1])
+    if (words > 0 && !work->d[words - 1]) {
         work->top--;
-    if (work != result)
+    }
+    if (work != result) {
         func_00BA46D0(result, work);
+    }
     return 1;
 }

@@ -1,9 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries. */
-#define func_001C48E8 memset
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: bn_mont_ctx_new_word. */
+
+/* the donor headers' and sources' names for these */
 #define func_00BA5648 BN_MONT_CTX_init
-#define func_00BC0A38 R_malloc
 #include "pes6/https/montgomery_state.h"
+#include "nethttp/sslc/mem.h"
 
 typedef struct {
     int method;
@@ -18,15 +19,15 @@ typedef struct {
     BN_MONT_CTX storage;
 } MontgomeryAllocation;
 
-extern void *func_00BC0A38(size_t size);
-extern void *func_001C48E8(void *dst, int value, size_t size);
+extern void *memset(void *dst, int value, size_t size);
 
 // src: PES6 src/overlays/https/func_00BA8478.c func_00BA8478
 int bn_mont_ctx_new_word(int method, MontgomeryWork **out) {
-    MontgomeryAllocation *allocation = func_00BC0A38(sizeof(*allocation));
-    if (!allocation)
+    MontgomeryAllocation *allocation = R_malloc(sizeof(*allocation));
+    if (!allocation) {
         return 1;
-    func_001C48E8(&allocation->work, 0, sizeof(allocation->work));
+    }
+    memset(&allocation->work, 0, sizeof(allocation->work));
     allocation->work.method = method;
     allocation->work.mont = &allocation->storage;
     func_00BA5648(&allocation->storage);

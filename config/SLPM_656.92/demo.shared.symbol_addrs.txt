@@ -129,3 +129,6 @@ func_001C2A50 = 0x001C2A50; // type:func
 func_001C2E20 = 0x001C2E20; // type:func
 func_00345480 = 0x00348800; // type:func
 func_001AA1F0 = 0x001AA1F0; // type:func
+func_001B5030 = 0x001B5030; // type:func
+func_001C1CA0 = 0x001C1CA0; // type:func
+func_001C1E80 = 0x001C1E80; // type:func

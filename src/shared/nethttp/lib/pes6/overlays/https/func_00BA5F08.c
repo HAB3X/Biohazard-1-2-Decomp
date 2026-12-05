@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BA45C8 bn_expand2
-#define func_00BA6058 BN_sub_word
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_add_word; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_add_word).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -61,14 +60,18 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BA45C8 bn_expand2
+#define func_00BA6058 BN_sub_word
 #include "pes6/https/bignum.h"
 
 // src: PES6 src/overlays/https/func_00BA5F08.c func_00BA5F08
 int BN_add_word(BIGNUM *number, unsigned long word) {
     unsigned long sum;
     int i;
-    if (!word)
+    if (!word) {
         return 1;
+    }
     if (number->neg) {
         if (number->top > 1) {
             number->neg = 0;
@@ -88,20 +91,23 @@ int BN_add_word(BIGNUM *number, unsigned long word) {
         }
         return 1;
     }
-    if (!bn_wexpand(number, number->top + 1))
+    if (!bn_wexpand(number, number->top + 1)) {
         return 0;
+    }
     number->d[number->top] = 0;
     i = 0;
     for (;;) {
         sum = number->d[i] + word;
         number->d[i] = sum;
-        if (word > sum)
+        if (word > sum) {
             word = 1;
-        else
+        } else {
             break;
+        }
         i++;
     }
-    if (i >= number->top)
+    if (i >= number->top) {
         number->top++;
+    }
     return 1;
 }

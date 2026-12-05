@@ -6,8 +6,7 @@ typedef struct bignum_st {
     int top;
 } BIGNUM;
 
-unsigned long BN_mod_word(BIGNUM *a, unsigned long w)
-{
+unsigned long BN_mod_word(BIGNUM *a, unsigned long w) {
     unsigned long ret = 0;
     int i;
 

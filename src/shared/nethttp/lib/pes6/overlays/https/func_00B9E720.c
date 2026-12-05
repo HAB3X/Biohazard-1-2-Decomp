@@ -1,11 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00B9E8D0 ASN1_OBJECT_new
-#define func_00B9E938 ASN1_OBJECT_free
-#define func_00B9EFB0 ASN1_get_object
-#define func_00BB3380 ERR_put_error
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_ASN1_OBJECT; code derived from SSLeay / OpenSSL. */
+
 /* PAL d2i_ASN1_OBJECT, adapted from SSLeay 0.9.1b, crypto/asn1/a_object.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -64,16 +59,17 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/err.h"
+#include "nethttp/sslc/mem.h"
 #include "pes6/https/ssleay_091b_types.h"
 
-extern int func_00B9EFB0(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
-extern void *func_00BC0A38(size_t size);
-extern void func_00BC0A88(void *data);
+extern int ASN1_get_object(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
+
 extern void *memcpy(void *dest, const void *source, size_t size);
-extern ASN1_OBJECT *func_00B9E8D0(void);
-extern void func_00B9E938(ASN1_OBJECT *object);
+
+extern ASN1_OBJECT *ASN1_OBJECT_new(void);
+
+extern void ASN1_OBJECT_free(ASN1_OBJECT *object);
 
 // src: PES6 src/overlays/https/func_00B9E720.c func_00B9E720
 ASN1_OBJECT *d2i_ASN1_OBJECT(ASN1_OBJECT **out, unsigned char **input, long length) {
@@ -83,14 +79,15 @@ ASN1_OBJECT *d2i_ASN1_OBJECT(ASN1_OBJECT **out, unsigned char **input, long leng
     int tag, tagClass, info, reason;
 
     if (!out || !*out || !((*out)->flags & 1)) {
-        ret = func_00B9E8D0();
-        if (!ret)
+        ret = ASN1_OBJECT_new();
+        if (!ret) {
             return 0;
+        }
     } else {
         ret = *out;
     }
     p = *input;
-    info = func_00B9EFB0(&p, &len, &tag, &tagClass, length);
+    info = ASN1_get_object(&p, &len, &tag, &tagClass, length);
     if ((info & 0x80) || len > length - (p - *input)) {
         reason = 101;
         goto error;
@@ -100,9 +97,10 @@ ASN1_OBJECT *d2i_ASN1_OBJECT(ASN1_OBJECT **out, unsigned char **input, long leng
         goto error;
     }
     if (!ret->data || ret->length < len) {
-        if (ret->data)
-            func_00BC0A88(ret->data);
-        ret->data = func_00BC0A38((int)len);
+        if (ret->data) {
+            R_free(ret->data);
+        }
+        ret->data = R_malloc((int)len);
         ret->flags |= 8;
         if (!ret->data) {
             reason = 33;
@@ -114,14 +112,16 @@ ASN1_OBJECT *d2i_ASN1_OBJECT(ASN1_OBJECT **out, unsigned char **input, long leng
     ret->sn = 0;
     ret->ln = 0;
     p += len;
-    if (out)
+    if (out) {
         *out = ret;
+    }
     *input = p;
     return ret;
 
 error:
-    func_00BB3380(13, 129, reason, 0, 0);
-    if (ret && (!out || *out != ret))
-        func_00B9E938(ret);
+    ERR_put_error(13, 129, reason, 0, 0);
+    if (ret && (!out || *out != ret)) {
+        ASN1_OBJECT_free(ret);
+    }
     return 0;
 }

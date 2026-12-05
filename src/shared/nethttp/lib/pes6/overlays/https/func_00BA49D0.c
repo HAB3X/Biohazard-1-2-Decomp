@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BA4268 BN_num_bits
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_bn2bin; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL_0_9_2b, crypto/bn/bn_lib.c (BN_bn2bin). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -58,17 +58,16 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include "pes6/https/ssleay_091b_types.h"
 
-extern int func_00BA4268(const BIGNUM *n);
+extern int BN_num_bits(const BIGNUM *n);
 
 // src: PES6 src/overlays/https/func_00BA49D0.c func_00BA49D0
 int BN_bn2bin(const BIGNUM *number, unsigned char *out) {
     int length, i;
     unsigned long limb;
 
-    length = i = (func_00BA4268(number) + 7) / 8;
+    length = i = (BN_num_bits(number) + 7) / 8;
     while (i-- > 0) {
         limb = number->d[i / 8];
         *out++ = (unsigned char)(limb >> (8 * (i % 8))) & 0xff;

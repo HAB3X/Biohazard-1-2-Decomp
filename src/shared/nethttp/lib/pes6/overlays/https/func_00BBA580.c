@@ -1,27 +1,18 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA580.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BB3380 ERR_put_error
-#define func_00BBA580 EVP_PKEY_new
-#define func_00BC0A38 R_malloc
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_PKEY_new.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA580.c. */
+
+#include "nethttp/sslc/err.h"
+#include "nethttp/sslc/mem.h"
+#include "nethttp/sslc/stack.h"
 
 typedef unsigned int size_t;
-extern void *func_00BC0A38(size_t __size);
-typedef struct stack_st {
-    int num;
-    char **data;
-    int sorted;
-    int num_alloc;
-    int (*comp)();
-} STACK;
+
 typedef struct crypto_ex_data_st {
     STACK *sk;
     int dummy;
 } CRYPTO_EX_DATA;
-extern void func_00BB3380(int lib, int func, int reason, char *file, int line);
+
 typedef struct bignum_st {
     unsigned long *d;
     int top;
@@ -29,12 +20,14 @@ typedef struct bignum_st {
     int neg;
     int flags;
 } BIGNUM;
+
 typedef struct bn_blinding_st {
     int init;
     BIGNUM *A;
     BIGNUM *Ai;
     BIGNUM *mod;
 } BN_BLINDING;
+
 typedef struct rsa_meth_st {
     char *name;
     int (*rsa_pub_enc)();
@@ -48,6 +41,7 @@ typedef struct rsa_meth_st {
     int flags;
     char *app_data;
 } RSA_METHOD;
+
 typedef struct rsa_st {
     int pad;
     int version;
@@ -69,6 +63,7 @@ typedef struct rsa_st {
     char *bignum_data;
     BN_BLINDING *blinding;
 } RSA;
+
 typedef struct dsa_st {
     int pad;
     int version;
@@ -84,6 +79,7 @@ typedef struct dsa_st {
     char *method_mont_p;
     int references;
 } DSA;
+
 typedef struct dh_st {
     int pad;
     int version;
@@ -95,6 +91,7 @@ typedef struct dh_st {
     int flags;
     char *method_mont_p;
 } DH;
+
 typedef struct evp_pkey_st {
     int type;
     int save_type;
@@ -109,13 +106,12 @@ typedef struct evp_pkey_st {
     STACK *attributes;
 } EVP_PKEY;
 
-
 // src: PES6 src/overlays/https/func_00BBA580.c func_00BBA580
-EVP_PKEY *func_00BBA580() {
+EVP_PKEY *EVP_PKEY_new() {
     EVP_PKEY *ret;
-    ret = (EVP_PKEY *)func_00BC0A38(sizeof(EVP_PKEY));
+    ret = (EVP_PKEY *)R_malloc(sizeof(EVP_PKEY));
     if (ret == ((void *)0)) {
-        func_00BB3380(6, 107, 1 | 32, (void *)0, 0);
+        ERR_put_error(6, 107, 1 | 32, (void *)0, 0);
         return (void *)0;
     }
     ret->type = 0;

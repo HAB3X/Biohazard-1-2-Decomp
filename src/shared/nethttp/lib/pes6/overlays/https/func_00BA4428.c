@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: bn_fix_top; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from SSLeay 0.9.1b, crypto/bn/bn.h (bn_fix_top).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -58,7 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include "pes6/https/bignum.h"
 
 // src: PES6 src/overlays/https/func_00BA4428.c func_00BA4428
@@ -66,8 +66,9 @@ void bn_fix_top(BIGNUM *number) {
     unsigned long *limb;
     if (number->top > 0) {
         for (limb = &number->d[number->top - 1]; number->top > 0; number->top--) {
-            if (*limb--)
+            if (*limb--) {
                 break;
+            }
         }
     }
 }

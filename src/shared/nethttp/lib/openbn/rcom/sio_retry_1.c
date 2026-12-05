@@ -1,9 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0 (sio_retry.c). */
-/*
- * SIO_sock_should_retry and SIO_sock_non_fatal_error: RCOM fork of the
- * socket BIO helpers (no ENOTCONN case).
- */
+/* NETHTTP.BIN: RSA RCOM 1.1.0 (sio_retry.c). SIO_sock_should_retry and SIO_sock_non_fatal_error: RCOM fork of the
+   socket BIO helpers (no ENOTCONN case). */
 
 #include <errno.h>
 #include "openbn/rcom/sio.h"

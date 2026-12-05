@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c). */
-#define fseek Libc_Fseek
-#define ftell Libc_Ftell
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c). 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of
+   stdin/stdout with binary data (e.g. asn1parse -inform DER < xxx) under Windows */
+
 /* crypto/bio/bss_file.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -59,153 +59,137 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * 03-Dec-1997  rdenny@dc3.com  Fix bug preventing use of stdin/stdout
- *      with binary data (e.g. asn1parse -inform DER < xxx) under
- *      Windows
- */
-
 #ifndef HEADER_BSS_FILE_C
 #define HEADER_BSS_FILE_C
 
+/* the donor headers' and sources' names for these */
+#define fseek Libc_Fseek
+#define ftell Libc_Ftell
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
-
 #if !defined(NO_STDIO)
-
 #ifndef NOPROTO
-int MS_CALLBACK file_write(BIO *h,char *buf,int num);
-int MS_CALLBACK file_read(BIO *h,char *buf,int size);
-int MS_CALLBACK file_puts(BIO *h,char *str);
-int MS_CALLBACK file_gets(BIO *h,char *str,int size);
-long MS_CALLBACK file_ctrl(BIO *h,int cmd,long arg1,char *arg2);
-int MS_CALLBACK file_new(BIO *h);
+
+long MS_CALLBACK file_ctrl(BIO *h, int cmd, long arg1, char *arg2);
+
 int MS_CALLBACK file_free(BIO *data);
+
 #else
-int MS_CALLBACK file_write();
-int MS_CALLBACK file_read();
-int MS_CALLBACK file_puts();
-int MS_CALLBACK file_gets();
+
 long MS_CALLBACK file_ctrl();
-int MS_CALLBACK file_new();
+
 int MS_CALLBACK file_free();
+
 #endif
 
-int MS_CALLBACK file_new();
-
 int MS_CALLBACK file_free();
 
-int MS_CALLBACK file_read();
-
-int MS_CALLBACK file_write();
-
-extern struct bio_file_open
-    {
+extern struct bio_file_open {
     char *name;
     char *mode;
-    };
+};
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_ctrl
 #line 229
-long MS_CALLBACK file_ctrl(b,cmd,num,ptr)
+
+long MS_CALLBACK file_ctrl(b, cmd, num, ptr)
 BIO *b;
 int cmd;
 long num;
-char *ptr; {
-    long ret=1;
-    FILE *fp=(FILE *)b->ptr;
+char *ptr;
+{
+    long ret = 1;
+    FILE *fp = (FILE *)b->ptr;
     FILE **fpp;
     char p[4];
-    struct bio_file_open *fop=NULL;
+    struct bio_file_open *fop = NULL;
     struct bio_file_open fo;
 
-    switch (cmd)
-        {
+    switch (cmd) {
     case BIO_C_FILE_SEEK:
     case BIO_CTRL_RESET:
-        if (fseek(fp,num,0))
-            ret= -1;
+        if (fseek(fp, num, 0)) {
+            ret = -1;
+        }
         break;
     case BIO_CTRL_EOF:
-        ret=(long)feof(fp);
+        ret = (long)feof(fp);
         break;
     case BIO_C_FILE_TELL:
     case BIO_CTRL_INFO:
-        ret=ftell(fp);
+        ret = ftell(fp);
         break;
     case BIO_C_SET_FILE_PTR:
         file_free(b);
-        b->shutdown=(num&BIO_CLOSE)?1:0;
-        b->ptr=(char *)ptr;
-        b->init=1;
+        b->shutdown = (num & BIO_CLOSE) ? 1 : 0;
+        b->ptr = (char *)ptr;
+        b->init = 1;
         break;
     case BIO_C_SET_FILENAME:
-        if (num & BIO_FP_APPEND)
-            {
-            if (num & BIO_FP_READ)
-                strcpy(p,"a+");
-            else	strcpy(p,"a");
+        if (num & BIO_FP_APPEND) {
+            if (num & BIO_FP_READ) {
+                strcpy(p, "a+");
+            } else {
+                strcpy(p, "a");
             }
-        else if ((num & BIO_FP_READ) && (num & BIO_FP_WRITE))
-            strcpy(p,"r+");
-        else if (num & BIO_FP_WRITE)
-            strcpy(p,"w");
-        else if (num & BIO_FP_READ)
-            strcpy(p,"r");
-        else
-            {
+        } else if ((num & BIO_FP_READ) && (num & BIO_FP_WRITE)) {
+            strcpy(p, "r+");
+        } else if (num & BIO_FP_WRITE) {
+            strcpy(p, "w");
+        } else if (num & BIO_FP_READ) {
+            strcpy(p, "r");
+        } else {
 #line 227 /* the line number is part of the binary */
-            BIOerr(BIO_F_FILE_CTRL,BIO_R_BAD_FOPEN_MODE);
-            ret=0;
+            BIOerr(BIO_F_FILE_CTRL, BIO_R_BAD_FOPEN_MODE);
+            ret = 0;
             break;
-            }
-        fo.name=ptr;
-        fo.mode=p;
+        }
+        fo.name = ptr;
+        fo.mode = p;
         goto do_fopen;
     case BIO_C_RCOM_SET_FILENAME_MODE:
-        fop=(struct bio_file_open *)ptr;
-        fo.name=fop->name;
-        fo.mode=fop->mode;
-do_fopen:
+        fop = (struct bio_file_open *)ptr;
+        fo.name = fop->name;
+        fo.mode = fop->mode;
+    do_fopen:
         file_free(b);
-        b->shutdown=(num&BIO_CLOSE)?1:0;
-        fp=fopen(fo.name,fo.mode);
-        if (fp == NULL)
-            {
+        b->shutdown = (num & BIO_CLOSE) ? 1 : 0;
+        fp = fopen(fo.name, fo.mode);
+        if (fp == NULL) {
 #line 259 /* the line number is part of the binary */
-            SYSerr(SYS_F_FOPEN,get_last_sys_error());
-            ERR_add_error_data(5,"fopen('",fo.name,"','",fo.mode,"')");
+            SYSerr(SYS_F_FOPEN, get_last_sys_error());
+            ERR_add_error_data(5, "fopen('", fo.name, "','", fo.mode, "')");
 #line 262 /* the line number is part of the binary */
-            BIOerr(BIO_F_FILE_CTRL,ERR_R_SYS_LIB);
-            ret=0;
+            BIOerr(BIO_F_FILE_CTRL, ERR_R_SYS_LIB);
+            ret = 0;
             break;
-            }
-        b->ptr=(char *)fp;
-        b->init=1;
+        }
+        b->ptr = (char *)fp;
+        b->init = 1;
         break;
     case BIO_C_GET_FILE_PTR:
         /* the ptr parameter is actually a FILE ** in this case. */
-        if (ptr != NULL)
-            {
-            fpp=(FILE **)ptr;
-            *fpp=(FILE *)b->ptr;
-            }
+        if (ptr != NULL) {
+            fpp = (FILE **)ptr;
+            *fpp = (FILE *)b->ptr;
+        }
         break;
     case BIO_CTRL_GET_CLOSE:
-        ret=(long)b->shutdown;
+        ret = (long)b->shutdown;
         break;
     case BIO_CTRL_SET_CLOSE:
-        b->shutdown=(num&BIO_CLOSE)?1:0;
+        b->shutdown = (num & BIO_CLOSE) ? 1 : 0;
         break;
     case BIO_CTRL_FLUSH:
-        if (fflush((FILE *)b->ptr))
-            ret= -1;
+        if (fflush((FILE *)b->ptr)) {
+            ret = -1;
+        }
         break;
     case BIO_CTRL_DUP:
-        ret=1;
+        ret = 1;
         break;
 
     case BIO_CTRL_WPENDING:
@@ -213,16 +197,11 @@ do_fopen:
     case BIO_CTRL_PUSH:
     case BIO_CTRL_POP:
     default:
-        ret=0;
+        ret = 0;
         break;
-        }
-    return(ret);
     }
-
-int MS_CALLBACK file_gets();
-
-int MS_CALLBACK file_puts();
+    return (ret);
+}
 
 #endif /* NO_STDIO */
-
 #endif /* HEADER_BSS_FILE_C */

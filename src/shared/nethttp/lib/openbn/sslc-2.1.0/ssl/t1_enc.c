@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c). */
+
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,73 +58,90 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the two HMAC contexts are allocated (HMAC_new/HMAC_free) */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/hmac/hmac.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* SSL-C: the two HMAC contexts are allocated (HMAC_new/HMAC_free) */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_P_hash
-int tls1_P_hash(md,sec,sec_len,seed,seed_len,out,olen)
+int tls1_P_hash(md, sec, sec_len, seed, seed_len, out, olen)
 EVP_MD *md;
 unsigned char *sec;
 int sec_len;
 unsigned char *seed;
 int seed_len;
 unsigned char *out;
-int olen; {
-    int chunk,n;
-    int ret=0;
+int olen;
+{
+    int chunk, n;
+    int ret = 0;
     unsigned int j;
-    HMAC_CTX *ctx=NULL;
-    HMAC_CTX *ctx_tmp=NULL;
+    HMAC_CTX *ctx = NULL;
+    HMAC_CTX *ctx_tmp = NULL;
     unsigned char A1[HMAC_MAX_MD_CBLOCK];
     unsigned int A1_len;
 
-    chunk=EVP_MD_size(md);
+    chunk = EVP_MD_size(md);
 
-    ctx=HMAC_new();
-    ctx_tmp=HMAC_new();
-    if ((ctx == NULL) || (ctx_tmp == NULL)) goto err;
-
-    if (!HMAC_Init(ctx,sec,sec_len,md)) goto err;
-    HMAC_Update(ctx,seed,seed_len);
-    if (!HMAC_Final(ctx,A1,&A1_len)) goto err;
-
-    n=0;
-    for (;;)
-        {
-        if (!HMAC_Init(ctx,NULL,0,NULL)) goto err; /* re-init */
-        HMAC_Update(ctx,A1,A1_len);
-        if (!HMAC_copy(ctx_tmp,ctx)) goto err; /* Copy for A2 */
-        HMAC_Update(ctx,seed,seed_len);
-
-        if (olen > chunk)
-            {
-            if (!HMAC_Final(ctx,out,&j)) goto err;
-            out+=j;
-            olen-=j;
-            if (!HMAC_Final(ctx_tmp,A1,&A1_len)) goto err; /* calc the next A1 value */
-            }
-        else    /* last one */
-            {
-            if (!HMAC_Final(ctx,A1,&A1_len)) goto err;
-            memcpy(out,A1,olen);
-            break;
-            }
-        }
-    ret=1;
-err:
-    if (ctx != NULL) HMAC_free(ctx);
-    if (ctx_tmp != NULL) HMAC_free(ctx_tmp);
-    memset(A1,0,sizeof(A1));
-    return(ret);
+    ctx = HMAC_new();
+    ctx_tmp = HMAC_new();
+    if ((ctx == NULL) || (ctx_tmp == NULL)) {
+        goto err;
     }
+
+    if (!HMAC_Init(ctx, sec, sec_len, md)) {
+        goto err;
+    }
+    HMAC_Update(ctx, seed, seed_len);
+    if (!HMAC_Final(ctx, A1, &A1_len)) {
+        goto err;
+    }
+
+    n = 0;
+    for (;;) {
+        if (!HMAC_Init(ctx, NULL, 0, NULL)) {
+            goto err; /* re-init */
+        }
+        HMAC_Update(ctx, A1, A1_len);
+        if (!HMAC_copy(ctx_tmp, ctx)) {
+            goto err; /* Copy for A2 */
+        }
+        HMAC_Update(ctx, seed, seed_len);
+
+        if (olen > chunk) {
+            if (!HMAC_Final(ctx, out, &j)) {
+                goto err;
+            }
+            out += j;
+            olen -= j;
+            if (!HMAC_Final(ctx_tmp, A1, &A1_len)) {
+                goto err; /* calc the next A1 value */
+            }
+        } else    /* last one */
+        {
+            if (!HMAC_Final(ctx, A1, &A1_len)) {
+                goto err;
+            }
+            memcpy(out, A1, olen);
+            break;
+        }
+    }
+    ret = 1;
+err:
+    if (ctx != NULL) {
+        HMAC_free(ctx);
+    }
+    if (ctx_tmp != NULL) {
+        HMAC_free(ctx_tmp);
+    }
+    memset(A1, 0, sizeof(A1));
+    return (ret);
+}
 
 /* SSL-C: tls1_PRF returns a status (1 ok, 0 error) */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_PRF
-int tls1_PRF(md5,sha1,label,label_len,sec,slen,out1,out2,olen)
+int tls1_PRF(md5, sha1, label, label_len, sec, slen, out1, out2, olen)
 EVP_MD *md5;
 EVP_MD *sha1;
 unsigned char *label;
@@ -132,33 +150,38 @@ unsigned char *sec;
 int slen;
 unsigned char *out1;
 unsigned char *out2;
-int olen; {
-    int len,i;
-    unsigned char *S1,*S2;
+int olen;
+{
+    int len, i;
+    unsigned char *S1, *S2;
 
-    len=slen/2;
-    S1=sec;
-    S2= &(sec[len]);
-    len+=(slen&1); /* add for odd, make longer */
+    len = slen / 2;
+    S1 = sec;
+    S2 = &(sec[len]);
+    len += (slen & 1); /* add for odd, make longer */
 
-    if (!tls1_P_hash(md5 ,S1,len,label,label_len,out1,olen) ||
-        !tls1_P_hash(sha1,S2,len,label,label_len,out2,olen))
-        return(0);
-
-    for (i=0; i<olen; i++)
-        out1[i]^=out2[i];
-    return(1);
+    if (!tls1_P_hash(md5, S1, len, label, label_len, out1, olen) ||
+        !tls1_P_hash(sha1, S2, len, label, label_len, out2, olen)) {
+        return (0);
     }
+
+    for (i = 0; i < olen; i++) {
+        out1[i] ^= out2[i];
+    }
+    return (1);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_cert_verify_mac
-int tls1_cert_verify_mac(s,in_ctx,out)
+int tls1_cert_verify_mac(s, in_ctx, out)
 SSL *s;
 EVP_MD_CTX *in_ctx;
-unsigned char *out; {
+unsigned char *out;
+{
     unsigned int ret;
 
-    if (!EVP_MD_CTX_copy(s->md_ctx,in_ctx))
-        return(0);
-    EVP_DigestFinal(s->md_ctx,out,&ret);
-    return((int)ret);
+    if (!EVP_MD_CTX_copy(s->md_ctx, in_ctx)) {
+        return (0);
     }
+    EVP_DigestFinal(s->md_ctx, out, &ret);
+    return ((int)ret);
+}

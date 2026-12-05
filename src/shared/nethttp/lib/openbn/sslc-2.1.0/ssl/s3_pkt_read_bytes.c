@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_pkt.c). */
+
 /* ssl/s3_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,302 +58,245 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_PEER_ERROR_NO_CIPHER);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_PEER_ERROR_NO_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_PEER_ERROR_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_PEER_ERROR_UNSUPPORTED_CERTIFICATE_TYPE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_UNKNOWN_REMOTE_ERROR_TYPE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_UNEXPECTED_MESSAGE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_BAD_RECORD_MAC);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_DECOMPRESSION_FAILURE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_HANDSHAKE_FAILURE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_NO_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_BAD_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_UNSUPPORTED_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_CERTIFICATE_REVOKED);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_CERTIFICATE_EXPIRED);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_CERTIFICATE_UNKNOWN);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_ILLEGAL_PARAMETER);
- */
-
 #include <stdio.h>
 #include <errno.h>
-#define USE_SOCKETS
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
 #ifndef NOPROTO
 
-int ssl3_write_pending(SSL *s, int type, char *buf, unsigned int len);
-
 int do_change_cipher_spec(SSL *ssl);
+
 #else
 
-int ssl3_write_pending();
-
 int do_change_cipher_spec();
+
 #endif
-
 #line 689 /* the line number is part of the binary */
-int ssl3_write_pending();
-
 
 extern char D_0071E148[];
+
 extern char D_0071E150[];
+
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_read_bytes
 #line 733
-int ssl3_read_bytes(s,type,buf,len)
+
+int ssl3_read_bytes(s, type, buf, len)
 SSL *s;
 int type;
 char *buf;
 int len;
 {
-    int al,i,j,n,ret;
+    int al, i, j, n, ret;
     SSL3_RECORD *rr;
-    void (*cb)()=NULL,(*acb)()=NULL,(*hcb)()=NULL;
-    void *acbarg=NULL,*cbarg=NULL;
+    void (*cb)() = NULL, (*acb)() = NULL, (*hcb)() = NULL;
+    void *acbarg = NULL, *cbarg = NULL;
     BIO *bio;
     int state;
 
-    if (s->s3->rbuf.buf == NULL) /* Not initalised yet */
-        if (!ssl3_setup_buffers(s))
-            return(-1);
+    if (s->s3->rbuf.buf == NULL) { /* Not initalised yet */
+        if (!ssl3_setup_buffers(s)) {
+            return (-1);
+        }
+    }
 
-    if (!s->in_handshake)
-        {
-        if (SSL_state(s) & SSL_ST_INIT)
-            {
-            if (s->handshake_func == NULL)
-                {
+    if (!s->in_handshake) {
+        if (SSL_state(s) & SSL_ST_INIT) {
+            if (s->handshake_func == NULL) {
 #line 757 /* the line number is part of the binary */
-                SSLerr(149,1101);
-                return(-1);
-                }
-            i=s->handshake_func(s);
-            if (i < 0) return(i);
-            if (i == 0)
-                {
-                SSLerr(149,229);
-                return(-1);
-                }
+                SSLerr(149, 1101);
+                return (-1);
+            }
+            i = s->handshake_func(s);
+            if (i < 0) {
+                return (i);
+            }
+            if (i == 0) {
+                SSLerr(149, 229);
+                return (-1);
             }
         }
+    }
 start:
-    s->rwstate=SSL_NOTHING;
+    s->rwstate = SSL_NOTHING;
 
     /* s->s3->rrec.type - is the type of record
      * s->s3->rrec.data,    - data
      * s->s3->rrec.off, 	- ofset into 'data' for next read
      * s->s3->rrec.length,  - number of bytes. */
-    rr= &(s->s3->rrec);
+    rr = &(s->s3->rrec);
 
     /* get new packet */
-    if ((rr->length == 0) || (s->rstate == SSL_ST_READ_BODY))
-        {
-        ret=ssl3_get_record(s);
-        if (ret <= 0) return(ret);
+    if ((rr->length == 0) || (s->rstate == SSL_ST_READ_BODY)) {
+        ret = ssl3_get_record(s);
+        if (ret <= 0) {
+            return (ret);
         }
+    }
 
     /* we now have a packet which can be read and processed */
 
     if ((s->s3->change_cipher_spec && (rr->type != SSL3_RT_HANDSHAKE)) ||
-        ((s->s3->flags & 0x800000L) &&
-         (rr->type != SSL3_RT_CHANGE_CIPHER_SPEC)))
-        {
-        al=SSL_AD_UNEXPECTED_MESSAGE;
-        SSLerr(149,145);
+        ((s->s3->flags & 0x800000L) && (rr->type != SSL3_RT_CHANGE_CIPHER_SPEC))) {
+        al = SSL_AD_UNEXPECTED_MESSAGE;
+        SSLerr(149, 145);
         goto err;
-        }
+    }
 
     /* If the other end has shutdown, throw anything we read away */
-    if (s->shutdown & SSL_RECEIVED_SHUTDOWN)
-        {
-        rr->length=0;
-        s->rwstate=SSL_NOTHING;
-        return(0);
-        }
+    if (s->shutdown & SSL_RECEIVED_SHUTDOWN) {
+        rr->length = 0;
+        s->rwstate = SSL_NOTHING;
+        return (0);
+    }
 
     /* Check for an incoming 'Client Request' message */
-    if ((rr->type == SSL3_RT_HANDSHAKE) && (rr->length == 4) &&
-        (rr->data[0] == SSL3_MT_CLIENT_REQUEST) &&
-        (s->session != NULL) && (s->session->cipher != NULL))
-        {
-        if ((rr->data[1] != 0) || (rr->data[2] != 0) ||
-            (rr->data[3] != 0))
-            {
-            al=SSL_AD_DECODE_ERROR;
-            SSLerr(149,105);
+    if ((rr->type == SSL3_RT_HANDSHAKE) && (rr->length == 4) && (rr->data[0] == SSL3_MT_CLIENT_REQUEST) &&
+        (s->session != NULL) && (s->session->cipher != NULL)) {
+        if ((rr->data[1] != 0) || (rr->data[2] != 0) || (rr->data[3] != 0)) {
+            al = SSL_AD_DECODE_ERROR;
+            SSLerr(149, 105);
             goto err;
-            }
+        }
 
-        if (s->info_callback != NULL)
-            hcb=s->info_callback;
-        else if (s->ctx->info_callback != NULL)
-            hcb=s->ctx->info_callback;
+        if (s->info_callback != NULL) {
+            hcb = s->info_callback;
+        } else if (s->ctx->info_callback != NULL) {
+            hcb = s->ctx->info_callback;
+        }
 
-        if (hcb != NULL)
-            {
-            state=s->state;
-            s->state=4353;
-            hcb(s,SSL_CB_CONNECT_LOOP,1);
-            s->state=state;
-            }
+        if (hcb != NULL) {
+            state = s->state;
+            s->state = 4353;
+            hcb(s, SSL_CB_CONNECT_LOOP, 1);
+            s->state = state;
+        }
 
-        if (SSL_is_init_finished(s) &&
-            !(s->s3->flags & SSL3_FLAGS_NO_RENEGOTIATE_CIPHERS) &&
-            !s->s3->renegotiate)
-            {
+        if (SSL_is_init_finished(s) && !(s->s3->flags & SSL3_FLAGS_NO_RENEGOTIATE_CIPHERS) && !s->s3->renegotiate) {
             ssl3_renegotiate(s);
-            if (ssl3_renegotiate_check(s))
-                {
-                n=s->handshake_func(s);
-                if (n < 0) return(n);
-                if (n == 0)
-                    {
-
-                    SSLerr(149,229);
-                    return(-1);
-                    }
+            if (ssl3_renegotiate_check(s)) {
+                n = s->handshake_func(s);
+                if (n < 0) {
+                    return (n);
+                }
+                if (n == 0) {
+                    SSLerr(149, 229);
+                    return (-1);
                 }
             }
-        rr->length=0;
-/* ZZZ */   goto start;
         }
+        rr->length = 0;
+        /* ZZZ */ goto start;
+    }
 
     /* if it is not the type we want, or we have shutdown and want
      * the peer shutdown */
-    if ((rr->type != type) || (s->shutdown & SSL_SENT_SHUTDOWN))
-        {
-        if (rr->type == SSL3_RT_ALERT)
-            {
-            if ((rr->length != 2) || (rr->off != 0))
-                {
-                al=SSL_AD_DECODE_ERROR;
-                SSLerr(149,101);
+    if ((rr->type != type) || (s->shutdown & SSL_SENT_SHUTDOWN)) {
+        if (rr->type == SSL3_RT_ALERT) {
+            if ((rr->length != 2) || (rr->off != 0)) {
+                al = SSL_AD_DECODE_ERROR;
+                SSLerr(149, 101);
                 goto f_err;
-                }
+            }
 
-            i=rr->data[0];
-            n=rr->data[1];
+            i = rr->data[0];
+            n = rr->data[1];
 
             /* clear from buffer */
-            rr->length=0;
+            rr->length = 0;
 
-            if (s->info_callback != NULL)
-                cb=s->info_callback;
-            else if (s->ctx->info_callback != NULL)
-                cb=s->ctx->info_callback;
+            if (s->info_callback != NULL) {
+                cb = s->info_callback;
+            } else if (s->ctx->info_callback != NULL) {
+                cb = s->ctx->info_callback;
+            }
 
-            if (s->alert_info_cb != NULL)
-                {
-                acb=s->alert_info_cb;
-                acbarg=s->alert_info_cb_arg;
-                }
-            else if (s->ctx->ctx_alert_info_cb != NULL)
-                {
-                acb=s->ctx->ctx_alert_info_cb;
-                acbarg=s->ctx->ctx_alert_info_cb_arg;
-                }
+            if (s->alert_info_cb != NULL) {
+                acb = s->alert_info_cb;
+                acbarg = s->alert_info_cb_arg;
+            } else if (s->ctx->ctx_alert_info_cb != NULL) {
+                acb = s->ctx->ctx_alert_info_cb;
+                acbarg = s->ctx->ctx_alert_info_cb_arg;
+            }
 
-            if (cb != NULL)
-                {
-                j=(i<<8)|n;
-                cb(s,SSL_CB_READ_ALERT,j);
-                }
-            if (acb != NULL)
-                {
-                j=(i<<8)|n;
-                acb(s,SSL_CB_READ_ALERT,j,acbarg);
-                }
+            if (cb != NULL) {
+                j = (i << 8) | n;
+                cb(s, SSL_CB_READ_ALERT, j);
+            }
+            if (acb != NULL) {
+                j = (i << 8) | n;
+                acb(s, SSL_CB_READ_ALERT, j, acbarg);
+            }
 
-            if (i == 1)
-                {
-                s->s3->warn_alert=n;
-                if (n == SSL_AD_CLOSE_NOTIFY)
-                    {
-                    s->shutdown|=SSL_RECEIVED_SHUTDOWN;
-                    return(0);
-                    }
+            if (i == 1) {
+                s->s3->warn_alert = n;
+                if (n == SSL_AD_CLOSE_NOTIFY) {
+                    s->shutdown |= SSL_RECEIVED_SHUTDOWN;
+                    return (0);
                 }
-            else if (i == 2)
-                {
+            } else if (i == 2) {
                 char tmp[16];
 
-                s->rwstate=SSL_NOTHING;
-                s->s3->fatal_alert=n;
+                s->rwstate = SSL_NOTHING;
+                s->s3->fatal_alert = n;
 
-
-                SSLerr(149,1000+n);
-                sprintf(tmp,D_0071E148 /* "%d" */,n);
-                ERR_add_error_data(2,D_0071E150 /* "SSL alert number " */,tmp);
-                s->shutdown|=SSL_RECEIVED_SHUTDOWN;
-                SSL_CTX_remove_session(s->ctx,s->session);
-                return(0);
-                }
-            else
-                {
-                al=SSL_AD_ILLEGAL_PARAMETER;
-                SSLerr(149,246);
+                SSLerr(149, 1000 + n);
+                sprintf(tmp, D_0071E148 /* "%d" */, n);
+                ERR_add_error_data(2, D_0071E150 /* "SSL alert number " */, tmp);
+                s->shutdown |= SSL_RECEIVED_SHUTDOWN;
+                SSL_CTX_remove_session(s->ctx, s->session);
+                return (0);
+            } else {
+                al = SSL_AD_ILLEGAL_PARAMETER;
+                SSLerr(149, 246);
                 goto f_err;
-                }
+            }
 
-            rr->length=0;
+            rr->length = 0;
             goto start;
+        }
+
+        if (s->shutdown & SSL_SENT_SHUTDOWN) {
+            s->rwstate = SSL_NOTHING;
+            rr->length = 0;
+            return (0);
+        }
+
+        if (rr->type == SSL3_RT_CHANGE_CIPHER_SPEC) {
+            if ((rr->length != 1) || (rr->off != 0) || (rr->data[0] != SSL3_MT_CCS)) {
+                i = SSL_AD_ILLEGAL_PARAMETER;
+                SSLerr(149, 103);
+                goto err;
             }
 
-        if (s->shutdown & SSL_SENT_SHUTDOWN)
-            {
-            s->rwstate=SSL_NOTHING;
-            rr->length=0;
-            return(0);
-            }
-
-        if (rr->type == SSL3_RT_CHANGE_CIPHER_SPEC)
-            {
-            if (    (rr->length != 1) || (rr->off != 0) ||
-                (rr->data[0] != SSL3_MT_CCS))
-                {
-                i=SSL_AD_ILLEGAL_PARAMETER;
-                SSLerr(149,103);
+            rr->length = 0;
+            s->s3->change_cipher_spec = 1;
+            if (!do_change_cipher_spec(s)) {
                 goto err;
-                }
-
-            rr->length=0;
-            s->s3->change_cipher_spec=1;
-            if (!do_change_cipher_spec(s))
-                goto err;
-            else
+            } else {
                 goto start;
             }
+        }
 
         /* else we have a handshake */
-        if ((rr->type == SSL3_RT_HANDSHAKE) &&
-            !s->in_handshake)
-            {
-            if (((s->state&SSL_ST_MASK) == SSL_ST_OK) &&
-                !(s->s3->flags & 0x1))
-                {
-                if (s->s3->flags & 0x10)
-                    {
-                    s->state=4560;
-                    s->s3->flags&= ~0x10;
-                    }
-                else
-                    {
-                    s->state=(s->new_session|SSL_ST_BEFORE)?
-                        SSL_ST_ACCEPT:SSL_ST_CONNECT;
-                    s->quiet_shutdown=1;
-                    }
+        if ((rr->type == SSL3_RT_HANDSHAKE) && !s->in_handshake) {
+            if (((s->state & SSL_ST_MASK) == SSL_ST_OK) && !(s->s3->flags & 0x1)) {
+                if (s->s3->flags & 0x10) {
+                    s->state = 4560;
+                    s->s3->flags &= ~0x10;
+                } else {
+                    s->state = (s->new_session | SSL_ST_BEFORE) ? SSL_ST_ACCEPT : SSL_ST_CONNECT;
+                    s->quiet_shutdown = 1;
                 }
-            n=s->handshake_func(s);
-            if (n < 0) return(n);
-            if (n == 0)
-                {
-
-                SSLerr(149,229);
-                return(-1);
-                }
+            }
+            n = s->handshake_func(s);
+            if (n < 0) {
+                return (n);
+            }
+            if (n == 0) {
+                SSLerr(149, 229);
+                return (-1);
+            }
 
             /* In the case where we try to read application data
              * the first time, but we trigger an SSL handshake, we
@@ -360,28 +304,26 @@ start:
              * otherwise renegotiation can cause nasty problems
              * in the non-blocking world */
 
-            s->rwstate=SSL_READING;
-            bio=SSL_get_rbio(s);
+            s->rwstate = SSL_READING;
+            bio = SSL_get_rbio(s);
             BIO_clear_retry_flags(bio);
             BIO_set_retry_read(bio);
-            return(-1);
-            }
+            return (-1);
+        }
 
-        switch (rr->type)
-            {
+        switch (rr->type) {
         default:
 #ifndef NO_TLS
             /* TLS just ignores unknown message types */
-            if (s->version == TLS1_VERSION)
-                {
+            if (s->version == TLS1_VERSION) {
                 goto start;
-                }
+            }
 #endif
         case SSL3_RT_CHANGE_CIPHER_SPEC:
         case SSL3_RT_ALERT:
         case SSL3_RT_HANDSHAKE:
-            al=SSL_AD_UNEXPECTED_MESSAGE;
-            SSLerr(149,245);
+            al = SSL_AD_UNEXPECTED_MESSAGE;
+            SSLerr(149, 245);
             goto f_err;
         case SSL3_RT_APPLICATION_DATA:
             /* At this point, we were expecting something else,
@@ -393,85 +335,69 @@ start:
              * session renegotiation.
              */
             /* match: Outbreak's version tests the flag for non-zero and clears it. */
-            if (s->s3->in_read_app_data &&
-                (s->s3->total_renegotiations != 0) &&
-                ((
-                  (s->state & SSL_ST_CONNECT) &&
-                  (s->state >= SSL3_ST_CW_CLNT_HELLO_A) &&
-                  (s->state <= SSL3_ST_CR_SRVR_HELLO_A)
-                 ) || (
-                  (s->state & SSL_ST_ACCEPT) &&
-                  (s->state <= SSL3_ST_SW_HELLO_REQ_A) &&
-                  (s->state >= SSL3_ST_SR_CLNT_HELLO_A)
-                 )
-                ))
-                {
-                s->s3->in_read_app_data=0;
-                return(-1);
-                }
-            else
-                {
-                al=SSL_AD_UNEXPECTED_MESSAGE;
+            if (s->s3->in_read_app_data && (s->s3->total_renegotiations != 0) &&
+                (((s->state & SSL_ST_CONNECT) && (s->state >= SSL3_ST_CW_CLNT_HELLO_A) &&
+                  (s->state <= SSL3_ST_CR_SRVR_HELLO_A)) ||
+                 ((s->state & SSL_ST_ACCEPT) && (s->state <= SSL3_ST_SW_HELLO_REQ_A) &&
+                  (s->state >= SSL3_ST_SR_CLNT_HELLO_A)))) {
+                s->s3->in_read_app_data = 0;
+                return (-1);
+            } else {
+                al = SSL_AD_UNEXPECTED_MESSAGE;
 
-
-
-
-
-                SSLerr(149,245);
+                SSLerr(149, 245);
                 goto f_err;
-                }
             }
         }
+    }
 
     /* make sure that we are not getting application data when we
      * are doing a handshake for the first time */
-    if (SSL_in_init(s) && (type == SSL3_RT_APPLICATION_DATA) &&
-        (s->enc_read_ctx == NULL))
-        {
-        al=SSL_AD_UNEXPECTED_MESSAGE;
-        SSLerr(149,100);
+    if (SSL_in_init(s) && (type == SSL3_RT_APPLICATION_DATA) && (s->enc_read_ctx == NULL)) {
+        al = SSL_AD_UNEXPECTED_MESSAGE;
+        SSLerr(149, 100);
         goto f_err;
-        }
-
-    if (!s->in_handshake)
-        {
-        if (s->app_data_cb != NULL)
-            {
-            cb=s->app_data_cb;
-            cbarg=s->app_data_cb_arg;
-            }
-        else if (s->ctx->ctx_app_data_cb != NULL)
-            {
-            cb=s->ctx->ctx_app_data_cb;
-            cbarg=s->ctx->ctx_app_data_cb_arg;
-            }
-        if (cb != NULL)
-            cb(s,4,cbarg);
-        }
-
-    if (len <= 0) return(len);
-
-    if ((unsigned int)len > rr->length)
-        n=rr->length;
-    else
-        n=len;
-
-    memcpy(buf,&(rr->data[rr->off]),(unsigned int)n);
-    rr->length-=n;
-    rr->off+=n;
-    if (rr->length <= 0)
-        {
-        s->rstate=SSL_ST_READ_HEADER;
-        rr->off=0;
-        }
-
-    if (type == SSL3_RT_HANDSHAKE)
-        ssl3_finish_mac(s,(unsigned char *)buf,n);
-    return(n);
-f_err:
-    ssl3_send_alert(s,SSL3_AL_FATAL,al);
-err:
-    return(-1);
     }
+
+    if (!s->in_handshake) {
+        if (s->app_data_cb != NULL) {
+            cb = s->app_data_cb;
+            cbarg = s->app_data_cb_arg;
+        } else if (s->ctx->ctx_app_data_cb != NULL) {
+            cb = s->ctx->ctx_app_data_cb;
+            cbarg = s->ctx->ctx_app_data_cb_arg;
+        }
+        if (cb != NULL) {
+            cb(s, 4, cbarg);
+        }
+    }
+
+    if (len <= 0) {
+        return (len);
+    }
+
+    if ((unsigned int)len > rr->length) {
+        n = rr->length;
+    } else {
+        n = len;
+    }
+
+    memcpy(buf, &(rr->data[rr->off]), (unsigned int)n);
+    rr->length -= n;
+    rr->off += n;
+    if (rr->length <= 0) {
+        s->rstate = SSL_ST_READ_HEADER;
+        rr->off = 0;
+    }
+
+    if (type == SSL3_RT_HANDSHAKE) {
+        ssl3_finish_mac(s, (unsigned char *)buf, n);
+    }
+    return (n);
+f_err:
+    ssl3_send_alert(s, SSL3_AL_FATAL, al);
+err:
+    return (-1);
+}
 
 int do_change_cipher_spec();

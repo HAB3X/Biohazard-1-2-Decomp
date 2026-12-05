@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both.c). */
+
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,7 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"
@@ -66,118 +66,97 @@
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-#define l2n3c(l,c)  ((c)[0]=(((l)>>16)&0xff), \
-             (c)[1]=(((l)>> 8)&0xff), \
-             (c)[2]=(((l)    )&0xff), \
-             (c)+=3)
-
-#define n2l3p(c,l)  (l=(((unsigned long)(c)[0])<<16)| \
+#define n2l3p(c, l)  (l=(((unsigned long)(c)[0])<<16)| \
                (((unsigned long)(c)[1])<<8)| \
                ((unsigned long)(c)[2]), (c)+=3)
 
-#define BREAK   break
-
 #line 80 /* the line number is part of the binary */
-
 #line 163 /* the line number is part of the binary */
-
 #line 289 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both.c ssl3_get_message
 #line 333
-long ssl3_get_message(s,st1,stn,mt,max,ok)
+
+long ssl3_get_message(s, st1, stn, mt, max, ok)
 SSL *s;
-int st1,stn,mt;
+int st1, stn, mt;
 long max;
-int *ok; {
+int *ok;
+{
     unsigned char *p;
     unsigned long l;
-    long n,tot;
-    int i,al;
+    long n, tot;
+    int i, al;
 
-    if (s->s3->tmp.reuse_message)
-        {
-        s->s3->tmp.reuse_message=0;
-        if ((mt >= 0) && (s->s3->tmp.message_type != mt))
-            {
-            al=SSL_AD_UNEXPECTED_MESSAGE;
-            SSLerr(SSL_F_SSL3_GET_MESSAGE,244);
+    if (s->s3->tmp.reuse_message) {
+        s->s3->tmp.reuse_message = 0;
+        if ((mt >= 0) && (s->s3->tmp.message_type != mt)) {
+            al = SSL_AD_UNEXPECTED_MESSAGE;
+            SSLerr(SSL_F_SSL3_GET_MESSAGE, 244);
             goto f_err;
-            }
-        *ok=1;
-        return(s->s3->tmp.message_size);
         }
+        *ok = 1;
+        return (s->s3->tmp.message_size);
+    }
 
-    p=(unsigned char *)s->init_buf->data;
+    p = (unsigned char *)s->init_buf->data;
 
-    if (s->state == st1)
-        {
-again:
-        i=ssl3_read_bytes(s,SSL3_RT_HANDSHAKE,
-            (char *)&(p[s->init_num]),
-            4-s->init_num);
-        if (i < (4-s->init_num))
-            {
-            if (i > 0)
-                {
-                s->init_num+=i;
+    if (s->state == st1) {
+    again:
+        i = ssl3_read_bytes(s, SSL3_RT_HANDSHAKE, (char *)&(p[s->init_num]), 4 - s->init_num);
+        if (i < (4 - s->init_num)) {
+            if (i > 0) {
+                s->init_num += i;
                 goto again;
-                }
-            *ok=0;
-            return(ssl3_part_read(s,i));
             }
-
-        if ((mt >= 0) && (*p != mt))
-            {
-            al=SSL_AD_UNEXPECTED_MESSAGE;
-            SSLerr(SSL_F_SSL3_GET_MESSAGE,244);
-            goto f_err;
-            }
-        s->s3->tmp.message_type= *(p++);
-
-        n2l3p(p,l);
-        if (l > (unsigned long)max)
-            {
-            al=SSL_AD_ILLEGAL_PARAMETER;
-            SSLerr(SSL_F_SSL3_GET_MESSAGE,152);
-            goto f_err;
-            }
-        if (l && !BUF_MEM_grow(s->init_buf,(int)l))
-            {
-            SSLerr(SSL_F_SSL3_GET_MESSAGE,ERR_R_BUF_LIB);
-            goto err;
-            }
-        s->s3->tmp.message_size=l;
-        s->state=stn;
-
-        s->init_num=0;
+            *ok = 0;
+            return (ssl3_part_read(s, i));
         }
+
+        if ((mt >= 0) && (*p != mt)) {
+            al = SSL_AD_UNEXPECTED_MESSAGE;
+            SSLerr(SSL_F_SSL3_GET_MESSAGE, 244);
+            goto f_err;
+        }
+        s->s3->tmp.message_type = *(p++);
+
+        n2l3p(p, l);
+        if (l > (unsigned long)max) {
+            al = SSL_AD_ILLEGAL_PARAMETER;
+            SSLerr(SSL_F_SSL3_GET_MESSAGE, 152);
+            goto f_err;
+        }
+        if (l && !BUF_MEM_grow(s->init_buf, (int)l)) {
+            SSLerr(SSL_F_SSL3_GET_MESSAGE, ERR_R_BUF_LIB);
+            goto err;
+        }
+        s->s3->tmp.message_size = l;
+        s->state = stn;
+
+        s->init_num = 0;
+    }
 
     /* next state (stn) */
-    p=(unsigned char *)s->init_buf->data;
-    tot=n=s->s3->tmp.message_size;
-    if (n > 0)
-        {
-again2:
-        i=ssl3_read_bytes(s,SSL3_RT_HANDSHAKE,
-            (char *)&(p[s->init_num]),(int)n);
-        if (i != (int)n)
-            {
-            if (i > 0)
-                {
-                s->init_num+=i;
-                n-=i;
+    p = (unsigned char *)s->init_buf->data;
+    tot = n = s->s3->tmp.message_size;
+    if (n > 0) {
+    again2:
+        i = ssl3_read_bytes(s, SSL3_RT_HANDSHAKE, (char *)&(p[s->init_num]), (int)n);
+        if (i != (int)n) {
+            if (i > 0) {
+                s->init_num += i;
+                n -= i;
                 goto again2;
-                }
-            *ok=0;
-            return(ssl3_part_read(s,i));
             }
+            *ok = 0;
+            return (ssl3_part_read(s, i));
         }
-    *ok=1;
-    return(tot);
-f_err:
-    ssl3_send_alert(s,SSL3_AL_FATAL,al);
-err:
-    *ok=0;
-    return(-1);
     }
+    *ok = 1;
+    return (tot);
+f_err:
+    ssl3_send_alert(s, SSL3_AL_FATAL, al);
+err:
+    *ok = 0;
+    return (-1);
+}

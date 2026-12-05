@@ -1,12 +1,11 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c). */
-#define sslcert_methods D_00720430
-/*
- * The SSLCERT layer of SSL-C: a table of methods over the X509 functions and the private keys,
- * filled by SSLCERT_normal_setup through SSLCERT_set_field, and the trampolines that call them. A
- * trampoline with an empty slot reports ERR_put_error(26, function, 14) and returns 0 unless noted.
- */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c). The SSLCERT layer of SSL-C: a table of
+   methods over the X509 functions and the private keys, filled by SSLCERT_normal_setup through SSLCERT_set_field, and
+   the trampolines that call them. A trampoline with an empty slot reports ERR_put_error(26, function, 14) and returns 0
+   unless noted. */
 
+/* the donor headers' and sources' names for these */
+#define sslcert_methods D_00720430
 #include <stdio.h>
 #include <string.h>
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
@@ -70,7 +69,7 @@ typedef struct SSLCERT_METHOD_TABLE {
     void *pkey_from_binary_fn;             /* 216 case51 d2i_PrivateKey */
     void *pkey_from_pubkey_binary_fn;      /* 220 case54 static */
     void *pkey_reference_inc_fn;           /* 224 case55 SSL_EVP_PKEY_reference_inc */
-    void *get_version_fn;                  /* 228 never set (NOTE: bug: normal_setup asks for case 56, which does not exist) */
+    void *get_version_fn; /* 228 never set (@bug: normal_setup asks for case 56, which does not exist) */
 } SSLCERT_METHOD_TABLE;
 
 extern SSLCERT_METHOD_TABLE sslcert_methods;
@@ -79,11 +78,13 @@ extern SSLCERT_METHOD_TABLE sslcert_methods;
  * three fields of the sslcert_info to the out parameters: type, data, length. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_serialNumber_info
 #line 320
+
 int SSLCERT_get_serialNumber_info(cert, type, data, len)
-    X509 *cert;
-    int *type;
-    void **data;
-    long *len; {
+X509 *cert;
+int *type;
+void **data;
+long *len;
+{
     sslcert_info info;
     int ret;
 
@@ -102,11 +103,13 @@ int SSLCERT_get_serialNumber_info(cert, type, data, len)
 
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_notAfter
 #line 342
+
 int SSLCERT_get_notAfter(cert, type, data, len)
-    X509 *cert;
-    int *type;
-    char **data;
-    long *len; {
+X509 *cert;
+int *type;
+char **data;
+long *len;
+{
     int ret;
     sslcert_info info;
 
@@ -125,11 +128,13 @@ int SSLCERT_get_notAfter(cert, type, data, len)
 
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_notBefore
 #line 364
+
 int SSLCERT_get_notBefore(cert, type, data, len)
-    X509 *cert;
-    int *type;
-    char **data;
-    long *len; {
+X509 *cert;
+int *type;
+char **data;
+long *len;
+{
     int ret;
     sslcert_info info;
 
@@ -149,10 +154,12 @@ int SSLCERT_get_notBefore(cert, type, data, len)
 /* Calls name_get_info (case 23): *b gets the DER bytes and *c their length. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_get_info
 #line 460
+
 int SSLCERT_NAME_get_info(name, data, len)
-    X509_NAME *name;
-    void **data;
-    long *len; {
+X509_NAME *name;
+void **data;
+long *len;
+{
     int r;
     sslcert_info info;
 

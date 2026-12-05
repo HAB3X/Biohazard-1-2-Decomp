@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (stack.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (stack.c). sk_find, sk_move, sk_push, sk_unshift, sk_shift, sk_pop
+   and sk_zero, from crypto/stack/stack.c. */
+
 /* crypto/stack/stack.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -66,53 +68,50 @@
  *
  * 1.0 eay - First version 29/07/92
  */
-/*
- * sk_find, sk_move, sk_push, sk_unshift, sk_shift, sk_pop and sk_zero, from crypto/stack/stack.c.
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/stack/stack.h"
-
 #ifndef NOPROTO
-#define FP_ICC  (int (*)(const void *,const void *))
 #else
-#define FP_ICC
 #endif
-
 #include <errno.h>
 
 /* SSL-C: moves the element at loc to the end of the stack. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_move
-int sk_move(st,loc,to_end)
+int sk_move(st, loc, to_end)
 STACK *st;
 int loc;
-int to_end; {
+int to_end;
+{
     char *data;
     int ret;
 
-    ret=0;
-    if ((loc < 0) || (loc >= st->num))
-        return(-1);
-    data=st->data[loc];
-    sk_delete(st,loc);
-    if (to_end)
-        ret=sk_push(st,data);
-    else
-        ret=sk_insert(st,data,0);
-    return(ret);
+    ret = 0;
+    if ((loc < 0) || (loc >= st->num)) {
+        return (-1);
     }
+    data = st->data[loc];
+    sk_delete(st, loc);
+    if (to_end) {
+        ret = sk_push(st, data);
+    } else {
+        ret = sk_insert(st, data, 0);
+    }
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_push
-int sk_push(st,data)
+int sk_push(st, data)
 STACK *st;
-char *data; {
-    return(sk_insert(st,data,st->num));
-    }
+char *data;
+{
+    return (sk_insert(st, data, st->num));
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_unshift
-int sk_unshift(st,data)
+int sk_unshift(st, data)
 STACK *st;
-char *data; {
-    return(sk_insert(st,data,0));
-    }
+char *data;
+{
+    return (sk_insert(st, data, 0));
+}

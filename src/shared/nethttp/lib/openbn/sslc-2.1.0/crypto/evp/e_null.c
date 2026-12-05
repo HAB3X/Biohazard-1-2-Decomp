@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_null.c). */
-#define n_cipher D_007168D8
+
 /* crypto/evp/e_null.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -59,45 +59,51 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define n_cipher D_007168D8
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
-
 #ifndef NOPROTO
-void null_init_key(EVP_CIPHER_CTX *ctx, unsigned char *key,
-    unsigned char *iv,int enc);
-void null_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out,
-    unsigned char *in, unsigned int inl);
+
+void null_init_key(EVP_CIPHER_CTX *ctx, unsigned char *key, unsigned char *iv, int enc);
+
+void null_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out, unsigned char *in, unsigned int inl);
+
 #else
+
 void null_init_key();
+
 void null_cipher();
+
 #endif
 
 extern EVP_CIPHER n_cipher;
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c EVP_enc_null
 EVP_CIPHER *EVP_rc4() {
-    return(&n_cipher);
-    }
+    return (&n_cipher);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c null_init_key
-void null_init_key(ctx,key,iv,enc)
-EVP_CIPHER_CTX *ctx;
+void null_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
 unsigned char *iv;
-int enc; {
+int enc;
+{
     /* SSL-C: no key schedule (ctx_size 0); the cipher_data buffer is dropped. */
-    ctx->cipher_data=NULL;
-    ctx->cipher_data_size=0;
-    }
+    ctx->cipher_data = NULL;
+    ctx->cipher_data_size = 0;
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c null_cipher
-void null_cipher(ctx,out,in,inl)
-EVP_CIPHER_CTX *ctx;
+void null_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;
 unsigned char *in;
-unsigned int inl; {
-    if (in != out)
-        memcpy((char *)out,(char *)in,(int)inl);
+unsigned int inl;
+{
+    if (in != out) {
+        memcpy((char *)out, (char *)in, (int)inl);
     }
+}

@@ -1,22 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c). */
-/*
- * The BER item tree of RCOM: computing the lengths of a tree (BER_ITEMS_recalc_length) and writing
- * it back as DER (BER_ITEMS_encode).
- */
-/* Recomputes the BER lengths of the tree rooted at root, walking it without recursion: down to the
- * first child, across to the next sibling, up to the parent (goingUp tells from where the walk came).
- * A constructed item (or one with a prefix byte) starts its length at 1 or 0 and goes down; the
- * others add their content and header length to the parent, or to the total at the root. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c). The BER item tree of RCOM: computing the
+   lengths of a tree (BER_ITEMS_recalc_length) and writing it back as DER (BER_ITEMS_encode). */
 
 #include <string.h>
-
 #include "openbn/rcom-1.1.0/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
-
-int ber_len_of_len(BER_ITEM *item);
-
-int ber_len_of_len(BER_ITEM *item);
 
 int ber_header_write(unsigned char *buf, BER_ITEM *item);
 
@@ -35,14 +23,17 @@ int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
 
     for (;;) {
         if (!goingUp) {
-            if (cur->state & 0x8)
+            if (cur->state & 0x8) {
                 return 12;
+            }
 
-            if (buf + (unsigned int)cur->len + cur->lenOfLen > bufEnd)
+            if (buf + (unsigned int)cur->len + cur->lenOfLen > bufEnd) {
                 return 2;
+            }
 
-            if (!(cur->flags & 0x8))
+            if (!(cur->flags & 0x8)) {
                 buf = buf + ber_header_write((unsigned char *)buf, cur);
+            }
 
             len = cur->len;
             if ((cur->state & 0x4) && len != 0) {
@@ -50,7 +41,8 @@ int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
                 len--;
             }
 
-            if (!(cur->flags & 0x8) && (*(unsigned long *)&cur->tag & 0x2400000000UL) /* match: both kinds of flag in one load */) {
+            if (!(cur->flags & 0x8) &&
+                (*(unsigned long *)&cur->tag & 0x2400000000UL) /* match: both kinds of flag in one load */) {
                 if (cur->child != 0) {
                     cur = cur->child;
                     continue;
@@ -70,8 +62,9 @@ int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
             goingUp = 1;
             cur = cur->parent;
         }
-        if (cur == 0)
+        if (cur == 0) {
             break;
+        }
     }
 
     *outLen = buf - bufStart;
@@ -96,10 +89,12 @@ int ber_header_write(unsigned char *buf, BER_ITEM *item) {
     } else {
         cls |= 0x1f;
         *p++ = cls;
-        if (tag >= 0x4000)
+        if (tag >= 0x4000) {
             *p++ = (tag >> 14) & 0x7f;
-        if (tag >= 0x80)
+        }
+        if (tag >= 0x80) {
             *p++ = (tag >> 7) & 0x7f;
+        }
         *p++ = tag & 0x7f;
     }
     len = item->len;

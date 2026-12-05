@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_x509.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_x509.c). ASN1err(ASN1_F_D2I_X509,ASN1_R_LENGTH_MISMATCH);
+   ASN1err(ASN1_F_X509_NEW,ASN1_R_BAD_GET_OBJECT); */
 /* crypto/asn1/x_x509.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,10 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * ASN1err(ASN1_F_D2I_X509,ASN1_R_LENGTH_MISMATCH);
- * ASN1err(ASN1_F_X509_NEW,ASN1_R_BAD_GET_OBJECT);
- */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
@@ -73,8 +70,8 @@ extern char D_0071FAF0[];
 #undef __FILE__
 #define __FILE__ D_0071FAF0
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_x509.c X509_reference_inc
-void X509_reference_inc(x)
-X509 *x; {
+void X509_reference_inc(x) X509 *x;
+{
 #line 97 /* the line number is part of the binary */
-    CRYPTO_add(&(x->references),1,CRYPTO_LOCK_X509);
-    }
+    CRYPTO_add(&(x->references), 1, CRYPTO_LOCK_X509);
+}

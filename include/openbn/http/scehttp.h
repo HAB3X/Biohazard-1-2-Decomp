@@ -59,7 +59,7 @@ struct sceHTTPClient {
     /* 0x08 */ int http11;  /* 1 = HTTP/1.1, 0 = HTTP/1.0 */
     /* 0x0C */ int timeout;  /* seconds, -1 = none */
     /* 0x10 */ int transfer_timeout;  /* seconds for the body transfer, -1 = none */
-    /* 0x14 */ long start_time;  /* time() at the start of the operation */
+    /* 0x14 */ int start_time;  /* time() at the start of the operation; the PS2 alarms add the seconds waited */
     /* 0x18 */ int https;  /* 1 = HTTPS connection */
     /* 0x1C */ int sock_state;  /* 2 = connecting, 5 = closing, 1 = closed */
     /* 0x20 */ int client_error;  /* last library error (sceHTTPGetClientError) */
@@ -71,7 +71,9 @@ struct sceHTTPClient {
     /* 0x38 */ int unk_38;  /* option 9, stored negated */
     /* 0x3C */ int abort_flag;  /* 1 = aborted */
     /* 0x40 */ int unk_40;  /* option 21, -1 by default */
-    char pad_44[0x54 - 0x44];
+    /* 0x44 */ int connect_sema;  /* PS2: signalled by calarm_handler */
+    char pad_48[0x50 - 0x48];
+    /* 0x50 */ int connect_alarm;  /* PS2: that alarm's id */
     /* 0x54 */ int thread_stack;  /* option 12: stack size of an internal thread */
     /* 0x58 */ int thread_prio;  /* option 12: its priority */
     /* 0x5C */ int request_id;  /* thread doing the request, -1 = none */

@@ -51,7 +51,13 @@ typedef struct {
     s8 variant;         /* 0x1 */
     s8 place;           /* 0x2 */
     s8 unk3;            /* 0x3 */
-    u8 unk4[0xC - 4];
+    s8 toRoom;          /* 0x4: the room it leads into */
+    u8 unk5;
+    s8 toPlace;         /* 0x6: and its place there */
+    u8 unk7;
+    s8 unk8;            /* 0x8: what func_00829830 goes through (func_00551C20's id) */
+    u8 unk9;
+    s16 pair;           /* 0xA: its other end's link */
 } SglLink;
 
 /* The links (and a byte per link per player in the buffers). */

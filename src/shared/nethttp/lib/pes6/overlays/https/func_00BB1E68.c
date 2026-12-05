@@ -1,9 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_001C48E8 memset
-#define func_00BB3380 ERR_put_error
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_DigestInit; code derived from SSLeay / OpenSSL. */
+
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -61,6 +58,11 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_001C48E8 memset
+#define func_00BB3380 ERR_put_error
+#define func_00BC0A38 R_malloc
+#define func_00BC0A88 R_free
 #include "pes6/https/hmac_state.h"
 
 typedef struct {
@@ -72,17 +74,19 @@ typedef struct {
 // src: PES6 src/overlays/https/func_00BB1E68.c func_00BB1E68
 s32 EVP_DigestInit(RcomEvpDigest *ctx, const EVP_MD *method) {
     const RcomDigestMethod *extended;
-    if (!method)
+    if (!method) {
         method = ctx->method;
-    else
+    } else {
         ctx->method = method;
+    }
     if (!method) {
         func_00BB3380(6, 113, 117, 0, 0);
         return 0;
     }
     if (!ctx->state || (s32)ctx->stateSize < method->ctx_size) {
-        if (ctx->state)
+        if (ctx->state) {
             func_00BC0A88(ctx->state);
+        }
         ctx->state = func_00BC0A38(method->ctx_size);
         if (!ctx->state) {
             func_00BB3380(6, 113, 33, 0, 0);
@@ -92,8 +96,9 @@ s32 EVP_DigestInit(RcomEvpDigest *ctx, const EVP_MD *method) {
     }
     ctx->stateSize = method->ctx_size;
     extended = (const RcomDigestMethod *)method;
-    if (extended->prepare)
+    if (extended->prepare) {
         extended->prepare(ctx->state, extended->parameter);
+    }
     method->init(ctx->state);
     return 1;
 }

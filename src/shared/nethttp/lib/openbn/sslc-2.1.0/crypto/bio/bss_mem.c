@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_mem.c). */
+
 /* crypto/bio/bss_mem.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,119 +58,111 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
-
 #ifndef NOPROTO
-int mem_write(BIO *h,char *buf,int num);
-int mem_read(BIO *h,char *buf,int size);
-int mem_puts(BIO *h,char *str);
-int mem_gets(BIO *h,char *str,int size);
-long mem_ctrl(BIO *h,int cmd,long arg1,char *arg2);
-int mem_new(BIO *h);
-int mem_free(BIO *data);
+
+int mem_read(BIO *h, char *buf, int size);
+
+int mem_gets(BIO *h, char *str, int size);
+
 #else
-int mem_write();
+
 int mem_read();
-int mem_puts();
+
 int mem_gets();
-long mem_ctrl();
-int mem_new();
-int mem_free();
+
 #endif
 
 extern BIO_METHOD mem_method;
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c BIO_s_mem
 BIO_METHOD *BIO_s_mem() {
-    return(&mem_method);
-    }
+    return (&mem_method);
+}
 
 /* SSL-C: a memory BIO, without arguments. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c BIO_new_mem
 BIO *BIO_new_mem() {
     BIO *ret;
 
-    if ((ret=BIO_new(BIO_s_mem())) == NULL)
-        return(NULL);
-    return(ret);
+    if ((ret = BIO_new(BIO_s_mem())) == NULL) {
+        return (NULL);
     }
-
-int mem_new();
-
-int mem_free();
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_read
-int mem_read(b,out,outl)
+int mem_read(b, out, outl)
 BIO *b;
 char *out;
-int outl; {
-    int ret= -1;
+int outl;
+{
+    int ret = -1;
     BUF_MEM *bm;
     int i;
-    char *from,*to;
+    char *from, *to;
 
-    bm=(BUF_MEM *)b->ptr;
+    bm = (BUF_MEM *)b->ptr;
     BIO_clear_retry_flags(b);
-    ret=(outl > bm->length)?bm->length:outl;
-    if ((out != NULL) && (ret > 0))
-        {
-        memcpy(out,bm->data,ret);
-        bm->length-=ret;
+    ret = (outl > bm->length) ? bm->length : outl;
+    if ((out != NULL) && (ret > 0)) {
+        memcpy(out, bm->data, ret);
+        bm->length -= ret;
         /* memmove(&(bm->data[0]),&(bm->data[ret]), bm->length); */
-        from=(char *)&(bm->data[ret]);
-        to=(char *)&(bm->data[0]);
-        for (i=0; i<bm->length; i++)
-            to[i]=from[i];
+        from = (char *)&(bm->data[ret]);
+        to = (char *)&(bm->data[0]);
+        for (i = 0; i < bm->length; i++) {
+            to[i] = from[i];
         }
-    else if (bm->length == 0)
-        {
+    } else if (bm->length == 0) {
         /* RCOM: EOF only when b->num (set via mem_ctrl case 130) is 0 */
-        if (b->num != 0)
+        if (b->num != 0) {
             BIO_set_retry_read(b);
-        ret= b->num;
         }
-    return(ret);
+        ret = b->num;
     }
-
-int mem_write();
-
-long mem_ctrl();
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_gets
-int mem_gets(bp,buf,size)
+int mem_gets(bp, buf, size)
 BIO *bp;
 char *buf;
-int size; {
-    int i,j;
-    int ret= -1;
+int size;
+{
+    int i, j;
+    int ret = -1;
     char *p;
-    BUF_MEM *bm=(BUF_MEM *)bp->ptr;
+    BUF_MEM *bm = (BUF_MEM *)bp->ptr;
 
     BIO_clear_retry_flags(bp);
-    j=bm->length;
-    if (j <= 0) return(0);
-    p=bm->data;
-    for (i=0; i<j; i++)
-        {
-        if (p[i] == '\n') break;
+    j = bm->length;
+    if (j <= 0) {
+        return (0);
+    }
+    p = bm->data;
+    for (i = 0; i < j; i++) {
+        if (p[i] == '\n') {
+            break;
         }
-    if (i == j)
-        {
+    }
+    if (i == j) {
         BIO_set_retry_read(bp);
         /* return(-1);  change the semantics 0.6.6a */
-        }
-    else
+    } else {
         i++;
-    /* i is the max to copy */
-    if ((size-1) < i) i=size-1;
-    i=mem_read(bp,buf,i);
-    if (i > 0) buf[i]='\0';
-    ret=i;
-    return(ret);
     }
-
-int mem_puts();
+    /* i is the max to copy */
+    if ((size - 1) < i) {
+        i = size - 1;
+    }
+    i = mem_read(bp, buf, i);
+    if (i > 0) {
+        buf[i] = '\0';
+    }
+    ret = i;
+    return (ret);
+}

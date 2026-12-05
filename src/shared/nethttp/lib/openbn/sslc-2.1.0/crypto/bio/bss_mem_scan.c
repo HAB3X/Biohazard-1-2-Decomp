@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_mem.c). */
+
 /* crypto/bio/bss_mem.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,40 +58,10 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
-
 #ifndef NOPROTO
-int mem_write(BIO *h,char *buf,int num);
-int mem_read(BIO *h,char *buf,int size);
-int mem_puts(BIO *h,char *str);
-int mem_gets(BIO *h,char *str,int size);
-long mem_ctrl(BIO *h,int cmd,long arg1,char *arg2);
-int mem_new(BIO *h);
-int mem_free(BIO *data);
 #else
-int mem_write();
-int mem_read();
-int mem_puts();
-int mem_gets();
-long mem_ctrl();
-int mem_new();
-int mem_free();
 #endif
-
-int mem_new();
-
-int mem_free();
-
-int mem_read();
-
-int mem_write();
-
-long mem_ctrl();
-
-int mem_gets();
-
-int mem_puts();

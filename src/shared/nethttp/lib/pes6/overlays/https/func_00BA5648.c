@@ -1,22 +1,29 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA5648.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BA4480 BN_init
-#define func_00BA5648 BN_MONT_CTX_init
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_MONT_CTX_init.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA5648.c. */
+
 #include "pes6/m2c.h"
 
-extern void func_00BA4480(s32);
+/* a Montgomery context, as far as this reaches it (SSLeay's BN_MONT_CTX) */
+typedef struct {
+    /* 0x00 */ s32 ri;
+    /* 0x04 */ char unk_04[0x4];
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u8 RR[0x14];
+    /* 0x20 */ u8 N[0x14];
+    /* 0x34 */ u8 Ni[0x14];
+    /* 0x48 */ char unk_48[0x8];
+    /* 0x50 */ s32 flags; /* 1: allocated, so BN_MONT_CTX_free frees it */
+} MontCtx;
 
+extern void BN_init(s32);
 
 // src: PES6 src/overlays/https/func_00BA5648.c func_00BA5648
-void func_00BA5648(s32 arg0) {
-    M2C_FIELD(arg0, s32 *, 0) = 0;
-    M2C_FIELD(arg0, s32 *, 8) = 0;
-    func_00BA4480(arg0 + 0xC);
-    func_00BA4480(arg0 + 0x20);
-    func_00BA4480(arg0 + 0x34);
-    M2C_FIELD(arg0, s32 *, 0x50) = 0;
+void BN_MONT_CTX_init(s32 arg0) {
+    ((MontCtx *)arg0)->ri = 0;
+    ((MontCtx *)arg0)->unk_08 = 0;
+    BN_init(arg0 + 0xC);
+    BN_init(arg0 + 0x20);
+    BN_init(arg0 + 0x34);
+    ((MontCtx *)arg0)->flags = 0;
 }

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: crypto_sslc_null_cipher_decrypt. */
+
 #include "pes6/types.h"
 
 extern void *memcpy(void *dst, const void *src, u32 size);

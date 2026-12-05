@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib.c). */
-#define ssl2_ciphers D_00718A20
+
 /* ssl/s2_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -59,55 +59,50 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define ssl2_ciphers D_00718A20
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
 #ifndef NOPROTO
-long ssl2_default_timeout(void );
 #else
-long ssl2_default_timeout();
 #endif
-
 #define SSL2_NUM_CIPHERS (sizeof(ssl2_ciphers)/sizeof(SSL_CIPHER))
 
 extern SSL_CIPHER ssl2_ciphers[8];
 
 /* match: the donor's function statics, at the game's addresses */
-extern int D_00718BBC;           /* 1 until the table is sorted */
-extern SSL_CIPHER *D_00720800[]; /* the ciphers sorted by id */
+extern int D_00718BBC;
 
-long ssl2_default_timeout();
+/* 1 until the table is sorted */
+extern SSL_CIPHER *D_00720800[];
 
 /* This function needs to check if the ciphers required are actually
  * available */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_get_cipher_by_char
 SSL_CIPHER *ssl2_get_cipher_by_char(p)
-unsigned char *p; {
-    SSL_CIPHER c,*cp= &c,**cpp;
+unsigned char *p;
+{
+    SSL_CIPHER c, *cp = &c, **cpp;
     unsigned long id;
     int i;
 
-    if (D_00718BBC)
-        {
-        D_00718BBC=0;
+    if (D_00718BBC) {
+        D_00718BBC = 0;
 
-        for (i=0; i<(int)SSL2_NUM_CIPHERS; i++)
-            D_00720800[i]= &(ssl2_ciphers[i]);
-
-        qsort(  (char *)D_00720800,
-            SSL2_NUM_CIPHERS,sizeof(SSL_CIPHER *),
-            FP_ICC ssl_cipher_ptr_id_cmp);
+        for (i = 0; i < (int)SSL2_NUM_CIPHERS; i++) {
+            D_00720800[i] = &(ssl2_ciphers[i]);
         }
 
-    id=0x02000000L|((unsigned long)p[0]<<16L)|
-        ((unsigned long)p[1]<<8L)|(unsigned long)p[2];
-    c.id=id;
-    cpp=(SSL_CIPHER **)OBJ_bsearch((char *)&cp,
-        (char *)D_00720800,
-        SSL2_NUM_CIPHERS,sizeof(SSL_CIPHER *),
-        (int (*)())ssl_cipher_ptr_id_cmp);
-    if ((cpp == NULL) || !(*cpp)->valid)
-        return(NULL);
-    else
-        return(*cpp);
+        qsort((char *)D_00720800, SSL2_NUM_CIPHERS, sizeof(SSL_CIPHER *), FP_ICC ssl_cipher_ptr_id_cmp);
     }
+
+    id = 0x02000000L | ((unsigned long)p[0] << 16L) | ((unsigned long)p[1] << 8L) | (unsigned long)p[2];
+    c.id = id;
+    cpp = (SSL_CIPHER **)OBJ_bsearch((char *)&cp, (char *)D_00720800, SSL2_NUM_CIPHERS, sizeof(SSL_CIPHER *),
+                                     (int (*)())ssl_cipher_ptr_id_cmp);
+    if ((cpp == NULL) || !(*cpp)->valid) {
+        return (NULL);
+    } else {
+        return (*cpp);
+    }
+}

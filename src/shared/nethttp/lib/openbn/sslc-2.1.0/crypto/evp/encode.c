@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (encode.c). */
+
 /* crypto/evp/encode.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,6 +58,10 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
+#include <stdio.h>
+#include "openbn/sslc-2.1.0/crypto/cryptlib.h"
+#include "openbn/sslc-2.1.0/crypto/evp/evp.h"
+
 /* 64 char lines
  * pad input with 0
  * left over chars are set to =
@@ -64,99 +69,77 @@
  * 2 bytes => xxx=
  * 3 bytes => xxxx
  */
-
-#include <stdio.h>
-#include "openbn/sslc-2.1.0/crypto/cryptlib.h"
-#include "openbn/sslc-2.1.0/crypto/evp/evp.h"
-
-#define conv_bin2ascii(a)   (data_bin2ascii[(a)&0x3f])
-#define conv_ascii2bin(a)   (data_ascii2bin[(a)&0x7f])
-
-#define BIN_PER_LINE    (64/4*3)
-#define CHUNKS_PER_LINE (64/4)
-#define CHAR_PER_LINE   (64+1)
-
-extern unsigned char data_bin2ascii[65];
-
-#define B64_EOLN        0xF0
-#define B64_CR          0xF1
-#define B64_EOF         0xF2
-#define B64_WS          0xE0
-#define B64_ERROR           0xFF
-#define B64_NOT_BASE64(a)   (((a)|0x13) == 0xF3)
-
-extern unsigned char data_ascii2bin[128];
-
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_ENCODE_CTX_free
 #line 131
-void EVP_ENCODE_CTX_free(ctx)
-EVP_ENCODE_CTX *ctx; {
+
+void EVP_ENCODE_CTX_free(ctx) EVP_ENCODE_CTX *ctx;
+{
     R_free(ctx);
-    }
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_EncodeInit
-void EVP_EncodeInit(ctx)
-EVP_ENCODE_CTX *ctx; {
-    ctx->length=48;
-    ctx->num=0;
-    ctx->line_num=0;
-    }
+void EVP_EncodeInit(ctx) EVP_ENCODE_CTX *ctx;
+{
+    ctx->length = 48;
+    ctx->num = 0;
+    ctx->line_num = 0;
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_EncodeUpdate
-void EVP_EncodeUpdate(ctx,out,outl,in,inl)
-EVP_ENCODE_CTX *ctx;
+void EVP_EncodeUpdate(ctx, out, outl, in, inl) EVP_ENCODE_CTX *ctx;
 unsigned char *out;
 int *outl;
 unsigned char *in;
-int inl; {
-    int i,j;
-    unsigned int total=0;
+int inl;
+{
+    int i, j;
+    unsigned int total = 0;
 
-    *outl=0;
-    if (inl == 0) return;
-    if ((ctx->num+inl) < ctx->length)
-        {
-        memcpy(&(ctx->enc_data[ctx->num]),in,inl);
-        ctx->num+=inl;
+    *outl = 0;
+    if (inl == 0) {
         return;
-        }
-    if (ctx->num != 0)
-        {
-        i=ctx->length-ctx->num;
-        memcpy(&(ctx->enc_data[ctx->num]),in,i);
-        in+=i;
-        inl-=i;
-        j=EVP_EncodeBlock(out,ctx->enc_data,ctx->length);
-        ctx->num=0;
-        out+=j;
-        *(out++)='\n';
-        *out='\0';
-        total=j+1;
-        }
-    while (inl >= ctx->length)
-        {
-        j=EVP_EncodeBlock(out,in,ctx->length);
-        in+=ctx->length;
-        inl-=ctx->length;
-        out+=j;
-        *(out++)='\n';
-        *out='\0';
-        total+=j+1;
-        }
-    if (inl != 0)
-        memcpy(&(ctx->enc_data[0]),in,inl);
-    ctx->num=inl;
-    *outl=total;
     }
+    if ((ctx->num + inl) < ctx->length) {
+        memcpy(&(ctx->enc_data[ctx->num]), in, inl);
+        ctx->num += inl;
+        return;
+    }
+    if (ctx->num != 0) {
+        i = ctx->length - ctx->num;
+        memcpy(&(ctx->enc_data[ctx->num]), in, i);
+        in += i;
+        inl -= i;
+        j = EVP_EncodeBlock(out, ctx->enc_data, ctx->length);
+        ctx->num = 0;
+        out += j;
+        *(out++) = '\n';
+        *out = '\0';
+        total = j + 1;
+    }
+    while (inl >= ctx->length) {
+        j = EVP_EncodeBlock(out, in, ctx->length);
+        in += ctx->length;
+        inl -= ctx->length;
+        out += j;
+        *(out++) = '\n';
+        *out = '\0';
+        total += j + 1;
+    }
+    if (inl != 0) {
+        memcpy(&(ctx->enc_data[0]), in, inl);
+    }
+    ctx->num = inl;
+    *outl = total;
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_DecodeInit
-void EVP_DecodeInit(ctx)
-EVP_ENCODE_CTX *ctx; {
-    ctx->length=30;
-    ctx->num=0;
-    ctx->line_num=0;
-    ctx->expect_nl=0;
-    }
+void EVP_DecodeInit(ctx) EVP_ENCODE_CTX *ctx;
+{
+    ctx->length = 30;
+    ctx->num = 0;
+    ctx->line_num = 0;
+    ctx->expect_nl = 0;
+}
 
 #ifdef undef
 #endif

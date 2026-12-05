@@ -1,26 +1,15 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB5DB8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BB3380 ERR_put_error
-#define func_00BB5DB8 i2d_PublicKey
-#define func_00BB5E18 i2d_DSAPublicKey
-#define func_00BC6F30 i2d_RSAPublicKey
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: i2d_PublicKey.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB5DB8.c. */
 
-typedef struct stack_st {
-    int num;
-    char **data;
-    int sorted;
-    int num_alloc;
-    int (*comp)();
-} STACK;
+#include "nethttp/sslc/err.h"
+#include "nethttp/sslc/stack.h"
+
 typedef struct crypto_ex_data_st {
     STACK *sk;
     int dummy;
 } CRYPTO_EX_DATA;
-extern void func_00BB3380(int lib, int func, int reason, char *file, int line);
+
 typedef struct bignum_st {
     unsigned long *d;
     int top;
@@ -28,12 +17,14 @@ typedef struct bignum_st {
     int neg;
     int flags;
 } BIGNUM;
+
 typedef struct bn_blinding_st {
     int init;
     BIGNUM *A;
     BIGNUM *Ai;
     BIGNUM *mod;
 } BN_BLINDING;
+
 typedef struct rsa_meth_st {
     char *name;
     int (*rsa_pub_enc)();
@@ -47,6 +38,7 @@ typedef struct rsa_meth_st {
     int flags;
     char *app_data;
 } RSA_METHOD;
+
 typedef struct rsa_st {
     int pad;
     int version;
@@ -68,7 +60,9 @@ typedef struct rsa_st {
     char *bignum_data;
     BN_BLINDING *blinding;
 } RSA;
-extern int func_00BC6F30(RSA *a, unsigned char **pp);
+
+extern int i2d_RSAPublicKey(RSA *a, unsigned char **pp);
+
 typedef struct dsa_st {
     int pad;
     int version;
@@ -84,7 +78,9 @@ typedef struct dsa_st {
     char *method_mont_p;
     int references;
 } DSA;
-extern int func_00BB5E18(DSA *a, unsigned char **pp);
+
+extern int i2d_DSAPublicKey(DSA *a, unsigned char **pp);
+
 typedef struct dh_st {
     int pad;
     int version;
@@ -96,6 +92,7 @@ typedef struct dh_st {
     int flags;
     char *method_mont_p;
 } DH;
+
 typedef struct evp_pkey_st {
     int type;
     int save_type;
@@ -110,18 +107,17 @@ typedef struct evp_pkey_st {
     STACK *attributes;
 } EVP_PKEY;
 
-
 // src: PES6 src/overlays/https/func_00BB5DB8.c func_00BB5DB8
-int func_00BB5DB8(EVP_PKEY *a, unsigned char **pp) {
+int i2d_PublicKey(EVP_PKEY *a, unsigned char **pp) {
     switch (a->type) {
     case 6:
-        return func_00BC6F30(a->pkey.rsa, pp);
+        return i2d_RSAPublicKey(a->pkey.rsa, pp);
 
     case 116:
-        return func_00BB5E18(a->pkey.dsa, pp);
+        return i2d_DSAPublicKey(a->pkey.dsa, pp);
 
     default:
-        func_00BB3380(13, 184, 146, (void *)0, 0);
+        ERR_put_error(13, 184, 146, (void *)0, 0);
         return -1;
     }
 }

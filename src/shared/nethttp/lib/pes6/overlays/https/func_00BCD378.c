@@ -1,31 +1,35 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD378.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BB3380 ERR_put_error
-#define func_00BC0A38 R_malloc
-#define func_00BCD378 ssl_cert_new
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl_cert_new.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD378.c. */
+
 #include "pes6/m2c.h"
 
-M2C_UNK func_001C48E8__as_memset(void *, M2C_UNK, M2C_UNK) __asm__("memset");
-M2C_UNK func_001C48E8__as_memset(void *, M2C_UNK, M2C_UNK);
-M2C_UNK func_00BB3380(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
-void *func_00BC0A38(M2C_UNK);
+/* a connection's certificates, as far as this reaches them */
+typedef struct {
+    /* 0x00 */ char unk_00[0x4];
+    /* 0x04 */ void *key; /* starts at the first of the key slots, at 0x40 */
+    /* 0x08 */ char unk_08[0x64];
+    /* 0x6C */ s32 references;
+} SslcCert;
 
+/* match: the calls go through labels so that gcc cannot use its built-in functions */
+M2C_UNK memset_call(void *, M2C_UNK, M2C_UNK) __asm__("memset");
+
+M2C_UNK ERR_put_error(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
+
+void *R_malloc(M2C_UNK);
 
 // src: PES6 src/overlays/https/func_00BCD378.c func_00BCD378
-void *func_00BCD378(void) {
+void *ssl_cert_new(void) {
     void *temp_v0;
 
-    temp_v0 = func_00BC0A38(0x70);
+    temp_v0 = R_malloc(0x70);
     if (temp_v0 == NULL) {
-        func_00BB3380(0x14, 0xA3, 0x21, 0, 0);
+        ERR_put_error(0x14, 0xA3, 0x21, 0, 0);
         return NULL;
     }
-    func_001C48E8__as_memset(temp_v0, 0, 0x70);
-    M2C_FIELD(temp_v0, void **, 4) = (void *)(temp_v0 + 0x40);
-    M2C_FIELD(temp_v0, s32 *, 0x6C) = 1;
+    memset_call(temp_v0, 0, 0x70);
+    ((SslcCert *)temp_v0)->key = (void *)(temp_v0 + 0x40);
+    ((SslcCert *)temp_v0)->references = 1;
     return temp_v0;
 }

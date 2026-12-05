@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_rbuf.c). */
-/*
- * ssl3_alloc_read_buf, from ssl/s3_pkt.c.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_rbuf.c). ssl3_alloc_read_buf, from ssl/s3_pkt.c. */
+
 /* ssl/s3_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,28 +58,8 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_PEER_ERROR_NO_CIPHER);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_PEER_ERROR_NO_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_PEER_ERROR_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_PEER_ERROR_UNSUPPORTED_CERTIFICATE_TYPE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_UNKNOWN_REMOTE_ERROR_TYPE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_UNEXPECTED_MESSAGE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_BAD_RECORD_MAC);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_DECOMPRESSION_FAILURE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_HANDSHAKE_FAILURE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_NO_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_BAD_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_UNSUPPORTED_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_CERTIFICATE_REVOKED);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_CERTIFICATE_EXPIRED);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_CERTIFICATE_UNKNOWN);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_ILLEGAL_PARAMETER);
- */
-/* SSL-C: not in SSLeay 0.9.0b: grows or allocates s->s3->rbuf.buf */
-
 #include <stdio.h>
 #include <errno.h>
-#define USE_SOCKETS
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
@@ -107,40 +85,41 @@
 /* SSL-C: not in SSLeay 0.9.0b: grows or allocates s->s3->rbuf.buf */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_rbuf.c ssl3_alloc_read_buf
 #line 90
-int ssl3_alloc_read_buf(s,len)
+
+int ssl3_alloc_read_buf(s, len)
 SSL *s;
-int len; {
+int len;
+{
     unsigned char *buf;
-    int used=0;
-    int fixup=0;
+    int used = 0;
+    int fixup = 0;
 
-    if (len <= 0)
-        len=SSL3_RT_MAX_PACKET_SIZE;
-
-    if ((s->rbuf_size < len) || (s->s3->rbuf.buf == NULL))
-        {
-        buf=(char *)s->s3->rbuf.buf;
-        if ((s->packet != NULL) && (buf != NULL))
-            {
-            fixup=1;
-            used=s->packet-(unsigned char *)buf;
-            }
-        if (buf != NULL)
-            {
-            if (!(buf=R_realloc(buf,len,s->s3->rbuf.alloc_size)))
-                return(0);
-            }
-        else
-            {
-            if (!(buf=R_malloc(len)))
-                return(0);
-            }
-
-        s->s3->rbuf.buf=(unsigned char *)buf;
-        s->rbuf_size=len;
-        s->s3->rbuf.alloc_size=len;
-        if (fixup)
-            s->packet=s->s3->rbuf.buf+used;
-        }
-    return(1);
+    if (len <= 0) {
+        len = SSL3_RT_MAX_PACKET_SIZE;
     }
+
+    if ((s->rbuf_size < len) || (s->s3->rbuf.buf == NULL)) {
+        buf = (char *)s->s3->rbuf.buf;
+        if ((s->packet != NULL) && (buf != NULL)) {
+            fixup = 1;
+            used = s->packet - (unsigned char *)buf;
+        }
+        if (buf != NULL) {
+            if (!(buf = R_realloc(buf, len, s->s3->rbuf.alloc_size))) {
+                return (0);
+            }
+        } else {
+            if (!(buf = R_malloc(len))) {
+                return (0);
+            }
+        }
+
+        s->s3->rbuf.buf = (unsigned char *)buf;
+        s->rbuf_size = len;
+        s->s3->rbuf.alloc_size = len;
+        if (fixup) {
+            s->packet = s->s3->rbuf.buf + used;
+        }
+    }
+    return (1);
+}

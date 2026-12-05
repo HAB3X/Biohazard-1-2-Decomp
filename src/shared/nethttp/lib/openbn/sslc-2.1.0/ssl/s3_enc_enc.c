@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_enc.c). */
+
 /* ssl/s3_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,97 +58,70 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the digest context is the md_ctx that SSL_new allocates, not an EVP_MD_CTX on the
- * stack. The digest buffers are EVP_MAX_MD_SIZE, 32 in the fork (evp.h). */
-/* SSL-C: the EVP_MD is stateful: ssl3_mac uses hash itself as the digest context. */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define RCOM_HCTX(h)    ((EVP_MD_CTX *)(h))
-
 #ifndef NO_PROTO
-int ssl3_handshake_mac(SSL *s, EVP_MD_CTX *in_ctx,
-    unsigned char *sender, int len, unsigned char *p);
 #else
-int ssl3_handshake_mac();
 #endif
-
 #line 145 /* the line number is part of the binary */
-
-
-
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_enc
 #line 336
-int ssl3_enc(s,send)
+
+int ssl3_enc(s, send)
 SSL *s;
 int send;
 {
     SSL3_RECORD *rec;
     EVP_CIPHER_CTX *ds;
     unsigned long l;
-    int bs,i;
+    int bs, i;
     EVP_CIPHER *enc;
 
-    if (send)
-        {
-        ds=s->enc_write_ctx;
-        rec= &(s->s3->wrec);
-        }
-    else
-        {
-        ds=s->enc_read_ctx;
-        rec= &(s->s3->rrec);
-        }
-
-    if (ds == NULL)
-        enc=NULL;
-    else
-        enc=EVP_CIPHER_CTX_cipher(ds);
-
-    if ((s->session == NULL) || (ds == NULL) || (enc == NULL))
-        {
-        memcpy(rec->data,rec->input,rec->length);
-        rec->input=rec->data;
-        }
-    else
-        {
-        l=rec->length;
-        bs=EVP_CIPHER_CTX_block_size(ds);
-
-        /* This should be using (bs-1) and bs instead of 7 and 8 */
-        if ((bs != 1) && send)
-            {
-            i=bs-((int)l%bs);
-
-            /* we need to add 'i-1' padding bytes */
-            l+=i;
-            rec->length+=i;
-            rec->input[l-1]=(i-1);
-            }
-
-        /* match: the result is unused and the length goes as an int */
-        ((void (*)())EVP_Cipher)(ds,rec->data,rec->input,(int)l);
-
-        if ((bs != 1) && !send)
-            {
-            i=rec->data[l-1]+1;
-            if (i > bs)
-                {
-
-
-                SSLerr(SSL_F_SSL3_ENC,SSL_R_BLOCK_CIPHER_PAD_IS_WRONG);
-                ssl3_send_alert(s,SSL3_AL_FATAL,SSL_AD_DECRYPT_ERROR);
-                return(0);
-                }
-            rec->length-=i;
-            }
-        }
-    return(1);
+    if (send) {
+        ds = s->enc_write_ctx;
+        rec = &(s->s3->wrec);
+    } else {
+        ds = s->enc_read_ctx;
+        rec = &(s->s3->rrec);
     }
 
+    if (ds == NULL) {
+        enc = NULL;
+    } else {
+        enc = EVP_CIPHER_CTX_cipher(ds);
+    }
 
+    if ((s->session == NULL) || (ds == NULL) || (enc == NULL)) {
+        memcpy(rec->data, rec->input, rec->length);
+        rec->input = rec->data;
+    } else {
+        l = rec->length;
+        bs = EVP_CIPHER_CTX_block_size(ds);
 
-int ssl3_handshake_mac();
+        /* This should be using (bs-1) and bs instead of 7 and 8 */
+        if ((bs != 1) && send) {
+            i = bs - ((int)l % bs);
+
+            /* we need to add 'i-1' padding bytes */
+            l += i;
+            rec->length += i;
+            rec->input[l - 1] = (i - 1);
+        }
+
+        /* match: the result is unused and the length goes as an int */
+        ((void (*)())EVP_Cipher)(ds, rec->data, rec->input, (int)l);
+
+        if ((bs != 1) && !send) {
+            i = rec->data[l - 1] + 1;
+            if (i > bs) {
+                SSLerr(SSL_F_SSL3_ENC, SSL_R_BLOCK_CIPHER_PAD_IS_WRONG);
+                ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECRYPT_ERROR);
+                return (0);
+            }
+            rec->length -= i;
+        }
+    }
+    return (1);
+}

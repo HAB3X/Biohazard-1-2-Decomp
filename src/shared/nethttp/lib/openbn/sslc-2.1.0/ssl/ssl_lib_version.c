@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_version.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_version.c). SSL_get_version and ssl_clear_cipher_ctx, from
+   ssl/ssl_lib.c. */
+
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,38 +59,28 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * SSL_get_version and ssl_clear_cipher_ctx, from ssl/ssl_lib.c.
- */
-/* SSL-C: struct ssl_rw_st (the two symmetric blocks of ssl_st) is in ssl.h: ssl3_change_cipher_state
- * uses it too. */
-/* Used to change an SSL_CTXs default SSL method type */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_version.c ssl_clear_cipher_ctx
-void ssl_clear_cipher_ctx(s)
-SSL *s; {
+void ssl_clear_cipher_ctx(s) SSL *s;
+{
     struct ssl_rw_st *p[2];
     int i;
 
-    p[0]=(struct ssl_rw_st *)&(s->read_hash_size);
-    p[1]=(struct ssl_rw_st *)&(s->write_hash_size);
-    for (i=0; i<2; i++)
-        {
-        if (p[i]->enc_ctx != NULL)
-            {
+    p[0] = (struct ssl_rw_st *)&(s->read_hash_size);
+    p[1] = (struct ssl_rw_st *)&(s->write_hash_size);
+    for (i = 0; i < 2; i++) {
+        if (p[i]->enc_ctx != NULL) {
             EVP_CIPHER_CTX_free(p[i]->enc_ctx);
-            p[i]->enc_ctx=NULL;
-            }
-        if (p[i]->hash != NULL)
-            {
+            p[i]->enc_ctx = NULL;
+        }
+        if (p[i]->hash != NULL) {
             (*s->hash_free)(p[i]->hash);
-            p[i]->hash=NULL;
-            p[i]->mac_size=0;
-            }
+            p[i]->hash = NULL;
+            p[i]->mac_size = 0;
         }
     }
+}

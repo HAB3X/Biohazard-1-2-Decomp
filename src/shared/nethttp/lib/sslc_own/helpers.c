@@ -6,7 +6,7 @@
 void R_locked_add(int *p, int amount, int type, const char *file, int line);
 void ssl23_data_init(void);
 void func_006F9540(void);
-extern char D_0071F558[];
+extern char D_0071F558[];       /* "./ssl/../ssl/ssl_sess.c" */
 extern char SSLv23_data[];
 extern char D_00718B60[];
 extern int D_00719270;          /* SSL-C feature flags */
@@ -26,6 +26,23 @@ typedef struct {
     int count;                  /* 0x08 */
 } CLEANUP_TARGET;
 
+typedef struct {
+    unsigned char unk0[0x98];
+    int references;             /* 0x98 */
+} SSL_SESSION;
+
+/* what the name accessors below read */
+typedef struct {
+    void *unk0;
+    void *entries;              /* 0x4 */
+} X509_NAME;
+
+typedef struct {
+    void *unk0;
+    void *object;               /* 0x4 */
+    void *value;                /* 0x8 */
+} X509_NAME_ENTRY;
+
 int EVP_Cipher(METHOD_CTX *ctx, unsigned char *out, const unsigned char *in, unsigned int inl) {
     return ctx->meth->fn14(ctx, out, in, inl);
 }
@@ -34,8 +51,8 @@ void cleanup2(void **a) {
     ((CLEANUP_TARGET *)a[1])->count++;
 }
 
-void SSL_SESSION_reference_inc(char *s) {
-    R_locked_add((int *)(s + 0x98), 1, 14, D_0071F558, 0x18F);
+void SSL_SESSION_reference_inc(SSL_SESSION *s) {
+    R_locked_add(&s->references, 1, 14, D_0071F558, 0x18F); /* lock 14: SSL_SESSION */
 }
 
 void *sslv23_base_method(void) {
@@ -43,7 +60,7 @@ void *sslv23_base_method(void) {
     return SSLv23_data;
 }
 
-void *func_006F9580(void) {
+void *sslv2_base_method(void) {
     func_006F9540();
     return D_00718B60;
 }
@@ -62,31 +79,33 @@ int SSL_feature_test(long f) {
     return D_00719270 & (int)f;
 }
 
-void *X509_NAME_get_entries(void **n) {
-    if (n == 0) {
+void *X509_NAME_get_entries(X509_NAME *name) {
+    if (name == 0) {
         return 0;
     }
-    return n[1];
+    return name->entries;
 }
 
-void *X509_NAME_ENTRY_get_object(void **ne) {
-    if (ne == 0) {
+void *X509_NAME_ENTRY_get_object(X509_NAME_ENTRY *entry) {
+    if (entry == 0) {
         return 0;
     }
-    return ne[1];
+    return entry->object;
 }
 
-void *X509_NAME_ENTRY_get_data(void **ne) {
-    if (ne == 0) {
+void *X509_NAME_ENTRY_get_data(X509_NAME_ENTRY *entry) {
+    if (entry == 0) {
         return 0;
     }
-    return ne[2];
+    return entry->value;
 }
 
 int bcd_to_int(unsigned char *p) {
     return (*p >> 4) * 10 + (*p & 0xF);
 }
 
+/* likely: bcd_to_int (high; the same instructions, a second copy that sceGetTime calls; name held: already a symbol of
+   the game) */
 int func_007040F8(unsigned char *p) {
     return (*p >> 4) * 10 + (*p & 0xF);
 }

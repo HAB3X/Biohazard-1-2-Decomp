@@ -1,29 +1,47 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAB640.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BAB640 sslcert_name_entry_get_info
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: sslcert_name_entry_get_info.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAB640.c. */
+
 #include "pes6/m2c.h"
 
+/* a name entry and what its object and value hold, and the two descriptions this fills */
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 length;
+    /* 0x08 */ s32 data;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+} EntryPart;
+
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ EntryPart *object;
+    /* 0x08 */ EntryPart *value;
+} Entry;
+
+typedef struct {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s64 length;
+    /* 0x10 */ s32 data;
+} EntryInfo;
 
 // src: PES6 src/overlays/https/func_00BAB640.c func_00BAB640
-s32 func_00BAB640(void *arg0, void *arg1, void *arg2) {
+s32 sslcert_name_entry_get_info(void *arg0, void *arg1, void *arg2) {
     s32 var_a3;
 
     var_a3 = 0;
     if (arg1 != NULL) {
         var_a3 = 1;
-        M2C_FIELD(arg1, s32 *, 0) = 6;
-        M2C_FIELD(arg1, s32 *, 0x10) = (s32)M2C_FIELD(M2C_FIELD(arg0, void **, 4), s32 *, 0x10);
-        M2C_FIELD(arg1, s64 *, 8) = (s64)M2C_FIELD(M2C_FIELD(arg0, void **, 4), s32 *, 0xC);
+        ((EntryInfo *)arg1)->type = 6;
+        ((EntryInfo *)arg1)->data = (s32)((Entry *)arg0)->object->unk_10;
+        ((EntryInfo *)arg1)->length = (s64)((Entry *)arg0)->object->unk_0C;
     }
     if (arg2 != NULL) {
         var_a3 = 1;
-        M2C_FIELD(arg2, s32 *, 0) = (s32)M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 4);
-        M2C_FIELD(arg2, s32 *, 0x10) = (s32)M2C_FIELD(M2C_FIELD(arg0, void **, 8), s32 *, 8);
-        M2C_FIELD(arg2, s64 *, 8) = (s64)M2C_FIELD(M2C_FIELD(arg0, void **, 8), u32 *, 0);
+        ((EntryInfo *)arg2)->type = (s32)((Entry *)arg0)->value->length;
+        ((EntryInfo *)arg2)->data = (s32)((Entry *)arg0)->value->data;
+        ((EntryInfo *)arg2)->length = (s64)(u32)((Entry *)arg0)->value->unk_00;
     }
     return var_a3;
 }

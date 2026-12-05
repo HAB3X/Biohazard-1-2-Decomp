@@ -1,29 +1,24 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAFBF0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BAD1A0 get_common_global
-#define func_00BAFBF0 des_encrypt2
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: des_encrypt2.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAFBF0.c. */
 
 #include "pes6/types.h"
+
 typedef unsigned long DES_LONG;
+
 typedef struct {
     u8 pad[0x240];
     DES_LONG sbox[8][64];
 } Tables;
-extern const Tables *func_00BAD1A0(void);
+
+extern const Tables *get_common_global(void);
+
 #define ROTATE(a, n) (((a) >> (n)) + ((a) << (32 - (n))))
-#define LOAD_DATA_tmp(R, S, u, t, unused1, unused2)                                                \
-    do {                                                                                           \
-        u = (R) ^ s[(S)];                                                                          \
-        t = (R) ^ s[(S) + 1];                                                                      \
-    } while (0)
+
 #define D_ENCRYPT(LL, R, S)                                                                        \
     {                                                                                              \
         DES_LONG shifted;                                                                          \
-        const Tables *tables = func_00BAD1A0();                                                    \
+        const Tables *tables = get_common_global();                                                    \
         t = (R) ^ s[(S) + 1];                                                                      \
         u = (R) ^ s[(S)];                                                                          \
         shifted = (t >> 4) + (t << (32 - 4));                                                      \
@@ -33,30 +28,9 @@ extern const Tables *func_00BAD1A0(void);
               tables->sbox[1][(t >> 2L) & 0x3f] ^ tables->sbox[3][(t >> 10L) & 0x3f] ^             \
               tables->sbox[5][(t >> 18L) & 0x3f] ^ tables->sbox[7][(t >> 26L) & 0x3f];             \
     }
-#define PERM_OP(a, b, t, n, m) ((t) = ((((a) >> (n)) ^ (b)) & (m)), (b) ^= (t), (a) ^= ((t) << (n)))
-
-#define IP(l, r)                                                                                   \
-    {                                                                                              \
-        register DES_LONG tt;                                                                      \
-        PERM_OP(r, l, tt, 4, 0x0f0f0f0fL);                                                         \
-        PERM_OP(l, r, tt, 16, 0x0000ffffL);                                                        \
-        PERM_OP(r, l, tt, 2, 0x33333333L);                                                         \
-        PERM_OP(l, r, tt, 8, 0x00ff00ffL);                                                         \
-        PERM_OP(r, l, tt, 1, 0x55555555L);                                                         \
-    }
-
-#define FP(l, r)                                                                                   \
-    {                                                                                              \
-        register DES_LONG tt;                                                                      \
-        PERM_OP(l, r, tt, 1, 0x55555555L);                                                         \
-        PERM_OP(r, l, tt, 8, 0x00ff00ffL);                                                         \
-        PERM_OP(l, r, tt, 2, 0x33333333L);                                                         \
-        PERM_OP(r, l, tt, 16, 0x0000ffffL);                                                        \
-        PERM_OP(l, r, tt, 4, 0x0f0f0f0fL);                                                         \
-    }
 
 // src: PES6 src/overlays/https/func_00BAFBF0.c func_00BAFBF0
-void func_00BAFBF0(DES_LONG *data, const DES_LONG *ks, int enc) {
+void des_encrypt2(DES_LONG *data, const DES_LONG *ks, int enc) {
     register DES_LONG l, r, u, t;
 
     register int i;

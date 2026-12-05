@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (hmac.c). */
+
 /* crypto/hmac/hmac.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,100 +58,101 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: HMAC_new, HMAC_free, HMAC_digest and HMAC_copy; md_ctx, i_ctx and o_ctx are allocated, and
- * HMAC_Init and HMAC_Final return an int. The allocator is R_malloc/R_free. */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "openbn/sslc-2.1.0/crypto/hmac/hmac.h"
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
 
+/* SSL-C: HMAC_new, HMAC_free, HMAC_digest and HMAC_copy; md_ctx, i_ctx and o_ctx are allocated, and
+ * HMAC_Init and HMAC_Final return an int. The allocator is R_malloc/R_free. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_digest
 EVP_MD *HMAC_digest(ctx)
-HMAC_CTX *ctx; {
-    return(ctx->md);
-    }
+HMAC_CTX *ctx;
+{
+    return (ctx->md);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Init
-int HMAC_Init(ctx,key,len,md)
+int HMAC_Init(ctx, key, len, md)
 HMAC_CTX *ctx;
 unsigned char *key;
 int len;
-EVP_MD *md; {
-    int i,j,reset=0;
+EVP_MD *md;
+{
+    int i, j, reset = 0;
     unsigned char pad[HMAC_MAX_MD_CBLOCK];
 
-    if (md != NULL)
-        {
-        reset=1;
-        ctx->md=md;
-        }
-    else
-        md=ctx->md;
-
-    if (key != NULL)
-        {
-        reset=1;
-        j=EVP_MD_block_size(md);
-        if (j < len)
-            {
-            if (!EVP_DigestInit(ctx->md_ctx,md))
-                return 0;
-            EVP_DigestUpdate(ctx->md_ctx,key,len);
-            EVP_DigestFinal(ctx->md_ctx,ctx->key,
-                &ctx->key_length);
-            }
-        else
-            {
-            memcpy(ctx->key,key,len);
-            memset(&(ctx->key[len]),0,sizeof(ctx->key)-len);
-            ctx->key_length=len;
-            }
-        }
-
-    if (reset)
-        {
-        for (i=0; i<HMAC_MAX_MD_CBLOCK; i++)
-            pad[i]=0x36^ctx->key[i];
-        if (!EVP_DigestInit(ctx->i_ctx,md))
-            return 0;
-        EVP_DigestUpdate(ctx->i_ctx,pad,EVP_MD_block_size(md));
-
-        for (i=0; i<HMAC_MAX_MD_CBLOCK; i++)
-            pad[i]=0x5c^ctx->key[i];
-        EVP_DigestInit(ctx->o_ctx,md);
-        EVP_DigestUpdate(ctx->o_ctx,pad,EVP_MD_block_size(md));
-        }
-
-    if (!EVP_MD_CTX_copy(ctx->md_ctx,ctx->i_ctx))
-        return 0;
-    return 1;
+    if (md != NULL) {
+        reset = 1;
+        ctx->md = md;
+    } else {
+        md = ctx->md;
     }
+
+    if (key != NULL) {
+        reset = 1;
+        j = EVP_MD_block_size(md);
+        if (j < len) {
+            if (!EVP_DigestInit(ctx->md_ctx, md)) {
+                return 0;
+            }
+            EVP_DigestUpdate(ctx->md_ctx, key, len);
+            EVP_DigestFinal(ctx->md_ctx, ctx->key, &ctx->key_length);
+        } else {
+            memcpy(ctx->key, key, len);
+            memset(&(ctx->key[len]), 0, sizeof(ctx->key) - len);
+            ctx->key_length = len;
+        }
+    }
+
+    if (reset) {
+        for (i = 0; i < HMAC_MAX_MD_CBLOCK; i++) {
+            pad[i] = 0x36 ^ ctx->key[i];
+        }
+        if (!EVP_DigestInit(ctx->i_ctx, md)) {
+            return 0;
+        }
+        EVP_DigestUpdate(ctx->i_ctx, pad, EVP_MD_block_size(md));
+
+        for (i = 0; i < HMAC_MAX_MD_CBLOCK; i++) {
+            pad[i] = 0x5c ^ ctx->key[i];
+        }
+        EVP_DigestInit(ctx->o_ctx, md);
+        EVP_DigestUpdate(ctx->o_ctx, pad, EVP_MD_block_size(md));
+    }
+
+    if (!EVP_MD_CTX_copy(ctx->md_ctx, ctx->i_ctx)) {
+        return 0;
+    }
+    return 1;
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Update
-void HMAC_Update(ctx,data,len)
-HMAC_CTX *ctx;
+void HMAC_Update(ctx, data, len) HMAC_CTX *ctx;
 unsigned char *data;
-int len; {
-    EVP_DigestUpdate(ctx->md_ctx,data,len);
-    }
+int len;
+{
+    EVP_DigestUpdate(ctx->md_ctx, data, len);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Final
-int HMAC_Final(ctx,md,len)
+int HMAC_Final(ctx, md, len)
 HMAC_CTX *ctx;
 unsigned char *md;
-unsigned int *len; {
+unsigned int *len;
+{
     int j;
     unsigned int i;
     unsigned char buf[EVP_MAX_MD_SIZE];
 
-    j=EVP_MD_block_size(ctx->md);
+    j = EVP_MD_block_size(ctx->md);
 
-    EVP_DigestFinal(ctx->md_ctx,buf,&i);
-    if (!EVP_MD_CTX_copy(ctx->md_ctx,ctx->o_ctx))
+    EVP_DigestFinal(ctx->md_ctx, buf, &i);
+    if (!EVP_MD_CTX_copy(ctx->md_ctx, ctx->o_ctx)) {
         return 0;
-    EVP_DigestUpdate(ctx->md_ctx,buf,i);
-    EVP_DigestFinal(ctx->md_ctx,md,len);
-    return 1;
     }
+    EVP_DigestUpdate(ctx->md_ctx, buf, i);
+    EVP_DigestFinal(ctx->md_ctx, md, len);
+    return 1;
+}

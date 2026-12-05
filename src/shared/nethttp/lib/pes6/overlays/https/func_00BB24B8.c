@@ -1,17 +1,11 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB24B8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BAD1A0 get_common_global
-#define func_00BB24B8 DSA_set_default_method_size_cb
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: DSA_set_default_method_size_cb.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB24B8.c. */
+
 #include "pes6/m2c.h"
-
-extern void *func_00BAD1A0(void);
-
+#include "nethttp/sslc/common_global.h"
 
 // src: PES6 src/overlays/https/func_00BB24B8.c func_00BB24B8
-void func_00BB24B8(s32 arg0) {
-    M2C_FIELD(func_00BAD1A0(), s32 *, 0x28) = arg0;
+void DSA_set_default_method_size_cb(s32 arg0) {
+    get_common_global()->dsa_size = (int (*)())arg0;
 }

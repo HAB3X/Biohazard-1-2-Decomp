@@ -1,13 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define D_00C3BD30 D_00715230
-#define func_00B9CC38 d2i_ASN1_BIT_STRING
-#define func_00B9EFB0 ASN1_get_object
-#define func_00B9F608 ASN1_STRING_new
-#define func_00B9F690 ASN1_STRING_free
-#define func_00BB3380 ERR_put_error
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_ASN1_type_bytes; code derived from SSLeay / OpenSSL. */
+
 /* PAL d2i_ASN1_type_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,26 +59,21 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/err.h"
+#include "nethttp/sslc/mem.h"
 #include "pes6/https/ssleay_091b_types.h"
 
-extern int func_00B9EFB0(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
-extern void *func_00BC0A38(size_t size);
-extern void func_00BC0A88(void *block);
+extern int ASN1_get_object(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
+
 extern void *memcpy(void *dest, const void *source, size_t size);
-extern void func_00B9F690(ASN1_STRING *string);
-extern ASN1_STRING *func_00B9F608(void);
-extern ASN1_STRING *func_00B9CC38(ASN1_STRING **out, unsigned char **input, long length);
 
-extern enum {
-    NumericString = 0x001, PrintableString = 0x002, T61String = 0x004,
-    VideotexString = 0x008, IA5String = 0x010, GraphicString = 0x020,
-    ISO64String = 0x040, GeneralString = 0x080, UniversalString = 0x100,
-    OctetString = 0x200, BitString = 0x400, BMPString = 0x800, UnknownString = 0x1000
-};
+extern void ASN1_STRING_free(ASN1_STRING *string);
 
-extern unsigned long D_00C3BD30[32];
+extern ASN1_STRING *ASN1_STRING_new(void);
+
+extern ASN1_STRING *d2i_ASN1_BIT_STRING(ASN1_STRING **out, unsigned char **input, long length);
+
+extern unsigned long D_00715230[32];
 
 // src: PES6 src/overlays/https/func_00B9CF68.c func_00B9CF68
 ASN1_STRING *d2i_ASN1_type_bytes(ASN1_STRING **out, unsigned char **input, long length, int types) {
@@ -96,7 +84,7 @@ ASN1_STRING *d2i_ASN1_type_bytes(ASN1_STRING **out, unsigned char **input, long 
     int reason = 0;
 
     p = *input;
-    info = func_00B9EFB0(&p, &len, &tag, &tagClass, length);
+    info = ASN1_get_object(&p, &len, &tag, &tagClass, length);
     if ((info & 0x80) || len > length - (p - *input)) {
         reason = 101;
         goto error;
@@ -105,22 +93,24 @@ ASN1_STRING *d2i_ASN1_type_bytes(ASN1_STRING **out, unsigned char **input, long 
         reason = 135;
         goto error;
     }
-    if (!(D_00C3BD30[tag] & types)) {
+    if (!(D_00715230[tag] & types)) {
         reason = 150;
         goto error;
     }
-    if (tag == 3)
-        return func_00B9CC38(out, input, length);
+    if (tag == 3) {
+        return d2i_ASN1_BIT_STRING(out, input, length);
+    }
 
     if (!out || !*out) {
-        ret = func_00B9F608();
-        if (!ret)
+        ret = ASN1_STRING_new();
+        if (!ret) {
             return 0;
+        }
     } else {
         ret = *out;
     }
     if (len) {
-        data = func_00BC0A38((int)len + 1);
+        data = R_malloc((int)len + 1);
         if (!data) {
             reason = 33;
             goto error;
@@ -131,19 +121,22 @@ ASN1_STRING *d2i_ASN1_type_bytes(ASN1_STRING **out, unsigned char **input, long 
     } else {
         data = 0;
     }
-    if (ret->data)
-        func_00BC0A88(ret->data);
+    if (ret->data) {
+        R_free(ret->data);
+    }
     ret->length = (int)len;
     ret->data = data;
     ret->type = tag;
-    if (out)
+    if (out) {
         *out = ret;
+    }
     *input = p;
     return ret;
 
 error:
-    func_00BB3380(13, 134, reason, 0, 0);
-    if (ret && (!out || *out != ret))
-        func_00B9F690(ret);
+    ERR_put_error(13, 134, reason, 0, 0);
+    if (ret && (!out || *out != ret)) {
+        ASN1_STRING_free(ret);
+    }
     return 0;
 }

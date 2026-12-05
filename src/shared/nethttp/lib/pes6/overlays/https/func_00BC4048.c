@@ -1,10 +1,7 @@
 // cc: ee-gcc2.9-991111+as210 -O0 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC4048.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BC4048 RC2_decrypt
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: RC2_decrypt.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC4048.c. */
+
 #include "pes6/types.h"
 
 #define ROTATE_RIGHT(value, amount)                                                                \
@@ -13,11 +10,13 @@
         (value) >>= (amount);                                                                      \
         (value) |= t;                                                                              \
     }
+
 #define REVERSE_MIX(a, b, c, d, k, s)                                                              \
     {                                                                                              \
         ROTATE_RIGHT(a, s);                                                                        \
         (a) = (a) - schedule[k] - ((b) & (c)) - (~(b) & (d));                                      \
     }
+
 #define REVERSE_ROUND(k)                                                                           \
     {                                                                                              \
         REVERSE_MIX(d, c, b, a, (k) + 3, 5);                                                       \
@@ -25,6 +24,7 @@
         REVERSE_MIX(b, a, d, c, (k) + 1, 2);                                                       \
         REVERSE_MIX(a, d, c, b, (k), 1);                                                           \
     }
+
 #define REVERSE_MASH()                                                                             \
     {                                                                                              \
         d -= schedule[c & 63];                                                                     \
@@ -33,9 +33,8 @@
         a -= schedule[d & 63];                                                                     \
     }
 
-
 // src: PES6 src/overlays/https/func_00BC4048.c func_00BC4048
-void func_00BC4048(u64 *block, const u16 *key) {
+void RC2_decrypt(u64 *block, const u16 *key) {
     u16 t;
     u16 a, b, c, d;
     const u16 *schedule;

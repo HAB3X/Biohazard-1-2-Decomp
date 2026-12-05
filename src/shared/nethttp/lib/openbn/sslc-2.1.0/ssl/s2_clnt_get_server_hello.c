@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_clnt.c). */
+
 /* ssl/s2_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,7 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
@@ -65,225 +65,185 @@
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/rcom-1.1.0/r_rand.h"
-
 #ifndef NOPROTO
-int get_server_finished(SSL *s);
-int get_server_verify(SSL *s);
+
 int get_server_hello(SSL *s);
-int client_hello(SSL *s);
-int client_master_key(SSL *s);
-int client_finished(SSL *s);
-int client_certificate(SSL *s);
-int ssl_rsa_public_encrypt(CERT *c, int len, unsigned char *from,
-    unsigned char *to,int padding);
+
 #else
-int get_server_finished();
-int get_server_verify();
+
 int get_server_hello();
-int client_hello();
-int client_master_key();
-int client_finished();
-int client_certificate();
-int ssl_rsa_public_encrypt();
+
 #endif
 
-#define BREAK   break
-
-#define n2sp(c,s)   ((s)=(((unsigned int)((c)[0]))<< 8)| \
+#define n2sp(c, s)   ((s)=(((unsigned int)((c)[0]))<< 8)| \
                  ((unsigned int)((c)[1])), (c)+=2)
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c get_server_hello
 #line 256
+
 int get_server_hello(s)
 SSL *s;
 {
     unsigned int len;
     unsigned char *buf;
     unsigned char *p;
-    int i,j;
-    STACK *sk=NULL,*cl;
-    void (*acb)()=NULL;
-    void *acbarg=NULL;
+    int i, j;
+    STACK *sk = NULL, *cl;
+    void (*acb)() = NULL;
+    void *acbarg = NULL;
 
-    if (s->alert_info_cb != NULL)
-        {
-        acb=s->alert_info_cb;
-        acbarg=s->alert_info_cb_arg;
+    if (s->alert_info_cb != NULL) {
+        acb = s->alert_info_cb;
+        acbarg = s->alert_info_cb_arg;
+    } else if (s->ctx->ctx_alert_info_cb != NULL) {
+        acb = s->ctx->ctx_alert_info_cb;
+        acbarg = s->ctx->ctx_alert_info_cb_arg;
+    }
+
+    buf = (unsigned char *)s->init_buf->data;
+    p = buf;
+    if (s->state == SSL2_ST_GET_SERVER_HELLO_A) {
+        i = ssl2_read(s, (char *)&(buf[s->init_num]), 11 - s->init_num);
+        if (i < (11 - s->init_num)) {
+            return (ssl2_part_read(s, SSL_F_GET_SERVER_HELLO, i));
         }
-    else if (s->ctx->ctx_alert_info_cb != NULL)
-        {
-        acb=s->ctx->ctx_alert_info_cb;
-        acbarg=s->ctx->ctx_alert_info_cb_arg;
-        }
 
-    buf=(unsigned char *)s->init_buf->data;
-    p=buf;
-    if (s->state == SSL2_ST_GET_SERVER_HELLO_A)
-        {
-        i=ssl2_read(s,(char *)&(buf[s->init_num]),11-s->init_num);
-        if (i < (11-s->init_num))
-            return(ssl2_part_read(s,SSL_F_GET_SERVER_HELLO,i));
-
-        if (*(p++) != SSL2_MT_SERVER_HELLO)
-            {
-            if (p[-1] != SSL2_MT_ERROR)
-                {
-                ssl2_return_error(s,SSL2_PE_UNDEFINED_ERROR);
+        if (*(p++) != SSL2_MT_SERVER_HELLO) {
+            if (p[-1] != SSL2_MT_ERROR) {
+                ssl2_return_error(s, SSL2_PE_UNDEFINED_ERROR);
 #line 289 /* the line number is part of the binary */
-                SSLerr(SSL_F_GET_SERVER_HELLO,212);
-                }
-            else
+                SSLerr(SSL_F_GET_SERVER_HELLO, 212);
+            } else
 #line 293 /* the line number is part of the binary */
-                SSLerr(SSL_F_GET_SERVER_HELLO,200);
-            return(-1);
-            }
-        s->hit=(*(p++))?1:0;
-        s->s2->tmp.cert_type= *(p++);
-        n2sp(p,i);
-        if (i < s->version) s->version=i;
-        n2sp(p,len); s->s2->tmp.cert_length=len;
-        n2sp(p,len); s->s2->tmp.csl=len;
-        n2sp(p,len);
-        if (len > SSL2_MAX_CONNECTION_ID_LENGTH)
-            {
-            SSLerr(SSL_F_GET_SERVER_HELLO,1110);
-            return(-1);
-            }
-        s->s2->tmp.conn_id_length=len;
-        s->state=SSL2_ST_GET_SERVER_HELLO_B;
-        s->init_num=0;
+                SSLerr(SSL_F_GET_SERVER_HELLO, 200);
+            return (-1);
         }
+        s->hit = (*(p++)) ? 1 : 0;
+        s->s2->tmp.cert_type = *(p++);
+        n2sp(p, i);
+        if (i < s->version) {
+            s->version = i;
+        }
+        n2sp(p, len);
+        s->s2->tmp.cert_length = len;
+        n2sp(p, len);
+        s->s2->tmp.csl = len;
+        n2sp(p, len);
+        if (len > SSL2_MAX_CONNECTION_ID_LENGTH) {
+            SSLerr(SSL_F_GET_SERVER_HELLO, 1110);
+            return (-1);
+        }
+        s->s2->tmp.conn_id_length = len;
+        s->state = SSL2_ST_GET_SERVER_HELLO_B;
+        s->init_num = 0;
+    }
 
     /* SSL2_ST_GET_SERVER_HELLO_B */
-    j=s->s2->tmp.cert_length+s->s2->tmp.csl+s->s2->tmp.conn_id_length
-        - s->init_num;
+    j = s->s2->tmp.cert_length + s->s2->tmp.csl + s->s2->tmp.conn_id_length - s->init_num;
     /* SSL-C: the buffer grows to the size of the message */
-    if (!BUF_MEM_grow(s->init_buf,j+s->init_num))
-        return(-1);
-    buf=(unsigned char *)s->init_buf->data;
-    i=ssl2_read(s,(char *)&(buf[s->init_num]),j);
-    if (i != j) return(ssl2_part_read(s,SSL_F_GET_SERVER_HELLO,i));
+    if (!BUF_MEM_grow(s->init_buf, j + s->init_num)) {
+        return (-1);
+    }
+    buf = (unsigned char *)s->init_buf->data;
+    i = ssl2_read(s, (char *)&(buf[s->init_num]), j);
+    if (i != j) {
+        return (ssl2_part_read(s, SSL_F_GET_SERVER_HELLO, i));
+    }
 
     /* things are looking good */
 
-    p=buf;
-    if (s->hit)
-        {
-        if (s->s2->tmp.cert_length != 0)
-            {
-            if (acb != NULL)
-                acb(s,SSL_CB_READ_ALERT,0,acbarg);
+    p = buf;
+    if (s->hit) {
+        if (s->s2->tmp.cert_length != 0) {
+            if (acb != NULL) {
+                acb(s, SSL_CB_READ_ALERT, 0, acbarg);
+            }
 #line 325 /* the line number is part of the binary */
-            SSLerr(SSL_F_GET_SERVER_HELLO,216);
-            return(-1);
-            }
-        if (s->s2->tmp.cert_type != 0)
-            {
-            if (!(s->options &
-                SSL_OP_SSLREF2_REUSE_CERT_TYPE_BUG))
-                {
-                if (acb != NULL)
-                    acb(s,SSL_CB_READ_ALERT,0,acbarg);
-                SSLerr(SSL_F_GET_SERVER_HELLO,217);
-                return(-1);
+            SSLerr(SSL_F_GET_SERVER_HELLO, 216);
+            return (-1);
+        }
+        if (s->s2->tmp.cert_type != 0) {
+            if (!(s->options & SSL_OP_SSLREF2_REUSE_CERT_TYPE_BUG)) {
+                if (acb != NULL) {
+                    acb(s, SSL_CB_READ_ALERT, 0, acbarg);
                 }
-            }
-        if (s->s2->tmp.csl != 0)
-            {
-            if (acb != NULL)
-                acb(s,SSL_CB_READ_ALERT,0,acbarg);
-            SSLerr(SSL_F_GET_SERVER_HELLO,218);
-            return(-1);
+                SSLerr(SSL_F_GET_SERVER_HELLO, 217);
+                return (-1);
             }
         }
-    else
-        {
+        if (s->s2->tmp.csl != 0) {
+            if (acb != NULL) {
+                acb(s, SSL_CB_READ_ALERT, 0, acbarg);
+            }
+            SSLerr(SSL_F_GET_SERVER_HELLO, 218);
+            return (-1);
+        }
+    } else {
         /* we need to do this incase we were trying to reuse a
          * client session but others are already reusing it.
          * If this was a new 'blank' session ID, the session-id
          * length will still be 0 */
-        if (s->session->session_id_length > 0)
-            {
-            if (!ssl_get_new_session(s,0))
-                {
-                ssl2_return_error(s,SSL2_PE_UNDEFINED_ERROR);
-                return(-1);
-                }
+        if (s->session->session_id_length > 0) {
+            if (!ssl_get_new_session(s, 0)) {
+                ssl2_return_error(s, SSL2_PE_UNDEFINED_ERROR);
+                return (-1);
             }
-
-        if (ssl2_set_certificate(s,s->s2->tmp.cert_type,
-            s->s2->tmp.cert_length,p) <= 0)
-            {
-            ssl2_return_error(s,SSL2_PE_BAD_CERTIFICATE);
-            return(-1);
-            }
-        p+=s->s2->tmp.cert_length;
-
-        if (s->s2->tmp.csl == 0)
-            {
-            ssl2_return_error(s,SSL2_PE_NO_CIPHER);
-#line 381 /* the line number is part of the binary */
-            SSLerr(SSL_F_GET_SERVER_HELLO,184);
-            return(-1);
-            }
-
-        /* load the ciphers */
-        sk=ssl_bytes_to_cipher_list(s,p,s->s2->tmp.csl,
-            &s->session->ciphers);
-        p+=s->s2->tmp.csl;
-        if (sk == NULL)
-            {
-            ssl2_return_error(s,SSL2_PE_UNDEFINED_ERROR);
-#line 396 /* the line number is part of the binary */
-            SSLerr(SSL_F_GET_SERVER_HELLO,ERR_R_MALLOC_FAILURE);
-            return(-1);
-            }
-
-        sk_set_cmp_func(sk,ssl_cipher_ptr_id_cmp);
-
-        /* get the array of ciphers we will accept */
-        cl=ssl_get_ciphers_by_id(s);
-
-        for (i=0; i<sk_num(cl); i++)
-            {
-            if (sk_find(sk,sk_value(cl,i)) >= 0)
-                break;
-            }
-
-        if (i >= sk_num(cl))
-            {
-            ssl2_return_error(s,SSL2_PE_NO_CIPHER);
-#line 419 /* the line number is part of the binary */
-            SSLerr(SSL_F_GET_SERVER_HELLO,185);
-            return(-1);
-            }
-        s->session->cipher=(SSL_CIPHER *)sk_value(cl,i);
-
-        /* SSL-C: the peer certificate goes through the fork's SSLCERT_* */
-        if (s->session->peer != NULL)
-            SSLCERT_free(s->session->peer);
-        SSLCERT_reference_inc(s->session->cert->key->x509);
-        s->session->peer=s->session->cert->key->x509;
         }
 
-    s->s2->conn_id_length=s->s2->tmp.conn_id_length;
-    memcpy(s->s2->conn_id,p,s->s2->tmp.conn_id_length);
-    return(1);
+        if (ssl2_set_certificate(s, s->s2->tmp.cert_type, s->s2->tmp.cert_length, p) <= 0) {
+            ssl2_return_error(s, SSL2_PE_BAD_CERTIFICATE);
+            return (-1);
+        }
+        p += s->s2->tmp.cert_length;
+
+        if (s->s2->tmp.csl == 0) {
+            ssl2_return_error(s, SSL2_PE_NO_CIPHER);
+#line 381 /* the line number is part of the binary */
+            SSLerr(SSL_F_GET_SERVER_HELLO, 184);
+            return (-1);
+        }
+
+        /* load the ciphers */
+        sk = ssl_bytes_to_cipher_list(s, p, s->s2->tmp.csl, &s->session->ciphers);
+        p += s->s2->tmp.csl;
+        if (sk == NULL) {
+            ssl2_return_error(s, SSL2_PE_UNDEFINED_ERROR);
+#line 396 /* the line number is part of the binary */
+            SSLerr(SSL_F_GET_SERVER_HELLO, ERR_R_MALLOC_FAILURE);
+            return (-1);
+        }
+
+        sk_set_cmp_func(sk, ssl_cipher_ptr_id_cmp);
+
+        /* get the array of ciphers we will accept */
+        cl = ssl_get_ciphers_by_id(s);
+
+        for (i = 0; i < sk_num(cl); i++) {
+            if (sk_find(sk, sk_value(cl, i)) >= 0) {
+                break;
+            }
+        }
+
+        if (i >= sk_num(cl)) {
+            ssl2_return_error(s, SSL2_PE_NO_CIPHER);
+#line 419 /* the line number is part of the binary */
+            SSLerr(SSL_F_GET_SERVER_HELLO, 185);
+            return (-1);
+        }
+        s->session->cipher = (SSL_CIPHER *)sk_value(cl, i);
+
+        /* SSL-C: the peer certificate goes through the fork's SSLCERT_* */
+        if (s->session->peer != NULL) {
+            SSLCERT_free(s->session->peer);
+        }
+        SSLCERT_reference_inc(s->session->cert->key->x509);
+        s->session->peer = s->session->cert->key->x509;
     }
 
-int client_hello();
-
-int client_master_key();
-
-int client_finished();
-
-int client_certificate();
+    s->s2->conn_id_length = s->s2->tmp.conn_id_length;
+    memcpy(s->s2->conn_id, p, s->s2->tmp.conn_id_length);
+    return (1);
+}
 
 #line 799 /* the line number is part of the binary */
-int get_server_verify();
-
-int get_server_finished();
-
-
 #line 1016 /* the line number is part of the binary */
-int ssl_rsa_public_encrypt();

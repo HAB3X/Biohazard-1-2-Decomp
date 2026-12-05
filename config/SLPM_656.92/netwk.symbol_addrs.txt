@@ -187,5 +187,4 @@ roster_ui_count_draw = 0x005D3D60; // type:func
 // src: PAL-SERVER netwk 0x0062FC20 GUESS (confidence: high)
 ui_task_anim_reset = 0x005D3F00; // type:func
 // src: PAL-SERVER netwk 0x005AF4D0 GUESS (confidence: medium)
-screen_build_title_menu = 0x00546290; // type:func
 // src: MH1-SYM lobby 0x005A9020

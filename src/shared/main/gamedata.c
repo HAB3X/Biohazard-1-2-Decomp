@@ -37,6 +37,35 @@ extern u8 D_0048FDB0[6][0xC84];
 extern u8 D_0048E620[6][0x3EC];
 extern u8 D_0048C030[0x3E];
 
+/* (File 2 has four more entries) */
+#ifdef VERSION_F2
+#define ROSTER_FLAGS 0x42
+#else
+#define ROSTER_FLAGS 0x3E
+#endif
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2[2];
+    u16 anims[0x640];   /* 0x4 */
+} RosterMotions;        /* 0xC84 */
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2[2];
+    u16 anims[0x1F4];   /* 0x4 */
+} RosterMotions2;       /* 0x3EC */
+
+s32 member_id_present_in_any_group_roster(u16 id);
+void zero_init_block_0x640(u16 *anims);
+void func_001B0CB0(u16 *anims);
+extern s8 D_48BF88[];
+extern u8 *D_360104[];
+extern u16 D_48D994[], D_48CD04[], D_48C074[];
+extern u8 D_48D990[], D_48CD00[], D_48C070[];
+
 /* 0x480 blocks of 0x190 bytes, handed out from a stack of pointers. */
 extern u8 D_004CA110[0x480][0x190];
 
@@ -718,6 +747,64 @@ void func_001B0F60(void) {
 
     for (i = 0; i < 10; i++) {
         func_001B0C60((MotionSet *)D_004948D0[i]);
+    }
+}
+
+/* Drops the roster motion sets: a set whose motions nobody on the roster uses is freed, else only cleared. */
+void func_001B0FB0(void) {
+    RosterMotions2 *set2;
+    s32 i;
+    s32 j;
+    RosterMotions *set;
+
+    for (i = 0; i < 6; i++) {
+        for (j = 0, set = &((RosterMotions *)D_0048FDB0)[i]; j < 0x640; j++) {
+            if (member_id_present_in_any_group_roster(set->anims[j]) == 1) {
+                break;
+            }
+        }
+        if (j == 0x640) {
+            zero_init_block_0x640(set->anims);
+        } else {
+            memset(set->anims, 0, sizeof(set->anims));
+        }
+        set->unk0 = 0;
+        set->unk1 = 0;
+        set2 = &((RosterMotions2 *)D_0048E620)[i];
+        func_001B0CB0(set2->anims);
+        set2->unk0 = 0;
+        set2->unk1 = 0;
+    }
+    for (i = ROSTER_FLAGS - 1; i >= 0; i--) {
+        D_0048C030[i] = 0xFF;
+    }
+}
+
+/* When D_0048BF88 is set: frees the 16 characters' motion sets and the three roster motion tables. */
+void func_001B10C0(void) {
+    s32 i;
+    u8 *c;
+
+    if (D_48BF88[0] != 0) {
+        c = D_360104[0];
+        if (c != NULL) {
+            for (i = 0; i < 16; i++, c += 0x11A0) {
+                s32 h = *(u16 *)(c + 0x1170);
+
+                if (h != 0) {
+                    flReleaseMotionSetHandle((u16)h);
+                }
+            }
+        }
+        zero_init_block_0x640(D_48D994);
+        D_48D990[0] = 0;
+        D_48D990[1] = 0;
+        zero_init_block_0x640(D_48CD04);
+        D_48CD00[0] = 0;
+        D_48CD00[1] = 0;
+        zero_init_block_0x640(D_48C074);
+        D_48C070[0] = 0;
+        D_48C070[1] = 0;
     }
 }
 

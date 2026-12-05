@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BB37E8 ERR_get_state
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ERR_put_error; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_put_error).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -61,6 +60,9 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BB37E8 ERR_get_state
+#define func_00BC0A88 R_free
 #include "pes6/https/error_state.h"
 
 // src: PES6 src/overlays/https/func_00BB3380.c func_00BB3380
@@ -71,18 +73,19 @@ void ERR_put_error(int library, int function, int reason, char *file, int line) 
     if (file) {
         name = file;
         for (i = 0; file[i]; i++) {
-            if (file[i] == '/')
+            if (file[i] == '/') {
                 name = &file[i + 1];
+            }
         }
         file = name;
     }
     state = func_00BB37E8();
     state->top = (state->top + 1) % ERR_NUM_ERRORS;
-    if (state->top == state->bottom)
+    if (state->top == state->bottom) {
         state->bottom = (state->bottom + 1) % ERR_NUM_ERRORS;
+    }
     state->err_buffer[state->top] = (((unsigned long)library & 0xff) << 24) |
-                                    (((unsigned long)function & 0xfff) << 12) |
-                                    ((unsigned long)reason & 0xfff);
+                                    (((unsigned long)function & 0xfff) << 12) | ((unsigned long)reason & 0xfff);
     state->err_file[state->top] = file;
     state->err_line[state->top] = line;
     if (state->err_data[state->top] && (state->err_data_flags[state->top] & ERR_TXT_MALLOCED)) {

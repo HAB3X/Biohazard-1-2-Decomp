@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c). */
-#define ssl3_cleanup_tmp ssl3_tmp_free
+
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -59,81 +59,66 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define ssl3_cleanup_tmp ssl3_tmp_free
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define SSL3_NUM_CIPHERS    (sizeof(ssl3_ciphers)/sizeof(SSL_CIPHER))
-
 #ifndef NOPROTO
-long ssl3_default_timeout(void );
+
 void ssl3_cleanup_tmp(SSL *s);
-int ssl3_set_tmp_dh(DH **pp, DH *dh);
-int ssl3_set_tmp_rsa(RSA **pp, RSA *rsa);
+
 #else
-long ssl3_default_timeout();
+
 void ssl3_cleanup_tmp();
-int ssl3_set_tmp_dh();
-int ssl3_set_tmp_rsa();
+
 #endif
-
-extern SSL_CIPHER ssl3_ciphers[35];
-
-long ssl3_default_timeout();
-
 #line 467 /* the line number is part of the binary */
-
-
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_clear
 #line 516
-void ssl3_clear(s)
-SSL *s;
+
+void ssl3_clear(s) SSL *s;
 {
-    unsigned char *rp,*wp;
-    EVP_MD_CTX *dgst1,*dgst2;
-    int wlen,rlen;
+    unsigned char *rp, *wp;
+    EVP_MD_CTX *dgst1, *dgst2;
+    int wlen, rlen;
 
-    rp=s->s3->rbuf.buf;
-    wp=s->s3->wbuf.buf;
-    rlen=s->s3->rbuf.alloc_size;
-    wlen=s->s3->wbuf.alloc_size;
-    dgst1=s->s3->finish_dgst1;
-    dgst2=s->s3->finish_dgst2;
+    rp = s->s3->rbuf.buf;
+    wp = s->s3->wbuf.buf;
+    rlen = s->s3->rbuf.alloc_size;
+    wlen = s->s3->wbuf.alloc_size;
+    dgst1 = s->s3->finish_dgst1;
+    dgst2 = s->s3->finish_dgst2;
 
-    if (s->s3->rrec.comp != NULL)
-        {
+    if (s->s3->rrec.comp != NULL) {
         Free(s->s3->rrec.comp);
-        s->s3->rrec.comp=NULL;
-        }
+        s->s3->rrec.comp = NULL;
+    }
     ssl3_cleanup_tmp(s);
 
-    memset(s->s3,0,sizeof(SSL3_CTX));
-    s->s3->rbuf.alloc_size=rlen;
-    s->s3->wbuf.alloc_size=wlen;
-    s->s3->rbuf.buf=rp;
-    s->s3->wbuf.buf=wp;
-    s->s3->finish_dgst1=dgst1;
-    s->s3->finish_dgst2=dgst2;
-    if (s->s3->rbuf.buf != NULL)
-        memset(s->s3->rbuf.buf,0,s->s3->rbuf.alloc_size);
-    ssl_free_wbio_buffer(s);
-    s->packet_length=0;
-    s->s3->renegotiate=0;
-    s->s3->total_renegotiations=0;
-    s->s3->num_renegotiations=0;
-    s->s3->in_read_app_data=0;
-    s->version=SSL3_VERSION;
-    s->s3->rrec.length=0;
-    s->s3->rrec.off=0;
+    memset(s->s3, 0, sizeof(SSL3_CTX));
+    s->s3->rbuf.alloc_size = rlen;
+    s->s3->wbuf.alloc_size = wlen;
+    s->s3->rbuf.buf = rp;
+    s->s3->wbuf.buf = wp;
+    s->s3->finish_dgst1 = dgst1;
+    s->s3->finish_dgst2 = dgst2;
+    if (s->s3->rbuf.buf != NULL) {
+        memset(s->s3->rbuf.buf, 0, s->s3->rbuf.alloc_size);
     }
+    ssl_free_wbio_buffer(s);
+    s->packet_length = 0;
+    s->s3->renegotiate = 0;
+    s->s3->total_renegotiations = 0;
+    s->s3->num_renegotiations = 0;
+    s->s3->in_read_app_data = 0;
+    s->version = SSL3_VERSION;
+    s->s3->rrec.length = 0;
+    s->s3->rrec.off = 0;
+}
 
 void ssl3_cleanup_tmp();
 
-
 #line 683 /* the line number is part of the binary */
-int ssl3_set_tmp_dh();
-
-int ssl3_set_tmp_rsa();
-
 #line 729 /* the line number is part of the binary */

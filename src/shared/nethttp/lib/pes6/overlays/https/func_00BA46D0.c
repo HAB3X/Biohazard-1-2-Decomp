@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BA45C8 bn_expand2
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_copy; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL_0_9_2b, crypto/bn/bn_lib.c (BN_copy). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -58,21 +58,25 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include "pes6/https/ssleay_091b_types.h"
-extern BIGNUM *func_00BA45C8(BIGNUM *number, int words);
+
+extern BIGNUM *bn_expand2(BIGNUM *number, int words);
+
 extern void *memcpy(void *dst, const void *src, unsigned int length);
 
 // src: PES6 src/overlays/https/func_00BA46D0.c func_00BA46D0
 BIGNUM *BN_copy(BIGNUM *to, const BIGNUM *from) {
-    if (to == from)
+    if (to == from) {
         return to;
-    if (!(from->top > to->max ? func_00BA45C8(to, from->top) : to))
+    }
+    if (!(from->top > to->max ? bn_expand2(to, from->top) : to)) {
         return 0;
+    }
     memcpy(to->d, from->d, from->top * sizeof(from->d[0]));
     to->top = from->top;
-    if (!to->top && to->d)
+    if (!to->top && to->d) {
         to->d[0] = 0;
+    }
     to->neg = from->neg;
     return to;
 }

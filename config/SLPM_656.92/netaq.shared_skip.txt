@@ -2,4 +2,3 @@
 # (settle.py) in the hab3x workspace. try.py: the C compiles to other instructions here (in File 2 mostly a
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 func_00822430  # link: undefined reference to `D_0048BF60'
-sync_host_sub  # link: undefined reference to `func_0064C130'

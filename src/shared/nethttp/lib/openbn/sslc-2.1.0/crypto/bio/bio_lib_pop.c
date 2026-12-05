@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_lib_pop.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_lib_pop.c). BIO_pop, BIO_get_retry_reason and BIO_free_all,
+   from crypto/bio/bio_lib.c of SSLeay. */
+
 /* crypto/bio/bio_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,11 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * BIO_pop, BIO_get_retry_reason and BIO_free_all, from crypto/bio/bio_lib.c of SSLeay.
- */
-/* Remove the first and return the rest */
-
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/crypto.h"
@@ -69,8 +66,10 @@
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
 #include "openbn/sslc-2.1.0/crypto/stack/stack.h"
 
+/* Remove the first and return the rest */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_lib_pop.c BIO_get_retry_reason
 int BIO_get_retry_reason(bio)
-BIO *bio; {
-    return(bio->retry_reason);
-    }
+BIO *bio;
+{
+    return (bio->retry_reason);
+}

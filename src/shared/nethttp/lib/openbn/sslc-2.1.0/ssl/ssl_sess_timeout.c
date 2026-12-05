@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c). */
+
 /* ssl/ssl_sess.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,75 +58,55 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #include "openbn/rcom-1.1.0/r_rand.h"
-
 #ifndef NOPROTO
+
 void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s);
-void SSL_SESSION_list_add(SSL_CTX *ctx,SSL_SESSION *s);
-int ssl_session_remove_locked(SSL_CTX *ctx, SSL_SESSION *c);
+
 #else
+
 void SSL_SESSION_list_remove();
-void SSL_SESSION_list_add();
-int ssl_session_remove_locked();
+
 #endif
-
 #line 157 /* the line number is part of the binary */
-
-
-
-int ssl_session_remove_locked();
-
-
-
-
-
-
-
-
 #undef SSL_CTX_get_timeout
 #undef SSL_CTX_set_timeout
 
-long SSL_CTX_set_timeout();
-
-long SSL_CTX_get_timeout();
-
-typedef struct timeout_param_st
-    {
+typedef struct timeout_param_st {
     SSL_CTX *ctx;
     void *rtime;
     LHASH *cache;
-    } TIMEOUT_PARAM;
-
+} TIMEOUT_PARAM;
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c timeout
-void timeout(s,p)
-SSL_SESSION *s;
-TIMEOUT_PARAM *p; {
+void timeout(s, p) SSL_SESSION *s;
+TIMEOUT_PARAM *p;
+{
     int rc;
     void *exp;
 
-    exp=R_time_new();
-    R_time_offset(exp,s->rtime,(int)s->timeout,0);
-    rc=R_time_cmp(exp,p->rtime);
+    exp = R_time_new();
+    R_time_offset(exp, s->rtime, (int)s->timeout, 0);
+    rc = R_time_cmp(exp, p->rtime);
     R_time_free(exp);
     if (rc <= 0) /* timeout */
-        {
+    {
         /* The reason we don't call SSL_CTX_remove_session() is to
          * save on locking overhead */
-        lh_delete(p->cache,(char *)s);
-        SSL_SESSION_list_remove(p->ctx,s);
-        s->not_resumable=1;
-        if (p->ctx->remove_session_cb != NULL)
-            p->ctx->remove_session_cb(p->ctx,s);
-        do { SSL_SESSION_free(s); } while (0); /* match: a loop keeps the call from ending in a jump */
+        lh_delete(p->cache, (char *)s);
+        SSL_SESSION_list_remove(p->ctx, s);
+        s->not_resumable = 1;
+        if (p->ctx->remove_session_cb != NULL) {
+            p->ctx->remove_session_cb(p->ctx, s);
         }
+        do {
+            SSL_SESSION_free(s);
+        } while (0); /* match: a loop keeps the call from ending in a jump */
     }
+}
 
 void SSL_SESSION_list_remove();
-
-void SSL_SESSION_list_add();

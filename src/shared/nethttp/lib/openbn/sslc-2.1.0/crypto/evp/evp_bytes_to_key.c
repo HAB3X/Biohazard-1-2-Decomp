@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_bytes_to_key.c). */
+
 /* crypto/evp/evp_key.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,20 +58,18 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: c is an EVP_MD_CTX allocated with EVP_MD_CTX_new, and the result of EVP_DigestInit is
- * checked on every pass (on failure c is freed and 0 returned). The final memset clears 20 bytes. */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/x509/x509.h"
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
-
 #ifdef NO_DES
 #endif
 
+/* SSL-C: c is an EVP_MD_CTX allocated with EVP_MD_CTX_new, and the result of EVP_DigestInit is
+ * checked on every pass (on failure c is freed and 0 returned). The final memset clears 20 bytes. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_bytes_to_key.c EVP_BytesToKey
-int EVP_BytesToKey(type,md,salt,data,datal,count,key,iv)
+int EVP_BytesToKey(type, md, salt, data, datal, count, key, iv)
 EVP_CIPHER *type;
 EVP_MD *md;
 unsigned char *salt;
@@ -78,7 +77,8 @@ unsigned char *data;
 int datal;
 int count;
 unsigned char *key;
-unsigned char *iv; {
+unsigned char *iv;
+{
     EVP_MD_CTX *c;
     unsigned char md_buf[EVP_MAX_MD_SIZE];
     int niv;
@@ -87,66 +87,76 @@ unsigned char *iv; {
     unsigned int mds;
     int i;
 
-    c=NULL;
-    addmd=0;
-    mds=0;
-    nkey=type->key_len;
-    niv=type->iv_len;
+    c = NULL;
+    addmd = 0;
+    mds = 0;
+    nkey = type->key_len;
+    niv = type->iv_len;
 
-    if (data == NULL) return(nkey);
+    if (data == NULL) {
+        return (nkey);
+    }
 
-    c=EVP_MD_CTX_new();
-    if (c == NULL)
-        return(0);
+    c = EVP_MD_CTX_new();
+    if (c == NULL) {
+        return (0);
+    }
 
-    for (;;)
-        {
-        if (!EVP_DigestInit(c,md))
-            {
+    for (;;) {
+        if (!EVP_DigestInit(c, md)) {
             EVP_MD_CTX_free(c);
-            return(0);
-            }
-        if (++addmd != 1)
-            EVP_DigestUpdate(c,&(md_buf[0]),mds);
-        EVP_DigestUpdate(c,data,datal);
-        if (salt != NULL)
-            EVP_DigestUpdate(c,salt,8);
-        EVP_DigestFinal(c,&(md_buf[0]),&mds);
+            return (0);
+        }
+        if (++addmd != 1) {
+            EVP_DigestUpdate(c, &(md_buf[0]), mds);
+        }
+        EVP_DigestUpdate(c, data, datal);
+        if (salt != NULL) {
+            EVP_DigestUpdate(c, salt, 8);
+        }
+        EVP_DigestFinal(c, &(md_buf[0]), &mds);
 
-        for (i=1; i<(unsigned int)count; i++)
-            {
-            EVP_DigestInit(c,md);
-            EVP_DigestUpdate(c,&(md_buf[0]),mds);
-            EVP_DigestFinal(c,&(md_buf[0]),&mds);
-            }
-        i=0;
-        if (nkey)
-            {
-            for (;;)
-                {
-                if (nkey == 0) break;
-                if (i == mds) break;
-                if (key != NULL)
-                    *(key++)=md_buf[i];
+        for (i = 1; i < (unsigned int)count; i++) {
+            EVP_DigestInit(c, md);
+            EVP_DigestUpdate(c, &(md_buf[0]), mds);
+            EVP_DigestFinal(c, &(md_buf[0]), &mds);
+        }
+        i = 0;
+        if (nkey) {
+            for (;;) {
+                if (nkey == 0) {
+                    break;
+                }
+                if (i == mds) {
+                    break;
+                }
+                if (key != NULL) {
+                    *(key++) = md_buf[i];
+                }
                 nkey--;
                 i++;
-                }
             }
-        if (niv && (i != mds))
-            {
-            for (;;)
-                {
-                if (niv == 0) break;
-                if (i == mds) break;
-                if (iv != NULL)
-                    *(iv++)=md_buf[i];
+        }
+        if (niv && (i != mds)) {
+            for (;;) {
+                if (niv == 0) {
+                    break;
+                }
+                if (i == mds) {
+                    break;
+                }
+                if (iv != NULL) {
+                    *(iv++) = md_buf[i];
+                }
                 niv--;
                 i++;
-                }
             }
-        if ((nkey == 0) && (niv == 0)) break;
         }
-    EVP_MD_CTX_free(c);
-    memset(&(md_buf[0]),0,20);
-    return(type->key_len);
+        if ((nkey == 0) && (niv == 0)) {
+            break;
+        }
     }
+    EVP_MD_CTX_free(c);
+    memset(&(md_buf[0]), 0, 20);
+    return (type->key_len);
+}

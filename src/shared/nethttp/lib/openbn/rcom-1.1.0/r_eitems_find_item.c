@@ -1,10 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitems_find.c). */
-/*
- * R_EITEMS_find_item and R_EITEMS_compact.
- */
-/* Finds the first item whose two keys match (a key of 0 matches anything). *pIndex is the index to
- * start from and gets the index found + 1. With flag & 4 the search wraps around once. */
 
 #include "openbn/rcom-1.1.0/r_com.h"
 #include "openbn/rcom-1.1.0/r_eitems.h"
@@ -12,8 +7,7 @@
 #include "openbn/rcom-1.1.0/r_eitem.h"
 
 // src: OPENBN ref/rcom-1.1.0/r_eitems_find.c R_EITEMS_find_item
-int R_EITEMS_find_item(R_EITEMS *eitems, int key1, int key2,
-                       int *pIndex, R_EITEM **out, int flag) {
+int R_EITEMS_find_item(R_EITEMS *eitems, int key1, int key2, int *pIndex, R_EITEM **out, int flag) {
     int match1;
     int match2;
     int last;
@@ -33,10 +27,12 @@ int R_EITEMS_find_item(R_EITEMS *eitems, int key1, int key2,
     match2 = (key2 == 0);
     i = last;
     do {
-        if (match1 != 0)
+        if (match1 != 0) {
             break;
-        if (match2 != 0)
+        }
+        if (match2 != 0) {
             break;
+        }
         if (i >= eitems->count) {
             if (flag & 4) {
                 i = 0;

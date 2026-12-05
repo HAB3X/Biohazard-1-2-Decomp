@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_feature.c). */
-#define ssl_feature_mask D_00719270
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_feature.c). SSL_want, SSL_reuse and
+   SSL_feature_reset/set/clear/test, from ssl/ssl_lib.c. */
+
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -58,28 +59,26 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * SSL_want, SSL_reuse and SSL_feature_reset/set/clear/test, from ssl/ssl_lib.c.
- */
-/* SSL-C: struct ssl_rw_st (the two symmetric blocks of ssl_st) is in ssl.h: ssl3_change_cipher_state
- * uses it too. */
-/* stock: macro `#define SSL_want(s) ((s)->rwstate)`; a function in the fork. */
 
+/* the donor headers' and sources' names for these */
+#define ssl_feature_mask D_00719270
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* stock: macro `#define SSL_want(s) ((s)->rwstate)`; a function in the fork. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_feature.c SSL_reuse
 int SSL_reuse(s)
-SSL *s; {
-    return(s->hit);
-    }
+SSL *s;
+{
+    return (s->hit);
+}
 
 extern int ssl_feature_mask;
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_feature.c SSL_feature_reset
 int SSL_feature_reset() {
-    ssl_feature_mask=0;
-    return(1);
-    }
+    ssl_feature_mask = 0;
+    return (1);
+}

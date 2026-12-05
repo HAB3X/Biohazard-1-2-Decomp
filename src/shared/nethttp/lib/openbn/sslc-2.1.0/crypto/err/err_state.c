@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_state.c). */
-/*
- * ERR_STATE_free and ERR_set_error_data, from crypto/err/err.c of SSLeay.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_state.c). ERR_STATE_free and ERR_set_error_data, from
+   crypto/err/err.c of SSLeay. */
+
 /* crypto/err/err.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,7 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/crypto/crypto.h"
@@ -69,20 +67,18 @@
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
 #include "openbn/sslc-2.1.0/crypto/err/err_locl.h"
 #include "openbn/sslc-2.1.0/crypto/crypto.h"
-
 #ifndef NO_ERR
-
 #endif
 
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_state.c ERR_STATE_free
 #line 77
-void ERR_STATE_free(s)
-ERR_STATE *s; {
+
+void ERR_STATE_free(s) ERR_STATE *s;
+{
     int i;
 
-    for (i=0; i<ERR_NUM_ERRORS; i++)
-        {
-        err_clear_data(s,i);
-        }
-    Free(s);
+    for (i = 0; i < ERR_NUM_ERRORS; i++) {
+        err_clear_data(s, i);
     }
+    Free(s);
+}

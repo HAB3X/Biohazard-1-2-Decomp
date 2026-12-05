@@ -1,13 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0 (op_mark.c). */
-/*
- * op_mark: labels and navigation in the BER tree of the RCOM interpreter.
- */
-/*
- * Modes 0-3 record or jump to labels (mode 1/2 also choose whether the next
- * item goes under or after the current one); modes 8-10 move up to `op2` links
- * from the current item and store in register `op1` how many were taken.
- */
+/* NETHTTP.BIN: RSA RCOM 1.1.0 (op_mark.c). op_mark: labels and navigation in the BER tree of the RCOM interpreter. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
@@ -20,8 +12,9 @@ int op_mark(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned i
 
     if (mode & 8) {
         saved = n = OP_VAL(ctx, op2);
-        if (ctx->cur < 0)
+        if (ctx->cur < 0) {
             return 2;
+        }
         item = (&ctx->sk)->arr + ctx->cur;
     } else {
         imm = op1 | (op2 << 8);
@@ -70,7 +63,8 @@ int op_mark(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned i
     return 0;
 
 setmark:
-    if (op1 != 0)
+    if (op1 != 0) {
         ctx->cur = ctx->marks[op1];
+    }
     return 0;
 }

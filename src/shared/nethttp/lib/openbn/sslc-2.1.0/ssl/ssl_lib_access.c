@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_access.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_access.c). The accessors from SSL_set_shutdown to
+   SSL_get_verify_result, from ssl/ssl_lib.c. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,9 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * The accessors from SSL_set_shutdown to SSL_get_verify_result, from ssl/ssl_lib.c.
- */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
@@ -68,27 +66,29 @@
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_version
 int SSL_version(s)
-SSL *s; {
-    return(s->version);
-    }
+SSL *s;
+{
+    return (s->version);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_set_alert_info_cb
-void SSL_set_app_data_cb(s,cb,arg)
-SSL *s;
+void SSL_set_app_data_cb(s, cb, arg) SSL *s;
 void (*cb)();
-char *arg; {
-    s->alert_info_cb=cb;
-    s->alert_info_cb_arg=arg;
-    }
+char *arg;
+{
+    s->alert_info_cb = cb;
+    s->alert_info_cb_arg = arg;
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_info_cb
-void (*SSL_get_alert_info_cb_arg(ssl))()
-SSL *ssl; {
-    return(ssl->info_callback);
-    }
+void (*SSL_get_alert_info_cb_arg(ssl))() SSL *ssl;
+{
+    return (ssl->info_callback);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_alert_info_cb_arg
 char *SSL_get_app_data_cb_arg(s)
-SSL *s; {
-    return(s->alert_info_cb_arg);
-    }
+SSL *s;
+{
+    return (s->alert_info_cb_arg);
+}

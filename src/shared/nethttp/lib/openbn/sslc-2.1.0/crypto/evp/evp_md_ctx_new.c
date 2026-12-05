@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md.c). */
-/*
- * EVP_MD_CTX_new, EVP_MD_CTX_free and EVP_MD_CTX_copy (evp_md.c of SSL-C).
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md.c). EVP_MD_CTX_new, EVP_MD_CTX_free and EVP_MD_CTX_copy
+   (evp_md.c of SSL-C). */
+
 /* crypto/evp/digest.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,9 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the EVP_MD_CTX has an allocated md_data buffer (ctx_size bytes) instead of the md union;
- * EVP_DigestInit returns an int and calls the optional init_ex hook of the EVP_MD before init. */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
@@ -70,22 +66,26 @@
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_md.c EVP_MD_CTX_new
 #line 71
+
 EVP_MD_CTX *EVP_MD_CTX_new() {
     EVP_MD_CTX *ret;
 
-    ret=NULL;
-    if ((ret=(EVP_MD_CTX *)R_malloc(sizeof(EVP_MD_CTX))) == NULL)
+    ret = NULL;
+    if ((ret = (EVP_MD_CTX *)R_malloc(sizeof(EVP_MD_CTX))) == NULL) {
         goto err;
-    ret->digest=NULL;
-    ret->md_data=NULL;
-    ret->md_data_size=0;
-    if (!EVP_MD_CTX_init(ret))
-        goto err;
-    return(ret);
-err:
-    if (ret != NULL)
-        R_free(ret);
-#line 101 /* the line number is part of the binary */
-    EVPerr(EVP_F_EVP_MD_CTX_NEW,ERR_R_MALLOC_FAILURE);
-    return(NULL);
     }
+    ret->digest = NULL;
+    ret->md_data = NULL;
+    ret->md_data_size = 0;
+    if (!EVP_MD_CTX_init(ret)) {
+        goto err;
+    }
+    return (ret);
+err:
+    if (ret != NULL) {
+        R_free(ret);
+    }
+#line 101 /* the line number is part of the binary */
+    EVPerr(EVP_F_EVP_MD_CTX_NEW, ERR_R_MALLOC_FAILURE);
+    return (NULL);
+}

@@ -15,11 +15,16 @@ typedef struct {
     char **data;                /* 0x4 */
 } STACK;
 
+typedef struct {
+    void *unk0;
+    STACK *entries;             /* 0x4 */
+} X509_NAME;
+
 int X509v3_get_ext_count(STACK *sk);
 
 typedef struct {
     unsigned char unk0[0x24];
-    void *extensions;           /* 0x24 */
+    STACK *extensions;          /* 0x24 */
 } X509_CINF;
 
 typedef struct {
@@ -29,7 +34,6 @@ typedef struct {
 
 void *EVP_OBJ_get_cipherbyname(const char *name);
 void *EVP_OBJ_get_digestbyname(const char *name);
-int X509v3_get_ext_count(STACK *sk);
 
 void *EVP_OBJ_get_digestbynid(int n) {
     return EVP_OBJ_get_digestbyname(OBJ_nid2sn(n));
@@ -63,9 +67,9 @@ int des_key_sched(void *key, void *schedule) {
     return des_set_key(key, schedule);
 }
 
-int X509_NAME_get_entry_count(void *name) {
+int X509_NAME_get_entry_count(X509_NAME *name) {
     if (name == 0) {
         return 0;
     }
-    return ((STACK *)((void **)name)[1])->num;
+    return name->entries->num;
 }

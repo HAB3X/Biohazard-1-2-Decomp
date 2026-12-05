@@ -1,11 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00121430 strcat
-#define func_001C80F0 strlen
-#define func_00BB39C0 ERR_set_error_data
-#define func_00BC0A38 R_malloc
-#define func_00BC0A60 R_realloc
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ERR_add_error_data; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_add_error_data).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -65,38 +60,48 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BB39C0 ERR_set_error_data
+#define func_00BC0A88 R_free
 #include "pes6/https/error_state.h"
 
 typedef char *va_list;
+
 #define va_start(list, last) \
     ((list) = (char *)__builtin_next_arg(last) - \
               (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8))
+
 #define va_arg_pointer(list) (*(char **)(((list) += 8) - 8))
 #define va_end(list) ((void)0)
 
-extern char *func_00BC0A38(int size);
-extern void *func_00BC0A60(void *block, unsigned int size, unsigned int previousSize);
-extern unsigned int func_001C80F0(const char *text);
-extern char *func_00121430(char *destination, const char *source);
+extern char *R_malloc(int size);
+
+extern void *R_realloc(void *block, unsigned int size, unsigned int previousSize);
+
+extern unsigned int strlen(const char *text);
+
+extern char *strcat(char *destination, const char *source);
 
 // src: PES6 src/overlays/https/func_00BB3A18.c func_00BB3A18
 void ERR_add_error_data(int count, ...) {
     va_list args;
     char *part, *next, *data;
     int i, used, capacity = 64;
-    data = func_00BC0A38(capacity + 1);
-    if (!data)
+    data = R_malloc(capacity + 1);
+    if (!data) {
         return;
+    }
     data[0] = '\0';
     va_start(args, count);
     used = 0;
     for (i = 0; i < count; i++) {
         part = va_arg_pointer(args);
-        if (!part)
+        if (!part) {
             continue;
-        used += func_001C80F0(part);
+        }
+        used += strlen(part);
         if (used > capacity) {
-            next = func_00BC0A60(data, used + 21, capacity + 1);
+            next = R_realloc(data, used + 21, capacity + 1);
             capacity = used + 20;
             if (!next) {
                 func_00BC0A88(data);
@@ -105,7 +110,7 @@ void ERR_add_error_data(int count, ...) {
             }
             data = next;
         }
-        func_00121430(data, part);
+        strcat(data, part);
     }
     func_00BB39C0(data, ERR_TXT_MALLOCED | ERR_TXT_STRING);
     va_end(args);

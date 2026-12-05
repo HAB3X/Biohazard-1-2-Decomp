@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md.c). */
-/*
- * EVP_MD_CTX_new, EVP_MD_CTX_free and EVP_MD_CTX_copy (evp_md.c of SSL-C).
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md.c). EVP_MD_CTX_new, EVP_MD_CTX_free and EVP_MD_CTX_copy
+   (evp_md.c of SSL-C). */
+
 /* crypto/evp/digest.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,22 +59,24 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the EVP_MD_CTX has an allocated md_data buffer (ctx_size bytes) instead of the md union;
- * EVP_DigestInit returns an int and calls the optional init_ex hook of the EVP_MD before init. */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 
+/* SSL-C: the EVP_MD_CTX has an allocated md_data buffer (ctx_size bytes) instead of the md union;
+ * EVP_DigestInit returns an int and calls the optional init_ex hook of the EVP_MD before init. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_md.c EVP_MD_CTX_copy
-int EVP_MD_CTX_copy(out,in)
+int EVP_MD_CTX_copy(out, in)
 EVP_MD_CTX *out;
-EVP_MD_CTX *in; {
-    if (!EVP_MD_CTX_set_digest(out,in->digest))
-        return(0);
-    out->flags=in->flags;
-    if (in->md_data != NULL)
-        memcpy(out->md_data,in->md_data,in->md_data_size);
-    return(1);
+EVP_MD_CTX *in;
+{
+    if (!EVP_MD_CTX_set_digest(out, in->digest)) {
+        return (0);
     }
+    out->flags = in->flags;
+    if (in->md_data != NULL) {
+        memcpy(out->md_data, in->md_data, in->md_data_size);
+    }
+    return (1);
+}

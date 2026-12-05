@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_enc.c). */
+
 /* ssl/s3_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,21 +58,11 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the digest context is the md_ctx that SSL_new allocates, not an EVP_MD_CTX on the
- * stack. The digest buffers are EVP_MAX_MD_SIZE, 32 in the fork (evp.h). */
-/* SSL-C: the EVP_MD is stateful: ssl3_mac uses hash itself as the digest context. */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define RCOM_HCTX(h)    ((EVP_MD_CTX *)(h))
-
 #ifndef NO_PROTO
-int ssl3_handshake_mac(SSL *s, EVP_MD_CTX *in_ctx,
-    unsigned char *sender, int len, unsigned char *p);
 #else
-int ssl3_handshake_mac();
 #endif
 
 void ssl3_generate_key_block();
@@ -80,45 +71,46 @@ void ssl3_generate_key_block();
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_setup_key_block
 #line 280
+
 int ssl3_setup_key_block(s)
-SSL *s; {
+SSL *s;
+{
     unsigned char *p;
     EVP_CIPHER *c;
     EVP_MD *hash;
-    int num,exp;
+    int num, exp;
 
-    if (s->s3->tmp.key_block_length != 0)
-        return(1);
+    if (s->s3->tmp.key_block_length != 0) {
+        return (1);
+    }
 
-    if (!ssl_cipher_get_evp(s->session->cipher,&c,&hash))
-        {
-        SSLerr(158,SSL_R_CIPHER_OR_HASH_UNAVAILABLE);
-        return(0);
-        }
+    if (!ssl_cipher_get_evp(s->session->cipher, &c, &hash)) {
+        SSLerr(158, SSL_R_CIPHER_OR_HASH_UNAVAILABLE);
+        return (0);
+    }
 
-    s->s3->tmp.new_sym_enc=c;
-    s->s3->tmp.new_hash=hash;
+    s->s3->tmp.new_sym_enc = c;
+    s->s3->tmp.new_hash = hash;
 
-    exp=(s->session->cipher->algorithms & SSL_EXPORT)?1:0;
+    exp = (s->session->cipher->algorithms & SSL_EXPORT) ? 1 : 0;
 
-    num=EVP_CIPHER_key_length(c)+EVP_MD_size(hash)+EVP_CIPHER_iv_length(c);
-    num*=2;
+    num = EVP_CIPHER_key_length(c) + EVP_MD_size(hash) + EVP_CIPHER_iv_length(c);
+    num *= 2;
     num++;
 
     ssl3_cleanup_key_block(s);
 
-    if ((p=(unsigned char *)Malloc(num)) == NULL)
+    if ((p = (unsigned char *)Malloc(num)) == NULL) {
         goto err;
-
-    s->s3->tmp.key_block_length=num;
-    s->s3->tmp.key_block=p;
-
-    ssl3_generate_key_block(s,p,num);
-
-    return(1);
-err:
-    SSLerr(158,ERR_R_MALLOC_FAILURE);
-    return(0);
     }
 
-int ssl3_handshake_mac();
+    s->s3->tmp.key_block_length = num;
+    s->s3->tmp.key_block = p;
+
+    ssl3_generate_key_block(s, p, num);
+
+    return (1);
+err:
+    SSLerr(158, ERR_R_MALLOC_FAILURE);
+    return (0);
+}

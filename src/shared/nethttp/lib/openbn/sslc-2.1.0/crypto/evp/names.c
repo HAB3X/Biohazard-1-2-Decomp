@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (names.c). */
+
 /* crypto/evp/names.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,112 +58,124 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the EVP_OBJ_* functions, on OBJ_NAME_* (o_names.c): OBJ_NAME_TYPE_CIPHER_METH 2,
- * OBJ_NAME_TYPE_MD_METH 1. */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 
+/* SSL-C: the EVP_OBJ_* functions, on OBJ_NAME_* (o_names.c): OBJ_NAME_TYPE_CIPHER_METH 2,
+ * OBJ_NAME_TYPE_MD_METH 1. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_cipher
 int EVP_OBJ_add_cipher(c)
-EVP_CIPHER *c; {
+EVP_CIPHER *c;
+{
     int ret;
     int nid;
 
-    nid=EVP_CIPHER_nid(c);
-    ret=OBJ_NAME_add(OBJ_nid2sn(nid),OBJ_NAME_TYPE_CIPHER_METH,(char *)c);
-    if (!ret) return(0);
-    ret=OBJ_NAME_add(OBJ_nid2ln(nid),OBJ_NAME_TYPE_CIPHER_METH,(char *)c);
-    return(ret);
+    nid = EVP_CIPHER_nid(c);
+    ret = OBJ_NAME_add(OBJ_nid2sn(nid), OBJ_NAME_TYPE_CIPHER_METH, (char *)c);
+    if (!ret) {
+        return (0);
     }
+    ret = OBJ_NAME_add(OBJ_nid2ln(nid), OBJ_NAME_TYPE_CIPHER_METH, (char *)c);
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_digest
 int EVP_OBJ_add_digest(md)
-EVP_MD *md; {
+EVP_MD *md;
+{
     int ret;
     char *sn;
     int type;
     int pkey_type;
 
-    type=EVP_MD_type(md);
-    sn=OBJ_nid2sn(type);
-    ret=OBJ_NAME_add(sn,OBJ_NAME_TYPE_MD_METH,(char *)md);
-    if (!ret) return(0);
-    ret=OBJ_NAME_add(OBJ_nid2ln(type),OBJ_NAME_TYPE_MD_METH,(char *)md);
-    if (!ret) return(0);
-    pkey_type=EVP_MD_pkey_type(md);
-    if ((type != pkey_type) && (pkey_type != 0))
-        {
-        ret=OBJ_NAME_add(OBJ_nid2sn(pkey_type),
-            OBJ_NAME_ALIAS|OBJ_NAME_TYPE_MD_METH,sn);
-        if (!ret) return(0);
-        ret=OBJ_NAME_add(OBJ_nid2ln(pkey_type),
-            OBJ_NAME_ALIAS|OBJ_NAME_TYPE_MD_METH,sn);
-        }
-    return(ret);
+    type = EVP_MD_type(md);
+    sn = OBJ_nid2sn(type);
+    ret = OBJ_NAME_add(sn, OBJ_NAME_TYPE_MD_METH, (char *)md);
+    if (!ret) {
+        return (0);
     }
+    ret = OBJ_NAME_add(OBJ_nid2ln(type), OBJ_NAME_TYPE_MD_METH, (char *)md);
+    if (!ret) {
+        return (0);
+    }
+    pkey_type = EVP_MD_pkey_type(md);
+    if ((type != pkey_type) && (pkey_type != 0)) {
+        ret = OBJ_NAME_add(OBJ_nid2sn(pkey_type), OBJ_NAME_ALIAS | OBJ_NAME_TYPE_MD_METH, sn);
+        if (!ret) {
+            return (0);
+        }
+        ret = OBJ_NAME_add(OBJ_nid2ln(pkey_type), OBJ_NAME_ALIAS | OBJ_NAME_TYPE_MD_METH, sn);
+    }
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_get_cipherbyname
 EVP_CIPHER *EVP_OBJ_get_cipherbyname(name)
-char *name; {
+char *name;
+{
     EVP_CIPHER *ret;
 
-    ret=(EVP_CIPHER *)OBJ_NAME_get(name,OBJ_NAME_TYPE_CIPHER_METH);
-    return(ret);
-    }
+    ret = (EVP_CIPHER *)OBJ_NAME_get(name, OBJ_NAME_TYPE_CIPHER_METH);
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_get_digestbyname
 EVP_MD *EVP_OBJ_get_digestbyname(name)
-char *name; {
+char *name;
+{
     EVP_MD *ret;
 
-    ret=(EVP_MD *)OBJ_NAME_get(name,OBJ_NAME_TYPE_MD_METH);
-    return(ret);
-    }
+    ret = (EVP_MD *)OBJ_NAME_get(name, OBJ_NAME_TYPE_MD_METH);
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_cleanup
 void EVP_OBJ_cleanup() {
     OBJ_NAME_cleanup(OBJ_NAME_TYPE_CIPHER_METH);
     OBJ_NAME_cleanup(OBJ_NAME_TYPE_MD_METH);
     return;
-    }
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_cipher_alias
-int EVP_OBJ_add_cipher_alias(to,from)
+int EVP_OBJ_add_cipher_alias(to, from)
 char *to;
-char *from; {
+char *from;
+{
     int ret;
 
-    ret=OBJ_NAME_add(from,OBJ_NAME_ALIAS|OBJ_NAME_TYPE_CIPHER_METH,to);
-    return(ret);
-    }
+    ret = OBJ_NAME_add(from, OBJ_NAME_ALIAS | OBJ_NAME_TYPE_CIPHER_METH, to);
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_digest_alias
-int EVP_OBJ_add_digest_alias(to,from)
+int EVP_OBJ_add_digest_alias(to, from)
 char *to;
-char *from; {
+char *from;
+{
     int ret;
 
-    ret=OBJ_NAME_add(from,OBJ_NAME_ALIAS|OBJ_NAME_TYPE_MD_METH,to);
-    return(ret);
-    }
+    ret = OBJ_NAME_add(from, OBJ_NAME_ALIAS | OBJ_NAME_TYPE_MD_METH, to);
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_delete_cipher_alias
 int EVP_OBJ_delete_cipher_alias(name)
-char *name; {
+char *name;
+{
     int ret;
 
-    ret=OBJ_NAME_remove(name,OBJ_NAME_ALIAS|OBJ_NAME_TYPE_CIPHER_METH);
-    return(ret);
-    }
+    ret = OBJ_NAME_remove(name, OBJ_NAME_ALIAS | OBJ_NAME_TYPE_CIPHER_METH);
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_delete_digest_alias
 int EVP_OBJ_delete_digest_alias(name)
-char *name; {
+char *name;
+{
     int ret;
 
-    ret=OBJ_NAME_remove(name,OBJ_NAME_ALIAS|OBJ_NAME_TYPE_MD_METH);
-    return(ret);
-    }
+    ret = OBJ_NAME_remove(name, OBJ_NAME_ALIAS | OBJ_NAME_TYPE_MD_METH);
+    return (ret);
+}

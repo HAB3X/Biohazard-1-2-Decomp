@@ -24,6 +24,12 @@ extern char lit_347_0036CE08[];
 extern char lit_456_0036CE10[];
 
 void InetSramInitialize();
+f32 func_001CC130(void);
+void CnInetNetworkInitialize_online(void);
+extern s8 InetGame[];
+extern u8 ConnWork[];
+void func_001C8850(s32 sock, s32 me, s32 num);
+void func_001C8840(void);
 
 void DeviceSelectInitialize();
 
@@ -73,3 +79,28 @@ void CngNetMcsP2PInit(CNGP2P *p) {
     p->ip[0] = 0;
     p->x17C = 0;
 }
+
+/* Joins the session the server set up: the members in order, ourselves, and the mcs session on its socket. */
+// src: mh1-xbox CngSessionStart_online
+/* likely: CngSessionStart_online (high; mh1-xbox's code) */
+#ifdef NON_MATCHING /* 11 differ: the host flag compiles to a compare here, to movn in the original; registers in the member loop */
+void CngSessionStart_online(CNGP2P *p) {
+    int i;
+
+    p->t0 = func_001CC130();
+    p->t1 = func_001CC130();
+    p->t2 = func_001CC130();
+    CnInetNetworkInitialize_online();
+    p->count = InetGame[0];
+    p->id = InetGame[1];
+    for (i = 0; i < ((char *)InetGame)[0]; i++) {
+        p->ids[i] = i;
+    }
+    p->host = (InetGame[1] != 0) ? 0 : 1;
+    p->t0 = func_001CC130();
+    p->t1 = 0;
+    func_001C8850(*(s32 *)(ConnWork + 4), InetGame[1], InetGame[0]);
+    func_001C8840();
+    p->state = 3;
+}
+#endif

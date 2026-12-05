@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_verify.c). */
+
 /* crypto/evp/p_verify.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,6 +58,12 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
+#include <stdio.h>
+#include "openbn/sslc-2.1.0/crypto/cryptlib.h"
+#include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
+#include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
+#include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
+
 /* RCOM/SSL-C: tmp_ctx is allocated as in EVP_SignFinal
  * (EVP_MD_CTX_new/_copy/_free instead of the stock MS_STATIC EVP_MD_CTX
  * copied with memcpy). The required_pkey_type loop stays before the
@@ -67,20 +74,15 @@
  *
  * m is EVP_MAX_MD_SIZE (32 in the fork), as in
  * EVP_SignFinal (m_len at offset 80). */
-
-#include <stdio.h>
-#include "openbn/sslc-2.1.0/crypto/cryptlib.h"
-#include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
-#include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
-#include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
-
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_verify.c EVP_VerifyFinal
 #line 76
-int EVP_VerifyFinal(ctx,sigbuf,siglen,pkey)
+
+int EVP_VerifyFinal(ctx, sigbuf, siglen, pkey)
 EVP_MD_CTX *ctx;
 unsigned char *sigbuf;
 unsigned int siglen;
-EVP_PKEY *pkey; {
+EVP_PKEY *pkey;
+{
     unsigned char m[EVP_MAX_MD_SIZE];
     unsigned int m_len;
     int i;
@@ -88,39 +90,37 @@ EVP_PKEY *pkey; {
     int type;
     EVP_MD_CTX *tmp_ctx;
 
-    ret=0;
-    tmp_ctx=NULL;
-    for (i=0; i<4; i++)
-        {
-        type=ctx->digest->required_pkey_type[i];
-        if (type == 0)
+    ret = 0;
+    tmp_ctx = NULL;
+    for (i = 0; i < 4; i++) {
+        type = ctx->digest->required_pkey_type[i];
+        if (type == 0) {
             break;
-        if (pkey->type == type)
-            {
-            ret=1;
+        }
+        if (pkey->type == type) {
+            ret = 1;
             break;
-            }
         }
-    if (!ret)
-        {
-#line 36 /* the line number is part of the binary */
-        EVPerr(EVP_F_EVP_VERIFYFINAL,EVP_R_WRONG_PUBLIC_KEY_TYPE);
-        goto err;
-        }
-    tmp_ctx=EVP_MD_CTX_new();
-    if (tmp_ctx == NULL || !EVP_MD_CTX_copy(tmp_ctx,ctx))
-        goto err;
-    EVP_DigestFinal(tmp_ctx,m,&m_len);
-    if (ctx->digest->verify == NULL)
-        {
-        EVPerr(EVP_F_EVP_VERIFYFINAL,EVP_R_NO_VERIFY_FUNCTION_CONFIGURED);
-        goto err;
-        }
-    EVP_MD_CTX_free(tmp_ctx);
-    return(ctx->digest->verify(ctx->digest->type,m,m_len,
-        sigbuf,siglen,pkey->pkey.ptr));
-err:
-    if (tmp_ctx != NULL)
-        EVP_MD_CTX_free(tmp_ctx);
-    return(-1);
     }
+    if (!ret) {
+#line 36 /* the line number is part of the binary */
+        EVPerr(EVP_F_EVP_VERIFYFINAL, EVP_R_WRONG_PUBLIC_KEY_TYPE);
+        goto err;
+    }
+    tmp_ctx = EVP_MD_CTX_new();
+    if (tmp_ctx == NULL || !EVP_MD_CTX_copy(tmp_ctx, ctx)) {
+        goto err;
+    }
+    EVP_DigestFinal(tmp_ctx, m, &m_len);
+    if (ctx->digest->verify == NULL) {
+        EVPerr(EVP_F_EVP_VERIFYFINAL, EVP_R_NO_VERIFY_FUNCTION_CONFIGURED);
+        goto err;
+    }
+    EVP_MD_CTX_free(tmp_ctx);
+    return (ctx->digest->verify(ctx->digest->type, m, m_len, sigbuf, siglen, pkey->pkey.ptr));
+err:
+    if (tmp_ctx != NULL) {
+        EVP_MD_CTX_free(tmp_ctx);
+    }
+    return (-1);
+}

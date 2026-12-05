@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BB6378 lh_retrieve
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_OBJECT_retrieve_by_subject; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_OBJECT_retrive_by_subject).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -59,11 +59,11 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include "pes6/https/certificate_store.h"
 
-extern char *func_00BB6378(LHASH *table, char *key);
+extern char *lh_retrieve(LHASH *table, char *key);
 
+/* @bug: only a certificate lookup fills in the key; for any other type lh_retrieve compares an unset one. */
 // src: PES6 src/overlays/https/func_00BDD748.c func_00BDD748
 X509_OBJECT *X509_OBJECT_retrieve_by_subject(LHASH *table, int type, X509_NAME *name) {
     X509_OBJECT key;
@@ -75,5 +75,5 @@ X509_OBJECT *X509_OBJECT_retrieve_by_subject(LHASH *table, int type, X509_NAME *
         certificate.cert_info = &info;
         info.subject = name;
     }
-    return (X509_OBJECT *)func_00BB6378(table, (char *)&key);
+    return (X509_OBJECT *)lh_retrieve(table, (char *)&key);
 }

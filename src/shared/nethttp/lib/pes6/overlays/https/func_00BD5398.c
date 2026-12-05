@@ -1,22 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00B9DD38 d2i_ASN1_INTEGER
-#define func_00B9F3D0 asn1_Finish
-#define func_00B9F450 asn1_GetSequence
-#define func_00B9F690 ASN1_STRING_free
-#define func_00BA3E08 BN_mod
-#define func_00BA3E40 BN_mod_inverse
-#define func_00BA4338 BN_free
-#define func_00BA4480 BN_init
-#define func_00BA44D8 BN_CTX_new
-#define func_00BA4558 BN_CTX_free
-#define func_00BA4890 BN_bin2bn
-#define func_00BA4A70 BN_ucmp
-#define func_00BA5600 BN_MONT_CTX_new
-#define func_00BA7608 BN_mod_exp2_mont
-#define func_00BA8BA8 BN_mod_mul
-#define func_00BA8C68 BN_MONT_CTX_set_word
-#define func_00BB3380 ERR_put_error
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: dsa_verify_cb; code derived from SSLeay / OpenSSL. */
+
 /* PAL DSA_verify, adapted from SSLeay 0.9.1b, crypto/dsa/dsa_vrf.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -74,7 +58,7 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/err.h"
 #include "pes6/https/bignum.h"
 #include "pes6/https/montgomery_state.h"
 
@@ -86,28 +70,42 @@ typedef struct {
     int line;
 } ASN1_CTX;
 
-extern BN_CTX *func_00BA44D8(void);
-extern void func_00BA4558(BN_CTX *ctx);
-extern void func_00BA4480(BIGNUM *number);
-extern void func_00BA4338(BIGNUM *number);
-extern BIGNUM *func_00BA4890(const unsigned char *bytes, int length, BIGNUM *out);
-extern BIGNUM *func_00BA3E40(BIGNUM *out, const BIGNUM *a, const BIGNUM *n, BN_CTX *ctx);
-extern int func_00BA8BA8(BIGNUM *out, const BIGNUM *a, const BIGNUM *b, const BIGNUM *n, BN_CTX *ctx);
-extern int func_00BA7608(BIGNUM *out, const BIGNUM *a, const BIGNUM *p, const BIGNUM *b,
-                         const BIGNUM *q, const BIGNUM *m, BN_CTX *ctx, BN_MONT_CTX *mont);
-extern int func_00BA3E08(BIGNUM *out, const BIGNUM *a, const BIGNUM *n, BN_CTX *ctx);
-extern int func_00BA4A70(const BIGNUM *a, const BIGNUM *b);
-extern BN_MONT_CTX *func_00BA5600(void);
-extern int func_00BA8C68(BN_MONT_CTX *mont, const BIGNUM *p, BN_CTX *ctx);
-extern int func_00B9F450(ASN1_CTX *c, long *length);
-extern int func_00B9F3D0(ASN1_CTX *c);
-extern ASN1_STRING *func_00B9DD38(ASN1_STRING **out, unsigned char **in, long length);
-extern void func_00B9F690(ASN1_STRING *value);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
+extern BN_CTX *BN_CTX_new(void);
+
+extern void BN_CTX_free(BN_CTX *ctx);
+
+extern void BN_init(BIGNUM *number);
+
+extern void BN_free(BIGNUM *number);
+
+extern BIGNUM *BN_bin2bn(const unsigned char *bytes, int length, BIGNUM *out);
+
+extern BIGNUM *BN_mod_inverse(BIGNUM *out, const BIGNUM *a, const BIGNUM *n, BN_CTX *ctx);
+
+extern int BN_mod_mul(BIGNUM *out, const BIGNUM *a, const BIGNUM *b, const BIGNUM *n, BN_CTX *ctx);
+
+extern int BN_mod_exp2_mont(BIGNUM *out, const BIGNUM *a, const BIGNUM *p, const BIGNUM *b, const BIGNUM *q,
+                            const BIGNUM *m, BN_CTX *ctx, BN_MONT_CTX *mont);
+
+extern int BN_mod(BIGNUM *out, const BIGNUM *a, const BIGNUM *n, BN_CTX *ctx);
+
+extern int BN_ucmp(const BIGNUM *a, const BIGNUM *b);
+
+extern BN_MONT_CTX *BN_MONT_CTX_new(void);
+
+extern int BN_MONT_CTX_set_word(BN_MONT_CTX *mont, const BIGNUM *p, BN_CTX *ctx);
+
+extern int asn1_GetSequence(ASN1_CTX *c, long *length);
+
+extern int asn1_Finish(ASN1_CTX *c);
+
+extern ASN1_STRING *d2i_ASN1_INTEGER(ASN1_STRING **out, unsigned char **in, long length);
+
+extern void ASN1_STRING_free(ASN1_STRING *value);
 
 // src: PES6 src/overlays/https/func_00BD5398.c func_00BD5398
-int dsa_verify_cb(int type, const unsigned char *digest, unsigned int digestLength,
-                  const unsigned char *signature, unsigned int signatureLength, void *opaqueKey) {
+int dsa_verify_cb(int type, const unsigned char *digest, unsigned int digestLength, const unsigned char *signature,
+                  unsigned int signatureLength, void *opaqueKey) {
     DSA *key = opaqueKey;
     long length = (int)signatureLength;
     ASN1_CTX c;
@@ -118,72 +116,85 @@ int dsa_verify_cb(int type, const unsigned char *digest, unsigned int digestLeng
     int result = 0;
 
     (void)type;
-    ctx = func_00BA44D8();
-    if (!ctx)
+    ctx = BN_CTX_new();
+    if (!ctx) {
         goto asnError;
-    func_00BA4480(&u1);
-    func_00BA4480(&u2);
-    func_00BA4480(&r);
-    func_00BA4480(&v);
+    }
+    BN_init(&u1);
+    BN_init(&u2);
+    BN_init(&r);
+    BN_init(&v);
 
     c.p = (unsigned char *)signature;
     c.max = length ? c.p + length : 0;
-    if (!func_00B9F450(&c, &length)) {
+    if (!asn1_GetSequence(&c, &length)) {
         c.line = 57;
         goto asnError;
     }
     c.q = c.p;
-    if (!func_00B9DD38(&integer, &c.p, c.slen)) {
+    if (!d2i_ASN1_INTEGER(&integer, &c.p, c.slen)) {
         c.line = 58;
         goto asnError;
     }
     c.slen -= c.p - c.q;
-    if (!func_00BA4890(integer->data, integer->length, &r))
+    if (!BN_bin2bn(integer->data, integer->length, &r)) {
         goto bnError;
+    }
     c.q = c.p;
-    if (!func_00B9DD38(&integer, &c.p, c.slen)) {
+    if (!d2i_ASN1_INTEGER(&integer, &c.p, c.slen)) {
         c.line = 61;
         goto asnError;
     }
     c.slen -= c.p - c.q;
-    if (!func_00BA4890(integer->data, integer->length, &u1))
+    if (!BN_bin2bn(integer->data, integer->length, &u1)) {
         goto bnError;
-    if (!func_00B9F3D0(&c))
+    }
+    if (!asn1_Finish(&c)) {
         goto asnError;
+    }
     if (!key->method_mont_p && (key->flags & 1)) {
-        key->method_mont_p = (char *)func_00BA5600();
-        if (key->method_mont_p && !func_00BA8C68((BN_MONT_CTX *)key->method_mont_p, key->p, ctx))
+        key->method_mont_p = (char *)BN_MONT_CTX_new();
+        if (key->method_mont_p && !BN_MONT_CTX_set_word((BN_MONT_CTX *)key->method_mont_p, key->p, ctx)) {
             goto asnError;
+        }
     }
     mont = (BN_MONT_CTX *)key->method_mont_p;
-    if (!func_00BA3E40(&u2, &u1, key->q, ctx))
+    if (!BN_mod_inverse(&u2, &u1, key->q, ctx)) {
         goto bnError;
-    if (!func_00BA4890(digest, digestLength, &u1))
+    }
+    if (!BN_bin2bn(digest, digestLength, &u1)) {
         goto bnError;
-    if (!func_00BA8BA8(&u1, &u1, &u2, key->q, ctx))
+    }
+    if (!BN_mod_mul(&u1, &u1, &u2, key->q, ctx)) {
         goto bnError;
-    if (!func_00BA8BA8(&u2, &r, &u2, key->q, ctx))
+    }
+    if (!BN_mod_mul(&u2, &r, &u2, key->q, ctx)) {
         goto bnError;
-    if (!func_00BA7608(&v, key->g, &u1, key->pub_key, &u2, key->p, ctx, mont))
+    }
+    if (!BN_mod_exp2_mont(&v, key->g, &u1, key->pub_key, &u2, key->p, ctx, mont)) {
         goto bnError;
-    if (!func_00BA3E08(&u1, &v, key->q, ctx))
+    }
+    if (!BN_mod(&u1, &v, key->q, ctx)) {
         goto bnError;
-    result = func_00BA4A70(&u1, &r) == 0;
+    }
+    result = BN_ucmp(&u1, &r) == 0;
     goto done;
 
 asnError:
-    func_00BB3380(10, 108, c.error, 0, 0);
+    ERR_put_error(10, 108, c.error, 0, 0);
     goto done;
 bnError:
-    func_00BB3380(10, 108, 0x803, 0, 0);
+    ERR_put_error(10, 108, 0x803, 0, 0);
 done:
-    if (integer)
-        func_00B9F690(integer);
-    func_00BA4338(&r);
-    func_00BA4338(&u1);
-    func_00BA4338(&u2);
-    func_00BA4338(&v);
-    if (ctx)
-        func_00BA4558(ctx);
+    if (integer) {
+        ASN1_STRING_free(integer);
+    }
+    BN_free(&r);
+    BN_free(&u1);
+    BN_free(&u2);
+    BN_free(&v);
+    if (ctx) {
+        BN_CTX_free(ctx);
+    }
     return result;
 }

@@ -1,16 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rsa_pk1_type2.c). */
+
+#include "openbn/rcom-1.1.0/r_rand.h"
+
 /*
  * rsa_padding_add_pkcs1_type_2 and rsa_padding_check_pkcs1_type_2.
  */
 /* PKCS #1 block type 2 (00 02, nonzero random bytes, 00, message), for encryption. A random byte
  * that comes out 0 is drawn again. */
-
-#include "openbn/rcom-1.1.0/r_rand.h"
-
 // src: OPENBN ref/rcom-1.1.0/rsa_pk1_type2.c rsa_padding_add_pkcs1_type_2
-int rsa_padding_add_pkcs1_type_2(void *rng, unsigned char *to, int tlen, unsigned char *from, int flen,
-                                 int flags) {
+int rsa_padding_add_pkcs1_type_2(void *rng, unsigned char *to, int tlen, unsigned char *from, int flen, int flags) {
     unsigned char *p;
     int padlen;
     int i;
@@ -46,8 +45,7 @@ int rsa_padding_add_pkcs1_type_2(void *rng, unsigned char *to, int tlen, unsigne
 /* Checks a block of type 2: the separator 0 must come after at least 8 padding bytes and before
  * the end. */
 // src: OPENBN ref/rcom-1.1.0/rsa_pk1_type2.c rsa_padding_check_pkcs1_type_2
-int rsa_padding_check_pkcs1_type_2(unsigned char *to, int *outlen, unsigned char *from, int flen, int num,
-                                   int flags) {
+int rsa_padding_check_pkcs1_type_2(unsigned char *to, int *outlen, unsigned char *from, int flen, int num, int flags) {
     unsigned char *p;
     unsigned char *end;
     int i;

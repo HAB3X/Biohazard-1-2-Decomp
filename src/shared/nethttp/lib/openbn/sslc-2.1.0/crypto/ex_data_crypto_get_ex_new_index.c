@@ -57,7 +57,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: frees a CRYPTO_EX_DATA_FUNCS. */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -70,79 +69,76 @@
 
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_get_ex_new_index
 #line 76
-int CRYPTO_get_ex_new_index(idx,skp,argl,argp,new_func,dup_func,free_func)
+int CRYPTO_get_ex_new_index(idx, skp, argl, argp, new_func, dup_func, free_func)
 int idx;
 STACK **skp;
 long argl;
 char *argp;
 int (*new_func)();
 int (*dup_func)();
-void (*free_func)(); {
-    int ret= -1;
+void (*free_func)();
+{
+    int ret = -1;
     CRYPTO_EX_DATA_FUNCS *a;
 
-    if (*skp == NULL)
-        *skp=sk_new_null();
-    if (*skp == NULL)
-        {
-        CRYPTOerr(CRYPTO_F_CRYPTO_GET_EX_NEW_INDEX,ERR_R_MALLOC_FAILURE);
+    if (*skp == NULL) {
+        *skp = sk_new_null();
+    }
+    if (*skp == NULL) {
+        CRYPTOerr(CRYPTO_F_CRYPTO_GET_EX_NEW_INDEX, ERR_R_MALLOC_FAILURE);
         goto end;
-        }
-    a=(CRYPTO_EX_DATA_FUNCS *)Malloc(sizeof(CRYPTO_EX_DATA_FUNCS));
-    if (a == NULL)
-        {
-        CRYPTOerr(CRYPTO_F_CRYPTO_GET_EX_NEW_INDEX,ERR_R_MALLOC_FAILURE);
+    }
+    a = (CRYPTO_EX_DATA_FUNCS *)Malloc(sizeof(CRYPTO_EX_DATA_FUNCS));
+    if (a == NULL) {
+        CRYPTOerr(CRYPTO_F_CRYPTO_GET_EX_NEW_INDEX, ERR_R_MALLOC_FAILURE);
         goto end;
-        }
-    a->argl=argl;
-    a->argp=argp;
-    a->new_func=new_func;
-    a->dup_func=dup_func;
-    a->free_func=free_func;
-    while (sk_num(*skp) <= idx)
-        {
-        if (!sk_push(*skp,NULL))
-            {
-            CRYPTOerr(CRYPTO_F_CRYPTO_GET_EX_NEW_INDEX,ERR_R_MALLOC_FAILURE);
+    }
+    a->argl = argl;
+    a->argp = argp;
+    a->new_func = new_func;
+    a->dup_func = dup_func;
+    a->free_func = free_func;
+    while (sk_num(*skp) <= idx) {
+        if (!sk_push(*skp, NULL)) {
+            CRYPTOerr(CRYPTO_F_CRYPTO_GET_EX_NEW_INDEX, ERR_R_MALLOC_FAILURE);
             Free(a);
             goto end;
-            }
         }
-    sk_value(*skp,idx)=(char *)a;
-    ret=idx;
-end:
-    return(ret);
     }
+    sk_value(*skp, idx) = (char *)a;
+    ret = idx;
+end:
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_set_ex_data
 #line 121
-int CRYPTO_set_ex_data(ad,idx,val)
+int CRYPTO_set_ex_data(ad, idx, val)
 CRYPTO_EX_DATA *ad;
 int idx;
-char *val; {
+char *val;
+{
     int i;
 
-    if (ad->sk == NULL)
-        {
-        if ((ad->sk=sk_new_null()) == NULL)
-            {
-            CRYPTOerr(CRYPTO_F_CRYPTO_SET_EX_DATA,ERR_R_MALLOC_FAILURE);
-            return(0);
-            }
+    if (ad->sk == NULL) {
+        if ((ad->sk = sk_new_null()) == NULL) {
+            CRYPTOerr(CRYPTO_F_CRYPTO_SET_EX_DATA, ERR_R_MALLOC_FAILURE);
+            return (0);
         }
-    i=sk_num(ad->sk);
-    /* SSL-C: a defensive clamp */
-    if (idx < 0) idx=0;
-
-    while (i <= idx)
-        {
-        if (!sk_push(ad->sk,NULL))
-            {
-            CRYPTOerr(CRYPTO_F_CRYPTO_SET_EX_DATA,ERR_R_MALLOC_FAILURE);
-            return(0);
-            }
-        i++;
-        }
-    sk_value(ad->sk,idx)=val;
-    return(1);
     }
+    i = sk_num(ad->sk);
+    /* SSL-C: a defensive clamp */
+    if (idx < 0) {
+        idx = 0;
+    }
+
+    while (i <= idx) {
+        if (!sk_push(ad->sk, NULL)) {
+            CRYPTOerr(CRYPTO_F_CRYPTO_SET_EX_DATA, ERR_R_MALLOC_FAILURE);
+            return (0);
+        }
+        i++;
+    }
+    sk_value(ad->sk, idx) = val;
+    return (1);
+}

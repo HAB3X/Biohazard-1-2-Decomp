@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BB4690 EVP_CIPHER_CTX_key_length
-#define func_00BB46B8 EVP_CIPHER_CTX_ex_long
-#define func_00BC5C58 RC2_set_key
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: rc2_cbc_init_key; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL_0_9_2b, crypto/evp/e_cbc_r2.c (rc2_cbc_init_key). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,25 +58,30 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include "pes6/https/evp_cipher_state.h"
-extern s32 func_00BB4690(CipherState *ctx);
-extern s64 func_00BB46B8(CipherState *ctx);
+
+extern s32 EVP_CIPHER_CTX_key_length(CipherState *ctx);
+
+extern s64 EVP_CIPHER_CTX_ex_long(CipherState *ctx);
+
 extern void *memcpy(void *dest, const void *src, u32 length);
-extern void func_00BC5C58(u16 *schedule, s32 keyLength, const u8 *key, s32 effectiveBits);
+
+extern void RC2_set_key(u16 *schedule, s32 keyLength, const u8 *key, s32 effectiveBits);
 
 // src: PES6 src/overlays/https/func_00BB28A8.c func_00BB28A8
 void rc2_cbc_init_key(CipherState *ctx, const u8 *key, const u8 *iv, s32 encrypt) {
     u16 *schedule = ctx->algorithmData;
     s64 bits;
 
-    if (iv)
+    if (iv) {
         memcpy(ctx->originalIv, iv, 8);
+    }
     memcpy(ctx->iv, ctx->originalIv, 8);
     if (key) {
-        bits = func_00BB46B8(ctx);
-        if (!bits)
-            bits = func_00BB4690(ctx) * 8;
-        func_00BC5C58(schedule, func_00BB4690(ctx), key, bits);
+        bits = EVP_CIPHER_CTX_ex_long(ctx);
+        if (!bits) {
+            bits = EVP_CIPHER_CTX_key_length(ctx) * 8;
+        }
+        RC2_set_key(schedule, EVP_CIPHER_CTX_key_length(ctx), key, bits);
     }
 }

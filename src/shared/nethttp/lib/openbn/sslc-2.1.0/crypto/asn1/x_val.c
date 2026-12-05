@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_val.c). */
+
 /* crypto/asn1/x_val.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,20 +58,21 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* ASN1err(ASN1_F_X509_VAL_NEW,ERR_R_MALLOC_FAILURE);
- * ASN1err(ASN1_F_X509_VAL_FREE,ERR_R_MALLOC_FAILURE);
- * ASN1err(ASN1_F_D2I_X509_VAL,ERR_R_MALLOC_FAILURE);
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/asn1/asn1_mac.h"
 
+/* ASN1err(ASN1_F_X509_VAL_NEW,ERR_R_MALLOC_FAILURE);
+ * ASN1err(ASN1_F_X509_VAL_FREE,ERR_R_MALLOC_FAILURE);
+ * ASN1err(ASN1_F_D2I_X509_VAL,ERR_R_MALLOC_FAILURE);
+ */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_val.c X509_VAL_free
-void X509_VAL_free(a)
-X509_VAL *a; {
-    if (a == NULL) return;
+void X509_VAL_free(a) X509_VAL *a;
+{
+    if (a == NULL) {
+        return;
+    }
     ASN1_UTCTIME_free(a->notBefore);
     ASN1_UTCTIME_free(a->notAfter);
     Free((char *)a);
-    }
+}

@@ -2,16 +2,25 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp), the PS2 side of its I/O: a thread per connection does the socket
    calls while the caller waits on a semaphore, with a kernel alarm for the timeout. open-bn's Linux build does
    this with threads and signals, so these are written from the original code. */
+
 #include "openbn/http/scehttp.h"
 
 int TerminateThread(int id);
+
 int DeleteThread(int id);
+
 void sceNetGlueShutdown(int sock, int how);
+
 void sceNetGlueThreadTerminate(int id);
+
 void sceNetGlueAbortResolver(int id);
+
 int sceHTTPLibAbortIO(struct sceHTTPClient *conn);
+
 int sceHTTPSClose(struct sceHTTPClient *conn);
+
 int sceHTTPLibCleanUpThreads(struct sceHTTPClient *conn);
+
 int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int stack, int prio);
 
 int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
@@ -37,6 +46,7 @@ int sceHTTPAbort(struct sceHTTPClient *conn) {
     return 0;
 }
 
+/* @bug: with a null conn, the error is stored through it. */
 int sceHTTPClose(struct sceHTTPClient *conn) {
     if (conn == 0) {
         HTTP_SET_ERROR(conn, -1004);

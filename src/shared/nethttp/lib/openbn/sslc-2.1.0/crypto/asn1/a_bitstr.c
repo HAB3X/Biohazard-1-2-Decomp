@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_bitstr.c). */
+
 /* crypto/asn1/a_bitstr.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,119 +58,131 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* ASN1err(ASN1_F_ASN1_STRING_NEW,ASN1_R_STRING_TOO_SHORT);
- * ASN1err(ASN1_F_D2I_ASN1_BIT_STRING,ASN1_R_EXPECTING_A_BIT_STRING);
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/asn1/asn1.h"
 
+/* ASN1err(ASN1_F_ASN1_STRING_NEW,ASN1_R_STRING_TOO_SHORT);
+ * ASN1err(ASN1_F_D2I_ASN1_BIT_STRING,ASN1_R_EXPECTING_A_BIT_STRING);
+ */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_bitstr.c i2d_ASN1_BIT_STRING
-int i2d_ASN1_BIT_STRING(a,pp)
+int i2d_ASN1_BIT_STRING(a, pp)
 ASN1_BIT_STRING *a;
-unsigned char **pp; {
-    int ret,r,j,len;
-    unsigned char *p,*d;
+unsigned char **pp;
+{
+    int ret, r, j, len;
+    unsigned char *p, *d;
 
-    if (a == NULL) return(0);
-
-    len=a->length;
-    if (len > 0)
-        {
-        if (a->flags & ASN1_STRING_FLAG_BITS_LEFT)
-            j=(int)a->flags&0x07;
-        else
-            j=0;
-        }
-    else
-        j=0;
-
-    ret=1+len;
-    r=ASN1_object_size(0,ret,V_ASN1_BIT_STRING);
-    if (pp == NULL) return(r);
-    p= *pp;
-
-    ASN1_put_object(&p,0,ret,V_ASN1_BIT_STRING,V_ASN1_UNIVERSAL);
-    *(p++)=(unsigned char)j;
-    d=a->data;
-    memcpy(p,d,len);
-    p+=len;
-    if (len > 0) p[-1]&=(0xff<<j);
-    *pp=p;
-    return(r);
+    if (a == NULL) {
+        return (0);
     }
+
+    len = a->length;
+    if (len > 0) {
+        if (a->flags & ASN1_STRING_FLAG_BITS_LEFT) {
+            j = (int)a->flags & 0x07;
+        } else {
+            j = 0;
+        }
+    } else {
+        j = 0;
+    }
+
+    ret = 1 + len;
+    r = ASN1_object_size(0, ret, V_ASN1_BIT_STRING);
+    if (pp == NULL) {
+        return (r);
+    }
+    p = *pp;
+
+    ASN1_put_object(&p, 0, ret, V_ASN1_BIT_STRING, V_ASN1_UNIVERSAL);
+    *(p++) = (unsigned char)j;
+    d = a->data;
+    memcpy(p, d, len);
+    p += len;
+    if (len > 0) {
+        p[-1] &= (0xff << j);
+    }
+    *pp = p;
+    return (r);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_bitstr.c d2i_ASN1_BIT_STRING
 #line 102
+
 ASN1_BIT_STRING *d2i_ASN1_BIT_STRING(a, pp, length)
 ASN1_BIT_STRING **a;
 unsigned char **pp;
 long length;
 {
-    ASN1_BIT_STRING *ret=NULL;
-    unsigned char *p,*s;
+    ASN1_BIT_STRING *ret = NULL;
+    unsigned char *p, *s;
     long len;
-    int inf,tag,xclass;
+    int inf, tag, xclass;
     int i;
 
-    if ((a == NULL) || ((*a) == NULL))
-        {
-        if ((ret=ASN1_BIT_STRING_new()) == NULL) return(NULL);
+    if ((a == NULL) || ((*a) == NULL)) {
+        if ((ret = ASN1_BIT_STRING_new()) == NULL) {
+            return (NULL);
         }
-    else
-        ret=(*a);
+    } else {
+        ret = (*a);
+    }
 
-    p= *pp;
-    inf=ASN1_get_object(&p,&len,&tag,&xclass,length);
-    if (inf & 0x80)
-        {
-        i=ASN1_R_BAD_OBJECT_HEADER;
+    p = *pp;
+    inf = ASN1_get_object(&p, &len, &tag, &xclass, length);
+    if (inf & 0x80) {
+        i = ASN1_R_BAD_OBJECT_HEADER;
         goto err;
-        }
+    }
     /* match: the library also rejects a content longer than what is left */
-    if (len > length-(p- *pp))
-        {
-        i=ASN1_R_BAD_OBJECT_HEADER;
+    if (len > length - (p - *pp)) {
+        i = ASN1_R_BAD_OBJECT_HEADER;
         goto err;
-        }
+    }
 
-    if (tag != V_ASN1_BIT_STRING)
-        {
-        i=ASN1_R_EXPECTING_A_BIT_STRING;
+    if (tag != V_ASN1_BIT_STRING) {
+        i = ASN1_R_EXPECTING_A_BIT_STRING;
         goto err;
-        }
-    if (len < 1) { i=ASN1_R_STRING_TOO_SHORT; goto err; }
+    }
+    if (len < 1) {
+        i = ASN1_R_STRING_TOO_SHORT;
+        goto err;
+    }
 
-    i= *(p++);
-    ret->flags&= ~(ASN1_STRING_FLAG_BITS_LEFT|0x07);
-    ret->flags|=(ASN1_STRING_FLAG_BITS_LEFT|(i&0x07));
+    i = *(p++);
+    ret->flags &= ~(ASN1_STRING_FLAG_BITS_LEFT | 0x07);
+    ret->flags |= (ASN1_STRING_FLAG_BITS_LEFT | (i & 0x07));
     if (len-- > 1) /* using one because of the bits left byte */
-        {
-        s=(unsigned char *)Malloc((int)len);
-        if (s == NULL)
-            {
-            i=ERR_R_MALLOC_FAILURE;
+    {
+        s = (unsigned char *)Malloc((int)len);
+        if (s == NULL) {
+            i = ERR_R_MALLOC_FAILURE;
             goto err;
-            }
-        memcpy(s,p,(int)len);
-        s[len-1]&=(0xff<<i);
-        p+=len;
         }
-    else
-        s=NULL;
+        memcpy(s, p, (int)len);
+        s[len - 1] &= (0xff << i);
+        p += len;
+    } else {
+        s = NULL;
+    }
 
-    ret->length=(int)len;
-    if (ret->data != NULL) Free((char *)ret->data);
-    ret->data=s;
-    ret->type=V_ASN1_BIT_STRING;
-    if (a != NULL) (*a)=ret;
-    *pp=p;
-    return(ret);
+    ret->length = (int)len;
+    if (ret->data != NULL) {
+        Free((char *)ret->data);
+    }
+    ret->data = s;
+    ret->type = V_ASN1_BIT_STRING;
+    if (a != NULL) {
+        (*a) = ret;
+    }
+    *pp = p;
+    return (ret);
 err:
 #line 147 /* the line number is part of the binary */
-    ASN1err(ASN1_F_D2I_ASN1_BIT_STRING,i);
-    if ((ret != NULL) && ((a == NULL) || (*a != ret)))
+    ASN1err(ASN1_F_D2I_ASN1_BIT_STRING, i);
+    if ((ret != NULL) && ((a == NULL) || (*a != ret))) {
         ASN1_BIT_STRING_free(ret);
-    return(NULL);
     }
+    return (NULL);
+}

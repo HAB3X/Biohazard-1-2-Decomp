@@ -13,8 +13,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* EVPerr(EVP_F_D2I_PKEY,EVP_R_UNSUPPORTED_CIPHER); */
-/* EVPerr(EVP_F_D2I_PKEY,EVP_R_IV_TOO_LARGE); */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
@@ -34,34 +32,40 @@ extern char D_0071D260[];
 /* match: the original's __FILE__ string stays in the game's data. */
 #undef __FILE__
 #define __FILE__ D_0071D260
+/* EVPerr(EVP_F_D2I_PKEY,EVP_R_UNSUPPORTED_CIPHER); */
+/* EVPerr(EVP_F_D2I_PKEY,EVP_R_IV_TOO_LARGE); */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_reference_inc
-void EVP_PKEY_reference_inc(pkey)
-EVP_PKEY *pkey; {
+void EVP_PKEY_reference_inc(pkey) EVP_PKEY *pkey;
+{
 #line 174 /* the line number is part of the binary */
-    CRYPTO_add(&pkey->references,1,CRYPTO_LOCK_EVP_PKEY);
-    }
+    CRYPTO_add(&pkey->references, 1, CRYPTO_LOCK_EVP_PKEY);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_key_type
 int EVP_PKEY_key_type(pkey)
-EVP_PKEY *pkey; {
-    return(EVP_PKEY_type(pkey->type));
-    }
+EVP_PKEY *pkey;
+{
+    return (EVP_PKEY_type(pkey->type));
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_get_num_primes
 int EVP_PKEY_get_num_primes(pkey)
-EVP_PKEY *pkey; {
+EVP_PKEY *pkey;
+{
     int num;
 
-    if (EVP_PKEY_type(pkey->type) != EVP_PKEY_RSA)
-        return(0);
-    RSA_get(pkey->pkey.rsa,1,NULL,&num);
-    return(num);
+    if (EVP_PKEY_type(pkey->type) != EVP_PKEY_RSA) {
+        return (0);
     }
+    RSA_get(pkey->pkey.rsa, 1, NULL, &num);
+    return (num);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_save_type
 int EVP_PKEY_save_type(pkey)
-EVP_PKEY *pkey; {
-    return(pkey->save_type);
-    }
+EVP_PKEY *pkey;
+{
+    return (pkey->save_type);
+}
 
 void EVP_PKEY_free_it();

@@ -1,24 +1,20 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA4338.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BA4338 BN_free
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_free.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA4338.c. */
 
+#include "nethttp/sslc/mem.h"
 #include "pes6/https/ssleay_091b_types.h"
 
-extern void func_00BC0A88(void *);
-
-
 // src: PES6 src/overlays/https/func_00BA4338.c func_00BA4338
-void func_00BA4338(BIGNUM *a) {
-    if (a == 0)
+void BN_free(BIGNUM *a) {
+    if (a == 0) {
         return;
-    if ((a->d != 0) && (!(a->flags & 0x02)))
-        func_00BC0A88((char *)a->d);
+    }
+    if ((a->d != 0) && (!(a->flags & 0x02))) {
+        R_free((char *)a->d);
+    }
     a->flags |= 0x8000;
-    if (a->flags & 0x01)
-        func_00BC0A88((char *)a);
+    if (a->flags & 0x01) {
+        R_free((char *)a);
+    }
 }

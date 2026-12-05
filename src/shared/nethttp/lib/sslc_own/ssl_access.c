@@ -49,8 +49,9 @@ typedef struct {
     int session_id_length;      /* 0x44 */
 } SSL_SESSION;
 
-extern char D_00719950[];       /* SSL-C's globals */
+extern char D_00719950[];
 
+/* SSL-C's globals */
 int ssl2_num_ciphers(void) {
     return 8;
 }

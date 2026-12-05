@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_lib_int_ctrl.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_lib_int_ctrl.c). BIO_int_ctrl, from crypto/bio/bio_lib.c of
+   SSLeay. */
+
 /* crypto/bio/bio_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,10 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * BIO_int_ctrl, from crypto/bio/bio_lib.c of SSLeay.
- */
-
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/crypto.h"
@@ -69,13 +67,14 @@
 #include "openbn/sslc-2.1.0/crypto/stack/stack.h"
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_lib_int_ctrl.c BIO_int_ctrl
-long BIO_int_ctrl(b,cmd,larg,iarg)
+long BIO_int_ctrl(b, cmd, larg, iarg)
 BIO *b;
 int cmd;
 long larg;
-int iarg; {
+int iarg;
+{
     int i;
 
-    i=iarg;
-    return(BIO_ctrl(b,cmd,larg,(char *)&i));
-    }
+    i = iarg;
+    return (BIO_ctrl(b, cmd, larg, (char *)&i));
+}

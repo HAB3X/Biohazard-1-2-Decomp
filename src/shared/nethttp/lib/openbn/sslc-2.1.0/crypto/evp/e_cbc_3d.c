@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_cbc_3d.c). */
-#define d_cbc_ede_cipher2 D_00716788
+
 /* crypto/evp/e_cbc_3d.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -59,92 +59,91 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define d_cbc_ede_cipher2 D_00716788
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
-
 #ifndef NOPROTO
-void des_cbc_ede_init_key(EVP_CIPHER_CTX *ctx, unsigned char *key,
-    unsigned char *iv,int enc);
-void des_cbc_ede3_init_key(EVP_CIPHER_CTX *ctx, unsigned char *key,
-    unsigned char *iv,int enc);
-void des_cbc_ede_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out,
-    unsigned char *in, unsigned int inl);
+
+void des_cbc_ede_init_key(EVP_CIPHER_CTX *ctx, unsigned char *key, unsigned char *iv, int enc);
+
+void des_cbc_ede3_init_key(EVP_CIPHER_CTX *ctx, unsigned char *key, unsigned char *iv, int enc);
+
+void des_cbc_ede_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out, unsigned char *in, unsigned int inl);
+
 #else
+
 void des_cbc_ede_init_key();
+
 void des_cbc_ede3_init_key();
+
 void des_cbc_ede_cipher();
+
 #endif
 
-typedef struct
-    {
+typedef struct {
     des_key_schedule ks1;
     des_key_schedule ks2;
     des_key_schedule ks3;
-    } DES_EDE_EX_KEY;
+} DES_EDE_EX_KEY;
 
 extern EVP_CIPHER d_cbc_ede_cipher2;
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c EVP_des_ede_cbc
 EVP_CIPHER *EVP_des_ede_cbc() {
-    return(&d_cbc_ede_cipher2);
-    }
+    return (&d_cbc_ede_cipher2);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede_init_key
-void des_cbc_ede_init_key(ctx,key,iv,enc)
-EVP_CIPHER_CTX *ctx;
+void des_cbc_ede_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
 unsigned char *iv;
-int enc; {
-    DES_EDE_EX_KEY *k=(DES_EDE_EX_KEY *)ctx->cipher_data;
+int enc;
+{
+    DES_EDE_EX_KEY *k = (DES_EDE_EX_KEY *)ctx->cipher_data;
 
-    if (iv != NULL)
-        memcpy(&(ctx->oiv[0]),iv,8);
-    memcpy(&(ctx->iv[0]),&(ctx->oiv[0]),8);
-
-    if (key != NULL)
-        {
-        des_set_key((des_cblock *)key,k->ks1);
-        des_set_key((des_cblock *)&(key[8]),k->ks2);
-        memcpy( (char *)k->ks3,
-            (char *)k->ks1,
-            sizeof(k->ks1));
-        }
+    if (iv != NULL) {
+        memcpy(&(ctx->oiv[0]), iv, 8);
     }
+    memcpy(&(ctx->iv[0]), &(ctx->oiv[0]), 8);
+
+    if (key != NULL) {
+        des_set_key((des_cblock *)key, k->ks1);
+        des_set_key((des_cblock *)&(key[8]), k->ks2);
+        memcpy((char *)k->ks3, (char *)k->ks1, sizeof(k->ks1));
+    }
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede3_init_key
-void des_cbc_ede3_init_key(ctx,key,iv,enc)
-EVP_CIPHER_CTX *ctx;
+void des_cbc_ede3_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
 unsigned char *iv;
-int enc; {
-    DES_EDE_EX_KEY *k=(DES_EDE_EX_KEY *)ctx->cipher_data;
+int enc;
+{
+    DES_EDE_EX_KEY *k = (DES_EDE_EX_KEY *)ctx->cipher_data;
 
-    if (iv != NULL)
-        memcpy(&(ctx->oiv[0]),iv,8);
-    memcpy(&(ctx->iv[0]),&(ctx->oiv[0]),8);
-
-    if (key != NULL)
-        {
-        des_set_key((des_cblock *)key,k->ks1);
-        des_set_key((des_cblock *)&(key[8]),k->ks2);
-        des_set_key((des_cblock *)&(key[16]),k->ks3);
-        }
+    if (iv != NULL) {
+        memcpy(&(ctx->oiv[0]), iv, 8);
     }
+    memcpy(&(ctx->iv[0]), &(ctx->oiv[0]), 8);
+
+    if (key != NULL) {
+        des_set_key((des_cblock *)key, k->ks1);
+        des_set_key((des_cblock *)&(key[8]), k->ks2);
+        des_set_key((des_cblock *)&(key[16]), k->ks3);
+    }
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede_cipher
-void des_cbc_ede_cipher(ctx,out,in,inl)
-EVP_CIPHER_CTX *ctx;
+void des_cbc_ede_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;
 unsigned char *in;
-unsigned int inl; {
-    DES_EDE_EX_KEY *k=(DES_EDE_EX_KEY *)ctx->cipher_data;
+unsigned int inl;
+{
+    DES_EDE_EX_KEY *k = (DES_EDE_EX_KEY *)ctx->cipher_data;
 
-    des_ede3_cbc_encrypt(
-        (des_cblock *)in,(des_cblock *)out,
-        (long)inl, k->ks1,
-        k->ks2,k->ks3,
-        (des_cblock *)&(ctx->iv[0]),
-        ctx->encrypt);
-    }
+    des_ede3_cbc_encrypt((des_cblock *)in, (des_cblock *)out, (long)inl, k->ks1, k->ks2, k->ks3,
+                         (des_cblock *)&(ctx->iv[0]), ctx->encrypt);
+}

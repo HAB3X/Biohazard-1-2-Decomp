@@ -1,14 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define D_00C405F0 D_00719AB0
-#define freeStoreObject cleanup
-#define func_00BB4FC0 CRYPTO_free_ex_data
-#define func_00BB6148 lh_free
-#define func_00BB63D0 lh_doall
-#define func_00BC0A88 R_free
-#define func_00BDA038 sk_free
-#define func_00BDD210 X509_LOOKUP_free
-#define func_00BDD268 X509_LOOKUP_shutdown
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_STORE_free; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_STORE_free).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,15 +60,21 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BDD210 X509_LOOKUP_free
+#define func_00BDD268 X509_LOOKUP_shutdown
 #include "pes6/https/certificate_store.h"
+#include "nethttp/sslc/mem.h"
 
-extern STACK *D_00C405F0;
-extern void func_00BDA038(STACK *stack);
-extern void func_00BB4FC0(STACK *methods, char *object, CRYPTO_EX_DATA *extra);
-extern void func_00BB6148(LHASH *table);
-extern void func_00BC0A88(void *block);
+extern STACK *D_00719AB0;
 
-void freeStoreObject(X509_OBJECT *object);
+extern void sk_free(STACK *stack);
+
+extern void CRYPTO_free_ex_data(STACK *methods, char *object, CRYPTO_EX_DATA *extra);
+
+extern void lh_free(LHASH *table);
+
+void cleanup(X509_OBJECT *object);
 
 // src: PES6 src/overlays/https/func_00BDD458.c func_00BDD498
 void X509_STORE_free(X509_STORE *store) {
@@ -90,9 +88,9 @@ void X509_STORE_free(X509_STORE *store) {
         func_00BDD268(lookup);
         func_00BDD210(lookup);
     }
-    func_00BDA038(methods);
-    func_00BB4FC0(D_00C405F0, (char *)store, &store->ex_data);
-    func_00BB63D0(store->certs, freeStoreObject);
-    func_00BB6148(store->certs);
-    func_00BC0A88(store);
+    sk_free(methods);
+    CRYPTO_free_ex_data(D_00719AB0, (char *)store, &store->ex_data);
+    lh_doall(store->certs, cleanup);
+    lh_free(store->certs);
+    R_free(store);
 }

@@ -1,31 +1,31 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDFD38.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00B9E938 ASN1_OBJECT_free
-#define func_00BB3380 ERR_put_error
-#define func_00BB89C8 OBJ_dup
-#define func_00BDFD38 X509_NAME_ENTRY_set_object
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_NAME_ENTRY_set_object.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDFD38.c. */
+
 #include "pes6/m2c.h"
 
-extern void func_00BB3380(s32, s32, s32, s32, s32);
+/* a name entry, as far as this reaches it */
+typedef struct {
+    /* 0x00 */ char unk_00[0x4];
+    /* 0x04 */ s32 object;
+} NameEntry;
 
-M2C_UNK func_00B9E938(s32);
-s32 func_00BB89C8(s32);
+extern void ERR_put_error(s32, s32, s32, s32, s32);
 
+M2C_UNK ASN1_OBJECT_free(s32);
+
+s32 OBJ_dup(s32);
 
 // src: PES6 src/overlays/https/func_00BDFD38.c func_00BDFD38
-s32 func_00BDFD38(void *arg0, s32 arg1) {
+s32 X509_NAME_ENTRY_set_object(void *arg0, s32 arg1) {
     s32 temp_v0;
 
     if ((arg0 == NULL) || (arg1 == 0)) {
-        func_00BB3380(0xB, 0xE5, 0x23, 0, 0);
+        ERR_put_error(0xB, 0xE5, 0x23, 0, 0);
         return 0;
     }
-    func_00B9E938(M2C_FIELD(arg0, s32 *, 4));
-    temp_v0 = func_00BB89C8(arg1);
-    M2C_FIELD(arg0, s32 *, 4) = temp_v0;
+    ASN1_OBJECT_free(((NameEntry *)arg0)->object);
+    temp_v0 = OBJ_dup(arg1);
+    ((NameEntry *)arg0)->object = temp_v0;
     return temp_v0 != 0;
 }

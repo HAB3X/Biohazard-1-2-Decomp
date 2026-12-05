@@ -1,12 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define D_00C40618 extensions
-#define func_00BB3380 ERR_put_error
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
-#define func_00BD9A70 sk_new
-#define func_00BD9E98 sk_push
-#define func_00BDEE38 xem_cmp
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509v3_add_extension; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL_0_9_2b, crypto/x509/x509_v3.c (X509v3_add_extension). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -65,36 +59,40 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define D_00C40618 extensions
 #include "pes6/https/x509_extension_method.h"
+#include "nethttp/sslc/err.h"
+#include "nethttp/sslc/mem.h"
 
-extern int func_00BDEE38(const void *, const void *);
-extern int func_00BD9E98(STACK *stack, void *item);
-extern void *func_00BC0A38(unsigned int size);
-extern void func_00BC0A88(void *block);
-extern void func_00BB3380(int library, int code, int reason, const char *file, int line);
+extern int xem_cmp(const void *, const void *);
+
+extern int sk_push(STACK *stack, void *item);
 
 // src: PES6 src/overlays/https/func_00BDEED8.c func_00BDEED8
 int X509v3_add_extension(const X509_EXTENSION_METHOD *method) {
     X509_EXTENSION_METHOD *copy;
 
     if (!D_00C40618) {
-        D_00C40618 = func_00BD9A70(func_00BDEE38);
-        if (!D_00C40618)
+        D_00C40618 = sk_new(xem_cmp);
+        if (!D_00C40618) {
             goto error;
+        }
     }
-    copy = func_00BC0A38(sizeof(*copy));
-    if (!copy)
+    copy = R_malloc(sizeof(*copy));
+    if (!copy) {
         goto error;
+    }
     copy->nid = method->nid;
     copy->data_type = method->data_type;
     copy->pack_type = method->pack_type;
-    if (!func_00BD9E98(D_00C40618, copy)) {
-        func_00BC0A88(copy);
+    if (!sk_push(D_00C40618, copy)) {
+        R_free(copy);
         goto error;
     }
     return 1;
 
 error:
-    func_00BB3380(11, 218, 33, 0, 0);
+    ERR_put_error(11, 218, 33, 0, 0);
     return 0;
 }

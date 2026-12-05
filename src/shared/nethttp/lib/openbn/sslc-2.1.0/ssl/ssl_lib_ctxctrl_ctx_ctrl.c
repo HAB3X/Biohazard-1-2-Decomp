@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ctxctrl.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ctxctrl.c). SSL_CTX_ctrl, ssl_cipher_id_cmp and
+   ssl_cipher_ptr_id_cmp, from ssl/ssl_lib.c. */
+
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,13 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * SSL_CTX_ctrl, ssl_cipher_id_cmp and ssl_cipher_ptr_id_cmp, from ssl/ssl_lib.c.
- */
-/* SSL-C: struct ssl_rw_st (the two symmetric blocks of ssl_st) is in ssl.h: ssl3_change_cipher_state
- * uses it too. */
-/* SSL-C: a switch(cmd) dispatcher, not the stock one-liner. */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
@@ -74,104 +69,99 @@
 
 /* SSL-C: a switch(cmd) dispatcher, not the stock one-liner. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ctxctrl.c SSL_CTX_ctrl
-long SSL_CTX_ctrl(ctx,cmd,larg,parg)
+long SSL_CTX_ctrl(ctx, cmd, larg, parg)
 SSL_CTX *ctx;
 int cmd;
 long larg;
-char *parg; {
+char *parg;
+{
     long ret;
 
-    switch (cmd)
-        {
+    switch (cmd) {
     case SSL_CTRL_GET_READ_AHEAD:
-        return(ctx->default_read_ahead);
+        return (ctx->default_read_ahead);
     case SSL_CTRL_SET_READ_AHEAD:
-        ret=ctx->default_read_ahead;
-        ctx->default_read_ahead=larg;
-        return(ret);
+        ret = ctx->default_read_ahead;
+        ctx->default_read_ahead = larg;
+        return (ret);
     case SSL_CTRL_SET_RCOM_LIMIT:
-        ret=0;
-        if (((long)parg == SSL_CTRL_RCOM_SEL_FIRST) ||
-            ((long)parg == SSL_CTRL_RCOM_SEL_BOTH))
-            {
-            ctx->rcom_limit=larg;
-            ret=1;
-            }
-        if (((long)parg == SSL_CTRL_RCOM_SEL_SECOND) ||
-            ((long)parg == SSL_CTRL_RCOM_SEL_BOTH))
-            {
-            ctx->max_cert_list=larg;
-            ret=1;
-            }
-        return(ret);
-    case SSL_CTRL_GET_RCOM_LIMIT:
-        ret=102400;
-        if ((long)parg == SSL_CTRL_RCOM_SEL_FIRST)
-            {
-            if (ctx->rcom_limit != 0)
-                ret=ctx->rcom_limit;
-            }
-        else if ((long)parg == SSL_CTRL_RCOM_SEL_SECOND)
-            {
-            if (ctx->max_cert_list != 0)
-                ret=ctx->max_cert_list;
-            }
-        else
-            ret=0;
-        return(ret);
-    case SSL_CTRL_SET_SESS_CACHE_SIZE:
-        ret=ctx->session_cache_size;
-        ctx->session_cache_size=larg;
-        return(ret);
-    case SSL_CTRL_GET_SESS_CACHE_SIZE:
-        return(ctx->session_cache_size);
-    case SSL_CTRL_SET_SESS_CACHE_MODE:
-        ret=ctx->session_cache_mode;
-        ctx->session_cache_mode=larg;
-        return(ret);
-    case SSL_CTRL_GET_SESS_CACHE_MODE:
-        return(ctx->session_cache_mode);
-    case SSL_CTRL_SESS_NUMBER:
-        return(ctx->sessions->num_items);
-    case SSL_CTRL_SESS_CONNECT:
-        return(ctx->sess_connect);
-    case SSL_CTRL_SESS_CONNECT_GOOD:
-        return(ctx->sess_connect_good);
-    case SSL_CTRL_SESS_CONNECT_RENEGOTIATE:
-        return(ctx->sess_connect_renegotiate);
-    case SSL_CTRL_SESS_ACCEPT:
-        return(ctx->sess_accept);
-    case SSL_CTRL_SESS_ACCEPT_GOOD:
-        return(ctx->sess_accept_good);
-    case SSL_CTRL_SESS_ACCEPT_RENEGOTIATE:
-        return(ctx->sess_accept_renegotiate);
-    case SSL_CTRL_SESS_HIT:
-        return(ctx->sess_hit);
-    case SSL_CTRL_SESS_CB_HIT:
-        return(ctx->sess_cb_hit);
-    case SSL_CTRL_SESS_MISSES:
-        return(ctx->sess_miss);
-    case SSL_CTRL_SESS_TIMEOUTS:
-        return(ctx->sess_timeout);
-    case SSL_CTRL_SESS_CACHE_FULL:
-        return(ctx->sess_cache_full);
-    case SSL_CTRL_OPTIONS:
-        return(ctx->options|=larg);
-    case SSL_CTRL_GET_DEFAULT_WBUF_SIZE:
-        return(ctx->default_wbuf_size);
-    case SSL_CTRL_SET_DEFAULT_WBUF_SIZE:
-        ret=ctx->default_wbuf_size;
-        ctx->default_wbuf_size=larg;
-        return(ret);
-    case SSL_CTRL_GET_DEFAULT_RBUF_SIZE:
-        return(ctx->default_rbuf_size);
-    case SSL_CTRL_SET_DEFAULT_RBUF_SIZE:
-        ret=ctx->default_rbuf_size;
-        ctx->default_rbuf_size=larg;
-        return(ret);
-    case SSL_CTRL_GET_REFERENCES:
-        return(ctx->references);
-    default:
-        return(ctx->method->ssl_ctx_ctrl(ctx,cmd,larg,parg));
+        ret = 0;
+        if (((long)parg == SSL_CTRL_RCOM_SEL_FIRST) || ((long)parg == SSL_CTRL_RCOM_SEL_BOTH)) {
+            ctx->rcom_limit = larg;
+            ret = 1;
         }
+        if (((long)parg == SSL_CTRL_RCOM_SEL_SECOND) || ((long)parg == SSL_CTRL_RCOM_SEL_BOTH)) {
+            ctx->max_cert_list = larg;
+            ret = 1;
+        }
+        return (ret);
+    case SSL_CTRL_GET_RCOM_LIMIT:
+        ret = 102400;
+        if ((long)parg == SSL_CTRL_RCOM_SEL_FIRST) {
+            if (ctx->rcom_limit != 0) {
+                ret = ctx->rcom_limit;
+            }
+        } else if ((long)parg == SSL_CTRL_RCOM_SEL_SECOND) {
+            if (ctx->max_cert_list != 0) {
+                ret = ctx->max_cert_list;
+            }
+        } else {
+            ret = 0;
+        }
+        return (ret);
+    case SSL_CTRL_SET_SESS_CACHE_SIZE:
+        ret = ctx->session_cache_size;
+        ctx->session_cache_size = larg;
+        return (ret);
+    case SSL_CTRL_GET_SESS_CACHE_SIZE:
+        return (ctx->session_cache_size);
+    case SSL_CTRL_SET_SESS_CACHE_MODE:
+        ret = ctx->session_cache_mode;
+        ctx->session_cache_mode = larg;
+        return (ret);
+    case SSL_CTRL_GET_SESS_CACHE_MODE:
+        return (ctx->session_cache_mode);
+    case SSL_CTRL_SESS_NUMBER:
+        return (ctx->sessions->num_items);
+    case SSL_CTRL_SESS_CONNECT:
+        return (ctx->sess_connect);
+    case SSL_CTRL_SESS_CONNECT_GOOD:
+        return (ctx->sess_connect_good);
+    case SSL_CTRL_SESS_CONNECT_RENEGOTIATE:
+        return (ctx->sess_connect_renegotiate);
+    case SSL_CTRL_SESS_ACCEPT:
+        return (ctx->sess_accept);
+    case SSL_CTRL_SESS_ACCEPT_GOOD:
+        return (ctx->sess_accept_good);
+    case SSL_CTRL_SESS_ACCEPT_RENEGOTIATE:
+        return (ctx->sess_accept_renegotiate);
+    case SSL_CTRL_SESS_HIT:
+        return (ctx->sess_hit);
+    case SSL_CTRL_SESS_CB_HIT:
+        return (ctx->sess_cb_hit);
+    case SSL_CTRL_SESS_MISSES:
+        return (ctx->sess_miss);
+    case SSL_CTRL_SESS_TIMEOUTS:
+        return (ctx->sess_timeout);
+    case SSL_CTRL_SESS_CACHE_FULL:
+        return (ctx->sess_cache_full);
+    case SSL_CTRL_OPTIONS:
+        return (ctx->options |= larg);
+    case SSL_CTRL_GET_DEFAULT_WBUF_SIZE:
+        return (ctx->default_wbuf_size);
+    case SSL_CTRL_SET_DEFAULT_WBUF_SIZE:
+        ret = ctx->default_wbuf_size;
+        ctx->default_wbuf_size = larg;
+        return (ret);
+    case SSL_CTRL_GET_DEFAULT_RBUF_SIZE:
+        return (ctx->default_rbuf_size);
+    case SSL_CTRL_SET_DEFAULT_RBUF_SIZE:
+        ret = ctx->default_rbuf_size;
+        ctx->default_rbuf_size = larg;
+        return (ret);
+    case SSL_CTRL_GET_REFERENCES:
+        return (ctx->references);
+    default:
+        return (ctx->method->ssl_ctx_ctrl(ctx, cmd, larg, parg));
     }
+}

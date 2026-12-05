@@ -1,14 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00B9EFB0 ASN1_get_object
-#define func_00BA2C00 BIO_read
-#define func_00BAA530 BUF_MEM_new
-#define func_00BAA588 BUF_MEM_free
-#define func_00BAA5E0 BUF_MEM_grow
-#define func_00BB3380 ERR_put_error
-#define func_00BB3538 ERR_clear_error
-#define func_00BB3560 ERR_get_error
-#define func_00BB3590 ERR_peek_error
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_d2i_bio; code derived from SSLeay / OpenSSL. */
+
 /* PAL ASN1_d2i_bio, adapted from SSLeay 0.9.1b, crypto/asn1/a_d2i_fp.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,7 +59,7 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
+#include "nethttp/sslc/err.h"
 #include "pes6/https/ssleay_091b_types.h"
 
 typedef struct asn1_ctx_st {
@@ -78,19 +70,25 @@ typedef struct asn1_ctx_st {
     int line;
 } ASN1_CTX;
 
-extern BUF_MEM *func_00BAA530(void);
-extern void func_00BAA588(BUF_MEM *buffer);
-extern int func_00BAA5E0(BUF_MEM *buffer, int length);
-extern int func_00BA2C00(BIO *in, char *data, int length);
-extern int func_00B9EFB0(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
-extern void func_00BB3538(void);
-extern unsigned long func_00BB3590(void);
-extern unsigned long func_00BB3560(void);
+extern BUF_MEM *BUF_MEM_new(void);
+
+extern void BUF_MEM_free(BUF_MEM *buffer);
+
+extern int BUF_MEM_grow(BUF_MEM *buffer, int length);
+
+extern int BIO_read(BIO *in, char *data, int length);
+
+extern int ASN1_get_object(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
+
+extern void ERR_clear_error(void);
+
+extern unsigned long ERR_peek_error(void);
+
+extern unsigned long ERR_get_error(void);
 
 // src: PES6 src/overlays/https/func_00B9D700.c func_00B9D700
-char *ASN1_d2i_bio(char *(*create)(void), char *(*decode)(unsigned char **, unsigned char **, long),
-                   BIO *input, unsigned char **out) {
+char *ASN1_d2i_bio(char *(*create)(void), char *(*decode)(unsigned char **, unsigned char **, long), BIO *input,
+                   unsigned char **out) {
     BUF_MEM *buffer;
     unsigned char *p;
     int n;
@@ -102,35 +100,37 @@ char *ASN1_d2i_bio(char *(*create)(void), char *(*decode)(unsigned char **, unsi
     int length = 0;
 
     (void)create;
-    buffer = func_00BAA530();
+    buffer = BUF_MEM_new();
     if (!buffer) {
-        func_00BB3380(13, 104, 33, 0, 0);
+        ERR_put_error(13, 104, 33, 0, 0);
         return 0;
     }
-    func_00BB3538();
+    ERR_clear_error();
     for (;;) {
         if (want >= length - offset) {
             want -= length - offset;
-            if (!func_00BAA5E0(buffer, length + want)) {
-                func_00BB3380(13, 104, 33, 0, 0);
+            if (!BUF_MEM_grow(buffer, length + want)) {
+                ERR_put_error(13, 104, 33, 0, 0);
                 goto done;
             }
-            n = func_00BA2C00(input, buffer->data + length, want);
+            n = BIO_read(input, buffer->data + length, want);
             if (n < 0 && length - offset == 0) {
-                func_00BB3380(13, 104, 128, 0, 0);
+                ERR_put_error(13, 104, 128, 0, 0);
                 goto done;
             }
-            if (n > 0)
+            if (n > 0) {
                 length += n;
+            }
         }
         p = (unsigned char *)buffer->data + offset;
         c.p = p;
-        c.inf = func_00B9EFB0(&c.p, &c.slen, &c.tag, &c.xclass, length - offset);
+        c.inf = ASN1_get_object(&c.p, &c.slen, &c.tag, &c.xclass, length - offset);
         if (c.inf & 0x80) {
-            unsigned long reason = (int)(func_00BB3590() & 0xfff);
-            if (reason != 137)
+            unsigned long reason = (int)(ERR_peek_error() & 0xfff);
+            if (reason != 137) {
                 goto done;
-            func_00BB3560();
+            }
+            ERR_get_error();
         }
         n = c.p - p;
         offset += n;
@@ -139,21 +139,22 @@ char *ASN1_d2i_bio(char *(*create)(void), char *(*decode)(unsigned char **, unsi
             want = 8;
         } else if (depth && c.slen == 0 && c.tag == 0) {
             --depth;
-            if (depth <= 0)
+            if (depth <= 0) {
                 break;
+            }
             want = 8;
         } else {
             want = (int)c.slen;
             if (want > length - offset) {
                 want -= length - offset;
-                if (!func_00BAA5E0(buffer, length + want)) {
-                    func_00BB3380(13, 104, 33, 0, 0);
+                if (!BUF_MEM_grow(buffer, length + want)) {
+                    ERR_put_error(13, 104, 33, 0, 0);
                     goto done;
                 }
                 while (want > 0) {
-                    n = func_00BA2C00(input, buffer->data + length, want);
+                    n = BIO_read(input, buffer->data + length, want);
                     if (n <= 0) {
-                        func_00BB3380(13, 104, 128, 0, 0);
+                        ERR_put_error(13, 104, 128, 0, 0);
                         goto done;
                     }
                     length += n;
@@ -161,8 +162,9 @@ char *ASN1_d2i_bio(char *(*create)(void), char *(*decode)(unsigned char **, unsi
                 }
             }
             offset += (int)c.slen;
-            if (depth <= 0)
+            if (depth <= 0) {
                 break;
+            }
             want = 8;
         }
     }
@@ -170,7 +172,8 @@ char *ASN1_d2i_bio(char *(*create)(void), char *(*decode)(unsigned char **, unsi
     result = decode(out, &p, offset);
 
 done:
-    if (buffer)
-        func_00BAA588(buffer);
+    if (buffer) {
+        BUF_MEM_free(buffer);
+    }
     return result;
 }

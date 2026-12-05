@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_lib.c). */
+
 /* ssl/t1_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,15 +58,17 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
-
 #ifndef NO_PROTO
+
 long tls1_default_timeout(void);
+
 #else
+
 long tls1_default_timeout();
+
 #endif
 
 extern SSL_METHOD TLSv1_data;
@@ -74,19 +77,19 @@ extern SSL_METHOD TLSv1_data;
 long tls1_default_timeout() {
     /* 2 hours, the 24 hours mentioned in the TLSv1 spec
      * is way too long for http, the cache would over fill */
-    return(60*60*2);
-    }
+    return (60 * 60 * 2);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_lib.c tlsv1_base_method
 SSL_METHOD *tlsv1_base_method() {
-    return(&TLSv1_data);
-    }
+    return (&TLSv1_data);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_lib.c tls1_free
-void tls1_free(s)
-SSL *s; {
+void tls1_free(s) SSL *s;
+{
     ssl3_free(s);
-    }
+}
 
 #if 0
 #endif

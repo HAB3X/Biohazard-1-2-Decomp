@@ -1,5 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_crl.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_crl.c). ASN1err(ASN1_F_D2I_X509_CRL,ASN1_R_LENGTH_MISMATCH);
+   ASN1err(ASN1_F_D2I_X509_CRL_INFO,ASN1_R_EXPECTING_A_SEQUENCE);
+   ASN1err(ASN1_F_D2I_X509_REVOKED,ASN1_R_LENGTH_MISMATCH); ASN1err(ASN1_F_X509_CRL_NEW,ASN1_R_LENGTH_MISMATCH);
+   ASN1err(ASN1_F_X509_CRL_INFO_NEW,ASN1_R_EXPECTING_A_SEQUENCE);
+   ASN1err(ASN1_F_X509_REVOKED_NEW,ASN1_R_LENGTH_MISMATCH); */
+
 /* crypto/asn1/x_crl.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,33 +62,23 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * ASN1err(ASN1_F_D2I_X509_CRL,ASN1_R_LENGTH_MISMATCH);
- * ASN1err(ASN1_F_D2I_X509_CRL_INFO,ASN1_R_EXPECTING_A_SEQUENCE);
- * ASN1err(ASN1_F_D2I_X509_REVOKED,ASN1_R_LENGTH_MISMATCH);
- * ASN1err(ASN1_F_X509_CRL_NEW,ASN1_R_LENGTH_MISMATCH);
- * ASN1err(ASN1_F_X509_CRL_INFO_NEW,ASN1_R_EXPECTING_A_SEQUENCE);
- * ASN1err(ASN1_F_X509_REVOKED_NEW,ASN1_R_LENGTH_MISMATCH);
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/asn1/asn1_mac.h"
-
 #include "openbn/sslc-2.1.0/crypto/x509/x509.h"
-
 #ifndef NOPROTO
-int X509_REVOKED_cmp(X509_REVOKED **a,X509_REVOKED **b);
-int X509_REVOKED_seq_cmp(X509_REVOKED **a,X509_REVOKED **b);
+
+int X509_REVOKED_seq_cmp(X509_REVOKED **a, X509_REVOKED **b);
+
 #else
-int X509_REVOKED_cmp();
+
 int X509_REVOKED_seq_cmp();
+
 #endif
 
-int X509_REVOKED_cmp();
-
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_crl.c X509_REVOKED_seq_cmp
-int X509_REVOKED_seq_cmp(a,b)
-X509_REVOKED **a,**b; {
-    return((*a)->sequence-(*b)->sequence);
-    }
+int X509_REVOKED_seq_cmp(a, b)
+X509_REVOKED **a, **b;
+{
+    return ((*a)->sequence - (*b)->sequence);
+}

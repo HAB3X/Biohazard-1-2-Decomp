@@ -1,18 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_pubdec.c). */
-/*
- * pk_rsa_public_decrypt_sslc.
- */
+
+#include "openbn/rcom-1.1.0/pk_rsa_impl.h"
+#include "openbn/rcom-1.1.0/bn_me.h"
+
 /* opFn of the RSA method for op 4 and 9: checks the two lengths against the length of the modulus,
  * converts in/inLen to a BIGNUM, exponentiates it with the public context, converts it back and
  * removes the PKCS #1 padding with padMeth->unpadFn. */
-
-#include "openbn/rcom-1.1.0/pk_rsa_impl.h"
-
-#include "openbn/rcom-1.1.0/bn_me.h"
-
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_pubdec.c pk_rsa_public_decrypt_sslc
-int pk_rsa_public_decrypt_sslc(PK_CTX *ctxArg, int op, void *outBuf, int *outLenPtr, int bufCap, void *in, int inLen, int padFlags) {
+int pk_rsa_public_decrypt_sslc(PK_CTX *ctxArg, int op, void *outBuf, int *outLenPtr, int bufCap, void *in, int inLen,
+                               int padFlags) {
     int ret;
     RsaImpl *rsa;
     int modLen;
@@ -24,8 +21,9 @@ int pk_rsa_public_decrypt_sslc(PK_CTX *ctxArg, int op, void *outBuf, int *outLen
     ret = 1;
     ctx = 0;
 
-    if (op != 4 && op != 9)
+    if (op != 4 && op != 9) {
         return 2;
+    }
 
     BN_init(&bnIn);
     BN_init(&bnOut);
@@ -43,29 +41,35 @@ int pk_rsa_public_decrypt_sslc(PK_CTX *ctxArg, int op, void *outBuf, int *outLen
         goto done;
     }
 
-    if ((ctx = BN_CTX_new()) == 0)
+    if ((ctx = BN_CTX_new()) == 0) {
         goto done;
+    }
 
     ctx->surrender = rsa->surrender;
 
-    if (BN_bin2bn(in, inLen, &bnIn) == 0)
+    if (BN_bin2bn(in, inLen, &bnIn) == 0) {
         goto done;
+    }
 
     ret = BN_ME_CTX_mod_exp(rsa->modExpCtx, &bnOut, &bnIn, 0, 0, ctx);
-    if (ret != 0)
+    if (ret != 0) {
         goto done;
+    }
 
     decodedLen = BN_bn2bin(&bnOut, outBuf);
-    if (decodedLen > modLen)
+    if (decodedLen > modLen) {
         goto done;
+    }
 
-    if ((ret = rsa->padMeth->unpadFn(outBuf, outLenPtr, outBuf, decodedLen, modLen, padFlags)) != 0)
+    if ((ret = rsa->padMeth->unpadFn(outBuf, outLenPtr, outBuf, decodedLen, modLen, padFlags)) != 0) {
         goto done;
+    }
     ret = 0;
 
 done:
-    if (ctx != 0)
+    if (ctx != 0) {
         BN_CTX_free(ctx);
+    }
     BN_free(&bnOut);
     BN_free(&bnIn);
 

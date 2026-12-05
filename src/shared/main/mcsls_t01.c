@@ -4,6 +4,8 @@
 #include "mh1/types.h"
 #include "mh1/mcsls.h"
 
+int CpInetTcpGetStatus();
+
 // src: MH1 0x002324A0
 void mcsls_set_status(int st) {
     mcsls_w.state = st;
@@ -23,4 +25,48 @@ void mcsls_set_error(int a, int b, int c) {
         mcsls_w.err = a;
         mcsls_set_status(7);
     }
+}
+
+/* How many bytes of whole packets in q fit the socket's free send window (keeping 0x1E02 bytes spare), at most
+   0xC8; a 0x28-byte packet in it is reported as error 5. */
+// src: mh1-xbox mcsls_send_size_get
+/* likely: mcsls_send_size_get (high; same code as mh1-xbox's) */
+int func_001CA540(CNMSG *q) {
+    struct {
+        s32 a;
+        u16 free;
+        s16 pad;
+    } st;
+    u8 *buf = q->buf;
+    int n;
+    u16 *win;
+    u8 *p;
+    int i;
+
+    if (CpInetTcpGetStatus(mcsls_w.sock, &st) < 0) {
+        return 0;
+    }
+    n = q->size;
+    if (n < 0xC8) {
+        if (st.free - n < 0x1E02) {
+            return 0;
+        }
+        return n;
+    }
+    for (i = 0, win = &st.free; p = buf + i, i + *p <= 0xC8; i += *p) {
+        if (i == 0xC8) {
+            break;
+        }
+        if (*win - (i + *p) < 0x1E02) {
+            return i;
+        }
+        if (*p == 0x28) {
+            mcsls_set_error(5, 0, 0);
+            mcsls_w.code = 0x15;
+            if (mcsls_w.x168 >= 0x384) {
+                mcsls_w.code = 0x10;
+            }
+        }
+    }
+    return i;
 }

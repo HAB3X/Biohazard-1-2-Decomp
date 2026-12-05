@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bn_shift.c). */
+
 /* crypto/bn/bn_shift.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,95 +58,96 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* match: RCOM calls bn_fix_top */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/bn/bn_lcl.h"
-
+/* match: RCOM calls bn_fix_top */
 #undef bn_fix_top
+
 void bn_fix_top(BIGNUM *a);
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_shift.c BN_lshift
 int BN_lshift(r, a, n)
 BIGNUM *r;
 BIGNUM *a;
-int n; {
-    int i,nw,lb,rb;
-    BN_ULONG *t,*f;
+int n;
+{
+    int i, nw, lb, rb;
+    BN_ULONG *t, *f;
     BN_ULONG l;
 
-    if (bn_wexpand(r,a->top+(n/BN_BITS2)+1) == NULL) return(0);
-    r->neg=a->neg;
-    nw=n/BN_BITS2;
-    lb=n%BN_BITS2;
-    rb=BN_BITS2-lb;
-    f=a->d;
-    t=r->d;
-    t[a->top+nw]=0;
-    if (lb == 0)
-        for (i=a->top-1; i>=0; i--)
-            t[nw+i]=f[i];
-    else
-        for (i=a->top-1; i>=0; i--)
-            {
-            l=f[i];
-            t[nw+i+1]|=(l>>rb)&BN_MASK2;
-            t[nw+i]=(l<<lb)&BN_MASK2;
-            }
-    memset(t,0,nw*sizeof(t[0]));
+    if (bn_wexpand(r, a->top + (n / BN_BITS2) + 1) == NULL) {
+        return (0);
+    }
+    r->neg = a->neg;
+    nw = n / BN_BITS2;
+    lb = n % BN_BITS2;
+    rb = BN_BITS2 - lb;
+    f = a->d;
+    t = r->d;
+    t[a->top + nw] = 0;
+    if (lb == 0) {
+        for (i = a->top - 1; i >= 0; i--) {
+            t[nw + i] = f[i];
+        }
+    } else {
+        for (i = a->top - 1; i >= 0; i--) {
+            l = f[i];
+            t[nw + i + 1] |= (l >> rb) & BN_MASK2;
+            t[nw + i] = (l << lb) & BN_MASK2;
+        }
+    }
+    memset(t, 0, nw * sizeof(t[0]));
 /*  for (i=0; i<nw; i++)
         t[i]=0;*/
-    r->top=a->top+nw+1;
+    r->top = a->top + nw + 1;
     bn_fix_top(r);
-    return(1);
-    }
+    return (1);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_shift.c BN_rshift
 int BN_rshift(r, a, n)
 BIGNUM *r;
 BIGNUM *a;
-int n; {
-    int i,j,nw,lb,rb;
-    BN_ULONG *t,*f;
-    BN_ULONG l,tmp;
+int n;
+{
+    int i, j, nw, lb, rb;
+    BN_ULONG *t, *f;
+    BN_ULONG l, tmp;
 
-    nw=n/BN_BITS2;
-    rb=n%BN_BITS2;
-    lb=BN_BITS2-rb;
-    if (nw > a->top)
-        {
+    nw = n / BN_BITS2;
+    rb = n % BN_BITS2;
+    lb = BN_BITS2 - rb;
+    if (nw > a->top) {
         BN_zero(r);
-        return(1);
-        }
-    if (r != a)
-        {
-        if (bn_wexpand(r,a->top-nw+2) == NULL) return(0);
-        r->neg=a->neg;
-        }
-
-    f= &(a->d[nw]);
-    t=r->d;
-    j=a->top-nw;
-    r->top=j;
-
-    if (rb == 0)
-        {
-        for (i=j+1; i > 0; i--)
-            *(t++)= *(f++);
-        }
-    else
-        {
-        l= *(f++);
-        for (i=1; i<j; i++)
-            {
-            tmp =(l>>rb)&BN_MASK2;
-            l= *(f++);
-            *(t++) =(tmp|(l<<lb))&BN_MASK2;
-            }
-        *(t++) =(l>>rb)&BN_MASK2;
-        *t=0;
-        }
-    bn_fix_top(r);
-    return(1);
+        return (1);
     }
+    if (r != a) {
+        if (bn_wexpand(r, a->top - nw + 2) == NULL) {
+            return (0);
+        }
+        r->neg = a->neg;
+    }
+
+    f = &(a->d[nw]);
+    t = r->d;
+    j = a->top - nw;
+    r->top = j;
+
+    if (rb == 0) {
+        for (i = j + 1; i > 0; i--) {
+            *(t++) = *(f++);
+        }
+    } else {
+        l = *(f++);
+        for (i = 1; i < j; i++) {
+            tmp = (l >> rb) & BN_MASK2;
+            l = *(f++);
+            *(t++) = (tmp | (l << lb)) & BN_MASK2;
+        }
+        *(t++) = (l >> rb) & BN_MASK2;
+        *t = 0;
+    }
+    bn_fix_top(r);
+    return (1);
+}

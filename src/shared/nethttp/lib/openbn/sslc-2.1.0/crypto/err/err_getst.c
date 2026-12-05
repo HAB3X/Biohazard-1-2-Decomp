@@ -1,8 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_getst.c). */
-/*
- * pid_hash, pid_cmp and ERR_get_state, from crypto/err/err.c of SSLeay.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_getst.c). pid_hash, pid_cmp and ERR_get_state, from
+   crypto/err/err.c of SSLeay. */
+
 /* crypto/err/err.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,7 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/crypto/crypto.h"
@@ -69,23 +67,30 @@
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
 #include "openbn/sslc-2.1.0/crypto/err/err_locl.h"
 #include "openbn/sslc-2.1.0/crypto/crypto.h"
-
 #ifndef NOPROTO
+
 unsigned long pid_hash(ERR_STATE *pid);
-int pid_cmp(ERR_STATE *a,ERR_STATE *pid);
+
+int pid_cmp(ERR_STATE *a, ERR_STATE *pid);
+
 #else
+
 unsigned long pid_hash();
+
 int pid_cmp();
+
 #endif
 
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_getst.c pid_hash
 unsigned long pid_hash(a)
-ERR_STATE *a; {
-    return(a->pid*13);
-    }
+ERR_STATE *a;
+{
+    return (a->pid * 13);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_getst.c pid_cmp
-int pid_cmp(a,b)
-ERR_STATE *a,*b; {
-    return((int)((long)a->pid - (long)b->pid));
-    }
+int pid_cmp(a, b)
+ERR_STATE *a, *b;
+{
+    return ((int)((long)a->pid - (long)b->pid));
+}

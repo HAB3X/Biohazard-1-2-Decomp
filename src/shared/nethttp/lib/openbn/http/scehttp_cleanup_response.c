@@ -1,11 +1,7 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). */
-/*
- * HTTP client library: connections, request building and sending, response
- * parsing (status line, headers, Keep-Alive, Content-Length and chunked
- * bodies), redirects, and the library tables and settings.
- */
-/* Library ID string, never read. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). HTTP client library: connections, request building and
+   sending, response parsing (status line, headers, Keep-Alive, Content-Length and chunked bodies), redirects, and the
+   library tables and settings. */
 
 #include <ctype.h>
 #include <pthread.h>
@@ -13,18 +9,7 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
-
 #include "openbn/http/scehttp.h"
-
-extern int sceHTTPLibIDV[6];
-
-extern struct HttpMethod {
-    int id;
-    const char *name;
-    int flag;
-};
-
-extern int sceHTTPLibIDV[];
 
 /* Frees the response (header list, buffers) and clears the counters; with
    full also the thread-specific timer/abort values and sent. */

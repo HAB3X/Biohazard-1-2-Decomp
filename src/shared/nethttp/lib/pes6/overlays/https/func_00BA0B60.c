@@ -1,27 +1,22 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA0B60.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00B9E938 ASN1_OBJECT_free
-#define func_00B9F690 ASN1_STRING_free
-#define func_00BA0B60 ASN1_TYPE_component_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_TYPE_component_free.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA0B60.c. */
 
 #include "pes6/https/ssleay_091b_types.h"
 
-extern void func_00B9E938(ASN1_OBJECT *a);
-extern void func_00B9F690(ASN1_STRING *a);
+extern void ASN1_OBJECT_free(ASN1_OBJECT *a);
 
+extern void ASN1_STRING_free(ASN1_STRING *a);
 
 // src: PES6 src/overlays/https/func_00BA0B60.c func_00BA0B60
-void func_00BA0B60(ASN1_TYPE *a) {
-    if (a == 0)
+void ASN1_TYPE_component_free(ASN1_TYPE *a) {
+    if (a == 0) {
         return;
+    }
     if (a->value.ptr != 0) {
         switch (a->type) {
         case 6:
-            func_00B9E938(a->value.object);
+            ASN1_OBJECT_free(a->value.object);
             break;
 
         case 2:
@@ -59,7 +54,7 @@ void func_00BA0B60(ASN1_TYPE *a) {
         case 28:
 
         case 30:
-            func_00B9F690((ASN1_STRING *)a->value.ptr);
+            ASN1_STRING_free((ASN1_STRING *)a->value.ptr);
             break;
 
         default:

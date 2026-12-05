@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c). */
-#define ssl3_ciphers D_00718C38
+
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -59,73 +59,53 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define ssl3_ciphers D_00718C38
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
 #define SSL3_NUM_CIPHERS    (sizeof(ssl3_ciphers)/sizeof(SSL_CIPHER))
-
 #ifndef NOPROTO
-long ssl3_default_timeout(void );
-void ssl3_cleanup_tmp(SSL *s);
-int ssl3_set_tmp_dh(DH **pp, DH *dh);
-int ssl3_set_tmp_rsa(RSA **pp, RSA *rsa);
 #else
-long ssl3_default_timeout();
-void ssl3_cleanup_tmp();
-int ssl3_set_tmp_dh();
-int ssl3_set_tmp_rsa();
 #endif
 
 extern SSL_CIPHER ssl3_ciphers[35];
 
-long ssl3_default_timeout();
-
 #line 467 /* the line number is part of the binary */
-
-void ssl3_cleanup_tmp();
-
 #line 683 /* the line number is part of the binary */
-int ssl3_set_tmp_dh();
-
-int ssl3_set_tmp_rsa();
-
 #line 729 /* the line number is part of the binary */
 
 /* a static of ssl3_get_cipher_by_char in the donor; it stays in the game's data */
 extern int D_00719264;
 
 /* a static of ssl3_get_cipher_by_char in the donor; it stays in the game's data */
-extern SSL_CIPHER * D_00720820[SSL3_NUM_CIPHERS];
+extern SSL_CIPHER *D_00720820[SSL3_NUM_CIPHERS];
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_get_cipher_by_char
 SSL_CIPHER *ssl3_get_cipher_by_char(p)
-unsigned char *p; {
-
-    SSL_CIPHER c,*cp= &c,**cpp;
+unsigned char *p;
+{
+    SSL_CIPHER c, *cp = &c, **cpp;
     unsigned long id;
     int i;
 
-    if (D_00719264)
-        {
-        D_00719264=0;
+    if (D_00719264) {
+        D_00719264 = 0;
 
-        for (i=0; i<(int)SSL3_NUM_CIPHERS; i++)
-            D_00720820[i]= &(ssl3_ciphers[i]);
-
-        qsort(  (char *)D_00720820,
-            SSL3_NUM_CIPHERS,sizeof(SSL_CIPHER *),
-            FP_ICC ssl_cipher_ptr_id_cmp);
+        for (i = 0; i < (int)SSL3_NUM_CIPHERS; i++) {
+            D_00720820[i] = &(ssl3_ciphers[i]);
         }
 
-    id=0x03000000L|((unsigned long)p[0]<<8L)|(unsigned long)p[1];
-    c.id=id;
-    cpp=(SSL_CIPHER **)OBJ_bsearch((char *)&cp,
-        (char *)D_00720820,
-        SSL3_NUM_CIPHERS,sizeof(SSL_CIPHER *),
-        (int (*)())ssl_cipher_ptr_id_cmp);
-    if ((cpp == NULL) || !(*cpp)->valid)
-        return(NULL);
-    else
-        return(*cpp);
+        qsort((char *)D_00720820, SSL3_NUM_CIPHERS, sizeof(SSL_CIPHER *), FP_ICC ssl_cipher_ptr_id_cmp);
     }
+
+    id = 0x03000000L | ((unsigned long)p[0] << 8L) | (unsigned long)p[1];
+    c.id = id;
+    cpp = (SSL_CIPHER **)OBJ_bsearch((char *)&cp, (char *)D_00720820, SSL3_NUM_CIPHERS, sizeof(SSL_CIPHER *),
+                                     (int (*)())ssl_cipher_ptr_id_cmp);
+    if ((cpp == NULL) || !(*cpp)->valid) {
+        return (NULL);
+    } else {
+        return (*cpp);
+    }
+}

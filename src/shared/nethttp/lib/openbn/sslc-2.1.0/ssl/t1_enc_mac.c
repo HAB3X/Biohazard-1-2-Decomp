@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c). */
+
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,8 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the two HMAC contexts are allocated (HMAC_new/HMAC_free) */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "nethttp/sslc-2.1.0/crypto/hmac/hmac.h"
@@ -67,33 +66,36 @@
 int tls1_PRF();
 
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_final_finish_mac
-int tls1_final_finish_mac(s,in1_ctx,in2_ctx,str,slen,out)
+int tls1_final_finish_mac(s, in1_ctx, in2_ctx, str, slen, out)
 SSL *s;
-EVP_MD_CTX *in1_ctx,*in2_ctx;
+EVP_MD_CTX *in1_ctx, *in2_ctx;
 unsigned char *str;
 int slen;
-unsigned char *out; {
+unsigned char *out;
+{
     unsigned int i;
-    unsigned char buf[TLS_MD_MAX_CONST_SIZE+MD5_DIGEST_LENGTH+SHA_DIGEST_LENGTH];
-    unsigned char *q,buf2[12];
+    unsigned char buf[TLS_MD_MAX_CONST_SIZE + MD5_DIGEST_LENGTH + SHA_DIGEST_LENGTH];
+    unsigned char *q, buf2[12];
 
-    q=buf;
-    memcpy(q,str,slen);
-    q+=slen;
+    q = buf;
+    memcpy(q, str, slen);
+    q += slen;
 
-    if (!EVP_MD_CTX_copy(s->md_ctx,in1_ctx))
-        return(0);
-    EVP_DigestFinal(s->md_ctx,q,&i);
-    q+=i;
-    if (!EVP_MD_CTX_copy(s->md_ctx,in2_ctx))
-        return(0);
-    EVP_DigestFinal(s->md_ctx,q,&i);
-    q+=i;
-
-    if (!tls1_PRF(s->ctx->md5,s->ctx->sha1,buf,q-buf,
-        s->session->master_key,s->session->master_key_length,
-        out,buf2,12))
-        return(0);
-
-    return((int)12);
+    if (!EVP_MD_CTX_copy(s->md_ctx, in1_ctx)) {
+        return (0);
     }
+    EVP_DigestFinal(s->md_ctx, q, &i);
+    q += i;
+    if (!EVP_MD_CTX_copy(s->md_ctx, in2_ctx)) {
+        return (0);
+    }
+    EVP_DigestFinal(s->md_ctx, q, &i);
+    q += i;
+
+    if (!tls1_PRF(s->ctx->md5, s->ctx->sha1, buf, q - buf, s->session->master_key, s->session->master_key_length, out,
+                  buf2, 12)) {
+        return (0);
+    }
+
+    return ((int)12);
+}

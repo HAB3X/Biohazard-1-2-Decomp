@@ -60,7 +60,7 @@
 
 #include <stdio.h>
 #include <string.h>
-#undef  SHA_0
+#undef SHA_0
 #define SHA_1
 #include "openbn/sslc-2.1.0/crypto/sha/sha.h"
 #include "openbn/sslc-2.1.0/crypto/sha/sha_locl.h"
@@ -77,61 +77,62 @@
 #define K_60_79 0xca62c1d6L
 
 #ifndef NOPROTO
-#  ifdef SHA1_ASM
+#ifdef SHA1_ASM
 void sha1_block_x86(SHA_CTX *c, register unsigned long *p, int num);
-#    define sha1_block sha1_block_x86
-#  else
-void sha1_block(SHA_CTX *c, register unsigned long *p, int num);
-#  endif
+#define sha1_block sha1_block_x86
 #else
-#  ifdef SHA1_ASM
+void sha1_block(SHA_CTX *c, register unsigned long *p, int num);
+#endif
+#else
+#ifdef SHA1_ASM
 void sha1_block_x86();
-#    define sha1_block sha1_block_x86
-#  else
+#define sha1_block sha1_block_x86
+#else
 void sha1_block();
-#  endif
+#endif
 #endif
 
 #if defined(L_ENDIAN) && defined(SHA1_ASM)
-#  define   M_c2nl      c2l
-#  define   M_p_c2nl    p_c2l
-#  define   M_c2nl_p    c2l_p
-#  define   M_p_c2nl_p  p_c2l_p
-#  define   M_nl2c      l2c
+#define M_c2nl      c2l
+#define M_p_c2nl    p_c2l
+#define M_c2nl_p    c2l_p
+#define M_p_c2nl_p  p_c2l_p
+#define M_nl2c      l2c
 #else
-#  define   M_c2nl      c2nl
-#  define   M_p_c2nl    p_c2nl
-#  define   M_c2nl_p    c2nl_p
-#  define   M_p_c2nl_p  p_c2nl_p
-#  define   M_nl2c      nl2c
+#define M_c2nl      c2nl
+#define M_p_c2nl    p_c2nl
+#define M_c2nl_p    c2nl_p
+#define M_p_c2nl_p  p_c2nl_p
+#define M_nl2c      nl2c
 #endif
 
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Setup
 int SHA1_Setup(c, block)
 SHA_CTX *c;
-void (*block)(); {
-    c->block=block;
-    return(0);
-    }
+void (*block)();
+{
+    c->block = block;
+    return (0);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Init
-void SHA1_Init(c)
-SHA_CTX *c; {
-    c->h0=INIT_DATA_h0;
-    c->h1=INIT_DATA_h1;
-    c->h2=INIT_DATA_h2;
-    c->h3=INIT_DATA_h3;
-    c->h4=INIT_DATA_h4;
-    c->Nl=0;
-    c->Nh=0;
-    c->num=0;
-    c->block=sha1_block;
-    }
+void SHA1_Init(c) SHA_CTX *c;
+{
+    c->h0 = INIT_DATA_h0;
+    c->h1 = INIT_DATA_h1;
+    c->h2 = INIT_DATA_h2;
+    c->h3 = INIT_DATA_h3;
+    c->h4 = INIT_DATA_h4;
+    c->Nl = 0;
+    c->Nh = 0;
+    c->num = 0;
+    c->block = sha1_block;
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Transform
-void SHA1_Transform(c,b)
-SHA_CTX *c;
-unsigned char *b; {
+void SHA1_Transform(c, b) SHA_CTX *c;
+unsigned char *b;
+{
     ULONG p[16];
 #ifndef B_ENDIAN
     ULONG *q;
@@ -139,31 +140,33 @@ unsigned char *b; {
 #endif
 
 #if defined(B_ENDIAN) || defined(L_ENDIAN)
-    memcpy(p,b,64);
+    memcpy(p, b, 64);
 #ifdef L_ENDIAN
-    q=p;
-    for (i=(SHA_LBLOCK/4); i; i--)
-        {
+    q = p;
+    for (i = (SHA_LBLOCK / 4); i; i--) {
         Endian_Reverse32(q[0]);
         Endian_Reverse32(q[1]);
         Endian_Reverse32(q[2]);
         Endian_Reverse32(q[3]);
-        q+=4;
-        }
+        q += 4;
+    }
 #endif
 #else
-    q=p;
-    for (i=(SHA_LBLOCK/4); i; i--)
-        {
+    q = p;
+    for (i = (SHA_LBLOCK / 4); i; i--) {
         ULONG l;
-        c2nl(b,l); *(q++)=l;
-        c2nl(b,l); *(q++)=l;
-        c2nl(b,l); *(q++)=l;
-        c2nl(b,l); *(q++)=l;
-        }
-#endif
-    c->block(c,p,64);
+        c2nl(b, l);
+        *(q++) = l;
+        c2nl(b, l);
+        *(q++) = l;
+        c2nl(b, l);
+        *(q++) = l;
+        c2nl(b, l);
+        *(q++) = l;
     }
+#endif
+    c->block(c, p, 64);
+}
 
 #ifndef SHA1_ASM
 

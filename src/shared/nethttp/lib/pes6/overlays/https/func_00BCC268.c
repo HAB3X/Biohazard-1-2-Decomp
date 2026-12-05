@@ -1,53 +1,52 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCC268.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BB48D0 EVP_MD_CTX_free
-#define func_00BC0A88 R_free
-#define func_00BCC268 ssl3_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl3_free.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCC268.c. */
+
+/* the donor headers' and sources' names for these */
 #define func_00BCC458 ssl3_tmp_free
 #include "pes6/m2c.h"
 #include "pes6/https/ssl_lifetime.h"
+#include "nethttp/sslc/ssl_obj.h"
 
-s32 func_001C48E8__as_memset(s32 *, s32, s32) __asm__("memset");
-extern s32 func_001C48E8__as_memset(s32 *, s32, s32);
+/* match: the calls go through labels so that gcc cannot use its built-in functions */
+s32 memset_call(s32 *, s32, s32) __asm__("memset");
 
-M2C_UNK func_00BB48D0(s32);
-M2C_UNK func_00BC0A88(s32 *);
+extern s32 memset_call(s32 *, s32, s32);
 
+M2C_UNK EVP_MD_CTX_free(s32);
+
+M2C_UNK R_free(s32 *);
 
 // src: PES6 src/overlays/https/func_00BCC268.c func_00BCC268
-void func_00BCC268(SSL *arg0) {
+void ssl3_free(SSL *arg0) {
     s32 *temp_a0;
     s32 *temp_v0_3;
     s32 *temp_v0_4;
     s32 temp_v0;
     s32 temp_v0_2;
 
-    temp_v0 = M2C_FIELD(M2C_FIELD(arg0, s32 **, 0x54), s32 *, 0xF8);
+    temp_v0 = ((SslcConn *)arg0)->s3->finish_dgst1;
     if (temp_v0 != 0) {
-        func_00BB48D0(temp_v0);
+        EVP_MD_CTX_free(temp_v0);
     }
-    temp_v0_2 = M2C_FIELD(M2C_FIELD(arg0, s32 **, 0x54), s32 *, 0xFC);
+    temp_v0_2 = ((SslcConn *)arg0)->s3->finish_dgst2;
     if (temp_v0_2 != 0) {
-        func_00BB48D0(temp_v0_2);
+        EVP_MD_CTX_free(temp_v0_2);
     }
-    temp_v0_3 = M2C_FIELD(M2C_FIELD(arg0, s32 **, 0x54), s32 **, 0x94);
+    temp_v0_3 = ((SslcConn *)arg0)->s3->unk_94;
     if (temp_v0_3 != NULL) {
-        func_00BC0A88(temp_v0_3);
+        R_free(temp_v0_3);
     }
-    temp_v0_4 = M2C_FIELD(M2C_FIELD(arg0, s32 **, 0x54), s32 **, 0xAC);
+    temp_v0_4 = ((SslcConn *)arg0)->s3->unk_AC;
     if (temp_v0_4 != NULL) {
-        func_00BC0A88(temp_v0_4);
+        R_free(temp_v0_4);
     }
-    temp_a0 = M2C_FIELD(M2C_FIELD(arg0, s32 **, 0x54), s32 **, 0xC8);
+    temp_a0 = ((SslcConn *)arg0)->s3->unk_C8;
     if (temp_a0 != NULL) {
-        func_00BC0A88(temp_a0);
+        R_free(temp_a0);
     }
     func_00BCC458(arg0);
-    func_001C48E8__as_memset(M2C_FIELD(arg0, s32 **, 0x54), 0, 0x198);
-    func_00BC0A88(M2C_FIELD(arg0, s32 **, 0x54));
-    M2C_FIELD(arg0, s32 **, 0x54) = NULL;
+    memset_call((s32 *)((SslcConn *)arg0)->s3, 0, 0x198);
+    R_free((s32 *)((SslcConn *)arg0)->s3);
+    ((SslcConn *)arg0)->s3 = NULL;
 }

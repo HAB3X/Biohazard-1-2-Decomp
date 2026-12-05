@@ -57,9 +57,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: struct ssl_rw_st (the two symmetric blocks of ssl_st) is in ssl.h: ssl3_change_cipher_state
- * uses it too. */
-/* SSL-C's global data: the registry of SSL extra data comes first. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
@@ -77,6 +74,7 @@ extern char D_0071DF50[];
 /* match: the original's __FILE__ string stays in the game's data. */
 #undef __FILE__
 #define __FILE__ D_0071DF50
+/* SSL-C's global data: the registry of SSL extra data comes first. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib.c SSL_new
 #line 265
 SSL *SSL_new(ctx)

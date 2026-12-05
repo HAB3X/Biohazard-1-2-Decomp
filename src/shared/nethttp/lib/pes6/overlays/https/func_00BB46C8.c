@@ -1,9 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_001C48E8 memset
-#define func_00BB3380 ERR_put_error
-#define func_00BC0A38 R_malloc
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_MD_CTX_set_digest; code derived from SSLeay / OpenSSL. */
+
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -61,6 +58,11 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_001C48E8 memset
+#define func_00BB3380 ERR_put_error
+#define func_00BC0A38 R_malloc
+#define func_00BC0A88 R_free
 #include "pes6/https/hmac_state.h"
 
 // src: PES6 src/overlays/https/func_00BB46C8.c func_00BB46C8
@@ -81,9 +83,11 @@ s32 EVP_MD_CTX_set_digest(RcomEvpDigest *ctx, const EVP_MD *method) {
         }
     }
     ctx->method = method;
-    if (method)
+    if (method) {
         ctx->stateSize = method->ctx_size;
-    if ((s32)ctx->stateSize > 0)
+    }
+    if ((s32)ctx->stateSize > 0) {
         func_001C48E8(ctx->state, 0, ctx->stateSize);
+    }
     return 1;
 }

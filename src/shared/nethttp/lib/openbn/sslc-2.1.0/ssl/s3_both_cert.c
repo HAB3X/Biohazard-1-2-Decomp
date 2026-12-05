@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_cert.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_cert.c). ssl_cert_type and ssl_verify_alarm_type, from
+   ssl/s3_both.c. */
+
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,10 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * ssl_cert_type and ssl_verify_alarm_type, from ssl/s3_both.c.
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/buffer/buffer.h"
 #include "openbn/sslc-2.1.0/crypto/rand/rand.h"
@@ -70,46 +68,46 @@
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_cert.c ssl_cert_type
-int ssl_cert_type(x,pkey)
+int ssl_cert_type(x, pkey)
 X509 *x;
-EVP_PKEY *pkey; {
+EVP_PKEY *pkey;
+{
     EVP_PKEY *pk;
-    int ret= -1,i,j;
+    int ret = -1, i, j;
 
-    if (pkey == NULL)
-        pk=SSLCERT_get_pubkey(x);
-    else
-        pk=pkey;
-    if (pk == NULL) goto err;
+    if (pkey == NULL) {
+        pk = SSLCERT_get_pubkey(x);
+    } else {
+        pk = pkey;
+    }
+    if (pk == NULL) {
+        goto err;
+    }
 
-    i=pk->type;
-    if (i == EVP_PKEY_RSA)
-        {
-        ret=SSL_PKEY_RSA_ENC;
-        }
-    else if (i == EVP_PKEY_DSA)
-        {
-        ret=SSL_PKEY_DSA_SIGN;
-        }
-    else if (i == EVP_PKEY_DH)
-        {
+    i = pk->type;
+    if (i == EVP_PKEY_RSA) {
+        ret = SSL_PKEY_RSA_ENC;
+    } else if (i == EVP_PKEY_DSA) {
+        ret = SSL_PKEY_DSA_SIGN;
+    } else if (i == EVP_PKEY_DH) {
         /* if we just have a key, we needs to be guess */
 
-        if (x == NULL)
-            ret=SSL_PKEY_DH_DSA;
-        else
-            {
-            j=SSLCERT_get_signature_type(x);
-            if (j == EVP_PKEY_RSA)
-                ret=SSL_PKEY_DH_RSA;
-            else if (j== EVP_PKEY_DSA)
-                ret=SSL_PKEY_DH_DSA;
-            else ret= -1;
+        if (x == NULL) {
+            ret = SSL_PKEY_DH_DSA;
+        } else {
+            j = SSLCERT_get_signature_type(x);
+            if (j == EVP_PKEY_RSA) {
+                ret = SSL_PKEY_DH_RSA;
+            } else if (j == EVP_PKEY_DSA) {
+                ret = SSL_PKEY_DH_DSA;
+            } else {
+                ret = -1;
             }
         }
-    else
-        ret= -1;
+    } else {
+        ret = -1;
+    }
 
 err:
-    return(ret);
-    }
+    return (ret);
+}

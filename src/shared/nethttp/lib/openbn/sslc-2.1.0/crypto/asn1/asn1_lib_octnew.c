@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (asn1_lib_octnew.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (asn1_lib_octnew.c). ASN1_STRING_new, from crypto/asn1/asn1_lib.c of
+   SSLeay. */
+
 /* crypto/asn1/asn1_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,10 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * ASN1_STRING_new, from crypto/asn1/asn1_lib.c of SSLeay.
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/asn1/asn1.h"
@@ -68,5 +66,5 @@
 
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/asn1_lib_octnew.c ASN1_STRING_new
 ASN1_STRING *ASN1_STRING_new() {
-    return(ASN1_STRING_type_new(V_ASN1_OCTET_STRING));
-    }
+    return (ASN1_STRING_type_new(V_ASN1_OCTET_STRING));
+}

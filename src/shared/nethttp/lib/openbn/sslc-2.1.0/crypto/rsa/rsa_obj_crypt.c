@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_crypt.c). */
-/*
- * RSA_public_encrypt, RSA_private_encrypt and RSA_public_decrypt of the SSL-C fork.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_crypt.c). RSA_public_encrypt, RSA_private_encrypt and
+   RSA_public_decrypt of the SSL-C fork. */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
@@ -12,66 +10,72 @@
 #include "openbn/rcom-1.1.0/rsa_int.h"
 
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_crypt.c RSA_public_encrypt
-int RSA_public_encrypt(int flen, unsigned char *from, unsigned char *to,
-                        RSA *rsa, int padding) {
+int RSA_public_encrypt(int flen, unsigned char *from, unsigned char *to, RSA *rsa, int padding) {
     int result = 0;
     void *ctx = 0;
     int outLen;
     int padtype = 0;
 
-    if (padding == 2)
+    if (padding == 2) {
         padtype = 2048;
+    }
 
     ctx = rsa_get_pk_ctx(rsa);
-    if (ctx == 0)
+    if (ctx == 0) {
         goto end;
+    }
 
-    if (PK_pub_enc(ctx, to, &outLen, (void *)-1, from, (void *)flen, (void *)padtype) != 0)
+    if (PK_pub_enc(ctx, to, &outLen, (void *)-1, from, (void *)flen, (void *)padtype) != 0) {
         goto end;
+    }
     result = outLen;
 end:
     return result;
 }
 
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_crypt.c RSA_private_encrypt
-int RSA_private_encrypt(int flen, unsigned char *from, unsigned char *to,
-                         RSA *rsa, int padding) {
+int RSA_private_encrypt(int flen, unsigned char *from, unsigned char *to, RSA *rsa, int padding) {
     int result = 0;
     void *ctx = 0;
     int outLen;
     int padtype = 0;
 
-    if (padding == 2)
+    if (padding == 2) {
         padtype = 2048;
+    }
 
     ctx = rsa_get_pk_ctx(rsa);
-    if (ctx == 0)
+    if (ctx == 0) {
         goto end;
+    }
 
-    if (PK_priv_enc(ctx, to, &outLen, (void *)-1, from, (void *)flen, (void *)padtype) != 0)
+    if (PK_priv_enc(ctx, to, &outLen, (void *)-1, from, (void *)flen, (void *)padtype) != 0) {
         goto end;
+    }
     result = outLen;
 end:
     return result;
 }
 
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_crypt.c RSA_public_decrypt
-int RSA_public_decrypt(int flen, unsigned char *from, unsigned char *to,
-                        RSA *rsa, int padding) {
+int RSA_public_decrypt(int flen, unsigned char *from, unsigned char *to, RSA *rsa, int padding) {
     int result = 0;
     void *ctx = 0;
     int outLen;
     int padtype = 0;
 
-    if (padding == 2)
+    if (padding == 2) {
         padtype = 2048;
+    }
 
     ctx = rsa_get_pk_ctx(rsa);
-    if (ctx == 0)
+    if (ctx == 0) {
         goto end;
+    }
 
-    if (PK_pub_dec(ctx, to, &outLen, (void *)-1, from, (void *)flen, (void *)padtype) != 0)
+    if (PK_pub_dec(ctx, to, &outLen, (void *)-1, from, (void *)flen, (void *)padtype) != 0) {
         goto end;
+    }
     result = outLen;
 end:
     return result;

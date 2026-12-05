@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_enc_ctxnew.c). */
-/*
- * EVP_CIPHER_CTX_new and EVP_CipherInit, from crypto/evp/evp_enc.c.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_enc_ctxnew.c). EVP_CIPHER_CTX_new and EVP_CipherInit, from
+   crypto/evp/evp_enc.c. */
+
 /* crypto/evp/evp_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,38 +59,39 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the EVP_CIPHER_CTX has an allocated cipher_data buffer instead of the union c, which
- * init, new, free and cleanup manage. */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 
+/* SSL-C: the EVP_CIPHER_CTX has an allocated cipher_data buffer instead of the union c, which
+ * init, new, free and cleanup manage. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_ctxnew.c EVP_CIPHER_CTX_new
 #line 70
+
 EVP_CIPHER_CTX *EVP_CIPHER_CTX_new() {
     EVP_CIPHER_CTX *ctx;
 
-    ctx=NULL;
-    ctx=(EVP_CIPHER_CTX *)R_malloc(sizeof(EVP_CIPHER_CTX));
-    if (ctx == NULL)
-        {
-        ctx=NULL;
+    ctx = NULL;
+    ctx = (EVP_CIPHER_CTX *)R_malloc(sizeof(EVP_CIPHER_CTX));
+    if (ctx == NULL) {
+        ctx = NULL;
         goto err;
-        }
-    ctx->cipher=NULL;
-    ctx->cipher_data=NULL;
-    ctx->cipher_data_size=0;
-    ctx->flags_unk7c=0;
-    ctx->key_len=0;
-    ctx->ex_long=0;
-    if (!EVP_CIPHER_CTX_init(ctx))
-        goto err;
-    return(ctx);
-err:
-    if (ctx != NULL)
-        R_free(ctx);
-#line 173 /* the line number is part of the binary */
-    EVPerr(EVP_F_EVP_CIPHER_CTX_NEW,ERR_R_MALLOC_FAILURE);
-    return(NULL);
     }
+    ctx->cipher = NULL;
+    ctx->cipher_data = NULL;
+    ctx->cipher_data_size = 0;
+    ctx->flags_unk7c = 0;
+    ctx->key_len = 0;
+    ctx->ex_long = 0;
+    if (!EVP_CIPHER_CTX_init(ctx)) {
+        goto err;
+    }
+    return (ctx);
+err:
+    if (ctx != NULL) {
+        R_free(ctx);
+    }
+#line 173 /* the line number is part of the binary */
+    EVPerr(EVP_F_EVP_CIPHER_CTX_NEW, ERR_R_MALLOC_FAILURE);
+    return (NULL);
+}

@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_rsa_ctx_cert_file.c). */
-/*
- * SSL_CTX_use_certificate_file, from ssl/ssl_rsa.c.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_rsa_ctx_cert_file.c). SSL_CTX_use_certificate_file, from
+   ssl/ssl_rsa.c. */
+
 /* ssl/ssl_rsa.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -60,7 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
@@ -68,65 +66,62 @@
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
 #include "nethttp/sslc-2.1.0/crypto/pem/pem.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
 #ifndef NO_STDIO
 #line 589 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_rsa_ctx_cert_file.c SSL_CTX_use_certificate_file
 #line 76
+
 int SSL_CTX_use_certificate_file(ctx, file, type)
 SSL_CTX *ctx;
 char *file;
-int type; {
+int type;
+{
     int j;
-    BIO *in=NULL;
-    int ret=0;
-    X509 *x=NULL;
+    BIO *in = NULL;
+    int ret = 0;
+    X509 *x = NULL;
 
-    if (!SSLCERT_get_flag(1))
-        {
-        SSLerr(173,14);
+    if (!SSLCERT_get_flag(1)) {
+        SSLerr(173, 14);
         goto end;
-        }
-
-    in=BIO_new(BIO_s_file_internal());
-    if (in == NULL)
-        {
-        SSLerr(173,ERR_R_BUF_LIB);
-        goto end;
-        }
-
-    if (BIO_read_filename(in,file) <= 0)
-        {
-        SSLerr(173,ERR_R_SYS_LIB);
-        goto end;
-        }
-    if (type == SSL_FILETYPE_ASN1)
-        {
-        j=ERR_R_ASN1_LIB;
-        x=SSLCERT_from_binary_bio(in,NULL);
-        }
-    else if (type == SSL_FILETYPE_PEM)
-        {
-        j=ERR_R_PEM_LIB;
-        x=SSLCERT_PEM_read_bio_SSLCERT(in,NULL,ctx->default_passwd_callback);
-        }
-    else
-        {
-        SSLerr(173,SSL_R_BAD_SSL_FILETYPE);
-        goto end;
-        }
-
-    if (x == NULL)
-        {
-        SSLerr(173,j);
-        goto end;
-        }
-
-    ret=SSL_CTX_use_certificate(ctx,x);
-end:
-    if (x != NULL) SSLCERT_free(x);
-    if (in != NULL) BIO_free(in);
-    return(ret);
     }
+
+    in = BIO_new(BIO_s_file_internal());
+    if (in == NULL) {
+        SSLerr(173, ERR_R_BUF_LIB);
+        goto end;
+    }
+
+    if (BIO_read_filename(in, file) <= 0) {
+        SSLerr(173, ERR_R_SYS_LIB);
+        goto end;
+    }
+    if (type == SSL_FILETYPE_ASN1) {
+        j = ERR_R_ASN1_LIB;
+        x = SSLCERT_from_binary_bio(in, NULL);
+    } else if (type == SSL_FILETYPE_PEM) {
+        j = ERR_R_PEM_LIB;
+        x = SSLCERT_PEM_read_bio_SSLCERT(in, NULL, ctx->default_passwd_callback);
+    } else {
+        SSLerr(173, SSL_R_BAD_SSL_FILETYPE);
+        goto end;
+    }
+
+    if (x == NULL) {
+        SSLerr(173, j);
+        goto end;
+    }
+
+    ret = SSL_CTX_use_certificate(ctx, x);
+end:
+    if (x != NULL) {
+        SSLCERT_free(x);
+    }
+    if (in != NULL) {
+        BIO_free(in);
+    }
+    return (ret);
+}
+
 #endif

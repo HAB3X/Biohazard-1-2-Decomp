@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BD9C70 sk_delete
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_NAME_delete_entry; code derived from SSLeay / OpenSSL. */
+
 /* PAL X509_NAME_delete_entry, adapted from SSLeay 0.9.1b, crypto/x509/x509name.c.
  * See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -59,7 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include "pes6/https/ssleay_091b_types.h"
 
 typedef struct X509_name_entry_st {
@@ -74,7 +73,7 @@ typedef struct X509_name_st {
     unsigned char reserved0c[12];
 } X509_NAME;
 
-extern char *func_00BD9C70(STACK *stack, int index);
+extern char *sk_delete(STACK *stack, int index);
 
 // src: PES6 src/overlays/https/func_00BDF920.c func_00BDF920
 X509_NAME_ENTRY *X509_NAME_delete_entry(X509_NAME *name, int index) {
@@ -82,25 +81,29 @@ X509_NAME_ENTRY *X509_NAME_delete_entry(X509_NAME *name, int index) {
     int i, count, previous, next, difference;
     STACK *entries;
 
-    if (!name || name->entries->num <= index || index < 0)
+    if (!name || name->entries->num <= index || index < 0) {
         return 0;
+    }
     entries = name->entries;
-    removed = (X509_NAME_ENTRY *)func_00BD9C70(entries, index);
+    removed = (X509_NAME_ENTRY *)sk_delete(entries, index);
     count = entries->num;
     name->modified = 1;
-    if (index == count)
+    if (index == count) {
         return removed;
+    }
 
-    if (index)
+    if (index) {
         previous = ((X509_NAME_ENTRY *)entries->data[index - 1])->set;
-    else
+    } else {
         previous = removed->set - 1;
+    }
     next = ((X509_NAME_ENTRY *)entries->data[index])->set;
     if (index && previous + 1 < next) {
         difference = next - previous - 1;
         /* PAL adjusts the preceding entry on each iteration. */
-        for (i = index; i < count; i++)
+        for (i = index; i < count; i++) {
             ((X509_NAME_ENTRY *)entries->data[index - 1])->set -= difference;
+        }
     }
     return removed;
 }

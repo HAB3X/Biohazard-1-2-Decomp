@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: bn_add_words; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_asm.c (bn_add_words).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -63,8 +64,9 @@
 unsigned long bn_add_words(unsigned long *r, unsigned long *a, unsigned long *b, int n) {
     unsigned long c, l, t;
 
-    if (n <= 0)
+    if (n <= 0) {
         return ((unsigned long)0);
+    }
 
     c = 0;
     for (;;) {
@@ -74,8 +76,9 @@ unsigned long bn_add_words(unsigned long *r, unsigned long *a, unsigned long *b,
         l = (t + b[0]);
         c += (l < t);
         r[0] = l;
-        if (--n <= 0)
+        if (--n <= 0) {
             break;
+        }
 
         t = a[1];
         t = (t + c);
@@ -83,8 +86,9 @@ unsigned long bn_add_words(unsigned long *r, unsigned long *a, unsigned long *b,
         l = (t + b[1]);
         c += (l < t);
         r[1] = l;
-        if (--n <= 0)
+        if (--n <= 0) {
             break;
+        }
 
         t = a[2];
         t = (t + c);
@@ -92,8 +96,9 @@ unsigned long bn_add_words(unsigned long *r, unsigned long *a, unsigned long *b,
         l = (t + b[2]);
         c += (l < t);
         r[2] = l;
-        if (--n <= 0)
+        if (--n <= 0) {
             break;
+        }
 
         t = a[3];
         t = (t + c);
@@ -101,8 +106,9 @@ unsigned long bn_add_words(unsigned long *r, unsigned long *a, unsigned long *b,
         l = (t + b[3]);
         c += (l < t);
         r[3] = l;
-        if (--n <= 0)
+        if (--n <= 0) {
             break;
+        }
 
         a += 4;
         b += 4;

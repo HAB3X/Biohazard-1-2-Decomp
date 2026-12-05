@@ -1,51 +1,52 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c). */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c). HTTPS layer of the HTTP library on SSL-C: certificate and
+   key loading, the TLS handshake with its verification callbacks, encrypted I/O, and the debug traces of the handshake. */
+
+/* the donor headers' and sources' names for these */
 #define g_https_acc1_len Read_dump_buf_len
 #define g_https_acc2_len Write_dump_buf_len
 #define g_https_alloc malloc_func
 #define g_https_free free_func
 #define g_https_method meth
 #define g_https_realloc realloc_func
-/*
- * HTTPS layer of the HTTP library on SSL-C: certificate and key loading,
- * the TLS handshake with its verification callbacks, encrypted I/O, and
- * the debug traces of the handshake.
- */
-
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-
 #include "nethttp/http/scehttp.h"
 
 void scePrintf(const char *fmt, ...);
+
 #include "openbn/rcom-1.1.0/r_com.h"
 #include "openbn/sslc-2.1.0/crypto/err/err.h"
 #include "nethttp/sslc-2.1.0/crypto/pem/pem.h"
 #include "nethttp/rcom-1.1.0/sslcert.h"
 
 extern int g_https_acc1_len;
+
 extern int g_https_acc2_len;
 
 extern SSL_METHOD *g_https_method;
 
 extern void *(*g_https_alloc)(unsigned int size);
+
 extern void *(*g_https_realloc)(void *p, unsigned int size);
+
 extern void (*g_https_free)(void *p);
 
-void https_trace(int c);
 void signal_output(void);
 
 /* Installs the memory hooks (the user's, or xmalloc and friends) for the
    SSL and RSA libraries, initializes SSL and picks the client method from
    mode (0 = SSLv23, 1 = SSLv2, 2 = SSLv3, 3 = TLSv1). Returns 0, or < 0. */
 extern char D_0071A9A0[];
+
 extern char D_0071A9C8[];
+
 // src: OPENBN src/http/scehttps.c https_ssl_setup
 #line 68
-int https_init_common(int mode)
-{
+
+int https_init_common(int mode) {
     int ret;
 
     g_https_alloc = sceHTTPLibMallocFunction ? sceHTTPLibMallocFunction : xmalloc;
@@ -81,35 +82,15 @@ done:
     return ret;
 }
 
-
-
 void print_cert_info(X509 *x);
-
-int https_verify_chain(void *unused, void *chain, int ncert, struct sceHTTPClient *conn, int *out);
-void https_info_cb(SSL *ssl, int where, int ret);
-void https_alert_cb(SSL *ssl, int where, int ret);
-int https_accum(void *unused1, int type, const char *src, int len, int unused5, int ret);
-
-
-
-
-
-
-
-
-
-void https_info_cb(SSL *ssl, int where, int ret);
-
-void https_alert_cb(SSL *ssl, int where, int ret);
-
-int https_match_hostname(const char *host, X509 *cert);
-
 
 /* Converts an ASN1 time to "YYYYMMDDHHMMSS": UTCTime (13 bytes) gets the
    century from its first digit (< '5' -> 20), GeneralizedTime (15 bytes)
    is copied. Returns 0, or -1. */
 extern char D_0071B008[];
+
 extern char D_0071B028[];
+
 // src: OPENBN src/http/scehttps.c https_asn1_time_to_str
 int create_cert_time(char *out, int type, const char *data, long len) {
     if (type == 23) {
@@ -136,14 +117,6 @@ int create_cert_time(char *out, int type, const char *data, long len) {
     return 0;
 }
 
-int https_match_hostname(const char *host, X509 *cert);
-
-#define HTTPS_SET_INTERNAL_ERR(p)   do { *(p) = -2003; } while (0)
-
-int https_verify_chain(void *unused, void *chain, int ncert, struct sceHTTPClient *conn, int *out);
-
-int https_accum(void *unused1, int type, const char *src, int len, int unused5, int ret);
-
 // src: OPENBN src/http/scehttps.c https_busy_wait
 void signal_output(void) {
     int i;
@@ -151,28 +124,37 @@ void signal_output(void) {
     int n;
 
     n = g_https_acc2_len;
-    if (n > 0)
+    if (n > 0) {
         for (i = 0; i < n; i++)
             ;
-    if (g_https_acc1_len > 0)
+    }
+    if (g_https_acc1_len > 0) {
         for (i = 0; i < g_https_acc1_len; i++)
             ;
+    }
 }
-
-void https_trace(int c);
 
 void print_name_info(X509_NAME *name);
 
 /* Debug dump of a certificate on stderr. */
 extern char D_0071B1B8[];
+
 extern char D_0071B1D8[];
+
 extern char D_0071B1F0[];
+
 extern char D_0071B1F8[];
+
 extern char D_0071B210[];
+
 extern char D_0071B230[];
+
 extern char D_0071B250[];
+
 extern char D_0071B270[];
+
 extern char D_0071B290[];
+
 // src: OPENBN src/http/scehttps.c https_dump_cert
 void print_cert_info(X509 *x) {
     char buf[64];
@@ -180,11 +162,13 @@ void print_cert_info(X509 *x) {
 
     scePrintf(D_0071B1B8 /* "      Certificate version: %d\n" */, (int)X509_get_version(x) + 1);
     scePrintf(D_0071B1D8 /* "      Valid from:%s - " */, X509_get_notBefore_str(x));
-    if (X509_get_notBefore_buf(x, buf, 64))
+    if (X509_get_notBefore_buf(x, buf, 64)) {
         scePrintf(D_0071B1F0 /* "%s\n" */, buf);
+    }
     scePrintf(D_0071B1F8 /* "      Valid to  :%s - " */, X509_get_notAfter_str(x));
-    if (X509_get_notAfter_buf(x, buf, 64))
+    if (X509_get_notAfter_buf(x, buf, 64)) {
         scePrintf(D_0071B1F0 /* "%s\n" */, buf);
+    }
     scePrintf(D_0071B210 /* "      Public key is %d bits\n" */, X509_get_pubkey_bits(x));
     X509_get_serialNumber_buf(x, buf, 64);
     scePrintf(D_0071B230 /* "      The Serial Number is:%s\n" */, buf);
@@ -199,9 +183,13 @@ void print_cert_info(X509 *x) {
 
 /* Debug dump of an X509_NAME on stderr. */
 extern char D_0071B2B0[];
+
 extern char D_0071B2C0[];
+
 extern char D_0071B2C8[];
+
 extern char D_0071B2D0[];
+
 // src: OPENBN src/http/scehttps.c https_dump_name
 void print_name_info(X509_NAME *name) {
     char buf[512];

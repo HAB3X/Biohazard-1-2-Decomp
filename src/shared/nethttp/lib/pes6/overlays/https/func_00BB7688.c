@@ -1,19 +1,13 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7688.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define D_00BB7858 obj_name_cmp
-#define D_00BB78D0 obj_name_hash
-#define func_00BB6020 lh_new
-#define func_00BB7688 OBJ_NAME_init
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: OBJ_NAME_init.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7688.c. */
 
 typedef struct lhash_node_st {
     char *data;
     struct lhash_node_st *next;
     unsigned long hash;
 } LHASH_NODE;
+
 typedef struct lhash_st {
     LHASH_NODE **b;
     int (*comp)();
@@ -40,7 +34,7 @@ typedef struct lhash_st {
     unsigned long num_hash_comps;
     int error;
 } LHASH;
-extern LHASH *func_00BB6020(unsigned long (*h)(), int (*c)());
+
 typedef struct asn1_object_st {
     const char *sn;
     const char *ln;
@@ -49,20 +43,23 @@ typedef struct asn1_object_st {
     unsigned char *data;
     int flags;
 } ASN1_OBJECT;
+
 typedef struct added_obj_st {
     int type;
     ASN1_OBJECT *obj;
 } ADDED_OBJ;
 
 extern LHASH *D_00716FC0;
-extern unsigned long D_00BB78D0(ADDED_OBJ *ca);
-extern int D_00BB7858(ADDED_OBJ *ca, ADDED_OBJ *cb);
 
+extern unsigned long obj_name_hash(ADDED_OBJ *ca);
+
+extern int obj_name_cmp(ADDED_OBJ *ca, ADDED_OBJ *cb);
 
 // src: PES6 src/overlays/https/func_00BB7688.c func_00BB7688
-int func_00BB7688(void) {
-    if (D_00716FC0 != ((void *)0))
+int OBJ_NAME_init(void) {
+    if (D_00716FC0 != ((void *)0)) {
         return 1;
-    D_00716FC0 = func_00BB6020(D_00BB78D0, D_00BB7858);
+    }
+    D_00716FC0 = lh_new(obj_name_hash, obj_name_cmp);
     return D_00716FC0 != ((void *)0);
 }

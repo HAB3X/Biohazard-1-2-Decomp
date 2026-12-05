@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c). */
-#define SSLv3_data D_00719208
-#define ssl3_default_timeout func_006FB650
-#define sslv3_base_method func_006FB658
+
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -61,22 +59,20 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define SSLv3_data D_00719208
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
-
 #define SSL3_NUM_CIPHERS    (sizeof(ssl3_ciphers)/sizeof(SSL_CIPHER))
-
 #ifndef NOPROTO
-long ssl3_default_timeout(void );
-void ssl3_cleanup_tmp(SSL *s);
-int ssl3_set_tmp_dh(DH **pp, DH *dh);
-int ssl3_set_tmp_rsa(RSA **pp, RSA *rsa);
+
+long ssl3_default_timeout(void);
+
 #else
+
 long ssl3_default_timeout();
-void ssl3_cleanup_tmp();
-int ssl3_set_tmp_dh();
-int ssl3_set_tmp_rsa();
+
 #endif
 
 extern SSL_CIPHER ssl3_ciphers[35];
@@ -87,26 +83,19 @@ extern SSL_METHOD SSLv3_data;
 long ssl3_default_timeout() {
     /* 2 hours, the 24 hours mentioned in the SSLv3 spec
      * is way too long for http, the cache would over fill */
-    return(60*60*2);
-    }
+    return (60 * 60 * 2);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c sslv3_base_method
 SSL_METHOD *sslv3_base_method() {
-    return(&SSLv3_data);
-    }
+    return (&SSLv3_data);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_num_ciphers
 int ssl3_num_ciphers() {
-    return(SSL3_NUM_CIPHERS);
-    }
+    return (SSL3_NUM_CIPHERS);
+}
 
 #line 467 /* the line number is part of the binary */
-
-void ssl3_cleanup_tmp();
-
 #line 683 /* the line number is part of the binary */
-int ssl3_set_tmp_dh();
-
-int ssl3_set_tmp_rsa();
-
 #line 729 /* the line number is part of the binary */

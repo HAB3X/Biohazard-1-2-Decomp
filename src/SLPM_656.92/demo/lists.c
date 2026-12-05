@@ -53,6 +53,7 @@ extern u8 D_00569B30[];
 
 void func_005518F0(void *a, void *t, s32 n);
 void func_00555450(void *w);
+void func_0055C710(void);
 void func_005548E0(void *w);
 void func_00560630(void);
 void func_00560730(void);
@@ -159,6 +160,41 @@ s32 func_005553F0(void *unused, s32 n) {
     return -1;
 }
 
+/* Saves the options for the screen (File 2's func_00549A50 puts them back), keeping them in range,
+   then puts them back. */
+void func_0055C590(void) {
+    D_0023BE40->unk2C = D_00306590.unk2C;
+    D_0023BE40->vibration = D_00306590.vibration;
+    D_0023BE40->sound = D_00306590.sound;
+    D_0023BE40->seVol = D_00306590.seVol;
+    D_0023BE40->bgmVol = D_00306590.bgmVol;
+    D_0023BE40->adjustX = D_00306590.adjustX;
+    D_0023BE40->adjustY = D_00306590.adjustY;
+    D_0023BE40->brightness = D_00306590.brightness;
+    D_0023BE40->unk3D = D_00306590.unk3D;
+    if (D_0023BE40->unk2C > 5) {
+        D_0023BE40->unk2C = 0;
+    }
+    D_0023BE40->vibration &= 1;
+    D_0023BE40->sound &= 1;
+    if (D_0023BE40->bgmVol > 7) {
+        D_0023BE40->bgmVol = 7;
+    }
+    if (D_0023BE40->seVol > 7) {
+        D_0023BE40->seVol = 7;
+    }
+    if (D_0023BE40->adjustX < -10 || D_0023BE40->adjustX > 10) {
+        D_0023BE40->adjustX = 0;
+    }
+    if (D_0023BE40->adjustY < -10 || D_0023BE40->adjustY > 10) {
+        D_0023BE40->adjustY = 0;
+    }
+    if (D_0023BE40->brightness < 0x38 || D_0023BE40->brightness > 0xA4) {
+        D_0023BE40->brightness = 0x80;
+    }
+    func_0055C710();
+}
+
 /* Puts the options the screen saved back (File 2's func_00549A50). */
 void func_0055C710(void) {
     D_00306590.unk2C = D_0023BE40->unk2C;
@@ -180,6 +216,170 @@ void func_00560350(void) {
             func_00560630();
         }
     }
+}
+
+typedef struct {
+    s16 v[6];
+} Item12;
+
+extern Item12 D_0056ADC0[];     /* the page's boxes */
+void func_0054BFF0(Item12 *t, s32 n, u32 color);
+void func_001B4300(s32 a);
+void func_001B4320(s32 x, s32 y);
+void func_001B4340(s32 a);
+void func_001B4370(s32 a);
+void func_001B4380(u32 color);
+void func_001B43C0(char *s);
+s32 measure_text_width(char *s);
+char **func_001C0220(s32 a);
+
+/* The list screen's record of what is open (as func_00552160 reads PickWork's start). */
+typedef struct {
+    u8 unk0[8];
+    s8 step;                /* 0x0008 */
+    u8 unk9[0x7598 - 9];
+    s32 nOpen;              /* 0x7598 */
+    s32 unk759C;
+    s32 open[0x80];         /* 0x75A0 */
+} UnlockWork;
+
+/* A yes/no step in the screen's work (D_0023BE40). */
+typedef struct {
+    u8 unk0[2];
+    u8 step;                /* 0x2 */
+    u8 yes;                 /* 0x3 */
+    u8 unk4[0x164 - 4];
+    s32 unk164;
+    s32 timer;              /* 0x168 */
+} ConfirmWork;
+
+#define CW ((ConfirmWork *)D_0023BE40)
+
+extern s16 D_0056B010[][2];     /* the four prompts' places */
+extern u8 D_0056B020[];
+extern u8 D_0056B068[];
+extern u8 D_0056B074[];
+extern u8 D_0056B080[];
+extern u8 D_0056B08C[];
+extern u32 D_002496B4;
+extern u8 D_00313867[];         /* (File 2's options, +0xC7) */
+char **func_001C1CA0(void);
+void func_005520A0(PickWork *w, s32 row, s32 id);
+s32 func_00552120(s32 n);
+void func_001AD470(void);
+void func_001BA7A0(s32 a);
+void func_001AEC40(void (*fn)(void));
+void func_001AECB0(void (*fn)(void));
+void func_001B6EF0(s32 a);
+void func_00549AC0(void);
+void func_0055F650(void);
+void func_0055F250(void);
+
+/* A confirmation prompt's boxes and lines (D_00313867 picks the second set). */
+void func_0055F0D0(void) {
+    s32 i;
+    char **msg;
+
+    msg = func_001C1CA0();
+    func_0054BFF0((Item12 *)D_0056B020, 6, -1);
+    func_0054BFF0((Item12 *)D_0056B068, 1, D_002496B4);
+    if (D_00313867[0] == 0) {
+        func_0054BFF0((Item12 *)D_0056B074, 1, -1);
+    } else {
+        func_0054BFF0((Item12 *)D_0056B080, 1, -1);
+    }
+    func_0054BFF0((Item12 *)D_0056B08C, 0xA, -1);
+    func_001B4340(-2);
+    func_001B4300(0x14);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    for (i = 0; i < 4; i++) {
+        if (D_00313867[0] == 1) {
+            if (i == 1) {
+                continue;
+            }
+        } else if (i == 2) {
+            continue;
+        }
+        func_001B4320(D_0056B010[i][0], D_0056B010[i][1]);
+        func_001B43C0(msg[i]);
+    }
+    func_001B4300(0x14);
+    func_001B4320(0x88, 0xD4);
+    func_001B43C0(msg[D_00313867[0] * 2 + 4]);
+    func_001B43C0(msg[D_00313867[0] * 2 + 5]);
+}
+
+/* The yes/no steps: fade in, choose (8 and 4 switch, 0x20 takes it), fade out, then act. */
+#ifdef NON_MATCHING   /* the last read of yes takes v0 where the original takes v1 */
+void func_0055F4C0(void *unused, u16 pad) {
+    switch (CW->step) {
+    case 0:
+        func_001AD470();
+        CW->unk164 = 0;
+        CW->timer = 10;
+        func_001BA7A0(10);
+        CW->step++;
+        CW->yes = 0;
+        func_001AEC40(func_0055F250);
+        break;
+    case 1:
+        if (--CW->timer == 0) {
+            CW->step++;
+        }
+        break;
+    case 2:
+        if ((pad & 8) || (pad & 4)) {
+            CW->yes ^= 1;
+            func_001B6EF0(2);
+        } else if (pad & 0x20) {
+            func_001B6EF0(4);
+            CW->step++;
+        }
+        break;
+    case 3:
+        CW->timer = 10;
+        func_001BA7A0(9);
+        CW->step++;
+        break;
+    case 4:
+        if (--CW->timer == 0) {
+            func_001AECB0(func_0055F250);
+            if (CW->yes == 0) {
+                func_00549AC0();
+            } else {
+                func_0055F650();
+            }
+        }
+        break;
+    }
+}
+#endif
+
+/* A page's boxes (six past page 10, else fifteen) and its title (func_001C0220 0x10). */
+void func_00560630(void) {
+    Item12 *t = D_0056ADC0;
+    char **msg;
+    s32 i;
+    s32 width;
+
+    if (D_0024B090[0] > 10) {
+        for (i = 0; i < 6; i++, t++) {
+            func_0054BFF0(t, 1, -1);
+        }
+    } else {
+        for (i = 0; i < 15; i++, t++) {
+            func_0054BFF0(t, 1, -1);
+        }
+    }
+    func_001B4340(-2);
+    func_001B4300(0x14);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    msg = func_001C0220(0x10);
+    width = measure_text_width(msg[0]);
+    func_001B4320((0x280 - width * 10) / 2, 0x32);
+    func_001B43C0(msg[0]);
 }
 
 /* A menu item (as title.c's File 2 MenuText2). */
@@ -338,4 +538,518 @@ s32 func_0055C190(void) {
         break;
     }
     return 0;
+}
+
+/* Empties the pick lists and, unless step 0xA with nothing, lists the opened entries. */
+#ifdef NON_MATCHING   /* the original keeps its values in caller-saved registers: its callees were static */
+void func_00552160(PickWork *w) {
+    UnlockWork *u = (UnlockWork *)w;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 0x20; j++) {
+            w->list[i][j] = -1;
+        }
+        w->count[i] = 0;
+    }
+    u->nOpen = 0;
+    if (u->step != 0xA || u->unk759C != 0) {
+        for (i = 0; i < 0x80; i++) {
+            if (func_00552120(i) != 0) {
+                u->open[u->nOpen] = i;
+                u->nOpen++;
+                func_005520A0(w, D_0035A080[i].unk2[0], i);
+            }
+        }
+    }
+}
+#endif
+
+/* The records screen's view of the screen work (D_0023BE40). */
+typedef struct {
+    u8 unk0;
+    u8 step;                /* 0x1 */
+    u8 unk2[2];
+    u16 pick;               /* 0x4 */
+    u16 unk6;
+    u16 unk8;
+    u8 unkA[0x160 - 0xA];
+    s32 count;              /* 0x160 */
+    u8 unk164[0x178 - 0x164];
+    f32 knob;               /* 0x178 */
+    f32 per;                /* 0x17C */
+    u8 unk180[0x1A8 - 0x180];
+    s32 unk1A8;
+    s32 unk1AC;
+    s32 list[0xB];          /* 0x1B0: the player's opened entries */
+    s32 nList;              /* 0x1DC */
+    s32 unk1E0;
+    s32 unk1E4;
+    u8 unk1E8[4];
+    s32 nRows;              /* 0x1EC */
+    s32 unk1F0;
+    s32 unk1F4;
+    u8 unk1F8[4];
+    s32 rows[0x104];        /* 0x1FC: the items listed */
+    u8 unk60C[4];
+    s32 unk610;
+    s32 unk614;
+} RecordWork;
+
+#define RW ((RecordWork *)D_0023BE40)
+
+/* A player's entries in the system save: bits from 0xA28. */
+typedef struct {
+    u8 unk0[0xA28];
+    u32 got[1];
+} RecordBits;
+
+extern Item12 D_0056B170[];     /* the records menu's boxes */
+extern s16 D_0056B130[][2];     /* its lines' places */
+extern s16 D_0056B148[];
+extern s16 D_0056B14A[];
+extern u32 D_002496B0;
+char **func_001C1E80(void);
+s32 func_00561230(s32 a);
+s32 func_005620F0(s32 a);
+s32 func_00561850(s32 id, s32 entry, s32 player);
+s32 func_00561C30(s32 id, s32 player);
+s32 func_00561E20(s32 id, s32 player);
+void func_005403B0(void *p);
+void func_001B5030(s32 a);
+void func_001B39B0(s32 a);
+void func_005442B0(void);
+s32 func_00562490(s32 player);
+void func_00562550(RecordWork *w, u32 kind, s32 b);
+void func_00562A20(void *p, u16 pad, u16 hold, s32 how);
+void func_00563000(void);
+void func_005638A0(void);
+
+extern char D_0056CA90[][0x100];    /* the menu's text lines */
+extern char D_0056CB90[];           /* line 1 */
+extern char D_0056CC90[];           /* line 2 */
+extern char D_0056C8C8[];           /* formats */
+extern char D_0056C8D0[];
+extern char D_0056C8D8[];
+extern char D_0056C8F0[];
+extern char D_0056C900[];
+extern char D_0056C930[];
+extern char D_0056C960[];
+extern char D_0056C990[];
+extern char D_0056C9A8[];
+extern char D_0056C9B8[];
+extern char D_0056C9D0[];
+extern char D_0056C9F0[];
+extern char D_0056CA10[];
+extern char D_0056CA18[];
+extern char D_0056CA20[];
+extern u8 D_00312758[];             /* per player (0x964 apart): the entries' opened bits */
+extern u8 D_003137DD[];
+extern s32 *D_0056B870[];           /* per character, the items listed under it (-1 ends) */
+char **func_001C1E00(void);
+char **func_001C1E20(void);
+char **func_001C1E40(void);
+char **func_001C1E60(void);
+char *func_001C1EC0(s32 id);
+char *func_001C1EF0(s32 id);
+char *func_001C1B20(s32 i);
+char *func_001C02A0(s32 id, s32 i);
+u8 func_00350CE0(u8 id);
+void func_00350A70(u8 player, u8 *out);
+
+/* The system save keeps a block per player (0x964 apart) with a table per character (0x90 apart); each
+   column of it has its own symbol. */
+extern u8 D_00311E18[];
+extern u8 D_00311E20[];
+extern u8 D_00311E28[];
+extern u8 D_00311E38[];
+extern u8 D_00311E98[];
+extern u8 D_00311EA0[];
+
+/* A column's value for the function's player, id and entry. */
+#define PERCHAR(type, base) (((type *)((base) + player * 0x964 + id * 0x90))[entry])
+
+/* Nine more counts per character and entry, 0x118 into a player's block. */
+typedef struct {
+    u8 unk0[0x118];
+    u16 count[9][4];
+} CharTable;
+
+/* A player's record counts in the system save (0x964 apart). */
+typedef struct {
+    u16 count[6];
+    u8 unkC[0x964 - 0xC];
+} PlayCounts;
+
+extern PlayCounts D_0031274C[];
+
+#define CAP9999(n) ((n) > 9999 ? 9999 : (n))
+
+/* A character's opened bits, 0x50 into its 8-byte slot of the system save. */
+typedef struct {
+    u8 unk0[0x50];
+    u32 got[2];
+} EntryBits;
+
+/* The items' bits in the system save. */
+typedef struct {
+    u8 unk0[0x28];
+    u32 got[8];
+} SaveBits;
+
+static inline u32 HasBit(u32 w, s32 i) {
+    return w & (1 << (i % 32));
+}
+
+#pragma optimization_level 4
+
+/* Fills the menu with the player's records for character id, entry; how many lines. */
+s32 func_00561850(s32 id, s32 entry, s32 player) {
+    char **msg;
+    s32 v[9];
+    s32 i;
+    s32 t;
+    s32 h;
+    s32 m;
+
+    msg = func_001C1E00();
+    memset(D_0056CA90, 0, 0x40000);
+    strcpy(D_0056CA90[0], msg[0]);
+    sprintf(D_0056CA90[1], D_0056C8D8, func_001C1EC0(id), func_001C1EF0(id));
+    strcpy(D_0056CA90[2], msg[1]);
+    h = CAP9999(PERCHAR(u16, D_00311E20));
+    m = CAP9999(PERCHAR(u16, D_00311E18));
+    sprintf(D_0056CA90[3], D_0056C8F0, h, msg[7], m, msg[7]);
+    strcpy(D_0056CA90[5], msg[2]);
+    for (i = 0; i < 9; i++) {
+        v[i] = CAP9999(((CharTable *)(D_00301D60 + player * 0x964 + id * 0x90))->count[i][entry]);
+    }
+    sprintf(D_0056CA90[6], D_0056C900, v[0], msg[7], v[1], msg[7], v[2], msg[7]);
+    sprintf(D_0056CA90[7], D_0056C930, v[3], msg[7], v[4], msg[7], v[5], msg[7]);
+    sprintf(D_0056CA90[8], D_0056C960, v[6], msg[7], v[7], msg[7], msg[8], v[8], msg[7]);
+    strcpy(D_0056CA90[10], msg[3]);
+    t = PERCHAR(u32, D_00311E28);
+    t = (u32)t > 100 * 108000 - 1 ? 100 * 108000 - 1 : t;
+    h = t / 108000;
+    t -= h * 108000;
+    m = t / 1800;
+    t -= m * 1800;
+    sprintf(D_0056CA90[11], D_0056C990, h, msg[9], m, msg[10], t / 30, msg[11]);
+    strcpy(D_0056CA90[13], msg[4]);
+    t = PERCHAR(u32, D_00311E38);
+    if ((u32)t > 999999999) {
+        t = 999999999;
+    }
+    sprintf(D_0056CA90[14], D_0056C9A8, t, msg[12]);
+    strcpy(D_0056CA90[16], msg[5]);
+    sprintf(D_0056CA90[17], D_0056C9B8, PERCHAR(u16, D_00311EA0), msg[7]);
+    strcpy(D_0056CA90[19], msg[6]);
+    sprintf(D_0056CA90[20], D_0056C9B8, PERCHAR(u16, D_00311E98), msg[7]);
+    return 22;
+}
+
+#pragma optimization_level reset
+
+/* Fills the menu with character id's name line and the entry titles the player has opened; how many lines. */
+s32 func_00561C30(s32 id, s32 player) {
+    char **title;
+    char *a;
+    char *b;
+    s32 n;
+    s32 i;
+    EntryBits *got;
+
+    memset(D_0056CA90, 0, 0x40000);
+    title = func_001C1E40();
+    n = 0;
+    strcpy(D_0056CA90[0], title[0]);
+    n++;
+    if (D_003137DD[0] == 0) {
+        a = func_001C1EC0(id);
+        b = func_001C1EF0(id);
+        sprintf(D_0056CA90[n], D_0056C9D0, a, b, func_00350CE0(id));
+    } else {
+        a = func_001C1EC0(id);
+        b = func_001C1EF0(id);
+        sprintf(D_0056CA90[n], D_0056C9F0, a, b, func_00350CE0(id));
+    }
+    if (HasBit(((u32 (*)[0x259])D_00312758)[player][id >> 5], id)) {
+        n++;
+        got = (EntryBits *)(D_00301D60 + id * 8);
+        for (i = 0; i < 0x40; i++) {
+            if (got->got[i >> 5] & (1 << (i & 0x1F))) {
+                sprintf(D_0056CA90[n], D_0056CA10, func_001C02A0(id, i));
+                n++;
+            }
+        }
+    }
+    return n + 1;
+}
+
+#ifdef NON_MATCHING   /* 7 instructions differ: two registers swapped in the second pass */
+/* Fills the menu with the opened items of character id's range and those listed under it, and picks them
+   into the work's rows; how many lines. */
+s32 func_00561E20(s32 id, s32 player) {
+    char *a;
+    s32 *p;
+    s32 *only;
+    char **title;
+    s32 first;
+    s32 base;
+    s32 n;
+    s32 g;
+    s32 i;
+    s32 k;
+
+    memset(D_0056CA90, 0, 0x40000);
+    title = func_001C1E60();
+    RW->nRows = 0;
+    for (i = 0; i < 0x104; i++) {
+        RW->rows[i] = -1;
+    }
+    n = 0;
+    strcpy(D_0056CA90[0], title[0]);
+    a = func_001C1EC0(id);
+    sprintf(D_0056CB90, D_0056C8D8, a, func_001C1EF0(id));
+    k = id - 1;
+    if (k < 0) {
+        k = 0;
+    }
+    n += 2;
+    first = k * 20 + 0xA0;
+    for (i = first; i < first + 20; i++) {
+        if (((SaveBits *)D_00301D60)->got[i / 32] & (1 << (i % 32))) {
+            sprintf(D_0056CA90[n], D_0056CA10, func_001C1B20(i));
+            n++;
+            RW->rows[RW->nRows++] = i;
+        }
+    }
+    for (g = 0; g < 8; g++) {
+        only = D_0056B870[id];
+        base = g * 20;
+        for (i = base; i < base + 20; i++) {
+            if (((SaveBits *)D_00301D60)->got[i / 32] & (1 << (i % 32))) {
+                for (p = only; *p != -1; p++) {
+                    if (*p == i) {
+                        sprintf(D_0056CA90[n], D_0056CA10, func_001C1B20(i));
+                        n++;
+                        RW->rows[RW->nRows++] = i;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return n;
+}
+#endif
+
+/* Fills the menu with the player's record counts and the four values of func_00350A70; how many lines. */
+s32 func_005620F0(s32 player) {
+    u8 got[4];
+    s32 line;
+    char **msg;
+
+    msg = func_001C1E20();
+    memset(D_0056CA90, 0, 0x40000);
+    line = 0;
+    strcpy(D_0056CA90[line], msg[0]);
+    strcpy(D_0056CA90[line + 1], msg[1]);
+    sprintf(D_0056CA90[line + 2], D_0056CA18, CAP9999(D_0031274C[player].count[0]), msg[7]);
+    strcpy(D_0056CA90[line + 4], msg[2]);
+    func_00350A70(player, got);
+    if (D_003137DD[0] == 0) {
+        sprintf(D_0056CA90[line + 5], D_0056C8C8, msg[8], got[0]);
+        sprintf(D_0056CA90[line + 6], D_0056C8C8, msg[9], got[1]);
+        sprintf(D_0056CA90[line + 7], D_0056C8C8, msg[10], got[2]);
+        line += 8;
+        sprintf(D_0056CA90[line], D_0056C8C8, msg[11], got[3]);
+    } else {
+        sprintf(D_0056CA90[line + 5], D_0056C8D0, msg[8], got[0]);
+        sprintf(D_0056CA90[line + 6], D_0056C8D0, msg[9], got[1]);
+        sprintf(D_0056CA90[line + 7], D_0056C8D0, msg[10], got[2]);
+        line += 8;
+        sprintf(D_0056CA90[line], D_0056C8D0, msg[11], got[3]);
+    }
+    strcpy(D_0056CA90[line + 2], msg[3]);
+    sprintf(D_0056CA90[line + 3], D_0056CA18, CAP9999(D_0031274C[player].count[1]), msg[7]);
+    strcpy(D_0056CA90[line + 5], msg[4]);
+    sprintf(D_0056CA90[line + 6], D_0056CA18, CAP9999(D_0031274C[player].count[2]), msg[7]);
+    strcpy(D_0056CA90[line + 8], msg[5]);
+    sprintf(D_0056CA90[line + 9], D_0056CA20, msg[12], CAP9999(D_0031274C[player].count[3]), msg[7]);
+    sprintf(D_0056CA90[line + 10], D_0056CA20, msg[13], CAP9999(D_0031274C[player].count[4]), msg[7]);
+    strcpy(D_0056CA90[line + 12], msg[6]);
+    sprintf(D_0056CA90[line + 13], D_0056CA18, CAP9999(D_0031274C[player].count[5]), msg[7]);
+    return line + 15;
+}
+
+/* Lists player's opened entries (1-0xB) into the work's list; how many. */
+s32 func_00562490(s32 player) {
+    RecordBits *bits;
+    s32 i;
+
+    RW->nList = 0;
+    for (i = 0; i < 0xB; i++) {
+        RW->list[i] = -1;
+    }
+    i = 1;
+    bits = (RecordBits *)((u8 (*)[0x964])D_00301D60)[player];
+    for (; i <= 0xB; i++) {
+        if (bits->got[i >> 5] & (1 << (i % 32))) {
+            RW->list[RW->nList] = i;
+            RW->nList++;
+        }
+    }
+    return RW->nList;
+}
+
+/* A scroll bar's knob (len long) and step for n entries, rows shown (most without scrolling). */
+static inline void SetScroll(RecordWork *w, s32 n, s32 most, s32 rows, f32 len) {
+    f32 share;
+
+    if (n <= most) {
+        share = 0.0f;
+    } else {
+        share = (f32)rows / (f32)n;
+    }
+    if (n - rows <= 0) {
+        w->knob = len;
+        w->per = 0.0f;
+    } else {
+        w->knob = len * share;
+        w->per = (len - w->knob) / ((f32)(n - 1) - (f32)(rows - 1));
+    }
+}
+
+/* Fills the picked list (kind) and sets its scroll bar. */
+void func_00562550(RecordWork *w, u32 kind, s32 b) {
+    s32 n;
+
+    switch (kind) {
+    case 0:
+        kind = func_00561230(b);
+        break;
+    case 1:
+        kind = func_005620F0(b);
+        break;
+    case 2:
+        kind = RW->nList;
+        SetScroll(w, kind, 4, 5, 200.0f);
+        return;
+    case 3:
+        kind = func_00561850(w->unk1A8, w->unk1AC, b);
+        break;
+    case 4:
+        w->unk610 = 0;
+        w->unk614 = 0;
+        kind = func_00561C30(w->unk1A8, b);
+        break;
+    case 5:
+        w->unk1F0 = 0;
+        w->unk1F4 = 0;
+        n = func_00561E20(w->unk1A8, b);
+        SetScroll(w, n, 8, 8, 120.0f);
+        w->count = (s16)n;
+        return;
+    }
+    SetScroll(w, kind, 13, 13, 200.0f);
+    w->count = (s16)kind;
+}
+
+/* The records menu: back, or one of the two lists (0x20), picked with 1 and 2. */
+void func_005627B0(void *p, u16 pad, u16 hold) {
+    switch (RW->step) {
+    case 0:
+        RW->step++;
+        func_001AEC40(func_005442B0);
+        func_001AEC40(func_00563000);
+    case 1:
+        if (pad & 0x10) {
+            func_001B6EF0(1);
+            func_001B5030(0);
+            func_001B39B0(6);
+            func_001AECB0(func_005442B0);
+            func_001AECB0(func_00563000);
+            func_005403B0(p);
+        } else if (pad & 0x20) {
+            func_001B6EF0(4);
+            RW->unk6 = 0;
+            RW->unk8 = 0;
+            switch (RW->pick) {
+            case 0:
+                func_00562490(1);
+                RW->unk1E0 = 0;
+                RW->unk1E4 = 0;
+                RW->step = 2;
+                func_00562550((RecordWork *)D_0023BE40, RW->unk6, 1);
+                func_001AECB0(func_00563000);
+                func_001AEC40(func_005638A0);
+                break;
+            case 1:
+                func_00562490(0);
+                RW->unk1E0 = 0;
+                RW->unk1E4 = 0;
+                RW->step = 3;
+                func_00562550((RecordWork *)D_0023BE40, RW->unk6, 0);
+                func_001AECB0(func_00563000);
+                func_001AEC40(func_005638A0);
+                break;
+            case 2:
+                break;
+            }
+        } else if ((hold & 1) && RW->pick != 0) {
+            RW->pick--;
+            func_001B6EF0(2);
+        } else if ((hold & 2) && RW->pick != 1) {
+            func_001B6EF0(2);
+            RW->pick++;
+        }
+        break;
+    case 2:
+        func_00562A20(p, pad, hold, 1);
+        break;
+    case 3:
+        func_00562A20(p, pad, hold, 0);
+        break;
+    case 4:
+        break;
+    }
+}
+
+/* The records menu drawn: its boxes, the picked line lit, title and prompts. */
+void func_00563000(void) {
+    Item12 box;
+    s32 i;
+    s32 y;
+    char **msg;
+    s32 width;
+
+    func_0054BFF0(D_0056B170, 7, -1);
+    for (i = 0; i < 2; i++) {
+        box = D_0056B170[i + 7];
+        if (i == RW->pick) {
+            func_0054BFF0(&box, 1, D_002496B4);
+        } else {
+            func_0054BFF0(&box, 1, D_002496B0);
+        }
+    }
+    msg = func_001C1E80();
+    func_001B4340(-2);
+    func_001B4300(0x18);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    width = measure_text_width(msg[0]);
+    func_001B4320((0x280 - width * 12) / 2, D_0056B130[0][1]);
+    func_001B43C0(msg[0]);
+    func_001B4300(0x14);
+    for (i = 1; i < 3; i++) {
+        y = D_0056B130[i][1];
+        width = measure_text_width(msg[i]);
+        func_001B4320((0x280 - width * 10) / 2, y);
+        func_001B43C0(msg[i]);
+    }
+    func_001B4300(0x14);
+    func_001B4320(D_0056B148[0], D_0056B14A[0]);
+    func_001B43C0(msg[6]);
 }

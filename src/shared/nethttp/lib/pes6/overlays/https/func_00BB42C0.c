@@ -1,26 +1,26 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB42C0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BB42C0 EVP_CIPHER_CTX_free
-#define func_00BB4300 EVP_CIPHER_CTX_cleanup
-#define func_00BC0A88 R_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_CIPHER_CTX_free.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB42C0.c. */
+
+#include "nethttp/sslc/mem.h"
 #include "pes6/m2c.h"
 
-extern void func_00BB4300(s32 *);
-extern void func_00BC0A88(void *);
+/* a cipher context, as far as this reaches it */
+typedef struct {
+    /* 0x00 */ char unk_00[0x78];
+    /* 0x78 */ void *cipher_data;
+} EvpCipherCtx;
 
+extern void EVP_CIPHER_CTX_cleanup(s32 *);
 
 // src: PES6 src/overlays/https/func_00BB42C0.c func_00BB42C0
-void func_00BB42C0(void *arg0) {
+void EVP_CIPHER_CTX_free(void *arg0) {
     void *temp_a0;
 
-    func_00BB4300(arg0);
-    temp_a0 = M2C_FIELD(arg0, void **, 0x78);
+    EVP_CIPHER_CTX_cleanup(arg0);
+    temp_a0 = ((EvpCipherCtx *)arg0)->cipher_data;
     if (temp_a0 != NULL) {
-        func_00BC0A88(temp_a0);
+        R_free(temp_a0);
     }
-    func_00BC0A88(arg0);
+    R_free(arg0);
 }

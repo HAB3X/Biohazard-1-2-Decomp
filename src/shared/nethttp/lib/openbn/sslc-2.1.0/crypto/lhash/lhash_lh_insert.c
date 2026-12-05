@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (lhash.c). */
+
 /* crypto/lhash/lhash.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,32 +58,27 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/rcom-1.1.0/r_com.h"
-
 #undef MIN_NODES
 #define MIN_NODES   16
-#define UP_LOAD     (2*LH_LOAD_MULT) /* load times 256  (default 2) */
-#define DOWN_LOAD   (LH_LOAD_MULT)   /* load times 256  (default 1) */
-
 #ifndef NOPROTO
 
-#define P_CP    char *
-#define P_CPP   char *,char *
 void expand(LHASH *lh);
+
 void contract(LHASH *lh);
+
 LHASH_NODE **getrn(LHASH *lh, char *data, unsigned long *rhash);
 
 #else
 
-#define P_CP
-#define P_CPP
 void expand();
+
 void contract();
+
 LHASH_NODE **getrn();
 
 #endif
@@ -90,139 +86,135 @@ LHASH_NODE **getrn();
 /* SSL-C: lh->error is cleared on entry and counts a failed allocation of the node. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_insert
 #line 190
+
 char *lh_insert(lh, data)
 LHASH *lh;
-char *data; {
+char *data;
+{
     unsigned long hash;
-    LHASH_NODE *nn,**rn;
+    LHASH_NODE *nn, **rn;
     char *ret;
 
-    lh->error=0;
+    lh->error = 0;
 
-    if (lh->up_load <= (lh->num_items*LH_LOAD_MULT/lh->num_nodes))
+    if (lh->up_load <= (lh->num_items * LH_LOAD_MULT / lh->num_nodes)) {
         expand(lh);
+    }
 
-    rn=getrn(lh,data,&hash);
+    rn = getrn(lh, data, &hash);
 
-    if (*rn == NULL)
-        {
-        if ((nn=(LHASH_NODE *)R_malloc(sizeof(LHASH_NODE))) == NULL)
-            {
+    if (*rn == NULL) {
+        if ((nn = (LHASH_NODE *)R_malloc(sizeof(LHASH_NODE))) == NULL) {
             lh->error++;
-            return(NULL);
-            }
-        nn->data=data;
-        nn->next=NULL;
+            return (NULL);
+        }
+        nn->data = data;
+        nn->next = NULL;
 #ifndef NO_HASH_COMP
-        nn->hash=hash;
+        nn->hash = hash;
 #endif
-        *rn=nn;
-        ret=NULL;
+        *rn = nn;
+        ret = NULL;
         lh->num_insert++;
         lh->num_items++;
-        }
-    else /* replace same key */
-        {
-        ret= (*rn)->data;
-        (*rn)->data=data;
+    } else /* replace same key */
+    {
+        ret = (*rn)->data;
+        (*rn)->data = data;
         lh->num_replace++;
-        }
-    return(ret);
     }
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_delete
 #line 231
+
 char *lh_delete(lh, data)
 LHASH *lh;
-char *data; {
+char *data;
+{
     unsigned long hash;
-    LHASH_NODE *nn,**rn;
+    LHASH_NODE *nn, **rn;
     char *ret;
 
-    lh->error=0;
+    lh->error = 0;
 
-    rn=getrn(lh,data,&hash);
+    rn = getrn(lh, data, &hash);
 
-    if (*rn == NULL)
-        {
+    if (*rn == NULL) {
         lh->num_no_delete++;
-        return(NULL);
-        }
-    else
-        {
-        nn= *rn;
-        *rn=nn->next;
-        ret=nn->data;
+        return (NULL);
+    } else {
+        nn = *rn;
+        *rn = nn->next;
+        ret = nn->data;
         R_free((char *)nn);
         lh->num_delete++;
-        }
+    }
 
     lh->num_items--;
-    if ((lh->num_nodes > MIN_NODES) &&
-        (lh->down_load >= (lh->num_items*LH_LOAD_MULT/lh->num_nodes)))
+    if ((lh->num_nodes > MIN_NODES) && (lh->down_load >= (lh->num_items * LH_LOAD_MULT / lh->num_nodes))) {
         contract(lh);
-
-    return(ret);
     }
+
+    return (ret);
+}
 
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c expand
 #line 321
-void expand(lh)
-LHASH *lh; {
-    LHASH_NODE **n,**n1,**n2,*np;
-    unsigned int p,i,j;
-    unsigned long hash,nni;
+
+void expand(lh) LHASH *lh;
+{
+    LHASH_NODE **n, **n1, **n2, *np;
+    unsigned int p, i, j;
+    unsigned long hash, nni;
 
     lh->num_nodes++;
     lh->num_expands++;
-    p=(int)lh->p++;
-    n1= &(lh->b[p]);
-    n2= &(lh->b[p+(int)lh->pmax]);
-    *n2=NULL;        /* 27/07/92 - eay - undefined pointer bug */
-    nni=lh->num_alloc_nodes;
+    p = (int)lh->p++;
+    n1 = &(lh->b[p]);
+    n2 = &(lh->b[p + (int)lh->pmax]);
+    *n2 = NULL;        /* 27/07/92 - eay - undefined pointer bug */
+    nni = lh->num_alloc_nodes;
 
-    for (np= *n1; np != NULL; )
-        {
+    for (np = *n1; np != NULL;) {
 #ifndef NO_HASH_COMP
-        hash=np->hash;
+        hash = np->hash;
 #else
-        hash=(*(lh->hash))(np->data);
+        hash = (*(lh->hash))(np->data);
         lh->num_hash_calls++;
 #endif
-        if ((hash%nni) != p)
-            { /* move it */
-            *n1= (*n1)->next;
-            np->next= *n2;
-            *n2=np;
-            }
-        else
-            n1= &((*n1)->next);
-        np= *n1;
+        if ((hash % nni) != p) { /* move it */
+            *n1 = (*n1)->next;
+            np->next = *n2;
+            *n2 = np;
+        } else {
+            n1 = &((*n1)->next);
         }
+        np = *n1;
+    }
 
-    if ((lh->p) >= lh->pmax)
-        {
-        j=(int)lh->num_alloc_nodes*2;
-        n=(LHASH_NODE **)R_realloc((char *)lh->b,
-            (unsigned int)sizeof(LHASH_NODE *)*j,
-            (unsigned int)sizeof(LHASH_NODE *)*lh->num_alloc_nodes);
-        if (n == NULL)
-            {
+    if ((lh->p) >= lh->pmax) {
+        j = (int)lh->num_alloc_nodes * 2;
+        n = (LHASH_NODE **)R_realloc((char *)lh->b, (unsigned int)sizeof(LHASH_NODE *) * j,
+                                     (unsigned int)sizeof(LHASH_NODE *) * lh->num_alloc_nodes);
+        if (n == NULL) {
 /*			fputs("realloc error in lhash",stderr); */
             lh->error++;
-            lh->p=0;
+            lh->p = 0;
             return;
-            }
-        /* else */
-        for (i=(int)lh->num_alloc_nodes; i<j; i++)/* 26/02/92 eay */
-            n[i]=NULL;            /* 02/03/92 eay */
-        lh->pmax=lh->num_alloc_nodes;
-        lh->num_alloc_nodes=j;
-        lh->num_expand_reallocs++;
-        lh->p=0;
-        lh->b=n;
         }
+        /* else */
+        for (i = (int)lh->num_alloc_nodes; i < j; i++) {/* 26/02/92 eay */
+            n[i] = NULL;            /* 02/03/92 eay */
+        }
+        lh->pmax = lh->num_alloc_nodes;
+        lh->num_alloc_nodes = j;
+        lh->num_expand_reallocs++;
+        lh->p = 0;
+        lh->b = n;
     }
+}
 
 void contract();
 
@@ -230,35 +222,36 @@ void contract();
 LHASH_NODE **getrn(lh, data, rhash)
 LHASH *lh;
 char *data;
-unsigned long *rhash; {
-    LHASH_NODE **ret,*n1;
-    unsigned long hash,nn;
+unsigned long *rhash;
+{
+    LHASH_NODE **ret, *n1;
+    unsigned long hash, nn;
     int (*cf)();
 
-    hash=(*(lh->hash))(data);
+    hash = (*(lh->hash))(data);
     lh->num_hash_calls++;
-    *rhash=hash;
+    *rhash = hash;
 
-    nn=hash%lh->pmax;
-    if (nn < lh->p)
-        nn=hash%lh->num_alloc_nodes;
+    nn = hash % lh->pmax;
+    if (nn < lh->p) {
+        nn = hash % lh->num_alloc_nodes;
+    }
 
-    cf=lh->comp;
-    ret= &(lh->b[(int)nn]);
-    for (n1= *ret; n1 != NULL; n1=n1->next)
-        {
+    cf = lh->comp;
+    ret = &(lh->b[(int)nn]);
+    for (n1 = *ret; n1 != NULL; n1 = n1->next) {
 #ifndef NO_HASH_COMP
         lh->num_hash_comps++;
-        if (n1->hash != hash)
-            {
-            ret= &(n1->next);
+        if (n1->hash != hash) {
+            ret = &(n1->next);
             continue;
-            }
+        }
 #endif
         lh->num_comp_calls++;
-        if ((*cf)(n1->data,data) == 0)
+        if ((*cf)(n1->data, data) == 0) {
             break;
-        ret= &(n1->next);
         }
-    return(ret);
+        ret = &(n1->next);
     }
+    return (ret);
+}

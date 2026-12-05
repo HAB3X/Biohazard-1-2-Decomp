@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c). */
+
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,8 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the two HMAC contexts are allocated (HMAC_new/HMAC_free) */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "nethttp/sslc-2.1.0/crypto/hmac/hmac.h"
@@ -67,24 +66,22 @@
 int tls1_PRF();
 
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_generate_master_secret
-int tls1_generate_master_secret(s,out,p,len)
+int tls1_generate_master_secret(s, out, p, len)
 SSL *s;
 unsigned char *out;
 unsigned char *p;
-int len; {
-    unsigned char buf[SSL3_RANDOM_SIZE*2+TLS_MD_MASTER_SECRET_CONST_SIZE];
+int len;
+{
+    unsigned char buf[SSL3_RANDOM_SIZE * 2 + TLS_MD_MASTER_SECRET_CONST_SIZE];
     unsigned char buff[SSL_MAX_MASTER_KEY_LENGTH];
 
     /* Setup the stuff to munge */
-    memcpy(buf,TLS_MD_MASTER_SECRET_CONST,
-        TLS_MD_MASTER_SECRET_CONST_SIZE);
-    memcpy(&(buf[TLS_MD_MASTER_SECRET_CONST_SIZE]),
-        s->s3->client_random,SSL3_RANDOM_SIZE);
-    memcpy(&(buf[SSL3_RANDOM_SIZE+TLS_MD_MASTER_SECRET_CONST_SIZE]),
-        s->s3->server_random,SSL3_RANDOM_SIZE);
-    if (tls1_PRF(s->ctx->md5,s->ctx->sha1,
-        buf,TLS_MD_MASTER_SECRET_CONST_SIZE+SSL3_RANDOM_SIZE*2,p,len,
-        s->session->master_key,buff,SSL3_MASTER_SECRET_SIZE) == 0)
-        return(0);
-    return(SSL3_MASTER_SECRET_SIZE);
+    memcpy(buf, TLS_MD_MASTER_SECRET_CONST, TLS_MD_MASTER_SECRET_CONST_SIZE);
+    memcpy(&(buf[TLS_MD_MASTER_SECRET_CONST_SIZE]), s->s3->client_random, SSL3_RANDOM_SIZE);
+    memcpy(&(buf[SSL3_RANDOM_SIZE + TLS_MD_MASTER_SECRET_CONST_SIZE]), s->s3->server_random, SSL3_RANDOM_SIZE);
+    if (tls1_PRF(s->ctx->md5, s->ctx->sha1, buf, TLS_MD_MASTER_SECRET_CONST_SIZE + SSL3_RANDOM_SIZE * 2, p, len,
+                 s->session->master_key, buff, SSL3_MASTER_SECRET_SIZE) == 0) {
+        return (0);
     }
+    return (SSL3_MASTER_SECRET_SIZE);
+}

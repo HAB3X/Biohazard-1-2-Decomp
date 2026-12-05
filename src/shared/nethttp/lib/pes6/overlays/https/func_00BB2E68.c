@@ -1,19 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BB2E68 EVP_DecodeUpdate
-#define func_00BB3090 EVP_DecodeBlock
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_DecodeUpdate.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c. */
 
 #include "pes6/https/ssleay_091b_types.h"
 
 extern unsigned char D_00716980[128];
-extern int func_00BB3090(unsigned char *t, unsigned char *f, int n);
+
+extern int EVP_DecodeBlock(unsigned char *t, unsigned char *f, int n);
 
 // src: PES6 src/overlays/https/func_00BB2E68.c func_00BB2E68
-int func_00BB2E68(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned char *in, int inl) {
+int EVP_DecodeUpdate(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned char *in, int inl) {
     int seof = -1;
     int eof = 0;
     int rv = -1;
@@ -49,8 +45,9 @@ int func_00BB2E68(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned c
             goto end;
         }
         if (tmp == '=') {
-            if (seof == (-1))
+            if (seof == (-1)) {
                 seof = n;
+            }
             eof++;
         }
         if (v == 0xF0) {
@@ -61,14 +58,16 @@ int func_00BB2E68(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned c
             }
         }
         exp_nl = 0;
-        if (((i + 1) == inl) && (((n & 3) == 0) || eof))
+        if (((i + 1) == inl) && (((n & 3) == 0) || eof)) {
             v = 0xF2;
+        }
         if ((v == 0xF2) || (n >= 64)) {
-            if ((v != 0xF2) && (n >= 64))
+            if ((v != 0xF2) && (n >= 64)) {
                 exp_nl = 1;
+            }
             tmp2 = v;
             if (n > 0) {
-                v = func_00BB3090(out, d, n);
+                v = EVP_DecodeBlock(out, d, n);
                 if (v < 0) {
                     rv = 0;
                     goto end;
@@ -82,8 +81,9 @@ int func_00BB2E68(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned c
             if ((v < ctx->length) && eof) {
                 rv = 0;
                 goto end;
-            } else
+            } else {
                 ctx->length = v;
+            }
             if (seof >= 0) {
                 rv = 0;
                 goto end;

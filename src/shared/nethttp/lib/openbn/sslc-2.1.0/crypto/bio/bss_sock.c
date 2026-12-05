@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_sock.c). */
+
 /* crypto/bio/bss_sock.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,116 +58,109 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #if !defined(NO_SOCK) || defined(BIO_FD)
-
 #include <stdio.h>
 #include <errno.h>
-#define USE_SOCKETS
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/bio/bio.h"
 #include "openbn/rcom/sio.h"
-
 #ifndef NOPROTO
-int sock_write(BIO *h,char *buf,int num);
-int sock_read(BIO *h,char *buf,int size);
-int sock_puts(BIO *h,char *str);
-long sock_ctrl(BIO *h,int cmd,long arg1,char *arg2);
+
+long sock_ctrl(BIO *h, int cmd, long arg1, char *arg2);
+
 int scefd_new(BIO *h);
+
 int sock_free(BIO *data);
+
 #else
-int sock_write();
-int sock_read();
-int sock_puts();
+
 long sock_ctrl();
+
 int scefd_new();
+
 int sock_free();
+
 #endif
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_new
 int scefd_new(bi)
 
-BIO *bi; {
-    bi->init=0;
-    bi->num=0;
-    bi->ptr=NULL;
-    bi->flags=0;
-    return(1);
-    }
+BIO *bi;
+{
+    bi->init = 0;
+    bi->num = 0;
+    bi->ptr = NULL;
+    bi->flags = 0;
+    return (1);
+}
 
 int sock_free();
 
-int sock_read();
-
-int sock_write();
-
 /* fork RCOM: BIO_C_SET_NBIO goes through the SIO_* layer (rcom/sio.h) */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_ctrl
-long sock_ctrl(b,cmd,num,ptr)
+long sock_ctrl(b, cmd, num, ptr)
 
 BIO *b;
 int cmd;
 long num;
-char *ptr; {
-    long ret=1;
+char *ptr;
+{
+    long ret = 1;
     int *ip;
 
-    switch (cmd)
-        {
+    switch (cmd) {
     case BIO_CTRL_RESET:
-        num=0;
+        num = 0;
     case BIO_C_FILE_SEEK:
-        ret=1;
+        ret = 1;
         break;
     case BIO_C_FILE_TELL:
     case BIO_CTRL_INFO:
-        ret=0;
+        ret = 0;
         break;
     case BIO_C_SET_FD:
 
         sock_free(b);
 
-        b->num= *((int *)ptr);
-        b->shutdown=(num&BIO_CLOSE)?1:0;
-        b->init=1;
+        b->num = *((int *)ptr);
+        b->shutdown = (num & BIO_CLOSE) ? 1 : 0;
+        b->init = 1;
         break;
     case BIO_C_GET_FD:
-        if (b->init)
-            {
-            ip=(int *)ptr;
-            if (ip != NULL) *ip=b->num;
-            ret=b->num;
+        if (b->init) {
+            ip = (int *)ptr;
+            if (ip != NULL) {
+                *ip = b->num;
             }
-        else
-            ret= -1;
+            ret = b->num;
+        } else {
+            ret = -1;
+        }
         break;
     case BIO_CTRL_GET_CLOSE:
-        ret=b->shutdown;
+        ret = b->shutdown;
         break;
     case BIO_CTRL_SET_CLOSE:
-        b->shutdown=(num&BIO_CLOSE)?1:0;
+        b->shutdown = (num & BIO_CLOSE) ? 1 : 0;
         break;
     case BIO_C_SET_NBIO:
-        ret=SIO_socket_nbio(b->num,num);
+        ret = SIO_socket_nbio(b->num, num);
         break;
     case BIO_CTRL_PENDING:
     case BIO_CTRL_WPENDING:
-        ret=0;
+        ret = 0;
         break;
     case BIO_CTRL_DUP:
     case BIO_CTRL_FLUSH:
-        ret=1;
+        ret = 1;
         break;
     default:
-        ret=0;
+        ret = 0;
         break;
-        }
-    return(ret);
     }
+    return (ret);
+}
 
 #ifdef undef
 #endif
-
-int sock_puts();
-
 #endif

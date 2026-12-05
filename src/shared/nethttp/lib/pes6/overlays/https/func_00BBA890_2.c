@@ -1,20 +1,24 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA890.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BBA890 EVP_PKEY_get_DH
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_PKEY_get_DH.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA890.c. */
+
 #include "pes6/m2c.h"
 
+/* a key pair, as far as this reaches it (SSLeay's EVP_PKEY) */
+typedef struct {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ char unk_04[0x8];
+    /* 0x0C */ s32 pkey; /* the RSA, DSA or DH key */
+    /* 0x10 */ s32 save_parameters;
+} EvpPkey;
 
 // src: PES6 src/overlays/https/func_00BBA890.c func_00BBA890
-s32 func_00BBA890(void *arg0) {
+s32 EVP_PKEY_get_DH(void *arg0) {
     s32 var_v0;
 
     var_v0 = 0;
     if (arg0 != NULL) {
-        var_v0 = M2C_FIELD(arg0, s32 *, 0xC);
+        var_v0 = ((EvpPkey *)arg0)->pkey;
     }
     return var_v0;
 }

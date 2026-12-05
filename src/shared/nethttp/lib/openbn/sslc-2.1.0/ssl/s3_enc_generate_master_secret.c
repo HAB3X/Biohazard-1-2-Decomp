@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_enc.c). */
+
 /* ssl/s3_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,60 +58,46 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the digest context is the md_ctx that SSL_new allocates, not an EVP_MD_CTX on the
- * stack. The digest buffers are EVP_MAX_MD_SIZE, 32 in the fork (evp.h). */
-/* SSL-C: the EVP_MD is stateful: ssl3_mac uses hash itself as the digest context. */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define RCOM_HCTX(h)    ((EVP_MD_CTX *)(h))
-
 #ifndef NO_PROTO
-int ssl3_handshake_mac(SSL *s, EVP_MD_CTX *in_ctx,
-    unsigned char *sender, int len, unsigned char *p);
 #else
-int ssl3_handshake_mac();
 #endif
-
 #line 145 /* the line number is part of the binary */
 
-int ssl3_handshake_mac();
-
 /* a static of ssl3_generate_master_secret in the donor; it stays in the game's data */
-extern unsigned char * D_00718C20[3];
+extern unsigned char *D_00718C20[3];
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_generate_master_secret
-int ssl3_generate_master_secret(s,out,p,len)
+int ssl3_generate_master_secret(s, out, p, len)
 SSL *s;
 unsigned char *out;
 unsigned char *p;
-int len; {
-
+int len;
+{
     unsigned char buf[EVP_MAX_MD_SIZE];
-    int i,ret=0;
+    int i, ret = 0;
     unsigned int n;
 
-    for (i=0; i<3; i++)
-        {
-        if (!EVP_DigestInit(s->md_ctx,s->ctx->sha1))
-            return(0);
-        EVP_DigestUpdate(s->md_ctx,D_00718C20[i],strlen((char *)D_00718C20[i]));
-        EVP_DigestUpdate(s->md_ctx,p,len);
-        EVP_DigestUpdate(s->md_ctx,&(s->s3->client_random[0]),
-            SSL3_RANDOM_SIZE);
-        EVP_DigestUpdate(s->md_ctx,&(s->s3->server_random[0]),
-            SSL3_RANDOM_SIZE);
-        EVP_DigestFinal(s->md_ctx,buf,&n);
-
-        if (!EVP_DigestInit(s->md_ctx,s->ctx->md5))
-            return(0);
-        EVP_DigestUpdate(s->md_ctx,p,len);
-        EVP_DigestUpdate(s->md_ctx,buf,n);
-        EVP_DigestFinal(s->md_ctx,out,&n);
-        out+=n;
-        ret+=n;
+    for (i = 0; i < 3; i++) {
+        if (!EVP_DigestInit(s->md_ctx, s->ctx->sha1)) {
+            return (0);
         }
-    return(ret);
+        EVP_DigestUpdate(s->md_ctx, D_00718C20[i], strlen((char *)D_00718C20[i]));
+        EVP_DigestUpdate(s->md_ctx, p, len);
+        EVP_DigestUpdate(s->md_ctx, &(s->s3->client_random[0]), SSL3_RANDOM_SIZE);
+        EVP_DigestUpdate(s->md_ctx, &(s->s3->server_random[0]), SSL3_RANDOM_SIZE);
+        EVP_DigestFinal(s->md_ctx, buf, &n);
+
+        if (!EVP_DigestInit(s->md_ctx, s->ctx->md5)) {
+            return (0);
+        }
+        EVP_DigestUpdate(s->md_ctx, p, len);
+        EVP_DigestUpdate(s->md_ctx, buf, n);
+        EVP_DigestFinal(s->md_ctx, out, &n);
+        out += n;
+        ret += n;
     }
+    return (ret);
+}

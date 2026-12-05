@@ -1,10 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dsa_internal.c). */
-/*
- * DSA_new_internal and DSA_free_internal: the default constructor and destructor of the DSA method
- * table. SSL-C adds flags (1 at creation), method_mont_p (a Montgomery context, freed with
- * BN_MONT_CTX_free) and moves references after them.
- */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dsa_internal.c). DSA_new_internal and DSA_free_internal: the
+   default constructor and destructor of the DSA method table. SSL-C adds flags (1 at creation), method_mont_p (a
+   Montgomery context, freed with BN_MONT_CTX_free) and moves references after them. */
 
 #include <stdio.h>
 #include "openbn/rcom-1.1.0/r_com.h"
@@ -13,6 +10,7 @@
 
 // src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_internal.c DSA_new_internal
 #line 15
+
 DSA *DSA_new_internal(void) {
     DSA *ret;
 

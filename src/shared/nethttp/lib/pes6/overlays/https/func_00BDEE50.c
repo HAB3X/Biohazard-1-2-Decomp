@@ -1,27 +1,23 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_0070E370.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define D_00C40618 extensions
-#define func_00BC0A88 R_free
-#define func_00BDA038 sk_free
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509v3_cleanup_extensions.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/X509v3_cleanup_extensions.c. */
 
+#include "nethttp/sslc/mem.h"
 #include "pes6/https/ssleay_091b_types.h"
 
-extern void func_00BDA038(STACK *);
-extern void func_00BC0A88(void *);
-extern STACK *D_00C40618;
+extern void sk_free(STACK *);
 
-// src: PES6 src/overlays/https/func_0070E370.c func_0070E370
-void func_0070E370(void) {
+extern STACK *extensions;
+
+// src: PES6 src/overlays/https/X509v3_cleanup_extensions.c X509v3_cleanup_extensions
+void X509v3_cleanup_extensions(void) {
     int i;
-    if (D_00C40618 != 0) {
-        for (i = 0; i < D_00C40618->num; i++)
-            func_00BC0A88((char *)D_00C40618->data[i]);
+    if (extensions != 0) {
+        for (i = 0; i < extensions->num; i++) {
+            R_free((char *)extensions->data[i]);
+        }
 
-        func_00BDA038(D_00C40618);
-        D_00C40618 = (void *)0;
+        sk_free(extensions);
+        extensions = (void *)0;
     }
 }

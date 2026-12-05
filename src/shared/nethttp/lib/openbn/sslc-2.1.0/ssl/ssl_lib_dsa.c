@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_dsa.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_dsa.c). SSL_enable_DSA and SSL_enable_DH, from ssl/ssl_lib.c. */
+
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,10 +58,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * SSL_enable_DSA and SSL_enable_DH, from ssl/ssl_lib.c.
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
@@ -75,11 +72,11 @@ int SSL_enable_DSA() {
     DSA_set_default_method_setup_cb(dsa_sign_setup_cb);
     DSA_set_default_method_verify_cb(dsa_verify_cb);
     DSA_set_default_method_p_dup_cb(do_DSAparams_dup);
-    return(1);
-    }
+    return (1);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_dsa.c SSL_enable_DH
 int SSL_enable_DH() {
     DH_set_default_meth(PK_METH_dh);
-    return(1);
-    }
+    return (1);
+}

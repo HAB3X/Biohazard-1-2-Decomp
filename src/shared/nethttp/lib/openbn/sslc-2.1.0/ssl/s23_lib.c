@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_lib.c). */
+
 /* ssl/s23_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,57 +58,34 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
-
 #ifndef NOPROTO
-int ssl23_num_ciphers(void );
-SSL_CIPHER *ssl23_get_cipher(unsigned int u);
-int ssl23_read(SSL *s, char *buf, int len);
-int ssl23_write(SSL *s, char *buf, int len);
-long ssl23_default_timeout(void );
-int ssl_return_zero(void );
-int ssl23_put_cipher_by_char(SSL_CIPHER *c, unsigned char *p);
-SSL_CIPHER *ssl23_get_cipher_by_char(unsigned char *p);
-#else
-int ssl23_num_ciphers();
-SSL_CIPHER *ssl23_get_cipher();
-int ssl23_read();
-int ssl23_write();
-long ssl23_default_timeout();
-int ssl_return_zero();
-int ssl23_put_cipher_by_char();
-SSL_CIPHER *ssl23_get_cipher_by_char();
-#endif
 
+long ssl23_default_timeout(void);
+
+int ssl_return_zero(void);
+
+#else
+
+long ssl23_default_timeout();
+
+int ssl_return_zero();
+
+#endif
 #undef ERR_file_name
-#define ERR_file_name "./ssl/../ssl/s23_lib.c"
 
 /* SSL-C: the SSLv23 pending is always 0. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_lib.c ssl23_pending
 int ssl_return_zero() {
-    return(0);
-    }
+    return (0);
+}
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_lib.c ssl23_default_timeout
 long ssl23_default_timeout() {
-    return(300);
-    }
+    return (300);
+}
 
-int ssl23_num_ciphers();
-
-SSL_CIPHER *ssl23_get_cipher();
-
-SSL_CIPHER *ssl23_get_cipher_by_char();
-
-int ssl23_put_cipher_by_char();
-
-#define RCOM_R_NO_HANDSHAKE_FUNC    1101
-#define RCOM_R_SSL_HANDSHAKE_FAILURE    229
 #line 128 /* the line number is part of the binary */
-int ssl23_read();
-
 #line 159 /* the line number is part of the binary */
-int ssl23_write();

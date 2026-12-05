@@ -2,24 +2,27 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): two helpers. */
 
 void xfree(void *p);
-extern signed char enlen[]; /* the length of each byte once encoded in a URL */
+
+extern signed char enlen[];
+
+/* the length of each byte once encoded in a URL */
 
 /* The length n bytes at s take once encoded. */
-int url_encoded_lenN(const unsigned char *s, unsigned int n)
-{
+int url_encoded_lenN(const unsigned char *s, unsigned int n) {
     int len = 0;
 
-    while (n--)
+    while (n--) {
         len += enlen[*s++];
+    }
     return len;
 }
 
 /* Frees a null-ended vector of pointers, and the vector. */
-void freevec(void **v)
-{
+void freevec(void **v) {
     int i;
 
-    for (i = 0; v[i] != 0; i++)
+    for (i = 0; v[i] != 0; i++) {
         xfree(v[i]);
+    }
     xfree(v);
 }

@@ -1,10 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD65F0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BD65F0 SHA1_Final
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: SHA1_Final.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD65F0.c. */
 
 typedef struct SHAstate_st {
     unsigned long h0;
@@ -19,9 +15,8 @@ typedef struct SHAstate_st {
     void (*block)(struct SHAstate_st *, unsigned long *, int);
 } SHA_CTX;
 
-
 // src: PES6 src/overlays/https/func_00BD65F0.c func_00BD65F0
-void func_00BD65F0(unsigned char *md, SHA_CTX *c) {
+void SHA1_Final(unsigned char *md, SHA_CTX *c) {
     register int i;
     register int j;
     register unsigned long l;
@@ -51,14 +46,16 @@ void func_00BD65F0(unsigned char *md, SHA_CTX *c) {
     p[i] = l;
     i++;
     if (c->num >= 56) {
-        for (; i < 16; i++)
+        for (; i < 16; i++) {
             p[i] = 0;
+        }
 
         c->block(c, p, 64);
         i = 0;
     }
-    for (; i < (16 - 2); i++)
+    for (; i < (16 - 2); i++) {
         p[i] = 0;
+    }
 
     p[16 - 2] = c->Nh;
     p[16 - 1] = c->Nl;

@@ -1,10 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCEF98.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BCEF98 SSL_get_version
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSL_get_version.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCEF98.c. */
 
 #include "pes6/https/ssleay_091b_types.h"
 
@@ -14,6 +10,7 @@ typedef struct X509_name_st {
     BUF_MEM *bytes;
     unsigned long hash;
 } X509_NAME;
+
 typedef struct x509_cinf_st {
     ASN1_STRING *version;
     ASN1_STRING *serialNumber;
@@ -26,6 +23,7 @@ typedef struct x509_cinf_st {
     ASN1_STRING *subjectUID;
     STACK *extensions;
 } X509_CINF;
+
 typedef struct x509_st {
     X509_CINF *cert_info;
     X509_ALGOR *sig_alg;
@@ -34,6 +32,7 @@ typedef struct x509_st {
     int references;
     char *name;
 } X509;
+
 typedef struct x509_store_st {
     int cache;
     LHASH *certs;
@@ -44,6 +43,7 @@ typedef struct x509_store_st {
     int references;
     int depth;
 } X509_STORE;
+
 typedef struct ssl_session_st {
     int ssl_version;
     unsigned int key_arg_length;
@@ -66,6 +66,7 @@ typedef struct ssl_session_st {
     struct ssl_session_st *prev;
     struct ssl_session_st *next;
 } SSL_SESSION;
+
 typedef struct ssl_ctx_st {
     SSL_METHOD *method;
     unsigned long options;
@@ -110,6 +111,7 @@ typedef struct ssl_ctx_st {
     EVP_MD *sha1;
     STACK *extra_certs;
 } SSL_CTX;
+
 typedef struct ssl_st {
     int version;
     int type;
@@ -158,10 +160,12 @@ typedef struct ssl_st {
     unsigned long options;
     int first_packet;
 } SSL;
+
 typedef struct cert_pkey_st {
     X509 *x509;
     EVP_PKEY *privatekey;
 } CERT_PKEY;
+
 typedef struct cert_st {
     int cert_type;
     CERT_PKEY *key;
@@ -177,19 +181,23 @@ typedef struct cert_st {
     int references;
 } CERT;
 
-
 extern char D_0071E110[];
+
 extern char D_0071E118[];
+
 extern char D_0071E120[];
+
 extern char D_0071E128[];
+
 // src: PES6 src/overlays/https/func_00BCEF98.c func_00BCEF98
-char *func_00BCEF98(SSL *s) {
-    if (s->version == 0x0301)
+char *SSL_get_version(SSL *s) {
+    if (s->version == 0x0301) {
         return D_0071E110 /* "TLSv1" */;
-    else if (s->version == 0x0300)
+    } else if (s->version == 0x0300) {
         return D_0071E118 /* "SSLv3" */;
-    else if (s->version == 0x0002)
+    } else if (s->version == 0x0002) {
         return D_0071E120 /* "SSLv2" */;
-    else
+    } else {
         return D_0071E128 /* "unknown" */;
+    }
 }

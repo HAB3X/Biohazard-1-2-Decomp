@@ -33,8 +33,9 @@ typedef struct {
     X509_NAME_DATA *value;      /* 0x8 */
 } X509_NAME_ENTRY;
 
-extern char D_00719AE0[];       /* X509's ASN.1 methods */
+extern char D_00719AE0[];
 
+/* X509's ASN.1 methods */
 void *X509_get_issuer_name(X509 *x) {
     return x->cert_info->issuer;
 }

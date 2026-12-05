@@ -1,10 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9EC90.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00B9EC90 ASN1_UTCTIME_check
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_UTCTIME_check.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9EC90.c. */
 
 typedef struct asn1_string_st {
     int length;
@@ -12,9 +8,10 @@ typedef struct asn1_string_st {
     unsigned char *data;
 } ASN1_STRING;
 
-
+/* @bug: the tests after each step use > where >= is needed, so a string that ends early is read one byte past its
+   end (as SSLeay 0.9.1b does). */
 // src: PES6 src/overlays/https/func_00B9EC90.c func_00B9EC90
-int func_00B9EC90(ASN1_STRING *d) {
+int ASN1_UTCTIME_check(ASN1_STRING *d) {
     /* min is initialized to {0, 1, 1, 0, 0, 0, 0, 0}. */
     extern int D_00715330[8];
     /* max is initialized to {99, 12, 31, 23, 59, 59, 12, 59}. */
@@ -24,48 +21,59 @@ int func_00B9EC90(ASN1_STRING *d) {
     int i;
     int l;
     int o;
-    if (d->type != 23)
+    if (d->type != 23) {
         return 0;
+    }
     l = d->length;
     a = (char *)d->data;
     o = 0;
-    if (l < 11)
+    if (l < 11) {
         goto err;
+    }
     for (i = 0; i < 6; i++) {
         if ((i == 5) && (((a[o] == 'Z') || (a[o] == '+')) || (a[o] == '-'))) {
             i++;
             break;
         }
-        if ((a[o] < '0') || (a[o] > '9'))
+        if ((a[o] < '0') || (a[o] > '9')) {
             goto err;
+        }
         n = a[o] - '0';
-        if ((++o) > l)
+        if ((++o) > l) {
             goto err;
-        if ((a[o] < '0') || (a[o] > '9'))
+        }
+        if ((a[o] < '0') || (a[o] > '9')) {
             goto err;
+        }
         n = ((n * 10) + a[o]) - '0';
-        if ((++o) > l)
+        if ((++o) > l) {
             goto err;
-        if ((n < D_00715330[i]) || (n > D_00715350[i]))
+        }
+        if ((n < D_00715330[i]) || (n > D_00715350[i])) {
             goto err;
+        }
     }
 
-    if (a[o] == 'Z')
+    if (a[o] == 'Z') {
         o++;
-    else if ((a[o] == '+') || (a[o] == '-')) {
+    } else if ((a[o] == '+') || (a[o] == '-')) {
         o++;
-        if ((o + 4) > l)
+        if ((o + 4) > l) {
             goto err;
+        }
         for (i = 6; i < 8; i++) {
-            if ((a[o] < '0') || (a[o] > '9'))
+            if ((a[o] < '0') || (a[o] > '9')) {
                 goto err;
+            }
             n = a[o] - '0';
             o++;
-            if ((a[o] < '0') || (a[o] > '9'))
+            if ((a[o] < '0') || (a[o] > '9')) {
                 goto err;
+            }
             n = ((n * 10) + a[o]) - '0';
-            if ((n < D_00715330[i]) || (n > D_00715350[i]))
+            if ((n < D_00715330[i]) || (n > D_00715350[i])) {
                 goto err;
+            }
             o++;
         }
     }

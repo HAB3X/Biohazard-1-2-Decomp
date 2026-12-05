@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_enc.c). */
+
 /* ssl/s3_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,145 +58,134 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: the digest context is the md_ctx that SSL_new allocates, not an EVP_MD_CTX on the
- * stack. The digest buffers are EVP_MAX_MD_SIZE, 32 in the fork (evp.h). */
-/* SSL-C: the EVP_MD is stateful: ssl3_mac uses hash itself as the digest context. */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define RCOM_HCTX(h)    ((EVP_MD_CTX *)(h))
-
 #ifndef NO_PROTO
-int ssl3_handshake_mac(SSL *s, EVP_MD_CTX *in_ctx,
-    unsigned char *sender, int len, unsigned char *p);
 #else
-int ssl3_handshake_mac();
 #endif
-
 #line 145 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_change_cipher_state
 #line 146
-int ssl3_change_cipher_state(s,which)
+
+int ssl3_change_cipher_state(s, which)
 SSL *s;
-int which; {
+int which;
+{
     struct ssl_rw_st *rw;
-    unsigned char *p,*key_block,*mac_secret;
+    unsigned char *p, *key_block, *mac_secret;
     unsigned char exp_key[RCOM_MAX_KEY_LENGTH];
     unsigned char exp_iv[RCOM_MAX_KEY_LENGTH];
-    unsigned char *ms,*key,*iv,*er1,*er2;
+    unsigned char *ms, *key, *iv, *er1, *er2;
     EVP_CIPHER_CTX *dd;
     EVP_CIPHER *c;
     EVP_MD *m;
-    int exp,n,i,j,k;
+    int exp, n, i, j, k;
     EVP_MD_CTX *md;
 
-    exp=(s->s3->tmp.new_cipher->algorithms & SSL_EXPORT)?1:0;
-    c=s->s3->tmp.new_sym_enc;
-    m=s->s3->tmp.new_hash;
-    key_block=s->s3->tmp.key_block;
+    exp = (s->s3->tmp.new_cipher->algorithms & SSL_EXPORT) ? 1 : 0;
+    c = s->s3->tmp.new_sym_enc;
+    m = s->s3->tmp.new_hash;
+    key_block = s->s3->tmp.key_block;
 
-    if (which & SSL3_CC_READ)
-        {
-        rw=(struct ssl_rw_st *)&(s->read_hash_size);
-        memset(&(s->s3->read_sequence[0]),0,8);
-        mac_secret= &(s->s3->read_mac_secret[0]);
-        }
-    else
-        {
-        rw=(struct ssl_rw_st *)&(s->write_hash_size);
-        memset(&(s->s3->write_sequence[0]),0,8);
-        mac_secret= &(s->s3->write_mac_secret[0]);
-        }
+    if (which & SSL3_CC_READ) {
+        rw = (struct ssl_rw_st *)&(s->read_hash_size);
+        memset(&(s->s3->read_sequence[0]), 0, 8);
+        mac_secret = &(s->s3->read_mac_secret[0]);
+    } else {
+        rw = (struct ssl_rw_st *)&(s->write_hash_size);
+        memset(&(s->s3->write_sequence[0]), 0, 8);
+        mac_secret = &(s->s3->write_mac_secret[0]);
+    }
 
-    if ((rw->enc_ctx == NULL) &&
-        ((rw->enc_ctx=EVP_CIPHER_CTX_new()) == NULL))
+    if ((rw->enc_ctx == NULL) && ((rw->enc_ctx = EVP_CIPHER_CTX_new()) == NULL)) {
         goto err;
-    if ((rw->hash == NULL) &&
-        ((rw->hash=(EVP_MD *)EVP_MD_CTX_new()) == NULL))
+    }
+    if ((rw->hash == NULL) && ((rw->hash = (EVP_MD *)EVP_MD_CTX_new()) == NULL)) {
         goto err;
-    s->hash_free=EVP_MD_CTX_free;
-    if (!EVP_DigestInit((EVP_MD_CTX *)rw->hash,m))
+    }
+    s->hash_free = EVP_MD_CTX_free;
+    if (!EVP_DigestInit((EVP_MD_CTX *)rw->hash, m)) {
         goto err;
-    rw->mac_size=EVP_MD_size(m);
-    dd=rw->enc_ctx;
-    if (!EVP_CIPHER_CTX_init(dd))
+    }
+    rw->mac_size = EVP_MD_size(m);
+    dd = rw->enc_ctx;
+    if (!EVP_CIPHER_CTX_init(dd)) {
         goto err;
+    }
 
-    p=s->s3->tmp.key_block;
-    i=EVP_MD_size(m);
-    if (exp)
-        j=s->s3->tmp.new_cipher->algorithm2 & 0xff;
-    else
-        j=EVP_CIPHER_key_length(c);
-    k=EVP_CIPHER_iv_length(c);
-    if (    (which == SSL3_CHANGE_CIPHER_CLIENT_WRITE) ||
-        (which == SSL3_CHANGE_CIPHER_SERVER_READ))
-        {
-        ms=  &(p[ 0]); n=i+i;
-        key= &(p[ n]); n+=j+j;
-        iv=  &(p[ n]); n+=k+k;
-        er1= &(s->s3->client_random[0]);
-        er2= &(s->s3->server_random[0]);
-        }
-    else
-        {
-        n=i;
-        ms=  &(p[ n]); n+=i+j;
-        key= &(p[ n]); n+=j+k;
-        iv=  &(p[ n]); n+=k;
-        er1= &(s->s3->server_random[0]);
-        er2= &(s->s3->client_random[0]);
-        }
+    p = s->s3->tmp.key_block;
+    i = EVP_MD_size(m);
+    if (exp) {
+        j = s->s3->tmp.new_cipher->algorithm2 & 0xff;
+    } else {
+        j = EVP_CIPHER_key_length(c);
+    }
+    k = EVP_CIPHER_iv_length(c);
+    if ((which == SSL3_CHANGE_CIPHER_CLIENT_WRITE) || (which == SSL3_CHANGE_CIPHER_SERVER_READ)) {
+        ms = &(p[0]);
+        n = i + i;
+        key = &(p[n]);
+        n += j + j;
+        iv = &(p[n]);
+        n += k + k;
+        er1 = &(s->s3->client_random[0]);
+        er2 = &(s->s3->server_random[0]);
+    } else {
+        n = i;
+        ms = &(p[n]);
+        n += i + j;
+        key = &(p[n]);
+        n += j + k;
+        iv = &(p[n]);
+        n += k;
+        er1 = &(s->s3->server_random[0]);
+        er2 = &(s->s3->client_random[0]);
+    }
 
-    if (n > s->s3->tmp.key_block_length)
-        {
-        SSLerr(SSL_F_SSL3_CHANGE_CIPHER_STATE,157);
+    if (n > s->s3->tmp.key_block_length) {
+        SSLerr(SSL_F_SSL3_CHANGE_CIPHER_STATE, 157);
         goto err2;
-        }
+    }
 
-    memcpy(mac_secret,ms,i);
-    if (exp)
-        {
+    memcpy(mac_secret, ms, i);
+    if (exp) {
         /* In here I set both the read and write key/iv to the
          * same value since only the correct one will be used :-).
          *
          * SSL-C: an allocated EVP_MD_CTX; the second EVP_DigestInit passes NULL
          * and keeps the digest set by the first. */
 
-        md=EVP_MD_CTX_new();
-        EVP_DigestInit(md,EVP_md5_digest());
-        EVP_DigestUpdate(md,key,j);
-        EVP_DigestUpdate(md,er1,SSL3_RANDOM_SIZE);
-        EVP_DigestUpdate(md,er2,SSL3_RANDOM_SIZE);
-        EVP_DigestFinal(md,&(exp_key[0]),NULL);
-        key= &(exp_key[0]);
+        md = EVP_MD_CTX_new();
+        EVP_DigestInit(md, EVP_md5_digest());
+        EVP_DigestUpdate(md, key, j);
+        EVP_DigestUpdate(md, er1, SSL3_RANDOM_SIZE);
+        EVP_DigestUpdate(md, er2, SSL3_RANDOM_SIZE);
+        EVP_DigestFinal(md, &(exp_key[0]), NULL);
+        key = &(exp_key[0]);
 
-        if (k > 0)
-            {
-            EVP_DigestInit(md,NULL);
-            EVP_DigestUpdate(md,er1,SSL3_RANDOM_SIZE);
-            EVP_DigestUpdate(md,er2,SSL3_RANDOM_SIZE);
-            EVP_DigestFinal(md,&(exp_iv[0]),NULL);
-            iv= &(exp_iv[0]);
-            }
-        EVP_MD_CTX_free(md);
+        if (k > 0) {
+            EVP_DigestInit(md, NULL);
+            EVP_DigestUpdate(md, er1, SSL3_RANDOM_SIZE);
+            EVP_DigestUpdate(md, er2, SSL3_RANDOM_SIZE);
+            EVP_DigestFinal(md, &(exp_iv[0]), NULL);
+            iv = &(exp_iv[0]);
         }
-
-    s->session->key_arg_length=0;
-
-    if (!EVP_CipherInit(dd,c,key,iv,(which & SSL3_CC_WRITE)))
-        goto err2;
-
-    memset(&(exp_key[0]),0,sizeof(exp_key));
-    memset(&(exp_iv[0]),0,sizeof(exp_iv));
-    return(1);
-err:
-    SSLerr(SSL_F_SSL3_CHANGE_CIPHER_STATE,ERR_R_MALLOC_FAILURE);
-err2:
-    return(0);
+        EVP_MD_CTX_free(md);
     }
 
-int ssl3_handshake_mac();
+    s->session->key_arg_length = 0;
+
+    if (!EVP_CipherInit(dd, c, key, iv, (which & SSL3_CC_WRITE))) {
+        goto err2;
+    }
+
+    memset(&(exp_key[0]), 0, sizeof(exp_key));
+    memset(&(exp_iv[0]), 0, sizeof(exp_iv));
+    return (1);
+err:
+    SSLerr(SSL_F_SSL3_CHANGE_CIPHER_STATE, ERR_R_MALLOC_FAILURE);
+err2:
+    return (0);
+}

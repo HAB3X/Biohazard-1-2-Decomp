@@ -1,23 +1,19 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). HTTP client library: connections, request building and
+   sending, response parsing (status line, headers, Keep-Alive, Content-Length and chunked bodies), redirects, and the
+   library tables and settings. */
+
+/* the donor headers' and sources' names for these */
 #define _ctype_ D_002193E8
 #define g_http_char_class cattr
 #define http_send_progress hashed_send
 #define http_time_elapsed laptime
-/*
- * HTTP client library: connections, request building and sending, response
- * parsing (status line, headers, Keep-Alive, Content-Length and chunked
- * bodies), redirects, and the library tables and settings.
- */
-/* Library ID string, never read. */
-
 #include <ctype.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
-
 #include "openbn/http/scehttp.h"
 
 /* the kernel's semaphore parameters (include/kernel.h, which ee-gcc can't take) */
@@ -29,23 +25,26 @@ struct SemaParam {
     unsigned int attr;
     unsigned int option;
 };
+
 int CreateSema(struct SemaParam *param);
+
 int DeleteSema(int id);
 
 extern int sceHTTPLibIDV[6];
-extern int sceHTTPLibCListSema;
-extern char D_0071A2E0[];
-int sceHTTPLibInitIO(void);
-int sceHTTPLibTerminateIO(void);
-int sceHTTPLibTerminateMemory(void);
-void sceHTTPLibReleaseDateTimer(void);
-int sceHTTPLibAbortIO(struct sceHTTPClient *conn);
 
-struct HttpMethod {
-    int id;
-    const char *name;
-    int flag;
-};
+extern int sceHTTPLibCListSema;
+
+extern char D_0071A2E0[];
+
+int sceHTTPLibInitIO(void);
+
+int sceHTTPLibTerminateIO(void);
+
+int sceHTTPLibTerminateMemory(void);
+
+void sceHTTPLibReleaseDateTimer(void);
+
+int sceHTTPLibAbortIO(struct sceHTTPClient *conn);
 
 extern unsigned char g_http_char_class[256];
 
@@ -56,14 +55,17 @@ long http_time_elapsed(struct sceHTTPClient *conn);
 int istoken(const char *p) {
     char c;
 
-    if (p == 0)
+    if (p == 0) {
         return 0;
+    }
     c = *p;
-    if (c == 0)
+    if (c == 0) {
         return 0;
+    }
     while (c != 0) {
-        if (!(g_http_char_class[c] & 2))
+        if (!(g_http_char_class[c] & 2)) {
             return 0;
+        }
         p++;
         c = *p;
     }
@@ -74,12 +76,14 @@ int istoken(const char *p) {
 char *sceHTTPLibSkipToken(char *p) {
     char c;
 
-    if (p == 0)
+    if (p == 0) {
         return 0;
+    }
     c = *p;
     while (c != 0) {
-        if (!(g_http_char_class[c] & 2))
+        if (!(g_http_char_class[c] & 2)) {
             return p;
+        }
         p++;
         c = *p;
     }
@@ -94,11 +98,13 @@ char *sceHTTPLibSkipWS(char *p) {
 
     for (;;) {
         c = *q;
-        if (c == 0)
+        if (c == 0) {
             break;
+        }
         isws = (c == ' ' || c == '\t');
-        if (!isws)
+        if (!isws) {
             break;
+        }
         q++;
     }
     return q;
@@ -107,40 +113,57 @@ char *sceHTTPLibSkipWS(char *p) {
 /* Removes the standard headers selected by mask (the bits of
    http_save_std_headers). */
 extern char D_0071A060[];
+
 extern char D_0071A070[];
+
 extern char D_0071A088[];
+
 extern char D_0071A0A0[];
+
 extern char D_0071A0C8[];
+
 extern char D_0071A0E0[];
+
 extern char D_0071A0F0[];
+
 extern char D_0071A120[];
+
 extern char D_0071A158[];
+
 // src: OPENBN src/http/scehttp.c http_del_std_headers
 void delete_auto_headers(struct sceHTTPClient *conn, unsigned int mask) {
-    if (mask & 0x01)
+    if (mask & 0x01) {
         conn->headers = sceHTTPLibDelHeaderByName(conn->headers, D_0071A060 /* "HOST" */);
-    if (mask & 0x02)
+    }
+    if (mask & 0x02) {
         conn->headers = sceHTTPLibDelHeaderByName(conn->headers, D_0071A070 /* "Accept" */);
-    if (mask & 0x04)
+    }
+    if (mask & 0x04) {
         conn->headers = sceHTTPLibDelHeaderByName(conn->headers, D_0071A0A0 /* "Accept-Charset" */);
-    if (mask & 0x80)
+    }
+    if (mask & 0x80) {
         conn->headers = sceHTTPLibDelHeaderByName(conn->headers, D_0071A088 /* "Accept-Encoding" */);
+    }
     if (mask & 0x08) {
         conn->headers = sceHTTPLibDelHeaderByName(conn->headers, D_0071A0C8 /* "Pragma" */);
         conn->headers = sceHTTPLibDelHeaderByName(conn->headers, D_0071A0E0 /* "Cache-Control" */);
     }
-    if (mask & 0x10)
+    if (mask & 0x10) {
         conn->headers = sceHTTPLibDelHeaderByName(conn->headers, D_0071A0F0 /* "User-Agent" */);
-    if (mask & 0x20)
+    }
+    if (mask & 0x20) {
         conn->headers = sceHTTPLibDelHeaderByName(conn->headers, D_0071A120 /* "Content-Type" */);
-    if (mask & 0x40)
+    }
+    if (mask & 0x40) {
         conn->headers = sceHTTPLibDelHeaderByName(conn->headers, D_0071A158 /* "Content-Length" */);
+    }
 }
 
 /* Sends a whole string within the remaining timeout. Returns 0, or -1 with
    client_error SCE_HTTP_ERR_TIMEOUT (timeout) or SCE_HTTP_ERR_IO (short send). */
 // src: OPENBN src/http/scehttp.c http_send_string
 #line 476
+
 int send_request(struct sceHTTPClient *conn, const char *buf) {
     int len = strlen(buf);
     int remaining;
@@ -156,10 +179,12 @@ int send_request(struct sceHTTPClient *conn, const char *buf) {
         remaining = -1;
     }
     r = sceHTTPLibSend(conn, buf, len, remaining, 0);
-    if (r < 0)
+    if (r < 0) {
         return r;
-    if (r == len)
+    }
+    if (r == len) {
         return 0;
+    }
     HTTP_SET_ERROR(conn, SCE_HTTP_ERR_IO);
     return -1;
 }
@@ -170,6 +195,7 @@ int http_send_progress(struct sceHTTPClient *conn, const void *buf, int len);
    http_send_progress when block_size is not -1. */
 // src: OPENBN src/http/scehttp.c http_send_block
 #line 555
+
 int send_body(struct sceHTTPClient *conn, const void *buf, int len) {
     int remaining;
     int r;
@@ -188,13 +214,16 @@ int send_body(struct sceHTTPClient *conn, const void *buf, int len) {
         }
         conn->sent = 0;
         r = sceHTTPLibSend(conn, buf, len, remaining, 0);
-        if (r > 0)
+        if (r > 0) {
             conn->sent = r;
+        }
     }
-    if (r < 0)
+    if (r < 0) {
         return r;
-    if (r == len)
+    }
+    if (r == len) {
         return 0;
+    }
     HTTP_SET_ERROR(conn, SCE_HTTP_ERR_IO);
     return -1;
 }
@@ -203,10 +232,14 @@ int send_body(struct sceHTTPClient *conn, const void *buf, int len) {
    set ("HTTP/x.y code", or "HTTPS/..."), else a "Name: value" header that
    is appended to the header list. */
 extern char D_0071A190[];
+
 extern char D_0071A1D0[];
+
 extern char D_0071A1E8[];
+
 // src: OPENBN src/http/scehttp.c http_parse_resp_line
 #line 647
+
 int process_header(struct sceHTTPClient *conn, char *line, unsigned int len, int status_line) {
     char *buf;
     const char *fmt;
@@ -226,13 +259,14 @@ int process_header(struct sceHTTPClient *conn, char *line, unsigned int len, int
             conn->response.https = 1;
             fmt = D_0071A1E8 /* "HTTPS/%d.%d %d %s" */;
         }
-        if (buf == 0)
+        if (buf == 0) {
             goto no_mem;
+        }
         if (sscanf(line, fmt, &major, &minor, &status, buf) != 4) {
             xfree(buf);
             HTTP_SET_ERROR(conn, SCE_HTTP_ERR_INVALID);
             return -2;
-no_mem:
+        no_mem:
             HTTP_SET_ERROR(conn, SCE_HTTP_ERR_NOMEM);
             return -2;
         }
@@ -252,8 +286,9 @@ no_mem:
     q = p;
     while (line < q) {
         blank = (*q == ' ' || *q == '\t');
-        if (!blank)
+        if (!blank) {
             break;
+        }
         *q = 0;
         q--;
     }
@@ -267,15 +302,18 @@ no_mem:
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_NOMEM);
         return -1;
     }
-    if (conn->response.headers == 0)
+    if (conn->response.headers == 0) {
         conn->response.headers = node;
+    }
     return 0;
 }
 
 /* Parses a Keep-Alive header value "timeout=<n>, max=<n>" into the two
    out-parameters. Returns 0, or -1 if malformed. */
 extern char D_0071A260[];
+
 extern char D_0071A268[];
+
 // src: OPENBN src/http/scehttp.c http_parse_keepalive
 int parse_keep_alive(char *value, int *out_timeout, int *out_max) {
     char *tok;
@@ -285,56 +323,69 @@ int parse_keep_alive(char *value, int *out_timeout, int *out_max) {
     int max;
     int timeout;
 
-    if (value == 0)
+    if (value == 0) {
         goto bad;
-    if (*value == 0)
+    }
+    if (*value == 0) {
         goto bad;
+    }
     max = 0;
     timeout = 0;
     end = value + strlen(value);
     while (*value != 0) {
         value = sceHTTPLibSkipWS(value);
         tok = sceHTTPLibSkipToken(value);
-        if (tok == value)
+        if (tok == value) {
             goto bad;
-        if (tok == 0)
+        }
+        if (tok == 0) {
             goto bad;
+        }
         save = *tok;
         *tok = 0;
         next = strchr(tok + 1, ',');
-        if (next == 0)
+        if (next == 0) {
             next = end;
+        }
         if (sceHTTPLibStrcasecmp(value, D_0071A260 /* "timeout" */) == 0 && timeout == 0) {
             *tok = save;
             value = sceHTTPLibSkipWS(tok);
-            if (*value != '=')
+            if (*value != '=') {
                 goto bad;
+            }
             value = sceHTTPLibSkipWS(value + 1);
             tok = sceHTTPLibSkipToken(value);
-            if (tok == 0)
+            if (tok == 0) {
                 goto bad;
+            }
             save = *tok;
             *tok = 0;
-            while (isdigit(*value))
+            while (isdigit(*value)) {
                 timeout = timeout * 10 + *value++ - '0';
-            if (*value != 0)
+            }
+            if (*value != 0) {
                 goto bad;
+            }
             *tok = save;
         } else if (sceHTTPLibStrcasecmp(value, D_0071A268 /* "max" */) == 0 && max == 0) {
             *tok = save;
             value = sceHTTPLibSkipWS(tok);
-            if (*value != '=')
+            if (*value != '=') {
                 goto bad;
+            }
             value = sceHTTPLibSkipWS(value + 1);
             tok = sceHTTPLibSkipToken(value);
-            if (tok == 0)
+            if (tok == 0) {
                 goto bad;
+            }
             save = *tok;
             *tok = 0;
-            while (isdigit(*value))
+            while (isdigit(*value)) {
                 max = max * 10 + *value++ - '0';
-            if (*value != 0)
+            }
+            if (*value != 0) {
                 goto bad;
+            }
             *tok = save;
         }
         value = next + (*next == ',');
@@ -350,8 +401,9 @@ bad:
    threads. */
 // src: OPENBN src/http/scehttp.c sceHTTPSetDefaultThreadValue
 int sceHTTPSetDefaultThreadValue(int stack_size, int prio) {
-    if ((unsigned int)(prio - 1) >= 127)
+    if ((unsigned int)(prio - 1) >= 127) {
         return -1;
+    }
     sceHTTPLibIDV[0] = stack_size;
     sceHTTPLibIDV[1] = prio;
     sceHTTPLibIDV[2] = stack_size;

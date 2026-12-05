@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c). */
+
 /* ssl/ssl_ciph.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,242 +58,211 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
 #undef ERR_file_name
-extern char *D_00719944; /* match: the donor's static format pointer, "%-23s %s Kx=%-8s Au=%-4s Enc=%-9s Mac=%-4s%s" */
-#define ERR_file_name "./ssl/../ssl/ssl_ciph.c"
 
-#define SSL_ENC_DES_IDX     0
-#define SSL_ENC_3DES_IDX    1
-#define SSL_ENC_RC4_IDX     2
-#define SSL_ENC_RC2_IDX     3
-#define SSL_ENC_IDEA_IDX    4
-#define SSL_ENC_eFZA_IDX    5
-#define SSL_ENC_NULL_IDX    6
-#define SSL_ENC_NUM_IDX     7
-
-#define SSL_MD_MD5_IDX  0
-#define SSL_MD_SHA1_IDX 1
-#define SSL_MD_NUM_IDX  2
-
-typedef struct cipher_sort_st
-    {
-    SSL_CIPHER *cipher;
-    int pref;
-    } CIPHER_SORT;
-
-#define CIPHER_ADD  1
-#define CIPHER_KILL 2
-#define CIPHER_DEL  3
-#define CIPHER_ORD  4
-
-typedef struct cipher_choice_st
-    {
-    char *name;
-    int type;
-    unsigned long algorithms;
-    unsigned long mask;
-    int single;
-    unsigned long id;
-    } CIPHER_CHOICE;
-
-typedef struct cipher_order_st
-    {
-    SSL_CIPHER *cipher;
-    int active;
-    int dead;
-    struct cipher_order_st *next,*prev;
-    } CIPHER_ORDER;
-
-void load_ciphers();
-
-void load_ciphers();
-
-#define ITEM_SEP(a) \
-    (((a) == ':') || ((a) == ' ') || ((a) == ';') || ((a) == ','))
+extern char *D_00719944;
 
 extern char D_0071F300[];
+
 extern char D_0071F308[];
+
 extern char D_0071F330[];
+
 extern char D_0071F348[];
+
 extern char D_0071F350[];
+
 extern char D_0071F368[];
+
 extern char D_0071F370[];
+
 extern char D_0071F378[];
+
 extern char D_0071F380[];
+
 extern char D_0071F388[];
+
 extern char D_0071F390[];
+
 extern char D_0071F3C8[];
+
 extern char D_0071F4A0[];
+
 extern char D_0071F4A8[];
+
 extern char D_0071F4B0[];
+
 extern char D_0071F4B8[];
+
 extern char D_0071F4C0[];
+
 extern char D_0071F4C8[];
+
 extern char D_0071F4D0[];
+
 extern char D_0071F4E0[];
+
 extern char D_0071F4E8[];
+
 extern char D_0071F4F0[];
+
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_description
 #line 639
-char *SSL_CIPHER_description(cipher,buf,len)
+
+char *SSL_CIPHER_description(cipher, buf, len)
 SSL_CIPHER *cipher;
 char *buf;
 int len;
 {
     int export;
     int enckeybits;
-    char *ver,*exp;
-    char *kx,*au,*enc,*mac;
-    unsigned long alg,alg2;
+    char *ver, *exp;
+    char *kx, *au, *enc, *mac;
+    unsigned long alg, alg2;
     char encbuf[16];
     char kxbuf[32];
 
-    alg=cipher->algorithms;
-    alg2=cipher->algorithm2;
+    alg = cipher->algorithms;
+    alg2 = cipher->algorithm2;
 
-    export=(alg&SSL_EXP)?1:0;
-    exp=(export)?D_0071F4A0 /* " export" */:D_0071F4A8 /* "" */;
+    export = (alg & SSL_EXP) ? 1 : 0;
+    exp = (export) ? D_0071F4A0 /* " export" */ : D_0071F4A8 /* "" */;
 
-    if (alg & SSL_SSLV2)
-        ver=D_0071F308 /* "SSLv2" */;
-    else if (alg & SSL_SSLV3)
-        ver=D_0071F300 /* "SSLv3" */;
-    else
-        ver=D_0071F4B0 /* "unknown" */;
+    if (alg & SSL_SSLV2) {
+        ver = D_0071F308 /* "SSLv2" */;
+    } else if (alg & SSL_SSLV3) {
+        ver = D_0071F300 /* "SSLv3" */;
+    } else {
+        ver = D_0071F4B0 /* "unknown" */;
+    }
 
-    switch (alg&SSL_MKEY_MASK)
-        {
+    switch (alg & SSL_MKEY_MASK) {
     case SSL_kRSA:
-        if (export)
-            {
-            sprintf(kxbuf,D_0071F4B8 /* "RSA(%d)" */,(int)(alg2&0xff00));
-            kx=kxbuf;
-            }
-        else
-            kx=D_0071F330 /* "RSA" */;
+        if (export) {
+            sprintf(kxbuf, D_0071F4B8 /* "RSA(%d)" */, (int)(alg2 & 0xff00));
+            kx = kxbuf;
+        } else {
+            kx = D_0071F330 /* "RSA" */;
+        }
         break;
     case SSL_kDHr:
-        kx=D_0071F4C0 /* "DH/RSA" */;
+        kx = D_0071F4C0 /* "DH/RSA" */;
         break;
     case SSL_kDHd:
-        kx=D_0071F4C8 /* "DH/DSS" */;
+        kx = D_0071F4C8 /* "DH/DSS" */;
         break;
     case SSL_kFZA:
-        kx=D_0071F4D0 /* "Fortezza" */;
+        kx = D_0071F4D0 /* "Fortezza" */;
         break;
     case SSL_kEDH:
-        if (export)
-            {
-            sprintf(kxbuf,D_0071F4E0 /* "DSA(%d)" */,(int)(alg2&0xff00));
-            kx=kxbuf;
-            }
-        else
-            kx=D_0071F3C8 /* "DH" */;
+        if (export) {
+            sprintf(kxbuf, D_0071F4E0 /* "DSA(%d)" */, (int)(alg2 & 0xff00));
+            kx = kxbuf;
+        } else {
+            kx = D_0071F3C8 /* "DH" */;
+        }
         break;
     default:
-        kx=D_0071F4B0 /* "unknown" */;
-        }
+        kx = D_0071F4B0 /* "unknown" */;
+    }
 
-    switch (alg&SSL_AUTH_MASK)
-        {
+    switch (alg & SSL_AUTH_MASK) {
     case SSL_aRSA:
-        au=D_0071F330 /* "RSA" */;
+        au = D_0071F330 /* "RSA" */;
         break;
     case SSL_aDSS:
-        au=D_0071F390 /* "DSS" */;
+        au = D_0071F390 /* "DSS" */;
         break;
     case SSL_aDH:
-        au=D_0071F3C8 /* "DH" */;
+        au = D_0071F3C8 /* "DH" */;
         break;
     case SSL_aFZA:
     case SSL_aNULL:
-        au=D_0071F4E8 /* "None" */;
+        au = D_0071F4E8 /* "None" */;
         break;
     default:
-        au=D_0071F4B0 /* "unknown" */;
+        au = D_0071F4B0 /* "unknown" */;
         break;
-        }
+    }
 
-    enckeybits=((int)(alg2&0xff))*8;
-    switch (alg&SSL_ENC_MASK)
-        {
+    enckeybits = ((int)(alg2 & 0xff)) * 8;
+    switch (alg & SSL_ENC_MASK) {
     case SSL_DES:
-        if ((enckeybits == 0) || (enckeybits >= 57))
-            enckeybits=56;
-        enc=D_0071F388 /* "DES" */;
+        if ((enckeybits == 0) || (enckeybits >= 57)) {
+            enckeybits = 56;
+        }
+        enc = D_0071F388 /* "DES" */;
         break;
     case SSL_3DES:
-        if (enckeybits == 0)
-            enckeybits=168;
-        enc=D_0071F380 /* "3DES" */;
+        if (enckeybits == 0) {
+            enckeybits = 168;
+        }
+        enc = D_0071F380 /* "3DES" */;
         break;
     case SSL_RC4:
-        if (enckeybits == 0)
-            enckeybits=128;
-        enc=D_0071F378 /* "RC4" */;
+        if (enckeybits == 0) {
+            enckeybits = 128;
+        }
+        enc = D_0071F378 /* "RC4" */;
         break;
     case SSL_RC2:
-        if (enckeybits == 0)
-            enckeybits=128;
-        enc=D_0071F370 /* "RC2" */;
+        if (enckeybits == 0) {
+            enckeybits = 128;
+        }
+        enc = D_0071F370 /* "RC2" */;
         break;
     case SSL_IDEA:
-        if (enckeybits == 0)
-            enckeybits=128;
-        enc=D_0071F368 /* "IDEA" */;
+        if (enckeybits == 0) {
+            enckeybits = 128;
+        }
+        enc = D_0071F368 /* "IDEA" */;
         break;
     case SSL_eFZA:
-        enckeybits=-1;
-        enc=D_0071F4D0 /* "Fortezza" */;
+        enckeybits = -1;
+        enc = D_0071F4D0 /* "Fortezza" */;
         break;
     case SSL_eNULL:
-        enckeybits=-1;
-        enc=D_0071F4E8 /* "None" */;
+        enckeybits = -1;
+        enc = D_0071F4E8 /* "None" */;
         break;
     default:
-        enckeybits=-1;
-        enc=D_0071F4B0 /* "unknown" */;
+        enckeybits = -1;
+        enc = D_0071F4B0 /* "unknown" */;
         break;
-        }
-    switch (alg&SSL_MAC_MASK)
-        {
+    }
+    switch (alg & SSL_MAC_MASK) {
     case SSL_MD5:
-        mac=D_0071F350 /* "MD5" */;
+        mac = D_0071F350 /* "MD5" */;
         break;
     case SSL_SHA1:
-        mac=D_0071F348 /* "SHA1" */;
+        mac = D_0071F348 /* "SHA1" */;
         break;
     default:
-        mac=D_0071F4B0 /* "unknown" */;
+        mac = D_0071F4B0 /* "unknown" */;
         break;
-        }
-
-    if (buf == NULL)
-        {
-        buf=Malloc(128);
-        if (buf == NULL)
-            {
-            #line 892 /* the line number is part of the binary */
-            SSLerr(216,33);
-            return(NULL);
-            }
-        }
-    else if (len < 128)
-        {
-        SSLerr(216,16);
-        return(NULL);
-        }
-
-    if (enckeybits <= 0)
-        strcpy(encbuf,enc);
-    else
-        sprintf(encbuf,D_0071F4F0 /* "%s(%d)" */,enc,enckeybits);
-
-    sprintf(buf,D_00719944,cipher->name,ver,kx,au,encbuf,mac,exp);
-    return(buf);
     }
+
+    if (buf == NULL) {
+        buf = Malloc(128);
+        if (buf == NULL) {
+#line 892 /* the line number is part of the binary */
+            SSLerr(216, 33);
+            return (NULL);
+        }
+    } else if (len < 128) {
+        SSLerr(216, 16);
+        return (NULL);
+    }
+
+    if (enckeybits <= 0) {
+        strcpy(encbuf, enc);
+    } else {
+        sprintf(encbuf, D_0071F4F0 /* "%s(%d)" */, enc, enckeybits);
+    }
+
+    sprintf(buf, D_00719944, cipher->name, ver, kx, au, encbuf, mac, exp);
+    return (buf);
+}

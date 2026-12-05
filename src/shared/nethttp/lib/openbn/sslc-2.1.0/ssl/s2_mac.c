@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_mac.c). */
+
 /* ssl/s2_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,48 +58,43 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/* SSL-C: there is no separate EVP_MD_CTX: the read or write hash is the digest context. */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* SSL-C: there is no separate EVP_MD_CTX: the read or write hash is the digest context. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_mac.c ssl2_mac
-void ssl2_mac(s, md,send)
-SSL *s;
+void ssl2_mac(s, md, send) SSL *s;
 unsigned char *md;
-int send; {
+int send;
+{
     EVP_MD_CTX *hash;
-    unsigned char sequence[4],*p,*sec,*act;
+    unsigned char sequence[4], *p, *sec, *act;
     unsigned long seq;
     unsigned int len;
 
-    if (send)
-        {
-        seq=s->s2->write_sequence;
-        sec=s->s2->write_key;
-        len=s->s2->wact_data_length;
-        act=s->s2->wact_data;
-        hash=(EVP_MD_CTX *)s->write_hash;
-        }
-    else
-        {
-        seq=s->s2->read_sequence;
-        sec=s->s2->read_key;
-        len=s->s2->ract_data_length;
-        act=s->s2->ract_data;
-        hash=(EVP_MD_CTX *)s->read_hash;
-        }
+    if (send) {
+        seq = s->s2->write_sequence;
+        sec = s->s2->write_key;
+        len = s->s2->wact_data_length;
+        act = s->s2->wact_data;
+        hash = (EVP_MD_CTX *)s->write_hash;
+    } else {
+        seq = s->s2->read_sequence;
+        sec = s->s2->read_key;
+        len = s->s2->ract_data_length;
+        act = s->s2->ract_data;
+        hash = (EVP_MD_CTX *)s->read_hash;
+    }
 
-    p= &(sequence[0]);
-    l2n(seq,p);
+    p = &(sequence[0]);
+    l2n(seq, p);
 
     /* There has to be a MAC algorithm. */
-    EVP_DigestInit(hash,NULL);
-    EVP_DigestUpdate(hash,sec,
-        EVP_CIPHER_CTX_key_length(s->enc_read_ctx));
-    EVP_DigestUpdate(hash,act,len);
+    EVP_DigestInit(hash, NULL);
+    EVP_DigestUpdate(hash, sec, EVP_CIPHER_CTX_key_length(s->enc_read_ctx));
+    EVP_DigestUpdate(hash, act, len);
     /* the above line also does the pad data */
-    EVP_DigestUpdate(hash,sequence,4);
-    EVP_DigestFinal(hash,md,NULL);
+    EVP_DigestUpdate(hash, sequence, 4);
+    EVP_DigestFinal(hash, md, NULL);
     /* some would say I should zero the md context */
-    }
+}

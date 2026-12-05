@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_hshake.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_hshake.c). SSL_set_ssl_method, SSL_get_error and
+   SSL_do_handshake, from ssl/ssl_lib.c. */
+
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,13 +59,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * SSL_set_ssl_method, SSL_get_error and SSL_do_handshake, from ssl/ssl_lib.c.
- */
-/* SSL-C: struct ssl_rw_st (the two symmetric blocks of ssl_st) is in ssl.h: ssl3_change_cipher_state
- * uses it too. */
-/* Used to change an SSL_CTXs default SSL method type */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
@@ -71,76 +66,73 @@
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_hshake.c SSL_get_error
 #line 95
-int SSL_get_error(s,i)
+
+int SSL_get_error(s, i)
 SSL *s;
-int i; {
+int i;
+{
     int reason;
     unsigned long l;
     BIO *bio;
 
-    if (i > 0) return(SSL_ERROR_NONE);
+    if (i > 0) {
+        return (SSL_ERROR_NONE);
+    }
 
     /* Make things return SSL_ERROR_SYSCALL when doing SSL_do_handshake
      * etc, where we do encode the error */
-    if ((l=ERR_peek_error()) != 0)
-        {
-        if (ERR_GET_LIB(l) == ERR_LIB_SYS)
-            return(SSL_ERROR_SYSCALL);
-        else
-            return(SSL_ERROR_SSL);
+    if ((l = ERR_peek_error()) != 0) {
+        if (ERR_GET_LIB(l) == ERR_LIB_SYS) {
+            return (SSL_ERROR_SYSCALL);
+        } else {
+            return (SSL_ERROR_SSL);
         }
-
-    if ((i < 0) && SSL_want_read(s))
-        {
-        bio=SSL_get_rbio(s);
-        if (BIO_should_read(bio))
-            return(SSL_ERROR_WANT_READ);
-        else if (BIO_should_write(bio))
-            return(SSL_ERROR_WANT_WRITE);
-        else if (BIO_should_io_special(bio))
-            {
-            reason=BIO_get_retry_reason(bio);
-            if (reason == BIO_RR_CONNECT)
-                return(SSL_ERROR_WANT_CONNECT);
-            else
-                return(SSL_ERROR_SYSCALL); /* unknown */
-            }
-        }
-
-    if ((i < 0) && SSL_want_write(s))
-        {
-        bio=SSL_get_wbio(s);
-        if (BIO_should_write(bio))
-            return(SSL_ERROR_WANT_WRITE);
-        else if (BIO_should_read(bio))
-            return(SSL_ERROR_WANT_READ);
-        else if (BIO_should_io_special(bio))
-            {
-            reason=BIO_get_retry_reason(bio);
-            if (reason == BIO_RR_CONNECT)
-                return(SSL_ERROR_WANT_CONNECT);
-            else
-                return(SSL_ERROR_SYSCALL);
-            }
-        }
-    if ((i < 0) && SSL_want_x509_lookup(s))
-        {
-        return(SSL_ERROR_WANT_X509_LOOKUP);
-        }
-
-    if (i == 0)
-        {
-        if (s->version == SSL2_VERSION)
-            {
-            /* assume it is the socket being closed */
-            return(SSL_ERROR_ZERO_RETURN);
-            }
-        else
-            {
-            if ((s->shutdown & SSL_RECEIVED_SHUTDOWN) &&
-                (s->s3->warn_alert == SSL_AD_CLOSE_NOTIFY))
-                return(SSL_ERROR_ZERO_RETURN);
-            }
-        }
-    return(SSL_ERROR_SYSCALL);
     }
+
+    if ((i < 0) && SSL_want_read(s)) {
+        bio = SSL_get_rbio(s);
+        if (BIO_should_read(bio)) {
+            return (SSL_ERROR_WANT_READ);
+        } else if (BIO_should_write(bio)) {
+            return (SSL_ERROR_WANT_WRITE);
+        } else if (BIO_should_io_special(bio)) {
+            reason = BIO_get_retry_reason(bio);
+            if (reason == BIO_RR_CONNECT) {
+                return (SSL_ERROR_WANT_CONNECT);
+            } else {
+                return (SSL_ERROR_SYSCALL); /* unknown */
+            }
+        }
+    }
+
+    if ((i < 0) && SSL_want_write(s)) {
+        bio = SSL_get_wbio(s);
+        if (BIO_should_write(bio)) {
+            return (SSL_ERROR_WANT_WRITE);
+        } else if (BIO_should_read(bio)) {
+            return (SSL_ERROR_WANT_READ);
+        } else if (BIO_should_io_special(bio)) {
+            reason = BIO_get_retry_reason(bio);
+            if (reason == BIO_RR_CONNECT) {
+                return (SSL_ERROR_WANT_CONNECT);
+            } else {
+                return (SSL_ERROR_SYSCALL);
+            }
+        }
+    }
+    if ((i < 0) && SSL_want_x509_lookup(s)) {
+        return (SSL_ERROR_WANT_X509_LOOKUP);
+    }
+
+    if (i == 0) {
+        if (s->version == SSL2_VERSION) {
+            /* assume it is the socket being closed */
+            return (SSL_ERROR_ZERO_RETURN);
+        } else {
+            if ((s->shutdown & SSL_RECEIVED_SHUTDOWN) && (s->s3->warn_alert == SSL_AD_CLOSE_NOTIFY)) {
+                return (SSL_ERROR_ZERO_RETURN);
+            }
+        }
+    }
+    return (SSL_ERROR_SYSCALL);
+}

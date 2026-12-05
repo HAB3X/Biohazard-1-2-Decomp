@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c). */
+
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,67 +58,43 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
-
-#define SSL3_NUM_CIPHERS    (sizeof(ssl3_ciphers)/sizeof(SSL_CIPHER))
-
 #ifndef NOPROTO
-long ssl3_default_timeout(void );
-void ssl3_cleanup_tmp(SSL *s);
-int ssl3_set_tmp_dh(DH **pp, DH *dh);
-int ssl3_set_tmp_rsa(RSA **pp, RSA *rsa);
 #else
-long ssl3_default_timeout();
-void ssl3_cleanup_tmp();
-int ssl3_set_tmp_dh();
-int ssl3_set_tmp_rsa();
 #endif
-
-extern SSL_CIPHER ssl3_ciphers[35];
-
-long ssl3_default_timeout();
-
 #line 467 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_new
 #line 495
+
 int ssl3_new(s)
-SSL *s; {
+SSL *s;
+{
     SSL3_CTX *s3;
 
-    if ((s3=(SSL3_CTX *)Malloc(sizeof(SSL3_CTX))) == NULL)
-        {
-        SSLerr(147,ERR_R_MALLOC_FAILURE);
+    if ((s3 = (SSL3_CTX *)Malloc(sizeof(SSL3_CTX))) == NULL) {
+        SSLerr(147, ERR_R_MALLOC_FAILURE);
         goto err;
-        }
-    memset(s3,0,sizeof(SSL3_CTX));
+    }
+    memset(s3, 0, sizeof(SSL3_CTX));
 
-    if ((s3->finish_dgst1=EVP_MD_CTX_new()) == NULL)
-        {
-        SSLerr(147,ERR_R_MALLOC_FAILURE);
+    if ((s3->finish_dgst1 = EVP_MD_CTX_new()) == NULL) {
+        SSLerr(147, ERR_R_MALLOC_FAILURE);
         goto err;
-        }
-    if ((s3->finish_dgst2=EVP_MD_CTX_new()) == NULL)
-        {
-        SSLerr(147,ERR_R_MALLOC_FAILURE);
+    }
+    if ((s3->finish_dgst2 = EVP_MD_CTX_new()) == NULL) {
+        SSLerr(147, ERR_R_MALLOC_FAILURE);
         goto err;
-        }
-
-    s->s3=s3;
-    s->method->ssl_clear(s);
-    return(1);
-err:
-    return(0);
     }
 
-void ssl3_cleanup_tmp();
+    s->s3 = s3;
+    s->method->ssl_clear(s);
+    return (1);
+err:
+    return (0);
+}
 
 #line 683 /* the line number is part of the binary */
-int ssl3_set_tmp_dh();
-
-int ssl3_set_tmp_rsa();
-
 #line 729 /* the line number is part of the binary */

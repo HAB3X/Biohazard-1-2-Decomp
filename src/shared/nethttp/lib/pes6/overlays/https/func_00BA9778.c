@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries. */
+/* NETHTTP.BIN: library code: scefd_read. */
+
+/* the donor headers' and sources' names for these */
 #define func_0010AD30 sceRead
 #define func_001C1AE8 __errno
 #define func_00BA28D8 BIO_set_retry_read
@@ -15,8 +17,9 @@ int scefd_read(BIO *bio, char *buffer, int length) {
         *func_001C1AE8() = 0;
         result = func_0010AD30(bio->num, buffer, length);
         func_00BA2910(bio);
-        if (result <= 0 && func_00BD7168(result))
+        if (result <= 0 && func_00BD7168(result)) {
             func_00BA28D8(bio);
+        }
     }
     return result;
 }

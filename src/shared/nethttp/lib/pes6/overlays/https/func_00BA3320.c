@@ -1,12 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA3320.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_00BA3320 BN_uadd
-#define func_00BA45C8 bn_expand2
-#define func_00BA6B78 bn_add_words
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_uadd.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA3320.c. */
 
 typedef struct bignum_st {
     unsigned long *d;
@@ -15,13 +9,13 @@ typedef struct bignum_st {
     int neg;
     int flags;
 } BIGNUM;
-extern unsigned long func_00BA6B78(unsigned long *rp, unsigned long *ap, unsigned long *bp,
-                                   int num);
-extern BIGNUM *func_00BA45C8(BIGNUM *b, int bits);
 
+extern unsigned long bn_add_words(unsigned long *rp, unsigned long *ap, unsigned long *bp, int num);
+
+extern BIGNUM *bn_expand2(BIGNUM *b, int bits);
 
 // src: PES6 src/overlays/https/func_00BA3320.c func_00BA3320
-int func_00BA3320(BIGNUM *r, BIGNUM *a, BIGNUM *b) {
+int BN_uadd(BIGNUM *r, BIGNUM *a, BIGNUM *b) {
     register int i;
     int max;
     int min;
@@ -39,14 +33,15 @@ int func_00BA3320(BIGNUM *r, BIGNUM *a, BIGNUM *b) {
     }
     max = a->top;
     min = b->top;
-    if ((((max + 1) <= r->max) ? (r) : (func_00BA45C8(r, max + 1))) == ((void *)0))
+    if ((((max + 1) <= r->max) ? (r) : (bn_expand2(r, max + 1))) == ((void *)0)) {
         return 0;
+    }
     r->top = max;
     ap = a->d;
     bp = b->d;
     rp = r->d;
     carry = 0;
-    carry = func_00BA6B78(rp, ap, bp, min);
+    carry = bn_add_words(rp, ap, bp, min);
     rp += min;
     ap += min;
     bp += min;
@@ -67,8 +62,9 @@ int func_00BA3320(BIGNUM *r, BIGNUM *a, BIGNUM *b) {
         }
     }
     if (rp != ap) {
-        for (; i < max; i++)
+        for (; i < max; i++) {
             *(rp++) = *(ap++);
+        }
     }
     return 1;
 }

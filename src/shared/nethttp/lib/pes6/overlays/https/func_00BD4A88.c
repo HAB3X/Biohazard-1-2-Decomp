@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BD3AC8 ssl3_write_bytes
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl3_do_write; code derived from SSLeay / OpenSSL. */
+
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -57,7 +57,6 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-
 #include "pes6/types.h"
 
 typedef struct {
@@ -71,17 +70,18 @@ typedef struct {
     s32 remaining, offset;
 } HttpsHandshake;
 
-extern s32 func_00BD3AC8(HttpsHandshake *state, s32 type, const void *buffer, s32 length);
+extern s32 ssl3_write_bytes(HttpsHandshake *state, s32 type, const void *buffer, s32 length);
 
 // src: PES6 src/overlays/https/func_00BD4A88.c func_00BD4A88
 s32 ssl3_do_write(HttpsHandshake *state, s32 type) {
-    s32 written = func_00BD3AC8(state, type, state->initBuffer->data + state->offset,
-                                  state->remaining);
+    s32 written = ssl3_write_bytes(state, type, state->initBuffer->data + state->offset, state->remaining);
 
-    if (written == state->remaining)
+    if (written == state->remaining) {
         return 1;
-    if (written < 0)
+    }
+    if (written < 0) {
         return -1;
+    }
     state->offset += written;
     state->remaining -= written;
     return 0;

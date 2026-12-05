@@ -9071,3 +9071,11 @@ MWSFD_CnvFrmUpHalfYUV422 = 0x00161FB0; // type:func
 MWSFD_CnvFrmClipYUV422 = 0x00162020; // type:func
 mcsls_r0_user_drop = 0x001CCB50; // type:func
 cftyuvtbl = 0x00210E08;
+// File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
+// order (identical code with addresses masked) and reading the symbol each instruction names
+CngNetAQSessionExit = 0x001CBCA0; // type:func
+CngNetAQSessionExit_online = 0x001CBCB0; // type:func
+D_00239CD0 = 0x00249144;
+// File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
+// order (identical code with addresses masked) and reading the symbol each instruction names
+// File 2 addresses of data File 2's code reaches as literals (read from the twin functions)

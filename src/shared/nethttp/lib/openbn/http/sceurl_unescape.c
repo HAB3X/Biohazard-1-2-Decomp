@@ -1,31 +1,24 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (sceurl.c). */
-#define g_urlCharClass enlen
-/*
- * URL percent-encoding and decoding.
- */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (sceurl.c). URL percent-encoding and decoding. */
 
+/* the donor headers' and sources' names for these */
+#define g_urlCharClass enlen
 #include "openbn/http/scehttp.h"
 #include "openbn/http/sceurl.h"
 
-int url_escaped_len(const unsigned char *s);
-int url_escaped_len_n(const unsigned char *s, int n);
-
 extern char g_urlCharClass[256];
+
 /* the donor's static `hex`, a pointer to "0123456789ABCDEF" that stays in the game's data */
 extern const char *D_00715100;
 
 int url_encoded_len(const unsigned char *s);
 
-int url_escaped_len(const unsigned char *s);
-
-int url_escaped_len_n(const unsigned char *s, int n);
-
 static __inline__ int url_ishex(int c) {
     int ok = 0;
 
-    if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f'))
+    if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f')) {
         ok = 1;
+    }
     return ok;
 }
 
@@ -37,13 +30,15 @@ int url_decoded_len(const unsigned char *s) {
 
     while (*s != 0) {
         if (*s == '%') {
-            if (s[1] == 0 || !url_ishex(s[1]) || s[2] == 0 || !url_ishex(s[2]))
+            if (s[1] == 0 || !url_ishex(s[1]) || s[2] == 0 || !url_ishex(s[2])) {
                 return -1;
+            }
             len += 3;
         } else {
             len++;
-            if (*s != '+' && g_urlCharClass[*s] != 1)
+            if (*s != '+' && g_urlCharClass[*s] != 1) {
                 return -1;
+            }
         }
         s++;
     }
@@ -51,12 +46,15 @@ int url_decoded_len(const unsigned char *s) {
 }
 
 static __inline__ int url_hexval(unsigned char c) {
-    if (c >= '0' && c <= '9')
+    if (c >= '0' && c <= '9') {
         return c - '0';
-    if (c >= 'A' && c <= 'F')
+    }
+    if (c >= 'A' && c <= 'F') {
         return c - 'A' + 10;
-    if (c >= 'a' && c <= 'f')
+    }
+    if (c >= 'a' && c <= 'f') {
         return c - 'a' + 10;
+    }
     return -1;
 }
 
@@ -71,12 +69,14 @@ char *sceURLUnescape(const char *escaped) {
     unsigned char c;
 
     len = url_decoded_len(str);
-    if (len < 0)
+    if (len < 0) {
         return 0;
+    }
 
     out = xmalloc(len + 1);
-    if (out == 0)
+    if (out == 0) {
         return 0;
+    }
 
     dst = out;
     c = *str;

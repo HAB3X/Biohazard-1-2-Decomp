@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_appvfy.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_appvfy.c). SSL_CTX_set_app_verify_cb, from ssl/ssl_lib.c. */
+
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -57,20 +58,18 @@
  * copied and put under another distribution licence
  * [including the GNU Public Licence.]
  */
-/*
- * SSL_CTX_set_app_verify_cb, from ssl/ssl_lib.c.
- */
-
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_appvfy.c SSL_CTX_set_app_verify_cb
-void SSL_CTX_set_app_verify_cb(ctx,cb,arg)
-SSL_CTX *ctx;
+void SSL_CTX_set_app_verify_cb(ctx, cb, arg) SSL_CTX *ctx;
 int (*cb)();
-char *arg; {
-    ctx->app_verify_callback=cb;
-    ctx->app_verify_arg=arg;
-    }
+
+char *arg;
+
+{
+    ctx->app_verify_callback = cb;
+    ctx->app_verify_arg = arg;
+}

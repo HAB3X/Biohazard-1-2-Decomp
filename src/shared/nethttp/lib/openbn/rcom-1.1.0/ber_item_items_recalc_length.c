@@ -1,17 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c). The BER item tree of RCOM: computing the
+   lengths of a tree (BER_ITEMS_recalc_length) and writing it back as DER (BER_ITEMS_encode). */
+
+/* the donor headers' and sources' names for these */
 #define ber_len_of_len ber_header_len
-/*
- * The BER item tree of RCOM: computing the lengths of a tree (BER_ITEMS_recalc_length) and writing
- * it back as DER (BER_ITEMS_encode).
- */
-/* Recomputes the BER lengths of the tree rooted at root, walking it without recursion: down to the
- * first child, across to the next sibling, up to the parent (goingUp tells from where the walk came).
- * A constructed item (or one with a prefix byte) starts its length at 1 or 0 and goes down; the
- * others add their content and header length to the parent, or to the total at the root. */
-
 #include <string.h>
-
 #include "openbn/rcom-1.1.0/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
 
@@ -32,10 +25,11 @@ unsigned long BER_ITEMS_recalc_length(BER_ITEM *root) {
         if (!goingUp) {
             if (!(cur->flags & 0x8)) {
                 if ((cur->flags & 0x20) || (cur->flags & 0x4)) {
-                    if (cur->state & 0x4)
+                    if (cur->state & 0x4) {
                         cur->len = 1;
-                    else
+                    } else {
                         cur->len = 0;
+                    }
                     cur->lenOfLen = 0;
                     if (cur->child != 0) {
                         cur = cur->child;
@@ -67,15 +61,12 @@ unsigned long BER_ITEMS_recalc_length(BER_ITEM *root) {
             cur = cur->parent;
         }
 
-        if (cur == 0)
+        if (cur == 0) {
             break;
+        }
     }
 
     return totalLen;
 }
 
 int ber_len_of_len(BER_ITEM *item);
-
-int ber_write_header(char *buf, BER_ITEM *item);
-
-int ber_write_header(char *buf, BER_ITEM *item);

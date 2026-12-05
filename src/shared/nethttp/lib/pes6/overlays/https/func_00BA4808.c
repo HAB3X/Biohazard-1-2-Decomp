@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: the HTTPS libraries, code derived from SSLeay / OpenSSL. */
-#define func_00BA45C8 bn_expand2
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_set_word; code derived from SSLeay / OpenSSL. */
+
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_set_word).
  * licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -60,25 +60,30 @@
  * [including the GNU Public Licence.]
  */
 
+/* the donor headers' and sources' names for these */
+#define func_00BA45C8 bn_expand2
 #include "pes6/https/bignum.h"
 
 // src: PES6 src/overlays/https/func_00BA4808.c func_00BA4808
 int BN_set_word(BIGNUM *number, unsigned long word) {
     int i, n;
-    if (!bn_expand_bytes(number, (int)sizeof(word)))
+    if (!bn_expand_bytes(number, (int)sizeof(word))) {
         return 0;
+    }
     n = sizeof(word) / BN_BYTES;
     number->neg = 0;
     number->top = 0;
     number->d[0] = word;
-    if (number->d[0])
+    if (number->d[0]) {
         number->top = 1;
+    }
     for (i = 1; i < n; i++) {
         word >>= BN_BITS2 / 2;
         word >>= BN_BITS2 / 2;
         number->d[i] = word;
-        if (number->d[i])
+        if (number->d[i]) {
             number->top = i + 1;
+        }
     }
     return 1;
 }
