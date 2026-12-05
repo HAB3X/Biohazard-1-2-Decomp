@@ -29,7 +29,6 @@ s32 yn_mc_error_conv(s32);
 
 s32 yn_mc_format(YN_MC *w);
 
-
 // src: MH1 0x0053AFC0
 void yn_mc_set_current(YN_MC *w, s8 slot) {
     w->slot = slot;
@@ -39,13 +38,11 @@ s8 yn_mc_get_current(YN_MC *w);
 
 s32 yn_mc_ynfile_check(YN_MC *w);
 
-
 // src: MH1 0x0053B0C0
 void yn_mc_gmfile_current_set(void) {
 }
 
 s32 yn_mc_gmfile_check(YN_MC *w);
-
 
 // src: MH1 0x0053B1B0
 s32 yn_mc_gmfile_save(void) {
@@ -53,3 +50,32 @@ s32 yn_mc_gmfile_save(void) {
 }
 
 s32 yn_mc_error_conv(s32 e);
+
+extern char D_005FE6A8[];
+
+/* The memory card check behind opening the settings: -1 while running, -2 or a card error. */
+s32 net_endpoint_open_close_a(s8 *state) {
+    s32 result;
+
+    switch (state[1]) {
+    case 0:
+        if (state[5] >= 2) {
+            return -0xF;
+        }
+        state[1]++;
+        McActInit(0);
+        McActListSet(state[5], D_005FE6A8, table);
+    case 1:
+        McActMain();
+        result = McActResult();
+        if (result == -1) {
+            break;
+        }
+        state[1] = 0;
+        if (result < 0) {
+            return yn_mc_error_conv(result);
+        }
+        return -1;
+    }
+    return -2;
+}

@@ -35,3 +35,43 @@ s32 presence_list_reset(void *w, s8 *step) {
     ui_sound_play_a(0, 0xA);
     return 0;
 }
+
+void ui_sound_play_b(s32, s32);
+s32 ui_sound_is_idle(void);
+void timeout_counter_reset(void);
+void func_0055B020(void (*)());
+void func_005D3450();
+void timeout_counter_tick();
+extern s32 D_0062EBA0[];
+void func_00544090(void);
+/* Waits for the sound, asks the server for the lobby's rooms, then moves to them. */
+void func_005D2630(s8 *w) {
+    switch (w[0x10]) {
+    case 0:
+        ui_sound_play_b(0, 0xA);
+        w[0x10]++;
+        break;
+    case 1:
+        if (ui_sound_is_idle() != 0) {
+            w[0x10]++;
+            timeout_counter_reset();
+            w[0x42B] = 0x18;
+            func_0055B020(func_005D3450);
+        }
+        break;
+    case 2:
+        timeout_counter_tick();
+        break;
+    case 3:
+        D_0062E240[0] = 0;
+        D_0062E23E[0] = 1;
+        D_0062E23F[0] = 1;
+        D_0062EBA0[0] = 0x708;
+        D_0062E241[0] = 0;
+        func_00542840((u8 *)w);
+        func_00548020();
+        func_00544090();
+        ui_sound_play_a(0, 1);
+        break;
+    }
+}

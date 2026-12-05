@@ -50,8 +50,8 @@ extern u8 D_0062DCE8[], D_006294A2[], D_0064AF90[];
 extern u8 D_00301D60[];
 extern u8 *D_0023C050;
 void func_00544720(u8 *);
-void func_00545080(u8 *, s32);
-void func_00547650(u8 *);
+void func_00545080(s8 *, s32);
+void func_00547650(s8 *);
 void func_001D7D70(s32);
 void func_005A50F0(void *);
 void func_001AD420(s32);
@@ -935,7 +935,7 @@ void func_00544600(u8 *w) {
     case 1:
         w[8] = 1;
         w[9] = 0;
-        func_00545080(w, 7);
+        func_00545080((s8 *)w, 7);
         break;
     }
 }
@@ -995,7 +995,7 @@ void func_00544840(u8 *w) {
             if (func_00544EA0(w) != 0) {
                 return;
             }
-            func_00545080(w, 0);
+            func_00545080((s8 *)w, 0);
         }
         func_00545040(w);
     }
@@ -1004,7 +1004,7 @@ void func_00544840(u8 *w) {
 void func_005448D0(u8 *o) {
     if (func_00544F20(o) == 0 && func_00544ED0(o) == 0 && func_00544E40(o, 0) == 0) {
         if (!(F(s32, o, 0xF80) & 0xC)) {
-            func_00545080(o, 0);
+            func_00545080((s8 *)o, 0);
         }
         func_00545040(o);
     }
@@ -1023,7 +1023,7 @@ void func_00544950(u8 *w) {
         break;
     case 1:
         if (*(s8 *)(w + 0x1F1) & 0x40) {
-            func_00545080(w, 0);
+            func_00545080((s8 *)w, 0);
         }
         break;
     }
@@ -1032,7 +1032,7 @@ void func_00544950(u8 *w) {
 void func_005449E0(u8 *o) {
     if (func_00544E40(o, 0) == 0) {
         if (!(F(s32, o, 0xF80) & 0xF000F)) {
-            func_00545080(o, 0);
+            func_00545080((s8 *)o, 0);
         }
         func_00545040(o);
     }
@@ -1047,11 +1047,11 @@ s32 func_00544E40(u8 *o, s32 held) {
         b = F(s32, o, 0xF80);
     }
     if (b & 1) {
-        func_00545080(o, 1);
+        func_00545080((s8 *)o, 1);
         return 1;
     }
     if (b & 2) {
-        func_00545080(o, 2);
+        func_00545080((s8 *)o, 2);
         return 1;
     }
     return 0;
@@ -1059,7 +1059,7 @@ s32 func_00544E40(u8 *o, s32 held) {
 
 s32 func_00544EA0(u8 *o) {
     if (*(s32 *)(o + 0xF80) & 0xC) {
-        func_00545080(o, 3);
+        func_00545080((s8 *)o, 3);
         return 1;
     }
     return 0;
@@ -1067,7 +1067,7 @@ s32 func_00544EA0(u8 *o) {
 
 s32 func_00544ED0(u8 *o) {
     if (F(s32, o, 0xF80) & 2 && F(s32, o, 0xF78) & 0x10) {
-        func_00545080(o, 4);
+        func_00545080((s8 *)o, 4);
         return 1;
     }
     return 0;
@@ -1075,7 +1075,7 @@ s32 func_00544ED0(u8 *o) {
 
 s32 func_00544F20(u8 *o) {
     if ((F(s32, o, 0xF78) & 0x20) && func_00544F70(o) != 0) {
-        func_00545080(o, 6);
+        func_00545080((s8 *)o, 6);
         return 1;
     }
     return 0;
@@ -1476,7 +1476,7 @@ void func_00546A10(void) {
 
 void run_menu_task_if_active(u8 *o) {
     if (((s8 *)o)[0x438]) {
-        func_00547650(o);
+        func_00547650((s8 *)o);
     }
 }
 
@@ -2694,5 +2694,207 @@ void sk_reibun_input(void) {
         *(u16 *)(D_0023C050 + 0x2E) = *(u16 *)(D_0023C050 + 0x2E) + n;
         D_0023C050[0x2D] = (*(u8 **)D_0023C050)[0x10] & 0x7F;
         func_001B6F00(1);
+    }
+}
+
+extern s8 D_0062E673[];
+extern s8 D_0062DCBE[];
+/* The cursor of a list widget: sets up, then lights it while the page it watches is the current one. */
+void widget_tick_cursor_enable(s8 *w) {
+    s8 *page = *(s8 **)(w + 0x10);
+
+    switch (w[4]) {
+    case 0:
+        w[4]++;
+        switch ((u8)w[2]) {
+        case 0:
+        case 0xB:
+        case 0x17:
+        case 0x16:
+        case 0x19:
+            *(s32 *)(w + 0x34) = -0x1A;
+            break;
+        }
+    case 1:
+        if (D_0062E673[0] == 2) {
+            w[4] = 2;
+            w[5] = 0;
+        } else if (D_0062E673[0] == 1) {
+            func_005480D0(w);
+        } else {
+            if (page[0] == w[3]) {
+                w[1] = 0;
+            } else {
+                w[1] = 1;
+            }
+            switch ((u8)w[2]) {
+            case 6:
+                if (w[3] >= *(u16 *)D_0062DCBE) {
+                    w[1] = 0;
+                }
+                break;
+            }
+        }
+        break;
+    case 2:
+        func_005480D0(w);
+        break;
+    }
+}
+
+s32 SoftKeyboard_alive_check(void);
+void namelist_widget_update();
+extern f32 D_005D61A0[];
+/* Puts up the two scroll arrows beside a list when the pad is on it. */
+void func_00547950(s8 *w) {
+    u8 *list = func_00547A60();
+    u8 *arrow;
+
+    if (w[0x456] != 0 && w[0x962] != 0 && SoftKeyboard_alive_check() == 0 && w[0x434] == 0
+        && input_pressed(0x8000) != 0 && w[0x42C] == 0 && list[0] != 0) {
+        arrow = func_00548050();
+        if (arrow != 0) {
+            arrow[0] = 1;
+            arrow[1] = 1;
+            *(s16 *)(arrow + 0x22) = 3;
+            *(void **)(arrow + 0xC) = namelist_widget_update;
+            *(s8 **)(arrow + 0x10) = w;
+            arrow[2] = 0;
+            *(s32 *)(arrow + 0x34) = -0x1A;
+            arrow = func_00548050();
+            if (arrow != 0) {
+                arrow[0] = 1;
+                arrow[1] = 0;
+                *(s16 *)(arrow + 0x22) = 4;
+                *(void **)(arrow + 0xC) = namelist_widget_update;
+                *(s8 **)(arrow + 0x10) = w;
+                arrow[2] = 1;
+                *(s32 *)(arrow + 0x34) = -0x1A;
+                w[0x42C] = 1;
+                w[0x438] = 0;
+                w[0x430] = 0;
+                w[0x42F] = 0;
+            }
+        }
+    }
+}
+
+/* Chooses the message box's shape for its kind. */
+void func_00545080(s8 *w, s32 kind) {
+    w[0x54F] = kind;
+    w[9] = 0;
+    w[0xB] = 0;
+    w[0xA] = 0;
+    w[0x1F1] &= ~1;
+    switch (kind) {
+    case 0:
+        func_005451A0((u8 *)w, 0x64);
+        break;
+    case 1:
+        func_005451F0((u8 *)w, 0x65, 10.0f, 15.0f);
+        break;
+    case 2:
+        func_005451F0((u8 *)w, 0x66, 10.0f, 15.0f);
+        break;
+    case 3:
+        w[0x1F1] |= 1;
+        func_005451F0((u8 *)w, 0x65, D_005D61A0[(u8)w[0xB98]], 15.0f);
+        break;
+    case 4:
+        func_005451F0((u8 *)w, 0x85, 0.0f, 15.0f);
+        break;
+    case 5:
+        func_005451F0((u8 *)w, 0x67, 10.0f, 15.0f);
+        break;
+    case 6:
+    case 7:
+        break;
+    }
+}
+
+void txn_set_action_1();
+void func_005B6880();
+void func_005A9900();
+void msgbox_task_notice();
+void msgbox_task_yesno();
+void txn_set_action_6();
+void txn_set_action_7();
+void func_00547D10();
+/* Runs the menu entry chosen in w[0x42D]. */
+void func_00547650(s8 *w) {
+    w[0x42C] = 0;
+    switch (w[0x42D]) {
+    case 2:
+        txn_set_action_1(w);
+        break;
+    case 1:
+        func_005D0110(w);
+        break;
+    case 3:
+        func_005B6880(w);
+        break;
+    case 4:
+        func_005A9900(w);
+        break;
+    case 5:
+    case 10:
+        w[0x42C] = 1;
+        msgbox_task_notice(w);
+        break;
+    case 6:
+        w[0x42C] = 1;
+        msgbox_task_yesno(w);
+        break;
+    case 8:
+        txn_set_action_6(w);
+        break;
+    case 9:
+        txn_set_action_7(w);
+        break;
+    case 11:
+        enter_screen_mode(2);
+        break;
+    case 12:
+        w[0x42C] = 1;
+        func_00547D10(w);
+        break;
+    case 0:
+    case 7:
+        break;
+    }
+}
+
+/* A message that waits, takes a button and closes. */
+void msgbox_task_notice(s8 *w) {
+    switch (w[0x430]) {
+    case 0:
+        w[0x430]++;
+        w[0x431] = 8;
+        if (w[0x42D] == 5) {
+            func_00550EC0(0x1F);
+        } else {
+            func_00550EC0(-0x76);
+        }
+        break;
+    case 1:
+        w[0x431]--;
+        if (w[0x431] < 0) {
+            w[0x430]++;
+        }
+        break;
+    case 2:
+        if (input_pressed(0x8010) != 0) {
+            w[0x430]++;
+            w[0x431] = 8;
+            func_00551170(0x4C);
+            func_001B6F00(2);
+        }
+        break;
+    case 3:
+        w[0x431]--;
+        if (w[0x431] < 0) {
+            clear_task_busy_flag((u8 *)w);
+        }
+        break;
     }
 }

@@ -127,7 +127,7 @@ void Lb_shop_tag_init(void) {
 
 void func_005A9050();
 void func_005A9280();
-void func_005A8B20(void);
+void func_005A8B20(s8 *);
 
 void func_005A8AA0(u8 kind) {
     s32 i;
@@ -143,7 +143,7 @@ void func_005A8AA0(u8 kind) {
         t[1] = 0;
         t[2] = kind;
         t[3] = i;
-        *(void (**)(void))(t + 0xC) = func_005A8B20;
+        *(void (**)(void))(t + 0xC) = (void (*)(void))func_005A8B20;
     }
 }
 
@@ -2591,4 +2591,921 @@ void func_005C10D0(u8 *o) {
     o[0x10] = 0;
     o[0xF] = 0;
     o[0xE] = 0;
+}
+
+extern s8 D_0062EB7B[];
+extern s16 D_0062E774[];
+extern s8 D_0062E242[];
+extern u8 D_008B90A6[];
+void func_005BCAB0(u8 *state);
+void func_005BCC70(u8 *state);
+void func_005BCE10(s8 *state);
+void func_005BCE30(u8 *state);
+void func_005BCF80(s8 *state);
+void func_005BD010(u8 *state);
+void func_005480E0(void);
+s32 func_005BD3A0(s8 *screen, s8 *state);
+s32 func_005BD4D0(s8 *screen, s8 *state);
+s32 func_005BD590(s8 *screen, s8 *state);
+s32 txn_state3_recover_resend(s8 *screen, s8 *state);
+s32 func_005BD7F0(s8 *screen, s8 *state);
+void func_005A8BF0(char *text);
+
+void roomlist_screen_tick(void) {
+    u8 *s = D_006A7D60;
+
+    switch ((s8)s[0]) {
+    case 0:
+        func_005BCAB0(s);
+        break;
+    case 1:
+        func_005BCC70(s);
+        break;
+    case 2:
+        func_005BCE10((s8 *)s);
+        break;
+    case 3:
+        func_005BCE30(s);
+        break;
+    case 4:
+        func_005BCF80((s8 *)s);
+        break;
+    case 5:
+        func_005BD010(s);
+        break;
+    }
+    func_005480E0();
+}
+
+s32 txn_substate_dispatch(s8 *state) {
+    s8 *screen = D_0062E230;
+
+    switch (state[0]) {
+    case 0:
+        return func_005BD3A0(screen, state);
+    case 1:
+        return func_005BD4D0(screen, state);
+    case 2:
+        return func_005BD590(screen, state);
+    case 3:
+        return txn_state3_recover_resend(screen, state);
+    case 4:
+        return func_005BD7F0(screen, state);
+    }
+    return -1;
+}
+
+void enter_screen_mode(int mode) {
+    D_0062E23E[0] = 0;
+    D_0062E23F[0] = 0;
+    D_0062E240[0] = mode;
+    D_0062E230[0] = 6;
+    D_0062EB7B[0] = mode;
+    D_0062E774[0] = -1;
+    D_0062E241[0] = 0;
+    D_0062E242[0] = 0;
+    SoftKeyboard_exit();
+    clear_task_busy_flag((u8 *)D_0062E230);
+    if ((u8)mode == 7) {
+        D_008B90A6[0] = 1;
+        cnLbc_Set_NgServerId();
+    } else {
+        cnLbc_Init_NgServerId();
+    }
+}
+
+/* 1, after func_005A8BF0 on the text, unless it holds only full-width spaces. */
+s32 func_005A8E20(char *text) {
+    u16 c;
+    s32 i;
+    s32 found;
+    s32 length;
+
+    length = strlen(text);
+    found = 0;
+    i = 0;
+    for (length /= 2; i < length; i++) {
+        c = (u16)((u8)text[i * 2] << 8) | (u8)text[i * 2 + 1];
+        if (c != 0x8140) {
+            found |= 1;
+        }
+    }
+    if (!found) {
+        return 0;
+    }
+    func_005A8BF0(text);
+    return 1;
+}
+
+extern s8 D_0023C1DC;
+/* Waits about five seconds, cut short by the confirm button after half a second. */
+s32 txn_state3_recover_resend(s8 *screen, s8 *state) {
+    switch (state[1]) {
+    case 0:
+        state[1]++;
+        *(s32 *)(state + 0x18) = 0x13C;
+        func_00550EC0(-0x65);
+        break;
+    case 1:
+        (*(s32 *)(state + 0x18))--;
+        if (*(s32 *)(state + 0x18) < 0x11E && input_pressed(0x20) != 0) {
+            func_001B6F00(1);
+            state[0] = 2;
+            state[1] = 0;
+            func_00551170(0x4C);
+        } else if (*(s32 *)(state + 0x18) < 0) {
+            state[0] = 2;
+            state[1] = 0;
+            func_00551170(0x4C);
+        }
+        break;
+    }
+    return -1;
+}
+
+s32 func_005BD4D0(s8 *screen, s8 *state) {
+    switch (state[1]) {
+    case 0:
+        state[1]++;
+        *(s16 *)(state + 0x14) = 0;
+        *(s16 *)(state + 0x16) = 0x15;
+        spawn_menu_widgets_from_table(0x20, 0, (u8 *)state + 6, D_0023C1DC);
+        break;
+    case 1:
+        (*(s16 *)(state + 0x14))++;
+        if (*(s16 *)(state + 0x16) == 0) {
+            screen[0x450] = 1;
+            if (state[4] == 0) {
+                state[0]++;
+                state[1] = 0;
+            } else {
+                state[0] = 3;
+                state[1] = 0;
+                state[4] = 0;
+            }
+        } else {
+            (*(s16 *)(state + 0x16))--;
+        }
+        break;
+    }
+    return -1;
+}
+
+extern u8 D_0023C0C0;
+extern u8 D_0068BA70[];
+extern s16 D_005E9C80[][2];
+/* Splits the room list into the rooms of kind 1 and kind 2 (kind 3 counts as both) for the two-column list. */
+s32 func_005BD3A0(s8 *screen, s8 *state) {
+    s32 count = 0;
+    s32 i;
+    s32 kind;
+    u8 total;
+
+    state[0]++;
+    state[6] = 0;
+    state[7] = 0;
+    screen[0x450] = 0;
+    *(s32 *)&D_0023C1DC = 0;
+    for (i = 0; i < D_0023C0C0; i++) {
+        kind = *(s32 *)(D_0068BA70 + i * 0x104 + 0x100);
+        if (kind == 1 || kind == 3) {
+            D_006A7CD0[count][0] = 0;
+            D_006A7CD0[count][1] = i;
+            count++;
+        }
+    }
+    total = D_0023C0C0;
+    for (i = 0; i < total; i++) {
+        kind = *(s32 *)(D_0068BA70 + i * 0x104 + 0x100);
+        if (kind == 2 || kind == 3) {
+            D_006A7CD0[count][0] = 1;
+            D_006A7CD0[count][1] = i;
+            count++;
+        }
+    }
+    *(s32 *)&D_0023C1DC = count;
+    func_00548020();
+    build_menu_node_list();
+    register_render_callback();
+    return -1;
+}
+
+/* Places the cursor beside the player in slot w[2]. */
+void func_005BB280(s8 *w) {
+    u8 *slot;
+    u8 *row;
+
+    switch (w[4]) {
+    case 0:
+        w[4]++;
+    case 1:
+        if (D_00630E54[(u8)w[2] * 0x3A8] == 0) {
+            w[1] = 0;
+        } else {
+            w[1] = 1;
+            slot = (u8 *)D_0062E230 + (u8)w[2] * 0x3A8;
+            row = slot + 0x2C40;
+            if (*(s16 *)(slot + 0x2D0A) == 0) {
+                *(s16 *)(w + 0x22) = *(s16 *)(row + 0xC8) + 0xB9;
+            } else {
+                *(s16 *)(w + 0x22) = 0xC1;
+            }
+        }
+        *(s16 *)(w + 0x26) = D_005E9C80[(u8)w[2]][0];
+        *(s16 *)(w + 0x28) = D_005E9C80[(u8)w[2]][1];
+        break;
+    }
+}
+
+extern s8 D_0062EBAE[];
+void func_005B8400(u8 *screen, s8 *state) {
+    switch (state[2]) {
+    case 0:
+        (*(s32 *)(state + 0x18))--;
+        if (*(s32 *)(state + 0x18) <= 0) {
+            state[2]++;
+            *(s32 *)(state + 0x18) = 0x88;
+            func_005510F0(0x14, screen + 0x5C8);
+        }
+        break;
+    case 1:
+        (*(s32 *)(state + 0x18))--;
+        if (*(s32 *)(state + 0x18) <= 0) {
+            state[2] = 2;
+            func_00551170(0x4C);
+        }
+        break;
+    case 2:
+        (*(s32 *)(state + 0x18))--;
+        if (*(s32 *)(state + 0x18) <= 0) {
+            state[2]++;
+            D_0062E673[0] = 1;
+        }
+        break;
+    case 3:
+        state[0] = 1;
+        state[1] = 0;
+        state[2] = 0;
+        state[6] = 3;
+        spawn_menu_widgets_from_table(0x10, 0, state + 6, 4);
+        break;
+    }
+}
+
+extern s16 D_0023C1C4;
+extern s16 D_0023C1C8;
+extern u8 *D_0023B7F8[2];
+extern s16 D_005E9BE0[][2];
+/* Sizes and places a scroll bar for D_0023C1C4 entries, six to a page, scrolled to D_0023C1C8. */
+void func_005B6670(u8 *w) {
+    s32 count;
+    s32 over;
+    f32 length;
+    f32 step;
+
+    *(s16 *)(w + 0x26) = 0x240;
+    *(s16 *)(w + 0x28) = 0xEE;
+    *(s16 *)(w + 0x22) = 0x66;
+    *(u16 *)(w + 0x24) |= 0x200;
+    *(s16 *)(w + 0x3C) = 0x10;
+    count = D_0023C1C4;
+    length = 84.0f * (count < 6 ? 1.0f : 5.0f / count);
+    over = count - 5;
+    if (over <= 0) {
+        step = 0.0f;
+    } else {
+        step = (84.0f - length) / over;
+    }
+    *(s16 *)(w + 0x28) = (s16)(step * D_0023C1C8) + 0xEE;
+    *(s16 *)(w + 0x3E) = length;
+    if (*(s16 *)(w + 0x3E) < 2) {
+        *(s16 *)(w + 0x3E) = 2;
+    }
+}
+
+/* Types a name with the soft keyboard; confirming or cancelling closes it. */
+void func_005B7880(u8 *screen, s8 *state) {
+    switch (state[2]) {
+    case 0:
+        state[2]++;
+        SoftKeyboard_pos_set(76.0f, 0x118);
+        func_00553470(0, 0, 0x60, (char *)screen + 0xF26);
+        break;
+    case 1:
+        switch ((s8)func_00553820(screen + 0xF26, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
+        case 0:
+            break;
+        case 1:
+        case -1:
+            state[1] = 0;
+            state[2] = 0;
+            D_0062E673[0] = 1;
+            SoftKeyboard_exit();
+            func_001B6F00(1);
+            break;
+        }
+        break;
+    }
+}
+
+/* Makes the room header's widgets from the list of its kind, which ends with a negative entry. */
+void func_005B8CE0(u8 *unused, int kind) {
+    u8 *entry = D_0023B7F8[kind];
+    u8 *w;
+
+    while (*(s16 *)entry >= 0) {
+        w = func_00548050();
+        if (w == 0) {
+            return;
+        }
+        w[0] = 1;
+        w[1] = 1;
+        *(s16 *)(w + 0x22) = *(s16 *)entry;
+        *(s32 *)(w + 0xC) = *(s32 *)(entry + 8);
+        w[3] = *(s8 *)(entry + 5);
+        *(s16 *)(w + 0x26) = D_005E9BE0[*(s16 *)(entry + 2)][0];
+        *(s16 *)(w + 0x28) = D_005E9BE0[*(s16 *)(entry + 2)][1];
+        entry += 0xC;
+    }
+    switch (kind) {
+    case 0:
+        spawn_room_header_widget(0x12);
+        break;
+    case 1:
+        spawn_room_header_widget(9);
+        break;
+    }
+    func_00552740();
+}
+
+void *memcpy(void *, const void *, int);
+void func_00543AC0();
+void func_005BBD90(void);
+void func_005BBEC0(void);
+void apiask_37_FirstHenkanToKata();
+extern u8 *D_005E9F60[];
+extern s16 D_005E9F78[][2];
+u8 *alloc_menu_widget_obj();
+/* Appends a received chunk to the slot with this name, starting the slot's state by whether more follows. */
+void func_005B30A0(u8 *msg) {
+    u8 *row = (u8 *)(D_003065F4[0] + 0xD8588);
+    s32 i = 0;
+    s32 found = -1;
+    u8 *body;
+    s32 length;
+    u8 *to;
+
+    for (; i < 4; i++, row += 0x820) {
+        if (strcmp((char *)row + 4, (char *)msg) == 0) {
+            found = i;
+            break;
+        }
+    }
+    if (found >= 0) {
+        body = msg + 8;
+        if (*(s32 *)(msg + 0xC) != 0) {
+            row[1] = 2;
+        } else {
+            row[1] = 4;
+            row[3] = 1;
+        }
+        length = *(s32 *)(body + 8);
+        *(s32 *)(row + 0x1C) += length;
+        to = row + 0x20;
+        to += *(s32 *)(row + 0x18);
+        *(s32 *)(row + 0x18) += length;
+        memcpy(to, body + 0xC, length);
+    }
+}
+
+void func_005B6DB0(u8 *screen, s8 *state) {
+    if (state[5] != 0) {
+        func_00543AC0(state + 7, state + 6, (u8)state[5], 7, 0);
+        cursor_nav_byte(state + 8, 1, 3);
+    }
+    if (state[5] != 0 && input_pressed(0x20) != 0) {
+        state[1]++;
+        state[2] = 0;
+        state[0xB] = 1;
+        *(s32 *)(state + 0x18) = 8;
+        func_001B6F00(1);
+    } else if (input_pressed(0x10) != 0) {
+        func_001B6F00(2);
+        state[0] = 1;
+        state[1] = 0;
+        state[2] = 0;
+        state[6] = 0;
+        func_00548020();
+        func_005B8CE0(screen, 0);
+        spawn_menu_widgets_from_table(0x10, 0, state + 6, 4);
+    }
+}
+
+/* A three-way choice: confirm picks one, cancel jumps to the third. */
+void func_005B7750(u8 *screen, s8 *state) {
+    switch (state[2]) {
+    case 0:
+        cursor_nav_byte(state + 6, 2, 3);
+        if (input_pressed(0x20) != 0) {
+            state[2]++;
+            state[0xB] = 1;
+            *(s32 *)(state + 0x18) = 8;
+            func_001B6F00(1);
+        } else if (input_pressed(0x10) != 0) {
+            if (state[6] != 2) {
+                func_001B6F00(2);
+                state[6] = 2;
+            }
+        }
+        break;
+    case 1:
+        (*(s32 *)(state + 0x18))--;
+        if (*(s32 *)(state + 0x18) < 0) {
+            switch (state[6]) {
+            case 1:
+                state[1] = 2;
+                state[2] = 0;
+                state[3] = 0;
+                break;
+            case 0:
+                state[1] = 3;
+                state[2] = 0;
+                state[3] = 0;
+                break;
+            case 2:
+                state[1] = 4;
+                state[2] = 0;
+                state[3] = 0;
+                break;
+            }
+        }
+        break;
+    }
+}
+
+/* The step named by D_0023C1F8: 1 once the sixth has finished. */
+s32 func_005BBB90(void) {
+    switch (*(s16 *)&D_0023C1F8) {
+    case 0:
+        func_005BBC90();
+        break;
+    case 1:
+        func_005BBCD0();
+        break;
+    case 2:
+        func_005BBD90();
+        break;
+    case 3:
+        func_005BBE70();
+        break;
+    case 4:
+        func_005BBEC0();
+        break;
+    case 5:
+        func_005BC0B0();
+        break;
+    case 6:
+        func_005BC0C0();
+        return 1;
+    case 99:
+        func_005BC0D0();
+        return 0;
+    }
+    return 0;
+}
+
+/* After a kana-to-katakana conversion, steps through the candidates until one reads differently. */
+void func_005BE190(void) {
+    char typed[0x100];
+    char converted[0x100];
+    s32 i;
+
+    if ((s8)D_0023C050[0x3A] != 0) {
+        return;
+    }
+    strcpy(typed, (char *)D_0023C050 + 0x45C);
+    apiask_37_FirstHenkanToKata(D_0023C050 + 0x45C, D_0023C050 + 0x55C);
+    *(s32 *)(D_0023C050 + 0x150) = apiask_21_NextKouho(D_0023C050 + 0x45C, D_0023C050 + 0x55C);
+    strcpy(converted, (char *)D_0023C050 + 0x45C);
+    if (strcmp((char *)D_0023C050 + 0x45C, typed) != 0 && *(s32 *)(D_0023C050 + 0x150) != 0) {
+        for (i = 0; i < 0x100; i++) {
+            *(s32 *)(D_0023C050 + 0x150) = apiask_21_NextKouho(D_0023C050 + 0x45C, D_0023C050 + 0x55C);
+            if (strcmp((char *)D_0023C050 + 0x45C, typed) == 0) {
+                break;
+            }
+            if (*(s32 *)(D_0023C050 + 0x150) == 0) {
+                break;
+            }
+            if (strcmp((char *)D_0023C050 + 0x45C, converted) == 0) {
+                *(s32 *)(D_0023C050 + 0x150) = 0;
+                break;
+            }
+        }
+    }
+}
+
+/* Makes screen kind's widgets from its list, which ends with a negative entry. */
+void func_005BFC60(s32 unused, s32 kind) {
+    u8 *entry;
+    u8 *w;
+    s32 place;
+
+    func_00548020();
+    for (entry = D_005E9F60[kind]; *(s16 *)entry >= 0; entry += 0xC) {
+        w = alloc_menu_widget_obj(entry);
+        if (w == 0) {
+            return;
+        }
+        w[2] = kind;
+        place = *(s16 *)(entry + 2);
+        if ((place & 0x80) == 0) {
+            *(s16 *)(w + 0x26) = D_005E9F78[place][0];
+            *(s16 *)(w + 0x28) = D_005E9F78[*(s16 *)(entry + 2)][1];
+        } else {
+            w[0x38] = place & 0x7F;
+        }
+    }
+    if (kind == 0) {
+        spawn_room_header_widget(0x16);
+    } else {
+        spawn_room_header_widget(kind + 0x16);
+    }
+    func_00552740();
+}
+
+extern s32 D_0062EB80[];
+int sprintf(char *, const char *, ...);
+extern char D_005FA5D0[];
+extern void **D_005DE2D4[];
+extern void **D_005DE2D0[];
+extern s16 D_0023B7E8[2][2];
+extern s16 D_0023B7F0;
+/* Draws the time left, up to 99:59, with its label while more than ten seconds remain and another after. */
+void func_005B4780(s8 *w) {
+    char text[0x40];
+    s32 time;
+    s32 minutes;
+
+    switch (w[4]) {
+    case 0:
+        w[1] = 0;
+        w[4]++;
+    case 1:
+        time = D_0062EB80[0];
+        minutes = time / 60;
+        if (minutes > 99) {
+            minutes = 99;
+        }
+        sprintf(text, D_005FA5D0, minutes, time % 60);
+        ui_draw_set_color(0);
+        ui_draw_set_size(0x10);
+        if (D_0062EB80[0] > 10) {
+            func_00542BF0(0x1E8, 0x20, 1, text);
+            func_00542BF0(0x1B8, 0x20, 1, *D_005DE2D4[0]);
+        } else if (D_0062EB80[0] <= 10 && D_0062EB80[0] != 0) {
+            func_00542BF0(0x1B8, 0x20, 1, *D_005DE2D0[0]);
+        }
+        break;
+    }
+}
+
+/* Places a mark beside slot w[2], and for slot 1 sizes its scroll bar, nine entries to a page. */
+void func_005B6540(u8 *w) {
+    s32 count;
+    s32 over;
+    f32 length;
+    f32 step;
+
+    *(s16 *)(w + 0x26) = D_0023B7E8[w[2]][0];
+    *(s16 *)(w + 0x28) = D_0023B7E8[w[2]][1];
+    if (w[2] != 0) {
+        *(u16 *)(w + 0x24) |= 0x200;
+        *(s16 *)(w + 0x3C) = D_0023B7F0;
+        count = D_0062EBAA[0];
+        length = (s32)(160.0f * (count < 10 ? 1.0f : 9.0f / count));
+        over = count - 9;
+        if (over <= 0) {
+            step = 0.0f;
+        } else {
+            step = (160.0f - length) / over;
+        }
+        *(s16 *)(w + 0x28) = (s16)(step * D_0062EBAE[0]) + 0x90;
+        *(s16 *)(w + 0x3E) = length;
+        if (*(s16 *)(w + 0x3E) < 2) {
+            *(s16 *)(w + 0x3E) = 2;
+        }
+    }
+}
+
+/* After a short wait, takes the picked friend's ID and name, or goes on to the next step. */
+void func_005B6EB0(u8 *screen, s8 *state) {
+    (*(s32 *)(state + 0x18))--;
+    if (*(s32 *)(state + 0x18) < 0) {
+        switch (state[8]) {
+        case 0:
+            memset(screen + 0xF09, 0, 0x9D);
+            strncpy((char *)screen + 0xF0A, (char *)tmp_friend_data + (state[7] + state[6]) * 0x30, 8);
+            strncpy((char *)screen + 0xF12, (char *)tmp_friend_data + (state[7] + state[6]) * 0x30 + 8, 0x10);
+            state[0] = 1;
+            state[1] = 0;
+            state[2] = 0;
+            state[6] = 0;
+            func_00548020();
+            func_005B8CE0(screen, 0);
+            spawn_menu_widgets_from_table(0x10, 0, state + 6, 4);
+            break;
+        case 1:
+            state[1] = 3;
+            state[2] = 0;
+            state[3] = 0;
+            break;
+        }
+    }
+}
+
+s32 func_005B69D0(s8 *, s8 *);
+s32 CpInetTcpGetStatus(s32, void *);
+extern s16 D_0031E834[];
+/* Counts the conversion candidates until they come round to the first; for a kana row the count is fixed. */
+s32 func_005BE2A0(void) {
+    char typed[0x100];
+    char second[0x100];
+    char converted[0x100];
+    char reading[0x100];
+    s32 i;
+    s32 count;
+
+    if ((s8)D_0023C050[0x3A] != 0) {
+        if (D_0023C050[0x21] == 8) {
+            count = 0x23;
+        } else {
+            count = 0x1F;
+        }
+    } else {
+        strcpy(typed, (char *)D_0023C050 + 0x45C);
+        count = 0;
+        *(s32 *)(D_0023C050 + 0x150) = apiask_21_NextKouho(converted, reading);
+        strcpy(second, converted);
+        count++;
+        if (strcmp(converted, typed) != 0 && *(s32 *)(D_0023C050 + 0x150) != 0) {
+            for (i = 0; i < 0x100; i++) {
+                *(s32 *)(D_0023C050 + 0x150) = apiask_21_NextKouho(converted, reading);
+                count++;
+                if (strcmp(converted, typed) == 0) {
+                    break;
+                }
+                if (*(s32 *)(D_0023C050 + 0x150) == 0) {
+                    break;
+                }
+                if (strcmp(converted, second) == 0) {
+                    count = 1;
+                    *(s32 *)(D_0023C050 + 0x150) = 0;
+                    break;
+                }
+            }
+        }
+    }
+    if (count == 0) {
+        count = 1;
+    }
+    return count;
+}
+
+void func_005B68B0(u8 *o) {
+    s8 *w = (s8 *)o;
+
+    switch (w[0xE]) {
+    case 0:
+        w[0xE] = 1;
+        memset(w + 0x8D0, 0, 0x20);
+        func_005B69D0(w, w + 0x8D0);
+        break;
+    case 1:
+    case 2:
+        switch (func_005B69D0(w, w + 0x8D0)) {
+        case -2:
+            w[1] = 0;
+            if (w[0] == 4) {
+                w[0xE] = 0;
+                w[0xF] = 6;
+                w[0x10] = 0;
+                w[0x11] = 0;
+            } else if (w[0] == 0xE) {
+                w[0xE] = 3;
+                w[0xF] = 0;
+                w[0x10] = 0;
+                w[0x11] = 0;
+                w[0x8D6] = 0;
+                w[0x8D7] = w[0x448];
+                w[0x8D8] = 0;
+            } else {
+                if (w[0xFA6] != 0) {
+                    w[0xE] = 4;
+                } else {
+                    w[0xE] = 0;
+                }
+                w[0xF] = 0;
+                w[0x10] = 0;
+                w[0x11] = 0;
+            }
+            break;
+        case -1:
+            break;
+        }
+        break;
+    }
+}
+
+/* Waits for the TCP connection to open, stepping back to retry after a pause when it fails or takes too long. */
+void func_005BBD90(void) {
+    if (--D_0023C1F8.b <= 0) {
+        D_0023C1F8.a--;
+        D_0023C1F8.b = 0xA;
+        CpInetTcpAbort(D_0031E814[0]);
+        CpInetTcpDelete(D_0031E814);
+    } else if (CpInetTcpGetStatus(D_0031E814[0], D_0031E834) < 0) {
+        D_0023C1F8.a--;
+        D_0023C1F8.b += 0xA;
+        CpInetTcpAbort(D_0031E814[0]);
+        CpInetTcpDelete(D_0031E814);
+    } else if (D_0031E834[0] == 4) {
+        D_0023C1F8.b = 0;
+        D_0023C1F8.c = 0;
+        D_0023C1F8.a++;
+    }
+}
+
+extern s8 *D_005DDFD8[];
+
+/* Draws the lines of the kind's caption; a lit one scrolls a shine across it. */
+void func_005BAF50(s8 *w) {
+    s8 *line;
+
+    switch (w[4]) {
+    case 0:
+        w[4]++;
+        if (w[3] != 0) {
+            *(u16 *)(w + 0x24) |= 0x400;
+            *(s32 *)(w + 0x2C) = 0xFF804000;
+            *(s16 *)(w + 0x3A) = 1;
+        }
+    case 1:
+        line = D_005DDFD8[(u8)w[2]];
+        while (1) {
+            ui_draw_set_size(line[1]);
+            ui_draw_set_color(line[2]);
+            func_00542BF0(*(s16 *)(line + 4), *(s16 *)(line + 6), line[3], *(void **)(line + 8));
+            if (line[0] != 0) {
+                break;
+            }
+            line += 0xC;
+        }
+        if (w[3] != 0) {
+            *(s16 *)(w + 0x42) = 0;
+            *(s16 *)(w + 0x44) = 0x40;
+            *(s16 *)(w + 0x46) = 0x40;
+            *(s16 *)(w + 0x40) = *(s16 *)(w + 0x40) - *(s16 *)(w + 0x3A);
+            *(s16 *)(w + 0x40) &= 0x3F;
+        }
+        break;
+    }
+}
+
+extern s16 D_005E9760[];
+extern s8 D_0062EB06[];
+extern char D_005FA1B0[];
+extern char D_005FA1D0[];
+/* Places the row's cursor for choice D_0062EB06 and scrolls its shine. */
+void func_005AAB20(s8 *w) {
+    if (w[4] == 0) {
+        w[4]++;
+        if (w[3] != 0) {
+            *(u16 *)(w + 0x24) |= 0x400;
+            *(s32 *)(w + 0x2C) = 0xFF804000;
+            *(s16 *)(w + 0x3A) = 1;
+        }
+    }
+    if (D_0062EBB0[0] == 0) {
+        w[1] = 0;
+    } else {
+        w[1] = 1;
+        *(s16 *)(w + 0x22) = 0x69;
+        *(s16 *)(w + 0x26) = 0x28;
+        *(s16 *)(w + 0x28) = D_005E9760[D_0062EB06[0]];
+    }
+    if (w[3] != 0) {
+        *(u16 *)(w + 0x22) += 1;
+        *(s16 *)(w + 0x42) = 0;
+        *(s16 *)(w + 0x44) = 0x40;
+        *(s16 *)(w + 0x46) = 0x40;
+        *(s16 *)(w + 0x40) = *(s16 *)(w + 0x40) - *(s16 *)(w + 0x3A);
+        *(s16 *)(w + 0x40) &= 0x3F;
+    }
+}
+
+/* The caption beside the chosen button. */
+void func_005A9570(s32 other, u8 kind) {
+    f32 y;
+
+    if (other == 0) {
+        switch (kind) {
+        case 1:
+        case 3:
+            y = 0x11B;
+            break;
+        case 5:
+            y = 352.0f;
+            break;
+        default:
+            return;
+        }
+        ui_draw_set_color(4);
+        func_00542BF0(0xBE, y, 2, D_005FA1B0);
+    } else {
+        switch (kind) {
+        case 1:
+        case 3:
+            y = 0x11B;
+            break;
+        case 5:
+            y = 352.0f;
+            break;
+        default:
+            return;
+        }
+        ui_draw_set_color(4);
+        func_00542BF0(0xDC, y, 2, D_005FA1D0);
+    }
+}
+
+extern u8 D_0068C5F1[];
+void func_0058D720();
+void func_0058D730();
+void func_0058D680();
+extern u8 D_0068C600[];
+void func_005C8890();
+s32 func_005C88C0();
+extern u8 D_0068C618[];
+/* Opens the netcnf library and reads the settings list; -1 on failure, 1 once done. */
+s32 func_005982C0(void) {
+    s32 result = 0;
+
+    switch (D_0068C5F1[0]) {
+    case 0:
+        D_0068C5F1[0]++;
+        func_0058D720(0);
+        func_0058D730();
+        func_0058D680();
+        break;
+    case 1:
+        D_0068C5F1[0]++;
+        func_005C8890(D_0068C600[0]);
+        break;
+    case 2:
+        switch (func_005C88C0()) {
+        case 0:
+            break;
+        case 2:
+            D_0068C618[0] = 1;
+        case 1:
+            D_0068C5F1[0] = 3;
+            break;
+        case -1:
+            D_0068C5F1[0] = 4;
+            break;
+        }
+        break;
+    case 3:
+        result = 1;
+        break;
+    case 4:
+        result = -1;
+        break;
+    }
+    return result;
+}
+
+extern s8 D_0062EB40[];
+extern s16 D_0062EB50[];
+/* Shows the row's button beside it, lower for the second kind, while the pad hint is up. */
+void func_005A8B20(s8 *w) {
+    if (D_0062EB40[w[3]] == 0) {
+        w[1] = 0;
+    } else if (func_005432C0() != 0) {
+        w[1] = 1;
+        *(s16 *)(w + 0x28) = ((u8)w[2] != 0 ? 0x60 : 0x6D) + w[3] * 20;
+        *(s16 *)(w + 0x26) = D_0062EB50[w[3]] + 4;
+        *(s16 *)(w + 0x22) = D_0062EB40[w[3]] + 0x5F;
+    } else {
+        w[1] = 0;
+    }
+}
+
+/* Clears a line that starts with a full-width space; keeps any other. */
+void text_censor_entry(u8 *text, s32 size) {
+    if (text[0] == 0x81 && text[1] == 0x40) {
+        memset(text, 0, size);
+    } else {
+        func_005A8BF0((char *)text);
+    }
 }

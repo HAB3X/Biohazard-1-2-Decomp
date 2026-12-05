@@ -120,3 +120,83 @@ void func_00596CE0(void *a) {
         break;
     }
 }
+
+typedef struct NcmPage {
+    s16 x;              /* -1 centres each line */
+    s16 y;
+    s16 font;
+    s16 width;
+    s16 height;
+    s16 spacing;
+} NcmPage;
+
+extern NcmPage D_005E5E90[];
+extern NcmPage D_005E69E0[];
+extern u8 **D_005E69A0[];
+extern u8 **D_005E5C20[];
+void func_001B5F40();
+void func_00596360();      /* (line, x, y, width, height, font) */
+
+/* Draws help page n's lines. */
+void func_005966F0(s32 n) {
+    s16 at;
+    s16 y;
+    s16 spacing;
+    u8 **line;
+    s16 width;
+    s16 height;
+    s16 x;
+    s32 font;
+
+    if (n == 0 || n >= 0x99) {
+        return;
+    }
+    at = D_005E5E90[n].x;
+    y = D_005E5E90[n].y;
+    font = D_005E5E90[n].font;
+    width = D_005E5E90[n].width;
+    height = D_005E5E90[n].height;
+    spacing = D_005E5E90[n].spacing;
+    line = D_005E5C20[n];
+    func_001B5F40(font, font - 2);
+    x = (s16)at;
+    for (; *line != 0; line++) {
+        if (x == -1) {
+            at = (s16)func_005962B0(*line, font);
+        }
+        func_00596360(*line, at, y, width, height, font);
+        y += spacing;
+    }
+}
+
+/* The same for the short pages. */
+void func_00596860(s32 n) {
+    s16 at;
+    s16 y;
+    s16 spacing;
+    u8 **line;
+    s16 width;
+    s16 height;
+    s16 x;
+    s32 font;
+
+    if (n == 0 || n >= 0xE) {
+        return;
+    }
+    at = D_005E69E0[n].x;
+    y = D_005E69E0[n].y;
+    width = D_005E69E0[n].width;
+    height = D_005E69E0[n].height;
+    spacing = D_005E69E0[n].spacing;
+    line = D_005E69A0[n];
+    font = D_005E69E0[n].font;
+    func_001B5F40(font, font);
+    x = (s16)at;
+    for (; *line != 0; line++) {
+        if (x == -1) {
+            at = (s16)func_005962B0(*line, font);
+        }
+        func_00596360(*line, at, y, width, height, font);
+        y += spacing;
+    }
+}

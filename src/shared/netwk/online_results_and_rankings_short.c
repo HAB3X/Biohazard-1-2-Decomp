@@ -692,3 +692,128 @@ void func_005BC370(void) {
     }
     clr_move_work();
 }
+
+void func_005AEE70(void);
+void func_00550EC0(s32);
+int cnLBS_Read_RoomAllocation();
+void func_005AF700();
+s32 input_pressed(s32);
+void func_001B6F00(s32);
+/* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them. */
+void func_005AC3A0(s8 *w) {
+    s32 i;
+
+    switch (w[0xF]) {
+    case 0:
+        w[0xF]++;
+        w[0x445] = 0;
+        w[0x444] = 0;
+        w[0x94C] = 0;
+        func_005AEE70();
+        func_00550EC0(0x76);
+        break;
+    case 1:
+        w[0xF]++;
+        memset(PlazaInfo, 0, 0x28C8);
+        for (i = 0x1D; i >= 0; i--) {
+            *(u16 *)((u8 *)PlazaInfo + i * 0x15C) = i + 1;
+        }
+        timeout_counter_reset();
+        w[0x42B] = 8;
+        cnLBS_Read_RoomAllocation(0, 0xB7, func_005AF700);
+        break;
+    case 2:
+        timeout_counter_tick();
+        break;
+    }
+}
+
+extern u16 D_0062DCBA[];
+extern u8 D_0062DA00[];
+void func_005597A0(u16 *);
+void cnLBS_Get_PlazaStatus(u16, u8 *);
+void func_005599A0(u16, u8 *);
+void func_0055EDC0(u16, u8 *, u8 *, u8 *);
+char *strcpy(char *, const char *);
+/* The plaza count's reply: asks for each plaza's status, or shows the server's message. */
+void func_005ABE10(NetResult res) {
+    s32 i;
+    u8 *plaza;
+
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == 3 && res.val != 2) {
+        if (res.val == 0) {
+            func_005597A0(D_0062DCBA);
+            for (i = 0; i < D_0062DCBA[0]; i++) {
+                plaza = D_0062DA00 + i * 0x15C;
+                *(u16 *)plaza = i + 1;
+                cnLBS_Get_PlazaStatus(i + 1, plaza + 0xE);
+                func_005599A0(i + 1, plaza + 2);
+            }
+            D_0062E65B[0] = 0;
+            D_0062E23E[0] = 0;
+            D_0062E23F[0] = 0;
+            D_0062E240[0] = 0;
+        } else {
+            D_0062E65B[0] = 0;
+            D_0062E23E[0] = 0;
+            D_0062E23F[0] = 0;
+            D_0062E240[0] = 0;
+            cnLBS_Get_ServerMessage(D_0062E7F8);
+        }
+    }
+}
+
+/* The reply with the four slots' players: reads them and fills their name rows. */
+void func_005B4290(NetResult res) {
+    s32 i;
+    u8 *row;
+    u8 *slot;
+
+    if (D_0062E230[0] != 6) {
+        memset(D_00630BD4, 0, 0xEA0);
+        if (res.val == 0) {
+            row = (u8 *)(D_003065F4[0] + 0xD8588);
+            for (i = 0; i < 4; i++, row += 0x820) {
+                slot = (u8 *)D_0062E230 + i * 0x3A8;
+                func_0055EDC0(i, slot + 0x2C24, slot + 0x2C2C, slot + 0x2C40);
+                memset(row, 0, 0x820);
+                strcpy((char *)row + 4, (char *)slot + 0x2C24);
+                if ((s8)row[4] != 0) {
+                    row[0] = 1;
+                    row[1] = 1;
+                }
+            }
+            D_0062E23F[0]++;
+        }
+    }
+}
+
+void func_00559E90();
+extern u8 D_0062BED0[];
+void func_0055A1D0(u16, u8 *);
+void func_0055A090(u16, u8 *);
+void func_0055A310(u16, u8 *);
+/* The lobby count's reply: asks for each lobby's status, name and explanation, or shows the server's message. */
+void func_005ABF20(NetResult res) {
+    s32 i;
+    u8 *lobby;
+
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == 7 && res.val != 2) {
+        if (res.val == 0) {
+            func_00559E90(D_0062DCBE);
+            for (i = 0; i < *(u16 *)D_0062DCBE; i++) {
+                lobby = D_0062BED0 + i * 0x15C;
+                *(u16 *)lobby = i + 1;
+                func_0055A1D0(i + 1, lobby + 0xE);
+                func_0055A090(i + 1, lobby + 2);
+                func_0055A310(i + 1, lobby + 0x59);
+            }
+            D_0062E65B[0] = 0;
+            D_0062E23E[0] = 4;
+            D_0062E23F[0] = 0;
+        } else {
+            D_0062E65B[0] = 0;
+            cnLBS_Get_ServerMessage(D_0062E7F8);
+        }
+    }
+}

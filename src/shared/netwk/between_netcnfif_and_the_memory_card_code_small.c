@@ -197,3 +197,65 @@ void func_005D07A0(NetResult res) {
         }
     }
 }
+
+s32 func_00542890(u8 *w);
+void func_005CF690(u8 *w);
+void room_phase01_intro_tick(s8 *w);
+void func_005CF950(u8 *w);
+void func_005CFA90(u8 *w);
+void func_005CFBF0(u8 *w);
+void func_005CFD90(u8 *w);
+void func_0034AAE0(void);
+/* The room scene's phases, by s[0xE]. */
+void room_scene_state_dispatch(u8 *w) {
+    if (func_00542890(w) == 0) {
+        switch ((s8)w[0xE]) {
+        case 0:
+            func_005CF690(w);
+            break;
+        case 1:
+            room_phase01_intro_tick((s8 *)w);
+            break;
+        case 2:
+            func_005CF950(w);
+            break;
+        case 3:
+            room_phase03_wait_tick(w);
+            break;
+        case 4:
+            func_005CFA90(w);
+            break;
+        case 10:
+            func_005CFBF0(w);
+            break;
+        case 11:
+            func_005CFD90(w);
+            break;
+        }
+    }
+}
+
+/* Waits a moment, closes the message and waits again before the next phase. */
+void room_phase01_intro_tick(s8 *w) {
+    switch (w[0xF]) {
+    case 0:
+        w[0xF]++;
+        *(s16 *)(w + 0x16) = 0xA;
+        ui_sound_play_b(0, 0xA);
+        break;
+    case 1:
+        if (--*(s16 *)(w + 0x16) < 0) {
+            func_00548020();
+            w[0xF]++;
+            *(s16 *)(w + 0x16) = 2;
+            func_0034AAE0();
+        }
+        break;
+    case 2:
+        if (--*(s16 *)(w + 0x16) < 0) {
+            w[0xE]++;
+            w[0xF] = 0;
+        }
+        break;
+    }
+}

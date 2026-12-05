@@ -422,7 +422,6 @@ void func_00598AC0(s32 n) {
 }
 
 void *memcpy(void *, const void *, int);
-extern u8 D_0035E270[];
 void check_sum_set_cn_file(void *);
 void McActSaveSet(int, void *);
 
@@ -619,4 +618,190 @@ void func_00599E80(void) {
     func_0034AA60();
     D_0023C0EC = 1;
     D_0023C0E8 = 1;
+}
+
+void func_001BA7A0(s32);
+extern s16 D_0068C5F6[];
+void func_00599EB0(void);
+void func_001BA870(void);
+/* Shuts the netcnf library down with a pause either side; 1 once done. */
+s32 func_00598970(void) {
+    s32 result = 0;
+
+    switch (D_0068C5F1[0]) {
+    case 0:
+        func_001BA7A0(7);
+        D_0068C5F6[0] = 0x14;
+        D_0068C5F1[0]++;
+        break;
+    case 1:
+        if (--D_0068C5F6[0] == 0) {
+            func_00599EB0();
+            D_0068C5F6[0] = 0xA;
+            D_0068C5F1[0]++;
+        }
+        break;
+    case 2:
+        if (--D_0068C5F6[0] == 0) {
+            func_001BA870();
+            result = 1;
+        }
+        break;
+    }
+    return result;
+}
+
+void InetConnectInitialize(void);
+void Ncm_spr_CON_AN_set(s32);
+void Ncm_spr_set_diarog_b();
+extern s16 D_0068C5F4[];
+extern s16 D_003063E8[];
+s32 InetConnectAll(void);
+extern u8 D_0031F86D[];
+s32 func_00598B80(void);
+void func_005BC160();
+s32 func_005BC170();
+/* Brings the network up: shows the connecting window, then connects until it is up or has failed. */
+s32 func_005983D0(void) {
+    s32 result = 0;
+    s32 state;
+
+    switch (D_0068C5F1[0]) {
+    case 0:
+        InetConnectInitialize();
+        Ncm_spr_CON_AN_set(0);
+        redraw_flags_set_bit2000();
+        Ncm_spr_set_diarog_b();
+        D_0068C5F4[0] = 0;
+        D_0068C5F1[0]++;
+        break;
+    case 1:
+        if (*(u32 *)D_003063E8 & 0x8000) {
+            D_0031F866[0] += 2;
+        } else {
+            D_0031F866[0] = 0;
+        }
+        state = InetConnectAll();
+        D_0068C5F4[0] = D_0031F86D[0];
+        switch (state) {
+        case 2:
+            D_0068C5F1[0]++;
+            break;
+        case 4:
+            D_0068C5F2[0] = 0;
+            D_0068C5F1[0] = 3;
+            break;
+        }
+        result = 0;
+        break;
+    case 2:
+        Ncm_spr_kill_all();
+        result = 1;
+        break;
+    case 3:
+        if (func_00598B80() != 0) {
+            D_0068C5F1[0]++;
+        }
+        break;
+    case 4:
+        Ncm_spr_kill_all();
+        result = -1;
+        break;
+    }
+    return result;
+}
+
+/* Restarts the connection module between two pauses; 1 once done. */
+s32 func_00598810(void) {
+    s32 result = 0;
+
+    switch (D_0068C5F1[0]) {
+    case 0:
+        func_001BA7A0(7);
+        D_0068C5F6[0] = 0x14;
+        D_0068C5F1[0]++;
+        break;
+    case 1:
+        if (--D_0068C5F6[0] == 0) {
+            func_00599EB0();
+            D_0068C5F6[0] = 0xA;
+            D_0068C5F1[0]++;
+        }
+        break;
+    case 2:
+        if (--D_0068C5F6[0] == 0) {
+            func_001BA870();
+            func_0058D730();
+            func_005BC160();
+            D_0068C5F1[0]++;
+        }
+        break;
+    case 3:
+        if (func_005BC170() == 1) {
+            D_0068C5F1[0]++;
+        }
+        break;
+    case 4:
+        result = 1;
+        break;
+    }
+    return result;
+}
+
+extern char D_0068C4A0[];
+extern char D_005F80B0[];
+extern s8 D_0023BD3C;
+extern s8 D_0023C0C8;
+void func_00560F90(s32);
+s32 func_005615F0(void);
+extern u8 *D_0023C090;
+void func_00561350(void);
+char *strcpy(char *, const char *);
+/* Writes the connection log to its file, reporting how the poster ends: 1 posted, 2 posted without a reply, -1. */
+s32 func_005985B0(void) {
+    s32 result = 0;
+
+    switch (D_0068C5F1[0]) {
+    case 0:
+        D_0068C5F1[0]++;
+        D_0068C5F4[0] = 0xA;
+    case 1:
+        if (--D_0068C5F4[0] == 0) {
+            func_0058D680();
+            D_0068C5F1[0]++;
+        }
+        break;
+    case 2:
+        func_005749A0(D_003065DC[0] + 0x2FF000);
+        memset(D_0068C4A0, 0, 0x100);
+        strcpy(D_0068C4A0, D_005F80B0);
+        D_0023BD3C = 0;
+        D_0023C0C8 = 0;
+        func_00560F90(0);
+        D_0068C5F1[0]++;
+        break;
+    case 3:
+        switch (func_005615F0()) {
+        case 0:
+            break;
+        case 1:
+            if (D_0023C090[0x2E] == 0) {
+                D_0023BD3C = 0;
+                func_00561350();
+                result = 2;
+            } else {
+                D_0023BD3C = 1;
+                func_00561350();
+                result = 1;
+            }
+            break;
+        case -1:
+            D_0023BD3C = 0;
+            func_00561350();
+            result = -1;
+            break;
+        }
+        break;
+    }
+    return result;
 }

@@ -1164,7 +1164,7 @@ void func_005D2210(u8 *w) {
     }
 }
 
-void cnLbc_CheckInFloorOrder(s32);
+s32 cnLbc_CheckInFloorOrder(s32);
 int cnLBS_MatchStart();
 
 void func_005D2570(s8 *w) {
@@ -1210,3 +1210,15 @@ void func_0055C440(void) {
     }
     _cnet_Return_CallBack(0);
 }
+
+void timeout_counter_reset(void);
+void func_005D29E0();
+void func_0034AAE0(void);
+void func_00548020(void);
+void func_00544090(void);
+void ui_sound_play_a(s32, s32);
+void timeout_counter_tick();
+s32 func_00552B40(s32);
+extern u8 D_0062DCBC[];
+int cnLBS_LobbyEntry();
+void func_005D2AF0();

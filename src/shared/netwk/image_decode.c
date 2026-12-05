@@ -434,3 +434,32 @@ u32 func_005C6230(s32 mode, u8 *bmp) {
     flPS2ReleaseSystemMemory(t->mem);
     return handle;
 }
+
+/* Undoes the settings block's scrambling in place; -1 for a wrong mark, -2 for a wrong sum. */
+s32 func_005C6E40(u16 *block) {
+    u16 key;
+    s32 i;
+    u16 expected;
+    u16 sum;
+
+    if (block[0] != 0x6756) {
+        return -1;
+    }
+    key = block[1];
+    sum = 0;
+    expected = block[2];
+    block += 4;
+    for (i = 0; i < 0x1FE5C; i++) {
+        *block ^= key;
+        sum += *block;
+        block++;
+        if (key == 0) {
+            key = 1;
+        }
+        key = key * 0xB0 % 0xFF53;
+    }
+    if (expected != sum) {
+        return -2;
+    }
+    return 0;
+}

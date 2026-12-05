@@ -356,3 +356,166 @@ s32 func_005D5DF0(u8 *w, s8 *s) {
     s[0]++;
     return 0;
 }
+
+void func_00542E30(void);
+void func_00542E50(void);
+void func_00542E70(void);
+s32 func_00595450(void);
+
+/* Waits for func_00595450 and closes the window as it answered; 1 once done. */
+s32 presence_list_net_tick(s32 unused, s8 *state) {
+    s32 result;
+
+    switch (state[1]) {
+    case 0:
+        func_00542E30();
+        state[1]++;
+        break;
+    case 1:
+        result = func_00595450();
+        if (result != 0) {
+            state[1]++;
+            if (result < 0) {
+                func_00542E70();
+            } else {
+                func_00542E50();
+            }
+        }
+        break;
+    case 2:
+        return 1;
+    }
+    return 0;
+}
+
+void func_00550EC0(s32);
+/* Plays a sound, waits a second, plays another and moves on. */
+s32 presence_list_delay_sfx(s32 unused, s8 *state) {
+    switch (state[1]) {
+    case 0:
+        func_00550EC0(0x7A);
+        state[1]++;
+        *(s32 *)(state + 0x18) = 0x3C;
+        break;
+    case 1:
+        if (--*(s32 *)(state + 0x18) < 0) {
+            *(s32 *)(state + 0x18) = 0;
+            state[1]++;
+        }
+        break;
+    case 2:
+        func_00551170(0x4C);
+        state[1]++;
+        break;
+    case 3:
+        state[0]++;
+        state[1] = 0;
+        break;
+    }
+    return 0;
+}
+
+void func_00559E90();
+extern s8 D_0062DCBE[];
+extern u8 D_0062BED0[];
+void func_0055A1D0(u16, u8 *);
+void func_0055A090(u16, u8 *);
+void func_0055A310(u16, u8 *);
+/* The lobby list's reply: asks for each lobby's status, name and explanation, or shows the server's message. */
+void func_005D29E0(NetResult res) {
+    s32 i;
+    u8 *lobby;
+
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == 7 && res.val != 2) {
+        if (res.val == 0) {
+            func_00559E90(D_0062DCBE);
+            for (i = 0; i < *(u16 *)D_0062DCBE; i++) {
+                lobby = D_0062BED0 + i * 0x15C;
+                *(u16 *)lobby = i + 1;
+                func_0055A1D0(i + 1, lobby + 0xE);
+                func_0055A090(i + 1, lobby + 2);
+                func_0055A310(i + 1, lobby + 0x59);
+            }
+            D_0062E65B[0] = 0;
+            D_0062E240[0] = 0;
+            D_0062E23F[0]++;
+        } else {
+            D_0062E65B[0] = 0;
+            cnLBS_Get_ServerMessage(D_0062E7F8);
+        }
+    }
+}
+
+void func_001AF7B0(void);
+void timeout_counter_reset(void);
+void func_00559DC0();
+void func_0034AAE0(void);
+void func_00548020(void);
+void func_00544090(void);
+void ui_sound_play_a(s32, s32);
+void timeout_counter_tick();
+s32 func_00552B40(s32);
+s32 cnLbc_CheckInFloorOrder(s32);
+int cnLBS_LobbyEntry();
+int cnLBS_Read_RoomAllocation();
+void func_005D2B60();
+/* The lobby list screen: asks for the lobbies, waits, then enters the chosen one. */
+void func_005D1670(s8 *w) {
+    func_001AF7B0();
+    w[0x44A] = 1;
+    switch (w[0xF]) {
+    case 0:
+        timeout_counter_reset();
+        w[0x42B] = 7;
+        func_00559DC0(0, 0xB, func_005D29E0);
+        w[0xF]++;
+        func_0034AAE0();
+        func_00548020();
+        func_00544090();
+        ui_sound_play_a(0, 1);
+        break;
+    case 1:
+    case 3:
+        timeout_counter_tick();
+        break;
+    case 2:
+        D_0062DCBC[0] = func_00552B40(w[6]);
+        timeout_counter_reset();
+        w[0x42B] = 5;
+        cnLBS_LobbyEntry((u16)cnLbc_CheckInFloorOrder(1), func_005D2AF0);
+        w[0xF]++;
+        w[0x49C] = 0;
+        *(s32 *)(w + 0x970) = 0x708;
+        break;
+    }
+}
+
+/* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them. */
+void func_005D1830(s8 *w) {
+    s32 i;
+
+    switch (w[0x10]) {
+    case 0:
+        w[0x10]++;
+        w[0x445] = 0;
+        w[0x444] = 0;
+        w[0x94C] = 0;
+        w[0x456] = 0;
+        func_00548020();
+        func_00544090();
+        break;
+    case 1:
+        w[0x10]++;
+        memset(PlazaInfo, 0, 0x28C8);
+        for (i = 0x1D; i >= 0; i--) {
+            PlazaInfo[i].unk0 = i + 1;
+        }
+        timeout_counter_reset();
+        w[0x42B] = 8;
+        cnLBS_Read_RoomAllocation(0, 0xB7, func_005D2B60);
+        break;
+    case 2:
+        timeout_counter_tick();
+        break;
+    }
+}
