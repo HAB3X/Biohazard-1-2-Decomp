@@ -1,73 +1,24 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9FC88.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define func_00B9EF68 func_006CF900
-#define func_00B9F3D0 func_006CFD68
-#define func_00B9F450 func_006CFDE8
-#define func_00B9F740 func_006D00D8
-#define func_00B9F880 D_006D0218
-#define func_00B9FF40 func_006D08D8
-#define func_00B9FFD8 func_006D0970
-#define func_00BA0090 D_006D0A28
-#define func_00BA0268 func_006D0C00
-#define func_00BAA5E0 func_006DAAA8
-#define func_00BB3380 func_006E3848
-#define func_00BD9F08 func_00709B20
-#define memcpy func_00107B50
+/* netdnas: decodes a DER X.509 name (a SEQUENCE of SETs of name entries), numbering each entry with the SET it came
+   from, and keeps a copy of the encoded bytes. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9FC88.c. */
+#include "netdnas_sslc.h"
 
-typedef unsigned int size_t;
-extern void *memcpy(void *, const void *, size_t);
-typedef struct stack_st {
-    int num;
-    char **data;
-    unsigned char reserved_08[12];
-} STACK;
-extern char *func_00BD9F08(STACK *st);
-typedef struct buf_mem_st {
-    int length;
-    char *data;
-    unsigned char reserved_08[4];
-} BUF_MEM;
-extern int func_00BAA5E0(BUF_MEM *str, int len);
-extern void func_00BB3380(int lib, int func, int reason, char *file, int line);
-typedef struct asn1_ctx_st {
-    unsigned char *p;
-    int eos;
-    int error;
-    int inf;
-    int tag;
-    int xclass;
-    long slen;
-    unsigned char *max;
-    unsigned char *q;
-    unsigned char **pp;
-    int line;
-} ASN1_CTX;
-extern STACK *func_00BA0268(STACK **a, unsigned char **pp, long length, char *(*func)(),
-                            void (*free_func)(), int ex_tag, int ex_class);
-extern int func_00B9F3D0(ASN1_CTX *c);
-extern int func_00B9EF68(unsigned char **p, long len);
-typedef struct X509_name_entry_st {
-    unsigned char reserved_00[12];
-    int set;
-} X509_NAME_ENTRY;
-typedef struct X509_name_st {
-    unsigned char reserved_00[4];
-    STACK *entries;
-    int modified;
-    BUF_MEM *bytes;
-    unsigned char reserved_10[8];
-} X509_NAME;
-extern int func_00B9F450(ASN1_CTX *c, long *length);
-extern void func_00B9F740(unsigned char *address, int offset);
-extern X509_NAME_ENTRY *func_00B9F880(X509_NAME_ENTRY **a, unsigned char **pp, long length);
-extern X509_NAME *func_00B9FF40();
-extern void func_00B9FFD8(X509_NAME *a);
-extern void func_00BA0090(X509_NAME_ENTRY *a);
+/* SSLeay's names for these calls (same call sites in its x_name.c): likely, not proven */
+extern int func_006CF900(unsigned char **p, long length);          /* ASN1_check_infinite_end */
+extern int func_006CFD68(ASN1_CTX *c);                             /* asn1_Finish */
+extern int func_006CFDE8(ASN1_CTX *c, long *length);               /* asn1_GetSequence */
+extern void func_006D00D8(unsigned char *address, int offset);     /* asn1_add_error */
+extern X509_NAME_ENTRY *D_006D0218(X509_NAME_ENTRY **a, unsigned char **pp, long length); /* d2i_X509_NAME_ENTRY */
+extern void func_006D0970(X509_NAME *a);                           /* X509_NAME_free */
+extern void D_006D0A28(X509_NAME_ENTRY *a);                        /* X509_NAME_ENTRY_free */
+extern STACK *func_006D0C00(STACK **a, unsigned char **pp, long length, char *(*d2i)(), void (*release)(), int tag,
+                            int xclass);                           /* d2i_ASN1_SET */
+extern int func_006DAAA8(BUF_MEM *buffer, int length);             /* BUF_MEM_grow */
+extern void *memcpy(void *to, const void *from, size_t length);
 
-
+/* The error report is ASN.1 library 0xD, function 0xA7; c.line records the failing step, as SSLeay's macros do. */
+/* likely: d2i_X509_NAME (high; SSLeay's x_name.c function: same ASN.1 steps, SET numbering and line numbers) */
 // src: PES6 src/overlays/https/func_00B9FC88.c func_00B9FC88
 X509_NAME *func_006D0620(X509_NAME **a, unsigned char **pp, long length) {
     int set = 0;
@@ -75,37 +26,40 @@ X509_NAME *func_006D0620(X509_NAME **a, unsigned char **pp, long length) {
     int idx = 0;
     unsigned char *orig;
     ASN1_CTX c;
-    X509_NAME *ret = (void *)0;
+    X509_NAME *ret = NULL;
     c.pp = pp;
     c.q = *pp;
     c.error = 4;
-    if ((a == ((void *)0)) || ((*a) == ((void *)0))) {
-        if ((ret = (X509_NAME *)func_00B9FF40()) == ((void *)0)) {
+    if ((a == NULL) || ((*a) == NULL)) {
+        if ((ret = (X509_NAME *)func_006D08D8()) == NULL) {
             c.line = 176;
             goto err;
         }
-    } else
+    } else {
         ret = *a;
+    }
 
     orig = *pp;
     if (ret->entries->num > 0) {
-        while (ret->entries->num > 0)
-            func_00BA0090((X509_NAME_ENTRY *)func_00BD9F08(ret->entries));
+        while (ret->entries->num > 0) {
+            D_006D0A28((X509_NAME_ENTRY *)func_00709B20(ret->entries));
+        }
     }
     c.p = *pp;
     c.max = (length == 0) ? (0) : (c.p + length);
 
-    if (!func_00B9F450(&c, &length)) {
+    if (!func_006CFDE8(&c, &length)) {
         c.line = 187;
         goto err;
     }
 
     for (;;) {
-        if (((c.inf & 1) == 0) ? (c.slen <= 0) : (c.eos = func_00B9EF68(&c.p, c.slen)))
+        if (((c.inf & 1) == 0) ? (c.slen <= 0) : (c.eos = func_006CF900(&c.p, c.slen))) {
             break;
+        }
         c.q = c.p;
-        if (func_00BA0268(&ret->entries, &c.p, c.slen, (char *(*)())func_00B9F880,
-                          (void (*)())func_00BA0090, 17, 0x00) == ((void *)0)) {
+        if (func_006D0C00(&ret->entries, &c.p, c.slen, (char *(*)())D_006D0218, (void (*)())D_006D0A28, 17, 0x00) ==
+            NULL) {
             c.line = 192;
             goto err;
         }
@@ -119,25 +73,28 @@ X509_NAME *func_006D0620(X509_NAME **a, unsigned char **pp, long length) {
     }
 
     i = (int)(c.p - orig);
-    if (!func_00BAA5E0(ret->bytes, i))
+    if (!func_006DAAA8(ret->bytes, i)) {
         goto err;
+    }
     memcpy(ret->bytes->data, orig, i);
     ret->bytes->length = i;
     ret->modified = 0;
-    if (!func_00B9F3D0(&c)) {
+    if (!func_006CFD68(&c)) {
         c.line = 207;
         goto err;
     }
     *pp = c.p;
-    if (a != ((void *)0))
+    if (a != NULL) {
         *a = ret;
+    }
     return ret;
 
 err:
-    func_00BB3380(13, 167, c.error, (void *)0, 0);
+    func_006E3848(13, 167, c.error, NULL, 0);
 
-    func_00B9F740(*pp, (int)(c.q - (*pp)));
-    if ((ret != ((void *)0)) && ((a == ((void *)0)) || ((*a) != ret)))
-        func_00B9FFD8(ret);
-    return (void *)0;
+    func_006D00D8(*pp, (int)(c.q - (*pp)));
+    if ((ret != NULL) && ((a == NULL) || ((*a) != ret))) {
+        func_006D0970(ret);
+    }
+    return NULL;
 }

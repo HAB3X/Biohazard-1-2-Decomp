@@ -1,28 +1,29 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8E58.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define D_00C4E0C8 D_007793C8
-#define func_00BC0748 func_006F0700
-#define func_00BD8EE8 func_00708B00
-#include "pes6/m2c.h"
+/* netdnas: removes a session from the context's cache under the context lock; sessions with no identifier are left
+   alone. The source path is ./ssl/ssl_sess.c. SSL-C 2.1.0, the overlay's SSL library.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8E58.c. */
+#include "netdnas_sslc.h"
 
-M2C_UNK func_00BC0748(M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK);
-s32 func_00BD8EE8(s32, void *);
-extern char D_00C4E0C8[];
+/* only the member this file reads */
+struct ssl_session_st {
+    unsigned char unk00[0x44]; /* 0x00 */
+    s32 unk44;                 /* 0x44: likely session_id_length, as in SSLeay's SSL_SESSION */
+};
 
+extern char D_007793C8[]; /* "./ssl/../ssl/ssl_sess.c" */
 
+/* likely: SSL_CTX_remove_session (high; ref/sslc-2.1.0's ssl_sess.c function: the context lock around the removal
+   that func_00708928 calls without it) */
 // src: PES6 src/overlays/https/func_00BD8E58.c func_00BD8E58
-s32 func_00708A70(s32 arg0, void *arg1) {
-    s32 var_s1;
+s32 func_00708A70(struct ssl_ctx_st *ctx, struct ssl_session_st *session) {
+    s32 removed;
 
-    if ((arg1 != NULL) && (M2C_FIELD(arg1, s32 *, 0x44) != 0)) {
-        func_00BC0748(9, 0xC, ((void *)D_00C4E0C8), 0x14B);
-        var_s1 = func_00BD8EE8(arg0, arg1);
-        func_00BC0748(0xA, 0xC, ((void *)D_00C4E0C8), 0x14D);
+    if ((session != NULL) && (session->unk44 != 0)) {
+        func_006F0700(9, 0xC, D_007793C8, 0x14B);
+        removed = func_00708B00(ctx, session);
+        func_006F0700(0xA, 0xC, D_007793C8, 0x14D);
     } else {
-        var_s1 = 0;
+        removed = 0;
     }
-    return var_s1;
+    return removed;
 }

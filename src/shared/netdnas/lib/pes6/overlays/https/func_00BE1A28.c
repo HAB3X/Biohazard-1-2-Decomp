@@ -1,80 +1,44 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE1A28.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define D_00BE1CD8 D_00710B90
-#define func_00B9F628 func_006CFFC0
-#define func_00B9FF40 func_006D08D8
-#define func_00BB3380 func_006E3848
-#define func_00BC0A38 func_006F09F0
-#define func_00BD9A70 func_00709688
-#define func_00BE0218 func_0070F0D0
+/* netdnas: allocates an empty to-be-signed part of a certificate revocation list. SSL-C 2.1.0, the overlay's SSL
+   library.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE1A28.c. */
+#include "netdnas_sslc.h"
 
-typedef unsigned int size_t;
-extern void *func_00BC0A38(size_t __size);
-typedef struct stack_st {
-    unsigned char reserved_00[16];
-    int (*comp)();
-} STACK;
-extern STACK *func_00BD9A70(int (*cmp)());
-extern void func_00BB3380(int lib, int func, int reason, char *file, int line);
-typedef struct asn1_ctx_st {
-    unsigned char *p;
-    int eos;
-    int error;
-    int inf;
-    int tag;
-    int xclass;
-    long slen;
-    unsigned char *max;
-    unsigned char *q;
-    unsigned char **pp;
-    int line;
-} ASN1_CTX;
-typedef struct asn1_string_st ASN1_STRING;
-extern ASN1_STRING *func_00B9F628(int type);
-typedef struct X509_algor_st X509_ALGOR;
-typedef struct X509_name_st X509_NAME;
-typedef struct X509_revoked_st X509_REVOKED;
-typedef struct X509_crl_info_st {
-    ASN1_STRING *version;
-    X509_ALGOR *sig_alg;
-    X509_NAME *issuer;
-    ASN1_STRING *lastUpdate;
-    ASN1_STRING *nextUpdate;
-    STACK *revoked;
-    STACK *extensions;
-} X509_CRL_INFO;
-extern X509_ALGOR *func_00BE0218(void);
-extern X509_NAME *func_00B9FF40(void);
-extern int D_00BE1CD8(X509_REVOKED **a, X509_REVOKED **b);
+extern ASN1_STRING *func_006CFFC0(int type);                /* likely ASN1_STRING_type_new; 0x17 is UTCTime */
+extern X509_ALGOR *func_0070F0D0(void);                     /* likely X509_ALGOR_new */
+extern int D_00710B90(X509_REVOKED **a, X509_REVOKED **b);  /* orders revoked entries */
 
-
+/* @bug: when a later allocation fails, the object and the members made so far are not freed. */
+/* likely: X509_CRL_INFO_new (high; SSLeay's x_crl.c function; the error is ASN.1 library 0xD, function 0xCD) */
 // src: PES6 src/overlays/https/func_00BE1A28.c func_00BE1A28
 X509_CRL_INFO *func_007108E0() {
-    X509_CRL_INFO *ret = (void *)0;
+    X509_CRL_INFO *ret = NULL;
     ASN1_CTX c;
-    if ((ret = (X509_CRL_INFO *)func_00BC0A38(sizeof(X509_CRL_INFO))) == ((void *)0)) {
+    if ((ret = (X509_CRL_INFO *)func_006F09F0(sizeof(X509_CRL_INFO))) == NULL) {
         c.line = 218;
         goto err2;
-    };
-    ret->version = (void *)0;
-    if ((ret->sig_alg = func_00BE0218()) == ((void *)0))
-        return (void *)0;
-    if ((ret->issuer = func_00B9FF40()) == ((void *)0))
-        return (void *)0;
-    if ((ret->lastUpdate = (ASN1_STRING *)func_00B9F628(23)) == ((void *)0))
-        return (void *)0;
-    ret->nextUpdate = (void *)0;
-    if ((ret->revoked = func_00BD9A70((void *)0)) == ((void *)0))
-        return (void *)0;
-    if ((ret->extensions = func_00BD9A70((void *)0)) == ((void *)0))
-        return (void *)0;
-    ret->revoked->comp = (int (*)())D_00BE1CD8;
+    }
+    ret->version = NULL;
+    if ((ret->sig_alg = func_0070F0D0()) == NULL) {
+        return NULL;
+    }
+    if ((ret->issuer = func_006D08D8()) == NULL) {
+        return NULL;
+    }
+    if ((ret->lastUpdate = (ASN1_STRING *)func_006CFFC0(23)) == NULL) {
+        return NULL;
+    }
+    ret->nextUpdate = NULL;
+    if ((ret->revoked = func_00709688(NULL)) == NULL) {
+        return NULL;
+    }
+    if ((ret->extensions = func_00709688(NULL)) == NULL) {
+        return NULL;
+    }
+    ret->revoked->comp = (int (*)())D_00710B90;
     return ret;
 err2:
-    func_00BB3380(13, 205, 1 | 32, (void *)0, 0);
+    func_006E3848(13, 205, 1 | 32, NULL, 0);
 
-    return (void *)0;
+    return NULL;
 }

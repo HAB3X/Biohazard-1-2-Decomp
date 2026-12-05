@@ -1,16 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define D_00C3D480 D_00756058
-#define func_00BB3090 func_006E3558
+/* netdnas: feeds base64 text into a streaming decoder, which collects it in lines of up to 64 characters and decodes
+   each full line. Returns -1 for bad input, 0 at the end of the data, 1 when more is expected; *outl is the number of
+   bytes written. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c. */
+#include "netdnas_sslc.h"
 
-#include "pes6/https/ssleay_091b_types.h"
+/* class of each 7-bit character: its base64 value, or 0xE0 white space, 0xF0 line feed, 0xF1 carriage return,
+   0xF2 end ('-'), 0xFF not allowed; (value | 0x13) == 0xF3 picks out the four that are not data */
+extern unsigned char D_00756058[128];
 
-extern unsigned char D_00C3D480[128];
-extern int func_00BB3090(unsigned char *t, unsigned char *f, int n);
-
+/* likely: EVP_DecodeUpdate (high; SSLeay's encode.c function over EVP_ENCODE_CTX) */
 // src: PES6 src/overlays/https/func_00BB2E68.c func_00BB2E68
 int func_006E3330(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned char *in, int inl) {
     int seof = -1;
@@ -29,7 +28,7 @@ int func_006E3330(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned c
     d = ctx->enc_data;
     ln = ctx->line_num;
     exp_nl = ctx->expect_nl;
-    if ((inl == 0) || ((n == 0) && (D_00C3D480[in[0] & 0x7f] == 0xF2))) {
+    if ((inl == 0) || ((n == 0) && (D_00756058[in[0] & 0x7f] == 0xF2))) {
         rv = 0;
         goto end;
     }
@@ -39,7 +38,7 @@ int func_006E3330(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned c
             goto end;
         }
         tmp = *(in++);
-        v = D_00C3D480[tmp & 0x7f];
+        v = D_00756058[tmp & 0x7f];
         if (!((v | 0x13) == 0xF3)) {
             d[n++] = tmp;
             ln++;
@@ -48,8 +47,9 @@ int func_006E3330(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned c
             goto end;
         }
         if (tmp == '=') {
-            if (seof == (-1))
+            if (seof == (-1)) {
                 seof = n;
+            }
             eof++;
         }
         if (v == 0xF0) {
@@ -60,14 +60,16 @@ int func_006E3330(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned c
             }
         }
         exp_nl = 0;
-        if (((i + 1) == inl) && (((n & 3) == 0) || eof))
+        if (((i + 1) == inl) && (((n & 3) == 0) || eof)) {
             v = 0xF2;
+        }
         if ((v == 0xF2) || (n >= 64)) {
-            if ((v != 0xF2) && (n >= 64))
+            if ((v != 0xF2) && (n >= 64)) {
                 exp_nl = 1;
+            }
             tmp2 = v;
             if (n > 0) {
-                v = func_00BB3090(out, d, n);
+                v = func_006E3558(out, d, n);
                 if (v < 0) {
                     rv = 0;
                     goto end;
@@ -81,8 +83,9 @@ int func_006E3330(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned c
             if ((v < ctx->length) && eof) {
                 rv = 0;
                 goto end;
-            } else
+            } else {
                 ctx->length = v;
+            }
             if (seof >= 0) {
                 rv = 0;
                 goto end;

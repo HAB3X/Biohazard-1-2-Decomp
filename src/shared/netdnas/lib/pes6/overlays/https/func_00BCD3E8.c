@@ -1,72 +1,66 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD3E8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define D_00C4CAA8 D_00777DA8
-#define func_00BABE90 D_006DC358
-#define func_00BACE68 func_006DD330
-#define func_00BB1A28 func_006E1EF0
-#define func_00BC0778 func_006F0730
-#define func_00BC0A88 func_006F0A40
-#define func_00BC6730 func_006F66E8
-#define func_00BDA010 func_00709C28
+/* netdnas: drops one reference to an SSL certificate holder and frees its temporary keys, its five certificate and key
+   pairs and its chain when none is left. The source path is ./ssl/ssl_cert.c. SSL-C 2.1.0, the overlay's SSL library.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD3E8.c. */
+#include "netdnas_sslc.h"
 
-extern char D_00C4CAA8[];
-typedef struct stack_st STACK;
-extern void func_00BDA010(STACK *st, void (*func)());
-typedef struct rsa_st RSA;
-extern void func_00BC6730(RSA *r);
-typedef struct dh_st DH;
-extern void func_00BB1A28(DH *dh);
-typedef struct evp_pkey_st EVP_PKEY;
-extern void func_00BACE68(EVP_PKEY *pkey);
-typedef struct x509_st X509;
-extern void func_00BABE90(X509 *a);
-extern void func_00BC0A88(void *);
-extern int func_00BC0778(int *pointer, int amount, int type, char *file, int line);
 typedef struct cert_pkey_st {
-    X509 *x509;
-    EVP_PKEY *privatekey;
-} CERT_PKEY;
-typedef struct cert_st {
-    unsigned char reserved_00[32];
-    RSA *rsa_tmp;
-    RSA *rsa_tmp2;
-    RSA *rsa_tmp3;
-    DH *dh_tmp;
-    DH *dh_tmp2;
-    unsigned char reserved_34[12];
-    CERT_PKEY pkeys[5];
-    STACK *cert_chain;
-    int references;
+    X509 *x509;           /* 0x00 */
+    EVP_PKEY *privatekey; /* 0x04 */
+} CERT_PKEY;              /* 0x08 */
+
+typedef struct Cert {
+    unsigned char unk00[0x20]; /* 0x00 */
+    SslcRsa *rsa_tmp;          /* 0x20 */
+    SslcRsa *rsa_tmp2;         /* 0x24 */
+    SslcRsa *rsa_tmp3;         /* 0x28 */
+    SslcDh *dh_tmp;            /* 0x2C */
+    SslcDh *dh_tmp2;           /* 0x30 */
+    unsigned char unk34[0xC];  /* 0x34 */
+    CERT_PKEY pkeys[5];        /* 0x40 */
+    STACK *cert_chain;         /* 0x68 */
+    int references;            /* 0x6C */
 } CERT;
 
+/* reaches the library's installed key routine and reports "not implemented" when there is none, as D_006DC358 does */
+extern void func_006DD330(EVP_PKEY *pkey);   /* likely EVP_PKEY_free */
+extern char D_00777DA8[];                    /* "./ssl/../ssl/ssl_cert.c" */
 
+/* likely: ssl_cert_free (high; ssl_cert.c line 0x4F under the certificate lock, as in ref/sslc-2.1.0; three temporary
+   RSA keys, two temporary DH keys, five certificate and key pairs) */
 // src: PES6 src/overlays/https/func_00BCD3E8.c func_00BCD3E8
 void func_006FD3A0(CERT *c) {
     int i;
-    i = func_00BC0778(&c->references, -1, 13, D_00C4CAA8, 79);
-    if (i > 0)
+    i = func_006F0730(&c->references, -1, 13, D_00777DA8, 79);
+    if (i > 0) {
         return;
-    if (c->rsa_tmp)
-        func_00BC6730(c->rsa_tmp);
-    if (c->rsa_tmp2)
-        func_00BC6730(c->rsa_tmp2);
-    if (c->rsa_tmp3)
-        func_00BC6730(c->rsa_tmp3);
-    if (c->dh_tmp)
-        func_00BB1A28(c->dh_tmp);
-    if (c->dh_tmp2)
-        func_00BB1A28(c->dh_tmp2);
+    }
+    if (c->rsa_tmp) {
+        func_006F66E8(c->rsa_tmp);
+    }
+    if (c->rsa_tmp2) {
+        func_006F66E8(c->rsa_tmp2);
+    }
+    if (c->rsa_tmp3) {
+        func_006F66E8(c->rsa_tmp3);
+    }
+    if (c->dh_tmp) {
+        func_006E1EF0(c->dh_tmp);
+    }
+    if (c->dh_tmp2) {
+        func_006E1EF0(c->dh_tmp2);
+    }
     for (i = 0; i < 5; i++) {
-        if (c->pkeys[i].x509 != ((void *)0))
-            func_00BABE90(c->pkeys[i].x509);
-        if (c->pkeys[i].privatekey != ((void *)0))
-            func_00BACE68(c->pkeys[i].privatekey);
+        if (c->pkeys[i].x509 != NULL) {
+            D_006DC358(c->pkeys[i].x509);
+        }
+        if (c->pkeys[i].privatekey != NULL) {
+            func_006DD330(c->pkeys[i].privatekey);
+        }
     }
 
-    if (c->cert_chain != ((void *)0))
-        func_00BDA010(c->cert_chain, func_00BABE90);
-    func_00BC0A88((char *)c);
+    if (c->cert_chain != NULL) {
+        func_00709C28(c->cert_chain, D_006DC358);
+    }
+    func_006F0A40(c);
 }

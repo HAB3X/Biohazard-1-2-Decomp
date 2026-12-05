@@ -1,43 +1,39 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC6730.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define D_00C4C318 D_00777618
-#define func_00BBDD68 func_006EDD20
-#define func_00BBFDA0 func_006EFD58
-#define func_00BC0778 func_006F0730
-#define func_00BC0A88 func_006F0A40
-#include "pes6/m2c.h"
+/* netdnas: drops one reference to an RSA key object and frees it with its owned parts when none is left. The source
+   path is ./pubkey/rsa/rsa_pk.c. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC6730.c. */
+#include "netdnas_sslc.h"
 
-M2C_UNK func_00BBDD68(s32);
-M2C_UNK func_00BBFDA0(s32);
-s32 func_00BC0778(s32, M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK);
-M2C_UNK func_00BC0A88(void *);
-extern char D_00C4C318[];
+struct sslc_rsa_st {
+    unsigned char unk00[4]; /* 0x00 */
+    void *unk04;            /* 0x04: likely eitems */
+    unsigned char unk08[4]; /* 0x08 */
+    void *unk0C;            /* 0x0C: likely pk_ctx */
+    int references;         /* 0x10 */
+    unsigned char unk14[4]; /* 0x14 */
+    void *unk18;            /* 0x18: likely extra_buf */
+};
 
+extern void func_006EDD20(void *context); /* likely PK_CTX_free */
+extern void func_006EFD58(void *items);   /* likely R_EITEMS_free */
+extern char D_00777618[]; /* "./pubkey/rsa/../../pubkey/rsa/rsa_pk.c" */
 
+/* likely: RSA_free (high; rsa_pk.c line 0xDB under the RSA lock, as RSA_free in ref/sslc-2.1.0 (open-bn's
+   reconstruction), and func_006FD3A0 frees its temporary RSA keys with it) */
 // src: PES6 src/overlays/https/func_00BC6730.c func_00BC6730
-void func_006F66E8(void *arg0) {
-    s32 temp_a0;
-    s32 temp_a0_2;
-    void *temp_a0_3;
-
-    if (arg0 != NULL) {
-        if (func_00BC0778(arg0 + 0x10, -1, 9, ((void *)D_00C4C318), 0xDB) <= 0) {
-            temp_a0 = M2C_FIELD(arg0, s32 *, 0xC);
-            if (temp_a0 != 0) {
-                func_00BBDD68(temp_a0);
+void func_006F66E8(SslcRsa *rsa) {
+    if (rsa != NULL) {
+        if (func_006F0730(&rsa->references, -1, 9, D_00777618, 0xDB) <= 0) {
+            if (rsa->unk0C != 0) {
+                func_006EDD20(rsa->unk0C);
             }
-            temp_a0_2 = M2C_FIELD(arg0, s32 *, 4);
-            if (temp_a0_2 != 0) {
-                func_00BBFDA0(temp_a0_2);
+            if (rsa->unk04 != 0) {
+                func_006EFD58(rsa->unk04);
             }
-            temp_a0_3 = M2C_FIELD(arg0, void **, 0x18);
-            if (temp_a0_3 != NULL) {
-                func_00BC0A88(temp_a0_3);
+            if (rsa->unk18 != NULL) {
+                func_006F0A40(rsa->unk18);
             }
-            func_00BC0A88(arg0);
+            func_006F0A40(rsa);
         }
     }
 }

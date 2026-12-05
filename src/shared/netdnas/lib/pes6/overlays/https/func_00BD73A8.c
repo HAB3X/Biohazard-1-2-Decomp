@@ -1,29 +1,30 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD73A8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define D_00C3FE90 D_00758A60
-#define D_00C3FEB0 D_00758A80
-#define func_00BB2990 func_006E2E58
+/* netdnas: picks the cipher and the digest for an SSL cipher suite from the bits of its algorithm word. Returns 1 when
+   both are found. SSL-C 2.1.0, the overlay's SSL library.
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD73A8.c. */
 
 typedef struct env_md_st EVP_MD;
 typedef struct evp_cipher_st EVP_CIPHER;
-extern EVP_CIPHER *func_00BB2990(void);
+
+/* the layout this binary uses: algorithms is at 0x10, where the SSLeay 0.9.1b header has it at 0xC */
 typedef struct ssl_cipher_st {
-    unsigned char reserved_00[16];
-    unsigned long algorithms;
-    unsigned char reserved_18[16];
+    unsigned char unk00[0x10]; /* 0x00 */
+    unsigned long algorithms;  /* 0x10 */
+    unsigned char unk18[0x10]; /* 0x18 */
 } SSL_CIPHER;
-extern EVP_CIPHER *D_00C3FE90[7];
-extern EVP_MD *D_00C3FEB0[2];
 
+extern EVP_CIPHER *func_006E2E58(void); /* likely EVP_enc_null */
+extern EVP_CIPHER *D_00758A60[7];       /* ciphers by index; filled in at run time */
+extern EVP_MD *D_00758A80[2];           /* digests by index; filled in at run time */
 
+/* The two range checks let one index past each table through; the switches never produce it. */
+/* likely: ssl_cipher_get_evp (high; SSLeay's ssl_ciph.c function: same algorithm masks and null-cipher case) */
 // src: PES6 src/overlays/https/func_00BD73A8.c func_00BD73A8
 int func_00706FC0(SSL_CIPHER *c, EVP_CIPHER **enc, EVP_MD **md) {
     int i;
-    if (c == ((void *)0))
+    if (c == 0) {
         return 0;
+    }
     switch (c->algorithms & 0x0001Fc00L) {
     case 0x00000400L:
         i = 0;
@@ -48,20 +49,20 @@ int func_00706FC0(SSL_CIPHER *c, EVP_CIPHER **enc, EVP_MD **md) {
     case 0x00010000L:
         i = 6;
         break;
-        break;
 
     default:
         i = -1;
         break;
     }
 
-    if ((i < 0) || (i > 7))
-        *enc = (void *)0;
-    else {
-        if (i == 6)
-            *enc = func_00BB2990();
-        else
-            *enc = D_00C3FE90[i];
+    if ((i < 0) || (i > 7)) {
+        *enc = 0;
+    } else {
+        if (i == 6) {
+            *enc = func_006E2E58();
+        } else {
+            *enc = D_00758A60[i];
+        }
     }
     switch (c->algorithms & 0x00060000L) {
     case 0x00020000L:
@@ -77,12 +78,14 @@ int func_00706FC0(SSL_CIPHER *c, EVP_CIPHER **enc, EVP_MD **md) {
         break;
     }
 
-    if ((i < 0) || (i > 2))
-        *md = (void *)0;
-    else
-        *md = D_00C3FEB0[i];
-    if (((*enc) != ((void *)0)) && ((*md) != ((void *)0)))
+    if ((i < 0) || (i > 2)) {
+        *md = 0;
+    } else {
+        *md = D_00758A80[i];
+    }
+    if (((*enc) != 0) && ((*md) != 0)) {
         return 1;
-    else
+    } else {
         return 0;
+    }
 }
