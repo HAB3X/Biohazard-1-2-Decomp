@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define func_00145DA8 Math_Sqrtf
-#define func_00145E38 func_00122448
+#define func_00145E38 sqrtf
 void func_00145DA8();
 
 

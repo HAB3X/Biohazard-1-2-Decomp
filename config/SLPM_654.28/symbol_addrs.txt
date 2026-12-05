@@ -180,6 +180,8 @@ dptoli = 0x001120E0; // type:func
 dpadd = 0x00111A30; // type:func
 atan2 = 0x001223D0; // type:func
 sqrt = 0x00122400; // type:func
+// sqrtf: where gcc's built-in sqrtf calls on a NaN (ADX_GetCoefficient); it jumps to Math_Sqrtf
+sqrtf = 0x00122448; // type:func
 scePad2Read = 0x00180218; // type:func
 scePad2GetButtonProfile = 0x001802F0; // type:func
 scePad2GetState = 0x001803C0; // type:func

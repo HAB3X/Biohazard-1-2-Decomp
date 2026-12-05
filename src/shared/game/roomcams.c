@@ -225,6 +225,9 @@ void func_0058DE60(RoomCamFile *f) {
 extern u8 D_006D6CD0[4][4];     /* the corners of end 0, by unkF0 & 3 */
 extern u8 D_006D6CE0[4][4];     /* end 1, by (unkF0 >> 16) & 3 */
 void func_00341140(f32 *a, f32 *b, f32 *c, f32 *out);
+#ifdef VERSION_F2
+#define func_00340410 PointToPoint     /* SUBMAIN's PointToPoint, which File 2's lists name */
+#endif
 void func_00340410(f32 *out, const f32 *a, const f32 *b);
 void flvecNormalize(f32 *v);
 

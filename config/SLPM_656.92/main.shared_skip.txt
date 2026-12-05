@@ -142,7 +142,6 @@ func_001B6850  # link: undefined reference to `D_540080'
 func_001B6880  # try.py: 1 of 24 instructions differ
 func_001B68E0  # try.py: 1 of 14 instructions differ
 func_001B6A50  # bytes: links, but differs
-func_001B6D70  # link: uses a discarded function
 func_001B6DA0  # try.py: 35 of 29 instructions differ (35 here)
 func_001B6E30  # try.py: 27 of 28 instructions differ (14 here)
 func_001B6F10  # try.py: 79 of 83 instructions differ (46 here)

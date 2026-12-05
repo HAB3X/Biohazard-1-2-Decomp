@@ -3,7 +3,6 @@
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 NormalClipFace  # bytes: links, but differs
 QuestNet_IsRunning  # link: undefined reference to `D_00720BD3'
-UnitNormalVectorCCW  # link: undefined reference to `func_00340410'
 func_00540260  # link: undefined reference to `func_00682FC0'
 func_00540370  # try.py: 14 of 15 instructions differ (12 here)
 func_005403A0  # try.py: 15 of 16 instructions differ (13 here)
@@ -89,7 +88,6 @@ func_0058E400  # try.py: 4 of 7 instructions differ (5 here)
 func_0058EB40  # link: undefined reference to `D_003AEF75'
 func_0058EB70  # link: undefined reference to `D_003AEF56'
 func_0058EBC0  # link: undefined reference to `D_003AEF75'
-func_0058FDB0  # link: undefined reference to `func_00340410'
 func_005902F0  # try.py: 31 of 42 instructions differ
 func_005908A0  # link: relocation truncated to fit: R_MIPS_GPREL16 against `D_00239E18'
 func_00590B40  # link: undefined reference to `D_003AEF75'

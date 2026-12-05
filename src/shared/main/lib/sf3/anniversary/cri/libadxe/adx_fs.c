@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -DXPT_TGT_EE -DTARGET_PS2
+// cc: ee-gcc2.96 -O2 -G0 -g2 -DXPT_TGT_EE -DTARGET_PS2
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_fs.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
@@ -88,6 +88,113 @@ void adxf_CloseLdptnwHn() {
 }
 
 void ADXF_StopPtLd();
+
+extern char D_0021BA08[], D_0021BA40[], D_0021BA48[], D_0021BA80[], D_0021BAB8[];
+#define READ_BUF_INT32(i)                                                                                              \
+    ((((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 0] << 0) | (((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 1] << 8) |                 \
+     (((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 2] << 16) | (((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 3] << 24))
+
+/* Matches only in a unit that defines adxf_CloseLdptnwHn above it (as here), and with -g2 on line 1 (without it one
+   load of adxf_ptinfo assembles differently). */
+// src: DECOMPME 6aCmv.c ADXF_GetPtStatEx (decomp.me/scratch/6aCmv)
+Sint32 ADXF_GetPtStatEx(Sint32 ptid) {
+    ADXF_PTINFO *ptinfo;
+    Sint32 end;
+    Sint32 nsct;
+    Sint32 i;
+    Uint32 nfile;
+    Sint32 *top_rev1;
+    Uint16 *top_rev0;
+    Sint32 *fsizes_rev1;
+    Uint16 *fsizes_rev0;
+    Sint32 stat;
+
+    top_rev0 = NULL;
+    top_rev1 = NULL;
+    fsizes_rev0 = NULL;
+    fsizes_rev1 = NULL;
+    if (ptid != adxf_ldptnw_ptid) {
+        ADXERR_CallErrFunc1(D_0021BA08 /* "E0041303:illigal parameter 'ptid'.(ADXF_GetPtStat)" */);
+        return ADXF_ERR_PRM;
+    }
+    stat = ADXF_GetStat(adxf_ldptnw_hn);
+    if (stat != ADXF_STAT_READEND) {
+        return stat;
+    }
+    ptinfo = adxf_ptinfo[ptid];
+    if (ptinfo->rev == 1) {
+        top_rev1 = &ptinfo->top;
+        fsizes_rev1 = ptinfo->file_sizes;
+    } else {
+        fsizes_rev0 = ((ADXF_PTINFO_SMALL *)ptinfo)->file_sizes;
+        top_rev0 = &((ADXF_PTINFO_SMALL *)ptinfo)->top;
+    }
+
+    i = 0;
+    if (ptinfo->nfile == 0) {
+        if (memcmp(&adxf_ldpt_buf[i], D_0021BA40 /* "AFS" */, 3) != 0) {
+            ADXERR_CallErrFunc1(D_0021BA48 /* "E0040701:Illigal format(not AFS).(ADXF_GetPtStat)" */);
+            adxf_CloseLdptnwHn();
+            return ADXF_STAT_ERROR;
+        }
+
+        i++;
+        if (READ_BUF_INT32(i) > 65536) {
+            ADXERR_CallErrFunc1(D_0021BA80 /* "E0040702:Illigal number of file.(ADXF_GetPtStat)" */);
+            adxf_CloseLdptnwHn();
+            return ADXF_STAT_ERROR;
+        }
+        nfile = ptinfo->nfile = ptinfo->nentry = READ_BUF_INT32(i);
+        if (ptinfo->rev == 1) {
+            ptinfo->size = nfile * 4 + 0x120;
+        } else {
+            ptinfo->size = ((nfile * 2 + 0x11C) / 4) * 4;
+        }
+
+        i++;
+        if (ptinfo->rev == 1) {
+            *top_rev1 = READ_BUF_INT32(i) / 2048;
+        } else {
+            *top_rev0 = READ_BUF_INT32(i) / 2048;
+        }
+
+        i++;
+    } else {
+        i++;
+    }
+
+    end = adxf_ldpt_rdsct * 512;
+
+    for (; i < end; i += 2) {
+        if (ptinfo->rev == 1) {
+            fsizes_rev1[adxf_flno++] = ADXF_CALC_BYTE2SCT(READ_BUF_INT32(i));
+        } else {
+            nsct = ADXF_CALC_BYTE2SCT(READ_BUF_INT32(i));
+            if (nsct & 0xFFFF0000) {
+                /* "E2122501:AFS file has 128MB or more of inside file.(ADXF_GetPtStat)" */
+                ADXERR_CallErrFunc1(D_0021BAB8);
+                adxf_CloseLdptnwHn();
+                return ADXF_STAT_ERROR;
+            }
+            fsizes_rev0[adxf_flno++] = nsct;
+        }
+        if (adxf_flno >= ptinfo->nfile) {
+            stat = ADXF_STAT_READEND;
+            adxf_CloseLdptnwHn();
+            break;
+        }
+    }
+    if (i >= end) {
+        if (ADXF_ReadNw(adxf_ldptnw_hn, adxf_ldpt_rdsct, adxf_ldpt_buf) < 0) {
+            stat = ADXF_STAT_ERROR;
+            adxf_CloseLdptnwHn();
+        } else {
+            stat = adxf_ldptnw_hn->stat;
+        }
+    }
+
+    return stat;
+}
 
 
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c ADXF_GetPtStat

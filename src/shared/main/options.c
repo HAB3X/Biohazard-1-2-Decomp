@@ -99,9 +99,17 @@ s32 func_001AD660(s32 unused) {
     return 0;
 }
 
+#ifdef VERSION_F2
+s32 func_001ADDB0(s32 unused);
+#endif
+
 void func_001B6D70(s32 sound) {
     func_001AC200(sound);
+#ifdef VERSION_F2
+    func_001ADDB0(sound);       /* (File 2's stub of the pair, main/options.c) */
+#else
     func_001AD660(sound);
+#endif
 }
 
 /* The ADX streams: 0 BGM, 1 and 2 sound effects. */
