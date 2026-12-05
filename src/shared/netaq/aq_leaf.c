@@ -1,4 +1,5 @@
-/* Small functions of the AQ session layer (netaq), decompiled by hand. */
+/* NETAQ.BIN: small functions of the AQ session layer. */
+#include "common.h"
 #include "mh1/types.h"
 #define NULL 0
 
@@ -34,6 +35,8 @@ extern u8 lbShop[][0x24];
 extern u8 D_008B4BB3[][0x24];
 
 extern s8 D_008B4BB2[][0x24];
+extern s8 D_008B4BB4[][0x24];
+extern s8 D_008B4BB5[][0x24];
 
 char *strcpy(char *, const char *);
 char *func_00599C80(u16);
@@ -42,12 +45,26 @@ u8 CngNetAQJoinNumGet(s32);
 void func_0064D140(s32, u8 *, s32);
 typedef struct { u8 pad0[4]; u8 n; u8 pad5[3]; u8 a[4]; u8 b[4]; s16 c[4]; } AQSlots;
 extern AQSlots D_002F88B0;
-typedef struct { s16 unk0; s16 unk2; u8 pad4[8]; } AQPlTime;
+typedef struct { s16 unk0; s16 unk2; u8 *unk4; u8 *unk8; } AQPlTime;
 extern AQPlTime D_00825CC0[];
 extern s8 D_00825CF4[];
 typedef struct { u8 pad0[0x28]; s32 unk28; u8 pad2C[0x14]; s32 unk40; } AQState;
 void func_00820CC0(void);
 void CngNetAQPacketSend(s32, s32);
+
+/* Sends message 0 (7 bytes) from this console's player: three values. */
+void func_008206C0(int a, u8 b, u8 c) {
+    u8 m[16];
+
+    m[1] = 7;
+    m[4] = a + 1;
+    m[5] = b;
+    m[6] = c;
+    m[0] = 0;
+    m[3] = 0;
+    m[2] = D_0048BF7D[0];
+    func_00822800(7, m, 0, 4);
+}
 
 void func_00820E90(s32 a, u8 *msg) {
     s32 n;
@@ -154,9 +171,70 @@ s32 func_008219A0(void) {
     return n;
 }
 
+/* Copies the first n of the three-byte entries D_00825400 into the AQ slots D_002F88B0, clears the other slots. */
+void func_008219F0(s32 n) {
+    AQSlots *s = &D_002F88B0;
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        s->a[i] = D_00825400[i][0];
+        s->b[i] = D_00825400[i][1];
+        s->c[i] = D_00825400[i][2];
+    }
+    for (; i < 4; i++) {
+        s->a[i] = 0;
+        s->b[i] = 0;
+        s->c[i] = 0;
+    }
+    s->n = n;
+}
+
+extern u8 D_0023C278[8];
+extern u8 D_00825A10[][0xAC];
+/* Clears the AQ session's state, player tables and message lists. */
+void func_00821A80(void) {
+    s32 i;
+
+    memset(D_00825CF0, 0, 0x60);
+    memset(D_0023C278, 0, 8);
+    memset(D_00825810, 0xFF, 0x200);
+    memset(D_00825610, 0xFF, 0x200);
+    memset(D_00825410, 0xFF, 0x200);
+    for (i = 0; i < 4; i++) {
+        D_00825CC0[i].unk4 = D_00825CC0[i].unk8 = D_00825A10[i];
+        D_00825CC0[i].unk2 = 0;
+        D_00825CC0[i].unk0 = -1;
+    }
+}
+
 void func_00822300(void) {
     CngNetAQSessionInit_online(D_0023B9B8);
     D_00825CF0[0]++;
+}
+
+int CngNetAQSessionCheck();
+int CngNetAQConnectIdGet();
+int CngNetAQIsHost();
+int func_001AB8E0();
+extern u8 D_0048C029[];
+typedef struct { u8 n; u8 pad1[4]; u8 host; u8 pad6; u8 id; u8 pad8[0x40]; s32 unk48; } AQSession;
+/* Once the session is up, takes its connection id and whether this console hosts it; 1 when up. */
+s32 func_00822330(void) {
+    s32 r = 0;
+    AQSession *s = (AQSession *)D_00825CF0;
+
+    D_00825CF4[0] = CngNetAQSessionCheck(D_0023B9B8);
+    if (D_00825CF4[0] != 0) {
+        s->n++;
+        s->id = CngNetAQConnectIdGet(D_0023B9B8);
+        s->host = CngNetAQIsHost(D_0023B9B8);
+        s->unk48 = func_001AB8E0();
+        r = 1;
+        D_003065CA[1] = r;
+        D_0048BF7D[0] = s->id;
+        D_0048C029[0] = r;
+    }
+    return r;
 }
 
 /* copies the 0x200-byte table D_00825810 into D_00825610 and D_00825410 */
@@ -182,6 +260,21 @@ void func_00822760(void) {
     }
 }
 
+/* Marks the joined players (the AQ state's bytes 0x38 + i), clears the rest of the four; returns the number
+ * joined. */
+s32 func_00822940(void) {
+    s32 n = (u8)CngNetAQJoinNumGet(D_0023B9B8);
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        D_00825CF0[0x38 + i] = 1;
+    }
+    for (; i < 4; i++) {
+        D_00825CF0[0x38 + i] = 0;
+    }
+    return n;
+}
+
 void func_008229C0(void) {
     CngNetAQSessionExit(D_0023B9B8);
     D_003065CA[0] = 0;
@@ -196,6 +289,17 @@ void func_008229F0(void) {
 
 void func_00822A20(void) {
     func_001CCB50(1, 11);
+}
+
+/* Sets the time D_0023C288, clamped to 0 .. 0x405F76F8. */
+void func_00822D60(s32 t) {
+    s32 v;
+
+    /* match: volatile accesses make the store and the read back both happen; plain accesses forward t. */
+    *(volatile s32 *)&D_0023C288 = t;
+    v = *(volatile s32 *)&D_0023C288;
+    v = v < 0 ? 0 : v > 0x405F76F8 ? 0x405F76F8 : v;
+    D_0023C288 = v;
 }
 
 void func_00822DC0(void *dst) {
@@ -213,6 +317,48 @@ void func_00822D40(u32 t) {
 void func_00822DA0(s32 *a, u32 *b) {
     *a = D_0023C288;
     *b = D_0023C284;
+}
+
+extern s8 D_00824640[];
+/* Counts over up to 0x80 entries of 16 bytes: 1 for each of kind 1 and the table D_00824640's value for each of
+ * kind 2; any other kind ends the list. */
+s32 func_00822DD0(u8 *e) {
+    s32 n = 0;
+    s32 i;
+
+    for (i = 0; i < 0x80; i++, e += 0x10) {
+        switch (e[6]) {
+        case 1:
+            n++;
+            break;
+        case 2:
+            n += D_00824640[*(u16 *)(e + 4)];
+            break;
+        default:
+            i = 0x80;
+            break;
+        }
+    }
+    return n;
+}
+
+int sprintf(char *, const char *, ...);
+char *func_001C02A0();
+extern u8 D_002F88B6[];
+extern char D_00824BC8[];
+typedef struct { u32 time; u16 unk4; } AQRecord;
+/* Writes a record as text: hours (at most 99), minutes of the rest, and the name func_001C02A0 gives. */
+void func_00822F90(AQRecord *r, char *out) {
+    u16 h;
+    u32 t = r->time;
+
+    h = t / 108000;
+
+    t -= h * 108000;
+    if (h > 99) {
+        h = 99;
+    }
+    sprintf(out, D_00824BC8, h, (u16)(t / 1800), func_001C02A0(D_002F88B6[0], r->unk4));
 }
 
 void func_00823EE0(char *dst, s32 id) {
@@ -237,6 +383,30 @@ s32 func_00823F60(u8 id) {
 
     for (i = 0; i < 4; i++) {
         if (id == (s8)lbShop[i][1] && (s8)lbShop[i][0] != 0 && (s8)lbShop[i][4] != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Copies the name (8 bytes at 8) and the 0x10 bytes at 0x10 of the in-use lbShop entry (of 4) whose id byte is id;
+ * 0 if there is none. */
+/* Copies lbShop entry id's fields out (two bytes, the name and the 0x10 bytes after it); returns its byte 3. */
+s32 func_00824140(s8 id, s8 *a, s8 *b, void *name, void *second) {
+    *a = D_008B4BB5[id][0];
+    *b = D_008B4BB4[id][0];
+    memcpy(name, &lbShop[id][8], 8);
+    memcpy(second, &lbShop[id][0x10], 0x10);
+    return *(s8 *)D_008B4BB3[id];
+}
+
+s32 func_008241F0(s8 id, void *a, void *b) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (id == (s8)lbShop[i][1] && (s8)lbShop[i][0] != 0) {
+            memcpy(a, &lbShop[i][8], 8);
+            memcpy(b, &lbShop[i][0x10], 0x10);
             return 1;
         }
     }
@@ -279,6 +449,21 @@ int func_008243B0(void) {
         }
     }
     return n;
+}
+
+int strncmp(const char *, const char *, u32);
+/* Looks a name up in the table of 50: 1 if its entry's second string matches too, 2 if not, 0 if the name is
+ * absent. */
+s32 func_008243F0(const char *name, const char *second) {
+    s32 i;
+    AQSLOT *p = D_0035E270;
+
+    for (i = 0; i < 50; i++, p++) {
+        if (p->used != 0 && strncmp((char *)p, name, 8) == 0) {
+            return strncmp((char *)p + 8, second, 0x10) != 0 ? 2 : 1;
+        }
+    }
+    return 0;
 }
 
 /* sets the flag byte of the lbShop entry (of 4) whose id byte is id */

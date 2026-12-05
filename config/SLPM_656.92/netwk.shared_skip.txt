@@ -99,6 +99,7 @@ dialog_open_set  # link: undefined reference to `net_common_w'
 func_00540080  # try.py: 1 of 11 instructions differ
 func_00540240  # try.py: 3 of 30 instructions differ
 func_005407F0  # try.py: 1 of 12 instructions differ
+func_00540FA0  # try.py: 1 of 44 instructions differ
 func_00541050  # try.py: 4 of 9 instructions differ
 func_00541080  # try.py: 8 of 18 instructions differ (17 here)
 func_005410D0  # try.py: 2 of 23 instructions differ
@@ -170,6 +171,7 @@ func_005BEF30  # try.py: 13 of 43 instructions differ
 func_005D00D0  # link: undefined reference to `func_005D0110'
 func_005D00E0  # link: undefined reference to `func_005D0110'
 func_005D0F80  # link: undefined reference to `func_005D10B0'
+func_005D1600  # try.py: 57 of 57 instructions differ (25 here)
 input_bit200_check_act_v2  # link: undefined reference to `func_0058D4F0'
 kbd_reibun_input_sub  # try.py: 1 of 15 instructions differ
 menu_build_entry_0xda_ret  # try.py: 1 of 19 instructions differ
@@ -190,6 +192,7 @@ sk_skb_kill  # try.py: 2 of 6 instructions differ
 sk_yn_check  # try.py: 1 of 11 instructions differ
 sk_zen_han_check  # try.py: 1 of 21 instructions differ
 sk_zenkaku_ck  # try.py: 1 of 14 instructions differ
+snapshot_area_data_block  # bytes: links, but differs
 yn_adname_font_sub  # link: undefined reference to `Yn_Print'
 yn_mc_format  # link: undefined reference to `D_00308D74'
 yn_mc_gmfile_check  # link: undefined reference to `D_00308D74'

@@ -1,7 +1,6 @@
-/* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: outbreak, online results and rankings). */
+/* NETWK.BIN: short functions of the online results and rankings screens. */
+#include "common.h"
 #include "mh1/types.h"
-typedef long long s64;
-typedef unsigned long long u64;
 
 extern s8 D_0062E243[];
 extern s8 D_0062E244[];
@@ -43,6 +42,58 @@ void set_prompt_state(s8 arg0) {
     D_0062E23E[0] = 4;
     D_0062E23F[0] = 1;
     D_0062E241[0] = 0;
+}
+
+void func_005AC3A0();
+void func_005AC490();
+void func_005AD5D0();
+void func_005AEB10();
+void join_room_router();
+/* Runs the step byte 0xe of o selects. */
+void roomlist_page_router(u8 *o) {
+    switch (*(s8 *)(o + 0xe)) {
+    case 0:
+        func_005AC3A0(o);
+        break;
+    case 1:
+        func_005AC490(o);
+        break;
+    case 2:
+        func_005AD5D0(o);
+        break;
+    case 3:
+        join_room_router(o);
+        break;
+    case 4:
+        func_005AEB10(o);
+        break;
+    }
+}
+
+void func_005AC6C0();
+void func_005AC750();
+void func_005ACA70();
+void func_005ACCE0();
+void func_005ACEE0();
+/* Runs the step byte 0xf of o selects. */
+void join_room_router(u8 *o) {
+    switch (*(s8 *)(o + 0xf)) {
+    case 0:
+        func_005AC6C0(o);
+        break;
+    case 1:
+        func_005AC750(o);
+        break;
+    case 2:
+        func_005ACA70(o);
+        break;
+    case 3:
+        func_005ACCE0(o);
+        break;
+    case 4:
+        func_005ACEE0(o);
+        break;
+    }
 }
 
 void func_005AF9F0(void) {

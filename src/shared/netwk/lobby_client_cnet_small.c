@@ -45,6 +45,15 @@ s32 cnetGet_Room_LastRecvNumber(u16 *arg0) {
     return 0;
 }
 
+// src: MH1 0x005BF950 (the code of cnLBS_Get_RoomRuleAllocation)
+int snapshot_area_data_block(unused, d)
+int unused;
+CNET_RULETBL *d;
+{
+    *d = CnetSys_w.ruletbl;
+    return 0;
+}
+
 void func_0055C570(void) {
 }
 

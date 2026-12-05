@@ -68,6 +68,26 @@ void Lb_shop_tag_init(void) {
     memset((void *)(D_003065F4[0] + 0xD7640), 0, 0xF48);
 }
 
+void func_005A9050();
+void func_005A9280();
+/* Runs the step byte 0x10 of o selects. */
+void connect_flow_router(u8 *o) {
+    switch (*(s8 *)(o + 0x10)) {
+    case 0:
+    case 1:
+    case 2:
+        func_005A9050(o);
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+        func_005A9280(o);
+        break;
+    }
+}
+
 void reset_wait_overlay_state(u8 *o) {
     o[0x429] = 0;
     o[0x42A] = 0;
@@ -134,6 +154,28 @@ void func_005AB5C0(void) {
     D_0062E241[0] = 0;
 }
 
+void func_005A9930();
+void func_005AB6A0();
+void func_005B68B0();
+void func_005B97E0();
+/* Runs the step byte 0x1 of o selects. */
+void func_005AB620(u8 *o) {
+    switch (*(s8 *)(o + 0x1)) {
+    case 0:
+        func_005AB6A0(o);
+        break;
+    case 2:
+        func_005B68B0(o);
+        break;
+    case 3:
+        func_005A9930(o);
+        break;
+    case 1:
+        func_005B97E0(o);
+        break;
+    }
+}
+
 /* the id table D_00358F00 ends with id 999; ids there are stored minus 1 */
 s32 lookup_id_to_byte(s32 id) {
     s32 i = 0;
@@ -158,6 +200,24 @@ s32 wrap_index_mod(u8 *o, s32 i) {
     return i;
 }
 
+void func_005AEB80();
+void func_005AEC50();
+void func_005AEDA0();
+/* Runs the step byte 0xf of o selects. */
+void func_005AEB10(u8 *o) {
+    switch (*(s8 *)(o + 0xf)) {
+    case 0:
+        func_005AEB80(o);
+        break;
+    case 1:
+        func_005AEC50(o);
+        break;
+    case 2:
+        func_005AEDA0(o);
+        break;
+    }
+}
+
 void func_005B00F0(u8 *o) {
     o[1] = 1;
     *(s32 *)(o + 0x30) = 0;
@@ -180,6 +240,48 @@ s32 lookup_id_to_index(s32 id) {
     return i;
 }
 
+void func_005B1AB0();
+void func_005B1B30();
+void func_005B1E90();
+void func_005B1F70();
+void func_005B1FD0();
+void func_005B2040();
+void func_005B2660();
+void func_005B2730();
+void screen_advance_step();
+/* Runs the step byte 0xf of o selects. */
+void lobby_substate_dispatch(u8 *o) {
+    switch (*(s8 *)(o + 0xf)) {
+    case 0:
+        func_005B1AB0(o);
+        break;
+    case 1:
+        func_005B1B30(o);
+        break;
+    case 2:
+        screen_advance_step(o);
+        break;
+    case 3:
+        func_005B1E90(o);
+        break;
+    case 4:
+        func_005B1F70(o);
+        break;
+    case 5:
+        func_005B1FD0(o);
+        break;
+    case 6:
+        func_005B2040(o);
+        break;
+    case 7:
+        func_005B2660(o);
+        break;
+    case 8:
+        func_005B2730(o);
+        break;
+    }
+}
+
 void screen_advance_step(u8 *o) {
     ((s8 *)o)[0xF]++;
     o[0x10] = 0;
@@ -192,6 +294,32 @@ void func_005B1F70(u8 *o) {
     timeout_counter_reset();
     o[0x42B] = 0x16;
     func_0055FA80(1, func_005B4060);
+}
+
+void func_005B2AD0();
+void func_005B2B70();
+void func_005B2C10();
+void func_005B31B0();
+void func_005B3B30();
+/* Runs the step byte 0xe of o selects. */
+void func_005B2A30(u8 *o) {
+    switch (*(s8 *)(o + 0xe)) {
+    case 0:
+        func_005B2AD0(o);
+        break;
+    case 1:
+        func_005B2B70(o);
+        break;
+    case 2:
+        func_005B2C10(o);
+        break;
+    case 3:
+        func_005B31B0(o);
+        break;
+    case 4:
+        func_005B3B30(o);
+        break;
+    }
 }
 
 void func_005B4390(CNET_RES res) {

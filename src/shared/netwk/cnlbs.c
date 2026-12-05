@@ -913,3 +913,21 @@ void func_005D1300(CNET_RES res) {
     }
     CnetSys_w.burst[11].res = 2;
 }
+
+void func_005D1670();
+void func_005D1780();
+void func_005D2210();
+/* Runs the step byte 0xe of o selects. */
+void func_005D1600(u8 *o) {
+    switch (*(s8 *)(o + 0xe)) {
+    case 0:
+        func_005D1670(o);
+        break;
+    case 1:
+        func_005D1780(o);
+        break;
+    case 2:
+        func_005D2210(o);
+        break;
+    }
+}

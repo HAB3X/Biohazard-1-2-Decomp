@@ -214,6 +214,34 @@ void func_00540F30(CNET_RES res) {
     }
 }
 
+int func_00541050();
+int func_00541080();
+int func_005410D0();
+int func_00541130();
+int func_00541180();
+int func_005411F0();
+int func_00541210();
+/* Runs the step byte 0x963 of o selects. */
+int func_00540FA0(u8 *o) {
+    switch (*(s8 *)(o + 0x963)) {
+    case 0:
+        return func_00541050(o);
+    case 1:
+        return func_00541080(o);
+    case 2:
+        return func_005410D0(o);
+    case 3:
+        return func_00541130(o);
+    case 4:
+        return func_00541180(o);
+    case 5:
+        return func_005411F0(o);
+    case 6:
+        return func_00541210(o);
+    }
+    return 0;
+}
+
 s32 func_00541050(u8 *w) {
     ((s8 *)w)[0x963]++;
     w[0x456] = 0;
@@ -266,6 +294,45 @@ s32 func_00541210(u8 *w) {
         func_0059A740(0, 0);
     }
     return 1;
+}
+
+void func_00541340();
+void func_00541380();
+void func_005414B0();
+void func_00541560();
+void func_00541750();
+void func_00541B30();
+void func_00548A20();
+void func_005D2780();
+/* Runs the step byte 0xe of o selects. */
+int func_00541270(u8 *o) {
+    switch (*(s8 *)(o + 0xe)) {
+    case 0:
+        func_00541340(o);
+        break;
+    case 1:
+        func_00541380(o);
+        break;
+    case 2:
+        func_005414B0(o);
+        break;
+    case 3:
+        func_00541560(o);
+        break;
+    case 4:
+        func_00548A20(o);
+        (*(s8 *)(o + 0xe))++;
+        break;
+    case 5:
+        func_005D2780(o);
+        break;
+    case 6:
+        func_00541750(o);
+        break;
+    case 7:
+        func_00541B30(o);
+        break;
+    }
 }
 
 void func_00541340(u8 *o) {
@@ -419,6 +486,41 @@ void func_005446F0(u8 *o) {
     switch (o[9]) {
     case 0:
         func_00544720(o);
+        break;
+    }
+}
+
+void func_005447D0();
+void func_00544840();
+void func_005448D0();
+void func_00544950();
+void func_005449E0();
+void func_00544A40();
+void func_00544BE0();
+/* Runs the step byte 0x54f of o selects. */
+void func_00544720(u8 *o) {
+    switch (*(u8 *)(o + 0x54f)) {
+    case 0:
+        func_005447D0(o);
+        break;
+    case 1:
+    case 2:
+        func_00544840(o);
+        break;
+    case 3:
+        func_005448D0(o);
+        break;
+    case 4:
+        func_00544950(o);
+        break;
+    case 5:
+        func_005449E0(o);
+        break;
+    case 6:
+        func_00544A40(o);
+        break;
+    case 7:
+        func_00544BE0(o);
         break;
     }
 }
@@ -821,6 +923,52 @@ f32 func_00549C10(f32 *l, f32 *p) {
         r *= m;
     }
     return r;
+}
+
+void func_0054A9F0();
+void func_0054ADD0();
+void func_0054AFE0();
+void func_0054B250();
+void func_0054B480();
+void func_0054B800();
+void func_0054B920();
+void func_0054BA30();
+void func_0054BBF0();
+void func_0054CFD0();
+/* Runs the step byte 0xe of o selects. */
+void lobby_menu_state_dispatch(u8 *o) {
+    switch (*(s8 *)(o + 0xe)) {
+    case 0:
+        func_0054A9F0(o);
+        break;
+    case 1:
+        func_0054ADD0(o);
+        break;
+    case 2:
+        func_0054AFE0(o);
+        break;
+    case 3:
+        func_0054B480(o);
+        break;
+    case 4:
+        func_0054B800(o);
+        break;
+    case 5:
+        func_0054B920(o);
+        break;
+    case 6:
+        func_0054BA30(o);
+        break;
+    case 7:
+        func_0054BBF0(o);
+        break;
+    case 9:
+        func_0054CFD0(o);
+        break;
+    case 8:
+        func_0054B250(o);
+        break;
+    }
 }
 
 void func_0054D940(void) {
