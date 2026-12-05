@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BAC040 func_006DC508
-#define func_00BAC160 func_006DC628
-/* Adapted from OpenSSL_0_9_2b, ssl/s3_both.c (ssl_cert_type). See THIRD_PARTY.md. */
+/* netdnas: classifies a certificate and key: 0 RSA, 2 DSA, 3 or 4 Diffie-Hellman signed with RSA or DSA, -1
+   otherwise. Adapted from OpenSSL_0_9_2b, ssl/s3_both.c (ssl_cert_type). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -60,26 +58,30 @@
  * [including the GNU Public Licence.]
  */
 
-#include "pes6/types.h"
-#include "pes6/https/ssleay_091b_types.h"
-typedef struct x509_st X509;
-extern EVP_PKEY *func_00BAC160(X509 *cert);
-extern s32 func_00BAC040(X509 *cert);
-extern enum { KeyRSA = 6, KeyDSA = 116, KeyDH = 28 };
-extern enum { CertRSA = 0, CertDSA = 2, CertDH_RSA = 3, CertDH_DSA = 4 };
+#include "netdnas_sslc.h"
 
+enum { KeyRSA = 6, KeyDSA = 116, KeyDH = 28 };
+enum { CertRSA = 0, CertDSA = 2, CertDH_RSA = 3, CertDH_DSA = 4 };
+/* likely: X509_get_pubkey and X509_get_signature_type (medium; the calls of OpenSSL's ssl_cert_type) */
+extern EVP_PKEY *func_006DC628(X509 *cert);
+extern s32 func_006DC508(X509 *cert);
+
+/* likely: ssl_cert_type (high; same instructions as nethttp's ssl_cert_type; name held: already a symbol of the
+   game) */
 // src: PES6 src/overlays/https/func_00BCAF18.c func_00BCAF18
 s32 func_006FAED0(X509 *cert, EVP_PKEY *key) {
     EVP_PKEY *pubkey;
     s32 result = -1;
     s32 type, signature;
 
-    if (!key)
-        pubkey = func_00BAC160(cert);
-    else
+    if (!key) {
+        pubkey = func_006DC628(cert);
+    } else {
         pubkey = key;
-    if (!pubkey)
+    }
+    if (!pubkey) {
         goto done;
+    }
     type = pubkey->type;
     if (type == KeyRSA) {
         result = CertRSA;
@@ -89,13 +91,14 @@ s32 func_006FAED0(X509 *cert, EVP_PKEY *key) {
         if (!cert) {
             result = CertDH_DSA;
         } else {
-            signature = func_00BAC040(cert);
-            if (signature == KeyRSA)
+            signature = func_006DC508(cert);
+            if (signature == KeyRSA) {
                 result = CertDH_RSA;
-            else if (signature == KeyDSA)
+            } else if (signature == KeyDSA) {
                 result = CertDH_DSA;
-            else
+            } else {
                 result = -1;
+            }
         }
     } else {
         result = -1;

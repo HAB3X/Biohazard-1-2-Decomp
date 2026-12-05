@@ -1,6 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BD3AC8 func_007036E0
+/* netdnas: writes the rest of the buffered handshake message: 1 when all is sent, 0 when part remains, -1 on error. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -58,31 +57,32 @@
  * [including the GNU Public Licence.]
  */
 
+#include "pes6/https/ssleay_091b_types.h"
 #include "pes6/types.h"
 
+/* only the members this file reads */
 typedef struct {
-    s32 length;
-    u8 *data;
-} HttpsInitBuffer;
+    u8 unk00[0x3C];
+    BUF_MEM *unk3C; /* 0x3C: likely init_buf */
+    s32 unk40;      /* 0x40: likely init_num */
+    s32 unk44;      /* 0x44: likely init_off */
+} SslHandshake;
 
-typedef struct {
-    u8 reserved00[0x3c];
-    HttpsInitBuffer *initBuffer;
-    s32 remaining, offset;
-} HttpsHandshake;
+extern s32 func_007036E0(SslHandshake *ssl, s32 type, const void *buffer, s32 length); /* ssl3_write_bytes */
 
-extern s32 func_00BD3AC8(HttpsHandshake *state, s32 type, const void *buffer, s32 length);
-
+/* likely: ssl3_do_write (high; same instructions as nethttp's ssl3_do_write; name held: already a symbol of the
+   game) */
 // src: PES6 src/overlays/https/func_00BD4A88.c func_00BD4A88
-s32 func_007046A0(HttpsHandshake *state, s32 type) {
-    s32 written = func_00BD3AC8(state, type, state->initBuffer->data + state->offset,
-                                  state->remaining);
+s32 func_007046A0(SslHandshake *state, s32 type) {
+    s32 written = func_007036E0(state, type, state->unk3C->data + state->unk44, state->unk40);
 
-    if (written == state->remaining)
+    if (written == state->unk40) {
         return 1;
-    if (written < 0)
+    }
+    if (written < 0) {
         return -1;
-    state->offset += written;
-    state->remaining -= written;
+    }
+    state->unk44 += written;
+    state->unk40 -= written;
     return 0;
 }

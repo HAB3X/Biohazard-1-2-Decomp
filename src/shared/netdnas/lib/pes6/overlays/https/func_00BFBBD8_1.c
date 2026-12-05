@@ -1,16 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BFAE28 func_0073D808
-#define func_00BFBB58 func_0073E538
-#include "pes6/https/random_word.h"
+/* netdnas: seeds the random numbers from the disc drive's clock. */
 
-extern s32 func_00BFAE28(void *clock);
-extern void func_00BFBB58(s32 seed);
+#include "netdnas_bsafe.h"
+
+extern s32 func_0073D808(Ps2DiscClock *clock); /* fills the disc drive's clock */
+extern void func_0073E538(s32 seed);
 
 // src: PES6 src/overlays/https/func_00BFBBD8.c func_00BFBBD8
 s32 func_0073E5B8(void) {
     Ps2DiscClock clock;
-    func_00BFAE28(&clock);
-    func_00BFBB58(seedFromDiscClock(&clock));
+
+    func_0073D808(&clock);
+    func_0073E538(seedFromDiscClock(&clock));
     return 0;
 }

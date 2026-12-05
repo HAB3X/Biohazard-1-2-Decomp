@@ -1,46 +1,33 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* insdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define DestroyAudio func_006B1498
-#define EnumChannel func_006C8EF8
-#define EnumPlayer func_006C8EC8
-#define rt_audio_destroy func_006C8E58
-#define rt_audio_enum_channel func_006C8E80
-#define rt_audio_enum_players func_006C8E98
+/* insdnas: three wrappers of the C library in the crypto engine's platform layer (free only for a block, strlen,
+   strcpy). Syphon Filter's decomp matched the same bytes under names from its own library; those names do not fit
+   this code. */
 
-void RSADecryptBlock(void *m, void *x, void *y, void *out);
+#include "netdnas_bsafe.h"
 
-#include "syphon/types.h"
+extern void func_006B1498(void *p);                              /* free */
+extern u32 func_006C8EF8(const char *s);                         /* strlen */
+extern char *func_006C8EC8(char *dst, const char *src);          /* strcpy */
 
-#define RSADecryptBlock(a0, a1, a2, a3) (RSADecryptBlock((void *)(a0), (void *)(a1), (void *)(a2), (void *)(a3)))
-
-#undef RSADecryptBlock
-
-extern int DestroyAudio(int);
-
+/* likely: T_free (high; the same C as netdnas's T_free builds these bytes; name held: apply_names refuses a name the
+   game's C already defines) */
 // src: SYPHON src/lib/medius/medius_43.c rt_audio_destroy
-void rt_audio_destroy(int a0) {
-    int v0;
-    int cond;
-
-    cond = a0 == 0;
-    if (cond) goto L002F50B0;
-    v0 = DestroyAudio(a0);
-    goto ret;
-L002F50B0:;
-    goto ret;
-ret:;
+void func_006C8E58(void *p) {
+    if (p != 0) {
+        func_006B1498(p);
+    }
 }
 
-extern int EnumChannel(int, int, int);
-
+/* likely: T_strlen (high; the same C as netdnas's T_strlen builds these bytes; name held: apply_names refuses a name
+   the game's C already defines) */
 // src: SYPHON src/lib/medius/medius_43.c rt_audio_enum_channel
-int rt_audio_enum_channel(int a0, int a1, int a2) {
-    return EnumChannel(a0, a1, a2);
+u32 func_006C8E80(const char *s) {
+    return func_006C8EF8(s);
 }
 
-extern int EnumPlayer(int, int, int);
-
+/* likely: T_strcpy (high; the same C as netdnas's T_strcpy builds these bytes; name held: apply_names refuses a name
+   the game's C already defines) */
 // src: SYPHON src/lib/medius/medius_43.c rt_audio_enum_players
-int rt_audio_enum_players(int a0, int a1, int a2) {
-    return EnumPlayer(a0, a1, a2);
+char *func_006C8E98(char *dst, const char *src) {
+    return func_006C8EC8(dst, src);
 }

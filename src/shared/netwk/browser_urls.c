@@ -13,6 +13,11 @@
 #define Url_FindSlash bs_url_slash
 #define Url_PathEnd bs_url_end
 
+#define Url_SpecialScheme func_00575980
+#define Url_Combine url_resolve_relative
+#define Url_FindPath bs_url_path
+#define Url_GetScheme BsUrlSchemeGet
+#define Url_LastSlash url_find_last_slash
 #include "mh2/common.h"
 #include "mh2/browser.h"
 #include "mh2/lobby_globals.h"
@@ -84,7 +89,7 @@ char *Url_LastSlash(char *start, char *end);
 
 char *Url_LastDot(char *start, char *end);
 
-char *Url_FindPath(char *pos, char *end);
+char *Url_FindPath();
 
 char *url_find_last_slash(char *start, char *end) {
     while (*--end != '/') {
@@ -144,8 +149,6 @@ char *Url_FindParentDir(char *pos, char *end) {
 }
 
 char *Url_Combine(char *base, char *url, s32 isBase);
-
-char *Url_Resolve(char *base, char *url);
 
 void Str_ToLower(char *str);
 
@@ -357,4 +360,79 @@ void TransSet(s32 *v) {
         D_0068AD30[D_0023C0A4] = (s32)v;
         D_0023C0A4++;
     }
+}
+
+extern char D_005F3638[];
+extern char D_005F3648[];
+/* Resolves url in place against base, or against the page's
+ * base URL when base is NULL or empty: made absolute, "//" collapsed,
+ * "/../" and "/./" removed (for other schemes than http, leading D_005F3648
+ * are kept). NULL for "javascript:" links and bad URLs. */
+char *BsUrlParse(char *base, char *url)
+{
+    char *pos;
+    char *end;
+
+    if (Url_SpecialScheme(url) != -1) {
+        return NULL;
+    }
+    if (base == NULL || *base == 0) {
+        base = D_005F3638;
+    }
+    if ((pos = Url_Combine(base, (char *)D_0023C08C->unk4CF5C, 1)) == NULL) {
+        return NULL;
+    }
+    url = Url_Combine(pos, url, 0);
+    if (url == NULL) {
+        return NULL;
+    }
+    end = Url_PathEnd(url);
+    /* base is the path from here on */
+    base = Url_FindPath(url, end);
+    if (base == NULL) {
+        return NULL;
+    }
+    while ((pos = Url_FindDoubleSlash(base, end)) != NULL) {
+        memmove(pos, pos + 1, strlen(pos + 1) + 1);
+        end = Url_PathEnd(base);
+    }
+    switch ((u8)Url_GetScheme(url)) {
+    case URL_HTTP:
+        while ((pos = Url_FindParentDir(base, end)) != NULL) {
+            if (pos != base) {
+                break;
+            }
+            memmove(pos, pos + 3, strlen(pos + 3) + 1);
+            end = Url_PathEnd(base);
+        }
+        while ((pos = Url_FindParentDir(base, end)) != NULL) {
+            end = Url_LastSlash(base, pos - 1);
+            if (end == NULL) {
+                return NULL;
+            }
+            memmove(end, pos + 3, strlen(pos + 3) + 1);
+            end = Url_PathEnd(base);
+        }
+        break;
+    default:
+        while ((pos = Url_FindParentDir(base, end)) != NULL) {
+            if (pos != base) {
+                end = Url_LastSlash(base, pos - 1);
+                if (end == NULL) {
+                    return NULL;
+                }
+                memmove(end, pos + 3, strlen(pos + 3) + 1);
+            } else {
+                base += strlen(D_005F3648);
+            }
+            end = Url_PathEnd(base);
+        }
+        base = Url_FindPath(url);
+        break;
+    }
+    while ((end = Url_FindCurrentDir(base, end)) != NULL) {
+        memmove(end, end + 2, strlen(end + 2) + 1);
+        end = Url_PathEnd(base);
+    }
+    return url;
 }

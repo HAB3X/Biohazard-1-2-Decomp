@@ -1,20 +1,12 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define GetPlayerCountInSet func_006E4B20
+/* netdnas: SSL-C's accessor for a digest context's method. Syphon Filter's decomp matched the same bytes under a
+   name from its own library; that name does not fit this code. */
 
-#include "syphon/types.h"
+#include "netdnas_sslc.h"
 
+/* likely: EVP_MD_CTX_digest (high; same instructions as nethttp's EVP_MD_CTX_digest, placed by address order and
+   member offset; name held: already a symbol of the game) */
 // src: SYPHON src/lib/medius/medius_41.c GetPlayerCountInSet
-int GetPlayerCountInSet(int a0) {
-    int tmp0;
-
-    tmp0 = *(int*)(char*)a0;
-    return tmp0;
+EVP_MD *func_006E4B20(EVP_MD_CTX *ctx) {
+    return ctx->digest;
 }
-
-typedef struct L2F33E0 { struct L2F33E0 *prev; struct L2F33E0 *next; } L2F33E0;
-typedef struct List2F33E0 { int count; L2F33E0 *head; } List2F33E0;
-void RemoveRefFromSet(List2F33E0 *l, int key);
-
-#define RemoveRefFromSet(a0, a1) (RemoveRefFromSet((List2F33E0 *)(a0), (a1)))
-#undef RemoveRefFromSet

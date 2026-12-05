@@ -13,6 +13,9 @@
 #define Png_Alloc _png_malloc
 #define Png_Read _png_read_chunk
 
+#define Pal_SetupRec flPS2GetPaletteInfoFromContext
+#define gClutOrder D_005EB130
+#define Pal_Upload flPS2CreatePaletteHandle
 #include "mh2/common.h"
 #include "mh2/html.h"
 #include "mh2/texture.h"
@@ -370,8 +373,6 @@ s32 plBMPSetContextFromImage(Image *img, BmpHeader *bmp) {
 
 void Bmp_ReadImage(Image *img, u8 *dst, u8 *bits, s32 depth, u16 w, u16 h, BmpHeader *bmp);
 
-u32 Bmp_CreatePalette(s32 mode, u8 *bmp);
-
 s32 Bmp_CreateTexture(u8 *bmp, s32 mode, u16 *w, u16 *h);
 
 extern u8 gClutOrder[32];
@@ -392,4 +393,44 @@ s32 func_005C7050(s8 *p) {
         }
     }
     return 0;
+}
+
+/* The palette of an 8-bit BMP as a palette handle (256 colours in the
+ * GS's CLUT order, from BGRA). */
+u32 func_005C6230(s32 mode, u8 *bmp) {
+    Image img;
+    u32 handle;
+    TexRec *t;
+    u8 *pal;
+    u8 *src;
+    s32 i;
+    u8 *p;
+
+    handle = Pal_FindFree();
+    if (handle == 0) {
+        return handle;
+    }
+    t = &gPalRecs[((handle & 0xFFFF0000) >> 16) - 1];
+    img.flags = 0;
+    img.bpp = 4;
+    IMAGE_RGBA8888(&img);
+    IMAGE_GS_ORDER_32(&img);
+    img.width = 0x100;
+    img.height = 1;
+    img.pitch = img.bpp * img.width;
+    Pal_SetupRec(&img, handle, mode);
+    t->mem = Mem_Alloc(t->size, 2);
+    pal = Mem_GetAddr(t->mem);
+    src = bmp + 0x36;
+    for (i = 0; i < 0x100; i++) {
+        p = pal + (u16)((u16)((i & 0xE0) + gClutOrder[i & 0x1F]) * 4);
+        p[2] = src[0];
+        p[1] = src[1];
+        p[0] = src[2];
+        p[3] = 0x80;
+        src += 4;
+    }
+    Pal_Upload(handle, mode);
+    flPS2ReleaseSystemMemory(t->mem);
+    return handle;
 }

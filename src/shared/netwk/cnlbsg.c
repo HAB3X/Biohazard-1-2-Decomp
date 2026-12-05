@@ -54,6 +54,35 @@ void __cnet_SendReq_EchoPacket(void) {
 }
 
 void func_005604C0();
+int memset();
+int GetRecvData8();
+int GetRecvDataOption3();
+extern u8 D_0064CB1C[], D_0064CB18[];
+extern u8 recv_work[];
+typedef struct { u8 id[8]; u8 handle[0x14]; u8 data[0xF0]; } NetCharaRecv;
+
+// src: MH2 NetLogin_ReadCharas
+s32 __cnet_Recv_UserIDandHandle(void) {
+    u8 n;
+    s32 i;
+    s32 p;
+    u8 *c;
+
+    memset(D_0064CB1C, 0, 0x430);
+    p = GetRecvData8(&n, recv_work);
+    if (n > 3) {
+        n = 3;
+    }
+    D_0064CB18[0] = n;
+    for (i = 0; i < n; i++) {
+        c = (u8 *)&CnetSys_w + i * sizeof(NetCharaRecv);
+        p = GetRecvDataOption3(c + 0x146C, 8, p);
+        p = GetRecvDataOption3(c + 0x1474, 0x10, p);
+        p = GetRecvDataOption3(c + 0x1488, 0xF0, p);
+    }
+    return 0;
+}
+
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
 void func_005590C0(void) {
     _cnet_Return_CallBack(0);

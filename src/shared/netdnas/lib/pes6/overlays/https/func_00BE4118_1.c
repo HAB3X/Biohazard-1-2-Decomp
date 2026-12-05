@@ -1,14 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BE61C0 func_00715078
-#include "pes6/https/method_dispatch.h"
+/* netdnas: the decrypting twin of AHChooseEncryptEncryptUpdate, with the same code. */
+
+#include "netdnas_bsafe.h"
 
 // src: PES6 src/overlays/https/func_00BE4118.c func_00BE4118
-s32 func_00713018(MethodPair *pair, void *out, u32 *written, u32 capacity, const void *input,
-                  u32 size, void *unused, void *options) {
-    s32 rc = pair->second->update(pair->secondContext, out, written, capacity,
-                                  input, size, options);
-    if (rc)
-        return func_00BE61C0(rc);
-    return rc;
+s32 AHChooseEncryptDecryptUpdate(AHChooseEncrypt *self, void *out, u32 *outLen, u32 maxOutLen, const void *in,
+                                 u32 inLen, void *randomAlg, void *surrender) {
+    s32 status = ((const A_PublicKeyAlga *)self->choice.methods)
+                     ->Update(self->choice.context.data, out, outLen, maxOutLen, in, inLen, surrender);
+
+    if (status) {
+        return ConvertAlgaeError(status);
+    }
+    return status;
 }

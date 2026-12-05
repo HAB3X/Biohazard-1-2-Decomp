@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BC0A88 func_006F0A40
-/* Adapted from SSLeay 0.9.1b, crypto/x509/x509_lu.c (X509_LOOKUP_free).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: frees a certificate lookup through its method. Adapted from SSLeay 0.9.1b, crypto/x509/x509_lu.c
+   (X509_LOOKUP_free). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -62,13 +60,17 @@
 
 #include "pes6/https/certificate_store.h"
 
-extern void func_00BC0A88(void *block);
+extern void func_006F0A40(void *block); /* R_free */
 
+/* likely: X509_LOOKUP_free (high; same instructions as nethttp's X509_LOOKUP_free; name held: already a symbol of
+   the game) */
 // src: PES6 src/overlays/https/func_00BDD210.c func_00BDD210
 void func_0070C920(X509_LOOKUP *ctx) {
-    if (ctx == 0)
+    if (ctx == 0) {
         return;
-    if ((ctx->method != 0) && (ctx->method->free_item != 0))
+    }
+    if ((ctx->method != 0) && (ctx->method->free_item != 0)) {
         ctx->method->free_item(ctx);
-    func_00BC0A88((char *)ctx);
+    }
+    func_006F0A40((char *)ctx);
 }

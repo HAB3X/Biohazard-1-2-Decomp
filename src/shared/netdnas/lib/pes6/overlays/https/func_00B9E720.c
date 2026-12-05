@@ -1,13 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00B9E8D0 func_006CF268
-#define func_00B9E938 func_006CF2D0
-#define func_00B9EFB0 func_006CF948
-#define func_00BB3380 func_006E3848
-#define func_00BC0A38 func_006F09F0
-#define func_00BC0A88 func_006F0A40
-/* PAL d2i_ASN1_OBJECT, adapted from SSLeay 0.9.1b, crypto/asn1/a_object.c.
- * See THIRD_PARTY.md. */
+/* netdnas: decodes a DER OBJECT IDENTIFIER into an ASN1_OBJECT, which keeps the content bytes. PAL d2i_ASN1_OBJECT,
+   adapted from SSLeay 0.9.1b, crypto/asn1/a_object.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -65,16 +58,14 @@
  * [including the GNU Public Licence.]
  */
 
-#include "pes6/https/ssleay_091b_types.h"
+#include "netdnas_sslc.h"
 
-extern int func_00B9EFB0(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
-extern void *func_00BC0A38(size_t size);
-extern void func_00BC0A88(void *data);
+extern ASN1_OBJECT *func_006CF268(void);            /* ASN1_OBJECT_new */
+extern void func_006CF2D0(ASN1_OBJECT *object);     /* ASN1_OBJECT_free */
 extern void *memcpy(void *dest, const void *source, size_t size);
-extern ASN1_OBJECT *func_00B9E8D0(void);
-extern void func_00B9E938(ASN1_OBJECT *object);
 
+/* likely: d2i_ASN1_OBJECT (high; same instructions as nethttp's d2i_ASN1_OBJECT; name held: already a symbol of the
+   game) */
 // src: PES6 src/overlays/https/func_00B9E720.c func_00B9E720
 ASN1_OBJECT *func_006CF0B8(ASN1_OBJECT **out, unsigned char **input, long length) {
     ASN1_OBJECT *ret = 0;
@@ -83,14 +74,15 @@ ASN1_OBJECT *func_006CF0B8(ASN1_OBJECT **out, unsigned char **input, long length
     int tag, tagClass, info, reason;
 
     if (!out || !*out || !((*out)->flags & 1)) {
-        ret = func_00B9E8D0();
-        if (!ret)
+        ret = func_006CF268();
+        if (!ret) {
             return 0;
+        }
     } else {
         ret = *out;
     }
     p = *input;
-    info = func_00B9EFB0(&p, &len, &tag, &tagClass, length);
+    info = func_006CF948(&p, &len, &tag, &tagClass, length);
     if ((info & 0x80) || len > length - (p - *input)) {
         reason = 101;
         goto error;
@@ -100,9 +92,10 @@ ASN1_OBJECT *func_006CF0B8(ASN1_OBJECT **out, unsigned char **input, long length
         goto error;
     }
     if (!ret->data || ret->length < len) {
-        if (ret->data)
-            func_00BC0A88(ret->data);
-        ret->data = func_00BC0A38((int)len);
+        if (ret->data) {
+            func_006F0A40(ret->data);
+        }
+        ret->data = func_006F09F0((int)len);
         ret->flags |= 8;
         if (!ret->data) {
             reason = 33;
@@ -114,14 +107,16 @@ ASN1_OBJECT *func_006CF0B8(ASN1_OBJECT **out, unsigned char **input, long length
     ret->sn = 0;
     ret->ln = 0;
     p += len;
-    if (out)
+    if (out) {
         *out = ret;
+    }
     *input = p;
     return ret;
 
 error:
-    func_00BB3380(13, 129, reason, 0, 0);
-    if (ret && (!out || *out != ret))
-        func_00B9E938(ret);
+    func_006E3848(13, 129, reason, 0, 0);
+    if (ret && (!out || *out != ret)) {
+        func_006CF2D0(ret);
+    }
     return 0;
 }

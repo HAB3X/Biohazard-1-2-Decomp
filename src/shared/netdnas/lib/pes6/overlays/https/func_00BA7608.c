@@ -1,36 +1,30 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA3E08 func_006D47A0
-#define func_00BA4178 func_006D4B10
-#define func_00BA4268 func_006D4C00
-#define func_00BA42B0 func_006D4C48
-#define func_00BA4480 func_006D4E18
-#define func_00BA4808 func_006D51A0
-#define func_00BA4A70 func_006D5408
-#define func_00BA4CC0 func_006D5658
-#define func_00BA51C8 func_006D5B60
-#define func_00BA53D0 func_006D5D68
-#define func_00BA5600 func_006D5F98
-#define func_00BA5690 func_006D6028
-#define func_00BA8C68 func_006D9600
+/* netdnas: computes a1^p1 * a2^p2 mod m with Montgomery multiplication, taking both exponents two bits at a time
+   from a table of the powers of both bases. */
+
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BA5690 func_006D6028 /* BN_MONT_CTX_free */
 
 #include "pes6/https/montgomery_state.h"
-extern BIGNUM *func_00BA4178(void);
-extern int func_00BA4268(BIGNUM *a);
-extern void func_00BA4480(BIGNUM *);
-extern void func_00BA42B0(BIGNUM *a);
-extern int func_00BA3E08(BIGNUM *rem, BIGNUM *m, BIGNUM *d, BN_CTX *ctx);
-extern int func_00BA4808(BIGNUM *a, unsigned long w);
-extern int func_00BA4CC0(BIGNUM *a, int n);
-extern int func_00BA4A70(BIGNUM *a, BIGNUM *b);
-extern BN_MONT_CTX *func_00BA5600(void);
-extern int func_00BA51C8(BIGNUM *r, BIGNUM *a, BIGNUM *b, BN_MONT_CTX *mont, BN_CTX *ctx);
-extern int func_00BA53D0(BIGNUM *r, BIGNUM *a, BN_MONT_CTX *mont, BN_CTX *ctx);
-extern int func_00BA8C68(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx);
 
+extern BIGNUM *func_006D4B10(void);                    /* BN_value_one */
+extern int func_006D4C00(BIGNUM *a);                   /* BN_num_bits */
+extern void func_006D4E18(BIGNUM *a);                  /* BN_init */
+extern void func_006D4C48(BIGNUM *a);                  /* BN_clear_free */
+extern int func_006D47A0(BIGNUM *rem, BIGNUM *m, BIGNUM *d, BN_CTX *ctx); /* BN_mod */
+extern int func_006D51A0(BIGNUM *a, unsigned long w);  /* BN_set_word */
+extern int func_006D5658(BIGNUM *a, int n);            /* BN_is_bit_set */
+extern int func_006D5408(BIGNUM *a, BIGNUM *b);        /* BN_ucmp */
+extern BN_MONT_CTX *func_006D5F98(void);               /* BN_MONT_CTX_new */
+extern int func_006D5B60(BIGNUM *r, BIGNUM *a, BIGNUM *b, BN_MONT_CTX *mont, BN_CTX *ctx); /* BN_mod_mul_montgomery */
+extern int func_006D5D68(BIGNUM *r, BIGNUM *a, BN_MONT_CTX *mont, BN_CTX *ctx);            /* BN_from_montgomery */
+extern int func_006D9600(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx);                 /* BN_MONT_CTX_set_word */
+
+/* likely: BN_mod_exp2_mont (high; same instructions as nethttp's BN_mod_exp2_mont; name held: already a symbol of
+   the game) */
 // src: PES6 src/overlays/https/func_00BA7608.c func_00BA7608
-int func_006D7FA0(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BIGNUM *m,
-                  BN_CTX *ctx, BN_MONT_CTX *in_mont) {
+int func_006D7FA0(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BIGNUM *m, BN_CTX *ctx,
+                  BN_MONT_CTX *in_mont) {
     int i;
     int j;
     int k;
@@ -58,57 +52,69 @@ int func_006D7FA0(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BI
     }
     d = &ctx->bn[ctx->tos++];
     r = &ctx->bn[ctx->tos++];
-    bits1 = func_00BA4268(p1);
-    bits2 = func_00BA4268(p2);
+    bits1 = func_006D4C00(p1);
+    bits2 = func_006D4C00(p2);
+    /* @bug: with both exponents zero the 1 goes into a temporary instead of rr, and the two temporaries are not
+       given back to ctx. */
     if ((bits1 == 0) && (bits2 == 0)) {
-        func_00BA4808(r, 1);
+        func_006D51A0(r, 1);
         return 1;
     }
     bits = (bits1 > bits2) ? (bits1) : (bits2);
-    if (in_mont != 0)
+    if (in_mont != 0) {
         mont = in_mont;
-    else {
-        if ((mont = func_00BA5600()) == 0)
+    } else {
+        if ((mont = func_006D5F98()) == 0) {
             goto err;
-        if (!func_00BA8C68(mont, m, ctx))
+        }
+        if (!func_006D9600(mont, m, ctx)) {
             goto err;
+        }
     }
-    func_00BA4480(&val[0][0]);
-    func_00BA4480(&val[1][1]);
-    func_00BA4480(&val[0][1]);
-    func_00BA4480(&val[1][0]);
+    func_006D4E18(&val[0][0]);
+    func_006D4E18(&val[1][1]);
+    func_006D4E18(&val[0][1]);
+    func_006D4E18(&val[1][0]);
     ts = 1;
-    if (func_00BA4A70(a1, m) >= 0) {
-        func_00BA3E08(&val[1][0], a1, m, ctx);
+    if (func_006D5408(a1, m) >= 0) {
+        func_006D47A0(&val[1][0], a1, m, ctx);
         aa1 = &val[1][0];
-    } else
+    } else {
         aa1 = a1;
-    if (func_00BA4A70(a2, m) >= 0) {
-        func_00BA3E08(&val[0][1], a2, m, ctx);
+    }
+    if (func_006D5408(a2, m) >= 0) {
+        func_006D47A0(&val[0][1], a2, m, ctx);
         aa2 = &val[0][1];
-    } else
+    } else {
         aa2 = a2;
-    if (!func_00BA51C8(&val[1][0], aa1, &mont->RR, mont, ctx))
+    }
+    if (!func_006D5B60(&val[1][0], aa1, &mont->RR, mont, ctx)) {
         goto err;
-    if (!func_00BA51C8(&val[0][1], aa2, &mont->RR, mont, ctx))
+    }
+    if (!func_006D5B60(&val[0][1], aa2, &mont->RR, mont, ctx)) {
         goto err;
-    if (!func_00BA51C8(&val[1][1], &val[1][0], &val[0][1], mont, ctx))
+    }
+    if (!func_006D5B60(&val[1][1], &val[1][0], &val[0][1], mont, ctx)) {
         goto err;
+    }
     window = 2;
     k = 1 << window;
     for (x = 0; x < k; x++) {
         if (x >= 2) {
-            func_00BA4480(&val[x][0]);
-            func_00BA4480(&val[x][1]);
-            if (!func_00BA51C8(&val[x][0], &val[1][0], &val[x - 1][0], mont, ctx))
+            func_006D4E18(&val[x][0]);
+            func_006D4E18(&val[x][1]);
+            if (!func_006D5B60(&val[x][0], &val[1][0], &val[x - 1][0], mont, ctx)) {
                 goto err;
-            if (!func_00BA51C8(&val[x][1], &val[1][0], &val[x - 1][1], mont, ctx))
+            }
+            if (!func_006D5B60(&val[x][1], &val[1][0], &val[x - 1][1], mont, ctx)) {
                 goto err;
+            }
         }
         for (y = 2; y < k; y++) {
-            func_00BA4480(&val[x][y]);
-            if (!func_00BA51C8(&val[x][y], &val[x][y - 1], &val[0][1], mont, ctx))
+            func_006D4E18(&val[x][y]);
+            if (!func_006D5B60(&val[x][y], &val[x][y - 1], &val[0][1], mont, ctx)) {
                 goto err;
+            }
         }
     }
 
@@ -118,58 +124,67 @@ int func_006D7FA0(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BI
     yvalue = 0;
     wstart = bits - 1;
     wend = 0;
-    if (!func_00BA51C8(r, func_00BA4178(), &mont->RR, mont, ctx))
+    if (!func_006D5B60(r, func_006D4B10(), &mont->RR, mont, ctx)) {
         goto err;
+    }
     for (;;) {
-        xvalue = func_00BA4CC0(p1, wstart);
-        yvalue = func_00BA4CC0(p2, wstart);
+        xvalue = func_006D5658(p1, wstart);
+        yvalue = func_006D5658(p2, wstart);
         if (!(xvalue || yvalue)) {
             if (!start) {
-                if (!func_00BA51C8(r, r, r, mont, ctx))
+                if (!func_006D5B60(r, r, r, mont, ctx)) {
                     goto err;
+                }
             }
             wstart--;
-            if (wstart < 0)
+            if (wstart < 0) {
                 break;
+            }
             continue;
         }
         j = wstart;
         wend = 0;
         for (i = 1; i < window; i++) {
-            if ((wstart - i) < 0)
+            if ((wstart - i) < 0) {
                 break;
+            }
             xvalue += xvalue;
-            xvalue |= func_00BA4CC0(p1, wstart - i);
+            xvalue |= func_006D5658(p1, wstart - i);
             yvalue += yvalue;
-            yvalue |= func_00BA4CC0(p2, wstart - i);
+            yvalue |= func_006D5658(p2, wstart - i);
         }
 
-        if (!start)
+        if (!start) {
             for (j = 0; j < i; j++) {
-                if (!func_00BA51C8(r, r, r, mont, ctx))
+                if (!func_006D5B60(r, r, r, mont, ctx)) {
                     goto err;
+                }
             }
+        }
 
         if (xvalue || yvalue) {
-            if (!func_00BA51C8(r, r, &val[xvalue][yvalue], mont, ctx))
+            if (!func_006D5B60(r, r, &val[xvalue][yvalue], mont, ctx)) {
                 goto err;
+            }
         }
         wstart -= i;
         start = 0;
-        if (wstart < 0)
+        if (wstart < 0) {
             break;
+        }
     }
 
-    func_00BA53D0(rr, r, mont, ctx);
+    func_006D5D68(rr, r, mont, ctx);
     ret = 1;
 err:
-    if ((in_mont == 0) && (mont != 0))
-        func_00BA5690(mont);
+    if ((in_mont == 0) && (mont != 0)) {
+        func_006D6028(mont);
+    }
 
     ctx->tos -= 2;
     for (i = 0; i < ts; i++) {
         for (j = 0; j < ts; j++) {
-            func_00BA42B0(&val[i][j]);
+            func_006D4C48(&val[i][j]);
         }
     }
 

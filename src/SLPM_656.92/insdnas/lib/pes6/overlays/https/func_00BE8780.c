@@ -1,26 +1,27 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
-/* insdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#include "pes6/https/asn_integer.h"
+/* insdnas: reads a BIT STRING from a BER element: the first byte counts the unused bits of the last one. File 2's
+   insdnas copy of netdnas's code. */
 
-typedef struct {
-    HttpsAsnBytes content;
-    u32 unusedBits;
-} HttpsAsnBits;
+#include "netdnas_bsafe.h"
 
+/* likely: BERDecodeBitString (high; the same C as netdnas's BERDecodeBitString builds these bytes; name held:
+   apply_names refuses a name the game's C already defines) */
 // src: PES6 src/overlays/https/func_00BE8780.c func_00BE8780
-s32 func_006B8240(const HttpsAsnValue *value, HttpsAsnBits *out) {
-    if (value->content.data[0] >= 8)
-        return 0x801;
-    if (value->content.data[0] != 0 && value->content.size < 2)
-        return 0x801;
-    if (value->content.size == 1) {
-        out->content.data = 0;
-        out->content.size = 0;
-        out->unusedBits = 0;
+s32 func_006B8240(const BER_ELEMENT *item, BerBitString *out) {
+    if (item->content.data[0] >= 8) {
+        return BER_ERR_INPUT_DATA;
+    }
+    if (item->content.data[0] != 0 && item->content.len < 2) {
+        return BER_ERR_INPUT_DATA;
+    }
+    if (item->content.len == 1) {
+        out->data = 0;
+        out->len = 0;
+        out->unused = 0;
     } else {
-        out->content.data = value->content.data + 1;
-        out->content.size = value->content.size - 1;
-        out->unusedBits = value->content.data[0];
+        out->data = item->content.data + 1;
+        out->len = item->content.len - 1;
+        out->unused = item->content.data[0];
     }
     return 0;
 }

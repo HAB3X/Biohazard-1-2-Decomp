@@ -21,8 +21,53 @@
 #define NULL ((void *)0)
 #endif
 
-typedef struct sslc_dh_st SslcDh;
-typedef struct sslc_rsa_st SslcRsa;
+/* a Diffie-Hellman object; only the members this overlay's C reaches */
+typedef struct sslc_dh_st {
+    unsigned char unk00[4]; /* 0x00 */
+    void *unk04;            /* 0x04: likely eitems */
+    void *unk08;            /* 0x08: likely meth */
+    void *unk0C;            /* 0x0C: likely pk_ctx */
+    int references;         /* 0x10 */
+} SslcDh;
+
+/* an RSA key object; only the members this overlay's C reaches */
+typedef struct sslc_rsa_st {
+    unsigned char unk00[4]; /* 0x00 */
+    void *unk04;            /* 0x04: likely eitems */
+    unsigned char unk08[4]; /* 0x08 */
+    void *unk0C;            /* 0x0C: likely pk_ctx */
+    int references;         /* 0x10 */
+    unsigned char unk14[4]; /* 0x14 */
+    void *unk18;            /* 0x18: likely extra_buf */
+} SslcRsa;
+
+/* one coded component of a key (R_EITEM in open-bn's reconstruction, whose member names these are) */
+typedef struct sslc_eitem_st {
+    int key1;            /* 0x00 */
+    int key2;            /* 0x04 */
+    int type;            /* 0x08 */
+    unsigned char *data; /* 0x0C */
+    int length;          /* 0x10 */
+    int flags;           /* 0x14: 1 the item is allocated, 2 it owns data */
+} SslcEitem;             /* 0x18 */
+
+/* a coding operation's context; only the members this overlay's C reaches */
+typedef struct sslc_op_ctx_st {
+    unsigned char unk00[8];     /* 0x00 */
+    s32 unk08;                  /* 0x08: the stack of BER items parsing fills starts here */
+    unsigned char unk0C[4];     /* 0x0C */
+    void *unk10;                /* 0x10: the BER items serialising writes */
+    unsigned char unk14[0xBC];  /* 0x14 */
+    s32 unkD0;                  /* 0xD0: where parsing stood before its last move */
+} SslcOpCtx;
+
+typedef struct sslc_pk_ctx_st SslcPkCtx;
+
+/* the one-shot public and private key operations */
+typedef s32 SslcPkCrypt(SslcPkCtx *ctx, u8 *to, u32 *outLen, u32 maxOutLen, const u8 *from, u32 length, void *options);
+
+/* the padding RSA callers pass for SSLv23, and the option the key operation takes for it */
+enum { SSLC_RSA_SSLV23_PADDING = 2, SSLC_PK_SSLV23_PADDING = 0x800 };
 
 /* the state SSLeay's ASN.1 decoding macros keep */
 typedef struct asn1_ctx_st {
@@ -117,7 +162,11 @@ extern void func_00709C28(STACK *st, void (*release)()); /* sk_pop_free */
 extern void func_00709C50(STACK *st);                    /* sk_free */
 
 /* ASN.1 */
-extern void func_006D0028(ASN1_STRING *a); /* ASN1_STRING_free */
+extern int func_006CF948(unsigned char **pp, long *length, int *tag, int *tagClass,
+                         long available); /* ASN1_get_object */
+extern ASN1_STRING *func_006CFFA0(void);     /* ASN1_STRING_new */
+extern ASN1_STRING *func_006CFFC0(int type); /* ASN1_STRING_type_new */
+extern void func_006D0028(ASN1_STRING *a);   /* ASN1_STRING_free */
 extern X509_NAME *func_006D08D8(void); /* X509_NAME_new */
 extern int func_006CE6F8(ASN1_STRING *a, unsigned char **pp); /* i2d_ASN1_INTEGER */
 extern void func_006CFB38(unsigned char **pp, int constructed, int length, int tag, int xclass); /* ASN1_put_object */

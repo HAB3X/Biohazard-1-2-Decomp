@@ -1,14 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BB1E68 func_006E2330
-#define func_00BB1F50 func_006E2418
-#define func_00BB1F80 func_006E2448
-#define func_00BB4858 func_006E4D20
-#define func_00BB48D0 func_006E4D98
-#define func_00BC0A38 func_006F09F0
-#define func_00BC0A88 func_006F0A40
-/* PAL ASN1_digest, adapted from SSLeay 0.9.1b, crypto/asn1/a_digest.c.
- * See THIRD_PARTY.md. */
+/* netdnas: hashes the DER encoding of an object with the given digest. PAL ASN1_digest, adapted from SSLeay 0.9.1b,
+   crypto/asn1/a_digest.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -66,37 +58,51 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BB1E68 func_006E2330 /* EVP_DigestInit */
+#define func_00BB1F80 func_006E2448 /* EVP_DigestFinal */
+#define func_00BB4858 func_006E4D20 /* EVP_MD_CTX_new */
+#define func_00BB48D0 func_006E4D98 /* EVP_MD_CTX_free */
+#define func_00BC0A38 func_006F09F0 /* R_malloc */
+#define func_00BC0A88 func_006F0A40 /* R_free */
+
 #include "pes6/https/hmac_state.h"
 
+/* likely: ASN1_digest (high; same instructions as nethttp's ASN1_digest; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00B9D9A0.c func_00B9D9A0
-int func_006CE510(int (*encode)(char *, unsigned char **), const EVP_MD *method, char *data,
-                  unsigned char *digest, unsigned int *digestLength) {
+int func_006CE510(int (*encode)(char *, unsigned char **), const EVP_MD *method, char *data, unsigned char *digest,
+                  unsigned int *digestLength) {
     RcomEvpDigest *ctx;
     unsigned char *encoded = 0, *cursor;
     int length;
     int ok = 0;
 
-    ctx = func_00BB4858();
-    if (!ctx)
+    ctx = func_006E4D20();
+    if (!ctx) {
         goto done;
+    }
     length = encode(data, 0);
     if (length > 0) {
-        encoded = func_00BC0A38(length);
-        if (!encoded)
+        encoded = func_006F09F0(length);
+        if (!encoded) {
             goto done;
+        }
     }
     cursor = encoded;
     encode(data, &cursor);
-    if (!func_00BB1E68(ctx, method))
+    if (!func_006E2330(ctx, method)) {
         goto done;
-    func_00BB1F50(ctx, encoded, length);
-    func_00BB1F80(ctx, digest, digestLength);
+    }
+    func_006E2418(ctx, encoded, length);
+    func_006E2448(ctx, digest, digestLength);
     ok = 1;
 
 done:
-    if (encoded)
-        func_00BC0A88(encoded);
-    if (ctx)
-        func_00BB48D0(ctx);
+    if (encoded) {
+        func_006F0A40(encoded);
+    }
+    if (ctx) {
+        func_006E4D98(ctx);
+    }
     return ok;
 }

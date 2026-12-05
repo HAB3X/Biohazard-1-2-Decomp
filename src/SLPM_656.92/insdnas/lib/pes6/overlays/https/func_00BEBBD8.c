@@ -1,16 +1,19 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* insdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BF4C90 func_006C4750
-#define func_00BF5C98 func_006C8D20
-#include "pes6/https/decode_context.h"
+/* insdnas: clears an ASN.1 encoding context, gives it a memory pool and attaches its output stream. File 2's insdnas
+   copy of netdnas's code. */
 
+#include "netdnas_bsafe.h"
+
+/* likely: ASN_EncodeCtxConstructor (high; the same C as netdnas's ASN_EncodeCtxConstructor builds these bytes; name
+   held: apply_names refuses a name the game's C already defines) */
 // src: PES6 src/overlays/https/func_00BEBBD8.c func_00BEBBD8
-s32 func_006BB698(DecodeContext *state, DecodeInput *input) {
+s32 func_006BB698(AsnEncodeCtx *ctx, AsnOutStream *stream) {
     s32 status;
 
-    func_00BF5C98(&state->field04, 0, 0x18);
-    status = func_00BF4C90(&state->allocations);
-    if (status == 0)
-        state->input = input;
+    T_memset(&ctx->count, 0, 0x18);
+    status = U_MemPoolCreate(&ctx->pool);
+    if (status == 0) {
+        ctx->stream = stream;
+    }
     return status;
 }

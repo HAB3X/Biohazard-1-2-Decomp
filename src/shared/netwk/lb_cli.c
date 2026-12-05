@@ -332,7 +332,6 @@ void lbc_login_users_personal_data();
 void CallBack_Result_LoginPersonalDataRegist(CNET_RES res);
 void lbc_login_error();
 void lbc_login_finish();
-s32 check_top_information_level(s32 arg0);
 void lbc_login_top_information();
 void CallBack_Result_LoginTopInformation(CNET_RES res);
 void lbc_login_finish_after();
@@ -712,3 +711,35 @@ void CallBack_Event_RoomLeaver(CNET_RES res);
 typedef struct { u8 pad0000[0x2C0C]; s8 x2C0C; u8 pad2C0D[0x24]; u8 x2C31; } CWS_CallBack_Event_LbsBinary_by06;
 
 void CallBack_Event_LbsBinary(CNET_RES res);
+
+s32 can_enter_room_for_mode(s32 arg0) {
+    switch (arg0 & 0xFF) {
+    case 0:
+        return 0;
+    case 1:
+        if (CnetWork_c18.x05 == 1) {
+            return 1;
+        }
+        break;
+    case 2:
+        if (CnetWork_c18.x05 == 1) {
+            return 1;
+        }
+        if (CnetWork_c18.x05 == 3) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (CnetWork_c18.x05 == 1) {
+            return 1;
+        }
+        if (CnetWork_c18.x05 == 3) {
+            return 1;
+        }
+        if (CnetWork_c18.x05 == 2) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}

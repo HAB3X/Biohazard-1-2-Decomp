@@ -1,11 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_001C80F0 strlen
-#define func_00B9F628 func_006CFFC0
-#define func_00BB3380 func_006E3848
-#define func_00BC0A38 func_006F09F0
-#define func_00BC0A88 func_006F0A40
-#define func_00BC1448 func_006F1400
+/* netdnas: writes a time into an ASN.1 UTCTime string, through the installed time encoder. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -63,38 +57,42 @@
  * [including the GNU Public Licence.]
  */
 
-#include "pes6/https/ssleay_091b_types.h"
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BC1448 func_006F1400
+
+#include "netdnas_sslc.h"
 #include "pes6/https/time_callbacks.h"
 
-extern ASN1_STRING *func_00B9F628(s32 type);
-extern void *func_00BC0A38(u32 size);
-extern void func_00BC0A88(void *data);
-extern u32 func_001C80F0(const char *text);
-extern void func_00BB3380(s32 library, s32 function, s32 reason, const char *file, s32 line);
+enum { UTC_TIME_TYPE = 23, UTC_BUFFER_SIZE = 17, UTC_ENCODE_LENGTH = 14 };
+extern u32 strlen(const char *text);
 
-extern enum { UTC_TIME_TYPE = 23, UTC_BUFFER_SIZE = 17, UTC_ENCODE_LENGTH = 14 };
-
+/* likely: ASN1_UTCTIME_set (high; same instructions as nethttp's ASN1_UTCTIME_set; name held: already a symbol of
+   the game) */
 // src: PES6 src/overlays/https/func_00B9EE98.c func_00B9EE98
 ASN1_STRING *func_006CF830(ASN1_STRING *value, const HttpsTime *time) {
-    if (!time)
+    if (!time) {
         return 0;
+    }
     if (!value) {
-        value = func_00B9F628(UTC_TIME_TYPE);
-        if (!value)
+        value = func_006CFFC0(UTC_TIME_TYPE);
+        if (!value) {
             return 0;
+        }
     }
     if (!value->data || (u32)value->length < UTC_BUFFER_SIZE) {
-        if (value->data)
-            func_00BC0A88(value->data);
-        value->data = func_00BC0A38(UTC_BUFFER_SIZE);
-        if (!value->data)
+        if (value->data) {
+            func_006F0A40(value->data);
+        }
+        value->data = func_006F09F0(UTC_BUFFER_SIZE);
+        if (!value->data) {
             return 0;
+        }
     }
-    if (!func_00BC1448(time, 1, value->data, UTC_ENCODE_LENGTH)) {
+    if (!func_006F1400(time, 1, value->data, UTC_ENCODE_LENGTH)) {
         value->type = UTC_TIME_TYPE;
-        value->length = func_001C80F0((const char *)value->data);
+        value->length = strlen((const char *)value->data);
         return value;
     }
-    func_00BB3380(13, 224, 123, 0, 0);
+    func_006E3848(13, 224, 123, 0, 0);
     return 0;
 }

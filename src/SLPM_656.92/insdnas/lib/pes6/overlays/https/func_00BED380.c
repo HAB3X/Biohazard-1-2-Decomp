@@ -1,30 +1,31 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
-/* insdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BF5CC0 func_006C8D48
-#define func_00BF5D40 func_006C8DC8
-#define func_00BF5DD0 func_006C8E58
-#include "pes6/https/crypto_properties.h"
+/* insdnas: records a block and its destructor in a pool, growing the pool's list ten entries at a time. File 2's
+   insdnas copy of netdnas's code. */
 
-extern void *func_00BF5D40(u32 size);
-extern void func_00BF5DD0(void *data);
+#include "netdnas_bsafe.h"
 
+extern void func_006C8E58(void *p); /* T_free, held by netdnas's copy */
+
+/* likely: B_MemoryPoolAdoptHelper (high; the same C as netdnas's B_MemoryPoolAdoptHelper builds these bytes; name
+   held: apply_names refuses a name the game's C already defines) */
 // src: PES6 src/overlays/https/func_00BED380.c func_00BED380
-s32 func_006BCE40(CryptoObject *object, void *data, u32 size, void (*destroy)(void *)) {
-    CryptoAllocation *entries;
+s32 func_006BCE40(BsafeMemoryPool *pool, void *data, u32 size, void (*destructor)(void *)) {
+    BsafePoolEntry *entries;
     u32 capacity;
 
-    if (object->allocationCapacity < object->allocationCount + 1) {
-        capacity = object->allocationCount + 10;
-        entries = func_00BF5D40(capacity * sizeof(*entries));
-        if (!entries)
-            return 0x206;
-        func_00BF5CC0(entries, object->allocations, object->allocationCount * sizeof(*entries));
-        func_00BF5DD0(object->allocations);
-        object->allocations = entries;
-        object->allocationCapacity = capacity;
+    if (pool->capacity < pool->count + 1) {
+        capacity = pool->count + 10;
+        entries = T_malloc(capacity * sizeof(*entries));
+        if (!entries) {
+            return BE_ALLOC;
+        }
+        T_memcpy(entries, pool->entries, pool->count * sizeof(*entries));
+        func_006C8E58(pool->entries);
+        pool->entries = entries;
+        pool->capacity = capacity;
     }
-    object->allocations[object->allocationCount].data = data;
-    object->allocations[object->allocationCount].size = size;
-    object->allocations[object->allocationCount++].destroy = destroy;
+    pool->entries[pool->count].data = data;
+    pool->entries[pool->count].size = size;
+    pool->entries[pool->count++].destructor = destructor;
     return 0;
 }

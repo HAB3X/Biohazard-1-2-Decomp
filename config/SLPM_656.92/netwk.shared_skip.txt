@@ -3,7 +3,10 @@
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 BsCsMain  # link: undefined reference to `D_005E19F0'
 BsInitMain  # link: undefined reference to `D_0023B5B0'
+Disp_End_PullDown  # link: undefined reference to `gHtml'
 FAskRom_Close  # link: multiple definition of `FAskRom_Close'; build/SLPM_656.92/netwk/c/src_SLPM_656.92_netwk_stubs.c.o:(.
+Html_Comment  # link: undefined reference to `gHtml'
+Html_ParseTag  # link: undefined reference to `gHtml'
 Lb_eat_to_eat  # link: undefined reference to `D_0062E65E'
 Lb_mix_init_member  # link: undefined reference to `D_0062E75C'
 Lb_shop_tag_init  # try.py: 2 of 8 instructions differ
@@ -93,6 +96,7 @@ _cnet_RecvFromLbs_NoticeMatchEntryUser  # try.py: 2 of 33 instructions differ
 _cnet_RecvFromLbs_NoticeRoomMatchEntryTypeList  # bytes: links, but differs
 _cnet_RecvFromLbs_RequestAdminMessage  # bytes: links, but differs
 backspace_all  # try.py: 1 of 18 instructions differ
+can_enter_room_for_mode  # link: undefined reference to `CnetWork_c18'
 clr_move_work  # try.py: 5 of 15 instructions differ (13 here)
 clr_set_work  # try.py: 1 of 13 instructions differ
 cnLBS_Get_ChatBinary  # bytes: links, but differs
@@ -155,21 +159,30 @@ func_00548050  # try.py: 3 of 31 instructions differ
 func_005480D0  # try.py: 1 of 3 instructions differ
 func_005480E0  # try.py: 1 of 24 instructions differ
 func_00548AE0  # try.py: 33 of 19 instructions differ (44 here)
+func_0054AEC0  # link: undefined reference to `D_008B90A5'
+func_0054B800  # try.py: 1 of 71 instructions differ
 func_0054C1B0  # try.py: 2 of 32 instructions differ
 func_0054C230  # try.py: 5 of 49 instructions differ
+func_0054C300  # try.py: 3 of 84 instructions differ
+func_0054D270  # try.py: 57 of 72 instructions differ (76 here)
 func_0054D8D0  # try.py: 1 of 27 instructions differ
 func_0054DEE0  # try.py: 1 of 28 instructions differ
 func_0054E4C0  # try.py: 1 of 29 instructions differ
+func_0054E8E0  # try.py: 7 of 60 instructions differ
 func_00550EC0  # try.py: 26 of 42 instructions differ (29 here)
 func_00550F40  # try.py: 30 of 37 instructions differ (16 here)
 func_005510F0  # try.py: 1 of 32 instructions differ
+func_00552660  # try.py: 129 of 133 instructions differ (54 here)
 func_00552A80  # try.py: 25 of 28 instructions differ (21 here)
 func_00552BA0  # try.py: 21 of 2 instructions differ (21 here)
 func_00552C40  # try.py: 8 of 2 instructions differ (8 here)
 func_00553450  # try.py: 16 of 16 instructions differ (6 here)
+func_00553470  # try.py: 109 of 131 instructions differ (103 here)
 func_00553790  # try.py: 1 of 35 instructions differ
 func_00553EA0  # try.py: 4 of 36 instructions differ
 func_005544F0  # try.py: 25 of 30 instructions differ (14 here)
+func_00554AE0  # try.py: 3 of 52 instructions differ
+func_00555BC0  # try.py: 7 of 44 instructions differ
 func_00555E50  # try.py: 4 of 17 instructions differ
 func_00557020  # try.py: 1 of 29 instructions differ
 func_00559000  # link: uses a discarded function
@@ -194,6 +207,7 @@ func_0055BE80  # link: undefined reference to `func_0055E3E0'
 func_0055C010  # link: undefined reference to `__cnet_SendReq_RuleControl'
 func_0055C180  # try.py: 1 of 34 instructions differ
 func_0055C390  # try.py: 1 of 41 instructions differ
+func_0055C440  # try.py: 3 of 74 instructions differ
 func_0055C6A0  # link: undefined reference to `func_0055C710'
 func_0055C710  # try.py: 1 of 26 instructions differ
 func_0055E250  # try.py: 1 of 26 instructions differ
@@ -218,13 +232,19 @@ func_00561350  # link: undefined reference to `func_00712920'
 func_00565C00  # try.py: 6 of 27 instructions differ (29 here)
 func_005675E0  # try.py: 2 of 67 instructions differ
 func_005676F0  # try.py: 2 of 35 instructions differ
+func_00569060  # link: undefined reference to `gBrowserSub'
 func_0056C6C0  # try.py: 7 of 47 instructions differ (46 here)
 func_0056CFD0  # try.py: 1 of 47 instructions differ
 func_0056D090  # try.py: 1 of 39 instructions differ
 func_0056E5B0  # try.py: 11 of 19 instructions differ (18 here)
+func_0056E600  # try.py: 60 of 76 instructions differ (75 here)
 func_00574A10  # try.py: 16 of 54 instructions differ (53 here)
 func_00575E30  # try.py: 9 of 31 instructions differ (27 here)
 func_00575F00  # link: uses a discarded function
+func_0057C8E0  # link: undefined reference to `gHtml'
+func_0057E370  # link: undefined reference to `gHtmlLabelInit'
+func_00583720  # link: undefined reference to `gHtml'
+func_00588490  # link: undefined reference to `gHtml'
 func_0058D720  # link: uses a discarded function
 func_00599AE0  # try.py: 55 of 48 instructions differ (57 here)
 func_005A50F0  # try.py: 6 of 19 instructions differ
@@ -300,6 +320,7 @@ func_005BF7B0  # try.py: 1 of 20 instructions differ
 func_005BF800  # try.py: 30 of 19 instructions differ (32 here)
 func_005CB7B0  # bytes: links, but differs
 func_005CC450  # bytes: links, but differs
+func_005CC640  # try.py: 67 of 45 instructions differ (68 here)
 func_005CFFB0  # try.py: 1 of 28 instructions differ
 func_005D00D0  # link: undefined reference to `func_005D0110'
 func_005D00E0  # link: undefined reference to `func_005D0110'
@@ -308,6 +329,7 @@ func_005D07A0  # try.py: 1 of 31 instructions differ
 func_005D0870  # try.py: 3 of 25 instructions differ
 func_005D0F80  # link: undefined reference to `func_005D10B0'
 func_005D10B0  # try.py: 1 of 19 instructions differ
+func_005D1190  # try.py: 1 of 51 instructions differ
 func_005D1600  # try.py: 57 of 57 instructions differ (25 here)
 func_005D2F00  # try.py: 1 of 33 instructions differ
 func_005D2F90  # try.py: 1 of 30 instructions differ
@@ -315,6 +337,7 @@ func_005D3010  # try.py: 1 of 46 instructions differ
 func_005D30D0  # try.py: 1 of 37 instructions differ
 func_005D33E0  # try.py: 1 of 28 instructions differ
 func_005D3450  # try.py: 1 of 29 instructions differ
+func_005D5DF0  # try.py: 50 of 50 instructions differ (39 here)
 input_bit200_check_act_v2  # link: undefined reference to `func_0058D4F0'
 kbd_reibun_input_sub  # try.py: 1 of 15 instructions differ
 menu_build_entry_0xda_ret  # try.py: 1 of 19 instructions differ

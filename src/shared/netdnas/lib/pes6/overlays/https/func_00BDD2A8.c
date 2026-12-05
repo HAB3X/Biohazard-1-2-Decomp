@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-/* Adapted from SSLeay 0.9.1b, crypto/x509/x509_lu.c (X509_LOOKUP_ctrl).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: sends a control command to a certificate lookup's method. Adapted from SSLeay 0.9.1b,
+   crypto/x509/x509_lu.c (X509_LOOKUP_ctrl). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -61,12 +60,16 @@
 
 #include "pes6/https/certificate_store.h"
 
+/* likely: X509_LOOKUP_ctrl (high; same instructions as nethttp's X509_LOOKUP_ctrl; name held: already a symbol of
+   the game) */
 // src: PES6 src/overlays/https/func_00BDD2A8.c func_00BDD2A8
 int func_0070C9B8(X509_LOOKUP *ctx, int cmd, char *argc, long argl, char **ret) {
-    if (ctx->method == 0)
+    if (ctx->method == 0) {
         return -1;
-    if (ctx->method->ctrl != 0)
+    }
+    if (ctx->method->ctrl != 0) {
         return ctx->method->ctrl(ctx, cmd, argc, argl, ret);
-    else
+    } else {
         return 1;
+    }
 }

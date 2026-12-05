@@ -1,13 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00B9EFB0 func_006CF948
-#define func_00B9F628 func_006CFFC0
-#define func_00B9F690 func_006D0028
-#define func_00BB3380 func_006E3848
-#define func_00BC0A38 func_006F09F0
-#define func_00BC0A88 func_006F0A40
-/* PAL d2i_ASN1_INTEGER, adapted from SSLeay 0.9.1b, crypto/asn1/a_int.c.
- * See THIRD_PARTY.md. */
+/* netdnas: decodes a DER INTEGER into an ASN1_STRING, turning a negative value into its magnitude with the negative
+   type (0x102). PAL d2i_ASN1_INTEGER, adapted from SSLeay 0.9.1b, crypto/asn1/a_int.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -65,16 +58,12 @@
  * [including the GNU Public Licence.]
  */
 
-#include "pes6/https/ssleay_091b_types.h"
+#include "netdnas_sslc.h"
 
-extern int func_00B9EFB0(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
-extern void *func_00BC0A38(size_t size);
-extern void func_00BC0A88(void *block);
 extern void *memcpy(void *dest, const void *source, size_t size);
-extern void func_00B9F690(ASN1_STRING *string);
-extern ASN1_STRING *func_00B9F628(int type);
 
+/* likely: d2i_ASN1_INTEGER (high; same instructions as nethttp's d2i_ASN1_INTEGER; name held: already a symbol of
+   the game) */
 // src: PES6 src/overlays/https/func_00B9DD38.c func_00B9DD38
 ASN1_STRING *func_006CE8A8(ASN1_STRING **out, unsigned char **input, long length) {
     ASN1_STRING *ret = 0;
@@ -84,15 +73,16 @@ ASN1_STRING *func_006CE8A8(ASN1_STRING **out, unsigned char **input, long length
     int status = 0;
 
     if (!out || !*out) {
-        ret = func_00B9F628(2);
-        if (!ret)
+        ret = func_006CFFC0(2);
+        if (!ret) {
             return 0;
+        }
         ret->type = 2;
     } else {
         ret = *out;
     }
     p = *input;
-    info = func_00B9EFB0(&p, &len, &tag, &tagClass, length);
+    info = func_006CF948(&p, &len, &tag, &tagClass, length);
     if ((info & 0x80) || len > length - (p - *input)) {
         status = 101;
         goto error;
@@ -101,7 +91,7 @@ ASN1_STRING *func_006CE8A8(ASN1_STRING **out, unsigned char **input, long length
         status = 113;
         goto error;
     }
-    data = func_00BC0A38((int)len + 1);
+    data = func_006F09F0((int)len + 1);
     if (!data) {
         status = 33;
         goto error;
@@ -113,8 +103,11 @@ ASN1_STRING *func_006CE8A8(ASN1_STRING **out, unsigned char **input, long length
             ++p;
             --len;
         }
-        for (status = (int)len; status > 0; --status)
+        /* @bug: each byte is negated on its own, with no carry between them, so a negative value longer than one byte
+           comes out wrong (SSLeay 0.9.1b does the same). */
+        for (status = (int)len; status > 0; --status) {
             *dest++ = (~*p++) + 1;
+        }
     } else {
         ret->type = 2;
         if (*p == 0 && len != 1) {
@@ -124,18 +117,21 @@ ASN1_STRING *func_006CE8A8(ASN1_STRING **out, unsigned char **input, long length
         memcpy(data, p, (int)len);
         p += len;
     }
-    if (ret->data)
-        func_00BC0A88(ret->data);
+    if (ret->data) {
+        func_006F0A40(ret->data);
+    }
     ret->data = data;
     ret->length = (int)len;
-    if (out)
+    if (out) {
         *out = ret;
+    }
     *input = p;
     return ret;
 
 error:
-    func_00BB3380(13, 128, status, 0, 0);
-    if (ret && (!out || *out != ret))
-        func_00B9F690(ret);
+    func_006E3848(13, 128, status, 0, 0);
+    if (ret && (!out || *out != ret)) {
+        func_006D0028(ret);
+    }
     return 0;
 }

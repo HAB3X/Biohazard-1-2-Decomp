@@ -9,6 +9,13 @@
 #define NetLogin_Done __cnet_Login_Return
 #define gLobbyNet CnetSys_w
 
+#define LobbyReply_LoginInfo func_00556AB0
+#define gLobbyRecvData recv_work
+#define LobbyMsg_GetU8 GetRecvData8
+#define LobbyMsg_GetString GetRecvDataString
+#define Lobby_RouteMessage _cnet_Return_CallBack
+#define LobbySrvReq_LoginNotice func_005566E0
+#define LobbyMsg_GetU16 GetRecvData16
 #include "mh2/common.h"
 #include "mh2/lobby_net.h"
 #include "mh2/lobby_globals.h"
@@ -20,7 +27,6 @@ extern char gServerIdMin[];
 extern char gServerIdMax[];
 
 void LobbyReply_Ping(void);
-
 
 /* the notification 6131: the account's characters (task 0's onDone: kind 0, 1) */
 // src: MH2 0x007072D0
@@ -56,7 +62,6 @@ void LobbyNotify_UserCardPart(void);
 
 s32 LobbyPkt_HunterCardPart(void *src, u16 n, u16 offset);
 
-
 /* The notification 6104: ends the login task (NetLogin_Done) while it runs. */
 // src: MH2 0x00707730
 void LobbyNotify_LoginDone(void) {
@@ -64,8 +69,6 @@ void LobbyNotify_LoginDone(void) {
         NetLogin_Done();
     }
 }
-
-void LobbySrvReq_LoginNotice(void);
 
 void LobbyNet_GetLoginNotice(NetLoginNotice *dst);
 
@@ -82,9 +85,6 @@ s32 LobbyReq_LoginInfo(void (*onReply)(NetMsg, NetMsg *));
 s32 LobbyNet_GetLoginInfo(NetLoginInfo *dst);
 
 s32 LobbyPkt_LoginInfo(void);
-
-void LobbyReply_LoginInfo(void);
-
 
 /* Ends the login task: onDone gets NET_PROGRESS_LOGIN_DONE. */
 // src: MH2 0x00707C30
@@ -156,3 +156,88 @@ s32 LobbyNet_GetLoginWebPage(NetLoginWebPage *dst);
 void LobbyNotify_ServerIdRange(void);
 
 void LobbySrvReq_MemoryCheck(void);
+
+extern s8 D_0064C69C[];
+extern u32 D_0064C690[];
+extern u8 D_0068B534[], D_0068B535[];
+extern s32 D_0064C6A0[], D_0064C6A4[];
+extern u8 *D_0064C6A8[];
+extern u8 D_0064D058[];
+extern u8 D_006856D8[];
+/* The reply to 614C: in parts, as 6105; once whole, u8, string into
+ * gLobbyNet.loginInfo. */
+void LobbyReply_LoginInfo(void)
+{
+    NetLoginInfo *info;
+    u16 n;
+    s32 len;
+    u8 *cur;
+
+    if (D_0064C69C[0] == 0) {
+        if (D_0064C690[0] >= 2) {
+            n = 0x600;
+        } else {
+            n = D_0068B534[0] << 8;
+            n += D_0068B535[0];
+            n -= D_0064C6A0[0];
+        }
+        if ((u32)(D_0064C6A4[0] - D_0064C6A0[0]) <= n) {
+            n = D_0064C6A4[0] - D_0064C6A0[0] - 1;
+        }
+        len = n;
+        memcpy(D_0064C6A8[0] + D_0064C6A0[0], gLobbyRecvData, len);
+        D_0064C6A0[0] += len;
+        if (D_0064C690[0] != 1) {
+            return;
+        }
+        info = (void *)D_0064D058;
+        cur = LobbyMsg_GetU8(&info->unk0, D_006856D8);
+        LobbyMsg_GetString(info->text, cur);
+    }
+    Lobby_RouteMessage(NET_ROUTE_NONE);
+}
+
+extern u8 D_0064E05C[];
+/*
+ * The server's request 6105 at login: a text sent in parts of up to
+ * LOBBY_RECV_MAX bytes (gLobbyNet.recvResult is 2 or more while more
+ * follow, 1 for the last), gathered in gLobbyNet.rxBuf. Once whole: u8,
+ * u16, string, string into gLobbyNet.loginNotice, the second string over
+ * the first; then onDone gets NET_PROGRESS_NOTICE. The part's size is
+ * built in n over three statements: written as one expression, the
+ * compiler computes it with other registers than the game's code.
+ */
+void LobbySrvReq_LoginNotice(void)
+{
+    NetLoginNotice *notice;
+    u16 n;
+    s32 len;
+    u8 *cur;
+    NetMsg msg;
+
+    if (gLobbyNet.task[NET_TASK_LOGIN].active != 0) {
+        if (D_0064C690[0] >= 2) {
+            n = 0x600;
+        } else {
+            n = D_0068B534[0] << 8;
+            n += D_0068B535[0];
+            n -= D_0064C6A0[0];
+        }
+        if ((u32)(D_0064C6A4[0] - D_0064C6A0[0]) <= n) {
+            n = D_0064C6A4[0] - D_0064C6A0[0] - 1;
+        }
+        len = n;
+        memcpy(D_0064C6A8[0] + D_0064C6A0[0], gLobbyRecvData, len);
+        D_0064C6A0[0] += len;
+        if (D_0064C690[0] == 1) {
+            notice = (void *)D_0064E05C;
+            cur = LobbyMsg_GetU8(&notice->unk0, D_006856D8);
+            cur = LobbyMsg_GetU16(&notice->unk2, cur);
+            cur = LobbyMsg_GetString(notice->text, cur);
+            LobbyMsg_GetString(notice->text, cur);
+            msg.kind = 0;
+            msg.flag = NET_PROGRESS_NOTICE;
+            gLobbyNet.task[NET_TASK_LOGIN].onDone(msg, &msg);
+        }
+    }
+}

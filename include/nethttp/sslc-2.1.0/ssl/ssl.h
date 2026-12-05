@@ -371,10 +371,10 @@ typedef struct ssl_ctx_st
     /* what we put in client requests */
     STACK *client_CA;
 
-    int rcom_limit; /* SSL_CTRL_RCOM_SEL_FIRST, 102400 when 0 */
-    int max_cert_list;
+    int unkE4;
+    long rcom_limit;    /* SSL_CTRL_RCOM_SEL_FIRST, 102400 when 0 */
+    long max_cert_list;
 
-    int unkE4[3];
     CRYPTO_EX_DATA ex_data;
 
     EVP_MD *rsa_md5;/* For SSLv2, 'ssl2-md5' */
@@ -575,9 +575,9 @@ typedef struct ssl_st
     /* SSL-C: the SSL is 0x130 bytes here. */
     int wbuf_size;
     int rbuf_size;
-    int rcom_limit; /* as in SSL_CTX */
-    int max_cert_list;
-    int unk120[2];
+    long rcom_limit;    /* as in SSL_CTX */
+    long max_cert_list;
+
     EVP_MD_CTX *md_ctx;
     } SSL;
 

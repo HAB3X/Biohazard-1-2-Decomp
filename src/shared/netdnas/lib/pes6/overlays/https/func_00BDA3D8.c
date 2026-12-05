@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BDA210 func_00709E28
-/* Adapted from OpenSSL_0_9_2b, ssl/t1_enc.c (tls1_PRF). See THIRD_PARTY.md. */
+/* netdnas: the TLS 1.0 pseudo-random function: P_MD5 over the first half of the secret XOR P_SHA1 over the second
+   (the halves share a byte when the length is odd). Adapted from OpenSSL_0_9_2b, ssl/t1_enc.c (tls1_PRF). See
+   THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -59,23 +59,26 @@
  * [including the GNU Public Licence.]
  */
 
-#include "pes6/rcom_certificate.h"
+#include "netdnas_sslc.h"
 
-extern s32 func_00BDA210(const EVP_MD *digest, const u8 *secret, s32 secretLength,
-                         const u8 *seed, s32 seedLength, u8 *out, s32 outputLength);
+extern s32 func_00709E28(const EVP_MD *digest, const u8 *secret, s32 secretLength, const u8 *seed, s32 seedLength,
+                         u8 *out, s32 outputLength); /* tls1_P_hash */
 
+/* likely: tls1_PRF (high; same instructions as nethttp's tls1_PRF; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BDA3D8.c func_00BDA3D8
-s32 func_00709FF0(const EVP_MD *md5, const EVP_MD *sha1, const u8 *seed, s32 seedLength,
-                  const u8 *secret, s32 secretLength, u8 *output, u8 *tmp, s32 outputLength) {
+s32 func_00709FF0(const EVP_MD *md5, const EVP_MD *sha1, const u8 *seed, s32 seedLength, const u8 *secret,
+                  s32 secretLength, u8 *output, u8 *tmp, s32 outputLength) {
     s32 half = secretLength / 2;
     const u8 *second = secret + half;
     s32 i;
 
     half += secretLength & 1;
-    if (!func_00BDA210(md5, secret, half, seed, seedLength, output, outputLength) ||
-        !func_00BDA210(sha1, second, half, seed, seedLength, tmp, outputLength))
+    if (!func_00709E28(md5, secret, half, seed, seedLength, output, outputLength) ||
+        !func_00709E28(sha1, second, half, seed, seedLength, tmp, outputLength)) {
         return 0;
-    for (i = 0; i < outputLength; ++i)
+    }
+    for (i = 0; i < outputLength; ++i) {
         output[i] ^= tmp[i];
+    }
     return 1;
 }

@@ -1,27 +1,25 @@
 // cc: ee-gcc2.9-991111 -O2
-/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BB18D0 func_006E1D98
-#define func_00BB1A28 func_006E1EF0
-#define func_00BBFC30 func_006EFBE8
-#define func_00BBFFF8 func_006EFFB0
-#include "pes6/https/property_context.h"
+/* netdnas: duplicates a Diffie-Hellman object's parameters, leaving out items 3 and 4. */
 
-extern HttpsPropertyContext *func_00BB18D0(void *method);
-extern HttpsPropertyList *func_00BBFC30(HttpsPropertyList *dst, HttpsPropertyList *src, u32 group);
-extern s32 func_00BBFFF8(HttpsPropertyList *list, u32 group, s32 key, s32 type);
-extern void func_00BB1A28(HttpsPropertyContext *context);
+#include "netdnas_sslc.h"
 
+extern SslcDh *func_006E1D98(void *method);                           /* DH_new_meth */
+extern void *func_006EFBE8(void *to, void *from, u32 group);          /* R_EITEMS_dup */
+extern s32 func_006EFFB0(void *eitems, u32 group, s32 key, s32 type); /* R_EITEMS_delete */
+
+/* likely: DH_params_dup (high; same instructions as nethttp's DH_params_dup; name held: already a symbol of the
+   game) */
 // src: PES6 src/overlays/https/func_00BB1DB8.c func_00BB1DB8
-HttpsPropertyContext *func_006E2280(HttpsPropertyContext *source) {
-    HttpsPropertyContext *copy = func_00BB18D0(source->method);
+SslcDh *func_006E2280(SslcDh *source) {
+    SslcDh *copy = func_006E1D98(source->unk08);
 
     if (copy) {
-        if (func_00BBFC30(copy->properties, source->properties, 0x12)) {
-            func_00BBFFF8(copy->properties, 0x12, 3, 0);
-            func_00BBFFF8(copy->properties, 0x12, 4, 0);
+        if (func_006EFBE8(copy->unk04, source->unk04, 0x12)) {
+            func_006EFFB0(copy->unk04, 0x12, 3, 0);
+            func_006EFFB0(copy->unk04, 0x12, 4, 0);
             return copy;
         }
-        func_00BB1A28(copy);
+        func_006E1EF0(copy);
     }
     return 0;
 }

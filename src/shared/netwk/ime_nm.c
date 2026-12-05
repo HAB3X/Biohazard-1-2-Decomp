@@ -4,6 +4,7 @@
    Everything else of MH1's file is
    a declaration here. */
 
+#define srch_pword func_005A0960
 #include "mh1/types.h"
 
 typedef long long s64;
@@ -275,7 +276,6 @@ void free_bsmemlist();
 BS *alloc_bsmem();
 int bs_check();
 int ch_check();
-void fl_check();
 int is_num();
 int is_alpha();
 int is_alphanum();
@@ -300,7 +300,6 @@ KH *alloc_khmem();
 KL *alloc_klmem();
 void free_klmemlist();
 BS *make_bsmem();
-BS *ins_bsmem();
 void hchar_addbsmem();
 int dic_get1num();
 int dic_getallnum();
@@ -343,7 +342,6 @@ int is_jis();
 int shiftlen();
 int sstrtom();
 void *alloc_mem();
-void free_mem();
 int bs_point();
 void bs_ctd();
 int calc_point();
@@ -361,7 +359,6 @@ u8 *getrda2();
 int add_kana_buf();
 int bytesin_kana_buf();
 int count_byte_kana_buf();
-int api_funcent();
 int get_kouhostr();
 int syn_2to3();
 void wd_learn();
@@ -380,10 +377,8 @@ extern s16 pwordmap[96];
 extern u8 pword[1532];
 extern u8 pluswd[243];
 int bs_prefer();
-void bs_prefix();
 void unify_bsmem();
 void first_kouho();
-int concat_bslen();
 NODE **srch_node();
 NODE *alloc_node();
 void free_node();
@@ -469,10 +464,6 @@ int Load_overlay(int arg0, int arg1);
 
 int disp_select(void);
 
-int current_makedisp();
-
-int first_makedisp();
-
 void unify_khmem(int pos, int flag);
 
 u8 *select_tostr(void);
@@ -515,8 +506,6 @@ void apiask_37_FirstHenkanToKata(int a, int b);
 
 void apiask_38_FirstHenkanToHira(int a, int b);
 
-int kwin_length();
-
 int nwin_length();
 
 void init_roman(void);
@@ -533,19 +522,9 @@ int FAskRom_Open(void);
 
 int FAskRom_Close(void);
 
-int FAskRom_Read();
-
-int FAskRom_Write();
-
-int FAskRom_Seek();
-
-u16 to_zenkaku();
-
 u16 to_zenkaku_spec(int c);
 
 int ext_jis(int c, u16 hi);
-
-int to_hankaku();
 
 int can_daku(int c);
 
@@ -573,8 +552,6 @@ int set_synref(u8 *ent, SYN *out, int n, int *maxv);
 
 int exist_synref(SYN *p, SYN *e);
 
-u8 *next_wd();
-
 int dic_getsyn(u8 *key, int len, SYNR *r);
 
 int main_getsyn(u8 *key, int len0, SRCH *r);
@@ -582,8 +559,6 @@ int main_getsyn(u8 *key, int len0, SRCH *r);
 int dic_get1wd(s64 id, int a, int b, u8 *out);
 
 void get1wd(u8 *ent, int a, int b, int *best, int out, int tag);
-
-void set_wds();
 
 int dic_getallwd(s64 id, int a, int b, int buf, int *out);
 
@@ -615,35 +590,19 @@ int dic_newlearn(WD *w, u64 *list, int n);
 
 int isnum(u8 *p);
 
-int dic_freeentid();
-
 int dic_getgaku(void);
 
 int dic_get1num(u8 *s, int len, u8 *out);
 
-u8 *set_num();
-
 int dic_getallnum(u8 *s, int len, u8 *out, int *cnt);
 
 int ask_strncmp(u8 *a, u8 *b, int n);
-
-int d_open();
-
-int d_read();
-
-int d_write();
-
-int d_close();
-
-int d_seek();
 
 void set_dicname(u8 *name);
 
 int open_dic(void);
 
 int close_dic(void);
-
-int seek_dic();
 
 void init_page(void);
 
@@ -711,8 +670,6 @@ void free_node(NODE *n);
 
 u8 *alloc_record(int len);
 
-NODE **srch_node();
-
 void page_gc(void);
 
 int tmpoffset(u8 *p);
@@ -734,7 +691,6 @@ void upd_record(u8 *r, int add, WD *w, int rt);
 int tmp_touroku(u8 *key, WD *w, int rt);
 
 int tmp_snssyn(u8 *key, int len0, SRCH *r);
-
 
 // src: MH1 0x00243E80
 int tmp_getsyn(u8 *key, int len, SRCH *r) {
@@ -793,17 +749,11 @@ void free_hchar_one(HCHAR *h, int keep);
 
 void henkan(int start, int end, int mode, int pref);
 
-int concat_bslen(int pos, int end);
-
 int muhenkan(int pos, int end);
-
-void fl_check(int pos, int end);
 
 int ch_check(int pos, int end);
 
 CH *make_chmem(int pos, SYNR *r);
-
-void hchar_addchmem();
 
 void add_dummy_chmem(int pos, int len, int kind);
 
@@ -811,13 +761,9 @@ int bs_check(int pos, int end);
 
 BS *make_bsmem(int pos, int end, CH *ch);
 
-BS *ins_bsmem(BS *list, BS *n);
-
 void hchar_addbsmem(int pos, BS *list);
 
 void unify_bsmem(int pos, int len);
-
-int bunsetu_len();
 
 void save_fst_bslen(int pos);
 
@@ -841,21 +787,15 @@ void free_kouholists(KL *l);
 
 KH *null_kouho(int len);
 
-KH *create_kouho();
-
 int kstrncpy(u8 *dst, u8 *src, int n);
 
 KH *raw_kouho(int pos, int len, int mode);
-
-void khmem_raw();
 
 void kh_mergesort(int pos, KL *list);
 
 int kh_merge_getone(KL *list);
 
 void kh_append_init(int pos, KH *k);
-
-void kh_append();
 
 int exist_kouho(u8 *s, int n);
 
@@ -871,8 +811,6 @@ int kh_length(KH *k);
 
 KH *take_kouho(KH *k, int n);
 
-void disp_kouho();
-
 void kouho_set_num(int n, u8 *out);
 
 int kouho_makedisp(int pos, int len, KH *k, u16 *buf);
@@ -885,13 +823,9 @@ int next_gun(int disp, int wrap);
 
 int back_gun(int disp, int wrap);
 
-int is_jis();
-
 int is_kanji(int c);
 
 int is_shift(int c);
-
-int setmean();
 
 void change_kind(u16 *p, int n, int kind);
 
@@ -900,8 +834,6 @@ int shiftlen(int x);
 int sstrtom(u16 *out, u8 *s, int kind);
 
 int to_ucode(int x);
-
-int is_kata();
 
 int is_jisknj(int c);
 
@@ -952,14 +884,6 @@ void bs_ctd(BS *b, int pos, int end);
 int ignore_syn(BS *b);
 
 int setu_point(BS *b, BS *n);
-
-int ktu_match();
-
-int syn_match();
-
-int josi_match();
-
-int setu_match();
 
 u16 kh_priority(BS *b, int v);
 
@@ -1022,3 +946,81 @@ int api_nextbunsetu(int *a);
 int api_khhenkan(int *a);
 
 int api_none(void);
+
+static BS *func_005A0770(BS *list, BS *n)
+{
+    BS *cur;
+    BS *prev;
+    int len;
+
+    len = n->len;
+    if (list == 0 || list->len < len) {
+        n->next = list;
+        return n;
+    }
+    cur = list->next;
+    prev = list;
+    while (cur != 0) {
+        if (cur->len < len) {
+            break;
+        }
+        prev = cur;
+        cur = cur->next;
+    }
+    prev->next = n;
+    n->next = cur;
+    return list;
+}
+
+int func_0059FBE0(int pos, int end)
+{
+    int n;
+    HCHAR *h;
+    int c;
+
+    c = 0;
+    h = &hchar[pos];
+    n = 0;
+    while (pos < end) {
+        c = h->x15;
+        if (c == 0) {
+            return -1;
+        }
+        if (h->bs != 0 && h->bs != (BS *)-1 && h->bs->x02 != 0x28) {
+            break;
+        }
+        n += c;
+        pos += c;
+        h += c;
+    }
+    if (n == 0 || pos >= end) {
+        return n;
+    }
+    return n + c;
+}
+
+void func_0059FD00(int pos, int end)
+{
+    void *found;
+    int hit;
+    HCHAR *h;
+    int n;
+    u8 *p;
+
+    n = end - pos;
+    h = &hchar[pos];
+    p = kana_ustr + pos;
+    while (n > 0) {
+        if (h->x00 == -1) {
+            found = srch_pword(p, n, &hit);
+            if (found == (void *)-1) {
+                return;
+            }
+            h->x18 = hit;
+            h->x00 = (int)found;
+        }
+        p++;
+        n--;
+        h++;
+    }
+}

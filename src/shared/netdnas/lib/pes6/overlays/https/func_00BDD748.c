@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BB6378 func_006E6368
-/* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_OBJECT_retrive_by_subject).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: finds a store object by subject name, through a stack certificate that holds only the name. Adapted from
+   SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_OBJECT_retrive_by_subject). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -62,18 +60,21 @@
 
 #include "pes6/https/certificate_store.h"
 
-extern char *func_00BB6378(LHASH *table, char *key);
+extern char *func_006E6368(LHASH *table, char *key); /* lh_retrieve */
 
+/* likely: X509_OBJECT_retrieve_by_subject (high; same instructions as nethttp's X509_OBJECT_retrieve_by_subject;
+   name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BDD748.c func_00BDD748
 X509_OBJECT *func_0070CE58(LHASH *table, int type, X509_NAME *name) {
     X509_OBJECT key;
     X509 certificate;
     X509_CINF info;
     key.type = type;
+    /* @bug: only a certificate lookup fills in the key's object; for another type its pointer is left unset. */
     if (type == X509_LU_X509) {
         key.data.x509 = &certificate;
         certificate.cert_info = &info;
         info.subject = name;
     }
-    return (X509_OBJECT *)func_00BB6378(table, (char *)&key);
+    return (X509_OBJECT *)func_006E6368(table, (char *)&key);
 }

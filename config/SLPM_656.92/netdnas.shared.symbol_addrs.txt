@@ -49,7 +49,7 @@ D_00732FA8 = 0x0071EEE8;
 // Function starts and ends the DNAS overlay's C needs (other decomps' matches; tools/porter2/dnas_symbols.py)
 func_0070CE98 = 0x006FC5D0; // type:func
 func_006EA090 = 0x006D97C8; // type:func
-func_00715078 = 0x007047B0; // type:func
+ConvertAlgaeError = 0x007047B0; // type:func
 func_007108E0 = 0x00700018; // type:func
 func_006F66E8 = 0x006E5E20; // type:func
 func_00708A70 = 0x006F81A8; // type:func

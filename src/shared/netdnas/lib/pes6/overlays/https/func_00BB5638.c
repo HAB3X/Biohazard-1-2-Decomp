@@ -1,10 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_001C48E8 memset
-#define func_00BB3380 func_006E3848
-#define func_00BB4858 func_006E4D20
-#define func_00BB48D0 func_006E4D98
-#define func_00BC0A38 func_006F09F0
+/* netdnas: allocates an HMAC context with its three digest contexts. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -62,24 +57,34 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_001C48E8 memset
+#define func_00BB3380 func_006E3848 /* ERR_put_error */
+#define func_00BB4858 func_006E4D20 /* EVP_MD_CTX_new */
+#define func_00BB48D0 func_006E4D98 /* EVP_MD_CTX_free */
+#define func_00BC0A38 func_006F09F0 /* R_malloc */
+
 #include "pes6/https/hmac_state.h"
 
+/* likely: HMAC_new (high; same instructions as nethttp's HMAC_new; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BB5638.c func_00BB5638
 HmacContext *func_006E5628(void) {
-    HmacContext *ctx = func_00BC0A38(sizeof(*ctx));
+    HmacContext *ctx = func_006F09F0(sizeof(*ctx));
     if (ctx) {
-        func_001C48E8(ctx, 0, sizeof(*ctx));
-        if ((ctx->working = func_00BB4858()) &&
-            (ctx->inner = func_00BB4858()) &&
-            (ctx->outer = func_00BB4858()))
+        memset(ctx, 0, sizeof(*ctx));
+        if ((ctx->working = func_006E4D20()) && (ctx->inner = func_006E4D20()) && (ctx->outer = func_006E4D20())) {
             return ctx;
-        if (ctx->working)
-            func_00BB48D0(ctx->working);
-        if (ctx->inner)
-            func_00BB48D0(ctx->inner);
-        if (ctx->outer)
-            func_00BB48D0(ctx->outer);
-        func_00BB3380(24, 100, 33, 0, 0);
+        }
+        if (ctx->working) {
+            func_006E4D98(ctx->working);
+        }
+        if (ctx->inner) {
+            func_006E4D98(ctx->inner);
+        }
+        if (ctx->outer) {
+            func_006E4D98(ctx->outer);
+        }
+        func_006E3848(24, 100, 33, 0, 0);
     }
     return 0;
 }

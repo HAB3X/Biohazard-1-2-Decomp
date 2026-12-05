@@ -4,7 +4,7 @@ A matching decompilation of **Biohazard Outbreak** and **Biohazard Outbreak File
 source rebuilds both Japanese executables byte for byte, from one shared source tree.
 
 * Games: Biohazard Outbreak (SLPM-65428), Biohazard Outbreak File 2 (SLPM-65692)
-* Progress: File 1 64.1%, File 2 51.3% of functions ([PROGRESS.md](PROGRESS.md))
+* Progress: File 1 64.8%, File 2 51.8% of functions ([PROGRESS.md](PROGRESS.md))
 * PC port: [Biohazard Outbreak PC](https://github.com/HAB3X/Biohazard-Outbreak-PC) (macOS, Windows, Linux)
 * License: CC0 1.0 ([LICENSE](LICENSE)); see [Credits and licences](#credits-and-licences)
 
@@ -17,8 +17,8 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 <!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,493 | 9,286 (64.1%) | 5,207 |
-| File 2 | 15,466 | 7,930 (51.3%) | 7,536 |
+| File 1 | 14,493 | 9,393 (64.8%) | 5,100 |
+| File 2 | 15,466 | 8,009 (51.8%) | 7,457 |
 
 ### By part of the program
 
@@ -26,8 +26,8 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 |---|---|---|---|---|---|
 | main | engine, sound, video, system libraries | 4,408 / 5,358 (82.3%) | 950 | 3,945 / 5,461 (72.2%) | 1,516 |
 | game | gameplay: enemies, items, scenarios | 1,239 / 4,414 (28.1%) | 3,175 | 901 / 5,098 (17.7%) | 4,197 |
-| netwk | online lobby and networking | 1,738 / 2,381 (73.0%) | 643 | 1,258 / 2,391 (52.6%) | 1,133 |
-| nethttp | HTTPS library | 1,360 / 1,551 (87.7%) | 191 | 1,360 / 1,551 (87.7%) | 191 |
+| netwk | online lobby and networking | 1,794 / 2,381 (75.3%) | 587 | 1,286 / 2,391 (53.8%) | 1,105 |
+| nethttp | HTTPS library | 1,411 / 1,551 (91.0%) | 140 | 1,411 / 1,551 (91.0%) | 140 |
 | single | offline mode | 264 / 329 (80.2%) | 65 | 233 / 347 (67.1%) | 114 |
 | submain | helper code | 128 / 190 (67.4%) | 62 | 106 / 191 (55.5%) | 85 |
 | demo | title and demo screens | 101 / 172 (58.7%) | 71 | 88 / 312 (28.2%) | 224 |
@@ -38,9 +38,9 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|
-| Capcom game code | 4,747 / 9,171 (51.8%) | 4,424 | 3,718 / 10,045 (37.0%) | 6,327 |
+| Capcom game code | 4,803 / 9,171 (52.4%) | 4,368 | 3,746 / 10,045 (37.3%) | 6,299 |
 | CRI ADX and Sofdec | 2,538 / 2,892 (87.8%) | 354 | 2,274 / 2,898 (78.5%) | 624 |
-| HTTPS library | 1,360 / 1,551 (87.7%) | 191 | 1,360 / 1,551 (87.7%) | 191 |
+| HTTPS library | 1,411 / 1,551 (91.0%) | 140 | 1,411 / 1,551 (91.0%) | 140 |
 | Sony runtime libraries | 610 / 814 (74.9%) | 204 | 518 / 818 (63.3%) | 300 |
 | Other | 31 / 35 (88.6%) | 4 | 58 / 111 (52.3%) | 53 |
 <!-- /progress -->

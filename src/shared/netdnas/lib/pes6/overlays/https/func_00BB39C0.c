@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BB37E8 func_006E3CB0
-/* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_set_error_data).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: attaches a data string to the newest error. Adapted from SSLeay 0.9.0b, crypto/err/err.c
+   (ERR_set_error_data). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -60,14 +58,20 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BB37E8 func_006E3CB0 /* ERR_get_state */
+
 #include "pes6/https/error_state.h"
 
+/* likely: ERR_set_error_data (high; same instructions as nethttp's ERR_set_error_data; name held: already a symbol
+   of the game) */
 // src: PES6 src/overlays/https/func_00BB39C0.c func_00BB39C0
 void func_006E3E88(char *data, int flags) {
-    ERR_STATE *state = func_00BB37E8();
+    ERR_STATE *state = func_006E3CB0();
     int index = state->top;
-    if (index == 0)
+    if (index == 0) {
         index = ERR_NUM_ERRORS - 1;
+    }
     state->err_data[index] = data;
     state->err_data_flags[state->top] = flags;
 }

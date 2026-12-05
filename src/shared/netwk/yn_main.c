@@ -8,6 +8,8 @@
 #define Yn_DrawTextField yn_adname_font_sub
 #define Yn_StrCopy yn_strcpy
 
+#define Yn_CenterXSjis func_005CCD50
+#define YnCard_GetSlot yn_mc_get_current
 #include "mh2/common.h"
 #include "mh2/sif.h"
 #include "mh2/texture.h"
@@ -266,7 +268,7 @@ void Yn_Print(s16, s16, char *);
 
 extern s8 D_005EC070[];
 extern YnLine *D_005EC000[];
-s32 func_005CCD50(char *, s32);
+s16 func_005CCD50(char *, s32);
 
 void func_005CB7B0(void) {
     YnLine *l;
@@ -351,8 +353,6 @@ void Yn_DrawMessage(void);
 
 void Yn_DrawMessageText(void);
 
-void Yn_DrawSlotMessage(s32 sel);
-
 void Yn_DrawEntryDetails(void);
 
 /*
@@ -418,8 +418,6 @@ void Yn_SetTextMode(s8 mode);
 s32 Yn_GetTextMode(void);
 
 s16 Yn_CenterX(char *text, s32 w);
-
-s16 Yn_CenterXSjis(char *str, s32 w);
 
 extern s8 D_005ECAC0[];
 extern YnLine *D_005ECA20[];
@@ -507,3 +505,60 @@ extern s8 gYnHelpHints[7][2];
 extern YnHelpBar gYnHelpBars[8];
 
 void Yn_DrawHelpBar(s32 type);
+
+/*
+ * Returns the x that centres the Shift-JIS string str on the 640-pixel
+ * screen: w pixels per two-byte character, w / 2 per one-byte character.
+ */
+s16 func_005CCD50(char *str, s32 w)
+{
+    u8 *text;
+    s32 i;
+    s32 half;
+    s32 full;
+
+    text = (u8 *)str;
+    half = 0;
+    full = 0;
+    for (i = 0; i < 256; i++) {
+        if (*text == 0) {
+            break;
+        }
+        if (*text >= 128) {
+            text++;
+            full++;
+        } else {
+            half++;
+        }
+        text++;
+    }
+    return (640 - w * full - w * half / 2) / 2;
+}
+
+/*
+ * Prints the current message's lines; line sel is a format that gets the
+ * memory card slot's number (1 or 2).
+ */
+void func_005CC640(s32 sel)
+{
+    char buf[256];
+    s8 count;
+    YnItem *item;
+    s8 i;
+    s16 x;
+
+    item = (YnItem *)D_005EC740[(*((u8 *)gYnWork + 0x4E))];
+    count = D_005EC830[(*((u8 *)gYnWork + 0x4E))];
+    for (i = 0; i < count; i++, item++) {
+        x = item->x;
+        if (x == -1) {
+            x = Yn_CenterXSjis(item->text, 22);
+        }
+        if (i == sel) {
+            sprintf(buf, item->text, YnCard_GetSlot((void *)((u8 *)gYnWork + 4312)) + 1);
+            Yn_Print(x, item->y, buf);
+        } else {
+            Yn_Print(x, item->y, item->text);
+        }
+    }
+}

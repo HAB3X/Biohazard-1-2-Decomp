@@ -1,18 +1,18 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BED498 func_0071C580
-#include "pes6/https/crypto_properties.h"
+/* netdnas: adds a made info to a key's cache under its info type. */
 
-extern s32 func_00BED498(CryptoObject *, void **allocation, u32 size);
+#include "netdnas_bsafe.h"
 
 // src: PES6 src/overlays/https/func_00BECE80.c func_00BECE80
-s32 func_0071BF68(CryptoObject *object, const CryptoMethod *method, void *value) {
-    s32 status = func_00BED498(object, (void **)&object->properties, (object->methodCount + 1) * sizeof(CryptoProperty));
+s32 B_InfoCacheAddInfo(BsafeInfoCache *cache, const void *key, void *value) {
+    s32 status =
+        B_MemoryPoolRealloc(&cache->pool, (void **)&cache->items, (cache->itemCount + 1) * sizeof(BsafeCacheItem));
 
-    if (status)
+    if (status) {
         return status;
-    object->properties[object->methodCount].method = method;
-    object->properties[object->methodCount].value = value;
-    ++object->methodCount;
+    }
+    cache->items[cache->itemCount].key = key;
+    cache->items[cache->itemCount].value = value;
+    ++cache->itemCount;
     return 0;
 }

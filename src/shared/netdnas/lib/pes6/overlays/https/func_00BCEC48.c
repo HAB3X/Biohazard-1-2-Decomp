@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-/* PAL SSL_set_ssl_method, adapted from OpenSSL 0.9.4, ssl/ssl_lib.c. See THIRD_PARTY.md. */
+/* netdnas: switches a connection to another protocol method, rebuilding its protocol state when the version differs.
+   PAL SSL_set_ssl_method, adapted from OpenSSL 0.9.4, ssl/ssl_lib.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -60,6 +60,8 @@
 
 #include "pes6/https/ssl_lifetime.h"
 
+/* likely: SSL_set_ssl_method (high; same instructions as nethttp's SSL_set_ssl_method; name held: already a symbol
+   of the game) */
 // src: PES6 src/overlays/https/func_00BCEC48.c func_00BCEC48
 int func_006FEC00(SSL *ssl, SSL_METHOD *method) {
     int result = 1;

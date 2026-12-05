@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA6058 func_006D69F0
-/* Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_add_word).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: adds one word to a big number. Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_add_word). licence:
+   ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -60,19 +58,24 @@
  * [including the GNU Public Licence.]
  */
 
-#define func_00BA45C8 func_006D4F60
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BA6058 func_006D69F0 /* BN_sub_word */
+#define func_00BA45C8 func_006D4F60 /* bn_expand2 */
+
 #include "pes6/https/bignum.h"
 
+/* likely: BN_add_word (high; same instructions as nethttp's BN_add_word; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA5F08.c func_00BA5F08
 int func_006D68A0(BIGNUM *number, unsigned long word) {
     unsigned long sum;
     int i;
-    if (!word)
+    if (!word) {
         return 1;
+    }
     if (number->neg) {
         if (number->top > 1) {
             number->neg = 0;
-            i = func_00BA6058(number, word);
+            i = func_006D69F0(number, word);
             number->neg = 1;
             return i;
         }
@@ -88,20 +91,23 @@ int func_006D68A0(BIGNUM *number, unsigned long word) {
         }
         return 1;
     }
-    if (!bn_wexpand(number, number->top + 1))
+    if (!bn_wexpand(number, number->top + 1)) {
         return 0;
+    }
     number->d[number->top] = 0;
     i = 0;
     for (;;) {
         sum = number->d[i] + word;
         number->d[i] = sum;
-        if (word > sum)
+        if (word > sum) {
             word = 1;
-        else
+        } else {
             break;
+        }
         i++;
     }
-    if (i >= number->top)
+    if (i >= number->top) {
         number->top++;
+    }
     return 1;
 }

@@ -1,9 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BC0A38 func_006F09F0
-#define func_00BC0A88 func_006F0A40
-/* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_LOOKUP_new).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: allocates a certificate lookup for a method and runs the method's constructor. Adapted from SSLeay
+   0.9.0b, crypto/x509/x509_lu.c (X509_LOOKUP_new). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -63,21 +60,24 @@
 
 #include "pes6/https/certificate_store.h"
 
-extern void *func_00BC0A38(size_t size);
-extern void func_00BC0A88(void *block);
+extern void *func_006F09F0(size_t size);  /* R_malloc */
+extern void func_006F0A40(void *block);   /* R_free */
 
+/* likely: X509_LOOKUP_new (high; same instructions as nethttp's X509_LOOKUP_new; name held: already a symbol of the
+   game) */
 // src: PES6 src/overlays/https/func_00BDD190.c func_00BDD190
 X509_LOOKUP *func_0070C8A0(X509_LOOKUP_METHOD *method) {
-    X509_LOOKUP *lookup = func_00BC0A38(sizeof(*lookup));
-    if (!lookup)
+    X509_LOOKUP *lookup = func_006F09F0(sizeof(*lookup));
+    if (!lookup) {
         return 0;
+    }
     lookup->init = 0;
     lookup->skip = 0;
     lookup->method = method;
     lookup->method_data = 0;
     lookup->store_ctx = 0;
     if (method->new_item && !method->new_item(lookup)) {
-        func_00BC0A88(lookup);
+        func_006F0A40(lookup);
         return 0;
     }
     return lookup;

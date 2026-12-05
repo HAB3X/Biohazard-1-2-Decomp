@@ -41,7 +41,6 @@ func_0070CFB8 = 0x0070CFB8; // type:func
 func_006EA090 = 0x006EA090; // type:func
 func_006EA180 = 0x006EA180; // type:func
 func_006EA270 = 0x006EA270; // type:func
-func_00715078 = 0x00715078; // type:func
 func_00715140 = 0x00715140; // type:func
 func_007108E0 = 0x007108E0; // type:func
 func_0071099C = 0x0071099C; // type:func
@@ -101,3 +100,97 @@ func_006CF628 = 0x006CF628; // type:func
 func_006CF830 = 0x006CF830; // type:func
 func_0070FE50 = 0x0070FE50; // type:func
 func_007100C4 = 0x007100C4; // type:func
+// src: OPENBN open-bn rcom-1.1.0/ah_chooseenc.c: same dispatch through AlgaChoice at +0x10 (methods Update +8 / Final +0xC) ending in ConvertAlgaeError; encrypt then decrypt as in its address order
+AHChooseEncryptEncryptUpdate = 0x00712FD0; // type:func
+// src: OPENBN open-bn rcom-1.1.0/ah_chooseenc.c: same dispatch through AlgaChoice at +0x10 (methods Update +8 / Final +0xC) ending in ConvertAlgaeError; encrypt then decrypt as in its address order
+AHChooseEncryptDecryptUpdate = 0x00713018; // type:func
+// src: OPENBN open-bn rcom-1.1.0/ah_chooseenc.c: same dispatch through AlgaChoice at +0x10 (methods Update +8 / Final +0xC) ending in ConvertAlgaeError; encrypt then decrypt as in its address order
+AHChooseEncryptEncryptFinal = 0x00713060; // type:func
+// src: OPENBN open-bn rcom-1.1.0/ah_chooseenc.c: same dispatch through AlgaChoice at +0x10 (methods Update +8 / Final +0xC) ending in ConvertAlgaeError; encrypt then decrypt as in its address order (disassembly)
+AHChooseEncryptDecryptFinal = 0x007130B0; // type:func
+// src: OPENBN open-bn rcom-1.1.0/ah_choose.c: same dispatch through AlgaChoice at +0xC (Update +0xC) with 8 arguments, ConvertAlgaeError
+AHChooseFeedbackUpdate = 0x00713348; // type:func
+// src: OPENBN open-bn rcom-1.1.0/alga.c: same 0..20 to BE_* table (disassembly)
+ConvertAlgaeError = 0x00715078; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_alg.c: self-check +0x34 and tag +0x30, BE_ALGORITHM_OBJ (disassembly)
+AlgorithmWrapCheck = 0x007154C8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_alg.c: null is ok, else AlgorithmWrapCheck, BE_RANDOM_OBJ (disassembly)
+RandomAlgorithmCheck = 0x00715500; // type:func
+// src: OPENBN open-bn rcom-1.1.0/ah_choose.c: check type and init flag, then sub->methods slot +0x10 (disassembly)
+B_AlgorithmEncryptUpdate = 0x00713700; // type:func
+// src: OPENBN open-bn rcom-1.1.0/ah_choose.c: the decrypt twin, called by B_DecryptUpdate
+B_AlgorithmDecryptUpdate = 0x007137B8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_encdec.c: same checks, then B_AlgorithmEncryptUpdate
+B_EncryptUpdate = 0x00722108; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_encdec.c: same checks, then B_AlgorithmDecryptUpdate
+B_DecryptUpdate = 0x00722330; // type:func
+// src: OPENBN open-bn rcom-1.1.0/berder.c: same code
+BERDecodeBitString = 0x00717868; // type:func
+// src: OPENBN open-bn rcom-1.1.0/berder.c: same code
+BERDecodeUint2 = 0x00717BF0; // type:func
+// src: OPENBN open-bn rcom-1.1.0/berder.c: same code
+BERConstraintUint2 = 0x00717D88; // type:func
+// src: OPENBN open-bn rcom-1.1.0/berder.c: same code
+BERDecodeUint4 = 0x00717DD0; // type:func
+// src: OPENBN open-bn rcom-1.1.0/berder.c: same code
+DEREncodeUint4 = 0x00717E38; // type:func
+// src: OPENBN open-bn rcom-1.1.0/berder.c: same code
+BERDecodeUnsignedInt = 0x00717E90; // type:func
+// src: OPENBN open-bn rcom-1.1.0/berder.c: same code
+BERDecodeUnsignedIntPointer = 0x00717F08; // type:func
+// src: OPENBN open-bn rcom-1.1.0/berder.c: same code (disassembly)
+DEREncodeUnsignedInt = 0x00717F70; // type:func
+// src: OPENBN open-bn rcom-1.1.0/a_encdec.c: same code
+ASN_DecodeAny = 0x00719F80; // type:func
+// src: OPENBN open-bn rcom-1.1.0/a_encdec.c: the six-argument call ASN_DecodeAny makes
+_A_DecodeType = 0x0071A7F0; // type:func
+// src: OPENBN open-bn rcom-1.1.0/a_encdec.c: same code, context layout of asn.h (pool 0, stream 0x1C)
+ASN_EncodeCtxConstructor = 0x0071ACC0; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_infocache.c: same code
+B_InfoCacheAddInfo = 0x0071BF68; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_infocache.c: same search, BE_NOT_SUPPORTED (disassembly)
+B_InfoCacheFindInfo = 0x0071C000; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_keyinfo.c: same code
+B_KeySetInfo = 0x0071C078; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_keyinfo.c: same code
+B_KeyGetInfo = 0x0071C0B0; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_mempool.c: same code (disassembly)
+B_MemoryPoolAlloc = 0x0071C330; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_mempool.c: same code
+B_MemoryPoolAllocAndCopy = 0x0071C3A8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_mempool.c: same code
+B_MemoryPoolAdoptData = 0x0071C400; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_mempool.c: same code
+B_MemoryPoolAdoptHelper = 0x0071C468; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_mempool.c: same code (called by B_InfoCacheAddInfo)
+B_MemoryPoolRealloc = 0x0071C580; // type:func
+// src: OPENBN open-bn rcom-1.1.0/cmp_shl.c: same code with 64-bit words here
+CMP_ShiftRightByCMPWords = 0x00721130; // type:func
+// src: OPENBN open-bn rcom-1.1.0/cmp_shl.c: same code
+CMP_RecomputeLength = 0x00721280; // type:func
+// src: OPENBN open-bn src/rcom/umempool.c: 12-byte pool, error 600 (disassembly)
+U_MemPoolCreate = 0x00723D78; // type:func
+// src: OPENBN open-bn src/rcom/umempool.c: allocate, adopt, free on failure (disassembly)
+U_MemPoolMalloc = 0x00723F10; // type:func
+// src: OPENBN open-bn src/rcom/umempool.c: same code
+U_MemPoolMallocAndCopy = 0x00723FD8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly)
+T_memset = 0x00728348; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly)
+T_memcpy = 0x00728370; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly)
+T_memmove = 0x00728398; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly)
+T_memcmp = 0x007283C0; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly)
+T_malloc = 0x007283F0; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly)
+T_realloc = 0x00728410; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly)
+T_free = 0x00728480; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly)
+T_strlen = 0x007284A8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly)
+T_strcpy = 0x007284C0; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly)
+T_strcmp = 0x007284D8; // type:func

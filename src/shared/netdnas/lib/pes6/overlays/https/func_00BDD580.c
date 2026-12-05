@@ -1,8 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BD9E98 func_00709AB0
-#define func_00BDD190 func_0070C8A0
-#define func_00BDD210 func_0070C920
+/* netdnas: returns the store's lookup for a method, adding one first when there is none. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -60,10 +57,16 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BDD190 func_0070C8A0 /* X509_LOOKUP_new */
+#define func_00BDD210 func_0070C920 /* X509_LOOKUP_free */
+
 #include "pes6/https/certificate_store.h"
 
-extern int func_00BD9E98(STACK *stack, char *value);
+extern int func_00709AB0(STACK *stack, char *value); /* likely sk_push */
 
+/* likely: X509_STORE_add_lookup (high; same instructions as nethttp's X509_STORE_add_lookup; name held: already a
+   symbol of the game) */
 // src: PES6 src/overlays/https/func_00BDD580.c func_00BDD580
 X509_LOOKUP *func_0070CC90(X509_STORE *v, X509_LOOKUP_METHOD *m) {
     int i;
@@ -77,15 +80,15 @@ X509_LOOKUP *func_0070CC90(X509_STORE *v, X509_LOOKUP_METHOD *m) {
         }
     }
 
-    lu = func_00BDD190(m);
-    if (lu == ((void *)0))
+    lu = func_0070C8A0(m);
+    if (lu == ((void *)0)) {
         return (void *)0;
-    else {
+    } else {
         lu->store_ctx = v;
-        if (func_00BD9E98(v->get_cert_methods, (char *)lu))
+        if (func_00709AB0(v->get_cert_methods, (char *)lu)) {
             return lu;
-        else {
-            func_00BDD210(lu);
+        } else {
+            func_0070C920(lu);
             return (void *)0;
         }
     }

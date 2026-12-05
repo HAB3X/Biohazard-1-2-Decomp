@@ -1,9 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA5648 func_006D5FE0
-#define func_00BC0A38 func_006F09F0
-/* Adapted from SSLeay 0.9.1b, crypto/bn/bn_mont.c (BN_MONT_CTX_new).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: allocates a Montgomery context, flagged as one to free. Adapted from SSLeay 0.9.1b, crypto/bn/bn_mont.c
+   (BN_MONT_CTX_new). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -61,16 +58,22 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BA5648 func_006D5FE0 /* BN_MONT_CTX_init */
+
 #include "pes6/https/montgomery_state.h"
 
-extern void *func_00BC0A38(size_t size);
+extern void *func_006F09F0(size_t size); /* R_malloc */
 
+/* likely: BN_MONT_CTX_new (high; same instructions as nethttp's BN_MONT_CTX_new; name held: already a symbol of the
+   game) */
 // src: PES6 src/overlays/https/func_00BA5600.c func_00BA5600
 BN_MONT_CTX *func_006D5F98(void) {
     BN_MONT_CTX *ret;
-    if ((ret = (BN_MONT_CTX *)func_00BC0A38(sizeof(BN_MONT_CTX))) == 0)
+    if ((ret = (BN_MONT_CTX *)func_006F09F0(sizeof(BN_MONT_CTX))) == 0) {
         return (void *)0;
-    func_00BA5648(ret);
+    }
+    func_006D5FE0(ret);
     ret->flags = 0x01;
     return ret;
 }

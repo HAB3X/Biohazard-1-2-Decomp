@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA4268 func_006D4C00
-/* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_get_word).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: returns a big number's value as one word, or all ones when it needs more. Adapted from OpenSSL 0.9.4,
+   crypto/bn/bn_lib.c (BN_get_word). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -60,16 +58,22 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BA4268 func_006D4C00 /* BN_num_bits */
+
 #include "pes6/https/bignum.h"
 
+/* likely: BN_get_word (high; same instructions as nethttp's BN_get_word; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA4778.c func_00BA4778
 unsigned long func_006D5110(const BIGNUM *number) {
     unsigned long result = 0;
     int i, bytes;
-    bytes = (func_00BA4268(number) + 7) / 8;
-    if (bytes > (int)sizeof(result))
+    bytes = (func_006D4C00(number) + 7) / 8;
+    if (bytes > (int)sizeof(result)) {
         return ~0UL;
-    for (i = number->top - 1; i >= 0; i--)
+    }
+    for (i = number->top - 1; i >= 0; i--) {
         result = number->d[i];
+    }
     return result;
 }

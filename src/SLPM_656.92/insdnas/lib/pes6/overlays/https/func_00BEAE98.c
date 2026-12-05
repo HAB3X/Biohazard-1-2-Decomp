@@ -1,18 +1,21 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* insdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BEB708 func_006BB1C8
-#include "pes6/https/asn_integer.h"
+/* insdnas: decodes one element and requires its type to be the expected one. File 2's insdnas copy of netdnas's
+   code. */
 
-extern s32 func_00BEB708(u32 *encodedSize, u32 *tag, u32 *extraTagBytes, HttpsAsnBytes *out, const u8 *data, u32 size);
+#include "netdnas_bsafe.h"
 
+/* likely: ASN_DecodeAny (high; the same C as netdnas's ASN_DecodeAny builds these bytes; name held: apply_names
+   refuses a name the game's C already defines) */
 // src: PES6 src/overlays/https/func_00BEAE98.c func_00BEAE98
-s32 func_006BA958(u32 tag, const u8 *data, u32 size, HttpsAsnBytes *out) {
-    u32 encodedSize, type, extraTagBytes;
-    s32 status = func_00BEB708(&encodedSize, &type, &extraTagBytes, out, data, size);
+s32 func_006BA958(u32 type, const u8 *data, u32 len, ITEM *out) {
+    u32 recognized, decodedType, extraCount;
+    s32 status = _A_DecodeType(&recognized, &decodedType, &extraCount, out, data, len);
 
-    if (status)
+    if (status) {
         return status;
-    if (type != tag || !encodedSize)
-        return 0x801;
+    }
+    if (decodedType != type || !recognized) {
+        return BER_ERR_INPUT_DATA;
+    }
     return 0;
 }

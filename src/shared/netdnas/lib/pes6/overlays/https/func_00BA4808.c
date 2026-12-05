@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-/* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_set_word).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: sets a big number to one word. Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_set_word). licence:
+   ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -59,26 +58,32 @@
  * [including the GNU Public Licence.]
  */
 
-#define func_00BA45C8 func_006D4F60
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BA45C8 func_006D4F60 /* bn_expand2 */
+
 #include "pes6/https/bignum.h"
 
+/* likely: BN_set_word (high; same instructions as nethttp's BN_set_word; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA4808.c func_00BA4808
 int func_006D51A0(BIGNUM *number, unsigned long word) {
     int i, n;
-    if (!bn_expand_bytes(number, (int)sizeof(word)))
+    if (!bn_expand_bytes(number, (int)sizeof(word))) {
         return 0;
+    }
     n = sizeof(word) / BN_BYTES;
     number->neg = 0;
     number->top = 0;
     number->d[0] = word;
-    if (number->d[0])
+    if (number->d[0]) {
         number->top = 1;
+    }
     for (i = 1; i < n; i++) {
         word >>= BN_BITS2 / 2;
         word >>= BN_BITS2 / 2;
         number->d[i] = word;
-        if (number->d[i])
+        if (number->d[i]) {
             number->top = i + 1;
+        }
     }
     return 1;
 }

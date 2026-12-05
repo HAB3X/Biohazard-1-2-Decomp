@@ -74,3 +74,38 @@ int func_005D0F80(int arg0) {
     }
     return -1;
 }
+
+int GetRecvData8();
+int GetRecvData32();
+void _cnet_Return_CallBack();
+extern s8 D_0064C69C[];
+extern u8 recv_work[];
+extern s32 D_0068770C[];
+typedef struct { u32 size; u32 unk4; u32 base; } NetPiece;
+
+void func_005D0FF0(void) {
+    s32 i;
+    NetPiece *e = (NetPiece *)D_00687718;
+    u8 n;
+
+    if (D_0064C69C[0] == 0) {
+        s32 p;
+        u32 base;
+        u32 size;
+
+        p = GetRecvData8(&n, recv_work);
+        D_00687714[0] = n;
+        for (i = 0; i < n; e++, i++) {
+            p = GetRecvData32(e, p);
+        }
+        base = D_0068770C[0];
+        e = (NetPiece *)D_00687718;
+        size = 0;
+        for (i = 0; i < n; i++, e++) {
+            e->base = base + size;
+            base = e->base;
+            size = e->size;
+        }
+    }
+    _cnet_Return_CallBack(0);
+}

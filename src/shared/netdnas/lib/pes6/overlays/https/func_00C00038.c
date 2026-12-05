@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#include "pes6/types.h"
+/* netdnas: reads a big-endian 32-bit value. */
+
+#include "netdnas_bsafe.h"
 
 // src: PES6 src/overlays/https/func_00C00038.c func_00C00038
 void func_007326E0(u32 *out, const u8 *in) {

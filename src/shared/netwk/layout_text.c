@@ -7,6 +7,18 @@
 #define Layout_FlushBlock tagoutprintf6
 #define Layout_PenNewLine pos_cr
 
+#define Layout_Input func_00583720
+#define Layout_WrapBefore tag_button_x_over_check
+#define Draw_TextInput stockTextField
+#define Draw_PasswordInput stockPassField
+#define Draw_Submit stockSendButton
+#define Draw_Reset stockResetButton
+#define Draw_Radio stockRadioButton
+#define Draw_Checkbox stockCheckBox
+#define Draw_Hidden stockHiddenField
+#define Layout_SelectEnd Disp_End_PullDown
+#define Layout_Wrap tagprintf_cr2
+#define Layout_CenterOffset get_center_data
 #include "mh2/common.h"
 #include "mh2/html.h"
 #include "mh2/browser.h"
@@ -41,7 +53,6 @@ void Layout_NextLineEntry(HtmlLine **linePtr);
 
 void Layout_Rule(s32 center);
 
-
 /* Moves the pen to the start of the next line. */
 // src: MH2 0x0074A520
 // src: MH1 0x00602E40
@@ -56,7 +67,6 @@ void Layout_PenNewLine(HtmlPen *pen, HtmlLine **linePtr) {
 u16 Layout_Wrap(HtmlLine **linePtr, u16 x);
 
 void Layout_WrapBefore(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr);
-
 
 /* The key code (1-4 or 17) an access key gives a link, an input or a
  * map area (the key a page comment set, HtmlState.accessKey), which it
@@ -97,15 +107,11 @@ u8 Html_MapKeyCode(u8 *key) {
     return keyCode;
 }
 
-void Layout_Input(u16 x, u16 y, u16 *runX, u16 *penX, u16 w);
-
 void Layout_InputEnd(void);
 
 void Layout_SelectBegin(void);
 
 void Layout_Option(u8 *text);
-
-void Layout_SelectEnd(void);
 
 void Layout_DrawImage(u16 x, u16 y, HtmlLine *line);
 
@@ -156,3 +162,135 @@ void Html_ApplyBody(void);
 
 void Html_SetTitle(u8 *text);
 
+/* Lays out and draws an <INPUT> of w characters (w pixels for an image) at
+ * x, y; the pen moves past it. */
+void Layout_Input(u16 x, u16 y, u16 *runX, u16 *penX, u16 w)
+{
+    HtmlLine *line;
+    u16 pw = 0;
+    u8 key;
+
+    line = &gHtml->lines[gHtml->lineNo];
+    if (gHtml->measure == HTML_PASS_LAYOUT) {
+        if (gHtml->input.type != HTML_INPUT_IMAGE) {
+            if (line->h < 20) {
+                line->h = 20;
+            }
+        } else if (line->h < gHtml->input.height) {
+            line->h = gHtml->input.height;
+        }
+    }
+    switch (gHtml->input.type) {
+    case HTML_INPUT_TEXT:
+        if (w < 2) {
+            w = 2;
+        }
+        pw = w * 8 + 8;
+        Layout_WrapBefore(&x, &y, pw, &line);
+        if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+            key = Html_MapKeyCode(&gHtml->accessKey);
+            Draw_TextInput(x, y + line->h - 20, x + pw, y + line->h, (u8 *) gHtml->input.name, (u8 *) gHtml->input.value,
+                          gHtml->input.maxLength, key);
+        }
+        break;
+    case HTML_INPUT_PASSWORD:
+        if (w < 2) {
+            w = 2;
+        }
+        pw = w * 8 + 8;
+        Layout_WrapBefore(&x, &y, pw, &line);
+        if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+            key = Html_MapKeyCode(&gHtml->accessKey);
+            Draw_PasswordInput(x, y + line->h - 20, x + pw, y + line->h, (u8 *) gHtml->input.name, (u8 *) gHtml->input.value,
+                          gHtml->input.maxLength, key);
+        }
+        break;
+    case HTML_INPUT_SUBMIT:
+        if (w < 2) {
+            w = 2;
+        }
+        pw = w * 8 + 8;
+        Layout_WrapBefore(&x, &y, pw, &line);
+        if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+            Draw_Submit(x, y + line->h - 20, x + pw, y + line->h, (u8 *) gHtml->input.value);
+        }
+        break;
+    case HTML_INPUT_RESET:
+        if (w < 2) {
+            w = 2;
+        }
+        pw = w * 8 + 8;
+        Layout_WrapBefore(&x, &y, pw, &line);
+        if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+            Draw_Reset(x, y + line->h - 20, x + pw, y + line->h, (u8 *) gHtml->input.value);
+        }
+        break;
+    case HTML_INPUT_RADIO:
+        pw = 20;
+        Layout_WrapBefore(&x, &y, 20, &line);
+        if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+            key = Html_MapKeyCode(&gHtml->accessKey);
+            Draw_Radio(x, y + line->h - 20, gHtml->input.checked, (u8 *) gHtml->input.name,
+                          (u8 *) gHtml->input.value, key);
+        }
+        break;
+    case HTML_INPUT_CHECKBOX:
+        pw = 20;
+        Layout_WrapBefore(&x, &y, 20, &line);
+        if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+            key = Html_MapKeyCode(&gHtml->accessKey);
+            Draw_Checkbox(x, y + line->h - 20, gHtml->input.checked, (u8 *) gHtml->input.name,
+                          (u8 *) gHtml->input.value, key);
+        }
+        break;
+    case HTML_INPUT_HIDDEN:
+        if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+            Draw_Hidden((u8 *) gHtml->input.name, (u8 *) gHtml->input.value);
+        }
+        break;
+    case HTML_INPUT_IMAGE:
+        pw = w;
+        Layout_WrapBefore(&x, &y, w, &line);
+        if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+            Draw_InputImage(x, y + line->h - gHtml->input.height, x + pw, y + line->h, (u8 *) gHtml->input.name,
+                          (u8 *) gHtml->input.src, (u8 *) gHtml->input.alt);
+        }
+        break;
+    }
+    *runX = *penX = *runX + pw;
+}
+
+/* </SELECT>: the list's box (8 pixels a character of the longest option,
+ * plus 24) is laid out and drawn. */
+void Layout_SelectEnd(void)
+{
+    HtmlLine *line;
+    u16 x2;
+    u16 x;
+    u16 off;
+    u16 rx;
+
+    if (gHtml->tableDepth != 0) {
+        Layout_CellSelectEnd();
+        return;
+    }
+    line = &gHtml->lines[gHtml->lineNo];
+    rx = gHtml->pen.runX;
+    x = gHtml->indent + rx;
+    if (rx != 0 && gHtml->width < x + (gHtml->selectWidth * 8 + 24)) {
+        x = Layout_Wrap(&line, x);
+    } else {
+        x += gHtml->pen.left;
+    }
+    gHtml->pen.x += gHtml->selectWidth * 8 + 24;
+    x2 = gHtml->pen.x + (gHtml->indent + gHtml->pen.left);
+    if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+        off = Layout_CenterOffset(line);
+        Draw_SelectEnd(x + off, gHtml->pen.runY + line->h - 20, x2 + off, gHtml->pen.runY + line->h);
+    }
+    gHtml->pen.runX = gHtml->pen.x;
+    gHtml->pen.lineUsed = 1;
+    if (gHtml->measure == HTML_PASS_LAYOUT && line->h < 20) {
+        line->h = 20;
+    }
+}

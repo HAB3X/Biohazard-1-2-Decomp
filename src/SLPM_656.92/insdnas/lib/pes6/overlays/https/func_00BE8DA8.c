@@ -1,25 +1,27 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* insdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BE8E20 func_006B88E0
-#define func_00BF5C98 func_006C8D20
-#define func_00BF5CC0 func_006C8D48
-#include "pes6/https/asn_integer.h"
+/* insdnas: copies a BER element's unsigned INTEGER to the end of a fixed buffer, padding it with zeros on the left.
+   File 2's insdnas copy of netdnas's code. */
 
-extern void *func_00BF5C98(void *dst, s32 value, u32 size);
-extern void *func_00BF5CC0(void *dst, const void *src, u32 size);
+#include "netdnas_bsafe.h"
 
+extern s32 func_006B88E0(const BER_ELEMENT *item, ITEM *out); /* BERDecodeUnsignedIntPointer, held by netdnas's copy */
+
+/* likely: BERDecodeUnsignedInt (high; the same C as netdnas's BERDecodeUnsignedInt builds these bytes; name held:
+   apply_names refuses a name the game's C already defines) */
 // src: PES6 src/overlays/https/func_00BE8DA8.c func_00BE8DA8
-s32 func_006B8868(const HttpsAsnValue *value, HttpsAsnBytes *out) {
-    HttpsAsnBytes bytes;
+s32 func_006B8868(const BER_ELEMENT *item, ITEM *out) {
+    ITEM bytes;
     u32 padding;
-    s32 status = func_00BE8E20(value, &bytes);
+    s32 status = func_006B88E0(item, &bytes);
 
-    if (status)
+    if (status) {
         return status;
-    if (bytes.size > out->size)
-        return 0x801;
-    padding = out->size - bytes.size;
-    func_00BF5C98(out->data, 0, padding);
-    func_00BF5CC0(out->data + padding, bytes.data, bytes.size);
+    }
+    if (bytes.len > out->len) {
+        return BER_ERR_INPUT_DATA;
+    }
+    padding = out->len - bytes.len;
+    T_memset(out->data, 0, padding);
+    T_memcpy(out->data + padding, bytes.data, bytes.len);
     return 0;
 }

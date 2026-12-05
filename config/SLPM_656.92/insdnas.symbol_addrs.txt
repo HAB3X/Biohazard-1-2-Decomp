@@ -1,1 +1,37 @@
 // symbols that live in the insdnas overlay
+// src: OPENBN open-bn rcom-1.1.0/bsafe_alg.c: self-check +0x34 and tag +0x30, BE_ALGORITHM_OBJ (disassembly); File 2 insdnas copy of netdnas func_007154C8
+AlgorithmWrapCheck = 0x006B5EA0; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_alg.c: null is ok, else AlgorithmWrapCheck, BE_RANDOM_OBJ (disassembly); File 2 insdnas copy of netdnas func_00715500
+RandomAlgorithmCheck = 0x006B5ED8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/ah_choose.c: check type and init flag, then sub->methods slot +0x10 (disassembly); File 2 insdnas copy of netdnas func_00713700
+B_AlgorithmEncryptUpdate = 0x006B40D8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/ah_choose.c: the decrypt twin, called by B_DecryptUpdate; File 2 insdnas copy of netdnas func_007137B8
+B_AlgorithmDecryptUpdate = 0x006B4190; // type:func
+// src: OPENBN open-bn rcom-1.1.0/berder.c: same code (disassembly); File 2 insdnas copy of netdnas func_00717F70
+DEREncodeUnsignedInt = 0x006B8948; // type:func
+// src: OPENBN open-bn rcom-1.1.0/a_encdec.c: the six-argument call ASN_DecodeAny makes; File 2 insdnas copy of netdnas func_0071A7F0
+_A_DecodeType = 0x006BB1C8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_infocache.c: same search, BE_NOT_SUPPORTED (disassembly); File 2 insdnas copy of netdnas func_0071C000
+B_InfoCacheFindInfo = 0x006BC9D8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_mempool.c: same code (disassembly); File 2 insdnas copy of netdnas func_0071C330
+B_MemoryPoolAlloc = 0x006BCD08; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_mempool.c: same code (called by B_InfoCacheAddInfo); File 2 insdnas copy of netdnas func_0071C580
+B_MemoryPoolRealloc = 0x006BCF58; // type:func
+// src: OPENBN open-bn src/rcom/umempool.c: 12-byte pool, error 600 (disassembly); File 2 insdnas copy of netdnas func_00723D78
+U_MemPoolCreate = 0x006C4750; // type:func
+// src: OPENBN open-bn src/rcom/umempool.c: allocate, adopt, free on failure (disassembly); File 2 insdnas copy of netdnas func_00723F10
+U_MemPoolMalloc = 0x006C48E8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly); File 2 insdnas copy of netdnas func_00728348
+T_memset = 0x006C8D20; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly); File 2 insdnas copy of netdnas func_00728370
+T_memcpy = 0x006C8D48; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly); File 2 insdnas copy of netdnas func_00728398
+T_memmove = 0x006C8D70; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly); File 2 insdnas copy of netdnas func_007283C0
+T_memcmp = 0x006C8D98; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly); File 2 insdnas copy of netdnas func_007283F0
+T_malloc = 0x006C8DC8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly); File 2 insdnas copy of netdnas func_00728410
+T_realloc = 0x006C8DE8; // type:func
+// src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly); File 2 insdnas copy of netdnas func_007284D8
+T_strcmp = 0x006C8EB0; // type:func

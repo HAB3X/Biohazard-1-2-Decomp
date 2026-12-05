@@ -1,9 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA46D0 func_006D5068
-#define func_00BA5C50 func_006D65E8
-/* Adapted from OpenSSL 0.9.4, crypto/bn/bn_sqr.c (BN_sqr).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: squares a big number, with fixed scratch space for four and eight words. Adapted from OpenSSL 0.9.4,
+   crypto/bn/bn_sqr.c (BN_sqr). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -61,44 +58,54 @@
  * [including the GNU Public Licence.]
  */
 
-#define func_00BA45C8 func_006D4F60
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BA46D0 func_006D5068 /* BN_copy */
+#define func_00BA45C8 func_006D4F60 /* bn_expand2 */
+
 #include "pes6/https/bignum.h"
 
-extern void func_00BA5C50(unsigned long *out, unsigned long *in, int words, unsigned long *temporary);
+extern void func_006D65E8(unsigned long *out, unsigned long *in, int words,
+                          unsigned long *temporary); /* bn_sqr_normal */
 
+/* likely: BN_sqr (high; same instructions as nethttp's BN_sqr; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA5AC0.c func_00BA5AC0
 int func_006D6458(BIGNUM *result, BIGNUM *a, BN_CTX *ctx) {
     BIGNUM *temporary = &ctx->bn[ctx->tos];
     BIGNUM *work;
     int aWords, words;
-    if (a == result)
+    if (a == result) {
         work = &ctx->bn[ctx->tos + 1];
-    else
+    } else {
         work = result;
+    }
     aWords = a->top;
     if (aWords <= 0) {
         result->top = 0;
         return 1;
     }
     words = aWords * 2;
-    if (!bn_wexpand(work, words))
+    if (!bn_wexpand(work, words)) {
         return 0;
+    }
     work->top = words;
     work->neg = 0;
     if (aWords == 4) {
         unsigned long buffer[8];
-        func_00BA5C50(work->d, a->d, 4, buffer);
+        func_006D65E8(work->d, a->d, 4, buffer);
     } else if (aWords == 8) {
         unsigned long buffer[16];
-        func_00BA5C50(work->d, a->d, 8, buffer);
+        func_006D65E8(work->d, a->d, 8, buffer);
     } else {
-        if (!bn_wexpand(temporary, words))
+        if (!bn_wexpand(temporary, words)) {
             return 0;
-        func_00BA5C50(work->d, a->d, aWords, temporary->d);
+        }
+        func_006D65E8(work->d, a->d, aWords, temporary->d);
     }
-    if (words > 0 && !work->d[words - 1])
+    if (words > 0 && !work->d[words - 1]) {
         work->top--;
-    if (work != result)
-        func_00BA46D0(result, work);
+    }
+    if (work != result) {
+        func_006D5068(result, work);
+    }
     return 1;
 }

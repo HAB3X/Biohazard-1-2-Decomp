@@ -1,17 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_001C48E8 memset
-#define func_00BB1E68 func_006E2330
-#define func_00BB1F50 func_006E2418
-#define func_00BB3380 func_006E3848
-#define func_00BB4858 func_006E4D20
-#define func_00BB48D0 func_006E4D98
-#define func_00BB4C10 func_006E50D8
-#define func_00BBAA30 func_006EAA20
-#define func_00BC0A38 func_006F09F0
-#define func_00BC0A88 func_006F0A40
-/* PAL ASN1_verify, adapted from SSLeay 0.9.1b, crypto/asn1/a_verify.c.
- * See THIRD_PARTY.md. */
+/* netdnas: checks an object's signature: encodes it, hashes the bytes with the algorithm's digest and verifies the
+   signature with the public key. Returns 1, 0 for a bad signature, -1 on error. PAL ASN1_verify, adapted from SSLeay
+   0.9.1b, crypto/asn1/a_verify.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -69,50 +59,66 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_001C48E8 memset
+#define func_00BB1E68 func_006E2330 /* EVP_DigestInit */
+#define func_00BB3380 func_006E3848 /* ERR_put_error */
+#define func_00BB4858 func_006E4D20 /* EVP_MD_CTX_new */
+#define func_00BB48D0 func_006E4D98 /* EVP_MD_CTX_free */
+#define func_00BB4C10 func_006E50D8
+#define func_00BC0A38 func_006F09F0 /* R_malloc */
+#define func_00BC0A88 func_006F0A40 /* R_free */
+
 #include "pes6/https/algorithm_lookup.h"
 #include "pes6/https/hmac_state.h"
 
-extern int func_00BBAA30(RcomEvpDigest *ctx, unsigned char *signature, unsigned int size, EVP_PKEY *key);
+extern int func_006EAA20(RcomEvpDigest *ctx, unsigned char *signature, unsigned int size,
+                         EVP_PKEY *key); /* EVP_VerifyFinal */
 
+/* likely: ASN1_verify (high; same instructions as nethttp's ASN1_verify; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA0C08.c func_00BA0C08
-int func_006D15A0(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, ASN1_STRING *signature,
-                  char *data, EVP_PKEY *key) {
+int func_006D15A0(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, ASN1_STRING *signature, char *data,
+                  EVP_PKEY *key) {
     RcomEvpDigest *ctx = 0;
     const EVP_MD *method;
     unsigned char *cursor, *encoded = 0;
     int ret = -1, length;
 
-    method = func_00BB4C10(algorithm->algorithm);
+    method = func_006E50D8(algorithm->algorithm);
     if (!method) {
-        func_00BB3380(13, 121, 141, 0, 0);
+        func_006E3848(13, 121, 141, 0, 0);
         goto done;
     }
-    ctx = func_00BB4858();
-    if (!ctx)
+    ctx = func_006E4D20();
+    if (!ctx) {
         goto done;
+    }
     length = encode(data, 0);
-    encoded = func_00BC0A38(length);
+    encoded = func_006F09F0(length);
     if (!encoded) {
-        func_00BB3380(13, 121, 33, 0, 0);
+        func_006E3848(13, 121, 33, 0, 0);
         goto done;
     }
     cursor = encoded;
     encode(data, &cursor);
-    if (!func_00BB1E68(ctx, method))
+    if (!func_006E2330(ctx, method)) {
         goto done;
-    func_00BB1F50(ctx, encoded, length);
-    func_001C48E8(encoded, 0, length);
-    if (func_00BBAA30(ctx, signature->data, signature->length, key) <= 0) {
-        func_00BB3380(13, 121, 0x806, 0, 0);
+    }
+    func_006E2418(ctx, encoded, length);
+    memset(encoded, 0, length);
+    if (func_006EAA20(ctx, signature->data, signature->length, key) <= 0) {
+        func_006E3848(13, 121, 0x806, 0, 0);
         ret = 0;
         goto done;
     }
     ret = 1;
 
 done:
-    if (encoded)
-        func_00BC0A88(encoded);
-    if (ctx)
-        func_00BB48D0(ctx);
+    if (encoded) {
+        func_006F0A40(encoded);
+    }
+    if (ctx) {
+        func_006E4D98(ctx);
+    }
     return ret;
 }

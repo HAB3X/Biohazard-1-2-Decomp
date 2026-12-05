@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BC0A88 func_006F0A40
-/* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_STATE_free).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: frees a thread's error state and the message strings it owns. Adapted from SSLeay 0.9.0b,
+   crypto/err/err.c (ERR_STATE_free). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -60,17 +58,22 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BC0A88 func_006F0A40 /* R_free */
+
 #include "pes6/https/error_state.h"
 
+/* likely: ERR_STATE_free (high; same instructions as nethttp's ERR_STATE_free; name held: already a symbol of the
+   game) */
 // src: PES6 src/overlays/https/func_00BB3280.c func_00BB3280
 void func_006E3748(ERR_STATE *state) {
     int i;
     for (i = 0; i < ERR_NUM_ERRORS; i++) {
         if (state->err_data[i] && (state->err_data_flags[i] & ERR_TXT_MALLOCED)) {
-            func_00BC0A88(state->err_data[i]);
+            func_006F0A40(state->err_data[i]);
             state->err_data[i] = 0;
         }
         state->err_data_flags[i] = 0;
     }
-    func_00BC0A88(state);
+    func_006F0A40(state);
 }

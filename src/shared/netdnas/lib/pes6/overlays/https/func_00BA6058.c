@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA5F08 func_006D68A0
-/* Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_sub_word).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: subtracts one word from a big number. Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_sub_word).
+   licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -60,25 +58,31 @@
  * [including the GNU Public Licence.]
  */
 
-#define func_00BA45C8 func_006D4F60
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BA5F08 func_006D68A0 /* BN_add_word */
+#define func_00BA45C8 func_006D4F60 /* bn_expand2 */
+
 #include "pes6/https/bignum.h"
 
+/* likely: BN_sub_word (high; same instructions as nethttp's BN_sub_word; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA6058.c func_00BA6058
 int func_006D69F0(BIGNUM *number, unsigned long word) {
     unsigned long first;
     int i;
-    if (!word)
+    if (!word) {
         return 1;
+    }
     if (number->neg) {
         number->neg = 0;
-        i = func_00BA5F08(number, word);
+        i = func_006D68A0(number, word);
         number->neg = 1;
         return i;
     }
     if (number->top <= 1) {
         if (number->top == 0) {
-            if (!bn_wexpand(number, 1))
+            if (!bn_wexpand(number, 1)) {
                 return 0;
+            }
             number->d[0] = word;
             number->neg = 1;
             number->top = 1;
@@ -105,7 +109,8 @@ int func_006D69F0(BIGNUM *number, unsigned long word) {
         i++;
         word = 1;
     }
-    if (number->d[i] == 0 && i == number->top - 1)
+    if (number->d[i] == 0 && i == number->top - 1) {
         number->top--;
+    }
     return 1;
 }

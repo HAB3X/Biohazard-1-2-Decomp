@@ -6,6 +6,13 @@
 #define gCharClass D_005E3EA0
 #define gToUpper D_005E3FA0
 
+#define Html_GameStyle func_0057C8E0
+#define Html_ReadQuotedText func_0057C680
+#define gGameStyleKeywords D_005E3CF0
+#define Html_LookupKeyword get_input_type
+#define gPageCommentKeywords D_005E3D50
+#define Form_SetLoginId func_00570E90
+#define Html_Csv func_0057CF70
 #include "mh2/common.h"
 #include "mh2/browser.h"
 #include "mh2/html.h"
@@ -109,7 +116,6 @@ s32 Html_ReadQuotedText(char *dst, s32 max);
 
 s32 Html_ReadQuotedRaw(char *dst, s32 max);
 
-
 /* Html_PageKeyword: the value of the keyword at s (upper-cased, up to '>')
  * in a table of size bytes; 0 when none. */
 // src: MH2 0x00742450
@@ -145,8 +151,6 @@ u8 Html_PageKeyword(u8 *text, HtmlKeyword *tbl, u32 size) {
     return 0;
 }
 
-void Html_GameStyle(void);
-
 void Lbs_ParseRow(u8 idx, u8 *field);
 
 void Mem_Swap(void *first, void *second, s32 n);
@@ -156,10 +160,6 @@ void Lbs_Sort(void);
 #define CSV_ITEM_LEN 256
 
 void Html_Csv(u8 kind);
-
-s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text);
-
-void Html_Comment(void);
 
 void Html_Reset(s8 measure);
 
@@ -327,9 +327,6 @@ extern char gHtmlModeTags_7_6[];
 extern char D_00839DF0[];
 extern char gHtmlModeTags_9_2[];
 extern char gHtmlModeTags_12_5[];
-extern HtmlKeyword gGameStyleKeywords[12];
-extern HtmlKeyword gPageCommentKeywords[43];
-extern HtmlLabel gHtmlLabelInit;
 extern u8 gHtmlHeadingSizes[16];
 extern u8 gFullCharWidths[2][8];
 extern u8 gHalfCharWidths[2][8];
@@ -498,3 +495,363 @@ extern char D_00839DF0[8];
 extern char gHtmlModeTags_9_2[12];
 extern char gHtmlModeTags_12_5[8];
 #pragma rodata off
+
+extern u8 *D_0023C08C;
+extern char D_005F4150[], D_005F4158[], D_005F4160[];
+/* Reads a <GAME-STYLE> list, "KEYWORD=ON" ... (enum GameStyleKeyword):
+ * what the page lets the player do (HtmlState.pageStyle, a PAGE_STYLE_*
+ * bit per keyword), the page's exit number (EXIT=..:n), the back link
+ * (BACK=ON:url, or BACK=ON;url;url... chosen by the exit number), the
+ * scroll and front label settings. */
+void Html_GameStyle(void)
+{
+    char buf[272];
+    u8 kind;
+    u8 *eq;
+    u8 turnOn;
+    u8 *url;
+    s32 i;
+    u8 ch;
+
+    gHtml->cur += 12;   /* past "<GAME-STYLE>" */
+    for (;;) {
+        memset(buf, 0, sizeof(buf));
+        if (Html_ReadQuotedText(buf, sizeof(buf)) != 0) {
+            return;
+        }
+        kind = Html_LookupKeyword(buf, gGameStyleKeywords, sizeof(gGameStyleKeywords));
+        eq = strstr(buf, D_005F4150);
+        if (eq == NULL) {
+            continue;
+        }
+        turnOn = 0;
+        eq[1] = gToUpper[eq[1]];
+        eq[2] = gToUpper[eq[2]];
+        if (strncmp(eq + 1, D_005F4158, strlen(D_005F4158)) == 0) {
+            turnOn = 1;
+        }
+        switch (kind) {
+        case GAME_STYLE_MOUSE:
+            gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_POINTER) | turnOn;
+            break;
+        case GAME_STYLE_SCROLL:
+            gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_VSCROLL) | (turnOn << 1);
+            gHtml->scroll = 0;
+            if (turnOn == 1 && eq[3] == ':') {
+                ch = eq[4];
+                if (ch >= '0' && ch <= '9') {
+                    gHtml->scroll = ch - '0';
+                }
+            } else if (turnOn == 0 && eq[4] == ':') {
+                ch = eq[5];
+                if (ch >= '0' && ch <= '9') {
+                    gHtml->scroll = ch - '0';
+                }
+            }
+            break;
+        case GAME_STYLE_TITLE:
+            gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_STATUS_BAR) | (turnOn << 2);
+            break;
+        case GAME_STYLE_BACK:
+            gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_BACK) | (turnOn << 3);
+            memset(gHtml->backUrl, 0, sizeof(gHtml->backUrl));
+            if (turnOn != 0) {
+                if (eq[3] == ':') {
+                    memcpy(gHtml->backUrl, eq + 4, 255);
+                } else if (eq[3] == ';') {
+                    url = eq + 4;
+                    for (i = 0; i < (*((u8 *)D_0023C08C + 0x4F8B9)); i++) {
+                        eq = strstr(url, D_005F4160);
+                        if (eq == NULL) {
+                            return;
+                        }
+                        url = eq + 1;
+                    }
+                    for (i = 0; i < 255; i++) {
+                        ch = url[i];
+                        if (ch == ';' || ch == 0) {
+                            break;
+                        }
+                        gHtml->backUrl[i] = ch;
+                    }
+                }
+            } else if (eq[4] == ':') {
+                memcpy(gHtml->backUrl, eq + 5, 255);
+            }
+            break;
+        case GAME_STYLE_FORWARD:
+            gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_FORWARD) | (turnOn << 4);
+            break;
+        case GAME_STYLE_CANCEL:
+            gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_CANCEL) | (turnOn << 5);
+            break;
+        case GAME_STYLE_RELOAD:
+            gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_RELOAD) | (turnOn << 6);
+            break;
+        case GAME_STYLE_LINK_U:
+            gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_UNDERLINE_LINKS) | (turnOn << 7);
+            break;
+        case GAME_STYLE_X_SHOW:
+            gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_MSG_ICON) | (turnOn << 8);
+            break;
+        case GAME_STYLE_CHOICE_MV:
+            gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_NO_MSG_ICON) | (turnOn << 9);
+            break;
+        case GAME_STYLE_EXIT:
+            (*((u8 *)D_0023C08C + 0x4F8B9)) = 0;
+            if (eq[3] == ':') {
+                ch = eq[4];
+                if (ch >= '0' && ch <= '9') {
+                    (*((u8 *)D_0023C08C + 0x4F8B9)) = ch - '0';
+                }
+            }
+            break;
+        case GAME_STYLE_FRONT_LABEL:
+            gHtml->frontLabel = 0;
+            if (eq[3] == ':') {
+                ch = eq[4];
+                if (ch >= '0' && ch <= '9') {
+                    gHtml->frontLabel = ch - '0';
+                }
+            }
+            break;
+        }
+    }
+}
+
+/* Html_ParseTag: at a '<' or '&' (or inside a tag), looks the upper-cased
+ * text up in the tag set: moves *cur past the tag's name, sets the mode
+ * (or the comment flag) and calls the tag's handler. 0 when a tag was
+ * handled (or an unknown tag skipped), 1 when the text is not a tag, -1
+ * on an error. */
+s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text)
+{
+    u8 name[16];
+    HtmlTag *tag;
+    s32 i;
+    s32 k;
+    u8 *end;
+
+    switch (gHtml->parseState) {
+    case 0:
+        if (**cur != '<' && **cur != '&') {
+            break;
+        }
+        gHtml->parseState = 1;
+    case 1:
+        tag = set->tags;
+        for (k = 0; k < 13 && (*cur)[k] != 0; k++) {
+            name[k] = gToUpper[(*cur)[k]];
+        }
+        for (i = 0; i < set->count; i++, tag++) {
+            if (strncmp(name, tag->name, tag->size - 1) == 0) {
+                gHtml->tagCount++;
+                if (tag->next != 0) {
+                    gHtml->mode = tag->next;
+                } else {
+                    gHtml->inComment = 1;
+                }
+                *cur += tag->size - 1;
+                if (tag->handler(cur, text) < 0) {
+                    return -1;
+                }
+                {
+                    HtmlState *html = gHtml;
+                    s32 nextMode = html->mode;
+
+                    if (nextMode == 2 || nextMode == 18) { /* the body, and mode 18 */
+                        html->parseState = 0;
+                    } else {
+                        html->parseState = 2;
+                    }
+                }
+                return 0;
+            }
+        }
+        gHtml->parseState = 0;
+        if (i == set->count && **cur != '&') {
+            end = strstr(*cur, ">");
+            if (end != NULL) {
+                *cur = end + 1;
+                return 0;
+            }
+            *cur += strlen((char *)*cur);
+        }
+        break;
+    default:
+        tag = set->tags;
+        for (k = 0; k < 13 && (*cur)[k] != 0; k++) {
+            name[k] = gToUpper[(*cur)[k]];
+        }
+        for (i = 0; i < set->count; i++, tag++) {
+            if (strncmp(name, tag->name, tag->size - 1) == 0) {
+                if (tag->next != 0) {
+                    gHtml->mode = tag->next;
+                } else {
+                    gHtml->inComment = 1;
+                }
+                *cur += tag->size - 1;
+                if (tag->handler(cur, text) < 0) {
+                    return -1;
+                }
+                if (gHtml->mode == 2) {
+                    gHtml->parseState = 0;
+                }
+                return 0;
+            }
+        }
+        break;
+    }
+    return 1;
+}
+
+extern char D_005F41D0[];
+extern char D_005F41E0[];
+extern char D_005F41F8[];
+extern char D_005F4200[];
+extern char D_005F4210[];
+/* Reads a comment of the page. <!--MMBB-FLAG-PASS-n-->: with 2 (and
+ * gMmbbPass2Shown clear, as it always is) the page skips to
+ * <!--/MMBB-FLAG-PASS-->. On the second measuring pass (measure 1), a
+ * <GAME-STYLE> before the comment's end; on the drawing pass, the page
+ * keyword at the comment's start (PAGE_KW_*: the page's kind in pageKind,
+ * an access key in accessKey, the <CSV> kind in csvKind) and, with a
+ * <CSV> kind, a <CSV> block before the comment's end. */
+void Html_Comment(void)
+{
+    char id[16];
+    s32 skip = 0;
+    u8 *pos;
+    u8 keyword;
+    s32 ch;
+
+    pos = gHtml->cur;
+    if (*pos == 'M' && strncmp(pos, D_005F41D0, 14) == 0) {
+        gHtml->cur += 14;   /* past D_005F41D0 */
+        pos = gHtml->cur;
+        switch (pos[1]) {
+        case '1':
+            skip = 0;
+            break;
+        case '2':
+            skip = 1;
+            break;
+        case '3':
+            skip = 1;
+            break;
+        }
+        if (skip) {
+            pos = strstr(pos, D_005F41E0);
+            if (pos != NULL) {
+                gHtml->cur = pos + 19;  /* at the D_005F41F8 that ends the comment */
+            }
+        }
+    } else if (gHtml->measure == HTML_PASS_LAYOUT) {
+        while ((ch = *(pos = gHtml->cur)) != 0) {
+            if (ch == '-') {
+                if (strncmp(pos, D_005F41F8, 3) == 0) {
+                    return;
+                }
+            } else if (ch == '<') {
+                if (strncmp(pos, D_005F4200, 12) == 0) {
+                    Html_GameStyle();
+                }
+                break;
+            }
+            gHtml->cur++;
+        }
+    } else if (gHtml->measure == HTML_PASS_DRAW) {
+        keyword = Html_PageKeyword(gHtml->cur, gPageCommentKeywords, 0x150);
+        switch (keyword) {
+        case PAGE_KW_TOP_SIGNUP:
+        case 2:
+        case PAGE_KW_COMP_SIGNUP:
+            gHtml->pageButton = 1;
+        case PAGE_KW_INP_SIGNUP:
+        case 5:
+        case PAGE_KW_INP_PWCHANGE:
+        case PAGE_KW_CMP_PWCHANGE:
+        case PAGE_KW_CRS_TOP:
+        case PAGE_KW_COMP_LOGIN:
+        case PAGE_KW_KEICAN_MMBB:
+        case PAGE_KW_CANCAN_MMBB:
+            gHtml->pageKind = keyword;
+            break;
+        case 8:     /* the access keys */
+        case 10:
+        case 11:
+        case 40:
+        case 44:
+        case 45:
+        case 46:
+        case 47:
+            gHtml->accessKey = keyword;
+            break;
+        case PAGE_KW_LOGIN_ID:
+            if (gHtml->pageKind == PAGE_KW_COMP_SIGNUP) {
+                gHtml->accessKey = keyword;
+                strncpy(id, (char *)gHtml->cur + gPageCommentKeywords[8].size + 2, 10);
+                id[10] = 0;
+                Form_SetLoginId((u8 *) id);
+            }
+            break;
+        case PAGE_KW_PAGE_BUTTON:
+            gHtml->pageButton = 1;
+            break;
+        case PAGE_KW_CSV_SESSION:
+        case PAGE_KW_CSV_ACCOUNT:
+        case PAGE_KW_CSV_SERVERS:
+        case PAGE_KW_CSV_RESULT:
+            gHtml->csvKind = keyword - (PAGE_KW_CSV_SESSION - CSV_KIND_SESSION);
+            break;
+        case PAGE_KW_CRS_MENU:
+            gHtml->csvKind = CSV_KIND_MENU;
+            gHtml->pageKind = keyword;
+            break;
+        case 20:  /* 20-32: nothing */
+        case 21:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+        case 30:
+        case 31:
+        case 32:
+            break;
+        case PAGE_KW_CSV_PORTAL:
+            gHtml->csvKind = CSV_KIND_PORTAL;
+            gHtml->pageKind = keyword;
+            break;
+        case PAGE_KW_CSV_ADD_USER:
+            if (gHtml->csvKind == CSV_KIND_SESSION) {
+                gHtml->csvKind = CSV_KIND_ACCOUNT;
+            }
+            break;
+        case PAGE_KW_CSV_ARM:
+            gHtml->csvArmed = 1;
+            break;
+        case PAGE_KW_NONE:
+            if (gHtml->csvKind == CSV_KIND_NONE) {
+                break;
+            }
+            while ((ch = *(pos = gHtml->cur)) != 0) {
+                if (ch == '-') {
+                    if (strncmp(pos, D_005F41F8, 3) == 0) {
+                        return;
+                    }
+                } else if (ch == '<') {
+                    if (strncmp(pos, D_005F4210, 5) == 0) {
+                        Html_Csv(gHtml->csvKind);
+                    }
+                    break;
+                }
+                gHtml->cur++;
+            }
+            break;
+        }
+    }
+}

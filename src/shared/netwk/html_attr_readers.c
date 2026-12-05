@@ -10,6 +10,12 @@
 #define gCharClass D_005E46F0
 #define gToUpper D_005E48F0
 
+#define Html_ParseNumber get_numeric_parameter2
+#define Html_ParseLength get_numeric_parameter4
+#define Html_ParseColor get_numeric_parameter5
+#define gHtmlHash D_005F4B08
+#define gHexDigitValues D_005E47F0
+#define gHtmlColorNames D_005E4250
 #include "mh2/common.h"
 #include "mh2/html.h"
 #include "mh2/browser.h"
@@ -494,3 +500,93 @@ extern char gHtmlColorNames_145[8];
 extern char gHtmlColorNames_146[12];
 extern char gHtmlHash[8];
 #pragma rodata off
+
+/* A number: the decimal digits of s (other characters are skipped). */
+s32 Html_ParseNumber(char *str)
+{
+    u8 *pos = (u8 *)str;
+    s32 len;
+    s32 i;
+    s32 n;
+
+    len = strlen(str);
+    n = 0;
+    for (i = 0; i < len; pos++, i++) {
+        if (*pos <= '9' && *pos >= '0') {
+            n *= 10;
+            n += *pos - '0';
+        }
+    }
+    return n;
+}
+
+/* A length: "N" pixels, or "N%" of whole (of the page's 584 when whole is
+ * 0). */
+s32 Html_ParseLength(char *str, s32 whole)
+{
+    s32 len;
+    s32 i;
+    s32 n;
+
+    len = strlen(str);
+    n = 0;
+    if ((u8)str[len - 1] != '%') {
+        for (i = 0; i < len; str++, i++) {
+            if (*(u8 *)str <= '9' && *(u8 *)str >= '0') {
+                n *= 10;
+                n += *(u8 *)str - '0';
+            }
+        }
+    } else {
+        for (i = 0; i < len - 1; str++, i++) {
+            if (*(u8 *)str <= '9' && *(u8 *)str >= '0') {
+                n *= 10;
+                n += *(u8 *)str - '0';
+            }
+        }
+        if (whole != 0) {
+            n = whole * n / 100;
+        } else {
+            n = n * PAGE_VIEW_W / 100;
+        }
+    }
+    return n;
+}
+
+/* A colour: "#RRGGBB" or a colour name (gHtmlColorNames); -1 when unknown. */
+s32 Html_ParseColor(char *str)
+{
+    char buf[256];
+    s32 j;
+    s32 rgb = 0;
+    s32 len;
+    s32 i;
+    u8 digit;
+    HtmlColor *names;
+    HtmlColor *entry;
+
+    len = strlen(str);
+    if (strncmp(str, gHtmlHash, 1) == 0) {
+        str++;
+        for (i = 1; i < len; str++, i++) {
+            digit = gHexDigitValues[(u8)*str];
+            if (digit) {
+                rgb *= 16;
+                rgb += digit - 1;
+            }
+        }
+        return rgb;
+    }
+    len = strlen(str);
+    for (j = 0; j < len; j++) {
+        buf[j] = gToUpper[(u8)str[j]];
+    }
+    buf[j] = 0;
+    names = gHtmlColorNames;
+    for (i = 0; i < HTML_COLOR_NAMES; i++) {
+        if (strncmp(buf, names[i].name, names[i].size) == 0) {
+            return (names[i].r << 16) + (names[i].g << 8) + names[i].b;
+        }
+    }
+    return -1;
+}

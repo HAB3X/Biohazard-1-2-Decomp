@@ -1,9 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_001C48E8 memset
-#define func_00BB3380 func_006E3848
-#define func_00BC0A38 func_006F09F0
-#define func_00BC0A88 func_006F0A40
+/* netdnas: sets a digest context's method, resizing and clearing its state. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -61,29 +57,39 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_001C48E8 memset
+#define func_00BB3380 func_006E3848 /* ERR_put_error */
+#define func_00BC0A38 func_006F09F0 /* R_malloc */
+#define func_00BC0A88 func_006F0A40 /* R_free */
+
 #include "pes6/https/hmac_state.h"
 
+/* likely: EVP_MD_CTX_set_digest (high; same instructions as nethttp's EVP_MD_CTX_set_digest; name held: already a
+   symbol of the game) */
 // src: PES6 src/overlays/https/func_00BB46C8.c func_00BB46C8
 s32 func_006E4B90(RcomEvpDigest *ctx, const EVP_MD *method) {
     if (ctx->method) {
-        func_001C48E8(ctx->state, 0, ctx->stateSize);
+        memset(ctx->state, 0, ctx->stateSize);
         if (ctx->stateSize != method->ctx_size) {
-            func_00BC0A88(ctx->state);
+            func_006F0A40(ctx->state);
             ctx->state = 0;
             ctx->stateSize = 0;
         }
     }
     if (method && !ctx->state) {
-        ctx->state = func_00BC0A38(method->ctx_size);
+        ctx->state = func_006F09F0(method->ctx_size);
         if (!ctx->state) {
-            func_00BB3380(6, 118, 33, 0, 0);
+            func_006E3848(6, 118, 33, 0, 0);
             return 0;
         }
     }
     ctx->method = method;
-    if (method)
+    if (method) {
         ctx->stateSize = method->ctx_size;
-    if ((s32)ctx->stateSize > 0)
-        func_001C48E8(ctx->state, 0, ctx->stateSize);
+    }
+    if ((s32)ctx->stateSize > 0) {
+        memset(ctx->state, 0, ctx->stateSize);
+    }
     return 1;
 }

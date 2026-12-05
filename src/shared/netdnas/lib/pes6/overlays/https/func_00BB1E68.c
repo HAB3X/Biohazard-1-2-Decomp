@@ -1,9 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_001C48E8 memset
-#define func_00BB3380 func_006E3848
-#define func_00BC0A38 func_006F09F0
-#define func_00BC0A88 func_006F0A40
+/* netdnas: starts a digest: takes the method (or keeps the last), gives it a state block of its size and runs its
+   optional preparation and its init. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -61,39 +58,51 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_001C48E8 memset
+#define func_00BB3380 func_006E3848 /* ERR_put_error */
+#define func_00BC0A38 func_006F09F0 /* R_malloc */
+#define func_00BC0A88 func_006F0A40 /* R_free */
+
 #include "pes6/https/hmac_state.h"
 
+/* a digest method with the extra preparation call this library adds */
 typedef struct {
     EVP_MD digest;
     void (*prepare)(void *state, const void *parameter);
     const void *parameter;
 } RcomDigestMethod;
 
+/* likely: EVP_DigestInit (high; same instructions as nethttp's EVP_DigestInit; name held: already a symbol of the
+   game) */
 // src: PES6 src/overlays/https/func_00BB1E68.c func_00BB1E68
 s32 func_006E2330(RcomEvpDigest *ctx, const EVP_MD *method) {
     const RcomDigestMethod *extended;
-    if (!method)
-        method = ctx->method;
-    else
-        ctx->method = method;
     if (!method) {
-        func_00BB3380(6, 113, 117, 0, 0);
+        method = ctx->method;
+    } else {
+        ctx->method = method;
+    }
+    if (!method) {
+        func_006E3848(6, 113, 117, 0, 0);
         return 0;
     }
     if (!ctx->state || (s32)ctx->stateSize < method->ctx_size) {
-        if (ctx->state)
-            func_00BC0A88(ctx->state);
-        ctx->state = func_00BC0A38(method->ctx_size);
+        if (ctx->state) {
+            func_006F0A40(ctx->state);
+        }
+        ctx->state = func_006F09F0(method->ctx_size);
         if (!ctx->state) {
-            func_00BB3380(6, 113, 33, 0, 0);
+            func_006E3848(6, 113, 33, 0, 0);
             return 0;
         }
-        func_001C48E8(ctx->state, 0, method->ctx_size);
+        memset(ctx->state, 0, method->ctx_size);
     }
     ctx->stateSize = method->ctx_size;
     extended = (const RcomDigestMethod *)method;
-    if (extended->prepare)
+    if (extended->prepare) {
         extended->prepare(ctx->state, extended->parameter);
+    }
     method->init(ctx->state);
     return 1;
 }

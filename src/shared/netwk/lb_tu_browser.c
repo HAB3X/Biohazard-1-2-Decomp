@@ -16,8 +16,6 @@ void BsUrlCopy_SS();
 int BsUrlCompare_SS();
 BSNODE *bs_route_queue_add();
 BSNODE *bs_route_queue_free_after();
-BSNODE *bs_route_queue_forward(BSNODE *head, BSNODE *p);
-BSNODE *bs_route_queue_back(BSNODE *head, BSNODE *p);
 BSNODE *bs_cache_queue_get_last();
 void bs_cache_queue_image_free_all();
 void bs_request_queue_free_node();
@@ -31,8 +29,6 @@ extern BSNODE BcRequest_head;
 extern u8 BcCurrentPage[0x14];
 extern u8 BsCachePost[0x1000];
 BSNODE *bs_request_queue_add(BSNODE *head, char *url);
-void bs_page_status_flag_set();
-u8 *bs_route_current_page_status();
 char *BsRouteCurrent();
 int BsUrlFileExtensionGet();
 
@@ -47,8 +43,6 @@ BSNODE *bs_route_queue_free_reverse();
 BSNODE *bs_route_queue_free_after(BSNODE *arg0, BSNODE *arg1);
 
 void bs_route_commit(BSNODE *head, BSNODE *req, void *c);
-
-void bs_page_status_flag_set(u8 *p, int bit, int on);
 
 s32 bs_page_status_flag_get(u8 *arg0, s32 arg1);
 
@@ -96,11 +90,6 @@ int BsRouteForwardCheck(void);
 char *BsRouteBack(void);
 
 int BsRouteBackCheck(void);
-
-// src: MH1 0x005E6C60
-u8 *bs_route_current_page_status() {
-    return &BcRoute_cur->x108;
-}
 
 char *BsRouteReload(void);
 
@@ -220,6 +209,49 @@ void func_0056DF60(void **req) {
     BcCurrentPage[0] = 1;
 }
 
+BSNODE *func_0056E340(char *, s32, u8 *);
+
+/* Starts a queued page request: resolves its URL against the current page, takes the page cache node and, unless
+ * it is cached already, an HTTP request to fill it. */
+// src: MH2 BrowserReq_StartPage
+void func_0056E9D0(BSREQ *r) {
+    char url[0x100];
+    BSNODE *c;
+    BSTASK *t;
+
+    BsUrlCopy_SS(url, r->url);
+    if (BsUrlParse(BsRouteCurrent(), url) == 0) {
+        r->used = 6;
+        r->x124 = 2;
+        r->x125 = 0;
+        r->cache = 0;
+        return;
+    }
+    c = func_0056E340(url, r->x10C, r->x108);
+    if (c == 0) {
+        r->used = 6;
+        r->x124 = 8;
+        r->x125 = 0;
+        return;
+    }
+    r->cache = (u32)c;
+    switch (c->used) {
+    case 2:
+        r->used = 5;
+        r->task = 0;
+        break;
+    case 3:
+        r->used = 3;
+        t = HttpTaskPull();
+        r->task = t;
+        bs_request_set_task_core(t, c->url, BsProxyUseFlag, BsProxyUrlstr, BsProxyUrlstr_S, r->x10C == 6 || r->x10C == 2,
+                                 *(u8 **)((u8 *)c + 0x10C), 0x8000, r->x110, 0, 0, 0, 0, r->x10C == 3, (u8 *)D_0023C08C + 0x4BF5C, 1);
+        break;
+    case 6:
+        break;
+    }
+}
+
 /* original bytes: build/raw/bs_request_set_task_image.inc (config/c_rawfuncs.txt) */
 // src: MH1 0x005E7940
 void bs_request_set_task_image(BSNODE *r) {
@@ -289,9 +321,9 @@ extern char *bs_strtbl_mmbb_ng_msg[];
 extern char *bs_strtbl_cap_dialog[];
 extern char *bs_strtbl_err_dialog[2];
 
-void txn_apply_reply_status(NetBsReq *);
+void txn_apply_reply_status();
 s32 func_007129E0(void);
-void func_0056E9D0(NetBsReq *);
+void func_0056E9D0();
 void bs_request_set_task_image(BSNODE *r);
 
 /* Steps the browser's request queue until its head. */

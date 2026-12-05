@@ -1,13 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00121430 strcat
-#define func_001C80F0 strlen
-#define func_00BB39C0 func_006E3E88
-#define func_00BC0A38 func_006F09F0
-#define func_00BC0A60 func_006F0A18
-#define func_00BC0A88 func_006F0A40
-/* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_add_error_data).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: joins the given strings into one buffer and attaches it to the newest error. Adapted from SSLeay 0.9.0b,
+   crypto/err/err.c (ERR_add_error_data). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -65,48 +58,56 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BB39C0 func_006E3E88 /* ERR_set_error_data */
+#define func_00BC0A88 func_006F0A40 /* R_free */
+
 #include "pes6/https/error_state.h"
 
+extern char *func_006F09F0(int size);                                                    /* R_malloc */
+extern void *func_006F0A18(void *block, unsigned int size, unsigned int previousSize);   /* R_realloc */
+extern unsigned int strlen(const char *text);
+extern char *strcat(char *destination, const char *source);
+
+/* match: this compiler's variable arguments written out, as the file has no stdarg.h */
 typedef char *va_list;
 #define va_start(list, last) \
-    ((list) = (char *)__builtin_next_arg(last) - \
-              (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8))
+    ((list) = (char *)__builtin_next_arg(last) - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8))
 #define va_arg_pointer(list) (*(char **)(((list) += 8) - 8))
 #define va_end(list) ((void)0)
 
-extern char *func_00BC0A38(int size);
-extern void *func_00BC0A60(void *block, unsigned int size, unsigned int previousSize);
-extern unsigned int func_001C80F0(const char *text);
-extern char *func_00121430(char *destination, const char *source);
-
+/* likely: ERR_add_error_data (high; same instructions as nethttp's ERR_add_error_data; name held: already a symbol
+   of the game) */
 // src: PES6 src/overlays/https/func_00BB3A18.c func_00BB3A18
 void func_006E3EE0(int count, ...) {
     va_list args;
     char *part, *next, *data;
     int i, used, capacity = 64;
-    data = func_00BC0A38(capacity + 1);
-    if (!data)
+    data = func_006F09F0(capacity + 1);
+    if (!data) {
         return;
+    }
     data[0] = '\0';
     va_start(args, count);
     used = 0;
     for (i = 0; i < count; i++) {
         part = va_arg_pointer(args);
-        if (!part)
+        if (!part) {
             continue;
-        used += func_001C80F0(part);
+        }
+        used += strlen(part);
         if (used > capacity) {
-            next = func_00BC0A60(data, used + 21, capacity + 1);
+            next = func_006F0A18(data, used + 21, capacity + 1);
             capacity = used + 20;
             if (!next) {
-                func_00BC0A88(data);
+                func_006F0A40(data);
                 va_end(args);
                 return;
             }
             data = next;
         }
-        func_00121430(data, part);
+        strcat(data, part);
     }
-    func_00BB39C0(data, ERR_TXT_MALLOCED | ERR_TXT_STRING);
+    func_006E3E88(data, ERR_TXT_MALLOCED | ERR_TXT_STRING);
     va_end(args);
 }

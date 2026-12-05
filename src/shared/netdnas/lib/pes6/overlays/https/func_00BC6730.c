@@ -4,16 +4,6 @@
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC6730.c. */
 #include "netdnas_sslc.h"
 
-struct sslc_rsa_st {
-    unsigned char unk00[4]; /* 0x00 */
-    void *unk04;            /* 0x04: likely eitems */
-    unsigned char unk08[4]; /* 0x08 */
-    void *unk0C;            /* 0x0C: likely pk_ctx */
-    int references;         /* 0x10 */
-    unsigned char unk14[4]; /* 0x14 */
-    void *unk18;            /* 0x18: likely extra_buf */
-};
-
 extern void func_006EDD20(void *context); /* likely PK_CTX_free */
 extern void func_006EFD58(void *items);   /* likely R_EITEMS_free */
 extern char D_00777618[]; /* "./pubkey/rsa/../../pubkey/rsa/rsa_pk.c" */

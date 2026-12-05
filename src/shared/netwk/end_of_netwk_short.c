@@ -11,14 +11,10 @@ int func_001AD470();
 int func_001B39B0();
 int free_channel_slots_4200_and_flush();
 
-#include "netwk_front.h"
-extern s8 D_0062E230[];
-extern u8 D_0062E65B[];
 void func_005D27F0(void);
 void func_00551170(s32);
 void func_005D0110();
 
-#include "netwk_front.h"
 extern s8 D_0062E230[], D_0062E23E[], D_0062E23F[], D_0062E240[], D_0062E241[];
 extern u8 D_0062DCBC[], D_0062DCC0[];
 extern NetPlazaInfo PlazaInfo[];
@@ -48,7 +44,6 @@ void func_005D27F0(void) {
     memset(PlazaInfo, 0, 0x28C8);
 }
 
-void func_00542840(u8 *);
 void clear_task_busy_flag(u8 *);
 void SoftKeyboard_exit(void);
 
@@ -97,11 +92,7 @@ void func_005D2E90(NetResult res) {
     }
 }
 
-#include "netwk_front.h"
-extern s8 D_0062E230[];
-extern s8 D_0062E240[];
 extern s8 D_0062E241[];
-extern u8 D_0062E65B[];
 extern u8 D_0062E7F8[];
 void cnLBS_Get_ServerMessage(void *);
 
@@ -118,11 +109,6 @@ void func_005D2F00(NetResult res) {
     }
 }
 
-#include "netwk_front.h"
-extern s8 D_0062E230[];
-extern s8 D_0062E240[];
-extern s8 D_0062E241[];
-extern u8 D_0062E65B[];
 extern s8 D_0062EBA9[];
 void enter_screen_mode(s32);
 
@@ -139,16 +125,9 @@ void func_005D2F90(NetResult res) {
     }
 }
 
-#include "netwk_front.h"
-extern s8 D_0062E230[];
 extern s8 D_0062E23F[];
-extern s8 D_0062E240[];
-extern s8 D_0062E241[];
-extern u8 D_0062E65B[];
-extern u8 D_0062E7F8[];
 extern u8 D_0062EB7E[];
 extern s32 D_0062EBA0[];
-void cnLBS_Get_ServerMessage(void *);
 
 void func_005D3010(NetResult res) {
     if (D_0062E230[0] != 6 && D_0062E65B[0] == 9) {
@@ -166,14 +145,6 @@ void func_005D3010(NetResult res) {
         }
     }
 }
-
-#include "netwk_front.h"
-extern s8 D_0062E230[];
-extern s8 D_0062E23F[];
-extern s8 D_0062E240[];
-extern s8 D_0062E241[];
-extern u8 D_0062E65B[];
-extern s32 D_0062EBA0[];
 
 void func_005D30D0(NetResult res) {
     if (D_0062E230[0] != 6 && D_0062E65B[0] == 0xA) {
@@ -208,18 +179,12 @@ extern u16 D_0062E682[], D_0062E684[];
 void cnetGet_Room_LastRecvNumber(u16 *);
 void cnLBS_Get_MatchEntryJoinUser(u16, u16 *, u16 *);
 
-#include "netwk_front.h"
-extern s8 D_0062E230[];
 extern u8 D_0062DCC0[];
-extern NetPlazaInfo PlazaInfo[];
 typedef struct { u16 unk0; u8 unk2[0x15A]; } NetPlazaMark;
 extern NetPlazaMark D_006294A6[];
 void func_0055A700(u16, u8 *);
 
-#include "netwk_front.h"
-extern s8 D_0062E230[];
 extern u8 D_00630BD4[];
-void *memset(void *, int, unsigned int);
 typedef struct { u8 unk0[0x2C24]; u8 unk2C24[8]; u8 unk2C2C[0x14]; u8 unk2C40[0x3A8 - 0x1C]; } NetFrontRoom;
 void func_0055BA20(u16, u8 *, u8 *, u8 *);
 
@@ -260,12 +225,6 @@ void func_005D3380(NetResult res) {
     }
 }
 
-#include "netwk_front.h"
-extern s8 D_0062E230[];
-extern s8 D_0062E23F[];
-extern s8 D_0062E240[];
-extern u8 D_0062E65B[];
-
 void func_005D33E0(NetResult res) {
     if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x16) {
         D_0062E65B[0] = 0;
@@ -277,13 +236,6 @@ void func_005D33E0(NetResult res) {
         }
     }
 }
-
-#include "netwk_front.h"
-extern s8 D_0062E230[];
-extern s8 D_0062E240[];
-extern s8 D_0062E241[];
-extern u8 D_0062E65B[];
-void enter_screen_mode(s32);
 
 void func_005D3450(NetResult res) {
     if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x18) {
@@ -316,6 +268,29 @@ void flSetRenderState(s32 cmd, u32 arg);
 
 typedef struct { u8 pad0[0xBE]; s16 unkBE; u8 unkC0; } ObRowView;
 
+extern u8 D_002F88B8[];
+typedef struct { s16 x; s16 y; } NetSlotPos;
+extern NetSlotPos D_005ED2C0[];
+/* The eight room slots: which one is first and their drawing order. */
+typedef struct { u8 unk0[4]; s32 first; u8 unk8[0x22A4 - 8]; s32 order[8]; } NetSlotWork;
+
+void func_005D3DA0(NetSlotWork *w) {
+    s32 i;
+    s32 k;
+    s32 first;
+
+    w->first = D_002F88B8[0];
+    first = w->first;
+    for (i = 0; i < 8; i++) {
+        w->order[i] = (i - first) & 7;
+    }
+    k = w->first;
+    for (i = 0; i < 8; i++) {
+        *(s16 *)((u8 *)w + (k + 9) * 0x48 + 0xF8) = D_005ED2C0[i].x;
+        k = (k + 1) & 7;
+    }
+}
+
 void func_005D4060(u8 *w) {
     s32 i;
 
@@ -330,7 +305,6 @@ void func_005D4060(u8 *w) {
 }
 
 extern u8 *D_003065FC[];
-void *memset(void *, int, unsigned int);
 void func_001D5400(void *);
 
 void func_005D4A10(s32 v) {
@@ -362,4 +336,23 @@ void func_005D4BD0(s32 tex, Sprite2D *s) {
 void func_005D5B30(u8 v) {
     D_0023C08C->unk68E85 = 4;
     D_0023C08C->unk68E87 = v;
+}
+
+extern u8 D_006BF0E0[];
+extern u8 tmp_friend_data[];
+s32 func_005AB210(u8 *, u8 *, u8 *);
+void func_005AB2F0(u8 *, u8 *);
+
+s32 func_005D5DF0(u8 *w, s8 *s) {
+    s32 i;
+
+    for (i = 0; i < s[5]; i++) {
+        u8 *e = &D_006BF0E0[i * 0x30];
+
+        if (func_005AB210(tmp_friend_data, e, e + 8) != -1) {
+            func_005AB2F0(tmp_friend_data, e);
+        }
+    }
+    s[0]++;
+    return 0;
 }

@@ -1,25 +1,24 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BA0E28 func_006D17C0
-#define func_00BA1820 func_006D21B8
-#include "pes6/https/der_buffer.h"
+/* netdnas: serialises an operation context's BER items: returns the needed length, and writes the bytes when a
+   buffer is given. */
 
-typedef struct {
-    u8 reserved00[0x10];
-    void *value;
-} DerOutputContext;
+#include "netdnas_sslc.h"
 
-extern u64 func_00BA1820(void *value);
-extern s32 func_00BA0E28(void *value, void *output, u64 *written, u64 capacity);
+extern u64 func_006D21B8(void *items);                                             /* BER_ITEMS_recalc_length */
+extern s32 func_006D17C0(void *items, void *output, u64 *written, u64 capacity);   /* BER_ITEMS_encode */
 
+/* likely: OP_CTX_encode (high; same instructions as nethttp's OP_CTX_encode; name held: already a symbol of the
+   game) */
 // src: PES6 src/overlays/https/func_00BB9180.c func_00BB9180
 s32 func_006E9170(void *context, void *output, u64 *written, u64 capacity) {
-    DerOutputContext *writer = context;
-    u64 length = func_00BA1820(writer->value);
+    SslcOpCtx *writer = context;
+    u64 length = func_006D21B8(writer->unk10);
 
-    if (written)
+    if (written) {
         *written = length;
-    if (!output)
+    }
+    if (!output) {
         return 0;
-    return func_00BA0E28(writer->value, output, written, capacity);
+    }
+    return func_006D17C0(writer->unk10, output, written, capacity);
 }

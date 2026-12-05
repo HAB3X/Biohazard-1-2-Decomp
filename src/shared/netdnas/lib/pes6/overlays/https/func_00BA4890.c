@@ -1,9 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA4428 func_006D4DC0
-#define func_00BA4490 func_006D4E28
-/* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_bin2bn).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: reads big-endian bytes into a big number, making one when none is given. Adapted from OpenSSL 0.9.4,
+   crypto/bn/bn_lib.c (BN_bin2bn). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -61,25 +58,33 @@
  * [including the GNU Public Licence.]
  */
 
-#define func_00BA45C8 func_006D4F60
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BA4428 func_006D4DC0 /* bn_fix_top */
+#define func_00BA4490 func_006D4E28 /* BN_new */
+#define func_00BA45C8 func_006D4F60 /* bn_expand2 */
+
 #include "pes6/https/bignum.h"
 
+/* likely: BN_bin2bn (high; same instructions as nethttp's BN_bin2bn; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA4890.c func_00BA4890
 BIGNUM *func_006D5228(const unsigned char *source, int length, BIGNUM *result) {
     unsigned int i, offset, remaining;
     unsigned long word;
-    if (!result)
-        result = func_00BA4490();
-    if (!result)
+    if (!result) {
+        result = func_006D4E28();
+    }
+    if (!result) {
         return 0;
+    }
     word = 0;
     remaining = length;
     if (!remaining) {
         result->top = 0;
         return result;
     }
-    if (!bn_expand_bytes(result, (int)(remaining + 2)))
+    if (!bn_expand_bytes(result, (int)(remaining + 2))) {
         return 0;
+    }
     i = (remaining - 1) / BN_BYTES + 1;
     offset = (remaining - 1) % BN_BYTES;
     result->top = i;
@@ -91,6 +96,6 @@ BIGNUM *func_006D5228(const unsigned char *source, int length, BIGNUM *result) {
             offset = BN_BYTES - 1;
         }
     }
-    func_00BA4428(result);
+    func_006D4DC0(result);
     return result;
 }

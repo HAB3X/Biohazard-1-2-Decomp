@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA4428 func_006D4DC0
-/* Adapted from OpenSSL 0.9.4, crypto/bn/bn_add.c (BN_usub).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: subtracts one big number from a larger one, word by word with borrow, ignoring signs. Adapted from
+   OpenSSL 0.9.4, crypto/bn/bn_add.c (BN_usub). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -60,20 +58,26 @@
  * [including the GNU Public Licence.]
  */
 
-#define func_00BA45C8 func_006D4F60
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BA4428 func_006D4DC0 /* bn_fix_top */
+#define func_00BA45C8 func_006D4F60 /* bn_expand2 */
+
 #include "pes6/https/bignum.h"
 
+/* likely: BN_usub (high; same instructions as nethttp's BN_usub; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA3490.c func_00BA3490
 int func_006D3E28(BIGNUM *result, const BIGNUM *a, const BIGNUM *b) {
     int max, min, i, borrow;
     const unsigned long *ap, *bp;
     unsigned long x, y, *rp;
-    if (a->top < b->top)
+    if (a->top < b->top) {
         return 0;
+    }
     max = a->top;
     min = b->top;
-    if (!bn_wexpand(result, max))
+    if (!bn_wexpand(result, max)) {
         return 0;
+    }
     ap = a->d;
     bp = b->d;
     rp = result->d;
@@ -96,29 +100,34 @@ int func_006D3E28(BIGNUM *result, const BIGNUM *a, const BIGNUM *b) {
             x = *ap++;
             y = x - 1;
             *rp++ = y;
-            if (x > y)
+            if (x > y) {
                 break;
+            }
         }
     }
     if (rp != ap) {
         for (;;) {
-            if (i++ >= max)
+            if (i++ >= max) {
                 break;
+            }
             rp[0] = ap[0];
-            if (i++ >= max)
+            if (i++ >= max) {
                 break;
+            }
             rp[1] = ap[1];
-            if (i++ >= max)
+            if (i++ >= max) {
                 break;
+            }
             rp[2] = ap[2];
-            if (i++ >= max)
+            if (i++ >= max) {
                 break;
+            }
             rp[3] = ap[3];
             rp += 4;
             ap += 4;
         }
     }
     result->top = max;
-    func_00BA4428(result);
+    func_006D4DC0(result);
     return 1;
 }

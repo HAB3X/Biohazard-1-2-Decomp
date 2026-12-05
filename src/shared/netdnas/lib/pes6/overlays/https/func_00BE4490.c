@@ -1,15 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BE61C0 func_00715078
-#include "pes6/types.h"
-#include "pes6/https/method_dispatch.h"
+/* netdnas: feeds data to the feedback mode chosen at Init, which drives the block cipher it is given. */
+
+#include "netdnas_bsafe.h"
 
 // src: PES6 src/overlays/https/func_00BE4490.c func_00BE4490
-s32 func_00713348(MethodPair *pair, void *key, void *state, void *out, u32 *written, const void *in,
-                  u32 length, void *options) {
-    s32 status =
-        pair->first->finish.first(pair->firstContext, key, state, out, written, in, length, options);
-    if (status)
-        return func_00BE61C0(status);
+s32 AHChooseFeedbackUpdate(AHChooseFeedback *self, void *blockMethods, void *blockState, void *out, u32 *outLen,
+                           const void *in, u32 inLen, void *surrender) {
+    s32 status = ((const A_FeedbackAlga *)self->choice.methods)
+                     ->Update(self->choice.context.data, blockMethods, blockState, out, outLen, in, inLen, surrender);
+
+    if (status) {
+        return ConvertAlgaeError(status);
+    }
     return status;
 }

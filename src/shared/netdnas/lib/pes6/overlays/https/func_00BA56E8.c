@@ -1,11 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA4428 func_006D4DC0
-#define func_00BA46D0 func_006D5068
-#define func_00BA4808 func_006D51A0
-#define func_00BA5810 func_006D61A8
-/* Adapted from OpenSSL 0.9.4, crypto/bn/bn_mul.c (BN_mul).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: multiplies two big numbers, through a scratch number when the result is one of them. Adapted from OpenSSL
+   0.9.4, crypto/bn/bn_mul.c (BN_mul). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -63,33 +58,43 @@
  * [including the GNU Public Licence.]
  */
 
-#define func_00BA45C8 func_006D4F60
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BA4428 func_006D4DC0 /* bn_fix_top */
+#define func_00BA46D0 func_006D5068 /* BN_copy */
+#define func_00BA4808 func_006D51A0 /* BN_set_word */
+#define func_00BA45C8 func_006D4F60 /* bn_expand2 */
+
 #include "pes6/https/bignum.h"
 
-extern void func_00BA5810(unsigned long *out, unsigned long *a, int aWords, unsigned long *b, int bWords);
+extern void func_006D61A8(unsigned long *out, unsigned long *a, int aWords, unsigned long *b,
+                          int bWords); /* bn_mul_normal */
 
+/* likely: BN_mul (high; same instructions as nethttp's BN_mul; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA56E8.c func_00BA56E8
 int func_006D6080(BIGNUM *result, BIGNUM *a, BIGNUM *b, BN_CTX *ctx) {
     BIGNUM *work;
     int aWords = a->top, bWords = b->top;
     int words, negative;
     if (!aWords || !bWords) {
-        func_00BA4808(result, 0);
+        func_006D51A0(result, 0);
         return 1;
     }
     words = aWords + bWords;
     negative = a->neg ^ b->neg;
-    if (result == a || result == b)
+    if (result == a || result == b) {
         work = &ctx->bn[ctx->tos + 1];
-    else
+    } else {
         work = result;
-    if (!bn_wexpand(work, words))
+    }
+    if (!bn_wexpand(work, words)) {
         return 0;
+    }
     work->top = words;
-    func_00BA5810(work->d, a->d, aWords, b->d, bWords);
+    func_006D61A8(work->d, a->d, aWords, b->d, bWords);
     result->neg = negative;
-    func_00BA4428(work);
-    if (result != work)
-        func_00BA46D0(result, work);
+    func_006D4DC0(work);
+    if (result != work) {
+        func_006D5068(result, work);
+    }
     return 1;
 }

@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA4268 func_006D4C00
-/* Adapted from OpenSSL_0_9_2b, crypto/bn/bn_lib.c (BN_bn2bin). See THIRD_PARTY.md. */
+/* netdnas: writes a big number's magnitude as big-endian bytes and returns the length. Adapted from OpenSSL_0_9_2b,
+   crypto/bn/bn_lib.c (BN_bn2bin). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -59,16 +58,17 @@
  * [including the GNU Public Licence.]
  */
 
-#include "pes6/https/ssleay_091b_types.h"
+#include "netdnas_sslc.h"
 
-extern int func_00BA4268(const BIGNUM *n);
+extern int func_006D4C00(const BIGNUM *number); /* BN_num_bits */
 
+/* likely: BN_bn2bin (high; same instructions as nethttp's BN_bn2bin; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA49D0.c func_00BA49D0
 int func_006D5368(const BIGNUM *number, unsigned char *out) {
     int length, i;
     unsigned long limb;
 
-    length = i = (func_00BA4268(number) + 7) / 8;
+    length = i = (func_006D4C00(number) + 7) / 8;
     while (i-- > 0) {
         limb = number->d[i / 8];
         *out++ = (unsigned char)(limb >> (8 * (i % 8))) & 0xff;

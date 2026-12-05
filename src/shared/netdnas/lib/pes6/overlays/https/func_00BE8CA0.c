@@ -1,14 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BE8B08 func_00717BF0
-#include "pes6/https/asn_integer.h"
+/* netdnas: reads a two-byte INTEGER and requires it to equal the expected value. */
+
+#include "netdnas_bsafe.h"
 
 // src: PES6 src/overlays/https/func_00BE8CA0.c func_00BE8CA0
-s32 func_00717D88(const HttpsAsnValue *value, const u16 *expected) {
+s32 BERConstraintUint2(const BER_ELEMENT *item, const u16 *expected) {
     u16 number;
-    s32 status = func_00BE8B08(value, &number);
+    s32 status = BERDecodeUint2(item, &number);
 
-    if (status)
+    if (status) {
         return status;
-    return number == *expected ? 0 : 0x801;
+    }
+    return number == *expected ? 0 : BER_ERR_INPUT_DATA;
 }

@@ -1,14 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00B9D490 func_006CE000
-#define func_00B9EFB0 func_006CF948
-#define func_00B9F608 func_006CFFA0
-#define func_00B9F690 func_006D0028
-#define func_00BB3380 func_006E3848
-#define func_00BC0A38 func_006F09F0
-#define func_00BC0A88 func_006F0A40
-/* PAL d2i_ASN1_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c.
- * See THIRD_PARTY.md. */
+/* netdnas: decodes a DER string of the expected tag and class into an ASN1_STRING, collecting the pieces of a
+   constructed encoding. PAL d2i_ASN1_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -66,28 +58,16 @@
  * [including the GNU Public Licence.]
  */
 
-#include "pes6/https/ssleay_091b_types.h"
+#include "netdnas_sslc.h"
 
-extern int func_00B9EFB0(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
-extern void *func_00BC0A38(size_t size);
-extern void func_00BC0A88(void *block);
+/* constructed values go to the collecting routine (asn1_collate_primitive in SSLeay's a_bytes.c) */
+extern int func_006CE000(ASN1_STRING *string, ASN1_CTX *ctx);
 extern void *memcpy(void *dest, const void *source, size_t size);
-extern void func_00B9F690(ASN1_STRING *string);
-extern ASN1_STRING *func_00B9F608(void);
-typedef struct asn1_ctx_st {
-    unsigned char *p;
-    int eos, error, inf, tag, xclass;
-    long slen;
-    unsigned char *max, *q, **pp;
-    int line;
-} ASN1_CTX;
 
-extern int func_00B9D490(ASN1_STRING *string, ASN1_CTX *ctx);
-
+/* likely: d2i_ASN1_bytes (high; same instructions as nethttp's d2i_ASN1_bytes; name held: already a symbol of the
+   game) */
 // src: PES6 src/overlays/https/func_00B9D240.c func_00B9D240
-ASN1_STRING *func_006CDDB0(ASN1_STRING **out, unsigned char **input, long length, int expectedTag,
-                           int expectedClass) {
+ASN1_STRING *func_006CDDB0(ASN1_STRING **out, unsigned char **input, long length, int expectedTag, int expectedClass) {
     ASN1_STRING *ret = 0;
     unsigned char *p, *data;
     long len;
@@ -95,14 +75,15 @@ ASN1_STRING *func_006CDDB0(ASN1_STRING **out, unsigned char **input, long length
     int reason = 0;
 
     if (!out || !*out) {
-        ret = func_00B9F608();
-        if (!ret)
+        ret = func_006CFFA0();
+        if (!ret) {
             return 0;
+        }
     } else {
         ret = *out;
     }
     p = *input;
-    info = func_00B9EFB0(&p, &len, &tag, &tagClass, length);
+    info = func_006CF948(&p, &len, &tag, &tagClass, length);
     if ((info & 0x80) || len > length - (p - *input)) {
         reason = 101;
         goto error;
@@ -120,15 +101,17 @@ ASN1_STRING *func_006CDDB0(ASN1_STRING **out, unsigned char **input, long length
         c.tag = expectedTag;
         c.xclass = expectedClass;
         c.max = length == 0 ? 0 : p + length;
-        if (!func_00B9D490(ret, &c))
+        if (!func_006CE000(ret, &c)) {
             goto error;
+        }
         p = c.p;
     } else {
         if (len) {
             if ((unsigned int)ret->length < len + 1 || !ret->data) {
-                if (ret->data)
-                    func_00BC0A88(ret->data);
-                data = func_00BC0A38((int)len + 1);
+                if (ret->data) {
+                    func_006F0A40(ret->data);
+                }
+                data = func_006F09F0((int)len + 1);
                 if (!data) {
                     reason = 33;
                     goto error;
@@ -141,21 +124,24 @@ ASN1_STRING *func_006CDDB0(ASN1_STRING **out, unsigned char **input, long length
             p += len;
         } else {
             data = 0;
-            if (ret->data)
-                func_00BC0A88(ret->data);
+            if (ret->data) {
+                func_006F0A40(ret->data);
+            }
         }
         ret->length = (int)len;
         ret->data = data;
         ret->type = expectedTag;
     }
-    if (out)
+    if (out) {
         *out = ret;
+    }
     *input = p;
     return ret;
 
 error:
-    if (ret && (!out || *out != ret))
-        func_00B9F690(ret);
-    func_00BB3380(13, 126, reason, 0, 0);
+    if (ret && (!out || *out != ret)) {
+        func_006D0028(ret);
+    }
+    func_006E3848(13, 126, reason, 0, 0);
     return 0;
 }

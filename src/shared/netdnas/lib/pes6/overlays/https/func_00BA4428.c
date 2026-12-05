@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-/* Adapted from SSLeay 0.9.1b, crypto/bn/bn.h (bn_fix_top).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: drops a big number's leading zero words. Adapted from SSLeay 0.9.1b, crypto/bn/bn.h (bn_fix_top).
+   licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -61,13 +60,15 @@
 
 #include "pes6/https/bignum.h"
 
+/* likely: bn_fix_top (high; same instructions as nethttp's bn_fix_top; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA4428.c func_00BA4428
 void func_006D4DC0(BIGNUM *number) {
     unsigned long *limb;
     if (number->top > 0) {
         for (limb = &number->d[number->top - 1]; number->top > 0; number->top--) {
-            if (*limb--)
+            if (*limb--) {
                 break;
+            }
         }
     }
 }

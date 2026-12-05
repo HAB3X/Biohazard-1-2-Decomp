@@ -1,16 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00B9EFB0 func_006CF948
-#define func_00BA2C00 func_006D3598
-#define func_00BAA530 func_006DA9F8
-#define func_00BAA588 func_006DAA50
-#define func_00BAA5E0 func_006DAAA8
-#define func_00BB3380 func_006E3848
-#define func_00BB3538 func_006E3A00
-#define func_00BB3560 func_006E3A28
-#define func_00BB3590 func_006E3A58
-/* PAL ASN1_d2i_bio, adapted from SSLeay 0.9.1b, crypto/asn1/a_d2i_fp.c.
- * See THIRD_PARTY.md. */
+/* netdnas: reads one DER object from a BIO into a growing buffer, then hands the bytes to the given decoder. PAL
+   ASN1_d2i_bio, adapted from SSLeay 0.9.1b, crypto/asn1/a_d2i_fp.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -68,29 +58,20 @@
  * [including the GNU Public Licence.]
  */
 
-#include "pes6/https/ssleay_091b_types.h"
+#include "netdnas_sslc.h"
 
-typedef struct asn1_ctx_st {
-    unsigned char *p;
-    int eos, error, inf, tag, xclass;
-    long slen;
-    unsigned char *max, *q, **pp;
-    int line;
-} ASN1_CTX;
+extern BUF_MEM *func_006DA9F8(void);                       /* BUF_MEM_new */
+extern void func_006DAA50(BUF_MEM *buffer);                 /* BUF_MEM_free */
+extern int func_006DAAA8(BUF_MEM *buffer, int length);      /* BUF_MEM_grow */
+extern int func_006D3598(BIO *in, char *data, int length);  /* BIO_read */
+extern void func_006E3A00(void);                            /* ERR_clear_error */
+extern unsigned long func_006E3A58(void);                   /* ERR_peek_error */
+extern unsigned long func_006E3A28(void);                   /* ERR_get_error */
 
-extern BUF_MEM *func_00BAA530(void);
-extern void func_00BAA588(BUF_MEM *buffer);
-extern int func_00BAA5E0(BUF_MEM *buffer, int length);
-extern int func_00BA2C00(BIO *in, char *data, int length);
-extern int func_00B9EFB0(unsigned char **cursor, long *length, int *tag, int *tagClass, long available);
-extern void func_00BB3380(int library, int function, int reason, char *file, int line);
-extern void func_00BB3538(void);
-extern unsigned long func_00BB3590(void);
-extern unsigned long func_00BB3560(void);
-
+/* likely: ASN1_d2i_bio (high; same instructions as nethttp's ASN1_d2i_bio; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00B9D700.c func_00B9D700
-char *func_006CE270(char *(*create)(void), char *(*decode)(unsigned char **, unsigned char **, long),
-                   BIO *input, unsigned char **out) {
+char *func_006CE270(char *(*create)(void), char *(*decode)(unsigned char **, unsigned char **, long), BIO *input,
+                    unsigned char **out) {
     BUF_MEM *buffer;
     unsigned char *p;
     int n;
@@ -102,35 +83,37 @@ char *func_006CE270(char *(*create)(void), char *(*decode)(unsigned char **, uns
     int length = 0;
 
     (void)create;
-    buffer = func_00BAA530();
+    buffer = func_006DA9F8();
     if (!buffer) {
-        func_00BB3380(13, 104, 33, 0, 0);
+        func_006E3848(13, 104, 33, 0, 0);
         return 0;
     }
-    func_00BB3538();
+    func_006E3A00();
     for (;;) {
         if (want >= length - offset) {
             want -= length - offset;
-            if (!func_00BAA5E0(buffer, length + want)) {
-                func_00BB3380(13, 104, 33, 0, 0);
+            if (!func_006DAAA8(buffer, length + want)) {
+                func_006E3848(13, 104, 33, 0, 0);
                 goto done;
             }
-            n = func_00BA2C00(input, buffer->data + length, want);
+            n = func_006D3598(input, buffer->data + length, want);
             if (n < 0 && length - offset == 0) {
-                func_00BB3380(13, 104, 128, 0, 0);
+                func_006E3848(13, 104, 128, 0, 0);
                 goto done;
             }
-            if (n > 0)
+            if (n > 0) {
                 length += n;
+            }
         }
         p = (unsigned char *)buffer->data + offset;
         c.p = p;
-        c.inf = func_00B9EFB0(&c.p, &c.slen, &c.tag, &c.xclass, length - offset);
+        c.inf = func_006CF948(&c.p, &c.slen, &c.tag, &c.xclass, length - offset);
         if (c.inf & 0x80) {
-            unsigned long reason = (int)(func_00BB3590() & 0xfff);
-            if (reason != 137)
+            unsigned long reason = (int)(func_006E3A58() & 0xfff);
+            if (reason != 137) {
                 goto done;
-            func_00BB3560();
+            }
+            func_006E3A28();
         }
         n = c.p - p;
         offset += n;
@@ -139,21 +122,22 @@ char *func_006CE270(char *(*create)(void), char *(*decode)(unsigned char **, uns
             want = 8;
         } else if (depth && c.slen == 0 && c.tag == 0) {
             --depth;
-            if (depth <= 0)
+            if (depth <= 0) {
                 break;
+            }
             want = 8;
         } else {
             want = (int)c.slen;
             if (want > length - offset) {
                 want -= length - offset;
-                if (!func_00BAA5E0(buffer, length + want)) {
-                    func_00BB3380(13, 104, 33, 0, 0);
+                if (!func_006DAAA8(buffer, length + want)) {
+                    func_006E3848(13, 104, 33, 0, 0);
                     goto done;
                 }
                 while (want > 0) {
-                    n = func_00BA2C00(input, buffer->data + length, want);
+                    n = func_006D3598(input, buffer->data + length, want);
                     if (n <= 0) {
-                        func_00BB3380(13, 104, 128, 0, 0);
+                        func_006E3848(13, 104, 128, 0, 0);
                         goto done;
                     }
                     length += n;
@@ -161,8 +145,9 @@ char *func_006CE270(char *(*create)(void), char *(*decode)(unsigned char **, uns
                 }
             }
             offset += (int)c.slen;
-            if (depth <= 0)
+            if (depth <= 0) {
                 break;
+            }
             want = 8;
         }
     }
@@ -170,7 +155,8 @@ char *func_006CE270(char *(*create)(void), char *(*decode)(unsigned char **, uns
     result = decode(out, &p, offset);
 
 done:
-    if (buffer)
-        func_00BAA588(buffer);
+    if (buffer) {
+        func_006DAA50(buffer);
+    }
     return result;
 }

@@ -13,6 +13,11 @@
 #define Yn_DevToConfig yn_netcnf_dev_to_work
 #define Yn_FormatAddress yn_netcnf_num_to_ip
 
+#define Yn_BuildCombos func_005C77C0
+#define Yn_GetDeviceKind func_005C8280
+#define Yn_FindDevice roomtable_find_by_keys
+#define Yn_IfcToConfig voice_params_to_descriptor
+#define Yn_Utf8ToSjis func_005C83C0
 #include "mh2/common.h"
 #include "mh2/sif.h"
 #include "mh2/yn.h"
@@ -133,8 +138,6 @@ void Yn_ConfigToIfc(YnConfig *cfg, NetcnfData *data, char *name) {
     Yn_SjisToUtf8(name, cfg->name);
 }
 
-void Yn_IfcToConfig(YnConfig *cfg, NetcnfData *data, char *name);
-
 /*
  * Fills netcnf device data from cfg: vendor, product, devType (3 when
  * ifcType3 is 1, else 1) and phyConfig from cfg's ethernet mode.
@@ -198,8 +201,6 @@ void Yn_DevToConfig(YnConfig *cfg, NetcnfData *data) {
         break;
     }
 }
-
-void Yn_BuildCombos(YnNetcnf *n, YnCombo *combo);
 
 s32 Yn_FindCombination(YnConfig *cfg, YnCombo *combo, s32 n);
 
@@ -343,3 +344,72 @@ void Yn_SjisToUtf8(char *dstp, char *srcp);
 void Yn_UnloadModule(s32 id);
 
 void Yn_LoadModule(char *path, s32 argc, char *argv, void *buf, s32 tries);
+
+/*
+ * Fills one YnCombo per type 0 entry: its data, vendor and product, the
+ * device kind (Yn_GetDeviceKind) and the attached device's index
+ * (Yn_FindDevice). Leaves type 1 selected.
+ */
+void Yn_BuildCombos(YnNetcnf *n, YnCombo *combo)
+{
+    s32 i;
+
+    YnNetcnf_SetType(n, 1);
+    for (i = 0; i < n->count[0]; i++) {
+        combo->vendor = n->data[i].vendor;
+        combo->product = n->data[i].product;
+        combo->data = &n->data[i];
+        if (combo->vendor == NULL || combo->product == NULL) {
+            combo->kind = 0;
+            combo->device = -1;
+        } else {
+            combo->kind = Yn_GetDeviceKind(combo->vendor, combo->product);
+            combo->device = Yn_FindDevice(combo->vendor, combo->product);
+        }
+        combo++;
+    }
+}
+
+/*
+ * Fills cfg (cleared first) from interface data: PPPoE user and password,
+ * or the DHCP host name or fixed addresses, and the DNS servers when set;
+ * cfg->name gets name through Yn_Utf8ToSjis.
+ */
+void Yn_IfcToConfig(YnConfig *cfg, NetcnfData *data, char *name)
+{
+    memset(cfg, 0, 2592);
+    cfg->ifcType = data->ifcType;
+    if (data->pppoe == 1) {
+        strcpy(cfg->authName, data->authName);
+        strcpy(cfg->authKey, data->authKey);
+    } else {
+        cfg->noPppoe = 1;
+        if (data->dhcp != 255) {
+            if (data->dhcp == 1) {
+                strcpy(cfg->dhcpHostname, data->dhcpHostname);
+            } else {
+                cfg->fixedIp = 1;
+                Yn_ParseAddress((u8 *)data->address, cfg->address);
+                Yn_ParseAddress((u8 *)data->netmask, cfg->netmask);
+                Yn_ParseAddress((u8 *)data->gateway, cfg->gateway);
+            }
+        }
+    }
+    if (data->dns1Address[0] != 0) {
+        cfg->dnsSet = 1;
+        Yn_ParseAddress((u8 *)data->dns1Address, cfg->dns1);
+        Yn_ParseAddress((u8 *)data->dns2Address, cfg->dns2);
+    }
+    if (Yn_IsAddressSet(cfg->dns1) == 0) {
+        cfg->dnsSet = 0;
+        {
+            s32 i;
+
+            for (i = 0; i < 4; i++) {
+                cfg->dns1[i] = 0;
+                cfg->dns2[i] = 0;
+            }
+        }
+    }
+    Yn_Utf8ToSjis(cfg->name, name);
+}

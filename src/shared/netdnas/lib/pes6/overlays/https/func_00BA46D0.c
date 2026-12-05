@@ -1,7 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA45C8 func_006D4F60
-/* Adapted from OpenSSL_0_9_2b, crypto/bn/bn_lib.c (BN_copy). See THIRD_PARTY.md. */
+/* netdnas: copies a big number. Adapted from OpenSSL_0_9_2b, crypto/bn/bn_lib.c (BN_copy). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -59,20 +57,25 @@
  * [including the GNU Public Licence.]
  */
 
-#include "pes6/https/ssleay_091b_types.h"
-extern BIGNUM *func_00BA45C8(BIGNUM *number, int words);
+#include "netdnas_sslc.h"
+
+extern BIGNUM *func_006D4F60(BIGNUM *number, int words); /* bn_expand2 */
 extern void *memcpy(void *dst, const void *src, unsigned int length);
 
+/* likely: BN_copy (high; same instructions as nethttp's BN_copy; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA46D0.c func_00BA46D0
 BIGNUM *func_006D5068(BIGNUM *to, const BIGNUM *from) {
-    if (to == from)
+    if (to == from) {
         return to;
-    if (!(from->top > to->max ? func_00BA45C8(to, from->top) : to))
+    }
+    if (!(from->top > to->max ? func_006D4F60(to, from->top) : to)) {
         return 0;
+    }
     memcpy(to->d, from->d, from->top * sizeof(from->d[0]));
     to->top = from->top;
-    if (!to->top && to->d)
+    if (!to->top && to->d) {
         to->d[0] = 0;
+    }
     to->neg = from->neg;
     return to;
 }

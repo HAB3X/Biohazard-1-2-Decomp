@@ -382,6 +382,33 @@ int cnLBS_Get_LobbyStatus(int idx, u8 *d) {
     return 0;
 }
 
+void func_00558A00(u16 *, u8 *);
+extern s8 D_0064C69C[];
+extern u8 D_00651C9F[], D_00651C84[], D_006547BB[];
+extern u16 D_006547A8[];
+
+/* A room's password information from the lobby server, kept in its entry (0x164 bytes, from 1) and as the last
+ * one received. */
+// src: MH1 _cnet_RecvFromLbs_BothRoomPasswordInfo
+void func_0055B900(void) {
+    u8 pw;
+    u16 id;
+
+    if (D_0064C69C[0] == 0) {
+        func_00558A00(&id, &pw);
+        {
+            u32 room = id;
+            u32 info = pw;
+
+            D_00651C9F[room * 0x164] = info;
+            *(u32 *)&D_00651C84[room * 0x164] |= 0x10;
+            D_006547A8[0] = room;
+            D_006547BB[0] = info;
+        }
+    }
+    _cnet_Return_CallBack(0x1E);
+}
+
 /* Copies member idx of the room's list: id, handle name and mini data. */
 // src: MH1 0x005BE290 (the code of cnLBS_Get_RoomMemberList)
 int func_0055BA20(int idx, char *id, char *name, void *mini) {
@@ -1015,4 +1042,106 @@ void func_005D1600(u8 *o) {
         func_005D2210(o);
         break;
     }
+}
+
+void func_001AF7B0(void);
+void func_005D1830(u8 *);
+void func_005D1920(u8 *);
+void func_005D1AE0(u8 *);
+void func_005D1CC0(u8 *);
+void func_005D20C0(u8 *);
+
+void func_005D1780(u8 *w) {
+    func_001AF7B0();
+    w[0x44A] = 1;
+    switch (*(s8 *)(w + 0xF)) {
+    case 0:
+        func_005D1830(w);
+        break;
+    case 1:
+        func_005D1920(w);
+        break;
+    case 2:
+        func_005D1AE0(w);
+        break;
+    case 3:
+        func_005D1CC0(w);
+        break;
+    case 4:
+        func_005D20C0(w);
+        break;
+    }
+}
+
+void func_005D22C0();
+void func_005D2570();
+void func_005D2620();
+void func_005D2630();
+void func_005443A0(void);
+
+void func_005D2210(u8 *w) {
+    if (func_00542890(w) == 0) {
+        switch (*(s8 *)(w + 0xF)) {
+        case 0:
+            func_005D22C0(w);
+            break;
+        case 1:
+            func_005D2570(w);
+            break;
+        case 2:
+            func_005D2620(w);
+            break;
+        case 3:
+            func_005D2630(w);
+            break;
+        }
+        func_005443A0();
+    }
+}
+
+void cnLbc_CheckInFloorOrder(s32);
+int cnLBS_MatchStart();
+
+void func_005D2570(s8 *w) {
+    switch (w[0x10]) {
+    case 0:
+        w[0x10]++;
+    case 1:
+        w[0x962] = 1;
+        cnLbc_CheckInFloorOrder(2);
+        break;
+    case 2:
+        cnLBS_MatchStart();
+        w[0x10]++;
+        *(s16 *)(w + 0x16) = 0;
+        break;
+    case 3:
+        if (--*(s16 *)(w + 0x16) < 0) {
+            w[0x10] = 0;
+        }
+        break;
+    }
+}
+
+void func_0055C440(void) {
+    u8 rule;
+    u8 ch;
+    u8 *src;
+    int i;
+    int n;
+
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_RuleControl(&rule, &ch, &src);
+        n = *src;
+        src++;
+        for (i = 0; i < n; i++) {
+            CnetSys_w.ruletbl.e[rule].tri[ch][i].a = src[0];
+            CnetSys_w.ruletbl.e[rule].tri[ch][i].b = src[1];
+            CnetSys_w.ruletbl.e[rule].tri[ch][i].c = src[2];
+            src += 3;
+        }
+        CnetSys_w.ruletbl.e[rule].tcnt[ch] = n;
+        CnetSys_w.ruletbl.e[rule].cflag[ch] |= 2;
+    }
+    _cnet_Return_CallBack(0);
 }

@@ -1,11 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BBA190 func_006EA090
-#define func_00BC7200 func_006F7198
-#include "pes6/https/rsa_encoding.h"
-#include "pes6/https/der_buffer.h"
+/* netdnas: decodes a DER private key (PKCS #1) into an item list. */
 
+#include "netdnas_sslc.h"
+
+/* the one-shot operations as these calls pass them; the context argument is 0 */
+extern s32 func_006EA090(void *context, void *operation, void *items, const void *data, long length, u64 *consumed);
+extern void *func_006F7198(void); /* OP_rsa_pkcs1_private_key_decode */
+
+/* likely: PK_decode_rsa_private_key (high; byte-identical siblings in nethttp, told apart by their order and
+   spacing, which are the same here; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BBF920.c func_00BBF920
-s32 func_006EF9A8(void *parameters, u8 *output, u64 *written, u64 capacity) {
-    return func_00BBA190(0, func_00BC7200(), parameters, output, written, capacity);
+s32 func_006EF9A8(void *eitems, const u8 *data, long length, u64 *consumed) {
+    return func_006EA090(0, func_006F7198(), eitems, data, length, consumed);
 }

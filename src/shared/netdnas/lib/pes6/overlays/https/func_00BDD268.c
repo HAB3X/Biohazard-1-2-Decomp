@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-/* Adapted from SSLeay 0.9.1b, crypto/x509/x509_lu.c (X509_LOOKUP_shutdown).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: shuts a certificate lookup down through its method. Adapted from SSLeay 0.9.1b, crypto/x509/x509_lu.c
+   (X509_LOOKUP_shutdown). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -61,12 +60,16 @@
 
 #include "pes6/https/certificate_store.h"
 
+/* likely: X509_LOOKUP_shutdown (high; same instructions as nethttp's X509_LOOKUP_shutdown; name held: already a
+   symbol of the game) */
 // src: PES6 src/overlays/https/func_00BDD268.c func_00BDD268
 int func_0070C978(X509_LOOKUP *ctx) {
-    if (ctx->method == 0)
+    if (ctx->method == 0) {
         return 0;
-    if (ctx->method->shutdown != 0)
+    }
+    if (ctx->method->shutdown != 0) {
         return ctx->method->shutdown(ctx);
-    else
+    } else {
         return 1;
+    }
 }

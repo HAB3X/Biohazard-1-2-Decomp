@@ -1,17 +1,18 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
-#define func_00BE8E88 func_00717F70
-#include "pes6/https/asn_integer.h"
+/* netdnas: DER-encodes a 32-bit value as an unsigned INTEGER; nothing is added without a value. */
+
+#include "netdnas_bsafe.h"
 
 // src: PES6 src/overlays/https/func_00BE8D50.c func_00BE8D50
-s32 func_00717E38(CryptoCollection *list, u32 tag, s32 flags, const u32 *input) {
-    HttpsAsnBytes buffer;
+s32 DEREncodeUint4(AsnEncodeCtx *ctx, u32 tag, u8 *tagBytes, const u32 *value) {
+    ITEM buffer;
     u8 data[4];
     u32 number;
 
-    if (!input)
+    if (!value) {
         return 0;
-    number = *input;
+    }
+    number = *value;
     data[3] = number;
     number >>= 8;
     data[2] = number;
@@ -20,6 +21,6 @@ s32 func_00717E38(CryptoCollection *list, u32 tag, s32 flags, const u32 *input) 
     number >>= 8;
     data[0] = number;
     buffer.data = data;
-    buffer.size = sizeof(data);
-    return func_00BE8E88(list, tag, flags, &buffer);
+    buffer.len = sizeof(data);
+    return DEREncodeUnsignedInt(ctx, tag, tagBytes, &buffer);
 }

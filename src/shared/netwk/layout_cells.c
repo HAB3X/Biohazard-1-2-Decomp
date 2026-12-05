@@ -7,6 +7,8 @@
 #define zcalloc _zlib_calloc
 #define Layout_CellAbove check_upTD_rowspan2
 
+#define Layout_CellInput func_00588490
+#define Layout_Input func_00583720
 #include "mh2/common.h"
 #include "mh2/html.h"
 #include "mh2/arena.h"
@@ -28,7 +30,6 @@ u8 Layout_CellChainEnd(HtmlCell *cell);
 s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev);
 
 HtmlCell *Layout_CellSpanAbove(HtmlCell *cell);
-
 
 /* The cell of the row above in the same column that spans down into this
  * row (ROWSPAN >= 2), or NULL. */
@@ -68,7 +69,6 @@ s32 Layout_BeforeClose(u8 **cur, u8 *text, u8 kind);
 s32 Html_CloseTables(u8 **cur, u8 *text);
 
 void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s32 n);
-
 
 /* Merges a row's column edges into the table's (both n long): a fixed
  * (WIDTH) edge wins, and the columns after a moved edge move with it. */
@@ -165,8 +165,6 @@ void Layout_CellRule(s32 center);
 
 void Layout_CellWrapBefore(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr);
 
-void Layout_CellInput(u16 w);
-
 void Layout_CellSelectEnd(void);
 
 void Layout_CellImage(void);
@@ -196,3 +194,66 @@ extern BrowserWork *gBrowserWork;
 void Img_InitHeap(void);
 
 void *zcalloc(void *opaque, u32 items, u32 size);
+
+/* Layout_InputEnd in a cell: an <INPUT> of w characters (measuring: widens
+ * the cell). */
+void Layout_CellInput(u16 w)
+{
+    u16 base = 0;
+    u16 x;
+    HtmlCell *cell;
+    u16 boxW = 0;
+    u16 ind;
+
+    cell = &gHtml->cells[gHtml->curCell];
+    if (gHtml->measure != HTML_PASS_MEASURE) {
+        x = cell->indent + gHtml->cellPen.runX;
+        /* FAKEMATCH: base is already 0, so this test and its store change
+         * nothing, and the compiler drops them. The branch they leave makes
+         * it keep base in a register instead of folding the 0, and read
+         * gHtml again for runY and &cellPen.x, as the game's code does. The
+         * other cell functions set base from the cell's valignY here; this
+         * one's real value isn't known. */
+        if (gHtml->measure == HTML_PASS_DRAW) {
+            base = 0;
+        }
+        Layout_Input(x, base + gHtml->cellPen.runY, &gHtml->cellPen.runX, &gHtml->cellPen.x, w);
+        return;
+    }
+    ind = cell->indent;
+    switch (gHtml->input.type) {
+    case HTML_INPUT_TEXT:
+    case HTML_INPUT_PASSWORD:
+        if (w < 8) {
+            w = 8;
+        }
+        boxW = w * 8 + 8;
+        break;
+    case HTML_INPUT_SUBMIT:
+    case HTML_INPUT_RESET:
+        if (w < 2) {
+            w = 2;
+        }
+        boxW = w * 8 + 8;
+        break;
+    case HTML_INPUT_RADIO:
+    case HTML_INPUT_CHECKBOX:
+        boxW = 20;
+        break;
+    case HTML_INPUT_IMAGE:
+        boxW = w;
+        break;
+    }
+    gHtml->cellPenX += boxW;
+    gHtml->cellPen.lineUsed = 1;
+    if (cell->maxW < ind + gHtml->cellPenX) {
+        cell->maxW = ind + gHtml->cellPenX;
+    }
+    if (cell->flags & HTML_FLAG_NOWRAP) {
+        if (cell->minW < cell->maxW) {
+            cell->minW = cell->maxW;
+        }
+    } else if (cell->minW < ind + boxW) {
+        cell->minW = ind + boxW;
+    }
+}

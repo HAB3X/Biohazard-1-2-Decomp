@@ -9,6 +9,11 @@
 #define gHtml D_0023C0A8
 #define gHtmlParseStep D_0023C0AC
 
+#define Html_Parse func_0057E370
+#define Html_Reset parsetag_init
+#define Draw_PageButton stockSpButton
+#define Page_ExtendU16 stockDrawEndpoint
+#define Page_SetKind func_00570F10
 #include "mh2/common.h"
 #include "mh2/browser.h"
 #include "mh2/html.h"
@@ -207,8 +212,6 @@ s32 Html_ParseSome(u16 maxTags) {
     Html_CloseTables(&gHtml->cur, gHtml->text);
     return 0;
 }
-
-s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame);
 
 
 /* Sends Html_Parse back to its first step for the next page. */
@@ -546,3 +549,110 @@ extern char D_00839DF0[8];
 extern char gHtmlModeTags_9_2[12];
 extern char gHtmlModeTags_12_5[8];
 #pragma rodata off
+
+extern u8 *D_0023C08C;
+/* Lays out and draws the page in steps (gHtmlParseStep: 0 start, 1 the
+ * measuring pass, 2 the second pass, 3 the page's frame, 4 the drawing
+ * pass), at most maxTags tags per call. Returns 0 while measuring, 1
+ * while drawing, 2 when done (or with no page). At the end of the drawing
+ * pass it draws the page button, gives the page's kind (Page_SetKind) and
+ * sorts the lobby servers the page listed. */
+s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame)
+{
+    HtmlLabel label;
+    u16 extra;
+    u16 labelWidth;
+
+    if (page == NULL) {
+        return 2;
+    }
+    switch (gHtmlParseStep) {
+    case 0:
+        gHtml = (HtmlState *)((u8 *)D_0023C08C + 0x1A000);
+        memset(gHtml, 0, sizeof(HtmlState));
+        gHtml->pageWidth = PAGE_VIEW_W;   /* the narrowest page */
+        gHtml->width = PAGE_VIEW_W;
+        gHtml->cur = page;
+        Html_Reset(HTML_PASS_MEASURE);
+        gHtml->inFrame = inFrame;
+        gHtml->pageStyle = HTML_PAGE_STYLE_DEFAULT;
+        gHtmlParseStep = 1;
+    case 1:
+        if (Html_ParseSome(maxTags) > 0) {
+            return 0;
+        }
+        if (gHtml->pageWidth < PAGE_VIEW_W) {
+            gHtml->pageWidth = PAGE_VIEW_W;
+        }
+        memset(gHtml->lines, 0, sizeof(gHtml->lines));
+        gHtml->bottom = 380;      /* 380: the page's least height */
+        gHtml->width = gHtml->pageWidth;
+        gHtmlParseStep = 2;
+        gHtml->cur = page;
+        Html_Reset(HTML_PASS_LAYOUT);
+    case 2:
+        if (Html_ParseSome(maxTags) > 0) {
+            return 0;
+        }
+        gHtmlParseStep = 3;
+        gHtml->cur = page;
+        Html_Reset(HTML_PASS_DRAW);
+        return 1;
+    case 3:
+        if (gHtml->inFrame == 0) {
+            Html_NewPage();
+            Page_SetStyle(gHtml->pageStyle, (char *)gHtml->backUrl, gHtml->frontLabel, gHtml->scroll);
+        }
+        gHtmlParseStep = 4;
+    case 4:
+        label = gHtmlLabelInit;
+        extra = 0;
+        if (Html_ParseSome(maxTags) > 0) {
+            return 1;
+        }
+        if (gHtml->measure == HTML_PASS_DRAW && gHtml->pageButton != 0 && gHtml->inFrame == 0) {
+            labelWidth = strlen(label.s) * 8 + 8;
+            Draw_PageButton(16, gHtml->bottom, labelWidth + 16, gHtml->bottom + 20, (u8 *)label.s);
+            extra = 40;
+        }
+        if (gHtml->inFrame == 0) {
+            Page_ExtendU16(gHtml->width, gHtml->bottom + extra);
+        }
+        if (gHtml->measure == HTML_PASS_DRAW) {
+            switch (gHtml->pageKind) {
+            case PAGE_KW_CRS_TOP:
+                Page_SetKind(PAGE_KIND_TOP);
+                break;
+            case PAGE_KW_CRS_MENU:
+                Page_SetKind(PAGE_KIND_MENU);
+                break;
+            case PAGE_KW_INP_SIGNUP:
+                Page_SetKind(PAGE_KIND_SIGNUP_FORM);
+                break;
+            case PAGE_KW_COMP_SIGNUP:
+                Page_SetKind(PAGE_KIND_SIGNUP_DONE);
+                break;
+            case PAGE_KW_INP_PWCHANGE:
+                Page_SetKind(PAGE_KIND_PASSWORD_FORM);
+                break;
+            case PAGE_KW_CMP_PWCHANGE:
+                Page_SetKind(PAGE_KIND_PASSWORD_DONE);
+                break;
+            case PAGE_KW_TOP_SIGNUP:
+                Page_SetKind(PAGE_KIND_SIGNUP_TOP);
+                break;
+            case PAGE_KW_COMP_LOGIN:
+                Page_SetKind(PAGE_KIND_LOGIN_DONE);
+                break;
+            case PAGE_KW_KEICAN_MMBB:
+                Page_SetKind(PAGE_KIND_MMBB_KEICAN);
+                break;
+            case PAGE_KW_CANCAN_MMBB:
+                Page_SetKind(PAGE_KIND_MMBB_CANCAN);
+                break;
+            }
+        }
+        break;
+    }
+    return 2;
+}

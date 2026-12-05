@@ -1,12 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_001C4730 memcpy
-#define func_001C48E8 memset
-#define func_00BB1E68 func_006E2330
-#define func_00BB1F50 func_006E2418
-#define func_00BB1F80 func_006E2448
-#define func_00BB4640 func_006E4B08
-#define func_00BB4918 func_006E4DE0
+/* netdnas: sets an HMAC's method and key (a long key is hashed first) and starts the inner and outer digests with
+   the padded key. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -64,8 +58,17 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_001C4730 memcpy
+#define func_001C48E8 memset
+#define func_00BB1E68 func_006E2330 /* EVP_DigestInit */
+#define func_00BB1F80 func_006E2448 /* EVP_DigestFinal */
+#define func_00BB4640 func_006E4B08 /* EVP_MD_block_size */
+#define func_00BB4918 func_006E4DE0 /* EVP_MD_CTX_copy */
+
 #include "pes6/https/hmac_state.h"
 
+/* likely: HMAC_Init (high; same instructions as nethttp's HMAC_Init; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BB5888.c func_00BB5888
 s32 func_006E5878(HmacContext *ctx, const u8 *key, s32 keyLength, const EVP_MD *method) {
     s32 changed = 0;
@@ -79,31 +82,31 @@ s32 func_006E5878(HmacContext *ctx, const u8 *key, s32 keyLength, const EVP_MD *
     }
     if (key) {
         changed = 1;
-        if (keyLength > func_00BB4640(method)) {
-            if (!func_00BB1E68(ctx->working, method))
+        if (keyLength > func_006E4B08(method)) {
+            if (!func_006E2330(ctx->working, method)) {
                 return 0;
-            func_00BB1F50(ctx->working, key, keyLength);
-            func_00BB1F80(ctx->working, ctx->key, &ctx->keyLength);
-        } else {
-            func_001C4730(ctx->key, key, keyLength);
-            {
-                s32 remaining = 64 - keyLength;
-                u8 *tail = ctx->key + keyLength;
-                func_001C48E8(tail, 0, remaining);
             }
+            func_006E2418(ctx->working, key, keyLength);
+            func_006E2448(ctx->working, ctx->key, &ctx->keyLength);
+        } else {
+            memcpy(ctx->key, key, keyLength);
+            memset(ctx->key + keyLength, 0, 64 - keyLength);
             ctx->keyLength = keyLength;
         }
     }
     if (changed) {
-        for (i = 0; i < 64; ++i)
+        for (i = 0; i < 64; ++i) {
             pad[i] = ctx->key[i] ^ 0x36;
-        if (!func_00BB1E68(ctx->inner, method))
+        }
+        if (!func_006E2330(ctx->inner, method)) {
             return 0;
-        func_00BB1F50(ctx->inner, pad, func_00BB4640(method));
-        for (i = 0; i < 64; ++i)
+        }
+        func_006E2418(ctx->inner, pad, func_006E4B08(method));
+        for (i = 0; i < 64; ++i) {
             pad[i] = ctx->key[i] ^ 0x5c;
-        func_00BB1E68(ctx->outer, method);
-        func_00BB1F50(ctx->outer, pad, func_00BB4640(method));
+        }
+        func_006E2330(ctx->outer, method);
+        func_006E2418(ctx->outer, pad, func_006E4B08(method));
     }
-    return func_00BB4918(ctx->working, ctx->inner) != 0;
+    return func_006E4DE0(ctx->working, ctx->inner) != 0;
 }

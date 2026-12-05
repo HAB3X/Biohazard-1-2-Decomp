@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* netdnas: library code of the HTTPS libraries, derived from SSLeay / OpenSSL. */
-#define func_00BA4188 func_006D4B20
-/* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_num_bits).
- * licence: ssleay (see THIRD_PARTY.md) */
+/* netdnas: returns the number of significant bits of a big number. Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c
+   (BN_num_bits). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -60,17 +58,20 @@
  * [including the GNU Public Licence.]
  */
 
+/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+#define func_00BA4188 func_006D4B20
+
 #include "pes6/https/bignum.h"
 
-extern int func_00BA4188(unsigned long word);
-
+/* likely: BN_num_bits (high; same instructions as nethttp's BN_num_bits; name held: already a symbol of the game) */
 // src: PES6 src/overlays/https/func_00BA4268.c func_00BA4268
 int func_006D4C00(const BIGNUM *number) {
     unsigned long high;
     int bits;
-    if (number->top == 0)
+    if (number->top == 0) {
         return 0;
+    }
     high = number->d[number->top - 1];
     bits = (number->top - 1) * BN_BITS2;
-    return bits + func_00BA4188(high);
+    return bits + func_006D4B20(high);
 }

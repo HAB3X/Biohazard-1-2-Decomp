@@ -1204,7 +1204,8 @@ void func_005B6880(u8 *o) {
     o[0x11] = 0;
 }
 
-s8 func_005B68A0() {
+/* match: static in the same file, so its callers keep the step pointer in a1 across the call. */
+static s8 func_005B68A0() {
     return D_0062F1D7[0];
 }
 
@@ -1350,6 +1351,129 @@ void func_005B7F60(s32, u8 *);
 void func_005B7EC0(u8 *, s8 *);
 void func_005B7F80(u8 *, s8 *);
 
+s32 input_pressed_L(void);
+s32 input_pressed_R(void);
+void func_00550F40();
+void func_005B8970(NetFrontWork *);
+extern u8 D_0062DCEA[], D_0062DCEB[];
+
+void func_005B7970(s8 *w, s8 *p) {
+    switch (p[2]) {
+    case 0:
+        p[2]++;
+        w[0x43C] = 1;
+        w[0x43F] = 0;
+        *(s32 *)(p + 0x18) = 0x10;
+        func_00550F40(-0x7A, w + 0x43C);
+        break;
+    case 1:
+        (*(s32 *)(p + 0x18))--;
+        if (*(s32 *)(p + 0x18) <= 0) {
+            p[2]++;
+        }
+        break;
+    case 2:
+        if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 'P' || (D_0062DCEA[0] == '+' && (D_0062DCEB[0] & 0x22) != 0)) {
+            if (w[0x43C] != 0) {
+                func_001B6F00(0);
+            }
+            w[0x43C] = 0;
+        } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 'O' || D_0062DCEA[0] == '+') {
+            if (w[0x43C] == 0) {
+                func_001B6F00(0);
+            }
+            w[0x43C] = 1;
+        } else if (input_pressed_L() != 0) {
+            p[2]++;
+            w[0x43F] = 1;
+            *(s32 *)(p + 0x18) = 8;
+            func_001B6F00(1);
+        } else if (input_pressed_R() != 0) {
+            p[1] = 1;
+            p[2] = 0;
+            func_001B6F00(2);
+            func_00551170(0x4C);
+        }
+        break;
+    case 3:
+        (*(s32 *)(p + 0x18))--;
+        if (*(s32 *)(p + 0x18) < 0) {
+            p[2]++;
+            w[0x43F] = 0;
+            *(s32 *)(p + 0x18) = 6;
+            func_00551170(0x4C);
+        }
+        break;
+    case 4:
+        (*(s32 *)(p + 0x18))--;
+        if (*(s32 *)(p + 0x18) < 0) {
+            if (w[0x43C] != 0) {
+                p[1] = 1;
+                p[2] = 0;
+            } else {
+                p[2] = 5;
+                *(s32 *)(p + 0x18) = 0x4C;
+                func_00550EC0(0x5C);
+            }
+        }
+        break;
+    case 5:
+        (*(s32 *)(p + 0x18))--;
+        if (*(s32 *)(p + 0x18) <= 0) {
+            p[2]++;
+            func_005B8970((NetFrontWork *)w);
+        }
+        break;
+    case 6:
+        switch ((s8)func_005B68A0(0)) {
+        case 0:
+            break;
+        case 1:
+            p[2] = 7;
+            *(s32 *)(p + 0x18) = 6;
+            func_00551170(0x4C);
+            break;
+        case 2:
+            p[2] = 8;
+            *(s32 *)(p + 0x18) = 6;
+            func_00551170(0x4C);
+            break;
+        }
+        break;
+    case 7:
+        (*(s32 *)(p + 0x18))--;
+        if (*(s32 *)(p + 0x18) <= 0) {
+            p[2] = 9;
+            *(s32 *)(p + 0x18) = 0x4C;
+            func_005510F0(0x14, w + 0x5C8);
+        }
+        break;
+    case 8:
+        (*(s32 *)(p + 0x18))--;
+        if (*(s32 *)(p + 0x18) <= 0) {
+            p[2]++;
+            *(s32 *)(p + 0x18) = 0x4C;
+            func_00550EC0(0x73);
+        }
+        break;
+    case 9:
+        (*(s32 *)(p + 0x18))--;
+        if (*(s32 *)(p + 0x18) <= 0) {
+            p[2]++;
+            *(s32 *)(p + 0x18) = 6;
+            func_00551170(0x4C);
+        }
+        break;
+    case 10:
+        (*(s32 *)(p + 0x18))--;
+        if (*(s32 *)(p + 0x18) <= 0) {
+            p[1] = 1;
+            p[2] = 0;
+        }
+        break;
+    }
+}
+
 void func_005B7D30(u8 *w, s8 *step) {
     switch (step[2]) {
     case 0:
@@ -1405,6 +1529,27 @@ void func_005B7E40(u8 *w, s8 *step) {
             p->unk2 = 0;
             func_005B8A50((NetFrontWork *)w);
         }
+        break;
+    }
+}
+
+void func_005B7EC0(u8 *w, s8 *p) {
+    switch ((s8)func_005B68A0(0)) {
+    case 0:
+        break;
+    case 1:
+        p[1] = 3;
+        p[2] = 0;
+        *(s32 *)(p + 0x18) = 6;
+        func_00551170(0x4C);
+        func_001B6F00(5);
+        break;
+    case 2:
+        p[1] = 2;
+        p[2] = 0;
+        *(s32 *)(p + 0x18) = 6;
+        func_00551170(0x4C);
+        func_001B6F00(4);
         break;
     }
 }
@@ -1483,7 +1628,9 @@ s32 func_005B8030(void *w, s8 *p) {
     return -1;
 }
 
-s32 func_005B80E0(NetFrontWork *w) {
+/* match: static in the same file, so func_005B8150 keeps the step pointer in a2 across the call. The step is
+ * passed but not read. */
+static s32 func_005B80E0(NetFrontWork *w, s8 *step) {
     s32 r = 0;
     u16 level = w->unkFA8;
     s32 sub;
@@ -1495,6 +1642,54 @@ s32 func_005B80E0(NetFrontWork *w) {
         }
     }
     return r;
+}
+
+void func_005B8150(NetFrontWork *w, s8 *step) {
+    step[1]++;
+    step[2] = 0;
+    step[6] = 0;
+    step[0xC] = 1;
+    if (func_005B80E0(w, step) == 0) {
+        spawn_menu_widgets_from_table(0x15, 1, (u8 *)step + 6, 2);
+    } else {
+        spawn_menu_widgets_from_table(0x13, 1, (u8 *)step + 6, 2);
+    }
+}
+
+void func_005B81C0(NetFrontWork *w, s8 *step) {
+    if (step[6] == 0) {
+        if (input_pressed(0x80008) != 0) {
+            step[6] = 1;
+            func_001B6F00(0);
+        }
+    } else {
+        if (input_pressed(0x40004) != 0) {
+            step[6] = 0;
+            func_001B6F00(0);
+        }
+    }
+    if (input_pressed_L() != 0) {
+        if (step[6] == 0) {
+            if (func_005B80E0(w, step) != 0) {
+                step[1]++;
+                step[2] = 0;
+                func_001B6F00(1);
+                *(s32 *)(step + 0x18) = 8;
+            } else {
+                func_001B6F00(5);
+            }
+        } else {
+            step[1] = 5;
+            step[2] = 2;
+            func_001B6F00(1);
+            *(s32 *)(step + 0x18) = 8;
+        }
+    } else if (input_pressed_R() != 0) {
+        if (step[6] == 0) {
+            step[6] = 1;
+            func_001B6F00(2);
+        }
+    }
 }
 
 void func_005B82F0(void *w, ObStepTimer *p) {
@@ -1526,6 +1721,23 @@ extern u16 D_0062F1DA[];
 void enter_screen_mode(s32);
 
 void cnLBS_Get_ServerMessage(void *);
+
+void func_005B8380(u8 *w, s8 *p) {
+    switch ((s8)func_005B68A0(0)) {
+    case 0:
+        break;
+    case 1:
+        p[1] = 5;
+        p[2] = 0;
+        *(s32 *)(p + 0x18) = 6;
+        func_00551170(0x4C);
+        break;
+    case 2:
+        p[1] = 6;
+        p[2] = 0;
+        break;
+    }
+}
 
 void func_005B87F0(NetResult res) {
     if (D_0062E230[0] != 6 && (u8)(u8)D_0062E65B[0] == 8) {

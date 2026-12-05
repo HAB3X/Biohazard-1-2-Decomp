@@ -55,7 +55,6 @@ void NetDlFileTask_Step2(NetTask *task);
 
 void NetDlFileTask_OnReply(NetMsg msg, NetMsg *msgRef);
 
-
 /*
  * Sends 6882 as a request; onReply gets its reply. Returns the request's
  * slot, -1 if none is free.
@@ -146,3 +145,37 @@ void LobbyReply_6417Read(void);
 
 void LobbyReply_Level1SearchInfoRead(void);
 
+int GetRecvData8();
+int GetRecvData32();
+int GetRecvDataOption3();
+void _cnet_Return_CallBack();
+extern s8 D_0064C69C[];
+extern u8 recv_work[];
+extern u8 D_00687898[];
+extern u32 D_0068789C[], D_006878A0[];
+typedef struct { u32 unk0; u32 got; u32 base; } NetPieceW;
+typedef struct { u8 unk0[0x3C068]; NetPieceW piece[1]; } NetPieceTbl;
+
+void func_005D1190(void) {
+    u8 id;
+    u32 at;
+    u32 len;
+
+    if (D_0064C69C[0] == 0) {
+        s32 p;
+        NetPieceW *e;
+        u32 dst;
+
+        p = GetRecvData8(&id, recv_work);
+        p = GetRecvData32(&at, p);
+        p = GetRecvData32(&len, p);
+        e = &((NetPieceTbl *)&CnetSys_w)->piece[id];
+        dst = e->base + at;
+        e->got += len;
+        GetRecvDataOption3(dst, (u16)len, p);
+        D_00687898[0] = id;
+        D_0068789C[0] = at;
+        D_006878A0[0] = len;
+    }
+    _cnet_Return_CallBack(0);
+}
