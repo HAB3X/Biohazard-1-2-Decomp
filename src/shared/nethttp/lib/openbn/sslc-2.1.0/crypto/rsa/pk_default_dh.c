@@ -1,0 +1,22 @@
+// cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pk_default_dh.c). */
+#define dh_default_meth_hook D_00716780
+/*
+ * DH_new and DH_set_default_meth of the SSL-C fork, with their method hook.
+ */
+
+#include <stdio.h>
+#include "openbn/rcom-1.1.0/pk_int.h"
+#include "openbn/sslc-2.1.0/crypto/dh/dh.h"
+
+extern PK_METH *(*dh_default_meth_hook)(void);
+
+// src: OPENBN ref/sslc-2.1.0/crypto/rsa/pk_default_dh.c DH_new
+DH *DH_new(void) {
+    return DH_new_meth((*dh_default_meth_hook)());
+}
+
+// src: OPENBN ref/sslc-2.1.0/crypto/rsa/pk_default_dh.c DH_set_default_meth
+void DH_set_default_meth(PK_METH *(*fn)(void)) {
+    dh_default_meth_hook = fn;
+}

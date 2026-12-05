@@ -4,7 +4,7 @@ A matching decompilation of **Biohazard Outbreak** and **Biohazard Outbreak File
 source rebuilds both Japanese executables byte for byte, from one shared source tree.
 
 * Games: Biohazard Outbreak (SLPM-65428), Biohazard Outbreak File 2 (SLPM-65692)
-* Progress: File 1 55.4%, File 2 43.3% of functions ([PROGRESS.md](PROGRESS.md))
+* Progress: File 1 57.9%, File 2 45.6% of functions ([PROGRESS.md](PROGRESS.md))
 * PC port: [Biohazard Outbreak PC](https://github.com/HAB3X/Biohazard-Outbreak-PC) (macOS, Windows, Linux)
 * License: CC0 1.0 ([LICENSE](LICENSE)); see [Credits and licences](#credits-and-licences)
 
@@ -17,8 +17,8 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 <!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,491 | 8,024 (55.4%) | 6,467 |
-| File 2 | 15,466 | 6,697 (43.3%) | 8,769 |
+| File 1 | 14,491 | 8,385 (57.9%) | 6,106 |
+| File 2 | 15,466 | 7,059 (45.6%) | 8,407 |
 
 ### By part of the program
 
@@ -27,7 +27,7 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 | main | engine, sound, video, system libraries | 4,361 / 5,358 (81.4%) | 997 | 3,789 / 5,461 (69.4%) | 1,672 |
 | game | gameplay: enemies, items, scenarios | 1,239 / 4,414 (28.1%) | 3,175 | 901 / 5,098 (17.7%) | 4,197 |
 | netwk | online lobby and networking | 1,342 / 2,381 (56.4%) | 1,039 | 1,016 / 2,391 (42.5%) | 1,375 |
-| nethttp | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
+| nethttp | HTTPS library | 1,044 / 1,549 (67.4%) | 505 | 1,045 / 1,551 (67.4%) | 506 |
 | single | offline mode | 144 / 329 (43.8%) | 185 | 121 / 347 (34.9%) | 226 |
 | submain | helper code | 120 / 190 (63.2%) | 70 | 86 / 191 (45.0%) | 105 |
 | demo | title and demo screens | 89 / 172 (51.7%) | 83 | 65 / 312 (20.8%) | 247 |
@@ -40,7 +40,7 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 |---|---|---|---|---|
 | Capcom game code | 4,202 / 9,171 (45.8%) | 4,969 | 3,314 / 10,045 (33.0%) | 6,731 |
 | CRI ADX and Sofdec | 2,505 / 2,892 (86.6%) | 387 | 2,133 / 2,898 (73.6%) | 765 |
-| HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
+| HTTPS library | 1,044 / 1,549 (67.4%) | 505 | 1,045 / 1,551 (67.4%) | 506 |
 | Sony runtime libraries | 603 / 814 (74.1%) | 211 | 511 / 818 (62.5%) | 307 |
 | Other | 31 / 35 (88.6%) | 4 | 56 / 111 (50.5%) | 55 |
 <!-- /progress -->

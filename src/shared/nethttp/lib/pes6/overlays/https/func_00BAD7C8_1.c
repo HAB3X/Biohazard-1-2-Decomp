@@ -1,0 +1,18 @@
+// cc: ee-gcc2.9-991111 -O2 -G0
+/* NETHTTP.BIN: the HTTPS libraries. */
+#include "pes6/types.h"
+
+extern void *memcpy(void *dst, const void *src, u32 size);
+
+// src: PES6 src/overlays/https/func_00BAD7C8.c func_00BAD7C8
+s32 crypto_sslc_null_cipher_decrypt(void *context, const void *input, u32 size, void *out, u32 *outSize) {
+    s32 result;
+
+    if (memcpy(out, input, size)) {
+        *outSize = size;
+        result = 0;
+    } else {
+        result = 10001;
+    }
+    return result;
+}
