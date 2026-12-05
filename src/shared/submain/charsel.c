@@ -56,8 +56,45 @@ s32 func_0034CA70(void) {
 
 #include "object.h"
 
+extern u32 D_0023BE14;           /* players in the game */
+extern DrawObjFull D_00476DD0[];
+s32 func_00634640(DrawObjFull *p, s32 a);
+
+/* How many players are in play (none unless D_00389696 is set). */
+s8 func_0034CF90(void) {
+    u32 i;
+    s8 n = 0;
+
+    if (D_00389696[0] != 0) {
+        for (i = 0; i < D_0023BE14; i++) {
+            /* match: this caller masks the result to a byte; the s32 declaration alone drops the andi. */
+            if ((u8)func_00634640(&D_00476DD0[i], 0) == 0) {
+                n++;
+            }
+        }
+    }
+    return n;
+}
+
 extern u8 D_00301D60[];         /* the system save */
 extern u8 D_003023FC[];         /* items there are, per file */
+
+/* Save file n's ratio of the 0x30 records' second counts to their first ones, in percent. */
+s8 func_0034D020(u8 n) {
+    s8 r = 0;
+    s32 a;
+    s32 b;
+    s32 i;
+
+    for (b = 0, a = 0, i = 0; i < 0x30; i++) {
+        a += *(u16 *)(D_00301D60 + n * 0x1CE4 + i * 0x98 + 0x6D4);
+        b += *(u16 *)(D_00301D60 + n * 0x1CE4 + i * 0x98 + 0x6D6);
+    }
+    if (a != 0) {
+        r = b * 100 / a;
+    }
+    return r;
+}
 
 u8 func_0034D610(u8 n);
 #ifdef NON_MATCHING   /* first draft */
