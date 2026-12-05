@@ -1,9 +1,8 @@
+/* Patches for the overlays: a block of {overlay, address, bytes} records that is written over an
+   overlay's code or data right after it loads. The block is checked against this executable's key. */
 #include "sce.h"
 #include "kernel.h"
 #include "ps2mem.h"
-
-/* Patches for the overlays: a block of {overlay, address, bytes} records that is written over an
-   overlay's code or data right after it loads. The block is checked against this executable's key. */
 
 typedef struct {
     char key[8];

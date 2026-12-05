@@ -1,9 +1,9 @@
+/* The game's work memory: part buffers handed out per owner, the scenario's player motions and the room's enemy
+   kinds. */
 #include "common.h"
 #include "options.h"
 #include "model.h"
 #include "enemy.h"
-
-
 
 void func_001D1750(GameWork *w);
 

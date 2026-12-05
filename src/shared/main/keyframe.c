@@ -1,7 +1,6 @@
-#include "common.h"
-
 /* Motion channels: keyframes (float or 16-bit, linear or with tangents) evaluated at a frame. A
    channel remembers the key it was last at (state) to find the next one fast. */
+#include "common.h"
 
 typedef struct {
     u8 kind;            /* 0x0: 0x2X float keys, 0x1X 16-bit; X: 1 linear, 2 tangents, 3 mixed */
@@ -26,8 +25,8 @@ s16 flFCVSeekFcurveKeyComplex(MotionChannel *c, f32 **a, f32 **b, s16 at, f32 fr
 s16 flFCVSeekFcurveKeyLinearShort(MotionChannel *c, s16 **a, s16 **b, s16 at, f32 frame);
 s16 flFCVSeekFcurveKeyHermiteShort(MotionChannel *c, s16 **a, s16 **b, s16 at, f32 frame);
 s16 flFCVSeekFcurveKeyComplexShort(MotionChannel *c, s16 **a, s16 **b, s16 at, f32 frame);
-f32 flFCVFcurveInterpolateLinear(f32 t, f32 t0, f32 v0, f32 t1, f32 v1);
-f32 flFCVFcurveInterpolateHermite(f32 t, f32 t0, f32 v0, f32 d0, f32 t1, f32 v1, f32 d1);
+f32 flFCVFcurveInterpolateLinear(f32 t, f32 v0, f32 t0, f32 v1, f32 t1);
+f32 flFCVFcurveInterpolateHermite(f32 t, f32 v0, f32 t0, f32 d0, f32 v1, f32 t1, f32 d1);
 
 f32 flFCVGetValueLinear(f32 frame, MotionChannel *c, s16 *state);
 f32 flFCVGetValueHermite(f32 frame, MotionChannel *c, s16 *state);
@@ -64,7 +63,7 @@ f32 flFCVGetValue2(f32 frame, MotionChannel *c, s16 *state) {
     return v;
 }
 
-/* Float keys (frame, value), linear. */
+/* Float keys {value, frame}, linear. */
 // src: MH1 0x00170300
 f32 flFCVGetValueLinear(f32 frame, MotionChannel *c, s16 *state) {
     f32 *a = NULL;
@@ -77,7 +76,7 @@ f32 flFCVGetValueLinear(f32 frame, MotionChannel *c, s16 *state) {
     return flFCVFcurveInterpolateLinear(frame, a[0], a[1], b[0], b[1]);
 }
 
-/* Float keys (frame, value, -, out tangent / in tangent), with tangents. */
+/* Float keys {value, frame, in, out}, with tangents. */
 // src: MH1 0x00170390
 f32 flFCVGetValueHermite(f32 frame, MotionChannel *c, s16 *state) {
     f32 *a = NULL;

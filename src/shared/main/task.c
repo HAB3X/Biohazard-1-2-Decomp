@@ -1,9 +1,7 @@
+/* The task slots and the code overlays (PROG/*.BIN) the tasks live in. */
 #include "sce.h"
 #include "task.h"
 #include "options.h"
-
-/* The task slots and the code overlays (PROG/*.BIN) the tasks live in. */
-
 
 // src: MH1 0x00125200
 void Tsk_Execute(void (*fn)(Task *), s16 slot) {
@@ -25,6 +23,7 @@ void func_001B6630(void (*fn)(Task *), s16 slot) {
     t->state = TASK_START;
 }
 
+/* likely: Tsk_Kill (medium; frees slot n like MH1 Tsk_Kill, and calls its exit callback) */
 void func_001B66A0(s16 slot) {
     Task *t = &tcb_w[slot];
 

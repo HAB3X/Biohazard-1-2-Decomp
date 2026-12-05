@@ -1,7 +1,5 @@
+/* The game's main(), called by crt0 (_start) after kernel setup. */
 #include "sce.h"
-
-/* The game's main(), called by crt0 (_start) after kernel setup.
-   On PC, pc/src/main.c calls it once guest memory and the disc are ready. */
 
 extern char cng_netAQ[];   /* boot path: argv[0] */
 extern u16 D_0023BBA4;

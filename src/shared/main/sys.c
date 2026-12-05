@@ -1,11 +1,10 @@
+/* Boot-time system setup: IOP reboot and modules, DMA channels, the GS and the frame timer. */
 #include "sce.h"
 #include "kernel.h"
 #include "libgraph.h"
 #include "ps2mem.h"
 #include "cri.h"
 #include "system.h"
-
-/* Boot-time system setup: IOP reboot and modules, DMA channels, the GS and the frame timer. */
 
 typedef struct { s32 index; s32 argLen; char *args; } ModuleEntry;
 
@@ -100,9 +99,6 @@ void func_001AA830(void) {
     func_0018D1F0(D_00231AB0, 0x10, D_00231AD0, 0);
 }
 
-/* --- boot: system init (subsystem_init_build_table10_register, func_0019E9A0) --- */
-
-
 void sceVpu0Reset(void);
 void func_0018C8E0(DmaQueue *q, s32 size, s32 (*handler)(s32));
 s32 func_0018CC10(s32 channel);
@@ -125,6 +121,7 @@ extern s32 D_0023BAA8;
 
 void func_001A02C0(u32 base, u32 size, s32 align);
 
+/* likely: flPS2VramInit (high; same two clearing loops as mh1-xbox flPS2VramInit) */
 void func_0019E0A0(void) {
     s32 i;
 
@@ -140,6 +137,7 @@ void func_0019E0A0(void) {
     }
 }
 
+/* likely: system_work_init (high; clears flPs2State, flPS2VramInit, heap, fmsInitialize, mflInit: mh1-xbox flsys) */
 s32 func_0019EA50(void) {
     u32 mem;
 
@@ -171,6 +169,7 @@ s32 func_0019EA50(void) {
 void flPS2SystemTmpBuffFlush(void);
 u32 flPS2DmaWait(void);
 
+/* likely: flPS2SystemTmpBuffInit (high; two 512 KiB handles then flPS2SystemTmpBuffFlush, as mh1-xbox) */
 void func_0018D760(void) {
     s32 i;
 
@@ -212,6 +211,7 @@ s32 subsystem_init_build_table10_register(void) {
     return 1;
 }
 
+/* likely: flInitialize (high; (640, 448) and the same sequence as mh1-xbox flInitialize) */
 s32 func_0019E9A0(s32 width, s32 height) {
     if (subsystem_init_build_table10_register() == 0) {
         return 0;

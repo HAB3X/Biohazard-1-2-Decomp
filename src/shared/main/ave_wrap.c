@@ -1,9 +1,6 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/ave_wrap.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
-#define AveTcp_Send Ave_TcpSend
+/* The wrapper around the AVE TCP IOP module: one RPC function per call.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/ave_wrap.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define AveDhcp_GetState Ave_DhcpTimer
 #define AveDhcp_Init Ave_DhcpInit
 #define AveDhcp_Release Ave_DhcpReleaseNb
@@ -47,21 +44,17 @@
 #include "mh2/ave.h"
 #include "mh2/libkernl.h"
 
-extern s32 gAveWrapSema;
-extern s16 gAveWrapUnused;
-extern s16 gAveWrapNoWait;
 extern SifClientData gAveWrapClient;
+
 extern AveWrapBuf gAveWrapBuf;
 
-#define ALIGN16(x) (((x) % 16 != 0) ? (16 - (x) % 16) + (x) : (x))
-
 void *memset(void *p, s32 c, u32 n);
+
 void *memcpy(void *dst, void *src, u32 n);
+
 char *strcpy(char *dst, char *src);
+
 char *strncpy(char *dst, char *src, u32 n);
-
-s32 AveWrap_Bind(void);
-
 
 /* Forgets the RPC binding by clearing gAveWrapClient. Returns 0. */
 // src: MH2 0x00305F30
@@ -73,9 +66,6 @@ s32 AveWrap_Unbind(void) {
 
 s16 AveWrap_Call(s32 funcNo, s32 sendSize, s32 recvSize);
 
-s16 AveWrap_CallAsync(s32 funcNo, s32 sendSize, s32 recvSize);
-
-
 /* Returns 1 when no call to the wrapper is in progress, 0 while one is. */
 // src: MH2 0x00306160
 // src: MH1 0x00233DA0
@@ -86,7 +76,6 @@ s32 AveWrap_IsIdle(void) {
 void AveWrap_Lock(void);
 
 void AveWrap_Unlock(void);
-
 
 /*
  * Brings the network interface up: sends ifFlag and ifKind in the first
@@ -107,7 +96,6 @@ s16 AveIf_Up(s32 ifFlag, s32 ifKind) {
     return callResult;
 }
 
-
 /*
  * Takes the network interface down (AVE_FN_IF_DOWN). Returns the
  * wrapper result.
@@ -122,7 +110,6 @@ s16 AveIf_Down(void) {
     AveWrap_Unlock();
     return callResult;
 }
-
 
 /*
  * Gives the interface its address, netmask and broadcast address
@@ -144,7 +131,6 @@ s16 AveIf_SetAddress(s32 address, s32 netmask, s32 broadcast) {
     return callResult;
 }
 
-
 /*
  * Removes the address of the interface (AVE_FN_IF_CLEAR_ADDRESS).
  * Returns the wrapper result.
@@ -159,7 +145,6 @@ s16 AveIf_ClearAddress(void) {
     AveWrap_Unlock();
     return callResult;
 }
-
 
 /*
  * Sets option number option of TCP connection sock to the len bytes at
@@ -183,9 +168,6 @@ s16 AveTcp_SetOption(s16 sock, s16 option, s16 len, void *src) {
     return callResult;
 }
 
-s16 AveTcp_GetOption(s16 sock, s16 option, s16 len, void *dst);
-
-
 /*
  * Opens a TCP connection to address addr, port port (AVE_FN_TCP_OPEN).
  * openArg is sent with them (seen: 0, or NetAddr.openArg). Returns the
@@ -208,7 +190,6 @@ s16 AveTcp_Open(s32 addr, u16 port, u16 openArg) {
     return callResult;
 }
 
-
 /*
  * Aborts TCP connection sock (AVE_FN_TCP_ABORT). Returns the wrapper
  * result.
@@ -227,13 +208,6 @@ s16 AveTcp_Abort(s16 sock) {
     return callResult;
 }
 
-s16 AveTcp_Status(s16 sock, u16 *state, u16 *sendSpace, u16 *recvLen);
-
-s16 AveTcp_Send(s16 sock, u8 *data, s16 len);
-
-s16 AveTcp_Recv(s16 sock, void *buf, s16 len);
-
-
 /*
  * Frees the handle of TCP connection sock (AVE_FN_TCP_DELETE). Returns
  * the wrapper result.
@@ -251,7 +225,6 @@ s16 AveTcp_Delete(s16 sock) {
     AveWrap_Unlock();
     return callResult;
 }
-
 
 /*
  * Adds a route to dest through gateway (AVE_FN_ROUTE_ADD; seen: dest 0,
@@ -272,7 +245,6 @@ s16 AveRoute_Add(s32 dest, s32 gateway) {
     return callResult;
 }
 
-
 /*
  * Removes the route AveRoute_Add made (AVE_FN_ROUTE_DELETE). Returns
  * the wrapper result.
@@ -292,7 +264,6 @@ s16 AveRoute_Delete(s32 dest, s32 gateway) {
     return callResult;
 }
 
-
 /*
  * Starts the PPP layer of the wrapper (AVE_FN_PPP_INIT). Returns the
  * wrapper result.
@@ -308,7 +279,6 @@ s16 AvePpp_Init(void) {
     return callResult;
 }
 
-
 /*
  * Stops the PPP layer of the wrapper (AVE_FN_PPP_TERM). Returns the
  * wrapper result.
@@ -323,7 +293,6 @@ s16 AvePpp_Term(void) {
     AveWrap_Unlock();
     return callResult;
 }
-
 
 /*
  * Dials with the connection settings: phyMode, isPppoe and lineMode go
@@ -362,7 +331,6 @@ s16 AvePpp_Connect(AveConfig *settings) {
     return callResult;
 }
 
-
 /*
  * Hangs up the PPP connection (AVE_FN_PPP_DISCONNECT). Returns the
  * wrapper result.
@@ -377,11 +345,6 @@ s16 AvePpp_Disconnect(void) {
     AveWrap_Unlock();
     return callResult;
 }
-
-s16 AvePpp_GetStatus(AveInfo *out);
-
-s16 AvePpp_GetLinkState(s32 *out);
-
 
 /*
  * Sets PPP option number option to the len bytes at src
@@ -404,7 +367,6 @@ s16 AvePpp_SetOption(s16 option, s16 len, void *src) {
     return callResult;
 }
 
-
 /*
  * Starts the Ethernet layer of the wrapper (AVE_FN_ETH_INIT). Returns
  * the wrapper result.
@@ -420,7 +382,6 @@ s16 AveEth_Init(void) {
     return callResult;
 }
 
-
 /*
  * Stops the Ethernet layer of the wrapper (AVE_FN_ETH_TERM). Returns
  * the wrapper result.
@@ -435,7 +396,6 @@ s16 AveEth_Term(void) {
     AveWrap_Unlock();
     return callResult;
 }
-
 
 /*
  * Starts the Ethernet link in mode phyMode (gNetPhyMode, sent in the
@@ -453,7 +413,6 @@ s16 AveEth_Start(s16 phyMode) {
     return callResult;
 }
 
-
 /*
  * Asks whether the Ethernet link is up (AVE_FN_ETH_IS_LINK_UP). Returns
  * the wrapper result: nonzero once the link is up (seen: the connect
@@ -470,7 +429,6 @@ s16 AveEth_IsLinkUp(void) {
     return callResult;
 }
 
-
 /* Stops the Ethernet link (AVE_FN_ETH_STOP). Returns the wrapper result. */
 // src: MH2 0x00306E20
 // src: MH1 0x00234AC0
@@ -482,7 +440,6 @@ s16 AveEth_Stop(void) {
     AveWrap_Unlock();
     return callResult;
 }
-
 
 /*
  * Starts the DHCP client of the wrapper (AVE_FN_DHCP_INIT). Returns the
@@ -499,7 +456,6 @@ s16 AveDhcp_Init(void) {
     return callResult;
 }
 
-
 /*
  * Stops the DHCP client of the wrapper (AVE_FN_DHCP_TERM). Returns the
  * wrapper result.
@@ -515,15 +471,6 @@ s16 AveDhcp_Term(void) {
     return callResult;
 }
 
-s16 AveDhcp_GetDns(char *domain, s32 *primaryDns, s32 *secondaryDns);
-
-s16 AveDhcp_GetRouter(s32 *out);
-
-s16 AveDhcp_Start(s32 address, s32 dhcpArg);
-
-s16 AveDhcp_GetAddress(s32 *address, s32 *netmask, s32 *broadcast);
-
-
 /*
  * Returns the state of the DHCP client (AVE_FN_DHCP_GET_STATE); seen:
  * the connect steps take 3 as address obtained and negative as failed.
@@ -538,7 +485,6 @@ s16 AveDhcp_GetState(void) {
     AveWrap_Unlock();
     return callResult;
 }
-
 
 /*
  * Gives the leased address back (AVE_FN_DHCP_RELEASE); dhcpArg is sent
@@ -559,9 +505,6 @@ s16 AveDhcp_Release(s32 address, s32 dhcpArg) {
     return callResult;
 }
 
-s16 AveDns_Init(char *domain, s32 primaryDns, s32 secondaryDns);
-
-
 /* Stops the resolver (AVE_FN_DNS_TERM). Returns the wrapper result. */
 // src: MH2 0x00307250
 // src: MH1 0x00234EF0
@@ -573,7 +516,6 @@ s16 AveDns_Term(void) {
     AveWrap_Unlock();
     return callResult;
 }
-
 
 /*
  * Starts looking up host name name (copied with at most 511
@@ -596,7 +538,6 @@ s16 AveDns_Request(char *name) {
     return callResult;
 }
 
-
 /* Frees DNS request id (AVE_FN_DNS_FREE). Returns the wrapper result. */
 // src: MH2 0x003072F0
 // src: MH1 0x00234F90
@@ -611,7 +552,6 @@ s16 AveDns_Free(s16 id) {
     AveWrap_Unlock();
     return callResult;
 }
-
 
 /*
  * Asks for the answer to DNS request id (AVE_FN_DNS_LOOKUP); when the
@@ -636,9 +576,6 @@ s16 AveDns_LookUp(s16 id, s32 *addr) {
     return callResult;
 }
 
-s16 AveIf_PollEvent(s32 *out);
-
-
 /*
  * Reads the waiting interface event (AVE_FN_IF_GET_EVENT): sends
  * selector (seen: 0) and stores the first three words of the reply in
@@ -662,7 +599,6 @@ s16 AveIf_GetEvent(s32 selector, s32 *status, s32 *eventArgA, s32 *eventArgB) {
     return callResult;
 }
 
-
 /*
  * Acknowledges the event AveIf_GetEvent read, sending its status
  * back (AVE_FN_IF_ACK_EVENT). Returns the wrapper result (seen: 0 on
@@ -679,7 +615,3 @@ s16 AveIf_AckEvent(s32 status) {
     AveWrap_Unlock();
     return callResult;
 }
-
-s16 AveIf_GetOption(s32 option, s32 len, void *dst);
-
-extern s32 gAveWrapSema;

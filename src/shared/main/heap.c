@@ -1,8 +1,6 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/heap.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* The movable-block heap's allocation, compaction and record list, and the linear (two-ended) heap's set-up.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/heap.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define gDebugMsg plReportMessage
 #define LinearHeap_Init fmsInitialize
 #define Debug_Sprintf plReport
@@ -13,16 +11,13 @@
 #include "mh2/common.h"
 #include "mh2/heap.h"
 #include "mh2/image.h"
-
 #include "mh2/ee_stdarg.h"
+
 extern char gDebugMsg[];
 
 s32 vsprintf(char *buf, const char *fmt, va_list ap);
 
-void Heap_Init(Heap *heap, HeapBlock *blocks, s32 count, u32 start, u32 size, s32 align, s32 upward);
-
 s32 Heap_AllocTopAligned(Heap *heap, u32 size);
-
 
 /*
  * Allocates size bytes where the next block goes (heap->cur): upward
@@ -32,8 +27,8 @@ s32 Heap_AllocTopAligned(Heap *heap, u32 size);
  * list. Returns its handle (record index + 1), or 0 when size is 0, when
  * the free space is not more than size + align, or when no record is
  * free.
- * The end of the new block is computed as a pointer, so that the
- * addition has the address first, as in the game.
+ * match: the end of the new block is computed as a pointer, so that the
+ * addition has the address first.
  */
 // src: MH2 0x00182760
 // src: MH1 0x0018D9D0
@@ -64,7 +59,6 @@ s32 Heap_AllocTop(Heap *heap, u32 size, s32 align) {
     Heap_Link(heap, slot);
     return slot + 1;
 }
-
 
 /* A block of size bytes in the first gap between blocks that holds it
  * (upward heaps from the lowest address, downward ones from the highest),
@@ -140,13 +134,6 @@ s32 Heap_Alloc(Heap *heap, u32 size) {
     return Heap_AllocTopAligned(heap, size);
 }
 
-u32 Heap_MaxAlloc(Heap *heap, u32 size);
-
-u32 Heap_GetAddr(Heap *heap, s32 handle);
-
-s32 Heap_Free(Heap *heap, s32 handle);
-
-
 /* Moves the blocks together (towards the start or the end of the heap), in
  * address order; returns where the next block goes. */
 // src: MH2 0x00182D70
@@ -208,7 +195,6 @@ static inline HeapBlock *Heap_NextOf(HeapBlock *blocks, HeapBlock *block) {
     return blocks + block->next;
 }
 
-
 /*
  * Links block slot into the address-ordered list: in front of the first
  * block above it (upward heaps) or below it (downward heaps).
@@ -268,12 +254,11 @@ void Heap_Link(Heap *heap, s32 slot) {
     }
 }
 
-
 /*
  * Unlinks block slot from the address list; when the list becomes empty,
- * heap->cur goes back to base. The two static inline accessors above
- * (the blocks of a heap, the next block of a block) are what give the
- * game's registers and operand order.
+ * heap->cur goes back to base.
+ * match: the two static inline accessors above (the blocks of a heap, the
+ * next block of a block) give the game's registers and operand order.
  */
 // src: MH2 0x00183140
 void Heap_Unlink(Heap *heap, s32 slot) {
@@ -296,7 +281,6 @@ void Heap_Unlink(Heap *heap, s32 slot) {
     }
 }
 
-
 /*
  * Sets up heap over size bytes (rounded up to align) from start, both
  * ends aligned to align, with nothing allocated. Returns 1.
@@ -304,22 +288,15 @@ void Heap_Unlink(Heap *heap, s32 slot) {
 // src: MH2 0x001831C0
 // src: MH1-SYM 0x0016ABB0
 s32 LinearHeap_Init(LinearHeap *heap, void *start, u32 size, s32 align) {
-    heap->start = (s32) start;
+    heap->start = (s32)start;
     heap->align = align;
     size = HEAP_ALIGN(size, align);
-    heap->lo = HEAP_ALIGN((u32)heap->start, heap->align); /* the no-op cast orders the loads */
+    heap->lo = HEAP_ALIGN((u32)heap->start, heap->align); /* match: the no-op cast orders the loads */
     heap->hi = HEAP_ALIGN(heap->start + size, heap->align);
     heap->pos[0] = heap->lo;
     heap->pos[1] = heap->hi;
     return 1;
 }
-
-void *LinearHeap_Alloc(LinearHeap *heap, u32 size, s32 fromTop);
-
-s32 LinearHeap_GetMark(LinearHeap *heap, s32 side, LinearMark *mark);
-
-void LinearHeap_Release(LinearHeap *heap, LinearMark *mark);
-
 
 /*
  * Formats a message into gDebugMsg (vsprintf). Returns 1. Seen: the
@@ -335,15 +312,12 @@ s32 Debug_Sprintf(const char *fmt, ...) {
     return 1;
 }
 
-void Heap_Fill(void *dst, u8 value, s32 size);
-
-
 /*
  * Copies size bytes from src to dst, safely when they overlap (the
  * heap's own memmove): backwards when dst lies inside the source.
- * Kept for the match: the empty if on each byte read keeps the source
- * pointer's old value in a register of its own before every step, as in
- * the game; the test of the byte compiles to nothing.
+ * match: the empty `if` on each byte read keeps the source pointer's old
+ * value in a register of its own before every step, as in the game; the
+ * test of the byte compiles to nothing.
  */
 // src: MH2 0x001833E0
 void Heap_Move(void *dst, void *src, s32 size) {

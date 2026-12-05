@@ -1,9 +1,8 @@
+/* SDR: the EE side of the Tamsoft Sound Driver (TSNDDRV.IRX on the IOP). Commands go over
+   two SIF RPC channels: TSNDDRV_DEV sends commands, TSNDGET_DEV reads the driver's state. */
 #include "kernel.h"
 #include "sce.h"
 #include "system.h"
-
-/* SDR: the EE side of the Tamsoft Sound Driver (TSNDDRV.IRX on the IOP). Commands go over
-   two SIF RPC channels: TSNDDRV_DEV sends commands, TSNDGET_DEV reads the driver's state. */
 
 typedef struct {
     u32 pkt_addr;
@@ -222,7 +221,8 @@ typedef struct {
 } SdrSeSlot;
 
 s32 func_001A67B0(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag);
-#ifdef NON_MATCHING   /* first draft: the original addresses each field from its own symbol */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 /* SdrSeReq: play sound key (bank << 16 | sound << 8 | ...); negative vol, pan or pitch: the bank's. */
 s32 func_001A67B0(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag) {
     s32 w = sque_w_idx[0];
@@ -274,7 +274,8 @@ s32 func_001A68D0(u32 key) {
 }
 
 s32 func_001A69F0(u32 key, s8 vol, s8 pan, s16 pitch);
-#ifdef NON_MATCHING   /* first draft: as func_001A67B0 */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 /* SdrSeChange: change a playing sound's volume, pan or pitch (negative: leave it); 1 when none
    is given. */
 s32 func_001A69F0(u32 key, s8 vol, s8 pan, s16 pitch) {
@@ -673,7 +674,7 @@ s32 func_001A6FB0(s32 port) {
     return 0;
 }
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Three transfers (0x4F): the driver reads each block from EE memory. */
 // src: MH1-SYM 0x002145D0
 void sdr_dmaadr_set(u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
@@ -702,7 +703,8 @@ extern char D_00223E20[];   /* alignment error */
 extern char D_00223E70[];   /* size error */
 extern char D_00223EA0[];   /* "sndque overflow" */
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 /* SdrTransBank: send sound bank `bank` (header, wave table, waves; each 16-byte aligned). */
 s32 func_001A6DA0(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
     s32 i;

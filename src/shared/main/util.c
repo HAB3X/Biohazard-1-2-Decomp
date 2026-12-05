@@ -1,5 +1,7 @@
+/* A byte fill, and free lists: a singly linked list threaded through the free items (bit 0 marks the last one). */
 #include "common.h"
 
+/* likely: plMemset (medium; byte fill used by the pl block memory; automodellista callee match) */
 void func_001A5030(void *p, u8 value, s32 size) {
     u8 *dst = p;
     s32 i;

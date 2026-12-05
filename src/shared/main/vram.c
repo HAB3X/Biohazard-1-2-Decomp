@@ -1,5 +1,5 @@
+/* GS memory allocation: the stack of fixed blocks and the list of textures now in VRAM. */
 #include "system.h"
-
 
 // src: MH1 0x0018B450
 TexEntry *flPS2PullVramWork(void) {
@@ -93,6 +93,9 @@ u32 Vram_AllocBlock(u32 size) {
 }
 
 /* Frees the block at addr: blocks are a stack, so the allocator goes back to it. */
+/* @bug: the search runs over 0x200 entries of the 6-entry table and only index 6 counts as "not found", so an
+   address with no match clears memory past the table; and the signed halfword read never matches an address
+   with bit 15 set. */
 void func_0019C020(u32 addr) {
     s32 i;
     VramBlock *b;

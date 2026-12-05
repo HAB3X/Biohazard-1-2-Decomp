@@ -1,10 +1,9 @@
+/* Loading a character's model and textures: textures 0x1000 + 8 * kind (0x1100 for the high
+   detail ones, unk54D == 1), models in D_0047F4D0[kind], what they hold in D_003BB520[kind]. */
 #include "common.h"
 #include "options.h"
 #include "object.h"
 #include "model.h"
-
-/* Loading a character's model and textures: textures 0x1000 + 8 * kind (0x1100 for the high
-   detail ones, unk54D == 1), models in D_0047F4D0[kind], what they hold in D_003BB520[kind]. */
 
 void flSetRenderState(s32 cmd, u32 arg);
 void func_001D0440(s32 base);
@@ -60,6 +59,7 @@ void prepare_area_member_update_aux(DrawObjFull *obj, u8 kind) {
     Slot1468 *m;
 
     D_003BB520[obj->kind][0] = 0;
+    /* match: reading unkC through an s32 view of the entry; the member access compiles differently. */
     if (((s32 *)&D_003559A0[kind])[3] != 0) {
         flSetRenderState(0x15, 2);
         flSetRenderState(1, 0x800);
@@ -373,7 +373,8 @@ void func_001B9140(s32 a);
 void func_0055FB60(void *data, RoomEffects *fx, u8 *out);
 
 void func_001D3E40(u8 room, u8 a, u8 b);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void func_001D3E40(u8 room, u8 a, u8 b) {
     char name[0x100];
     s32 *p;
@@ -454,7 +455,7 @@ void func_005E4E00(u8 *walls);
 void func_005E4F30(u8 *ground);
 
 s32 load_paired_data_files(u8 room, u8 a, u8 b);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 // src: PAL-SERVER 0x001CD160 GUESS (confidence: high)
 s32 load_paired_data_files(u8 room, u8 a, u8 b) {
     char id[0x100];

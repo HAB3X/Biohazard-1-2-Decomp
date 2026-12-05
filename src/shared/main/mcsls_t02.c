@@ -1,21 +1,12 @@
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/main/net/mcsls_t02.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
+/* mcs session: checking and sending sync flags and pings.
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
+   contributors; include/mh1/LICENSE): src/main/net/mcsls_t02.c. */
 #include "mh1/types.h"
-
 #include "mh1/mcsls.h"
-int CpInetTcpGetStatus();
-int CCnNetMsg_CnWriteU8();
-int CCnNetMsg_CnWriteU16();
-int CCnNetMsg_CnWrite();
-int CCnNetMsg_CnWriteNetTime(CNMSG *, f32);
-int mcsls_calc_master_id();
-void mcsls_set_status(int st);
-void mcsls_set_error(int a, int b, int c);
-void mcsls_syssend_command_drop2(int a, int b);
 
+int CCnNetMsg_CnWriteU8();
+
+int CCnNetMsg_CnWriteNetTime(CNMSG *, f32);
 
 // src: MH1 0x00232680
 int mcsls_check_syncflag(int flag) {
@@ -44,7 +35,6 @@ int mcsls_check_syncflag(int flag) {
     return ret;
 }
 
-
 // src: MH1 0x00232780
 void mcsls_send_command_syncfrag(int flag) {
     int k;
@@ -58,7 +48,6 @@ void mcsls_send_command_syncfrag(int flag) {
         mcsls_w.pl[mcsls_w.me].sync |= 2;
     }
 }
-
 
 // src: MH1 0x00232850
 void mcsls_send_command_ping(int id) {

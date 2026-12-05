@@ -98,6 +98,7 @@ void func_001D0560(s32 x);
 s32 func_001D0990(void);
 void func_001D30E0(void);
 
+/* likely: flSetFPS (high; follows flInitPhaseFinished as in File 1 sys.c and stores the v-blank wait) */
 void func_001A0980(s32 x) {
     D_00281E08[0] = x;
 }
@@ -183,6 +184,7 @@ s32 func_001BC6C0(s32 arg0) {
     return func_001BC2A0(arg0);
 }
 
+/* likely: mc_act_stop (medium; empty, mh1 symbols neighbour) */
 void func_001BFBE0(void) {
 }
 
@@ -296,9 +298,11 @@ void func_001CCB60(void) {
 void func_001CCB70(void) {
 }
 
+/* likely: CngExitSession (medium; empty, mh1 symbols neighbour) */
 void func_001CF860(void) {
 }
 
+/* likely: CpInetSetLocalIpAddr (high; stores the local address, mh1 symbols neighbour) */
 void func_001D0560(s32 x) {
     D_0024AE38 = x;
 }

@@ -1,8 +1,6 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/texconv.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* Texture sizes and swizzling 4- and 8-bit pictures into GS memory layout.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/texconv.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define Tex_Size flPS2GetTextureSize
 #define Tex_Swizzle flPS2Conv4_8_32
 #define Tex_Swizzle4Block PageConv4to32
@@ -15,20 +13,17 @@
 #include "mh2/gs_setup.h"
 #include "mh2/mem_util.h"
 #include "mh2/libc.h"
-
 #pragma optimization_level 4
 
-extern u8 gClutCsm1Order[32];
 extern s32 gSwizzleBlockCol[32];
+
 extern s32 gSwizzleBlockRow[32];
+
 extern s32 gSwizzle4BlockOrder[32];
+
 extern s32 gSwizzle8BlockOrder[32];
+
 extern s32 *gTexSwizzle4Tbls[4];
-extern s32 *gTexSwizzle8Tbls[4];
-extern char D_001C7BF0[];
-
-s16 Tex_Log2(s16 size);
-
 
 /*
  * Bytes of a texture of psm, width x height at the top level, over levels
@@ -63,15 +58,6 @@ s32 Tex_Size(u32 psm, s32 width, s32 height, s32 levels) {
     return size;
 }
 
-s16 Tex_VramBlocks(TexRec *rec);
-
-s16 Pal_VramBlocks(TexRec *palRec);
-
-s32 flPS2ConvertTextureFromContext(Image *img, TexRec *rec, s32 reorderClut);
-
-s32 Tex_ConvertPixels(Image *src, Image *dst, s32 fromGs, s32 reorderClut);
-
-
 /*
  * Swizzles width x height pixels at src into the GS memory layout at dst:
  * is8Bit 0 for 4-bit pixels (Tex_Swizzle4), 1 for 8-bit (Tex_Swizzle8).
@@ -94,7 +80,6 @@ s32 Tex_Swizzle(s32 width, s32 height, u8 *src, u8 *dst, s32 is8Bit) {
 
 void Tex_Swizzle4(s32 width, s32 height, u8 *src, u8 *dst);
 
-
 /* A 128 x 128 block of 4-bit pixels (rows of 64 bytes) into GS memory,
  * as 32 swizzled 32 x 16 pieces. */
 // src: MH2 0x0017E370
@@ -112,7 +97,6 @@ void Tex_Swizzle4Block(u8 *block, u8 *dst, s32 widthBlocks) {
         }
     }
 }
-
 
 /*
  * Swizzles one 32 x 16 piece of 4-bit pixels at src into dst: four
@@ -156,7 +140,6 @@ void Tex_Swizzle4Kernel(u8 *src, u8 *dst, s32 widthBlocks) {
 
 void Tex_Swizzle8(s32 width, s32 height, u8 *src, u8 *dst);
 
-
 /* A 128 x 64 block of 8-bit pixels into GS memory, as 32 swizzled
  * 16 x 16 pieces. */
 // src: MH2 0x0017E6E0
@@ -177,18 +160,15 @@ void Tex_Swizzle8Block(u8 *block, u8 *dst, s32 widthBlocks) {
 
 void Tex_Swizzle8Kernel(u8 *src, u8 *dst, s32 widthBlocks);
 
-extern u8 gClutCsm1Order[32];
 extern s32 gSwizzleBlockCol[32];
+
 extern s32 gSwizzleBlockRow[32];
+
 extern s32 gSwizzle4BlockOrder[32];
+
 extern s32 gSwizzle8BlockOrder[32];
-extern s32 gTexSwizzle4Tbls_0[128];
-extern s32 gTexSwizzle4Tbls_1[128];
+
 extern s32 *gTexSwizzle4Tbls[4];
-extern s32 gTexSwizzle8Tbls_0[64];
-extern s32 gTexSwizzle8Tbls_1[64];
-extern s32 *gTexSwizzle8Tbls[4];
 
 #pragma rodata on
-extern char D_001C7BF0[64];
 #pragma rodata off

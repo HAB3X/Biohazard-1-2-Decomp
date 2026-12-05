@@ -1,12 +1,6 @@
-#include "common.h"
-
 /* The boot logos: full-screen pictures from demo_com.tex (texture ids 1-3). */
-
-typedef struct {
-    s16 x, y, w, h;
-    u32 color;
-    s16 u0, v0, u1, v1;
-} Sprite2D;
+#include "common.h"
+#include "sprite2d.h"
 
 extern Sprite2D D_00217340[2];  /* 512 wide (logo 1) and 640 wide (logos 2, 3) */
 

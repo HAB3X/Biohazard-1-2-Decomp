@@ -1,3 +1,5 @@
+/* The DMA queue: packets queued while a frame is built and sent one per DMA-end interrupt while the next is built;
+   image read-backs from the GS go through it too. */
 #include "system.h"
 #include "kernel.h"
 #include "sce.h"
@@ -5,6 +7,7 @@
 extern s32 D_0023BA70;
 s32 func_0018C830(s32 cause);
 
+/* likely: flPS2DmaInitControl (high; same signature and steps as mh1-xbox fldma01.c) */
 void func_0018C8E0(DmaQueue *q, s32 size, s32 (*handler)(s32)) {
     s32 i;
 
@@ -22,6 +25,7 @@ void func_0018C8E0(DmaQueue *q, s32 size, s32 (*handler)(s32)) {
 }
 
 /* Queue a packet for the frame being built. */
+/* likely: flPS2DmaAddQueue (high; automodellista exact) */
 #pragma push
 #pragma optimization_level 4
 s32 func_0018C9A0(u32 entry, DmaQueue *q) {
@@ -45,8 +49,7 @@ s32 func_0018C9A0(u32 entry, DmaQueue *q) {
 
 /* Queue a packet, or chain it onto the previous one when that one can be extended: an END tag becomes a NEXT
    to the new packet, a REFE becomes a REF. mode 1: the packet can't be extended itself; mode 2: never chain. */
-/* Not matching yet: first draft, block order differs. */
-#ifdef NON_MATCHING
+#ifdef NON_MATCHING   /* block order differs */
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q) {
     s32 b;
     u32 *list;
@@ -135,8 +138,8 @@ s32 func_0018C830(s32 cause) {
     return 0;
 }
 
-/* DMA-end interrupt of the queue's channel, and the kick. Not matching: written with a shared helper. */
-#ifdef NON_MATCHING
+/* DMA-end interrupt of the queue's channel, and the kick. */
+#ifdef NON_MATCHING   /* written with a shared helper the original has inlined */
 static void send_entry(sceDmaChan *chan, u32 entry, s32 inInterrupt) {
     u32 *packet = (u32 *)(entry & 0x0FFFFFFF);
 
@@ -175,6 +178,7 @@ static void send_entry(sceDmaChan *chan, u32 entry, s32 inInterrupt) {
     }
 }
 
+/* likely: flPS2DmaInterrupt (high; the handler flPS2DmaInitControl installs; mh1-xbox name) */
 s32 func_0018CC10(s32 channel) {
     DmaQueue *q = &flPs2VIF1Control;
     u32 chcr;
@@ -206,9 +210,7 @@ s32 func_0018CC10(s32 channel) {
             HW_REG32(VIF1_STAT) = 0;
             HW_REG64(GS_BUSDIR) = 0;
             HW_REG64(GS_IMR) = D_0023BA08;
-#ifndef PLATFORM_PC
             *(volatile u128 *)VIF1_FIFO = D_00212360;
-#endif
         }
         if (q->wr[b] != q->rd[b]) {
             entry = list[q->rd[b]];

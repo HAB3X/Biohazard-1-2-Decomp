@@ -1,11 +1,11 @@
+/* Screen fades. */
 #include "common.h"
 #include "options.h"
 #include "task.h"
 #include "sce.h"
 #include "ps2mem.h"
 #include "message.h"
-
-/* Screen fades. */
+#include "sprite2d.h"
 
 /* A fade to or from black: level goes 0..1 by speed each frame, alpha is level * 255. */
 typedef struct {
@@ -48,6 +48,19 @@ void func_001BA960(void) {
     }
 }
 
+typedef struct {
+    u8 unk0;
+    u8 colorIndex;  /* 0x01 */
+    u8 pad2[2];
+    s16 x;          /* 0x04 */
+    s16 y;
+    s16 w;
+    s16 h;
+    u8 from;        /* 0x0C: alpha */
+    u8 to;          /* 0x0D */
+    s16 frames;     /* 0x0E */
+} FadeArea;
+
 /* A colour whose alpha (top byte) moves toward a target's by step each frame. */
 typedef struct {
     u8 state;       /* 0x00: 0 idle, 1 running */
@@ -58,7 +71,7 @@ typedef struct {
     u32 color;      /* 0x0C */
     s16 step;       /* 0x10 */
     s16 frames;     /* 0x12 */
-    u8 *target;     /* 0x14: a FadeArea */
+    FadeArea *target; /* 0x14 */
 } AlphaFade;
 
 extern AlphaFade D_002F8820;
@@ -89,10 +102,10 @@ void func_001BA570(void) {
             break;
         case 1:
             a = (f->color & 0xFF000000) >> 24;
-            if (a != f->target[0xD]) {
+            if (a != f->target->to) {
                 a += f->step;
-                if (a < f->target[0xD]) {
-                    a = f->target[0xD];
+                if (a < f->target->to) {
+                    a = f->target->to;
                 }
                 f->color = (a << 24) | (f->color & 0xFFFFFF);
             } else {
@@ -101,10 +114,10 @@ void func_001BA570(void) {
             break;
         case 2:
             a = (f->color & 0xFF000000) >> 24;
-            if (a != f->target[0xD]) {
+            if (a != f->target->to) {
                 a += f->step;
-                if (f->target[0xD] < a) {
-                    a = f->target[0xD];
+                if (f->target->to < a) {
+                    a = f->target->to;
                 }
                 f->color = (a << 24) | (f->color & 0xFFFFFF);
             }
@@ -114,12 +127,6 @@ void func_001BA570(void) {
     }
 }
 #pragma pop
-
-typedef struct {
-    s16 x0, y0;
-    s16 x1, y1;
-    u32 color;
-} Rect2D;
 
 void Loading_Request(void);
 void flSetRenderState(s32 cmd, u32 arg);
@@ -180,19 +187,6 @@ void func_001BAB90(void) {
     net_flps0004(&r);
 }
 
-typedef struct {
-    u8 unk0;
-    u8 colorIndex;  /* 0x01 */
-    u8 pad2[2];
-    s16 x;          /* 0x04 */
-    s16 y;
-    s16 w;
-    s16 h;
-    u8 from;        /* 0x0C: alpha */
-    u8 to;          /* 0x0D */
-    s16 frames;     /* 0x0E */
-} FadeArea;
-
 /* The frame's screen effects: the fade to black, then the coloured fade over its area. */
 void func_001BA6C0(void) {
     AlphaFade *f = &D_002F8820;
@@ -207,10 +201,10 @@ void func_001BA6C0(void) {
     flSetRenderState(0x6C, 0);
     if (func_001B6980(0x58) == 0 && f->active != 0) {
         func_001AE430(4, 5);
-        r.x0 = ((FadeArea *)f->target)->x;
-        r.y0 = ((FadeArea *)f->target)->y;
-        r.x1 = r.x0 + ((FadeArea *)f->target)->w;
-        r.y1 = r.y0 + ((FadeArea *)f->target)->h;
+        r.x0 = f->target->x;
+        r.y0 = f->target->y;
+        r.x1 = r.x0 + f->target->w;
+        r.y1 = r.y0 + f->target->h;
         r.color = f->color;
         net_flps0004(&r);
     }
@@ -230,7 +224,7 @@ void func_001BA7A0(s32 id) {
     f = &D_002F8820;
     D_002F8820.active = id;
     a = &D_002172A0[id - 1];
-    D_002F8820.target = (u8 *)a;
+    D_002F8820.target = a;
     from = a->from;
     to = a->to;
     if (to < from) {
@@ -312,7 +306,7 @@ void func_001B9ED0(Task *t) {
     }
 }
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Bars of these heights at the top and bottom of the 640x448 screen. */
 void func_001BA060(s32 top, s32 bottom) {
     D_002F8860.y1 = top;
@@ -452,7 +446,8 @@ void func_001BA160(MsgAction *e) {
 
 /* The backdrop's colour: blended toward the next kind-2 action's by the time between them. */
 void func_001BA180(void);
-#ifdef NON_MATCHING   /* first draft: control flow and the colour's operand order */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void func_001BA180(void) {
     MsgAction *n;
     s32 i;

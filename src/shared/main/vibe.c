@@ -1,9 +1,8 @@
+/* Controller vibration patterns, run by a task (slot 14). */
 #include "sce.h"
 #include "pad.h"
 #include "task.h"
 #include "options.h"
-
-/* Controller vibration patterns, run by a task (slot 14). */
 
 typedef struct {
     s16 frames;         /* 0: end */

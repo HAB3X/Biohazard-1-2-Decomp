@@ -1,8 +1,8 @@
-#include "system.h"
-
 /* A movable-block allocator. Allocations are handles (index + 1); the blocks are kept in a list sorted by
    address, and when memory runs out the blocks are slid together (their addresses change, the handles
    don't). The game manages a 14 MiB area of its heap with it. */
+#include "system.h"
+
 #define NO_BLOCK 0xFFFF
 
 typedef struct {
@@ -149,30 +149,37 @@ extern MemBlock D_00282290[0x1000];
 
 void flInitPhaseStarted(void);
 
+/* likely: mflInit (high; automodellista exact; initialises the one block memory) */
 void func_001A02C0(u32 base, u32 size, s32 align) {
     plmemInit(&sysmemmgr, D_00282290, 0x1000, base, size, align, 1);
 }
 
+/* likely: mflRegisterS (medium; automodellista neighbour; calls Heap_Alloc (first gap)) */
 s32 func_001A02F0(u32 size) {
     return Heap_Alloc(&sysmemmgr, size);
 }
 
+/* likely: mflRegister (medium; automodellista neighbour; calls plmemRegister) */
 s32 func_001A0300(u32 size) {
     return plmemRegister(&sysmemmgr, size);
 }
 
+/* likely: mflTemporaryUse (high; calls only plmemTemporaryUse; automodellista neighbour) */
 u32 func_001A0310(u32 size) {
     return plmemTemporaryUse(&sysmemmgr, size);
 }
 
+/* likely: mflRetrieve (high; calls only plmemRetrieve; automodellista neighbour) */
 u32 func_001A0320(s32 handle) {
     return plmemRetrieve(&sysmemmgr, handle);
 }
 
+/* likely: mflRelease (high; calls only plmemRelease; automodellista and MH1 neighbour) */
 s32 func_001A0330(s32 handle) {
     return plmemRelease(&sysmemmgr, handle);
 }
 
+/* likely: mflCompact (high; automodellista exact) */
 u32 func_001A0340(void) {
     return Heap_Compact(&sysmemmgr);
 }

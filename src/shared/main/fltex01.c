@@ -1,9 +1,6 @@
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/main/fl/fltex01.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
-
+/* Capcom's flPS2 textures: filling a texture's entry from a texture context.
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
+   contributors; include/mh1/LICENSE): src/main/fl/fltex01.c. */
 #include "mh1/types.h"
 
 typedef struct TEXH {
@@ -37,39 +34,18 @@ typedef struct TEXCTX {
 } TEXCTX;
 
 extern TEXH flTexture[0x100];
-extern TEXH flPalette[0x100];
-extern int flPTNum;
-extern int flCTNum;
-extern u8 flPs2VIF1Control[];
+
 extern char lit_401_0035BEB0[], lit_402_0035BEF0[], lit_554_0035BF30[], lit_555_0035BF70[];
 
-int flPS2GetTextureHandle(void);
-
 int flPS2GetTextureInfoFromContext(TEXCTX *c, int a, int h, int b);
-int flPS2GetVramFreeArea();
-int flPS2GetSystemMemoryHandle(int size, int a);
-int flPS2GetSystemBuffAdrs(int h);
-void flPS2ConvertTextureFromContext(TEXCTX *c, TEXH *t, int a);
-int flPS2CreateTextureHandle(int h, int mode);
-void flPS2VramTrans(TEXH *t);
-int flPS2VIF1CalcEndLoadImageSize(int size);
-int flPS2VIF1CalcLoadImageSize(int size);
-long flPS2GetSystemTmpBuff(int size, int align);
-void flPS2VIF1MakeEndLoadImage(long p, int a);
-long flPS2VIF1MakeLoadImage(long p, int a, int adrs, int size, long vram, long bw, long fmt, long z, long a0, long w, long h);
-int flPS2DmaAddQueue2(int mode, unsigned long tag, long x, void *c);
+
 int flPS2GetTextureBuffWidth();
+
 int flPS2GetTextureVramBlock(TEXH *t);
+
 int flPS2GetTextureSize(int pix, int w, int h, int mips);
+
 void flLogOut();
-int flPS2GetVramTransAdrs(TEXH *t, u32 level);
-int flPS2GetPaletteHandle(void);
-int flPS2GetPaletteInfoFromContext();
-int flPS2CreatePaletteHandle(int h, int mode);
-int flPS2GetPaletteVramBlock(TEXH *t);
-
-int flCreateTextureHandle(TEXCTX *c, int b);
-
 
 /* flPS2GetTextureInfoFromContext: matches (format 3 sets x0C = 3; the old near-match had 2) */
 // src: MH1 0x00187DF0
@@ -142,17 +118,3 @@ int flPS2GetTextureInfoFromContext(TEXCTX *c, int a, int h, int b) {
     t->size = flPS2GetTextureSize(t->pix, t->w, t->h, t->mips);
     return 1;
 }
-
-int flPS2CreateTextureHandle(int h, int mode);
-
-void flPS2VramTrans(TEXH *t);
-
-int flPS2GetVramTransAdrs(TEXH *t, u32 level);
-
-int flPS2GetTextureHandle(void);
-
-u32 flCreatePaletteHandle(TEXCTX *c, int b);
-
-int flPS2GetPaletteInfoFromContext(TEXCTX *c, u32 h, int b);
-
-int flPS2CreatePaletteHandle(int h, int mode);

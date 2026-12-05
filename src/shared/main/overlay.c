@@ -1,10 +1,9 @@
-#include "cri.h"
-#include "sce.h"
-#include "ps2mem.h"
-
 /* Loading the code overlays (PROG/*.BIN). Each starts with a Metrowerks "MWo3" header and is linked
    to run at a fixed address; three ranges are shared: 0x540000 (DEMO, GAME, NETWK), 0x6C0000
    (NETDNAS, NETHTTP) and 0x820000 (EDITOR, NETAQ, SINGLE). GAME is big enough to cover 0x6C0000 too. */
+#include "cri.h"
+#include "sce.h"
+#include "ps2mem.h"
 
 typedef struct {
     u32 magic;          /* 0x00: "MWo3" */

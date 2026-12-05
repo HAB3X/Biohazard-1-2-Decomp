@@ -1,9 +1,7 @@
-#include "common.h"
-#include "model.h"
-
 /* The skeletal animation library: playing motions (memory handles) on a model's bones, each bone
    in a layer. */
-
+#include "common.h"
+#include "model.h"
 
 /* A motion (the memory block a handle gives). */
 typedef struct {

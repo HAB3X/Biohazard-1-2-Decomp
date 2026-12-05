@@ -1,31 +1,11 @@
-#include "common.h"
-#include "pad.h"
-
 /* Reading the controller each frame: libpad2's data becomes the game's button bits, stick angles and
    hold counters. */
+#include "common.h"
+#include "pad.h"
 
 double atan2(double y, double x);
 double sqrt(double x);
 
-/* The game's view of the controller (D_002922C0, D_0023BAB8 points at it). */
-typedef struct {
-    u8 status;
-    u8 flags;
-    u16 type;
-    u8 id[4];           /* 0x04: port, slot, motor */
-    u32 cur;            /* 0x08: buttons held */
-    u32 prev;           /* 0x0C */
-    u32 pressed;        /* 0x10 */
-    u32 released;       /* 0x14 */
-    u32 changed;        /* 0x18 */
-    PadStick right;     /* 0x1C */
-    PadStick left;      /* 0x28 */
-    u32 pressed2;       /* 0x34 */
-    s16 hold[24];       /* 0x38: frames each button has been held (low byte, up to 255) */
-    u8 unk68[0x78 - 0x68];
-} Input;
-
-extern Input *D_0023BAB8;
 extern u8 D_0023BAAC;           /* a controller of a known type is in */
 extern u32 D_00223790[];        /* the game's button bits, in libpad2 order */
 
@@ -105,6 +85,7 @@ s32 func_001A5550(u32 v) {
 extern f32 D_00239CB0;      /* 2 pi */
 
 /* A stick's angle and how far it's pushed; below `dead` it counts as centred. */
+/* likely: update_pad_stick_dir (medium; MH1 tarpad01 signature (stick, dead zone), works out angle and push) */
 #pragma push
 #pragma opt_propagation off
 void func_001A5940(PadStick *s, s16 dead) {
@@ -147,14 +128,13 @@ u8 lever_analog_to_digital(PadStick *s) {
     return D_002136B0[(u32)(s->angle / 22.5f)];
 }
 
-typedef struct { s16 x, y, z, w; } PadVec;
-extern PadVec D_0023BAE8[1];    /* dead zones */
 extern u8 D_002136A0[];         /* d-pad: opposite directions cancel */
 extern u8 D_0023BADC;
 extern u8 D_0023BAE0;
 s32 func_001A5600(s32 port);
 
 /* Reads port 0 into D_00292D80: d-pad cleanup, stick angles and their direction bits. */
+/* likely: tarPADRead (medium; reads the port and works out the stick directions, as MH1 tarPADRead; called once a frame) */
 #pragma push
 #pragma opt_propagation off
 void func_001A5420(void) {
@@ -182,12 +162,12 @@ void func_001A5420(void) {
 s32 scePad2GetState(s32 socket);
 s32 scePad2Read(s32 socket, u8 *data);
 s32 scePad2GetButtonProfile(s32 socket, u8 *profile);
-s32 sceVibGetProfile(s32 socket, u8 *info);                       /* libdbc: actuator info */
-s32 sceVibSetActParam(s32 socket, s32 n, u8 *mode, s32 len, u8 *data);   /* libdbc: send actuator data */
-extern PadMap D_00213620[16];       /* map for a digital pad */
-extern PadMap D_002135A0[16];       /* map for an analog pad */
+s32 sceVibGetProfile(s32 socket, u8 *info); /* libdbc: actuator info */
+s32 sceVibSetActParam(s32 socket, s32 n, u8 *mode, s32 len, u8 *data); /* libdbc: send actuator data */
+extern PadMap D_00213620[16]; /* map for a digital pad */
+extern PadMap D_002135A0[16]; /* map for an analog pad */
 
-#ifdef NON_MATCHING   /* first draft (the original unrolls the copies) */
+#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants (the original unrolls the copies) */
 /* The motor: level 0-7 for `frames` frames (0: stop). */
 s32 flPADShockSet(s32 port, s32 level, s32 frames) {
     u8 data[3];
@@ -233,7 +213,8 @@ s32 flPADShockSet(s32 port, s32 level, s32 frames) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* first draft (the original unrolls the copies) */
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original (the original unrolls the copies) */
 /* Read a socket: connect, read the button profile once, then the buttons and sticks every frame. */
 void func_001A5C20(s32 port) {
     PadData *raw = &D_00292D40[port];
@@ -354,7 +335,9 @@ void func_001A5C20(s32 port);
 s32 func_001A5550(u32 v);
 
 /* This frame's buttons and sticks for a port. */
-#ifdef NON_MATCHING   /* first draft (the original unrolls the copies) */
+/* likely: PADRead_for_PS2 (low; per-port read under tarPADRead, MH1 tarpad01 name) */
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original (the original unrolls the copies) */
 s32 func_001A5600(s32 port) {
     PadData *raw;
     PadInfo *out;
@@ -422,6 +405,7 @@ void tarPADFixedAnalogSelectSwitch(u8 v) {
     D_0023BAE0 = v;
 }
 
+/* likely: flPADFixedAnalogSelectSwitch (high; only forwards to tarPADFixedAnalogSelectSwitch; automodellista neighbour) */
 void func_001A1300(u8 v) {
     tarPADFixedAnalogSelectSwitch(v);
 }

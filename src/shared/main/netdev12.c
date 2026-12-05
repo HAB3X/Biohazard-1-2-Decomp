@@ -1,28 +1,41 @@
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/main/net/netdev12.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
-
+/* Network devices: loads the network IOP modules and reads the device list (blocking).
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
+   contributors; include/mh1/LICENSE): src/main/net/netdev12.c. */
 #include "mh1/types.h"
-extern u8 DeviceWork[];
-extern s32 Device_driver_rollbacked;
-extern s32 Device_get_usb_id_r_no;
-extern s32 INET_AVETCP_LOCATION;
-extern s32 INET_USBSRCH_LOCATION;
-extern s32 Sce_device_list[];
-extern u8 Search_sif[];
-extern char lit_347_0036CE08[];
-extern char lit_456_0036CE10[];
-void InetSramInitialize();
-void DeviceSelectInitialize();
-void DeviceUpdateStatus();
-void bind_rpc_blocking();
-void module_load_00232F60();
-void module_loadhigh();
-int sceSifSearchModuleByName();
-#define DW(o) (*(s32 *)(DeviceWork + (o)))
 
+extern u8 DeviceWork[];
+
+extern s32 Device_driver_rollbacked;
+
+extern s32 Device_get_usb_id_r_no;
+
+extern s32 INET_AVETCP_LOCATION;
+
+extern s32 INET_USBSRCH_LOCATION;
+
+extern s32 Sce_device_list[];
+
+extern u8 Search_sif[];
+
+extern char lit_347_0036CE08[];
+
+extern char lit_456_0036CE10[];
+
+void InetSramInitialize();
+
+void DeviceSelectInitialize();
+
+void DeviceUpdateStatus();
+
+void bind_rpc_blocking();
+
+void module_load_00232F60();
+
+void module_loadhigh();
+
+int sceSifSearchModuleByName();
+
+#define DW(o) (*(s32 *)(DeviceWork + (o)))
 
 // src: MH1 0x00233A00
 int DeviceModuleInitialize_blocking(void) {

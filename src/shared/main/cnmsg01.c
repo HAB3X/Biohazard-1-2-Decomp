@@ -1,51 +1,55 @@
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/main/net/cnmsg01.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
-
+/* The lobby and mcs messages: receiving the game server's packets from its socket and the CCnNetMsg reader and
+   writer.
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
+   contributors; include/mh1/LICENSE): src/main/net/cnmsg01.c. */
 #include "mh1/types.h"
-typedef struct NM {             /* CCnNetMsg, 0x18 bytes */
-    s32 x00;
-    s32 rd;                     /* 0x04 read position */
-    u8 *buf;                    /* 0x08 */
-    s32 size;                   /* 0x0C bytes stored */
-    s32 cap;                    /* 0x10 capacity */
-    s32 x14;                    /* 0x14 cleared by CnClear / CnReadTop */
-} NM;
-extern s32 _mcs_sock;
-extern u8 _mcs_recv_buff[];
-extern NM mcs_recv_buff;
-extern u8 mcsls_w[];
-int CpInetTcpRecv();
-void CngNet_MSG_Init();
-void CngNet_MSG_Clear(NM *);
-void CngNet_MSG_ReadTop(NM *);
-int CngNet_MSG_Write();
-int CngNet_MSG_Read();
-int CngNet_MSG_WriteU16();
-int CngNet_MSG_WriteU8();
-void CngNet_MSG_WriteFloat32(NM *, f32);
-int CngNet_MSG_ReadU16();
-int CngNet_MSG_ReadU8();
-f32 CngNet_MSG_ReadFloat32(NM *);
-int CngNet_MSGBOB_ReadU16();
-int CCnNetMsgBob_CnReadU16(void *);
-int CCnNetMsg_CnReadU8(void *);
-int CCnNetMsgBob_CnReadU8(void *);
-void CCnNetMsgBob_Construct(void *, void *);
-void *memcpy(void *, void *, u32);
-void *memmove(void *, void *, u32);
-void mcsls_critical_error(int);
-void tmplCCnNetMsg_CnClear(NM *, void *, int);
-void CCnNetMsg_CnClear(NM *);
-void CCnNetMsg_CnShareMSGDAT(void *, void *);
-int InetConnectStart(void);
+#include "cngnet.h"
 
+extern s32 _mcs_sock;
+
+extern u8 _mcs_recv_buff[];
+
+extern CCnNetMsg mcs_recv_buff;
+
+int CpInetTcpRecv();
+
+void CngNet_MSG_Clear(CCnNetMsg *);
+
+void CngNet_MSG_ReadTop(CCnNetMsg *);
+
+int CngNet_MSG_Read();
+
+int CngNet_MSG_WriteU16();
+
+int CngNet_MSG_WriteU8();
+
+void CngNet_MSG_WriteFloat32(CCnNetMsg *, f32);
+
+int CngNet_MSG_ReadU16();
+
+int CngNet_MSG_ReadU8();
+
+f32 CngNet_MSG_ReadFloat32(CCnNetMsg *);
+
+int CCnNetMsgBob_CnReadU16(void *);
+
+int CCnNetMsg_CnReadU8(void *);
+
+int CCnNetMsgBob_CnReadU8(void *);
+
+void CCnNetMsgBob_Construct(void *, void *);
+
+void *memcpy(void *, void *, u32);
+
+void *memmove(void *, void *, u32);
+
+void tmplCCnNetMsg_CnClear(CCnNetMsg *, void *, int);
+
+void CCnNetMsg_CnClear(CCnNetMsg *);
 
 /* Receives up to 0x384 bytes (and no more than the free space) into the message buffer; returns the byte count. */
 // src: MH1 0x00230070
-int CnInetStreamRecv(int sock, NM *m) {
+int CnInetStreamRecv(int sock, CCnNetMsg *m) {
     int n = m->cap - m->size;
     int r;
 
@@ -65,12 +69,16 @@ int CnInetMcsInitialize(int sock) {
     tmplCCnNetMsg_CnClear(&mcs_recv_buff, _mcs_recv_buff, 0x400);
     return 0;
 }
-int CpInetTcpSelect2();
-int CCnNetMsg_CnGetReadSize(NM *);
-int CCnNetMsg_CnRead();
-int CnInetCheckMcsPacket2(void *msg, s32 *len);
-void CCnNetMsg_CnPurgeData(NM *, int);
 
+int CpInetTcpSelect2();
+
+int CCnNetMsg_CnGetReadSize(CCnNetMsg *);
+
+int CCnNetMsg_CnRead();
+
+int CnInetCheckMcsPacket2(void *msg, s32 *len);
+
+void CCnNetMsg_CnPurgeData(CCnNetMsg *, int);
 
 /* Pulls whole packets from the mcs socket into out (at most max bytes): type-1 packets (>= 12 bytes) get a 2 byte
    header (length, 0x60) in front, type-2 packets (>= 2 bytes) are copied as they are. Returns the byte count,
@@ -131,12 +139,11 @@ int CnInetMcsReceive(s8 *out, s16 max) {
     return r;
 }
 
-
 /* Looks at the first packet in the receive queue: returns 0 = incomplete, -1 = bad, 1 = whole 0x28 packet,
    2 = whole packet; *len gets the packet size. */
 // src: MH1 0x00230300
 int CnInetCheckMcsPacket2(void *msg, s32 *len) {
-    NM tmp;
+    CCnNetMsg tmp;
     int t;
     int n;
 
@@ -164,31 +171,24 @@ int CnInetCheckMcsPacket2(void *msg, s32 *len) {
     *len = (CCnNetMsgBob_CnReadU16(&tmp) & 0xFFFF) + 0xC;
     return n >= *len;
 }
-extern u8 m_bTimerInitialized;
-extern s32 old_time;
-extern f32 total_time;
-
-f32 CngNetTimeGet(void);
-void CCnNetMsg_Construct(void *a, void *b);
-void CCnNetMsg_CnShareMSGDAT(void *a, void *b);
 
 // src: MH1 0x002304E0
-int CCnNetMsg_CnGetReadSize(NM *m) {
+int CCnNetMsg_CnGetReadSize(CCnNetMsg *m) {
     return m->size - m->rd;
 }
 
 // src: MH1 0x002304F0
-int CCnNetMsg_CnGetMsgSize(NM *m) {
+int CCnNetMsg_CnGetMsgSize(CCnNetMsg *m) {
     return m->size;
 }
 
 // src: MH1 0x00230500
-int CCnNetMsg_CnGetBuffSizeLeft(NM *m) {
+int CCnNetMsg_CnGetBuffSizeLeft(CCnNetMsg *m) {
     return m->cap - m->size;
 }
 
 // src: MH1 0x00230510
-u8 *CCnNetMsg_CnGetReadTopPtr(NM *m) {
+u8 *CCnNetMsg_CnGetReadTopPtr(CCnNetMsg *m) {
     return m->buf + m->rd;
 }
 
@@ -198,22 +198,23 @@ void CCnNetMsgBob_Construct(void *a, void *b) {
 }
 
 // src: MH1 0x00230530
-int CCnNetMsgBob_CnGetReadSize(NM *m) {
+int CCnNetMsgBob_CnGetReadSize(CCnNetMsg *m) {
     return m->size - m->rd;
 }
-void tmplCCnNetMsg_CnClear(NM *m, void *buf, int size);
+
+void tmplCCnNetMsg_CnClear(CCnNetMsg *m, void *buf, int size);
+
 // src: MH1 (mh1-xbox cnmsg01.c)
-void CCnNetMsg_CnReadTop(NM *m) {
+void CCnNetMsg_CnReadTop(CCnNetMsg *m) {
     CngNet_MSG_ReadTop(m);
     m->x14 = 0;
 }
 
 // src: MH1 0x002305A0
-void CCnNetMsg_CnClear(NM *m) {
+void CCnNetMsg_CnClear(CCnNetMsg *m) {
     CngNet_MSG_Clear(m);
     m->x14 = 0;
 }
-int CCnNetMsg_CnWrite(int a, int b, int c, int d);
 
 // src: MH1 0x002305E0
 int CCnNetMsg_CnRead(int a, int b, int c, int d) {
@@ -231,7 +232,7 @@ int CCnNetMsg_CnWriteU8(int a, int b) {
 }
 
 // src: MH1 0x00230610
-void CCnNetMsg_CnWriteNetTime(NM *m, f32 t) {
+void CCnNetMsg_CnWriteNetTime(CCnNetMsg *m, f32 t) {
     CngNet_MSG_WriteFloat32(m, t);
 }
 
@@ -244,15 +245,15 @@ int CCnNetMsg_CnReadU16(void *a) {
 int CCnNetMsg_CnReadU8(void *a) {
     return CngNet_MSG_ReadU8(a);
 }
+
 // src: MH1 (mh1-xbox cnmsg01.c)
-f32 CCnNetMsg_CnReadNetTime(NM *m) {
+f32 CCnNetMsg_CnReadNetTime(CCnNetMsg *m) {
     return CngNet_MSG_ReadFloat32(m);
 }
 
-
 /* Drops the first n bytes (the read position if n <= 0) and moves the rest to the front. */
 // src: MH1 0x00230650
-void CCnNetMsg_CnPurgeData(NM *m, int n) {
+void CCnNetMsg_CnPurgeData(CCnNetMsg *m, int n) {
     int k;
 
     if (n <= 0) {
@@ -267,4 +268,5 @@ void CCnNetMsg_CnPurgeData(NM *m, int n) {
         m->rd = 0;
     }
 }
-int CCnNetMsgBob_CnGetReadSize(NM *);
+
+int CCnNetMsgBob_CnGetReadSize(CCnNetMsg *);

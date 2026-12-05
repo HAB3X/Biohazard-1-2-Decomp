@@ -1,8 +1,7 @@
-#include "common.h"
-
 /* Motion keys (chunk.c loads them): a track's first and last key times. Key layouts by kind:
    0x11 {u16, s16 time}, 0x12 {u16, s16 time, u16, u16}, 0x13 {u32, u16, s16 time, u16, u16},
    0x21 {f32, f32 time}, 0x22 {f32, f32 time, f32, f32}, 0x23 {u32, f32, f32 time, f32, f32}. */
+#include "common.h"
 
 typedef struct {
     u8 kind;

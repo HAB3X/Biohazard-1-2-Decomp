@@ -1,8 +1,7 @@
+/* The game's object pools: cleared for each game. Names are what they hold so far. */
 #include "common.h"
 #include "game.h"
 #include "options.h"
-
-/* The game's object pools: cleared for each game. Names are what they hold so far. */
 
 void *memset(void *dst, s32 c, u32 n);
 

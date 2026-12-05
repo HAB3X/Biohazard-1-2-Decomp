@@ -1,47 +1,13 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/anim_curve.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* Motion curves: the value between two keys (linear and Hermite), in hand-written VU0 code.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/anim_curve.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define Anim_CubicKeys flFCVFcurveInterpolateHermite
 #define Anim_LerpKeys flFCVFcurveInterpolateLinear
 
 #include "mh2/common.h"
 #include "mh2/objhead.h"
 #include "mh2/anim_curve.h"
-
 #pragma optimization_level 4
-
-extern u8 *gAnimCurveKeys;
-
-void Anim_SetCurveKeys(u8 *keys);
-
-f32 Anim_EvalCurve(f32 time, AnimCurve *curve, s16 *hint);
-
-f32 Anim_EvalLinearF(AnimCurve *curve, s16 *hint, f32 time);
-
-f32 Anim_EvalCubicF(AnimCurve *curve, s16 *hint, f32 time);
-
-f32 Anim_EvalMixedF(AnimCurve *curve, s16 *hint, f32 time);
-
-f32 Anim_EvalLinearS(AnimCurve *curve, s16 *hint, f32 time);
-
-f32 Anim_EvalCubicS(AnimCurve *curve, s16 *hint, f32 time);
-
-f32 Anim_EvalMixedS(AnimCurve *curve, s16 *hint, f32 time);
-
-s16 Anim_FindKeysF2(AnimCurve *curve, KeyF2 **prevKeyOut, KeyF2 **nextKeyOut, s16 hint, f32 time);
-
-s16 Anim_FindKeysF4(AnimCurve *curve, KeyF4 **prevKeyOut, KeyF4 **nextKeyOut, s16 hint, f32 time);
-
-s16 Anim_FindKeysFM(AnimCurve *curve, KeyFM **prevKeyOut, KeyFM **nextKeyOut, s16 hint, f32 time);
-
-s16 Anim_FindKeysS2(AnimCurve *curve, KeyS2 **prevKeyOut, KeyS2 **nextKeyOut, s16 hint, f32 time);
-
-s16 Anim_FindKeysS4(AnimCurve *curve, KeyS4 **prevKeyOut, KeyS4 **nextKeyOut, s16 hint, f32 time);
-
-s16 Anim_FindKeysSM(AnimCurve *curve, KeySM **prevKeyOut, KeySM **nextKeyOut, s16 hint, f32 time);
-
 
 /* The value at time on the line through (prevTime, prevValue) and (nextTime, nextValue). */
 // src: MH2 0x002EC170
@@ -79,7 +45,6 @@ asm f32 Anim_LerpKeys(f32 time, f32 prevValue, f32 prevTime, f32 nextValue, f32 
     jr ra
     nop
 }
-
 
 /* The value at time on the cubic between two keys (their values and times, the first key's
  * out slope and the second key's in slope). */

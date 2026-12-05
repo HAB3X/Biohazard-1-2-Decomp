@@ -1,8 +1,7 @@
+/* Controllers. */
 #include "common.h"
 #include "libpad2.h"
 #include "pad.h"
-
-/* Controllers. */
 
 extern u8 D_00292B80[];         /* socket buffer */
 extern s32 D_00239F08;          /* which controllers to open: -1 port 1 only, 0 every port of a multitap... */
@@ -10,8 +9,6 @@ extern u64 D_00239F10;
 extern s32 D_0023BAD8;          /* slots per port */
 extern u8 D_0023BADC;
 extern u8 D_0023BAE0;
-typedef struct { s16 x, y, z, w; } PadVec;
-extern PadVec D_0023BAE8[1];
 
 void flpad_ram_clear(void *dst, s32 size);
 s32 func_001A51A0(void);
@@ -51,8 +48,8 @@ void PADPortOpen(s32 port, s32 slot, PadPort *pp) {
     }
 }
 
-/* Not matching yet: first draft; the original copies the neutral state through a stack temporary. */
-#ifdef NON_MATCHING
+/* likely: tarPADInit (high; PADDeviceInit, ps2PADWorkClear, PADPortOpen: the first call of flPADInitialize as in mh1-xbox) */
+#ifdef NON_MATCHING /* the original copies the neutral state through a stack temporary */
 s32 func_001A51A0(void) {
     PadData neutral;
     u64 tmp;
@@ -97,6 +94,7 @@ s32 func_001A51A0(void) {
 }
 #endif
 
+/* likely: flPADConfigSetACRtoXX (high; automodellista exact code match) */
 void func_001A53B0(s32 i, s16 a, s16 b, s16 c) {
     D_0023BAE8[i].x = a;
     D_0023BAE8[i].y = b;
@@ -104,16 +102,17 @@ void func_001A53B0(s32 i, s16 a, s16 b, s16 c) {
 }
 
 /* Input setup: controllers, then the button-mapping table. */
-extern u8 D_002922C0[0x78];
-extern u8 *D_0023BAB8;
-extern u8 *D_0023BABC;
-typedef struct { s16 a, b, c, d; } PadCfg;
-extern PadCfg D_00223780[];      /* default analog setting */
+extern Input D_002922C0[1];
+typedef struct {
+    s16 a, b, c, d;
+} PadCfg;
+extern PadCfg D_00223780[]; /* default analog setting */
 extern PadCfg D_0023BAB0[1];
 
 void func_001A0EA0(void);
 void func_001A0EB0(PadCfg *cfg, s32 i);
 
+/* likely: flPADInitialize (high; same steps as mh1-xbox flPADInitialize: tarPADInit, clear, two pointers, default config) */
 s32 func_001A0E40(void) {
     s32 ok = func_001A51A0();
 
@@ -124,10 +123,12 @@ s32 func_001A0E40(void) {
     return ok;
 }
 
+/* likely: flPADWorkClear (high; the second call of flPADInitialize, clears the pad view) */
 void func_001A0EA0(void) {
     flpad_ram_clear(D_002922C0, sizeof(D_002922C0));
 }
 
+/* likely: flPADConfigSet (high; the last call of flPADInitialize: copies a config and applies it) */
 void func_001A0EB0(PadCfg *cfg, s32 i) {
     D_0023BAB0[i] = *cfg;
     func_001A53B0(i, D_0023BAB0[i].a, D_0023BAB0[i].b, D_0023BAB0[i].c);
@@ -135,17 +136,18 @@ void func_001A0EB0(PadCfg *cfg, s32 i) {
 
 /* Pad n is connected (type 0x8000: none). */
 s32 func_001A12B0(s32 n);
-#ifdef NON_MATCHING   /* the pad base is loaded before the multiply */
+/* likely: flPADValid (medium; automodellista near match; reports whether pad n is connected) */
+#ifdef NON_MATCHING /* the pad base is loaded before the multiply */
 s32 func_001A12B0(s32 n) {
     s32 r;
 
-    if (D_0023BAB8[n * 0x78] == 0) {
+    if (D_0023BAB8[n].status == 0) {
         return 0;
     }
     r = 0;
-    if (*(u16 *)(D_0023BAB8 + n * 0x78 + 2) != 0) {
+    if (D_0023BAB8[n].type != 0) {
         r = 1;
-        if (*(u16 *)(D_0023BAB8 + n * 0x78 + 2) == 0x8000) {
+        if (D_0023BAB8[n].type == 0x8000) {
             r = 0;
         }
     }

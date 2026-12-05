@@ -1,10 +1,9 @@
-#include "libgraph.h"
-#include "libdma.h"
-#include "ps2mem.h"
-
 /* Boot-time graphics setup, called first thing by main(): resets the vector units and
    DMA, clears video memory, sets up 640x448 double buffering and shows a small boot
    image (256x32, 16 colours) while the game loads. */
+#include "libgraph.h"
+#include "libdma.h"
+#include "ps2mem.h"
 
 extern u32 D_00213720[];   /* 16-colour palette of the boot image */
 extern u8 D_00213760[];    /* boot image: 256x32, 4 bits per pixel */

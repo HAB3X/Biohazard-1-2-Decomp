@@ -1,21 +1,26 @@
 // cc: mwcps2-3.0b52-030722 -O4,p
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/main/net/cpinet19.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
-
+/* CpInet: the HTTP layer's semaphores and tables.
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
+   contributors; include/mh1/LICENSE): src/main/net/cpinet19.c. */
 #include "mh1/types.h"
-typedef struct SEMAP { int cur, max, init, wait, attr, opt; } SEMAP;
-void *memset();
-int CreateSema();
-extern s32 Cancel_id[3];
-extern s32 Err_hno[4];
-extern s32 Err_no[4];
-extern s32 Fd_tbl[3];
-extern s32 Inet_http_static_sema[4];
-extern s32 Inet_http_thread_sema[4];
 
+typedef struct SEMAP { int cur, max, init, wait, attr, opt; } SEMAP;
+
+void *memset();
+
+int CreateSema();
+
+extern s32 Cancel_id[3];
+
+extern s32 Err_hno[4];
+
+extern s32 Err_no[4];
+
+extern s32 Fd_tbl[3];
+
+extern s32 Inet_http_static_sema[4];
+
+extern s32 Inet_http_thread_sema[4];
 
 // src: MH1 0x002377F0
 void CpInetHttpInitialize(void) {

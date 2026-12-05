@@ -1,9 +1,12 @@
+/* Memory, model packets and skeletons: the heap wrappers, DMA packet groups for meshes and their VU1 programs,
+   texture registers in packets, and bone matrices (posing a skeleton). */
 #include "system.h"
 #include "model.h"
 #include "ps2mem.h"
 
 #define ALIGN_UP(x, a) (~((a) - 1) & ((x) + (a) - 1))
 
+/* likely: fmsAllocMemory (high; automodellista exact; bump allocation from either end of a linear heap) */
 u32 func_00189500(LinearHeap *heap, u32 size, s32 fromTop) {
     u32 p;
 
@@ -134,7 +137,7 @@ typedef struct {
 extern FlPacketGroup *D_0023BA2C;
 extern s32 gModelCount;          /* groups in use */
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 void func_0018BB50(FlPacketGroup *g) {
     u32 old = g->base;
     u32 i;
@@ -236,7 +239,8 @@ extern u8 D_00212760[], D_00212790[], D_002127D0[], D_00212800[], D_00212830[], 
 /* The VU1 program for the group: by its drawing flags (the low 24 bits; none above) and its mesh
    (flags | format: 0x21035/0x121035 plain, 0x221135/0x321135 with bone weights). unk48 stays -1
    when there's none. */
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void Vu1_SelectProgram(FlPacketGroup *g) {
     u32 flags;
     u32 fmt;
@@ -377,7 +381,7 @@ void Vu1_SelectProgram(FlPacketGroup *g) {
 s32 flPS2CreateClay(FlPacketGroup *g, void *mesh);
 /* The mesh's primitives batched for the group's VU1 program: the counts, the materials used and the
    packet memory (its size and layout) for them. */
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 void Model_SetupEntry(void *mesh, FlPacketGroup *g, s32 unused) {
     s8 used[0x20];
     VuProg *vp = (VuProg *)g->unk4C;
@@ -577,7 +581,8 @@ f32 flPS2HalfColorSub(u32 c, s32 unit) {
    vp->batch bytes of vertices, then MSCNT), each vertex as the VU program wants it (position with
    the ADC bit on a strip's first two, normal with an alternating sign, colour, UV, matrices and
    weights). */
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void Model_BuildVifPackets(void *mesh, FlPacketGroup *g) {
     s32 bone[4];
     s32 weight[4];
@@ -980,7 +985,7 @@ void flPS2SetMaterialData_sub_mult(s32 tex, u64 *texa, u64 *tex1, u64 *tex0, u64
 
 /* A material's part of the group's packet: a DMA call of its chain (chain) after the material's
    registers and colours for the VU program (by matKind), ending in an MSCNT. */
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 void Model_BuildPartPacket(u32 chain, u8 *p, u32 matKind, s32 mat) {
     u8 *m = gRsMaterials[mat];
     s32 power;

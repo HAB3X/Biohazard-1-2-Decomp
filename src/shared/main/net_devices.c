@@ -1,8 +1,6 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/net_devices.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* The network devices in use: listing them and starting and stopping the Ethernet device.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/net_devices.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define gNetDevSeenCount UsbDeviceNum
 #define gNetDevCount TotalDeviceNum
 #define NetTcp_Term CpInetTerminate
@@ -27,27 +25,20 @@
 #include "mh2/net_devices.h"
 #include "mh2/net_settings.h"
 #include "mh2/libkernl.h"
-
 #pragma optimization_level 4
 
-s32 strcmp(s8 *a, s8 *b);
 void * memset(void *p, s32 c, u32 n);
-extern NetDevice gNetDevNames[];
-extern s8 gNetDriverType;
+
 extern s32 gNetDevCount;
+
 extern s32 gNetDevSeenCount;
+
 extern NetDevice *gNetDevCur;
 
 #pragma rodata on
-extern char gNetUsbLanVendor[12];
-extern char gNetUsbLanProduct1[12];
-extern char gNetUsbLanProduct2[12];
-extern char gNetAdaptorVendor[8];
-extern char gNetAdaptorProduct[32];
 #pragma rodata off
 
 extern s16 gUsbKbReady;
-
 
 /*
  * The device in use, for the lobby: its vendor and product ids, whether the USB keyboard
@@ -75,13 +66,7 @@ void Irx_Unload(s32 modId);
 
 void Net_LoadIrx(char *path, s32 argc, char *argv, s32 startResult, s32 tries);
 
-extern s32 gNetDevRpcBuf;
 extern SifClientData gNetDevRpc;
-
-s32 NetDev_CallRpc(s32 fno);
-
-s32 NetDev_Identify(NetDevice *dev, s32 vendor, s32 product, s32 rpcWord2, s32 devStatus);
-
 
 /*
  * When no device is in use, clears the device list and sets both counts to -1, so the next
@@ -97,21 +82,19 @@ void NetDev_ClearList(void) {
     }
 }
 
-extern NetDevice gNetDefaultDev[];
-
-s32 NetDev_MatchesDefault(s8 *vendor, s8 *product);
-
-s32 NetDev_IsKnownName(s8 *vendor, s8 *product);
-
 extern s32 gNetStopReq;
+
 extern char *gNetIrxUsbsrch;
 
 #pragma rodata on
-extern char D_0046A560[23];
-extern char D_0046A580[19];
-extern char D_0046A5A0[17];
-#pragma rodata off
 
+extern char D_0046A560[23];
+
+extern char D_0046A580[19];
+
+extern char D_0046A5A0[17];
+
+#pragma rodata off
 
 /*
  * Releases the Ethernet device in use (sets gNetStopReq). For the LANEGG or SMAP driver
@@ -161,81 +144,18 @@ s32 Net_StopDevice(void) {
     return 0;
 }
 
-extern char *gNetIrxAn986;
-extern char *gNetIrxLanegg;
-extern char *gNetIrxSmap;
-extern char *gNetIrxAvewrape;
-
 #pragma rodata on
-extern char D_0046A5C0[27];
-extern char D_0046A5E0[8];
-extern char D_0046A5E8[9];
 #pragma rodata off
-
-s32 Net_LoadDriverType1(void);
-
-extern char *gNetIrxCxtmdm;
-extern char *gNetIrxOstmdmA;
-extern char *gNetIrxAveppp;
-extern char *gNetIrxAvewrapm;
-extern char *gNetIrxAvedhcp;
-extern char *gNetIrxDevglue;
-
 #pragma rodata on
 #pragma explicit_zero_data on
-extern char D_0046A5F8[1];
 #pragma explicit_zero_data reset
 #pragma rodata off
-
-s32 Net_LoadDrivers(void);
-
-extern s32 D_0059CBC4;
-extern s32 D_0059CBC8;
-extern s32 D_0059CBCC;
 
 s32 NetDev_Refresh(void);
 
 void SifRpc_BindWait(SifClientData *client, u32 serverId);
 
-s32 Net_Init(void);
-
-extern s32 D_0059CC30;
-extern char *gNetIrxAvetcp;
-
 #pragma rodata on
-extern char D_0046A600[5];
-extern char gNetIrxCxtmdm_0[40];
-extern char gNetIrxOstmdmA_0[42];
-extern char gNetIrxAvetcp_0[40];
-extern char gNetIrxAveppp_0[40];
-extern char gNetIrxAvewrapm_0[42];
-extern char gNetIrxUsbsrch_0[41];
-extern char gNetIrxAvewrape_0[44];
-extern char gNetIrxAvedhcp_0[43];
-extern char gNetIrxDevglue_0[43];
-extern char gNetIrxAn986_0[41];
-extern char gNetIrxLanegg_0[42];
-extern char gNetIrxSmap_0[40];
 #pragma rodata off
 
-s32 Net_Start(void);
-
-extern char gNetUsbLanVendor[];
-extern char gNetUsbLanProduct1[];
-extern char gNetUsbLanProduct2[];
-extern char gNetAdaptorVendor[];
-extern char gNetAdaptorProduct[];
-extern NetDevice gNetDevNames[3];
-extern NetDevice gNetDefaultDev[2];
-extern char *gNetIrxCxtmdm;
-extern char *gNetIrxOstmdmA;
-extern char *gNetIrxAvetcp;
-extern char *gNetIrxAveppp;
-extern char *gNetIrxAvewrapm;
 extern char *gNetIrxUsbsrch;
-extern char *gNetIrxAvewrape;
-extern char *gNetIrxAvedhcp;
-extern char *gNetIrxDevglue;
-extern char *gNetIrxAn986;
-extern char *gNetIrxLanegg;
-extern char *gNetIrxSmap;

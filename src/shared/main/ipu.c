@@ -1,6 +1,5 @@
-#include "common.h"
-
 /* Pictures decoded by the IPU (the PS2's MPEG decoder) frame by frame. */
+#include "common.h"
 
 extern u8 D_003209B0[];
 extern u8 *D_0023BC70;

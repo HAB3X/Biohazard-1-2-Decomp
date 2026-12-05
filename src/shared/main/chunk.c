@@ -1,10 +1,9 @@
-#include "common.h"
-#include "system.h"
-
 /* Model files: a header {flags, count, ?} and count chunks {u8 type, ..., count at 4, size at 8,
    data at 0xC}. Type 0 holds the bone tree's roots, the others bones ({?, ?, child, sibling, ...})
    and so on; type 9 and 10 are tables of sub-chunks. MW only knows a callee's registers when it
    is defined before the caller, so the functions stay in address order. */
+#include "common.h"
+#include "system.h"
 
 typedef struct {
     u8 type;
@@ -1211,7 +1210,7 @@ static s32 func_001A33E0(MeshOut *out, WChunkFile *m);
 
 s32 resource_entry_lookup_typed(MeshOut *out, void *p, u32 n);
 static s32 func_001A3430(WChunkFile *m);
-#ifdef NON_MATCHING   /* first draft (registers) */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Mesh n of the file, converted (only type 4 meshes; 3, 6, 7, 8 are skipped). */
 // src: PAL-SERVER 0x0019AAF0 GUESS (confidence: medium)
 s32 resource_entry_lookup_typed(MeshOut *out, void *p, u32 n) {
@@ -1282,7 +1281,8 @@ extern u8 *D_003065DC;          /* Options.unk4C: work memory */
 /* Convert a mesh with vertex weights: its primitives to a u16 list, its vertices to MeshVertex
    (colours to bytes, weights to 0-255 over at most 4 bones, the strongest last one taking what the
    rounding left). 0 when a part is too big (over 0x40000 bytes) or there's no work memory. */
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 static s32 func_001A3AE0(MeshOut *out, WChunkFile *m) {
     s32 bones[4];
     s32 w[4];
@@ -1427,7 +1427,8 @@ static s32 func_001A3AE0(MeshOut *out, WChunkFile *m) {
 /* Convert a mesh without vertex weights: primitives as func_001A3AE0's (no type), vertices of
    position, normal, colour and (when the mesh has UVs) UV: 0x24 bytes, or 0x1C without UVs (the
    buffer is sized for 0x24 either way). */
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 static s32 func_001A34C0(MeshOut *out, WChunkFile *m) {
     u8 *v;
     u16 *p;

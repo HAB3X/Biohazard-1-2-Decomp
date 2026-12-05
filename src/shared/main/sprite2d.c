@@ -1,8 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
+/* Flat 2D rectangles (fades, the screen clear) built as GS packets. */
 #include "system.h"
 #include "ps2mem.h"
-
-/* Flat 2D rectangles (fades, the screen clear) built as GS packets. */
+#include "sprite2d.h"
 
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
@@ -56,12 +56,6 @@ u32 func_001982C0(u32 c, s32 alphaOnly) {
     }
     return b[2] | ((b[1] << 8) | ((b[3] << 24) | (b[0] << 16)));
 }
-
-typedef struct {
-    s16 x0, y0;
-    s16 x1, y1;
-    u32 color;      /* 0xAARRGGBB */
-} Rect2D;
 
 extern u32 D_00216460[];    /* sprite packet: tags, PRIM, RGBAQ, XYZ2 x2 */
 
@@ -132,15 +126,10 @@ s32 func_001A0170(u8 mode, u32 c) {
 }
 
 /* A textured rectangle (the current texture) in 640x448 screen coordinates. */
-typedef struct {
-    s16 x, y, w, h;
-    u32 color;      /* 0xAARRGGBB */
-    s16 u0, v0, u1, v1;
-} Sprite2D;
-
 extern u32 D_00216410[];    /* textured sprite packet: tags, PRIM, RGBAQ, UV, XYZ2, UV, XYZ2 */
 
-#ifdef NON_MATCHING   /* first draft, like net_flps0004 */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 s32 func_001AAB10(Sprite2D *s) {
     s32 ox;
     s32 oy;
@@ -180,15 +169,10 @@ s32 func_001AAB10(Sprite2D *s) {
 #endif
 
 /* A textured triangle (the current texture) in 640x448 screen coordinates. */
-typedef struct {
-    s16 x0, y0, x1, y1, x2, y2;
-    u32 color;      /* 0xAARRGGBB */
-    s16 u0, v0, u1, v1, u2, v2;
-} Tri2D;
-
 extern u32 D_00216510[];    /* textured triangle packet: tags, PRIM, RGBAQ, (UV, XYZ2) x3 */
 
-#ifdef NON_MATCHING   /* first draft, like func_001AAB10 */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 s32 func_001AB4F0(Tri2D *t) {
     s32 ox;
     s32 oy;

@@ -1,3 +1,4 @@
+/* Opening and closing the frame's drawing and other small engine steps. */
 #include "system.h"
 #include "drawlist.h"
 
@@ -12,6 +13,7 @@ void func_001AE290(void) {
     }
 }
 
+/* likely: render_end (high; automodellista exact; ends the frame's drawing if open) */
 void func_001AE2D0(void) {
     if (D_0023BB80 != 0) {
         flEndRender();

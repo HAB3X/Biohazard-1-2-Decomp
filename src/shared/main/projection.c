@@ -1,8 +1,7 @@
-#include "common.h"
-#include "ps2mem.h"
-
 /* The projection: a perspective matrix into one of the scratchpad's matrix slots, then the
    matrices the renderer derives from it. */
+#include "common.h"
+#include "ps2mem.h"
 
 void flPS2SinCosFast(f32 *out, f32 x);   /* VU0: sin and cos of x */
 
@@ -47,6 +46,7 @@ extern Mat44 D_002771A0;
 extern Mat44 D_002771E0;
 extern Mat44 D_00277220;
 
+/* likely: flmatrMakeProjection (high; automodellista exact; flmatMakeProjection into a matrix slot) */
 void func_0018F0E0(f32 a, f32 b, f32 fov, f32 aspect, s32 slot) {
     Mat44 *m = &((Mat44 *)PS2_SPR(0x70003700))[slot];
 
@@ -146,6 +146,7 @@ void flmatMakeViewport(Mat44 *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
 s32 func_00196C20(s32 x, s32 y, s32 w, s32 h, s32 ctx);
 
 /* A viewport in matrix slot `slot` (and the GS scissor for it). */
+/* likely: flmatrMakeViewport (high; automodellista exact; flmatMakeViewport into a matrix slot) */
 void func_0018F2B0(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flmatMakeViewport(&((Mat44 *)PS2_SPR(0x70003700))[slot], x, y, w, h, zn, zf);
     flPS2MakeClipProjection(PS2_SPR(0x70003F00));
@@ -221,6 +222,7 @@ void flmatMakeScale33(f32 x, f32 y, f32 z, f32 *m);   /* VU0: a scale into rows 
 void flmatMul33_2(f32 *a, const f32 *b);          /* VU0 */
 
 /* The 3x3 part of m times s (VU0). */
+/* likely: flmatScale33 (high; automodellista exact; scales the 3x3 part) */
 asm void func_0018F980(f32 *m, f32 s) {
     .set noreorder
     mfc1 a2, f12
@@ -251,6 +253,7 @@ void flvecApplyMatTrans(f32 *out, const f32 *v, const f32 *m);
 
 /* v on screen: through the world-to-view (scratchpad 0x3700), view-to-screen (0x3F40) and
    D_002771E0 matrices. */
+/* likely: flvecrRotTransPers (high; automodellista exact; transforms a point to the screen through the slot matrices) */
 void func_00191A10(f32 *out, const f32 *v) {
     Mat44 m;
 

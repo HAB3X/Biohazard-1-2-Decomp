@@ -1,8 +1,7 @@
-#include "fltex.h"
-#include "sce.h"
-
 /* Capcom's flPS2 texture manager (the error messages name it): loading TIM2 pictures into
    textures and palettes, VRAM allocation and the GS upload packets. */
+#include "fltex.h"
+#include "sce.h"
 
 typedef struct DmaQueue DmaQueue;
 extern DmaQueue flPs2VIF1Control;
@@ -197,6 +196,7 @@ s32 flPS2ReleaseSystemMemory(s32 handle);
 s32 flPS2DmaTerminate(void);
 
 /* Free texture handle tex: out of VRAM, its pixels released, its slot cleared. */
+/* likely: flReleaseTextureHandle (high; frees a texture handle, its VRAM and pixels; automodellista neighbour) */
 s32 func_0019CAA0(u32 tex) {
     FlTexture *t = &flTexture[tex - 1];
 
@@ -355,6 +355,7 @@ s32 flPS2GetVramFreeArea(s32 *handles, s32 n) {
 /* Registers texture (handle); unless it's kept in main memory (owner 1 or 4), uploads it now
    (if VRAM is full it's kept in main memory after all). */
 /* Describes a texture's pixels. */
+/* likely: flRetrieveTextureInfo (high; automodellista exact; describes a texture handle's pixels) */
 s32 func_0019CF50(PixFormat *fmt, s32 handle) {
     FlTexture *t = &flTexture[(handle & 0xFFFF) - 1];
 
@@ -424,7 +425,7 @@ static s32 in_handles(FlVramNode *node, s32 *handles, s32 n) {
    main memory anyway, then any. Returns the node to take over (1: room at the end, -1: none). */
 /* Makes the textures and palettes of n handles resident in VRAM (uploading what isn't).
    Returns how many were uploaded. */
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 s32 func_0019CD70(s32 n, s32 *handles) {
     FlTexture *last = NULL;
     FlTexture *t;

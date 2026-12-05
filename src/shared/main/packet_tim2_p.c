@@ -1,9 +1,7 @@
 // cc: mwcps2-3.0b52-030722 -O3,p -sdatathreshold 0 -str readonly
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/packet_tim2.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* The frame's packet buffer allocator.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/packet_tim2.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define Packet_Alloc flPS2GetSystemTmpBuff
 #define Dma_WaitIdle flPS2DmaWait
 
@@ -16,17 +14,11 @@
 #include "mh2/mem_util.h"
 #include "mh2/tim2_file.h"
 
-extern s32 gPacketMode;
-extern s32 gPacketBufIdx;
 extern u8 *gPacketBuf;
+
 extern u8 *gPacketEnd;
+
 extern u8 *gPacketCur;
-extern void *gPacketBlocks[2];
-
-void Packet_InitBuffers(void);
-
-void Packet_Reset(void);
-
 
 /*
  * Returns size bytes of the frame's packet buffer at the next multiple
@@ -55,7 +47,3 @@ void *Packet_Alloc(u32 size, s32 align) {
     gPacketCur = end;
     return block;
 }
-
-u32 Tex_CreateFromTim2(u8 *file, s32 mode);
-
-void Tex_AlphaToGs(u8 *pixels, s32 width, s32 height);

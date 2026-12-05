@@ -1,7 +1,5 @@
+/* Disc file helpers: build "cdrom0:\NAME;1" paths and query file sizes. */
 #include "common.h"
-
-/* Disc file helpers: build "cdrom0:\NAME;1" paths and query file sizes.
-   On the PC port these paths go through pc/src/sce_io.c, which reads the user's disc image. */
 
 extern char D_00224268[];   /* "cdrom0:" */
 extern char D_00224270[];   /* ";1" */
@@ -14,6 +12,7 @@ void ADXM_Lock(void);                              /* disc lock */
 void ADXM_Unlock(void);                              /* disc unlock */
 
 /* Size in bytes of a file on the disc, 0 if it doesn't exist. */
+/* likely: flFileLength (medium; MH1 flFileLength with an optional disc lock added) */
 s32 func_001A8300(const char *name) {
     char path[0x800];
     char *p;
@@ -24,14 +23,20 @@ s32 func_001A8300(const char *name) {
     strcat(path, name);
     strupr(p);
     strcat(path, D_00224270);
-    if (D_0023BAF4 != 0) ADXM_Lock();
+    if (D_0023BAF4 != 0) {
+        ADXM_Lock();
+    }
     if ((fd = sceOpen(path, 1)) < 0) {
-        if (D_0023BAF4 != 0) ADXM_Unlock();
+        if (D_0023BAF4 != 0) {
+            ADXM_Unlock();
+        }
         return 0;
     }
     size = sceLseek(fd, 0, 2);
     sceClose(fd);
-    if (D_0023BAF4 != 0) ADXM_Unlock();
+    if (D_0023BAF4 != 0) {
+        ADXM_Unlock();
+    }
     return size;
 }
 

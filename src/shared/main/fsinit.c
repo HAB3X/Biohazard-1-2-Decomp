@@ -1,11 +1,10 @@
-#include "cri.h"
-#include "sce.h"
-#include "fs.h"
-
 /* File system start-up: CRI ADX's file system on the DVD (or the host/HDD), the disc's file
    list, and the AFS partitions. The game's data lives in three big AFS archives on the disc,
    NETBIO00.DAT (rooms), NETBIO01.DAT (sound) and NETBIO02.DAT (movies); each holds smaller
    AFS archives, which become partitions of their own. */
+#include "cri.h"
+#include "sce.h"
+#include "fs.h"
 
 typedef struct {
     const char *name;
@@ -13,7 +12,6 @@ typedef struct {
     void *buf;
     s32 bufSize;
 } FsListParam;
-
 
 void ADXPS2_SetupThrd(void *tprm);
 void ADXPS2_SetupHstFs(void *prm);

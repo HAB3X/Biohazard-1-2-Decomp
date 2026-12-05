@@ -1,8 +1,7 @@
-#include "common.h"
-#include "options.h"
-
 /* The enemy sound bank: enemy.tq/enemy.tsb, then the sounds of up to four of the room's enemy
    types, one step a call. */
+#include "common.h"
+#include "options.h"
 
 void *memset(void *p, s32 c, u32 n);
 s32 sprintf(char *dst, const char *fmt, ...);

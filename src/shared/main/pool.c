@@ -1,7 +1,6 @@
+/* Free lists the game rebuilds every frame: the draw callbacks, sorted by depth, and the id stack they come from. */
 #include "common.h"
 #include "sce.h"
-
-/* Free lists the game rebuilds every frame. */
 
 void plplInit(s32 count, u32 *items);   /* util.c */
 
@@ -86,7 +85,6 @@ void func_001B17C0(void) {
         ((DrawCb *)p)->fn((DrawCb *)p);
     }
 }
-
 
 typedef struct {
     f32 v[4];

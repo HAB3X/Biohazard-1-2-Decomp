@@ -1,7 +1,6 @@
-#include "common.h"
-
 /* USB keyboard set-up (for chat), on Sony's libusbkb. Started at boot; run one step per call,
    returns 0 once done (with or without a keyboard). */
+#include "common.h"
 
 typedef struct {
     s32 maxConnect;
@@ -109,6 +108,7 @@ s32 usbkbdm_setLEDMD(s8 *step) {
 }
 
 /* Ready. */
+/* likely: UsbKb_StepDone (medium; same code and place in the step table as MH2 usb_kbd.c) */
 s32 func_001D8080(s8 *step) {
     *step = 0;
     gUsbKbReady = 1;
@@ -124,6 +124,7 @@ s32 usbkbdm_init(void) {
     return jtbl_00219060[localTaskNum](&localTaskNum);
 }
 
+/* likely: UsbKb_StepNext (medium; MH2 usb_kbd.c; automodellista usbkbdm_irxLoad matches the same tiny code) */
 s32 func_001D7E00(s8 *step) {
     (*step)++;
     return 1;

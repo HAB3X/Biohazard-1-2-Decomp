@@ -34,14 +34,14 @@ void func_001C69D0(void) {
 }
 
 s32 func_001C6DC0(void *arg0) {
-    s32 temp_s0;
+    s32 base;
 
-    temp_s0 = *(s32 *)((u8 *)arg0 + 0xEC);
-    if (func_001C7230(temp_s0, 0x2030, *(s32 *)((u8 *)arg0 + 0x20)) < 0) {
+    base = *(s32 *)((u8 *)arg0 + 0xEC);
+    if (func_001C7230(base, 0x2030, *(s32 *)((u8 *)arg0 + 0x20)) < 0) {
         return -1;
     }
-    func_001C6C80(temp_s0 + 0x10);
-    func_001C6CB0(temp_s0 + 0x30);
+    func_001C6C80(base + 0x10);
+    func_001C6CB0(base + 0x30);
     return 0;
 }
 

@@ -1,6 +1,5 @@
-#include "drawlist.h"
-
 /* File 2's own: a string's width in half-width cells on the main draw list. */
+#include "drawlist.h"
 
 s32 strlen(const char *s);
 s32 utf82unicode(const u8 **str);

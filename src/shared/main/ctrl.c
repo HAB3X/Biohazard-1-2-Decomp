@@ -1,30 +1,12 @@
+/* Each player's controls as the game logic reads them: button history, sticks as angles, menu
+   auto-repeat. */
 #include "common.h"
 #include "pad.h"
 #include "options.h"
 
-/* Each player's controls as the game logic reads them: button history, sticks as angles, menu
-   auto-repeat. */
-
 #include "ctrl.h"
 
-typedef struct {
-    u8 status;
-    u8 flags;
-    u16 type;
-    u8 id[4];
-    u32 cur;            /* 0x08 */
-    u32 prev;
-    u32 pressed;        /* 0x10 */
-    u32 released;       /* 0x14 */
-    u32 changed;
-    PadStick right;     /* 0x1C */
-    PadStick left;      /* 0x28 */
-    u8 unk34[0x78 - 0x34];
-} Input;
-
-extern Input *D_0023BAB8;
-extern Input *D_0023BABC;
-extern s32 D_0023BB90;          /* players */
+extern s8 D_0023BB90;           /* players */
 extern Ctrl D_003063E0;         /* menus: player 1 with repeat */
 extern Ctrl D_00306410[4];
 extern Ctrl D_003064D0[4];
@@ -42,9 +24,7 @@ u32 flConvertRtoS(f32 rad) {
     return D_00239CA4 * deg;
 }
 
-typedef struct { s16 x, y, z, w; } PadVec;
-extern PadVec D_0023BAE8[1];
-
+/* likely: flPADConfigGetACRtoXX (low; reads back the dead zones flPADConfigSetACRtoXX writes) */
 void func_001A53E0(s32 i, s16 *a, s16 *b, s16 *c) {
     *a = D_0023BAE8[i].x;
     *b = D_0023BAE8[i].y;
@@ -93,7 +73,7 @@ void func_001A0F00(s32 player, s32 which, PadStick *out) {
     out->y = func_001A1050(scale, out->y, dead);
 }
 
-#ifdef NON_MATCHING   /* first draft: the original doesn't share these two helpers the same way */
+#ifdef NON_MATCHING   /* the original has both helpers inlined and shares them differently */
 static void ctrl_clear(Ctrl *c) {
     c->cur = 0;
     c->pressed = 0;
@@ -163,11 +143,20 @@ void func_001AFA90(Ctrl *c) {
 }
 
 /* Confirm/cancel/... buttons for each button layout (three words a layout, each read through its own symbol). */
-typedef struct { u32 v; u8 pad[8]; } BtnMapWord;
+typedef struct {
+    u32 v;
+    u8 pad[8];
+} BtnMapWord;
 extern BtnMapWord D_002168C0[], D_002168C4[], D_002168C8[];
 /* The pads' words and halfwords (D_00306410's fields, stride 0x30) through their own symbols. */
-typedef struct { u32 v; u8 pad[0x2C]; } PadWord;
-typedef struct { s16 v; u8 pad[0x2E]; } PadHalf;
+typedef struct {
+    u32 v;
+    u8 pad[0x2C];
+} PadWord;
+typedef struct {
+    s16 v;
+    u8 pad[0x2E];
+} PadHalf;
 extern PadWord D_00306418[];
 extern PadHalf D_00306430[], D_00306432[], D_00306434[], D_00306436[], D_00306438[], D_0030643A[], D_0030643C[],
     D_0030643E[];
@@ -244,7 +233,7 @@ void func_001AFC60(DrawObjFull *p) {
 }
 extern u32 D_48C020[];          /* (SUBMAIN.BIN) menu buttons */
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* register use and the order of the loads differ */
 void func_001AFE90(void) {
     u32 v;
     u32 t0;

@@ -1,12 +1,11 @@
+/* Text: a font file (DATA\ROM\FONT\*), glyphs uploaded to GS memory as they're used, one sprite per
+   character. Strings are Shift-JIS with two tags: <c n> picks a colour, <p n> centres the line. */
 #include "mh2/ee_stdarg.h"
 #include "system.h"
 #include "sce.h"
 #include "drawlist.h"
 #include "options.h"
 #include "game.h"
-
-/* Text: a font file (DATA\ROM\FONT\*), glyphs uploaded to GS memory as they're used, one sprite per
-   character. Strings are Shift-JIS with two tags: <c n> picks a colour, <p n> centres the line. */
 
 s32 strlen(const char *s);
 void func_001B4390();
@@ -39,7 +38,7 @@ void func_001B4380(u32 color) {
 }
 
 u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* GS packet: an image upload of w x h pixels from src to (dx, dy) in the buffer at dbp. */
 u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h) {
     s32 nibbles;
@@ -136,7 +135,8 @@ extern u32 D_00239F78[2];       /* DMA addresses of the two packet buffers */
 extern u8 D_002C0FC0[0x24170];
 extern u8 D_0029CE40[0x24170];
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 /* Set up the main list for font `mode` loaded at `font`. */
 void func_001B3B20(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     FontInfo *f;
@@ -204,7 +204,7 @@ void func_001B3B20(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 extern char *D_00216C20[];      /* font file names */
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Load font `mode` (top bit: already loaded) and start the text list. */
 void func_001B39B0(u32 mode) {
     u8 *buf;
@@ -426,7 +426,7 @@ void func_001B2CC0(void) {
     }
 }
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Hide lines covered by a higher-priority line */
 void func_001B3350(void) {
     TextLines *t = &D_002F7440;
@@ -547,7 +547,8 @@ void func_001B2D00(void) {
 extern char D_00231CB8[];   /* "<p >" */
 extern char D_00231CC0[];   /* "<c >" */
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 /* Width of a line in half-width units (tags don't count) */
 s32 func_001B2EA0(u8 *s) {
     u8 tag[8];
@@ -598,7 +599,8 @@ extern u32 D_00216980[];    /* colours for <c n> */
 extern u32 D_0021699C[];      /* default colour */
 void func_001B43C0(u8 *s);
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 /* Draw a string at (x, y); \\n starts a new line at x. */
 void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
     u8 tag[8];
@@ -734,7 +736,8 @@ s32 func_001B5160(u32 c, s32 encoding) {
 /* Shift-JIS to JIS, NEC mapping (matched in the sf3 library, knjsub.c) */
 u32 sjis2jis_nec(u32 sj);
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 /* Glyph number of a character */
 static inline s32 JisCell(u32 v) {
     return (v & 0xFF) - 0x21;
@@ -782,7 +785,8 @@ u8 *func_001B4960(DrawList *dl, s32 glyph) {
     return start;
 }
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 /* GS packet: upload the glyph and draw it as a sprite at the list's position */
 u32 *func_001B58E0(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
     s32 ox;
@@ -837,7 +841,7 @@ u32 *func_001B58E0(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
 
 s32 func_001B6980(s32 id);
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Add a string's characters to the list (with a black shadow unless turned off). */
 void func_001B43C0(u8 *s) {
     DrawList *dl = &D_0029CD80;
@@ -912,6 +916,7 @@ void func_001B43C0(u8 *s) {
 #endif
 
 /* UTF-8: decodes the character at *s and advances *s; -1 for a bad sequence. */
+/* The symbol list calls this utf82unicode. likely: flfntGetUTF8 (high; automodellista exact) */
 u32 func_001B52A0(u8 **s) {
     u32 c1, c2;
     u32 c;

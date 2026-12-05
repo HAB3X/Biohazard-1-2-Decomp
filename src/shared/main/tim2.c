@@ -1,7 +1,6 @@
-#include "tim2.h"
-
 /* TIM2 pictures: finding a picture's header, image (per mipmap level) and palette, and
    describing their pixel formats. Only single-picture files are accepted. */
+#include "tim2.h"
 
 /* The pixel formats of image types 1-5 (images) and clut types 1-3 (palettes). R and B are
    set the other way round first and then swapped. */

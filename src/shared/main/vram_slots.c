@@ -1,8 +1,6 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/vram_slots.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* GS memory slots for textures: the address-ordered slot list and choosing textures to evict.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/vram_slots.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define VramSlot_Insert flPS2ChainVramWork
 #define gTexRecs flTexture
 #define gVramSlotHead flVramList
@@ -11,19 +9,7 @@
 #include "mh2/dma.h"
 #include "mh2/texture.h"
 #include "mh2/mem_util.h"
-
 #define VRAM_END 0x4000     /* GS memory, 256-byte blocks */
-
-extern s32 gSysTexBlock;
-
-extern s32 gGsBoundTexture;
-
-void Vram_Init(void);
-
-VramSlot *VramSlot_Alloc(VramSlot *table, s32 count);
-
-void VramSlot_Free(VramSlot *slot);
-
 
 /* Links slot into the slot list after pos (at the head when pos is NULL). */
 // src: MH2 0x0017EAA0
@@ -46,21 +32,6 @@ void VramSlot_Insert(VramSlot *pos, VramSlot *slot) {
         next->prev = slot;
     }
 }
-
-VramSlot *VramSlot_Find(TexRec *texRec);
-
-s32 VramSlot_Assign(VramSlot *after, TexRec *texRec);
-
-s32 VramSlot_Replace(VramSlot *slot, TexRec *texRec);
-
-s32 VramSlot_FreeAll(void);
-
-s32 Tex_Evict(TexRec *texRec);
-
-s32 Tex_Reserve(u32 *handles, s32 handleCount);
-
-VramSlot *VramSlot_FindGap(u32 blocks, s32 align);
-
 
 /*
  * The slot from which texRec can take GS memory by evicting the textures
@@ -149,4 +120,3 @@ VramSlot *VramSlot_FindVictim(TexRec *texRec, u32 *handles, s32 handleCount) {
     }
     return (VramSlot *)-1;
 }
-

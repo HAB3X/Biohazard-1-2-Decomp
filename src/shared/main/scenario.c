@@ -1,8 +1,7 @@
+/* Loading a scenario's files: its sound bank, environment and movie archives, room scripts. */
 #include "common.h"
 #include "options.h"
 #include "cri.h"
-
-/* Loading a scenario's files: its sound bank, environment and movie archives, room scripts. */
 
 extern char D_00238638[];   /* "s%02d_com" */
 extern char D_002319D0[];   /* "s%02denv.afs" */
@@ -202,7 +201,8 @@ extern NpcSet D_003614F0[0x40];
 void flMemcpy(void *dst, void *src, s32 size);
 
 void func_001D7720(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void func_001D7720(void) {
     char name[0x100];
     u32 *file = (u32 *)D_00306590.unk4C;
@@ -282,8 +282,8 @@ void func_001D7720(void) {
 /* The character's weapon sound bank (slot kind + 8) and voice bank (slot kind + 4). */
 #include "object.h"
 
-extern char D_002385D8[];   /* "weapon%02d" */
-extern char D_00238618[];   /* "pl%02d_voi" */
+extern char D_002385D8[]; /* "weapon%02d" */
+extern char D_00238618[]; /* "pl%02d_voi" */
 s8 func_00584790(u8 item);
 void func_00682750(u8 kind, s32 weapon);
 
@@ -327,11 +327,11 @@ void func_001D6DD0(DrawObjFull *obj) {
     func_001D6EF0(name, obj->kind + 4);
 }
 
-extern char D_002386C8[];   /* "%s/r%03d.bin" */
-extern char D_002386E0[];   /* "data/rom/scene/message" */
-extern char D_002386F8[];   /* "%s/r%03du.bin" */
-extern char D_00238708[];   /* "r%03d.bin" */
-extern char D_00238718[];   /* "r%03du.bin" */
+extern char D_002386C8[]; /* "%s/r%03d.bin" */
+extern char D_002386E0[]; /* "data/rom/scene/message" */
+extern char D_002386F8[]; /* "%s/r%03du.bin" */
+extern char D_00238708[]; /* "r%03d.bin" */
+extern char D_00238718[]; /* "r%03du.bin" */
 
 /* The room's messages. */
 void func_001D7150(void) {
@@ -360,8 +360,8 @@ void func_001D7150(void) {
     }
 }
 
-extern char D_002388A0[];   /* "data/rom/scene/rtp/r%02d.rtp" */
-extern char D_002388C0[];   /* "r%02d.rtp" */
+extern char D_002388A0[]; /* "data/rom/scene/rtp/r%02d.rtp" */
+extern char D_002388C0[]; /* "r%02d.rtp" */
 
 /* The room's r%02d.rtp. */
 void func_001D76A0(void) {
@@ -375,8 +375,8 @@ void func_001D76A0(void) {
     gfx_decode_image_dispatch(name, D_00306590.rtp, 0x10001, 0);
 }
 
-extern char D_002389C8[];   /* "%s/r%02d.epp" */
-extern char D_002389E0[];   /* "data/rom/scene/em_set" */
+extern char D_002389C8[]; /* "%s/r%02d.epp" */
+extern char D_002389E0[]; /* "data/rom/scene/em_set" */
 
 void func_001D7B10(void);
 /* The room's enemy placements. */
@@ -391,11 +391,11 @@ void func_001D7B10(void) {
     }
 }
 
-extern char D_002384F0[];   /* "data\rom\scene\pit_tex\cockpit.tex" */
-extern char D_00238518[];   /* "%ssii_%03d.tm2" */
-extern char D_00238530[];   /* "data\rom\scene\item_msg\" */
-extern char D_00238550[];   /* "sii_%03d.itt" */
-extern s32 D_00218E50[4];   /* offsets of the cockpit's 4 textures */
+extern char D_002384F0[]; /* "data\rom\scene\pit_tex\cockpit.tex" */
+extern char D_00238518[]; /* "%ssii_%03d.tm2" */
+extern char D_00238530[]; /* "data\rom\scene\item_msg\" */
+extern char D_00238550[]; /* "sii_%03d.itt" */
+extern s32 D_00218E50[4]; /* offsets of the cockpit's 4 textures */
 char *strcpy(char *dst, const char *src);
 void lz_decompress_halfwords(s32 src, s32 dst);
 void rescache_alloc_load_variantA(s32 tex, s32 addr);
@@ -431,14 +431,14 @@ void func_001D5200(void) {
    one, slot 4) sp%02d%02d%02d.bin and spm...bin. */
 #include "object.h"
 
-extern char D_00238760[];   /* "data/rom/scene/spk/r%03d/sp%02d%02d%02d.bin" */
-extern char D_00238790[];   /* "sp%02d%02d%02d.bin" */
-extern char D_002387B0[];   /* "data/rom/scene/spk/r%03d/sp%02d%02d08.bin" */
-extern char D_002387E0[];   /* "sp%02d%02d08.bin" */
-extern char D_00238800[];   /* "data/rom/scene/spk/r%03d/spm%02d%02d%02d.bin" */
-extern char D_00238830[];   /* "spm%02d%02d%02d.bin" */
-extern char D_00238850[];   /* "data/rom/scene/spk/r%03d/spm%02d%02d08.bin" */
-extern char D_00238880[];   /* "spm%02d%02d08.bin" */
+extern char D_00238760[]; /* "data/rom/scene/spk/r%03d/sp%02d%02d%02d.bin" */
+extern char D_00238790[]; /* "sp%02d%02d%02d.bin" */
+extern char D_002387B0[]; /* "data/rom/scene/spk/r%03d/sp%02d%02d08.bin" */
+extern char D_002387E0[]; /* "sp%02d%02d08.bin" */
+extern char D_00238800[]; /* "data/rom/scene/spk/r%03d/spm%02d%02d%02d.bin" */
+extern char D_00238830[]; /* "spm%02d%02d%02d.bin" */
+extern char D_00238850[]; /* "data/rom/scene/spk/r%03d/spm%02d%02d08.bin" */
+extern char D_00238880[]; /* "spm%02d%02d08.bin" */
 extern u32 D_0023BE14;
 extern DrawObjFull D_00476DD0[];
 extern u8 D_0048AEA4[];
@@ -447,7 +447,8 @@ void func_00685380(void);
 void func_00684FC0(u8 *data, s32 kind, s32 slot);
 
 void func_001D7320(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void func_001D7320(void) {
     char name[0x80];
     s32 v = func_00685060();

@@ -1,6 +1,8 @@
 /* File 2's own functions (no File 1 twin), first drafted with m2c, matching. Names and types are placeholders until
    someone works out what they do. */
 #include "common.h"
+#include "pad.h"
+#include "cngnet.h"
 
 s32 ADXF_OpenAfs(s32, s32);
 s32 Ave_SifCallRpc(s32, s32, s32);
@@ -13,7 +15,6 @@ extern s32 D_0021C000[];
 extern s32 D_0021C0B0[];
 extern s32 D_0021CC40[];
 extern void *D_00239F80;
-extern void *D_0023BAB8;
 extern void *D_0023BAFC;
 extern void *D_0023BB00;
 extern s32 D_0024AC1C;
@@ -118,7 +119,7 @@ void func_001C6CB0(s32 arg0);
 s32 func_001C6E20(void *arg0);
 s32 func_001C6E50(void *arg0);
 s32 func_001C6EA0(void *arg0);
-s32 func_001C7AB0(s16 arg0);
+s32 func_001C7AB0(s16 sock);
 s32 func_001C7FA0(void);
 s32 func_001C7FE0(void);
 s32 func_001C8130(void);
@@ -132,25 +133,29 @@ s32 func_001CE5C0(void);
 void func_001CE810(void);
 void func_001CE820(void);
 void func_001CF870(void);
-s8 func_001CFC40(void *arg0);
+s8 func_001CFC40(CNGP2P *s);
 void func_001D30B0(void);
 
 void flAllocMemoryS(s32 arg0) {
     func_00189500(flFMS, arg0, 1);
 }
 
+/* likely: mflRelease (high; only releases a handle of the block memory, as File 1 func_001A0330) */
 void func_001A0A20(s32 arg0) {
     plmemRelease(sysmemmgr, arg0);
 }
 
+/* likely: flPADFixedAnalogSelectSwitch (high; only forwards to tarPADFixedAnalogSelectSwitch) */
 void func_001A19F0(void) {
     tarPADFixedAnalogSelectSwitch();
 }
 
+/* likely: cb_sifRpc (high; a SIF RPC end callback that signals the semaphore; mh1 symbols neighbour) */
 void func_001A7960(void) {
     iSignalSema();
 }
 
+/* likely: updateSyncCounter (low; reof2 description only) */
 void func_001A8960(void) {
     if (D_0024AC1C == 0) {
         D_00281E10[0] = 1;
@@ -160,19 +165,19 @@ void func_001A8960(void) {
 }
 
 s32 func_001A9770(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    void *var_s0;
+    s32 fid;
+    void *part;
 
     if (arg1 == 0) {
-        var_s0 = D_0023BAFC;
+        part = D_0023BAFC;
     } else {
-        var_s0 = D_0023BB00;
+        part = D_0023BB00;
     }
-    temp_v0 = func_001A90C0(var_s0, arg0);
-    if (temp_v0 == -1) {
+    fid = func_001A90C0(part, arg0);
+    if (fid == -1) {
         return 0;
     }
-    return ADXF_OpenAfs(*(s32 *)((u8 *)var_s0 + 0x20), temp_v0);
+    return ADXF_OpenAfs(*(s32 *)((u8 *)part + 0x20), fid);
 }
 
 void func_001AE540(void) {
@@ -213,21 +218,22 @@ void func_001AFF00(void) {
     func_001AFE50(D_0021C0B0, D_003130D8, 0x2D);
 }
 
+/* Whether pad 0 is a DualShock 2 (analog with pressure: flags 0x73). */
 s32 func_001B0CE0(void) {
-    if ((*(u16 *)((u8 *)D_0023BAB8 + 2) == 1) && (*(u8 *)((u8 *)D_0023BAB8 + 1) == 0x73)) {
+    if ((D_0023BAB8->type == 1) && (D_0023BAB8->flags == 0x73)) {
         return 1;
     }
     return 0;
 }
 
 void func_001B1BD0(void) {
-    s32 var_s0;
+    s32 i;
 
-    var_s0 = 0;
+    i = 0;
     do {
-        func_001B0C60(D_004948D0 + (var_s0 * 0x1F48));
-        var_s0 += 1;
-    } while (var_s0 < 0xA);
+        func_001B0C60(D_004948D0 + (i * 0x1F48));
+        i += 1;
+    } while (i < 0xA);
 }
 
 void func_001B2A80(void) {
@@ -270,18 +276,18 @@ void func_001BC1B0(void) {
 }
 
 void func_001BC200(void) {
-    s32 sp1C;
+    s32 tex;
 
-    sp1C = rescache_lookup_current(0xA);
-    if (sp1C != 0) {
+    tex = rescache_lookup_current(0xA);
+    if (tex != 0) {
         func_001AE290();
         flSetRenderState(0xD, 0);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x63, 0);
         flSetRenderState(0x6C, 0);
-        func_0019CD60(1, &sp1C);
-        flSetRenderState(4, sp1C);
+        func_0019CD60(1, &tex);
+        flSetRenderState(4, tex);
         func_001AE430(4, 5);
         func_001AAB10(D_0021CC40);
     }
@@ -329,146 +335,156 @@ s32 func_001C6E20(void *arg0) {
 }
 
 s32 func_001C6E50(void *arg0) {
-    s32 temp_s0;
+    s32 base;
 
-    temp_s0 = *(s32 *)((u8 *)arg0 + 0xEC);
-    if (func_001C7230(temp_s0, 0x10050, *(s32 *)((u8 *)arg0 + 0x20)) < 0) {
+    base = *(s32 *)((u8 *)arg0 + 0xEC);
+    if (func_001C7230(base, 0x10050, *(s32 *)((u8 *)arg0 + 0x20)) < 0) {
         return -1;
     }
-    func_001C6D20(temp_s0);
+    func_001C6D20(base);
     return 0;
 }
 
 s32 func_001C6EA0(void *arg0) {
-    s32 temp_s0;
+    s32 base;
 
-    temp_s0 = *(s32 *)((u8 *)arg0 + 0xEC);
-    if (func_001C7230(temp_s0, 0x3FCC8, *(s32 *)((u8 *)arg0 + 0x20)) < 0) {
+    base = *(s32 *)((u8 *)arg0 + 0xEC);
+    if (func_001C7230(base, 0x3FCC8, *(s32 *)((u8 *)arg0 + 0x20)) < 0) {
         return -1;
     }
-    func_001AFF60(temp_s0 + 0x108);
+    func_001AFF60(base + 0x108);
     return 0;
 }
 
-s32 func_001C7AB0(s16 arg0) {
-    s32 temp_s0;
+/* likely: Ave_TcpClose (high; AVE RPC 0xB, matching File 1 Ave_TcpClose, same body as the SifRpc wrappers; mh1 symbols exact) */
+s32 func_001C7AB0(s16 sock) {
+    s32 r;
 
     Ave_SifCallRpcSemaWait();
-    D_0030909C[0] = arg0;
-    temp_s0 = (s16) (Ave_SifCallRpc(0xB, 0x22, 0x20));
+    D_0030909C[0] = sock;
+    r = (s16) (Ave_SifCallRpc(0xB, 0x22, 0x20));
     Ave_SifCallRpcSemaSignal();
-    return temp_s0;
+    return r;
 }
 
+/* likely: Ave_PppInit (high; AVE RPC 0x21, same body as the SifRpc wrappers; mh1 symbols exact) */
 s32 func_001C7FA0(void) {
-    s32 temp_s0;
+    s32 r;
 
     Ave_SifCallRpcSemaWait();
-    temp_s0 = (s16) (Ave_SifCallRpc(0x21, 0x20, 0x20));
+    r = (s16) (Ave_SifCallRpc(0x21, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
-    return temp_s0;
+    return r;
 }
 
+/* likely: Ave_PppDisp (high; AVE RPC 0x22, same body as the SifRpc wrappers; mh1 symbols exact) */
 s32 func_001C7FE0(void) {
-    s32 temp_s0;
+    s32 r;
 
     Ave_SifCallRpcSemaWait();
-    temp_s0 = (s16) (Ave_SifCallRpc(0x22, 0x20, 0x20));
+    r = (s16) (Ave_SifCallRpc(0x22, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
-    return temp_s0;
+    return r;
 }
 
+/* likely: Ave_PppFinish (high; AVE RPC 0x24, same body as the SifRpc wrappers; mh1 symbols exact) */
 s32 func_001C8130(void) {
-    s32 temp_s0;
+    s32 r;
 
     Ave_SifCallRpcSemaWait();
-    temp_s0 = (s16) (Ave_SifCallRpc(0x24, 0x20, 0x20));
+    r = (s16) (Ave_SifCallRpc(0x24, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
-    return temp_s0;
+    return r;
 }
 
+/* likely: Ave_NdgInit (high; AVE RPC 0x29, same body as the SifRpc wrappers; mh1 symbols exact) */
 s32 func_001C8340(void) {
-    s32 temp_s0;
+    s32 r;
 
     Ave_SifCallRpcSemaWait();
-    temp_s0 = (s16) (Ave_SifCallRpc(0x29, 0x20, 0x20));
+    r = (s16) (Ave_SifCallRpc(0x29, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
-    return temp_s0;
+    return r;
 }
 
+/* likely: Ave_NdgDisp (high; AVE RPC 0x2A, same body as the SifRpc wrappers; mh1 symbols exact) */
 s32 func_001C8380(void) {
-    s32 temp_s0;
+    s32 r;
 
     Ave_SifCallRpcSemaWait();
-    temp_s0 = (s16) (Ave_SifCallRpc(0x2A, 0x20, 0x20));
+    r = (s16) (Ave_SifCallRpc(0x2A, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
-    return temp_s0;
+    return r;
 }
 
+/* likely: Ave_NdgPolling (high; AVE RPC 0x2C, same body as the SifRpc wrappers; mh1 symbols exact) */
 s32 func_001C8420(void) {
-    s32 temp_s0;
+    s32 r;
 
     Ave_SifCallRpcSemaWait();
-    temp_s0 = (s16) (Ave_SifCallRpc(0x2C, 0x20, 0x20));
+    r = (s16) (Ave_SifCallRpc(0x2C, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
-    return temp_s0;
+    return r;
 }
 
+/* likely: Ave_NdgFinish (high; AVE RPC 0x2D, same body as the SifRpc wrappers; mh1 symbols exact) */
 s32 func_001C8460(void) {
-    s32 temp_s0;
+    s32 r;
 
     Ave_SifCallRpcSemaWait();
-    temp_s0 = (s16) (Ave_SifCallRpc(0x2D, 0x20, 0x20));
+    r = (s16) (Ave_SifCallRpc(0x2D, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
-    return temp_s0;
+    return r;
 }
 
+/* likely: Ave_DhcpInit (high; AVE RPC 0x2E, same body as the SifRpc wrappers; mh1 symbols exact) */
 s32 func_001C84A0(void) {
-    s32 temp_s0;
+    s32 r;
 
     Ave_SifCallRpcSemaWait();
-    temp_s0 = (s16) (Ave_SifCallRpc(0x2E, 0x20, 0x20));
+    r = (s16) (Ave_SifCallRpc(0x2E, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
-    return temp_s0;
+    return r;
 }
 
+/* likely: Ave_DhcpTimer (high; AVE RPC 0x38, same body as the SifRpc wrappers; mh1 symbols exact) */
 s32 func_001C8750(void) {
-    s32 temp_s0;
+    s32 r;
 
     Ave_SifCallRpcSemaWait();
-    temp_s0 = (s16) (Ave_SifCallRpc(0x38, 0x20, 0x20));
+    r = (s16) (Ave_SifCallRpc(0x38, 0x20, 0x20));
     Ave_SifCallRpcSemaSignal();
-    return temp_s0;
+    return r;
 }
 
 s32 func_001CE5C0(void) {
-    s32 var_v0;
-
-    if ((D_00318334[0] != 0) || (var_v0 = 0, (D_00325930[0] != 0))) {
+    if (D_00318334[0] != 0 || D_00325930[0] != 0) {
         if (D_00318334[0] != 0) {
             return D_00318334[0] + 0x64;
         }
-        var_v0 = D_00325930[0];
-        /* Duplicate return node #5. Try simplifying control flow for better match */
-        return var_v0;
+        return D_00325930[0];
     }
-    return var_v0;
+    return 0;
 }
 
+/* likely: CCnNetMsg_CnReadU8 (high; forwards to CngNet_MSG_ReadU8; mh1 symbols neighbour) */
 void func_001CE810(void) {
     CngNet_MSG_ReadU8();
 }
 
+/* likely: CCnNetMsg_CnReadNetTime (high; forwards to CngNet_MSG_ReadFloat32; mh1 symbols neighbour) */
 void func_001CE820(void) {
     CngNet_MSG_ReadFloat32();
 }
 
+/* likely: CngExitSession_online (medium; forwards to CnInetNetworkCleanup_online; mh1 symbols neighbour) */
 void func_001CF870(void) {
     CnInetNetworkCleanup_online();
 }
 
-s8 func_001CFC40(void *arg0) {
-    return *(s8 *)((u8 *)arg0 + 0x44);
+/* likely: CngIsHost (high; returns the session host flag, as File 1 CngIsHost) */
+s8 func_001CFC40(CNGP2P *s) {
+    return s->host;
 }
 
 void func_001D30B0(void) {

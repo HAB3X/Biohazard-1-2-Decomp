@@ -1,3 +1,4 @@
+/* IOP modules: loading from disc, the HDD driver stack and the power-off thread. */
 #include "sce.h"
 #include "kernel.h"
 

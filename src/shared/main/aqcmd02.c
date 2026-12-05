@@ -1,8 +1,6 @@
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/main/net/aqcmd02.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
+/* Online packet queue: executing the received commands and sorting them by time.
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
+   contributors; include/mh1/LICENSE): src/main/net/aqcmd02.c. */
 #include "mh1/types.h"
 
 typedef struct AQNODE {
@@ -29,28 +27,15 @@ typedef struct AQUNIT {
     AQLIST b;               /* 0x18 */
 } AQUNIT;
 
-typedef struct CNGMSG {
-    s8 x00;
-    u8 pad01[3];
-    s32 rd;
-    u8 *base;
-    s32 wr;
-    s32 cap;
-} CNGMSG;
-
-void *memcpy(void *, const void *, int);
-int CngNetAQBuffEmptyCheck();
-u16 CngNet_MSG_ReadU16();
-u8 CngNet_MSG_ReadU8();
-u32 CngNet_MSG_ReadU32();
-int CngNet_MSG_Read();
 void AQQuickSortSub(AQNODE **v, int lo, int hi);
-void AQSwap(AQNODE **a, AQNODE **b);
-void MakePointerList(AQNODE **v, AQLIST *l);
-void UpdateAQcommandList(AQLIST *l, AQNODE **v);
-void AQQuickSort(AQNODE **v, int n);
-void CngNetAQcommandSort(AQLIST *l);
 
+void MakePointerList(AQNODE **v, AQLIST *l);
+
+void UpdateAQcommandList(AQLIST *l, AQNODE **v);
+
+void AQQuickSort(AQNODE **v, int n);
+
+void CngNetAQcommandSort(AQLIST *l);
 
 // src: MH1 0x0022F430
 u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
@@ -81,7 +66,6 @@ u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
     return 0;
 }
 
-
 // src: MH1 0x0022F4F0
 void CngNetAQcommandSort(AQLIST *l) {
     AQNODE *v[0x100];
@@ -94,7 +78,6 @@ void CngNetAQcommandSort(AQLIST *l) {
 void MakePointerList(AQNODE **v, AQLIST *l);
 
 void UpdateAQcommandList(AQLIST *l, AQNODE **v);
-
 
 // src: MH1 0x0022F620
 void AQQuickSort(AQNODE **v, int n) {

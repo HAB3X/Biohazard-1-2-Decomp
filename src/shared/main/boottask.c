@@ -1,6 +1,5 @@
-#include "task.h"
-
 /* The first task: started by the frame loop, it loads SUBMAIN.BIN and starts the game. */
+#include "task.h"
 
 void func_001BACB0(Task *t);
 void func_001BAE10(Task *t);

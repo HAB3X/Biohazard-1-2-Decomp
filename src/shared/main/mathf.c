@@ -1,6 +1,5 @@
-#include "common.h"
-
 /* The game's float maths: wrappers around the C library's and around VU0 routines (vu0math). */
+#include "common.h"
 
 f32 acosf(f32 x);
 f32 atanf(f32 x);
@@ -117,6 +116,7 @@ void func_0018F9F0(f32 *m, const f32 *s) {
 }
 
 /* sqrt of |x| */
+/* likely: flAbsSqrt (high; automodellista exact; sqrt of |x|) */
 f32 func_00191AA0(f32 x) {
     return flSqrt(flAbs(x));
 }

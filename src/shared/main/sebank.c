@@ -1,9 +1,8 @@
+/* Sound effect banks (.snd files in partition 3): a queue of banks to load, read with ADXF and sent
+   to the sound driver one per frame. */
 #include "cri.h"
 #include "sce.h"
 #include "object.h"
-
-/* Sound effect banks (.snd files in partition 3): a queue of banks to load, read with ADXF and sent
-   to the sound driver one per frame. */
 
 s32 printf(const char *fmt, ...);
 s32 sprintf(char *dst, const char *fmt, ...);
@@ -970,7 +969,8 @@ extern u8 *D_003089EC;
 extern SePiece D_003089F0[16];
 void Mem_Fill(void *p, s32 c, u32 n);
 
-#ifdef NON_MATCHING   /* first draft (the original copies field by field) */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 #define CH_SIZE(c) (*(s32 *)((c) + 8))
 #define CH_LAST(c) (*(s32 *)((c) + 0xC))
 #define CH_OFF(c, j) (*(s32 *)((c) + 0x10 + (j) * 4))

@@ -1,9 +1,8 @@
+/* A thing's entry in its type's table. */
 #include "common.h"
 #include "enemy.h"
 #include "thing.h"
 #include "object.h"
-
-/* A thing's entry in its type's table. */
 
 s32 func_001B7950(Thing *t) {
     return D_00357500[t->kind].defs[t->def].unk6 != 0;

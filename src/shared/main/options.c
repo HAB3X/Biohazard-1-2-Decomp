@@ -1,9 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
-#include "cri.h"
-#include "sce.h"
-
 /* Game options and sound start-up: the options block, master/BGM/SE volumes, the three ADX
    streams the game keeps for music and sound effects. */
+#include "cri.h"
+#include "sce.h"
 
 #include "options.h"
 #include "game.h"
@@ -704,7 +703,8 @@ void func_001AEE30(void) {
 
 void ADXM_ExecMain(void);    /* CRI ADX: run the server */
 
-#ifdef NON_MATCHING   /* first draft: one instruction short, fade-end test scheduled differently */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 /* Volume fades of the three ADX streams, once a frame. */
 void func_001AD740(void) {
     s32 i;
@@ -713,14 +713,18 @@ void func_001AD740(void) {
     AdxStream *s;
     f32 v;
     s32 vol;
+    s32 stat;
 
     D_00306590.adxBusy = 0;
     i = 0;
     if (func_001B6980(0xE) == 0) {
         for (j = 0, h = D_0029B0B8; j < 3; j++, h++) {
-            if (h != NULL && (ADXT_GetStat(*h) == 1 || ADXT_GetStat(*h) == 2)) {
-                D_00306590.adxBusy = 1;
-                break;
+            if (h != NULL) {
+                stat = ADXT_GetStat(*h);
+                if (stat == 1 || stat == 2) {
+                    D_00306590.adxBusy = 1;
+                    break;
+                }
             }
         }
         i = 0;

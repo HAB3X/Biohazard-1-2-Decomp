@@ -1,11 +1,7 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/engine_math.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* The engine's matrix and vector maths, mostly hand-written VU0 routines.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/engine_math.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define gMtxIdentity flPS2INITMATRIX
-#define gDispWidth flWidth
-#define gDispHeight flHeight
 #define Quat_ToMatrix flQuatCnv
 #define Math_GetSinCos flSinCos
 #define Math_SinCos flPS2SinCosFast
@@ -47,55 +43,11 @@
 #include "mh2/engine_math.h"
 #include "mh2/gs_regs.h"
 #include "mh2/libm.h"
-
 #pragma optimization_level 4
-
-extern s32 gDispWidth;
-extern s32 gSysFrameMode;
-
-extern f32 gSinVu0Coefs[];
-extern f32 gSinVu0Poly[];
-
-f32 Math_SinVu0(f32 x);
-
-f32 Math_CosVu0(f32 x);
 
 void Math_SinCos(f32 *out, f32 angle);
 
-extern MtxSlot gMtxSlots[];
-
-extern f32 gMtxProj[16];
-extern f32 gViewportMtx[16];
-extern f32 gMtxProjClip[16];
-extern f32 gMtxProjScreen[16];
-extern f32 gMtxScreen[16];
-extern f32 gMtxCamProj[16];
-extern f32 gMtxClip[16];
-
-extern f32 gViewClipH;
-extern f32 gViewClipW;
-extern f32 gViewCenterY;
-extern f32 gViewCenterX;
-extern f32 gViewH;
-extern f32 gViewW;
-extern f32 gViewY;
-extern f32 gViewX;
-extern f32 gSysZMax;
-extern s32 gDispHeight;
-
-void Camera_SetPerspective(s32 slot, f32 farZ, f32 nearZ, f32 fov, f32 aspect);
-
-void Mtx_Perspective(f32 *mtx, f32 farZ, f32 nearZ, f32 fov, f32 aspect);
-
-void Camera_StoreProjection(f32 *proj);
-
-void Camera_SetOrtho(s32 slot, s32 x, s32 y, s32 width, s32 height, f32 nearZ, f32 farZ);
-
-void Camera_SetViewport(f32 *screen, s32 x, s32 y, s32 width, s32 height, f32 nearZ, f32 farZ);
-
-void Camera_SetViewportMtx(s32 x, s32 y, s32 width, s32 height, f32 nearZ, f32 farZ);
 extern u8 gMtxIdentity[];
-
 
 /* mtx = the identity matrix (copied from gMtxIdentity). */
 // src: MH2 0x002ECDD0
@@ -113,7 +65,6 @@ asm void Mtx_Identity(f32 *mtx) {
     jr ra
     sqc2 vf7, 0x30(a0)
 }
-
 
 /* The 3x3 part of mtx becomes the identity; the translation stays. */
 // src: MH2 0x002ECE00
@@ -135,7 +86,6 @@ asm void Mtx_ClearRotation(f32 *mtx) {
     jr ra
     sqc2 vf10, 0x20(a0)
 }
-
 
 /* mtx = a scale matrix. */
 // src: MH2 0x002ECE40
@@ -162,7 +112,6 @@ asm void Mtx_Scale(f32 *mtx, f32 x, f32 y, f32 z) {
     jr ra
     sqc2 vf6, 0x20(a0)
 }
-
 
 /* The 3x3 part of mtx becomes a scale; the translation stays. */
 // src: MH2 0x002ECE90
@@ -194,7 +143,6 @@ asm void Mtx_SetScale(f32 *mtx, f32 x, f32 y, f32 z) {
     sqc2 vf6, 0x20(a0)
 }
 
-
 /* mtx = a translation matrix. */
 // src: MH2 0x002ECEF0
 // src: MH1 0x00171E00
@@ -220,15 +168,6 @@ asm void Mtx_Translation(f32 *mtx, f32 x, f32 y, f32 z) {
     jr ra
     sqc2 vf7, 0x30(a0)
 }
-
-void Mtx_ScaleBy(f32 *mtx, f32 x, f32 y, f32 z);
-
-void Mtx_SetTrans(f32 *mtx, f32 x, f32 y, f32 z);
-
-void Mtx_AddTrans(f32 *mtx, f32 *offset);
-
-void Mtx_GetTrans(f32 *out, f32 *mtx);
-
 
 /* mtx = mtx * (rotation by angle about x). */
 // src: MH2 0x002ECFF0
@@ -274,7 +213,6 @@ asm void Mtx_RotateX(f32 *mtx, f32 angle) {
     addiu sp, sp, 0x20
 }
 
-
 /* mtx = mtx * (rotation by angle about y). */
 // src: MH2 0x002ED090
 // src: MH1 0x00172010
@@ -319,7 +257,6 @@ asm void Mtx_RotateY(f32 *mtx, f32 angle) {
     addiu sp, sp, 0x20
 }
 
-
 /* mtx = mtx * (rotation by angle about z). */
 // src: MH2 0x002ED130
 // src: MH1 0x001720B0
@@ -362,7 +299,6 @@ asm void Mtx_RotateZ(f32 *mtx, f32 angle) {
     jr ra
     addiu sp, sp, 0x20
 }
-
 
 /* The rotation part of mtx = rotations about x, then y, then z. */
 // src: MH2 0x002ED1C0
@@ -484,7 +420,6 @@ asm void Mtx_SetRotXYZ(f32 *mtx, f32 x, f32 y, f32 z) {
     addiu sp, sp, 0x60
 }
 
-
 /* The rotation part of mtx = rotations about z, then y, then x. */
 // src: MH2 0x002ED390
 // src: MH1 0x00172310
@@ -605,7 +540,6 @@ asm void Mtx_SetRotZYX(f32 *mtx, f32 x, f32 y, f32 z) {
     addiu sp, sp, 0x60
 }
 
-
 /* mtx rotated about x, then y, then z. */
 // src: MH2 0x002ED560
 // src: MH1 0x001724E0
@@ -713,7 +647,6 @@ asm void Mtx_RotateXYZ(f32 *mtx, f32 x, f32 y, f32 z) {
     addiu sp, sp, 0x40
 }
 
-
 /* mtx rotated about x, then z, then y. */
 // src: MH2 0x002ED6F0
 asm void Mtx_RotateXZY(f32 *mtx, f32 x, f32 y, f32 z) {
@@ -819,9 +752,6 @@ asm void Mtx_RotateXZY(f32 *mtx, f32 x, f32 y, f32 z) {
     jr ra
     addiu sp, sp, 0x40
 }
-
-void Mtx_RotateYXZ(f32 *mtx, f32 x, f32 y, f32 z);
-
 
 /* mtx rotated about z, then x, then y. */
 // src: MH2 0x002EDA20
@@ -936,7 +866,6 @@ typedef struct Vec3Copy {
     f32 x, y, z;
 } Vec3Copy;
 
-
 /* mtx = the view matrix of a camera at eye looking at target, with up as the up direction. */
 // src: MH2 0x002EDBC0
 // src: MH1 0x00172810
@@ -973,7 +902,6 @@ void Mtx_LookAt(f32 *mtx, f32 *eye, f32 *target, f32 *up) {
     mtx[14] = -Vec_Dot(eye, back);
 }
 
-
 /* Transposes the 3x3 part of mtx. */
 // src: MH2 0x002EDD20
 // src: MH1 0x001729E0
@@ -999,7 +927,6 @@ asm void Mtx_Transpose3x3(f32 *mtx) {
     jr ra
     sqc2 vf6, 0x20(a0)
 }
-
 
 /* dst = lhs * rhs (4x4, row vectors). */
 // src: MH2 0x002EDD70
@@ -1036,7 +963,6 @@ asm void Mtx_Mul(f32 *dst, f32 *lhs, f32 *rhs) {
     jr ra
     nop
 }
-
 
 /* mtx = mtx * other (4x4). */
 // src: MH2 0x002EDDF0
@@ -1075,7 +1001,6 @@ asm void Mtx_Concat(f32 *mtx, f32 *other) {
     nop
 }
 
-
 /* The 3x3 part of dst = lhs * rhs (3x3); the rest of dst stays. */
 // src: MH2 0x002EDE70
 // src: MH1 0x00172B30
@@ -1106,7 +1031,6 @@ asm void Mtx_Mul3x3(f32 *dst, f32 *lhs, f32 *rhs) {
     nop
 }
 
-
 /* The 3x3 part of mtx = mtx * other (3x3). */
 // src: MH2 0x002EDED0
 // src: MH1 0x00172B90
@@ -1133,7 +1057,6 @@ asm void Mtx_Concat3x3(f32 *mtx, f32 *other) {
     jr ra
     nop
 }
-
 
 /* Inverse of a rotation, scale and translation matrix (transpose / scale^2). */
 // src: MH2 0x002EDF20
@@ -1191,7 +1114,6 @@ asm void Mtx_Inverse(f32 *dst, f32 *src) {
     sqc2 vf7, 0x30(a0)
 }
 
-
 /* dst = src (a 4x4 matrix, 16-byte aligned; hand-written, with lq/sq). */
 // src: MH2 0x002EDFF0
 // src: MH1 0x00172CB0
@@ -1207,9 +1129,6 @@ asm void Mtx_Copy(f32 *dst, f32 *src) {
     jr ra
     sq t1, 0x30(a0)
 }
-
-void Mtx_CopyRot(f32 *mtx, f32 *src);
-
 
 /* dst = first * weightFirst + second * weightSecond, the rotation made orthonormal again
  * (rows 0 and 1, then their cross products). */
@@ -1268,7 +1187,6 @@ asm void Mtx_Blend(f32 *dst, f32 *first, f32 *second, f32 weightFirst, f32 weigh
     sqc2 vf7, 0x30(a0)
 }
 
-
 /* out = vec * (the 3x3 part of mtx). */
 // src: MH2 0x002EE140
 // src: MH1 0x00172E00
@@ -1301,7 +1219,6 @@ asm void Vec_Rotate(f32 *out, f32 *vec, f32 *mtx) {
     addiu sp, sp, 0x10
 }
 
-
 /* vec = vec * (the 3x3 part of mtx). */
 // src: MH2 0x002EE1B0
 // src: MH1 0x00172E70
@@ -1333,11 +1250,6 @@ asm void Vec_RotateSelf(f32 *vec, f32 *mtx) {
     jr ra
     addiu sp, sp, 0x10
 }
-
-void Vec4_Transform(f32 *out, f32 *vec, f32 *mtx);
-
-void Vec4_TransformSelf(f32 *vec, f32 *mtx);
-
 
 /* out = (vec, 1) * mtx divided by its w. */
 // src: MH2 0x002EE320
@@ -1380,7 +1292,6 @@ asm void Vec_Project(f32 *out, f32 *vec, f32 *mtx) {
     addiu sp, sp, 0x10
 }
 
-
 /* vec rotated by angle about the x axis. */
 // src: MH2 0x002EE3B0
 // src: MH1 0x00172FF0
@@ -1394,7 +1305,6 @@ void Vec_RotateX(f32 *vec, f32 angle) {
     vec[1] = cosA * orig.y - sinA * orig.z;
     vec[2] = sinA * orig.y + cosA * orig.z;
 }
-
 
 /* vec rotated by angle about the y axis. */
 // src: MH2 0x002EE430
@@ -1410,7 +1320,6 @@ void Vec_RotateY(f32 *vec, f32 angle) {
     vec[2] = -sinA * orig.x + cosA * orig.z;
 }
 
-
 /* vec rotated by angle about the z axis. */
 // src: MH2 0x002EE4B0
 void Vec_RotateZ(f32 *vec, f32 angle) {
@@ -1423,7 +1332,6 @@ void Vec_RotateZ(f32 *vec, f32 angle) {
     vec[0] = cosA * orig.x - sinA * orig.y;
     vec[1] = sinA * orig.x + cosA * orig.y;
 }
-
 
 /* |vec|. */
 // src: MH2 0x002EE530
@@ -1450,7 +1358,6 @@ asm f32 Vec_Length(f32 *vec) {
     jr ra
     addiu sp, sp, 0x10
 }
-
 
 /* |from - to|. */
 // src: MH2 0x002EE580
@@ -1487,7 +1394,6 @@ asm f32 Vec_Distance(f32 *from, f32 *to) {
     addiu sp, sp, 0x20
 }
 
-
 /* vec = vec / |vec|. */
 // src: MH2 0x002EE5F0
 // src: MH1 0x001731B0
@@ -1520,7 +1426,6 @@ asm void Vec_Normalize(f32 *vec) {
     addiu sp, sp, 0x10
 }
 
-
 /* lhs . rhs (3 components). */
 // src: MH2 0x002EE660
 // src: MH1 0x00173220
@@ -1551,7 +1456,6 @@ asm f32 Vec_Dot(f32 *lhs, f32 *rhs) {
     jr ra
     addiu sp, sp, 0x20
 }
-
 
 /* out = lhs x rhs. */
 // src: MH2 0x002EE6C0
@@ -1589,45 +1493,7 @@ asm void Vec_Cross(f32 *out, f32 *lhs, f32 *rhs) {
     addiu sp, sp, 0x20
 }
 
-void Vec_Copy(f32 *dst, f32 *src);
-
-u32 Math_RadToAngle(f32 rad);
-
-f32 Math_Angle16ToRad(u16 angle);
-
-void MtxSlot_Store(s32 slot, MtxSlot *mtx);
-
-void MtxSlot_Load(MtxSlot *mtx, s32 slot);
-
-extern f32 gMtxView[];
-extern f32 gMtxProjScreen[];
-
-void Camera_ProjectPoint(f32 *out, f32 *point);
-
-f32 Math_Absf(f32 x);
-
-f32 Math_Acos(f32 x);
-
-f32 Math_Asin(f32 x);
-
-f32 Math_Atan(f32 x);
-
-f32 Math_Atan2(f32 y, f32 x);
-
-f32 Math_Ceil(f32 x);
-
-f32 Math_Exp(f32 x);
-
-f32 Math_Sin(f32 x);
-
-f32 Math_Cos(f32 x);
-
 void Math_GetSinCos(f32 *sinOut, f32 *cosOut, f32 angle);
-
-f32 Math_Floor(f32 x);
-
-f32 Math_Pow(f32 x, f32 y);
-
 
 /* sqrt x (VU0). */
 // src: MH2 0x002EEAD0
@@ -1645,7 +1511,6 @@ asm f32 Math_Sqrtf(f32 x) {
     jr ra
     nop
 }
-
 
 /* The rotation matrix of quaternion quat (x, y, z, w), scaled by 2 / |quat|^2 (0 for a
  * zero quat). */
@@ -1679,12 +1544,3 @@ void Quat_ToMatrix(f32 *quat, f32 (*mtx)[4]) {
     mtx[3][0] = mtx[3][1] = mtx[3][2] = 0.0f;
     mtx[3][3] = 1.0f;
 }
-
-void Quat_FromAxisAngle(f32 *quat, f32 angle);
-
-void Quat_Set(f32 *axis, f32 *quat, f32 angle);
-
-s32 Frustum_TestSphere(f32 *center, f32 *out, f32 *mtx, f32 *planes, f32 radius);
-
-extern f32 gSinVu0Coefs[4];
-extern f32 gSinVu0Poly[4];

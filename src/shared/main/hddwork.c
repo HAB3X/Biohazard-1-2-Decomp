@@ -1,9 +1,9 @@
+/* Work area for the boot-time HDD/network setup screens. */
 #include "common.h"
 #include "options.h"
 #include "cri.h"
 #include "mcjob.h"
 
-/* Work area for the boot-time HDD/network setup screens. */
 typedef struct {
     u8 unk0;
     s8 state;           /* 0x01 */
@@ -461,7 +461,7 @@ void PlComebackCameraRequest(void);
 
 extern u8 D_002F88D2[];
 
-#ifdef NON_MATCHING   /* first draft from m2c */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Save-data screen, mode 6 (from the select screen): load the save from slot 1. */
 s32 func_001C1BF0(HddWork *w) {
     s32 r;

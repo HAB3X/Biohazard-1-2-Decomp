@@ -1,8 +1,6 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/model_file.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* Model files (AMO): finding a part, material or texture chunk, and a part's matrix and material lists.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/model_file.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define ModelFile_Header GetFileHeadAMO
 #define ModelChunk_Check SearchDirectoryAMO
 #define ModelChunk_Get GetSubDataAMO
@@ -16,9 +14,10 @@
 #include "mh2/heap.h"
 
 ModelChunk *ModelFile_Header(u8 *file);
-s32 ModelChunk_Check(ModelChunk *parent, s32 type);
-ModelChunk *ModelChunk_Get(ModelChunk *parent, s32 type, s32 idx);
 
+s32 ModelChunk_Check(ModelChunk *parent, s32 type);
+
+ModelChunk *ModelChunk_Get(ModelChunk *parent, s32 type, s32 idx);
 
 /* The list in MODEL_CHUNK_MTX_LIST of part partIdx of modelFile (a mesh part) into out: the
  * count, then the entries as s16. 0, or -1. */
@@ -48,11 +47,6 @@ s32 ModelFile_GetPartList(s16 *out, u8 *modelFile, s32 partIdx) {
     return 0;
 }
 
-s32 ModelFile_GetDrawStates(DrawStates *states, u8 *modelFile, s32 partIdx);
-
-s32 ModelFile_PartCount(u8 *modelFile);
-
-
 /* Part partIdx of modelFile, or NULL. The bound test lets partIdx equal the count. */
 // src: MH2 0x002F6A30
 // src: MH1 0x001908C0
@@ -76,9 +70,6 @@ ModelChunk *ModelFile_GetPart(u8 *modelFile, u32 partIdx) {
     }
     return chunk;
 }
-
-s32 ModelFile_MatCount(u8 *modelFile);
-
 
 /* Material matIdx's chunk in modelFile, or NULL (as ModelFile_GetPart). */
 // src: MH2 0x002F6B50
@@ -104,11 +95,6 @@ ModelChunk *ModelFile_GetMat(u8 *modelFile, u32 matIdx) {
     return chunk;
 }
 
-ModelFileMat *ModelFile_GetMatData(u8 *modelFile, u32 matIdx);
-
-s32 ModelFile_ReadMat(s32 modelFile, s32 matIdx, ModelMat *outMat);
-
-
 /* Texture texIdx's chunk in modelFile, or NULL (as ModelFile_GetPart). */
 // src: MH2 0x002F6D30
 // src: MH1 0x00190BC0
@@ -132,11 +118,6 @@ ModelChunk *ModelFile_GetTex(u8 *modelFile, u32 texIdx) {
     }
     return chunk;
 }
-
-s32 *ModelFile_GetTexData(u8 *modelFile, u32 texIdx);
-
-s32 ModelFile_PartMatCount(u8 *modelFile, u32 partIdx);
-
 
 /* The words of MODEL_CHUNK_PART_MATS of part partIdx of modelFile into outMatIds; 1, or 0. */
 // src: MH2 0x002F6E70
@@ -165,52 +146,3 @@ s32 ModelFile_GetPartMats(u8 *modelFile, u32 partIdx, s32 *outMatIds) {
 }
 
 ModelChunk *ModelFile_Header(u8 *file);
-
-
-/* ModelChunk_Check and ModelChunk_Get are chunk.c's static SearchDirectoryAMO and GetSubDataAMO: the game's
-   callers after them keep values in caller-saved registers across the calls, which only a static callee
-   defined earlier in the same file gives. */
-
-s32 ModelPart_StripGroupCount(ModelChunk *part);
-
-s32 ModelPart_StripGroupKind(ModelChunk *part, s32 groupIdx);
-
-s32 ModelPart_GroupStripCount(ModelChunk *part, s32 groupIdx);
-
-s32 ModelPart_StripCount(ModelChunk *part);
-
-s32 ModelPart_VertCount(ModelChunk *part);
-
-s32 ModelPart_StripMat(ModelChunk *part, s32 groupIdx, s32 stripIdx);
-
-#define gSysAllocHook (*(void *(**)(s32 size))0x2491E0)
-
-s32 ModelPart_StripMat(ModelChunk *part, s32 groupIdx, s32 stripIdx);
-
-s32 ModelPart_StripLength(ModelChunk *part, s32 groupIdx, s32 stripIdx);
-
-s32 ModelPart_StripFlag(ModelChunk *part, s32 groupIdx, s32 stripIdx);
-
-s32 ModelPart_StripIndex(ModelChunk *part, s32 groupIdx, s32 stripIdx, s32 wordIdx);
-
-ModelVec3 *ModelPart_VertPos(ModelChunk *part, s32 vertIdx);
-
-ModelVec3 *ModelPart_VertNormal(ModelChunk *part, s32 vertIdx);
-
-ModelVec2 *ModelPart_VertUv(ModelChunk *part, s32 vertIdx);
-
-ModelVec4 *ModelPart_VertColor(ModelChunk *part, s32 vertIdx);
-
-s32 ModelPart_VertWeightCount(ModelChunk *part, s32 vertIdx);
-
-ModelWeight *ModelPart_VertWeight(ModelChunk *part, s32 vertIdx, s32 weightIdx);
-
-s32 ModelFile_LoadMesh(MeshDesc *mesh, u8 *modelFile, u32 partIdx);
-
-s32 Mesh_Build(MeshDesc *mesh, ModelChunk *part);
-
-s32 ModelPart_StripMatsVary(ModelChunk *part);
-
-s32 Mesh_BuildRigid(MeshDesc *mesh, ModelChunk *part);
-
-s32 Mesh_BuildSkinned(MeshDesc *mesh, ModelChunk *part);

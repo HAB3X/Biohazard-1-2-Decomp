@@ -1,9 +1,8 @@
+/* Sending the frame's packet lists. */
 #include "system.h"
 #include "ps2mem.h"
 #include "drawlist.h"
 #include "options.h"
-
-/* Sending the frame's packet lists. */
 
 void func_00195970(u8 cmd, ...);
 s32 func_0018C9A0(u32 entry, DmaQueue *q);

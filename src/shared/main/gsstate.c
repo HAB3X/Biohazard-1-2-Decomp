@@ -1,7 +1,6 @@
-#include "system.h"
-
 /* Drawing-state packets: each setter builds a small GS packet (A+D register writes) in the frame's packet
    buffer and queues it. ctx: 0 context 1, 1 context 2, 2 both. */
+#include "system.h"
 
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
@@ -71,7 +70,7 @@ s32 flPS2SendTextureRegister(u32 h) {
 
 /* The GS registers for texture handle h: flags bit 16 point sampling, bits 17-18 clamp to the
    texture's size, bits 22-23 mipmapping (1 nearest level, 2/3 blend levels). */
-#ifdef NON_MATCHING   /* first draft: the TEX0 and MIPTBP expressions' order */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 s32 func_00197C50(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, u32 flags) {
     FlTexture *t = &flTexture[(h & 0xFFFF) - 1];
     FlTexture *c;

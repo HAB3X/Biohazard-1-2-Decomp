@@ -1,9 +1,7 @@
-#include "common.h"
-#include "ps2mem.h"
-
 /* The renderer's state: func_00195970(cmd, arg) sets one piece of it. arg is a value, a float's bits
    or a pointer, depending on cmd. Matrices live in the scratchpad (0x70003700-0x70003FFF). */
-
+#include "common.h"
+#include "ps2mem.h"
 
 typedef struct {
     u32 w[19];

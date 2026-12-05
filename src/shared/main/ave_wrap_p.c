@@ -1,10 +1,7 @@
 // cc: mwcps2-3.0b52-030722 -O3,p -sdatathreshold 0 -str readonly
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/ave_wrap.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
-#define AveTcp_Send Ave_TcpSend
+/* The AVE TCP wrapper's calls that read results back: socket, PPP, DHCP, DNS and interface state.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/ave_wrap.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define AveDhcp_GetAddress Ave_DhcpGetIfInfo
 #define AveDhcp_GetDns Ave_DhcpGetDns
 #define AveDhcp_GetRouter Ave_DhcpGetGateway
@@ -25,43 +22,17 @@
 #include "mh2/ave.h"
 #include "mh2/libkernl.h"
 
-extern s32 gAveWrapSema;
-extern s16 gAveWrapUnused;
-extern s16 gAveWrapNoWait;
-extern SifClientData gAveWrapClient;
 extern AveWrapBuf gAveWrapBuf;
 
-#define ALIGN16(x) (((x) % 16 != 0) ? (16 - (x) % 16) + (x) : (x))
-
-void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *dst, void *src, u32 n);
+
 char *strcpy(char *dst, char *src);
-char *strncpy(char *dst, char *src, u32 n);
-
-s32 AveWrap_Bind(void);
-
-s32 AveWrap_Unbind(void);
 
 s16 AveWrap_Call(s32 funcNo, s32 sendSize, s32 recvSize);
-
-s16 AveWrap_CallAsync(s32 funcNo, s32 sendSize, s32 recvSize);
-
-s32 AveWrap_IsIdle(void);
 
 void AveWrap_Lock(void);
 
 void AveWrap_Unlock(void);
-
-s16 AveIf_Up(s32 ifFlag, s32 ifKind);
-
-s16 AveIf_Down(void);
-
-s16 AveIf_SetAddress(s32 address, s32 netmask, s32 broadcast);
-
-s16 AveIf_ClearAddress(void);
-
-s16 AveTcp_SetOption(s16 sock, s16 option, s16 len, void *src);
-
 
 /*
  * Reads option number option of TCP connection sock
@@ -92,11 +63,6 @@ s16 AveTcp_GetOption(s16 sock, s16 option, s16 len, void *dst) {
     return callResult;
 }
 
-s16 AveTcp_Open(s32 addr, u16 port, u16 openArg);
-
-s16 AveTcp_Abort(s16 sock);
-
-
 /*
  * Reads the state of TCP connection sock (AVE_FN_TCP_STATUS). On success
  * stores the connection state, the room left to send and the bytes
@@ -124,25 +90,6 @@ s16 AveTcp_Status(s16 sock, u16 *state, u16 *sendSpace, u16 *recvLen) {
     return callResult;
 }
 
-s16 AveTcp_Send(s16 sock, u8 *data, s16 len);
-
-s16 AveTcp_Recv(s16 sock, void *buf, s16 len);
-
-s16 AveTcp_Delete(s16 sock);
-
-s16 AveRoute_Add(s32 dest, s32 gateway);
-
-s16 AveRoute_Delete(s32 dest, s32 gateway);
-
-s16 AvePpp_Init(void);
-
-s16 AvePpp_Term(void);
-
-s16 AvePpp_Connect(AveConfig *settings);
-
-s16 AvePpp_Disconnect(void);
-
-
 /*
  * Reads the status of the PPP connection (AVE_FN_PPP_GET_STATUS) and
  * copies it to *out (AveInfo: phase, speed, error, the DNS servers PPP
@@ -167,7 +114,6 @@ s16 AvePpp_GetStatus(AveInfo *out) {
     return callResult;
 }
 
-
 /*
  * Reads one status word of the PPP device (AVE_FN_PPP_GET_LINK_STATE)
  * into *out. Returns the wrapper result; NetPpp_GetLinkState uses *out
@@ -190,23 +136,6 @@ s16 AvePpp_GetLinkState(s32 *out) {
     AveWrap_Unlock();
     return callResult;
 }
-
-s16 AvePpp_SetOption(s16 option, s16 len, void *src);
-
-s16 AveEth_Init(void);
-
-s16 AveEth_Term(void);
-
-s16 AveEth_Start(s16 phyMode);
-
-s16 AveEth_IsLinkUp(void);
-
-s16 AveEth_Stop(void);
-
-s16 AveDhcp_Init(void);
-
-s16 AveDhcp_Term(void);
-
 
 /*
  * Reads what DHCP gave for name resolution (AVE_FN_DHCP_GET_DNS): copies
@@ -234,7 +163,6 @@ s16 AveDhcp_GetDns(char *domain, s32 *primaryDns, s32 *secondaryDns) {
     return callResult;
 }
 
-
 /*
  * Reads the router (gateway) address DHCP gave into *out
  * (AVE_FN_DHCP_GET_ROUTER). Returns the wrapper result (negative on
@@ -257,9 +185,6 @@ s16 AveDhcp_GetRouter(s32 *out) {
     AveWrap_Unlock();
     return callResult;
 }
-
-s16 AveDhcp_Start(s32 address, s32 dhcpArg);
-
 
 /*
  * Reads the address and netmask DHCP gave, and a third word (seen: its
@@ -287,11 +212,6 @@ s16 AveDhcp_GetAddress(s32 *address, s32 *netmask, s32 *broadcast) {
     return callResult;
 }
 
-s16 AveDhcp_GetState(void);
-
-s16 AveDhcp_Release(s32 address, s32 dhcpArg);
-
-
 /*
  * Starts the resolver with domain name domain (an empty string when
  * NULL) and the DNS servers primaryDns and secondaryDns (AVE_FN_DNS_INIT). Returns
@@ -317,15 +237,6 @@ s16 AveDns_Init(char *domain, s32 primaryDns, s32 secondaryDns) {
     return callResult;
 }
 
-s16 AveDns_Term(void);
-
-s16 AveDns_Request(char *name);
-
-s16 AveDns_Free(s16 id);
-
-s16 AveDns_LookUp(s16 id, s32 *addr);
-
-
 /*
  * Asks whether the interface has an event waiting
  * (AVE_FN_IF_POLL_EVENT); when the result is not negative stores the
@@ -345,11 +256,6 @@ s16 AveIf_PollEvent(s32 *out) {
     AveWrap_Unlock();
     return callResult;
 }
-
-s16 AveIf_GetEvent(s32 selector, s32 *status, s32 *eventArgA, s32 *eventArgB);
-
-s16 AveIf_AckEvent(s32 status);
-
 
 /*
  * Reads interface option number option (AVE_FN_IF_GET_OPTION). The
@@ -378,5 +284,3 @@ s16 AveIf_GetOption(s32 option, s32 len, void *dst) {
     AveWrap_Unlock();
     return callResult;
 }
-
-extern s32 gAveWrapSema;

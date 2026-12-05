@@ -1,8 +1,7 @@
-#include "common.h"
-#include "options.h"
-
 /* The room's data (.rdt): up to 32 parts {offset, size}, each copied where its handler wants it
    and handed to it. */
+#include "common.h"
+#include "options.h"
 
 void *memset(void *p, s32 c, u32 n);
 s32 sprintf(char *dst, const char *fmt, ...);
@@ -36,7 +35,8 @@ typedef struct {
 extern RoomPart D_00218F20[];
 
 void func_001D6960(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void func_001D6960(void) {
     s32 size[2];
     u8 *copy[2];
@@ -96,9 +96,9 @@ void func_001D6960(void) {
 }
 #endif
 
-extern char D_00238728[];       /* "%s/dm%03d.bin" */
-extern char D_00238738[];       /* "data/edit/eve" */
-extern char D_00238748[];       /* "dm%03d.bin" */
+extern char D_00238728[]; /* "%s/dm%03d.bin" */
+extern char D_00238738[]; /* "data/edit/eve" */
+extern char D_00238748[]; /* "dm%03d.bin" */
 s32 sprintf(char *s, const char *fmt, ...);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 size);
 s32 func_001A96E0(const char *name, void *buf);

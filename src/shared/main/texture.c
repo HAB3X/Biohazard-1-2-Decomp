@@ -1,8 +1,6 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/texture.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* Texture and palette handles: creating them, sending their pixels to GS memory and releasing them.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/texture.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define gDmaQueue flPs2VIF1Control
 #define Packet_Alloc flPS2GetSystemTmpBuff
 #define Mem_GetAddr flPS2GetSystemBuffAdrs
@@ -29,46 +27,10 @@
 #include "mh2/mem_util.h"
 #include "mh2/packet_tim2.h"
 
-#define TEX_GS_DESC(t, img)                                         \
-    switch ((t)->psm) {                                             \
-    case GS_PSMT4:                                                  \
-        (img)->bpp = 0;                                             \
-        (img)->pitch = (img)->width / 2;                            \
-        break;                                                      \
-    case GS_PSMT8:                                                  \
-        (img)->bpp = 1;                                             \
-        IMAGE_SET_PITCH(img);                                          \
-        break;                                                      \
-    case GS_PSMCT16:                                                \
-        (img)->bpp = 2;                                             \
-        IMAGE_RGBA5551(img);                                        \
-        IMAGE_GS_ORDER_16(img);                                          \
-        IMAGE_SET_PITCH(img);                                          \
-        break;                                                      \
-    case GS_PSMCT24:                                                \
-        (img)->bpp = 3;                                             \
-        IMAGE_RGB888(img);                                          \
-        IMAGE_GS_ORDER_32(img);                                          \
-        IMAGE_SET_PITCH(img);                                          \
-        break;                                                      \
-    case GS_PSMCT32:                                                \
-        (img)->bpp = 4;                                             \
-        IMAGE_RGBA8888(img);                                        \
-        IMAGE_GS_ORDER_32(img);                                          \
-        IMAGE_SET_PITCH(img);                                          \
-        break;                                                      \
-    }
-
-extern s32 gSysTexBlock;
-
 u128 *Dma_BuildLoadImage(u128 *pkt, u32 irq, u32 src, u32 size, s16 dbp, s16 dbw, s16 psm, s16 dx,
                          s16 dy, s16 w, s16 h);
+
 extern DmaQueue gDmaQueue;
-
-u16 Vram_AllocBlock(u32 size);
-
-void Vram_FreeBlock(u32 addr);
-
 
 /*
  * Creates a texture handle from img (one mip level) with mode (the
@@ -102,7 +64,6 @@ u32 flCreateTextureHandle(Image *img, s32 mode) {
 
 s32 Tex_SetupRec(Image *img, u32 levels, u32 handle, s32 mode);
 
-
 /* Sends the texture to GS memory unless mode is TEX_MODE_DEFERRED or
  * TEX_MODE_ON_DEMAND (it becomes TEX_MODE_ON_DEMAND also when no GS memory
  * is free). */
@@ -135,7 +96,6 @@ retry:
     gTexCount++;
     return 1;
 }
-
 
 /*
  * Queues the upload of every mip level of rec from its heap pixels (mem)
@@ -191,7 +151,6 @@ void Tex_SendLevels(TexRec *rec) {
     }
 }
 
-
 /*
  * GS address (256-byte blocks) of mip level level of rec: its vram plus
  * the sizes of the levels before it. Returns -1 when level is past the
@@ -240,9 +199,6 @@ s32 Tex_LevelVram(TexRec *rec, u32 level) {
 
 u32 Tex_FindFree(void);
 
-u32 flCreatePaletteHandle(Image *img, s32 mode);
-
-
 /*
  * Fills the palette record of handle from img: format (16, 24 or 32 bits),
  * mode, size as a texture (16 x 16 for 256 colours, 8 x 2 for 16), one
@@ -250,7 +206,9 @@ u32 flCreatePaletteHandle(Image *img, s32 mode);
  * when img is more than one row or of another depth.
  */
 extern char D_00223A00[];
+
 extern char D_00223A40[];
+
 // src: MH2 0x0017BAD0
 // src: MH1 0x00188570
 s32 Pal_SetupRec(Image *img, u32 handle, s32 mode) {
@@ -300,7 +258,6 @@ s32 Pal_SetupRec(Image *img, u32 handle, s32 mode) {
     return 1;
 }
 
-
 /*
  * Sends the palette of handle to GS memory unless mode is 1 or 4 (mode 4
  * also when no GS memory is free), as Tex_Upload does for textures.
@@ -335,29 +292,3 @@ retry:
     gPalCount++;
     return 1;
 }
-
-u32 Pal_FindFree(void);
-
-s32 flReleaseTextureHandle(u32 handle);
-
-s32 Tex_ReleaseKeep(u32 handle);
-
-s32 flReleasePaletteHandle(u32 handle);
-
-s32 Pal_ReleaseKeep(u32 handle);
-
-s32 flLockTexture(void *rect, u32 handle, Image *img, s32 flag);
-
-s32 flLockPalette(void *rect, u32 handle, Image *img, s32 flag);
-
-s32 Tex_Lock(void *rect, TexRec *rec, Image *img, s32 flag, s32 isPalette);
-
-s32 flUnlockTexture(u32 handle);
-
-s32 flUnlockPalette(u32 handle);
-
-s32 Tex_Unlock(TexRec *rec);
-
-s32 Tex_Use(s32 n, u32 *handles);
-
-s32 Tex_MakeResident(s32 handleCount, u32 *handles);

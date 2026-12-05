@@ -1,8 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
+/* Memory cards (libmc2). */
 #include "sce.h"
 #include "mcjob.h"
-
-/* Memory cards (libmc2). */
 
 extern u8 D_00308C80[][0x100];  /* each socket's buffer */
 extern u8 D_0023BBD0[8];        /* the clock when the cards were opened */

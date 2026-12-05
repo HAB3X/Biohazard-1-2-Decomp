@@ -1,7 +1,6 @@
+/* Game start-up: heaps for the game's systems, the build id. */
 #include "system.h"
 #include "sce.h"
-
-/* Game start-up: heaps for the game's systems, the build id. */
 
 /* Heap marks: up to 8 nested save points of the main heap, each with how much was taken since. */
 typedef struct {
@@ -145,8 +144,7 @@ extern char D_002F87F0[];
 char *strtok(char *s, const char *delim);
 s32 strcmp(const char *a, const char *b);
 
-/* Not matching yet: stack layout of the local buffers. */
-#ifdef NON_MATCHING
+#ifdef NON_MATCHING   /* the stack layout of the local buffers differs */
 void func_001B98A0(void) {
     char date[0x20];
     char time[0x20];
@@ -200,7 +198,6 @@ extern BuildInfo D_00334580;
 extern char D_00239B90[];       /* "1000" */
 char *strncpy(char *dst, const char *src, u32 n);
 
-/* Not matching yet: the original keeps the struct address in a register. */
 #pragma push
 #pragma opt_propagation off
 /* match: common-subexpression removal off, so field addresses are not kept in saved registers. */
@@ -240,8 +237,7 @@ extern u8 D_00239F58[8];        /* name slots, 0xFF terminated */
 extern char *D_002167B0[];
 extern char D_00231C70[];       /* "%s" */
 
-/* Not matching yet: first draft. */
-#ifdef NON_MATCHING
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 void func_001AE160(void) {
     s32 i;
     s32 bit;
@@ -299,8 +295,8 @@ extern GameAreas D_003065D8;   /* addresses of the game's memory areas */
 void flSetFPS(s32 wait);
 void func_001A02B0(s32 value);
 
-/* Not matching yet: constant and register order near the end (11 instructions). */
-#ifdef NON_MATCHING
+#ifdef NON_MATCHING   /* constant and register order near the end (11 instructions) differ */
+   differently from the original */
 void func_001B94E0(void) {
     func_001A85B0(0);
     D_0023BBA4 = 0;

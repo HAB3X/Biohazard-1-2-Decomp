@@ -1,9 +1,8 @@
+/* Game start-up, called once from the main loop's first frame (frame.c): sound driver, file
+   system and archives, ADX streams, options, the movie player, clocks and timers. */
 #include "task.h"
 #include "cri.h"
 #include "sce.h"
-
-/* Game start-up, called once from the main loop's first frame (frame.c): sound driver, file
-   system and archives, ADX streams, options, the movie player, clocks and timers. */
 
 /* Sofdec (CRI movie player) start-up parameters: mwPlyInitSfdFx's MwsfdInitPrm */
 typedef struct {

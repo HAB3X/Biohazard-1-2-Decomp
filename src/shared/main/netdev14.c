@@ -1,30 +1,45 @@
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/main/net/netdev14.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
-
+/* Network devices: loads the driver for the selected device.
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
+   contributors; include/mh1/LICENSE): src/main/net/netdev14.c. */
 #include "mh1/types.h"
-typedef struct DEVREC { s32 type; s32 sub; } DEVREC;
-extern DEVREC *CurDevice;
-extern s32 Device_driver_rollbacked;
-extern s32 INET_ATERMAS_LOCATION;
-extern s32 INET_ATERMCS_LOCATION;
-extern s32 INET_AVEDHCP_LOCATION;
-extern s32 INET_AVEPPP_LOCATION;
-extern s32 INET_AVE_WRAPM_LOCATION;
-extern s32 INET_CXTMDM_LOCATION;
-extern s32 INET_DEVGLUE_LOCATION;
-extern s32 INET_MINIJPS2_LOCATION;
-extern s32 INET_OSTMDM_A_LOCATION;
-extern s8 LoadedDeviceType;
-extern char lit_317_0036CDD0[];
-extern char lit_347_0036CE08[];
-void module_load_00232F60();
-void module_unload_00232D00();
-void rpc_initialize();
-int sceSifSearchModuleByName();
 
+typedef struct DEVREC { s32 type; s32 sub; } DEVREC;
+
+extern DEVREC *CurDevice;
+
+extern s32 Device_driver_rollbacked;
+
+extern s32 INET_ATERMAS_LOCATION;
+
+extern s32 INET_ATERMCS_LOCATION;
+
+extern s32 INET_AVEDHCP_LOCATION;
+
+extern s32 INET_AVEPPP_LOCATION;
+
+extern s32 INET_AVE_WRAPM_LOCATION;
+
+extern s32 INET_CXTMDM_LOCATION;
+
+extern s32 INET_DEVGLUE_LOCATION;
+
+extern s32 INET_MINIJPS2_LOCATION;
+
+extern s32 INET_OSTMDM_A_LOCATION;
+
+extern s8 LoadedDeviceType;
+
+extern char lit_317_0036CDD0[];
+
+extern char lit_347_0036CE08[];
+
+void module_load_00232F60();
+
+void module_unload_00232D00();
+
+void rpc_initialize();
+
+int sceSifSearchModuleByName();
 
 // src: MH1 0x00233540
 int DeviceLoadDriver(void) {

@@ -1,13 +1,12 @@
+/* Loading motion files: a list of 20 groups {count, offset of count motion offsets}; each motion
+   is decoded (func_001A1540) into a memory handle the first time and its offset slot is replaced
+   by {-1, handle}. */
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "motion.h"
 #include "object.h"
 #include "model.h"
-
-/* Loading motion files: a list of 20 groups {count, offset of count motion offsets}; each motion
-   is decoded (func_001A1540) into a memory handle the first time and its offset slot is replaced
-   by {-1, handle}. */
 
 typedef struct {
     u32 count;
@@ -32,7 +31,7 @@ s32 flReleaseMotionSetHandle(s32 handle);
 void func_001A1540(MotionTmp *tmp, u8 *work, s32 *src);
 
 void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode);
-#ifdef NON_MATCHING   /* first draft (callers depend on func_001D4880's registers) */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) {
     MotionTmp tmp;
     u16 h;
@@ -371,7 +370,8 @@ typedef struct {
 
 extern u8 D_00389750[];
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void func_001D6480(Slot1468 *m, void *motion, s32 kind) {
     u16 k;
     FlBone *buf;
@@ -420,7 +420,8 @@ void func_001D6480(Slot1468 *m, void *motion, s32 kind) {
 extern u8 D_00470090[];
 void flmatGetTrans(f32 *out, FlBone *b);
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void func_001D5DE0(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
     f32 ident[4][4];
     u32 hdr[4];
@@ -502,7 +503,7 @@ void load_model_records_single(Slot1468 *m, void *motion) {
 
 /* Another motion file layout: up to 8 groups {count, offset of count motion offsets}; group k's
    motions go to anims[base + k * stride + i]. */
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 // src: PAL-SERVER 0x001D0510 GUESS (confidence: medium)
 void decode_member_grid_8row(u8 *file, MotionSet *set, s32 stride, MotionGroup *g, s32 size, s32 base) {
     MotionTmp tmp;

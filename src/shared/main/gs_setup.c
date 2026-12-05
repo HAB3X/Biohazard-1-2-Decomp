@@ -1,10 +1,7 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/gs_setup.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* The GS display set-up (frame and Z buffers, display mode) and showing a frame buffer.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/gs_setup.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define gClearPacket flPs2DrawStart
-#define gDmaQueue flPs2VIF1Control
 #define gDispWidth flWidth
 #define gDispHeight flHeight
 #define VBlankHandler flPS2VSyncCallback
@@ -19,7 +16,6 @@
 #include "mh2/hw_regs.h"
 #include "mh2/prim.h"
 #include "mh2/texture.h"
-
 #include "mh2/ee_stdarg.h"
 #include "mh2/render_state.h"
 #include "mh2/gs_setup.h"
@@ -28,9 +24,6 @@
 #include "mh2/packet_tim2.h"
 #include "mh2/libgraph.h"
 #include "mh2/libkernl.h"
-
-#define GS_SCISSOR(x0, x1, y0, y1) \
-    ((u64)(x0) | ((u64)(x1) << 16) | ((u64)(y0) << 32) | ((u64)(y1) << 48))
 
 typedef struct ClearPacket {
     u64 dmaTag;                 /* 0x000: an END tag of 19 quadwords (DmaTag_End) */
@@ -56,69 +49,26 @@ typedef struct ClearPacket {
     GsAd prmodecont;            /* 0x120: PRMODECONT 1 */
     GsAd dimx;                  /* 0x130: DIMX: the dither matrix */
 } ClearPacket;
+
 typedef char ClearPacket_size_check[(sizeof(ClearPacket) == 320) ? 1 : -1];
 
-extern DmaQueue gDmaQueue;
-extern u32 gSysBgColor;
-extern s32 gSysOffsetX;
-extern s32 gSysOffsetY;
 extern s32 gDispHeight;
+
 extern s32 gDispWidth;
-extern u64 gGsTest1;
-extern u64 gGsTest2;
-extern u64 gGsZbuf1;
-extern u64 gGsZbuf2;
-extern u64 gGsScissor1;
-extern u64 gGsScissor2;
-extern u32 gGsFba;
+
 extern Image gFrameImage;
+
 extern ClearPacket gClearPacket;
-extern s32 gDebugFileFirst;
-extern u64 gClearColorPacket[];
 
 extern u64 gDrawEnv[2][20];
-extern s32 gSysFrameMode;
-extern s32 gSysFbWidth;
-extern s32 gSysFbLines;
-extern s32 gSysMagH;
-extern s32 gSysFbDepth;
-extern u32 gSysFbPsm;
-extern u32 gSysFbPageW;
-extern u32 gSysFbPageH;
-extern u32 gSysFbBlock0;
-extern u32 gSysFbBlock1;
-extern s32 gSysZDepth;
-extern u32 gSysZPsm;
-extern u32 gSysZPageW;
-extern u32 gSysZPageH;
-extern u32 gSysZBlock;
-extern f32 gSysZMax;
-extern s32 gSysField;
-extern s32 gSysCurBuf;
-extern s32 gSysScrollX;
-extern s32 gSysScrollY;
-extern s32 gSysDispX;
-extern s32 gSysDispY;
-extern s32 gSysDispAdjX;
-extern s32 gSysDispAdjY;
+
 extern struct SysWork gSysWork;
-void Mem_CopyQwords(void *src, void *dst, s32 qwc);
-void Mem_ClearQwords(void *dst, s32 qwc);
+
 s32 sceDmaSend(DmaChan *chan, void *tag);
+
 s32 sceDmaSync(DmaChan *chan, s32 mode, s32 timeout);
-s32 vsprintf(char *buf, const char *fmt, va_list ap);
-u32 strlen(const char *s);
-s32 File_Write(const char *name, void *buf, s32 size);
-s32 File_Append(const char *name, void *buf, s32 size);
-
-#define GS_VRAM_W 1024
-#define CLEAR_ROWS 64
-#define CLEAR_BYTES (GS_VRAM_W * CLEAR_ROWS * 4)
-
-void Gs_ClearVram(void);
 
 #pragma optimization_level 4
-
 
 /* Level 4. The clear packet's stores follow the game's order: the store
  * order decides where the compiler schedules the two stores of 71
@@ -370,12 +320,12 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     gClearPacket.pabe.data = 0;
     sceGsSyncVCallback(VBlankHandler, 71);
 }
-#pragma optimization_level reset
 
+#pragma optimization_level reset
 #define GS_SET_DISPFB(fbp, fbw, psm) ((u64)(fbp) | ((u64)(fbw) << 9) | ((u64)(psm) << 15))
+
 #define GS_SET_DISPLAY(dx, dy, magh, dw, dh) \
     ((u64)(dx) | ((u64)(dy) << 12) | ((u64)(magh) << 23) | ((u64)(dw) << 32) | ((u64)(dh) << 44))
-
 
 /*
  * Shows frame buffer buf (0 or 1): sends its draw environment
@@ -443,12 +393,3 @@ void Gs_ShowFrame(s32 buf, s32 boot) {
     }
     HW_WR64(GS_EXTWRITE, 0);
 }
-
-void Gs_ClearFrame(void);
-
-s32 Debug_Printf(const char *fmt, ...);
-
-s32 Gs_ClearColor(u8 mode, u32 color);
-
-extern s32 gDebugFileFirst;
-extern u64 gClearColorPacket[16];

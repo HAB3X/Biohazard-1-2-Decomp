@@ -1,31 +1,30 @@
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/main/boot/boot02.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
+/* Network connection set-up: clearing the connection work, handing the lobby's socket to the game session, and
+   starting the DNS resolver.
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
+   contributors; include/mh1/LICENSE): src/main/boot/boot02.c. */
 #include "mh1/types.h"
 
-void mwInit(void);
-void CngNetAQInit(void *);
-void ACRMain(void);
 void *memset(void *, int, int);
+
 int CpInetTcpGetOption(int, s32 *);
+
 int CpInetTcpSetOption(int, s32 *);
+
 int CpInetPppGetStatus(void *);
+
 int atoi(const char *);
 
-extern u8 cng_netAQ[];
 extern u8 InetSys[0x10];
+
 extern u8 InetGame[0x14];
+
 extern u8 InetBuf[0x1000];
+
 extern u8 PppStatusv[0x14];
+
 extern u8 ConnWork[0x2C];
+
 extern s32 *CurDevice;
-
-int SlashToBackslash(char *s);
-
-void InetDbgPrint(char *fmt, int a, int b, int c, ...);
-
 
 // src: MH1 0x0022FE70
 void InetConnectInitialize(void) {
@@ -37,7 +36,6 @@ void InetConnectInitialize(void) {
     *(s32 *)(ConnWork + 4) = -1;
 }
 
-
 // src: MH1 0x0022FF00
 void LobbyToMcsInitSocket(s32 sock) {
     s32 opt[2];
@@ -48,7 +46,6 @@ void LobbyToMcsInitSocket(s32 sock) {
     opt[1] = 0;
     CpInetTcpSetOption(*(s32 *)(ConnWork + 4), opt);
 }
-
 
 // src: MH1 0x0022FF50
 void LobbyToMcsInit(s8 a, s8 b, char *name) {
@@ -76,19 +73,32 @@ void LobbyToMcsInit(s8 a, s8 b, char *name) {
     atoi(name + 5);
 }
 
-extern s32 D_0023BC30;      /* the first DNS server set by hand (0: none) */
-extern s32 D_0023BC2C;      /* the second */
+extern s32 D_0023BC30;
+
+/* the first DNS server set by hand (0: none) */
+extern s32 D_0023BC2C;
+
+/* the second */
 extern u8 D_0031FA70[0x100];
-extern s8 D_0023BC38;       /* how the Ethernet address is got: 1 DHCP, 2 PPPoE, 0 fixed */
+
+extern s8 D_0023BC38;
+
+/* how the Ethernet address is got: 1 DHCP, 2 PPPoE, 0 fixed */
 extern s32 D_0023BC08[2];
+
 int CpInetPppGetDns();
+
 short CpInetDhcpGetDns();
+
 int CpInetDnsInitialize();
+
 void InetDnsCacheInitialize();
+
 void CpInetHttpResolvCacheInitialize();
 
 /* Starts the DNS resolver with the servers set by hand, or else the ones PPP or DHCP gave. Monster Hunter's
    InetDnsSetAll (mh1-xbox netdev2_nm.c, a draft there), with Outbreak's address names for the globals. */
+/* likely: InetDnsSetAll (high; same logic as mh1-xbox's InetDnsSetAll draft) */
 void func_001CD2E0(void) {
     s32 out[6];
     s32 a2;

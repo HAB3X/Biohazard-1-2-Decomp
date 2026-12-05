@@ -55,6 +55,33 @@ typedef struct {
     u32 unk4;
 } PadMap;
 
+/* The game's view of a controller (D_002922C0; flpad_adr, D_0023BAB8 and D_0023BABC, point at it). */
+typedef struct {
+    u8 status;
+    u8 flags;
+    u16 type;           /* 0x02: 0 none, 0x8000 unknown */
+    u8 id[4];           /* 0x04: port, slot, motor */
+    u32 cur;            /* 0x08: buttons held */
+    u32 prev;           /* 0x0C */
+    u32 pressed;        /* 0x10 */
+    u32 released;       /* 0x14 */
+    u32 changed;        /* 0x18 */
+    PadStick right;     /* 0x1C */
+    PadStick left;      /* 0x28 */
+    u32 pressed2;       /* 0x34 */
+    s16 hold[24];       /* 0x38: frames each button has been held (low byte, up to 255) */
+    u8 unk68[0x78 - 0x68];
+} Input;                /* 0x78 */
+
+/* A pad's analog dead zones (tarpad): y for the right stick, z for the left. */
+typedef struct {
+    s16 x, y, z, w;
+} PadVec;
+
+extern Input *D_0023BAB8;
+extern Input *D_0023BABC;
+extern PadVec D_0023BAE8[1];        /* dead zones */
+
 extern PadData D_00292D00;          /* "nothing pressed" */
 extern PadData D_00292D20[1];       /* last frame */
 extern PadData D_00292D40[1];       /* this frame */

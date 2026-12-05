@@ -1,8 +1,10 @@
+/* The per-frame system step: set-up on the first frame, then each frame's work, flip and debug text. */
 #include "mh2/ee_stdarg.h"
 #include "system.h"
 #include "ps2mem.h"
 #include "libgraph.h"
 #include "task.h"
+
 extern f32 D_0023BB60;
 extern s32 D_0023BB64;
 extern u16 D_0023BBA4;
@@ -57,6 +59,7 @@ void func_001A8470(void) {
 
 /* End of frame: ask the v-blank handler to flip, and wait until it has (when the frame took no longer than
    its v-blank budget). */
+/* likely: flmwFlip (high; the call flFlip makes after flPS2DmaWait in mh1-xbox; requests the flip and waits) */
 void func_001A84A0(void) {
     func_001AB9C0(1);
     if (flPs2State.vcount <= flPs2State.swapWait) {
@@ -151,6 +154,7 @@ extern s32 D_0023BA98;       /* frames sent */
 #define T0_MODE 0x10000010
 
 /* One frame: finish the game's work on it, wait for the last one to be drawn and flipped, then send it. */
+/* likely: flFlip (high; same sequence as mh1-xbox flFlip: DMA wait, flip, timer 0, DMA send, tmp buffer flush, draw preparation) */
 s32 func_0019ECB0(s32 unused) {
     func_001B91F0();
     flPS2DmaWait();

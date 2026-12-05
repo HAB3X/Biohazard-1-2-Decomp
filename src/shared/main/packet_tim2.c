@@ -1,10 +1,7 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/packet_tim2.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* Making a texture and its palette from a TIM2 picture.
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/packet_tim2.c. */
+/* The donor's names for symbols the game's lists name otherwise. */
 #define Tim2_GetClut plTIM2GetPaletteAddressFromImage
-#define Packet_Alloc flPS2GetSystemTmpBuff
 #define Mem_GetAddr flPS2GetSystemBuffAdrs
 #define Mem_Copy flMemcpy
 #define Pal_SetupRec flPS2GetPaletteInfoFromContext
@@ -26,20 +23,6 @@
 #include "mh2/packet_tim2.h"
 #include "mh2/mem_util.h"
 #include "mh2/tim2_file.h"
-
-extern s32 gPacketMode;
-extern s32 gPacketBufIdx;
-extern u8 *gPacketBuf;
-extern u8 *gPacketEnd;
-extern u8 *gPacketCur;
-extern void *gPacketBlocks[2];
-
-void Packet_InitBuffers(void);
-
-void Packet_Reset(void);
-
-void *Packet_Alloc(u32 size, s32 align);
-
 
 /*
  * Makes a texture (and, for 4- and 8-bit pictures, a palette) from

@@ -1,11 +1,10 @@
+/* The enemy (and NPC) models, textures and motions: slots shared by every object of a kind and
+   counted, loaded by the type's needs (func_001D2DC0) and released when nothing holds them. */
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "model.h"
 #include "enemy.h"
-
-/* The enemy (and NPC) models, textures and motions: slots shared by every object of a kind and
-   counted, loaded by the type's needs (func_001D2DC0) and released when nothing holds them. */
 
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *dst, const void *src, u32 n);
@@ -204,7 +203,7 @@ extern char D_00238138[];   /* "EM\\%s" */
 extern char D_00238140[];   /* "NPC\\%s" */
 
 /* Loads a model's textures (up to 7 from its list file; from the archive in the release). */
-#ifdef NON_MATCHING   /* first draft (registers) */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 void func_001D1C90(u8 group, u16 id, s16 *tex) {
     char line[0x100];
     char path[0x100];
@@ -504,7 +503,7 @@ extern char D_00238148[];   /* "_N.AMO" */
 
 /* Loads a model (load & 0x7F >= 2: its mesh, then its skeleton when for an object; 0x80: the _N
    variant, without one). */
-#ifdef NON_MATCHING   /* first draft (registers) */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 void func_001D24E0(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group,
                    Slot1468 *owner) {
     char name[0x100];
@@ -793,7 +792,8 @@ extern u8 D_0048C030[];
 /* Loads what the room's enemy groups need for the scenario and lets go of what they no longer
    do. */
 void func_001D2DC0(void);
-#ifdef NON_MATCHING   /* first draft (registers) */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void func_001D2DC0(void) {
     u16 models[0x10];
     u16 texs[0x10];
@@ -940,7 +940,8 @@ void func_001B1BF0(u8 *buf);
 void func_001D0440(s32 base);
 
 void func_001D3AE0(u8 kind, u8 slot, u8 n, u8 sub, s32 shared);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void func_001D3AE0(u8 kind, u8 slot, u8 n, u8 sub, s32 shared) {
     u32 flags = 0;
     ThingDef *list;
@@ -996,7 +997,8 @@ extern char *D_00358110[];          /* extra motion files (< 50) */
 /* Enemy type's motions into a free bank (copied from a loaded slot, or read), and its extra
    motions. */
 void func_001D6700(s32 unused, u8 type, u8 variant);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
+   differently from the original */
 void func_001D6700(s32 unused, u8 type, u8 variant) {
     u8 *bank = &D_0048C030[type];
     s32 i;
@@ -1041,7 +1043,7 @@ void send_member_op3_aux(u8 held, u8 model);
 /* NPC slot's model (textures 0x1400 + slot * 8; 0x1600 for kind 1, which also gets its held
    item). */
 void send_room_member_op(u8 slot, u8 model, u8 kind, u8 held);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 // src: PAL-SERVER 0x001CF7C0 GUESS (confidence: medium)
 void send_room_member_op(u8 slot, u8 model, u8 kind, u8 held) {
     Slot1468 *m;

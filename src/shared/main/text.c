@@ -1,6 +1,5 @@
-#include "common.h"
-
 /* Text tables: the title menus, the save files' descriptions, item names from the event list. */
+#include "common.h"
 
 extern char *D_00217870[];          /* menu labels */
 extern char **D_00217900[];         /* description lines of each save file */

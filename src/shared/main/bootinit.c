@@ -1,11 +1,10 @@
+/* Boot, after the save-data check: reset the scene state, start the system tasks and load the
+   textures the title needs. */
 #include "common.h"
 #include "sce.h"
 #include "options.h"
 #include "task.h"
 #include "tim2.h"
-
-/* Boot, after the save-data check: reset the scene state, start the system tasks and load the
-   textures the title needs. */
 
 void Loading_Request(void);
 void flSetRenderState(s32 cmd, u32 arg);
@@ -723,7 +722,7 @@ extern char D_00320F50[][0x40];
 
 /* The file name for texture id (kind 0) or model (kind 1); arg is the id's argument (low 16
    bits a number, high 16 bits a sub-number). */
-#ifdef NON_MATCHING   /* first draft: the range tests are laid out differently */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 char *func_001D0960(s32 id, u32 arg, s32 kind, s32 alt) {
     u32 sub = (arg & 0xFFFF0000) >> 16;
 
@@ -868,7 +867,7 @@ s32 classify_asset_extension(const char *path) {
    id, id + 1, ...; movie textures become placeholders. */
 extern char D_00238090[];   /* ".tm2" */
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 void func_001D1010(u32 arg, s32 id) {
     char dir[0x100];
     char path[0x100];

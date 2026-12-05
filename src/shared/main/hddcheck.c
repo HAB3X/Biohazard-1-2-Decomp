@@ -1,7 +1,6 @@
+/* Boot: the hard disk check (the game can run from an HDD install). */
 #include "task.h"
 #include "options.h"
-
-/* Boot: the hard disk check (the game can run from an HDD install). */
 
 extern s32 D_00239FE0;      /* HDD found by the IOP set-up: 0 yes, 1 unformatted?, 2/3 none */
 extern s32 D_0023BBB4;      /* the game's partition: 0 none, 1 ok, 2 broken */

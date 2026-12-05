@@ -1,9 +1,6 @@
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/main/fl/vr01.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
-
+/* Capcom's flPS2 VRAM list: inserting textures and finding space.
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
+   contributors; include/mh1/LICENSE): src/main/fl/vr01.c. */
 #include "mh1/g_alias.h"
 #include "mh1/types.h"
 
@@ -28,34 +25,25 @@ typedef struct TEXH {
     s8 resident;                /* 0x35 */
 } TEXH;
 
-typedef struct VRAMENT { s16 used; s16 page; int pages; } VRAMENT;
-
 typedef struct FLST { u8 _pad00[0x48]; int vram_top; } FLST;
 
 extern FLST flPs2State;
-extern VRAMENT flVramStatic[3];
-extern int flVramStaticNum;
-extern int flCTH;
+
 extern VRC flVramControl[0x200];
-extern int flVramNum;
+
 extern VRC *flVramList;
 
-void flMemset(void *, int, int);
 VRC *flPS2PullVramWork();
-VRC *flPS2SearchVramList(TEXH *);
-int flPS2AddVramList(VRC *, TEXH *);
-VRC *flPS2SearchVramSpace(u32, int);
 
-void flPS2VramInit(void);
+int flPS2AddVramList(VRC *, TEXH *);
+
+VRC *flPS2SearchVramSpace(u32, int);
 
 VRC *flPS2PullVramWork();
 
 void flPS2PushVramWork(VRC *w);
 
 void flPS2ChainVramWork(VRC *after, VRC *w);
-
-VRC *flPS2SearchVramList(TEXH *owner);
-
 
 // src: MH1 0x0018B5F0
 int flPS2AddVramList(VRC *after, TEXH *t) {
@@ -89,7 +77,6 @@ int flPS2AddVramList(VRC *after, TEXH *t) {
     return 1;
 }
 
-
 // src: MH1 0x0018B6F0
 int flPS2RewriteVramList(VRC *at, TEXH *t) {
     if (at == 0) {
@@ -121,16 +108,6 @@ int flPS2RewriteVramList(VRC *at, TEXH *t) {
     at->align = t->align;
     return 1;
 }
-
-int flPS2DeleteAllVramList(void);
-
-int flPS2DeleteVramList(TEXH *owner);
-
-extern TEXH flTexture[];
-extern TEXH flPalette[];
-
-int flPS2GetVramFreeArea(u32 *list, int n);
-
 
 // src: MH1 0x0018BA00
 VRC *flPS2SearchVramSpace(u32 len, int align) {
@@ -174,5 +151,3 @@ pre:
     mask = ~align;
     goto loop;
 }
-
-int flPS2SearchVramChange(TEXH *t, u32 *list, int n);

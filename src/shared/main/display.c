@@ -1,3 +1,4 @@
+/* Video set-up: clearing GS memory, the two frame buffers and Z buffer, the DMA end tag and the v-blank handler. */
 #include "system.h"
 #include "libgraph.h"
 #include "sce.h"
@@ -8,6 +9,7 @@ void func_00189740(void *dst, s32 qwords);   /* asm: clear 16-byte units */
 s32 flPS2ReleaseSystemMemory(s32 handle);
 
 /* Clear all of GS memory (16 strips of 1024x64 32-bit pixels) from a zeroed 256 KiB block. */
+/* likely: flPS2VramFullClear (high; identical steps to mh1-xbox flsys02.c: 256 KiB zero block, 16 loads) */
 void func_0019ED40(void) {
     sceGsLoadImage gp;
     s32 handle;
