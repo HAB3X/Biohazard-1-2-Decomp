@@ -1,6 +1,7 @@
 #include "common.h"
 #include "enemy.h"
 #include "thing.h"
+#include "object.h"
 
 /* A thing's entry in its type's table. */
 
@@ -101,7 +102,7 @@ void func_001B7F70(void) {
 }
 
 void func_001B7A70(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag);
-s32 func_001B8000(RoomSoundDef *d, f32 *pos);
+s32 func_001B8000(void *obj, f32 *pos);
 
 /* Leaving the room: the sounds that don't loop play their end, then all are cleared. */
 void func_001B80D0(void) {
@@ -130,4 +131,45 @@ void func_001B80D0(void) {
         }
     }
     memset(D_003938F0, 0, sizeof(D_003938F0));
+}
+
+/* Where an object is, by its type: the position of types 0-3 and 9, type 5's at 0x70; 0 (and zeros) for the rest. */
+s32 func_001B8000(void *obj, f32 *pos) {
+    DrawObjFull *o = obj;
+    s32 found = 1;
+
+    switch (o->type) {
+    case 0:
+        *(Vec3 *)pos = *(Vec3 *)o->unk38;
+        break;
+    case 1:
+        *(Vec3 *)pos = *(Vec3 *)o->unk38;
+        break;
+    case 2:
+    case 3:
+        *(Vec3 *)pos = *(Vec3 *)o->unk38;
+        break;
+    case 5:
+        *(Vec3 *)pos = *(Vec3 *)((u8 *)o + 0x70);
+        break;
+    case 9:
+        *(Vec3 *)pos = *(Vec3 *)o->unk38;
+        break;
+    case 4:
+    case 6:
+    case 7:
+    case 8:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    default:
+        pos[2] = 0.0f;
+        pos[1] = 0.0f;
+        pos[0] = 0.0f;
+        found = 0;
+        break;
+    }
+    return found;
 }

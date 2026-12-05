@@ -1084,3 +1084,21 @@ void func_001B6180(const char *fmt, ...) {
     *p = 0;
     func_001B5FB0(buf);
 }
+
+/* Starts the draw list again from its first buffer. */
+void func_001B42D0(void) {
+    D_0029CD80.unk0 = 1;
+    D_0029CD80.ptr = (u32 *)D_0029CD80.head[0];
+    D_0029CD80.unk50 = D_0029CD80.unk9C;
+}
+
+u32 *func_001B5BE0(u32 *p, u32 n);
+/* Ends the packet at p with an end tag, queues n for the VIF1 channel, and gives where the next one goes. */
+u32 *func_001B5BE0(u32 *p, u32 n) {
+    p[0] = 0xF0000000;
+    p[1] = 0;
+    p[2] = 0;
+    p[3] = 0;
+    DmaQueue_AddChain(0, n & 0x0FFFFFFF, p, flPs2VIF1Control);
+    return p + 4;
+}

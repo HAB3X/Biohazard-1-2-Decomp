@@ -48,12 +48,33 @@ int Ave_DhcpReleaseNb();
 int Ave_DgGetDeviceInfoNum();
 int Ave_DgGetDeviceInfo();
 int Ave_DgSelectDevice();
-s16 CpInetPppFinish(void);
-s16 CpInetPppCleanup(void);
-s16 CpInetNdgInitialize(void);
+// src: MH1 (mh1-xbox cpinet06.c)
+s16 CpInetPppFinish(void) {
+    s16 r = Ave_PppFinish();
+
+    Inet_interface_status[0] = 5;
+    return r;
+}
+// src: MH1 (mh1-xbox cpinet06.c)
+s16 CpInetPppCleanup(void) {
+    s16 r = Ave_PppDisp();
+
+    Initialized_flags[1] = 0;
+    return r;
+}
+// src: MH1 (mh1-xbox cpinet06.c)
+s16 CpInetNdgInitialize(void) {
+    s16 r = Ave_NdgInit();
+
+    Initialized_flags[2] = 1;
+    return r;
+}
 int CpInetNdgSetConfig(int *cfg);
 s16 CpInetNdgStart(s16 n);
-s16 CpInetNdgPolling(void);
+// src: MH1 (mh1-xbox cpinet06.c)
+s16 CpInetNdgPolling(void) {
+    return Ave_NdgPolling();
+}
 int CpInetNdgIfUp(void);
 int CpInetNdgIfDown(void);
 int CpInetNdgGetStatus(int v);
@@ -75,13 +96,25 @@ s16 CpInetNdgCleanup(void) {
 }
 s16 CpInetRouteAdd(void);
 s16 CpInetRouteDel(void);
-s16 CpInetDhcpInitialize(void);
+// src: MH1 (mh1-xbox cpinet06.c)
+s16 CpInetDhcpInitialize(void) {
+    s16 r = Ave_DhcpInit();
+
+    Initialized_flags[6] = 1;
+    return r;
+}
 int CpInetDhcpDispose(void);
-s16 CpInetDhcpRequestNb(void);
+// src: MH1 (mh1-xbox cpinet06.c)
+s16 CpInetDhcpRequestNb(void) {
+    return Ave_DhcpRequestNb();
+}
 s16 CpInetDhcpTimer(void);
 s16 CpInetDhcpGetIfInfo(int a);
 s16 CpInetDhcpGetDns(int a, int b);
-s16 CpInetDhcpGetGateway(void);
+// src: MH1 (mh1-xbox cpinet06.c)
+s16 CpInetDhcpGetGateway(void) {
+    return Ave_DhcpGetGateway();
+}
 s16 CpInetDhcpReleaseNb(int *a);
 s16 CpInetDevChanged(int *n);
 s16 CpInetDevGetStatus(int x, int y);

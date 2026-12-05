@@ -368,3 +368,50 @@ s32 func_001927B0(AnimTrack *t, f32 *bind, f32 time, f32 *v, f32 *m, u8 *last) {
     m[14] = v[8];
     return 1;
 }
+
+/* Poses b's whole tree (every bone, from its motion) at frame: func_00192AF0 without the layer test. */
+s32 func_001929E0(FlBone *b, f32 frame) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        (&b->cur[0][0])[i] = (&b->bind[0][0])[i];
+    }
+    if (b->motion != 0) {
+        flMotionSetBaseAddress(b->motion);
+        func_00193620((void *)(b->track + (u32)D_0023BA14), &b->bind[0][0], &b->cur[0][0], frame, b->unk15C);
+    }
+    flGetMatrixWithoutScale((f32 *)b->local, &b->cur[0][0]);
+    if (b->child != NULL) {
+        func_001929E0(b->child, frame);
+    }
+    if (b->next != NULL) {
+        func_001929E0(b->next, frame);
+    }
+    return 1;
+}
+
+/* Gives every node from root on the current motion and its tracks, in order (flSetMotionExSub without the
+   layer test). */
+s32 func_00192430(FlBone *n, u32 *data) {
+    FlBone *root = n;
+
+top:
+    n->track = *data++;
+    n->motion = D_00239F00;
+    if (n->child != NULL) {
+        n = n->child;
+        goto top;
+    }
+    if (n->next != NULL) {
+        n = n->next;
+        goto top;
+    }
+    while (n != root) {
+        if (n->next != NULL) {
+            n = n->next;
+            goto top;
+        }
+        n = n->parent;
+    }
+    return 1;
+}

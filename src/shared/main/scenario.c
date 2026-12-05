@@ -502,3 +502,13 @@ void func_001D7320(void) {
     D_0048AEA4[0] = v;
 }
 #endif
+
+extern char D_00238D40[];
+extern char D_00238D48[];
+
+/* Loads the two named files D_00238D40 (slot 1) and D_00238D48 (slot 12) */
+// src: PAL-SERVER GUESS (the name)
+void load_named_assets_pair(void) {
+    func_001D6EF0(D_00238D40, 1);
+    func_001D6EF0(D_00238D48, 0xC);
+}

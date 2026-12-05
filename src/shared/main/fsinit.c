@@ -383,3 +383,30 @@ void func_001AB900(void) {
     func_001A8BD0();
     func_001AA7C0();
 }
+
+/* Sets the host file system up again with root host (prefix for the room archive), and the DVD one when it has a
+   root; with no host the DVD is the files' source. */
+void func_001A7F90(const char *host, const char *prefix) {
+    printf(D_002241D0);
+    memset(D_00293330, 0, sizeof(D_00293330));
+    D_00293330[0] = (void *)host;
+    ADXPS2_SetupHstFs(D_00293330);
+    if (host != NULL) {
+        D_0023BAF8 = 0;
+        strcpy(D_00293390[0], host);
+        strcpy(D_00293200, host);
+        strcpy(D_00293310, prefix);
+    }
+    if (D_00293390[1][0] != 0) {
+        printf(D_00224200);
+        memset(D_00293350, 0, sizeof(D_00293350));
+        D_00293350[0] = D_00293390[1];
+        ADXPS2_SetupDvdFs(D_00293350);
+        if (host == NULL) {
+            D_0023BAF8 = 1;
+            strcpy(D_00293310, D_00224218);
+            strcpy(D_00293300, D_00224218);
+            strcpy(D_00293200, D_00293390[1]);
+        }
+    }
+}

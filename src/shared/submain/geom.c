@@ -498,3 +498,30 @@ s32 UnitNormalVectorCCW(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
 f32 func_00341850(f32 x) {
     return (s32)x;
 }
+
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+f32 flvecInnerProduct(const f32 *a, const f32 *b);
+void func_001CF5A0(void);
+
+/* The angle between the x axis and where the matrix m turns it. */
+u16 func_003413D0(const f32 *m) {
+    f32 out[3];
+    f32 axis[3];
+    f32 c;
+    f32 one;
+
+    axis[0] = 1.0f;
+    axis[1] = 0.0f;
+    axis[2] = 0.0f;
+    flvecApplyMat33(out, axis, m);
+    flvecNormalize(out);
+    flvecNormalize(axis);
+    one = 1.0f;
+    c = one * flvecInnerProduct(out, axis);
+    return flConvertRtoS(func_00191B50(func_00341890(one - c * c), c));
+}
+
+/* Calls func_001CF5A0 */
+void func_003419E0(void) {
+    func_001CF5A0();
+}

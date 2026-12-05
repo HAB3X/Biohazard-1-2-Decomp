@@ -504,7 +504,7 @@ s32 func_0082FBC0(DrawObjFull *obj) {
 }
 
 typedef struct {
-    u8 unk0[0x20];
+    f32 unk0[2][4];     /* 0x00: percent chances by unk104C[4] (0x1050); the second row when the watched character faces us */
     f32 lead;           /* 0x20: percent chance to take the lead */
     f32 near;           /* 0x24: to stay near */
     f32 nearer;         /* 0x28: to stay nearer (added to near) */
@@ -545,12 +545,39 @@ s32 func_00831C70(DrawObjFull *obj, s32 k) {
     return 0;
 }
 
+typedef s32 (*PartnerStep)(DrawObjFull *obj, s32 k);
+extern PartnerStep jtbl_00839C10[];
+extern PartnerStep jtbl_00839C70[];
+extern PartnerStep jtbl_00839CA0[];
+
+/* Runs step k of the table at 0x839C10 */
+s32 func_00831C80(DrawObjFull *obj, s32 k) {
+    return jtbl_00839C10[k](obj, k);
+}
+
+/* Runs step k of the table at 0x839C70; with flag 0x10, sets status bit 0x2000000 first */
+s32 func_00831CA0(DrawObjFull *obj, s32 k) {
+    if (obj->unk1048 & 0x10) {
+#ifdef VERSION_F2
+        obj->unkBA0 |= 0x8000;
+#else
+        obj->unkBA0 |= 0x2000000;
+#endif
+    }
+    return jtbl_00839C70[k](obj, k);
+}
+
 /* Ends the current step: clears flag 4, keeps v, and switches to step 3. */
 s32 func_00831CE0(DrawObjFull *obj, s32 v) {
     obj->unk1048 &= ~4;
     obj->unk103F = v;
     func_0082A690(obj, 3);
     return 0;
+}
+
+/* Runs step k of the table at 0x839CA0 */
+s32 func_00831D20(DrawObjFull *obj, s32 k) {
+    return jtbl_00839CA0[k](obj, k);
 }
 
 extern u8 D_0048AEB0[];
@@ -871,21 +898,127 @@ typedef struct {
     u8 unk0[0x820];
     u8 *bone[16];       /* 0x820: its bones (position at 0x30) */
 } PartnerModel;
-s32 func_00832510(DrawObjFull *obj);
+static s32 func_00832510(DrawObjFull *obj);
 extern u8 D_006E594B[][0x44];       /* (D_006E5940 + 0xB) a weapon's reach, in hundreds */
+
+extern PartnerOdds D_00839530[];     /* (D_00839500 + 0x30) */
+s16 func_00346C50(const f32 *a, const f32 *b);
+
+/* Picks the next thinking step by the character's odds (the facing row when mode is 1 and the watched character
+   looks our way): step 1 for 50 frames, or step 2 for 200 (1), or with D_00839530's odds and nothing usable in
+   hand step 6 for 60. */
+s32 func_00831F70(DrawObjFull *obj, s32 mode) {
+    f32 *odds = D_00839500[obj->unk103E].unk0[0];
+    DrawObjFull *t;
+    s16 a;
+
+    if (mode == 1) {
+        t = obj->unk1068;
+        if (t != NULL) {
+            a = func_00346C50(obj->unk38, t->unk38);
+            /* match: the byte cast keeps 0x8001 and the result in ordinary registers (a plain test uses $at) */
+            if ((u8)((u16)(s16)(t->unk92 - a + 0x4000) < 0x8001)) {
+                odds = D_00839500[obj->unk103E].unk0[1];
+            }
+        }
+    }
+    if ((f32)((func_001ADEF0(1) & 0xFFFF) % 100) < odds[obj->unk104C[4]]) {
+        if ((f32)((func_001ADEF0(1) & 0xFFFF) % 100) < D_00839530[obj->unk103E].chance && !func_00832510(obj)) {
+            obj->unk103B = 6;
+            obj->unkFFC[1] = 0x3C;
+            return 0;
+        }
+        obj->unk103B = 2;
+        obj->unkFFC[1] = 0xC8;
+        return 1;
+    }
+    obj->unk103B = 1;
+    obj->unkFFC[1] = 0x32;
+    return 0;
+}
+
+/* The attack step (sub-step unk1008[2]): holds button 0x400, presses 0x800 when ready, then by what is in hand
+   (func_00832510) 0x20 or 0x10, and keeps 0x20 held for unk1042 frames with a loaded weapon. 1 when done. */
+s32 func_00830D30(DrawObjFull *obj) {
+    s32 k;
+
+    switch (obj->unk1008[2]) {
+    case 0:
+        obj->unk1008[2]++;
+    case 1:
+        obj->ctrl.cur |= 0x400;
+        if (obj->unk54F == 0x80) {
+            if (obj->act[1] == 1 || (obj->act[1] == 0 && !(D_006E5940[(u16)obj->unkCA8].flags & 2))) {
+                obj->unk1008[2]++;
+                obj->ctrl.pressed |= 0x800;
+            }
+        }
+        break;
+    case 2:
+        obj->ctrl.cur |= 0x400;
+        if (obj->unk54F == 0x80) {
+            if (obj->act[1] == 1 || (obj->act[1] != 10 && !(D_006E5940[(u16)obj->unkCA8].flags & 2))) {
+                obj->unk1008[2]++;
+                k = func_00832510(obj);
+                if (obj->unkCDC == 0xFF) {
+                    k = 2;
+                }
+                switch (k) {
+                case 0:
+                    obj->ctrl.pressed |= 0x20;
+                    obj->ctrl.prev[0] &= ~0x20;
+                    break;
+                case 1:
+                    obj->ctrl.pressed |= 0x10;
+                    obj->ctrl.prev[0] &= ~0x10;
+                    break;
+                case 2:
+                default:
+                    obj->unk1070 = 0;
+                    obj->unk1042 = 0;
+                    obj->unk1008[2] = 0xFF;
+                    break;                }
+            }
+        }
+        break;
+    case 3:
+        obj->ctrl.cur |= 0x400;
+        if ((D_006E5940[(u16)obj->unkCA8].flags & 8) && D_003967D0[obj->unkC7C].unk24 != 0) {
+            if (obj->unk1042 != 0) {
+                obj->ctrl.cur |= 0x20;
+            }
+            if (obj->unkC == 0 && obj->unk1042 != 0) {
+                obj->unk1042--;
+            }
+        }
+        if (obj->unk54F != 0x80 || obj->act[1] != 1) {
+            break;
+        }
+    default:
+        obj->unk1008[2] = 0xFF;
+        break;
+    }
+    if (obj->unk1008[2] == 0xFF) {
+        obj->unk1008[2] = 0;
+        return 1;
+    }
+    return 0;
+}
 
 /* Whether the watched character (unk1068) is within reach: 100 for func_00832510's 1, else the weapon's reach
    (at least 200 for character kind 0x13; 100 more in thinking step 6 with a weapon that needn't be loaded);
    1 at once when it is the target already (unkC53, unkC54). */
-#ifdef NON_MATCHING   /* the bone pointer's base and the distance test's branch are laid out differently (13 instructions) */
 s32 func_00832370(DrawObjFull *obj) {
     DrawObjFull *t = obj->unk1068;
     s32 k = func_00832510(obj);
+    f32 *b;
     f32 lim;
+    PartnerModel *m;
     f32 step;
     u8 *a;
-    PartnerModel *m;
-    f32 *b;
+#ifdef VERSION_F2
+    u8 **bones;
+#endif
 
     if (obj->unkC53 != 0 && obj->unkC54 == (s32)obj->unk1068) {
         return 1;
@@ -902,10 +1035,29 @@ s32 func_00832370(DrawObjFull *obj) {
     if (obj->unk103B == 6 && k == 0 && !(D_006E5940[(u16)obj->unkCA8].flags & 0x10)) {
         lim += step;
     }
+#ifdef VERSION_F2
+    /* File 2 also takes the position when the watched character has no model */
+    m = (PartnerModel *)t->model;
+    bones = m->bone;
+    if (m == NULL) {
+        b = t->unk38;
+    } else if (m->bone[0] != NULL) {
+        b = (f32 *)(bones[t->unk550[1]] + 0x30);
+    } else {
+        b = t->unk38;
+    }
+    if (lim > flvecCalcDistance((f32 *)(((PartnerModel *)obj->model)->bone[11] + 0x30), b)) {
+        return 1;
+    }
+    return 0;
+#else
     a = ((PartnerModel *)obj->model)->bone[11];
     m = (PartnerModel *)t->model;
+    /* match: b holds the bone table first and the address is summed as integers; the original keeps both in one
+       register and adds table + index (struct indexing and a separate local give other registers) */
+    b = (f32 *)m->bone;
     if (m->bone[0] != NULL) {
-        b = (f32 *)(m->bone[t->unk550[1]] + 0x30);
+        b = (f32 *)(*(u8 **)((s32)b + t->unk550[1] * 4) + 0x30);
     } else {
         b = t->unk38;
     }
@@ -913,8 +1065,42 @@ s32 func_00832370(DrawObjFull *obj) {
         return 1;
     }
     return 0;
-}
 #endif
+}
+
+/* What the partner can do with the item in hand: 0 nothing in hand, or one with a count (unk24) left; else 1 for
+   characters 0 and 3, 2 for the others. */
+static s32 func_00832510(DrawObjFull *obj) {
+    s32 item = obj->unkC7C;
+
+    if (item == 0) {
+        return 0;
+    }
+    if (D_003967D0[(u8)item].unk24 != 0) {
+        return 0;
+    }
+    switch (obj->unkB98) {
+    case 0:
+        return 1;
+    case 3:
+        return 1;
+#ifdef VERSION_F2
+    case 4:
+        return 1;
+#endif
+    }
+    return 2;
+}
+
+/* When func_00832510 gives 2: step 2 for 200 frames */
+s32 func_00832A30(DrawObjFull *obj) {
+    if (func_00832510(obj) == 2) {
+        obj->unk103B = 2;
+        obj->unkFFC[1] = 0xC8;
+        return 1;
+    }
+    return 0;
+}
 
 /* Thinking step 3: set up, then stage 1 (a weapon that needs loading, flag 0x10) or 2 */
 s32 func_0082F0B0(DrawObjFull *obj) {
@@ -4425,4 +4611,20 @@ void func_00825DA0(void) {
 
 /* An empty thinking step. */
 void func_0082A720(DrawObjFull *obj) {
+}
+
+/* Unless it holds a loaded weapon that needs loading and the watched character is within reach: when the partner
+   stands more than 50 above that character, thinking step 2 for 200 frames. */
+void func_00833190(DrawObjFull *obj) {
+    DrawObjFull *t = obj->unk1068;
+    s32 item = obj->unkC7C;
+
+    if (item != 0 && (D_006E5940[(u16)obj->unkCA8].flags & 0x10) && D_003967D0[(u8)item].unk24 != 0 &&
+        func_00832370(obj)) {
+        return;
+    }
+    if (obj->unk38[1] > 50.0f + t->unk38[1]) {
+        obj->unk103B = 2;
+        obj->unkFFC[1] = 0xC8;
+    }
 }

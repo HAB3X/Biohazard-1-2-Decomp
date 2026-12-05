@@ -35,3 +35,8 @@ void CpInetDelayThread(s32 ms);
 void http_wait_thread(void) {
     CpInetDelayThread(0x40);
 }
+
+// src: MH1 (mh1-xbox cpinet21.c)
+void CpInetHttpSignalThread(void) {
+    CpInetDelayThread(64);
+}

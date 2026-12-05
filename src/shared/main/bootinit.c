@@ -237,6 +237,22 @@ void rescache_decref_and_free(TexSlot *t) {
     }
 }
 
+void *memset(void *dst, s32 c, u32 n);
+
+/* Frees every texture slot but the first, and forgets the texture id base. */
+void func_001CFC50(void) {
+    TexSlot *t = D_00321590;
+    s32 i;
+
+    for (i = 1, t++; i < 0x100; i++, t++) {
+        if (t->tex != 0) {
+            resource_release_low_high_handles(t->tex);
+        }
+        memset(t, 0, 0x10);
+    }
+    D_0023A0C4 = -1;
+}
+
 /* The loaded texture with this id, with one more reference; NULL when it isn't loaded. */
 // src: PAL-SERVER 0x001CB590 GUESS (confidence: high)
 static TexSlot *rescache_find_by_id_incref(s32 id) {

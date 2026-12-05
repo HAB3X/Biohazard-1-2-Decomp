@@ -44,4 +44,33 @@ int flFileAppend(char *name, void *buf, int size) {
     ADXM_Unlock();
     return 1;
 }
-int flFileLength(char *name);
+
+/* Outbreak's own code from here on (not in Monster Hunter's file). */
+
+/* Does nothing with the path (file_size_query calls it before opening the file) */
+void func_0018D1E0(char *path) {
+}
+
+/* The size of a disc file (0 when it can't be opened). Monster Hunter's flFileLength, plus the call above. */
+int file_size_query(char *name) {
+    char path[0x800];
+    char *p;
+    int fd;
+    int size;
+
+    strcpy(path, lit_269_0035BE00);
+    p = path + strlen(path);
+    strcat(path, name);
+    strupr(p);
+    strcat(path, lit_270_0035BE08);
+    func_0018D1E0(path);
+    ADXM_Lock();
+    if ((fd = sceOpen(path, 1)) < 0) {
+        ADXM_Unlock();
+        return 0;
+    }
+    size = sceLseek(fd, 0, 2);
+    sceClose(fd);
+    ADXM_Unlock();
+    return size;
+}

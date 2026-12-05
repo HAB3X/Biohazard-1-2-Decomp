@@ -168,8 +168,38 @@ void CngNetAQSendBuffReset(CNGAQ *q) {
     q->scur = q->sbuf;
 }
 
-void CngNetAQSessionInit_online(CNGAQ *q);
+void CngExitSession_online(CNGP2P *p);
+void CngExitSession(CNGP2P *p);
 
-void CngNetAQSessionExit(CNGAQ *q);
+// src: MH1 (mh1-xbox cng06.c), the three below
+void CngNetAQSessionInit_online(CNGAQ *q) {
+    CngSessionStart_online(&q->p2p);
+}
 
-void CngNetAQSessionExit_online(CNGAQ *q);
+void CngNetAQSessionExit(CNGAQ *q) {
+    CngExitSession(&q->p2p);
+}
+
+void CngNetAQSessionExit_online(CNGAQ *q) {
+    CngExitSession_online(&q->p2p);
+}
+
+// src: MH1 (mh1-xbox cng07.c)
+int CngNetAQSessionCheck(CNGAQ *q) {
+    return CngNetAQSessionWait(q);
+}
+
+/* Outbreak's own version (Monster Hunter's has a near match in its unbuilt cng_nm.c). */
+
+/* Runs the session a step and counts it; 1 while the session is running (state 3). */
+int CngNetAQPoll(CNGAQ *q) {
+    CngNetMcsP2PPoll(&q->p2p);
+    q->x1E0++;
+    /* match: the goto gives the original's branch over `return 1`; a plain if/return folds into xori/sltiu */
+    if (CngSessionStatGet(&q->p2p) != 3) {
+        goto stopped;
+    }
+    return 1;
+stopped:
+    return 0;
+}

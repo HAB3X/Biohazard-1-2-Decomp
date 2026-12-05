@@ -412,7 +412,7 @@ void func_00344FF0(void);
 void flSetSkinTransMatrixList(s32 h, u32 a);
 void func_00192210(u32 a);
 void func_00192350(void *p, s32 h);
-void flmatMakeTrans(f32 x, f32 y, f32 z, f32 *m);
+void flmatMakeTrans(Mat44 *m, f32 x, f32 y, f32 z);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 s32 func_001B1460(void *fn, void *arg, f32 *pos);
 s32 func_0018BC50(u32 n, s32 unused);
@@ -436,7 +436,7 @@ void func_003435F0(void *obj, u8 *shown, AnimEntry *anim, void (*extra)(void *, 
     ModelPart *part;
     FlBone *b;
 
-    flmatMakeTrans(0.0f, 0.0f, 0.0f, (f32 *)&m);
+    flmatMakeTrans(&m, 0.0f, 0.0f, 0.0f);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
     flSetRenderState(0x19, &m);
     flSetRenderState(0x5E, (void *)0x32);
@@ -1115,11 +1115,11 @@ void func_00342740(void *e0) {
     flSetRenderState(0x5F, (void *)5);
     flSetRenderState(0x60, NULL);
     if (e->flags & 0x200) {
-        flmatMakeTrans(e->uv[0] + e->uvOfs[0], e->uv[1] + e->uvOfs[1], 0.0f, (f32 *)&m3);
+        flmatMakeTrans(&m3, e->uv[0] + e->uvOfs[0], e->uv[1] + e->uvOfs[1], 0.0f);
         flmatSetXYZ33(&m3, 0.0f, 0.0f, e->uvRot);
         flmatScaleFactor33(&m3, e->uvScale[0], e->uvScale[1], 1.0f);
     } else {
-        flmatMakeTrans(0.0f, 0.0f, 0.0f, (f32 *)&m3);
+        flmatMakeTrans(&m3, 0.0f, 0.0f, 0.0f);
         flmatSetXYZ33(&m3, 0.0f, 0.0f, 0.0f);
     }
     flSetRenderState(0x19, &m3);
@@ -1265,4 +1265,35 @@ void func_001CF7B0(void);
 
 void func_003419C0(void) {
     func_001CF7B0();
+}
+
+void flmatSetZYX33(Mat44 *m, f32 rx, f32 ry, f32 rz);
+
+/* A rotation matrix from three 16-bit angles, applied z, y, x (func_00340310 with flmatSetZYX33). */
+void func_00340390(s32 rx, s32 ry, s32 rz, Mat44 *m) {
+    f32 x = func_00191950((u16)rx);
+    f32 y = func_00191950((u16)ry);
+
+    flmatSetZYX33(m, x, y, func_00191950((u16)rz));
+}
+
+/* Sets the world matrix (render state 0x19) to a translation to pos. */
+void func_00344FA0(f32 *pos) {
+    Mat44 m;
+
+    flmatMakeTrans(&m, pos[0], pos[1], pos[2]);
+    flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
+    flSetRenderState(0x19, (void *)(u32)&m);   /* the value is a u32 (as charload.c declares it) */
+}
+
+/* Sets the world matrix to a translation to the two values func_00344B00 gives for pos, rot and mat. */
+void func_00344D50(f32 *pos, s16 *rot, f32 *mat) {
+    Mat44 m;
+    f32 u;
+    f32 v;
+
+    func_00344B00(pos, rot, mat, &u, &v);
+    flmatMakeTrans(&m, u, v, 0.0f);
+    flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
+    flSetRenderState(0x19, (void *)(u32)&m);   /* the value is a u32 (as charload.c declares it) */
 }

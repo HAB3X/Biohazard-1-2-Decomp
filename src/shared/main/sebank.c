@@ -1274,3 +1274,46 @@ void func_001B7310(DrawObjFull *o, s32 se) {
     }
 }
 #endif
+
+/* A character's sound se at its position: a player's from its bank (8 + player; with rnd 1, se or the one
+   after it at random), an NPC's or enemy's (types 2 and 3) from bank 12 with its voice. None for type 1 or se 0. */
+void func_001B7880(DrawObjFull *o, s32 se, s32 rnd) {
+    s32 bank;
+    s32 voice;
+    s32 flag;
+
+    if (se != 0) {
+        flag = 0;
+        switch (o->type) {
+        case 0:
+            voice = o->kind;
+            bank = voice + 8;
+            if (rnd == 1) {
+                se += func_001ADEF0(1) & 0xFFFF & 1;
+            }
+            break;
+        case 1:
+            return;
+        case 2:
+        case 3:
+            voice = o->unk554[0];
+            bank = 12;
+            flag = o->unk31[2];
+            break;
+        }
+        func_001B7A70(bank, se, voice, o->unk38, 1, 0, flag);
+    }
+}
+
+/* Plays the sound a motion event asks for: bit 0x40 a player's own (func_001B7250), else func_001B7880 with
+   bit 0x80 as its random flag; the low six bits are the sound. */
+void func_001B8B40(DrawObjFull *o, u8 ev) {
+    switch (ev & 0x40) {
+    case 0:
+        func_001B7880(o, ev & 0x3F, (ev & 0x80) != 0);
+        break;
+    case 0x40:
+        func_001B7250(o, ev & 0x3F);
+        break;
+    }
+}

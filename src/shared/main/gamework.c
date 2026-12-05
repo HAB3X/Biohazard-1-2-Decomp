@@ -230,3 +230,12 @@ s32 func_001B2340(EnemySet *e) {
     }
     return 0;
 }
+
+/* Gives the game's work memory back, when it is taken. */
+void func_001B19F0(void) {
+    if (D_00306590.unk10[3] != 0) {
+        func_001AEA90(D_0029B140.mark);
+        memset(&D_0029B140, 0, sizeof(GameWork));
+        D_00306590.unk10[3] = 0;
+    }
+}

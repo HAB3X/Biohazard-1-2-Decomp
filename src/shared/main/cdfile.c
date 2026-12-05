@@ -83,3 +83,78 @@ s32 func_001BC720(s32 mode) {
     func_001BC7D0(path, D_002321B0, 0x1234);
     return sceMount(D_00232208, path, mode | 4, NULL, 0);
 }
+
+#include "options.h"
+s32 sceRemove(const char *path);
+extern s32 D_00239FE0;      /* hdd0: status (0: there) */
+extern s32 D_0023BBB4;      /* the game's partition: 0 none, 1 ok, 2 broken */
+extern s32 D_0023BBB8;      /* files come from the HDD */
+extern char D_002321E8[];   /* "HST:" */
+extern char D_002321F0[];   /* a backslash */
+extern char D_002321F8[];   /* "HST:pfs0:" */
+extern u8 D_00306647[];     /* (D_00306590 + 0xB7, past the struct as the header has it) */
+s32 func_001BC770(void);
+void func_001A7F90(const char *host, const char *prefix);
+void func_001A8BD0(void);
+
+/* Deletes the game's HDD partition. */
+s32 func_001BC6F0(void) {
+    char path[0x100];
+
+    func_001BC7D0(path, D_002321B0, 0x1234);
+    return sceRemove(path);
+}
+
+/* Deletes the game's HDD partition and forgets it: 0 done, -4 for sceRemove's -2, -1 for -0x13, else -0x63. */
+s32 func_001BC5A0(void) {
+    D_0023BBB4 = 0;
+    switch (func_001BC6F0()) {
+    case 0:
+        break;
+    case -2:
+        return -4;
+    case -0x13:
+        return -1;
+    default:
+        return -0x63;
+    }
+    return 0;
+}
+
+/* Switches the files' source to the HDD (hdd 1) or back to the disc (0), when an HDD with the game's partition is
+   there: mounts or unmounts it, sets the file system up again, and notes the result in the options (unk10[1]:
+   0 no HDD, 1 no partition, 2 from the HDD, 3 from the disc). */
+void func_001BC600(s32 hdd) {
+    if (D_00239FE0 == 0) {
+        if (D_0023BBB4 == 1) {
+            if (D_0023BBB8 != hdd) {
+                if (hdd == 0) {
+                    if (func_001BC770() < 0) {
+                        return;
+                    }
+                    func_001A7F90(NULL, D_002321E8);
+                } else {
+                    if (func_001BC720(1) < 0) {
+                        return;
+                    }
+                    func_001A7F90(D_002321F0, D_002321F8);
+                }
+                func_001A8BD0();
+                D_0023BBB8 = hdd;
+                D_00306647[0] = hdd;
+                if (hdd == 0) {
+                    D_00306590.unk10[1] = 3;
+                } else {
+                    D_00306590.unk10[1] = 2;
+                }
+                return;
+            }
+        } else {
+            D_00306590.unk10[1] = 1;
+            D_00306647[0] = 0;
+        }
+    } else {
+        D_00306590.unk10[1] = 0;
+        D_00306647[0] = 0;
+    }
+}

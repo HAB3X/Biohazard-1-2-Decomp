@@ -136,6 +136,65 @@ u16 slot_alloc_bitmap600(void) {
 
 extern u8 D_0048AC10[0x1254];
 
+s32 func_001A8AD0(s32 id, s32 flag);
+void func_005BB110(s32 a, s32 b);
+void group_table_free_all(void);
+void func_001CFC50(void);
+void func_001B0990(void);
+void func_001B0A10(void);
+void func_001B1180(void);
+void func_001B1DF0(void);
+void func_005BA2B0(void);
+void func_00548CD0(void);
+void func_001AC210(void);
+void func_001AD470(void);
+void func_003419C0(void);
+void func_001B9240(void);
+void func_001B9E90(void);
+void func_00347950(void);
+void func_001B2CC0(void);
+void func_001BA870(void);
+
+/* Resets the sound, options, textures, fades and the rest of the shell's own state. */
+void func_001AE560(void) {
+    func_001AC210();
+    func_001AD470();
+    func_003419C0();
+    func_001CFC50();
+    func_001B9240();
+    func_001B9E90();
+    func_00347950();
+    func_001B2CC0();
+    func_001BA870();
+}
+
+/* Clears the game's work when leaving it: the overlays' own (when overlay 2 or 3 is loaded, func_001A8AD0),
+   textures, packet groups and memory handles, then the shell's (func_001AE560). */
+// src: MH1 (the name)
+void clr_shell_work(void) {
+    if (func_001A8AD0(2, 0)) {
+        func_005BB110(2, -1);
+        group_table_free_all();
+    }
+    func_001CFC50();
+    func_001B0990();
+#ifdef VERSION_F2
+    func_001B1DF0();    /* File 2's own function here */
+#else
+    func_001B1180();
+#endif
+    func_001B0A10();
+    if (func_001A8AD0(2, 0)) {
+        func_005BA2B0();
+    }
+#ifndef VERSION_F2
+    if (func_001A8AD0(3, 0)) {
+        func_00548CD0();
+    }
+#endif
+    func_001AE560();
+}
+
 void func_001AE6D0(void) {
     memset(&D_0048BF60, 0, sizeof(D_0048BF60));
     memset(D_0048AC10, 0, sizeof(D_0048AC10));
@@ -171,6 +230,39 @@ void func_001B1DE0(void) {
 extern s32 D_0053AA10[0x2BC];   /* packet groups in use (-1: free) */
 extern s32 D_0053A910[0x40];    /* memory handles in use (-1: free) */
 extern s32 D_004BDCF0[0x480];   /* blocks that aren't the pool's */
+
+s32 func_0018BF70(u32 n);
+s32 flReleaseInitMotionSetHandle(s32 handle);
+void func_001B19F0(void);
+
+/* Frees every packet group in use, then resets the other tables (func_001B02B0, func_001B0230, func_001B19F0). */
+void func_001B0990(void) {
+    s32 *p = D_0053AA10;
+    s32 i;
+
+    for (i = 0; i < 0x2BC; i++, p++) {
+        if (*p != -1 && *p != 0) {
+            func_0018BF70(*p);
+            *p = -1;
+        }
+    }
+    func_001B02B0();
+    func_001B0230();
+    func_001B19F0();
+}
+
+/* Frees every memory handle in use. */
+void func_001B0A10(void) {
+    s32 *p = D_0053A910;
+    s32 i;
+
+    for (i = 0; i < 0x40; i++, p++) {
+        if (*p != -1) {
+            flReleaseInitMotionSetHandle(*p);
+            *p = -1;
+        }
+    }
+}
 
 /* Note a packet group as in use (in the first free entry). */
 // src: PAL-SERVER 0x001A99C0 GUESS (confidence: high)

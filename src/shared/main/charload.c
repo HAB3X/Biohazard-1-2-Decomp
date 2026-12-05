@@ -125,6 +125,58 @@ void func_001B1D30(Slot1468 *m);
 void load_room_object_table(Slot1468 *m, void *model, u8 mode);
 void model_load_dispatch_by_id(s32 id, Slot1468 *m, void *motion);
 
+char *func_001D0960(s32 id, u32 arg, s32 mode, s32 high);
+char *strcpy(char *dst, const char *src);
+char *strcat(char *dst, const char *src);
+u32 strlen(const char *s);
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+extern u8 *D_0023BC7C;      /* the load buffer */
+extern char D_00238098[];   /* ".AMO" */
+extern char D_002380A0[];   /* ".AHI" */
+
+/* Loads a model by its file name (func_001D0960; id -1: the current texture id base): the .AMO file sets the
+   model up (1), the .AHI file its motion (2). The sum of what was loaded. */
+s32 func_001D1310(u32 arg, s32 id, Slot1468 *m, u32 flags) {
+    char path[0x100];
+    s32 loaded = 0;
+    char *name;
+    u8 *buf;
+    char *file;
+
+    if (id == -1) {
+        id = D_0023A0C4;
+        if (id == -1) {
+            return 0;
+        }
+    }
+    name = func_001D0960(id, arg, 1, (flags >> 29) & 7);
+    if (name == NULL) {
+        return 0;
+    }
+    if (strlen(name) == 0) {
+        return 0;
+    }
+    strcpy(path, name);
+    strcat(path, D_00238098);
+    buf = D_0023BC7C;
+    file = path;
+    if (gfx_decode_image_dispatch(file, buf, 1, 0) > 0) {
+        load_character_stat_table(m, buf, 0);
+        func_001B1D30(m);
+        load_room_object_table(m, buf, flags);
+        loaded = 1;
+    }
+    strcpy(path, name);
+    strcat(path, D_002380A0);
+    buf = D_0023BC7C;
+    if (gfx_decode_image_dispatch(file, buf, 1, 0) > 0) {
+        m->unk81C = 0;
+        model_load_dispatch_by_id(id, m, buf);
+        loaded += 2;
+    }
+    return loaded;
+}
+
 /* Sets a model up from its data (and its motion, when there is one). */
 s32 func_001D2720(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex) {
     load_character_stat_table(m, model, tex);

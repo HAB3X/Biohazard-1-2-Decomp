@@ -764,6 +764,45 @@ void func_001BE830(s32 port, s32 buf) {
     MemcardWork.size = d->files[0].size;
 }
 
+/* Starts job 4: write the save from buf. */
+void McActSaveSet(s32 port, s32 buf) {
+    SaveDesc *d = mc_file_tbl[MemcardWork.layout];
+
+    MemcardWork.job = 4;
+    MemcardWork.result = -1;
+    MemcardWork.step = 0;
+    MemcardWork.sub = 0;
+    MemcardWork.unk8 = 0;
+    MemcardWork.port = port;
+    MemcardWork.buf = buf;
+    sprintf(MemcardWork.path, D_00232370, d->files[0].name, d->files[0].name);
+    MemcardWork.size = d->files[0].size;
+    MemcardWork.unkA8 = 1;
+}
+
+/* Starts job 5: format the card in port. */
+void McActFormatSet(s32 port) {
+    MemcardWork.port = port;
+    MemcardWork.step = 0;
+    MemcardWork.job = 5;
+    MemcardWork.result = -1;
+    MemcardWork.unkA8 = 1;
+    MemcardWork.sub = 0;
+}
+
+extern char D_00232368[];   /* the pattern: "%s", a slash and a star */
+
+/* Starts job 9: list the directory dir of the card in port into buf. */
+void McActListSet(s32 port, char *dir, s32 buf) {
+    MemcardWork.step = 0;
+    MemcardWork.sub = 0;
+    MemcardWork.port = port;
+    MemcardWork.job = 9;
+    MemcardWork.result = -1;
+    sprintf(MemcardWork.path, D_00232368, dir);
+    MemcardWork.buf = buf;
+}
+
 // src: MH1-SYM 0x00280D20
 void McActNewClr(void) {
     MemcardWork.newCards = 0;
@@ -1288,4 +1327,26 @@ void func_001BEB00(McJob *mc) {
         break;
     }
     mc_act_return(mc);
+}
+
+s32 func_001C39A0(u8 *buf);
+void func_001C36A0(u8 *a);
+void func_001C3700(u8 *b);
+void func_001C3720(u8 *b);
+void func_001C3790(u8 *b);
+
+/* Checks buf2 (func_001C39A0; -1 when it fails), then sets up its part at 8 and its part at 0x108. */
+s32 func_001C37F0(HddWork *w) {
+    u8 *buf = (u8 *)w->buf2;
+    u8 *a = buf + 8;
+    u8 *b = buf + 0x108;
+
+    if (func_001C39A0(buf) < 0) {
+        return -1;
+    }
+    func_001C36A0(a);
+    func_001C3700(b);
+    func_001C3720(b);
+    func_001C3790(b);
+    return 0;
 }

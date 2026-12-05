@@ -75,3 +75,59 @@ void LobbyToMcsInit(s8 a, s8 b, char *name) {
     *(s16 *)(InetGame + 18) = *(s32 *)(PppStatusv + 8) / 100;
     atoi(name + 5);
 }
+
+extern s32 D_0023BC30;      /* the first DNS server set by hand (0: none) */
+extern s32 D_0023BC2C;      /* the second */
+extern u8 D_0031FA70[0x100];
+extern s8 D_0023BC38;       /* how the Ethernet address is got: 1 DHCP, 2 PPPoE, 0 fixed */
+extern s32 D_0023BC08[2];
+int CpInetPppGetDns();
+short CpInetDhcpGetDns();
+int CpInetDnsInitialize();
+void InetDnsCacheInitialize();
+void CpInetHttpResolvCacheInitialize();
+
+/* Starts the DNS resolver with the servers set by hand, or else the ones PPP or DHCP gave. Monster Hunter's
+   InetDnsSetAll (mh1-xbox netdev2_nm.c, a draft there), with Outbreak's address names for the globals. */
+void func_001CD2E0(void) {
+    s32 out[6];
+    s32 a2;
+    s32 a0;
+    s32 d1;
+    s32 d2;
+
+    a2 = 0;
+    a0 = 0;
+    if (CurDevice != 0) {
+        if (D_0023BC30 == 0 || D_0023BC2C == 0) {
+            switch (*CurDevice) {
+            case 2:
+                CpInetPppGetDns(out);
+                a2 = out[2];
+                a0 = out[3];
+                break;
+            case 1:
+                switch (D_0023BC38) {
+                case 2:
+                    CpInetPppGetDns(out);
+                    a2 = out[2];
+                    a0 = out[3];
+                    break;
+                case 0:
+                    break;
+                case 1:
+                    CpInetDhcpGetDns(D_0031FA70, D_0023BC08);
+                    a2 = D_0023BC08[0];
+                    a0 = D_0023BC08[1];
+                    break;
+                }
+                break;
+            }
+        }
+        d1 = D_0023BC30 != 0 ? D_0023BC30 : a2;
+        d2 = D_0023BC2C != 0 ? D_0023BC2C : a0;
+        CpInetDnsInitialize(D_0031FA70, d1, d2);
+        InetDnsCacheInitialize();
+        CpInetHttpResolvCacheInitialize();
+    }
+}

@@ -1,1 +1,7 @@
 // symbols that live in the single overlay
+
+// File 1's names for File 2's twins that the twins step doesn't pair (partner.c names them)
+jtbl_00839C10 = 0x007EF930;
+jtbl_00839C70 = 0x007EF990;
+jtbl_00839CA0 = 0x007EF9C0;
+D_006E594B = 0x00726F9B;

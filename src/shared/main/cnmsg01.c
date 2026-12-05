@@ -202,7 +202,11 @@ int CCnNetMsgBob_CnGetReadSize(NM *m) {
     return m->size - m->rd;
 }
 void tmplCCnNetMsg_CnClear(NM *m, void *buf, int size);
-void CCnNetMsg_CnReadTop(NM *m);
+// src: MH1 (mh1-xbox cnmsg01.c)
+void CCnNetMsg_CnReadTop(NM *m) {
+    CngNet_MSG_ReadTop(m);
+    m->x14 = 0;
+}
 
 // src: MH1 0x002305A0
 void CCnNetMsg_CnClear(NM *m) {
@@ -240,7 +244,10 @@ int CCnNetMsg_CnReadU16(void *a) {
 int CCnNetMsg_CnReadU8(void *a) {
     return CngNet_MSG_ReadU8(a);
 }
-f32 CCnNetMsg_CnReadNetTime(NM *m);
+// src: MH1 (mh1-xbox cnmsg01.c)
+f32 CCnNetMsg_CnReadNetTime(NM *m) {
+    return CngNet_MSG_ReadFloat32(m);
+}
 
 
 /* Drops the first n bytes (the read position if n <= 0) and moves the rest to the front. */

@@ -223,3 +223,35 @@ void func_0034B260(void) {
         }
     }
 }
+
+/* Takes n out of the log's list and back among the free nodes; 0 when all 0x80 are free already. */
+s32 func_0034B9F0(RecordNode *n) {
+    if (D_0023BD30 == 0x80) {
+        return 0;
+    }
+    D_0035E070[D_0023BD30] = n;
+    D_0023BD30++;
+    if (D_0023BD38 == n) {
+        if (n->next == NULL) {
+            D_0023BD34 = NULL;
+            D_0023BD38 = NULL;
+        } else {
+            n->next->prev = NULL;
+            D_0023BD38 = n->next;
+        }
+        return 1;
+    }
+    if (D_0023BD34 == n) {
+        if (n->prev == NULL) {
+            D_0023BD34 = NULL;
+            D_0023BD38 = NULL;
+        } else {
+            n->prev->next = NULL;
+            D_0023BD34 = n->prev;
+        }
+        return 1;
+    }
+    n->prev->next = n->next;
+    n->next->prev = n->prev;
+    return 1;
+}

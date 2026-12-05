@@ -845,6 +845,8 @@ Ave_DhcpDisp = 0x001C4C00; // type:func
 Ave_DhcpGetDns = 0x001C4C40; // type:func
 // src: MH1 0x00234C30
 Ave_DhcpGetGateway = 0x001C4CF0; // type:func
+// src: MH1-SYM 0x00234CB0 (File 2's list has it; MH1's order: 0x80 after Ave_DhcpGetGateway; called by CpInetDhcpRequestNb as in MH1)
+Ave_DhcpRequestNb = 0x001C4D70; // type:func
 // src: MH1 0x00234D10
 Ave_DhcpGetIfInfo = 0x001C4DD0; // type:func
 // src: MH1 0x00234DB0
@@ -1105,8 +1107,14 @@ rpc_initialize = 0x001CBAA0; // type:func
 DeviceModuleInitialize_blocking = 0x001CBAC0; // type:func
 // src: MH1 0x0022E2D0
 CngNetMcsP2PInit = 0x001CBBC0; // type:func
+// src: MH1 (mh1-xbox's symbol order: after CngNetMcsP2PInit; called by CngNetAQSessionInit_online as in MH1)
+CngSessionStart_online = 0x001CBC30; // type:func
 // src: MH1 0x0022E430
 CngExitSession = 0x001CBD00; // type:func
+// src: MH1-SYM 0x0022E440 (map/names-mh1-symbols.csv, File 2's twin; MH1's order: after CngExitSession; called by CngNetAQSessionExit_online as in MH1)
+CngExitSession_online = 0x001CBD10; // type:func
+// src: MH1 (mh1-xbox's symbol order: after CngExitSession_online; called by CngNetAQPoll as in MH1)
+CngNetMcsP2PPoll = 0x001CBD20; // type:func
 // src: MH1 0x0022E5F0
 CngGetTrafficLevel = 0x001CBEA0; // type:func
 // src: MH1 0x0022E650

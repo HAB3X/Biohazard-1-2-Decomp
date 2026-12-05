@@ -1,4 +1,5 @@
 #include "common.h"
+#include "object.h"
 
 /* SUBMAIN: lookups for the select screen. */
 
@@ -65,3 +66,21 @@ u8 func_0034D610(u8 n) {
     return pct;
 }
 #endif
+
+#ifdef VERSION_F2
+#define STATUS_BIT 0x20
+#else
+#define STATUS_BIT 0x80
+#endif
+s32 func_00634640(DrawObjFull *p, s32 a);   /* (GAME.BIN; records.c reads its result as a byte) */
+
+/* Whether player p may be shown: not while func_00634640 or status bit 0x80 (File 2: 0x20) holds, unless flag 0x20000000 is set. */
+s32 func_0034D0C0(DrawObjFull *p) {
+    if (func_00634640(p, 0) != 0 || (p->unkBA0 & STATUS_BIT)) {
+        if (p->unkBA4 & 0x20000000) {
+            return 1;
+        }
+        return 0;
+    }
+    return 1;
+}

@@ -23,10 +23,18 @@ CFT_Init  # link: uses a discarded function
 CFT_SetMaxAlpha  # link: uses a discarded function
 Card_GetDirEntry  # try.py: 1 of 59 instructions differ
 Card_GetInfo  # try.py: 9 of 128 instructions differ
+CngNetAQIsHost  # link: uses a discarded function
 CngNet_MSG_Read  # try.py: 1 of 30 instructions differ
+CpInetDhcpGetGateway  # link: uses a discarded function
+CpInetDhcpInitialize  # link: uses a discarded function
 CpInetDhcpTimer  # link: uses a discarded function
 CpInetNdgCleanup  # link: uses a discarded function
 CpInetNdgFinish  # link: uses a discarded function
+CpInetNdgInitialize  # link: uses a discarded function
+CpInetNdgPolling  # link: uses a discarded function
+CpInetPppCleanup  # link: uses a discarded function
+CpInetPppFinish  # link: uses a discarded function
+CpInetPppInitialize  # link: uses a discarded function
 CpInetTcpClose  # link: uses a discarded function
 Gs_ResetState  # link: uses a discarded function
 InitSystemCallTableAddress  # link: multiple definition of `InitSystemCallTableAddress'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_l
@@ -43,10 +51,13 @@ MWSFSFX_SetColAdj  # link: first defined here
 MWSST_Destroy  # link: uses a discarded function
 McActCheckSet  # link: multiple definition of `McActCheckSet'; build/SLPM_656.92/main/c/src_shared_main_hddwork.c.o:(.text.
 McActConChk  # link: undefined reference to `D_00308D74'
+McActFormatSet  # bytes: links, but differs
 McActInit  # try.py: 17 of 19 instructions differ (9 here)
+McActListSet  # bytes: links, but differs
 McActMain  # bytes: links, but differs
 McActNewClr  # bytes: links, but differs
 McActSave0Set  # try.py: 16 of 47 instructions differ (40 here)
+McActSaveSet  # try.py: 43 of 44 instructions differ (43 here)
 McActStopSet  # bytes: links, but differs
 Newlib_OpenR  # link: uses a discarded function
 SFBUF_RingGetWrite  # link: undefined reference to `func_00166D40'

@@ -3966,3 +3966,116 @@ void func_0054A0C0(void) {
 #endif
     func_001B9410();
 }
+
+void func_0054D800(TitleWork *w);
+void func_001D0300(s32 id, s32 n);
+void flCompact(void);
+void func_001AD420(s32 n);
+void func_001ADD90(s32 n);
+void func_00349D00(void);
+void func_0034A480(s32 a);
+s32 func_001AA5C0(const char *name);
+void ADXT_EntryAfs(void *adxt, s32 patid, s32 fid);
+void func_001ADD00(s32 n);
+void func_001AD190(s32 n);
+extern s32 D_0023BE38;          /* the demo's music: 0 none, 1 started here, 2 ... */
+extern void *D_0029B0B8[3];     /* ADXT handles */
+extern char D_00560A58[];       /* "E3-Bio_Mix.adx" */
+extern char D_00560A70[];       /* "demo/s414000a.adx" */
+
+void func_005423B0(TitleWork *w) {
+    w->unk70 = 1;
+}
+
+void func_00542550(TitleWork *w) {
+    func_0054D800(w);
+}
+
+void func_00542460(void) {
+    func_001D0300(0x2600, 0x44);
+    flCompact();
+}
+
+/* Stops the demo's music (by how it was started) and the movie. */
+void func_00549640(void) {
+    if (D_0023BE38 == 2) {
+        func_001AD420(1);
+    } else if (D_0023BE38 != 0) {
+        D_0023BE38 = 0;
+        func_001ADD90(1);
+    }
+    func_00349E20();
+}
+
+/* Moves a list's cursor by `step` for the pad bits 1 (back) and 2 (on), staying within 0..n-1; plays sound 2
+   when it moved. The new cursor. */
+s32 func_0054A610(u16 pad, s32 cur, s32 n, s32 step) {
+    s32 old = cur;
+
+    if ((pad & 1) && cur - step >= 0) {
+        cur -= step;
+    }
+    if ((pad & 2) && cur + step < n) {
+        cur += step;
+    }
+    if (cur != old) {
+        func_001B6EF0(2);
+    }
+    return cur;
+}
+
+/* The same for the pad bits 4 and 8, wrapping around at the ends. */
+s32 func_0054A680(u16 pad, s32 cur, s32 n, s32 step) {
+    s32 old = cur;
+
+    if (pad & 4) {
+        cur -= step;
+        if (cur < 0) {
+            cur += n;
+        }
+    }
+    if (pad & 8) {
+        cur += step;
+        if (cur >= n) {
+            cur -= n;
+        }
+    }
+    if (cur != old) {
+        func_001B6EF0(2);
+    }
+    return cur;
+}
+
+/* Starts the music file "E3-Bio_Mix.adx" on the second ADX player; -1 when the file isn't there. */
+s32 func_00549130(void) {
+    s32 id;
+
+    D_00306590.unk3C = 1;
+    func_00349D00();
+    id = func_001AA5C0(D_00560A58);
+    if (id == -1) {
+        return -1;
+    }
+    ADXT_EntryAfs(D_0029B0B8[1], 3, id);
+    func_001ADD00(1);
+    func_001AD190(1);
+    D_0023BE38 = 1;
+    return 0;
+}
+
+/* The same for "demo/s414000a.adx", after func_0034A480(1). */
+s32 func_005491A0(void) {
+    s32 id;
+
+    D_00306590.unk3C = 1;
+    func_0034A480(1);
+    id = func_001AA5C0(D_00560A70);
+    if (id == -1) {
+        return -1;
+    }
+    ADXT_EntryAfs(D_0029B0B8[1], 3, id);
+    func_001ADD00(1);
+    func_001AD190(1);
+    D_0023BE38 = 1;
+    return 0;
+}

@@ -65,3 +65,32 @@ void func_001BB420(void) {
     D_00239FE0 = sceDevctl(D_00232180, 0x4807, NULL, 0, NULL, 0);
     func_001BB6F0();
 }
+
+void func_001BB610(void *arg);
+void D_001BB6E0(void *sema);     /* the power-off callback (signals the semaphore), inside func_001BB610's code */
+extern u8 D_003069D0[0x2000];    /* the thread's stack */
+extern s32 D_00239FE4;          /* its semaphore */
+extern s32 D_00239FE8;          /* the thread */
+extern s32 _gp;
+void *sceCdPOffCallback(void (*func)(void *), void *data);
+
+/* Starts the thread that waits for the console's power-off (func_001BB610, woken through the semaphore by the
+   CD/DVD library's power-off callback). */
+void func_001BB570(void) {
+    struct SemaParam sp;
+    struct ThreadParam tp;
+
+    sp.maxCount = 1;
+    sp.initCount = 0;
+    sp.option = 0;
+    D_00239FE4 = CreateSema(&sp);
+    ChangeThreadPriority(GetThreadId(), 2);
+    tp.stackSize = 0x2000;
+    tp.gpReg = &_gp;
+    tp.entry = func_001BB610;
+    tp.stack = D_003069D0;
+    tp.initPriority = 1;
+    D_00239FE8 = CreateThread(&tp);
+    StartThread(D_00239FE8, (void *)D_00239FE4);
+    sceCdPOffCallback(D_001BB6E0, (void *)D_00239FE4);
+}

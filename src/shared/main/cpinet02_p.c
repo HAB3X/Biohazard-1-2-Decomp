@@ -65,4 +65,15 @@ s16 CpInetDnsGetTicket(void) {
     }
     return r;
 }
-s16 CpInetDnsReleaseTicket(void);
+// src: MH1 (mh1-xbox cpinet02.c)
+s16 CpInetDnsReleaseTicket(void) {
+    s16 r = Ave_DnsReleaseTicket();
+
+    switch (r) {
+    case -33:
+    case -1:
+        r = -1;
+        break;
+    }
+    return r;
+}

@@ -245,7 +245,10 @@ void CngReceiveBuffAdjust(CNGMSG *m) {
     m->wr = n;
 }
 
-s8 CngNetAQIsHost(CNGAQ *q);
+// src: MH1 (mh1-xbox cng08.c)
+s8 CngNetAQIsHost(CNGAQ *q) {
+    return CngIsHost(&q->p2p);
+}
 
 
 // src: MH1 0x0022F0B0

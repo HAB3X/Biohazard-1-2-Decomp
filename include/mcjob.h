@@ -52,7 +52,8 @@ s32 sceMc2CreateSocket(sceMc2SocketParam *param, void *buffer);
 typedef struct {
     s32 step;           /* 0x00 */
     s32 sub;            /* 0x04 */
-    u8 unk8[8];
+    s32 unk8;           /* 0x08 */
+    u8 unkC[4];
     s32 ports;          /* 0x10: memory card ports in use */
     s32 port;           /* 0x14 */
     s32 mcCmd;          /* 0x18: from sceMc2CheckAsync */
