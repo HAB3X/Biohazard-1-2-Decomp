@@ -25,3 +25,32 @@ void M2VHDEC_InitHn(M2vObj *hn)  {
     h->rsv2 = 0;
     h->field_parity = 0;
 }
+
+/* Entry n (12 bytes each from +0xEC). */
+void func_00150808(void *hn, int n, int a, int b, int c) {
+    int *e = (int *)((char *)hn + n * 12 + 0xEC);
+
+    e[0] = a;
+    e[1] = b;
+    e[2] = c;
+}
+
+void func_00150830(void *hn, int a, int b) {
+    int *e = (int *)((char *)hn + 0x11C);
+
+    e[0] = a;
+    e[1] = b;
+    e[2] = 0;
+}
+
+/* Reads the two words at +0x11C and +0x124 where asked. */
+void func_00150848(char *hn, int *a, int *b) {
+    int *e = (int *)(hn + 0x11C);
+
+    if (a != 0) {
+        *a = e[0];
+    }
+    if (b != 0) {
+        *b = e[2];
+    }
+}

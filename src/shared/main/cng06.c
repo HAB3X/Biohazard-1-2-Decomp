@@ -37,6 +37,16 @@ void CngNetAQSessionExit_online(CNGAQ *q) {
 }
 
 // src: MH1 (mh1-xbox cng07.c)
+int CngNetAQSessionWait(CNGAQ *q) {
+    /* match: the same goto as CngNetAQPoll below; a plain if/return folds into xori/sltiu */
+    if (CngSessionStatGet(&q->p2p) != 3) {
+        goto stopped;
+    }
+    return 1;
+stopped:
+    return 0;
+}
+
 int CngNetAQSessionCheck(CNGAQ *q) {
     return CngNetAQSessionWait(q);
 }

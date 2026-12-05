@@ -1,7 +1,12 @@
 /* Text tables: the title menus, the save files' descriptions, item names from the event list. */
 #include "common.h"
 
+extern u8 *D_00306654[];
+extern char D_00308E30[];
+
 extern char *D_00217870[];          /* menu labels */
+extern char *D_002177F0[];
+extern char *D_00217830[];
 extern char **D_00217900[];         /* description lines of each save file */
 extern char *D_0023A078[2];
 extern u8 *D_00306650[];            /* (Options) the event list (evelist.dat) */
@@ -61,6 +66,10 @@ char *func_001C0140(s32 n) {
 }
 #endif
 
+char *func_001C0160(s32 n) {
+    return D_00217830[n];
+}
+
 char **func_001C0260(s32 file) {
     return D_00217900[file];
 }
@@ -80,6 +89,15 @@ char *func_001C02A0(s32 file, s32 item) {
     p += item * 0x40;
     func_001BFFB0(p, D_00308F30);
     return D_00308F30;
+}
+
+/* Save description n's name (D_00306654 + n * 0x108 + 4), converted into D_00308E30. */
+char *func_001C02F0(s32 n) {
+    if (D_00306654[0] == 0) {
+        return NULL;
+    }
+    func_001BFFB0(D_00306654[0] + n * 0x108 + 4, D_00308E30);
+    return D_00308E30;
 }
 
 char *func_001C0180(s32 n) {
@@ -129,3 +147,7 @@ char *func_001C01C0(s32 n) {
     return D_00217850[n];
 }
 #endif
+
+char *func_001C0120(s32 n) {
+    return D_002177F0[n];
+}

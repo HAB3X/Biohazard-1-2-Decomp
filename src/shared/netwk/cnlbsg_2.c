@@ -5,6 +5,7 @@
    a declaration here. */
 #define __cnet_SendReq_MatchRejection func_00560580
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 #pragma readonly_strings on
 
 typedef struct { s16 a, b, c; } CPLACE3;
@@ -129,7 +130,7 @@ void __cnet_SendReq_MatchMcsIpAddr(void);
 /* Outbreak's value: 0xA8 (source: MH2V(GV(0xAD, 0xCB), 0xE9)) */
 // src: MH1 0x005ACB00
 int __cnet_SendReq_MatchRejection(void) {
-    int cmd = SetSendCommand(&send_work, 0xA8) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0xA8, 0xAC)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;

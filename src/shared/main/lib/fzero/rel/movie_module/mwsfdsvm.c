@@ -17,3 +17,10 @@ int MWSFSVM_LockVar(void) {
 void MWSFSVM_UnlockVar(int state) {
     fn_800597F4();
 }
+
+void SVM_LockSync(void);
+
+int MWSFSVM_LockSync(void) {
+    SVM_LockSync();
+    return 1;
+}

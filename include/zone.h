@@ -36,7 +36,7 @@ typedef struct Zone {
     s16 unk6A;          /* 0x6A: (kind 5) */
     s32 unk6C;          /* 0x6C: (kind 5: an s16) */
     u8 unk70;
-    u8 unk71;           /* 0x71: (kinds 0, 2) set by script op func_0065E880 */
+    u8 unk71;           /* 0x71: (kinds 0, 2) set by script op Scr_SetActorState */
     u8 unk72;           /* 0x72 */
     u8 unk73;
     s32 unk74;          /* 0x74: (kind 5) */

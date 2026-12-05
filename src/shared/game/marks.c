@@ -1,8 +1,10 @@
+/* GAME.BIN: a table of 64 marks, each a (type, id) pair (e.g. type 2: an enemy slot). */
+
 #include "common.h"
 #include "game.h"
 #include "object.h"
-
-/* GAME.BIN: a table of 64 marks, each a (type, id) pair (e.g. type 2: an enemy slot). */
+#include "options.h"
+#include "gamedecl.h"
 
 typedef struct {
     u8 used;            /* 0x00 */
@@ -21,7 +23,244 @@ typedef struct {
     u8 unk18[4];
 } Mark;                 /* 0x1C */
 
+typedef struct {
+    u8 type;
+    u8 len;
+    s8 idx;
+    u8 unk3;
+    u8 data[0x6C];
+} NetMsg;
+
+typedef struct {
+    u8 type;
+    u8 len;
+    s8 idx;
+    u8 unk3;
+    s8 i;
+    s8 take;
+    s16 count;
+    u8 pad[0x28];
+} LockMsg;
+
+typedef struct {
+    u8 unk0[0x210];
+    u8 owner[0x10];         /* 0x210 */
+    s16 timer[0x10];        /* 0x220 */
+    s16 unk240[0x10];       /* 0x240 */
+    u8 unk260[0x3A4 - 0x260];
+    u16 rooms[0x40][6];     /* 0x3A4: per room, [0] its switches done (D_0048AFB4) */
+} SceneData210;
+
+typedef struct {
+    u8 type;
+    u8 len;
+    s8 idx;
+    u8 unk3;
+    s8 a;
+    s8 b;
+    s8 c;
+    u8 pad;
+    s16 d;
+    u8 data[0x24];
+} OwnerMsg;
+
+typedef struct {
+    u8 unk0[0x1214];
+    u8 unk1214[4];
+    u8 unk1218[4];
+    u16 unk121C[4];
+} SceneData1214;
+
+typedef struct {
+    s32 n;              /* 0x00: queued */
+    s32 changes;        /* 0x04 */
+    u8 msg[0x40][5];    /* 0x08 */
+} MarkQueue;
+
+typedef struct {
+    u8 type;
+    u8 len;
+    u8 unk2[2];
+    s16 id;
+    s8 on;
+    u8 unk7[0x29];
+} FlagMsg;
+
+/* Each frame: the room's switches being worked (their progress at D_00470090 + 0x4700) move
+   on (func_00540A30), and the switches their zones stand for; online, the changes go out in
+   one message (up to 10). */
+
+typedef struct {
+    u8 room;
+    u8 bit;
+    s16 value;
+} SwitchMove;
+
+typedef struct {
+    u8 type;            /* 0x0 */
+    u8 len;             /* 0x1 */
+    u8 unk2[2];
+    u8 n;               /* 0x4 */
+    u8 unk5[3];
+    SwitchMove e[10];   /* 0x8 */
+} SwitchMsg;
+
+typedef struct {
+    u8 unk0[0x30];
+    u8 kind;            /* 0x30 */
+    u8 unk31[0x44 - 0x31];
+    s32 room;           /* 0x44 */
+    s32 bit;            /* 0x48 */
+} SwitchZoneRef;
+
+typedef struct {
+    u8 unk0[0x4700];
+    s16 sw[0x18];           /* 0x4700: per switch, how far it is worked */
+} RoomSwitches;
+
+/* Which net player (+ 1, 0xFF: none) has the room a mark's thing is in: a player's (type 0),
+   a D_003614F0 record's (1) or an enemy set entry's (2). */
+typedef struct {
+    u8 unk0;
+    u8 room;            /* 0x01 */
+    u8 unk2[0x78 - 2];
+} Rec3614F0;
+
+typedef struct {
+    u8 unk0[0x22];
+    u8 room;            /* 0x22 */
+    u8 unk23[0x60 - 0x23];
+} EnemySetRoom;
+
+typedef struct {
+    u8 unk0;
+    u8 room;            /* 0x01 */
+    u8 unk2[2];
+    u16 model;          /* 0x04: the NPC's model + 1 */
+    u8 unk6[2];
+    Vec3 pos;           /* 0x08 */
+    u16 unk14;          /* 0x14: heading */
+    u16 unk16;          /* 0x16: health */
+    u8 unk18[0x1E - 0x18];
+    u8 unk1E;           /* 0x1E */
+    u8 unk1F;
+    u8 unk20;           /* 0x20 */
+    u8 unk21;           /* 0x21 */
+    u8 unk22[2];
+    s8 unk24;           /* 0x24 */
+    s8 unk25;           /* 0x25 */
+    u8 unk26[2];
+    s32 unk28;          /* 0x28 */
+    u8 unk2C[4];
+    s32 unk30;          /* 0x30 */
+    u8 unk34[0x78 - 0x34];
+} ThingRec;             /* 0x78 */
+
+/* An NPC's message: its header, then what each kind carries. */
+typedef struct {
+    u16 model;          /* 0x04 */
+    u8 b6;              /* 0x06 */
+    u8 b7;              /* 0x07 */
+    union {
+        struct {
+            s32 state;
+            s32 w;
+            u16 hp;
+        } k0;
+        struct {
+            s32 state;
+            f32 pos[3];
+            s32 w;
+            u16 dir;
+        } k1;
+        struct {
+            s32 state;
+            f32 pos[3];
+            u16 dir;
+            u16 hp;
+            s32 w;
+            s32 b;
+        } k6;
+        struct {
+            f32 pos[3];
+            u16 dir;
+        } k7;
+    } u;
+    u8 unk2C[4];
+} NpcBody;
+
+typedef struct {
+    u8 kind;            /* 0x00 */
+    u8 size;            /* 0x01 */
+    u8 from;            /* 0x02: the sender's player number */
+    u8 unk3;
+    NpcBody b;          /* 0x04 */
+} NpcMsg;               /* 0x30 */
+
+typedef struct {
+    u8 unk0[0x820];
+    s16 n;              /* 0x820 */
+    s16 unk822;
+    s16 ids[1];         /* 0x824 */
+} MarkIdList;
+
 extern Mark D_0070F9F8[0x40];
+extern u8 D_0048AE20[0x10];         /* holder, 0xFF none */
+extern s16 D_0048AE30[8];
+extern s16 D_0048AE70[8];
+extern SceneData210 D_0048AC10;
+extern u32 D_0023BE14;              /* players */
+extern DrawObjFull D_00476DD0[8];
+extern u8 D_0048BFF8[];        /* our effects as last seen */
+extern u8 D_0048BFFC[];
+extern DrawObjFull D_00476DD0[];
+
+/* Event flag changes, online told to the others; who changed each flag last (0xFF: kept). */
+
+extern RoomSwitches D_00470090;
+extern Rec3614F0 D_003614F0[];
+extern EnemySetRoom D_0071A030[];
+extern ThingRec D_3614F0[];
+extern Vec3 D_006D59C0[];
+extern Npc *D_0023BE04;
+
+s32 func_001AF510(void);
+void func_001AF000(s32 to, NetMsg *m, s32 kind, s32 a3);
+s32 func_001AF110(s32 i);
+void func_0064BFC0(s32 id, u8 on, s32 player);
+void func_0064EB50(void);
+s32 func_00634640(DrawObjFull *o, s32 a);
+void func_0064E9F0(void);
+void func_0064C620(DrawObjFull *p, s32 what);
+void memcpy(void *dst, const void *src, s32 n);
+u8 func_0064F7A0(Mark *m);
+void func_0055D150(Mark *m, u8 state);
+void func_0055D330(Mark *m);
+SwitchZoneRef *func_00551820(u8 id);
+s32 func_001AF440(u16 room);
+
+/* A mark's thing gets ... by its type (0 a player: single's func_00825DA0, 1 a D_003614F0
+   record, 2 an enemy). */
+void func_0055D3A0(Mark *m);
+
+void func_0055D510(Mark *m);
+void func_00825DA0(Mark *m);
+s8 func_005CCE40(s8 room, s8 a, u8 *out);
+void func_00576B30(EnemySetRoom *e, u8 a, u8 b);
+s32 func_005A1410(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_006A1E40(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_00543300(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_005433B0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_0069C9C0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_0058A9E0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_0055D5F0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+void func_006530F0(ThingRec *t, u8 a, u8 b);
+void func_00653090(ThingRec *t);
+s32 func_1AF0A0(void);
+void func_0064FCB0(s32 unused, u8 *msg);
+void func_1AF000(s32 type, void *msg, s32 a, s32 b);
+void func_0058DBD0(Npc *n, Vec3 *to, s32 a);
+void func_006ACE70(u16 a, u8 b, u8 c);
 
 static s32 func_0064F620(u8 type, s16 id) {
     s32 i;
@@ -34,8 +273,6 @@ static s32 func_0064F620(u8 type, s16 id) {
     }
     return 0;
 }
-
-extern u8 D_0048BF7D[];         /* our player number */
 
 /* Whether (type, id) is marked by us (unk3: the player + 1). */
 s32 func_0064FD50(s32 type, s32 id) {
@@ -74,33 +311,6 @@ void func_0064F690(u8 type, s16 id) {
 
 /* Who holds each of 8 shared things (online: told to the others). */
 
-typedef struct {
-    u8 type;
-    u8 len;
-    s8 idx;
-    u8 unk3;
-    u8 data[0x6C];
-} NetMsg;
-
-extern u8 D_0048AE20[0x10];         /* holder, 0xFF none */
-extern s16 D_0048AE30[8];
-extern s16 D_0048AE70[8];
-s32 func_001AF510(void);
-s32 is_idle(void);
-void func_001AF000(s32 to, NetMsg *m, s32 kind, s32 a3);
-
-typedef struct {
-    u8 type;
-    u8 len;
-    s8 idx;
-    u8 unk3;
-    s8 i;
-    s8 take;
-    s16 count;
-    u8 pad[0x28];
-} LockMsg;
-
-void func_0064E600(s32 i, s32 take, s16 value);
 void func_0064E600(s32 i, s32 take, s16 value) {
     LockMsg m;
 
@@ -135,17 +345,6 @@ void func_0064E600(s32 i, s32 take, s16 value) {
     D_0048AE20[i] = 0xFF;
 }
 
-typedef struct {
-    u8 unk0[0x210];
-    u8 owner[0x10];         /* 0x210 */
-    s16 timer[0x10];        /* 0x220 */
-    s16 unk240[0x10];       /* 0x240 */
-    u8 unk260[0x3A4 - 0x260];
-    u16 rooms[0x40][6];     /* 0x3A4: per room, [0] its switches done (D_0048AFB4) */
-} SceneData210;
-
-extern SceneData210 D_0048AC10;
-
 void func_0064EE00(void) {
     s32 i;
 
@@ -159,20 +358,6 @@ void func_0064EE00(void) {
     }
 }
 
-typedef struct {
-    u8 type;
-    u8 len;
-    s8 idx;
-    u8 unk3;
-    s8 a;
-    s8 b;
-    s8 c;
-    u8 pad;
-    s16 d;
-    u8 data[0x24];
-} OwnerMsg;
-
-void func_0064E940(u8 a, u8 b, u8 c, s16 d);
 /* Online: tells the others about a thing's holder. */
 void func_0064E940(u8 a, u8 b, u8 c, s16 d) {
     OwnerMsg m;
@@ -190,21 +375,11 @@ void func_0064E940(u8 a, u8 b, u8 c, s16 d) {
     func_001AF000(7, (NetMsg *)&m, 0, 4);
 }
 
-typedef struct {
-    u8 unk0[0x1214];
-    u8 unk1214[4];
-    u8 unk1218[4];
-    u16 unk121C[4];
-} SceneData1214;
-
-extern u32 D_0023BE14;              /* players */
-s32 func_001AF110(s32 i);
-void func_0064BFC0(s32 id, u8 on, s32 player);
-
-void func_0064EB50(void);
 /* Online: drops what players who left were holding. */
 #pragma push
+
 #pragma optimization_level 4
+
 void func_0064EB50(void) {
     s32 i;
     s32 j;
@@ -228,16 +403,14 @@ void func_0064EB50(void) {
         }
     }
 }
+
 #pragma pop
 
-s32 func_001AF0A0(void);
-s32 func_00634640(DrawObjFull *o, s32 a);
-extern DrawObjFull D_00476DD0[8];
-
-void func_0064E9F0(void);
 /* Things whose holder is gone (dead offline, out of the session online) are let go. */
 #pragma push
+
 #pragma optimization_level 4
+
 void func_0064E9F0(void) {
     s32 i;
 
@@ -266,16 +439,10 @@ void func_0064E9F0(void) {
         }
     }
 }
+
 #pragma pop
 
-extern u8 D_0048BFF8[];        /* our effects as last seen */
-extern u8 D_0048BFFC[];
-extern DrawObjFull D_00476DD0[];
-void func_0064C620(DrawObjFull *p, s32 what);
-void memcpy(void *dst, const void *src, s32 n);
-
 /* Once a frame: tells (func_0064C620) when our character's effects change. */
-void func_0064FE20(void);
 void func_0064FE20(void) {
     DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
     u8 *a;
@@ -308,11 +475,7 @@ void func_0064FE20(void) {
     FIELD(&D_0048BF60, u8, 0xA0) = 0;
 }
 
-s32 func_001AF0A0(void);
-void func_0064FDD0(u8 player);
-
 /* (Online) tells the others we are leaving the game. */
-void func_00650050(void);
 void func_00650050(void) {
     struct {
         u8 type;
@@ -330,14 +493,8 @@ void func_00650050(void) {
     }
 }
 
-extern u8 D_0070F8B0[0x848];   /* {queued, changes, the message (to 0x148)}, then the marks */
-u8 func_0064F7A0(Mark *m);
-void func_0055D150(Mark *m, u8 state);
-void func_0055D330(Mark *m);
-
 /* Once a frame: sends the marks' changes (and the queued 5-byte messages) to the others. */
-void func_0064F8C0(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; 148 instructions differ (original: 129) */
 void func_0064F8C0(void) {
     u8 msg[4];
     u8 body[0x10];
@@ -421,12 +578,6 @@ static s32 func_0064FAF0(Mark *m, s32 type, s32 id, s32 player) {
     return -1;
 }
 
-typedef struct {
-    s32 n;              /* 0x00: queued */
-    s32 changes;        /* 0x04 */
-    u8 msg[0x40][5];    /* 0x08 */
-} MarkQueue;
-
 /* Queues a 5-byte message about that mark: its index and b[0..3]. */
 void func_0064FB70(s32 type, s32 id, u8 *b, s32 player) {
     MarkQueue *q = (MarkQueue *)D_0070F8B0;
@@ -443,18 +594,6 @@ void func_0064FB70(s32 type, s32 id, u8 *b, s32 player) {
         q->n++;
     }
 }
-
-/* Event flag changes, online told to the others; who changed each flag last (0xFF: kept). */
-extern u8 D_0048BBE0[];
-
-typedef struct {
-    u8 type;
-    u8 len;
-    u8 unk2[2];
-    s16 id;
-    s8 on;
-    u8 unk7[0x29];
-} FlagMsg;
 
 void func_0064BFC0(s32 id, u8 on, s32 player) {
     FlagMsg m;
@@ -540,42 +679,6 @@ s32 func_0064FF60(DrawObjFull *o) {
     return found;
 }
 
-/* Each frame: the room's switches being worked (their progress at D_00470090 + 0x4700) move
-   on (func_00540A30), and the switches their zones stand for; online, the changes go out in
-   one message (up to 10). */
-#include "options.h"
-typedef struct {
-    u8 room;
-    u8 bit;
-    s16 value;
-} SwitchMove;
-
-typedef struct {
-    u8 type;            /* 0x0 */
-    u8 len;             /* 0x1 */
-    u8 unk2[2];
-    u8 n;               /* 0x4 */
-    u8 unk5[3];
-    SwitchMove e[10];   /* 0x8 */
-} SwitchMsg;
-
-typedef struct {
-    u8 unk0[0x30];
-    u8 kind;            /* 0x30 */
-    u8 unk31[0x44 - 0x31];
-    s32 room;           /* 0x44 */
-    s32 bit;            /* 0x48 */
-} SwitchZoneRef;
-
-typedef struct {
-    u8 unk0[0x4700];
-    s16 sw[0x18];           /* 0x4700: per switch, how far it is worked */
-} RoomSwitches;
-extern RoomSwitches D_00470090;
-void func_00540A30(u8 room, u8 bit, s32 value);
-void func_005406B0(s32 row, s32 bit, s32 col);
-SwitchZoneRef *func_00551820(u8 id);
-
 void func_0064EF20(void) {
     s32 i;
     u32 b;
@@ -602,7 +705,7 @@ void func_0064EF20(void) {
                     break;
                 }
             } else {
-                func_005406B0(D_00306590.unk1C, i, 2);
+                FlagWord_SetTold(D_00306590.unk1C, i, 2);
             }
         }
         if (i < 0x10 && (z = func_00551820(i)) != NULL && z->kind == 0 &&
@@ -617,7 +720,7 @@ void func_0064EF20(void) {
                     break;
                 }
             } else {
-                func_005406B0(z->room, z->bit, 2);
+                FlagWord_SetTold(z->room, z->bit, 2);
             }
         }
     }
@@ -629,25 +732,6 @@ void func_0064EF20(void) {
         }
     }
 }
-
-/* Which net player (+ 1, 0xFF: none) has the room a mark's thing is in: a player's (type 0),
-   a D_003614F0 record's (1) or an enemy set entry's (2). */
-typedef struct {
-    u8 unk0;
-    u8 room;            /* 0x01 */
-    u8 unk2[0x78 - 2];
-} Rec3614F0;
-
-typedef struct {
-    u8 unk0[0x22];
-    u8 room;            /* 0x22 */
-    u8 unk23[0x60 - 0x23];
-} EnemySetRoom;
-
-extern Rec3614F0 D_003614F0[];
-extern EnemySetRoom D_0071A030[];
-extern DrawObjFull D_00476DD0[];
-s32 func_001AF440(u16 room);
 
 u8 func_0064F7A0(Mark *m) {
     Rec3614F0 *rec;
@@ -687,12 +771,6 @@ u8 func_0064F7A0(Mark *m) {
     }
 }
 
-/* A mark's thing gets ... by its type (0 a player: single's func_00825DA0, 1 a D_003614F0
-   record, 2 an enemy). */
-void func_0055D3A0(Mark *m);
-void func_0055D510(Mark *m);
-void func_00825DA0(Mark *m);
-
 void func_0055D330(Mark *m) {
     switch (m->type) {
     case 1:
@@ -707,47 +785,10 @@ void func_0055D330(Mark *m) {
     }
 }
 
-s8 func_005CCE40(s8 room, s8 a, u8 *out);
-void func_00576B30(EnemySetRoom *e, u8 a, u8 b);
-
 /* A u8 read into a local: the call loads it before m->unk8 (as the original does). */
-static inline u32 U8Val(u8 v) { return v; }
-s32 func_005A1410(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_006A1E40(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_00543300(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_005433B0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_0069C9C0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_0058A9E0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_0055D5F0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-
-typedef struct {
-    u8 unk0;
-    u8 room;            /* 0x01 */
-    u8 unk2[2];
-    u16 model;          /* 0x04: the NPC's model + 1 */
-    u8 unk6[2];
-    Vec3 pos;           /* 0x08 */
-    u16 unk14;          /* 0x14: heading */
-    u16 unk16;          /* 0x16: health */
-    u8 unk18[0x1E - 0x18];
-    u8 unk1E;           /* 0x1E */
-    u8 unk1F;
-    u8 unk20;           /* 0x20 */
-    u8 unk21;           /* 0x21 */
-    u8 unk22[2];
-    s8 unk24;           /* 0x24 */
-    s8 unk25;           /* 0x25 */
-    u8 unk26[2];
-    s32 unk28;          /* 0x28 */
-    u8 unk2C[4];
-    s32 unk30;          /* 0x30 */
-    u8 unk34[0x78 - 0x34];
-} ThingRec;             /* 0x78 */
-
-extern ThingRec D_3614F0[];
-extern Vec3 D_006D59C0[];
-void func_006530F0(ThingRec *t, u8 a, u8 b);
-void func_00653090(ThingRec *t);
+static inline u32 U8Val(u8 v) {
+    return v;
+}
 
 /* A thing mark's step: 1 places it after its wait, 2 moves it round 7 spots every 150 frames. */
 void func_0055D3A0(Mark *m) {
@@ -816,8 +857,6 @@ void func_0055D510(Mark *m) {
     }
 }
 
-s32 func_1AF0A0(void);
-
 /* One mark's state from a message: kind 0 the four state bytes, kind 1 (unless func_1AF0A0) unk3. */
 void func_0064FC00(u8 id, u8 *data, u8 a, u8 kind) {
     s32 r = func_1AF0A0();
@@ -834,7 +873,6 @@ void func_0064FC00(u8 id, u8 *data, u8 a, u8 kind) {
 }
 
 /* A mark-state message: kind 0 carries one mark, otherwise pairs of (id, byte) fill the rest. */
-void func_0064FCB0(s32 unused, u8 *msg);
 #ifdef NON_MATCHING   /* p = msg + 4 computed from s3, not a1 */
 void func_0064FCB0(s32 unused, u8 *msg) {
     u8 *p = msg + 4;
@@ -852,30 +890,6 @@ void func_0064FCB0(s32 unused, u8 *msg) {
     }
 }
 #endif
-
-/* An NPC's message: its header, then what each kind carries. */
-typedef struct {
-    u16 model;          /* 0x04 */
-    u8 b6;              /* 0x06 */
-    u8 b7;              /* 0x07 */
-    union {
-        struct { s32 state; s32 w; u16 hp; } k0;
-        struct { s32 state; f32 pos[3]; s32 w; u16 dir; } k1;
-        struct { s32 state; f32 pos[3]; u16 dir; u16 hp; s32 w; s32 b; } k6;
-        struct { f32 pos[3]; u16 dir; } k7;
-    } u;
-    u8 unk2C[4];
-} NpcBody;
-
-typedef struct {
-    u8 kind;            /* 0x00 */
-    u8 size;            /* 0x01 */
-    u8 from;            /* 0x02: the sender's player number */
-    u8 unk3;
-    NpcBody b;          /* 0x04 */
-} NpcMsg;               /* 0x30 */
-
-void func_1AF000(s32 type, void *msg, s32 a, s32 b);
 
 /* Sends an NPC's state (kinds 0-7) to the other players, keeping its D_3614F0 record up to date. */
 void func_00652B50(Npc *o, u8 kind) {
@@ -1039,9 +1053,6 @@ void func_00652B50(Npc *o, u8 kind) {
         }
     }
 }
-
-extern Npc *D_0023BE04;
-void func_0058DBD0(Npc *n, Vec3 *to, s32 a);
 
 /* Receives an NPC's state message (func_00652B50's kinds) into its D_3614F0 record and the NPC. */
 void func_006531C0(NpcMsg *msg) {
@@ -1331,13 +1342,6 @@ s32 func_0055D5F0(EnemySetRoom *e, Mark *m, u8 a, s32 b) {
     return r;
 }
 
-typedef struct {
-    u8 unk0[0x820];
-    s16 n;              /* 0x820 */
-    s16 unk822;
-    s16 ids[1];         /* 0x824 */
-} MarkIdList;
-
 /* Where id is in the frame scratch's list of s16s (count at 0x820, ids from 0x824); -1 when
    it is not there. */
 s16 func_00650890(s16 id) {
@@ -1352,8 +1356,6 @@ s16 func_00650890(s16 id) {
     }
     return -1;
 }
-
-void func_006ACE70(u16 a, u8 b, u8 c);
 
 /* For a message about our player (its byte 3): func_006ACE70 with its word at 4 and bytes 2
    and 6. */

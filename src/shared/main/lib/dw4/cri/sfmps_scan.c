@@ -243,3 +243,7 @@ int sfmps_IsPrepEnd(SfdPly *hn, int ch)  {
     if (SFBUF_GetWTot(hn, 0) >= prep) return 1;
     return 0;
 }
+
+void func_0016ADF0(void *hn) {
+    (*(int *)(*(char **)((char *)hn + 0x1AEC) + 0x14))++;
+}

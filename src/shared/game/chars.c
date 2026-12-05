@@ -1,14 +1,11 @@
+/* The characters' models: D_0070E4D0's slots say which kind (and detail) each slot has. */
+
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
 #include "model.h"
-
-void flCompact(void);
-void func_001D0300(s32 first, s32 n);
-void func_001D0440(s32 base);
-
-/* The characters' models: D_0070E4D0's slots say which kind (and detail) each slot has. */
+#include "gamedecl.h"
 
 typedef struct {
     u8 room;            /* 0x00: the room (and its two sub-numbers) loaded */
@@ -21,10 +18,69 @@ typedef struct {
     } slot[8];          /* 0x04 */
 } LoadedChars;
 
+typedef struct {
+    u8 *buf;
+    u8 pad[0x1468 - 4];
+} SlotBufView;
+
+/* A character's setup: model, parts, motions and the per-character tables; when the characters
+   are set up already only the start position (unless Options.unk18). */
+typedef struct {
+    u8 unk0[0x10];
+    u32 hidden;         /* 0x10: parts the NPC model doesn't draw */
+} NpcModelInfo;
+
+typedef struct {
+    u8 unk0[0xA];
+    s16 unkA;           /* 0x0A */
+    u8 unkC;
+    u8 unkD;            /* 0x0D */
+    u8 unkE[0x2E - 0xE];
+    u8 unk2E;           /* 0x2E */
+    u8 unk2F[0x10C - 0x2F];
+} SavedChar;
+
+typedef struct {
+    u8 b[8];
+} Bytes8;
+
 extern LoadedChars D_0070E4D0;
 extern Slot1468 D_0047F4D0[];
 extern u8 D_003BB520[][0x824];
 extern u8 D_004A8180[][0x1F44];
+extern SlotBufView D_0047FCD8[];    /* D_0047F4D0[].buf (0x808) */
+extern f32 D_00712280[];
+
+/* The room's geometry, when it isn't the one loaded. */
+extern u8 D_004700F0[];
+
+extern u8 D_0038E774[];
+extern NpcModelInfo D_006E2490[];
+extern s8 D_0023AE78[];
+extern u8 D_0023AE80[];
+extern s16 D_006E6ED0[];
+extern f32 D_006E6D10[];
+extern SavedChar D_002FC4D0[];
+extern u8 *D_006E7C30[];
+extern f32 **D_006E7C50[];
+extern s32 *D_006E7C70[];
+
+/* The condition from the health percentage (D_006E6EE0: the two thresholds) and the status. */
+extern f32 D_006E6EE0[];
+
+/* The character's unk199 (players: by character, partners 10; type 1: 30; type 2: per slot,
+   offline or online table). */
+extern u8 D_006FFFF0[];
+
+extern u8 D_00700040[];
+extern Bytes8 D_0023B280;          /* {8, 9, 5, 4, 7, 4, 3, 2}: t's initializer (.sdata) */
+
+/* Character slot's model, let go. */
+extern u8 D_0070E4D4[];         /* D_0070E4D0.slot */
+
+extern DrawObjFull *D_0023BDF4;     /* the things in use */
+
+void func_001D0440(s32 base);
 void func_001B0450(Slot1468 *m);
 void func_001B1320(u8 *held);
 void func_001B0C60(u8 *p);
@@ -33,10 +89,25 @@ void func_001D5030(DrawObjFull *obj, u8 kind, u8 costume);
 void func_001D35E0(DrawObjFull *obj, u8 kind, u8 costume);
 void func_001D4E00(u8 kind);
 void func_001A9A10(s32 slot, DrawObjFull *obj);
+void func_008220A0(DrawObjFull *obj);
+void func_001B08C0(void *m);
+void func_001D5110(u8 room, u8 a, u8 b);
+void func_001D3C30(u8 room, u8 a, u8 b);
+void func_001D3E40(u8 room, u8 a, u8 b);
+void func_001A97A0(u8 room, u8 a, u8 b);
+void func_001D56F0(u8 room, u8 a, u8 b);
+void func_006399A0(DrawObjFull *obj);
+void func_00341EB0(DrawObjFull *obj);
+void func_00637D30(DrawObjFull *obj, u16 npc);
+s16 Char_GetHeldWeaponKind(DrawObjFull *obj);
+s32 func_0062E0F0(DrawObjFull *obj);
+void func_005A5FC0(DrawObjFull *obj);
+u8 func_006BC9D0(DrawObjFull *obj);
+void func_005BB710(s32 slot, DrawObjFull *obj);
+void func_001B0730(void *model);
+void func_001B0FB0(void);
+void func_005BB110(s32 a, s32 b);
 
-void func_005BB4B0(s32 slot, DrawObjFull *obj, s32 tex);
-typedef struct { u8 *buf; u8 pad[0x1468 - 4]; } SlotBufView;
-extern SlotBufView D_0047FCD8[];    /* D_0047F4D0[].buf (0x808) */
 void func_005BB4B0(s32 slot, DrawObjFull *obj, s32 tex) {
     u8 **buf = &D_0047FCD8[slot].buf;
 
@@ -70,7 +141,6 @@ void func_005BB480(DrawObjFull *obj) {
     }
 }
 
-void func_005BB5A0(s32 slot, DrawObjFull *obj);
 /* Character slot's model, reloaded when it holds another kind (or detail). */
 void func_005BB5A0(s32 slot, DrawObjFull *obj) {
     LoadedChars *p;
@@ -119,10 +189,6 @@ void func_005BB5A0(s32 slot, DrawObjFull *obj) {
     flCompact();
 }
 
-extern f32 D_00712280[];
-s32 is_idle(void);
-void func_008220A0(DrawObjFull *obj);
-
 void func_00639100(DrawObjFull *obj) {
     if (obj->active != 0) {
         obj->unkD2C = -1;
@@ -137,17 +203,6 @@ void func_00639100(DrawObjFull *obj) {
     }
 }
 
-/* The room's geometry, when it isn't the one loaded. */
-extern u8 D_004700F0[];
-extern u8 D_0038E774[];
-void func_001B08C0(void *m);
-void func_001D5110(u8 room, u8 a, u8 b);
-void func_001D3C30(u8 room, u8 a, u8 b);
-void func_001D3E40(u8 room, u8 a, u8 b);
-void func_001A97A0(u8 room, u8 a, u8 b);
-void func_001D56F0(u8 room, u8 a, u8 b);
-
-void func_005BB2D0(u8 room, u8 a, u8 b);
 void func_005BB2D0(u8 room, u8 a, u8 b) {
     LoadedChars *p;
 
@@ -176,47 +231,7 @@ void func_005BB2D0(u8 room, u8 a, u8 b) {
     }
 }
 
-/* A character's setup: model, parts, motions and the per-character tables; when the characters
-   are set up already only the start position (unless Options.unk18). */
-typedef struct {
-    u8 unk0[0x10];
-    u32 hidden;         /* 0x10: parts the NPC model doesn't draw */
-} NpcModelInfo;
-
-typedef struct {
-    u8 unk0[0xA];
-    s16 unkA;           /* 0x0A */
-    u8 unkC;
-    u8 unkD;            /* 0x0D */
-    u8 unkE[0x2E - 0xE];
-    u8 unk2E;           /* 0x2E */
-    u8 unk2F[0x10C - 0x2F];
-} SavedChar;
-
-extern NpcModelInfo D_006E2490[];
-extern s8 D_0023AE78[];
-extern u8 D_0023AE80[];
-extern s16 D_006E6ED0[];
-extern f32 D_006E6CB0[][3];
-extern f32 D_006E6D10[];
-extern u8 D_002F88D0[];
-extern SavedChar D_002FC4D0[];
-extern u8 D_004BBA40[];
-extern u8 D_004B7BA0[];
-extern u8 D_004B9AF0[];
-extern u8 *D_006E7C30[];
-extern f32 **D_006E7C50[];
-extern s32 *D_006E7C70[];
-extern s32 D_0023AE88;
-void func_006399A0(DrawObjFull *obj);
-void func_00341EB0(DrawObjFull *obj);
-void func_00637D30(DrawObjFull *obj, u16 npc);
-s16 func_005C1240(DrawObjFull *obj);
-s32 func_0062E0F0(DrawObjFull *obj);
-void func_005A5FC0(DrawObjFull *obj);
-u8 func_006BC9D0(DrawObjFull *obj);
-
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 163 instructions differ (original: 318), File 2: 171 instructions differ (original: 340) */
 void func_00638C00(DrawObjFull *obj, u8 kind) {
     u8 slot = obj->kind;
     f32 *p;
@@ -266,7 +281,7 @@ void func_00638C00(DrawObjFull *obj, u8 kind) {
             obj->unk544 = D_002FC4D0[obj->kind].unkA;
             obj->unkB9B = D_002FC4D0[obj->kind].unkD;
             obj->unkC7C = D_002FC4D0[obj->kind].unk2E;
-            obj->unkCA8 = func_005C1240(obj);
+            obj->unkCA8 = Char_GetHeldWeaponKind(obj);
         }
         func_0062E0F0(obj);
         obj->unkB9C = obj->unkB9B;
@@ -321,9 +336,6 @@ void func_00638C00(DrawObjFull *obj, u8 kind) {
 }
 #endif
 
-/* The condition from the health percentage (D_006E6EE0: the two thresholds) and the status. */
-extern f32 D_006E6EE0[];
-
 s32 func_0062E0F0(DrawObjFull *obj) {
     u8 i;
     f32 r;
@@ -349,14 +361,6 @@ s32 func_0062E0F0(DrawObjFull *obj) {
     obj->unkB9B = 2;
     return 0;
 }
-
-/* The character's unk199 (players: by character, partners 10; type 1: 30; type 2: per slot,
-   offline or online table). */
-extern u8 D_006FFFF0[];
-extern u8 D_00700040[];
-
-typedef struct { u8 b[8]; } Bytes8;
-extern Bytes8 D_0023B280;          /* {8, 9, 5, 4, 7, 4, 3, 2}: t's initializer (.sdata) */
 
 u8 func_006BC9D0(DrawObjFull *obj) {
     Bytes8 t = D_0023B280;
@@ -384,11 +388,7 @@ u8 func_006BC9D0(DrawObjFull *obj) {
     return r;
 }
 
-/* Character slot's model, let go. */
-extern u8 D_0070E4D4[];         /* D_0070E4D0.slot */
-
-void func_005BB710(s32 slot, DrawObjFull *obj);
-#ifdef NON_MATCHING   /* the original keeps the base and slot*2 apart and adds them again after the call (36 vs 42) */
+#ifdef NON_MATCHING /* the original keeps the base and slot*2 apart and adds them again after the call (36 vs 42) */
 void func_005BB710(s32 slot, DrawObjFull *obj) {
     u8 *base = (u8 *)&D_0070E4D0;
     s32 o = slot * 2;
@@ -416,11 +416,6 @@ void func_005BB710(s32 slot, DrawObjFull *obj) {
 }
 #endif
 
-void func_001B0730(void *model);
-void func_00687E90(void);
-void func_001B0FB0(void);
-extern DrawObjFull *D_0023BDF4;     /* the things in use */
-
 /* With a 1 and b 1 or -1, func_001B0730 for every thing's model; then func_001B0FB0 between two
    func_00687E90. */
 void func_005BB1D0(s32 a, s32 b) {
@@ -437,8 +432,6 @@ void func_005BB1D0(s32 a, s32 b) {
     func_001B0FB0();
     func_00687E90();
 }
-
-void func_005BB110(s32 a, s32 b);
 
 /* func_005BB1D0 (1, -1), then func_005BB110 with 4 (a 0) or 1. */
 void func_005BB0C0(s32 a) {

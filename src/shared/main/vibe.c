@@ -121,6 +121,17 @@ void func_001B8E00(s32 port, s32 n) {
     }
 }
 
+void func_001B8E60(s32 port, s32 n) {
+    Vibration *v = &D_002F87D0;
+
+    if (D_002F87D0.enabled != 0 && n < 9) {
+        v->pattern = D_00217220[n];
+        v->step = 0;
+        v->timer = 1;
+        v->playing = 1;
+    }
+}
+
 void func_001B9060(s32 n) {
     func_001B8E00(0, n);
 }

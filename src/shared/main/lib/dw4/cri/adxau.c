@@ -271,3 +271,17 @@ void ADXB_ExecOneAuUlaw(AdxbObj *adxb)  {
         adxb->stat = 3;
     }
 }
+
+/* The 8-bit AU decoder at the asm's ADXB_ExecOneAu8 (the file's C name ADXB_ExecOneAu8 is another address). */
+void AdxbExecOneAu8Asm(AdxbObj *adxb) __asm__("ADXB_ExecOneAu8");
+
+/* Decodes one block of an AU file: +0x9A is 2 for mu-law, 1 for 8 bit, otherwise 16 bit. */
+void ADXB_ExecOneAu(AdxbObj *adxb) {
+    if (*(short *)((char *)adxb + 0x9A) == 2) {
+        ADXB_ExecOneAuUlaw(adxb);
+    } else if (*(short *)((char *)adxb + 0x9A) == 1) {
+        AdxbExecOneAu8Asm(adxb);
+    } else {
+        ADXB_ExecOneAu16(adxb);
+    }
+}

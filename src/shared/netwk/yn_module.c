@@ -87,3 +87,29 @@ s32 snap_socket_send_retry(char *path, s32 argLen, char *args, s32 *result, s32 
     }
     return ret;
 }
+
+void yn_netcnf_set_current();
+s32 sound_dma_transfer_wait();
+void yn_netcnf_get_list();
+s32 yn_netcnf_magicno_check_sub();
+
+/* Reads the settings list from the first of the three places that has one. */
+s32 roomlist_query_open(u8 *netcnf) {
+    *(s32 *)(netcnf + 0x19AE4) = *(s32 *)(netcnf + 0x19AE0);
+    yn_netcnf_set_current(netcnf, 1);
+    if (sound_dma_transfer_wait(netcnf) > 0) {
+        yn_netcnf_get_list(netcnf);
+        return yn_netcnf_magicno_check_sub(netcnf);
+    }
+    yn_netcnf_set_current(netcnf, 2);
+    if (sound_dma_transfer_wait(netcnf) > 0) {
+        yn_netcnf_get_list(netcnf);
+        return yn_netcnf_magicno_check_sub(netcnf);
+    }
+    yn_netcnf_set_current(netcnf, 0);
+    if (sound_dma_transfer_wait(netcnf) > 0) {
+        yn_netcnf_get_list(netcnf);
+        return yn_netcnf_magicno_check_sub(netcnf);
+    }
+    return 0;
+}

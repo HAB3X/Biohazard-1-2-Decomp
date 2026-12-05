@@ -1,27 +1,11 @@
-#include "common.h"
-#include "game.h"
-#include "object.h"
-
 /* Two-bone chains (arms) the character's model bends towards a target: a chain remembers the
    bones' rest orientations relative to the plane they lie in, their lengths and the up vector,
    and hooks its three bones' update callbacks (0x178/0x17C). */
 
-
-void flmatMakeScale(f32 x, f32 y, f32 z, f32 *m);
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-void flmatSetTrans(f32 x, f32 y, f32 z, f32 *m);
-void flmatCopy(f32 *dst, const f32 *src);
-void func_00190F50(f32 *m, const f32 *a, const f32 *b);
-void flmatInit(f32 *m);
-void flmatRotX33(f32 a, f32 *m);
-void Mtx_Mul(f32 *out, const f32 *a, const f32 *b);
-void func_00191030(f32 *m, const f32 *a, const f32 *b);
-void flmatInvert(f32 *out, const f32 *m);
-f32 func_00341860(f32 x);
-void func_005A5140(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py, f32 pz);
-void func_005A5250(void *root, f32 *m);
-void func_005A5370(IkChain *ik, u8 *bone, f32 *parent);
-void func_005A5380(IkChain *ik, u8 *bone, f32 *parent);
+#include "common.h"
+#include "game.h"
+#include "object.h"
+#include "gamedecl.h"
 
 /* The world matrix of a bone: scale, then the bone's position moved by the scale's translation. */
 #define BONE_MATRIX(out, b)                                                         \
@@ -32,9 +16,44 @@ void func_005A5380(IkChain *ik, u8 *bone, f32 *parent);
     flmatSetTrans(p[0], p[1], p[2], m);                                             \
     flmatCopy(out, m)
 
-/* (angle goes in f12 wherever it is listed; listed third, callers load it first, as the original does) */
+typedef struct {
+    u8 unk0[8];
+    f32 scale;          /* 0x08 */
+    u8 unkC[8];
+} IkNpcModel;           /* 0x14 */
+
+/* The character's two arm chains (obj + 0x560 and + 0x620), when its skeleton is loaded. */
+extern f32 D_00239E00;
+
+extern f32 D_00239E04;
+extern f32 D_006D7560[];        /* per character: its feet's height above the floor */
+extern f32 D_006D7580[];        /* (in danger) */
+extern f32 D_0023BE78;          /* the feet's height this frame */
+extern f32 D_0023BE74;
+extern s8 D_0048BF88[];
+extern IkNpcModel D_006E2490[];     /* per NPC model (from 1) */
+extern Vec3 D_006D7550;         /* (1, 1, 1) */
+
+void flmatMakeScale(f32 x, f32 y, f32 z, f32 *m);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+void flmatCopy(f32 *dst, const f32 *src);
+void func_00190F50(f32 *m, const f32 *a, const f32 *b);
+void flmatInit(f32 *m);
+void flmatRotX33(f32 a, f32 *m);
+void func_00191030(f32 *m, const f32 *a, const f32 *b);
+void func_005A5140(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py, f32 pz);
+void func_005A5250(void *root, f32 *m);
+void func_005A5370(IkChain *ik, u8 *bone, f32 *parent);
+void func_005A5380(IkChain *ik, u8 *bone, f32 *parent);
 void func_005A5740(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale, f32 x, f32 y, f32 z);
-#ifdef NON_MATCHING   /* first draft */
+void func_00346B30(DrawObjFull *o);
+void flmatGetTrans(f32 *out, const f32 *m);
+f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
+void func_005A5BA0(DrawObjFull *o);
+void flmatMul2(f32 *a, const f32 *b);
+
+/* (angle goes in f12 wherever it is listed; listed third, callers load it first, as the original does) */
+#ifdef NON_MATCHING /* first draft; 254 instructions differ (original: 279) */
 void func_005A5740(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale, f32 x, f32 y, f32 z) {
     f32 m[16];
     f32 r[16];
@@ -107,11 +126,6 @@ void func_005A5740(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32
 }
 #endif
 
-/* The character's two arm chains (obj + 0x560 and + 0x620), when its skeleton is loaded. */
-extern f32 D_00239E00;
-extern f32 D_00239E04;
-
-void func_005A5FC0(DrawObjFull *obj);
 void func_005A5FC0(DrawObjFull *obj) {
     u8 *bones;
 
@@ -120,33 +134,16 @@ void func_005A5FC0(DrawObjFull *obj) {
     }
     bones = (u8 *)obj->model + 0x820;
     if (*(s32 *)bones != 0 && bones != NULL) {
-        func_005A5740((IkChain *)((u8 *)obj + 0x560), 2, D_00239E00, *(u8 **)(bones + 0x1C), *(u8 **)(bones + 0x20), *(u8 **)(bones + 0x24), obj->unkB4, 1.0f, 0.0f, 0.0f);
-        func_005A5740((IkChain *)((u8 *)obj + 0x620), 2, D_00239E04, *(u8 **)(bones + 0x10), *(u8 **)(bones + 0x14), *(u8 **)(bones + 0x18), obj->unkB4, -1.0f, 0.0f, 0.0f);
+        func_005A5740((IkChain *)((u8 *)obj + 0x560), 2, D_00239E00, *(u8 **)(bones + 0x1C), *(u8 **)(bones + 0x20),
+                      *(u8 **)(bones + 0x24), obj->unkB4, 1.0f, 0.0f, 0.0f);
+        func_005A5740((IkChain *)((u8 *)obj + 0x620), 2, D_00239E04, *(u8 **)(bones + 0x10), *(u8 **)(bones + 0x14),
+                      *(u8 **)(bones + 0x18), obj->unkB4, -1.0f, 0.0f, 0.0f);
     }
 }
-
-void func_00346B30(DrawObjFull *o);
-void flmatGetTrans(f32 *out, const f32 *m);
-f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
-extern f32 D_006D7560[];        /* per character: its feet's height above the floor */
-extern f32 D_006D7580[];        /* (in danger) */
-extern f32 D_0023BE78;          /* the feet's height this frame */
-extern f32 D_0023BE74;
-extern s8 D_0048BF88[];
-
-typedef struct {
-    u8 unk0[8];
-    f32 scale;          /* 0x08 */
-    u8 unkC[8];
-} IkNpcModel;           /* 0x14 */
-
-extern IkNpcModel D_006E2490[];     /* per NPC model (from 1) */
-extern f32 D_006E6CB0[][3];         /* per character: its size */
 
 /* The feet on the floor: with any chain on, each leg's chain (0x560, 0x620) aims at its foot
    and lifts it to the floor under it (0xAA0, 0xAA4), then the skeleton is posed again when
    one moved. */
-void func_005A5BA0(DrawObjFull *o);
 #ifdef NON_MATCHING   /* close: the original keeps two branches for the same floor kind (0xFF) that ours folds */
 void func_005A5BA0(DrawObjFull *o) {
     f32 m110[16];
@@ -178,7 +175,8 @@ void func_005A5BA0(DrawObjFull *o) {
     case 0:
     case 1:
         D_0023BE78 = o->unkB9B == 3 ? D_006D7580[o->unkB98] : D_006D7560[o->unkB98];
-        D_0023BE78 += o->unkAA8 * (o->unkB4[1] / (o->unkBB4 ? D_006E2490[o->unkBB4 - 1].scale : D_006E6CB0[o->unkB98][0]));
+        D_0023BE78 +=
+            o->unkAA8 * (o->unkB4[1] / (o->unkBB4 ? D_006E2490[o->unkBB4 - 1].scale : D_006E6CB0[o->unkB98][0]));
         D_0023BE74 = 0.0f;
         break;
     default:
@@ -222,19 +220,19 @@ void func_005A5BA0(DrawObjFull *o) {
     *(Vec3 *)p = *(Vec3 *)o->ik[0].tgt;
     *py = o->unk38[1];
     if (o->unk174 == 1) {
-        o->unkAA0 = func_005E5B40(p, &k, want);
+        o->unkAA0 = Coll_GetFloorHeight(p, &k, want);
         o->unkAA0 += D_0023BE78 + D_0023BE74;
     } else {
-        o->unkAA0 = func_005E5B40(p, &k, 0xFF);
+        o->unkAA0 = Coll_GetFloorHeight(p, &k, 0xFF);
         o->unkAA0 += D_0023BE78;
     }
     *(Vec3 *)p = *(Vec3 *)o->ik[1].tgt;
     *py = o->unk38[1];
     if (o->unk174 == 1) {
-        o->unkAA4 = func_005E5B40(p, &k, want);
+        o->unkAA4 = Coll_GetFloorHeight(p, &k, want);
         o->unkAA4 += D_0023BE78 + D_0023BE74;
     } else {
-        o->unkAA4 = func_005E5B40(p, &k, 0xFF);
+        o->unkAA4 = Coll_GetFloorHeight(p, &k, 0xFF);
         o->unkAA4 += D_0023BE78;
     }
     r = 0;
@@ -287,10 +285,6 @@ void func_005A5270(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz) {
 void func_005A5250(void *root, f32 *m) {
     func_005A5270(root, m, 1.0f, 1.0f, 1.0f);
 }
-
-void flmatMul33(f32 *out, const f32 *a, const f32 *b);
-void flmatMul2(f32 *a, const f32 *b);
-extern Vec3 D_006D7550;         /* (1, 1, 1) */
 
 /* A bone's world matrix from its parent's (whose scale px, py, pz it takes back out): its own
    scale (0x104, also into scale for its children), turn (0x40) and place (0x70). */
@@ -354,8 +348,8 @@ void func_005A5380(IkChain *ik, u8 *bone, f32 *parent) {
     flmatInit(m70);
     flmatRotX33(ik->unkBC, m70);
     sc = D_006D7550;
-    func_005A5140(bone, parent, &sc.x, *(f32 *)(*(u8 **)(bone + 0xC8) + 0x104),
-                  *(f32 *)(*(u8 **)(bone + 0xC8) + 0x108), *(f32 *)(*(u8 **)(bone + 0xC8) + 0x10C));
+    func_005A5140(bone, parent, &sc.x, *(f32 *)(*(u8 **)(bone + 0xC8) + 0x104), *(f32 *)(*(u8 **)(bone + 0xC8) + 0x108),
+                  *(f32 *)(*(u8 **)(bone + 0xC8) + 0x10C));
     flmatCopy(m1F0, (f32 *)bone);
     dy = &d[1];
     dz = &d[2];

@@ -38,3 +38,27 @@ void mpvlib_InitWork(int nhn, char *work)  {
 }
 
 void mpvlib_AllocLc(void *p, int size);
+
+void mpv_ResetPicInf(int *inf) {
+    inf[0] = 0;
+    inf[1] = 0;
+    inf[2] = 0;
+    inf[3] = 0;
+    inf[4] = 0;
+    inf[5] = 0;
+    inf[6] = 0;
+    inf[7] = 0;
+    inf[8] = 0;
+    inf[9] = 0;
+    inf[10] = 0;
+    inf[11] = 0;
+    inf[12] = 0;
+    inf[13] = 0;
+    inf[14] = 3;
+    inf[15] = 1;
+    inf[16] = -1;
+    inf[17] = -1;
+    inf[18] = -1;
+    inf[19] = 1;
+    inf[20] = 1;
+}

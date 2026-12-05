@@ -109,3 +109,23 @@ int mwPlyGetNumSkipDisp(MwsfdPly *ply)  {
     }
     return ply->numSkipDisp;
 }
+
+void MWSFFRM_ClearColAdj(MwsfdPly *ply) {
+    int *adj = (int *)((char *)ply + 0xB4);
+
+    adj[0] = 0;
+    adj[1] = 0;
+    MWSFSFX_SetColAdj(ply, 0);
+}
+
+int MWSFD_IsUseColAdj(char *ply) {
+    int *adj = (int *)(ply + 0xB4);
+    int a = adj[0];
+    int b = adj[1];
+    int use = 0;
+
+    if (a == 1) {
+        use = b == a;
+    }
+    return use;
+}

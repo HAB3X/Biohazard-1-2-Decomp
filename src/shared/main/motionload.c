@@ -8,6 +8,10 @@
 #include "object.h"
 #include "model.h"
 
+extern char D_00238490[];
+extern u8 D_48C070[];
+s32 sprintf(char *buf, const char *fmt, ...);
+
 typedef struct {
     u32 count;
     s32 offs;           /* 0x04: offset of count motion offsets (-1: none) */
@@ -551,4 +555,17 @@ void func_001D5100(void) {
 }
 
 void func_001D50F0(void) {
+}
+
+/* Reads the file D_00238490 names for (a, b) into the work buffer and decodes it into D_48C070. */
+void load_demo_bg_motion(s32 a, s32 b) {
+    char name[0x80];
+    u8 *buf = (u8 *)D_003065DC[0];
+    s32 n;
+
+    sprintf(name, D_00238490, a, b);
+    n = gfx_decode_image_dispatch(name, buf, 1, 0);
+    if (n > 0) {
+        decode_roster_into_grid8((u16 *)buf, (MotionSet *)D_48C070, n, 0xC8, 0);
+    }
 }

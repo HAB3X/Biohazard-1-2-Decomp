@@ -1,24 +1,26 @@
+/* Who is how far from whom: each frame (and at room setup) the distances, headings and line of
+   sight between the players and the room's things, the NPCs and the things, and the players and
+   the NPCs, with each one's list of the others nearest first. */
+
 #include "common.h"
 #include "object.h"
 #include "model.h"
 #include "thing.h"
 #include "relation.h"
+#include "gamedecl.h"
 
-/* Who is how far from whom: each frame (and at room setup) the distances, headings and line of
-   sight between the players and the room's things, the NPCs and the things, and the players and
-   the NPCs, with each one's list of the others nearest first. */
+#define BONE_POS(m, i) ((f32 *)(((u8 **)((Slot1468 *)(m))->unk820)[i] + 0x30))
 
 extern DrawObjFull D_00476DD0[8];
 extern Npc D_003E8230[10];
 extern Thing D_003FFCA0[50];
-s32 is_idle(void);
-f32 flvecCalcDistance(const f32 *a, const f32 *b);
+
 s16 func_00346C50(const f32 *from, const f32 *to);
 s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a);
-s8 func_0054D4F0(const f32 *from, const f32 *to, s32 a, s32 b);
+s8 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 a, s32 b);
 
 /* Sorts n distances, and their ids alike, nearest first. */
-void func_006A4680(f32 *dist, s32 n, u8 *ids) {
+void Rel_SortByDistance(f32 *dist, s32 n, u8 *ids) {
     s32 i;
     s32 j;
     f32 t;
@@ -38,10 +40,7 @@ void func_006A4680(f32 *dist, s32 n, u8 *ids) {
     }
 }
 
-#define BONE_POS(m, i) ((f32 *)(((u8 **)((Slot1468 *)(m))->unk820)[i] + 0x30))
-
-void func_006A3B60(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 510 instructions differ (original: 711), File 2: 539 instructions differ (original: 716) */
 void func_006A3B60(void) {
     f32 rows[68][68];
     f32 cols[68][68];
@@ -118,14 +117,14 @@ void func_006A3B60(void) {
             } else {
                 to[1] -= 1.0f;
             }
-            r->unk7 = func_0054D4F0(from, to, 0xFF, 0x81);
+            r->unk7 = Coll_IsLineBlocked(from, to, 0xFF, 0x81);
             count[i]++;
         }
     }
     for (i = 0; i < nrows; i++) {
         for (j = 0; j < count[i]; j++) {
-            func_006A4680(rows[i], count[i], D_003840E0[i]);
-            func_006A4680(cols[j], nrows, D_00383F50[j]);
+            Rel_SortByDistance(rows[i], count[i], D_003840E0[i]);
+            Rel_SortByDistance(cols[j], nrows, D_00383F50[j]);
         }
     }
 
@@ -175,8 +174,8 @@ void func_006A3B60(void) {
     }
     for (i = 0; i < nrows; i++) {
         for (j = 0; j < count[i]; j++) {
-            func_006A4680(rows[i], count[i], D_00383D50[i]);
-            func_006A4680(cols[j], nrows, D_00383B50[j]);
+            Rel_SortByDistance(rows[i], count[i], D_00383D50[i]);
+            Rel_SortByDistance(cols[j], nrows, D_00383B50[j]);
         }
     }
 
@@ -214,8 +213,8 @@ void func_006A3B60(void) {
     }
     for (i = 0; i < nrows; i++) {
         for (j = 0; j < count[i]; j++) {
-            func_006A4680(rows[i], count[i], D_00383B00[i]);
-            func_006A4680(cols[j], nrows, D_00383AB0[j]);
+            Rel_SortByDistance(rows[i], count[i], D_00383B00[i]);
+            Rel_SortByDistance(cols[j], nrows, D_00383AB0[j]);
         }
     }
 }

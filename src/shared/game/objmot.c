@@ -1,9 +1,10 @@
+/* GAME.BIN: starting a motion on one layer of a character (players, NPCs, enemies alike). */
+
 #include "common.h"
 #include "object.h"
 #include "options.h"
 #include "game.h"
-
-/* GAME.BIN: starting a motion on one layer of a character (players, NPCs, enemies alike). */
+#include "gamedecl.h"
 
 /* A character's motion layer (0x20 bytes from 0x1E4). */
 typedef struct {
@@ -44,24 +45,68 @@ typedef struct {
     AnimRoot *root;     /* 0x4 */
 } ObjAnim;
 
-f32 flAbs(f32 x);
+/* The root positions (0x4E4, 0x4F0, 0x4FC, 0x508). */
+#define R(o) ((f32 *)(o)->unk4E4)
+
+/* A motion layer's play state (0x20 bytes from 0x1E4). */
+typedef struct {
+    f32 frame;          /* 0x00 */
+    f32 end;            /* 0x04 */
+    f32 loopStart;      /* 0x08 */
+    s8 loop;            /* 0x0C */
+    s8 flags;           /* 0x0D: 0x10 held */
+    u8 unkE[0x20 - 0xE];
+} MotLayer;
+
+/* (weapon flags, D_006E5940: 0x20 ...) */
+typedef struct {
+    u32 flags;
+    u8 unk4[0x40];
+} MotWeapon;
+
+extern MotWeapon D_006E5940[];
+
 void flCalcTransVelocity(f32 from, f32 to, f32 *out, AnimRoot *root);
-void func_00192500(void *anim, u16 layer);
 void flSetMotionEx(void *anim, s32 id, u16 layer);
 void func_00192BD0(void *anim, u16 layer, f32 frame);
-f32 flGetMotionSetTime(s32 id);
-s8 flGetMotionSetLoopInfo(s32 id, f32 *out);
 void func_005A3A70(DrawObjFull *o, u16 layer);
 void func_0055C3D0(DrawObjFull *o, ObjAnim *a);
 u8 func_0055C190(DrawObjFull *o, u16 layer);
 void *memset(void *p, s32 c, u32 n);
+s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend);
+void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
+void func_005661C0(DrawObjFull *o, f32 speed);
+void func_0056A440(DrawObjFull *o, f32 speed);
+void func_005BB880(DrawObjFull *o, f32 speed);
+void func_0058AA70(DrawObjFull *o, f32 speed);
+void func_0058AF00(DrawObjFull *o, f32 speed);
+void func_0058B200(DrawObjFull *o, f32 speed);
+void func_0058B550(DrawObjFull *o, f32 speed);
+void func_005BBC40(DrawObjFull *o, f32 speed);
+void func_0058BA20(DrawObjFull *o, f32 speed);
+void func_0058BE00(DrawObjFull *o, f32 speed);
+void func_00570310(DrawObjFull *o, f32 speed);
+void func_005655F0(DrawObjFull *o, f32 speed);
+void func_00578B30(DrawObjFull *o, f32 speed);
+void func_0055CEF0(DrawObjFull *o, s32 m, s32 x);
 
-/* The root positions (0x4E4, 0x4F0, 0x4FC, 0x508). */
-#define R(o) ((f32 *)(o)->unk4E4)
+/* Item motions' timed events (sounds and effects at frames), by the motion (unk212) and the
+   second motion (unk1F2). */
+void func_00565790(s32 frame, DrawObjFull *o, s32 se, f32 speed);
+
+void func_005658B0(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
+void func_005659F0(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed);
+void func_00565C80(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed);
+void func_00565DA0(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
+void func_00565820(s32 frame, DrawObjFull *o, s32 a, f32 speed);
+void func_00565A50(s32 frame, DrawObjFull *o, s32 unused, f32 speed);
+void func_00565BC0(s32 frame, DrawObjFull *o, s32 a, f32 speed);
+void func_00565C20(s32 frame, DrawObjFull *o, s32 a, f32 speed);
+void func_00566090(s32 frame, DrawObjFull *o, s32 a, s32 unused, f32 speed);
+void func_0056E7D0(DrawObjFull *o, f32 speed);
 
 /* Starts motion (in ms) on layer of o from frame start, blending over blend frames. 1 when
    there's no such motion (layer 2's is then cleared). */
-s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend);
 #ifdef NON_MATCHING   /* close: register choices and two operand orders */
 s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend) {
     ObjLayer *l = &((ObjLayer *)&o->unk1E4)[layer];
@@ -157,11 +202,7 @@ s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 star
 }
 #endif
 
-f32 plFCVFcurveInterpolateHermite(f32 t, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3);
-void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
-
 /* Mixes layer's motion into o's other motion by w (and inv), when it has one. */
-void func_0055CB30(DrawObjFull *o, u16 layer, f32 w, f32 inv);
 void func_0055CB30(DrawObjFull *o, u16 layer, f32 w, f32 inv) {
     void **m = (void **)o->model;
 
@@ -172,7 +213,6 @@ void func_0055CB30(DrawObjFull *o, u16 layer, f32 w, f32 inv) {
 
 /* Advances layer's blend: mixes the motion in (and, on layer 0, the root position). Returns the
    blend frames left (0 when not blending). */
-u8 func_0055C190(DrawObjFull *o, u16 layer);
 #ifdef NON_MATCHING   /* where the layer pointer is formed; the else branch's multiply order */
 u8 func_0055C190(DrawObjFull *o, u16 layer) {
     ObjLayer *l;
@@ -226,17 +266,13 @@ void func_0055C3D0(DrawObjFull *o, ObjAnim *a) {
     a->root->delta.y = 0.0f;
     a->root->delta.z = 0.0f;
 }
-void func_00340210(s32 rx, s32 ry, s32 rz, f32 *m);
 
 /* Builds the rotation r (x, y, z) into o's model part k's matrix (+0x40). */
-void func_0055C450(DrawObjFull *o, u8 k, s16 *r);
 void func_0055C450(DrawObjFull *o, u8 k, s16 *r) {
     u8 *m = FIELD(o, u8 *, 0x34);
 
     func_00340210(r[0], r[1], r[2], (f32 *)(((u8 **)(m + 0x820))[k] + 0x40));
 }
-
-
 
 /* Clears the start-over mark of every motion layer of o (both copies, 0x1F0 and 0x370). */
 void func_0055C4B0(DrawObjFull *o) {
@@ -262,19 +298,6 @@ void func_0055C4E0(DrawObjFull *o) {
 void func_0055C520(DrawObjFull *o) {
     ((s8 *)o)[0x1F1] |= 0x82;
 }
-
-void func_005661C0(DrawObjFull *o, f32 speed);
-void func_0056A440(DrawObjFull *o, f32 speed);
-void func_005BB880(DrawObjFull *o, f32 speed);
-void func_0058AA70(DrawObjFull *o, f32 speed);
-void func_0058AF00(DrawObjFull *o, f32 speed);
-void func_0058B200(DrawObjFull *o, f32 speed);
-void func_0058B550(DrawObjFull *o, f32 speed);
-void func_005BBC40(DrawObjFull *o, f32 speed);
-void func_0058BA20(DrawObjFull *o, f32 speed);
-void func_0058BE00(DrawObjFull *o, f32 speed);
-void func_00570310(DrawObjFull *o, f32 speed);
-void func_005655F0(DrawObjFull *o, f32 speed);
 
 /* A character's own step for its current motion's set (another character's: func_005655F0). */
 void func_005654D0(DrawObjFull *o, f32 speed) {
@@ -321,7 +344,6 @@ void func_005654D0(DrawObjFull *o, f32 speed) {
         break;
     }
 }
-void func_00578B30(DrawObjFull *o, f32 speed);
 
 /* Before the motions advance: characters' and things' own step. */
 void func_00543410(DrawObjFull *o, f32 speed) {
@@ -331,9 +353,9 @@ void func_00543410(DrawObjFull *o, f32 speed) {
         func_00578B30(o, speed);
     }
 }
+
 /* Advances layer l by speed (backwards when negative). 0 within the motion; 1 when it reached
    an end (0x40), 2 when it wrapped round (looping layers; 0x20 too), 3 for an empty motion. */
-s8 func_0055BC80(ObjLayer *l, f32 speed);
 s8 func_0055BC80(ObjLayer *l, f32 speed) {
     f32 over;
 
@@ -402,7 +424,6 @@ static inline f32 Value(f32 x) {
     return x;
 }
 
-s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed);
 s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed) {
     ObjAnim **m;
     ObjLayer *l;
@@ -410,7 +431,11 @@ s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed) {
     Vec3f tmp;
     s32 r;
 
-    l = &((struct { u8 pad[0x1E4]; ObjLayer l[4]; } *)o)->l[layer];
+    l = &((struct {
+             u8 pad[0x1E4];
+             ObjLayer l[4];
+         } *)o)
+             ->l[layer];
     m = (ObjAnim **)o->model;
 
     if (D_00306590.unkC) {
@@ -478,7 +503,6 @@ s8 func_0055C030(DrawObjFull *o, f32 speed) {
 
 /* Advances layer of o's first (which 0) or second motion by speed (twice at 30 fps) and poses
    it; func_0055BC80's result, -1 when there is no such motion. */
-s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which);
 s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which) {
     void **m = (void **)o->model;
     s32 first = (which != 0) ^ 1;
@@ -506,29 +530,14 @@ s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which) {
     func_00192BD0(anim, layer, l->start);
     return r;
 }
-void func_0055CEF0(DrawObjFull *o, s32 m, s32 x);
 
 /* func_0055CEF0 with o's motion set (0x518). */
-void func_0055D060(DrawObjFull *o, s32 x);
 void func_0055D060(DrawObjFull *o, s32 x) {
     func_0055CEF0(o, FIELD(o, s32, 0x518), x);
 }
 
-
-
-/* A motion layer's play state (0x20 bytes from 0x1E4). */
-typedef struct {
-    f32 frame;          /* 0x00 */
-    f32 end;            /* 0x04 */
-    f32 loopStart;      /* 0x08 */
-    s8 loop;            /* 0x0C */
-    s8 flags;           /* 0x0D: 0x10 held */
-    u8 unkE[0x20 - 0xE];
-} MotLayer;
-
 /* Whether layer's motion passes frame in this step of speed (twice as fast when Options.unkC
    is 1), wrapping at the loop. */
-s32 func_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
 s32 func_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed) {
     MotLayer *l = (MotLayer *)((u8 *)o + layer * 0x20 + 0x1E4);
 
@@ -554,14 +563,6 @@ s32 func_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed) {
     }
     return 0;
 }
-
-/* Item motions' timed events (sounds and effects at frames), by the motion (unk212) and the
-   second motion (unk1F2). */
-void func_00565790(s32 frame, DrawObjFull *o, s32 se, f32 speed);
-void func_005658B0(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
-void func_005659F0(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed);
-void func_00565C80(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed);
-void func_00565DA0(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
 
 void func_0058AA70(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
@@ -685,21 +686,8 @@ void func_0058BE00(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* (weapon flags, D_006E5940: 0x20 ...) */
-typedef struct {
-    u32 flags;
-    u8 unk4[0x40];
-} MotWeapon;
-
-extern MotWeapon D_006E5940[];
-void func_00565820(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void func_00565A50(s32 frame, DrawObjFull *o, s32 unused, f32 speed);
-void func_00565BC0(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void func_00565C20(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void func_00566090(s32 frame, DrawObjFull *o, s32 a, s32 unused, f32 speed);
-void func_0056E7D0(DrawObjFull *o, f32 speed);
-
 #ifdef NON_MATCHING   /* generated from the original's tables; the case order and shared tails differ */
+
 /* Player motions' timed events (sounds and effects at frames), by the second motion (unk1F2)
    and the motion (unk212); then func_0056E7D0's. */
 void func_0056A440(DrawObjFull *o, f32 speed) {
@@ -1842,7 +1830,6 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
     }
     func_0056E7D0(o, speed);
 }
-
 #endif
 
 /* Starts motion on every layer the set has (from start, blending over blend frames) and notes

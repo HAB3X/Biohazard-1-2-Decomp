@@ -72,7 +72,7 @@ build_roster_display_list = 0x005A45C0; // type:func
 // src: PAL-SERVER netwk 0x005F7690 GUESS (confidence: medium)
 goto_dialog_screen = 0x005A5930; // type:func
 // src: PAL-SERVER netwk 0x005F8060 GUESS (confidence: medium)
-exit_room_flow_sm = 0x005A62B0; // type:func
+func_00540820 = 0x005A62B0; // type:func
 // src: PAL-SERVER netwk 0x005F8220 GUESS (confidence: medium)
 room_leave_confirm_send = 0x005A6460; // type:func
 // src: PAL-SERVER netwk 0x005F8340 GUESS (confidence: high)
@@ -104,7 +104,7 @@ load_png_texture = 0x005BD980; // type:func
 // src: PAL-SERVER netwk 0x0060DEA0 GUESS (confidence: high)
 load_bmp_texture = 0x005BE310; // type:func
 // src: PAL-SERVER netwk 0x00617A00 GUESS (confidence: high)
-modeB_object_init = 0x005C79F0; // type:func
+func_005D0110 = 0x005C79F0; // type:func
 // src: PAL-SERVER netwk 0x00627760 GUESS (confidence: high)
 msg_task_init_state2 = 0x005CB8B0; // type:func
 // src: PAL-SERVER netwk 0x00627A80 GUESS (confidence: high)
@@ -192,4 +192,3 @@ ui_task_anim_reset = 0x005D3F00; // type:func
 // src: PAL-SERVER netwk 0x005AF4D0 GUESS (confidence: medium)
 screen_build_title_menu = 0x00546290; // type:func
 // src: MH1-SYM lobby 0x005A9020
-__cnet_Recv_PieceJoinUser = 0x0055E310; // type:func

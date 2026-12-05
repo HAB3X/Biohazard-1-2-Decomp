@@ -207,3 +207,12 @@ void MWSFD_GetAinfFx(MwsfdPly *ply, char **data, int *size)  {
     *data = zinf.data;
     *size = zinf.len;
 }
+
+void MWSFTAG_InitTagInf(void *hn) {
+    int *inf = (int *)((char *)hn + 0x100);
+
+    inf[0] = 0;
+    inf[1] = 0;
+    inf[2] = 0;
+    *(int *)((char *)hn + 0xFC) = -1;
+}

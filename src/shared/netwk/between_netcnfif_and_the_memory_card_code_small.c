@@ -2,6 +2,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "netwk_front.h"
+#include "netwk_ver.h"
 
 void func_005D0110();
 
@@ -99,7 +100,7 @@ void func_005CFFB0(NetFrontWork *w) {
     if (w->unk11 == 0) {
         func_00550EC0(0x4A);
     } else {
-        func_005510F0(0x14, (u8 *)w + 0x5C8);
+        func_005510F0(0x14, (u8 *)w + BY_GAME(0x5C8, 0x5E4));
     }
     w->unk16 = 0xA;
     ui_sound_play_a(0, 0xA);
@@ -187,7 +188,7 @@ extern u8 D_0062EB91[];
 void cnLBS_Get_ServerMessage(void *);
 
 void func_005D07A0(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x19) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x19, 0x1A)) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
             D_0062E23F[0]++;

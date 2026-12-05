@@ -190,3 +190,23 @@ int sceDevVif1PutFifo(u128 *p, int n)  {
     }
     return i;
 }
+
+void sceVu0MemReadQ(void *dst, unsigned int addr);
+
+unsigned short func_001025A8(void) {
+    unsigned short q[8];
+
+    sceVu0MemReadQ(q, 0x43A);
+    return q[0];
+}
+
+void sceDevVif0Reset(void) {
+    *(volatile unsigned int *)0x10003810 = 1;
+    *(volatile unsigned int *)0x10003820 = 6;
+}
+
+
+void sceDevVif1Reset(void) {
+    *(volatile unsigned int *)0x10003C10 = 1;
+    *(volatile unsigned int *)0x10003C20 = 6;
+}

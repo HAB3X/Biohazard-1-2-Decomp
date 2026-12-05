@@ -4,6 +4,8 @@
    Everything else of MH1's file is
    a declaration here. */
 #define power D_0023B790
+#define dic_fd D_0023B798
+#define dic_rw D_0023B79C
 
 #include "mh1/g_alias.h"
 #include "mh1/types.h"

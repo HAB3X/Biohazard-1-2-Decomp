@@ -15,9 +15,11 @@
 #define sk_init_mode func_00553610
 #define sk_key_repeat func_00553790
 #define sk_conv_init func_005BE140
+#define kbd_wait_timer D_0023C04C
 #include "mh1/types.h"
 #include "mh1/g_alias.h"
 #include "mh1/sk_g.h"
+#include "netwk_ver.h"
 extern u8 *lpSKey;
 #define SKB(o) (*(u8 *)(lpSKey + SKO(o)))
 #define SKS8(o) (*(s8 *)(lpSKey + SKO(o)))
@@ -198,8 +200,8 @@ int func_00554AE0(char *t) {
     {
         u8 *q = D_0023C050 + (*(u16 *)(D_0023C050 + 0x30) - 2);
 
-        c = (s8 *)q + 0x15C;
-        code = (((s8 *)q)[0x15C] << 8) | q[0x15D];
+        c = (s8 *)q + BY_GAME(0x15C, 0x160);
+        code = (((s8 *)q)[BY_GAME(0x15C, 0x160)] << 8) | q[BY_GAME(0x15D, 0x161)];
     }
     n = (u32)strlen((char *)table) >> 2;
     i = 0;
@@ -247,7 +249,7 @@ void dakuten_ck_han(void) {
 
 // src: MH1-SYM 0x00262090
 s8 SoftKeyboard_alive_check(void) {
-    return SKS8(0x31);
+    return SKS8(BY_GAME(0x31, 0x35));
 }
 
 void Lb_eat_to_eat(void);
@@ -258,7 +260,7 @@ void SoftKeyboard_exit(void) {
     if (SoftKeyboard_alive_check() != 0) {
         sk_kbd_act_kill();
         sk_skb_kill();
-        SKS8(0x32) = -1;
+        SKS8(BY_GAME(0x32, 0x36)) = -1;
         Lb_eat_to_eat();
         func_001B5F90(0);
     }
@@ -266,53 +268,53 @@ void SoftKeyboard_exit(void) {
 
 // src: MH1-SYM 0x002620F0
 void SoftKeyboard_pos_set(f32 x, s16 y) {
-    *(f32 *)(lpSKey + SKO(0x40)) = x;
-    SKS16(0x38) = y;
+    *(f32 *)(lpSKey + SKO(BY_GAME(0x40, 0x44))) = x;
+    SKS16(BY_GAME(0x38, 0x3C)) = y;
 }
 
 // src: MH1-SYM 0x00262110
 void sk_skb_exec(void) {
-    SKS8(0x30) = 1;
-    SKS8(0x26) = 0;
+    SKS8(BY_GAME(0x30, 0x34)) = 1;
+    SKS8(BY_GAME(0x26, 0x2A)) = 0;
 }
 
 // src: MH1-SYM 0x00262130
 void sk_skb_kill(void) {
-    SKS8(0x30) = 0;
-    SKS8(0x26) = 1;
+    SKS8(BY_GAME(0x30, 0x34)) = 0;
+    SKS8(BY_GAME(0x26, 0x2A)) = 1;
 }
 
 // src: MH1-SYM 0x00262150
 void sk_kbd_act_exec(void) {
-    SKS8(0x31) = 1;
+    SKS8(BY_GAME(0x31, 0x35)) = 1;
 }
 
 // src: MH1-SYM 0x00262160
 void sk_kbd_act_kill() {
-    SKS8(0x31) = 0;
+    SKS8(BY_GAME(0x31, 0x35)) = 0;
 }
 
 int palette_ng_sub(int pal, u8 *f, u8 *e);
 
 // src: MH1-SYM 0x00262470
 void sk_disp_palette_set(void) {
-    SKB(0x1F) = disp_plt_tbl_1413[SKB(0x1E)];
+    SKB(BY_GAME(0x1F, 0x23)) = disp_plt_tbl_1413[SKB(BY_GAME(0x1E, 0x22))];
 }
 
 s8 sk_daisyo_check(u8 a);
 
 // src: MH1 0x002625B0
 void sk_palette_cursor_set(void) {
-    u8 f = SKB(0x1F);
+    u8 f = SKB(BY_GAME(0x1F, 0x23));
 
 #ifdef VERSION_MHG
     /* G (main 0x20BE30): the table only for 4; 5 sets the cursor to (5, 0) */
     if (f == 4) {
-        SKB(0x24) = palette_set_tbl[(u8)f * 2];
-        SKB(0x25) = palette_set_tbl[SKB(0x1F) * 2 + 1];
+        SKB(BY_GAME(0x24, 0x28)) = palette_set_tbl[(u8)f * 2];
+        SKB(BY_GAME(0x25, 0x29)) = palette_set_tbl[SKB(BY_GAME(0x1F, 0x23)) * 2 + 1];
     } else if (f == 5) {
-        SKB(0x24) = 5;
-        SKB(0x25) = 0;
+        SKB(BY_GAME(0x24, 0x28)) = 5;
+        SKB(BY_GAME(0x25, 0x29)) = 0;
     }
 #else
     if (f != 4) {
@@ -321,8 +323,8 @@ void sk_palette_cursor_set(void) {
         }
     } else {
 set:
-        SKB(0x24) = palette_set_tbl[(u8)f * 2];
-        SKB(0x25) = palette_set_tbl[SKB(0x1F) * 2 + 1];
+        SKB(BY_GAME(0x24, 0x28)) = palette_set_tbl[(u8)f * 2];
+        SKB(BY_GAME(0x25, 0x29)) = palette_set_tbl[SKB(BY_GAME(0x1F, 0x23)) * 2 + 1];
     }
 #endif
 }
@@ -338,40 +340,40 @@ int mh_char_make_check(u8 *p);
 void func_001B6F00(int);
 void func_00555BC0(void) {
     int snd = 5;
-    s8 t = sk_daisyo_check(SKB(0x1E));
+    s8 t = sk_daisyo_check(SKB(BY_GAME(0x1E, 0x22)));
     u8 x;
     u8 y;
 
 #ifdef VERSION_MHG
     /* G: no 0x29 refresh; the sound is set in each branch */
     if (t >= 0) {
-        x = SKB(0x24);
-        y = SKB(0x25);
-        SKB(0x1E) = t;
+        x = SKB(BY_GAME(0x24, 0x28));
+        y = SKB(BY_GAME(0x25, 0x29));
+        SKB(BY_GAME(0x1E, 0x22)) = t;
         sk_disp_palette_set();
         sk_palette_cursor_set();
         sk_set_etc_data();
         sk_set_yn_kigou_f();
         SK_SE(0x16);
-        SKB(0x24) = x;
-        SKB(0x25) = y;
+        SKB(BY_GAME(0x24, 0x28)) = x;
+        SKB(BY_GAME(0x25, 0x29)) = y;
         sk_get_key_code();
     } else {
         SK_SE(0x15);
     }
 #else
     if (t >= 0) {
-        x = SKB(0x24);
-        y = SKB(0x25);
-        SKB(0x1E) = t;
+        x = SKB(BY_GAME(0x24, 0x28));
+        y = SKB(BY_GAME(0x25, 0x29));
+        SKB(BY_GAME(0x1E, 0x22)) = t;
         sk_disp_palette_set();
         sk_palette_cursor_set();
         sk_set_etc_data();
         sk_set_yn_kigou_f();
         snd = 1;
-        SKS8(0x29) = *(SKP(0) + 0x10) & 0x7F;
-        SKB(0x24) = x;
-        SKB(0x25) = y;
+        SKS8(BY_GAME(0x29, 0x2D)) = *(SKP(0) + 0x10) & 0x7F;
+        SKB(BY_GAME(0x24, 0x28)) = x;
+        SKB(BY_GAME(0x25, 0x29)) = y;
         sk_get_key_code();
     }
     func_001B6F00(snd);

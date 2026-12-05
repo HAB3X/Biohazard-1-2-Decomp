@@ -7,10 +7,12 @@
 #define cur_pos D_0023C124
 #define func_mode D_0023C1B0
 #define kana_len D_0023C194
+#define lpSKey D_0023C050
 
 #include "common.h"
 #include "mh1/types.h"
 #include "mh1/sk_g.h"
+#include "netwk_ver.h"
 
 typedef struct NODE NODE;
 typedef struct BS BS;
@@ -261,24 +263,24 @@ extern u8 *lpSKey;
 
 // src: MH1 0x0020DBC0 (the code of kbdExecServer; calls func_001D80A0)
 void StageObj_FreeUnkept(void) {
-    s8 *f = (s8 *)(lpSKey + SKO(0x37));
+    s8 *f = (s8 *)(lpSKey + SKO(BY_GAME(0x37, 0x3B)));
     u8 *k;
 
     if (*f == 0) {
         *f = 1;
-        SKB(0x659) = SKB(0x658);
-        SKB(0x65C) = SKB(0x65B);
-        SKB(0x65B) = 0;
-        SKB(0x658) = 0;
-        SKB(0x65A) = 0;
+        SKB(BY_GAME(0x659, 0x661)) = SKB(BY_GAME(0x658, 0x660));
+        SKB(BY_GAME(0x65C, 0x664)) = SKB(BY_GAME(0x65B, 0x663));
+        SKB(BY_GAME(0x65B, 0x663)) = 0;
+        SKB(BY_GAME(0x658, 0x660)) = 0;
+        SKB(BY_GAME(0x65A, 0x662)) = 0;
         k = func_001D80A0();
         if (k != 0) {
-            SKB(0x65B) = k[0];
-            SKB(0x658) = k[2];
-            if (SKB(0x658) != 0 && SKB(0x658) != SKB(0x659)) {
-                SKB(0x65A) = SKB(0x658);
+            SKB(BY_GAME(0x65B, 0x663)) = k[0];
+            SKB(BY_GAME(0x658, 0x660)) = k[2];
+            if (SKB(BY_GAME(0x658, 0x660)) != 0 && SKB(BY_GAME(0x658, 0x660)) != SKB(BY_GAME(0x659, 0x661))) {
+                SKB(BY_GAME(0x65A, 0x662)) = SKB(BY_GAME(0x658, 0x660));
             }
-            SKB(0x65D) = SKB(0x65B) & ~SKB(0x65C);
+            SKB(BY_GAME(0x65D, 0x665)) = SKB(BY_GAME(0x65B, 0x663)) & ~SKB(BY_GAME(0x65C, 0x664));
         }
     }
 }
@@ -291,36 +293,59 @@ void func_005BF540(void);
 extern u8 *D_0023C050;
 
 void func_005A50F0(u8 *d) {
-    d[0] = D_0023C050[0x65C];
-    d[1] = D_0023C050[0x65D];
-    d[2] = D_0023C050[0x65E];
-    d[3] = D_0023C050[0x65F];
-    d[4] = D_0023C050[0x660];
-    d[5] = D_0023C050[0x661];
+    d[0] = D_0023C050[BY_GAME(0x65C, 0x660)];
+    d[1] = D_0023C050[BY_GAME(0x65D, 0x661)];
+    d[2] = D_0023C050[BY_GAME(0x65E, 0x662)];
+    d[3] = D_0023C050[BY_GAME(0x65F, 0x663)];
+    d[4] = D_0023C050[BY_GAME(0x660, 0x664)];
+    d[5] = D_0023C050[BY_GAME(0x661, 0x665)];
+}
+
+void func_005A51C0(s32 a);
+
+/* Keeps the last two key bytes (0x664, 0x665) from 0x65C and repeats the key as 0x9E when it changes. */
+void func_005A5140(s32 a) {
+    u8 *p;
+
+    D_0023C050[0x665] = D_0023C050[0x664];
+    D_0023C050[0x664] = D_0023C050[0x65C];
+    p = D_0023C050 + 0x663;
+    if (*p & 0x80) {
+        goto clear;
+    }
+check:
+    if (D_0023C050[0x664] != 0 && D_0023C050[0x664] != D_0023C050[0x665]) {
+        D_0023C050[0x663] = 0x9E;
+        func_005A51C0(a);
+    }
+    return;
+clear:
+    *p = 0;
+    goto check;
 }
 
 s32 func_005A5B00(void) {
-    return D_0023C050[0x65F] & 0x44;
+    return D_0023C050[BY_GAME(0x65F, 0x663)] & 0x44;
 }
 
 s32 func_005A5B10(void) {
-    return D_0023C050[0x65F] & 0x22;
+    return D_0023C050[BY_GAME(0x65F, 0x663)] & 0x22;
 }
 
 s32 func_005A5B20(void) {
-    return D_0023C050[0x65F] & 0x11;
+    return D_0023C050[BY_GAME(0x65F, 0x663)] & 0x11;
 }
 
 u8 func_005A5B30(void) {
-    return D_0023C050[0x662];
+    return D_0023C050[BY_GAME(0x662, 0x666)];
 }
 
 void func_005A5B40(void) {
-    D_0023C050[0x662] ^= 1;
+    D_0023C050[BY_GAME(0x662, 0x666)] ^= 1;
 }
 
 void func_005A5B60(void) {
-    D_0023C050[0x662] = 0;
+    D_0023C050[BY_GAME(0x662, 0x666)] = 0;
 }
 
 void *memset(void *, int, unsigned int);
@@ -335,12 +360,12 @@ void func_005A5B70(void) {
         D_0023C050[0x2A] = 0;
         if (*(s8 *)(D_0023C050 + 0x3A) != 0) {
             *(u16 *)(D_0023C050 + 0x30) = 0;
-            D_0023C050[0x15C] = 0;
+            D_0023C050[BY_GAME(0x15C, 0x160)] = 0;
         }
-    } else if (D_0023C050[0x15C] != 0) {
+    } else if (D_0023C050[BY_GAME(0x15C, 0x160)] != 0) {
         D_0023C050[0x2C] = 0;
         *(u16 *)(D_0023C050 + 0x30) = 0;
-        memset(D_0023C050 + 0x15C, 0, 4);
+        memset(D_0023C050 + BY_GAME(0x15C, 0x160), 0, 4);
     } else {
         *(s8 *)(D_0023C050 + 0x36) = -1;
     }
@@ -384,20 +409,20 @@ void func_005A5CA0(void) {
         func_00554360(1);
         return;
     }
-    buf = (char *)D_0023C050 + 0x15C;
+    buf = (char *)D_0023C050 + BY_GAME(0x15C, 0x160);
     if (*(u8 *)buf != 0) {
         n = (u16 *)(D_0023C050 + 0x30);
         *n = *n - backspace_all(buf, *n);
     } else {
         n = (u16 *)(D_0023C050 + 0x2E);
-        *n = *n - backspace_all((char *)D_0023C050 + 0x48, *n);
+        *n = *n - backspace_all((char *)D_0023C050 + BY_GAME(0x48, 0x4C), *n);
     }
     func_001B6F00(1);
 }
 
 // src: MH1 0x00265000 (the code of hk_key_dakuten; calls func_00553EA0, func_005A5B30, func_005BF540)
 void func_005A5D40(void) {
-    if (SKB(0x2F) == 0) {
+    if (SKB(BY_GAME(0x2F, 0x33)) == 0) {
         if (func_005A5B30()) {
             func_005BF540();
             return;
@@ -410,7 +435,7 @@ void func_005BF5D0(void);
 
 // src: MH1 0x00265000 (the code of hk_key_dakuten; calls func_00553EA0, func_005A5B30, func_005BF5D0)
 void func_005A5D90(void) {
-    if (SKB(0x2F) == 0) {
+    if (SKB(BY_GAME(0x2F, 0x33)) == 0) {
         if (func_005A5B30()) {
             func_005BF5D0();
             return;
@@ -486,6 +511,24 @@ void func_005A60E0(void) {
     func_001B6F00(se);
 }
 
+/* If the keyboard is not busy and has a pending halfword at 0x2E while 0x15C is set, drops it and plays sound 1;
+   else 5. */
+void func_005A6450(void) {
+    u8 *w = D_0023C050;
+    s32 n = 5;
+
+    if (w[0x33] == 0 && w[0x15C] != 0) {
+        u16 *p = (u16 *)(w + 0x2E);
+
+        if (*p != 0) {
+            *p = 0;
+            n = 1;
+            D_0023C050[0x2C] = 0;
+        }
+    }
+    func_001B6F00(n);
+}
+
 void func_005A6490(void) {
     s32 se = 5;
 
@@ -493,10 +536,10 @@ void func_005A6490(void) {
         se = 1;
         if (func_005A5B20() == 0) {
             func_005A6DB0();
-        } else if (D_0023C050[0x15C] != 0) {
-            delete_all(D_0023C050 + 0x15C, *(u16 *)(D_0023C050 + 0x30));
+        } else if (D_0023C050[BY_GAME(0x15C, 0x160)] != 0) {
+            delete_all(D_0023C050 + BY_GAME(0x15C, 0x160), *(u16 *)(D_0023C050 + 0x30));
         } else {
-            delete_all(D_0023C050 + 0x48, *(u16 *)(D_0023C050 + 0x2E));
+            delete_all(D_0023C050 + BY_GAME(0x48, 0x4C), *(u16 *)(D_0023C050 + 0x2E));
         }
     }
     func_001B6F00(se);

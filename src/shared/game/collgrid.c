@@ -1,7 +1,8 @@
-#include "common.h"
-
 /* GAME.BIN: the room's collision grid (from the room data): a cell per (x, z) with a list of
    entries (-1 ends), made pointers when it is set up. */
+
+#include "common.h"
+#include "gamedecl.h"
 
 typedef struct {
     u8 unk0[8];
@@ -33,11 +34,13 @@ typedef struct {
 } CollGrids;
 
 extern CollGrids D_003938A8;
-void func_005E8600(void);
 
 void func_005E4E00(CollFile *f);
+
 #pragma push
+
 #pragma optimization_level 4
+
 void func_005E4E00(CollFile *f) {
     u8 *base = (u8 *)&f->unk8;
     u32 y;
@@ -65,11 +68,14 @@ void func_005E4E00(CollFile *f) {
         }
     }
 }
+
 #pragma pop
 
 /* The second grid (no reset). */
 #pragma push
+
 #pragma optimization_level 4
+
 void func_005E4F30(CollFile *f) {
     u8 *base = (u8 *)&f->unk8;
     u32 y;
@@ -96,10 +102,8 @@ void func_005E4F30(CollFile *f) {
         }
     }
 }
-#pragma pop
 
-extern s32 D_0023BEC4;
-extern s32 D_0070E6D0[];
+#pragma pop
 
 void func_005E8600(void) {
     D_0023BEC4 = 0;

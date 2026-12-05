@@ -25,3 +25,7 @@
 void ADXT_SetTimeOfst(AdxtObj *adxt, int ofst)  {
     adxt->time_ofst = ofst;
 }
+
+void func_00132E88(void *adxt, char v) {
+    ((char *)adxt)[0x98] = v;
+}

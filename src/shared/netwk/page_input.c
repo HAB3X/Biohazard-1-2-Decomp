@@ -17,6 +17,9 @@
 #include "mh2/lobby_servers.h"
 #include "mh2/lobby_util.h"
 #include "netwk_browser.h"
+/* MH2's names for the pointers D_0023C090 and D_0023C094, which other code here reads as bytes */
+#define gBrowserState ((BrowserState *)D_0023C090)
+#define gBrowserSub ((BrowserSub *)D_0023C094)
 
 #pragma optimization_level 4
 int strncmp(const char *, const char *, unsigned int);

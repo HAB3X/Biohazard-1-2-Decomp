@@ -20,3 +20,14 @@ void sfaoap_ChkTermFlg(SfdPly *h)  {
         SFTRN_SetTermFlg(h, 7, 1);
     }
 }
+
+void sfaoap_InitInf(void *inf);
+
+int func_00166248(char *sfd) {
+    if (SFSET_GetCond(sfd, 6) == 0) {
+        return 0;
+    }
+    *(char **)(sfd + 0x1C84) = sfd + 0x2A5C;
+    sfaoap_InitInf(sfd + 0x2A5C);
+    return 0;
+}

@@ -1,5 +1,6 @@
 /* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: capcom, lobby client (cnet)). */
 #include "mh1/lbnet.h"
+#include "netwk_ver.h"
 
 int func_00556C90();
 int cnLBS_Init_LobbyBgProcess();
@@ -21,7 +22,7 @@ void SetSendCommandLen(void *);
 void Write_Socket(void *);
 
 void func_00557020(s32 a, s32 b) {
-    SetSendCommand(&send_work, 0x25);
+    SetSendCommand(&send_work, BY_GAME(0x25, 0x29));
     SetSendData8(&send_work, a);
     SetSendData8(&send_work, b);
     SetSendCommandLen(&send_work);

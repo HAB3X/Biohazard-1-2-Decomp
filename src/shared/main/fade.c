@@ -12,7 +12,7 @@ typedef struct {
     u8 state;       /* 0x00: 0 idle, 1 fading, 2 done (black) */
     u8 pad1[3];
     s32 fadeIn;     /* 0x04: 0 out (level falls), else in (level rises) */
-    u8 pad8[4];
+    s32 unk8;       /* 0x08 */
     u32 color;      /* 0x0C */
     u8 alpha;       /* 0x10 */
     u8 pad11[3];
@@ -522,5 +522,28 @@ void func_001B9DA0(void) {
             flSetRenderState(0x5E, 0x32);
             net_flps0004(&D_002F8890.rect);
         }
+    }
+}
+
+/* Starts a fade of frames steps towards color: out when in is 0 (level from 1), in otherwise. */
+void func_001BA8A0(s32 in, u32 color, s32 frames) {
+    Fade *f = &D_002F8800;
+
+    if (in == 0) {
+        f->state = 1;
+        f->fadeIn = in;
+        f->color = color;
+        f->unk8 = frames + 1;
+        f->alpha = 0xFF;
+        f->level = 1.0f;
+        f->speed = 1.0f / (f32)frames;
+    } else {
+        f->state = 1;
+        f->fadeIn = in;
+        f->color = color;
+        f->unk8 = frames + 1;
+        f->alpha = 0;
+        f->level = 0.0f;
+        f->speed = 1.0f / (f32)frames;
     }
 }

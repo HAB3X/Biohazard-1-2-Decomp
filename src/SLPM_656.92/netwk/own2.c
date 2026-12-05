@@ -71,7 +71,7 @@ void func_0058D5B0(void);
 void func_005B7F90(s32 arg0, void *arg1);
 void func_005B8C90(s32 arg0, void *arg1);
 s32 menu_enter_state0(s32 arg0, u8 *arg1);
-void modeB_object_init(void *arg0);
+void func_005D0110(void *arg0);
 s32 room_action_dispatch(s32 arg0, void *arg1);
 void roster_set_selected_local(s32 arg0, s32 arg1);
 void screen_gfx_reset(void);
@@ -167,7 +167,7 @@ s32 menu_enter_state0(s32 arg0, u8 *arg1) {
     return 0;
 }
 
-void modeB_object_init(void *arg0) {
+void func_005D0110(void *arg0) {
     SoftKeyboard_exit();
     *(s8 *)((u8 *)arg0 + 0) = 0xB;
     *(s8 *)((u8 *)arg0 + 1) = 0;

@@ -1,5 +1,6 @@
 /* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: capcom, network wrapper). */
 #include "mh1/types.h"
+#include "netwk_ver.h"
 typedef long long s64;
 typedef unsigned long long u64;
 
@@ -86,7 +87,7 @@ void text_field_reset_show_multi(void) {
 }
 
 void clr_set_work(void) {
-    func_001D0300(0x4000, 8);
+    func_001D0300(0x4000, BY_GAME(8, 9));
     func_001D0300(0x4100, 1);
     flCompact();
 }
@@ -113,4 +114,55 @@ void func_00599EE0(void) {
         return;
     }
     func_00349E20();
+}
+
+extern s32 D_003065DC[];
+extern u16 D_003065AA[];
+char *strcpy(char *, const char *);
+extern char D_005F8110[];
+s32 gfx_decode_image_dispatch(char *, s32, s32, s32);
+void lz_decompress_halfwords();
+s32 rescache_lookup_current(s32);
+void rescache_alloc_load_variantA();
+void load_single_resource();
+/* Loads the fourteen pictures from one packed file into the two caches, reusing those already cached. */
+void func_00599930(s32 *first, s32 *second) {
+    char path[0x100];
+    s32 id;
+    s32 i;
+    u16 saved;
+    s32 handle;
+    s32 base;
+    s32 packed;
+
+    base = D_003065DC[0];
+    id = 0x4000;
+    packed = base + 0x100000;
+    saved = D_003065AA[0];
+    D_003065AA[0] = 0xFFFF;
+    strcpy(path, D_005F8110);
+    if (gfx_decode_image_dispatch(path, base, 0x10001, 0) == 0) {
+        D_003065AA[0] = saved;
+        return;
+    }
+    lz_decompress_halfwords(base, packed);
+    for (i = 0; i < 6; i++, packed += 0x10500, id++) {
+        handle = rescache_lookup_current(id);
+        if (handle != 0) {
+            *first++ = handle;
+        } else {
+            rescache_alloc_load_variantA(id, packed);
+            *first++ = rescache_lookup_current(id);
+        }
+    }
+    for (; i < 8; id++, i++, packed += 0x10500) {
+        handle = rescache_lookup_current(id);
+        if (handle != 0) {
+            *second++ = handle;
+        } else {
+            rescache_alloc_load_variantA(id, packed);
+            *second++ = rescache_lookup_current(id);
+        }
+    }
+    load_single_resource();
 }

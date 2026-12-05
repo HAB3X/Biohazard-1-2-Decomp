@@ -127,3 +127,16 @@ void ADXSTM_SetSj(AdxStmObj *stm, SfdSj *sj)  {
     ADXCRS_Unlock();
     stm->minrdsz = stm->maxrdsz = stm->buflen;
 }
+
+signed char func_001302F0(void *stm) {
+    return ((signed char *)stm)[0x45];
+}
+
+signed char func_00130B90(void *stm) {
+    return ((signed char *)stm)[0x40];
+}
+
+/* Sets the +0x10 length from a number of 2 KB sectors. */
+void func_00130CE0(void *stm, int nsct) {
+    *(int *)((char *)stm + 0x10) = nsct << 11;
+}

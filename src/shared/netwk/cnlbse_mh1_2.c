@@ -8,6 +8,7 @@
 #define __cnet_SendReq_RuleControl LobbyPkt_EnterLevels
 #define __cnet_SendReq_RoomSetName func_0055E820
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 #pragma readonly_strings on
 
 typedef struct { s16 a, b, c; } CPLACE3;
@@ -50,7 +51,7 @@ int __cnet_SendReq_RuleListName(int arg0, int arg1, int arg2);
 /* Outbreak's value: 0x2D (source: CNRR(0x65, 0xA5)) */
 // src: MH1 0x005A8F20 (the code of MH1's __cnet_SendReq_RuleControl; sends 0x6209 EXITAREA (query))
 int LobbyPkt_EnterLevels(int arg0, int arg1, int arg2) {
-    int cmd = SetSendCommand(&send_work, 0x2D) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0x2D, 0x31)) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendData8(&send_work, arg1);
     SetSendData8(&send_work, arg2);
@@ -81,7 +82,7 @@ int __cnet_SendReq_RoomCreate(int arg0);
 /* Outbreak's value: 0x66 (source: CNRR(0x67, 0xA9)) */
 // src: MH1 0x005A91F0 (the code of MH1's __cnet_SendReq_RoomSetName)
 int func_0055E820(int arg0) {
-    int cmd = SetSendCommand(&send_work, 0x66) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0x66, 0x6A)) & 0xFFFF;
     SetSendStringData2(&send_work, arg0, strlen(arg0) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

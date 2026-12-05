@@ -19,64 +19,8 @@ int func_00560860(void);
 int func_005D10B0(void);
 
 // src: MH1 0x005AAC80
-int __cnet_SendSet_Logout(void) {
-    int cmd = SetSendCommand(&send_work, MH2V(GV(0x2, 0x1B), 0x1B)) & 0xFFFF;
-    SetSendCommandLen(&send_work);
-    Write_Socket(&send_work);
-    return cmd;
-}
-
-// src: MH1 0x005AAC80
-int __cnet_SendSet_ShutDown(void) {
-    int cmd = SetSendCommand(&send_work, MH2V(GV(0x4, 0x1B), 0x1B)) & 0xFFFF;
-    SetSendCommandLen(&send_work);
-    Write_Socket(&send_work);
-    return cmd;
-}
-
-// src: MH1 0x005AAC80
-int __cnet_SendReq_MatchRejection(void) {
-    int cmd = SetSendCommand(&send_work, MH2V(GV(0xb1, 0x1B), 0x1B)) & 0xFFFF;
-    SetSendCommandLen(&send_work);
-    Write_Socket(&send_work);
-    return cmd;
-}
-
-// src: MH1 0x005AAC80
-int __cnet_SendReq_TimingValue(void) {
-    int cmd = SetSendCommand(&send_work, MH2V(GV(0xd8, 0x1B), 0x1B)) & 0xFFFF;
-    SetSendCommandLen(&send_work);
-    Write_Socket(&send_work);
-    return cmd;
-}
-
-// src: MH1 0x005AAC80
-int LobbyPkt_CurrentPlace(void) {
-    int cmd = SetSendCommand(&send_work, MH2V(GV(0xda, 0x1B), 0x1B)) & 0xFFFF;
-    SetSendCommandLen(&send_work);
-    Write_Socket(&send_work);
-    return cmd;
-}
-
-// src: MH1 0x005AAC80
-int func_0055ECB0(void) {
-    int cmd = SetSendCommand(&send_work, MH2V(GV(0xdc, 0x1B), 0x1B)) & 0xFFFF;
-    SetSendCommandLen(&send_work);
-    Write_Socket(&send_work);
-    return cmd;
-}
-
-// src: MH1 0x005AAC80
 int func_00560860(void) {
     int cmd = SetSendCommand(&send_work, MH2V(GV(0xc3, 0x1B), 0x1B)) & 0xFFFF;
-    SetSendCommandLen(&send_work);
-    Write_Socket(&send_work);
-    return cmd;
-}
-
-// src: MH1 0x005AAC80
-int func_005D10B0(void) {
-    int cmd = SetSendCommand(&send_work, MH2V(GV(0xce, 0x1B), 0x1B)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;

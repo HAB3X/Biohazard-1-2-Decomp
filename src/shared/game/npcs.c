@@ -1,14 +1,14 @@
+/* The room's NPCs (survivors and such): 0x1170-byte objects from the pool D_003E8230, placed
+   from the 64 NPC records D_003614F0. */
+
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
 #include "enemy.h"
 #include "model.h"
-
-/* The room's NPCs (survivors and such): 0x1170-byte objects from the pool D_003E8230, placed
-   from the 64 NPC records D_003614F0. */
-
-void *memset(void *p, s32 c, u32 n);
+#include "item.h"
+#include "gamedecl.h"
 
 typedef struct {
     u8 active;          /* 0x00 */
@@ -41,17 +41,183 @@ typedef struct {
     u8 unk51[0x78 - 0x51];
 } NpcRecord;            /* 0x78 */
 
-extern NpcRecord D_003614F0[0x40];
+typedef struct {
+    u8 unk0[0x1170];
+} Obj1170;
 
-typedef struct { u8 unk0[0x1170]; } Obj1170;
+typedef struct {
+    u8 unk0[2];
+    u8 shared;          /* 0x02: uses the shared motions */
+    u8 unk3;            /* 0x03 */
+    u8 unk4;            /* 0x04: D_006E2480 */
+    u8 unk5;
+    s16 hp;             /* 0x06 */
+    f32 scale;          /* 0x08 */
+    f32 unkC;           /* 0x0C */
+    u8 unk10[4];
+} NpcModelInfo;         /* 0x14 */
+
+/* Placement fields, each through its own symbol (stride 0x78 like D_003614F0). */
+typedef struct {
+    s8 v;
+    u8 pad[0x77];
+} NpcPlaceS8;
+
+typedef struct {
+    f32 v[3];
+    u8 pad[0x6C];
+} NpcPlaceVec;
+typedef struct {
+    u16 v;
+    u8 pad[0x76];
+} NpcPlaceU16;
+typedef struct {
+    u8 v;
+    u8 pad[0x77];
+} NpcPlaceU8;
+typedef struct {
+    s32 v;
+    u8 pad[0x74];
+} NpcPlaceS32;
+
+/* An NPC's turn in a conversation (at 0x10A4). */
+typedef struct {
+    s8 state;           /* 0x0 */
+    u8 unk1[7];
+    s16 timer;          /* 0x8 */
+    u8 unkA[2];
+    s16 wait;           /* 0xC */
+} NpcCycle;
+
+typedef struct {
+    Vec3 p[3];
+} NpcSpots;
+
+/* Unless held (0xBA0 & 0x80000): its mode 0xFB7 becomes m (restarting its actions if it changes),
+   and it's shown. */
+#define NPC_MODE(n, m)                      \
+    if (!((n)->unkBA0 & 0x80000)) {         \
+        if ((n)->unkFB7 != (m)) {           \
+            (n)->act[0] = 0;                \
+            (n)->act[1] = 0;                \
+            (n)->act[2] = 0;                \
+            (n)->act[3] = 0;                \
+            (n)->unkFB8[0] = 0;             \
+        }                                   \
+        (n)->unkFB7 = (m);                  \
+        (n)->visible = 1;                   \
+    }
+
+#define NPC_WAKE(n) NPC_MODE(n, 0)
+
+extern NpcRecord D_003614F0[0x40];
 extern Obj1170 D_003E8230[10];
 extern Npc *D_00386BA0[10];         /* the free ones */
-extern s16 D_0023BDFC;              /* free */
 extern Npc *D_0023BE00;             /* the list's last */
 extern Npc *D_0023BE04;             /* the list */
+extern NpcModelInfo D_006E2490[];
+extern s32 D_006E2480[];
+extern s32 D_006E7C30[];
+extern f32 **D_006E7C50[];
+extern u8 D_003F3090[][0x1468];     /* the NPC models */
+extern u8 D_004948D0[];
+
+/* Puts item slot in an NPC's hand. */
+extern u8 D_003967D2[][0x3C];
+
+extern u8 D_003967F8[][0x3C];
+extern DrawObjFull D_00476DD0[];
+extern NpcPlaceS8 D_003614F1[0x40];     /* .scenario */
+extern NpcPlaceVec D_003614F8[0x40];    /* .pos */
+extern NpcPlaceU16 D_00361504[0x40];    /* .heading */
+extern NpcPlaceU8 D_0036150E[0x40];     /* .state */
+extern NpcPlaceS32 D_00361518[0x40];    /* .unk28 */
+extern u32 D_0048AD90[];
+extern NpcSpots D_006FB650;     /* the spots Npc_IsNearSpot checks */
+extern DrawObjFull *D_0023BDF4;     /* the things */
+
+void *memset(void *p, s32 c, u32 n);
+void func_006399A0(Npc *n);
+void func_005BB7C0(u8 slot, u8 model, u8 a, u8 b);
+void func_0062E0F0(void *o);
+s8 func_006BC9D0(void *o);
+Npc *func_00651810(u16 model);
+s32 ItemSlot_TestFlags(s16 id, s32 a);
+void *func_005813A0(u8 slot);
+s16 Char_GetHeldWeaponKind(void *o);
+void func_0064FB70(s32 type, u8 id, u8 *b, u8 player);   /* (marks.c: s32s) */
+void flMemcpy(void *dst, const void *src, s32 n);
+void func_001D6E20(s32 a);
+s32 func_00347340(void *o, s32 a, s32 b);
+void func_00692080(Npc *n);
+void func_00689E50(Npc *n);
+void func_0068B630(Npc *n);
+void func_006BA8D0(Npc *n);
+void func_006A4700(Npc *n);
+void func_00692D80(Npc *n);
+void func_00690670(Npc *n);
+void func_0068FB70(Npc *n);
+s32 func_00651EF0(void);
+void func_005516D0(Npc *n);
+void func_0062D2C0(Npc *n);
+void func_00634670(Npc *n);
+void func_005E9390(Npc *n);
+void func_005E9220(Npc *n);
+void func_00346B90(void *o);
+void func_00652910(Npc *n);
+void func_005ABBE0(f32 r, f32 *pos, void *o, s32 a);
+
+/* The NPCs' update: by state, then the common parts. */
+s32 func_001AF510(void);
+
+s32 func_0064FD50(s32 a, s32 slot);
+void func_00632180(Npc *n);
+void func_0062CB30(void *o);
+void func_0062CA30(void *o);
+void func_0062CD00(void *o);
+void func_0062CC50(void *o);
+s32 func_0067DA50(s8 *area, f32 *pos);
+s32 Npc_FindRecord(s32 model, s32 hp, u32 flags);
+s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading);
+void func_001D50F0(u8 slot, u8 model, u8 a);
+void send_room_member_op(u8 slot, u8 model, u8 a, u8 b);
+void func_00652B50(Npc *n, s32 a);
+void *func_00686150(s32 a, u16 model, s32 b);
+s32 func_006861F0(s32 a, u16 model);
+void func_0068A6E0(Npc *n);
+f32 func_00634380(Npc *n, f32 *pos);
+s32 func_0068A950(Npc *n);
+void func_0068AAB0(Npc *n, s32 a);
+void func_0068AB80(Npc *n, s32 a);
+s32 func_0068AA00(Npc *n);
+s32 func_0068AA70(Npc *n, s32 a);
+s32 func_0068A9B0(Npc *n);
+s32 func_0068A9C0(Npc *n);
+void func_0068AD30(Npc *n);
+s32 func_0068ACA0(Npc *n);
+s32 func_0068A660(Npc *n);
+void func_005403E0(s32 a, s32 b);
+s32 func_0068B1B0(Npc *n);
+s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+
+/* The next point on the way from b to a through the room's route nodes (navnodes.c). */
+s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
+
+void func_00639CE0(Npc *n);
+void func_00689F40(Npc *n);
+void func_00689FE0(Npc *n);
+void func_0068A0A0(Npc *n);
+void func_0068A0B0(Npc *n);
+void func_0068A0C0(Npc *n);
+void func_0068A0D0(Npc *n);
+void func_0068A0E0(Npc *n);
+void func_0068A0F0(Npc *n);
+void func_005F4380(Npc *n);
+void func_005F46A0(Npc *n);
+void func_005F40C0(Npc *n);
 
 /* A free NPC (keeping its kind), put first in the list (last with back). */
-Npc *func_006510E0(s32 back) {
+Npc *Npc_Alloc(s32 back) {
     Npc *n;
     u8 kind;
 
@@ -83,39 +249,10 @@ Npc *func_006510E0(s32 back) {
     return n;
 }
 
-typedef struct {
-    u8 unk0[2];
-    u8 shared;          /* 0x02: uses the shared motions */
-    u8 unk3;            /* 0x03 */
-    u8 unk4;            /* 0x04: D_006E2480 */
-    u8 unk5;
-    s16 hp;             /* 0x06 */
-    f32 scale;          /* 0x08 */
-    f32 unkC;           /* 0x0C */
-    u8 unk10[4];
-} NpcModelInfo;         /* 0x14 */
-
-extern NpcModelInfo D_006E2490[];
-extern s32 D_006E2480[];
-extern s32 D_006E7C30[];
-extern f32 **D_006E7C50[];
-extern s32 D_0023AE88;
-extern u8 D_00341EB0[];
-extern u8 D_003F3090[][0x1468];     /* the NPC models */
-extern u8 D_004BBA40[];
-extern u8 D_004B7BA0[];
-extern u8 D_004B9AF0[];
-extern u8 D_004948D0[];
-void func_006399A0(Npc *n);
-void func_005BB7C0(u8 slot, u8 model, u8 a, u8 b);
-void func_0062E0F0(void *o);
-s8 func_006BC9D0(void *o);
-
 /* A new NPC of model. */
-Npc *func_00651810(u16 model);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; 50 instructions differ (original: 193) */
 Npc *func_00651810(u16 model) {
-    Npc *n = func_006510E0(1);
+    Npc *n = Npc_Alloc(1);
     NpcModelInfo *info;
     f32 *m;
     u8 i;
@@ -200,21 +337,13 @@ Npc *func_00651810(u16 model) {
 }
 #endif
 
-/* Puts item slot in an NPC's hand. */
-extern u8 D_003967D2[][0x3C];
-extern u8 D_003967F8[][0x3C];
-s32 func_00583EA0(s16 id, s32 a);
-void *func_005813A0(u8 slot);
-s16 func_005C1240(void *o);
-
-void func_00635390(DrawObjFull *o, s32 slot);
 void func_00635390(DrawObjFull *o, s32 slot) {
     s32 owner;
 
     if (slot == 0) {
         return;
     }
-    if (func_00583EA0(D_003967D2[(u8)slot][0], 1) == 0) {
+    if (ItemSlot_TestFlags(D_003967D2[(u8)slot][0], 1) == 0) {
         return;
     }
     o->unkC7C = slot;
@@ -225,7 +354,7 @@ void func_00635390(DrawObjFull *o, s32 slot) {
     }
     *(s16 *)D_003967F8[o->unkC7C] = owner;
     func_005813A0(o->unkC7C);
-    o->unkCA8 = func_005C1240(o);
+    o->unkCA8 = Char_GetHeldWeaponKind(o);
 }
 
 void func_005E91A0(Npc *n) {
@@ -241,8 +370,6 @@ void func_005E91A0(Npc *n) {
     }
 }
 
-void func_0064FB70(s32 type, u8 id, u8 *b, u8 player);   /* (marks.c: s32s) */
-
 void func_005F4B30(u8 slot) {
     u8 b[4];
 
@@ -254,7 +381,6 @@ void func_005F4B30(u8 slot) {
 }
 
 /* Starts NPC n's next step: unkFD0 cleared, the step count up. */
-void func_0068A6E0(Npc *n);
 void func_0068A6E0(Npc *n) {
     n->unkFD0[0] = 0;
     n->unk1150++;
@@ -263,7 +389,6 @@ void func_0068A6E0(Npc *n) {
 }
 
 /* Whether NPC record i's model is one the scenario loads (1) or not (-1). */
-s32 func_00652AC0(s32 i, s32 scenario);
 s32 func_00652AC0(s32 i, s32 scenario) {
     NpcRecord *r = &D_003614F0[i];
     s32 k;
@@ -276,22 +401,8 @@ s32 func_00652AC0(s32 i, s32 scenario) {
     return -1;
 }
 
-void func_0064F690(u8 type, s16 id);
-void flMemcpy(void *dst, const void *src, s32 n);
-void func_001D6E20(s32 a);
-s32 func_00347340(void *o, s32 a, s32 b);
-void func_00692080(Npc *n);
-void func_00689E50(Npc *n);
-void func_0068B630(Npc *n);
-void func_006BA8D0(Npc *n);
-void func_006A4700(Npc *n);
-void func_00692D80(Npc *n);
-void func_00690670(Npc *n);
-void func_0068FB70(Npc *n);
-
 /* Places the scenario's NPCs from their records. */
-s32 func_00651EF0(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; 184 instructions differ (original: 282) */
 s32 func_00651EF0(void) {
     NpcRecord *r;
     Npc *n;
@@ -427,12 +538,6 @@ s32 func_00651EF0(void) {
 }
 #endif
 
-extern DrawObjFull D_00476DD0[];
-void func_005516D0(Npc *n);
-void func_0062D2C0(Npc *n);
-void func_00634670(Npc *n);
-void func_005E9390(Npc *n);
-
 /* The NPCs in our scenario when the room starts. */
 void func_00651660(void) {
     Npc *n = D_0023BE04;
@@ -455,14 +560,6 @@ void func_00651660(void) {
         n = n->next;
     }
 }
-
-void func_005E9220(Npc *n);
-void func_00346B90(void *o);
-void func_00652910(Npc *n);
-void func_005ABBE0(f32 r, f32 *pos, void *o, s32 a);
-s32 func_001AF510(void);
-s32 func_0064FD50(s32 a, s32 slot);
-void func_00632180(Npc *n);
 
 /* An NPC being pushed (0xD80 a frame for 0xD90 frames, ending at 0xD74): 2 while it lasts, 1
    on its last frame, 0 when there's none (or it can't be pushed now, which cancels it). */
@@ -507,29 +604,9 @@ s32 func_0058DC10(Npc *n) {
     }
     return 1;
 }
-void func_0062CB30(void *o);
-void func_0062CA30(void *o);
-void func_0062CD00(void *o);
-void func_0062CC50(void *o);
-s32 func_0067DA50(s8 *area, f32 *pos);
-void func_0067D7C0(s8 area, s8 prev);
-f32 func_0067DAF0(u8 area);
 
 /* Once a frame: the NPCs (only those in our scenario do anything). */
-void func_00651340(void);
-/* Placement fields, each through its own symbol (stride 0x78 like D_003614F0). */
-typedef struct { s8 v; u8 pad[0x77]; } NpcPlaceS8;
-typedef struct { f32 v[3]; u8 pad[0x6C]; } NpcPlaceVec;
-typedef struct { u16 v; u8 pad[0x76]; } NpcPlaceU16;
-typedef struct { u8 v; u8 pad[0x77]; } NpcPlaceU8;
-typedef struct { s32 v; u8 pad[0x74]; } NpcPlaceS32;
-extern NpcPlaceS8 D_003614F1[0x40];     /* .scenario */
-extern NpcPlaceVec D_003614F8[0x40];    /* .pos */
-extern NpcPlaceU16 D_00361504[0x40];    /* .heading */
-extern NpcPlaceU8 D_0036150E[0x40];     /* .state */
-extern NpcPlaceS32 D_00361518[0x40];    /* .unk28 */
-
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 68 instructions differ (original: 198), File 2: 108 instructions differ (original: 214) */
 void func_00651340(void) {
     NpcRecord *r;
     Npc *n = D_0023BE04;
@@ -623,10 +700,7 @@ void func_00651340(void) {
 }
 #endif
 
-#include "item.h"
-
 /* Script op: the NPCs of model args[0] hold item args[1] (if they carry it). */
-s32 func_0065C020(u32 *args);
 s32 func_0065C020(u32 *args) {
     s8 model = *(s8 *)&args[0];
     s32 i;
@@ -652,12 +726,13 @@ s32 func_0065C020(u32 *args) {
     return 0;
 }
 
+#pragma push
+
+#pragma optimization_level 4
+
 /* The (first unplaced) NPC record of a model: its hp (if >= 0) and its flags (top bits: 0x80000000
    clear, 0x40000000 set, 0x20000000 assign the low byte); flags2 follows flags 0x10 and 0x40. */
-s32 func_00652610(s32 model, s32 hp, u32 flags);
-#pragma push
-#pragma optimization_level 4
-s32 func_00652610(s32 model, s32 hp, u32 flags) {
+s32 Npc_FindRecord(s32 model, s32 hp, u32 flags) {
     u8 i;
     NpcRecord *r;
 
@@ -691,18 +766,18 @@ s32 func_00652610(s32 model, s32 hp, u32 flags) {
     }
     return 0;
 }
-#pragma pop
 
-u16 func_001ADEF0(s32 n);
+#pragma pop
 
 void func_00652360(void) {
 }
 
-/* The NPC of a model (in this variant) is placed at (x, y, z); its map mark shown. */
-s32 func_00652370(s32 model, s32 x, s32 y, s32 z);
 #pragma push
+
 #pragma optimization_level 4
-s32 func_00652370(s32 model, s32 x, s32 y, s32 z) {
+
+/* The NPC of a model (in this variant) is placed at (x, y, z); its map mark shown. */
+s32 Npc_PlaceModel(s32 model, s32 x, s32 y, s32 z) {
     u8 i;
     s32 ok;
     NpcRecord *r;
@@ -710,8 +785,7 @@ s32 func_00652370(s32 model, s32 x, s32 y, s32 z) {
     for (i = 0; i < 0x40; i++) {
         r = &D_003614F0[i];
         ok = 1;
-        if (r->only != 0 && (s8)(s32)r->only - 1
- != (func_001ADEF0(2) & 3)) {
+        if (r->only != 0 && (s8)(s32)r->only - 1 != (func_001ADEF0(2) & 3)) {
             ok = 0;
         }
         if (model == r->model && ok) {
@@ -733,12 +807,14 @@ s32 func_00652370(s32 model, s32 x, s32 y, s32 z) {
     }
     return 0;
 }
+
 #pragma pop
 
-/* Where an unplaced NPC of a model will be: its scenario, position and heading. */
-s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading);
 #pragma push
+
 #pragma optimization_level 4
+
+/* Where an unplaced NPC of a model will be: its scenario, position and heading. */
 s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading) {
     u8 i;
 
@@ -754,11 +830,11 @@ s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading) {
     }
     return 0;
 }
+
 #pragma pop
 
 /* The NPC of a model is no longer placed. */
-s32 func_006527B0(u32 model);
-s32 func_006527B0(u32 model) {
+s32 Npc_UnplaceModel(u32 model) {
     u8 i;
 
     for (i = 0; i < 0x40; i++) {
@@ -770,10 +846,6 @@ s32 func_006527B0(u32 model) {
     return 0;
 }
 
-void flCompact(void);
-void func_001D50F0(u8 slot, u8 model, u8 a);
-void send_room_member_op(u8 slot, u8 model, u8 a, u8 b);
-
 /* NPC slot's model (and its held item's). */
 void func_005BB7C0(u8 slot, u8 model, u8 a, u8 b) {
     flCompact();
@@ -781,22 +853,6 @@ void func_005BB7C0(u8 slot, u8 model, u8 a, u8 b) {
     send_room_member_op(slot, model, a, b);
     flCompact();
 }
-
-/* The NPCs' update: by state, then the common parts. */
-s32 func_001AF510(void);
-s32 func_0064FD50(s32 a, s32 slot);
-void func_00652B50(Npc *n, s32 a);
-/* An NPC's turn in a conversation (at 0x10A4). */
-typedef struct {
-    s8 state;           /* 0x0 */
-    u8 unk1[7];
-    s16 timer;          /* 0x8 */
-    u8 unkA[2];
-    s16 wait;           /* 0xC */
-} NpcCycle;
-
-void *func_00686150(s32 a, u16 model, s32 b);
-s32 func_006861F0(s32 a, u16 model);
 
 /* Steps NPC n's conversation turn b: waits for a speaker as its model (func_00686150) and the
    length of its line (0xDBC), asks to talk (0xDA8), holds while func_006861F0 says so, then
@@ -852,8 +908,9 @@ void func_005F41F0(Npc *n, NpcCycle *b) {
         break;
     }
 }
+
 /* An NPC's life: 2 dead (0xBA0 & 0x20), 1 dying once its action is 3 or later, else 0. */
-s32 func_005F4080(Npc *n) {
+s32 Npc_GetLifeState(Npc *n) {
     s32 f = n->unkBA0;
 
     if (f & 0x20) {
@@ -864,34 +921,16 @@ s32 func_005F4080(Npc *n) {
     }
     return 0;
 }
-extern u16 D_0048AFB0[][6];
-extern u32 D_0048AD90[];
-void func_0068A6E0(Npc *n);
-typedef struct {
-    Vec3 p[3];
-} NpcSpots;
-extern NpcSpots D_006FB650;     /* the spots func_0068A700 checks */
-f32 func_00634380(Npc *n, f32 *pos);
 
 /* Whether the NPC is within 170 of spot i. */
-s32 func_0068A700(Npc *n, s32 i) {
+s32 Npc_IsNearSpot(Npc *n, s32 i) {
     NpcSpots t = D_006FB650;
 
     return 170.0f > func_00634380(n, &t.p[i].x);
 }
-s32 func_0068A950(Npc *n);
-void func_0068AAB0(Npc *n, s32 a);
-void func_0068AB80(Npc *n, s32 a);
-s32 func_0068AA00(Npc *n);
-s32 func_0068AA70(Npc *n, s32 a);
-s32 func_0068A9B0(Npc *n);
-s32 func_0068A9C0(Npc *n);
-void func_0068AD30(Npc *n);
-s32 func_0068ACA0(Npc *n);
-s32 func_0068A660(Npc *n);
-void func_005403E0(s32 a, s32 b);
+
 /* The NPC's state becomes s (0xFCF), its steps from the start. */
-void func_005F4BB0(Npc *n, s8 s) {
+void Npc_SetState(Npc *n, s8 s) {
     n->unkFD0[3] = 0;
     n->unkFD0[2] = 0;
     n->unkFD0[1] = 0;
@@ -899,26 +938,10 @@ void func_005F4BB0(Npc *n, s8 s) {
     n->unkFCF = s;
 }
 
-/* Unless held (0xBA0 & 0x80000): its mode 0xFB7 becomes m (restarting its actions if it changes),
-   and it's shown. */
-#define NPC_MODE(n, m)                      \
-    if (!((n)->unkBA0 & 0x80000)) {         \
-        if ((n)->unkFB7 != (m)) {           \
-            (n)->act[0] = 0;                \
-            (n)->act[1] = 0;                \
-            (n)->act[2] = 0;                \
-            (n)->act[3] = 0;                \
-            (n)->unkFB8[0] = 0;             \
-        }                                   \
-        (n)->unkFB7 = (m);                  \
-        (n)->visible = 1;                   \
-    }
-#define NPC_WAKE(n) NPC_MODE(n, 0)
-
-extern DrawObjFull *D_0023BDF4;     /* the things */
 /* Whether player p will do: 2 not (gone, hidden or down: 0xBA0 & 0x1E0), 1 the NPC is held
    (0xBA0 & 0x80000), 0 yes. */
 static s32 func_005F3C30(Npc *n, DrawObjFull *p);
+
 static s32 func_005F3C30(Npc *n, DrawObjFull *p) {
     if (p->active && p->visible) {
         if (n->unkBA0 & 0x80000) {
@@ -928,12 +951,10 @@ static s32 func_005F3C30(Npc *n, DrawObjFull *p) {
     }
     return 2;
 }
-f32 func_00634380(Npc *n, f32 *pos);
 
 /* Finds what the NPC looks for (0xFCD's way, 0xFF6) into 0x1024: 0 the player numbered, 1 the
    character, 2 the NPC of that model, 3 the thing of that kind, 4/5 the nearest/farthest player
    in its room (within 0xFD8), 6/7 NPCs and 8/9 things the same way, 10 its target. */
-void func_005F3C90(Npc *n);
 void func_005F3C90(Npc *n) {
     DrawObjFull *best = NULL;
     s32 i;
@@ -1070,6 +1091,7 @@ void func_005F3C90(Npc *n) {
     }
     n->unk1024 = best;
 }
+
 /* Queues a func_00652B50 request (0x1138, 0x1139). */
 void func_005F4BD0(Npc *n, u8 kind) {
     n->unk1138 = 1;
@@ -1078,7 +1100,6 @@ void func_005F4BD0(Npc *n, u8 kind) {
 
 /* Whether it has a player to follow: online only for its owner (func_0064FD50), it looks
    (func_005F3C90) every 8 frames and takes the one found. */
-s32 func_0068B4E0(Npc *n);
 s32 func_0068B4E0(Npc *n) {
     s32 p;
 
@@ -1109,12 +1130,11 @@ s32 func_0068B4E0(Npc *n) {
         return 0;
     }
     return 1;
-
 }
 
 /* The player it follows (0x1020, 1-based; 0 none): while held (0xBA0 & 0x80000) the one holding
    it (0xC66), else it lets go of one that's down (0xBA0 & 0x1E0) unless func_0068B4E0 says. */
-u8 func_0068AF60(Npc *n) {
+u8 Npc_GetFollowedPlayer(Npc *n) {
     u8 i;
 
     if (n->unkBA0 & 0x80000) {
@@ -1138,38 +1158,35 @@ u8 func_0068AF60(Npc *n) {
     }
     return n->unk1020;
 }
+
 /* Lets go of its player once they're in different rooms; always 1. */
 s32 func_0068B0A0(Npc *n) {
     DrawObjFull *p = &D_00476DD0[n->unk1020 - 1];
 
     if (n->unk1E2 != p->unk1E2) {
-
         NPC_WAKE(n);
         n->unk1020 = 0;
     }
     return 1;
 }
+
 /* Always 1 (a byte tested against 0x20000000). */
 s32 func_0068B130(Npc *n, DrawObjFull *p) {
     return !(p->unk54F & 0x20000000);
 }
-f32 func_00634380(Npc *n, f32 *pos);
+
 /* Stops following (telling the others if it's ours) and isn't held any more. */
-void func_0068B150(Npc *n) {
+void Npc_StopFollowing(Npc *n) {
     if (func_0064FD50(1, n->slot)) {
         func_00652B50(n, 3);
     }
     n->unk1020 = 0;
     n->unkBA0 &= ~0x80000;
 }
-s32 func_0068B1B0(Npc *n);
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
-/* The next point on the way from b to a through the room's route nodes (navnodes.c). */
-s8 func_00602A20(f32 *out, f32 *a, f32 *b);
 
 /* Walking up to player p: aims at where they stand (or, past a wall or with the 0x78th part
-   flag, func_00602A20's way round), and stops within 100 or blocked. */
-void func_0068AD40(Npc *n, DrawObjFull *p) {
+   flag, Nav_NextPoint's way round), and stops within 100 or blocked. */
+void Npc_WalkToPlayer(Npc *n, DrawObjFull *p) {
     s32 hit;
 
     switch ((u8)n->unkFD0[3]) {
@@ -1179,7 +1196,7 @@ void func_0068AD40(Npc *n, DrawObjFull *p) {
             break;
         }
         n->unkFD0[3] = 1;
-        func_00602A20(n->unkFDC, n->unkFDC, n->unk38);
+        Nav_NextPoint(n->unkFDC, n->unkFDC, n->unk38);
     case 1:
         if (func_00549860(n->unk38, n->unkFDC, 0x4FFFF, 0, &hit) == 1 || (n->unkF4[0x16C - 0xF4] & 1)) {
             n->unkFD0[3] = 0;
@@ -1190,9 +1207,9 @@ void func_0068AD40(Npc *n, DrawObjFull *p) {
         break;
     }
 }
-/* Walking to `to`: as func_0068AD40, stopping within 50. */
-void func_0068AE50(Npc *n, f32 *to);
-void func_0068AE50(Npc *n, f32 *to) {
+
+/* Walking to `to`: as Npc_WalkToPlayer, stopping within 50. */
+void Npc_WalkTo(Npc *n, f32 *to) {
     s32 hit;
 
     switch ((u8)n->unkFD0[3]) {
@@ -1202,7 +1219,7 @@ void func_0068AE50(Npc *n, f32 *to) {
             break;
         }
         n->unkFD0[3] = 1;
-        func_00602A20(n->unkFDC, to, n->unk38);
+        Nav_NextPoint(n->unkFDC, to, n->unk38);
     case 1:
         if (func_00549860(n->unk38, n->unkFDC, 0x4FFFF, 0, &hit) == 1 || (n->unkF4[0x16C - 0xF4] & 1)) {
             n->unkFD0[3] = 0;
@@ -1214,26 +1231,24 @@ void func_0068AE50(Npc *n, f32 *to) {
     }
 }
 
-
-
-/* Following its player (0x1020): stays put near (100), walks up (func_0068AD40) further away,
+/* Following its player (0x1020): stays put near (100), walks up (Npc_WalkToPlayer) further away,
    and gives up past 300. */
-void func_0068A780(Npc *n) {
+void Npc_FollowPlayer(Npc *n) {
     DrawObjFull *p;
     f32 d;
 
     n->unkFD8 = 300.0f;
-    if (func_0068AF60(n)) {
+    if (Npc_GetFollowedPlayer(n)) {
         p = &D_00476DD0[n->unk1020 - 1];
         if (func_0068B0A0(n) && func_0068B130(n, p)) {
             d = func_00634380(n, p->unk38);
             if (d > 300.0f) {
-                func_0068B150(n);
+                Npc_StopFollowing(n);
                 NPC_WAKE(n);
             } else if (!(p->unkBA0 & 0x10000) || !func_0068B1B0(n)) {
                 if (d > 100.0f) {
                     NPC_MODE(n, 1);
-                    func_0068AD40(n, p);
+                    Npc_WalkToPlayer(n, p);
                     return;
                 }
                 NPC_WAKE(n);
@@ -1246,14 +1261,14 @@ void func_0068A780(Npc *n) {
 void func_0068A170(Npc *n) {
     switch (n->unk1150) {
     case 0:
-        func_0068A780(n);
-        if (func_0068A700(n, 0)) {
+        Npc_FollowPlayer(n);
+        if (Npc_IsNearSpot(n, 0)) {
             func_0068A6E0(n);
             return;
         }
         break;
     case 1:
-        func_0068A780(n);
+        Npc_FollowPlayer(n);
         if (func_0068A950(n)) {
             func_0068A6E0(n);
         }
@@ -1312,8 +1327,8 @@ void func_0068A170(Npc *n) {
         }
         break;
     case 9:
-        func_0068A780(n);
-        if (func_0068A700(n, 1)) {
+        Npc_FollowPlayer(n);
+        if (Npc_IsNearSpot(n, 1)) {
             func_0068A6E0(n);
         }
         break;
@@ -1340,8 +1355,8 @@ void func_0068A170(Npc *n) {
         }
         break;
     case 13:
-        func_0068A780(n);
-        if (func_0068A700(n, 2)) {
+        Npc_FollowPlayer(n);
+        if (Npc_IsNearSpot(n, 2)) {
             func_0068A6E0(n);
         }
         break;
@@ -1350,7 +1365,7 @@ void func_0068A170(Npc *n) {
         if (func_0068A660(n)) {
             func_005403E0(0x35, 1);
             n->unk544 = 0;
-            func_005F4BB0(n, 4);
+            Npc_SetState(n, 4);
             func_0068A6E0(n);
         }
         break;
@@ -1359,13 +1374,10 @@ void func_0068A170(Npc *n) {
         break;
     }
 }
-void func_00639CE0(Npc *n);
 
 /* Empty (a debug hook). */
 void func_005F4C10(Npc *n) {
 }
-
-extern u8 D_0048BF93[];         /* counts frames */
 
 /* Every 30 (2-frame) ticks, in its kind's slot: the NPC's idle func_00652B50 requests (3 in the
    slot 15 later; 5 when 0xBA0 has 0x80000, else 7 in action 1 and 0 in most of action 2). */
@@ -1385,15 +1397,35 @@ void func_0058DD50(Npc *n) {
             switch (n->act[0]) {
             case 1:
                 switch (n->act[1]) {
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
-                case 8: case 9: case 10: case 11: case 12: case 13: case 14:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
                     func_00652B50(n, 7);
                     break;
                 }
                 break;
             case 2:
                 switch (n->act[1]) {
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
                 case 10:
                     func_00652B50(n, 0);
                     break;
@@ -1411,15 +1443,6 @@ void func_005F4BE0(Npc *n) {
         func_00652B50(n, n->unk1139);
     }
 }
-
-void func_00689F40(Npc *n);
-void func_00689FE0(Npc *n);
-void func_0068A0A0(Npc *n);
-void func_0068A0B0(Npc *n);
-void func_0068A0C0(Npc *n);
-void func_0068A0D0(Npc *n);
-void func_0068A0E0(Npc *n);
-void func_0068A0F0(Npc *n);
 
 void func_00689E50(Npc *n) {
     switch (n->unkFCF) {
@@ -1515,10 +1538,6 @@ void func_00689FE0(Npc *n) {
     func_005F41F0(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-void func_005F4380(Npc *n);
-void func_005F46A0(Npc *n);
-void func_005F40C0(Npc *n);
-
 void func_0068A0A0(Npc *n) {
     FIELD(n, u8, 0x32) = 0xFF;
     func_005F4380(n);
@@ -1539,9 +1558,9 @@ void func_0068A0D0(Npc *n) {
 void func_0068A0E0(Npc *n) {
 }
 
-/* State 2: alive (func_005F4080 0), or on to state 3 (1) or 4 (dead). */
+/* State 2: alive (Npc_GetLifeState 0), or on to state 3 (1) or 4 (dead). */
 void func_0068A0F0(Npc *n) {
-    s32 r = func_005F4080(n);
+    s32 r = Npc_GetLifeState(n);
 
     if (r == 0) {
         func_0068A170(n);

@@ -1,6 +1,7 @@
 /* NETWK.BIN: short functions of the lobby server client. */
 #include "common.h"
 #include "mh1/lbnet.h"
+#include "netwk_ver.h"
 
 int func_00556880();
 int __cnet_SendSet_LoginFinish();
@@ -79,7 +80,7 @@ s32 func_0055EC90(u16 *arg0) {
 
 /* Sends command 0xBD with a halfword; returns the packet's sequence number. */
 int __cnet_Send_PatchLineCheck(int value) {
-    int seq = (u16)SetSendCommand(&send_work, 0xBD);
+    int seq = (u16)SetSendCommand(&send_work, BY_GAME(0xBD, 0xC1));
 
     SetSendData16(&send_work, value);
     SetSendCommandLen(&send_work);

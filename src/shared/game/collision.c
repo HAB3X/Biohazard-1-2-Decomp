@@ -1,9 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
-#include "common.h"
-#include "vu0.h"
-
 /* GAME.BIN: line-of-sight tests against the room's collision triangles. The second collision grid
    (see collgrid.c) gives the cells a segment crosses; each cell lists triangles (-1 ends). */
+
+#include "common.h"
+#include "vu0.h"
+#include "gamedecl.h"
 
 typedef struct {
     u32 unk0;           /* cell width */
@@ -21,8 +22,6 @@ typedef struct {
     s32 unk40[2];
 } CollGrids;
 
-extern CollGrids D_003938A8;
-
 /* A triangle: its kind (low byte), sub-kind and id, three vertices, the plane (normal, d). */
 typedef struct {
     u32 info;
@@ -31,27 +30,119 @@ typedef struct {
     f32 d;              /* 0x34 */
 } CollTri;
 
-extern f32 D_00239CA8;  /* 0.001 */
-
-u32 flConvertRtoS(f32 rad);
-f32 flArcCos(f32 x);
-void func_00340FC0(f32 s, const f32 *dir, const f32 *p, f32 *out);
-void func_003405D0(f32 *out, const f32 *v, f32 s);
-s32 func_00340C50(const f32 *poly, const f32 *p, s32 n);
-void func_00341460(const f32 *n, const f32 *a, const f32 *b, f32 *m);
-void flmatInit(f32 *m);
-
 typedef struct {
     f32 x, y, z;
 } Vec3f;
 
+/* A sphere moving from from to pos (radius r, len apart). */
+typedef struct {
+    f32 pos[3];         /* 0x00 */
+    f32 from[3];        /* 0x0C */
+    f32 r;              /* 0x18 */
+    f32 len;            /* 0x1C */
+} CollSweep;
+
+typedef struct {
+    f32 v[3];
+} CollVec;
+
+/* The room objects' grid (D_00395EA0: cells of 50, from x, z) and the objects (0x3C each). */
+typedef struct {
+    f32 x;              /* 0x0 */
+    f32 y;              /* 0x4 */
+    f32 z;              /* 0x8 */
+    s16 w;              /* 0xC: cells along x */
+    s16 d;              /* 0xE: along z */
+} ObjGrid;
+
+typedef struct {
+    u8 unk0[0x18];
+    s8 x;               /* 0x18: its cell */
+    s8 z;               /* 0x19 */
+    u8 unk1A[5];
+    s8 w;               /* 0x1F: its size in cells */
+    s8 floor;           /* 0x20 */
+    s8 d;               /* 0x21 */
+    u8 unk22[0x3C - 0x22];
+} GridObj;
+
+/* A cell of the objects' grid. */
+typedef struct {
+    s8 x;
+    u8 unk1[3];
+    s8 z;
+    u8 unk5[3];
+} GridCell;
+
+/* The probes of func_0054BF70 round the next cell boundary: blocked (2 and up) or not. */
+#define GRID_BLOCKED(c, q, floor) (func_0067E790(c, q, floor) >= 2)
+
+/* The head every character and thing shares. */
+typedef struct {
+    s8 active;
+    s8 visible;
+    u8 type;            /* 0x2: 0 a player, 2 an enemy */
+    u8 unk3[0x141 - 0x3];
+    u8 unk141;          /* 0x141: (a state) */
+    u8 unk142;
+    u8 unk143;          /* 0x143: flags */
+} HitHead;
+
+extern CollGrids D_003938A8;
+extern u8 D_004747C0[0x10][0x60];   /* (D_00470090's switch entries, see aots.c) */
+extern CollTri D_0070E750[0x1F];
+extern CollTri *D_0070F120[];   /* the triangles hit this time */
+extern f32 D_006DB1C0[][2];     /* per quarter of a cell: which way the next cells lie */
+extern s16 D_0023BECC;
+extern s8 D_0023BEC8;
+extern u16 D_003065AC[];
+extern s16 D_00472FB0[][24];
+extern u16 D_00470928[];
+
+/* The walls the sphere touched this frame (up to 6). */
+extern s16 D_0070EE50[];        /* 1: touched at an edge or corner */
+
+extern s16 D_0070EE60[];        /* the side (1: behind the plane) and 2: past it */
+extern f32 D_0070EE70[][3];     /* the point on the plane (edge touches) */
+extern f32 D_0070EED0[][3];     /* the point touched */
+extern f32 D_0070EF30[][3];     /* where the sphere was */
+extern CollTri D_0070EF90[];    /* the walls */
+extern s8 D_0023BED0[];         /* the walls that pushed this time */
+extern f32 D_00239E70;          /* the longest push, as a share of the move */
+extern ObjGrid D_00395EA0;
+extern GridObj D_00395720[];
+
+u32 flConvertRtoS(f32 rad);
+f32 flArcCos(f32 x);
+s32 func_00340C50(const f32 *poly, const f32 *p, s32 n);
+void func_00341460(const f32 *n, const f32 *a, const f32 *b, f32 *m);
+void flmatInit(f32 *m);
+s32 Coll_SegmentCrossTriangle(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag);
+s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open);
+s32 func_0054D150(s32 *cell, const f32 *from, const f32 *to, f32 *hit, s32 a, u8 *kind);
+s16 func_005E7280(CollSweep *s, f32 *push);
+s32 func_005E6200(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal);
+
+void func_00340410(f32 *out, const f32 *a, const f32 *b);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void func_003408A0(f32 *out, const f32 *v);
+s32 func_005E55D0(CollSweep *s, const f32 *n, const f32 *p, f32 *out);
+void func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
+s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n);
+s8 func_005E8180(CollSweep *s, f32 *out, s8 k);
+s8 func_0067E490(GridCell *c, const f32 *p);
+s8 func_0067E570(GridCell *c, const f32 *p);
+s8 func_0067E790(GridCell *c, const f32 *p, s8 floor);
+void func_0067DA50(s8 *floor, const f32 *p);
+
 /* Whether p is over grid 1 (in x/z). */
-s32 func_005E5340(const f32 *p) {
+s32 Coll_IsOverGrid1(const f32 *p) {
     s32 r;
 
     if (p[0] < D_003938A8.g[1].unk10 || p[2] < D_003938A8.g[1].unk14) {
         r = 0;
-    } else if (p[0] < D_003938A8.g[1].unk10 + D_003938A8.g[1].unk0 * D_003938A8.g[1].ny && p[2] < D_003938A8.g[1].unk14 + D_003938A8.g[1].unk4 * D_003938A8.g[1].nx) {
+    } else if (p[0] < D_003938A8.g[1].unk10 + D_003938A8.g[1].unk0 * D_003938A8.g[1].ny &&
+               p[2] < D_003938A8.g[1].unk14 + D_003938A8.g[1].unk4 * D_003938A8.g[1].nx) {
         r = 1;
     } else {
         r = 0;
@@ -60,8 +151,7 @@ s32 func_005E5340(const f32 *p) {
 }
 
 /* Which quarter of its grid-0 cell p is in: +1 in the far half along x, +2 along z. */
-s32 func_005E5040(const f32 *p);
-s32 func_005E5040(const f32 *p) {
+s32 Coll_CellQuarter(const f32 *p) {
     s32 cz;
     f32 dx;
     s32 cx;
@@ -89,7 +179,7 @@ s32 func_005E5040(const f32 *p) {
 }
 
 /* The triangle list of grid 0's cell under p. */
-CollTri **func_005E5490(const f32 *p) {
+CollTri **Coll_GetGrid0Triangles(const f32 *p) {
     s32 cz = (p[2] - D_003938A8.g[0].unk14) / D_003938A8.g[0].unk4;
     s32 cx = (p[0] - D_003938A8.g[0].unk10) / D_003938A8.g[0].unk0;
 
@@ -97,12 +187,13 @@ CollTri **func_005E5490(const f32 *p) {
 }
 
 /* Whether p is over grid 0. */
-s32 func_005E51F0(const f32 *p) {
+s32 Coll_IsOverGrid0(const f32 *p) {
     s32 r;
 
     if (p[0] < D_003938A8.g[0].unk10 || p[2] < D_003938A8.g[0].unk14) {
         r = 0;
-    } else if (p[0] < D_003938A8.g[0].unk10 + D_003938A8.g[0].unk0 * D_003938A8.g[0].ny && p[2] < D_003938A8.g[0].unk14 + D_003938A8.g[0].unk4 * D_003938A8.g[0].nx) {
+    } else if (p[0] < D_003938A8.g[0].unk10 + D_003938A8.g[0].unk0 * D_003938A8.g[0].ny &&
+               p[2] < D_003938A8.g[0].unk14 + D_003938A8.g[0].unk4 * D_003938A8.g[0].nx) {
         r = 1;
     } else {
         r = 0;
@@ -111,7 +202,7 @@ s32 func_005E51F0(const f32 *p) {
 }
 
 /* The triangle list of grid 1's cell under p. */
-CollTri **func_005E5F10(const f32 *p) {
+CollTri **Coll_GetGrid1Triangles(const f32 *p) {
     s32 cz = (p[2] - D_003938A8.g[1].unk14) / D_003938A8.g[1].unk4;
     s32 cx = (p[0] - D_003938A8.g[1].unk10) / D_003938A8.g[1].unk0;
 
@@ -120,7 +211,7 @@ CollTri **func_005E5F10(const f32 *p) {
 
 /* Whether p (on the triangle's plane) is inside it: the angles it sees the edges under add up to
    a full turn. */
-s32 func_005E58E0(CollTri *t, const f32 *p) {
+s32 Coll_IsPointInTriangle(CollTri *t, const f32 *p) {
     f32 a[4];
     f32 b[4];
     f32 c[4];
@@ -172,12 +263,13 @@ s32 func_005E58E0(CollTri *t, const f32 *p) {
     return 0;
 }
 
+#pragma push
+
+#pragma optimization_level 4
+
 /* Whether the segment from-to crosses the triangle; hit gets the crossing (nudged past it). Only
    triangles facing the segment count, unless *flag is set (then set again). */
-s32 func_005491E0(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag);
-#pragma push
-#pragma optimization_level 4
-s32 func_005491E0(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag) {
+s32 Coll_SegmentCrossTriangle(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag) {
     u8 back = 0;
     s32 res = 0;
     f32 e[4];
@@ -230,18 +322,19 @@ s32 func_005491E0(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag
     b[2] = to[2] - hit[2];
     flvecNormalize(a);
     flvecNormalize(b);
-    if (flvecInnerProduct(b, a) < 0.0f && func_005E58E0(t, hit)) {
+    if (flvecInnerProduct(b, a) < 0.0f && Coll_IsPointInTriangle(t, hit)) {
         res++;
         func_00340FC0(D_00239CA8, a, hit, hit);
     }
     *flag = back;
     return res;
 }
+
 #pragma pop
 
 /* The cells of grid 1 the segment from-to crosses (in x/z), in order, without repeats; out ends
    with 0. */
-s32 func_0054CF00(const f32 *from, const f32 *to, s32 **out) {
+s32 Coll_Grid1CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
     f32 step;
     s32 cx;
     f32 v[3];
@@ -292,7 +385,8 @@ s32 func_0054CF00(const f32 *from, const f32 *to, s32 **out) {
 }
 
 /* The same for grid 0, in steps of 0.4 cells. */
-s32 func_00549610(const f32 *from, const f32 *to, s32 **out);
+/* likely: Coll_Grid0CellsOnSegment (high; the grid 0 cells a segment crosses;
+   not applied: another overlay has its own function at this address) */
 s32 func_00549610(const f32 *from, const f32 *to, s32 **out) {
     f32 step;
     s32 cx;
@@ -343,12 +437,9 @@ s32 func_00549610(const f32 *from, const f32 *to, s32 **out) {
     return n;
 }
 
-extern u8 D_004747C0[0x10][0x60];   /* (D_00470090's switch entries, see aots.c) */
-
 /* Whether triangle t counts: its kind (low byte) is one of the bits of want's low half, its
    flags (high half) meet want's, it isn't one of skip's kinds or flags nor switched off
    (D_003938A8.unk40[0]), and a kind-1 (door) triangle's switch is shut (with open: or opening). */
-s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open);
 #ifdef NON_MATCHING   /* first draft: registers, the 0xFFFF compare's constant */
 s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
     s32 ok = 0;
@@ -402,7 +493,6 @@ s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
 #endif
 
 /* A triangle's flags with its kind as a bit (kinds 0-15). */
-s32 func_005E61E0(u32 info);
 s32 func_005E61E0(u32 info) {
     s32 bit = info & 0xF;
     s32 r = info & 0xFFFF0000;
@@ -423,7 +513,7 @@ s32 func_00549930(CollTri **list, const f32 *from, const f32 *to, u32 kind, u32 
     for (i = 0; (t = list[i]) != (CollTri *)-1; i++) {
         if (func_005E6050(t, kind, a, 0)) {
             flag = 0;
-            if (func_005491E0(t, from, to, hit, &flag)) {
+            if (Coll_SegmentCrossTriangle(t, from, to, hit, &flag)) {
                 *which = func_005E61E0(t->info);
                 return 1;
             }
@@ -432,16 +522,9 @@ s32 func_00549930(CollTri **list, const f32 *from, const f32 *to, u32 kind, u32 
     return 0;
 }
 
-extern s32 D_0070E6D0[];        /* the objects' triangles (collgrid.c) */
-
-f32 flvecCalcDistance(const f32 *a, const f32 *b);
-
 /* The nearest of a cell's triangles (of mask's kinds, not b's) the line from-to hits: how many
    it hits; hit, normal and kind (0xFF none) for the nearest. */
-s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal, u32 mask,
-                  s32 b, s32 *kind);
-s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal, u32 mask,
-                  s32 b, s32 *kind) {
+s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal, u32 mask, s32 b, s32 *kind) {
     f32 p[3];
     u8 flag;
     s32 i = 0;
@@ -456,7 +539,7 @@ s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *norma
             continue;
         }
         flag = 0;
-        if (!func_005491E0(t, from, to, p, &flag)) {
+        if (!Coll_SegmentCrossTriangle(t, from, to, p, &flag)) {
             continue;
         }
         if (n) {
@@ -488,8 +571,7 @@ s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *norma
 
 /* The nearest hit along from-to on grid 0 and the objects' triangles (of mask's kinds): 1 when
    there is one (hit, normal and kind set). */
-s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b,
-                  s32 *kind) {
+s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind) {
     s32 *cells[256];
     Vec3 end;
     Vec3 tmp;
@@ -514,6 +596,8 @@ s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mas
 }
 
 /* Whether anything blocks from-to on grid 0 (or among the objects' triangles). */
+/* likely: Coll_IsBlockedOnGrid0 (high; whether anything on grid 0 or the object triangles blocks a segment;
+   not applied: another overlay has its own function at this address) */
 s8 func_00549860(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which) {
     s32 *cells[256];
     s32 n;
@@ -540,7 +624,7 @@ s32 func_0054D360(CollTri **list, const f32 *from, const f32 *to, s32 kind, s32 
     for (i = 0; (t = list[i]) != (CollTri *)-1; i++) {
         flag = 1;
         if (skip != *(u8 *)&t->info && (kind == 0xFF || kind == *(u8 *)&t->info)) {
-            if (func_005491E0(t, from, to, hit, &flag)) {
+            if (Coll_SegmentCrossTriangle(t, from, to, hit, &flag)) {
                 return 1;
             }
         }
@@ -548,10 +632,7 @@ s32 func_0054D360(CollTri **list, const f32 *from, const f32 *to, s32 kind, s32 
     return 0;
 }
 
-s32 func_0054D150(s32 *cell, const f32 *from, const f32 *to, f32 *hit, s32 a, u8 *kind);
-
 /* How many cells of the segment from-to have a hit (func_0054D150); stops at the first. */
-s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, s32 a, s32 unused4, s32 unused5, u8 *kind);
 s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, s32 a, s32 unused4, s32 unused5, u8 *kind) {
     /* match: the loop is written with gotos because that form compiles to the original. */
     s32 *cells[256];
@@ -560,7 +641,7 @@ s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, s32 a, s32 unused4, 
     s32 i;
 
     hits = 0;
-    n = func_0054CF00(from, to, cells);
+    n = Coll_Grid1CellsOnSegment(from, to, cells);
     i = 0;
     goto test;
 loop:
@@ -576,14 +657,13 @@ test:
     return hits;
 }
 
-
 /* Whether anything of kind (0xFF: any) other than skip blocks the line from-to. */
-s32 func_0054D4F0(const f32 *from, const f32 *to, s32 kind, s32 skip) {
+s32 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 kind, s32 skip) {
     s32 *cells[256];
     s32 n;
     s32 i;
 
-    n = func_0054CF00(from, to, cells);
+    n = Coll_Grid1CellsOnSegment(from, to, cells);
     for (i = 0; i < n; i++) {
         if (func_0054D360((CollTri **)cells[i], from, to, kind, skip)) {
             return 1;
@@ -594,10 +674,7 @@ s32 func_0054D4F0(const f32 *from, const f32 *to, s32 kind, s32 skip) {
 
 /* The floor under p (the highest facing up below p + 100, of kind want or, with 0xFF, any without
    bit 0x80): its height (p's own when none), normal, info, and with doMtx a matrix tilting to it. */
-f32 func_005E5C20(const f32 *p, f32 *normal, f32 *m, u8 *kind, s32 want, u8 *sub, u16 *id,
-                  u8 doMtx);
-f32 func_005E5C20(const f32 *p, f32 *normal, f32 *m, u8 *kind, s32 want, u8 *sub, u16 *id,
-                  u8 doMtx) {
+f32 Coll_FindFloor(const f32 *p, f32 *normal, f32 *m, u8 *kind, s32 want, u8 *sub, u16 *id, u8 doMtx) {
     CollTri *hit = NULL;
     s32 i;
     s32 n;
@@ -614,78 +691,78 @@ f32 func_005E5C20(const f32 *p, f32 *normal, f32 *m, u8 *kind, s32 want, u8 *sub
     normal[2] = 0.0f;
     normal[0] = 0.0f;
     normal[1] = 1.0f;
-    if (func_005E5340(p) == 1) {
-    n = 0;
-    list = func_005E5F10(p);
-    i = 0;
-    w = want & 0xFF;
-    while ((t = list[i]) != (CollTri *)-1) {
-        f32 v[6];
-        f32 a[2];
+    if (Coll_IsOverGrid1(p) == 1) {
+        n = 0;
+        list = Coll_GetGrid1Triangles(p);
+        i = 0;
+        w = want & 0xFF;
+        while ((t = list[i]) != (CollTri *)-1) {
+            f32 v[6];
+            f32 a[2];
 
-        if (w != 0xFF) {
-            if (*(u8 *)&t->info != w) {
-                i++;
-                continue;
-            }
-        } else if (t->info & 0x80) {
-            goto next;
-        }
-        a[0] = p[0];
-        a[1] = p[2];
-        v[0] = t->v[0][0];
-        v[1] = t->v[0][2];
-        v[2] = t->v[1][0];
-        v[3] = t->v[1][2];
-        v[4] = t->v[2][0];
-        v[5] = t->v[2][2];
-        if (t->n[1] <= 0.0f) {
-            goto next;
-        }
-        if (func_00340C50(v, a, 3) == 1) {
-            y = -(t->d + (t->n[0] * p[0] + t->n[2] * p[2])) / t->n[1];
-            if (y < 100.0f + p[1]) {
-                if (n == 0) {
-                    best = y;
-                    hit = t;
-                    *kind = t->info;
-                    *sub = (t->info & 0xFF00) >> 8;
-                    *id = (t->info & 0xFFFF0000) >> 16;
-                } else if (best < y) {
-                    best = y;
-                    hit = t;
-                    *kind = t->info;
-                    *sub = (t->info & 0xFF00) >> 8;
-                    *id = (t->info & 0xFFFF0000) >> 16;
+            if (w != 0xFF) {
+                if (*(u8 *)&t->info != w) {
+                    i++;
+                    continue;
                 }
-                n++;
+            } else if (t->info & 0x80) {
+                goto next;
+            }
+            a[0] = p[0];
+            a[1] = p[2];
+            v[0] = t->v[0][0];
+            v[1] = t->v[0][2];
+            v[2] = t->v[1][0];
+            v[3] = t->v[1][2];
+            v[4] = t->v[2][0];
+            v[5] = t->v[2][2];
+            if (t->n[1] <= 0.0f) {
+                goto next;
+            }
+            if (func_00340C50(v, a, 3) == 1) {
+                y = -(t->d + (t->n[0] * p[0] + t->n[2] * p[2])) / t->n[1];
+                if (y < 100.0f + p[1]) {
+                    if (n == 0) {
+                        best = y;
+                        hit = t;
+                        *kind = t->info;
+                        *sub = (t->info & 0xFF00) >> 8;
+                        *id = (t->info & 0xFFFF0000) >> 16;
+                    } else if (best < y) {
+                        best = y;
+                        hit = t;
+                        *kind = t->info;
+                        *sub = (t->info & 0xFF00) >> 8;
+                        *id = (t->info & 0xFFFF0000) >> 16;
+                    }
+                    n++;
+                }
+            }
+        next:
+            i++;
+        }
+        if (hit != NULL) {
+            *(Vec3f *)normal = *(Vec3f *)hit->n;
+        }
+        if (doMtx) {
+            if (hit != NULL) {
+                func_00341460(hit->n, hit->v[0], hit->v[1], m);
+            } else {
+                flmatInit(m);
             }
         }
-    next:
-        i++;
-    }
-    if (hit != NULL) {
-        *(Vec3f *)normal = *(Vec3f *)hit->n;
-    }
-    if (doMtx) {
-        if (hit != NULL) {
-            func_00341460(hit->n, hit->v[0], hit->v[1], m);
-        } else {
-            flmatInit(m);
-        }
-    }
     }
     return best;
 }
 
 /* The height of the floor under p (want: a kind, 0xFF any); kind gets the floor's. */
-f32 func_005E5B40(const f32 *p, u8 *kind, s32 want) {
+f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want) {
     f32 m[16];
     f32 normal[3];
     u16 id;
     u8 sub;
 
-    return func_005E5C20(p, normal, m, kind, want, &sub, &id, 0);
+    return Coll_FindFloor(p, normal, m, kind, want, &sub, &id, 0);
 }
 
 /* The same, wanting the floor's sub-kind. */
@@ -695,15 +772,12 @@ f32 func_005E5B80(const f32 *p, u8 *sub, s32 want) {
     u16 id;
     u8 kind;
 
-    return func_005E5C20(p, normal, m, &kind, want, sub, &id, 0);
+    return Coll_FindFloor(p, normal, m, &kind, want, sub, &id, 0);
 }
-
-extern s32 D_0023BEC4;          /* the objects' triangles in use */
-extern CollTri D_0070E750[0x1F];
 
 /* A new object triangle a, b, c with normal n (kind 0, flags 0x27), listed in D_0070E6D0; 0
    when all 31 are taken. */
-s32 func_005E84F0(f32 *a, f32 *b, f32 *c, f32 *n) {
+s32 Coll_AddObjectTriangle(f32 *a, f32 *b, f32 *c, f32 *n) {
     CollTri *t;
 
     if (D_0023BEC4 >= 0x1F) {
@@ -722,33 +796,8 @@ s32 func_005E84F0(f32 *a, f32 *b, f32 *c, f32 *n) {
     return 1;
 }
 
-/* A sphere moving from from to pos (radius r, len apart). */
-typedef struct {
-    f32 pos[3];         /* 0x00 */
-    f32 from[3];        /* 0x0C */
-    f32 r;              /* 0x18 */
-    f32 len;            /* 0x1C */
-} CollSweep;
-
-typedef struct {
-    f32 v[3];
-} CollVec;
-
-extern CollTri *D_0070F120[];   /* the triangles hit this time */
-extern f32 D_006DB1C0[][2];     /* per quarter of a cell: which way the next cells lie */
-extern s16 D_0023BECC;
-extern s8 D_0023BEC8;
-s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *n, f32 *q);
-s16 func_005E7280(CollSweep *s, f32 *push);
-
-f32 func_00191950(u32 a);
-extern u16 D_003065AC[];
-extern s16 D_00472FB0[][24];
-extern u16 D_00470928[];
-
 /* Probes from o's position (at off's height) to off turned by ang; on a hit of a door-like
    triangle (0x4000) returns its lock state (D_00470928, 2 bits by the triangle's id). */
-s32 func_005E6200(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal);
 #ifdef NON_MATCHING   /* 7 off: the kind & 0x4000 exit and the shared return 0 */
 s32 func_005E6200(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
     f32 m[16];
@@ -778,15 +827,11 @@ s32 func_005E6200(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
 }
 #endif
 
-
 /* A sphere of radius r moving from from to to against the walls (the triangles of the four
    cells round to, then the objects' own) that func_005E6050 says count for want, skip and
    open: push gets the way out, n and q what the last one hit gave; the number hit. */
-s32 func_005E63E0(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want, u32 skip,
-                  s32 open);
-#ifdef NON_MATCHING   /* first draft */
-s32 func_005E63E0(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want, u32 skip,
-                  s32 open) {
+#ifdef NON_MATCHING /* first draft; 141 instructions differ (original: 427) */
+s32 func_005E63E0(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want, u32 skip, s32 open) {
     CollSweep sw;
     CollVec p;
     CollTri *recent[20];
@@ -804,7 +849,7 @@ s32 func_005E63E0(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want
     s32 k;
     s32 m;
 
-    if (func_005E51F0(to) == 0) {
+    if (Coll_IsOverGrid0(to) == 0) {
         return 0;
     }
     nrecent = 0;
@@ -825,7 +870,7 @@ s32 func_005E63E0(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want
         cells = (s32)(2.0f * r / (f32)D_003938A8.g[0].unk4) + 2;
     }
     if (cells == 2) {
-        quad = func_005E5040(to);
+        quad = Coll_CellQuarter(to);
     }
     off = D_006DB1C0[quad];
     half = cells / 2;
@@ -841,10 +886,10 @@ s32 func_005E63E0(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want
             }
             p.v[0] += (f32)(D_003938A8.g[0].unk0 * i);
             p.v[2] += (f32)(D_003938A8.g[0].unk4 * j);
-            if (func_005E51F0(p.v) != 1) {
+            if (Coll_IsOverGrid0(p.v) != 1) {
                 continue;
             }
-            list = func_005E5490(p.v);
+            list = Coll_GetGrid0Triangles(p.v);
             for (k = 0; (t = list[k]) != (CollTri *)-1; k++) {
                 if (!func_005E6050(t, want, skip, open)) {
                     continue;
@@ -920,14 +965,8 @@ s32 func_005E63E0(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want
 }
 #endif
 
-void func_00340410(f32 *out, const f32 *a, const f32 *b);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-void func_003408A0(f32 *out, const f32 *v);
-f32 flAbs(f32 x);
-
 /* Where sweep s crosses the plane through p with normal n (out): 1 when it starts behind it and
    ends in front, 2 the other way round; 0 when it doesn't cross (or stays on it). */
-s32 func_005E55D0(CollSweep *s, const f32 *n, const f32 *p, f32 *out);
 #ifdef NON_MATCHING   /* first draft: registers and the stack */
 s32 func_005E55D0(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
     f32 w[4];
@@ -978,7 +1017,6 @@ s32 func_005E55D0(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
     return side;
 }
 #endif
-void func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
 
 /* Whether p (on its plane) is inside triangle v (normal n). */
 // src: MH1 0x00117BA0
@@ -997,19 +1035,10 @@ s32 NormalClipFace(const f32 *p, const f32 *v, const f32 *n) {
     return (flvecInnerProduct(c, n) < 0.0f) ^ 1;
 }
 
-/* The walls the sphere touched this frame (up to 6). */
-extern s16 D_0070EE50[];        /* 1: touched at an edge or corner */
-extern s16 D_0070EE60[];        /* the side (1: behind the plane) and 2: past it */
-extern f32 D_0070EE70[][3];     /* the point on the plane (edge touches) */
-extern f32 D_0070EED0[][3];     /* the point touched */
-extern f32 D_0070EF30[][3];     /* where the sphere was */
-extern CollTri D_0070EF90[];    /* the walls */
-
 /* Whether sweep s touches triangle t (from its front): noted in D_0070EE50 on (the plane at the
    sphere, or where the move crosses it; then the nearest point of an edge when that isn't in
    the triangle). hit and n get the point and the wall's normal when it is far off (10000+). */
-s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 326 instructions differ (original: 507), File 2: 328 instructions differ (original: 507) */
 s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
     f32 e[4][3];
     Vec3f near;
@@ -1128,14 +1157,10 @@ s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
 }
 #endif
 
-extern s8 D_0023BED0[];         /* the walls that pushed this time */
-extern f32 D_00239E70;          /* the longest push, as a share of the move */
-
 /* The push off wall touch i for sweep s, into out (1; 0 when there is none): a face's out
    along its normal from the touch, an edge's away from the edge point; either as far as the
    sphere's centre then was from where it ends up. */
-s8 func_005E8180(CollSweep *s, f32 *out, s8 k);
-#ifdef NON_MATCHING   /* registers: the original keeps i * 12 (in i's s0) for the edge path's tables */
+#ifdef NON_MATCHING /* registers: the original keeps i * 12 (in i's s0) for the edge path's tables */
 s8 func_005E8180(CollSweep *s, f32 *out, s8 k) {
     f32 n[3];
     f32 b[3];
@@ -1187,6 +1212,7 @@ s8 func_005E8180(CollSweep *s, f32 *out, s8 k) {
     return 1;
 }
 #endif
+
 /* Grows the push box acc (the most each way: [0..2] up, [3..5] down) to take in v. */
 void func_005E8410(const f32 *v, f32 *acc) {
     if (v[0] >= 0.0f) {
@@ -1212,11 +1238,8 @@ void func_005E8410(const f32 *v, f32 *acc) {
     }
 }
 
-/* Turns this frame's wall touches (D_0070EE50 on) into one push for sweep s, added to push
-   (no longer than D_00239E70 of the move): faces each push; edges only when no face already
-   covers them (the same plane, a convex corner, or the same point). Returns how many touched. */
-s16 func_005E7280(CollSweep *s, f32 *push);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 1033 instructions differ (original: 959), File 2: 1071 instructions differ (original: 954) */
+
 /* Whether wall b's vertex that isn't shared with wall a (when they share an edge and neither
    is level) lies on or behind face f: the corner between them is convex. */
 static s32 corner_hidden(CollTri *a, CollTri *b, CollTri *f) {
@@ -1260,6 +1283,9 @@ static s32 corner_hidden(CollTri *a, CollTri *b, CollTri *f) {
     return !(flvecInnerProduct(w, f->n) > 0.0f);
 }
 
+/* Turns this frame's wall touches (D_0070EE50 on) into one push for sweep s, added to push
+   (no longer than D_00239E70 of the move): faces each push; edges only when no face already
+   covers them (the same plane, a convex corner, or the same point). Returns how many touched. */
 s16 func_005E7280(CollSweep *s, f32 *push) {
     f32 v[3];
     f32 out[3];
@@ -1441,52 +1467,10 @@ s16 func_005E7280(CollSweep *s, f32 *push) {
 }
 #endif
 
-/* The room objects' grid (D_00395EA0: cells of 50, from x, z) and the objects (0x3C each). */
-typedef struct {
-    f32 x;              /* 0x0 */
-    f32 y;              /* 0x4 */
-    f32 z;              /* 0x8 */
-    s16 w;              /* 0xC: cells along x */
-    s16 d;              /* 0xE: along z */
-} ObjGrid;
-
-typedef struct {
-    u8 unk0[0x18];
-    s8 x;               /* 0x18: its cell */
-    s8 z;               /* 0x19 */
-    u8 unk1A[5];
-    s8 w;               /* 0x1F: its size in cells */
-    s8 floor;           /* 0x20 */
-    s8 d;               /* 0x21 */
-    u8 unk22[0x3C - 0x22];
-} GridObj;
-
-/* A cell of the objects' grid. */
-typedef struct {
-    s8 x;
-    u8 unk1[3];
-    s8 z;
-    u8 unk5[3];
-} GridCell;
-
-extern ObjGrid D_00395EA0;
-extern GridObj D_00395720[];
-extern s8 D_0023BF4C;           /* objects placed */
-extern s8 D_0023BF48;           /* (the objects' grid has floors) */
-s8 func_0067D8B0(s8 x, s8 z);
-s8 func_0067E490(GridCell *c, const f32 *p);
-s8 func_0067E570(GridCell *c, const f32 *p);
-s8 func_0067E790(GridCell *c, const f32 *p, s8 floor);
-void func_0067DA50(s8 *floor, const f32 *p);
-
-/* The probes of func_0054BF70 round the next cell boundary: blocked (2 and up) or not. */
-#define GRID_BLOCKED(c, q, floor) (func_0067E790(c, q, floor) >= 2)
-
 /* A move from from to to against the room objects' grid (doors, boxes): out gets where it ends,
    stopped at the objects' sides (radius 49.5) or, on a grid with floors above 50, slid along
    them cell by cell (radius 20). */
-void func_0054BF70(f32 *to, f32 *from, f32 *out);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; 815 instructions differ (original: 994) */
 void func_0054BF70(f32 *to, f32 *from, f32 *out) {
     f32 lim[4];
     Vec3f d0;
@@ -1573,8 +1557,8 @@ void func_0054BF70(f32 *to, f32 *from, f32 *out) {
         *(Vec3f *)out = *(Vec3f *)to;
         return;
     }
-    if (to[0] + r < D_00395EA0.x || !(to[0] - r < D_00395EA0.x + 50.0f * D_00395EA0.w) ||
-        to[2] + r < D_00395EA0.z || !(to[2] - r < D_00395EA0.z + 50.0f * D_00395EA0.d)) {
+    if (to[0] + r < D_00395EA0.x || !(to[0] - r < D_00395EA0.x + 50.0f * D_00395EA0.w) || to[2] + r < D_00395EA0.z ||
+        !(to[2] - r < D_00395EA0.z + 50.0f * D_00395EA0.d)) {
         if (lift != 0 && func_0067E570(&cell, to) == 3) {
             *(Vec3f *)out = *(Vec3f *)from;
         } else {
@@ -1771,22 +1755,9 @@ void func_0054BF70(f32 *to, f32 *from, f32 *out) {
 }
 #endif
 
-u16 func_001ADEF0(s32 n);
-
-/* The head every character and thing shares. */
-typedef struct {
-    s8 active;
-    s8 visible;
-    u8 type;            /* 0x2: 0 a player, 2 an enemy */
-    u8 unk3[0x141 - 0x3];
-    u8 unk141;          /* 0x141: (a state) */
-    u8 unk142;
-    u8 unk143;          /* 0x143: flags */
-} HitHead;
-
 /* What kind of pair a and b are: 0 player on enemy, 1 enemy on player, 2 two players, 3 two
    enemies; 0x63 anything else. */
-s32 func_0054B520(HitHead *a, HitHead *b) {
+s32 Coll_GetPairKind(HitHead *a, HitHead *b) {
     if (a == NULL) {
         return 0x63;
     }
@@ -1832,13 +1803,13 @@ void func_00548DF0(HitHead *o) {
 
 /* Puts out's position (0x30) on the floor under p: p's x and z, the floor's height; out's start
    becomes the matrix tilting to the floor. */
-void func_005E5BC0(const f32 *p, f32 *out, s32 want) {
+void Coll_PutOnFloor(const f32 *p, f32 *out, s32 want) {
     f32 normal[3];
     u16 id;
     u8 sub;
     u8 kind;
 
-    out[13] = func_005E5C20(p, normal, out, &kind, want, &sub, &id, 1);
+    out[13] = Coll_FindFloor(p, normal, out, &kind, want, &sub, &id, 1);
     out[12] = p[0];
     out[14] = p[2];
 }

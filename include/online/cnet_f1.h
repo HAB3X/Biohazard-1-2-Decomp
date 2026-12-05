@@ -1,7 +1,7 @@
 #ifndef ONLINE_CNET_F1_H
 #define ONLINE_CNET_F1_H
-/* Outbreak File 1's layout of the lobby-server client's work, CnetSys_w (CnetSys_w), and CNO(), which turns an offset
- * written as MH1's into Outbreak's. Included by mh1/lbnet.h for VERSION_F1 in place of MH1's layout.
+/* Outbreak's layout of the lobby-server client's work, CnetSys_w, and CNO(), which turns an offset written as MH1's
+ * into Outbreak's. Included by mh1/lbnet.h for VERSION_F1 and VERSION_F2 in place of MH1's layout.
  *
  * Read off Outbreak's code: every MH1 lobby function (src/lobby/cnet) whose code Outbreak has, compiled with MH1's
  * layout, and each of its CnetSys_w relocations compared with Outbreak's address for it (cross-match tools,
@@ -14,13 +14,33 @@
  *   - the room rule table has one byte less before its entries;
  *   - the match information is 0x634 bytes (MH1 0x5D4).
  * Fields no Outbreak function has been seen to use are left out (unk_ padding): MH1's room rule (CNET_RULE), the
- * mini data of a lobby member, and everything after the login buffer. */
+ * mini data of a lobby member, and everything after the login buffer.
+ *
+ * File 2, read off the same comparison (2026-12-05): a table entry keeps MH1's halfword (name at 0x1E, 0x44 bytes as
+ * in File 1, the explanation at 0x62), there are
+ * 10 plazas and 15 lobbies (so the room table starts 0x42C later), and the unused run after the chat message is
+ * 0x5D00 bytes shorter. */
 
 #define CNET_MINI_SIZE 0xF0     /* MH1 0x40 */
 #define CNET_USER_SIZE 0x10C    /* CNET_B5C, CNET_LUSER: MH1 0x5C */
 #define CNET_MEMBER_SIZE 0x110  /* one entry of a member list: MH1 0x60 */
 #define CNET_MEMBERS 4          /* MH1 8 */
 #define CNET_MATCHINFO_WORDS 0x18D /* MH1 0x175 */
+#ifdef VERSION_F2
+#define CNET_PLAZAS 10
+#define CNET_LOBBIES 15
+#define CNET_TABLES_SHIFT 0x42C         /* what the longer tables add to every later offset */
+#define CNET_ITEM_EXTRA 2               /* MH1's halfword in a table entry and in the last item */
+#define CNET_GAP_AFTER_CHAT 0xC0E
+#define CNET_GAP_CUT 0x5D00             /* what the shorter gap takes off the offsets after it */
+#else
+#define CNET_PLAZAS 2
+#define CNET_LOBBIES 20
+#define CNET_TABLES_SHIFT 0
+#define CNET_ITEM_EXTRA 0
+#define CNET_GAP_AFTER_CHAT 0x690E
+#define CNET_GAP_CUT 0
+#endif
 
 typedef struct CNET_SYS {
     s32 active;                 /* 0x0000 */
@@ -77,17 +97,25 @@ typedef struct CNET_SYS {
     u8 annex_member[CNET_MEMBERS * CNET_MEMBER_SIZE]; /* 0x433C */
     u8 extra_member[CNET_MEMBER_SIZE];                /* 0x477C extra member entry (MH1 0x3FEE) */
     u8 _pad488C[0x14];          /* counts of plaza/lobby/room at 0x488C/0x488E/0x4890, then the entry floor (CNO) */
-    CNET_PIECE plaza[2];        /* 0x48A0 plaza table (MH1 10 at 0x4064) */
-    CNET_PIECE lobby[20];       /* 0x4B68 lobby table (MH1 14) */
-    CNET_PIECE room[30];        /* 0x6738 room table (MH1 8) */
+    CNET_PIECE plaza[CNET_PLAZAS];  /* 0x48A0 plaza table (MH1 10 at 0x4064); offsets from here on are File 1's */
+    CNET_PIECE lobby[CNET_LOBBIES]; /* 0x4B68 lobby table (MH1 14) */
+    CNET_PIECE room[30];            /* 0x6738 room table (MH1 8) */
     u8 _pad90F0[0x8];           /* the last received item is a table entry: flags, prop */
     u16 last_id;                /* 0x90F8 id of the last received plaza/lobby/room item (MH1 0x6CEC) */
     u16 last_ja;                /* 0x90FA joined users of the last item */
+#ifdef VERSION_F2
+    u8 _pad90FC[0x10];          /* the item has MH1's extra halfword */
+#else
     u8 _pad90FC[0xE];
+#endif
     u8 last_status;             /* 0x910A status of the last item */
     u8 last_pwinfo;             /* 0x910B */
     char last_name[0x44];       /* 0x910C name of the last item */
+#ifdef VERSION_F2
+    u8 _pad9150[0x102];
+#else
     u8 _pad9150[0x104];
+#endif
     CNET_RULETBL ruletbl;       /* 0x9254 room rule allocation table (MH1 0x6E48) */
     u8 n_lobby_member;          /* 0x326F7 (MH1 0x302EC) */
     u8 n_room_member;           /* 0x326F8 */
@@ -101,7 +129,7 @@ typedef struct CNET_SYS {
     CNET_W5D4 matchinfo;        /* 0x32718 match information (MH1 0x30310) */
     u8 _pad32D4C[0x2A6];
     CNET_CHAT chat;             /* 0x32FF2 chat message being received (MH1 0x30B8A) */
-    u8 _pad33112[0x690E];
+    u8 _pad33112[CNET_GAP_AFTER_CHAT];
     CNET_B308 chatbin;          /* 0x39A20 chat binary (MH1 0x375B8) */
     char srvmsg[0x300];         /* 0x39D28 server message */
     CNET_BUF2000 loginbuf;      /* 0x3A028 */
@@ -120,30 +148,34 @@ CNET_AT(leave_user, 0X39B0);
 CNET_AT(lobby_member, 0X3ABC);
 CNET_AT(extra_member, 0X477C);
 CNET_AT(plaza, 0X48A0);
-CNET_AT(lobby, 0X4B68);
-CNET_AT(room, 0X6738);
-CNET_AT(last_id, 0X90F8);
-CNET_AT(last_status, 0X910A);
-CNET_AT(last_name, 0X910C);
-CNET_AT(ruletbl, 0X9254);
-CNET_AT(n_lobby_member, 0X326F7);
-CNET_AT(resttime, 0X32708);
-CNET_AT(gsaddr, 0X3270A);
-CNET_AT(gsport, 0X32712);
-CNET_AT(matchinfo, 0X32718);
-CNET_AT(chat, 0X32FF2);
-CNET_AT(chatbin, 0X39A20);
-CNET_AT(srvmsg, 0X39D28);
-CNET_AT(loginbuf, 0X3A028);
+CNET_AT(lobby, 0X48A0 + CNET_PLAZAS * 0x164);
+CNET_AT(room, 0X6738 + CNET_TABLES_SHIFT);
+CNET_AT(last_id, 0X90F8 + CNET_TABLES_SHIFT);
+CNET_AT(last_status, 0X910A + CNET_TABLES_SHIFT + CNET_ITEM_EXTRA);
+CNET_AT(last_name, 0X910C + CNET_TABLES_SHIFT + CNET_ITEM_EXTRA);
+CNET_AT(ruletbl, 0X9254 + CNET_TABLES_SHIFT);
+CNET_AT(n_lobby_member, 0X326F7 + CNET_TABLES_SHIFT);
+CNET_AT(resttime, 0X32708 + CNET_TABLES_SHIFT);
+CNET_AT(gsaddr, 0X3270A + CNET_TABLES_SHIFT);
+CNET_AT(gsport, 0X32712 + CNET_TABLES_SHIFT);
+CNET_AT(matchinfo, 0X32718 + CNET_TABLES_SHIFT);
+CNET_AT(chat, 0X32FF2 + CNET_TABLES_SHIFT);
+CNET_AT(chatbin, 0X39A20 + CNET_TABLES_SHIFT - CNET_GAP_CUT);
+CNET_AT(srvmsg, 0X39D28 + CNET_TABLES_SHIFT - CNET_GAP_CUT);
+CNET_AT(loginbuf, 0X3A028 + CNET_TABLES_SHIFT - CNET_GAP_CUT);
 #undef CNET_AT
 
 /* CNO(MH1 offset) = Outbreak's offset. Zones that moved together are shifted; inside the user records, member lists
  * and tables the record index is kept and the size changes are applied. An offset in a zone Outbreak's code has not
  * shown yet maps far outside CnetSys_w (CNO_UNSEEN), so code that uses one cannot match by accident. */
-/* a field of CnetSys_w not named yet, by its Outbreak offset */
-#define CNET_F1(T, off) (*(T *)((u8 *)&CnetSys_w + (off)))
+/* a field of CnetSys_w not named yet, by its File 1 offset (past the tables File 2's is further on) */
+#define CNET_F1(T, off) (*(T *)((u8 *)&CnetSys_w + ((off) < 0x90F0 ? (off) : (off) + CNET_TABLES_SHIFT)))
 #define CNO_UNSEEN(o) ((o) + 0x40000000)
+#ifdef VERSION_F2
+#define CNO_ENTRY(w) ((w) < 0x60 ? (w) : (w) + 2)                                      /* inside a table entry */
+#else
 #define CNO_ENTRY(w) ((w) < 0xC ? (w) : (w) < 0x60 ? (w) - 2 : (w))                   /* inside a table entry */
+#endif
 #define CNO_MEMBER(w) ((w) < 0x5C ? (w) : (w) + CNET_MINI_SIZE - 0x40)               /* inside a member entry */
 #define CNO_TABLE(o, mbase, obase) ((obase) + ((o) - (mbase)) / 0x164 * 0x164 + CNO_ENTRY(((o) - (mbase)) % 0x164))
 #define CNO_MEMBERS(o) (0x3ABC + ((o) - 0x36EE) / 0x300 * (CNET_MEMBERS * CNET_MEMBER_SIZE) + \
@@ -154,9 +186,11 @@ CNET_AT(loginbuf, 0X3A028);
     (o) < 0x162E ? (o) + 0x2CA : (o) < 0x168A ? CNO_UNSEEN(o) : (o) < 0x36EE ? (o) + 0x31E : \
     (o) < 0x3FEE ? CNO_MEMBERS(o) : (o) < 0x404E ? 0x477C + CNO_MEMBER((o) - 0x3FEE) : \
     (o) < 0x4064 ? (o) + 0x83E : (o) < 0x4E4C ? CNO_TABLE(o, 0x4064, 0x48A0) : \
-    (o) < 0x61C4 ? CNO_TABLE(o, 0x4E4C, 0x4B68) : (o) < 0x6CE4 ? CNO_TABLE(o, 0x61C4, 0x6738) : \
-    (o) < 0x6E48 ? CNO_TABLE(o, 0x6CE4, 0x90F0) : (o) < 0x6E4A ? (o) + 0x240C : (o) < 0x6E4C ? CNO_UNSEEN(o) : \
+    (o) < 0x61C4 ? CNO_TABLE(o, 0x4E4C, 0x48A0 + CNET_PLAZAS * 0x164) : \
+    (o) < 0x6CE4 ? CNO_TABLE(o, 0x61C4, 0x6738 + CNET_TABLES_SHIFT) : \
+    (o) < 0x6E48 ? CNO_TABLE(o, 0x6CE4, 0x90F0 + CNET_TABLES_SHIFT) : CNO_PAST_TABLES(o) + CNET_TABLES_SHIFT)
+#define CNO_PAST_TABLES(o) ((o) < 0x6E4A ? (o) + 0x240C : (o) < 0x6E4C ? CNO_UNSEEN(o) : \
     (o) < 0x302EF ? (o) + 0x240B : (o) < 0x30310 ? (o) + 0x240A : (o) < 0x308E4 ? (o) + 0x2408 : \
-    (o) < 0x39BC0 ? (o) + 0x2468 : CNO_UNSEEN(o))
+    (o) < 0x375B8 ? (o) + 0x2468 : (o) < 0x39BC0 ? (o) + 0x2468 - CNET_GAP_CUT : CNO_UNSEEN(o))
 
 #endif

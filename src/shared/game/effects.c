@@ -1,25 +1,165 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
+/* Making effects. */
+
 #include "common.h"
 #include "options.h"
 #include "object.h"
 #include "effect.h"
 #include "thing.h"
 #include "item.h"
+#include "game.h"
+#include "gamedecl.h"
 
-/* Making effects. */
+typedef struct {
+    u8 unk0[4];
+    u8 unk4;            /* 0x4 */
+    u8 unk5;            /* 0x5 */
+    u8 unk6;            /* 0x6 */
+    u8 unk7;
+} EffectPartDef;        /* 0x8 */
 
-void *memset(void *p, s32 c, u32 n);
+typedef struct {
+    u8 unk0[0xC];
+    u16 nparts;         /* 0xC */
+    u8 unkE[4];
+    s16 unk12;          /* 0x12 */
+} EffectDef;
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;            /* 0x1 */
+    s16 unk2;           /* 0x2 */
+    s32 unk4;           /* 0x4 */
+    void *owner;        /* 0x8 */
+} EffectPart;
+
+/* partIds and parts as one table (the original walks both from one base register). */
+typedef struct {
+    s16 ids[16];
+    EffectPart *parts[16];
+} EffectPartTab;
+
+/* Splashes: for each of its owner's bones in D_006D8220 (kind unk4 picks the set in
+   D_0023A940), one where the bone is in the water's band and one where it crosses its surface
+   (or moves along it), each with its own wait. */
+typedef struct {
+    s32 bone;
+    f32 lo;             /* 0x04: the band, from the water */
+    f32 hi;             /* 0x08 */
+    f32 vel[3];         /* 0x0C: the splash's */
+} SplashBone;           /* 0x18 */
+
+typedef struct {
+    f32 prev[11][3];    /* 0x00: each bone's position last frame */
+    s8 waitA[11];       /* 0x84 */
+    s8 waitB[11];       /* 0x8F */
+} SplashState;
+
+typedef struct {
+    f32 v[3];
+} SplashVec;
+
+/* (weapon flags, D_006E5940: 0x1E0 its class) */
+typedef struct {
+    u32 flags;
+    u8 unk4[0x40];
+} EffWeapon;
+
+/* Fields of the enemy set slots (0x60 bytes) and of the things (0xD90) read through their own symbols. */
+typedef struct {
+    u8 v;
+    u8 pad[0x60 - 1];
+} SetSlotByte;
+
+typedef struct {
+    u8 v;
+    u8 pad[0xD90 - 1];
+} ThingByte;
+
+typedef struct {
+    u16 id;             /* the effect */
+    u8 unk2[2];
+    u32 flags;
+} EffectKindF;
+
+/* An effect part as its pool holds it (EffectPart is its start). */
+typedef struct {
+    s8 used;
+    u8 unk1[0x6F];
+} EffectPartSlot;
+
 extern Obj250L *D_0023BDC8;     /* the free list */
 extern Obj250L *D_0023BDC4;
-extern s16 D_0023BDC0;          /* free */
-extern s16 D_0023BDCC[2];       /* objects in each list */
+extern Obj250L *D_0023BDD0[2];  /* each list's last */
+extern Obj250L *D_0023BDD8[2];  /* each list's first */
+extern u8 D_00363950[];
+extern u8 D_003639B0[];
+extern s8 D_00363BB0[];
+extern f32 D_0048BE14[4];
+extern u8 *D_0036396C[];      /* (one pointer; an array so it is not gp-addressed) */
+extern u8 D_00343030[];
+extern f32 D_00239CE8;
+extern f32 D_00239D00;
+extern f32 D_00239D04;
+extern f32 D_00239D08;
+extern f32 D_00239D0C;
+extern f32 D_00239D10;
+extern s8 D_0023A940[4][2];     /* per kind: its first SplashBone, how many */
+extern SplashBone D_006D8220[];
+extern f32 D_006D8580[][3];
+extern u16 D_0048AEAA[];
+extern u8 D_006DE4B6[];
+extern u8 D_006DE4B3[];
+
+/* An effect shows while the room matrix it follows (unk30) is drawn. */
+
+extern EffWeapon D_006E5940[];
+extern SetSlotByte D_0071A031[];        /* an enemy set slot's thing */
+extern ThingByte D_004001F1[];          /* a thing's bone others aim at (0x551) */
+extern Thing D_003FFCA0[50];
+extern EffectKindF D_006D5660[];
+
+void *memset(void *p, s32 c, u32 n);
 void func_006203B0(Obj250L *p, u8 list);
 void func_00620420(Obj250L *p, u8 list);
 void func_006204E0(Obj250L *at, Obj250L *p, u8 list);
 void func_00620490(Obj250L *at, Obj250L *p, u8 list);
+s16 func_003426E0(s32 id);     /* s32: func_00620B70 extends its s16 id for the call */
+void func_006216E0(Obj250L *p, s16 kind);
+EffectPart *func_00620610(void);
+void func_00620670(EffectPart *e);
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+void func_00340410(f32 *out, const f32 *a, const f32 *b);
+void func_00556CE0(Obj250L *p);
+void flmatCopy(Mat44 *dst, const Mat44 *src);
+void func_006217F0(Obj250L *p);
+void func_005AFD60(s16 kind, Mat44 *m, f32 *ofs, s16 c);
+void func_00622DD0(Obj250L *p);
+void flmatInit(Mat44 *m);
+void flmatCopy33(Mat44 *dst, Mat44 *src);
+void func_00622F00(Obj250L *p);
+void func_005B99B0(Obj250L *p);
+void func_00620530(Obj250L *p);
+void func_005BA250(Obj250L *p);
+void func_00622660(Obj250L *p);
+f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+s16 func_005C1210(s32 slot);
+ItemInfo *ItemSlot_GetInfo(s32 i);
+u8 func_00556070(DrawObjFull *o, s32 slot, s32 kind);
+s32 func_008330E0(DrawObjFull *o);
+void func_00346E40(DrawObjFull *o, s32 bone, Thing *t, u8 at, s16 *angle);
+void func_00346BB0(s16 *v, s32 to, s32 step);
+void func_00553170(Obj250L *t);
+void func_00554810(Obj250L *p);
+void func_001B7A70(s32 a, s32 b, u8 c, s32 d, s32 e, s32 f, u8 g);
+void func_0055D7E0(Obj250L *e);
+void flmatRotY33(Mat44 *m, f32 a);
+void func_00552BA0(Obj250L *e);
+void func_00680330(void *owner, Vec3 *pos);
+u8 func_00621060(Obj250L *p, EffectPart *part, s16 id, s16 a);
 
 /* A free effect in list (where: 0 first, 1 last, 2 after at, 3 before at). */
-Obj250L *func_00620280(Obj250L *at, u8 list, s8 where);
 Obj250L *func_00620280(Obj250L *at, u8 list, s8 where) {
     Obj250L *p = NULL;
 
@@ -52,12 +192,11 @@ Obj250L *func_00620280(Obj250L *at, u8 list, s8 where) {
     return p;
 }
 
-extern Obj250L *D_0023BDD0[2];  /* each list's last */
-extern Obj250L *D_0023BDD8[2];  /* each list's first */
-
 /* Puts p first in list. */
 #pragma push
+
 #pragma optimization_level 4
+
 void func_006203B0(Obj250L *p, u8 list) {
     if (D_0023BDD8[list] == NULL && D_0023BDD0[list] == NULL) {
         D_0023BDD0[list] = p;
@@ -69,11 +208,14 @@ void func_006203B0(Obj250L *p, u8 list) {
     D_0023BDD8[list]->prev = p;
     D_0023BDD8[list] = p;
 }
+
 #pragma pop
 
 /* Puts p last in list. */
 #pragma push
+
 #pragma optimization_level 4
+
 void func_00620420(Obj250L *p, u8 list) {
     if (D_0023BDD8[list] == NULL && D_0023BDD0[list] == NULL) {
         D_0023BDD0[list] = p;
@@ -85,6 +227,7 @@ void func_00620420(Obj250L *p, u8 list) {
     D_0023BDD0[list]->next = p;
     D_0023BDD0[list] = p;
 }
+
 #pragma pop
 
 /* Puts p before at in list. */
@@ -117,11 +260,7 @@ void func_006204E0(Obj250L *at, Obj250L *p, u8 list) {
     }
 }
 
-s16 func_003426E0(s32 id);     /* s32: func_00620B70 extends its s16 id for the call */
-void func_006216E0(Obj250L *p, s16 kind);
-
 /* A new effect of model id (none when it isn't loaded). */
-Obj250L *func_00620B70(s16 id);
 Obj250L *func_00620B70(s16 id) {
     Obj250L *p;
     s16 k = func_003426E0(id);
@@ -135,36 +274,7 @@ Obj250L *func_00620B70(s16 id) {
     return NULL;
 }
 
-typedef struct {
-    u8 unk0[4];
-    u8 unk4;            /* 0x4 */
-    u8 unk5;            /* 0x5 */
-    u8 unk6;            /* 0x6 */
-    u8 unk7;
-} EffectPartDef;        /* 0x8 */
-
-typedef struct {
-    u8 unk0[0xC];
-    u16 nparts;         /* 0xC */
-    u8 unkE[4];
-    s16 unk12;          /* 0x12 */
-} EffectDef;
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;            /* 0x1 */
-    s16 unk2;           /* 0x2 */
-    s32 unk4;           /* 0x4 */
-    void *owner;        /* 0x8 */
-} EffectPart;
-
-extern u8 D_00363950[];
-EffectPart *func_00620610(void);
-
-/* partIds and parts as one table (the original walks both from one base register). */
-typedef struct { s16 ids[16]; EffectPart *parts[16]; } EffectPartTab;
 /* Starts an effect from its definition: a part for each (made when there is room). */
-void func_00620C50(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask);
 void func_00620C50(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask) {
     EffectPartTab *tab = (EffectPartTab *)p->partIds;
     EffectPart *e;
@@ -197,14 +307,7 @@ void func_00620C50(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask) {
     }
 }
 
-extern u8 D_003639B0[];
-extern s8 D_00363BB0[];
-u16 func_001ADEF0(s32 n);
-
-void func_00620670(EffectPart *e);
-
 /* Frees effect p's parts. */
-void func_00621540(Obj250L *p);
 void func_00621540(Obj250L *p) {
     EffectPartTab *tab = (EffectPartTab *)p->partIds;
     s32 i;
@@ -214,10 +317,7 @@ void func_00621540(Obj250L *p) {
     }
 }
 
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-
 /* t's matrix from its angles and position. */
-void func_00621710(Thing *t);
 void func_00621710(Thing *t) {
     func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
     t->mtx[12] = t->pos[0];
@@ -226,9 +326,7 @@ void func_00621710(Thing *t) {
     t->mtx[15] = 1.0f;
 }
 
-
 /* Gives effect p and its parts the colour (r, g, b) at full strength (flag 0x40). */
-void func_00621770(Obj250L *p, f32 r, f32 g, f32 b);
 void func_00621770(Obj250L *p, f32 r, f32 g, f32 b) {
     EffectPartTab *tab;
     EffectPart *e;
@@ -253,20 +351,15 @@ void func_00621770(Obj250L *p, f32 r, f32 g, f32 b) {
         }
     }
 }
-extern f32 D_00306338[3];
-void func_00340410(f32 *out, const f32 *a, const f32 *b);
-void func_00340FC0(f32 s, const f32 *dir, const f32 *p, f32 *out);
 
 /* Puts o's 0x1E4 point s along the line from the camera to e, and e there. */
 #pragma push
+
 /* match: common-subexpression removal off, so field addresses are not kept in saved registers. */
 #pragma opt_common_subs off
-void func_0055C520(DrawObjFull *o);
-void func_005A4490(DrawObjFull *o, s32 motion, f32 start, f32 blend);
 
 /* o is knocked down: facing the hit (from model point 0x874) or not picks the motion; already
    hurt (unk544) or out (status 0x80) it goes to action 3 step 0x11 / 0x10 instead. */
-void func_006214C0(u8 *o, Obj250L *e, f32 s);
 void func_006214C0(u8 *o, Obj250L *e, f32 s) {
     f32 dir[4];
 
@@ -276,23 +369,17 @@ void func_006214C0(u8 *o, Obj250L *e, f32 s) {
     FIELD(e, f32, 0x28) = FIELD(o, f32, 0x1E8);
     FIELD(e, f32, 0x2C) = FIELD(o, f32, 0x1EC);
 }
+
 #pragma pop
 
-
-extern f32 D_0048BE14[4];
-
 /* e's colour from D_0048BE14 (func_00621770), its 0xA8 from the fourth, flag 0x100. */
-void func_005BA250(Obj250L *e);
 void func_005BA250(Obj250L *e) {
     func_00621770(e, D_0048BE14[0], D_0048BE14[1], D_0048BE14[2]);
     FIELD(e, f32, 0xA8) = D_0048BE14[3];
     e->unk23E |= 0x100;
 }
 
-
-
 /* Sets an effect's kind and its variant (-1: a random one of the kind's). */
-void func_00621600(Obj250L *p, u16 id, s16 variant);
 void func_00621600(Obj250L *p, u16 id, s16 variant) {
     s8 *counts = D_00363BB0;
     u8 *first = D_003639B0;
@@ -308,10 +395,7 @@ void func_00621600(Obj250L *p, u16 id, s16 variant) {
     p->unk206 = variant + first[id];
 }
 
-extern u8 *D_0036396C[];      /* (one pointer; an array so it is not gp-addressed) */
-
 /* The definition (and its parts) of effect n. */
-void func_00560400(s32 unused, void **out, s32 n);
 void func_00560400(s32 unused, void **out, s32 n) {
     s32 *def = (s32 *)(D_0036396C[0] + n * 0x14);
     u8 *part = D_0036396C[0] + def[0];
@@ -320,11 +404,7 @@ void func_00560400(s32 unused, void **out, s32 n) {
     out[1] = part;
 }
 
-extern u8 D_00343030[];
-void func_00556CE0(Obj250L *p);
-
 /* (Room 0x18) three of effect 0x21 around a player. */
-void func_00556BD0(DrawObjFull *player);
 void func_00556BD0(DrawObjFull *player) {
     void *def[2];
     void *d0;
@@ -358,12 +438,9 @@ void func_00556BD0(DrawObjFull *player) {
     }
 }
 
-void flmatCopy(Mat44 *dst, const Mat44 *src);
-
 /* A new effect id (variant) with flags and update, at ofs (from m when given: the effect keeps
    a copy of it); mask says which of its parts show. */
-Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags,
-                       void *update) {
+Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update) {
     void *def[2];
     EffectDef *d;
     EffectPartDef *parts;
@@ -391,17 +468,12 @@ Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 fl
     return p;
 }
 
-void func_006217F0(Obj250L *p);
-
 /* func_00620DB0 with func_006217F0 as the update. */
-Obj250L *func_00620DA0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
 Obj250L *func_00620DA0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags) {
     return func_00620DB0(m, ofs, mask, id, variant, flags, func_006217F0);
 }
-extern u8 D_006DE480[];
 
 /* Effect kind (its mask from D_006DE480) on matrix m at ofs (or 0), its 0xC set to c. */
-void func_005AFD60(s16 kind, Mat44 *m, f32 *ofs, s16 c);
 #ifdef NON_MATCHING   /* 7 off: kind is passed on unextended (as an s16 parameter would be) yet indexes the table */
 void func_005AFD60(s16 kind, Mat44 *m, f32 *ofs, s16 c) {
     f32 zero[3] = {0};
@@ -417,13 +489,7 @@ void func_005AFD60(s16 kind, Mat44 *m, f32 *ofs, s16 c) {
 }
 #endif
 
-
-
-extern u8 D_00341EB0[];
-void func_00622DD0(Obj250L *p);
-
 /* (A poisoned player) its effect. */
-void func_005AEDB0(DrawObjFull *player);
 void func_005AEDB0(DrawObjFull *player) {
     Obj250L *p;
 
@@ -439,16 +505,6 @@ void func_005AEDB0(DrawObjFull *player) {
         p->unkC = (s16)func_001ADEF0(1) & 0xF;
     }
 }
-
-void flmatInit(Mat44 *m);
-void flmatCopy33(Mat44 *dst, Mat44 *src);
-void func_00622F00(Obj250L *p);
-extern f32 D_00239CE8;
-extern f32 D_00239D00;
-extern f32 D_00239D04;
-extern f32 D_00239D08;
-extern f32 D_00239D0C;
-extern f32 D_00239D10;
 
 /* The effects some items carry (a glow and the like), started on their thing o. */
 void func_005AEA90(ItemObj *o, s8 quiet) {
@@ -543,8 +599,6 @@ void func_005AEA90(ItemObj *o, s8 quiet) {
     }
 }
 
-void func_005B99B0(Obj250L *p);
-
 /* Starts t's effect n (a kind 0x32 effect following t), except for type 1's flagged variants. */
 void func_005AF010(Thing *t, s8 n) {
     Obj250L *p;
@@ -573,40 +627,6 @@ void func_006206F0(u8 list) {
     }
 }
 
-/* Splashes: for each of its owner's bones in D_006D8220 (kind unk4 picks the set in
-   D_0023A940), one where the bone is in the water's band and one where it crosses its surface
-   (or moves along it), each with its own wait. */
-typedef struct {
-    s32 bone;
-    f32 lo;             /* 0x04: the band, from the water */
-    f32 hi;             /* 0x08 */
-    f32 vel[3];         /* 0x0C: the splash's */
-} SplashBone;           /* 0x18 */
-
-typedef struct {
-    f32 prev[11][3];    /* 0x00: each bone's position last frame */
-    s8 waitA[11];       /* 0x84 */
-    s8 waitB[11];       /* 0x8F */
-} SplashState;
-
-typedef struct {
-    f32 v[3];
-} SplashVec;
-
-extern s8 D_0023A940[4][2];     /* per kind: its first SplashBone, how many */
-extern SplashBone D_006D8220[];
-extern f32 D_006D8580[][3];
-extern u16 D_0048AEAA[];
-extern u8 D_006DE4B6[];
-extern u8 D_006DE4B3[];
-void func_00620530(Obj250L *p);
-void func_005BA250(Obj250L *p);
-void func_00622660(Obj250L *p);
-f32 func_00341860(f32 x);
-f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-
-void func_005B99B0(Obj250L *e);
 #ifdef NON_MATCHING   /* s-register numbering; the original reads p[1] through an address register */
 void func_005B99B0(Obj250L *e) {
     DrawObjFull *o = e->target;
@@ -643,7 +663,7 @@ void func_005B99B0(Obj250L *e) {
     }
     *(SplashVec *)p = *(SplashVec *)o->unk38;
     p[1] += 200.0f;
-    w = func_005E5B40(p, &k, 0x81);
+    w = Coll_GetFloorHeight(p, &k, 0x81);
     if (k != 0x81) {
         return;
     }
@@ -713,10 +733,6 @@ void func_005B99B0(Obj250L *e) {
 }
 #endif
 
-
-/* An effect shows while the room matrix it follows (unk30) is drawn. */
-extern s32 D_003AEF6C[];
-
 void func_0055FB20(Obj250L *p) {
     if (D_003AEF6C[0] & (1 << p->unk30)) {
         p->unk1 = 1;
@@ -724,18 +740,6 @@ void func_0055FB20(Obj250L *p) {
         p->unk1 = 0;
     }
 }
-
-s16 func_005C1210(s32 slot);
-ItemInfo *func_00583E30(s32 i);
-u8 func_00556070(DrawObjFull *o, s32 slot, s32 kind);
-
-/* (weapon flags, D_006E5940: 0x1E0 its class) */
-typedef struct {
-    u32 flags;
-    u8 unk4[0x40];
-} EffWeapon;
-
-extern EffWeapon D_006E5940[];
 
 /* Whether o can load the weapon in slot now (not full, and ammunition of its kinds at hand,
    func_00556070). */
@@ -750,7 +754,7 @@ s32 func_005561A0(DrawObjFull *o, s32 slot) {
         return 0;
     }
     n = D_003967D0[slot & 0xFF].unk24;
-    if (!(n < func_00583E30(slot)->max)) {
+    if (!(n < ItemSlot_GetInfo(slot)->max)) {
         return 0;
     }
     switch (D_006E5940[w].flags & 0x1E0) {
@@ -772,27 +776,11 @@ s32 func_005561A0(DrawObjFull *o, s32 slot) {
     return 1;
 }
 
-#include "game.h"
-
-/* Fields of the enemy set slots (0x60 bytes) and of the things (0xD90) read through their own symbols. */
-typedef struct {
-    u8 v;
-    u8 pad[0x60 - 1];
-} SetSlotByte;
-typedef struct {
-    u8 v;
-    u8 pad[0xD90 - 1];
-} ThingByte;
-extern SetSlotByte D_0071A031[];        /* an enemy set slot's thing */
-extern ThingByte D_004001F1[];          /* a thing's bone others aim at (0x551) */
-extern Thing D_003FFCA0[50];
-s32 is_idle(void);
-s32 func_008330E0(DrawObjFull *o);
-void func_00346E40(DrawObjFull *o, s32 bone, Thing *t, u8 at, s16 *angle);
-void func_00346BB0(s16 *v, s32 to, s32 step);
 #ifdef VERSION_F2
 Thing *func_0063E0D0(u8 slot);
+
 void func_00346CD0(s16 *angle, f32 *from, f32 *to);
+
 void func_00634580(s16 *out, s16 *v, s16 *to, f32 a, f32 b);
 #endif
 
@@ -837,7 +825,7 @@ void func_00556800(DrawObjFull *o, s32 smooth) {
                 }
                 *(Vec3 *)to = *(Vec3 *)b;
             }
-            if (func_00583E30(o->unkC7C)->flags & 0x1000000) {
+            if (ItemSlot_GetInfo(o->unkC7C)->flags & 0x1000000) {
                 to[1] -= 80.0f;
             }
             func_00346CD0(angle, from, to);
@@ -880,63 +868,84 @@ void func_00556800(DrawObjFull *o, s32 smooth) {
 #else
 void func_00556800(DrawObjFull *o, s32 smooth) {
     s16 angle[4];
+
     Thing *t;
+
     u8 k;
 
     if (o->type == 1) {
         return;
     }
+
     if (o->kind != D_0048BF60.unk1D) {
         return;
     }
+
     if (is_idle() == 1 && o->isNpc) {
         if (func_008330E0(o)) {
             o->unkBC8 = 0;
+
             return;
         }
+
         if (o->unkCDC != 0xFF && (k = D_0071A031[o->unkCDC].v, t = &D_003FFCA0[k], t->active != 0)) {
             func_00346E40(o, 0xB, t, D_004001F1[k].v, angle);
+
             o->unkBC8 = angle[0];
+
             if (o->unkBC8 > 0x2000) {
                 o->unkBC8 = 0x2000;
             }
+
             if (o->unkBC8 < -0x2000) {
                 o->unkBC8 = -0x2000;
             }
         } else {
             o->unkBC8 = 0;
         }
+
         return;
     }
+
     if (smooth) {
         switch (o->ctrl.cur & 3) {
         case 1:
             func_00346BB0(&o->unkBC8, 0x1FFF, 0x492);
+
             break;
+
         case 2:
             func_00346BB0(&o->unkBC8, -0x1FFF, 0x492);
+
             break;
+
         default:
             func_00346BB0(&o->unkBC8, 0, 0xAAA);
+
             break;
         }
     } else {
         switch (o->ctrl.cur & 3) {
         case 1:
             o->unkBC8 = 0x2000;
+
             break;
+
         case 2:
             o->unkBC8 = -0x2000;
+
             break;
+
         default:
             o->unkBC8 = 0;
+
             break;
         }
     }
 }
 #endif
+
 /* Moves t by its unkC0 vector turned by its rotation. */
-void func_00553170(Obj250L *t);
 #ifdef NON_MATCHING   /* the original loads the vector's y and z before the position's (6 off) */
 void func_00553170(Obj250L *t) {
     Mat44 m;
@@ -950,15 +959,6 @@ void func_00553170(Obj250L *t) {
     t->pos.z = v[2] + t->pos.z;
 }
 #endif
-
-typedef struct {
-    u16 id;             /* the effect */
-    u8 unk2[2];
-    u32 flags;
-} EffectKindF;
-
-extern EffectKindF D_006D5660[];
-void func_00554810(Obj250L *p);
 
 /* Sets effect p up as kind 0xF, entry k of D_006D5660 (with b), for owner. */
 void func_00554740(Obj250L *p, s32 k, s32 b, DrawObjFull *owner) {
@@ -979,8 +979,6 @@ void func_00554740(Obj250L *p, s32 k, s32 b, DrawObjFull *owner) {
     FIELD(p, void *, 0x98) = owner;
 }
 
-void func_001B7A70(s32 a, s32 b, u8 c, s32 d, s32 e, s32 f, u8 g);
-
 /* func_001B7A70 (0xC) with a and b for an owner whose unk554 or variant is set. */
 void func_00623520(Thing *t, s32 a, s32 b) {
     s32 k = t->unk554;
@@ -989,14 +987,6 @@ void func_00623520(Thing *t, s32 a, s32 b) {
         func_001B7A70(0xC, a, k, b, 1, 0, t->variant);
     }
 }
-
-extern s16 D_0023BDBC;          /* effect parts free */
-
-/* An effect part as its pool holds it (EffectPart is its start). */
-typedef struct {
-    s8 used;
-    u8 unk1[0x6F];
-} EffectPartSlot;
 
 /* Takes a free effect part (of the 0x100 at D_00306590.unk84); NULL when none is free. */
 EffectPart *func_00620610(void) {
@@ -1029,9 +1019,6 @@ void func_00620BE0(void *owner, void *update, s32 b, u8 list) {
     }
 }
 
-void func_0055D7E0(Obj250L *e);
-extern u8 D_0036397C[];
-
 /* A new effect in list 1 for target, updated by func_0055D7E0, with b. */
 Obj250L *func_0055D750(void *target, s32 b) {
     Obj250L *e = func_00620280(NULL, 1, 0);
@@ -1049,10 +1036,6 @@ Obj250L *func_0055D750(void *target, s32 b) {
     e->unk1F4 = D_0036397C;
     return e;
 }
-
-f32 func_00191950(u32 a);
-void flmatRotY33(Mat44 *m, f32 a);
-void flvecApplyMat33_2(f32 *v, const f32 *m);
 
 /* Turns the vector v round the y axis by ang (0x10000 a turn). */
 void func_006215A0(f32 *v, s32 ang) {
@@ -1076,8 +1059,6 @@ void func_0055D6D0(void) {
         }
     }
 }
-
-void func_00552BA0(Obj250L *e);
 
 /* An effect's update: step 0 takes its owner's position as its offset and waits 10 frames in
    step 1, then func_00552BA0. */
@@ -1112,8 +1093,6 @@ void func_00553990(Obj250L *e) {
     }
 }
 
-void func_00680330(void *owner, Vec3 *pos);
-
 /* An effect's update: step 0 hides it, makes effect 0x55 at its position and tells its owner
    (func_00680330); after 0x4B frames it sets bit 0 of unk115 and func_00552BA0. */
 void func_00554440(Obj250L *e) {
@@ -1131,8 +1110,6 @@ void func_00554440(Obj250L *e) {
         func_00552BA0(e);
     }
 }
-
-u8 func_00621060(Obj250L *p, EffectPart *part, s16 id, s16 a);
 
 /* An effect's update: every part through func_00621060 (its result kept from 0xF4), unk10 up
    and unkE down by 2; step 2 once unkE is below 0. */

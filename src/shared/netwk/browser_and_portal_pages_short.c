@@ -7,7 +7,7 @@ extern s8 D_003065BB[];
 
 int b_camera_reset__Fv();
 int func_001B39B0();
-int func_00712920();
+int HttpTaskCleanup();
 int func_00571270();
 int func_00571790();
 int func_00571A60();
@@ -21,7 +21,7 @@ int func_005765A0();
 
 void func_00561350(void) {
     b_camera_reset__Fv();
-    func_00712920();
+    HttpTaskCleanup();
     D_003065BB[0] = 0;
     func_001B39B0(7);
 }
@@ -74,8 +74,15 @@ s32 func_005615F0(void) {
     return D_0023C05C;
 }
 
+#ifdef VERSION_F2
+extern u8 f2_D_0024B328;      /* File 2 only: cleared when a browser request answers, set while idle */
+#endif
+
 void func_005631A0(void) {
     if (func_0056ED60(D_0023C08C->unk4F97C) != 0) {
+#ifdef VERSION_F2
+        f2_D_0024B328 = 0;
+#endif
         To_QuitMain_Init(0);
         D_0023C090[1] = 2;
         D_0023C090[2] = 0;

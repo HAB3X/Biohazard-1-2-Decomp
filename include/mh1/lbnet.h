@@ -58,7 +58,7 @@ typedef struct CNET_PIECE {
     s32 prop;           /* 0x04 room property */
     u16 id;             /* 0x08 */
     u16 ja;             /* 0x0A joined users (mh) */
-#if !defined(VERSION_F1) && !defined(VERSION_F2)  /* Outbreak (File 1 and, until its own layout is mapped, File 2) has one halfword less here (online/cnet_f1.h): which one is not known */
+#if !defined(VERSION_F1)  /* Outbreak File 1 has one halfword less here (online/cnet_f1.h): which one is not known. File 2 keeps MH1's */
     u16 jb;             /* 0x0C */
 #endif
     u16 ri[5];          /* 0x0E room join info */
@@ -70,9 +70,12 @@ typedef struct CNET_PIECE {
     u8 gx1E[2];         /* 0x1E G: two bytes more before the name (read from G's getters); the explanation is 2 shorter */
     char name[0x42];    /* 0x20 */
     char explain[0x102];/* 0x62 */
-#elif defined(VERSION_F1) || defined(VERSION_F2)  /* File 2 uses File 1's layout until its own is mapped; settle holds back what differs */
+#elif defined(VERSION_F1)
     char name[0x44];    /* 0x1C Outbreak File 1: the explanation stays at 0x60 */
     char explain[0x104];/* 0x60 */
+#elif defined(VERSION_F2)
+    char name[0x44];    /* 0x1E Outbreak File 2: MH1's halfword and File 1's longer name */
+    char explain[0x102];/* 0x62 */
 #else
     char name[0x42];    /* 0x1E */
     char explain[0x104];/* 0x60 */
@@ -81,8 +84,8 @@ typedef struct CNET_PIECE {
 /* offsets of the name / explanation inside a table entry written as raw MH1 offsets (CNO + G's 2 byte shift) */
 #if LBNET_G
 #define CNOE(o) (CNO(o) + 2)
-#elif defined(VERSION_F1) || defined(VERSION_F2)  /* File 2 uses File 1's layout until its own is mapped; settle holds back what differs */
-#define CNOE(o) CNO(o)          /* Outbreak File 1's CNO maps the offsets inside an entry too */
+#elif defined(VERSION_F1) || defined(VERSION_F2)
+#define CNOE(o) CNO(o)          /* Outbreak's CNO maps the offsets inside an entry too */
 #else
 #define CNOE(o) (o)
 #endif
@@ -284,7 +287,7 @@ typedef struct CNET_SYS {
 } CNET_SYS;
 #elif defined(VERSION_MH2)
 #include "mh1/cnet_mh2.h"
-#elif defined(VERSION_F1) || defined(VERSION_F2)  /* File 2 uses File 1's layout until its own is mapped; settle holds back what differs */
+#elif defined(VERSION_F1) || defined(VERSION_F2)
 #include "online/cnet_f1.h"
 #else
 typedef struct CNET_SYS {
@@ -398,7 +401,7 @@ typedef unsigned long long u64;
     (o) < 0x302EC ? 0x361C : (o) < 0x302EE ? 0x361F : (o) < 0x302EF ? 0x3620 : (o) < 0x30300 ? 0x361E : \
     (o) < 0x308E4 ? 0x3620 : (o) < 0x375B8 ? 0x3750 : (o) < 0x39BC0 ? -0x31BE : (o) < 0x39D8C ? -0x31FA : \
     (o) < 0x3BA50 ? -0x327C : (o) < 0x3BA54 ? -0x2B4C : -0x13D4))
-#elif !defined(VERSION_MH2) && !defined(VERSION_F1)
+#elif !defined(VERSION_MH2) && !defined(VERSION_F1) && !defined(VERSION_F2)
 #define CNO(o) (o)
 #endif
 #define CNWP(off) ((u8 *)&CnetSys_w + CNO(off))

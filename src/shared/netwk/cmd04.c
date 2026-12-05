@@ -7,6 +7,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "mh1/sk_g.h"
+#include "netwk_ver.h"
 
 extern u8 *lpSKey;
 #define SKB(o) (*(u8 *)(lpSKey + SKO(o)))
@@ -31,13 +32,13 @@ extern ZK lit_913_0034E410;
 
 // src: MH1 0x0020CC00 (the code of yn_kigou_inbuf_set)
 void func_005BE770(void) {
-    memset(lpSKey + SKO(0x458), 0, 0x100);
+    memset(lpSKey + SKO(BY_GAME(0x458, 0x460)), 0, 0x100);
 #if defined(VERSION_MHG) || defined(VERSION_MH2)
-    strncpy((char *)lpSKey + SKO(0x458), (char *)kouho_work + (SKS32(0x144) % 3) * 0x101 + 1, 0xFF);
-    strncpy((char *)lpSKey + SKO(0x158), (char *)lpSKey + SKO(0x458), 0xFF);
+    strncpy((char *)lpSKey + SKO(BY_GAME(0x458, 0x460)), (char *)kouho_work + (SKS32(BY_GAME(0x144, 0x14C)) % 3) * 0x101 + 1, 0xFF);
+    strncpy((char *)lpSKey + SKO(BY_GAME(0x158, 0x160)), (char *)lpSKey + SKO(BY_GAME(0x458, 0x460)), 0xFF);
 #else
-    strcpy((char *)lpSKey + SKO(0x458), (char *)kouho_work + (SKS32(0x144) % 3) * 0x101 + 1);
-    strcpy((char *)lpSKey + SKO(0x158), (char *)lpSKey + SKO(0x458));
+    strcpy((char *)lpSKey + SKO(BY_GAME(0x458, 0x460)), (char *)kouho_work + (SKS32(BY_GAME(0x144, 0x14C)) % 3) * 0x101 + 1);
+    strcpy((char *)lpSKey + SKO(BY_GAME(0x158, 0x160)), (char *)lpSKey + SKO(BY_GAME(0x458, 0x460)));
 #endif
 }
 
@@ -50,33 +51,33 @@ void func_005BEBA0(void)
   char w2[0x100];
   int a;
   int n;
-  if (SK_ON(*((u8 *) (lpSKey + SKO(0x2F)))))
+  if (SK_ON(*((u8 *) (lpSKey + SKO(BY_GAME(0x2F, 0x33))))))
   {
-    *((s32 *) (lpSKey + SKO(0x144))) = (*((s32 *) (lpSKey + SKO(0x144)))) - 1;
-    a = *((s32 *) (lpSKey + SKO(0x144)));
+    *((s32 *) (lpSKey + SKO(BY_GAME(0x144, 0x14C)))) = (*((s32 *) (lpSKey + SKO(BY_GAME(0x144, 0x14C))))) - 1;
+    a = *((s32 *) (lpSKey + SKO(BY_GAME(0x144, 0x14C))));
     if (a < 0)
     {
-      *((s32 *) (lpSKey + SKO(0x144))) = (*((s32 *) (lpSKey + SKO(0x150)))) - 1;
-      n = *((s32 *) (lpSKey + SKO(0x150)));
-      *((s32 *) (lpSKey + SKO(0x148))) = (n - 1) / 3;
-      func_005BE7E0((*((s32 *) (lpSKey + SKO(0x148)))) * 3, 1);
+      *((s32 *) (lpSKey + SKO(BY_GAME(0x144, 0x14C)))) = (*((s32 *) (lpSKey + SKO(BY_GAME(0x150, 0x158))))) - 1;
+      n = *((s32 *) (lpSKey + SKO(BY_GAME(0x150, 0x158))));
+      *((s32 *) (lpSKey + SKO(BY_GAME(0x148, 0x150)))) = (n - 1) / 3;
+      func_005BE7E0((*((s32 *) (lpSKey + SKO(BY_GAME(0x148, 0x150))))) * 3, 1);
     }
     else
     {
       ;
-      if (a < ((*((s32 *) (lpSKey + SKO(0x148)))) * 3))
+      if (a < ((*((s32 *) (lpSKey + SKO(BY_GAME(0x148, 0x150))))) * 3))
       {
-        *((s32 *) (lpSKey + SKO(0x148))) = (*((s32 *) (lpSKey + SKO(0x148)))) - 1;
-        func_005BE7E0((*((s32 *) (lpSKey + SKO(0x148)))) * 3, 1);
+        *((s32 *) (lpSKey + SKO(BY_GAME(0x148, 0x150)))) = (*((s32 *) (lpSKey + SKO(BY_GAME(0x148, 0x150))))) - 1;
+        func_005BE7E0((*((s32 *) (lpSKey + SKO(BY_GAME(0x148, 0x150))))) * 3, 1);
       }
       else
       {
         apiask_20_PrevKouho(w1, w2);
       }
     }
-    memset(lpSKey + SKO(0x458), 0, 0x100);
-    strcpy(((char *) lpSKey) + SKO(0x458), (((char *) kouho_work) + (((*((s32 *) (lpSKey + SKO(0x144)))) % 3) * 0x101)) + 1);
-    *((s32 *) (lpSKey + SKO(0x14C))) = (u8) kouho_work[((*((s32 *) (lpSKey + SKO(0x144)))) % 3) * 0x101];
+    memset(lpSKey + SKO(BY_GAME(0x458, 0x460)), 0, 0x100);
+    strcpy(((char *) lpSKey) + SKO(BY_GAME(0x458, 0x460)), (((char *) kouho_work) + (((*((s32 *) (lpSKey + SKO(BY_GAME(0x144, 0x14C))))) % 3) * 0x101)) + 1);
+    *((s32 *) (lpSKey + SKO(BY_GAME(0x14C, 0x154)))) = (u8) kouho_work[((*((s32 *) (lpSKey + SKO(BY_GAME(0x144, 0x14C))))) % 3) * 0x101];
   }
 }
 
@@ -91,16 +92,16 @@ void func_005BEE50(void) {
     int n;
     s16 x;
 
-    if (SK_ON(SKB(0x2F)) && SKS8(0x358) != 0 && SKS8(0x36) == 0) {
-        apiask_25_FirstKakutei(SKS32(0x14C), D_006B7E70, lpSKey + SKO(0x458), lpSKey + SKO(0x558), &x);
-        apiask_35_PrevBunsetu(lpSKey + SKO(0x458), lpSKey + SKO(0x558));
-        r = apiask_35_PrevBunsetu(lpSKey + SKO(0x458), lpSKey + SKO(0x558));
-        SKS32(0x150) = r;
+    if (SK_ON(SKB(BY_GAME(0x2F, 0x33))) && SKS8(BY_GAME(0x358, 0x360)) != 0 && SKS8(BY_GAME(0x36, 0x3A)) == 0) {
+        apiask_25_FirstKakutei(SKS32(BY_GAME(0x14C, 0x154)), D_006B7E70, lpSKey + SKO(BY_GAME(0x458, 0x460)), lpSKey + SKO(BY_GAME(0x558, 0x560)), &x);
+        apiask_35_PrevBunsetu(lpSKey + SKO(BY_GAME(0x458, 0x460)), lpSKey + SKO(BY_GAME(0x558, 0x560)));
+        r = apiask_35_PrevBunsetu(lpSKey + SKO(BY_GAME(0x458, 0x460)), lpSKey + SKO(BY_GAME(0x558, 0x560)));
+        SKS32(BY_GAME(0x150, 0x158)) = r;
         func_005BE190();
         if (r != 0) {
-            n = strlen((char *)lpSKey + SKO(0x358));
-            lpSKey[(n - strlen((char *)lpSKey + SKO(0x458))) + SKO(0x358)] = 0;
-            SKS32(0x150) = func_005BE2A0();
+            n = strlen((char *)lpSKey + SKO(BY_GAME(0x358, 0x360)));
+            lpSKey[(n - strlen((char *)lpSKey + SKO(BY_GAME(0x458, 0x460)))) + SKO(BY_GAME(0x358, 0x360))] = 0;
+            SKS32(BY_GAME(0x150, 0x158)) = func_005BE2A0();
             func_005BEA10();
         }
     }
@@ -110,13 +111,13 @@ void func_005BEE50(void) {
 void func_005BEF30(void) {
     s16 x;
 
-    if (SK_ON(SKB(0x2F)) && SKS8(0x558) != 0 && SKS8(0x36) == 0) {
-        apiask_25_FirstKakutei(SKS32(0x14C), D_006B7E70, lpSKey + SKO(0x458), lpSKey + SKO(0x558), &x);
-        apiask_35_PrevBunsetu(lpSKey + SKO(0x458), lpSKey + SKO(0x558));
-        SKS32(0x150) = apiask_36_NextBunsetu(lpSKey + SKO(0x458), lpSKey + SKO(0x558));
+    if (SK_ON(SKB(BY_GAME(0x2F, 0x33))) && SKS8(BY_GAME(0x558, 0x560)) != 0 && SKS8(BY_GAME(0x36, 0x3A)) == 0) {
+        apiask_25_FirstKakutei(SKS32(BY_GAME(0x14C, 0x154)), D_006B7E70, lpSKey + SKO(BY_GAME(0x458, 0x460)), lpSKey + SKO(BY_GAME(0x558, 0x560)), &x);
+        apiask_35_PrevBunsetu(lpSKey + SKO(BY_GAME(0x458, 0x460)), lpSKey + SKO(BY_GAME(0x558, 0x560)));
+        SKS32(BY_GAME(0x150, 0x158)) = apiask_36_NextBunsetu(lpSKey + SKO(BY_GAME(0x458, 0x460)), lpSKey + SKO(BY_GAME(0x558, 0x560)));
         func_005BE190();
-        SKS32(0x150) = func_005BE2A0();
-        strcat((char *)lpSKey + SKO(0x358), (char *)D_006B7E70);
+        SKS32(BY_GAME(0x150, 0x158)) = func_005BE2A0();
+        strcat((char *)lpSKey + SKO(BY_GAME(0x358, 0x360)), (char *)D_006B7E70);
         func_005BEA10();
     }
 }
@@ -126,5 +127,5 @@ s8 sk_zenkaku_ck(void) {
     ZK z;
 
     z = lit_913_0034E410;
-    return z.b[SKB(0x1E)];
+    return z.b[SKB(BY_GAME(0x1E, 0x22))];
 }

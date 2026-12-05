@@ -6,7 +6,7 @@ extern u8 D_0062E65B[];
 extern s8 D_0062E240[];
 extern s8 D_0062E23F[];
 extern s8 D_0062E230[];
-extern s8 D_0062DE02[];
+extern s8 D_0062E242[];
 extern s8 D_006354A2[];
 
 void func_00545B30(void);
@@ -39,7 +39,7 @@ void func_005AA7C0(void) {
 
 void func_005AE320(void) {
     if (D_0062E230[0] != 6) {
-        D_0062DE02[0] += 1;
+        D_0062E242[0] += 1;
     }
 }
 

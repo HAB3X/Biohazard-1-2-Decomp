@@ -9,11 +9,15 @@ extern s32 D_0023BAF4;      /* non-zero: hold the disc lock around file access *
 
 #include "sce.h"
 #include "options.h"
+
+extern s32 D_00306678[];
+extern u8 D_00306670[], D_00306671[], D_00306672[], D_00306673[];
 void ADXM_Lock(void);                              /* disc lock */
 void ADXM_Unlock(void);                              /* disc unlock */
 
 extern char D_002321B0[];   /* "PP.SLPM-65428..NETBIO" (the HDD partition) */
 extern char D_00232208[];   /* "pfs0:" */
+s32 sceUmount(const char *name);
 s32 sceMount(const char *dev, const char *blockdev, s32 flag, void *arg, s32 len);
 extern char D_00232228[];   /* "hdd0:%s," */
 s32 sceRemove(const char *path);
@@ -92,12 +96,24 @@ void func_001BC7D0(char *dst, const char *name, s32 key) {
     *p = 0;
 }
 
+void func_001BC8C0(s32 a) {
+    D_00306678[0] = a;
+    D_00306670[0] = 0;
+    D_00306671[0] = 0;
+    D_00306672[0] = 0;
+    D_00306673[0] = 0;
+}
+
 /* Mounts the game's HDD partition as pfs0: (flag 4 added to mode). */
 s32 func_001BC720(s32 mode) {
     char path[0x100];
 
     func_001BC7D0(path, D_002321B0, 0x1234);
     return sceMount(D_00232208, path, mode | 4, NULL, 0);
+}
+
+s32 func_001BC770(void) {
+    return sceUmount(D_00232208);
 }
 
 /* Deletes the game's HDD partition. */

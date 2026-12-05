@@ -64,3 +64,28 @@ MpsHn *mpslib_SearchFreeHn(void)  {
 }
 
 int MPS_Destroy(MpsHn *mps);
+
+void mpslib_InitPack(int *pack) {
+    pack[0] = -1;
+    pack[1] = -1;
+    pack[2] = -1;
+}
+
+void UTY_MemsetDword(void *dst, int value, unsigned int count);
+void MPSLIB_InitErrInf(void *inf);
+void mpslib_InitSys(void *sys);
+void mpslib_InitPket(void *pket);
+
+int *mpslib_InitHn(int *hn) {
+    UTY_MemsetDword(hn, 0, 0x30);
+    hn[0] = 2;
+    MPSLIB_InitErrInf(hn + 1);
+    hn[4] = 2;
+    mpslib_InitPack(hn + 5);
+    mpslib_InitSys(hn + 8);
+    mpslib_InitSys(hn + 16);
+    mpslib_InitSys(hn + 24);
+    mpslib_InitSys(hn + 32);
+    mpslib_InitPket(hn + 40);
+    return hn;
+}

@@ -7,6 +7,7 @@
 #define cnLBS_Get_LobbyName func_0055A980
 #include "common.h"
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 
 void __cnet_Recv_RoomMember(void);
 
@@ -31,7 +32,7 @@ int func_0055EC20(int arg0) {
 /* Outbreak's value: 0xA9 (source: GV(0xF5, 0x11E)) */
 // src: MH1 0x005A2EA0 (the code of MH1's cnLBS_AnswerAdminMessage; sends 0x6915 GAMESESSION (query))
 void func_00560500(void) {
-    SetSendCommand(&send_work, 0xA9);
+    SetSendCommand(&send_work, BY_GAME(0xA9, 0xAD));
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
@@ -39,7 +40,7 @@ void func_00560500(void) {
 /* Outbreak's value: 0xD5 (source: GV(0xB2, 0xD0)) */
 // src: MH1 0x005A3470 (the code of MH1's __cnet_SendReq_PersonalDataChange; sends 0x6211 LEAVEAGL (query))
 int LobbyPkt_CurrentPlace(void) {
-    int cmd = SetSendCommand(&send_work, 0xD5) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0xD5, 0xDA)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;
@@ -50,7 +51,7 @@ int cnLBS_Get_LobbyName();
 /* Outbreak's value: 0x93 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
 int func_0055B130(int arg0) {
-    int cmd = SetSendCommand(&send_work, 0x93) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0x93, 0x97)) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

@@ -104,7 +104,11 @@ void func_001B6880(void) {
 
     func_001B6630(D_5CD580, 4);
     if (online == 1) {
+#ifdef VERSION_F2
+        func_001B67C0(2, 9);
+#else
         func_001B67C0(2, 7);
+#endif
     } else if (online == 0) {
         func_001B67C0(2, 8);
     }
@@ -113,7 +117,11 @@ void func_001B6880(void) {
 void func_001B68E0(void) {
     func_001AF500();
     func_001B6630(D_599570, 4);
+#ifdef VERSION_F2
+    func_001B67C0(3, 9);
+#else
     func_001B67C0(3, 7);
+#endif
 }
 
 void func_001B6920(void) {

@@ -60,6 +60,66 @@ s32 YnNetcnf_Close(YnNetcnf *n);
  * Returns the usrName of the type 1 entry whose sysName is name (seen: an
  * entry's attachIfc), or NULL.
  */
+extern char D_005FB260[];
+extern char D_005EB150[];
+extern char D_005FB290[];
+extern char D_005EB1C0[];
+extern char D_005FB2C0[];
+extern s32 D_0023B838;
+s32 snap_socket_send_retry(char *path, s32 argLen, char *args, s32 *result, s32 tries);
+void func_001AA7C0(void);
+
+/* Loads the two network configuration modules and starts netcnfif on a memory card thread, with a work area at
+   work + 0x197C0 for its results; -1 if the first result is an error. */
+s32 func_005C70D0(u8 *work) {
+    snap_socket_send_retry(D_005FB260, 0x61, D_005EB150, 0, 0);
+    snap_socket_send_retry(D_005FB290, 0x16, D_005EB1C0, 0, 0);
+    sceNetcnfifInit();
+    D_0023B838 = sceNetcnfifCreateMc2Thread(1);
+    if (D_0023B838 < 0) {
+        scePrintf(D_005FB2C0, D_0023B838);
+    }
+    while (sceNetcnfifAllocWorkarea(0x1000) < 0) {
+    }
+    while (sceNetcnfifCheck() != 0) {
+    }
+    while (sceNetcnfifGetResult((s32 *)(work + 0x197C0)) < 0) {
+    }
+    if (*(s32 *)(work + 0x197C0) < 0) {
+        return -1;
+    }
+    sceNetcnfifSetFNoDecode(0);
+    func_001AA7C0();
+    return 0;
+}
+
+extern char D_005FB2F0[];
+extern s32 D_0023B838;
+extern char D_005FB320[];
+extern char D_005FB340[];
+s32 func_005CDEE0(s32);
+s32 sceSifSearchModuleByName(char *name);
+s32 snap_socket_recv_blocking(s32 id);
+
+/* Stops netcnfif's thread and module use and unloads the two network configuration modules. */
+s32 func_005C71F0(void) {
+    s32 r = func_005CDEE0(D_0023B838);
+
+    if (r < 0) {
+        scePrintf(D_005FB2F0, r);
+    }
+    sceNetcnfifTerm();
+    r = sceSifSearchModuleByName(D_005FB320);
+    if (0 <= r) {
+        snap_socket_recv_blocking(r);
+    }
+    r = sceSifSearchModuleByName(D_005FB340);
+    if (0 <= r) {
+        snap_socket_recv_blocking(r);
+    }
+    return 0;
+}
+
 // src: MH2 0x00ACF9A0
 // src: MH1 0x00533BD0
 char *YnNetcnf_FindUsrName(YnNetcnf *n, char *name) {
@@ -212,6 +272,24 @@ s32 Yn_IsAddressSet(u8 *addr);
  * Selects entry type 0, 1 or 2: points list, curData and countp at that
  * type's list, data and count.
  */
+/* 0 if two network settings records are the same (word 0, the strings at 8 and 0x108 and the halfwords at 4 and 6),
+   else -1. */
+s32 voice_descriptor_equal(u8 *a, u8 *b) {
+    if (*(s32 *)a != *(s32 *)b) {
+        return -1;
+    }
+    if (strncmp((char *)a + 8, (char *)b + 8, 0xFF) != 0) {
+        return -1;
+    }
+    if (*(u16 *)(a + 4) != *(u16 *)(b + 4)) {
+        return -1;
+    }
+    if (strncmp((char *)a + 0x108, (char *)b + 0x108, 0xFF) != 0) {
+        return -1;
+    }
+    return -(*(u16 *)(a + 6) != *(u16 *)(b + 6));
+}
+
 s32 Yn_IsAddressSet(u8 *a) {
     s32 i;
 
@@ -252,6 +330,21 @@ s32 YnNetcnf_GetCount(YnNetcnf *n);
  * Reads the selected type's *countp entries into list (waiting for the
  * answer). Returns the count, or netcnfif's result when it is 0 or less.
  */
+/* Counts the configurations of the device list at work + 0x19AF4, waits for netcnfif and stores the result's count
+   through the pointer at work + 0x19AF0; a negative result is returned instead. */
+s32 sound_dma_transfer_wait(u8 *work) {
+    while (sceNetcnfifGetCount((char *)work + 0x19AF4, *(s32 *)(work + 0x19AE0)) < 0) {
+    }
+    while (sceNetcnfifCheck() != 0) {
+    }
+    sceNetcnfifGetResult((s32 *)(work + 0x197C0));
+    **(s32 **)(work + 0x19AF0) = *(s32 *)(work + 0x197C0);
+    if (*(s32 *)(work + 0x197C0) < 0) {
+        return *(s32 *)(work + 0x197C0);
+    }
+    return **(s32 **)(work + 0x19AF0);
+}
+
 // src: MH2 0x00AD0510
 // src: MH1 0x00534740
 s32 YnNetcnf_GetList(YnNetcnf *n) {

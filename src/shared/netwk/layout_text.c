@@ -8,6 +8,7 @@
 #define Layout_PenNewLine pos_cr
 
 #define Layout_Input func_00583720
+#define gHtml D_0023C0A8
 #define Layout_WrapBefore tag_button_x_over_check
 #define Draw_TextInput stockTextField
 #define Draw_PasswordInput stockPassField

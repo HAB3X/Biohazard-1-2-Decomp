@@ -4,6 +4,8 @@
 #include "mh1/sk_g.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
+#include "netwk_ver.h"
+#define lpSKey D_0023C050
 
 extern s8 D_0062F1D7[];
 extern s32 D_0023C1D0;
@@ -122,7 +124,7 @@ s32 func_005A80E0(void) {
 }
 
 void Lb_shop_tag_init(void) {
-    memset((void *)(D_003065F4[0] + 0xD7640), 0, 0xF48);
+    memset((void *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100)), 0, 0xF48);
 }
 
 void func_005A9050();
@@ -272,9 +274,9 @@ void func_005AAC10(s8 *w) {
         if (D_0062EBB0[0] > w[3]) {
             w[1] = 1;
             if (D_0062EBB4[w[3] * 0x9D] == 0) {
-                *(s16 *)(w + 0x22) = 0x7A;
+                *(s16 *)(w + 0x22) = BY_GAME(0x7A, 0x82);
             } else {
-                *(s16 *)(w + 0x22) = 0x7B;
+                *(s16 *)(w + 0x22) = BY_GAME(0x7B, 0x83);
             }
         } else {
             w[1] = 0;
@@ -307,6 +309,19 @@ s32 func_005AB210(NetFriendRow *list, char *name, char *comment) {
     }
     strncpy(list[i].comment, comment, 0x10);
     return isNew;
+}
+
+/* Bumps unk18 of the friend row named name (of 50), unless it is -1; 1 if there is such a row, else -1. */
+s32 func_005AB2F0(NetFriendRow *list, char *name) {
+    s32 i = func_005BA240((NetListName *)list, 0x32, name);
+
+    if (i != -1) {
+        if (list[i].unk18 != -1) {
+            list[i].unk18++;
+        }
+        return 1;
+    }
+    return -1;
 }
 
 void func_005AB360(void) {
@@ -572,7 +587,7 @@ void func_005AEB80(s8 *w) {
     switch (w[0x10]) {
     case 0:
         w[0x10]++;
-        func_005510F0(0x14, w + 0x5C8);
+        func_005510F0(0x14, w + BY_GAME(0x5C8, 0x5E4));
         *(s16 *)(w + 0x16) = 0x2E;
         break;
     case 1:
@@ -583,7 +598,7 @@ void func_005AEB80(s8 *w) {
     case 2:
         w[0x10]++;
         timeout_counter_reset();
-        w[0x42B] = 0x11;
+        w[0x42B] = BY_GAME(0x11, 0x12);
         func_0055A4B0(func_005AFBD0);
         break;
     case 3:
@@ -599,7 +614,7 @@ void func_005AEDA0(s8 *w) {
     switch (w[0x10]) {
     case 0:
         w[0x10]++;
-        func_005510F0(0x14, w + 0x5C8);
+        func_005510F0(0x14, w + BY_GAME(0x5C8, 0x5E4));
         *(s16 *)(w + 0x16) = 0x2E;
         break;
     case 1:
@@ -610,7 +625,7 @@ void func_005AEDA0(s8 *w) {
     case 2:
         w[0x10]++;
         timeout_counter_reset();
-        w[0x42B] = 0x12;
+        w[0x42B] = BY_GAME(0x12, 0x13);
         func_0055B020(func_005AFC50);
         break;
     case 3:
@@ -677,7 +692,7 @@ void func_005B0110(s8 *w) {
         if ((s = func_00552A80(*(s8 *)gLobbyDialogGrow)) != 0) {
             *(s16 *)(w + 0x26) = strlen(s) * 10 + 0x84;
             *(s16 *)(w + 0x28) = 0x6C;
-            *(s16 *)(w + 0x22) = (s8)func_00552BA0(*(s8 *)gLobbyDialogGrow) + 0x5F;
+            *(s16 *)(w + 0x22) = (s8)func_00552BA0(*(s8 *)gLobbyDialogGrow) + BY_GAME(0x5F, 0x63);
         } else {
             w[1] = 0;
         }
@@ -710,7 +725,7 @@ void func_005B1620(u8 *w) {
             *(s16 *)(w + 0x26) = strlen(s) * 9 + 0x138;
             *(s16 *)(w + 0x28) = 0x136;
             w[1] = 1;
-            *(s16 *)(w + 0x22) = (s8)func_00552BA0(*(s8 *)gLobbyDialogGrow) + 0x5F;
+            *(s16 *)(w + 0x22) = (s8)func_00552BA0(*(s8 *)gLobbyDialogGrow) + BY_GAME(0x5F, 0x63);
         } else {
             w[1] = 0;
         }
@@ -915,7 +930,7 @@ void func_005B1F70(u8 *o) {
     o[0x10] = 0;
     o[0x443] = 2;
     timeout_counter_reset();
-    o[0x42B] = 0x16;
+    o[0x42B] = BY_GAME(0x16, 0x17);
     func_0055FA80(1, func_005B4060);
 }
 
@@ -953,7 +968,7 @@ void func_005B2660(s8 *w) {
     case 0:
         w[0x10]++;
         timeout_counter_reset();
-        w[0x42B] = 0x17;
+        w[0x42B] = BY_GAME(0x17, 0x18);
         func_0055FA80(0, func_005B40E0);
         break;
     case 1:
@@ -961,7 +976,7 @@ void func_005B2660(s8 *w) {
         break;
     case 2:
         w[0x10]++;
-        w[0x8D6] = 0;
+        w[BY_GAME(0x8D6, 0x8FF)] = 0;
         *(s16 *)(w + 0x16) = 0xA;
         break;
     case 3:
@@ -980,7 +995,7 @@ void func_005B2730(s8 *w) {
     case 0:
         w[0x10]++;
         *(s16 *)(w + 0x16) = 0x4C;
-        func_005510F0(0x14, w + 0x5C8);
+        func_005510F0(0x14, w + BY_GAME(0x5C8, 0x5E4));
         break;
     case 1:
         (*(s16 *)(w + 0x16))--;
@@ -991,7 +1006,7 @@ void func_005B2730(s8 *w) {
     case 2:
         w[0x10]++;
         timeout_counter_reset();
-        w[0x42B] = 0x18;
+        w[0x42B] = BY_GAME(0x18, 0x19);
         func_0055B020(func_005B4150);
         break;
     case 3:
@@ -1044,7 +1059,7 @@ void func_005B2890(void) {
 void func_005B2920(void) {
     D_0062E23E[0] = 0;
     D_0062E23F[0] = 0;
-    D_0062E230[0] = 0xE;
+    D_0062E230[0] = BY_GAME(0xE, 0xC);
     D_0062E240[0] = 0;
     D_0062E241[0] = 0;
     Lb_mix_init_member();
@@ -1105,10 +1120,10 @@ void func_005B2AD0(s8 *w) {
     switch (w[0xF]) {
     case 0:
         timeout_counter_reset();
-        w[0x42B] = 0x20;
+        w[0x42B] = BY_GAME(0x20, 0x21);
         cnLBS_Read_TimingValue(func_005B41E0);
         w[0xF]++;
-        memset((u8 *)(D_003065F4[0] + 0xD8588), 0, sizeof(u8[0x2080]));
+        memset((u8 *)(D_003065F4[0] + BY_GAME(0xD8588, 0xC3048)), 0, sizeof(u8[0x2080]));
         break;
     case 1:
         timeout_counter_tick();
@@ -1159,15 +1174,15 @@ void func_005B43E0(CNET_RES res) {
 void func_005B5330(u8 *o) {
     if (D_0062E777[0] != 0) {
         if (((s8 *)o)[3] == 0) {
-            *(s16 *)(o + 0x22) = 0x36;
+            *(s16 *)(o + 0x22) = BY_GAME(0x36, 0x38);
         } else {
-            *(s16 *)(o + 0x22) = 0x38;
+            *(s16 *)(o + 0x22) = BY_GAME(0x38, 0x3A);
         }
     } else {
         if (((s8 *)o)[3] == 0) {
-            *(s16 *)(o + 0x22) = 0x35;
+            *(s16 *)(o + 0x22) = BY_GAME(0x35, 0x37);
         } else {
-            *(s16 *)(o + 0x22) = 0x37;
+            *(s16 *)(o + 0x22) = BY_GAME(0x37, 0x39);
         }
     }
 }
@@ -2448,23 +2463,23 @@ extern u8 kouhogun[];
 void Kbd_OpenConv(void);
 
 void func_005BE140(void) {
-    memset(D_0023C050 + 0x148, 0, 0x514);
+    memset(D_0023C050 + BY_GAME(0x148, 0x14C), 0, 0x514);
     memset(kouhogun, 0, 0x300);
     Kbd_OpenConv();
 }
 
 // src: MH1 0x0020C840 (the code of cmd_henkan; calls func_005BE190, func_005BE2A0)
 void func_005BE3D0(void) {
-    u8 *p = lpSKey + SKO(0x158);
+    u8 *p = lpSKey + SKO(BY_GAME(0x158, 0x160));
     s8 c;
 
-    if (SKS8(0x36) != 0) {
+    if (SKS8(BY_GAME(0x36, 0x3A)) != 0) {
         strcpy((char *)p, D_005FAA90);
-        SKS8(0x458) = 0;
-        SKS8(0x558) = 0;
-        SKS32(0x150) = func_005BE2A0();
+        SKS8(BY_GAME(0x458, 0x460)) = 0;
+        SKS8(BY_GAME(0x558, 0x560)) = 0;
+        SKS32(BY_GAME(0x150, 0x158)) = func_005BE2A0();
     } else {
-        if (SKB(0x2F) == 0 && SKB(0x158) == 0) {
+        if (SKB(BY_GAME(0x2F, 0x33)) == 0 && SKB(BY_GAME(0x158, 0x160)) == 0) {
             return;
         }
         while ((s8)p[0] != 0) {
@@ -2476,13 +2491,13 @@ void func_005BE3D0(void) {
             }
             p += 2;
         }
-        Han2zen(lpSKey + SKO(0x158), lpSKey + SKO(0x258));
-        SKS32(0x150) = apiask_19_Henkan(lpSKey + SKO(0x258), lpSKey + SKO(0x458), lpSKey + SKO(0x558));
+        Han2zen(lpSKey + SKO(BY_GAME(0x158, 0x160)), lpSKey + SKO(BY_GAME(0x258, 0x260)));
+        SKS32(BY_GAME(0x150, 0x158)) = apiask_19_Henkan(lpSKey + SKO(BY_GAME(0x258, 0x260)), lpSKey + SKO(BY_GAME(0x458, 0x460)), lpSKey + SKO(BY_GAME(0x558, 0x560)));
     }
     func_005BE190();
-    SKS8(0x358) = 0;
-    SKB(0x2F) = 1;
-    SKS8(0x26) = 1;
+    SKS8(BY_GAME(0x358, 0x360)) = 0;
+    SKB(BY_GAME(0x2F, 0x33)) = 1;
+    SKS8(BY_GAME(0x26, 0x2A)) = 1;
 }
 
 int apiask_21_NextKouho();
@@ -2492,20 +2507,20 @@ void func_005BEA10(void);
 // src: MH1 0x0020C980 (the code of cmd_muhenkan; calls func_005BE190, func_005BE2A0, func_005BEA10)
 void func_005BE500(void) {
 #ifdef VERSION_MH2
-    if (SKS8(0x36) == 0 && lpSKey[0x150] == 0) {
+    if (SKS8(BY_GAME(0x36, 0x3A)) == 0 && lpSKey[BY_GAME(0x150, 0x158)] == 0) {
 #else
-    if (SKS8(0x36) == 0) {
+    if (SKS8(BY_GAME(0x36, 0x3A)) == 0) {
 #endif
-        if (SKS32(0x150) > 1) {
-            apiask_38_FirstHenkanToHira(lpSKey + SKO(0x458), lpSKey + SKO(0x558));
+        if (SKS32(BY_GAME(0x150, 0x158)) > 1) {
+            apiask_38_FirstHenkanToHira(lpSKey + SKO(BY_GAME(0x458, 0x460)), lpSKey + SKO(BY_GAME(0x558, 0x560)));
             func_005BE190();
-            SKS32(0x150) = func_005BE2A0();
+            SKS32(BY_GAME(0x150, 0x158)) = func_005BE2A0();
             func_005BEA10();
             return;
         }
-        if (SKS32(0x14C) == 1) {
-            SKS32(0x14C) = apiask_21_NextKouho(lpSKey + SKO(0x458), lpSKey + SKO(0x558));
-            SKS32(0x150) = func_005BE2A0();
+        if (SKS32(BY_GAME(0x14C, 0x154)) == 1) {
+            SKS32(BY_GAME(0x14C, 0x154)) = apiask_21_NextKouho(lpSKey + SKO(BY_GAME(0x458, 0x460)), lpSKey + SKO(BY_GAME(0x558, 0x560)));
+            SKS32(BY_GAME(0x150, 0x158)) = func_005BE2A0();
             func_005BEA10();
         }
     }
@@ -2526,7 +2541,7 @@ void func_005BE590(void) {
         func_001B6F00(1);
     } else {
         func_005BE3D0();
-        *(s32 *)(D_0023C050 + 0x154) = func_005BE2A0();
+        *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
         func_005BEA10();
         func_001B6F00(0);
     }
@@ -2536,13 +2551,13 @@ void func_005BE590(void) {
 void func_005BE610(void) {
     int r;
 
-    if (SKS8(0x458) != 0 && SKB(0x2F) != 0) {
-        r = kbd_insert(lpSKey + SKO(0x44), lpSKey + SKO(0x458), SKU16(0x2A), SKU16(0x3A));
-        SKU16(0x2A) = SKU16(0x2A) + r;
-        memset(lpSKey + SKO(0x158), 0, 0x100);
-        SKB(0x2F) = 0;
-        SKS8(0x26) = 0;
-        SKS16(0x2C) = 0;
+    if (SKS8(BY_GAME(0x458, 0x460)) != 0 && SKB(BY_GAME(0x2F, 0x33)) != 0) {
+        r = kbd_insert(lpSKey + SKO(BY_GAME(0x44, 0x4C)), lpSKey + SKO(BY_GAME(0x458, 0x460)), SKU16(BY_GAME(0x2A, 0x2E)), SKU16(BY_GAME(0x3A, 0x3E)));
+        SKU16(BY_GAME(0x2A, 0x2E)) = SKU16(BY_GAME(0x2A, 0x2E)) + r;
+        memset(lpSKey + SKO(BY_GAME(0x158, 0x160)), 0, 0x100);
+        SKB(BY_GAME(0x2F, 0x33)) = 0;
+        SKS8(BY_GAME(0x26, 0x2A)) = 0;
+        SKS16(BY_GAME(0x2C, 0x30)) = 0;
     }
 }
 
@@ -2729,12 +2744,12 @@ s32 func_005BD4D0(s8 *screen, s8 *state) {
         state[1]++;
         *(s16 *)(state + 0x14) = 0;
         *(s16 *)(state + 0x16) = 0x15;
-        spawn_menu_widgets_from_table(0x20, 0, (u8 *)state + 6, D_0023C1DC);
+        spawn_menu_widgets_from_table(0x20, 0, (u8 *)state + BY_GAME(6, 7), D_0023C1DC);
         break;
     case 1:
         (*(s16 *)(state + 0x14))++;
         if (*(s16 *)(state + 0x16) == 0) {
-            screen[0x450] = 1;
+            screen[BY_GAME(0x450, 0x454)] = 1;
             if (state[4] == 0) {
                 state[0]++;
                 state[1] = 0;
@@ -2804,11 +2819,11 @@ void func_005BB280(s8 *w) {
         } else {
             w[1] = 1;
             slot = (u8 *)D_0062E230 + (u8)w[2] * 0x3A8;
-            row = slot + 0x2C40;
-            if (*(s16 *)(slot + 0x2D0A) == 0) {
-                *(s16 *)(w + 0x22) = *(s16 *)(row + 0xC8) + 0xB9;
+            row = slot + BY_GAME(0x2C40, 0x2E88);
+            if (*(s16 *)(slot + BY_GAME(0x2D0A, 0x2F52)) == 0) {
+                *(s16 *)(w + 0x22) = *(s16 *)(row + 0xC8) + BY_GAME(0xB9, 0xCE);
             } else {
-                *(s16 *)(w + 0x22) = 0xC1;
+                *(s16 *)(w + 0x22) = BY_GAME(0xC1, 0xD6);
             }
         }
         *(s16 *)(w + 0x26) = D_005E9C80[(u8)w[2]][0];
@@ -2865,7 +2880,7 @@ void func_005B6670(u8 *w) {
 
     *(s16 *)(w + 0x26) = 0x240;
     *(s16 *)(w + 0x28) = 0xEE;
-    *(s16 *)(w + 0x22) = 0x66;
+    *(s16 *)(w + 0x22) = BY_GAME(0x66, 0x6A);
     *(u16 *)(w + 0x24) |= 0x200;
     *(s16 *)(w + 0x3C) = 0x10;
     count = D_0023C1C4;
@@ -2948,7 +2963,7 @@ extern s16 D_005E9F78[][2];
 u8 *alloc_menu_widget_obj();
 /* Appends a received chunk to the slot with this name, starting the slot's state by whether more follows. */
 void func_005B30A0(u8 *msg) {
-    u8 *row = (u8 *)(D_003065F4[0] + 0xD8588);
+    u8 *row = (u8 *)(D_003065F4[0] + BY_GAME(0xD8588, 0xC3048));
     s32 i = 0;
     s32 found = -1;
     u8 *body;
@@ -3083,21 +3098,21 @@ void func_005BE190(void) {
     if ((s8)D_0023C050[0x3A] != 0) {
         return;
     }
-    strcpy(typed, (char *)D_0023C050 + 0x45C);
-    apiask_37_FirstHenkanToKata(D_0023C050 + 0x45C, D_0023C050 + 0x55C);
-    *(s32 *)(D_0023C050 + 0x150) = apiask_21_NextKouho(D_0023C050 + 0x45C, D_0023C050 + 0x55C);
-    strcpy(converted, (char *)D_0023C050 + 0x45C);
-    if (strcmp((char *)D_0023C050 + 0x45C, typed) != 0 && *(s32 *)(D_0023C050 + 0x150) != 0) {
+    strcpy(typed, (char *)D_0023C050 + BY_GAME(0x45C, 0x460));
+    apiask_37_FirstHenkanToKata(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
+    *(s32 *)(D_0023C050 + BY_GAME(0x150, 0x154)) = apiask_21_NextKouho(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
+    strcpy(converted, (char *)D_0023C050 + BY_GAME(0x45C, 0x460));
+    if (strcmp((char *)D_0023C050 + BY_GAME(0x45C, 0x460), typed) != 0 && *(s32 *)(D_0023C050 + BY_GAME(0x150, 0x154)) != 0) {
         for (i = 0; i < 0x100; i++) {
-            *(s32 *)(D_0023C050 + 0x150) = apiask_21_NextKouho(D_0023C050 + 0x45C, D_0023C050 + 0x55C);
-            if (strcmp((char *)D_0023C050 + 0x45C, typed) == 0) {
+            *(s32 *)(D_0023C050 + BY_GAME(0x150, 0x154)) = apiask_21_NextKouho(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
+            if (strcmp((char *)D_0023C050 + BY_GAME(0x45C, 0x460), typed) == 0) {
                 break;
             }
-            if (*(s32 *)(D_0023C050 + 0x150) == 0) {
+            if (*(s32 *)(D_0023C050 + BY_GAME(0x150, 0x154)) == 0) {
                 break;
             }
-            if (strcmp((char *)D_0023C050 + 0x45C, converted) == 0) {
-                *(s32 *)(D_0023C050 + 0x150) = 0;
+            if (strcmp((char *)D_0023C050 + BY_GAME(0x45C, 0x460), converted) == 0) {
+                *(s32 *)(D_0023C050 + BY_GAME(0x150, 0x154)) = 0;
                 break;
             }
         }
@@ -3242,24 +3257,24 @@ s32 func_005BE2A0(void) {
             count = 0x1F;
         }
     } else {
-        strcpy(typed, (char *)D_0023C050 + 0x45C);
+        strcpy(typed, (char *)D_0023C050 + BY_GAME(0x45C, 0x460));
         count = 0;
-        *(s32 *)(D_0023C050 + 0x150) = apiask_21_NextKouho(converted, reading);
+        *(s32 *)(D_0023C050 + BY_GAME(0x150, 0x154)) = apiask_21_NextKouho(converted, reading);
         strcpy(second, converted);
         count++;
-        if (strcmp(converted, typed) != 0 && *(s32 *)(D_0023C050 + 0x150) != 0) {
+        if (strcmp(converted, typed) != 0 && *(s32 *)(D_0023C050 + BY_GAME(0x150, 0x154)) != 0) {
             for (i = 0; i < 0x100; i++) {
-                *(s32 *)(D_0023C050 + 0x150) = apiask_21_NextKouho(converted, reading);
+                *(s32 *)(D_0023C050 + BY_GAME(0x150, 0x154)) = apiask_21_NextKouho(converted, reading);
                 count++;
                 if (strcmp(converted, typed) == 0) {
                     break;
                 }
-                if (*(s32 *)(D_0023C050 + 0x150) == 0) {
+                if (*(s32 *)(D_0023C050 + BY_GAME(0x150, 0x154)) == 0) {
                     break;
                 }
                 if (strcmp(converted, second) == 0) {
                     count = 1;
-                    *(s32 *)(D_0023C050 + 0x150) = 0;
+                    *(s32 *)(D_0023C050 + BY_GAME(0x150, 0x154)) = 0;
                     break;
                 }
             }
@@ -3493,9 +3508,9 @@ void func_005A8B20(s8 *w) {
         w[1] = 0;
     } else if (func_005432C0() != 0) {
         w[1] = 1;
-        *(s16 *)(w + 0x28) = ((u8)w[2] != 0 ? 0x60 : 0x6D) + w[3] * 20;
+        *(s16 *)(w + 0x28) = ((u8)w[2] != 0 ? 0x60 : BY_GAME(0x6D, 0x54)) + w[3] * 20;
         *(s16 *)(w + 0x26) = D_0062EB50[w[3]] + 4;
-        *(s16 *)(w + 0x22) = D_0062EB40[w[3]] + 0x5F;
+        *(s16 *)(w + 0x22) = D_0062EB40[w[3]] + BY_GAME(0x5F, 0x63);
     } else {
         w[1] = 0;
     }
@@ -3508,4 +3523,87 @@ void text_censor_entry(u8 *text, s32 size) {
     } else {
         func_005A8BF0((char *)text);
     }
+}
+
+void func_0058D740();
+extern s8 D_0068C601[];
+s32 func_005898A0();
+extern s32 D_0068C61C[];
+s32 net_ready_flag_get();
+extern u8 D_0068C5F2[];
+extern u8 D_0068C5F3[];
+extern u8 D_0068C602[];
+extern u8 D_0068C605[];
+extern u8 D_0068C5FC[];
+extern s32 D_0023C0B0;
+extern char D_0068C678[];
+extern char D_005F8090[];
+void func_005897E0();
+void func_00599E40();
+void func_001B87F0(s32, s32, s32);
+/* Closes the netcnf screens and, once the network is ready, resets the sequence's state. */
+s32 func_00597410(void) {
+    s32 result = 0;
+
+    switch (D_0068C5F1[0]) {
+    case 0:
+        D_0068C5F1[0]++;
+        func_0058D720(0);
+        func_0058D730();
+        func_0058D740(0);
+        D_0068C601[0] = 1;
+        break;
+    case 1:
+        if (func_005898A0() != 0) {
+            D_0068C61C[0] = 0;
+            D_0068C5F1[0]++;
+        }
+        break;
+    case 2:
+        if (net_ready_flag_get() != 0) {
+            D_0068C5F1[0] = 0;
+            D_0068C5F2[0] = 0;
+            D_0068C5F3[0] = 0;
+            D_0068C602[0] = 0;
+            D_0068C618[0] = 0;
+            D_0068C605[0] = 0;
+            D_0068C5FC[0] = 0;
+            D_0023C0B0 = 0;
+            if (D_0068C678[0] == 0) {
+                memset(D_0068C678, 0, 0x80);
+                sprintf(D_0068C678, D_005F8090);
+            }
+            func_0058D730();
+            func_0058D740(0);
+            result = 1;
+            func_005897E0();
+            func_00599E40();
+            func_001B87F0(0, 0x3B, 0);
+        }
+        break;
+    }
+    return result;
+}
+
+void ui_sound_play_b(s32, s32);
+s32 func_005B6B00();
+
+s32 func_005B69D0(s8 *screen, s8 *state) {
+    switch (state[0]) {
+    case 0:
+        return func_005B6A80((u8 *)screen, state);
+    case 1:
+        return func_005B6B00(screen, state);
+    case 2:
+        return func_005B6C90((u8 *)screen, state);
+    case 3:
+        return func_005B74E0(screen, state);
+    case 4:
+        return func_005B7680(screen, state);
+    case 5:
+        return func_005B7DB0((u8 *)screen, state);
+    case 6:
+        return func_005B8030(screen, state);
+    }
+    return -1;
 }

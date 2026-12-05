@@ -9,6 +9,7 @@
 
 #define Layout_CellInput func_00588490
 #define Layout_Input func_00583720
+#define gHtml D_0023C0A8
 #include "mh2/common.h"
 #include "mh2/html.h"
 #include "mh2/arena.h"

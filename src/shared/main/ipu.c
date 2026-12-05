@@ -1,6 +1,8 @@
 /* Pictures decoded by the IPU (the PS2's MPEG decoder) frame by frame. */
 #include "common.h"
 #include "options.h"
+#include "ps2mem.h"
+
 
 extern u8 D_003209B0[];
 extern u8 *D_0023BC70;
@@ -15,6 +17,13 @@ void func_001CF840(void) {
     if (D_0023BC70 != NULL && *(s32 *)D_0023BC70 != 0 && *(s32 *)(D_0023BC70 + 0x84) != 0) {
         func_001CF890(D_0023BC70);
     }
+}
+
+/* Starts DMA channel 4 (to the IPU) in chain mode from the tag at addr. */
+void func_001CFAA0(u32 addr) {
+    HW_REG32(0x1000B430) = addr;
+    HW_REG32(0x1000B420) = 0;
+    HW_REG32(0x1000B400) = 0x105;
 }
 
 /* The movie (or picture) is let go: its texture slot freed and its state cleared. */
@@ -32,4 +41,11 @@ void func_001CF7B0(void) {
         *(s32 *)D_0023BC70 = 0;
         memset(D_003209B0, 0, 0x98);
     }
+}
+
+/* Starts DMA channel 3 (from the IPU) into addr for size bytes (counted in 16-byte quadwords). */
+void func_001CFAC0(u32 addr, s32 size) {
+    HW_REG32(0x1000B010) = addr;
+    HW_REG32(0x1000B020) = (u32)(size << 10) >> 4;
+    HW_REG32(0x1000B000) = 0x100;
 }

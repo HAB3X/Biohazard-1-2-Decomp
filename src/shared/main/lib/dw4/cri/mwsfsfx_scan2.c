@@ -103,3 +103,9 @@ void MWSFD_SetProgOut(MwsfdPly *ply, int value)  {
 int MWSFD_GetProgOut(MwsfdPly *ply)  {
     return SFX_GetProgOut(ply->sfx);
 }
+
+void SFX_GetTypeInterlace(void *sfx);
+
+void MWSFD_IsFrmInterlace(void *hn) {
+    SFX_GetTypeInterlace(*(void **)((char *)hn + 0xA8));
+}

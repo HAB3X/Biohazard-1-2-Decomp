@@ -1,4 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
+/* The room's things: the enemies (and such) its enemy sets place, from the pool D_003FFCA0. */
+
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -6,20 +8,182 @@
 #include "enemy.h"
 #include "thing.h"
 #include "object.h"
+#include "gamedecl.h"
 
-/* The room's things: the enemies (and such) its enemy sets place, from the pool D_003FFCA0. */
+typedef struct {
+    u8 unk0[0xD90];
+} ObjD90;
+#define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
 
-void *memset(void *p, s32 c, u32 n);
+typedef struct {
+    f32 v[3];
+} ThingVec;
 
-typedef struct { u8 unk0[0xD90]; } ObjD90;
+typedef struct {
+    f32 v[3];
+} SeePos;
+
+/* An object whose first byte says it is in use. */
+typedef struct {
+    s8 active;
+    u8 unk1[0x1EF];
+} Obj1F0View;
+
+typedef struct {
+    s8 active;
+    u8 unk1[0xBF];
+} ObjC0View;
+typedef struct {
+    s8 active;
+    u8 unk1[0xB97];
+    u8 set;
+    u8 unkB99[0xD90 - 0xB99];
+} ThingSetView;
+
+typedef struct {
+    f32 speed;
+    u8 unk4[8];
+} ThingSpeed;
+
+typedef struct {
+    u16 v[4];
+} IdList4;
+
 extern ObjD90 D_003FFCA0[0x32];
 extern Thing *D_00386AD0[0x32];     /* the free ones */
-extern s16 D_0023BDEC;              /* free */
 extern Thing *D_0023BDF0;           /* the list's last */
 extern Thing *D_0023BDF4;           /* the list */
+extern u8 D_00720030[];     /* per scenario: its enemy sets */
+extern u8 D_007200B0[];     /* per scenario: the first */
+extern EnemySet D_0071A030[];
+extern s8 D_0023BF80;
+extern s16 D_006D7040[];    /* per type: its update table */
+extern void *D_006D7110[];
+extern Slot1468 D_0042A2C0[];
+extern u32 D_006D6150[];    /* types whose models are shared */
+extern u8 D_0048C030[];     /* per type: its motion buffer */
+extern u8 D_0048E620[][0x3EC];
+extern EnemyMotions D_0048FDB0[];
+
+/* The thing's pattern row (D_006FB4E0[unkBA4][its set's row], 1 with 4 first: 2 from then on). */
+extern u8 D_006FB4E0[][8][5];
+
+extern u8 D_006FB508[][5];
+extern s32 D_006F6E40[];
+extern s32 D_006F6E60[];
+extern f32 D_006F6E80[];
+extern s16 D_006F78E0[][8];
+extern s16 D_006F7960[][8];
+extern u8 D_006F7AE0[];
+extern u8 D_003E8230[][0x1170];     /* the enemies */
+extern u8 D_00476DD0[][0x10E0];     /* the players */
+extern s8 D_0023BF7C;
+extern u8 D_0023BF84[4];
+extern u8 D_0023BD80;
+extern s8 D_0023A434;
+extern u8 D_00386310[0x100];   /* per enemy set: a timer (0xFF: off) */
+extern u16 D_0023AC80[2];       /* the slope's headings: across, then down */
+extern f32 D_00239CE4;          /* a tiny x */
+
+/* The best target found so far: kind (0 a player, 1 an enemy), index (0x7F none) and distance. */
+extern u8 D_0023BEEC;
+
+extern u8 D_0023BEF0;
+extern f32 D_0023BEE0;
+extern Obj1F0View D_003BD5B0[];
+extern ObjC0View D_003E6A30[];
+extern u8 D_006F7B20[];
+extern void *D_006F74F0[];
+extern s16 D_0023C000;          /* (a shared loop counter) */
+extern u8 D_00707B88[][5];      /* per variation: each layer's motion bank */
+extern s16 D_0023BF30;          /* (a shared loop counter) */
+extern u8 D_006E0690[][5];      /* per variation: each layer's motion bank */
+extern void *D_0023BF24;
+extern u8 D_006E0710[][6];
+extern u16 D_0070BF30[];
+extern s16 D_0023C034;          /* (a shared loop counter) */
+extern u8 D_007092A0[][5];      /* per variation: each layer's motion bank */
+extern s16 D_0023BF94;          /* (a shared loop counter) */
+extern void *D_0023BF8C;
+extern void *D_0023AFF8[];
+extern void *D_0023B000[];
+extern Vec4f **D_006F4CCC[];
+extern ThingSpeed D_006F4DC0[];
+extern s16 D_0023BFB0;          /* (a shared loop counter) */
+extern s16 D_0023BE70;          /* (a shared loop counter) */
+extern u8 D_0023BF90;           /* the row of D_006FB920 last picked */
+extern u8 D_006FB920[][4];      /* action and step pairs to pick from */
+extern IdList4 D_0023AE38;      /* ids to pick from, 0xFFFF ends them */
+extern s16 D_006F78C0[8];       /* waits to pick from, in 60ths */
+extern u8 D_0023AC78[8];
+
+void *memset(void *p, s32 c, u32 n);
+void func_001D5100(u8 n, u8 slot, u8 type, u8 def);
+void func_001D3AE0(u8 n, u8 slot, u8 type, u8 def, s32 shared);
+void func_001D6700(u8 slot, u8 type, u8 def);
+s32 func_001B2340(EnemySet *e);
+s32 func_001B7950(Thing *t);
+s8 func_001B7980(Thing *t);
+void Thing_SetUpFromSet(Thing *t, EnemySet *e);
+void func_006895F0(Thing *t);
+void func_00578850(Thing *t);
+s32 func_00347340(Thing *t, s32 a, u8 type);
+void func_00347580(Thing *t, s32 a);
+void stream_decode_loop(u8 *types);
+s8 func_006BC9D0(Thing *t);
+void func_0060F2B0(void);
+void func_0060F2C0(void);
+void func_00577060(EnemySet *e, s16 i, u8 *timer);
+void func_0062CB30(Thing *t);
+void func_00346B90(Thing *t);
+void func_005A9AC0(Thing *t);
+void func_005E5AF0(Thing *t, f32 *p, s32 want);
+f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+s32 func_00634640(DrawObjFull *o, s32 a);
+s32 func_00636F60(DrawObjFull *o);
+u8 func_005797A0(Thing *t, s8 p);
+f32 func_005794A0(Thing *t, s8 p);
+f32 func_00579870(Thing *t, s8 n);
+s32 Thing_IsInView(Thing *t, f32 *to, u32 range);
+void Coll_PutOnFloor(const f32 *p, f32 *m, s32 want);
+u32 flConvertRtoS(f32 rad);
+void func_00604220(Thing *t, s32 range);
+void func_00604520(Thing *t, s32 range);
+s16 func_00579660(Thing *t, s8 p);
+s16 func_005799C0(Thing *t, s8 n);
+void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
+s16 func_00605540(f32 dist, f32 rate, s32 a);
+s32 func_00603530(s16 from, s16 to, s16 step);
+s32 func_0060EF30(Thing *t);
+s8 Thing_Notices(Thing *t, void *p, s32 a, s32 b, f32 c);
+void *Thing_GetHeldObject(Thing *t);
+void func_006352F0(void *o);
+void func_0055C4E0(Thing *t);
+void func_006C4240(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void func_006030A0(Thing *t, s16 motion, u32 blend, f32 start);
+void func_00543570(Thing *t, s32 a, s32 b, s32 c, s32 d);
+s32 func_00656040(Thing *t);
+void func_00659A50(Thing *t);
+s32 func_00659F10(Thing *t);
+u8 Nav_NeighbourToward(u8 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
+void func_00659930(Thing *t);
+void func_006D3800(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void func_006D3880(Thing *t, s16 motion, u32 blend, f32 start);
+u8 func_0068E0F0(Thing *t);
+void func_0068E200(Thing *t);
+s8 func_0055C030(Thing *t, f32 speed);
+u16 func_0055D050(Thing *t, u16 id);
+u16 func_005796E0(Thing *t, s8 p);
+s32 func_0068E9D0(Thing *t);
+u16 func_006038B0(Thing *t, Thing *target);
+s16 func_00603420(void);
+f32 func_003400C0(s32 a);
+f32 func_00340100(s32 a);
 
 /* A free thing, put first in the list (last with back). */
-Thing *func_00687F20(s32 back) {
+Thing *Thing_Alloc(s32 back) {
     Thing *t;
 
     if (D_0023BDEC == 0) {
@@ -48,12 +212,7 @@ Thing *func_00687F20(s32 back) {
     return t;
 }
 
-void func_001D5100(u8 n, u8 slot, u8 type, u8 def);
-void func_001D3AE0(u8 n, u8 slot, u8 type, u8 def, s32 shared);
-void func_001D6700(u8 slot, u8 type, u8 def);
-
 /* Gives a thing's model slot the model, textures and motions of its type's entry n. */
-void func_00688390(u8 n, u8 slot, u8 type, u8 def, s32 shared);
 void func_00688390(u8 n, u8 slot, u8 type, u8 def, s32 shared) {
     ThingDef *defs = D_00357500[type].defs;
 
@@ -68,33 +227,6 @@ void func_00688390(u8 n, u8 slot, u8 type, u8 def, s32 shared) {
     }
 }
 
-extern u8 D_00720030[];     /* per scenario: its enemy sets */
-extern u8 D_007200B0[];     /* per scenario: the first */
-extern EnemySet D_0071A030[];
-extern s8 D_0023BF80;
-extern s16 D_006D7040[];    /* per type: its update table */
-extern void *D_006D7110[];
-extern u8 D_00341EB0[];     /* the things' draw function */
-extern Slot1468 D_0042A2C0[];
-extern u32 D_006D6150[];    /* types whose models are shared */
-extern u8 D_0048C030[];     /* per type: its motion buffer */
-extern u8 D_0048E620[][0x3EC];
-extern EnemyMotions D_0048FDB0[];
-s32 func_001B6980(s32 flag);
-s32 func_001B2340(EnemySet *e);
-s32 func_001B7950(Thing *t);
-s8 func_001B7980(Thing *t);
-void func_00689980(Thing *t, EnemySet *e);
-void func_006895F0(Thing *t);
-void func_00578850(Thing *t);
-s32 func_00347340(Thing *t, s32 a, u8 type);
-void func_00347580(Thing *t, s32 a);
-void stream_decode_loop(u8 *types);
-
-#define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
-
-s32 is_idle(void);
-
 /* Playing offline. */
 u8 func_00688C10(void) {
     return is_idle() == 1;
@@ -102,8 +234,7 @@ u8 func_00688C10(void) {
 
 /* Places the room's enemies: the scenario's enemy sets (when their scene flag is on), then the
    ones placed whatever the scenario, of the groups' types; then loads the types' code. */
-void func_00688C40(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; 194 instructions differ (original: 617) */
 void func_00688C40(void) {
     u8 seen[0x100];
     u8 types[8];
@@ -150,7 +281,7 @@ void func_00688C40(void) {
         if (e->always != 0) {
             continue;
         }
-        t = func_00687F20(1);
+        t = Thing_Alloc(1);
         if (t == NULL) {
             return;
         }
@@ -169,7 +300,7 @@ void func_00688C40(void) {
         t->color[3] = 0xFF;
         t->unkCA0 = -1;
         t->unkCA1 = 0xFF;
-        func_00689980(t, e);
+        Thing_SetUpFromSet(t, e);
         func_006895F0(t);
         t->scenario = D_00306590.unk1C;
         if (t->kind == 1 || t->kind == 0x11 || t->kind == 0x25) {
@@ -234,7 +365,7 @@ void func_00688C40(void) {
         if (func_001B2340(e) == 0) {
             continue;
         }
-        t = func_00687F20(1);
+        t = Thing_Alloc(1);
         if (t == NULL) {
             return;
         }
@@ -253,7 +384,7 @@ void func_00688C40(void) {
         t->color[3] = 0xFF;
         t->unkCA0 = -1;
         t->unkCA1 = 0xFF;
-        func_00689980(t, e);
+        Thing_SetUpFromSet(t, e);
         func_006895F0(t);
         t->scenario = D_00306590.unk1C;
         if (t->kind == 1 || t->kind == 0x11 || t->kind == 0x25) {
@@ -335,10 +466,6 @@ void func_00688C40(void) {
 }
 #endif
 
-/* The thing's pattern row (D_006FB4E0[unkBA4][its set's row], 1 with 4 first: 2 from then on). */
-extern u8 D_006FB4E0[][8][5];
-extern u8 D_006FB508[][5];
-
 void func_006895F0(Thing *t) {
     u8 row = D_0071A030[t->set].unk42;
     s16 i;
@@ -370,19 +497,8 @@ void func_006895F0(Thing *t) {
     }
 }
 
-extern s32 D_006F6E40[];
-extern s32 D_006F6E60[];
-extern f32 D_006F6E80[];
-extern s16 D_006F78E0[][8];
-extern s16 D_006F7960[][8];
-extern u8 D_006F7AE0[];
-extern u8 D_003E8230[][0x1170];     /* the enemies */
-extern u8 D_00476DD0[][0x10E0];     /* the players */
-s8 func_006BC9D0(Thing *t);
-u16 func_001ADEF0(s32 n);
-
 /* Sets a thing up from its enemy set. */
-void func_00689980(Thing *t, EnemySet *e) {
+void Thing_SetUpFromSet(Thing *t, EnemySet *e) {
     s16 i;
 
     t->set = e->index;
@@ -495,21 +611,9 @@ void func_00578850(Thing *t) {
     }
 }
 
-extern s8 D_0023BF7C;
-extern u8 D_0023BF84[4];
-extern u8 D_0023BD80;
-extern s8 D_0023A434;
-extern u8 D_00386310[0x100];   /* per enemy set: a timer (0xFF: off) */
-void func_0060F2B0(void);
-void func_0060F2C0(void);
-void func_00577060(EnemySet *e, s16 i, u8 *timer);
-void func_0062CB30(Thing *t);
-void func_00346B90(Thing *t);
-
 /* Once a frame: the enemy sets' timers (a tick every 5 seconds of play), then each thing's
    update. */
-void func_006897A0(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 45 instructions differ (original: 117), File 2: 159 instructions differ (original: 122) */
 void func_006897A0(void) {
     ObjD90 *pool;
     Thing *t;
@@ -565,20 +669,8 @@ void func_006897A0(void) {
 }
 #endif
 
-extern Thing *D_0023BDF4;       /* the things in use */
-void func_005A9AC0(Thing *t);
-void func_005E5AF0(Thing *t, f32 *p, s32 want);
-f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
-typedef struct {
-    f32 v[3];
-} ThingVec;
-
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-
 /* v limited to -lim..lim. */
-s16 func_006034E0(s16 v, s16 lim);
-s16 func_006034E0(s16 v, s16 lim) {
+s16 S16_ClampAbs(s16 v, s16 lim) {
     if (v >= 0) {
         return (v <= lim) ? v : lim;
     } else {
@@ -587,18 +679,10 @@ s16 func_006034E0(s16 v, s16 lim) {
     }
 }
 
-s32 func_00634640(DrawObjFull *o, s32 a);
-s32 func_00636F60(DrawObjFull *o);
-u8 func_005797A0(Thing *t, s8 p);
-f32 func_005794A0(Thing *t, s8 p);
-f32 func_00579870(Thing *t, s8 n);
-s32 func_006055F0(Thing *t, f32 *to, u32 range);
-
 /* Whether t notices o: not when o is out of play (func_00634640, func_00636F60, status 8) or range
    is 0; o within far, in t's view of range, and seen (func_005797A0) unless near (300) with
    status 0x20000000. */
-s8 func_00603640(Thing *t, void *p, s32 range, s32 b, f32 far);
-s8 func_00603640(Thing *t, void *p, s32 range, s32 b, f32 far) {
+s8 Thing_Notices(Thing *t, void *p, s32 range, s32 b, f32 far) {
     DrawObjFull *o = p;
     f32 d;
 
@@ -623,7 +707,7 @@ s8 func_00603640(Thing *t, void *p, s32 range, s32 b, f32 far) {
         break;
     }
     if (!(far < d)) {
-        if (func_006055F0(t, o->unk38, range)) {
+        if (Thing_IsInView(t, o->unk38, range)) {
             if (!(300.0f < d) && (o->unkBA0 & 0x20000000)) {
                 return 1;
             }
@@ -635,9 +719,8 @@ s8 func_00603640(Thing *t, void *p, s32 range, s32 b, f32 far) {
     return 0;
 }
 
-
 /* v turned by thing t's rotation, into out. */
-void func_006037B0(Thing *t, f32 *v, f32 *out) {
+void Thing_RotateVector(Thing *t, f32 *v, f32 *out) {
     f32 m[16];
     ThingVec a;
     ThingVec r;
@@ -647,12 +730,6 @@ void func_006037B0(Thing *t, f32 *v, f32 *out) {
     flvecApplyMat33(r.v, a.v, m);
     *(ThingVec *)out = r;
 }
-void func_005E5BC0(const f32 *p, f32 *m, s32 want);
-f32 func_00191B50(f32 y, f32 x);
-u32 flConvertRtoS(f32 rad);
-f32 flAbs(f32 x);
-extern u16 D_0023AC80[2];       /* the slope's headings: across, then down */
-extern f32 D_00239CE4;          /* a tiny x */
 
 /* How thing t stands on the slope of the floor under p: -1 across it, 0 along it, 1 facing down
    it (by the turn from its heading to the slope's, D_0023AC80); 0 off a kind-1 floor. */
@@ -665,11 +742,11 @@ s8 func_006062C0(Thing *t, f32 *p) {
     u8 kind;
     u8 r = 0xFF;
 
-    func_005E5B40(p, &kind, 1);
+    Coll_GetFloorHeight(p, &kind, 1);
     if (kind != 1) {
         return 0;
     }
-    func_005E5BC0(p, m, 0xFF);
+    Coll_PutOnFloor(p, m, 0xFF);
     v[1] = 1.0f;
     v[0] = 0.0f;
     v[2] = 0.0f;
@@ -696,9 +773,9 @@ s8 func_006062C0(Thing *t, f32 *p) {
     }
     return r;
 }
+
 /* Turns t (rot[1]) by diff when within step either way (1), else by step towards it (0). */
-u8 func_00606430(Thing *t, s16 diff, s16 step);
-u8 func_00606430(Thing *t, s16 diff, s16 step) {
+u8 Thing_TurnBy(Thing *t, s16 diff, s16 step) {
     u8 r;
 
     if (diff <= step && diff >= -step) {
@@ -715,8 +792,6 @@ u8 func_00606430(Thing *t, s16 diff, s16 step) {
     return r;
 }
 
-
-
 /* The floor of a thing that may stand on an edge (s[1]: 0 its front, -1 its back, 1 its middle):
    its height, then whether that point is over the floor (func_006062C0; 0x174 = 1). */
 void func_00606150(Thing *t, s8 *s) {
@@ -727,7 +802,7 @@ void func_00606150(Thing *t, s8 *s) {
 
     func_005E5AF0(t, t->pos, 0xFF);
     if (t->unk174 == 1) {
-        t->unk170 = func_005E5B40(t->pos, &kind, 1);
+        t->unk170 = Coll_GetFloorHeight(t->pos, &kind, 1);
     }
     if (t->unkBA5 == 0) {
         t->pos[1] = t->unk170;
@@ -737,7 +812,7 @@ void func_00606150(Thing *t, s8 *s) {
         v[2] = 18.0f;
         v[0] = 0.0f;
         v[1] = 0.0f;
-        func_006037B0(t, v, w);
+        Thing_RotateVector(t, v, w);
         p[0] = t->pos[0] + w[0];
         p[1] = t->pos[1];
         p[2] = t->pos[2] + w[2];
@@ -749,7 +824,7 @@ void func_00606150(Thing *t, s8 *s) {
         v[2] = -18.0f;
         v[0] = 0.0f;
         v[1] = 0.0f;
-        func_006037B0(t, v, w);
+        Thing_RotateVector(t, v, w);
         p[0] = t->pos[0] + w[0];
         p[1] = t->pos[1];
         p[2] = t->pos[2] + w[2];
@@ -762,22 +837,9 @@ void func_00606150(Thing *t, s8 *s) {
     }
 }
 
-/* The best target found so far: kind (0 a player, 1 an enemy), index (0x7F none) and distance. */
-extern u8 D_0023BEEC;
-extern u8 D_0023BEF0;
-extern f32 D_0023BEE0;
-
-void func_00604220(Thing *t, s32 range);
-void func_00604520(Thing *t, s32 range);
-s16 func_00579660(Thing *t, s8 p);
-f32 func_005794A0(Thing *t, s8 p);
-s16 func_005799C0(Thing *t, s8 n);
-f32 func_00579870(Thing *t, s8 n);
-
 /* Picks t's target within range: the players first (unkBA4 1) or the enemies first (2), and
    records its direction and distance. Returns 0 when there is none. */
-s32 func_00604000(Thing *t, s32 range);
-s32 func_00604000(Thing *t, s32 range) {
+s32 Thing_PickTarget(Thing *t, s32 range) {
     if (t->unkB9C == 1) {
         return 0;
     }
@@ -820,7 +882,6 @@ s32 func_00604000(Thing *t, s32 range) {
 }
 
 /* Clears t's unkBF8 table and unkC30. */
-void func_006050D0(Thing *t);
 void func_006050D0(Thing *t) {
     s16 i;
     s16 j;
@@ -833,11 +894,8 @@ void func_006050D0(Thing *t) {
     t->unkC30 = 0;
 }
 
-void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
-
 /* Whether to is within t's view of width range (0x10000: all round). */
-s32 func_006055F0(Thing *t, f32 *to, u32 range);
-s32 func_006055F0(Thing *t, f32 *to, u32 range) {
+s32 Thing_IsInView(Thing *t, f32 *to, u32 range) {
     s16 ang[4];
     u32 d;
 
@@ -859,18 +917,8 @@ s32 func_006055F0(Thing *t, f32 *to, u32 range) {
     return d <= range >> 1;
 }
 
-typedef struct {
-    f32 v[3];
-} SeePos;
-
-extern f32 D_00239CD0;          /* (a turn rate) */
-f32 func_00341860(f32 x);
-s16 func_00605540(f32 dist, f32 rate, s32 a);
-s32 func_00603530(s16 from, s16 to, s16 step);
-
 /* t looks at pos (within view; unkC83 when not): every frames frames it turns towards it
    (unkBD8, func_00603530) by func_00605540's step for the distance. */
-s32 func_00605690(Thing *t, SeePos *pos, s32 a, u16 view, s8 frames);
 s32 func_00605690(Thing *t, SeePos *pos, s32 a, u16 view, s8 frames) {
     SeePos p = *pos;
     s16 ang[4];
@@ -880,7 +928,7 @@ s32 func_00605690(Thing *t, SeePos *pos, s32 a, u16 view, s8 frames) {
     f32 d;
 
     t->unkC83 = 0;
-    if (!func_006055F0(t, p.v, view)) {
+    if (!Thing_IsInView(t, p.v, view)) {
         t->unkC83 = 1;
         t->unk12 = 1;
     }
@@ -900,21 +948,9 @@ s32 func_00605690(Thing *t, SeePos *pos, s32 a, u16 view, s8 frames) {
     return 0;
 }
 
-/* An object whose first byte says it is in use. */
-typedef struct { s8 active; u8 unk1[0x1EF]; } Obj1F0View;
-typedef struct { s8 active; u8 unk1[0xBF]; } ObjC0View;
-typedef struct { s8 active; u8 unk1[0xB97]; u8 set; u8 unkB99[0xD90 - 0xB99]; } ThingSetView;
-
-extern Obj1F0View D_003BD5B0[];
-extern ObjC0View D_003E6A30[];
-
-extern u8 D_0071A075[];
-extern u8 D_006F7B20[];
-
 /* Once its set's flag 0x20 is raised (and cleared here), t (kind with a D_006F7B20 delay) resets
    its targets (func_006050D0), waits, and goes for the player or enemy its owner (unkC26) names.
    Returns whether it did. */
-s32 func_00605A10(Thing *t);
 s32 func_00605A10(Thing *t) {
     u8 *e = &D_0071A075[t->set * 0x60];
     s16 n;
@@ -944,18 +980,14 @@ s32 func_00605A10(Thing *t) {
     return 1;
 }
 
-
 /* Clears flag 0x20 of set entry e (D_0071A030). */
-void func_00605BA0(u8 *e);
 void func_00605BA0(u8 *e) {
     e[0x45] &= ~0x20;
 }
 
-
 /* What t holds on to, by kind (0 a player, 1 an NPC, 2 the thing of enemy set n, 9 and 5 the
    objects of those pools, when in use): its 0x14A/0x14B pair, else its 0x148/0x149 one. */
-void *func_00605D80(Thing *t);
-void *func_00605D80(Thing *t) {
+void *Thing_GetHeldObject(Thing *t) {
     void *p = NULL;
     u8 i;
 
@@ -1018,27 +1050,18 @@ void *func_00605D80(Thing *t) {
     return p;
 }
 
-s32 func_0060EF30(Thing *t);
-s8 func_00603640(Thing *t, void *p, s32 a, s32 b, f32 c);
-
-/* func_00603640 for a thing that is ours to run; 0 otherwise. */
-s8 func_006035C0(Thing *t, void *p, s32 a, s32 b, f32 c);
+/* Thing_Notices for a thing that is ours to run; 0 otherwise. */
 s8 func_006035C0(Thing *t, void *p, s32 a, s32 b, f32 c) {
     if ((u8)func_0060EF30(t) == 0) {
         return 0;
     }
-    return func_00603640(t, p, a, b, c);
+    return Thing_Notices(t, p, a, b, c);
 }
 
-extern void *D_006F74F0[];
-void *func_00605D80(Thing *t);
-void func_006352F0(void *o);
-
-/* t's held-on object (func_00605D80) kept at 0x11C, its handler (D_006F74F0 by 0x141) run with
+/* t's held-on object (Thing_GetHeldObject) kept at 0x11C, its handler (D_006F74F0 by 0x141) run with
    a, then func_006352F0 for the object. */
-void func_0060DE90(Thing *t, s32 a);
 void func_0060DE90(Thing *t, s32 a) {
-    void *p = func_00605D80(t);
+    void *p = Thing_GetHeldObject(t);
 
     FIELD(t, void *, 0x11C) = p;
     ((void (*)(Thing *, u8))D_006F74F0[FIELD(t, u8, 0x141)])(t, a);
@@ -1072,7 +1095,7 @@ void func_00606030(void) {
         default:
             func_005E5AF0(t, t->pos, 0xFF);
             if (t->unk174 == 1) {
-                t->unk170 = func_005E5B40(t->pos, &kind, 1);
+                t->unk170 = Coll_GetFloorHeight(t->pos, &kind, 1);
             }
             if (t->unkBA5 == 0) {
                 t->pos[1] = t->unk170;
@@ -1082,16 +1105,8 @@ void func_00606030(void) {
     }
 }
 
-void func_0055C4E0(Thing *t);
-
-extern s16 D_0023C000;          /* (a shared loop counter) */
-extern u8 D_00707B88[][5];      /* per variation: each layer's motion bank */
-void func_006C4240(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-void func_006030A0(Thing *t, s16 motion, u32 blend, f32 start);
-
 /* Starts motion with variation set: func_006C4240, each layer's bank from D_00707B88[set], then
    func_006030A0 and func_0055C4E0. */
-void func_006C4300(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void func_006C4300(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     func_006C4240(t, motion, set, start, blend);
     for (D_0023C000 = 0; D_0023C000 < t->anims->per; D_0023C000++) {
@@ -1101,12 +1116,8 @@ void func_006C4300(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     func_0055C4E0(t);
 }
 
-extern s16 D_0023BF30;          /* (a shared loop counter) */
-extern u8 D_006E0690[][5];      /* per variation: each layer's motion bank */
-
 /* Starts motion with variation set: each layer's bank from D_006E0690[set], then func_006030A0
    and func_0055C4E0. */
-void func_00658760(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void func_00658760(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     for (D_0023BF30 = 0; D_0023BF30 < t->anims->per; D_0023BF30++) {
         t->layers[D_0023BF30].unk10[0xB] = D_006E0690[set][D_0023BF30];
@@ -1114,30 +1125,18 @@ void func_00658760(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     func_006030A0(t, motion, blend, start);
     func_0055C4E0(t);
 }
-void func_00543570(Thing *t, s32 a, s32 b, s32 c, s32 d);
-extern void *D_0023BF24;
 
 /* Runs t's handler (D_006F74F0 by 0x141) with 0x1D, func_00543570 and func_006352F0 for
    D_0023BF24. */
-void func_00659BF0(Thing *t);
 void func_00659BF0(Thing *t) {
     ((void (*)(Thing *, u8))D_006F74F0[FIELD(t, u8, 0x141)])(t, 0x1D);
     func_00543570(t, 0, 6, 6, 0);
     func_006352F0(D_0023BF24);
 }
 
-
-s32 func_00656040(Thing *t);
-void func_00659A50(Thing *t);
-s32 func_00659F10(Thing *t);
-u8 func_00602480(u8 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
-extern u8 D_006E0710[][6];
-extern u16 D_0070BF30[];
-
 /* Unless func_00656040 takes over: action 1 with the step its table (D_006E0710 by 0xD23, 0xD24)
    gives, a random wait, a new route and func_00659A50, redone while steps 5/6 fail the chance. */
-void func_00659930(Thing *t);
-#ifdef NON_MATCHING   /* 23 off: t and the chance swap s0/s1 */
+#ifdef NON_MATCHING /* 23 off: t and the chance swap s0/s1 */
 void func_00659930(Thing *t) {
     u8 chance;
 
@@ -1149,7 +1148,7 @@ void func_00659930(Thing *t) {
     t->act[2] = 0xFF;
     t->act[3] = 0;
     FIELD(t, u16, 0xC) = D_0070BF30[func_001ADEF0(1) & 7];
-    t->unkC9B = func_00602480(t->unkC44, t->pos, t->unkC9A, 0, t->unkB9D, t->rot[1]);
+    t->unkC9B = Nav_NeighbourToward(t->unkC44, t->pos, t->unkC9A, 0, t->unkB9D, t->rot[1]);
     func_00659A50(t);
     chance = func_00659F10(t);
 loop:
@@ -1160,16 +1159,8 @@ loop:
 }
 #endif
 
-
-
-extern s16 D_0023C034;          /* (a shared loop counter) */
-extern u8 D_007092A0[][5];      /* per variation: each layer's motion bank */
-void func_006D3800(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-void func_006D3880(Thing *t, s16 motion, u32 blend, f32 start);
-
 /* func_006C4300 for another kind: func_006D3800, the banks from D_007092A0[set], then
    func_006D3880 and func_0055C4E0. */
-void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     func_006D3800(t, motion, set, start, blend);
     for (D_0023C034 = 0; D_0023C034 < t->anims->per; D_0023C034++) {
@@ -1179,32 +1170,16 @@ void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     func_0055C4E0(t);
 }
 
-extern s16 D_0023BF94;          /* (a shared loop counter) */
-
 /* func_00658760's start of motion without setting the layers' banks. */
-void func_0068DF20(Thing *t, s32 motion, u32 blend, f32 start);
 void func_0068DF20(Thing *t, s32 motion, u32 blend, f32 start) {
     for (D_0023BF94 = 0; D_0023BF94 < t->anims->per; D_0023BF94++) {
     }
     func_006030A0(t, motion, blend, start);
     func_0055C4E0(t);
 }
-u8 func_0068E0F0(Thing *t);
-void func_0068E200(Thing *t);
-s8 func_0055C030(Thing *t, f32 speed);
-extern void *D_0023BF8C;
-extern void *D_0023AFF8[];
-extern void *D_0023B000[];
-extern Vec4f **D_006F4CCC[];
-typedef struct {
-    f32 speed;
-    u8 unk4[8];
-} ThingSpeed;
-extern ThingSpeed D_006F4DC0[];
 
 /* t picks its player (func_0068E0F0; 0 or 0xFF: player 0) as target (D_0023BF8C too), runs
    func_0068E200 and takes its colours; mode 1 also starts its motion at its speed. */
-void func_0068DF90(Thing *t, s32 mode);
 void func_0068DF90(Thing *t, s32 mode) {
     u8 r;
 
@@ -1232,12 +1207,7 @@ void func_0068DF90(Thing *t, s32 mode) {
     }
 }
 
-
-
-extern s16 D_0023BFB0;          /* (a shared loop counter) */
-
 /* The same for another kind. */
-void func_0069BA10(Thing *t, s32 motion, u32 blend, f32 start);
 void func_0069BA10(Thing *t, s32 motion, u32 blend, f32 start) {
     for (D_0023BFB0 = 0; D_0023BFB0 < t->anims->per; D_0023BFB0++) {
     }
@@ -1245,18 +1215,13 @@ void func_0069BA10(Thing *t, s32 motion, u32 blend, f32 start) {
     func_0055C4E0(t);
 }
 
-extern s16 D_0023BE70;          /* (a shared loop counter) */
-
 /* func_0068DF20's start of motion, with the blend given as a float. */
-void func_005A3160(Thing *t, s32 motion, f32 start, f32 blend);
 void func_005A3160(Thing *t, s32 motion, f32 start, f32 blend) {
     for (D_0023BE70 = 0; D_0023BE70 < t->anims->per; D_0023BE70++) {
     }
     func_006030A0(t, motion, blend, start);
     func_0055C4E0(t);
 }
-
-u16 func_0055D050(Thing *t, u16 id);
 
 /* One of list's ids (0xFFFF ends it; the first 16 that pass func_0055D050 for t), picked at
    random; 0 when none passes. */
@@ -1276,8 +1241,6 @@ s32 func_0060E0D0(Thing *t, u16 *list) {
     return n;
 }
 
-u16 func_005796E0(Thing *t, s8 p);
-
 /* The direction from player target to t (the relation table's, turned round). */
 s16 func_00603990(Thing *t, Thing *target) {
     return (s16)func_005796E0(t, (s8)target->kind) ^ -0x8000;
@@ -1290,10 +1253,6 @@ void func_0068FEE0(void *o) {
     FIELD(o, u8, 0xFD2) = 0;
     FIELD(o, u8, 0xFD3) = 0;
 }
-
-extern u8 D_0023BF90;           /* the row of D_006FB920 last picked */
-extern u8 D_006FB920[][4];      /* action and step pairs to pick from */
-s32 func_0068E9D0(Thing *t);
 
 /* Unless func_0068E9D0 says otherwise, starts a random one of D_006FB920's 16 actions (sub-step
    0xFF, unkCF5 set); with unk4 at 1 it is always action 2, step 0. */
@@ -1320,12 +1279,6 @@ void func_006A4A90(void *o) {
     FIELD(o, u8, 0xFD3) = 0;
 }
 
-typedef struct {
-    u16 v[4];
-} IdList4;
-
-extern IdList4 D_0023AE38;      /* ids to pick from, 0xFFFF ends them */
-
 /* One of D_0023AE38's ids that pass for t (func_0060E0D0), less 100; 0 when none. */
 s32 func_00679430(Thing *t) {
     IdList4 list = D_0023AE38;
@@ -1339,8 +1292,7 @@ s32 func_00679430(Thing *t) {
 
 /* The direction from player target to t (the relation table's), relative to t's heading less a
    quarter turn. */
-u16 func_006038B0(Thing *t, Thing *target);
-#ifdef NON_MATCHING   /* the original keeps the angle in a0 and the heading term in v0 (4 off) */
+#ifdef NON_MATCHING /* the original keeps the angle in a0 and the heading term in v0 (4 off) */
 u16 func_006038B0(Thing *t, Thing *target) {
     u16 a = func_005796E0(t, (s8)target->kind);
 
@@ -1375,11 +1327,8 @@ s32 func_006598D0(Thing *t) {
     return 0;
 }
 
-extern s16 D_006F78C0[8];       /* waits to pick from, in 60ths */
-
 /* A random one of D_006F78C0's waits in game frames, at least 1. */
-s16 func_00603420(void);
-#ifdef NON_MATCHING   /* the original keeps the random number in v1 and the table address in v0 (8 off, registers only) */
+#ifdef NON_MATCHING /* the original keeps the random number in v1 and the table address in v0 (8 off, registers only) */
 s16 func_00603420(void) {
     s16 n = D_006F78C0[func_001ADEF0(1) & 7] / (u8)D_0023BF7C;
 
@@ -1390,15 +1339,10 @@ s16 func_00603420(void) {
 }
 #endif
 
-extern u8 D_0023AC78[8];
-
 /* Whether entry i of D_0023AC78 has any of mask's bits. */
 s32 func_00605490(u8 i, u8 mask) {
     return (D_0023AC78[i] & mask) != 0;
 }
-
-f32 func_003400C0(s32 a);
-f32 func_00340100(s32 a);
 
 /* Sets out's x and z to 10 times func_003400C0 and func_00340100 of ang. */
 void func_00603030(f32 *out, s32 unused1, s32 unused2, s32 ang) {

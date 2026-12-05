@@ -1,17 +1,57 @@
+/* GAME.BIN: drawing the enemies. */
+
 #include "common.h"
 #include "object.h"
 #include "enemy.h"
+#include "scene.h"
 
-/* GAME.BIN: drawing the enemies. */
+typedef struct {
+    u8 unk0[0x14];
+} AnimEntry;
 
-typedef struct { u8 unk0[0x14]; } AnimEntry;
+typedef struct Effect {
+    s8 active;          /* 0x000 */
+    s8 visible;
+    u8 unk2[0xE - 2];
+    s16 unkE;           /* 0x00E */
+    u8 unk10[0x18 - 0x10];
+    void (*draw)(struct Effect *e); /* 0x018 */
+    struct Effect *next; /* 0x01C */
+    u8 unk20[0x200 - 0x20];
+    u8 unk200[0x3C];    /* 0x200 */
+    u32 flags;          /* 0x23C */
+    u8 owner;           /* 0x240 */
+} Effect;
+
+typedef struct {
+    u8 unk0[0x28];
+    u16 player;         /* 0x28: 1-4 */
+    u8 unk2A[0x3C - 0x2A];
+} EffectOwner;
 
 extern DrawObjFull *D_0023BE04;     /* enemies in use */
 extern u8 D_0048AEA3[];
 extern s8 D_003B9490[][0x824];      /* what each enemy holds */
 extern AnimEntry D_00355A40[];      /* (SUBMAIN.BIN) */
+extern DrawObjFull *D_0023BDF4;     /* things in use */
+extern u8 D_0048AEA2[];
+extern s8 D_0048C02A[];
+extern Effect *D_0023BDB8;          /* effects in use */
+extern EffectOwner D_003967D0[];
+extern DrawObjFull D_00476DD0[8];   /* the players */
+extern u8 D_003AEF74;
+extern Vec3 D_006D5C00[];
+extern DrawObjFull *D_0023BDAC;     /* 0x1F0-byte objects in use */
+extern DrawObjFull *D_0023BDE8;     /* 0xC0-byte objects in use */
+
 s8 func_005902F0(f32 *pos, s8 range);
 void func_00343E10(s8 *held, AnimEntry *anim, void *obj);
+u32 func_00562B70(void *o, u32 mask);   /* roomitems.c (an ItemObj) */
+void func_001B1460(void (*fn)(void *), void *a, void *b);
+void func_00560D70(void *e);
+void flSetRenderState(s32 cmd, u32 arg);
+void func_00681440(void);
+void func_00560B60(void);
 
 void func_00651720(void) {
     DrawObjFull *o;
@@ -35,9 +75,6 @@ void func_00651720(void) {
 
 /* Drawing the things (0xD90-byte objects: doors, items in the room...). */
 
-extern DrawObjFull *D_0023BDF4;     /* things in use */
-extern u8 D_0048AEA2[];
-
 void func_00688010(void) {
     DrawObjFull *o;
     ThingDef *defs;
@@ -56,43 +93,7 @@ void func_00688010(void) {
 
 /* Drawing the effects (0x250-byte objects). Some are lit by a white copy of the first light. */
 
-#include "scene.h"
-
-typedef struct Effect {
-    s8 active;          /* 0x000 */
-    s8 visible;
-    u8 unk2[0xE - 2];
-    s16 unkE;           /* 0x00E */
-    u8 unk10[0x18 - 0x10];
-    void (*draw)(struct Effect *e); /* 0x018 */
-    struct Effect *next; /* 0x01C */
-    u8 unk20[0x200 - 0x20];
-    u8 unk200[0x3C];    /* 0x200 */
-    u32 flags;          /* 0x23C */
-    u8 owner;           /* 0x240 */
-} Effect;
-
-typedef struct {
-    u8 unk0[0x28];
-    u16 player;         /* 0x28: 1-4 */
-    u8 unk2A[0x3C - 0x2A];
-} EffectOwner;
-
-extern s8 D_0048C02A[];
-extern Effect *D_0023BDB8;          /* effects in use */
-extern EffectOwner D_003967D0[];
-extern DrawObjFull D_00476DD0[8];   /* the players */
-extern u8 D_003AEF74;
-extern Vec3 D_006D5C00[];
-
-u32 func_00562B70(void *o, u32 mask);   /* roomitems.c (an ItemObj) */
-void func_001B1460(void (*fn)(void *), void *a, void *b);
-void func_00560D70(void *e);
-void flSetRenderState(s32 cmd, u32 arg);
-void func_00681440(void);
-
-void func_00560B60(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; 61 instructions differ (original: 130) */
 void func_00560B60(void) {
     Light l;
     Effect *e;
@@ -142,8 +143,6 @@ void func_00560B60(void) {
 }
 #endif
 
-extern DrawObjFull *D_0023BDAC;     /* 0x1F0-byte objects in use */
-
 void func_00552030(void) {
     DrawObjFull *o;
 
@@ -153,8 +152,6 @@ void func_00552030(void) {
         }
     }
 }
-
-extern DrawObjFull *D_0023BDE8;     /* 0xC0-byte objects in use */
 
 void func_00543860(void) {
     DrawObjFull *o;

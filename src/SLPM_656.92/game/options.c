@@ -1,18 +1,17 @@
 /* File 2's own functions (no File 1 twin) that compile from the C of File 1 functions in src/shared/main/options.c,
    renamed and pointed at File 2's own callees and data. The declarations and notes below are that file's. */
+
 #include "cri.h"
 #include "sce.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
+#include "gamedecl.h"
+#define ADX_WORK(nch, ibuf) ((nch) * 0x40C0 + (((ibuf) + 0x800) / 0x800) * 0x800 + 0x24 + 0x40)
+
 void func_001B3800(void);
 void func_001B3810(void);
-void func_00566D90(void);
 void func_005B3A50(void);
-#define ADX_WORK(nch, ibuf) ((nch) * 0x40C0 + (((ibuf) + 0x800) / 0x800) * 0x800 + 0x24 + 0x40)
-#include "object.h"
-
-void func_005477A0(s32 sound);
 void func_00547C30(s32 sound);
 void func_00548710(s32 sound);
 void func_00563A30(s32 sound);

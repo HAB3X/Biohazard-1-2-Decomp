@@ -7,6 +7,8 @@
 #include "model.h"
 #include "options.h"
 #include "netwk_widget.h"
+#include "netwk_ver.h"
+#define lpSKey D_0023C050
 typedef struct { s16 unk0; u8 unk2[2]; f32 unk4[3]; f32 unk10; } NetArea;
 struct NetCamSpot;
 typedef struct { u8 unk0[4]; struct NetCamSpot *unk4; f32 *unk8; NetArea *unkC; } NetAreaList;
@@ -153,7 +155,7 @@ typedef struct { s8 end; s8 size; s8 color; s8 c; s16 x; s16 y; void *ptr; } Dra
 typedef struct { u8 pad0; s8 unk1; s8 unk2; char name[0x41]; s32 key; } LbEntry;
 
 void func_00540080(void) {
-    memset(D_008B90A0, 0, 0x9C);
+    memset(D_008B90A0, 0, BY_GAME(0x9C, 0xA4));
     D_0023C290 = 0;
 }
 
@@ -261,7 +263,7 @@ void func_005407E0(void) {
 }
 
 void func_005407F0(u8 *o) {
-    switch (((s8 *)o)[0xE]) {
+    switch (((s8 *)o)[BY_GAME(0xE, 0xF)]) {
     case 0:
         func_00540820();
         break;
@@ -330,7 +332,7 @@ int func_005411F0();
 int func_00541210();
 /* Runs the step byte 0x963 of o selects. */
 int func_00540FA0(u8 *o) {
-    switch (*(s8 *)(o + 0x963)) {
+    switch (*(s8 *)(o + BY_GAME(0x963, 0x98B))) {
     case 0:
         return func_00541050(o);
     case 1:
@@ -350,10 +352,10 @@ int func_00540FA0(u8 *o) {
 }
 
 s32 func_00541050(u8 *w) {
-    ((s8 *)w)[0x963]++;
-    w[0x456] = 0;
+    ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
+    w[BY_GAME(0x456, 0x45A)] = 0;
     D_0023C0BC = 0;
-    w[0x449] = 1;
+    w[BY_GAME(0x449, 0x44D)] = 1;
     return 0;
 }
 
@@ -366,7 +368,7 @@ s32 func_00541080(u8 *w) {
 }
 
 s32 func_005410D0(u8 *w) {
-    ((s8 *)w)[0x963]++;
+    ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
     D_0023C0C8 = 0;
     FlushCache(0);
     func_005749A0(D_003065DC[0] + 0x2FF000);
@@ -379,7 +381,7 @@ s32 func_00541130(u8 *w) {
     if (ui_sound_is_idle() == 0) {
         return 0;
     }
-    ((s8 *)w)[0x963]++;
+    ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
     return 0;
 }
 
@@ -402,19 +404,19 @@ s32 func_00541180(NetFrontWork *w) {
 }
 
 s32 func_005411F0(u8 *w) {
-    ((s8 *)w)[0x963]++;
+    ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
     return 0;
 }
 
 s32 func_00541210(u8 *w) {
     s32 r;
 
-    w[0x963] = 0;
-    w[0x456] = 1;
-    w[0x449] = 0;
+    w[BY_GAME(0x963, 0x98B)] = 0;
+    w[BY_GAME(0x456, 0x45A)] = 1;
+    w[BY_GAME(0x449, 0x44D)] = 0;
     r = func_005489A0();
     if (r != 0) {
-        func_0059A740(D_003065F4[0] + 0x47640, r);
+        func_0059A740(D_003065F4[0] + BY_GAME(0x47640, 0x32100), r);
     } else {
         func_0059A740(0, 0);
     }
@@ -600,9 +602,9 @@ void func_00542800(u8 *w) {
 }
 
 void func_00542840(u8 *w) {
-    memset(w + 0x457, 0, 3);
-    w[0x451] = 0;
-    w[0x961] = 0;
+    memset(w + BY_GAME(0x457, 0x45B), 0, 3);
+    w[BY_GAME(0x451, 0x455)] = 0;
+    w[BY_GAME(0x961, 0x989)] = 0;
     w[0x42B] = 0;
     cnLBS_Init_LobbyBgProcess();
     cnLBS_Init_LobbyBgBurstProcess();
@@ -721,7 +723,7 @@ s32 func_00542EB0(char (*tbl)[0x30], const char *name) {
 }
 
 void func_00542F10(u8 *o) {
-    if ((*(s8 **)(o + 0x10))[6] == 0) {
+    if ((*(s8 **)(o + 0x10))[BY_GAME(6, 7)] == 0) {
         *(s16 *)(o + 0x22) = 0x1E;
     } else {
         *(s16 *)(o + 0x22) = 0x1F;
@@ -1521,7 +1523,7 @@ u8 *func_00548050(void) {
 }
 
 void func_005480D0(void *p) {
-    memset(p, 0, 0x4C);
+    memset(p, 0, BY_GAME(0x4C, 0x54));
 }
 
 void func_005480E0(void) {
@@ -1921,7 +1923,7 @@ void func_0054B800(s8 *w) {
     case 0:
         w[0xF]++;
         *(s16 *)(w + 0x16) = 0x12C;
-        func_005510F0(0, w + 0x5C8);
+        func_005510F0(0, w + BY_GAME(0x5C8, 0x5E4));
         func_00552740();
         ui_sound_play_a(0, 0xA);
         break;
@@ -1949,7 +1951,7 @@ void func_0054B800(s8 *w) {
 }
 
 s32 func_0054C1B0(u8 *w) {
-    s8 *step = (s8 *)(w + 0x8D0);
+    s8 *step = (s8 *)(w + BY_GAME(0x8D0, 0x8F8));
 
     switch (*step) {
     case 0:
@@ -1973,22 +1975,22 @@ s32 func_0054C230(u8 *w, s8 *step) {
     if (step[4] != 0) {
         step[0] = 3;
         step[1] = 0;
-        step[6] = 0;
+        step[BY_GAME(6, 7)] = 0;
     } else if (D_0062DCF0[0] == 0) {
         step[0] = 3;
         step[1] = 0;
-        step[6] = 0;
+        step[BY_GAME(6, 7)] = 0;
     } else {
         func_00548020();
         func_0054D270(9);
         spawn_room_header_widget(0x20);
-        spawn_menu_widgets_from_table(0xB, 0, (u8 *)step + 6, 3);
+        spawn_menu_widgets_from_table(0xB, 0, (u8 *)step + BY_GAME(6, 7), 3);
         func_00552740();
-        w[0x450] = 1;
+        w[BY_GAME(0x450, 0x454)] = 1;
         func_0054F080(2, 1, 0);
         step[0] = 1;
         step[1] = 0;
-        step[6] = 0;
+        step[BY_GAME(6, 7)] = 0;
     }
     return 0;
 }
@@ -2002,11 +2004,11 @@ extern char D_0062E124[];
 s32 func_0054C300(void *w, s8 *s) {
     switch (s[1]) {
     case 0:
-        if (cursor_nav_byte((u8 *)s + 6, 2, 2) == 0 && input_pressed(0x20) != 0) {
+        if (cursor_nav_byte((u8 *)s + BY_GAME(6, 7), 2, 2) == 0 && input_pressed(0x20) != 0) {
             s[1]++;
             *(s32 *)(s + 0x18) = 2;
             func_001B6F00(1);
-            strcpy(D_0062E124, (char *)(D_0062DCF0 + s[6] * 0x14 + 0x24));
+            strcpy(D_0062E124, (char *)(D_0062DCF0 + s[BY_GAME(6, 7)] * 0x14 + 0x24));
         }
         break;
     case 1:
@@ -2017,8 +2019,8 @@ s32 func_0054C300(void *w, s8 *s) {
     case 2: {
         s8 *host = (s8 *)D_0062DCF0;
 
-        if (D_0062DCF4[s[6] * 8] == 0) {
-            if (host[s[6] * 0x14 + 0x24] == 0) {
+        if (D_0062DCF4[s[BY_GAME(6, 7)] * 8] == 0) {
+            if (host[s[BY_GAME(6, 7)] * 0x14 + 0x24] == 0) {
                 s[0] = 3;
                 s[1] = 0;
                 s[2] = 0;
@@ -2097,7 +2099,7 @@ void func_0054D270(s8 id) {
 }
 
 void func_0054D8D0(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0xC) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0xC, 0xD)) {
         if (res.val == 0 || res.val == -1) {
             D_0062E65B[0] = 0;
             D_0062E240[0] = 0;
@@ -2199,7 +2201,7 @@ void func_0054DE90(CNET_RES res) {
 
 void func_0054DEE0(CNET_RES res) {
     if (D_0062E230[0] != 6) {
-        if ((u32)(D_0062E230[0] - 3) <= 1 || D_0062E230[0] == 0xD) {
+        if ((u32)(D_0062E230[0] - 3) <= 1 || D_0062E230[0] == BY_GAME(0xD, 0xE)) {
             if (D_0062E681[0] == 0 && D_0062E689[0] == 0) {
                 D_0062E689[0] = 1;
                 cnLBS_Get_ServerMessage(D_0062E7F8);
@@ -2226,7 +2228,7 @@ void func_0054E4C0(CNET_RES res) {
         h = &b.h;
         if (h->kind == 0) {
             D_0062EBA9[0] = h->val;
-        } else if (h->kind == 1 && D_0062E230[0] == 0xE) {
+        } else if (h->kind == 1 && D_0062E230[0] == BY_GAME(0xE, 0xC)) {
             func_005B30A0(&b);
         }
     }
@@ -2259,20 +2261,20 @@ void func_0054E8E0(NetResult r) {
     s32 i;
     u8 *e;
 
-    if (D_0062E230[0] != 0xE) {
+    if (D_0062E230[0] != BY_GAME(0xE, 0xC)) {
         return;
     }
     cnLBS_Get_RoomLeaveUser(&u);
     for (i = 0; i < 4; i++) {
         e = (u8 *)D_0062E230 + i * 0x3A8;
-        if (*(s8 *)(e + 0x2C24) == 0) {
-            strcpy((char *)e + 0x2C24, u.id);
-            strcpy((char *)e + 0x2C2C, u.handle);
-            memcpy(e + 0x2C40, u.prop, 0xF0);
+        if (*(s8 *)(e + BY_GAME(0x2C24, 0x2E6C)) == 0) {
+            strcpy((char *)e + BY_GAME(0x2C24, 0x2E6C), u.id);
+            strcpy((char *)e + BY_GAME(0x2C2C, 0x2E74), u.handle);
+            memcpy(e + BY_GAME(0x2C40, 0x2E88), u.prop, 0xF0);
             break;
         }
     }
-    for (i = 0, e = (u8 *)(D_003065F4[0] + 0xD8588); i < 4; i++, e += 0x820) {
+    for (i = 0, e = (u8 *)(D_003065F4[0] + BY_GAME(0xD8588, 0xC3048)); i < 4; i++, e += 0x820) {
         if (*(s8 *)(e + 4) == 0) {
             strcpy((char *)e + 4, u.id);
             e[0] = 1;
@@ -2397,7 +2399,7 @@ void func_00550F80(s32 kind, s32 arg, s32 obj) {
     }
 }
 
-void func_00552290(void);
+void func_00552290(s8 *);
 
 void func_00551020(s32 owner, s32 kind, s32 obj) {
     u8 *t;
@@ -2414,7 +2416,7 @@ void func_00551020(s32 owner, s32 kind, s32 obj) {
         t[2] = kind;
         t[3] = owner;
         *(s32 *)(t + 0x10) = obj;
-        *(void (**)(void))(t + 0xC) = func_00552290;
+        *(void (**)(void))(t + 0xC) = (void (*)(void))func_00552290;
         t = func_00548050();
         if (t != 0) {
             t[0] = 1;
@@ -2425,7 +2427,7 @@ void func_00551020(s32 owner, s32 kind, s32 obj) {
             t[3] = owner;
             t[0x38] = 1;
             *(s32 *)(t + 0x10) = obj;
-            *(void (**)(void))(t + 0xC) = func_00552290;
+            *(void (**)(void))(t + 0xC) = (void (*)(void))func_00552290;
         }
     }
 }
@@ -2443,7 +2445,7 @@ void func_005510F0(u8 kind, void *arg) {
         *(s32 *)(t + 0x34) = -0x1A;
         *(void **)(t + 0x10) = arg;
         *(void (**)(void))(t + 0xC) = func_005523C0;
-        *(s16 *)(t + 0x22) = 0x84;
+        *(s16 *)(t + 0x22) = BY_GAME(0x84, 0x8D);
     }
 }
 
@@ -2649,7 +2651,7 @@ u32 func_00553790(u32 held, u32 trig) {
         ((NetPadRepeat *)D_0023C050)->unk20--;
         r = 0;
         if (((NetPadRepeat *)D_0023C050)->unk20 <= 0) {
-            ((NetPadRepeat *)D_0023C050)->unk20 = 3;
+            ((NetPadRepeat *)D_0023C050)->unk20 = BY_GAME(3, 2);
             r = ((NetPadRepeat *)D_0023C050)->unk1C &= trig;
         }
     }
@@ -2658,19 +2660,19 @@ u32 func_00553790(u32 held, u32 trig) {
 
 // src: MH1 0x00209B80 (the code of sk_cmd_input; calls func_00553790, func_00553F30, func_005A5610, func_005A7610)
 void func_00553EA0(u8 *key) {
-    s8 m = SKS8(0x30);
+    s8 m = SKS8(BY_GAME(0x30, 0x34));
 
     if (m == 1) {
-        if (SKS8(0x36) != 0) {
+        if (SKS8(BY_GAME(0x36, 0x3A)) != 0) {
             func_005A7610(key);
             func_00553790(0, 0);
             return;
         }
-        if (SKB(0x2F) != 0) {
+        if (SKB(BY_GAME(0x2F, 0x33)) != 0) {
             func_00553F30(key);
             return;
         }
-        if (SKB(0x26) == 0) {
+        if (SKB(BY_GAME(0x26, 0x2A)) == 0) {
             func_00553F30(key);
         }
     } else {
@@ -2750,7 +2752,7 @@ void func_00547950(s8 *w) {
     u8 *list = func_00547A60();
     u8 *arrow;
 
-    if (w[0x456] != 0 && w[0x962] != 0 && SoftKeyboard_alive_check() == 0 && w[0x434] == 0
+    if (w[BY_GAME(0x456, 0x45A)] != 0 && w[BY_GAME(0x962, 0x98A)] != 0 && SoftKeyboard_alive_check() == 0 && w[0x434] == 0
         && input_pressed(0x8000) != 0 && w[0x42C] == 0 && list[0] != 0) {
         arrow = func_00548050();
         if (arrow != 0) {
@@ -2897,4 +2899,97 @@ void msgbox_task_notice(s8 *w) {
         }
         break;
     }
+}
+
+extern s32 D_005DF1A0[][2];
+extern s8 D_0062E670[];
+/* A marker beside a list widget: lights up and scrolls its shine until the page closes. */
+void func_00552290(s8 *w) {
+    s8 *page = *(s8 **)(w + 0x10);
+
+    if (widget_channel_matches((u8 *)w) != 0) {
+        func_005480D0(w);
+        return;
+    }
+    switch (w[4]) {
+    case 0:
+        w[4]++;
+        if ((u8)w[0x38] != 0) {
+            *(u16 *)(w + 0x24) |= 0x400;
+            *(s32 *)(w + 0x2C) = 0xFF00FF00;
+            *(s16 *)(w + 0x3A) = 1;
+        }
+    case 1:
+        w[4]++;
+        w[1] = 1;
+    case 2:
+        *(s16 *)(w + 0x26) = D_005DF1A0[w[3]][page[0]];
+        *(s16 *)(w + 0x28) = 0x112;
+        if ((u8)w[0x38] != 0) {
+            *(s16 *)(w + 0x42) = 0;
+            *(s16 *)(w + 0x44) = 0x40;
+            *(s16 *)(w + 0x46) = 0x40;
+            *(s16 *)(w + 0x40) = *(s16 *)(w + 0x40) - *(s16 *)(w + 0x3A);
+            *(s16 *)(w + 0x40) &= 0x3F;
+        }
+        if (D_0062E670[0] != 0) {
+            func_005480D0(w);
+        }
+        break;
+    }
+}
+
+/* The fewest of the n players' three flags set against the entry that mode picks, at most 3. */
+s8 func_00552EB0(u8 *w, u8 *limits, s8 n, s8 mode) {
+    u8 slot[0xD0];
+    s8 least = 3;
+    s32 i = 0;
+    u16 *limit;
+    s8 count;
+    s32 j;
+
+    limit = (u16 *)(slot + 0x3C) + mode % 16;
+    for (; i < n; w += 0x3A8, i++) {
+        memset(slot, 0, 0xD0);
+        memcpy(slot, w + 0x29C, 0xD0);
+        count = 0;
+        for (j = 0; j < 3; j++) {
+            if (((s8 *)limits)[j + BY_GAME(0xD80, 0x258)] <= *limit) {
+                count = j + 1;
+            }
+        }
+        if (least > count) {
+            least = count;
+        }
+    }
+    return least;
+}
+
+extern s8 D_0062E65F[];
+extern s16 D_005D6320[];
+extern void *D_005DDFF0[];
+extern void *D_005DE030[][2];
+
+/* Draws the list of the page's items, the chosen one highlighted, and item n's two lines of help. */
+void func_00547AC0(u8 n) {
+    s32 i;
+    u8 *list;
+    s32 item;
+
+    ui_draw_set_size(0x12);
+    ui_draw_set_color(0);
+    list = func_00547A60();
+    for (i = 0; i < list[0]; i++) {
+        item = list[1 + i];
+        if (D_0062E65F[0] == i) {
+            ui_draw_set_color(0xF);
+        } else {
+            ui_draw_set_color(0);
+        }
+        func_00542BF0(0x68, D_005D6320[i], 2, D_005DDFF0[item]);
+    }
+    ui_draw_set_color(0x15);
+    item = list[1 + n];
+    func_00542BF0(0x68, 0x150, 2, D_005DE030[item][0]);
+    func_00542BF0(0x68, 0x166, 2, D_005DE030[item][1]);
 }

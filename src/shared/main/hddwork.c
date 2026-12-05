@@ -5,6 +5,23 @@
 #include "cri.h"
 #include "mcjob.h"
 
+extern u32 D_48C020[];
+extern u8 D_00306658[];
+extern u8 D_00324580[], D_00334580[];
+
+s32 func_001BE2D0(McJob *mc);
+s32 func_001BE380(McJob *mc);
+s32 Card_DeleteDir(McJob *mc);
+void mc_act_return(McJob *mc);
+
+void sceMc2End(void);
+s32 sceMc2DeleteSocket(s32 socket);
+void func_001B9410(void);
+
+extern u8 D_00306390[];
+
+extern u8 D_00301D60[];
+
 typedef struct {
     u8 unk0;
     s8 state;           /* 0x01 */
@@ -42,6 +59,7 @@ extern HddWork *D_0023BBE0;
 extern s32 D_003065DC[];        /* (Options) work memory */
 
 void *memset(void *dst, s32 c, u32 n);
+extern u32 *D_00218050[];
 
 extern s32 func_001BF610(s32 *pack);
 void func_001BD9D0(u8 *a);
@@ -118,6 +136,17 @@ void func_001C3720(u8 *b);
 void func_001C3790(u8 *b);
 
 // src: MH1 0x0027FDF0
+/* Deletes each port's sceMc2 socket and ends the library. */
+void func_001BF860(void) {
+    McJob *mc = &MemcardWork;
+    s32 i;
+
+    for (i = 0; i < mc->ports; i++) {
+        sceMc2DeleteSocket(D_0023BBD8[i]);
+    }
+    sceMc2End();
+}
+
 void McActInit(s32 layout) {
     MemcardWork.layout = layout;
     MemcardWork.step = 0;
@@ -229,6 +258,18 @@ void func_001C3860(HddWork *w) {
     case 4:
         break;
     }
+}
+
+void func_001C3510(u8 *b) {
+    memset(b, 0, 0x10000);
+    memcpy(b, D_00301D60, 0x4234);
+}
+
+/* Fills the header's 16 bytes from D_00306390 and the flag from D_00306646. */
+void func_001C34C0(u8 *p) {
+    memcpy(p + 8, D_00306390, 0x10);
+    p[0x18] = D_00306646[0];
+    p[0x19] = 0;
 }
 
 /* Shuts down what buf1 holds: its two parts (at 8 and 0x108), then the whole. */
@@ -804,6 +845,56 @@ void McActFormatSet(s32 port) {
     MemcardWork.sub = 0;
 }
 
+/* Runs the job's step while step is 0 and takes its answer as the result, then returns. */
+void func_001BF150(McJob *mc) {
+    switch (mc->step) {
+    case 0:
+        switch (func_001BE2D0(mc)) {
+        case 0:
+            mc->result = 0;
+            break;
+        case 1:
+            mc->result = -0x100;
+            break;
+        }
+        break;
+    }
+    mc_act_return(mc);
+}
+
+/* The same for the other two operations (func_001BE380, Card_DeleteDir). */
+void func_001BF1C0(McJob *mc) {
+    switch (mc->step) {
+    case 0:
+        switch (func_001BE380(mc)) {
+        case 0:
+            mc->result = 0;
+            break;
+        case 1:
+            mc->result = -0x100;
+            break;
+        }
+        break;
+    }
+    mc_act_return(mc);
+}
+
+void func_001BF3A0(McJob *mc) {
+    switch (mc->step) {
+    case 0:
+        switch (Card_DeleteDir(mc)) {
+        case 0:
+            mc->result = 0;
+            break;
+        case 1:
+            mc->result = -0x100;
+            break;
+        }
+        break;
+    }
+    mc_act_return(mc);
+}
+
 /* Starts job 9: list the directory dir of the card in port into buf. */
 void McActListSet(s32 port, char *dir, s32 buf) {
     MemcardWork.step = 0;
@@ -823,6 +914,19 @@ void McActNewClr(void) {
 char **func_001C01E0(s32 id) {
     return D_00217E40[id];
 }
+
+#ifdef VERSION_F2
+extern u8 D_003065CD[];         /* (Options) the language */
+extern u32 **D_0021EC80[];      /* per language */
+
+u32 *func_001C0200(s32 id) {
+    return D_0021EC80[D_003065CD[0]][id];
+}
+#else
+u32 *func_001C0200(s32 id) {
+    return D_00218050[id];
+}
+#endif
 
 /* Draws the current message. "%s" becomes slot 1, "%a" the save's size in clusters, and "%r"
    ends the line with a "press a button" line after the message. */
@@ -904,6 +1008,23 @@ void func_001C3150(HddWork *w) {
     }
 }
 #endif
+
+/* 1 when the decide button (0x20) is pressed: the menu buttons in mode 3, otherwise the work's own. */
+s32 func_001C1EB0(HddWork *w) {
+    switch (w->mode) {
+    case 3:
+        if (D_48C020[0] & 0x20) {
+            return 1;
+        }
+        break;
+    default:
+        if (w->pressed & 0x20) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 /* Draws the yes/no choice, the chosen one in red. */
 void func_001C33F0(HddWork *w) {
@@ -1326,4 +1447,36 @@ s32 func_001C37F0(HddWork *w) {
     func_001C3720(b);
     func_001C3790(b);
     return 0;
+}
+
+void func_001C36A0(u8 *a) {
+    memcpy(D_00306390, a + 8, 0x10);
+    func_001B9410();
+    D_00306646[0] = ((s8 *)a)[0x18];
+    D_00306658[0] = ((s8 *)a)[0x19];
+}
+
+/* Reads the two HDD caches (D_002FAD60, D_002F88B0) back from a save buffer. */
+void func_001C3720(u8 *b) {
+    memcpy(D_002FAD60, b + 0x10000, 0x7000);
+    memcpy(D_002F88B0, b + 0x17000, 0x30);
+    D_002F88D2[0] = D_00306658[0];
+}
+
+/* The HDD save buffer's caches: written from the working copies. */
+void func_001C3550(u8 *head, u8 *b) {
+    head[0x19] = D_00306658[0];
+    memset(b + 0x10000, 0, 0x1FBC0);
+    memcpy(b + 0x10000, D_002FAD60, 0x7000);
+    memcpy(b + 0x17000, D_002F88B0, 0x30);
+}
+
+void func_001C35D0(u8 *b) {
+    memcpy(b + 0x2FBC0, D_00324580, 0x8000);
+    memcpy(b + 0x37BC0, D_00334580, 0x40);
+}
+
+void func_001C3790(u8 *b) {
+    memcpy(D_00324580, b + 0x2FBC0, 0x8000);
+    memcpy(D_00334580, b + 0x37BC0, 0x40);
 }

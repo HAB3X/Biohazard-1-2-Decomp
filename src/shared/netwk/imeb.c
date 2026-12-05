@@ -6,6 +6,10 @@
 
 #include "mh1/g_alias.h"
 #include "mh1/types.h"
+#define func_mode D_0023C1B0
+#define gun_nkh D_0023C170
+#define sel_job D_0023C118
+#define top_kh D_0023C178
 
 typedef long long s64;
 typedef unsigned long long u64;

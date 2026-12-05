@@ -10,6 +10,7 @@ extern u8 * bsCur;
 extern u8 * bsSys;
 
 #include "netwk_browser.h"
+#include "netwk_ver.h"
 void *memset(void *, int, unsigned int);
 char *strcpy(char *, const char *);
 extern u8 *D_0023C090;
@@ -92,7 +93,7 @@ s32 func_0056CFD0(void) {
         return 0;
     }
     SetNextURL((char *)D_0023C08C->unk4F7A0);
-    if (++*((u8 *)D_0023C08C + 0x60DCC) != 3) {
+    if (++*((u8 *)D_0023C08C + 0x60DCC) != BY_GAME(3, 2)) {
         if (strcmp((char *)D_0023C08C->unk4F7A0, D_008B5BCC) == 0) {
             func_0056C6C0();
             To_BodyMain_RcvSrc();
@@ -105,7 +106,7 @@ s32 func_0056CFD0(void) {
 }
 
 s32 func_0056D090(void) {
-    if (++*((u8 *)D_0023C08C + 0x60DCC) != 3) {
+    if (++*((u8 *)D_0023C08C + 0x60DCC) != BY_GAME(3, 2)) {
         if ((s8)func_0056C450() == 1) {
             return 1;
         }

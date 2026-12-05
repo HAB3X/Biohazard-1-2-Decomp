@@ -134,3 +134,11 @@ void MWSST_Restart(MwsfdPly *ply)  {
 MwsfdInputCbTbl *mwsst_GetCbTbl(void);
 
 int mwsst_IsActive(MwsfdSst *sst);
+
+void *mwPlyGetSstInputSj(void *hn) {
+    return *(void **)((char *)hn + 0x1F8);
+}
+
+void *mwPlyGetSstCoreHn(void *hn) {
+    return *(void **)((char *)hn + 0x200);
+}

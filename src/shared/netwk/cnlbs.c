@@ -9,6 +9,7 @@
 #include "mh1/lbnet_proto.h"
 #include "netwk_browser.h"
 #include "netwk_front.h"
+#include "netwk_ver.h"
 
 /* Copies a login user's id. */
 int func_005562A0(int i, char *d) {
@@ -506,7 +507,7 @@ int func_0055C6A0(int arg0, int arg1) {
 
 /* Sends command 0x84 with a room id; returns the packet's sequence number. */
 int func_0055C710(int id) {
-    int seq = (u16)SetSendCommand(&send_work, 0x84);
+    int seq = (u16)SetSendCommand(&send_work, BY_GAME(0x84, 0x88));
 
     SetSendData16(&send_work, id);
     SetSendCommandLen(&send_work);
@@ -749,7 +750,7 @@ int func_0055F540(int arg0, int arg1) {
 
 // src: MH1 0x005A57C0
 int __cnet_SendReq_SetRoomProperty(int arg0) {
-    int cmd = SetSendCommand(&send_work, 0x96) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0x96, 0x9A)) & 0xFFFF;
     SetSendData32(&send_work, arg0);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -792,7 +793,7 @@ int cnLBS_Read_RoomRuleAllocation(int val, int cb) {
 
 // src: MH1 0x005A5EE0
 int __cnet_SendReq_RoomPasswordInfo(int arg0) {
-    int cmd = SetSendCommand(&send_work, 0x86) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0x86, 0x8A)) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -933,10 +934,17 @@ void BsParseStart(char *);
 
 typedef struct { char *url; s8 unk4; s8 unk5; } NetBsResult;
 
+#ifdef VERSION_F2
+extern u8 f2_D_0024B328;      /* File 2 only: cleared when a browser request answers, set while idle */
+#endif
+
 void func_00561A70(void) {
     NetBsResult *r = (NetBsResult *)func_0056ED60(D_0023C08C->unk4F97C);
 
     if (r != 0) {
+#ifdef VERSION_F2
+        f2_D_0024B328 = 0;
+#endif
         switch (r->unk4) {
         case 0:
             if (r->unk5 == 9) {
@@ -978,6 +986,9 @@ void func_00561B50(void) {
 
 void func_00561BB0(void) {
     if (func_0056ED60(D_0023C08C->unk4F97C) != 0) {
+#ifdef VERSION_F2
+        f2_D_0024B328 = 0;
+#endif
         func_0056CAD0(-1);
     }
 }

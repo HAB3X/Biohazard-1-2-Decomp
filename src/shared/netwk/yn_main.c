@@ -33,6 +33,8 @@ extern u16 gFrameTick;
 #include "mh2/mem_util.h"
 #include "mh2/netcnfif.h"
 #include "netwk_yn.h"
+/* MH2's name for D_0023C224, which netwk_yn.h types as ObYnWork */
+#define gYnWork ((YnWork *)D_0023C224)
 
 #pragma optimization_level 4
 

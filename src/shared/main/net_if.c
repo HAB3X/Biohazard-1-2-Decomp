@@ -27,6 +27,9 @@
 #include "mh2/net_tcp.h"
 #include "mh2/net_sockets.h"
 
+extern u8 D_003094AB[];
+extern s32 Inet_interface_status[], Inet_interface_problem_status[];
+
 s32 AvePpp_SetOption(s16 a, s16 len, void *src);
 
 s32 NetTcp_Result(s32 result);
@@ -132,4 +135,11 @@ s32 NetDhcp_Release(s32 *addrMask, s32 dhcpParam) {
 // src: MH1-SYM 0x00236880
 s32 NetIf_AckEvent(s32 event) {
     return AveIf_AckEvent(event);
+}
+
+s32 snap_state_enter_3_a(void) {
+    Inet_interface_problem_status[0] = 0;
+    Inet_interface_status[0] = 3;
+    D_003094AB[0] = 1;
+    return 0;
 }

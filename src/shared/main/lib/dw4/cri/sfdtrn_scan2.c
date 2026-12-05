@@ -60,3 +60,8 @@ int SFTRN_IsSetup(void *sfd, int index)  {
     hn = (SfdPly *)((char *)hn + index * 0x44);
     return hn->trn[0].fns != 0;
 }
+
+void func_001779A0(char *hn, int n, int v) {
+    hn += n * 0x44;
+    *(int *)(hn + 0x1AA4) = v;
+}

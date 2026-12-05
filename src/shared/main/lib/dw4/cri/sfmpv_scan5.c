@@ -74,3 +74,13 @@ int SFMPV_Destroy(SfdPly *player)  {
 }
 
 int sfmpv_DestroySub(void *handle);
+
+void func_0016DF30(int *src, int *dst) {
+    dst[0] = src[4];
+    dst[1] = src[7];
+    dst[2] = src[8];
+    dst[3] = src[9];
+    dst[4] = src[10];
+    dst[5] = src[11];
+    dst[6] = src[5];
+}

@@ -20,6 +20,7 @@
 #include "mh2/lobby_net.h"
 #include "mh2/nethttp.h"
 #include "mh2/lobby_connect.h"
+#include "netwk_ver.h"
 
 extern void (*gLobbyCmdHandler[])(void);
 extern void (*gNetHandlers[])(NetMsg m, NetMsg *pm);
@@ -45,7 +46,7 @@ s32 Lobby_DispatchCommand(u16 cmd, s32 kind, u8 flag)
     s32 i;
     u16 code;
 
-    for (i = 0; i < 0xF7; i++) {
+    for (i = 0; i < BY_GAME(0xF7, 0xFE); i++) {
         code = gLobbyCmdHi[i] << 8;
         code |= gLobbyCmdLo[i];
         if (gLobbyCmdKind[i] != LOBBY_KIND_SEND && cmd == code && gLobbyCmdFlag[i] == flag && gLobbyCmdHandler[i] != NULL) {

@@ -14,6 +14,7 @@
 #define Draw_PageButton stockSpButton
 #define Page_ExtendU16 stockDrawEndpoint
 #define Page_SetKind func_00570F10
+#define gHtmlLabelInit D_0023B600
 #include "mh2/common.h"
 #include "mh2/browser.h"
 #include "mh2/html.h"

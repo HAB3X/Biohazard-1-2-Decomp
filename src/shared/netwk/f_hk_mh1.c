@@ -8,6 +8,7 @@
 #include "mh1/g_alias.h"
 #include "mh1/types.h"
 #include "mh1/sk_g.h"
+#include "netwk_ver.h"
 
 extern u8 *lpSKey;
 #define SKB(o) (*(u8 *)(lpSKey + SKO(o)))
@@ -101,7 +102,7 @@ void apiask_38_FirstHenkanToHira(void *, void *);
 void apiask_24_AllKakutei(void *);
 void kata_kouho_set(void);
 int get_kouho_suu(void);
-void sk_get_key_code(void *);
+void sk_get_key_code();
 void kbd_yn_kigou_kakutei(void);
 void Han2zen(char *, char *);
 int backspace_all(char *, int);
@@ -130,14 +131,14 @@ void hk_key_f4(void *a);
 void delete_all(char *s, int n) {
     if (n < (int)strlen(s)) {
         s[n] = 0;
-        SKS8(0x28) = 0;
+        SKS8(BY_GAME(0x28, 0x2C)) = 0;
     }
 }
 
 void hk_cursor_mv(s16 dir);
 
 s32 func_005A66F0(void);
-void func_005A65E0(s32);
+void func_005A65E0(s16);
 void func_005BEBA0(void);
 void func_001B6F00(s32);
 extern u8 *D_0023C050;
@@ -156,6 +157,41 @@ void func_005A6570(void) {
         }
     }
     func_001B6F00(se);
+}
+
+/* Moves the soft keyboard's page (dir 0 and 1: the byte at 0x28, 1 to 0x14, wrapping) or row (dir 2 and 3: the
+   byte at 0x29, 0 to 3, stopping) until the key code at 0x32 changes, then plays sound 0. */
+void func_005A65E0(s16 dir) {
+    s8 old = D_0023C050[0x32];
+
+    do {
+        if (dir == 0) {
+            if (D_0023C050[0x28] < 2) {
+                D_0023C050[0x28] = 0x14;
+            } else {
+                D_0023C050[0x28]--;
+            }
+        } else if (dir == 1) {
+            D_0023C050[0x28]++;
+            if (D_0023C050[0x28] > 0x14) {
+                D_0023C050[0x28] = 1;
+            }
+        }
+        if (dir == 2) {
+            if (D_0023C050[0x29] <= 0) {
+                D_0023C050[0x29] = 0;
+                break;
+            }
+            D_0023C050[0x29]--;
+        } else if (dir == 3) {
+            if (D_0023C050[0x29] == 3) {
+                break;
+            }
+            D_0023C050[0x29]++;
+        }
+        sk_get_key_code();
+    } while (old == (s8)D_0023C050[0x32]);
+    func_001B6F00(0);
 }
 
 void func_005A6A90(void) {
@@ -183,7 +219,7 @@ void func_005A73C0(void);
 void func_005BE500(void);
 
 void func_005A6D40(void) {
-    if (sk_zenkaku_ck() != 0 && D_0023C050[0x15C] != 0) {
+    if (sk_zenkaku_ck() != 0 && D_0023C050[BY_GAME(0x15C, 0x160)] != 0) {
         func_001B6F00(1);
         if (D_0023C050[0x33] == 0) {
             func_005A73C0();
@@ -200,7 +236,7 @@ int backspace_all(char *s, int n) {
     }
     *s = 0;
     strcat(s, s + n);
-    SKS8(0x28) = 0;
+    SKS8(BY_GAME(0x28, 0x2C)) = 0;
     return n;
 }
 
@@ -220,9 +256,50 @@ int hk_yn_hardkeyboard_check(void *p);
 
 int kbd_insert(char *d, char *s, int pos, int max);
 
+extern char *D_005E9CB8[];
+typedef struct { u8 unk_0x0[0x15C]; char text[1]; } SkText;
+s32 func_005A6EB0(s32 n, char *s);
+char *strncpy(char *, const char *, int);
+void *memset(void *, int, int);
+
+/* Replaces the last two characters typed with row n of D_005E9CB8 when the last four read as "..Ny" would not: none
+   of the three pairs matches the row, the second starts with N and the third does not start with Y. */
+s32 func_005A71B0(s32 n) {
+    char buf[10];
+    u16 len;
+    s32 pad;
+    s32 count;
+
+    memset(buf, 0, 10);
+    len = *(u16 *)(D_0023C050 + 0x30);
+    pad = 8 - len;
+    if (pad < 0) {
+        pad = 0;
+    }
+    count = 8 - pad;
+    strncpy(buf + pad, (char *)D_0023C050 + (len - count) + 0x15C, count);
+    if (func_005A6EB0(n, buf + 2)) {
+        return 1;
+    }
+    if (func_005A6EB0(n, buf + 4)) {
+        return 1;
+    }
+    if (func_005A6EB0(n, buf + 6)) {
+        return 1;
+    }
+    if (buf[4] != 'N' && buf[4] != 'n') {
+        return 0;
+    }
+    if (buf[6] == 'Y' || buf[6] == 'y') {
+        return 0;
+    }
+    strncpy(((SkText *)(D_0023C050 + (*(u16 *)(D_0023C050 + 0x30) - 4)))->text, D_005E9CB8[n], 2);
+    return 1;
+}
+
 // src: MH1 0x00266A70
 int sk_yn_check(void) {
-    u8 m = SKB(0x1D);
+    u8 m = SKB(BY_GAME(0x1D, 0x21));
 
     if (m >= 8 && m < 0xB) {
         return 1;
@@ -236,7 +313,7 @@ void sk_set_yn_kigou_f(void) {
     u8 e;
 
     if (sk_yn_check() == 1) {
-        e = SKB(0x1E);
+        e = SKB(BY_GAME(0x1E, 0x22));
         switch (e) {
         case 0xB:
         case 3:
@@ -244,7 +321,7 @@ void sk_set_yn_kigou_f(void) {
             break;
         }
     }
-    SKS8(0x36) = v;
+    SKS8(BY_GAME(0x36, 0x3A)) = v;
 }
 
 void sk_yn_kigou_func(u8 *key);

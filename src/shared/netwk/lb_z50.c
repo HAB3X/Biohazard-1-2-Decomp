@@ -2,7 +2,12 @@
 #define bsSys D_0023C090
 #include "mh1/lobby_f.h"
 #include "netwk_browser.h"
+#include "netwk_ver.h"
 extern u8 *bsSys;
+
+#ifdef VERSION_F2
+extern u8 f2_D_0024B328;      /* File 2 only: cleared when a browser request answers, set while idle */
+#endif
 
 /* The four poster-page steps have the same body: each advances the browser's step counter (bsSys byte 2). */
 
@@ -48,10 +53,13 @@ void func_00561880(void) {
     NetBsResult *r = (NetBsResult *)func_0056ED60(D_0023C08C->unk4F97C);
 
     if (r != 0) {
+#ifdef VERSION_F2
+        f2_D_0024B328 = 0;
+#endif
         switch (r->unk4) {
         case 0:
             if (r->unk5 == 9) {
-                if (++*((u8 *)D_0023C08C + 0x60DCC) != 3) {
+                if (++*((u8 *)D_0023C08C + 0x60DCC) != BY_GAME(3, 2)) {
                     D_0023C05C = 0;
                     D_0023C090[1] = 0;
                     D_0023C090[2] = 0;
@@ -71,6 +79,9 @@ void func_00561880(void) {
 
 void func_00561950(void) {
     if (func_0056ED60(D_0023C08C->unk4F97C) != 0) {
+#ifdef VERSION_F2
+        f2_D_0024B328 = 0;
+#endif
         D_0023C05C = -1;
         D_0023C090[1] = 3;
     }

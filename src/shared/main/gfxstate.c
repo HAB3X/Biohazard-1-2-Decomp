@@ -521,3 +521,7 @@ s32 func_001966F0(u8 cmd) {
 void func_00196C00(u32 v) {
     D_00282150[0] = v;
 }
+
+s32 func_00196C10(s32 cmd) {
+    return D_00282150[0];
+}

@@ -25,3 +25,47 @@ void SFXA_Finish(void) __asm__("SFXZ_Finish");
 
 void SFXA_Finish(void)  {
 }
+
+void sfxcnv_CnvFrmYUV422(void);
+
+void SFX_CnvFrmYUV422(void) {
+    sfxcnv_CnvFrmYUV422();
+}
+
+void CFT_Ycc420plnToYcc422pix2UserTable(void *src, void *dst, void *tbl);
+void func_00148FC0(void *src, void *dst);
+void CFT_Ycc420plnToY84C44(void *src, void *dst, void *tbl);
+void CFT_Ycc420plnToYcc422pix2(void *src, void *dst);
+
+/* Both modes pick the converter the same way (the original repeats the choice). */
+void sfxcnv_CallYcc420plnToYuv422(void *hn, int *para, void *src, void *dst, void *tbl) {
+    if (para[0x74 / 4] == 1) {
+        if (tbl != 0) {
+            CFT_Ycc420plnToYcc422pix2UserTable(src, dst, tbl);
+        } else {
+            func_00148FC0(src, dst);
+        }
+    } else {
+        if (tbl != 0) {
+            CFT_Ycc420plnToYcc422pix2UserTable(src, dst, tbl);
+        } else {
+            func_00148FC0(src, dst);
+        }
+    }
+}
+
+void sfxcnv_CallYcc420plnToArgb8888(void *hn, int *para, void *src, void *dst, void *tbl) {
+    if (para[0x74 / 4] == 1) {
+        if (tbl != 0) {
+            CFT_Ycc420plnToY84C44(src, dst, tbl);
+        } else {
+            CFT_Ycc420plnToYcc422pix2(src, dst);
+        }
+    } else {
+        if (tbl != 0) {
+            CFT_Ycc420plnToY84C44(src, dst, tbl);
+        } else {
+            CFT_Ycc420plnToYcc422pix2(src, dst);
+        }
+    }
+}

@@ -3,4 +3,3 @@
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 R_lockid_new  # import: doesn't link
 func_006EFA58  # its File 2 file may only keep one function that uses read-only data
-time_mi_import  # bytes: links, but differs

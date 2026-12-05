@@ -7,6 +7,29 @@
 #include "game.h"
 #include "object.h"
 
+typedef struct {
+    s32 target;
+    u8 pad[0x14];
+} AdxStreamTarget;
+extern AdxStreamTarget D_0029B068[];
+s32 ADXT_GetNumFiles(void *adxt);
+void ADXT_SetSeamlessLp(void *adxt, s32 n);
+void ADXT_StartSeamless(void *adxt);
+
+void func_00821400(s32 player, s32 a, s32 b);
+s32 func_00821C30(s32 player);
+s32 func_008214A0(s32 player);
+s32 func_00821C80(s32 player);
+s32 func_008214F0(s32 player);
+s32 func_001AF500(void);
+s32 func_001AD260(s32 n, s32 vol);
+
+s32 func_001B6980(s32 id);
+s32 func_001AA5C0(const char *name);
+s32 ADXT_EntryAfs(void *adxt, s32 pt, s32 fid);
+
+extern u8 D_48C001[], D_48C002[], D_48C003[], D_48C004[], D_48C005[]; /* (SUBMAIN.BIN) */
+
 extern s8 D_00306390[0x10];        /* options as saved */
 extern s8 D_00231B30[0x10];        /* default saved options */
 
@@ -107,7 +130,7 @@ extern s32 D_0048BFB4[]; /* the music on each stream */
 s32 func_001ACCC0(s32 n, s32 fid, s32 ptid);
 s32 ADXT_GetOutPan(ADXT adxt, s32 a);
 s32 ADXT_GetErrCode(ADXT adxt);
-void func_001AD1E0(s32 n);
+s32 func_001AD1E0(s32 n);
 s32 func_001B87F0(s32 n, s32 bgm, s32 c);
 extern s32 *D_00217084[]; /* D_00217080[1] */
 s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan);
@@ -508,6 +531,22 @@ void func_001ADC30(s32 n) {
     }
 }
 
+/* Queues the AFS file name on ADXT slot (partition 3) unless sound is off (func_001B6980(14)). */
+void func_001ADC80(s32 slot, const char *name) {
+    void **h;
+    s32 fid;
+
+    if (func_001B6980(0xE) == 0) {
+        h = &D_0029B0B8[slot];
+        if (*h != NULL) {
+            fid = func_001AA5C0(name);
+            if (fid >= 0) {
+                ADXT_EntryAfs(*h, 3, fid);
+            }
+        }
+    }
+}
+
 /* Fades stream n's volume to limit (at most its set volume) over the given frames. */
 /* likely: audioFadeTransition (low; reof2 describes it so: starts a stream's volume fade) */
 void func_001AD680(s32 n, s32 limit, s32 frames) {
@@ -557,6 +596,19 @@ s32 func_001AF540(DrawObjFull *o) {
         }
     } else if (D_0048BF60.unk1D == o->kind) {
         return 1;
+    }
+    return 0;
+}
+
+/* Whether o (type 0) is a character other than the first while offline. */
+s32 func_001AF5C0(DrawObjFull *o) {
+    if (o->type != 0) {
+        return 0;
+    }
+    if (is_idle() == 1) {
+        if (o->kind != 0) {
+            return 1;
+        }
     }
     return 0;
 }
@@ -741,6 +793,17 @@ void func_001AEE30(void) {
     case 2:
     case 3:
         break;
+    }
+}
+
+/* Unpauses the three ADXT streams that are open. */
+void func_001AD510(void) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (D_0029B0B8[i] != NULL) {
+            ADXT_Pause(D_0029B0B8[i], 0);
+        }
     }
 }
 
@@ -932,6 +995,14 @@ s32 func_001B88D0(DrawObjFull *o, s32 unused, s32 id) {
     return 0;
 }
 
+void func_001B89B0(void) {
+    D_48C001[0] = 0;
+    D_48C002[0] = 0;
+    D_48C003[0] = 0;
+    D_48C004[0] = 0;
+    D_48C005[0] = 0;
+}
+
 /* Starts the stream for an event on the BGM stream (paused until it is ready). */
 void func_001ADDF0(void) {
     s32 fid;
@@ -1098,5 +1169,95 @@ void func_001B8230(PlacedSound *s) {
             }
         }
         break;
+    }
+}
+
+/* A second view of D_0029B060's volumes, read through their own symbol. */
+typedef struct {
+    s32 vol;
+    u8 pad[0x14];
+} AdxStreamVol;
+
+extern AdxStreamVol D_0029B064[];
+
+/* Stops stream n: its volume re-set, marked inactive and paused. */
+s32 func_001AD1E0(s32 n) {
+    func_001AD260(n, D_0029B064[n].vol);
+    D_0029B060[n].active = 0;
+    ADXT_Pause(D_0029B0B8[n], 0);
+    return 0;
+}
+
+void func_001AF2C0(s32 player) {
+    switch (func_001AF500()) {
+    case 0:
+        func_00821B10(player, 0, 0);
+        break;
+    case 1:
+        func_00821400(player, 0, 0);
+        break;
+    case 2:
+    case 3:
+        break;
+    }
+}
+
+s32 func_001AF340(s32 player) {
+    switch (func_001AF500()) {
+    case 0:
+        return func_00821C30(player);
+    case 1:
+        return func_008214A0(player);
+    case 2:
+    case 3:
+    default:
+        return 1;
+    }
+}
+
+s32 func_001AF3C0(s32 player) {
+    switch (func_001AF500()) {
+    case 0:
+        return func_00821C80(player);
+    case 1:
+        return func_008214F0(player);
+    case 2:
+    case 3:
+    default:
+        return 1;
+    }
+}
+
+/* Copies the settings the save keeps into D_00306390. */
+void func_001AE010(void) {
+    u8 a = D_00306590.sound;
+    u8 b = D_00306590.bgmVol;
+    u8 c = D_00306590.seVol;
+    u8 d = D_00306590.unk2C;
+    u8 e = D_00306590.vibration;
+    s8 f = D_00306590.adjustX;
+
+    D_00306390[0] = a;
+    D_00306390[1] = b;
+    D_00306390[2] = c;
+    D_00306390[3] = d;
+    D_00306390[4] = e;
+    D_00306390[6] = f;
+    D_00306390[7] = D_00306590.adjustY;
+    D_00306390[5] = D_00306590.brightness;
+}
+
+/* Restarts stream n's playlist from its files, seamless, at its target volume. */
+void func_001ADD00(s32 n) {
+    void **h;
+
+    if (func_001B6980(0xE) == 0) {
+        h = &D_0029B0B8[n];
+        if (*h != NULL) {
+            ADXT_GetNumFiles(*h);
+            ADXT_SetSeamlessLp(*h, 0);
+            ADXT_StartSeamless(*h);
+            func_001AD260(n, D_0029B068[n].target);
+        }
     }
 }

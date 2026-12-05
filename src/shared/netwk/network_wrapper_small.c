@@ -65,16 +65,16 @@ s32 func_0058D4F0(s32 unused) {
 }
 
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
-void func_0058D530(void) {
-    func_0058D4B0(0);
+s32 func_0058D530(void) {
+    return func_0058D4B0(0);
 }
 
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
-void input_bit200_check_act_v2(void) {
-    func_0058D4F0(0);
+s32 input_bit200_check_act_v2(void) {
+    return func_0058D4F0(0);
 }
 
-s32 cursor_index_step(u16 pad, s32 cur, s32 max) {
+static s32 cursor_index_step(u16 pad, s32 cur, s32 max) {
     if ((pad & 1) && cur != 0) {
         return cur - 1;
     }
@@ -82,6 +82,24 @@ s32 cursor_index_step(u16 pad, s32 cur, s32 max) {
         return cur + 1;
     }
     return cur;
+}
+
+extern u8 D_0068C619[];
+/* Moves the two-entry cursor D_0068C619 with up and down: 0 when it moved (sound 0); else, if func_0058D530 takes
+   the cancel button, 1 or -1 for the first or second entry; else -1 for the confirm button, 0 for nothing. */
+s32 menu_cursor_navigate(void) {
+    u16 pad = input_edge_flags_read();
+    s32 old = D_0068C619[0];
+
+    D_0068C619[0] = cursor_index_step(pad, old, 1);
+    if (old != D_0068C619[0]) {
+        func_0058D430();
+        return 0;
+    }
+    if (func_0058D530()) {
+        return D_0068C619[0] ? -1 : 1;
+    }
+    return -(input_bit200_check_act_v2() != 0);
 }
 
 void func_0058D630(void) {
@@ -623,7 +641,6 @@ void func_00599E80(void) {
 void func_001BA7A0(s32);
 extern s16 D_0068C5F6[];
 void func_00599EB0(void);
-void func_001BA870(void);
 /* Shuts the netcnf library down with a pause either side; 1 once done. */
 s32 func_00598970(void) {
     s32 result = 0;
@@ -805,3 +822,8 @@ s32 func_005985B0(void) {
     }
     return result;
 }
+
+s32 net_ready_flag_get(void);
+extern u8 D_0068C5F3[];
+extern u8 D_0068C618[];
+int sprintf(char *, const char *, ...);

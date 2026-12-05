@@ -254,3 +254,20 @@ int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, Sf
 int viBufAddDMA(SfdIpuStream *stream);
 
 int viBufRestartDMA(SfdIpuStream *stream);
+
+void sfmpvp_ConsumePsc(SfdPly *player) {
+    int *psc = (int *)(*(char **)((char *)player + 0x1B30) + 0x9D8);
+
+    psc[3]--;
+}
+
+void viBufFlush(void *buf);
+
+void SFMPVP_Flush(char *player, int a) {
+    char *w = *(char **)(player + 0x1B30);
+
+    viBufFlush(w + 0xA48);
+    w += 0x9D8;
+    *(int *)(w + 0x1C) = 1;
+    *(int *)(w + 0x20) = a;
+}

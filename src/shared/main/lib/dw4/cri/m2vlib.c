@@ -142,3 +142,29 @@ int M2VLIB_CheckHn(M2vObj *hn)  {
     }
     return hn->stat == 2 ? 0 : -1;
 }
+
+void m2vlib_InitPicAtr(M2vPicAtr *picatr) {
+    int *atr = (int *)picatr;
+
+    atr[0] = 0;
+    atr[1] = 0;
+    atr[2] = 0;
+    atr[3] = 0;
+    atr[4] = 0;
+    atr[5] = 0;
+    atr[6] = 0;
+    atr[7] = 0;
+    atr[8] = 0;
+    atr[9] = 0;
+    atr[10] = 0;
+    atr[11] = 0;
+    atr[12] = 0;
+    atr[13] = 0;
+    atr[14] = 3;
+    atr[15] = 1;
+    atr[16] = 1;
+    atr[17] = 0;
+    atr[18] = 0;
+    atr[19] = 0;
+    atr[20] = 1;
+}

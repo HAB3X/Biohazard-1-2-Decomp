@@ -471,3 +471,9 @@ int ADX_DecodeSte4(unsigned char *ibuf, int nblk, short *obufl, short *dlyl, sho
     }
     return ADX_DecodeSte4AsMono(ibuf, nblk, obufl, dlyl, obufr, dlyr, k0, k1, seed, mul, add);
 }
+
+extern int adx_decode_output_mono_flag;
+
+void ADX_SetDecodeSteAsMonoSw(int sw) {
+    adx_decode_output_mono_flag = sw;
+}

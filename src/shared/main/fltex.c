@@ -481,3 +481,25 @@ s32 func_0019CD60(s32 n, s32 *handles) {
 void flFCVSetBaseAddress(void *p) {
     D_0023BA10 = p;
 }
+
+/* flReleasePaletteHandle without the wait for the DMA queue (MH1 calls its texture twin ..._NOWAITDMA). */
+s32 func_0019CCB0(u32 pal) {
+    FlTexture *t = &gPalRecs[pal - 1];
+
+    if (pal == 0) {
+        return 0;
+    }
+    if (pal > 0x100) {
+        return 0;
+    }
+    if (t->used == 0) {
+        return 0;
+    }
+    flPS2DeleteVramList(t);
+    if (t->mem != 0) {
+        flPS2ReleaseSystemMemory(t->mem);
+    }
+    Mem_Fill(t, 0, sizeof(FlTexture));
+    gPalCount--;
+    return 1;
+}

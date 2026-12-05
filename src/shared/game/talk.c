@@ -1,29 +1,138 @@
+/* The characters' ad-libs (the R2 "talk" commands): who wants to talk this frame, and the
+   speech that follows. */
+
 #include "common.h"
 #include "game.h"
 #include "object.h"
+#include "ctrl.h"
+#include "options.h"
+#include "gamedecl.h"
 
-/* The characters' ad-libs (the R2 "talk" commands): who wants to talk this frame, and the
-   speech that follows. */
+/* Whether our player p asks for an ad-lib this frame (L2 or a right-stick direction), and
+   which (the second set while R1 is held; online, not the 0x82 one). */
+
+/* The character's talk entries (func_00685190: id, then kind); D_007194C0 seen from here. */
+typedef struct {
+    s16 id;             /* 0x0: (negative: none) */
+    s8 kind;            /* 0x2 */
+    s8 unk3;            /* 0x3: 0 once only, 1 once to each player */
+    u8 unk4[4];         /* 0x4: (talk) four conditions of 8 bytes from here (TalkCond_Check) */
+    s16 unk8;           /* 0x8 */
+    s16 unkA;           /* 0xA */
+    u16 replies[4];     /* 0xC: (as a reply set) the entries that answer it */
+    u8 unk14[0x24 - 0x14];
+    s8 ops[3];          /* 0x24: how each condition joins the ones before (0 and, 1 or, -1 not at all) */
+    u8 unk27;
+    s8 res[4];          /* 0x28: the conditions' results */
+    s32 unk2C;          /* 0x2C: (unk3 1) the players it was said to */
+} TalkEntry;
+
+typedef struct {
+    u8 unk0[0xA8];
+    u16 unkA8;          /* 0xA8: (the speech playing on channel 0) its unk60 */
+    u16 unkAA;          /* 0xAA: (channel 1) */
+    u8 unkAC[0xB4 - 0xAC];
+    DrawObjFull *unkB4; /* 0xB4: the last to talk to us */
+    DrawObjFull *unkB8; /* 0xB8 */
+    u8 unkBC[0xC4 - 0xBC];
+    s32 unkC4[8];       /* 0xC4: per kind */
+    s32 unkE4[0x20];    /* 0xE4 */
+    u8 unk164[4];
+    u32 said[0x10];     /* 0x168: a bit per talk entry: said this frame */
+    s32 since[0x200];   /* 0x1A8: per talk entry, frames it has been said for */
+} TalkWork;
+
+/* The speeches being said (16 of 0x98 bytes, D_00718B40), and per channel which are heard
+   (D_00718AC0: [0] the one playing). */
+typedef struct {
+    s16 active;         /* 0x00 */
+    s16 unk2;           /* 0x02 */
+    s16 unk4;           /* 0x04 */
+    s16 unk6;           /* 0x06 */
+    s16 timer;          /* 0x08 */
+    s8 fade;            /* 0x0A: steps left of the fade in/out */
+    s8 wait;            /* 0x0B: frames to the next letter */
+    u8 alpha;           /* 0x0C */
+    s8 unkD;            /* 0x0D: our own player's */
+    s16 shown;          /* 0x0E: bytes of the line shown */
+    s16 len;            /* 0x10: bytes of the line */
+    u8 unk12[2];
+    u8 *text;           /* 0x14 */
+    u8 buf[0x40];       /* 0x18: what's drawn (name, then the line) */
+    s16 unk58;          /* 0x58 */
+    s16 x;              /* 0x5A */
+    DrawObjFull *who;   /* 0x5C */
+    u16 unk60;          /* 0x60: the talk entry */
+    s16 chars;          /* 0x62: letters of the line */
+    u8 unk64;
+    s8 unk65;           /* 0x65: letters garbled */
+    s8 at;              /* 0x66: the letter being shown */
+    u8 unk67;           /* 0x67: shown whole, not garbled */
+    s8 line;            /* 0x68 */
+    s8 lines;           /* 0x69 */
+    char name[8];       /* 0x6A */
+    s8 garbled[0x20];   /* 0x72 */
+    u8 unk92;           /* 0x92: the speaker's colour */
+    u8 unk93[0x98 - 0x93];
+} Speech;
+
+typedef struct {
+    s16 a;
+    s16 b;
+} Pair16;
 
 extern DrawObjFull D_00476DD0[];
 extern u32 D_0023BE14;          /* players */
 extern Npc *D_0023BE04;
 extern s16 D_006EF7B0[];
-s32 is_idle(void);
+extern Ctrl D_003063E0;
+extern u8 D_0023AFA8[8];
+extern u8 D_0023AFB0[8];
+extern DrawObjFull *D_00719578[];   /* the player talking */
+extern DrawObjFull *D_00719574[];   /* the NPC talking */
+extern TalkWork D_007194C0;
+extern s32 *D_00719EB8[5];      /* per speech slot: its entries' offsets */
+extern s32 *D_00719ECC[5];      /* the same, the other set */
+extern u8 D_00719EF4[];         /* per character: its speech slot */
+extern s16 D_0071956A[];        /* (1-based) a talk entry asked for */
+extern s8 D_0048BF88[];
+extern s16 D_0023BF7A;
+extern s16 D_0023BF78;
+extern Speech *D_00718AC0[2][0x10];
+extern Speech D_00718B40[0x10];
+extern char D_0070BF08[];
+extern char D_0070BF10[];
+extern f32 D_00239CF0;          /* 0.3 */
+extern u8 *D_0023AFB8;          /* the letter shown for a garbled one (two bytes) */
+extern Pair16 D_00717B20[0x3E8];
+
 s32 func_006859A0(DrawObjFull *p);
 void func_00686CF0(void);
 void func_00685D80(DrawObjFull *p);
 void func_00686090(DrawObjFull *p);
 void func_006871E0(void);
 void func_00685CF0(void);
+TalkEntry *func_00685190(s32 who, s32 i, s32 alt);
+s8 TalkCond_Check(u8 *cond, DrawObjFull *p);
+void func_00686DF0(s32 a);
 
-/* Whether our player p asks for an ad-lib this frame (L2 or a right-stick direction), and
-   which (the second set while R1 is held; online, not the 0x82 one). */
-#include "ctrl.h"
-extern Ctrl D_003063E0;
-extern u8 D_0023AFA8[8];
-extern u8 D_0023AFB0[8];
-s32 func_006AC490(void);
+/* Each frame, character p's talking: its timers, and when it asks to talk (func_006859A0),
+   picks what to say: a reply, a call, or one of its entries. */
+s16 func_00346C50(const f32 *from, const f32 *to);
+
+f32 func_00634380(DrawObjFull *p, f32 *pos);
+s32 func_00687130(DrawObjFull *p);
+void func_00686F10(void);
+s32 func_006862A0(DrawObjFull *p);
+void func_00686F30(void);
+s32 func_00685590(DrawObjFull *p);
+void func_0064C620(DrawObjFull *o, u8 kind);
+void func_00687AD0(Speech *s, s32 ch);
+void func_00687420(Speech *s, s32 ch);
+s32 sprintf(char *dst, const char *fmt, ...);
+s32 func_001B88D0(DrawObjFull *who, s32 a, s32 b);
+void func_001B38B0(u8 *buf);
+void func_001B37E0(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha);
 
 s32 func_006859A0(DrawObjFull *p) {
     s32 r;
@@ -56,8 +165,7 @@ s32 func_006859A0(DrawObjFull *p) {
     return r;
 }
 
-void func_00685AA0(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 102 instructions differ (original: 146), File 2: 154 instructions differ (original: 203) */
 void func_00685AA0(void) {
     DrawObjFull *p;
     Npc *n;
@@ -110,9 +218,6 @@ void func_00685AA0(void) {
 }
 #endif
 
-extern DrawObjFull *D_00719578[];   /* the player talking */
-extern DrawObjFull *D_00719574[];   /* the NPC talking */
-
 /* The one talking (which: 1 the player, 2 the NPC) as model, when its 0xDC7 >= 0 is a. */
 void *func_00686150(s32 a, s32 model, s32 which) {
     DrawObjFull *o;
@@ -132,50 +237,12 @@ void *func_00686150(s32 a, s32 model, s32 which) {
     return NULL;
 }
 
-/* The character's talk entries (func_00685190: id, then kind); D_007194C0 seen from here. */
-typedef struct {
-    s16 id;             /* 0x0: (negative: none) */
-    s8 kind;            /* 0x2 */
-    s8 unk3;            /* 0x3: 0 once only, 1 once to each player */
-    u8 unk4[4];         /* 0x4: (talk) four conditions of 8 bytes from here (func_005C6480) */
-    s16 unk8;           /* 0x8 */
-    s16 unkA;           /* 0xA */
-    u16 replies[4];     /* 0xC: (as a reply set) the entries that answer it */
-    u8 unk14[0x24 - 0x14];
-    s8 ops[3];          /* 0x24: how each condition joins the ones before (0 and, 1 or, -1 not at all) */
-    u8 unk27;
-    s8 res[4];          /* 0x28: the conditions' results */
-    s32 unk2C;          /* 0x2C: (unk3 1) the players it was said to */
-} TalkEntry;
-
-typedef struct {
-    u8 unk0[0xA8];
-    u16 unkA8;          /* 0xA8: (the speech playing on channel 0) its unk60 */
-    u16 unkAA;          /* 0xAA: (channel 1) */
-    u8 unkAC[0xB4 - 0xAC];
-    DrawObjFull *unkB4; /* 0xB4: the last to talk to us */
-    DrawObjFull *unkB8; /* 0xB8 */
-    u8 unkBC[0xC4 - 0xBC];
-    s32 unkC4[8];       /* 0xC4: per kind */
-    s32 unkE4[0x20];    /* 0xE4 */
-    u8 unk164[4];
-    u32 said[0x10];     /* 0x168: a bit per talk entry: said this frame */
-    s32 since[0x200];   /* 0x1A8: per talk entry, frames it has been said for */
-} TalkWork;
-
-extern TalkWork D_007194C0;
-#include "options.h"
-extern s32 *D_00719EB8[5];      /* per speech slot: its entries' offsets */
-extern s32 *D_00719ECC[5];      /* the same, the other set */
-extern u8 D_00719EF4[];         /* per character: its speech slot */
-
-/* Talk entry i of character who (8: the room's own, slot 4), from the room's speech data. */
-TalkEntry *func_00685190(s32 who, s32 i, s32 alt);
 /* Read through a call so the value is added last. */
 static inline s32 S32Val(s32 v) {
     return v;
 }
 
+/* Talk entry i of character who (8: the room's own, slot 4), from the room's speech data. */
 TalkEntry *func_00685190(s32 who, s32 i, s32 alt) {
     s32 *tbl;
     TalkEntry *r;
@@ -210,7 +277,6 @@ TalkEntry *func_00685190(s32 who, s32 i, s32 alt) {
     }
     return r;
 }
-s8 func_005C6480(u8 *cond, DrawObjFull *p);
 
 /* Whether talk entry e may be said by p: its conditions (anded or ored as e->ops say), not
    blocked by its entry for p's character, and (unk3 2) not said to this player before; the
@@ -222,7 +288,7 @@ void func_00686F80(DrawObjFull *p, TalkEntry *e) {
     s32 op;
 
     for (i = 0; i < 4; i++) {
-        e->res[i] = func_005C6480(e->unk4 + i * 8, p);
+        e->res[i] = TalkCond_Check(e->unk4 + i * 8, p);
     }
     ok = e->res[0];
     for (i = 0; i < 3; i++) {
@@ -230,7 +296,6 @@ void func_00686F80(DrawObjFull *p, TalkEntry *e) {
         if (op == 0) {
             ok &= e->res[i + 1];
         } else if ((s8)op > 0) {
-
             ok |= e->res[i + 1];
         }
     }
@@ -256,7 +321,6 @@ void func_00686F80(DrawObjFull *p, TalkEntry *e) {
         D_007194C0.unkC4[e->kind] = e->id + 1;
     }
 }
-void func_00686DF0(s32 a);
 
 /* Runs our character's kind-3 talk entries. */
 void func_00686CF0(void) {
@@ -274,12 +338,6 @@ void func_00686CF0(void) {
         }
     }
 }
-
-/* Each frame, character p's talking: its timers, and when it asks to talk (func_006859A0),
-   picks what to say: a reply, a call, or one of its entries. */
-s16 func_00346C50(const f32 *from, const f32 *to);
-f32 flAbs(f32 x);
-f32 func_00634380(DrawObjFull *p, f32 *pos);
 
 /* Who p talks to: the nearest shown character or NPC in front of it (within a quarter turn
    each way) in its game, unless the last one (unkDC5) is still within 300. */
@@ -360,10 +418,7 @@ void func_00686530(DrawObjFull *p) {
     }
 }
 
-extern s16 D_0071956A[];        /* (1-based) a talk entry asked for */
-
 /* For our own player: unkA of the talk entry asked for (D_0071956A), else 0x63. */
-s32 func_00687130(DrawObjFull *p);
 s32 func_00687130(DrawObjFull *p) {
     TalkEntry *e;
     u8 me;
@@ -389,7 +444,6 @@ s32 func_00687130(DrawObjFull *p) {
 }
 
 /* Replies (kind 6): the first p's character may give now; 1 if it is to talk. */
-s32 func_00686BB0(DrawObjFull *p);
 s32 func_00686BB0(DrawObjFull *p) {
     TalkEntry *e;
     s32 i;
@@ -428,14 +482,9 @@ s32 func_00686BB0(DrawObjFull *p) {
     return r;
 }
 
-void func_00686F10(void);
-s32 func_006862A0(DrawObjFull *p);
-
-void func_00686F30(void);
-
 /* Says the first talk picked (D_007194C0.unkC4, by kind; kind 3 not for NPCs) that is due and
    whose listener can hear; once-only talks are used up. 1 if one was said. */
-#ifdef NON_MATCHING   /* keeps &unkC4[k] in a3 across func_00685190 (a leaf, once that matches) */
+#ifdef NON_MATCHING /* keeps &unkC4[k] in a3 across func_00685190 (a leaf, once that matches) */
 s32 func_006862A0(DrawObjFull *p) {
     s32 k;
     s32 r;
@@ -508,7 +557,6 @@ s32 func_006862A0(DrawObjFull *p) {
 
 /* p answers o when o's last talk was to p (or to everyone): with one of the kind-4 entries
    o's talk lists as its replies. */
-s32 func_00686910(DrawObjFull *p, DrawObjFull *o);
 s32 func_00686910(DrawObjFull *p, DrawObjFull *o) {
     s32 r;
     u8 match;
@@ -621,7 +669,6 @@ s32 func_00686840(DrawObjFull *p) {
     }
     return 0;
 }
-s32 func_006862A0(DrawObjFull *p);
 
 void func_00685D80(DrawObjFull *p) {
     s32 i;
@@ -722,9 +769,6 @@ void func_00685D80(DrawObjFull *p) {
 void func_00686290(DrawObjFull *p, s32 n) {
 }
 
-s32 func_00685590(DrawObjFull *p);
-void func_0064C620(DrawObjFull *o, u8 kind);
-
 /* Each frame after the talk is picked: says it (func_00685590) when one was chosen; our player
    then waits a second (half online) before the next. */
 void func_00686090(DrawObjFull *p) {
@@ -749,48 +793,6 @@ void func_00686090(DrawObjFull *p) {
     }
 }
 
-/* The speeches being said (16 of 0x98 bytes, D_00718B40), and per channel which are heard
-   (D_00718AC0: [0] the one playing). */
-typedef struct {
-    s16 active;         /* 0x00 */
-    s16 unk2;           /* 0x02 */
-    s16 unk4;           /* 0x04 */
-    s16 unk6;           /* 0x06 */
-    s16 timer;          /* 0x08 */
-    s8 fade;            /* 0x0A: steps left of the fade in/out */
-    s8 wait;            /* 0x0B: frames to the next letter */
-    u8 alpha;           /* 0x0C */
-    s8 unkD;            /* 0x0D: our own player's */
-    s16 shown;          /* 0x0E: bytes of the line shown */
-    s16 len;            /* 0x10: bytes of the line */
-    u8 unk12[2];
-    u8 *text;           /* 0x14 */
-    u8 buf[0x40];       /* 0x18: what's drawn (name, then the line) */
-    s16 unk58;          /* 0x58 */
-    s16 x;              /* 0x5A */
-    DrawObjFull *who;   /* 0x5C */
-    u16 unk60;          /* 0x60: the talk entry */
-    s16 chars;          /* 0x62: letters of the line */
-    u8 unk64;
-    s8 unk65;           /* 0x65: letters garbled */
-    s8 at;              /* 0x66: the letter being shown */
-    u8 unk67;           /* 0x67: shown whole, not garbled */
-    s8 line;            /* 0x68 */
-    s8 lines;           /* 0x69 */
-    char name[8];       /* 0x6A */
-    s8 garbled[0x20];   /* 0x72 */
-    u8 unk92;           /* 0x92: the speaker's colour */
-    u8 unk93[0x98 - 0x93];
-} Speech;
-
-extern s8 D_0048BF88[];
-extern s16 D_0023BF7A;
-extern s16 D_0023BF78;
-extern Speech *D_00718AC0[2][0x10];
-extern Speech D_00718B40[0x10];
-void func_00687AD0(Speech *s, s32 ch);
-void func_00687420(Speech *s, s32 ch);
-
 /* A free speech (marked in use, reset), or NULL. */
 Speech *func_006854F0(void) {
     s32 i;
@@ -807,17 +809,11 @@ Speech *func_006854F0(void) {
     }
     return NULL;
 }
-void func_00687E60(s32 id, s32 a);
-s32 sprintf(char *dst, const char *fmt, ...);
-f32 func_00634380(DrawObjFull *o, f32 *pos);
-f32 flAbs(f32 x);
-extern char D_0070BF08[];
-extern char D_0070BF10[];
 
 /* Starts p's chosen talk entry (0xDB4) as a speech: near enough our player (800, a room apart
    only within 200 in height), its text from the room's speech data (players' or NPCs' part),
    its colour and name; 1 unless the text starts with D_0070BF08's mark. */
-#ifdef NON_MATCHING   /* first draft: the speech data's address arithmetic, registers */
+#ifdef NON_MATCHING /* first draft: the speech data's address arithmetic, registers */
 s32 func_00685590(DrawObjFull *p) {
     TalkEntry *e;
     Speech *s;
@@ -920,8 +916,6 @@ s32 func_00685590(DrawObjFull *p) {
 }
 #endif
 
-extern f32 D_00239CF0;          /* 0.3 */
-extern u8 *D_0023AFB8;          /* the letter shown for a garbled one (two bytes) */
 /* The start of line n of text. */
 u8 *func_006873A0(u8 *text, s32 n) {
     s32 i = 0;
@@ -956,7 +950,7 @@ s32 func_006873E0(u8 *line) {
 }
 
 /* 0 for the first byte of a two-byte (Shift-JIS) letter, else 1. */
-s32 func_00687A80(u8 c) {
+s32 check_code(u8 c) {
     if (c >= 0x80 && c < 0xA0) {
         return 0;
     }
@@ -966,15 +960,10 @@ s32 func_00687A80(u8 c) {
     return 1;
 }
 
-u16 func_001ADEF0(s32 n);
-s32 func_001B88D0(DrawObjFull *who, s32 a, s32 b);
-void func_001B38B0(u8 *buf);
-void func_001B37E0(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha);
-
 /* Plays speech s on channel ch (0 ours, 1 the other's): fades in each line of its text, shows it
    letter by letter (some letters garbled when the speaker's unkDB8 is set), holds it, fades it out,
    and goes on to the next line. */
-#ifdef NON_MATCHING   /* registers and scheduling differ throughout (405 vs 409) */
+#ifdef NON_MATCHING /* registers and scheduling differ throughout (405 vs 409) */
 void func_00687420(Speech *s, s32 ch) {
     DrawObjFull *who = s->who;
     u8 *p;
@@ -1022,7 +1011,7 @@ void func_00687420(Speech *s, s32 ch) {
         s->chars = 0;
         for (i = 0; i < s->len; s->chars++) {
             /* (the original tests the first byte every time) */
-            if (func_00687A80(*p) == 0) {
+            if (check_code(*p) == 0) {
                 i += 2;
             } else {
                 i += 1;
@@ -1113,7 +1102,7 @@ void func_00687420(Speech *s, s32 ch) {
         } else {
             for (i = 0; i < s->shown; j++) {
                 u8 *q = s->text + i;
-                if (func_00687A80(*q) == 0) {
+                if (check_code(*q) == 0) {
                     if (s->garbled[j] != 0) {
                         memcpy(s->buf + 4 + i, D_0023AFB8, 2);
                     } else {
@@ -1128,7 +1117,7 @@ void func_00687420(Speech *s, s32 ch) {
         }
         if (s->shown < s->len) {
             p += s->shown;
-            if (func_00687A80(*p) == 0) {
+            if (check_code(*p) == 0) {
                 if (s->garbled[s->at] != 0) {
                     memcpy(s->buf + 4 + s->shown, D_0023AFB8, 2);
                 } else {
@@ -1161,7 +1150,9 @@ void func_00687420(Speech *s, s32 ch) {
 /* Queues speech s on channel ch, kept in order of timer (largest first); 16 at most. */
 /* Built at optimization level 4. */
 #pragma push
+
 #pragma optimization_level 4
+
 void func_00687AD0(Speech *s, s32 ch) {
     s16 *n;
     s32 i;
@@ -1191,6 +1182,7 @@ void func_00687AD0(Speech *s, s32 ch) {
         }
     }
 }
+
 #pragma pop
 
 void func_006871E0(void) {
@@ -1271,13 +1263,6 @@ s32 func_006861F0(s32 by, s32 id) {
     }
     return 0;
 }
-
-typedef struct {
-    s16 a;
-    s16 b;
-} Pair16;
-
-extern Pair16 D_00717B20[0x3E8];
 
 /* Puts id in D_00717B20 unless it is there already: into the first free (negative) entry.
    Returns its entry (NULL when the table is full). */

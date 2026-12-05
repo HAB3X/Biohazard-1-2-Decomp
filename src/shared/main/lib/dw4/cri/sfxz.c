@@ -239,3 +239,31 @@ CftZFmt sfxcnv_CnvZbitToCft(int zbit)  {
     }
     return r;
 }
+
+void sfxzmv_MakeCnvZ16Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
+    sfxzmv_MakeOrgZTbl(zhn, lo, hi, tbl + 0x80);
+    sfxzmv_MakeZ16TblFromOrgZ32(zhn, tbl + 0x80, (void *)tbl);
+}
+
+void sfxzmv_MakeCnvZ32Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
+    sfxzmv_MakeOrgZTbl(zhn, lo, hi, tbl + 0x100);
+    sfxzmv_MakeZ32TblFromOrgZ32(zhn, tbl + 0x100, tbl);
+}
+
+void SFXZ_MakeCnvZ16Tbl(SfxZHn *zhn, int b, short *out) {
+    int lo;
+    int hi;
+
+    *out = 0;
+    SFXZ_GetZfrmRange(zhn, b, &lo, &hi);
+    sfxzmv_MakeCnvZ16Tbl(zhn, lo, hi, (unsigned int *)out);
+}
+
+void SFXZ_MakeCnvZ32Tbl(SfxZHn *zhn, int b, int *out) {
+    int lo;
+    int hi;
+
+    *out = 0;
+    SFXZ_GetZfrmRange(zhn, b, &lo, &hi);
+    sfxzmv_MakeCnvZ32Tbl(zhn, lo, hi, (unsigned int *)out);
+}

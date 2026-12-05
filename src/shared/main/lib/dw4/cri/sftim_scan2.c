@@ -255,3 +255,13 @@ int SFTIM_GetSpeed(void *sfd)  {
     SfdPly *hn = sfd;
     return hn->tim.speed;
 }
+
+void SFTIM_InitTcode(SfdTimeCode *tc) {
+    tc->rate = 0;
+    tc->drop = 0;
+    tc->hour = 0;
+    tc->minute = 0;
+    tc->second = 0;
+    tc->frame = 0;
+    tc->add = 0;
+}

@@ -6,6 +6,16 @@
 #include "task.h"
 #include "tim2.h"
 
+/* Two columns of one table of {first texture, count} pairs, each read through its own symbol. */
+typedef struct {
+    s32 v;
+    s32 pad;
+} TexRange;
+extern TexRange D_00218DA0[], D_00218DA4[];
+extern s8 D_003065A7[];
+extern u16 D_003065AA[];
+void func_001D1010(u32 arg, s32 id);
+
 void Loading_Request(void);
 void flSetRenderState(s32 cmd, u32 arg);
 void func_001B1360(void);
@@ -19,6 +29,10 @@ s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumb
 typedef struct TexSlot TexSlot;
 
 extern u8 D_003065D0[];     /* (Options) */
+extern void *D_0030664C[];
+extern void *D_00306654[];
+extern char D_002381C0[];
+extern char D_002381F0[];
 extern u8 D_003065D1[];
 extern u8 D_003065D2[];
 extern u8 D_003065D3[];
@@ -483,6 +497,25 @@ void func_001D0300(s32 first, s32 n) {
     }
 }
 
+/* Releases the cached texture slot (1..255) holding handle. */
+void rescache2_release_by_handle(s32 handle) {
+    TexSlot *t = D_00321590;
+    s32 i;
+
+    for (i = 1, t++; i < 0x100; i++, t++) {
+        if (t->tex == handle) {
+            resource_release_low_high_handles(t->tex);
+            memset(t, 0, 0x10);
+            break;
+        }
+    }
+}
+
+/* Releases the textures of entry n of the table at D_00218DA0. */
+void func_001D03A0(s32 n) {
+    func_001D0300(D_00218DA0[n].v, D_00218DA4[n].v);
+}
+
 /* The logos' textures. */
 void func_001D53D0(void) {
     func_001D0300(1, 3);
@@ -514,7 +547,11 @@ void func_001D5400(s32 *tex) {
 }
 
 void func_001D54D0(void) {
+#ifdef VERSION_F2
+    func_001D0300(1, 0xF);
+#else
     func_001D0300(1, 6);
+#endif
     flCompact();
 }
 
@@ -554,6 +591,17 @@ void func_001D5500(s32 *offsets, s32 *tex, s32 n) {
 s32 func_001D3500(u32 addr) {
     D_00306650[0] = addr;
     return gfx_decode_image_dispatch(D_00238190, (void *)addr, 1, 0);
+}
+
+/* Loads the two boot files into buf and keeps the address. */
+void func_001D3520(void *buf) {
+    D_00306654[0] = buf;
+    gfx_decode_image_dispatch(D_002381C0, buf, 1, 0);
+}
+
+void func_001D3540(void *buf) {
+    D_0030664C[0] = buf;
+    gfx_decode_image_dispatch(D_002381F0, buf, 1, 0);
 }
 
 /* A movie texture (w x h, from SUBMAIN's func_0034A380) as texture id. */
@@ -928,8 +976,20 @@ void func_001D5640(void) {
     }
 }
 
+void func_001D5670(void) {
+    if (D_003065A7[0] == 0) {
+        func_001D1010(D_003065AA[0], 0x2400);
+    }
+}
+
 void func_001D56A0(void) {
     func_001D1010(0, 0x2500);
+}
+
+void func_001D56B0(u8 n) {
+    if (D_003065A7[0] == 0) {
+        func_001D1010(n, n * 8 + 0x3000);
+    }
 }
 
 /* Registers the TIM2 picture at tim as texture id (-1: the current base), or adds a reference

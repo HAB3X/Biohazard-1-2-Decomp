@@ -1,9 +1,12 @@
+/* The map: the rooms seen (per room, its parts {count, count parts of 8 bytes}). */
+
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
-
-/* The map: the rooms seen (per room, its parts {count, count parts of 8 bytes}). */
+#include "ctrl.h"
+#include "message.h"
+#include "gamedecl.h"
 
 typedef struct {
     s32 loaded;         /* 0x00 */
@@ -12,107 +15,6 @@ typedef struct {
     u8 unkC[0x18 - 0xC];
     u8 *seen;           /* 0x18: per room */
 } MapData;
-
-extern MapData D_00720990;
-void func_006AB4B0(void);
-void func_006A7BE0(s32 room, s32 *parts);
-
-/* Marks room (and the map parts it shows) seen. */
-void func_006AB300(s32 room);
-#ifdef NON_MATCHING   /* first draft */
-void func_006AB300(s32 room) {
-    s32 parts[16];
-    MapData *m;
-    s32 *r;
-    u8 *e;
-    s32 n;
-    s32 i;
-    s32 k;
-
-    func_006AB4B0();
-    n = 0;
-    m = &D_00720990;
-    if (D_00720990.loaded == 0) {
-        return;
-    }
-    m->seen[room] = 1;
-    for (i = 15; i >= 0; i--) {
-        parts[i] = -1;
-    }
-    func_006A7BE0(room, parts);
-    for (i = 0; i < 16; i++) {
-        if (parts[i] != -1) {
-            n++;
-        }
-    }
-    for (i = 0; i < 16; i++) {
-        if (parts[i] == -1) {
-            continue;
-        }
-        r = m->rooms;
-        for (k = 0; k < parts[i]; k++) {
-            r = (s32 *)((u8 *)(r + 1) + r[0] * 8);
-        }
-        if ((u8 *)r >= m->end) {
-            continue;
-        }
-        e = (u8 *)(r + 1);
-        if (e != NULL && *(s16 *)e != -1) {
-            for (k = 0; k < r[0]; k++, e += 8) {
-                e[6] = 1;
-            }
-        }
-    }
-}
-#endif
-
-/* The item messages (itmsg, and the English patch's itmsg...e files), the room's, and the
-   special items'. */
-
-extern char D_0070D9B0[];   /* "data\\rom\\scene\\item_msg\\" */
-extern char D_0070DAB8[];   /* "%sitmsg.dat" */
-extern char D_0070DAC8[];   /* "%sitmsge.dat" */
-extern char D_0070DAE0[];   /* "%sitmsg%03d.dat" */
-extern char D_0070DAF0[];   /* "%sitmsg%03de.dat" */
-extern char D_0070DB08[];   /* "itmsg%03d.dat" */
-extern char D_0070DB18[];   /* "itmsg%03de.dat" */
-extern char D_0070DB30[];   /* "data\\rom\\scene\\item_msg\\spitem.dat" */
-extern char D_0070DB58[];   /* "%sspitem.dat" */
-extern void *D_0023BFB8;
-extern s32 D_0023BFB4;
-extern u8 *D_0023BFC0;      /* the common messages */
-extern u8 *D_0023BFC4;      /* the room's */
-extern u8 *D_0023BFD0;      /* the special items' */
-s32 sprintf(char *dst, const char *fmt, ...);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-s32 func_001A96E0(const char *name, void *buf);
-s32 func_006A5BA0(s32 which, s32 a);
-
-extern char D_0070DA38[];   /* "%smap%03d.dat" */
-extern char D_0070DA48[];   /* "map%03d.dat" */
-s32 file_size_query(const char *name);
-
-/* Loads the room's map file into buf: its size, or 0 if it is missing or over 0x78000 bytes. */
-s32 func_006A6620(void *buf) {
-    char name[0x100];
-    s32 size;
-
-    if (D_00306590.unk17 == 0) {
-        sprintf(name, D_0070DA38, D_0070D9B0, D_00306590.unk1A);
-        size = file_size_query(name);
-        if (size <= 0 || size > 0x78000) {
-            return 0;
-        }
-        gfx_decode_image_dispatch(name, buf, 1, size);
-    } else {
-        sprintf(name, D_0070DA48, D_00306590.unk1A);
-        size = func_001A96E0(name, buf);
-        if (size <= 0 || size > 0x78000) {
-            return 0;
-        }
-    }
-    return size;
-}
 
 /* The map screen's state (D_0023BFB8). */
 typedef struct {
@@ -140,11 +42,10 @@ typedef struct {
     u8 level[16];       /* 0x58: per floor record, its level (0xFF: not shown) */
 } MapView;
 
-extern DrawObjFull D_00476DD0[8];
 /* A floor record of the map file (0x5C bytes). */
 typedef struct {
     u8 unk0[0x40];
-    u8 level;           /* 0x40: its level (func_00540A10 says whether it is shown) */
+    u8 level;           /* 0x40: its level (Map_IsLevelShown says whether it is shown) */
     u8 group;           /* 0x41: floors of a group are stacked by height */
     s16 nparts;         /* 0x42 */
     s32 parts;          /* 0x44: in the map file, 6 bytes each (byte 0: its room record) */
@@ -194,14 +95,6 @@ typedef struct {
     u8 unk8C[0xD4 - 0x8C];
 } MapState;
 
-extern MapState D_00720AA0;
-void func_003478F0(void);
-void *memset(void *p, s32 c, u32 n);
-s32 func_00540A10(s32 level);
-
-extern char D_0070D970[];   /* "data\\rom\\scene\\item_msg\\cp_back.img" */
-extern char D_0070D998[];   /* "%sfile%03d.dat" */
-extern char D_0070D9D0[];   /* "%sfile%03de.dat" */
 /* The files screen's background (0x594 bytes; its start is laid out as MapState's). */
 typedef struct {
     u8 unk0[0x14];
@@ -238,17 +131,222 @@ typedef struct {
     s32 tbp;
 } FileBgPart;
 
+typedef struct {
+    u8 unk0[4];
+    u8 open;            /* 0x04: 0 closed, 1 the menu, 2 ..., 4, 5 */
+    u8 unk5[0x32C0 - 5];
+    u16 pad;            /* 0x32C0: buttons pressed */
+    u16 held;           /* 0x32C2: (swapped as the button setting says) */
+    u16 repeat;         /* 0x32C4 */
+    s16 rx;             /* 0x32C6 */
+    s16 lx;             /* 0x32C8 */
+    s16 ry;             /* 0x32CA */
+    s16 ly;             /* 0x32CC */
+    s16 rmag;           /* 0x32CE */
+    s16 lmag;           /* 0x32D0 */
+    u8 unk32D2[0x33C0 - 0x32D2];
+    s8 unk33C0;         /* 0x33C0 */
+} MapScreen;
+
+/* The map screen's controls this frame: the menu pad's, with the two buttons the button setting
+   (D_00306590.unk2C) swaps swapped. */
+
+/* The message's demo stream: its name from the text and speaker, then demo\<name>.adx. */
+
+/* Per room, its demo streams by key. */
+typedef struct {
+    char *key;
+    char *name;
+} DemoName;
+
+typedef struct {
+    s32 room;           /* negative ends it */
+    DemoName *names;    /* NULL key ends it */
+} DemoRoom;
+
+typedef struct {
+    u16 id;
+    u8 unk2[10];
+} Entry358F00;
+
+extern MapData D_00720990;
+extern char D_0070D9B0[];   /* "data\\rom\\scene\\item_msg\\" */
+extern char D_0070DAB8[];   /* "%sitmsg.dat" */
+extern char D_0070DAC8[];   /* "%sitmsge.dat" */
+extern char D_0070DAE0[];   /* "%sitmsg%03d.dat" */
+extern char D_0070DAF0[];   /* "%sitmsg%03de.dat" */
+extern char D_0070DB08[];   /* "itmsg%03d.dat" */
+extern char D_0070DB18[];   /* "itmsg%03de.dat" */
+extern char D_0070DB30[];   /* "data\\rom\\scene\\item_msg\\spitem.dat" */
+extern char D_0070DB58[];   /* "%sspitem.dat" */
+extern void *D_0023BFB8;
+extern s32 D_0023BFB4;
+extern u8 *D_0023BFC0;      /* the common messages */
+extern u8 *D_0023BFD0;      /* the special items' */
+extern char D_0070DA38[];   /* "%smap%03d.dat" */
+extern char D_0070DA48[];   /* "map%03d.dat" */
+extern DrawObjFull D_00476DD0[8];
+extern MapState D_00720AA0;
+extern char D_0070D970[];   /* "data\\rom\\scene\\item_msg\\cp_back.img" */
+extern char D_0070D998[];   /* "%sfile%03d.dat" */
+extern char D_0070D9D0[];   /* "%sfile%03de.dat" */
 extern FileBg *D_0023BFD4;      /* the files screen's background */
-extern u32 D_006FF680[];         /* palettes 0-2 (16 words each), then for 3-12 a colour and the one for the other 15 */
-extern u8 D_006FF790[32];       /* palettes 13-15: alphas */
+extern u32 D_006FF680[]; /* palettes 0-2 (16 words each), then for 3-12 a colour and the one for the other 15 */
+extern u8 D_006FF790[32]; /* palettes 13-15: alphas */
 extern FileBgPart D_006FF7C0[]; /* ended by w 0 */
-extern f32 D_00239D30;          /* 2 pi */
 extern void *D_006FF8A4[];
+extern u32 D_006FF640[16]; /* the map's palette */
+extern MapScreen D_00720BE0;
+extern s8 D_00723F94[];
+extern u8 D_00720B98[];
+extern u8 D_00720B81[];
+extern u8 D_00723F9E;
+extern f32 D_006FFCB0[12];
+extern DrawObjFull D_00476DD0[];
+extern Ctrl D_003063E0;
+extern s32 D_006FFC90[][2]; /* per button setting: the two buttons swapped */
+extern s32 D_006FFC94[][2];
+extern s32 D_0048C020[];
+extern s32 D_0023BFC8;
+extern s32 D_0023BFCC;
+extern u8 D_007209B0[0xE8]; /* the text window's state (func_006ABD70 shows a text) */
+extern char D_0070D868[]; /* "%02d_%02d_%d" */
+extern char D_0070D878[]; /* "%s%s.adx" */
+extern char D_0070D888[]; /* "demo\\" */
+extern DemoRoom D_006FE340[];
+extern Entry358F00 D_00358F00[]; /* ends with id 999 */
+extern char D_007204E0[];
+extern char D_0070DDD0[]; /* a format with one %s */
+extern char D_0070DDE8[];
+extern u8 D_00723F9F[];
+extern u8 *D_00720B84[];
+extern s16 D_006FFC30[][5];
+extern u8 D_007205E0[];
+
+void func_006AB4B0(void);
+void func_006A7BE0(s32 room, s32 *parts);
+void func_006AB300(s32 room);
+s32 sprintf(char *dst, const char *fmt, ...);
+s32 func_006A5BA0(s32 which, s32 a);
+void *memset(void *p, s32 c, u32 n);
 f32 func_00191B60(f32 x);
-f32 func_00191B70(f32 x);
-u16 func_001ADEF0(s32 n);
 u8 *func_006A9550(MapState *st, u8 *p);
 u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
+void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size);
+s32 func_006A5A30(void);
+void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m);
+s32 func_006A8860(u8 room, s16 y);
+s32 func_001AF500(void);
+u32 strlen(const char *s);
+
+/* The map screen. */
+void func_001AECB0(void (*fn)(void));
+
+void func_006B7020(void);
+void func_0064E360(void *p, s32 a, u8 b);
+void func_006B9910(void);
+void func_001B6EB0(void);
+void func_006B9610(void);
+
+/* Each frame: the virus gauge opens the map at 95% and at the marks of D_006FFCB0 (when nothing
+   holds the virus back), and closes it again below 95% once its time is up. */
+f32 Player_GetVirusPercent(void);
+
+void func_006AA8A0(void);
+s32 func_001AF510(void);
+void func_006AC8D0(u8 mode);
+void Char_TidyItems(DrawObjFull *p);
+void func_006AC3C0(void);
+void func_006AF010(void);
+void func_006B3600(void);
+void func_006B32D0(void);
+void func_006B38E0(void);
+void func_006B9D20(void);
+void func_006BA610(void);
+s32 strcmp(const char *a, const char *b);
+char *func_006A4E40(char *key);
+void func_006A71D0(s32 a, s32 b, s32 c, s32 d, s32 e);
+void func_006B42E0(s32 a, s32 b, s32 c, s32 d, s32 e);
+void func_006B4400(s32 unused, s32 b, s32 c, u8 *e);
+s32 func_005409B0(u32 n);
+int flSetRenderState(int state, u32 value);
+void func_001A0170(s32 a, s32 b);
+void func_006A8A90(u8 *w);
+void Loading_Request(void);
+void func_006ADE30(s32 a, u8 *out);
+
+/* Marks room (and the map parts it shows) seen. */
+#ifdef NON_MATCHING /* first draft; 66 instructions differ (original: 89) */
+void func_006AB300(s32 room) {
+    s32 parts[16];
+    MapData *m;
+    s32 *r;
+    u8 *e;
+    s32 n;
+    s32 i;
+    s32 k;
+
+    func_006AB4B0();
+    n = 0;
+    m = &D_00720990;
+    if (D_00720990.loaded == 0) {
+        return;
+    }
+    m->seen[room] = 1;
+    for (i = 15; i >= 0; i--) {
+        parts[i] = -1;
+    }
+    func_006A7BE0(room, parts);
+    for (i = 0; i < 16; i++) {
+        if (parts[i] != -1) {
+            n++;
+        }
+    }
+    for (i = 0; i < 16; i++) {
+        if (parts[i] == -1) {
+            continue;
+        }
+        r = m->rooms;
+        for (k = 0; k < parts[i]; k++) {
+            r = (s32 *)((u8 *)(r + 1) + r[0] * 8);
+        }
+        if ((u8 *)r >= m->end) {
+            continue;
+        }
+        e = (u8 *)(r + 1);
+        if (e != NULL && *(s16 *)e != -1) {
+            for (k = 0; k < r[0]; k++, e += 8) {
+                e[6] = 1;
+            }
+        }
+    }
+}
+#endif
+
+/* The item messages (itmsg, and the English patch's itmsg...e files), the room's, and the
+   special items'. */
+
+/* Loads the room's map file into buf: its size, or 0 if it is missing or over 0x78000 bytes. */
+s32 Map_LoadFile(void *buf) {
+    char name[0x100];
+    s32 size;
+
+    if (D_00306590.unk17 == 0) {
+        sprintf(name, D_0070DA38, D_0070D9B0, D_00306590.unk1A);
+        size = file_size_query(name);
+        if (size <= 0 || size > 0x78000) {
+            return 0;
+        }
+        gfx_decode_image_dispatch(name, buf, 1, size);
+    } else {
+        sprintf(name, D_0070DA48, D_00306590.unk1A);
+        size = func_001A96E0(name, buf);
+        if (size <= 0 || size > 0x78000) {
+            return 0;
+        }
+    }
+    return size;
+}
 
 void func_006AA0E0(void) {
     D_006FF8A4[0] = (u8 *)D_0023BFD4 + 0x50;
@@ -256,8 +354,7 @@ void func_006AA0E0(void) {
 
 /* Sets the files screen's background up from its image file: 16 palettes after the image, two
    upload packets after them, and 32 sparks at random. */
-void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size);
-#ifdef NON_MATCHING   /* register allocation; logic follows the asm */
+#ifdef NON_MATCHING /* register allocation; logic follows the asm */
 void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
     FileBg *bg = D_0023BFD4;
     u32 *c;
@@ -316,8 +413,7 @@ void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
             if (bw == 0) {
                 bw = 1;
             }
-            q = (u8 *)func_001B56E0((u32 *)q, (u32)(bg->src + e->ofs), bg->tbp + e->tbp, bw, 0x14, 0, 0,
-                                    e->w, e->h);
+            q = (u8 *)func_001B56E0((u32 *)q, (u32)(bg->src + e->ofs), bg->tbp + e->tbp, bw, 0x14, 0, 0, e->w, e->h);
         }
         bg->pktEnd[i] = q;
     }
@@ -351,8 +447,7 @@ void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
 
 /* Loads the files screen's background (once, into VRAM) and the room's file texts after it,
    past the map in the map buffer: where they are, or 0. */
-s32 func_006A5A30(void);
-#ifdef NON_MATCHING   /* memset's argument is reloaded from the global in the original */
+#ifdef NON_MATCHING /* memset's argument is reloaded from the global in the original */
 s32 func_006A5A30(void) {
     char name[0x100];
     u8 *buf;
@@ -387,9 +482,6 @@ s32 func_006A5A30(void) {
 }
 #endif
 
-extern u32 D_006FF640[16];      /* the map's palette */
-u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
-
 /* Packets uploading the map's palettes. */
 u8 *func_006A9550(MapState *st, u8 *p) {
     u32 i;
@@ -401,16 +493,14 @@ u8 *func_006A9550(MapState *st, u8 *p) {
 }
 
 /* And its texture. */
-u8 *func_006A95D0(MapState *st, u8 *p);
 u8 *func_006A95D0(MapState *st, u8 *p) {
-    return (u8 *)func_001B56E0((u32 *)p, *(u32 *)&st->unk18, st->tbp, st->width >> 6, 0x14, 0, 0,
-                               st->width, st->height);
+    return (u8 *)func_001B56E0((u32 *)p, *(u32 *)&st->unk18, st->tbp, st->width >> 6, 0x14, 0, 0, st->width,
+                               st->height);
 }
 
 /* Sets the map module up from the opened map: its tables, its palettes (the second colour
    lit in the two other copies) and its two draw packets after them in p. */
-void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m);
-#ifdef NON_MATCHING   /* register allocation */
+#ifdef NON_MATCHING /* register allocation */
 void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m) {
     MapState *st = &D_00720AA0;
     u8 *c;
@@ -522,8 +612,7 @@ void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m) {
 
 /* The floor of room at height y: the first whose parts include the room, among those of its
    group y is below the next one of; -1 if none. */
-s32 func_006A8860(u8 room, s16 y);
-#ifdef NON_MATCHING   /* the next floor is recomputed from its index in the original */
+#ifdef NON_MATCHING /* the next floor is recomputed from its index in the original */
 s32 func_006A8860(u8 room, s16 y) {
     u8 *buf = D_00306590.mapBuf;
     MapState *st = &D_00720AA0;
@@ -573,8 +662,6 @@ f32 func_006A89C0(s32 n) {
     return f->scale;
 }
 
-s32 func_001AF500(void);
-
 /* The map parts (byte 1 of each) of the floor room is on that belong to this scenario's
    variant of it, for the rooms with such parts. */
 void func_006A7BE0(s32 room, s32 *parts) {
@@ -590,8 +677,8 @@ void func_006A7BE0(s32 room, s32 *parts) {
     if (D_00720AA0.unk18 == NULL) {
         return;
     }
-    if (D_00306590.unk1A == 1 || D_00306590.unk1A == 0x1C || D_00306590.unk1A == 2 ||
-        D_00306590.unk1A == 0x29 || D_00306590.unk1A == 0 || D_00306590.unk1A == 0x23) {
+    if (D_00306590.unk1A == 1 || D_00306590.unk1A == 0x1C || D_00306590.unk1A == 2 || D_00306590.unk1A == 0x29 ||
+        D_00306590.unk1A == 0 || D_00306590.unk1A == 0x23) {
         if (func_001AF500() == 1) {
             p = &D_00476DD0[D_0048BF60.unk1D];
         } else {
@@ -616,7 +703,6 @@ void func_006A7BE0(s32 room, s32 *parts) {
 
 /* Opens the map: loads its file (once per room), reads its header, and sets up the floors
    with the one we are on shown. */
-s32 func_006A6710(MapView *m);
 s32 func_006A6710(MapView *m) {
     u8 cnt[16];
     u8 *buf;
@@ -634,7 +720,7 @@ s32 func_006A6710(MapView *m) {
     buf = D_00306590.mapBuf;
     memset(&D_00720AA0, 0, 0xD4);
     if (D_0048BF60.unkAD == 0) {
-        if (func_006A6620(buf) == 0) {
+        if (Map_LoadFile(buf) == 0) {
             return 0;
         }
         D_0048BF60.unkAD = 1;
@@ -653,7 +739,7 @@ s32 func_006A6710(MapView *m) {
     r = D_00720AA0.floors;
     m->nused = 0;
     for (i = 0; i < m->nfloors; r++, i++) {
-        if (func_00540A10(r->level) == 1) {
+        if (Map_IsLevelShown(r->level) == 1) {
             m->level[i] = r->level;
         } else {
             m->level[i] = 0xFF;
@@ -699,15 +785,14 @@ s32 func_006A6710(MapView *m) {
 /* Reloads the map, when there is one. */
 void func_006AB4B0(void) {
     if (D_0023BFB8 != NULL) {
-        func_006A6620(D_00306590.mapBuf);
+        Map_LoadFile(D_00306590.mapBuf);
         func_006A6710(D_0023BFB8);
     }
 }
 
-u32 strlen(const char *s);
-
 /* Copies src to dst with every byte inverted (at most its length), then a 0. */
-void func_006AB960(s8 *src, s8 *dst);
+/* likely: Str_CopyInverted (high; copies a string with every byte inverted;
+   not applied: src/shared/netwk/pl78.c mentions it) */
 void func_006AB960(s8 *src, s8 *dst) {
     s32 n = strlen((char *)src);
     s32 i;
@@ -722,8 +807,7 @@ void func_006AB960(s8 *src, s8 *dst) {
 }
 
 /* Loads the item messages (which -1: as the state says). */
-void func_006AB4E0(s32 which);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 342 instructions differ (original: 286), File 2: 267 instructions differ (original: 25) */
 void func_006AB4E0(s32 which) {
     char name[0x100];
     u8 *buf;
@@ -733,25 +817,25 @@ void func_006AB4E0(s32 which) {
         return;
     }
     if (which == -1) {
-        if (FIELD(&D_0048BF60, u8, 0xAC) == 0 && FIELD(&D_0048BF60, u8, 0xAD) == 0) {
+        if (D_0048BF60.unkAC == 0 && D_0048BF60.unkAD == 0) {
             which = 0;
-        } else if (FIELD(&D_0048BF60, u8, 0xAC) != 0) {
+        } else if (D_0048BF60.unkAC != 0) {
             which = 0;
         } else {
             which = 1;
         }
-        FIELD(&D_0048BF60, u8, 0xAC) = 0;
-        FIELD(&D_0048BF60, u8, 0xAD) = 0;
+        D_0048BF60.unkAC = 0;
+        D_0048BF60.unkAD = 0;
         FIELD(&D_0048BF60, s8, 0xAE) = 0;
     }
     switch (which) {
     case 1:
-        FIELD(&D_0048BF60, u8, 0xAC) = 0;
+        D_0048BF60.unkAC = 0;
         break;
     case 0:
     case 2:
     case 3:
-        FIELD(&D_0048BF60, u8, 0xAD) = 0;
+        D_0048BF60.unkAD = 0;
         break;
     }
     if (which == 1) {
@@ -761,7 +845,7 @@ void func_006AB4E0(s32 which) {
         FIELD(D_0023BFB8, s16, 0x2C) = 0;
         FIELD(D_0023BFB8, s16, 0x2E) = 0;
         if (D_0023BFB4 == 0) {
-            FIELD(&D_0048BF60, u8, 0xAD) = 0;
+            D_0048BF60.unkAD = 0;
             return;
         }
         D_0023BFC0 = NULL;
@@ -799,10 +883,10 @@ void func_006AB4E0(s32 which) {
         if (gfx_decode_image_dispatch(D_0070DB30, buf, 1, 0) != 0) {
             D_0023BFD0 = buf;
         }
-        FIELD(&D_0048BF60, u8, 0xAD) = 1;
+        D_0048BF60.unkAD = 1;
         return;
     }
-    if (FIELD(&D_0048BF60, u8, 0xAC) != 0) {
+    if (D_0048BF60.unkAC != 0) {
         D_0023BFB4 = func_006A5BA0(which, -1);
         return;
     }
@@ -846,45 +930,15 @@ void func_006AB4E0(s32 which) {
 }
 #endif
 
-/* The map screen. */
-void func_001AECB0(void (*fn)(void));
-void func_006B7020(void);
-
 void func_006AC8A0(void) {
     func_001AECB0(func_006B7020);
     D_0048BF60.unkB0 = 0;
     D_0048BF60.unkB1 = 0;
 }
 
-typedef struct {
-    u8 unk0[4];
-    u8 open;            /* 0x04: 0 closed, 1 the menu, 2 ..., 4, 5 */
-    u8 unk5[0x32C0 - 5];
-    u16 pad;            /* 0x32C0: buttons pressed */
-    u16 held;           /* 0x32C2: (swapped as the button setting says) */
-    u16 repeat;         /* 0x32C4 */
-    s16 rx;             /* 0x32C6 */
-    s16 lx;             /* 0x32C8 */
-    s16 ry;             /* 0x32CA */
-    s16 ly;             /* 0x32CC */
-    s16 rmag;           /* 0x32CE */
-    s16 lmag;           /* 0x32D0 */
-    u8 unk32D2[0x33C0 - 0x32D2];
-    s8 unk33C0;         /* 0x33C0 */
-} MapScreen;
-
-extern MapScreen D_00720BE0;
-extern s8 D_00723F94[];
-extern u8 *D_0023BFBC;
-void *memset(void *p, s32 c, u32 n);
-void func_0064E360(void *p, s32 a, u8 b);
-void func_006B9910(void);
-void func_001B6EB0(void);
-void func_006B9610(void);
-void func_006A5A10(s32 a);
-
 /* Whether the map screen is up (with 0x63 on; open 2 only when unk1E is set). */
-s32 func_006AC490(void);
+/* likely: Map_IsScreenUp (high; reads the map screen state;
+   not applied: src/shared/main/font.c calls it) */
 s32 func_006AC490(void) {
     u8 open;
 
@@ -902,7 +956,8 @@ s32 func_006AC490(void) {
 }
 
 /* Closes the map screen. */
-void func_006AE930(void);
+/* likely: Map_Close (high; closes the map screen;
+   not applied: src/shared/main/font.c calls it) */
 void func_006AE930(void) {
     MapScreen *m;
     s32 k = D_0048BF60.unk1D;
@@ -931,32 +986,16 @@ void func_006AE930(void) {
     func_006A5A10(0);
     func_006AC8A0();
 }
-extern u8 D_00720B98[];
-extern u8 D_00720B81[];
 
 /* Clears D_00720B98 and sets D_00720B81. */
-void func_006AF4A0(void);
 void func_006AF4A0(void) {
     D_00720B98[0] = 0;
     D_00720B81[0] = 1;
 }
 
-
-
-extern u8 D_00389740[0x10];
-extern u8 D_00723F9E;
-
-/* Each frame: the virus gauge opens the map at 95% and at the marks of D_006FFCB0 (when nothing
-   holds the virus back), and closes it again below 95% once its time is up. */
-f32 func_00636540(void);
-void func_006AC7D0(void);
-void func_006AA8A0(void);
-extern f32 D_006FFCB0[12];
-extern DrawObjFull D_00476DD0[];
-
 void func_006AC8D0(u8 mode) {
     GameState *g = &D_0048BF60;
-    f32 v = func_00636540();
+    f32 v = Player_GetVirusPercent();
     s16 pct = v;
     s32 i;
     u32 t;
@@ -974,8 +1013,7 @@ void func_006AC8D0(u8 mode) {
         }
         for (i = 0; i < 12; i++) {
             if (t == (u32)(10.0f * D_006FFCB0[i])) {
-                if (D_00476DD0[D_0048BF60.unk1D].unkBB6 != 0 ||
-                    D_00476DD0[D_0048BF60.unk1D].unkBB8 != 0 ||
+                if (D_00476DD0[D_0048BF60.unk1D].unkBB6 != 0 || D_00476DD0[D_0048BF60.unk1D].unkBB8 != 0 ||
                     D_00476DD0[D_0048BF60.unk1D].unkBBA != 0) {
                     return;
                 }
@@ -1015,14 +1053,6 @@ close:
     g->unkB1 = 0;
 }
 
-/* The map screen's controls this frame: the menu pad's, with the two buttons the button setting
-   (D_00306590.unk2C) swaps swapped. */
-#include "ctrl.h"
-extern Ctrl D_003063E0;
-extern s32 D_006FFC90[][2];      /* per button setting: the two buttons swapped */
-extern s32 D_006FFC94[][2];
-extern s32 D_0048C020[];
-
 void func_006AC230(void) {
     Ctrl *c;
     MapScreen *m;
@@ -1057,9 +1087,7 @@ void func_006AC230(void) {
     m->ly = c->ly;
     m->lmag = c->lmag;
 }
-s32 func_001AF510(void);
-s32 func_001AF500(void);
-void func_006AC8D0(u8 mode);
+
 /* Whether player p may open the map now (in one of its plain standing or moving actions):
    0 no, 1 yes, 2 yes but hurt (status 0x480). */
 s32 func_005C1060(DrawObjFull *p) {
@@ -1091,26 +1119,15 @@ s32 func_005C1060(DrawObjFull *p) {
     }
     return 0;
 }
-void func_006AE420(s32 mode, u8 player);
-void func_005C15E0(DrawObjFull *p);
-void func_006AC3C0(void);
-void func_006AA8A0(void);
-void func_006AF010(void);
-void func_006B3600(void);
-void func_006B32D0(void);
-void func_006B38E0(void);
-void func_006B9D20(void);
-void func_006BA610(void);
 
 /* Once a frame: the in-game menu (opened with its buttons when it is closed). */
-void func_006AC510(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 190 instructions differ (original: 175), File 2: 243 instructions differ (original: 192) */
 void func_006AC510(void) {
     MapScreen *m = &D_00720BE0;
     DrawObjFull *p;
     u8 r;
 
-    if (FIELD(&D_0048BF60, u8, 0x63) == 0) {
+    if (D_0048BF60.unk63 == 0) {
         return;
     }
     func_006AC230();
@@ -1147,7 +1164,7 @@ void func_006AC510(void) {
             FIELD(&D_0048BF60, s8, 0x38) = 0;
             FIELD(&D_0048BF60, u8, 0x1E) = p->kind + 1;
             memset(D_00389740, 0, sizeof(D_00389740));
-            func_005C15E0(p);
+            Char_TidyItems(p);
             func_006AE420(0, p->kind);
             D_00389740[0] = 0;
         }
@@ -1189,9 +1206,6 @@ void func_006AC510(void) {
 }
 #endif
 
-extern s32 D_0023BFC8;
-extern s32 D_0023BFCC;
-extern u8 D_007209B0[0xE8];     /* the text window's state (func_006ABD70 shows a text) */
 /* (empty) */
 void func_006A5A00(void) {
 }
@@ -1205,30 +1219,6 @@ void func_006ABBA0(void) {
     func_006A5A00();
     D_00306590.unk3E = 0;
 }
-
-/* The message's demo stream: its name from the text and speaker, then demo\<name>.adx. */
-#include "message.h"
-extern char D_0070D868[];   /* "%02d_%02d_%d" */
-extern char D_0070D878[];   /* "%s%s.adx" */
-extern char D_0070D888[];   /* "demo\\" */
-s32 strcmp(const char *a, const char *b);
-
-/* Per room, its demo streams by key. */
-typedef struct {
-    char *key;
-    char *name;
-} DemoName;
-
-typedef struct {
-    s32 room;           /* negative ends it */
-    DemoName *names;    /* NULL key ends it */
-} DemoRoom;
-
-extern DemoRoom D_006FE340[];
-
-char *func_006A4E40(char *key);
-void func_001ADA60(s32 n, s32 byId, s32 file, s32 ptid);
-s32 sprintf(char *dst, const char *fmt, ...);
 
 void func_006A4D10(void) {
     char file[0x80];
@@ -1269,13 +1259,9 @@ char *func_006A4E40(char *key) {
     return NULL;
 }
 
-void func_006A71D0(s32 a, s32 b, s32 c, s32 d, s32 e);
-void func_006B42E0(s32 a, s32 b, s32 c, s32 d, s32 e);
-
 /* For an entry in use whose record (unk94) names something (its byte 1 not 0xFF):
    func_006A71D0, or func_006B42E0 when the entry's unk4D is set, with the record's three bytes. */
-void func_006B4400(s32 unused, s32 b, s32 c, u8 *e);
-#ifdef NON_MATCHING   /* b is kept in t1 where the original uses t2 (3 off) */
+#ifdef NON_MATCHING /* b is kept in t1 where the original uses t2 (3 off) */
 void func_006B4400(s32 unused, s32 b, s32 c, u8 *e) {
     u8 *d;
     s32 x;
@@ -1300,13 +1286,6 @@ void func_006B4400(s32 unused, s32 b, s32 c, u8 *e) {
 }
 #endif
 
-typedef struct {
-    u16 id;
-    u8 unk2[10];
-} Entry358F00;
-
-extern Entry358F00 D_00358F00[];        /* ends with id 999 */
-
 /* The index of id in D_00358F00; -1 when it is not there. */
 s32 func_006AAFC0(s32 id) {
     Entry358F00 *e = D_00358F00;
@@ -1324,10 +1303,6 @@ s32 func_006AAFC0(s32 id) {
     }
 }
 
-extern char D_007204E0[];
-extern char D_0070DDD0[];       /* a format with one %s */
-extern char D_0070DDE8[];
-
 /* The text for D_0023BFBC's unk3040 (formatted from its string at 8, or D_0070DDE8 when there
    is none) in D_007204E0; clears unk3073. */
 char *func_006B59B0(void) {
@@ -1339,8 +1314,6 @@ char *func_006B59B0(void) {
     FIELD(D_0023BFBC, u8, 0x3073) = 0;
     return D_007204E0;
 }
-
-extern u8 D_00723F9F[];
 
 /* In modes 0 to 2 (D_00723F9F): clears the map screen's first four bytes and its unk33B4. */
 void func_006AC370(void) {
@@ -1359,8 +1332,6 @@ void func_006AC370(void) {
     }
 }
 
-extern u8 *D_00720B84[];
-
 /* Whether D_00720B84's record differs from (a, b, c): its bytes 0 and 1 and its word at 2. */
 s32 func_006B1CB0(s32 a, s32 b, s32 c) {
     u8 *p = D_00720B84[0];
@@ -1373,8 +1344,6 @@ s32 func_006B1CB0(s32 a, s32 b, s32 c) {
     }
     return p[1] != b;
 }
-
-extern s16 D_006FFC30[][5];
 
 /* How many of row n's first four entries of D_006FFC30 are in use (not -1). */
 s32 func_006AF450(s32 n) {
@@ -1389,9 +1358,6 @@ s32 func_006AF450(s32 n) {
     }
     return c;
 }
-
-s32 func_001B6980(s32 flag);
-s32 func_005409B0(u32 n);
 
 /* Takes the count from D_0023BFB4's first byte into the map work's unk3078 and counts how many
    of that many flags are set (all of them while flag 0x5B is). */
@@ -1415,11 +1381,6 @@ s32 func_006B6C00(void) {
     return n;
 }
 
-int flSetRenderState(int state, u32 value);
-void func_001A0170(s32 a, s32 b);
-void func_006A8A90(u8 *w);
-void Loading_Request(void);
-
 /* Draws the map work (func_006A8A90) and the loading request with their render states. */
 void func_006B9390(void) {
     flSetRenderState(0x6C, 1);
@@ -1434,9 +1395,6 @@ void func_006B9390(void) {
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
 }
-
-void func_006ADE30(s32 a, u8 *out);
-extern u8 D_007205E0[];
 
 /* func_006ADE30 into D_007205E0; returns that buffer's part at 0x54. */
 u8 *func_006AEF10(s32 a) {

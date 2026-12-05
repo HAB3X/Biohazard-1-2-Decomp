@@ -28,6 +28,7 @@ s32 flSetMotionExSub(FlBone *n, u32 *data, u16 id);
 s32 flGetFcurveValue(void *track, f32 *bind, f32 *cur, f32 frame, void *state);
 s32 flGetMatrixWithoutScale(f32 *m, f32 *v);
 s32 func_00192AF0(f32 frame, FlBone *b, u16 id);
+s32 func_001929E0(FlBone *b, f32 frame);
 
 /* A node's track in a motion: its channels' keys (8 bytes each, byte 1 the channel). */
 typedef struct AnimTrack {
@@ -303,6 +304,11 @@ s32 func_00192AF0(f32 frame, FlBone *b, u16 id) {
         func_00192AF0(frame, b->next, id);
     }
     return 1;
+}
+
+/* The tree's pose at frame (func_001929E0). */
+s32 func_00192BC0(FlBone *b, f32 frame) {
+    return func_001929E0(b, frame);
 }
 
 s32 func_00192BD0(FlBone *root, u16 id, f32 frame) {

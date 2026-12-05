@@ -42,3 +42,12 @@ SfxaHn *sfxalp_SearchFreeHn(void)  {
     }
     return 0;
 }
+
+void sfxalp_InitHn(int *hn) {
+    int *p = hn + 2;
+
+    p[0] = 0;
+    p[1] = 31;
+    p[2] = 100;
+    hn[1] = 1;
+}

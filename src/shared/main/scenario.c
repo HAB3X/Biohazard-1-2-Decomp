@@ -4,6 +4,10 @@
 #include "cri.h"
 #include "object.h"
 
+extern char D_00238D50[];
+s32 func_34B0C0(void);
+void flSndSetRev(s32 core, s32 mode, s32 depth, s32 delay, s32 feedback);
+
 extern char D_00238638[];   /* "s%02d_com" */
 extern char D_002319D0[];   /* "s%02denv.afs" */
 extern char D_002319E0[];   /* "movie%03d.afs" */
@@ -495,4 +499,12 @@ void func_001D7320(void) {
 void load_named_assets_pair(void) {
     func_001D6EF0(D_00238D40, 1);
     func_001D6EF0(D_00238D48, 0xC);
+}
+
+void func_001D7D70(void) {
+    char name[0x80];
+
+    sprintf(name, D_00238D50, func_34B0C0());
+    func_001D6EF0(name, 0xC);
+    flSndSetRev(1, 4, 0x2500, 0, 0);
 }

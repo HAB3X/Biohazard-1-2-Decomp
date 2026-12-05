@@ -5,6 +5,7 @@
    a declaration here. */
 #define pl_infoget_ctr D_0023C058
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 #pragma readonly_strings on
 
 typedef struct { s16 a, b, c; } CPLACE3;
@@ -169,7 +170,7 @@ void cnLBS_Get_ChatMessage(CNET_CHAT *d);
 /* Outbreak's value: 0xDE (source: GV(0xE8, 0xFB)) */
 // src: MH1 0x005AB960
 void __cnet_SendSet_ChatMessage(int arg0, int arg1, int arg2) {
-    SetSendCommand(&send_work, 0xDE);
+    SetSendCommand(&send_work, BY_GAME(0xDE, 0xE3));
     SetSendStringData2(&send_work, arg1, arg2);
     SetSendData8(&send_work, arg0);
     SetSendCommandLen(&send_work);
@@ -227,7 +228,7 @@ void _cnet_RecvFromLbs_MatchEntry(void);
 /* Outbreak's value: 0x9C (source: MH2V(GV(0xA1, 0xBF), 0xDD)) */
 // src: MH1 0x005AC090
 int cnLBS_MatchStart(void) {
-    SetSendCommand(&send_work, 0x9C);
+    SetSendCommand(&send_work, BY_GAME(0x9C, 0xA0));
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return 0;
@@ -336,7 +337,7 @@ void __cnet_Return_MatchInformation(CNET_RES res);
 /* Outbreak's value: 0x9E (source: MH2V(GV(0xA3, 0xC1), 0xDF)) */
 // src: MH1 0x005AC8D0
 int __cnet_SendReq_MatchJoin(void) {
-    int cmd = SetSendCommand(&send_work, 0x9E) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0x9E, 0xA2)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;
@@ -346,7 +347,7 @@ int __cnet_SendReq_MatchJoin(void) {
 /* Outbreak's value: 0xA0 (source: MH2V(GV(0xA5, 0xC3), 0xE1)) */
 // src: MH1 0x005AC920
 void __cnet_SendReq_MatchPlSide(int arg0) {
-    SetSendCommand(&send_work, 0xA0);
+    SetSendCommand(&send_work, BY_GAME(0xA0, 0xA4));
     SetSendData8(&send_work, arg0);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -356,7 +357,7 @@ void __cnet_SendReq_MatchPlSide(int arg0) {
 /* Outbreak's value: 0xA4 (source: MH2V(GV(0xA9, 0xC7), 0xE5)) */
 // src: MH1 0x005AC980
 void __cnet_SendReq_MatchOpponentInfo(int arg0) {
-    SetSendCommand(&send_work, 0xA4);
+    SetSendCommand(&send_work, BY_GAME(0xA4, 0xA8));
     SetSendData8(&send_work, arg0);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

@@ -85,7 +85,7 @@ s32 func_00548020();
 void *func_00548050();
 s32 func_00548290(s32 *);
 s32 func_005499C0(s32 *);
-extern s32 func_0054E290[];
+extern s32 func_0054F0E0[];
 extern s32 func_0054E2C0[];
 s32 func_00551170(s32);
 s32 func_00557670();
@@ -113,7 +113,7 @@ s32 func_1B4710();
 s32 func_703A40();
 void *get_record_table_base(s32);
 s32 memset(s32 *, s32, s32);
-s32 modeB_object_init();
+s32 func_005D0110();
 s32 net_action_if_link_ready(s32);
 extern s32 recv_work[];
 s32 rescache_lookup_current(s32);
@@ -151,7 +151,7 @@ void func_0054CDE0(void);
 void func_0054CE20(void);
 void func_0054CEB0(void);
 void func_0054DA10(void);
-void func_0054E1D0(s8 arg0, s8 arg1, s32 arg2);
+void func_0054F080(s8 arg0, s8 arg1, s32 arg2);
 void func_0054E230(s8 arg0, s8 arg1, s32 arg2);
 s8 func_005523B0(void);
 void func_00555DA0(void);
@@ -304,7 +304,7 @@ void func_005459E0(void *arg0) {
         *(s8 *)((u8 *)arg0 + 0x79D6) = 0;
         *(s8 *)((u8 *)arg0 + 0x79D2) = 0;
     }
-    modeB_object_init();
+    func_005D0110();
 }
 
 s32 func_00546100(void) {
@@ -378,19 +378,6 @@ void func_0054CEB0(void) {
 
 void func_0054DA10(void) {
     func_0055EC90(D_006294A2);
-}
-
-void func_0054E1D0(s8 arg0, s8 arg1, s32 arg2) {
-    void *temp_v0;
-
-    temp_v0 = func_00548050();
-    if (temp_v0 != NULL) {
-        *(s8 *)((u8 *)temp_v0 + 1) = 0;
-        *(s32 **)((u8 *)temp_v0 + 0xC) = func_0054E290;
-        *(s8 *)((u8 *)temp_v0 + 3) = arg0;
-        *(s8 *)((u8 *)temp_v0 + 0x38) = arg1;
-        *(s32 *)((u8 *)temp_v0 + 0x10) = arg2;
-    }
 }
 
 void func_0054E230(s8 arg0, s8 arg1, s32 arg2) {
@@ -507,67 +494,6 @@ void func_0055B3E0(void) {
     _cnet_Return_CallBack(0);
 }
 
-s32 func_0055E2C0(s32 arg0, s32 arg1) {
-    s32 temp_s0;
-
-    temp_s0 = SetSendCommand(send_work, 0x5E) & 0xFFFF;
-    SetSendData16(send_work, arg0);
-    SetSendData8(send_work, arg1);
-    SetSendCommandLen(send_work);
-    Write_Socket(send_work);
-    return temp_s0;
-}
-
-s32 func_0055E350(s32 arg0, s32 arg1) {
-    s32 temp_s0;
-
-    temp_s0 = SetSendCommand(send_work, 0x64) & 0xFFFF;
-    SetSendData16(send_work, arg0);
-    SetSendData8(send_work, arg1);
-    SetSendCommandLen(send_work);
-    Write_Socket(send_work);
-    return temp_s0;
-}
-
-s32 func_0055E3E0(s32 arg0, s32 arg1) {
-    s32 temp_s0;
-
-    temp_s0 = SetSendCommand(send_work, 0x62) & 0xFFFF;
-    SetSendData16(send_work, arg0);
-    SetSendData8(send_work, arg1);
-    SetSendCommandLen(send_work);
-    Write_Socket(send_work);
-    return temp_s0;
-}
-
-s32 LobbyPkt_Level1SetGroupInfo(s32 arg0, s32 arg1) {
-    s32 temp_s0;
-
-    temp_s0 = SetSendCommand(send_work, 0x60) & 0xFFFF;
-    SetSendData16(send_work, arg0);
-    SetSendData8(send_work, arg1);
-    SetSendCommandLen(send_work);
-    Write_Socket(send_work);
-    return temp_s0;
-}
-
-s32 LobbyPkt_TownMsgTo(s32 arg0, s32 arg1, s32 arg2) {
-    s32 temp_s0;
-
-    temp_s0 = SetSendCommand(send_work, 0x66) & 0xFFFF;
-    SetSendData16(send_work, arg0);
-    SetSendData8(send_work, arg1);
-    SetSendData8(send_work, arg2);
-    SetSendCommandLen(send_work);
-    Write_Socket(send_work);
-    return temp_s0;
-}
-
-void func_0055EF70(void) {
-    memset(D_0064F16C, 0, 0x440);
-    func_0055EFB0(D_0067DDA7, D_0064F16C);
-}
-
 void func_0055F490(u16 *arg0, u16 *arg1, u16 *arg2, u8 *arg3) {
     *arg0 = D_0067E498[0];
     *arg1 = D_0067E49A[0];
@@ -673,26 +599,9 @@ void func_005BC6E0(void) {
     Img_InitHeap();
 }
 
-void Yn_Print(s32 arg0, s32 arg1, s32 arg2) {
-    func_001B5F60((s16) (arg0), (s16) (arg1));
-    func_001B6180(arg2);
-}
-
 void func_005C6300(void) {
     sceNetcnfifInit();
     sce_call_rpc(D_006B9780, buf, 0x64);
-}
-
-s32 LobbyPkt_DlData(s32 arg0, s32 arg1, s32 arg2) {
-    s32 temp_s0;
-
-    temp_s0 = SetSendCommand(send_work, 0xD0) & 0xFFFF;
-    SetSendData8(send_work, arg0);
-    SetSendData32(send_work, arg1);
-    SetSendData32(send_work, arg2);
-    SetSendCommandLen(send_work);
-    Write_Socket(send_work);
-    return temp_s0;
 }
 
 void func_005C8EA0(void) {

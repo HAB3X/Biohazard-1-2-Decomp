@@ -5,6 +5,7 @@
  * symbol lists give the asm the same names; a #define below maps a name to the one the asm uses. */
 #include "common.h"
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
 void _cnet_RecvFromLbs_AnswerMiniDataRegist(void) {
@@ -80,7 +81,7 @@ int cnLBS_Read_TimingValue(int arg0) {
 
 // src: MH1 0x005A9F50
 int __cnet_SendReq_TimingValue(void) {
-    int cmd = SetSendCommand(&send_work, 0xD3) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0xD3, 0xD8)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;

@@ -16,7 +16,7 @@ typedef struct Job {
     u8 unk7[0x1C - 7];
     void (*fn)(struct Job *j); /* 0x1C */
     u8 unk20[0x60 - 0x20];
-    s32 args[5];        /* 0x60: the script op's (func_0065F070) */
+    s32 args[5];        /* 0x60: the script op's (Scr_SetupEvent) */
     u8 unk74[0x100 - 0x74];
     u8 player;          /* 0x100 */
     u8 unk101[0x110 - 0x101];

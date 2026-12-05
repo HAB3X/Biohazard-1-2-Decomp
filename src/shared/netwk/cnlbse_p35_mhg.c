@@ -7,6 +7,7 @@
 #define G_PART 35
 
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 #pragma readonly_strings on
 
 typedef struct { s16 a, b, c; } CPLACE3;
@@ -23,13 +24,13 @@ int arg1; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        cmd = SetSendCommand(&send_work, 0x38) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x38, 0x3C)) & 0xFFFF;
         break;
     case 1:
-        cmd = SetSendCommand(&send_work, GV(0x4D, 0x4C)) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, GV(0x4D, BY_GAME(0x4C, 0x50))) & 0xFFFF;
         break;
     case 2:
-        cmd = SetSendCommand(&send_work, GV(0x83, 0x7E)) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, GV(0x83, BY_GAME(0x7E, 0x82))) & 0xFFFF;
         break;
     }
     SetSendData16(&send_work, arg1);
@@ -37,4 +38,3 @@ int arg1; {
     Write_Socket(&send_work);
     return cmd;
 }
-

@@ -115,10 +115,6 @@ s32 func_0058D560(void) {
     return func_0058E0C0();
 }
 
-s32 FAskRom_Close(void) {
-    return 0;
-}
-
 s32 func_0059FD50(void) {
     return -1;
 }

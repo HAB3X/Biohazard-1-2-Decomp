@@ -439,7 +439,7 @@ typedef struct DrawObjFull {
 #endif
     u8 unk1078;         /* 0x1078: func_005C6170's */
     u8 unk1079;         /* 0x1079: unk1078 last frame */
-    u8 unk107A;         /* 0x107A: func_005C6240's */
+    u8 unk107A;         /* 0x107A: Player_GetVirusLevel's */
     u8 unk107B;         /* 0x107B: unk107A last frame */
     u16 unk107C;        /* 0x107C */
     u8 unk107E;         /* 0x107E: (partners) enemies in view */

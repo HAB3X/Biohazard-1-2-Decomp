@@ -35,3 +35,329 @@ hit_sphr_sphr = 0x005E9E80; // type:func
 CpSnd_pause_on = 0x006206C0; // type:func
 // the game overlay's calls into submain: the C names it, so its list must too
 AdxDelete__Fv = 0x00341AB0; // type:func
+// src: BEHAVIOUR script op 0x00 and the unused ops (table D_006E3870): only returns 0
+Scr_Nop = 0x0065AE90; // type:func
+// src: BEHAVIOUR script op 0x01 (table D_006E3870): records the next instruction as the loop start
+Scr_LoopStart = 0x0065AEA0; // type:func
+// src: BEHAVIOUR script op 0x02 (table D_006E3870): sets the pc to the loop start
+Scr_LoopBack = 0x0065AF00; // type:func
+// src: BEHAVIOUR script op 0x03 (table D_006E3870): goes forward args[0] instructions
+Scr_Skip = 0x0065AF40; // type:func
+// src: BEHAVIOUR script op 0x04 (table D_006E3870): sleeps args[0] frames
+Scr_Sleep = 0x0065AFA0; // type:func
+// src: BEHAVIOUR script op 0x05 (table D_006E3870): starts our timer args[0] unless it runs
+Scr_StartTimer = 0x0065AFD0; // type:func
+// src: BEHAVIOUR script op 0x06 (table D_006E3870): stops our timer args[0]
+Scr_StopTimer = 0x0065B050; // type:func
+// src: BEHAVIOUR script op 0x08 (table D_006E3870): if-block on event flag args[0] against args[1]
+Scr_IfEventFlag = 0x0065B0F0; // type:func
+// src: PORT-DOCS script op 0x0B (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: sets or clears an event, player or scene flag by mode
+Scr_FlagOp = 0x0065B200; // type:func
+// src: PORT-DOCS script op 0x0C (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: sets or clears a bit of D_0048ADD0 or D_0048ACD0
+Scr_SetFlag = 0x0065B2C0; // type:func
+// src: BEHAVIOUR script op 0x40 (table D_006E3870): sets a bit of a D_0048AFB0 flag word
+Scr_FlagWordSet = 0x0065C220; // type:func
+// src: BEHAVIOUR script op 0x41 (table D_006E3870): clears a bit of a D_0048AFB0 flag word
+Scr_FlagWordClear = 0x0065C250; // type:func
+// src: BEHAVIOUR script op 0x42 (table D_006E3870): sets a flag word bit and tells the others
+Scr_FlagWordSetTold = 0x0065C280; // type:func
+// src: BEHAVIOUR script op 0x43 (table D_006E3870): clears a flag word bit and tells the others
+Scr_FlagWordClearTold = 0x0065C2B0; // type:func
+// src: PORT-DOCS script op 0x45 (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: writes the two 8-entry tables
+Scr_SetOption = 0x0065C300; // type:func
+// src: PORT-DOCS script op 0x55 (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: arms the examine zones (kind 5) with a message; measured in the game
+Scr_SetExamine = 0x0065CA10; // type:func
+// src: PORT-DOCS script op 0x56 (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: calls func_00593FA0 on the examine zones with the id
+Scr_ResetExamine = 0x0065CAC0; // type:func
+// src: PORT-DOCS script op 0x5F (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: stores field 22 of the door zones; measured in the game
+Scr_SetDoorLock = 0x0065CF50; // type:func
+// src: PORT-DOCS script op 0xB1 (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: sets bit 7 of the room part flag byte
+Scr_HideRoomPart = 0x0065E6B0; // type:func
+// src: PORT-DOCS script op 0xB5 (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: stores byte 113 of the actor zones with the id
+Scr_SetActorState = 0x0065E880; // type:func
+// src: PORT-DOCS script op 0xD0 (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: starts a job running the room function with five words
+Scr_StartEvent = 0x0065EF50; // type:func
+// src: PORT-DOCS script op 0xD1 (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: the same shape as op 0xD0 with another table
+Scr_SetupEvent = 0x0065F070; // type:func
+// src: BEHAVIOUR script op 0xE4 (table D_006E3870): skips to the matching endif when reached from the true branch
+Scr_Else = 0x0065F2A0; // type:func
+// src: PORT-DOCS script op 0xE6 (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: if-block on a bit of D_0048ADD0
+Scr_IfFlagB = 0x0065F2F0; // type:func
+// src: PORT-DOCS script op 0xEC (table D_006E3870): the PC port's docs/research/script-ops.md (read from File 2's handler) and the C here agree: if-block on event flag set and D_0048ADD0 bit clear
+Scr_IfFlagAB = 0x0065F910; // type:func
+// src: BEHAVIOUR sets bit n of the event flags D_0048AD90
+EvFlag_Set = 0x00540370; // type:func
+// src: BEHAVIOUR clears bit n of the event flags D_0048AD90
+EvFlag_Clear = 0x005403A0; // type:func
+// src: BEHAVIOUR clears bit n of a player flag block D_0048AC10
+PlayerFlag_Clear = 0x00540550; // type:func
+// src: BEHAVIOUR sets or clears a player flag
+PlayerFlag_Put = 0x005405F0; // type:func
+// src: BEHAVIOUR clears a bit of flag word D_0048AFB0[row][col]
+FlagWord_Clear = 0x00540620; // type:func
+// src: BEHAVIOUR sets a bit of flag word D_0048AFB0[row][col]
+FlagWord_Set = 0x00540670; // type:func
+// src: BEHAVIOUR FlagWord_Set and tells the others
+FlagWord_SetTold = 0x005406B0; // type:func
+// src: BEHAVIOUR FlagWord_Clear and tells the others
+FlagWord_ClearTold = 0x00540700; // type:func
+// src: BEHAVIOUR sets the level bit of the shown map levels D_0048BDE0
+Map_ShowLevel = 0x005409E0; // type:func
+// src: BEHAVIOUR tests the level bit of the shown map levels D_0048BDE0
+Map_IsLevelShown = 0x00540A10; // type:func
+// src: BEHAVIOUR sends a flag word change (message 1) to the other players online
+Net_SendFlagWord = 0x0064C0A0; // type:func
+// src: BEHAVIOUR handles the flag messages other players send
+Net_RecvFlagMsg = 0x0064C130; // type:func
+// src: BEHAVIOUR once a frame, runs each active player: pad, control step, movement, area checks
+Players_Update = 0x006383E0; // type:func
+// src: BEHAVIOUR sets every player up as a room starts
+Players_RoomStart = 0x00639800; // type:func
+// src: BEHAVIOUR one player's state as a room starts
+Player_RoomStart = 0x00639650; // type:func
+// src: BEHAVIOUR room start of our own player
+Player_RoomStartOwn = 0x006391E0; // type:func
+// src: BEHAVIOUR room start of another player
+Player_RoomStartOther = 0x00639400; // type:func
+// src: BEHAVIOUR counts the play time: frames, seconds, minutes, hours
+PlayTime_Count = 0x005CDFC0; // type:func
+// src: BEHAVIOUR game state 2, playing: one frame, then map, pause and movie checks
+GameState_Playing = 0x005CDB90; // type:func
+// src: BEHAVIOUR works out a camera zone end: its corners and edge directions
+RoomCam_CalcEnd = 0x0058FDB0; // type:func
+// src: BEHAVIOUR sets the game camera from a fixed room camera (type 1)
+RoomCam_SetFixed = 0x0058EC70; // type:func
+// src: BEHAVIOUR sets the game camera from room camera types 2-9, blended along its points
+RoomCam_SetRail = 0x0058ED80; // type:func
+// src: BEHAVIOUR sets the game camera along a path of type 8 cameras
+RoomCam_SetPath = 0x0058F230; // type:func
+// src: BEHAVIOUR follows a camera path n cameras on
+RoomCam_PathStep = 0x0058E3B0; // type:func
+// src: BEHAVIOUR whether our player is inside a camera zone
+RoomCam_IsPlayerInside = 0x0058F720; // type:func
+// src: BEHAVIOUR how far our player is from a camera end toward the other
+RoomCam_PlayerRatio = 0x00590240; // type:func
+// src: BEHAVIOUR how far a point is from a camera end toward the other
+RoomCam_PointRatio = 0x00590280; // type:func
+// src: BEHAVIOUR the point at t:u between a camera's point pair
+RoomCam_BlendPoint = 0x0058F5A0; // type:func
+// src: BEHAVIOUR each frame of a message, the camera between its keys
+MsgCam_UpdateKeys = 0x00590400; // type:func
+// src: BEHAVIOUR each frame of a message, the cut's channels, then the camera
+MsgCam_UpdateCut = 0x005908A0; // type:func
+// src: BEHAVIOUR a character's bone position, or its position without a skeleton
+Char_GetBonePos = 0x0062F740; // type:func
+// src: BEHAVIOUR turns the head toward an angle over several frames, within limits
+Char_TurnHead = 0x0062F790; // type:func
+// src: BEHAVIOUR reads the head bone's turn back as angles
+Char_ReadHeadTurn = 0x0062F930; // type:func
+// src: BEHAVIOUR the nth thing within range, height, sight and field of view
+Char_FindThingInView = 0x0062D700; // type:func
+// src: AUTOMODELLISTA exact code match (map/names-automodellista.csv); the C tests for a Shift-JIS first byte
+check_code = 0x00687A80; // type:func
+// src: BEHAVIOUR the type flags of item slot i masked
+ItemSlot_TestFlags = 0x00583EA0; // type:func
+// src: BEHAVIOUR the ItemInfo of the item in slot i
+ItemSlot_GetInfo = 0x00583E30; // type:func
+// src: BEHAVIOUR item id to item type (ids from 10000 are id % 100 + 500; table D_00716510)
+Item_TypeOfId = 0x00583D60; // type:func
+// src: BEHAVIOUR slot holds item id: id, type and its room object
+ItemSlot_SetItem = 0x00584740; // type:func
+// src: BEHAVIOUR turns a carried item into another id with a full count
+ItemSlot_ChangeItem = 0x005846A0; // type:func
+// src: BEHAVIOUR a full stack of the item in the slot
+ItemSlot_GetFullCount = 0x00584910; // type:func
+// src: BEHAVIOUR the first owned slot with flag 1 holding item id
+ItemSlot_FindOwned = 0x00584500; // type:func
+// src: BEHAVIOUR uses one of the slot count; at 0 the item leaves
+ItemSlot_UseOne = 0x00584000; // type:func
+// src: BEHAVIOUR class 0-4 of the slot item by its type flags
+ItemSlot_GetClass = 0x00584C40; // type:func
+// src: BEHAVIOUR nearest active pickup object (kind 0x3200) within 100 in height
+ItemObj_FindNearestPickup = 0x00585620; // type:func
+// src: BEHAVIOUR clears player p's reservation on every item slot
+ItemSlot_ClearReservations = 0x005811E0; // type:func
+// src: BEHAVIOUR puts an item slot in the first free of the character's four
+Char_AddItem = 0x005C1A60; // type:func
+// src: BEHAVIOUR adds an item slot to character 6's extra slots or character 7's pouches
+Char_AddExtraItem = 0x005C1AC0; // type:func
+// src: BEHAVIOUR packs and orders the character's item slots
+Char_TidyItems = 0x005C15E0; // type:func
+// src: BEHAVIOUR returns the pc n instructions on
+Script_SkipInstructions = 0x0065AA60; // type:func
+// src: BEHAVIOUR whether the opcode is in the if-opcode list D_006E3640
+Script_IsIfInstruction = 0x0065AAA0; // type:func
+// src: BEHAVIOUR skips a false if block to its else or endif
+Script_SkipFalseIf = 0x0065AAF0; // type:func
+// src: BEHAVIOUR at an else, skips to the matching endif
+Script_SkipElse = 0x0065ACF0; // type:func
+// src: BEHAVIOUR the script interpreter loop of one thread over the opcode table D_006E3870
+Script_RunThread = 0x0065A770; // type:func
+// src: BEHAVIOUR runs script routine 0 on thread 0
+Script_RunRoomStart = 0x0065A960; // type:func
+// src: BEHAVIOUR once a frame: delayed sounds, threads 0 and 1, zone routines
+Script_Update = 0x0065A9E0; // type:func
+// src: BEHAVIOUR takes the room script (r%03d.evb) into the buffer and makes its offsets pointers
+Script_Load = 0x0065A680; // type:func
+// src: BEHAVIOUR loads map%03d.dat into a buffer; its size or 0
+Map_LoadFile = 0x006A6620; // type:func
+// src: BEHAVIOUR whether a point is over collision grid 0 in x/z
+Coll_IsOverGrid0 = 0x005E51F0; // type:func
+// src: BEHAVIOUR whether a point is over collision grid 1 in x/z
+Coll_IsOverGrid1 = 0x005E5340; // type:func
+// src: BEHAVIOUR which quarter of its grid 0 cell a point is in
+Coll_CellQuarter = 0x005E5040; // type:func
+// src: BEHAVIOUR the triangle list of grid 0's cell under a point
+Coll_GetGrid0Triangles = 0x005E5490; // type:func
+// src: BEHAVIOUR the triangle list of grid 1's cell under a point
+Coll_GetGrid1Triangles = 0x005E5F10; // type:func
+// src: BEHAVIOUR angle-sum point in triangle test
+Coll_IsPointInTriangle = 0x005E58E0; // type:func
+// src: BEHAVIOUR whether a segment crosses a triangle, with the crossing
+Coll_SegmentCrossTriangle = 0x005491E0; // type:func
+// src: BEHAVIOUR the grid 1 cells a segment crosses
+Coll_Grid1CellsOnSegment = 0x0054CF00; // type:func
+// src: BEHAVIOUR whether anything of a kind blocks a line
+Coll_IsLineBlocked = 0x0054D4F0; // type:func
+// src: BEHAVIOUR the floor triangle under a point
+Coll_FindFloor = 0x005E5C20; // type:func
+// src: BEHAVIOUR the height and kind of the floor under a point
+Coll_GetFloorHeight = 0x005E5B40; // type:func
+// src: BEHAVIOUR places a point on the floor under it
+Coll_PutOnFloor = 0x005E5BC0; // type:func
+// src: BEHAVIOUR adds a triangle to the objects' collision triangles
+Coll_AddObjectTriangle = 0x005E84F0; // type:func
+// src: BEHAVIOUR player-enemy, enemy-player, player-player or enemy-enemy
+Coll_GetPairKind = 0x0054B520; // type:func
+// src: BEHAVIOUR sets the room's route nodes up from the room data
+Nav_SetUp = 0x00601FE0; // type:func
+// src: BEHAVIOUR reads route nodes and their routing matrix
+Nav_ReadNodes = 0x00602040; // type:func
+// src: BEHAVIOUR number of route nodes
+Nav_GetCount = 0x00602210; // type:func
+// src: BEHAVIOUR the route node array
+Nav_GetNodes = 0x00602220; // type:func
+// src: BEHAVIOUR the next node on the way from one node to another
+Nav_GetNextNode = 0x00602230; // type:func
+// src: BEHAVIOUR a node's position
+Nav_GetNodePos = 0x00602250; // type:func
+// src: BEHAVIOUR the route node nearest a point
+Nav_NearestNode = 0x00602290; // type:func
+// src: BEHAVIOUR a neighbour of the nearest node within 45 degrees of a heading
+Nav_NeighbourToward = 0x00602480; // type:func
+// src: BEHAVIOUR a random neighbour of the nearest node
+Nav_RandomNeighbour = 0x00602870; // type:func
+// src: BEHAVIOUR the next point on the way from one point to another through the nodes
+Nav_NextPoint = 0x00602A20; // type:func
+// src: BEHAVIOUR distance of a player from a thing, from the relation table
+Thing_GetPlayerDistance = 0x00579440; // type:func
+// src: BEHAVIOUR direction of a player from a thing relative to its heading
+Thing_GetPlayerAngle = 0x005795F0; // type:func
+// src: BEHAVIOUR distance of an NPC from a thing
+Thing_GetNpcDistance = 0x00579810; // type:func
+// src: BEHAVIOUR direction of an NPC from a thing relative to its heading
+Thing_GetNpcAngle = 0x00579960; // type:func
+// src: BEHAVIOUR whether a player is hidden from a thing
+Thing_IsPlayerHidden = 0x00579740; // type:func
+// src: BEHAVIOUR sorts distances and ids nearest first
+Rel_SortByDistance = 0x006A4680; // type:func
+// src: BEHAVIOUR makes a room light set the room's
+RoomLight_SetCurrent = 0x0067FEB0; // type:func
+// src: BEHAVIOUR loads the room's light sets and sets the first
+RoomLight_Load = 0x00680090; // type:func
+// src: BEHAVIOUR the value at a frame of value/frame keys, linear
+Key_Interpolate = 0x005607B0; // type:func
+// src: BEHAVIOUR checks a talk or event condition record by its kind for a player
+TalkCond_Check = 0x005C6480; // type:func
+// src: BEHAVIOUR talk condition kind 0x0E (dispatcher func_005C6480): a random 0-9 against val
+TalkCond_Random = 0x005C74D0; // type:func
+// src: BEHAVIOUR talk condition kind 0x00 (dispatcher func_005C6480): whether a timer runs
+TalkCond_TimerRunning = 0x005C6A40; // type:func
+// src: BEHAVIOUR talk condition kind 0x01 (dispatcher func_005C6480): a running timer in seconds against val
+TalkCond_TimerValue = 0x005C6AD0; // type:func
+// src: BEHAVIOUR talk condition kind 0x02 (dispatcher func_005C6480): whether the player has an item
+TalkCond_HasItem = 0x005C6CA0; // type:func
+// src: BEHAVIOUR talk condition kind 0x0A (dispatcher func_005C6480): whether the player talks to player val
+TalkCond_TalksToPlayer = 0x005C7290; // type:func
+// src: BEHAVIOUR talk condition kind 0x0B (dispatcher func_005C6480): whether the player talks to an NPC of model val
+TalkCond_TalksToNpc = 0x005C7370; // type:func
+// src: BEHAVIOUR talk condition kind 0x10 (dispatcher func_005C6480): the player's room
+TalkCond_InRoom = 0x005C7600; // type:func
+// src: BEHAVIOUR talk condition kind 0x11 (dispatcher func_005C6480): a shown thing within 800
+TalkCond_ThingWithin800 = 0x005C7650; // type:func
+// src: BEHAVIOUR talk condition kind 0x12 (dispatcher func_005C6480): a shown thing within arg
+TalkCond_ThingWithin = 0x005C77F0; // type:func
+// src: BEHAVIOUR talk condition kind 0x13 (dispatcher func_005C6480): the player's health against val
+TalkCond_Health = 0x005C7980; // type:func
+// src: BEHAVIOUR talk condition kind 0x14 (dispatcher func_005C6480): health of the one talked to
+TalkCond_PartnerHealth = 0x005C7A30; // type:func
+// src: BEHAVIOUR talk condition kind 0x15 (dispatcher func_005C6480): the player's state bits
+TalkCond_State = 0x005C7B50; // type:func
+// src: BEHAVIOUR talk condition kind 0x16 (dispatcher func_005C6480): state bits of the one talked to
+TalkCond_PartnerState = 0x005C7CC0; // type:func
+// src: BEHAVIOUR talk condition kind 0x1A (dispatcher func_005C6480): floor kind under the one talked to
+TalkCond_PartnerFloor = 0x005C7FB0; // type:func
+// src: BEHAVIOUR talk condition kind 0x2C (dispatcher func_005C6480): another character in the room within arg
+TalkCond_CharacterNear = 0x005C9060; // type:func
+// src: BEHAVIOUR talk condition kind 0x2E (dispatcher func_005C6480): the player's talk command
+TalkCond_TalkCommand = 0x005C9210; // type:func
+// src: BEHAVIOUR talk condition kind 0x30 (dispatcher func_005C6480): the character named by the other player's talk command
+TalkCond_CommandTarget = 0x005C92E0; // type:func
+// src: BEHAVIOUR a player's virus gauge in four steps
+Player_GetVirusLevel = 0x005C6240; // type:func
+// src: BEHAVIOUR our player's virus gauge in percent
+Player_GetVirusPercent = 0x00636540; // type:func
+// src: BEHAVIOUR a virus count as our player's percent
+Virus_ToPercent = 0x00636600; // type:func
+// src: BEHAVIOUR the slot holding an item id among the character's slots
+Char_FindItemSlot = 0x005C14C0; // type:func
+// src: BEHAVIOUR weapon kind of the item in hand
+Char_GetHeldWeaponKind = 0x005C1240; // type:func
+// src: BEHAVIOUR where a character keeps an item slot
+Char_GetItemPlace = 0x005C1570; // type:func
+// src: BEHAVIOUR takes an item slot out of the character's slots
+Char_TakeOutItem = 0x005C13D0; // type:func
+// src: BEHAVIOUR room left in the character's four slots
+Char_GetItemRoom = 0x005C1C50; // type:func
+// src: BEHAVIOUR takes a free thing from the pool and links it in the list
+Thing_Alloc = 0x00687F20; // type:func
+// src: BEHAVIOUR takes a free NPC from the pool and links it
+Npc_Alloc = 0x006510E0; // type:func
+// src: BEHAVIOUR sets a thing up from its enemy set
+Thing_SetUpFromSet = 0x00689980; // type:func
+// src: BEHAVIOUR limits a value to -lim..lim
+S16_ClampAbs = 0x006034E0; // type:func
+// src: BEHAVIOUR a vector turned by a thing's rotation
+Thing_RotateVector = 0x006037B0; // type:func
+// src: BEHAVIOUR turns a thing by diff, at most step a call
+Thing_TurnBy = 0x00606430; // type:func
+// src: BEHAVIOUR whether a point is within a thing's view width
+Thing_IsInView = 0x006055F0; // type:func
+// src: BEHAVIOUR whether a thing notices a character
+Thing_Notices = 0x00603640; // type:func
+// src: BEHAVIOUR picks a thing's target within range
+Thing_PickTarget = 0x00604000; // type:func
+// src: BEHAVIOUR what a thing holds on to, by kind
+Thing_GetHeldObject = 0x00605D80; // type:func
+// src: BEHAVIOUR places the NPC record of a model at a position
+Npc_PlaceModel = 0x00652370; // type:func
+// src: BEHAVIOUR the NPC record of a model is no longer placed
+Npc_UnplaceModel = 0x006527B0; // type:func
+// src: BEHAVIOUR the first unplaced NPC record of a model
+Npc_FindRecord = 0x00652610; // type:func
+// src: BEHAVIOUR walks an NPC up to a player
+Npc_WalkToPlayer = 0x0068AD40; // type:func
+// src: BEHAVIOUR walks an NPC to a point, through route nodes when blocked
+Npc_WalkTo = 0x0068AE50; // type:func
+// src: BEHAVIOUR follows the player the NPC is attached to
+Npc_FollowPlayer = 0x0068A780; // type:func
+// src: BEHAVIOUR stops following and tells the others
+Npc_StopFollowing = 0x0068B150; // type:func
+// src: BEHAVIOUR the player an NPC follows
+Npc_GetFollowedPlayer = 0x0068AF60; // type:func
+// src: BEHAVIOUR sets the NPC state and restarts its steps
+Npc_SetState = 0x005F4BB0; // type:func
+// src: BEHAVIOUR alive, dying or dead
+Npc_GetLifeState = 0x005F4080; // type:func
+// src: BEHAVIOUR whether the NPC is within 170 of a spot
+Npc_IsNearSpot = 0x0068A700; // type:func

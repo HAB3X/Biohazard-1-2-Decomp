@@ -1,11 +1,7 @@
-#include "common.h"
+/* GAME.BIN: small functions of several systems, not grouped yet. */
 
-// src: MH1 0x001207D0
-void SetVector(Vec3 *v, f32 x, f32 y, f32 z) {
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
+#include "common.h"
+#include "gamedecl.h"
 
 typedef struct {
     u8 unk0[9];
@@ -22,6 +18,32 @@ typedef struct {
     s32 unkF0;
 } Unk575440;
 
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} Unk5C7F90a;
+typedef struct {
+    u8 unk0[0x54F];
+    u8 unk54F;
+} Unk5C7F90b;
+typedef struct {
+    u8 unk0[0x51C];
+    s32 unk51C;
+} Unk55CB70;
+
+extern void func_0055CB90(Unk55CB70 *p, s32 a, s32 b, s32 c, s32 d);
+void flmatRotZXY33(f32 *m, f32 rx, f32 ry, f32 rz);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+u32 flConvertRtoS(f32 rad);
+u8 Char_FindItemSlot(void *o, s32 id);      /* inventory.c takes a u16; this caller passes id on as it is */
+
+// src: MH1 0x001207D0
+void SetVector(Vec3 *v, f32 x, f32 y, f32 z) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
 void func_00575440(Unk575440 *p) {
     p->unk9 = 1;
     p->unkC0 = 0;
@@ -31,22 +53,13 @@ void func_00575440(Unk575440 *p) {
     p->unkC = 0;
 }
 
-typedef struct { s32 unk0; s32 unk4; } Unk5C7F90a;
-typedef struct { u8 unk0[0x54F]; u8 unk54F; } Unk5C7F90b;
-
 s32 func_005C7F90(Unk5C7F90a *a, Unk5C7F90b *b) {
     return a->unk4 == b->unk54F;
 }
 
-typedef struct { u8 unk0[0x51C]; s32 unk51C; } Unk55CB70;
-extern void func_0055CB90(Unk55CB70 *p, s32 a, s32 b, s32 c, s32 d);
-
 void func_0055CB70(Unk55CB70 *p, s32 a, s32 b, s32 c) {
     func_0055CB90(p, p->unk51C, a, b, c);
 }
-
-f32 func_00191950(u32 a);
-void flmatRotZXY33(f32 *m, f32 rx, f32 ry, f32 rz);
 
 /* The rotation matrix for three angles (0x10000 a turn). */
 void func_005B48F0(s32 rx, s32 ry, s32 rz, f32 *m) {
@@ -56,10 +69,6 @@ void func_005B48F0(s32 rx, s32 ry, s32 rz, f32 *m) {
 
     flmatRotZXY33(m, x, y, z);
 }
-
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-f32 func_00191B50(f32 y, f32 x);
-u32 flConvertRtoS(f32 rad);
 
 /* The heading (0x10000 a turn) that matrix m turns the y axis to, seen from above. */
 u16 func_0055EA60(f32 *m) {
@@ -81,9 +90,7 @@ s32 func_005A3890(void *o) {
     return FIELD(o, u8, 0xCC2) == 5;
 }
 
-u8 func_005C14C0(void *o, s32 id);      /* inventory.c takes a u16; this caller passes id on as it is */
-
-/* Whether o holds item id (func_005C14C0 finds a slot). */
+/* Whether o holds item id (Char_FindItemSlot finds a slot). */
 s32 func_005889D0(void *o, s32 id) {
-    return func_005C14C0(o, id) != 0;
+    return Char_FindItemSlot(o, id) != 0;
 }

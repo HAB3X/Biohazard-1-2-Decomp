@@ -9,3 +9,5 @@ PointToPoint = 0x00340410; // type:func
 UnitNormalVectorCCW = 0x00340630; // type:func
 // src: MMX-SYM exact
 AdxDelete__Fv = 0x00341AB0; // type:func
+// called here, defined in game
+Coll_GetFloorHeight = 0x005E5B40; // type:func

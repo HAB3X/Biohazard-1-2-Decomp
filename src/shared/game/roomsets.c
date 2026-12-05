@@ -1,10 +1,12 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
+/* GAME.BIN: four room data records of 0x34-byte entries (kind unknown yet), and the tables reset
+   with them. */
+
 #include "common.h"
 #include "options.h"
 #include "item.h"
-
-/* GAME.BIN: four room data records of 0x34-byte entries (kind unknown yet), and the tables reset
-   with them. */
+#include "object.h"
+#include "gamedecl.h"
 
 /* A light as the records give it (scene.c's RoomLight from 0x04). */
 typedef struct {
@@ -37,117 +39,6 @@ typedef struct {
     s32 n;              /* 0x4 */
     s32 offs[1];        /* 0x8 */
 } RoomSetFile;
-
-extern RoomSet D_003AD380[4];
-extern s32 D_0023BF58;
-extern s32 D_0023BF5C;
-extern u8 D_0023BF60;
-extern u8 D_0023BF64;
-extern s8 D_003062BD[];
-extern s8 D_003062BE[];
-extern u8 D_00306290[];
-extern u8 D_0030629C[];
-extern u8 D_003062A4[];
-extern u8 D_003062B0[];
-extern s32 D_007122A0[32];
-extern void *D_00712320[32];   /* the lights made from the entries */
-extern u8 D_007123A0[];
-extern u8 D_007131A0[];
-void *memset(void *p, s32 c, u32 n);
-void *memcpy(void *d, const void *s, u32 n);
-
-/* Resets the tables that go with them. */
-void func_0067FA80(void) {
-    s32 i;
-
-    D_003062BE[0] = -1;
-    D_0023BF5C = 0;
-    memset(D_00712320, 0, 0x80);
-    memset(D_007131A0, 0, 0xE00);
-    D_0023BF64 = 0;
-    memset(D_007123A0, 0, 0xE00);
-    D_003062BD[0] = -1;
-    D_0023BF60 = 0;
-    memset(D_00306290, 0, 8);
-    memset(D_0030629C, 0, 8);
-    memset(D_003062B0, 0, 0xC);
-    memset(D_003062A4, 0, 0xC);
-    for (i = 31; i >= 0; i--) {
-        D_007122A0[i] = 0;
-    }
-    D_0023BF58 = 0;
-}
-
-/* Copies the records in f (version 4 only). */
-void func_0067FB70(RoomSetFile *f) {
-    s32 i;
-    s32 j;
-    s32 n;
-    s32 *off;
-    RoomSetDef *d;
-    RoomSet *s;
-
-    s = D_003AD380;
-    memset(s, 0, sizeof(D_003AD380));
-    n = f->n;
-    off = f->offs;
-    if (f->version == 4) {
-        for (i = 0; i < n; i++, s++, off++) {
-            d = (RoomSetDef *)((u8 *)f + *off);
-            s->unk0 = d->unk0;
-            s->n = d->n;
-            memcpy(s->unk4, d->unk8, 0x34);
-            memcpy(s->unk38, d->unk3C, 0x38);
-            for (j = 0; j < s->n; j++) {
-                memcpy(&s->entries[j], d->entries[j], 0x34);
-            }
-        }
-        func_0067FA80();
-    }
-}
-
-/* Picks record n (when it's there). */
-void func_0067FC90(u8 n) {
-    if (n < 4 && D_003AD380[n].unk0 != 0) {
-        D_003062BE[0] = n;
-    }
-}
-
-void func_0067FE20(u8 i);
-void *func_00680D00(void *def, u8 group, u8 kind);
-s32 func_00680CA0(void *l);
-
-/* Makes entry i of the picked record a light (the second set, kind 1). */
-void func_0067FCD0(u8 i);
-void func_0067FCD0(u8 i) {
-    RoomSet *s = &D_003AD380[D_003062BE[0]];
-    LightDef l;
-
-    if (D_003062BE[0] < 0 || s->unk0 == 0) {
-        return;
-    }
-    if (s->entries[i].range <= 0.0f) {
-        return;
-    }
-    func_0067FE20(i);
-    memcpy(l.color, s->entries[i].color, 0x10);
-    memcpy(l.unk10, s->entries[i].unk10, 0x10);
-    memcpy(l.pos, s->entries[i].pos, 0xC);
-    l.range = s->entries[i].range;
-    l.reach = s->entries[i].reach;
-    D_00712320[i] = func_00680D00(&l, 0, 1);
-    s->lit |= 1 << i;
-}
-
-/* Takes entry i's light away again. */
-void func_0067FE20(u8 i) {
-    RoomSet *s = &D_003AD380[D_003062BE[0]];
-
-    if (D_00712320[i] != NULL) {
-        func_00680CA0(D_00712320[i]);
-    }
-    s->lit &= ~(1 << i);
-}
 
 /* Another room data block (kind unknown yet): a position, two 0x480-byte tables and eight
    switchable entries. */
@@ -217,18 +108,161 @@ typedef struct {
     u8 unk12[2];
 } PlaceShape;           /* 0x14 */
 
+typedef struct {
+    f32 v[3];
+} SlotVec3;
+
+typedef struct {
+    f32 v[4][2];
+} SlotDirs;
+
+typedef struct {
+    f32 v[4][3];
+} SlotNormals;
+
+typedef struct {
+    s8 v[8][3];
+} SlotTris;
+
+extern RoomSet D_003AD380[4];
+extern s32 D_0023BF58;
+extern u8 D_0023BF60;
+extern u8 D_0023BF64;
+extern s8 D_003062BE[];
+extern u8 D_00306290[];
+extern u8 D_0030629C[];
+extern u8 D_003062A4[];
+extern u8 D_003062B0[];
+extern s32 D_007122A0[32];
+extern void *D_00712320[32];   /* the lights made from the entries */
+extern u8 D_007123A0[];
+extern u8 D_007131A0[];
 extern PlaceKind D_00716000[];
 extern PlaceShape D_006EF480[];
 extern u32 D_00711080[96][3];   /* the room grid's taken cells */
-
-extern s8 D_0023BF54;
 extern u8 D_0023BF50;
 extern RoomExtraSlot D_00395720[32];
 extern RoomExtra D_00395EA0;
-void func_0067C6E0(void);
+extern SlotDirs D_006E5800;     /* the corners' directions */
+extern SlotNormals D_006E58C0;  /* the sides' normals */
+extern SlotTris D_006E58F0;     /* the sides' triangles (corner numbers) */
+extern SlotNormals D_006E5910;  /* the sides' outward directions */
+
+/* A placed thing's item update: once pushed long enough it moves a cell the way it is pushed
+   and its areas follow. */
+extern u8 D_0023BF44;
+
+void *memset(void *p, s32 c, u32 n);
+void *memcpy(void *d, const void *s, u32 n);
+void func_0067FE20(u8 i);
+void *func_00680D00(void *def, u8 group, u8 kind);
+s32 func_00680CA0(void *l);
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+
+/* Slot s's own area: its size (w x h cells) turned by its heading, 10 units larger. */
+void func_0067B890(RoomExtraSlot *s, s32 (*out)[2]);
+
+void func_00590CC0(s32 h);
+s32 func_00595D90(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
+s32 func_00595E60(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32 side);
+s32 func_00595F30(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
+void func_0067BA30(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
+void func_0067BC50(RoomExtraSlot *s, s32 (*c)[2]);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+void Coll_AddObjectTriangle(f32 *a, f32 *b, f32 *c, f32 *n);
+void func_0067CB00(RoomExtraSlot *s);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+
+/* Resets the tables that go with them. */
+void func_0067FA80(void) {
+    s32 i;
+
+    D_003062BE[0] = -1;
+    D_0023BF5C = 0;
+    memset(D_00712320, 0, 0x80);
+    memset(D_007131A0, 0, 0xE00);
+    D_0023BF64 = 0;
+    memset(D_007123A0, 0, 0xE00);
+    D_003062BD[0] = -1;
+    D_0023BF60 = 0;
+    memset(D_00306290, 0, 8);
+    memset(D_0030629C, 0, 8);
+    memset(D_003062B0, 0, 0xC);
+    memset(D_003062A4, 0, 0xC);
+    for (i = 31; i >= 0; i--) {
+        D_007122A0[i] = 0;
+    }
+    D_0023BF58 = 0;
+}
+
+/* Copies the records in f (version 4 only). */
+void func_0067FB70(RoomSetFile *f) {
+    s32 i;
+    s32 j;
+    s32 n;
+    s32 *off;
+    RoomSetDef *d;
+    RoomSet *s;
+
+    s = D_003AD380;
+    memset(s, 0, sizeof(D_003AD380));
+    n = f->n;
+    off = f->offs;
+    if (f->version == 4) {
+        for (i = 0; i < n; i++, s++, off++) {
+            d = (RoomSetDef *)((u8 *)f + *off);
+            s->unk0 = d->unk0;
+            s->n = d->n;
+            memcpy(s->unk4, d->unk8, 0x34);
+            memcpy(s->unk38, d->unk3C, 0x38);
+            for (j = 0; j < s->n; j++) {
+                memcpy(&s->entries[j], d->entries[j], 0x34);
+            }
+        }
+        func_0067FA80();
+    }
+}
+
+/* Picks record n (when it's there). */
+void func_0067FC90(u8 n) {
+    if (n < 4 && D_003AD380[n].unk0 != 0) {
+        D_003062BE[0] = n;
+    }
+}
+
+/* Makes entry i of the picked record a light (the second set, kind 1). */
+void func_0067FCD0(u8 i) {
+    RoomSet *s = &D_003AD380[D_003062BE[0]];
+    LightDef l;
+
+    if (D_003062BE[0] < 0 || s->unk0 == 0) {
+        return;
+    }
+    if (s->entries[i].range <= 0.0f) {
+        return;
+    }
+    func_0067FE20(i);
+    memcpy(l.color, s->entries[i].color, 0x10);
+    memcpy(l.unk10, s->entries[i].unk10, 0x10);
+    memcpy(l.pos, s->entries[i].pos, 0xC);
+    l.range = s->entries[i].range;
+    l.reach = s->entries[i].reach;
+    D_00712320[i] = func_00680D00(&l, 0, 1);
+    s->lit |= 1 << i;
+}
+
+/* Takes entry i's light away again. */
+void func_0067FE20(u8 i) {
+    RoomSet *s = &D_003AD380[D_003062BE[0]];
+
+    if (D_00712320[i] != NULL) {
+        func_00680CA0(D_00712320[i]);
+    }
+    s->lit &= ~(1 << i);
+}
 
 /* With D_0023BF54: when a slot is for this room, takes d (and sets D_0023BF50). */
-void func_0067B550(RoomExtraDef *d);
 void func_0067B550(RoomExtraDef *d) {
     s32 i;
     RoomExtraSlot *s;
@@ -267,10 +301,6 @@ static s8 *func_0067B020(RoomExtraSlot *s) {
     return D_006EF480[D_00716000[s->kind].shape].rect[s->dir & 3];
 }
 
-typedef struct {
-    f32 v[3];
-} SlotVec3;
-
 /* Where slot s's thing stands: the room's origin plus its cells (50 units each), centred on
    what it takes up. */
 void func_0067B070(f32 *out, RoomExtraSlot *s) {
@@ -295,18 +325,6 @@ void func_0067B070(f32 *out, RoomExtraSlot *s) {
     }
 }
 
-f32 func_005E5B80(const f32 *p, u8 *sub, s32 want);
-
-typedef struct {
-    f32 v[4][2];
-} SlotDirs;
-
-extern SlotDirs D_006E5800;     /* the corners' directions */
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-void flvecApplyMat33_2(f32 *v, const f32 *m);
-
-/* Slot s's own area: its size (w x h cells) turned by its heading, 10 units larger. */
-void func_0067B890(RoomExtraSlot *s, s32 (*out)[2]);
 #ifdef NON_MATCHING   /* element addresses (&c[2], &v[1], &v[2]) kept in s registers */
 void func_0067B890(RoomExtraSlot *s, s32 (*out)[2]) {
     SlotDirs dirs = D_006E5800;
@@ -353,13 +371,6 @@ void func_0067AF70(RoomExtraSlot *s) {
     }
 }
 
-void func_00590CC0(s32 h);
-s32 func_00595D90(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
-s32 func_00595E60(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32 side);
-s32 func_00595F30(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
-void func_0067BA30(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
-void func_0067BC50(RoomExtraSlot *s, s32 (*c)[2]);
-
 /* (Re)makes slot s's areas: its own, its sides and its top, by its kind. */
 void func_0067BDD0(RoomExtraSlot *s) {
     s32 c[4][2];
@@ -402,26 +413,8 @@ void func_0067BDD0(RoomExtraSlot *s) {
     }
 }
 
-typedef struct {
-    f32 v[4][3];
-} SlotNormals;
-
-typedef struct {
-    s8 v[8][3];
-} SlotTris;
-
-extern SlotNormals D_006E58C0;  /* the sides' normals */
-extern SlotTris D_006E58F0;     /* the sides' triangles (corner numbers) */
-extern SlotNormals D_006E5910;  /* the sides' outward directions */
-void *memset(void *p, s32 c, u32 n);
-void func_003405D0(f32 *out, const f32 *v, f32 s);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
-void func_005E84F0(f32 *a, f32 *b, f32 *c, f32 *n);
-
 /* Slot s's box (its cells, at least 300 units high unless it has side areas) as collision
    walls; a side with something within 90 units in front of it is pushed out by that much. */
-void func_0067CB00(RoomExtraSlot *s);
 #ifdef NON_MATCHING   /* first draft: stack layout, &c[1]/&c[2] kept in s registers */
 void func_0067CB00(RoomExtraSlot *s) {
     SlotNormals nrm = D_006E58C0;
@@ -503,13 +496,12 @@ void func_0067CB00(RoomExtraSlot *s) {
         func_003404F0(box[i], box[i], offs[i]);
     }
     for (i = 0; i < 8; i++) {
-        func_005E84F0(box[tris.v[i][0]], box[tris.v[i][1]], box[tris.v[i][2]], nrm.v[i / 2]);
+        Coll_AddObjectTriangle(box[tris.v[i][0]], box[tris.v[i][1]], box[tris.v[i][2]], nrm.v[i / 2]);
     }
 }
 #endif
 
 /* The room grid: the room's own cells (from the room data) plus what is placed. */
-void func_0067C1A0(void);
 #ifdef NON_MATCHING   /* loop registers (the row pointer and y counter) */
 void func_0067C1A0(void) {
     RoomExtraSlot *s;
@@ -547,7 +539,6 @@ void func_0067C1A0(void) {
 #endif
 
 /* The slot that takes cell (x, y) of the room grid, or -1. */
-s8 func_0067D8B0(s8 x, s8 y);
 s8 func_0067D8B0(s8 x, s8 y) {
     s32 i;
     RoomExtraSlot *s;
@@ -582,13 +573,8 @@ s8 func_0067D8B0(s8 x, s8 y) {
     return -1;
 }
 
-#include "object.h"
-
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 /* The room grid's cell (50 units each from its origin) under p, into cell when given: whether
    it is inside the grid. */
-s32 func_0067E490(s32 *cell, const f32 *p);
 s32 func_0067E490(s32 *cell, const f32 *p) {
     f32 x;
     f32 z;
@@ -610,7 +596,6 @@ s32 func_0067E490(s32 *cell, const f32 *p) {
 
 /* Whether o, at the point it reaches (0x1AC through its matrix), is at a side of slot item's
    thing it faces from (by its heading, the slot's sides) and not on a cell of the slot. */
-s32 func_0067E9C0(DrawObjFull *o, u8 item);
 s32 func_0067E9C0(DrawObjFull *o, u8 item) {
     s32 c[2];
     Vec3 p;
@@ -650,12 +635,6 @@ s32 func_0067E9C0(DrawObjFull *o, u8 item) {
     }
     return r;
 }
-
-/* A placed thing's item update: once pushed long enough it moves a cell the way it is pushed
-   and its areas follow. */
-extern u8 D_0023BF44;
-void func_0067BA30(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
-void func_0067BC50(RoomExtraSlot *s, s32 (*c)[2]);
 
 void func_0067C8C0(ItemObj *o) {
     RoomExtraSlot *s = &D_00395720[o->index];
@@ -721,8 +700,6 @@ s32 func_0065EDA0(u8 *args) {
     }
     return 0;
 }
-
-void func_005E8600(void);
 
 /* func_0067CB00 for every slot in use with flag 1 that belongs to the current room, after
    func_005E8600. */

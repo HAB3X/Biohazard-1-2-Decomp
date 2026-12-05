@@ -8,6 +8,7 @@
 #define __cnet_SendReq_PersonalDataChange menu_build_entry_0xda_ret
 #define __cnet_SendReq_RoomJoinInfo func_0055B650
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 #pragma readonly_strings on
 
 typedef struct { s16 a, b, c; } CPLACE3;
@@ -59,7 +60,7 @@ int cnLBS_RequestPersonalDataChange(int arg0);
 /* Outbreak's value: 0xDA (source: GV(0xB2, 0xD0)) */
 // src: MH1 0x005A3470 (the code of MH1's __cnet_SendReq_PersonalDataChange; sends 0x6213 AGLSTATS (query))
 int menu_build_entry_0xda_ret(void) {
-    int cmd = SetSendCommand(&send_work, 0xDA) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0xDA, 0xDF)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;
@@ -208,7 +209,7 @@ int cnLBS_Get_RoomJoinInfo();
 /* Outbreak's value: 0x54 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
 int func_0055B650(int arg0) {
-    int cmd = SetSendCommand(&send_work, 0x54) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0x54, 0x58)) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

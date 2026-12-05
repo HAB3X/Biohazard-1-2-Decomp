@@ -4,6 +4,7 @@
    Everything else of MH1's file is
    a declaration here. */
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 #pragma readonly_strings on
 
 typedef struct { s16 a, b, c; } CPLACE3;
@@ -46,7 +47,7 @@ int __cnet_SendReq_RuleListName(int arg0, int arg1, int arg2);
 /* Outbreak's value: 0xCC (source: CNRR(0x65, 0xA5)) */
 // src: MH1 0x005A8F20 (the code of MH1's LobbyPkt_DlData; sends 0x6882 UNKN6882 (query))
 int LobbyPkt_DlData(int arg0, int arg1, int arg2) {
-    int cmd = SetSendCommand(&send_work, 0xCC) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0xCC, 0xD0)) & 0xFFFF;
     SetSendData8(&send_work, arg0);
     SetSendData32(&send_work, arg1);
     SetSendData32(&send_work, arg2);

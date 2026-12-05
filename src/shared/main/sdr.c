@@ -4,6 +4,8 @@
 #include "sce.h"
 #include "system.h"
 
+extern u8 D_00295C34[];
+
 typedef struct {
     u32 pkt_addr;
     u32 rpc_id;
@@ -234,12 +236,32 @@ void func_001AC860(void) {
     }
 }
 
+/* Entry i: 0 when D_00295C34[i] is clear, 1 when its byte at D_00295B40 + 0xE4 is 2, else -1. */
+s32 func_001AC9A0(s32 i) {
+    u8 *open = D_00295C34;
+    u8 *rec = D_00295B40;
+
+    if (open[i] == 0) {
+        return 0;
+    }
+    /* match: a one-case switch; an if gives another branch layout */
+    switch (rec[i + 0xE4]) {
+    case 2:
+        return 1;
+    }
+    return -1;
+}
+
 /* Closes the streamed file (unk104) and clears the stream state. */
 void func_001AC9F0(void) {
     u8 *p = D_00295B40;
 
     if (D_00295C44[0] != 0) {
+#ifdef VERSION_F2
+        ADXF_Close(*(s32 *)(p + 0x1C4));
+#else
         ADXF_Close(*(s32 *)(p + 0x104));
+#endif
     }
     func_001AC860();
 }

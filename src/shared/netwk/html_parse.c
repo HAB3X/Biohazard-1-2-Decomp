@@ -13,6 +13,7 @@
 #define gPageCommentKeywords D_005E3D50
 #define Form_SetLoginId func_00570E90
 #define Html_Csv func_0057CF70
+#define gHtml D_0023C0A8
 #include "mh2/common.h"
 #include "mh2/browser.h"
 #include "mh2/html.h"

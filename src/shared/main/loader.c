@@ -6,6 +6,8 @@
 #include "object.h"
 #include "model.h"
 
+extern u16 D_003065AA[];
+
 s32 sprintf(char *dst, const char *fmt, ...);
 s32 strlen(const char *s);
 char *strupr(char *s);
@@ -271,6 +273,15 @@ void func_001A9510(u32 room) {
             D_0023BB00->names = (u8 *)D_0023BB00->names + 8;
         }
     }
+}
+
+void func_001A96D0(void) {
+}
+
+/* Loads the room part file list, then reads name into buf by number. */
+void func_001A9730(const char *name, void *buf) {
+    func_001A9510(D_003065AA[0]);
+    func_001A9270(D_0023BB00, name, buf, 1);
 }
 #pragma pop
 

@@ -12,3 +12,31 @@ eft01_set = 0x008300F0; // type:func
 em07_local_init = 0x008301C0; // type:func
 // src: MH1-SYM 0x0028A3B0
 SaveNetFile_init = 0x00820AA0; // type:func
+// called here, defined in game
+Net_RecvFlagMsg = 0x0064C130; // type:func
+// called here, defined in game
+ItemSlot_TestFlags = 0x00583EA0; // type:func
+// called here, defined in game
+ItemSlot_GetInfo = 0x00583E30; // type:func
+// called here, defined in game
+ItemSlot_GetFullCount = 0x00584910; // type:func
+// called here, defined in game
+Char_AddItem = 0x005C1A60; // type:func
+// called here, defined in game
+Char_AddExtraItem = 0x005C1AC0; // type:func
+// called here, defined in game
+Char_TidyItems = 0x005C15E0; // type:func
+// called here, defined in game
+Player_GetVirusLevel = 0x005C6240; // type:func
+// called here, defined in game
+Player_GetVirusPercent = 0x00636540; // type:func
+// called here, defined in game
+Char_FindItemSlot = 0x005C14C0; // type:func
+// called here, defined in game
+Char_GetHeldWeaponKind = 0x005C1240; // type:func
+// called here, defined in game
+Char_GetItemPlace = 0x005C1570; // type:func
+// called here, defined in game
+Char_TakeOutItem = 0x005C13D0; // type:func
+// called here, defined in game
+Char_GetItemRoom = 0x005C1C50; // type:func

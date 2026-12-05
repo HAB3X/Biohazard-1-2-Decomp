@@ -1,8 +1,9 @@
+/* The room's objects (doors and such): types from obj%03d.dat, placements from r%03d.sto. */
+
 #include "common.h"
 #include "options.h"
 #include "item.h"
-
-/* The room's objects (doors and such): types from obj%03d.dat, placements from r%03d.sto. */
+#include "gamedecl.h"
 
 typedef struct {
     s8 active;          /* 0x00 */
@@ -56,7 +57,6 @@ typedef struct {
     s32 flags;          /* 0x0C: 4: its own size (type 0x1F) */
 } RoomObjSpot;
 
-extern RoomObj D_00395720[0x20];
 /* The room objects' grid: cells of 50 from (x, z), at height y. */
 typedef struct {
     f32 x;              /* 0x0 */
@@ -64,17 +64,56 @@ typedef struct {
     f32 z;              /* 0x8 */
     u8 unkC[0x930 - 0xC];
 } ObjGridAll;
+
+/* The room objects' updates, by their type's kind. */
+typedef struct {
+    void *fn[4];
+} RoomObjFns;
+
+/* What's at pos on the walkable grid: -1 no pos, 0 nothing (or the floor under it is the same
+   level), 1 a cell, 2 an object's (level 0) or a walkable cell (on its floor's grid), 3 over a
+   drop; out gets the cell. */
+typedef struct {
+    s32 x;
+    s32 z;
+} GridXY;               /* a cell of the objects' grid */
+
+extern RoomObj D_00395720[0x20];
 extern ObjGridAll D_00395EA0;
-extern s8 D_0023BF54;           /* objects placed */
 extern RoomObjType D_00716000[0x20];
 extern s16 D_00715FC0[0x20];
 extern s16 D_0023BF68;          /* object types */
-extern s8 D_0023BF50;
-extern s8 D_0023BF4C;
+extern s8 D_0023BF50;           /* objects are on */
 extern s8 D_0023BF44;
 extern ObjModelInfo D_006EF480[];
+extern char D_0070BE60[];   /* "%s/r%03d.sto" */
+extern char D_0070BE70[];   /* "data/rom/scene/obj_set" */
+extern char D_0070BE88[];   /* "r%03d.sto" */
+extern char D_0070BEA0[];   /* "data/rom/scene/obj_set/obj%03d.dat" */
+extern char D_0070BEC8[];   /* "obj%03d.dat" */
+extern RoomObjFns D_006E57F0;
+extern u8 D_00470930[];
+extern u8 D_00711080[4][0x480]; /* per floor: the walkable grid, 96 x 96 bits (0: blocked) */
+extern s8 D_0023AE60[4];        /* the floors */
+extern u8 D_003967B0[8][4];
+
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *dst, const void *src, u32 n);
+RoomObj *func_0067AD30();
+RoomObj *func_0067AE00(RoomObjSpot *s);
+s32 sprintf(char *dst, const char *fmt, ...);
+ItemObj *func_0067B7A0(RoomObj *o);
+void func_0067CB00(RoomObj *o);
+ItemObj *func_00560900(s32 at);
+void flmatInit(f32 *m);
+u8 func_00551690(u8 model);
+void func_005A79E0(u8 k, Mat44 *m);
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+void func_0067AF70(RoomObj *o);
+void func_0067BDD0(RoomObj *o);
+s32 func_0067E490(s32 *xy, f32 *pos);
+f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
+s8 func_0067E570(GridXY *out, f32 *pos);
 
 void func_0067ACB0(void) {
     memset(D_00395720, 0, sizeof(D_00395720));
@@ -88,8 +127,11 @@ void func_0067ACB0(void) {
     D_0023BF44 = 0;
 }
 
-RoomObj *func_0067AD30();
-RoomObj *func_0067AD30(a, b, type) s8 a; s8 b; s16 type; {
+RoomObj *func_0067AD30(a, b, type)
+s8 a;
+s8 b;
+s16 type;
+{
     s32 i;
     RoomObj *o;
 
@@ -112,9 +154,10 @@ RoomObj *func_0067AD30(a, b, type) s8 a; s8 b; s16 type; {
     /* no return value here in the original */
 }
 
-RoomObj *func_0067AE00(RoomObjSpot *s);
 #pragma push
+
 #pragma optimization_level 4
+
 RoomObj *func_0067AE00(RoomObjSpot *s) {
     u16 type;
     RoomObj *o;
@@ -145,21 +188,11 @@ RoomObj *func_0067AE00(RoomObjSpot *s) {
     o->unk22 = D_00716000[type].unk4;
     return o;
 }
+
 #pragma pop
 
-extern char D_0070BE60[];   /* "%s/r%03d.sto" */
-extern char D_0070BE70[];   /* "data/rom/scene/obj_set" */
-extern char D_0070BE88[];   /* "r%03d.sto" */
-extern char D_0070BEA0[];   /* "data/rom/scene/obj_set/obj%03d.dat" */
-extern char D_0070BEC8[];   /* "obj%03d.dat" */
-s32 file_size_query(const char *name);
-s32 func_0018D2A0(const char *name, void *buf, s32 size);
-s32 func_001A96E0(const char *name, void *buf);
-s32 sprintf(char *dst, const char *fmt, ...);
-
 /* Placements: {2, n, n spots of 0x10}. */
-void func_0067B310(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* 11 of 66 instructions differ: the early returns around the loop are laid out differently */
 void func_0067B310(void) {
     char name[0x40];
     s32 *buf = (s32 *)D_00306590.unk4C;
@@ -197,7 +230,6 @@ void func_0067B310(void) {
 #endif
 
 /* Types: {?, n, offset of n types, offset of n s16}. */
-void func_0067B420(u16 room);
 void func_0067B420(u16 room) {
     char name[0x40];
     s32 size;
@@ -232,22 +264,6 @@ void func_0067B420(u16 room) {
     }
 }
 
-extern s8 D_0023BF50;           /* objects are on */
-extern s8 D_0023BF4C;           /* objects placed */
-void func_005E8600(void);
-ItemObj *func_0067B7A0(RoomObj *o);
-void func_0067CB00(RoomObj *o);
-
-/* The room objects' updates, by their type's kind. */
-typedef struct {
-    void *fn[4];
-} RoomObjFns;
-
-extern RoomObjFns D_006E57F0;
-extern u8 D_00341EB0[];
-ItemObj *func_00560900(s32 at);
-void flmatInit(f32 *m);
-
 /* A new thing for a room object of type. */
 ItemObj *func_0067B6A0(u16 type) {
     RoomObjFns fns = D_006E57F0;
@@ -277,13 +293,6 @@ ItemObj *func_0067B6A0(u16 type) {
     flmatInit(o->mat);
     return o;
 }
-
-extern u8 D_00470930[];
-u8 func_00551690(u8 model);
-void func_005A79E0(u8 k, Mat44 *m);
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-void func_0067AF70(RoomObj *o);
-void func_0067BDD0(RoomObj *o);
 
 /* Makes room object o's thing, turned and set up. */
 ItemObj *func_0067B7A0(RoomObj *r) {
@@ -342,19 +351,12 @@ void func_0067B1F0(void) {
     }
 }
 
-extern u8 D_00711080[4][0x480]; /* per floor: the walkable grid, 96 x 96 bits (0: blocked) */
-extern s8 D_0023AE60[4];        /* the floors */
-extern u8 D_003967B0[8][4];
-void func_0067C1A0(void);
 /* (roomsets.c's func_0067B020 is static there; this copy serves the drafts here) */
 static s8 *func_0067B020(RoomObj *o) {
     return (s8 *)&D_006EF480[D_00716000[(u16)o->type].model] + ((u16)o->unk14 & 3) * 4;
 }
-s8 func_0067D8B0(s8 x, s8 y);
-void *memset(void *p, s32 c, u32 n);
 
 /* Once a frame: the grid the room's solid objects block, per floor. */
-void func_0067C6E0(void);
 void func_0067C6E0(void) {
     u32 *grid;
     s32 k;
@@ -410,8 +412,7 @@ void func_0067C6E0(void) {
 }
 
 /* A character moved from the object (area) prev onto now: their counts. */
-void func_0067D7C0(s8 now, s8 prev);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; 15 instructions differ (original: 57) */
 void func_0067D7C0(s8 now, s8 prev) {
     RoomObj *o;
 
@@ -447,11 +448,7 @@ void func_0067D7C0(s8 now, s8 prev) {
 }
 #endif
 
-s32 func_0067E490(s32 *xy, f32 *pos);
-s8 func_0067D8B0(s8 x, s8 y);
-
 /* The object (area) under pos, when pos is on top of one. */
-s32 func_0067DA50(s8 *out, f32 *pos);
 s32 func_0067DA50(s8 *out, f32 *pos) {
     s32 xy[2];
     s32 r = 0;
@@ -486,20 +483,10 @@ f32 func_0067DAF0(u8 i) {
     return 50.0f * o->unk1F[1];
 }
 
-extern s8 D_0023BF48;           /* (the objects' grid has floors) */
-f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
-
-/* What's at pos on the walkable grid: -1 no pos, 0 nothing (or the floor under it is the same
-   level), 1 a cell, 2 an object's (level 0) or a walkable cell (on its floor's grid), 3 over a
-   drop; out gets the cell. */
-typedef struct {
-    s32 x;
-    s32 z;
-} GridXY;               /* a cell of the objects' grid */
-
-s8 func_0067E570(GridXY *out, f32 *pos);
 #pragma push
+
 #pragma optimization_level 4
+
 s8 func_0067E570(GridXY *out, f32 *pos) {
     s8 r = 0;
     s8 k = -1;
@@ -533,7 +520,7 @@ s8 func_0067E570(GridXY *out, f32 *pos) {
             r = 2;
         }
     } else if (lvl > 0) {
-        if (lvl == (s8)((s32)(1.0f + (func_005E5B40(pos, &kind, 0xFF) - D_00395EA0.y)) / 50)) {
+        if (lvl == (s8)((s32)(1.0f + (Coll_GetFloorHeight(pos, &kind, 0xFF) - D_00395EA0.y)) / 50)) {
             r = 0;
         } else {
             r = 3;
@@ -544,11 +531,11 @@ s8 func_0067E570(GridXY *out, f32 *pos) {
     }
     return r;
 }
+
 #pragma pop
 
 /* func_0067E570, where a cell (1) taken by an object other than skip that is full (as many
    characters on it as its type allows) counts as 2. */
-s8 func_0067E790(GridXY *out, f32 *pos, s8 skip);
 s8 func_0067E790(GridXY *out, f32 *pos, s8 skip) {
     s8 r = func_0067E570(out, pos);
     s8 n;

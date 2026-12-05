@@ -38,6 +38,22 @@ void AQQuickSort(AQNODE **v, int n);
 void CngNetAQcommandSort(AQLIST *l);
 
 // src: MH1 0x0022F430
+/* The first free node of the list's pool, 0 when there is none. */
+AQNODE *func_001C7A50(AQLIST *l) {
+    u8 *p = l->base;
+    int i;
+    int n = l->max;
+
+    for (i = 0; i < n; i++) {
+        if (!(((AQNODE *)p)->flag & 0x20)) {
+            return (AQNODE *)p;
+        }
+        p += l->esize;
+        p += 8;
+    }
+    return 0;
+}
+
 u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
     AQLIST *l;
     AQNODE *n;
@@ -67,6 +83,16 @@ u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
 }
 
 // src: MH1 0x0022F4F0
+/* 1 while the list the packet's top flag bit picks has room. */
+s32 func_001C7A10(AQUNIT *u, u8 flag) {
+    AQLIST *l = (flag & 0x80) ? &u->b : &u->a;
+
+    if (l->count < l->max) {
+        return 1;
+    }
+    return 0;
+}
+
 void CngNetAQcommandSort(AQLIST *l) {
     AQNODE *v[0x100];
 
@@ -76,6 +102,16 @@ void CngNetAQcommandSort(AQLIST *l) {
 }
 
 // src: MH1 0x0022F620
+/* The list's nodes in order, into v. */
+void MakePointerList(AQNODE **v, AQLIST *l) {
+    int i = 0;
+    AQNODE *n;
+
+    for (n = l->head; n != 0; n = n->next) {
+        v[i++] = n;
+    }
+}
+
 void AQQuickSort(AQNODE **v, int n) {
     if (n > 1) {
         AQQuickSortSub(v, 0, n - 1);

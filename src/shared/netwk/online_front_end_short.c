@@ -1,5 +1,6 @@
 /* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: outbreak, online front end). */
 #include "mh1/types.h"
+#include "netwk_front.h"
 typedef long long s64;
 typedef unsigned long long u64;
 extern s32 D_003065F4[];
@@ -93,6 +94,42 @@ void progress_gauge_advance(void) {
         D_0062EB9C[0] = temp_f1;
         if (!(temp_f1 < 100.0f)) {
             D_0062EB9C[0] = 100.0f;
+        }
+    }
+}
+
+typedef struct ObDlRow {
+    f32 f0;
+    f32 f1;
+    f32 f2;
+} ObDlRow;
+
+extern ObDlRow D_005FFEC0[];
+extern s8 D_0062E230[], D_0062E23F[], D_0062E240[];
+s32 cnLBS_Get_FileDownloadInfo();
+void *memset(void *, int, int);
+int memcpy();           /* declared this way: the original loads the source before the length */
+
+/* The download list's reply: keeps its rows and the file they describe. */
+void func_0054E7A0(NetResult res) {
+    u8 count;
+    ObDlRow *rows;
+    s32 i;
+
+    if (D_0062E230[0] != 6) {
+        if (res.val == 0) {
+            cnLBS_Get_FileDownloadInfo(&count, &rows);
+            for (i = 0; i < count; i++) {
+                D_005FFEC0[i] = *rows;
+                rows++;
+            }
+            memset((u8 *)(D_003065F4[0] + 0x15540), 0, 0x2100);
+            memcpy((u8 *)(D_003065F4[0] + 0x15540), *(void **)&D_005FFEC0[0].f2, *(s32 *)&D_005FFEC0[0].f0);
+            D_0062E240[0] = 0;
+            D_0062E23F[0]++;
+        } else if (res.val == -1) {
+            D_0062E240[0] = 0;
+            D_0062E23F[0]++;
         }
     }
 }

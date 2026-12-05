@@ -144,3 +144,47 @@ void PS2RNA_SetSfreq(ADXRNA rna, Sint32 sfreq)  {
 
     rna->sfreq = sfreq;
 }
+
+extern char D_0021F518[];
+extern char D_0021F590[];
+void scePrintf(const char *fmt, ...);
+
+void PS2RNA_SetStartSmpl(void) {
+    scePrintf(D_0021F518);
+}
+
+int PS2RNA_GetStartSmpl(void) {
+    scePrintf(D_0021F590);
+    return 0;
+}
+
+/* Keeps a volume in -999..0 at +0x30. */
+void func_0013ED78(void *rna, int vol) {
+    if (vol > 0) {
+        vol = 0;
+    }
+    if (vol < -999) {
+        vol = -999;
+    }
+    *(int *)((char *)rna + 0x30) = vol;
+}
+
+int func_0013EE30(void *rna, int n) {
+    return *(int *)((char *)rna + n * 4 + 0x38);
+}
+
+int PS2RNA_GetBitPerSmpl(void) {
+    return 16;
+}
+
+int PS2RNA_GetSjUni(char *rna, int n) {
+    int **sj = (int **)(rna + n * 4);
+
+    return sj[2][2];
+}
+
+int PS2RNA_GetSjRmt(char *rna, int n) {
+    int **sj = (int **)(rna + n * 4);
+
+    return sj[2][1];
+}

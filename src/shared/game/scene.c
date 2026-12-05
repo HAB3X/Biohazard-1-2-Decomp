@@ -1,20 +1,16 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
+/* GAME.BIN: the scene's lights, fog and camera defaults. */
+
 #include "common.h"
 #include "options.h"
 #include "scene.h"
 #include "object.h"
 #include "model.h"
 #include "enemy.h"
+#include "camera.h"
+#include "game.h"
+#include "gamedecl.h"
 
-void *memset(void *p, s32 c, u32 n);
-
-f32 func_00680D70(f32 *l, f32 *p);
-
-/* GAME.BIN: the scene's lights, fog and camera defaults. */
-
-extern s8 D_0023BF64;
-extern s8 D_0023BF60;
-extern s32 D_0023BF5C;
 /* A light of the room (0x38 bytes). */
 typedef struct {
     u8 on;              /* 0x00 */
@@ -28,10 +24,120 @@ typedef struct {
     f32 reach;          /* 0x34: (the second set) how far it reaches */
 } RoomLight;
 
+/* Clears n bytes (the game's inline loop). */
+#define CLEAR(p, n)                                                                         \
+    {                                                                                       \
+        u8 *q_ = (u8 *)(p);                                                                 \
+        s32 n_ = (n);                                                                       \
+        if (q_ != NULL) {                                                                   \
+            do {                                                                            \
+                *q_++ = 0;                                                                  \
+            } while (--n_ != 0);                                                            \
+        }                                                                                   \
+    }
+
+/* A character's blob shadow, as its shadow def says: kind 0 under one point between two bones,
+   kind 1 stretched between two such points. */
+typedef struct {
+    s16 kind;           /* 0x00 */
+    s16 size;           /* 0x02 */
+    u8 b0, b1;          /* 0x04: the first point's bones */
+    u8 b2, b3;          /* 0x06: the second's */
+    f32 v0[3];          /* 0x08 */
+    f32 v1[3];          /* 0x14 */
+    f32 v2[3];          /* 0x20 */
+    f32 v3[3];          /* 0x2C */
+} ShadowDef;
+
+/* A character's hit shape for the frame (from its shadow def): a capsule from a to b. */
+typedef struct {
+    f32 a[3];           /* 0x00 */
+    f32 b[3];           /* 0x0C */
+    f32 r;              /* 0x18: its radius */
+    f32 d[3];           /* 0x1C: b - a */
+    f32 c[3];           /* 0x28: its middle */
+    f32 bound;          /* 0x34: the radius of a sphere round it all */
+} HitShape;
+
+typedef struct {
+    f32 v[3];
+} F3s;
+
+typedef struct {
+    f32 x, y, z;
+} HitPush;
+
+/* The things held to be hit this frame. */
+typedef struct {
+    u16 mask;           /* 0x0: the kinds it collides with */
+    u16 kind;           /* 0x2: 1, 2: pushed away (func_006BC600) */
+    DrawObjFull *obj;   /* 0x4 */
+} HitEntry;
+
+/* A wall the players can't pass this frame (a door's or a shutter's: z <= its own - 200 while
+   they are below y -870). */
+typedef struct {
+    u8 on;              /* 0x0 */
+    u8 off;             /* 0x1 */
+    u8 unk2[2];
+    DrawObjFull *obj;   /* 0x4 */
+} PushWall;
+
+/* The characters' light for drawing in room group g: the brightest at the group's point (or the
+   own light set, func_00681FD0). */
+typedef struct {
+    u8 unk0[0x2B38];
+    u8 groupArg[0x18];      /* 0x2B38 */
+    f32 groupPos[0x18][3];  /* 0x2B50 */
+} RoomGroups;
+
+extern s8 D_0023BF64;
+extern s8 D_0023BF60;
 extern RoomLight D_007131A0[64];
 extern RoomLight D_007123A0[64];     /* the second set (the two strongest light the characters) */
 extern u8 D_00712320[0x80];
+extern Vec3 D_006EC0C8;         /* the direction lights point at angle 0 */
+
+/* out = a + b, each component kept within 0..1 (light colours). */
+
+extern s8 D_0048BF88[];
+extern u8 D_00343340[];         /* (SUBMAIN.BIN) the blob shadow's draw callback */
+extern HitPush D_00724230[];    /* per hit entry: a push this frame (x, z) */
+extern HitEntry D_00386650[];
+extern PushWall D_00386610[];
+extern DrawObjFull D_00476DD0[];
+extern u32 D_0023BE14;          /* players */
+extern f32 D_00239CDC;          /* pi / 2 */
+extern f32 D_00239CE0;
+extern s16 D_0023AE8C;          /* -1, -1 */
+extern s8 D_007160F9[];
+extern s8 D_007160FA[];
+extern s8 D_007160FC[];
+extern RoomGroups D_00470090;
+
+void *memset(void *p, s32 c, u32 n);
+f32 func_00680D70(f32 *l, f32 *p);
 void flSetRenderState(s32 cmd, u32 arg);
+void func_00340310(s32 x, s32 y, s32 z, Mat44 *m);     /* SUBMAIN.BIN: rotation from angles */
+void func_00340560(Vec3 *out, Vec3 *to, Vec3 *from);    /* SUBMAIN.BIN */
+void flvecApplyMat33(Vec3 *out, Vec3 *v, Mat44 *m);
+void flvecNormalize(Vec3 *v);
+void func_00347830(DrawObjFull *o);
+s32 func_00346C50(const f32 *a, const f32 *b);
+void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);
+u8 func_006BCEF0(f32 ra, f32 rb, f32 *ca, f32 *cb, f32 *push);
+u8 func_006BCFB0(f32 r, HitShape *w, f32 *c, f32 *push);
+u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push);
+s32 func_001AF510(void);
+void func_006BC600(s8 ki, s8 kj, f32 *push);
+u8 func_006BC150(DrawObjFull *o, HitShape *w, u16 mask, s8 i);
+void func_006BE610(PushWall *w);
+f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
+void func_00680EF0(f32 *p, s32 group);
+void func_0067ACB0(void);
+void func_0067B420(u16 room);
+void func_00681FD0(void);
+void *func_00680880(void);
 
 #ifdef NON_MATCHING   /* same stores, scheduled in a different order */
 void func_0067ED70(void) {
@@ -174,9 +280,6 @@ void func_0067ED70(void) {
 }
 #endif
 
-#include "camera.h"
-#include "game.h"
-
 static inline s16 clamp_color(s16 c, s16 add) {
     s16 v;
 
@@ -184,12 +287,7 @@ static inline s16 clamp_color(s16 c, s16 add) {
     return v < 0 ? 0 : v > 0xFF ? 0xFF : v;
 }
 
-void func_00340310(s32 x, s32 y, s32 z, Mat44 *m);     /* SUBMAIN.BIN: rotation from angles */
-void func_00340560(Vec3 *out, Vec3 *to, Vec3 *from);    /* SUBMAIN.BIN */
-void flvecApplyMat33(Vec3 *out, Vec3 *v, Mat44 *m);
-void flvecNormalize(Vec3 *v);
 static void func_00681340(Vec3 *out, Vec3 *v, Vec3 *a);
-extern Vec3 D_006EC0C8;         /* the direction lights point at angle 0 */
 
 /* Mode 0: three lights from angles (the third may follow the camera), ambient and fog. */
 void func_0067F320(void) {
@@ -235,8 +333,8 @@ void func_0067F320(void) {
     }
     flSetRenderState(0x11, *(u32 *)&far);
     flSetRenderState(0x67, -1);
-    flSetRenderState(0x14, D_00305FA0.fogColor[2] | ((D_00305FA0.fogColor[0] << 16) | 0xFF000000 |
-                                                 (D_00305FA0.fogColor[1] << 8)));
+    flSetRenderState(0x14, D_00305FA0.fogColor[2] |
+                               ((D_00305FA0.fogColor[0] << 16) | 0xFF000000 | (D_00305FA0.fogColor[1] << 8)));
 }
 
 /* Mode 1: ambient and the first light as it is. */
@@ -302,34 +400,8 @@ void func_0067F290(s32 mode) {
     }
 }
 
-
-/* out = a + b, each component kept within 0..1 (light colours). */
-extern f32 D_00239CA8;          /* the strength of a light right at its source */
-f32 flvecCalcDistance(const f32 *a, const f32 *b);
-
-void func_00347830(DrawObjFull *o);
-extern s8 D_0048BF88[];
-extern u8 D_00343340[];         /* (SUBMAIN.BIN) the blob shadow's draw callback */
-f32 func_00341860(f32 x);
-s32 func_00346C50(const f32 *a, const f32 *b);
-
-void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);
-
-/* Clears n bytes (the game's inline loop). */
-#define CLEAR(p, n)                                                                         \
-    {                                                                                       \
-        u8 *q_ = (u8 *)(p);                                                                 \
-        s32 n_ = (n);                                                                       \
-        if (q_ != NULL) {                                                                   \
-            do {                                                                            \
-                *q_++ = 0;                                                                  \
-            } while (--n_ != 0);                                                            \
-        }                                                                                   \
-    }
-
 /* A point of o's: the offset va from bone a, vb from bone b, or halfway between them (moved by
    o's last step); o's position with neither (0xFF). */
-void func_006BCAA0(DrawObjFull *o, f32 *out, u8 a, u8 b, f32 *va, f32 *vb);
 void func_006BCAA0(DrawObjFull *o, f32 *out, u8 a, u8 b, f32 *va, f32 *vb) {
     Vec3 pa;
     Vec3 pb;
@@ -364,40 +436,7 @@ void func_006BCAA0(DrawObjFull *o, f32 *out, u8 a, u8 b, f32 *va, f32 *vb) {
     func_003404F0((Vec3 *)out, (Vec3 *)out, &d);
 }
 
-/* A character's blob shadow, as its shadow def says: kind 0 under one point between two bones,
-   kind 1 stretched between two such points. */
-typedef struct {
-    s16 kind;           /* 0x00 */
-    s16 size;           /* 0x02 */
-    u8 b0, b1;          /* 0x04: the first point's bones */
-    u8 b2, b3;          /* 0x06: the second's */
-    f32 v0[3];          /* 0x08 */
-    f32 v1[3];          /* 0x14 */
-    f32 v2[3];          /* 0x20 */
-    f32 v3[3];          /* 0x2C */
-} ShadowDef;
-
-/* A character's hit shape for the frame (from its shadow def): a capsule from a to b. */
-typedef struct {
-    f32 a[3];           /* 0x00 */
-    f32 b[3];           /* 0x0C */
-    f32 r;              /* 0x18: its radius */
-    f32 d[3];           /* 0x1C: b - a */
-    f32 c[3];           /* 0x28: its middle */
-    f32 bound;          /* 0x34: the radius of a sphere round it all */
-} HitShape;
-
-typedef struct {
-    f32 v[3];
-} F3s;
-
-typedef struct {
-    f32 x, y, z;
-} HitPush;
-extern HitPush D_00724230[];    /* per hit entry: a push this frame (x, z) */
-
 /* o's hit shape (hit entry i): its shadow def's point(s), moved by the entry's push. */
-void func_006BCCC0(DrawObjFull *o, HitShape *w, s16 i);
 void func_006BCCC0(DrawObjFull *o, HitShape *w, s16 i) {
     ShadowDef *d = (ShadowDef *)o->unk1A8;
 
@@ -430,25 +469,6 @@ void func_006BCCC0(DrawObjFull *o, HitShape *w, s16 i) {
     }
 }
 
-/* The things held to be hit this frame. */
-typedef struct {
-    u16 mask;           /* 0x0: the kinds it collides with */
-    u16 kind;           /* 0x2: 1, 2: pushed away (func_006BC600) */
-    DrawObjFull *obj;   /* 0x4 */
-} HitEntry;
-
-extern HitEntry D_00386650[];
-extern s16 D_0023BD94;          /* entries */
-extern f32 D_00239E88;          /* (the least overlap that counts) */
-f32 flvecInnerProduct(const f32 *a, const f32 *b);
-void func_003405D0(f32 *out, const f32 *v, f32 s);
-u8 func_006BCEF0(f32 ra, f32 rb, f32 *ca, f32 *cb, f32 *push);
-u8 func_006BCFB0(f32 r, HitShape *w, f32 *c, f32 *push);
-f32 flAbs(f32 x);
-f32 flvecCalcLength(const f32 *v);
-void flvecOuterProduct(f32 *out, const f32 *a, const f32 *b);
-void flvecCopy(f32 *dst, const f32 *src);
-
 /* push = v scaled to stretch from len out to r (len 0: left alone). */
 void func_006BDCC0(f32 r, f32 len, f32 *v, f32 *push) {
     if (len != 0.0f) {
@@ -461,7 +481,6 @@ void func_006BDCC0(f32 r, f32 len, f32 *v, f32 *push) {
 }
 
 /* The point of segment a..b (direction dir, length len) closest to p. */
-void func_006BDD20(f32 len, f32 *a, f32 *b, f32 *dir, f32 *p, f32 *out);
 void func_006BDD20(f32 len, f32 *a, f32 *b, f32 *dir, f32 *p, f32 *out) {
     Vec3 v;
     f32 t;
@@ -478,14 +497,12 @@ void func_006BDD20(f32 len, f32 *a, f32 *b, f32 *dir, f32 *p, f32 *out) {
     }
     func_003405D0(&v.x, dir, t);
     func_003404F0((Vec3 *)out, (Vec3 *)a, &v);
-
 }
 
 /* Capsule a against capsule b (radii summed): 1 when they overlap, with how to push a off (out of
    b) in push. The axes' closest points: parallel axes by their distance and ends, else clamped to
    each segment. */
-u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; 272 instructions differ (original: 692) */
 u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
     Vec3 da;
     Vec3 db;
@@ -542,8 +559,7 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
             c.y = da.y;
             c.z = da.z;
             flvecOuterProduct(&n.x, &da.x, &c.x);
-            if (flAbs(n.x) < D_00239E88 && flAbs(n.y) < D_00239E88 &&
-                flAbs(n.z) < D_00239E88) {
+            if (flAbs(n.x) < D_00239E88 && flAbs(n.y) < D_00239E88 && flAbs(n.z) < D_00239E88) {
                 c.y += 5.0f;
                 flvecOuterProduct(&n.x, &da.x, &c.x);
             }
@@ -735,13 +751,10 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
     return 0;
 }
 #endif
-extern u8 D_30659C[];
-s32 func_001AF510(void);
 
 /* Pushes hit entries i and j apart by push: the lighter one (0x199) all the way, else the one
    that moved, else both half; online, each pair only so often (0x1E1). The pushes are kept in
    D_00724230. */
-void func_006BC600(s8 ki, s8 kj, f32 *push);
 #ifdef NON_MATCHING   /* registers (a, b in s3, s2), the push table's field relocations */
 void func_006BC600(s8 ki, s8 kj, f32 *push) {
     s32 j = kj;
@@ -803,7 +816,6 @@ void func_006BC600(s8 ki, s8 kj, f32 *push) {
 
 /* Hit entry i (o, shape w) against the others of the kinds in mask: the one overlapping most
    (ahead of o, for kind 1) is pushed off; 1 when there was one. */
-u8 func_006BC150(DrawObjFull *o, HitShape *w, u16 mask, s8 i);
 #ifdef NON_MATCHING   /* first draft: registers and the stack (the original keeps &w->c[1], &w->c[2] on the stack) */
 u8 func_006BC150(DrawObjFull *o, HitShape *w, u16 mask, s8 i) {
     f32 c[3];
@@ -931,22 +943,7 @@ void func_006BE2F0(DrawObjFull *o, HitShape *w) {
     o->unk1A6 = func_00346C50(w->a, w->b);
 }
 
-/* A wall the players can't pass this frame (a door's or a shutter's: z <= its own - 200 while
-   they are below y -870). */
-typedef struct {
-    u8 on;              /* 0x0 */
-    u8 off;             /* 0x1 */
-    u8 unk2[2];
-    DrawObjFull *obj;   /* 0x4 */
-} PushWall;
-
-extern PushWall D_00386610[];
-extern DrawObjFull D_00476DD0[];
-extern u32 D_0023BE14;          /* players */
-s32 is_idle(void);
-
 /* Keeps the players (online, ours; offline, the one played) behind wall w. */
-void func_006BE610(PushWall *w);
 #ifdef NON_MATCHING   /* registers; the original keeps &p->unk38[2] for the store */
 void func_006BE610(PushWall *w) {
     DrawObjFull *o = w->obj;
@@ -989,7 +986,6 @@ void func_006BE5C0(void) {
     }
 }
 
-void func_006BE3B0(DrawObjFull *o);
 void func_006BE3B0(DrawObjFull *o) {
     f32 p[4];
     f32 a[4];
@@ -1023,8 +1019,6 @@ void func_006BE3B0(DrawObjFull *o) {
         o->unk1A6 = func_00346C50(a, b);
     }
 }
-f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
-void func_001B1460(void *fn, void *a, void *b);
 
 /* A blob shadow under o, on the floor below its shadow point when that is close under it. */
 void func_00680790(DrawObjFull *o) {
@@ -1036,7 +1030,7 @@ void func_00680790(DrawObjFull *o) {
         p[0] = o->unk19C;
         p[2] = o->unk1A0;
         p[1] = 50.0f + o->unk38[1];
-        p[1] = func_005E5B40(p, &kind, 0xFF);
+        p[1] = Coll_GetFloorHeight(p, &kind, 0xFF);
         if (p[1] < 10.0f + o->unk38[1]) {
             p[1] += 3.0f;
             func_001B1460(D_00343340, o, p);
@@ -1089,8 +1083,7 @@ void func_00680590(DrawObjFull *o) {
     case 2:
         m = (D_00305FA0.shadows & 0xC0) >> 6;
         if (m == 0) {
-            if (D_00357500[o->kind].defs[o->unkBBA].hasData == 0 ||
-                ((Slot1468 *)o->model)->unk1460 == NULL) {
+            if (D_00357500[o->kind].defs[o->unkBBA].hasData == 0 || ((Slot1468 *)o->model)->unk1460 == NULL) {
                 func_00680790(o);
             } else {
                 func_00347830(o);
@@ -1175,7 +1168,6 @@ RoomLight *func_00680C30(void) {
 }
 
 /* Frees a light of the second set; 1 when it was on. */
-s32 func_00680CA0(RoomLight *l);
 s32 func_00680CA0(RoomLight *l) {
     if (D_0023BF60 <= 0) {
         return 0;
@@ -1189,7 +1181,6 @@ s32 func_00680CA0(RoomLight *l) {
 }
 
 /* Adds a light of the second set from def (0x34 bytes: color on), of the group and kind. */
-RoomLight *func_00680D00(void *def, u8 group, u8 kind);
 RoomLight *func_00680D00(void *def, u8 group, u8 kind) {
     RoomLight *l;
 
@@ -1229,11 +1220,6 @@ f32 func_00680D70(f32 *l, f32 *p) {
     return k * m;
 }
 
-extern f32 D_00239CDC;          /* pi / 2 */
-extern f32 D_00239CE0;
-extern s16 D_0023AE8C;          /* -1, -1 */
-f32 func_00191B70(f32 x);
-
 /* How bright light l (from its colour) is at p: falling off to 0 at l[12] by a quarter cosine,
    times its brightest channel; -1 without either. */
 f32 func_00680E20(f32 *l, f32 *p) {
@@ -1266,7 +1252,6 @@ f32 func_00680E20(f32 *l, f32 *p) {
    characters' other two lights (Scene b[1], b[2]); kind 0 lights over D_00239CE0 count 0.5,
    kind 4 1, kind 2 none; the others' colours are scaled to their strength and added to the
    ambient (unk310). */
-void func_00680EF0(f32 *p, s32 group);
 #ifdef NON_MATCHING   /* register allocation and the lights' address arithmetic */
 void func_00680EF0(f32 *p, s32 group) {
     s8 idx[2];
@@ -1368,7 +1353,6 @@ static void func_00681340(Vec3 *out, Vec3 *a, Vec3 *b) {
     out->z = out->z < 0.0f ? 0.0f : out->z > 1.0f ? 1.0f : out->z;
 }
 
-void func_00681440(void);
 /* Restores the renderer's first light (mode 2's, moved by unk304). */
 void func_00681440(void) {
     Light l;
@@ -1379,13 +1363,6 @@ void func_00681440(void) {
     flSetRenderState(0x5A, (u32)&l);
 }
 
-extern s8 D_007160F9[];
-extern s8 D_007160FA[];
-extern s8 D_007160FC[];
-void func_0067ACB0(void);
-void func_0067B310(void);
-void func_0067B420(u16 room);
-
 void func_0067B2C0(void) {
     func_0067ACB0();
     func_0067B420(D_00306590.unk1A);
@@ -1395,17 +1372,6 @@ void func_0067B2C0(void) {
     func_0067B310();
 }
 
-/* The characters' light for drawing in room group g: the brightest at the group's point (or the
-   own light set, func_00681FD0). */
-typedef struct {
-    u8 unk0[0x2B38];
-    u8 groupArg[0x18];      /* 0x2B38 */
-    f32 groupPos[0x18][3];  /* 0x2B50 */
-} RoomGroups;
-
-extern RoomGroups D_00470090;
-void func_00681FD0(void);
-
 void func_00680BC0(u8 g, u8 own) {
     if (own == 1) {
         func_00681FD0();
@@ -1413,8 +1379,6 @@ void func_00680BC0(u8 g, u8 own) {
     }
     func_00680AB0(D_00470090.groupPos[g], D_00470090.groupArg[g]);
 }
-
-void *func_00680880(void);
 
 /* A new entry from func_00680880 with src's 0x34 bytes (when given) copied in at 4 and b at 1. */
 void *func_00680950(void *src, s32 b) {

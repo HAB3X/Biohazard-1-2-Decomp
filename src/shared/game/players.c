@@ -1,29 +1,64 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
+/* The players when a room starts. */
+
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
 #include "model.h"
 #include "thing.h"
+#include "gamedecl.h"
 
-/* The players when a room starts. */
+/* The play record: distance moved and frames spent in each condition. */
+typedef struct {
+    f32 dist;           /* 0x00 */
+    u8 unk4[0x18 - 4];
+    s32 fine;           /* 0x18 */
+    s32 caution;        /* 0x1C: (and 0.25-0.5 of health) */
+    s32 danger;         /* 0x20 */
+    s32 status1;        /* 0x24 */
+    s32 status2;        /* 0x28 */
+} PlayRecord;
 
-void *memset(void *p, s32 c, u32 n);
+/* A start point for the players (room data). */
+typedef struct {
+    s32 x;              /* 0x00 */
+    s32 z;              /* 0x04 */
+    s32 angle;          /* 0x08 */
+    s32 unkC[2];
+    s32 y;              /* 0x14 */
+    s32 unk18[2];
+} StartPoint;           /* 0x20 */
+
+/* (D_0048AC10 + 0x280: per player, whether it was placed and on which start point) */
+typedef struct {
+    u8 placed;
+    u8 unk1;
+    u8 point;
+} PlayerPlace;
+
+typedef struct {
+    u8 unk0[0x280];
+    PlayerPlace place[8];
+} ScenePlaces;
+
 extern DrawObjFull D_00476DD0[];
 extern u32 D_0023BE14;              /* players */
 extern Thing *D_0023BDF4;           /* the room's things */
-s32 is_idle(void);
+extern s16 D_0023BF0C;
+extern PlayRecord D_00389650;
+extern s32 D_0023BE10;          /* start points */
+extern StartPoint D_00489C10[];
+
+void *memset(void *p, s32 c, u32 n);
 s32 func_001AF510(void);
-void func_001AF1C0(u8 player);
 void func_001924A0(void *bones);
 void func_00825E30(s32 a);
 void func_00822150(DrawObjFull *p, s32 a);
-void func_005811A0(void);
 void func_006B9BE0(u8 a);
 void func_006B9CC0(u16 scenario);
 void func_0061D7A0(DrawObjFull *p, s32 a);
 void func_0064C620(DrawObjFull *p, s32 a);
-void func_00635780(s32 a);
 void func_005C5A90(DrawObjFull *p, s32 a);
 void func_00635920(DrawObjFull *p);
 void func_0062E1E0(DrawObjFull *p, s32 a);
@@ -31,10 +66,32 @@ void func_005A4490(DrawObjFull *p, s16 id, f32 a, f32 b);
 void func_0055C4E0(DrawObjFull *p);
 void func_00556BD0(DrawObjFull *p);
 void func_005AEDB0(DrawObjFull *p);
+void func_00822290(void);
+void func_00822440(DrawObjFull *p);
+void func_00637B40(DrawObjFull *p);
+void func_005E9220(void *o);
+void func_001AFC60(DrawObjFull *p);
+void func_00637C60(DrawObjFull *p);
+void func_006399A0(void *o);
+s32 func_00632DC0(DrawObjFull *p);
+void func_0062CB30(void *o);
+void func_0062CA30(void *o);
+void func_0062CD00(void *o);
+void func_0062CC50(void *o);
+void func_00346B90(void *o);
+s32 func_0067DA50(s8 *area, f32 *pos);
+void func_00633BC0(DrawObjFull *p);
+void func_005516D0(void *o);
+void func_00634670(void *o);
+void func_0062D2C0(void *o);
+void Char_ReadHeadTurn(DrawObjFull *p, s32 a);
+void func_0062F9B0(DrawObjFull *p, u8 mode);
+void func_005E9390(void *o);
+s32 func_001AF540(DrawObjFull *p);
+void flMemcpy(void *dst, void *src, s32 size);
 
 /* Us (or, online, a player of this machine). */
-void func_006391E0(DrawObjFull *p);
-void func_006391E0(DrawObjFull *p) {
+void Player_RoomStartOwn(DrawObjFull *p) {
     p->unk1E2 = D_00306590.unk1C;
     p->visible = 1;
     if (is_idle() == 1) {
@@ -100,8 +157,7 @@ void func_006391E0(DrawObjFull *p) {
 }
 
 /* The others. */
-void func_00639400(DrawObjFull *p);
-void func_00639400(DrawObjFull *p) {
+void Player_RoomStartOther(DrawObjFull *p) {
     if (func_001AF510() == 0) {
         p->unk1E2 = D_00306590.unk1C;
         p->visible = 1;
@@ -177,8 +233,7 @@ void func_00639400(DrawObjFull *p) {
 }
 
 /* A player's state when a room starts. */
-void func_00639650(DrawObjFull *p);
-void func_00639650(DrawObjFull *p) {
+void Player_RoomStart(DrawObjFull *p) {
     u8 i;
 
     if (p->active == 0) {
@@ -210,24 +265,23 @@ void func_00639650(DrawObjFull *p) {
     }
     if (is_idle() == 1) {
         if (p->kind == 0) {
-            func_006391E0(p);
+            Player_RoomStartOwn(p);
         } else {
-            func_00639400(p);
+            Player_RoomStartOther(p);
         }
         if (p->isNpc != 0) {
             func_00822150(p, 0);
         }
     } else if (p->kind == D_0048BF60.unk1D) {
-        func_006391E0(p);
+        Player_RoomStartOwn(p);
     } else {
-        func_00639400(p);
+        Player_RoomStartOther(p);
     }
     func_001AF1C0(p->kind);
 }
 
 /* The players when a room starts, then what goes with them. */
-void func_00639800(void);
-void func_00639800(void) {
+void Players_RoomStart(void) {
     DrawObjFull *p;
     Thing *t;
     u8 i;
@@ -236,7 +290,7 @@ void func_00639800(void) {
         func_00825E30(2);
     }
     for (i = 0; i < D_0023BE14; i++) {
-        func_00639650(&D_00476DD0[i]);
+        Player_RoomStart(&D_00476DD0[i]);
     }
     if (is_idle() == 1) {
         func_00825E30(0);
@@ -260,29 +314,10 @@ void func_00639800(void) {
     }
 }
 
-extern s16 D_0023BF0C;
-void func_00822290(void);
-void func_00822440(DrawObjFull *p);
-void func_00637B40(DrawObjFull *p);
-void func_005E9220(void *o);
-void func_001AFC60(DrawObjFull *p);
-void func_00637C60(DrawObjFull *p);
-void func_006399A0(void *o);
-s32 func_00632DC0(DrawObjFull *p);
-void func_0062CB30(void *o);
-void func_0062CA30(void *o);
-void func_0062CD00(void *o);
-void func_0062CC50(void *o);
-void func_00346B90(void *o);
-s32 func_0067DA50(s8 *area, f32 *pos);
-void func_0067D7C0(s8 area, s8 prev);
-f32 func_0067DAF0(u8 area);
-void func_00633BC0(DrawObjFull *p);
-
-/* Once a frame: the players (offline, each one is "us" in turn while it runs). */
-void func_006383E0(void);
-#ifdef NON_MATCHING   /* first draft */
+/* Once a frame: each active player's control step, movement, area checks and flags (offline, each one is "us"
+   in turn while it runs). */
 #ifdef VERSION_F2
+#ifdef NON_MATCHING /* File 2: 21 instructions differ */
 /* File 2's own: the area's table (0x40 bytes each; 0x19: which players (1 << kind) its entering touches), and the
    area functions and others it calls instead. */
 typedef struct {
@@ -290,6 +325,7 @@ typedef struct {
     u8 who;             /* 0x19 */
     u8 unk1A[0x40 - 0x1A];
 } AreaDef;
+
 extern AreaDef D_00395720[];
 void func_00640410(DrawObjFull *p);
 s32 func_00638990(DrawObjFull *p);
@@ -305,7 +341,8 @@ static inline s32 S32Val(s32 v) {
     return v;
 }
 
-void func_006383E0(void) {
+/* Once a frame: the players (offline, each one is "us" in turn while it runs). */
+void Players_Update(void) {
     u8 i;
     DrawObjFull *p;
     s8 area;
@@ -323,7 +360,7 @@ void func_006383E0(void) {
         *(s32 *)p->unk194 = 0;
         p->unkC82 = 0;
         p->unkD92 = 0;
-        p->unkB9D[1] = 0;
+        p->unkBB5[1] = 0;
         p->unk54A = 0;
         p->unkBDC[0] = 0;
         p->unkBDC[1] = 0;
@@ -348,7 +385,7 @@ void func_006383E0(void) {
                 if (is_idle() == 1) {
                     func_00637B40(p);
                 }
-                p->unkC53[0] = 0;
+                p->unkC53 = 0;
                 p->unkBA0 &= ~0x2000;
                 p->unkBA0 &= 0xFEFFFFFF;
                 p->unkBA4 &= 0xFA9CFEFF;
@@ -404,7 +441,7 @@ void func_006383E0(void) {
             func_0064C620(p, 7);
             p->unkD92 = 0;
         }
-        p->unkC53[0] = 0;
+        p->unkC53 = 0;
         FIELD(p, u8, 0x10D1) = 0;   /* (its unk10A9: File 2's fields past 0xFB0 aren't all mapped) */
         if (func_001B6980(8)) {
             p->unkBA0 |= 0x10000000;
@@ -420,8 +457,9 @@ void func_006383E0(void) {
         D_0048BF60.unk1D = 0;
     }
 }
+#endif
 #else
-void func_006383E0(void) {
+void Players_Update(void) {
     u8 i;
     DrawObjFull *p;
     s8 area;
@@ -461,7 +499,7 @@ void func_006383E0(void) {
                 if (is_idle() == 1) {
                     func_00637B40(p);
                 }
-                p->unkC53[0] = 0;
+                p->unkC53 = 0;
                 p->unkBA0 &= 0xFF7FFFFF;
                 p->unkBA0 &= ~0x4000;
                 p->unkBA4 &= 0xFA9CFEFF;
@@ -512,7 +550,7 @@ void func_006383E0(void) {
             func_0064C620(p, 7);
             p->unkD92 = 0;
         }
-        p->unkC53[0] = 0;
+        p->unkC53 = 0;
         p->unk10A9 = 0;
         p->unkBA0 &= 0xFFBFFFFF;
         if (p->kind == D_0048BF60.unk1D) {
@@ -523,33 +561,10 @@ void func_006383E0(void) {
         D_0048BF60.unk1D = 0;
     }
 }
-#endif /* VERSION_F2 */
 #endif
 
-/* The play record: distance moved and frames spent in each condition. */
-typedef struct {
-    f32 dist;           /* 0x00 */
-    u8 unk4[0x18 - 4];
-    s32 fine;           /* 0x18 */
-    s32 caution;        /* 0x1C: (and 0.25-0.5 of health) */
-    s32 danger;         /* 0x20 */
-    s32 status1;        /* 0x24 */
-    s32 status2;        /* 0x28 */
-} PlayRecord;
-
-extern PlayRecord D_00389650;
-void func_005516D0(void *o);
-void func_00634670(void *o);
-void func_0062D2C0(void *o);
-void func_0062F930(DrawObjFull *p, s32 a);
-void func_0062F9B0(DrawObjFull *p, u8 mode);
-void func_005E9390(void *o);
-s32 func_001AF540(DrawObjFull *p);
-f32 flAbs(f32 x);
-
 /* Once a frame, after the players' update: their motions, and the play record. */
-void func_00638850(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 99 instructions differ (original: 225), File 2: 193 instructions differ (original: 238) */
 void func_00638850(void) {
     DrawObjFull *p;
     f32 h;
@@ -577,7 +592,7 @@ void func_00638850(void) {
                 switch (p->unk54F) {
                 case 0:
                     if (p->act[1] != 0) {
-                        func_0062F930(p, 1);
+                        Char_ReadHeadTurn(p, 1);
                     } else {
                         func_0062F9B0(p, 1);
                     }
@@ -594,16 +609,16 @@ void func_00638850(void) {
                         break;
                     case 0x2011:
                     case 0x2014:
-                        func_0062F930(p, 1);
+                        Char_ReadHeadTurn(p, 1);
                         break;
                     }
                     break;
                 default:
-                    func_0062F930(p, 1);
+                    Char_ReadHeadTurn(p, 1);
                     break;
                 }
             } else {
-                func_0062F930(p, 1);
+                Char_ReadHeadTurn(p, 1);
             }
         }
         func_005E9390(p);
@@ -633,35 +648,8 @@ void func_00638850(void) {
 }
 #endif
 
-/* A start point for the players (room data). */
-typedef struct {
-    s32 x;              /* 0x00 */
-    s32 z;              /* 0x04 */
-    s32 angle;          /* 0x08 */
-    s32 unkC[2];
-    s32 y;              /* 0x14 */
-    s32 unk18[2];
-} StartPoint;           /* 0x20 */
-
-/* (D_0048AC10 + 0x280: per player, whether it was placed and on which start point) */
-typedef struct {
-    u8 placed;
-    u8 unk1;
-    u8 point;
-} PlayerPlace;
-
-typedef struct {
-    u8 unk0[0x280];
-    PlayerPlace place[8];
-} ScenePlaces;
-
-extern s32 D_0023BE10;          /* start points */
-extern StartPoint D_00489C10[];
-void flMemcpy(void *dst, void *src, s32 size);
-
 /* Takes the room's start points from f and puts each player not yet placed (and not in one of
    the 0x5E0 states) on its own. */
-void func_00631290(s32 *f);
 void func_00631290(s32 *f) {
     DrawObjFull *p;
     StartPoint *s;
@@ -673,8 +661,7 @@ void func_00631290(s32 *f) {
     n = D_0023BE14;
     for (i = 0; i < n; i++) {
         p = &D_00476DD0[i];
-        if (p->active != 0 && ((ScenePlaces *)&D_0048AC10)->place[i].placed == 0 &&
-            !(p->unkBA0 & 0x5E0)) {
+        if (p->active != 0 && ((ScenePlaces *)&D_0048AC10)->place[i].placed == 0 && !(p->unkBA0 & 0x5E0)) {
             s = &D_00489C10[((ScenePlaces *)&D_0048AC10)->place[i].point];
             p->unk38[0] = s->x;
             p->unk38[1] = s->y;

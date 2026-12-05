@@ -90,6 +90,6 @@ void sslcert_set_clear(void);
 int SSLCERT_normal_setup(void);
 
 /* cert_oid.c */
-const char *SSLCERT_OID_to_string(const unsigned char *oid, int len, int shortform);
+const char *SSLCERT_OID_to_string(const unsigned char *oid, long len, int shortform);
 
 #endif

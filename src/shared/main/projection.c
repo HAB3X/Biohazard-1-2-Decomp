@@ -250,3 +250,8 @@ void flvecrRotTransPers(f32 *out, const f32 *v) {
     flmatMul2((f32 *)&m, (f32 *)&D_002771E0);
     flvecApplyMatTrans(out, v, (f32 *)&m);
 }
+
+/* Copies scratchpad matrix n (at 0x70003700) to dst. */
+void func_001919D0(Mat44 *dst, s32 n) {
+    *dst = ((Mat44 *)PS2_SPR(0x70003700))[n];
+}

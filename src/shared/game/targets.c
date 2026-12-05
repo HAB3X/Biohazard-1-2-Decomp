@@ -1,9 +1,10 @@
+/* GAME.BIN: a thing's distance and direction to its target, from the relation tables that
+   relations.c fills each frame. */
+
 #include "common.h"
 #include "thing.h"
 #include "object.h"
-
-/* GAME.BIN: a thing's distance and direction to its target, from the relation tables that
-   relations.c fills each frame. */
+#include "gamedecl.h"
 
 typedef struct {
     f32 dist;           /* 0x0 */
@@ -20,15 +21,19 @@ typedef struct {
     s8 index;           /* 0x3 */
 } ObjHead;
 
+/* A character as func_00579C10 sees it. */
+typedef struct {
+    u8 unk0[2];
+    u8 type;            /* 0x02: 0 a player, 1 an NPC */
+} TargetHead;
+
 extern Relation D_00385490[8][50];      /* players to things */
 extern Relation D_003844F0[10][50];     /* NPCs to things */
 extern DrawObjFull D_00476DD0[];        /* the players */
 extern Npc D_003E8230[];                /* the NPCs */
 
-f32 func_00341860(f32 x);               /* square root */
-
 /* How far player p is from t. */
-f32 func_00579440(Thing *t, s8 p) {
+f32 Thing_GetPlayerDistance(Thing *t, s8 p) {
     if (t == NULL) {
         return 0.0f;
     }
@@ -36,7 +41,7 @@ f32 func_00579440(Thing *t, s8 p) {
 }
 
 /* Which way player p is from t, relative to its heading. */
-u16 func_005795F0(Thing *t, s8 p) {
+u16 Thing_GetPlayerAngle(Thing *t, s8 p) {
     if (t == NULL) {
         return 0;
     }
@@ -44,7 +49,6 @@ u16 func_005795F0(Thing *t, s8 p) {
 }
 
 /* Which way player p is from t, from t's facing away. */
-u16 func_00579590(Thing *t, s8 p);
 u16 func_00579590(Thing *t, s8 p) {
     if (t == NULL) {
         return 0;
@@ -54,7 +58,6 @@ u16 func_00579590(Thing *t, s8 p) {
 
 /* Whether t and its target stand on floors of the same kind (bit 0 of the floor id clear for
    both). */
-s8 func_00579C60(Thing *t);
 s8 func_00579C60(Thing *t) {
     void *p = t->target;
 
@@ -68,7 +71,7 @@ s8 func_00579C60(Thing *t) {
 }
 
 /* How far NPC n is from t. */
-f32 func_00579810(Thing *t, s8 n) {
+f32 Thing_GetNpcDistance(Thing *t, s8 n) {
     if (t == NULL) {
         return 0.0f;
     }
@@ -76,22 +79,15 @@ f32 func_00579810(Thing *t, s8 n) {
 }
 
 /* Which way NPC n is from t, relative to its heading. */
-u16 func_00579960(Thing *t, s8 n) {
+u16 Thing_GetNpcAngle(Thing *t, s8 n) {
     if (t == NULL) {
         return 0;
     }
     return D_003844F0[n][t->index].angle + 0x8000 - t->rot[1];
 }
 
-/* A character as func_00579C10 sees it. */
-typedef struct {
-    u8 unk0[2];
-    u8 type;            /* 0x02: 0 a player, 1 an NPC */
-} TargetHead;
-
 /* Takes t's candidate target (unkB24) when it is a player or an NPC (its number in unkB1D);
    otherwise clears unkB1E. Returns whether it did. */
-s32 func_00579C10(Thing *t);
 s32 func_00579C10(Thing *t) {
     TargetHead *p = t->unkB24;
     s32 ok = 0;
@@ -115,11 +111,11 @@ void func_00579A40(Thing *t, ObjHead *target) {
     if (target != NULL) {
         t->unkC3C = t->unkBD4;
         if (target->type == 0) {
-            t->unkBD4 = func_00579440(t, target->index);
-            t->unkBD8 = func_005795F0(t, target->index);
+            t->unkBD4 = Thing_GetPlayerDistance(t, target->index);
+            t->unkBD8 = Thing_GetPlayerAngle(t, target->index);
         } else if (target->type == 1) {
-            t->unkBD4 = func_00579810(t, target->index);
-            t->unkBD8 = func_00579960(t, target->index);
+            t->unkBD4 = Thing_GetNpcDistance(t, target->index);
+            t->unkBD8 = Thing_GetNpcAngle(t, target->index);
         }
     }
 }
@@ -166,7 +162,7 @@ u16 func_005796E0(Thing *t, s8 p) {
 }
 
 /* Whether player p is hidden from t. */
-u8 func_00579740(Thing *t, s8 p) {
+u8 Thing_IsPlayerHidden(Thing *t, s8 p) {
     if (t == NULL) {
         return 0;
     }
@@ -197,9 +193,9 @@ s16 func_00579B30(Thing *t, ObjHead *target) {
         return a;
     }
     if (target->type == 0) {
-        a = func_005795F0(t, target->index);
+        a = Thing_GetPlayerAngle(t, target->index);
     } else if (target->type == 1) {
-        a = func_00579960(t, target->index);
+        a = Thing_GetNpcAngle(t, target->index);
     }
     return a;
 }

@@ -416,3 +416,23 @@ int SVM_SetCbTestAndSet(SvmTasFunc func);
 void SVM_DelCbTestAndSet(void)  {
     SVM_SetCbTestAndSet(0);
 }
+
+void SVM_Lock(void) {
+    svm_lock(1);
+}
+
+void SVM_LockRsc(void) {
+    svm_lock(4);
+}
+
+void SVM_LockThrd(void) {
+    svm_lock(5);
+}
+
+void SVM_LockEtc(void) {
+    svm_lock(1000);
+}
+
+void SVM_UnlockVar(void) {
+    svm_unlock(2);
+}

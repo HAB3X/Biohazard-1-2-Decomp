@@ -2,6 +2,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "netwk_front.h"
+#include "netwk_ver.h"
 
 extern s8 D_0062E243[];
 extern s8 D_0062E244[];
@@ -33,7 +34,7 @@ extern s8 D_0062E777[];
 typedef struct { u8 pad[0xE74]; s32 unkE74; s32 unkE78; s32 unkE7C; } NetScroll;
 
 void func_005A7F60(void) {
-    NetScroll *s = (NetScroll *)(D_003065F4[0] + 0xD7640);
+    NetScroll *s = (NetScroll *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100));
 
     s->unkE74++;
     if (s->unkE74 >= 0x32) {
@@ -92,7 +93,7 @@ s32 func_005A7FF0(void) {
 }
 
 void func_005A98C0(void) {
-    if (D_0062E65B[0] == 0x1F) {
+    if (D_0062E65B[0] == BY_GAME(0x1F, 0x20)) {
         D_0062E65B[0] = 0;
         if (D_0062E659[0] == 2) {
             D_0062E659[0] += 1;
@@ -315,7 +316,7 @@ void func_005AC6C0(NetFrontWork *w) {
 }
 
 void func_005AF8D0(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 9) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(9, 10)) {
         if (res.val == 0) {
             D_0062E65B[0] = 0;
             D_0062EB7E[0] = 1;
@@ -330,7 +331,7 @@ void func_005AF8D0(NetResult res) {
 }
 
 void func_005AF970(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0xA) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0xA, 0xB)) {
         if (res.val == 0) {
             D_0062E65B[0] = 0;
             D_0062E240[0]++;
@@ -356,7 +357,7 @@ void func_005AFA40(void) {
 }
 
 void func_005AFA90(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0xC) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0xC, 0xD)) {
         if (res.val == 0 || res.val == -1) {
             D_0062E65B[0] = 0;
             D_0062E240[0]++;
@@ -365,7 +366,7 @@ void func_005AFA90(NetResult res) {
 }
 
 void func_005AFB00(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0xE) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0xE, 0xF)) {
         if (res.val == 0) {
             D_0062E65B[0] = 0;
             D_0062E240[0]++;
@@ -377,7 +378,7 @@ void func_005AFB00(NetResult res) {
 }
 
 void func_005AFB80(void) {
-    if ((D_0062E230[0] != 6) && (D_0062E65B[0] == 0xF)) {
+    if ((D_0062E230[0] != 6) && (D_0062E65B[0] == BY_GAME(0xF, 0x10))) {
         D_0062E65B[0] = 0;
         if (D_0062E230[0] != 6) {
             D_0062E240[0] += 1;
@@ -390,7 +391,7 @@ void enter_screen_mode(s32);
 void func_005AB530(void);
 
 void func_005AFBD0(NetResult r) {
-    if (D_0062E230[0] != 6 && (u8)D_0062E65B[0] == 0x11) {
+    if (D_0062E230[0] != 6 && (u8)D_0062E65B[0] == BY_GAME(0x11, 0x12)) {
         D_0062E65B[0] = 0;
         if (r.val == 0) {
             func_005AB530();
@@ -431,7 +432,7 @@ void func_005AFCC0(NetResult res) {
 }
 
 void func_005AFD40(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x10) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x10, 0x11)) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
             D_0062E240[0]++;
@@ -496,7 +497,7 @@ void func_005B3B30(s8 *w) {
     case 0:
         w[0xF]++;
         *(s16 *)(w + 0x16) = 0x4C;
-        func_005510F0(0x14, w + 0x5C8);
+        func_005510F0(0x14, w + BY_GAME(0x5C8, 0x5E4));
         break;
     case 1:
         (*(s16 *)(w + 0x16))--;
@@ -507,7 +508,7 @@ void func_005B3B30(s8 *w) {
     case 2:
         w[0xF]++;
         timeout_counter_reset();
-        w[0x42B] = 0x21;
+        w[0x42B] = BY_GAME(0x21, 0x22);
         LobbyReq_CurrentPlace(func_005B43E0);
         break;
     case 3:
@@ -525,7 +526,7 @@ void func_005B3C00(NetResult res) {
             for (i = 0; i < 4; i++) {
                 u8 *r = (u8 *)D_0062E230 + i * 0x3A8;
 
-                func_0055BA20(i, r + 0x2C24, r + 0x2C2C, r + 0x2C40);
+                func_0055BA20(i, r + BY_GAME(0x2C24, 0x2E6C), r + BY_GAME(0x2C2C, 0x2E74), r + BY_GAME(0x2C40, 0x2E88));
             }
         }
     }
@@ -608,7 +609,7 @@ void func_005B3F00(NetResult res) {
 }
 
 void func_005B3FE0(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x15) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x15, 0x16)) {
         if (res.val == 0) {
             D_0062E65B[0] = 0;
             D_0062E240[0]++;
@@ -620,7 +621,7 @@ void func_005B3FE0(NetResult res) {
 }
 
 void func_005B4060(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x16) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x16, 0x17)) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
             D_0062E240[0]++;
@@ -634,7 +635,7 @@ void func_005B4060(NetResult res) {
 extern s8 D_0062E230[], D_0062E23F[], D_0062E240[];
 
 void func_005B40E0(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x17) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x17, 0x18)) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
             D_0062E240[0]++;
@@ -661,7 +662,7 @@ void func_005B4150(NetResult res) {
 }
 
 void func_005B41E0(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x20) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x20, 0x21)) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
             D_0062E23F[0] = 0;
@@ -816,4 +817,51 @@ void func_005ABF20(NetResult res) {
             cnLBS_Get_ServerMessage(D_0062E7F8);
         }
     }
+}
+
+/* Moves the row cursor left and right over the entries that exist, wrapping round. */
+void func_005AD480(u8 *w) {
+    s32 row = *(s16 *)(w + 0x520);
+    s32 tries;
+
+    if (input_pressed(0x40004) != 0) {
+        row--;
+        tries = 0;
+        if (row < 0) {
+            row = 4;
+        }
+        for (; *(s16 *)(w + 0x49E + row * 2) < 0;) {
+            if (--row < 0) {
+                row = 4;
+            }
+            if (++tries > 0x10) {
+                row = 0;
+                break;
+            }
+        }
+        if (*(s16 *)(w + 0x520) != row) {
+            func_001B6F00(0);
+        }
+        *(s16 *)(w + 0x520) = row;
+    } else if (input_pressed(0x80008) != 0) {
+        row++;
+        tries = 0;
+        if (row > 4) {
+            row = 0;
+        }
+        for (; *(s16 *)(w + 0x49E + row * 2) < 0;) {
+            if (++row > 4) {
+                row = 0;
+            }
+            if (++tries > 0x10) {
+                row = 0;
+                break;
+            }
+        }
+        if (*(s16 *)(w + 0x520) != row) {
+            func_001B6F00(0);
+        }
+        *(s16 *)(w + 0x520) = row;
+    }
+    *(s16 *)(w + 6) = ((s16 *)(w + 0x49E))[*(s16 *)(w + 0x520)];
 }

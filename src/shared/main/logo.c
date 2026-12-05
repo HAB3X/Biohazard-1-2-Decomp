@@ -2,6 +2,10 @@
 #include "common.h"
 #include "sprite2d.h"
 
+s32 rescache_lookup_current(s32 n);
+void func_001AE430(s32 a, s32 b);
+extern u8 D_002168A0[];
+
 extern Sprite2D D_00217340[2];  /* 512 wide (logo 1) and 640 wide (logos 2, 3) */
 
 s32 rescache_lookup_current(s32 id);
@@ -49,5 +53,19 @@ void func_001AF710(void) {
             flSetRenderState(4, tex);
             func_001AAB10(&D_00216880);
         }
+    }
+}
+
+/* Draws the picture of D_002168A0 with the texture loaded for the current slot. */
+void func_001AF7B0(void) {
+    s32 tex = rescache_lookup_current(0);
+
+    if (tex != 0) {
+        func_001AE430(4, 5);
+        flSetRenderState(0x63, 0x10000);
+        flSetRenderState(0x6C, 0);
+        func_0019CD60(1, &tex);
+        flSetRenderState(4, tex);
+        func_001AAB10((Sprite2D *)D_002168A0);
     }
 }

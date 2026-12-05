@@ -1,12 +1,13 @@
 /* File 2's own functions (no File 1 twin) that compile from the C of File 1 functions in src/shared/game/pools.c,
    renamed and pointed at File 2's own callees and data. The declarations and notes below are that file's. */
+
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
 #include "effect.h"
-void PointToPoint(f32 *out, const f32 *a, const f32 *b);
-f32 flvecInnerProduct(const f32 *a, const f32 *b);
+#include "gamedecl.h"
+
 #define AREA_FACE(k, a, b, c)                                                               \
     t[0][0] = box[a][0];                                                                    \
     t[0][1] = box[a][1];                                                                    \
@@ -24,7 +25,7 @@ f32 flvecInnerProduct(const f32 *a, const f32 *b);
     pt = *(AreaVec *)p;                                                                     \
     pt.v[1] += 10.0f
 
-s32 func_00595E50(f32 *p, f32 *q, f32 *n);
+void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 
 /* Whether p is in front of the plane through q with normal n. */
 s32 func_00595E50(f32 *p, f32 *q, f32 *n) {

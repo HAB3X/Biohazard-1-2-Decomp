@@ -1,26 +1,48 @@
+/* State 2: playing. */
+
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
-
-/* State 2: playing. */
+#include "gamedecl.h"
 
 extern u32 D_003064D0;          /* buttons pressed this frame */
 extern u32 D_00306500;          /* buttons held */
-extern s16 D_0023BB98;
-extern s16 D_0023BB94;
 extern DrawObjFull D_00476DD0[];
-extern u8 D_002F88D0[];
-s32 is_idle(void);
-s32 func_001AF500(void);
-s32 func_001B6980(s32 flag);
+extern u16 D_0023BBA0;
 
+s32 func_001AF500(void);
 void func_006AE930(void);
 void func_006AC8A0(void);
-void func_001B3960(void);
-void func_001B8F00(void);
 void func_0058A910(void);
+void func_00341A70(void);
+void Script_Update(void);
+void func_0034B260(void);
+void func_006BC030(void);
+void func_005A9D20(void);
+void func_005ABAC0(void);
+void func_005ABB40(void);
+void func_005ABB80(void);
+void func_00588C30(void);
+void func_00560AF0(void);
+void func_00551FF0(void);
+void func_001B7F70(void);
+void func_00602160(void);
+void func_0064FE20(void);
+void func_005D3010(void);
+void clr_eft_work(void);
+void func_001B9140(s32 a);
+void func_005CE710(s8 state);
+void func_00650050(void);
+void func_005BAB70(void);
+void func_005BAC20(void);
+void func_0034EBC0(void);
+void func_0034F050(void);
+void func_001AD680(s32 stream, s32 a, s32 frames);
+s32 func_001AF510(void);
+void func_001AF000(s32 cmd, u8 *data, s32 a, s32 size);
 
+/* likely: yn_proxy_wk_load (low; automodellista near match, 1 of 15 words differ) */
 void func_005CDAD0(void) {
     func_006AE930();
     func_006AC8A0();
@@ -34,13 +56,13 @@ s32 func_005CDB10(s32 unused) {
     if (FIELD(&D_0048BF60, u8, 0xC7) != 0) {
         return 0;
     }
-    if (FIELD(&D_0048BF60, s8, 0xA7) != 0) {
+    if (D_0048BF60.unkA7 != 0) {
         return 1;
     }
-    if (FIELD(&D_0048BF60, u8, 0xBD) != 0) {
+    if (D_0048BF60.unkBD != 0) {
         return 1;
     }
-    if (FIELD(&D_0048BF60, u8, 0xB9) & 1) {
+    if (D_0048BF60.unkB9 & 1) {
         return 1;
     }
     return D_00476DD0[0].unk54F == 0x43;
@@ -51,11 +73,11 @@ s32 func_005CDFA0(void) {
 }
 
 s32 func_005CDFB0(void) {
-    return FIELD(&D_0048BF60, s8, 0xA6);
+    return D_0048BF60.unkA6;
 }
 
 /* The play time (frames at 60 a second, twice as fast with Options.unkC). */
-void func_005CDFC0(void) {
+void PlayTime_Count(void) {
     GameState *g = &D_0048BF60;
     u8 n;
 
@@ -77,53 +99,17 @@ void func_005CDFC0(void) {
     }
 }
 
-void func_0064FAD0(void);
-void func_00341A70(void);
-void func_0065A9E0(void);
-void func_0034B260(void);
-void func_006A3B60(void);
-void func_006383E0(void);
-void func_00651340(void);
-void func_006897A0(void);
-void func_006BC030(void);
-void func_005A9D20(void);
-void func_00346810(void);
-void func_00346900(void);
-void func_00346990(void);
-void func_00638850(void);
-void func_00651660(void);
-void func_005ABAC0(void);
-void func_005ABB40(void);
-void func_005ABB80(void);
-void func_0058E420(void);
-void func_00588C30(void);
-void func_005A78C0(void);
-void func_00560AF0(void);
-void func_00551FF0(void);
-void func_005437C0(void);
-void CpSnd_pause_on(void);
-void func_00543CA0(void);
-void func_006AC510(void);
-void func_001B7F70(void);
-void func_00685AA0(void);
-void func_0067C6E0(void);
-void func_00602160(void);
-void func_005A9DB0(void);
-void func_0064F8C0(void);
-void func_0064FE20(void);
-void func_005D3010(void);
-
 /* A frame of the game. */
 void func_005CDE40(void) {
     func_0064FAD0();
     func_00341A70();
-    func_0065A9E0();
+    Script_Update();
     if (func_005CDFA0() != 0) {
         func_0034B260();
         return;
     }
     func_006A3B60();
-    func_006383E0();
+    Players_Update();
     func_00651340();
     func_006897A0();
     func_006BC030();
@@ -158,19 +144,9 @@ void func_005CDE40(void) {
     }
 }
 
-void func_006AE420(s32 a, u8 player);
-void clr_eft_work(void);
-void func_001B9140(s32 a);
-void func_005CE710(s8 state);
-void func_00650050(void);
-void func_001AD470(void);
-void flSndAllStop(void);
-void func_001AEE30(void);
-
 /* State 2: playing (or the map, while unkC4). */
-void func_005CDB90(void);
-#ifdef NON_MATCHING   /* first draft */
-void func_005CDB90(void) {
+#ifdef NON_MATCHING /* first draft; 207 instructions differ (original: 171) */
+void GameState_Playing(void) {
     if (D_0048BF60.unkC4 != 0) {
         func_006AE420(4, D_0048BF60.unk1D);
         func_006AC510();
@@ -198,7 +174,7 @@ void func_005CDB90(void) {
         func_005CE710(0xC);
         return;
     }
-    func_005CDFC0();
+    PlayTime_Count();
     D_0048BF60.unk18++;
     if (D_00306590.unk18 != 0) {
         func_006AE930();
@@ -218,7 +194,7 @@ void func_005CDB90(void) {
     }
     if (D_0048BF60.unk29 != 0) {
         D_0048BF60.unk2B = 1;
-        FIELD(&D_0048BF60, s8, 0xA6) = 1;
+        D_0048BF60.unkA6 = 1;
         func_005CDAD0();
         func_001AEE30();
         func_005CE710(0xC);
@@ -245,15 +221,6 @@ map:
 }
 #endif
 
-void func_005BAB70(void);
-void func_005BAC20(void);
-void func_0034EBC0(void);
-void func_00345480(void);
-void func_0034F050(void);
-s32 func_001B9C30(s16 frames, u32 color);
-void AdxDelete__Fv(void);
-void func_001B2C90(void);
-
 /* State 8: back in the room (after a movie, say). */
 void func_005CDA50(void) {
     D_00306590.unk10[2] = 1;
@@ -271,8 +238,6 @@ void func_005CDA50(void) {
     func_001B2C90();
     D_00306590.unk10[2] = 0;
 }
-
-void func_00341B20(void);
 
 /* State 5. */
 void func_005CE740(void) {
@@ -294,13 +259,7 @@ void func_005CE740(void) {
     }
 }
 
-void func_001BA7A0(s32 a);
-void func_001AD680(s32 stream, s32 a, s32 frames);
-s32 func_001AF510(void);
-void func_001AF000(s32 cmd, u8 *data, s32 a, s32 size);
-
 /* Once a frame: the game over count-down (state in unkAA, timer unkAB). */
-void func_005D3010(void);
 void func_005D3010(void) {
     u8 msg[6];
     u8 *g;
@@ -324,7 +283,7 @@ void func_005D3010(void) {
         break;
     case 2:
         if (--FIELD(g, s8, 0xAB) <= 0) {
-            FIELD(&D_0048BF60, s8, 0xA6) = 1;
+            D_0048BF60.unkA6 = 1;
             if (func_001AF510() == 1) {
                 msg[0] = 4;
                 msg[1] = 6;
@@ -335,13 +294,11 @@ void func_005D3010(void) {
                 func_001AF000(6, msg, 0, 4);
                 return;
             }
-            FIELD(&D_0048BF60, u8, 0xB6) |= 1 << D_0048BF60.unk1D;
+            D_0048BF60.unkB6 |= 1 << D_0048BF60.unk1D;
         }
         break;
     }
 }
-
-extern u8 D_002F88B0[0x30];
 
 /* Tells the others (message 1) our player's number and D_002F88B0's bytes 8 and 0xC and word
    0x10. */
@@ -358,9 +315,6 @@ void func_005CE820(void) {
     msg[7] = FIELD(D_002F88B0, s16, 0x10);
     func_001AF000(6, msg, 0, 4);
 }
-
-s32 func_001AF0A0(void);
-extern u16 D_0023BBA0;
 
 /* When func_001AF0A0 says so: tells the others (message 0) the word D_0023BBA0. */
 void func_005CE890(void) {

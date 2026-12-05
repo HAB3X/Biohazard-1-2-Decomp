@@ -30,3 +30,18 @@ void sfply_InitMvInf(SfdMvInf *rec)  {
     rec->videoBound = -1;
     rec->privateBound = -1;
 }
+
+void sfply_InitPlyInf(int *inf) {
+    UTY_MemsetDword(inf, 0, 0x10);
+    inf[0] = 0;
+    inf[1] = 0;
+    inf[2] = 0;
+    inf[3] = 0;
+    inf[4] = 0;
+    inf[5] = 0;
+    inf[6] = 0;
+    inf[7] = 0;
+    inf[8] = 0;
+    inf[9] = 0;
+    inf[10] = 0;
+}

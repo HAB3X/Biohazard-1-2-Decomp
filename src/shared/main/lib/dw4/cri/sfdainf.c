@@ -73,3 +73,11 @@ int SFUO_Start(void)  {
 int SFUO_Stop(void)  {
     return 0;
 }
+
+int func_001788D0(char *sfd) {
+    char *w = sfd + 0x1CC0;
+
+    *(char **)(w + 8) = sfd + 0x2A78;
+    sfuo_InitInf((SfdPly *)sfd, *(SfainfList **)(w + 8), *(int *)(w + 0x10));
+    return 0;
+}

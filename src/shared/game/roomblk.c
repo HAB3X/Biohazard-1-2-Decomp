@@ -1,7 +1,7 @@
-#include "common.h"
-
 /* GAME.BIN: a room data block of three tables: {n0, n1, n2} then n0 and n1 8-byte entries and n2
    words. */
+
+#include "common.h"
 
 typedef struct {
     s32 n0;
@@ -18,9 +18,9 @@ typedef struct {
 } RoomBlkRef;
 
 void memcpy(void *dst, const void *src, s32 n);
+void func_0055FB60(RoomBlk *src, RoomBlkRef *out, u8 *dst);
 
 /* Copies block src's tables to dst and points out at them. */
-void func_0055FB60(RoomBlk *src, RoomBlkRef *out, u8 *dst);
 #ifdef NON_MATCHING   /* a reload of out->t0 */
 void func_0055FB60(RoomBlk *src, RoomBlkRef *out, u8 *dst) {
     s32 n0 = src->n0;

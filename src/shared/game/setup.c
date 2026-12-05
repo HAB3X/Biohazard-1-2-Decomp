@@ -1,65 +1,11 @@
+/* GAME.BIN: setting up a game from what the select screens chose (D_002F88B0). */
+
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
-
-/* GAME.BIN: setting up a game from what the select screens chose (D_002F88B0). */
-
-extern u8 D_002F88B0[0x30];
-extern DrawObjFull D_00476DD0[8];   /* the players */
-extern u32 D_0023BE14;              /* characters in the game */
-extern s8 D_0023BB28;
-s32 func_001AF500(void);
-u16 func_001ADEF0(s32 which);
-
-void func_005BA5A0(void);
-void func_005BA5A0(void) {
-    Options *opt = &D_00306590;
-    GameState *g = &D_0048BF60;
-    u8 *sel = D_002F88B0;
-    DrawObjFull *o;
-    s32 i;
-
-    if (func_001AF500() == 0) {
-        g->unk62 = 1;
-    }
-    o = D_00476DD0;
-    g->unkC6 = sel[1];
-    opt->unk1A = sel[3];
-    for (i = 0; i < sel[4]; i++, o++) {
-        o->unkB98 = sel[8 + i];
-        o->costume = sel[0xC + i];
-        o->unkBB4 = ((s16 *)sel)[8 + i];
-        o->isNpc = 0;
-    }
-    for (i = 0; i < sel[5]; i++, o++) {
-        o->unkB98 = sel[0x18 + i];
-        o->costume = sel[0x1A + i];
-        o->unkBB4 = ((s16 *)sel)[0xE + i];
-        o->isNpc = 1;
-    }
-    D_0023BE14 = sel[4] + sel[5];
-    D_0048BF60.unkBF = D_0023BE14;
-    g->unkBA = sel[2];
-    D_0023BB28 = func_001ADEF0(3) & 3;
-}
-
-extern u8 D_00718B40[0x980];
-extern u8 D_0023BF78[2];
-extern s32 D_00718AC0[2][0x10];
-
-void func_00685470(void) {
-    s32 i;
-    s32 j;
-
-    memset(D_00718B40, 0, sizeof(D_00718B40));
-    memset(D_0023BF78, 0, sizeof(D_0023BF78));
-    for (i = 0; i < 2; i++) {
-        for (j = 0xF; j >= 0; j--) {
-            D_00718AC0[i][j] = 0;
-        }
-    }
-}
+#include "item.h"
+#include "gamedecl.h"
 
 typedef struct {
     s16 a;
@@ -71,11 +17,6 @@ typedef struct {
     s32 unkE4[0x20];
     u8 unk164[0xA3C - 0x164];
 } Work7194C0;
-
-extern Work7194C0 D_007194C0;
-extern Pair16 D_00717B20[0x3E8];
-extern s32 D_0023BF74;
-extern s32 D_0023BF70;
 
 typedef struct {
     u8 unk0[0xDB0];
@@ -93,144 +34,6 @@ typedef struct {
     s8 unkDC7;
     u8 unkDC8[0x10E0 - 0xDC8];
 } PlayerDB0;
-
-void func_00685280(void);
-void func_00685280(void) {
-    s32 i;
-    PlayerDB0 *p;
-    u32 cnt;
-    u32 n;
-
-    memset(&D_007194C0, 0, sizeof(D_007194C0));
-    func_00685470();
-    for (i = 0x1F; i >= 0; i--) {
-        D_007194C0.unkE4[i] = -1;
-    }
-    for (i = 0; i < 0x3E8; i++) {
-        D_00717B20[i].a = -1;
-        D_00717B20[i].b = 0;
-    }
-    cnt = D_0023BE14;
-    D_0023BF74 = 0;
-    D_0023BF70 = 0;
-    for (n = 0; n < cnt; n++) {
-        p = &((PlayerDB0 *)D_00476DD0)[n];
-        p->unkDB4 = 0;
-        p->unkDB8 = 0;
-        p->unkDBC = 0;
-        p->unkDBE = 0;
-        p->unkDC0 = 0;
-        p->unkDC1 = 0;
-        p->unkDC2 = 0;
-        p->unkDC4 = 0;
-        p->unkDC5 = 0;
-        p->unkDC6 = 0;
-        p->unkDC7 = 0;
-        p->unkDB0 = 0;
-    }
-}
-
-/* The same without clearing D_007194C0. */
-void func_00685380(void);
-void func_00685380(void) {
-    s32 i;
-    PlayerDB0 *p;
-    u32 cnt;
-    u32 n;
-
-    func_00685470();
-    for (i = 0x1F; i >= 0; i--) {
-        D_007194C0.unkE4[i] = -1;
-    }
-    for (i = 0; i < 0x3E8; i++) {
-        D_00717B20[i].a = -1;
-        D_00717B20[i].b = 0;
-    }
-    cnt = D_0023BE14;
-    D_0023BF74 = 0;
-    D_0023BF70 = 0;
-    for (n = 0; n < cnt; n++) {
-        p = &((PlayerDB0 *)D_00476DD0)[n];
-        p->unkDB4 = 0;
-        p->unkDB8 = 0;
-        p->unkDBC = 0;
-        p->unkDBE = 0;
-        p->unkDC0 = 0;
-        p->unkDC1 = 0;
-        p->unkDC2 = 0;
-        p->unkDC4 = 0;
-        p->unkDC5 = 0;
-        p->unkDC6 = 0;
-        p->unkDC7 = 0;
-        p->unkDB0 = 0;
-    }
-}
-
-extern u8 D_0048BE24[0x40];
-
-void func_0064EF00(void) {
-    memset(D_0048BE24, 0, sizeof(D_0048BE24));
-}
-
-extern u8 D_0048AE20[0x10];
-extern u8 D_0048AE30[0x10];
-extern u8 D_0048AE70[0x10];
-extern u8 D_0048AE50[0x10];
-
-void func_0064EE90(void) {
-    memset(D_0048AE20, 0xFF, sizeof(D_0048AE20));
-    memset(D_0048AE30, 0, sizeof(D_0048AE30));
-    memset(D_0048AE70, 0, sizeof(D_0048AE70));
-    memset(D_0048AE50, -1, sizeof(D_0048AE50));
-    func_0064EF00();
-}
-
-extern u8 D_0048AEA4[];
-extern s8 D_0023BD84;
-extern s8 D_0023BD85;
-void func_005BA390(void);
-s32 func_001AF510(void);
-
-void func_005BA6D0(void) {
-    func_005BA390();
-    func_005BA5A0();
-    func_00685280();
-    D_0048BF60.unk36 = 1;
-    D_0048AEA4[0] = 0xFF;
-    D_0023BD84 = 0;
-    D_0023BD85 = 0;
-    func_0064EE90();
-    func_001AF510();
-}
-
-void func_001AB970(u16 scenario);
-void func_001D6E30(u16 scenario);
-void func_001AA600(s32 scenario);
-void func_001AA640(void);
-void func_001D7720(void);
-void func_00688640(void);
-void load_asset_with_callback(void);
-void func_0034B100(void);
-void func_001D7090(void);
-s32 func_001B6980(s32 slot);
-
-/* Per-scenario set-up. */
-void func_005BA750(void) {
-    func_001AB970(D_00306590.unk1A);
-    func_001D6E30(D_00306590.unk1A);
-    func_001AA600(D_00306590.unk1A);
-    func_001AA640();
-    func_001D7720();
-    func_00688640();
-    load_asset_with_callback();
-    func_0034B100();
-    if (func_001B6980(0x58) == 0) {
-        func_001D7090();
-    }
-}
-
-/* The scenario's enemy placements (em_set/e%03d.emd, or sgl_e%03d.emd offline): records of 0x60
-   bytes for this difficulty and this game's variant (0-3), copied into D_0071A030 by room. */
 
 typedef struct {
     u8 unk0[2];
@@ -325,6 +128,70 @@ typedef struct {
     u8 unk5E[2];
 } EnemySlot;            /* 0x60 */
 
+/* Which loaded enemy model set (2) holds a type, and its index per room. */
+/* The scene data (D_0048AC10) as this file reads it: the two set types are at 0xDA0 (D_0048B9B0). */
+extern struct {
+    u8 pad[0xDA0];
+    u16 types[2];
+} D_0048AC10;
+
+/* The room's items, then (offline, with the start option's bit 0) the ones left alone get
+   unk24 = 1. */
+
+/* A job as func_00574ED0 sees it. */
+typedef struct {
+    u8 unk0[4];
+    s8 result;          /* 0x04 */
+    u8 unk5[0xC - 0x5];
+    s16 side;           /* 0x0C */
+    u8 unkE[2];
+    s16 timer;          /* 0x10 */
+} SideJob;
+
+/* The room's doors (door%03d.dat). */
+typedef struct {
+    u8 *buf;            /* 0x00 */
+    u8 *unk4;           /* 0x04 */
+    u8 *unk8;           /* 0x08: the file's body (after a 0x10 header) */
+    s32 unkC;           /* 0x0C */
+    s32 unk10;
+    s32 size;           /* 0x14 */
+    u8 *end;            /* 0x18: 0x80 bytes cleared after the file */
+} DoorData;
+
+/* What func_006A2240 fills in. */
+typedef struct {
+    u8 unk0[0x10];
+    s16 unk10;          /* 0x10 */
+    s16 unk12;          /* 0x12: a countdown */
+    u8 unk14[2];
+    s16 unk16;          /* 0x16 */
+    u8 unk18;           /* 0x18 */
+} EnemyPlace;
+
+typedef struct {
+    s16 x0, y0, x1, y1;
+    u32 color;
+} SpriteBox;
+
+extern DrawObjFull D_00476DD0[8];   /* the players */
+extern u32 D_0023BE14;              /* characters in the game */
+extern s8 D_0023BB28;
+extern u8 D_00718B40[0x980];
+extern u8 D_0023BF78[2];
+extern s32 D_00718AC0[2][0x10];
+extern Work7194C0 D_007194C0;
+extern Pair16 D_00717B20[0x3E8];
+extern s32 D_0023BF74;
+extern s32 D_0023BF70;
+extern u8 D_0048BE24[0x40];
+extern u8 D_0048AE20[0x10];
+extern u8 D_0048AE30[0x10];
+extern u8 D_0048AE70[0x10];
+extern u8 D_0048AE50[0x10];
+extern u8 D_0048AEA4[];
+extern s8 D_0023BD84;
+extern s8 D_0023BD85;
 extern EnemySlot D_0071A030[0x100];
 extern u8 D_00386310[0x100];
 extern s8 D_007200B0[0x80];         /* each room's first slot */
@@ -335,15 +202,213 @@ extern u8 D_0023AFD0[];
 extern char D_0070BFB0[];           /* "data/rom/scene/em_set/sgl_e%03d.emd" */
 extern char D_0070BFE0[];           /* "data/rom/scene/em_set/e%03d.emd" */
 extern s8 D_0048C01E[];
+extern u16 D_0048B7B0[2][0x80];
+extern s8 **D_006FD570[];           /* by scenario: by model index: by unk5D: rooms (-1 ends) */
+
+/* Ten message strings (D_006D5F20's ids) copied out, at most 38 characters each. */
+extern u16 D_006D5F20[10];
+
+extern char *D_0070E280[10];
+extern char D_0070E2B0[10][0x28];
+extern s32 D_003063E0[];        /* buttons pressed */
+extern s32 D_00387650[];        /* (the job hooks: hook 0's first word) */
+extern DoorData D_00720990;
+extern char D_0070DA80[];   /* "data\rom\scene\item_msg\door%03d.dat" */
+extern char D_0070DAA8[];   /* "door%03d.dat" */
+extern s16 D_006FD620[];        /* per enemy type */
+extern s8 D_0048BF88[];
+
+s32 func_001AF500(void);
+void func_005BA390(void);
+s32 func_001AF510(void);
+void func_001AB970(u16 scenario);
+void func_001D6E30(u16 scenario);
+void func_001AA600(s32 scenario);
+void func_001AA640(void);
+void func_0034B100(void);
 s32 sprintf(char *buf, const char *fmt, ...);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-s32 is_idle(void);
 u8 func_00688C10(void);
-void func_0064F690(u8 type, s16 id);
 void func_00689DF0(EnemySlot *s);
 void func_001B1DE0(void);
+void func_00561640(void);
+void func_00561970(u16 room);
+void func_00561B60(u16 room);
+void func_00561CE0(u16 room);
+void func_00562100(void);
+s32 ItemSlot_TestFlags(u8 i, s32 mask);
+char *func_001C0020(s32 id);
+u32 strlen(const char *s);
+void func_00574C40(s32 msg, u16 color, s32 mode);
+void func_00574E70(u16 color);
+void func_001B3720(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
+void func_00575030(SideJob *j);
+void func_0058A880(s32 a, SideJob *j, void (*fn)(SideJob *j));
+void DemoCameraRequest(s32 id, s32 bank);
+void func_0064F710(u8 type, s32 id);
+void func_0064F390(u8 i, s8 v);
+s8 func_005CD380(f32 *pos, s8 a, s8 b, s8 c);
+s8 func_005CD130(f32 *pos, s8 a, s8 b, s8 c, s8 d);
+void func_005773B0(EnemyRec *e, f32 *pos, s32 a, s32 b, s8 c);
+void func_006A2870(void);
+void net_flps0004(SpriteBox *b);
 
-#ifdef NON_MATCHING   /* first draft */
+void func_005BA5A0(void) {
+    Options *opt = &D_00306590;
+    GameState *g = &D_0048BF60;
+    u8 *sel = D_002F88B0;
+    DrawObjFull *o;
+    s32 i;
+
+    if (func_001AF500() == 0) {
+        g->unk62 = 1;
+    }
+    o = D_00476DD0;
+    g->unkC6 = sel[1];
+    opt->unk1A = sel[3];
+    for (i = 0; i < sel[4]; i++, o++) {
+        o->unkB98 = sel[8 + i];
+        o->costume = sel[0xC + i];
+        o->unkBB4 = ((s16 *)sel)[8 + i];
+        o->isNpc = 0;
+    }
+    for (i = 0; i < sel[5]; i++, o++) {
+        o->unkB98 = sel[0x18 + i];
+        o->costume = sel[0x1A + i];
+        o->unkBB4 = ((s16 *)sel)[0xE + i];
+        o->isNpc = 1;
+    }
+    D_0023BE14 = sel[4] + sel[5];
+    D_0048BF60.unkBF = D_0023BE14;
+    g->unkBA = sel[2];
+    D_0023BB28 = func_001ADEF0(3) & 3;
+}
+
+void func_00685470(void) {
+    s32 i;
+    s32 j;
+
+    memset(D_00718B40, 0, sizeof(D_00718B40));
+    memset(D_0023BF78, 0, sizeof(D_0023BF78));
+    for (i = 0; i < 2; i++) {
+        for (j = 0xF; j >= 0; j--) {
+            D_00718AC0[i][j] = 0;
+        }
+    }
+}
+
+void func_00685280(void) {
+    s32 i;
+    PlayerDB0 *p;
+    u32 cnt;
+    u32 n;
+
+    memset(&D_007194C0, 0, sizeof(D_007194C0));
+    func_00685470();
+    for (i = 0x1F; i >= 0; i--) {
+        D_007194C0.unkE4[i] = -1;
+    }
+    for (i = 0; i < 0x3E8; i++) {
+        D_00717B20[i].a = -1;
+        D_00717B20[i].b = 0;
+    }
+    cnt = D_0023BE14;
+    D_0023BF74 = 0;
+    D_0023BF70 = 0;
+    for (n = 0; n < cnt; n++) {
+        p = &((PlayerDB0 *)D_00476DD0)[n];
+        p->unkDB4 = 0;
+        p->unkDB8 = 0;
+        p->unkDBC = 0;
+        p->unkDBE = 0;
+        p->unkDC0 = 0;
+        p->unkDC1 = 0;
+        p->unkDC2 = 0;
+        p->unkDC4 = 0;
+        p->unkDC5 = 0;
+        p->unkDC6 = 0;
+        p->unkDC7 = 0;
+        p->unkDB0 = 0;
+    }
+}
+
+/* The same without clearing D_007194C0. */
+void func_00685380(void) {
+    s32 i;
+    PlayerDB0 *p;
+    u32 cnt;
+    u32 n;
+
+    func_00685470();
+    for (i = 0x1F; i >= 0; i--) {
+        D_007194C0.unkE4[i] = -1;
+    }
+    for (i = 0; i < 0x3E8; i++) {
+        D_00717B20[i].a = -1;
+        D_00717B20[i].b = 0;
+    }
+    cnt = D_0023BE14;
+    D_0023BF74 = 0;
+    D_0023BF70 = 0;
+    for (n = 0; n < cnt; n++) {
+        p = &((PlayerDB0 *)D_00476DD0)[n];
+        p->unkDB4 = 0;
+        p->unkDB8 = 0;
+        p->unkDBC = 0;
+        p->unkDBE = 0;
+        p->unkDC0 = 0;
+        p->unkDC1 = 0;
+        p->unkDC2 = 0;
+        p->unkDC4 = 0;
+        p->unkDC5 = 0;
+        p->unkDC6 = 0;
+        p->unkDC7 = 0;
+        p->unkDB0 = 0;
+    }
+}
+
+void func_0064EF00(void) {
+    memset(D_0048BE24, 0, sizeof(D_0048BE24));
+}
+
+void func_0064EE90(void) {
+    memset(D_0048AE20, 0xFF, sizeof(D_0048AE20));
+    memset(D_0048AE30, 0, sizeof(D_0048AE30));
+    memset(D_0048AE70, 0, sizeof(D_0048AE70));
+    memset(D_0048AE50, -1, sizeof(D_0048AE50));
+    func_0064EF00();
+}
+
+void func_005BA6D0(void) {
+    func_005BA390();
+    func_005BA5A0();
+    func_00685280();
+    D_0048BF60.unk36 = 1;
+    D_0048AEA4[0] = 0xFF;
+    D_0023BD84 = 0;
+    D_0023BD85 = 0;
+    func_0064EE90();
+    func_001AF510();
+}
+
+/* Per-scenario set-up. */
+void func_005BA750(void) {
+    func_001AB970(D_00306590.unk1A);
+    func_001D6E30(D_00306590.unk1A);
+    func_001AA600(D_00306590.unk1A);
+    func_001AA640();
+    func_001D7720();
+    func_00688640();
+    load_asset_with_callback();
+    func_0034B100();
+    if (func_001B6980(0x58) == 0) {
+        func_001D7090();
+    }
+}
+
+/* The scenario's enemy placements (em_set/e%03d.emd, or sgl_e%03d.emd offline): records of 0x60
+   bytes for this difficulty and this game's variant (0-3), copied into D_0071A030 by room. */
+
+#ifdef NON_MATCHING /* first draft; File 1: 220 instructions differ (original: 369), File 2: 246 instructions differ (original: 383) */
 void func_00688640(void) {
     char name[0x100];
     s32 *file;
@@ -486,12 +551,6 @@ void func_00688640(void) {
 }
 #endif
 
-/* Which loaded enemy model set (2) holds a type, and its index per room. */
-/* The scene data (D_0048AC10) as this file reads it: the two set types are at 0xDA0 (D_0048B9B0). */
-extern struct { u8 pad[0xDA0]; u16 types[2]; } D_0048AC10;
-extern u16 D_0048B7B0[2][0x80];
-
-u16 func_00577730(s8 type, s16 room);
 u16 func_00577730(s8 type, s16 room) {
     s8 i;
 
@@ -502,8 +561,6 @@ u16 func_00577730(s8 type, s16 room) {
     }
     return 0xFFFF;
 }
-
-extern s8 **D_006FD570[];           /* by scenario: by model index: by unk5D: rooms (-1 ends) */
 
 s8 *func_006A1ED0(EnemySlot *s) {
     u16 m = func_00577730((s8)s->type, s->room);
@@ -527,7 +584,6 @@ s8 *func_006A1ED0(EnemySlot *s) {
     return list;
 }
 
-s8 func_006A1F80(s8 room, s8 *list);
 s8 func_006A1F80(s8 room, s8 *list) {
     s8 i;
     s8 r;
@@ -542,9 +598,9 @@ s8 func_006A1F80(s8 room, s8 *list) {
     }
     return r;
 }
+
 /* The rooms either side of `at` in ring (out[0] before, out[2] after, out[1] o's own 0x22), with
    wrap-around and 0 meaning o's own. */
-void func_006A2D30(u8 *o, s8 *ring, s8 at, s8 *out);
 void func_006A2D30(u8 *o, s8 *ring, s8 at, s8 *out) {
     s8 i;
 
@@ -570,8 +626,6 @@ void func_006A2D30(u8 *o, s8 *ring, s8 at, s8 *out) {
     }
 }
 
-
-
 void func_00689DF0(EnemySlot *s) {
     s8 *list;
     s8 r = -1;
@@ -584,17 +638,6 @@ void func_00689DF0(EnemySlot *s) {
     }
     s->unk40 = r;
 }
-
-/* The room's items, then (offline, with the start option's bit 0) the ones left alone get
-   unk24 = 1. */
-#include "item.h"
-void func_00561640(void);
-void func_00561970(u16 room);
-void func_00561B60(u16 room);
-void func_00561CE0(u16 room);
-void func_00562100(void);
-s32 func_00583EA0(u8 i, s32 mask);
-s32 is_idle(void);
 
 void func_00561870(void) {
     u16 room = D_00306590.unk1A;
@@ -610,21 +653,14 @@ void func_00561870(void) {
     func_00561CE0(room);
     if (is_idle() == 1 && (D_0048BF60.unkC6 & 1)) {
         for (i = 0, e = D_003967D0; i < 0x100; i++, e++) {
-            if (e->active != 0 && e->unk6 != 0x20 && func_00583EA0(i, 1) != 0
-                && func_00583EA0(i, 0x6000) != 0 && e->unk24 <= 0) {
+            if (e->active != 0 && e->unk6 != 0x20 && ItemSlot_TestFlags(i, 1) != 0 &&
+                ItemSlot_TestFlags(i, 0x6000) != 0 && e->unk24 <= 0) {
                 e->unk24 = 1;
             }
         }
     }
     func_00562100();
 }
-
-/* Ten message strings (D_006D5F20's ids) copied out, at most 38 characters each. */
-extern u16 D_006D5F20[10];
-extern char *D_0070E280[10];
-extern char D_0070E2B0[10][0x28];
-char *func_001C0020(s32 id);
-u32 strlen(const char *s);
 
 void func_00574B40(void) {
     s32 n;
@@ -648,27 +684,19 @@ void func_00574B40(void) {
     }
 }
 
-void func_00574C40(s32 msg, u16 color, s32 mode);
-void func_00574E70(u16 color);
-
 /* func_00574C40 in mode 0. */
-void func_00574C00(s32 msg, u16 color);
 void func_00574C00(s32 msg, u16 color) {
     func_00574C40(msg, color, 0);
 }
 
 /* func_00574C40 in mode 0, then func_00574E70. */
-void func_00574C10(s32 msg, u16 color);
 void func_00574C10(s32 msg, u16 color) {
     func_00574C40(msg, color, 0);
     func_00574E70(color);
 }
 
-void func_001B3720(s32 a, s32 x, s32 y, u16 color, s32 size, u8 *text);
-
 /* Draws the first one or two of n text lines at x, y (the second 0x16 lower) in color. */
-void func_00574D30(u8 **lines, s16 color, u8 n, s32 x, s32 y);
-void func_00574D30(u8 **lines, s16 color, u8 n, s32 x, s32 y) {
+void func_00574D30(u8 **lines, u16 color, u8 n, s32 x, s32 y) {
     if (n--) {
         func_001B3720(0, x, y, color, 0x18, lines[0]);
         if (n) {
@@ -677,21 +705,7 @@ void func_00574D30(u8 **lines, s16 color, u8 n, s32 x, s32 y) {
     }
 }
 
-/* A job as func_00574ED0 sees it. */
-typedef struct {
-    u8 unk0[4];
-    s8 result;          /* 0x04 */
-    u8 unk5[0xC - 0x5];
-    s16 side;           /* 0x0C */
-    u8 unkE[2];
-    s16 timer;          /* 0x10 */
-} SideJob;
-
-void func_00575030(SideJob *j);
-void func_0058A880(s32 a, SideJob *j, void (*fn)(SideJob *j));
-
 /* Shows side's message lines (D_0070E280: both marked 0x37) for 15 frames, run by func_00575030. */
-void func_00574ED0(SideJob *j, s8 side);
 void func_00574ED0(SideJob *j, s8 side) {
     j->side = side;
     j->timer = 0xF;
@@ -700,13 +714,8 @@ void func_00574ED0(SideJob *j, s8 side) {
     func_0058A880(0, j, func_00575030);
 }
 
-extern s32 D_003063E0[];        /* buttons pressed */
-extern s32 D_00387650[];        /* (the job hooks: hook 0's first word) */
-void DemoCameraRequest(s32 id, s32 bank);
-
 /* The yes/no choice of job j: after its timer, up and down (or the 0x10 button) pick a side,
    with a sound; the 0x20 button takes it (yes for side 0, else no). Returns the result. */
-s8 func_00574F30(SideJob *j, s8 yes, s8 no);
 s8 func_00574F30(SideJob *j, s8 yes, s8 no) {
     u8 old;
 
@@ -739,30 +748,13 @@ s8 func_00574F30(SideJob *j, s8 yes, s8 no) {
     return j->result;
 }
 
-
-/* The room's doors (door%03d.dat). */
-typedef struct {
-    u8 *buf;            /* 0x00 */
-    u8 *unk4;           /* 0x04 */
-    u8 *unk8;           /* 0x08: the file's body (after a 0x10 header) */
-    s32 unkC;           /* 0x0C */
-    s32 unk10;
-    s32 size;           /* 0x14 */
-    u8 *end;            /* 0x18: 0x80 bytes cleared after the file */
-} DoorData;
-
-extern DoorData D_00720990;
-extern char D_0070DA80[];   /* "data\rom\scene\item_msg\door%03d.dat" */
-extern char D_0070DAA8[];   /* "door%03d.dat" */
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-s32 func_001A96E0(const char *name, void *buf);
-
-void func_006AB120(void);
-#ifdef NON_MATCHING   /* the d->buf load is scheduled before the branch join */
+/* Loads the room's door file (door%03d.dat, by D_00306590.unk1A) into D_00306590.door and makes its offsets
+   pointers. */
 void func_006AB120(void) {
     char name[0x100];
     DoorData *d;
     u8 *buf;
+    s32 size;
 
     if (D_00306590.door == NULL) {
         return;
@@ -773,11 +765,12 @@ void func_006AB120(void) {
     d = &D_00720990;
     if (D_00306590.unk17 == 0) {
         sprintf(name, D_0070DA80, D_00306590.unk1A);
-        d->size = gfx_decode_image_dispatch(name, D_00720990.buf, 1, 0);
+        size = gfx_decode_image_dispatch(name, D_00720990.buf, 1, 0);
     } else {
         sprintf(name, D_0070DAA8, D_00306590.unk1A);
-        d->size = func_001A96E0(name, D_00720990.buf);
+        size = func_001A96E0(name, D_00720990.buf);
     }
+    d->size = size;
     buf = d->buf;
     d->unk4 = ((u8 **)buf)[0];
     d->unkC = ((s32 *)buf)[1];
@@ -786,10 +779,6 @@ void func_006AB120(void) {
     d->end = d->buf + d->size;
     memset(d->end, 0, 0x80);
 }
-#endif
-
-extern u32 D_0048BBC0[];
-void func_0064F710(u8 type, s32 id);
 
 /* Script op: enemy group args[0] back (its bit in D_0048BBC0 cleared; the marks of its enemies
    gone). */
@@ -807,10 +796,7 @@ s32 func_006623C0(u32 *args) {
     return 0;
 }
 
-void func_0064F390(u8 i, s8 v);
-
 /* The enemy of group (its number sub in it): unk2E = v, told on. */
-void func_00578AA0(u8 group, u8 sub, s8 v);
 void func_00578AA0(u8 group, u8 sub, s8 v) {
     s16 i;
     EnemySlot *s = D_0071A030;
@@ -823,22 +809,6 @@ void func_00578AA0(u8 group, u8 sub, s8 v) {
         }
     }
 }
-
-extern s16 D_006FD620[];        /* per enemy type */
-
-s8 func_005CD380(f32 *pos, s8 a, s8 b, s8 c);
-s8 func_005CD130(f32 *pos, s8 a, s8 b, s8 c, s8 d);
-void func_005773B0(EnemyRec *e, f32 *pos, s32 a, s32 b, s8 c);
-
-/* What func_006A2240 fills in. */
-typedef struct {
-    u8 unk0[0x10];
-    s16 unk10;          /* 0x10 */
-    s16 unk12;          /* 0x12: a countdown */
-    u8 unk14[2];
-    s16 unk16;          /* 0x16 */
-    u8 unk18;           /* 0x18 */
-} EnemyPlace;
 
 /* Sets t's countdown (unk12) to ten times the slot's unk3C, or 150 when that is not positive. */
 void func_006A2010(EnemySlot *e, EnemyPlace *t) {
@@ -880,9 +850,6 @@ void func_006A2240(EnemyRec *e, EnemyPlace *t, s32 a, s32 b, s8 *v, s32 c) {
     t->unk18 = 0;
 }
 
-void func_006A2870(void);
-extern s8 D_0048BF88[];
-
 /* Sets t's unk18 from record e: 8 when its unk2E is 0; 0x14 or 0x15 (by func_006A2080) with bit
    0 of unk45, 0x16 with bit 1; otherwise 10 when D_0048BF88 is set, after func_006A2870. */
 s32 func_006A2330(EnemyRec *e, EnemyPlace *t) {
@@ -906,12 +873,10 @@ s32 func_006A2330(EnemyRec *e, EnemyPlace *t) {
 }
 
 /* Draws the two lines D_0070E280[0] and [1] at (0x188, 0x198) and (0x1D0, 0x198) in color. */
-#ifdef NON_MATCHING   /* the original masks color on entry (1 off): it matches when func_001B3720 takes an s32 color, which breaks func_00574D30 */
 void func_00574E70(u16 color) {
     func_001B3720(0, 0x188, 0x198, color, 0x18, (u8 *)D_0070E280[0]);
     func_001B3720(0, 0x1D0, 0x198, color, 0x18, (u8 *)D_0070E280[1]);
 }
-#endif
 
 /* Steps e's unk40 through list; back to 0 at a negative entry. */
 void func_006A1FE0(EnemyRec *e, s8 *list) {
@@ -920,13 +885,6 @@ void func_006A1FE0(EnemyRec *e, s8 *list) {
         e->unk3B[5] = 0;
     }
 }
-
-typedef struct {
-    s16 x0, y0, x1, y1;
-    u32 color;
-} SpriteBox;
-
-void net_flps0004(SpriteBox *b);
 
 /* Draws a box in color round w by h cells of 24 at x, y. */
 void func_005750B0(s16 x, s16 y, s16 w, s16 h, u32 color) {

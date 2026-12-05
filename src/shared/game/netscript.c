@@ -1,13 +1,15 @@
+/* GAME.BIN: the room script online. Thread 1 runs once for every player (as that player, so
+   per-player instructions act for each), and what each run did to the event flags is merged;
+   the opcode table D_00708490 says which instructions to skip for someone else. */
+
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "script.h"
 #include "object.h"
 #include "zone.h"
-
-/* GAME.BIN: the room script online. Thread 1 runs once for every player (as that player, so
-   per-player instructions act for each), and what each run did to the event flags is merged;
-   the opcode table D_00708490 says which instructions to skip for someone else. */
+#include "sgl.h"
+#include "gamedecl.h"
 
 typedef s32 (*ScriptOp)(u32 *args);
 
@@ -19,13 +21,61 @@ typedef struct {
     u8 unk7;
 } NetOp;
 
+typedef struct {
+    u32 unk0[0x60];
+    u32 ev[0x10];       /* 0x180: = D_0048AD90 */
+    u32 ev2[0x10];      /* 0x1C0: = D_0048ADD0 */
+} SceneFlags;
+
+/* (SINGLE.BIN) per room: its script's routine table */
+typedef struct {
+    u32 **tbl;
+    u8 unk4[0xA4 - 4];
+} RoomScriptRef;
+
 extern NetOp D_00708490[];
 extern s32 D_0023C004;          /* the player it runs as, 1-based (0: the scene) */
 extern s32 D_0023C008;          /* their id */
 extern s32 D_0023C00C;          /* 0: ours, 1: another player's */
+extern SceneFlags D_0048AC10;
+extern u32 D_0048AD90[0x10];
+extern u32 D_0048ADD0[0x10];
+extern u32 D_007246B0[0x20];    /* the flags before */
+extern u32 D_007246F0[0x10];
+extern u32 D_00724530[3][0x20]; /* what each player's run set */
+extern u32 D_007243B0[3][0x20]; /* and cleared */
+extern u8 D_00708478[][4];      /* by character kind: the thread its player runs */
+extern DrawObjFull D_00476DD0[];
 
-s32 func_0065AAA0(u32 insn);
-void func_0065AAF0(void);
+/* The per-player flags: run as the scene (D_0023C004 0) a flag is all three players' (rows 1-3
+   of D_0048ABD0, 0x10 words each; the second set from D_0048AC90), else the player's own. */
+extern u32 D_0048ABD0[][0x10];
+
+extern u32 D_0048AC50[0x10];
+extern u32 D_0048AC90[][0x10];
+extern u32 D_0048ACD0[0x10];
+extern u32 D_0048AD10[0x10];
+extern u32 D_0048AD50[0x10];
+extern u32 D_0023BE14;          /* players */
+extern RoomScriptRef D_0084E344[];
+
+s32 Script_IsIfInstruction(u32 insn);
+void memcpy(void *dst, const void *src, s32 n);
+void func_006CCEE0(s32 t);
+s32 func_006CD410(u32 n);
+void func_005403E0(s32 id, s32 on);
+void func_00540450(s32 id, s32 on);
+void func_008223C0(DrawObjFull *p, s32 mode);   /* SINGLE.BIN */
+void func_00823340(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
+void func_0082A690(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
+void func_005C5A90(DrawObjFull *p, s32 a);
+void func_00827130(f32 *out, s32 id, s32 place);
+s32 func_008270C0(f32 r, f32 *pos, f32 *to);
+s32 func_006CF860(u32 *args);
+void func_00826420(s32 a, s32 b, s32 c);        /* SINGLE.BIN */
+Zone *func_005518B0(u8 id, s32 which);
+void func_005AC1F0(s32 n);
+void func_005AC1C0(s32 n);
 
 #ifdef NON_MATCHING   /* first draft: register use */
 void func_006CD1B0(s32 t) {
@@ -61,9 +111,9 @@ void func_006CD1B0(s32 t) {
         } else {
             r = e->fn(pc + 1);
         }
-        if (skip != 0 && func_0065AAA0(insn) != 0) {
+        if (skip != 0 && Script_IsIfInstruction(insn) != 0) {
             D_0048BE70.unk78[(u8)D_0048BE70.cur]++;
-            func_0065AAF0();
+            Script_SkipFalseIf();
             r = 2;
         }
         if (r == 2) {
@@ -78,24 +128,6 @@ void func_006CD1B0(s32 t) {
 }
 #endif
 
-typedef struct {
-    u32 unk0[0x60];
-    u32 ev[0x10];       /* 0x180: = D_0048AD90 */
-    u32 ev2[0x10];      /* 0x1C0: = D_0048ADD0 */
-} SceneFlags;
-
-extern SceneFlags D_0048AC10;
-extern u32 D_0048AD90[0x10];
-extern u32 D_0048ADD0[0x10];
-extern u32 D_007246B0[0x20];    /* the flags before */
-extern u32 D_007246F0[0x10];
-extern u32 D_00724530[3][0x20]; /* what each player's run set */
-extern u32 D_007243B0[3][0x20]; /* and cleared */
-extern u8 D_00708478[][4];      /* by character kind: the thread its player runs */
-extern DrawObjFull D_00476DD0[];
-void memcpy(void *dst, const void *src, s32 n);
-
-void func_006CCEE0(s32 t);
 #ifdef NON_MATCHING   /* the case tests' order, one and's operands */
 void func_006CCEE0(s32 t) {
     s32 p;
@@ -158,15 +190,6 @@ all:
 }
 #endif
 
-/* The per-player flags: run as the scene (D_0023C004 0) a flag is all three players' (rows 1-3
-   of D_0048ABD0, 0x10 words each; the second set from D_0048AC90), else the player's own. */
-extern u32 D_0048ABD0[][0x10];
-extern u32 D_0048AC50[0x10];
-extern u32 D_0048AC90[][0x10];
-extern u32 D_0048ACD0[0x10];
-extern u32 D_0048AD10[0x10];
-extern u32 D_0048AD50[0x10];
-
 static s32 func_006CD3A0(u32 n) {
     s32 p = D_0023C004;
 
@@ -176,7 +199,7 @@ static s32 func_006CD3A0(u32 n) {
     return (1 << (n & 0x1F)) & D_0048ABD0[p][n >> 5];
 }
 
-/* if this player's event flag args[0] is args[1] */
+/* Op 0xE3 online: if this player's event flag args[0] is args[1] */
 s32 func_006CE750(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -184,21 +207,19 @@ s32 func_006CE750(u32 *args) {
     D_0048BE70.unk78[(u8)D_0048BE70.cur]++;
     if (v != 0) {
         if (func_006CD3A0(n) == 0) {
-            func_0065AAF0();
+            Script_SkipFalseIf();
             return 2;
         }
     } else {
         if (func_006CD3A0(n) != 0) {
-            func_0065AAF0();
+            Script_SkipFalseIf();
             return 2;
         }
     }
     return 0;
 }
 
-s32 func_006CD410(u32 n);
-
-/* if this player's event flag args[0] is set and its second-set flag clear, is args[1] */
+/* Op 0xED online: if this player's event flag args[0] is set and its second-set flag clear, is args[1] */
 s32 func_006CE7E0(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -207,23 +228,23 @@ s32 func_006CE7E0(u32 *args) {
     if (v != 0) {
         if (func_006CD3A0(n) != 0) {
             if (func_006CD410(n) != 0) {
-                func_0065AAF0();
+                Script_SkipFalseIf();
                 return 2;
             }
         } else {
-            func_0065AAF0();
+            Script_SkipFalseIf();
             return 2;
         }
     } else {
         if (func_006CD3A0(n) != 0 && func_006CD410(n) == 0) {
-            func_0065AAF0();
+            Script_SkipFalseIf();
             return 2;
         }
     }
     return 0;
 }
 
-/* if this player's second-set event flag args[0] is args[1] */
+/* Op 0xEF online: if this player's second-set event flag args[0] is args[1] */
 s32 func_006CE8A0(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -231,19 +252,18 @@ s32 func_006CE8A0(u32 *args) {
     D_0048BE70.unk78[(u8)D_0048BE70.cur]++;
     if (v != 0) {
         if (func_006CD410(n) == 0) {
-            func_0065AAF0();
+            Script_SkipFalseIf();
             return 2;
         }
     } else {
         if (func_006CD410(n) != 0) {
-            func_0065AAF0();
+            Script_SkipFalseIf();
             return 2;
         }
     }
     return 0;
 }
 
-s32 func_006CD410(u32 n);
 s32 func_006CD410(u32 n) {
     s32 p = D_0023C004;
     u32 *w;
@@ -308,12 +328,8 @@ void func_006CD690(u32 n) {
     }
 }
 
-void func_005403E0(s32 id, s32 on);
-void func_00540450(s32 id, s32 on);
-
-/* Script op online: flag args[1] set (args[2]) as args[0] says: 0 an event flag (told as ours),
+/* Op 0x0B online: flag args[1] set (args[2]) as args[0] says: 0 an event flag (told as ours),
    1 a per-player flag, 2 an event flag (told as the scene's). */
-s32 func_006CD950(u32 *args);
 s32 func_006CD950(u32 *args) {
     s32 kind = args[0];
     s32 n = args[1];
@@ -337,7 +353,7 @@ s32 func_006CD950(u32 *args) {
     return 0;
 }
 
-/* Script op: flag args[1] of the second event set on or off (args[2]), locally (args[0] 0) or
+/* Op 0x0C online: flag args[1] of the second event set on or off (args[2]), locally (args[0] 0) or
    told to the others too. */
 s32 func_006CD9E0(u32 *args) {
     s32 shared = args[0];
@@ -358,12 +374,8 @@ s32 func_006CD9E0(u32 *args) {
     return 0;
 }
 
-extern u32 D_0023BE14;          /* players */
-void func_008223C0(DrawObjFull *p, s32 mode);   /* SINGLE.BIN */
-
-/* Script op: the partner AI mode args[2] for player args[1] (args[0] 0), or for the partners
+/* Op 0x1A1 online: the partner AI mode args[2] for player args[1] (args[0] 0), or for the partners
    playing character args[1]. */
-s32 func_006CF070(u32 *args);
 s32 func_006CF070(u32 *args) {
     s32 who = args[1];
     s32 mode = args[2];
@@ -385,7 +397,7 @@ s32 func_006CF070(u32 *args) {
     return 0;
 }
 
-/* The partner script ops (offline): on player args[0] when it is a partner. */
+/* Op 0x1A4 online: The partner script ops (offline): on player args[0] when it is a partner. */
 s32 func_006CF400(u32 *args) {
     s32 v = args[1];
     DrawObjFull *p = &D_00476DD0[args[0]];
@@ -404,8 +416,7 @@ s32 func_006CF400(u32 *args) {
     return 0;
 }
 
-/* Every partner: unk1034 = (args[0] == 1). */
-s32 func_006CF480(u32 *args);
+/* Op 0x1A5 online: Every partner: unk1034 = (args[0] == 1). */
 s32 func_006CF480(u32 *args) {
     s32 i;
     s32 v = args[0];
@@ -424,10 +435,7 @@ s32 func_006CF480(u32 *args) {
     return 0;
 }
 
-void func_00823340(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
-void func_0082A690(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
-
-s32 func_006CF4F0(u32 *args);
+/* Op 0x1A6 online. */
 s32 func_006CF4F0(u32 *args) {
     s32 a = args[1];
     s32 k = args[2];
@@ -459,6 +467,7 @@ s32 func_006CF4F0(u32 *args) {
     return 0;
 }
 
+/* Op 0x1A7 online. */
 s32 func_006CF5E0(u32 *args) {
     DrawObjFull *p = &D_00476DD0[args[0]];
 
@@ -472,8 +481,7 @@ s32 func_006CF5E0(u32 *args) {
     return 0;
 }
 
-/* Every partner: unk10A8 = args[0] (0-2). */
-s32 func_006CF670(u32 *args);
+/* Op 0x1A8 online: Every partner: unk10A8 = args[0] (0-2). */
 s32 func_006CF670(u32 *args) {
     s32 i;
     s32 v = args[0];
@@ -498,9 +506,7 @@ s32 func_006CF670(u32 *args) {
     return 0;
 }
 
-void func_005C5A90(DrawObjFull *p, s32 a);
-
-/* Partner args[0] leaves. */
+/* Op 0x1A9 online: Partner args[0] leaves. */
 s32 func_006CF700(u32 *args) {
     DrawObjFull *p = &D_00476DD0[args[0]];
 
@@ -514,10 +520,7 @@ s32 func_006CF700(u32 *args) {
     return 0;
 }
 
-void func_00827130(f32 *out, s32 id, s32 place);
-s32 func_008270C0(f32 r, f32 *pos, f32 *to);
-
-/* if partner args[0] is player args[1] at place args[2] and within 30 of it */
+/* Op 0x1AA online: if partner args[0] is player args[1] at place args[2] and within 30 of it */
 s32 func_006CF790(u32 *args) {
     s32 id = args[1];
     s32 place = args[2];
@@ -526,7 +529,7 @@ s32 func_006CF790(u32 *args) {
     f32 pos[4];
 
     if (p->active == 0 || p->isNpc == 0) {
-        func_0065AAF0();
+        Script_SkipFalseIf();
         return 2;
     }
     if (p->unk1E2 == id && p->unk100C == place) {
@@ -536,14 +539,11 @@ s32 func_006CF790(u32 *args) {
         }
     }
     if (r != 0) {
-        func_0065AAF0();
+        Script_SkipFalseIf();
     }
     return r;
 }
 
-/* Our partner leaves when event flag args[1] (args[0] 0: the shared one, else this player's)
-   is args[2]. */
-s32 func_006CF860(u32 *args);
 /* Bit n of a flag array (the word is read before the mask is made). */
 static inline s32 BitTest(u32 *a, u32 n) {
     u32 w = a[n >> 5];
@@ -551,6 +551,8 @@ static inline s32 BitTest(u32 *a, u32 n) {
     return w & (1 << (n & 0x1F));
 }
 
+/* Op 0x1AB online: Our partner leaves when event flag args[1] (args[0] 0: the shared one, else this player's)
+   is args[2]. */
 s32 func_006CF860(u32 *args) {
     s32 which = args[0];
     u32 n = args[1];
@@ -582,24 +584,13 @@ s32 func_006CF860(u32 *args) {
     return 0;
 }
 
-void func_00826420(s32 a, s32 b, s32 c);        /* SINGLE.BIN */
-
+/* Op 0x1A0 online. */
 s32 func_006CF040(u32 *args) {
     func_00826420(args[0], args[1], args[2]);
     return 0;
 }
 
-/* (SINGLE.BIN) per room: its script's routine table */
-typedef struct {
-    u32 **tbl;
-    u8 unk4[0xA4 - 4];
-} RoomScriptRef;
-
-extern RoomScriptRef D_0084E344[];
-
-#include "sgl.h"
-
-/* Sets the value of the zones (and, for the player, the offline switches) of kind 0 with id
+/* Op 0x50 online: Sets the value of the zones (and, for the player, the offline switches) of kind 0 with id
    args[0] or kind 2 with ids args[0], args[2] to args[1]. */
 s32 func_006CDA90(u32 *args) {
     s32 v;
@@ -649,9 +640,7 @@ s32 func_006CDA90(u32 *args) {
     return 0;
 }
 
-Zone *func_005518B0(u8 id, s32 which);
-
-/* Sets the value (0x66) of the zone with id args[0] (kind 2: both of its halves) to args[1]. */
+/* Op 0xF3 online: Sets the value (0x66) of the zone with id args[0] (kind 2: both of its halves) to args[1]. */
 s32 func_006CEA10(u32 *args) {
     s32 id = args[0];
     s32 v = (u16)args[1];
@@ -673,11 +662,7 @@ s32 func_006CEA10(u32 *args) {
     return 0;
 }
 
-void func_005AC1F0(s32 n);
-
-void func_005AC1C0(s32 n);
-
-/* Clears what func_006CE9A0 marks. */
+/* Op 0xF0 online: Clears what func_006CE9A0 marks. */
 s32 func_006CE930(u32 *args) {
     s32 n = args[0];
 
@@ -688,8 +673,7 @@ s32 func_006CE930(u32 *args) {
     return 0;
 }
 
-
-/* Marks id args[0] (in the scene: func_005AC1F0's flag too) as done for this player. */
+/* Op 0xF1 online: Marks id args[0] (in the scene: func_005AC1F0's flag too) as done for this player. */
 s32 func_006CE9A0(u32 *args) {
     s32 n = args[0];
 
@@ -700,7 +684,7 @@ s32 func_006CE9A0(u32 *args) {
     return 0;
 }
 
-/* Arms the kind-13 zones with id args[0], with args[1] (at 0x62). */
+/* Op 0xF6 online: Arms the kind-13 zones with id args[0], with args[1] (at 0x62). */
 s32 func_006CEAA0(u32 *args) {
     s32 id;
     s16 v;
@@ -728,7 +712,7 @@ s32 func_006CEAA0(u32 *args) {
     return 0;
 }
 
-/* Arms the zones of kind args[0] with id args[1] (and second id args[2] for kinds 2 and 3;
+/* Op 0x104 online: Arms the zones of kind args[0] with id args[1] (and second id args[2] for kinds 2 and 3;
    where a kind keeps its id differs) and the matching offline switches. */
 s32 func_006CEB20(u32 *args) {
     s32 kind;
@@ -818,15 +802,15 @@ s32 func_006CEB20(u32 *args) {
     }
     e = D_0084E2B0[D_0023C008].sw;
     for (i = 0; i < D_0084E2B0[D_0023C008].n; i++, e++) {
-        if (e->kind == kind && e->id == id && (e->kind != 2 || e->id2 == id2)
-            && (e->kind != 3 || (e->id2 & 1) == id2)) {
+        if (e->kind == kind && e->id == id && (e->kind != 2 || e->id2 == id2) &&
+            (e->kind != 3 || (e->id2 & 1) == id2)) {
             e->on = 1;
         }
     }
     return 0;
 }
 
-/* Disarms the zones of kind args[0] with id args[1] (and second id args[2] for kinds 2 and 3;
+/* Op 0x105 online: Disarms the zones of kind args[0] with id args[1] (and second id args[2] for kinds 2 and 3;
    where a kind keeps its id differs) and the matching offline switches. */
 s32 func_006CEDB0(u32 *args) {
     s32 kind;
@@ -915,15 +899,15 @@ s32 func_006CEDB0(u32 *args) {
     }
     e = D_0084E2B0[D_0023C008].sw;
     for (i = 0; i < D_0084E2B0[D_0023C008].n; i++, e++) {
-        if (e->kind == kind && e->id == id && (e->kind != 2 || e->id2 == id2)
-            && (e->kind != 3 || (e->id2 & 1) == id2)) {
+        if (e->kind == kind && e->id == id && (e->kind != 2 || e->id2 == id2) &&
+            (e->kind != 3 || (e->id2 & 1) == id2)) {
             e->on = 0;
         }
     }
     return 0;
 }
 
-/* Disarms the kind-3 zones (sub-kinds 0 and 2) and the kind-4 zones (0x64 0) with id args[0],
+/* Op 0x53 online: Disarms the kind-3 zones (sub-kinds 0 and 2) and the kind-4 zones (0x64 0) with id args[0],
    and the matching offline switches. */
 s32 func_006CDD80(u32 *args) {
     s32 id;
@@ -962,7 +946,7 @@ s32 func_006CDD80(u32 *args) {
     return 0;
 }
 
-/* Arms the kind-3 zones (sub-kinds 0 and 2; 2 also takes args[1] at 0x58) and the kind-4 zones
+/* Op 0x52 online: Arms the kind-3 zones (sub-kinds 0 and 2; 2 also takes args[1] at 0x58) and the kind-4 zones
    (0x64 0) with id args[0], and the matching offline switches. */
 s32 func_006CDC00(u32 *args) {
     s32 id;
@@ -1006,7 +990,7 @@ s32 func_006CDC00(u32 *args) {
     return 0;
 }
 
-/* Arms the kind-3 zones (sub-kinds 1 and 3; 3 also takes args[1] at 0x58) and the kind-4 zones
+/* Op 0x58 online: Arms the kind-3 zones (sub-kinds 1 and 3; 3 also takes args[1] at 0x58) and the kind-4 zones
    (0x64 1) with id args[0], and the matching offline switches. */
 s32 func_006CDFF0(u32 *args) {
     s32 id;

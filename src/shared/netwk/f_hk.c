@@ -8,6 +8,8 @@
 #include "mh1/g_alias.h"
 #include "mh1/types.h"
 #include "mh1/sk_g.h"
+#include "netwk_ver.h"
+#define lpSKey D_0023C050
 
 extern u8 *lpSKey;
 #define SKB(o) (*(u8 *)(lpSKey + SKO(o)))
@@ -35,14 +37,14 @@ void func_005A6DB0(void) {
     int n;
     int pos;
 
-    if (SKB(0x2F) == 0) {
-        s = (char *)lpSKey + SKO(0x158);
-        if (SKB(0x158) != 0) {
-            pos = SKU16(0x2C);
+    if (SKB(BY_GAME(0x2F, 0x33)) == 0) {
+        s = (char *)lpSKey + SKO(BY_GAME(0x158, 0x160));
+        if (SKB(BY_GAME(0x158, 0x160)) != 0) {
+            pos = SKU16(BY_GAME(0x2C, 0x30));
             n = 2;
         } else {
-            pos = SKU16(0x2A);
-            s = (char *)lpSKey + SKO(0x44);
+            pos = SKU16(BY_GAME(0x2A, 0x2E));
+            s = (char *)lpSKey + SKO(BY_GAME(0x44, 0x4C));
             n = Sjis_CharSizeAt(s, pos);
         }
 #ifdef VERSION_MH2
@@ -54,7 +56,7 @@ void func_005A6DB0(void) {
             p = s + pos;
             *p = 0;
             strcat(p, p + n);
-            SKS8(0x28) = 0;
+            SKS8(BY_GAME(0x28, 0x2C)) = 0;
         }
 #else
         if (pos < (int)strlen(s)) {
@@ -62,7 +64,7 @@ void func_005A6DB0(void) {
                 p = s + pos;
                 *p = 0;
                 strcat(p, p + n);
-                SKS8(0x28) = 0;
+                SKS8(BY_GAME(0x28, 0x2C)) = 0;
             }
         }
 #endif
@@ -98,33 +100,33 @@ void func_005A73C0(void) {
     char buf[0x100];
     int n;
 
-    if (SKB(0x158) != 0) {
-        Han2zen((char *)lpSKey + SKO(0x158), (char *)lpSKey + SKO(0x258));
-        if (SKB(0x2F) != 0) {
-            apiask_24_AllKakutei(lpSKey + SKO(0x258));
-            SKB(0x2F) = 0;
+    if (SKB(BY_GAME(0x158, 0x160)) != 0) {
+        Han2zen((char *)lpSKey + SKO(BY_GAME(0x158, 0x160)), (char *)lpSKey + SKO(BY_GAME(0x258, 0x260)));
+        if (SKB(BY_GAME(0x2F, 0x33)) != 0) {
+            apiask_24_AllKakutei(lpSKey + SKO(BY_GAME(0x258, 0x260)));
+            SKB(BY_GAME(0x2F, 0x33)) = 0;
 #ifdef VERSION_MHG
             if (SKS8(0x30) == 1) {
-                SKS8(0x26) = 0;
+                SKS8(BY_GAME(0x26, 0x2A)) = 0;
             }
             memset(buf, 0, 0x100);
-            strncpy(buf, (char *)lpSKey + SKO(0x358), 0xFF);
-            strncat(buf, (char *)lpSKey + SKO(0x458), 0xFF);
-            strncat(buf, (char *)lpSKey + SKO(0x558), 0xFF);
+            strncpy(buf, (char *)lpSKey + SKO(BY_GAME(0x358, 0x360)), 0xFF);
+            strncat(buf, (char *)lpSKey + SKO(BY_GAME(0x458, 0x460)), 0xFF);
+            strncat(buf, (char *)lpSKey + SKO(BY_GAME(0x558, 0x560)), 0xFF);
 #else
-            SKS8(0x26) = 0;
+            SKS8(BY_GAME(0x26, 0x2A)) = 0;
             memset(buf, 0, 0x100);
-            strcpy(buf, (char *)lpSKey + SKO(0x358));
-            strcat(buf, (char *)lpSKey + SKO(0x458));
-            strcat(buf, (char *)lpSKey + SKO(0x558));
+            strcpy(buf, (char *)lpSKey + SKO(BY_GAME(0x358, 0x360)));
+            strcat(buf, (char *)lpSKey + SKO(BY_GAME(0x458, 0x460)));
+            strcat(buf, (char *)lpSKey + SKO(BY_GAME(0x558, 0x560)));
 #endif
-            Han2zen(buf, (char *)lpSKey + SKO(0x258));
+            Han2zen(buf, (char *)lpSKey + SKO(BY_GAME(0x258, 0x260)));
         }
-        n = kbd_insert(lpSKey + SKO(0x44), lpSKey + SKO(0x258), SKU16(0x2A), SKU16(0x3A));
-        memset(lpSKey + SKO(0x158), 0, 0x100);
-        SKU16(0x2A) = SKU16(0x2A) + n;
-        SKS16(0x2C) = 0;
-        SKS8(0x28) = 0;
+        n = kbd_insert(lpSKey + SKO(BY_GAME(0x44, 0x4C)), lpSKey + SKO(BY_GAME(0x258, 0x260)), SKU16(BY_GAME(0x2A, 0x2E)), SKU16(BY_GAME(0x3A, 0x3E)));
+        memset(lpSKey + SKO(BY_GAME(0x158, 0x160)), 0, 0x100);
+        SKU16(BY_GAME(0x2A, 0x2E)) = SKU16(BY_GAME(0x2A, 0x2E)) + n;
+        SKS16(BY_GAME(0x2C, 0x30)) = 0;
+        SKS8(BY_GAME(0x28, 0x2C)) = 0;
     }
 }
 

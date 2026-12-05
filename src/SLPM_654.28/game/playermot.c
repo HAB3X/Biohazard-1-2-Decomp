@@ -1,8 +1,8 @@
-#include "common.h"
-#include "object.h"
-
 /* GAME.BIN: each player's motion data (slots 0-3; 4: shared), and which slot each character
    kind uses. */
+
+#include "common.h"
+#include "object.h"
 
 extern u8 *D_00719EB8[5];
 extern u8 *D_00719ECC[5];

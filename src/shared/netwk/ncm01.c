@@ -4,6 +4,7 @@
    Everything else of MH1's file is
    a declaration here. */
 #include "mh1/types.h"
+#include "netwk_ver.h"
 
 void flfntSetSize(int, int);
 void flfntLocate(s16, s16);
@@ -148,7 +149,7 @@ void func_005966F0(s32 n) {
     s16 x;
     s32 font;
 
-    if (n == 0 || n >= 0x99) {
+    if (n == 0 || n >= BY_GAME(0x99, 0x9A)) {
         return;
     }
     at = D_005E5E90[n].x;

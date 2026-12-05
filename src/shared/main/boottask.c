@@ -20,7 +20,7 @@ void func_001BB190(void);
 void func_001D5320(void);
 extern s32 D_0023BBB0;      /* the update check's answer */
 s32 func_001AFB10(void);
-s32 func_001BB210(void);
+s32 func_001BB210(Task *t);
 void func_001C0940(s32 a, s32 b);
 s32 func_001C0C20(void);
 void func_001BA7A0(s16 id);
@@ -72,7 +72,6 @@ void func_001BAD20(void) {
     func_001D5320();
 }
 
-#ifdef NON_MATCHING   /* the original reads the step into a2 */
 /* The boot sequence: controllers, memory card, hard disk, then the logos, then the title (DEMO.BIN). */
 void func_001BAE80(Task *t) {
     switch (t->sub) {
@@ -82,7 +81,7 @@ void func_001BAE80(Task *t) {
         }
         break;
     case 1:
-        if (func_001BB210() == 0) {
+        if (func_001BB210(t) == 0) {
             t->sub++;
         }
         break;
@@ -170,7 +169,6 @@ void func_001BAE80(Task *t) {
         func_001BAE50();
     }
 }
-#endif
 
 void func_001BAE10(Task *t) {
     func_001BAE80(t);

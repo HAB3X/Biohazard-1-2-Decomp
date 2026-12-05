@@ -8,6 +8,7 @@
 #define __cnet_SendReq_RuleControl __cnet_SendSet_ChatBinaryTU
 #include "common.h"
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
 void _cnet_RecvFromLbs_AnswerPersonalDataRegisted(void) {
@@ -86,7 +87,7 @@ s32 func_0055C7C0(u16 a, u16 *out) {
 /* Outbreak's value: 0xE6 (source: MH2V(GV(0xF1, 0x11A), 0x148)) */
 // src: MH1 0x005A2B50
 int __cnet_SendReq_SendMail(int arg0, int arg1) {
-    int cmd = SetSendCommand(&send_work, 0xE6) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0xE6, 0xED)) & 0xFFFF;
     SetSendStringData2(&send_work, arg0, 6);
     SetSendStringData2(&send_work, arg1, strlen(arg1) & 0xFFFF);
     SetSendCommandLen(&send_work);
@@ -97,7 +98,7 @@ int __cnet_SendReq_SendMail(int arg0, int arg1) {
 /* Outbreak's value: 0xE0 (source: MH2V(GV(0xEA, 0x109), 0x151)) */
 // src: MH1 0x005A2D50
 int __cnet_SendReq_SearchUser(int arg0) {
-    int cmd = SetSendCommand(&send_work, 0xE0) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0xE0, 0xE5)) & 0xFFFF;
     SetSendStringData2(&send_work, arg0, 6);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -129,7 +130,7 @@ int cb; {
 void __cnet_SendSet_PersonalDataName(void) {
     char *s0 = CnetSys_w.pdata.name;
 
-    SetSendCommand(&send_work, 0xAF);
+    SetSendCommand(&send_work, BY_GAME(0xAF, 0xB3));
     SetSendEncodeStringData(&send_work, s0, strlen(s0) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -140,7 +141,7 @@ void __cnet_SendSet_PersonalDataName(void) {
 void __cnet_SendSet_PersonalDataZip(void) {
     char *s0 = CnetSys_w.pdata.name;
 
-    SetSendCommand(&send_work, 0xB0);
+    SetSendCommand(&send_work, BY_GAME(0xB0, 0xB4));
     SetSendEncodeStringData(&send_work, s0 + 0x41, strlen(s0 + 0x41) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -151,7 +152,7 @@ void __cnet_SendSet_PersonalDataZip(void) {
 void __cnet_SendSet_PersonalDataAddress(void) {
     char *s0 = CnetSys_w.pdata.name;
 
-    SetSendCommand(&send_work, 0xB1);
+    SetSendCommand(&send_work, BY_GAME(0xB1, 0xB5));
     SetSendEncodeStringData(&send_work, s0 + 0x4C, strlen(s0 + 0x4C) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -162,7 +163,7 @@ void __cnet_SendSet_PersonalDataAddress(void) {
 void __cnet_SendSet_PersonalDataTelephone(void) {
     char *s0 = CnetSys_w.pdata.name;
 
-    SetSendCommand(&send_work, 0xB2);
+    SetSendCommand(&send_work, BY_GAME(0xB2, 0xB6));
     SetSendEncodeStringData(&send_work, s0 + 0xCD, strlen(s0 + 0xCD) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -171,7 +172,7 @@ void __cnet_SendSet_PersonalDataTelephone(void) {
 /* Outbreak's value: 0xB3 (source: GV(0xB8, 0xD6)) */
 // src: MH1 0x005A3730
 void __cnet_SendSet_PersonalDataAge(void) {
-    SetSendCommand(&send_work, 0xB3);
+    SetSendCommand(&send_work, BY_GAME(0xB3, 0xB7));
     SetSendData8(&send_work, CnetSys_w.pdata.age);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -182,7 +183,7 @@ void __cnet_SendSet_PersonalDataAge(void) {
 void __cnet_SendSet_PersonalDataMailAddress(void) {
     char *s0 = CnetSys_w.pdata.name;
 
-    SetSendCommand(&send_work, 0xB4);
+    SetSendCommand(&send_work, BY_GAME(0xB4, 0xB8));
     SetSendEncodeStringData(&send_work, s0 + 0x14F, strlen(s0 + 0x14F) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -191,7 +192,7 @@ void __cnet_SendSet_PersonalDataMailAddress(void) {
 /* Outbreak's value: 0xB5 (source: GV(0xBA, 0xD8)) */
 // src: MH1 0x005A37F0
 int __cnet_SendReq_PersonalDataRegisted(void) {
-    int cmd = SetSendCommand(&send_work, 0xB5) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0xB5, 0xB9)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;
@@ -424,7 +425,7 @@ int cnLBS_Get_RoomLeaveUser(CNET_B5C *d) {
 /* Outbreak's value: 0x56 (source: CNRR(0x57, 0x95)) */
 // src: MH1 0x005A5DC0
 int __cnet_SendReq_RoomPasswordPermission(int arg0) {
-    int cmd = SetSendCommand(&send_work, 0x56) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0x56, 0x5A)) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -526,7 +527,7 @@ void _cnet_RecvFromLbs_AnswerRoomRestTime(void) {
 
 /* Sends command 0xF0: a 6-byte id and a binary message; returns the packet's sequence number. */
 int __cnet_SendSet_ChatBinaryTU(int to, int data, int size) {
-    int seq = (u16)SetSendCommand(&send_work, 0xF0);
+    int seq = (u16)SetSendCommand(&send_work, BY_GAME(0xF0, 0xF7));
 
     SetSendStringData2(&send_work, to, 6);
     SetSendStringData2(&send_work, data, size);

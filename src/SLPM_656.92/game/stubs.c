@@ -1,8 +1,11 @@
 /* File 2's own small functions (no File 1 twin): empty ones, ones returning a constant, ones that only
    pass their arguments on to another function, and global getters and setters. */
+
 #include "common.h"
+#include "gamedecl.h"
 
 extern s32 D_0076A6E0[];
+
 s32 func_001AD1E0();
 s32 func_001ADD90();
 s32 func_005407E0();
@@ -19,8 +22,6 @@ s32 func_0060EF30();
 s32 func_00620530();
 void func_0064AAC0();
 void func_006EF170();
-
-s32 func_005438E0(s32 arg0);
 s32 func_0054D870(void);
 s32 func_0054D880(void);
 s32 func_00554C10(void);
@@ -35,7 +36,6 @@ s32 func_0055BED0(void);
 s32 func_0055BEE0(void);
 s32 func_0055BEF0(void);
 s32 func_00563710(s32 arg0);
-void func_00566D90(void);
 s32 func_00567830(void);
 s32 func_00568030(void);
 void func_00576B10(void);

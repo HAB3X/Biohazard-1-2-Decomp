@@ -1,6 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_import.c). */
-#define _ctype_ D_002193E8
 #define time_mi_scan str_to_ints
 /*
  * time_mi_import: the inverse of time_mi_export: reads a UTCTime (kind 1), a GeneralizedTime (2),
@@ -14,6 +13,11 @@
 #include "nethttp/sslc-2.1.0/crypto/bn/bn.h"
 
 #include "nethttp/rcom-1.1.0/time_mi.h"
+
+/* newlib's ctype table, named by the entry the code reads (_ctype_ + 1), so the build doesn't take it
+   for the place of this function's read-only data */
+extern const char D_002193E9[];
+#define _ctype_ (D_002193E9 - 1)
 
 typedef struct
     {

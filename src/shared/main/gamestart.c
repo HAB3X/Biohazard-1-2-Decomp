@@ -4,6 +4,13 @@
 #include "cri.h"
 #include "sce.h"
 
+extern char *D_00216C20[];
+extern s32 D_003065DC[];
+void func_001B3DB0(s32 n, u8 *buf, s32 size, s32 vram);
+void func_001B42D0(void);
+void func_001B4350(s32 n);
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
+
 /* Sofdec (CRI movie player) start-up parameters: mwPlyInitSfdFx's MwsfdInitPrm */
 typedef struct {
     f32 vhz;           /* display refresh rate */
@@ -162,4 +169,16 @@ void func_001B97D0(void) {
     func_001B28B0(0);
     func_001B28A0();
     snap_submodule_init_0x337d40();
+}
+
+/* Reads picture n (list D_00216C20) into the work area and puts it on screen. */
+void func_001B3A90(u32 n) {
+    u32 id = n & 0x7FFFFFFF;
+    u8 *buf = (u8 *)(D_003065DC[0] + 0xA0000);
+
+    if (gfx_decode_image_dispatch(D_00216C20[id], buf, 1, 0) > 0) {
+        func_001B3DB0(id, buf, 0x400, D_003065E4[0]);
+        func_001B42D0();
+        func_001B4350(0);
+    }
 }

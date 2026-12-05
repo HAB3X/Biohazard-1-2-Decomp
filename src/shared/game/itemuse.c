@@ -1,9 +1,12 @@
+/* Using an item from the menu (D_003AEF50: the mode, its step, a timer, and the effect entries
+   of 0x198 bytes). */
+
 #include "common.h"
 #include "game.h"
 #include "object.h"
-
-/* Using an item from the menu (D_003AEF50: the mode, its step, a timer, and the effect entries
-   of 0x198 bytes). */
+#include "camera.h"
+#include "vu0.h"
+#include "gamedecl.h"
 
 typedef struct {
     u8 unk0[2];
@@ -27,18 +30,44 @@ typedef struct {
     } entries[1];       /* 0x34 */
 } ItemUse;
 
+/* The camera task that follows a player while it uses an item. */
+typedef struct {
+    u8 unk0[4];
+    u8 kind;            /* 0x04: 1 behind our player, 2 at the door it went through */
+    u8 unk5[3];
+    u8 step;            /* 0x08 */
+    u8 unk9[0x30 - 9];
+    f32 m[16];          /* 0x30: (kind 1) the player's turn when it started, inverted */
+    f32 at[3];          /* 0x70: (kind 1) what the camera looked at then */
+} CamFollow;
+
+typedef struct {
+    u8 unk0[0x54];
+    s32 unk54;          /* 0x54: which view (D_006D7A60, D_006D7A90) */
+} DoorDef;
+
 extern ItemUse D_003AEF50;
 extern DrawObjFull D_00476DD0[];
-void *func_00543800(void *owner, void *fn);
+extern f32 D_006D7AC0[3];       /* (kind 1) what it looks at: up from the player's model */
+extern f32 D_006D7ACC[3];       /* the eye from there (D_006D7AD8 in danger) */
+extern f32 D_006D7AD8[3];
+extern f32 D_006D7A60[][3];     /* (kind 2) the eye, per view, in the door's frame (File 2: four more, in danger) */
+extern f32 D_006D7A90[][3];     /* what it looks at */
+extern u16 D_0023A918;          /* the field of view */
+extern u8 D_00470090[];
+
 void func_005A9080();
 void func_005A8EB0(void);
 void func_005A94E0(void);
-void func_00345740(void);
-void func_0058E7B0(void);
+s32 func_00551600(u8 door);
+void *func_00551820(u8 id);
+void flmatGetTrans(f32 *out, const f32 *m);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void func_00340560(f32 *out, const f32 *a, const f32 *b);
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 
 /* Once a frame. */
-void func_0058E420(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 145 instructions differ (original: 228), File 2: 160 instructions differ (original: 204) */
 void func_0058E420(void) {
     ItemUse *f = &D_003AEF50;
     DrawObjFull *p = &D_00476DD0[D_003AEF50.player];
@@ -124,7 +153,7 @@ void func_0058E420(void) {
         return;
     case 4:
         if (f->timer != 0) {
-            FIELD(&D_0048BF60, u8, 0xB9) = 1;
+            D_0048BF60.unkB9 = 1;
             if (f->timer != 0xFFFF && f->timer != 0xFFFE) {
                 D_003AEF50.timer--;
             }
@@ -164,44 +193,11 @@ void func_0058E420(void) {
 }
 #endif
 
-#include "camera.h"
-#include "vu0.h"
-
-/* The camera task that follows a player while it uses an item. */
-typedef struct {
-    u8 unk0[4];
-    u8 kind;            /* 0x04: 1 behind our player, 2 at the door it went through */
-    u8 unk5[3];
-    u8 step;            /* 0x08 */
-    u8 unk9[0x30 - 9];
-    f32 m[16];          /* 0x30: (kind 1) the player's turn when it started, inverted */
-    f32 at[3];          /* 0x70: (kind 1) what the camera looked at then */
-} CamFollow;
-
-typedef struct {
-    u8 unk0[0x54];
-    s32 unk54;          /* 0x54: which view (D_006D7A60, D_006D7A90) */
-} DoorDef;
-
-extern f32 D_006D7AC0[3];       /* (kind 1) what it looks at: up from the player's model */
-extern f32 D_006D7ACC[3];       /* the eye from there (D_006D7AD8 in danger) */
-extern f32 D_006D7AD8[3];
-extern f32 D_006D7A60[][3];     /* (kind 2) the eye, per view, in the door's frame (File 2: four more, in danger) */
 #ifdef VERSION_F2
-extern f32 D_00249800;          /* (kind 2) the eye's height over the player's scale (95 in File 1; in danger D_00249804) */
+extern f32 D_00249800; /* (kind 2) the eye's height over the player's scale (95 in File 1; in danger D_00249804) */
+
 extern f32 D_00249804;
 #endif
-extern f32 D_006D7A90[][3];     /* what it looks at */
-extern u16 D_0023A918;          /* the field of view */
-extern u8 D_00470090[];
-extern u8 D_0048AEA0[];
-s32 func_005436F0(void *t);
-s32 func_00551600(u8 door);
-void *func_00551820(u8 id);
-void flmatGetTrans(f32 *out, const f32 *m);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-void func_00340560(f32 *out, const f32 *a, const f32 *b);
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 
 /* Each frame: the camera follows our player while it uses an item (kind 1, from behind it,
    turning with it) or looks through the door it uses (kind 2); ends with the item mode. */

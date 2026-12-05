@@ -63,3 +63,10 @@ void mwPlyFinishSfdFx(void)  {
 }
 
 int mwPlySfdFinish(void);
+
+int MWSFLIB_SetErrCode(int code) {
+    char *work = (char *)MWSFLIB_GetLibWorkPtr();
+
+    *(int *)(work + 0x64) = code;
+    return code;
+}

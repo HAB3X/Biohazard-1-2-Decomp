@@ -7,6 +7,8 @@
 #include "options.h"
 #include "game.h"
 
+void func_001B38B0(u8 *t);
+
 s32 strlen(const char *s);
 void func_001B4390();
 
@@ -72,6 +74,7 @@ extern u32 D_0021699C[]; /* default colour */
 void func_001B43C0(u8 *s);
 s32 ascii2sjis_sce(u32 c);
 u32 sjis2jis_nec(u32 sj);
+s32 Font_SjisToJis(u32 sjis);
 s32 func_001B6980(s32 id);
 s32 vsprintf(char *buf, const char *fmt, va_list ap);
 void func_001B5FB0(char *s);
@@ -391,6 +394,20 @@ void func_001B37E0(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha) {
 
     if (a != NULL) {
         *a = alpha;
+    }
+}
+
+
+
+/* Drops the text of every line in use that is timed and has a priority. */
+void func_001B3840(void) {
+    TextLine *l = D_002F7440.line;
+    s32 i;
+
+    for (i = 0; i < 32; i++, l++) {
+        if (l->used != 0 && l->timer != 0 && l->prio != 0) {
+            func_001B38B0(l->text);
+        }
     }
 }
 
@@ -727,28 +744,24 @@ s32 func_001B5160(u32 c, s32 encoding) {
     return func_001B5250(c);
 }
 
-/* Shift-JIS to JIS, NEC mapping (matched in the sf3 library, knjsub.c) */
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
-/* Glyph number of a character */
+/* Glyph number of a character's JIS code: its cell within the row */
 static inline s32 JisCell(u32 v) {
     return (v & 0xFF) - 0x21;
 }
 
+/* The character's glyph number in the font: row * 94 + cell of its JIS code. */
 u32 func_001B50D0(u32 c, s32 encoding) {
-    u32 j;
     u32 r;
 
     if (encoding == 0) {
-        j = Font_SjisToJis(c);
-        r = ((u16)(j >> 8) - 0x21) * 94 + JisCell(j);
+        c = Font_SjisToJis(c);
+        r = ((c >> 8) - 0x21) * 94 + JisCell(c);
     } else {
-        j = sjis2jis_nec(c);
-        r = (j & 0xFF) - 0x21 + (((j >> 8) & 0xFF) - 0x21) * 94;
+        c = sjis2jis_nec(c);
+        r = (c & 0xFF) - 0x21 + (((c >> 8) & 0xFF) - 0x21) * 94;
     }
     return r;
 }
-#endif
 
 /* The glyph's pixels, expanded into this frame's upload buffer when the font is packed */
 u8 *func_001B4960(DrawList *dl, s32 glyph) {

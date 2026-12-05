@@ -1,7 +1,8 @@
-#include "common.h"
-
 /* GAME.BIN: the room's light sets (16 at most, from the room data); setting one fills the
    render state (fog, colours, the light's direction). */
+
+#include "common.h"
+#include "gamedecl.h"
 
 typedef struct {
     s32 used;           /* 0x00 */
@@ -31,7 +32,6 @@ typedef struct {
 
 extern LightSet D_003ACD80[16];
 extern Vec3 D_006EC0D8;         /* the light's direction before turning */
-extern s8 D_003062BD[];         /* the set in use (-1: none) */
 extern f32 D_00306210[];
 extern f32 D_00306214[];
 extern u8 D_00306218[];
@@ -57,13 +57,14 @@ extern u8 D_003062BF[];
 extern u8 D_0030627C[];
 extern u8 D_0030627D[];
 extern u8 D_0030627E[];
+
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *d, const void *s, u32 n);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 
 /* Makes light set n the room's (unless it already is). */
-void func_0067FEB0(u8 n) {
+void RoomLight_SetCurrent(u8 n) {
     LightSet *l;
     f32 m[16];
     Vec3 dir = D_006EC0D8;
@@ -102,8 +103,7 @@ void func_0067FEB0(u8 n) {
 
 /* Copies the room's light sets from f (version 2), takes three more bytes after them, and sets
    the first. */
-void func_00680090(LightFile *f);
-void func_00680090(LightFile *f) {
+void RoomLight_Load(LightFile *f) {
     s32 version;
     s32 i;
     s32 n;
@@ -131,5 +131,5 @@ void func_00680090(LightFile *f) {
     D_0030627E[0] = w;
     D_0030627C[0] = w >> 16;
     D_0030627D[0] = w >> 8;
-    func_0067FEB0(0);
+    RoomLight_SetCurrent(0);
 }

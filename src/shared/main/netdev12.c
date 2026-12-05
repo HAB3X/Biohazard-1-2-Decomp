@@ -3,6 +3,8 @@
    contributors; include/mh1/LICENSE): src/main/net/netdev12.c. */
 #include "mh1/types.h"
 
+#include "cngnet.h"
+
 extern u8 DeviceWork[];
 
 extern s32 Device_driver_rollbacked;
@@ -57,4 +59,17 @@ int DeviceModuleInitialize_blocking(void) {
     bind_rpc_blocking(Search_sif, 0x01270010);
     DeviceUpdateStatus();
     return 0;
+}
+
+extern u8 D_003183B0[], D_0031A3B0[], D_0031C3B0[];
+
+/* Sets up the peer-to-peer session's three message queues (8 KiB each) and clears its state. */
+void CngNetMcsP2PInit(CNGP2P *p) {
+    CngNet_MSG_Init(&p->rxm, D_0031C3B0, 0x2000);
+    CngNet_MSG_Init(&p->txm, D_0031A3B0, 0x2000);
+    CngNet_MSG_Init(&p->usrm, D_003183B0, 0x2000);
+    p->state = 0;
+    p->id = -1;
+    p->ip[0] = 0;
+    p->x17C = 0;
 }

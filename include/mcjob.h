@@ -60,10 +60,18 @@ typedef struct {
     s32 mcResult;       /* 0x1C */
     s32 retries;        /* 0x20 */
     s32 result;         /* 0x24: -1 while busy, 0 done, else an error */
+#ifdef VERSION_F2
+    u8 f2_unk28[0xC];   /* File 2: card, free and newCards sit 0xC higher */
+#endif
     s32 card[3];        /* 0x28: per port: 0 none, 1 ok, 2 new card, 3 unformatted */
     s32 free[3];        /* 0x34: free clusters */
     s32 newCards;       /* 0x40: bit per port, cleared by McActNewClr */
+#ifdef VERSION_F2
+    u8 f2_unk50[0x22];
+    char path[0x4A];    /* File 2: 0x72, and size on from 0xBC */
+#else
     char path[0x44];    /* 0x44: "<dir>/<file>" */
+#endif
     s32 size;           /* 0x88 */
     s32 unk8C;
     s32 flags;          /* 0x90 */

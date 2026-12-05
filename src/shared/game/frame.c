@@ -1,9 +1,15 @@
+/* The per-frame passes over the object lists. */
+
 #include "common.h"
 #include "game.h"
 #include "object.h"
 #include "options.h"
-
-/* The per-frame passes over the object lists. */
+#include "job.h"
+#include "zone.h"
+#include "item.h"
+#include "model.h"
+#include "effect.h"
+#include "gamedecl.h"
 
 typedef struct Updatable {
     s8 active;          /* 0x00 */
@@ -13,19 +19,229 @@ typedef struct Updatable {
     struct Updatable *next; /* 0x1C */
 } Updatable;
 
-extern u8 D_0070F8B0[0x848];   /* (the map marks) */
+/* Per player, ten timed jobs (offline: players 1 and 2's too, each as "us"). */
+
+typedef struct {
+    s8 active;          /* 0x000 */
+    u8 unk1[0x14 - 1];
+    void (*update)(void *o); /* 0x014 */
+    u8 unk18[0x1F0 - 0x18];
+} Obj1F0;
+
+/* The things held to be hit this frame (pairs {id, thing}). */
+typedef struct {
+    u16 unk0;
+    u8 unk2[2];
+    DrawObjFull *obj;   /* 0x4 */
+} HitEntry;
+
+/* The room's switches (16 of 0x60 bytes at D_00470090 + 0x4730), each worked by a zone of
+   kind 0 or 2 with its number. */
+typedef struct {
+    u8 unk0;
+    u8 unk1;            /* 0x01: (D_006ED780) */
+    u8 unk2;
+    u8 state;           /* 0x03: 2 running */
+    u8 unk4;            /* 0x04 */
+    u8 unk5;
+    u8 model;           /* 0x06: its room model */
+    u8 anim;            /* 0x07: D_006ED840 entry */
+    u8 step;            /* 0x08: in the anim */
+    u8 unk9;            /* 0x09 */
+    u8 unkA;            /* 0x0A */
+    u8 unkB;            /* 0x0B */
+    s16 frame;          /* 0x0C */
+    s16 key;            /* 0x0E: in D_006ED8D0[unk9] */
+    s16 ev;             /* 0x10: in D_006EDD70[unk9] (-1 done) */
+    u8 unk12[0x20 - 0x12];
+    Mat44 mtx;          /* 0x20 */
+} RoomSwitch;
+
+/* The zones' fields for switches (kinds 0 and 2). */
+typedef struct {
+    u8 unk0[0x30];
+    u8 kind;            /* 0x30 */
+    u8 unk31[0x40 - 0x31];
+    s32 id;             /* 0x40 */
+    u8 model2;          /* 0x44: (kind 2) */
+    u8 unk45[3];
+    s32 base2;          /* 0x48: (kind 2) D_0023A8F0 entry */
+    u8 model0;          /* 0x4C: (kind 0) */
+    u8 unk4D[0x54 - 0x4D];
+    s32 base0;          /* 0x54: (kind 0) */
+    u8 type2;           /* 0x58: (kind 2) */
+    u8 unk59[0x60 - 0x59];
+    u8 type0;           /* 0x60: (kind 0) */
+    u8 unk61[0x71 - 0x61];
+    u8 dir;             /* 0x71: (script op Scr_SetActorState) */
+} SwitchZone;
+
+#define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + 0x4730))
+
+/* D_00470090 seen as the switches and the players' pending flags. */
+typedef struct {
+    u8 unk0[0x4730];
+    RoomSwitch sw[0x10];        /* 0x4730 */
+    u8 unk4D30[0x6D35 - 0x4D30];
+    u8 pend[8];                 /* 0x6D35: per player, func_00540750 to run */
+} RoomSw;
+
+#define ROOMSW ((RoomSw *)D_00470090)
+
+/* A task (func_00543800's, kind 5 in D_0023BDE8's list) that makes a kind-5 zone's effect
+   at its point until event flag (or flag, bit 15) unk52 is set. */
+
+typedef struct {
+    s8 active;          /* 0x00 */
+    u8 unk1;
+    u8 kind;            /* 0x02 */
+    u8 unk3[5];
+    u8 state;           /* 0x08 */
+    u8 unk9[3];
+    s16 timer;          /* 0x0C */
+    s16 unkE;           /* 0x0E: (func_005AD2D0's) the next wait, low 12 bits */
+    u8 unk10[4];
+    void (*update)(void *t); /* 0x14 */
+    s32 unk18;          /* 0x18 */
+    u8 unk1C[0x28 - 0x1C];
+    void *owner;        /* 0x28 */
+    u8 unk2C[0x70 - 0x2C];
+    f32 pos[3];         /* 0x70 */
+} ZoneTask;
+
+typedef struct {
+    f32 v[3];
+} F3;
+
+/* The switches' keyframes (a value at a frame) and timed events. */
+typedef struct {
+    f32 v;
+    s32 t;
+} SwitchKey;
+
+typedef struct {
+    u16 a;
+    s32 t;
+} SwitchEv;
+
+#define RPART(k) ((Mat44 *)(r + (k) * 0x40 + 0xB20))
+
+/* An item glint: a sparkle effect (one of three) at pos, and the next wait: wait's top bits
+   count 0..2, its low 12 the frames. */
+
+typedef struct {
+    f32 v[3];
+} GlintVec;
+
+/* A task (func_00543800's) that turns room model `model` by the keyframes D_0023AB00 (with
+   D_0023AB04's timing) while go is 1, then puts the model's matrix back. */
+typedef struct {
+    u8 unk0[6];
+    u8 model;           /* 0x06 */
+    u8 unk7;
+    u8 state;           /* 0x08 */
+    u8 unk9[3];
+    s16 frame;          /* 0x0C */
+    s16 key;            /* 0x0E */
+    s16 go;             /* 0x10 */
+    u8 unk12[0x30 - 0x12];
+    Mat44 mtx;          /* 0x30 */
+} TurnTask;
+
+extern DrawObjFull D_00476DD0[];
+extern Npc *D_0023BE04;
+extern DrawObjFull *D_0023BDF4;
+extern Updatable *D_0023BDAC;
+extern Updatable *D_0023BDE8;
+extern Obj1F0 D_003939E0[4];
+
+/* The players' and NPCs' per-frame collision pass (D_0023BF48 set while it runs). */
+
+/* The room's item things, once a frame. */
+extern Updatable *D_0023BDB8;
+
+extern s8 D_0023BF44;
+extern HitEntry D_00386650[];
+extern u8 D_00724230[][0xC];
+
+/* The room's animated textures and such (D_00470090). */
+extern u8 D_00470090[0x6D40];
+
+extern u32 D_003938E8[];
+
+/* (In D_00470090) the room object models' matrices: model k's is copied to m, and m is
+   remembered (with a bit) as where k is drawn from. */
+extern u32 D_00472D00[];
+
+extern Mat44 *D_00472D10[];
+extern Mat44 D_00470BB0[];
+extern u16 D_0048AFB4[][6];      /* (D_0048AFB0 column 2: the room's switches) */
+extern u8 *D_006ED840[];        /* the switch animations */
+extern u8 D_006ED780[][2];
+extern u16 D_0048AFB6[][6];      /* (column 3) */
+extern u8 D_004747C0[][0x60];
+extern u8 D_006ED800[];
+extern u32 D_0023BE14;          /* players */
+extern SwitchKey *D_006ED8D0[];
+extern SwitchEv *D_006EDD70[];
+
+/* An animated item thing: each of its bones gets six keyframed channels (position, then
+   rotation) until all are done; a carried one shows its holder's pose when it aims. */
+extern RoomObjModel D_0039A3D0;
+
+extern f32 D_00239DCC;
+extern SwitchKey *D_0023AB00;
+extern SwitchKey *D_0023AB04;
+extern u8 D_00713FC0[][0x800];  /* each player's weapon data */
+extern char D_0070BEE0[];       /* the weapon data file's name (%d) */
+
+void func_005ABA30(void *o);
+void func_005AB840(void *o);
+void func_005AB930(void *o);
+void func_006206F0(u8 list);
+void func_00631CA0(void *o);
+void func_00606030(void);
+void func_0067CA80(void);
+void *memset(void *p, s32 c, u32 n);
+void func_006BCCC0(DrawObjFull *o, u8 *work, s16 i);
+void func_006BE2F0(DrawObjFull *o, u8 *work);
+u8 func_006BC150(DrawObjFull *o, u8 *work, u16 id, s8 i);
+void func_006BE5C0(void);
+void func_005A9CA0(void);
+void func_00663560(void);
+void func_006833D0(u8 i);
+void func_005A7660(void);
+void *func_00551820(u8 id);
+void *func_00551950(u8 id);
+void func_00682CC0(RoomSwitch *e, u8 *anim);
+void func_00540750(DrawObjFull *o);
+void func_00682810(u8 i);
+s32 func_005409B0(u16 id);
+void func_005A8DA0(ZoneTask *t);
+s32 flConvertRtoS(f32 a);
+void flmatInit(f32 *m);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void func_00683D50(f32 *pos, u8 a, u16 b);
+void func_00562F10(ItemObj *o);
+f32 func_006826A0(u8 *data, s16 frame, s32 n, s32 *end);
+void flmatSetXYZ33(f32 rx, f32 ry, f32 rz, f32 *m);
+void flmatGetTrans(f32 *out, const f32 *m);
+void func_00682230(ItemObj *o);
+
+Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
+
+void func_00621DA0(Obj250L *e);
+void func_00622660(Obj250L *e);
+void func_005A7A60(u8 k);
+void func_005D3F50(TurnTask *t);
+void func_00550220(s32 a, u8 b, s32 c);
+void func_005508A0(u8 a, s32 b);
 
 void func_0064FAD0(void) {
     ((s32 *)D_0070F8B0)[0] = 0;
     ((s32 *)D_0070F8B0)[1] = 0;
 }
-
-extern DrawObjFull D_00476DD0[];
-extern Npc *D_0023BE04;
-extern DrawObjFull *D_0023BDF4;
-void func_005ABA30(void *o);
-void func_005AB840(void *o);
-void func_005AB930(void *o);
 
 void func_005ABAC0(void) {
     DrawObjFull *p;
@@ -61,10 +277,6 @@ void func_005ABB80(void) {
         }
     }
 }
-
-/* Per player, ten timed jobs (offline: players 1 and 2's too, each as "us"). */
-#include "job.h"
-s32 is_idle(void);
 
 void func_00588C30(void) {
     Job *j;
@@ -112,9 +324,6 @@ void func_00588D30(u8 slot, u8 kind, void (*fn)(Job *j), u8 player) {
     }
 }
 
-extern Updatable *D_0023BDAC;
-extern Updatable *D_0023BDE8;
-
 void func_00551FF0(void) {
     Updatable *o;
 
@@ -131,21 +340,12 @@ void func_005437C0(void) {
     }
 }
 
-void func_006206F0(u8 list);
-
+/* Runs the update functions of object lists 0 and 1 (func_006206F0). The name, from an exact match of this two-call
+   shape, does not fit what the code does. */
 void CpSnd_pause_on(void) {
     func_006206F0(0);
     func_006206F0(1);
 }
-
-typedef struct {
-    s8 active;          /* 0x000 */
-    u8 unk1[0x14 - 1];
-    void (*update)(void *o); /* 0x014 */
-    u8 unk18[0x1F0 - 0x18];
-} Obj1F0;
-
-extern Obj1F0 D_003939E0[4];
 
 void func_00543CA0(void) {
     Obj1F0 *o;
@@ -160,11 +360,6 @@ void func_00543CA0(void) {
 
 void func_00602160(void) {
 }
-
-/* The players' and NPCs' per-frame collision pass (D_0023BF48 set while it runs). */
-extern s8 D_0023BF48;
-void func_00631CA0(void *o);
-void func_00606030(void);
 
 void func_005A9D20(void) {
     Npc *n;
@@ -181,15 +376,10 @@ void func_005A9D20(void) {
     func_00606030();
 }
 
-/* The room's item things, once a frame. */
-extern Updatable *D_0023BDB8;
-extern s8 D_0023BF44;
-void func_0067CA80(void);
-
 void func_00560AF0(void) {
     Updatable *o;
 
-    if (FIELD(&D_0048BF60, s8, 0xCA) != 0) {
+    if (D_0048BF60.unkCA != 0) {
         return;
     }
     o = D_0023BDB8;
@@ -202,24 +392,6 @@ void func_00560AF0(void) {
     }
 }
 
-/* The things held to be hit this frame (pairs {id, thing}). */
-typedef struct {
-    u16 unk0;
-    u8 unk2[2];
-    DrawObjFull *obj;   /* 0x4 */
-} HitEntry;
-
-extern HitEntry D_00386650[];
-extern u8 D_00724230[][0xC];
-extern s16 D_0023BD94;          /* entries */
-void *memset(void *p, s32 c, u32 n);
-void func_006BCCC0(DrawObjFull *o, u8 *work, s16 i);
-void func_006BE2F0(DrawObjFull *o, u8 *work);
-u8 func_006BC150(DrawObjFull *o, u8 *work, u16 id, s8 i);
-void func_006BE5C0(void);
-void func_005A9CA0(void);
-
-void func_006BC030(void);
 void func_006BC030(void) {
     u8 work[0x40];
     HitEntry *h;
@@ -248,13 +420,6 @@ void func_006BC030(void) {
     func_005A9CA0();
 }
 
-/* The room's animated textures and such (D_00470090). */
-extern u8 D_00470090[0x6D40];
-s32 func_001B6980(s32 flag);
-void func_00663560(void);
-void func_006833D0(u8 i);
-void func_005A7660(void);
-
 /* Clears byte 2 of the room's 16 texture animations (0x60 each at 0x4730). */
 void func_005A7630(void) {
     s32 i;
@@ -263,8 +428,8 @@ void func_005A7630(void) {
         (D_00470090 + 0x4730 + i * 0x60)[2] = 0;
     }
 }
+
 /* Sets the room's 0x80 words at 0x920 to -1. */
-void func_005A7AF0(void);
 void func_005A7AF0(void) {
     s32 i;
 
@@ -273,9 +438,6 @@ void func_005A7AF0(void) {
     }
 }
 
-
-
-void func_005A78C0(void);
 void func_005A78C0(void) {
     s32 i;
     u8 *g;
@@ -304,8 +466,6 @@ void func_005A78C0(void) {
     }
 }
 
-extern u32 D_003938E8[];
-
 /* Clears bit n + 28 of D_003938E8. */
 void func_005AC1C0(s32 n) {
     D_003938E8[0] &= ~(0x1000 << (n + 0x10));
@@ -316,73 +476,14 @@ void func_005AC1F0(s32 n) {
     D_003938E8[0] |= 0x1000 << (n + 0x10);
 }
 
-/* (In D_00470090) the room object models' matrices: model k's is copied to m, and m is
-   remembered (with a bit) as where k is drawn from. */
-extern u32 D_00472D00[];
-extern Mat44 *D_00472D10[];
-extern Mat44 D_00470BB0[];
-
 void func_005A79E0(u8 k, Mat44 *m) {
     D_00472D00[k >> 5] |= 1 << (k & 0x1F);
     D_00472D10[k] = m;
     *m = D_00470BB0[k];
 }
 
-/* The room's switches (16 of 0x60 bytes at D_00470090 + 0x4730), each worked by a zone of
-   kind 0 or 2 with its number. */
-typedef struct {
-    u8 unk0;
-    u8 unk1;            /* 0x01: (D_006ED780) */
-    u8 unk2;
-    u8 state;           /* 0x03: 2 running */
-    u8 unk4;            /* 0x04 */
-    u8 unk5;
-    u8 model;           /* 0x06: its room model */
-    u8 anim;            /* 0x07: D_006ED840 entry */
-    u8 step;            /* 0x08: in the anim */
-    u8 unk9;            /* 0x09 */
-    u8 unkA;            /* 0x0A */
-    u8 unkB;            /* 0x0B */
-    s16 frame;          /* 0x0C */
-    s16 key;            /* 0x0E: in D_006ED8D0[unk9] */
-    s16 ev;             /* 0x10: in D_006EDD70[unk9] (-1 done) */
-    u8 unk12[0x20 - 0x12];
-    Mat44 mtx;          /* 0x20 */
-} RoomSwitch;
-
-/* The zones' fields for switches (kinds 0 and 2). */
-typedef struct {
-    u8 unk0[0x30];
-    u8 kind;            /* 0x30 */
-    u8 unk31[0x40 - 0x31];
-    s32 id;             /* 0x40 */
-    u8 model2;          /* 0x44: (kind 2) */
-    u8 unk45[3];
-    s32 base2;          /* 0x48: (kind 2) D_0023A8F0 entry */
-    u8 model0;          /* 0x4C: (kind 0) */
-    u8 unk4D[0x54 - 0x4D];
-    s32 base0;          /* 0x54: (kind 0) */
-    u8 type2;           /* 0x58: (kind 2) */
-    u8 unk59[0x60 - 0x59];
-    u8 type0;           /* 0x60: (kind 0) */
-    u8 unk61[0x71 - 0x61];
-    u8 dir;             /* 0x71: (script op func_0065E880) */
-} SwitchZone;
-
-extern u16 D_0048AFB4[][6];      /* (D_0048AFB0 column 2: the room's switches) */
-extern u8 D_0023A8F0[];
-extern u8 *D_006ED840[];        /* the switch animations */
-extern u8 D_006ED780[][2];
-void *func_00551820(u8 id);
-extern u16 D_0048AFB0[][6];
-extern u16 D_0048AFB6[][6];      /* (column 3) */
-extern u8 D_004747C0[][0x60];
-
-void *func_00551950(u8 id);
-
 /* Switch id's zone (ids from 0x10 are pooled objects, func_00551950): *kind, *room and *bit as the
    switch flags take them; 0 when there is none. */
-s32 func_005519C0(u8 id, u8 *kind, u8 *room, u8 *bit);
 s32 func_005519C0(u8 id, u8 *kind, u8 *room, u8 *bit) {
     u8 *z;
 
@@ -413,10 +514,8 @@ s32 func_005519C0(u8 id, u8 *kind, u8 *room, u8 *bit) {
     return 0;
 }
 
-
 /* The state of the room's switch id: 1 / 2 / 3 by its flags (columns 2, 0, 3 of the room's row);
    else by its kind (4-6), 0 if the room has no such switch. */
-s32 func_00551C20(s32 id);
 s32 func_00551C20(s32 id) {
     s32 bit = 1 << (u16)id;
     u16 room = D_00306590.unk1C;
@@ -447,11 +546,9 @@ s32 func_00551C20(s32 id) {
     }
     return 0;
 }
-void func_00682CC0(RoomSwitch *e, u8 *anim);
 
 /* Sets switch n up as its zone (kind 0 or 2) says, in state 1: its animation by type, its model
    and first key. */
-void func_00683590(s32 unused, u8 n);
 void func_00683590(s32 unused, u8 n) {
     RoomSwitch *e;
     SwitchZone *z;
@@ -500,9 +597,7 @@ void func_00683590(s32 unused, u8 n) {
     e->unk9 = a[e->step] << 2;
 }
 
-
 /* Starts switch n (when the room has it) as its zone says. */
-void func_00683A80(u8 n);
 #ifdef NON_MATCHING   /* regalloc in the flag test; kind 0's loads scheduled differently */
 void func_00683A80(u8 n) {
     RoomSwitch *e;
@@ -565,10 +660,6 @@ void func_00683A80(u8 n) {
 }
 #endif
 
-#define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + 0x4730))
-
-extern u8 D_006ED800[];
-
 void func_00683C90(u8 i) {
     RoomSwitch *e = SWITCH(i);
 
@@ -583,22 +674,11 @@ void func_00683CF0(u8 v, u8 i) {
     e->unk9 = D_006ED800[v] << 2;
 }
 
-extern u32 D_0023BE14;          /* players */
-void func_00540750(DrawObjFull *o);
-void func_00682810(u8 i);
-
-/* D_00470090 seen as the switches and the players' pending flags. */
-typedef struct {
-    u8 unk0[0x4730];
-    RoomSwitch sw[0x10];        /* 0x4730 */
-    u8 unk4D30[0x6D35 - 0x4D30];
-    u8 pend[8];                 /* 0x6D35: per player, func_00540750 to run */
-} RoomSw;
-#define ROOMSW ((RoomSw *)D_00470090)
-
 /* Each frame: the players' pending func_00540750, then the switches' animations. */
 #pragma push
+
 #pragma optimization_level 4
+
 void func_005A7660(void) {
     s32 i;
     u8 p;
@@ -651,44 +731,11 @@ void func_005A7660(void) {
         }
     }
 }
+
 #pragma pop
-
-/* A task (func_00543800's, kind 5 in D_0023BDE8's list) that makes a kind-5 zone's effect
-   at its point until event flag (or flag, bit 15) unk52 is set. */
-#include "zone.h"
-
-typedef struct {
-    s8 active;          /* 0x00 */
-    u8 unk1;
-    u8 kind;            /* 0x02 */
-    u8 unk3[5];
-    u8 state;           /* 0x08 */
-    u8 unk9[3];
-    s16 timer;          /* 0x0C */
-    s16 unkE;           /* 0x0E: (func_005AD2D0's) the next wait, low 12 bits */
-    u8 unk10[4];
-    void (*update)(void *t); /* 0x14 */
-    s32 unk18;          /* 0x18 */
-    u8 unk1C[0x28 - 0x1C];
-    void *owner;        /* 0x28 */
-    u8 unk2C[0x70 - 0x2C];
-    f32 pos[3];         /* 0x70 */
-} ZoneTask;
-
-void *func_00543800(void *owner, void *fn);
-s32 func_005436F0(void *t);
-s32 func_005409B0(u16 id);
-s32 func_00540A10(s32 n);
-void func_005AD2D0(f32 *pos, s16 *wait);
-void func_005A8DA0(ZoneTask *t);
-
-typedef struct {
-    f32 v[3];
-} F3;
 
 void func_005A8D50(Zone *z) {
     ZoneTask *t = func_00543800(z, func_005A8DA0);
-
 
     if (t != NULL) {
         *(F3 *)t->pos = *(F3 *)&z->unk44;
@@ -700,7 +747,7 @@ void func_005A8DA0(ZoneTask *t) {
     u16 f = z->unk52;
 
     if (f & 0x8000) {
-        if (func_00540A10(f & 0x3FFF)) {
+        if (Map_IsLevelShown(f & 0x3FFF)) {
             t->state = 3;
         }
     } else {
@@ -732,25 +779,6 @@ void func_005A8DA0(ZoneTask *t) {
         break;
     }
 }
-
-/* The switches' keyframes (a value at a frame) and timed events. */
-typedef struct {
-    f32 v;
-    s32 t;
-} SwitchKey;
-typedef struct {
-    u16 a;
-    s32 t;
-} SwitchEv;
-extern SwitchKey *D_006ED8D0[];
-extern SwitchEv *D_006EDD70[];
-s32 flConvertRtoS(f32 a);
-void flmatInit(f32 *m);
-void flmatMul33(f32 *out, const f32 *a, const f32 *b);
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
-void func_00683D50(f32 *pos, u8 a, u16 b);
-#define RPART(k) ((Mat44 *)(r + (k) * 0x40 + 0xB20))
 
 /* Runs switch i's animation: its matrix is its model's, turned or moved by the keyframed
    value as its kind (unkA) says, once or twice a frame (D_00306590.unkC). */
@@ -849,20 +877,7 @@ void func_00682810(u8 i) {
 }
 #endif
 
-#include "item.h"
-#include "model.h"
-
-/* An animated item thing: each of its bones gets six keyframed channels (position, then
-   rotation) until all are done; a carried one shows its holder's pose when it aims. */
-extern RoomObjModel D_0039A3D0;
-void func_00562F10(ItemObj *o);
-f32 func_006826A0(u8 *data, s16 frame, s32 n, s32 *end);
-void flmatSetXYZ33(f32 rx, f32 ry, f32 rz, f32 *m);
-void flmatGetTrans(f32 *out, const f32 *m);
-void flmatSetTrans(f32 x, f32 y, f32 z, f32 *m);
-
-void func_00682230(ItemObj *o);
-#ifdef NON_MATCHING   /* regalloc; the original reads v[1..3] through address registers and doesn't fold w - 1 into the address */
+#ifdef NON_MATCHING /* regalloc; the original reads v[1..3] through address registers and doesn't fold w - 1 into the address */
 void func_00682230(ItemObj *o) {
     s32 b;
     s32 c;
@@ -963,24 +978,12 @@ void func_00682230(ItemObj *o) {
 }
 #endif
 
-/* An item glint: a sparkle effect (one of three) at pos, and the next wait: wait's top bits
-   count 0..2, its low 12 the frames. */
-#include "effect.h"
-u16 func_001ADEF0(s32 n);
-Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags,
-                       void *update);
-void func_00621DA0(Obj250L *e);
-typedef struct {
-    f32 v[3];
-} GlintVec;
-
 void func_005AD2D0(f32 *pos, s16 *wait) {
     Obj250L *e;
     s16 n;
     s16 t;
 
-    e = func_00620DB0(NULL, pos, 0, (func_001ADEF0(1) & 0xFFFF) % 3 + 0x24, 0, 0x1A193,
-                      func_00621DA0);
+    e = func_00620DB0(NULL, pos, 0, (func_001ADEF0(1) & 0xFFFF) % 3 + 0x24, 0, 0x1A193, func_00621DA0);
     if (e == NULL) {
         return;
     }
@@ -1000,11 +1003,8 @@ void func_005AD2D0(f32 *pos, s16 *wait) {
     }
     *wait |= n;
 }
-void func_00622660(Obj250L *e);
-extern f32 D_00239DCC;
 
 /* A splash effect (0x41) at t's model's point 0x848 (x, z) and t's height. */
-void func_005ADB20(u8 *t);
 void func_005ADB20(u8 *t) {
     f32 v[3];
     Obj250L *e;
@@ -1020,29 +1020,7 @@ void func_005ADB20(u8 *t) {
     }
 }
 
-
-
-/* A task (func_00543800's) that turns room model `model` by the keyframes D_0023AB00 (with
-   D_0023AB04's timing) while go is 1, then puts the model's matrix back. */
-typedef struct {
-    u8 unk0[6];
-    u8 model;           /* 0x06 */
-    u8 unk7;
-    u8 state;           /* 0x08 */
-    u8 unk9[3];
-    s16 frame;          /* 0x0C */
-    s16 key;            /* 0x0E */
-    s16 go;             /* 0x10 */
-    u8 unk12[0x30 - 0x12];
-    Mat44 mtx;          /* 0x30 */
-} TurnTask;
-
-extern SwitchKey *D_0023AB00;
-extern SwitchKey *D_0023AB04;
-void func_005A7A60(u8 k);
-
-void func_005D3F50(TurnTask *t);
-#ifdef NON_MATCHING   /* the keyframe tables' loads scheduled differently; base register operand order in the copies */
+#ifdef NON_MATCHING /* the keyframe tables' loads scheduled differently; base register operand order in the copies */
 void func_005D3F50(TurnTask *t) {
     s8 j;
     u8 *r;
@@ -1096,10 +1074,6 @@ void func_005D3F50(TurnTask *t) {
 }
 #endif
 
-extern u8 D_00713FC0[][0x800];  /* each player's weapon data */
-extern char D_0070BEE0[];       /* the weapon data file's name (%d) */
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-
 /* Loads weapon w's data for player kind (when it holds something). */
 void func_00682750(s32 kind, s32 w) {
     char name[0x100];
@@ -1111,9 +1085,6 @@ void func_00682750(s32 kind, s32 w) {
         gfx_decode_image_dispatch(name, buf, 1, 0);
     }
 }
-
-void func_00550220(s32 a, u8 b, s32 c);
-void func_005508A0(u8 a, s32 b);
 
 /* func_00550220 for a below 0x10, func_005508A0 for the rest (from 0). */
 void func_00551AB0(u8 a, s32 b) {

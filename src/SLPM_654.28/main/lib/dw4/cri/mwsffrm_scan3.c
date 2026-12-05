@@ -23,3 +23,15 @@ int MWSFD_GetFrmSync(MwsfdPly *ply);
 int MWSFD_GetFrmSync(MwsfdPly *ply)  {
     return ply->frmSync;
 }
+
+void mwsffrm_CheckColAdjByFrm(MwsfdPly *ply) {
+    int use = MWSFD_IsEnablePicUsr(ply);
+
+    if (use == 1) {
+        if (MWSFSFX_IsFrmCcs(ply) == use) {
+            MWSFD_SetColAdj(ply, 1);
+        } else {
+            MWSFD_SetColAdj(ply, 0);
+        }
+    }
+}

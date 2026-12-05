@@ -365,3 +365,29 @@ int SFMPVF_GetNumFrm(SfdPly *player);
 void SFMPVF_EndDrawFrm(SfdSlot *slot);
 
 SfdSlot *SFMPVF_HoldFrm(SfdPly *player, int *out);
+
+SfdVfrm *sfmpv_GetVfrmDataFromFrmInf(SfdPly *player, char *body) {
+    return (SfdVfrm *)(body - 4);
+}
+
+int SFSET_GetCond(void *hn, int cond);
+
+int sfmpv_IsEmptyBpic(char *player, int type, int *ck) {
+    if (type != 3) {
+        return 0;
+    }
+    if (SFSET_GetCond(player, 7) != 0) {
+        return 0;
+    }
+    {
+        int *w = (int *)(player + 0x90C);
+        int *cnt = (int *)(player + 0x94C);
+
+        int empty = MPV_IsEmptyBpic((unsigned char *)ck[0], ck[1], w[2] * w[3]);
+
+        if (empty != 0) {
+            cnt[4]++;
+        }
+        return empty;
+    }
+}

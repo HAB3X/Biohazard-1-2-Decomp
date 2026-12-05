@@ -1,11 +1,12 @@
+/* GAME.BIN: telling the others (online the other players, offline the partners' code) about a
+   character's state: one message kind per call, not the same kind twice in a row. */
+
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
 #include "item.h"
-
-/* GAME.BIN: telling the others (online the other players, offline the partners' code) about a
-   character's state: one message kind per call, not the same kind twice in a row. */
+#include "gamedecl.h"
 
 typedef struct {
     u8 kind;            /* 0x00 */
@@ -24,16 +25,88 @@ typedef struct {
     u8 unk1A[0x3C - 0x1A];
 } PlacedSlot;
 
+/* An item message to the server (8 bytes). */
+typedef struct {
+    u8 kind;            /* 1 ask to pick up, 2 give up ... */
+    u8 len;
+    u8 unk2;
+    u8 unk3;
+    u8 item;
+    u8 who;             /* the player's id */
+    u8 req;             /* the request's number */
+    s8 dir;             /* the heading's high byte (3, 5) */
+} ItemMsg;
+
+/* The message's bytes by their place in the original's stack frame (the message is at 0x50). */
+#define M8(off) (*(u8 *)&m.data[(off) - 0x54])
+
+#define M16(off) (*(s16 *)&m.data[(off) - 0x54])
+#define M32(off) (*(s32 *)&m.data[(off) - 0x54])
+#define MF(off) (*(f32 *)&m.data[(off) - 0x54])
+
+/* A talk condition: its kind (TalkCond_Check), whether it's negated, and a value. */
+typedef struct {
+    u8 kind;
+    u8 not;             /* 0x1: (or the comparison) */
+    u16 arg;            /* 0x2 */
+    s32 val;            /* 0x4 */
+} TalkCond;
+
 extern s8 D_0048BF88;
 extern u16 D_0023BF0C;          /* the last kind sent */
 extern DrawObjFull D_00476DD0[];
 extern PlacedSlot D_00395720[32];
+extern s32 D_00719668[];        /* the timers (frames) */
+extern DrawObjFull *D_0023BE04;     /* the NPCs in use */
+extern DrawObjFull *D_0023BDF4;     /* the things */
+extern u8 D_006D8AB0[][8];
+extern u8 (*D_006D8B30[])(DrawObjFull *o, u8 *p);
+
 s32 func_001AF510(void);
-s32 is_idle(void);
 s32 func_001AF440(u16 room);
 void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
+DrawObjFull *func_00634C00(s32 i);
+void flMemcpy(void *dst, void *src, s32 size);
+s32 func_001AF540(DrawObjFull *o);
+f32 Virus_ToPercent(u32 n);
+void func_0064C620(DrawObjFull *o, u8 kind);
+DrawObjFull *func_00651300(s16 id);
+s32 ItemSlot_TestFlags(u8 slot, s32 mask);
+s32 func_005C0E20(DrawObjFull *o, u8 item);
+s8 func_0060EF10(DrawObjFull *t);
+s16 func_005C6CF0(u8 *c, DrawObjFull *p);
+s16 func_005C6DA0(u8 *c, DrawObjFull *p);
+s16 func_005C6E50(u8 *c, DrawObjFull *p);
+s16 func_005C6F40(u8 *c, DrawObjFull *p);
+s16 func_005C7090(u8 *c, DrawObjFull *p);
+s16 func_005C71A0(u8 *c, DrawObjFull *p);
+s16 func_005C7210(u8 *c, DrawObjFull *p);
+s16 func_005C7300(u8 *c, DrawObjFull *p);
+s16 func_005C7420(u8 *c, DrawObjFull *p);
+s16 func_005C75B0(u8 *c, DrawObjFull *p);
+s16 func_005C7F90(u8 *c, DrawObjFull *p);
+s16 func_005C8040(u8 *c, DrawObjFull *p);
+s16 func_005C80F0(u8 *c, DrawObjFull *p);
+s16 func_005C8130(u8 *c, DrawObjFull *p);
+s16 func_005C81E0(u8 *c, DrawObjFull *p);
+s16 func_005C8390(u8 *c, DrawObjFull *p);
+s16 func_005C8540(u8 *c, DrawObjFull *p);
+s16 func_005C8650(u8 *c, DrawObjFull *p);
+s16 func_005C8730(u8 *c, DrawObjFull *p);
+s16 func_005C8820(u8 *c, DrawObjFull *p);
+s16 func_005C8910(u8 *c, DrawObjFull *p);
+s16 func_005C89B0(u8 *c, DrawObjFull *p);
+s16 func_005C8CF0(u8 *c, DrawObjFull *p);
+s16 func_005C8DA0(u8 *c, DrawObjFull *p);
+s16 func_005C8E50(u8 *c, DrawObjFull *p);
+s16 func_005C8F00(u8 *c, DrawObjFull *p);
+s16 func_005C8FB0(u8 *c, DrawObjFull *p);
+s16 func_005C9270(u8 *c, DrawObjFull *p);
+ItemInfo *ItemSlot_GetInfo(u8 i);
+s32 ItemSlot_GetClass(s32 i);       /* items.c takes a u8; the caller here passes the slot as it is */
+void func_006B9B50(u8 slot);
+
 /* Whether o (action 1) is in one of the steps that count as standing for the others. */
-s32 func_006332D0(DrawObjFull *o);
 s32 func_006332D0(DrawObjFull *o) {
     switch (o->act[0]) {
     case 1:
@@ -98,12 +171,10 @@ s32 func_006332D0(DrawObjFull *o) {
     }
     return 0;
 }
-DrawObjFull *func_00634C00(s32 i);
-void flMemcpy(void *dst, void *src, s32 size);
-extern u32 D_006E6C70[];        /* per character: the virus count that is 100% */
 
 /* Player i's health in four steps: 0 from 75%, 1 from 50%, 2 from 25%, 3 below. */
-s32 func_005C6170(s32 i);
+/* likely: Player_GetHealthLevel (high; a player's health in four steps;
+   not applied: another overlay has its own function at this address) */
 s32 func_005C6170(s32 i) {
     DrawObjFull *p = &D_00476DD0[i];
     f32 v;
@@ -126,7 +197,7 @@ s32 func_005C6170(s32 i) {
 }
 
 /* Player i's virus gauge in four steps: 0 below 50%, 1 below 80%, 2 below 90%, 3. */
-s32 func_005C6240(s32 i) {
+s32 Player_GetVirusLevel(s32 i) {
     DrawObjFull *p = &D_00476DD0[i];
     s32 v = 100.0f * ((f32)(u32)p->unkBAC / (f32)D_006E6C70[p->unkB98]);
 
@@ -139,19 +210,14 @@ s32 func_005C6240(s32 i) {
     return v >= 50;
 }
 
-s32 func_001AF540(DrawObjFull *o);
-void func_0034B7D0(s32 a, s32 b, s32 c);
-f32 func_00636600(u32 n);
-
 /* (Online) the message for our virus passing 50, 70 or 90% (0x21-0x23) going from to to. */
-void func_00636440(DrawObjFull *o, u32 from, u32 to);
 void func_00636440(DrawObjFull *o, u32 from, u32 to) {
     f32 a;
     f32 b;
 
     if (func_001AF540(o)) {
-        a = func_00636600(from);
-        b = func_00636600(to);
+        a = Virus_ToPercent(from);
+        b = Virus_ToPercent(to);
         if (a < 50.0f && !(b < 50.0f)) {
             func_0034B7D0(0x21, 0, 0);
             return;
@@ -168,14 +234,14 @@ void func_00636440(DrawObjFull *o, u32 from, u32 to) {
 }
 
 /* Our player's virus gauge, in % (o isn't used). */
-f32 func_00636540(DrawObjFull *o) {
+f32 Player_GetVirusPercent(DrawObjFull *o) {
     DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
 
     return 100.0f * ((f32)(u32)p->unkBAC / (f32)D_006E6C70[p->unkB98]);
 }
 
 /* A virus count n as our player's %. */
-f32 func_00636600(u32 n) {
+f32 Virus_ToPercent(u32 n) {
     DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
 
     return 100.0f * ((f32)n / (f32)D_006E6C70[p->unkB98]);
@@ -183,7 +249,7 @@ f32 func_00636600(u32 n) {
 
 /* That in four steps: 0 below 50%, 1 below 80%, 2 below 90%, 3. */
 u8 func_00637150(DrawObjFull *o) {
-    f32 v = func_00636540(o);
+    f32 v = Player_GetVirusPercent(o);
     u8 r;
 
     if (!(v < 90.0f)) {
@@ -197,18 +263,6 @@ u8 func_00637150(DrawObjFull *o) {
     }
     return r;
 }
-
-/* An item message to the server (8 bytes). */
-typedef struct {
-    u8 kind;            /* 1 ask to pick up, 2 give up ... */
-    u8 len;
-    u8 unk2;
-    u8 unk3;
-    u8 item;
-    u8 who;             /* the player's id */
-    u8 req;             /* the request's number */
-    s8 dir;             /* the heading's high byte (3, 5) */
-} ItemMsg;
 
 /* About item: online, our player tells the server (kinds 1, 3, 5 are new requests, answered in
    unkB34); offline those are granted at once. */
@@ -297,14 +351,7 @@ void func_0064E590(s32 to, s32 r, s32 req) {
     }
 }
 
-/* The message's bytes by their place in the original's stack frame (the message is at 0x50). */
-#define M8(off) (*(u8 *)&m.data[(off) - 0x54])
-#define M16(off) (*(s16 *)&m.data[(off) - 0x54])
-#define M32(off) (*(s32 *)&m.data[(off) - 0x54])
-#define MF(off) (*(f32 *)&m.data[(off) - 0x54])
-
-void func_0064C620(DrawObjFull *o, u8 kind);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 553 instructions differ (original: 585), File 2: 722 instructions differ (original: 646) */
 void func_0064C620(DrawObjFull *o, u8 kind) {
     CharMsg m;
     s32 pri = 4;
@@ -535,7 +582,7 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
         M32(0x60) = FIELD(o, s8, 0xDC1);
         M8(0x5C) = FIELD(o, s8, 0xDC0);
         M8(0x5E) = FIELD(o, s8, 0xDA9);
-        M8(0x5D) = !(func_00636540(o) < 90.0f);
+        M8(0x5D) = !(Player_GetVirusPercent(o) < 90.0f);
         FIELD(o, s32, 0xDB8) = (s8)M8(0x5D);
         break;
     case 12:
@@ -571,18 +618,8 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
 }
 #endif
 
-/* A talk condition: its kind (func_005C6480), whether it's negated, and a value. */
-typedef struct {
-    u8 kind;
-    u8 not;             /* 0x1: (or the comparison) */
-    u16 arg;            /* 0x2 */
-    s32 val;            /* 0x4 */
-} TalkCond;
-
-u16 func_001ADEF0(s32 n);
-
 /* Kind 0xE: a random 0-9 against val (op c->not: ==, !=, <, >, <=, >=). */
-s32 func_005C74D0(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_Random(TalkCond *c, DrawObjFull *p) {
     u8 r = (func_001ADEF0(1) & 0xFFFF) % 10;
 
     switch (c->not) {
@@ -603,10 +640,8 @@ s32 func_005C74D0(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-DrawObjFull *func_00651300(s16 id);
-
 /* Kind 0x16: the state (0xBA0) of the one p talks to (0xDC2: a player, or an NPC by id). */
-s32 func_005C7CC0(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_PartnerState(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
     s32 f;
 
@@ -622,7 +657,7 @@ s32 func_005C7CC0(TalkCond *c, DrawObjFull *p) {
         }
     }
     f = q->unkBA0;
-    if (c->not == 0) {
+    if (c->not== 0) {
         switch (c->val) {
         case 0:
             return !((f & 0x33) != 0);
@@ -639,7 +674,7 @@ s32 func_005C7CC0(TalkCond *c, DrawObjFull *p) {
         default:
             return 0;
         }
-    } else if (c->not == 1) {
+    } else if (c->not== 1) {
         switch (c->val) {
         case 0:
             return (f & 0x33) != 0;
@@ -661,7 +696,7 @@ s32 func_005C7CC0(TalkCond *c, DrawObjFull *p) {
 }
 
 /* Kind 0x13: p's health against val (op c->not: ==, !=, <, >, <=, >=). */
-s32 func_005C7980(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_Health(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0:
         return p->unk544 == c->val;
@@ -680,12 +715,8 @@ s32 func_005C7980(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-extern u8 D_30659C[];
-extern u32 D_00719628[];        /* the timers running (a bit each) */
-extern s32 D_00719668[];        /* the timers (frames) */
-
 /* Kind 0: timer arg is running (or not, as val says). */
-s32 func_005C6A40(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_TimerRunning(TalkCond *c, DrawObjFull *p) {
     s32 t = c->arg;
     s32 on = 0;
     u32 w;
@@ -694,25 +725,23 @@ s32 func_005C6A40(TalkCond *c, DrawObjFull *p) {
     if (w & (1 << (t % 32))) {
         on = 1;
     }
-    if (c->not == 0) {
+    if (c->not== 0) {
         return on == c->val;
     }
-    if (c->not == 1) {
+    if (c->not== 1) {
         return on != c->val;
     }
     return 0;
 }
 
 /* Kind 1: timer arg (in seconds) against val, while it runs. */
-s32 func_005C6AD0(TalkCond *c, DrawObjFull *p);
-s32 func_005C6AD0(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_TimerValue(TalkCond *c, DrawObjFull *p) {
     s32 fps = D_30659C[0] != 0 ? 0x1E : 0x3C;
     s32 t = c->arg;
     u32 w;
 
     w = D_00719628[(u32)t >> 5];
     if (w & (1 << (t % 32))) {
-
         switch (c->not) {
         case 0:
             return c->val == D_00719668[t] / fps;
@@ -777,10 +806,8 @@ s32 func_005C7EF0(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-extern DrawObjFull *D_0023BE04;     /* the NPCs in use */
-
 /* Kind 0xB: p talks to an NPC (unkDC2 its model + 1) whose model is val (or not). */
-s32 func_005C7370(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_TalksToNpc(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
     s16 m;
 
@@ -804,34 +831,34 @@ s32 func_005C7370(TalkCond *c, DrawObjFull *p) {
     if (q == NULL) {
         return 0;
     }
-    if (c->not == 0) {
+    if (c->not== 0) {
         return c->val == q->unkBB4;
     }
-    if (c->not == 1) {
+    if (c->not== 1) {
         return c->val != q->unkBB4;
     }
     return 0;
 }
 
 /* Kind 0xA: p talks to the player numbered val (or not). */
-s32 func_005C7290(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_TalksToPlayer(TalkCond *c, DrawObjFull *p) {
     if (p->unkDC7 >= 0) {
         return 0;
     }
     if (p->unkDC2 < 0) {
         return 0;
     }
-    if (c->not == 0) {
+    if (c->not== 0) {
         return c->val == p->unkDC2;
     }
-    if (c->not == 1) {
+    if (c->not== 1) {
         return c->val != p->unkDC2;
     }
     return 0;
 }
 
 /* Kind 0x1A: the one p talks to stands on floor kind val (0x54F). */
-s32 func_005C7FB0(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_PartnerFloor(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
 
     if (p->unkDC7 < 0) {
@@ -852,8 +879,7 @@ s32 func_005C7FB0(TalkCond *c, DrawObjFull *p) {
 }
 
 /* Kind 0x14: the health of the one p talks to (read as a player's even for an NPC) against val. */
-s32 func_005C7A30(TalkCond *c, DrawObjFull *p);
-s32 func_005C7A30(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_PartnerHealth(TalkCond *c, DrawObjFull *p) {
     s16 *who;
     DrawObjFull *q;
 
@@ -884,7 +910,7 @@ s32 func_005C7A30(TalkCond *c, DrawObjFull *p) {
 }
 
 /* The slot holding item id: the character's four (0xC84), then the 0x20 extra ones (0xC88). */
-u8 func_005C14C0(DrawObjFull *o, u16 id) {
+u8 Char_FindItemSlot(DrawObjFull *o, u16 id) {
     u32 i;
     u8 k;
 
@@ -903,11 +929,9 @@ u8 func_005C14C0(DrawObjFull *o, u16 id) {
     return 0;
 }
 
-s32 func_00583EA0(u8 slot, s32 mask);
 /* Whether o is busy (not standing, or in an action that can't be cut) for picking up item: a
    partner offline is free in actions 0-11, anyone in all but nine. */
-s32 func_005C0E20(DrawObjFull *o, u8 item);
-#ifdef NON_MATCHING   /* delay slots of the action compares filled differently */
+#ifdef NON_MATCHING /* delay slots of the action compares filled differently */
 s32 func_005C0E20(DrawObjFull *o, u8 item) {
     if (o->act[0] != 1) {
         return 1;
@@ -990,15 +1014,14 @@ s32 func_005C0F30(DrawObjFull *o, u8 what) {
     return 0;
 }
 
-s8 func_00584800(u8 i);
-
 /* The weapon kind of item slot i. */
+/* likely: net_CheckScreenFade (low; automodellista exact match, but the code returns a weapon kind) */
 s16 func_005C1210(u8 i) {
     return func_00584800(i);
 }
 
 /* The weapon kind of the item in o's hand (0 none). */
-s16 func_005C1240(DrawObjFull *o) {
+s16 Char_GetHeldWeaponKind(DrawObjFull *o) {
     s16 r = 0;
 
     if (o->unkC7C != 0) {
@@ -1007,9 +1030,8 @@ s16 func_005C1240(DrawObjFull *o) {
     return r;
 }
 
-
 /* Where o keeps item slot: 0-3 its four, 0x80 + n the extra ones; 0xFF nowhere. */
-u8 func_005C1570(DrawObjFull *o, u8 slot) {
+u8 Char_GetItemPlace(DrawObjFull *o, u8 slot) {
     u32 i;
 
     for (i = 0; i < 4; i++) {
@@ -1024,12 +1046,11 @@ u8 func_005C1570(DrawObjFull *o, u8 slot) {
     }
     return 0xFF;
 }
-void func_00581560(u8 slot);
 
-/* Takes item slot out of o's slots (func_005C1570: its place, bit 0x80 the extra ones); 1 if it
+/* Takes item slot out of o's slots (Char_GetItemPlace: its place, bit 0x80 the extra ones); 1 if it
    wasn't there. */
-s32 func_005C13D0(DrawObjFull *o, u8 slot) {
-    u8 k = func_005C1570(o, slot);
+s32 Char_TakeOutItem(DrawObjFull *o, u8 slot) {
+    u8 k = Char_GetItemPlace(o, slot);
 
     if (k == 0xFF) {
         return 1;
@@ -1044,7 +1065,7 @@ s32 func_005C13D0(DrawObjFull *o, u8 slot) {
 
 /* o lets go of item slot (out of its hand too); 1 if it didn't have it. */
 s32 func_005C1430(DrawObjFull *o, u8 slot) {
-    if (func_005C13D0(o, slot) != 0) {
+    if (Char_TakeOutItem(o, slot) != 0) {
         return 1;
     }
     if (o->unkC7D == slot) {
@@ -1061,14 +1082,13 @@ s32 func_005C1430(DrawObjFull *o, u8 slot) {
 }
 
 /* Room left in the character's four slots (an item with flag 0x20000 takes two). */
-s32 func_005C1C50(DrawObjFull *o);
-s32 func_005C1C50(DrawObjFull *o) {
+s32 Char_GetItemRoom(DrawObjFull *o) {
     u32 i = 0;
     s32 n = 0;
 
     do {
         if (o->unkC84[i] != 0) {
-            n += func_00583EA0(o->unkC84[i], 0x20000) != 0 ? 2U : 1U;
+            n += ItemSlot_TestFlags(o->unkC84[i], 0x20000) != 0 ? 2U : 1U;
         }
         i++;
     } while (i < 4);
@@ -1123,27 +1143,27 @@ s32 func_005C1CD0(DrawObjFull *o, s32 item) {
 }
 
 /* Kind 2: p has item arg (or not, val 0). */
-s32 func_005C6CA0(TalkCond *c, DrawObjFull *p) {
-    if (func_005C14C0(p, c->arg)) {
+s32 TalkCond_HasItem(TalkCond *c, DrawObjFull *p) {
+    if (Char_FindItemSlot(p, c->arg)) {
         return c->val != 0;
     }
     return !(c->val != 0);
 }
 
 /* Kind 0x10: p's room is val (or not). */
-s32 func_005C7600(TalkCond *c, DrawObjFull *p) {
-    if (c->not == 0) {
+s32 TalkCond_InRoom(TalkCond *c, DrawObjFull *p) {
+    if (c->not== 0) {
         return c->val == p->unk1E2;
     }
-    if (c->not == 1) {
+    if (c->not== 1) {
         return c->val != p->unk1E2;
     }
     return 0;
 }
 
 /* Kind 0x15: p's state (0xBA0): 0 fine (none of 0xB3), 1, 2, 4 0x10, 5 0x20, 6 0x80 (or not). */
-s32 func_005C7B50(TalkCond *c, DrawObjFull *p) {
-    if (c->not == 0) {
+s32 TalkCond_State(TalkCond *c, DrawObjFull *p) {
+    if (c->not== 0) {
         switch (c->val) {
         case 0:
             return !((p->unkBA0 & 0xB3) != 0);
@@ -1162,7 +1182,7 @@ s32 func_005C7B50(TalkCond *c, DrawObjFull *p) {
         default:
             return 0;
         }
-    } else if (c->not == 1) {
+    } else if (c->not== 1) {
         switch (c->val) {
         case 0:
             return (p->unkBA0 & 0xB3) != 0;
@@ -1186,7 +1206,7 @@ s32 func_005C7B50(TalkCond *c, DrawObjFull *p) {
 }
 
 /* Kind 0x30: the character of the other player p's 0x80 talk command names is val (or not). */
-s16 func_005C92E0(TalkCond *c, DrawObjFull *p) {
+s16 TalkCond_CommandTarget(TalkCond *c, DrawObjFull *p) {
     s32 k = p->talkCmd;
 
     if (k == 0) {
@@ -1195,17 +1215,15 @@ s16 func_005C92E0(TalkCond *c, DrawObjFull *p) {
     if (!((s8)k & 0x80)) {
         return 0;
     }
-    if (c->not == 0) {
+    if (c->not== 0) {
         return p->others[(s8)k & 0x7F] == c->val;
     }
     return p->others[(s8)k & 0x7F] != c->val;
 }
 
-f32 func_00341860(f32 x);
-
 /* Kind 0x2C: whether another character in p's room is within (op c->not) arg across the floor;
    val 0 asks for none. */
-s32 func_005C9060(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_CharacterNear(TalkCond *c, DrawObjFull *p) {
     f32 r = c->arg;
     DrawObjFull *q;
     s32 i;
@@ -1261,12 +1279,9 @@ s32 func_005C9060(TalkCond *c, DrawObjFull *p) {
     return f != 0;
 }
 
-extern DrawObjFull *D_0023BDF4;     /* the things */
-s8 func_0060EF10(DrawObjFull *t);
-
 /* Kind 0x11: whether a (shown, func_0060EF10) thing is within (op c->not) 800 of p across the
    floor, as val says. */
-s32 func_005C7650(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_ThingWithin800(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q = D_0023BDF4;
     s32 f;
     f32 d;
@@ -1317,7 +1332,7 @@ s32 func_005C7650(TalkCond *c, DrawObjFull *p) {
 
 /* Kind 0x12: whether a (shown, func_0060EF10) thing is within (op c->not) arg of p across the
    floor, as val says. */
-s32 func_005C77F0(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_ThingWithin(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q = D_0023BDF4;
     f32 r = c->arg;
     s32 f;
@@ -1368,7 +1383,7 @@ s32 func_005C77F0(TalkCond *c, DrawObjFull *p) {
 }
 
 /* Kind 0x2E: p's talk command (0xDA9) is val (or not); none, or 0x80 ones, never. */
-s16 func_005C9210(TalkCond *c, DrawObjFull *p) {
+s16 TalkCond_TalkCommand(TalkCond *c, DrawObjFull *p) {
     s32 k = p->talkCmd;
 
     if (k == 0) {
@@ -1377,56 +1392,26 @@ s16 func_005C9210(TalkCond *c, DrawObjFull *p) {
     if ((s8)k & 0x80) {
         return 0;
     }
-    if (c->not == 0) {
+    if (c->not== 0) {
         return (s8)k == c->val;
     }
     return (s8)k != c->val;
 }
 
-s16 func_005C6CF0(u8 *c, DrawObjFull *p);
-s16 func_005C6DA0(u8 *c, DrawObjFull *p);
-s16 func_005C6E50(u8 *c, DrawObjFull *p);
-s16 func_005C6F40(u8 *c, DrawObjFull *p);
-s16 func_005C7090(u8 *c, DrawObjFull *p);
-s16 func_005C71A0(u8 *c, DrawObjFull *p);
-s16 func_005C7210(u8 *c, DrawObjFull *p);
-s16 func_005C7300(u8 *c, DrawObjFull *p);
-s16 func_005C7420(u8 *c, DrawObjFull *p);
-s16 func_005C75B0(u8 *c, DrawObjFull *p);
-s16 func_005C7F90(u8 *c, DrawObjFull *p);
-s16 func_005C8040(u8 *c, DrawObjFull *p);
-s16 func_005C80F0(u8 *c, DrawObjFull *p);
-s16 func_005C8130(u8 *c, DrawObjFull *p);
-s16 func_005C81E0(u8 *c, DrawObjFull *p);
-s16 func_005C8390(u8 *c, DrawObjFull *p);
-s16 func_005C8540(u8 *c, DrawObjFull *p);
-s16 func_005C8650(u8 *c, DrawObjFull *p);
-s16 func_005C8730(u8 *c, DrawObjFull *p);
-s16 func_005C8820(u8 *c, DrawObjFull *p);
-s16 func_005C8910(u8 *c, DrawObjFull *p);
-s16 func_005C89B0(u8 *c, DrawObjFull *p);
-s16 func_005C8CF0(u8 *c, DrawObjFull *p);
-s16 func_005C8DA0(u8 *c, DrawObjFull *p);
-s16 func_005C8E50(u8 *c, DrawObjFull *p);
-s16 func_005C8F00(u8 *c, DrawObjFull *p);
-s16 func_005C8FB0(u8 *c, DrawObjFull *p);
-s16 func_005C9270(u8 *c, DrawObjFull *p);
-
 /* A talk (or event) condition (8 bytes: its kind first) for p: each kind's check; 0xFF is
    always true. */
-s16 func_005C6480(u8 *c, DrawObjFull *p);
-s16 func_005C6480(u8 *c, DrawObjFull *p) {
+s16 TalkCond_Check(u8 *c, DrawObjFull *p) {
     s16 r;
 
     switch (c[0]) {
     case 0x0:
-        r = func_005C6A40((TalkCond *)c, p);
+        r = TalkCond_TimerRunning((TalkCond *)c, p);
         break;
     case 0x1:
-        r = func_005C6AD0((TalkCond *)c, p);
+        r = TalkCond_TimerValue((TalkCond *)c, p);
         break;
     case 0x2:
-        r = func_005C6CA0((TalkCond *)c, p);
+        r = TalkCond_HasItem((TalkCond *)c, p);
         break;
     case 0x3:
         r = func_005C6CF0(c, p);
@@ -1450,43 +1435,43 @@ s16 func_005C6480(u8 *c, DrawObjFull *p) {
         r = func_005C7210(c, p);
         break;
     case 0xA:
-        r = func_005C7290((TalkCond *)c, p);
+        r = TalkCond_TalksToPlayer((TalkCond *)c, p);
         break;
     case 0xB:
         r = func_005C7300(c, p);
         break;
     case 0xC:
-        r = func_005C7370((TalkCond *)c, p);
+        r = TalkCond_TalksToNpc((TalkCond *)c, p);
         break;
     case 0xD:
         r = func_005C7420(c, p);
         break;
     case 0xE:
-        r = func_005C74D0((TalkCond *)c, p);
+        r = TalkCond_Random((TalkCond *)c, p);
         break;
     case 0xF:
         r = func_005C75B0(c, p);
         break;
     case 0x10:
-        r = func_005C7600((TalkCond *)c, p);
+        r = TalkCond_InRoom((TalkCond *)c, p);
         break;
     case 0x11:
-        r = func_005C7650((TalkCond *)c, p);
+        r = TalkCond_ThingWithin800((TalkCond *)c, p);
         break;
     case 0x12:
-        r = func_005C77F0((TalkCond *)c, p);
+        r = TalkCond_ThingWithin((TalkCond *)c, p);
         break;
     case 0x13:
-        r = func_005C7980((TalkCond *)c, p);
+        r = TalkCond_Health((TalkCond *)c, p);
         break;
     case 0x14:
-        r = func_005C7A30((TalkCond *)c, p);
+        r = TalkCond_PartnerHealth((TalkCond *)c, p);
         break;
     case 0x15:
-        r = func_005C7B50((TalkCond *)c, p);
+        r = TalkCond_State((TalkCond *)c, p);
         break;
     case 0x16:
-        r = func_005C7CC0((TalkCond *)c, p);
+        r = TalkCond_PartnerState((TalkCond *)c, p);
         break;
     case 0x17:
         r = func_005C7E50((TalkCond *)c, p);
@@ -1498,7 +1483,7 @@ s16 func_005C6480(u8 *c, DrawObjFull *p) {
         r = func_005C7F90(c, p);
         break;
     case 0x1A:
-        r = func_005C7FB0((TalkCond *)c, p);
+        r = TalkCond_PartnerFloor((TalkCond *)c, p);
         break;
     case 0x1B:
         r = func_005C8040(c, p);
@@ -1549,16 +1534,16 @@ s16 func_005C6480(u8 *c, DrawObjFull *p) {
         r = func_005C8FB0(c, p);
         break;
     case 0x2C:
-        r = func_005C9060((TalkCond *)c, p);
+        r = TalkCond_CharacterNear((TalkCond *)c, p);
         break;
     case 0x2E:
-        r = func_005C9210((TalkCond *)c, p);
+        r = TalkCond_TalkCommand((TalkCond *)c, p);
         break;
     case 0x2F:
         r = func_005C9270(c, p);
         break;
     case 0x30:
-        r = func_005C92E0((TalkCond *)c, p);
+        r = TalkCond_CommandTarget((TalkCond *)c, p);
         break;
     case 0xFF:
         r = 1;
@@ -1570,16 +1555,10 @@ s16 func_005C6480(u8 *c, DrawObjFull *p) {
     return (s16)(s32)r;
 }
 
-#include "item.h"
-
-ItemInfo *func_00583E30(u8 i);
-extern u8 D_006D8AB0[][8];
-extern u8 D_00389740[0x10];
-
 /* Copies the 8 bytes that o's current item slot's kind (its info's unk10) has in D_006D8AB0 to
    D_00389748; 0 when the item has none. */
 s32 func_005C2250(DrawObjFull *o) {
-    s8 k = FIELD(func_00583E30(o->unkC84[D_00389740[0]]), s8, 0x10);
+    s8 k = FIELD(ItemSlot_GetInfo(o->unkC84[D_00389740[0]]), s8, 0x10);
     u32 i;
 
     if (k == -1) {
@@ -1594,8 +1573,6 @@ s32 func_005C2250(DrawObjFull *o) {
 /* Does nothing. */
 void func_005C3950(void) {
 }
-
-extern u8 (*D_006D8B30[])(DrawObjFull *o, u8 *p);
 
 /* Runs o's current effect (unkC84's entry D_00389740[0]) through its handler in D_006D8B30 and
    tells the others when o's unkD92 got set; 1 when there is no effect. */
@@ -1613,15 +1590,12 @@ u8 func_005C22D0(DrawObjFull *o) {
     return r;
 }
 
-s32 func_00584C40(s32 i);       /* items.c takes a u8; the caller here passes the slot as it is */
-void func_006B9B50(u8 slot);
-
 /* func_006B9B50 for item slot when it has no owner or o is its owner (a player's number + 1,
    an NPC's model + 5). */
 void func_005C6080(DrawObjFull *o, s32 slot) {
     s32 owner;
 
-    func_00584C40(slot);
+    ItemSlot_GetClass(slot);
     owner = (u16)D_003967D0[(u8)slot].owner;
     if (owner != 0) {
         if ((u16)owner != (o->type == 0 ? o->kind + 1 : o->unkBB4 + 5)) {

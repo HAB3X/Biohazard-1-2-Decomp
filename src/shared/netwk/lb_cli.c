@@ -4,6 +4,7 @@
    Everything else of MH1's file is
    a declaration here. */
 #define CallBack_Event_PlazaName func_0054DE40
+#define CnetWork_c18 D_008B90A0
 #define cnLBS_Read_PlazaName cnLBS_Get_RoomProperty
 #define RoomInfo PlazaInfo
 #define Lbs_MatchStart Lbs_MatchStart_hdr

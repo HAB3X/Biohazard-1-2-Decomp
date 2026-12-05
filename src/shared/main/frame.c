@@ -5,6 +5,10 @@
 #include "libgraph.h"
 #include "task.h"
 
+#include "object.h"
+
+void func_001B2400(u32 a, f32 b);
+
 extern f32 D_0023BB60;
 extern s32 D_0023BB64;
 extern u16 D_0023BBA4;
@@ -90,6 +94,18 @@ s32 func_001B9070(void) {
     return 0;
 }
 
+void mwPlyFinishSfdFx(void);
+void ADXM_ShutdownThrd(void);
+
+/* Ends movie playback: finishes Sofdec and stops the file system's threads if they are up. */
+void func_001A8430(void) {
+    mwPlyFinishSfdFx();
+    if (D_0023BAF4 != 0) {
+        ADXM_ShutdownThrd();
+        D_0023BAF4 = 0;
+    }
+}
+
 void func_001A8470(void) {
     if (D_0023BAF4 != 0) {
         ADXM_ExecVint(0);
@@ -128,6 +144,11 @@ s32 func_001AE800(void) {
 /* Seconds the last frame took (always 0 in this build) */
 double func_001A8570(void) {
     return 0.0;
+}
+
+/* A printf-style stub: returns 1 and prints nothing. */
+s32 func_001A8580(s32 a, s32 b, s32 c, ...) {
+    return 1;
 }
 
 /* Run `frames` frames of system work. */
@@ -258,6 +279,16 @@ void func_001B2960(const char *fmt, ...) {
     p += vsprintf(p, fmt, ap);
     *p = 0;
     func_001B29F0(buf);
+}
+
+/* Runs func_001B2400 with 20.0f on each of the model's entries. */
+void func_001B2590(DrawObjFull *o) {
+    u32 i;
+    u32 n = *(u16 *)((u8 *)o->model + 0x816);
+
+    for (i = 0; i < n; i++) {
+        func_001B2400(*(u32 *)((u8 *)o->model + i * 4 + 0x820), 20.0f);
+    }
 }
 
 /* printf at (x, y) in color, in the debug text's 8x12 font (then back to 8x8 and white). */

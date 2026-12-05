@@ -26,3 +26,7 @@
 int ADXT_GetDrctLvl(AdxtObj *adxt)  {
     return 0;
 }
+
+int ADXRNA_GetBitPerSmpl(void) {
+    return PS2RNA_GetBitPerSmpl();
+}

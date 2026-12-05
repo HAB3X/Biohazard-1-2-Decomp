@@ -537,3 +537,18 @@ void SFMPVF_EndRefFrm(SfdSlot *slot)  {
         }
     }
 }
+
+void sfmpv_AddRtotSj(SfdPly *player, int amount) {
+    SFBUF_AddRtotSj(player, *(int *)((char *)player + 0x1B38), amount);
+}
+
+/* Reports a decoder error, except 0, -2 and -3. */
+void sfmpv_ErrFn(void *hn, unsigned int code) {
+    switch (code) {
+    case 0:
+    case 0xFFFFFFFE:
+    case 0xFFFFFFFD:
+        return;
+    }
+    sfd_ReportError(hn, code);
+}

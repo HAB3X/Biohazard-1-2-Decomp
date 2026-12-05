@@ -16,3 +16,8 @@ void MWSFLIB_SetErrCode() __asm__("PS2RNA_SetPcmType");
 void MWSFLIB_SetErrCode() {
     func_0015E818(D_005945D8);
 }
+
+void PS2RNA_GetTime(void *rna, int *ncount, int *tscale) {
+    *ncount = 0;
+    *tscale = 48000;
+}

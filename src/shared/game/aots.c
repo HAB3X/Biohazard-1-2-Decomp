@@ -1,11 +1,15 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
-#include "common.h"
-#include "item.h"
-#include "options.h"
-
 /* GAME.BIN: the room's trigger areas (0xC4 bytes, 0x80 of them in pool D_003B2290 with free
    stack D_00386410), set up from the room data; each has a type (0-13) and 0x80 bytes of
    parameters whose layout depends on it. */
+
+#include "common.h"
+#include "item.h"
+#include "options.h"
+#include "object.h"
+#include "game.h"
+#include "job.h"
+#include "gamedecl.h"
 
 typedef struct Aot {
     s32 corner[4][2];   /* 0x00: x, z */
@@ -51,19 +55,129 @@ typedef struct {
     u8 entries[0x10][0x60];     /* 0x4730 */
 } AotWork;
 
+/* A kind-5 zone (a message where a player steps in) as func_00593FE0 sees it. */
+typedef struct {
+    u8 unk0[0x34];
+    DrawObjFull *who;   /* 0x34 */
+    u8 unk38[4];
+    u8 on;              /* 0x3C */
+    u8 unk3D[0x50 - 0x3D];
+    u16 msg;            /* 0x50 */
+    u16 flag;           /* 0x52: 0xFFFF none; 0x8000 | flag, 0x4000 | item, or an event flag */
+    u16 msg2;           /* 0x54: when the flag is set */
+    u16 arg;            /* 0x56 */
+    u8 snd;             /* 0x58: 0xFF none */
+    u8 mask;            /* 0x59: characters with their own message */
+    u16 msgBy[8];       /* 0x5A */
+    s16 max;            /* 0x6A: messages that follow on each time (0: one) */
+    s16 count;          /* 0x6C */
+    u8 once;            /* 0x6E */
+    u8 unk6F;
+    s32 val;            /* 0x70 */
+    s32 mode;           /* 0x74: -1 none, 0 func_005403E0, 1 PlayerFlag_Put */
+} ZoneMsg;
+
+/* A kind-3 zone (a sound where a player steps in) as func_005939C0 sees it. */
+typedef struct {
+    u8 unk0[0x34];
+    DrawObjFull *who;   /* 0x34 */
+    u8 unk38[0x40 - 0x38];
+    s32 snd;            /* 0x40: (low 9 bits) */
+    s32 mode;           /* 0x44: 0 func_005403E0, 1 PlayerFlag_Put (ours, or for all), 2 and a message, 3 both */
+    s32 unk48;
+    s32 test;           /* 0x4C: 1 the player number is (or isn't) val, 2 the character, 3 online and not
+                           ours, 4 ours */
+    s32 val;            /* 0x50 */
+    s32 not;            /* 0x54 */
+    u16 msg;            /* 0x58: 0xFFFF none */
+} ZoneSnd;
+
+/* A door's trigger zone (an Aot of kind 5) as func_00591160 reads it. */
+typedef struct {
+    u8 unk0[0x34];
+    DrawObjFull *who;   /* 0x34: who stepped in */
+    u8 unk38[6];
+    u8 kind;            /* 0x3E: the kind of who (5: a player opening it, 2 with a key, 6 ...) */
+    u8 unk3F;
+    s32 id;             /* 0x40: the door's switch */
+    s32 room2;          /* 0x44: the room on the other side */
+    s32 id2;            /* 0x48: its switch there */
+    s32 model;          /* 0x4C: whose matrix (D_00470090.mats) */
+    s32 unk50;
+    s32 type;           /* 0x54: the door's type (D_0023A8F0, D_006D7600) */
+    s32 dir;            /* 0x58 */
+    s32 unk5C;
+    s32 state;          /* 0x60: 0-3 */
+    s16 lock;           /* 0x64: what's left to open it (kind 6) */
+    s16 unk66;
+    u16 sound;          /* 0x68 */
+    u16 unk6A;
+    s32 key;            /* 0x6C: the item that opens it (-2: none) */
+    u8 unk70[2];
+    u8 linked;          /* 0x72: the other side follows */
+    s8 call;            /* 0x73: (1) func_00593920 when gone through */
+    u16 callArg;        /* 0x74 */
+} DoorZone;
+
+#define DOOR_SEEN(z) \
+    if (func_001AF540(o) != 0) { \
+        func_00590B40(1); \
+        D_0048AFB0[D_00306590.unk1C][1] |= (u16)(1 << (z)->id); \
+    }
+
 extern Aot *D_00386410[0x80];   /* the free ones */
-extern s16 D_0023BD88;          /* how many */
 extern Aot *D_0023BD8C;         /* the list's first */
 extern Aot *D_0023BD90;         /* its last */
 extern u8 D_006D6D60[];         /* per type */
 extern AotWork D_00470090;
 extern f32 D_0047092C[];
+extern s8 D_0048BF88[];
+extern f32 D_006D6CF0[];        /* draw distances */
+extern void (*D_006D6D00[])(Aot *a);   /* per type */
+extern void (*D_006D6D40[])(Aot *a);   /* per type & 0x7F, for types with 0x80 */
+extern DrawObjFull D_00476DD0[];
+extern void (*D_006D67BC[])(Job *j);
+extern void (*D_006D67C0[])(Job *j);
+extern f32 D_006D7600[][3];     /* per door type: where to stand (this side) */
+extern f32 D_006D7630[][3];     /* the same, for 0x1A / 0x29 */
+extern f32 D_006D7660[][3];     /* the other side's */
+extern f32 D_006D7690[][3];
+extern u32 D_0048AD90[];
+extern u32 D_0048AC10[][0x10];
+
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *d, const void *s, u32 n);
 Aot *func_00595710(Aot *a);
 Aot *func_00595AE0(Aot *a);
 void func_00593FA0(Aot *a);
 void func_005960A0(Aot *a);
+void func_00590D90(AotFile *f);
+void flmatGetTrans(f32 *out, const f32 *m);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+void func_00340560(f32 *out, const f32 *a, const f32 *b);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+s32 func_001AF540(DrawObjFull *o);
+void Map_ShowLevel(s32 n);
+s32 func_005409B0(u16 id);
+void func_00540970(u16 id);
+void func_00588D30(u8 slot, u8 kind, void (*fn)(Job *j), u8 player);
+void func_005403E0(s32 id, s32 arg);
+void PlayerFlag_Put(s32 id, s32 arg, s32 arg2);
+void func_00540120(u16 msg, s32 a, s32 b);
+void func_0058EB70(u8 a, u16 b);
+void func_005939C0(ZoneSnd *z);
+void func_00593FE0(ZoneMsg *z);
+void func_00540E10(u8 room, u8 id, s32 v);
+void func_0064F3F0(u8 room, u8 id, s32 v);
+s32 func_00540ED0(u8 model, s32 a);
+s16 func_00540F40(s16 a, u8 item);
+void func_005400A0(s32 a, s32 b, s32 c);
+void func_00540100(s32 id, s32 a, s32 b, s32 c);
+void func_00590B40(s32 a);
+void func_00583F10(DrawObjFull *o, u16 item);
+void func_00593920(s32 a, s32 b);
+void func_001B70B0(void *p, s32 a);
+Aot *func_00590BF0(s32 a);
 
 /* Takes zone a out of the list (prev at 0x28 towards D_0023BD90's end) into the free ones;
    0 if those are full. */
@@ -97,11 +211,6 @@ s32 func_00590CC0(Aot *a) {
     a->prev->next = a->next;
     return 1;
 }
-
-extern s8 D_0048BF88[];
-extern f32 D_00306338[3];       /* the camera */
-extern f32 D_006D6CF0[];        /* draw distances */
-f32 flvecCalcDistance(const f32 *a, const f32 *b);
 
 /* Whether pos (100 up) is within draw distance range of the camera; never while D_0048BF88. */
 s8 func_005902F0(f32 *pos, s8 range) {
@@ -145,8 +254,7 @@ Aot *func_00590BF0(s32 at) {
 }
 
 /* Sets up the room's areas from f; their states come from the room script's first table. */
-void func_00590D90(AotFile *f);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; 123 instructions differ (original: 216) */
 void func_00590D90(AotFile *f) {
     u32 i = 0;
     u32 n = f->n;
@@ -241,13 +349,6 @@ void func_00590D90(AotFile *f) {
     }
 }
 #endif
-
-void flmatGetTrans(f32 *out, const f32 *m);
-void flmatInvert(f32 *out, const f32 *m);
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-f32 flAbs(f32 x);
-void func_00340560(f32 *out, const f32 *a, const f32 *b);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 
 /* For a door-like area a (type 0, on model p.w[3]): a new type 0x84 area, the same box in the
    model's frame with its two corners nearest the model's plane pushed half its depth out and
@@ -350,7 +451,9 @@ Aot *func_00595710(Aot *a) {
 /* For a type 2 area a (on model p.w[1], unless p.w[4] is set): a new type 0x85 area (off), the
    box made 120 deep across the model's plane. */
 #pragma push
+
 #pragma optimization_level 4
+
 Aot *func_00595AE0(Aot *a) {
     f32 t[4];
     f32 v[4];
@@ -395,6 +498,7 @@ Aot *func_00595AE0(Aot *a) {
     c->on = 0;
     return c;
 }
+
 #pragma pop
 
 /* Type 5: starts off. */
@@ -433,7 +537,6 @@ void func_005960A0(Aot *a) {
         a->corner[i][1] = p[2];
     }
 }
-
 
 /* A new item area (type 0x80): footprint c, heights top/bottom, for item slot index. */
 Aot *func_00595CD0(s32 index, s32 (*c)[2], s32 top, s32 bottom) {
@@ -520,9 +623,6 @@ Aot *func_00595F30(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top) {
     return a;
 }
 
-extern void (*D_006D6D00[])(Aot *a);   /* per type */
-extern void (*D_006D6D40[])(Aot *a);   /* per type & 0x7F, for types with 0x80 */
-
 /* Runs the zone's per-type function. */
 void func_005910F0(Aot *a) {
     if (a->type & 0x80) {
@@ -532,65 +632,7 @@ void func_005910F0(Aot *a) {
     D_006D6D00[a->type](a);
 }
 
-#include "object.h"
-#include "game.h"
-#include "job.h"
-
-/* A kind-5 zone (a message where a player steps in) as func_00593FE0 sees it. */
-typedef struct {
-    u8 unk0[0x34];
-    DrawObjFull *who;   /* 0x34 */
-    u8 unk38[4];
-    u8 on;              /* 0x3C */
-    u8 unk3D[0x50 - 0x3D];
-    u16 msg;            /* 0x50 */
-    u16 flag;           /* 0x52: 0xFFFF none; 0x8000 | flag, 0x4000 | item, or an event flag */
-    u16 msg2;           /* 0x54: when the flag is set */
-    u16 arg;            /* 0x56 */
-    u8 snd;             /* 0x58: 0xFF none */
-    u8 mask;            /* 0x59: characters with their own message */
-    u16 msgBy[8];       /* 0x5A */
-    s16 max;            /* 0x6A: messages that follow on each time (0: one) */
-    s16 count;          /* 0x6C */
-    u8 once;            /* 0x6E */
-    u8 unk6F;
-    s32 val;            /* 0x70 */
-    s32 mode;           /* 0x74: -1 none, 0 func_005403E0, 1 func_005405F0 */
-} ZoneMsg;
-
-extern DrawObjFull D_00476DD0[];
-extern u8 D_0048AEA9[];
-extern void (*D_006D67BC[])(Job *j);
-extern void (*D_006D67C0[])(Job *j);
-s32 func_001AF540(DrawObjFull *o);
-s32 is_idle(void);
-s32 func_00540A10(s32 n);
-void func_005409E0(s32 n);
-s32 func_005409B0(u16 id);
-void func_00540970(u16 id);
-void func_00588D30(u8 slot, u8 kind, void (*fn)(Job *j), u8 player);
-void func_005403E0(s32 id, s32 arg);
-void func_005405F0(s32 id, s32 arg, s32 arg2);
-void func_00540120(u16 msg, s32 a, s32 b);
-void func_0058EB70(u8 a, u16 b);
-
-/* A kind-3 zone (a sound where a player steps in) as func_005939C0 sees it. */
-typedef struct {
-    u8 unk0[0x34];
-    DrawObjFull *who;   /* 0x34 */
-    u8 unk38[0x40 - 0x38];
-    s32 snd;            /* 0x40: (low 9 bits) */
-    s32 mode;           /* 0x44: 0 func_005403E0, 1 func_005405F0 (ours, or for all), 2 and a message, 3 both */
-    s32 unk48;
-    s32 test;           /* 0x4C: 1 the player number is (or isn't) val, 2 the character, 3 online and not
-                           ours, 4 ours */
-    s32 val;            /* 0x50 */
-    s32 not;            /* 0x54 */
-    u16 msg;            /* 0x58: 0xFFFF none */
-} ZoneSnd;
-
 /* A kind-3 zone stepped in: its sound (and message), for whom it's meant. */
-void func_005939C0(ZoneSnd *z);
 #ifdef NON_MATCHING   /* registers: z and o swapped (s1/s2) */
 void func_005939C0(ZoneSnd *z) {
     DrawObjFull *o = z->who;
@@ -633,9 +675,9 @@ void func_005939C0(ZoneSnd *z) {
         break;
     case 1:
         if (is_idle() == 1) {
-            func_005405F0(id, 1, o->kind);
+            PlayerFlag_Put(id, 1, o->kind);
         } else if (func_001AF540(o)) {
-            func_005405F0(id, 1, 0);
+            PlayerFlag_Put(id, 1, 0);
         }
         break;
     case 2:
@@ -646,9 +688,9 @@ void func_005939C0(ZoneSnd *z) {
         break;
     case 3:
         if (is_idle() == 1) {
-            func_005405F0(id, 1, o->kind);
+            PlayerFlag_Put(id, 1, o->kind);
         } else if (func_001AF540(o)) {
-            func_005405F0(id, 1, 0);
+            PlayerFlag_Put(id, 1, 0);
         }
         if (z->msg != 0xFFFF && func_001AF540(o)) {
             func_00540120(z->msg, 0x3C, 4);
@@ -660,7 +702,6 @@ void func_005939C0(ZoneSnd *z) {
 
 /* A kind-5 zone stepped in: its message (by flag, item or event; per character; following
    ones), a sound, and its value. */
-void func_00593FE0(ZoneMsg *z);
 #ifdef NON_MATCHING   /* first draft: the player index's dead else, the count's sign extension, branch layout */
 void func_00593FE0(ZoneMsg *z) {
     DrawObjFull *o = z->who;
@@ -682,10 +723,10 @@ void func_00593FE0(ZoneMsg *z) {
     }
     if (z->flag != 0xFFFF) {
         if (z->flag & 0x8000) {
-            if (func_00540A10(z->flag & 0x3FFF) != 0) {
+            if (Map_IsLevelShown(z->flag & 0x3FFF) != 0) {
                 msg = z->msg2;
             } else {
-                func_005409E0(z->flag & 0x3FFF);
+                Map_ShowLevel(z->flag & 0x3FFF);
             }
         } else if (z->flag & 0x4000) {
             if (D_0048AEA9[0] >= 8) {
@@ -716,9 +757,9 @@ void func_00593FE0(ZoneMsg *z) {
             func_005403E0(z->val, 1);
         } else if (z->mode == 1) {
             if (is_idle() == 1) {
-                func_005405F0(z->val, 1, o->kind);
+                PlayerFlag_Put(z->val, 1, o->kind);
             } else {
-                func_005405F0(z->val, 1, 0);
+                PlayerFlag_Put(z->val, 1, 0);
             }
         }
     }
@@ -744,65 +785,8 @@ void func_00593FE0(ZoneMsg *z) {
 }
 #endif
 
-#include "object.h"
-#include "game.h"
-
-/* A door's trigger zone (an Aot of kind 5) as func_00591160 reads it. */
-typedef struct {
-    u8 unk0[0x34];
-    DrawObjFull *who;   /* 0x34: who stepped in */
-    u8 unk38[6];
-    u8 kind;            /* 0x3E: the kind of who (5: a player opening it, 2 with a key, 6 ...) */
-    u8 unk3F;
-    s32 id;             /* 0x40: the door's switch */
-    s32 room2;          /* 0x44: the room on the other side */
-    s32 id2;            /* 0x48: its switch there */
-    s32 model;          /* 0x4C: whose matrix (D_00470090.mats) */
-    s32 unk50;
-    s32 type;           /* 0x54: the door's type (D_0023A8F0, D_006D7600) */
-    s32 dir;            /* 0x58 */
-    s32 unk5C;
-    s32 state;          /* 0x60: 0-3 */
-    s16 lock;           /* 0x64: what's left to open it (kind 6) */
-    s16 unk66;
-    u16 sound;          /* 0x68 */
-    u16 unk6A;
-    s32 key;            /* 0x6C: the item that opens it (-2: none) */
-    u8 unk70[2];
-    u8 linked;          /* 0x72: the other side follows */
-    s8 call;            /* 0x73: (1) func_00593920 when gone through */
-    u16 callArg;        /* 0x74 */
-} DoorZone;
-
-extern u16 D_0048AFB0[][6];     /* per room: [0] open, [1] seen, [2] locked, [3] ..., [5] ... */
-extern u8 D_0023A8F0[];         /* per door type: its first message */
-extern u8 D_00476DC5[];         /* per player */
-extern f32 D_006D7600[][3];     /* per door type: where to stand (this side) */
-extern f32 D_006D7630[][3];     /* the same, for 0x1A / 0x29 */
-extern f32 D_006D7660[][3];     /* the other side's */
-extern f32 D_006D7690[][3];
-s32 func_001AF540(DrawObjFull *o);
-void func_005406B0(s32 row, s32 bit, s32 col);
-void func_00540700(s32 row, s32 bit, s32 col);
-void func_00540E10(u8 room, u8 id, s32 v);
-void func_0064F3F0(u8 room, u8 id, s32 v);
-s32 func_00540ED0(u8 model, s32 a);
-s16 func_00540F40(s16 a, u8 item);
-void func_005400A0(s32 a, s32 b, s32 c);
-void func_00540100(s32 id, s32 a, s32 b, s32 c);
-void func_00590B40(s32 a);
-void func_00583F10(DrawObjFull *o, u16 item);
-void func_005C4260(void);
-void func_00593920(s32 a, s32 b);
-void func_001B70B0(void *p, s32 a);
-
-#define DOOR_SEEN(z) \
-    if (func_001AF540(o) != 0) { \
-        func_00590B40(1); \
-        D_0048AFB0[D_00306590.unk1C][1] |= (u16)(1 << (z)->id); \
-    }
-
 #ifdef NON_MATCHING   /* first draft (1044 instructions) */
+
 /* Someone at a door (zone z): what it says (o->unkAB9, the message), whether it opens
    (o->unkAB8), where to stand to go through (o->unkABC, heading unkAC8), and the room flags. */
 void func_00591160(DoorZone *z) {
@@ -841,8 +825,8 @@ void func_00591160(DoorZone *z) {
             o->unkAD1 = 0xFF;
             o->unkAB9 = D_0023A8F0[z->type] + 0x18;
             if (!(D_0048AFB0[D_00306590.unk1C][5] & (1 << z->id))) {
-                func_005406B0(D_00306590.unk1C, z->id, 3);
-                func_005406B0(z->room2, z->id2, 3);
+                FlagWord_SetTold(D_00306590.unk1C, z->id, 3);
+                FlagWord_SetTold(z->room2, z->id2, 3);
             }
             D_00476DC5[D_0048BF60.unk1D] = 1;
             if (func_001AF540(o) != 0) {
@@ -879,9 +863,9 @@ void func_00591160(DoorZone *z) {
                         }
                         o->unkAB9 = D_0023A8F0[z->type] + 3;
                         o->unkAB8 = 1;
-                        func_00540700(D_00306590.unk1C, z->id, 0);
+                        FlagWord_ClearTold(D_00306590.unk1C, z->id, 0);
                         if (z->linked != 0) {
-                            func_00540700(z->room2, z->id2, 0);
+                            FlagWord_ClearTold(z->room2, z->id2, 0);
                         }
                         func_00583F10(o, z->key);
                         func_005C4260();
@@ -899,19 +883,18 @@ void func_00591160(DoorZone *z) {
                     }
                     if (z->lock <= 0) {
                         o->unkAB9 = D_0023A8F0[z->type] + 0x25;
-                        func_00540700(D_00306590.unk1C, z->id, 0);
+                        FlagWord_ClearTold(D_00306590.unk1C, z->id, 0);
                         if (func_001AF540(o) != 0) {
                             func_005400A0(2, 0x28, 0x3C);
                         }
                         if (z->linked != 0) {
-                            func_00540700(z->room2, z->id2, 0);
+                            FlagWord_ClearTold(z->room2, z->id2, 0);
                         }
                         o->unkAB8 = 1;
                     } else {
                         o->unkAB9 = D_0023A8F0[z->type] + 0x23;
                         o->unkAB8 = 0;
-                        func_001B70B0((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30,
-                                      func_00540ED0((u8)z->model, 1));
+                        func_001B70B0((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30, func_00540ED0((u8)z->model, 1));
                     }
                     break;
                 default:
@@ -921,9 +904,9 @@ void func_00591160(DoorZone *z) {
                         if (func_001AF540(o) != 0) {
                             func_005400A0(2, 0x28, 0x3C);
                         }
-                        func_00540700(D_00306590.unk1C, z->id, 0);
+                        FlagWord_ClearTold(D_00306590.unk1C, z->id, 0);
                         if (z->linked != 0) {
-                            func_00540700(z->room2, z->id2, 0);
+                            FlagWord_ClearTold(z->room2, z->id2, 0);
                         }
                     } else {
                         o->unkAB9 = D_0023A8F0[z->type] + 5;
@@ -956,8 +939,8 @@ void func_00591160(DoorZone *z) {
                 }
             } else {
                 o->unkAB9 = D_0023A8F0[z->type] + 1;
-                func_00540700(D_00306590.unk1C, z->id, 3);
-                func_00540700(z->room2, z->id2, 3);
+                FlagWord_ClearTold(D_00306590.unk1C, z->id, 3);
+                FlagWord_ClearTold(z->room2, z->id2, 3);
                 if (o->kind == D_0048BF60.unk1D) {
                     o->unkABA = 1;
                 }
@@ -1100,9 +1083,6 @@ void func_00591160(DoorZone *z) {
 }
 #endif
 
-extern u32 D_0048AD90[];
-extern u32 D_0048AC10[][0x10];
-
 /* Sets flag n when it is not set yet: an event flag (which 0, told to the others) or one of
    D_0048AC10's first row. */
 #ifdef NON_MATCHING   /* the second half keeps the flag number and its word index in other registers (5 off) */
@@ -1153,8 +1133,6 @@ s32 func_00550E90(u8 id) {
     }
     return -1;
 }
-
-Aot *func_00590BF0(s32 a);
 
 /* A new area of type 0x86 from func_00590BF0: src's 0x20 bytes at its start, b and c at 0x20
    and 0x24, 0x80 bytes cleared from 0x40, unk3C set. NULL when there is no room. */

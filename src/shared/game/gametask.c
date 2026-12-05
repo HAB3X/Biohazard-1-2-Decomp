@@ -1,33 +1,192 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
+/* GAME.BIN: the game's main task (slot 4) and its top-level states. */
+
 #include "common.h"
 #include "options.h"
 #include "task.h"
 #include "game.h"
+#include "object.h"
+#include "message.h"
+#include "gamedecl.h"
 
-/* GAME.BIN: the game's main task (slot 4) and its top-level states. */
+/* After the event: the pools are reset and each character gets its player's id (offline, all of
+   them get ours); Options.unk1E is the table entry for our id. */
 
-extern s16 D_0023BB94;
+typedef struct {
+    u8 unk0[0x280];
+    u8 players[4][3];   /* 0x280: (byte 1) the player's id */
+} ScenePlayers;
+
+/* A 2D sprite (12 bytes): its picture (D_006D8F80), or (kind not 0) a plain box. */
+typedef struct {
+    s16 id;
+    s8 kind;
+    s8 flip;
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} Sprite2;
+
+typedef struct {
+    s32 tex;
+    u16 u;
+    u16 v;
+    u16 w;
+    u16 h;
+} SpritePicW;          /* a picture: its texture (in D_0023BEA4's table) and where in it */
+
+typedef struct {
+    s16 x, y, w, h;
+    u32 color;
+    s16 u0, v0, u1, v1;
+} SpriteQuad;
+
+typedef struct {
+    s16 x0, y0, x1, y1;
+    u32 color;
+} SpriteBox;
+
+/* The loaded messages' scene table (0x10 bytes an entry, 0xFFFF time ends it). */
+typedef struct {
+    u16 unk0;
+    u16 time;           /* 0x02 */
+    s16 scene;          /* 0x04 */
+    u8 unk6[6];
+    u8 kind;            /* 0x0C */
+    u8 unkD[3];
+} MsgScene;
+
+/* Per scene, two lists of moves (0x38 bytes an entry, 0xFFFF time ends it). */
+typedef struct {
+    u16 unk0;
+    u16 time;           /* 0x02 */
+    u8 unk4[0x38 - 4];
+} MsgMove;
+
+/* Per set, 7 lists of moves (0x24 bytes an entry, 0xFFFF time ends it). */
+typedef struct {
+    u16 unk0;
+    u16 time;           /* 0x02 */
+    u8 unk4[0x24 - 4];
+} MsgSetMove;
+
+/* One of a message's 16 things (0x11A0 bytes). */
+typedef struct {
+    s8 on;              /* 0x00 */
+    s8 shown;           /* 0x01 */
+    u8 type;            /* 0x02: 10 */
+    u8 unk3[0x18 - 3];
+    s16 rot[3];         /* 0x18 */
+    u8 unk1E[2];
+    s32 x;              /* 0x20: (floats, copied as words) */
+    s32 y;              /* 0x24 */
+    f32 z;              /* 0x28 */
+    u8 unk2C[0x1178 - 0x2C];
+    void *placed;       /* 0x1178: the move that placed it */
+    s32 unk117C;        /* 0x117C */
+    u16 id;             /* 0x1180 */
+    u8 unk1182[0x118C - 0x1182];
+    s32 flags;          /* 0x118C: 1 unk117C set, 2 placed */
+    u8 unk1190[0x11A0 - 0x1190];
+} MsgThing;
+
+/* A thing's move (0x24 bytes, like MsgSetMove). */
+typedef struct {
+    u8 unk0;
+    u8 op;              /* 0x01: 0 place, 1 show/hide, 2 unk117C, 3 attach */
+    u16 time;           /* 0x02 */
+    s32 a;              /* 0x04 */
+    s32 b;              /* 0x08 */
+    f32 z;              /* 0x0C */
+    s16 ang[3];         /* 0x10: degrees */
+    u8 unk16[0x20 - 0x16];
+    s32 who;            /* 0x20: (3) a thing (b != 0) or a set */
+} MsgThingMove;
+
+/* A message's effects (0x24 bytes an entry, MsgWork.unk2E of them; 0xFFFF time once done). */
+typedef struct {
+    f32 x, y, z;
+} MsgFxPos;
+
+typedef struct {
+    s16 x, y, z, w;
+} MsgFxRot;
+
+typedef struct {
+    u16 unk0;
+    u16 time;           /* 0x02 */
+    u16 id;             /* 0x04: 0x8000: a sound (unk6) */
+    s16 unk6;           /* 0x06 */
+    MsgFxPos pos;       /* 0x08 */
+    MsgFxRot rot;       /* 0x14 */
+    u8 unk1C[4];
+    s16 n;              /* 0x20: 1: on nothing */
+    s16 unk22;          /* 0x22 */
+} MsgEffect;
+
+/* Per light (MsgWork.unk1C of them), two lists of changes (0x30 bytes an entry). */
+typedef struct {
+    u16 unk0;
+    u16 time;           /* 0x02 */
+    u8 unk4[0x30 - 4];
+} MsgLightMove;
+
+/* A message's camera cuts (0x10 bytes an entry, MsgWork.unk20 of them). */
+typedef struct {
+    u16 unk0;
+    u16 time;           /* 0x02 */
+    u16 id;             /* 0x04 */
+    u8 flag;            /* 0x06 */
+    u8 unk7;
+    f32 a;              /* 0x08 */
+    f32 b;              /* 0x0C */
+} MsgCut;
+
+/* A message's scene effects (0x28 bytes an entry, MsgWork.unk22 of them). */
+typedef struct {
+    u16 unk0;
+    u16 time;           /* 0x02 */
+    u8 kind;            /* 0x04 */
+    u8 unk5[0x28 - 5];
+} MsgSceneFx;
+
+typedef struct {
+    u16 id;
+    u8 unk2[10];
+} Entry358F00;
+
+/* D_0023BEA4's work as func_005D2170 reads it. */
+typedef struct {
+    u8 unk0[0x31C];
+    u16 unk31C;         /* 0x31C: counts 0 to 0x1F, a step per sprite drawn */
+    u8 unk31E[0x525 - 0x31E];
+    u8 unk525;          /* 0x525: a bit per entry */
+    s8 unk526;          /* 0x526: how many entries count */
+    u8 unk527[0x530 - 0x527];
+    s32 unk530[3];      /* 0x530: per entry (2: does not count) */
+} Work23BEA4;
+
+/* What func_005D1D50 draws a picture at. */
+typedef struct {
+    s32 unk0;
+    s16 unk4;
+    s16 unk6;
+    s16 w;
+    s16 h;
+} SpriteAt;
+
+/* An entry of the pool D_00360104 as func_005C06B0 reads it. */
+typedef struct {
+    s8 active;          /* 0x0 */
+    s8 unk1;
+    u8 type;            /* 0x2 */
+    u8 unk3[0x1198 - 0x3];
+    s32 unk1198;        /* 0x1198: taken */
+    s32 unk119C;
+} Pool11A0;
+
 extern u8 D_00306659[];         /* (Options) how the title is entered next */
-
-void func_001AE6D0(void);
-void func_001AEDC0(s32 a);
-void func_001B1910(s32 count);
-void func_001B67A0(s16 slot, void (*onKill)(void));
-void func_001B9E90(void);
-void func_005CD880(void);
-
-void func_001B0090(void);
-void func_001B0160(void);
-void func_001B0230(void);
-void func_001B02B0(void);
-void func_001B11F0(void);
-void func_001B1360(void);
-void func_001B13D0(void);
-void func_001AE8E0(s32 i);
-void func_001AE310(s32 i);
-void flCompact(void);
-void func_0064F600(void);
-
 extern s8 D_0023BE28, D_0023BE29, D_0023BE30, D_0023BE31;
 extern u8 D_0047F4D0[0xA340];
 extern u8 D_003F3090[0xCC10];
@@ -41,10 +200,70 @@ extern u8 D_00470090[0x6D40];
 extern u8 D_003BB520[0x2090];
 extern u8 D_003B9490[0x2090];
 extern u8 D_0070E4D0[0x14];
+extern s8 *D_006D8EB0[];
+extern s32 D_0023BE98;
+extern u32 D_0023BE14;          /* players */
+extern u32 D_003064D0[];        /* buttons pressed this frame (unsized: not $gp-relative) */
+extern ScenePlayers D_0048AC10;
+extern DrawObjFull D_00476DD0[];
+extern u8 D_00825400[][3];      /* (online) the players: character, ... */
+extern char *D_006DA350[];      /* room 1's music by our character: without Kevin */
+extern char *D_006DA370[];      /* ... with Kevin */
+extern char D_0070AEA0[];
+extern char D_0070AEC0[];
+extern char D_0070AEE0[];
+extern SpritePicW D_006D8F80[];
+extern u32 *D_0023BEA4;
+
+/* The characters' player ids (offline, from the tables at D_006D8630) and the room's data. */
+extern u8 *D_006D8630[];
+
+extern s8 D_0048BF88[];
+extern u8 D_0035FFFB[];         /* (the next room's) */
+extern u8 D_0035FFFF[];
+extern s32 D_003AEF70[];
+extern MsgWork *D_0023BE7C;     /* the message (D_0035FFD0) */
+extern void (*D_006D8A70[16])(void);
+extern MsgScene *D_0023BD60;
+extern MsgMove *D_003613B0[][2];
+extern MsgSetMove *D_00360E80[16][8];
+extern MsgThingMove *D_00360AE0[16][7];
+extern MsgEffect *D_0023BD70;
+extern MsgLightMove *D_003612A0[][2];
+extern MsgCut *D_0023BE8C;
+extern MsgSceneFx *D_0023BD64;
+extern DrawObjFull *D_00360100[];       /* the players' pool */
+extern s8 D_0023BE80;                   /* how many bytes D_0070E4F0 holds */
+extern s8 D_0070E4F0[];
+extern s8 D_0023BE84;                   /* how many bytes D_0070E510 holds */
+extern s8 D_0070E510[];
+extern Entry358F00 D_00358F00[];        /* ends with id 999 */
+extern char D_0070AC40[];
+extern SpriteQuad D_006D8F60;
+extern u8 D_006D9A78[];
+extern Sprite2 D_006D9A60[];
+extern SpritePicW D_006D98F0[];
+extern Pool11A0 *D_00360104[];
+extern char D_0070A7A0[];
+
+void func_001AE6D0(void);
+void func_001AEDC0(s32 a);
+void func_001B1910(s32 count);
+void func_001B67A0(s16 slot, void (*onKill)(void));
+void func_001B9E90(void);
+void func_005CD880(void);
+void func_001B0090(void);
+void func_001B0160(void);
+void func_001B0230(void);
+void func_001B02B0(void);
+void func_001B11F0(void);
+void func_001B1360(void);
+void func_001B13D0(void);
+void func_001AE8E0(s32 i);
+void func_001AE310(s32 i);
+void func_0064F600(void);
 void func_00638BE0(void);
 void func_00651040(void);
-void func_00687E90(void);
-void func_00560880(void);
 void func_00551DB0(void);
 void func_005A9740(void);
 void func_00590B60(void);
@@ -55,16 +274,191 @@ void func_00543580(void);
 void func_00588A80(void);
 void func_00543C80(void);
 void func_0067ED70(void);
-void func_00601F60(void);
 void func_00543D00(void);
 void func_0067B520(void);
 void func_006631B0(void);
-s32 is_idle(void);
 void func_00825DF0(void);
 void func_00651DF0(void);
 void func_00651E10(s32 a);
 void func_005BBF30(void);
 void func_001B7FE0(void);
+void func_001AEEA0(void);
+void func_001AEF80(void);
+void func_001B2D00(void);
+void func_005CD7F0(void);
+void func_005CD890(void);
+void func_005CD9E0(void);
+void func_005CDA50(void);
+void func_005CE080(void);
+void func_005CE2F0(void);
+void func_005CE740(void);
+void func_005CE7E0(void);
+void func_005CE900(void);
+void func_005CECA0(void);
+void func_005D25D0(void);
+void func_005D2A90(void);
+s8 *func_005CD060(s8 from, s8 *tbl);
+s8 func_005CCF30(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
+void func_001B69A0();
+void func_001AE7F0(void);
+void func_005BA6D0(void);
+void func_005BA750(void);
+void func_005BA9D0(void);
+void func_0034E9E0(void);
+void func_001ADDF0(s32 a);
+s32 func_001ADBA0(s32 a);
+void func_00349D00(void);
+s32 func_0034A290(void);
+s32 func_0034A2F0(void);
+void func_001ADC30(s32 a);
+void func_00349E20(void);
+void Script_RunRoomStart(void);
+void func_005D2920(s16 a);
+void func_005BF6E0();           /* (s16, unused: one call passes nothing) */
+void func_005BDC20(void);
+void func_00349B40(void);
+void func_005BDC80(void);
+s32 func_001AF500(void);
+void func_006500B0(s32 a);
+void func_001BA870(void);
+void func_005D2F00(void);
+int flSetRenderState(int state, u32 value);
+void func_001AAB10(SpriteQuad *q);
+void net_flps0004(SpriteBox *b);
+
+/* After an event: everything in the room is set up again (the characters, the scenario's
+   tables, the script's routine 1, the enemies...). */
+void func_001AB8E0(void);
+
+void func_001B8AC0(s32 player, u8 kind);
+void func_005BB840(void);
+void func_005BA7D0(void);
+void func_005BA810(void);
+void func_001D6BA0(DrawObjFull *obj);
+void func_001D6DD0(DrawObjFull *obj);
+void func_001AFBB0(void);
+void func_00639180(void);
+void func_00561870(void);
+void func_0067B2C0(void);
+void func_0065A9A0(void);
+void func_00574B40(void);
+void func_001D7150(void);
+void func_001D76A0(void);
+void func_001D7B10(void);
+void func_001D5200(void);
+void func_006B9A00(void);
+void func_0060DE80(void);
+void func_001AF710(void);
+void func_001D5640(void);
+void func_001D56A0(void);
+s32 func_001AF510(void);
+s32 func_00347340(DrawObjFull *obj, s32 a, u8 kind);
+void func_00347580(DrawObjFull *obj, u8 kind);
+void func_001D4C40(void);
+void func_001D4E10(u8 room);
+void libsnap_send_op04_create_slot(void);
+void queue_stream_request_2a00_if_online(u16 room);
+void func_001D3D30(u8 room);
+void func_00639100(DrawObjFull *obj);
+
+/* Entering a room: its data, then everything in it. */
+void func_001AC9F0(void);
+
+void func_0065A620(void);
+void func_005BB2D0(u8 room, u8 a, u8 b);
+void func_001D7320(void);
+void func_005BB5A0(s32 slot, DrawObjFull *obj);
+void func_001B1D60(void);
+void func_001B1E70(void);
+void func_001D2DC0(void);
+void broadcast_state2_members(void);
+void func_00651EF0(void);
+void func_005A9C70(void);
+void func_001D6960(void);
+void func_005BAED0(void);
+void Players_RoomStart(void);
+void func_00561570(void);
+void func_0067B1F0(void);
+void func_00546E30(void);
+void func_001B7D60(void);
+void func_001AF190(void);
+void func_006AB300(u16 a);
+void func_001B80D0(void);
+void func_001AD680(s32 n, s32 a, s32 b);
+s32 func_001B9BA0(s16 frames, u32 color);
+void func_001AF620(void);
+s32 func_001B9EB0(void);
+void func_001AD190(s32 n);
+void func_001AD420(s32 n);
+void func_005CDE40(void);
+void func_00348DA0(void);
+void func_005BC140(void);
+s32 func_005BDA70(void);
+void func_005BBF80(u8 a);
+void func_0064A6E0(void);
+void func_005BC020(void);
+void func_005BC080(void);
+void func_00541080(void);
+void func_005BCBF0(void);
+void func_005BB710(s32 slot, DrawObjFull *obj);
+void func_001B0E90(void);
+void func_001B2CC0(void);
+void func_003419C0(void);
+void func_006880C0(void);
+void func_00652360(void);
+void func_005BAF70(void);
+void func_005BAFB0(s32 keep);
+void func_005BB0C0(s32 keep);
+void func_001B1E30(void);
+void func_001B1C90(void);
+void func_005CE280(void);
+s32 func_005BC430(void);
+void func_005BC690(void);
+void func_005C05B0(void);
+void func_001BA0B0(s32 a, s32 b);
+s32 func_005BCD80(void);
+void func_005903A0(void);
+void func_00681540(void);
+void func_005907A0(void);
+void func_0064A670(void);
+void func_005BB250(void);
+void func_005BF950(void);
+void load_model_motion_pair(void);
+void load_demo_motion_triple(s32 room, s32 a, s32 b, s32 who);
+void func_001D56B0(u8 i, u16 id);
+void send_op0b_small(void *t, u8 i, u16 id);
+void load_demo_bg_motion(s32 room, s32 a, s32 b, s32 who);
+void func_0064A6F0(s32 id, s32 a, s32 x, s32 y);
+void func_001D5670(void);
+void build_and_send_list_screen_msg(void);
+void func_005BC7D0(void);
+void func_006A4D10(void);
+void func_006A4D90(void);
+s32 func_005C0C60(void);
+void func_00349DE0(void);
+void func_001AD1E0(s32 n);
+void func_001ADD90(s32 n);
+void func_005C0E10(void);
+void func_00681820(s8 i);
+void MsgCam_UpdateCut(void);
+void func_005903E0(MsgMove *m);
+void func_005BDD10(void);
+void func_005BDFF0(s32 id, MsgSetMove *m);
+void func_005BDEA0(void);
+void func_005417C0(MsgThing *t, s32 to, MsgThingMove *m, s32 n);
+void func_005BE4C0(void);
+void func_005479C0(s32 n);
+s32 func_005BF410(s32 a, s32 n, s32 c);
+void func_00650200(s32 id, s32 on, f32 *pos, s16 *rot);
+void func_00681570(MsgLightMove *m, s8 i);
+void *func_005C0C00(s32 id);
+void func_005907C0(void *p, s32 flag, f32 a, f32 b);
+void func_0064C540(s16 *m);
+void rescache_alloc_load_variantA(s32 id, void *buf);
+void func_001AE290(void);
+void func_005D1D50(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
+void func_00541150(u8 *j);
+void func_001CFC50(void);
 
 /* Clears the game's data and every subsystem. */
 void func_005BA390(void) {
@@ -156,23 +550,6 @@ void func_005CD5E0(void) {
     D_00306659[0] = 1;
 }
 
-void func_001AEEA0(void);
-void func_001AEF80(void);
-void func_001B2D00(void);
-void func_005CD7F0(void);
-void func_005CD890(void);
-void func_005CD9E0(void);
-void func_005CDA50(void);
-void func_005CDB90(void);
-void func_005CE080(void);
-void func_005CE2F0(void);
-void func_005CE740(void);
-void func_005CE7E0(void);
-void func_005CE900(void);
-void func_005CECA0(void);
-void func_005D25D0(void);
-void func_005D2A90(void);
-
 void func_005CD660(void) {
     func_001AEEA0();
     func_001B2D00();
@@ -184,7 +561,7 @@ void func_005CD660(void) {
         func_005CD9E0();
         break;
     case 2:
-        func_005CDB90();
+        GameState_Playing();
         break;
     case 3:
         func_005CE080();
@@ -220,15 +597,9 @@ void func_005CD660(void) {
     func_001AEF80();
 }
 
-extern u16 D_003065AA[];
-extern s8 *D_006D8EB0[];
-s8 *func_005CD060(s8 from, s8 *tbl);
-s8 func_005CCF30(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
-
 /* The next room on the way from room `from` to `to` (scenario table D_006D8EB0): a direct link
    (3-byte entries, -1 ends) gives its door in *next; else a search (func_005CCF30). -1 when
    already there. */
-s8 func_005CCE40(s8 from, s8 to, s8 *next);
 s8 func_005CCE40(s8 from, s8 to, s8 *next) {
     /* match: the loop is written with gotos because that form compiles to the original. */
     s32 steps;
@@ -258,7 +629,6 @@ s8 func_005CCE40(s8 from, s8 to, s8 *next) {
     return r;
 }
 
-
 void func_005CD580(Task *t) {
     switch (t->step) {
     case 0:
@@ -278,16 +648,6 @@ void func_005CE710(s8 state) {
     D_0048BF60.step = 0;
     D_0048BF60.timer = 0;
 }
-
-extern s32 D_0023BE98;
-extern u8 D_002F88B0[0x30];      /* how the game was started (title.c) */
-void func_001B69A0();
-void func_001AE7F0(void);
-void func_005BA6D0(void);
-void func_005BA750(void);
-void func_005BA9D0(void);
-void func_0034E9E0(void);
-void AdxDelete__Fv(void);
 
 /* State 0: the game starts. */
 void func_005CD890(void) {
@@ -334,38 +694,13 @@ void func_005CD890(void) {
     }
 }
 
-extern s16 D_0023BD78;          /* (pools.c) a queue's read and write positions */
-extern s16 D_0023BD7C;
-extern u32 D_0023BE14;          /* players */
-extern u32 D_003064D0[];        /* buttons pressed this frame (unsized: not $gp-relative) */
-
 void func_005BA730(GameState *g) {
     D_00306590.unk1C = 0;
     D_00306590.unk1A = D_002F88B0[3];
 }
-void func_001ADDF0(s32 a);
-s32 func_001ADBA0(s32 a);
-void func_00349D00(void);
-s32 func_0034A290(void);
-s32 func_0034A2F0(void);
-void func_001ADC30(s32 a);
-void func_00349E20(void);
-void func_001AD470(void);
-void func_0065A960(void);
-s32 func_001B6980(s32 slot);
-void func_005D2920(s16 a);
-void func_005BF6E0();           /* (s16, unused: one call passes nothing) */
-void func_005BDC20(void);
-void func_00349B40(void);
-void func_001B3960(void);
-void func_005BDC80(void);
-s32 func_001AF500(void);
-void func_006500B0(s32 a);
-void func_001BA7A0(s32 a);
-void func_001BA870(void);
-void func_005D2F00(void);
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; 125 instructions differ (original: 281) */
+
 /* State 14: an event (a movie with the game paused behind it), then on to state 1. */
 void func_005D2A90(void) {
     GameState *g = &D_0048BF60;
@@ -434,7 +769,7 @@ void func_005D2A90(void) {
         }
         break;
     case 6:
-        func_0065A960();
+        Script_RunRoomStart();
         if (func_001B6980(0x62) == 0 && D_0023BD7C != D_0023BD78) {
             func_005D2920(D_0023BD7C);
             g->step++;
@@ -512,72 +847,12 @@ void func_005D2A90(void) {
 }
 #endif
 
-/* After the event: the pools are reset and each character gets its player's id (offline, all of
-   them get ours); Options.unk1E is the table entry for our id. */
-#include "object.h"
-
-extern s16 D_0023BB98;
-typedef struct {
-    u8 unk0[0x280];
-    u8 players[4][3];   /* 0x280: (byte 1) the player's id */
-} ScenePlayers;
-
-extern ScenePlayers D_0048AC10;
-extern u8 D_0048AEB0[];
-extern DrawObjFull D_00476DD0[];
-
-extern u8 D_00825400[][3];      /* (online) the players: character, ... */
-extern u32 D_0023BE14;
-extern char *D_006DA350[];      /* room 1's music by our character: without Kevin */
-extern char *D_006DA370[];      /* ... with Kevin */
-extern char D_0070AEA0[];
-extern char D_0070AEC0[];
-extern char D_0070AEE0[];
-void func_001ADA60(s32 n, s32 byId, s32 file, s32 ptid);
-
-/* A 2D sprite (12 bytes): its picture (D_006D8F80), or (kind not 0) a plain box. */
-typedef struct {
-    s16 id;
-    s8 kind;
-    s8 flip;
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} Sprite2;
-
-typedef struct {
-    s32 tex;
-    u16 u;
-    u16 v;
-    u16 w;
-    u16 h;
-} SpritePicW;          /* a picture: its texture (in D_0023BEA4's table) and where in it */
-
-typedef struct {
-    s16 x, y, w, h;
-    u32 color;
-    s16 u0, v0, u1, v1;
-} SpriteQuad;
-
-typedef struct {
-    s16 x0, y0, x1, y1;
-    u32 color;
-} SpriteBox;
-
-extern SpritePicW D_006D8F80[];
-extern u32 *D_0023BEA4;
-void func_001AE430(s32 a, s32 b);
-int flSetRenderState(int state, u32 value);
-void func_0019CD60(s32 n, u32 *tex);
-void func_001AAB10(SpriteQuad *q);
-void net_flps0004(SpriteBox *b);
-
 #pragma push
+
 #pragma optimize_for_size off
+
 /* Draws n sprites in color (blend mode 5, or 1 when opaque); the original's loop jumps to its
    test first, as pools.c's func_006B9650. */
-void func_005D1B20(Sprite2 *s, s32 n, u32 color, s32 opaque);
 void func_005D1B20(Sprite2 *s, s32 n, u32 color, s32 opaque) {
     /* match: the loop is written with gotos because that form compiles to the original. */
     u32 tex;
@@ -589,57 +864,57 @@ void func_005D1B20(Sprite2 *s, s32 n, u32 color, s32 opaque) {
 
     i = 0;
     goto test;
-loop:
-    {
-        if (s->kind == 0) {
-            d = &D_006D8F80[s->id];
-            tex = D_0023BEA4[d->tex + 3];
-            qp = &q;
-            if (tex != 0) {
-                if (opaque == 0) {
-                    func_001AE430(4, 5);
-                } else {
-                    func_001AE430(4, 1);
-                }
-                flSetRenderState(0x63, 0x10000);
-                flSetRenderState(0x6C, 0);
-                func_0019CD60(1, &tex);
-                flSetRenderState(4, tex);
-                qp->x = s->x;
-                qp->y = s->y;
-                qp->w = s->w;
-                qp->h = s->h;
-                qp->color = color;
-                if (s->flip) {
-                    qp->u0 = d->u + d->w - 1;
-                    qp->u1 = d->u;
-                    qp->v0 = d->v;
-                    qp->v1 = d->v + d->h - 1;
-                } else {
-                    qp->u0 = d->u;
-                    qp->u1 = d->u + d->w - 1;
-                    qp->v0 = d->v;
-                    qp->v1 = d->v + d->h - 1;
-                }
-                func_001AAB10(qp);
+loop: {
+    if (s->kind == 0) {
+        d = &D_006D8F80[s->id];
+        tex = D_0023BEA4[d->tex + 3];
+        qp = &q;
+        if (tex != 0) {
+            if (opaque == 0) {
+                func_001AE430(4, 5);
+            } else {
+                func_001AE430(4, 1);
             }
-        } else {
-            func_001AE430(4, 5);
-            b.x0 = s->x;
-            b.y0 = s->y;
-            b.x1 = b.x0 + s->w;
-            b.y1 = b.y0 + s->h;
-            b.color = color;
-            net_flps0004(&b);
+            flSetRenderState(0x63, 0x10000);
+            flSetRenderState(0x6C, 0);
+            func_0019CD60(1, &tex);
+            flSetRenderState(4, tex);
+            qp->x = s->x;
+            qp->y = s->y;
+            qp->w = s->w;
+            qp->h = s->h;
+            qp->color = color;
+            if (s->flip) {
+                qp->u0 = d->u + d->w - 1;
+                qp->u1 = d->u;
+                qp->v0 = d->v;
+                qp->v1 = d->v + d->h - 1;
+            } else {
+                qp->u0 = d->u;
+                qp->u1 = d->u + d->w - 1;
+                qp->v0 = d->v;
+                qp->v1 = d->v + d->h - 1;
+            }
+            func_001AAB10(qp);
         }
-        i++;
-        s++;
+    } else {
+        func_001AE430(4, 5);
+        b.x0 = s->x;
+        b.y0 = s->y;
+        b.x1 = b.x0 + s->w;
+        b.y1 = b.y0 + s->h;
+        b.color = color;
+        net_flps0004(&b);
     }
+    i++;
+    s++;
+}
 test:
     if (i < n) {
         goto loop;
     }
 }
+
 #pragma pop
 
 /* Kevin (character 1) is playing. */
@@ -709,36 +984,6 @@ void func_005D2F00(void) {
     D_00306590.unk1E = D_0048AEB0[D_00306590.unk1C];
 }
 
-/* After an event: everything in the room is set up again (the characters, the scenario's
-   tables, the script's routine 1, the enemies...). */
-void func_001AB8E0(void);
-void func_001B8AC0(s32 player, u8 kind);
-void func_001AE8E0(s32 a);
-void func_005BB840(void);
-void func_005BA7D0(void);
-void func_005BA810(void);
-void func_001D6BA0(DrawObjFull *obj);
-void func_001D6DD0(DrawObjFull *obj);
-void func_001AFBB0(void);
-void func_00639180(void);
-void func_00561870(void);
-void func_0067B2C0(void);
-void func_001D7720(void);
-void func_00688640(void);
-void load_asset_with_callback(void);
-void func_0065A9A0(void);
-void func_001D7090(void);
-void func_00574B40(void);
-void func_001D7150(void);
-void func_001D76A0(void);
-void func_001D7B10(void);
-void func_001D0300(s32 a, s32 b);
-void func_001D5200(void);
-void flCompact(void);
-void func_006AB120(void);
-void func_006B9A00(void);
-void func_0060DE80(void);
-
 void func_005BA9D0(void) {
     s32 i;
     DrawObjFull *obj;
@@ -783,8 +1028,6 @@ void func_005BA9D0(void) {
     D_00306590.unk3E = 0;
 }
 
-void func_001AF710(void);
-
 void func_005BB840(void) {
     if (D_00306590.unk3E == 0) {
         func_001AF710();
@@ -792,28 +1035,12 @@ void func_005BB840(void) {
     }
 }
 
-void func_001D5640(void);
-void func_001D56A0(void);
-
 void func_005BA7D0(void) {
     flCompact();
     func_001D5640();
     func_001D56A0();
     flCompact();
 }
-
-/* The characters' player ids (offline, from the tables at D_006D8630) and the room's data. */
-extern u8 *D_006D8630[];
-extern u8 D_002F88D0[];
-s32 func_001AF510(void);
-void func_005BB5A0(s32 i, DrawObjFull *obj);
-s32 func_00347340(DrawObjFull *obj, s32 a, u8 kind);
-void func_00347580(DrawObjFull *obj, u8 kind);
-void func_001D4C40(void);
-void func_001D4E10(u8 room);
-void libsnap_send_op04_create_slot(void);
-void queue_stream_request_2a00_if_online(u16 room);
-void func_001D3D30(u8 room);
 
 void func_005BA810(void) {
     DrawObjFull *obj;
@@ -855,8 +1082,6 @@ void func_005BA810(void) {
     flCompact();
 }
 
-void func_00639100(DrawObjFull *obj);
-
 void func_00639180(void) {
     u32 i;
 
@@ -864,16 +1089,6 @@ void func_00639180(void) {
         func_00639100(&D_00476DD0[i]);
     }
 }
-
-
-/* Entering a room: its data, then everything in it. */
-void func_001AC9F0(void);
-void func_005BB840(void);
-void func_001D4C40(void);
-void func_0065A620(void);
-void func_005BB2D0(u8 room, u8 a, u8 b);
-void func_001D7320(void);
-void func_005BB5A0(s32 slot, DrawObjFull *obj);
 
 void func_005BAB70(void) {
     s32 i;
@@ -891,34 +1106,6 @@ void func_005BAB70(void) {
     }
     func_001AB8E0();
 }
-
-void func_001B1D60(void);
-void func_001B1E70(void);
-void func_001D2DC0(void);
-void func_00688C40(void);
-void broadcast_state2_members(void);
-void func_00651EF0(void);
-void func_006A3B60(void);
-void func_005A9C70(void);
-void func_006897A0(void);
-void func_001D6960(void);
-void func_005BAED0(void);
-void func_00639800(void);
-void func_00561570(void);
-void func_0067B1F0(void);
-void func_00651340(void);
-void func_006383E0(void);
-void func_00346810(void);
-void func_00346900(void);
-void func_00346990(void);
-void func_00638850(void);
-void func_00651660(void);
-void func_003478F0(void);
-void func_00546E30(void);
-void func_001B7D60(void);
-void func_001AF190(void);
-void func_006AB300(u16 a);
-void func_006AB4E0(s32 a);
 
 void func_005BAC20(void) {
     func_001AB8E0();
@@ -938,11 +1125,11 @@ void func_005BAC20(void) {
     func_001D6960();
     func_005BAED0();
     flCompact();
-    func_00639800();
+    Players_RoomStart();
     func_00561570();
     func_0067B1F0();
     func_00651340();
-    func_006383E0();
+    Players_Update();
     func_00346810();
     func_00346900();
     func_00346990();
@@ -958,11 +1145,6 @@ void func_005BAC20(void) {
     D_00306590.unk3E = 0;
 }
 
-s32 func_001B9C30(s16 frames, u32 color);
-void AdxDelete__Fv(void);
-void func_001B2C90(void);
-void func_00345480(void);
-
 /* State 1's start: the room, then a fade in. */
 void func_005CD9E0(void) {
     D_00306590.unk10[2] = 1;
@@ -977,45 +1159,6 @@ void func_005CD9E0(void) {
     func_001B2C90();
     D_00306590.unk10[2] = 0;
 }
-
-void func_001AF240(u8 player);
-void func_001B80D0(void);
-void func_001AD680(s32 n, s32 a, s32 b);
-s32 func_001B9BA0(s16 frames, u32 color);
-void func_001AF620(void);
-s32 func_001B9EB0(void);
-void func_00341B20(void);
-void func_001AD190(s32 n);
-void func_001AD420(s32 n);
-void flSndAllStop(void);
-void func_005CDE40(void);
-void func_00348DA0(void);
-void func_005BC140(void);
-s32 func_005BDA70(void);
-void func_005BBF80(u8 a);
-void func_0064A6E0(void);
-void func_005BC020(void);
-void func_005BC080(void);
-void func_005A78C0(void);
-void func_00541080(void);
-void func_005437C0(void);
-void CpSnd_pause_on(void);
-void func_00543CA0(void);
-void func_005BCBF0(void);
-void func_001AEE30(void);
-void func_001B8F00(void);
-void func_0064FAD0(void);
-void func_005BB710(s32 slot, DrawObjFull *obj);
-void func_001B0E90(void);
-void func_001B2CC0(void);
-void func_003419C0(void);
-void func_006880C0(void);
-void func_00652360(void);
-void func_005BAF70(void);
-void func_005BAFB0(s32 keep);
-void func_005BB0C0(s32 keep);
-void func_001B1E30(void);
-void func_001B1C90(void);
 
 /* Leaving a room: the characters hidden, and the room's things, effects, routes and the rest
    cleared (less of it when a message is to play in it). */
@@ -1066,23 +1209,6 @@ void func_005BAD50(void) {
     }
     flCompact();
 }
-void func_005CE280(void);
-void func_005811A0(void);
-void func_0064F8C0(void);
-extern s8 D_0048BF50[];
-extern s8 D_0048BF88[];
-extern u8 D_0035FFFB[];         /* (the next room's) */
-extern u8 D_0035FFFF[];
-
-#include "message.h"
-extern u8 D_0048BBE0[];         /* per item: who has it (player + 1) */
-extern s32 D_003AEF6C[];
-extern s32 D_003AEF70[];
-s32 func_005BC430(void);
-void func_005BC690(void);
-void func_005C05B0(void);
-void func_00341B50(void);
-void func_001BA0B0(s32 a, s32 b);
 
 /* The message's 16 extra things (0x11A0 bytes each, type 10), cleared, when it has its characters. */
 void func_00541010(DrawObjFull *o) {
@@ -1111,27 +1237,6 @@ void func_005C05B0(void) {
     }
     func_00541010(o);
 }
-
-s32 func_005BCD80(void);
-void func_005903A0(void);
-void func_00681540(void);
-void func_005907A0(void);
-void func_001BA0F0(u32 color);
-void func_0064A670(void);
-void func_005BB250(void);
-void func_005BB2D0(u8 room, u8 a, u8 b);
-void func_005BF950(void);
-void load_model_motion_pair(void);
-void func_005A74C0(void);
-void func_00546E30(void);
-void load_demo_motion_triple(s32 room, s32 a, s32 b, s32 who);
-void func_001D56B0(u8 i, u16 id);
-void send_op0b_small(void *t, u8 i, u16 id);
-void load_demo_bg_motion(s32 room, s32 a, s32 b, s32 who);
-void func_0064A6F0(s32 id, s32 a, s32 x, s32 y);
-void func_001D5670(void);
-void build_and_send_list_screen_msg(void);
-void func_001D7260(s32 mode);
 
 /* The message's scene: its room, its things and their sets (1: not ready yet). */
 s32 func_005BC430(void) {
@@ -1182,18 +1287,7 @@ s32 func_005BC430(void) {
     return 0;
 }
 
-extern MsgWork *D_0023BE7C;     /* the message (D_0035FFD0) */
-void func_005BC7D0(void);
-void func_006A4D10(void);
-void func_006A4D90(void);
-s32 func_001ADBA0(s32 n);
-void func_001ADC30(s32 n);
-s32 func_0034A290(void);
-s32 func_0034A2F0(void);
-void func_00349B40(void);
-
 /* Everyone has seen the message to its end (offline: we have). */
-s32 func_005C0C60(void);
 #ifdef NON_MATCHING   /* ours folds both return 1/0 tests into set-if */
 s32 func_005C0C60(void) {
     s32 i;
@@ -1217,13 +1311,6 @@ s32 func_005C0C60(void) {
 }
 #endif
 
-void func_001B3960(void);
-void flSndAllStop(void);
-void func_00349DE0(void);
-void func_00349E20(void);
-void func_001AD1E0(s32 n);
-void func_001ADD90(s32 n);
-
 /* The demo stream (1) resumes. */
 void func_005BBF10(void) {
     func_001AD1E0(1);
@@ -1233,42 +1320,13 @@ void func_005BBF10(void) {
 void func_005BBF20(void) {
     func_001ADD90(1);
 }
-s32 func_001AF510(void);
-void func_005C0E10(void);
-extern void (*D_006D8A70[16])(void);
-void func_00590400(void);
-void func_00681820(s8 i);
-void func_005908A0(void);
-void func_001BA180(void);
-void func_005BF480(void);
 
-/* The loaded messages' scene table (0x10 bytes an entry, 0xFFFF time ends it). */
-typedef struct {
-    u16 unk0;
-    u16 time;           /* 0x02 */
-    s16 scene;          /* 0x04 */
-    u8 unk6[6];
-    u8 kind;            /* 0x0C */
-    u8 unkD[3];
-} MsgScene;
+#pragma push
 
-/* Per scene, two lists of moves (0x38 bytes an entry, 0xFFFF time ends it). */
-typedef struct {
-    u16 unk0;
-    u16 time;           /* 0x02 */
-    u8 unk4[0x38 - 4];
-} MsgMove;
-
-extern MsgScene *D_0023BD60;
-extern MsgMove *D_003613B0[][2];
-void func_0067FEB0(u8 kind);
-void func_005903E0(MsgMove *m);
+#pragma optimization_level 4
 
 /* Each frame of a message: the next scene when its time comes (or both its move lists ended),
    then the scene's moves due now. */
-void func_005BDD10(void);
-#pragma push
-#pragma optimization_level 4
 void func_005BDD10(void) {
     MsgScene *e;
     MsgMove *m;
@@ -1289,7 +1347,7 @@ void func_005BDD10(void) {
             if (e->time == 0xFFFF) {
                 e = NULL;
             } else {
-                func_0067FEB0(e->kind);
+                RoomLight_SetCurrent(e->kind);
                 D_0023BE7C->scene = e->scene;
                 e++;
             }
@@ -1318,20 +1376,10 @@ void func_005BDD10(void) {
         D_003613B0[D_0023BE7C->scene][i] = m;
     }
 }
+
 #pragma pop
 
-/* Per set, 7 lists of moves (0x24 bytes an entry, 0xFFFF time ends it). */
-typedef struct {
-    u16 unk0;
-    u16 time;           /* 0x02 */
-    u8 unk4[0x24 - 4];
-} MsgSetMove;
-
-extern MsgSetMove *D_00360E80[16][8];
-void func_005BDFF0(s32 id, MsgSetMove *m);
-
 /* Each frame of a message: the sets' moves due now. */
-void func_005BDEA0(void);
 #ifdef NON_MATCHING   /* register allocation of the loop pointers (20 differ) */
 void func_005BDEA0(void) {
     MsgSetMove *m;
@@ -1379,44 +1427,7 @@ void func_005BDEA0(void) {
 }
 #endif
 
-/* One of a message's 16 things (0x11A0 bytes). */
-typedef struct {
-    s8 on;              /* 0x00 */
-    s8 shown;           /* 0x01 */
-    u8 type;            /* 0x02: 10 */
-    u8 unk3[0x18 - 3];
-    s16 rot[3];         /* 0x18 */
-    u8 unk1E[2];
-    s32 x;              /* 0x20: (floats, copied as words) */
-    s32 y;              /* 0x24 */
-    f32 z;              /* 0x28 */
-    u8 unk2C[0x1178 - 0x2C];
-    void *placed;       /* 0x1178: the move that placed it */
-    s32 unk117C;        /* 0x117C */
-    u16 id;             /* 0x1180 */
-    u8 unk1182[0x118C - 0x1182];
-    s32 flags;          /* 0x118C: 1 unk117C set, 2 placed */
-    u8 unk1190[0x11A0 - 0x1190];
-} MsgThing;
-
-/* A thing's move (0x24 bytes, like MsgSetMove). */
-typedef struct {
-    u8 unk0;
-    u8 op;              /* 0x01: 0 place, 1 show/hide, 2 unk117C, 3 attach */
-    u16 time;           /* 0x02 */
-    s32 a;              /* 0x04 */
-    s32 b;              /* 0x08 */
-    f32 z;              /* 0x0C */
-    s16 ang[3];         /* 0x10: degrees */
-    u8 unk16[0x20 - 0x16];
-    s32 who;            /* 0x20: (3) a thing (b != 0) or a set */
-} MsgThingMove;
-
-extern MsgThingMove *D_00360AE0[16][7];
-void func_005417C0(MsgThing *t, s32 to, MsgThingMove *m, s32 n);
-
 /* Each frame of a message: the things' moves due now. */
-void func_005BE4C0(void);
 #ifdef NON_MATCHING   /* the field pointers' stack slots and registers (247 vs 248) */
 void func_005BE4C0(void) {
     MsgThing *things = D_0035FFD0.things;
@@ -1500,32 +1511,6 @@ void func_005BE4C0(void) {
 }
 #endif
 
-/* A message's effects (0x24 bytes an entry, MsgWork.unk2E of them; 0xFFFF time once done). */
-typedef struct {
-    f32 x, y, z;
-} MsgFxPos;
-
-typedef struct {
-    s16 x, y, z, w;
-} MsgFxRot;
-
-typedef struct {
-    u16 unk0;
-    u16 time;           /* 0x02 */
-    u16 id;             /* 0x04: 0x8000: a sound (unk6) */
-    s16 unk6;           /* 0x06 */
-    MsgFxPos pos;       /* 0x08 */
-    MsgFxRot rot;       /* 0x14 */
-    u8 unk1C[4];
-    s16 n;              /* 0x20: 1: on nothing */
-    s16 unk22;          /* 0x22 */
-} MsgEffect;
-
-extern MsgEffect *D_0023BD70;
-void func_005479C0(s32 n);
-s32 func_005BF410(s32 a, s32 n, s32 c);
-void func_00650200(s32 id, s32 on, f32 *pos, s16 *rot);
-
 /* Each frame of a message: the effects due now. */
 void func_005BE8A0(void) {
     MsgFxPos pos;
@@ -1565,16 +1550,6 @@ void func_005BE8A0(void) {
     }
 }
 
-/* Per light (MsgWork.unk1C of them), two lists of changes (0x30 bytes an entry). */
-typedef struct {
-    u16 unk0;
-    u16 time;           /* 0x02 */
-    u8 unk4[0x30 - 4];
-} MsgLightMove;
-
-extern MsgLightMove *D_003612A0[][2];
-void func_00681570(MsgLightMove *m, s8 i);
-
 /* Each frame of a message: the lights' changes due now. */
 void func_005BE9E0(void) {
     MsgLightMove *m;
@@ -1611,21 +1586,6 @@ void func_005BE9E0(void) {
     }
 }
 
-/* A message's camera cuts (0x10 bytes an entry, MsgWork.unk20 of them). */
-typedef struct {
-    u16 unk0;
-    u16 time;           /* 0x02 */
-    u16 id;             /* 0x04 */
-    u8 flag;            /* 0x06 */
-    u8 unk7;
-    f32 a;              /* 0x08 */
-    f32 b;              /* 0x0C */
-} MsgCut;
-
-extern MsgCut *D_0023BE8C;
-void *func_005C0C00(s32 id);
-void func_005907C0(void *p, s32 flag, f32 a, f32 b);
-
 /* Each frame of a message: the cuts due now. */
 void func_005BEF10(void) {
     MsgCut *e;
@@ -1655,16 +1615,6 @@ void func_005BEF10(void) {
     }
 }
 
-/* A message's scene effects (0x28 bytes an entry, MsgWork.unk22 of them). */
-typedef struct {
-    u16 unk0;
-    u16 time;           /* 0x02 */
-    u8 kind;            /* 0x04 */
-    u8 unk5[0x28 - 5];
-} MsgSceneFx;
-
-extern MsgSceneFx *D_0023BD64;
-
 /* Each frame of a message: the scene effects due now. */
 void func_005BEE70(void) {
     MsgSceneFx *e;
@@ -1684,7 +1634,7 @@ void func_005BEE70(void) {
             now >>= 1;
         }
         if (t == now) {
-            func_0067FEB0(e->kind);
+            RoomLight_SetCurrent(e->kind);
             e->time = 0xFFFF;
         }
     }
@@ -1693,8 +1643,6 @@ void func_005BEE70(void) {
 /* (Nothing.) */
 void func_005BDD00(void) {
 }
-
-void func_0064C540(s16 *m);
 
 /* Each frame of a message: START (not in its first or last half second) asks to skip it. */
 void func_005BEFD0(void) {
@@ -1815,11 +1763,11 @@ void func_005BD690(void) {
             for (i = 0; i < 0x10; i++) {
                 D_006D8A70[i]();
             }
-            func_00590400();
+            MsgCam_UpdateKeys();
             for (i = 0; i < D_0035FFD0.unk1C; i++) {
                 func_00681820(i);
             }
-            func_005908A0();
+            MsgCam_UpdateCut();
             func_001BA180();
             func_005BF480();
             if (D_00306590.unkC != 0) {
@@ -2099,7 +2047,7 @@ void func_005CE2F0(void) {
         for (p = D_00476DD0, i = 0; i < 8; p++, i++) {
             func_001D6BA0(p);
         }
-        func_006383E0();
+        Players_Update();
         func_006897A0();
         func_00346900();
         func_00346990();
@@ -2112,8 +2060,6 @@ void func_005CE2F0(void) {
         break;
     }
 }
-
-extern DrawObjFull *D_00360100[];       /* the players' pool */
 
 /* The first free player slot (its number goes into kind); NULL when all 8 are taken. */
 DrawObjFull *func_005C0650(void) {
@@ -2132,17 +2078,11 @@ DrawObjFull *func_005C0650(void) {
     return NULL;
 }
 
-extern s8 D_0023BE80;                   /* how many bytes D_0070E4F0 holds */
-extern s8 D_0070E4F0[];
-
 /* Adds v to the byte list D_0070E4F0. */
 void func_005C00B0(u8 v) {
     D_0070E4F0[D_0023BE80] = v;
     D_0023BE80++;
 }
-
-extern s8 D_0023BE84;                   /* how many bytes D_0070E510 holds */
-extern s8 D_0070E510[];
 
 /* Whether v is 0xFF or in one of the byte lists D_0070E510 and D_0070E4F0. */
 s32 func_005C0020(s32 v) {
@@ -2163,13 +2103,6 @@ s32 func_005C0020(s32 v) {
     }
     return 0;
 }
-
-typedef struct {
-    u16 id;
-    u8 unk2[10];
-} Entry358F00;
-
-extern Entry358F00 D_00358F00[];        /* ends with id 999 */
 
 /* The index of id in D_00358F00; 999 when it is not there. */
 u16 func_005D1FF0(u16 id) {
@@ -2200,17 +2133,6 @@ s8 *func_005CD060(s8 v, s8 *strings) {
     return NULL;
 }
 
-/* D_0023BEA4's work as func_005D2170 reads it. */
-typedef struct {
-    u8 unk0[0x31C];
-    u16 unk31C;         /* 0x31C: counts 0 to 0x1F, a step per sprite drawn */
-    u8 unk31E[0x525 - 0x31E];
-    u8 unk525;          /* 0x525: a bit per entry */
-    s8 unk526;          /* 0x526: how many entries count */
-    u8 unk527[0x530 - 0x527];
-    s32 unk530[3];      /* 0x530: per entry (2: does not count) */
-} Work23BEA4;
-
 /* Counts in unk526 of D_0023BEA4's work the first three entries whose bit of unk525 is set and
    whose unk530 word is not 2. */
 void func_005D2170(void) {
@@ -2226,11 +2148,6 @@ void func_005D2170(void) {
     }
 }
 
-s32 rescache_lookup_current(s32 id);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-void rescache_alloc_load_variantA(s32 id, void *buf);
-extern char D_0070AC40[];
-
 /* Loads the picture named D_0070AC40 as resource 0x2600 unless it is loaded already. */
 void func_005D21E0(void) {
     void *buf;
@@ -2242,10 +2159,6 @@ void func_005D21E0(void) {
         }
     }
 }
-
-void func_001AE8E0(s32 i);
-void func_001AE290(void);
-extern SpriteQuad D_006D8F60;
 
 /* Draws the quad D_006D8F60 with resource 0x4000's texture when that is loaded. */
 void func_005CEBF0(void) {
@@ -2266,20 +2179,6 @@ void func_005CEBF0(void) {
         func_001AAB10(&D_006D8F60);
     }
 }
-
-/* What func_005D1D50 draws a picture at. */
-typedef struct {
-    s32 unk0;
-    s16 unk4;
-    s16 unk6;
-    s16 w;
-    s16 h;
-} SpriteAt;
-
-void func_005D1D50(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
-extern u8 D_006D9A78[];
-extern Sprite2 D_006D9A60[];
-extern SpritePicW D_006D98F0[];
 
 /* Draws the picture D_006D9A78 (0x20 by 0x19) and the two sprites of D_006D9A60, and steps the
    work's unk31C. */
@@ -2309,8 +2208,6 @@ void func_005D20E0(u16 n) {
     ((Work23BEA4 *)D_0023BEA4)->unk31C = (((Work23BEA4 *)D_0023BEA4)->unk31C + 1) & 0x1F;
 }
 
-void func_00541150(u8 *j);
-
 /* A job: step 0 sets its matrix (0x30) to identity and goes on as step 1, func_00541150; step
    2 idles. */
 void func_005410F0(u8 *j) {
@@ -2326,9 +2223,6 @@ void func_005410F0(u8 *j) {
     }
 }
 
-void func_005BB710(s32 slot, DrawObjFull *obj);
-void func_001B0E90(void);
-
 /* func_005BB710 for the four players, then func_001B0E90. */
 void func_005BFF40(void) {
     s32 i;
@@ -2338,18 +2232,6 @@ void func_005BFF40(void) {
     }
     func_001B0E90();
 }
-
-/* An entry of the pool D_00360104 as func_005C06B0 reads it. */
-typedef struct {
-    s8 active;          /* 0x0 */
-    s8 unk1;
-    u8 type;            /* 0x2 */
-    u8 unk3[0x1198 - 0x3];
-    s32 unk1198;        /* 0x1198: taken */
-    s32 unk119C;
-} Pool11A0;
-
-extern Pool11A0 *D_00360104[];
 
 /* The first free slot of D_00360104's 16 (not in use, unk1198 clear): made type 10 and taken. */
 void *func_005C06B0(void) {
@@ -2379,9 +2261,6 @@ void func_005BFFA0(void *src, s8 n) {
     memcpy(D_0070E510, src, n);
     D_0023BE84 = n;
 }
-
-void func_001CFC50(void);
-extern char D_0070A7A0[];
 
 /* func_001CFC50, then loads the picture named D_0070A7A0 as resource 0x4000 unless it is loaded
    already. */

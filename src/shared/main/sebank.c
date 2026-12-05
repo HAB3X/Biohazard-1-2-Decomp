@@ -4,6 +4,10 @@
 #include "sce.h"
 #include "object.h"
 
+extern DrawObjFull D_00476DD0[];
+extern u8 D_48BF7D[];
+void func_001B70B0(f32 *pos, s32 id);
+
 s32 printf(const char *fmt, ...);
 s32 sprintf(char *dst, const char *fmt, ...);
 s32 strlen(const char *s);
@@ -694,6 +698,41 @@ void func_001B7A70(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 
     }
 }
 
+void func_001B7640(DrawObjFull *o, s32 id) {
+    func_001B7A70(12, id, o->kind, o->unk38, 1, 0, 0);
+}
+
+void func_001B73E0(s32 bank, f32 *pos, s32 id) {
+    func_001B7A70(bank + 8, id, bank, pos, 1, 0, 0);
+}
+
+void func_001B7210(DrawObjFull *o, s32 id, s32 flag) {
+    if (o->type == 1) {
+        func_001B7A70(13, id, 9 - o->kind, o->unk38, 1, 0, flag);
+    }
+}
+
+/* Sound id of bank 2, at pos when there is one. */
+void func_001B7060(f32 *pos, s32 id, s32 flag) {
+    if (pos == NULL) {
+        func_001B7A50(2, id, 0);
+    } else {
+        func_001B7A70(2, id, 0, pos, 1, 0, flag);
+    }
+}
+
+void func_001B7A00(f32 *pos, s32 id) {
+    if (pos == NULL) {
+        func_001B7A50(1, id, 0);
+    } else {
+        func_001B7A70(1, id, 0, pos, 2, 0, 0);
+    }
+}
+
+s32 func_001B7730(DrawObjFull *o) {
+    return (u8)func_5445D0(o->unk38) != 1;
+}
+
 /* Sound se of bank 12 at o's position, when o has a voice (unk554) or a flag (unk31[2], byte 0x33). */
 void func_001B79B0(DrawObjFull *o, s32 se) {
     if (o->unk554[0] != 0 || o->unk31[2] != 0) {
@@ -1292,5 +1331,22 @@ void func_001B8B40(DrawObjFull *o, u8 ev) {
     case 0x40:
         func_001B7250(o, ev & 0x3F);
         break;
+    }
+}
+
+/* Our player's health below 40 % of the maximum picks the second pair of sounds (3 or 4 instead of 1). */
+void func_001B7100(s32 a) {
+    s32 low;
+    s32 n = D_48BF7D[0];
+
+    if (100.0f * ((f32)D_00476DD0[n].unk544 / (f32)D_00476DD0[n].unk546) < 40.0f) {
+        low = 2;
+    } else {
+        low = 0;
+    }
+    if (a == 0) {
+        func_001B70B0(NULL, low);
+    } else {
+        func_001B70B0(NULL, low + 1);
     }
 }

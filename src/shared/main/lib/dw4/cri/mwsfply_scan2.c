@@ -87,3 +87,11 @@ void MWSFPLY_RecordFname(MwsfdPly *ply, const char *fname)  {
     }
     strcpy(ply->fname, fname);
 }
+
+void MWSFPLY_ReqStartFname(char *ply, const char *fname) {
+    MWSFPLY_RecordFname(ply, fname);
+    *(int *)(ply + 0x118) = 1;
+    *(int *)(ply + 0x11C) = 0;
+    *(int *)(ply + 0x120) = 0;
+    *(int *)(ply + 0x124) = 0xFFFFF;
+}

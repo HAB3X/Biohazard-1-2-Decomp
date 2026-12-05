@@ -25,3 +25,14 @@ int MWSFD_GetReqSvrBdrHn(MwsfdPly *ply) __asm__("MWSFSVR_GetHnMwplySvrFlg");
 int MWSFD_GetReqSvrBdrHn(MwsfdPly *ply)  {
     return ply->waitingSvr;
 }
+
+void MWSFSVR_SetHnMwplySvrFlg(MwsfdPly *ply, int sw) {
+    *(int *)((char *)ply + 0x60) = sw;
+}
+
+/* The asm's MWSFD_GetReqSvrBdrHn: the word at +0x5C (the name above is the donor's for another address). */
+int mwsfsvr_Word5C(MwsfdPly *ply) __asm__("MWSFD_GetReqSvrBdrHn");
+
+int mwsfsvr_Word5C(MwsfdPly *ply) {
+    return *(int *)((char *)ply + 0x5C);
+}

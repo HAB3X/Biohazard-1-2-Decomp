@@ -92,5 +92,42 @@ D_008B4C40 = 0x00866EC0;
 D_008B910C = 0x0086BDBC;
 D_0035E270 = 0x0035FA80;
 func_00599C80 = 0x00594740;
-func_0064C130 = 0x0065CCD0;
+Net_RecvFlagMsg = 0x0065CCD0;
 func_0064D140 = 0x0065DE20;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_002F88B6 = 0x00308076;
+D_0048BF7D = 0x004912BD;
+D_0048C029 = 0x0049136D;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_00476DD0 = 0x0047BD30;
+// File 2 twins of File 1's AQ functions (online branch)
+func_00821400 = 0x007D3430; // type:func
+func_008218F0 = 0x007D3950; // type:func
+func_008212F0 = 0x007D3320; // type:func
+func_008215D0 = 0x007D3640; // type:func
+func_00822430 = 0x007D4540; // type:func
+func_00822180 = 0x007D41D0; // type:func
+func_008229F0 = 0x007D4AF0; // type:func
+func_008229C0 = 0x007D4AC0; // type:func
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+CngNetAQSessionExit = 0x001CBCA0;
+CngNetAQSessionExit_online = 0x001CBCB0;
+D_0023C274 = 0x0024B524;
+D_0048BFC2 = 0x00491302;
+D_0048C006 = 0x00491346;
+D_0048C007 = 0x00491347;
+func_00637ED0 = 0x0063DA40;
+D_00825D00 = 0x007D7F80;
+D_00825D24 = 0x007D7FA4;
+D_00825D2C = 0x007D7FAC;
+D_00825D34 = 0x007D7FB4;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_00476FB2 = 0x0047BF12;
+func_005810A0 = 0x00585B80;
+func_005810E0 = 0x00585BE0;
+func_00581140 = 0x00585C40;
+func_0067D060 = 0x0068AA40;
+func_0067D0C0 = 0x0068AA90;
+func_0067D110 = 0x0068AAE0;
+func_0067E0F0 = 0x0068B700;
+func_0067E290 = 0x0068B880;

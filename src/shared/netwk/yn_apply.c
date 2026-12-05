@@ -16,10 +16,10 @@ typedef struct ObProxy {
 extern char D_0031F870[], D_0031F970[], D_0031FA70[];     /* the connection's password, user name and DHCP host name */
 extern char D_0031FB70[], D_0031FB80[], D_0031FC70[];
 extern s32 D_0023BC18, D_0023BC1C, D_0023BC20;      /* the fixed gateway, netmask and address */
-extern s8 D_0023BC24;
+extern s8 PppRecognize;
 extern s8 D_0023BC28;                               /* the kind of connection */
 extern s32 D_0023BC2C, D_0023BC30;                  /* the second and first name servers */
-extern s8 D_0023BC34;
+extern s8 MyDialType;
 extern s8 D_0023BC38;                               /* how the address is got: 0 fixed, 1 DHCP, 2 PPPoE */
 extern s16 D_0023BC3C;
 extern s32 D_0023BC40;
@@ -50,8 +50,8 @@ void func_005CD7C0(NetcnfData *config) {
     D_0023BC2C = 0;
     memset(D_0031FB80, 0, 0xF0);
     memset(D_0031FB70, 0, 0x10);
-    D_0023BC34 = 0;
-    D_0023BC24 = 3;
+    MyDialType = 0;
+    PppRecognize = 3;
     if (config->dhcp == 1) {
         D_0023BC38 = 1;
         strcpy(D_0031FA70, config->dhcpHostname);

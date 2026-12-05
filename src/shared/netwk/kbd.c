@@ -35,6 +35,8 @@
 #include "mh2/libusbkb.h"
 #include "mh1/sk_g.h"
 #include "mh1/g_alias.h"
+#include "netwk_ver.h"
+#define lpSKey D_0023C050
 s32 strlen(char *s);
 extern u8 gKbdDakutenSjis[];
 extern u8 gKbdHandakutenSjis[];
@@ -58,18 +60,18 @@ extern u8 *lpSKey;
 s8 sk_get_key_code() {
     u8 *l;
 
-    SKS8(0x2E) = *(s8 *)(*(u8 **)(SKP(0) + 8) + ((SKB(0x24) << 2) + SKB(0x25)));
-    SKP(4) = *(u8 **)(SKP(0) + 4) + SKS8(0x2E) * 8;
-    SKP(8) = *(u8 **)(SKP(0) + 0) + SKS8(0x2E) * 4;
+    SKS8(BY_GAME(0x2E, 0x32)) = *(s8 *)(*(u8 **)(SKP(0) + 8) + ((SKB(BY_GAME(0x24, 0x28)) << 2) + SKB(BY_GAME(0x25, 0x29))));
+    SKP(4) = *(u8 **)(SKP(0) + 4) + SKS8(BY_GAME(0x2E, 0x32)) * 8;
+    SKP(8) = *(u8 **)(SKP(0) + 0) + SKS8(BY_GAME(0x2E, 0x32)) * 4;
     if (*(u8 **)(SKP(0) + 0xC) != 0) {
-        SKP(0xC) = *(u8 **)(SKP(0) + 0xC) + (SKS8(0x2E) - 12) * 16;
+        SKP(0xC) = *(u8 **)(SKP(0) + 0xC) + (SKS8(BY_GAME(0x2E, 0x32)) - 12) * 16;
     } else {
         SKP(0xC) = 0;
     }
     if (!(*(SKP(0) + 0x10) & 0x80)) {
-        SKB(0x34) = *(SKP(0) + 0x10) & 0x7F;
+        SKB(BY_GAME(0x34, 0x38)) = *(SKP(0) + 0x10) & 0x7F;
     }
-    return SKS8(0x2E);
+    return SKS8(BY_GAME(0x2E, 0x32));
 }
 
 /* The size of the character that ends at byte pos of s (moving the cursor back). */

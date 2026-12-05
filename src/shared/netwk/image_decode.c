@@ -463,3 +463,39 @@ s32 func_005C6E40(u16 *block) {
     }
     return 0;
 }
+
+extern s32 D_003065DC[];
+void func_001B9410(void);
+extern u8 D_00306390[];
+extern u8 D_00306646[];
+extern u8 D_00306658[];
+extern u8 D_00301D60[];
+extern u8 D_002FAD60[];
+extern u8 D_002F88B0[];
+extern u8 D_00324580[];
+extern u8 D_00334580[];
+/* Unpacks the saved settings block into the game's settings. */
+s32 func_005C6F00(void) {
+    u8 *block = (u8 *)(D_003065DC[0] + 0x31F000);
+    u8 *header = block + 8;
+    u8 *data = block + 0x108;
+
+    if (func_005C6E40((u16 *)block) < 0) {
+        return -1;
+    }
+    memcpy(D_00306390, header + 8, 0x10);
+    func_001B9410();
+    D_00306646[0] = ((s8 *)header)[0x18];
+    D_00306658[0] = ((s8 *)header)[0x19];
+    memcpy(D_00301D60, data, 0x4234);
+    if (D_00306658[0] != 0) {
+        memcpy(D_002FAD60, data + 0x10000, 0x7000);
+        memcpy(D_002F88B0, data + 0x17000, 0x30);
+    } else {
+        memset(D_002FAD60, 0, 0x7000);
+        memset(D_002F88B0, 0, 0x30);
+    }
+    memcpy(D_00324580, data + 0x2FBC0, 0x8000);
+    memcpy(D_00334580, data + 0x37BC0, 0x40);
+    return 0;
+}

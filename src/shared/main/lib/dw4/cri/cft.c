@@ -234,3 +234,15 @@ void cft_CopyMbAlphaToArgb8888mb(CftPlane *plane, CftArgbBuf *dest, unsigned cha
         }
     }
 }
+
+extern char cftyuvtbl[];
+void CFT_Ycc420mbToArgb8888mbUserTable(void *dst, void *src, void *tbl);
+void CFT_Ycc420mbToArgb8888UserTable(void *dst, void *src, void *tbl);
+
+void CFT_Ycc420mbToArgb8888mb(void *dst, void *src) {
+    CFT_Ycc420mbToArgb8888mbUserTable(dst, src, cftyuvtbl);
+}
+
+void CFT_Ycc420mbToArgb8888(void *dst, void *src) {
+    CFT_Ycc420mbToArgb8888UserTable(dst, src, cftyuvtbl);
+}

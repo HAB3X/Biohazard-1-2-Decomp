@@ -131,3 +131,37 @@ Sint32 PS2RNA_GetNumData(ADXRNA rna)  {
 Sint32 PS2RNA_GetNumRoom(ADXRNA rna)  {
     return SJ_GetNumData(rna->psj[0]->unk8, 0) / 2;
 }
+
+extern char D_0021F4A8[];
+void scePrintf(const char *fmt, ...);
+
+/* Not provided on the PS2: prints its message. */
+void PS2RNA_Start(void) {
+    scePrintf(D_0021F4A8);
+}
+
+extern int ps2rna_dolby_flg;
+
+void PS2RNA_StartAux(void) {
+    if (ps2rna_dolby_flg != 1) {
+        DTX_CallUrpc(0xE, 0, 0, 0, 0);
+        ps2rna_dolby_flg = 1;
+    }
+}
+
+extern int ps2rna_dolby_flg;
+
+void PS2RNA_StopAux(void) {
+    if (ps2rna_dolby_flg != 0) {
+        DTX_CallUrpc(0xF, 0, 0, 0, 0);
+        ps2rna_dolby_flg = 0;
+    }
+}
+
+void PS2RNA_SetAuxSw(char *rna, int sw) {
+    if (*(int *)(rna + 0x48) != sw) {
+        if (ps2rna_dolby_flg != 0 || sw != 1) {
+            *(int *)(rna + 0x48) = (signed char)sw;
+        }
+    }
+}

@@ -8,6 +8,7 @@
 
 #define __cnet_SendReq_PieceCount __cnet_SendReq_PieceExit
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 #pragma readonly_strings on
 
 typedef struct { s16 a, b, c; } CPLACE3;
@@ -23,13 +24,13 @@ int kind; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        cmd = SetSendCommand(&send_work, 0x31) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x31, 0x35)) & 0xFFFF;
         break;
     case 1:
-        cmd = SetSendCommand(&send_work, 0x45) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x45, 0x49)) & 0xFFFF;
         break;
     case 2:
-        cmd = SetSendCommand(&send_work, GV(0x7B, 0x76)) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, GV(0x7B, BY_GAME(0x76, 0x7A))) & 0xFFFF;
         break;
     }
     SetSendCommandLen(&send_work);

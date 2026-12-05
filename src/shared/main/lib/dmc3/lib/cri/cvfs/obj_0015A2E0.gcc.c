@@ -14,3 +14,7 @@ extern char D_0052C274[];
 void func_0015A368(p0) int p0;  {
     *(int *)D_0052C274 = p0;
 }
+
+int htCiGetOutputDebugLevel(void) {
+    return *(int *)D_0052C274;
+}

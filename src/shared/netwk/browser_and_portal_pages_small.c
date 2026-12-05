@@ -3,6 +3,7 @@
 #include "mh1/types.h"
 #include "mh1/g_alias.h"
 #include "netwk_browser.h"
+#include "netwk_ver.h"
 
 int func_005D5960();
 extern s8 D_0023BD3C;
@@ -51,7 +52,7 @@ extern s8 D_0023C0C4;
 
 void func_005675E0(void) {
     func_0056CB70(2);
-    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x20) || D_0023C050[0x65C] == 0x28) {
+    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x20) || D_0023C050[BY_GAME(0x65C, 0x660)] == 0x28) {
         switch (D_0023C094[2]) {
         case 1:
             memcpy(D_008B59E0, D_0023C09C, 0x1D0);
@@ -68,16 +69,16 @@ void func_005675E0(void) {
             break;
         }
     }
-    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x10) || D_0023C050[0x65C] == 0x29) {
+    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x10) || D_0023C050[BY_GAME(0x65C, 0x660)] == 0x29) {
         func_0056CB00(0);
     }
 }
 
 void func_005676F0(void) {
-    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x20) || D_0023C050[0x65C] == 0x28) {
+    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x20) || D_0023C050[BY_GAME(0x65C, 0x660)] == 0x28) {
         func_0056CB00(1);
     }
-    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x10) || D_0023C050[0x65C] == 0x29) {
+    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x10) || D_0023C050[BY_GAME(0x65C, 0x660)] == 0x29) {
         func_0056CB00(0);
     }
 }

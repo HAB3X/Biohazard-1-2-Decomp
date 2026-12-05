@@ -203,3 +203,12 @@ int sfmps_IsEffectiveEndcode(SfdPly *hn, int kind)  {
 void sfmps_GetStmNum(SfdPly *hn, int *audio, int *video);
 
 void sfmps_SetCustomPketLen(SfdPly *hn);
+
+void sfmps_SetTermDst(char *sfd, int flg, int a) {
+    int *term = (int *)(sfd + 0x1AE4);
+
+    SFBUF_SetTermFlg(sfd, term[6], flg);
+    SFBUF_SetTermFlg(sfd, term[5], flg);
+    SFBUF_SetTermFlg(sfd, term[7], flg);
+    SFMPVP_Flush(sfd, a);
+}

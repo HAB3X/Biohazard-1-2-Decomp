@@ -95,3 +95,14 @@ void sfxcnv_MakeAlp3Tbl(SfxCnvTbl *tbl, SfxFrame *frm);
 void sfxcnv_MakeColAdjTbl(SfxCnvTbl *tbl, SfxFrame *frm);
 
 void sfxcnv_MakeYuv422ColAdjTbl(SfxCnvTbl *tbl, SfxFrame *frm);
+
+void SFXZ_MakeCnvZ16Tbl(int a, int b, int c);
+void SFXZ_MakeCnvZ32Tbl(int a, int b, int c);
+
+void sfxcnv_MakeZ16Tbl(void *sfx, void *frm) {
+    SFXZ_MakeCnvZ16Tbl(*(int *)((char *)sfx + 0x24), *(int *)((char *)frm + 0x4C), *(int *)((char *)sfx + 0x3C));
+}
+
+void sfxcnv_MakeZ32Tbl(void *sfx, void *frm) {
+    SFXZ_MakeCnvZ32Tbl(*(int *)((char *)sfx + 0x24), *(int *)((char *)frm + 0x4C), *(int *)((char *)sfx + 0x3C));
+}

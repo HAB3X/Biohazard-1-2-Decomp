@@ -7,6 +7,7 @@
 #define seq_no D_0023C054
 #include "common.h"
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 
 int GetRecvDataOption3();
 
@@ -88,7 +89,7 @@ void func_00548020(void);
 void func_005BF760(u8 *w) {
     (*(s8 *)(w + 0xE))++;
     func_00548020();
-    memset(w + 0x8D0, 0, 0x20);
+    memset(w + BY_GAME(0x8D0, 0x8F8), 0, 0x20);
     func_005BF800(w);
 }
 
@@ -104,7 +105,7 @@ s32 func_005BF800(u8 *);
 void func_005AB5C0(void);
 
 void func_005BF7B0(u8 *w) {
-    w[0x456] = 1;
+    w[BY_GAME(0x456, 0x45A)] = 1;
     switch (func_005BF800(w)) {
     case 1:
         break;

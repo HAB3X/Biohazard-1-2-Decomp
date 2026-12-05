@@ -1024,3 +1024,19 @@ void func_0059FD00(int pos, int end)
         h++;
     }
 }
+
+typedef struct { BS *head; u8 unk_0x4[0x18]; } BSBUCKET;
+extern BSBUCKET D_00694668[];
+
+/* Inserts every node of list n into bucket i's list, longest first (func_005A0770). */
+void func_005A07E0(s32 i, BS *n) {
+    BS *head = D_00694668[i].head;
+
+    while (n != 0) {
+        BS *next = n->next;
+
+        head = func_005A0770(head, n);
+        n = next;
+    }
+    D_00694668[i].head = head;
+}

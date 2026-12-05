@@ -7,6 +7,7 @@
 #define __cnet_Recv_MemberSub func_0055EFB0
 #include "common.h"
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 
 /* Outbreak's value: 0x3E (source: 0x32), 0x43 (source: 0x46), 0x70 (source: GV(0x7B, 0x76)) */
 // src: MH1 0x005A85D0
@@ -16,13 +17,13 @@ int kind; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        cmd = SetSendCommand(&send_work, 0x3E) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x3E, 0x42)) & 0xFFFF;
         break;
     case 1:
-        cmd = SetSendCommand(&send_work, 0x43) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x43, 0x47)) & 0xFFFF;
         break;
     case 2:
-        cmd = SetSendCommand(&send_work, 0x70) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x70, 0x74)) & 0xFFFF;
         break;
     }
     SetSendCommandLen(&send_work);
@@ -39,13 +40,13 @@ int arg1; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        cmd = SetSendCommand(&send_work, 0x3B) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x3B, 0x3F)) & 0xFFFF;
         break;
     case 1:
-        cmd = SetSendCommand(&send_work, 0x4F) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x4F, 0x53)) & 0xFFFF;
         break;
     case 2:
-        cmd = SetSendCommand(&send_work, 0x8B) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x8B, 0x8F)) & 0xFFFF;
         break;
     }
     SetSendData16(&send_work, arg1);
@@ -63,13 +64,13 @@ int arg1; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        cmd = SetSendCommand(&send_work, 0x2F) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x2F, 0x33)) & 0xFFFF;
         break;
     case 1:
-        cmd = SetSendCommand(&send_work, 0x41) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x41, 0x45)) & 0xFFFF;
         break;
     case 2:
-        cmd = SetSendCommand(&send_work, 0x6E) & 0xFFFF;
+        cmd = SetSendCommand(&send_work, BY_GAME(0x6E, 0x72)) & 0xFFFF;
         break;
     }
     SetSendData16(&send_work, arg1);
@@ -86,7 +87,7 @@ void func_00558980(void *a, void *b) {
 /* Outbreak's value: 0x6E (source: 0x73) */
 // src: MH1 0x005A8A90
 int __cnet_SendReq_RoomEntry(int arg0, int arg1) {
-    int cmd = SetSendCommand(&send_work, 0x6E) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0x6E, 0x72)) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendStringData2(&send_work, arg1, strlen(arg1) & 0xFFFF);
     SetSendCommandLen(&send_work);
@@ -119,7 +120,7 @@ void __cnet_Recv_PieceExplain(void *a, void *b) {
 /* Outbreak's value: 0x52 (source: GV(0x53, 0x6A)) */
 // src: MH1 0x005A9180
 int __cnet_SendReq_RoomCreate(int arg0) {
-    int cmd = SetSendCommand(&send_work, 0x52) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0x52, 0x56)) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -345,4 +346,39 @@ void _cnet_RecvFromLbs_NoticeLoginOk(void) {
     if (CNW(u8, 0xE38) != 0) {
         __cnet_Login_Return();
     }
+}
+
+extern s8 D_0064C69C[];
+int GetRecvDataOption3();
+int memcmp(const void *, const void *, int);
+void _cnet_Return_CallBack();
+/* A match's list of entry types: sets each of the four slots' type by the entry's name. */
+void func_0055F360(void) {
+    u8 name[8];
+    u16 length;
+    u8 count;
+    u8 type;
+    u8 *next;
+    s32 i;
+    s32 j;
+    u8 *slot;
+
+    if (D_0064C69C[0] == 0) {
+        next = (u8 *)GetRecvData16(&length, recv_work);
+        next = (u8 *)GetRecvData8(&count, next);
+        if (count != 0) {
+            for (i = 0; i < count; i++) {
+                memset(name, 0, 8);
+                next = (u8 *)GetRecvDataOption3(name, 8, next);
+                next = (u8 *)GetRecvData8(&type, next);
+                for (j = 0; j < 4; j++) {
+                    slot = (u8 *)&CnetSys_w + j * 0x110;
+                    if (memcmp(name, slot + 0x3EFC, 8) == 0) {
+                        slot[0x4008] = type;
+                    }
+                }
+            }
+        }
+    }
+    _cnet_Return_CallBack(0);
 }

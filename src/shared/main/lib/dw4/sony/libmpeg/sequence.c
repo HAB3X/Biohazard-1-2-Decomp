@@ -210,3 +210,14 @@ extern char D_0021FEA8[];
 void _pictureTemporalScalableExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, D_0021FEA8 /* "_pictureTemporalScalableExtension is not supported" */);
 }
+
+/* The default DMA callbacks: stop and restart the IPU with the state at *(mp + 0x40) + 0x68. */
+int _sceMpegDefaultStopDMA(sceMpeg *mp, sceMpegCbData *cbdata, void *anyData) {
+    sceIpuStopDMA((sceIpuDmaEnv *)(*(char **)((char *)mp + 0x40) + 0x68));
+    return 1;
+}
+
+int _sceMpegDefaultRestartDMA(sceMpeg *mp, sceMpegCbData *cbdata, void *anyData) {
+    sceIpuRestartDMA((sceIpuDmaEnv *)(*(char **)((char *)mp + 0x40) + 0x68));
+    return 1;
+}

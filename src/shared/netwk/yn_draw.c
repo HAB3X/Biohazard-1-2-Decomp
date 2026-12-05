@@ -36,7 +36,7 @@ typedef struct YnRect {
 extern YnSprite D_005EB380[];
 extern s16 D_005EB1E0[];        /* each picture's left, top, width and height in the texture */
 extern YnPart D_005EBC90[];
-extern s32 D_00281AF0[];        /* the DMA channel's handler record */
+extern s32 flPs2VIF1Control[];        /* the DMA channel's handler record */
 extern s32 D_0023BA70;          /* the GS handler's ID */
 extern char *D_0023B8E0[2];     /* the next program's arguments */
 extern char D_005FE140[];       /* the next program's path */
@@ -152,8 +152,8 @@ void func_005CDB50(void) {
     flPADDestroy();
     func_001BBAD0();
     DIntr();
-    DisableDmac(D_00281AF0[0]);
-    RemoveDmacHandler(D_00281AF0[0], D_00281AF0[2]);
+    DisableDmac(flPs2VIF1Control[0]);
+    RemoveDmacHandler(flPs2VIF1Control[0], flPs2VIF1Control[2]);
     DisableIntc(0);
     RemoveIntcHandler(0, D_0023BA70);
     EIntr();

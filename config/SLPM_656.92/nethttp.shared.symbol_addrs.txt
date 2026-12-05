@@ -2251,3 +2251,5 @@ send_work = 0x00672260;
 func_006C5BA8 = 0x006B4BA8; // type:func
 func_006C5C58 = 0x006B4C58; // type:func
 mpvhook_fn_IsDecodable = 0x007076C0; // twin of File 1's 0x007186C0 (overlay data 0x11000 lower)
+// Twins named with the HTTPS import (found from the matched C's relocations in both games).
+D_0064C690 = 0x00638CA0;

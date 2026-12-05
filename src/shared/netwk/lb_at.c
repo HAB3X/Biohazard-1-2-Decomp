@@ -137,8 +137,15 @@ s32 func_0056ED60(void *);
 void To_NetErrorDialog(s32);
 extern u8 *D_0023C094;
 
+#ifdef VERSION_F2
+extern u8 f2_D_0024B328;      /* File 2 only: cleared when a browser request answers, set while idle */
+#endif
+
 void func_005630E0(void) {
     if (func_0056ED60(D_0023C08C->unk4F97C) != 0) {
+#ifdef VERSION_F2
+        f2_D_0024B328 = 0;
+#endif
         To_NetErrorDialog(0);
         D_0023C094[2] = 1;
         D_0023C090->x02 = 5;

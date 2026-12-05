@@ -141,3 +141,11 @@ void MWSFD_SetReqSvrBdrHn(MwsfdPly *ply, int sw)  {
     ply->waitingSvr = sw;
     work->waitingSvr = sw;
 }
+
+void mwsfsvr_StartPlayback(char *ply) {
+    if (*(int *)(ply + 0x1EC) == 1) {
+        mwsfsvr_SyncStartSst(ply);
+    } else {
+        mwsfsvr_StartSfd(ply);
+    }
+}

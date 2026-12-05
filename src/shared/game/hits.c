@@ -1,14 +1,15 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
+/* Attacks in progress: each a list node with its attacker, the attack's definition, a delay,
+   a count of hits and the interval between them. Damage done by us goes into the room's
+   per-target totals (halved, or fifthed for the others' attacks, on the targets the
+   scenario marks). */
+
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
 #include "enemy.h"
-
-/* Attacks in progress: each a list node with its attacker, the attack's definition, a delay,
-   a count of hits and the interval between them. Damage done by us goes into the room's
-   per-target totals (halved, or fifthed for the others' attacks, on the targets the
-   scenario marks). */
+#include "gamedecl.h"
 
 typedef struct {
     s32 kind;           /* 0x00: 1-4 */
@@ -46,20 +47,6 @@ typedef struct Hit {
     u8 *target;         /* 0x2C */
 } Hit;
 
-extern Hit *D_0023BDA0;
-extern s16 D_0023BE08;
-extern u8 D_00470090[0x6D40];
-void func_005A9890(Hit *h);
-s32 func_005AA410(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-s32 func_005AA9B0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-s32 func_005AAE60(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-s32 func_005AB3C0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-void func_00548FC0(Hit *h);
-void func_001B8C60(u8 *o, u8 sound);
-s32 func_001B8BA0(u8 *o);
-s32 func_001AF340(u8 player);
-void func_0064EF20(void);
-
 #define TICK(x)                                 \
     if (D_00306590.unkC != 0) {                 \
         (x) -= 2;                               \
@@ -82,9 +69,34 @@ void func_0064EF20(void);
         }                                                                                  \
     } while (0)
 
+/* A character's hit spheres (0x1D8, ended by radius -1): offset from a bone, radius, bone. */
+typedef struct {
+    f32 off[3];         /* 0x00 */
+    f32 r;              /* 0x0C */
+    s32 bone;           /* 0x10 */
+} HitSphere;
+
+typedef struct {
+    f32 x, y, z;
+} Vec3f;
+
+extern Hit *D_0023BDA0;
+extern u8 D_00470090[0x6D40];
+extern u8 *D_003937A0[0x40];    /* the objects that can be hit this frame */
+
+void func_005A9890(Hit *h);
+s32 func_005AA410(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
+s32 func_005AA9B0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
+s32 func_005AAE60(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
+s32 func_005AB3C0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
+void func_00548FC0(Hit *h);
+void func_001B8C60(u8 *o, u8 sound);
+s32 func_001B8BA0(u8 *o);
+void func_0064EF20(void);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+
 /* Once a frame. */
-void func_005A9DB0(void);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING /* first draft; File 1: 205 instructions differ (original: 405), File 2: 351 instructions differ (original: 445) */
 void func_005A9DB0(void) {
     Hit *h = D_0023BDA0;
     Hit *next;
@@ -207,11 +219,8 @@ void func_005A9DB0(void) {
 }
 #endif
 
-extern u8 *D_003937A0[0x40];    /* the objects that can be hit this frame */
-
 /* Clears o's hits for the frame and, unless it is still in its hit wait (0x32; 0xFF: never),
    lists it among the targets (when it has a hit shape, 0x1D8). */
-void func_005ABA30(u8 *o);
 void func_005ABA30(u8 *o) {
     u8 w;
 
@@ -234,21 +243,7 @@ void func_005ABA30(u8 *o) {
     }
 }
 
-/* A character's hit spheres (0x1D8, ended by radius -1): offset from a bone, radius, bone. */
-typedef struct {
-    f32 off[3];         /* 0x00 */
-    f32 r;              /* 0x0C */
-    s32 bone;           /* 0x10 */
-} HitSphere;
-
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-
-typedef struct {
-    f32 x, y, z;
-} Vec3f;
-
 /* Where o's hit spheres are this frame (into 0x1DC, their number into 0x1E0), by its bones. */
-void func_005AB840(u8 *o);
 void func_005AB840(u8 *o) {
     HitSphere *h = *(HitSphere **)(o + 0x1D8);
     f32 *out;
@@ -272,7 +267,6 @@ void func_005AB840(u8 *o) {
 }
 
 /* The same for a thing, by its own matrix (0x50). */
-void func_005AB930(u8 *o);
 void func_005AB930(u8 *o) {
     HitSphere *h = *(HitSphere **)(o + 0x1D8);
     f32 *out;

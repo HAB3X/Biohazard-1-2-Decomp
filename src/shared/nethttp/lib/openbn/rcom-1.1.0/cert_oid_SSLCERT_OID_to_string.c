@@ -16,7 +16,7 @@
 // src: OPENBN ref/rcom-1.1.0/cert_oid.c SSLCERT_OID_to_string
 const char *SSLCERT_OID_to_string(oid, len, shortform)
     const unsigned char *oid;
-    int len;
+    long len;
     int shortform; {
     if (len != 3)
         return 0;

@@ -1,8 +1,12 @@
+/* GAME.BIN: changing an enemy's motion, with the blend time that suits the change. */
+
 #include "common.h"
 #include "thing.h"
 #include "game.h"
 #include "options.h"
 #include "object.h"
+#include "effect.h"
+#include "gamedecl.h"
 
 /* A character as func_005765B0 sees it. */
 typedef struct {
@@ -13,10 +17,134 @@ typedef struct {
     u8 unk550[0xBA0 - 0x550];
     s32 status;         /* 0xBA0 */
 } Victim;
+
+/* A motion of an enemy type: its set (in motions) and the frames its layers start on. */
+typedef struct {
+    s8 set;
+    u8 unk1[7];
+    s16 frame1;         /* 0x8: other layers */
+    s16 frame0;         /* 0xA: layer 0 */
+} ThingMotion;          /* 0xC */
+
+typedef struct {
+    u8 unk0;
+    u8 nlayers;         /* 0x1 */
+} MotionSet;
+
+/* A knockback: a push (vx, vz) dying away by (dx, dz) each frame. */
+typedef struct {
+    s16 vx;             /* 0x00 */
+    s16 vz;             /* 0x02 */
+    u8 unk4[4];
+    s16 dx;             /* 0x08 */
+    s16 dz;             /* 0x0A */
+    u8 unkC[4];
+    u8 state;           /* 0x10: 0 off, 1 waiting (timer), 2 start, 3 running */
+    u8 arg;             /* 0x11 */
+    u8 timer;           /* 0x12 */
+    u8 pad13;
+} Knock;                /* 0x14 */
+
+/* A knockback's strength (along x and z) and how many frames it lasts. */
+typedef struct {
+    s16 x;
+    s16 z;
+    s16 frames;
+} KnockDef;
+
+typedef struct {
+    f32 v[3];
+} AxisVec;
+
+typedef struct {
+    f32 v[3];
+} ThingV3;
+
+/* A target as func_00679F30 sees it. */
+typedef struct {
+    u8 unk0[8];
+    u8 act;             /* 0x008 */
+    u8 unk9[0x38 - 0x9];
+    f32 pos[3];         /* 0x038 */
+    u8 unk44[0xBA0 - 0x44];
+    s32 status;         /* 0xBA0 */
+} Target;
+
+/* A motion of an enemy type as func_006030A0 reads it (6 bytes). */
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 frame;          /* 0x4 */
+} ThingMotion6;
+
+typedef struct {
+    u8 b[20];
+} Rec20;
+
+/* A work block as func_005E3A90 sees it. */
+typedef struct {
+    u8 unk0[0x40];
+    u8 unk40;           /* 0x40 */
+    u8 unk41[0x44 - 0x41];
+    s16 unk44;          /* 0x44 */
+    s16 unk46[3];       /* 0x46 */
+    s16 unk4C[6];       /* 0x4C */
+} WorkC;
+
+typedef struct {
+    f32 m[16];
+} ThingMat;
+
+/* Where bone slot off of t's model is (its world translation). */
+#define BONE(t, off) ((f32 *)(FIELD((t)->model, u8 *, off) + 0x30))
+
+extern u8 D_0023BF7C;           /* frames per game frame (1, or 2 at 30 fps) */
+extern ThingMotion *D_006F4B70[];       /* by enemy type */
+extern u8 *D_006D61E0[4];       /* per mode: per room, the message */
+extern AxisVec D_006D61F0;      /* (an axis) */
+extern AxisVec D_006D6200;      /* (another axis) */
+extern void (*D_006E57A0[])(Thing *t);
+extern void (*D_006E5770[])(Thing *t);
+extern u8 D_0071A069[][0x60];   /* per enemy set (D_0071A030 + 0x39): its tries */
+extern void *D_0023A840[];
+extern Vec4f **D_006F4CA8[];
+extern ThingV3 D_006D7008;
+extern void (*D_006E5740[])(Thing *t);
+extern void *D_00707D70[];
+extern void *D_0023B318[];
+extern Vec4f **D_006F4D2C[];
+extern s8 D_006D8030[][3];
+extern s8 D_0023BF84[4];        /* per player, times t got close */
+extern s16 D_006F78D0[8];       /* frame counts to pick from */
+extern s16 D_006F7840[][8];
+extern u8 D_006F7740[4][8][8];
+extern u8 D_006F79E0[];
+extern void *D_00707D74[];
+extern void *D_0023B31C[];
+extern u8 D_00386310[0x100];   /* per enemy set: a timer (0xFF: off) */
+extern u8 D_006F7617[][64];     /* per difficulty: the timer an enemy set starts with */
+extern u8 *D_0030663C[];
+extern WorkC *D_0023BEC0;
+extern void *D_0023ACCC[];
+extern void *D_0023ACD0[];
+extern Vec4f **D_006F4CF4[];
+extern u8 D_00476DD0[][0x10E0];
+extern u8 D_003E8230[][0x1170];
+extern f32 D_006F4D80[];        /* (a point in the thing's space) */
+extern s8 D_0023A828[8];        /* x offsets the hit marks take in turn */
+extern u8 D_006F75E0[4][8][8];  /* per difficulty and kind: timers to pick from */
+extern s32 D_006D81E0[][2];     /* per kind: the effect and its update function */
+extern f32 D_006FC1E8[];
+extern s16 D_0023B3D0[4];       /* waits to pick from, in 60ths */
+extern f32 D_0070E4C0[4];
+extern u16 D_006D7330[][0x50];
+extern void (*D_0023B078[2])(Thing *t);
+extern Thing *D_0023BE58;
+
 s32 func_005765B0(Thing *t, Victim *p, u32 range, s32 a, f32 far);
 
 /* Thing think helpers and steps (callees of the functions below). */
-f32 flAbs(f32 x);
+
 s32 func_00575E40(Thing *t, s32 range, s32 a, f32 far);
 s32 func_00579590(Thing *t, s8 p);
 s32 func_00579C60(Thing *t);
@@ -41,35 +169,140 @@ void func_005DD260(Thing *t);
 void func_005DD730(Thing *t);
 void func_005EFCC0(Thing *t);
 void func_005F0900(Thing *t);
+
+/* Starts action act, step step on t (the old pair kept in unkBE8), and picks the motion change
+   that suits it. */
 void func_006782F0(Thing *t);
+
 void func_00679510(Thing *t);
 void func_006BBBD0(Thing *t);
-
-/* GAME.BIN: changing an enemy's motion, with the blend time that suits the change. */
-
-extern u8 D_0023BF7C;           /* frames per game frame (1, or 2 at 30 fps) */
-
-/* A motion of an enemy type: its set (in motions) and the frames its layers start on. */
-typedef struct {
-    s8 set;
-    u8 unk1[7];
-    s16 frame1;         /* 0x8: other layers */
-    s16 frame0;         /* 0xA: layer 0 */
-} ThingMotion;          /* 0xC */
-
-typedef struct {
-    u8 unk0;
-    u8 nlayers;         /* 0x1 */
-} MotionSet;
-
-extern ThingMotion *D_006F4B70[];       /* by enemy type */
-
 s8 func_0055C030(Thing *t, f32 speed);   /* > 0: the motion has ended */
 void func_0055B6D0(Thing *t, MotionSet *ms, s32 frame, u16 layer, f32 start, f32 blend);
-
 s32 func_001AF510(void);
 void func_00606500(Thing *t, s8 se, u8 *done);
 void func_006094A0(Thing *t);
+void func_0064FB70(s32 type, s32 id, u8 *b, s32 player);
+s32 func_0064FF60(Thing *t);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+void func_0055C450(Thing *t, u8 arg, Knock *k);
+void func_00577D80(const f32 *a, const f32 *b, f32 *q);
+void func_00191D30(const f32 *a, const f32 *b, f32 *out);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void flvecNormalize(f32 *v);
+void func_00577870(Thing *t, KnockDef *defs, Knock *ks);
+void *func_00631920(u8 type, u8 n);
+void func_0067A370(Thing *t, s32 n);
+void func_00629340(Thing *t);
+void func_005E4000(Thing *t);
+void func_00665240(Thing *t);
+s32 func_00665360(Thing *t);
+void func_005A32B0(Thing *t);
+s32 func_005E43C0(Thing *t);
+void flQuatCnv(f32 *q, f32 *m);
+void func_0062BAA0(Thing *t, s32 motion);
+void func_0055C520(Thing *t);
+void func_005B4600(Thing *t, s32 motion, f32 start);
+void func_006A11E0(Thing *t, s32 motion, f32 start);
+void func_006979D0(Thing *t);
+s32 flGetHierarchySI(const f32 *pos, s8 group);
+void Nav_GetNodePos(u8 *route, u8 node);
+void func_005D8780(Thing *t);
+void func_005CC610(Thing *t, s32 motion);
+void func_00628880(Thing *t);
+s32 func_00628DC0(Thing *t);
+void func_006C44D0(Thing *t);
+void func_006C45B0(Thing *t);
+s16 func_00346C50(const f32 *from, const f32 *to);
+u8 func_00679E60(Thing *t, s16 turn, s16 step);
+void func_005CC1C0(Thing *t);
+s8 Thing_Notices(Thing *t, Victim *p, u32 range, s32 a, f32 far);
+void func_005B3E00(Thing *t);
+void func_005B41C0(Thing *t);
+void func_006352B0(void *p);
+void func_0060EA80(Thing *t);
+s32 func_00688C10(Thing *t);
+void func_00604870(Thing *t, f32 c, s32 a, f32 d, s32 b);
+void func_0069F5C0(Thing *t);
+s16 func_00603260(Thing *t, u8 kind);
+void func_006BBF30(Thing *t, s32 motion);
+void func_006D3A80(Thing *t);
+void func_0060DC80(Thing *t, u8 a);
+s32 func_001AF440(u16 slot);
+u8 *func_00602EA0(u16 a, u16 b, u16 n);
+void func_006050D0(Thing *t);
+void func_00659AE0(Thing *t);
+void func_00659930(Thing *t);
+s32 func_0062C010(Thing *t);
+u8 Nav_NeighbourToward(u8 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
+s32 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
+void Thing_RotateVector(Thing *t, f32 *v, f32 *out);
+void func_005ABBE0(f32 r, f32 *pos, Thing *t, s32 kind);
+s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s32 func_005E6370(s32 hit);
+void func_005E3C10(Thing *t, s16 *v);
+void func_0061FBC0(Thing *t, f32 speed);
+void func_00653870(Thing *t, f32 speed);
+void func_0061F210(Thing *t, f32 speed);
+void func_00692000(Thing *t, f32 speed);
+void func_00601A10(Thing *t, f32 speed);
+void func_006999A0(Thing *t, f32 speed);
+void func_006A17B0(Thing *t, f32 speed);
+void func_005E4850(Thing *t, f32 speed);
+void func_0057EE30(Thing *t, f32 speed);
+void func_0064B830(Thing *t, f32 speed);
+void func_0068F0D0(Thing *t, f32 speed);
+void func_005EAC60(Thing *t, f32 speed);
+void func_005DA3C0(Thing *t, f32 speed);
+void func_005E8620(Thing *t, f32 speed);
+void func_0069BDC0(Thing *t, f32 speed);
+void func_00690D40(Thing *t, f32 speed);
+void func_0064B260(Thing *t, f32 speed);
+void func_005F3950(Thing *t, f32 speed);
+void func_0062C340(Thing *t, f32 speed);
+void func_005AFDF0(Thing *t, f32 speed);
+void func_006C5480(Thing *t, f32 speed);
+void func_005EA8B0(Thing *t, f32 speed);
+void func_006BAC70(Thing *t, f32 speed);
+
+/* Things done on frames of a thing's motions (func_00543460: whether this step of speed passes
+   frame of layer 0). */
+s32 func_00543460(Thing *t, s32 layer, f32 frame, f32 speed);
+
+void func_001B79B0(Thing *t, s32 sound, s32 a);
+void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, s32 a, s32 b);
+void func_005A9960(Thing *t, u8 sound, s32 a);
+void func_00540260(Thing *t, u8 a);
+void func_001B7410(Thing *t, s8 kind);
+void func_005AEE40(u8 *at);
+void func_005B95C0(u8 *at, f32 *size, s32 a);
+void func_005B9670(Thing *t, s32 part, s32 a, f32 *size, s32 b, s32 c);
+void func_00578FA0(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed);
+s32 func_001B7730(Thing *t);
+s32 Thing_PickTarget(Thing *t, s32 a);
+
+/* effects.c defines func_00620DB0 with an s16 id; this file's callers pass the table's word as it
+   is. */
+Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags, void *update);
+
+void func_005BA250(Obj250L *e);
+Obj250L *func_005B97D0(Thing *t, s32 kind, f32 *pos);
+f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
+u8 func_005B84A0(Thing *t);
+void func_00658760(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void func_00699580(Thing *t, s16 a);
+void func_005805D0(Thing *t);
+s32 func_00605BB0(Thing *t, u8 a);
+s16 S16_ClampAbs(s16 v, s16 lim);
+void *mflRetrieve(s32 handle);
+void func_005D8D50(Thing *t, s32 motion, f32 start);
+void func_005DD5C0(Thing *t, s32 act, s32 step);
+void func_005F06E0(Thing *t, s32 act, s32 step);
+void func_005F0440(Thing *t);
+void func_0055BC70(Thing *t, s32 motion, f32 start, f32 blend);
+void func_006CCC80(Thing *t);
+u8 Thing_IsPlayerHidden(Thing *t, s8 p);
+void func_00578150(Thing *t, s16 motion, f32 start, f32 blend);
+void func_005DD320(Thing *t);
 
 /* With func_001AF510 (Options.unk3B 1 or 2): passes t's event se (0: none) on. */
 void func_00576690(Thing *t, s32 se) {
@@ -83,10 +316,6 @@ void func_00576690(Thing *t, s32 se) {
         }
     }
 }
-
-void func_0064FB70(s32 type, s32 id, u8 *b, s32 player);
-s32 func_0064FF60(Thing *t);
-extern u8 *D_006D61E0[4];       /* per mode: per room, the message */
 
 /* With func_001AF510: queues message (3, m) about t's slot (mark type 2) for our player. */
 void func_005769F0(Thing *t, s32 unused, u8 m) {
@@ -103,44 +332,14 @@ void func_005769F0(Thing *t, s32 unused, u8 m) {
 
 /* Once (0xC2C): message mode (0-3) for this room about t, when t's slot is ours. */
 void func_00576A70(Thing *t, s32 mode) {
-    if (func_001AF510() && t->unkB9C != 1 && t->unkB9A == 1 && (u8)mode < 4 && t->unkC2C == 0 &&
-        func_0064FF60(t)) {
+    if (func_001AF510() && t->unkB9C != 1 && t->unkB9A == 1 && (u8)mode < 4 && t->unkC2C == 0 && func_0064FF60(t)) {
         func_005769F0(t, 0, D_006D61E0[(u8)mode][D_00306590.unk1A]);
         t->unkC2C = 1;
     }
 }
 
-/* A knockback: a push (vx, vz) dying away by (dx, dz) each frame. */
-typedef struct {
-    s16 vx;             /* 0x00 */
-    s16 vz;             /* 0x02 */
-    u8 unk4[4];
-    s16 dx;             /* 0x08 */
-    s16 dz;             /* 0x0A */
-    u8 unkC[4];
-    u8 state;           /* 0x10: 0 off, 1 waiting (timer), 2 start, 3 running */
-    u8 arg;             /* 0x11 */
-    u8 timer;           /* 0x12 */
-    u8 pad13;
-} Knock;                /* 0x14 */
-
-/* A knockback's strength (along x and z) and how many frames it lasts. */
-typedef struct {
-    s16 x;
-    s16 z;
-    s16 frames;
-} KnockDef;
-
-void flmatInvert(f32 *out, const f32 *m);
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-f32 flAbs(f32 x);
-void func_0055C450(Thing *t, u8 arg, Knock *k);
-
-u16 func_001ADEF0(s32 n);
-
 /* Sets up t's two knockbacks to wait 2 game frames, with args from one of four pairs in args
    (picked at random; 0xFF: none). */
-void func_005777B0(u8 *args, Knock *ks);
 void func_005777B0(u8 *args, Knock *ks) {
     s8 i;
     u8 *pair;
@@ -156,18 +355,8 @@ void func_005777B0(u8 *args, Knock *ks) {
     }
 }
 
-typedef struct {
-    f32 v[3];
-} AxisVec;
-
-extern AxisVec D_006D61F0;      /* (an axis) */
-extern AxisVec D_006D6200;      /* (another axis) */
-void func_00577D80(const f32 *a, const f32 *b, f32 *q);
-void func_00191D30(const f32 *a, const f32 *b, f32 *out);
-
 /* q for v by mode: 1 from v about D_006D61F0, 2 that times v about D_006D6200 (func_00191D30),
    otherwise the identity (0, 0, 0, 1). */
-void func_00577E00(f32 *q, f32 *v, s8 mode);
 void func_00577E00(f32 *q, f32 *v, s8 mode) {
     AxisVec a = D_006D61F0;
     AxisVec b = D_006D6200;
@@ -192,13 +381,7 @@ void func_00577E00(f32 *q, f32 *v, s8 mode) {
     }
 }
 
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-void flvecNormalize(f32 *v);
-void flvecOuterProduct(f32 *out, const f32 *a, const f32 *b);
-f32 flvecInnerProduct(const f32 *a, const f32 *b);
-
 /* q from a and b's normalised func_003404F0: their outer product and inner product. */
-void func_00577D80(const f32 *a, const f32 *b, f32 *q);
 void func_00577D80(const f32 *a, const f32 *b, f32 *q) {
     f32 axis[4];
     f32 v[4];
@@ -213,7 +396,6 @@ void func_00577D80(const f32 *a, const f32 *b, f32 *q) {
 }
 
 /* Runs t's two knockbacks (k, with their strengths in defs). */
-void func_00577870(Thing *t, KnockDef *defs, Knock *ks);
 #ifdef NON_MATCHING   /* structure right; register use and a kept &state */
 void func_00577870(Thing *t, KnockDef *defs, Knock *ks) {
     f32 m[16];
@@ -289,10 +471,7 @@ void func_00577870(Thing *t, KnockDef *defs, Knock *ks) {
 }
 #endif
 
-void *func_00631920(u8 type, u8 n);
-
 /* Whether t's watched character (0x119/0x11A, or 0x117/0x118 when 0x11A is 0xFF) exists. */
-s32 func_005780F0(Thing *t);
 s32 func_005780F0(Thing *t) {
     void *r;
 
@@ -308,7 +487,6 @@ s32 func_005780F0(Thing *t) {
     }
     return 0;
 }
-
 
 /* Starts motion on all of t's layers. */
 void func_00578150(Thing *t, s16 motion, f32 start, f32 blend) {
@@ -348,11 +526,6 @@ void func_00578250(Thing *t, s16 motion, s8 layer, f32 start, f32 blend) {
     t->layers[layer].frame = f;
 }
 
-/* Starts action act, step step on t (the old pair kept in unkBE8), and picks the motion change
-   that suits it. */
-void func_006782F0(Thing *t);
-void func_0067A370(Thing *t, s32 n);
-void func_00678180(Thing *t, s32 act, s32 step);
 void func_00678180(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -376,11 +549,8 @@ void func_00678180(Thing *t, s32 act, s32 step) {
     }
 }
 
-void func_0057D780(Thing *t);
-
 /* Enemy kind's think (action 1): with a target, up close (unkBF8 under 250) func_0057D240; else by
    func_00575E40's verdict: walk (1 step 3/4), or (4) attack (action 2) when in reach and level. */
-void func_0057D340(Thing *t);
 void func_0057D340(Thing *t) {
     DrawObjFull *p = t->target;
     f32 dy;
@@ -428,8 +598,8 @@ void func_0057D340(Thing *t) {
             }
         } else {
             dy = p->unk38[1] - t->pos[1];
-            if (FIELD(t, s16, 0xC) <= 0 && p->unk544 <= p->unk546 / 4 && flAbs(dy) < 20.0f
-                && !(p->unkBA0 & 0x800000) && (s8)func_00579C60(t)) {
+            if (FIELD(t, s16, 0xC) <= 0 && p->unk544 <= p->unk546 / 4 && flAbs(dy) < 20.0f && !(p->unkBA0 & 0x800000) &&
+                (s8)func_00579C60(t)) {
                 t->act[0] = 2;
                 t->act[1] = 3;
             } else if (t->unkBD4 < 120.0f && (p->unk54F == 0x31 || flAbs(dy) < 110.0f)) {
@@ -454,9 +624,7 @@ void func_0057D340(Thing *t) {
     t->unkC36 = 1;
 }
 
-
 /* func_00678180's start of action act, step step, with func_0057D780 and unkC36 set. */
-void func_0057D650(Thing *t, s32 act, s32 step);
 void func_0057D650(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -468,12 +636,8 @@ void func_0057D650(Thing *t, s32 act, s32 step) {
     t->unkC36 = 1;
 }
 
-void func_005F0900(Thing *t);
-void func_00629340(Thing *t);
-
 /* Think: func_005F2650 may take over; up close func_005EFCC0; else after func_005F00B0 picks the
    sub-step (10/12) or a turn (step 4) and func_005F0900, unkC36 7. */
-void func_005F0440(Thing *t);
 void func_005F0440(Thing *t) {
     if (func_005F2650(t)) {
         return;
@@ -501,9 +665,7 @@ void func_005F0440(Thing *t) {
     t->unkC36 = 7;
 }
 
-
 /* func_00678180's start of action act, step step, with func_005F0900 and unkC36 7. */
-void func_005F06E0(Thing *t, s32 act, s32 step);
 void func_005F06E0(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -516,7 +678,6 @@ void func_005F06E0(Thing *t, s32 act, s32 step) {
 }
 
 /* The same with func_00629340. */
-void func_006290E0(Thing *t, s32 act, s32 step);
 void func_006290E0(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -528,40 +689,32 @@ void func_006290E0(Thing *t, s32 act, s32 step) {
     t->unkC36 = 7;
 }
 
-s32 func_0060EF30(Thing *t);
-extern void (*D_006E57A0[])(Thing *t);
-
-extern void (*D_006E5770[])(Thing *t);
-
 /* Unless func_0060EF30 hands t to its kind's handler (D_006E5770), action 1 step 0 (0x18 for kind
    6, 0x19 for 9) and func_006782F0. */
-void func_00677190(Thing *t);
 void func_00677190(Thing *t) {
     if (func_0060EF30(t) == 0) {
-    t->unkBE8[0] = t->act[0];
-    t->unkBE8[1] = t->act[1];
-    t->act[2] = 0;
-    t->act[3] = 0;
-    if (t->unk4 == 6) {
-        t->act[0] = 1;
-        t->act[1] = 0x18;
-    } else if (t->unk4 == 9) {
-        t->act[0] = 1;
-        t->act[1] = 0x19;
-    } else {
-        t->act[0] = 1;
-        t->act[1] = 0;
-    }
-    func_006782F0(t);
+        t->unkBE8[0] = t->act[0];
+        t->unkBE8[1] = t->act[1];
+        t->act[2] = 0;
+        t->act[3] = 0;
+        if (t->unk4 == 6) {
+            t->act[0] = 1;
+            t->act[1] = 0x18;
+        } else if (t->unk4 == 9) {
+            t->act[0] = 1;
+            t->act[1] = 0x19;
+        } else {
+            t->act[0] = 1;
+            t->act[1] = 0;
+        }
+        func_006782F0(t);
     } else {
         D_006E5770[t->unk4](t);
     }
 }
 
-
 /* A thing that isn't ours to run waits (action 2 step 7 for kind 6, 1 step 0x19 for kind 9, else
    1 step 0); ours runs its kind's handler from D_006E57A0. */
-void func_00677260(Thing *t);
 void func_00677260(Thing *t) {
     if (!func_0060EF30(t)) {
         t->unkBE8[0] = t->act[0];
@@ -584,11 +737,7 @@ void func_00677260(Thing *t) {
     }
 }
 
-void func_005E4000(Thing *t);
-s32 is_idle(void);
-
 /* t starts action 1, step 1 or (one time in four) 0, kept in unkBA0; func_005E4000, unkC36 1. */
-void func_005E3900(Thing *t);
 void func_005E3900(Thing *t) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -606,7 +755,6 @@ void func_005E3900(Thing *t) {
 }
 
 /* Action 1 step 0x1F when idle, else step 6. */
-void func_0067AB10(Thing *t);
 void func_0067AB10(Thing *t) {
     if (is_idle() == 1) {
         func_00678180(t, 1, 0x1F);
@@ -616,7 +764,6 @@ void func_0067AB10(Thing *t) {
 }
 
 /* Turns t by turn when it is within step either way (1), else by step towards it (0). */
-u8 func_00679E60(Thing *t, s16 turn, s16 step);
 u8 func_00679E60(Thing *t, s16 turn, s16 step) {
     u8 r;
 
@@ -634,17 +781,8 @@ u8 func_00679E60(Thing *t, s16 turn, s16 step) {
     return r;
 }
 
-void func_00665240(Thing *t);
-s32 func_00665360(Thing *t);
-extern u8 D_0071A069[][0x60];   /* per enemy set (D_0071A030 + 0x39): its tries */
-void func_005A32B0(Thing *t);
-extern void *D_0023A840[];
-extern Vec4f **D_006F4CA8[];
-s32 func_005E43C0(Thing *t);
-
 /* Tries func_00665240 until func_00665360 says it worked, counting the tries (unkD7B, kept in
    its enemy set too); unkC36 0x34. */
-void func_006651B0(Thing *t);
 void func_006651B0(Thing *t) {
     s8 done = 0;
 
@@ -660,7 +798,6 @@ void func_006651B0(Thing *t) {
 
 /* Sets t up: func_005A32B0, its pointers and the start point (D_006F4CA8) copied to unkC70,
    unk1AC and unk1BC. */
-void func_005A3200(Thing *t);
 void func_005A3200(Thing *t) {
     t->unkCE6 = 0;
     func_005A32B0(t);
@@ -673,7 +810,6 @@ void func_005A3200(Thing *t) {
 
 /* With a target: up close (unkBF8 under 250) func_005E3900; else, unless func_005E43C0, action
    1 step 3, func_005E4000 and unkC36 1. */
-void func_005E39E0(Thing *t);
 void func_005E39E0(Thing *t) {
     if (t->target == NULL) {
         return;
@@ -695,7 +831,6 @@ void func_005E39E0(Thing *t) {
 }
 
 /* Starts motion (mode 1: func_00578250's way); the same motion just runs on. */
-void func_00678E60(Thing *t, s32 motion, s8 mode);
 void func_00678E60(Thing *t, s32 motion, s8 mode) {
     f32 start;
     f32 blend = 10.0f * (f32)(u32)D_0023BF7C;
@@ -724,8 +859,7 @@ void func_00678E60(Thing *t, s32 motion, s8 mode) {
                 blend = 10.0f;
             }
         } else if (t->act[0] == 5) {
-            if (t->unkBE8[0] == 4 && (t->unkBE8[1] == 10 || t->unkBE8[1] == 11) &&
-                (cur == 0x32 || cur == 0x33)) {
+            if (t->unkBE8[0] == 4 && (t->unkBE8[1] == 10 || t->unkBE8[1] == 11) && (cur == 0x32 || cur == 0x33)) {
                 blend = 0.0f;
             } else if ((cur == 0x57 && motion == 0x58) || (cur == 0x58 && motion == 0x68)) {
                 blend = 10.0f;
@@ -761,7 +895,6 @@ void func_00678E60(Thing *t, s32 motion, s8 mode) {
 
 /* Starts motion from frame start: blend -6 for 0x15-0x17, 10 for a walking enemy's ordinary
    changes; the same motion just runs on. */
-void func_005F2810(Thing *t, s32 motion, f32 start);
 void func_005F2810(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->unk520;
@@ -769,8 +902,8 @@ void func_005F2810(Thing *t, s32 motion, f32 start) {
     if (cur != motion) {
         if (motion == 0x15 || motion == 0x16 || motion == 0x17) {
             blend = -6.0f;
-        } else if (t->act[0] == 1 && cur != 8 && cur != 9 && cur != 0xE && cur != 0xF &&
-                   cur != 0x10 && cur != 0x11 && cur != 0x26 && cur != 0x13) {
+        } else if (t->act[0] == 1 && cur != 8 && cur != 9 && cur != 0xE && cur != 0xF && cur != 0x10 && cur != 0x11 &&
+                   cur != 0x26 && cur != 0x13) {
             blend = 10.0f;
         }
         func_00578150(t, motion, start, blend);
@@ -781,7 +914,6 @@ void func_005F2810(Thing *t, s32 motion, f32 start) {
 
 /* Action steps 10-13 of t (act[2]): 10 starts motion 0x15, 11 waits for it to end; 12 starts
    0x16 (unkBA3 0, 1) or 0x17 (2), 13 runs it and ends on frame 22. Step 0 is next. */
-void func_005F2F30(Thing *t);
 void func_005F2F30(Thing *t) {
     switch (t->act[2]) {
     case 10:
@@ -818,7 +950,6 @@ void func_005F2F30(Thing *t) {
 
 /* Starts motion: blend 10 (0 when idle, 5 for action 1) per game frame; the same motion just
    runs on. */
-void func_005E3ED0(Thing *t, s32 motion);
 void func_005E3ED0(Thing *t, s32 motion) {
     f32 blend = 10.0f * (f32)(u32)D_0023BF7C;
     s16 cur = t->unk520;
@@ -835,14 +966,13 @@ void func_005E3ED0(Thing *t, s32 motion) {
     }
 }
 
-void flQuatCnv(f32 *q, f32 *m);
-
 /* t's matrix from its angles (and quaternion 0xD18 when unkBA3), moving it by 0xD8 turned plus
    0xE4; both are used up. */
 #pragma push
+
 /* match: common-subexpression removal off, so field addresses are not kept in saved registers. */
 #pragma opt_common_subs off
-void func_00629B30(Thing *t);
+
 void func_00629B30(Thing *t) {
     f32 *m = t->mtx;
     f32 v[4];
@@ -868,12 +998,11 @@ void func_00629B30(Thing *t) {
     m[13] = t->pos[1];
     m[14] = t->pos[2];
 }
-#pragma pop
 
+#pragma pop
 
 /* Starts motion with the blend and start frame that suit the change; the same motion just runs
    on. */
-void func_0062BAA0(Thing *t, s32 motion);
 #ifdef NON_MATCHING   /* 8 off: the unkBE8[0] == 0 test is bnez/nop/b (the open branch-over class) */
 void func_0062BAA0(Thing *t, s32 motion) {
     f32 start = 0.0f;
@@ -887,8 +1016,8 @@ void func_0062BAA0(Thing *t, s32 motion) {
                     blend = 20.0f;
                 } else if (cur == 10 || cur == 11 || cur == 12 || cur == 13 || cur == 14 || cur == 0xF) {
                     blend = 0.0f;
-                } else if (cur != 0x29 && motion != 0x29 && cur != 0x2A && motion != 0x2A &&
-                           motion != 0x2C && motion != 0x2D && motion != 0x2E) {
+                } else if (cur != 0x29 && motion != 0x29 && cur != 0x2A && motion != 0x2A && motion != 0x2C &&
+                           motion != 0x2D && motion != 0x2E) {
                     blend = 10.0f;
                 }
             } else if (t->act[0] == 2) {
@@ -909,10 +1038,8 @@ void func_0062BAA0(Thing *t, s32 motion) {
     }
 }
 #endif
-void func_0062BAA0(Thing *t, s32 motion);
 
 /* Action steps 10-11: start motion 6, then wait for it to end (step 0 next). */
-void func_0062BDC0(Thing *t);
 void func_0062BDC0(Thing *t) {
     switch (t->act[2]) {
     case 10:
@@ -927,11 +1054,8 @@ void func_0062BDC0(Thing *t) {
     }
 }
 
-
-
 /* Starts motion from frame start, blending over 10 frames except from the idle action and a few
    walking motions; the same motion just runs on. */
-void func_00698060(Thing *t, s32 motion, f32 start);
 void func_00698060(Thing *t, s32 motion, f32 start) {
     f32 blend = 10.0f;
     s16 cur = t->unk520;
@@ -954,11 +1078,8 @@ void func_00698060(Thing *t, s32 motion, f32 start) {
     }
 }
 
-void func_0055C520(Thing *t);
-
 /* Starts motion from frame start with the blend that suits the change (some negative); the same
    motion just runs on. */
-void func_0057DE60(Thing *t, s32 motion, f32 start);
 void func_0057DE60(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->unk520;
@@ -1004,7 +1125,6 @@ void func_0057DE60(Thing *t, s32 motion, f32 start) {
 
 /* Starts motion from frame start, blending over 40 frames except into a few; lying down (2, 3)
    into 0 or 0xE first calls func_0055C520. The same motion just runs on. */
-void func_0059F6D0(Thing *t, s32 motion, f32 start);
 void func_0059F6D0(Thing *t, s32 motion, f32 start) {
     f32 blend = 40.0f;
     s16 cur = t->unk520;
@@ -1028,7 +1148,6 @@ void func_0059F6D0(Thing *t, s32 motion, f32 start) {
 
 /* Starts motion from frame start, blending over 10 frames for action 1 (except from 0xE, 0xF and
    0x1F) and for 0x1F into 0x24 in action 3; the same motion just runs on. */
-void func_005D8D50(Thing *t, s32 motion, f32 start);
 void func_005D8D50(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->unk520;
@@ -1049,7 +1168,6 @@ void func_005D8D50(Thing *t, s32 motion, f32 start) {
 
 /* Starts motion from frame start: blend -5 (action 1 step 11) or 5 (action 1) per game frame,
    none otherwise. */
-void func_005B4600(Thing *t, s32 motion, f32 start);
 #ifdef NON_MATCHING   /* 24 off: act[0] == 0 is bnez/b (the open branch-over class), the blend constants load late */
 void func_005B4600(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
@@ -1071,7 +1189,6 @@ void func_005B4600(Thing *t, s32 motion, f32 start) {
 
 /* Starts motion from frame start; leaving 0x11, 0x18, 0x1B or 0xC turns t round, and action 1
    blends 5 per game frame except from a few. The same motion just runs on. */
-void func_006A11E0(Thing *t, s32 motion, f32 start);
 #ifdef NON_MATCHING   /* 2 off: the original multiplies in $f1, then into $f13 */
 void func_006A11E0(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
@@ -1087,8 +1204,7 @@ void func_006A11E0(Thing *t, s32 motion, f32 start) {
         } else if (cur == 0xC) {
             t->rot[1] += 0x8000;
         }
-        if (t->act[0] == 1 && cur != 2 && cur != 3 && cur != 0x11 && cur != 0x16 && cur != 5 &&
-            cur != 0xC) {
+        if (t->act[0] == 1 && cur != 2 && cur != 3 && cur != 0x11 && cur != 0x16 && cur != 5 && cur != 0xC) {
             blend = 5.0f;
             blend *= (f32)(u32)D_0023BF7C;
         }
@@ -1099,13 +1215,8 @@ void func_006A11E0(Thing *t, s32 motion, f32 start) {
 }
 #endif
 
-void func_005E4000(Thing *t);
-void func_006979D0(Thing *t);
-void func_0059F200(Thing *t);
-
 /* func_00678180's start of action act, step step, with func_005E4000; unkC36 0x20 for action
    10, else 1. */
-void func_005E41A0(Thing *t, s32 act, s32 step);
 void func_005E41A0(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1122,7 +1233,6 @@ void func_005E41A0(Thing *t, s32 act, s32 step) {
 }
 
 /* The same with func_006979D0. */
-void func_00697930(Thing *t, s32 act, s32 step);
 void func_00697930(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1140,7 +1250,6 @@ void func_00697930(Thing *t, s32 act, s32 step) {
 
 /* Idle think: func_0059FAB0 may start action 1 step 0xB; else a random step (unkBA0) or, out of
    steps 0-3, a wait (unkD2C, 3600 frames) with sub-step 5/10 by motion. */
-void func_0059EC50(Thing *t);
 void func_0059EC50(Thing *t) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1186,12 +1295,6 @@ void func_0059EC50(Thing *t) {
     t->unkC36 = 1;
 }
 
-
-typedef struct {
-    f32 v[3];
-} ThingV3;
-extern ThingV3 D_006D7008;
-void func_0059EE40(Thing *t);
 void func_0059EE40(Thing *t) {
     f32 hit[3];
     f32 normal[3];
@@ -1212,8 +1315,8 @@ void func_0059EE40(Thing *t) {
     if (t->act[0] == 1 && t->act[1] == 8) {
         return;
     }
-    if ((p->unkBA0 & 0x20000000) && t->unkBD4 <= 350.0f
-        && func_005E6200(t, off.v, (s16)func_00579590(t, p->kind), hit, normal) == 2) {
+    if ((p->unkBA0 & 0x20000000) && t->unkBD4 <= 350.0f &&
+        func_005E6200(t, off.v, (s16)func_00579590(t, p->kind), hit, normal) == 2) {
         func_0059F150(t, 1, 0xE);
         return;
     }
@@ -1247,8 +1350,7 @@ void func_0059EE40(Thing *t) {
         if (t->act[0] == 1 && (t->act[1] == 0 || t->act[1] == 4)) {
             t->act[2] = 10;
         }
-    } else if (t->act[0] == 1 && (t->act[1] == 4 || t->act[1] == 5)
-               && (t->unkBD8 < -0x4000 || t->unkBD8 > 0x4000)) {
+    } else if (t->act[0] == 1 && (t->act[1] == 4 || t->act[1] == 5) && (t->unkBD8 < -0x4000 || t->unkBD8 > 0x4000)) {
         t->act[0] = 1;
         t->act[1] = 6;
     }
@@ -1259,9 +1361,7 @@ void func_0059EE40(Thing *t) {
     t->unkC36 = 1;
 }
 
-
 /* func_00678180's start of action act, step step, with func_0059F200 and unkC36 1. */
-void func_0059F150(Thing *t, s32 act, s32 step);
 void func_0059F150(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1275,7 +1375,6 @@ void func_0059F150(Thing *t, s32 act, s32 step) {
 
 /* Starts motion from frame start, blending over 10 frames in action 1; the same motion just
    runs on. */
-void func_005B8390(Thing *t, s32 motion, f32 start);
 void func_005B8390(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->unk520;
@@ -1290,32 +1389,26 @@ void func_005B8390(Thing *t, s32 motion, f32 start) {
     }
 }
 
-s32 flGetHierarchySI(const f32 *pos, s8 group);
-void func_00602250(u8 *route, u8 node);
-
 /* Sound 0x32 for t, or (found) its route from the node at its feet and sound 0x1E. */
-void func_0067A500(Thing *t, s32 found);
 void func_0067A500(Thing *t, s32 found) {
     t->unkC2B = 0;
     if (found == 0) {
         func_00576690(t, 0x32);
     } else {
-        func_00602250(t->unkC44, flGetHierarchySI(t->pos, -1));
+        Nav_GetNodePos(t->unkC44, flGetHierarchySI(t->pos, -1));
         func_00576690(t, 0x1E);
     }
 }
-extern u8 D_0071A074[];
 
 /* Whether t is down (unk544) and its set's entry is 1. */
-s32 func_0067A830(Thing *t);
 s32 func_0067A830(Thing *t) {
     if (FIELD(t, s16, 0x544) > 0) {
         return 0;
     }
     return D_0071A074[t->set * 0x60] == 1;
 }
+
 /* t's colour back to opaque white. */
-void func_0067A880(Thing *t);
 void func_0067A880(Thing *t) {
     t->color[2] = 0xFF;
     t->color[1] = 0xFF;
@@ -1323,16 +1416,7 @@ void func_0067A880(Thing *t) {
     t->color[3] = 0xFF;
 }
 
-
-
-
-
-void func_005D8780(Thing *t);
-
-extern u8 D_0071A074[];
-
 /* Action 4: step 5 when dead (unk544) and its set's entry is 1, else step 1. */
-void func_005D85E0(Thing *t);
 void func_005D85E0(Thing *t) {
     if (FIELD(t, s16, 0x544) <= 0 && D_0071A074[t->set * 0x60] == 1) {
         func_005D8650(t, 4, 5);
@@ -1341,9 +1425,7 @@ void func_005D85E0(Thing *t) {
     }
 }
 
-
 /* func_00678180's start of action act, step step, with func_005D8780 and unkC36 1. */
-void func_005D8650(Thing *t, s32 act, s32 step);
 void func_005D8650(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1356,7 +1438,6 @@ void func_005D8650(Thing *t, s32 act, s32 step) {
 }
 
 /* Starts motion, blending 5 per game frame in actions 1 and 4; nothing when it already runs. */
-void func_005CC610(Thing *t, s32 motion);
 #ifdef NON_MATCHING   /* 2 off: the original multiplies in $f1, then into $f13 (as func_006A11E0) */
 void func_005CC610(Thing *t, s32 motion) {
     f32 blend = 0.0f;
@@ -1374,7 +1455,6 @@ void func_005CC610(Thing *t, s32 motion) {
 
 /* Starts motion, blending over 10 frames in action 1 (except from 7, 0xC and 0xF) and from 8 in
    action 2; the same motion just runs on. */
-void func_005DDA70(Thing *t, s32 motion);
 void func_005DDA70(Thing *t, s32 motion) {
     f32 blend = 0.0f;
     s16 cur = t->unk520;
@@ -1395,11 +1475,8 @@ void func_005DDA70(Thing *t, s32 motion) {
     }
 }
 
-extern void (*D_006E5740[])(Thing *t);
-
 /* func_00677260 for another state: the old action is kept first; a thing that isn't ours waits
    (action 1 step 0x18 for kind 6, 0x19 for kind 9, else 0), ours runs D_006E5740. */
-void func_00676B70(Thing *t);
 void func_00676B70(Thing *t) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1422,20 +1499,9 @@ void func_00676B70(Thing *t) {
     }
 }
 
-/* A target as func_00679F30 sees it. */
-typedef struct {
-    u8 unk0[8];
-    u8 act;             /* 0x008 */
-    u8 unk9[0x38 - 0x9];
-    f32 pos[3];         /* 0x038 */
-    u8 unk44[0xBA0 - 0x44];
-    s32 status;         /* 0xBA0 */
-} Target;
-
 /* Whether t can go for its target: known for long enough (unkBF8 >= 4000), t not idle or in
    action 2, the target not more than 100 above it, not in a state that rules it out (status
    0x22000178) and not in action 5. */
-s32 func_00679F30(Thing *t);
 s32 func_00679F30(Thing *t) {
     Target *p = t->target;
 
@@ -1460,13 +1526,9 @@ s32 func_00679F30(Thing *t) {
     return 1;
 }
 
-void func_00628880(Thing *t);
-s32 func_00628DC0(Thing *t);
-
 /* With a target: up close (unkBF8 under 250) func_00628880; otherwise, when func_00628DC0 allows,
    the next step (1-5 from 2-0, a turn 1-8 when the target is well off to the side, 10 just after
    1-5), then func_00629340 and unkC36 7. */
-void func_006289C0(Thing *t);
 void func_006289C0(Thing *t) {
     if (t->target == NULL) {
         return;
@@ -1500,15 +1562,8 @@ void func_006289C0(Thing *t) {
     t->unkC36 = 7;
 }
 
-extern void *D_00707D70[];
-extern void *D_0023B318[];
-extern Vec4f **D_006F4D2C[];
-void func_006C44D0(Thing *t);
-void func_006C45B0(Thing *t);
-
 /* Sets t up (func_006C44D0, then its pointers and the start point D_006F4D2C copied to unkC70,
    unk1AC and unk1BC) and func_006C45B0. */
-void func_006C4410(Thing *t);
 void func_006C4410(Thing *t) {
     t->unkD65 = 0;
     t->unkD68 = 0;
@@ -1522,13 +1577,8 @@ void func_006C4410(Thing *t) {
     func_006C45B0(t);
 }
 
-void func_005DD730(Thing *t);
-s16 func_00346C50(const f32 *from, const f32 *to);
-u8 func_00679E60(Thing *t, s16 turn, s16 step);
-
 /* Think with a target: up close func_005DD260; attack (action 2) when func_005765B0 allows, walk
    (step 5/6) when far, else turn (7) or stand (4). */
-void func_005DD320(Thing *t);
 void func_005DD320(Thing *t) {
     s8 next = 0;
     void *p = t->target;
@@ -1581,9 +1631,7 @@ void func_005DD320(Thing *t) {
     t->unkC36 = 1;
 }
 
-
 /* func_00678180's start of action act, step step, with func_005DD730 and unkC36 1. */
-void func_005DD5C0(Thing *t, s32 act, s32 step);
 void func_005DD5C0(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1596,7 +1644,6 @@ void func_005DD5C0(Thing *t, s32 act, s32 step) {
 }
 
 /* Starts motion with no blend; the same motion just runs on. */
-void func_005E3FB0(Thing *t, s32 motion);
 void func_005E3FB0(Thing *t, s32 motion) {
     if (t->unk520 != motion) {
         func_00578150(t, motion, 0.0f, 0.0f);
@@ -1606,17 +1653,12 @@ void func_005E3FB0(Thing *t, s32 motion) {
 }
 
 /* func_00679E60 with the turn from t's heading to the direction of pos. */
-void func_00679ED0(Thing *t, f32 *pos, s16 a);
 void func_00679ED0(Thing *t, f32 *pos, s16 a) {
     func_00679E60(t, func_00346C50(t->pos, pos) - t->rot[1], a);
 }
 
-void func_005B7E40(Thing *t);
-void func_005CC1C0(Thing *t);
-
 /* Think with a target: up close func_005B7AF0; attack (action 2) when func_005765B0 allows and
    the heights are within 200, else walk (steps 3-5, turning 6). */
-void func_005B7B70(Thing *t);
 void func_005B7B70(Thing *t) {
     s8 next = 0;
     Thing *p = t->target;
@@ -1671,9 +1713,7 @@ void func_005B7B70(Thing *t) {
     t->unkC36 = 1;
 }
 
-
 /* func_00678180's start of action act, step step, with func_005B7E40 and unkC36 1. */
-void func_005B7D60(Thing *t, s32 act, s32 step);
 void func_005B7D60(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1686,7 +1726,6 @@ void func_005B7D60(Thing *t, s32 act, s32 step) {
 }
 
 /* The same with func_005CC1C0. */
-void func_005CC140(Thing *t, s32 act, s32 step);
 void func_005CC140(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1699,7 +1738,6 @@ void func_005CC140(Thing *t, s32 act, s32 step) {
 }
 
 /* Starts action act, step step (the old pair kept in unkBE8) with func_005807F0 and unkC36 1. */
-void func_005807A0(Thing *t, s32 act, s32 step);
 void func_005807A0(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1711,10 +1749,8 @@ void func_005807A0(Thing *t, s32 act, s32 step) {
     t->unkC36 = 1;
 }
 
-
 /* Starts motion from frame start: blend -16 into 6, 10 in action 1; the same motion just runs
    on. */
-void func_00580B00(Thing *t, s32 motion, f32 start);
 void func_00580B00(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->unk520;
@@ -1731,12 +1767,8 @@ void func_00580B00(Thing *t, s32 motion, f32 start) {
     }
 }
 
-
-s8 func_00603640(Thing *t, Victim *p, u32 range, s32 a, f32 far);
-
 /* Whether t can hit p: not in action 2, p not out (0x2000000) or down (0x178: t forgets p,
-   unkBF8) nor in motions 0x90, 0xA0, 0xB0, 0xD or 0x2B; then func_00603640. */
-s32 func_005765B0(Thing *t, Victim *p, u32 range, s32 a, f32 far);
+   unkBF8) nor in motions 0x90, 0xA0, 0xB0, 0xD or 0x2B; then Thing_Notices. */
 s32 func_005765B0(Thing *t, Victim *p, u32 range, s32 a, f32 far) {
     if (t == NULL || p == NULL) {
         return 0;
@@ -1759,18 +1791,11 @@ s32 func_005765B0(Thing *t, Victim *p, u32 range, s32 a, f32 far) {
     case 0x2B:
         return 0;
     }
-    return func_00603640(t, p, range, a, far) != 0;
+    return Thing_Notices(t, p, range, a, far) != 0;
 }
-
-void func_005B3E00(Thing *t);
-void func_005B41C0(Thing *t);
-
-extern s8 D_006D8030[][3];
-void func_005B41C0(Thing *t);
 
 /* Next step (unkBA0) from steps 0-6: the one after the current in its row (D_006D8030 by unkB9F),
    one or two on at random; from 7 up, 9. Then action 1, func_005B41C0. */
-void func_005B3E00(Thing *t);
 void func_005B3E00(Thing *t) {
     s8 i;
 
@@ -1804,10 +1829,8 @@ void func_005B3E00(Thing *t) {
     t->unkC36 = 1;
 }
 
-
 /* With a target: up close (unkBF8 under 250, unk12 0) func_005B3E00; else action 1 step 7 (kept
    in unkBA0), func_005B41C0 and unkC36 1. */
-void func_005B3F70(Thing *t);
 void func_005B3F70(Thing *t) {
     if (t->target == NULL) {
         return;
@@ -1827,13 +1850,9 @@ void func_005B3F70(Thing *t) {
     t->unkC36 = 1;
 }
 
-void func_006352B0(void *p);
-void func_0060EA80(Thing *t);
-
 /* t takes its damage (the s16 at 0x138) unless it can't die (hp 0x7FFF); killed, ours dies
    (func_006352B0 for the killer p: 1) and another's stays at 1 hp. Then, ours and alive,
    func_0060EA80: 2 once unkC2E reaches lim. */
-s32 func_0060F0C0(Thing *t, void *p, s16 lim);
 s32 func_0060F0C0(Thing *t, void *p, s16 lim) {
     s32 r = 0;
     s32 dead = 0;
@@ -1865,7 +1884,6 @@ s32 func_0060F0C0(Thing *t, void *p, s16 lim) {
 }
 
 /* Sets t's unkC36 for event n (0 ours only, by unkBA4; kind 6 has its own), unless unkB9C. */
-void func_0067A370(Thing *t, s32 n);
 #ifdef NON_MATCHING   /* 39 off: the original's if/else values fill the branch delay slots twice */
 void func_0067A370(Thing *t, s32 n) {
     u8 m;
@@ -1935,13 +1953,8 @@ void func_0067A370(Thing *t, s32 n) {
 }
 #endif
 
-extern s8 D_0023BF84[4];        /* per player, times t got close */
-s32 func_00688C10(Thing *t);
-void func_00604870(Thing *t, f32 c, s32 a, f32 d, s32 b);
-
 /* func_00604870, which for a thing of kind 1 (unless func_00688C10) counts the times it got
    close to player unkC26 (unkBF8 >= 4000), up to 3; after that it forgets the player. */
-void func_00604750(Thing *t, f32 c, s32 a, f32 d, s32 b);
 void func_00604750(Thing *t, f32 c, s32 a, f32 d, s32 b) {
     if (func_00688C10(t) != 0) {
         switch (t->kind) {
@@ -1964,12 +1977,7 @@ void func_00604750(Thing *t, f32 c, s32 a, f32 d, s32 b) {
     }
 }
 
-void func_005B41C0(Thing *t);
-void func_0069F5C0(Thing *t);
-extern s16 D_006F78D0[8];       /* frame counts to pick from */
-
 /* func_00678180's start of action act, step step, with func_005B41C0 and unkC36 1. */
-void func_005B4140(Thing *t, s32 act, s32 step);
 void func_005B4140(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1982,7 +1990,6 @@ void func_005B4140(Thing *t, s32 act, s32 step) {
 }
 
 /* The same with func_0069F5C0 and unkC36 7. */
-void func_0069F510(Thing *t, s32 act, s32 step);
 void func_0069F510(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -1994,15 +2001,8 @@ void func_0069F510(Thing *t, s32 act, s32 step) {
     t->unkC36 = 7;
 }
 
-extern s16 D_006F7840[][8];
-
-extern u8 D_006F7740[4][8][8];
-extern u8 D_0048C01A[];
-extern u8 D_006F79E0[];
-
 /* A random wait of kind (D_006F7740 by difficulty) in seconds, scaled by t's D_006F79E0 %, in game
    frames (at least 1). */
-s16 func_00603260(Thing *t, u8 kind);
 #ifdef NON_MATCHING   /* 7 off: float registers of the two factors (f1/f2 swapped) */
 s16 func_00603260(Thing *t, u8 kind) {
     u16 r = func_001ADEF0(1) & 7;
@@ -2016,9 +2016,7 @@ s16 func_00603260(Thing *t, u8 kind) {
 }
 #endif
 
-
 /* One of kind's eight frame counts (D_006F7840) at random, in game frames (at least 1). */
-s16 func_006033A0(u8 kind);
 s16 func_006033A0(u8 kind) {
     u16 r = func_001ADEF0(1);
     s16 n = D_006F7840[kind][r & 7];
@@ -2032,7 +2030,6 @@ s16 func_006033A0(u8 kind) {
 }
 
 /* One of D_006F78D0's frame counts at random, in game frames (at least 1). */
-s16 func_00603480(void);
 s16 func_00603480(void) {
     s16 n = D_006F78D0[func_001ADEF0(1) & 7];
 
@@ -2044,13 +2041,11 @@ s16 func_00603480(void) {
 }
 
 /* The enemy's size (its variant's scale). */
-f32 func_00578820(Thing *t);
 f32 func_00578820(Thing *t) {
     return D_00357500[t->kind].defs[t->def].scale;
 }
 
 /* Starts action act, step step with func_006BBBD0 and unkC36 1. */
-void func_006BBB60(Thing *t, s32 act, s32 step);
 void func_006BBB60(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -2062,15 +2057,15 @@ void func_006BBB60(Thing *t, s32 act, s32 step) {
     t->unkC36 = 1;
 }
 
-
 /* Starts motion, blending 10 per game frame except from the idle action; the same motion just
    runs on. */
-void func_006BBF30(Thing *t, s32 motion);
-#ifdef NON_MATCHING   /* 9 off: the original loads 10.0f before converting the frame count (as func_005CC610) */
+#ifdef NON_MATCHING /* 2 off: the original keeps 10.0f in $f1 and multiplies into $f13 (as func_005CC610) */
 void func_006BBF30(Thing *t, s32 motion) {
-    f32 blend = 10.0f * (f32)(u32)D_0023BF7C;
-    s16 cur = t->unk520;
+    f32 blend = 10.0f;
+    s16 cur;
 
+    blend *= (f32)(u32)D_0023BF7C;
+    cur = t->unk520;
     if (cur != motion) {
         if (t->act[0] == 0) {
             blend = 0.0f;
@@ -2082,13 +2077,8 @@ void func_006BBF30(Thing *t, s32 motion) {
 }
 #endif
 
-extern void *D_00707D74[];
-extern void *D_0023B31C[];
-void func_006D3A80(Thing *t);
-
 /* func_006C4410 for another kind (start point D_006F4D2C's second); a kind that has lost 1000 hp
    since unkD4E staggers (action 2-4) instead of func_006D3A80. */
-void func_006D3980(Thing *t);
 void func_006D3980(Thing *t) {
     t->unkD65 = 0;
     t->unkD48 = 0;
@@ -2109,15 +2099,8 @@ void func_006D3980(Thing *t) {
     }
 }
 
-extern u8 D_00386310[0x100];   /* per enemy set: a timer (0xFF: off) */
-extern u8 D_006F7617[][64];     /* per difficulty: the timer an enemy set starts with */
-extern u8 D_0048C01A[];         /* the difficulty */
-void func_0060DC80(Thing *t, u8 a);
-s32 func_001AF440(u16 slot);
-
 /* t leaves: online, when another player runs it, its enemy set's timer restarts (by difficulty,
    plus 2 up to 0xFF); otherwise func_0060DC80. Then it keeps its step and sounds 9. */
-void func_00577BC0(Thing *t);
 void func_00577BC0(Thing *t) {
     u8 me;
 
@@ -2137,8 +2120,8 @@ void func_00577BC0(Thing *t) {
     t->unkB9E = t->act[1];
     func_00576690(t, 9);
 }
+
 /* As func_00577BC0, keeping step in unkB9E. */
-void func_00577CA0(Thing *t, s32 step);
 void func_00577CA0(Thing *t, s32 step) {
     u8 me;
 
@@ -2159,23 +2142,8 @@ void func_00577CA0(Thing *t, s32 step) {
     func_00576690(t, 9);
 }
 
-
-
-/* A motion of an enemy type as func_006030A0 reads it (6 bytes). */
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 frame;          /* 0x4 */
-} ThingMotion6;
-
-extern u8 *D_0030663C[];
-typedef struct {
-    u8 b[20];
-} Rec20;
-
 /* The room's record (D_0030663C: 8-byte keys a, b ending 0xFF, offset at +4) entry n (20 bytes),
    or NULL. */
-u8 *func_00602EA0(u16 a, u16 b, u16 n);
 #ifdef NON_MATCHING   /* 2 off: v0/v1 around the record address */
 u8 *func_00602EA0(u16 a, u16 b, u16 n) {
     u8 *base = D_0030663C[0];
@@ -2195,9 +2163,7 @@ test:
 }
 #endif
 
-
 /* Starts motion on every layer of t that isn't held (0x1FF), blending by blend. */
-void func_006030A0(Thing *t, s16 motion, u32 blend, f32 start);
 void func_006030A0(Thing *t, s16 motion, u32 blend, f32 start) {
     s16 i;
     s16 *f;
@@ -2211,32 +2177,16 @@ void func_006030A0(Thing *t, s16 motion, u32 blend, f32 start) {
     }
 }
 
-/* A work block as func_005E3A90 sees it. */
-typedef struct {
-    u8 unk0[0x40];
-    u8 unk40;           /* 0x40 */
-    u8 unk41[0x44 - 0x41];
-    s16 unk44;          /* 0x44 */
-    s16 unk46[3];       /* 0x46 */
-    s16 unk4C[6];       /* 0x4C */
-} WorkC;
-
-extern WorkC *D_0023BEC0;
-
 /* Clears the work block's flag (0x40) and counters (0x46-0x56). */
-void func_005E3A90(void);
 void func_005E3A90(void) {
-    D_0023BEC0->unk4C[0] = D_0023BEC0->unk4C[1] = D_0023BEC0->unk4C[2] = D_0023BEC0->unk4C[3] =
-        D_0023BEC0->unk4C[4] = D_0023BEC0->unk4C[5] = D_0023BEC0->unk46[0] =
-            D_0023BEC0->unk46[1] = D_0023BEC0->unk46[2] = D_0023BEC0->unk40 = 0;
+    D_0023BEC0->unk4C[0] = D_0023BEC0->unk4C[1] = D_0023BEC0->unk4C[2] = D_0023BEC0->unk4C[3] = D_0023BEC0->unk4C[4] =
+        D_0023BEC0->unk4C[5] = D_0023BEC0->unk46[0] = D_0023BEC0->unk46[1] = D_0023BEC0->unk46[2] = D_0023BEC0->unk40 =
+            0;
 }
-
-s32 func_005F2650(Thing *t);
 
 /* Unless func_005F2650 takes over: action 1 with a step picked at random from step 0 (1 three
    times in eight, 2 once, 3 twice, else 0; kept in unkBA0), sub-step 10 after motions 4 and 5;
    func_005F0900 and unkC36 7. */
-void func_005EFCC0(Thing *t);
 void func_005EFCC0(Thing *t) {
     if (func_005F2650(t)) {
         return;
@@ -2275,17 +2225,9 @@ void func_005EFCC0(Thing *t) {
     t->unkC36 = 7;
 }
 
-void func_006050D0(Thing *t);
-extern void *D_0023ACCC[];
-extern void *D_0023ACD0[];
-extern Vec4f **D_006F4CF4[];
-void func_00659AE0(Thing *t);
-void func_00659930(Thing *t);
-
 /* Sets t up for its next state: its pointers and start point (D_006F4CF4) copied to unkC70,
    unk1AC and unk1BC, flags 0x20FFFF; func_00659AE0 when unkC30, else a fresh table
    (func_006050D0), 0xD24 6, func_00659930 and 0xD12 1. */
-void func_00658520(Thing *t);
 void func_00658520(Thing *t) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -2309,13 +2251,9 @@ void func_00658520(Thing *t) {
     FIELD(t, s16, 0xD12) = 1;
 }
 
-s32 func_0062C010(Thing *t);
-void func_00629340(Thing *t);
-
 /* Unless scenario 1's room 0x12 hands t to func_0062C010: action 1 with a random step from
    steps 0-3 (0, 1, 3, or mostly 2; kept in unkBA0), sub-step 10 after 1-5; func_00629340 and
    unkC36 7. */
-void func_00628880(Thing *t);
 void func_00628880(Thing *t) {
     if (D_00306590.unk1A == 1 && D_00306590.unk1C == 0x12 && (s8)func_0062C010(t)) {
         return;
@@ -2351,14 +2289,7 @@ void func_00628880(Thing *t) {
     t->unkC36 = 7;
 }
 
-u8 func_00602480(u8 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
-f32 func_00341860(f32 x);
-
-extern u8 D_00476DD0[][0x10E0];
-extern u8 D_003E8230[][0x1170];
-
 /* t's target: enemy who & 0x7F (bit 0x80) or player who. */
-void func_0060D780(Thing *t, u8 who);
 void func_0060D780(Thing *t, u8 who) {
     t->unkC26 = who & ~0x80;
     if (who & 0x80) {
@@ -2370,10 +2301,8 @@ void func_0060D780(Thing *t, u8 who) {
     }
 }
 
-
 /* t (re)plans its route in group (any, -1, with unkB9A): from the node at its feet (restart 0),
    or from its current node once it is within 50 of the route's point; a new route sounds 0x38. */
-void func_0060E190(Thing *t, s32 restart, s8 group);
 void func_0060E190(Thing *t, s32 restart, s8 group) {
     s32 g;
     f32 dx;
@@ -2387,7 +2316,7 @@ void func_0060E190(Thing *t, s32 restart, s8 group) {
     if (restart == 0) {
         t->unkC9B = flGetHierarchySI(t->pos, g);
         t->unkC9A = t->unkC9B;
-        t->unkC9B = func_00602480(t->unkC44, t->pos, t->unkC9A, 0, g, t->rot[1]);
+        t->unkC9B = Nav_NeighbourToward(t->unkC44, t->pos, t->unkC9A, 0, g, t->rot[1]);
         if (t->unkC9B != 0xFF) {
             func_00576690(t, 0x38);
         }
@@ -2396,7 +2325,7 @@ void func_0060E190(Thing *t, s32 restart, s8 group) {
         dz = FIELD(t, f32, 0xC4C) - t->pos[2];
         if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
             t->unkC9A = t->unkC9B;
-            t->unkC9B = func_00602480(t->unkC44, t->pos, t->unkC9A, 0, g, t->rot[1]);
+            t->unkC9B = Nav_NeighbourToward(t->unkC44, t->pos, t->unkC9A, 0, g, t->rot[1]);
             if (t->unkC9B != 0xFF && t->unkB9C != 1) {
                 func_00576690(t, 0x38);
             }
@@ -2404,17 +2333,10 @@ void func_0060E190(Thing *t, s32 restart, s8 group) {
     }
 }
 
-s32 func_00602A20(f32 *out, f32 *a, f32 *b);
-void func_006037B0(Thing *t, f32 *v, f32 *out);
-void func_005ABBE0(f32 r, f32 *pos, Thing *t, s32 kind);
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
-s32 func_005E6370(s32 hit);
-
 /* t heads for its target: restart 0 routes there at once; otherwise every 4th call it looks
    (from 20 up) at the target and 55 ahead of itself. In sight, the target's place becomes its
    route point; out of sight (or blocked ahead), it routes there. Within 50 of the point it
    routes on. A new route sounds 0x38. */
-void func_0060E2D0(Thing *t, s32 restart);
 void func_0060E2D0(Thing *t, s32 restart) {
     s32 hit;
     f32 from[3];
@@ -2430,7 +2352,7 @@ void func_0060E2D0(Thing *t, s32 restart) {
     if (restart == 0) {
         t->unkC9D = 4;
         t->unkC39 = 0;
-        t->unkC9B = func_00602A20((f32 *)t->unkC44, p->pos, t->pos);
+        t->unkC9B = Nav_NextPoint((f32 *)t->unkC44, p->pos, t->pos);
         if (t->unkC9B == 0xFF) {
             return;
         }
@@ -2449,7 +2371,7 @@ void func_0060E2D0(Thing *t, s32 restart) {
         v[0] = 0.0f;
         v[1] = 0.0f;
         v[2] = 55.0f;
-        func_006037B0(t, v, off);
+        Thing_RotateVector(t, v, off);
         v[0] = t->pos[0] + off[0];
         v[1] = t->pos[1] + off[1];
         v[2] = t->pos[2] + off[2];
@@ -2465,7 +2387,7 @@ void func_0060E2D0(Thing *t, s32 restart) {
         if (blocked || t->unkC9C) {
             if (t->unkC39) {
                 t->unkC39 = 0;
-                t->unkC9B = func_00602A20((f32 *)t->unkC44, p->pos, t->pos);
+                t->unkC9B = Nav_NextPoint((f32 *)t->unkC44, p->pos, t->pos);
                 if (t->unkC9B == 0xFF) {
                     return;
                 }
@@ -2482,7 +2404,7 @@ void func_0060E2D0(Thing *t, s32 restart) {
         dx = FIELD(t, f32, 0xC44) - t->pos[0];
         dz = FIELD(t, f32, 0xC4C) - t->pos[2];
         if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
-            t->unkC9B = func_00602A20((f32 *)t->unkC44, p->pos, t->pos);
+            t->unkC9B = Nav_NextPoint((f32 *)t->unkC44, p->pos, t->pos);
             if (t->unkC9B != 0xFF && t->unkB9C != 1) {
                 func_00576690(t, 0x38);
             }
@@ -2490,11 +2412,8 @@ void func_0060E2D0(Thing *t, s32 restart) {
     }
 }
 
-void func_005E3C10(Thing *t, s16 *v);
-
 /* Aims t's work block at its target when it has one near (under 2000) and ahead (within
    0x6000), else straight; starts it (0x44 = 8) when it isn't running; func_005E3C10. */
-void func_005E3AF0(Thing *t, s32 aim);
 void func_005E3AF0(Thing *t, s32 aim) {
     s16 v[4];
     void *p = t->target;
@@ -2533,7 +2452,6 @@ void func_005E3AF0(Thing *t, s32 aim) {
 }
 
 /* func_00678E60 from frame start, with fewer special blends. */
-void func_00679280(Thing *t, s32 motion, s8 mode, f32 start);
 void func_00679280(Thing *t, s32 motion, s8 mode, f32 start) {
     f32 blend = 10.0f * (f32)D_0023BF7C;
     s16 cur = t->unk520;
@@ -2582,8 +2500,8 @@ void func_00679370(Thing *t, s32 motion, s8 mode) {
         func_0055C030(t, 1.0f);
     }
 }
+
 /* Action 3: step 6 (kind 6), 8 (9), else by its 0x140 (0: 2, 1: 3, 2: func_00679510), with unkBA3. */
-void func_00679700(Thing *t);
 void func_00679700(Thing *t) {
     t->act[0] = 3;
     t->act[2] = 0;
@@ -2615,32 +2533,6 @@ void func_00679700(Thing *t) {
         }
     }
 }
-
-
-
-void func_0061FBC0(Thing *t, f32 speed);
-void func_00653870(Thing *t, f32 speed);
-void func_0061F210(Thing *t, f32 speed);
-void func_00692000(Thing *t, f32 speed);
-void func_00601A10(Thing *t, f32 speed);
-void func_006999A0(Thing *t, f32 speed);
-void func_006A17B0(Thing *t, f32 speed);
-void func_005E4850(Thing *t, f32 speed);
-void func_0057EE30(Thing *t, f32 speed);
-void func_0064B830(Thing *t, f32 speed);
-void func_0068F0D0(Thing *t, f32 speed);
-void func_005EAC60(Thing *t, f32 speed);
-void func_005DA3C0(Thing *t, f32 speed);
-void func_005E8620(Thing *t, f32 speed);
-void func_0069BDC0(Thing *t, f32 speed);
-void func_00690D40(Thing *t, f32 speed);
-void func_0064B260(Thing *t, f32 speed);
-void func_005F3950(Thing *t, f32 speed);
-void func_0062C340(Thing *t, f32 speed);
-void func_005AFDF0(Thing *t, f32 speed);
-void func_006C5480(Thing *t, f32 speed);
-void func_005EA8B0(Thing *t, f32 speed);
-void func_006BAC70(Thing *t, f32 speed);
 
 /* A visible thing's per-kind work for its motion advancing by speed (by its enemy type). */
 void func_00578B30(Thing *t, f32 speed) {
@@ -2719,22 +2611,6 @@ void func_00578B30(Thing *t, f32 speed) {
     }
 }
 
-/* Things done on frames of a thing's motions (func_00543460: whether this step of speed passes
-   frame of layer 0). */
-s32 func_00543460(Thing *t, s32 layer, f32 frame, f32 speed);
-u16 func_001ADEF0(s32 n);
-void func_001B79B0(Thing *t, s32 sound, s32 a);
-void func_001B6FD0(f32 *pos, s32 sound);
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, s32 a, s32 b);
-void func_005A9960(Thing *t, u8 sound, s32 a);
-void func_00540260(Thing *t, u8 a);
-extern f32 D_006F4D80[];        /* (a point in the thing's space) */
-
-typedef struct {
-    f32 m[16];
-} ThingMat;
-
 /* Sound (one of range from it) from the thing. */
 void func_00578DB0(s32 frame, Thing *t, s32 sound, s32 range, f32 speed) {
     if (func_00543460(t, 0, frame, speed)) {
@@ -2748,15 +2624,16 @@ void func_00578DB0(s32 frame, Thing *t, s32 sound, s32 range, f32 speed) {
 /* File 2's func_00578E40 also says whether the sound played. */
 #ifdef VERSION_F2
 #define PLAYED_T s32
+
 #define PLAYED(v) return v
 #else
 #define PLAYED_T void
+
 #define PLAYED(v)
 #endif
 
 /* Sound plus a variation from the thing: vary 1 alternates by the frame count's low bit, more picks
    one of vary at random. */
-PLAYED_T func_00578E40(s32 frame, Thing *t, s32 sound, s32 vary, f32 speed);
 PLAYED_T func_00578E40(s32 frame, Thing *t, s32 sound, s32 vary, f32 speed) {
     if (func_00543460(t, 0, frame, speed)) {
         switch (vary) {
@@ -2775,11 +2652,8 @@ PLAYED_T func_00578E40(s32 frame, Thing *t, s32 sound, s32 vary, f32 speed) {
     PLAYED(0);
 }
 
-void func_001B7410(Thing *t, s8 kind);
-
 /* A footstep on frame: its sound effect by kind (unless def 9), then step sound 9 (kind 4), 4
    (kind 2) or 2-3 at random. */
-void func_006919A0(s32 frame, Thing *t, s32 kind, f32 speed);
 void func_006919A0(s32 frame, Thing *t, s32 kind, f32 speed) {
     s32 sound;
 
@@ -2802,13 +2676,7 @@ void func_006919A0(s32 frame, Thing *t, s32 kind, f32 speed) {
     }
 }
 
-extern s8 D_0023A828[8];        /* x offsets the hit marks take in turn */
-void func_005AEE40(u8 *at);
-void func_005B95C0(u8 *at, f32 *size, s32 a);
-void func_005B9670(Thing *t, s32 part, s32 a, f32 *size, s32 b, s32 c);
-
 /* A hit effect on frame at part of t's model (its block + 0x30), by kind. */
-void func_00578FA0(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed);
 #ifdef NON_MATCHING   /* 51 off: the original recomputes part << 2 per case; registers */
 void func_00578FA0(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed) {
     f32 size[3];
@@ -2853,11 +2721,8 @@ void func_00578FA0(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 spee
 }
 #endif
 
-s32 func_001B7730(Thing *t);
-
 /* Sound on frame: sound2 when func_001B7730 says so, else sound; with alt, every other two frames
    the next one. */
-void func_00578F00(s32 frame, Thing *t, s32 sound2, s32 sound, s32 alt, f32 speed);
 void func_00578F00(s32 frame, Thing *t, s32 sound2, s32 sound, s32 alt, f32 speed) {
     if (func_00543460(t, 0, frame, speed)) {
         sound = func_001B7730(t) == 0 ? sound : sound2;
@@ -2884,7 +2749,6 @@ void func_00579170(s32 frame, Thing *t, f32 speed) {
 }
 
 /* Mode 0: voice sound (0x115 cleared), 1; mode 2: 0x115 bit 0. */
-s32 func_00579240(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed);
 s32 func_00579240(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed) {
     if (func_00543460(t, 0, frame, speed)) {
         switch (mode) {
@@ -2922,11 +2786,6 @@ void func_005793B0(s32 frame, Thing *t, f32 *pos, s32 sound, s32 range, f32 spee
         func_001B6FD0(pos, sound);
     }
 }
-s32 func_00604000(Thing *t, s32 a);
-s32 is_idle(void);
-
-/* Where bone slot off of t's model is (its world translation). */
-#define BONE(t, off) ((f32 *)(FIELD((t)->model, u8 *, off) + 0x30))
 
 /* Kind 1's sounds (steps and the like) on frames of its motions; 0xD7D picks the other set. */
 #ifdef NON_MATCHING   /* first draft: scheduling around the calls of case 0x85 and later */
@@ -2952,7 +2811,7 @@ void func_00653870(Thing *t, f32 speed) {
     case 0x64:
     case 0x65:
     case 0x66:
-        if (func_00604000(t, 0xFA0) != 0 && !(func_001ADEF0(1) & 0xFFFF & 3)) {
+        if (Thing_PickTarget(t, 0xFA0) != 0 && !(func_001ADEF0(1) & 0xFFFF & 3)) {
             func_00578DB0(0, t, 0x48, 0x10, speed);
         }
         break;
@@ -3480,8 +3339,6 @@ void func_005B7AF0(Thing *t) {
     t->unkC36 = 1;
 }
 
-extern u8 D_006F75E0[4][8][8];  /* per difficulty and kind: timers to pick from */
-
 /* Sets t's set's timer (D_00386310) to a random one of the 8 for kind. */
 void func_0060DC80(Thing *t, u8 kind) {
     u8 r = func_001ADEF0(1) & 7;
@@ -3511,18 +3368,7 @@ void func_005B85F0(Thing *t, f32 h, f32 v) {
     t->unkE = (v + func_00341860(v * v + 2.0f * step * h)) / step;
 }
 
-#include "effect.h"
-
-extern s32 D_006D81E0[][2];     /* per kind: the effect and its update function */
-extern u8 D_006DE480[];         /* per effect: its mask */
-
-/* effects.c defines func_00620DB0 with an s16 id; this file's callers pass the table's word as it
-   is. */
-Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags, void *update);
-void func_005BA250(Obj250L *e);
-
 /* Makes effect kind of D_006D81E0 at pos, on t's matrix when t is given; owned by t. */
-Obj250L *func_005B97D0(Thing *t, s32 kind, f32 *pos);
 #ifdef NON_MATCHING   /* the two table words' addresses are computed one after the other in the original (12 off) */
 Obj250L *func_005B97D0(Thing *t, s32 kind, f32 *pos) {
     s32 id = D_006D81E0[kind][0];
@@ -3549,8 +3395,6 @@ Obj250L *func_005B97D0(Thing *t, s32 kind, f32 *pos) {
 }
 #endif
 
-f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
-
 /* Makes effect kind on the floor under pos when that floor is of kind 0x81; scale (when given)
    becomes its velocity, with flag 4. */
 void func_005B95C0(u8 *pos, f32 *scale, s32 kind) {
@@ -3559,7 +3403,7 @@ void func_005B95C0(u8 *pos, f32 *scale, s32 kind) {
     Obj250L *e;
 
     p = *(Vec3 *)pos;
-    p.y = func_005E5B40(&p.x, &floor, 0x81);
+    p.y = Coll_GetFloorHeight(&p.x, &floor, 0x81);
     if (floor == 0x81) {
         e = func_005B97D0(NULL, kind, &p.x);
         if (scale != NULL) {
@@ -3627,11 +3471,9 @@ void func_0069F9A0(Thing *t) {
     }
 }
 
-u8 func_005B84A0(Thing *t);
-
-/* Whether func_00604000 (range 250) or func_005B84A0 says yes for t; both are always asked. */
+/* Whether Thing_PickTarget (range 250) or func_005B84A0 says yes for t; both are always asked. */
 u8 func_005B8450(Thing *t) {
-    u8 a = func_00604000(t, 0xFA);
+    u8 a = Thing_PickTarget(t, 0xFA);
     u8 b = func_005B84A0(t);
 
     return a || b;
@@ -3650,8 +3492,6 @@ void func_005E4210(Thing *t, f32 *to, s16 step) {
     }
 }
 
-void func_00658760(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-
 /* Whether t's two first layers hold the same motion, or (after starting `motion` at layer 0's
    frame, blend 10) layer 1 has not passed its unk4 yet: 0 only while it has. */
 s32 func_006567C0(Thing *t, s32 motion) {
@@ -3664,9 +3504,6 @@ s32 func_006567C0(Thing *t, s32 motion) {
     }
     return 0;
 }
-
-extern f32 D_006FC1E8[];
-void func_00699580(Thing *t, s16 a);
 
 /* func_00699580 with the direction to turn to: toward the point D_006FC1E8 when unk4 is 1, else
    toward the target (unkBD8). */
@@ -3687,8 +3524,6 @@ void func_006BC010(Thing *t) {
     t->act[1] = 0;
     t->act[2] = 0;
 }
-
-void func_005805D0(Thing *t);
 
 /* A hit thing: dead (hp at or below 0, set to 0) starts action 4, step 0; alive goes on with
    func_005805D0. */
@@ -3717,11 +3552,9 @@ void func_005E3980(Thing *t) {
 
 /* Clears unkD33 and the six words from unkD36. */
 void func_005F3060(Thing *t) {
-    FIELD(t, s16, 0xD3A) = FIELD(t, s16, 0xD3C) = FIELD(t, s16, 0xD3E) = FIELD(t, s16, 0xD40) =
-        FIELD(t, s16, 0xD36) = FIELD(t, s16, 0xD38) = FIELD(t, u8, 0xD33) = 0;
+    FIELD(t, s16, 0xD3A) = FIELD(t, s16, 0xD3C) = FIELD(t, s16, 0xD3E) = FIELD(t, s16, 0xD40) = FIELD(t, s16, 0xD36) =
+        FIELD(t, s16, 0xD38) = FIELD(t, u8, 0xD33) = 0;
 }
-
-s32 func_00605BB0(Thing *t, u8 a);
 
 /* func_00677260 when func_00605BB0 says so for unkD55; else action 1 (step 0x19 with unk4 at 9,
    else 0). */
@@ -3758,12 +3591,10 @@ void func_00679CE0(Thing *t) {
     }
 }
 
-s16 func_006034E0(s16 v, s16 lim);
-
 /* Turns t by a (at most 0xCCD a call) unless a is within 0x38E either way. */
 void func_00699580(Thing *t, s16 a) {
     if (a >= 0x38F || a < -0x38E) {
-        t->rot[1] += func_006034E0(a, 0xCCD);
+        t->rot[1] += S16_ClampAbs(a, 0xCCD);
     }
 }
 
@@ -3787,8 +3618,6 @@ void func_00697EA0(Thing *t) {
         break;
     }
 }
-
-void func_006A11E0(Thing *t, s32 motion, f32 start);
 
 /* Starts motion 1 (k 1 or 4) or 0 from its start, then func_0055C4E0. */
 void func_006A13A0(Thing *t, s8 k) {
@@ -3822,8 +3651,6 @@ s32 func_006BBFC0(Thing *t) {
     return r;
 }
 
-extern s16 D_0023B3D0[4];       /* waits to pick from, in 60ths */
-
 /* Unless func_0060EF30 says so, starts action 5 with a random one of D_0023B3D0's waits. */
 s32 func_006D4380(Thing *t) {
     if ((u8)func_0060EF30(t) == 0) {
@@ -3838,16 +3665,12 @@ s32 func_006D4380(Thing *t) {
     return 0;
 }
 
-extern f32 D_0070E4C0[4];
-
 /* Keeps the height of a thing of kind 0 to 3 in D_0070E4C0. */
 void func_005B93A0(Thing *t) {
     if (t->kind < 4) {
         D_0070E4C0[t->kind] = t->pos[1];
     }
 }
-
-extern u16 D_006D7330[][0x50];
 
 /* Gives each part of t's model (0x24, or 0x49 with unk54D at 1) its word from D_006D7330. */
 void func_005A1730(Thing *t) {
@@ -3923,11 +3746,8 @@ void func_005E3620(Thing *t) {
 
 /* Clears unkD01 and the four words from unkD04. */
 void func_005D98C0(Thing *t) {
-    FIELD(t, s16, 0xD08) = FIELD(t, s16, 0xD0A) = FIELD(t, s16, 0xD04) = FIELD(t, s16, 0xD06) =
-        FIELD(t, u8, 0xD01) = 0;
+    FIELD(t, s16, 0xD08) = FIELD(t, s16, 0xD0A) = FIELD(t, s16, 0xD04) = FIELD(t, s16, 0xD06) = FIELD(t, u8, 0xD01) = 0;
 }
-
-void *mflRetrieve(s32 handle);
 
 /* Clears the word at 0xC6 of the model parts that motion n (set n / 100, number n % 100 of
    t's motion file) lists. */
@@ -3942,8 +3762,6 @@ void func_005A1680(Thing *t, s16 n) {
         FIELD(parts[i], s16, 0xC6) = 0;
     }
 }
-
-void func_005D8D50(Thing *t, s32 motion, f32 start);
 
 /* Starts the turn toward the target: motion 0xF (target on the negative side) or 0xE from frame
    12, with the angle to turn kept in unk9A. */
@@ -3969,8 +3787,6 @@ void func_005DA220(Thing *t) {
     func_0055C4E0(t);
 }
 
-void func_005DD5C0(Thing *t, s32 act, s32 step);
-
 /* From step 0 or 4: action 4 at step 2 or 6 for a dead thing, 1 or 5 for a live one. */
 void func_005DD530(Thing *t) {
     if (t->hp <= 0) {
@@ -3988,9 +3804,6 @@ void func_005DD530(Thing *t) {
     }
 }
 
-void func_005F06E0(Thing *t, s32 act, s32 step);
-void func_005F0440(Thing *t);
-
 /* A hit thing: dead, or with unkC2E at 1000, starts action 4 step 4; in motion 0x21 action 1
    step 0xD; otherwise func_005F0440. */
 void func_005F05D0(Thing *t) {
@@ -4005,8 +3818,6 @@ void func_005F05D0(Thing *t) {
         func_005F0440(t);
     }
 }
-
-s32 func_001AF440(u16 room);
 
 /* Whether t may act: unkC36 clear and, online, our player the one who runs its scenario slot. */
 s32 func_00655FD0(Thing *t) {
@@ -4064,8 +3875,6 @@ s32 func_0067A5E0(Thing *t) {
     return t->act[1] == 8;
 }
 
-void func_0055BC70(Thing *t, s32 motion, f32 start, f32 blend);
-
 /* Keeps t in motion: starts it (blend 10, the old one noted in unk520) when layer 0 holds
    another, else advances the motion a frame. */
 void func_00691FB0(Thing *t, s32 motion) {
@@ -4076,8 +3885,6 @@ void func_00691FB0(Thing *t, s32 motion) {
         func_0055C030(t, 1.0f);
     }
 }
-
-extern void (*D_0023B078[2])(Thing *t);
 
 /* For a thing with a target: the old action kept, sub-steps cleared, then its unk4's function
    of D_0023B078. */
@@ -4139,8 +3946,6 @@ void func_006BF240(Thing *t) {
     t->unk32 = 0xFF;
 }
 
-void func_006CCC80(Thing *t);
-
 /* Starts action act, step step (the old pair kept in unkBE8) with func_006CCC80 and unkC36 1. */
 void func_006CCC10(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
@@ -4153,11 +3958,9 @@ void func_006CCC10(Thing *t, s32 act, s32 step) {
     t->unkC36 = 1;
 }
 
-u8 func_00579740(Thing *t, s8 p);
-
-/* Whether player p is hidden from t (func_00579740). */
+/* Whether player p is hidden from t (Thing_IsPlayerHidden). */
 s8 func_006D4040(Thing *t, s32 p) {
-    return func_00579740(t, (s8)p);
+    return Thing_IsPlayerHidden(t, (s8)p);
 }
 
 /* Online: func_00576690 with t's unkC36. */
@@ -4166,8 +3969,6 @@ void func_0055F430(Thing *t) {
         func_00576690(t, t->unkC36);
     }
 }
-
-extern Thing *D_0023BE58;
 
 /* A number for the motion D_0023BE58's first layer holds: 3, 4, 2 (0xD2 to 0xD4), 5 (0xCA),
    else 0. */
@@ -4193,8 +3994,6 @@ s32 func_0055F500(void) {
     }
     return r;
 }
-
-void func_00578150(Thing *t, s16 motion, f32 start, f32 blend);
 
 /* Starts motion 0x11 (in action 4) or 0 at once, then func_0055C4E0. */
 void func_00580B70(Thing *t) {
@@ -4227,8 +4026,6 @@ void func_005D8E20(Thing *t) {
         func_0055C4E0(t);
     }
 }
-
-void func_005DD320(Thing *t);
 
 /* A hit thing: dead, or with unkC2E at 1000, starts action 4 (step 7 when dead, else 4);
    otherwise func_005DD320. */

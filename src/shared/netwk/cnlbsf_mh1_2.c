@@ -4,6 +4,7 @@
    Everything else of MH1's file is
    a declaration here. */
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 #pragma readonly_strings on
 
 typedef struct { s16 a, b, c; } CPLACE3;
@@ -18,7 +19,7 @@ int cnLBS_Answer_LoginWarningMessage(void);
 /* Outbreak's value: 0xA6 (source: MH2V(GV(0x14, 0x12), 0x12)) */
 // src: MH1 0x005AAAA0 (the code of MH1's __cnet_SendAns_WarningMessage)
 void __cnet_SendAns_WarningMessage(int arg0) {
-    SetSendCommand(&send_work, 0xA6);
+    SetSendCommand(&send_work, BY_GAME(0xA6, 0xAA));
     SetSendData8(&send_work, arg0);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

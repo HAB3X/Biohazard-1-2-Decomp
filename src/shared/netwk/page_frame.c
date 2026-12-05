@@ -5,6 +5,7 @@
    a declaration here. */
 #define Browser_SetUrl BsUrlSet
 #define BrowserReq_Image func_0056E2A0
+#define gBrowserState D_0023C090
 #include "mh2/common.h"
 #include "mh2/browser.h"
 #include "mh2/lobby_menu.h"

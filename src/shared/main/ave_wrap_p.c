@@ -284,3 +284,16 @@ s16 AveIf_GetOption(s32 option, s32 len, void *dst) {
     AveWrap_Unlock();
     return callResult;
 }
+
+s32 Ave_DhcpRequestNb(s32 a, s32 b) {
+    s32 r;
+    s32 *p;
+
+    AveWrap_Lock();
+    p = (s32 *)&gAveWrapBuf.data;
+    p[0] = a;
+    p[4] = b;
+    r = AveWrap_Call(0x36, 0x34, 0x20);
+    AveWrap_Unlock();
+    return r;
+}

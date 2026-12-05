@@ -5,6 +5,7 @@
  * symbol lists give the asm the same names; a #define below maps a name to the one the asm uses. */
 #include "common.h"
 #include "mh1/lbnet_proto.h"
+#include "netwk_ver.h"
 
 // src: MH1 0x005AB430
 void __cnet_SendSet_ConnectionPair(void) {
@@ -160,7 +161,7 @@ void __cnet_Return_MatchInformation(CNET_RES res);
 
 // src: MH1 0x005ACB00
 int __cnet_SendReq_MatchRejection(void) {
-    int cmd = SetSendCommand(&send_work, 0xAD) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0xAD, 0xB1)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;

@@ -1,7 +1,8 @@
-#include "common.h"
-
 /* GAME.BIN: the room's route nodes (32 at most, from the room data): each with up to four
    neighbours, and a matrix (n by n bytes) for routing between them. */
+
+#include "common.h"
+#include "gamedecl.h"
 
 typedef struct {
     u8 used;            /* 0x00 */
@@ -23,15 +24,18 @@ typedef struct {
 
 extern NavNode D_00394F20[32];
 extern u8 D_0070F140[32 * 32];
-extern s32 D_0023BED8;          /* nodes */
+
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *d, const void *s, u32 n);
-
-void func_00601F60(void);     /* (pools.c) clears the nodes */
+s8 Bone_InitTree(const f32 *pos, s8 group, s16 ang, s32 flags);
+s32 func_00346C50(const f32 *a, const f32 *b);
+s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s8 flGetHierarchySI(const f32 *pos, s8 group);
+s8 func_00602170(NavNode *n);
 
 /* Takes the nodes in f into nodes (and the n by n matrix after them into mat); returns how many
    there are. */
-s32 func_00602040(s32 *f, s32 unused, NavNode *nodes, s32 n, u8 *mat) {
+s32 Nav_ReadNodes(s32 *f, s32 unused, NavNode *nodes, s32 n, u8 *mat) {
     s32 cnt;
     s32 *off;
     u8 *base;
@@ -69,42 +73,34 @@ s32 func_00602040(s32 *f, s32 unused, NavNode *nodes, s32 n, u8 *mat) {
 }
 
 /* Sets the room's nodes up from f. */
-void func_00601FE0(s32 *f, s32 x) {
+void Nav_SetUp(s32 *f, s32 x) {
     func_00601F60();
-    D_0023BED8 = func_00602040(f, x, D_00394F20, 32, D_0070F140);
+    D_0023BED8 = Nav_ReadNodes(f, x, D_00394F20, 32, D_0070F140);
 }
 
 /* How many route nodes there are. */
-static s32 func_00602210(void) {
+static s32 Nav_GetCount(void) {
     return D_0023BED8;
 }
 
 /* The route nodes. */
-static NavNode *func_00602220(void) {
+static NavNode *Nav_GetNodes(void) {
     return D_00394F20;
 }
 
 /* The next node on the way from node from to node to (0xFF: none). */
-static s8 func_00602230(s32 from, s32 to) {
+static s8 Nav_GetNextNode(s32 from, s32 to) {
     return *(s8 *)(from + (s32)&D_0070F140[to * 32]);
 }
 
 /* Node i's spot into out. */
-void func_00602250(f32 *out, s32 i) {
-    NavNode *nodes = func_00602220();
+void Nav_GetNodePos(f32 *out, s32 i) {
+    NavNode *nodes = Nav_GetNodes();
 
     *(Vec3 *)out = *(Vec3 *)((NavNode *)((i << 6) + (s32)nodes))->pos;
 }
 
-s8 Bone_InitTree(const f32 *pos, s8 group, s16 ang, s32 flags);
-f32 flvecCalcDistance(const f32 *a, const f32 *b);
-s32 func_00346C50(const f32 *a, const f32 *b);
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
-u16 func_001ADEF0(s32 n);
-s8 flGetHierarchySI(const f32 *pos, s8 group);
-
 /* How many different neighbours node n has. */
-s8 func_00602170(NavNode *n);
 #ifdef NON_MATCHING   /* the original keeps (s8)i from the loop test for the inner loop's limit */
 s8 func_00602170(NavNode *n) {
     s8 cnt;
@@ -130,12 +126,11 @@ s8 func_00602170(NavNode *n) {
 #endif
 
 /* The node nearest pos. */
-s8 func_00602290(const f32 *pos) {
+s8 Nav_NearestNode(const f32 *pos) {
     return Bone_InitTree(pos, -1, 0, 0);
 }
 
-
-/* The node nearest pos (in group, unless negative). flags 2: one that can be seen from pos;
+/* The node nearest pos (in group, unless negative; the name Bone_InitTree is wrong, see bones.c). flags 2: one that can be seen from pos;
    flags 1: rather the nearest within 45 degrees of ang, if there is one. */
 s8 Bone_InitTree(const f32 *pos, s8 group, s16 ang, s32 flags) {
     f32 d;
@@ -153,8 +148,8 @@ s8 Bone_InitTree(const f32 *pos, s8 group, s16 ang, s32 flags) {
     best2 = -1;
     bestd = 10000;
     best2d = bestd;
-    n = func_00602220();
-    cnt = func_00602210();
+    n = Nav_GetNodes();
+    cnt = Nav_GetCount();
     for (i = 0; i < cnt; i++, n++) {
         if (n->used == 0) {
             continue;
@@ -191,7 +186,7 @@ s8 Bone_InitTree(const f32 *pos, s8 group, s16 ang, s32 flags) {
 /* A neighbour of the node nearest pos to walk to (in group if not negative, within 45 degrees
    either side of ang if one is; at random, rather not back to node from unless a random 0-3 is
    under limit); its spot into out (or pos itself if no node is near). */
-s8 func_00602480(f32 *out, const f32 *pos, s8 from, s32 limit, s8 group, s16 ang) {
+s8 Nav_NeighbourToward(f32 *out, const f32 *pos, s8 from, s32 limit, s8 group, s16 ang) {
     s8 cnt2;
     s8 cand[4];
     s8 i;
@@ -207,7 +202,7 @@ s8 func_00602480(f32 *out, const f32 *pos, s8 from, s32 limit, s8 group, s16 ang
     cnt = 0;
     k = flGetHierarchySI(pos, group);
     if (k >= 0) {
-        nodes = func_00602220();
+        nodes = Nav_GetNodes();
         n = &nodes[(s8)(s32)k];
         if (group >= 0) {
             memset(cand, 0xFF, 4);
@@ -267,15 +262,15 @@ s8 func_00602480(f32 *out, const f32 *pos, s8 from, s32 limit, s8 group, s16 ang
 
 /* A neighbour of the node nearest pos to walk to, at random (rather not back to node from
    unless a random 0-3 is under limit); its spot into out (or pos itself if no node is near). */
-s8 func_00602870(f32 *out, const f32 *pos, s8 from, s32 limit) {
+s8 Nav_RandomNeighbour(f32 *out, const f32 *pos, s8 from, s32 limit) {
     s8 r;
     NavNode *n;
     NavNode *nodes;
     s8 k;
 
-    k = func_00602290(pos);
+    k = Nav_NearestNode(pos);
     if (k >= 0) {
-        nodes = func_00602220();
+        nodes = Nav_GetNodes();
         n = &nodes[(s8)(s32)k];
         if (from < 0) {
             r = n->links[(s8)((func_001ADEF0(1) & 0xFFFF) % (s8)n->nlinks)];
@@ -296,14 +291,14 @@ s8 func_00602870(f32 *out, const f32 *pos, s8 from, s32 limit) {
 
 /* The next point on the way from b to a (through the room's nodes): the next node's spot, or a
    itself; the next node (-1 none). */
-s8 func_00602A20(f32 *out, f32 *a, f32 *b) {
+s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b) {
     s8 from;
-    NavNode *nodes = func_00602220();
+    NavNode *nodes = Nav_GetNodes();
     s8 to;
     u8 next;
 
-    from = func_00602290(b);
-    to = func_00602290(a);
+    from = Nav_NearestNode(b);
+    to = Nav_NearestNode(a);
 
     if (from < 0 || to < 0) {
         *(Vec3 *)out = *(Vec3 *)a;
@@ -313,7 +308,7 @@ s8 func_00602A20(f32 *out, f32 *a, f32 *b) {
         *(Vec3 *)out = *(Vec3 *)a;
         return to;
     }
-    next = func_00602230(from, to);
+    next = Nav_GetNextNode(from, to);
     if (next == 0xFF) {
         *(Vec3 *)out = *(Vec3 *)a;
         return -1;
@@ -322,7 +317,7 @@ s8 func_00602A20(f32 *out, f32 *a, f32 *b) {
     return (s8)next;
 }
 
-/* As func_00602A20 for o (an object, its spot at +0x38): a itself if o can see it from the same
+/* As Nav_NextPoint for o (an object, its spot at +0x38): a itself if o can see it from the same
    node, and the node o is at if it can see the next one. */
 s8 func_00602B40(u8 *o, s32 unused, f32 *out, f32 *a, f32 *b) {
     f32 p[3];
@@ -330,10 +325,10 @@ s8 func_00602B40(u8 *o, s32 unused, f32 *out, f32 *a, f32 *b) {
     s8 from;
     s8 to;
     u8 next;
-    NavNode *nodes = func_00602220();
+    NavNode *nodes = Nav_GetNodes();
 
-    from = func_00602290(b);
-    to = func_00602290(a);
+    from = Nav_NearestNode(b);
+    to = Nav_NearestNode(a);
 
     if (from < 0 || to < 0) {
         *(Vec3 *)out = *(Vec3 *)a;
@@ -343,12 +338,12 @@ s8 func_00602B40(u8 *o, s32 unused, f32 *out, f32 *a, f32 *b) {
         if (func_00549860((f32 *)(o + 0x38), a, 0x20FFFF, 0, &hit) == 0) {
             *(Vec3 *)out = *(Vec3 *)a;
         } else {
-            func_00602250(out, to);
+            Nav_GetNodePos(out, to);
         }
         return to;
     }
-    next = func_00602230(from, to);
-    func_00602250(p, next);
+    next = Nav_GetNextNode(from, to);
+    Nav_GetNodePos(p, next);
     if (func_00549860((f32 *)(o + 0x38), p, 0x20FFFF, 0, &hit) != 0) {
         next = from;
     }
@@ -367,10 +362,10 @@ s8 func_00602CF0(u8 *o, f32 *out, f32 *a, f32 *b) {
     s8 from;
     s8 to;
     u8 next;
-    NavNode *nodes = func_00602220();
+    NavNode *nodes = Nav_GetNodes();
 
-    from = func_00602290(b);
-    to = func_00602290(a);
+    from = Nav_NearestNode(b);
+    to = Nav_NearestNode(a);
 
     if (from < 0 || to < 0) {
         *(Vec3 *)out = *(Vec3 *)a;
@@ -380,12 +375,12 @@ s8 func_00602CF0(u8 *o, f32 *out, f32 *a, f32 *b) {
         if (func_00549860((f32 *)(o + 0x38), a, 0x20FFFF, 0, &hit) == 0) {
             *(Vec3 *)out = *(Vec3 *)a;
         } else {
-            func_00602250(out, to);
+            Nav_GetNodePos(out, to);
         }
         return to;
     }
-    next = func_00602230(from, to);
-    func_00602250(p, next);
+    next = Nav_GetNextNode(from, to);
+    Nav_GetNodePos(p, next);
     if (func_00549860((f32 *)(o + 0x38), p, 0x20FFFF, 0, &hit) != 0) {
         next = from;
     }

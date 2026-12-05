@@ -1,10 +1,11 @@
+/* GAME.BIN: the per-frame update of one enemy kind: bookkeeping around its state handler
+   (D_006E49E0, by action). */
+
 #include "common.h"
 #include "thing.h"
 #include "options.h"
 #include "game.h"
-
-/* GAME.BIN: the per-frame update of one enemy kind: bookkeeping around its state handler
-   (D_006E49E0, by action). */
+#include "gamedecl.h"
 
 typedef struct {
     f32 x, y, z;
@@ -14,30 +15,62 @@ typedef struct {
     s16 v[4];
 } Rot4;
 
+#define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
+
 extern void (*D_006E49E0[])(Thing *t);
 extern u8 D_006E4C78[];
 extern EnemySet D_0071A030[];
+extern s8 *D_0023AD30[2];
+extern f32 D_00239E7C;          /* -9.8 */
+extern void *D_006E0450[6];
+extern void *D_006DFD48[3];
+extern Vec4f **D_006F4C84[];
+extern u8 D_006E4CA0[];
+extern u8 D_006E4CC0[];
+extern void (*D_006E4B60[])(Thing *t);
+extern u32 D_0048AD90[];        /* the event flags */
+extern Vec3f D_006E5670;        /* a step forward */
+extern u8 D_0023BF7C;           /* frames per game frame */
+extern Thing *D_0023BDF4;       /* the enemies in use */
 
 void func_00579A40(Thing *t, void *target);
 s32 func_00678750(Thing *t, s32 n);
 void func_006782F0(Thing *t);
 void func_00576690(Thing *t, s8 n);
-void func_005E5B40(f32 *p, u8 *kind, s32 want);
+void Coll_GetFloorHeight(f32 *p, u8 *kind, s32 want);
 void func_0067A960(Thing *t);
 void func_005516D0(Thing *t);
 void func_0062CA30(Thing *t);
 void func_005A9CC0(Thing *t, s32 a, s32 b);
+void func_00577870(Thing *t, void *defs, void *ks);
+void func_0055C450(Thing *t, u8 arg, void *p);
+void func_00576A70(Thing *t, s32 mode);
+s32 func_0060EF30(Thing *t);
+s32 func_0067A830(Thing *t);
+void func_00577CA0(Thing *t, u8 motion);
+void func_0067A370(Thing *t, s32 n);
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+void func_005AF010(Thing *t, s32 n);
+void func_00679370(Thing *t, s32 motion, s8 mode);
+void func_00678E60(Thing *t, s32 motion, s8 mode);
+void func_00554600(Thing *t, s32 n);
+void func_00677CA0(Thing *t);
+void *memset(void *p, s32 c, u32 n);
+void func_00679280(Thing *t, s32 motion, s8 mode, f32 frame);
+s8 func_0055C030(Thing *t, f32 speed);
+void func_0055C4E0(Thing *t);
+void func_00672060(Thing *t);
+void func_0067A500(Thing *t, s32 a);
+void func_00678180(Thing *t, s32 act, s32 step);
+s32 func_001AF510(void);
 
 /* An enemy's request (2, 7) for this frame, unless 0x54A bit 2 says not. */
-void func_006031B0(Thing *t);
 void func_006031B0(Thing *t) {
     if (!(t->unk54A & 4)) {
         func_005A9CC0(t, 2, 7);
         return;
     }
 }
-void func_00577870(Thing *t, void *defs, void *ks);
-void func_0055C450(Thing *t, u8 arg, void *p);
 
 /* Applies t's two pushes; they last only one frame unless 0xD45 is set. */
 void func_006798F0(Thing *t) {
@@ -52,8 +85,6 @@ void func_006798F0(Thing *t) {
         t->pushB.v = 0;
     }
 }
-void func_00576A70(Thing *t, s32 mode);
-extern s8 *D_0023AD30[2];
 
 /* func_00576A70 with mode 2 for types 0 and 8 with 0xBA7 set, 1 for type 1 where D_0023AD30
    allows its scenario (none otherwise), else 0. */
@@ -102,7 +133,7 @@ void func_00664290(Thing *t) {
     }
     *(Vec3f *)p = *(Vec3f *)t->pos;
     p[1] += 200.0f;
-    func_005E5B40(p, &kind, 0x81);
+    Coll_GetFloorHeight(p, &kind, 0x81);
     if (kind == 0x81) {
         t->unkD7D = 1;
     } else {
@@ -137,19 +168,13 @@ void func_00664290(Thing *t) {
     func_006798F0(t);
     func_00576690(t, t->unkC36);
     func_00664570(t);
-    if (t->act[0] != 0 && (t->act[0] != 5 || t->act[1] != 0x11) &&
-        D_00306590.unk1C != D_0071A030[t->set].room) {
+    if (t->act[0] != 0 && (t->act[0] != 5 || t->act[1] != 0x11) && D_00306590.unk1C != D_0071A030[t->set].room) {
         t->act[0] = 5;
         t->act[1] = 0x11;
         t->act[2] = 0;
         t->act[3] = 0;
     }
 }
-
-s32 func_0060EF30(Thing *t);
-s32 func_0067A830(Thing *t);
-void func_00577CA0(Thing *t, u8 motion);
-void func_0067A370(Thing *t, s32 n);
 
 /* While its enemy set is flagged (0x8) to wither: a thing standing (action 1, or 2 at step 7)
    loses 5 hp a frame and, when that would kill it (and func_0060EF30 allows), goes down. */
@@ -175,13 +200,13 @@ void func_0067A960(Thing *t) {
     if (t->hp > 0) {
         t->hp -= 5;
         if (t->hp <= 0) {
-        if (func_0060EF30(t)) {
-            die = 1;
-        } else {
-            die = 0;
-            t->hp = 1;
+            if (func_0060EF30(t)) {
+                die = 1;
+            } else {
+                die = 0;
+                t->hp = 1;
+            }
         }
-    }
     }
     if (die) {
         if (t->unk4 == 6) {
@@ -212,29 +237,12 @@ void func_0067A960(Thing *t) {
 }
 #endif
 
-extern f32 D_00239E7C;          /* -9.8 */
-extern void *D_006E0450[6];
-extern void *D_006DFD48[3];
-extern Vec4f **D_006F4C84[];
-extern u8 D_006E4CA0[];
-extern u8 D_006E4CC0[];
-
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-
 /* Whether t's variant is flagged (unk5) as a second form. */
 s32 func_006798B0(Thing *t) {
     return D_00357500[t->kind].defs[t->def].unk5 == 1;
 }
-s32 is_idle(void);
-void func_005AF010(Thing *t, s32 n);
-void func_00679370(Thing *t, s32 motion, s8 mode);
-void func_00678E60(Thing *t, s32 motion, s8 mode);
-void func_00554600(Thing *t, s32 n);
-void func_00677CA0(Thing *t);
-void *memset(void *p, s32 c, u32 n);
 
 /* Action 0: sets the thing up (its gravity, motion set and first action) when it appears. */
-void func_00664600(Thing *t);
 void func_00664600(Thing *t) {
     u8 k;
 
@@ -381,29 +389,15 @@ done:
     func_0067A370(t, 0);
 }
 
-extern void (*D_006E4B60[])(Thing *t);
-
 /* State 5 of D_006E49E0's kind: by its step (D_006E4B60), then flags 0x100. */
 void func_0066F600(Thing *t) {
     D_006E4B60[t->act[1]](t);
     t->unkC94 |= 0x100;
 }
 
-#define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
-
-extern u32 D_0048AD90[];        /* the event flags */
-extern Vec3f D_006E5670;        /* a step forward */
-extern f32 D_00239E18;          /* 2 pi */
-u16 func_001ADEF0(s32 n);
-void func_00679280(Thing *t, s32 motion, s8 mode, f32 frame);
-s8 func_0055C030(Thing *t, f32 speed);
-void func_0055C4E0(Thing *t);
-void flvecRotY(f32 *v, f32 angle);
-
 /* An enemy waiting for event flag 0xBB1 (in its own time, 0xBB2 tenths of a second): it idles
    (motion 0x58 from a random frame) until the flag is set, then starts motion 0x25 or 0x10 (or,
    in step 2, walks out of view); with the flag already set it stays hidden. */
-void func_00672060(Thing *t);
 #ifdef NON_MATCHING   /* the event flag tests (the original masks the flag number first) */
 void func_00672060(Thing *t) {
     Vec3f d;
@@ -456,10 +450,6 @@ void func_00672060(Thing *t) {
     }
 }
 #endif
-
-extern u8 D_0023BF7C;           /* frames per game frame */
-void func_0067A500(Thing *t, s32 a);
-void func_00678180(Thing *t, s32 act, s32 step);
 
 /* An enemy held in motion 0x38 until its set's 0x2E: then, after its set's 0x41 seconds, it
    goes to action 4 step 5. */
@@ -533,9 +523,6 @@ void func_00671730(Thing *t) {
     t->unkC94 |= 0x201;
     t->unkC94 |= 8;
 }
-
-extern Thing *D_0023BDF4;       /* the enemies in use */
-s32 func_001AF510(void);
 
 /* Leaving a room (not as a guest online): each enemy's place, health and target go back into
    its set entry, for when the room is entered again. */

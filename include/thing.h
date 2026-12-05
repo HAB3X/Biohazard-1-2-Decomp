@@ -180,7 +180,7 @@ typedef struct Thing {
     u8 padC3A[0xC3C - 0xC3A];
     f32 unkC3C; /* 0xC3C: unkBD4 last frame */
     f32 unkC40; /* 0xC40: the start frame of the next motion 0x1A */
-    u8 unkC44[0xC70 - 0xC44]; /* 0xC44: (its route, func_00602250) */
+    u8 unkC44[0xC70 - 0xC44]; /* 0xC44: (its route, Nav_GetNodePos) */
     Vec4f unkC70; /* 0xC70 */
     u8 unkC80; /* 0xC80 */
     u8 padC81;

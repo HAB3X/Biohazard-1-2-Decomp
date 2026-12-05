@@ -9,6 +9,7 @@
 #include "mh1/types.h"
 #include "mh1/g_alias.h"
 #include "mh1/sk_g.h"
+#include "netwk_ver.h"
 extern u8 *lpSKey;
 #define SKB(o) (*(u8 *)(lpSKey + SKO(o)))
 #define SKS32(o) (*(s32 *)(lpSKey + SKO(o)))
@@ -24,7 +25,7 @@ void sk_reibun_input(void);
 
 // src: MH1 0x00260AF0
 void kbd_reibun_input_sub(int a, int b, void *c) {
-    u8 v = SKB(0x25);
+    u8 v = SKB(BY_GAME(0x25, 0x29));
 
     if (v != palette_set_tbl[0xB]) {
         sk_set_etc_data(v);
@@ -37,7 +38,7 @@ s8 sk_zen_han_check(u8 a) {
     int t = han_zen_tbl_671[a];
     s8 u = t;
 
-    if (t >= 0 && !(SKS32(0x20) & (1 << u))) {
+    if (t >= 0 && !(SKS32(BY_GAME(0x20, 0x24)) & (1 << u))) {
         return t;
     }
     return -1;
@@ -57,7 +58,7 @@ u8 *e; {
         return palette_ng_sub(p, f, e);
     }
     if (e == 0) {
-        cur = SKB(0x1E);
+        cur = SKB(BY_GAME(0x1E, 0x22));
     } else {
         cur = *e;
     }
@@ -69,12 +70,12 @@ u8 *e; {
         }
         break;
     case 8:
-        if (sk_daisyo_check(cur) >= 0 && !(SKB(0x1E) & 8)) {
+        if (sk_daisyo_check(cur) >= 0 && !(SKB(BY_GAME(0x1E, 0x22)) & 8)) {
             return 0;
         }
         break;
     case 9:
-        if (sk_daisyo_check(cur) >= 0 && (SKB(0x1E) & 8)) {
+        if (sk_daisyo_check(cur) >= 0 && (SKB(BY_GAME(0x1E, 0x22)) & 8)) {
             return 0;
         }
         break;
@@ -100,7 +101,7 @@ s8 sk_daisyo_check(u8 a) {
     int t = daisyo_tbl_1423[a];
     s8 u = t;
 
-    if (t >= 0 && !(SKS32(0x20) & (1 << u))) {
+    if (t >= 0 && !(SKS32(BY_GAME(0x20, 0x24)) & (1 << u))) {
         return t;
     }
     return -1;
@@ -108,7 +109,7 @@ s8 sk_daisyo_check(u8 a) {
 
 // src: MH1 0x00262620
 void sk_board_ptr_replace(void) {
-    u8 m = SKB(0x1D);
+    u8 m = SKB(BY_GAME(0x1D, 0x21));
     u8 e;
 
     switch (m) {
@@ -118,7 +119,7 @@ void sk_board_ptr_replace(void) {
     case 8:
     case 9:
     case 10:
-        e = SKB(0x1E);
+        e = SKB(BY_GAME(0x1E, 0x22));
         switch (e) {
         case 2:
             *(u8 **)lpSKey = board_tbl[0] + 0x168;
@@ -133,7 +134,7 @@ void sk_board_ptr_replace(void) {
             *(u8 **)lpSKey = board_tbl[0] + 0x1A4;
             break;
         case 3:
-            SKB(0x1E) = 0xB;
+            SKB(BY_GAME(0x1E, 0x22)) = 0xB;
         case 11:
             *(u8 **)lpSKey = board_tbl[0] + 0x1B8;
             break;
@@ -146,10 +147,10 @@ void sk_board_ptr_replace(void) {
         *(u8 **)lpSKey = board_tbl[0] + 0x1CC;
         break;
     default:
-        *(u8 **)lpSKey = board_tbl[SKB(0x1E)];
+        *(u8 **)lpSKey = board_tbl[SKB(BY_GAME(0x1E, 0x22))];
         break;
     }
-    if (SKB(0x1F) == 4 && (SKB(0x35) & 0xF)) {
+    if (SKB(BY_GAME(0x1F, 0x23)) == 4 && (SKB(BY_GAME(0x35, 0x39)) & 0xF)) {
         *(u8 **)lpSKey = board_tbl[0];
     }
 }
@@ -159,7 +160,7 @@ int func_00553370(void *, void *);
 // src: MH1 0x0020C070 (the code of kbd_free_set; calls func_00553370, func_005A73C0)
 void func_00555E50(void) {
     func_005A73C0();
-    if (func_00553370(lpSKey + SKO(0x44), lpSKey + SKO(0x2A)) < 0) {
-        SKB(0x35) |= 0xF;
+    if (func_00553370(lpSKey + SKO(BY_GAME(0x44, 0x4C)), lpSKey + SKO(BY_GAME(0x2A, 0x2E))) < 0) {
+        SKB(BY_GAME(0x35, 0x39)) |= 0xF;
     }
 }

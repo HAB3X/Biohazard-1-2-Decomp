@@ -5,6 +5,9 @@
 #include "mh1/types.h"
 #include "mh1/mcsls.h"
 
+extern f32 D_003181F4[], D_00239C90;
+int func_001C9320(void);
+
 int CCnNetMsg_CnGetBuffSizeLeft();
 
 int CCnNetMsg_CnGetMsgSize();
@@ -45,6 +48,14 @@ void mcsls_r0_wait_start(void) {
 void mcsls_r0_start_init(void) {
     mcsls_w.x151 = 0;
     mcsls_set_status(5);
+}
+
+void func_001C9150(void) {
+    if (D_003181F4[0] >= D_00239C90) {
+        if (func_001C9320() != 0) {
+            D_003181F4[0] = 0.0f;
+        }
+    }
 }
 
 // src: MH1 0x00231160

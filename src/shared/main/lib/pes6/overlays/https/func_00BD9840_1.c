@@ -9,3 +9,9 @@ extern void func_00BBA5E0(EVP_PKEY *key);
 void MPVM2V_Create(EVP_PKEY *key) {
     func_00BBA5E0(key);
 }
+
+void func_00150030(int hn);
+
+void MPVM2V_Destroy(void *hn) {
+    func_00150030(*(int *)((char *)hn + 0x380));
+}

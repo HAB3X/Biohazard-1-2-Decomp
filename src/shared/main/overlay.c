@@ -120,3 +120,8 @@ void func_001A8B40(void) {
     func_001A8990(4);
     D_0030665A[0] = 4;
 }
+
+void func_001A8B70(void) {
+    func_001A8990(5);
+    D_0030665A[0] = 5;
+}

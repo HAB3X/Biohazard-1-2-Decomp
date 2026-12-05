@@ -1,14 +1,17 @@
+/* GAME.BIN: the characters' item slots (unkC88). Character 6 has 4 more slots (1-4); character 7
+   a pouch of 9 for each of the items 0x12C-0x12E (slots 1, 10, 19). */
+
 #include "common.h"
 #include "object.h"
 #include "item.h"
 
-/* GAME.BIN: the characters' item slots (unkC88). Character 6 has 4 more slots (1-4); character 7
-   a pouch of 9 for each of the items 0x12C-0x12E (slots 1, 10, 19). */
+void Char_TidyItems(DrawObjFull *p);
+s32 ItemSlot_TestFlags(u8 slot, s32 mask);
+void flMemcpy(void *dst, const void *src, s32 n);
+void *memset(void *p, s32 c, u32 n);
 
-void func_005C15E0(DrawObjFull *p);
-
-/* Puts item slot in the first free of o's four (then func_005C15E0). */
-void func_005C1A60(DrawObjFull *o, u8 slot) {
+/* Puts item slot in the first free of o's four (then Char_TidyItems). */
+void Char_AddItem(DrawObjFull *o, u8 slot) {
     u32 i;
 
     for (i = 0; i < 4; i++) {
@@ -17,11 +20,11 @@ void func_005C1A60(DrawObjFull *o, u8 slot) {
             break;
         }
     }
-    func_005C15E0(o);
+    Char_TidyItems(o);
 }
 
 /* Item slot is added to p's extra slots. */
-void func_005C1AC0(DrawObjFull *p, u8 slot) {
+void Char_AddExtraItem(DrawObjFull *p, u8 slot) {
     u32 i;
     u16 id;
 
@@ -64,17 +67,13 @@ void func_005C1AC0(DrawObjFull *p, u8 slot) {
             }
         }
     }
-    func_005C15E0(p);
+    Char_TidyItems(p);
 }
-
-s32 func_00583EA0(u8 slot, s32 mask);
-void flMemcpy(void *dst, const void *src, s32 n);
-void *memset(void *p, s32 c, u32 n);
 
 /* Tidies p's slots: unkC84 (4: those with flag 0x20000 first, no repeats, packed) and unkC88
    (from 1: flag 0x20000 first, packed; character 7: sorted into her pouches). */
-#ifdef NON_MATCHING   /* first draft */
-void func_005C15E0(DrawObjFull *p) {
+#ifdef NON_MATCHING /* first draft; 115 instructions differ (original: 285) */
+void Char_TidyItems(DrawObjFull *p) {
     u8 a[5];
     u8 b[0x21];
     u8 c[0x1D];
@@ -91,12 +90,12 @@ void func_005C15E0(DrawObjFull *p) {
     }
     n = 0;
     for (i = 0; i < 4; i++) {
-        if (p->unkC84[i] != 0 && func_00583EA0(p->unkC84[i], 0x20000) != 0) {
+        if (p->unkC84[i] != 0 && ItemSlot_TestFlags(p->unkC84[i], 0x20000) != 0) {
             a[n++] = p->unkC84[i];
         }
     }
     for (i = 0; i < 4; i++) {
-        if (p->unkC84[i] != 0 && func_00583EA0(p->unkC84[i], 0x20000) == 0 && n < 4) {
+        if (p->unkC84[i] != 0 && ItemSlot_TestFlags(p->unkC84[i], 0x20000) == 0 && n < 4) {
             a[n++] = p->unkC84[i];
         }
     }
@@ -165,12 +164,12 @@ void func_005C15E0(DrawObjFull *p) {
     }
     n = 1;
     for (i = 1; i < 0x20; i++) {
-        if (p->unkC88[i] != 0 && func_00583EA0(p->unkC88[i], 0x20000) != 0) {
+        if (p->unkC88[i] != 0 && ItemSlot_TestFlags(p->unkC88[i], 0x20000) != 0) {
             b[n++] = p->unkC88[i];
         }
     }
     for (i = 1; i < 0x20; i++) {
-        if (p->unkC88[i] != 0 && func_00583EA0(p->unkC88[i], 0x20000) == 0 && n < 0x20) {
+        if (p->unkC88[i] != 0 && ItemSlot_TestFlags(p->unkC88[i], 0x20000) == 0 && n < 0x20) {
             b[n++] = p->unkC88[i];
         }
     }
@@ -184,9 +183,7 @@ void func_005C15E0(DrawObjFull *p) {
 }
 #endif
 
-s32 func_00583EA0(u8 i, s32 mask);
-
 /* Whether item slot's type lacks flag 1. */
 s32 func_005C11E0(DrawObjFull *o, u8 slot) {
-    return func_00583EA0(slot, 1) == 0;
+    return ItemSlot_TestFlags(slot, 1) == 0;
 }

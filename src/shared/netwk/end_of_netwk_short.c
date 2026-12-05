@@ -3,6 +3,7 @@
 #include "mh1/types.h"
 #include "netwk_front.h"
 #include "netwk_browser.h"
+#include "netwk_ver.h"
 
 extern s8 D_0062E230[];
 extern s8 D_0062E240[];
@@ -84,7 +85,7 @@ void func_005D2AF0(NetResult res) {
 }
 
 void func_005D2E90(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0xC) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0xC, 0xD)) {
         if (res.val == 0 || res.val == -1) {
             D_0062E65B[0] = 0;
             D_0062E240[0]++;
@@ -97,7 +98,7 @@ extern u8 D_0062E7F8[];
 void cnLBS_Get_ServerMessage(void *);
 
 void func_005D2F00(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x10) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x10, 0x11)) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
             D_0062E240[0]++;
@@ -113,7 +114,7 @@ extern s8 D_0062EBA9[];
 void enter_screen_mode(s32);
 
 void func_005D2F90(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x13) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x13, 0x14)) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
             D_0062E241[0] = 0;
@@ -130,7 +131,7 @@ extern u8 D_0062EB7E[];
 extern s32 D_0062EBA0[];
 
 void func_005D3010(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 9) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(9, 10)) {
         if (res.val == 0) {
             D_0062E65B[0] = 0;
             D_0062EB7E[0] = 1;
@@ -147,7 +148,7 @@ void func_005D3010(NetResult res) {
 }
 
 void func_005D30D0(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0xA) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0xA, 0xB)) {
         if (res.val == 0) {
             D_0062E65B[0] = 0;
             D_0062E240[0]++;
@@ -197,7 +198,7 @@ void func_005D3210(NetResult res) {
             for (i = 0; i < 4; i++) {
                 u8 *r = (u8 *)D_0062E230 + i * 0x3A8;
 
-                func_0055BA20(i, r + 0x2C24, r + 0x2C2C, r + 0x2C40);
+                func_0055BA20(i, r + BY_GAME(0x2C24, 0x2E6C), r + BY_GAME(0x2C2C, 0x2E74), r + BY_GAME(0x2C40, 0x2E88));
             }
         }
     }
@@ -226,7 +227,7 @@ void func_005D3380(NetResult res) {
 }
 
 void func_005D33E0(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x16) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x16, 0x17)) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
             D_0062E240[0]++;
@@ -238,7 +239,7 @@ void func_005D33E0(NetResult res) {
 }
 
 void func_005D3450(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x18) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x18, 0x19)) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
             D_0062E241[0] = 0;

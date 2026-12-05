@@ -14,7 +14,11 @@ void CngNet_MSG_Write(CNGMSG *m, u8 *src, int n);
 // src: MH1 0x0022C7D0
 void CngNet_MSG_Read(CNGMSG *m, u8 *dst, int n) {
     if (m->wr < m->rd + n) {
+#ifdef VERSION_F2
+        mcsls_critical_error(3);
+#else
         mcsls_critical_error(GV(4, 3));
+#endif
     }
     memcpy(dst, m->base + m->rd, n);
     m->rd = m->rd + n;

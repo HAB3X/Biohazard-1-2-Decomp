@@ -149,3 +149,9 @@ void PS2RNA_Init()  {
 
     ps2rna_init_cnt += 1;
 }
+
+void PS2RNA_SendOutMode(int mode) {
+    int buf = mode;
+
+    DTX_CallUrpc(0xB, &buf, 1, 0, 0);
+}

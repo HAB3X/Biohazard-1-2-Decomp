@@ -125,6 +125,10 @@ void To_BodyMain_RcvSrc(void);
 void func_0056DF60(void *);
 extern u8 D_0023BD3C;
 
+#ifdef VERSION_F2
+extern u8 f2_D_0024B328;      /* File 2 only: cleared when a browser request answers, set while idle */
+#endif
+
 void func_005622C0(void) {
     MoveAndTransSet();
     if (*((u8 *)D_0023C08C + 0x60DC7) != 0) {
@@ -137,6 +141,9 @@ void func_005622C0(void) {
         }
     } else {
         func_0056DF60(D_0023C08C->unk4F97C);
+#ifdef VERSION_F2
+        f2_D_0024B328 = 1;
+#endif
     }
     To_BodyMain_RcvSrc();
 }
@@ -146,13 +153,20 @@ void BsParseInitialize(void);
 void BsParseStart(char *);
 char *BsRouteCurrent(void);
 extern char D_005F2F88[], D_005F2FA0[], D_005F2FD0[];
+#ifdef VERSION_F2
+extern char f2_D_005F18E0[];      /* a route only File 2 asks about */
+#endif
 
 void func_00562580(void) {
     MoveAndTransSet();
     func_00575190();
     BsParseInitialize();
     BsParseStart(D_0023C08C->unk68DD0);
-    if (strcmp(BsRouteCurrent(), D_005F2F88) == 0 || strcmp(BsRouteCurrent(), D_005F2FA0) == 0 || strcmp(BsRouteCurrent(), D_005F2FD0) == 0) {
+    if (strcmp(BsRouteCurrent(), D_005F2F88) == 0 || strcmp(BsRouteCurrent(), D_005F2FA0) == 0 || strcmp(BsRouteCurrent(), D_005F2FD0) == 0
+#ifdef VERSION_F2
+        || strcmp(BsRouteCurrent(), f2_D_005F18E0) == 0
+#endif
+        ) {
         *((u8 *)D_0023C08C + 0x60DC5) = 1;
     } else {
         *((u8 *)D_0023C08C + 0x60DC5) = 0;

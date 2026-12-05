@@ -103,6 +103,10 @@ void func_001B7F70(void) {
     }
 }
 
+void func_001B7FD0(void *p) {
+    memset(p, 0, 0x3C);
+}
+
 /* Leaving the room: the sounds that don't loop play their end, then all are cleared. */
 void func_001B80D0(void) {
     f32 pos[4];

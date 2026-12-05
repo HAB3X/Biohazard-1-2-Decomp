@@ -1,14 +1,21 @@
+/* Small resets and hooks of the room setup. */
+
 #include "common.h"
 #include "game.h"
 #include "object.h"
+#include "options.h"
+#include "gamedecl.h"
 
-/* Small resets and hooks of the room setup. */
-
-void *memset(void *p, s32 c, u32 n);
 extern u8 D_00386650[0x100];
 extern u8 D_00386610[0x40];
+extern DrawObjFull D_00476DD0[];
 
-extern s16 D_0023BD94;
+void *memset(void *p, s32 c, u32 n);
+void func_00550220(u8 a);
+void func_005508A0(s32 b, DrawObjFull *player);
+void func_00550CF0(s32 b, DrawObjFull *player);
+void func_005510C0(u8 a);
+void func_00551450(u8 a);
 
 void func_005A9CA0(void) {
     D_0023BD94 = 0;
@@ -23,13 +30,6 @@ void func_005A9C70(void) {
     func_005A9CA0();
     func_006BE5A0();
 }
-
-extern DrawObjFull D_00476DD0[];
-void func_00551590(u8 a, s32 b, DrawObjFull *player);
-
-void func_00550220(u8 a);
-void func_005508A0(s32 b, DrawObjFull *player);
-void func_00550CF0(s32 b, DrawObjFull *player);
 
 /* The room reset request a (1 and 5 func_00550220, 2 func_005508A0, 4 func_00550CF0). */
 void func_00551590(u8 a, s32 b, DrawObjFull *player) {
@@ -50,11 +50,7 @@ void func_00551590(u8 a, s32 b, DrawObjFull *player) {
     }
 }
 
-void func_005510C0(u8 a);
-void func_00551450(u8 a);
-
 /* Room reset step a: 0-0xF func_005510C0, from 0x10 func_00551450. */
-void func_00551550(u8 a);
 void func_00551550(u8 a) {
     if (a >= 0x10) {
         func_00551450(a - 0x10);
@@ -63,7 +59,6 @@ void func_00551550(u8 a) {
     }
 }
 
-void func_005BAED0(void);
 void func_005BAED0(void) {
     DrawObjFull *p;
 
@@ -77,8 +72,6 @@ void func_005BAED0(void) {
         D_0048BF60.unk37 = 0;
     }
 }
-
-#include "options.h"
 
 /* Where v is in the 16 bytes that the room script's pointer at 0x8000 gives; 0xFF when it is
    not there. */

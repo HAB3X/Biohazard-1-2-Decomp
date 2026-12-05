@@ -1060,7 +1060,7 @@ extern s32 D_0084E048[];
 extern s16 D_0023BBA0;
 extern u8 D_0023BB28;
 void func_001B27B0(s32 x, s32 line, const char *fmt, ...);
-void func_0064C130(u8 *m, s32 from);
+void Net_RecvFlagMsg(u8 *m, s32 from);
 void func_00822090(u8 a, u8 *p);
 void func_0064E590(u8 a, u8 b, u8 c);
 void func_00821B10(s32 player, s32 room, s32 gone);
@@ -1089,7 +1089,7 @@ void func_00820AC0(s32 n, u8 *m) {
         break;
     case 5:
         if (D_0048BF60.unkA6 == 0 && from != D_0048BF60.unk1D) {
-            func_0064C130(m, from);
+            Net_RecvFlagMsg(m, from);
         }
         break;
     case 6:
@@ -1160,7 +1160,7 @@ void func_00820AC0(s32 n, u8 *m) {
             break;
         case 3:
             m[0] = m[3];
-            func_0064C130(m, from);
+            Net_RecvFlagMsg(m, from);
             break;
         case 4:
             switch (m[4]) {
@@ -1382,7 +1382,7 @@ void sync_host_sub(FwdMsg *f, s32 to) {
         }
         break;
     case 3:
-        func_0064C130(f->data, to);
+        Net_RecvFlagMsg(f->data, to);
         break;
     case 4:
         switch (f->data[4]) {

@@ -17,3 +17,42 @@
 int MWSFRNA_GetOutPan(MwsfdPly *ply, int ch)  {
     return SFD_GetOutPan(ply->sfd, ch);
 }
+
+extern int mwrsc_owner;
+extern char mwrsc_sfdrsc[];
+extern char mwrsc_usrrsc[];
+void mwrsc_WaitSprDmaEnd(void);
+void MWSPR_SaveSprMem(int spr, int size, void *dst);
+void MWSPR_RestoreSprMem(void *src, int size, int spr);
+void MWDMA_WaitEnd(int ch);
+
+/* Gives the scratchpad back: saves the movie's 16 KiB and restores the user's. */
+void MWRSC_RestoreRsc(void) {
+    if (mwrsc_owner != 0) {
+        mwrsc_WaitSprDmaEnd();
+        MWSPR_SaveSprMem(0, 0x4000, mwrsc_sfdrsc);
+        MWDMA_WaitEnd(8);
+        MWSPR_RestoreSprMem(mwrsc_usrrsc, 0x4000, 0);
+        MWDMA_WaitEnd(9);
+        mwrsc_owner = 0;
+    }
+}
+
+extern int mwrsc_owner;
+extern char mwrsc_sfdrsc[];
+extern char mwrsc_usrrsc[];
+void mwrsc_WaitSprDmaEnd(void);
+void MWSPR_SaveSprMem(int spr, int size, void *dst);
+void MWSPR_RestoreSprMem(void *src, int size, int spr);
+void MWDMA_WaitEnd(int ch);
+
+void MWRSC_SaveRsc(void) {
+    if (mwrsc_owner != 1) {
+        mwrsc_WaitSprDmaEnd();
+        MWSPR_SaveSprMem(0, 0x4000, mwrsc_usrrsc);
+        MWDMA_WaitEnd(8);
+        MWSPR_RestoreSprMem(mwrsc_sfdrsc, 0x4000, 0);
+        MWDMA_WaitEnd(9);
+        mwrsc_owner = 1;
+    }
+}

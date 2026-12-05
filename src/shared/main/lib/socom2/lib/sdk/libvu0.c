@@ -85,3 +85,9 @@ void sceVu0DropShadowMatrix(sceVu0FMATRIX m, sceVu0FVECTOR lp, float a, float b,
 		m[3][3] = e * -d;
 	}
 }
+
+void sceVu0CopyVectorXYZ(float *dst, const float *src) {
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+}

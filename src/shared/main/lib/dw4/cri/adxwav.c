@@ -239,3 +239,14 @@ int ADXB_CheckWav(unsigned char *hdr)  {
     }
     return 0;
 }
+
+/* Decodes one block of a WAV file: +0x9A is 2 for 4 bit, 1 for 8 bit, 0 for 16 bit. */
+void ADXB_ExecOneWav(AdxbObj *adxb) {
+    if (*(short *)((char *)adxb + 0x9A) == 2) {
+        ADXB_ExecOneWav4(adxb);
+    } else if (*(short *)((char *)adxb + 0x9A) == 1) {
+        ADXB_ExecOneWav8(adxb);
+    } else if (*(short *)((char *)adxb + 0x9A) == 0) {
+        ADXB_ExecOneWav16(adxb);
+    }
+}

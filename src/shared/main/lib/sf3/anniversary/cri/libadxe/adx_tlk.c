@@ -94,3 +94,19 @@ void ADXT_ExecServer()  {
     adxt_tsvr_enter_cnt = 0;
     ADXCRS_Unlock();
 }
+
+extern char D_0021CB78[];
+
+/* Plays from a stream joint. */
+void ADXT_StartSj(ADXT adxt, SJ sj) {
+    if (adxt == NULL || sj == NULL) {
+        ADXERR_CallErrFunc1(D_0021CB78);
+        return;
+    }
+    ADXT_Stop(adxt);
+    ADXCRS_Lock();
+    adxt_start_sj(adxt, sj);
+    ((signed char *)adxt)[2] = 3;
+    ((signed char *)adxt)[0x98] = 1;
+    ADXCRS_Unlock();
+}

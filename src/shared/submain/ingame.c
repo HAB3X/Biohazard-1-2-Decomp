@@ -1149,7 +1149,7 @@ extern Slot1468 D_00389750;     /* the shadow model */
 extern s16 D_0038A774[][16];    /* (0x20 bytes each) [0]: the model part */
 extern f32 D_00239D14;          /* the shadow's least size */
 void func_006BE3B0(DrawObjFull *o);
-f32 func_005E5B40(const f32 *p, u8 *kind, s32 want);
+f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void flmatScaleFactor33(Mat44 *m, f32 sx, f32 sy, f32 sz);
 s16 func_003426E0(s32 n);
 
@@ -1179,7 +1179,7 @@ void func_00343340(DrawCb *cb) {
     p[0] = o->unk19C;
     p[2] = o->unk1A0;
     p[1] = 50.0f + o->unk38[1];
-    p[1] = 3.0f + func_005E5B40(p, &kind, 0xFF);
+    p[1] = 3.0f + Coll_GetFloorHeight(p, &kind, 0xFF);
     flmatInit(&m);
     size = ((s16 *)o->unk1A8)[1];
     flmatScaleFactor33(&m, 2.0f * size / 100.0f + D_00239D14, 1.0f,
