@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib_buf.c). ssl2_setup_buffers and ssl2_alloc_read_buf of the
-   SSL-C fork, from ssl/s2_lib.c. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib_buf.c).
+   ssl2_setup_buffers and ssl2_alloc_read_buf: the SSL 2 read and write buffers, sized by the connection's settings,
+   which SSL-C allocates on demand. */
 
 /* ssl/s2_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSL_use_PrivateKey.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   SSL_use_PrivateKey: sets this connection's private key, giving it its own certificate set first if it shares the
+   context's.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCF568.c. */
 
 #include "nethttp/sslc/err.h"

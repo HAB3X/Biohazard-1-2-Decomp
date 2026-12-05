@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: library code: open_thread.
+/* NETHTTP.BIN: Sony's HTTP library (libhttp).
+   open_thread: the connect thread: opens the connection, records the result and signals the two waiting semaphores.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C09670.c. */
 
 #include "pes6/types.h"

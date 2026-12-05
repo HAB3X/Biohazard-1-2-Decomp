@@ -1,17 +1,18 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: DSA_verify.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   DSA_verify: verifies through the verify method in RCOM's common data; -1 when there is none.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB21B8.c. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BAD1A0 get_common_global
 #define func_00BB3380 ERR_put_error
 #include "pes6/https/signature_methods.h"
 
 // src: PES6 src/overlays/https/func_00BB21B8.c func_00BB21B8
 s32 DSA_verify(s32 type, const u8 *digest, u32 length, const u8 *signature, u32 size, void *key) {
-    PalVerifyMethod method = func_00BAD1A0()->verify;
+    PalVerifyMethod method = get_common_global()->verify;
     if (!method) {
-        func_00BB3380(10, 108, 14, 0, 0);
+        ERR_put_error(10, 108, 14, 0, 0);
         return -1;
     }
     return method(type, digest, length, signature, size, key);

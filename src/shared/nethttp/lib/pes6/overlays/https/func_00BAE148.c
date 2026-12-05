@@ -9,12 +9,12 @@ M2C_UNK HMAC_free(s32 *);
 
 // src: PES6 src/overlays/https/func_00BAE148.c func_00BAE148
 s32 crypto_sslc_digest_ctx_final(SslcCryptoCtx *ctx) {
-    s32 *temp_v1;
+    s32 *hmac;
 
-    temp_v1 = (s32 *)ctx->data;
-    if (temp_v1 != NULL) {
-        if (*temp_v1 != 0) {
-            *temp_v1 = 0;
+    hmac = (s32 *)ctx->data;
+    if (hmac != NULL) {
+        if (*hmac != 0) {
+            *hmac = 0;
         }
         HMAC_free((s32 *)ctx->data);
         ctx->data = 0;

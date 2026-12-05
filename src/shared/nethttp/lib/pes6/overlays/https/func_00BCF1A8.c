@@ -10,19 +10,19 @@ extern void BIO_free(s32);
 s32 BIO_pop(s32);
 
 // src: PES6 src/overlays/https/func_00BCF1A8.c func_00BCF1A8
-void ssl_free_wbio_buffer(void *arg0) {
-    s32 temp_a0;
-    s32 temp_v0;
+void ssl_free_wbio_buffer(void *ssl) {
+    s32 bbio;
+    s32 next;
 
-    temp_a0 = ((SslcConn *)arg0)->bbio;
-    if (temp_a0 != 0) {
-        if (temp_a0 == ((SslcConn *)arg0)->wbio) {
-            temp_v0 = BIO_pop(temp_a0);
-            if (temp_v0 != 0) {
-                ((SslcConn *)arg0)->wbio = temp_v0;
+    bbio = ((SslcConn *)ssl)->bbio;
+    if (bbio != 0) {
+        if (bbio == ((SslcConn *)ssl)->wbio) {
+            next = BIO_pop(bbio);
+            if (next != 0) {
+                ((SslcConn *)ssl)->wbio = next;
             }
         }
-        BIO_free(((SslcConn *)arg0)->bbio);
-        ((SslcConn *)arg0)->bbio = 0;
+        BIO_free(((SslcConn *)ssl)->bbio);
+        ((SslcConn *)ssl)->bbio = 0;
     }
 }

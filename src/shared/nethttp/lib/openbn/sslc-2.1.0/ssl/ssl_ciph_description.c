@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c).
+   SSL_CIPHER_description: one printable line for a cipher suite: protocol, key exchange, authentication, cipher with
+   its key bits, MAC and the export mark. */
 
 /* ssl/ssl_ciph.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -112,6 +114,7 @@ extern char D_0071F4F0[];
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_description
 #line 639
 
+/* @bug: an export ephemeral Diffie-Hellman suite is described as "DSA(bits)". */
 char *SSL_CIPHER_description(cipher, buf, len)
 SSL_CIPHER *cipher;
 char *buf;

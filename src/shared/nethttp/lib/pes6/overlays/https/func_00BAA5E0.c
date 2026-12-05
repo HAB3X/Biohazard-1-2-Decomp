@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BUF_MEM_grow.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BUF_MEM_grow: changes a buffer's length, zeroing reused space and reallocating with 16 spare bytes; returns the
+   new length or 0.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAA5E0.c. */
 
 #include "nethttp/sslc/err.h"

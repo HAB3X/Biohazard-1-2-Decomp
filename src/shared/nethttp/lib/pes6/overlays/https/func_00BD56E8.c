@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: rsa_sign_ASN1_OCTET_STRING_cb.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   rsa_sign_ASN1_OCTET_STRING_cb: signs data wrapped as a DER OCTET STRING with the private key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD56E8.c. */
 
 #include "nethttp/sslc/err.h"

@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_code.c). OP_CTX_code, OP_CTX_free, OP_CTX_reset
-   and OP_CTX_encode. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_code.c).
+   OP_CTX_code: scans a coder program once, building its label table and allocating its registers. */
 
 #include "openbn/rcom-1.1.0/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"

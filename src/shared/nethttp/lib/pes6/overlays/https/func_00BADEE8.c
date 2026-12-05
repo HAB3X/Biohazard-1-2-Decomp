@@ -9,11 +9,11 @@ M2C_UNK EVP_CIPHER_CTX_free(s32);
 
 // src: PES6 src/overlays/https/func_00BADEE8.c func_00BADEE8
 s32 crypto_sslc_cipher_ctx_final(SslcCryptoCtx *ctx) {
-    s32 temp_a0;
+    s32 cipherCtx;
 
-    temp_a0 = ctx->data;
-    if (temp_a0 != 0) {
-        EVP_CIPHER_CTX_free(temp_a0);
+    cipherCtx = ctx->data;
+    if (cipherCtx != 0) {
+        EVP_CIPHER_CTX_free(cipherCtx);
         ctx->data = 0;
     }
     return 0;

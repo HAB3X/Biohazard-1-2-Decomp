@@ -17,7 +17,7 @@ extern void BIO_set_flags(void *, s32);
 extern s32 BIO_get_retry_flags(void *);
 
 // src: PES6 src/overlays/https/func_00BA3208.c func_00BA3208
-void BIO_copy_next_retry(s32 arg0) {
-    BIO_set_flags((void *)arg0, BIO_get_retry_flags(((BioRetry *)arg0)->next_bio));
-    ((BioRetry *)arg0)->retry_reason = ((BioRetry *)arg0)->next_bio->retry_reason;
+void BIO_copy_next_retry(s32 bio) {
+    BIO_set_flags((void *)bio, BIO_get_retry_flags(((BioRetry *)bio)->next_bio));
+    ((BioRetry *)bio)->retry_reason = ((BioRetry *)bio)->next_bio->retry_reason;
 }

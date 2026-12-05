@@ -11,6 +11,7 @@
 // src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_internal.c DSA_new_internal
 #line 15
 
+/* @bug: the allocation is not checked. */
 DSA *DSA_new_internal(void) {
     DSA *ret;
 

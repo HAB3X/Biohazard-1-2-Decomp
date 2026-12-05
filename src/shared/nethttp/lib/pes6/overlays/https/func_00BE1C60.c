@@ -18,13 +18,13 @@ M2C_UNK X509_CRL_INFO_free(s32);
 extern char D_0071FA98[];
 
 // src: PES6 src/overlays/https/func_00BE1C60.c func_00BE1C60
-void X509_CRL_free(void *arg0) {
-    if (arg0 != NULL) {
-        if (R_locked_add(arg0 + 0xC, -1, 6, ((void *)D_0071FA98), 0x115) <= 0) {
-            X509_CRL_INFO_free(((SslcX509Crl *)arg0)->crl);
-            X509_ALGOR_free(((SslcX509Crl *)arg0)->sig_alg);
-            ASN1_STRING_free(((SslcX509Crl *)arg0)->signature);
-            R_free(arg0);
+void X509_CRL_free(void *crl) {
+    if (crl != NULL) {
+        if (R_locked_add(crl + 0xC, -1, 6, ((void *)D_0071FA98), 0x115) <= 0) {
+            X509_CRL_INFO_free(((SslcX509Crl *)crl)->crl);
+            X509_ALGOR_free(((SslcX509Crl *)crl)->sig_alg);
+            ASN1_STRING_free(((SslcX509Crl *)crl)->signature);
+            R_free(crl);
         }
     }
 }

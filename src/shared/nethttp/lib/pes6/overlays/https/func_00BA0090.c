@@ -18,10 +18,10 @@ M2C_UNK ASN1_STRING_free(s32);
 M2C_UNK R_free(void *);
 
 // src: PES6 src/overlays/https/func_00BA0090.c func_00BA0090
-void X509_NAME_ENTRY_free(void *arg0) {
-    if (arg0 != NULL) {
-        ASN1_OBJECT_free(((NameEntry *)arg0)->object);
-        ASN1_STRING_free(((NameEntry *)arg0)->value);
-        R_free(arg0);
+void X509_NAME_ENTRY_free(void *entry) {
+    if (entry != NULL) {
+        ASN1_OBJECT_free(((NameEntry *)entry)->object);
+        ASN1_STRING_free(((NameEntry *)entry)->value);
+        R_free(entry);
     }
 }

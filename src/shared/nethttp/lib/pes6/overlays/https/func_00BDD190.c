@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_LOOKUP_new; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509_LOOKUP_new: allocates a lookup for a method and runs the method's constructor. Derived from SSLeay / OpenSSL
+   (notice below). */
 
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_LOOKUP_new).
  * licence: ssleay (see THIRD_PARTY.md) */

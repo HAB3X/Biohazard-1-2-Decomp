@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ERR_set_error_data; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   ERR_set_error_data: attaches a text to the newest error. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_set_error_data).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,13 +61,14 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BB37E8 ERR_get_state
 #include "pes6/https/error_state.h"
 
+/* @bug: when top is 0 the text goes to the last slot while its flags go to slot 0. SSLeay does the same. */
 // src: PES6 src/overlays/https/func_00BB39C0.c func_00BB39C0
 void ERR_set_error_data(char *data, int flags) {
-    ERR_STATE *state = func_00BB37E8();
+    ERR_STATE *state = ERR_get_state();
     int index = state->top;
     if (index == 0) {
         index = ERR_NUM_ERRORS - 1;

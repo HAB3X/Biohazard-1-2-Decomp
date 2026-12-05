@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_cmp.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_cmp: signed comparison of two numbers; a null number sorts after a real one.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA4AE0.c. */
 
 #include "pes6/https/ssleay_091b_types.h"

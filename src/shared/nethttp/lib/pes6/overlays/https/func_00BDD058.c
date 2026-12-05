@@ -15,6 +15,6 @@ extern s32 OBJ_obj2nid(void *);
 extern s32 EVP_PKEY_type(s32);
 
 // src: PES6 src/overlays/https/func_00BDD058.c func_00BDD058
-void X509_get_signature_type(void *arg0) {
-    EVP_PKEY_type(OBJ_obj2nid(*((CertSig *)arg0)->sig_alg));
+void X509_get_signature_type(void *cert) {
+    EVP_PKEY_type(OBJ_obj2nid(*((CertSig *)cert)->sig_alg));
 }

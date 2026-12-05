@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (sk_set_cmp.c). sk_set_cmp_func, from crypto/stack/stack.c of
-   SSLeay. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (sk_set_cmp.c).
+   sk_set_cmp_func: changes a stack's comparison, marking it unsorted when it differs. */
 
 /* crypto/stack/sk_set_cmp.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

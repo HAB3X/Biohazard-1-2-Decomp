@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dh_meth_new.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dh_meth_new.c).
+   DH_new_meth: a Diffie-Hellman object with its PK context, value list and random generator. */
 
 #include <string.h>
 #include <stdio.h>

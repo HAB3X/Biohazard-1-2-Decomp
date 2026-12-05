@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
+   TLS 1's key block setup and record MAC. */
 
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,6 +69,8 @@ int tls1_generate_key_block();
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_setup_key_block
 #line 332
 
+/* @bug: when the second allocation or the generation fails, the buffers already allocated are leaked. SSLeay does
+   the same. */
 int tls1_setup_key_block(s)
 SSL *s;
 {

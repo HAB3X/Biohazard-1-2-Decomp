@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_access.c). The accessors from SSL_set_shutdown to
-   SSL_get_verify_result, from ssl/ssl_lib.c. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_access.c).
+   Connection accessors for the protocol version and the application data and alert callbacks. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

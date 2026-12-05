@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: crypto_sslc_ecdh_key_exch_phase_2. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   crypto_sslc_ecdh_key_exch_phase_2: ECDH is a stub here; fills 256 bytes of output with zeros. */
 
 #include "pes6/types.h"
 

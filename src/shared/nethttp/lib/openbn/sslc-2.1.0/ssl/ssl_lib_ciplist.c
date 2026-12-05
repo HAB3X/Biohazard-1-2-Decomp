@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ciplist.c). ssl_cipher_list_to_bytes and
-   ssl_bytes_to_cipher_list, from ssl/ssl_lib.c. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ciplist.c).
+   ssl_cipher_list_to_bytes: writes a cipher list as wire bytes, or only measures it when p is null. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -64,10 +64,6 @@
 #include "openbn/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "openbn/sslc-2.1.0/ssl/ssl_locl.h"
 
-/* SSL-C: struct ssl_rw_st (the two symmetric blocks of ssl_st) is in ssl.h: ssl3_change_cipher_state
- * uses it too. */
-
-/* Used to change an SSL_CTXs default SSL method type */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ciplist.c ssl_cipher_list_to_bytes
 int ssl_cipher_list_to_bytes(s, sk, p)
 SSL *s;

@@ -189,14 +189,23 @@ typedef struct {
     u8 unk14[4];
     s32 low;            /* 0x18: value counts down to this */
     s32 rate;           /* 0x1C */
-    u8 unk20[0x2D - 0x20];
+    s16 unk20;          /* 0x20: the pages in all the records seen (func_00555050) */
+    s16 unk22;          /* 0x22: the page shown, among those */
+    s16 unk24;          /* 0x24: the record shown */
+    s16 unk26;          /* 0x26: its page */
+    s8 unk28;           /* 0x28: the record list picked */
+    s8 unk29;           /* 0x29: its record */
+    s8 unk2A;           /* 0x2A: the first list shown */
+    s8 unk2B;           /* 0x2B: the first record shown */
+    s8 unk2C;           /* 0x2C: lists */
     u8 cursor;          /* 0x2D: unk6's line among the ones shown */
     u8 first;           /* 0x2E: the first line shown */
     u8 lines;           /* 0x2F */
     u8 unk30[0x35 - 0x30];
     s8 unk35;           /* 0x35 */
     s8 unk36;           /* 0x36 */
-    u8 unk37[0x3A - 0x37];
+    u8 unk37[2];
+    s8 unk39;           /* 0x39: the picked line is not lit */
     u8 unk3A;           /* 0x3A */
     u8 unk3B;
     s32 music;          /* 0x3C: the menu's movie runs */
@@ -209,7 +218,8 @@ typedef struct {
     s8 who;             /* 0x00: -1: all three */
     u8 unk1;
     u16 bit;            /* 0x02: its flag */
-    u8 unk4[0x10 - 4];
+    s32 cost;           /* 0x04: the points to buy it */
+    u8 unk8[0x10 - 8];
     u16 id;             /* 0x10 */
     u8 unk12[2];
 } RecordEntry;
@@ -234,6 +244,79 @@ extern RecordEntry *D_0055C080[];       /* per list */
 extern RecordLine D_005A4080[];
 extern void (*D_0055FAF0[])(u8 *s);     /* the screens' steps */
 extern void (*D_0055FB80[])(MenuState *m);
+
+typedef struct {
+    u8 unk0[4];
+    u16 pick;           /* 0x04: the records menu's line */
+    u8 unk6[0x18 - 6];
+    s32 tex[0x10];      /* 0x18 */
+    s32 unk58;          /* 0x58 */
+    u8 unk5C[4];
+    s32 unk60;          /* 0x60 */
+    u8 unk64[0x154 - 0x64];
+    s32 wait;           /* 0x154: frames left */
+    u8 unk158[4];
+    s32 unk15C;         /* 0x15C */
+} MenuWork;
+typedef struct {
+    s16 x;
+    s16 y;
+} MenuPos;
+extern MenuText D_0055A5F0[];     /* the records menu's boxes and lines (the title's fonts) */
+extern MenuPos D_0055A5A0[];
+extern char *D_0055A5D0[];
+extern u32 D_0023A448;            /* a box's colour, and the picked one's */
+extern u32 D_0023A44C;
+s32 strlen(const char *s);
+extern void *D_0023BE40;        /* the demo work */
+void func_0054BFF0(MenuText *t, s32 n, u32 color);
+void func_001B4300(s32 a);
+void func_001B4320(s32 x, s32 y);
+void func_001B4340(s32 a);
+void func_001B4370(s32 a);
+void func_001B4380(u32 color);
+void func_001B43C0(char *s);
+
+/* The records menu drawn: its boxes, the picked line lit, title and prompts (as File 2's
+   func_00563000). */
+#ifdef NON_MATCHING   /* the loop computes the two tables' addresses in another order */
+void func_00552410(void) {
+    MenuText box;
+    s32 i;
+    s32 x;
+    s32 y;
+    s32 w;
+
+    func_0054BFF0(D_0055A5F0, 7, -1);
+    for (i = 0; i < 2; i++) {
+        box = D_0055A5F0[i + 7];
+        if (i == ((MenuWork *)D_0023BE40)->pick) {
+            func_0054BFF0(&box, 1, D_0023A44C);
+        } else {
+            func_0054BFF0(&box, 1, D_0023A448);
+        }
+    }
+    func_001B4340(-2);
+    func_001B4300(0x18);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    func_001B4320(D_0055A5A0[0].x, D_0055A5A0[0].y);
+    func_001B43C0(D_0055A5D0[0]);
+    for (i = 1; i < 3; i++) {
+        char **line;
+
+        y = D_0055A5A0[i].y;
+        line = &D_0055A5D0[i];
+        x = 0xA0;
+        w = strlen(*line);
+        x += (0x140 - w * 12) / 2;
+        func_001B4320(x, y);
+        func_001B43C0(*line);
+    }
+    func_001B4320(D_0055A5A0[6].x, D_0055A5A0[6].y);
+    func_001B43C0(D_0055A5D0[6]);
+}
+#endif
 
 void func_00552B80(void) {
     memset(D_005A4420, 0, sizeof(MenuState));
@@ -372,11 +455,6 @@ u8 func_00555780(MenuFade *f, s32 in) {
 
 /* Draws n menu items like func_005578F0, with the title's fonts (D_00559690, textures from the demo work's list
    at 0x18; entry 2 is left out while its 0x15C is set). */
-typedef struct {
-    u8 unk0[0x18];
-    s32 tex[(0x15C - 0x18) / 4]; /* 0x18 */
-    s32 unk15C;         /* 0x15C */
-} MenuWork;
 extern MenuFont D_00559690[];
 
 void func_0054BFF0(MenuText *t, s32 n, u32 color) {
@@ -438,7 +516,14 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
     }
 }
 
-extern s8 *D_0023BE44;          /* the demo's page number */
+typedef struct {
+    s8 page;            /* 0x00: the demo's page number */
+    u8 unk1[7];
+    u16 pressed;        /* 0x08: the frame's buttons */
+    u8 unkA[0x2C - 0xA];
+    f32 unk2C;          /* 0x2C: the bar's length (below 0: none) */
+} DemoPages;
+extern DemoPages *D_0023BE44;
 extern MenuText D_0055A250[];
 extern char *D_0023A780;        /* the page's heading */
 void func_001B4300(s32 a);
@@ -449,14 +534,99 @@ void func_001B4380(u32 color);
 void func_001B43C0(char *s);
 s32 strlen(const char *s);
 
-#ifdef NON_MATCHING   /* the heading's centring puts its constant in another register (4 instructions) */
+void func_0054CDD0(void);
+void func_0054CEC0(void);
+/* The demo's task work: the title's, with the demo work after it. */
+typedef struct {
+    u8 unk0;
+    s8 sub;             /* 0x01 */
+    u8 unk2[0x18 - 2];
+    s32 tex[4];         /* 0x18: the title's textures */
+    u8 unk28[0x58 - 0x28];
+    u16 pressed;        /* 0x58: buttons pressed (sticks too) */
+    u8 unk5A[0x224 - 0x5A];
+    u8 demo[0x188];     /* 0x224: D_0023BE40 */
+} DemoTask;
+extern u8 *D_003065DC[];            /* (Options) work buffer */
+void func_001BA7A0(s32 n);
+void func_001D6CE0(void);
+void func_001D6CD0(void);
+void flSndAllStop(void);
+void func_001BA870(void);
+void func_001AE7E0(void);
+void func_005403B0(DemoTask *w);
+void func_0054BFE0(void);
+void func_0054C370(DemoPages *p, DemoTask *w);
+
+/* The demo screen's pages: sets its work up, runs the pages (func_0054C370) until page 100, then
+   goes back to the title. */
+void func_0054CBB0(DemoTask *w) {
+    u16 pressed = w->pressed;
+
+    switch (w->sub) {
+    case 0:
+        D_0023BE40 = w->demo;
+        memset(D_0023BE40, 0, 0x188);
+        ((MenuWork *)D_0023BE40)->tex[0] = w->tex[0];
+        ((MenuWork *)D_0023BE40)->tex[1] = w->tex[1];
+        ((MenuWork *)D_0023BE40)->tex[2] = w->tex[2];
+        ((MenuWork *)D_0023BE40)->tex[3] = w->tex[3];
+        ((MenuWork *)D_0023BE40)->unk58 = 0;
+        ((MenuWork *)D_0023BE40)->unk60 = 0;
+        func_001BA7A0(10);
+        ((MenuWork *)D_0023BE40)->wait = 10;
+        w->sub++;
+        break;
+    case 1:
+        if (--((MenuWork *)D_0023BE40)->wait == 0) {
+            func_001D6CE0();
+            func_001B6EF0(0);
+            D_0023BE44 = (DemoPages *)D_003065DC[0];
+            memset(D_0023BE44, 0, 0x30);
+            w->sub++;
+        }
+        break;
+    case 2:
+        D_0023BE44->pressed = pressed;
+        func_0054C370(D_0023BE44, w);
+        if (D_0023BE44->page == 100) {
+            w->sub++;
+        }
+        break;
+    case 3:
+        func_001BA7A0(9);
+        ((MenuWork *)D_0023BE40)->wait = 10;
+        w->sub++;
+        break;
+    case 4:
+        if (--((MenuWork *)D_0023BE40)->wait == 0) {
+            flSndAllStop();
+            func_001BA870();
+            func_001D6CD0();
+            func_001AE7E0();
+            func_005403B0(w);
+            func_0054BFE0();
+            return;
+        }
+        break;
+    }
+    if (w->sub >= 2) {
+        if (D_0023BE44->page >= 3 && D_0023BE44->page < 11) {
+            func_0054CEC0();
+        } else {
+            func_0054CDD0();
+        }
+    }
+}
+
 /* Draws the page's boxes (6 once past page 10, 15 before) and its heading centred. */
 void func_0054CDD0(void) {
     MenuText *t;
     s32 i;
+    s32 width;
 
     t = D_0055A250;
-    if (*D_0023BE44 > 10) {
+    if (D_0023BE44->page > 10) {
         for (i = 0; i < 6; i++, t++) {
             func_0054BFF0(t, 1, -1);
         }
@@ -469,13 +639,274 @@ void func_0054CDD0(void) {
     func_001B4300(0x18);
     func_001B4370(0);
     func_001B4380(0x80808080);
-    func_001B4320((0x280 - strlen(D_0023A780) * 12) / 2, 0x32);
+    width = strlen(D_0023A780);
+    func_001B4320((0x280 - width * 12) / 2, 0x32);
     func_001B43C0(D_0023A780);
 }
-#else
-void func_0054CDD0(void);
+
+typedef struct {
+    s16 x;
+    s16 y;
+} PagePos;
+extern MenuText D_0055A310[];
+extern MenuText D_0055A3D0[];
+extern f32 D_00239CC8;
+extern PagePos D_0023A450[2];
+extern char *D_0023A784;
+char **func_001C0220(s32 a);
+void func_0054D050(void);
+
+/* A page of the demo: its boxes, the bar (page 10 has none), the two prompts and the heading. */
+void func_0054CEC0(void) {
+    MenuText bar;
+    MenuText *t;
+    f32 len;
+    s32 i;
+    s32 width;
+    char **msg;
+
+    func_001B4340(-2);
+    func_001B4300(0x12);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    func_0054BFF0(D_0055A310, 0xF, -1);
+    if (D_0023BE44->page != 10) {
+        len = D_0023BE44->unk2C;
+        if (len < 0.0f) {
+            len = 0.0f;
+        }
+        for (t = D_0055A3D0, i = 0; i < 3; i++, t++) {
+            func_0054BFF0(t, 1, -1);
+        }
+        bar = *t;
+        bar.w = D_00239CC8 * len;
+        func_0054BFF0(&bar, 1, -1);
+        func_0054D050();
+        msg = func_001C0220(9);
+        func_001B4320(D_0023A450[0].x, D_0023A450[0].y);
+        func_001B43C0(msg[0]);
+        func_001B4320(D_0023A450[1].x, D_0023A450[1].y);
+        func_001B43C0(msg[1]);
+    }
+    func_001B4300(0x18);
+    width = strlen(D_0023A784);
+    func_001B4320((0x280 - width * 12) / 2, 0x32);
+    func_001B43C0(D_0023A784);
+}
+
+/* A count as a page shows it (at most 9999). */
+static inline s32 PageCount(s32 n) {
+    /* match: written as a self-assigning ternary the branch keeps its delay slot empty. */
+    n = n > 9999 ? 9999 : n;
+    return n;
+}
+
+extern char D_00563F80[][0x100];    /* the record page's lines */
+extern u32 D_00304110[];
+extern u32 D_0030242C[];
+extern s32 D_00302430[];
+extern u32 D_00305F14[];
+extern s32 D_00304114[];
+extern u16 D_00305DCC[];
+extern u16 D_003040E8[];
+extern f32 D_00239CC0;
+extern char D_00560FA0[];
+extern char D_00560FC0[];
+extern char D_00560FD8[];
+extern char D_00560FF0[];
+extern char D_00561010[];
+extern char D_00561020[];
+extern char D_00561040[];
+extern char D_00561080[];
+extern char D_005610C0[];
+extern char D_00561100[];
+extern char D_00561118[];
+extern char D_00561120[];
+extern char D_00561138[];
+extern char D_00561140[];
+extern char D_00561158[];
+extern char D_00561168[];
+extern char D_00561178[];
+extern char D_00561188[];
+extern char D_00561198[];
+extern char D_005611B0[];
+extern char D_005613B0[];
+extern char D_005613E0[];
+extern char D_00561408[];
+extern char D_00561410[];
+extern char D_00561438[];
+extern char D_00561448[];
+extern char D_00561458[];
+extern char D_00561468[];
+extern char D_00561480[];
+extern char D_005614B0[];
+extern char D_005614E0[];
+extern char D_00561500[];
+extern char D_00561520[];
+extern char D_00561540[];
+char *strcpy(char *to, const char *from);
+s32 sprintf(char *s, const char *f, ...);
+void func_0034D2B0(u8 n, u8 *out);
+void func_0034D3C0(u8 n, u8 *out);
+void func_0034D120(u8 n, u8 *out);
+s8 func_0034D020(u8 n);
+u8 func_0034D4C0(u8 n);
+
+/* Page 1 of file 1's records (D_00563F80's lines): the play time, the money, the share of each kind
+   of enemy beaten, the distance, the items, the shares of func_0034D120 and func_0034D4C0. The lines. */
+#ifdef NON_MATCHING   /* the distance's float registers rotate (8 instructions) */
+#pragma push
+#pragma optimization_level 4
+s32 func_0054D8D0(void) {
+    u8 pct[9];
+    u32 t;
+    s32 h;
+    s32 m;
+    u32 money;
+    f32 dist;
+
+    memset(D_00563F80, 0, 0x40000);
+    strcpy(D_00563F80[0], D_00560FA0);
+    strcpy(D_00563F80[1], D_00560FC0);
+    t = D_00304110[0];
+    t = t > 0x405F7DFFU ? 0x405F7DFF : t;
+    h = (s32)t / 108000;
+    m = (s32)(t - h * 108000) / 1800;
+    sprintf(D_00563F80[2], D_00560FD8, h, m);
+    strcpy(D_00563F80[4], D_00560FF0);
+    money = D_00305F14[0];
+    money = money > 9999999U ? 9999999 : money;
+    sprintf(D_00563F80[5], D_00561010, money);
+    strcpy(D_00563F80[7], D_00561020);
+    func_0034D2B0(1, pct);
+    sprintf(D_00563F80[8], D_00561040, pct[0], pct[1], pct[2]);
+    sprintf(D_00563F80[9], D_00561080, pct[3], pct[4], pct[5]);
+    sprintf(D_00563F80[10], D_005610C0, pct[6], pct[7], pct[8]);
+    strcpy(D_00563F80[12], D_00561100);
+    dist = (f32)D_00304114[0] / (f32)100000;
+    if (!(dist <= D_00239CC0)) {
+        dist = D_00239CC0;
+    }
+    sprintf(D_00563F80[13], D_00561118, dist);
+    strcpy(D_00563F80[15], D_00561120);
+    sprintf(D_00563F80[16], D_00561138, func_0034D020(1));
+    strcpy(D_00563F80[18], D_00561140);
+    func_0034D120(1, pct);
+    sprintf(D_00563F80[19], D_00561158, pct[0]);
+    sprintf(D_00563F80[20], D_00561168, pct[1]);
+    sprintf(D_00563F80[21], D_00561178, pct[2]);
+    sprintf(D_00563F80[22], D_00561188, pct[3]);
+    sprintf(D_00563F80[23], D_00561198, pct[4]);
+    strcpy(D_00563F80[25], D_005611B0);
+    sprintf(D_00563F80[26], D_00561138, func_0034D4C0(1));
+    return 27;
+}
+#pragma pop
 #endif
 
+/* Page 2 of file 1's records: its use of items (func_0034D3C0's shares) and five counts. */
+s32 func_0054E0C0(void) {
+    u8 pct[4];
+
+    memset(D_00563F80, 0, 0x40000);
+    strcpy(D_00563F80[0], D_005613B0);
+    strcpy(D_00563F80[1], D_005613E0);
+    sprintf(D_00563F80[2], D_00561408, PageCount(D_00305DCC[0]));
+    strcpy(D_00563F80[4], D_00561410);
+    func_0034D3C0(1, pct);
+    sprintf(D_00563F80[5], D_00561438, pct[0]);
+    sprintf(D_00563F80[6], D_00561448, pct[1]);
+    sprintf(D_00563F80[7], D_00561458, pct[2]);
+    sprintf(D_00563F80[8], D_00561468, pct[3]);
+    strcpy(D_00563F80[10], D_00561480);
+    sprintf(D_00563F80[11], D_00561408, PageCount(D_00305DCC[1]));
+    strcpy(D_00563F80[13], D_005614B0);
+    sprintf(D_00563F80[14], D_00561408, PageCount(D_00305DCC[2]));
+    strcpy(D_00563F80[16], D_005614E0);
+    sprintf(D_00563F80[17], D_00561500, PageCount(D_00305DCC[3]));
+    sprintf(D_00563F80[18], D_00561520, PageCount(D_00305DCC[4]));
+    strcpy(D_00563F80[20], D_00561540);
+    sprintf(D_00563F80[21], D_00561408, PageCount(D_00305DCC[5]));
+    return 22;
+}
+
+/* Page 1 of file 0's records (D_00563F80's lines): the play time, the money, the share of each kind
+   of enemy beaten, the distance, the items, the shares of func_0034D120 and func_0034D4C0. The lines. */
+#ifdef NON_MATCHING   /* the distance's float registers rotate (8 instructions) */
+#pragma push
+#pragma optimization_level 4
+s32 func_0054F660(void) {
+    u8 pct[9];
+    u32 t;
+    s32 h;
+    s32 m;
+    u32 money;
+    f32 dist;
+
+    memset(D_00563F80, 0, 0x40000);
+    strcpy(D_00563F80[0], D_00560FA0);
+    strcpy(D_00563F80[1], D_00560FC0);
+    t = D_0030242C[0];
+    t = t > 0x405F7DFFU ? 0x405F7DFF : t;
+    h = (s32)t / 108000;
+    m = (s32)(t - h * 108000) / 1800;
+    sprintf(D_00563F80[2], D_00560FD8, h, m);
+    strcpy(D_00563F80[4], D_00560FF0);
+    money = D_00305F14[0];
+    money = money > 9999999U ? 9999999 : money;
+    sprintf(D_00563F80[5], D_00561010, money);
+    strcpy(D_00563F80[7], D_00561020);
+    func_0034D2B0(0, pct);
+    sprintf(D_00563F80[8], D_00561040, pct[0], pct[1], pct[2]);
+    sprintf(D_00563F80[9], D_00561080, pct[3], pct[4], pct[5]);
+    sprintf(D_00563F80[10], D_005610C0, pct[6], pct[7], pct[8]);
+    strcpy(D_00563F80[12], D_00561100);
+    dist = (f32)D_00302430[0] / (f32)100000;
+    if (!(dist <= D_00239CC0)) {
+        dist = D_00239CC0;
+    }
+    sprintf(D_00563F80[13], D_00561118, dist);
+    strcpy(D_00563F80[15], D_00561120);
+    sprintf(D_00563F80[16], D_00561138, func_0034D020(0));
+    strcpy(D_00563F80[18], D_00561140);
+    func_0034D120(0, pct);
+    sprintf(D_00563F80[19], D_00561158, pct[0]);
+    sprintf(D_00563F80[20], D_00561168, pct[1]);
+    sprintf(D_00563F80[21], D_00561178, pct[2]);
+    sprintf(D_00563F80[22], D_00561188, pct[3]);
+    sprintf(D_00563F80[23], D_00561198, pct[4]);
+    strcpy(D_00563F80[25], D_005611B0);
+    sprintf(D_00563F80[26], D_00561138, func_0034D4C0(0));
+    return 27;
+}
+#pragma pop
+#endif
+
+/* Page 2 of file 0's records: its use of items (func_0034D3C0's shares) and five counts. */
+s32 func_0054FE50(void) {
+    u8 pct[4];
+
+    memset(D_00563F80, 0, 0x40000);
+    strcpy(D_00563F80[0], D_005613B0);
+    strcpy(D_00563F80[1], D_005613E0);
+    sprintf(D_00563F80[2], D_00561408, PageCount(D_003040E8[0]));
+    strcpy(D_00563F80[4], D_00561410);
+    func_0034D3C0(0, pct);
+    sprintf(D_00563F80[5], D_00561438, pct[0]);
+    sprintf(D_00563F80[6], D_00561448, pct[1]);
+    sprintf(D_00563F80[7], D_00561458, pct[2]);
+    sprintf(D_00563F80[8], D_00561468, pct[3]);
+    strcpy(D_00563F80[10], D_00561480);
+    sprintf(D_00563F80[11], D_00561408, PageCount(D_003040E8[1]));
+    strcpy(D_00563F80[13], D_005614B0);
+    sprintf(D_00563F80[14], D_00561408, PageCount(D_003040E8[2]));
+    strcpy(D_00563F80[16], D_005614E0);
+    sprintf(D_00563F80[17], D_00561500, PageCount(D_003040E8[3]));
+    sprintf(D_00563F80[18], D_00561520, PageCount(D_003040E8[4]));
+    strcpy(D_00563F80[20], D_00561540);
+    sprintf(D_00563F80[21], D_00561408, PageCount(D_003040E8[5]));
+    return 22;
+}
 
 /* Bit `bit` of player who's (-1: the first) two 256-bit sets. */
 extern u32 D_00305DF4[][8];
@@ -522,7 +953,7 @@ typedef struct {
 } Box4;
 void func_001AB0A0(Box4 *b);
 
-void func_00557AF0(MenuText *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3) {
+void func_00557AF0(MenuText *t, MenuFont *unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3) {
     Box4 b;
     s32 i;
     s16 *y0;
@@ -553,6 +984,29 @@ typedef struct {
     u16 x, y, w, h;
 } MenuRect;
 extern MenuRect D_0055FBC0[];
+
+/* The yes/no window over the records (unk35 2: with the cursor and the question). */
+void func_00557640(MenuState *m) {
+    MenuText t;
+
+    switch ((u8)m->unk35) {
+    case 1:
+        func_005578F0(&D_0055CE00[116], D_0055CA80, 9, -1);
+        break;
+    case 2:
+        func_005578F0(&D_0055CE00[116], D_0055CA80, 9, -1);
+        t = D_0055CE00[63];
+        t.y = 0xDC;
+        if (m->unk5 != 0) {
+            t.x += 0x80;
+        }
+        func_005578F0(&t, D_0055CA80, 1, -1);
+        func_001B3720(0, 0x80, 0xC8, 1, 0x14, D_0055FAA0[2]);
+        func_001B3720(0, 0xEE, 0xDC, 1, 0x14, D_0055FAA0[3]);
+        func_001B3720(0, 0x16E, 0xDC, 1, 0x14, D_0055FAA0[4]);
+        break;
+    }
+}
 
 void func_00557790(MenuFade *f, u8 k);
 #ifdef NON_MATCHING   /* register allocation and the width test's block order differ (the original keeps the width in a1 across both arms) */
@@ -665,6 +1119,175 @@ void func_00557510(void *w, s16 x, s16 y, s16 shown, s16 total, s16 pos, s16 hei
         *ty += 8;
     }
 }
+
+void func_001B3720(s32 a, s32 x, s32 y, s32 b, s32 c, s32 d);
+
+extern char D_005A3F80[];           /* the count being formatted */
+extern char *D_0055FB40[];          /* its digits (full width) */
+extern char *D_0055FB3C[];          /* and what goes before it */
+extern char *D_0055FA50[];          /* per record id: its name */
+char *strcpy(char *to, const char *from);
+char *strcat(char *to, const char *from);
+
+/* A record's pages (14 bytes). */
+typedef struct {
+    s16 id;             /* the picture (D_0055DF90) */
+    s16 n;              /* its sprites */
+} PagePic;
+typedef struct {
+    u16 count;          /* 0x0: pages */
+    PagePic page[3];    /* 0x2 */
+} RecordPages;          /* 0xE */
+extern RecordPages D_0055C0A0[];
+extern MenuText D_0055DF90[];
+extern MenuFont D_0055DCA0[];
+
+/* A record's page drawn, with the page's number and the pages in all. */
+#ifdef NON_MATCHING   /* one delay slot before the second number's loop (2 instructions) */
+void func_005566C0(MenuState *m) {
+    MenuText t;
+    s32 v;
+    s16 *x;
+    s16 x0;
+
+    func_005578F0(&D_0055DF90[D_0055C0A0[m->unk24].page[m->unk26].id], D_0055DCA0,
+                  D_0055C0A0[m->unk24].page[m->unk26].n, -1);
+    func_005578F0(&D_0055CE00[84], D_0055CA80, 2, -1);
+    func_005578F0(&D_0055CE00[86], D_0055CA80, 2, -1);
+    t = D_0055CE00[102];
+    x = &t.x;
+    v = m->unk20;
+    x0 = *x;
+    if (v <= 0) {
+        v = 0;
+    }
+    do {
+        t.id = v % 10 + 0x15;
+        func_005578F0(&t, D_0055CA80, 1, -1);
+        *x -= 0x10;
+        v /= 10;
+    } while (v > 0);
+    *x = x0 - 0x30;
+    v = m->unk22;
+    if (v <= 0) {
+        v = 0;
+    }
+    do {
+        t.id = v % 10 + 0x15;
+        func_005578F0(&t, D_0055CA80, 1, -1);
+        *x -= 0x10;
+        v /= 10;
+    } while (v > 0);
+}
+#endif
+
+extern MenuText D_0055E400[];       /* per record: its picture */
+extern MenuFont D_0055E280[];
+extern char **D_0055F610[];         /* per record: its text's lines, NULL-ended */
+extern char **D_0055F880[];         /* per record: its second text */
+extern char *D_0055F900[];
+
+/* The record window drawn (unk35 1: without its text). */
+void func_005568A0(MenuState *m) {
+    char **line;
+    s16 y;
+
+    switch ((u8)m->unk35) {
+    case 1:
+        func_005578F0(&D_0055CE00[64], D_0055CA80, 0xB, -1);
+        func_005578F0(&D_0055CE00[129], D_0055CA80, 1, -1);
+        func_005578F0(&D_0055E400[m->unk6], D_0055E280, 1, -1);
+        break;
+    case 2:
+        func_005578F0(&D_0055CE00[64], D_0055CA80, 0xB, -1);
+        func_005578F0(&D_0055CE00[129], D_0055CA80, 1, -1);
+        func_005578F0(&D_0055E400[m->unk6], D_0055E280, 1, -1);
+        for (line = D_0055F610[m->unk6], y = 0x74; *line != NULL; line++, y += 0x14) {
+            func_001B3720(0, 0x158, y, 1, 0x14, (s32)*line);
+        }
+        for (line = D_0055F880[m->unk6], y = 0xEA; *line != NULL; line++, y += 0x14) {
+            func_001B3720(0, 0x158, y, 1, 0x14, (s32)*line);
+        }
+        for (line = D_0055F900, y = 0x138; *line != NULL; line++, y += 0x14) {
+            func_001B3720(0, 0x158, y, 1, 0x14, (s32)*line);
+        }
+        break;
+    }
+}
+
+/* The record list window (unk35 1: without its list): the picked line lit with its scroll bar,
+   four records with the number of times each was seen, and the prompts. */
+#ifdef NON_MATCHING   /* four instructions: the original forms the last string's address after the other arguments */
+#pragma push
+#pragma opt_loop_invariants off
+void func_00556AC0(MenuState *m) {
+    RecordLine *r;
+    s16 total;
+    MenuText t;
+    u16 i;
+    s16 n;
+    char num[0x100];
+    s16 x;
+    s32 y;
+    s8 k;
+
+    switch ((u8)m->unk35) {
+    case 1:
+        func_005578F0(&D_0055CE00[88], D_0055CA80, 0xB, -1);
+        break;
+    case 2:
+        func_005578F0(&D_0055CE00[88], D_0055CA80, 3, -1);
+        if (m->unk39 == 0) {
+            t = D_0055CE00[105];
+            t.y += (s16)(((s8)m->cursor - (s8)m->first) * 24);
+            func_00557AF0(&t, D_0055CA80, 1, 0, 0xFFFF0000, 0, 0xFFFF0000);
+            t = D_0055CE00[125];
+            t.y += (s16)(((s8)m->cursor - (s8)m->first) * 24);
+            func_00557AF0(&t, D_0055CA80, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
+        }
+        func_005578F0(&D_0055CE00[91], D_0055CA80, 8, -1);
+        total = (s8)m->lines - 4;
+        if (total < 0) {
+            total = 0;
+        }
+        func_00557510(m, 0x204, 0xB8, 7, total, (s8)m->first, 0x38);
+        for (i = 0; i < 4; i++) {
+            k = (s8)m->first + i;
+            if (k >= (s8)m->lines) {
+                break;
+            }
+            r = &D_005A4080[k];
+            y = i * 24 + 0xA9;
+            func_001B3720(0, 0xAE, y, 1, 0x14, (s32)D_0055FA50[(s16)r->id]);
+            n = r->unk2;
+            x = 0x1AA;
+            if (n < 0) {
+                n = 0;
+            }
+            n++;
+            D_005A3F80[0] = 0;
+            do {
+                strcpy(num, D_005A3F80);
+                strcpy(D_005A3F80, D_0055FB40[(s16)(n % 10)]);
+                strcat(D_005A3F80, num);
+                x -= 0x14;
+                n /= 10;
+            } while (n > 0);
+            strcpy(num, D_005A3F80);
+            strcpy(D_005A3F80, D_0055FB3C[0]);
+            strcat(D_005A3F80, num);
+            func_001B3720(0, x, y, 0, 0x14, (s32)D_005A3F80);
+        }
+        func_005578F0(&D_0055CE00[110], D_0055CA80, 4, -1);
+        func_001B3720(0, 0x98, 0x108, 1, 0x12, D_0055FAA0[7]);
+        func_001B3720(0, 0x128, 0x108, 1, 0x12, D_0055FAA0[8]);
+        func_001B3720(0, 0xBC, 0x118, 1, 0x12, D_0055FAA0[18]);
+        func_001B3720(0, 0x154, 0x118, 1, 0x12, D_0055FAA0[10]);
+        break;
+    }
+}
+#pragma pop
+#endif
 
 /* The same for the second set of pages. */
 s32 func_0054F660(void);
@@ -838,6 +1461,416 @@ void func_00553920(MenuState *m) {
     func_001B6EF0(3);
 }
 
+void func_00555B30(MenuState *m);
+void func_005568A0(MenuState *m);
+u8 func_00555780(MenuFade *f, s32 in);
+
+/* The records' buying question: left/right moves, 0x20 buys the entry when the points cover it
+   (setting the count down's speed) or says they don't, 0x20 on "no" and 0x10 go back. */
+void func_00553740(MenuState *m) {
+    if (D_003063E0[0] & 0xC) {
+        m->unk5 ^= 1;
+        func_001B6EF0(0);
+    }
+    if (D_003063E0[0] & 0x20) {
+        if (m->unk5 == 0) {
+            RecordEntry *list = D_0055C080[m->unk4];
+
+            if (m->value >= list[m->unk6].cost) {
+                m->step++;
+                m->low = D_00301D60.value - list[m->unk6].cost;
+                m->value = D_00301D60.value;
+                m->rate = list[m->unk6].cost / 37;
+                if (m->rate < 7) {
+                    m->rate = 7;
+                } else if (m->rate % 10 < 2) {
+                    m->rate += 2;
+                }
+                func_001B6EF0(1);
+            } else {
+                m->step += 2;
+                m->wait = 30;
+                m->unk36 = 1;
+                func_001B6EF0(8);
+            }
+        } else {
+            m->step = 6;
+            m->sub = 0;
+            m->wait = 5;
+            func_001B6EF0(7);
+        }
+    } else if (D_003063E0[0] & 0x10) {
+        m->step = 6;
+        m->sub = 0;
+        m->wait = 5;
+        func_001B6EF0(7);
+    }
+}
+
+/* The records' message window: opens, waits for 0x10, closes, then back to screen 2. */
+void func_00553B70(MenuState *m) {
+    switch (m->step) {
+    case 0:
+        m->step++;
+        m->wait = 5;
+        m->unk30[3] = 0;
+        break;
+    case 1:
+        if (--m->wait <= 0) {
+            m->step++;
+            m->sub = 0;
+        }
+        break;
+    case 2:
+        if (m->sub == 0) {
+            m->sub++;
+            m->unk30[0] = 0;
+        }
+        if (func_00555780((MenuFade *)m, 0)) {
+            m->step++;
+            m->sub = 0;
+        }
+        break;
+    case 3:
+        if (D_003063E0[0] & 0x10) {
+            m->step++;
+            m->sub = 0;
+            m->wait = 5;
+            func_001B6EF0(7);
+        }
+        break;
+    case 4:
+        if (--m->wait <= 0) {
+            m->step++;
+            m->sub = 0;
+        }
+        break;
+    case 5:
+        if (m->sub == 0) {
+            m->sub++;
+            m->unk30[0] = 0;
+        }
+        if (func_00555780((MenuFade *)m, 1)) {
+            func_00554EA0((u8 *)m);
+        }
+        break;
+    }
+    func_00555990(m);
+    func_00555B30(m);
+    func_005562A0((MenuNum *)m);
+    func_005568A0(m);
+    func_00557790((MenuFade *)m, 2);
+}
+
+void func_00554130(MenuState *m);
+void func_00555B30(MenuState *m);
+void func_00555390(MenuState *m);
+void func_00556F00(MenuState *m);
+void func_00557640(MenuState *m);
+void func_00557790(MenuFade *f, u8 k);
+u8 func_00555780(MenuFade *f, s32 in);
+void func_001B6EF0(s32 id);
+void func_001BA7A0(s32 n);
+void func_001ACCC0(s32 a, s32 b, s32 c);
+void func_001AD680(s32 a, s32 b, s32 c);
+s32 func_00549210(s32 id);
+s32 func_00549550(void);
+void func_00549640(void);
+s32 func_00549470(void);
+void func_0034AB10(void);
+void func_0034ABE0(void);
+extern s32 D_003063F8[];            /* buttons repeating */
+extern u16 D_003065AA[];            /* the room */
+/* The records' list window's lists (0x7A bytes each). */
+typedef struct {
+    s16 n;
+    s16 id[0x3C];
+} RecordList;
+extern RecordList D_005A40C2[];
+
+/* The records' list window: opens, picks a list (unk28, shown from unk2A), then one of its records
+   (unk29 from unk2B), plays it (func_00554130), closes. */
+void func_00553D00(MenuState *m) {
+    s32 pad;
+
+    switch (m->step) {
+    case 0:
+        m->step++;
+        m->sub = 0;
+        m->wait = 5;
+        m->unk30[3] = 0;
+        m->unk30[4] = 0;
+        func_00555390(m);
+        break;
+    case 1:
+        if (--m->wait <= 0) {
+            m->step++;
+            m->sub = 0;
+        }
+        break;
+    case 2:
+        if (m->sub == 0) {
+            m->sub++;
+            m->unk30[0] = 0;
+        }
+        if (func_00555780((MenuFade *)m, 0)) {
+            m->step = 8;
+            m->sub = 0;
+        }
+        break;
+    case 3:
+        pad = D_003063E0[0] | D_003063F8[0];
+        if (pad & 1) {
+            if (m->unk28 > 0) {
+                m->unk28--;
+                func_001B6EF0(0);
+            } else {
+                m->unk28 = 0;
+            }
+            if (m->unk2A > m->unk28) {
+                if (--m->unk2A < 0) {
+                    m->unk2A = 0;
+                }
+            }
+        } else if (pad & 2) {
+            if (m->unk28 < m->unk2C - 1) {
+                m->unk28++;
+                func_001B6EF0(0);
+            } else {
+                m->unk28 = m->unk2C - 1;
+            }
+            if (m->unk2A + 4 <= m->unk28) {
+                m->unk2A++;
+            }
+        }
+        if (D_003063E0[0] & 0x20) {
+            m->step = 8;
+            m->unk2B = 0;
+            m->unk29 = 0;
+            func_001B6EF0(1);
+        } else if (D_003063E0[0] & 0x10) {
+            func_001B6EF0(7);
+            m->step = 10;
+            m->sub = 0;
+            m->wait = 5;
+        }
+        break;
+    case 8:
+        pad = D_003063E0[0] | D_003063F8[0];
+        if (pad & 1) {
+            if (m->unk29 > 0) {
+                m->unk29--;
+                func_001B6EF0(0);
+            } else {
+                m->unk29 = 0;
+            }
+            if (m->unk2B > m->unk29) {
+                if (--m->unk2B < 0) {
+                    m->unk2B = 0;
+                }
+            }
+        } else if (pad & 2) {
+            if (m->unk29 < D_005A40C2[m->unk28].n - 1) {
+                m->unk29++;
+                func_001B6EF0(0);
+            } else {
+                m->unk29 = D_005A40C2[m->unk28].n - 1;
+            }
+            if (m->unk2B + 4 <= m->unk29) {
+                m->unk2B++;
+            }
+        }
+        if (D_003063E0[0] & 0x20) {
+            m->step++;
+            m->sub = 0;
+            m->unk30[4] = 1;
+            func_001B6EF0(1);
+        } else if (D_003063E0[0] & 0x10) {
+            m->step = 3;
+            m->sub = 0;
+            func_001B6EF0(7);
+        }
+        break;
+    case 9:
+        func_00554130(m);
+        break;
+    case 10:
+        if (--m->wait <= 0) {
+            m->step++;
+            m->sub = 0;
+        }
+        break;
+    case 11:
+        if (m->sub == 0) {
+            m->sub++;
+            m->unk30[0] = 0;
+        }
+        if (func_00555780((MenuFade *)m, 1)) {
+            if (m->unk30[4] != 0) {
+                func_001ACCC0(0, 0x43, 0);
+            }
+            func_00554EA0((u8 *)m);
+        }
+        break;
+    }
+    if (m->step != 9) {
+        func_00555990(m);
+        func_00555B30(m);
+        func_005562A0((MenuNum *)m);
+        func_00556F00(m);
+        func_00557790((MenuFade *)m, 3);
+    }
+}
+
+/* The records' sound and movie player: stops the menu's movie, plays record unk28/unk29's, waits
+   for it (or buttons 0x10 or 0x20), then restarts the menu's movie, back at screen 8. */
+void func_00554130(MenuState *m) {
+    s32 id = D_005A40C2[m->unk28].id[m->unk29];
+
+    switch (m->sub) {
+    case 0:
+        func_001AD470();
+        func_0034ABE0();
+        m->music = 0;
+        m->frames = 0;
+        m->sub++;
+        m->wait = 10;
+        break;
+    case 1:
+        if (--m->wait == 0) {
+            m->sub++;
+        }
+        break;
+    case 2:
+        if (func_00549210(id) == -1) {
+            m->sub = 6;
+        } else {
+            m->sub++;
+            m->wait = 0;
+        }
+        break;
+    case 3:
+        if (func_00549550()) {
+            m->sub++;
+        } else {
+            m->wait++;
+            if (m->wait > 0x96) {
+                func_00549640();
+                m->wait = 10;
+                m->sub = 4;
+            }
+        }
+        break;
+    case 4:
+        if (func_00549470()) {
+            m->wait = 10;
+            m->sub++;
+        } else if (D_003063E0[0] & 0x30) {
+            func_00549640();
+            m->wait = 10;
+            m->sub++;
+        }
+        break;
+    case 5:
+        if (--m->wait == 0) {
+            m->sub++;
+            m->wait = 0x10;
+            func_0034AB10();
+            m->music = 1;
+        }
+        break;
+    case 6:
+        if (--m->wait == 0) {
+            D_003065AA[0] = 0xFFFF;
+            m->step = 8;
+            m->sub = 0;
+        }
+        break;
+    }
+}
+
+/* The records' yes/no screen: opens, moves between the answers, on "yes" goes on (else plays the
+   leaving sound and goes back to screen 9 after 30 frames), closes on 0x10. */
+void func_005548D0(MenuState *m) {
+    switch (m->step) {
+    case 0:
+        m->step++;
+        m->sub = 0;
+        m->unk5 = 1;
+        m->wait = 5;
+        break;
+    case 1:
+        if (--m->wait <= 0) {
+            m->step++;
+        }
+        break;
+    case 2:
+        if (m->sub == 0) {
+            m->sub++;
+            m->unk30[0] = 0;
+        }
+        if (func_00555780((MenuFade *)m, 0)) {
+            m->step++;
+            m->sub = 0;
+        }
+        break;
+    case 3:
+        if (D_003063E0[0] & 0xC) {
+            m->unk5 ^= 1;
+            func_001B6EF0(0);
+        }
+        if (D_003063E0[0] & 0x20) {
+            if (m->unk5 != 0) {
+                m->step++;
+                m->sub = 0;
+                m->wait = 5;
+                func_001B6EF0(7);
+            } else {
+                m->step = 6;
+                m->sub = 0;
+                m->wait = 30;
+                func_001AD680(0, 0, 10);
+                func_001B6EF0(1);
+                func_001BA7A0(7);
+            }
+        } else if (D_003063E0[0] & 0x10) {
+            m->step++;
+            m->sub = 0;
+            m->wait = 5;
+            func_001B6EF0(7);
+        }
+        break;
+    case 4:
+        if (--m->wait <= 0) {
+            m->step++;
+            m->sub = 0;
+        }
+        break;
+    case 5:
+        if (m->sub == 0) {
+            m->sub++;
+            m->unk30[0] = 0;
+        }
+        if (func_00555780((MenuFade *)m, 1)) {
+            func_00554EA0((u8 *)m);
+        }
+        break;
+    case 6:
+        if (--m->wait <= 0) {
+            m->unk1 = 9;
+            m->step = 0;
+            m->sub = 0;
+            func_0034ABE0();
+        }
+        break;
+    }
+    func_00555990(m);
+    func_00555B30(m);
+    func_005562A0((MenuNum *)m);
+    func_00557640(m);
+    func_00557790((MenuFade *)m, 1);
+}
+
 /* The records list: up (8) and down (4) move, 0x10 goes back. */
 void func_00553AA0(MenuState *m) {
     switch (m->step) {
@@ -903,3 +1936,19 @@ void func_005556A0(MenuState *m) {
     }
 }
 #endif
+
+extern u8 D_0055FBA0[][2];      /* the list tabs' two pictures */
+extern u8 D_0055FBAA[][2];      /* per list: the lit ones */
+extern u8 D_0055FBAB[][2];
+
+/* The list tabs: all five dim, then the picked list's two pictures lit. */
+void func_005559E0(MenuState *m) {
+    s8 i;
+
+    for (i = 4; i >= 0; i--) {
+        func_005578F0(&D_0055CE00[D_0055FBA0[i][0]], D_0055CA80, 1, 0xFF808080);
+        func_005578F0(&D_0055CE00[D_0055FBA0[i][1]], D_0055CA80, 1, 0xFF808080);
+    }
+    func_005578F0(&D_0055CE00[D_0055FBAA[m->unk4][0]], D_0055CA80, 1, -1);
+    func_005578F0(&D_0055CE00[D_0055FBAB[m->unk4][0]], D_0055CA80, 1, -1);
+}

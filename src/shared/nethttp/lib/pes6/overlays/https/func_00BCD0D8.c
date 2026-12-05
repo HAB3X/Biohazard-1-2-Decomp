@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl3_renegotiate_check.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   ssl3_renegotiate_check: starts a requested renegotiation once no data is waiting in either direction.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD0D8.c. */
 
 typedef struct {

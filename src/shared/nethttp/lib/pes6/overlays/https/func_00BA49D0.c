@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_bn2bin; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_bn2bin: writes the number's magnitude as big-endian bytes and returns the byte count. Derived from SSLeay /
+   OpenSSL (notice below). */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/bn/bn_lib.c (BN_bn2bin). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

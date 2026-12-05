@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem_ops.c). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem_ops.c).
+   R_EITEMS_delete: removes the item with the given keys. */
 
 #include "openbn/rcom-1.1.0/r_eitem.h"
 #include "openbn/rcom-1.1.0/r_eitems.h"

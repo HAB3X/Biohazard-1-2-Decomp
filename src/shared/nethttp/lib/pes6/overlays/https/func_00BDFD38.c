@@ -17,15 +17,15 @@ M2C_UNK ASN1_OBJECT_free(s32);
 s32 OBJ_dup(s32);
 
 // src: PES6 src/overlays/https/func_00BDFD38.c func_00BDFD38
-s32 X509_NAME_ENTRY_set_object(void *arg0, s32 arg1) {
-    s32 temp_v0;
+s32 X509_NAME_ENTRY_set_object(void *entry, s32 object) {
+    s32 copy;
 
-    if ((arg0 == NULL) || (arg1 == 0)) {
+    if ((entry == NULL) || (object == 0)) {
         ERR_put_error(0xB, 0xE5, 0x23, 0, 0);
         return 0;
     }
-    ASN1_OBJECT_free(((NameEntry *)arg0)->object);
-    temp_v0 = OBJ_dup(arg1);
-    ((NameEntry *)arg0)->object = temp_v0;
-    return temp_v0 != 0;
+    ASN1_OBJECT_free(((NameEntry *)entry)->object);
+    copy = OBJ_dup(object);
+    ((NameEntry *)entry)->object = copy;
+    return copy != 0;
 }

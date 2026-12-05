@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ERR_add_error_data; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   ERR_add_error_data: concatenates count strings and attaches the result to the newest error. Derived from SSLeay /
+   OpenSSL (notice below). */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_add_error_data).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BB39C0 ERR_set_error_data
 #define func_00BC0A88 R_free
 #include "pes6/https/error_state.h"
@@ -104,7 +106,7 @@ void ERR_add_error_data(int count, ...) {
             next = R_realloc(data, used + 21, capacity + 1);
             capacity = used + 20;
             if (!next) {
-                func_00BC0A88(data);
+                R_free(data);
                 va_end(args);
                 return;
             }
@@ -112,6 +114,6 @@ void ERR_add_error_data(int count, ...) {
         }
         strcat(data, part);
     }
-    func_00BB39C0(data, ERR_TXT_MALLOCED | ERR_TXT_STRING);
+    ERR_set_error_data(data, ERR_TXT_MALLOCED | ERR_TXT_STRING);
     va_end(args);
 }

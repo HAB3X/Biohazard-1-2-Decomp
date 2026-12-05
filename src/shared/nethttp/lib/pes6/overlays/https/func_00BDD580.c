@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_STORE_add_lookup.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509_STORE_add_lookup: the store's lookup for a method, adding one on first use.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD580.c. */
 
 typedef struct stack_st {

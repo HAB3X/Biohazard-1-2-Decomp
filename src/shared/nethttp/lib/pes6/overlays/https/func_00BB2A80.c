@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_ENCODE_CTX_new.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   EVP_ENCODE_CTX_new: allocates a cleared base64 context.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2A80.c. */
 
 #include "pes6/m2c.h"
@@ -15,13 +16,13 @@ s32 *R_malloc(M2C_UNK);
 
 // src: PES6 src/overlays/https/func_00BB2A80.c func_00BB2A80
 s32 *EVP_ENCODE_CTX_new(void) {
-    s32 *temp_v0;
+    s32 *ctx;
 
-    temp_v0 = R_malloc(0x60);
-    if (temp_v0 == NULL) {
+    ctx = R_malloc(0x60);
+    if (ctx == NULL) {
         ERR_put_error(6, 0x72, 0x21, 0, 0);
         return NULL;
     }
-    memset_call(temp_v0, 0, 0x60);
-    return temp_v0;
+    memset_call(ctx, 0, 0x60);
+    return ctx;
 }

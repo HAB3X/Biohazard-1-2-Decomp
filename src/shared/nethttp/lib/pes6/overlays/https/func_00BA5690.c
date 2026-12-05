@@ -21,11 +21,11 @@ M2C_UNK BN_free(s32);
 M2C_UNK R_free(void *);
 
 // src: PES6 src/overlays/https/func_00BA5690.c func_00BA5690
-void BN_MONT_CTX_free(void *arg0) {
-    BN_free(arg0 + 0xC);
-    BN_free(arg0 + 0x20);
-    BN_free(arg0 + 0x34);
-    if (((MontCtx *)arg0)->flags & 1) {
-        R_free(arg0);
+void BN_MONT_CTX_free(void *mont) {
+    BN_free(mont + 0xC);
+    BN_free(mont + 0x20);
+    BN_free(mont + 0x34);
+    if (((MontCtx *)mont)->flags & 1) {
+        R_free(mont);
     }
 }

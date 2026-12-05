@@ -22,19 +22,19 @@ s32 R_time_cmp(s32, s32);
 M2C_UNK mpvhook_IsDecodable(s32, s32, M2C_UNK, s32);
 
 // src: PES6 src/overlays/https/func_00BDDF98.c func_00BDDF98
-s32 X509_cmp_current_time(void *arg0) {
-    s32 temp_s0;
-    s32 temp_s1;
-    s32 temp_s2;
+s32 X509_cmp_current_time(void *asn1Time) {
+    s32 result;
+    s32 when;
+    s32 now;
 
-    temp_s2 = R_time_new();
-    temp_s1 = R_time_new();
-    R_time(temp_s2);
-    if (((Asn1Str *)arg0)->type == 0x17) {
-        mpvhook_IsDecodable(((Asn1Str *)arg0)->data, ((Asn1Str *)arg0)->length, 1, temp_s1);
+    now = R_time_new();
+    when = R_time_new();
+    R_time(now);
+    if (((Asn1Str *)asn1Time)->type == 0x17) {
+        mpvhook_IsDecodable(((Asn1Str *)asn1Time)->data, ((Asn1Str *)asn1Time)->length, 1, when);
     }
-    temp_s0 = R_time_cmp(temp_s1, temp_s2);
-    R_time_free(temp_s1);
-    R_time_free(temp_s2);
-    return temp_s0;
+    result = R_time_cmp(when, now);
+    R_time_free(when);
+    R_time_free(now);
+    return result;
 }

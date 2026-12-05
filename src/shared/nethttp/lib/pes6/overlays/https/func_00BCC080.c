@@ -8,9 +8,9 @@
 s32 EVP_DigestInit(s32, s32);
 
 // src: PES6 src/overlays/https/func_00BCC080.c func_00BCC080
-s32 ssl3_init_finished_mac(void *arg0) {
-    if (EVP_DigestInit(((SslcConn *)arg0)->s3->finish_dgst1, ((SslcConn *)arg0)->ctx->md5) == 0) {
+s32 ssl3_init_finished_mac(void *ssl) {
+    if (EVP_DigestInit(((SslcConn *)ssl)->s3->finish_dgst1, ((SslcConn *)ssl)->ctx->md5) == 0) {
         return 0;
     }
-    return EVP_DigestInit(((SslcConn *)arg0)->s3->finish_dgst2, ((SslcConn *)arg0)->ctx->sha1) != 0;
+    return EVP_DigestInit(((SslcConn *)ssl)->s3->finish_dgst2, ((SslcConn *)ssl)->ctx->sha1) != 0;
 }

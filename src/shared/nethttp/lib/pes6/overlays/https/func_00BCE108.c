@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl_cipher_id_cmp.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   ssl_cipher_id_cmp: orders two ciphers by identifier.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE108.c. */
 
 #include "pes6/https/ssleay_091b_types.h"

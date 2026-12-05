@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSL_CTX_use_certificate.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   SSL_CTX_use_certificate: sets the context's default certificate.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCF620.c. */
 
 #include "nethttp/sslc/err.h"

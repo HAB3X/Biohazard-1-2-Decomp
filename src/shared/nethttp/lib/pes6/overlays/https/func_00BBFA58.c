@@ -19,13 +19,13 @@ s32 *R_malloc(M2C_UNK);
 
 // src: PES6 src/overlays/https/func_00BBFA58.c func_00BBFA58
 s32 *R_EITEM_new(void) {
-    s32 *temp_v0;
+    s32 *item;
 
-    temp_v0 = R_malloc(0x18);
-    if (temp_v0 == NULL) {
+    item = R_malloc(0x18);
+    if (item == NULL) {
         return NULL;
     }
-    memset_call(temp_v0, 0, 0x18);
-    ((REitem *)temp_v0)->flags = 1;
-    return temp_v0;
+    memset_call(item, 0, 0x18);
+    ((REitem *)item)->flags = 1;
+    return item;
 }

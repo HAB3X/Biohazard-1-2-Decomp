@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_NAME_get_index_by_OBJ.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509_NAME_get_index_by_OBJ: the index of the next name entry with this object after lastpos, or -1.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDF848.c. */
 
 #include "nethttp/sslc/stack.h"

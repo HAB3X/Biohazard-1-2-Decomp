@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_x509.c). ASN1err(ASN1_F_D2I_X509,ASN1_R_LENGTH_MISMATCH);
-   ASN1err(ASN1_F_X509_NEW,ASN1_R_BAD_GET_OBJECT); */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_x509.c).
+   X509_reference_inc: adds a reference to a certificate. */
 /* crypto/asn1/x_x509.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

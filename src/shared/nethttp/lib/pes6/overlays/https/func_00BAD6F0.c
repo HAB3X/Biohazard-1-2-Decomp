@@ -8,7 +8,7 @@
 M2C_UNK EVP_EncryptUpdate(s32, s32, s32, s32, s32);
 
 // src: PES6 src/overlays/https/func_00BAD6F0.c func_00BAD6F0
-s32 crypto_sslc_encrypt(SslcCryptoCtx *ctx, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    EVP_EncryptUpdate(ctx->data, arg3, arg4, arg1, arg2);
+s32 crypto_sslc_encrypt(SslcCryptoCtx *ctx, s32 in, s32 inLength, s32 out, s32 outLength) {
+    EVP_EncryptUpdate(ctx->data, out, outLength, in, inLength);
     return 0;
 }

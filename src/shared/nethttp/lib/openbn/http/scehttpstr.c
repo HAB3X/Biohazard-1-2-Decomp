@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp): string helpers (allocating copies and concatenation, prefix comparison,
-   decimal parsing). */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp).
+   The HTTP library's string helpers: allocating copies and concatenation, case-blind comparison and decimal parsing. */
 
 #include <ctype.h>
 #include <stdarg.h>

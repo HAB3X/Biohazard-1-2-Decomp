@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_pk.c). RSA_dup, RSA_flags and rsa_get_pk_ctx of the SSL-C fork. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_pk.c).
+   RSA_flags and rsa_get_pk_ctx, which creates the object's PK context on first use under a lock. */
 
 #define RSA_PK_FILE "./pubkey/rsa/../../pubkey/rsa/rsa_pk.c"
 #include <stdio.h>

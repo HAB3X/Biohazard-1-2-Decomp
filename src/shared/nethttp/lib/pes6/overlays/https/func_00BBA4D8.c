@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_PKEY_cmp_parameters.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   EVP_PKEY_cmp_parameters: 0 when two DSA keys share their parameters, 1 when they differ, -1 for other key types.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA4D8.c. */
 
 #include "pes6/https/ssleay_091b_types.h"

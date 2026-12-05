@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c). Reading BER items: the header setters,
-   BER_read_item and the item vector (BER_ITEMS_SK_init, BER_ITEMS_SK_get). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c).
+   BER_read_item: decodes one item's tag and length from a buffer. */
 
 #include <string.h>
 #include "openbn/rcom-1.1.0/bsafe.h"
@@ -9,6 +9,7 @@
 /* Decodes the BER header (identifier and length) in buf into the fields of the item and returns 0.
  * 2: the buffer is too short; 1: a tag of more than 32 bits; 3: a long-form length of more than 4
  * bytes. A multi-byte tag goes on while bit 0x80 is clear, the opposite of BER. */
+/* @bug: a multi-byte tag ends at the first byte with bit 0x80 set, the opposite of BER's continuation bit. */
 // src: OPENBN ref/rcom-1.1.0/ber_read.c BER_read_item
 int BER_read_item(BER_ITEM *item, unsigned char *buf, unsigned long len) {
     unsigned int pos;

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_new.c). RSA_new_meth of the SSL-C fork. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_new.c).
+   RSA_new_meth: allocates an RSA object for a method, with its value list. */
 
 #include <string.h>
 #include <stdio.h>

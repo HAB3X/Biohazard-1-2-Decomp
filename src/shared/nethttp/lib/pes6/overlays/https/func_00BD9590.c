@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSL_SESSION_list_add.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   SSL_SESSION_list_add: puts a session at the head of the context's cache list.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9590.c. */
 
 typedef struct ssl_session_st {

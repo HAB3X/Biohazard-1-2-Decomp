@@ -1,8 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_CIPHER_CTX_init.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   EVP_CIPHER_CTX_init: resets a cipher context and (re)allocates the cipher's private data.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB3C48.c. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
 #define func_00BC0A38 R_malloc
 #define func_00BC0A88 R_free
@@ -22,11 +23,11 @@ s32 EVP_CIPHER_CTX_init(CipherState *ctx) {
     if (ctx->cipher && ctx->contextSize != ctx->cipher->contextSize) {
         if (ctx->algorithmData) {
             memset_call(ctx->algorithmData, 0, ctx->contextSize);
-            func_00BC0A88(ctx->algorithmData);
+            R_free(ctx->algorithmData);
         }
-        ctx->algorithmData = func_00BC0A38(ctx->cipher->contextSize);
+        ctx->algorithmData = R_malloc(ctx->cipher->contextSize);
         if (!ctx->algorithmData) {
-            func_00BB3380(6, 108, 33, 0, 0);
+            ERR_put_error(6, 108, 33, 0, 0);
             return 0;
         }
         ctx->contextSize = ctx->cipher->contextSize;

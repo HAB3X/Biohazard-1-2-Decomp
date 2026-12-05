@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: des_encrypt2.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   des_encrypt2: DES rounds without the initial and final permutations, for triple DES.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAFBF0.c. */
 
 #include "pes6/types.h"

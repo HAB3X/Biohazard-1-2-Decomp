@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSL_library_evp_setup.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   SSL_library_evp_setup: registers the ciphers and digests SSL uses, with their SSL 2 and SSL 3 aliases, and enables
+   DSA, DH and RSA.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD1C8.c. */
 
 #include "pes6/m2c.h"
@@ -52,10 +54,10 @@ s32 SSL_library_evp_setup(void) {
     EVP_OBJ_add_cipher(EVP_rc2_cbc());
     EVP_OBJ_add_digest(EVP_md2());
     EVP_OBJ_add_digest(EVP_md5());
-    EVP_OBJ_add_digest_alias(((void *)D_0071DEE0), ((void *)D_0071DEE8));
-    EVP_OBJ_add_digest_alias(((void *)D_0071DEE0), ((void *)D_0071DEF8));
+    EVP_OBJ_add_digest_alias(((void *)D_0071DEE0 /* "MD5" */), ((void *)D_0071DEE8 /* "ssl2-md5" */));
+    EVP_OBJ_add_digest_alias(((void *)D_0071DEE0 /* "MD5" */), ((void *)D_0071DEF8 /* "ssl3-md5" */));
     EVP_OBJ_add_digest(EVP_sha1());
-    EVP_OBJ_add_digest_alias(((void *)D_0071DF08), ((void *)D_0071DF10));
+    EVP_OBJ_add_digest_alias(((void *)D_0071DF08 /* "SHA1" */), ((void *)D_0071DF10 /* "ssl3-sha1" */));
     EVP_OBJ_add_digest(EVP_dss1());
     SSL_enable_DSA();
     SSL_feature_set(2);

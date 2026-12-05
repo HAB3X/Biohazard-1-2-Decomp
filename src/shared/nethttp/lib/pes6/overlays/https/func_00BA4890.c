@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_bin2bn; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_bin2bn: reads a big-endian byte string into a number, allocating one when result is null. Derived from SSLeay /
+   OpenSSL (notice below). */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_bin2bn).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BA4428 bn_fix_top
 #define func_00BA4490 BN_new
 #define func_00BA45C8 bn_expand2
@@ -71,7 +73,7 @@ BIGNUM *BN_bin2bn(const unsigned char *source, int length, BIGNUM *result) {
     unsigned int i, offset, remaining;
     unsigned long word;
     if (!result) {
-        result = func_00BA4490();
+        result = BN_new();
     }
     if (!result) {
         return 0;
@@ -96,6 +98,6 @@ BIGNUM *BN_bin2bn(const unsigned char *source, int length, BIGNUM *result) {
             offset = BN_BYTES - 1;
         }
     }
-    func_00BA4428(result);
+    bn_fix_top(result);
     return result;
 }

@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md_init.c). EVP_MD_CTX_init (evp_md.c of SSL-C): sets up the
-   md_data buffer of an EVP_MD_CTX. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md_init.c).
+   EVP_MD_CTX_init: sizes and clears a digest context's state. */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"

@@ -1,16 +1,13 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c). HTTP authentication: Basic and Digest (RFC 2617)
-   Authorization headers, parsing of the WWW-Authenticate and Authentication-Info headers, and verification of the
-   server's rspauth. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
+   HTTP authentication helpers: the Digest key and response hashes (RFC 2617), the challenge and vector lists, realm
+   parsing and freeing. */
 
 /* the donor headers' and sources' names for these */
 #define MD5Init md5Init
 #define digestMethod D_00715178
 #define http_free_auth_data freevec
 #define http_parse_realm parseb
-/* Appends an "Authorization: Basic <base64(user:pass)>" header (or
-   Proxy-Authorization) to the request headers. Returns 0, or -1 with
-   client_error SCE_HTTP_ERR_INVALID (':' in user) or SCE_HTTP_ERR_NOMEM (no memory). */
 #include <stdio.h>
 #include <string.h>
 #include "openbn/http/scehttp.h"

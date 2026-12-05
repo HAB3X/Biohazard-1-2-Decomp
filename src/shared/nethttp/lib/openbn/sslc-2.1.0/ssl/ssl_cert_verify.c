@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_cert_verify.c). ssl_verify_cert_chain, from ssl/ssl_cert.c. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_cert_verify.c).
+   ssl_verify_cert_chain: verifies a peer's chain through the certificate provider, with the application's callback
+   when it set one. */
 
 /* ssl/ssl_cert.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

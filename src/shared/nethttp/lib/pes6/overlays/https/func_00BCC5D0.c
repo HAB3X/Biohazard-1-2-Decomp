@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: library code: set_dh. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   set_dh: replaces a temporary DH slot with a copy of the parameters carrying a fresh key pair. */
 
 #include "pes6/types.h"
 
@@ -13,6 +14,7 @@ extern void DH_free(TemporaryKey *key);
 
 extern void ERR_put_error(s32, s32, s32, const char *, s32);
 
+/* @bug: when DH_generate_key fails, the duplicate made just before is not freed. */
 // src: PES6 src/overlays/https/func_00BCC5D0.c func_00BCC5D0
 s32 set_dh(TemporaryKey **slot, const TemporaryKey *key) {
     TemporaryKey *copy = DH_params_dup(key);

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: R_rand_new. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   R_rand_new: a copy of a random generator (null: the default one), with its state cloned through its control call. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BC1088 R_rand_get_default
 #include "pes6/https/byte_source.h"
 
@@ -16,7 +17,7 @@ HttpsByteSource *R_rand_new(HttpsByteSource *source) {
     HttpsByteSource *copy;
 
     if (!source) {
-        return R_rand_new(func_00BC1088());
+        return R_rand_new(R_rand_get_default());
     }
     copy = R_malloc(sizeof(*copy));
     if (!copy) {

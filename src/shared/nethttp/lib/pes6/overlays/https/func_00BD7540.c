@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* NETHTTP.BIN: library code: ll_append_tail.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   ll_append_tail: moves a node of the cipher preference list to its end.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD7540.c. */
 
 #include "pes6/https/ssleay_091b_types.h"

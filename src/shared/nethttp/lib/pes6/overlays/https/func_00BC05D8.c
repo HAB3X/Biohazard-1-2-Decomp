@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: R_lock_num.
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   R_lock_num: the number of lock identifiers in use, built-in and application.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC05D8.c. */
 
 #include "pes6/m2c.h"
@@ -12,13 +13,13 @@ extern char D_0071D598[];
 
 // src: PES6 src/overlays/https/func_00BC05D8.c func_00BC05D8
 s32 R_lock_num(void) {
-    s32 var_s0;
+    s32 count;
 
     R_lock_ctrl(9, 0x18, ((void *)D_0071D598), 0xC4);
-    var_s0 = 0x1B;
+    count = 0x1B;
     if (app_locks != NULL) {
-        var_s0 = *app_locks + 0x1B;
+        count = *app_locks + 0x1B;
     }
     R_lock_ctrl(0xA, 0x18, ((void *)D_0071D598), 0xCA);
-    return var_s0;
+    return count;
 }

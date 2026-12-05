@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_pub_enc.c). PK_pub_enc: opFn with op 3. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_pub_enc.c).
+   PK_pub_enc: public key encryption through the PK method. */
 
 #include "openbn/rcom-1.1.0/pk_int.h"
 

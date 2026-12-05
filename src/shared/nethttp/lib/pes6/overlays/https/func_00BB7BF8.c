@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: library code: names_lh_free.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   names_lh_free: removes an entry during OBJ_NAME_cleanup when its type is the one being cleared (or all are).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7BF8.c. */
 
 #include "pes6/https/object_names.h"

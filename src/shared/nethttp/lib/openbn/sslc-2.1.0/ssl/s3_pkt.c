@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_pkt.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_pkt.c).
+   The SSL 3 and TLS record layer: reading, checking and decrypting records, building and sending them, applying a
+   change of cipher, and sending alerts. */
 
 /* ssl/s3_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -80,6 +82,8 @@ int do_change_cipher_spec();
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_read_n
 #line 99
 
+/* @bug: both branches of the final test add n to packet_length, where a read that does not extend should set it;
+   harmless while the caller clears it. */
 int ssl3_read_n(s, n, max, extend)
 SSL *s;
 int n;

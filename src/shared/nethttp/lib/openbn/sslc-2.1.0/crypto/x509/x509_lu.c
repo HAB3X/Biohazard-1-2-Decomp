@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_lu.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_lu.c).
+   The certificate store's object table (hash and compare by subject), X509_STORE_new, reference counting of stored
+   objects and X509_check_private_key. */
 
 /* crypto/x509/x509_lu.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -60,7 +62,6 @@
  */
 
 /* the donor headers' and sources' names for these */
-#define X509_free X509_reference_inc
 #define x509_store_meth D_00719AB0
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
@@ -130,13 +131,13 @@ X509_STORE *X509_STORE_new() {
     return (ret);
 }
 
-/* SSL-C: only X509_LU_X509, freed with X509_free. */
+/* SSL-C: only certificates are counted. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_OBJECT_free_contents
 void X509_OBJECT_up_ref_count(a) X509_OBJECT *a;
 {
     switch (a->type) {
     case X509_LU_X509:
-        X509_free(a->data.x509);
+        X509_reference_inc(a->data.x509);
         break;
     }
 }

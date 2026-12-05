@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: i2d_X509_CRL.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   i2d_X509_CRL: DER encoding of a certificate revocation list.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE16D0.c. */
 
 #include "nethttp/sslc/asn1.h"
@@ -26,7 +27,9 @@ typedef struct asn1_type_st {
     } value;
 } ASN1_TYPE;
 
-extern int i2d_X509_CRL_INFO(ASN1_STRING *a, unsigned char **pp);
+typedef struct X509_crl_info_st X509_CRL_INFO;
+
+extern int i2d_X509_CRL_INFO(X509_CRL_INFO *a, unsigned char **pp);
 
 extern int i2d_ASN1_BIT_STRING(ASN1_STRING *a, unsigned char **pp);
 
@@ -37,32 +40,32 @@ typedef struct X509_algor_st {
 
 extern int i2d_X509_ALGOR(X509_ALGOR *a, unsigned char **pp);
 
-typedef struct netscape_pkey_st {
-    ASN1_STRING *version;
-    X509_ALGOR *algor;
-    ASN1_STRING *private_key;
-} NETSCAPE_PKEY;
+typedef struct X509_crl_st {
+    X509_CRL_INFO *crl;
+    X509_ALGOR *sig_alg;
+    ASN1_STRING *signature;
+} X509_CRL;
 
 // src: PES6 src/overlays/https/func_00BE16D0.c func_00BE16D0
-int i2d_X509_CRL(NETSCAPE_PKEY *a, unsigned char **pp) {
+int i2d_X509_CRL(X509_CRL *a, unsigned char **pp) {
     int r = 0;
     int ret = 0;
     unsigned char *p;
     if (a == ((void *)0)) {
         return 0;
     }
-    ret += i2d_X509_CRL_INFO(a->version, (void *)0);
-    ret += i2d_X509_ALGOR(a->algor, (void *)0);
-    ret += i2d_ASN1_BIT_STRING(a->private_key, (void *)0);
+    ret += i2d_X509_CRL_INFO(a->crl, (void *)0);
+    ret += i2d_X509_ALGOR(a->sig_alg, (void *)0);
+    ret += i2d_ASN1_BIT_STRING(a->signature, (void *)0);
     r = ASN1_object_size(1, ret, 16);
     if (pp == ((void *)0)) {
         return r;
     }
     p = *pp;
     ASN1_put_object(&p, 1, ret, 16, 0x00);
-    i2d_X509_CRL_INFO(a->version, &p);
-    i2d_X509_ALGOR(a->algor, &p);
-    i2d_ASN1_BIT_STRING(a->private_key, &p);
+    i2d_X509_CRL_INFO(a->crl, &p);
+    i2d_X509_ALGOR(a->sig_alg, &p);
+    i2d_ASN1_BIT_STRING(a->signature, &p);
     *pp = p;
     return r;
     ;

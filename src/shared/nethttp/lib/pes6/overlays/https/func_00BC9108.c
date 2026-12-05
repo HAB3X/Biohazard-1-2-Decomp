@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: library code: client_finished.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   client_finished: builds and sends the SSL 2 CLIENT-FINISHED message, which echoes the connection identifier.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC9108.c. */
 
 typedef unsigned int size_t;

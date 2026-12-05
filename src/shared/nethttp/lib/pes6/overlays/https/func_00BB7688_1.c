@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: library code: init_added.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   init_added: creates the table of objects added at run time, once.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7688.c. */
 
 typedef struct lhash_node_st {

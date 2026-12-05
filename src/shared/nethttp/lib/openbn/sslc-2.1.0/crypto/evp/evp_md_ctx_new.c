@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md.c). EVP_MD_CTX_new, EVP_MD_CTX_free and EVP_MD_CTX_copy
-   (evp_md.c of SSL-C). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md.c).
+   EVP_MD_CTX_new: allocates and initialises a digest context. */
 
 /* crypto/evp/digest.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

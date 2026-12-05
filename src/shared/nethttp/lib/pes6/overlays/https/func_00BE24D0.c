@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_PUBKEY_set; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509_PUBKEY_set: builds a public key info record from a key, with DSA parameters when they are to be saved.
+   Derived from SSLeay / OpenSSL (notice below). */
 
 /* PAL X509_PUBKEY_set, adapted from SSLeay 0.9.1b, crypto/asn1/x_pubkey.c.
  * See THIRD_PARTY.md. */

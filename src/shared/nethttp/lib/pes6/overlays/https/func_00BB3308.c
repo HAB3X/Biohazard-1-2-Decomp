@@ -13,15 +13,15 @@ extern char D_0071C188[];
 
 // src: PES6 src/overlays/https/func_00BB3308.c func_00BB3308
 void ERR_free_strings(void) {
-    s32 temp_a0;
-    struct CommonGlobal *temp_s0;
+    s32 strings;
+    struct CommonGlobal *global;
 
-    temp_s0 = get_common_global();
+    global = get_common_global();
     R_lock_ctrl(9, 1, ((void *)D_0071C188), 0x13E);
-    temp_a0 = (s32)temp_s0->err_strings;
-    if (temp_a0 != 0) {
-        lh_free(temp_a0);
-        temp_s0->err_strings = 0;
+    strings = (s32)global->err_strings;
+    if (strings != 0) {
+        lh_free(strings);
+        global->err_strings = 0;
     }
     R_lock_ctrl(0xA, 1, ((void *)D_0071C188), 0x14D);
 }

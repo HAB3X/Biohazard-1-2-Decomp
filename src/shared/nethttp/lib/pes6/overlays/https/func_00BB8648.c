@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: OBJ_create_objects.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   OBJ_create_objects: registers objects from lines of "oid shortname long name" read from a BIO, returning how many.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB8648.c. */
 
 /* the donor headers' and sources' names for these */

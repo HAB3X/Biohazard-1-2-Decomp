@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O0 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rc2_enc.c). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rc2_enc.c).
+   RC2_cbc_encrypt: RC2 in cipher block chaining mode, updating the IV. */
 
 #include "nethttp/sslc-2.1.0/crypto/rc2/rc2.h"
 #include "openbn/sslc-2.1.0/crypto/rc2/rc2_locl.h"

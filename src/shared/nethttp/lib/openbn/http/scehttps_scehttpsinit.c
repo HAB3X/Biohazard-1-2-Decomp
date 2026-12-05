@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c). HTTPS layer of the HTTP library on SSL-C: certificate and
-   key loading, the TLS handshake with its verification callbacks, encrypted I/O, and the debug traces of the handshake. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
+   sceHTTPSInit and sceHTTPSInitCertFromMemory: load the CA certificates and the client certificate and key, from PEM
+   files or from memory. */
 
 /* the donor headers' and sources' names for these */
 #define g_https_alloc malloc_func

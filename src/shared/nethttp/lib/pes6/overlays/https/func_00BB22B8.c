@@ -8,13 +8,13 @@
 M2C_UNK ERR_put_error(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
 
 // src: PES6 src/overlays/https/func_00BB22B8.c func_00BB22B8
-s32 DSA_params_dup(s32 arg0) {
-    s32 (*temp_v0)(s32);
+s32 DSA_params_dup(s32 dsa) {
+    s32 (*method)(s32);
 
-    temp_v0 = get_common_global()->dsa_params_dup;
-    if (temp_v0 == NULL) {
+    method = get_common_global()->dsa_params_dup;
+    if (method == NULL) {
         ERR_put_error(0xA, 0x6D, 0xE, 0, 0);
         return 0;
     }
-    return temp_v0(arg0);
+    return method(dsa);
 }

@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_io.c). SSL_get_rbio, SSL_get_wbio, SSL_accept, SSL_connect
-   and SSL_get_default_timeout, from ssl/ssl_lib.c. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_io.c).
+   SSL_get_default_timeout: the protocol method's session timeout. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl3_do_write; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   ssl3_do_write: writes the rest of the buffered handshake message; 1 when all of it went, 0 for a partial write.
+   Derived from SSLeay / OpenSSL (notice below). */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

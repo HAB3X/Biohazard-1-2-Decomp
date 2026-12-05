@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: CRYPTO_dup_ex_data.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   CRYPTO_dup_ex_data: copies the extra data slots, running each registered duplicate function.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB4EE0.c. */
 
 #include "pes6/https/ssleay_091b_types.h"

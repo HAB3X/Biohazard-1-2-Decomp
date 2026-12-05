@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: library code: OP_encode.
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   OP_encode: encodes in one call with the caller's context or a temporary one: item codes, the run, then the output.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA190.c. */
 
 #include "pes6/types.h"
@@ -10,8 +11,7 @@ extern s32 OP_default_callback(void *, void *, u64 *, s32, void *, s32);
 
 extern void OP_CTX_set_function(void *, OperationCallback);
 
-extern s32 OP_CTX_code(void *, void *), OP_CTX_run(void *, void *), OP_CTX_encode(void *, void *, s32 *, s32),
-    func_00BB91F8(void *, void *, s32, s32);
+extern s32 OP_CTX_code(void *, void *), OP_CTX_run(void *, void *), OP_CTX_encode(void *, void *, s32 *, s32);
 
 // src: PES6 src/overlays/https/func_00BBA190.c func_00BBA190
 s32 OP_encode(u8 *supplied, void *options, void *operation, void *buffer, s32 *length, s32 mode) {

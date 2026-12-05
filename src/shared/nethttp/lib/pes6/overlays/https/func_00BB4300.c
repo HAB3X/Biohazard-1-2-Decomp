@@ -1,8 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_CIPHER_CTX_cleanup.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   EVP_CIPHER_CTX_cleanup: runs the cipher's cleanup, wipes and frees its private data and clears the context.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB4300.c. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BC0A88 R_free
 #include "pes6/https/evp_cipher_state.h"
 
@@ -16,7 +17,7 @@ void EVP_CIPHER_CTX_cleanup(CipherState *ctx) {
     }
     if (ctx->algorithmData) {
         memset_call(ctx->algorithmData, 0, ctx->contextSize);
-        func_00BC0A88(ctx->algorithmData);
+        R_free(ctx->algorithmData);
         ctx->algorithmData = 0;
         ctx->contextSize = 0;
     }

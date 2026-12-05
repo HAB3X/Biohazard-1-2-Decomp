@@ -5,7 +5,7 @@
 
 void R_locked_add(int *p, int amount, int type, const char *file, int line);
 void ssl23_data_init(void);
-void func_006F9540(void);
+void ssl2_data_init(void);
 extern char D_0071F558[];       /* "./ssl/../ssl/ssl_sess.c" */
 extern char SSLv23_data[];
 extern char D_00718B60[];
@@ -61,7 +61,7 @@ void *sslv23_base_method(void) {
 }
 
 void *sslv2_base_method(void) {
-    func_006F9540();
+    ssl2_data_init();
     return D_00718B60;
 }
 

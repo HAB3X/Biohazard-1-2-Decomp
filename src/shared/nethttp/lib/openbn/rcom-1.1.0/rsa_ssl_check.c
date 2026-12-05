@@ -6,6 +6,8 @@
 
 #include "openbn/rcom-1.1.0/pk_rsa_impl.h"
 
+/* @bug: the rollback test is inverted: the block is rejected unless the eight bytes before the separator are all 03,
+   the mark that SSLeay rejects. */
 // src: OPENBN ref/rcom-1.1.0/rsa_ssl_check.c rsa_padding_check_SSLv23
 int rsa_padding_check_SSLv23(unsigned char *to, int *outlen, unsigned char *from, int flen, int num, int flags) {
     unsigned char *p;

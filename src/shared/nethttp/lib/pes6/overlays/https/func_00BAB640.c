@@ -27,21 +27,21 @@ typedef struct {
 } EntryInfo;
 
 // src: PES6 src/overlays/https/func_00BAB640.c func_00BAB640
-s32 sslcert_name_entry_get_info(void *arg0, void *arg1, void *arg2) {
-    s32 var_a3;
+s32 sslcert_name_entry_get_info(void *entry, void *objectInfo, void *valueInfo) {
+    s32 found;
 
-    var_a3 = 0;
-    if (arg1 != NULL) {
-        var_a3 = 1;
-        ((EntryInfo *)arg1)->type = 6;
-        ((EntryInfo *)arg1)->data = (s32)((Entry *)arg0)->object->unk_10;
-        ((EntryInfo *)arg1)->length = (s64)((Entry *)arg0)->object->unk_0C;
+    found = 0;
+    if (objectInfo != NULL) {
+        found = 1;
+        ((EntryInfo *)objectInfo)->type = 6;
+        ((EntryInfo *)objectInfo)->data = (s32)((Entry *)entry)->object->unk_10;
+        ((EntryInfo *)objectInfo)->length = (s64)((Entry *)entry)->object->unk_0C;
     }
-    if (arg2 != NULL) {
-        var_a3 = 1;
-        ((EntryInfo *)arg2)->type = (s32)((Entry *)arg0)->value->length;
-        ((EntryInfo *)arg2)->data = (s32)((Entry *)arg0)->value->data;
-        ((EntryInfo *)arg2)->length = (s64)(u32)((Entry *)arg0)->value->unk_00;
+    if (valueInfo != NULL) {
+        found = 1;
+        ((EntryInfo *)valueInfo)->type = (s32)((Entry *)entry)->value->length;
+        ((EntryInfo *)valueInfo)->data = (s32)((Entry *)entry)->value->data;
+        ((EntryInfo *)valueInfo)->length = (s64)(u32)((Entry *)entry)->value->unk_00;
     }
-    return var_a3;
+    return found;
 }

@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). HTTP client library: connections, request building and
-   sending, response parsing (status line, headers, Keep-Alive, Content-Length and chunked bodies), redirects, and the
-   library tables and settings. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
+   check_state: meant to say whether a response is a redirect to follow. */
 
 #include <ctype.h>
 #include <pthread.h>

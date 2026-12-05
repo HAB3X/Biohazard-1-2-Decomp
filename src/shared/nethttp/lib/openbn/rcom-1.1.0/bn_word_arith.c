@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_word_arith.c). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_word_arith.c).
+   BN_div_word: divides a number by one word in place and returns the remainder. */
 
 /* crypto/bn/bn_word.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

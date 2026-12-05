@@ -1,8 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl3_cleanup_key_block.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   ssl3_cleanup_key_block: wipes and frees the negotiated key block.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCB8C8.c. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BCB8C8 ssl3_cleanup_key_block
 #include "pes6/https/ssl_lifetime.h"
 #include "nethttp/sslc/mem.h"
@@ -10,7 +11,7 @@
 extern void *memset(void *, int, unsigned int);
 
 // src: PES6 src/overlays/https/func_00BCB8C8.c func_00BCB8C8
-void func_00BCB8C8(SSL *ssl) {
+void ssl3_cleanup_key_block(SSL *ssl) {
     if (ssl->s3->keyBlock) {
         memset(ssl->s3->keyBlock, 0, ssl->s3->keyBlockLength);
         R_free(ssl->s3->keyBlock);

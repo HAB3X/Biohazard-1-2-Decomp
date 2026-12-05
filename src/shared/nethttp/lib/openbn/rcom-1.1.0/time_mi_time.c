@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_time.c). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_time.c).
+   time_mi_time: the current time from the console's clock, in whole seconds. */
 
 #include <sys/time.h>
 #include "nethttp/rcom-1.1.0/time_mi.h"

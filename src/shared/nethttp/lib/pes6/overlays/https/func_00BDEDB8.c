@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509v3_pack_type_by_NID.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509v3_pack_type_by_NID: the packing type registered for an extension identifier; 1 when unknown.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEDB8.c. */
 
 typedef struct x509_extension_method_st {

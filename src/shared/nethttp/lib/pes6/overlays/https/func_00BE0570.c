@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_X509_CINF; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   d2i_X509_CINF: decodes a certificate's signed part, reading the unique identifiers and extensions only for the
+   versions that have them. Derived from SSLeay / OpenSSL (notice below). */
 
 /* PAL d2i_X509_CINF, adapted from crypto/asn1/x_cinf.c and asn1_mac.h
  * in SSLeay 0.9.1b. See THIRD_PARTY.md. */

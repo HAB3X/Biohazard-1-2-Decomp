@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509v3_data_type_by_NID.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509v3_data_type_by_NID: the data type registered for an extension identifier, or -1.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDED58.c. */
 
 typedef struct x509_extension_method_st {

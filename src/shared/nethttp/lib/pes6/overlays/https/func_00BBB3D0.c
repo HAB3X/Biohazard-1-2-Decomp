@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: library code: load_iv.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   load_iv: reads num bytes of hex from a PEM header into an IV, advancing past them.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBB3D0.c. */
 
 #include "nethttp/sslc/err.h"

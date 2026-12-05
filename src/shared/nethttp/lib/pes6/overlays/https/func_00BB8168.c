@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: OBJ_nid2obj.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   OBJ_nid2obj: the object for a numeric identifier, from the built-in table or the added ones.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB8168.c. */
 
 #include "nethttp/sslc/err.h"

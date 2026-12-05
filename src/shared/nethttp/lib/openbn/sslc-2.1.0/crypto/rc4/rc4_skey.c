@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc4_skey.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc4_skey.c).
+   RC4_set_key and RC4_options: the key schedule and the build's options string. */
 
 /* crypto/rc4/rc4_skey.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

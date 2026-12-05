@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_bytes_to_key.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_bytes_to_key.c).
+   EVP_BytesToKey: derives a key and IV from a passphrase and salt by repeated digests. */
 
 /* crypto/evp/evp_key.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

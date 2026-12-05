@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (b_print.c). Stolen from tjh's ssl/ssl_trc.c stuff. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (b_print.c).
+   BIO_printf: formats into a static 1024 byte buffer and writes it to a BIO. */
+/* Stolen from tjh's ssl/ssl_trc.c stuff. */
 
 /* crypto/bio/b_print.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,6 +75,7 @@ extern char D_0071B3A8[];
 #undef __FILE__
 #define __FILE__ D_0071B3A8
 
+/* @bug: vsprintf writes into the 1024 byte buffer without a limit. SSLeay does the same. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/b_print.c BIO_printf
 int BIO_printf(BIO *bio, ...) {
     VAR_BDEFN(args, BIO *, bio);

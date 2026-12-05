@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_null.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_null.c).
+   The null cipher's set-up and copy, and the getter EVP_rc4, whose object is the RC4 method. */
 
 /* crypto/evp/e_null.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -60,7 +61,6 @@
  */
 
 /* the donor headers' and sources' names for these */
-#define n_cipher D_007168D8
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
@@ -79,11 +79,11 @@ void null_cipher();
 
 #endif
 
-extern EVP_CIPHER n_cipher;
+extern EVP_CIPHER D_007168D8;
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c EVP_enc_null
 EVP_CIPHER *EVP_rc4() {
-    return (&n_cipher);
+    return (&D_007168D8);
 }
 
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c null_init_key

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509v3_cleanup_extensions.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509v3_cleanup_extensions: frees the registered extension methods.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/X509v3_cleanup_extensions.c. */
 
 #include "nethttp/sslc/mem.h"

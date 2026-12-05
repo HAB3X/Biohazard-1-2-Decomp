@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: SHA1_Final.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   SHA1_Final: pads the message, appends its bit length and writes the 20-byte digest.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD65F0.c. */
 
 typedef struct SHAstate_st {

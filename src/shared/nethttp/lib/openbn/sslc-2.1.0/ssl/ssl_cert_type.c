@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_cert_type.c). ssl_set_cert_type, from ssl/ssl_cert.c. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_cert_type.c).
+   ssl_set_cert_type: records which key type a certificate set holds. */
 
 /* ssl/ssl_cert.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

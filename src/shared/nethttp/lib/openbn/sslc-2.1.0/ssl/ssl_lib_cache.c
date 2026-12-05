@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_cache.c). ssl_set_cert_masks and ssl_update_cache, from
-   ssl/ssl_lib.c. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_cache.c).
+   ssl_set_cert_masks works out which key exchanges and authentications a certificate set supports, at full and
+   export strength; ssl_update_cache adds a new session to the cache and flushes old ones now and then. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -64,10 +65,6 @@
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-/* SSL-C: struct ssl_rw_st (the two symmetric blocks of ssl_st) is in ssl.h: ssl3_change_cipher_state
- * uses it too. */
-
-/* Used to change an SSL_CTXs default SSL method type */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_cache.c ssl_set_cert_masks
 void ssl_set_cert_masks(c) CERT *c;
 {

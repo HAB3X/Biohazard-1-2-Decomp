@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl2_put_cipher_by_char.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   ssl2_put_cipher_by_char: writes the three wire bytes of an SSL 2 cipher; 0 for another protocol's.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCA358.c. */
 
 #include "pes6/https/ssleay_091b_types.h"

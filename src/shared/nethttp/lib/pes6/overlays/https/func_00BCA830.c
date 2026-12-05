@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl3_send_change_cipher_spec.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   ssl3_send_change_cipher_spec: builds the one-byte change cipher spec record (once, in state a) and sends it.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCA830.c. */
 
 typedef struct buf_mem_st {

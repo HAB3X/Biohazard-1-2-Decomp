@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: R_mtime_cmp. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   R_mtime_cmp: compares two times; a null time counts as zero. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_001C48E8 memset
 #define func_00BDB6B8 time_mi_cmp
 #include "pes6/https/platform_time.h"
@@ -11,14 +12,14 @@ s32 R_mtime_cmp(const HttpsTime *first, const HttpsTime *second) {
     HttpsPlatformTime a, b;
     s32 comparison;
 
-    func_001C48E8(&a, 0, sizeof(a));
-    func_001C48E8(&b, 0, sizeof(b));
+    memset(&a, 0, sizeof(a));
+    memset(&b, 0, sizeof(b));
     if (first) {
         a.time = *first;
     }
     if (second) {
         b.time = *second;
     }
-    func_00BDB6B8(&a, &b, &comparison);
+    time_mi_cmp(&a, &b, &comparison);
     return comparison;
 }

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: HMAC_new; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   HMAC_new: an HMAC context with its three digest contexts. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -58,7 +59,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_001C48E8 memset
 #define func_00BB3380 ERR_put_error
 #define func_00BB4858 EVP_MD_CTX_new
@@ -68,22 +69,22 @@
 
 // src: PES6 src/overlays/https/func_00BB5638.c func_00BB5638
 HmacContext *HMAC_new(void) {
-    HmacContext *ctx = func_00BC0A38(sizeof(*ctx));
+    HmacContext *ctx = R_malloc(sizeof(*ctx));
     if (ctx) {
-        func_001C48E8(ctx, 0, sizeof(*ctx));
-        if ((ctx->working = func_00BB4858()) && (ctx->inner = func_00BB4858()) && (ctx->outer = func_00BB4858())) {
+        memset(ctx, 0, sizeof(*ctx));
+        if ((ctx->working = EVP_MD_CTX_new()) && (ctx->inner = EVP_MD_CTX_new()) && (ctx->outer = EVP_MD_CTX_new())) {
             return ctx;
         }
         if (ctx->working) {
-            func_00BB48D0(ctx->working);
+            EVP_MD_CTX_free(ctx->working);
         }
         if (ctx->inner) {
-            func_00BB48D0(ctx->inner);
+            EVP_MD_CTX_free(ctx->inner);
         }
         if (ctx->outer) {
-            func_00BB48D0(ctx->outer);
+            EVP_MD_CTX_free(ctx->outer);
         }
-        func_00BB3380(24, 100, 33, 0, 0);
+        ERR_put_error(24, 100, 33, 0, 0);
     }
     return 0;
 }

@@ -10,6 +10,8 @@
 /* a static of BER_ITEM_set_long in the donor; it stays in the game's data */
 extern const unsigned char D_0071B3C0[1];
 
+/* @bug: a negative value is written as its magnitude with the top bit set, not in two's complement as
+   BER_ITEM_get_long reads it. */
 // src: OPENBN ref/rcom-1.1.0/ber_set_long.c BER_ITEM_set_long
 int BER_ITEM_set_long(BER_ITEM *item, long value, void *outBufArg) {
     int isNeg;

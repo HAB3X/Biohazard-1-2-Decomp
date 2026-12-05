@@ -19,11 +19,11 @@ typedef struct {
 extern void BN_init(s32);
 
 // src: PES6 src/overlays/https/func_00BA5648.c func_00BA5648
-void BN_MONT_CTX_init(s32 arg0) {
-    ((MontCtx *)arg0)->ri = 0;
-    ((MontCtx *)arg0)->unk_08 = 0;
-    BN_init(arg0 + 0xC);
-    BN_init(arg0 + 0x20);
-    BN_init(arg0 + 0x34);
-    ((MontCtx *)arg0)->flags = 0;
+void BN_MONT_CTX_init(s32 mont) {
+    ((MontCtx *)mont)->ri = 0;
+    ((MontCtx *)mont)->unk_08 = 0;
+    BN_init(mont + 0xC);
+    BN_init(mont + 0x20);
+    BN_init(mont + 0x34);
+    ((MontCtx *)mont)->flags = 0;
 }

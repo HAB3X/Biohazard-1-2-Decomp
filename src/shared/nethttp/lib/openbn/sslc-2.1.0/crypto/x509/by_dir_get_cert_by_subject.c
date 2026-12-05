@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (by_dir.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (by_dir.c).
+   get_cert_by_subject: the directory lookup, loading files named after the subject's hash until the certificate
+   appears in the store. */
 
 /* crypto/x509/by_dir.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -42,6 +44,8 @@ extern char D_0071BCA0[];
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/by_dir.c get_cert_by_subject
 #line 188
 
+/* @bug: for a revocation list the search key's data is never filled in, so the store is searched with uninitialised
+   memory. */
 int get_cert_by_subject(xl,type,name,ret)
 X509_LOOKUP *xl;
 int type;

@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: i2d_DSAPublicKey.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   i2d_DSAPublicKey: DER encoding of a DSA public key, as a sequence with p, q and g when write_params is set and as
+   a bare INTEGER otherwise.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB5E18.c. */
 
 #include "nethttp/sslc/err.h"

@@ -6,16 +6,16 @@
 #include "nethttp/sslc/ssl_obj.h"
 
 // src: PES6 src/overlays/https/func_00BCE170.c func_00BCE170
-s32 SSL_get_ciphers(void *arg0) {
-    s32 var_v0;
-    void *temp_a0;
+s32 SSL_get_ciphers(void *ssl) {
+    s32 ciphers;
+    void *ctx;
 
-    if ((arg0 == NULL) || (var_v0 = ((SslcConn *)arg0)->cipher_list, (var_v0 == 0))) {
-        temp_a0 = ((SslcConn *)arg0)->ctx;
-        var_v0 = 0;
-        if (temp_a0 != NULL) {
-            var_v0 = ((SslcSslCtx *)temp_a0)->cipher_list;
+    if ((ssl == NULL) || (ciphers = ((SslcConn *)ssl)->cipher_list, (ciphers == 0))) {
+        ctx = ((SslcConn *)ssl)->ctx;
+        ciphers = 0;
+        if (ctx != NULL) {
+            ciphers = ((SslcSslCtx *)ctx)->cipher_list;
         }
     }
-    return var_v0;
+    return ciphers;
 }

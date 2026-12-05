@@ -6,11 +6,11 @@
 #include "nethttp/sslc/ssl_obj.h"
 
 // src: PES6 src/overlays/https/func_00BCD070.c func_00BCD070
-s32 ssl3_part_read(void *arg0, s32 arg1) {
-    ((SslcConn *)arg0)->rwstate = 3;
-    if (arg1 < 0) {
-        return arg1;
+s32 ssl3_part_read(void *ssl, s32 count) {
+    ((SslcConn *)ssl)->rwstate = 3;
+    if (count < 0) {
+        return count;
     }
-    ((SslcConn *)arg0)->init_num = (s32)(((SslcConn *)arg0)->init_num + arg1);
+    ((SslcConn *)ssl)->init_num = (s32)(((SslcConn *)ssl)->init_num + count);
     return 0;
 }

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_exidx.c). SSL_get_ex_data_X509_STORE_CTX_idx and the verify
-   and read_ahead getters and setters, from ssl/ssl_lib.c. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_exidx.c).
+   Verify setting getters for connections and contexts, and the read ahead flag. The getter names are the SSL
+   library's own, as Monster Hunter's symbols give them. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

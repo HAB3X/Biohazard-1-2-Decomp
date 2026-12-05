@@ -13,21 +13,21 @@ extern s32 memset_call(s32 *, s32, s32);
 M2C_UNK R_free(s32 *);
 
 // src: PES6 src/overlays/https/func_00BCA140.c func_00BCA140
-void ssl2_free(void *arg0) {
-    s32 *temp_a0;
-    s32 *temp_a0_2;
-    s32 *temp_s0;
+void ssl2_free(void *ssl) {
+    s32 *buffer30;
+    s32 *buffer34;
+    s32 *state;
 
-    temp_s0 = (s32 *)((SslcConn *)arg0)->s2;
-    temp_a0 = ((SslcSsl2State *)temp_s0)->unk_30;
-    if (temp_a0 != NULL) {
-        R_free(temp_a0);
+    state = (s32 *)((SslcConn *)ssl)->s2;
+    buffer30 = ((SslcSsl2State *)state)->unk_30;
+    if (buffer30 != NULL) {
+        R_free(buffer30);
     }
-    temp_a0_2 = ((SslcSsl2State *)temp_s0)->unk_34;
-    if (temp_a0_2 != NULL) {
-        R_free(temp_a0_2);
+    buffer34 = ((SslcSsl2State *)state)->unk_34;
+    if (buffer34 != NULL) {
+        R_free(buffer34);
     }
-    memset_call(temp_s0, 0, 0x130);
-    R_free(temp_s0);
-    ((SslcConn *)arg0)->s2 = NULL;
+    memset_call(state, 0, 0x130);
+    R_free(state);
+    ((SslcConn *)ssl)->s2 = NULL;
 }

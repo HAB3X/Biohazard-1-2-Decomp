@@ -18,19 +18,19 @@ M2C_UNK X509_CINF_free(s32);
 extern char D_0071FAF0[];
 
 // src: PES6 src/overlays/https/func_00BE3280.c func_00BE3280
-void X509_free(void *arg0) {
-    void *temp_a0;
+void X509_free(void *cert) {
+    void *extra;
 
-    if (arg0 != NULL) {
-        if (R_locked_add(arg0 + 0x14, -1, 3, ((void *)D_0071FAF0), 0x6B) <= 0) {
-            X509_CINF_free((s32)((SslcX509 *)arg0)->cert_info);
-            X509_ALGOR_free(((SslcX509 *)arg0)->sig_alg);
-            ASN1_STRING_free(((SslcX509 *)arg0)->signature);
-            temp_a0 = ((SslcX509 *)arg0)->unk_18;
-            if (temp_a0 != NULL) {
-                R_free(temp_a0);
+    if (cert != NULL) {
+        if (R_locked_add(cert + 0x14, -1, 3, ((void *)D_0071FAF0), 0x6B) <= 0) {
+            X509_CINF_free((s32)((SslcX509 *)cert)->cert_info);
+            X509_ALGOR_free(((SslcX509 *)cert)->sig_alg);
+            ASN1_STRING_free(((SslcX509 *)cert)->signature);
+            extra = ((SslcX509 *)cert)->unk_18;
+            if (extra != NULL) {
+                R_free(extra);
             }
-            R_free(arg0);
+            R_free(cert);
         }
     }
 }

@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509name.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509name.c).
+   X509_NAME_get_text_by_OBJ: copies a name entry's text, truncated to the buffer, or returns its length when buf is
+   null. */
 
 /* crypto/x509/x509name.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,6 +68,7 @@
 #include "openbn/sslc-2.1.0/crypto/evp/evp.h"
 #include "openbn/sslc-2.1.0/crypto/x509/x509.h"
 
+/* @bug: a len of 0 gives a copy length of -1. SSLeay does the same. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509name.c X509_NAME_get_text_by_OBJ
 int X509_NAME_get_text_by_OBJ(name, obj, buf, len)
 X509_NAME *name;

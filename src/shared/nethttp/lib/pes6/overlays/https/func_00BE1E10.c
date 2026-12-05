@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_X509_EXTENSION.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   d2i_X509_EXTENSION: decodes an extension; a critical flag written as false is remembered so it is encoded again.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE1E10.c. */
 
 #include "nethttp/sslc/err.h"

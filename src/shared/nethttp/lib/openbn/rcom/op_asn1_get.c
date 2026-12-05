@@ -11,6 +11,8 @@
  * from a 16-byte copy when `op2` is non-zero (the item is then marked as long
  * form, tag = 2).
  */
+/* @bug: when asked to read through a copy, it sets tag 2 on the original item instead of the copy, so the copy keeps
+   its own tag. */
 // src: OPENBN src/rcom/op_asn1_get.c op_asn1_get
 int op_asn1_get(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     BER_ITEM *rec;

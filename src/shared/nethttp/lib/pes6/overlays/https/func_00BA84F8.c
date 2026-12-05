@@ -18,17 +18,17 @@ M2C_UNK R_free(void *);
 
 // src: PES6 src/overlays/https/func_00BA84F8.c func_00BA84F8
 s32 bn_mont_ctx_free_word(BnMontWord *ctx) {
-    void *temp_a0;
-    void *temp_a0_2;
+    void *buffer14;
+    void *buffer18;
 
     BN_MONT_CTX_free(ctx->mont);
-    temp_a0 = ctx->unk_14;
-    if (temp_a0 != NULL) {
-        R_free(temp_a0);
+    buffer14 = ctx->unk_14;
+    if (buffer14 != NULL) {
+        R_free(buffer14);
     }
-    temp_a0_2 = ctx->unk_18;
-    if (temp_a0_2 != NULL) {
-        R_free(temp_a0_2);
+    buffer18 = ctx->unk_18;
+    if (buffer18 != NULL) {
+        R_free(buffer18);
     }
     R_free(ctx);
     return 0;

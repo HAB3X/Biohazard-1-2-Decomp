@@ -9,11 +9,11 @@ M2C_UNK PK_CTX_free(s32);
 
 // src: PES6 src/overlays/https/func_00BAE248.c func_00BAE248
 s32 crypto_sslc_dh_ctx_final(SslcCryptoCtx *ctx) {
-    s32 temp_a0;
+    s32 pkCtx;
 
-    temp_a0 = ctx->data;
-    if (temp_a0 != 0) {
-        PK_CTX_free(temp_a0);
+    pkCtx = ctx->data;
+    if (pkCtx != 0) {
+        PK_CTX_free(pkCtx);
     }
     return 0;
 }

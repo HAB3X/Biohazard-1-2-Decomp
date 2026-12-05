@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: library code: scefd_free. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   scefd_free: the file-descriptor BIO's destructor; closes the descriptor with sceClose when the BIO owns it. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_0010A978 sceClose
 #include "pes6/https/bio_io.h"
 
@@ -12,7 +13,7 @@ int scefd_free(BIO *bio) {
     }
     if (bio->shutdown) {
         if (bio->init) {
-            func_0010A978(bio->num);
+            sceClose(bio->num);
         }
         bio->init = 0;
         bio->flags = 0;

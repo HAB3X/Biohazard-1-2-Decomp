@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: OBJ_NAME_cleanup.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   OBJ_NAME_cleanup: removes the names of one type, or with a negative type everything including the tables.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7C28.c. */
 
 typedef struct lhash_st {

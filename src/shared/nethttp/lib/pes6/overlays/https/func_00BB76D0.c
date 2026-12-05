@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: OBJ_NAME_new_index.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   OBJ_NAME_new_index: registers a new name type with its hash, compare and free functions.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB76D0.c. */
 
 #include "pes6/https/object_names.h"
@@ -13,6 +14,8 @@ extern STACK *names_cmp;
 extern STACK *names_hash;
 extern STACK *D_00716FD0;
 
+/* @bug: the defaults are pushed the wrong way round, strcmp as the hash and lh_strhash as the compare. SSLeay does
+   the same. */
 // src: PES6 src/overlays/https/func_00BB76D0.c func_00BB76D0
 int OBJ_NAME_new_index(unsigned long (*hash_func)(), int (*cmp_func)(), void (*free_func)()) {
     int ret;

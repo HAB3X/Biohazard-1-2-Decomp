@@ -26,26 +26,26 @@ M2C_UNK R_free(void *);
 extern char D_0071D7A8[];
 
 // src: PES6 src/overlays/https/func_00BC6730.c func_00BC6730
-void RSA_free(void *arg0) {
-    s32 temp_a0;
-    s32 temp_a0_2;
-    void *temp_a0_3;
+void RSA_free(void *rsa) {
+    s32 pkCtx;
+    s32 eitems;
+    void *extraBuf;
 
-    if (arg0 != NULL) {
-        if (R_locked_add(arg0 + 0x10, -1, 9, ((void *)D_0071D7A8), 0xDB) <= 0) {
-            temp_a0 = ((RsaKey *)arg0)->pk_ctx;
-            if (temp_a0 != 0) {
-                PK_CTX_free(temp_a0);
+    if (rsa != NULL) {
+        if (R_locked_add(rsa + 0x10, -1, 9, ((void *)D_0071D7A8), 0xDB) <= 0) {
+            pkCtx = ((RsaKey *)rsa)->pk_ctx;
+            if (pkCtx != 0) {
+                PK_CTX_free(pkCtx);
             }
-            temp_a0_2 = ((RsaKey *)arg0)->eitems;
-            if (temp_a0_2 != 0) {
-                R_EITEMS_free(temp_a0_2);
+            eitems = ((RsaKey *)rsa)->eitems;
+            if (eitems != 0) {
+                R_EITEMS_free(eitems);
             }
-            temp_a0_3 = ((RsaKey *)arg0)->extra_buf;
-            if (temp_a0_3 != NULL) {
-                R_free(temp_a0_3);
+            extraBuf = ((RsaKey *)rsa)->extra_buf;
+            if (extraBuf != NULL) {
+                R_free(extraBuf);
             }
-            R_free(arg0);
+            R_free(rsa);
         }
     }
 }

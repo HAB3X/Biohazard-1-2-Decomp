@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: library code: OP_CTX_decode. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   OP_CTX_decode: parses BER input at the context's position, remembering where it was when the position moved. */
 
 #include "pes6/types.h"
 

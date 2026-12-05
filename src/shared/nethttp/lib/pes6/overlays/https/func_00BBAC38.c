@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: library code: pem_pwd_def_cb.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   pem_pwd_def_cb: SSLeay's default passphrase prompt, repeated until at least four characters are typed.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBAC38.c. */
 
 #include "nethttp/sslc/err.h"
@@ -40,7 +41,7 @@ int pem_pwd_def_cb(char *buf, int num, int w) {
     char *prompt;
     prompt = EVP_get_pw_prompt();
     if (prompt == 0) {
-        prompt = D_0071D2A8;
+        prompt = D_0071D2A8 /* "Enter PEM pass phrase:" */;
     }
     for (;;) {
         i = EVP_read_pw_string(buf, num, prompt, w);
@@ -51,7 +52,8 @@ int pem_pwd_def_cb(char *buf, int num, int w) {
         }
         j = strlen_call(buf);
         if (j < 4) {
-            Libc_Fiprintf(_impure_ptr->_stderr, D_0071D2C0, 4);
+            Libc_Fiprintf(_impure_ptr->_stderr,
+                          D_0071D2C0 /* "pass phrase is too short, must be at least %d chars\n" */, 4);
         } else {
             break;
         }

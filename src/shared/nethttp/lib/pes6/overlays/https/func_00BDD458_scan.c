@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_STORE_free; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509_STORE_free: shuts down and frees every lookup, the extra data and the object table. Derived from SSLeay /
+   OpenSSL (notice below). */
 
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_STORE_free).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BDD210 X509_LOOKUP_free
 #define func_00BDD268 X509_LOOKUP_shutdown
 #include "pes6/https/certificate_store.h"
@@ -85,8 +87,8 @@ void X509_STORE_free(X509_STORE *store) {
     methods = store->get_cert_methods;
     for (i = 0; i < methods->num; i++) {
         lookup = (X509_LOOKUP *)methods->data[i];
-        func_00BDD268(lookup);
-        func_00BDD210(lookup);
+        X509_LOOKUP_shutdown(lookup);
+        X509_LOOKUP_free(lookup);
     }
     sk_free(methods);
     CRYPTO_free_ex_data(D_00719AB0, (char *)store, &store->ex_data);

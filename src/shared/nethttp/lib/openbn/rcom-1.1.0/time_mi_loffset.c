@@ -1,10 +1,12 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi.c). The machine-independent time of RCOM:
-   time_mi_loffset and time_mi_cmp. The functions work on a 20-byte scratch: an 8-byte header and the 12-byte time
-   (R_TimeMiPayload). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi.c).
+   time_mi_loffset: a time plus seconds and nanoseconds, from the library's epoch when there is no source. */
 
 #include "nethttp/rcom-1.1.0/time_mi.h"
 
+/* dstScratch = src + (seconds, nsec), src being srcScratch + 8 or crypto_epoch when srcScratch is 0;
+ * the nanoseconds carry into the seconds as in a timespec normalized to [0, 1e9). The sign of nsec
+ * is inverted when src->secHi is negative. */
 // src: OPENBN ref/rcom-1.1.0/time_mi.c time_mi_loffset
 int time_mi_loffset(void *dstScratch, void *srcScratch, int nsec, int seconds) {
     int ret;

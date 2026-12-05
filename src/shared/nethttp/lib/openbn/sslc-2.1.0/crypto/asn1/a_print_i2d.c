@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_print_i2d.c). i2d_ASN1_PRINTABLE, from crypto/asn1/a_print.c of
-   SSLeay. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_print_i2d.c).
+   i2d_ASN1_PRINTABLE: encodes a printable string under its own type. */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"

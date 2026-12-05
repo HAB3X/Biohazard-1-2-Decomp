@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_num_bits; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_num_bits: the number of bits in the number's magnitude. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_num_bits).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,11 +61,11 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BA4188 BN_num_bits_word
 #include "pes6/https/bignum.h"
 
-extern int func_00BA4188(unsigned long word);
+extern int BN_num_bits_word(unsigned long word);
 
 // src: PES6 src/overlays/https/func_00BA4268.c func_00BA4268
 int BN_num_bits(const BIGNUM *number) {
@@ -75,5 +76,5 @@ int BN_num_bits(const BIGNUM *number) {
     }
     high = number->d[number->top - 1];
     bits = (number->top - 1) * BN_BITS2;
-    return bits + func_00BA4188(high);
+    return bits + BN_num_bits_word(high);
 }

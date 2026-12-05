@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (names.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (names.c).
+   The cipher and digest name tables: adding, finding and removing entries and aliases, and clearing them. */
 
 /* crypto/evp/names.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

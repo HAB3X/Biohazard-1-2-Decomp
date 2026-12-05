@@ -27,34 +27,34 @@ extern s32 D_0071994C;
 extern char D_0071F558[];
 
 // src: PES6 src/overlays/https/func_00BD8F78.c func_00BD8F78
-void SSL_SESSION_free(void *arg0) {
-    s32 temp_a0;
-    s32 temp_a0_2;
-    s32 temp_a0_3;
-    s32 temp_a0_4;
+void SSL_SESSION_free(void *session) {
+    s32 startTime;
+    s32 sessCert;
+    s32 peer;
+    s32 ciphers;
 
-    if (R_locked_add(arg0 + 0x98, -1, 0xE, ((void *)D_0071F558), 0x172) <= 0) {
-        CRYPTO_free_ex_data(D_0071994C, arg0, arg0 + 0xBC);
-        memset_call(arg0 + 8, 0, 8);
-        memset_call(arg0 + 0x14, 0, 0x30);
-        memset_call(arg0 + 0x48, 0, 0x20);
-        temp_a0 = ((SslcSession *)arg0)->time;
-        if (temp_a0 != 0) {
-            R_time_free(temp_a0);
+    if (R_locked_add(session + 0x98, -1, 0xE, ((void *)D_0071F558), 0x172) <= 0) {
+        CRYPTO_free_ex_data(D_0071994C, session, session + 0xBC);
+        memset_call(session + 8, 0, 8);
+        memset_call(session + 0x14, 0, 0x30);
+        memset_call(session + 0x48, 0, 0x20);
+        startTime = ((SslcSession *)session)->time;
+        if (startTime != 0) {
+            R_time_free(startTime);
         }
-        temp_a0_2 = ((SslcSession *)arg0)->sess_cert;
-        if (temp_a0_2 != 0) {
-            ssl_cert_free(temp_a0_2);
+        sessCert = ((SslcSession *)session)->sess_cert;
+        if (sessCert != 0) {
+            ssl_cert_free(sessCert);
         }
-        temp_a0_3 = ((SslcSession *)arg0)->peer;
-        if (temp_a0_3 != 0) {
-            SSLCERT_free(temp_a0_3);
+        peer = ((SslcSession *)session)->peer;
+        if (peer != 0) {
+            SSLCERT_free(peer);
         }
-        temp_a0_4 = ((SslcSession *)arg0)->ciphers;
-        if (temp_a0_4 != 0) {
-            sk_free(temp_a0_4);
+        ciphers = ((SslcSession *)session)->ciphers;
+        if (ciphers != 0) {
+            sk_free(ciphers);
         }
-        memset_call(arg0, 0, 0xD0);
-        R_free(arg0);
+        memset_call(session, 0, 0xD0);
+        R_free(session);
     }
 }

@@ -30,51 +30,51 @@ M2C_UNK R_free(void *);
 extern char D_0071C160[];
 
 // src: PES6 src/overlays/https/func_00BB2368.c func_00BB2368
-void DSA_free_internal(void *arg0) {
-    s32 temp_a0;
-    s32 temp_a0_2;
-    s32 temp_a0_3;
-    s32 temp_a0_4;
-    s32 temp_a0_5;
-    s32 temp_a0_6;
-    s32 temp_a0_7;
-    s32 temp_a0_8;
+void DSA_free_internal(void *dsa) {
+    s32 p;
+    s32 q;
+    s32 g;
+    s32 pubKey;
+    s32 privKey;
+    s32 kinv;
+    s32 r;
+    s32 montP;
 
-    if (arg0 != NULL) {
-        if (R_locked_add(arg0 + 0x30, -1, 8, ((void *)D_0071C160), 0x45) <= 0) {
-            temp_a0 = ((DsaKey *)arg0)->p;
-            if (temp_a0 != 0) {
-                BN_clear_free(temp_a0);
+    if (dsa != NULL) {
+        if (R_locked_add(dsa + 0x30, -1, 8, ((void *)D_0071C160), 0x45) <= 0) {
+            p = ((DsaKey *)dsa)->p;
+            if (p != 0) {
+                BN_clear_free(p);
             }
-            temp_a0_2 = ((DsaKey *)arg0)->q;
-            if (temp_a0_2 != 0) {
-                BN_clear_free(temp_a0_2);
+            q = ((DsaKey *)dsa)->q;
+            if (q != 0) {
+                BN_clear_free(q);
             }
-            temp_a0_3 = ((DsaKey *)arg0)->g;
-            if (temp_a0_3 != 0) {
-                BN_clear_free(temp_a0_3);
+            g = ((DsaKey *)dsa)->g;
+            if (g != 0) {
+                BN_clear_free(g);
             }
-            temp_a0_4 = ((DsaKey *)arg0)->pub_key;
-            if (temp_a0_4 != 0) {
-                BN_clear_free(temp_a0_4);
+            pubKey = ((DsaKey *)dsa)->pub_key;
+            if (pubKey != 0) {
+                BN_clear_free(pubKey);
             }
-            temp_a0_5 = ((DsaKey *)arg0)->priv_key;
-            if (temp_a0_5 != 0) {
-                BN_clear_free(temp_a0_5);
+            privKey = ((DsaKey *)dsa)->priv_key;
+            if (privKey != 0) {
+                BN_clear_free(privKey);
             }
-            temp_a0_6 = ((DsaKey *)arg0)->kinv;
-            if (temp_a0_6 != 0) {
-                BN_clear_free(temp_a0_6);
+            kinv = ((DsaKey *)dsa)->kinv;
+            if (kinv != 0) {
+                BN_clear_free(kinv);
             }
-            temp_a0_7 = ((DsaKey *)arg0)->r;
-            if (temp_a0_7 != 0) {
-                BN_clear_free(temp_a0_7);
+            r = ((DsaKey *)dsa)->r;
+            if (r != 0) {
+                BN_clear_free(r);
             }
-            temp_a0_8 = ((DsaKey *)arg0)->method_mont_p;
-            if (temp_a0_8 != 0) {
-                BN_MONT_CTX_free(temp_a0_8);
+            montP = ((DsaKey *)dsa)->method_mont_p;
+            if (montP != 0) {
+                BN_MONT_CTX_free(montP);
             }
-            R_free(arg0);
+            R_free(dsa);
         }
     }
 }

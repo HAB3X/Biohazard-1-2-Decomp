@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: R_mtime_import. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   R_mtime_import: reads a time from an external format; 0x2721 without an output. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BDBF58 time_mi_import
 #include "pes6/https/platform_time.h"
 
@@ -13,7 +14,7 @@ s32 R_mtime_import(const void *data, s32 length, s32 format, HttpsTime *out) {
     if (!out) {
         return 0x2721;
     }
-    status = func_00BDBF58(&value, format, data, length);
+    status = time_mi_import(&value, format, data, length);
     *out = value.time;
     return status;
 }

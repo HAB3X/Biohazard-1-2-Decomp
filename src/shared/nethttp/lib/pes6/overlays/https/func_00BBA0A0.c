@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: library code: OP_decode.
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   OP_decode: decodes a buffer in one call with the caller's context or a temporary one: item codes, then the input,
+   then the run.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA0A0.c. */
 
 #include "pes6/types.h"
@@ -8,12 +10,11 @@ typedef s32 (*OperationCallback)(void *, void *, u64 *, s32, void *, s32);
 
 extern s32 OP_default_callback(void *, void *, u64 *, s32, void *, s32);
 
-extern void OP_CTX_init_read(void *), func_00BB8D78(void *), OP_CTX_reset(void *), OP_CTX_free(void *);
+extern void OP_CTX_init_read(void *), OP_CTX_reset(void *), OP_CTX_free(void *);
 
 extern void OP_CTX_set_function(void *, OperationCallback);
 
-extern s32 OP_CTX_code(void *, void *), OP_CTX_run(void *, void *), func_00BB9180(void *, void *, s32 *, s32),
-    OP_CTX_decode(void *, void *, s32, s32);
+extern s32 OP_CTX_code(void *, void *), OP_CTX_run(void *, void *), OP_CTX_decode(void *, void *, s32, s32);
 
 // src: PES6 src/overlays/https/func_00BBA0A0.c func_00BBA0A0
 s32 OP_decode(u8 *supplied, void *options, void *operation, void *buffer, s32 length, s32 mode) {

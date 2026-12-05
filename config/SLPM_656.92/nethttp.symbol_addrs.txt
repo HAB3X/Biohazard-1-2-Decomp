@@ -1,1 +1,3 @@
 // symbols that live in the nethttp overlay
+// src: AUTOMOD-SYM same function in File 2
+ssl2_data_init = 0x006E8540; // type:func

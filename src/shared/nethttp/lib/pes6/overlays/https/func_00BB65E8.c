@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: library code: contract.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   contract: the hash table's shrink step: merges the last bucket back into its split partner, halving the array when
+   a round ends.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB65E8.c. */
 
 typedef unsigned int size_t;

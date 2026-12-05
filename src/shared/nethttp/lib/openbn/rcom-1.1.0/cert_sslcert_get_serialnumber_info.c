@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c). The SSLCERT layer of SSL-C: a table of
-   methods over the X509 functions and the private keys, filled by SSLCERT_normal_setup through SSLCERT_set_field, and
-   the trampolines that call them. A trampoline with an empty slot reports ERR_put_error(26, function, 14) and returns 0
-   unless noted. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c).
+   The certificate provider's trampolines for a certificate's serial number and validity times and for a name's DER
+   bytes. */
 
 /* the donor headers' and sources' names for these */
 #define sslcert_methods D_00720430

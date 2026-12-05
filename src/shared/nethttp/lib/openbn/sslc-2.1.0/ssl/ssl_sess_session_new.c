@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c).
+   SSL_SESSION_new, removal from the cache, SSL_set_session and SSL_CTX_flush_sessions. */
 /* ssl/ssl_sess.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -207,6 +208,7 @@ extern char D_0071F570[];
 /* match: the original's __FILE__ string stays in the game's data. */
 #undef __FILE__
 #define __FILE__ D_0071F558
+/* @bug: a context without a session cache returns before tp.rtime is freed. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_CTX_flush_sessions
 void SSL_CTX_flush_sessions(s,t)
 SSL_CTX *s;

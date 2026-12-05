@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_serial_buf.c). X509_get_serialNumber_buf,
-   X509_NAME_ENTRY_get_data_ptr and X509_NAME_ENTRY_get_oid_buf of the SSL-C fork. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_serial_buf.c).
+   X509_get_serialNumber_buf: prints a certificate's serial number into a buffer. */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: library code: set_rsa.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   set_rsa: replaces a temporary RSA slot with a copy of the key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCC658.c. */
 
 #include "pes6/types.h"

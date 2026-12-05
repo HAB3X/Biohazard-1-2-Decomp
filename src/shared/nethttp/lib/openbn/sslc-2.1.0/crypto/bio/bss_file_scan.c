@@ -1,6 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c). 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of
-   stdin/stdout with binary data (e.g. asn1parse -inform DER < xxx) under Windows */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c).
+   No function: only what bss_file.c declares remains here; its functions are in the sibling files. */
+/* 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of stdin/stdout with binary data (e.g. asn1parse -inform DER <
+   xxx) under Windows */
 
 /* crypto/bio/bss_file.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

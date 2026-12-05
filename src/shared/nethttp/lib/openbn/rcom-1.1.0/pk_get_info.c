@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_get_info.c). PK_get_info: the getInfoFn of the
-   method. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_get_info.c).
+   PK_get_info: asks the PK method for a property. */
 
 #include "openbn/rcom-1.1.0/pk_int.h"
 

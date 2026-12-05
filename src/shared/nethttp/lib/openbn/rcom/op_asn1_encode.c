@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c). Opcodes op_label, op_asn1_encode and op_call of the RCOM BER interpreter. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c).
+   op_asn1_encode: the coder opcode that creates or changes a BER item, from the callback, an integer, a boolean or
+   immediate values. */
 
 /* the donor headers' and sources' names for these */
 #define s_derFalse D_0071D1E8
@@ -16,6 +18,7 @@ extern const unsigned char s_derFalse[1];
  * nest is set, otherwise after it); with bit 3 the current item is
  * changed in place.
  */
+/* @bug: mode 4 returns before the new boolean item is linked into the tree. */
 // src: OPENBN src/rcom/op.c op_asn1_encode
 int op_asn1_encode(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     int status;

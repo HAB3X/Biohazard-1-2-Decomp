@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_state.c). ERR_STATE_free and ERR_set_error_data, from
-   crypto/err/err.c of SSLeay. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_state.c).
+   ERR_STATE_free: frees a thread's error ring and the texts attached to it. */
 
 /* crypto/err/err.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

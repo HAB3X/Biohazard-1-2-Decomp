@@ -8,11 +8,11 @@
 s32 X509_PUBKEY_get(s32);
 
 // src: PES6 src/overlays/https/func_00BDCE40.c func_00BDCE40
-s32 X509_get_pubkey(void *arg0) {
-    void *temp_a0;
+s32 X509_get_pubkey(void *cert) {
+    void *info;
 
-    if ((arg0 == NULL) || (temp_a0 = ((SslcX509 *)arg0)->cert_info, (temp_a0 == NULL))) {
+    if ((cert == NULL) || (info = ((SslcX509 *)cert)->cert_info, (info == NULL))) {
         return 0;
     }
-    return X509_PUBKEY_get(((SslcCertInfo *)temp_a0)->key);
+    return X509_PUBKEY_get(((SslcCertInfo *)info)->key);
 }

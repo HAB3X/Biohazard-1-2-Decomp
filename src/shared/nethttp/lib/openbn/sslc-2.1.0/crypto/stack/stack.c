@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (stack.c). sk_find, sk_move, sk_push, sk_unshift, sk_shift, sk_pop
-   and sk_zero, from crypto/stack/stack.c. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (stack.c).
+   sk_move, sk_push and sk_unshift: moving an item to an end and inserting at either end. */
 
 /* crypto/stack/stack.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: library code: md_ctrl. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   md_ctrl: the digest random generator's control call: clone, release, reseed count and reseed from the system
+   clock. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define D_00C3F240 md_rand_sha1
 #define func_00BB4858 EVP_MD_CTX_new
 #define func_00BB48D0 EVP_MD_CTX_free
@@ -11,9 +13,9 @@
 #include "pes6/https/byte_generator.h"
 #include "pes6/https/hmac_state.h"
 
-extern void *func_00BC0A38(u32 size);
+extern void *R_malloc(u32 size);
 
-extern void func_00BC0A88(void *block);
+extern void R_free(void *block);
 
 extern s64 sceGetTime(void);
 
@@ -31,9 +33,9 @@ s32 md_ctrl(HttpsByteSource *source, s32 operation, void *argument) {
     case BYTE_SOURCE_CLONE: {
         PalRandomState *copy, *original;
         if (!source) {
-            source = &D_00C3F240;
+            source = &md_rand_sha1;
         }
-        copy = func_00BC0A38(sizeof(*copy));
+        copy = R_malloc(sizeof(*copy));
         if (!copy) {
             return 1;
         }
@@ -43,23 +45,23 @@ s32 md_ctrl(HttpsByteSource *source, s32 operation, void *argument) {
         copy->reseeds = original->reseeds;
         copy->counter = 0;
         copy->method = original->method;
-        copy->digest = func_00BB4858();
+        copy->digest = EVP_MD_CTX_new();
         copy->flags = 1;
         ((HttpsByteSource *)argument)->state = copy;
         return 0;
     }
     case BYTE_SOURCE_RELEASE:
         if (!source) {
-            source = &D_00C3F240;
+            source = &md_rand_sha1;
         }
         state = source->state;
         if (state) {
             if (state->digest) {
-                func_00BB48D0(state->digest);
+                EVP_MD_CTX_free(state->digest);
                 state->digest = 0;
             }
             if (state->flags & 1) {
-                func_00BC0A88(source->state);
+                R_free(source->state);
             }
         }
         return 0;
@@ -74,7 +76,7 @@ s32 md_ctrl(HttpsByteSource *source, s32 operation, void *argument) {
         s64 value;
         state = source->state;
         value = sceGetTime();
-        func_00BC6278(source, &value, sizeof(value));
+        md_seed(source, &value, sizeof(value));
         state->reseeds++;
         return 0;
     }

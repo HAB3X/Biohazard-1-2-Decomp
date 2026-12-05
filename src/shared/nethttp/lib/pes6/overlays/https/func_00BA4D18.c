@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_mask_bits; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_mask_bits: keeps only the low bits of the magnitude; returns 0 when the number is already shorter. Derived from
+   SSLeay / OpenSSL (notice below). */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_mask_bits).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BA4428 bn_fix_top
 #include "pes6/https/bignum.h"
 
@@ -78,6 +80,6 @@ int BN_mask_bits(BIGNUM *number, int bits) {
         number->top = word + 1;
         number->d[word] &= ~(~0UL << remainder);
     }
-    func_00BA4428(number);
+    bn_fix_top(number);
     return 1;
 }

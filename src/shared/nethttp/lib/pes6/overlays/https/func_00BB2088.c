@@ -8,13 +8,13 @@
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
 // src: PES6 src/overlays/https/func_00BB2088.c func_00BB2088
-s32 DSA_sign_setup(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 (*temp_v0)(s32, s32, s32, s32);
+s32 DSA_sign_setup(s32 dsa, s32 ctx, s32 kinvOut, s32 rOut) {
+    s32 (*method)(s32, s32, s32, s32);
 
-    temp_v0 = get_common_global()->dsa_sign_setup;
-    if (temp_v0 == NULL) {
+    method = get_common_global()->dsa_sign_setup;
+    if (method == NULL) {
         ERR_put_error(0xA, 0x6A, 0xE, 0, 0);
         return -1;
     }
-    return temp_v0(arg0, arg1, arg2, arg3);
+    return method(dsa, ctx, kinvOut, rOut);
 }

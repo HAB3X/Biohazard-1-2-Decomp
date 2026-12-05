@@ -24,21 +24,21 @@ M2C_UNK R_free(void *);
 extern char D_0071C110[];
 
 // src: PES6 src/overlays/https/func_00BB1A28.c func_00BB1A28
-void DH_free(void *arg0) {
-    s32 temp_a0;
-    s32 temp_a0_2;
+void DH_free(void *dh) {
+    s32 pkCtx;
+    s32 eitems;
 
-    if (arg0 != NULL) {
-        if (R_locked_add(arg0 + 0x10, -1, 0x17, ((void *)D_0071C110), 0x70) <= 0) {
-            temp_a0 = ((DhKey *)arg0)->pk_ctx;
-            if (temp_a0 != 0) {
-                PK_CTX_free(temp_a0);
+    if (dh != NULL) {
+        if (R_locked_add(dh + 0x10, -1, 0x17, ((void *)D_0071C110), 0x70) <= 0) {
+            pkCtx = ((DhKey *)dh)->pk_ctx;
+            if (pkCtx != 0) {
+                PK_CTX_free(pkCtx);
             }
-            temp_a0_2 = ((DhKey *)arg0)->eitems;
-            if (temp_a0_2 != 0) {
-                R_EITEMS_free(temp_a0_2);
+            eitems = ((DhKey *)dh)->eitems;
+            if (eitems != 0) {
+                R_EITEMS_free(eitems);
             }
-            R_free(arg0);
+            R_free(dh);
         }
     }
 }

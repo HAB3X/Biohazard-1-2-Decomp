@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (ex_data.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (ex_data.c).
+   CRYPTO_get_ex_new_index and CRYPTO_set_ex_data: registering extra-data functions and storing a value in an
+   object's slot. */
 /* crypto/ex_data.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

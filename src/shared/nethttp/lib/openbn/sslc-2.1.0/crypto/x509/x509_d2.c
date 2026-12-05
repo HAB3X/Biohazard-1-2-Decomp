@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_d2.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_d2.c).
+   X509_STORE_load_locations: adds a certificate file and a directory to a store's lookups. */
 
 /* crypto/x509/x509_d2.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

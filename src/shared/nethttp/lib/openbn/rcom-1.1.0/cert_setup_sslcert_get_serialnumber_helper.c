@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert_setup.c). The default methods of the SSLCERT
-   layer and SSLCERT_normal_setup, which registers them. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert_setup.c).
+   The provider's readers of a certificate's serial number, validity times and DER name. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/asn1/asn1.h"

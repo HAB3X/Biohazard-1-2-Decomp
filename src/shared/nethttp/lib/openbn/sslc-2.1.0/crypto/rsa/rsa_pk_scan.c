@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_pk.c). RSA_dup, RSA_flags and rsa_get_pk_ctx of the SSL-C fork. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_pk.c).
+   RSA_dup: a copy of an RSA object's values and extra record. */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"

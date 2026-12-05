@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_clnt.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_clnt.c).
+   get_server_hello of the SSL 2 client: reads SERVER-HELLO, checks a resumed session, or takes the server's
+   certificate and picks a shared cipher. */
 
 /* ssl/s2_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSL_enable_RSA.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   SSL_enable_RSA: installs SSL's RSA signing and verification functions in the RSA layer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC65C0.c. */
 
 #include "pes6/https/signature_methods.h"

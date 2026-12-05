@@ -21,15 +21,15 @@ void *R_malloc(M2C_UNK);
 
 // src: PES6 src/overlays/https/func_00BCD378.c func_00BCD378
 void *ssl_cert_new(void) {
-    void *temp_v0;
+    void *cert;
 
-    temp_v0 = R_malloc(0x70);
-    if (temp_v0 == NULL) {
+    cert = R_malloc(0x70);
+    if (cert == NULL) {
         ERR_put_error(0x14, 0xA3, 0x21, 0, 0);
         return NULL;
     }
-    memset_call(temp_v0, 0, 0x70);
-    ((SslcCert *)temp_v0)->key = (void *)(temp_v0 + 0x40);
-    ((SslcCert *)temp_v0)->references = 1;
-    return temp_v0;
+    memset_call(cert, 0, 0x70);
+    ((SslcCert *)cert)->key = (void *)(cert + 0x40);
+    ((SslcCert *)cert)->references = 1;
+    return cert;
 }

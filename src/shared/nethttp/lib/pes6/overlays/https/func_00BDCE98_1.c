@@ -14,6 +14,6 @@ typedef struct {
 extern void *X509_get_notAfter(void *);
 
 // src: PES6 src/overlays/https/func_00BDCE98.c func_00BDCE98
-s32 X509_get_notAfter_str(void *arg0) {
-    return ((Asn1Str *)X509_get_notAfter(arg0))->data;
+s32 X509_get_notAfter_str(void *cert) {
+    return ((Asn1Str *)X509_get_notAfter(cert))->data;
 }

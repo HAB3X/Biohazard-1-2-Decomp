@@ -15,6 +15,7 @@ extern char D_0071F890[];
 
 extern char D_0071F8B8[];
 
+/* @bug: the error returns after the first BN_new leave the scratch numbers allocated. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_export.c time_mi_export
 int time_mi_export(scratch, kind, out, outLen, bufLen) void *scratch;
 int kind;

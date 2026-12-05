@@ -19,15 +19,15 @@ s32 BER_ITEMS_encode(s32, s32, s64 *, s32);
 s64 BER_ITEMS_recalc_length(s32);
 
 // src: PES6 src/overlays/https/func_00BB9180.c func_00BB9180
-s32 OP_CTX_encode(void *arg0, s32 arg1, s64 *arg2, s32 arg3) {
-    s64 temp_v0;
+s32 OP_CTX_encode(void *ctx, s32 out, s64 *outLength, s32 outSize) {
+    s64 length;
 
-    temp_v0 = BER_ITEMS_recalc_length(((OpCtx *)arg0)->items);
-    if (arg2 != NULL) {
-        *arg2 = temp_v0;
+    length = BER_ITEMS_recalc_length(((OpCtx *)ctx)->items);
+    if (outLength != NULL) {
+        *outLength = length;
     }
-    if (arg1 == 0) {
+    if (out == 0) {
         return 0;
     }
-    return BER_ITEMS_encode(((OpCtx *)arg0)->items, arg1, arg2, arg3);
+    return BER_ITEMS_encode(((OpCtx *)ctx)->items, out, outLength, outSize);
 }

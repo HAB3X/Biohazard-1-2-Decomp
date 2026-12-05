@@ -1,6 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c). 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of
-   stdin/stdout with binary data (e.g. asn1parse -inform DER < xxx) under Windows */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c).
+   SSL-C's BIO_open_file, the file BIO's constructor and the getter listed as BN_get_default_exp_table. */
+/* 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of stdin/stdout with binary data (e.g. asn1parse -inform DER <
+   xxx) under Windows */
 
 /* crypto/bio/bss_file.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -63,7 +65,6 @@
 #define HEADER_BSS_FILE_C
 
 /* the donor headers' and sources' names for these */
-#define methods_filep D_0071B500
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
@@ -80,7 +81,7 @@ int MS_CALLBACK file_new();
 
 #endif
 
-extern BIO_METHOD methods_filep;
+extern BIO_METHOD D_0071B500;
 
 /* SSL-C: BIO_new_file goes through BIO_open_file, which uses BIO_ctrl command 136. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_open_file
@@ -105,7 +106,7 @@ char *mode;
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_s_file
 BIO_METHOD *BN_get_default_exp_table() {
-    return (&methods_filep);
+    return (&D_0071B500);
 }
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_new

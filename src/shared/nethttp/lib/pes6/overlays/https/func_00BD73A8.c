@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl_cipher_get_evp.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   ssl_cipher_get_evp: the cipher and digest a cipher suite's algorithm bits select; 0 unless both exist.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD73A8.c. */
 
 typedef struct env_md_st EVP_MD;

@@ -1,9 +1,14 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0 (op_if.c). op_if and op_maths: conditional jump and arithmetic opcodes of the RCOM BER
-   interpreter. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0 (op_if.c).
+   op_if: the coder's conditional jump, call and return. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
+/*
+ * Compares the operand `op1` with 0 (mode 0 ==, 1 !=, 2 <=, 3 >=, 4 <, 5 >)
+ * and, if true, jumps to label `label | labelHi << 8`. Mode 6 saves the pc in a
+ * register and jumps (a call), mode 7 sets the pc to the operand (a return).
+ */
 // src: OPENBN src/rcom/op_if.c op_if
 int op_if(OpCtx *ctx, int mode, unsigned int op1, int label, unsigned int labelHi) {
     long operand;

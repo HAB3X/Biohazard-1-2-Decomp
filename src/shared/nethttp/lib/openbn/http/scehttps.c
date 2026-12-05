@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c). HTTPS layer of the HTTP library on SSL-C: certificate and
-   key loading, the TLS handshake with its verification callbacks, encrypted I/O, and the debug traces of the handshake. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
+   HTTPS debug traces: the SSL state and alert callbacks, which print one character per step, the BIO byte capture
+   and the layer's shutdown. */
 
 /* the donor headers' and sources' names for these */
 #define g_https_acc1 Read_dump_buf

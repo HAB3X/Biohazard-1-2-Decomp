@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_clnt.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_clnt.c).
+   The client's handling of the server's flight: its certificate chain, the key exchange parameters and their
+   signature, the certificate request, and the check that what arrived suits the chosen cipher. */
 
 /* ssl/s3_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -95,6 +97,7 @@ int ssl3_check_cert_and_algorithm();
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_server_certificate
 #line 672
 
+/* @bug: a bad public key sends SSL3_AL_FATAL as the alert description. SSLeay does the same. */
 int ssl3_get_server_certificate(s)
 SSL *s;
 {
@@ -244,6 +247,7 @@ err:
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_key_exchange
 #line 820
 
+/* @bug: the temporary RSA key made for the server's parameters is leaked when its modulus or exponent is rejected. */
 int ssl3_get_key_exchange(s)
 SSL *s;
 {
@@ -685,6 +689,8 @@ int ca_dn_cmp();
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_check_cert_and_algorithm
 #line 1674
 
+/* @bug: the export checks compare RSA_size and DH_size, which are bytes, with a limit in bits, so keys up to eight
+   times the export length pass. */
 int ssl3_check_cert_and_algorithm(s)
 SSL *s;
 {

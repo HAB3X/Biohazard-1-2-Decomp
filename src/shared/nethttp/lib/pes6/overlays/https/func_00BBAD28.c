@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: PEM_ASN1_read_bio; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   PEM_ASN1_read_bio: reads PEM blocks until one with the wanted label (or an accepted older label), decrypts it if
+   needed and decodes it. Derived from SSLeay / OpenSSL (notice below). */
 
 /* PAL PEM_ASN1_read_bio, adapted from SSLeay 0.9.1b, crypto/pem/pem_lib.c.
  * See THIRD_PARTY.md. */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
 #define func_00BC0A88 R_free
 #include "pes6/https/ssleay_091b_types.h"
@@ -116,9 +118,9 @@ char *PEM_ASN1_read_bio(PemDecoder decode, char *label, BIO *input, char **out, 
              !strcmp(label, D_0071D368 /* "CERTIFICATE REQUEST" */))) {
             break;
         }
-        func_00BC0A88(name);
-        func_00BC0A88(header);
-        func_00BC0A88(data);
+        R_free(name);
+        R_free(header);
+        R_free(data);
     }
 
     cipher = EVP_CIPHER_CTX_new();
@@ -142,13 +144,13 @@ char *PEM_ASN1_read_bio(PemDecoder decode, char *label, BIO *input, char **out, 
         result = decode(out, &cursor, length);
     }
     if (!result) {
-        func_00BB3380(9, 103, 0x80d, 0, 0);
+        ERR_put_error(9, 103, 0x80d, 0, 0);
     }
 
 done:
-    func_00BC0A88(name);
-    func_00BC0A88(header);
-    func_00BC0A88(data);
+    R_free(name);
+    R_free(header);
+    R_free(data);
     if (cipher) {
         EVP_CIPHER_CTX_free(cipher);
     }

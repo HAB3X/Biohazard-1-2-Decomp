@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_X509_ALGOR.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   d2i_X509_ALGOR: decodes an algorithm identifier, with or without a parameter.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE0020.c. */
 
 #include "nethttp/sslc/err.h"

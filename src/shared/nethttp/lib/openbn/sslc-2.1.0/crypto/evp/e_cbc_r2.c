@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_cbc_r2.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_cbc_r2.c).
+   rc2_cbc_cipher: RC2 CBC block processing. */
 
 /* crypto/evp/e_cbc_r2.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

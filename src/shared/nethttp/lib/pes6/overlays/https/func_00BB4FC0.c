@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: CRYPTO_free_ex_data.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   CRYPTO_free_ex_data: runs the registered free functions and releases the slots.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB4FC0.c. */
 
 #include "pes6/https/ssleay_091b_types.h"

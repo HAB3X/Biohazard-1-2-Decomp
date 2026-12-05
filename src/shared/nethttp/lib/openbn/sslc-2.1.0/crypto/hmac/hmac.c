@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (hmac.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (hmac.c).
+   HMAC over SSL-C's allocated digest contexts: set-up with a new key or digest, update and final. */
 
 /* crypto/hmac/hmac.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,6 +74,8 @@ HMAC_CTX *ctx;
     return (ctx->md);
 }
 
+/* @bug: a key longer than the digest's block is hashed into ctx->key without clearing the bytes after the digest, so
+   the pads take stale bytes. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Init
 int HMAC_Init(ctx, key, len, md)
 HMAC_CTX *ctx;

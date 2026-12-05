@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_init.c). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_init.c).
+   pk_rsa_sslc_init: builds the RSA implementation record from the value list: the factors and their exponentiation
+   contexts for the private key, and the modulus and public exponent. */
 
 /* the donor headers' and sources' names for these */
 #define g_rsa_full_types D_007185C8
@@ -22,6 +24,8 @@ extern int g_rsa_min_types[3];
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_init.c pk_rsa_sslc_init
 #line 25
 
+/* @bug: when the context array cannot be allocated, the factor array is leaked, and several values are used without
+   checking that they were found. */
 int pk_rsa_sslc_init(PK_CTX *ctxArg, void *eitems, int unused3, int unused4) {
     R_EITEM *item;
     RsaImpl *rsa;

@@ -2,13 +2,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_uadd.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA3320.c. */
 
-typedef struct bignum_st {
-    unsigned long *d;
-    int top;
-    int max;
-    int neg;
-    int flags;
-} BIGNUM;
+#include "pes6/https/ssleay_091b_types.h"
 
 extern unsigned long bn_add_words(unsigned long *rp, unsigned long *ap, unsigned long *bp, int num);
 

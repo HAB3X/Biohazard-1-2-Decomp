@@ -22,23 +22,23 @@ M2C_UNK EVP_MD_CTX_free(s32);
 M2C_UNK R_free(s32 *);
 
 // src: PES6 src/overlays/https/func_00BB5708.c func_00BB5708
-void HMAC_free(s32 *arg0) {
-    s32 temp_a0;
-    s32 temp_a0_2;
-    s32 temp_a0_3;
+void HMAC_free(s32 *ctx) {
+    s32 mdCtx;
+    s32 innerCtx;
+    s32 outerCtx;
 
-    temp_a0 = ((HmacCtx *)arg0)->md_ctx;
-    if (temp_a0 != 0) {
-        EVP_MD_CTX_free(temp_a0);
+    mdCtx = ((HmacCtx *)ctx)->md_ctx;
+    if (mdCtx != 0) {
+        EVP_MD_CTX_free(mdCtx);
     }
-    temp_a0_2 = ((HmacCtx *)arg0)->i_ctx;
-    if (temp_a0_2 != 0) {
-        EVP_MD_CTX_free(temp_a0_2);
+    innerCtx = ((HmacCtx *)ctx)->i_ctx;
+    if (innerCtx != 0) {
+        EVP_MD_CTX_free(innerCtx);
     }
-    temp_a0_3 = ((HmacCtx *)arg0)->o_ctx;
-    if (temp_a0_3 != 0) {
-        EVP_MD_CTX_free(temp_a0_3);
+    outerCtx = ((HmacCtx *)ctx)->o_ctx;
+    if (outerCtx != 0) {
+        EVP_MD_CTX_free(outerCtx);
     }
-    memset_call(arg0, 0, 0x58);
-    R_free(arg0);
+    memset_call(ctx, 0, 0x58);
+    R_free(ctx);
 }

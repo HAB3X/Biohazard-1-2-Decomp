@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: library code: get_server_finished.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   get_server_finished: reads SSL 2's SERVER-FINISHED (or a certificate request) and records or checks the session
+   identifier.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC9730.c. */
 
 typedef struct SSL SSL;

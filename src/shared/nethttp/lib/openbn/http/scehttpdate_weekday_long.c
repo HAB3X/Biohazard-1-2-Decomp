@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c). */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
+   weekday: the day number of a full weekday name, as RFC 850 dates write it. */
 
 #include <ctype.h>
 #include <stdio.h>

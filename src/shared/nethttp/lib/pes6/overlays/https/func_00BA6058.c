@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_sub_word; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_sub_word: subtracts one unsigned word from a signed number, in place. Derived from SSLeay / OpenSSL (notice
+   below). */
 
 /* Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_sub_word).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BA45C8 bn_expand2
 #define func_00BA5F08 BN_add_word
 #include "pes6/https/bignum.h"
@@ -74,7 +76,7 @@ int BN_sub_word(BIGNUM *number, unsigned long word) {
     }
     if (number->neg) {
         number->neg = 0;
-        i = func_00BA5F08(number, word);
+        i = BN_add_word(number, word);
         number->neg = 1;
         return i;
     }

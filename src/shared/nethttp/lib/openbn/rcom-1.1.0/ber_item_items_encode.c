@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c). The BER item tree of RCOM: computing the
-   lengths of a tree (BER_ITEMS_recalc_length) and writing it back as DER (BER_ITEMS_encode). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c).
+   BER_ITEMS_encode writes a BER item tree as bytes, walking it without recursion; ber_header_write writes one item's
+   header. */
 
 #include <string.h>
 #include "openbn/rcom-1.1.0/bsafe.h"
@@ -8,6 +9,10 @@
 
 int ber_header_write(unsigned char *buf, BER_ITEM *item);
 
+/* Serializes the tree rooted at root into buf (bufLen bytes) with the walk of
+ * BER_ITEMS_recalc_length: each item writes its header, its cached prefix byte and, for a leaf, its
+ * contents. *outLen gets the bytes written. 12: the lengths were not recomputed; 2: the buffer is too
+ * short. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c BER_ITEMS_encode
 int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
     BER_ITEM *cur;
@@ -74,7 +79,8 @@ int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
 /* Writes the DER header of the item into buf: the identifier, the tag in base 128, then the length
  * (0x50 for the indefinite form, short form below 128, otherwise long form). Returns the bytes
  * written. `constructed` is computed and not used. */
-/* Writes the identifier and length octets of item at buf; returns how many. */
+/* @bug: the indefinite length is written as 80 (0x50) instead of 0x80, and multi-byte tags never get a continuation
+   or end bit, so BER_read_item cannot read them back. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c ber_header_write
 int ber_header_write(unsigned char *buf, BER_ITEM *item) {
     unsigned char *p = buf;

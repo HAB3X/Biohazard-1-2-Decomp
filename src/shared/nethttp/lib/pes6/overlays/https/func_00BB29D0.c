@@ -20,12 +20,12 @@ extern s32 EVP_CIPHER_CTX_key_length(void *);
 extern void RC4_set_key(void *, s32, s32);
 
 // src: PES6 src/overlays/https/func_00BB29D0.c func_00BB29D0
-void rc4_init_key(s32 arg0, s32 arg1) {
-    void *temp_s1;
+void rc4_init_key(s32 ctx, s32 key) {
+    void *cipherData;
 
-    temp_s1 = ((EvpCipherCtx *)arg0)->cipher_data;
-    if (arg1 != 0) {
-        memcpy_call(temp_s1, (void *)arg1, EVP_CIPHER_CTX_key_length((void *)arg0));
+    cipherData = ((EvpCipherCtx *)ctx)->cipher_data;
+    if (key != 0) {
+        memcpy_call(cipherData, (void *)key, EVP_CIPHER_CTX_key_length((void *)ctx));
     }
-    RC4_set_key(temp_s1 + 0x10, EVP_CIPHER_CTX_key_length((void *)arg0), (s32)temp_s1);
+    RC4_set_key(cipherData + 0x10, EVP_CIPHER_CTX_key_length((void *)ctx), (s32)cipherData);
 }

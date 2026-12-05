@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_bool.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_bool.c).
+   i2d_ASN1_BOOLEAN: DER encoding of a BOOLEAN. */
 
 /* crypto/asn1/a_bool.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

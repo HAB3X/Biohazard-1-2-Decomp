@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ERR_put_error; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   ERR_put_error: records an error code with its source file (directories stripped) and line in the thread's ring of
+   recent errors. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_put_error).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BB37E8 ERR_get_state
 #define func_00BC0A88 R_free
 #include "pes6/https/error_state.h"
@@ -79,7 +81,7 @@ void ERR_put_error(int library, int function, int reason, char *file, int line) 
         }
         file = name;
     }
-    state = func_00BB37E8();
+    state = ERR_get_state();
     state->top = (state->top + 1) % ERR_NUM_ERRORS;
     if (state->top == state->bottom) {
         state->bottom = (state->bottom + 1) % ERR_NUM_ERRORS;
@@ -89,7 +91,7 @@ void ERR_put_error(int library, int function, int reason, char *file, int line) 
     state->err_file[state->top] = file;
     state->err_line[state->top] = line;
     if (state->err_data[state->top] && (state->err_data_flags[state->top] & ERR_TXT_MALLOCED)) {
-        func_00BC0A88(state->err_data[state->top]);
+        R_free(state->err_data[state->top]);
         state->err_data[state->top] = 0;
     }
     state->err_data_flags[state->top] = 0;

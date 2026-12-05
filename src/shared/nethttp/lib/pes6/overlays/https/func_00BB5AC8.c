@@ -20,9 +20,9 @@ extern s32 memset_call(s32 *, s32, s32);
 M2C_UNK EVP_MD_CTX_init(s32);
 
 // src: PES6 src/overlays/https/func_00BB5AC8.c func_00BB5AC8
-void HMAC_cleanup(void *arg0) {
-    EVP_MD_CTX_init(((HmacCtx *)arg0)->md_ctx);
-    EVP_MD_CTX_init(((HmacCtx *)arg0)->i_ctx);
-    EVP_MD_CTX_init(((HmacCtx *)arg0)->o_ctx);
-    memset_call(arg0 + 0x18, 0, 0x40);
+void HMAC_cleanup(void *ctx) {
+    EVP_MD_CTX_init(((HmacCtx *)ctx)->md_ctx);
+    EVP_MD_CTX_init(((HmacCtx *)ctx)->i_ctx);
+    EVP_MD_CTX_init(((HmacCtx *)ctx)->o_ctx);
+    memset_call(ctx + 0x18, 0, 0x40);
 }

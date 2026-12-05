@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_get_word; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_get_word: the number's value as one machine word, or all ones when it does not fit. Derived from SSLeay /
+   OpenSSL (notice below). */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_get_word).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BA4268 BN_num_bits
 #include "pes6/https/bignum.h"
 
@@ -68,7 +70,7 @@
 unsigned long BN_get_word(const BIGNUM *number) {
     unsigned long result = 0;
     int i, bytes;
-    bytes = (func_00BA4268(number) + 7) / 8;
+    bytes = (BN_num_bits(number) + 7) / 8;
     if (bytes > (int)sizeof(result)) {
         return ~0UL;
     }

@@ -7,9 +7,6 @@
 
 /* Compares two times field by field, the first signed, the other two unsigned; a 0 scratch stands
  * for a zero time. *result gets 1, -1 or 0; returns 0. */
-/* dstScratch = src + (seconds, nsec), src being srcScratch + 8 or crypto_epoch when srcScratch is 0;
- * the nanoseconds carry into the seconds as in a timespec normalized to [0, 1e9). The sign of nsec
- * is inverted when src->secHi is negative. */
 // src: OPENBN ref/rcom-1.1.0/time_mi.c time_mi_cmp
 int time_mi_cmp(void *scratch1, void *scratch2, int *result) {
     int ret = 0;

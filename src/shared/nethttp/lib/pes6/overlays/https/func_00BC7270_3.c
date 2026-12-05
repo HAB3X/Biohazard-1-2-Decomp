@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: TLSv1_client_method.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   TLSv1_client_method: the TLS 1 client method, built from the base method on first use.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC7270.c. */
 
 #include "pes6/https/client_method.h"

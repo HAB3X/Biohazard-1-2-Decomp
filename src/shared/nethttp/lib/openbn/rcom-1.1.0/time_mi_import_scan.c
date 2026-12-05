@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_import.c). time_mi_import: the inverse of
-   time_mi_export: reads a UTCTime (kind 1), a GeneralizedTime (2), "YYYY:MM:DD:hh:mm:ss" (6) or raw big-endian seconds
-   (3) into the time of the scratch. The fields are read with a template of ten {value, width, separator} records. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_import.c).
+   No function: only what time_mi_import.c declares remains here; its functions are in the sibling files. */
 
 #include <ctype.h>
 #include <stdio.h>

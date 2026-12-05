@@ -1,56 +1,9 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: tls1_get_client_method.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   tls1_get_client_method: the TLS 1 client method for version 3.1.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDA088.c. */
 
-typedef struct ssl_cipher_st {
-    int valid;
-    char *name;
-    unsigned long id;
-    unsigned long algorithms;
-    unsigned long algorithm2;
-    unsigned long mask;
-} SSL_CIPHER;
-
-typedef struct ssl_method_st {
-    int version;
-    int (*ssl_new)();
-    void (*ssl_clear)();
-    void (*ssl_free)();
-    int (*ssl_accept)();
-    int (*ssl_connect)();
-    int (*ssl_read)();
-    int (*ssl_peek)();
-    int (*ssl_write)();
-    int (*ssl_shutdown)();
-    int (*ssl_renegotiate)();
-    int (*ssl_renegotiate_check)();
-    long (*ssl_ctrl)();
-    long (*ssl_ctx_ctrl)();
-    SSL_CIPHER *(*get_cipher_by_char)();
-    int (*put_cipher_by_char)();
-    int (*ssl_pending)();
-    int (*num_ciphers)();
-    SSL_CIPHER *(*get_cipher)();
-    struct ssl_method_st *(*get_ssl_method)();
-    long (*get_timeout)();
-    struct ssl3_enc_method *ssl3_enc;
-} SSL_METHOD;
-
-typedef struct ssl3_enc_method {
-    int (*enc)();
-    int (*mac)();
-    int (*setup_key_block)();
-    int (*generate_master_secret)();
-    int (*change_cipher_state)();
-    int (*final_finish_mac)();
-    int finish_mac_length;
-    int (*cert_verify_mac)();
-    unsigned char client_finished[20];
-    int client_finished_len;
-    unsigned char server_finished[20];
-    int server_finished_len;
-    int (*alert_value)();
-} SSL3_ENC_METHOD;
+#include "pes6/https/ssleay_091b_types.h"
 
 extern SSL_METHOD *TLSv1_client_method();
 

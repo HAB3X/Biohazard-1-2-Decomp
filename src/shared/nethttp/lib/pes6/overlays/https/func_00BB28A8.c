@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: rc2_cbc_init_key; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   rc2_cbc_init_key: sets up RC2-CBC: keeps the IV and expands the key with the context's effective bit count, or the
+   key length in bits. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/evp/e_cbc_r2.c (rc2_cbc_init_key). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

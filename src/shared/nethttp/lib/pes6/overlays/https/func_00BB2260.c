@@ -8,13 +8,13 @@
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
 // src: PES6 src/overlays/https/func_00BB2260.c func_00BB2260
-void DSA_free(s32 arg0) {
-    M2C_UNK (*temp_v0)(s32);
+void DSA_free(s32 dsa) {
+    M2C_UNK (*method)(s32);
 
-    temp_v0 = get_common_global()->dsa_free;
-    if (temp_v0 == NULL) {
+    method = get_common_global()->dsa_free;
+    if (method == NULL) {
         ERR_put_error(0xA, 0x67, 0xE, 0, 0);
         return;
     }
-    temp_v0(arg0);
+    method(dsa);
 }

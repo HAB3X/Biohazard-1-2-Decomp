@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_default_init.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_default_init: initialises the big number library once, guarded by a flag it clears.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA8FA8.c. */
 
 #include "pes6/m2c.h"

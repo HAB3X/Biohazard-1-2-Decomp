@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_mac.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_mac.c).
+   ssl2_mac: the SSL 2 record MAC: the secret, the data and padding, and the sequence number. */
 
 /* ssl/s2_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_usub; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_usub: subtracts b's magnitude from a's into result and trims it; returns 0 without writing when b has more
+   words than a. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_add.c (BN_usub).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BA4428 bn_fix_top
 #define func_00BA45C8 bn_expand2
 #include "pes6/https/bignum.h"
@@ -128,6 +130,6 @@ int BN_usub(BIGNUM *result, const BIGNUM *a, const BIGNUM *b) {
         }
     }
     result->top = max;
-    func_00BA4428(result);
+    bn_fix_top(result);
     return 1;
 }

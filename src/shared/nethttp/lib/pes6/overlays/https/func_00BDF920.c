@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_NAME_delete_entry; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509_NAME_delete_entry: removes a name entry and closes the gap in the set numbers. Derived from SSLeay / OpenSSL
+   (notice below). */
 
 /* PAL X509_NAME_delete_entry, adapted from SSLeay 0.9.1b, crypto/x509/x509name.c.
  * See THIRD_PARTY.md. */
@@ -75,6 +77,8 @@ typedef struct X509_name_st {
 
 extern char *sk_delete(STACK *stack, int index);
 
+/* @bug: the renumbering loop lowers the set number of the entry before the removed one on every pass, not the
+   numbers of the entries after it. */
 // src: PES6 src/overlays/https/func_00BDF920.c func_00BDF920
 X509_NAME_ENTRY *X509_NAME_delete_entry(X509_NAME *name, int index) {
     X509_NAME_ENTRY *removed;
@@ -100,7 +104,6 @@ X509_NAME_ENTRY *X509_NAME_delete_entry(X509_NAME *name, int index) {
     next = ((X509_NAME_ENTRY *)entries->data[index])->set;
     if (index && previous + 1 < next) {
         difference = next - previous - 1;
-        /* PAL adjusts the preceding entry on each iteration. */
         for (i = index; i < count; i++) {
             ((X509_NAME_ENTRY *)entries->data[index - 1])->set -= difference;
         }

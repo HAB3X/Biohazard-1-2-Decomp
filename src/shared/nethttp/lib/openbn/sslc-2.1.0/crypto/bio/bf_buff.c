@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bf_buff.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bf_buff.c).
+   The buffering BIO filter: its method and constructor, with a 1024 byte buffer each way. */
 
 /* crypto/bio/bf_buff.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

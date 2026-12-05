@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_import.c). time_mi_import: the inverse of
-   time_mi_export: reads a UTCTime (kind 1), a GeneralizedTime (2), "YYYY:MM:DD:hh:mm:ss" (6) or raw big-endian seconds
-   (3) into the time of the scratch. The fields are read with a template of ten {value, width, separator} records. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_import.c).
+   time_mi_import: reads UTCTime, GeneralizedTime, a colon-separated date or raw big-endian seconds into a time. */
 
 /* the donor headers' and sources' names for these */
 #define time_mi_scan str_to_ints
@@ -25,6 +24,7 @@ typedef struct {
 
 int time_mi_scan();
 
+/* @bug: the error returns after BN_new leave the scratch numbers allocated. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_import.c time_mi_import
 int time_mi_import(scratch, kind, in, inLen) void *scratch;
 int kind;

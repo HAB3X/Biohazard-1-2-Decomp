@@ -13,12 +13,12 @@ typedef struct {
 } EvpPkey;
 
 // src: PES6 src/overlays/https/func_00BBA890.c func_00BBA890
-s32 EVP_PKEY_get_RSA(void *arg0) {
-    s32 var_v0;
+s32 EVP_PKEY_get_RSA(void *pkey) {
+    s32 key;
 
-    var_v0 = 0;
-    if (arg0 != NULL) {
-        var_v0 = ((EvpPkey *)arg0)->pkey;
+    key = 0;
+    if (pkey != NULL) {
+        key = ((EvpPkey *)pkey)->pkey;
     }
-    return var_v0;
+    return key;
 }

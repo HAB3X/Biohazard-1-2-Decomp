@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0 -mlong32 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_lib.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_lib.c).
+   EVP_CIPHER_CTX_key_length: the context's own key length, or the cipher's. */
 
 /* crypto/evp/evp_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

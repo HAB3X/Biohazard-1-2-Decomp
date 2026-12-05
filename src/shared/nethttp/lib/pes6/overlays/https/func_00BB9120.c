@@ -24,13 +24,13 @@ extern void BER_ITEMS_SK_init(void *, s32, s32, s32);
 M2C_UNK BER_ITEMS_SK_free(void *);
 
 // src: PES6 src/overlays/https/func_00BB9120.c func_00BB9120
-void OP_CTX_reset(void *arg0) {
-    void *temp_s1;
+void OP_CTX_reset(void *ctx) {
+    void *itemStack;
 
-    temp_s1 = arg0 + 8;
-    BER_ITEMS_SK_free(temp_s1);
-    BER_ITEMS_SK_init(temp_s1, 0, 0, 0);
-    ((OpCtx *)arg0)->unk_30 = 0;
-    ((OpCtx *)arg0)->unk_D0 = -1;
-    memset_call(arg0 + 0x48, 0, 0x80);
+    itemStack = ctx + 8;
+    BER_ITEMS_SK_free(itemStack);
+    BER_ITEMS_SK_init(itemStack, 0, 0, 0);
+    ((OpCtx *)ctx)->unk_30 = 0;
+    ((OpCtx *)ctx)->unk_D0 = -1;
+    memset_call(ctx + 0x48, 0, 0x80);
 }

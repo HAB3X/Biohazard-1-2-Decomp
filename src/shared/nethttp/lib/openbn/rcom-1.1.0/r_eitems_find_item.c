@@ -1,11 +1,16 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitems_find.c). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitems_find.c).
+   R_EITEMS_find_item: finds an item by its two keys, from a given position. */
 
 #include "openbn/rcom-1.1.0/r_com.h"
 #include "openbn/rcom-1.1.0/r_eitems.h"
 #include <string.h>
 #include "openbn/rcom-1.1.0/r_eitem.h"
 
+/* @bug: a zero key is meant to match anything, but with only one key zero nothing is found, and with both zero the
+   item at the start position is returned even when that is past the end. */
+/* Finds the first item whose two keys match (a key of 0 matches anything). *pIndex is the index to
+ * start from and gets the index found + 1. With flag & 4 the search wraps around once. */
 // src: OPENBN ref/rcom-1.1.0/r_eitems_find.c R_EITEMS_find_item
 int R_EITEMS_find_item(R_EITEMS *eitems, int key1, int key2, int *pIndex, R_EITEM **out, int flag) {
     int match1;

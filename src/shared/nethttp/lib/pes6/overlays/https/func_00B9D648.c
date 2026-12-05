@@ -17,17 +17,17 @@ extern s32 *BIO_s_file(void);
 M2C_UNK ERR_put_error(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
 
 // src: PES6 src/overlays/https/func_00B9D648.c func_00B9D648
-s32 ASN1_d2i_fp(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 temp_s0;
-    s32 temp_v0;
+s32 ASN1_d2i_fp(s32 newItem, s32 decode, s32 fp, s32 item) {
+    s32 result;
+    s32 bio;
 
-    temp_v0 = BIO_new(BIO_s_file());
-    if (temp_v0 == 0) {
+    bio = BIO_new(BIO_s_file());
+    if (bio == 0) {
         ERR_put_error(0xD, 0x69, 0x807, 0, 0);
         return 0;
     }
-    BIO_ctrl(temp_v0, 0x6A, 0, arg2);
-    temp_s0 = ASN1_d2i_bio(arg0, arg1, temp_v0, arg3);
-    BIO_free(temp_v0);
-    return temp_s0;
+    BIO_ctrl(bio, 0x6A, 0, fp);
+    result = ASN1_d2i_bio(newItem, decode, bio, item);
+    BIO_free(bio);
+    return result;
 }

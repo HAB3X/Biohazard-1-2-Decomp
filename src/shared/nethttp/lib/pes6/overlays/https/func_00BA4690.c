@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_dup.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_dup: a new copy of a number.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA4690.c. */
 
 #include "pes6/https/ssleay_091b_types.h"

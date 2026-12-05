@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_PUBKEY_get.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509_PUBKEY_get: the key a public key info record holds, decoded on first use and cached.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE2708.c. */
 
 #include "nethttp/sslc/err.h"

@@ -6,7 +6,7 @@
 #include "nethttp/sslc/ber.h"
 
 // src: PES6 src/overlays/https/func_00BA1678.c func_00BA1678
-void BER_ITEM_set_prefix_byte(SslcBerItem *item, s32 arg1) {
+void BER_ITEM_set_prefix_byte(SslcBerItem *item, s32 prefix) {
     u8 flags;
 
     flags = item->flags;
@@ -14,5 +14,5 @@ void BER_ITEM_set_prefix_byte(SslcBerItem *item, s32 arg1) {
         item->flags = (u8)(flags | 4);
         item->unk_00 = (s64)(item->unk_00 + 1);
     }
-    item->prefix = (s8)arg1;
+    item->prefix = (s8)prefix;
 }

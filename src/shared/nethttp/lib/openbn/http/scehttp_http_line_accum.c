@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). HTTP client library: connections, request building and
-   sending, response parsing (status line, headers, Keep-Alive, Content-Length and chunked bodies), redirects, and the
-   library tables and settings. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
+   getline: accumulates a header or chunk-size line across network blocks, ending at CR LF or a bare LF. */
 
 /* the donor headers' and sources' names for these */
 #define http_crlf crlf

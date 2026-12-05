@@ -1,6 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_getst.c). pid_hash, pid_cmp and ERR_get_state, from
-   crypto/err/err.c of SSLeay. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_getst.c).
+   The hash and compare functions of the per-thread error table. */
 
 /* crypto/err/err.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: crypto_sslc_encrypt_init. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   crypto_sslc_encrypt_init: starts encryption on the cipher's EVP context with a new key and IV; 10023 for a key of
+   the wrong length. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BB3E00 EVP_EncryptInit
 #include "pes6/https/cipher_adapter.h"
 
@@ -12,5 +14,5 @@ s32 crypto_sslc_encrypt_init(RcomCipher *context, const CipherBytes *key, const 
     if (key && bytes && key->length != context->cipher->flags) {
         return 10023;
     }
-    return func_00BB3E00(context->cipher, 0, bytes, iv->bytes) ? 0 : 10001;
+    return EVP_EncryptInit(context->cipher, 0, bytes, iv->bytes) ? 0 : 10001;
 }

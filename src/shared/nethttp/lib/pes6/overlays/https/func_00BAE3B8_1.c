@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: R_rand_lib_cleanup.
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   R_rand_lib_cleanup: frees RCOM's default random generator.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAE3B8.c. */
 
 #include "pes6/m2c.h"

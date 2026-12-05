@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_load.c). The load and push/pop handlers of the
-   OP_CTX interpreter. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_load.c).
+   The coder's register load and its push and pop on the operand stack. */
 
 #include "openbn/rcom-1.1.0/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
@@ -33,10 +33,12 @@ int op_load(OpCtx *ctx, int mode, unsigned int reg, unsigned int lowByte, unsign
 }
 
 /* Pushes on ctx->stack the n operands of operands[] that have bit 0x80, walking them backwards; the stack
- * grows by 6 words (R_realloc gets stackCap * 4 + 6 bytes). 3 when the allocation fails. */
+ * grows by 6 words (R_realloc gets stackCap * 8 + 6 bytes). 3 when the allocation fails. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_push_args
 #line 39
 
+/* @bug: the stack's capacity grows by 6 words but R_realloc is given only 6 more bytes, so later pushes write past
+   the block. */
 int op_push(OpCtx *ctx, unsigned int *operands, int n) {
     unsigned long *buf;
     int i;

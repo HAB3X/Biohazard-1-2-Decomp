@@ -1,8 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: Sony's HTTP library (libhttp): sceHTTPCloneURI.
+/* NETHTTP.BIN: Sony's HTTP library (libhttp).
+   sceHTTPCloneURI: a deep copy of a parsed address; null when any string cannot be copied.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C07690.c. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00C07798 sceHTTPFreeURI
 #include "pes6/https/client_state.h"
 
@@ -47,6 +48,6 @@ HttpAddress *sceHTTPCloneURI(const HttpAddress *src) {
     }
     return dst;
 failed:
-    func_00C07798(dst);
+    sceHTTPFreeURI(dst);
     return 0;
 }

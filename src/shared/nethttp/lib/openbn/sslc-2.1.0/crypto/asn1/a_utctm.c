@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_utctm.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_utctm.c).
+   i2d_ASN1_UTCTIME: DER encoding of a UTCTime. */
 
 /* crypto/asn1/a_utctm.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

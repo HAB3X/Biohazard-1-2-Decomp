@@ -1,14 +1,15 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSLCERT_NAME_new.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   SSLCERT_NAME_new: calls the certificate provider's function in slot 16 (SSL-C installs X509_NAME_new there, in
+   SSLCERT_normal_setup); without one it reports a missing callback and returns 0.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAC368.c. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
 #include "pes6/rcom_certificate.h"
 
 extern RcomApiFunction D_00720474[];
 
-/* X509_NAME_new, provider slot 16. */
 // src: PES6 src/overlays/https/func_00BAC368.c func_00BAC368
 X509_NAME *SSLCERT_NAME_new(void) {
     typedef X509_NAME *(*Operation)(void);

@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_mul; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_mul: signed product, built in a scratch number when the result is also an operand. Derived from SSLeay /
+   OpenSSL (notice below). */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_mul.c (BN_mul).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BA4428 bn_fix_top
 #define func_00BA45C8 bn_expand2
 #define func_00BA46D0 BN_copy
@@ -75,7 +77,7 @@ int BN_mul(BIGNUM *result, BIGNUM *a, BIGNUM *b, BN_CTX *ctx) {
     int aWords = a->top, bWords = b->top;
     int words, negative;
     if (!aWords || !bWords) {
-        func_00BA4808(result, 0);
+        BN_set_word(result, 0);
         return 1;
     }
     words = aWords + bWords;
@@ -91,9 +93,9 @@ int BN_mul(BIGNUM *result, BIGNUM *a, BIGNUM *b, BN_CTX *ctx) {
     work->top = words;
     bn_mul_normal(work->d, a->d, aWords, b->d, bWords);
     result->neg = negative;
-    func_00BA4428(work);
+    bn_fix_top(work);
     if (result != work) {
-        func_00BA46D0(result, work);
+        BN_copy(result, work);
     }
     return 1;
 }

@@ -1,14 +1,15 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSLCERT_reference_inc.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   SSLCERT_reference_inc: calls the certificate provider's function in slot 7 (SSL-C installs X509_reference_inc
+   there, in SSLCERT_normal_setup); without one it reports a missing callback.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BABFF8.c. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
 #include "pes6/rcom_certificate.h"
 
 extern RcomApiFunction D_00720450[];
 
-/* certificate reference increment, provider slot 7. */
 // src: PES6 src/overlays/https/func_00BABFF8.c func_00BABFF8
 void SSLCERT_reference_inc(X509 *cert) {
     typedef s32 (*Operation)(X509 *cert);

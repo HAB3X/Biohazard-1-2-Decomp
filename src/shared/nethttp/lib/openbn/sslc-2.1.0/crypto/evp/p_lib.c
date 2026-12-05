@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_lib.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_lib.c).
+   Key accessors that are macros in SSLeay: adding a reference, the key's base type, the size of its first RSA value
+   and its saved type. */
 /* crypto/evp/p_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

@@ -2,7 +2,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: i2d_X509_CRL_INFO.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE0F98.c. */
 
-#include "pes6/https/ssleay_091b_types.h"
+#include "pes6/https/ssl_records.h"
 
 extern int i2d_ASN1_INTEGER(ASN1_STRING *a, unsigned char **pp);
 
@@ -13,23 +13,6 @@ extern long ASN1_INTEGER_get(ASN1_STRING *a);
 extern void ASN1_put_object(unsigned char **pp, int constructed, int length, int tag, int xclass);
 
 extern int ASN1_object_size(int constructed, int length, int tag);
-
-typedef struct X509_name_st {
-    STACK *entries;
-    int modified;
-    BUF_MEM *bytes;
-    unsigned long hash;
-} X509_NAME;
-
-typedef struct X509_crl_info_st {
-    ASN1_STRING *version;
-    X509_ALGOR *sig_alg;
-    X509_NAME *issuer;
-    ASN1_STRING *lastUpdate;
-    ASN1_STRING *nextUpdate;
-    STACK *revoked;
-    STACK *extensions;
-} X509_CRL_INFO;
 
 extern int i2d_X509_ALGOR(X509_ALGOR *a, unsigned char **pp);
 

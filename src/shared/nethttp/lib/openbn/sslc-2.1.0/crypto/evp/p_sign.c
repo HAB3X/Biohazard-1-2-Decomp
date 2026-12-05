@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_sign.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_sign.c).
+   EVP_SignFinal: signs a copy of the running digest with a key of an accepted type. */
 
 /* crypto/evp/p_sign.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

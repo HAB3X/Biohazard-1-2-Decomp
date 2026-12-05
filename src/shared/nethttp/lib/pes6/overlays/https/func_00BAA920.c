@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: library code: new_dir.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   new_dir: the directory lookup's constructor.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAA920.c. */
 
 #include "pes6/https/ssleay_091b_types.h"

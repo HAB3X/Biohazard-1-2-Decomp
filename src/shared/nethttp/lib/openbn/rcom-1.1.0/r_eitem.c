@@ -59,6 +59,7 @@ join:
 
 /* Adds a copy of each item of src to dst, creating dst when it is 0. If an add fails, dst is freed
  * (even when the caller passed it) and 0 is returned. */
+/* @bug: when an add fails the destination is freed even when the caller passed it in. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEMS_dup
 R_EITEMS *R_EITEMS_dup(R_EITEMS *dst, R_EITEMS *src, int type) {
     int ret;

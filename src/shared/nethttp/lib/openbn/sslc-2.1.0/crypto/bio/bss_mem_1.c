@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_mem.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_mem.c).
+   BIO_s_socket: the socket BIO's method table (named "socket"). */
 
 /* crypto/bio/bss_mem.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -60,7 +61,6 @@
  */
 
 /* the donor headers' and sources' names for these */
-#define mem_method D_00715428
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
@@ -69,9 +69,9 @@
 #else
 #endif
 
-extern BIO_METHOD mem_method;
+extern BIO_METHOD D_00715428;
 
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c BIO_s_mem
 BIO_METHOD *BIO_s_socket() {
-    return (&mem_method);
+    return (&D_00715428);
 }

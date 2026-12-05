@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_PKEY_bits.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   EVP_PKEY_bits: the key size in bits: the RSA modulus or the DSA prime.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA280.c. */
 
 typedef struct bignum_st BIGNUM;

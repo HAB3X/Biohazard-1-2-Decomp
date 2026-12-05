@@ -13,16 +13,16 @@ typedef struct {
 } Digest;
 
 // src: PES6 src/overlays/https/func_00BAE1D0.c func_00BAE1D0
-s32 crypto_sslc_digest_set_info(void *arg0, s32 arg1, s32 *arg2) {
-    s32 var_a3;
+s32 crypto_sslc_digest_set_info(void *ctx, s32 id, s32 *value) {
+    s32 status;
 
-    var_a3 = 0;
-    if (arg1 == 1) {
-        ((Digest *)((SslcCryptoCtx *)arg0)->data)->unk_14 = (s32)*arg2;
-    } else if (arg1 == 0xB) {
-        ((Digest *)((SslcCryptoCtx *)arg0)->data)->md[2] = (s32)*arg2;
+    status = 0;
+    if (id == 1) {
+        ((Digest *)((SslcCryptoCtx *)ctx)->data)->unk_14 = (s32)*value;
+    } else if (id == 0xB) {
+        ((Digest *)((SslcCryptoCtx *)ctx)->data)->md[2] = (s32)*value;
     } else {
-        var_a3 = 0x2722;
+        status = 0x2722;
     }
-    return var_a3;
+    return status;
 }

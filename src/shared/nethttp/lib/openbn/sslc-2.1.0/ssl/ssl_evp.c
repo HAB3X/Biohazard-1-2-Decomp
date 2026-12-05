@@ -31,6 +31,8 @@ int SSL_EVP_PKEY_key_type(int type) {
     return EVP_PKEY_key_type((EVP_PKEY *)type);
 }
 
+/* @bug: the export flag compares SSL_EVP_PKEY_size, which is bytes, with 512, so keys up to 4096 bits are marked
+   export strength. SSLeay does the same. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_X509_certificate_type_ex
 int SSL_X509_certificate_type_ex(sig_type, pkey)
 int sig_type;

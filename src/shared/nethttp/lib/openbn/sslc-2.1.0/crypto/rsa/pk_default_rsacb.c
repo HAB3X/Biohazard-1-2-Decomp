@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pk_default_rsacb.c). The hooks of the RSA sign and verify callbacks
-   of the SSL-C fork. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pk_default_rsacb.c).
+   RSA_sign_ASN1_OCTET_STRING and its verify, through the installed callbacks; 0 without one. */
 
 /* the donor headers' and sources' names for these */
 #define rsa_asn1_octet_sign_hook D_00718724

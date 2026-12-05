@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_NAME_ENTRY_set_data.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509_NAME_ENTRY_set_data: sets an entry's value bytes and string type (-1 keeps it, -2 picks it from the bytes).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDFDA8.c. */
 
 #include "nethttp/sslc/asn1.h"

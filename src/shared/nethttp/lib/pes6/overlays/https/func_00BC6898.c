@@ -18,6 +18,6 @@ typedef struct {
 s32 R_EITEMS_add(s32, M2C_UNK, s32, M2C_UNK, s32, s32, M2C_UNK);
 
 // src: PES6 src/overlays/https/func_00BC6898.c func_00BC6898
-s32 RSA_set(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    return R_EITEMS_add(((RsaKey *)arg0)->eitems, 0x10, arg1, 0, arg2, arg3, 0x12) == 0;
+s32 RSA_set(void *rsa, s32 id, s32 data, s32 length) {
+    return R_EITEMS_add(((RsaKey *)rsa)->eitems, 0x10, id, 0, data, length, 0x12) == 0;
 }

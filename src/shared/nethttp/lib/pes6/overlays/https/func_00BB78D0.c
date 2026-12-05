@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: library code: obj_name_hash.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   obj_name_hash: hashes a name with its type's hash function.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB78D0.c. */
 
 #include "pes6/https/object_names.h"

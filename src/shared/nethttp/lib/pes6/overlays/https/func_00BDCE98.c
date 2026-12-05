@@ -14,6 +14,6 @@ typedef struct {
 extern void *X509_get_notBefore(void *);
 
 // src: PES6 src/overlays/https/func_00BDCE98.c func_00BDCE98
-s32 X509_get_notBefore_str(void *arg0) {
-    return ((Asn1Str *)X509_get_notBefore(arg0))->data;
+s32 X509_get_notBefore_str(void *cert) {
+    return ((Asn1Str *)X509_get_notBefore(cert))->data;
 }

@@ -27,7 +27,7 @@ int BER_ITEM_get_long(BER_ITEM *item, long *outVal) {
         *outVal = 0;
         return 0;
     }
-    /* 5 or more content bytes do not fit in a long: error 9. */
+    /* 9 or more content bytes do not fit in a long: error 9. */
     if (len >= 9) {
         return 9;
     }

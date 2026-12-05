@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: library code: cleanup3.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   cleanup3: drops one reference to an added object (counted in its nid during OBJ_cleanup) and frees the table
+   entry.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7F30.c. */
 
 #include "nethttp/sslc/mem.h"

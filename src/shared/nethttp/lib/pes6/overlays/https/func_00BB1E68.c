@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_DigestInit; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   EVP_DigestInit: selects the digest (null keeps the current one), sizes and clears its state, runs RCOM's optional
+   parameter step, then the digest's init. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -58,7 +60,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_001C48E8 memset
 #define func_00BB3380 ERR_put_error
 #define func_00BC0A38 R_malloc
@@ -80,19 +82,19 @@ s32 EVP_DigestInit(RcomEvpDigest *ctx, const EVP_MD *method) {
         ctx->method = method;
     }
     if (!method) {
-        func_00BB3380(6, 113, 117, 0, 0);
+        ERR_put_error(6, 113, 117, 0, 0);
         return 0;
     }
     if (!ctx->state || (s32)ctx->stateSize < method->ctx_size) {
         if (ctx->state) {
-            func_00BC0A88(ctx->state);
+            R_free(ctx->state);
         }
-        ctx->state = func_00BC0A38(method->ctx_size);
+        ctx->state = R_malloc(method->ctx_size);
         if (!ctx->state) {
-            func_00BB3380(6, 113, 33, 0, 0);
+            ERR_put_error(6, 113, 33, 0, 0);
             return 0;
         }
-        func_001C48E8(ctx->state, 0, method->ctx_size);
+        memset(ctx->state, 0, method->ctx_size);
     }
     ctx->stateSize = method->ctx_size;
     extended = (const RcomDigestMethod *)method;

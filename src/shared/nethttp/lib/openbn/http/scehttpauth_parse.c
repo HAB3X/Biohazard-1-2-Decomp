@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c). HTTP authentication: Basic and Digest (RFC 2617)
-   Authorization headers, parsing of the WWW-Authenticate and Authentication-Info headers, and verification of the
-   server's rspauth. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
+   Reading authentication replies: the challenges of WWW-Authenticate and Proxy-Authenticate, and the check of the
+   server's Authentication-Info. */
 
 /* the donor headers' and sources' names for these */
 #define digest_ha1 digest_skey
@@ -117,6 +117,8 @@ fail:
 // src: OPENBN src/http/scehttpauth.c sceHTTPVerifyAuthInfo
 #line 909
 
+/* @bug: a reply is rejected only when both the nonce count and the client nonce differ; either difference alone
+   passes. */
 int sceHTTPVerifyAuthInfo(struct sceHTTPClient *conn, struct sceHTTPAuthInfo *info, struct sceHTTPDigest *au,
                           int flags) {
     char ha1[32];

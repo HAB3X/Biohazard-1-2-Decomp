@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_sqr; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_sqr: squares a number, with a stack work area for the 4- and 8-word sizes. Derived from SSLeay / OpenSSL
+   (notice below). */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_sqr.c (BN_sqr).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BA45C8 bn_expand2
 #define func_00BA46D0 BN_copy
 #include "pes6/https/bignum.h"
@@ -104,7 +106,7 @@ int BN_sqr(BIGNUM *result, BIGNUM *a, BN_CTX *ctx) {
         work->top--;
     }
     if (work != result) {
-        func_00BA46D0(result, work);
+        BN_copy(result, work);
     }
     return 1;
 }

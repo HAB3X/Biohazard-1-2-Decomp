@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111a -O2 -G0 -DNO_ERR -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c). HTTP authentication: Basic and Digest (RFC 2617)
-   Authorization headers, parsing of the WWW-Authenticate and Authentication-Info headers, and verification of the
-   server's rspauth. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
+   sceHTTPSetDigestAuth: builds the Digest Authorization or Proxy-Authorization header and adds it to the request. */
 
 /* the donor headers' and sources' names for these */
 #define digestAlg D_00715198

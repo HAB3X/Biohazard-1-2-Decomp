@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: des_encrypt.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   des_encrypt: one DES block in place with a key schedule, either direction, with the initial and final
+   permutations; the S-boxes come from RCOM's common data.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAF0E0.c. */
 
 #include "pes6/types.h"

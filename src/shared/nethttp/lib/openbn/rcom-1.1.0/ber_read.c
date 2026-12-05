@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c). Reading BER items: the header setters,
-   BER_read_item and the item vector (BER_ITEMS_SK_init, BER_ITEMS_SK_get). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c).
+   BER_ITEMS_SK_init: sets up a vector of BER items over a caller's array, or one it will allocate. */
 
 #include <string.h>
 #include "openbn/rcom-1.1.0/bsafe.h"

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_lu.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_lu.c).
+   X509_OBJECT_free_contents: frees the certificate a store object holds. */
 
 /* crypto/x509/x509_lu.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

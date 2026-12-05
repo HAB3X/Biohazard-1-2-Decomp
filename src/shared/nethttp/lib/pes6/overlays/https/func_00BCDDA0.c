@@ -8,10 +8,10 @@
 extern s32 SSL_state(void *);
 
 // src: PES6 src/overlays/https/func_00BCDDA0.c func_00BCDDA0
-u32 SSL_shutdown(s32 arg0) {
-    if (arg0 != 0) {
-        if (!(SSL_state((void *)arg0) & 0x3000) || (((SslcConn *)arg0)->options & 0x40000)) {
-            return ((SslcConn *)arg0)->method->ssl_shutdown(arg0);
+u32 SSL_shutdown(s32 ssl) {
+    if (ssl != 0) {
+        if (!(SSL_state((void *)ssl) & 0x3000) || (((SslcConn *)ssl)->options & 0x40000)) {
+            return ((SslcConn *)ssl)->method->ssl_shutdown(ssl);
         }
         return 1;
     }

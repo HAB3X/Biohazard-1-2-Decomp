@@ -8,6 +8,6 @@
 extern s32 X509_NAME_cmp(s32, s32);
 
 // src: PES6 src/overlays/https/func_00BDCB58.c func_00BDCB58
-s32 X509_subject_name_cmp(void *arg0, void *arg1) {
-    return X509_NAME_cmp(((SslcX509 *)arg0)->cert_info->subject, ((SslcX509 *)arg1)->cert_info->subject);
+s32 X509_subject_name_cmp(void *a, void *b) {
+    return X509_NAME_cmp(((SslcX509 *)a)->cert_info->subject, ((SslcX509 *)b)->cert_info->subject);
 }

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: bn_mont_ctx_new_word. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   bn_mont_ctx_new_word: allocates a Montgomery method record together with its BN_MONT_CTX in one block; returns 1
+   when out of memory. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BA5648 BN_MONT_CTX_init
 #include "pes6/https/montgomery_state.h"
 #include "nethttp/sslc/mem.h"
@@ -30,7 +32,7 @@ int bn_mont_ctx_new_word(int method, MontgomeryWork **out) {
     memset(&allocation->work, 0, sizeof(allocation->work));
     allocation->work.method = method;
     allocation->work.mont = &allocation->storage;
-    func_00BA5648(&allocation->storage);
+    BN_MONT_CTX_init(&allocation->storage);
     allocation->work.field14 = 0;
     allocation->work.field18 = 0;
     *out = &allocation->work;

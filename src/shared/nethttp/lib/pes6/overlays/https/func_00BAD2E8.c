@@ -14,17 +14,17 @@ M2C_UNK R_EITEMS_add(s32, M2C_UNK, M2C_UNK, M2C_UNK, s32, M2C_UNK, M2C_UNK);
 extern s32 R_rand_get_default(void);
 
 // src: PES6 src/overlays/https/func_00BAD2E8.c func_00BAD2E8
-s32 crypto_sslc_dh_key_exch_init(SslcCryptoCtx *ctx, s32 arg1) {
-    s32 var_s2;
+s32 crypto_sslc_dh_key_exch_init(SslcCryptoCtx *ctx, s32 params) {
+    s32 status;
 
-    var_s2 = 0;
-    if (arg1 == 0) {
-        var_s2 = 0x2721;
+    status = 0;
+    if (params == 0) {
+        status = 0x2721;
     } else if (ctx->data == 0) {
-        var_s2 = 0x2722;
+        status = 0x2722;
     } else {
-        R_EITEMS_add(arg1, 1, 2, 0, R_rand_get_default(), 0, 0);
-        PK_CTX_set(ctx->data, PK_METH_dh(), arg1, 0, 0);
+        R_EITEMS_add(params, 1, 2, 0, R_rand_get_default(), 0, 0);
+        PK_CTX_set(ctx->data, PK_METH_dh(), params, 0, 0);
     }
-    return var_s2;
+    return status;
 }

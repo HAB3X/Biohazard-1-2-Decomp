@@ -21,14 +21,14 @@ M2C_UNK BIO_clear_retry_flags(void *);
 s32 SIO_fd_should_retry(s32);
 
 // src: PES6 src/overlays/https/func_00BA9810.c func_00BA9810
-s32 scefd_write(void *arg0, s32 arg1, s32 arg2) {
-    s32 temp_s0;
+s32 scefd_write(void *bio, s32 data, s32 length) {
+    s32 written;
 
     *__errno() = 0;
-    temp_s0 = sceWrite(((ScefdBio *)arg0)->num, arg1, arg2);
-    BIO_clear_retry_flags(arg0);
-    if ((temp_s0 <= 0) && (SIO_fd_should_retry(temp_s0) != 0)) {
-        BIO_set_retry_write(arg0);
+    written = sceWrite(((ScefdBio *)bio)->num, data, length);
+    BIO_clear_retry_flags(bio);
+    if ((written <= 0) && (SIO_fd_should_retry(written) != 0)) {
+        BIO_set_retry_write(bio);
     }
-    return temp_s0;
+    return written;
 }

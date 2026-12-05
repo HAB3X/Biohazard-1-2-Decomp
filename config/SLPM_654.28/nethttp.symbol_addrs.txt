@@ -3483,3 +3483,5 @@ X509_NAME_dup = 0x0070D3A8; // type:func
 X509_NAME_ENTRY_dup = 0x0070D3D8; // type:func
 // src: OPENBN the only exact match (34 instructions): frees the list of added extension methods
 X509v3_cleanup_extensions = 0x0070E370; // type:func
+// src: AUTOMOD-SYM neighbour match with the SSL library's symbols; fills the ssl3_enc slot of D_00718B60, the SSL 2 method record (version 2, ssl2_new), as its twin ssl23_data_init does for the SSLv23 record
+ssl2_data_init = 0x006F9540; // type:func

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: sk_free.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   sk_free: frees a stack, not its items.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDA038.c. */
 
 #include "nethttp/sslc/mem.h"

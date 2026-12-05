@@ -14,13 +14,13 @@ typedef struct {
 extern void EVP_CIPHER_CTX_cleanup(s32 *);
 
 // src: PES6 src/overlays/https/func_00BB42C0.c func_00BB42C0
-void EVP_CIPHER_CTX_free(void *arg0) {
-    void *temp_a0;
+void EVP_CIPHER_CTX_free(void *ctx) {
+    void *cipherData;
 
-    EVP_CIPHER_CTX_cleanup(arg0);
-    temp_a0 = ((EvpCipherCtx *)arg0)->cipher_data;
-    if (temp_a0 != NULL) {
-        R_free(temp_a0);
+    EVP_CIPHER_CTX_cleanup(ctx);
+    cipherData = ((EvpCipherCtx *)ctx)->cipher_data;
+    if (cipherData != NULL) {
+        R_free(cipherData);
     }
-    R_free(arg0);
+    R_free(ctx);
 }

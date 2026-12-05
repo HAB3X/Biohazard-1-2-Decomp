@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c). Opcodes op_label, op_asn1_encode and op_call of the RCOM BER interpreter. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c).
+   op_call: the coder opcode that calls the installed callback with three operands, in mode 1 past the current item's
+   first value byte. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
@@ -8,7 +10,7 @@
  * mode 1 the current item is advanced by one value byte (len--,
  * data++) for the duration of the call.
  */
-/* Ignores its operands and returns 0. */
+/* @bug: in mode 1 with no current item the null item is dereferenced. */
 // src: OPENBN src/rcom/op.c op_call
 int op_call(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     int status;

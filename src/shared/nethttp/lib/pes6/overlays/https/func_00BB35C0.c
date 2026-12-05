@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: library code: err_get_error_values; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   err_get_error_values: the oldest recorded error with its file, line and attached text; consume removes it from the
+   ring. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (get_error_values).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BB37E8 ERR_get_state
 #include "pes6/https/error_state.h"
 
@@ -70,7 +72,7 @@ extern char D_0071C1A8[];
 
 // src: PES6 src/overlays/https/func_00BB35C0.c func_00BB35C0
 unsigned long err_get_error_values(int consume, char **file, int *line, char **data, int *flags) {
-    ERR_STATE *state = func_00BB37E8();
+    ERR_STATE *state = ERR_get_state();
     unsigned long error;
     int index;
     if (state->bottom == state->top) {

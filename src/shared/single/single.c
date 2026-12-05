@@ -421,50 +421,51 @@ void func_006CCDE0(s16 room);
 void func_006CCD20(void);
 void func_006CCDA0(void *players);
 
+#ifdef VERSION_F2
+s32 func_007D5ED0(void);
+#endif
 void func_00825E30(s32 mode);
-#ifdef NON_MATCHING   /* first draft */
 /* Sets up the offline script's rooms (mode 2: without starting them). */
 void func_00825E30(s32 mode) {
-    s32 n;
     s32 i;
+    s32 n;
     SglEntry *e;
     SglRoom *r;
 
     func_00825DF0();
+#ifdef VERSION_F2   /* File 2: nothing without the data func_007D5ED0 checks */
+    if (!func_007D5ED0()) {
+        return;
+    }
+#endif
     n = func_008260C0();
     for (i = 0; i < n; i++) {
-        e = func_008260E0(i);
-        if (e == NULL || D_0048AC10.roomVariant[e->a] != e->b) {
-            continue;
-        }
-        r = &D_0084E2B0[e->a];
-        r->used = 1;
-        r->entry = i;
-        r->nplaces = func_008261E0(i);
-        r->places = (SglPlace *)func_00826210(i);
-        r->routes = func_00826240(i);
-        r->unk94 = func_00826370(i);
-        r->n = func_00826280(i);
-        r->sw = (SglSwitch *)func_008262D0(i);
-        r->ids = func_00826320(i);
-        if (mode != 2) {
-            func_006CCDE0(e->a);
+        if ((e = func_008260E0(i)) != NULL && D_0048AC10.roomVariant[e->a] == e->b) {
+            r = &D_0084E2B0[e->a];
+            r->used = 1;
+            r->entry = i;
+            r->nplaces = func_008261E0(i);
+            r->places = (SglPlace *)func_00826210(i);
+            r->routes = func_00826240(i);
+            r->unk94 = func_00826370(i);
+            r->n = func_00826280(i);
+            r->sw = (SglSwitch *)func_008262D0(i);
+            r->ids = func_00826320(i);
+            if (mode != 2) {
+                func_006CCDE0(e->a);
+            }
         }
     }
     D_0084E2A0.size = func_00826000();
     D_0084E2A0.links = (SglLink *)func_00826020();
     D_0084E2A0.unk8 = func_00826040();
     D_0084E2A0.buf = func_00826080();
-    switch (mode) {
-    case 1:
-        func_006CCDA0(D_00476DD0);
-        break;
-    case 0:
+    if (mode == 0) {
         func_006CCD20();
-        break;
+    } else if (mode == 1) {
+        func_006CCDA0(D_00476DD0);
     }
 }
-#endif
 
 
 static s32 *func_00825FE0(void) {

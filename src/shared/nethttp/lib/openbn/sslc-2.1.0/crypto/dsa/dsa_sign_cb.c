@@ -13,6 +13,7 @@
 // src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_sign_cb.c dsa_sign_setup_cb
 #line 109
 
+/* @bug: when BN_CTX_new fails, the cleanup wipes k before BN_init has set it up. */
 int dsa_sign_setup_cb(dsa, ctx_in, kinvp, rp)
 DSA *dsa;
 BN_CTX *ctx_in;

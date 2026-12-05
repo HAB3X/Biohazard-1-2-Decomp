@@ -14,23 +14,23 @@ typedef struct {
 M2C_UNK memcpy_call(s32, s32, s32) __asm__("memcpy");
 
 // src: PES6 src/overlays/https/func_00BAA730.c func_00BAA730
-s32 BUF_MEM_consume(BufMem *buf, s32 arg1, s32 arg2) {
-    s32 temp_a0;
-    s32 temp_a2;
+s32 BUF_MEM_consume(BufMem *buf, s32 out, s32 length) {
+    s32 data;
+    s32 available;
 
-    temp_a2 = buf->length;
-    if (arg2 < temp_a2) {
-        if (arg1 != 0) {
-            memcpy_call(arg1, buf->data, arg2);
+    available = buf->length;
+    if (length < available) {
+        if (out != 0) {
+            memcpy_call(out, buf->data, length);
         }
-        temp_a0 = buf->data;
-        memcpy_call(temp_a0, temp_a0 + arg2, buf->length - arg2);
-        buf->length = (s32)(buf->length - arg2);
+        data = buf->data;
+        memcpy_call(data, data + length, buf->length - length);
+        buf->length = (s32)(buf->length - length);
     } else {
-        if (arg1 != 0) {
-            memcpy_call(arg1, buf->data, temp_a2);
+        if (out != 0) {
+            memcpy_call(out, buf->data, available);
         }
         buf->length = 0;
     }
-    return arg2;
+    return length;
 }

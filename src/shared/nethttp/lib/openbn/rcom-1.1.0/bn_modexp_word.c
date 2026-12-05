@@ -20,6 +20,8 @@ typedef struct bn_op_st {
     int (*poll)();
 } BN_OP;
 
+/* @bug: when the final poll returns non-zero the code jumps back to the poll, looping while the callback keeps
+   refusing; and the return for a missing exponent program leaves ctx->tos advanced. */
 // src: OPENBN ref/rcom-1.1.0/bn_modexp_word.c bn_mod_exp_word
 int bn_mod_exp_word(mectx, r, a, p, ctx)
 BN_ME_WORD *mectx;

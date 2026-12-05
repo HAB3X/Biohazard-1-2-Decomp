@@ -1,8 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: i2d_X509_CINF.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   i2d_X509_CINF: DER encoding of a certificate's signed part, with the optional version, unique identifiers and
+   extensions.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE02C8.c. */
 
-#include "pes6/https/ssleay_091b_types.h"
+#include "pes6/https/ssl_records.h"
 
 extern int i2d_ASN1_BIT_STRING(ASN1_STRING *a, unsigned char **pp);
 
@@ -11,26 +13,6 @@ extern int i2d_ASN1_INTEGER(ASN1_STRING *a, unsigned char **pp);
 extern void ASN1_put_object(unsigned char **pp, int constructed, int length, int tag, int xclass);
 
 extern int ASN1_object_size(int constructed, int length, int tag);
-
-typedef struct X509_name_st {
-    STACK *entries;
-    int modified;
-    BUF_MEM *bytes;
-    unsigned long hash;
-} X509_NAME;
-
-typedef struct x509_cinf_st {
-    ASN1_STRING *version;
-    ASN1_STRING *serialNumber;
-    X509_ALGOR *signature;
-    X509_NAME *issuer;
-    X509_VAL *validity;
-    X509_NAME *subject;
-    X509_PUBKEY *key;
-    ASN1_STRING *issuerUID;
-    ASN1_STRING *subjectUID;
-    STACK *extensions;
-} X509_CINF;
 
 extern int i2d_X509_ALGOR(X509_ALGOR *a, unsigned char **pp);
 

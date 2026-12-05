@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: pk_rsa_verify.
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   pk_rsa_verify: decrypts a signature with the public key and compares the end of the result with the expected
+   bytes, reporting the answer in matches.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBEF18.c. */
 
 #include "pes6/types.h"

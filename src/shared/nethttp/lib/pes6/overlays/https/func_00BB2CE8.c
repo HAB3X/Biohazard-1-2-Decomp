@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_EncodeBlock.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   EVP_EncodeBlock: base64 of a block, padded with '=' and ended with a zero; returns the character count.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2CE8.c. */
 
 extern unsigned char D_00716938[65];

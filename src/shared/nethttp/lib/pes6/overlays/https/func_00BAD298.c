@@ -1,8 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: crypto_sslc_digest_final.
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   crypto_sslc_digest_final: finishes the digest; only the HMAC path can report failure (10001).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAD298.c. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BB1F80 EVP_DigestFinal
 #include "pes6/https/rcom_digest.h"
 
@@ -14,7 +15,7 @@ s32 crypto_sslc_digest_final(RcomDigest *ctx, u8 *output, unsigned int *size) {
     if (ctx->type == 3) {
         result = HMAC_Final(ctx->state.hmac, output, size) ? 0 : 10001;
     } else {
-        func_00BB1F80(ctx->state.plain->digest, output, size);
+        EVP_DigestFinal(ctx->state.plain->digest, output, size);
     }
     return result;
 }

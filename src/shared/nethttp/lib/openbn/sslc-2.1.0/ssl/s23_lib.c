@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_lib.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_lib.c).
+   The two small functions of the version-negotiating method: nothing pending, and a 300 second session timeout. */
 
 /* ssl/s23_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

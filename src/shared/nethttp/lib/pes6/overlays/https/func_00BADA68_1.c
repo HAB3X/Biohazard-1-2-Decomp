@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: crypto_sslc_rsa_public_decrypt. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   crypto_sslc_rsa_public_decrypt: RSA public-key decryption through RCOM's PK layer. */
 
 #include "pes6/https/key_object.h"
 

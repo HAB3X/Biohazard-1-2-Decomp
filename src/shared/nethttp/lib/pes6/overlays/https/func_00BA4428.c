@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: bn_fix_top; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   bn_fix_top: drops the number's leading zero words from its length. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from SSLeay 0.9.1b, crypto/bn/bn.h (bn_fix_top).
  * licence: ssleay (see THIRD_PARTY.md) */

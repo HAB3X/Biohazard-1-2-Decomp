@@ -11,13 +11,13 @@ M2C_UNK memcpy_call(s32, s32, s32) __asm__("memcpy");
 extern s32 R_time_size(void);
 
 // src: PES6 src/overlays/https/func_00BD9260.c func_00BD9260
-s32 SSL_SESSION_set_time(void *arg0, s32 arg1) {
-    s32 temp_s0;
+s32 SSL_SESSION_set_time(void *session, s32 value) {
+    s32 stored;
 
-    if ((arg0 == NULL) || (arg1 == 0)) {
+    if ((session == NULL) || (value == 0)) {
         return 0;
     }
-    temp_s0 = ((SslcSession *)arg0)->time;
-    memcpy_call(temp_s0, arg1, R_time_size());
-    return arg1;
+    stored = ((SslcSession *)session)->time;
+    memcpy_call(stored, value, R_time_size());
+    return value;
 }

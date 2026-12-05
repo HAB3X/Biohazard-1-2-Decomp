@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c). HTTP dates: parsing of the RFC 1123, RFC 850 and asctime
-   formats into seconds since the epoch, and formatting as RFC 1123. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
+   HTTP date helpers: fixed-width digit fields and the seconds since 1970 of a UTC date. */
 
 /* the donor headers' and sources' names for these */
 #define _ctype_ D_002193E8

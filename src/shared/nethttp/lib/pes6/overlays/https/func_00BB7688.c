@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: OBJ_NAME_init.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   OBJ_NAME_init: creates the object-name table once.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7688.c. */
 
 typedef struct lhash_node_st {

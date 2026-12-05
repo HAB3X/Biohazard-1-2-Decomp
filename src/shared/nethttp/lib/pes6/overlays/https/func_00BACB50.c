@@ -1,14 +1,16 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSLCERT_STORE_CTX_get_ex_data.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+   SSLCERT_STORE_CTX_get_ex_data: calls the certificate provider's function in slot 47 (SSL-C installs
+   X509_STORE_CTX_get_ex_data there, in SSLCERT_normal_setup); without one it reports a missing callback and returns
+   0.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BACB50.c. */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
 #include "pes6/rcom_certificate.h"
 
 extern RcomApiFunction D_007204D4[];
 
-/* X509_STORE_CTX_get_ex_data, provider slot 47. */
 // src: PES6 src/overlays/https/func_00BACB50.c func_00BACB50
 char *SSLCERT_STORE_CTX_get_ex_data(X509_STORE_CTX *ctx, s32 index) {
     typedef char *(*Operation)(X509_STORE_CTX *ctx, s32 index);

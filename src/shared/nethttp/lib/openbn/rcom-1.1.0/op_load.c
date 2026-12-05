@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_load.c). The load and push/pop handlers of the
-   OP_CTX interpreter. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_load.c).
+   op_push_pop: the coder's push and pop opcode. */
 
 /* the donor headers' and sources' names for these */
 #define op_pop_args op_pop

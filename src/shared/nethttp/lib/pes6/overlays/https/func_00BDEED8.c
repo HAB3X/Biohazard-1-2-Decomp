@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509v3_add_extension; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509v3_add_extension: registers a copy of an extension method. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/x509/x509_v3.c (X509v3_add_extension). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -59,7 +60,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define D_00C40618 extensions
 #include "pes6/https/x509_extension_method.h"
 #include "nethttp/sslc/err.h"
@@ -69,13 +70,14 @@ extern int xem_cmp(const void *, const void *);
 
 extern int sk_push(STACK *stack, void *item);
 
+/* @bug: only the identifier and the two types are copied; the copy's callbacks are left uninitialised. */
 // src: PES6 src/overlays/https/func_00BDEED8.c func_00BDEED8
 int X509v3_add_extension(const X509_EXTENSION_METHOD *method) {
     X509_EXTENSION_METHOD *copy;
 
-    if (!D_00C40618) {
-        D_00C40618 = sk_new(xem_cmp);
-        if (!D_00C40618) {
+    if (!extensions) {
+        extensions = sk_new(xem_cmp);
+        if (!extensions) {
             goto error;
         }
     }
@@ -86,7 +88,7 @@ int X509v3_add_extension(const X509_EXTENSION_METHOD *method) {
     copy->nid = method->nid;
     copy->data_type = method->data_type;
     copy->pack_type = method->pack_type;
-    if (!sk_push(D_00C40618, copy)) {
+    if (!sk_push(extensions, copy)) {
         R_free(copy);
         goto error;
     }

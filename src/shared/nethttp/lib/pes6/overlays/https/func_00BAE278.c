@@ -8,9 +8,9 @@
 s32 PK_get_info(s32, M2C_UNK, M2C_UNK, s32);
 
 // src: PES6 src/overlays/https/func_00BAE278.c func_00BAE278
-s32 crypto_sslc_dh_get_info(SslcCryptoCtx *ctx, s32 arg1, s32 arg2) {
-    if (arg1 == 1) {
-        return PK_get_info(ctx->data, 0x103, 0, arg2);
+s32 crypto_sslc_dh_get_info(SslcCryptoCtx *ctx, s32 id, s32 out) {
+    if (id == 1) {
+        return PK_get_info(ctx->data, 0x103, 0, out);
     }
     return 0x2722;
 }

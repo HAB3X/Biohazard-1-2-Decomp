@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_connect_state.c). SSL_set_connect_state, from ssl/ssl_lib.c. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_connect_state.c).
+   SSL_set_connect_state: prepares a connection to act as the client. */
 
 #include <stdio.h>
 #include "openbn/sslc-2.1.0/crypto/objects/objects.h"

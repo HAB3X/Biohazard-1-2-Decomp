@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_sk_free.c). BER_ITEMS_SK_free: frees a vector of
-   BER items. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_sk_free.c).
+   BER_ITEMS_SK_free: frees a vector of BER items, and the contents it owns. */
 
 #include <string.h>
 #include "openbn/rcom-1.1.0/bsafe.h"

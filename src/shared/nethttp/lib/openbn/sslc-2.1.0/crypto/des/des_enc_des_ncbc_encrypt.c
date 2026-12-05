@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DDES_PTR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (des_enc.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (des_enc.c).
+   des_ncbc_encrypt: DES in cipher block chaining mode, updating the IV. */
 /* crypto/des/des_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

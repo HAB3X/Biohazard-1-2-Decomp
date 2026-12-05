@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_lib_pop.c). BIO_pop, BIO_get_retry_reason and BIO_free_all,
-   from crypto/bio/bio_lib.c of SSLeay. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_lib_pop.c).
+   BIO_get_retry_reason: why a BIO asked for a retry. */
 
 /* crypto/bio/bio_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

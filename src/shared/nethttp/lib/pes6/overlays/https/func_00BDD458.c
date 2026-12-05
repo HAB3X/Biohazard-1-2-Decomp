@@ -15,9 +15,9 @@ M2C_UNK R_free(void *);
 M2C_UNK X509_free(s32);
 
 // src: PES6 src/overlays/https/func_00BDD458.c func_00BDD458
-void cleanup(void *arg0) {
-    if (((StoreObject *)arg0)->type == 1) {
-        X509_free(((StoreObject *)arg0)->data);
+void cleanup(void *object) {
+    if (((StoreObject *)object)->type == 1) {
+        X509_free(((StoreObject *)object)->data);
     }
-    R_free(arg0);
+    R_free(object);
 }

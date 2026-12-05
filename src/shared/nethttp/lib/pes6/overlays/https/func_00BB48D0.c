@@ -19,13 +19,13 @@ extern s32 memset_call(s32 *, s32, s32);
 M2C_UNK R_free(s32 *);
 
 // src: PES6 src/overlays/https/func_00BB48D0.c func_00BB48D0
-void EVP_MD_CTX_free(s32 *arg0) {
-    s32 *temp_a0;
+void EVP_MD_CTX_free(s32 *ctx) {
+    s32 *mdData;
 
-    temp_a0 = ((EvpMdCtx *)arg0)->md_data;
-    if (temp_a0 != NULL) {
-        memset_call(temp_a0, 0, ((EvpMdCtx *)arg0)->size);
-        R_free(((EvpMdCtx *)arg0)->md_data);
+    mdData = ((EvpMdCtx *)ctx)->md_data;
+    if (mdData != NULL) {
+        memset_call(mdData, 0, ((EvpMdCtx *)ctx)->size);
+        R_free(((EvpMdCtx *)ctx)->md_data);
     }
-    R_free(arg0);
+    R_free(ctx);
 }

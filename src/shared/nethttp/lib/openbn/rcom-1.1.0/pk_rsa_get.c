@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_get.c). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_get.c).
+   pk_rsa_get: the RSA method's properties: the exponentiation method's name and the modulus length. */
 
 #include "openbn/rcom-1.1.0/pk_rsa_impl.h"
 #include "openbn/rcom-1.1.0/bn_me.h"

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -Os -G0
-/* NETHTTP.BIN: Sony's HTTPS layer (libhttps) over SSL-C: sceHTTPSSend.
+/* NETHTTP.BIN: Sony's HTTPS layer (libhttps) over SSL-C.
+   sceHTTPSSend: sends over TLS; a failure records error -2002.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C0D088.c. */
 
 #include "pes6/https/client_state.h"

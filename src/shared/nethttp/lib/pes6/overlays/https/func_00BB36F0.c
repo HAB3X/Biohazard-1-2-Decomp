@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ERR_remove_state; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   ERR_remove_state: drops a thread's error ring (0 is the calling thread), and the table once it is empty. Derived
+   from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_remove_state).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BAD1A0 get_common_global
 #define func_00BB3280 ERR_STATE_free
 #define func_00BC0748 R_lock_ctrl
@@ -77,24 +79,24 @@ extern char D_0071C1B0[];
 
 // src: PES6 src/overlays/https/func_00BB36F0.c func_00BB36F0
 void ERR_remove_state(unsigned long pid) {
-    ErrorTables *tables = func_00BAD1A0();
+    ErrorTables *tables = get_common_global();
     ERR_STATE key;
     ERR_STATE *removed;
     if (!tables->threadHash) {
         return;
     }
     if (pid == 0) {
-        pid = func_00BC0850();
+        pid = R_thread_id();
     }
     key.pid = pid;
-    func_00BC0748(CRYPTO_LOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1B0 /* "./err/../err/err.c" */, 0x27c);
+    R_lock_ctrl(CRYPTO_LOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1B0 /* "./err/../err/err.c" */, 0x27c);
     removed = (ERR_STATE *)lh_delete(tables->threadHash, (char *)&key);
     if (!tables->threadHash->num_items) {
         lh_free(tables->threadHash);
         tables->threadHash = 0;
     }
-    func_00BC0748(CRYPTO_UNLOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1B0 /* "./err/../err/err.c" */, 0x28e);
+    R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1B0 /* "./err/../err/err.c" */, 0x28e);
     if (removed) {
-        func_00BB3280(removed);
+        ERR_STATE_free(removed);
     }
 }

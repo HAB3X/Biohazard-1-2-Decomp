@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_time.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_time.c).
+   X509_gmtime_adj: sets a certificate time to now plus an offset, on RCOM's time objects. */
 
 /* crypto/x509/x509_lu.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

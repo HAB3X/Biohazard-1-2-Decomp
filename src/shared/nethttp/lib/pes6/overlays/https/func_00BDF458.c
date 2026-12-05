@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: library code: internal_verify.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   internal_verify: checks each certificate of the built chain from the root down: signature and validity period,
+   reporting through the verify callback.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDF458.c. */
 
 typedef struct stack_st {

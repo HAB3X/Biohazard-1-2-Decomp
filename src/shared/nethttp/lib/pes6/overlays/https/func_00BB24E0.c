@@ -6,6 +6,6 @@
 #include "nethttp/sslc/common_global.h"
 
 // src: PES6 src/overlays/https/func_00BB24E0.c func_00BB24E0
-void DSA_set_default_method_sign_cb(s32 arg0) {
-    get_common_global()->dsa_sign = (int (*)())arg0;
+void DSA_set_default_method_sign_cb(s32 callback) {
+    get_common_global()->dsa_sign = (int (*)())callback;
 }

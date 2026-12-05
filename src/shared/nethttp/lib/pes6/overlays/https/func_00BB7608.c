@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: MD5.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   MD5: one-shot MD5, into md or a static buffer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7608.c. */
 
 extern unsigned char D_00720710[16];

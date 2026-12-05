@@ -193,3 +193,32 @@ u8 func_0034D570(void) {
     }
     return 100;
 }
+
+#ifndef VERSION_F2
+/* Whether every item of every file (five, D_00301D60 + 0x69C items each) is found. */
+s32 func_0034D6F0(void) {
+    s32 i;
+    s32 j;
+    u16 total;
+    u16 found;
+    u8 n;
+
+    found = total = 0;
+    for (i = 0; i < 5; i++) {
+        n = D_00301D60[i + 0x69C];
+        if (n == 0) {
+            return 0;
+        }
+        total += n;
+        for (j = 0; j < n; j++) {
+            /* match: the word read on its own, its offset in this order. */
+            s32 w = *(s32 *)(D_00301D60 + i * 8 + (j >> 5) * 4 + 0x51C);
+
+            if (w & (1 << (j & 0x1F))) {
+                found++;
+            }
+        }
+    }
+    return found == total;
+}
+#endif

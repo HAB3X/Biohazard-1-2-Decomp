@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_DSAPublicKey.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   d2i_DSAPublicKey: decodes a DSA public key, either a bare INTEGER or the sequence public key, p, q, g
+   (write_params then 1).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAED68.c. */
 
 #include "nethttp/sslc/err.h"
@@ -51,6 +53,8 @@ extern int asn1_Finish(ASN1_CTX *c);
 
 extern int asn1_GetSequence(ASN1_CTX *c, long *length);
 
+/* @bug: in the sequence form the public key is decoded into ret->p's number, not ret->pub_key's; decoding into a key
+   that already has p leaves both members pointing at one number holding p. */
 // src: PES6 src/overlays/https/func_00BAED68.c func_00BAED68
 DSA *d2i_DSAPublicKey(DSA **a, unsigned char **pp, long length) {
     int i = 130;

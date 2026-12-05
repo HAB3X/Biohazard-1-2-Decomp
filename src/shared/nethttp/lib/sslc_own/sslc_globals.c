@@ -112,7 +112,7 @@ void ssl23_data_init(void) {
     }
 }
 
-void func_006F9540(void) {
+void ssl2_data_init(void) {
     struct SslGlobal *g = get_sslc_global();
 
     if (D_00718B60.unk54 == 0) {

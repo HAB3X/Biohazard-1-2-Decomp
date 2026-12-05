@@ -4476,7 +4476,19 @@ typedef struct {
     u8 unk14[4];
     s32 tex2;           /* 0x18: copies of the title's textures 2 and 3 */
     s32 tex3;           /* 0x1C */
-    u8 unk20[0x188 - 0x20];
+    s32 unk20;          /* 0x20: the sliding puzzle's picture */
+    u8 unk24[0x58 - 0x24];
+    s32 state;          /* 0x58: the puzzle's step (func_0054D4A0) */
+    s32 wait;           /* 0x5C */
+    s32 frame;          /* 0x60: the corner's frame shows */
+    s32 picture;        /* 0x64: which of the nine */
+    s32 five;           /* 0x68: a 5 by 5 grid of 32 pixel tiles (else 4 by 4 of 40) */
+    s32 n;              /* 0x6C: tiles a side */
+    s32 home[5][5];     /* 0x70: the solved grid */
+    s32 grid[5][5];     /* 0xD4: per cell, its tile (-1: the hole) */
+    s16 u;              /* 0x138: the picture's corner in the texture */
+    s16 v;              /* 0x13A */
+    u8 unk13C[0x188 - 0x13C];
 } DemoWork;             /* 0x188 */
 extern DemoWork *D_0023BE40;
 
@@ -4731,6 +4743,44 @@ void func_00547290(TitleWork *w) {
     D_002F88CC[i] = v;
 }
 
+#ifndef VERSION_F2   /* File 2 has its own (lists.c's func_0055C590) */
+void func_00549A50(void);
+
+/* Saves the options for the demo's screen, keeping them in range, then puts them back
+   (func_00549A50). */
+void func_005498E0(void) {
+    D_0023BE40->unk2C = D_00306590.unk2C;
+    D_0023BE40->vibration = D_00306590.vibration;
+    D_0023BE40->sound = D_00306590.sound;
+    D_0023BE40->seVol = D_00306590.seVol;
+    D_0023BE40->bgmVol = D_00306590.bgmVol;
+    D_0023BE40->adjustX = D_00306590.adjustX;
+    D_0023BE40->adjustY = D_00306590.adjustY;
+    D_0023BE40->brightness = D_00306590.brightness;
+    if (D_0023BE40->unk2C > 5) {
+        D_0023BE40->unk2C = 0;
+    }
+    D_0023BE40->vibration &= 1;
+    D_0023BE40->sound &= 1;
+    if (D_0023BE40->bgmVol > 7) {
+        D_0023BE40->bgmVol = 7;
+    }
+    if (D_0023BE40->seVol > 7) {
+        D_0023BE40->seVol = 7;
+    }
+    if (D_0023BE40->adjustX < -10 || D_0023BE40->adjustX > 10) {
+        D_0023BE40->adjustX = 0;
+    }
+    if (D_0023BE40->adjustY < -10 || D_0023BE40->adjustY > 10) {
+        D_0023BE40->adjustY = 0;
+    }
+    if (D_0023BE40->brightness < 0x38 || D_0023BE40->brightness > 0xA4) {
+        D_0023BE40->brightness = 0x80;
+    }
+    func_00549A50();
+}
+#endif
+
 /* Puts the options the demo saved back. */
 void func_00549A50(void) {
     DemoWork *d = D_0023BE40;
@@ -4853,24 +4903,76 @@ void func_005525D0(const char *text, s32 x, s32 y, s32 lineH) {
     }
 }
 
-#ifdef NON_MATCHING   /* 16 differ: the original adds the row's offset first in each tile address */
-void func_001B6EF0(s32 id);
+extern u8 D_0055A400[];        /* the puzzle window's frame (func_0054BFF0's items) */
+extern s16 D_0023A458[4];       /* the corner frame: x, y, w, h */
+void func_0054BFF0(void *items, s32 n, u32 color);
 
-/* The demo work's square grid of tiles (n a side, rows of 5; -1 the hole). */
-typedef struct {
-#ifdef VERSION_F2
-    u8 unk0[0x74];
-    s32 n;                  /* 0x74 */
-    u8 unk78[0xDC - 0x78];
-#else
-    u8 unk0[0x6C];
-    s32 n;                  /* 0x6C */
-    u8 unk70[0xD4 - 0x70];
+/* The sliding puzzle drawn: n by n tiles from the picture (-1: the hole), 32 or 40 pixels, and while
+   frame is set the corner frame. */
+#ifdef NON_MATCHING   /* two instructions: i = 0 and the tile size's sign extension swap places */
+void func_0054D050(void) {
+    Sprite2D *q;
+    s32 id;
+    s32 x;
+    s32 i;
+    s16 u;
+    s32 j;
+    s32 tex;
+    s32 y;
+    s32 size;
+    s16 v;
+    Sprite2D s;
+
+    func_0054BFF0(D_0055A400, 0xD, -1);
+    tex = D_0023BE40->unk20;
+    if (tex != 0) {
+        func_001AE430(4, 5);
+        flSetRenderState(0x63, 0x10000);
+        flSetRenderState(0x6C, 0);
+        func_0019CD60(1, &tex);
+        flSetRenderState(4, tex);
+        size = 0x20;
+        if (D_0023BE40->five == 0) {
+            size = 0x28;
+        }
+        s.color = -1;
+        q = &s;
+        y = 0xF0;
+        s.w = size;
+        i = 0;
+        s.h = size;
+        u = D_0023BE40->u;
+        v = D_0023BE40->v;
+        for (; i < D_0023BE40->n; i++, y = (s16)(y + size)) {
+            for (x = 0xF0, j = 0; j < D_0023BE40->n; j++, x = (s16)(x + size)) {
+                id = D_0023BE40->grid[i][j];
+                if (id != -1) {
+                    q->x = x;
+                    q->y = y;
+                    q->u0 = u + (s16)size * (id % D_0023BE40->n);
+                    q->v0 = v + (s16)size * (id / D_0023BE40->n);
+                    q->u1 = q->u0 + (s16)size;
+                    q->v1 = q->v0 + (s16)size;
+                    func_001AAB10(q);
+                }
+            }
+        }
+        if (D_0023BE40->frame != 0) {
+            q->x = D_0023A458[0];
+            q->y = D_0023A458[1];
+            q->w = D_0023A458[2];
+            q->h = D_0023A458[3];
+            q->u0 = u;
+            q->v0 = v;
+            q->u1 = q->u0 + 0xA0;
+            q->v1 = q->v0 + 0xA0;
+            func_001AAB10(q);
+        }
+    }
+}
 #endif
-    s32 tile[5][5];         /* 0xD4 (File 2 0xDC) */
-} TileWork;
 
-#define TW ((TileWork *)D_0023BE40)
+void func_001B6EF0(s32 id);
 
 /* Slides the tile next to the hole into it, from the side dir names (0 below, 1 above, 2 right, 3 left),
    with the sound when asked. */
@@ -4878,9 +4980,9 @@ void func_0054D2A0(s32 dir, s32 sound) {
     s32 row;
     s32 col;
 
-    for (row = 0; row < TW->n; row++) {
-        for (col = 0; col < TW->n; col++) {
-            if (TW->tile[row][col] == -1) {
+    for (row = 0; row < D_0023BE40->n; row++) {
+        for (col = 0; col < D_0023BE40->n; col++) {
+            if (D_0023BE40->grid[row][col] == -1) {
                 goto found;
             }
         }
@@ -4888,9 +4990,9 @@ void func_0054D2A0(s32 dir, s32 sound) {
 found:
     switch (dir) {
     case 0:
-        if (row + 1 < TW->n) {
-            TW->tile[row][col] = TW->tile[row + 1][col];
-            TW->tile[row + 1][col] = -1;
+        if (row + 1 < D_0023BE40->n) {
+            D_0023BE40->grid[row][col] = D_0023BE40->grid[row + 1][col];
+            D_0023BE40->grid[row + 1][col] = -1;
             if (sound) {
                 func_001B6EF0(2);
             }
@@ -4898,17 +5000,17 @@ found:
         break;
     case 1:
         if (row - 1 >= 0) {
-            TW->tile[row][col] = TW->tile[row - 1][col];
-            TW->tile[row - 1][col] = -1;
+            D_0023BE40->grid[row][col] = D_0023BE40->grid[row - 1][col];
+            D_0023BE40->grid[row - 1][col] = -1;
             if (sound) {
                 func_001B6EF0(2);
             }
         }
         break;
     case 2:
-        if (col + 1 < TW->n) {
-            TW->tile[row][col] = TW->tile[row][col + 1];
-            TW->tile[row][col + 1] = -1;
+        if (col + 1 < D_0023BE40->n) {
+            D_0023BE40->grid[row][col] = D_0023BE40->grid[row][col + 1];
+            D_0023BE40->grid[row][col + 1] = -1;
             if (sound) {
                 func_001B6EF0(2);
             }
@@ -4916,8 +5018,8 @@ found:
         break;
     case 3:
         if (col - 1 >= 0) {
-            TW->tile[row][col] = TW->tile[row][col - 1];
-            TW->tile[row][col - 1] = -1;
+            D_0023BE40->grid[row][col] = D_0023BE40->grid[row][col - 1];
+            D_0023BE40->grid[row][col - 1] = -1;
             if (sound) {
                 func_001B6EF0(2);
             }
@@ -4925,4 +5027,84 @@ found:
         break;
     }
 }
-#endif
+
+u32 func_001ADEF0(s32 n);
+
+/* The sliding puzzle's step: (0) starts at picture 0 on a 4 by 4 grid, (1) sets up the picture's
+   corner and size and shuffles it, (2) slides by the pad until every tile is home, then shows the
+   whole picture for 10 frames, (3) moves on to the next of the nine. */
+void func_0054D4A0(TitleWork *w) {
+    s32 i;
+    s32 j;
+    s32 tiles;
+    s32 *side;
+    DemoWork *d;
+
+    switch (D_0023BE40->state) {
+    case 0:
+        D_0023BE40->picture = 0;
+        D_0023BE40->five = 0;
+        D_0023BE40->state++;
+        break;
+    case 1:
+        D_0023BE40->u = D_0023BE40->picture % 3 * 160;
+        D_0023BE40->v = D_0023BE40->picture / 3 * 160;
+        if (D_0023BE40->five == 0) {
+            D_0023BE40->n = 4;
+        } else {
+            D_0023BE40->n = 5;
+        }
+        for (tiles = 0, i = 0; i < D_0023BE40->n; i++) {
+            for (j = 0; j < D_0023BE40->n; j++) {
+                D_0023BE40->home[i][j] = tiles;
+                D_0023BE40->grid[i][j] = tiles;
+                tiles++;
+            }
+        }
+        D_0023BE40->grid[D_0023BE40->n - 1][D_0023BE40->n - 1] = -1;
+        for (i = 0; i < 100; i++) {
+            func_0054D2A0((s32)(func_001ADEF0(3) & 0xFFFF) % 4, 0);
+        }
+        D_0023BE40->frame = 1;
+        D_0023BE40->state++;
+        break;
+    case 2:
+        if (w->pressedStick & 1) {
+            func_0054D2A0(0, 1);
+        } else if (w->pressedStick & 2) {
+            func_0054D2A0(1, 2);
+        } else if (w->pressedStick & 4) {
+            func_0054D2A0(2, 3);
+        } else if (w->pressedStick & 8) {
+            func_0054D2A0(3, 4);
+        }
+        /* match: the count reads the demo work and its size through these pointers. */
+        d = D_0023BE40;
+        side = &d->n;
+        tiles = 0;
+        for (i = 0; i < d->n; i++) {
+            for (j = 0; j < *side; j++) {
+                if (d->grid[i][j] == j + i * *side) {
+                    tiles++;
+                }
+            }
+        }
+        if (tiles == *side * *side - 1) {
+            func_001B6EF0(4);
+            D_0023BE40->state++;
+            D_0023BE40->grid[D_0023BE40->n - 1][D_0023BE40->n - 1] = D_0023BE40->n * D_0023BE40->n - 1;
+            D_0023BE40->wait = 10;
+            D_0023BE40->frame = 0;
+        }
+        break;
+    case 3:
+        if (--D_0023BE40->wait <= 0) {
+            D_0023BE40->picture++;
+            if (D_0023BE40->picture >= 9) {
+                D_0023BE40->picture = 0;
+            }
+            D_0023BE40->state = 1;
+        }
+        break;
+    }
+}

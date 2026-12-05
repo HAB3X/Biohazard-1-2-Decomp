@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c). HTTP dates: parsing of the RFC 1123, RFC 850 and asctime
-   formats into seconds since the epoch, and formatting as RFC 1123. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
+   wkday: the day number of an abbreviated weekday name. */
 
 #include <ctype.h>
 #include <stdio.h>

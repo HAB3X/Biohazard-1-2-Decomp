@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: R_rand_entropy_count. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   R_rand_entropy_count: asks the generator's control call for its reseed count (operation 3); 0 when it has none. */
 
 #include "pes6/https/byte_source.h"
 

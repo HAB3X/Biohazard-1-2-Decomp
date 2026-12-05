@@ -10,9 +10,9 @@ extern void ssl_clear_internal(s32, s32);
 extern s32 SSL_state(void *);
 
 // src: PES6 src/overlays/https/func_00BCDC18.c func_00BCDC18
-void SSL_accept(s32 arg0) {
-    if (!(SSL_state((void *)arg0) & 0x3000) || (SSL_state((void *)arg0) & 0x4000)) {
-        ssl_clear_internal(arg0, 0);
+void SSL_accept(s32 ssl) {
+    if (!(SSL_state((void *)ssl) & 0x3000) || (SSL_state((void *)ssl) & 0x4000)) {
+        ssl_clear_internal(ssl, 0);
     }
-    ((SslcConn *)arg0)->method->ssl_accept(arg0);
+    ((SslcConn *)ssl)->method->ssl_accept(ssl);
 }

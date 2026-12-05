@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_mul_word.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   BN_mul_word: multiplies a number by one word, growing it for the carry.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA61D0.c. */
 
 #include "pes6/https/ssleay_091b_types.h"

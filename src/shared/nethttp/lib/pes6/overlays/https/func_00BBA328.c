@@ -13,16 +13,16 @@ typedef struct {
 } EvpPkey;
 
 // src: PES6 src/overlays/https/func_00BBA328.c func_00BBA328
-s32 EVP_PKEY_save_parameters(void *arg0, s32 arg1) {
-    s32 temp_v0;
+s32 EVP_PKEY_save_parameters(void *pkey, s32 mode) {
+    s32 previous;
 
-    if (((EvpPkey *)arg0)->type == 0x74) {
-        temp_v0 = ((EvpPkey *)arg0)->save_parameters;
-        if (arg1 >= 0) {
-            ((EvpPkey *)arg0)->save_parameters = arg1;
-            return temp_v0;
+    if (((EvpPkey *)pkey)->type == 0x74) {
+        previous = ((EvpPkey *)pkey)->save_parameters;
+        if (mode >= 0) {
+            ((EvpPkey *)pkey)->save_parameters = mode;
+            return previous;
         }
-        return temp_v0;
+        return previous;
     }
     return 0;
 }

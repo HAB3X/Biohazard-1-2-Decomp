@@ -1,6 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c). 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of
-   stdin/stdout with binary data (e.g. asn1parse -inform DER < xxx) under Windows */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c).
+   BIO_s_file: returns the method table named "file descriptor", which reads and writes through sceRead and sceWrite. */
+/* 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of stdin/stdout with binary data (e.g. asn1parse -inform DER <
+   xxx) under Windows */
 
 /* crypto/bio/bss_file.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -63,7 +65,6 @@
 #define HEADER_BSS_FILE_C
 
 /* the donor headers' and sources' names for these */
-#define methods_filep D_007153D8
 #include <stdio.h>
 #include <errno.h>
 #include "openbn/sslc-2.1.0/crypto/cryptlib.h"
@@ -74,11 +75,12 @@
 #else
 #endif
 
-extern BIO_METHOD methods_filep;
+extern BIO_METHOD D_007153D8;
 
+/*  likely: BIO_s_fd (medium; the method it returns is named "file descriptor" and has BIO type 0x504) */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_s_file
 BIO_METHOD *BIO_s_file() {
-    return (&methods_filep);
+    return (&D_007153D8);
 }
 
 #endif /* NO_STDIO */

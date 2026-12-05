@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dh_size.c). */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dh_size.c).
+   DH_size: the length of the prime in bytes, not counting a leading zero. */
 
 #include <stdio.h>
 #include "openbn/rcom-1.1.0/r_eitems.h"

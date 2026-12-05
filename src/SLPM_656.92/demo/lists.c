@@ -57,6 +57,7 @@ void func_0055C710(void);
 void func_005548E0(void *w);
 void func_00560630(void);
 void func_00560730(void);
+void func_0054D050(void);
 
 #ifdef NON_MATCHING   /* the address of the item list is formed in another order (3 instructions short) */
 /* Draws the list of kind k's first entry when its picture asks for one. */
@@ -158,6 +159,46 @@ s32 func_005553F0(void *unused, s32 n) {
         }
     }
     return -1;
+}
+
+extern s32 D_0024B084;
+extern s32 D_0024B088;
+s32 func_0034A290(void);
+void func_001AD1E0(s32 a);
+s32 func_001ADBA0(s32 a);
+void func_001ADC30(s32 a);
+
+/* Stops the sound, by D_0024B084 (0 or 1: waits for func_0034A290, stopping with func_001AD1E0
+   when 1; 2: stops by D_0024B088's steps); 1 once done. */
+s32 func_0055C210(void) {
+    switch (D_0024B084) {
+    case 0:
+    case 1:
+        if (func_0034A290() == 2) {
+            if (D_0024B084 != 0) {
+                func_001AD1E0(0);
+            }
+            return 1;
+        }
+        break;
+    case 2:
+        switch (D_0024B088) {
+        case 0:
+            if (!func_001ADBA0(0)) {
+                break;
+            }
+            D_0024B088++;
+        case 1:
+            if (func_0034A290() == 2) {
+                func_001ADC30(0);
+                D_0024B088++;
+                return 1;
+            }
+            break;
+        }
+        break;
+    }
+    return 0;
 }
 
 /* Saves the options for the screen (File 2's func_00549A50 puts them back), keeping them in range,
@@ -376,6 +417,52 @@ void func_00560630(void) {
     func_001B4300(0x14);
     func_001B4370(0);
     func_001B4380(0x80808080);
+    msg = func_001C0220(0x10);
+    width = measure_text_width(msg[0]);
+    func_001B4320((0x280 - width * 10) / 2, 0x32);
+    func_001B43C0(msg[0]);
+}
+
+extern Item12 D_0056AE80[];
+extern Item12 D_0056AF40[];
+extern f32 D_00249224;
+extern s16 D_002496B8[2][2];
+
+/* A page of the demo: its boxes, the bar (page 10 has none), the two prompts and the heading (as
+   File 1's func_0054CEC0). */
+void func_00560730(void) {
+    Item12 bar;
+    Item12 *t;
+    f32 len;
+    s32 i;
+    s32 width;
+    char **msg;
+
+    func_001B4340(-2);
+    func_001B4300(0x14);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    func_0054BFF0(D_0056AE80, 0xF, -1);
+    if (D_0024B090[0] != 10) {
+        len = *(f32 *)(D_0024B090 + 0x2C);
+        if (len < 0.0f) {
+            len = 0.0f;
+        }
+        for (t = D_0056AF40, i = 0; i < 3; i++, t++) {
+            func_0054BFF0(t, 1, -1);
+        }
+        bar = *t;
+        bar.v[4] = D_00249224 * len;
+        func_0054BFF0(&bar, 1, -1);
+        func_0054D050();
+        func_001B4300(0x12);
+        msg = func_001C0220(9);
+        func_001B4320(D_002496B8[0][0], D_002496B8[0][1]);
+        func_001B43C0(msg[0]);
+        func_001B4320(D_002496B8[1][0], D_002496B8[1][1]);
+        func_001B43C0(msg[1]);
+    }
+    func_001B4300(0x14);
     msg = func_001C0220(0x10);
     width = measure_text_width(msg[0]);
     func_001B4320((0x280 - width * 10) / 2, 0x32);

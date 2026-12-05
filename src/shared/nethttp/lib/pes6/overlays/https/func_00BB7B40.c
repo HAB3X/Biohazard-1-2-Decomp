@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: OBJ_NAME_remove.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   OBJ_NAME_remove: removes a name and runs its type's free function on it.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7B40.c. */
 
 #include "nethttp/sslc/mem.h"
@@ -11,6 +12,7 @@ extern LHASH *D_00716FC0;
 
 extern STACK *D_00716FD0;
 
+/* @bug: a type registered without a free function has a null slot, which is called. SSLeay does the same. */
 // src: PES6 src/overlays/https/func_00BB7B40.c func_00BB7B40
 int OBJ_NAME_remove(char *name, int type) {
     OBJ_NAME on;

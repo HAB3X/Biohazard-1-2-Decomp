@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: bn_mul_normal.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   bn_mul_normal: schoolbook product of two word arrays, longer one first, four rows per pass.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA5810.c. */
 
 extern unsigned long bn_mul_add_words(unsigned long *rp, unsigned long *ap, int num, unsigned long w);

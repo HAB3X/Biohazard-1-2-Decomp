@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_me_word.c). BN_ME_METH_word: the Montgomery method
-   on words and its context functions. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_me_word.c).
+   BN_ME_METH_word: the word-level Montgomery method. */
 
 /* the donor headers' and sources' names for these */
 #define g_bn_me_meth_word D_0071B4D0

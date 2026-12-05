@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ERR_get_state; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   ERR_get_state: the calling thread's error ring, created on first use; a shared static ring when memory runs out.
+   Derived from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_get_state).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define func_00BAD1A0 get_common_global
 #define func_00BB3280 ERR_STATE_free
 #define func_00BB37B8 pid_hash
@@ -83,27 +85,27 @@ extern char D_0071C1C8[];
 
 // src: PES6 src/overlays/https/func_00BB37E8.c func_00BB37E8
 ERR_STATE *ERR_get_state(void) {
-    ErrorTables *tables = func_00BAD1A0();
+    ErrorTables *tables = get_common_global();
     ERR_STATE *state = 0, key, *previous;
-    unsigned long pid = func_00BC0850();
+    unsigned long pid = R_thread_id();
     int i;
-    func_00BC0748(CRYPTO_LOCK | CRYPTO_READ, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2ae);
+    R_lock_ctrl(CRYPTO_LOCK | CRYPTO_READ, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2ae);
     if (!tables->threadHash) {
-        func_00BC0748(CRYPTO_UNLOCK | CRYPTO_READ, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2b5);
-        func_00BC0748(CRYPTO_LOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2b6);
+        R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_READ, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2b5);
+        R_lock_ctrl(CRYPTO_LOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2b6);
         if (!tables->threadHash) {
-            tables->threadHash = lh_new(func_00BB37B8, func_00BB37D0);
-            func_00BC0748(CRYPTO_UNLOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2bc);
+            tables->threadHash = lh_new(pid_hash, pid_cmp);
+            R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2bc);
             if (!tables->threadHash) {
                 return &D_00720518;
             }
         } else {
-            func_00BC0748(CRYPTO_UNLOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2c9);
+            R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2c9);
         }
     } else {
         key.pid = pid;
         state = (ERR_STATE *)lh_retrieve(tables->threadHash, (char *)&key);
-        func_00BC0748(CRYPTO_UNLOCK | CRYPTO_READ, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2d4);
+        R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_READ, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2d4);
     }
     if (!state) {
         state = (ERR_STATE *)R_malloc(sizeof(*state));
@@ -117,11 +119,11 @@ ERR_STATE *ERR_get_state(void) {
             state->err_data[i] = 0;
             state->err_data_flags[i] = 0;
         }
-        func_00BC0748(CRYPTO_LOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2ea);
+        R_lock_ctrl(CRYPTO_LOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2ea);
         previous = (ERR_STATE *)lh_insert(tables->threadHash, (char *)state);
-        func_00BC0748(CRYPTO_UNLOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2f1);
+        R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2f1);
         if (previous) {
-            func_00BB3280(previous);
+            ERR_STATE_free(previous);
         }
     }
     return state;

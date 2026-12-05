@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_code.c). OP_CTX_code, OP_CTX_free, OP_CTX_reset
-   and OP_CTX_encode. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_code.c).
+   OP_CTX_free: frees a coder context's items, tables and stack, and the context if it was allocated. */
 
 #include "openbn/rcom-1.1.0/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"

@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: Sony's HTTP library (libhttp): sceHTTPLibTerminateMemory. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp).
+   sceHTTPLibTerminateMemory: shuts the library's own allocator down when it is the one in use. */
 
 #include "pes6/types.h"
 

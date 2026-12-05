@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: R_lockid_new; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
+   R_lockid_new: returns the identifier of an application lock of this name, creating it after the 27 built-in ones;
+   0 on failure. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from SSLeay 0.9.0b, crypto/cryptlib.c (CRYPTO_get_new_lockid).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -60,7 +62,7 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* the shared headers below still use these donor placeholders */
 #define D_00C3F1BC app_locks
 #define D_00C4C108 D_0071D598
 #define func_00BC03B0 r_lock_get_name_unsafe
@@ -77,19 +79,19 @@ extern char *BUF_strdup(const char *name);
 
 // src: PES6 src/overlays/https/func_00BC0418.c func_00BC0418
 int R_lockid_new(char *name) {
-    int count = func_00BC05D8();
+    int count = R_lock_num();
     char *entry;
     int i;
-    func_00BC0748(CRYPTO_LOCK | CRYPTO_WRITE, PAL_APP_LOCK, D_00C4C108, 116);
+    R_lock_ctrl(CRYPTO_LOCK | CRYPTO_WRITE, PAL_APP_LOCK, D_0071D598, 116);
     if (name) {
         for (i = 0; i < count; i++) {
-            entry = func_00BC03B0(i);
+            entry = r_lock_get_name_unsafe(i);
             if (entry && strcmp(entry, name) == 0) {
                 goto done;
             }
         }
     }
-    if (!D_00C3F1BC && !(D_00C3F1BC = func_00BD9A70(0))) {
+    if (!app_locks && !(app_locks = sk_new(0))) {
         i = 0;
         goto done;
     }
@@ -98,13 +100,13 @@ int R_lockid_new(char *name) {
         i = 0;
         goto done;
     }
-    i = func_00BD9E98(D_00C3F1BC, entry);
+    i = sk_push(app_locks, entry);
     if (!i) {
-        func_00BC0A88(entry);
+        R_free(entry);
     } else {
         i += PAL_BUILTIN_LOCKS - 1;
     }
 done:
-    func_00BC0748(CRYPTO_UNLOCK | CRYPTO_WRITE, PAL_APP_LOCK, D_00C4C108, 165);
+    R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_WRITE, PAL_APP_LOCK, D_0071D598, 165);
     return i;
 }

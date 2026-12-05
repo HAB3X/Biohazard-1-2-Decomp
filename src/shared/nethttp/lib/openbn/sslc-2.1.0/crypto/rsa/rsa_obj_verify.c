@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_verify.c). RSA_verify of the SSL-C fork. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_verify.c).
+   RSA_verify: decrypts a signature with the public key and compares its tail with the digest. */
 
 #include <string.h>
 #include <stdio.h>
@@ -12,6 +13,8 @@
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_verify.c RSA_verify
 #line 14
 
+/* @bug: only the last m_len bytes of the decrypted block are compared; the type argument and the algorithm
+   identifier before the digest are never checked. */
 int RSA_verify(int type, unsigned char *m, unsigned int m_len, unsigned char *sigbuf, unsigned int siglen, RSA *rsa) {
     int result = 0;
     int itemLen2;

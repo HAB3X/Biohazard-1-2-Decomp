@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_new; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   X509_new: allocates a certificate with one reference. Derived from SSLeay / OpenSSL (notice below). */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/asn1/x_x509.c (X509_new). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -93,15 +94,15 @@ typedef struct {
     ASN1_STRING *signature;
     int valid, references;
     char *name;
-} PalCertificate;
+} X509;
 
 extern X509_CINF *X509_CINF_new(void);
 
 extern X509_ALGOR *X509_ALGOR_new(void);
 
 // src: PES6 src/overlays/https/func_00BE31C8.c func_00BE31C8
-PalCertificate *X509_new(void) {
-    PalCertificate *cert;
+X509 *X509_new(void) {
+    X509 *cert;
     ASN1_CTX context;
 
     cert = R_malloc(sizeof(*cert));

@@ -1,5 +1,7 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* NETHTTP.BIN: library code: dir_ctrl.
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+   dir_ctrl: the directory lookup's control call; adds search directories, with X509_FILETYPE_DEFAULT taking SSLeay's
+   default directory and its environment override.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAA860.c. */
 
 #include "nethttp/sslc/err.h"

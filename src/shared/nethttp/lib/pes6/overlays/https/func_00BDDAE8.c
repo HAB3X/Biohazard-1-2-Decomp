@@ -29,21 +29,21 @@ extern void CRYPTO_new_ex_data(s32, s32, s32);
 extern s32 D_00719AB8;
 
 // src: PES6 src/overlays/https/func_00BDDAE8.c func_00BDDAE8
-void X509_STORE_CTX_init(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 *temp_s1;
+void X509_STORE_CTX_init(s32 ctx, s32 store, s32 cert, s32 untrusted) {
+    s32 *exData;
 
-    temp_s1 = arg0 + 0x2C;
-    ((StoreCtx *)arg0)->ctx = arg1;
-    ((StoreCtx *)arg0)->cert = arg2;
-    ((StoreCtx *)arg0)->current_method = 0;
-    ((StoreCtx *)arg0)->valid = 0;
-    ((StoreCtx *)arg0)->last_untrusted = 0;
-    ((StoreCtx *)arg0)->chain = 0;
-    ((StoreCtx *)arg0)->error_depth = 0;
-    ((StoreCtx *)arg0)->error = 0;
-    ((StoreCtx *)arg0)->current_cert = 0;
-    ((StoreCtx *)arg0)->untrusted = arg3;
-    ((StoreCtx *)arg0)->depth = 0xA;
-    memset_call(temp_s1, 0, 8);
-    CRYPTO_new_ex_data(D_00719AB8, arg0, (s32)temp_s1);
+    exData = ctx + 0x2C;
+    ((StoreCtx *)ctx)->ctx = store;
+    ((StoreCtx *)ctx)->cert = cert;
+    ((StoreCtx *)ctx)->current_method = 0;
+    ((StoreCtx *)ctx)->valid = 0;
+    ((StoreCtx *)ctx)->last_untrusted = 0;
+    ((StoreCtx *)ctx)->chain = 0;
+    ((StoreCtx *)ctx)->error_depth = 0;
+    ((StoreCtx *)ctx)->error = 0;
+    ((StoreCtx *)ctx)->current_cert = 0;
+    ((StoreCtx *)ctx)->untrusted = untrusted;
+    ((StoreCtx *)ctx)->depth = 0xA;
+    memset_call(exData, 0, 8);
+    CRYPTO_new_ex_data(D_00719AB8, ctx, (s32)exData);
 }
