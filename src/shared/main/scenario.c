@@ -5,7 +5,7 @@
 #include "object.h"
 
 extern char D_00238D50[];
-s32 func_34B0C0(void);
+s32 func_34B0C0();
 void flSndSetRev(s32 core, s32 mode, s32 depth, s32 delay, s32 feedback);
 
 extern char D_00238638[];   /* "s%02d_com" */
@@ -397,6 +397,14 @@ void func_001D76A0(void) {
     gfx_decode_image_dispatch(name, D_00306590.rtp, 0x10001, 0);
 }
 
+extern char *D_00218FF0[], *D_00219030[];
+extern char D_00238D20[];
+extern s32 D_003065DC[];
+void func_5998C0(void);
+s32 rescache_lookup_current(s32 id);
+void func_001D0300(s32 id, s32 n);
+void flCompact(void);
+
 /* The room's enemy placements. */
 void func_001D7B10(void) {
     char name[0x100];
@@ -406,6 +414,60 @@ void func_001D7B10(void) {
     if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) <= 0) {
         *buf = -1;
         return;
+    }
+}
+
+#ifdef VERSION_F2
+#define FILE_PICS 24    /* File 2 has more */
+#else
+#define FILE_PICS 16
+#endif
+
+/* Loads the files D_00218FF0 names into the resource cache (0x4000..) when they aren't there. */
+void func_001D7B80(void) {
+    s32 buf;
+    s32 i;
+
+    func_5998C0();
+    buf = D_003065DC[0];
+    for (i = 0; i < FILE_PICS; i++) {
+        if (!rescache_lookup_current(0x4000 + i)) {
+            if (gfx_decode_image_dispatch(D_00218FF0[i], (void *)buf, 0x10001, 0)) {
+                rescache_alloc_load_variantA(0x4000 + i, buf);
+            }
+        }
+    }
+}
+
+/* Loads the lobby picture lobby_r%03d.tm2 of room func_34B0C0(c) into the cache entry after those, replacing what
+   is there. */
+void func_001D7C10(s32 a, s32 b, s32 c) {
+    char name[0x80];
+    s32 buf;
+
+    sprintf(name, D_00238D20, func_34B0C0(c));
+    buf = D_003065DC[0];
+    if (rescache_lookup_current(0x4000 + FILE_PICS)) {
+        func_001D0300(0x4000 + FILE_PICS, 1);
+        flCompact();
+    }
+    if (gfx_decode_image_dispatch(name, (void *)buf, 0x10001, 0)) {
+        rescache_alloc_load_variantA(0x4000 + FILE_PICS, buf);
+    }
+}
+
+/* Loads the pictures of up to four entries of D_00219030 listed in list (-1: none) into the entries after that. */
+void func_001D7CA0(s32 a, s32 b, s8 *list) {
+    s32 buf = D_003065DC[0];
+    s32 i = 0;
+    s8 *p;
+
+    for (p = list; i < 4; i++, p++) {
+        if (*p >= 0) {
+            if (gfx_decode_image_dispatch(D_00219030[*p], (void *)buf, 0x10001, 0)) {
+                rescache_alloc_load_variantA(0x4001 + FILE_PICS + i, buf);
+            }
+        }
     }
 }
 

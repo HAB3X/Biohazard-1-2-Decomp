@@ -2,6 +2,7 @@
    renamed and pointed at File 2's own callees and data. The declarations and notes below are that file's. */
 #include "common.h"
 #include "model.h"
+#include "object.h"
 void clr_eft_work(void);
 void func_001AEC40(void (*fn)(void));
 void func_001AEC40(void (*fn)(void));
@@ -40,4 +41,42 @@ s16 func_00345710(s16 id) {
         }
     }
     return -1;
+}
+
+typedef struct {
+    s16 a, b, c, d;
+} Angles4;
+
+void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
+
+static inline s32 HasBones(DrawObjFull *o) {
+    s32 has = 0;
+
+    if (o->model != NULL && *(FlBone **)&o->model->unk0[0x820] != NULL) {
+        has = 1;
+    }
+    return has;
+}
+
+/* As SUBMAIN's func_00346E40 (the angles from one character's bone to another's, their positions
+   while they have no bones), for two active characters only. */
+void func_0034A0E0(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbone, s16 *ang) {
+    Angles4 out;
+    const f32 *from;
+    const f32 *to;
+
+    if (ang != NULL && o != NULL && p != NULL && o->active != 0 && p->active != 0) {
+        if (HasBones(o)) {
+            from = ((FlBone **)&o->model->unk0[0x820])[bone]->world[3];
+        } else {
+            from = o->unk38;
+        }
+        if (HasBones(p)) {
+            to = ((FlBone **)&p->model->unk0[0x820])[pbone]->world[3];
+        } else {
+            to = p->unk38;
+        }
+        func_00346CD0((s16 *)&out, from, to);
+        *(Angles4 *)ang = out;
+    }
 }

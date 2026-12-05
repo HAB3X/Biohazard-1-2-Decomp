@@ -175,7 +175,7 @@ void func_005810A0(u8, u8);
 void func_005810E0(u8, u8);
 int func_00581140(u8, u8);
 void func_00637ED0(void *);
-void func_0064C130(u8 *d);
+void Net_RecvFlagMsg(u8 *d);
 void func_00820080(s32 id, u8 *d);
 void func_008205E0(s32 id, u8 *d);
 void func_008206C0();       /* no prototype: its values pass unmasked */
@@ -246,7 +246,7 @@ void sync_host_sub(u8 *d, int idx) {
             }
             break;
         case 3:
-            func_0064C130(d + 8);
+            Net_RecvFlagMsg(d + 8);
             break;
         case 4:
             switch (d[0xC]) {

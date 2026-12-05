@@ -19,3 +19,4 @@ aq_max_size = 0x00824610;
 aqwork = 0x008B4850;
 // src: MH1
 lbShop = 0x008B4BB0;
+Net_RecvFlagMsg = 0x0064C130; // type:func

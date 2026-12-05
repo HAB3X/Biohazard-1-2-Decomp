@@ -17,7 +17,11 @@ extern char D_00217380[];   /* PFS.IRX args: "-m" "2" "-n" "24" "-o" "8" */
 void func_001BB570(void);
 void func_001BB6F0(void);
 void func_001BB610(void *arg);
-void D_001BB6E0(void *sema);     /* the power-off callback (signals the semaphore), inside func_001BB610's code */
+void func_001BB6E0(void *sema);
+extern char D_00232188[], D_00232190[], D_00232198[];
+extern s32 D_0023BBC0;
+void func_34A320(void);
+s32 sceCdPowerOff(s32 *status);
 extern u8 D_003069D0[0x2000];    /* the thread's stack */
 extern s32 D_00239FE4;          /* its semaphore */
 extern s32 D_00239FE8;          /* the thread */
@@ -92,5 +96,39 @@ void func_001BB570(void) {
     tp.initPriority = 1;
     D_00239FE8 = CreateThread(&tp);
     StartThread(D_00239FE8, (void *)D_00239FE4);
-    sceCdPOffCallback(D_001BB6E0, (void *)D_00239FE4);
+    sceCdPOffCallback(func_001BB6E0, (void *)D_00239FE4);
+}
+
+/* The power-off thread: once woken, sends devctls to pfs:, dev9x: and cdrom0: (the last two until they take)
+   and switches the console off. */
+void func_001BB610(void *sema) {
+    WaitSema((s32)sema);
+    func_34A320();
+    sceDevctl(D_00232188, 0x5003, NULL, 0, NULL, 0);
+    while (sceDevctl(D_00232190, 0x4402, NULL, 0, NULL, 0) < 0) {
+    }
+    while (sceDevctl(D_00232198, 0x4328, NULL, 0, NULL, 0) < 0) {
+    }
+    while (!sceCdPowerOff(&D_0023BBC0) || D_0023BBC0 != 0) {
+    }
+    for (;;) {
+    }
+}
+
+/* The CD/DVD library's power-off callback: wakes the thread. */
+void func_001BB6E0(void *sema) {
+    iSignalSema((s32)sema);
+}
+
+/* Ends the power-off thread and its semaphore, and closes the HDD. */
+void func_001BBAD0(void) {
+    if (D_00239FE8 >= 0) {
+        sceCdPOffCallback(NULL, NULL);
+        TerminateThread(D_00239FE8);
+        DeleteThread(D_00239FE8);
+        DeleteSema(D_00239FE4);
+        sceDevctl(D_00232188, 0x5003, NULL, 0, NULL, 0);
+        while (sceDevctl(D_00232190, 0x4402, NULL, 0, NULL, 0) < 0) {
+        }
+    }
 }

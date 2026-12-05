@@ -136,6 +136,30 @@ void func_001B1D60(void) {
     }
 }
 
+/* Gives back every part buffer after the last one still owned. */
+void func_001B1C90(void) {
+    GameWork *w = &D_0029B140;
+    s32 i;
+    s32 n;
+
+    for (i = 99; i >= 0; i--) {
+        if (w->owner[i] != 0) {
+            break;
+        }
+    }
+    if (i >= 0) {
+        for (i++; i < 100; i++) {
+            n = w->counts[i];
+            if (n != 0) {
+                w->bufs[i] = NULL;
+                w->counts[i] = 0;
+                w->used -= (s16)n;
+                w->nbufs--;
+            }
+        }
+    }
+}
+
 /* The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups:
    the lists before are kept in prev*, and D_0023BD84/5 say the group's table changed. */
 #ifdef NON_MATCHING   /* two unrolled passes in the original */

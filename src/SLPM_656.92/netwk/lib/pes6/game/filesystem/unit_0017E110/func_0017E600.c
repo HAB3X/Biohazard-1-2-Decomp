@@ -16,12 +16,3 @@ M2C_UNK func_00180C50();
 M2C_UNK func_00180FA0();
 
 
-/* extern */
-// src: PES6 src/game/filesystem/unit_0017E110/func_0017E600.c func_0017E600
-void clr_move_work(void) {
-    func_00180580();
-    func_0017EE70();
-    func_0017FD90();
-    func_00180C50();
-    func_00180FA0();
-}

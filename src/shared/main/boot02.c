@@ -136,3 +136,7 @@ void InetDnsSetAll(void) {
         CpInetHttpResolvCacheInitialize();
     }
 }
+
+s32 func_001CCE30(void) {
+    return 1;
+}

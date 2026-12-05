@@ -149,7 +149,9 @@ s32 func_00565AD0(void) {
 void func_00565C00(void) {
     func_005765A0(3);
     func_005765A0(4);
+#ifndef VERSION_F2
     func_005765A0(3);
+#endif
     func_00571270(1);
     func_00571790(1);
     func_00571A60(1);

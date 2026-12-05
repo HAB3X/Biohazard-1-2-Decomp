@@ -130,7 +130,17 @@ static s32 func_00575E30(u32 sjis) {
     } else {
         lo -= 0x1F;
     }
+#ifdef VERSION_F2
+    lo |= 0x80;
+    hi |= 0x80;
+    if (lo == 0xA0) {
+        lo = 0xFE;
+        hi--;
+    }
+    return (hi << 8) | lo;
+#else
     return ((hi | 0x80) << 8) | (lo | 0x80);
+#endif
 }
 
 void func_00575F00(u8 *s) {

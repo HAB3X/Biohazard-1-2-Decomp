@@ -36,6 +36,46 @@ u8 *Bmp_GetPixels(u8 *bmp) {
 /* |vec| (the length of a 3-vector). */
 // src: MH2 0x002F9280
 // src: MH1 0x00193150
+void plvecNormalize(f32 *vec);
+void plvecOuterProduct(f32 *dst, f32 *lhs, f32 *rhs);
+
+/* A rotation matrix whose first row is dir (normalised), second the up made square to it, third the side. */
+void func_001A4570(f32 *m, const f32 *dir, const f32 *up) {
+    f32 x[4];
+    f32 newUp[4];
+    f32 side[4];
+    f32 d[4];
+    f32 u[4];
+
+    d[0] = dir[0];
+    d[1] = dir[1];
+    d[2] = dir[2];
+    u[0] = up[0];
+    u[1] = up[1];
+    u[2] = up[2];
+    plvecNormalize(d);
+    plvecNormalize(u);
+    x[0] = d[0];
+    x[1] = d[1];
+    x[2] = d[2];
+    plvecOuterProduct(side, x, u);
+    plvecNormalize(side);
+    plvecOuterProduct(newUp, side, x);
+    m[3] = 0.0f;
+    m[7] = 0.0f;
+    m[11] = 0.0f;
+    m[15] = 1.0f;
+    m[0] = x[0];
+    m[1] = x[1];
+    m[2] = x[2];
+    m[4] = newUp[0];
+    m[5] = newUp[1];
+    m[6] = newUp[2];
+    m[8] = side[0];
+    m[9] = side[1];
+    m[10] = side[2];
+}
+
 f32 Vec_Length2(f32 *vec) {
     return sqrtf(vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2]);
 }

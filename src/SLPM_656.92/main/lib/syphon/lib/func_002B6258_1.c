@@ -10,15 +10,15 @@ extern void sceMc2Sync2(int a, int b, int *result);
 
 extern int sceMc2GetInfoAsync(int a, int b, int c, int d);
 
-extern int func_00180CF8(int a, int b, int c, int d);
+extern int sceMc2FormatAsync(int a, int b, int c, int d);
 
-extern int func_00180DA8(int a, int b, int c, int d);
+extern int sceMc2UnformatAsync(int a, int b, int c, int d);
 
-extern int func_001810C8(int a, int b, int c, int d);
+extern int sceMc2ReadFileAsync(int a, int b, int c, int d);
 
-extern int func_001811E8(int a, int b, int c, int d);
+extern int sceMc2WriteFileAsync(int a, int b, int c, int d);
 
-extern int func_00181308(int a, int b, int c, int d);
+extern int sceMc2CreateFileAsync(int a, int b, int c, int d);
 
 extern int sceMc2DeleteAsync(int a, int b, int c, int d);
 
@@ -41,7 +41,7 @@ int sceMc2GetInfo(int a, int b, int c, int d)  {
 
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181E68(int a, int b, int c, int d)  {
-    int r = func_00180CF8(a, b, c, d);
+    int r = sceMc2FormatAsync(a, b, c, d);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -50,7 +50,7 @@ int func_00181E68(int a, int b, int c, int d)  {
 
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181EA8(int a, int b, int c, int d)  {
-    int r = func_00180DA8(a, b, c, d);
+    int r = sceMc2UnformatAsync(a, b, c, d);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -59,7 +59,7 @@ int func_00181EA8(int a, int b, int c, int d)  {
 
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2ReadFile(int a, int b, int c, int d)  {
-    int r = func_001810C8(a, b, c, d);
+    int r = sceMc2ReadFileAsync(a, b, c, d);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -68,7 +68,7 @@ int sceMc2ReadFile(int a, int b, int c, int d)  {
 
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181F28(int a, int b, int c, int d)  {
-    int r = func_001811E8(a, b, c, d);
+    int r = sceMc2WriteFileAsync(a, b, c, d);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -77,7 +77,7 @@ int func_00181F28(int a, int b, int c, int d)  {
 
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181F68(int a, int b, int c, int d)  {
-    int r = func_00181308(a, b, c, d);
+    int r = sceMc2CreateFileAsync(a, b, c, d);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);

@@ -1,6 +1,7 @@
 /* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: outbreak, online front end). */
 #include "mh1/types.h"
 #include "netwk_front.h"
+#include "netwk_ver.h"
 typedef long long s64;
 typedef unsigned long long u64;
 extern s32 D_003065F4[];
@@ -8,6 +9,9 @@ extern s32 D_008B90EC[];
 
 int func_0059A740();
 int func_001B39B0();
+#ifdef VERSION_F2
+void func_001B4750(void);
+#endif
 int func_001B4350();
 int func_001D7B80();
 int load_named_assets_pair();
@@ -25,13 +29,17 @@ extern f32 D_0062EB9C[];
 void func_00540240(void) {
     s32 temp_v0;
 
+#ifdef VERSION_F2
+    func_001B4750();
+#else
     func_001B39B0(7);
+#endif
     func_001B4350(1);
     func_001D7B80(0, 0, 0);
     load_named_assets_pair();
     temp_v0 = func_005489A0();
     if (temp_v0 != 0) {
-        func_0059A740(D_003065F4[0] + 0x47640, temp_v0);
+                func_0059A740(D_003065F4[0] + BY_GAME(0x47640, 0x32100), temp_v0);
         return;
     }
     func_0059A740(0, 0);

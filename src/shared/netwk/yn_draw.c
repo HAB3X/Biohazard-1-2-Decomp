@@ -2,6 +2,7 @@
  * program. */
 #include "common.h"
 #include "netwk_yn.h"
+#include "netwk_ver.h"
 
 /* One sprite: where it goes and which picture it takes. */
 typedef struct YnSprite {
@@ -84,13 +85,15 @@ void func_005CD260(void) {
     flSetRenderState(0x5E, 0x32);
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
-    flSetRenderState(0x63, 0x10000);
+    flSetRenderState(0x63, BY_GAME(0x10000, 0));
     flSetRenderState(0x6C, 1);
     func_005CD370();
     func_005CD350(-0x30);
+#ifndef VERSION_F2
     func_0019CD60(1, (u8 *)D_0023C224 + 0xC);
     flSetRenderState(4, *(s32 *)((u8 *)D_0023C224 + 0xC));
     func_005CD380(0x20, 0, -0x20);
+#endif
     func_0019CD60(1, (u8 *)D_0023C224 + 8);
     flSetRenderState(4, *(s32 *)((u8 *)D_0023C224 + 8));
     func_005CA990();

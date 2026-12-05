@@ -600,6 +600,9 @@ void func_0056E280(void) {
 
 void func_0056D8E0(BrowserNode *);
 
+#ifdef VERSION_F2
+void flCompact();
+#endif
 void func_0056E5B0(BrowserNode *list) {
     BrowserNode *n = NameCache_Oldest(list);
 
@@ -607,6 +610,9 @@ void func_0056E5B0(BrowserNode *list) {
         func_0056D8E0(n);
         n = NameCache_Oldest(list);
     }
+#ifdef VERSION_F2
+    flCompact();
+#endif
 }
 
 // src: MH2 0x00724310

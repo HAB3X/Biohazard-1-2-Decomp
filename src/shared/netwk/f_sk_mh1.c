@@ -34,7 +34,8 @@ void kbd_reibun_input_sub(int a, int b, void *c) {
 }
 
 // src: MH1 0x00260B30
-s8 sk_zen_han_check(u8 a) {
+/* static: func_005542C0 relies on knowing which registers this leaves alone */
+static s8 sk_zen_han_check(u8 a) {
     int t = han_zen_tbl_671[a];
     s8 u = t;
 
@@ -86,6 +87,30 @@ u8 *e; {
 extern u8 *D_0023C050;
 void func_005A73C0(void);
 
+#ifdef VERSION_F2
+void func_001B6F00(s32);
+void func_005544F0(void) {
+    u8 *w = D_0023C050;
+    s32 *wait;
+
+    if (w[0x160] != 0) {
+        func_005A73C0();
+        func_001B6F00(1);
+        return;
+    }
+    wait = (s32 *)(w + 0x48);
+    if (*wait != 0) {
+        if (*wait < 0) {
+            *wait = 0;
+        } else {
+            func_001B6F00(5);
+            return;
+        }
+    }
+    D_0023C050[0x36] = 1;
+    func_001B6F00(1);
+}
+#else
 void func_005544F0(void) {
     u8 *w = D_0023C050;
 
@@ -94,6 +119,33 @@ void func_005544F0(void) {
     } else {
         w[0x36] = 1;
     }
+}
+#endif
+
+void sk_disp_palette_set();
+void sk_palette_cursor_set();
+void sk_set_yn_kigou_f();
+void func_001B6F00(s32);
+/* Switches the soft keyboard to the other half/full width palette, keeping the cursor; sounds 5 if there is none. */
+void func_005542C0(void) {
+    s32 se = 5;
+    s8 pal = sk_zen_han_check(D_0023C050[0x22]);
+
+    if (pal >= 0) {
+        u8 x = D_0023C050[0x28];
+        u8 y = D_0023C050[0x29];
+
+        D_0023C050[0x22] = pal;
+        sk_disp_palette_set();
+        sk_palette_cursor_set();
+        func_005A73C0();
+        sk_set_etc_data();
+        sk_set_yn_kigou_f();
+        D_0023C050[0x28] = x;
+        D_0023C050[0x29] = y;
+        se = 1;
+    }
+    func_001B6F00(se);
 }
 
 // src: MH1 0x00262490

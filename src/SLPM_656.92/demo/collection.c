@@ -1,127 +1,15 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* DEMO.BIN, File 2 only: the Collection menu ("COLLECTION MENU", "DATA CONVERT"), its work block D_0024B074
    and the list screen's D_0024B078. */
 #include "common.h"
 #include "options.h"
+#include "collection.h"
 
-/* An entry of the collection's lists. */
-typedef struct CollectionEntry {
-    u8 unk0[4];
-    s32 n;                  /* 0x004 */
-    u8 unk8[4];
-    u8 items[0x60 - 0xC];   /* 0x00C: four bytes each */
-    char text[0x100];       /* 0x060 */
-} CollectionEntry;          /* 0x160 */
-
-/* A row of the lists at 0x2258 and 0x2260 (0x88 bytes). */
-typedef struct CollectionRow {
-    u8 unk0[8];
-    char name[0x40];        /* 0x08 */
-    char text[0x40];        /* 0x48 */
-} CollectionRow;
-
-/* A slot's picture file (0x50500 bytes). */
-typedef struct {
-    u8 unk0[0x94];
-    u16 w;                  /* 0x94 */
-    u16 h;                  /* 0x96 */
-    u8 unk98[0x100 - 0x98];
-    u8 data[0x50500 - 0x100];
-} CollectionPic;
-
-/* An entry of the other lists (0x98 bytes). */
-typedef struct {
-    u8 unk0[8];
-    char name[0x98 - 8];    /* 0x08 */
-} CollectionFile;
-
-typedef struct {
-    s32 mode;               /* 0x0000 */
-    u8 unk4[4];
-    u8 unk8;                /* 0x0008: the step */
-    u8 unk9[3];
-    s32 sel;                /* 0x000C */
-    s32 unk10;              /* 0x0010 */
-    u8 unk14[0x34 - 0x14];
-    u16 pressed;            /* 0x0034: pad buttons */
-    u8 unk36[4];
-    u16 stick;              /* 0x003A: the left stick as d-pad bits */
-    u8 unk3C;               /* 0x003C */
-    u8 unk3D;               /* 0x003D */
-    u8 unk3E;               /* 0x003E: entries in unkAC... */
-    u8 unk3F;               /* 0x003F */
-    void *unk40;            /* 0x0040: its memory */
-    CollectionPic *pics;    /* 0x0044 */
-    struct CollectionEntry *entries;    /* 0x0048: the list shown */
-    s32 unk4C;              /* 0x004C */
-    s32 unk50;              /* 0x0050 */
-    s32 unk54;              /* 0x0054 */
-    s32 unk58;              /* 0x0058 */
-    s32 unk5C;              /* 0x005C */
-    u8 unk60[8];
-    u16 w[8];               /* 0x0068: per slot, its picture's size */
-    u16 h[8];               /* 0x0078 */
-    f32 x;                  /* 0x0088: the picture's place */
-    f32 y;                  /* 0x008C */
-    f32 zoom;               /* 0x0090: the zoom asked for */
-    f32 shown;              /* 0x0094: the zoom it is shown at */
-    f32 unk98;              /* 0x0098 */
-    s32 unk9C;              /* 0x009C */
-    s32 unkA0;              /* 0x00A0 */
-    u8 unkA4[4];
-    u8 unkA8;               /* 0x00A8 */
-    u8 unkA9[3];
-    u8 unkAC[8];            /* 0x00AC: the entry's four bytes per item */
-    u8 unkB4[8];
-    u8 unkBC[8];
-    u8 unkC4[8];
-    u8 unkCC[0xE0 - 0xCC];
-    s16 unkE0;              /* 0x00E0 */
-    u8 unkE2[0x20F0 - 0xE2];
-    s32 unk20F0;            /* 0x20F0: a request is queued */
-    s32 unk20F4;            /* 0x20F4 */
-    s32 unk20F8;            /* 0x20F8 */
-    s32 unk20FC;            /* 0x20FC: its slot */
-    u8 unk2100[8];          /* 0x2100: per slot: 1 asked, 2 done */
-    void *adxf;             /* 0x2108 */
-    s32 sectors;            /* 0x210C */
-    u8 *unk2110;            /* 0x2110: where it goes */
-    u8 *unk2114;            /* 0x2114: the read buffer */
-    char name[0x100];       /* 0x2118: the file asked for */
-    s32 unk2218;            /* 0x2218: GS memory (a handle) */
-    s32 unk221C;            /* 0x221C */
-    s32 unk2220;            /* 0x2220 */
-    u8 *pixels;             /* 0x2224 */
-    u8 *clut;               /* 0x2228 */
-    u32 queue[2];           /* 0x222C */
-    u32 *unk2234[2];        /* 0x2234: where each packet's drawing part starts */
-    s32 queueSide;          /* 0x223C */
-    s32 unk2240;            /* 0x2240 */
-    u8 unk2244[4];
-    struct CollectionEntry *unk2248;    /* 0x2248 */
-    u32 unk224C;            /* 0x224C */
-    CollectionEntry *unk2250;   /* 0x2250 */
-    s32 unk2254;            /* 0x2254 */
-    struct CollectionRow *unk2258;  /* 0x2258 */
-    u32 unk225C;            /* 0x225C */
-    struct CollectionRow *unk2260;  /* 0x2260 */
-    u32 unk2264;            /* 0x2264 */
-    u8 unk2268[0x22B0 - 0x2268];
-    void *unk22B0;          /* 0x22B0 */
-    u8 unk22B4[0x22C0 - 0x22B4];
-    u8 unk22C0[0x20];       /* 0x22C0: a notice (0x8 its frames left, 0x10) */
-    s32 unk22E0;            /* 0x22E0: frames */
-} CollectionWork;
-
-typedef struct {
-    u8 unk0[0x18];
-    s32 sel;                /* 0x18 */
-    u8 unk1C[0x24 - 0x1C];
-    s32 unk24;              /* 0x24 */
-    s32 top;                /* 0x28: sel's page of 16 */
-} CollectionList;
-
-extern CollectionWork *D_0024B074;
-extern CollectionList *D_0024B078;
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+extern ShopWork *D_0024B078;
+extern char D_0056C030[];       /* a path format */
+extern char D_0056C040[];
+extern u16 D_003137BA[];
 extern s32 D_003137FC[];        /* File 2's D_00306590 (Options) at 0x5C; include/options.h lacks File 2's layout */
 extern s32 D_00311D34[];
 extern volatile s16 D_003064FC[];   /* the left stick (File 1's D_003064FC) */
@@ -181,28 +69,65 @@ typedef struct {
 } UnlockItem;
 extern UnlockItem D_00565450[];
 
-/* The list screen's own fields. */
-typedef struct {
-    u8 unk0[0x18];
-    s32 sel;                /* 0x18 */
-    u8 unk1C[0x60 - 0x1C];
-    s32 first;              /* 0x60: where the picked one is listed */
-    s32 top;                /* 0x64 */
-    s32 n;                  /* 0x68 */
-    u8 unk6C[0xAD8 - 0x6C];
-    struct {
-        s16 id;
-        s16 unk2;
-    } shown[0xE];           /* 0xAD8 */
-} UnlockList;
 
 /* A packed table being appended to (0x18-byte records, their offsets relative to its base). */
 typedef struct {
     s32 base;               /* 0x00 */
     s32 n;                  /* 0x04 */
-    u8 unk8[8];
+    s32 unk8;
+    s32 unkC;
     u8 *rec;                /* 0x10 */
 } PackTable;
+/* A movie's subtitle record (0x18 bytes). */
+typedef struct {
+    u16 unk0;
+    u16 time;               /* 0x2: the frame it shows on (0xFFFF ends) */
+    u16 unk4;
+    s16 line;               /* 0x6: its entry of the text file */
+    s32 frames;             /* 0x8: how long */
+    u8 unkC[0xC];
+} SubtitleRec;
+
+/* The subtitle files added to others (D_00568950). */
+typedef struct {
+    s32 b;
+    s32 c;
+    s32 d;                  /* -1: the movie's own */
+} SubtitleAdd;
+
+typedef struct {
+    s16 x, y, w, h;
+    u32 color;
+    s16 u0, v0, u1, v1;
+} SpriteBox;
+
+typedef struct {
+    u8 unk0[0xC];
+    u8 unkC;
+} CardMsgWork;
+
+extern SubtitleAdd D_00568950[];
+extern SpriteBox D_00568AE0[];  /* the message box's 15 pieces */
+extern char D_0056C050[];       /* the subtitle file's path format */
+extern u8 D_003137AC[];         /* 1: 30 frames a second */
+extern s32 *D_002496A0[2];
+s32 func_0054EE50(u8 *file, PackTable *t);
+s32 func_0054ED50(PackTable *src, PackTable *dst);
+void func_001C28B0(s32 a);
+void func_001C2920(void);
+void func_001C2930(void);
+void func_001B2D00(void);
+void func_001B3920(void);
+void func_001B3960(void);
+void func_001B3400(void);
+void func_001B3720(s32 a, s32 b, u8 *c, s32 d, s32 e, u8 *f);
+void *memset(void *p, s32 c, u32 n);
+void func_0054E9F0(s32 *out);
+void func_0054EA60(s32 a, s32 b, s32 c, s32 d);
+s32 rescache_lookup_current(s32 id);
+void func_001AAB10(SpriteBox *s);
+char **func_001C1D40(void);
+
 /* match: func_005446C0 passes its screen to these, as the original does, so they have no prototypes here. */
 void func_00546170();
 void func_00546190();
@@ -213,7 +138,7 @@ int sprintf(char *s, const char *fmt, ...);
 extern char D_0056BC80[];       /* a text file's name from an entry's */
 u32 *func_001B56E0(u32 *p, u8 *src, s32 dbp, s32 dbw, s32 psm, s32 x, s32 y, s32 w, s32 h);
 void func_00546870(u32 *p, void *arg);
-void func_0054A190(CollectionList *l);
+void func_0054A190(ShopWork *l);
 void func_001AE290(void);
 void func_001AE430(s32 a, s32 b);
 void flSetRenderState(s32 cmd, u32 arg);
@@ -290,7 +215,7 @@ void func_00544C40(void) {
     D_0024B074->unk2218 = (u16)Vram_AllocBlock(0x82000);
     D_0024B074->unk221C = D_0024B074->unk2218;
     D_0024B074->unk2220 = D_0024B074->unk221C + 0x800;
-    D_0024B074->entries = D_0024B074->unk2250;
+    D_0024B074->entries = (CollectionEntry *)D_0024B074->unk2250;
     D_0024B074->unk4C = D_0024B074->unk2254;
     D_0024B074->unk9C = 1;
     D_0024B074->unkA0 = 0;
@@ -643,7 +568,7 @@ s32 func_005463F0(void) {
 }
 
 void func_00546420(void) {
-    D_00311D34[0] = D_0024B078->unk24;
+    D_00311D34[0] = D_0024B078->points;
     func_005485F0(0);
     func_001D0300(0x2600, 0x10);
     if (D_0024B074->unk40 != NULL) {
@@ -803,32 +728,128 @@ void func_0054DC70(u8 *w, u32 i) {
 #endif
 
 /* Lists the unlocked items of D_00565450 (row 3 of D_0031313C), keeping the picked one in view. */
-void func_0054E2C0(UnlockList *l) {
+void func_0054E2C0(ShopWork *l) {
     u16 i;
     u16 n;
     UnlockItem *it;
 
-    l->first = 0;
+    l->pick = 0;
     for (n = 0, i = 0; i < 0xE; i++) {
         it = &D_00565450[i];
         if (func_00549A20(3, it->n) != 0) {
             l->shown[n].id = it->id;
             l->shown[n].unk2 = 0;
             if (i == l->sel) {
-                l->first = n;
+                l->pick = n;
             }
             n++;
         }
     }
-    l->n = n;
+    l->nShown = n;
     if (n < 4) {
-        l->top = 0;
-    } else if (n - l->first >= 4) {
-        l->top = l->first;
+        l->pickTop = 0;
+    } else if (n - l->pick >= 4) {
+        l->pickTop = l->pick;
     } else {
-        l->top = n - 4;
+        l->pickTop = n - 4;
     }
 }
+
+/* Loads the picture file D_0056C030 names with D_003137BA (D_0056C040) to *out, 0 when it fails. */
+void func_0054E9F0(s32 *out) {
+    char path[0x100];
+
+    sprintf(path, D_0056C030, D_0056C040, D_003137BA[0]);
+    if (gfx_decode_image_dispatch(path, out, 0x10001, 0) <= 0) {
+        *out = 0;
+    }
+}
+
+/* Starts movie a (b, c, d its variant): its subtitles from D_0056C050's files, and (a not 1) the
+   text file for them. */
+#ifdef NON_MATCHING   /* the order of the added files' loads in the loop */
+#pragma push
+#pragma optimization_level 4
+void func_0054EA60(s32 a, s32 b, s32 c, s32 d) {
+    char path[0x100];
+    PackTable t;
+    PackTable pack;
+    u8 *file;
+    u8 *copy;
+    s32 n;
+    s32 i;
+    char *p;
+
+    if (a == 1) {
+        if (b == 1) {
+            return;
+        }
+        func_001C28B0(d);
+        D_0024B074->unk22D4 = 1;
+    } else {
+        D_0024B074->unk22D4 = 0;
+        pack.base = 0;
+        pack.n = 0;
+        pack.unk8 = 0;
+        pack.unkC = 0;
+        pack.rec = (u8 *)D_003137FC[0];
+        memset(pack.rec, 0, 0x3000);
+        D_003137BA[0] = a;
+        n = 0;
+        if (a == 6) {
+            if (b == 1) {
+                if (c == 0) {
+                    D_0024B074->unk22E0 = 0x28;
+                }
+            }
+            if ((b == 9 && c == 2) || (b == 10 && c == 1)) {
+                n = 1;
+            }
+        }
+        if (a == 2) {
+            if (b == 0) {
+                D_003137BA[0] = 0x28;
+            }
+            if (b == 1) {
+                b = 1;
+                D_003137BA[0] = 6;
+                c = 3;
+                d = 0;
+            }
+        }
+        file = (u8 *)(D_003137FC[0] + 0x10000);
+        sprintf(path, D_0056C050, b, c, d + 0x61);
+        p = path;
+        if (gfx_decode_image_dispatch(p, file, 0x10001, 0) == 0) {
+            return;
+        }
+        if (func_0054EE50(file, &t) == 0) {
+            func_0054ED50(&t, &pack);
+        }
+        for (i = 0; i < n; i++) {
+            file = (u8 *)(D_003137FC[0] + 0x10000);
+            sprintf(path, D_0056C050, D_00568950[i].b, D_00568950[i].c,
+                    (D_00568950[i].d == -1 ? d : D_00568950[i].d) + 0x61);
+            if (gfx_decode_image_dispatch(p, file, 0x10001, 0) == 0) {
+                return;
+            }
+            if (func_0054EE50(file, &t) == 0) {
+                func_0054ED50(&t, &pack);
+            }
+        }
+        copy = D_0024B074->unk22D8;
+        memset(copy, 0, 0x8000);
+        memcpy(copy, pack.rec, pack.n * 0x18);
+        if (pack.n != 0) {
+            D_0024B074->unk22D4 = (s32)copy;
+            func_0054E9F0(D_0024B074->unk22DC);
+        }
+    }
+    func_001B39B0(6);
+    func_001B3920();
+}
+#pragma pop
+#endif
 
 /* Appends src's records to dst, moving their offsets (0xFFFF: none) to dst's base; an empty last record of
    dst's is dropped first. */
@@ -879,6 +900,76 @@ s32 func_0054EE50(u8 *file, PackTable *t) {
 }
 #endif
 
+/* Once a frame while a movie plays: shows the next subtitle on its frame and ends the box. */
+void func_0054EED0(void) {
+    SubtitleRec *r = (SubtitleRec *)D_0024B074->unk22D4;
+    u16 time;
+    u16 now;
+    s32 count;
+    s32 i;
+    s32 *tab;
+    u8 *file;
+    s32 **entry;
+
+    if ((s32)r == 1) {
+        func_001C2920();
+        D_0024B074->unk22D4 = 2;
+        return;
+    }
+    if ((s32)r == 2) {
+        func_001B2D00();
+        func_001C2930();
+        return;
+    }
+    if (r != NULL) {
+        now = D_0024B074->unk22E0;
+        time = r->time;
+        if (D_003137AC[0] != 0) {
+            time >>= 1;
+            now >>= 1;
+        }
+        if (time == now) {
+            file = (u8 *)D_0024B074->unk22DC;
+            tab = (s32 *)(file + 4);
+            memset(D_0024B074->unk22C0, 0, 0x14);
+            if (*tab != 0) {
+                if (D_003137AC[0] != 0) {
+                    D_0024B074->unk22C8 = r->frames / 2;
+                } else {
+                    D_0024B074->unk22C8 = r->frames;
+                }
+                D_0024B074->unk22C4 = r->line;
+                D_0024B074->unk22D0 = (s32)(file + tab[D_0024B074->unk22C4 * 2]);
+                count = tab[D_0024B074->unk22C4 * 2 + 1];
+                entry = &D_002496A0[count] - 1;
+                for (i = 0; i < count; i++) {
+                    func_001B3720(0, 0, (u8 *)*entry + i * 0x16, D_0024B074->unk22C8, 0x18,
+                                  file + ((s32 *)D_0024B074->unk22D0)[i]);
+                }
+            }
+            r++;
+            if (r->time == 0xFFFF) {
+                if (D_0024B074->unk22C8 != 0) {
+                    D_0024B074->unk22C8 *= 2;
+                }
+                r = NULL;
+            }
+        }
+        D_0024B074->unk22D4 = (s32)r;
+    }
+    if (r == NULL) {
+        if (D_0024B074->unk22C8 != 0) {
+            D_0024B074->unk22C8--;
+        }
+        if (D_0024B074->unk22C8 == 0) {
+            func_001B3960();
+            func_001AECB0(func_001B3400);
+        }
+    } else {
+        func_001B2D00();
+    }
+}
+
 /* Once a frame: counts frames (two at 30 fps) and runs the notice's timer. */
 void func_0054F130(void) {
     u8 *note;
@@ -895,5 +986,49 @@ void func_0054F130(void) {
             *(s16 *)(note + 8) = 0;
             *(s32 *)(note + 0x10) = 0;
         }
+    }
+}
+
+/* The message box (D_00568AE0's pieces, u1 and v1 given as sizes) and its three lines (unkC: the
+   second three). */
+void func_0054F480(CardMsgWork *w) {
+    s32 tex;
+    SpriteBox s;
+    char **msg;
+    s32 i;
+    SpriteBox *p;
+
+    tex = rescache_lookup_current(0xC);
+    if (tex != 0) {
+        func_001AE290();
+        flSetRenderState(0xD, 0);
+        flSetRenderState(0x5F, 5);
+        flSetRenderState(0x60, 0);
+        flSetRenderState(0x63, 0);
+        flSetRenderState(0x6C, 0);
+        func_0019CD60(1, &tex);
+        flSetRenderState(4, tex);
+        func_001AE430(4, 5);
+        for (p = D_00568AE0, i = 0; i < 15; i++) {
+            s = *p;
+            p++;
+            s.u1 += s.u0;
+            s.v1 += s.v0;
+            func_001AAB10(&s);
+        }
+    }
+    func_001B4300(0x14);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    func_001B4320(0x64, 0x14A);
+    msg = func_001C1D40();
+    if (w->unkC == 0) {
+        func_001B43C0(msg[7]);
+        func_001B43C0(msg[8]);
+        func_001B43C0(msg[9]);
+    } else {
+        func_001B43C0(msg[10]);
+        func_001B43C0(msg[11]);
+        func_001B43C0(msg[12]);
     }
 }

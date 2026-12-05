@@ -78,6 +78,18 @@ s32 Font_SjisToJis(u32 sjis);
 s32 func_001B6980(s32 id);
 s32 vsprintf(char *buf, const char *fmt, va_list ap);
 void func_001B5FB0(char *s);
+s32 func_001B4030(s32 a, s32 b, s32 c, s32 d);
+extern u16 D_003065E4[];
+extern u8 D_003065BA[];
+
+/* Sets the font up over the VRAM block D_003065E4 holds, 0 when there is none. */
+s32 func_001B4290(s32 a, s32 b) {
+    if (D_003065E4[0] == 0) {
+        D_003065BA[0] = 0;
+        return 0;
+    }
+    return func_001B4030(a, b, 0x80, D_003065E4[0]);
+}
 
 /* Text attributes of the list text currently goes to */
 void func_001B4300(s32 size) {
@@ -92,6 +104,10 @@ void func_001B4320(s32 x, s32 y) {
 
 void func_001B4340(s32 z) {
     D_00239F80->z = z;
+}
+
+void func_001B4360(s32 v) {
+    D_00239F80->unkA4 = v;
 }
 
 void func_001B4350(s32 v) {

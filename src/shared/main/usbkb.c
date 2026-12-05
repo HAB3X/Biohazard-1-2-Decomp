@@ -27,7 +27,24 @@ extern s32 D_0023BCA4;
 extern UsbKbInfo gUsbKbInfo;
 
 typedef s32 (*KbStep)(s8 *step);
-extern KbStep jtbl_00219060[];     /* func_001D7E00, usbkbdm_Init, ... */
+extern KbStep jtbl_00219060[];
+extern KbStep D_00219080[];     /* the read steps */
+
+/* sceUsbKbRead's data */
+typedef struct {
+    u32 led;
+    u32 mkey;
+    u32 len;            /* 0x8: key codes read */
+    u16 keycode[0x3E];  /* 0xC */
+} UsbKbData;            /* 0x88 */
+
+extern UsbKbData D_003225A0;
+extern u8 D_003226C0[];
+extern u8 D_00322590[];
+extern void *D_00322598[];
+extern s32 D_0023BC98;
+s32 usbKbConnectChk();
+s32 sceUsbKbRead(s32 no, void *data);     /* func_001D7E00, usbkbdm_Init, ... */
 
 /* Start the library: done (0) if it can't or no keyboard can connect. */
 // src: MH1 0x0023D3C0
@@ -117,6 +134,38 @@ s32 func_001D8080(s8 *step) {
     gUsbKbReady = 1;
     D_0023BC94 = 1;
     return 0;
+}
+
+/* Reads the keyboard once it's set up (running the set-up step until then): returns its keys as
+   {modifiers, LEDs, 7 key codes}, or 0.
+   @bug: the seventh key code lands on the low byte of the pointer D_00322598. */
+u8 *func_001D80A0(void) {
+    s32 result;
+    s32 i;
+
+    if (D_0023BC90 == 0) {
+        return NULL;
+    }
+    if (gUsbKbReady == 0) {
+        D_00219080[localTaskNum](&localTaskNum);
+        return NULL;
+    }
+    if (usbKbConnectChk(0) == -1) {
+        return NULL;
+    }
+    sceUsbKbRead(0, &D_003225A0);
+    memcpy(D_003226C0, &D_003225A0, sizeof(UsbKbData));
+    sceUsbKbSync(0, &result);
+    if (D_003225A0.len == 0) {
+        return NULL;
+    }
+    D_00322598[0] = &D_0023BC98;
+    D_00322590[0] = D_003225A0.mkey;
+    D_00322590[1] = D_003225A0.led;
+    for (i = 6; i >= 0; i--) {
+        D_00322590[2 + i] = D_003225A0.keycode[i];
+    }
+    return D_00322590;
 }
 
 // src: MH1 0x0023D370

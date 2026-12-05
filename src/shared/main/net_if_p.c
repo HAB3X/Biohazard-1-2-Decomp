@@ -499,3 +499,11 @@ void NetSock_Lock(void) {
 void NetSock_Unlock(void) {
     SignalSema(gNetSockSema);
 }
+
+s32 CpInetInterfaceGetStatus(void) {
+    return Inet_interface_status;
+}
+
+s32 CpInetGetStatus(void) {
+    return Inet_interface_problem_status;
+}

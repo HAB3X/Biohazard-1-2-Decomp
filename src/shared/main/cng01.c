@@ -6,6 +6,7 @@
 #define ave_env D_0031E7E0
 
 #include "mh1/types.h"
+int DeviceModuleInitialize_blocking(void);
 
 extern s32 _local_ip_address;
 
@@ -19,4 +20,8 @@ void CpInetSetLocalIpAddr(int a) {
 // src: MH1 0x0022E010
 void CnInetNetworkAveTcpEnvSet(s8 v) {
     ave_env[0] = v;
+}
+
+void func_001CCB50(void) {
+    DeviceModuleInitialize_blocking();
 }

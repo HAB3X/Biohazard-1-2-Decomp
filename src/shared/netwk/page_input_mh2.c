@@ -109,6 +109,9 @@ s32 strcmp(const char *, const char *);
 s32 func_0056E070(char *, char *);
 void func_0056DFE0(void *);
 
+#ifdef VERSION_F2
+extern u8 f2_D_0024B328;      /* File 2 only: cleared when a browser request answers, set while idle */
+#endif
 s32 func_0056C6C0(void) {
     s32 r;
     char *id = (char *)D_0023C090 + 0x55D;
@@ -125,6 +128,10 @@ s32 func_0056C6C0(void) {
         return -1;
     }
     func_0056DFE0(D_0023C08C->unk4F97C);
+#ifdef VERSION_F2
+    ((u8 *)D_0023C090)[0x34] = f2_D_0024B328 = 1;
+#else
     ((u8 *)D_0023C090)[0x34] = 1;
+#endif
     return 1;
 }

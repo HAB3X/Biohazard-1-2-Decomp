@@ -117,6 +117,19 @@ void func_005BF7B0(u8 *w) {
     }
 }
 
+#ifdef VERSION_F2
+s32 func_005BF800(u8 *w) {
+    s8 *step = (s8 *)(w + 0x8F8);
+
+    switch (*step) {
+    case 0:
+        return func_005BF880(w, step);
+    case 1:
+        return func_005BF8E0(w, step);
+    }
+    return -1;
+}
+#else
 s32 func_005BF800(u8 *w) {
     s8 *step = (s8 *)(w + 0x8D0);
 
@@ -132,6 +145,7 @@ s32 func_005BF800(u8 *w) {
     }
     return -1;
 }
+#endif
 
 s32 func_005BF880(void *a, s8 *p) {
     p[0]++;

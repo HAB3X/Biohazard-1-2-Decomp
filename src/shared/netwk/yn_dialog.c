@@ -70,6 +70,9 @@ extern s8 D_005EC830[];     /* how many lines each dialog has, counting its thre
 
 s16 yn_center_x(char *str, s32 w);
 void yn_printf(s16 x, s16 y, char *text);
+#ifdef VERSION_F2
+void func_005C42D0(s16 x, s16 y, char *text);
+#endif
 void yn_set_z();
 void yn_sprite_draw_sub(s32 part, s32 x, s32 y);
 void yn_dialog_font_without_yesno(void);
@@ -196,6 +199,10 @@ void yn_dialog_font_sub(void) {
     yn_set_z(-0x20);
 }
 
+#ifdef VERSION_F2   /* File 2 prints this with func_005C42D0 */
+#undef yn_printf
+#define yn_printf func_005C42D0
+#endif
 // src: MH1 yn_dialog_font_without_yesno
 void yn_dialog_font_without_yesno(void) {
     YnLine *l = D_005EC740[(u8)D_0023C224->unk4E];
@@ -211,7 +218,15 @@ void yn_dialog_font_without_yesno(void) {
         yn_printf(x, l->y, l->text);
     }
 }
+#ifdef VERSION_F2
+#undef yn_printf
+#define yn_printf Yn_Print
+#endif
 
+#ifdef VERSION_F2   /* File 2 prints this with func_005C42D0 */
+#undef yn_printf
+#define yn_printf func_005C42D0
+#endif
 // src: MH1 yn_dialog_font_once
 void yn_dialog_font_once(s32 line) {
     YnLine *l = D_005EC740[(u8)D_0023C224->unk4E];
@@ -224,6 +239,10 @@ void yn_dialog_font_once(s32 line) {
     }
     yn_printf(x, l->y, l->text);
 }
+#ifdef VERSION_F2
+#undef yn_printf
+#define yn_printf Yn_Print
+#endif
 
 // src: MH1 yn_hard_font_sub
 void yn_hard_font_sub(void) {

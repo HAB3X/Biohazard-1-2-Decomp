@@ -345,6 +345,22 @@ void func_001B9240(void) {
     func_001B6E30(D_00306590.bgmVol);
 }
 
+/* Takes the saved options into the running ones and applies the screen position and volumes. */
+void func_001B9410(void) {
+    D_00306590.sound = D_00306390[0];
+    D_00306590.bgmVol = D_00306390[1];
+    D_00306590.seVol = D_00306390[2];
+    D_00306590.unk2C = D_00306390[3];
+    D_00306590.vibration = D_00306390[4];
+    D_00306590.adjustX = D_00306390[6];
+    D_00306590.adjustY = D_00306390[7];
+    D_00306590.brightness = D_00306390[5];
+    func_001AE9D0(D_00306590.adjustX, D_00306590.adjustY);
+    func_001B6D70(D_00306590.sound);
+    func_001B6DA0(D_00306590.seVol);
+    func_001B6E30(D_00306590.bgmVol);
+}
+
 /* Stop streams that are playing */
 /* likely: audioCleanupAllChannels (low; reof2 describes it so: stops the three streams) */
 void func_001AD470(void) {

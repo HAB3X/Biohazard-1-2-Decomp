@@ -275,6 +275,40 @@ extern NetSlotPos D_005ED2C0[];
 /* The eight room slots: which one is first and their drawing order. */
 typedef struct { u8 unk0[4]; s32 first; u8 unk8[0x22A4 - 8]; s32 order[8]; } NetSlotWork;
 
+extern s16 D_005ED2C2[], D_005ED2C8[], D_005ED2CA[];
+/* Sets the mark's shown flag (w + 2) and place (w + 0x3C) for row n; rows 23 and 24 only set its size. */
+void func_005D3880(u8 *w, s32 n) {
+    switch (n) {
+    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        *(s16 *)(w + 2) = 0;
+        *(s16 *)(w + 0x3C) = D_005ED2C8[0];
+        *(s16 *)(w + 0x3E) = D_005ED2CA[0];
+        break;
+    case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16:
+        n -= 9;
+        *(s16 *)(w + 2) = 1;
+        *(s16 *)(w + 0x3C) = ((s16 *)D_005ED2C0)[n * 2];
+        *(s16 *)(w + 0x3E) = D_005ED2C2[n * 2];
+        break;
+    case 18:
+        *(s16 *)(w + 2) = 1;
+        break;
+    case 23: case 24:
+        *(s16 *)(w + 0x40) = 0x1E;
+        *(s16 *)(w + 0x42) = 0x1E;
+        break;
+    case 19: case 20: case 21: case 22:
+    case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33: case 34: case 35: case 36:
+    case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 44: case 45: case 46: case 47: case 48:
+    case 49: case 50: case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59:
+        *(s16 *)(w + 2) = 1;
+        break;
+    default:
+        *(s16 *)(w + 2) = 0;
+        break;
+    }
+}
+
 void func_005D3DA0(NetSlotWork *w) {
     s32 i;
     s32 k;
@@ -344,6 +378,29 @@ extern u8 tmp_friend_data[];
 s32 func_005AB210(u8 *, u8 *, u8 *);
 void func_005AB2F0(u8 *, u8 *);
 
+#ifdef VERSION_F2
+void func_005CB8F0(void);
+s32 func_005D5DF0(u8 *w, s8 *s) {
+    s32 i;
+    s32 found = 0;
+
+    for (i = 0; i < s[5]; i++) {
+        u8 *e = &D_006BF0E0[i * 0x30];
+
+        if (func_005AB210(tmp_friend_data, e, e + 8) != -1) {
+            found = 1;
+            func_005AB2F0(tmp_friend_data, e);
+        }
+    }
+    if (found == 0) {
+        s[0]++;
+    } else {
+        s[0]++;
+        func_005CB8F0();
+    }
+    return 0;
+}
+#else
 s32 func_005D5DF0(u8 *w, s8 *s) {
     s32 i;
 
@@ -357,6 +414,7 @@ s32 func_005D5DF0(u8 *w, s8 *s) {
     s[0]++;
     return 0;
 }
+#endif
 
 void func_00542E30(void);
 void func_00542E50(void);

@@ -114,3 +114,12 @@ int mcsls_app_pull(s32 *data, s32 *tag) {
 void mcsls_app_purge(void) {
     CCnNetMsg_CnPurgeData(&app_recv_que, -1);
 }
+
+void mcsls_r0_user_drop(void) {
+}
+
+void mcsls_r0_error(void) {
+}
+
+void mcsls_r0_close(void) {
+}

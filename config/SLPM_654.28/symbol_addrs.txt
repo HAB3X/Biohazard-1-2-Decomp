@@ -10689,3 +10689,5 @@ mc_act_save0 = 0x001BEB00; // type:func
 flSndControll = 0x001AB9C0; // type:func
 // src: MH1 only calls SdrAllStop, as mh1-xbox flsnd00.c flSndAllStop
 flSndAllStop = 0x001AC210; // type:func
+// the power-off callback, inside the thread's code before splat split it
+func_001BB6E0 = 0x001BB6E0; // type:func

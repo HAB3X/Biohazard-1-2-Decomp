@@ -6,6 +6,54 @@
 
 extern DrawObjFull D_00476DD0[];
 extern u8 D_48BF7D[];
+#ifdef VERSION_F2
+#define PLAYER_SIZE 0x1100
+#else
+#define PLAYER_SIZE 0x10E0
+#endif
+typedef struct {
+    u8 unk0[0x1E2];
+    u16 id;
+    u8 unk1E4[PLAYER_SIZE - 0x1E4];
+} PlayerView;
+extern PlayerView D_476DD0[];
+typedef struct {
+    f32 x, y, z;
+} Pos3;
+typedef struct {
+    s8 used;
+    s8 unk1;
+    s8 sound;
+    u8 unk3;
+    s8 state;
+    u8 unk5[3];
+    s16 timer;
+    u8 unkA[0x24 - 0xA];
+    s32 unk24;
+    void (*fn)();
+    Pos3 pos;
+    s16 unk38;
+    u8 unk3A[2];
+} SeSlot;
+extern SeSlot D_3938F0[];
+void func_001B8230();
+extern s8 D_00239F91;
+s32 func_001B8000(s32 id, f32 *pos);
+extern u8 D_002170A0[];
+typedef struct {
+    s16 kind;
+    s16 arg;
+} RoomSound;
+extern RoomSound D_557C00[];
+extern u8 D_48C001[];
+void flSndAllStop(void);
+void func_001AD470(void);
+void func_001B6EF0(s32 id);
+void func_001ACCC0(s32 a, s32 b, s32 c);
+void func_001B8AC0(s32 a, s32 b);
+
+s8 func_584790(s32 item);
+f32 func_634380(PlayerView *p, f32 *pos);
 void func_001B70B0(f32 *pos, s32 id);
 
 s32 printf(const char *fmt, ...);
@@ -702,6 +750,121 @@ void func_001B7640(DrawObjFull *o, s32 id) {
     func_001B7A70(12, id, o->kind, o->unk38, 1, 0, 0);
 }
 
+/* Plays at o one of two sounds of bank 12, picked at random from the pair of o's character (unkB98). */
+void func_001B7660(DrawObjFull *o) {
+    Pos3 pos;
+    u16 r = func_001ADEF0(1) & 1;
+    u16 id;
+
+    switch (o->unkB98) {
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+        id = r + 10;
+        break;
+    case 2:
+    case 6:
+        id = r + 12;
+        break;
+    case 5:
+    case 7:
+        id = r + 14;
+        break;
+    }
+    pos = *(Pos3 *)o->unk38;
+    func_001B7A70(12, id, o->kind, &pos.x, 1, 0, 0);
+}
+
+/* Plays a nearby player's sound se (0: the one their held item asks for) when it isn't ours and is within
+   2000 of us. */
+void func_001B7760(DrawObjFull *o, s32 se) {
+    s32 pan;
+    s32 vol;
+    s32 i;
+    s8 k;
+
+    if (se != 0) {
+        if (o->unkC7C == 0xFF) {
+            return;
+        }
+        k = func_584790((u8)(s32)o->unkC7C);
+        if (k == -1) {
+            return;
+        }
+        se = D_002170A0[k];
+        if (se >= 4) {
+            return;
+        }
+    }
+    i = D_48BF7D[0];
+    if (o->unk1E2 != D_476DD0[i].id) {
+        if (!(2000.0f < func_634380(&D_476DD0[i], o->unk38))) {
+            if (func_001B7B50(o->unk38, D_00217080[6], &vol, &pan)) {
+                func_001ABAA0(1, se + 4, 0, vol, pan, -1, 0);
+            }
+        }
+    }
+}
+
+/* Takes a free one of the four sound slots for bank 2's sound id at pos; a non-zero low byte of a sets unk3
+   to 3. */
+void func_001B7EA0(s32 id, s32 a, s16 b, f32 *pos) {
+    SeSlot *s;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        s = &D_3938F0[i];
+        if (s->used == 0) {
+            s->used = 1;
+            s->unk1 = a;
+            if ((s8)a) {
+                s->unk3 = 3;
+            } else {
+                s->unk3 = 0;
+            }
+            s->sound = func_001B6F10(id);
+            s->fn = func_001B8230;
+            s->pos = *(Pos3 *)pos;
+            s->unk38 = b;
+            s->unk24 = 0;
+            break;
+        }
+    }
+}
+
+/* A slot's bank 2 sound: starts it at the position func_001B8000 gives for unk24, then keeps its volume and pan
+   up to date every fifth frame. */
+void func_001B86D0(SeSlot *s) {
+    s32 vol;
+    s32 pan;
+    f32 pos[3];
+    s32 k = D_00239F91;
+    s32 found = func_001B8000(s->unk24, pos);
+
+    switch (s->state) {
+    case 0:
+        s->state++;
+        if (found) {
+            func_001B7A70(2, s->sound, 0, pos, 1, 0, 0);
+        } else {
+            func_001B7A70(2, s->sound, 0, NULL, 1, 0, 0);
+            s->state = 2;
+        }
+        s->timer = 4;
+    case 1:
+        if (--s->timer < 0) {
+            s->timer = 4;
+            if (func_001B7B50(pos, D_00217080[k], &vol, &pan)) {
+                func_001ABE10(2, s->sound, 0, vol, pan, 0x2000);
+            }
+        }
+        break;
+    case 2:
+        break;
+    }
+}
+
 void func_001B73E0(s32 bank, f32 *pos, s32 id) {
     func_001B7A70(bank + 8, id, bank, pos, 1, 0, 0);
 }
@@ -1334,6 +1497,65 @@ void func_001B8B40(DrawObjFull *o, u8 ev) {
     }
 }
 
+/* Room sound entry i of D_557C00: stops everything, then starts what the entry's kind asks for. */
+s32 func_001B89E0(s32 i) {
+    RoomSound *s = &D_557C00[i];
+
+    flSndAllStop();
+    func_001AD470();
+    switch (s->kind) {
+    case 1:
+        func_001B6EF0(s->arg);
+        break;
+    case 3:
+        func_001ACCC0(0, s->arg, 0);
+        break;
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+        if (D_48C001[0] == 0 || D_48C001[0] != s->kind - 3) {
+            func_001B8AC0(0, s->kind - 4);
+        }
+        func_001ACCC0(2, s->arg, 5);
+        break;
+    }
+    return 0;
+}
+
+/* Motion event ev for o, or for the thing it carries when o is a kind 9. */
+void func_001B8C60(DrawObjFull *o, u8 ev) {
+    DrawObjFull *held;
+
+    if (o != NULL) {
+        switch (o->type) {
+        case 0:
+            func_001B8B40(o, ev);
+            break;
+        case 9:
+            held = *(DrawObjFull **)o->unk28;
+            if (held != NULL) {
+                switch (held->type) {
+                case 0:
+                    func_001B8B40(held, ev);
+                    break;
+                default:
+                    func_001B7880(held, ev & 0x7F, (ev & 0x80) != 0);
+                    break;
+                }
+            }
+            break;
+        default:
+            func_001B7880(o, ev & 0x7F, (ev & 0x80) != 0);
+            break;
+        }
+    }
+}
+
 /* Our player's health below 40 % of the maximum picks the second pair of sounds (3 or 4 instead of 1). */
 void func_001B7100(s32 a) {
     s32 low;
@@ -1349,4 +1571,16 @@ void func_001B7100(s32 a) {
     } else {
         func_001B70B0(NULL, low + 1);
     }
+}
+
+void func_001D6CE0(void) {
+    func_001D6D10(1);
+}
+
+void func_001D6CF0(void) {
+    func_001D6D10(2);
+}
+
+void func_001D6D00(void) {
+    func_001D6D10(3);
 }

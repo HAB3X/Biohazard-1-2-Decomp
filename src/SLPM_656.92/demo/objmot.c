@@ -6,6 +6,7 @@
 #include "game.h"
 #include "model.h"
 #include "vu0.h"
+#include "collection.h"
 
 #define R(o) ((f32 *)(o)->unk4E4)
 
@@ -118,15 +119,6 @@ typedef struct {
     ObjLayer l[4];
 } ObjLayers;
 
-/* File 2's demo work block, as far as this file reads it. */
-typedef struct {
-    u8 unk0[0xD5];
-    u8 unkD5;
-    u8 unkD6[0x20BC - 0xD6];
-    u8 unk20BC;         /* the glow pass */
-} DemoWorkView;
-
-extern DemoWorkView *D_0024B074;
 void func_00192BD0(void *anim, u16 layer, f32 frame);
 void flCalcTransVelocity(f32 from, f32 to, f32 *out, AnimRoot *root);
 void func_00547860(DrawObjFull *o, u16 layer);
@@ -257,12 +249,586 @@ void func_00547B60(DrawObjFull *o, u16 layer) {
 #pragma pop
 
 extern s32 D_003137FC[];        /* File 2's D_00306590 (Options) at 0x5C; include/options.h lacks File 2's layout */
+typedef struct {
+    s16 a, b, c, d;
+} Angles4;
+
+extern u8 D_0047F4D0[][0x1468];
+extern u8 D_004912BD[];
+extern u8 D_00491359[];
+extern u8 D_004C4290[][0x4C];
+extern f32 D_00249214;
+extern f32 D_00249218;
+extern f32 D_00313548[];
+extern f32 D_00313554[];
+extern f32 D_00313590[];
+extern f32 D_00568730[][5];
+extern f32 D_005687A0[][5];
+extern f32 D_00568810[][3];
+void func_00192BE0(void *anim, f32 *out);
+void func_001924A0(void *anim);
+void flSetSkinTransMatrixList(s32 h, u32 a);
+void func_00192210(u32 a);
+void func_00192350(void *p, s32 h);
+s32 func_0018BC50(u32 n, s32 unused);
+void flSetRenderState(s32 cmd, u32 arg);
+void flmatGetTrans(f32 *out, u32 m);
+void func_001AE290(void);
+void func_00345740(void);
+void func_00548690(void);
+s32 func_001B6980(s32 flag);
+void *memset(void *p, s32 c, u32 n);
+void func_00547230(DrawObjFull *o, s32 motion, f32 start, f32 blend);
+s8 func_00547710(DrawObjFull *o, f32 speed);
+s32 func_00548FF0(u8 n);
+void func_00548BA0(DrawObjFull *o);
+void func_00548C30(DrawObjFull *o);
+void func_00548E00(DrawObjFull *o, u8 *shown, s32 a, s32 b, s32 color);
+void func_00549180(DrawObjFull *o);
+void func_00549480(void);
+void func_00549610(DrawObjFull *o);
+
+extern char D_0056BC90[];       /* the model files' path formats */
+extern char D_0056BCB0[];
+extern char D_0056BCE0[];
+extern char D_0056BD10[];
+extern char D_0056BD40[];
+extern char D_0056BD70[];
+extern char D_0056BDA0[];
+extern char D_0056BDD0[];
+extern char D_0056BE00[];
+extern u8 D_0047BD30[];         /* eight viewer characters */
+int sprintf(char *s, const char *fmt, ...);
+s32 gfx_decode_image_dispatch(char *name, void *buf, s32 flags, s32 unused);
+void func_001B0C60(void *p);
+void flCompact(void);
+void func_001D4880(void *file, void *out, void *data, s32 size, s32 base);
+void decode_roster_into_grid8(void *file, void *out, s32 size, s32 per, s32 base);
+void func_001B0090(void);
+void func_001B0160(void);
+void func_001B0230(void);
+void func_001B02B0(void);
+void func_001B11F0(void);
+void func_00548840(void);
+void func_00547E10(s32 all);
+void func_00547F40(s32 k);
+void func_005480C0(void);
+s32 func_00548210(void);
+
+/* Starts the viewer: all 1 only resets it; else its choices, models (D_0047F4D0), characters
+   (D_0047BD30) and the first file. */
+void func_00547C50(s32 all) {
+    s32 i;
+    DrawObjFull *o;
+
+    if (D_0024B074 != NULL) {
+        if (all == 1) {
+            func_001B0090();
+            func_001B0160();
+            func_001B0230();
+            func_001B02B0();
+            func_00345480();
+            func_00549650();
+            for (o = D_0024B074->objs, i = 0; i < 8; i++, o++) {
+                o->unk92 = 0;
+            }
+            func_00547E10(all);
+        } else {
+            D_0024B074->unkCC = 0;
+            D_0024B074->unkCD = 0;
+            D_0024B074->unkCE = 0;
+            D_0024B074->unkCF = 0;
+            D_0024B074->unkD0 = 0;
+            D_0024B074->unkD3 = 0;
+            D_0024B074->unkDE = 0;
+            D_0024B074->unkD1 = 0;
+            D_0024B074->unkD2 = 0;
+            D_0024B074->unkD4 = 0;
+            D_0024B074->unkD5 = 0;
+            D_0024B074->unkD6 = 0;
+            D_0024B074->unkD7 = 0;
+            D_0024B074->unkD8 = 0;
+            D_0024B074->unkD9 = 0;
+            D_0024B074->unkE2 = 1;
+            D_0024B074->unkDA = 1;
+            D_0024B074->unkE4 = 1;
+            func_00548840();
+            D_0024B074->slots = (ModelSlot *)D_0047F4D0;
+            memset(D_0024B074->slots, 0, 0xA340);
+            func_001B11F0();
+            func_001B0090();
+            func_001B0160();
+            func_001B0230();
+            func_001B02B0();
+            func_00345480();
+            func_00549650();
+            D_0024B074->objs = (DrawObjFull *)D_0047BD30;
+            memset(D_0024B074->objs, 0, 0x8800);
+            func_00547E10(all);
+            func_00548210();
+        }
+    }
+}
+
+/* Sets up the Collection viewer's characters (D_0024B074's objs): all of them, or only the first
+   (the rest hidden), standing at their places of row unk3E - 1 (D_00568730's x, D_005687A0's z). */
+void func_00547E10(s32 all) {
+    DrawObjFull *o = D_0024B074->objs;
+    s32 n = D_0024B074->unk3E;
+    f32 *x;
+    f32 *z;
+    s32 k;
+    s32 i;
+    s32 j;
+
+    k = n - 1;
+    if (k > 5) {
+        k = 4;
+    }
+    if (k < 0) {
+        k = 0;
+    }
+    x = D_00568730[k];
+    z = D_005687A0[k];
+    if (all == 0) {
+        n = 5;
+    }
+    for (i = 0; i < n; i++, o++) {
+        j = i;
+        if (i >= 5) {
+            j = 0;
+        }
+        o->active = 1;
+        if (all == 0 && i != 0) {
+            o->active = 0;
+        }
+        o->kind = i;
+        o->model = (ObjModel *)D_0047F4D0[i];
+        o->motions[0] = D_0024B074->unk16C;
+        o->unk38[0] = x[j];
+        o->unk38[1] = 0.0f;
+        o->unk38[2] = z[j];
+        o->unkF0 = 1.0f;
+        o->unkB4[0] = 1.0f;
+        o->unkB4[1] = 1.0f;
+        o->unkB4[2] = 1.0f;
+        o->unkAA8 = 0.0f;
+    }
+    for (; i < 8; i++, o++) {
+        o->active = 0;
+    }
+}
+
+/* The picked model file's name (into name) by unkDB. */
+void func_00547F40(s32 k) {
+    char *name = D_0024B074->name;
+
+    switch (k) {
+    case 0:
+    case 1:
+        sprintf(name, D_0056BC90, D_0024B074->unkDC);
+        break;
+    case 2:
+        {
+            s32 other = D_0024B074->unkD2 == 1 || D_0024B074->unkD2 == 4;
+
+            sprintf(name, D_0056BCB0, other ? (s32)D_0024B074->unkD0 : (s32)D_0024B074->unkCF, D_0024B074->unkDE);
+        }
+        break;
+    case 3:
+    case 4:
+        sprintf(name, D_0056BCE0, D_0024B074->unkDE);
+        break;
+    case 5:
+        sprintf(name, D_0056BD10, D_0024B074->unkCF, D_0024B074->unkDE);
+        break;
+    case 6:
+    case 7:
+        sprintf(name, D_0056BD40, D_0024B074->unkE4);
+        break;
+    case 8:
+        sprintf(name, D_0056BD70, D_0024B074->unkCF, D_0024B074->unkE4);
+        break;
+    case 10:
+        sprintf(name, D_0056BDA0, D_0024B074->unkE2);
+        break;
+    case 11:
+        sprintf(name, D_0056BDD0, D_0024B074->unkCF, D_0024B074->unkDC);
+        break;
+    case 12:
+        sprintf(name, D_0056BE00, D_0024B074->unkCF, D_0024B074->unkDE);
+        break;
+    }
+}
+
+/* Picks unkDB from unkD2 and unkD3 and hands it to func_00547F40. */
+void func_005480C0(void) {
+    CollectionWork *w;
+
+    D_0024B074->name[0] = 0;
+    w = D_0024B074;
+    switch (w->unkD2) {
+    case 0:
+    case 3:
+        switch (w->unkD3) {
+        case 0:
+            w->unkDB = 0;
+            break;
+        case 1:
+            w->unkDB = 1;
+            break;
+        case 2:
+            w->unkDB = 2;
+            break;
+        case 3:
+            w->unkDB = 3;
+            break;
+        case 4:
+            w->unkDB = 4;
+            break;
+        case 5:
+            w->unkDB = 5;
+            break;
+        }
+        break;
+    case 1:
+    case 4:
+        switch (w->unkD3) {
+        case 0:
+            w->unkDB = 0;
+            break;
+        case 1:
+            w->unkDB = 1;
+            break;
+        case 2:
+            w->unkDB = 2;
+            break;
+        case 3:
+            w->unkDB = 3;
+            break;
+        case 4:
+            w->unkDB = 4;
+            break;
+        case 5:
+            w->unkDB = 5;
+            break;
+        case 6:
+            w->unkDB = 10;
+            break;
+        }
+        break;
+    default:
+        return;
+    }
+    func_00547F40(D_0024B074->unkDB);
+}
+
+/* Loads the picked model file and gives the first five characters its motions and (by unkDB) its
+   roster; 1 once it is in. */
+s32 func_00548210(void) {
+    DrawObjFull *o;
+    s32 size;
+    s32 i;
+    s32 *head;
+
+    if (D_0024B074->unkE8 != 0) {
+        return 1;
+    }
+    size = 0;
+    func_005480C0();
+    if (D_0024B074->name[0] != 0) {
+        size = gfx_decode_image_dispatch(D_0024B074->name, D_0024B074->unk2270, 0x10001, 0);
+        if (size > 0) {
+            func_001B0C60(D_0024B074->unk16C);
+            flCompact();
+            for (i = 0, o = D_0024B074->objs; i < 5; i++, o++) {
+                head = (s32 *)D_0024B074->unk2270;
+                ((u8 *)o->motions[0])[0] = head[0];
+                ((u8 *)o->motions[0])[1] = head[1];
+                o->unk524 = ((u8 *)o->motions[0])[1];
+                switch (D_0024B074->unkDB) {
+                case 0:
+                case 2:
+                case 3:
+                case 5:
+                case 6:
+                case 8:
+                case 10:
+                    func_001D4880(head, o->motions[0], head + 2, size, 0);
+                    break;
+                case 1:
+                case 4:
+                case 7:
+                    func_001D4880(head, o->motions[0], head + 0x2A, size, 0);
+                    break;
+                case 11:
+                case 12:
+                    decode_roster_into_grid8(head, o->motions[0], size, 0xC8, 0);
+                    break;
+                }
+            }
+            D_0024B074->unkE8 = 1;
+        }
+    }
+    return size;
+}
+
+/* A viewer character's size (D_00567EA0 by kind, D_005674C0 by file until -1). */
+typedef struct {
+    s32 id;
+    f32 scale;
+    f32 unk8;
+} ViewSize;
+
+extern ViewSize D_00567EA0[];
+extern ViewSize D_005674C0[];
+void func_001D0440(s32 id);
+void func_001AA1F0(s32 file, DrawObjFull *o);
+void func_00549290(s32 d, DrawObjFull *o);
+
+/* Gives a viewer character the picked model (unkA9: its costume and file, 0xFF the kind's own), its
+   size, slot and render states, then its first motion; -1 for the kinds with unkD2 set. */
+s32 func_00548370(DrawObjFull *o) {
+    ViewSize *e;
+    Slot1468 *m;
+    s32 file;
+    s32 id;
+    u8 *shown;
+    s32 i;
+
+    id = (o->kind << 3) + 0x1000;
+    o->costume = D_0024B074->unkA9[0];
+    if (D_0024B074->unkA9[1] == 0xFF) {
+        o->unkBB4 = 0;
+        o->unk30 = D_0024B074->unkA8;
+        file = o->unk30;
+        D_0024B074->unkD2 = 0;
+        e = &D_00567EA0[D_0024B074->unkA8];
+    } else {
+        file = D_0024B074->unkA9[1] | 0x8000;
+        o->unk30 = D_0024B074->unkA8;
+        o->unkBB4 = D_0024B074->unkA9[1] + 1;
+        D_0024B074->unkD2 = 0;
+        for (e = D_005674C0; e->id != D_0024B074->unkA9[1];) {
+            e++;
+            if (e->id == -1) {
+                e = NULL;
+            }
+        }
+    }
+    if (e != NULL) {
+        o->unkB4[0] = e->scale;
+        o->unkB4[1] = e->scale;
+        o->unkB4[2] = e->scale;
+        o->unkAA8 = e->unk8;
+    }
+    m = (Slot1468 *)&D_0024B074->slots[o->kind];
+    m->unk0 = (u32 *)m->unk820;
+    m->unk4 = (u32 *)((Slot1468 *)&D_0024B074->slots[o->kind])->unkA20;
+    m->unk818 = ((Slot1468 *)&D_0024B074->slots[o->kind])->unkC20;
+    flSetRenderState(0x15, 2);
+    flSetRenderState(1, 0x800);
+    flSetRenderState(0x12, 0x8000);
+    flSetRenderState(0xC, 0);
+    flSetRenderState(0x66, 1);
+    flSetRenderState(0x62, 1);
+    flSetRenderState(0, 0);
+    flSetRenderState(2, 0);
+    if (D_0024B074->unkD2 != 0) {
+        return -1;
+    }
+    o->unk54D = 0;
+    func_001D0440(id);
+    func_001AA1F0(file, o);
+    D_0024B074->unkCC = 0;
+    D_0024B074->unkCC = 0;
+    memset((u8 *)o + 0x1E4, 0, 0x180);
+    for (shown = o->unkF4, i = 0; i < ((Slot1468 *)o->model)->nparts; i++) {
+        *shown++ = 1;
+    }
+    o->unkF4[1] = 0;
+    D_0024B074->unkE0 = D_0024B074->unkD2 == 6 ? 1 : 0x65;
+    func_00549290(-1, o);
+    return 0;
+}
+
+static inline void ClampLow(f32 *v, f32 low) {
+    if (*v < low) {
+        *v = low;
+    }
+}
+
+static inline void ClampHigh(f32 *v, f32 high) {
+    if (!(*v <= high)) {
+        *v = high;
+    }
+}
+
+/* The viewer's camera: the stick moves in and out, the held buttons shift it. */
+void func_005488F0(void) {
+    if (D_0024B074->stick & 1) {
+        D_0024B074->dist -= 2.0f;
+        ClampLow(&D_0024B074->dist, 200.0f);
+    }
+    if (D_0024B074->stick & 2) {
+        D_0024B074->dist += 2.0f;
+        ClampHigh(&D_0024B074->dist, 900.0f);
+    }
+    if (D_0024B074->unk36 & 1) {
+        D_0024B074->unk20E4[1] += 1.0f;
+        ClampHigh(&D_0024B074->unk20E4[1], 65.0f);
+    }
+    if (D_0024B074->unk36 & 2) {
+        D_0024B074->unk20E4[1] -= 1.0f;
+        ClampLow(&D_0024B074->unk20E4[1], -75.0f);
+    }
+    if (D_0024B074->unk36 & 8) {
+        D_0024B074->unk20E4[0] += 1.0f;
+        ClampHigh(&D_0024B074->unk20E4[0], 50.0f);
+    }
+    if (D_0024B074->unk36 & 4) {
+        D_0024B074->unk20E4[0] -= 1.0f;
+        ClampLow(&D_0024B074->unk20E4[0], -50.0f);
+    }
+}
+
+/* Resets a viewer's character: its draw flags, status and the camera, then its first step. */
+void func_00548AC0(DrawObjFull *o) {
+    o->unk190 = 0x1FFFF;
+    *(s32 *)o->unk194 = 0;
+    o->unkC82 = 0;
+    o->unkD92 = 0;
+    o->unkBB5[1] = 0;
+    o->unk54A = 0;
+    o->unkBDC[0] = 0;
+    o->unkBDC[1] = 0;
+    o->unkBA0 &= 0xFBFF77FF;
+    o->unkBA4 &= ~0x40;
+    o->unk553 = 0;
+    o->unk31[1] = 0;
+    D_004912BD[0] = 0;
+    o->unkBA4 &= 0xFA9DFFFF;
+    func_00548BA0(o);
+    o->unkC53 = 0;
+    o->unk10A9 = 0;
+    o->unkBA0 |= 0x10000000;
+    D_00491359[0] = 0;
+    func_00549610(o);
+    func_00192BE0(((ObjAnim *)((u8 *)o->model + 0x820))->anim, (f32 *)o->unk50);
+    func_00549480();
+}
+
+/* A viewer character's frame: keeps where it was, then its step and func_00549180. */
+void func_00548BA0(DrawObjFull *o) {
+    *(Vec3f *)o->unk44 = *(Vec3f *)o->unk38;
+    *(Angles4 *)o->unkA0 = *(Angles4 *)&o->unk90;
+    o->unkBA0 &= ~0x2000;
+    o->unkBA4 &= ~0x10100;
+    func_00548C30(o);
+    func_00549180(o);
+}
+
+/* The character's step (act[2]): the first starts motion 0x64, the next (0x63) plays it on unless
+   flag 0x37 is set or unkCC holds it. */
+void func_00548C30(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0;
+        o->unkD10[0] = 0;
+        o->unkC0[0] = 0.0f;
+        o->unkC0[1] = 0.0f;
+        o->unkC0[2] = 0.0f;
+        o->unkBA8 = 1.0f;
+        o->act[2] = 0x63;
+        func_00547230(o, 0x64, 0.0f, 0.0f);
+        func_00547B20(o);
+        break;
+    case 0x63:
+        if (func_001B6980(0x37) == 0 && D_0024B074->unkCC == 0) {
+            func_00547710(o, 1.0f);
+        }
+        break;
+    }
+}
+
+/* The draw buffers: eight passes of 0x2000 bytes a block. */
+typedef u8 PassBlock[8][0x2000];
+
+/* Draws the viewer's characters (the drawing callback). */
+void func_00548CE0(void) {
+    f32 pos[4];
+    DrawObjFull *o;
+    s32 i;
+
+    D_0024B074->unk20BC = 0;
+    D_0024B074->unk20C0 = 0;
+    /* match: the second block after the passes; as one sum MW folds the two offsets together. */
+    D_0024B074->unk20C4 = (s32)&((PassBlock *)(D_003137FC[0] + 0x2BF000))[1];
+    func_001AE290();
+    func_00548690();
+    D_00313590[0] = 35.0f;
+    func_00345740();
+    flSetRenderState(0x5E, 0x32);
+    flSetRenderState(0xD, 0);
+    flSetRenderState(0x5F, 5);
+    flSetRenderState(0x60, 0);
+    flSetRenderState(0x67, -1);
+    flSetRenderState(0x63, 0);
+    flSetRenderState(0x6C, 1);
+    for (i = 0, o = D_0024B074->objs; i < D_0024B074->unk3E; i++, o++) {
+        flmatGetTrans(pos, o->model->unk82C);
+        func_00548E00(o, o->unkF4, 0, 0, -1);
+    }
+}
+
+/* Draws o's shown model parts (as SUBMAIN's func_003435F0, without its sorted and env parts);
+   a, b and color aren't used. */
+void func_00548E00(DrawObjFull *o, u8 *shown, s32 a, s32 b, s32 color) {
+    Mat44 m;
+    s32 i;
+    s32 h;
+    Slot1468 *model = (Slot1468 *)o->model;
+    ModelPart *part;
+    s32 k;
+
+    flmatMakeTrans(0.0f, 0.0f, 0.0f, (f32 *)&m);
+    flmatSetXYZ33(0.0f, 0.0f, 0.0f, (f32 *)&m);
+    flSetRenderState(0x19, (u32)&m);
+    flSetRenderState(0x5E, 0x32);
+    h = func_00548FF0(0xFF);
+    if (model->unk818 != NULL) {
+        flSetSkinTransMatrixList(h, *model->unk0);
+        part = (ModelPart *)model->buf;
+    } else {
+        func_00192210(*model->unk0);
+        part = (ModelPart *)model->buf;
+    }
+    for (i = 0; i < model->nparts; i++, part++, shown++) {
+        if (part->group != -1 && part->group != 0 && *shown != 0) {
+            for (k = 0; k < part->nmats; k++) {
+                flSetRenderState((u8)(k + 0x3A), (u32)D_004C4290[model->ids[part->mats[k]]]);
+            }
+            flSetRenderState(0x5E, 0x32);
+            flSetRenderState(0xD, 0);
+            flSetRenderState(0x5F, 5);
+            flSetRenderState(0x60, 0);
+            flSetRenderState(0x67, -1);
+            flSetRenderState(0x63, 0);
+            flSetRenderState(0x6C, 1);
+            if (model->unk818 != NULL) {
+                func_00192350(model->unk818 + i * 0x42, h);
+            }
+            func_0018BC50(part->group, 0);
+        }
+    }
+}
+
 void func_005490B0(DrawObjFull *o);
 void func_00346B30(void *o);
 
 /* As SUBMAIN's func_00344AB0, with the current pass in the demo work. */
 s32 func_00548FF0(u8 n) {
-    n = n == 0xFF ? D_0024B074->unk20BC : n;
+    n = n == 0xFF ? (u8)D_0024B074->unk20BC : n;
     if (n >= 8) {
         return 0;
     }
@@ -314,6 +880,130 @@ void func_00549180(DrawObjFull *o) {
     m[13] = o->unk38[1];
     m[14] = o->unk38[2];
 }
+
+/* Moves a viewer character's root up while its bone 21 is above it (by its model's height, or
+   unkAA8 alone for type 2). */
+#ifdef NON_MATCHING   /* the switch's default jumps past the divisor's load, which the original doesn't */
+void func_005490B0(DrawObjFull *o) {
+    ObjAnim *a = (ObjAnim *)((u8 *)o->model + 0x820);
+    FlBone *b = ((FlBone **)a)[21];
+    f32 lift;
+    f32 scale = 0.0f;
+    f32 v;
+
+    lift = (b->world[3][1] - o->unk38[1]) - D_00249214;
+    if (lift <= scale) {
+        return;
+    }
+    switch (o->type) {
+    case 0:
+    case 1:
+        scale = o->unkAA8 * (o->unkB4[1] / D_00568810[o->unkB98][0]);
+        break;
+    case 2:
+        scale = o->unkAA8;
+        break;
+    }
+    v = lift * scale / D_00249218;
+    if (v < scale) {
+        v = scale;
+    }
+    a->root->delta.y = v;
+}
+#endif
+
+/* A motion set: byte 1 its layers; at 0xFA4 each motion's first track (bit 15 apart). Whether any
+   of the layers has a track for motion. */
+static inline s32 HasTracks(u8 *set, s32 motion) {
+    s16 all = 0;
+    s16 i;
+
+    for (i = 0; i < set[1]; i++) {
+        all |= *(s16 *)(set + ((*(u16 *)(set + motion * 2 + 0xFA4) & 0x7FFF) + i) * 2 + 4);
+    }
+    return all != 0;
+}
+
+/* Steps the viewer's motion by d (100 steps become one) to the next one o has; past either end
+   twice, the motion is cleared. */
+#ifdef NON_MATCHING   /* the original keeps the loop's constants (100, -100, 1999) in registers */
+void func_00549290(s32 d, DrawObjFull *o) {
+    u8 *set = o->motions[0];
+    u8 ends = 0;
+    s16 i;
+
+    switch (D_0024B074->unkD2) {
+    case 0:
+    case 3:
+    case 1:
+        ends = 0;
+    case 4:
+        for (;;) {
+            D_0024B074->unkE0 += (s16)d;
+            if (d == 100 || d == -100) {
+                d /= 100;
+            }
+            if (D_0024B074->unkE0 >= 0x7CF) {
+                D_0024B074->unkE0 = 0x7CF;
+                d = -1;
+                ends++;
+            }
+            if (D_0024B074->unkE0 <= 0) {
+                D_0024B074->unkE0 = 0;
+                d = 1;
+                ends++;
+            }
+            if (ends < 2) {
+                if (!HasTracks(set, D_0024B074->unkE0)) {
+                    continue;
+                }
+                func_00547230(o, D_0024B074->unkE0, 0.0f, 0.0f);
+                func_00547B20(o);
+            } else {
+                func_001924A0(((ObjAnim *)((u8 *)o->model + 0x820))->anim);
+                o->unk4E4[0] = 0;
+                o->unk4E4[1] = 0;
+                o->unk4E4[2] = 0;
+                for (i = 0; i < 12; i++) {
+                    memset((u8 *)o + i * 0x20 + 0x1E4, 0, 0x20);
+                }
+            }
+            break;
+        }
+        break;
+    }
+}
+#endif
+
+/* Puts the viewer's eye dist away from D_00568730 (level with it) and points the camera
+   (D_00313548, D_00313554) from there. */
+#ifdef NON_MATCHING   /* two stores and loads of d go through the y and z pointers; the original's go direct */
+void func_00549480(void) {
+    f32 d[3];
+    f32 *y = &d[1];
+    f32 *z = &d[2];
+
+    d[0] = D_0024B074->eye[0] - D_00568730[0][0];
+    *y = D_0024B074->eye[1] - D_00568730[0][1];
+    *z = D_0024B074->eye[2] - D_00568730[0][2];
+    d[1] = 0.0f;
+    flvecNormalize(d);
+    d[0] *= D_0024B074->dist;
+    *y *= D_0024B074->dist;
+    *z *= D_0024B074->dist;
+    D_0024B074->eye[0] = D_00568730[0][0] + d[0];
+    D_0024B074->eye[2] = D_00568730[0][2] + d[2];
+    D_0024B074->unk20CC[0] = D_0024B074->eye[0];
+    D_0024B074->unk20CC[2] = D_0024B074->eye[2] - 100.0f;
+    D_0024B074->unk20CC[1] = D_0024B074->eye[1];
+    D_00313554[0] = D_0024B074->unk20CC[0] + D_0024B074->unk20E4[0];
+    D_00313554[1] = D_0024B074->unk20CC[1] + D_0024B074->unk20E4[1];
+    D_00313554[2] = D_0024B074->unk20CC[2] + D_0024B074->unk20E4[2];
+    D_00313548[0] = D_0024B074->eye[0] + D_0024B074->unk20E4[0];
+    D_00313548[1] = D_0024B074->eye[1] + D_0024B074->unk20E4[1];
+    D_00313548[2] = D_0024B074->eye[2] + D_0024B074->unk20E4[2];
+}
+#endif
 
 /* As SUBMAIN's skeleton scaling, when the model has its first block. */
 void func_00549610(DrawObjFull *o) {

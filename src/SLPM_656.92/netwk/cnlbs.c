@@ -14,7 +14,7 @@ void func_0055BB50(void);
 void func_0055EED0(void);
 void func_0055F780(void);
 
-int func_0055A1F0(int unused, int val, int cb);
+int cnLBS_Read_RoomAllocation(int unused, int val, int cb);
 void func_0055B7C0(void);
 void func_0055C290(void);
 void func_0055C2D0(void);
@@ -22,19 +22,6 @@ void func_0055C310(void);
 void func_0055EB80(void);
 void func_0055F4E0(void);
 void func_0055F6D0(void);
-
-// src: MH1 0x005A4A20
-int func_0055A1F0(int unused, int val, int cb) {
-    if (CnetSys_w.burst[4].state == 0) {
-        CnetSys_w.burst[4].cb = (void *)cb;
-        CnetSys_w.burst[4].val = val & 0xFF;
-        CnetSys_w.burst[4].state = 1;
-        CnetSys_w.burst[4].run = __cnet_bgProg_ReadRoomAllocation;
-        CnetSys_w.burst[4].x21 = 0;
-        return 0;
-    }
-    return -1;
-}
 
 // src: MH1 0x005A6150
 void func_0055B7C0(void) {

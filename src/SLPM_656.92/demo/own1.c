@@ -1,6 +1,7 @@
 /* File 2's own functions (no File 1 twin), first drafted with m2c, matching. Names and types are placeholders until
    someone works out what they do. */
 #include "common.h"
+#include "collection.h"
 
 extern s32 D_0024B080;
 extern u8 D_00312758[];
@@ -386,18 +387,6 @@ void func_0055F720(void) {
     func_001B39B0(6);
 }
 
-/* File 2's menu items: 0xE bytes (File 1's 0xC with a word after the flip). */
-typedef struct {
-    s16 id;             /* 0x0 */
-    s8 kind;            /* 0x2 */
-    s8 flip;            /* 0x3 */
-    s16 unk4;
-    s16 x;              /* 0x6 */
-    s16 y;              /* 0x8 */
-    s16 w;              /* 0xA */
-    s16 h;              /* 0xC */
-} MenuText2;
-
 typedef struct {
     s16 r[4];           /* x0, y0, x1, y1 */
     u32 c[4];
@@ -558,6 +547,76 @@ void func_0054BDB0(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
             func_001AE430(4, 5);
             flSetRenderState(0x63, 0);
             flSetRenderState(0x6C, 0);
+            func_0019CD60(1, &tex);
+            flSetRenderState(4, tex);
+            sp->x = t->x;
+            sp->y = t->y;
+            sp->w = t->w;
+            sp->h = t->h;
+            sp->color = color;
+            if (t->flip) {
+                sp->u0 = f->u + f->w - 1;
+                sp->u1 = f->u;
+                sp->v0 = f->v;
+                sp->v1 = f->v + f->h - 1;
+            } else {
+                sp->u0 = f->u;
+                sp->u1 = f->u + f->w - 1;
+                sp->v0 = f->v;
+                sp->v1 = f->v + f->h - 1;
+            }
+            func_001AAB10((s32 *)sp);
+            break;
+        case 1:
+            func_001AE430(4, 5);
+            flSetRenderState(0x6C, 0);
+            b.r[0] = t->x;
+            *y0 = t->y;
+            *x1 = b.r[0] + t->w;
+            *y1 = *y0 + t->h;
+            *c = color;
+            net_flps0004(&b);
+            break;
+        case 2:
+            func_001AE430(4, 1);
+            flSetRenderState(0x6C, 1);
+            b.r[0] = t->x;
+            *y0 = t->y;
+            *x1 = b.r[0] + t->w;
+            *y1 = *y0 + t->h;
+            *c = color;
+            func_0054E4B0(&b, -16);
+            break;
+        }
+    }
+    flSetRenderState(0x63, 0x10000);
+}
+
+/* func_0054BDB0 with the font's texture ids as given (not from 0x2600). */
+void func_0054C050(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
+    s32 tex;
+    Box2D b;
+    Sprite2D s;
+    Sprite2D *sp;
+    MenuFont *f;
+    s32 i;
+    s16 *y0;
+    s16 *x1;
+    s16 *y1;
+    u32 *c;
+
+    for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
+        switch (t->kind) {
+        case 0:
+            sp = &s;
+            f = &font[t->id];
+            tex = rescache_lookup_current(f->tex);
+            if (tex == 0) {
+                break;
+            }
+            func_001AE430(4, 5);
+            flSetRenderState(0x6C, 0);
+            flSetRenderState(0x63, 0);
             func_0019CD60(1, &tex);
             flSetRenderState(4, tex);
             sp->x = t->x;

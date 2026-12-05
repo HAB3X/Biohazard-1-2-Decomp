@@ -5,7 +5,7 @@
 extern s32 D_0062B670[];
 extern s8 D_0062DCBC[];
 extern s8 D_0062DCC0[];
-extern s8 D_0062DDF1[];
+extern s8 D_0062E231[];
 extern s8 D_0062E230[];
 extern s8 D_0062E23E[];
 extern s8 D_0062E23F[];
@@ -31,7 +31,7 @@ void room_sel_apply_2u16_to_screen(void);
 void ui_alloc_render_record(s32 arg0, s8 arg1);
 
 void func_005A57D0(void) {
-    D_0062DDF1[0] = 0;
+    D_0062E231[0] = 0;
     D_0062E23E[0] = 0;
     D_0062E230[0] = 2;
     D_0062E23F[0] = 0;
@@ -45,7 +45,7 @@ void func_005A57D0(void) {
 }
 
 void lobby_state_reset_enter(s32 arg0) {
-    D_0062DDF1[0] = 0;
+    D_0062E231[0] = 0;
     D_0062E23E[0] = 0;
     D_0062E23F[0] = 0;
     D_0062E230[0] = 0xE;

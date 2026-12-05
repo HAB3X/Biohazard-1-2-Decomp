@@ -11,7 +11,7 @@ extern s32 D_006294A2[];
 extern u8 D_0062B670[];
 extern u8 D_0062CAE0[];
 extern s32 D_0062DCE8[];
-extern s8 D_0062DDF1[];
+extern s8 D_0062E231[];
 extern s8 D_0062E230[];
 extern s8 D_0062E23E[];
 extern s8 D_0062E23F[];
@@ -140,7 +140,7 @@ void func_00544CF0(void *arg0);
 void func_00545680(void *arg0);
 void func_005459E0(void *arg0);
 s32 func_00546100(void);
-void func_00546120(void);
+void func_00542DD0(void);
 void func_005476F0(void *arg0);
 void func_00549970(void);
 void func_00549B20(void);
@@ -192,7 +192,7 @@ void func_005A4160(void *arg0);
 void func_005B1A30(void *arg0);
 void func_005B6400(s32 *arg0);
 void func_005B65C0(void);
-s32 func_005B7F40(s32 arg0, void *arg1);
+s32 func_005BF880(s32 arg0, void *arg1);
 void func_005B8F30(void *arg0);
 void func_005BC6E0(void);
 void Yn_Print(s32 arg0, s32 arg1, s32 arg2);
@@ -261,7 +261,7 @@ s32 enter_request_init(s32 arg0, void *arg1) {
 }
 
 void enter_screen2(void) {
-    D_0062DDF1[0] = 0;
+    D_0062E231[0] = 0;
     D_0062E23E[0] = 0;
     D_0062E230[0] = 2;
     D_0062E23F[0] = 0;
@@ -309,10 +309,6 @@ void func_005459E0(void *arg0) {
 
 s32 func_00546100(void) {
     return func_0058D5B0() & 0xFF;
-}
-
-void func_00546120(void) {
-    snap_submodule_init_0x337d40();
 }
 
 void func_005476F0(void *arg0) {
@@ -578,7 +574,7 @@ void func_005B65C0(void) {
     }
 }
 
-s32 func_005B7F40(s32 arg0, void *arg1) {
+s32 func_005BF880(s32 arg0, void *arg1) {
     *(s8 *)((u8 *)arg1 + 0) = (s8) (*(s8 *)((u8 *)arg1 + 0) + 1);
     *(s8 *)((u8 *)arg1 + 4) = 0;
     func_005B7F90();

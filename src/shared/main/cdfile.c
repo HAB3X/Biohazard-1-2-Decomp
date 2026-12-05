@@ -11,6 +11,16 @@ extern s32 D_0023BAF4;      /* non-zero: hold the disc lock around file access *
 #include "options.h"
 
 extern s32 D_00306678[];
+extern u8 D_003065A1[];
+typedef struct {
+    u8 state;
+    u8 unk1[3];
+    s32 wait;
+} HddSwitch;
+void func_001AD470(void);
+void func_349E20(void);
+void func_001BC600(s32 hdd);
+extern s32 D_0023BBB8;
 extern u8 D_00306670[], D_00306671[], D_00306672[], D_00306673[];
 void ADXM_Lock(void);                              /* disc lock */
 void ADXM_Unlock(void);                              /* disc unlock */
@@ -102,6 +112,48 @@ void func_001BC8C0(s32 a) {
     D_00306671[0] = 0;
     D_00306672[0] = 0;
     D_00306673[0] = 0;
+}
+
+/* Switches the files' source to D_00306678 (0 disc, 1 HDD): 0 when there's nothing to switch or it's done,
+   1 while switching, -1 when it failed. */
+s32 func_001BC8F0(void) {
+    HddSwitch *s = (HddSwitch *)D_00306670;
+
+    switch (D_00306670[0]) {
+    case 0:
+        if (D_00306678[0] == 1 && D_003065A1[0] == 2) {
+            return 0;
+        }
+        if (D_00306678[0] == 0 && D_003065A1[0] == 3) {
+            return 0;
+        }
+        s->state = 2;
+        break;
+    case 1:
+        break;
+    case 2:
+        func_001AD470();
+        func_349E20();
+        s->wait = 0x14;
+        s->state++;
+        break;
+    case 3:
+        if (--s->wait == 0) {
+            func_001BC600(D_00306678[0]);
+            if (D_0023BBB8 != D_00306678[0]) {
+                s->state = 0x63;
+            } else {
+                s->wait = 0x14;
+                s->state++;
+            }
+        }
+        break;
+    case 4:
+        return 0;
+    case 0x63:
+        return -1;
+    }
+    return 1;
 }
 
 /* Mounts the game's HDD partition as pfs0: (flag 4 added to mode). */

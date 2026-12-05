@@ -3,7 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
-#define func_002B5570 func_00181308
+#define func_002B5570 sceMc2CreateFileAsync
 #define sceMc2CreateFile func_00181F68
 #define sceMc2Sync2 func_00181D30
 #include "syphon/status_report_wrapper.h"

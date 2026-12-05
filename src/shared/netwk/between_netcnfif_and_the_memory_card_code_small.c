@@ -156,11 +156,15 @@ void func_005D0110(NetFrontWork *w) {
     SoftKeyboard_exit();
     w->unk0 = 0xB;
     w->unk1 = 0;
+#ifdef VERSION_F2
+    w->unkF = 0;
+#else
     if (D_008B90A3[0] == 0) {
         w->unkF = 2;
     } else {
         w->unkF = 0;
     }
+#endif
     w->unkE = 0;
     w->unk10 = 0;
     w->unk11 = 0;
@@ -173,9 +177,23 @@ void func_005D02E0(void) {
     ObWidgetDef *d;
 
     for (d = D_005ECB80; d->unk0 >= 0; d++) {
+#ifdef VERSION_F2
+        u8 *o = (u8 *)alloc_menu_widget_obj(d);
+
+        if (o == 0) {
+            return;
+        }
+        if (*(u16 *)(o + 0x22) == 0xAD) {
+            *(s32 *)(o + 0x34) = -0xA;
+            *(s32 *)(o + 0x30) = 2;
+        } else {
+            *(s32 *)(o + 0x30) = 1;
+        }
+#else
         if (alloc_menu_widget_obj(d) == 0) {
             return;
         }
+#endif
     }
     func_00552740();
 }

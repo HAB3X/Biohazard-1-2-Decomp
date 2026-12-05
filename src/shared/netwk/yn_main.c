@@ -267,11 +267,17 @@ void Yn_DrawPort(u16 *value, s16 x, s16 y);
  */
 extern char *D_005EBD50[];
 void Yn_Print(s16, s16, char *);
+#ifdef VERSION_F2
+void func_005C42D0(s16, s16, char *);
+#endif
 
 extern s8 D_005EC070[];
 extern YnLine *D_005EC000[];
 s16 func_005CCD50(char *, s32);
 
+#ifdef VERSION_F2   /* File 2 prints this with func_005C42D0 */
+#define Yn_Print func_005C42D0
+#endif
 void func_005CB7B0(void) {
     YnLine *l;
     s8 n;
@@ -288,6 +294,9 @@ void func_005CB7B0(void) {
         Yn_Print(x, l->y, l->text);
     }
 }
+#ifdef VERSION_F2
+#undef Yn_Print
+#endif
 
 void func_005CBBA0(void) {
     s8 i;
@@ -364,6 +373,9 @@ void Yn_DrawEntryDetails(void);
 extern s8 D_005EC830[];
 extern YnLine *D_005EC740[];
 
+#ifdef VERSION_F2   /* File 2 prints this with func_005C42D0 */
+#define Yn_Print func_005C42D0
+#endif
 void func_005CC450(void) {
     YnLine *l;
     s8 n;
@@ -380,6 +392,9 @@ void func_005CC450(void) {
         Yn_Print(x, l->y, l->text);
     }
 }
+#ifdef VERSION_F2
+#undef Yn_Print
+#endif
 
 // src: MH2 0x00ACD840
 // src: MH1 0x00539B60
@@ -541,6 +556,25 @@ s16 func_005CCD50(char *str, s32 w)
  * Prints the current message's lines; line sel is a format that gets the
  * memory card slot's number (1 or 2).
  */
+#ifdef VERSION_F2
+void func_005CC640(s32 sel)
+{
+    s8 count;
+    YnItem *item;
+    s8 i;
+    s16 x;
+
+    item = (YnItem *)D_005EC740[(*((u8 *)gYnWork + 0x4E))];
+    count = D_005EC830[(*((u8 *)gYnWork + 0x4E))];
+    for (i = 0; i < count; i++, item++) {
+        x = item->x;
+        if (x == -1) {
+            x = Yn_CenterXSjis(item->text, 22);
+        }
+        func_005C42D0(x, item->y, item->text);
+    }
+}
+#else
 void func_005CC640(s32 sel)
 {
     char buf[256];
@@ -564,3 +598,4 @@ void func_005CC640(s32 sel)
         }
     }
 }
+#endif

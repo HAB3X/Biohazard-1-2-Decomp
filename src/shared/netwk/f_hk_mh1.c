@@ -279,9 +279,9 @@ void func_005A6C60(void) {
             func_005BE590();
             return;
         }
-        if (D_0023C050[0x15C] != 0) {
+        if (D_0023C050[BY_GAME(0x15C, 0x160)] != 0) {
             func_005BE3D0();
-            *(s32 *)(D_0023C050 + 0x154) = func_005BE2A0();
+            *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
             func_005BEA10();
             func_001B6F00(0);
         }

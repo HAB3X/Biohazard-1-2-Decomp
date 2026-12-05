@@ -26,7 +26,8 @@ typedef struct {
     u8 unk0;
     s8 state;           /* 0x01 */
     s8 step;            /* 0x02 */
-    u8 unk3[5];
+    s8 unk3;            /* 0x03: step within a screen's step */
+    u8 unk4[4];
     s16 held;           /* 0x08 */
     u16 pressed;        /* 0x0A */
     s16 trigger;        /* 0x0C */
@@ -62,12 +63,29 @@ void *memset(void *dst, s32 c, u32 n);
 extern u32 *D_00218050[];
 
 extern s32 func_001BF610(s32 *pack);
-void func_001BD9D0(u8 *a);
+typedef struct {
+    u8 stat, second, minute, hour, pad, day, month, year;
+} sceCdCLOCK;
+
+typedef struct {
+    u8 weekday;
+    u8 second;
+    u8 minute;
+    u8 hour;
+    u8 day;
+    u8 month;
+    u16 year;
+} SaveTime;
+
+s32 sceCdReadClock(sceCdCLOCK *clock);
+void sceScfGetLocalTimefromRTC(sceCdCLOCK *clock);
+extern sceCdCLOCK D_0023BBD0;
+void func_001BD9D0(SaveTime *t);
 void func_001C34C0(u8 *a);
 void func_001C3510(u8 *b);
 void func_001C3550(u8 *a, u8 *b);
 void func_001C35D0(u8 *b);
-void func_001C38E0(u8 *w);
+void func_001C38E0(u16 *s);
 
 extern u8 D_00306658[];
 extern u8 D_002FAD60[];
@@ -78,6 +96,13 @@ extern s32 D_003063F8[];
 extern u8 D_00306646[];
 s32 McActResult(void);
 void McActMain(void);
+extern char D_00234A88[], D_00234A90[], D_00234A98[], D_00234AA0[], D_00234AA8[];
+void func_001B6310(const char *src, char *dst);
+void func_001B4370(s32 clut);
+void func_001B4380(u32 color);
+void func_001B4300(s32 size);
+char *strstr(const char *s, const char *find);
+char *strcat(char *dst, const char *src);
 s32 func_001C0FD0(HddWork *w);
 s32 func_001C1400(HddWork *w);
 s32 func_001C1840(HddWork *w);
@@ -129,13 +154,65 @@ extern char D_00217E20[];   /* "０１２...９" */
 char *strncpy(char *dst, const char *src, u32 n);
 extern McInfo D_00308C28;
 extern McDirEntry D_00308BF0;
-s32 func_001C39A0(u8 *buf);
+extern char D_00308C40[];       /* a file name being deleted */
+extern char D_00232378[];       /* "%s" */
+extern char D_002323A0[];       /* "%s%s" */
+extern u8 D_002175A0[], D_002175D0[], D_00217600[];             /* icon.sys lights, layout 0 */
+extern u8 D_00217610[], D_00217650[], D_00217680[], D_002176B0[]; /* background and lights, layout 1 */
+u32 strlen(const char *s);
+void func_001BF710(McJob *mc);
+
+typedef struct {
+    s32 offset;
+    s32 count;
+} PackEntry;
+
+extern u8 *D_0030660C[];        /* a message pack: {u32, then {offset, count} entries} */
+extern char D_00234B68[];       /* the save pack's name */
+extern s32 D_00239FF0[2];
+extern u8 D_0030665C[];
+s32 McActNewChk(s32 port);
+s32 McActConChk(s32 port);
+void McActCheckSet(void);
+void McActFormatSet(s32 port);
+void McActSaveSet(s32 port, s32 buf);
+void func_001C3630(HddWork *w);
+void func_001C3860(HddWork *w);
+s32 func_001C1EB0(HddWork *w);
+void func_001C3A60(void *buf);
+u16 func_001ADEF0(s32 which);
+void func_001B3720(s32 a, s32 x, s32 y, s32 c, s32 d, void *s);
+s32 func_001C39A0(u16 *s);
 void func_001C36A0(u8 *a);
 void func_001C3700(u8 *b);
 void func_001C3720(u8 *b);
 void func_001C3790(u8 *b);
 
 // src: MH1 0x0027FDF0
+/* Binary-coded decimal to a number. */
+static inline s32 BcdToDec(u8 x) {
+    return (x >> 4 & 0xF) * 10 + (x & 0xF);
+}
+
+/* The console's clock (BCD) as a save stamp: weekday, second, minute, hour, day, month, year.
+   @bug: the weekday formula needs January and February counted as months 13 and 14 of the year before; they
+   aren't, so their weekdays come out wrong. */
+void func_001BD9D0(SaveTime *t) {
+    sceCdCLOCK clk;
+
+    if (sceCdReadClock(&clk) == 0) {
+        memcpy(&clk, &D_0023BBD0, 8);
+    }
+    sceScfGetLocalTimefromRTC(&clk);
+    t->year = BcdToDec(clk.year) + 2000;
+    t->month = BcdToDec(clk.month);
+    t->day = BcdToDec(clk.day);
+    t->hour = BcdToDec(clk.hour);
+    t->minute = BcdToDec(clk.minute);
+    t->second = BcdToDec(clk.second);
+    t->weekday = (t->day + (t->year + t->year / 4 - t->year / 100 + t->year / 400 + (t->month * 13 + 8) / 5)) % 7;
+}
+
 /* Deletes each port's sceMc2 socket and ends the library. */
 void func_001BF860(void) {
     McJob *mc = &MemcardWork;
@@ -152,6 +229,57 @@ void McActInit(s32 layout) {
     MemcardWork.step = 0;
     MemcardWork.sub = 0;
     MemcardWork.job = 0;
+}
+
+#ifdef VERSION_F2
+#define SAVE_KB 0x480
+#else
+#define SAVE_KB 0x400
+#endif
+
+/* Draws the lines of a message at x, y, replacing "%a" with the number SAVE_KB (in the full-width digits of
+   language 0) and cutting each line at "%r". */
+void func_001C07C0(char **line, s32 x, s32 y) {
+    char digits[0x10];
+    char out[0x50];
+    char src[0x50];
+    char num[0x30];
+    char *q;
+    char *p;
+    Options *opt = &D_00306590;
+    char *s;
+
+    func_001B4300(0x14);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    while ((s = *line++) != NULL) {
+        p = src;
+        out[0] = 0;
+        strcpy(p, s);
+        for (;;) {
+            if ((q = strstr(p, D_00234A88)) != NULL) {
+                *q = 0;
+                strcat(out, p);
+                strcat(out, D_00234A90);
+                p = q + 2;
+                if (opt->unk3 == 0) {
+                    sprintf(num, D_00234A98, SAVE_KB);
+                    func_001B6310(num, digits);
+                } else {
+                    sprintf(digits, D_00234A98, SAVE_KB);
+                }
+                strcat(out, digits);
+                strcat(out, D_00234AA0);
+            } else if ((q = strstr(p, D_00234AA8)) != NULL) {
+                *q = 0;
+            } else {
+                break;
+            }
+        }
+        strcat(out, p);
+        func_001C0340(x, y, out, 0);
+        y += 0x14;
+    }
 }
 
 void func_001C0940(s32 mode, s32 kind) {
@@ -278,12 +406,12 @@ void func_001C3630(HddWork *hdd) {
     u8 *a = w + 8;
     u8 *b = w + 0x108;
 
-    func_001BD9D0(a);
+    func_001BD9D0((SaveTime *)a);
     func_001C34C0(a);
     func_001C3510(b);
     func_001C3550(a, b);
     func_001C35D0(b);
-    func_001C38E0(w);
+    func_001C38E0((u16 *)w);
 }
 
 /* Loads file name into buf through ADXF, waiting for it, then takes the save's files from it. */
@@ -482,7 +610,11 @@ s32 func_001BF610(s32 *pack) {
         n = pack[1];
         base = (s32)pack;
         pack += 2;
+#ifdef VERSION_F2
+        for (i = 0; i < 4; i++) {
+#else
         for (i = 1; i <= 4; i++) {
+#endif
             if (n <= 0) {
                 break;
             }
@@ -497,7 +629,7 @@ s32 func_001BF610(s32 *pack) {
     }
     n = 0;
     blocks = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < SAVE_FILES; i++) {
         if (d->files[i].used) {
             blocks += (d->files[i].size + 0x3FF) / 0x400;
             n++;
@@ -517,110 +649,6 @@ void McActMain(void) {
 // src: MH1-SYM 0x0027FEC0
 void mc_act_stop(McJob *mc) {
 }
-
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
-/* Save-data screen, mode 6 (from the select screen): load the save from slot 1. */
-s32 func_001C1BF0(HddWork *w) {
-    s32 r;
-
-    switch (w->step) {
-    case 0:
-        w->step++;
-        w->msg = 8;
-        D_002F88D2[0] = 0;
-        McActSave0Set(w->unk24, w->buf1, 1);
-        w->unk10 = 0x3C;
-    case 1:
-        switch (r = McActResult()) {
-        case -0xFD:
-        case -0xFE:
-            w->msg = 7;
-            return 0;
-        case -0x100:
-            w->msg = 9;
-            w->step = 0x63;
-            w->error = 1;
-            break;
-        case -0xFB:
-            w->msg = 9;
-            w->step = 0x63;
-            w->error = 1;
-            break;
-        case 0:
-            McActLoadSet(w->unk24, w->buf2);
-            w->step++;
-            w->msg = 0x26;
-            McActNewClr();
-            break;
-        case -1:
-            break;
-        default:
-            w->error = r & 0xFF;
-            switch (w->error) {
-            case 4:
-            case 2:
-            case 1:
-            case 3:
-                return 0;
-            }
-            break;
-        }
-        break;
-    case 2:
-        switch (r = McActResult()) {
-        case 0:
-            if (func_001C37F0(w) == 0) {
-                w->msg = 0x1A;
-                return 0;
-            }
-            D_00306646[0] = 0;
-            w->msg = 0x34;
-            w->error = 5;
-            w->error = 1;
-            w->step = 0x63;
-        case -1:
-            w->unk14 = ps2_v_counter;
-            break;
-        case -0x100:
-            w->msg = 0x34;
-            w->error = 1;
-            w->step = 0x63;
-            w->unk14 = ps2_v_counter;
-            break;
-        default:
-            w->step = 0x63;
-            w->error = r & 0xFF;
-            switch (w->error) {
-            case 1:
-                w->msg = 5;
-                break;
-            case 2:
-                w->msg = 6;
-                break;
-            case 3:
-                w->msg = 7;
-                break;
-            case 4:
-                w->msg = 0x17;
-                break;
-            }
-            w->unk14 = ps2_v_counter;
-            break;
-        }
-        break;
-    case 0x63:
-        if (w->pressed & 0xFFF0) {
-            D_00306646[0] = 0;
-            func_001C3BB0();
-            return 0;
-        }
-        break;
-    }
-    func_001C3150(w);
-    func_001C33F0(w);
-    return 1;
-}
-#endif
 
 /* Save-data screen, mode 0 (boot): check the memory card in slot 1. */
 s32 func_001C0FD0(HddWork *w) {
@@ -845,6 +873,415 @@ void McActFormatSet(s32 port) {
     MemcardWork.sub = 0;
 }
 
+/* Makes the save directory (an existing one is fine), then sets its attributes when unk94 is set. */
+s32 func_001BDF60(McJob *mc) {
+    switch (mc->sub) {
+    case 0:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        if (sceMc2MkdirAsync(D_0023BBD8[mc->port], mc->path) < 0) {
+            return 1;
+        }
+        mc->sub++;
+        break;
+    case 1:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        if ((u16)mc->mcResult == 0x11) {
+            mc->mcResult = 0;
+        ok:
+            mc->sub = 0;
+            return 0;
+        }
+        if (mc->mcResult < 0) {
+        fail:
+            mc->sub = 0;
+            return 1;
+        }
+        if (mc->unk94 == 0) {
+            goto ok;
+        }
+        if (sceMc2ChmodAsync(D_0023BBD8[mc->port], mc->path, 0xF) < 0) {
+            goto fail;
+        }
+        mc->sub++;
+        break;
+    case 2:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        mc->sub = 0;
+        return mc->mcResult < 0;
+    }
+    return -1;
+}
+
+/* Creates the file mc->path: 0 done, 1 failed, -1 while busy. */
+s32 func_001BE0B0(McJob *mc) {
+    switch (mc->sub) {
+    case 0:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        if (sceMc2CreateFileAsync(D_0023BBD8[mc->port], mc->path) < 0) {
+            return 1;
+        }
+        mc->sub++;
+        break;
+    case 1:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        mc->sub = 0;
+        return mc->mcResult < 0;
+    }
+    return -1;
+}
+
+/* Writes mc->size bytes at mc->buf to the file mc->path. */
+s32 func_001BE160(McJob *mc) {
+    switch (mc->sub) {
+    case 0:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        if (sceMc2WriteFileAsync(D_0023BBD8[mc->port], mc->path, (void *)mc->buf, 0, (u32)mc->size) < 0) {
+            return 1;
+        }
+        mc->sub++;
+        break;
+    case 1:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        mc->sub = 0;
+        return mc->mcResult < 0;
+    }
+    return -1;
+}
+
+/* Deletes the file mc->path. */
+s32 func_001BE220(McJob *mc) {
+    switch (mc->sub) {
+    case 0:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        if (sceMc2DeleteAsync(D_0023BBD8[mc->port], mc->path) < 0) {
+            return 1;
+        }
+        mc->sub++;
+        break;
+    case 1:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        mc->sub = 0;
+        return mc->mcResult < 0;
+    }
+    return -1;
+}
+
+/* Formats the card: 0 done, 1 failed, -1 while busy. The other one-command jobs below answer the same way. */
+s32 func_001BE2D0(McJob *mc) {
+    switch (mc->sub) {
+    case 0:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        if (sceMc2FormatAsync(D_0023BBD8[mc->port]) < 0) {
+            return 1;
+        }
+        mc->sub++;
+        break;
+    case 1:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        mc->sub = 0;
+        return mc->mcResult < 0;
+    }
+    return -1;
+}
+
+/* Unformats the card. */
+s32 func_001BE380(McJob *mc) {
+    switch (mc->sub) {
+    case 0:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        if (sceMc2UnformatAsync(D_0023BBD8[mc->port]) < 0) {
+            return 1;
+        }
+        mc->sub++;
+        break;
+    case 1:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        mc->sub = 0;
+        return mc->mcResult < 0;
+    }
+    return -1;
+}
+
+/* Deletes the save directory: its files one at a time (while unk8C is set), then the directory. */
+s32 Card_DeleteDir(McJob *mc) {
+    /* match: the gotos are the blocks the original's cases share */
+    switch (mc->sub) {
+    case 0:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        if (mc->unk8C == 0) {
+            goto dir;
+        }
+    list:
+        sprintf(D_00308C40, D_00232368, mc->path);
+        mc->sub++;
+    case 1:
+        if (sceMc2GetDirAsync(D_0023BBD8[mc->port], D_00308C40, 0, 1, &D_00308BF0, &mc->count) < 0) {
+        fail:
+            mc->sub = 0;
+            return 1;
+        }
+        mc->sub++;
+        break;
+    case 2:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        if (mc->mcResult < 0) {
+            goto fail;
+        }
+        if (mc->count > 0) {
+            sprintf(D_00308C40, D_00232370, mc->path, D_00308BF0.name);
+            mc->flags = 0;
+        } else {
+        dir:
+            sprintf(D_00308C40, D_00232378, mc->path);
+            mc->flags = 1;
+        }
+        if (sceMc2DeleteAsync(D_0023BBD8[mc->port], D_00308C40) < 0) {
+            goto fail;
+        }
+        mc->sub = 3;
+        break;
+    case 3:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        if (mc->mcResult < 0) {
+            goto fail;
+        }
+        mc->sub = 0;
+        if (mc->flags == 0) {
+            goto list;
+        }
+        return 0;
+    }
+    return -1;
+}
+
+/* Lists the directory mc->path into mc->buf: 0 done, 1 the call or the command failed, -1 while busy. */
+s32 func_001BE600(McJob *mc) {
+    switch (mc->sub) {
+    case 0:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        *&mc->count = 0;
+        if (sceMc2GetDirAsync(D_0023BBD8[mc->port], mc->path, 0, 0x100, (McDirEntry *)mc->buf, &mc->count) < 0) {
+            return 1;
+        }
+        mc->sub++;
+        break;
+    case 1:
+        if (mc_sync(mc) < 0) {
+            break;
+        }
+        mc->sub = 0;
+        return mc->mcResult < 0;
+    }
+    return -1;
+}
+
+/* Job: checks that the save file is there with the right size and reads it. */
+void func_001BE8D0(McJob *mc) {
+    switch (mc->step) {
+    case 0:
+        switch (Card_GetInfo(mc)) {
+        case 0:
+            mc->result = MC_NO_CARD;
+            break;
+        case 3:
+            mc->result = MC_UNFORMATTED;
+            break;
+        case 1:
+        case 2:
+            mc->step++;
+            break;
+        }
+        break;
+    case 1:
+        switch (Card_GetDirEntry(mc)) {
+        case 0:
+            if (D_00308BF0.size != mc->size) {
+                mc->step = 0;
+                mc->result = MC_BAD_SAVE;
+            } else {
+                mc->step++;
+            }
+            break;
+        case 1:
+            mc->step = 0;
+            mc->result = MC_NO_SAVE;
+            break;
+        case 2:
+            mc->step = 0;
+            mc->result = MC_NO_CARD;
+            break;
+        case 3:
+            mc->step = 0;
+            mc->result = MC_BROKEN;
+            break;
+        }
+        break;
+    case 2:
+        switch (mc_read_file(mc)) {
+        case 0:
+            mc->step = 0;
+            mc->result = 0;
+            break;
+        case 1:
+            mc->step = 0;
+            mc->result = MC_BROKEN;
+            break;
+        }
+        break;
+    }
+    mc_act_return(mc);
+}
+
+/* Job: writes the save: the directory, then each of the layout's files (replacing one of the wrong size). */
+void func_001BEDD0(McJob *mc) {
+    SaveDesc *d = mc_file_tbl[mc->layout];
+
+    switch (mc->step) {
+    case 0:
+        switch (Card_GetInfo(mc)) {
+        case 0:
+            mc->result = MC_NO_CARD;
+            break;
+        case 3:
+            mc->result = MC_UNFORMATTED;
+            break;
+        case 1:
+        case 2:
+            mc->step++;
+            func_001BF710(mc);
+            sprintf(mc->path, D_00232378, d->files[0].name);
+#ifndef VERSION_F2
+            mc->unk94 = d->unk8;
+#endif
+            break;
+        }
+        break;
+    case 1:
+        switch (func_001BDF60(mc)) {
+        case 0:
+            mc->step++;
+            mc->unk8 = 0;
+            break;
+        case 1:
+            mc->step = 0;
+            mc->result = MC_BROKEN;
+            break;
+        }
+        break;
+    case 2:
+    file:
+        if ((mc->used = d->files[mc->unk8].used) == 0) {
+            goto next;
+        }
+        sprintf(mc->path, D_00232370, d->files[0].name, d->files[mc->unk8].name);
+        if (mc->unk8 > 0) {
+            mc->buf = d->files[mc->unk8].data;
+        }
+        mc->size = d->files[mc->unk8].size;
+        mc->step++;
+    case 3:
+        switch (Card_GetDirEntry(mc)) {
+        case 0:
+            if (D_00308BF0.size != mc->size) {
+                mc->step++;
+            } else {
+                if (mc->used == 1) {
+                    goto next;
+                }
+                mc->step += 3;
+            }
+            break;
+        case 1:
+            mc->step += 2;
+            break;
+        case 2:
+            mc->step = 0;
+            mc->result = MC_NO_CARD;
+            break;
+        case 3:
+            mc->step = 0;
+            mc->result = MC_BROKEN;
+            break;
+        }
+        break;
+    case 4:
+        switch (func_001BE220(mc)) {
+        case 0:
+            mc->step++;
+            break;
+        case 1:
+            mc->step = 0;
+            mc->result = MC_BROKEN;
+            break;
+        }
+        break;
+    case 5:
+        switch (func_001BE0B0(mc)) {
+        case 0:
+            mc->step++;
+            break;
+        case 1:
+            mc->step = 0;
+            mc->result = MC_BROKEN;
+            break;
+        }
+        break;
+    case 6:
+        switch (func_001BE160(mc)) {
+        case 0:
+        next:
+            if (++mc->unk8 < 5) {
+                mc->step = 2;
+                goto file;
+            } else {
+                mc->step = 0;
+                mc->result = 0;
+            }
+            break;
+        case 1:
+            mc->step = 0;
+            mc->result = MC_BROKEN;
+            break;
+        }
+        break;
+    }
+    mc_act_return(mc);
+}
+
 /* Runs the job's step while step is 0 and takes its answer as the result, then returns. */
 void func_001BF150(McJob *mc) {
     switch (mc->step) {
@@ -895,6 +1332,85 @@ void func_001BF3A0(McJob *mc) {
     mc_act_return(mc);
 }
 
+/* Job step: lists the directory once the card is there; the result is the number of entries. */
+void func_001BF480(McJob *mc) {
+    switch (mc->step) {
+    case 0:
+        switch (Card_GetInfo(mc)) {
+        case 0:
+            mc->result = MC_NO_CARD;
+            break;
+        case 3:
+            mc->result = MC_UNFORMATTED;
+            break;
+        case 1:
+        case 2:
+            mc->step++;
+            break;
+        }
+        break;
+    case 1:
+        switch (func_001BE600(mc)) {
+        case 0:
+            mc->step = 0;
+            mc->result = *&mc->count;
+            break;
+        case 1:
+            mc->step = 0;
+            switch ((u16)mc->mcResult) {
+            case 0x13:
+                mc->result = MC_NO_CARD;
+                break;
+            case 2:
+                mc->result = MC_NO_SAVE;
+                break;
+            case 0x9002:
+                mc->result = MC_BAD_SAVE;
+                break;
+            default:
+                mc->result = MC_BROKEN;
+                break;
+            }
+            break;
+        }
+        break;
+    }
+    mc_act_return(mc);
+}
+
+/* Fills in the save's icon.sys (the layout's last file): title, icon file names, background and lights. */
+void func_001BF710(McJob *mc) {
+    McIconSys *icon;
+    SaveDesc *d = mc_file_tbl[mc->layout];
+
+    if (d->files[4].used != 0) {
+#ifdef VERSION_F2
+        icon = (McIconSys *)d->files[0].data;
+#else
+        icon = (McIconSys *)d->files[4].data;
+#endif
+        icon->nlOffset = strlen(d->title);
+        sprintf(icon->title, D_002323A0, d->title, d->unk4);
+        strcpy(icon->view, d->files[1].name);
+        strcpy(icon->copy, d->files[2].name);
+        strcpy(icon->del, d->files[3].name);
+        switch (mc->layout) {
+        case 0:
+            memcpy(icon->lightDir, D_002175A0, sizeof(icon->lightDir));
+            memcpy(icon->lightColor, D_002175D0, sizeof(icon->lightColor));
+            memcpy(icon->lightAmbient, D_00217600, sizeof(icon->lightAmbient));
+            break;
+        case 1:
+            icon->trans = 0x40;
+            memcpy(icon->bgColor, D_00217610, sizeof(icon->bgColor));
+            memcpy(icon->lightDir, D_00217650, sizeof(icon->lightDir));
+            memcpy(icon->lightColor, D_00217680, sizeof(icon->lightColor));
+            memcpy(icon->lightAmbient, D_002176B0, sizeof(icon->lightAmbient));
+            break;
+        }
+    }
+}
+
 /* Starts job 9: list the directory dir of the card in port into buf. */
 void McActListSet(s32 port, char *dir, s32 buf) {
     MemcardWork.step = 0;
@@ -930,6 +1446,1066 @@ u32 *func_001C0200(s32 id) {
 
 /* Draws the current message. "%s" becomes slot 1, "%a" the save's size in clusters, and "%r"
    ends the line with a "press a button" line after the message. */
+/* Screen 3: loading: reads the save, asks, loads it and takes it in. */
+s32 func_001C1400(HddWork *w) {
+    s32 r;
+
+    switch (w->step) {
+    case 0:
+        w->step = 1;
+        w->msg = 8;
+        McActSave0Set(w->unk24, w->buf1, 1);
+    case 1:
+        switch (r = McActResult()) {
+        case -0xFD:
+            w->msg = 7;
+            w->step = 4;
+            w->error = 1;
+            break;
+        case -0x100:
+            w->msg = 9;
+            w->step = 4;
+            w->error = 1;
+            break;
+        case -0xFE:
+            w->msg = 7;
+            w->step = 4;
+            w->error = 1;
+            break;
+        case 0:
+            w->msg = 0x22;
+            w->yesNo = 1;
+            w->cursor = 1;
+            w->unk10 = 5;
+            w->step++;
+            w->unk3 = 0;
+            break;
+        case -0xFB:
+            w->msg = 9;
+            w->step = 4;
+            w->error = 1;
+            break;
+        case -1:
+            break;
+        default:
+            w->step = 4;
+            w->error = (u8)r;
+            switch (w->error) {
+            case 1:
+                w->msg = 5;
+                break;
+            case 2:
+                w->msg = 6;
+                break;
+            case 4:
+            case 3:
+                w->msg = 7;
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (w->unk3) {
+        case 0:
+            McActCheckSet();
+            w->unkE0 = 0;
+            w->unk3++;
+            break;
+        case 1:
+            if (McActConChk(0) == 0) {
+                w->unkE0 = 1;
+                w->msg = 5;
+                w->step = 4;
+                w->error = 1;
+                w->yesNo = 0;
+                break;
+            }
+            if (w->pressed & 0x20) {
+                func_001C3BB0();
+                w->yesNo = 0;
+                if (w->cursor == 0) {
+                    McActLoadSet(w->unk24, w->buf2);
+                    w->step++;
+                    w->msg = 3;
+                    break;
+                }
+                return 0;
+            }
+            if (w->unk10 != 0) {
+                w->unk10--;
+            } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+                PlComebackCameraRequest();
+                w->cursor ^= 1;
+                w->unk10 = 5;
+            }
+            break;
+        }
+        break;
+    case 3:
+        switch (r = McActResult()) {
+        case 0:
+            if (func_001C37F0(w) == 0) {
+                w->msg = 0x20;
+                McActNewClr();
+                w->error = 0;
+                w->step = 5;
+            } else {
+                w->msg = 4;
+                w->error = 5;
+                w->error = 1;
+                w->unkE0 = 1;
+                w->step = 4;
+            }
+            break;
+        case -0x100:
+            w->step = 4;
+            w->error = 1;
+            w->msg = 4;
+            break;
+        case -1:
+            break;
+        default:
+            w->step = 4;
+            w->error = (u8)r;
+            switch (w->error) {
+            case 1:
+                w->msg = 5;
+                break;
+            case 2:
+                w->msg = 6;
+                break;
+            case 3:
+                w->msg = 7;
+                break;
+            case 4:
+                w->msg = 0x17;
+                break;
+            }
+            break;
+        }
+        w->unk14 = ps2_v_counter;
+        break;
+    case 4:
+        if (w->pressed & 0xFFF0) {
+            D_00306646[0] = 0;
+            func_001C3BB0();
+            return 0;
+        }
+        break;
+    case 5:
+        if (w->pressed & 0xFFF0) {
+            func_001C3BB0();
+            return 0;
+        }
+        break;
+    }
+    func_001C3150(w);
+    func_001C33F0(w);
+    return 1;
+}
+
+/* Screen 7: reads the save, loads it, and writes it back when its options ask for it. */
+s32 func_001C1840(HddWork *w) {
+    s32 r;
+
+    switch (w->step) {
+    case 0:
+        w->step++;
+        w->msg = 8;
+        D_002F88D2[0] = 0;
+        McActSave0Set(w->unk24, w->buf1, 1);
+        w->unk10 = 0x3C;
+    case 1:
+        switch (r = McActResult()) {
+        case -0xFD:
+        case -0xFE:
+            w->msg = 7;
+            w->step = 0x63;
+            w->error = 1;
+            break;
+        case -0x100:
+            w->msg = 9;
+            w->step = 0x63;
+            w->error = 1;
+            break;
+        case -0xFB:
+            w->msg = 9;
+            w->step = 0x63;
+            w->error = 1;
+            break;
+        case 0:
+            McActLoadSet(w->unk24, w->buf2);
+            w->step++;
+            w->msg = 0x26;
+            McActNewClr();
+            break;
+        case -1:
+            break;
+        default:
+            w->error = (u8)r;
+            w->step = 0x63;
+            switch (w->error) {
+            case 1:
+                w->msg = 5;
+                break;
+            case 2:
+            case 4:
+            case 3:
+                w->msg = 7;
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (r = McActResult()) {
+        case 0:
+            if (func_001C37F0(w) == 0) {
+                if (D_002F88D2[0] == 0) {
+                    return 0;
+                }
+                w->msg = 0x23;
+                D_00306658[0] = 0;
+                func_001C3630(w);
+                McActSaveSet(w->unk24, w->buf1);
+                w->error = 0;
+                w->step++;
+            } else {
+                D_00306646[0] = 0;
+                w->msg = 0x34;
+                w->error = 5;
+                w->error = 1;
+                w->step = 0x63;
+            }
+            break;
+        case -0x100:
+            w->msg = 0x34;
+            w->error = 1;
+            w->step = 0x63;
+            break;
+        case -1:
+            break;
+        default:
+        fail:
+            w->step = 0x63;
+            w->error = (u8)r;
+            switch (w->error) {
+            case 1:
+                w->msg = 5;
+                break;
+            case 2:
+                w->msg = 6;
+                break;
+            case 3:
+                w->msg = 7;
+                break;
+            case 4:
+                w->msg = 0x17;
+                break;
+            }
+            break;
+        }
+        w->unk14 = ps2_v_counter;
+        break;
+    case 3:
+        switch (r = McActResult()) {
+        case 0:
+            w->msg = 0x24;
+            w->error = 0;
+            return 0;
+        case -0x100:
+            w->msg = 0x16;
+            w->step = 0x63;
+            w->error = 1;
+            break;
+        case -0xFE:
+            w->msg = 6;
+            w->step = 0x63;
+            w->error = 1;
+            break;
+        case -1:
+            break;
+        default:
+            goto fail;
+        }
+        w->unk14 = ps2_v_counter;
+        break;
+    case 0x63:
+        if (w->pressed & 0xFFF0) {
+            D_00306646[0] = 0;
+            func_001C3BB0();
+            return 0;
+        }
+        break;
+    }
+    func_001C3150(w);
+    func_001C33F0(w);
+    return 1;
+}
+
+/* Screen 6: loads the save from the select screen. */
+s32 func_001C1BF0(HddWork *w) {
+    s32 r;
+
+    switch (w->step) {
+    case 0:
+        w->step++;
+        w->msg = 8;
+        D_002F88D2[0] = 0;
+        McActSave0Set(w->unk24, w->buf1, 1);
+        w->unk10 = 0x3C;
+    case 1:
+        switch (r = McActResult()) {
+        case -0xFD:
+        case -0xFE:
+            w->msg = 7;
+            return 0;
+        case -0x100:
+            w->msg = 9;
+            w->step = 0x63;
+            w->error = 1;
+            break;
+        case -0xFB:
+            w->msg = 9;
+            w->step = 0x63;
+            w->error = 1;
+            break;
+        case 0:
+            McActLoadSet(w->unk24, w->buf2);
+            w->step++;
+            w->msg = 0x26;
+            McActNewClr();
+            break;
+        case -1:
+            break;
+        default:
+            w->error = (u8)r;
+            switch (w->error) {
+            case 1:
+            case 2:
+            case 4:
+            case 3:
+                return 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (r = McActResult()) {
+        case 0:
+            if (func_001C37F0(w) == 0) {
+                w->msg = 0x1A;
+                return 0;
+            }
+            D_00306646[0] = 0;
+            w->msg = 0x34;
+            w->error = 5;
+            w->error = 1;
+            w->step = 0x63;
+            break;
+        case -0x100:
+            w->msg = 0x34;
+            w->error = 1;
+            w->step = 0x63;
+            break;
+        case -1:
+            break;
+        default:
+            w->step = 0x63;
+            w->error = (u8)r;
+            switch (w->error) {
+            case 1:
+                w->msg = 5;
+                break;
+            case 2:
+                w->msg = 6;
+                break;
+            case 3:
+                w->msg = 7;
+                break;
+            case 4:
+                w->msg = 0x17;
+                break;
+            }
+            break;
+        }
+        w->unk14 = ps2_v_counter;
+        break;
+    case 0x63:
+        if (w->pressed & 0xFFF0) {
+            D_00306646[0] = 0;
+            func_001C3BB0();
+            return 0;
+        }
+        break;
+    }
+    func_001C3150(w);
+    func_001C33F0(w);
+    return 1;
+}
+
+/* Screen 2: saving: checks for a save to replace, asks, formats or deletes as needed, and writes. */
+s32 func_001C1F00(HddWork *w) {
+    s32 r;
+
+    switch (w->step) {
+    case 0:
+        if (w->loaded == 0) {
+            w->step = 0x63;
+            w->error = 5;
+            break;
+        }
+        w->step = 1;
+        w->msg = 8;
+        McActSave0Set(w->unk24, w->buf1, 0);
+    case 1:
+        switch (r = McActResult()) {
+        case -0xFD:
+            w->msg = 0xA;
+            w->step = 2;
+            w->unk3 = 1;
+            w->unk3C = 0;
+            w->yesNo = 1;
+            w->cursor = 1;
+            w->unk10 = 5;
+            McActCheckSet();
+            w->unkE0 = 0;
+            break;
+        case -0x100:
+            w->msg = 9;
+            w->step = 6;
+            w->error = 1;
+            break;
+        case -0xFE:
+            w->msg = 0xE;
+            w->step = 2;
+            w->unk3 = 1;
+            w->unk3C = 1;
+            w->yesNo = 1;
+            w->cursor = 1;
+            w->unk10 = 5;
+            McActCheckSet();
+            w->unkE0 = 0;
+            break;
+        case -0xFB:
+        case 0:
+            if (w->mode == 3) {
+                w->step = 5;
+                w->msg = 0x14;
+                func_001C3630(w);
+                McActSaveSet(w->unk24, w->buf1);
+            } else {
+                w->msg = 0x13;
+                w->step = 2;
+                w->unk3 = 1;
+                w->unk3C = 2;
+                w->yesNo = 1;
+                w->cursor = 1;
+                w->unk10 = 5;
+                McActCheckSet();
+                w->unkE0 = 0;
+            }
+            break;
+        case -1:
+            break;
+        default:
+            goto fail;
+        }
+        break;
+    case 2:
+        switch (w->unk3) {
+        case 0:
+            McActCheckSet();
+            w->unkE0 = 0;
+            w->unk3++;
+            break;
+        case 1:
+            if (McActConChk(0) == 0) {
+                w->unkE0 = 1;
+                w->msg = 5;
+                w->step = 6;
+                w->error = 1;
+                w->yesNo = 0;
+                break;
+            }
+            if (func_001C1EB0(w)) {
+                func_001C3BB0();
+                w->yesNo = 0;
+                if (w->cursor == 0) {
+                    switch (w->unk3C) {
+                    case 0:
+                        w->step = 5;
+                        w->msg = 0x14;
+                        func_001C3860(w);
+                        func_001C3630(w);
+                        McActSaveSet(w->unk24, w->buf1);
+                        break;
+                    case 1:
+                        w->step = 4;
+                        w->msg = 0xF;
+                        McActFormatSet(w->unk24);
+                        break;
+                    case 2:
+                        w->step = 5;
+                        w->msg = 0x14;
+                        func_001C3630(w);
+                        McActSaveSet(w->unk24, w->buf1);
+                        break;
+                    }
+                    w->unk10 = w->unk14 = ps2_v_counter;
+                    break;
+                }
+                return 0;
+            }
+            if (w->unk10 != 0) {
+                w->unk10--;
+            } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+                PlComebackCameraRequest();
+                w->cursor ^= 1;
+                w->unk10 = 5;
+            }
+            break;
+        }
+        break;
+    case 3:
+        switch (r = McActResult()) {
+        case -0xFD:
+            w->step = 5;
+            w->msg = 0x14;
+            func_001C3630(w);
+            McActSaveSet(w->unk24, w->buf1);
+            break;
+        case -0x100:
+            w->msg = 0x16;
+            w->step = 6;
+            w->error = 1;
+            break;
+        case -0xFE:
+            w->msg = 0xE;
+            w->step = 2;
+            w->unk3 = 1;
+            w->unk3C = 1;
+            w->yesNo = 1;
+            w->cursor = 1;
+            w->unk10 = 5;
+            McActCheckSet();
+            w->unkE0 = 0;
+            break;
+        case 0:
+            if (w->mode == 3) {
+                w->step = 5;
+                w->msg = 0x14;
+                func_001C3630(w);
+                McActSaveSet(w->unk24, w->buf1);
+            } else {
+                w->msg = 0x13;
+                w->step = 2;
+                w->unk3 = 1;
+                w->unk3C = 2;
+                w->yesNo = 1;
+                w->cursor = 1;
+                w->unk10 = 5;
+                McActCheckSet();
+                w->unkE0 = 0;
+            }
+            break;
+        case -1:
+            break;
+        default:
+        fail:
+            w->step = 0x63;
+            w->error = (u8)r;
+            switch (w->error) {
+            case 1:
+                w->msg = 5;
+                break;
+            case 2:
+                w->msg = 6;
+                break;
+            case 3:
+                w->msg = 7;
+                break;
+            case 4:
+                w->msg = 0x17;
+                break;
+            }
+            break;
+        }
+        w->unk14 = ps2_v_counter;
+        break;
+    case 4:
+        switch (r = McActResult()) {
+        case 0:
+            w->step = 5;
+            w->msg = 0x14;
+            func_001C3860(w);
+            func_001C3630(w);
+            McActSaveSet(w->unk24, w->buf1);
+            break;
+        case -0x100:
+            w->msg = 0x10;
+            w->step = 6;
+            w->error = 1;
+            break;
+        case -1:
+            break;
+        default:
+            w->step = 0x63;
+            w->error = (u8)r;
+            break;
+        }
+        w->unk14 = ps2_v_counter;
+        break;
+    case 5:
+        switch (r = McActResult()) {
+        case 0:
+            w->msg = 0x15;
+            w->step++;
+            w->error = 0;
+            McActNewClr();
+            D_0030665C[0] = 0;
+            break;
+        case -0x100:
+            w->msg = 0x16;
+            w->step++;
+            w->error = 1;
+            break;
+        case -0xFE:
+            w->msg = 0xE;
+            w->step = 2;
+            w->unk3C = 1;
+            w->yesNo = 1;
+            w->cursor = 1;
+            w->unk10 = 5;
+            break;
+        case -1:
+            break;
+        default:
+            goto fail;
+        }
+        w->unk14 = ps2_v_counter;
+        break;
+    case 6:
+        if (w->pressed & 0xFFF0) {
+            func_001C3BB0();
+            return 0;
+        }
+        break;
+    case 0x63:
+        if (w->pressed & 0xFFF0) {
+            func_001C3BB0();
+            return 0;
+        }
+        break;
+    }
+    func_001C3150(w);
+    func_001C33F0(w);
+    return 1;
+}
+
+/* Screen 5: saving with the player's confirmation: checks the card, asks (unk3C: which question), then formats
+   and writes. A failure toggles the automatic save back. */
+s32 func_001C25F0(HddWork *w) {
+    s32 r;
+
+    switch (w->step) {
+    case 0:
+        if (w->loaded == 0) {
+            w->step = 0x63;
+            w->error = 5;
+            break;
+        }
+        w->unk3C = 0;
+        w->msg = 8;
+        McActSave0Set(w->unk24, w->buf1, 1);
+        w->step = 2;
+        break;
+    case 1:
+        switch (w->unk3) {
+        case 0:
+            McActCheckSet();
+            w->unkE0 = 0;
+            w->unk3++;
+            break;
+        case 1:
+            if (McActConChk(0) == 0) {
+                w->unkE0 = 1;
+                D_00306646[0] ^= 1;
+                w->msg = 5;
+                w->step = 5;
+                w->error = 1;
+                w->yesNo = 0;
+                break;
+            }
+            if (w->pressed & 0x20) {
+                func_001C3BB0();
+                w->yesNo = 0;
+                if (w->cursor == 0) {
+                    switch (w->unk3C) {
+                    case 0:
+                        w->step = 4;
+                        w->msg = 0x14;
+                        func_001C3860(w);
+                        func_001C3630(w);
+                        McActSaveSet(w->unk24, w->buf1);
+                        break;
+                    case 1:
+                        w->step = 3;
+                        w->msg = 0xF;
+                        McActFormatSet(w->unk24);
+                        break;
+                    case 2:
+                        w->step = 4;
+                        w->msg = 0x14;
+                        func_001C3630(w);
+                        McActSaveSet(w->unk24, w->buf1);
+                        break;
+                    }
+                    w->unk10 = w->unk14 = ps2_v_counter;
+                    break;
+                }
+                D_00306646[0] ^= 1;
+                return 0;
+            }
+            if (w->unk10 != 0) {
+                w->unk10--;
+            } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+                PlComebackCameraRequest();
+                w->cursor ^= 1;
+                w->unk10 = 5;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (r = McActResult()) {
+        case -0xFD:
+            w->msg = 0xA;
+            w->step = 1;
+            w->unk3 = 1;
+            w->unk3C = 0;
+            w->yesNo = 1;
+            w->cursor = 1;
+            w->unk10 = 5;
+            McActCheckSet();
+            w->unkE0 = 0;
+            break;
+        case -0x100:
+            D_00306646[0] ^= 1;
+            w->msg = 0x16;
+            w->step = 5;
+            w->error = 1;
+            break;
+        case -0xFE:
+            w->msg = 0xE;
+            w->step = 1;
+            w->unk3 = 1;
+            w->unk3C = 1;
+            w->yesNo = 1;
+            w->cursor = 1;
+            w->unk10 = 5;
+            McActCheckSet();
+            w->unkE0 = 0;
+            break;
+        case -0xFB:
+        case 0:
+            w->msg = 0x13;
+            w->step = 1;
+            w->unk3 = 1;
+            w->unk3C = 2;
+            w->yesNo = 1;
+            w->cursor = 1;
+            w->unk10 = 5;
+            McActCheckSet();
+            w->unkE0 = 0;
+            break;
+        case -1:
+            break;
+        default:
+        fail:
+            D_00306646[0] ^= 1;
+            w->step = 0x63;
+            w->error = (u8)r;
+            switch (w->error) {
+            case 1:
+                w->msg = 5;
+                break;
+            case 2:
+                w->msg = 6;
+                break;
+            case 3:
+                w->msg = 7;
+                break;
+            case 4:
+                w->msg = 0x17;
+                break;
+            }
+            break;
+        }
+        break;
+    case 3:
+        switch (r = McActResult()) {
+        case 0:
+            w->step = 4;
+            w->msg = 0x14;
+            func_001C3860(w);
+            func_001C3630(w);
+            McActSaveSet(w->unk24, w->buf1);
+            break;
+        case -0x100:
+            D_00306646[0] ^= 1;
+            w->msg = 0x10;
+            w->step = 5;
+            w->error = 1;
+            break;
+        case -1:
+            break;
+        default:
+            goto fail;
+        }
+        w->unk14 = ps2_v_counter;
+        break;
+    case 4:
+        switch (r = McActResult()) {
+        case 0:
+            w->msg = 0x15;
+            w->step++;
+            w->error = 0;
+            McActNewClr();
+            D_0030665C[0] = 0;
+            break;
+        case -0x100:
+            D_00306646[0] ^= 1;
+            w->msg = 0x16;
+            w->step++;
+            w->error = 1;
+            break;
+        case -0xFE:
+            w->msg = 0xE;
+            w->step = 1;
+            w->unk3 = 0;
+            w->unk3C = 1;
+            w->yesNo = 1;
+            w->cursor = 1;
+            w->unk10 = 5;
+            break;
+        case -1:
+            break;
+        default:
+            goto fail;
+        }
+        w->unk14 = ps2_v_counter;
+        break;
+    case 5:
+        if (w->pressed & 0xFFF0) {
+            func_001C3BB0();
+            return 0;
+        }
+        break;
+    case 0x63:
+        if (w->pressed & 0xFFF0) {
+            func_001C3BB0();
+            return 0;
+        }
+        break;
+    }
+    func_001C3150(w);
+    func_001C33F0(w);
+    return 1;
+}
+
+/* Screen 4: the automatic save: reads the save first, then writes it back; failures turn it off. */
+s32 func_001C2BC0(HddWork *w) {
+    s32 r;
+
+    switch (w->step) {
+    case 0:
+        if (D_00306646[0] == 0) {
+            return 0;
+        }
+        if (w->loaded == 0) {
+            w->step = 0x63;
+            w->error = 5;
+            break;
+        }
+        w->unk3C = 0;
+        w->msg = 8;
+        McActSave0Set(w->unk24, w->buf1, 1);
+        w->step++;
+        break;
+    case 1:
+        switch (r = McActResult()) {
+        case -0xFB:
+        case 0:
+            if (McActNewChk(0)) {
+                w->msg = 0x2F;
+                w->error = 0;
+                w->unkE0 = 1;
+                D_00306646[0] = 0;
+                w->step = 0x63;
+                w->unk10 = 0x3C;
+            } else {
+                w->msg = 0x23;
+                w->error = 0;
+                func_001C3630(w);
+                McActSaveSet(w->unk24, w->buf1);
+                w->step++;
+            }
+            break;
+        case -0xFD:
+            w->msg = 0x2F;
+            w->error = 0;
+            goto fail;
+        case -0x100:
+            w->msg = 0x30;
+            w->error = 0;
+            goto fail;
+        case -0xFE:
+            w->msg = 0x2F;
+            w->error = 0;
+        default:
+        fail:
+            D_00306646[0] = 0;
+            w->step = 0x63;
+            w->unk10 = 0x3C;
+            w->error = (u8)r;
+            switch (w->error) {
+            case 1:
+                w->msg = 0x2C;
+                break;
+            case 2:
+                w->msg = 0x2F;
+                break;
+            case 3:
+                w->msg = 0x2F;
+                break;
+            case 4:
+                w->msg = 0x2F;
+                break;
+            }
+            break;
+        case -1:
+            break;
+        }
+        break;
+    case 2:
+        switch (r = McActResult()) {
+        case 0:
+            w->msg = 0x24;
+            w->error = 0;
+            w->step = 0x62;
+            w->unk10 = 0x3C;
+            D_0030665C[0] = 0;
+            break;
+        case -0x100:
+            D_00306646[0] = 0;
+            w->msg = 0x25;
+            w->step = 0x63;
+            w->unk10 = 0x3C;
+            w->error = 1;
+            break;
+        case -0xFE:
+            D_00306646[0] = 0;
+            w->msg = 0x2E;
+            w->step = 0x63;
+            w->unk10 = 0x3C;
+            w->error = 1;
+            break;
+        case -1:
+            break;
+        default:
+            goto fail;
+        }
+        w->unk14 = ps2_v_counter;
+        break;
+    case 0x62:
+        if (--w->unk10 == 0) {
+            return 0;
+        }
+        break;
+    case 0x63:
+        if (w->pressed & 0xFFF0) {
+            func_001C3BB0();
+            return 0;
+        }
+        break;
+    }
+    func_001C3150(w);
+    func_001C33F0(w);
+    return 1;
+}
+
+/* Screen 8: asks whether to try again (message by the first option), then job kind 1 on yes. */
+s32 func_001C2EE0(HddWork *w) {
+    switch (w->step) {
+    case 0:
+        if (D_00306590.unk0 == 0) {
+            w->msg = 0x37;
+        } else {
+            w->msg = 0x35;
+        }
+        w->yesNo = 1;
+        w->cursor = 1;
+        w->unk10 = 5;
+        w->step++;
+    case 1:
+        if (w->pressed & 0x20) {
+            func_001C3BB0();
+            w->yesNo = 0;
+            if (w->cursor == 1) {
+                func_001C0940(w->mode, 1);
+                return 1;
+            }
+            return 0;
+        }
+        if (w->unk10 != 0) {
+            w->unk10--;
+        } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+            PlComebackCameraRequest();
+            w->cursor ^= 1;
+            w->unk10 = 5;
+        }
+        break;
+    }
+    func_001C3150(w);
+    func_001C33F0(w);
+    return 1;
+}
+
+/* Screen 9: the same with message 0x38 and job kind 2. */
+s32 func_001C3020(HddWork *w) {
+    switch (w->step) {
+    case 0:
+        w->msg = 0x38;
+        w->yesNo = 1;
+        w->cursor = 1;
+        w->unk10 = 5;
+        w->step++;
+    case 1:
+        if (w->pressed & 0x20) {
+            func_001C3BB0();
+            w->yesNo = 0;
+            if (w->cursor == 1) {
+                func_001C0940(w->mode, 2);
+                return 1;
+            }
+            return 0;
+        }
+        if (w->unk10 != 0) {
+            w->unk10--;
+        } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+            PlComebackCameraRequest();
+            w->cursor ^= 1;
+            w->unk10 = 5;
+        }
+        break;
+    }
+    func_001C3150(w);
+    func_001C33F0(w);
+    return 1;
+}
+
 #ifdef NON_MATCHING   /* the original keeps &num[2] in a register across the loop */
 void func_001C3150(HddWork *w) {
     char num[0x10];
@@ -1050,6 +2626,26 @@ void func_001C33F0(HddWork *w) {
         func_001B4380(0x80808080);
     }
     func_001B43C0(m[5]);
+}
+
+/* Draws the lines of entry id of the message pack D_0030660C; returns its table of lines. */
+s32 *func_001C0040(s32 id) {
+    u8 *pack = D_0030660C[0];
+    /* match: integer arithmetic; (PackEntry *)(pack + 4) + id folds the 4 into the loads */
+    PackEntry *e = (PackEntry *)((s32)(pack + 4) + id * 8);
+    s32 *lines = (s32 *)(pack + e->offset);
+    s32 i = 0;
+    s32 n = e->count;
+
+    for (; i < n; i++) {
+        func_001B3720(0, 0x50, 0x17C + i * 28, 1, 0x18, pack + lines[i]);
+    }
+    return lines;
+}
+
+/* An entry of the two-entry table D_00239FF0. */
+s32 func_001C00E0(s32 i) {
+    return D_00239FF0[i];
 }
 
 /* Text with <tags> ("<Cn>" sets colour n). If s starts with a tag, copies its name to tag and returns what follows it. */
@@ -1439,7 +3035,7 @@ s32 func_001C37F0(HddWork *w) {
     u8 *a = buf + 8;
     u8 *b = buf + 0x108;
 
-    if (func_001C39A0(buf) < 0) {
+    if (func_001C39A0((u16 *)buf) < 0) {
         return -1;
     }
     func_001C36A0(a);
@@ -1447,6 +3043,11 @@ s32 func_001C37F0(HddWork *w) {
     func_001C3720(b);
     func_001C3790(b);
     return 0;
+}
+
+/* Restores the 0x4234 bytes at D_00301D60 from the save. */
+void func_001C3700(u8 *b) {
+    memcpy(D_00301D60, b, 0x4234);
 }
 
 void func_001C36A0(u8 *a) {
@@ -1479,4 +3080,70 @@ void func_001C35D0(u8 *b) {
 void func_001C3790(u8 *b) {
     memcpy(D_00324580, b + 0x2FBC0, 0x8000);
     memcpy(D_00334580, b + 0x37BC0, 0x40);
+}
+
+/* Scrambles the save: header (magic 0x6756, key, sum of the plain halfwords), then each halfword xored with a key
+   that steps through key * 0xB0 mod 0xFF53. */
+void func_001C38E0(u16 *s) {
+    s32 i;
+    u16 key = func_001ADEF0(1);
+    u16 *sum = s + 2;
+
+    s[0] = 0x6756;
+    s[1] = key;
+    s[2] = 0;
+    s[3] = 0;
+    s += 4;
+    for (i = 0; i < 0x1FE5C; i++) {
+        *sum += *s;
+        *s ^= key;
+        s++;
+        if (key == 0) {
+            key = 1;
+        }
+        key = key * 0xB0 % 0xFF53;
+    }
+}
+
+/* Unscrambles the save: 0 good, -1 not a save, -2 the sum is wrong. */
+s32 func_001C39A0(u16 *s) {
+    u16 key;
+    s32 i;
+    u16 sum;
+    u16 total;
+
+    if (s[0] != 0x6756) {
+        return -1;
+    }
+    key = s[1];
+    total = 0;
+    sum = s[2];
+    s += 4;
+    for (i = 0; i < 0x1FE5C; i++) {
+        *s ^= key;
+        total += *s;
+        s++;
+        if (key == 0) {
+            key = 1;
+        }
+        key = key * 0xB0 % 0xFF53;
+    }
+    if (sum != total) {
+        return -2;
+    }
+    return 0;
+}
+
+/* Reads the save pack (D_00234B68) into buf, waiting for it, and takes the save's files from it. */
+void func_001C3A60(void *buf) {
+    char *name = D_00234B68;
+    ADXF adxf;
+
+    while ((adxf = ADXF_Open(name, 0)) == 0) {
+    }
+    ADXF_ReadNw(adxf, ADXF_GetFsizeSct(adxf), buf);
+    while (ADXF_GetStat(adxf) != 3) {
+    }
+    ADXF_Close(adxf);
+    func_001BF610((s32 *)buf);
 }

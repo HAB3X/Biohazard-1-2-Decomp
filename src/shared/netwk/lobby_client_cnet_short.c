@@ -37,15 +37,15 @@ s32 func_00556F20(u8 n, u8 *ids, s32 cb) {
     s32 i;
 
     if (D_0064C608[0] == 0) {
-    memset(D_006876D9, 0, 0x30);
-    memset(D_0067E7C4, 0, 0x690C);
-    if (n > 0x30) {
-        n = 0x30;
+    memset(D_006876D9, 0, BY_GAME(0x30, 0xB));
+    memset(D_0067E7C4, 0, BY_GAME(0x690C, 0xC0C));
+    if (n > BY_GAME(0x30, 0xB)) {
+        n = BY_GAME(0x30, 0xB);
     }
     D_006876D8[0] = n;
     D_0067E7C4[0] = n;
     for (i = 0; i < n; i++) {
-        ((u8 *)&CnetSys_w + i)[0x3C029] = ids[i];
+        ((u8 *)&CnetSys_w + i)[BY_GAME(0x3C029, 0x36755)] = ids[i];
     }
     D_0064C5EC[0] = cb;
     D_0064C608[0] = 1;

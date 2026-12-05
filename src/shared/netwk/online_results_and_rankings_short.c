@@ -151,6 +151,22 @@ extern u8 D_0062DCC0[];
 void func_00542840(u8 *);
 void *memset(void *, int, unsigned int);
 
+#ifdef VERSION_F2
+extern u8 D_0062B670[], D_0062EB00[], D_0062DCBC[], D_0062DCC0[];
+void func_005AC0C0(void) {
+    D_0062E231[0] = 0;
+    D_0062E230[0] = 2;
+    D_0062E23E[0] = 0;
+    D_0062E23F[0] = 0;
+    D_0062E240[0] = 0;
+    D_0062E241[0] = 0;
+    func_00542840((u8 *)D_0062E230);
+    D_0062DCBC[0] = 0;
+    D_0062DCC0[0] = 0;
+    memset(D_0062B670, 0, 0x1464);
+    memset(D_0062EB00, 0, 0x20);
+}
+#else
 void func_005AC0C0(void) {
     SoftKeyboard_exit();
     Lb_mix_init_member();
@@ -164,6 +180,7 @@ void func_005AC0C0(void) {
     D_0062DCC0[0] = 0;
     memset(PlazaInfo, 0, 0x28C8);
 }
+#endif
 
 void func_005AC140(s8 *w, s32 how) {
     switch (how) {
@@ -175,7 +192,7 @@ void func_005AC140(s8 *w, s32 how) {
         break;
     case 1:
         w[0xE] = 4;
-        w[0xF] = 0;
+        w[0xF] = BY_GAME(0, 3);
         w[0x10] = 0;
         w[0x11] = 0;
         break;
@@ -193,12 +210,12 @@ void func_005AC140(s8 *w, s32 how) {
         break;
     }
     w[1] = 0;
-    w[0x962] = 0;
+    w[BY_GAME(0x962, 0x98A)] = 0;
     func_00542840((u8 *)w);
     func_00551170(0x4C);
     w[0x443] = 1;
-    w[0x458] = 2;
-    w[0x459] = 2;
+    w[BY_GAME(0x458, 0x45C)] = 2;
+    w[BY_GAME(0x459, 0x45D)] = 2;
     SoftKeyboard_exit();
 }
 
@@ -405,10 +422,14 @@ void func_005AFBD0(NetResult r) {
 }
 
 void func_005AFC50(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x12) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x12, 0x13)) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
+#ifdef VERSION_F2
+            enter_roomlist_screen(D_0062DCC0[0]);
+#else
             func_005AC0C0();
+#endif
         } else {
             enter_screen_mode(4);
         }
@@ -647,10 +668,14 @@ void func_005B40E0(NetResult res) {
 }
 
 void func_005B4150(NetResult res) {
-    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x18) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x18, 0x19)) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
+#ifdef VERSION_F2
+            enter_roomlist_screen(D_0062DCC0[0]);
+#else
             func_005AC0C0();
+#endif
         } else {
             D_0062E23E[0] = 0;
             D_0062E23F[0] = 0;
@@ -701,6 +726,34 @@ void func_005AF700();
 s32 input_pressed(s32);
 void func_001B6F00(s32);
 /* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them. */
+#ifdef VERSION_F2
+void func_005AC3A0(s8 *w) {
+    s32 i;
+
+    switch (w[0xF]) {
+    case 0:
+        w[0xF]++;
+        w[0x974] = 0;
+        func_005AEE70();
+        func_00550EC0(0x76);
+        w[0x45A] = 1;
+        break;
+    case 1:
+        w[0xF]++;
+        memset(PlazaInfo, 0, 0x28C8);
+        for (i = 0x1D; i >= 0; i--) {
+            *(u16 *)((u8 *)PlazaInfo + i * 0x15C) = i + 1;
+        }
+        timeout_counter_reset();
+        w[0x42B] = 9;
+        cnLBS_Read_RoomAllocation(0, 0xB7, func_005AF700);
+        break;
+    case 2:
+        timeout_counter_tick();
+        break;
+    }
+}
+#else
 void func_005AC3A0(s8 *w) {
     s32 i;
 
@@ -728,6 +781,7 @@ void func_005AC3A0(s8 *w) {
         break;
     }
 }
+#endif
 
 extern u16 D_0062DCBA[];
 extern u8 D_0062DA00[];
@@ -820,48 +874,53 @@ void func_005ABF20(NetResult res) {
 }
 
 /* Moves the row cursor left and right over the entries that exist, wrapping round. */
+/* The rows func_005AD480 moves through: File 1 has rows 0-4, File 2 rows 1-11. */
+#define ROW_FIRST BY_GAME(0, 1)
+#define ROW_LAST BY_GAME(4, 0xB)
 void func_005AD480(u8 *w) {
-    s32 row = *(s16 *)(w + 0x520);
+    s32 row = *(s16 *)(w + BY_GAME(0x520, 0x534));
     s32 tries;
 
     if (input_pressed(0x40004) != 0) {
         row--;
         tries = 0;
-        if (row < 0) {
-            row = 4;
+        if (row < ROW_FIRST) {
+            row = ROW_LAST;
         }
-        for (; *(s16 *)(w + 0x49E + row * 2) < 0;) {
-            if (--row < 0) {
-                row = 4;
+        for (; *(s16 *)(w + BY_GAME(0x49E, 0x4B2) + row * 2) < 0;) {
+            if (--row < ROW_FIRST) {
+                row = ROW_LAST;
             }
             if (++tries > 0x10) {
-                row = 0;
+                row = ROW_FIRST;
                 break;
             }
         }
-        if (*(s16 *)(w + 0x520) != row) {
+        if (*(s16 *)(w + BY_GAME(0x520, 0x534)) != row) {
             func_001B6F00(0);
         }
-        *(s16 *)(w + 0x520) = row;
+        *(s16 *)(w + BY_GAME(0x520, 0x534)) = row;
     } else if (input_pressed(0x80008) != 0) {
         row++;
         tries = 0;
-        if (row > 4) {
-            row = 0;
+        if (row > ROW_LAST) {
+            row = ROW_FIRST;
         }
-        for (; *(s16 *)(w + 0x49E + row * 2) < 0;) {
-            if (++row > 4) {
-                row = 0;
+        for (; *(s16 *)(w + BY_GAME(0x49E, 0x4B2) + row * 2) < 0;) {
+            if (++row > ROW_LAST) {
+                row = ROW_FIRST;
             }
             if (++tries > 0x10) {
-                row = 0;
+                row = ROW_FIRST;
                 break;
             }
         }
-        if (*(s16 *)(w + 0x520) != row) {
+        if (*(s16 *)(w + BY_GAME(0x520, 0x534)) != row) {
             func_001B6F00(0);
         }
-        *(s16 *)(w + 0x520) = row;
+        *(s16 *)(w + BY_GAME(0x520, 0x534)) = row;
     }
-    *(s16 *)(w + 6) = ((s16 *)(w + 0x49E))[*(s16 *)(w + 0x520)];
+    *(s16 *)(w + 6) = ((s16 *)(w + BY_GAME(0x49E, 0x4B2)))[*(s16 *)(w + BY_GAME(0x520, 0x534))];
 }
+#undef ROW_FIRST
+#undef ROW_LAST

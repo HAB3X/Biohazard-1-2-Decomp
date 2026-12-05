@@ -33,7 +33,7 @@ s32 func_00540080();
 s32 func_00540240();
 s32 func_00542840(void *);
 s32 func_00542BF0(s16, s32, s32, s32 *);
-s32 func_00546120();
+s32 func_00542DD0();
 s32 func_00542E90();
 s32 func_00548020();
 void *func_00548050();
@@ -81,7 +81,7 @@ void ui_task_anim_reset(void *arg0);
 void func_005431E0(void) {
     *(s8 *)0x3137A0 = 0;
     memset(D_0062E230, 0, 0x79F4);
-    func_00546120();
+    func_00542DD0();
     ui_sound_play_b(0, 1);
     func_001AE8E0(0);
     D_0062E237[0] = 1;
@@ -105,7 +105,7 @@ void func_005432B0(void) {
     func_00540080();
     *(s8 *)0x3137A0 = 0;
     memset(D_0062E230, 0, 0x79F4);
-    func_00546120();
+    func_00542DD0();
     ui_sound_play_b(0, 1);
     func_001AE8E0(0);
     D_0062E237[0] = 1;
@@ -165,19 +165,6 @@ s32 menu_enter_state0(s32 arg0, u8 *arg1) {
     func_005CF7E0(arg1, 0);
     ui_alloc_render_record(arg1, 2);
     return 0;
-}
-
-void func_005D0110(void *arg0) {
-    SoftKeyboard_exit();
-    *(s8 *)((u8 *)arg0 + 0) = 0xB;
-    *(s8 *)((u8 *)arg0 + 1) = 0;
-    *(s8 *)((u8 *)arg0 + 0xF) = 0;
-    *(s8 *)((u8 *)arg0 + 0xE) = 0;
-    *(s8 *)((u8 *)arg0 + 0x10) = 0;
-    *(s8 *)((u8 *)arg0 + 0x11) = 0;
-    *(s8 *)((u8 *)arg0 + 0x12) = 0;
-    *(s8 *)((u8 *)arg0 + 0x13) = 0;
-    func_00542840(arg0);
 }
 
 s32 room_action_dispatch(s32 arg0, void *arg1) {

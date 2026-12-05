@@ -15,6 +15,7 @@
 #include "mh2/ave.h"
 #include "mh2/net_sockets.h"
 #include "mh2/libkernl.h"
+extern s32 Err_no[4], Err_hno[4];
 #pragma optimization_level 4
 
 void *memset(void *p, s32 c, u32 n);
@@ -131,4 +132,24 @@ void net_clear_host_cache(void) {
     memset(gHostCache, 0, 2464U);
     gHostCacheNext = 0;
     NetSock_Unlock();
+}
+
+s32 *__sceNetGlueErrnoLoc(void) {
+    return Err_no;
+}
+
+s32 *__sceNetGlueHErrnoLoc(void) {
+    return Err_hno;
+}
+
+s32 sceNetGlueAbortResolver(void) {
+    return -1;
+}
+
+s32 sceNetGlueThreadInit(void) {
+    return 0;
+}
+
+s32 sceNetGlueThreadTerminate(void) {
+    return 0;
 }

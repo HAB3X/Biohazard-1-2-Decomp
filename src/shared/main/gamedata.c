@@ -458,6 +458,89 @@ void func_001B1BF0(u8 *buf) {
     }
 }
 
+s32 roster_id_present_in_any_group(Slot1468 *m);
+
+s32 func_001A8AD0(s32 module, s32 b);
+
+
+
+void func_001B0990(void);
+void func_001B1180(void);
+void func_001B0A10(void);
+void func_005BA2B0(void);
+void func_00548CD0(void);
+void flSndAllStop(void);
+void func_001AD470(void);
+void func_003419C0(void);
+void func_001B9E90(void);
+void func_00347950(void);
+void func_001B2CC0(void);
+void func_001BA870(void);
+void func_341B20(void);
+void func_001B9140(s32 a);
+void func_001B8F00(void);
+void func_001B6700(void);
+void func_001AE6D0(void);
+void clr_shell_work(void);
+void func_001AE560(void);
+void func_001A96D0(void);
+void func_001B69B0(void);
+void func_001BB190(void);
+void func_001B6850(void);
+extern s16 D_0023BB94, D_0023BB98;
+
+/* Releases what the game loaded: the scenario's models (when module 2 is loaded), textures and the sounds. */
+void func_001AE600(void) {
+    if (func_001A8AD0(2, 0)) {
+        func_005BB110(2, -1);
+        group_table_free_all();
+    }
+    func_001CFC50();
+    func_001B0990();
+    func_001B1180();
+    func_001B0A10();
+    if (func_001A8AD0(2, 0)) {
+        func_005BA2B0();
+    }
+    if (func_001A8AD0(3, 0)) {
+        func_00548CD0();
+    }
+    flSndAllStop();
+    func_001AD470();
+    func_003419C0();
+    func_001CFC50();
+    func_001B9E90();
+    func_00347950();
+    func_001B2CC0();
+    func_001BA870();
+}
+
+/* Ends a game: stops sound and effects, clears the tasks and the game's work. */
+void func_001AE710(void) {
+    D_0023BB94 = 0;
+    func_341B20();
+    func_001AD470();
+    flSndAllStop();
+    func_001B9140(3);
+    func_001B8F00();
+    func_001B6700();
+    if (func_001A8AD0(2, 0)) {
+        if (D_00306590.unk0 != 0 || D_0023BB98 == 1) {
+            func_001AE6D0();
+            clr_shell_work();
+        }
+    }
+    if (func_001A8AD0(3, 0)) {
+        clr_shell_work();
+    }
+    func_001AE560();
+    D_0023BB98 = 0;
+    func_001A96D0();
+    func_001B69B0();
+    func_001BB190();
+    func_001B6850();
+}
+
 void func_001B0450(Slot1468 *m) {
     s32 i;
     s32 g;
@@ -487,7 +570,67 @@ void func_001B0450(Slot1468 *m) {
     m->nparts = 0;
 }
 
-s32 func_001B0620(Slot1468 *m);
+/* Releases a model's part groups, texture ids and motion handle, keeping its parts. */
+void func_001B0540(Slot1468 *m) {
+    s32 i;
+    s32 g;
+    s32 off;
+
+    if (m->buf == NULL) {
+        return;
+    }
+    for (i = 0; i < m->nparts; i++) {
+        off = i * 0x98;
+        g = ((ModelPart *)(m->buf + off))->group;
+        if (g != -1 && g != 0) {
+            func_0018BF70(g);
+            func_001B0120(((ModelPart *)(m->buf + off))->group);
+            ((ModelPart *)(m->buf + off))->group = 0;
+        }
+    }
+    func_001B0B30(m);
+    if (m->unk80C != 0) {
+        flReleaseInitMotionSetHandle(m->unk80C);
+        handle_table64_remove(m->unk80C);
+        m->unk80C = 0;
+    }
+    m->nparts = 0;
+}
+
+/* Releases a model's parts: their groups only when no scenario model shares them (returned: 1 when one does, or
+   when there are no parts). */
+s32 func_001B0620(Slot1468 *m) {
+    s32 i;
+    s32 g;
+    s32 shared;
+    s32 off;
+
+    if (m->buf == NULL) {
+        return 1;
+    }
+    shared = roster_id_present_in_any_group(m) == 1;
+    for (i = 0; i < m->nparts; i++) {
+        off = i * 0x98;
+        g = ((ModelPart *)(m->buf + off))->group;
+        if (g != -1 && g != 0) {
+            if (!shared) {
+                func_0018BF70(g);
+                func_001B0120(((ModelPart *)(m->buf + off))->group);
+            }
+            ((ModelPart *)(m->buf + off))->group = 0;
+        }
+    }
+    if (m->unk80C != 0) {
+        flReleaseInitMotionSetHandle(m->unk80C);
+        handle_table64_remove(m->unk80C);
+        m->unk80C = 0;
+    }
+    func_001B1BF0(m->buf);
+    m->buf = NULL;
+    m->nparts = 0;
+    return shared;
+}
+
 
 void func_001B0730(Slot1468 *m) {
     if (func_001B0620(m) != 1) {

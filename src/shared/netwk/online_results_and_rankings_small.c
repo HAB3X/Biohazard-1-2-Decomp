@@ -393,6 +393,20 @@ void func_005AB490(void) {
     memset(D_0062EB00, 0, 0x20);
 }
 
+#ifdef VERSION_F2
+extern u8 D_0024B480[8];
+void func_005AB530(void) {
+    D_0062E23E[0] = 0;
+    D_0062E23F[0] = 0;
+    D_0062E230[0] = 2;
+    D_0062E240[0] = 0;
+    D_0062E241[0] = 0;
+    func_00542840((u8 *)D_0062E230);
+    D_0062DCC0[0] = 0;
+    memset(D_0062EB00, 0, 0x20);
+    memset(D_0024B480, 0xFF, 8);
+}
+#else
 void func_005AB530(void) {
     D_0062E23F[0] = 0;
     D_0062E240[0] = 0;
@@ -405,7 +419,21 @@ void func_005AB530(void) {
     memset(D_0062BED0, 0, 0x1B30);
     memset(D_0062EB00, 0, 0x20);
 }
+#endif
 
+#ifdef VERSION_F2
+extern u8 D_0062EE36[];
+extern s8 D_0062EB06[];
+void func_005AB5C0(void) {
+    D_0062E230[0] = 2;
+    D_0062E231[0] = 0;
+    D_0062E23E[0] = 0;
+    D_0062E23F[0] = 0;
+    D_0062E240[0] = 0;
+    D_0062E241[0] = 0;
+    D_0062EB06[0] = D_0062EE36[0];
+}
+#else
 void func_005AB5C0(void) {
     if (((s8 *)D_008B90A0)[3] == 0) {
         D_0062E230[0] = 0xC;
@@ -418,6 +446,7 @@ void func_005AB5C0(void) {
     D_0062E240[0] = 0;
     D_0062E241[0] = 0;
 }
+#endif
 
 void func_005A9930();
 void func_005AB6A0();
@@ -497,7 +526,7 @@ void func_005AD5D0(s8 *w) {
         func_005AE130();
         break;
     case 4:
-        w[0x94C] = 4;
+        w[BY_GAME(0x94C, 0x974)] = 4;
         set_prompt_state(0x89);
         break;
     case 5:
@@ -506,6 +535,16 @@ void func_005AD5D0(s8 *w) {
     case 6:
         func_005AE450();
         break;
+#ifdef VERSION_F2
+    case 7:
+        w[0x974] = 4;
+        set_prompt_state(0xB8);
+        break;
+    case 8:
+        w[0x974] = 4;
+        set_prompt_state(0xB9);
+        break;
+#endif
     }
 }
 
@@ -553,9 +592,13 @@ s32 func_005AEA60(void) {
     case 4:
         return 0;
     }
+#ifdef VERSION_F2
+    D_0062E673[0] = 1;
+#else
     D_0062E23F[0] = 4;
     D_0062E673[0] = 1;
     D_0062E240[0] = 0;
+#endif
     clear_task_busy_flag((u8 *)D_0062E230);
     D_0062E66E[0] = 0;
     D_0062E66D[0] = 0x4C;
@@ -576,6 +619,11 @@ void func_005AEB10(u8 *o) {
     case 2:
         func_005AEDA0(o);
         break;
+#ifdef VERSION_F2
+    case 3:
+        func_00540820(o);
+        break;
+#endif
     }
 }
 
@@ -863,6 +911,32 @@ void lobby_substate_dispatch(u8 *o) {
     }
 }
 
+#ifdef VERSION_F2
+extern s8 D_0062EB07[], D_0062EB08[];
+extern u8 D_0062EB7E[];
+void func_005B1AB0(s8 *w) {
+    if (w[0x975] != 0 || w[0x976] != 0) {
+        w[0xF] = 4;
+        w[0x10] = 0;
+    } else {
+        w[0xF]++;
+        w[0x10] = 0;
+    }
+    w[0x563] = 0;
+    func_00548020();
+    if ((s8)D_0062EB7E[0] != 0) {
+        D_0062EB06[0] = 1;
+        D_0062EB08[0] = 1;
+    } else {
+        D_0062EB06[0] = 0;
+        D_0062EB08[0] = 0;
+    }
+    D_0062EB07[0] = 0;
+    *(s32 *)(w + 0x97C) = 0x3C;
+    *(s32 *)(w + 0x980) = 0x14;
+    w[0x977] = 0;
+}
+#else
 void func_005B1AB0(s8 *w) {
     w[0x8D6] = 0;
     w[0x8D7] = 0;
@@ -881,6 +955,7 @@ void func_005B1AB0(s8 *w) {
     *(s32 *)(w + 0x958) = 0x14;
     w[0x94F] = 0;
 }
+#endif
 
 void screen_advance_step(u8 *o) {
     ((s8 *)o)[0xF]++;
@@ -896,6 +971,36 @@ void func_005B3DB0();
 void func_0055C6A0(u16, void (*)());
 extern u8 D_0062DCC0[];
 
+#ifdef VERSION_F2
+void softkbd_try_open(void);
+void func_005A3680(s32);
+void func_005B1E90(u8 *obj) {
+    s8 *w = (s8 *)obj;
+
+    if (w[0x977] != 0) {
+        w[0x977] = 0;
+        func_0055C6A0(D_0062DCC0[0], func_005B3DB0);
+    }
+    softkbd_try_open();
+    if (func_005A7CE0() == 0) {
+        w[0x98A] = 1;
+        if (input_pressed(0x20) != 0) {
+            w[0xF]++;
+            w[0x10] = 0;
+            func_001B6F00(1);
+            *(s16 *)(w + 0x16) = 8;
+            w[0x98A] = 0;
+        } else if (input_pressed(0x10) != 0) {
+            func_001B6F00(2);
+            w[0x8FF] = 1;
+            w[0x98A] = 0;
+        } else {
+            cursor_nav_byte(w + 0x8FF, 1, 3);
+        }
+    }
+    func_005A3680(2);
+}
+#else
 void func_005B1E90(u8 *obj) {
     s8 *w = (s8 *)obj;
 
@@ -924,6 +1029,7 @@ void func_005B1E90(u8 *obj) {
     }
     func_005A8650(0);
 }
+#endif
 
 void func_005B1F70(u8 *o) {
     ((s8 *)o)[0xF]++;
@@ -1015,6 +1121,9 @@ void func_005B2730(s8 *w) {
     }
 }
 
+#ifdef VERSION_F2
+void Lb_mix_init_member();
+#endif
 void func_005B2800(s8 *w, s32 again) {
     if (again == 0) {
         w[1] = 0;
@@ -1031,11 +1140,14 @@ void func_005B2800(s8 *w, s32 again) {
         w[0x443] = 1;
     }
     func_00542840((u8 *)w);
+#ifdef VERSION_F2
+    Lb_mix_init_member();
+#endif
     clear_task_busy_flag((u8 *)w);
     w[0x43D] = 0x4C;
     w[0x43E] = 0;
     SoftKeyboard_exit();
-    w[0x459] = 2;
+    w[BY_GAME(0x459, 0x45D)] = 2;
 }
 
 extern u8 D_0062EB7D[], D_0062EB7E[];
@@ -1164,12 +1276,25 @@ void func_005B4390(CNET_RES res) {
     }
 }
 
+#ifdef VERSION_F2
+extern s32 D_0086BDEC[];
+void func_00543980();
+void Lb_mix_init_member();
+void func_005B43E0(CNET_RES res) {
+    if (D_0062E230[0] != 6 && (u8)D_0062E65B[0] == 0x22) {
+        D_0062E65B[0] = 0;
+        func_00543980(D_0062E230, D_0086BDEC[0]);
+        Lb_mix_init_member();
+    }
+}
+#else
 void func_005B43E0(CNET_RES res) {
     if (D_0062E230[0] != 6 && (u8)D_0062E65B[0] == 0x21) {
         D_0062E65B[0] = 0;
         func_005407B0(D_0062E230);
     }
 }
+#endif
 
 void func_005B5330(u8 *o) {
     if (D_0062E777[0] != 0) {
@@ -1982,6 +2107,34 @@ s32 func_005B9550(s8 *w) {
     return 0;
 }
 
+/* The answer to request 0x16: counts it, noting whether it worked. */
+void func_005B9610(NetResult res) {
+    if (D_0062E230[0] != 6 && (u8)D_0062E65B[0] == 0x16) {
+        D_0062E65B[0] = 0;
+        if (res.val == 0) {
+            D_0023C1D0++;
+            D_0023C1CC = 1;
+        } else {
+            D_0023C1D0++;
+            D_0023C1CC = -1;
+        }
+    }
+}
+
+/* The answer to request 0x17, counted the same way. */
+void func_005B9680(NetResult res) {
+    if (D_0062E230[0] != 6 && (u8)D_0062E65B[0] == 0x17) {
+        D_0062E65B[0] = 0;
+        if (res.val == 0) {
+            D_0023C1D0++;
+            D_0023C1CC = 1;
+        } else {
+            D_0023C1D0++;
+            D_0023C1CC = -1;
+        }
+    }
+}
+
 void txn_set_action_1(u8 *o) {
     o[1] = 1;
     o[0xE] = 0;
@@ -2006,6 +2159,35 @@ void txn_set_action_6(u8 *o) {
     o[0x11] = 0;
 }
 
+#ifdef VERSION_F2
+void func_005B9750(s8 *w) {
+    if (w[0] == 0xC) {
+        w[0xE] = 3;
+        w[0xF] = 0;
+        w[0x10] = 0;
+        w[0x11] = 0;
+        w[0x8FF] = 0;
+        w[0x900] = w[0x44C];
+        w[0x901] = 0;
+        func_00548020();
+    } else if (w[0] == 4) {
+        w[0xE] = 0;
+        w[0xF] = 6;
+        w[0x10] = 0;
+        w[0x11] = 0;
+    } else {
+        if (w[0x1043] != 0) {
+            w[0xE] = 4;
+        } else {
+            w[0xE] = 0;
+        }
+        w[0xF] = 0;
+        w[0x10] = 0;
+        w[0x11] = 0;
+    }
+    w[1] = 0;
+}
+#else
 void func_005B9750(s8 *w) {
     if (w[0] == 0xE) {
         w[0xE] = 3;
@@ -2032,6 +2214,7 @@ void func_005B9750(s8 *w) {
     }
     w[1] = 0;
 }
+#endif
 
 extern char D_0062FC0C[];
 s32 strncmp(const char *, const char *, u32);
@@ -2327,9 +2510,16 @@ void set_substate5_with_val(u8 *o, s32 v) {
     *(s32 *)(o + 8) = v;
 }
 
+#ifdef VERSION_F2
+extern s32 D_0062E34C[];
+#endif
 void func_005BCE10(s8 *arg0) {
     *arg0 += 1;
+#ifdef VERSION_F2
+    D_0023C1E4 = D_0062E34C[0];
+#else
     D_0023C1E4 = 0x4650;
+#endif
 }
 
 typedef struct { u8 unk0; u8 unk1; u8 unk2[2]; s8 unk4; u8 unk5[0x1D]; s16 unk22; } ObMark;
@@ -2351,7 +2541,9 @@ void func_005BCF80(s8 *w) {
         }
         break;
     case 1:
+#ifndef VERSION_F2
         func_00542DD0();
+#endif
         func_00548020();
         func_005BCA60();
         break;
@@ -2770,6 +2962,20 @@ extern u8 D_0023C0C0;
 extern u8 D_0068BA70[];
 extern s16 D_005E9C80[][2];
 /* Splits the room list into the rooms of kind 1 and kind 2 (kind 3 counts as both) for the two-column list. */
+#ifdef VERSION_F2
+void build_menu_node_list();
+void register_render_callback();
+s32 func_005BD3A0(s8 *screen, s8 *state) {
+    state[0]++;
+    state[7] = 0;
+    state[8] = 0;
+    screen[0x454] = 0;
+    func_00548020();
+    build_menu_node_list();
+    register_render_callback();
+    return -1;
+}
+#else
 s32 func_005BD3A0(s8 *screen, s8 *state) {
     s32 count = 0;
     s32 i;
@@ -2804,6 +3010,7 @@ s32 func_005BD3A0(s8 *screen, s8 *state) {
     register_render_callback();
     return -1;
 }
+#endif
 
 /* Places the cursor beside the player in slot w[2]. */
 void func_005BB280(s8 *w) {

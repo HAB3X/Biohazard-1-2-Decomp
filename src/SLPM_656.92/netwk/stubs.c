@@ -34,7 +34,7 @@ s32 func_0058D560(void);
 s32 FAskRom_Close(void);
 s32 func_0059FD50(void);
 s32 func_005A1E70(void);
-void func_005C4B60(void);
+void func_005CD370(void);
 void func_005C85B0(void);
 s32 func_005C8690(void);
 void func_005C8750(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -121,9 +121,6 @@ s32 func_0059FD50(void) {
 
 s32 func_005A1E70(void) {
     return func_005542C0();
-}
-
-void func_005C4B60(void) {
 }
 
 void func_005C85B0(void) {

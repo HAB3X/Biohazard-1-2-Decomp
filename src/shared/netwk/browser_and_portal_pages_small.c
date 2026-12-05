@@ -139,6 +139,12 @@ void To_QuitMain_Init(u8 mode) {
 
 void To_NetErrorDialog(void) {
     D_0023C094[1] = 7;
+#ifdef VERSION_F2
+    D_0023C090[0] = 0;
+    D_0023C090[1] = 1;
+    D_0023C090[2] = 5;
+    D_0023C090[3] = 0;
+#endif
     D_0023C08C->unk68E85 = 0xB;
     D_0023C08C->unk68E86 = 2;
 }
@@ -153,7 +159,12 @@ extern char *D_005E2C30[];
 extern char *D_005E2510[];
 extern char *D_23B5C0[2];
 extern char *D_005E2578[];
+#ifdef VERSION_F2
+#define D_23B5F0 D_005E1A00   /* File 2: this table is too big for small data */
+extern char *D_005E1A00[];
+#else
 extern char *D_23B5F0[2];
+#endif
 
 void *memset(void *, int, unsigned int);
 extern u8 *D_0023C098;

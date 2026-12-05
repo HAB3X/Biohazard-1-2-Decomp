@@ -190,6 +190,10 @@ void func_001BAAB0(void) {
     }
 }
 
+s32 func_001BAB70(void) {
+    return D_002F8800.state == 1;
+}
+
 /* The brightness option: above 0x80 the screen is brightened (added white), below it darkened. */
 void func_001BAB90(void) {
     u32 b = D_00306590.brightness;

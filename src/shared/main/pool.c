@@ -15,6 +15,11 @@ extern s32 D_0023BB30;           /* per-frame callbacks registered */
 extern void (*D_0029B0D0[])(void);
 extern s16 D_0023BB74;
 u32 plplNext(u32 *list);  /* util.c */
+void plplAdd(u32 *item, u32 *list);  /* util.c */
+extern f32 D_00239CD0;
+DrawCb *func_001B1810(void);
+void func_001B1880(void);
+void func_001B18B0(DrawCb *e, u32 *head);
 
 typedef struct {
     f32 v[4];
@@ -77,6 +82,49 @@ void func_001B13D0(void) {
 
 /* Depth-sorted draw callbacks: 0xA0 buckets threaded into one list (D_002FAAE0); an entry is
    linked in after its bucket (plplAdd), so walking the list visits them far to near. */
+/* Queues fn(arg) in bucket 0x9F - depth: depth, or -1 when depth is 0x100 or more or the pool is empty.
+   @bug: depths 0xA0-0xFF pass the check and index before the buckets. */
+s32 func_001B1600(void *fn, void *arg, s32 depth) {
+    DrawCb *e;
+
+    if ((e = func_001B1810()) == NULL) {
+        return -1;
+    }
+    if (depth >= 0x100) {
+        func_001B1880();
+        return -1;
+    }
+    e->fn = (void (*)(DrawCb *))fn;
+    e->arg = arg;
+    e->depth = depth;
+    e->pos[2] = D_00239CD0;
+    plplAdd((u32 *)e, &D_002FAAE0[0x9F - depth]);
+    return depth;
+}
+
+/* Queues fn(arg) at distance dist (0 to 50000) from the camera: its bucket, or -1. */
+s32 func_001B16A0(void *fn, void *arg, f32 dist) {
+    DrawCb *e;
+    s32 far = 50000;
+
+    if ((e = func_001B1810()) == NULL) {
+        return -1;
+    }
+    if (dist < 0.0f) {
+        dist = 0.0f;
+    }
+    if (!(dist <= (f32)far)) {
+        func_001B1880();
+        return -1;
+    }
+    e->fn = (void (*)(DrawCb *))fn;
+    e->arg = arg;
+    e->pos[2] = dist;
+    e->depth = 128.0f * (dist / (f32)far);
+    func_001B18B0(e, &D_002FAAE0[127 - e->depth]);
+    return e->depth;
+}
+
 /* Runs this frame's draw callbacks. */
 void func_001B17C0(void) {
     u32 p = (u32)D_002FAAE0;

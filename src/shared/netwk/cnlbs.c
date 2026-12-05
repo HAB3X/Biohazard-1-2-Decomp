@@ -1038,6 +1038,9 @@ void func_00561740(void) {
         BsUrlSet(D_0023C08C->unk4F97C, D_0023C098->url);
         func_0056DFE0(D_0023C08C->unk4F97C);
         D_0023C05C = 0;
+#ifdef VERSION_F2
+        f2_D_0024B328 = 1;
+#endif
         D_0023C090[2] = 5;
     } else {
         D_0023C090[1] = 2;
@@ -1106,6 +1109,46 @@ void func_005D15B0(u8 *w) {
 }
 
 /* Runs the step byte 0xe of o selects. */
+#ifdef VERSION_F2
+void lobby_state0_area_select(u8 *);
+void softkbd_try_open(void);
+s32 func_005A7CE0(void);
+void f2_func_005D1AE0(u8 *);
+void lobby_state2_dispatch(u8 *);
+void func_005D2680(u8 *, s32);
+void func_005D2B80();
+void func_005D1600(u8 *o) {
+    switch (*(s8 *)(o + 0xe)) {
+    case 0:
+        lobby_state0_area_select(o);
+        break;
+    case 1:
+        softkbd_try_open();
+        func_005A7CE0();
+        f2_func_005D1AE0(o);
+        break;
+    case 2:
+        softkbd_try_open();
+        func_005A7CE0();
+        lobby_state2_dispatch(o);
+        break;
+    case 3: {
+        s32 r;
+
+        softkbd_try_open();
+        r = func_005A7CE0();
+        if (r == 0) {
+            o[0x98A] = 1;
+        }
+        func_005D2680(o, r);
+        break;
+    }
+    case 4:
+        func_005D2B80();
+        break;
+    }
+}
+#else
 void func_005D1600(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
@@ -1119,6 +1162,7 @@ void func_005D1600(u8 *o) {
         break;
     }
 }
+#endif
 
 void func_001AF7B0(void);
 void func_005D1830(u8 *);

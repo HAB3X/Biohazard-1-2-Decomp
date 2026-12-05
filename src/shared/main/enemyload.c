@@ -648,6 +648,22 @@ s32 roster_id_present_in_any_group(Slot1468 *m) {
     return 0;
 }
 
+/* The same test as roster_id_present_in_any_group, a second copy in the original. */
+s32 member_list_intersects_active_group_dup(Slot1468 *m) {
+    EnemyModel *e;
+    s32 i;
+
+    if (m == NULL) {
+        return 0;
+    }
+    for (e = D_00321390, i = 0; i < 0x10; i++, e++) {
+        if (e->refs != 0 && (e->flags & 4) && e->model != NULL && actors_share_common_element(e->model, m) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* Motion buffers. */
 // src: PAL-SERVER 0x001CE4B0 GUESS (confidence: high)
 void group_slot_free_by_ids(u16 type, u16 kind) {
@@ -796,6 +812,22 @@ void collect_state1_entity_ids(u16 *models, u16 *texs, u16 *motions) {
                 motions += 2;
             }
             s++;
+        }
+    }
+}
+
+/* The model and texture ids of the entries in group 2. */
+void collect_state2_entity_ids(u16 *models, u16 *texs) {
+    EnemyModel *m = D_00321390;
+    EnemyTex *t = D_00321450;
+    s32 i;
+
+    for (i = 0; i < 0x10; i++, m++, t++) {
+        if (m->refs != 0 && m->group == 2) {
+            *models++ = m->id;
+        }
+        if (t->refs != 0 && t->group == 2) {
+            *texs++ = t->id;
         }
     }
 }

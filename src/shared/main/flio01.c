@@ -80,3 +80,31 @@ int file_size_query(char *name) {
     ADXM_Unlock();
     return size;
 }
+
+/* The disc lock, under the names the symbol lists give its two functions (flFileWrite's too). */
+void MWSFD_GetCcirFx(void);
+void MWSFD_CnvFrmUpHalfARGB8888(void);
+
+/* Reads size bytes of a disc file into buf: 1, or 0 when it can't be opened. flFileWrite's counterpart. */
+int func_0018D2A0(char *name, void *buf, int size) {
+    char path[0x800];
+    char *p;
+    int fd;
+
+    strcpy(path, lit_269_0035BE00);
+    p = path + strlen(path);
+    strcat(path, name);
+    strupr(p);
+    strcat(path, lit_270_0035BE08);
+    func_0018D1E0(path);
+    MWSFD_GetCcirFx();
+    fd = sceOpen(path, 1);
+    if (fd < 0) {
+        MWSFD_CnvFrmUpHalfARGB8888();
+        return 0;
+    }
+    sceRead(fd, buf, size);
+    sceClose(fd);
+    MWSFD_CnvFrmUpHalfARGB8888();
+    return 1;
+}

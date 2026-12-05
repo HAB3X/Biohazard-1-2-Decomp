@@ -36,7 +36,6 @@ room_sel_apply_2u16_to_screen = 0x0054D480; // type:func
 // src: PAL-SERVER netwk 0x005B8E40 GUESS (confidence: high)
 spawn_message_widget_with_data = 0x005502D0; // type:func
 // src: PAL-SERVER netwk 0x005B8F60 GUESS (confidence: high)
-spawn_message_deco_pair = 0x005503F0; // type:func
 // src: PAL-SERVER netwk 0x005BA190 GUESS (confidence: high)
 deco_widget_cb = 0x00551530; // type:func
 // src: PAL-SERVER netwk 0x005BA7C0 GUESS (confidence: high)
@@ -82,9 +81,7 @@ enter_roomlist_screen = 0x005A6D70; // type:func
 // src: PAL-SERVER netwk 0x005F8D40 GUESS (confidence: high)
 roomlist_screen_dispatch = 0x005A6F60; // type:func
 // src: PAL-SERVER netwk 0x005FB010 GUESS (confidence: high)
-screen_advance_or_error = 0x005A91E0; // type:func
 // src: PAL-SERVER netwk 0x005FB860 GUESS (confidence: high)
-back_nav_dispatch_sm = 0x005A9A30; // type:func
 // src: PAL-SERVER netwk 0x005FE620 GUESS (confidence: high)
 lobby_menu_router = 0x005AC880; // type:func
 // src: PAL-SERVER netwk 0x005FF950 GUESS (confidence: high)

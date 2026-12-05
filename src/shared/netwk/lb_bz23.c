@@ -7,6 +7,7 @@
 #define LbsTryedWork D_008B8F00
 #define lbs_tryed_ctr D_0023C1E0
 #include "mh1/lobby_f.h"
+#include "netwk_ver.h"
 extern u8 lbs_tryed_ctr;
 extern char LbsTryedWork[];
 extern char ConnectLbsId[];
@@ -32,7 +33,7 @@ extern u8 D_0062E64A[];
 void func_005BC990(void) {
     func_005BB800();
     func_00548020();
-    memset(D_0062E230, 0, 0xB8B4);
+    memset(D_0062E230, 0, BY_GAME(0xB8B4, 0x79F4));
     D_0062E64A[0] = 3;
     func_00542DD0();
 }

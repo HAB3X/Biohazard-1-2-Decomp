@@ -8,12 +8,18 @@
 #include "mh1/game.h"
 #include "mh1/plf.h"
 void clr_set_work();
+#ifdef VERSION_F2
+void func_001B4710(void);
+#endif
 void clr_eft_work();
 void clr_shell_work();
 void clr_item_work();
 
 // src: MH1 0x00154EE0
 void clr_move_work(void) {
+#ifdef VERSION_F2
+    func_001B4710();
+#endif
     clr_set_work();
     clr_eft_work();
     clr_shell_work();
