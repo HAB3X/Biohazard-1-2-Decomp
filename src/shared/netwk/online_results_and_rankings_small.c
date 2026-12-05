@@ -131,6 +131,56 @@ void func_005A9050();
 void func_005A9280();
 void func_005A8B20(s8 *);
 
+extern s32 D_003065F4[];
+extern s8 D_002193E9[];             /* the C library's character classes, from entry 1 (4: digit) */
+extern u8 D_0023B7C8[8];
+extern char D_0062FC0C[];
+extern s8 D_0062E777[];
+int strcmp(const char *, const char *);
+void ui_draw_set_color(s16);
+
+/* Sets the colour of a line of the list at D_003065F4 + 0xD7640: kind 0 its entry i's mark (a digit picks one of
+   D_0023B7C8), kind 1 its name (D_0062FC0C's stands out), kind 2 the text. */
+void func_005A8490(s32 i, u8 kind) {
+    u8 *work = (u8 *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100));
+    s32 c;                          /* match: held unmasked, each use takes its byte */
+
+    switch (kind) {
+    case 0:
+        c = work[i + 0xEB2];
+        if (c == 0 || !(D_002193E9[(u8)c] & 4)) {
+            ui_draw_set_color(0x10);
+        } else {
+            ui_draw_set_color(D_0023B7C8[((u8)c - 0x30) & 7]);
+        }
+        break;
+    case 1:
+        c = work[i + 0xEE4];
+        if (c == 0 || !(D_002193E9[(u8)c] & 4)) {
+            if (strcmp((char *)work + i * 0x10, D_0062FC0C) == 0) {
+                ui_draw_set_color(0x15);
+            } else {
+                ui_draw_set_color(0x11);
+            }
+        } else {
+            ui_draw_set_color(D_0023B7C8[((u8)c - 0x30) & 7]);
+        }
+        break;
+    case 2:
+        c = work[i + 0xF16];
+        if (c == 0 || !(D_002193E9[(u8)c] & 4) || D_0062E777[0] != 0) {
+            if (D_0062E777[0] == 0) {
+                ui_draw_set_color(0);
+            } else {
+                ui_draw_set_color(0x14);
+            }
+        } else {
+            ui_draw_set_color(D_0023B7C8[((u8)c - 0x30) & 7]);
+        }
+        break;
+    }
+}
+
 void func_005A8AA0(u8 kind) {
     s32 i;
     s32 n;
@@ -196,6 +246,89 @@ void connect_flow_router(u8 *o) {
 void reset_wait_overlay_state(u8 *o) {
     o[0x429] = 0;
     o[0x42A] = 0;
+}
+
+s32 CpInetGetStatus(void);
+void cnLBS_LogoutLobbyServer();
+void LobbyReq_LobbyLeave();
+void func_005A98C0();
+s32 check_confirm_input(void);
+void func_005A9570(s32, u8);
+
+/* Leaves the lobby from the screen's "leave" question (steps by unk429): logs out (kind 0, 2 and 7) or leaves the
+   lobby (1 to 5), waits up to 0x384 frames, then shows the caption (func_005A9570) until it is confirmed. Returns 1
+   when done. */
+s32 func_005A9690(NetFrontWork *w, u8 kind) {
+    s32 r = 0;
+
+    switch (w->unk429) {
+    case 0:
+        w->unk429 = 1;
+        break;
+    case 1:
+        w->unk16 = 0x384;
+        switch (kind) {
+        case 0:
+        case 2:
+        case 7:
+            w->unk429 = 2;
+            w->unk42B = 0x1F;
+            cnLBS_LogoutLobbyServer(func_005A98C0);
+            break;
+        case 1:
+        case 3:
+        case 4:
+        case 5:
+            w->unk429 = 2;
+            w->unk42B = 0x1F;
+            LobbyReq_LobbyLeave(func_005A98C0);
+            break;
+        case 6:
+            w->unk429 = 3;
+            break;
+        }
+        break;
+    case 2:
+        w->unk16--;
+        if (CpInetGetStatus() != 0 || w->unk16 < 0) {
+            w->unk429 = 3;
+        }
+        func_005A9570(0, kind);
+        break;
+    case 3:
+        w->unk429 = 4;
+        w->unk16 = 0x1E;
+        func_005A9570(0, kind);
+        break;
+    case 4:
+        if (--w->unk16 < 0) {
+            w->unk429 = 5;
+            w->unk42A = 0;
+        }
+        func_005A9570(0, kind);
+        break;
+    case 5:
+        switch (kind) {
+        case 0:
+        case 2:
+        case 7:
+            r = 1;
+            break;
+        case 1:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            if (check_confirm_input() != 0) {
+                r = 1;
+            } else {
+                func_005A9570(1, kind);
+            }
+            break;
+        }
+        break;
+    }
+    return r;
 }
 
 s32 check_confirm_input(void) {
@@ -511,6 +644,285 @@ void func_005AB9D0(u8 *w) {
     func_00552740();
 }
 
+s32 func_00543AC0();
+extern u8 D_0062DCC0[], D_0062DCC2[], PlazaInfo[];
+extern NetRowFlag D_0062960E[];
+extern u8 D_005E97D8[];
+s32 input_pressed(s32);
+void func_001B6F00(s32);
+void func_005AC140(s8 *, s32);
+void set_prompt_state(s32);
+
+/* Step 1 of joining a room: the plaza list's cursor (unk444, unk445); circle goes on by the chosen plaza's state
+   (D_0062960E): 3 to room entry, 1 to the plaza, else the state's prompt (D_005E97D8); cross goes back. */
+void func_005AC490(NetFrontWork *w) {
+    s32 row;
+
+    switch (w->unkF) {
+    case 0:
+        w->unk962 = 1;
+        if (func_00543AC0(&w->unk444, &w->unk445, D_0062DCC2[0], 5, BY_GAME(0, 2)) != 0) {
+            break;
+        }
+        if (input_pressed(0x20) != 0) {
+            w->unkF++;
+            func_001B6F00(1);
+#ifdef VERSION_F2
+            w->unk962 = 0;
+#endif
+        } else if (input_pressed(0x10) != 0) {
+            func_001B6F00(2);
+            func_005AC140((s8 *)w, 0);
+        }
+        break;
+    case 1:
+        row = (s8)(w->unk444 + w->unk445);
+        switch (D_0062960E[row].unk0) {
+        case 3:
+            D_0062DCC0[0] = ((NetPlazaInfo *)PlazaInfo)[row].unk0;
+            w->unkE = 2;
+            w->unkF = BY_GAME(5, 6);
+            w->unk10 = 0;
+            w->unk11 = 0;
+            break;
+        case 1:
+            D_0062DCC0[0] = ((NetPlazaInfo *)PlazaInfo)[row].unk0;
+            w->unkE = 3;
+            w->unkF = 0;
+            w->unk10 = 0;
+            w->unk11 = 0;
+            break;
+        case 0:
+        case 2:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        default:
+            set_prompt_state(D_005E97D8[D_0062960E[row].unk0]);
+            break;
+        }
+        break;
+    }
+}
+
+extern u8 D_005FFF42[], D_005FFF52[];
+void SoftKeyboard_pos_set(f32, s16);
+void func_00553470(s32, u8, u16, char *);
+s32 func_00553820();
+s32 func_005A8E20(char *);
+void SoftKeyboard_exit(void);
+
+/* Step 3 of joining a room: after the wait, opens the soft keyboard on the field the cursor (unk8D7) is on: 0 the
+   room's name (D_005FFF52), 1 the password (D_005FFF42), 10 none (on to step 4); the keyboard's answer goes back to
+   step 2. */
+extern u8 D_005FFF40[], D_005FFF41[], D_005FFF52[], D_0062DCC0[], PlazaInfo[];
+char *strcpy(char *, const char *);
+u8 next_valid_char_slot(u8, u8);
+s32 input_pressed(s32);
+void func_001B6F00(s32);
+void func_005AC140(s8 *, s32);
+s32 cursor_nav_byte(s8 *, s32, s32);
+void arealist_recompute_cursor_bounds(void);
+void arealist_cursor_move(u8);
+void func_005AD480(NetFrontWork *);
+void func_005AFDC0();
+void func_00548020(void);
+
+/* Step 2 of joining a room: the search screen's cursor (unk8D0[7]: 0 name, 1 password, 2 to 7 the areas, 8 and 9 the
+   page controls, 10 the search button); first fills the name from the plaza's if none is typed. */
+void func_005ACA70(NetFrontWork *w) {
+    u8 old;
+    s32 cur;
+
+    switch (w->unk10) {
+    case 0:
+        w->unk10++;
+        if (D_005FFF40[0] == 0) {
+            strcpy((char *)D_005FFF52, (char *)((NetPlazaInfo *)PlazaInfo)[D_0062DCC0[0] - 1].unk18);
+            if (D_005FFF41[0] == 0) {
+                w->unk8D0[BY_GAME(7, 8)] = 2;
+            } else {
+                w->unk8D0[BY_GAME(7, 8)] = 1;
+            }
+        }
+        w->unk8D0[BY_GAME(7, 8)] = next_valid_char_slot(w->unk8D0[BY_GAME(7, 8)], 0);
+        break;
+    case 1:
+        if (input_pressed(0x20) != 0) {
+            switch ((s8)w->unk8D0[BY_GAME(7, 8)]) {
+            case 0:
+            case 1:
+            case 10:
+                w->unkF++;
+                w->unk10 = 0;
+                func_001B6F00(1);
+                break;
+            }
+        } else if (input_pressed(0x10) != 0) {
+            func_001B6F00(2);
+            func_005AC140((s8 *)w, 3);
+        } else {
+            old = w->unk8D0[BY_GAME(7, 8)];
+            if (cursor_nav_byte((s8 *)&w->unk8D0[BY_GAME(7, 8)], 0xA, 2) != 0) {
+                w->unk8D0[BY_GAME(7, 8)] = next_valid_char_slot(w->unk8D0[BY_GAME(7, 8)], old);
+                cur = (s8)w->unk8D0[BY_GAME(7, 8)];
+                if (cur >= 2 && cur != 0xA) {
+                    arealist_recompute_cursor_bounds();
+                }
+            } else if (input_pressed(0x200) != 0) {
+                w->unk10++;
+                w->unk11 = 0;
+                func_005AFDC0(3);
+            } else {
+                cur = (s8)w->unk8D0[BY_GAME(7, 8)];
+                if (cur >= 2 && cur < 8) {
+                    arealist_cursor_move(cur - 2);
+                } else if (cur == 8) {
+                    func_005AD480(w);
+                } else if (cur == 9) {
+                    cursor_nav_byte((s8 *)&w->unk4, (u8)(((NetListView *)w)->count - 1), 1);
+                }
+            }
+        }
+        break;
+    case 2:
+        if (input_pressed(0x210) != 0) {
+            w->unk10 = 1;
+            w->unk11 = 0;
+            func_00548020();
+            func_005AFDC0(2);
+        }
+        break;
+    }
+}
+
+void func_005ACCE0(NetFrontWork *w) {
+    switch (w->unk10) {
+    case 0:
+        w->unk16--;
+        if (w->unk16 < 0) {
+            w->unk10++;
+        }
+        break;
+    case 1:
+        switch (*(s8 *)&w->unk8D0[BY_GAME(7, 8)]) {
+        case 0:
+            w->unk10++;
+            SoftKeyboard_pos_set(76.0f, 0x118);
+            func_00553470(BY_GAME(0, 2), 0, 0x14, (char *)D_005FFF52);
+            break;
+        case 1:
+            w->unk10 = 3;
+            SoftKeyboard_pos_set(76.0f, 0x118);
+            func_00553470(1, 0, 8, (char *)D_005FFF42);
+            break;
+        case 10:
+            w->unkF = 4;
+            w->unk10 = 0;
+            break;
+        }
+        break;
+    case 2:
+        switch ((s8)func_00553820(D_005FFF52, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
+        case 0:
+            break;
+        case 1:
+        case -1:
+            func_005A8E20((char *)D_005FFF52);
+            w->unkF = 2;
+            w->unk10 = 0;
+            SoftKeyboard_exit();
+            break;
+        }
+        break;
+    case 3:
+        switch ((s8)func_00553820(D_005FFF42, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
+        case 0:
+            break;
+        case 1:
+        case -1:
+            w->unkF = 2;
+            w->unk10 = 0;
+            SoftKeyboard_exit();
+            break;
+        }
+        break;
+    }
+}
+
+/* a room to make, as create_slot_sm_arm copies it (0x6A bytes) */
+typedef struct { char name[0x41]; char pass[9]; u8 pick[0x20]; } NetRoomMake;
+extern s8 D_0062E230[];
+extern u8 D_00306645[], D_003065A1[];
+extern u8 D_005FFF40[], D_005FFF42[], D_005FFF52[], D_005FFF94[];
+void func_00822A30(void *);
+char *strcpy(char *, const char *);
+void timeout_counter_reset();
+void timeout_counter_tick();
+void func_005AF9F0();
+void func_005AFA40();
+void func_005AFA90();
+s32 create_slot_sm_arm();
+int func_0055B230(int, int);
+void func_005B1820(void);
+int cnLBS_Send_UserMiniData();
+
+/* Step 3 of making a room: sends our short record, makes the room from the search screen's name, password and
+   picks, sets its attributes (scenario and, by D_003065A1, bit 16 or 17) and waits (func_005B1820). */
+void func_005ACEE0(NetFrontWork *w) {
+    NetListView *v = (NetListView *)w;
+    NetMiniData *d;
+    NetRoomMake make;
+    u32 attr;
+    s32 i;
+
+    switch (w->unk10) {
+    case 0:
+        w->unk10 = 1;
+        timeout_counter_reset();
+        w->unk42B = 0xC;
+        d = (NetMiniData *)((u8 *)w + 0x19F8);
+        memset(d, 0, sizeof(NetMiniData));
+        func_00822A30(d);
+        /* match: the entry (the front work's unk4) read through the byte view, so each store through d reloads it */
+        d->id = v->e[*(s16 *)&D_0062E230[4]].id;
+        d->kind = (s8)v->e[*(s16 *)&D_0062E230[4]].kind;
+        d->sub = (s8)v->e[*(s16 *)&D_0062E230[4]].sub;
+        d->scenario = D_00306645[0];
+        cnLBS_Send_UserMiniData(d, sizeof(NetMiniData), func_005AFA90);
+        break;
+    case 2:
+        w->unk10 = 3;
+        timeout_counter_reset();
+        w->unk42B = 0xB;
+        strcpy(make.name, (char *)D_005FFF52);
+        strcpy(make.pass, (char *)D_005FFF42);
+        for (i = 0; i < D_005FFF94[0]; i++) {
+            make.pick[i] = ((NetFoundRoom *)(D_005FFF40 + i * 0x14A8))->unk9A;
+        }
+        create_slot_sm_arm(&make, func_005AF9F0);
+        break;
+    case 4:
+        timeout_counter_reset();
+        w->unk42B = 0xD;
+        attr = D_003065A1[0] == 2 ? 0x20000 : 0x10000;
+        attr |= D_00306645[0] << 20;
+        func_0055B230(attr | w->unk6, (int)func_005AFA40);
+        w->unk10 = 5;
+        break;
+    case 6:
+        func_005B1820();
+        break;
+    case 1:
+    case 3:
+    case 5:
+        timeout_counter_tick();
+        break;
+    }
+}
+
 void func_005AD5D0(s8 *w) {
     switch (w[0xF]) {
     case 0:
@@ -548,6 +960,168 @@ void func_005AD5D0(s8 *w) {
     }
 }
 
+extern u8 PlazaInfo[], D_005FFF40[], D_005FFF41[], D_005FFF52[], D_005FFF92[], D_005FFF94[];
+extern NetRowFlag D_0062960F[];
+extern NetRoomAttr D_00629614[];
+void func_005B16C0(u8 *w);
+void func_005AFB00();
+void func_005AFB80();
+void cnLBS_Read_RoomRuleAllocation(u16, void (*)());
+void cnLBS_Read_RoomMemberList(u16, void (*)());
+void func_0055BA20(u16, char *, char *, void *);
+void snapshot_area_data_block(u16, void *);
+void timeout_counter_reset();
+void timeout_counter_tick();
+void func_00550EC0();
+s32 cnLbc_CheckInFloorOrder(s32);
+char *strcpy(char *, const char *);
+void *memset(void *, s32, u32);
+
+/* The chosen room's page: keeps its names, asks for its rules and the found rooms (copied to D_005FFF40 as
+   func_005B1B30 does), then its four members, and goes to the next step. */
+void func_005AD680(NetFrontWork *w) {
+    s32 j;
+    NetSnapList list;
+    s32 i;
+    s32 k;
+    NetSnapRoom *s;
+    NetFoundRoom *r;
+    u8 *n;
+
+    switch (w->unk10) {
+    case 0:
+        func_005B16C0((u8 *)w);
+        w->unk10++;
+        w->unk94E = 0;
+        memset(D_005FFF40, 0, 0x29555);
+        j = cnLbc_CheckInFloorOrder(2) - 1;
+        strcpy((char *)D_005FFF52, (char *)((NetPlazaInfo *)PlazaInfo)[j].unk18);
+        D_005FFF92[0] = D_0062960F[j].unk0;
+        w->unk6 = *(u8 *)&D_00629614[j].attr;
+        func_00550EC0(0x76);
+        break;
+    case 1:
+        w->unk16--;
+        if (w->unk16 < 0) {
+            w->unk10++;
+            timeout_counter_reset();
+            w->unk42B = BY_GAME(0xE, 0xF);
+            cnLBS_Read_RoomRuleAllocation(cnLbc_CheckInFloorOrder(2), func_005AFB00);
+        }
+        break;
+    case 2:
+        timeout_counter_tick();
+        break;
+    case 3:
+        w->unk10++;
+        snapshot_area_data_block(cnLbc_CheckInFloorOrder(2), &list);
+        D_005FFF40[0] = list.room[0].unk0[0];
+        D_005FFF41[0] = list.room[0].unk0[1];
+        D_005FFF94[0] = list.room[0].unk0[2];
+        for (i = 0; i < D_005FFF94[0]; i++) {
+            s = &list.room[i];
+            r = (NetFoundRoom *)(D_005FFF40 + i * 0x14A8);
+            strcpy(r->name, s->name);
+            r->unk98 = s->unk45;
+            r->count = s->count;
+            r->unk99 = r->unk9A = s->unk47;
+            for (n = &r->count, k = 0; k < *n; k++) {
+                strcpy(r->member[k], s->member[k]);
+            }
+        }
+        timeout_counter_reset();
+        w->unk42B = BY_GAME(0xF, 0x10);
+        cnLBS_Read_RoomMemberList(cnLbc_CheckInFloorOrder(2), func_005AFB80);
+        break;
+    case 4:
+        timeout_counter_tick();
+        break;
+    case 5:
+        w->unkF++;
+        w->unk10 = 0;
+        memset(((NetListedView *)w)->rec, 0, sizeof(((NetListedView *)w)->rec));
+        for (j = 0; j < 4; j++) {
+            func_0055BA20(j, ((NetListedView *)w)->rec[j].name, ((NetListedView *)w)->rec[j].unk288, ((NetListedView *)w)->rec[j].info);
+        }
+        ((NetListedView *)w)->cur = 1;
+        w->unk94C = 4;
+        break;
+    }
+}
+
+s32 func_005AEA60();
+void func_005AFDC0();
+void func_005ADBB0(NetFrontWork *, s16);
+void func_005AEE70();
+s32 input_pressed(s32);
+void func_001B6F00(s32);
+
+/* The scenario list screen: its entry cursor and page tabs (unk11), 0x200 for the details page, 0x10 back to the
+   room list. */
+void func_005AD980(NetFrontWork *w) {
+    s16 prev;
+
+    switch (w->unk10) {
+    case 0:
+        w->unk10++;
+        w->unk11 = 1;
+        w->unk428 = 0;
+        func_005AFDC0(w->unk11);
+        w->unk8D0[BY_GAME(8, 9)] = 0;
+        func_005ADBB0(w, w->unk4);
+        break;
+    case 1:
+        if (func_005AEA60() != 0) {
+            w->unkF = 4;
+            w->unk10 = 0;
+        } else if (cursor_nav_byte((s8 *)&w->unk8D0[BY_GAME(8, 9)], 1, 2) == 0) {
+            if (input_pressed(0x10) != 0) {
+                w->unkE = 1;
+                w->unkF = 0;
+                w->unk10 = 0;
+                w->unk11 = 0;
+                w->unk444 = 0;
+                w->unk445 = 0;
+                w->unk94C = 1;
+                func_005AEE70();
+            } else if (input_pressed(0xC00) != 0) {
+                w->unk11 ^= 1;
+                func_005AFDC0(w->unk11);
+            } else if (input_pressed(0x200) != 0) {
+                w->unk10++;
+                w->unk11 = 0;
+                func_005AFDC0(3);
+            } else if ((s8)w->unk8D0[BY_GAME(8, 9)] == 0) {
+                prev = w->unk4;
+                if (cursor_nav_byte((s8 *)&w->unk4, (u8)(((NetListView *)w)->count - 1), 1) == 0) {
+                    if (input_pressed(0x200) != 0) {
+                        w->unk10++;
+                        w->unk11 = 0;
+                        func_005AFDC0(3);
+                    }
+                } else {
+                    func_005ADBB0(w, prev);
+                }
+            } else if (input_pressed(0x20) != 0) {
+                w->unkF++;
+                w->unk10 = 0;
+                w->unk11 = 0;
+                func_001B6F00(1);
+            }
+        }
+        break;
+    case 2:
+        if (func_005AEA60() != 0) {
+            w->unkF = 4;
+            w->unk10 = 0;
+        } else if (input_pressed(0x210) != 0) {
+            w->unk10 = 0;
+            w->unk11 = 0;
+        }
+        break;
+    }
+}
+
 /* the id table D_00358F00 ends with id 999; ids there are stored minus 1 */
 s32 lookup_id_to_byte(s32 id) {
     s32 i = 0;
@@ -576,8 +1150,7 @@ void func_005AEB80();
 void func_005AEC50();
 void func_005AEDA0();
 s32 cnLbc_CheckInFloorOrder(s32);
-typedef struct { u8 unk0; u8 unk1[0x15C - 1]; } NetFloorRow;
-extern NetFloorRow D_0062960E[];
+extern NetRowFlag D_0062960E[];
 extern s8 D_0062E673[], D_0062E66E[], D_0062E66D[];
 void clear_task_busy_flag(u8 *);
 void SoftKeyboard_exit(void);
@@ -597,7 +1170,7 @@ s32 input_pressed(s32);
 extern u8 D_00306645[];
 extern u8 D_005FFF42[];
 void func_00822A30(void *);
-void cnLBS_Send_UserMiniData();
+int cnLBS_Send_UserMiniData();
 void func_005AFA90();
 void cnLBS_RoomEntry();
 void func_005AFD40();
@@ -607,14 +1180,6 @@ void func_005B1820(void);
 void timeout_counter_reset();
 void timeout_counter_tick();
 s32 cnLbc_CheckInFloorOrder(s32);
-/* our own short record for the room's other members */
-typedef struct {
-    u8 unk0[0xC8];                  /* filled by netaq's func_00822A30 */
-    s16 id;                         /* 0xC8: the chosen entry's id */
-    s16 kind;                       /* 0xCA */
-    s16 sub;                        /* 0xCC */
-    s16 scenario;                   /* 0xCE */
-} NetMiniData;
 extern s8 D_0062E230[];
 
 /* Enters the chosen room: sends our short record (func_00822A30 and the entry's settings), asks to enter and waits
@@ -1108,7 +1673,6 @@ void func_005AEDA0(s8 *w) {
 typedef struct { s16 x, y; } NetRowPos;
 extern NetRowPos D_005E9800[];
 extern s8 D_0062E674[];
-typedef struct { u8 unk0; u8 unk1[0x15C - 1]; } NetRowFlag;
 extern NetRowFlag D_0062960F[];
 
 extern u8 D_0062DCC2[];
@@ -1266,6 +1830,71 @@ u8 *alloc_menu_widget_obj();
 
 /* Builds a room entry dialog's widgets: kind 0 and 1 the question and its two texts, 2 the same with the texts off,
    3 three of D_005E9820's; then the kind's table (D_005E9A00) and its header. */
+extern s8 D_0062E230[], D_0062E65B[], D_0062E23F[], D_0062E23E[];
+extern u8 D_0062E7F8[];
+extern u8 D_0062DCC2[], PlazaInfo[];
+void cnLBS_Get_AllocationProgressCount(s32 *);
+void func_00552750(s32);
+void progress_gauge_advance(void);
+void progress_gauge_dismiss(void);
+void func_0055A630(u16 *);
+void cnLBS_Read_PlazaName(u16, u8 *);
+void func_0055A700(u16, u8 *);
+void func_0055A980(u16, u8 *);
+void cnLBS_Get_RoomJoinInfo(u16, u16 *, u16 *, u16 *, u16 *, u16 *);
+void cnLBS_Get_LobbyStatus(u16, u8 *);
+void cnLBS_Get_RoomProperty(u16, s32 *);
+void cnLBS_Get_ServerMessage(void *);
+void func_00551170(s32);
+
+/* The plaza list's answer (cnLBS_Read_RoomAllocation): while it runs (val 2), moves the progress gauge; done
+   (val 0), reads every plaza's entry into PlazaInfo; else keeps the server's message. */
+void func_005AF700(NetResult res) {
+    s8 sub = res.unk1[0];
+
+    if (D_0062E230[0] != 6 && (u8)(u8)D_0062E65B[0] == BY_GAME(8, 9)) {
+        if (res.val == 2) {
+            switch ((s8)sub) {
+            case 10: {
+                s32 count;
+
+                cnLBS_Get_AllocationProgressCount(&count);
+                func_00552750(count);
+                break;
+            }
+            case 11:
+                progress_gauge_advance();
+                break;
+            }
+        } else if (res.val == 0) {
+            s32 i;
+
+            func_0055A630((u16 *)D_0062DCC2);
+            for (i = 0; i < *(u16 *)D_0062DCC2; i++) {
+                NetPlazaInfo *p = &((NetPlazaInfo *)PlazaInfo)[i];
+
+                p->unk0 = i + 1;
+                cnLBS_Read_PlazaName(i + 1, &p->unkE);
+                func_0055A700(i + 1, (u8 *)&p->unk2);
+                func_0055A980(i + 1, p->unk18);
+                cnLBS_Get_RoomJoinInfo(i + 1, &p->unk4, &p->unk6, &p->unk8, &p->unkA, &p->unkC);
+                cnLBS_Get_LobbyStatus(i + 1, &p->unkF);
+                cnLBS_Get_RoomProperty(i + 1, &p->unk14);
+            }
+            D_0062E65B[0] = 0;
+            D_0062E23F[0] = 0;
+            D_0062E23E[0]++;
+            func_00551170(0x4C);
+            progress_gauge_dismiss();
+        } else {
+            D_0062E65B[0] = 0;
+            D_0062E23F[0] = 0;
+            D_0062E23E[0]++;
+            cnLBS_Get_ServerMessage(D_0062E7F8);
+        }
+    }
+}
+
 void func_005AFDC0(s32 kind) {
     s8 k;
     NetWidget *o;
@@ -1681,32 +2310,6 @@ void func_005B1AB0(s8 *w) {
 }
 #endif
 
-/* a room as snapshot_area_data_block lists it (0x14A5 bytes, from the list's start) */
-typedef struct {
-    u8 unk0[4];                     /* the first one's holds the list's header */
-    char name[0x41];                /* 0x04 */
-    u8 unk45;
-    u8 count;                       /* 0x46 */
-    u8 unk47;
-    u8 unk48[0x20];
-    char member[0x4F][0x41];        /* 0x68 */
-    u8 unk1477[0x14A5 - 0x1477];
-} NetSnapRoom;
-typedef struct {
-    NetSnapRoom room[0x20];
-    u8 tail[0x10];
-} NetSnapList;
-/* the found rooms at D_005FFF40: one every 0x14A8 bytes, from 0x56 */
-typedef struct {
-    u8 unk0[0x56];
-    char name[0x41];                /* 0x56 */
-    u8 count;                       /* 0x97 */
-    u8 unk98;
-    u8 unk99;
-    u8 unk9A;
-    u8 unk9B[0xBD - 0x9B];
-    char member[0x4F][0x41];        /* 0xBD */
-} NetFoundRoom;
 extern u8 PlazaInfo[], D_005FFF40[], D_005FFF41[], D_005FFF52[], D_005FFF92[], D_005FFF94[];
 void func_005B3E70();
 void func_005B3F00();
@@ -2406,6 +3009,25 @@ s32 func_005B39B0(NetListedView *w) {
     return moved;
 }
 
+extern s8 D_0062E230[];
+extern u8 D_0062DCC0[];
+extern s32 D_0062EB80[];
+void func_0055C7C0(u16, u16 *);
+
+/* A room's number request (func_0055C6A0's callback): asks for the count of D_0062DCC0's room into D_0062EB80, or
+   clears it. */
+void func_005B3DB0(NetResult res) {
+    if (D_0062E230[0] != 6) {
+        s32 id = D_0062DCC0[0];
+
+        if (res.val == 0) {
+            func_0055C7C0(id, (u16 *)D_0062EB80);
+        } else {
+            D_0062EB80[0] = 0;
+        }
+    }
+}
+
 void func_005B4390(CNET_RES res) {
     if (D_0062E230[0] != 6) {
         if (res.val == 0) {
@@ -2831,10 +3453,11 @@ typedef struct {
     s8 sub;                         /* 0x02 */
     u8 unk3[3];
     s8 cursor;                      /* 0x06 */
-    u8 unk7[4];
+    u8 unk7[3 + BY_GAME(0, 1)];
+    s8 unkA;                        /* 0x0A: a yes/no cursor */
     u8 unkB;
     u8 unkC;
-    u8 unkD[0x18 - 0xD];
+    u8 unkD[0x18 - 0xD - BY_GAME(0, 1)];
     s32 wait;                       /* 0x18 */
 } NetFriendMenu;
 s32 func_005B8930();
@@ -3952,6 +4575,203 @@ s32 func_005BA320(void) {
     return found ? 2 : 0;
 }
 
+extern s16 D_005E9C30[];
+void func_005BA920();
+void func_005BA960();
+void func_005BA710();
+void spawn_room_header_widget();
+void func_00552740(void);
+
+/* The friend list's widgets: its frame, a mark and a cursor for each of up to 7 friends (the front work's count,
+   0x8D5), the two scroll arrows and, with friends, the menu. */
+void func_005BA390(NetFrontWork *w) {
+    NetWidget *o;
+    s32 i;
+    s32 n;
+
+    o = (NetWidget *)func_00548050();
+    if (o == NULL) {
+        return;
+    }
+    o->unk0 = 1;
+    o->unk1 = 1;
+    o->unk22 = BY_GAME(0x67, 0x6B);
+    o->unk30 = 1;
+    o->unk2 = 0;
+    n = (s8)w->unk8D0[5];
+    if (n > 7) {
+        n = 7;
+    }
+    for (i = 0; i < n; i++) {
+        o = (NetWidget *)func_00548050();
+        if (o == NULL) {
+            return;
+        }
+        o->unk0 = 1;
+        o->unk1 = 1;
+        o->unk22 = BY_GAME(0x68, 0x6C);
+        o->unk30 = 1;
+        o->unk26 = 0x28;
+        o->unk28 = D_005E9C30[i];
+        o->unkC = (void *)func_005BA920;
+        o->unk3 = i;
+        o = (NetWidget *)func_00548050();
+        if (o == NULL) {
+            return;
+        }
+        o->unk0 = 1;
+        o->unk1 = 1;
+        o->unk22 = BY_GAME(0x60, 0x64);
+        o->unk30 = 1;
+        o->unkC = (void *)func_005BA960;
+        o->unk3 = i;
+    }
+    o = (NetWidget *)func_00548050();
+    if (o == NULL) {
+        return;
+    }
+    o->unk0 = 1;
+    o->unk1 = 0;
+    o->unk22 = BY_GAME(0x69, 0x6D);
+    o->unk30 = 1;
+    o->unk2 = 0;
+    o->unkC = (void *)func_005BA710;
+    o = (NetWidget *)func_00548050();
+    if (o == NULL) {
+        return;
+    }
+    o->unk0 = 1;
+    o->unk1 = 0;
+    o->unk22 = BY_GAME(0x6A, 0x6E);
+    o->unk30 = 1;
+    o->unk2 = 1;
+    o->unkC = (void *)func_005BA710;
+    if ((s8)w->unk8D0[5] != 0) {
+        spawn_menu_widgets_from_table(0xA, 0, (u8 *)&w->unk8D0[BY_GAME(8, 9)], 2);
+    }
+    spawn_room_header_widget(0xC);
+    func_00552740();
+}
+
+extern u8 D_0062EB05[];
+extern s8 D_0062EB06[];
+extern s16 D_0062EB14[], D_005E9C50[];
+extern NetListLine *D_005DDFD0[];
+extern char **D_005DE1D4[];
+extern char D_005FA808[], D_005FA818[], D_005FA828[];
+int sprintf(char *, const char *, ...);
+void ui_draw_set_color(s16);
+void ui_draw_set_size(s32);
+void func_00542BF0(s32, s32, s8, void *);
+
+/* The friend list's title bar (w->unk2 0: the caption with the count and page, the friends in use, the keys) or its
+   lit mark (1), beside the chosen row (D_0062EB06). */
+extern s8 D_0062EB06[], D_0062E230[];
+extern u8 D_0062EB07[];
+extern s16 D_005E9C40[];
+extern f32 D_00239E18;
+f32 func_00191B60(f32);
+
+/* The friend list's pulsing cursor beside row D_0062EB06: shown unless that friend is busy (the state at D_006A7348
+   over 1) or the list is full (func_005BA2D0); its alpha follows a sine of unk3A. */
+void func_005BA530(NetWidget *w) {
+    s32 n;
+    s32 k;
+    f32 s;
+
+    switch (w->unk4) {
+    case 0:
+        w->unk4++;
+        w->unk8 = 0x14;
+        w->unk9 = 0;
+        *(s8 *)&w->unkA = -1;
+        w->unk3A = 0;
+        w->unk24 |= 0x80;
+#ifndef VERSION_F2
+        break;
+#endif
+    case 1:
+        n = func_005BA2D0((ObSlot30 *)tmp_friend_data, 0x32);
+        k = (s8)D_0062EB07[0] + D_0062EB06[0];
+        if ((u32)D_006A7330[k].unk18 > 1) {
+            w->unk1 = 0;
+        } else if (n == -1) {
+            w->unk1 = 1;
+        } else if (0x32 - n == 0) {
+            w->unk1 = 0;
+        } else {
+            w->unk1 = 1;
+        }
+        /* match: the row read through the front work, so the store of unk1 reloads it */
+        w->unk28 = D_005E9C40[((NetListedView *)D_0062E230)->choice];
+        *(u16 *)&w->unk3A += 0x400;
+        *(u16 *)&w->unk3A &= 0x7FFF;
+        if (w->unk9 != 0) {
+            w->unk3A = 0x4000;
+            w->unk9 = 0;
+        }
+        s = func_00191B60(D_00239E18 * (s32)*(u16 *)&w->unk3A / 65536.0f);
+        w->unk2C &= 0xFFFFFF;
+        w->unk2C |= (u32)(255.0f * s) << 24;
+        break;
+    }
+}
+
+void func_005BA710(NetWidget *w) {
+    char buf[0x80];
+    NetListLine *line;
+    s32 page;
+
+    switch (w->unk4) {
+    case 0:
+        w->unk4++;
+        if ((s8)D_0062EB05[0] != 0) {
+            w->unk1 = 1;
+        } else {
+            w->unk1 = 0;
+        }
+        if (w->unk2 != 0) {
+            w->unk24 |= 0x400;
+            w->unk2C = 0xFF804000;
+            w->unk3A = 1;
+        }
+    case 1:
+        w->unk26 = 0x28;
+        w->unk28 = D_005E9C50[D_0062EB06[0]];
+        if (w->unk2 == 0) {
+            line = D_005DDFD0[0];
+            ui_draw_set_size(line[0].size);
+            ui_draw_set_color((s8)line[0].unk2);
+            if ((page = D_0062EB14[0]) != 0) {
+                sprintf(buf, D_005FA808, line[0].text, (s8)D_0062EB05[0], line[1].text, line[2].text, (s16)page,
+                        line[3].text);
+            } else {
+                sprintf(buf, D_005FA818, line[0].text, (s8)D_0062EB05[0], line[1].text, D_005DE1D4[0][0]);
+            }
+            func_00542BF0(line[0].x, line[0].y, line[0].align, buf);
+            ui_draw_set_size(line[4].size);
+            ui_draw_set_color((s8)line[4].unk2);
+            sprintf(buf, D_005FA828, line[4].text, func_005BA1F0((ObSlot30 *)tmp_friend_data, 0x32), line[5].text);
+            func_00542BF0(line[4].x, line[4].y, line[4].align, buf);
+            for (line += 6;; line++) {
+                ui_draw_set_size(line->size);
+                ui_draw_set_color((s8)line->unk2);
+                func_00542BF0(line->x, line->y, line->align, line->text);
+                if ((s8)line->unk0 != 0) {
+                    break;
+                }
+            }
+        } else {
+            w->unk42 = 0;
+            w->unk44 = 0x40;
+            w->unk46 = 0x40;
+            w->unk40 = w->unk40 - w->unk3A;
+            w->unk40 &= 0x3F;
+        }
+        break;
+    }
+}
+
 void func_005BA920(u8 *o) {
     s8 k = o[4];
 
@@ -3980,6 +4800,289 @@ u8 *alloc_draw_node(s32 id) {
     return n;
 }
 
+extern s16 D_0023B800[4];
+extern s16 D_005E9C60[];
+extern u8 D_005FFF94[];
+u8 *alloc_draw_node(s32 id);
+void func_00548020(void);
+void func_005BAF50();
+void func_005BB050();
+void func_005BB280();
+void func_005BB350();
+void spawn_room_header_widget();
+void func_00552740(void);
+
+/* The room list page's widgets by kind: its frame and tabs, then a line and mark for each room listed (kind 0) or
+   the room's two head lines, its members' lines and the last line. */
+void func_005BAD00(u8 *w, s32 kind) {
+    NetWidget *o;
+    s32 i;
+
+    func_00548020();
+    if (alloc_draw_node(D_0023B800[kind * 2]) == NULL) {
+        return;
+    }
+    o = (NetWidget *)alloc_draw_node(BY_GAME(0x6D, 0x71));
+    if (o == NULL) {
+        return;
+    }
+    o->unk2 = kind;
+    o->unkC = (void *)func_005BAF50;
+    o = (NetWidget *)alloc_draw_node(BY_GAME(0x6E, 0x72));
+    if (o == NULL) {
+        return;
+    }
+    o->unk2 = kind;
+    o->unk3 = 1;
+    o->unkC = (void *)func_005BAF50;
+    if (kind == 0) {
+        for (i = 0; i < 4; i++) {
+            if (i == 0 || ((NetListedView *)w)->rec[i].name[0] != 0) {
+                o = (NetWidget *)alloc_draw_node(BY_GAME(0x49, 0x4D));
+                if (o == NULL) {
+                    return;
+                }
+                o->unk2 = i;
+                o->unkC = (void *)func_005BB050;
+                o->unk26 = 0x28;
+                o->unk28 = D_005E9C60[i];
+                o = (NetWidget *)alloc_draw_node(BY_GAME(0xB9, 0xCE));
+                if (o == NULL) {
+                    return;
+                }
+                o->unk2 = i;
+                o->unkC = (void *)func_005BB280;
+            }
+        }
+        spawn_room_header_widget(0x22);
+    } else {
+        for (i = 0; i < 2; i++) {
+            o = (NetWidget *)alloc_draw_node(BY_GAME(0x49, 0x4D));
+            if (o == NULL) {
+                return;
+            }
+            o->unk2 = i;
+            o->unk3 = 0;
+            o->unkC = (void *)func_005BB350;
+            o->unk26 = 0x28;
+            o->unk28 = D_005E9C60[i];
+        }
+        for (i = 0; i < D_005FFF94[0]; i++) {
+            o = (NetWidget *)alloc_draw_node(BY_GAME(0x49, 0x4D));
+            if (o == NULL) {
+                return;
+            }
+            o->unk2 = i;
+            o->unk3 = 1;
+            o->unkC = (void *)func_005BB350;
+            o->unk26 = 0x28;
+            o->unk28 = D_005E9C60[i + 2];
+        }
+        o = (NetWidget *)alloc_draw_node(BY_GAME(0x49, 0x4D));
+        if (o == NULL) {
+            return;
+        }
+        o->unk2 = i;
+        o->unk3 = 9;
+        o->unkC = (void *)func_005BB350;
+        o->unk26 = 0x28;
+        o->unk28 = D_005E9C60[9];
+        spawn_room_header_widget(0x21);
+    }
+    func_00552740();
+}
+
+/* the listed room's match settings (a NetRoomRec's info) */
+typedef struct {
+    u8 unk0[0xC8];
+    s16 scenario;                   /* 0xC8 */
+    s16 unkCA;                      /* 0xCA: 1 a random one */
+    s16 level;                      /* 0xCC */
+} NetRoomInfo;
+extern s8 D_0062E230[], D_0062EB06[], D_00630E54[];
+extern s8 *D_005DDFD8[];
+extern char D_005FA838[], D_005FA840[];
+extern char *D_005DE358[];
+char *func_001C01C0(s32);
+char *func_001C0180(s32);
+s32 lookup_id_to_index(s32);
+int sprintf(char *, const char *, ...);
+void ui_draw_set_color(s16);
+void ui_draw_set_size(s32);
+void func_00542BF0(s32, s32, s8, void *);
+
+/* One line of the room list (room w->unk2, row w->unk3): its comment and name, then its scenario (a random one's
+   title, or func_001C01C0's and the level), or the empty line's text. */
+void func_005BB050(NetWidget *w) {
+    char buf[0x80];
+    NetRoomInfo *info;
+    NetListLine *line;
+    char *s;
+    s32 k;
+
+    switch (w->unk4) {
+    case 0:
+        w->unk4++;
+    case 1:
+        if (D_00630E54[w->unk2 * 0x3A8] != 0) {
+            if (D_0062EB06[0] == w->unk3) {
+                ui_draw_set_color(0xF);
+            } else {
+                ui_draw_set_color(0);
+            }
+            ui_draw_set_color(0x11);
+            sprintf(buf, D_005FA838, ((NetListedView *)D_0062E230)->rec[w->unk2].unk288);
+            func_00542BF0(0x48, w->unk28 + 6, 0, buf);
+            ui_draw_set_color(0x10);
+            sprintf(buf, D_005FA838, ((NetListedView *)D_0062E230)->rec[w->unk2].name);
+            func_00542BF0(0x120, w->unk28 + 6, 0, buf);
+            info = (NetRoomInfo *)((NetListedView *)D_0062E230)->rec[w->unk2].info;
+            ui_draw_set_color(0);
+            if (info->unkCA == 0) {
+                sprintf(buf, D_005FA840, func_001C01C0(info->scenario), D_005DE358[info->level]);
+                func_00542BF0(0x1F8, w->unk28 + 6, 0, buf);
+            } else {
+                if ((k = lookup_id_to_index(info->scenario)) >= 0) {
+                    if ((s = func_001C0180(k)) != NULL) {
+                        func_00542BF0(0x1F8, w->unk28 + 6, 0, s);
+                    }
+                }
+            }
+        } else {
+            line = (NetListLine *)D_005DDFD8[0];
+            ui_draw_set_size(line[4].size);
+            ui_draw_set_color((s8)line[4].unk2);
+            func_00542BF0(line[4].x, w->unk28 + 6, line[4].align, line[4].text);
+        }
+        break;
+    }
+}
+
+extern u8 D_005FFF40[], D_005FFF52[], D_005FFF42[], D_005FFF92[], D_005FFF94[];
+extern char **D_005DE254[], **D_005DE250[], **D_005DE1E4[], **D_005DE1E8[], **D_005DE264[];
+extern char D_005FA848[];
+extern s16 gLobbyDialogGrow[];
+extern u8 D_0062EB7E[];
+char *func_00552A80(s8);
+void ui_draw_set_color(s16);
+void ui_draw_set_size(s32);
+void func_00542BF0(s32, s32, s8, void *);
+
+/* The found rooms page (drawn by its first widget): the headings, the plaza's name and rule, each room found with
+   its first member, and the chosen scenario's name. */
+void func_005BB350(NetWidget *w) {
+    s32 k;
+    s32 n;
+    s32 y;
+    char buf[0x80];
+    s32 i;
+    char *s;
+    NetFoundRoom *r;
+
+    switch (w->unk4) {
+    case 0:
+        w->unk4++;
+    case 1:
+        if (w->unk3 == 0 && w->unk2 == 0) {
+            ui_draw_set_size(0x10);
+            ui_draw_set_color(0x15);
+            func_00542BF0(0x48, 0x3C, 0, D_005DE254[0][0]);
+            func_00542BF0(0x130, 0x3C, 0, D_005DE250[0][0]);
+            ui_draw_set_size(0x12);
+            ui_draw_set_color(0x14);
+            func_00542BF0(0x48, 0x56, 0, D_005DE1E4[0][0]);
+            func_00542BF0(0x130, 0x56, 0, D_005FFF52);
+            ui_draw_set_size(0x12);
+            func_00542BF0(0x48, 0x72, 0, D_005DE1E8[0][0]);
+            if ((s8)D_0062EB7E[0] != 0 && (s8)D_005FFF42[0] != 0) {
+                func_00542BF0(0x130, 0x72, 0, D_005FFF42);
+            } else {
+                func_00542BF0(0x130, 0x72, 0, D_005DE264[D_005FFF92[0]][0]);
+            }
+            for (i = 0, n = D_005FFF94[0], k = 0; k < n; k++, i++) {
+                memset(buf, 0, sizeof(buf));
+                r = (NetFoundRoom *)(D_005FFF40 + i * 0x14A8);
+                y = (k + 2) * 0x1C + 0x56;
+                func_00542BF0(0x48, y, 0, r->name);
+                func_00542BF0(0x130, y, 0, r->member[r->unk9A]);
+            }
+            ui_draw_set_size(0x12);
+            ui_draw_set_color(0x14);
+            func_00542BF0(0x48, 0x152, 0, D_005FA848);
+            if ((s = func_00552A80(*(s8 *)gLobbyDialogGrow)) != NULL) {
+                func_00542BF0(0x130, 0x152, 0, s);
+            }
+        }
+        break;
+    }
+}
+
+extern s16 D_0031E834[];
+extern u16 D_0031E83A[];
+extern s32 D_0023C208, D_0023C20C;
+extern u8 D_0023C210, D_0023C214;
+s32 CpInetTcpGetStatus(s32, void *);
+s32 CpInetTcpRecv(s32, void *, s16);
+void LobbyRecv_Reset(void);
+
+/* Reads one lobby message from sock: the 12 header bytes into hdr, then the payload (hdr bytes 4-5, big-endian,
+   long) into data, part by part when it is longer than max. Returns -1 on a socket error, 1 when the message is
+   complete, the part number when data filled up, else 0. The receive state is the one LobbyRecv_Reset clears. */
+s32 func_005BB620(s32 sock, u8 *hdr, u8 *data, u32 max) {
+    s32 got;
+    s32 n;
+    s32 r;
+
+    if (CpInetTcpGetStatus(sock, D_0031E834) < 0) {
+        return -1;
+    }
+    if (D_0031E834[0] != 4) {
+        return -1;
+    }
+    if (D_0023C214 == 0 && D_0031E83A[0] >= 0xCU) {
+        if (CpInetTcpRecv(sock, hdr, 0xC) != 0xC) {
+            return -1;
+        }
+        D_0023C214 = 1;
+        D_0023C20C = (u16)(hdr[4] << 8);
+        D_0023C20C += hdr[5];
+        D_0023C20C = (u16)D_0023C20C;
+        D_0031E83A[0] -= 0xC;
+        D_0023C208 = 0;
+    }
+    if (D_0023C214 != 0) {
+        got = D_0023C208;
+        n = D_0023C20C - got;
+        if (n == 0) {
+            LobbyRecv_Reset();
+            return 1;
+        }
+        if (D_0031E83A[0] < n) {
+            n = D_0031E83A[0];
+        }
+        if (max - got < n) {
+            n = max - got;
+        }
+        if (0 < n) {   /* match: n > 0 compiles to blez */
+            r = CpInetTcpRecv(sock, data + got, n);
+            if (r < 0) {
+                return -1;
+            }
+            D_0023C208 += r;
+            if (D_0023C20C == D_0023C208) {
+                LobbyRecv_Reset();
+                return 1;
+            }
+            if (D_0023C208 == max) {
+                D_0023C208 = 0;
+                D_0023C20C -= max;
+                return ++D_0023C210;
+            }
+        }
+    }
+    return 0;
+}
+
 void func_005BB800(void) {
     memset(D_0023C200, 0, 8);
 }
@@ -3997,6 +5100,114 @@ s32 lobby_resolve_step_wrapper(void) {
     default:
         return -1;
     }
+}
+
+extern u8 D_0023C200[8];
+extern s16 D_0023C202, D_0023C204, D_0023C206;
+extern u16 D_0023C1D4, D_0023C1D8;
+extern u8 D_006A7C90[0x40];
+extern u8 D_008B8EE0[];
+extern char D_008B5BB0[];
+extern s32 D_0031E814[];
+extern s16 D_0031E834[];
+s32 func_001CD0D0(s16 *, u16 *, u32 *, u8 *);
+s32 connect_ps2(u32, u16, s32);
+s32 CpInetTcpGetStatus(s32, void *);
+void CpInetTcpAbort(s32);
+void CpInetTcpDelete(void *);
+s32 strncmp(const char *, const char *, u32);
+char *strncpy(char *, const char *, int);
+
+#ifdef VERSION_F2
+extern u8 D_008B90AC[], D_0068BA70[];
+#endif
+
+/* Connects to the lobby server (D_0023C200's steps): takes the account's server entry ("host:port") from
+   D_008B5BB0, resolves it (func_001CD0D0), connects and waits for the socket to open. Returns 0 once connected, -1 on
+   failure, -2 while working. */
+s32 func_005BB870(s32 unused) {
+    u32 addr = 0;
+    u8 *p;
+    s32 i;
+
+    switch (*(s16 *)D_0023C200) {
+    case 0:
+        D_006A7C90[0] = 0;
+        D_0023C1D4 = 0;
+        D_0023C1D8 = 0;
+        D_0023C206 = 0;
+        memset(D_006A7C90, 0, 0x40);
+        for (i = 0; i < 10; i++) {
+            if (strncmp((char *)D_008B8EE0, D_008B5BB0 + i * 0x101 + 0x603, 0xC) == 0) {
+                strncpy((char *)D_006A7C90, D_008B5BB0 + i * 0x62 + 0x22F, 0x40);
+#ifdef VERSION_F2
+                memcpy(D_008B90AC, D_0068BA70 + i * 0x104 + 0xD, 0x40);
+#endif
+                break;
+            }
+        }
+        for (p = D_006A7C90;; p++) {
+            if (*p == ':') {
+                break;
+            }
+            if (*p == 0) {
+                break;
+            }
+        }
+        if (*p == ':') {
+            *p++ = 0;
+            while (*p != ' ' && *p != 0) {
+                D_0023C1D4 *= 10;
+                D_0023C1D4 += (u16)(*p++ - '0');
+            }
+        }
+        *(s16 *)D_0023C200 = 1;
+        return -2;
+    case 1:
+        switch (func_001CD0D0(&D_0023C206, &D_0023C1D8, &addr, D_006A7C90)) {
+        case 0:
+            return -2;
+        case 1:
+            D_0023C206 = 0;
+            break;
+        case -1:
+            D_0023C206 = 0;
+            return -1;
+        }
+        if ((D_0031E814[0] = connect_ps2(addr, (u16)(((D_0023C1D4 << 8) & 0xFF00) | ((D_0023C1D4 >> 8) & 0xFF)), 0)) < 0) {
+            return -1;
+        }
+        D_0023C204 = 0;
+        *(s16 *)D_0023C200 = 2;
+        D_0023C202 = 0x3C;
+        return -2;
+    case 2:
+        if (0 < --D_0023C202) {
+            return -2;
+        }
+        D_0023C202 = 0x3C;
+        D_0023C204++;
+        if (D_0023C204 > 0x14) {
+            CpInetTcpAbort(D_0031E814[0]);
+            CpInetTcpDelete(D_0031E814);
+            D_0023C202 = 0;
+            D_0023C204 = 0;
+            return -1;
+        }
+        if (CpInetTcpGetStatus(D_0031E814[0], D_0031E834) < 0) {
+            CpInetTcpAbort(D_0031E814[0]);
+            CpInetTcpDelete(D_0031E814);
+            return -1;
+        }
+        if (D_0031E834[0] != 4) {
+            return -2;
+        }
+        D_0023C202 = 0;
+        D_0023C204 = 0;
+        *(s16 *)D_0023C200 = 0;
+        return 0;
+    }
+    return -1;
 }
 
 void func_005BBB80(void) {
@@ -4050,6 +5261,66 @@ void func_005BBE70(void) {
     LobbyToMcsInit(D_0062EB90[0], D_0023C0B4, D_0062E752);
     LobbyToMcsInitSocket(D_0031E814[0]);
     D_0023C1F8.b = 0x708;
+}
+
+/* The packet being built for the lobby server: its length, header and body. */
+typedef struct { u16 len; u8 unk2[2]; u8 head[0xC]; u8 body[1]; } NetSendWork;
+extern NetSendWork send_work;
+extern u8 recv_header[], recv_work[];
+extern u8 D_008B5BC1[];
+extern u8 D_31F843[];
+extern s32 D_0031E814[];
+s32 func_005BB620(s32, u8 *, u8 *, u32);
+void mmbbc_encode(u8 *, u8 *, u16);
+void Mcs_SetSendCommand(NetSendWork *, s32);
+void SetSendCategory(NetSendWork *, s32);
+void SetSendStringData(NetSendWork *, u8 *, s32);
+void SetSendCommandLen(NetSendWork *);
+s32 CpInetTcpSend(s32, u8 *, s16);
+
+/* A lobby connect step: answers the server's 0x1031 challenge (recv_header) with D_008B5BC1 encoded by its number;
+   gives up (step 0x63) once D_0023C1F8.b runs out, on a read error or a short send. */
+void func_005BBEC0(void) {
+    u8 out[0x20];
+    u8 coded[0x10];
+    s32 size;
+
+    if (D_0023C1F8.b-- < 0) {
+        D_0023C1F8.a = 0x63;
+        D_31F843[0] = 5;
+        return;
+    }
+    switch (func_005BB620(D_0031E814[0], recv_header, recv_work, 0x600)) {
+    case 1:
+    default:
+        break;
+    case 0:
+        return;
+    case -1:
+        D_0023C1F8.a = 0x63;
+        D_31F843[0] = 5;
+        return;
+    }
+    switch ((u16)((u16)(recv_header[2] << 8) | recv_header[3])) {
+    case 0x1031:
+        mmbbc_encode(coded, D_008B5BC1, (u16)(recv_header[6] << 8) + recv_header[7]);
+        Mcs_SetSendCommand(&send_work, 0x1031);
+        SetSendCategory(&send_work, 2);
+        send_work.head[6] = recv_header[6];
+        send_work.head[7] = recv_header[7];
+        SetSendStringData(&send_work, coded, 0xA);
+        SetSendCommandLen(&send_work);
+        memcpy(out, send_work.head, 0xC);
+        memcpy(out + 0xC, send_work.body, send_work.len);
+        size = send_work.len + 0xC;
+        if (CpInetTcpSend(D_0031E814[0], out, size) != size) {
+            D_0023C1F8.a = 0x63;
+            D_31F843[0] = 5;
+        } else {
+            D_0023C1F8.a++;
+        }
+        break;
+    }
 }
 
 void func_005BC0B0(void) {
@@ -4110,6 +5381,76 @@ void func_005BC1B0(void) {
     func_005BC160();
 }
 
+extern s8 D_0023C1E8;
+extern s32 D_0031E814[];
+void CpInetTcpAbort(s32);
+void CpInetTcpDelete(void *);
+void reset_lobby_sm_flags(void);
+s32 func_005BC170(void);
+void func_00542DD0(void);
+void func_00550EC0();
+void func_005480E0(void);
+void func_00548020(void);
+s32 input_pressed(s32);
+
+/* The lobby's disconnect task (front work's unkE by D_0062E23E): drops the connection, waits for InetDisconnectAll
+   (func_005BC170; D_0023C1E8 holds why), shows message 0x50 until 0x20 and resets. */
+void func_005BC1E0(void) {
+    NetFrontWork *w = (NetFrontWork *)D_0062E230;
+
+    switch (D_0062E23E[0]) {
+    case 0:
+        w->unkE++;
+        func_00548020();
+#ifdef VERSION_F2
+        func_00550EC0(-0x63);
+#endif
+        break;
+    case 1:
+        w->unkE++;
+#ifdef VERSION_F2
+        func_005480E0();
+#endif
+        break;
+    case 2:
+        w->unkE++;
+#ifdef VERSION_F2
+        func_005480E0();
+#endif
+        break;
+    case 3:
+        if (*(u8 *)&D_0023BD3C != 0) {
+            CpInetTcpAbort(D_0031E814[0]);
+            CpInetTcpDelete(D_0031E814);
+            reset_lobby_sm_flags();
+        } else if (D_0023C1E8 == -0x14D) {
+            w->unkE++;
+        } else if (func_005BC170() != 0) {
+            if (D_0023C1E8 == -0x11) {
+                w->unkE++;
+            } else {
+                reset_lobby_sm_flags();
+            }
+        }
+#ifdef VERSION_F2
+        func_005480E0();
+#endif
+        break;
+    case 4:
+        func_00548020();
+        func_00542DD0();
+        func_00550EC0(0x50);
+        w->unkE++;
+        break;
+    case 5:
+        if (input_pressed(0x20) != 0) {
+            reset_lobby_sm_flags();
+        }
+        func_005480E0();
+        break;
+    }
+}
+
 void cnLbc_Init_NgServerId(void) {
     memset(D_008B8F00, 0, 0xC8);
     D_0023C1E0 = 0;
@@ -4118,9 +5459,11 @@ void cnLbc_Init_NgServerId(void) {
 
 /* one entry of the connection settings' account list (0x14 bytes) */
 typedef struct {
-    char name[0x10];
-    u16 used;                       /* 0x10 */
-    u8 unk12[2];
+    char name[0xC];
+    u8 unkC[2];
+    u16 unkE;                       /* 0x0E: the account record's field at 0x2522 */
+    u16 unk10;                      /* 0x10: its field at 0x266C; 0 for an unused entry */
+    u16 unk12;                      /* 0x12: unk10 - unkE, at least 0: the list is sorted by it */
 } NetAccount;
 extern NetAccount D_008B8FD0[];
 extern u8 D_008B8EE0[], D_008B90A4[], D_008B90A6[], D_008B90AC[], D_0068BA70[];
@@ -4128,10 +5471,93 @@ int strncmp(const char *, const char *, u32);
 
 /* Takes the account D_008B90A4 picks: 0 when it is unused or (with D_008B90A6) already in the list at D_008B8F00, else
    copies it (to D_008B8EE0) and its settings (to D_008B90AC) and returns 1. */
+extern u8 D_0023C0C0;
+extern u8 D_008B90A4[], D_008B8EE0[];
+extern char D_008B5BB0[];
+extern u8 D_0068BA70[];
+s32 atoi(const char *);
+int strncmp(const char *, const char *, u32);
+
+/* Builds the account list (D_008B8FD0, up to 10): kind 0 from the account records, sorted by what is left; kind 1
+   moves the current account (D_008B8EE0) to the front. */
+void func_005BC500(s32 which) {
+    NetAccount buf[10];
+    s32 total[10];
+    s32 j;
+    NetAccount *cur;
+    u8 kind = which;
+    s32 used[10];
+    s32 left[10];
+    NetAccount *dst;
+    s32 i;
+    s32 n;
+    s32 row;
+
+    D_008B90A4[0] = 0;
+    if (kind == 0) {
+        memset(D_008B8FD0, 0, 10 * sizeof(NetAccount));
+        for (row = 0; row < D_0023C0C0; row++) {
+            total[row] = atoi(D_008B5BB0 + row * 0x21 + 0x266C);
+            used[row] = atoi(D_008B5BB0 + row * 0x21 + 0x2522);
+            left[row] = total[row] - used[row];
+            if (left[row] < 0) {
+                left[row] = 0;
+            }
+        }
+        if (D_0023C0C0 == 1) {
+            memcpy(D_008B8FD0, D_0068BA70, 0xC);
+            D_008B8FD0[0].unk10 = total[0];
+            D_008B8FD0[0].unkE = used[0];
+            D_008B8FD0[0].unk12 = left[0];
+        } else {
+            for (i = 0; i < D_0023C0C0; i++) {
+                dst = &D_008B8FD0[i];
+                memcpy(dst, D_0068BA70 + i * 0x104, 0xC);
+                dst->unk10 = total[i];
+                dst->unkE = used[i];
+                dst->unk12 = left[i];
+            }
+            for (i = 0; i < D_0023C0C0 - 1; i++) {
+                u16 *k;
+                NetAccount *a;
+
+                for (j = i + 1, a = &D_008B8FD0[i], k = &a->unk12; j < D_0023C0C0; j++) {
+                    NetAccount *b = &D_008B8FD0[j];
+
+                    if (*k < b->unk12) {
+                        memcpy(buf, b, sizeof(NetAccount));
+                        memcpy(b, a, sizeof(NetAccount));
+                        memcpy(a, buf, sizeof(NetAccount));
+                    }
+                }
+            }
+        }
+    } else if (kind == 1) {
+        memset(buf, 0, sizeof(buf));
+        n = 0;
+        for (i = 0; i < D_0023C0C0; i++) {
+            cur = &D_008B8FD0[i];
+            if (strncmp((char *)D_008B8EE0, cur->name, 0xC) == 0) {
+                memcpy(buf, cur, sizeof(NetAccount));
+                n = 1;
+                break;
+            }
+        }
+        for (i = 0; i < D_0023C0C0; i++) {
+            cur = &D_008B8FD0[i];
+            if (strncmp((char *)D_008B8EE0, cur->name, 0xC) != 0) {
+                memcpy(&buf[n], cur, sizeof(NetAccount));
+                n++;
+            }
+        }
+        memcpy(D_008B8FD0, buf, sizeof(buf));
+    }
+}
+
 s32 func_005BC860(void) {
     s32 i;
 
-    if (D_008B8FD0[D_008B90A4[0]].used != 0) {
+    if (D_008B8FD0[D_008B90A4[0]].unk10 != 0) {
         if (D_008B90A6[0] != 0) {
             for (i = 0; i < (u8)D_0023C1E0; i++) {
                 if (strncmp(((NetAccount *)D_008B8F00)[i].name, D_008B8FD0[D_008B90A4[0]].name, 0xC) == 0) {
@@ -4171,6 +5597,75 @@ void set_substate5_with_val(u8 *o, s32 v) {
 #ifdef VERSION_F2
 extern s32 D_0062E34C[];
 #endif
+extern u8 D_008B90A5[], D_008B90A6[];
+extern u8 D_0023C290;
+void func_005BC990(void);
+void func_005BC500(s32);
+s32 func_005BC860(void);
+void arm_screen_state1_mode7(void);
+s32 txn_substate_dispatch(s8 *);
+void func_0034AA60();
+void ui_sound_play_a(s32, s32);
+void ui_sound_play_b(s32, s32);
+void func_00548020(void);
+
+/* The mail screen's entry (D_008B90A5 says why it opened): reads the account, shows the account menu, or retries
+   after D_0023C290's result. */
+void func_005BCAB0(u8 *state) {
+    u8 why = D_008B90A5[0];
+
+    if (why == 0) {
+        func_005BC990();
+#ifdef VERSION_F2
+        ui_sound_play_b(0, 1);
+#endif
+        func_005BC500(0);
+        if (func_005BC860() == 0) {
+            arm_screen_state1_mode7();
+        }
+    } else if (why == 1 || why == 2) {
+        state[0] = 2;
+        state[1] = 0;
+        func_00548020();
+        memset(D_0062EB00, 0, 0x20);
+        txn_substate_dispatch((s8 *)D_0062EB00);
+        func_0034AA60();
+        ui_sound_play_a(0, 0xA);
+    } else if (why == 3) {
+        if (D_0023C290 == 0) {
+            if (D_008B90A6[0] == 0) {
+                func_005BC990();
+                func_005BC500(1);
+            } else {
+                func_005BC990();
+                func_005BC500(0);
+                if (func_005BC860() == 0) {
+                    arm_screen_state1_mode7();
+                    return;
+                }
+            }
+            ui_sound_play_b(0, 1);
+        } else if (D_0023C290 == 1) {
+            func_005BDD00();
+            D_0023BD3C = 1;
+            D_0023C290 = 2;
+        } else if (D_0023C290 == 2) {
+            if (D_008B90A6[0] == 0) {
+                func_005BC990();
+                func_005BC500(0);
+            } else {
+                func_005BC990();
+                func_005BC500(0);
+                if (func_005BC860() == 0) {
+                    arm_screen_state1_mode7();
+                    return;
+                }
+            }
+            ui_sound_play_b(0, 1);
+        }
+    }
+}
+
 void func_005BCE10(s8 *arg0) {
     *arg0 += 1;
 #ifdef VERSION_F2
@@ -4262,6 +5757,68 @@ s32 func_005BD590(s8 *screen, s8 *state) {
     return -1;
 }
 
+s32 input_pressed(s32);
+void func_001B6F00(s32);
+void func_00550F40(s32, void *);
+void func_00551170(s32);
+
+/* The friend screen's confirmation: asks (message 0x21) with a yes/no cursor; yes sends (unk43F) and answers after
+   16 frames, no goes back. Always -1. */
+s32 func_005BD7F0(s8 *screen, s8 *state) {
+    NetFrontWork *w = (NetFrontWork *)screen;
+    NetFriendMenu *m = (NetFriendMenu *)state;
+
+    switch (m->step) {
+    case 0:
+        m->step++;
+        m->wait = 0x10;
+        m->unkA = 1;
+        func_00550F40(0x21, &m->unkA);
+        break;
+    case 1:
+        if (--m->wait < 0) {
+            m->step++;
+        }
+        break;
+    case 2:
+        if (input_pressed(0x20) != 0) {
+            func_001B6F00(1);
+            m->step++;
+            w->unk43F = 1;
+            m->wait = 0x10;
+        } else if (input_pressed(0x10) != 0) {
+            func_001B6F00(2);
+            m->screen = 2;
+            m->step = 0;
+            func_00551170(0x4C);
+        } else {
+            cursor_nav_byte(&m->unkA, 1, 3);
+        }
+        break;
+    case 3:
+        if (--m->wait < 0) {
+            m->step++;
+            func_00551170(0x4C);
+        }
+        break;
+    case 4:
+        if (--m->wait < 0) {
+            if (m->unkA == 0) {
+                m->screen = 2;
+                m->step = 2;
+                func_001B6F00(2);
+                w->unk450 = 0;
+                m->wait = 8;
+            } else {
+                m->screen = 2;
+                m->step = 0;
+            }
+        }
+        break;
+    }
+    return -1;
+}
+
 void build_menu_node_list(void) {
     NetNodeDef *d;
 
@@ -4307,9 +5864,182 @@ void register_render_callback(void) {
     }
 }
 
+extern char *D_0023B808[2];
+extern char **D_005DE2E0[], **D_005DE1DC[], **D_005DE2E4[];
+extern char D_005FA928[];
+void func_0054FFC0(f32, f32, f32, u8 *); /* the x, y and offset first here: the original loads them first */
+int sprintf(char *, const char *, ...);
+void ui_draw_set_color(s16);
+void ui_draw_set_size(s32);
+void func_00542BF0(s32, s32, s8, void *);
+u32 strlen(const char *);
+
+/* The mail account page of the folder chosen (D_006A7CD0 by the menu's cursor): its mail's text, the account's name
+   centred at the top and its two address fields. */
+void func_005BDAC0(u8 *w) {
+    char buf[0x20];
+    char *rec;
+    s32 n;
+    s8 *sel = (s8 *)D_0062EB00;
+    char *name;
+
+    n = D_006A7CD0[sel[6]][1];
+    if (D_006A7CD0[sel[6]][0] == 0) {
+        func_0054FFC0(120.0f, 312.0f, 0.0f, (u8 *)D_008B5BB0 + n * 0x101 + 0x100D);
+    } else {
+        func_0054FFC0(120.0f, 312.0f, 0.0f, (u8 *)D_008B5BB0 + n * 0x101 + 0x1A17);
+    }
+    ui_draw_set_color(0);
+    ui_draw_set_size(0x14);
+    name = (char *)D_0068BA70 + n * 0x104 + 0xD;
+    func_00542BF0(0x140 - (s32)(strlen(name) >> 1) * 0x14 / 2, 0x48, 0, name);
+    ui_draw_set_color(0);
+    ui_draw_set_size(0x10);
+    func_00542BF0(0xE8, 0x88, 0, D_0023B808[D_006A7CD0[sel[6]][0]]);
+    func_00542BF0(0x158, 0xE8, 0, D_005DE2E0[0][0]);
+    rec = D_008B5BB0 + n * 0x21;
+    sprintf(buf, D_005FA928, rec + 0x2522, D_005DE1DC[0][0]);
+    func_00542BF0(0x198, 0xF8, 0, buf);
+    func_00542BF0(0x168, 0xC0, 0, D_005DE2E4[0][0]);
+    sprintf(buf, D_005FA928, rec + 0x266C, D_005DE1DC[0][0]);
+    func_00542BF0(0x198, 0xD0, 0, buf);
+}
+
 void func_005BDD00(void) {
     D_0062E64A[0] = 6;
     memset(D_006A7D50, 0, 0xC);
+}
+
+extern u8 D_0023C0C8;
+extern s8 D_0023C1E8;
+extern u8 *D_0023C090;
+extern char D_0068C4A0[], D_008B5CCD[], D_008B5BCC[], D_005FA930[];
+extern s32 D_003065DC[];
+void FlushCache(s32);
+void func_005749A0(s32);
+void func_00560F90(s32);
+s32 func_005615F0(void);
+void func_00561350(void);
+void func_001B4350(s32);
+void func_00542DD0(void);
+void func_005BC1B0(void);
+void func_005BC9E0(void);
+void func_0034AA60();
+void func_0034AAE0(void);
+void func_00548020(void);
+char *strcpy(char *, const char *);
+
+/* Ends the transfer: File 2 has one routine of its own (screen_gfx_reset) where File 1 makes two calls. */
+#ifdef VERSION_F2
+void screen_gfx_reset(void);
+void func_005B6620(void);
+extern u8 D_0062E237[];
+#define NET_END_TRANSFER() screen_gfx_reset()
+#else
+#define NET_END_TRANSFER() do { func_00561350(); func_001B4350(1); } while (0)
+#endif
+
+/* The mail settings' upload (D_006A7D50 the step): writes them (func_005749A0), uploads them to D_008B5BCC or
+   D_008B5CCD by D_0023BD3C, retries (0x63) and shows the result. */
+void func_005BDD20(void) {
+    s8 *step = (s8 *)D_006A7D50;
+
+    switch (((s8 *)D_006A7D50)[0]) {
+    case 0:
+        (*step)++;
+        func_00548020();
+        func_0034AAE0();
+        func_00542DD0();
+#ifdef VERSION_F2
+        D_0062E237[0] = 0;
+#endif
+        break;
+    case 1:
+        (*step)++;
+        FlushCache(0);
+        memset(D_0068C4A0, 0, 0x100);
+        switch (*(u8 *)&D_0023BD3C) {
+        case 1:
+            func_005749A0(D_003065DC[0] + 0x2FF000);
+            strcpy(D_0068C4A0, D_008B5BCC);
+            D_0023C0C8 = 0;
+            func_00560F90(0);
+            break;
+        case 2:
+            func_005749A0(D_003065DC[0] + 0x2FF000);
+            D_0023C0C8 = 1;
+            strcpy(D_0068C4A0, D_008B5CCD);
+            func_00560F90(0);
+            break;
+        default:
+            func_005749A0(D_003065DC[0] + 0x2FF000);
+            D_0023BD3C = 0;
+            D_0023C0C8 = 0;
+            strcpy(D_0068C4A0, D_005FA930);
+            func_00560F90(0);
+            break;
+        }
+        break;
+    case 2:
+        switch (func_005615F0()) {
+        case 0:
+            break;
+        case 1:
+            if (*(u8 *)&D_0023BD3C == 2 || (*(u8 *)&D_0023BD3C != 2 && D_0023C090[0x2E] == 0)) {
+                NET_END_TRANSFER();
+                D_0023BD3C = 0;
+                func_005BC1B0();
+            } else {
+                (*step)++;
+                D_0023BD3C = 1;
+            }
+            break;
+        case 2:
+            NET_END_TRANSFER();
+            D_0023BD3C = 0;
+            *step = 0x63;
+            break;
+        case -1:
+            NET_END_TRANSFER();
+            D_0023BD3C = 0;
+            D_0023C1E8 = -0x7B;
+            func_005BC1B0();
+            break;
+#ifdef VERSION_F2
+        case -0x64:
+            screen_gfx_reset();
+            func_005B6620();
+            break;
+#endif
+        }
+        break;
+    case 0x63:
+        *step = 2;
+        func_005749A0(D_003065DC[0] + 0x2FF000);
+        memset(D_0068C4A0, 0, 0x100);
+        strcpy(D_0068C4A0, D_005FA930);
+        D_0023C0C8 = 0;
+        func_00560F90(0);
+        break;
+    case 3:
+        (*step)++;
+        NET_END_TRANSFER();
+        break;
+    case 4:
+        func_00542DD0();
+        *step = 5;
+        break;
+    case 5:
+        *step = 6;
+        break;
+    case 6:
+        func_005BC9E0();
+        func_0034AA60();
+#ifdef VERSION_F2
+        D_0062E237[0] = 1;
+#endif
+        break;
+    }
 }
 
 void func_005BE050(s32 *arg0) {
@@ -4869,7 +6599,7 @@ void func_005B8CE0(u8 *unused, int kind) {
 }
 
 void *memcpy(void *, const void *, int);
-void func_00543AC0();
+s32 func_00543AC0();
 void func_005BBD90(void);
 void func_005BBEC0(void);
 void apiask_37_FirstHenkanToKata();

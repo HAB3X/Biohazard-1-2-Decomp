@@ -479,3 +479,4 @@ func_00825E30 = 0x007D5D30; // type:func
 func_006CCD20 = 0x006D6E30; // type:func
 func_006CCDA0 = 0x006D6EA0; // type:func
 func_006CCDE0 = 0x006D6EE0; // type:func
+func_001B43C0 = 0x001B5090; // type:func

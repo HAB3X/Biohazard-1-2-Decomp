@@ -2,6 +2,7 @@
 #include "options.h"
 #include "game.h"
 #include "object.h"
+#include "recordlog.h"
 
 /* The scenario's record points (the "events" a room's table lists: conditions met once give
    points and a log entry with the time). */
@@ -101,21 +102,7 @@ s32 func_0034B410(RoomEvent *e, u8 cond) {
 }
 #endif
 
-/* The record log: nodes of 0x18 bytes from a pool of 0x80. */
-typedef struct RecordNode {
-    struct RecordNode *next;    /* 0x00 */
-    struct RecordNode *prev;    /* 0x04 */
-    u32 time;           /* 0x08: frames played */
-    s16 id;             /* 0x0C */
-    s8 used;            /* 0x0E */
-    s8 level;           /* 0x0F */
-    u8 unk10[8];
-} RecordNode;
 
-extern RecordNode *D_0035E070[0x80];    /* the free ones */
-extern s16 D_0023BD30;          /* free */
-extern RecordNode *D_0023BD34;  /* last */
-extern RecordNode *D_0023BD38;  /* first */
 extern s8 D_0023BD2C;
 void *memset(void *p, s32 c, u32 n);
 s32 func_0034B9F0(RecordNode *n);
@@ -178,7 +165,7 @@ void func_0034B720(u16 id) {
     u32 t;
 
     for (;;) {
-        if (!((D_0023BD30 != 0) ^ 1)) {
+        if (D_0023BD30) {
             n = func_0034B950();
             if (n == NULL) {
                 return;
@@ -192,6 +179,49 @@ void func_0034B720(u16 id) {
             n->time = t;
             n->id = id;
             n->level = 9;
+            return;
+        }
+        if (D_0023BD2C >= 9 || func_0034BAC0() == 0) {
+            return;
+        }
+    }
+}
+
+extern s8 D_00359350[];         /* per event: its level */
+extern u16 D_003065AC[];
+
+/* Logs event id now with two values, unless the log already dropped its level. File 2 logs only the
+   first 0x28 events this way. */
+void func_0034B7D0(u16 id, u16 a, u16 b) {
+    RecordNode *n;
+    u32 t;
+
+#ifdef VERSION_F2
+    if (id >= 0x28) {
+        return;
+    }
+#endif
+    for (;;) {
+        if (D_0023BD30) {
+            if (D_0023BD2C > D_00359350[id]) {
+                return;
+            }
+            n = func_0034B950();
+            if (n == NULL) {
+                return;
+            }
+            n->used = 2;
+            n->time = D_0048BF60.unk18;
+            t = n->time;
+            if (t > 0xA4C478) {
+                t = 0xA4C478;
+            }
+            n->time = t;
+            n->id = id;
+            n->level = D_00359350[id];
+            n->unk12 = a;
+            n->unk14 = b;
+            n->unk10 = D_003065AC[0];
             return;
         }
         if (D_0023BD2C >= 9 || func_0034BAC0() == 0) {

@@ -170,20 +170,20 @@ void func_001B6310(char *src, char *dst);
 #ifdef NON_MATCHING   /* the entry pointer and the counter swap registers */
 /* Loads the screen's pictures (rescache 0x2600 on) from its packed file. */
 void func_005447E0(void) {
-    char buf[0x100];
     u8 *out;
-    s32 *entry;
     s32 n;
     u8 *file;
+    s32 *entry;
     s32 i;
+    char buf[0x100];
 
     D_00306590.unk1A = 0xFFFF;
     sprintf(buf, D_0056BC40);
     file = (u8 *)D_003137FC[0];
     if (gfx_decode_image_dispatch(buf, file, 0x10001, 0) > 0) {
         n = ((s32 *)file)[1];
-        out = (u8 *)D_003137FC[0] + 0x180000;
-        for (entry = (s32 *)(file + 8), i = 0; i < n; i++, entry += 2) {
+        out = (u8 *)((u32)D_003137FC[0] + 0x180000);
+        for (entry = (s32 *)(file + 8), i = 0; i < n; entry += 2, i++) {
             lz_decompress_halfwords(file + *entry, out);
             rescache_alloc_load_variantA(i + 0x2600, out);
         }

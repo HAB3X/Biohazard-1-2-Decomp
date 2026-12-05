@@ -5,6 +5,7 @@
 #include "sce.h"
 #include "system.h"
 #include "ps2mem.h"
+#include "demopages.h"
 
 /* DEMO.BIN: the title screen and its menus, attract mode. Its task runs in slot 4. */
 
@@ -4900,6 +4901,259 @@ void func_005525D0(const char *text, s32 x, s32 y, s32 lineH) {
     *d = 0;
     if (strlen(buf) != 0) {
         func_001B43C0((u8 *)buf);
+    }
+}
+
+#ifdef VERSION_F2
+#define NOTE_Y 0x90
+#else
+#define NOTE_Y 0x7C
+#endif
+extern s32 ps2_v_counter;       /* counts vertical blanks */
+extern char D_00560F68[];
+extern char D_00560F70[];
+extern char D_00560F80[];
+s32 func_001BBA60(void);
+void func_001BBB60(u8 *job);
+s32 func_001BBCC0(f32 *percent);
+void func_001BC530(void);
+void func_0054D4A0(TitleWork *w);
+void func_001BC600(s32 install);
+void MWSFD_GetCcirFx(void);
+void MWSFD_CnvFrmUpHalfARGB8888(void);
+void func_001AE7F0(void);
+void func_001B6EF0(s32 id);
+char **func_001C0220(s32 a);
+char **func_001C0200(s32 id);
+void func_001C07C0(char **line, s32 x, s32 y);
+
+/* The choice's two answers, the picked one lit, with a mark between them. */
+static inline void DrawChoice(DemoPages *p) {
+    char **msg = func_001C0220(3);
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        func_001B4380(p->choice == i ? 0x80000080 : 0x80808080);
+        func_001B43C0((u8 *)msg[i]);
+        if (i == 0) {
+            func_001B4380(0x80808080);
+            func_001B43C0((u8 *)D_00560F68);
+        }
+    }
+}
+
+/* Runs the page shown for a frame: the questions, the hard disk job (main's hddcheck.c) with its
+   percentage and the time left, then its result. */
+/* match: page 1's answers are written out; pages 2 and 5 share DrawChoice. */
+void func_0054C370(DemoPages *p, void *task) {
+    char buf[0x100];
+    s32 y;
+    s32 r;
+    s32 left;
+    s32 i;
+    char **msg;
+
+    func_001B4340(-2);
+    func_001B4300(0x14);
+    func_001B4370(0);
+    y = 0x70;
+    switch (p->page) {
+    case 0:
+        r = func_001BBA60();
+        switch (r) {
+        case -1:
+        case -2:
+            p->page = 99;
+            p->result = -r;
+            return;
+        }
+        p->page++;
+        p->choice = 1;
+    case 1:
+        if (p->pressed & 0x10) {
+            func_001B6EF0(3);
+            if (p->choice == 1) {
+                p->page = 100;
+                break;
+            }
+            p->choice = 1;
+        } else if (p->pressed & 0x20) {
+            func_001B6EF0(3);
+            if (p->choice == 0) {
+                switch (func_001BBA60()) {
+                case 0:
+                    p->unk1 = 0;
+                    p->page++;
+                    p->choice = 1;
+                    break;
+                case -6:
+                    p->unk1 = 1;
+                    p->page++;
+                    p->choice = 1;
+                    break;
+                case -4:
+                    p->page += 2;
+                    break;
+                }
+                break;
+            } else {
+                p->page = 100;
+                break;
+            }
+        } else if (p->pressed & 0xC) {
+            p->choice ^= 1;
+            func_001B6EF0(2);
+        }
+        func_001C07C0(func_001C0220(0), 0x48, 0x70);
+        msg = func_001C0220(3);
+        for (i = 0; i < 2; i++) {
+            func_001B4380(p->choice == i ? 0x80000080 : 0x80808080);
+            func_001B43C0((u8 *)msg[i]);
+            if (i == 0) {
+                func_001B4380(0x80808080);
+                func_001B43C0((u8 *)D_00560F68);
+            }
+        }
+        break;
+    case 2:
+        if (p->pressed & 0x10) {
+            func_001B6EF0(3);
+            if (p->choice == 1) {
+                p->page = 100;
+                break;
+            }
+            p->choice = 1;
+        } else if (p->pressed & 0x20) {
+            func_001B6EF0(3);
+            if (p->choice == 0) {
+                p->page++;
+                func_001AE7F0();
+                break;
+            } else {
+                p->page = 100;
+                break;
+            }
+        } else if (p->pressed & 0xC) {
+            p->choice ^= 1;
+            func_001B6EF0(2);
+        }
+        func_001C07C0(p->unk1 == 0 ? func_001C0220(1) : func_001C0220(8), 0x48, 0x70);
+        DrawChoice(p);
+        break;
+    case 3:
+        p->page++;
+        func_001BC600(0);
+        func_001BBB60((u8 *)D_003065DC[0] + 0x100);
+        p->percent = 0.0f;
+        p->wait = 4;
+        p->start = p->last = ps2_v_counter;
+        p->elapsed = 0;
+    draw:
+        if (p->percent > 0.0f && (u32)p->elapsed > 60) {
+            left = (s32)((f32)(p->elapsed * 100) / p->percent - (f32)p->elapsed);
+            func_001B4320(0x1B0, 0xF8);
+            sprintf(buf, D_00560F70, left / 3600, (left / 60) % 60);
+            func_001B43C0((u8 *)buf);
+            func_001B4320(0x1B0, 0xE0);
+            sprintf(buf, D_00560F80, (s32)p->percent);
+            func_001B43C0((u8 *)buf);
+        }
+        func_001C07C0(func_001C0220(4), 0x48, 0x68);
+        break;
+    case 4:
+        if (p->wait > 0) {
+            p->wait--;
+            goto draw;
+        }
+        MWSFD_GetCcirFx();
+        r = func_001BBCC0(&p->percent);
+        MWSFD_CnvFrmUpHalfARGB8888();
+        if (p->percent > 0.0f) {
+            /* match: the counter read as volatile loads it before p->last. */
+            p->elapsed += *(volatile s32 *)&ps2_v_counter - p->last;
+        }
+        p->last = ps2_v_counter;
+        if (p->pressed & 0x10) {
+            p->page++;
+            p->choice = 1;
+            break;
+        }
+        switch (r) {
+        case 1:
+            func_0054D4A0((TitleWork *)task);
+            goto draw;
+        case 0:
+            func_001B6EF0(5);
+            p->page = 10;
+            p->result = 0;
+            func_001BC600(1);
+            break;
+        case -99:
+            p->page = 10;
+            p->result = 1;
+            break;
+        case -3:
+        case -5:
+            p->page = 99;
+            p->result = -r;
+            break;
+        }
+        break;
+    case 5:
+        p->last = ps2_v_counter;
+        if (p->pressed & 0x10) {
+            func_001B6EF0(3);
+            if (p->choice == 1) {
+                p->page--;
+                break;
+            }
+            p->choice = 1;
+        } else if (p->pressed & 0x20) {
+            func_001B6EF0(3);
+            if (p->choice == 0) {
+                p->page = 10;
+                p->result = 3;
+                func_001BC530();
+                break;
+            } else {
+                p->page--;
+                break;
+            }
+        } else if (p->pressed & 0xC) {
+            p->choice ^= 1;
+            func_001B6EF0(2);
+        }
+        func_001B4320(0x48, 0x68);
+        func_001B43C0((u8 *)func_001C0220(5)[2]);
+        DrawChoice(p);
+        break;
+    case 10:
+        if (p->pressed & 0xFFF0) {
+            func_001B6EF0(3);
+            p->page = 100;
+            break;
+        }
+        func_001B4320(0x48, 0x68);
+        msg = func_001C0220(5);
+        func_001B43C0((u8 *)msg[p->result]);
+        func_001B4320(0x48, NOTE_Y);
+        func_001B43C0((u8 *)msg[4]);
+        break;
+    case 99:
+        if (p->pressed & 0xFFF0) {
+            func_001B6EF0(3);
+            p->page = 100;
+            break;
+        }
+        func_001C07C0(func_001C0200(p->result), 0x48, y);
+        y += 0x50;
+        if (p->result == 3) {
+            y += 0x3C;
+        }
+        func_001C07C0(func_001C0220(2), 0x48, y);
+        break;
+    case 100:
+        break;
     }
 }
 

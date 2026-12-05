@@ -127,17 +127,17 @@ void func_001B4380(u32 color);
 void func_001B43C0(char *s);
 char *func_008381D0(s32 k);
 
-#ifdef NON_MATCHING   /* the unpack buffer's address is computed in another order */
 /* Loads the screen's six pictures (result.tex). */
+/* match: the unpack buffer's address as integer arithmetic. */
 void func_00836E80(void) {
-    u32 *t;
     u8 *buf;
     u8 *unpacked;
+    u32 *t;
     s32 i;
 
     func_001D0440(0x2600);
     buf = D_003065DC[0];
-    unpacked = buf + 0x100000;
+    unpacked = (u8 *)((u32)buf + 0x100000);
     if (gfx_decode_image_dispatch(D_0083B600, buf, 1, 0) != 0) {
         lz_decompress_halfwords(buf, unpacked);
         for (t = D_0023C268->tex, i = 0; i < 6; i++, t++) {
@@ -152,7 +152,6 @@ void func_00836E80(void) {
         func_006AB4E0(0);
     }
 }
-#endif
 
 /* Sets the screen up: its work, pictures and the three message files. */
 void func_00836F70(void) {
@@ -169,6 +168,91 @@ void func_00836F70(void) {
     gfx_decode_image_dispatch(D_0083B690, D_0023C268->notes, 1, 0);
     func_001D6CF0();
     func_0034BBC0(1);
+}
+
+typedef struct {
+    s16 x;
+    s16 y;
+} SglPos;
+
+extern SglSprite D_0083A840[];          /* per chapter, its title */
+extern SglSprite D_0083A8B0[];
+extern SglSprite D_0083AC30[];
+extern SglSprite D_0083AC48[];
+extern SglSprite D_0083AC90[];
+extern SglSprite D_0083AEA0[];          /* the arrow up */
+extern SglSprite D_0083AEAC[];          /* and down */
+extern SglPos D_0083AEC0[];             /* text places: the item share, five items, six facts */
+extern u32 D_0023B9A0;
+extern u32 D_0023B9A4;
+extern u8 D_0048AEA9[];                 /* facts collected */
+extern u16 D_0048AC10[];
+extern char D_0083B760[];               /* the item share's format */
+void func_00838710(void);
+u8 func_0034D570(void);
+char *func_006AB9D0(u16 id);
+char *func_00837FF0(s32 chapter, s32 line);
+s32 sprintf(char *s, const char *fmt, ...);
+
+/* Draws the results screen: its pictures, the share of items found, the five items from the top one
+   with the arrows, and the new facts. */
+void func_00837D00(void) {
+    s32 i;
+    s32 place;           /* in D_0083AEC0 */
+    s32 x;
+    s32 y;
+    s32 end;
+    s32 factPlace;
+    char buf[0x100];
+    s32 k;              /* an item, then a fact's index */
+    char *line;
+    s32 chapter;
+
+    /* match: this declaration order. */
+    flSetRenderState(0x6C, 0);
+    func_00838260(D_0083ABB8, 1, 0x30000060, 0);
+    func_006B9420();
+    flSetRenderState(0x6C, 0);
+    func_00838260(D_0083ABB8, 1, 0, 0);
+    func_00838260(D_0083A8B0, 0x16, 0xFFFFFFFF, 0);
+    func_00838260(&D_0083A840[D_0023C268->chapter], 1, 0xFFFFFFFF, 1);
+    func_00838260(D_0083AC30, 2, D_0023B9A0, 0);
+    func_00838260(D_0083AC48, 6, D_0023B9A4, 0);
+    func_00838260(D_0083AC90, 0x2C, 0xFFFFFFFF, 0);
+    func_00838710();
+    func_001B4340(-2);
+    func_001B4380(0x80808080);
+    func_001B4300(0x14);
+    func_001B4370(0);
+    sprintf(buf, D_0083B760, func_0034D570());
+    func_001B4320(D_0083AEC0[0].x, D_0083AEC0[0].y);
+    func_001B43C0(buf);
+    func_001B4300(0x12);
+    i = D_0023C268->top;
+    chapter = D_0023C268->chapter;
+    for (place = 1, end = i + 5; i < end; place++, i++) {
+        k = D_0023C268->items[i];
+        if (k == -1) {
+            break;
+        }
+        x = D_0083AEC0[place].x;
+        y = D_0083AEC0[place].y;
+        line = func_00837FF0(chapter, k);
+        func_001B4320(x, y);
+        func_001B43C0(line);
+    }
+    if (D_0023C268->top != 0) {
+        func_00838260(D_0083AEA0, 1, 0xFFFFFFFF, 0);
+    }
+    if (D_0023C268->top + 5 < D_0023C268->nitems) {
+        func_00838260(D_0083AEAC, 1, 0xFFFFFFFF, 0);
+    }
+    func_001B4300(0x10);
+    for (factPlace = 6, k = 0; k < D_0048AEA9[0]; factPlace++, k++) {
+        func_001B4320(D_0083AEC0[factPlace].x, D_0083AEC0[factPlace].y);
+        func_001B43C0(func_006AB9D0(D_0048AC10[0x11F2 / 2 + k]));
+    }
+    flSetRenderState(0x6C, 1);
 }
 
 /* Line of chapter, decoded into the work's line buffer. */
@@ -191,7 +275,11 @@ char *func_00837FF0(s32 chapter, s32 line) {
     return D_0023C268->line;
 }
 
-#ifdef NON_MATCHING   /* the width and the screen's 0x280 swap registers */
+/* The x that centres n characters (10 wide) on the 0x280 wide screen. */
+static inline s32 Centred(s32 n) {
+    return (0x280 - n * 10) / 2;
+}
+
 /* Draws the note shown, centred line by line. */
 void func_00838070(void) {
     char line[0x100];
@@ -214,7 +302,7 @@ void func_00838070(void) {
     for (s = func_008381D0(D_0023C268->note), n = 0; *s != 0; s++) {
         if (*s == '\n') {
             line[n] = 0;
-            func_001B4320((s32)(0x280 - strlen(line) * 10) / 2, y);
+            func_001B4320(Centred(strlen(line)), y);
             func_001B43C0(line);
             y += 0x18;
             n = 0;
@@ -224,7 +312,6 @@ void func_00838070(void) {
         }
     }
 }
-#endif
 
 /* Note k (below NOTES), decoded into the work's buffer. */
 char *func_008381D0(s32 k) {

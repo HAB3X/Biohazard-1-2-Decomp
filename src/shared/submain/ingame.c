@@ -23,6 +23,8 @@ extern f32 D_00239D48;          /* 4 / 3 */
 void flmatrMakeProjection(f32 far, f32 near, f32 fov, f32 aspect, s32 n);
 void flSetRenderState(s32 cmd, u32 arg);
 void flmatInit(Mat44 *m);
+void func_00345740(void);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 void func_001911F0(Mat44 *m, Vec3 *dir, Vec3 *up);
 void Mtx_Mul(Mat44 *out, Mat44 *a, Mat44 *b);
 void func_00190BF0(Mat44 *m);
@@ -79,6 +81,27 @@ void func_003408A0(Vec3 *out, Vec3 *v) {
     if (flAbs(v->z) < D_00239E88) {
         out->z = 0.0f;
     }
+}
+
+/* Moves the camera by unk30 turned by its angles (unk64, unk68), and puts what it looks at unk54
+   ahead of it. */
+void func_00345620(void) {
+    Vec3 v;
+    Mat44 m;
+
+    flmatInit(&m);
+    func_00340210(D_00306320.unk64, D_00306320.unk68, 0, &m);
+    flvecApplyMat33(&v.x, &D_00306320.unk30.x, m.m[0]);
+    D_00306320.pos.x += v.x;
+    D_00306320.pos.y += v.y;
+    D_00306320.pos.z += v.z;
+    v.x = v.y = 0.0f;
+    v.z = -D_00306320.unk54;
+    flvecApplyMat33(&D_00306320.target.x, &v.x, m.m[0]);
+    D_00306320.target.x += D_00306320.pos.x;
+    D_00306320.target.y += D_00306320.pos.y;
+    D_00306320.target.z += D_00306320.pos.z;
+    func_00345740();
 }
 
 /* The view matrix from the camera. */
@@ -958,7 +981,7 @@ extern f32 D_0035C8C0[4];
 extern u32 flSystemRenderOperation;
 
 void func_00348680(void);
-void func_00347BB0(s32 obj);
+s32 func_00347BB0(DrawObjFull *o);
 void func_00348880(u16 a);
 s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q);
 s32 flPS2SendRenderState_ALPHA(s32 flags, s32 ctx);
@@ -1012,7 +1035,7 @@ void func_003479E0(void) {
                 D_0035C8C0[1] = e->y;
                 D_0035C8C0[2] = e->z;
                 D_0035C8C0[3] = 1.0f;
-                func_00347BB0(obj);
+                func_00347BB0((DrawObjFull *)obj);
             }
         }
         D_0023BCD4 = 0;
@@ -1030,6 +1053,86 @@ void func_003479E0(void) {
     }
 }
 #endif
+
+/* One of a model's 19 drop shadow parts: its bone, and its strips of 13 points in the model's table. */
+typedef struct {
+    u16 bone;           /* 0x0 */
+    u16 nstrips;        /* 0x2 */
+    u16 first;          /* 0x4 */
+} ShadowPart;
+
+/* A point of a shadow strip. */
+typedef struct {
+    f32 v[3];
+} ShadowPoint;
+
+/* A model, as far as its drop shadow reads it. */
+typedef struct {
+    u8 unk0[0x820];
+    FlBone *bone[(0x1460 - 0x820) / 4];     /* 0x0820 */
+    ShadowPart *parts;                      /* 0x1460 */
+    ShadowPoint *points;                    /* 0x1464 */
+} ShadowModel;
+
+extern u8 *D_0023BD00;
+extern u8 *D_0023BD10;
+extern u8 D_0023BCD8;
+extern f32 D_0023BCDC;
+extern f32 D_00239E0C;          /* what a zero height counts as */
+extern u8 D_002771A0[];
+extern f32 D_0035C880[4][4];    /* the shadow matrix */
+extern f32 D_0035D310[4][4];    /* the part's bone */
+void flmatCopy(Mat44 *out, const Mat44 *a);
+void func_00347D60(ShadowPoint *p);
+void sceVu0DropShadowMatrix(f32 sm[4][4], f32 lv[4], f32 a, f32 b, f32 c, s32 mode);
+
+/* Draws o's drop shadow from its model's parts; always 1. */
+s32 func_00347BB0(DrawObjFull *o) {
+    s32 i;
+    s32 j;
+    s32 k;
+    ShadowPart *parts;
+    f32 h;
+    ShadowPoint *points;
+    ShadowModel **model;
+
+    parts = (*(ShadowModel **)&o->model)->parts;
+    points = (*(ShadowModel **)&o->model)->points;
+#ifdef VERSION_F2
+    if (parts == NULL || points == NULL) {
+        return 1;
+    }
+#endif
+    D_0023BD10 = (u8 *)0x70003F40;
+    D_0023BD00 = D_002771A0;
+    D_0023BCD8 = 1;
+    ((u64 *)D_0023BCF8)[0] = 0x68 | ((u64)0x80 << 32);
+    ((u64 *)D_0023BCF8)[1] = 0x42;
+    D_0023BCF8 += 0x10;
+    ((u64 *)D_0023BCF8)[0] = 0x383838;
+    ((u64 *)D_0023BCF8)[1] = 1;
+    D_0023BCF8 += 0x10;
+    h = (*(ShadowModel **)&o->model)->bone[0]->world[3][1] - 200.0f;
+    model = (ShadowModel **)&o->model;
+    if (h == 0.0f) {
+        h = D_00239E0C;
+    }
+    D_0023BCDC = 1.0f / h;
+    sceVu0DropShadowMatrix(D_0035C880, D_0035C8C0, 0.0f, D_0023BCDC, 0.0f, 0);
+    for (i = 0; i < 19; i++) {
+        u16 *n = &parts[i].nstrips;
+
+        if (*n != 0) {
+            k = parts[i].first;
+            flmatCopy((Mat44 *)D_0035D310, (Mat44 *)(*model)->bone[parts[i].bone]);
+            for (j = 0; j < *n; j++) {
+                func_00347D60(&points[k]);
+                k += 13;
+            }
+        }
+    }
+    return 1;
+}
 
 /* The renderer's defaults for models. */
 void func_00344A40(void) {

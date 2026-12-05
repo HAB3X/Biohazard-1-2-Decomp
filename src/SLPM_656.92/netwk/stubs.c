@@ -2,7 +2,7 @@
    pass their arguments on to another function, and global getters and setters. */
 #include "common.h"
 
-s32 func_005436B0();
+s32 func_00540500();
 s32 func_005542C0();
 s32 func_0058E0C0();
 s32 func_005D5960();
@@ -45,7 +45,7 @@ s32 return_zero_stub_f0(void);
 s32 stub_return_zero(void);
 
 s32 func_00543640(void) {
-    return func_005436B0();
+    return func_00540500();
 }
 
 void func_005439B0(s32 arg0) {

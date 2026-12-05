@@ -26,12 +26,21 @@ typedef struct NetFrontWork {
     s16 unk16;                      /* 0x16: a countdown */
     u8 unk18[0x420 - 0x18];
     s32 unk420;                     /* 0x420: frames */
-    u8 unk424[0x42B - 0x424];
+    u8 unk424[4];
+    u8 unk428;                      /* 0x428 */
+    s8 unk429;                      /* 0x429: func_005A9690's step */
+    u8 unk42A;                      /* 0x42A */
     u8 unk42B;                      /* 0x42B: the request awaited */
     s8 unk42C;                      /* 0x42C */
-    u8 unk42D[0x434 - 0x42D];
+    u8 unk42D;                      /* 0x42D */
+    u8 unk42E;
+    u8 unk42F;                      /* 0x42F: the name list's cursor (namelist_widget_update) */
+    s8 unk430;                      /* 0x430: msgbox_task_yesno's step */
+    u8 unk431[3];
     s8 unk434;                      /* 0x434: counted down each frame */
-    u8 unk435[0x439 - 0x435];
+    u8 unk435;                      /* 0x435: msgbox_task_yesno's cursor */
+    s16 unk436;                     /* 0x436: msgbox_task_yesno's wait */
+    u8 unk438;                      /* 0x438: the name list is chosen */
     u8 unk439;                      /* 0x439 */
     u8 unk43A[2];
     s8 unk43C;                      /* 0x43C: the yes/no cursor (func_00541B30) */
@@ -39,8 +48,11 @@ typedef struct NetFrontWork {
     u8 unk43E;
     u8 unk43F;                      /* 0x43F: the question is up */
     u8 unk440;                      /* 0x440 */
-    u8 unk441[2 + BY_GAME(0, 4)];
+    u8 unk441[2];
     u8 unk443;                      /* 0x443 */
+#ifdef VERSION_F2
+    u8 unk444F2[4];                 /* File 2 only: its fields from unk444 sit 4 bytes later */
+#endif
     s8 unk444;                      /* 0x444: the list's first row shown */
     s8 unk445;                      /* 0x445 */
     u8 unk446[2];
@@ -57,7 +69,12 @@ typedef struct NetFrontWork {
     u8 unk49E[0x53C - 0x49E + BY_GAME(0, 0x10)];
     s32 unk53C;                     /* 0x53C: a countdown (func_005429B0) */
     s32 unk540;                     /* 0x540: another (func_005429B0) */
-    u8 unk544[2 + BY_GAME(0, 8)];
+#ifdef VERSION_F2
+    s32 unk544;                     /* File 2 only (0x558 there): unk540 counts down while set (func_005429B0) */
+    u8 unk548[6];
+#else
+    u8 unk544[2];
+#endif
     s8 unk546;                      /* 0x546 */
     u8 unk547[0x5C8 - 0x547];
     u8 unk5C8[0x8D0 - 0x5C8 + BY_GAME(0, 0xC)]; /* 0x5C8 */
@@ -76,7 +93,8 @@ typedef struct NetFrontWork {
     s16 unk964;                     /* 0x964 */
     s8 unk966;                      /* 0x966 */
     u8 unk967;                      /* 0x967 */
-    u8 unk968[0x974 - 0x968];
+    u8 unk968[0x970 - 0x968];
+    s32 unk970;                     /* 0x970: frames left for the quick entry (func_005D1920) */
     s32 unk974;                     /* 0x974: frames left for the room entry */
     u8 unk978;
     s8 unk979;                      /* 0x979 */
@@ -108,14 +126,18 @@ typedef struct NetPlazaInfo {
     u16 unk8;
     u16 unkA;
     u16 unkC;
-    u8 unkE[0x18 - 0xE];
+    u8 unkE;                        /* 0xE: cnLBS_Read_PlazaName */
+    u8 unkF;                        /* 0xF: cnLBS_Get_LobbyStatus */
+    u8 unk10[4];
+    s32 unk14;                      /* 0x14: cnLBS_Get_RoomProperty */
     u8 unk18[0x15C - 0x18];         /* 0x18: func_0055A980 */
 } NetPlazaInfo;
 
 /* One room listed by a lobby screen (0x3A8 bytes). */
 typedef struct NetRoomRec {
     u8 unk0[0x280];
-    char name[0x1C];                /* 0x280 */
+    char name[8];                   /* 0x280 */
+    char unk288[0x14];              /* 0x288 */
     u8 info[0xD0];                  /* 0x29C: copied to D_003065F4 + 0xDD6C0 for the match */
     u8 unk36C[0x3A8 - 0x36C];
 } NetRoomRec;
@@ -138,12 +160,51 @@ typedef struct NetListedView {
     NetRoomRec picked;              /* 0x3844 */
 } NetListedView;
 
+/* Our own short record for a room's other members (func_00822A30 and the entry's settings) */
+typedef struct {
+    u8 unk0[0xC8];                  /* filled by netaq's func_00822A30 */
+    s16 id;                         /* 0xC8: the chosen entry's id */
+    s16 kind;                       /* 0xCA */
+    s16 sub;                        /* 0xCC */
+    s16 scenario;                   /* 0xCE */
+} NetMiniData;
+
 /* A view of the room list's attribute words at their address (D_00629614, one every 0x15C). */
 typedef struct { s32 attr; u8 pad[0x158]; } NetRoomAttr;
 
 /* The front end work as the scenario list screens see it: one entry per listed room. */
 typedef struct { u8 kind; u8 sub; u8 id; u8 unk3; } NetListEntry;
 typedef struct { u8 unk0[0xA]; s16 count; u8 unkC[0x1A - 0xC]; NetListEntry e[1]; } NetListView;
+
+/* A room as snapshot_area_data_block lists it (0x14A5 bytes, from the list's start) */
+typedef struct {
+    u8 unk0[4];                     /* the first one's holds the list's header */
+    char name[0x41];                /* 0x04 */
+    u8 unk45;
+    u8 count;                       /* 0x46 */
+    u8 unk47;
+    u8 unk48[0x20];
+    char member[0x4F][0x41];        /* 0x68 */
+    u8 unk1477[0x14A5 - 0x1477];
+} NetSnapRoom;
+typedef struct {
+    NetSnapRoom room[0x20];
+    u8 tail[0x10];
+} NetSnapList;
+/* The found rooms at D_005FFF40: one every 0x14A8 bytes, from 0x56 */
+typedef struct {
+    u8 unk0[0x56];
+    char name[0x41];                /* 0x56 */
+    u8 count;                       /* 0x97 */
+    u8 unk98;
+    u8 unk99;
+    u8 unk9A;
+    u8 unk9B[0xBD - 0x9B];
+    char member[0x4F][0x41];        /* 0xBD */
+} NetFoundRoom;
+
+/* A view of a per-room byte of the room list at its address (one every 0x15C). */
+typedef struct { u8 unk0; u8 unk1[0x15C - 1]; } NetRowFlag;
 
 /* A lobby request's result as its callback takes it, by value (Monster Hunter's CNET_RES). */
 typedef struct NetResult {

@@ -278,6 +278,15 @@ s32 func_00542890();
 void clear_task_busy_flag();
 void run_menu_task_if_active();
 
+#ifdef VERSION_F2
+void func_005439B0(s32 w);
+void lobby_page_dispatcher(u8 *w);
+s32 overlay_dialog_dispatch_5197(u8 *w);
+s32 overlay_dialog_dispatch_54b4(u8 *w);
+void func_00545F60(u8 *w);
+void func_005CBB90(void);
+#endif
+
 /* The online front end's frame: waits on the network (func_005429B0), runs the screen's task (w->unk0) or, while a
    dialog is up (unk42C), the dialog's, and counts down the message timer. */
 void func_00540500(void) {
@@ -288,14 +297,26 @@ void func_00540500(void) {
     }
     if (func_005429B0(w) == 0) {
         func_00542B70(w);
+#ifdef VERSION_F2
+        func_00545F60((u8 *)w);
+        func_005CBB90();
+#endif
         if (w->unk434 != 0) {
             w->unk434--;
         }
         w->unk964 = 0;
+#ifdef VERSION_F2
+        if (overlay_dialog_dispatch_5197((u8 *)w) != 0) {
+            func_005480E0();
+        } else if (overlay_dialog_dispatch_54b4((u8 *)w) != 0) {
+            func_005480E0();
+        } else {
+#else
         if (func_005423E0(w) != 0) {
             func_005480E0();
             func_00549280();
         } else {
+#endif
             w->unk962 = 0;
             if (w->unk42C == 0) {
                 switch (w->unk0) {
@@ -303,7 +324,11 @@ void func_00540500(void) {
                     lobby_menu_state_dispatch(w);
                     break;
                 case 1:
+#ifdef VERSION_F2
+                    func_005439B0((s32)w);
+#else
                     func_005407D0(w);
+#endif
                     break;
                 case 2:
                     func_005AB620(w);
@@ -323,9 +348,18 @@ void func_00540500(void) {
                 case 7:
                     func_00540CC0(w);
                     break;
+#ifdef VERSION_F2
+                case 12:
+                    lobby_page_dispatcher((u8 *)w);
+                    break;
+                case 14:
+                    func_005D15B0(w);
+                    break;
+#else
                 case 14:
                     func_005B29A0(w);
                     break;
+#endif
                 case 15:
                     func_00542F40(w);
                     break;
@@ -338,23 +372,33 @@ void func_00540500(void) {
                 case 11:
                     func_005D0180(w);
                     break;
+#ifndef VERSION_F2
                 case 12:
                     func_005407E0(w);
                     break;
                 case 13:
                     func_005D15B0(w);
                     break;
+#endif
                 }
                 func_005480E0();
+#ifndef VERSION_F2
                 func_00549280();
+#endif
                 func_00547950(w);
             } else {
                 switch (w->unk0) {
                 case 2:
+#ifdef VERSION_F2
+                case 3:
+                case 4:
+                case 12:
+#else
                 case 4:
                 case 14:
                 case 12:
                 case 13:
+#endif
                 case 5:
                     if (func_00542890(w) != 0) {
                         clear_task_busy_flag(w);
@@ -450,7 +494,7 @@ void func_00540820(NetFrontWork *w) {
         D_0062DCC0[0] = 0;
         memset(D_0062DA00, 0, 2 * sizeof(NetPlazaInfo));
         for (i = 1; i >= 0; i--) {
-            ((NetPlazaInfo *)D_0062DA00)[i].unkE[0] = 0;
+            ((NetPlazaInfo *)D_0062DA00)[i].unkE = 0;
         }
         w->unkF++;
         func_0034AA60();
@@ -1538,7 +1582,11 @@ s32 func_005429B0(NetFrontWork *w) {
             if (D_0062DCD0[0] != 0 || D_0062DCE8[0] != 0) {
                 func_005BE050(&w->unk540);
             }
+#ifdef VERSION_F2
+            if (w->unk544 != 0 && --w->unk540 < 0) {
+#else
             if (--w->unk540 < 0) {
+#endif
                 enter_screen_mode(3);
                 return 1;
             }
@@ -1565,12 +1613,18 @@ s32 func_005429B0(NetFrontWork *w) {
                 }
                 if (w->unk53C < 0) {
                     D_0023C0BC = 1;
+#ifndef VERSION_F2
                 } else if (--w->unk540 < 0) {
                     D_0023C0BC = 1;
+#endif
                 } else if (w->unk546 == 1 || w->unk546 == 2) {
                     D_0023C0BC = 1;
                 } else if (CpInetGetStatus() != 0) {
                     D_0023C0BC = 1;
+#ifdef VERSION_F2
+                } else if (w->unk544 != 0 && --w->unk540 < 0) {
+                    D_0023C0BC = 1;
+#endif
                 }
             }
         }
@@ -2879,6 +2933,78 @@ void run_menu_task_if_active(u8 *o) {
     }
 }
 
+u8 *func_00547A60(void);
+void func_00547AC0(u8);
+s32 cursor_nav_byte(u8 *, s32, s32);
+s32 input_pressed(s32);
+void func_001B6F00(s32);
+void func_005480D0(void *);
+extern s16 D_005D6300[];
+
+/* The name list's cursor widget (w->unk10 the front work): steps 1 and 2 let it move over the page's names
+   (func_00547A60: their count, then each name's value), circle confirms, cross or 0x8000 leaves; arrows
+   (w->unk2 set) follow the cursor until the list is chosen. */
+void namelist_widget_update(NetWidget *w) {
+    NetFrontWork *f = (NetFrontWork *)w->unk10;
+
+    if (f->unk42C == 0) {
+        func_005480D0(w);
+        return;
+    }
+    switch (w->unk4) {
+    case 0:
+        w->unk4++;
+        break;
+    case 1:
+        w->unk4++;
+        if (w->unk2 != 0) {
+            w->unk4 = 0xA;
+            w->unk1 = 1;
+            w->unk26 = 0x60;
+            w->unk28 = D_005D6300[(s8)f->unk42F];
+        } else {
+            w->unk1 = 1;
+        }
+        break;
+    case 2:
+        func_00547AC0(f->unk42F);
+        if (cursor_nav_byte(&f->unk42F, (u8)(func_00547A60()[0] - 1), 2) == 0) {
+            if (input_pressed(0x20) != 0) {
+                w->unk4++;
+                func_001B6F00(1);
+            } else if (input_pressed(0x10) != 0 || input_pressed(0x8000) != 0) {
+                f->unk438 = 1;
+                w->unk4 = 4;
+                f->unk42D = 7;
+                func_001B6F00(2);
+            }
+        }
+        break;
+    case 3:
+        func_00547AC0(f->unk42F);
+        f->unk438 = 1;
+        {
+            u8 *list = func_00547A60();
+
+            f->unk42D = list[(s8)f->unk42F + 1];
+        }
+        w->unk4++;
+        break;
+    case 4:
+        func_005480D0(w);
+        break;
+    case 10:
+        w->unk28 = D_005D6300[(s8)f->unk42F];
+        if ((s8)f->unk438 != 0) {
+            w->unk4 = 0xB;
+        }
+        break;
+    case 11:
+        w->unk4 = 4;
+        break;
+    }
+}
+
 void clear_task_busy_flag(u8 *o) {
     o[0x42C] = 0;
 }
@@ -2951,6 +3077,61 @@ void func_00547D10(u8 *w) {
         m->timer--;
         if (m->timer < 0) {
             clear_task_busy_flag(w);
+        }
+        break;
+    }
+}
+
+void func_00550F40(s32, void *);
+s32 input_pressed(s32);
+void func_001B6F00(s32);
+void func_00551170(s32);
+void clear_task_busy_flag(u8 *);
+s32 cursor_nav_byte(u8 *, s32, s32);
+void enter_screen_mode(s32);
+
+/* A yes/no box over the screen (message 0x21, cursor unk435, 1 first): waits 4 frames, then circle answers (unk43F)
+   and cross cancels; with 0 (yes) chosen it leaves to screen mode 1. */
+void msgbox_task_yesno(NetFrontWork *w) {
+    switch (w->unk430) {
+    case 0:
+        w->unk430++;
+        w->unk436 = 4;
+        w->unk435 = 1;
+        func_00550F40(0x21, &w->unk435);
+        break;
+    case 1:
+        if (--w->unk436 < 0) {
+            w->unk430++;
+        }
+        break;
+    case 2:
+        if (input_pressed(0x20) != 0) {
+            func_001B6F00(1);
+            w->unk430++;
+            w->unk43F = 1;
+            w->unk436 = 4;
+        } else if (input_pressed(0x10) != 0) {
+            func_001B6F00(2);
+            func_00551170(0x21);
+            clear_task_busy_flag((u8 *)w);
+        } else {
+            cursor_nav_byte(&w->unk435, 1, 3);
+        }
+        break;
+    case 3:
+        if (--w->unk436 < 0) {
+            w->unk430++;
+            w->unk436 = 4;
+            func_00551170(0x21);
+        }
+        break;
+    case 4:
+        if (--w->unk436 < 0) {
+            if ((s8)w->unk435 == 0) {
+                enter_screen_mode(1);
+            }
+            clear_task_busy_flag((u8 *)w);
         }
         break;
     }
@@ -3752,6 +3933,73 @@ extern WidgetDef *D_005DE3F0[], *D_005DE4C0[];
 extern NetMenuPos D_005DE4F0[];
 extern s8 D_0062E66D[];
 
+/* the confirm box's own state: its step and wait */
+typedef struct { u8 unk0[3]; s8 step; u8 unk4[0x14]; s32 wait; } NetConfirm;
+s32 input_pressed(s32);
+void func_001B6F00(s32);
+void func_00551170(s32);
+s32 cursor_nav_byte(u8 *, s32, s32);
+
+/* A box of count buttons over the front end (cursor unk43C): circle confirms (unk43F), cross by kind: 0 closes the
+   box at once, 1 moves the cursor to the last button, 2 nothing. Returns 1 once closed. */
+s32 create_select_confirm_widget(NetFrontWork *w, NetConfirm *c, u8 count, u8 kind) {
+    switch (c->step) {
+    case 0:
+        c->step++;
+        c->wait = 0x10;
+        break;
+    case 1:
+        if (--c->wait < 0) {
+            c->step++;
+        }
+        break;
+    case 2:
+        if (input_pressed(0x20) != 0) {
+            c->step++;
+            func_001B6F00(1);
+            w->unk43F = 1;
+            c->wait = 8;
+        } else if (input_pressed(0x10) != 0) {
+            if (kind == 2) {
+            } else if (kind == 0) {
+                c->step = 5;
+                func_001B6F00(2);
+                w->unk443 = 1;
+                c->wait = 6;
+                func_00551170(0x4C);
+            } else if (kind == 1) {
+                if (w->unk43C != count - 1) {
+                    func_001B6F00(2);
+                    w->unk43C = count - 1;
+                }
+            }
+        } else {
+            cursor_nav_byte((u8 *)&w->unk43C, (u8)(count - 1), 3);
+        }
+        break;
+    case 3:
+        if (--c->wait < 0) {
+            c->step++;
+            w->unk443 = 1;
+            c->wait = 6;
+            func_00551170(0x4C);
+        }
+        break;
+    case 4:
+        if (--c->wait < 0) {
+            return 1;
+        }
+        break;
+    case 5:
+        if (--c->wait < 0) {
+            w->unk43C = -1;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
 void func_0054D270(s8 id) {
     WidgetDef *d;
     NetWidget *o;
@@ -4007,6 +4255,32 @@ s32 timeout_counter_tick(void) {
     return 0;
 }
 
+extern u8 D_0023C0C0;
+extern u8 D_0068BA70[];
+
+/* Which kinds the accounts (D_0068BA70, 0x104 bytes each, D_0023C0C0 of them) have: 1 for state 1 or 3, 2 for
+   state 2 or 3. */
+s32 func_0054EFD0(void) {
+    u8 n = D_0023C0C0;
+    s32 r = 0;
+    s32 i;
+    s32 state;
+
+    for (i = 0; i < D_0023C0C0; i++) {
+        state = *(s32 *)(D_0068BA70 + i * 0x104 + 0x100);
+        if (state == 1 || state == 3) {
+            r |= 1;
+        }
+    }
+    for (i = 0; i < n; i++) {
+        state = *(s32 *)(D_0068BA70 + i * 0x104 + 0x100);
+        if (state == 2 || state == 3) {
+            r |= 2;
+        }
+    }
+    return r;
+}
+
 void func_0054F080(s32 a, s32 b, void *c) {
     u8 *t = func_00548050();
 
@@ -4196,16 +4470,6 @@ void func_00550EC0(kind)
     }
 }
 
-/* one line of a list page's text (D_005DDBD0 by page) */
-typedef struct {
-    u8 unk0;
-    s8 size;                        /* 0x1 */
-    u8 unk2;
-    s8 align;                       /* 0x3 */
-    s16 x;                          /* 0x4 */
-    s16 y;                          /* 0x6 */
-    char *text;                     /* 0x8 */
-} NetListLine;                      /* 0xC bytes */
 extern NetListLine *D_005DDBD0[];
 extern s8 D_0062DCBE[];
 extern s8 D_0062E673[];

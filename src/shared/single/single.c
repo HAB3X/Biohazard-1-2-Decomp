@@ -214,16 +214,17 @@ void func_00820200(void) {
 
 extern u32 D_0023BE14;          /* players */
 
-#ifdef NON_MATCHING   /* registers and the copy loop's shape differ */
-void func_00820A60(void) {
+/* Marks each player in D_0084E040.unk38. */
+/* match: written as returning the count, which keeps it in v0; as a void function it sits in a3. */
+u32 func_00820A60(void) {
     u32 n = D_0023BE14;
     u32 i;
 
     for (i = 0; i < n; i++) {
         D_0084E040.unk38[i] = 1;
     }
+    return n;
 }
-#endif
 
 s32 func_00820530(void) {
     D_0084E040.unk7 = 0;
@@ -340,7 +341,6 @@ void func_00820940(s32 to, Msg *m, s32 kind, s32 a3);
 extern char D_0083B150[];
 extern char D_0083B188[];
 
-#ifdef NON_MATCHING   /* registers differ */
 /* Sends what the four outgoing buffers hold. */
 void func_008215A0(void) {
     s32 j;
@@ -366,7 +366,7 @@ void func_008215A0(void) {
         memcpy(m.data, q->buf, q->count);
         func_00820940(q->id, &m, 0, 4);
         if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-            func_001B2600(q->id % 4 * 6 + 0xD, q->id / 4 + 0xC, 0xFFFF0000, D_0083B188);
+            func_001B2600(q->id % 4 * 6 + 0xD, q->id / 4 + 0xC, 0xFFFF0000, D_0083B188, q->id);
         }
     }
     for (j = 0; j < 4; j++) {
@@ -375,7 +375,6 @@ void func_008215A0(void) {
         D_0083B930[j].id = -1;
     }
 }
-#endif
 
 void func_00820820(void) {
     if (D_0084E040.unk4 != 0) {

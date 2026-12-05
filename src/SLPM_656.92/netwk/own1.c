@@ -190,7 +190,7 @@ void func_0058DD20(void);
 void func_00594390(void);
 void func_005A4160(void *arg0);
 void func_005B1A30(void *arg0);
-void func_005B6400(s32 *arg0);
+void func_005BE050(s32 *arg0);
 void func_005B65C0(void);
 s32 func_005BF880(s32 arg0, void *arg1);
 void func_005B8F30(void *arg0);
@@ -560,7 +560,7 @@ void func_005B1A30(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0x11) = 0;
 }
 
-void func_005B6400(s32 *arg0) {
+void func_005BE050(s32 *arg0) {
     *arg0 = D_0062E348[0];
 }
 

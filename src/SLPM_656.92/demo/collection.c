@@ -420,11 +420,12 @@ void func_00545A20(void) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* the entry's address registers */
 /* Prints the picked entry's text. */
 void func_00545EE0(void) {
     char buf[0x100];
-    CollectionEntry *e = D_0024B074->entries + D_0024B074->sel;
+    CollectionEntry *e = D_0024B074->entries;
+
+    e += D_0024B074->sel;
 
     if (measure_text_width(e->text) != 0) {
         func_001B4340(-2);
@@ -436,7 +437,6 @@ void func_00545EE0(void) {
         func_001B43C0(buf);
     }
 }
-#endif
 
 /* Moves the queued file request on: opened, read in the background, copied unless unk20F4. */
 void func_00546290(void) {
@@ -640,47 +640,45 @@ void func_005467A0(void *arg) {
     func_00546870(D_0024B074->unk2234[1], arg);
 }
 
-#ifdef NON_MATCHING   /* the two saved registers are swapped */
 /* Copies the second list's row i's two texts into the screen's. */
 void func_0054D140(u8 *w, u32 i) {
     CollectionRow *r;
 
     if (i < D_0024B074->unk2264) {
-        r = D_0024B074->unk2260 + i;
+        r = D_0024B074->unk2260;
+        r += i;
         func_001BFFB0(r->name, (char *)w + 0xB0);
         func_001BFFB0(r->text, (char *)w + 0x1B0);
     }
 }
-#endif
 
-#ifdef NON_MATCHING   /* the order the entry's two bytes are loaded */
 /* Marks entry i's picture (its bytes 0xC and 0xD) in D_00311D38. */
 void func_0054D770(u32 i) {
     CollectionEntry *e;
 
     if (i < D_0024B074->unk224C) {
-        e = D_0024B074->unk2248 + i;
+        e = D_0024B074->unk2248;
+        e += i;
         D_00311D38[e->items[0]] |= (u8)(1 << (e->items[1] - 1));
     }
 }
-#endif
 
-#ifdef NON_MATCHING   /* the loop's set-up order and registers */
 /* Marks the files that entry i's items unlock in the system save (bits from 0x10). */
 void func_0054D7E0(u32 i) {
     CollectionEntry *e;
-    UnlockFile *f;
-    u8 *p;
     s32 j;
-    s32 k;
+    UnlockFile *f;
     s32 n;
+    s32 k;
+    u8 *p;
     u8 id;
 
     if (i < D_0024B074->unk224C) {
-        e = D_0024B074->unk2248 + i;
+        e = D_0024B074->unk2248;
+        e += i;
         n = e->n;
         p = e->items;
-        for (j = 0; j < n; j++, p += 4) {
+        for (j = 0; j < n; p += 4, j++) {
             id = p[2];
             for (f = D_0035A080, k = 0; f->id != 999; f++, k++) {
                 if (f->id == id) {
@@ -688,12 +686,11 @@ void func_0054D7E0(u32 i) {
                 }
             }
             if (f->id != 999) {
-                ((u32 *)D_00301D60)[k / 32 + 4] |= 1 << (k % 32);
+                ((u32 *)D_00301D60)[(k >> 5) + 4] |= 1 << (k % 32);
             }
         }
     }
 }
-#endif
 
 void func_0054D8C0(s32 n) {
     D_00311D55[0] |= (u8)(1 << n);
@@ -714,18 +711,17 @@ void func_0054D910(s32 n) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* the two saved registers are swapped */
 /* The same as func_0054D140 for the first list. */
 void func_0054DC70(u8 *w, u32 i) {
     CollectionRow *r;
 
     if (i < D_0024B074->unk225C) {
-        r = D_0024B074->unk2258 + i;
+        r = D_0024B074->unk2258;
+        r += i;
         func_001BFFB0(r->name, (char *)w + 0xB0);
         func_001BFFB0(r->text, (char *)w + 0x1B0);
     }
 }
-#endif
 
 /* Lists the unlocked items of D_00565450 (row 3 of D_0031313C), keeping the picked one in view. */
 void func_0054E2C0(ShopWork *l) {
@@ -875,11 +871,9 @@ s32 func_0054ED50(PackTable *src, PackTable *dst) {
     return 0;
 }
 
-#ifdef NON_MATCHING   /* registers in the block walk */
 /* Reads a packed file's header into t: its base at 0x20, then past n blocks of two chunk lists each to the
    record count and records. */
 s32 func_0054EE50(u8 *file, PackTable *t) {
-    s32 *p;
     s32 n;
     s32 i;
     s32 j;
@@ -887,18 +881,19 @@ s32 func_0054EE50(u8 *file, PackTable *t) {
 
     t->base = *(s32 *)(file + 0x20);
     n = *(s32 *)(file + 0x24);
-    p = (s32 *)(file + 0x28 + ((n << 4) & ~3));
+    file += 0x28;
+    file += (n << 4) & ~3;
     for (i = 0; i < n - 1; i++) {
         for (j = 0; j < 2; j++) {
-            v = *p++;
-            p = (s32 *)((u8 *)p + ((v * 0x38) & ~3));
+            v = *(s32 *)file;
+            file += 4;
+            file += (v * 0x38) & ~3;
         }
     }
-    t->n = *p;
-    t->rec = (u8 *)(p + 1);
+    t->n = *(s32 *)file;
+    t->rec = file + 4;
     return 0;
 }
-#endif
 
 /* Once a frame while a movie plays: shows the next subtitle on its frame and ends the box. */
 void func_0054EED0(void) {

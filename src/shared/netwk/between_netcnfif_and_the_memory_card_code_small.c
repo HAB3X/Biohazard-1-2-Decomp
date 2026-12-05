@@ -173,6 +173,63 @@ void func_005D0110(NetFrontWork *w) {
     func_00542840((u8 *)w);
 }
 
+s32 func_00542890(u8 *);
+void timeout_counter_reset(void);
+void timeout_counter_tick(void);
+void LobbyReq_EnterLevels(u16, u16, u16, void (*)(NetResult));
+void func_005D0870(NetResult);
+void ui_sound_play_b(s32, s32);
+void func_001AD680(s32, s32, s32);
+void func_001AD470(void);
+void net_action_if_link_ready(s32);
+void enter_screen_mode(s32);
+
+/* Screen 11: enters the lobby's levels (the answer in unk967 from func_005D0870), fades out for 16 frames, then
+   returns to the mode 1 entry (1) or leaves to screen mode 4 (2). Waits while func_00542890 holds it. */
+void func_005D0180(NetFrontWork *w) {
+    if (func_00542890((u8 *)w) != 0) {
+        return;
+    }
+    switch (w->unkF) {
+    case 0:
+        w->unkF++;
+        timeout_counter_reset();
+        w->unk42B = BY_GAME(0x1B, 0x1C);
+        w->unk967 = 0;
+        LobbyReq_EnterLevels(0, 0, 0, func_005D0870);
+        break;
+    case 1:
+        timeout_counter_tick();
+        break;
+    case 2:
+        ui_sound_play_b(0, 0xA);
+        func_001AD680(0, 0, 0x10);
+        w->unkF++;
+        w->unk16 = 0x10;
+        break;
+    case 3:
+        if (--w->unk16 < 0) {
+            func_001AD470();
+            net_action_if_link_ready(BY_GAME(0x3D, 3));
+            w->unkF = 0;
+        }
+        break;
+    case 4:
+        if ((s8)w->unk967 == 1) {
+            w->unk0 = 1;
+            w->unk1 = 0;
+            w->unkE = 0;
+            w->unkF = 0;
+            w->unk10 = 0;
+            w->unk11 = 0;
+            w->unk12 = 0;
+        } else if ((s8)w->unk967 == 2) {
+            enter_screen_mode(4);
+        }
+        break;
+    }
+}
+
 void func_005D02E0(void) {
     ObWidgetDef *d;
 

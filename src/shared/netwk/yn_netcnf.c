@@ -373,6 +373,29 @@ s32 YnNetcnf_CheckFile(YnNetcnf *n);
  * netcnfif takes the call), then reselects savedType. Returns -1 when the
  * result is -15, else 0.
  */
+s32 sceNetcnfifCheck(void);
+s32 sound_dma_transfer_wait(u8 *);
+
+/* Loads every type 0 configuration into data: counts and lists them, then asks netcnfif for each one's entry. */
+void roomlist_populate_and_send(YnNetcnf *n) {
+    s32 i;
+
+    memset(n->data, 0, sizeof(n->data));
+    YnNetcnf_SetType(n, 0);
+    sound_dma_transfer_wait((u8 *)n);
+    YnNetcnf_GetList(n);
+    for (i = 0; i < n->count[0]; i++) {
+        NetcnfData *data = &n->data[i];
+
+        sceNetcnfifDataInit(data);
+        FlushCache(0);
+        while (sceNetcnfifLoadEntry(n->path, n->type, n->list[i].usrName, data) < 0) {
+        }
+        while (sceNetcnfifCheck() != 0) {
+        }
+    }
+}
+
 // src: MH2 0x00AD0840
 // src: MH1 0x00534A20
 s32 YnNetcnf_LoadFirst(YnNetcnf *n) {

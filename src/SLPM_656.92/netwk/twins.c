@@ -229,7 +229,7 @@ void func_001B4750(void);
 void func_001B4350(s32);
 s32 func_005489A0(void);
 void func_0059A740(s32, void *);
-void func_005B6400(u8 *);
+void func_005BE050(u8 *);
 
 /* Two steps: loads the front end's assets (as func_00540240 does), then sets the count at 0x550 to 0xE10. */
 void func_005433F0(void) {
@@ -254,7 +254,7 @@ void func_005433F0(void) {
         w[0x41A] = 1;
         w[0x41B] = 0;
         *(s32 *)(w + 0x550) = 0xE10;
-        func_005B6400(w + 0x554);
+        func_005BE050(w + 0x554);
         D_0024B38C = 0;
         break;
     }

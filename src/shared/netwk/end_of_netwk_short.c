@@ -22,6 +22,83 @@ extern NetPlazaInfo PlazaInfo[];
 void func_00542840(u8 *);
 void *memset(void *, int, unsigned int);
 
+extern s16 D_0062E23C[];
+extern s8 D_0062E238[];
+extern u8 D_00306645[], D_005FFF42[];
+void timeout_counter_reset(void);
+void timeout_counter_tick(void);
+void func_00822A30(void *);
+void cnLBS_Send_UserMiniData();
+void func_005D2E90(NetResult);
+s32 cnLbc_CheckInFloorOrder(s32);
+void cnLBS_RoomEntry();
+void func_005D2F00(NetResult);
+void func_005D2860(void);
+void func_0055B020(void (*)(NetResult));
+void func_005D2F90(NetResult);
+s32 cnLBS_Read_RoomAllocation();
+void func_005D2D10(NetResult);
+
+/* Step 2 of the quick entry (screen 13): sends our short record, enters the chosen room (up to 0x708 frames for the
+   answer in unk979), asks for func_0055B020's answer and reads the plaza list again. */
+void func_005D1AE0(u8 *b) {
+    NetFrontWork *w = (NetFrontWork *)b;
+    NetMiniData *d;
+
+    switch (w->unk10) {
+    case 0:
+        timeout_counter_reset();
+        w->unk42B = 0xC;
+        d = (NetMiniData *)(b + 0x19F8);
+        memset(d, 0, sizeof(NetMiniData));
+        func_00822A30(d);
+        d->id = D_0062E23C[0];
+        d->sub = D_0062E238[0];
+        d->kind = 0;
+        d->scenario = D_00306645[0];
+        cnLBS_Send_UserMiniData(d, sizeof(NetMiniData), func_005D2E90);
+        w->unk10++;
+        w->unk456 = 0;
+        break;
+    case 1:
+    case 3:
+    case 6:
+    case 8:
+        timeout_counter_tick();
+        break;
+    case 2:
+        timeout_counter_reset();
+        w->unk42B = 0x10;
+        w->unk979 = -1;
+        cnLBS_RoomEntry((u16)cnLbc_CheckInFloorOrder(2), D_005FFF42, func_005D2F00);
+        w->unk10++;
+        w->unk974 = 0x708;
+        break;
+    case 4:
+        w->unk974--;
+        if (!w->unk979) {
+            func_005D2860();
+        } else if (w->unk979 == 1) {
+            w->unk10++;
+        } else if (w->unk974 <= 0) {
+            w->unk10++;
+        }
+        break;
+    case 5:
+        w->unk10++;
+        timeout_counter_reset();
+        w->unk42B = 0x13;
+        func_0055B020(func_005D2F90);
+        break;
+    case 7:
+        w->unk10++;
+        timeout_counter_reset();
+        w->unk42B = 8;
+        cnLBS_Read_RoomAllocation(0, 0xB7, func_005D2D10);
+        break;
+    }
+}
+
 void func_005D2780(void) {
     D_0062E23E[0] = 0;
     D_0062E23F[0] = 0;
@@ -80,6 +157,124 @@ void func_005D2AF0(NetResult res) {
         } else {
             func_00551170(0x4C);
             func_005D0110(D_0062E230);
+        }
+    }
+}
+
+extern s8 D_0062E230[], D_0062E23F[], D_0062E240[];
+extern u8 D_0062E65B[];
+extern s32 D_0062EBA0[];
+extern u8 D_0062E7F8[], D_0062DCC2[];
+void cnLBS_Get_AllocationProgressCount(s32 *);
+void func_0055A630(u16 *);
+void cnLBS_Read_PlazaName(u16, u8 *);
+void func_0055A700(u16, u8 *);
+void func_0055A980(u16, u8 *);
+void cnLBS_Get_RoomJoinInfo(u16, u16 *, u16 *, u16 *, u16 *, u16 *);
+void cnLBS_Get_LobbyStatus(u16, u8 *);
+void cnLBS_Get_RoomProperty(u16, s32 *);
+void cnLBS_Get_ServerMessage(void *);
+
+/* As func_005AF700, for the plaza list shown with a wait: done or failed, it goes on to the next screen step
+   (D_0062E23F) with D_0062EBA0 at 0x708. */
+void func_005D2B60(NetResult res) {
+    s8 sub = res.unk1[0];
+
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(8, 9)) {
+        if (res.val == 2) {
+            switch ((s8)sub) {
+            case 10: {
+                s32 count;
+
+                cnLBS_Get_AllocationProgressCount(&count);
+                break;
+            }
+            case 11:
+                break;
+            }
+        } else if (res.val == 0) {
+            s32 i;
+
+            func_0055A630((u16 *)D_0062DCC2);
+            for (i = 0; i < *(u16 *)D_0062DCC2; i++) {
+                NetPlazaInfo *p = &PlazaInfo[i];
+
+                p->unk0 = i + 1;
+                cnLBS_Read_PlazaName(i + 1, &p->unkE);
+                func_0055A700(i + 1, (u8 *)&p->unk2);
+                func_0055A980(i + 1, p->unk18);
+                cnLBS_Get_RoomJoinInfo(i + 1, &p->unk4, &p->unk6, &p->unk8, &p->unkA, &p->unkC);
+                cnLBS_Get_LobbyStatus(i + 1, &p->unkF);
+                cnLBS_Get_RoomProperty(i + 1, &p->unk14);
+            }
+            D_0062E65B[0] = 0;
+            D_0062E23F[0] = 1;
+            D_0062EBA0[0] = 0x708;
+            D_0062E240[0] = 0;
+        } else {
+            D_0062E65B[0] = 0;
+            D_0062E23F[0] = 1;
+            D_0062EBA0[0] = 0x708;
+            D_0062E240[0] = 0;
+            cnLBS_Get_ServerMessage(D_0062E7F8);
+        }
+    }
+}
+
+extern s8 D_0062E230[], D_0062E23F[], D_0062E240[], D_0062E241[];
+extern u8 D_0062E65B[];
+extern s32 D_0062EBA0[];
+extern u8 D_0062E7F8[], D_0062DCC2[];
+void cnLBS_Get_AllocationProgressCount(s32 *);
+void func_0055A630(u16 *);
+void cnLBS_Read_PlazaName(u16, u8 *);
+void func_0055A700(u16, u8 *);
+void func_0055A980(u16, u8 *);
+void cnLBS_Get_RoomJoinInfo(u16, u16 *, u16 *, u16 *, u16 *, u16 *);
+void cnLBS_Get_LobbyStatus(u16, u8 *);
+void cnLBS_Get_RoomProperty(u16, s32 *);
+void cnLBS_Get_ServerMessage(void *);
+
+/* As func_005D2B60, reading less of each plaza's entry, and clearing D_0062E241 too. */
+void func_005D2D10(NetResult res) {
+    s8 sub = res.unk1[0];
+
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(8, 9)) {
+        if (res.val == 2) {
+            switch ((s8)sub) {
+            case 10: {
+                s32 count;
+
+                cnLBS_Get_AllocationProgressCount(&count);
+                break;
+            }
+            case 11:
+                break;
+            }
+        } else if (res.val == 0) {
+            s32 i;
+
+            func_0055A630((u16 *)D_0062DCC2);
+            for (i = 0; i < *(u16 *)D_0062DCC2; i++) {
+                NetPlazaInfo *p = &PlazaInfo[i];
+
+                p->unk0 = i + 1;
+                cnLBS_Read_PlazaName(i + 1, &p->unkE);
+                cnLBS_Get_LobbyStatus(i + 1, &p->unkF);
+                cnLBS_Get_RoomProperty(i + 1, &p->unk14);
+            }
+            D_0062E65B[0] = 0;
+            D_0062E23F[0] = 1;
+            D_0062EBA0[0] = 0x708;
+            D_0062E240[0] = 0;
+            D_0062E241[0] = 0;
+        } else {
+            D_0062E65B[0] = 0;
+            D_0062E23F[0] = 1;
+            D_0062EBA0[0] = 0x708;
+            D_0062E240[0] = 0;
+            D_0062E241[0] = 0;
+            cnLBS_Get_ServerMessage(D_0062E7F8);
         }
     }
 }

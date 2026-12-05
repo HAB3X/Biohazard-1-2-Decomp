@@ -1321,7 +1321,6 @@ func_005BA320 = 0x005B2640; // type:func
 func_005AB210 = 0x005B26B0; // type:func
 func_005AB2F0 = 0x005B2790; // type:func
 func_005BA390 = 0x005B2800; // type:func
-f2_func_005B29A0 = 0x005B29A0; // type:func
 func_005BA710 = 0x005B2B80; // type:func
 func_005BA960 = 0x005B2DD0; // type:func
 prepare_ctx_state_machine = 0x005B3030; // type:func
@@ -2244,7 +2243,6 @@ D_005F28A0 = 0x005F1100;
 jtbl_005F2900 = 0x005F1160;
 jtbl_005F2970 = 0x005F11D0;
 jtbl_005F29A0 = 0x005F1200;
-jtbl_005F29C0 = 0x005F1220;
 f2_D_005F1268 = 0x005F1268;
 D_005F2A38 = 0x005F1270;
 f2_D_005F1278 = 0x005F1278;
@@ -2889,7 +2887,6 @@ jtbl_005FA880 = 0x005F9220;
 f2_D_005F9240 = 0x005F9240;
 f2_D_005F9290 = 0x005F9290;
 f2_D_005F9298 = 0x005F9298;
-f2_D_005F92A0 = 0x005F92A0;
 f2_D_005F92D0 = 0x005F92D0;
 f2_D_005F92D8 = 0x005F92D8;
 f2_D_005F92E0 = 0x005F92E0;
@@ -4067,7 +4064,6 @@ func_00561A20 = 0x00561940; // type:func
 jtbl_005E1950 = 0x005E0860;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
 D_0023B5B0 = 0x0024A7F0;
-D_0023C1DC = 0x0024B54C;
 D_00308D74 = 0x00315FE8;
 D_31F843 = 0x0032CE83;
 func_0055AC80 = 0x0055A930; // type:func
@@ -4089,7 +4085,6 @@ D_0062E65E = 0x0062E21E;
 D_0062E75C = 0x0062E338;
 D_00630BD4 = 0x006309DC;
 D_0064B420 = 0x00637A30;
-net_common_w = 0x006AE220;
 gNetMode = 0x006AE234;
 D_008B90A5 = 0x0086BD55;
 D_008B90A6 = 0x0086BD56;
@@ -4214,3 +4209,36 @@ D_005ED6B0 = 0x005EC1A0;
 D_005ED6D0 = 0x005EC1C0;
 D_0064A810 = 0x00636DA0;
 D_008B90A3 = 0x0086BD53;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_0068BA70 = 0x0086B160;
+D_008B90A4 = 0x0086BD54;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_0023C1E8 = 0x0024B4A0;
+func_005BDD20 = 0x005B60C0; // type:func
+D_005FA930 = 0x005F92A0;
+D_008B5CCD = 0x00867F4D;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+func_005BC1E0 = 0x005B4670; // type:func
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_00239E18 = 0x002492E0;
+D_0023C0C0 = 0x0024B54C;
+func_00540500 = 0x005436B0; // type:func
+func_005429B0 = 0x00545D00; // type:func
+func_005AB620 = 0x005A5990; // type:func
+func_005AC260 = 0x005A6F60; // type:func
+func_005B1920 = 0x005AC880; // type:func
+func_005BA530 = 0x005B29A0; // type:func
+func_005BE050 = 0x005B6400; // type:func
+D_005E9C40 = 0x005E8920;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+func_005D3320 = 0x005D3310; // type:func
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_0023C1D4 = 0x0024B490;
+D_0023C1D8 = 0x0024B494;
+D_0023C202 = 0x0024B4BA;
+D_0023C204 = 0x0024B4BC;
+D_0023C206 = 0x0024B4BE;
+D_0031E83A = 0x0032BE7A;
+D_006A7C90 = 0x00696D90;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+net_common_w = 0x006AE220;

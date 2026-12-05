@@ -5545,22 +5545,19 @@ s32 func_00828340(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 de
                   f32 *dist);
 s8 func_00827FC0(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist);
-#ifdef NON_MATCHING   /* the order the loop invariants are kept on the stack */
 s32 func_00828340(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
                   f32 *dist) {
     s32 k = 0;
     s32 hop;
-    s32 got = -1;
-    s32 found = got;
+    s32 got;
+    s32 found;
     u8 c;
-    u8 **routes;
-    s32 *np;
 
     D_008A34C0[at] = 1;
-    routes = &D_0084E2B0[id].routes;
-    np = &D_0084E2B0[id].nplaces;
+    got = -1;
+    found = got;
     for (; k < 1; k++) {
-        c = (*routes)[at * 4 + k + to * *np * 4];
+        c = D_0084E2B0[id].routes[at * 4 + k + to * D_0084E2B0[id].nplaces * 4];
         if (c == 0xFF) {
             continue;
         }
@@ -5592,7 +5589,6 @@ s32 func_00828340(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 de
     }
     return found;
 }
-#endif
 
 f32 func_00828DE0(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next, f32 total);
 
@@ -5655,21 +5651,19 @@ s8 func_00828B20(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32
     return r;
 }
 
-#ifdef NON_MATCHING   /* the loop counter and the way count swap registers (6 instructions) */
 /* The search's walk from place at toward to (four links a place): the length of the shortest way found
    (10000: none), its first step in *next at depth 1. */
 f32 func_00828DE0(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next, f32 total) {
-    f32 best = 10000;
-    s32 n;
-    s32 hop;
-    s32 k = 0;
-    s32 got = -1;
-    f32 d;
     f32 r;
+    f32 best = 10000;
+    s32 k;
+    f32 d;
+    s32 hop;
+    s32 n = 0;
+    s32 got = -1;
 
-    n = 0;
     D_008A34C0[at] = 1;
-    for (; k < 4; k++) {
+    for (k = 0; k < 4; k++) {
         hop = pl[at].next[k];
         if (hop < 0) {
             continue;
@@ -5702,7 +5696,6 @@ f32 func_00828DE0(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 de
     }
     return best;
 }
-#endif
 
 s8 func_00827FC0(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist) {
@@ -5778,22 +5771,19 @@ s32 func_008288F0(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 de
 
 /* The depth-first part of search 1: from place `at` on to `to`; *next gets the second step
    (at depth 1), *dist adds up. 1 when found, -1 not. */
-#ifdef NON_MATCHING   /* the order the loop invariants are kept on the stack */
 s32 func_008288F0(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
                   f32 *dist) {
     s32 k = 0;
     s32 hop;
-    s32 got = -1;
-    s32 found = got;
+    s32 got;
+    s32 found;
     u8 c;
-    u8 **routes;
-    s32 *np;
 
     D_008A34C0[at] = 1;
-    routes = &D_0084E2B0[id].routes;
-    np = &D_0084E2B0[id].nplaces;
+    got = -1;
+    found = got;
     for (; k < 1; k++) {
-        c = (*routes)[at * 4 + k + to * *np * 4];
+        c = D_0084E2B0[id].routes[at * 4 + k + to * D_0084E2B0[id].nplaces * 4];
         if (c == 0xFF) {
             continue;
         }
@@ -5825,7 +5815,6 @@ s32 func_008288F0(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 de
     }
     return found;
 }
-#endif
 
 /* Search 1 for the way from `from` to `to`: the first route step, then func_008288F0 on. */
 s8 func_00828570(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,

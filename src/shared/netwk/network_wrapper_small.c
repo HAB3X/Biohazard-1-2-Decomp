@@ -22,6 +22,127 @@ extern s32 D_0023C0EC;
 extern s32 D_0023C0E8;
 int func_0034AA60();
 
+/* net_common_w (netwk05.c) as the join screen uses it: its step, waits and yes/no cursor */
+typedef struct { u8 unk0; u8 step; u8 unk2[2]; s16 wait; s16 fade; s16 cursor; u8 unkA[0x22]; s32 x2C; } NetCommonWork;
+extern NetCommonWork net_common_w;
+void func_0058DEC0(s32);
+s32 func_005898A0(void);
+void func_0058D680(void);
+void func_0058D740();
+s32 net_ready_flag_get(void);
+void Ncm_spr_set_diarog_b(void);
+void element_config_show_B(s32, s32);
+void func_005897E0(void);
+s32 input_edge_flags_read(void);
+void func_0058D430(void);
+s32 func_0058D530(void);
+void redraw_flags_hide_transition(s32);
+s32 input_bit200_check_act_v2(void);
+void Ncm_spr_kill_all_ex_BG(void);
+void func_001AD680(s32, s32, s32);
+s32 func_0058D690(s16, s32, s16);
+int func_0058D650(void);
+void func_001AD470(void);
+int Ncm_spr_kill_all();
+
+/* The join screen's yes/no (net_common_w's cursor, 1 first): shows the dialog once ready, then moves
+   the cursor (pad edges 2 and 1) until it is answered or cancelled, and fades out. Returns 1 for yes, -1 for
+   cancel, else 0. */
+s32 screen_sm_join(void) {
+    s32 r = 0;
+    s32 pad;
+
+    switch (net_common_w.step) {
+    case 0:
+        func_0058DEC0(0x36);
+        if (func_005898A0() != 0) {
+            net_common_w.step++;
+            func_0058D680();
+            func_0058D740(0);
+        }
+        break;
+    case 1:
+        func_0058DEC0(0x36);
+        if (net_ready_flag_get() != 0) {
+            net_common_w.step++;
+            net_common_w.wait = 0xA;
+            net_common_w.cursor = 1;
+            Ncm_spr_set_diarog_b();
+            element_config_show_B(3, 2);
+            func_005897E0();
+        }
+        break;
+    case 2:
+        func_0058DEC0(0x13);
+        func_0058DEC0(0x14);
+        func_0058DEC0(0x16);
+        func_0058DEC0(0x15);
+        if (net_common_w.wait == 0) {
+            pad = input_edge_flags_read();
+            if (pad & 2) {
+                if (net_common_w.cursor != 1) {
+                    func_0058D430();
+                    net_common_w.cursor = 1;
+                }
+            } else if ((pad & 1) && net_common_w.cursor != 0) {
+                func_0058D430();
+                net_common_w.cursor = 0;
+            }
+            if (func_0058D530() != 0) {
+                net_common_w.step++;
+                net_common_w.fade = 0xF;
+                redraw_flags_hide_transition(0x80000);
+                redraw_flags_hide_transition(0x100000);
+                redraw_flags_hide_transition(0x200000);
+            } else if (input_bit200_check_act_v2() != 0) {
+                net_common_w.step = 6;
+                redraw_flags_hide_transition(0x400);
+                redraw_flags_hide_transition(0x80000);
+                redraw_flags_hide_transition(0x100000);
+                redraw_flags_hide_transition(0x200000);
+            }
+        } else {
+            net_common_w.wait--;
+        }
+        break;
+    case 3:
+        func_0058DEC0(0x13);
+        func_0058DEC0(0x14);
+        func_0058DEC0(0x16);
+        if (--net_common_w.fade <= 0) {
+            if (net_common_w.cursor == 0) {
+                Ncm_spr_kill_all_ex_BG();
+                net_common_w.step++;
+                func_001AD680(0, 0, 0xA);
+                func_0058D690(0, 0x14, 1);
+            } else {
+                redraw_flags_hide_transition(0x400);
+                net_common_w.step = 6;
+            }
+        }
+        break;
+    case 4:
+        if (func_0058D650() != 0) {
+            break;
+        }
+        func_001AD470();
+        net_common_w.step++;
+        Ncm_spr_kill_all();
+    case 5:
+        r = 1;
+        break;
+    case 6:
+        if (func_0058D650() != 0) {
+            break;
+        }
+        net_common_w.step++;
+    case 7:
+        r = -1;
+        break;
+    }
+    return r;
+}
+
 void ms_net_patch_set_init(void) {
     D_0068C749[0] = 0;
     D_0068C74A[0] = 0;
@@ -47,6 +168,17 @@ s32 input_edge_flags_read(void) {
 }
 
 extern u8 *D_0023BAB8;
+
+typedef struct { u8 unk0[0x10]; u32 held0; u8 unk14[0x20]; u32 held1; } NetPadWords;
+extern u8 *D_0023BAB8;
+
+/* Pad 0's held words, or 0 for the other pads. */
+u32 LoginPad_Held(s8 pad) {
+    if (pad != 0) {
+        return 0;
+    }
+    return ((NetPadWords *)D_0023BAB8)->held0 | ((NetPadWords *)D_0023BAB8)->held1;
+}
 
 s32 func_0058D4B0(s32 unused) {
     if (*(s32 *)(D_0023BAB8 + 0x10) & 0x20) {
@@ -109,7 +241,8 @@ void func_0058D640(void) {
     func_0058E290();
 }
 
-s8 func_0058D650(void) {
+/* match: int here, as screen_sm_join takes the result unextended; ui_sound_is_idle's file declares it s8 */
+int func_0058D650(void) {
     D_0023C0D4 = func_001BAB70();
     return (s8) D_0023C0D4;
 }

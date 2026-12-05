@@ -924,3 +924,22 @@ void func_005AD480(u8 *w) {
 }
 #undef ROW_FIRST
 #undef ROW_LAST
+
+extern s8 D_0062E230[];
+extern u8 D_0062DCC0[];
+extern s32 D_0062EB80[];
+void func_0055C7C0(u16, u16 *);
+
+/* A room's number request (func_0055C6A0's callback): asks for the count of D_0062DCC0's room into D_0062EB80, or
+   clears it. */
+void func_005D3320(NetResult res) {
+    if (D_0062E230[0] != 6) {
+        s32 id = D_0062DCC0[0];
+
+        if (res.val == 0) {
+            func_0055C7C0(id, (u16 *)D_0062EB80);
+        } else {
+            D_0062EB80[0] = 0;
+        }
+    }
+}

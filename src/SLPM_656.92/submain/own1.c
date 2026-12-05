@@ -3,6 +3,7 @@
 #include "common.h"
 #include "model.h"
 #include "object.h"
+#include "syssave.h"
 
 typedef struct {
     s16 a, b, c, d;
@@ -51,27 +52,8 @@ void func_00344BC0(void);
 void func_00344C40(void);
 void func_0034DC50(s32 arg0);
 
-/* A player's records in the system save (0x964 bytes a player; 0x90 a stage). */
-typedef struct {
-    u16 shots[4];
-    u16 hits[4];
-    u8 unk10[0x80];
-} StageRecords;
-
-typedef struct {
-    u8 unk0[0xE8];
-    StageRecords stage[1];  /* 16 */
-} RecordView;
-
-typedef struct {
-    u8 unk0[0xA54];
-    u16 unkA54[4];
-} PlayerRecords;
-
 extern u8 D_00389696[];
 extern u8 D_00308076[];
-extern u8 D_00301D60[];         /* the system save */
-extern u8 D_00312738[];
 
 /* The value of name in the stage's list, -1 when it isn't there. */
 s32 func_00344A20(char *name) {
@@ -128,83 +110,6 @@ void func_0034A060(DrawObjFull *a, DrawObjFull *b, s16 *ang) {
         *(Angles4 *)ang = out;
     }
 }
-
-#ifdef NON_MATCHING   /* 8 instructions differ: the loop keeps the part's address where the original keeps its strips' */
-/* One of a model's 19 shadow parts: its bone, and its strips of points (13 each) in the model's table. */
-typedef struct {
-    u16 bone;
-    u16 nstrips;
-    u16 first;
-} ShadowPart;
-
-/* A point of a shadow strip. */
-typedef struct {
-    f32 v[3];
-} ShadowPoint;
-
-extern u64 *D_0024B028;     /* the packet being built */
-extern u8 *D_0024B030;
-extern u8 *D_0024B040;
-extern u8 D_0024B008;
-extern f32 D_0024B00C;
-extern f32 D_00249290;
-extern u8 D_002771A0[];
-extern f32 D_0035C880[4][4];
-extern f32 D_0035C8C0[4];
-extern f32 D_0035D310[4][4];
-void flmatCopy(void *dst, const void *src);
-void func_00347D60(ShadowPoint *p);
-void sceVu0DropShadowMatrix(f32 sm[4][4], f32 lv[4], f32 a, f32 b, f32 c, s32 mode);
-
-#define PARTS(o) (*(ShadowPart **)&(o)->model->unk0[0x1460])
-#define POINTS(o) (*(ShadowPoint **)&(o)->model->unk0[0x1464])
-#define BONES(o) ((FlBone **)&(o)->model->unk0[0x820])
-#define MBONES(m) ((FlBone **)&(*(m))->unk0[0x820])
-
-/* Draws o's drop shadow from its parts' strips; 1 when done (or it has none). */
-s32 func_0034AFD0(DrawObjFull *o) {
-    s32 i;
-    s32 j;
-    s32 k;
-    ShadowPart *parts;
-    f32 h;
-    ShadowPoint *points;
-    ObjModel **model;
-
-    parts = PARTS(o);
-    points = POINTS(o);
-    if (parts == NULL || points == NULL) {
-        return 1;
-    }
-    D_0024B040 = (u8 *)0x70003F40;
-    D_0024B030 = D_002771A0;
-    D_0024B008 = 1;
-    D_0024B028[0] = 0x68 | ((u64)0x80 << 32);
-    D_0024B028[1] = 0x42;
-    D_0024B028 += 2;
-    D_0024B028[0] = 0x383838;
-    D_0024B028[1] = 1;
-    D_0024B028 += 2;
-    h = BONES(o)[0]->world[3][1] - 200.0f;
-    model = &o->model;
-    if (h == 0.0f) {
-        h = D_00249290;
-    }
-    D_0024B00C = 1.0f / h;
-    sceVu0DropShadowMatrix(D_0035C880, D_0035C8C0, 0.0f, D_0024B00C, 0.0f, 0);
-    for (i = 0; i < 19; i++) {
-        if (parts[i].nstrips != 0) {
-            k = parts[i].first;
-            flmatCopy(D_0035D310, MBONES(model)[parts[i].bone]);
-            for (j = 0; j < parts[i].nstrips; j++) {
-                func_00347D60(&points[k]);
-                k += 13;
-            }
-        }
-    }
-    return 1;
-}
-#endif
 
 extern u8 D_003137B2[];
 extern s8 D_0048BF60[];
@@ -305,11 +210,10 @@ void func_00351EF0(void) {
     memset(D_0030A530, 0, 0x7800);
 }
 
-/* 1 unless this stage-5 player's record sum at 0xA54 is exactly 1 (or D_00389696 is clear). */
+/* 1 unless D_00389696 is set, stage 5 is chosen and player 1's hits there sum to exactly 1. */
 s32 func_0034FD70(void) {
     s32 i;
     s32 sum;
-    PlayerRecords *p;
 
     if (D_00389696[0] == 0) {
         return 1;
@@ -317,27 +221,27 @@ s32 func_0034FD70(void) {
     if (D_00308076[0] != 5) {
         return 1;
     }
-    p = (PlayerRecords *)(D_00301D60 + D_00308076[0] * 0x90);
     for (sum = 0, i = 0; i < 4; i++) {
-        sum += p->unkA54[i];
+        sum += D_00301D60.player[1].stage[D_00308076[0]].hits[i];
     }
     return sum != 1;
 }
 
-/* Player's hits per 100 shots over its sixteen stages (0 without shots). */
-#ifdef NON_MATCHING   /* registers of the stage pointer and the sums */
+/* Player's hits per 100 shots over the sixteen stages (0 without shots). */
 s8 func_00350660(u8 player) {
-    RecordView *p = (RecordView *)(D_00301D60 + player * 0x964);
-    s32 hits = 0;
-    s32 shots = 0;
-    s8 rate = 0;
+    s32 shots;
+    s8 rate;
+    s32 hits;
     s32 i;
     s32 j;
 
-    for (i = 0; i < 16; i++) {
+    rate = 0;
+    hits = 0;
+    shots = 0;
+    for (i = 0; i < 0x10; i++) {
         for (j = 0; j < 4; j++) {
-            shots += p->stage[i].shots[j];
-            hits += p->stage[i].hits[j];
+            shots += D_00301D60.player[player].stage[i].shots[j];
+            hits += D_00301D60.player[player].stage[i].hits[j];
         }
     }
     if (shots != 0) {
@@ -345,34 +249,127 @@ s8 func_00350660(u8 player) {
     }
     return rate;
 }
-#endif
 
-static inline s32 Percent(s32 v) {
-    if (v < 0) {
-        return 0;
+/* The player's shots over the sixteen stages, with a halfword counter. */
+static inline u32 ShotsShort(u8 player) {
+    u32 shots = 0;
+    s16 i;
+    s16 j;
+
+    for (i = 0; i < 0x10; i++) {
+        for (j = 0; j < 4; j++) {
+            shots += D_00301D60.player[player].stage[i].shots[j];
+        }
     }
-    if (v > 100) {
-        return 100;
-    }
-    return v;
+    return shots;
 }
 
-/* The player's D_00312738 count per shot, kept within 0 to 100. */
-#ifdef NON_MATCHING   /* registers; the 100 case's branch */
-u8 func_00350B80(u8 player) {
-    RecordView *p = (RecordView *)(D_00301D60 + player * 0x964);
+/* The player's eight unk900 tallies as percentages into out[1..7]; out[0] gets what is left of 100.
+   All stay 0 without shots. */
+void func_00350770(u8 player, u8 *out) {
+    u32 total;
+    s16 rest;
+    s16 i;
+    SystemSave *save = &D_00301D60;
+
+    memset(out, 0, 8);
+    if (ShotsShort(player) != 0) {
+        total = 0;
+        for (i = 0; i < 8; i++) {
+            total += save->player[player].unk900[i];
+        }
+        rest = 100;
+        if (total != 0) {
+            for (i = 1; i < 8; i++) {
+                out[i] = save->player[player].unk900[i] * 100 / total;
+                rest -= out[i];
+            }
+            rest = PERCENT(rest);
+        }
+        out[0] = rest;
+    }
+}
+
+/* The player's nine unk948 counts as percentages of their sum; what the rounding leaves of 100 goes
+   to one of them. */
+void func_00350920(u8 player, u8 *out) {
+    s32 total = 0;
+    s32 i;
+    SystemSave *save = &D_00301D60;
+    u8 rest;
+    u8 k;
+
+    for (i = 0; i < 9; i++) {
+        total += save->player[player].unk948[i];
+    }
+    memset(out, 0, 9);
+    if (total != 0) {
+        rest = 100;
+        for (i = 0; i < 9; i++) {
+            u8 *p = &out[i];
+
+            *p = save->player[player].unk948[i] * 100 / total;
+            *p = PERCENT(*p);
+            rest -= *p;
+        }
+        /* @bug: meant to find the largest share, it keeps the last one larger than its neighbour
+           before it. */
+        for (k = 0, i = 0; i < 8; i++) {
+            if (out[i] < out[i + 1]) {
+                k = i + 1;
+            }
+        }
+        out[k] += rest;
+    }
+}
+
+/* The player's four unk924 tallies as percentages of their sum, the fourth getting what is left of 100. */
+void func_00350A70(u8 player, u8 *out) {
+    u32 total = 0;
+    s32 i;
+    SystemSave *save = &D_00301D60;
+    u8 rest;
+
+    for (i = 0; i < 4; i++) {
+        total += save->player[player].unk924[i];
+    }
+    memset(out, 0, 4);
+    if (total != 0) {
+        rest = 100;
+        for (i = 0; i < 3; i++) {
+            u8 *p = &out[i];
+
+            *p = save->player[player].unk924[i] * 100 / total;
+            *p = PERCENT(*p);
+            rest -= *p;
+        }
+        out[3] = rest;
+    }
+}
+
+/* The player's shots over the sixteen stages. */
+static inline u32 Shots(u8 player) {
     u32 shots = 0;
     s32 i;
     s32 j;
+    SystemSave *save = &D_00301D60;
 
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < 0x10; i++) {
         for (j = 0; j < 4; j++) {
-            shots += p->stage[i].shots[j];
+            shots += save->player[player].stage[i].shots[j];
         }
     }
-    if (shots != 0) {
-        return Percent((u8)(*(u32 *)(D_00312738 + player * 0x964) / shots));
-    }
-    return 0;
+    return shots;
 }
-#endif
+
+/* The player's unk920 count per shot, at most 100. */
+u8 func_00350B80(u8 player) {
+    u32 shots = Shots(player);
+    u8 r = 0;
+
+    if (shots != 0) {
+        r = D_00301D60.player[player].unk920 / shots;
+        r = PERCENT(r);
+    }
+    return r;
+}

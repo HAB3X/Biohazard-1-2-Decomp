@@ -52,4 +52,15 @@ typedef struct {
     s16 y;
 } NetMenuPos;
 
+/* One line of a list page's text (D_005DDBD0 and others by page) */
+typedef struct {
+    u8 unk0;
+    s8 size;                        /* 0x1 */
+    u8 unk2;
+    s8 align;                       /* 0x3 */
+    s16 x;                          /* 0x4 */
+    s16 y;                          /* 0x6 */
+    char *text;                     /* 0x8 */
+} NetListLine;                      /* 0xC bytes */
+
 #endif

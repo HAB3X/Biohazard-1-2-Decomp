@@ -1,4 +1,7 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
+#include "syssave.h"
+#include "demopages.h"
 
 /* File 1's demo menus: text items drawn with func_005578F0. */
 
@@ -229,14 +232,6 @@ typedef struct {
     u16 unk2;
 } RecordLine;
 
-/* The system save, as far as the records use it. */
-typedef struct {
-    s32 value;          /* 0x0000 */
-    u8 unk4[0x40F4 - 4];
-    u32 seen[3][8];     /* 0x40F4: per character, a bit per record */
-} RecordSave;
-
-extern RecordSave D_00301D60;
 extern u32 D_00305E54[][8];             /* D_00301D60.seen */
 extern s32 D_003063E0[];                /* buttons pressed */
 extern RecordEntry D_0055BEF0[];
@@ -516,13 +511,6 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
     }
 }
 
-typedef struct {
-    s8 page;            /* 0x00: the demo's page number */
-    u8 unk1[7];
-    u16 pressed;        /* 0x08: the frame's buttons */
-    u8 unkA[0x2C - 0xA];
-    f32 unk2C;          /* 0x2C: the bar's length (below 0: none) */
-} DemoPages;
 extern DemoPages *D_0023BE44;
 extern MenuText D_0055A250[];
 extern char *D_0023A780;        /* the page's heading */
@@ -556,7 +544,6 @@ void func_001BA870(void);
 void func_001AE7E0(void);
 void func_005403B0(DemoTask *w);
 void func_0054BFE0(void);
-void func_0054C370(DemoPages *p, DemoTask *w);
 
 /* The demo screen's pages: sets its work up, runs the pages (func_0054C370) until page 100, then
    goes back to the title. */
@@ -671,7 +658,7 @@ void func_0054CEC0(void) {
     func_001B4380(0x80808080);
     func_0054BFF0(D_0055A310, 0xF, -1);
     if (D_0023BE44->page != 10) {
-        len = D_0023BE44->unk2C;
+        len = D_0023BE44->percent;
         if (len < 0.0f) {
             len = 0.0f;
         }
@@ -702,13 +689,11 @@ static inline s32 PageCount(s32 n) {
 }
 
 extern char D_00563F80[][0x100];    /* the record page's lines */
-extern u32 D_00304110[];
-extern u32 D_0030242C[];
-extern s32 D_00302430[];
-extern u32 D_00305F14[];
-extern s32 D_00304114[];
-extern u16 D_00305DCC[];
-extern u16 D_003040E8[];
+extern char *D_002167B0[];           /* per scenario, two pieces of its name */
+extern char *D_00216790[];
+extern char *D_00216770[];
+extern char *D_0055B200[];           /* the four columns' headings */
+extern u8 D_00306645[];
 extern f32 D_00239CC0;
 extern char D_00560FA0[];
 extern char D_00560FC0[];
@@ -744,20 +729,61 @@ extern char D_005614E0[];
 extern char D_00561500[];
 extern char D_00561520[];
 extern char D_00561540[];
+extern char D_005611E0[];
+extern char D_00561210[];
+extern char D_00561240[];
+extern char D_00561260[];
+extern char D_00561290[];
+extern char D_005612B0[];
+extern char D_005612F0[];
+extern char D_00561330[];
+extern char D_00561370[];
+extern char D_00561390[];
+extern char D_005613A0[];
+extern char D_005617C0[];
+extern char D_005617F0[];
+extern char D_00561820[];
+extern char D_00561850[];
+extern char D_00561860[];
+extern char D_00561870[];
+extern char D_00561880[];
+extern char D_00561890[];
+extern char D_005618A0[];
+extern char D_005618B0[];
+extern char D_005618C0[];
 char *strcpy(char *to, const char *from);
 s32 sprintf(char *s, const char *f, ...);
+char *func_001C02A0(s32 file, s32 item);  /* an item's name */
+char *func_001C02F0(s32 n);                /* a description's name */
 void func_0034D2B0(u8 n, u8 *out);
 void func_0034D3C0(u8 n, u8 *out);
 void func_0034D120(u8 n, u8 *out);
 s8 func_0034D020(u8 n);
 u8 func_0034D4C0(u8 n);
 
-/* Page 1 of file 1's records (D_00563F80's lines): the play time, the money, the share of each kind
-   of enemy beaten, the distance, the items, the shares of func_0034D120 and func_0034D4C0. The lines. */
-#ifdef NON_MATCHING   /* the distance's float registers rotate (8 instructions) */
+/* match: a count capped at 9999, read twice (a local instead changes the register use). */
+#define CAP9999(n) ((n) > 9999 ? 9999 : (n))
+
+/* A bit per description found, for D_00306645. */
+#define FOUND(n) (D_00301D60.unk24[D_00306645[0]][(n) / 32] & (1 << ((n) % 32)))
+
+/* A group of 20 descriptions: its heading, then the ones found. */
+#define FOUND_GROUP(heading, first)                                                 \
+    strcpy(D_00563F80[line], heading);                                              \
+    for (j = (first); j < (first) + 20; j++) {                                      \
+        if (FOUND(j)) {                                                             \
+            line++;                                                                 \
+            sprintf(D_00563F80[line], D_005613A0, func_001C02F0(j));                \
+        }                                                                           \
+    }
+
+/* The record pages, each filling D_00563F80's lines for one file's block of the save and returning how
+   many there are. First: the play time, the money, the share of each kind of enemy beaten, the
+   distance, the items, the shares of func_0034D120 and func_0034D4C0. */
+#ifdef NON_MATCHING   /* the cap on the distance is a float literal in .lit4, which the build cannot place */
 #pragma push
 #pragma optimization_level 4
-s32 func_0054D8D0(void) {
+static inline s32 PlayPage(s32 file) {
     u8 pct[9];
     u32 t;
     s32 h;
@@ -768,144 +794,350 @@ s32 func_0054D8D0(void) {
     memset(D_00563F80, 0, 0x40000);
     strcpy(D_00563F80[0], D_00560FA0);
     strcpy(D_00563F80[1], D_00560FC0);
-    t = D_00304110[0];
+    t = D_00301D60.file[file].unk0;
     t = t > 0x405F7DFFU ? 0x405F7DFF : t;
     h = (s32)t / 108000;
     m = (s32)(t - h * 108000) / 1800;
     sprintf(D_00563F80[2], D_00560FD8, h, m);
     strcpy(D_00563F80[4], D_00560FF0);
-    money = D_00305F14[0];
+    money = D_00301D60.unk41B4;
     money = money > 9999999U ? 9999999 : money;
     sprintf(D_00563F80[5], D_00561010, money);
     strcpy(D_00563F80[7], D_00561020);
-    func_0034D2B0(1, pct);
+    func_0034D2B0(file, pct);
     sprintf(D_00563F80[8], D_00561040, pct[0], pct[1], pct[2]);
     sprintf(D_00563F80[9], D_00561080, pct[3], pct[4], pct[5]);
     sprintf(D_00563F80[10], D_005610C0, pct[6], pct[7], pct[8]);
     strcpy(D_00563F80[12], D_00561100);
-    dist = (f32)D_00304114[0] / (f32)100000;
-    if (!(dist <= D_00239CC0)) {
-        dist = D_00239CC0;
+    dist = (f32)D_00301D60.file[file].unk4 / (f32)100000;
+    if (dist > 9999.999f) {
+        dist = 9999.999f;
     }
     sprintf(D_00563F80[13], D_00561118, dist);
     strcpy(D_00563F80[15], D_00561120);
-    sprintf(D_00563F80[16], D_00561138, func_0034D020(1));
+    sprintf(D_00563F80[16], D_00561138, func_0034D020(file));
     strcpy(D_00563F80[18], D_00561140);
-    func_0034D120(1, pct);
+    func_0034D120(file, pct);
     sprintf(D_00563F80[19], D_00561158, pct[0]);
     sprintf(D_00563F80[20], D_00561168, pct[1]);
     sprintf(D_00563F80[21], D_00561178, pct[2]);
     sprintf(D_00563F80[22], D_00561188, pct[3]);
     sprintf(D_00563F80[23], D_00561198, pct[4]);
     strcpy(D_00563F80[25], D_005611B0);
-    sprintf(D_00563F80[26], D_00561138, func_0034D4C0(1));
+    sprintf(D_00563F80[26], D_00561138, func_0034D4C0(file));
     return 27;
+}
+
+s32 func_0054D8D0(void) {
+    return PlayPage(1);
 }
 #pragma pop
 #endif
 
-/* Page 2 of file 1's records: its use of items (func_0034D3C0's shares) and five counts. */
-s32 func_0054E0C0(void) {
+/* Each of the five scenarios' two counts, its records' nine counts in four columns, and its items. */
+static inline s32 ScenarioPage(s32 file) {
+    s32 v[9];
+    s32 line;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    memset(D_00563F80, 0, 0x40000);
+    line = 0;
+    strcpy(D_00563F80[0], D_005611E0);
+    line++;
+    strcpy(D_00563F80[line], D_00561210);
+    for (i = 0; i <= 4; i++) {
+        if (D_00301D60.file[file].unk1CC8[i >> 5] & (1 << (i % 32))) {
+            s32 a;
+            s32 b;
+
+            line++;
+            a = CAP9999(D_00301D60.file[file].record[i].unk2);
+            b = CAP9999(D_00301D60.file[file].record[i].unk0);
+            sprintf(D_00563F80[line], D_00561240, D_002167B0[i], D_00216790[i], a, b);
+        }
+    }
+    line += 2;
+    strcpy(D_00563F80[line], D_00561260);
+    for (i = 0; i <= 4; i++) {
+        if (D_00301D60.file[file].unk1CC8[i >> 5] & (1 << (i % 32))) {
+            for (j = 0; j < 4; j++) {
+                for (k = 0; k < 9; k++) {
+                    v[k] = CAP9999(D_00301D60.file[file].record[i].count[k][j]);
+                }
+                line++;
+                sprintf(D_00563F80[line], D_00561290, D_002167B0[i], D_00216770[i], D_0055B200[j]);
+                line++;
+                sprintf(D_00563F80[line], D_005612B0, v[0], v[1], v[2]);
+                line++;
+                sprintf(D_00563F80[line], D_005612F0, v[3], v[4], v[5]);
+                line++;
+                sprintf(D_00563F80[line], D_00561330, v[6], v[7], v[8]);
+            }
+            line++;
+        }
+    }
+    strcpy(D_00563F80[line + 2], D_00561370);
+    line += 3;
+    for (i = 0; i <= 4; i++) {
+        if (D_00301D60.file[file].unk1CC8[i >> 5] & (1 << (i % 32))) {
+            sprintf(D_00563F80[line], D_00561390, D_002167B0[i], D_00216770[i]);
+            line++;
+            for (j = 0; j < 0x40; j++) {
+                if (D_00301D60.itemBits[i][j >> 5] & (1 << (j & 0x1F))) {
+                    sprintf(D_00563F80[line], D_005613A0, func_001C02A0(i, j));
+                    line++;
+                }
+            }
+        }
+        line++;
+    }
+    return line;
+}
+
+s32 func_0054DC10(void) {
+    return ScenarioPage(1);
+}
+
+/* The use of items (func_0034D3C0's shares) and the file's six counts. */
+static inline s32 ItemPage(s32 file) {
     u8 pct[4];
 
     memset(D_00563F80, 0, 0x40000);
     strcpy(D_00563F80[0], D_005613B0);
     strcpy(D_00563F80[1], D_005613E0);
-    sprintf(D_00563F80[2], D_00561408, PageCount(D_00305DCC[0]));
+    sprintf(D_00563F80[2], D_00561408, PageCount(D_00301D60.file[file].unk1CBC[0]));
     strcpy(D_00563F80[4], D_00561410);
-    func_0034D3C0(1, pct);
+    func_0034D3C0(file, pct);
     sprintf(D_00563F80[5], D_00561438, pct[0]);
     sprintf(D_00563F80[6], D_00561448, pct[1]);
     sprintf(D_00563F80[7], D_00561458, pct[2]);
     sprintf(D_00563F80[8], D_00561468, pct[3]);
     strcpy(D_00563F80[10], D_00561480);
-    sprintf(D_00563F80[11], D_00561408, PageCount(D_00305DCC[1]));
+    sprintf(D_00563F80[11], D_00561408, PageCount(D_00301D60.file[file].unk1CBC[1]));
     strcpy(D_00563F80[13], D_005614B0);
-    sprintf(D_00563F80[14], D_00561408, PageCount(D_00305DCC[2]));
+    sprintf(D_00563F80[14], D_00561408, PageCount(D_00301D60.file[file].unk1CBC[2]));
     strcpy(D_00563F80[16], D_005614E0);
-    sprintf(D_00563F80[17], D_00561500, PageCount(D_00305DCC[3]));
-    sprintf(D_00563F80[18], D_00561520, PageCount(D_00305DCC[4]));
+    sprintf(D_00563F80[17], D_00561500, PageCount(D_00301D60.file[file].unk1CBC[3]));
+    sprintf(D_00563F80[18], D_00561520, PageCount(D_00301D60.file[file].unk1CBC[4]));
     strcpy(D_00563F80[20], D_00561540);
-    sprintf(D_00563F80[21], D_00561408, PageCount(D_00305DCC[5]));
+    sprintf(D_00563F80[21], D_00561408, PageCount(D_00301D60.file[file].unk1CBC[5]));
     return 22;
 }
 
-/* Page 1 of file 0's records (D_00563F80's lines): the play time, the money, the share of each kind
-   of enemy beaten, the distance, the items, the shares of func_0034D120 and func_0034D4C0. The lines. */
-#ifdef NON_MATCHING   /* the distance's float registers rotate (8 instructions) */
+s32 func_0054E0C0(void) {
+    return ItemPage(1);
+}
+
+extern char D_00561570[];
+extern char D_00561590[];
+extern char D_005615C0[];
+extern char D_005615D0[];
+extern char D_00561600[];
+extern char D_00561630[];
+extern char D_00561650[];
+extern char D_00561680[];
+extern char D_005616B0[];
+extern char D_005616E0[];
+extern char D_00561710[];
+extern char D_00561730[];
+extern char D_00561760[];
+extern char D_00561790[];
+
+/* A line per scenario of file f listed whose records have any of mask's flags. */
+#define FLAG_LINES(f, mask)                                                         \
+    for (i = 0; i <= 4; i++) {                                                      \
+        if (D_00301D60.file[f].unk1CC8[i >> 5] & (1 << (i % 32))) {                 \
+            if (D_00301D60.file[f].record[i].unk94 & (mask)) {                      \
+                line++;                                                             \
+                sprintf(D_00563F80[line], D_005615C0, D_002167B0[i], D_00216770[i]); \
+            }                                                                       \
+        }                                                                           \
+    }
+
+/* A heading, then each of file f's listed scenarios' time k, column c, as hours, minutes and seconds (at most 99 hours). */
+#define TIME_LINES(f, heading, k, c)                                                \
+    line += 2;                                                                      \
+    strcpy(D_00563F80[line], heading);                                              \
+    for (i = 0; i <= 4; i++) {                                                      \
+        if (D_00301D60.file[f].unk1CC8[i >> 5] & (1 << (i % 32))) {                 \
+            t = D_00301D60.file[f].record[i].unk4[k][c];                            \
+            t = t > 100 * 108000 - 1U ? 100 * 108000 - 1 : t;                       \
+            h = (s32)t / 108000;                                                    \
+            t -= h * 108000;                                                        \
+            m = (s32)t / 1800;                                                      \
+            line++;                                                                 \
+            sprintf(D_00563F80[line], D_00561630, D_002167B0[i], D_00216790[i], h, m, \
+                    (s32)(t - m * 1800) / 30);                                      \
+        }                                                                           \
+    }
+
+/* A heading, then each of file f's listed scenarios' amount k, column c (at most 9999999). */
+#define AMOUNT_LINES(f, heading, k, c)                                              \
+    line += 2;                                                                      \
+    strcpy(D_00563F80[line], heading);                                              \
+    for (i = 0; i <= 4; i++) {                                                      \
+        if (D_00301D60.file[f].unk1CC8[i >> 5] & (1 << (i % 32))) {                 \
+            t = D_00301D60.file[f].record[i].unk24[k][c];                           \
+            t = t > 9999999U ? 9999999 : t;                                         \
+            line++;                                                                 \
+            sprintf(D_00563F80[line], D_00561710, D_002167B0[i], D_00216790[i], t); \
+        }                                                                           \
+    }
+
+/* Page 4 of file 1's records: the scenarios with either set of flags, their four times and four
+   amounts. */
+s32 func_0054E2F0(void) {
+    s32 line;
+    s32 i;
+    u32 t;
+    s32 h;
+    s32 m;
+
+    memset(D_00563F80, 0, 0x40000);
+    line = 0;
+    strcpy(D_00563F80[line], D_00561570);
+    line++;
+    strcpy(D_00563F80[line], D_00561590);
+    FLAG_LINES(1, 0xF);
+    line += 2;
+    strcpy(D_00563F80[line], D_005615D0);
+    FLAG_LINES(1, 0xF0);
+    TIME_LINES(1, D_00561600, 0, 0);
+    TIME_LINES(1, D_00561650, 1, 0);
+    TIME_LINES(1, D_00561680, 2, 0);
+    TIME_LINES(1, D_005616B0, 3, 0);
+    AMOUNT_LINES(1, D_005616E0, 0, 0);
+    AMOUNT_LINES(1, D_00561730, 1, 0);
+    AMOUNT_LINES(1, D_00561760, 2, 0);
+    AMOUNT_LINES(1, D_00561790, 3, 0);
+    return line + 1;
+}
+
+/* The descriptions found: each scenario's 20 (from 160), then the first 160 in eight groups. */
+static inline s32 FoundPage(s32 file) {
+    s32 line;
+    s32 i;
+    s32 j;
+    s32 first;
+
+    memset(D_00563F80, 0, 0x40000);
+    line = 0;
+    strcpy(D_00563F80[0], D_005617C0);
+    strcpy(D_00563F80[1], D_005617F0);
+    line += 2;
+    for (i = 0; i <= 4; i++) {
+        if (D_00301D60.file[file].unk1CC8[i >> 5] & (1 << (i % 32))) {
+            sprintf(D_00563F80[line], D_00561390, D_002167B0[i], D_00216770[i]);
+            line++;
+            first = i * 20 + 160;
+            for (j = first; j < first + 20; j++) {
+                if (FOUND(j)) {
+                    sprintf(D_00563F80[line], D_005613A0, func_001C02F0(j));
+                    line++;
+                }
+            }
+            line++;
+        }
+    }
+    strcpy(D_00563F80[line], D_00561820);
+    line++;
+    FOUND_GROUP(D_00561850, 0);
+    line += 2;
+    FOUND_GROUP(D_00561860, 20);
+    line += 2;
+    FOUND_GROUP(D_00561870, 40);
+    line += 2;
+    FOUND_GROUP(D_00561880, 60);
+    line += 2;
+    FOUND_GROUP(D_00561890, 80);
+    line += 2;
+    FOUND_GROUP(D_005618A0, 100);
+    line += 2;
+    FOUND_GROUP(D_005618B0, 120);
+    line += 2;
+    FOUND_GROUP(D_005618C0, 140);
+    return line + 1;
+}
+
+s32 func_0054EE40(void) {
+    return FoundPage(1);
+}
+
+/* File 0's pages. */
+#ifdef NON_MATCHING   /* as func_0054D8D0 */
 #pragma push
 #pragma optimization_level 4
 s32 func_0054F660(void) {
-    u8 pct[9];
-    u32 t;
-    s32 h;
-    s32 m;
-    u32 money;
-    f32 dist;
-
-    memset(D_00563F80, 0, 0x40000);
-    strcpy(D_00563F80[0], D_00560FA0);
-    strcpy(D_00563F80[1], D_00560FC0);
-    t = D_0030242C[0];
-    t = t > 0x405F7DFFU ? 0x405F7DFF : t;
-    h = (s32)t / 108000;
-    m = (s32)(t - h * 108000) / 1800;
-    sprintf(D_00563F80[2], D_00560FD8, h, m);
-    strcpy(D_00563F80[4], D_00560FF0);
-    money = D_00305F14[0];
-    money = money > 9999999U ? 9999999 : money;
-    sprintf(D_00563F80[5], D_00561010, money);
-    strcpy(D_00563F80[7], D_00561020);
-    func_0034D2B0(0, pct);
-    sprintf(D_00563F80[8], D_00561040, pct[0], pct[1], pct[2]);
-    sprintf(D_00563F80[9], D_00561080, pct[3], pct[4], pct[5]);
-    sprintf(D_00563F80[10], D_005610C0, pct[6], pct[7], pct[8]);
-    strcpy(D_00563F80[12], D_00561100);
-    dist = (f32)D_00302430[0] / (f32)100000;
-    if (!(dist <= D_00239CC0)) {
-        dist = D_00239CC0;
-    }
-    sprintf(D_00563F80[13], D_00561118, dist);
-    strcpy(D_00563F80[15], D_00561120);
-    sprintf(D_00563F80[16], D_00561138, func_0034D020(0));
-    strcpy(D_00563F80[18], D_00561140);
-    func_0034D120(0, pct);
-    sprintf(D_00563F80[19], D_00561158, pct[0]);
-    sprintf(D_00563F80[20], D_00561168, pct[1]);
-    sprintf(D_00563F80[21], D_00561178, pct[2]);
-    sprintf(D_00563F80[22], D_00561188, pct[3]);
-    sprintf(D_00563F80[23], D_00561198, pct[4]);
-    strcpy(D_00563F80[25], D_005611B0);
-    sprintf(D_00563F80[26], D_00561138, func_0034D4C0(0));
-    return 27;
+    return PlayPage(0);
 }
 #pragma pop
 #endif
 
-/* Page 2 of file 0's records: its use of items (func_0034D3C0's shares) and five counts. */
+s32 func_0054F9A0(void) {
+    return ScenarioPage(0);
+}
+
 s32 func_0054FE50(void) {
-    u8 pct[4];
+    return ItemPage(0);
+}
+
+extern char D_005618D0[];
+extern char D_00561900[];
+extern char D_00561940[];
+extern char D_00561970[];
+extern char D_005619B0[];
+extern char D_005619F0[];
+extern char D_00561A30[];
+extern char D_00561A70[];
+extern char D_00561AB0[];
+extern char D_00561AF0[];
+extern char D_00561B30[];
+extern char D_00561B70[];
+extern char D_00561BB0[];
+extern char D_00561BF0[];
+extern char D_00561C30[];
+extern char D_00561C70[];
+
+/* Page 4 of file 0's records: as func_0054E2F0, with each time and amount in two columns. */
+s32 func_00550080(void) {
+    s32 line;
+    s32 i;
+    u32 t;
+    s32 h;
+    s32 m;
 
     memset(D_00563F80, 0, 0x40000);
-    strcpy(D_00563F80[0], D_005613B0);
-    strcpy(D_00563F80[1], D_005613E0);
-    sprintf(D_00563F80[2], D_00561408, PageCount(D_003040E8[0]));
-    strcpy(D_00563F80[4], D_00561410);
-    func_0034D3C0(0, pct);
-    sprintf(D_00563F80[5], D_00561438, pct[0]);
-    sprintf(D_00563F80[6], D_00561448, pct[1]);
-    sprintf(D_00563F80[7], D_00561458, pct[2]);
-    sprintf(D_00563F80[8], D_00561468, pct[3]);
-    strcpy(D_00563F80[10], D_00561480);
-    sprintf(D_00563F80[11], D_00561408, PageCount(D_003040E8[1]));
-    strcpy(D_00563F80[13], D_005614B0);
-    sprintf(D_00563F80[14], D_00561408, PageCount(D_003040E8[2]));
-    strcpy(D_00563F80[16], D_005614E0);
-    sprintf(D_00563F80[17], D_00561500, PageCount(D_003040E8[3]));
-    sprintf(D_00563F80[18], D_00561520, PageCount(D_003040E8[4]));
-    strcpy(D_00563F80[20], D_00561540);
-    sprintf(D_00563F80[21], D_00561408, PageCount(D_003040E8[5]));
-    return 22;
+    line = 0;
+    strcpy(D_00563F80[line], D_00561570);
+    line++;
+    strcpy(D_00563F80[line], D_00561590);
+    FLAG_LINES(0, 0xF);
+    line += 2;
+    strcpy(D_00563F80[line], D_005615D0);
+    FLAG_LINES(0, 0xF0);
+    TIME_LINES(0, D_005618D0, 0, 1);
+    TIME_LINES(0, D_00561900, 1, 1);
+    TIME_LINES(0, D_00561940, 2, 1);
+    TIME_LINES(0, D_00561970, 3, 1);
+    TIME_LINES(0, D_005619B0, 0, 0);
+    TIME_LINES(0, D_005619F0, 1, 0);
+    TIME_LINES(0, D_00561A30, 2, 0);
+    TIME_LINES(0, D_00561A70, 3, 0);
+    AMOUNT_LINES(0, D_00561AB0, 0, 1);
+    AMOUNT_LINES(0, D_00561AF0, 1, 1);
+    AMOUNT_LINES(0, D_00561B30, 2, 1);
+    AMOUNT_LINES(0, D_00561B70, 3, 1);
+    AMOUNT_LINES(0, D_00561BB0, 0, 0);
+    AMOUNT_LINES(0, D_00561BF0, 1, 0);
+    AMOUNT_LINES(0, D_00561C30, 2, 0);
+    AMOUNT_LINES(0, D_00561C70, 3, 0);
+    return line + 1;
+}
+
+s32 func_00551500(void) {
+    return FoundPage(0);
 }
 
 /* Bit `bit` of player who's (-1: the first) two 256-bit sets. */
