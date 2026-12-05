@@ -275,3 +275,6 @@ sfxcnv_MakeYuv422ColAdjTbl  # link: uses a discarded function
 stream_decode_loop  # bytes: links, but differs
 strtok  # link: undefined reference to `D_001EBD70'
 tlv_entryA_payload_ptr  # link: uses a discarded function
+MPVM2V_Finish  # import: doesn't link
+MPVM2V_Create  # import: doesn't link
+sceMc2CheckAsync  # import: doesn't link

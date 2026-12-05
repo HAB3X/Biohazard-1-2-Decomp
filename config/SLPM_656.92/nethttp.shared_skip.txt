@@ -2,3 +2,4 @@
 # (settle.py) in the hab3x workspace. try.py: the C compiles to other instructions here (in File 2 mostly a
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 func_006EFA58  # its File 2 file may only keep one function that uses read-only data
+R_lockid_new  # import: doesn't link

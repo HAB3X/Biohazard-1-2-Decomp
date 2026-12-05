@@ -1,0 +1,20 @@
+// cc: ee-gcc2.96 -O2 -G0
+/* netdnas: library code inside the DNAS overlay (not the DNAS check itself). */
+#define GetPlayerCountInSet func_006E4B20
+
+#include "syphon/types.h"
+
+// src: SYPHON src/lib/medius/medius_41.c GetPlayerCountInSet
+int GetPlayerCountInSet(int a0) {
+    int tmp0;
+
+    tmp0 = *(int*)(char*)a0;
+    return tmp0;
+}
+
+typedef struct L2F33E0 { struct L2F33E0 *prev; struct L2F33E0 *next; } L2F33E0;
+typedef struct List2F33E0 { int count; L2F33E0 *head; } List2F33E0;
+void RemoveRefFromSet(List2F33E0 *l, int key);
+
+#define RemoveRefFromSet(a0, a1) (RemoveRefFromSet((List2F33E0 *)(a0), (a1)))
+#undef RemoveRefFromSet
