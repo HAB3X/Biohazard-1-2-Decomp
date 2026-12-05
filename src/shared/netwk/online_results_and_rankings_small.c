@@ -668,7 +668,7 @@ void func_005B00F0(u8 *o) {
 extern s8 D_00630E54[];
 typedef struct { u8 unk0[0x3A8]; } NetSlot3A8;
 typedef struct { u8 unk0[0xC8]; s16 unkC8; s16 unkCA; u8 unkCC[0x3A8 - 0xCC]; } NetRoom3A8;
-typedef struct { u8 unk0[0x2C40]; NetRoom3A8 rooms[8]; } NetRoomView;
+typedef struct { u8 unk0[BY_GAME(0x2C40, 0x2E88)]; NetRoom3A8 rooms[8]; } NetRoomView;
 
 s32 func_005432C0(void);
 char *func_00552A80(s8);
@@ -710,9 +710,9 @@ void func_005B0E70(u8 *o) {
     }
     r = &((NetRoomView *)D_0062E230)->rooms[*(s8 *)(o + 3)];
     if (r->unkCA != 0) {
-        *(s16 *)(o + 0x22) = 0xC1;
+        *(s16 *)(o + 0x22) = BY_GAME(0xC1, 0xD6);
     } else {
-        *(s16 *)(o + 0x22) = r->unkC8 + 0xB9;
+        *(s16 *)(o + 0x22) = r->unkC8 + BY_GAME(0xB9, 0xCE);
     }
 }
 

@@ -26,6 +26,45 @@ void Prim_DrawRect(f32 x0, f32 y0, f32 x1, f32 y1, u32 color) {
     net_flps0004(&q);
 }
 
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+    s32 color;
+    s16 u0;
+    s16 v0;
+    s16 u1;
+    s16 v1;
+    u8 unk_0x14[0xC];
+} BSSPRITE;
+void func_001AE430(s32 a, s32 b);
+void func_00195970(s32 state, s32 value);
+void func_0019CD60(s32 stage, s32 *tex);
+void func_00574550(BSSPRITE *s);
+
+/* Draws a textured rectangle with the texture tex; the second corner's texels end one before u1 and v1. */
+void Prim_DrawSprite(s32 color, s32 tex, s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 u1, s32 v1) {
+    BSSPRITE s;
+
+
+    func_001AE430(4, 5);
+    func_00195970(0x63, 0x10000);
+    func_00195970(0x6C, 0);
+    func_0019CD60(1, &tex);
+    func_00195970(4, tex);
+    s.color = color;
+    s.x = x;
+    s.y = y;
+    s.w = w;
+    s.h = h;
+    s.u1 = (s16)u1 - 1;
+    s.v1 = (s16)v1 - 1;
+    s.u0 = u;
+    s.v0 = v;
+    func_00574550(&s);
+}
+
 // src: MH1 0x005D93A0
 void BsParseInitialize(void) {
     ParseReq = 0;

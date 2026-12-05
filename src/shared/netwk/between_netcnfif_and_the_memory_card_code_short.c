@@ -1,6 +1,7 @@
 /* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: unknown, between netcnfif and the memory card code). */
 #include "mh1/types.h"
 #include "netwk_front.h"
+#include "netwk_ver.h"
 typedef long long s64;
 typedef unsigned long long u64;
 
@@ -18,7 +19,7 @@ void func_005D0820(void) {
 void func_005D0870(NetResult res) {
     NetFrontWork *w = (NetFrontWork *)D_0062E230;
 
-    if (D_0062E230[0] != 6 && w->unk42B == 0x1B) {
+    if (D_0062E230[0] != 6 && w->unk42B == BY_GAME(0x1B, 0x1C)) {
         w->unk42B = 0;
         w->unkF = 4;
         w->unk10 = 0;

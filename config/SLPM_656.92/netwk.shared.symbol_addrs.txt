@@ -4148,3 +4148,14 @@ func_00562580 = 0x005624B0; // type:func
 D_005F2F88 = 0x005F1868;
 D_005F2FA0 = 0x005F1880;
 D_005F2FD0 = 0x005F18B0;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_0023B5A0 = 0x0024A7E0;
+D_0023B5A4 = 0x0024A7E4;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+Html_AttrOptionSelected = 0x005811A0; // type:func
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_00696DD0 = 0x00696DD0;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_005FE670 = 0x005FE670;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_006AE400 = 0x006AE400;

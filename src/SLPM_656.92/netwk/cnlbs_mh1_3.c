@@ -31,22 +31,3 @@ int func_0055E250(int arg0);
 int __cnet_SendReq_RoomProperty(int arg0);
 int __cnet_SendReq_SetRoomProperty(int arg0);
 
-/* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
-// src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
-int func_0055AC80(int arg0) {
-    int cmd = SetSendCommand(&send_work, 0x8c) & 0xFFFF;
-    SetSendData16(&send_work, arg0);
-    SetSendCommandLen(&send_work);
-    Write_Socket(&send_work);
-    return cmd;
-}
-
-/* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
-// src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
-int __cnet_SendReq_RoomProperty(int arg0) {
-    int cmd = SetSendCommand(&send_work, 0x9c) & 0xFFFF;
-    SetSendData16(&send_work, arg0);
-    SetSendCommandLen(&send_work);
-    Write_Socket(&send_work);
-    return cmd;
-}

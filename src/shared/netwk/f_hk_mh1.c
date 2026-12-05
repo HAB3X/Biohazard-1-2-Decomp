@@ -218,6 +218,83 @@ s32 sk_zenkaku_ck(void);
 void func_005A73C0(void);
 void func_005BE500(void);
 
+s32 sk_yn_check(void);
+void func_005A6D40(void);
+void func_005BE590(void);
+void func_005BE3D0(void);
+s32 func_005BE2A0(void);
+void func_005BEA10(void);
+void func_005BEBA0(void);
+void func_005BED10(void);
+
+s32 func_005A5B10(void);
+void func_005A5B40(void);
+void sk_disp_palette_set(void);
+void sk_palette_cursor_set(void);
+void sk_set_etc_data(void);
+void sk_set_yn_kigou_f(void);
+
+/* The keyboard's page switch: with func_005A5B00 runs func_005A5B40; else, unless on page 6 or flagged (0x24 bits 1
+   and 2), goes to page 1 while func_005A5B10, back to page 0 otherwise. */
+void func_005A6B50(void) {
+    if (func_005A5B00()) {
+        func_005A5B40();
+        func_001B6F00(1);
+        return;
+    }
+    if (D_0023C050[0x22] == 6) {
+        return;
+    }
+    {
+        s32 flags = *(s32 *)(D_0023C050 + 0x24);
+
+        if ((flags & 2) || (flags & 1) != 0) {
+            return;
+        }
+    }
+        if (func_005A5B10() && D_0023C050[0x22] != 1) {
+            D_0023C050[0x22] = 1;
+            sk_disp_palette_set();
+            sk_palette_cursor_set();
+            sk_set_etc_data();
+            sk_set_yn_kigou_f();
+        } else if (D_0023C050[0x22] != 0) {
+            D_0023C050[0x22] = 0;
+            sk_disp_palette_set();
+            sk_palette_cursor_set();
+            sk_set_etc_data();
+            sk_set_yn_kigou_f();
+        }
+        func_001B6F00(1);
+}
+
+/* The keyboard's decide button. */
+void func_005A6C60(void) {
+    if (sk_yn_check() == 1 && (s8)D_0023C050[0x3A] == 0) {
+        func_005A6D40();
+        return;
+    }
+    if (D_0023C050[0x33] == 0) {
+        if ((s8)D_0023C050[0x3A] != 0) {
+            func_005BE590();
+            return;
+        }
+        if (D_0023C050[0x15C] != 0) {
+            func_005BE3D0();
+            *(s32 *)(D_0023C050 + 0x154) = func_005BE2A0();
+            func_005BEA10();
+            func_001B6F00(0);
+        }
+    } else {
+        func_001B6F00(0);
+        if (func_005A5B10()) {
+            func_005BEBA0();
+        } else {
+            func_005BED10();
+        }
+    }
+}
+
 void func_005A6D40(void) {
     if (sk_zenkaku_ck() != 0 && D_0023C050[BY_GAME(0x15C, 0x160)] != 0) {
         func_001B6F00(1);
@@ -257,7 +334,7 @@ int hk_yn_hardkeyboard_check(void *p);
 int kbd_insert(char *d, char *s, int pos, int max);
 
 extern char *D_005E9CB8[];
-typedef struct { u8 unk_0x0[0x15C]; char text[1]; } SkText;
+typedef struct { u8 unk_0x0[BY_GAME(0x15C, 0x160)]; char text[1]; } SkText;
 s32 func_005A6EB0(s32 n, char *s);
 char *strncpy(char *, const char *, int);
 void *memset(void *, int, int);
@@ -277,7 +354,7 @@ s32 func_005A71B0(s32 n) {
         pad = 0;
     }
     count = 8 - pad;
-    strncpy(buf + pad, (char *)D_0023C050 + (len - count) + 0x15C, count);
+    strncpy(buf + pad, (char *)D_0023C050 + (len - count) + BY_GAME(0x15C, 0x160), count);
     if (func_005A6EB0(n, buf + 2)) {
         return 1;
     }

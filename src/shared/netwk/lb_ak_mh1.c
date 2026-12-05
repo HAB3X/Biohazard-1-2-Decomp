@@ -38,6 +38,38 @@ s32 Page_IsDataPage(void) {
     return 0;
 }
 
+/* Sets the page margins D_0023C090 holds: wide ones for column pages (col nonzero), else by the page's flags; a
+   column page of kind 1 with flag 1 also sets D_0023C08C 0x68E81. */
+void Page_SetMargins(u8 col, u8 kind) {
+    bsSys->x1A = 0x10;
+    bsSys->x1C = 0x10;
+    bsSys->x1E = 0x14;
+    bsSys->x20 = 0x14;
+    if (col > 0) {
+        bsSys->x1A = 0x30;
+        bsSys->x1C = 0x30;
+        bsSys->x1E = 0x14;
+        bsSys->x20 = 0x14;
+        if ((bsSys->x18 & 2) >> 1 && kind == 1) {
+            D_0023C08C->unk68E81 = 1;
+        }
+    } else if (bsSys->x18 & 1) {
+        if ((bsSys->x18 & 2) >> 1) {
+            if ((bsSys->x18 & 4) >> 2) {
+                bsSys->x1A = 0x10;
+                bsSys->x1C = 0x10;
+            }
+            bsSys->x1E = 0x14;
+            bsSys->x20 = 0x14;
+        }
+    } else {
+        bsSys->x1C = 0x22;
+        bsSys->x1A = 0x22;
+        bsSys->x20 = 0x1C;
+        bsSys->x1E = 0x1C;
+    }
+}
+
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
 void BsBgImgTrans(void) {
     PageObj_DrawLayer(0);

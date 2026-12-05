@@ -102,7 +102,7 @@ void func_001B7640(s32, u8 *);
 u8 *func_00548050(void);
 void func_00546A60(void);
 
-typedef struct MenuTask { s8 active; u8 pad1[0xB]; void (*fn)(struct MenuTask *); u8 pad10[0x1C]; s32 unk2C; u8 pad30[4]; s32 unk34; u8 pad38[0x14]; } MenuTask;
+typedef struct MenuTask { s8 active; u8 pad1[0xB]; void (*fn)(struct MenuTask *); u8 pad10[0x1C]; s32 unk2C; u8 pad30[4]; s32 unk34; u8 pad38[BY_GAME(0x14, 0x1C)]; } MenuTask;
 extern MenuTask D_00639AF0[];
 extern char D_005ED800[];
 extern u8 D_0063ADF0[][0x1F44];
@@ -279,6 +279,39 @@ extern s8 D_008B90A3[];
 void func_005D2740(void);
 void func_005AB490(void);
 void ui_sound_play_a(s32, s32);
+
+extern u16 D_0062DCBA[];
+extern u8 D_0062E7F8[];
+s32 func_005597A0(u16 *count);
+s32 cnLBS_Get_PlazaStatus(u16 n, void *status);
+s32 func_005599A0(u16, void *);
+
+/* The plaza list's reply: on success reads the count and each plaza's status and name into D_0062DA00 (0x15C bytes
+   each); on failure keeps the server's message. */
+void func_005409C0(NetResult res) {
+    s32 i;
+
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == 3 && res.val != 2) {
+        if (res.val == 0) {
+            func_005597A0(D_0062DCBA);
+            for (i = 0; i < D_0062DCBA[0]; i++) {
+                u8 *e = D_0062DA00 + i * 0x15C;
+
+                *(u16 *)e = i + 1;
+                cnLBS_Get_PlazaStatus(i + 1, e + 0xE);
+                func_005599A0(i + 1, e + 2);
+            }
+            D_0062E65B[0] = 0;
+            D_0062E23F[0] = 3;
+            D_0062E240[0] = 0;
+        } else {
+            D_0062E23F[0] = 3;
+            D_0062E65B[0] = 0;
+            D_0062E240[0] = 0;
+            cnLBS_Get_ServerMessage(D_0062E7F8);
+        }
+    }
+}
 
 void func_00540AD0(NetResult res) {
     if (D_0062E230[0] != 6 && D_0062E65B[0] == 1) {
@@ -610,7 +643,7 @@ void func_00542840(u8 *w) {
     cnLBS_Init_LobbyBgBurstProcess();
 }
 
-typedef struct { u8 unk0[0x94F]; u8 unk94F; s32 unk950; s32 unk954; s32 unk958; } NetFrontTimer;
+typedef struct { u8 unk0[BY_GAME(0x94F, 0x977)]; u8 unk94F; s32 unk950; s32 unk954; s32 unk958; } NetFrontTimer;
 
 void func_00542B70(NetFrontTimer *w) {
     w->unk954--;
@@ -730,12 +763,12 @@ void func_00542F10(u8 *o) {
     }
 }
 
-typedef struct { s8 state; u8 unk1[5]; u8 cursor; u8 unk7[0x11]; s32 unk18; } NetSubMenu;
+typedef struct { s8 state; u8 unk1[BY_GAME(5, 6)]; u8 cursor; u8 unk7[BY_GAME(0x11, 0x10)]; s32 unk18; } NetSubMenu;
 s32 cursor_nav_byte(u8 *, s32, s32);
 s32 input_pressed(s32);
 
 s32 func_005431D0(u8 *w) {
-    NetSubMenu *m = (NetSubMenu *)(w + 0x8D0);
+    NetSubMenu *m = (NetSubMenu *)(w + BY_GAME(0x8D0, 0x8F8));
 
     switch (m->state) {
     case 0:
@@ -1541,6 +1574,55 @@ void func_00549CE0(u8 *, u32);
 void func_005487D0(s8 *, s8 *);
 extern s8 D_0062E67A[];
 
+typedef struct {
+    u8 more;                /* 0x00 0 in the last entry */
+    u8 unk_0x1;
+    u16 flags;              /* 0x02 0x2000: blend 0x12, else 0x32 */
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+    u8 unk_0xC[8];
+} NetBoxEntry;
+typedef struct {
+    s16 x0;
+    s16 y0;
+    s16 x1;
+    s16 y1;
+    s32 color;
+} NetBoxQuad;
+extern NetBoxEntry *D_005DA054[];
+void flSetRenderState(s32 state, s32 value);
+void func_00599040(NetBoxQuad *q, s32 z);
+
+#pragma push
+#pragma optimize_for_size off
+/* Draws the black boxes of the list D_005DA054. */
+void func_00548610(void) {
+    NetBoxEntry *e = D_005DA054[0];
+
+    for (;;) {
+        NetBoxQuad q;
+
+        if (!(e->flags & 0x2000)) {
+            flSetRenderState(0x5E, 0x32);
+        } else {
+            flSetRenderState(0x5E, 0x12);
+        }
+        q.x0 = e->x;
+        q.y0 = e->y;
+        q.x1 = q.x0 + e->w;
+        q.y1 = q.y0 + e->h;
+        q.color = 0xFF000000;
+        func_00599040(&q, -0x1E);
+        if (e->more == 0) {
+            break;
+        }
+        e++;
+    }
+}
+#pragma pop
+
 void func_005486F0(void) {
     s32 i;
 
@@ -1775,12 +1857,12 @@ f32 func_00549C10(f32 *l, f32 *p) {
 }
 
 void func_0054A9F0();
-void func_0054ADD0();
+void func_0054ADD0(u8 *w);
 void func_0054AFE0();
 void func_0054B250();
 void func_0054B480();
 void func_0054B800();
-void func_0054B920();
+void func_0054B920(u8 *obj);
 void func_0054BA30();
 void func_0054BBF0();
 void func_0054CFD0();
@@ -1869,6 +1951,39 @@ s32 func_0054C730(u8 *, s8 *);
 
 extern u8 D_008B90A5[];
 
+extern char D_005F2860[];
+extern char D_005F2880[];
+extern char D_005F28A0[];
+
+/* Steps a three-line notice widget: waits for button 0x20, drawing the lines at 0x104, 0x11B and 0x132. */
+typedef struct { u8 unk_0x0[0xE]; s8 unk_0xE; s8 step; } NoticeWidget;
+
+void func_0054ADD0(u8 *obj) {
+    NoticeWidget *w = (NoticeWidget *)obj;
+
+    switch (w->step) {
+    case 0:
+        w->step++;
+        break;
+    case 1:
+        if (input_pressed(0x20)) {
+            w->step++;
+        }
+        ui_draw_set_color(0);
+        func_00542BF0(0xDC, 0x104, 2, D_005F2860);
+        func_00542BF0(0xD2, 0x11B, 2, D_005F2880);
+        func_00542BF0(0xD2, 0x132, 2, D_005F28A0);
+        break;
+    case 2:
+        w->step++;
+        break;
+    case 3:
+        w->unk_0xE = 2;
+        w->step = 0;
+        break;
+    }
+}
+
 s32 func_0054AEC0(u8 level) {
     switch (level) {
     case 0:
@@ -1945,6 +2060,42 @@ void func_0054B800(s8 *w) {
             func_00548020();
             w[0xE] = 3;
             w[0xF] = 1;
+        }
+        break;
+    }
+}
+
+void func_00552740(void);
+void cnLbc_Init_NgServerId(void);
+s32 func_0054EFD0(void);
+
+/* Leaves the lobby's connect screen: step 1 records from func_0054EFD0 which way it was reached (D_008B90A3,
+   D_008B90A5), then enters screen mode 0 the first time, else sends the widget on to state 6. */
+void func_0054B920(u8 *obj) {
+    switch (((s8 *)obj)[0xF]) {
+    case 0:
+        break;
+    case 1:
+        func_00548020();
+        func_00552740();
+        cnLbc_Init_NgServerId();
+        if (func_0054EFD0() != 3) {
+            if (func_0054EFD0() == 1) {
+                D_008B90A3[0] = 0;
+            }
+            if (func_0054EFD0() == 2) {
+                D_008B90A3[0] = 1;
+            }
+        }
+        if (D_008B90A5[0] == 0 && func_0054EFD0() != 3) {
+            D_008B90A5[0] = 1;
+        }
+        if (D_008B90A5[0] == 0) {
+            D_008B90A5[0] = 1;
+            enter_screen_mode(0);
+        } else {
+            obj[0xE] = 6;
+            obj[0xF] = 0;
         }
         break;
     }
@@ -2333,6 +2484,19 @@ void func_0054F080(s32 a, s32 b, s32 c) {
         t[3] = a;
         t[0x38] = b;
         F(s32, t, 0x10) = c;
+    }
+}
+
+extern u8 D_0062E680[];
+extern s32 *D_005DE180[];
+extern f32 D_005DE510[][2];
+extern f32 D_005DE514[][2];
+void func_005500E0(f32 x, f32 y, f32 a, f32 b, f32 size, s32 image);
+
+/* Draws the picture a2 of table a0 at the place a1 of D_005DE510, while D_0062E680 is set. */
+void func_0054F110(u8 table, u8 place, u8 index) {
+    if ((s8)D_0062E680[0] != 0) {
+        func_005500E0(D_005DE510[place][0], D_005DE514[place][0], 0.0f, 0.0f, 22.0f, D_005DE180[table][index]);
     }
 }
 

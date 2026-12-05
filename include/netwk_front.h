@@ -1,7 +1,9 @@
 #ifndef NETWK_FRONT_H
 #define NETWK_FRONT_H
 /* NETWK.BIN: the online front end's work area (D_0062E230, 0xB8B4 bytes) and the lobby request result its
- * callbacks take. Members are named by their offset. */
+ * callbacks take. Members are named by their File 1 offset; File 2 has 0x28 bytes more before 0x8D0 and 0x1E more
+ * after 0x97B. */
+#include "netwk_ver.h"
 
 typedef struct NetFrontWork {
     s8 unk0;                        /* 0x0: the screen; 6 ignores late request results */
@@ -20,7 +22,7 @@ typedef struct NetFrontWork {
     u8 unk42B;                      /* 0x42B: the request awaited */
     u8 unk42C[0x456 - 0x42C];
     u8 unk456;                      /* 0x456 */
-    u8 unk457[0x8D0 - 0x457];
+    u8 unk457[0x8D0 - 0x457 + BY_GAME(0, 0x28)];
     u8 unk8D0[0x20];                /* 0x8D0 */
     u8 unk8F0[0x94E - 0x8F0];
     u8 unk94E;                      /* 0x94E */
@@ -32,7 +34,7 @@ typedef struct NetFrontWork {
     s8 unk979;                      /* 0x979 */
     u8 unk97A;                      /* 0x97A */
     u8 unk97B;                      /* 0x97B */
-    u8 unk97C;
+    u8 unk97C[BY_GAME(1, 0x1F)];
     u8 unk97D;                      /* 0x97D */
     u8 unk97E;                      /* 0x97E */
     u8 unk97F[0xF0A - 0x97F];

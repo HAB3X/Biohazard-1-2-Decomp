@@ -9,6 +9,7 @@
 
 #include "mh2/common.h"
 #include "mh2/lobby_net.h"
+#include "netwk_ver.h"
 
 extern void *gLobby68C0Buf;
 extern u16 gLobbyServerNameSize;
@@ -154,7 +155,7 @@ extern u8 recv_work[];
 extern u8 D_00687898[];
 extern u32 D_0068789C[], D_006878A0[];
 typedef struct { u32 unk0; u32 got; u32 base; } NetPieceW;
-typedef struct { u8 unk0[0x3C068]; NetPieceW piece[1]; } NetPieceTbl;
+typedef struct { u8 unk0[BY_GAME(0x3C068, 0x3676C)]; NetPieceW piece[1]; } NetPieceTbl;
 
 void func_005D1190(void) {
     u8 id;

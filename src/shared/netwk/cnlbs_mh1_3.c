@@ -50,7 +50,7 @@ int cnLBS_Get_LobbyName();
 /* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
 int func_0055AC80(int arg0) {
-    int cmd = SetSendCommand(&send_work, 0x88) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, BY_GAME(0x88, 0x8C)) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

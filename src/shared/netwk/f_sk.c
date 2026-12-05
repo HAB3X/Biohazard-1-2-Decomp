@@ -218,6 +218,38 @@ int func_00554AE0(char *t) {
     return 0;
 }
 
+typedef struct {
+    s16 x0;
+    s16 y0;
+    s16 x1;
+    s16 y1;
+    s32 color;
+} SkQuad;
+typedef struct {
+    f32 width;
+    s16 y;
+    u16 kind;
+} SkKey;
+extern f32 D_005DF490[][2];
+extern s16 D_005DF494[][4];
+void func_00599040(SkQuad *q, s32 z);
+
+/* Draws a key's box: from x scaled by the keyboard's zoom (0x14), width and height by its kind. */
+void func_00554C40(s16 y, s32 color, f32 x) {
+    SkQuad q;
+    u8 *w = D_0023C050;
+    SkKey *k;
+    s32 top = y;
+
+    q.color = color;
+    k = *(SkKey **)(w + 4);
+    q.x0 = (s32)(x + k->width * *(f32 *)(w + 0x14));
+    q.x1 = (s32)(x + *(f32 *)(w + 0x14) * (k->width + D_005DF490[k->kind][0]));
+    q.y0 = top + k->y;
+    q.y1 = top + k->y + D_005DF494[k->kind][0];
+    func_00599040(&q, -0x1C);
+}
+
 // src: MH1 0x00261FE0
 void sk_set_etc_data() {
     sk_board_ptr_replace();

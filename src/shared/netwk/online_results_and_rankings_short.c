@@ -306,7 +306,7 @@ void func_005AC6C0(NetFrontWork *w) {
         w->unk10++;
         timeout_counter_reset();
         w->unk94E = 0;
-        w->unk42B = 9;
+        w->unk42B = BY_GAME(9, 10);
         cnLBS_RoomCreate((u16)cnLbc_CheckInFloorOrder(2), func_005AF8D0);
         break;
     case 1:
@@ -462,7 +462,7 @@ typedef struct { u8 unk0[0x2C24]; u8 unk2C24[8]; u8 unk2C2C[0x14]; u8 unk2C40[0x
 void func_0055BA20(u16, u8 *, u8 *, u8 *);
 
 typedef struct { char name[0x3A8]; } NetSlotName;
-typedef struct { u8 unk0[0x2C24]; NetSlotName slots[4]; } NetSlotsView;
+typedef struct { u8 unk0[BY_GAME(0x2C24, 0x2E6C)]; NetSlotName slots[4]; } NetSlotsView;
 extern char D_00631CF4[];
 int strcmp(const char *, const char *);
 

@@ -21,6 +21,41 @@ void SetSendData8(void *, s32);
 void SetSendCommandLen(void *);
 void Write_Socket(void *);
 
+extern u8 D_006876D9[];
+extern u8 D_006876D8[];
+extern u8 D_0067E7C4[];
+extern u8 D_0064C608[];
+extern u8 D_0064C609[];
+extern s32 D_0064C5EC[];
+extern void (*D_0064C5E8[])(void);
+void func_00557740(void);
+void *memset(void *, int, unsigned int);
+
+/* Starts a request for up to 0x30 users' records (their ids go to CnetSys_w 0x3C029), reporting to cb; -1 while one
+   is already running. */
+s32 func_00556F20(u8 n, u8 *ids, s32 cb) {
+    s32 i;
+
+    if (D_0064C608[0] == 0) {
+    memset(D_006876D9, 0, 0x30);
+    memset(D_0067E7C4, 0, 0x690C);
+    if (n > 0x30) {
+        n = 0x30;
+    }
+    D_006876D8[0] = n;
+    D_0067E7C4[0] = n;
+    for (i = 0; i < n; i++) {
+        ((u8 *)&CnetSys_w + i)[0x3C029] = ids[i];
+    }
+    D_0064C5EC[0] = cb;
+    D_0064C608[0] = 1;
+    D_0064C5E8[0] = func_00557740;
+    D_0064C609[0] = 0;
+    return 0;
+    }
+    return -1;
+}
+
 void func_00557020(s32 a, s32 b) {
     SetSendCommand(&send_work, BY_GAME(0x25, 0x29));
     SetSendData8(&send_work, a);

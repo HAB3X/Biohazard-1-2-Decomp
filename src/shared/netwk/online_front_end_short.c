@@ -70,6 +70,64 @@ void func_005402C0(void) {
     }
 }
 
+extern s32 D_003064D0[];
+extern s32 D_003064D8[];
+extern s32 D_003064E8[];
+extern s32 D_0062DCD0[];
+extern s32 D_0062DCD8[];
+extern s32 D_0062DCE0[];
+extern s8 D_0062E64A[];
+extern s8 D_0062E67A[];
+void func_00549800(void);
+void func_005BDD20(void);
+void roomlist_screen_tick(void);
+void func_005400D0(void);
+void func_005402C0(void);
+void func_005404A0(void);
+void func_005404B0(void);
+s32 func_005BBB90(void);
+void func_005BC1E0(void);
+void func_005BC370(void);
+
+/* The lobby's frame: takes the pad words, then runs the screen D_0062E64A names (0 to 9). Only screen 5 passes its
+   result on. */
+s32 ObjAttach_FreeUnkept(void) {
+    func_00549800();
+    D_0062E67A[0] = 0;
+    D_0062DCD8[0] = D_003064D0[0];
+    D_0062DCD0[0] = D_003064D8[0];
+    D_0062DCE0[0] = D_003064E8[0];
+    switch (D_0062E64A[0]) {
+    case 6:
+        func_005BDD20();
+        break;
+    case 7:
+        roomlist_screen_tick();
+        break;
+    case 3:
+        func_005400D0();
+        break;
+    case 0:
+        func_005402C0();
+        break;
+    case 1:
+        func_005404A0();
+        break;
+    case 4:
+        func_005404B0();
+        break;
+    case 5:
+        return func_005BBB90();
+    case 8:
+        func_005BC1E0();
+        break;
+    case 9:
+        func_005BC370();
+        break;
+    }
+    return 0;
+}
+
 void func_005404B0(void) {
     func_001AE5C0();
     func_00548020();

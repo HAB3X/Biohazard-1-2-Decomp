@@ -1,4 +1,6 @@
 #ifndef LOBBY_CMD_H
+#include "netwk_ver.h"
+
 #define LOBBY_CMD_H
 
 /* The entries of the command tables (gLobbyCmdHi/Lo/Kind/Flag) that the
@@ -59,7 +61,7 @@
 #define LOBBY_CMD_LEVEL2_VALUES 0x8f        /* 6403: the client's request */
 #define LOBBY_CMD_LEVEL2_STATE 0x92         /* 6404: the client's request */
 #define LOBBY_CMD_LEVEL2_TEXT 0x95          /* 640D: the client's request */
-#define LOBBY_CMD_LEVEL2_COLOR 0x98         /* 650A: the client's request */
+#define LOBBY_CMD_LEVEL2_COLOR BY_GAME(0x98, 0x9C)         /* 650A: the client's request */
 #define LOBBY_CMD_LEVEL2_POSTED_QUEST 0x9b  /* 650C: the client's request */
 #define LOBBY_CMD_LEVEL2_LOCKED 0x9e        /* 6405: the client's request */
 #define LOBBY_CMD_LEVEL2_USERS 0xa1         /* 640A: the client's request */

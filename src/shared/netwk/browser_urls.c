@@ -321,6 +321,34 @@ extern s32 D_0068AD30[];
 void func_00576480(char *, s32);
 extern char D_005F3670[], D_005F36A0[], D_005F36D0[], D_005F3700[], D_005F3730[];
 
+extern s32 D_003065DC[];
+s32 gfx_decode_image_dispatch(char *name, s32 work, s32 format, s32 d);
+void rescache_alloc_load_variantA(s32 id, s32 work);
+void rescache_alloc_load_variantB(s32 id, s32 work);
+u32 rescache_lookup_current(s32 id);
+
+/* Decodes the picture name into the work buffer and files it as the next page texture (up to 0x80), kind 0 or 1. */
+void func_00576480(char *name, s32 kind) {
+    s32 work;
+    u32 tex;
+
+    if (D_0023C08C->pageTexCount != 0x80) {
+        work = D_003065DC[0];
+        gfx_decode_image_dispatch(name, work, 0x10001, 0);
+        switch (kind) {
+        case 0:
+            rescache_alloc_load_variantA(D_0023C08C->pageTexCount + 0x5000, work);
+            break;
+        case 1:
+            rescache_alloc_load_variantB(D_0023C08C->pageTexCount + 0x5000, work);
+            break;
+        }
+        tex = rescache_lookup_current(D_0023C08C->pageTexCount + 0x5000);
+        D_0023C08C->pageTex[D_0023C08C->pageTexCount] = tex;
+        D_0023C08C->pageTexCount++;
+    }
+}
+
 void func_005765A0(s32 mode) {
     switch (mode) {
     case 1:
