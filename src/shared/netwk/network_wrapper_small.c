@@ -238,12 +238,12 @@ void func_00598AC0(s32 n) {
 }
 
 void *memcpy(void *, const void *, int);
-extern u8 D_35E270[];
+extern u8 D_0035E270[];
 void check_sum_set_cn_file(void *);
 void McActSaveSet(int, void *);
 
 void ui_ctx_init_blob(void *dst) {
-    memcpy(dst, D_35E270, 0x1BEC);
+    memcpy(dst, D_0035E270, 0x1BEC);
     check_sum_set_cn_file(dst);
     McActSaveSet(0, dst);
 }

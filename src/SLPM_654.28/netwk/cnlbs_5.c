@@ -54,7 +54,6 @@ int cnLBS_RegistPersonalData();
 
 int cnLBS_RequestPersonalDataChange(int arg0);
 
-
 /* Outbreak's value: 0xBF (source: GV(0xB2, 0xD0)) */
 // src: MH1 0x005A3470 (the code of MH1's __cnet_SendReq_PersonalDataChange; sends 0x6125 PATCHFINISH (answer))
 int __cnet_Send_PatchFinish(void) {
@@ -87,8 +86,6 @@ void _cnet_RecvFromLbs_AnswerPersonalDataRegisted(void);
 void _cnet_CallBack_Result_PersonalDataChange(CNET_RES res);
 
 void __cnet_bgProg_RegistPersonalData(void);
-
-void __cnet_KeepEntryFloorInfo();
 
 void __cnet_ClearEntryFloorInfo(int kind);
 
@@ -206,7 +203,6 @@ int cnLBS_Read_RoomJoinInfo(int arg0, int arg1);
 
 int cnLBS_Get_RoomJoinInfo();
 
-
 /* Outbreak's value: 0x81 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
 int func_0055B890(int arg0) {
@@ -288,8 +284,6 @@ int cnLBS_Get_RoomMemberList();
 int __cnet_SendReq_RoomMember(int arg0);
 
 void _cnet_RecvFromLbs_AnswerRoomMember(void);
-
-void __cnet_Recv_SearchUser(void);
 
 void _cnet_RecvFromLbs_AnswerAppointJump(void);
 

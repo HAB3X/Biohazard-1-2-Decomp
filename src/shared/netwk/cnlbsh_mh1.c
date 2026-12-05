@@ -84,7 +84,6 @@ void func_005BF710(u8 *o) {
 }
 
 void func_00548020(void);
-void func_005BF800(void *);
 
 void func_005BF760(u8 *w) {
     (*(s8 *)(w + 0xE))++;
@@ -95,6 +94,27 @@ void func_005BF760(u8 *w) {
 
 void func_005BFC60(void *, s32);
 void spawn_menu_widgets_from_table(s32, s32, void *, s32);
+
+s32 func_005BF880(void *, s8 *);
+s32 func_005BF8E0(void *, s8 *);
+s32 func_005BF9A0(void *, s8 *);
+s32 func_005BF9E0(void *, s8 *);
+
+s32 func_005BF800(u8 *w) {
+    s8 *step = (s8 *)(w + 0x8D0);
+
+    switch (*step) {
+    case 0:
+        return func_005BF880(w, step);
+    case 1:
+        return func_005BF8E0(w, step);
+    case 2:
+        return func_005BF9A0(w, step);
+    case 3:
+        return func_005BF9E0(w, step);
+    }
+    return -1;
+}
 
 s32 func_005BF880(void *a, s8 *p) {
     p[0]++;

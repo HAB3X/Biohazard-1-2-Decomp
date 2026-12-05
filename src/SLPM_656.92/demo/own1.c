@@ -62,7 +62,6 @@ void func_0054D970(u32 arg0);
 void func_0054F1C0(void *arg0);
 void func_0054F1E0(void *arg0);
 void func_0054F210(void *arg0);
-void func_0054F230(void *arg0);
 void func_0054F3D0(void);
 void func_0054FAA0(void);
 s32 func_005516E0(s32 arg0);
@@ -205,15 +204,6 @@ void func_0054F1E0(void *arg0) {
 
 void func_0054F210(void *arg0) {
     *(s8 *)((u8 *)arg0 + 1) = 2;
-    *(s8 *)((u8 *)arg0 + 2) = 0;
-    *(s8 *)((u8 *)arg0 + 3) = 0;
-    *(s16 *)((u8 *)arg0 + 8) = 0;
-    *(s16 *)((u8 *)arg0 + 0xA) = 0;
-    *(s32 *)((u8 *)arg0 + 0x60) = 0;
-}
-
-void func_0054F230(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 1) = 0;
     *(s8 *)((u8 *)arg0 + 2) = 0;
     *(s8 *)((u8 *)arg0 + 3) = 0;
     *(s16 *)((u8 *)arg0 + 8) = 0;

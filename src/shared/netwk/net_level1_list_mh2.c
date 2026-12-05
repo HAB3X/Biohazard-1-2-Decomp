@@ -11,7 +11,6 @@
 #include "mh2/lobby_net.h"
 #include "mh2/libc.h"
 
-void __cnet_KeepEntryFloorInfo(s32 levelArg, u16 id);
 
 void NetList_Leave(u8 level);
 

@@ -34,7 +34,7 @@ s32 func_00540240();
 s32 func_00542840(void *);
 s32 func_00542BF0(s16, s32, s32, s32 *);
 s32 func_00546120();
-s32 func_005461E0();
+s32 func_00542E90();
 s32 func_00548020();
 void *func_00548050();
 extern s32 func_00548140[];
@@ -95,7 +95,7 @@ void func_005431E0(void) {
     func_001AEC40(func_00548140);
     func_00553450();
     func_0059A980();
-    func_005461E0();
+    func_00542E90();
     cpn_GetCNData();
     func_005CB8F0();
     func_005BC9E0();

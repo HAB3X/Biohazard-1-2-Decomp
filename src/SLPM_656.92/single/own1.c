@@ -3,8 +3,6 @@
 #include "common.h"
 
 extern s32 D_008534C0[];
-s32 func_007E5380();
-s32 func_007E55A0(s32);
 s32 func_007E5A60(s32);
 s32 func_007E9AD0(u8 *, s32);
 s32 func_008232F0(u8 *);
@@ -12,19 +10,10 @@ s32 func_0082A6D0(u8 *);
 s32 func_0082BE60(u8 *);
 
 s32 func_007D5ED0(void);
-void func_007E5340(s32 arg0);
 void func_007E99D0(u8 *arg0);
 
 s32 func_007D5ED0(void) {
     return D_008534C0[0] != 0;
-}
-
-void func_007E5340(s32 arg0) {
-    if (arg0 != 0) {
-        func_007E5380();
-        func_007E55A0(arg0);
-        func_007E5A60(arg0);
-    }
 }
 
 void func_007E99D0(u8 *arg0) {

@@ -37,7 +37,11 @@ typedef struct {
     ItemPlace *b;
 } ItemLists;
 
+#ifdef VERSION_F2
+extern u8 D_00389650[0x5C];
+#else
 extern u8 D_00389650[0xE8];
+#endif
 extern u8 D_003896A4[];         /* (inside D_00389650) kinds of item in the scenario */
 extern u8 D_0035D430[0x40];
 extern u8 D_0035D3F0[0x40];

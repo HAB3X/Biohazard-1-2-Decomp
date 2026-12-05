@@ -929,10 +929,18 @@ void func_0034AB10(void) {
     s32 fid;
 
     if (func_001B6980(0xE) == 0) {
+#ifdef VERSION_F2   /* File 2 plays it full size */
+        D_003065CC[0] = 2;
+#else
         D_003065CC[0] = 3;
+#endif
         D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
+#ifdef VERSION_F2
+            func_003498B0(0x200, 0x1C0);
+#else
             func_003498B0(0x100, 0xE0);
+#endif
             if (D_0023BC70->ply == NULL) {
                 D_003065CC[0] = 0;
                 return;
@@ -995,4 +1003,107 @@ void func_0034AFB0(s32 which) {
         }
         mwPlyStartAfs(D_0023BC70->ply, 3, fid);
     }
+}
+
+extern char D_0035BB78[];   /* the first one's name */
+extern char D_0035BB88[];
+extern char D_0035BBA0[];
+void func_001ACDD0(s32 a, const char *name);
+void func_001AD190(s32 n);
+
+/* Starts the movie D_0035BB78 once (not while slot 0xE runs). */
+void func_0034A600(void) {
+    s32 fid;
+
+    if (func_001B6980(0xE) == 0) {
+        D_003065CC[0] = 0;
+        D_0023BC70 = &D_003209B0;
+        if (D_0023BC70->ply == NULL) {
+            func_003498B0(0x200, 0x140);
+            if (D_0023BC70->ply == NULL) {
+                return;
+            }
+        }
+        fid = func_001AA5C0(D_0035BB78);
+        if (fid == -1) {
+            func_00349E20();
+        } else {
+            mwPlyEntryAfs(D_0023BC70->ply, 3, fid);
+            mwPlySetLpFlg(D_0023BC70->ply, 0);
+            mwPlyStartSeamless(D_0023BC70->ply);
+            mwPlyReleaseSeamless(D_0023BC70->ply);
+        }
+        func_001ACDD0(1, D_0035BB88);
+        func_001AD190(1);
+        func_001AE8E0(0);
+    }
+}
+
+/* The same with D_0035BA50 ("PS2continue.sfd"). */
+void func_0034A6F0(void) {
+    s32 fid;
+
+    if (func_001B6980(0xE) == 0) {
+        D_003065CC[0] = 0;
+        D_0023BC70 = &D_003209B0;
+        if (D_0023BC70->ply == NULL) {
+            func_003498B0(0x200, 0x140);
+            if (D_0023BC70->ply == NULL) {
+                return;
+            }
+        }
+        fid = func_001AA5C0(D_0035BA50);
+        if (fid == -1) {
+            func_00349E20();
+        } else {
+            mwPlyEntryAfs(D_0023BC70->ply, 3, fid);
+            mwPlySetLpFlg(D_0023BC70->ply, 0);
+            mwPlyStartSeamless(D_0023BC70->ply);
+            mwPlyReleaseSeamless(D_0023BC70->ply);
+        }
+        func_001ACDD0(1, D_0035BBA0);
+        func_001AD190(1);
+        func_001AE8E0(0);
+    }
+}
+
+#include "fltex.h"
+#include "system.h"
+
+void flPS2DeleteVramList(FlTexture *t);
+void func_001896F0(u8 *src, u8 *dst, s32 n);
+
+/* Copies a movie frame (w x h pixels, in 16 x 16 macroblocks) out of src. */
+/* match: the declaration order gives the original's registers. */
+void func_0034AC80(u8 *dst, u8 *src, s32 w, s32 h) {
+    s32 by = 0;
+    s32 bx;
+    s32 i;
+    s32 pitch;
+    s32 bw = w / 16;
+    s32 skip;
+    s32 bh;
+
+    pitch = bw * 16;
+    skip = (pitch - bw) * 0x40;
+    bh = h / 16;
+
+    for (; by < bh; by++) {
+        for (bx = 0; bx < bw; bx++) {
+            for (i = 0; i < 16; i++) {
+                func_001896F0(src, dst + i * pitch * 4, 1);
+                src += 0x40;
+            }
+            dst += 0x40;
+        }
+        dst += skip;
+    }
+}
+
+/* Writes a frame into texture h (1 up) and drops it from VRAM. */
+void func_0034AD80(u16 h, u8 *src, s32 w, s32 ht) {
+    FlTexture *t = &flTexture[h - 1];
+
+    func_0034AC80((u8 *)flPS2GetSystemBuffAdrs(t->mem), src, w, ht);
+    flPS2DeleteVramList(t);
 }

@@ -192,23 +192,6 @@ int __cnet_SendReq_PersonalDataRegisted(void) {
 
 void __cnet_bgProg_RegistPersonalData(void);
 
-// src: MH1 0x005A39D0
-void __cnet_KeepEntryFloorInfo(kind, val)
-int kind;
-s8 val; {
-    switch (kind & 0xFF) {
-    case 0:
-        CNW(s8, 0x4054) = val;
-        break;
-    case 1:
-        CNW(s8, 0x4055) = val;
-        break;
-    case 2:
-        CNW(s8, 0x4056) = val;
-        break;
-    }
-}
-
 // src: MH1 0x005A3A30
 void __cnet_ClearEntryFloorInfo(int kind) {
     switch (kind & 0xFF) {

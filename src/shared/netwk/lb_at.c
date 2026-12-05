@@ -70,6 +70,24 @@ void func_00562ED0(void) {
 }
 
 void func_00568570();
+void CheckAllImages(void);
+void BsUrlSet(void *, void *);
+void func_0056DFE0(void *);
+
+void func_00562F30(void) {
+    MoveAndTransSet();
+    switch (D_0023C090->x2E) {
+    case 8:
+        CheckAllImages();
+        break;
+    case 10:
+        BsUrlSet(D_0023C08C->unk4F97C, D_0023C090->meta);
+        func_0056DFE0(D_0023C08C->unk4F97C);
+        To_BodyMain_RcvSrc();
+        break;
+    }
+}
+
 // src: MH1 0x005F3AB0 (the code of MH1's BsBody08_WaitCancel3; calls func_00568570)
 void func_00562FC0(void) {
     u8 a0;

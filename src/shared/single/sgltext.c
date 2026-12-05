@@ -92,6 +92,84 @@ void func_001AAB10(SpriteQuad *q);
 void net_flps0004(SpriteBox *b);
 void func_00838260(SglSprite *s, s32 n, u32 color, s32 opaque);
 void func_00838490(SglSprite *s, SglPicture *pic, s32 n, u32 color, s32 opaque);
+extern u8 *D_003065DC[];            /* (Options) work buffer */
+extern SglText *D_003065F4[];       /* (Options) work memory */
+extern u8 *D_003065FC[];            /* (Options) work memory */
+extern s32 D_0083B010[];            /* where each picture is in result.tex */
+extern u8 D_0048BF88[];
+extern u8 D_0048C00C[];
+extern u8 D_0048C00D[];
+extern u8 D_0048C00E[];
+extern u8 D_0048C02A[];
+extern char D_0083B600[];           /* "data\rom\scene\pit_tex\result.tex" */
+extern char D_0083B630[];           /* "data\rom\scene\item_msg\evelist.dat" */
+extern char D_0083B660[];           /* "data\rom\scene\item_msg\spitem.dat" */
+extern char D_0083B690[];           /* "data\rom\scene\item_msg\newfact.dat" */
+extern SglSprite D_0083ABB8[];
+extern SglSprite D_0083AF00[];
+extern SglSprite D_0083AF0C[];
+
+void *memset(void *p, s32 c, u32 n);
+void func_001D0440(s32 base);
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
+void lz_decompress_halfwords(u8 *src, u8 *dst);
+void rescache_alloc_load_variantA(s32 id, u32 addr);
+s32 rescache_lookup_current(s32 id);
+void func_006AB4E0(s32 which);
+void func_001D6CF0(void);
+void func_0034BBC0(s32 a);
+void func_006B9420(void);
+void func_001B4300(s32 size);
+void func_001B4320(s32 x, s32 y);
+void func_001B4340(s32 z);
+void func_001B4370(s32 clut);
+void func_001B4380(u32 color);
+void func_001B43C0(char *s);
+char *func_008381D0(s32 k);
+
+#ifdef NON_MATCHING   /* the unpack buffer's address is computed in another order */
+/* Loads the screen's six pictures (result.tex). */
+void func_00836E80(void) {
+    u32 *t;
+    u8 *buf;
+    u8 *unpacked;
+    s32 i;
+
+    func_001D0440(0x2600);
+    buf = D_003065DC[0];
+    unpacked = buf + 0x100000;
+    if (gfx_decode_image_dispatch(D_0083B600, buf, 1, 0) != 0) {
+        lz_decompress_halfwords(buf, unpacked);
+        for (t = D_0023C268->tex, i = 0; i < 6; i++, t++) {
+            rescache_alloc_load_variantA(i + 0x2600, (u32)(unpacked + D_0083B010[i]));
+            *t = rescache_lookup_current(i + 0x2600);
+        }
+        D_0048C00E[0] = 0;
+        D_0048C00C[0] = 0;
+        D_0048C00D[0] = 0;
+        D_0048BF88[0] = 0;
+        D_0048C02A[0] = 0;
+        func_006AB4E0(0);
+    }
+}
+#endif
+
+/* Sets the screen up: its work, pictures and the three message files. */
+void func_00836F70(void) {
+    s32 n;
+
+    D_0023C268 = D_003065F4[0];
+    memset(D_0023C268, 0, sizeof(SglText));
+    func_00836E80();
+    D_0023C268->text = (void *)D_003065FC[0];
+    n = gfx_decode_image_dispatch(D_0083B630, D_0023C268->text, 1, 0);
+    D_0023C268->unk90 = (u8 *)D_0023C268->text + n;
+    n = gfx_decode_image_dispatch(D_0083B660, D_0023C268->unk90, 1, 0);
+    D_0023C268->notes = (void *)(D_0023C268->unk90 + n);
+    gfx_decode_image_dispatch(D_0083B690, D_0023C268->notes, 1, 0);
+    func_001D6CF0();
+    func_0034BBC0(1);
+}
 
 /* Line of chapter, decoded into the work's line buffer. */
 char *func_00837FF0(s32 chapter, s32 line) {
@@ -112,6 +190,41 @@ char *func_00837FF0(s32 chapter, s32 line) {
     *dst = 0;
     return D_0023C268->line;
 }
+
+#ifdef NON_MATCHING   /* the width and the screen's 0x280 swap registers */
+/* Draws the note shown, centred line by line. */
+void func_00838070(void) {
+    char line[0x100];
+    s32 y;
+    char *s;
+    s32 n;
+
+    flSetRenderState(0x6C, 0);
+    func_00838260(D_0083ABB8, 1, 0x30000060, 0);
+    func_00838260(D_0083AF00, 1, 0xFFFFFFFF, 0);
+    func_006B9420();
+    flSetRenderState(0x6C, 0);
+    func_00838260(D_0083ABB8, 1, 0, 0);
+    func_00838260(D_0083AF0C, 0x15, 0xFFFFFFFF, 0);
+    func_001B4340(-2);
+    func_001B4380(0x80808080);
+    func_001B4300(0x14);
+    func_001B4370(0);
+    y = 0x90;
+    for (s = func_008381D0(D_0023C268->note), n = 0; *s != 0; s++) {
+        if (*s == '\n') {
+            line[n] = 0;
+            func_001B4320((s32)(0x280 - strlen(line) * 10) / 2, y);
+            func_001B43C0(line);
+            y += 0x18;
+            n = 0;
+        } else {
+            line[n] = *s;
+            n++;
+        }
+    }
+}
+#endif
 
 /* Note k (below NOTES), decoded into the work's buffer. */
 char *func_008381D0(s32 k) {

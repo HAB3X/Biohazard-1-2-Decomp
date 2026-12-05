@@ -37,6 +37,18 @@ void func_00567200(void) {
     func_005D5960();
 }
 
+extern u8 *D_0023C050;
+void func_0056CB00(s32);
+
+void func_005676F0(void) {
+    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x20) || D_0023C050[0x65C] == 0x28) {
+        func_0056CB00(1);
+    }
+    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x10) || D_0023C050[0x65C] == 0x29) {
+        func_0056CB00(0);
+    }
+}
+
 void func_00567910(void) {
 }
 

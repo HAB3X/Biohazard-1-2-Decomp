@@ -14,6 +14,7 @@
 #include "mh2/lobby_menu.h"
 #include "mh2/lobby_servers.h"
 #include "mh2/lobby_util.h"
+#include "netwk_browser.h"
 
 #pragma optimization_level 4
 int strncmp(const char *, const char *, unsigned int);
@@ -38,7 +39,6 @@ void *memset(void *dst, s32 c, u32 n);
 char *strcat(char *dst, const char *src);
 
 void Browser_GoForward(void);
-
 
 /* Goes back in the history: shows the page again when there is nowhere
  * to go, else opens the page before. */
@@ -88,5 +88,32 @@ s8 Portal_HandleData(void);
 
 s32 Portal_SetIds(void);
 
-extern StickDirs gPageScrollDx;
-extern StickDirs gPageScrollDy;
+s32 BsRouteReloadCheck(void);
+char *func_0056DE70(void);
+void To_BodyMain_ActDsp(void);
+void SetNextURL(char *);
+extern u8 *D_0023C090;
+extern u8 *D_0023C094;
+
+void func_00568570(void) {
+    char *url;
+
+    if (BsRouteReloadCheck() != 0) {
+        switch (D_0023C090[0x38]) {
+        default:
+            return;
+        case 0:
+            url = func_0056DE70();
+            if (url == 0) {
+                To_BodyMain_ActDsp();
+            } else {
+                D_0023C08C->unk68E83 = 0;
+                D_0023C094[1] = 0;
+                D_0023C094[4] = 0;
+                SetNextURL(url);
+                To_BodyMain_RcvSrc();
+            }
+            return;
+        }
+    }
+}

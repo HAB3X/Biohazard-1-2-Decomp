@@ -891,7 +891,7 @@ void func_00345390(void) {
     if (D_0048BF88[0] != 0 && D_0023BCBC == 0) {
     p = D_00360100[0];
     if (p != NULL) {
-        for (i = 0; i < 8; i++, p += 0x10E0) {
+        for (i = 0; i < 8; i++, p += sizeof(DrawObjFull)) {
             func_00345020(p);
         }
     }
@@ -904,7 +904,7 @@ void func_00345390(void) {
     func_003479E0();
     p = D_00360100[0];
     if (p != NULL) {
-        for (i = 0; i < 8; i++, p += 0x10E0) {
+        for (i = 0; i < 8; i++, p += sizeof(DrawObjFull)) {
             func_00345210(p);
         }
     }
@@ -1324,4 +1324,11 @@ void func_00344D50(f32 *pos, s16 *rot, f32 *mat) {
     flmatMakeTrans(&m, u, v, 0.0f);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
     flSetRenderState(0x19, (u32)&m);
+}
+
+void func_003446E0(void *arg);
+
+/* A drawing callback's wrapper for func_003446E0. */
+void func_003446D0(DrawCb *cb) {
+    func_003446E0(cb->arg);
 }

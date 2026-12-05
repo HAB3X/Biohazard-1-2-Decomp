@@ -41,7 +41,7 @@ extern MenuFont D_0055CA80[];
 extern MenuText D_0055CE00[];     /* the menus' texts */
 extern s32 D_0055FAA0[];
 
-void func_00555990(void) {
+void func_00555990(void *m) {
     func_005578F0(&D_0055CE00[1], D_0055CA80, 5, -1);
     func_001B3720(0, 0x140, 0x2A, 1, 0x18, D_0055FAA0[0]);
 }
@@ -174,20 +174,66 @@ void func_00552BA0(s8 *c) {
 
 /* A menu's state (D_005A4420; 0x48 bytes): its step and a frame count. */
 typedef struct {
-    u8 unk0[2];
+    u8 unk0;
+    u8 unk1;            /* 0x01: the screen (D_0055FAF0) */
     u8 step;            /* 0x02 */
     u8 sub;             /* 0x03 */
-    u8 unk4;
+    s8 unk4;            /* 0x04: which list (D_0055C080) */
     s8 unk5;            /* 0x05 */
-    u8 unk6[2];
+    s16 unk6;           /* 0x06: the entry picked */
     s16 wait;           /* 0x08: frames left */
-    u8 unkA[0x12 - 0xA];
+    u8 unkA[0xC - 0xA];
+    s32 value;          /* 0x0C: the number shown (func_005562A0) */
+    u8 unk10[2];
     s16 unk12;          /* 0x12: frames left (stops at 0) */
-    u8 unk14[0x35 - 0x14];
+    u8 unk14[4];
+    s32 low;            /* 0x18: value counts down to this */
+    s32 rate;           /* 0x1C */
+    u8 unk20[0x2D - 0x20];
+    u8 cursor;          /* 0x2D: unk6's line among the ones shown */
+    u8 first;           /* 0x2E: the first line shown */
+    u8 lines;           /* 0x2F */
+    u8 unk30[0x35 - 0x30];
     s8 unk35;           /* 0x35 */
     s8 unk36;           /* 0x36 */
-    u8 unk37[0x48 - 0x37];
-} MenuState;
+    u8 unk37[0x3A - 0x37];
+    u8 unk3A;           /* 0x3A */
+    u8 unk3B;
+    s32 music;          /* 0x3C: the menu's movie runs */
+    s32 frames;         /* 0x40 */
+    s32 paused;         /* 0x44 */
+} MenuState;            /* 0x48 */
+
+/* An entry of the records lists (0x14 bytes). */
+typedef struct {
+    s8 who;             /* 0x00: -1: all three */
+    u8 unk1;
+    u16 bit;            /* 0x02: its flag */
+    u8 unk4[0x10 - 4];
+    u16 id;             /* 0x10 */
+    u8 unk12[2];
+} RecordEntry;
+
+typedef struct {
+    u16 id;
+    u16 unk2;
+} RecordLine;
+
+/* The system save, as far as the records use it. */
+typedef struct {
+    s32 value;          /* 0x0000 */
+    u8 unk4[0x40F4 - 4];
+    u32 seen[3][8];     /* 0x40F4: per character, a bit per record */
+} RecordSave;
+
+extern RecordSave D_00301D60;
+extern u32 D_00305E54[][8];             /* D_00301D60.seen */
+extern s32 D_003063E0[];                /* buttons pressed */
+extern RecordEntry D_0055BEF0[];
+extern RecordEntry *D_0055C080[];       /* per list */
+extern RecordLine D_005A4080[];
+extern void (*D_0055FAF0[])(u8 *s);     /* the screens' steps */
+extern void (*D_0055FB80[])(MenuState *m);
 
 void func_00552B80(void) {
     memset(D_005A4420, 0, sizeof(MenuState));
@@ -396,19 +442,39 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
 extern u32 D_00305DF4[][8];
 extern u32 D_00305E54[][8];
 
-s32 func_00554EC0(s8 who, u16 bit);
-#ifdef NON_MATCHING   /* the original keeps a dead copy of the else block after the who == -1 test (3 instructions) */
+/* 1 when who (-1: the first) has bit in D_00305DF4. */
 s32 func_00554EC0(s8 who, u16 bit) {
-    return (D_00305DF4[(u8)(who == -1 ? 0 : (u8)who)][(u32)bit >> 5] & (1 << (bit & 0x1F))) != 0;
-}
-#endif
+    u8 w;
+    u32 word;
 
-s32 func_00554F30(s8 who, u16 bit);
-#ifdef NON_MATCHING   /* the original keeps a dead copy of the else block after the who == -1 test (3 instructions) */
-s32 func_00554F30(s8 who, u16 bit) {
-    return (D_00305E54[(u8)(who == -1 ? 0 : (u8)who)][(u32)bit >> 5] & (1 << (bit & 0x1F))) != 0;
+    if (who == -1) {
+        w = 0;
+    } else {
+        w = who;
+    }
+    word = D_00305DF4[w][(u32)bit >> 5];
+    if (word & (1 << (bit & 0x1F))) {
+        return 1;
+    }
+    return 0;
 }
-#endif
+
+/* The same in D_00305E54 (the records seen). */
+s32 func_00554F30(s8 who, u16 bit) {
+    u8 w;
+    u32 word;
+
+    if (who == -1) {
+        w = 0;
+    } else {
+        w = who;
+    }
+    word = D_00305E54[w][(u32)bit >> 5];
+    if (word & (1 << (bit & 0x1F))) {
+        return 1;
+    }
+    return 0;
+}
 
 /* Draws n boxes (the items' places) shaded with four corner colours. */
 typedef struct {
@@ -636,3 +702,165 @@ void func_00557480(void) {
     func_001B3720(0, 0x160, 0x1A8, 1, 0x12, D_0055FAA0[16]);
     func_001B3720(0, 0x1B8, 0x1A8, 1, 0x12, D_0055FAA0[17]);
 }
+
+void func_001B89B0(void);
+void func_001ACCC0(s32 a, s32 b, s32 c);
+void func_001B3920(void);
+void func_001BA7A0(s32 n);
+void func_0034AB10(void);
+void func_0034ABE0(void);
+void func_005549E0(void);
+void func_00555050(MenuState *m);
+void func_00555160(MenuState *m, s32 up);
+void func_00555B30(MenuState *m);
+void func_00556360(MenuState *m);
+void func_005566C0(MenuState *m);
+void func_00554FA0(s8 who, u16 bit);
+void func_00557790(MenuFade *f, u8 k);
+s32 func_00554F30(s8 who, u16 bit);
+
+/* Runs the screen's step, and while it shows the records (screens 2-7) restarts the movie every 30 minutes. */
+void func_00552C10(u8 *s) {
+    MenuState *m = (MenuState *)s;
+
+    func_00554E70(m);
+    D_0055FAF0[m->unk1](s);
+    if (m->unk1 >= 2 && m->unk1 < 8) {
+        if (m->music) {
+            m->frames++;
+            if (!m->paused) {
+                if (m->frames >= 0x1A5E0) {
+                    func_0034ABE0();
+                    m->paused = 1;
+                }
+            } else if (m->frames >= 0x1A5EA) {
+                func_0034AB10();
+                m->frames = 0;
+                m->paused = 0;
+            }
+        } else {
+            m->frames = 0;
+            m->paused = 0;
+        }
+    }
+}
+
+/* Screen 0: starts the records: 30 frames, the save's number, sound and movie. */
+void func_00552CF0(MenuState *m) {
+    m->unk1++;
+    m->wait = 30;
+    m->unk3A = 0;
+    m->value = D_00301D60.value;
+    func_001B89B0();
+    func_001ACCC0(0, 0x43, 0);
+    func_001B3920();
+    func_001BA7A0(8);
+    func_0034AB10();
+    m->music = 1;
+    m->frames = 0;
+}
+
+/* Screen 1: draws while the wait runs. */
+void func_00552D70(MenuState *m) {
+    if (--m->wait <= 0) {
+        m->unk1++;
+    }
+    func_00555990(m);
+    func_00555B30(m);
+    func_005562A0((MenuNum *)m);
+    func_001BA7A0(8);
+}
+
+void func_00553600(MenuState *m) {
+    D_0055FB80[m->step](m);
+    func_00555990(m);
+    func_00555B30(m);
+    func_005562A0((MenuNum *)m);
+    if (m->step >= 2) {
+        func_00556360(m);
+        func_00557790((MenuFade *)m, 0);
+    }
+}
+
+/* Counts value down to low (button 0x20 at once); then marks the record picked as seen. */
+void func_00553920(MenuState *m) {
+    RecordEntry *e;
+
+    if ((m->value -= m->rate) <= m->low || (D_003063E0[0] & 0x20)) {
+        m->step = 6;
+        m->wait = 10;
+        D_00301D60.value = m->low;
+        m->value = m->low;
+        /* match: the address as integers keeps the original's operand order. */
+        e = (RecordEntry *)((s32)D_0055C080[m->unk4] + m->unk6 * (s32)sizeof(RecordEntry));
+        func_00554FA0(e->who, e->bit);
+        m->unk3A = 1;
+    }
+    func_001B6EF0(3);
+}
+
+/* The records list: up (8) and down (4) move, 0x10 goes back. */
+void func_00553AA0(MenuState *m) {
+    switch (m->step) {
+    case 0:
+        m->step++;
+        func_00555050(m);
+        break;
+    case 1:
+        if (D_003063E0[0] & 8) {
+            func_001B6EF0(4);
+            func_00555160(m, 0);
+        } else if (D_003063E0[0] & 4) {
+            func_001B6EF0(4);
+            func_00555160(m, 1);
+        } else if (D_003063E0[0] & 0x10) {
+            func_001B6EF0(7);
+            func_00554EA0((u8 *)m);
+        }
+        break;
+    }
+    func_005566C0(m);
+}
+
+/* Marks record bit as seen by who (-1: all three). */
+#ifdef NON_MATCHING   /* the single character branch computes the address in another order */
+void func_00554FA0(s8 who, u16 bit) {
+    u16 i;
+
+    if (who == -1) {
+        for (i = 0; i < 3; i++) {
+            D_00301D60.seen[i][(u32)bit >> 5] |= 1 << (bit & 0x1F);
+        }
+    } else {
+        D_00305E54[who][(u32)bit >> 5] |= 1 << (bit & 0x1F);
+    }
+}
+#endif
+
+/* Lists the unlocked entries of D_0055BEF0 and places the cursor on unk6, four lines shown. */
+#ifdef NON_MATCHING   /* func_00554F30 is static in the original; its other callers are still asm */
+void func_005556A0(MenuState *m) {
+    u16 i;
+    u16 n;
+
+    m->cursor = 0;
+    for (n = 0, i = 0; i < 16; i++) {
+        if (func_00554F30(D_0055BEF0[i].who, D_0055BEF0[i].bit)) {
+            D_005A4080[n].id = D_0055BEF0[i].id;
+            D_005A4080[n].unk2 = 0;
+            if (i == m->unk6) {
+                m->cursor = n;
+            }
+            n++;
+        }
+    }
+    m->lines = n;
+    if (n < 4) {
+        m->first = 0;
+    } else if (n - m->cursor < 4) {
+        m->first = n - 4;
+    } else {
+        m->first = m->cursor;
+    }
+}
+#endif

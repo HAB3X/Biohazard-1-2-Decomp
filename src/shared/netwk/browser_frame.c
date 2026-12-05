@@ -19,6 +19,7 @@
 #include "mh2/main.h"
 #include "mh2/mem_util.h"
 #include "mh2/libkernl.h"
+#include "netwk_browser.h"
 
 void *memset(void *dst, s32 c, u32 n);
 void *memcpy(void *dst, const void *src, u32 n);
@@ -56,7 +57,6 @@ void Browser_RunPortal(void);
 void Browser_RunLobby(void);
 
 void Browser_LobbyInit(void);
-
 
 /* The lobby's pages' BMODE_RUN: the step's function, then the loading
  * mark. */
@@ -99,3 +99,25 @@ void Browser_ModeDone(void);
 #pragma rodata on
 extern char gBrowserErrorMsg[24];
 #pragma rodata off
+
+void MoveAndTransSet(void);
+void func_0056C6C0(void);
+void To_BodyMain_RcvSrc(void);
+void func_0056DF60(void *);
+extern u8 D_0023BD3C;
+
+void func_005622C0(void) {
+    MoveAndTransSet();
+    if (*((u8 *)D_0023C08C + 0x60DC7) != 0) {
+        switch (D_0023BD3C) {
+        case 2:
+        case 1:
+            func_0056C6C0();
+            To_BodyMain_RcvSrc();
+            break;
+        }
+    } else {
+        func_0056DF60(D_0023C08C->unk4F97C);
+    }
+    To_BodyMain_RcvSrc();
+}

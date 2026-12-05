@@ -21,6 +21,81 @@ void LobbyNotify_UserInOut(u8 kind);
 
 void NetList_ReadValues(NetListEntry *list);
 
+/* The entry chosen at levels 0, 1 and 2 while its enter request is out (MH2's LobbyNet.sel). */
+extern s8 D_0064FF42[], D_0064FF43[], D_0064FF44[];
+
+/* As these callers see them: the room or entry id is passed as it came. The definitions take int. */
+int __cnet_SendReq_PieceEntry(int kind, u16 id);
+int __cnet_SendReq_RoomCreate(u16 id);
+int __cnet_SendReq_RoomEntry(u16 id, int password);
+
+// src: MH1 0x005A39D0
+/* match: static, so that its callers keep values in a2 across the call, as the original does. */
+static void __cnet_KeepEntryFloorInfo(s32 levelArg, u16 id) {
+    switch (levelArg & 0xFF) {
+    case 0:
+        D_0064FF42[0] = id;
+        break;
+    case 1:
+        D_0064FF43[0] = id;
+        break;
+    case 2:
+        D_0064FF44[0] = id;
+        break;
+    }
+}
+
+int cnLBS_PlazaEntry(u16 id, int onReply) {
+    int slot = NetReq_Alloc(1, 0, (void (*)(NetMsg, NetMsg *))onReply);
+    u16 seq;
+
+    if (slot != -1) {
+        seq = __cnet_SendReq_PieceEntry(0, id);
+        __cnet_KeepEntryFloorInfo(0, id);
+        gLobbyNet.req[slot].seq = seq;
+        return slot;
+    }
+    return -1;
+}
+
+int cnLBS_LobbyEntry(u16 id, int onReply) {
+    int slot = NetReq_Alloc(1, 0, (void (*)(NetMsg, NetMsg *))onReply);
+    u16 seq;
+
+    if (slot != -1) {
+        seq = __cnet_SendReq_PieceEntry(1, id);
+        __cnet_KeepEntryFloorInfo(1, id);
+        gLobbyNet.req[slot].seq = seq;
+        return slot;
+    }
+    return -1;
+}
+
+int cnLBS_RoomCreate(u16 id, int onReply) {
+    int slot = NetReq_Alloc(1, 0, (void (*)(NetMsg, NetMsg *))onReply);
+    u16 seq;
+
+    if (slot != -1) {
+        seq = __cnet_SendReq_RoomCreate(id);
+        __cnet_KeepEntryFloorInfo(2, id);
+        gLobbyNet.req[slot].seq = seq;
+        return slot;
+    }
+    return -1;
+}
+
+int cnLBS_RoomEntry(u16 id, int password, int onReply) {
+    int slot = NetReq_Alloc(1, 0, (void (*)(NetMsg, NetMsg *))onReply);
+    u16 seq;
+
+    if (slot != -1) {
+        seq = __cnet_SendReq_RoomEntry(id, password);
+        __cnet_KeepEntryFloorInfo(2, id);
+        gLobbyNet.req[slot].seq = seq;
+        return slot;
+    }
+    return -1;
+}
 
 /* 6209: enters one entry of each level (0 for none); selects them first */
 // src: MH2 0x00704430

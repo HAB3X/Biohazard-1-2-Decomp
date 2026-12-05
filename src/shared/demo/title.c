@@ -185,8 +185,28 @@ void func_00540220(Task *t) {
 }
 
 /* State 0: the logos and the attract mode. */
+#ifdef VERSION_F2
+void func_0054F750(TitleWork *w);
+void func_0054FB00(TitleWork *w);
+void func_0054FE60(TitleWork *w);
+#endif
+
 void func_00540340(TitleWork *w) {
     switch (w->sub) {
+#ifdef VERSION_F2   /* File 2 has a screen of its own first */
+    case 0:
+        func_0054FE60(w);
+        break;
+    case 1:
+        func_0054F750(w);
+        break;
+    case 2:
+        func_0054FB00(w);
+        break;
+    case 3:
+        func_00540E30(w);
+        break;
+#else
     case 0:
         func_00540E30(w);
         break;
@@ -196,6 +216,7 @@ void func_00540340(TitleWork *w) {
     case 1:
         func_005412A0(w);
         break;
+#endif
     }
 }
 
@@ -209,13 +230,19 @@ static void func_00540C40(TitleWork *w) {
 }
 
 void func_00540C60(TitleWork *w) {
+#ifdef VERSION_F2   /* File 2: back to the first screen, keeping skip */
+    w->sub = 0;
+#else
     w->sub = 2;
+#endif
     w->step = 0;
     w->unk3 = 0;
     w->unk8 = 0;
     w->unkA = 0;
     w->unk60 = 0;
+#ifndef VERSION_F2
     w->skip = 0;
+#endif
 }
 
 /* Start pressed? */
@@ -1168,6 +1195,9 @@ typedef struct {
     s32 unk1D0[35];     /* 0x1D0 */
     s32 files;          /* 0x25C */
     s32 cur;            /* 0x260 */
+#ifdef VERSION_F2
+    u8 f2_unk264[4];    /* File 2: from fx on its fields sit 4 higher */
+#endif
     f32 fx[35];         /* 0x264: the wheel's turn */
     f32 tx[35];         /* 0x2F0 */
     s32 angle[35];      /* 0x37C */
@@ -1180,11 +1210,11 @@ typedef struct {
     s32 order[35];      /* 0x750: the files' places on the wheel */
     s32 order2[35];     /* 0x7DC: during a turn */
     u8 unk868[0x8F4 - 0x868];
-#ifdef VERSION_F2
-    u8 f2_unk8F4[4];    /* File 2: tex is at 0x8F8 */
-#endif
     s32 tex[0x1B];      /* 0x8F4: select.tex pictures */
     u8 unk960[0x974 - 0x960];
+#ifdef VERSION_F2
+    u8 f2_unk974[0x20]; /* File 2: from elems on its fields sit 0x24 higher */
+#endif
     UiElem elems[283];  /* 0x974 */
     u8 unk590C[0x7574 - 0x590C];
     s32 extraCount;     /* 0x7574: extra characters unlocked */
@@ -1324,7 +1354,7 @@ void func_001B87F0(s32 a, s32 b, s32 c);
 s32 McActResult(void);
 void func_001C0940(s32 a, s32 b);
 s32 func_001C0C20(void);
-void func_001D3500(u32 addr);
+s32 func_001D3500(u32 addr);
 void func_0034A3D0(void);       /* SUBMAIN: the select screen's movie */
 void func_00542640(TitleWork *w);
 void func_00542F70(TitleWork *w);
@@ -2465,10 +2495,17 @@ void func_00546500(TitleWork *w, SelectWork *s);
 void func_00545A70(SelectWork *s) {
     s32 i;
 
+#ifdef VERSION_F2   /* File 2 has one more element before these */
+    s->elems[152].anim = 0;
+    s->elems[153].anim = 0;
+    s->elems[152].visible = 0;
+    s->elems[153].visible = 0;
+#else
     s->elems[151].anim = 0;
     s->elems[152].anim = 0;
     s->elems[151].visible = 0;
     s->elems[152].visible = 0;
+#endif
     for (i = 0; i < 8; i++) {
         s->elems[128 + i].anim = 0;
         s->elems[128 + i].visible = 0;
@@ -3997,7 +4034,22 @@ typedef struct {
     s16 unk6;
     s16 unk8;
     s16 unkA;
-} DemoWork;
+#ifdef VERSION_F2
+    u8 f2_unkC[8];      /* File 2: the saved options are at 0x14 */
+#endif
+    u8 sound;           /* 0x0C: the options the demo saved (func_00549A50 puts them back) */
+    u8 bgmVol;          /* 0x0D */
+    u8 seVol;           /* 0x0E */
+    u8 unk2C;           /* 0x0F: Options.unk2C */
+    u8 vibration;       /* 0x10 */
+    u8 brightness;      /* 0x11 */
+    s8 adjustX;         /* 0x12 */
+    s8 adjustY;         /* 0x13 */
+    u8 unk14[4];
+    s32 tex2;           /* 0x18: copies of the title's textures 2 and 3 */
+    s32 tex3;           /* 0x1C */
+    u8 unk20[0x188 - 0x20];
+} DemoWork;             /* 0x188 */
 extern DemoWork *D_0023BE40;
 
 /* Clears the demo work's counters. */
@@ -4135,4 +4187,88 @@ s32 func_005491A0(void) {
     func_001AD190(1);
     D_0023BE38 = 1;
     return 0;
+}
+
+
+extern s16 D_002F88CC[];
+void func_00549690(TitleWork *w);
+
+/* Runs func_00549690. */
+void func_00542540(TitleWork *w) {
+    func_00549690(w);
+}
+
+/* Changes the debug number picked by w->unkD with the repeating buttons: by 1, 10 (0x100) or 100 (0x200),
+   wrapping at 1000. */
+void func_00547290(TitleWork *w) {
+    s32 i = w->unkD[0];
+    s32 v = D_002F88CC[i];
+
+    if (w->repeat & 1) {
+        if (w->held & 0x100) {
+            v += 10;
+        } else if (w->held & 0x200) {
+            v += 100;
+        } else {
+            v += 1;
+        }
+        if (v >= 1000) {
+            v -= 1000;
+        }
+    }
+    if (w->repeat & 2) {
+        if (w->held & 0x100) {
+            v -= 10;
+        } else if (w->held & 0x200) {
+            v -= 100;
+        } else {
+            v -= 1;
+        }
+        if (v < 0) {
+            v += 1000;
+        }
+    }
+    D_002F88CC[i] = v;
+}
+
+/* Puts the options the demo saved back. */
+void func_00549A50(void) {
+    DemoWork *d = D_0023BE40;
+
+    D_00306590.unk2C = d->unk2C;
+    D_00306590.vibration = d->vibration;
+    D_00306590.sound = d->sound;
+    D_00306590.seVol = d->seVol;
+    D_00306590.bgmVol = d->bgmVol;
+    D_00306590.adjustX = d->adjustX;
+    D_00306590.adjustY = d->adjustY;
+    D_00306590.brightness = d->brightness;
+}
+
+s32 func_001D3520(u32 addr);
+void func_001B4360(s32 a);
+void func_00551F80(TitleWork *w, u16 pressed, u16 any);
+
+/* The demo screen's task step: sets its work up after the title's, then runs func_00551F80. */
+void func_0054D800(TitleWork *w) {
+    u16 pressed = w->pressedStick;
+    u16 any = w->any;
+    u32 buf;
+
+    switch (w->sub) {
+    case 0:
+        D_0023BE40 = (DemoWork *)((u8 *)w + sizeof(TitleWork));
+        memset(D_0023BE40, 0, sizeof(DemoWork));
+        buf = ((u32)w + sizeof(TitleWork) + sizeof(DemoWork) + 0x3F) & ~0x3F;
+        buf += func_001D3500(buf);
+        func_001D3520((buf + 0x3F) & ~0x3F);
+        D_0023BE40->tex2 = w->tex[2];
+        D_0023BE40->tex3 = w->tex[3];
+        w->sub++;
+        func_001B4360(1);
+        break;
+    case 1:
+        func_00551F80(w, pressed, any);
+        break;
+    }
 }

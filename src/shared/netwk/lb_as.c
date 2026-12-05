@@ -6,6 +6,7 @@
 #define bsSys D_0023C090
 #define bs_init_jmp_503 D_0023B5B0
 #include "mh1/lobby_f.h"
+#include "netwk_browser.h"
 extern BSSYS *bsSys;
 extern u8 *bsCur;
 extern s8 bsMainRetVal;
@@ -44,3 +45,19 @@ void BsNormalMode(void) {
     BsCsMain();
 }
 void BsQuitMain(void);
+
+void func_00576240(s32);
+
+void func_00561F90(void) {
+    u16 i;
+
+    for (i = 0; i < 0x1F4; i++) {
+        s32 p = D_0023C08C->unk5FFC0[i];
+
+        if (p == 0) {
+            break;
+        }
+        func_00576240(p);
+        D_0023C08C->unk5FFC0[i] = 0;
+    }
+}

@@ -22,14 +22,14 @@ int cnetGet_Room_LastRecvNumber(u16 *arg0);
 void SetSendData32();
 void SetSendData8();
 int func_0055A930(int arg0);
-int func_0055ADE0(int arg0);
-int func_0055AF50(int arg0);
-int func_0055B300(int arg0);
-int func_0055B540(int arg0);
-int func_0055C3C0(int arg0);
-int func_0055DF00(int arg0);
-int func_0055EFE0(int arg0);
-int func_0055F9A0(int arg0);
+int func_0055B130(int arg0);
+int func_0055B2A0(int arg0);
+int func_0055B650(int arg0);
+int func_0055B890(int arg0);
+int func_0055C710(int arg0);
+int func_0055E250(int arg0);
+int __cnet_SendReq_RoomProperty(int arg0);
+int __cnet_SendReq_SetRoomProperty(int arg0);
 
 /* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
@@ -43,7 +43,7 @@ int func_0055A930(int arg0) {
 
 /* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
-int func_0055ADE0(int arg0) {
+int func_0055B130(int arg0) {
     int cmd = SetSendCommand(&send_work, 0x97) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
@@ -53,7 +53,7 @@ int func_0055ADE0(int arg0) {
 
 /* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
-int func_0055AF50(int arg0) {
+int func_0055B2A0(int arg0) {
     int cmd = SetSendCommand(&send_work, 0x95) & 0xFFFF;
     SetSendData32(&send_work, arg0);
     SetSendCommandLen(&send_work);
@@ -63,7 +63,7 @@ int func_0055AF50(int arg0) {
 
 /* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
-int func_0055B300(int arg0) {
+int func_0055B650(int arg0) {
     int cmd = SetSendCommand(&send_work, 0x58) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
@@ -73,7 +73,7 @@ int func_0055B300(int arg0) {
 
 /* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
-int func_0055B540(int arg0) {
+int func_0055B890(int arg0) {
     int cmd = SetSendCommand(&send_work, 0x85) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
@@ -83,7 +83,7 @@ int func_0055B540(int arg0) {
 
 /* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
-int func_0055C3C0(int arg0) {
+int func_0055C710(int arg0) {
     int cmd = SetSendCommand(&send_work, 0x88) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
@@ -93,7 +93,7 @@ int func_0055C3C0(int arg0) {
 
 /* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
-int func_0055DF00(int arg0) {
+int func_0055E250(int arg0) {
     int cmd = SetSendCommand(&send_work, 0x5c) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
@@ -103,7 +103,7 @@ int func_0055DF00(int arg0) {
 
 /* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
-int func_0055EFE0(int arg0) {
+int __cnet_SendReq_RoomProperty(int arg0) {
     int cmd = SetSendCommand(&send_work, 0x9c) & 0xFFFF;
     SetSendData16(&send_work, arg0);
     SetSendCommandLen(&send_work);
@@ -113,7 +113,7 @@ int func_0055EFE0(int arg0) {
 
 /* Outbreak's value: 0x88 (source: GV(0x8D, 0x8C)) */
 // src: MH1 0x005A5170 (the code of MH1's __cnet_SendReq_RoomJoinInfo)
-int func_0055F9A0(int arg0) {
+int __cnet_SendReq_SetRoomProperty(int arg0) {
     int cmd = SetSendCommand(&send_work, 0x9a) & 0xFFFF;
     SetSendData8(&send_work, arg0);
     SetSendCommandLen(&send_work);

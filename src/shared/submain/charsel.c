@@ -142,3 +142,28 @@ s32 func_0034D0C0(DrawObjFull *p) {
     }
     return 1;
 }
+
+/* The item records (D_00389650; items.c clears them), as far as the found bits. */
+typedef struct {
+    u8 unk0[0x48];
+    s32 found[2];       /* 0x48: a bit per item kind found */
+} ItemRecords;
+
+extern ItemRecords D_00389650;
+extern u8 D_003896A4[];             /* (inside D_00389650) kinds of item in the scenario */
+
+/* The percent of the scenario's item kinds found (D_00389650.found); 100 when it has none. */
+u8 func_0034D570(void) {
+    s32 i;
+    u8 n = 0;
+
+    for (i = 0; i < 0x40; i++) {
+        if (D_00389650.found[i >> 5] & (1 << (i & 0x1F))) {
+            n++;
+        }
+    }
+    if (D_003896A4[0]) {
+        return n * 100 / D_003896A4[0];
+    }
+    return 100;
+}

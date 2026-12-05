@@ -9,17 +9,17 @@
 #include "mh1/lbnet_proto.h"
 #pragma readonly_strings on
 
-int func_00557FD0(void);
-int func_005580F0(void);
-int func_00558BB0(void);
-int func_0055E7E0(void);
-int func_0055E8B0(void);
-int func_0055E9A0(void);
+int __cnet_SendSet_Logout(void);
+int __cnet_SendSet_ShutDown(void);
+int __cnet_SendReq_MatchRejection(void);
+int __cnet_SendReq_TimingValue(void);
+int LobbyPkt_CurrentPlace(void);
+int func_0055ECB0(void);
 int func_00560860(void);
-int func_005C89A0(void);
+int func_005D10B0(void);
 
 // src: MH1 0x005AAC80
-int func_00557FD0(void) {
+int __cnet_SendSet_Logout(void) {
     int cmd = SetSendCommand(&send_work, MH2V(GV(0x2, 0x1B), 0x1B)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -27,7 +27,7 @@ int func_00557FD0(void) {
 }
 
 // src: MH1 0x005AAC80
-int func_005580F0(void) {
+int __cnet_SendSet_ShutDown(void) {
     int cmd = SetSendCommand(&send_work, MH2V(GV(0x4, 0x1B), 0x1B)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -35,7 +35,7 @@ int func_005580F0(void) {
 }
 
 // src: MH1 0x005AAC80
-int func_00558BB0(void) {
+int __cnet_SendReq_MatchRejection(void) {
     int cmd = SetSendCommand(&send_work, MH2V(GV(0xb1, 0x1B), 0x1B)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -43,7 +43,7 @@ int func_00558BB0(void) {
 }
 
 // src: MH1 0x005AAC80
-int func_0055E7E0(void) {
+int __cnet_SendReq_TimingValue(void) {
     int cmd = SetSendCommand(&send_work, MH2V(GV(0xd8, 0x1B), 0x1B)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -51,7 +51,7 @@ int func_0055E7E0(void) {
 }
 
 // src: MH1 0x005AAC80
-int func_0055E8B0(void) {
+int LobbyPkt_CurrentPlace(void) {
     int cmd = SetSendCommand(&send_work, MH2V(GV(0xda, 0x1B), 0x1B)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -59,7 +59,7 @@ int func_0055E8B0(void) {
 }
 
 // src: MH1 0x005AAC80
-int func_0055E9A0(void) {
+int func_0055ECB0(void) {
     int cmd = SetSendCommand(&send_work, MH2V(GV(0xdc, 0x1B), 0x1B)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -75,7 +75,7 @@ int func_00560860(void) {
 }
 
 // src: MH1 0x005AAC80
-int func_005C89A0(void) {
+int func_005D10B0(void) {
     int cmd = SetSendCommand(&send_work, MH2V(GV(0xce, 0x1B), 0x1B)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

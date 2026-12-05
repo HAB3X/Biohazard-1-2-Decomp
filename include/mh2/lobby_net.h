@@ -1581,7 +1581,6 @@ s32 LobbyNet_GetLoginWebPage(NetLoginWebPage *dst);
 void LobbyNotify_ServerIdRange(void);
 void LobbySrvReq_MemoryCheck(void);
 
-void __cnet_KeepEntryFloorInfo(s32 levelArg, u16 id);
 void NetList_Leave(u8 level);
 void NetList_Enter(u8 level);
 s32 LobbyNet_GetListReplies(u16 *nReplies);

@@ -18,13 +18,13 @@ int cnLBS_Get_LobbyCount(u16 *arg0);
 int cnLBS_Get_RoomCount(u16 *arg0);
 int cnetGet_Room_LastRecvNumber(u16 *arg0);
 
-void func_00558E70(void);
-int func_0055F520(int arg0);
+void __cnet_SendSet_PersonalDataAge(void);
+int __cnet_SendReq_SearchUser(int arg0);
 int func_0055F710(int arg0);
 
 /* Outbreak's value: 0xB3 (source: GV(0xB8, 0xD6)) */
 // src: MH1 0x005A3730
-void func_00558E70(void) {
+void __cnet_SendSet_PersonalDataAge(void) {
     SetSendCommand(&send_work, 0xb7);
     SetSendData8(&send_work, CnetSys_w.pdata.age);
     SetSendCommandLen(&send_work);
@@ -33,7 +33,7 @@ void func_00558E70(void) {
 
 /* Outbreak's value: 0xE0 (source: MH2V(GV(0xEA, 0x109), 0x151)) */
 // src: MH1 0x005A2D50
-int func_0055F520(int arg0) {
+int __cnet_SendReq_SearchUser(int arg0) {
     int cmd = SetSendCommand(&send_work, 0xe5) & 0xFFFF;
     SetSendStringData2(&send_work, arg0, MH2V(6, 0xC));
     SetSendCommandLen(&send_work);

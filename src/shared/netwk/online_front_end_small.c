@@ -493,6 +493,30 @@ void func_00542F10(u8 *o) {
     }
 }
 
+typedef struct { s8 state; u8 unk1[5]; u8 cursor; u8 unk7[0x11]; s32 unk18; } NetSubMenu;
+s32 cursor_nav_byte(u8 *, s32, s32);
+s32 input_pressed(s32);
+
+s32 func_005431D0(u8 *w) {
+    NetSubMenu *m = (NetSubMenu *)(w + 0x8D0);
+
+    switch (m->state) {
+    case 0:
+        if (cursor_nav_byte(&m->cursor, 1, 3) == 0) {
+            if (input_pressed(0x20) != 0) {
+                m->state = 1;
+                m->unk18 = 2;
+            } else {
+                input_pressed(0x10);
+            }
+        }
+        break;
+    case 1:
+        return 1;
+    }
+    return 0;
+}
+
 void func_00543260(void) {
     s32 tex = rescache_lookup_current(0x4100);
 
@@ -544,6 +568,27 @@ void func_00544510(LbPlayerView *o) {
     }
 }
 
+typedef struct { f32 x, y, z; } NetVec3;
+void func_00544600(u8 *);
+void func_005446F0(u8 *);
+void func_00545230(u8 *);
+
+void func_00544570(u8 *w) {
+    switch (w[8]) {
+    case 0:
+        func_00544600(w);
+        break;
+    case 1:
+        *(NetVec3 *)(w + 0x44) = *(NetVec3 *)(w + 0x38);
+        func_005446F0(w);
+        break;
+    case 2:
+    case 3:
+        break;
+    }
+    func_00545230(w);
+}
+
 void func_005446F0(u8 *o) {
     switch (o[9]) {
     case 0:
@@ -593,12 +638,43 @@ void func_005447D0(u8 *o) {
     }
 }
 
+void func_00544840(u8 *w) {
+    if (func_00544F20(w) == 0 && func_00544ED0(w) == 0 && func_00544E40(w, 1) == 0) {
+        if (!(*(s32 *)(w + 0xF80) & 0x30003)) {
+            if (func_00544EA0(w) != 0) {
+                return;
+            }
+            func_00545080(w, 0);
+        }
+        func_00545040(w);
+    }
+}
+
 void func_005448D0(u8 *o) {
     if (func_00544F20(o) == 0 && func_00544ED0(o) == 0 && func_00544E40(o, 0) == 0) {
         if (!(F(s32, o, 0xF80) & 0xC)) {
             func_00545080(o, 0);
         }
         func_00545040(o);
+    }
+}
+
+void func_005451F0(u8 *, s32, f32, f32);
+
+void func_00544950(u8 *w) {
+    switch (w[0xA]) {
+    case 0:
+        if (*(s8 *)(w + 0x1F1) & 0x40) {
+            w[0xA]++;
+            *(s16 *)(w + 0x92) += -0x8000;
+            func_005451F0(w, 0x86, 0.0f, 0.0f);
+        }
+        break;
+    case 1:
+        if (*(s8 *)(w + 0x1F1) & 0x40) {
+            func_00545080(w, 0);
+        }
+        break;
     }
 }
 
@@ -656,7 +732,7 @@ s32 func_00544F20(u8 *o) {
 
 /* the distance between a and b in the horizontal plane (y ignored) */
 typedef struct { s16 unk0; u8 unk2[2]; f32 unk4[3]; f32 unk10; } NetArea;
-typedef struct { u8 unk0[0xC]; NetArea *unkC; } NetAreaList;
+typedef struct { u8 unk0[4]; struct NetCamSpot *unk4; u8 unk8[4]; NetArea *unkC; } NetAreaList;
 extern NetAreaList *D_0062EAF8[];
 
 s32 func_00544F70(u8 *w) {
@@ -715,6 +791,28 @@ void func_005451F0(u8 *o, s32 mot, f32 a, f32 b) {
         func_00546410(o, mot, a, b);
         func_00546640(o);
     }
+}
+
+void func_005452C0(u8 *);
+void func_00545600(DrawObjFull *);
+s32 func_005465B0(u8 *, f32);
+void func_00545700(u8 *);
+
+void func_00545230(u8 *w) {
+    if (w[0xB9B] != 0) {
+        w[0xB9D] = 1;
+    }
+    func_005452C0(w);
+    if (w[0xB9D] == 0 || w[0xB9B] == 0) {
+        func_005465B0(w, *(f32 *)(w + 0xBA8));
+    }
+    if (*(s8 *)(w + 0x1F1) & 1) {
+        *(s32 *)(w + 0x4E4) = 0;
+        *(s32 *)(w + 0x4E8) = 0;
+        *(s32 *)(w + 0x4EC) = 0;
+    }
+    func_00545600((DrawObjFull *)w);
+    func_00545700(w);
 }
 
 void func_005455C0(u8 *o, f32 a) {
@@ -926,6 +1024,15 @@ s32 func_00546240(DrawObjFull *o, u16 layer, f32 speed) {
     return r;
 }
 
+s32 func_005465B0(u8 *w, f32 speed) {
+    s8 i;
+
+    for (i = 1; i < w[0x524]; i++) {
+        func_00546240((DrawObjFull *)w, i, speed);
+    }
+    return (s8)func_00546240((DrawObjFull *)w, 0, speed);
+}
+
 void func_00546640(u8 *o) {
     u32 i;
 
@@ -1104,6 +1211,31 @@ void func_00548CD0(void) {
     flCompact();
 }
 
+typedef struct { f32 x, y, z; } NetCamVec;
+typedef struct NetCamSpot {
+    NetCamVec unk0;             /* 0x00 */
+    NetCamVec unkC;             /* 0x0C */
+    s16 unk18;
+    s16 unk1A;
+    s16 unk1C;
+    s16 unk1E;
+    f32 unk20;
+} NetCamSpot;
+extern NetCamVec D_00306338[], D_00306344[];
+extern f32 D_00306380[];
+extern s32 D_00306384[], D_00306388[], D_0030638C[];
+
+void func_00549200(void) {
+    NetCamSpot *s = D_0062EAF8[0]->unk4;
+
+    D_00306338[0] = s->unk0;
+    D_00306344[0] = s->unkC;
+    D_00306384[0] = s->unk18;
+    D_00306388[0] = s->unk1A;
+    D_0030638C[0] = s->unk1C;
+    D_00306380[0] = s->unk20;
+}
+
 void func_00549800(void) {
     func_005A50F0(D_0062DCE8);
 }
@@ -1247,6 +1379,27 @@ extern s8 D_0062E230[];
 extern u8 D_0062E65B[];
 extern s8 D_0062E240[];
 extern s8 D_0062E23F[];
+
+s32 func_0054C230(u8 *, s8 *);
+s32 func_0054C300(u8 *, s8 *);
+s32 func_0054C450(u8 *, s8 *);
+s32 func_0054C730(u8 *, s8 *);
+
+s32 func_0054C1B0(u8 *w) {
+    s8 *step = (s8 *)(w + 0x8D0);
+
+    switch (*step) {
+    case 0:
+        return func_0054C230(w, step);
+    case 1:
+        return func_0054C300(w, step);
+    case 2:
+        return func_0054C450(w, step);
+    case 3:
+        return func_0054C730(w, step);
+    }
+    return -1;
+}
 
 void func_0054D8D0(NetResult res) {
     if (D_0062E230[0] != 6 && D_0062E65B[0] == 0xC) {
@@ -1398,6 +1551,24 @@ void func_0054E8D0(void) {
     func_0055EC90(D_006294A2);
 }
 
+extern s8 D_0062E240[], D_0062E23F[];
+extern u8 D_0062E7F8[], D_00633E24[];
+void func_00557500(void *);
+
+void func_0054EBE0(NetResult res) {
+    if (D_0062E230[0] != 6) {
+        if (res.val == 0) {
+            D_0062E240[0] = 0;
+            D_0062E23F[0]++;
+            func_00557500(D_00633E24);
+        } else {
+            cnLBS_Get_ServerMessage(D_0062E7F8);
+            D_0062E240[0] = 0;
+            D_0062E23F[0]++;
+        }
+    }
+}
+
 void func_0054EC70(CNET_RES res) {
     if (D_0062E230[0] != 6) {
         if (res.val == 0) {
@@ -1476,6 +1647,25 @@ void func_00550EC0(kind)
 void func_00550F40(s32 a, s32 b) {
     func_00550EC0();
     func_00551020(0, a, b);
+}
+
+void func_005523C0(void);
+
+void func_005510F0(u8 kind, s32 arg) {
+    u8 *t;
+
+    D_0062E66F[0] = 0;
+    D_0062E66D[0] = -1;
+    D_0062E66E[0] = 1;
+    t = func_00548050();
+    if (t != 0) {
+        t[0] = 1;
+        t[2] = kind;
+        *(s32 *)(t + 0x34) = -0x1A;
+        *(s32 *)(t + 0x10) = arg;
+        *(void (**)(void))(t + 0xC) = func_005523C0;
+        *(s16 *)(t + 0x22) = 0x84;
+    }
 }
 
 s32 widget_channel_matches(u8 *o) {
@@ -1599,12 +1789,34 @@ void func_00553450(void) {
 }
 
 void func_005A7610();
-static s16 func_00553790(s16, s16);
 void func_005A5610(u8 *);
 extern u8 *lpSKey;
 #define SKB(o) (*(u8 *)(lpSKey + SKO(o)))
 #define SKS8(o) (*(s8 *)(lpSKey + SKO(o)))
 static void func_00553F30(u8 *);
+
+typedef struct { u8 unk0[0x1C]; u32 unk1C; s8 unk20; } NetPadRepeat;
+
+/* Key repeat for the soft keyboard: the buttons pressed now, or, after 10 frames and then every 3, those still held. */
+u32 func_00553790(u32 held, u32 trig) {
+    u32 r = trig & 0xF0CFF;
+
+    if (r != 0) {
+        ((NetPadRepeat *)D_0023C050)->unk1C = r;
+        ((NetPadRepeat *)D_0023C050)->unk20 = 0xA;
+    } else if ((trig = held & 0xF0CFF) == 0) {
+        r = 0;
+        ((NetPadRepeat *)D_0023C050)->unk1C = 0;
+    } else {
+        ((NetPadRepeat *)D_0023C050)->unk20--;
+        r = 0;
+        if (((NetPadRepeat *)D_0023C050)->unk20 <= 0) {
+            ((NetPadRepeat *)D_0023C050)->unk20 = 3;
+            r = ((NetPadRepeat *)D_0023C050)->unk1C &= trig;
+        }
+    }
+    return r;
+}
 
 // src: MH1 0x00209B80 (the code of sk_cmd_input; calls func_00553790, func_00553F30, func_005A5610, func_005A7610)
 void func_00553EA0(u8 *key) {
@@ -1625,5 +1837,25 @@ void func_00553EA0(u8 *key) {
         }
     } else {
         func_005A5610(key);
+    }
+}
+
+void func_005A73C0(void);
+s32 kbd_insert(void *, char *, u16, u16);
+void func_001B6F00(s32);
+typedef struct { u8 unk0[0xC]; char *unkC; } NetReibunText;
+typedef struct { u8 unk0[0xC]; NetReibunText *unkC; } NetReibunRef;
+
+void sk_reibun_input(void) {
+    char text[0x100];
+    s32 n;
+
+    if (((NetReibunRef *)D_0023C050)->unkC != 0) {
+        func_005A73C0();
+        strcpy(text, ((NetReibunRef *)D_0023C050)->unkC->unkC);
+        n = kbd_insert(D_0023C050 + 0x48, text, *(u16 *)(D_0023C050 + 0x2E), *(u16 *)(D_0023C050 + 0x3E));
+        *(u16 *)(D_0023C050 + 0x2E) = *(u16 *)(D_0023C050 + 0x2E) + n;
+        D_0023C050[0x2D] = (*(u8 **)D_0023C050)[0x10] & 0x7F;
+        func_001B6F00(1);
     }
 }

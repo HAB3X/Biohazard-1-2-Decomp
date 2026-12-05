@@ -10,12 +10,12 @@
 #include "mh1/lbnet_proto.h"
 #pragma readonly_strings on
 void __cnet_Recv_SearchUser(void);
-void func_0055B800(void);
-void func_0055EBC0(void);
+void func_0055BB50(void);
+void func_0055EED0(void);
 void func_0055F780(void);
 void __cnet_Recv_SearchUser(void);
-void func_0055B800(void);
-void func_0055EBC0(void);
+void func_0055BB50(void);
+void func_0055EED0(void);
 void func_0055F780(void);
 
 int func_0055A1F0(int unused, int val, int cb);
@@ -43,7 +43,7 @@ int func_0055A1F0(int unused, int val, int cb) {
 // src: MH1 0x005A6150
 void func_0055B7C0(void) {
     if (CNW(s8, 0xFEC) == 0) {
-        func_0055B800();
+        func_0055BB50();
     }
     _cnet_Return_CallBack(0);
 }
@@ -75,7 +75,7 @@ void func_0055C310(void) {
 // src: MH1 0x005A6150
 void func_0055EB80(void) {
     if (CNW(s8, 0xFEC) == 0) {
-        func_0055EBC0();
+        func_0055EED0();
     }
     _cnet_Return_CallBack(0);
 }

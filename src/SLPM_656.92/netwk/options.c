@@ -7,7 +7,7 @@
 #include "object.h"
 void Layout_Image(void);
 void Layout_InputEnd(void);
-void func_00556210(void);
+void func_00556880(void);
 void func_005573E0(void);
 void func_00560860(void);
 #define ADX_WORK(nch, ibuf) ((nch) * 0x40C0 + (((ibuf) + 0x800) / 0x800) * 0x800 + 0x24 + 0x40)
@@ -20,7 +20,7 @@ s32 func_00580810(s32 unused);
 s32 func_00580F80(s32 unused);
 
 s32 func_005561F0(s32 unused) {
-    func_00556210();
+    func_00556880();
     return 0;
 }
 

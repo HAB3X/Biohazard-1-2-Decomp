@@ -13,8 +13,8 @@
 void func_005573E0(void);
 void func_00557770(void);
 void func_0055F830(void);
-void func_00560370(void);
-void func_005603F0(void);
+void func_005604C0(void);
+void func_00560540(void);
 
 // src: MH1 0x005AB680
 void func_005573E0(void) {
@@ -38,14 +38,14 @@ void func_0055F830(void) {
 }
 
 // src: MH1 0x005AB680
-void func_00560370(void) {
+void func_005604C0(void) {
     SetSendCommand(&send_work, GV(0xa6, 0x18));
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
 
 // src: MH1 0x005AB680
-void func_005603F0(void) {
+void func_00560540(void) {
     SetSendCommand(&send_work, GV(0xaf, 0x18));
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

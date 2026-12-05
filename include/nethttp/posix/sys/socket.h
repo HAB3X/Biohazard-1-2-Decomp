@@ -1,0 +1,16 @@
+/* NETHTTP.BIN: the socket calls libhttp's C names. Declarations written for this decomp, only what the library C
+   uses. Type sizes are stand-ins unless a matched function's layout depends on them. */
+#ifndef NETHTTP_POSIX_SOCKET_H
+#define NETHTTP_POSIX_SOCKET_H
+#include <sys/types.h>
+typedef unsigned int socklen_t;
+struct sockaddr { unsigned char sa_len; unsigned char sa_family; char sa_data[14]; };
+#define AF_INET 2
+#define SOCK_STREAM 1
+int socket(int domain, int type, int protocol);
+int connect(int s, const struct sockaddr *a, socklen_t len);
+int send(int s, const void *buf, unsigned int len, int flags);
+int recv(int s, void *buf, unsigned int len, int flags);
+int shutdown(int s, int how);
+int setsockopt(int s, int level, int name, const void *val, socklen_t len);
+#endif

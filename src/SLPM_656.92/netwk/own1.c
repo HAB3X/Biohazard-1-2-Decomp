@@ -29,15 +29,15 @@ extern s32 D_00635844[];
 extern s32 D_00638CAE[];
 extern s32 D_0063B77C[];
 extern s32 D_0063C54C[];
-extern u16 D_0063C54E[];
-extern u8 D_0063D200[];
+extern u16 D_0064FF3E[];
+extern u8 D_006500CE[];
 extern u8 D_0064C4E8[];
 extern s8 D_0064C69C[];
 extern s32 D_0064FF40[];
 extern u8 D_00654904[];
 extern u8 D_00654905[];
 extern s32 D_0066A7E3[];
-extern s32 D_0066BE0C[];
+extern s32 D_006850D0[];
 extern s32 D_0066BE14[];
 extern s32 D_00671A20[];
 extern s32 D_00671A24[];
@@ -89,17 +89,17 @@ extern s32 func_0054E290[];
 extern s32 func_0054E2C0[];
 s32 func_00551170(s32);
 s32 func_00557670();
-s32 func_00559520(u16, void *);
-s32 func_00559D00(u16, void *);
+s32 func_005599A0(u16, void *);
+s32 func_0055A090(u16, void *);
 s32 func_0055A700(u16, void *);
 s32 func_0055A980(u16, void *);
-s32 func_0055E300(s32 *);
+s32 __cnet_Recv_NumOfPiece(s32 *);
 s32 func_0055EC90(s32 *);
 s32 func_0055EFB0(s32 *, s32 *);
 s32 func_0056CAD0(s32);
 s32 func_0058D5B0();
 s32 func_005A50F0(s32 *);
-s32 func_005B4010();
+s32 func_005BBB80();
 s32 func_005B7F90();
 s32 func_005B82D0(s32, s32);
 s32 func_005C97B0(s32);
@@ -171,12 +171,12 @@ s32 func_00559FA0(s32 arg0, s32 arg1);
 void func_0055A2E0(void);
 void func_0055B2B0(void);
 void func_0055B3E0(void);
-s32 func_0055DF70(s32 arg0, s32 arg1);
-s32 func_0055E000(s32 arg0, s32 arg1);
-s32 func_0055E090(s32 arg0, s32 arg1);
-s32 func_0055E120(s32 arg0, s32 arg1);
-s32 func_0055E1B0(s32 arg0, s32 arg1, s32 arg2);
-void func_0055EC60(void);
+s32 func_0055E2C0(s32 arg0, s32 arg1);
+s32 func_0055E350(s32 arg0, s32 arg1);
+s32 func_0055E3E0(s32 arg0, s32 arg1);
+s32 LobbyPkt_Level1SetGroupInfo(s32 arg0, s32 arg1);
+s32 LobbyPkt_TownMsgTo(s32 arg0, s32 arg1, s32 arg2);
+void func_0055EF70(void);
 void func_0055F490(u16 *arg0, u16 *arg1, u16 *arg2, u8 *arg3);
 void func_0055F690(u16 *arg0, u16 *arg1, u16 *arg2, u8 *arg3);
 void func_00560660(void);
@@ -195,9 +195,9 @@ void func_005B65C0(void);
 s32 func_005B7F40(s32 arg0, void *arg1);
 void func_005B8F30(void *arg0);
 void func_005BC6E0(void);
-void func_005C43F0(s32 arg0, s32 arg1, s32 arg2);
+void Yn_Print(s32 arg0, s32 arg1, s32 arg2);
 void func_005C6300(void);
-s32 func_005C8B50(s32 arg0, s32 arg1, s32 arg2);
+s32 LobbyPkt_DlData(s32 arg0, s32 arg1, s32 arg2);
 void func_005C8EA0(void);
 s32 func_005CC8A0(s32 arg0, void *arg1);
 s32 func_005CD4A0(s32 arg0, void *arg1);
@@ -338,14 +338,14 @@ void func_0054CD20(void) {
     u16 sp1E;
 
     cnetGet_Room_LastRecvNumber(&sp1E);
-    func_00559520(sp1E, D_0062CAE0 + ((sp1E - 1) * 0x15C) + 2);
+    func_005599A0(sp1E, D_0062CAE0 + ((sp1E - 1) * 0x15C) + 2);
 }
 
 void func_0054CD60(void) {
     u16 sp1E;
 
     cnetGet_Room_LastRecvNumber(&sp1E);
-    func_00559D00(sp1E, D_0062B670 + ((sp1E - 1) * 0x15C) + 2);
+    func_0055A090(sp1E, D_0062B670 + ((sp1E - 1) * 0x15C) + 2);
 }
 
 void func_0054CDA0(void) {
@@ -445,7 +445,7 @@ void func_005587F0(void *arg0, s8 arg1) {
 
 void func_00559300(void) {
     if (D_0064C69C[0] == 0) {
-        func_0055E300(D_0063C54C);
+        __cnet_Recv_NumOfPiece(D_0063C54C);
     }
     _cnet_Return_CallBack(0);
 }
@@ -461,7 +461,7 @@ s32 func_00559810(s32 arg0, s32 arg1) {
 }
 
 s32 func_00559AC0(u16 *arg0) {
-    *arg0 = D_0063C54E[0];
+    *arg0 = D_0064FF3E[0];
     return 0;
 }
 
@@ -471,7 +471,7 @@ s32 func_00559B90(s32 arg0, s32 arg1) {
 }
 
 s32 func_00559E60(s32 arg0, u8 *arg1) {
-    *arg1 = *(D_0063D200 + ((arg0 & 0xFFFF) * 0x164));
+    *arg1 = *(D_006500CE + ((arg0 & 0xFFFF) * 0x164));
     return 0;
 }
 
@@ -482,7 +482,7 @@ s32 func_00559FA0(s32 arg0, s32 arg1) {
 
 void func_0055A2E0(void) {
     if (D_0064C69C[0] == 0) {
-        func_0055E300(D_0064FF40);
+        __cnet_Recv_NumOfPiece(D_0064FF40);
     }
     _cnet_Return_CallBack(0);
 }
@@ -507,7 +507,7 @@ void func_0055B3E0(void) {
     _cnet_Return_CallBack(0);
 }
 
-s32 func_0055DF70(s32 arg0, s32 arg1) {
+s32 func_0055E2C0(s32 arg0, s32 arg1) {
     s32 temp_s0;
 
     temp_s0 = SetSendCommand(send_work, 0x5E) & 0xFFFF;
@@ -518,7 +518,7 @@ s32 func_0055DF70(s32 arg0, s32 arg1) {
     return temp_s0;
 }
 
-s32 func_0055E000(s32 arg0, s32 arg1) {
+s32 func_0055E350(s32 arg0, s32 arg1) {
     s32 temp_s0;
 
     temp_s0 = SetSendCommand(send_work, 0x64) & 0xFFFF;
@@ -529,7 +529,7 @@ s32 func_0055E000(s32 arg0, s32 arg1) {
     return temp_s0;
 }
 
-s32 func_0055E090(s32 arg0, s32 arg1) {
+s32 func_0055E3E0(s32 arg0, s32 arg1) {
     s32 temp_s0;
 
     temp_s0 = SetSendCommand(send_work, 0x62) & 0xFFFF;
@@ -540,7 +540,7 @@ s32 func_0055E090(s32 arg0, s32 arg1) {
     return temp_s0;
 }
 
-s32 func_0055E120(s32 arg0, s32 arg1) {
+s32 LobbyPkt_Level1SetGroupInfo(s32 arg0, s32 arg1) {
     s32 temp_s0;
 
     temp_s0 = SetSendCommand(send_work, 0x60) & 0xFFFF;
@@ -551,7 +551,7 @@ s32 func_0055E120(s32 arg0, s32 arg1) {
     return temp_s0;
 }
 
-s32 func_0055E1B0(s32 arg0, s32 arg1, s32 arg2) {
+s32 LobbyPkt_TownMsgTo(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_s0;
 
     temp_s0 = SetSendCommand(send_work, 0x66) & 0xFFFF;
@@ -563,7 +563,7 @@ s32 func_0055E1B0(s32 arg0, s32 arg1, s32 arg2) {
     return temp_s0;
 }
 
-void func_0055EC60(void) {
+void func_0055EF70(void) {
     memset(D_0063B77C, 0, 0x440);
     func_0055EFB0(D_0066A7E3, D_0063B77C);
 }
@@ -597,12 +597,12 @@ void func_005609A0(void) {
 }
 
 void func_00560B80(void) {
-    GetRecvDataOption3(D_0066BE14, 0x300, GetRecvDataOption3(D_0066BE0C, 8, recv_work));
+    GetRecvDataOption3(D_0066BE14, 0x300, GetRecvDataOption3(D_006850D0, 8, recv_work));
     _cnetEvent_JumpCallBack(0xC, 0);
 }
 
 void func_00560DE0(void) {
-    GetRecvDataOption3(D_0066BE14, 0x300, GetRecvDataOption3(D_0066BE0C, 8, recv_work));
+    GetRecvDataOption3(D_0066BE14, 0x300, GetRecvDataOption3(D_006850D0, 8, recv_work));
     _cnetEvent_JumpCallBack(0xC, 0);
 }
 
@@ -673,7 +673,7 @@ void func_005BC6E0(void) {
     Img_InitHeap();
 }
 
-void func_005C43F0(s32 arg0, s32 arg1, s32 arg2) {
+void Yn_Print(s32 arg0, s32 arg1, s32 arg2) {
     func_001B5F60((s16) (arg0), (s16) (arg1));
     func_001B6180(arg2);
 }
@@ -683,7 +683,7 @@ void func_005C6300(void) {
     sce_call_rpc(D_006B9780, buf, 0x64);
 }
 
-s32 func_005C8B50(s32 arg0, s32 arg1, s32 arg2) {
+s32 LobbyPkt_DlData(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_s0;
 
     temp_s0 = SetSendCommand(send_work, 0xD0) & 0xFFFF;
@@ -797,7 +797,7 @@ void menu_state4_enter(void) {
     func_001AE5C0();
     func_00548020();
     clr_eft_work();
-    func_005B4010();
+    func_005BBB80();
     D_0062E64B[0] = 0;
     D_0062E64A[0] = 5;
     *(s32 *)0x86BD9C = 0;
