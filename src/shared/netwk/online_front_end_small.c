@@ -3,6 +3,9 @@
 #include "mh1/types.h"
 #include "object.h"
 #include "mh1/sk_g.h"
+#include "netwk_front.h"
+#include "model.h"
+#include "options.h"
 #define NULL 0
 extern s32 D_003065F4[];
 
@@ -92,7 +95,7 @@ void func_001B7640(s32, u8 *);
 u8 *func_00548050(void);
 void func_00546A60(void);
 
-typedef struct MenuTask { s8 active; u8 pad1[0xB]; void (*fn)(struct MenuTask *); u8 pad10[0x3C]; } MenuTask;
+typedef struct MenuTask { s8 active; u8 pad1[0xB]; void (*fn)(struct MenuTask *); u8 pad10[0x1C]; s32 unk2C; u8 pad30[4]; s32 unk34; u8 pad38[0x14]; } MenuTask;
 extern MenuTask D_00639AF0[];
 extern char D_005ED800[];
 extern u8 D_0063ADF0[][0x1F44];
@@ -135,7 +138,7 @@ s32 func_00544E40(u8 *, s32);
 s32 func_00544EA0(u8 *);
 void func_00545040(u8 *);
 f32 func_00544FF0(f32 *, f32 *);
-void func_00550EC0(void);
+void func_00550EC0();
 void func_00551020(s32, s32, s32);
 void func_00552660(u8 *);
 typedef struct { s16 kind; u8 pad2[3]; s8 chan; u8 pad6[2]; void *fn; } WidgetDef;
@@ -276,6 +279,24 @@ s32 func_00541130(u8 *w) {
     return 0;
 }
 
+s32 func_005615F0(void);
+void func_00561350(void);
+void func_001B4350(s32);
+
+s32 func_00541180(NetFrontWork *w) {
+    switch (func_005615F0()) {
+    case 0:
+        break;
+    case 1:
+    case -1:
+        func_00561350();
+        func_001B4350(1);
+        w->unk963++;
+        break;
+    }
+    return 0;
+}
+
 s32 func_005411F0(u8 *w) {
     ((s8 *)w)[0x963]++;
     return 0;
@@ -354,6 +375,26 @@ s32 func_00541D60(u8 *w) {
     return func_00541D90(w, w + 0x8D0);
 }
 
+extern WidgetDef D_005D60F0[];
+u8 *alloc_menu_widget_obj(WidgetDef *);
+void spawn_menu_widgets_from_table(s32, s32, void *, s32);
+void func_00552740(void);
+
+void func_005421F0(u8 *w) {
+    WidgetDef *d;
+
+    for (d = D_005D60F0; d->kind >= 0; d++) {
+        u8 *obj = alloc_menu_widget_obj(d);
+
+        if (obj == 0) {
+            return;
+        }
+        *(u8 **)(obj + 0x10) = w + 0x8D0;
+    }
+    spawn_menu_widgets_from_table(0x21, 1, w + 0x8D7, *(s8 *)(w + 0x51E));
+    func_00552740();
+}
+
 void func_00542800(u8 *w) {
     w[0xB57C] = 0;
     w[0xB88E] = 0;
@@ -369,6 +410,27 @@ void func_00542840(u8 *w) {
     w[0x42B] = 0;
     cnLBS_Init_LobbyBgProcess();
     cnLBS_Init_LobbyBgBurstProcess();
+}
+
+typedef struct { u8 unk0[0x94F]; u8 unk94F; s32 unk950; s32 unk954; s32 unk958; } NetFrontTimer;
+
+void func_00542B70(NetFrontTimer *w) {
+    w->unk954--;
+    if (w->unk954 < 0) {
+        w->unk954 = 0x1E;
+        if (w->unk950 != 0) {
+            w->unk950--;
+            if (w->unk950 <= 0) {
+                w->unk950 = 0;
+                w->unk958 = 4;
+            }
+        }
+        w->unk958--;
+        if (w->unk958 < 0) {
+            w->unk958 = 0x14;
+            w->unk94F = 1;
+        }
+    }
 }
 
 void ui_draw_set_color(s16 i) {
@@ -593,6 +655,27 @@ s32 func_00544F20(u8 *o) {
 }
 
 /* the distance between a and b in the horizontal plane (y ignored) */
+typedef struct { s16 unk0; u8 unk2[2]; f32 unk4[3]; f32 unk10; } NetArea;
+typedef struct { u8 unk0[0xC]; NetArea *unkC; } NetAreaList;
+extern NetAreaList *D_0062EAF8[];
+
+s32 func_00544F70(u8 *w) {
+    NetArea *a;
+
+    a = D_0062EAF8[0]->unkC;
+    while (1) {
+        if (a->unk0 < 0) {
+            break;
+        }
+        if (func_00544FF0((f32 *)(w + 0x38), a->unk4) < a->unk10) {
+            *(s16 *)(w + 0xBB4) = a->unk0;
+            return 1;
+        }
+        a++;
+    }
+    return 0;
+}
+
 #ifdef NON_MATCHING /* keeps &v.y in a register for its two stores; the original addresses sp+0x14 twice */
 /* the distance between a and b in the horizontal plane (y ignored) */
 f32 func_00544FF0(f32 *a, f32 *b) {
@@ -653,6 +736,31 @@ typedef struct {
     AnimRoot *root;
 } ObjAnim;
 
+void flmatInit(f32 *m);
+void func_00340310(s16 x, s16 y, s16 z, Mat44 *m);
+
+/* The same code as GAME.BIN's func_0062CA30: moves the lobby character by its root travel turned into the world. */
+void func_00545600(DrawObjFull *o) {
+    f32 v[4];
+    f32 m[16];
+    f32 s[16];
+
+    flmatInit(m);
+    func_00340310(o->unk90, o->unk92, o->unk94, (Mat44 *)m);
+    if (!(o->unk54A & 8)) {
+        flmatMakeScale(s, o->unkB4[0], 1.0f, o->unkB4[2]);
+        flmatMul2(m, s);
+    }
+    o->unk54A &= ~8;
+    flvecApplyMat33(v, (f32 *)o->unk4E4, m);
+    v[0] *= o->unkF0;
+    v[1] *= o->unkF0;
+    v[2] *= o->unkF0;
+    o->unk38[0] += v[0];
+    o->unk38[1] += v[1];
+    o->unk38[2] += v[2];
+}
+
 /* The same code as func_0055C3D0, other symbols. */
 void func_00545A50(DrawObjFull *o, ObjAnim *a) {
     R(o)[0] = a->root->delta.x - R(o)[9];
@@ -676,6 +784,34 @@ typedef struct {
     u16 blendFrames;
     u8 unk1A[6];
 } ObjLayer;
+
+void flmatCopy(f32 *dst, const f32 *src);
+
+/* The same code as GAME.BIN's func_005A3A70 (charmot.c, built -O4,p). */
+#pragma push
+#pragma optimization_level 4
+void func_00545AD0(DrawObjFull *o, u16 layer) {
+    u8 i;
+    Slot1468 *m;
+    FlBone **src;
+    FlBone **dst;
+
+    m = (Slot1468 *)o->model;
+    dst = (FlBone **)m->unk4;
+    src = (FlBone **)m->unk0;
+    if (*dst == NULL) {
+        return;
+    }
+    for (i = 0; i < m->nblocks; i++) {
+        if (layer == src[i]->layer) {
+            flmatCopy(dst[i]->local[0], src[i]->local[0]);
+            dst[i]->cur[0][0] = src[i]->cur[0][0];
+            dst[i]->cur[0][1] = src[i]->cur[0][1];
+            dst[i]->cur[0][2] = src[i]->cur[0][2];
+        }
+    }
+}
+#pragma pop
 
 /* The same code as func_0055BC80, other symbols. */
 s8 func_00546060(ObjLayer *l, f32 speed) {
@@ -739,6 +875,57 @@ s8 func_00546060(ObjLayer *l, f32 speed) {
     return 0;
 }
 
+void func_00192BD0(void *anim, u16 layer, f32 frame);
+void flCalcTransVelocity(f32 from, f32 to, f32 *out, AnimRoot *root);
+u8 func_00545810(DrawObjFull *o, u16 layer);
+
+static inline f32 Value(f32 x) {
+    return x;
+}
+
+/* The same code as GAME.BIN's func_0055BE60: steps layer's motion by speed and, on layer 0, adds the root's travel. */
+s32 func_00546240(DrawObjFull *o, u16 layer, f32 speed) {
+    ObjAnim **m;
+    ObjLayer *l;
+    f32 prev;
+    Vec3f tmp;
+    s32 r;
+
+    l = &((struct { u8 pad[0x1E4]; ObjLayer l[4]; } *)o)->l[layer];
+    m = (ObjAnim **)o->model;
+
+    if (D_00306590.unkC) {
+        speed *= 2.0f;
+    }
+    prev = l->start;
+    r = func_00546060(l, speed);
+    if (r >= 2 && layer == 0) {
+        if (l->start != 0.0f) {
+            func_00192BD0((*m)->anim, layer, l->start);
+            flCalcTransVelocity(prev, l->unk4, &tmp.x, (*m)->root);
+            flCalcTransVelocity(l->unk8, l->start, R(o), (*m)->root);
+            R(o)[0] += tmp.x;
+            R(o)[1] += Value(tmp.y);
+            R(o)[2] += Value(tmp.z);
+            *(Vec3f *)&R(o)[9] = (*m)->root->delta;
+            (*m)->root->delta.x = 0.0f;
+            (*m)->root->delta.y = 0.0f;
+            (*m)->root->delta.z = 0.0f;
+            func_00545810(o, layer);
+            return r;
+        }
+        R(o)[9] = 0.0f;
+        R(o)[10] = 0.0f;
+        R(o)[11] = 0.0f;
+    }
+    func_00192BD0((*m)->anim, layer, l->start);
+    if (layer == 0) {
+        func_00545A50(o, *m);
+    }
+    func_00545810(o, layer);
+    return r;
+}
+
 void func_00546640(u8 *o) {
     u32 i;
 
@@ -746,6 +933,42 @@ void func_00546640(u8 *o) {
         F(u8, o + i * 32, 0x1F0) = 1;
         F(u8, o + i * 32, 0x370) = 1;
     }
+}
+
+typedef struct {
+    f32 frame;
+    f32 end;
+    f32 loopStart;
+    s8 loop;
+    s8 flags;
+    u8 unkE[0x20 - 0xE];
+} NetMotLayer;
+
+/* The same code as GAME.BIN's func_00543460: whether layer's motion passes frame in this step. */
+s32 func_00546680(u8 *o, s32 layer, f32 frame, f32 speed) {
+    NetMotLayer *l = (NetMotLayer *)(o + (u8)layer * 0x20 + 0x1E4);
+
+    if (l->flags & 0x10) {
+        return 0;
+    }
+    if (D_00306590.unkC == 1) {
+        speed *= 2.0f;
+    }
+    if (l->loop != 0) {
+        if (l->end < l->frame + speed) {
+            if (!(frame < l->frame) && frame <= l->end) {
+                return 1;
+            }
+            if (!(frame < l->loopStart) && frame < l->loopStart + (l->frame + speed - l->end)) {
+                return 1;
+            }
+        } else if (!(frame < l->frame) && frame < l->frame + speed) {
+            return 1;
+        }
+    } else if (!(frame < l->frame) && frame < l->frame + speed) {
+        return 1;
+    }
+    return 0;
 }
 
 void func_00546910(s32 n, u8 *o) {
@@ -828,6 +1051,20 @@ void func_00548020(void) {
     memset(D_00639AF0, 0, 0x1300);
 }
 
+u8 *func_00548050(void) {
+    s32 i;
+
+    for (i = 0; i < 0x40; i++) {
+        if (D_00639AF0[i].active == 0) {
+            D_00639AF0[i].active = 1;
+            D_00639AF0[i].unk34 = -0x3A;
+            D_00639AF0[i].unk2C = -1;
+            return (u8 *)&D_00639AF0[i];
+        }
+    }
+    return 0;
+}
+
 void func_005480D0(void *p) {
     memset(p, 0, 0x4C);
 }
@@ -897,6 +1134,41 @@ void func_00549870(void) {
 f32 flvecCalcDistance(const f32 *a, const f32 *b);
 f32 func_00191B70(f32 x);
 extern f32 D_00239CDC;
+
+typedef struct { u8 used; u8 unk1[0x37]; } ObNode38;
+extern s8 D_0023C044;
+
+ObNode38 *func_00549B30(ObNode38 *pool) {
+    ObNode38 *n = NULL;
+    s32 i;
+
+    if (D_0023C044 >= 8) {
+        return n;
+    }
+    for (i = 0; i < 8; i++) {
+        if (pool[i].used == 0) {
+            n = &pool[i];
+            pool[i].used = 1;
+            D_0023C044++;
+            break;
+        }
+    }
+    return n;
+}
+
+ObNode38 *func_00549B30(ObNode38 *);
+void *memcpy(void *, const void *, unsigned int);
+
+ObNode38 *func_00549BA0(void *src, u8 a, u8 b, ObNode38 *pool) {
+    ObNode38 *n;
+
+    if ((n = func_00549B30(pool)) != 0) {
+        memcpy((u8 *)n + 4, src, 0x34);
+        ((u8 *)n)[1] = a;
+        ((u8 *)n)[2] = b;
+    }
+    return n;
+}
 
 /* The same code as func_00680E20, other symbols. */
 f32 func_00549C10(f32 *l, f32 *p) {
@@ -968,6 +1240,21 @@ void lobby_menu_state_dispatch(u8 *o) {
     case 8:
         func_0054B250(o);
         break;
+    }
+}
+
+extern s8 D_0062E230[];
+extern u8 D_0062E65B[];
+extern s8 D_0062E240[];
+extern s8 D_0062E23F[];
+
+void func_0054D8D0(NetResult res) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0xC) {
+        if (res.val == 0 || res.val == -1) {
+            D_0062E65B[0] = 0;
+            D_0062E240[0] = 0;
+            D_0062E23F[0]++;
+        }
     }
 }
 
@@ -1163,6 +1450,29 @@ u8 *alloc_menu_widget_obj(WidgetDef *d) {
     return t;
 }
 
+extern s8 D_0062E66D[], D_0062E66E[];
+extern u8 D_0062E66F[];
+void func_005511B0(void);
+
+void func_00550EC0(kind)
+    u8 kind;
+{
+    u8 *t;
+
+    D_0062E66F[0] = 0;
+    D_0062E66D[0] = -1;
+    D_0062E66E[0] = 1;
+    t = func_00548050();
+    if (t != 0) {
+        t[0] = 1;
+        *(s32 *)(t + 0x30) = 0;
+        *(s32 *)(t + 0x34) = -0x1A;
+        t[2] = kind;
+        *(void (**)(void))(t + 0xC) = func_005511B0;
+        *(s16 *)(t + 0x22) = 0x84;
+    }
+}
+
 void func_00550F40(s32 a, s32 b) {
     func_00550EC0();
     func_00551020(0, a, b);
@@ -1214,6 +1524,26 @@ void progress_gauge_dismiss(void) {
 
 s32 func_00552A60(void) {
     return D_003065F4[0] + 0x15540;
+}
+
+typedef struct { u8 unk0[3]; char unk3[0x41]; s32 unk44; } ObRec48;
+
+char *func_00552A80(s8 i) {
+    ObRec48 *r = (ObRec48 *)func_00552A60();
+
+    if (r[i].unk44 >= 0) {
+        return r[i].unk3;
+    }
+    return 0;
+}
+
+typedef struct { u8 unk0[0x44]; s32 unk44; } ObRec48b;
+
+char *func_00552AE0(s8 i) {
+    ObRec48b *t = (ObRec48b *)func_00552A60();
+    char *text = (char *)t + 0xE08;
+
+    return t[i].unk44 >= 0 ? text + t[i].unk44 : 0;
 }
 
 s8 func_00552B40(s8 i) {

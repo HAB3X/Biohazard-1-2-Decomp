@@ -2,6 +2,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "mh1/sk_g.h"
+#include "netwk_front.h"
 
 extern s8 D_0062F1D7[];
 extern s32 D_0023C1D0;
@@ -301,6 +302,24 @@ void func_005B2B70();
 void func_005B2C10();
 void func_005B31B0();
 void func_005B3B30();
+void timeout_counter_tick(NetFrontWork *);
+
+void func_005B1FD0(NetFrontWork *w) {
+    switch (w->unk10) {
+    case 0:
+        timeout_counter_tick(w);
+        break;
+    case 1:
+        w->unkF++;
+        w->unk10 = 0;
+        w->unk97E = 0;
+        w->unk97D = 0;
+        w->unk97B = 0;
+        w->unk97A = 0;
+        break;
+    }
+}
+
 /* Runs the step byte 0xe of o selects. */
 void func_005B2A30(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
@@ -376,6 +395,21 @@ s8 func_005B68A0(void) {
     return D_0062F1D7[0];
 }
 
+void func_005B7530(void);
+void func_005B7590(void);
+
+s32 func_005B74E0(void *w, s8 *p) {
+    switch (p[1]) {
+    case 0:
+        func_005B7530();
+        break;
+    case 1:
+        func_005B7590();
+        break;
+    }
+    return -1;
+}
+
 void func_005B7720(s32 a0, u8 *o) {
     ((s8 *)o)[1]++;
     o[2] = 0;
@@ -388,6 +422,36 @@ void func_005B7F60(s32 a0, u8 *o) {
     o[1] = 0;
     o[2] = 0;
     D_0062E673[0] = 1;
+}
+
+typedef struct { u8 unk0; s8 unk1; u8 unk2; u8 pad3[0x15]; s32 unk18; } ObStepTimer;
+void func_00550EC0(s32);
+
+extern u8 ClassInfo_by39[];
+extern u8 D_0062DCBC[], D_0062DCC0[];
+
+s32 func_005B80E0(NetFrontWork *w) {
+    s32 r = 0;
+    u16 level = w->unkFA8;
+    s32 sub;
+
+    if (ClassInfo_by39[0] == level && level == 2 && w->unkFAF == 3) {
+        sub = w->unkFAA;
+        if (sub != 0 && ((u16)sub != D_0062DCBC[0] || w->unkFAC != D_0062DCC0[0])) {
+            r = 1;
+        }
+    }
+    return r;
+}
+
+void func_005B82F0(void *w, ObStepTimer *p) {
+    p->unk18--;
+    if (p->unk18 <= 0) {
+        p->unk1++;
+        p->unk2 = 0;
+        p->unk18 = 0x2E;
+        func_00550EC0(0x34);
+    }
 }
 
 void func_005B8340(s32 a0, u8 *o) {
@@ -404,6 +468,59 @@ s32 func_005B8930(u8 *o) {
         return 1;
     }
     return 0;
+}
+
+void func_005B8BC0(void);
+void LobbyReq_EnterLevels(u16, u16, u16, void (*)(void));
+
+void func_005B89C0(void);
+void func_0055F540(char *, char *, void (*)(void));
+
+void func_005B8970(NetFrontWork *w) {
+    w->unkE = 2;
+    w->unkF = 0;
+    w->unkFA7 = 0;
+    timeout_counter_reset();
+    w->unk42B = 0x1C;
+    func_0055F540(w->unkF0A, w->unkF26, func_005B89C0);
+}
+
+void func_005B8AA0(void);
+void LobbyReq_DlFileInfo(char *, void (*)(void));
+
+void func_005B8A50(NetFrontWork *w) {
+    w->unkE = 2;
+    w->unkF = 0;
+    w->unkFA7 = 0;
+    timeout_counter_reset();
+    w->unk42B = 0x1D;
+    LobbyReq_DlFileInfo(w->unkF0A, func_005B8AA0);
+}
+
+void func_005B8B60(s32 obj, u8 *o) {
+    NetFrontWork *w = (NetFrontWork *)obj;
+
+    w->unkE = 2;
+    w->unkF = 0;
+    w->unkFA7 = 0;
+    w->unk979 = -1;
+    timeout_counter_reset();
+    w->unk42B = 0x1E;
+    LobbyReq_EnterLevels(w->unkFA8, w->unkFAA, w->unkFAC, func_005B8BC0);
+}
+
+void func_005AC0C0(void);
+void func_005B2890(void);
+
+void func_005B8C80(NetFrontWork *w) {
+    ClassInfo_by39[0] = w->unkFA8;
+    D_0062DCBC[0] = w->unkFAA;
+    D_0062DCC0[0] = w->unkFAC;
+    if (w->unkFAC == 0) {
+        func_005AC0C0();
+    } else {
+        func_005B2890();
+    }
 }
 
 void func_005B9490(void) {
@@ -435,6 +552,50 @@ void txn_set_action_6(u8 *o) {
     o[0x11] = 0;
 }
 
+typedef struct { s8 used; u8 pad1[0x2F]; } ObSlot30;
+
+s32 func_005BA1F0(ObSlot30 *p, u8 n) {
+    s32 count = 0;
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        if (p[i].used == 0) {
+            break;
+        }
+        count++;
+    }
+    return count;
+}
+
+typedef struct { u8 unk0[0x18]; s32 unk18; u8 unk1C[0x14]; } ObUser30b;
+extern ObUser30b D_006A7330[];
+
+s32 func_005BA2D0(ObSlot30 *p, u8 n) {
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        if (p[i].used == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+s32 func_005BA320(void) {
+    s32 i;
+    s32 found;
+
+    for (found = 0, i = 0; i < 0x32; i++) {
+        if (D_006A7330[i].unk18 == 1) {
+            return 1;
+        }
+        if (D_006A7330[i].unk18 == 3) {
+            found = 1;
+        }
+    }
+    return found ? 2 : 0;
+}
+
 void func_005BA920(u8 *o) {
     s8 k = o[4];
 
@@ -449,8 +610,37 @@ void func_005BA920(u8 *o) {
     }
 }
 
+u8 *alloc_draw_node(s32 id) {
+    u8 *n = func_00548050();
+
+    if (n == NULL) {
+        return NULL;
+    }
+    n[0] = 1;
+    n[1] = 1;
+    *(s16 *)(n + 0x22) = id;
+    *(s32 *)(n + 0x30) = 1;
+    n[2] = 0;
+    return n;
+}
+
 void func_005BB800(void) {
     memset(D_0023C200, 0, 8);
+}
+
+s32 func_005BB870(s32);
+
+s32 lobby_resolve_step_wrapper(void) {
+    switch (func_005BB870(1)) {
+    case -1:
+        return -1;
+    case -2:
+        return 0;
+    case 0:
+        return 1;
+    default:
+        return -1;
+    }
 }
 
 void func_005BBB80(void) {
@@ -471,6 +661,29 @@ void func_005BC0B0(void) {
 
 void func_005BC0C0(void) {
     func_00599AE0();
+}
+
+extern s32 D_008B910C[];
+extern u8 D_0023C290;
+void func_001AE5C0(void);
+void func_00548AE0(void);
+void func_00548020(void);
+void func_001AEC40(void (*)(void));
+void func_00548140(void);
+void func_00553450(void);
+void func_00540240(void);
+void func_005BC9E0(void);
+
+void func_005BC0D0(void) {
+    D_008B910C[0] = 3;
+    D_0023C290 = 1;
+    func_001AE5C0();
+    func_00548AE0();
+    func_00548020();
+    func_001AEC40(func_00548140);
+    func_00553450();
+    func_00540240();
+    func_005BC9E0();
 }
 
 s32 internet_connect_minimum_cleanup(void) {
@@ -534,6 +747,28 @@ void func_005BCE10(s8 *arg0) {
     D_0023C1E4 = 0x4650;
 }
 
+typedef struct { u8 unk0; u8 unk1; u8 unk2[2]; s8 unk4; u8 unk5[0x1D]; s16 unk22; } ObMark;
+typedef struct { u8 unk0[6]; s8 unk6; } ObSel;
+extern ObSel D_0062EB00[];
+extern s8 D_006A7CD0[][2];
+
+void func_005BDA10(ObMark *m) {
+    ObSel *sel = D_0062EB00;
+
+    switch (m->unk4) {
+    case 0:
+        m->unk4++;
+        m->unk1 = 1;
+    case 1:
+        if (D_006A7CD0[sel->unk6][0] == 0) {
+            m->unk22 = 0x1F;
+        } else {
+            m->unk22 = 0x1E;
+        }
+        break;
+    }
+}
+
 void register_render_callback(void) {
     u8 *t = func_00548050();
 
@@ -575,6 +810,17 @@ void func_005BE190(void);
 extern u8 D_005E9CB8[];
 extern char D_005FAA90[];
 #define SKS32(o) (*(s32 *)(lpSKey + SKO(o)))
+
+void *memset(void *, int, unsigned int);
+extern u8 *D_0023C050;
+extern u8 kouhogun[];
+void Kbd_OpenConv(void);
+
+void func_005BE140(void) {
+    memset(D_0023C050 + 0x148, 0, 0x514);
+    memset(kouhogun, 0, 0x300);
+    Kbd_OpenConv();
+}
 
 // src: MH1 0x0020C840 (the code of cmd_henkan; calls func_005BE190, func_005BE2A0)
 void func_005BE3D0(void) {
@@ -658,6 +904,36 @@ s32 func_005BF9A0(s32 a0, u8 *o) {
     o[6] = 0;
     func_005BFC60(a0, ((s8 *)o)[4] + 1);
     return 1;
+}
+
+typedef struct { u8 unk0[0x26]; s16 unk26; s16 unk28; } ObWidgetPos;
+void ui_draw_set_color(s16);
+void ui_draw_set_size(s32);
+void func_00542BF0(s16, s16, s8, void *);
+extern u8 D_005FAB20[];
+
+void func_005C0490(void *a, ObWidgetPos *p) {
+    ui_draw_set_color(0);
+    ui_draw_set_size(0x18);
+    func_00542BF0(p->unk26, p->unk28 - 0x18, 0, D_005FAB20);
+}
+
+extern u8 D_005FAB50[], D_005FAB60[];
+
+void func_005C0E70(void *a, ObWidgetPos *p) {
+    ui_draw_set_color(0);
+    ui_draw_set_size(0x18);
+    func_00542BF0(p->unk26, p->unk28 - 0x18, 0, D_005FAB20);
+}
+
+void func_005C1060(u8 *w) {
+    w[1] = 0;
+    ui_draw_set_size(0x18);
+    ui_draw_set_color(0);
+    func_00542BF0(0xFA, 0x54, 0, D_005FAB50);
+    ui_draw_set_size(0x18);
+    ui_draw_set_color(0);
+    func_00542BF0(0x10E, 0xF4, 0, D_005FAB60);
 }
 
 void func_005C10D0(u8 *o) {

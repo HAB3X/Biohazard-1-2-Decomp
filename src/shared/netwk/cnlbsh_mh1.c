@@ -82,3 +82,24 @@ void func_005BF710(u8 *o) {
         break;
     }
 }
+
+void func_00548020(void);
+void func_005BF800(void *);
+
+void func_005BF760(u8 *w) {
+    (*(s8 *)(w + 0xE))++;
+    func_00548020();
+    memset(w + 0x8D0, 0, 0x20);
+    func_005BF800(w);
+}
+
+void func_005BFC60(void *, s32);
+void spawn_menu_widgets_from_table(s32, s32, void *, s32);
+
+s32 func_005BF880(void *a, s8 *p) {
+    p[0]++;
+    p[6] = p[4];
+    func_005BFC60(a, 0);
+    spawn_menu_widgets_from_table(0x1F, 1, p + 6, 4);
+    return 1;
+}

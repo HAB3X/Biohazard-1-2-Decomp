@@ -34,7 +34,6 @@ s32 strlen(const char *s);
 void vsnprintf(char *buf, s32 size, const char *fmt, va_list ap);
 void Font_Printf(const char *fmt, ...);
 
-
 /*
  * Draws a filled rectangle in color from its top left to its bottom right
  * corner, each corner first clamped to the 640 x 448 screen (the top edge
@@ -81,7 +80,6 @@ void Draw_RectClipped(s32 color, f32 left, f32 top, f32 right, f32 bottom) {
     Prim_DrawRect(color, x1, y1, x2, y2);
 }
 
-
 /*
  * Draws a filled triangle in color through the three points, unless it is
  * off the screen: nothing is drawn when the third point is left of or
@@ -105,7 +103,6 @@ void Draw_TriClipped(s32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2) 
     }
     Prim_DrawTri(color, x0, y0, x1, y1, x2, y2);
 }
-
 
 /*
  * Draws one small mark from the browser's first texture at (x, y): the
@@ -150,15 +147,20 @@ void ListPanel_DrawAlpha(struct ListWin *w, s8 *title, s32 sel, u8 alpha);
 
 void BrowserDlg_DrawWindow(f32 x0, f32 y0, f32 x1, f32 y1);
 
-void Draw_VLineClipped(s32 color, f32 x0, f32 y0, f32 x1, f32 y1);
-
-
 /*
  * Clips the rectangle from (x0, y0) to (x1, y1) to the screen
  * (Rect_ClipToScreen) and, unless it is off the screen, draws it in color
  * one pixel taller. Every caller passes the same y twice, so it draws a
  * horizontal line one pixel high.
  */
+s32 chopLine(f32 *, f32 *, f32 *, f32 *);
+
+void Draw_VLineClipped(u32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
+    if (chopLine(&x0, &y0, &x1, &y1) != 0) {
+        Prim_DrawRect(color, x0, y0, 1.0f + x1, 1.0f + y1);
+    }
+}
+
 // src: MH2 0x00726550
 // src: MH1 0x005DCEF0
 void Draw_HLineClipped(s32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
@@ -211,7 +213,6 @@ void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj);
 void Page_TileImage(BrowserObj *pageObj, u8 texSlot);
 #pragma optimization_level reset
 
-
 /*
  * Darkens the whole screen with a half-transparent black rectangle.
  * Browser_DrawOverlay calls it to dim the page behind a dialog.
@@ -223,7 +224,6 @@ void Draw_DimScreen(void) {
 }
 
 void Browser_DrawOverlay(void);
-
 
 /*
  * Clips the rectangle with corners (*x0, *y0) and (*x1, *y1) to the 640 x 448

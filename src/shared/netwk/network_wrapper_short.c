@@ -43,6 +43,10 @@ s32 func_005898A0(void) {
     return 1;
 }
 
+s32 net_ready_flag_get(void) {
+    return (D_0068C601[0] & 1) == 0 ? 2 : 1;
+}
+
 void ui_gfx_page_setup(void) {
     func_001AE560();
     func_001B39B0(6);

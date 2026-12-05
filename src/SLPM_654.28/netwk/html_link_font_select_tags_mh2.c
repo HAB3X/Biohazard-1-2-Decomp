@@ -22,7 +22,6 @@ s32 Html_TagOptionAttrs(u8 **cur, u8 *text);
 
 s32 Html_AttrOptionValue(u8 **cur, u8 *text);
 
-
 /* <OPTION SELECTED> */
 // src: MH2 0x007464E0
 s32 Html_AttrOptionSelected(u8 **cur, u8 *text) {
@@ -37,7 +36,6 @@ s32 Html_TagA(u8 **cur, u8 *text);
 s32 Html_AttrAHref(u8 **cur, u8 *text);
 
 s32 Html_AttrAName(u8 **cur, u8 *text);
-
 
 /* <A ...>'s ">" */
 // src: MH2 0x00746630
@@ -79,3 +77,20 @@ s32 Html_TagSelectEnd(u8 **cur, u8 *text);
 
 s32 Html_TagEndSelect(u8 **cur, u8 *text);
 
+void tagoutprintf3(char *);
+
+s32 func_0057FDF0(void *a, u8 *s) {
+    s32 n = strlen(s);
+
+    if (n != 0) {
+        while (s[n - 1] == ' ') {
+            s[n - 1] = 0;
+            if (--n == 0) {
+                break;
+            }
+        }
+    }
+    tagoutprintf3((char *)s);
+    ((u8 *)D_0023C0A8)[0x17F] = 0;
+    return 0;
+}

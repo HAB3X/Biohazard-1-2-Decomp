@@ -37,7 +37,6 @@ void ncm_get_char_size_num(u8 *s, int *wide, int *narrow);
 s16 ncm_center_x(char *s, int size);
 void ncm_str_disp_sub(char *s, int x, int y, int col, int col2, int size);
 
-
 // src: MH1 0x002702D0
 u8 ncm_char_length(u8 *s) {
     u8 c = *s;
@@ -53,6 +52,29 @@ u8 ncm_char_length(u8 *s) {
     return r;
 }
 
-void ncm_get_char_size_num(u8 *s, int *wide, int *narrow);
+void func_00596240(u8 *s, s32 *wide, s32 *single) {
+    s32 i;
 
-s16 ncm_center_x(char *s, int size);
+    *single = 0;
+    *wide = 0;
+    for (i = 0; i < 0x80; i++) {
+        if (*s == 0) {
+            break;
+        }
+        if (*s >= 0x80) {
+            s++;
+            (*wide)++;
+        } else {
+            (*single)++;
+        }
+        s++;
+    }
+}
+
+extern u8 D_0068C704[], D_0068C740[];
+void func_00599930(void *, void *);
+
+void func_00596CA0(void) {
+    memset(net_common_w, 0, 0x15C);
+    func_00599930(D_0068C704, D_0068C740);
+}

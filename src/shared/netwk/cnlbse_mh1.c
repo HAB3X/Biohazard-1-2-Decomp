@@ -156,6 +156,23 @@ u16 *b; {
     return 0;
 }
 
+s32 __cnetSub_Set_BgProcess(s32, s32, s32);
+s32 menu_build_entry_0xda_ret(void);
+extern u8 D_0064F9EC[];
+typedef struct { s16 unk0; u8 unk2[0x1A]; } NetBg1C;
+extern NetBg1C D_0064B6DE[];
+
+s32 func_0055ED40(s32 arg) {
+    s32 slot = __cnetSub_Set_BgProcess(1, 0, arg);
+
+    if (slot != -1) {
+        memset(D_0064F9EC, 0, 0x440);
+        D_0064B6DE[slot].unk0 = menu_build_entry_0xda_ret();
+        return slot;
+    }
+    return -1;
+}
+
 // src: MH1 0x005A9940
 void _cnet_RecvFromLbs_AnswerMatchEntryUser(void) {
     u16 id;

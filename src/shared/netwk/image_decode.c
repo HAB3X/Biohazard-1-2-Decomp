@@ -48,6 +48,47 @@ extern u8 gClutOrder[];
 
 void zcfree(void *opaque, void *ptr);
 
+/* A cell of the image heap's list (the same shape as the browser's NetMemCell). */
+typedef struct ObPoolSlot {
+    s32 used;                   /* 0x0 */
+    s32 id;                     /* 0x4 */
+    struct ObPoolSlot *next;    /* 0x8 */
+} ObPoolSlot;
+extern ObPoolSlot D_006B8270[];
+
+ObPoolSlot *pool_find_free_slot(void) {
+    s32 i;
+
+    for (i = 0; i < 0x40; i++) {
+        if (D_006B8270[i].used == 0) {
+            return &D_006B8270[i];
+        }
+    }
+    return NULL;
+}
+
+extern ObPoolSlot D_006B8564[];
+
+/* Unlinks the image heap cell with the given id (the browser's BsMemFree, for this heap). */
+void pool_free(s32 a0, s32 id) {
+    ObPoolSlot *prev = D_006B8270;
+    ObPoolSlot *c = prev;
+
+    while (1) {
+        if (c->next == D_006B8564) {
+            break;
+        }
+        c = prev->next;
+        if (c->id == id) {
+            c->used = 0;
+            c->id = 0;
+            prev->next = c->next;
+            c->next = 0;
+            break;
+        }
+        prev = c;
+    }
+}
 
 /* n bytes from the image heap, cleared. */
 // src: MH2 0x007513D0
@@ -57,7 +98,6 @@ void *Png_Alloc(u32 n) {
 }
 
 void Png_FreeAll(void);
-
 
 /* Reads n bytes of the file (fewer at its end) into dst; err -3 when
  * nothing is left. Returns the bytes read. */
@@ -77,7 +117,6 @@ s32 Png_ReadInto(PngState *s, u8 *dst, s32 n) {
     return n;
 }
 
-
 /* Reads n bytes of the file (fewer at its end): s->ptr points at them;
  * err -3 when nothing is left. Returns the bytes read. */
 // src: MH2 0x00751480
@@ -96,7 +135,6 @@ s32 Png_Read(PngState *s, s32 n) {
     s->left -= n;
     return n;
 }
-
 
 /* Undoes a row's filter (the row's first byte): 1 Sub, 2 Up, 3 Average,
  * 4 Paeth; prev is the row above (zeros for the first row). */
@@ -185,7 +223,6 @@ void Png_FilterRow(PngRowInfo *info, u8 *row, u8 *prev, s32 filter) {
     }
 }
 
-
 /* Sets up the rows: the row buffer (32 bytes of room before it) and the
  * previous row (zeros). */
 // src: MH2 0x00751C60
@@ -208,7 +245,6 @@ void Png_StartRows(void) {
     gPng.started = 1;
 }
 
-
 /* The next row: after the last one, zlib is reset. */
 // src: MH2 0x00751D50
 // src: MH1-SYM lobby 0x005EE2B0
@@ -220,9 +256,6 @@ void Png_FinishRow(void) {
 }
 
 #define PNG_U32(p) (((p)[0] << 24) + ((p)[1] << 16) + ((p)[2] << 8) + (p)[3])
-
-void Png_ReadRow(u8 *dst);
-
 
 /* A texture width for an image w wide (see Img_TexSize); 8-bit images
  * not 32 or 64 high are at least 128 wide. */
@@ -249,9 +282,6 @@ s32 Img_TexWidth(s32 w, s32 h) {
         return w;
     }
 }
-
-s32 plPNGSetContextFromImage(Image *img, u8 *data);
-
 
 /* A texture size for n: n itself for 32 .. 512, else the next of them. */
 // src: MH2 0x00752860
@@ -281,10 +311,6 @@ s32 Img_TexSize(s32 n) {
     }
 }
 
-u32 Png_CreatePalette(s32 mode);
-
-void Png_ReadImage(Image *img, u8 *dst);
-
 s32 Png_CreateTexture(u8 *data, s32 size, s32 mode, u16 *w, u16 *h);
 
 typedef struct BmpHeader {
@@ -297,7 +323,6 @@ typedef struct BmpHeader {
     u8 pad1A[2];
     u16 bitCount;   /* 0x1C: 8 or 24 */
 } BmpHeader;
-
 
 /* plBMPSetContextFromImage: describes a BMP (8-bit palette or 24-bit
  * RGB) in img. */
@@ -350,3 +375,21 @@ u32 Bmp_CreatePalette(s32 mode, u8 *bmp);
 s32 Bmp_CreateTexture(u8 *bmp, s32 mode, u16 *w, u16 *h);
 
 extern u8 gClutOrder[32];
+
+u8 *bmp_pixel_data_offset(u8 *p) {
+    if (*(u16 *)p != 0x4D42) {
+        return NULL;
+    }
+    return p + (*(u16 *)(p + 0xA) | (*(u16 *)(p + 0xC) << 16));
+}
+
+s32 func_005C7050(s8 *p) {
+    s32 i;
+
+    for (i = 0; i < 0x10; i++) {
+        if (p[i + 0xC7D] < 0 || p[i + 0xC7D] > 2) {
+            return -1;
+        }
+    }
+    return 0;
+}

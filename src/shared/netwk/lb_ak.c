@@ -4,6 +4,7 @@
    Everything else of MH1's file is
    a declaration here. */
 #include "mh1/lobby_f.h"
+#include "netwk_browser.h"
 extern BSSYS *bsSys;
 extern s8 BsBgImgReq;
 extern char lit_270_00665FB0[];
@@ -18,7 +19,6 @@ int skipShadowImage();
 void setUpDnLtRtBlank();
 void UpdateEndpoint(int x, int y);
 int AppendWork(int, int, int, int, int, int, int, int, int, int, void *, void *, void *);
-void UpdateEndpoint(int x, int y);
 
 // src: MH1 0x005E2A20
 void stockDrawEndpoint(int x, int y) {
@@ -51,3 +51,12 @@ int stockActionURL(void *a, int b);
 int stockHiddenField(void *a, void *b);
 void stockShadowPageNum(int n);
 void stockSystemStyle(int a, char *s, int c);
+
+extern u8 *D_0023C094;
+
+void func_00570ED0(u8 a, u8 b) {
+    D_0023C08C->unk68E85 = a;
+    D_0023C08C->unk68E86 = 2;
+    D_0023C094[2] = b;
+    D_0023C094[1] = 3;
+}

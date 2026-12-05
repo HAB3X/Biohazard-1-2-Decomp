@@ -82,6 +82,19 @@ u8 *e; {
     return 1;
 }
 
+extern u8 *D_0023C050;
+void func_005A73C0(void);
+
+void func_005544F0(void) {
+    u8 *w = D_0023C050;
+
+    if (w[0x15C] != 0) {
+        func_005A73C0();
+    } else {
+        w[0x36] = 1;
+    }
+}
+
 // src: MH1 0x00262490
 s8 sk_daisyo_check(u8 a) {
     int t = daisyo_tbl_1423[a];
@@ -141,7 +154,6 @@ void sk_board_ptr_replace(void) {
     }
 }
 
-void func_005A73C0(void);
 int func_00553370(void *, void *);
 
 // src: MH1 0x0020C070 (the code of kbd_free_set; calls func_00553370, func_005A73C0)

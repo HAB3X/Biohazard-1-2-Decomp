@@ -11,7 +11,6 @@ extern u8 lbs_tryed_ctr;
 extern char LbsTryedWork[];
 extern char ConnectLbsId[];
 
-
 // src: MH1 0x005B5D70
 void cnLbc_Set_NgServerId(void) {
     u8 temp_a0;
@@ -21,4 +20,19 @@ void cnLbc_Set_NgServerId(void) {
         memcpy((u8 *)&LbsTryedWork + (temp_a0 * 0x14), &ConnectLbsId, 0x14);
         lbs_tryed_ctr = (u8) (lbs_tryed_ctr + 1);
     }
+}
+
+void *memset(void *, int, unsigned int);
+void func_005BB800(void);
+void func_00548020(void);
+void func_00542DD0(void);
+extern u8 D_0062E230[];
+extern u8 D_0062E64A[];
+
+void func_005BC990(void) {
+    func_005BB800();
+    func_00548020();
+    memset(D_0062E230, 0, 0xB8B4);
+    D_0062E64A[0] = 3;
+    func_00542DD0();
 }

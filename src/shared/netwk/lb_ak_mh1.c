@@ -26,6 +26,17 @@ void UpdateEndpoint(int x, int y) {
     }
 }
 
+s32 Page_IsDataPage(void) {
+    switch (D_0023C090->x30) {
+    case 1:
+    case 2:
+    case 4:
+    case 5:
+        return 1;
+    }
+    return 0;
+}
+
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
 void BsBgImgTrans(void) {
     PageObj_DrawLayer(0);

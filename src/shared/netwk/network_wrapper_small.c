@@ -46,6 +46,16 @@ s32 input_edge_flags_read(void) {
     return D_003063E0[0] | D_003063F8[0];
 }
 
+extern u8 *D_0023BAB8;
+
+s32 func_0058D4B0(s32 unused) {
+    if (*(s32 *)(D_0023BAB8 + 0x10) & 0x20) {
+        func_0058D440();
+        return 1;
+    }
+    return 0;
+}
+
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
 void func_0058D530(void) {
     func_0058D4B0(0);
@@ -54,6 +64,16 @@ void func_0058D530(void) {
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
 void input_bit200_check_act_v2(void) {
     func_0058D4F0(0);
+}
+
+s32 cursor_index_step(u16 pad, s32 cur, s32 max) {
+    if ((pad & 1) && cur != 0) {
+        return cur - 1;
+    }
+    if ((pad & 2) && cur != max) {
+        return cur + 1;
+    }
+    return cur;
 }
 
 void func_0058D630(void) {
@@ -66,6 +86,13 @@ void func_0058D640(void) {
 s8 func_0058D650(void) {
     D_0023C0D4 = func_001BAB70();
     return (s8) D_0023C0D4;
+}
+
+void clear_pause_work__Fv(void);
+
+void func_0058D680(void) {
+    D_0023C0D4 = 0;
+    clear_pause_work__Fv();
 }
 
 void Net_fade_kill(void) {
@@ -132,6 +159,43 @@ void func_0058E1F0(void) {
 void func_0058E200(void) {
 }
 
+extern u32 D_003065DC[];
+void *memset(void *, int, int);
+
+void func_0058E210(void) {
+    memset((void *)(D_003065DC[0] + 0x40000), 0, 0x1BEC);
+}
+
+int func_0058D420();
+
+void func_0058E230(void) {
+    if (D_0023C0D4 != 0) {
+        if (D_0023C0D4 == 1) {
+            if (func_0058D420(0) != 0) {
+                D_0023C0D4 = 0;
+            }
+        } else if (func_0058D420(1) != 0) {
+            D_0023C0D4 = 0;
+        }
+    }
+}
+
+extern s32 D_0068C700[];
+void func_0019CD60(s32, s32 *);
+void func_00195970(s32, s32);
+
+s32 func_0058E7B0(s32 i) {
+    s32 tex;
+
+    tex = D_0068C700[i];
+    if (tex == 0) {
+        return 0;
+    }
+    func_0019CD60(1, &tex);
+    func_00195970(4, tex);
+    return 1;
+}
+
 s32 func_00591C00(void) {
     return 1;
 }
@@ -159,6 +223,10 @@ void func_00598A70(void) {
     McActInit(1);
 }
 
+void func_00598A80(int a) {
+    McActSave0Set(0, a, 0);
+}
+
 void func_00598A90(void) {
     McActMain();
     McActResult();
@@ -169,8 +237,23 @@ void func_00598AC0(s32 n) {
     func_1BE830(0, n);
 }
 
+void *memcpy(void *, const void *, int);
+extern u8 D_35E270[];
+void check_sum_set_cn_file(void *);
+void McActSaveSet(int, void *);
+
+void ui_ctx_init_blob(void *dst) {
+    memcpy(dst, D_35E270, 0x1BEC);
+    check_sum_set_cn_file(dst);
+    McActSaveSet(0, dst);
+}
+
 void func_00598B20(void) {
     McActCheckSet();
+}
+
+void AdxVSyncCallBack__Fv(void) {
+    McActFormatSet(0);
 }
 
 void func_00598B70(void) {

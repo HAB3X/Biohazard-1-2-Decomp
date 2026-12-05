@@ -2,6 +2,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "mh1/g_alias.h"
+#include "netwk_browser.h"
 
 int func_005D5960();
 extern s8 D_0023BD3C;
@@ -9,6 +10,27 @@ extern s8 D_0023C088;
 int Disp_Start_PullDown();
 
 void BsRetValOnly(void) {
+}
+
+void func_005667D0(void) {
+    D_0023C08C->unk68E84 = 1;
+}
+
+extern u8 *D_0023C094;
+
+void func_005667F0(void) {
+    D_0023C08C->unk68E83 = 0;
+    D_0023C08C->unk68E86 = 1;
+    D_0023C094[1] = 0;
+}
+
+extern u8 *D_0023C090;
+
+void func_00566BC0(void) {
+    D_0023C090[0x33] = 0;
+    D_0023C08C->unk68E85 = 1;
+    D_0023C08C->unk68E86 = 1;
+    D_0023C094[1] = 0;
 }
 
 void func_00567200(void) {
@@ -25,6 +47,19 @@ void func_00567B60(void) {
 void func_0056C780(void) {
 }
 
+void To_BodyMain_ActDsp(void) {
+    D_0023C090[0x2E] = 0xA;
+    D_0023C08C->unk68E85 = 1;
+    D_0023C090[1] = 1;
+    D_0023C090[2] = 5;
+}
+
+void To_NetErrorDialog(void) {
+    D_0023C094[1] = 7;
+    D_0023C08C->unk68E85 = 0xB;
+    D_0023C08C->unk68E86 = 2;
+}
+
 void BsParseCancel(void) {
     D_0023C088 = 0;
 }
@@ -36,6 +71,25 @@ extern char *D_005E2510[];
 extern char *D_23B5C0[2];
 extern char *D_005E2578[];
 extern char *D_23B5F0[2];
+
+void *memset(void *, int, unsigned int);
+extern u8 *D_0023C098;
+extern u8 *D_0023C09C;
+extern u8 D_8B5BB0[];
+
+/* match: opt_propagation off makes the work pointer be read back from D_0023C08C for memset and the offsets, as the
+   original does; with it on, the argument is passed straight through. */
+#pragma push
+#pragma opt_propagation off
+void func_005749A0(NetBrowserWork *work) {
+    D_0023C08C = work;
+    memset(D_0023C08C, 0, sizeof(NetBrowserWork));
+    D_0023C098 = D_8B5BB0;
+    D_0023C090 = (u8 *)D_0023C08C + 0x4F980;
+    D_0023C094 = (u8 *)D_0023C08C + 0x4FF48;
+    D_0023C09C = (u8 *)D_0023C08C + 0x60BC4;
+}
+#pragma pop
 
 // src: MH1 0x005B6B90 (the code of BsStrtblGet)
 char *func_00574A10(int kind, int idx) {
@@ -56,6 +110,54 @@ char *func_00574A10(int kind, int idx) {
         return D_23B5F0[idx];
     }
     return 0;
+}
+
+/* The first unused cell of the browser's heap list. */
+NetMemCell *func_00574BC0(void) {
+    s32 i;
+    NetBrowserWork *w = D_0023C08C;
+
+    for (i = 0; i < 0x200; i++) {
+        if (w->cells[i].used == 0) {
+            return &w->cells[i];
+        }
+    }
+    return 0;
+}
+
+NetMemCell *_inet_mem_get_this_cell(s32 id) {
+    NetMemCell *c = D_0023C08C->cells;
+    NetMemCell *end = &D_0023C08C->cells[0x1FF];
+
+    do {
+        if (c->id == id) {
+            return c;
+        }
+        c = c->next;
+    } while (c != end);
+    return 0;
+}
+
+/* Unlinks the heap list cell with the given id. */
+void BsMemFree(s32 id) {
+    NetMemCell *prev = D_0023C08C->cells;
+    NetMemCell *c = prev;
+    NetMemCell *end = &D_0023C08C->cells[0x1FF];
+
+    while (1) {
+        if (c->next == end) {
+            break;
+        }
+        c = prev->next;
+        if (c->id == id) {
+            c->used = 0;
+            c->id = 0;
+            prev->next = c->next;
+            c->next = 0;
+            break;
+        }
+        prev = c;
+    }
 }
 
 s32 tagAct_200(void) {

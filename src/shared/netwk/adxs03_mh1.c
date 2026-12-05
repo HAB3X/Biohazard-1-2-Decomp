@@ -80,16 +80,18 @@ void str_play_sub(int ch, int file, int vol, int pause);
 void str_fadein_vol(int ch, int frames, int vol);
 void str_master_vol(int update);
 void McActMain(void);
-void McActMain(void);
 void str_play(int ch, int file);
 void str_play_vol(int ch, int file, int vol);
 void str_play_f_vol(int ch, int file, int frames, int vol);
-void str_play_sub(int ch, int file, int vol, int pause);
-void str_pause(int ch, int on);
-void str_stop(int ch);
 void str_stop_all(void);
-void str_master_vol(int update);
-void str_volume(int ch, int vol);
+
+void func_001B5F60(s16, s16);
+void func_001B6180(char *);
+
+void Yn_Print(s32 x, s32 y, char *s) {
+    func_001B5F60(x, y);
+    func_001B6180(s);
+}
 
 /* Outbreak always asks for stereo: ADXT_SetOutputMono(0) (MH1: mode ^ 1) */
 // src: MH1 0x00100C70
@@ -100,8 +102,6 @@ void str_outmode(int mode) {
 int str_getstat(int ch);
 void str_fadeout(int ch, int frames);
 void str_fadein(int ch, int frames);
-void str_fadein_vol(int ch, int frames, int vol);
-void str_server(void);
 
 extern u8 card_w[];
 extern u8 card_w2[];

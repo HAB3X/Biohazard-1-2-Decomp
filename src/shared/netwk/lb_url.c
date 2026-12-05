@@ -43,21 +43,6 @@ int euc2sjis_sub(u32 v);
 void KanjiSjis2EucEx(u8 *s);
 void KanjiEuc2SjisEx(u8 *s);
 
-int BsUrlCompare_SS(char *a, char *b);
-
-char *BsUrlCopy_SS(char *dst, char *src);
-
-void BsUrlSet(char **p, char *url);
-
-void BsUrlBaseSet(char *url);
-
-void BsUrlBaseClear(void);
-
-char *bs_url_end(char *p);
-
-char *bs_url_last_slash(char *base, char *p);
-
-
 // src: MH1 0x005E89E0
 char *bs_url_extension(char *base, char *p) {
     while (*--p != '/') {
@@ -70,7 +55,6 @@ char *bs_url_extension(char *base, char *p) {
     }
     return 0;
 }
-
 
 // src: MH1 0x005E8A50
 char *bs_url_path(char *p, char *end) {
@@ -108,19 +92,6 @@ char *bs_url_path(char *p, char *end) {
     return 0;
 }
 
-char *bs_url_slash(char *p, char *end);
-
-char *bs_url_slash_slash(char *p, char *end);
-
-char *bs_url_dot_slash(char *p, char *end);
-
-char *bs_url_dot_dot_slash(char *p, char *end);
-
-char *bs_url_to_absolute_url(char *base, char *url, int dir);
-
-char *BsUrlParse(char *rel, char *url);
-
-
 // src: MH1 0x005E91C0
 void _my_tolower(char *p) {
     while (*p != 0) {
@@ -131,24 +102,41 @@ void _my_tolower(char *p) {
     }
 }
 
-int BsUrlBadHeaderGet(char *url);
-
-int bs_url_cmp_list(char **list, char *s);
-
-
 // src: MH1 0x005E9350
 int BsUrlSchemeGet(char *url) {
     return (u8)(bs_url_cmp_list((char **)UrlSchemeList, url) + 1);
 }
 
-int BsUrlFileExtensionGet(char *url);
+extern s8 D_005F3650[];
 
-int BsUrlEncode(char *dst, u8 *src);
+s32 func_00575DC0(char *d, u8 *s) {
+    s32 n = 0;
 
-int sjis2euc_sub(u32 v);
+    while (*s != 0) {
+        d[0] = '%';
+        n += 3;
+        d[1] = D_005F3650[(*s & 0xF0) >> 4];
+        d[2] = D_005F3650[*s & 0xF];
+        s++;
+        d += 3;
+    }
+    *d = 0;
+    return n;
+}
 
-int euc2sjis_sub(u32 v);
+s32 func_00575E30(u32 sjis) {
+    u32 hi = (sjis >> 8) & 0xFF;
+    u32 lo = sjis & 0xFF;
 
-void KanjiSjis2EucEx(u8 *s);
-
-void KanjiEuc2SjisEx(u8 *s);
+    hi -= hi < 0xA0 ? 0x71 : 0xB1;
+    hi = hi * 2 + 1;
+    if (lo >= 0x9E) {
+        lo -= 0x7E;
+        hi += 1;
+    } else if (lo > 0x7F) {
+        lo -= 0x20;
+    } else {
+        lo -= 0x1F;
+    }
+    return ((hi | 0x80) << 8) | (lo | 0x80);
+}

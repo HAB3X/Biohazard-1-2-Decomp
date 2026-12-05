@@ -120,46 +120,11 @@ extern char num_tbl[];
 
 void hk_kbd_input_sub(u8 *key);
 
-int hk_alt_key_ck(void);
-
-int hk_shift_key_ck(void);
-
-int hk_ctrl_key_ck(void);
-
-u8 hk_kanainp_ck(void);
-
-void hk_kanainp_chg(void);
-
-void hk_kanainp_clr(void);
-
-void hk_key_esc(void);
-
 void hk_key_space(int a);
-
-void hk_key_backspace(void);
-
-void hk_key_dakuten(void);
-
-void hk_key_handakuten(void);
-
-void hk_key_eisuu(void);
-
-void hk_key_f1(void);
-
-void hk_key_f2(void);
 
 void hk_key_f3(void *a);
 
 void hk_key_f4(void *a);
-
-void hk_key_f6(void);
-
-void hk_key_f7(void);
-
-void hk_key_home(void);
-
-void hk_key_delete(void);
-
 
 // src: MH1 0x00265880
 void delete_all(char *s, int n) {
@@ -169,30 +134,48 @@ void delete_all(char *s, int n) {
     }
 }
 
-void hk_key_end(void);
-
 void hk_cursor_mv(s16 dir);
 
-int hk_cursor_check(void);
+s32 func_005A66F0(void);
+void func_005A65E0(s32);
+void func_005BEBA0(void);
+void func_001B6F00(s32);
+extern u8 *D_0023C050;
 
-void hk_key_r_cursor(void);
+void func_005A6A90(void) {
+    if (func_005A66F0() == 1) {
+        func_005A65E0(2);
+    } else if (D_0023C050[0x33] != 0) {
+        func_005BEBA0();
+        func_001B6F00(0);
+    }
+}
 
-void hk_key_l_cursor(void);
+void func_005BED10(void);
 
-void hk_key_u_cursor(void);
+void func_005A6AF0(void) {
+    if (func_005A66F0() == 1) {
+        func_005A65E0(3);
+    } else if (D_0023C050[0x33] != 0) {
+        func_005BED10();
+        func_001B6F00(0);
+    }
+}
 
-void hk_key_d_cursor(void);
+s32 sk_zenkaku_ck(void);
+void func_005A73C0(void);
+void func_005BE500(void);
 
-void hk_key_kata_hira(void);
-
-void hk_key_henkan(void);
-
-void hk_key_muhenkan(void);
-
-void cmd_delete(void);
-
-void hk_key_han_zen(void);
-
+void func_005A6D40(void) {
+    if (sk_zenkaku_ck() != 0 && D_0023C050[0x15C] != 0) {
+        func_001B6F00(1);
+        if (D_0023C050[0x33] == 0) {
+            func_005A73C0();
+        } else {
+            func_005BE500();
+        }
+    }
+}
 
 // src: MH1 0x00266300
 int backspace_all(char *s, int n) {
@@ -219,10 +202,7 @@ extern char yn_spell_tbl_2236[][2];
 
 int hk_yn_hardkeyboard_check(void *p);
 
-void cmd_kakutei_all(void);
-
 int kbd_insert(char *d, char *s, int pos, int max);
-
 
 // src: MH1 0x00266A70
 int sk_yn_check(void) {
@@ -233,7 +213,6 @@ int sk_yn_check(void) {
     }
     return 0;
 }
-
 
 // src: MH1 0x00266AB0
 void sk_set_yn_kigou_f(void) {
@@ -263,3 +242,16 @@ extern char lit_2587[];
 
 void kbd_disp_input(f32 x, s16 y);
 
+void sk_set_etc_data(void);
+void func_005BE590(void);
+void func_005BE610(void);
+
+void func_005A7610(void) {
+    if (D_0023C050[0x33] == 0) {
+        sk_set_etc_data();
+        func_005BE590();
+    } else {
+        func_005BE610();
+        func_001B6F00(0);
+    }
+}

@@ -1,8 +1,8 @@
 /* NETWK.BIN: short functions of the network settings screens. */
 #include "common.h"
 #include "mh1/types.h"
+#include "netwk_yn.h"
 
-extern s32 D_0023C224;
 int func_005C71F0();
 int func_005C8890();
 int func_001B5F80();
@@ -10,7 +10,23 @@ int func_001B5F00();
 
 void func_005C8F60(void) {
     func_005C8890(0);
-    func_005C71F0(D_0023C224 + 0x1180);
+    func_005C71F0(D_0023C224->unk1180);
+}
+
+void func_005D0EA0(void);
+
+void func_005CA8E0(s8 v) {
+    D_0023C224->unk21 = D_0023C224->unk20;
+    D_0023C224->unk20 = v;
+    D_0023C224->unk1F = 0;
+    D_0023C224->unk4E = 1;
+    func_005D0EA0();
+}
+
+void func_001B5F40(s32 a, s32 b);
+
+void func_005CCD00(s16 a, s16 b) {
+    func_001B5F40(a, b);
 }
 
 void func_005CCD20(void) {
@@ -27,6 +43,19 @@ s32 func_005CCD40(void) {
 
 void func_005CCDE0(void) {
     strlen();
+}
+
+void func_005CCF20(u16 *value) {
+    D_0023C224->numTarget = value;
+    D_0023C224->numBackup = *value;
+    D_0023C224->numStep = 1;
+    D_0023C224->numDigitPos = 0;
+}
+
+typedef struct { u8 unk00[0x18]; s32 unk18; } ObUnk18;
+
+void func_005CCF50(ObUnk18 *p) {
+    D_0023C224->unk30 = p->unk18;
 }
 
 void func_005CD370(void) {

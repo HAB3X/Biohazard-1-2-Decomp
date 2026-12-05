@@ -359,7 +359,6 @@ int is_jis();
 int shiftlen();
 int sstrtom();
 void *alloc_mem();
-void free_mem();
 int bs_point();
 void bs_ctd();
 int calc_point();
@@ -377,7 +376,6 @@ u8 *getrda2();
 int add_kana_buf();
 int bytesin_kana_buf();
 int count_byte_kana_buf();
-int api_funcent();
 int get_kouhostr();
 int syn_2to3();
 void wd_learn();
@@ -396,7 +394,6 @@ extern s16 pwordmap[96];
 extern u8 pword[1532];
 extern u8 pluswd[243];
 int bs_prefer();
-void bs_prefix();
 void unify_bsmem();
 void first_kouho();
 int concat_bslen();
@@ -479,7 +476,6 @@ typedef struct SRCH {
 
 extern SYNR entbuf;
 
-
 /* learn the chosen candidate (pos, len unused) */
 // src: MH1 0x00241DF0
 int dic_tmptouroku(WD *w) {
@@ -499,7 +495,6 @@ int dic_tmptouroku(WD *w) {
     tmp_touroku(buf, w, 1);
     return 3;
 }
-
 
 // src: MH1 0x00241E90
 int dic_newlearn(WD *w, u64 *list, int n) {
@@ -530,14 +525,21 @@ int dic_newlearn(WD *w, u64 *list, int n) {
 
 int isnum(u8 *p);
 
-int dic_freeentid();
+s32 isnum(u8 *s) {
+    u8 c;
 
+    for (; (c = *s) != 0; s++) {
+        if (c < 0x30 || c > 0x39) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 // src: MH1 0x00242000
 int dic_getgaku(void) {
     return gaku_mode;
 }
-
 
 // src: MH1 0x00242010
 int dic_get1num(u8 *s, int len, u8 *out) {
@@ -549,9 +551,6 @@ int dic_get1num(u8 *s, int len, u8 *out) {
     }
     return 1;
 }
-
-u8 *set_num();
-
 
 // src: MH1 0x002422C0
 int dic_getallnum(u8 *s, int len, u8 *out, int *cnt) {
@@ -581,42 +580,35 @@ int dic_getallnum(u8 *s, int len, u8 *out, int *cnt) {
 
 int ask_strncmp(u8 *a, u8 *b, int n);
 
-
 // src: MH1 0x00242420
 int d_open() {
     return FAskRom_Open();
 }
-
 
 // src: MH1 0x00242430
 int d_read() {
     return FAskRom_Read();
 }
 
-
 // src: MH1 0x00242440
 int d_write() {
     return FAskRom_Write();
 }
-
 
 // src: MH1 0x00242450
 int d_close() {
     return FAskRom_Close();
 }
 
-
 // src: MH1 0x00242460
 int d_seek() {
     return FAskRom_Seek();
 }
 
-
 // src: MH1 0x00242470
 void set_dicname(u8 *name) {
     strcpy(mydicname, name);
 }
-
 
 // src: MH1 0x00242480
 int open_dic(void) {
@@ -631,7 +623,6 @@ int open_dic(void) {
     return 0;
 }
 
-
 // src: MH1 0x002424D0
 int close_dic(void) {
     if (d_close(dic_fd) == -1) {
@@ -641,7 +632,6 @@ int close_dic(void) {
     dic_fd = -1;
     return 0;
 }
-
 
 // src: MH1 0x00242510
 int seek_dic(pos)
@@ -657,13 +647,11 @@ int pos; {
     return 0;
 }
 
-
 // src: MH1 0x002425A0
 void init_page(void) {
     init_page_tab();
     init_entid_tab();
 }
-
 
 // src: MH1 0x002425D0
 int read_head(void) {
@@ -689,7 +677,6 @@ int read_head(void) {
 
 int flush_head(void);
 
-
 // src: MH1 0x002427F0
 int read_index(void) {
     if (seek_dic(0x400) == -1) {
@@ -700,7 +687,6 @@ int read_index(void) {
     }
     return 0;
 }
-
 
 // src: MH1 0x00242850
 int chk_entry2(u8 *key, int len) {
@@ -726,7 +712,6 @@ int chk_entry2(u8 *key, int len) {
     }
     return 1;
 }
-
 
 // src: MH1 0x00242900
 void set_entry2(u8 *key, int len) {
@@ -758,7 +743,6 @@ int calc_pulen(int page, u8 *key);
 
 int prefix(u8 *a, u8 *b, int n);
 
-
 // src: MH1 0x00242B90
 void init_page_tab(void) {
     PAGE *p;
@@ -774,7 +758,6 @@ void init_page_tab(void) {
     p->next = 0;
 }
 
-
 // src: MH1 0x00242C90
 int write_page(PAGE *p) {
     if (seek_dic(((s64)p->id << 10) + 0x3400) == -1) {
@@ -786,7 +769,6 @@ int write_page(PAGE *p) {
     return 0;
 }
 
-
 // src: MH1 0x00242D00
 int read_page(PAGE *p) {
     if (seek_dic(((s64)p->id << 10) + 0x3400) == -1) {
@@ -795,7 +777,6 @@ int read_page(PAGE *p) {
     d_read(dic_fd, p->data, 0x400);
     return 0;
 }
-
 
 // src: MH1 0x00242D60
 u8 *load_page(int id) {
@@ -831,12 +812,10 @@ u8 *load_page(int id) {
     return p->data;
 }
 
-
 // src: MH1 0x00242E20
 void update_nowpage(void) {
     page_top->dirty = 1;
 }
-
 
 // src: MH1 0x00242E30
 void flush_pages(void) {
@@ -865,6 +844,13 @@ void clear_entid_tmpall(int pg);
 
 void clear_entid_tmp(int v);
 
+void init_entid_tab(void) {
+    s32 i;
+
+    for (i = 0x7F; i >= 0; i--) {
+        entid_tab[i].cnt = 0;
+    }
+}
 
 // src: MH1 0x002431D0
 void init_temp(void) {
@@ -876,14 +862,12 @@ void init_temp(void) {
     temp_updated = 0;
 }
 
-
 // src: MH1 0x00243220
 void flush_temp(void) {
     if (temp_updated != 0) {
         write_temp();
     }
 }
-
 
 // src: MH1 0x00243250
 void init_node_tab(void) {
@@ -898,6 +882,13 @@ void init_node_tab(void) {
 
 void init_hash_tab(void);
 
+void init_hash_tab(void) {
+    s32 i;
+
+    for (i = 0x4F; i >= 0; i--) {
+        hash_tab[i] = 0;
+    }
+}
 
 // src: MH1 0x00243360
 void reset_temp(void) {
@@ -916,7 +907,6 @@ void reset_temp(void) {
 
 int hashfunc(u8 *key);
 
-
 // src: MH1 0x00243430
 NODE *alloc_node(void) {
     NODE *n;
@@ -929,13 +919,11 @@ NODE *alloc_node(void) {
     return n;
 }
 
-
 // src: MH1 0x00243470
 void free_node(NODE *n) {
     n->next = freelist;
     freelist = n;
 }
-
 
 // src: MH1 0x00243480
 u8 *alloc_record(int len) {
@@ -950,9 +938,6 @@ u8 *alloc_record(int len) {
     temp_top[1] = 0;
     return r;
 }
-
-NODE **srch_node();
-
 
 // src: MH1 0x002435F0
 void page_gc(void) {
@@ -991,7 +976,6 @@ u8 *load_temp(int off);
 
 int read_temp(void);
 
-
 // src: MH1 0x00243920
 int write_temp(void) {
     if (seek_dic(0x1400) == -1) {
@@ -1010,7 +994,6 @@ int updwdlen(WD *w);
 void set_record(u8 *r, int len, WD *w, int rt);
 
 void upd_record(u8 *r, int add, WD *w, int rt);
-
 
 // src: MH1 0x00243BB0
 int tmp_touroku(u8 *key, WD *w, int rt) {

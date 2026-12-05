@@ -51,7 +51,6 @@ s32 YnNetcnf_Open(YnNetcnf *n);
 
 s32 YnNetcnf_Close(YnNetcnf *n);
 
-
 /*
  * Returns the usrName of the type 1 entry whose sysName is name (seen: an
  * entry's attachIfc), or NULL.
@@ -68,7 +67,6 @@ char *YnNetcnf_FindUsrName(YnNetcnf *n, char *name) {
     }
     return NULL;
 }
-
 
 /*
  * Fills netcnf interface data from cfg: PPPoE (user, password, MTU 1454),
@@ -137,7 +135,6 @@ void Yn_ConfigToIfc(YnConfig *cfg, NetcnfData *data, char *name) {
 
 void Yn_IfcToConfig(YnConfig *cfg, NetcnfData *data, char *name);
 
-
 /*
  * Fills netcnf device data from cfg: vendor, product, devType (3 when
  * ifcType3 is 1, else 1) and phyConfig from cfg's ethernet mode.
@@ -172,7 +169,6 @@ void Yn_ConfigToDev(YnConfig *cfg, NetcnfData *data) {
         break;
     }
 }
-
 
 /*
  * Copies the device data's vendor and product into cfg and maps its
@@ -211,11 +207,21 @@ s32 Yn_CompareProxy(YnEntryKey *edited, YnEntryKey *inUse);
 
 s32 Yn_IsAddressSet(u8 *addr);
 
-
 /*
  * Selects entry type 0, 1 or 2: points list, curData and countp at that
  * type's list, data and count.
  */
+s32 Yn_IsAddressSet(u8 *a) {
+    s32 i;
+
+    for (i = 0; i < 4; a++, i++) {
+        if (*a != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // src: MH2 0x00AD0350
 // src: MH1 0x00534580
 void YnNetcnf_SetType(YnNetcnf *n, s32 type) {
@@ -240,7 +246,6 @@ void YnNetcnf_SetType(YnNetcnf *n, s32 type) {
 }
 
 s32 YnNetcnf_GetCount(YnNetcnf *n);
-
 
 /*
  * Reads the selected type's *countp entries into list (waiting for the
@@ -269,7 +274,6 @@ s32 YnNetcnf_IsEmpty(YnNetcnf *n);
 
 s32 YnNetcnf_CheckFile(YnNetcnf *n);
 
-
 /*
  * Loads the first entry of the selected list into a local (retrying until
  * netcnfif takes the call), then reselects savedType. Returns -1 when the
@@ -291,7 +295,6 @@ s32 YnNetcnf_LoadFirst(YnNetcnf *n) {
     return -(n->result == -15);
 }
 
-
 extern char D_005FB360[];
 extern char D_005FB370[];
 // src: MH2 0x00AD0910
@@ -299,7 +302,6 @@ extern char D_005FB370[];
 void YnNetcnf_SetPath(YnNetcnf *n, s32 slot) {
     sprintf(n->path, D_005FB360 /* "mc%d:%s" */, slot, D_005FB370 /* "/BWNETCNF/BWNETDCNF" */);
 }
-
 
 /* Parses a dotted address string into its four bytes (no checks). */
 // src: MH2 0x00AD0940
@@ -318,7 +320,6 @@ void Yn_ParseAddress(u8 *str, u8 *addr) {
     }
     *addr = octet;
 }
-
 
 extern char D_005FB388[];
 // src: MH2 0x00AD09B0
@@ -342,4 +343,3 @@ void Yn_SjisToUtf8(char *dstp, char *srcp);
 void Yn_UnloadModule(s32 id);
 
 void Yn_LoadModule(char *path, s32 argc, char *argv, void *buf, s32 tries);
-

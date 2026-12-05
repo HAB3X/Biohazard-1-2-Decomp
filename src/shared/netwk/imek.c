@@ -267,7 +267,7 @@ void page_gc();
 int hashfunc();
 void setkbuf();
 int setkbuflen();
-int iskanji();
+int iskanji(u8 c);
 void clear_hchar();
 void free_hchar_one();
 void free_chmemlist();
@@ -343,7 +343,6 @@ int is_jis();
 int shiftlen();
 int sstrtom();
 void *alloc_mem();
-void free_mem();
 int bs_point();
 void bs_ctd();
 int calc_point();
@@ -361,7 +360,6 @@ u8 *getrda2();
 int add_kana_buf();
 int bytesin_kana_buf();
 int count_byte_kana_buf();
-int api_funcent();
 int get_kouhostr();
 int syn_2to3();
 void wd_learn();
@@ -380,7 +378,6 @@ extern s16 pwordmap[96];
 extern u8 pword[1532];
 extern u8 pluswd[243];
 int bs_prefer();
-void bs_prefix();
 void unify_bsmem();
 void first_kouho();
 int concat_bslen();
@@ -465,7 +462,6 @@ extern SYNR entbuf;
 
 void update_nowtmp(void);
 
-
 // src: MH1 0x002440E0
 int setkbuflen(u8 *p) {
     int n;
@@ -481,7 +477,6 @@ int setkbuflen(u8 *p) {
     }
     return n;
 }
-
 
 // src: MH1 0x00244150
 void setkbuf(u8 *src, u8 *dst) {
@@ -500,7 +495,6 @@ void setkbuf(u8 *src, u8 *dst) {
     }
 }
 
-
 // src: MH1 0x002441E0
 int getkbuflen(u8 *p, u8 *end) {
     int n;
@@ -516,7 +510,6 @@ int getkbuflen(u8 *p, u8 *end) {
     }
     return n;
 }
-
 
 // src: MH1 0x00244240
 void getkbuf(u8 *dst, u8 *src, u8 *end) {
@@ -535,8 +528,12 @@ void getkbuf(u8 *dst, u8 *src, u8 *end) {
     *dst = 0;
 }
 
-int iskanji(int c);
-
+int iskanji(u8 c) {
+    if (c >= 0x80 && c <= 0x9F || c >= 0xE0 && c <= 0xFC) {
+        return 1;
+    }
+    return 0;
+}
 
 // src: MH1 0x002442F0
 void init_hchar(void) {
@@ -546,7 +543,6 @@ void init_hchar(void) {
         clear_hchar(h);
     }
 }
-
 
 // src: MH1 0x00244350
 void clear_hchar(HCHAR *h) {
@@ -563,7 +559,6 @@ void clear_hchar(HCHAR *h) {
     h->x19 = -1;
 }
 
-
 // src: MH1 0x00244390
 void free_hchar(int from, int to, int keep) {
     HCHAR *h;
@@ -574,7 +569,6 @@ void free_hchar(int from, int to, int keep) {
         free_hchar_one(h, keep);
     }
 }
-
 
 // src: MH1 0x00244420
 void free_hchar_one(HCHAR *h, int keep) {
@@ -600,4 +594,17 @@ void free_hchar_one(HCHAR *h, int keep) {
     h->x10 = 0;
     h->x14 = 0;
     h->x15 = 0;
+}
+
+extern u8 kana_ustr[];
+
+s32 func_0059FC90(s32 start, s32 end) {
+    s32 i;
+
+    for (i = start + 1; i < end; i++) {
+        if (not_bhead(kana_ustr[i]) == 0) {
+            break;
+        }
+    }
+    return i - start;
 }

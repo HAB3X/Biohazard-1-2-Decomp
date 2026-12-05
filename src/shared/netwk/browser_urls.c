@@ -17,6 +17,7 @@
 #include "mh2/browser.h"
 #include "mh2/lobby_globals.h"
 #include "mh2/nethttp.h"
+#include "netwk_browser.h"
 
 void *memset(void *dst, s32 c, u32 n);
 void *memcpy(void *dst, const void *src, u32 n);
@@ -31,14 +32,12 @@ void Url_Copy(char *dst, const char *src);
 extern char gScriptSchemes_0[12];
 #pragma rodata off
 
-
 /* Compares two URLs, as strncmp over a URL's length. */
 // src: MH2 0x00730A90
 // src: MH1 0x005E8890
 s32 Url_Compare(const char *url, const char *other) {
     return strncmp(url, other, BROWSER_URL_LEN);
 }
-
 
 /* Copies a URL, cut to BROWSER_URL_LEN - 1 characters and always
  * terminated. */
@@ -48,7 +47,6 @@ void Url_Copy(char *dst, const char *src) {
     strncpy(dst, src, BROWSER_URL_LEN - 1);
     dst[BROWSER_URL_LEN - 1] = 0;
 }
-
 
 /* Points work's URL at url (its callers pass gBrowserWork). */
 // src: MH2 0x00730AD0
@@ -61,6 +59,16 @@ void Url_SetBase(char *url);
 
 void Url_ClearBase(void);
 
+void func_00575190(void);
+
+void BsUrlBaseSet(char *url) {
+    func_00575190();
+    BsUrlCopy_SS((char *)D_0023C08C->unk4CF5C, url);
+}
+
+void func_00575190(void) {
+    memset(D_0023C08C->unk4CF5C, 0, 0x100);
+}
 
 /* Returns the end of a URL's path: its '?', its '#' or its end. */
 // src: MH2 0x00730B40
@@ -78,7 +86,6 @@ char *Url_LastDot(char *start, char *end);
 
 char *Url_FindPath(char *pos, char *end);
 
-
 /* Returns the first '/' from p up to end, or NULL. */
 // src: MH2 0x00730D60
 // src: MH1 0x005E8B50
@@ -90,7 +97,6 @@ char *Url_FindSlash(char *pos, char *end) {
     }
     return NULL;
 }
-
 
 /* Returns the first "//" in url up to end, or NULL. */
 // src: MH2 0x00730DB0
@@ -104,7 +110,6 @@ char *Url_FindDoubleSlash(char *pos, char *end) {
     return NULL;
 }
 
-
 /* Returns the first "/./" in url up to end, or NULL. */
 // src: MH2 0x00730E10
 // src: MH1 0x005E8C00
@@ -116,7 +121,6 @@ char *Url_FindCurrentDir(char *pos, char *end) {
     }
     return NULL;
 }
-
 
 /* Returns the first "/../" in url up to end, or NULL. */
 // src: MH2 0x00730E80
@@ -146,7 +150,6 @@ s32 Url_Escape(char *dst, u8 *src);
 
 u32 Sjis_ToEuc(u32 code);
 
-
 /* Converts one double-byte character from EUC-JP to Shift-JIS. */
 // src: MH2 0x00731940
 // src: MH1 0x005E9760
@@ -171,3 +174,96 @@ u32 Euc_ToSjis(u32 code) {
 void Str_SjisToEuc(u8 *str);
 
 void Str_EucToSjis(u8 *str);
+
+/* Strings the browser's work objects into the free list. */
+void func_00576080(void) {
+    NetBsWork *w;
+    s32 i;
+
+    D_0023C08C->freeWorks = D_0023C08C->works;
+    w = D_0023C08C->works;
+    for (i = 0; i < 0x1FF; i++, w++) {
+        w->next = w + 1;
+    }
+}
+
+/* Takes the first work object off the browser's free list and returns it. */
+NetBsWork *func_005760E0(void) {
+    NetBsWork **head = &D_0023C08C->freeWorks;
+    NetBsWork *w = *head;
+
+    if (w != 0) {
+        *head = w->next;
+    }
+    return w;
+}
+
+void *memset(void *, int, unsigned int);
+
+/* Clears work object w and puts it back on the browser's free list. */
+void func_00576110(NetBsWork *w) {
+    memset(w, 0, sizeof(NetBsWork));
+    w->next = D_0023C08C->freeWorks;
+    D_0023C08C->freeWorks = w;
+}
+
+void BsWorkMove(s32 layer) {
+    NetBsWork *w = D_0023C08C->layers[layer];
+
+    while (w != 0) {
+        NetBsWork *next = w->next;
+
+        if (w->active != 0) {
+            w->task(w);
+        }
+        w = next;
+    }
+}
+
+void PageObj_DrawLayer(s32 layer) {
+    NetBsWork *w = D_0023C08C->layers[layer];
+
+    while (w != 0) {
+        NetBsWork *next = w->next;
+
+        if (w->drawn != 0) {
+            w->trans(w);
+        }
+        w = next;
+    }
+}
+
+u32 PageTex_Get(s8 i) {
+    if (i < 0 || D_0023C08C->pageTexCount <= i) {
+        return -1;
+    }
+    return D_0023C08C->pageTex[i];
+}
+
+extern s32 D_0023C0A4;
+extern s32 D_0023C0A0;
+extern s32 D_0068AD30[];
+
+void TransReset(void) {
+    s32 i;
+
+    D_0023C0A4 = 0;
+    D_0023C0A0 = 0;
+    for (i = 0x7F; i >= 0; i--) {
+        D_0068AD30[i] = 0;
+    }
+}
+
+void TransSet(s32 *v) {
+    s32 i;
+
+    for (i = 0; i < D_0023C0A4; i++) {
+        if ((s32 *)D_0068AD30[i] == v) {
+            return;
+        }
+    }
+    if (D_0023C0A4 != 0x80) {
+        D_0068AD30[D_0023C0A4] = (s32)v;
+        D_0023C0A4++;
+    }
+}

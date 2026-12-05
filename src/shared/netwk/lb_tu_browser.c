@@ -9,6 +9,7 @@
 #define HttpTaskPull func_00712950
 
 #include "mh1/lobby_f.h"
+#include "netwk_browser.h"
 extern BSNODE *BcRoute_cur;
 extern BSNODE BcImage_head;
 void BsUrlCopy_SS();
@@ -34,17 +35,12 @@ void bs_page_status_flag_set();
 u8 *bs_route_current_page_status();
 char *BsRouteCurrent();
 int BsUrlFileExtensionGet();
-BSNODE *bs_request_queue_add(BSNODE *head, char *url);
 
 void bs_request_queue_free_node(BSNODE *head, BSNODE *node);
 
 void bs_request_cache_clear(BSNODE *arg0);
 
 BSNODE *bs_route_queue_add(BSNODE *arg0, char *arg1);
-
-BSNODE *bs_route_queue_forward(BSNODE *head, BSNODE *p);
-
-BSNODE *bs_route_queue_back(BSNODE *head, BSNODE *p);
 
 BSNODE *bs_route_queue_free_reverse();
 
@@ -57,8 +53,6 @@ void bs_page_status_flag_set(u8 *p, int bit, int on);
 s32 bs_page_status_flag_get(u8 *arg0, s32 arg1);
 
 BSNODE *bs_cache_queue_check(BSNODE *head, char *url);
-
-BSNODE *bs_cache_queue_get_last();
 
 void bs_cache_queue_free_node(BSNODE *head, BSNODE *node);
 
@@ -103,7 +97,6 @@ char *BsRouteBack(void);
 
 int BsRouteBackCheck(void);
 
-
 // src: MH1 0x005E6C60
 u8 *bs_route_current_page_status() {
     return &BcRoute_cur->x108;
@@ -112,7 +105,6 @@ u8 *bs_route_current_page_status() {
 char *BsRouteReload(void);
 
 s32 BsRouteReloadCheck(void);
-
 
 // src: MH1 0x005E6D60
 char *BsRouteCurrent(void) {
@@ -212,6 +204,21 @@ void bs_request_set_task_core(BSTASK *t, char *a, s8 b, char *c, char *d, s8 e, 
 
 void bs_request_set_task_html(BSNODE *r);
 
+BSNODE *bs_request_queue_add(BSNODE *, char *);
+extern u8 D_0068AD20[];
+extern u8 BcCurrentPage[];
+
+void func_0056DF60(void **req) {
+    u8 *n = (u8 *)bs_request_queue_add((BSNODE *)((u8 *)D_0023C08C + 0x4F694), req[0]);
+
+    *(s32 *)(n + 0x104) = 4;
+    n[0x10C] = 1;
+    n[0x10D] = 1;
+    *(char **)(n + 0x110) = BsRouteCurrent();
+    n[0x108] = ++D_0068AD20[0];
+    n[0x109] = 0;
+    BcCurrentPage[0] = 1;
+}
 
 /* original bytes: build/raw/bs_request_set_task_image.inc (config/c_rawfuncs.txt) */
 // src: MH1 0x005E7940
@@ -281,5 +288,3 @@ extern char *bs_strtbl_mmbb_dialog[];
 extern char *bs_strtbl_mmbb_ng_msg[];
 extern char *bs_strtbl_cap_dialog[];
 extern char *bs_strtbl_err_dialog[2];
-char *BsStrtblGet(int kind, int idx);
-

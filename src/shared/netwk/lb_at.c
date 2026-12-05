@@ -7,6 +7,7 @@
 #define bsSys D_0023C090
 #define bs_end_type D_0023C0C4
 #include "mh1/lobby_f.h"
+#include "netwk_browser.h"
 extern BSSYS *bsSys;
 extern u8 *bsCur;
 extern s8 bsIsOnRequesting;
@@ -113,6 +114,18 @@ void BsBody12_WaitCancel7(void) {
     }
 }
 void BsBody13_WaitCancel8(void);
+
+s32 func_0056ED60(void *);
+void To_NetErrorDialog(s32);
+extern u8 *D_0023C094;
+
+void func_005630E0(void) {
+    if (func_0056ED60(D_0023C08C->unk4F97C) != 0) {
+        To_NetErrorDialog(0);
+        D_0023C094[2] = 1;
+        D_0023C090->x02 = 5;
+    }
+}
 
 // src: MH1 0x005F3D20
 void BsBody14_WaitCancel9(void) {

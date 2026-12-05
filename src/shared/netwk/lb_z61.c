@@ -9,6 +9,17 @@
 extern u8 * bsCur;
 extern u8 * bsSys;
 
+#include "netwk_browser.h"
+void *memset(void *, int, unsigned int);
+char *strcpy(char *, const char *);
+extern u8 *D_0023C090;
+void BsUrlSet(void *, char *);
+
+void SetNextURL(char *url) {
+    memset(D_0023C090 + 0x3B, 0, 0x100);
+    strcpy((char *)D_0023C090 + 0x3B, url);
+    BsUrlSet(D_0023C08C->unk4F97C, (char *)D_0023C090 + 0x3B);
+}
 
 // src: MH1 0x005FD3B0
 void ScrollXY(s32 arg0, s32 arg1) {
@@ -20,4 +31,21 @@ void ScrollXY(s32 arg0, s32 arg1) {
     temp_a0 = bsSys;
     F(s32, temp_a0, 8) = (F(s32, temp_a0, 8) + arg1);
     F(s8, bsCur, 4) = 0;
+}
+
+void func_0058D440(void);
+void func_0058D450(void);
+extern u8 *D_0023C094;
+
+void func_0056CB00(u8 sound) {
+    switch (sound) {
+    case 0:
+        func_0058D450();
+        break;
+    case 1:
+        func_0058D440();
+        break;
+    }
+    D_0023C094[1] = 0;
+    D_0023C08C->unk68E85 = 1;
 }

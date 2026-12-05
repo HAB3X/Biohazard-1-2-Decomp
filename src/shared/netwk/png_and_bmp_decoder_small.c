@@ -4,7 +4,7 @@ typedef long long s64;
 typedef unsigned long long u64;
 
 int _zlib_calloc();
-int pool_free();
+void pool_free();
 
 // src: MH1-SYM lobby 0x005ED6E0
 void zcalloc(void) {

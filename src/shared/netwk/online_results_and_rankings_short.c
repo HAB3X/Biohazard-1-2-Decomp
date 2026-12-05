@@ -1,6 +1,7 @@
 /* NETWK.BIN: short functions of the online results and rankings screens. */
 #include "common.h"
 #include "mh1/types.h"
+#include "netwk_front.h"
 
 extern s8 D_0062E243[];
 extern s8 D_0062E244[];
@@ -110,6 +111,15 @@ void func_005AFA40(void) {
     }
 }
 
+void func_005AFA90(NetResult res) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0xC) {
+        if (res.val == 0 || res.val == -1) {
+            D_0062E65B[0] = 0;
+            D_0062E240[0]++;
+        }
+    }
+}
+
 void func_005AFB80(void) {
     if ((D_0062E230[0] != 6) && (D_0062E65B[0] == 0xF)) {
         D_0062E65B[0] = 0;
@@ -119,9 +129,37 @@ void func_005AFB80(void) {
     }
 }
 
+void func_005AC0C0(void);
+void enter_screen_mode(s32);
+
+void func_005AFC50(NetResult res) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x12) {
+        D_0062E65B[0] = 0;
+        if (res.val == 0) {
+            func_005AC0C0();
+        } else {
+            enter_screen_mode(4);
+        }
+    }
+}
+
 void func_005B3180(void) {
     if (D_0062E230[0] != 6) {
         D_0062E242[0] += 1;
+    }
+}
+
+extern u16 D_0062E682[], D_0062E684[];
+void cnetGet_Room_LastRecvNumber(u16 *);
+void cnLBS_Get_MatchEntryJoinUser(u16, u16 *, u16 *);
+
+void func_005B3E10(NetResult res) {
+    if (res.val == 0) {
+        cnetGet_Room_LastRecvNumber((u16 *)((u8 *)&res + 6));
+        cnLBS_Get_MatchEntryJoinUser(res.unk6, D_0062E682, D_0062E684);
+    } else {
+        D_0062E682[0] = 0;
+        D_0062E684[0] = 0;
     }
 }
 

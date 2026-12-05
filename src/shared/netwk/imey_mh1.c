@@ -288,6 +288,17 @@ void func_00553EA0(u8 *);
 u8 func_005A5B30(void);
 void func_005BF540(void);
 
+extern u8 *D_0023C050;
+
+void func_005A50F0(u8 *d) {
+    d[0] = D_0023C050[0x65C];
+    d[1] = D_0023C050[0x65D];
+    d[2] = D_0023C050[0x65E];
+    d[3] = D_0023C050[0x65F];
+    d[4] = D_0023C050[0x660];
+    d[5] = D_0023C050[0x661];
+}
+
 // src: MH1 0x00265000 (the code of hk_key_dakuten; calls func_00553EA0, func_005A5B30, func_005BF540)
 void func_005A5D40(void) {
     if (SKB(0x2F) == 0) {
@@ -309,5 +320,24 @@ void func_005A5D90(void) {
             return;
         }
         func_00553EA0(SKP(8));
+    }
+}
+
+void func_00554530(s32);
+void func_001B6F00(s32);
+
+void func_005A5FC0(void) {
+    if (D_0023C050[0x33] == 0) {
+        func_00554530(0);
+    } else {
+        func_001B6F00(5);
+    }
+}
+
+void func_005A6000(void) {
+    if (D_0023C050[0x33] == 0) {
+        func_00554530(1);
+    } else {
+        func_001B6F00(5);
     }
 }

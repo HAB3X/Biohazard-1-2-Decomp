@@ -5,6 +5,7 @@
    a declaration here. */
 #define bsSys D_0023C090
 #include "mh1/lobby_f.h"
+#include "netwk_browser.h"
 extern u8 * bsSys;
 extern char BsBgImgTrans[];
 extern char BsPageObjTrans[];
@@ -15,7 +16,6 @@ extern char BsToolMenuTrans[];
 extern char BsSoftKbdTrans[];
 extern char BsDialogTrans[];
 extern char BsCursorTrans[];
-
 
 // src: MH1 0x005F7190
 void BsQuit01_Push1(void) {
@@ -36,4 +36,21 @@ void BsQuit01_Push1(void) {
     BsWorkMove(8);
     TransSet(&BsCursorTrans);
     F(s8, bsSys, 2) = 2;
+}
+
+void func_00576240(s32);
+extern u8 *D_0023C090;
+
+void func_00565E90(void) {
+    u16 i;
+
+    for (i = 0; i < 0x1F4; i++) {
+        s32 p = D_0023C08C->unk5FFC0[i];
+
+        if (p == 0) {
+            break;
+        }
+        func_00576240(p);
+    }
+    D_0023C090[2] = 3;
 }

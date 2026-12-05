@@ -7,6 +7,7 @@
 #define __cnet_SetEntryFloorInfo __cnet_ClearEntryFloorInfo
 #include "common.h"
 #include "mh1/lbnet_proto.h"
+#include "netwk_browser.h"
 
 /* Copies a login user's id. */
 int func_005562A0(int i, char *d) {
@@ -893,6 +894,35 @@ void func_00561990(void) {
     func_0056CAD0(1);
 }
 
+s32 func_0056ED60(void *);
+void func_0056CAD0(s32);
+
+u16 *func_00574890(s32);
+extern u8 *D_0023C090;
+
+void func_00561B50(void) {
+    u16 *p = func_00574890(1);
+
+    if (p != NULL) {
+        switch (*p) {
+        case 0:
+            break;
+        case 1:
+            break;
+        case 2:
+            D_0023C090[1] = 2;
+            D_0023C090[2] = 0;
+            break;
+        }
+    }
+}
+
+void func_00561BB0(void) {
+    if (func_0056ED60(D_0023C08C->unk4F97C) != 0) {
+        func_0056CAD0(-1);
+    }
+}
+
 // src: MH1 0x005F2AC0 (the code of MH1's BsPosterQuit; calls func_0056CAD0)
 void func_00561BF0(void) {
     func_0056CAD0(1);
@@ -917,6 +947,19 @@ void func_005D1300(CNET_RES res) {
 void func_005D1670();
 void func_005D1780();
 void func_005D2210();
+s32 func_00542890(void *);
+void func_005D1600(u8 *);
+
+void func_005D15B0(u8 *w) {
+    if (func_00542890(w) == 0) {
+        switch (((s8 *)w)[1]) {
+        case 0:
+            func_005D1600(w);
+            break;
+        }
+    }
+}
+
 /* Runs the step byte 0xe of o selects. */
 void func_005D1600(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {

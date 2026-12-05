@@ -40,11 +40,11 @@
 #include "mh2/texture.h"
 #include "mh2/mem_util.h"
 #include "mh2/net_sockets.h"
+#include "netwk_browser.h"
 
 void *memset(void *dst, s32 c, u32 n);
 void Url_Copy(char *dst, char *src);
 void *memcpy(void *dst, void *src, u32 n);
-
 
 /*
  * Takes the first free node of a name list without moving it, copies the
@@ -76,13 +76,27 @@ void NameList_Release(BrowserNode *list, BrowserNode *node);
 
 void BrowserReq_Free(BrowserReqNode *reqNode);
 
-
 /*
  * Takes the last node of a name list (a free one, or else the oldest),
  * moves it to the front, copies the URL name into it and marks it taken.
  * Returns the node. BrowserHist_Commit uses it to add a page to the
  * history.
  */
+typedef struct { u8 unk0[0x10C]; u8 unk10C; u8 unk10D; u8 unk10E[2]; s32 unk110; s32 unk114; u8 unk118[4]; s32 unk11C; s32 unk120; u8 unk124; u8 unk125; } NetBsRequest;
+void bs_request_queue_free_node(void *, void *);
+
+void func_0056D330(NetBsRequest *n) {
+    bs_request_queue_free_node(D_0023C08C->unk4F694, n);
+    n->unk10C = 0;
+    n->unk10D = 0;
+    n->unk110 = 0;
+    n->unk114 = 0;
+    n->unk11C = 0;
+    n->unk120 = 0;
+    n->unk125 = 0;
+    n->unk124 = 0;
+}
+
 // src: MH2 0x007224B0
 // src: MH1 0x005E60D0
 BrowserNode *NameList_ReuseLast(BrowserNode *list, char *name) {
@@ -106,7 +120,6 @@ BrowserNode *NameList_ReuseLast(BrowserNode *list, char *name) {
     return last;
 }
 
-
 /*
  * Returns the node before node in the list (in the history: the next
  * newer page), or node itself when it is the first. The node must be in
@@ -126,7 +139,6 @@ BrowserNode *NameList_Prev(BrowserNode *list, BrowserNode *node) {
     }
 }
 
-
 /*
  * Returns the node after node when there is one and it is in use (in the
  * history: the next older page), else node itself.
@@ -141,7 +153,6 @@ BrowserNode *NameList_NextUsed(BrowserNode *list, BrowserNode *node) {
     }
     return nextNode->status ? nextNode : node;
 }
-
 
 /*
  * Frees the first node of a name list: moves it to the end of the chain
@@ -176,7 +187,6 @@ BrowserNode *NameList_DropFirst(BrowserNode *list, BrowserNode *cur) {
     return cur;
 }
 
-
 /* History moves and the nodes' tags. */
 
 /*
@@ -197,7 +207,6 @@ loop:
 
 void BrowserHist_Commit(BrowserNode *list, BrowserReqNode *reqNode, char *name);
 
-
 /* Sets bit in a node's tag flags when on is non-zero, else clears it. */
 // src: MH2 0x007227F0
 // src: MH1 0x005E6380
@@ -208,7 +217,6 @@ void BrowserTag_SetFlag(BrowserNodeFlags *tag, u8 bit, s32 on) {
         tag->flags &= ~bit;
     }
 }
-
 
 /*
  * Returns the tag's flags masked by flag (non-zero when one of those bits
@@ -221,7 +229,6 @@ s32 BrowserTag_TestFlag(BrowserNodeFlags *tag, s32 flag) {
 }
 
 s32 Url_Compare(char *a, char *b);
-
 
 /*
  * Looks up a cache list (pages or images) for the node in use whose URL
@@ -268,7 +275,6 @@ BrowserNode *NameCache_Find(BrowserNode *list, char *name) {
     return NULL;
 }
 
-
 /*
  * Returns the last node in use of a cache list (the least recently used),
  * or NULL when the list holds nothing. The page and image caches free it
@@ -293,7 +299,6 @@ BrowserNode *NameCache_Oldest(BrowserNode *list) {
     }
     return oldest;
 }
-
 
 /*
  * Frees a node of a cache list: moves it to the end of the chain and
@@ -326,7 +331,6 @@ void NameCache_Release(BrowserNode *list, BrowserNode *node) {
         memset(&node->tag, 0, 2);
     }
 }
-
 
 /*
  * Takes the first free node of a cache list, moves it to the front, copies
@@ -381,12 +385,34 @@ BrowserNodeFlags *BrowserHist_CurFlags(void);
 
 char *BrowserReq_Reload(void);
 
-
 /*
  * Returns 0 when the current page came from a form post (BTAG_POSTED), as
  * a post is not sent again; else 1. It also tests tag flag 2 and drops the
  * answer, as the game's code does.
  */
+void func_0056E5B0(BrowserNode *);
+
+typedef struct { BrowserNode node; s32 unk10C; s32 unk110; u32 unk114; s16 unk118; s16 unk11A; } NetImageNode;
+void resource_release_low_high_handles(u32);
+
+void func_0056D8E0(BrowserNode *node) {
+    NetImageNode *n = (NetImageNode *)node;
+
+    NameCache_Release((BrowserNode *)D_0023C08C->unk4F47C, node);
+    if (n->unk114 != 0) {
+        resource_release_low_high_handles(n->unk114);
+    }
+    n->unk114 = 0;
+    n->unk10C = 0;
+    n->unk110 = 0;
+    n->unk118 = 0;
+    n->unk11A = 0;
+}
+
+void b_camera_reset__Fv(void) {
+    func_0056E5B0((BrowserNode *)D_0023C08C->unk4F47C);
+}
+
 // src: MH2 0x00723830
 // src: MH1 0x005E6D00
 s32 BrowserReq_CanReload(void) {
@@ -425,7 +451,6 @@ s32 ImgCache_MakeTexture(BrowserImgNode *img);
 
 void BrowserReq_TakeHttpResult(BrowserReqNode *reqNode);
 
-
 /*
  * Fills an HttpReq for a request: the URL, the proxy mode and the two
  * proxy URLs, no-cache, the reply buffer and its size, the user names and
@@ -433,6 +458,21 @@ void BrowserReq_TakeHttpResult(BrowserReqNode *reqNode);
  * reply to Shift-JIS. The referer is kept only when it is an http:// or
  * https:// URL. The BrowserReq_Start* functions call it.
  */
+void func_0056E280(void) {
+    memset(D_0023C08C->unk4BF5C, 0, 0x1000);
+}
+
+void func_0056D8E0(BrowserNode *);
+
+void func_0056E5B0(BrowserNode *list) {
+    BrowserNode *n = NameCache_Oldest(list);
+
+    while (n != NULL) {
+        func_0056D8E0(n);
+        n = NameCache_Oldest(list);
+    }
+}
+
 // src: MH2 0x00724310
 // src: MH1 0x005E76A0
 void HttpReq_Setup(HttpReq *http, char *targetUrl, s8 proxyMode, char *httpProxy, char *httpsProxy, s8 bypassCache, u8 *replyBuf, s32 replySize,
