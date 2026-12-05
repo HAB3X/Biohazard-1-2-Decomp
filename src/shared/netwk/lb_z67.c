@@ -1,14 +1,14 @@
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/lobby/f/lb_z67.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
+/* NETWK.BIN: the browser's HTML tag actions.
+ *
+ * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/lobby/f/lb_z67.c.
+ * MH1's names stay in the code; the game's
+ * symbol lists give the asm the same names; a #define below maps a name to the one the asm uses. */
 #define bsw D_0023C0A8
+#include "common.h"
 #include "mh1/lobby_f.h"
 extern u8 * bsw;
 extern char lit_457_006677A0[];
 extern char lit_458_006677A8[];
-
 
 // src: MH1 0x005FDC70
 s32 tagAct_001(int arg0, s8 *arg1) {
@@ -27,10 +27,20 @@ s32 tagAct_001(int arg0, s8 *arg1) {
     return 0;
 }
 
-s32 tagAct_040(int arg0, int arg1);
+// src: MH1 0x005FE580 (the same code as tagAct_030, other symbols)
+s32 tagAct_040(int arg0, int arg1) {
+    tagoutprintf4(arg1);
+    return 0;
+}
 
-s32 tagAct_047(int arg0, int arg1);
+// src: MH1 0x005FE580 (the same code as tagAct_030, other symbols)
+s32 tagAct_047(int arg0, int arg1) {
+    tagoutprintf4(arg1);
+    return 0;
+}
 
-s32 tagAct_002(int arg0, s8 *arg1);
-
-s32 tagAct_210(int arg0, int arg1);
+// src: MH1 0x005FE580 (the same code as tagAct_030, other symbols)
+s32 tagAct_210(int arg0, int arg1) {
+    Disp_Title(arg1);
+    return 0;
+}

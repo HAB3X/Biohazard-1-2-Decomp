@@ -1,8 +1,8 @@
-/* Small functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: outbreak, online front end). */
+/* NETWK.BIN: short functions of the online front end. */
+#include "common.h"
 #include "mh1/types.h"
+#include "object.h"
 #define NULL 0
-typedef long long s64;
-typedef unsigned long long u64;
 extern s32 D_003065F4[];
 
 extern s8 D_0062E64A[];
@@ -47,8 +47,6 @@ void func_001D7D70(s32);
 void func_005A50F0(void *);
 void func_001AD420(s32);
 void func_0055EC90(void *);
-void func_0054F110(s32, s32, s32);
-s32 func_00552A60(void);
 
 char *strcpy(char *, const char *);
 void FlushCache(s32);
@@ -136,15 +134,11 @@ s32 func_00544E40(u8 *, s32);
 s32 func_00544EA0(u8 *);
 void func_00545040(u8 *);
 f32 func_00544FF0(f32 *, f32 *);
-typedef struct { s16 id; f32 pos[3]; f32 r; } LbSpot;
-extern u8 *D_0062EAF8[];
 void func_00550EC0(void);
 void func_00551020(s32, s32, s32);
 void func_00552660(u8 *);
-void ui_draw_set_color(s16 i);
 typedef struct { s16 kind; u8 pad2[3]; s8 chan; u8 pad6[2]; void *fn; } WidgetDef;
 
-void ui_draw_set_size(s32 a);
 void func_00542BF0(s16, s16, s8, void *);
 typedef struct { s8 end; s8 size; s8 color; s8 c; s16 x; s16 y; void *ptr; } DrawItem;
 typedef struct { u8 pad0; s8 unk1; s8 unk2; char name[0x41]; s32 key; } LbEntry;
@@ -377,7 +371,6 @@ void func_00543260(void) {
 }
 
 void func_005432A0(void) {
-
 }
 
 s8 func_005432C0(void) {
@@ -544,6 +537,105 @@ void func_005455C0(u8 *o, f32 a) {
     }
 }
 
+#define R(o) ((f32 *)(o)->unk4E4)
+typedef struct {
+    f32 x, y, z;
+} Vec3f;
+typedef struct {
+    u8 unk0[0x70];
+    Vec3f delta;
+} AnimRoot;
+typedef struct {
+    void *anim;
+    AnimRoot *root;
+} ObjAnim;
+
+/* The same code as func_0055C3D0, other symbols. */
+void func_00545A50(DrawObjFull *o, ObjAnim *a) {
+    R(o)[0] = a->root->delta.x - R(o)[9];
+    R(o)[1] = a->root->delta.y - R(o)[10];
+    R(o)[2] = a->root->delta.z - R(o)[11];
+    *(Vec3f *)&R(o)[9] = a->root->delta;
+    a->root->delta.x = 0.0f;
+    a->root->delta.y = 0.0f;
+    a->root->delta.z = 0.0f;
+}
+
+typedef struct {
+    f32 start;
+    f32 unk4;
+    f32 unk8;
+    s8 unkC;
+    s8 flags;
+    s16 motion;
+    f32 blendStep;
+    f32 blendPos;
+    u16 blendFrames;
+    u8 unk1A[6];
+} ObjLayer;
+
+/* The same code as func_0055BC80, other symbols. */
+s8 func_00546060(ObjLayer *l, f32 speed) {
+    f32 over;
+
+    l->flags &= ~0x60;
+    if (l->flags & 0x10) {
+        return 0;
+    }
+    if (l->unk4 == 0.0f) {
+        l->flags |= 0x40;
+        if (l->unkC) {
+            l->flags |= 0x20;
+        }
+        return 3;
+    }
+    if (!(speed < 0.0f)) {
+        l->start += speed;
+        over = l->start - l->unk4;
+        if (!(over <= 0.0f)) {
+            if (l->unkC) {
+                l->start = l->unk8 + over;
+                if (!(l->start <= l->unk4)) {
+                    l->start = l->unk4;
+                }
+                l->flags |= 0x20;
+                return 2;
+            }
+            l->start = l->unk4;
+            l->flags |= 0x40;
+            return 1;
+        }
+        if (over == 0.0f) {
+            l->flags |= 0x40;
+            return 1;
+        }
+        if (l->start + speed > l->unk4) {
+            l->flags |= 0x40;
+            return 1;
+        }
+    } else {
+        l->start += speed;
+        if (l->start == 0.0f) {
+            l->start = l->unk4;
+            l->flags |= 0x40;
+            if (l->unkC) {
+                l->flags |= 0x20;
+            }
+            return 1;
+        }
+        if (l->start < 0.0f) {
+            over = l->start;
+            l->start = l->unk4 + over;
+            l->flags |= 0x40;
+            if (l->unkC) {
+                l->flags |= 0x20;
+            }
+            return 2;
+        }
+    }
+    return 0;
+}
+
 void func_00546640(u8 *o) {
     u32 i;
 
@@ -563,6 +655,21 @@ void func_00546960(s32 a0, u8 *a1) {
     if (gLobbyDialogGrow[0] != 1 && gLobbyDialogGrow[0] != 3) {
         func_001B7640(a0, a1 + 8);
     }
+}
+
+f32 func_00191B50(f32 y, f32 x);
+extern f32 D_00239CE4;
+u32 flConvertRtoS(f32 rad);
+
+/* The same code as func_00340140, other symbols. */
+u16 func_005469A0(const f32 *a, const f32 *b) {
+    f32 x = b[0] - a[0];
+    f32 z = b[2] - a[2];
+
+    if (z == 0.0f) {
+        z = D_00239CE4;
+    }
+    return flConvertRtoS(func_00191B50(x, z));
 }
 
 void func_005469F0(s32 a) {
@@ -684,6 +791,37 @@ void func_00549870(void) {
     }
 }
 
+f32 flvecCalcDistance(const f32 *a, const f32 *b);
+f32 func_00191B70(f32 x);
+extern f32 D_00239CDC;
+
+/* The same code as func_00680E20, other symbols. */
+f32 func_00549C10(f32 *l, f32 *p) {
+    f32 r = 0.0f;
+    f32 d;
+    f32 m;
+
+    if (l == NULL || p == NULL) {
+        return -1.0f;
+    }
+    if (l[12] == 0.0f) {
+        return r;
+    }
+    d = flvecCalcDistance(l + 8, p);
+    if (d <= l[12]) {
+        r = func_00191B70(D_00239CDC * (d / l[12]));
+        m = l[0];
+        if (m < l[1]) {
+            m = l[1];
+        }
+        if (m < l[2]) {
+            m = l[2];
+        }
+        r *= m;
+    }
+    return r;
+}
+
 void func_0054D940(void) {
     if (((s8 *)D_008B90A0)[3] == 0) {
         if (D_0062E230[0] == 0xB || D_0062E230[0] == 0xD) {
@@ -766,7 +904,6 @@ void func_0054DE00(void) {
 }
 
 void func_0054DE80(void) {
-
 }
 
 void func_0054DE90(CNET_RES res) {

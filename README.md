@@ -4,7 +4,7 @@ A matching decompilation of **Biohazard Outbreak** and **Biohazard Outbreak File
 source rebuilds both Japanese executables byte for byte, from one shared source tree.
 
 * Games: Biohazard Outbreak (SLPM-65428), Biohazard Outbreak File 2 (SLPM-65692)
-* Progress: File 1 54.4%, File 2 43.0% of functions ([PROGRESS.md](PROGRESS.md))
+* Progress: File 1 55.1%, File 2 43.2% of functions ([PROGRESS.md](PROGRESS.md))
 * PC port: [Biohazard Outbreak PC](https://github.com/HAB3X/Biohazard-Outbreak-PC) (macOS, Windows, Linux)
 * License: CC0 1.0 ([LICENSE](LICENSE)); see [Credits and licences](#credits-and-licences)
 
@@ -17,8 +17,8 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 <!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,491 | 7,879 (54.4%) | 6,612 |
-| File 2 | 15,466 | 6,648 (43.0%) | 8,818 |
+| File 1 | 14,491 | 7,979 (55.1%) | 6,512 |
+| File 2 | 15,466 | 6,681 (43.2%) | 8,785 |
 
 ### By part of the program
 
@@ -26,7 +26,7 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 |---|---|---|---|---|---|
 | main | engine, sound, video, system libraries | 4,361 / 5,358 (81.4%) | 997 | 3,789 / 5,461 (69.4%) | 1,672 |
 | game | gameplay: enemies, items, scenarios | 1,239 / 4,414 (28.1%) | 3,175 | 901 / 5,098 (17.7%) | 4,197 |
-| netwk | online lobby and networking | 1,211 / 2,381 (50.9%) | 1,170 | 974 / 2,391 (40.7%) | 1,417 |
+| netwk | online lobby and networking | 1,311 / 2,381 (55.1%) | 1,070 | 1,007 / 2,391 (42.1%) | 1,384 |
 | nethttp | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
 | single | offline mode | 144 / 329 (43.8%) | 185 | 121 / 347 (34.9%) | 226 |
 | submain | helper code | 120 / 190 (63.2%) | 70 | 86 / 191 (45.0%) | 105 |
@@ -38,7 +38,7 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|
-| Capcom game code | 4,057 / 9,171 (44.2%) | 5,114 | 3,265 / 10,045 (32.5%) | 6,780 |
+| Capcom game code | 4,157 / 9,171 (45.3%) | 5,014 | 3,298 / 10,045 (32.8%) | 6,747 |
 | CRI ADX and Sofdec | 2,505 / 2,892 (86.6%) | 387 | 2,133 / 2,898 (73.6%) | 765 |
 | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
 | Sony runtime libraries | 603 / 814 (74.1%) | 211 | 511 / 818 (62.5%) | 307 |

@@ -1,8 +1,10 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/infutil.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* NETWK.BIN: zlib's inflate window copy and checksum.
+ *
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/infutil.c.
+ * MH2's names stay in the code; the game's
+ * symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+ * Everything else of MH2's file is
+ * a declaration here. */
 
 #include "mh2/common.h"
 #include "mh2/net_save.h"
@@ -11,16 +13,6 @@
 #define ZLIB_INTERNAL
 #include "mh2/zlib.h"
 #include "mh2/lobby_globals.h"
-
-extern uInt fixed_bl;
-extern uInt fixed_bd;
-extern inflate_huft fixed_tl[];
-extern inflate_huft fixed_td[];
-
-int inflate_trees_fixed(uIntf *bl, uIntf *bd, inflate_huft **tl, inflate_huft **td, z_streamp z);
-
-extern uInt inflate_mask[17];
-
 
 /* inflate_flush: copies as much as possible from the sliding window to
  * the output area. */
@@ -36,16 +28,21 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
 
     /* compute number of bytes to copy as far as end of window */
     n = (uInt)((q <= s->write ? s->write : s->end) - q);
-    if (n > z->avail_out) n = z->avail_out;
-    if (n && r == Z_BUF_ERROR) r = Z_OK;
+    if (n > z->avail_out) {
+        n = z->avail_out;
+    }
+    if (n && r == Z_BUF_ERROR) {
+        r = Z_OK;
+    }
 
     /* update counters */
     z->avail_out -= n;
     z->total_out += n;
 
     /* update check information */
-    if (s->checkfn != Z_NULL)
+    if (s->checkfn != Z_NULL) {
         z->adler = s->check = (*s->checkfn)(s->check, q, n);
+    }
 
     /* copy as far as end of window */
     zmemcpy(p, q, n);
@@ -57,21 +54,27 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
     {
         /* wrap pointers */
         q = s->window;
-        if (s->write == s->end)
+        if (s->write == s->end) {
             s->write = s->window;
+        }
 
         /* compute bytes to copy */
         n = (uInt)(s->write - q);
-        if (n > z->avail_out) n = z->avail_out;
-        if (n && r == Z_BUF_ERROR) r = Z_OK;
+        if (n > z->avail_out) {
+            n = z->avail_out;
+        }
+        if (n && r == Z_BUF_ERROR) {
+            r = Z_OK;
+        }
 
         /* update counters */
         z->avail_out -= n;
         z->total_out += n;
 
         /* update check information */
-        if (s->checkfn != Z_NULL)
+        if (s->checkfn != Z_NULL) {
             z->adler = s->check = (*s->checkfn)(s->check, q, n);
+        }
 
         /* copy */
         zmemcpy(p, q, n);
@@ -87,3 +90,41 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
     return r;
 }
 
+#define BASE 65521L
+#define NMAX 5552
+#define DO1(buf,i)  {s1 += buf[i]; s2 += s1;}
+#define DO2(buf,i)  DO1(buf,i); DO1(buf,i+1);
+#define DO4(buf,i)  DO2(buf,i); DO2(buf,i+2);
+#define DO8(buf,i)  DO4(buf,i); DO4(buf,i+4);
+#define DO16(buf)   DO8(buf,0); DO8(buf,8);
+
+// src: MH2 0x007539B0 (the code of adler32)
+uLong adler32(uLong adler, const Bytef *buf, uInt len)
+{
+    MWCC_ULONG s1 = adler & 0xffff;
+    MWCC_ULONG s2 = (adler >> 16) & 0xffff;
+    int k;
+
+    if (buf == Z_NULL) {
+        return 1L;
+    }
+
+    while (len > 0) {
+        k = len < NMAX ? len : NMAX;
+        len -= k;
+        while (k >= 16) {
+            DO16(buf);
+            buf += 16;
+            k -= 16;
+        }
+        if (k != 0) {
+            do {
+                s1 += *buf++;
+                s2 += s1;
+            } while (--k);
+        }
+        s1 %= BASE;
+        s2 %= BASE;
+    }
+    return (s2 << 16) | s1;
+}

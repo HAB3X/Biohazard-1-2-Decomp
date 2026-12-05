@@ -1,32 +1,66 @@
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/lobby/cnet/cnlbs.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
-#define SetSendData32 SetSendData8
-#define __cnet_Recv_MemberSub func_0055EFB0
+/* NETWK.BIN: the lobby server client's plaza, lobby and room requests, replies and personal data.
+ *
+ * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/lobby/cnet/cnlbs.c.
+ * MH1's names stay in the code; the game's
+ * symbol lists give the asm the same names; a #define below maps a name to the one the asm uses. */
 #define __cnet_Recv_RoomMember func_0055EF70
 #define __cnet_SendReq_RoomMember __cnet_SendReq_RoomPasswordInfo
 #define __cnet_SendReq_RuleControl __cnet_SendSet_ChatBinaryTU
+#include "common.h"
 #include "mh1/lbnet_proto.h"
-#pragma readonly_strings on
 
-typedef struct { s16 a, b, c; } CPLACE3;
+/* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
+void _cnet_RecvFromLbs_AnswerPersonalDataRegisted(void) {
+    _cnet_Return_CallBack(0);
+}
 
-typedef struct { s8 val; u8 pad[6]; } R7;
+// src: MH1 0x005A4D90 (the same code as cnLBS_Read_RoomName, other symbols)
+int func_0055A7D0(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceStatus(2, arg0);
+        return slot;
+    }
+    return -1;
+}
 
-void _cnet_RecvFromLbs_NoticeMailMessage(void);
+int func_0055B130();
 
+// src: MH1 0x005A4A80 (the code of cnLBS_Read_RoomCount)
+int func_0055B020(int arg0) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg0);
 
-int cnLBS_SendMessage(int arg0, int arg1);
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceCount(2);
+        return slot;
+    }
+    return -1;
+}
 
+// src: MH1 0x005A5070 (the same code as func_0055AB90, other symbols)
+int func_0055B090(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
-void cnLBS_Get_RecvMessage(char *a, char *b, char *c);
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = func_0055B130(arg0);
+        return slot;
+    }
+    return -1;
+}
 
+int func_0055B890();
 
-void _cnet_RecvFromLbs_AnswerSendMail(void);
+// src: MH1 0x005A5070 (the same code as func_0055AB90, other symbols)
+int func_0055B7F0(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = func_0055B890(arg0);
+        return slot;
+    }
+    return -1;
+}
 
 /* Outbreak's value: 0xE6 (source: MH2V(GV(0xF1, 0x11A), 0x148)) */
 // src: MH1 0x005A2B50
@@ -39,21 +73,6 @@ int __cnet_SendReq_SendMail(int arg0, int arg1) {
     return cmd;
 }
 
-
-void __cnet_Recv_MailMessage(void);
-
-
-int cnLBS_SerchUserPlace(int arg0, int arg1);
-
-
-void cnLBS_Get_SerchUserPlace(u16 *arg0, u16 *arg1, u16 *arg2, u8 *arg3);
-
-
-void cnLBS_Get_SerchUserPlaceMessage(char *d);
-
-void _cnet_RecvFromLbs_AnswerSearchUser(void);
-
-
 /* Outbreak's value: 0xE0 (source: MH2V(GV(0xEA, 0x109), 0x151)) */
 // src: MH1 0x005A2D50
 int __cnet_SendReq_SearchUser(int arg0) {
@@ -64,26 +83,7 @@ int __cnet_SendReq_SearchUser(int arg0) {
     return cmd;
 }
 
-
 void __cnet_Recv_RoomMember(void);
-
-
-
-void _cnet_RecvFromLbs_RequestAdminMessage(void);
-
-
-void cnLBS_AnswerAdminMessage(void);
-
-int cnLBS_ConditionSearchUser();
-
-int cnLBS_Get_ConditionSearchUser(void **arg0);
-
-int __cnet_SendReq_ConditionSearchUser(CNET_COND c);
-
-int __cnet_Send_ConditionSearchUserCertify(int arg0);
-
-void _cnet_RecvFromLbs_AnswerConditionSearchUser(void);
-
 
 // src: MH1 0x005A3340
 int cnLBS_RegistPersonalData(pd, cb)
@@ -103,17 +103,6 @@ int cb; {
     return -1;
 }
 
-int cnLBS_RequestPersonalDataChange(int arg0);
-
-int __cnet_SendReq_PersonalDataChange(void);
-
-void _cnet_RecvFromLbs_AnswerPersonalDataChange(void);
-
-
-int cnLBS_Send_PersonalData();
-
-
-
 /* Outbreak's value: 0xAF (source: GV(0xB4, 0xD2)) */
 // src: MH1 0x005A3570
 void __cnet_SendSet_PersonalDataName(void) {
@@ -124,7 +113,6 @@ void __cnet_SendSet_PersonalDataName(void) {
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
-
 
 /* Outbreak's value: 0xB0 (source: GV(0xB5, 0xD3)) */
 // src: MH1 0x005A35E0
@@ -137,7 +125,6 @@ void __cnet_SendSet_PersonalDataZip(void) {
     Write_Socket(&send_work);
 }
 
-
 /* Outbreak's value: 0xB1 (source: GV(0xB6, 0xD4)) */
 // src: MH1 0x005A3650
 void __cnet_SendSet_PersonalDataAddress(void) {
@@ -148,7 +135,6 @@ void __cnet_SendSet_PersonalDataAddress(void) {
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
-
 
 /* Outbreak's value: 0xB2 (source: GV(0xB7, 0xD5)) */
 // src: MH1 0x005A36C0
@@ -161,7 +147,6 @@ void __cnet_SendSet_PersonalDataTelephone(void) {
     Write_Socket(&send_work);
 }
 
-
 /* Outbreak's value: 0xB3 (source: GV(0xB8, 0xD6)) */
 // src: MH1 0x005A3730
 void __cnet_SendSet_PersonalDataAge(void) {
@@ -170,7 +155,6 @@ void __cnet_SendSet_PersonalDataAge(void) {
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
-
 
 /* Outbreak's value: 0xB4 (source: GV(0xB9, 0xD7)) */
 // src: MH1 0x005A3780
@@ -183,7 +167,6 @@ void __cnet_SendSet_PersonalDataMailAddress(void) {
     Write_Socket(&send_work);
 }
 
-
 /* Outbreak's value: 0xB5 (source: GV(0xBA, 0xD8)) */
 // src: MH1 0x005A37F0
 int __cnet_SendReq_PersonalDataRegisted(void) {
@@ -193,12 +176,7 @@ int __cnet_SendReq_PersonalDataRegisted(void) {
     return cmd;
 }
 
-void _cnet_RecvFromLbs_AnswerPersonalDataRegisted(void);
-
-void _cnet_CallBack_Result_PersonalDataChange(CNET_RES res);
-
 void __cnet_bgProg_RegistPersonalData(void);
-
 
 // src: MH1 0x005A39D0
 void __cnet_KeepEntryFloorInfo(kind, val)
@@ -217,7 +195,6 @@ s8 val; {
     }
 }
 
-
 // src: MH1 0x005A3A30
 void __cnet_ClearEntryFloorInfo(int kind) {
     switch (kind & 0xFF) {
@@ -233,7 +210,6 @@ void __cnet_ClearEntryFloorInfo(int kind) {
     }
 }
 
-
 // src: MH1 0x005A3A90
 void __cnet_SetEntryFloorInfo(int kind) {
     switch (kind & 0xFF) {
@@ -248,19 +224,6 @@ void __cnet_SetEntryFloorInfo(int kind) {
         break;
     }
 }
-
-int cnLBS_Read_PlazaAllocation(int unused, int val, int cb);
-
-int cnLBS_Read_PlazaCount(int arg0);
-
-int cnLBS_Get_PlazaCount(u16 *arg0);
-
-void _cnet_RecvFromLbs_AnswerPlazaNumOfPlaza(void);
-
-int cnLBS_Read_PlazaName(int arg0, int arg1);
-
-int cnLBS_Get_PlazaName();
-
 
 // src: MH1 0x005A3CF0
 void _cnet_RecvFromLbs_AnswerPlazaName(void) {
@@ -278,17 +241,6 @@ void _cnet_RecvFromLbs_AnswerPlazaName(void) {
     _cnet_Return_CallBack(0xE);
 }
 
-int cnLBS_Read_PlazaJoinUser(int arg0, int arg1);
-
-int cnLBS_Get_mhPlazaJoinUser();
-
-void _cnet_RecvFromLbs_BothPlazaJoinUser(void);
-
-int cnLBS_Read_PlazaStatus(int arg0, int arg1);
-
-int cnLBS_Get_PlazaStatus(int idx, u8 *d);
-
-
 // src: MH1 0x005A3F60
 void _cnet_RecvFromLbs_BothPlazaStatus(void) {
     u8 st;
@@ -305,11 +257,6 @@ void _cnet_RecvFromLbs_BothPlazaStatus(void) {
     _cnet_Return_CallBack(0x10);
 }
 
-
-int cnLBS_Read_PlazaExplain(int arg0, int arg1);
-
-
-
 // src: MH1 0x005A4070
 void _cnet_RecvFromLbs_BothPlazaExplain(void) {
     char buf[0x108];
@@ -323,31 +270,6 @@ void _cnet_RecvFromLbs_BothPlazaExplain(void) {
     }
     _cnet_Return_CallBack(GV(0x11, 0x17));
 }
-
-
-int cnLBS_PlazaEntry();
-
-
-void _cnet_RecvFromLbs_AnswerPlazaEntry(void);
-
-
-int cnLBS_PlazaExit(int arg0);
-
-
-void _cnet_RecvFromLbs_AnswerPlazaExit(void);
-
-int cnLBS_Read_LobbyAllocation(int unused, int val, int cb);
-
-int cnLBS_Read_LobbyCount(int arg0);
-
-int cnLBS_Get_LobbyCount(u16 *arg0);
-
-void _cnet_RecvFromLbs_AnswerLobbyNumOfLobby(void);
-
-int cnLBS_Read_LobbyName(int arg0, int arg1);
-
-int cnLBS_Get_LobbyName();
-
 
 // src: MH1 0x005A4480
 void _cnet_RecvFromLbs_AnswerLobbyName(void) {
@@ -365,19 +287,6 @@ void _cnet_RecvFromLbs_AnswerLobbyName(void) {
     _cnet_Return_CallBack(0x13);
 }
 
-int cnLBS_Read_LobbyJoinUser(int arg0, int arg1);
-
-int cnLBS_Get_mhLobbyJoinUser();
-
-void _cnet_RecvFromLbs_BothLobbyJoinUser(void);
-
-int cnLBS_Read_LobbyStatus(int arg0, int arg1);
-
-
-int cnLBS_Get_LobbyStatus(int idx, u8 *d);
-
-
-
 // src: MH1 0x005A46F0
 void _cnet_RecvFromLbs_BothLobbyStatus(void) {
     u8 st;
@@ -394,7 +303,6 @@ void _cnet_RecvFromLbs_BothLobbyStatus(void) {
     _cnet_Return_CallBack(0x15);
 }
 
-
 // src: MH1 0x005A4780
 int cnLBS_Read_LobbyExplain(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
@@ -405,7 +313,6 @@ int cnLBS_Read_LobbyExplain(int arg0, int arg1) {
     }
     return -1;
 }
-
 
 // src: MH1 0x005A4800
 void _cnet_RecvFromLbs_AnswerLobbyExplain(void) {
@@ -420,37 +327,6 @@ void _cnet_RecvFromLbs_AnswerLobbyExplain(void) {
     }
     _cnet_Return_CallBack(0x16);
 }
-
-
-int cnLBS_LobbyEntry();
-
-
-void _cnet_RecvFromLbs_AnswerLobbyEntry(void);
-
-int cnLBS_LobbyExit(int arg0);
-
-void _cnet_RecvFromLbs_AnswerLobbyExit(void);
-
-
-int cnLBS_Read_RoomAllocation(int unused, int val, int cb);
-
-
-int cnLBS_Read_RoomCount(int arg0);
-
-int cnLBS_Get_RoomCount(u16 *arg0);
-
-void _cnet_RecvFromLbs_AnswerRoomNumOfRoom(void);
-
-int cnLBS_Read_RoomJoinUser(int arg0, int arg1);
-
-int cnLBS_Get_mhRoomJoinUser();
-
-void _cnet_RecvFromLbs_BothRoomJoinUser(void);
-
-int cnLBS_Read_RoomStatus(int arg0, int arg1);
-
-int cnLBS_Get_RoomStatus(int idx, u8 *d);
-
 
 // src: MH1 0x005A4D00
 void _cnet_RecvFromLbs_BothRoomStatus(void) {
@@ -468,11 +344,6 @@ void _cnet_RecvFromLbs_BothRoomStatus(void) {
     _cnet_Return_CallBack(0x1A);
 }
 
-int cnLBS_Read_RoomName(int arg0, int arg1);
-
-int cnLBS_Get_RoomName();
-
-
 // src: MH1 0x005A4E50
 void _cnet_RecvFromLbs_BothRoomName(void) {
     char buf[0x108];
@@ -489,11 +360,6 @@ void _cnet_RecvFromLbs_BothRoomName(void) {
     _cnet_Return_CallBack(0x18);
 }
 
-int cnLBS_Read_RoomExplain(int arg0, int arg1);
-
-int cnLBS_Get_RoomExplain();
-
-
 // src: MH1 0x005A4FD0
 void _cnet_RecvFromLbs_BothRoomExplain(void) {
     char buf[0x108];
@@ -507,9 +373,6 @@ void _cnet_RecvFromLbs_BothRoomExplain(void) {
     }
     _cnet_Return_CallBack(0x1B);
 }
-
-int cnLBS_Read_RoomJoinInfo(int arg0, int arg1);
-
 
 // src: MH1 0x005A50F0
 int cnLBS_Get_RoomJoinInfo(idx, a, b, c, d, e)
@@ -527,41 +390,11 @@ u16 *e; {
     return 0;
 }
 
-int __cnet_SendReq_RoomJoinInfo(int arg0);
-
-void _cnet_RecvFromLbs_BothRoomJoinInfo(void);
-
-
-int cnLBS_RoomCreate();
-
-
-void _cnet_RecvFromLbs_AnswerRoomCreate(void);
-
-int cnLBS_Set_RoomRule();
-
-int cnLBS_Set_RoomRuleFinish(int arg0);
-
-
-int cnLBS_RoomEntry();
-
-
-void _cnet_RecvFromLbs_AnswerRoomEntry(void);
-
-int cnLBS_RoomExit(int arg0);
-
-int cnLBS_Read_RoomProperty(int arg0, int arg1);
-
-
 // src: MH1 0x005A5610
 int cnLBS_Get_RoomProperty(int idx, int *d) {
     *d = CnetSys_w.room[(u16)idx - 1].prop;
     return 0;
 }
-
-
-int __cnet_SendReq_RoomProperty(int arg0);
-
-
 
 // src: MH1 0x005A56B0
 void _cnet_RecvFromLbs_BothRoomProperty(void) {
@@ -578,51 +411,11 @@ void _cnet_RecvFromLbs_BothRoomProperty(void) {
     _cnet_Return_CallBack(GV(0x29, 0x23));
 }
 
-int cnLBS_Set_RoomProperty(int arg0, int arg1);
-
-
-int __cnet_SendReq_SetRoomProperty(int arg0);
-
-
-void _cnet_RecvFromLbs_AnswerSetRoomProperty(void);
-
-
 // src: MH1 0x005A5840
 int cnLBS_Get_RoomLeaveUser(CNET_B5C *d) {
     *d = CnetSys_w.leave_user;
     return 0;
 }
-
-
-void _cnet_RecvFromLbs_NoticeRoomCommer(void);
-
-
-
-void _cnet_RecvFromLbs_NoticeRoomLeaver(void);
-
-
-void _sub_InOutRoomMember();
-
-void _sub_ReceiveJoinUser();
-
-
-int cnLBS_Read_RoomRuleAllocation(int val, int cb);
-
-
-int cnLBS_Read_RoomRuleCount(int arg0, int arg1);
-
-int cnLBS_Read_RoomNamePermission(int arg0, int arg1);
-
-void _cnet_RecvFromLbs_AnswerRoomNamePermission(void);
-
-int __cnet_SendReq_RoomNamePermission(int arg0);
-
-
-int cnLBS_Read_RoomPasswordPermission(int arg0, int arg1);
-
-
-void _cnet_RecvFromLbs_AnswerRoomPasswordPermission(void);
-
 
 /* Outbreak's value: 0x56 (source: CNRR(0x57, 0x95)) */
 // src: MH1 0x005A5DC0
@@ -634,16 +427,7 @@ int __cnet_SendReq_RoomPasswordPermission(int arg0) {
     return cmd;
 }
 
-int cnLBS_Read_RoomPasswordInfo(int arg0, int arg1);
-
-int cnLBS_Get_RoomPasswordInfo(int idx, u8 *d);
-
-
 int __cnet_SendReq_RoomPasswordInfo(int arg0);
-
-
-void _cnet_RecvFromLbs_BothRoomPasswordInfo(void);
-
 
 /* Outbreak's value: 0x440 (source: MH2V(GV(0x300, 0x3C0), 0x3CC)) */
 // src: MH1 0x005A5FD0
@@ -661,17 +445,9 @@ int cb; {
     return -1;
 }
 
-int cnLBS_Get_RoomMemberList();
-
 int __cnet_SendReq_RoomMember(int arg0);
 
-void _cnet_RecvFromLbs_AnswerRoomMember(void);
-
-
 /* Outbreak's value: 0x440 (source: GV(0x300, 0x3C0)) */
-void __cnet_Recv_RoomMember(void);
-
-
 
 // src: MH1 0x005A61D0
 void _cnet_RecvFromLbs_AnswerAppointJump(void) {
@@ -684,25 +460,6 @@ void _cnet_RecvFromLbs_AnswerAppointJump(void) {
     _cnet_Return_CallBack(0);
 }
 
-int cnLBS_TopPageJump(int arg0);
-
-
-void _cnet_RecvFromLbs_AnswerTopPageJump(void);
-
-
-int __cnet_SendReq_TopPageJump(void);
-
-int cnLBS_Read_RoomRuleCaption(int arg0, int arg1, int arg2);
-
-int cnLBS_Read_RoomRuleChoiceCount(int arg0, int arg1, int arg2);
-
-int cnLBS_Read_RoomRuleNow(int arg0, int arg1, int arg2);
-
-int cnLBS_Read_RoomRuleChoicePermission(int arg0, int arg1, int arg2);
-
-int cnLBS_Read_RoomRuleChoiceName(int arg0, int arg1, int arg2, int arg3);
-
-
 // src: MH1 0x005A65D0
 int cnLBS_Read_RoomRuleChoiceControl(int arg0, int arg1, int arg2, int arg3) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg3);
@@ -713,19 +470,6 @@ int cnLBS_Read_RoomRuleChoiceControl(int arg0, int arg1, int arg2, int arg3) {
     }
     return -1;
 }
-
-int cnetGet_Room_LastRecvNumber(u16 *arg0);
-
-int cnLBS_Get_RoomRuleAllocation();
-
-
-void _cnet_RecvFromLbs_BothGameJoin(void);
-
-
-void _cnet_RecvFromLbs_AnswerRoomNumOfRule(void);
-
-void _cnet_RecvFromLbs_AnswerRuleListHeadWord(void);
-
 
 // src: MH1 0x005A67D0
 void _cnet_RecvFromLbs_AnswerRuleListPermission(void) {
@@ -740,7 +484,6 @@ void _cnet_RecvFromLbs_AnswerRuleListPermission(void) {
     _cnet_Return_CallBack(0);
 }
 
-
 // src: MH1 0x005A6840
 void _cnet_RecvFromLbs_AnswerRuleListNow(void) {
     u8 n;
@@ -753,7 +496,6 @@ void _cnet_RecvFromLbs_AnswerRuleListNow(void) {
     }
     _cnet_Return_CallBack(0);
 }
-
 
 // src: MH1 0x005A68B0
 void _cnet_RecvFromLbs_AnswerRuleListNumOf(void) {
@@ -768,31 +510,6 @@ void _cnet_RecvFromLbs_AnswerRuleListNumOf(void) {
     _cnet_Return_CallBack(0);
 }
 
-void _cnet_RecvFromLbs_AnswerRuleListName(void);
-
-void _cnet_RecvFromLbs_AnswerRuleControl(void);
-
-void _cnet_RecvFromLbs_AnswerRoomSetName(void);
-
-void _cnet_RecvFromLbs_AnswerRoomSetRule(void);
-
-void _cnet_RecvFromLbs_AnswerRoomSetFinish(void);
-
-void _cnet_RecvFromLbs_BothRoomExit(void);
-
-
-void _cnet_RecvFromLbs_NoticePlazaRemove(void);
-
-
-
-void _cnet_RecvFromLbs_NoticeLobbyRemove(void);
-
-
-
-void _cnet_RecvFromLbs_NoticeRoomRemove(void);
-
-
-
 // src: MH1 0x005A6DE0
 void _cnet_RecvFromLbs_AnswerRoomRestTime(void) {
     u16 t;
@@ -803,8 +520,13 @@ void _cnet_RecvFromLbs_AnswerRoomRestTime(void) {
     _cnet_Return_CallBack(0);
 }
 
+/* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
+void _cnet_RecvFromLbs_AnswerChatBinaryTU(void) {
+    _cnet_Return_CallBack(0);
+}
 
-void __cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20(CNET_RES res);
-
-
-void _cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60(CNET_RES res);
+// src: MH1 0x005ABB70 (the same code as _cnet_RecvFromLbs_NoticeChatBinary, other symbols)
+void _cnet_RecvFromLbs_NoticeChatBinaryTU(void) {
+    GetRecvDataOption3(CNWP(0x375C0), 0x300, GetRecvDataOption3(CNWP(0x375B8), 8, &recv_work));
+    CNEVT(0xC, 13);
+}

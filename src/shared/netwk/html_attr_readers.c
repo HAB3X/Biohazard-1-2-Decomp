@@ -1,8 +1,10 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/html_attr_readers.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* NETWK.BIN: the browser's HTML attribute readers.
+ *
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/html_attr_readers.c.
+ * MH2's names stay in the code; the game's
+ * symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+ * Everything else of MH2's file is
+ * a declaration here. */
 #define Html_LookupKeyword get_input_type
 #define Html_ReadMetaContent get_tag_in_parameter3
 #define gCharClass D_005E46F0
@@ -18,8 +20,6 @@ s32 strncmp(const char *, const char *, s32);
 s32 strlen(const char *s);
 s32 strncmp(const char *a, const char *b, s32 n);
 
-extern u8 gFullCharWidths[2][8];
-extern u8 gHalfCharWidths[2][8];
 extern HtmlColor gHtmlColorNames[];
 extern char gHtmlHash[];
 
@@ -28,13 +28,6 @@ static inline void Html_MaxU16(u16 *dst, s32 value) {
         *dst = value;
     }
 }
-
-void Html_SetCharWidths(u8 bold);
-
-void Html_NoteBottom(HtmlPen *pen);
-
-void Html_ReadAttrValue(u8 **cur, char *buf, s32 size);
-
 
 /* Html_ReadAttrValue for keywords: the value upper-cased, no Shift-JIS. */
 // src: MH2 0x007490E0
@@ -96,6 +89,65 @@ end:
     *cur = pos;
 }
 
+// src: MH2 0x007490E0 (the code of Html_ReadAttrKeyword)
+void get_tag_in_parameter2(u8 **cur, char *buf, s32 size)
+{
+    u8 *pos;
+    s32 state;
+    s32 n;
+    s32 ch;
+    u8 charClass;
+
+    pos = *cur;
+    state = 0;
+    n = 0;
+    while ((ch = *pos) != 0) {
+        if (n > size - 2) {
+            break;
+        }
+        switch (state) {
+        case 0:
+            if (ch == '=') {
+                state = 1;
+            } else {
+                state = 1;
+                goto end;   /* no '=': the attribute has no value */
+            }
+            break;
+        case 1:
+            if (ch == '"') {
+                state = 2;
+            } else {
+                state = 3;
+                continue;
+            }
+            break;
+        case 2:
+            if (ch == '"') {
+                *buf = 0;
+                *cur = pos;
+                return;
+            }
+            *buf++ = gToUpper[(u8)ch];
+            n++;
+            break;
+        case 3:
+            charClass = gCharClass[(u8)ch];
+            if (charClass & HTML_CHAR_VALUE_END) {
+                *buf = 0;
+                *cur = pos;
+                return;
+            }
+            *buf++ = gToUpper[(u8)ch];
+            n++;
+            break;
+        }
+        pos++;
+    }
+end:
+    *buf = 0;
+    *cur = pos;
+}
 
 /* Html_ReadAttrValue for <META CONTENT=...>: the value ends at `"` or `;`. */
 // src: MH2 0x00749220
@@ -145,17 +197,6 @@ end:
     *cur = pos;
 }
 
-s32 Html_ParseColor(char *str);
-
-s32 Html_ParseNumber(char *str);
-
-s32 Html_ParseLength(char *str, s32 whole);
-
-s32 Html_ParseFontSize(char *str);
-
-u8 *Html_SkipSpaces(u8 *pos);
-
-
 /* A keyword: s upper-cased, looked up in table (size bytes of HtmlKeyword);
  * its value, or 0. */
 // src: MH2 0x00749840
@@ -197,7 +238,6 @@ extern char gHtmlColorNames_4[];
 extern char gHtmlColorNames_5[];
 extern char gHtmlColorNames_6[];
 extern char gHtmlColorNames_7[];
-extern u32 D_00839F68[];
 extern char gHtmlColorNames_9[];
 extern char gHtmlColorNames_10[];
 extern char gHtmlColorNames_11[];
@@ -226,11 +266,6 @@ extern char gHtmlColorNames_33[];
 extern char gHtmlColorNames_34[];
 extern char gHtmlColorNames_35[];
 extern char gHtmlColorNames_36[];
-extern u32 D_0083A0F8[];
-extern u32 D_0083A108[];
-extern u32 D_0083A118[];
-extern u32 D_0083A128[];
-extern u32 D_0083A138[];
 extern char gHtmlColorNames_42[];
 extern char gHtmlColorNames_43[];
 extern char gHtmlColorNames_44[];
@@ -262,14 +297,6 @@ extern char gHtmlColorNames_69[];
 extern char gHtmlColorNames_70[];
 extern char gHtmlColorNames_71[];
 extern char gHtmlColorNames_72[];
-extern u32 D_0083A2F8[];
-extern u32 D_0083A308[];
-extern u32 D_0083A318[];
-extern u32 D_0083A328[];
-extern u32 D_0083A338[];
-extern u32 D_0083A348[];
-extern u32 D_0083A358[];
-extern u32 D_0083A368[];
 extern char gHtmlColorNames_81[];
 extern char gHtmlColorNames_82[];
 extern char gHtmlColorNames_83[];
@@ -277,11 +304,6 @@ extern char gHtmlColorNames_84[];
 extern char gHtmlColorNames_85[];
 extern char gHtmlColorNames_86[];
 extern char gHtmlColorNames_87[];
-extern u32 D_0083A3D8[];
-extern u32 D_0083A3E8[];
-extern u32 D_0083A3F8[];
-extern u32 D_0083A408[];
-extern u32 D_0083A418[];
 extern char gHtmlColorNames_93[];
 extern char gHtmlColorNames_94[];
 extern char gHtmlColorNames_95[];
@@ -297,10 +319,6 @@ extern char gHtmlColorNames_104[];
 extern char gHtmlColorNames_105[];
 extern char gHtmlColorNames_106[];
 extern char gHtmlColorNames_107[];
-extern u32 D_0083A508[];
-extern u32 D_0083A518[];
-extern u32 D_0083A528[];
-extern u32 D_0083A538[];
 extern char gHtmlColorNames_112[];
 extern char gHtmlColorNames_113[];
 extern char gHtmlColorNames_114[];
@@ -337,10 +355,7 @@ extern char gHtmlColorNames_144[];
 extern char gHtmlColorNames_145[];
 extern char gHtmlColorNames_146[];
 extern u8 gCharClass[256];
-extern u8 gHexDigitValues[256];
 extern u8 gToUpper[256];
-extern char *gHtmlEntityNames[10];
-extern char gHtmlEntityChars[12];
 extern HtmlColor gHtmlColorNames[148];
 
 #pragma rodata on
@@ -353,13 +368,6 @@ extern char gHtmlEntityNames_5[8];
 extern char gHtmlEntityNames_6[8];
 extern char gHtmlEntityNames_7[8];
 extern char gHtmlEntityNames_8[8];
-extern char gHtmlAmpersand[8];
-extern char gHtmlBlack[8];
-extern char gHtmlBlue[8];
-extern char gHtmlShapeRect[8];
-extern char gHtmlMethodPost[8];
-extern char gHtmlFontSizeDefault[8];
-extern char gHtmlRefresh[8];
 extern char gHtmlColorNames_0[16];
 extern char gHtmlColorNames_1[16];
 extern char gHtmlColorNames_2[8];

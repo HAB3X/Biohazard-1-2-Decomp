@@ -1,8 +1,10 @@
-/* From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/inflate.c.
-   The functions below compile to the same bytes as Outbreak's. MH2's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH2's file is
-   a declaration here. */
+/* NETWK.BIN: zlib's inflate.
+ *
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/inflate.c.
+ * MH2's names stay in the code; the game's
+ * symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+ * Everything else of MH2's file is
+ * a declaration here. */
 
 #include "mh2/common.h"
 #define ZLIB_INTERNAL
@@ -10,17 +12,15 @@
 
 #pragma optimization_level 4
 
-extern const uInt border[];
-
-
 /* inflate_blocks_new: allocates the block state, its huft space and the
  * window (w bytes); c is the check function (adler32, or NULL for raw). */
 // src: MH2 0x00753C10
 inflate_blocks_statef *inflate_blocks_new(z_streamp z, check_func c, uInt w) {
     inflate_blocks_statef *s;
 
-    if ((s = (inflate_blocks_statef *)ZALLOC(z, 1, sizeof(struct inflate_blocks_state))) == Z_NULL)
+    if ((s = (inflate_blocks_statef *)ZALLOC(z, 1, sizeof(struct inflate_blocks_state))) == Z_NULL) {
         return s;
+    }
     if ((s->hufts = (inflate_huft *)ZALLOC(z, sizeof(inflate_huft), MANY)) == Z_NULL)
     {
         ZFREE(z, s);
@@ -39,9 +39,6 @@ inflate_blocks_statef *inflate_blocks_new(z_streamp z, check_func c, uInt w) {
     return s;
 }
 
-int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r);
-
-
 /* inflate_blocks_free: frees the window, the huft space and the state. */
 // src: MH2 0x00754C80
 int inflate_blocks_free(inflate_blocks_statef *s, z_streamp z) {
@@ -51,7 +48,6 @@ int inflate_blocks_free(inflate_blocks_statef *s, z_streamp z) {
     ZFREE(z, s);
     return Z_OK;
 }
-
 
 /* ---- infcodes.c ---- */
 
@@ -72,9 +68,6 @@ inflate_codes_statef *inflate_codes_new(uInt bl, uInt bd, inflate_huft *tl, infl
     return c;
 }
 
-int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r);
-
-
 /* inflate_codes_free */
 // src: MH2 0x007557F0
 void inflate_codes_free(inflate_codes_statef *c, z_streamp z) {
@@ -85,7 +78,6 @@ void inflate_codes_free(inflate_codes_statef *c, z_streamp z) {
 
 #define GRABBITS(j) {while(k<(j)){b|=((uLong)NEXTBYTE)<<k;k+=8;}}
 #define UNGRAB {c=z->avail_in-n;c=(k>>3)<c?k>>3:c;n+=c;p-=c;k-=c<<3;}
-
 
 /* inflate_fast: the fast loop of inflate_codes, while at least 258 bytes
  * of window and 10 bytes of input are left. */
@@ -240,14 +232,14 @@ int inflate_fast(uInt bl, uInt bd, inflate_huft *tl, inflate_huft *td, inflate_b
 
 #pragma dont_reuse_strings reset
 
-
 /* ---- inflate.c ---- */
 
 /* inflateReset */
 // src: MH2 0x00755DD0
 int inflateReset(z_streamp z) {
-    if (z == Z_NULL || z->state == Z_NULL)
+    if (z == Z_NULL || z->state == Z_NULL) {
         return Z_STREAM_ERROR;
+    }
     z->total_in = z->total_out = 0;
     z->msg = Z_NULL;
     z->state->mode = z->state->nowrap ? BLOCKS : METHOD;
@@ -255,21 +247,75 @@ int inflateReset(z_streamp z) {
     return Z_OK;
 }
 
-
 /* inflateEnd */
 // src: MH2 0x00755E40
 int inflateEnd(z_streamp z) {
-    if (z == Z_NULL || z->state == Z_NULL || z->zfree == Z_NULL)
+    if (z == Z_NULL || z->state == Z_NULL || z->zfree == Z_NULL) {
         return Z_STREAM_ERROR;
-    if (z->state->blocks != Z_NULL)
+    }
+    if (z->state->blocks != Z_NULL) {
         inflate_blocks_free(z->state->blocks, z);
+    }
     ZFREE(z, z->state);
     z->state = Z_NULL;
     return Z_OK;
 }
 
-int inflateInit2_(z_streamp z, int w, const char *version, int stream_size);
+// src: MH2 0x00755EC0 (the code of inflateInit2_)
+int inflateInit2_(z_streamp z, int w, const char *version, int stream_size)
+{
+    if (version == Z_NULL || version[0] != ZLIB_VERSION[0] ||
+        stream_size != sizeof(z_stream)) {
+        return Z_VERSION_ERROR;
+    }
 
+    /* initialize state */
+    if (z == Z_NULL) {
+        return Z_STREAM_ERROR;
+    }
+    z->msg = Z_NULL;
+    if (z->zalloc == Z_NULL)
+    {
+        z->zalloc = zcalloc;
+        z->opaque = (voidpf)0;
+    }
+    if (z->zfree == Z_NULL) {
+        z->zfree = zcfree;
+    }
+    if ((z->state = (struct internal_state *)ZALLOC(z, 1, sizeof(struct internal_state))) == Z_NULL) {
+        return Z_MEM_ERROR;
+    }
+    z->state->blocks = Z_NULL;
+
+    /* handle undocumented nowrap option (no zlib header or check) */
+    z->state->nowrap = 0;
+    if (w < 0)
+    {
+        w = -w;
+        z->state->nowrap = 1;
+    }
+
+    /* set window size */
+    if (w < 8 || w > 15)
+    {
+        inflateEnd(z);
+        return Z_STREAM_ERROR;
+    }
+    z->state->wbits = (uInt)w;
+
+    /* create inflate_blocks state */
+    if ((z->state->blocks =
+         inflate_blocks_new(z, z->state->nowrap ? Z_NULL : adler32, (uInt)1 << w))
+        == Z_NULL)
+    {
+        inflateEnd(z);
+        return Z_MEM_ERROR;
+    }
+
+    /* reset state */
+    inflateReset(z);
+    return Z_OK;
+}
 
 /* inflateInit_ */
 // src: MH2 0x00756040
@@ -283,22 +329,11 @@ int inflateInit_(z_streamp z, const char *version, int stream_size) {
 #define NEEDBYTE {if(z->avail_in==0)return r;r=f;}
 #define NEXTBYTE (z->avail_in--,z->total_in++,*z->next_in++)
 
-int inflate(z_streamp z, int f);
-
 #undef NEEDBYTE
 #undef NEXTBYTE
 
-extern const uInt cplens[31];
-
-extern const uInt cplext[31];
-extern const uInt cpdist[30];
-extern const uInt cpdext[30];
-
-#define BMAX 15 /* maximum bit length of any code */
-
 int huft_build(uIntf *b, uInt n, uInt s, const uIntf *d, const uIntf *e,
                         inflate_huft **t, uIntf *m, inflate_huft *hp, uInt *hn, uIntf *v);
-
 
 /* inflate_trees_bits: the tree of the 19 code-length codes. */
 extern char D_005FB010[];
@@ -309,12 +344,13 @@ int inflate_trees_bits(uIntf *c, uIntf *bb, inflate_huft **tb, inflate_huft *hp,
     uInt hn = 0; /* hufts used in space */
     uIntf *v;    /* work area for huft_build */
 
-    if ((v = (uIntf *)ZALLOC(z, 19, sizeof(uInt))) == Z_NULL)
+    if ((v = (uIntf *)ZALLOC(z, 19, sizeof(uInt))) == Z_NULL) {
         return Z_MEM_ERROR;
+    }
     r = huft_build(c, 19, 19, (uIntf *)Z_NULL, (uIntf *)Z_NULL, tb, bb, hp, &hn, v);
-    if (r == Z_DATA_ERROR)
+    if (r == Z_DATA_ERROR) {
         z->msg = (char *)D_005FB010 /* "oversubscribed dynamic bit lengths tree" */;
-    else if (r == Z_BUF_ERROR || *bb == 0)
+    } else if (r == Z_BUF_ERROR || *bb == 0)
     {
         z->msg = (char *)D_005FB040 /* "incomplete dynamic bit lengths tree" */;
         r = Z_DATA_ERROR;
@@ -322,6 +358,3 @@ int inflate_trees_bits(uIntf *c, uIntf *bb, inflate_huft **tb, inflate_huft *hp,
     ZFREE(z, v);
     return r;
 }
-
-int inflate_trees_dynamic(uInt nl, uInt nd, uIntf *c, uIntf *bl, uIntf *bd, inflate_huft **tl,
-                  inflate_huft **td, inflate_huft *hp, z_streamp z);

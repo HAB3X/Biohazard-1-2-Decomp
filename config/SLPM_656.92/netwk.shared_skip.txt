@@ -66,16 +66,19 @@ clr_move_work  # try.py: 5 of 15 instructions differ (13 here)
 clr_set_work  # try.py: 1 of 13 instructions differ
 cnLBS_Get_ChatBinary  # bytes: links, but differs
 cnLBS_Get_GameServerAddress  # bytes: links, but differs
+cnLBS_Get_LobbyStatus  # bytes: links, but differs
 cnLBS_Get_MatchEntryJoinUser  # bytes: links, but differs
 cnLBS_Get_MatchInfomation  # bytes: links, but differs
 cnLBS_Get_RecvMessage  # bytes: links, but differs
 cnLBS_Get_RoomJoinInfo  # bytes: links, but differs
 cnLBS_Get_RoomProperty  # bytes: links, but differs
+cnLBS_Get_ServerMessage  # bytes: links, but differs
 cnLBS_Init_LoginLobbyServer  # bytes: links, but differs
 cnLBS_LoginLobbyServer  # bytes: links, but differs
 cnLBS_LogoutLobbyServer  # link: uses a discarded function
 cnLBS_MatchStart  # try.py: 1 of 16 instructions differ
 cnLBS_Read_MatchInfomation  # bytes: links, but differs
+cnLBS_Read_PlazaName  # bytes: links, but differs
 cnLBS_Read_RoomExplain  # link: uses a discarded function
 cnLBS_Read_RoomName  # link: undefined reference to `__cnet_SendReq_PieceName'
 cnLBS_Read_TimingValue  # link: uses a discarded function
@@ -112,20 +115,33 @@ func_00552BA0  # try.py: 21 of 2 instructions differ (21 here)
 func_00552C40  # try.py: 8 of 2 instructions differ (8 here)
 func_00553450  # try.py: 16 of 16 instructions differ (6 here)
 func_00559000  # link: uses a discarded function
+func_0055A700  # bytes: links, but differs
+func_0055A7D0  # link: undefined reference to `__cnet_SendReq_PieceStatus'
+func_0055A980  # try.py: 1 of 16 instructions differ
 func_0055AB90  # bytes: links, but differs
+func_0055AEE0  # bytes: links, but differs
+func_0055B020  # link: uses a discarded function
+func_0055B090  # link: uses a discarded function
 func_0055B520  # link: undefined reference to `func_0055E250'
 func_0055B590  # link: uses a discarded function
+func_0055B7F0  # link: undefined reference to `func_0055B890'
 func_0055BD80  # link: undefined reference to `func_0055E2C0'
 func_0055BE00  # link: undefined reference to `func_0055E350'
 func_0055BE80  # link: undefined reference to `func_0055E3E0'
+func_0055C010  # link: undefined reference to `__cnet_SendReq_RuleControl'
 func_0055C180  # try.py: 1 of 34 instructions differ
+func_0055C6A0  # link: undefined reference to `func_0055C710'
 func_0055E820  # try.py: 1 of 29 instructions differ
 func_0055E8A0  # try.py: 1 of 29 instructions differ
+func_0055E920  # try.py: 1 of 33 instructions differ
 func_0055EC90  # bytes: links, but differs
+func_0055F0E0  # link: uses a discarded function
+func_0055FA80  # link: uses a discarded function
 func_00560500  # try.py: 1 of 15 instructions differ
 func_00560580  # try.py: 1 of 19 instructions differ
 func_00561350  # link: undefined reference to `func_00712920'
 func_00565C00  # try.py: 6 of 27 instructions differ (29 here)
+func_00574A10  # try.py: 16 of 54 instructions differ (53 here)
 func_0058D720  # link: uses a discarded function
 func_005A6DB0  # try.py: 7 of 39 instructions differ
 func_005A98C0  # try.py: 1 of 15 instructions differ
@@ -138,6 +154,8 @@ func_005BCE10  # try.py: 7 of 7 instructions differ (6 here)
 func_005BDD00  # link: undefined reference to `D_006A7D50'
 func_005D00D0  # link: undefined reference to `func_005D0110'
 func_005D00E0  # link: undefined reference to `func_005D0110'
+func_005D0F80  # link: undefined reference to `func_005D10B0'
+input_bit200_check_act_v2  # link: undefined reference to `func_0058D4F0'
 kbd_reibun_input_sub  # try.py: 1 of 15 instructions differ
 menu_build_entry_0xda_ret  # try.py: 1 of 19 instructions differ
 net_action_if_link_ready  # link: undefined reference to `func_001ACCC0'

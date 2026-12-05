@@ -1,17 +1,42 @@
-/* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/lobby/cnet/cnlbs.c.
-   The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of MH1's file is
-   a declaration here. */
+/* NETWK.BIN: the lobby server client's requests, replies and getters for users, plazas, lobbies and rooms.
+ *
+ * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/lobby/cnet/cnlbs.c.
+ * MH1's names stay in the code; the game's
+ * symbol lists give the asm the same names; a #define below maps a name to the one the asm uses. */
 #define SetSendData32 SetSendData8
 #define __cnet_SetEntryFloorInfo __cnet_ClearEntryFloorInfo
+#include "common.h"
 #include "mh1/lbnet_proto.h"
-#pragma readonly_strings on
 
-typedef struct { s16 a, b, c; } CPLACE3;
+/* Copies a login user's id. */
+int func_005562A0(int i, char *d) {
+    strcpy(d, CnetSys_w.login_users[(u8)i].id);
+    return 0;
+}
 
-typedef struct { s8 val; u8 pad[6]; } R7;
+/* Copies a login user's handle name. */
+int func_005562F0(int i, char *d) {
+    strcpy(d, CnetSys_w.login_users[(u8)i].handle);
+    return 0;
+}
 
+/* Copies a login user's mini data. */
+int func_00556340(int i, char *d) {
+    memcpy(d, CnetSys_w.login_users[(u8)i].mini, 0xF0);
+    return 0;
+}
+
+/* Copies the fourth login user's mini data. */
+int func_005563F0(void *d) {
+    memcpy(d, CnetSys_w.login_users[3].mini, 0xF0);
+    return 0;
+}
+
+/* Copies the server's last message. */
+int cnLBS_Get_ServerMessage(char *d) {
+    strcpy(d, CnetSys_w.srvmsg);
+    return 0;
+}
 
 // src: MH1 0x005A3400 (the code of MH1's cnLBS_RequestPersonalDataChange; calls __cnet_SendReq_MatchRejection)
 int func_00559000(int arg0) {
@@ -25,6 +50,64 @@ int func_00559000(int arg0) {
 }
 
 void func_0055C880();
+/* A burst request's result: 1 done, 2 failed. */
+void __cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20(CNET_RES res) {
+    if (res.val == 0) {
+        CnetSys_w.burst[9].res = 1;
+        return;
+    }
+    CnetSys_w.burst[9].res = 2;
+}
+
+int func_00559000();
+
+// src: MH1 0x005E7210 (the code of __cnet_bgProg_RegistPersonalData; calls func_00559000)
+void __cnet_bgProg_RegistPersonalData(void) {
+    CNET_BURST *b = &CnetSys_w.burst[GV(9, 11)];
+    CNET_RES res;
+
+    if (b->state != 0) {
+        switch (b->x21) {
+        case 0:
+            b->x21++;
+            b->res = 0;
+            func_00559000((int)__cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20);
+            break;
+        case 1:
+            if (b->res == 1) {
+                b->x21++;
+            } else if (b->res == 2) {
+                b->x21 = 5;
+            }
+            break;
+        case 2:
+            b->x21++;
+            b->res = 0;
+            cnLBS_Send_PersonalData((int)__cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20);
+            break;
+        case 3:
+            if (b->res == 1) {
+                b->x21++;
+            } else if (b->res == 2) {
+                b->x21 = 5;
+            }
+            break;
+        case 4:
+            res.val = 0;
+            b->state = 0;
+            b->x21 = 0;
+            b->cb(res, &res);
+            break;
+        case 5:
+            res.val = -1;
+            b->state = 0;
+            b->x21 = 0;
+            b->cb(res, &res);
+            break;
+        }
+    }
+}
+
 // src: MH1 0x005A3B00 (the code of MH1's cnLBS_Read_PlazaAllocation; calls func_0055C880)
 int func_005596D0(int unused, int val, int cb) {
     if (CnetSys_w.burst[2].state == 0) {
@@ -40,6 +123,135 @@ int func_005596D0(int unused, int val, int cb) {
 
 void func_0055BB50();
 int func_0055AC80();
+void func_0055CC60();
+/* The server answers with the number of plazas. */
+void func_005597C0(void) {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_NumOfPiece(&CNET_F1(u16, 0x488c));
+    }
+    _cnet_Return_CallBack(0);
+}
+
+/* Joined users of a plaza from its table entry (n - 1). */
+int func_005599A0(int idx, u16 *d) {
+    *d = CnetSys_w.plaza[(u16)idx - 1].ja;
+    return 0;
+}
+
+void func_0055E6A0();
+/* The server tells how many users a plaza has. */
+void func_005599D0(void) {
+    u16 id;
+    u16 ja;
+
+    if (CnetSys_w.rres == 0) {
+        func_0055E6A0(&id, &ja);
+        CnetSys_w.plaza[id - 1].id = id;
+        CnetSys_w.plaza[id - 1].ja = ja;
+        CnetSys_w.last_id = id;
+        CnetSys_w.last_ja = ja;
+        CnetSys_w.plaza[id - 1].flags |= 1;
+    }
+    _cnet_Return_CallBack(0xf);
+}
+
+/* Starts burst request 3 with a 4-bit value and a callback; -1 while it is busy. */
+int func_00559DC0(int unused, int val, int cb) {
+    if (CnetSys_w.burst[3].state == 0) {
+        CnetSys_w.burst[3].cb = (void *)cb;
+        CnetSys_w.burst[3].val = val & 0xF;
+        CnetSys_w.burst[3].state = 1;
+        CnetSys_w.burst[3].run = func_0055CC60;
+        CnetSys_w.burst[3].x21 = 0;
+        return 0;
+    }
+    return -1;
+}
+
+/* The server answers with the number of lobbies. */
+void func_00559EB0(void) {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_NumOfPiece(&CNET_F1(u16, 0x488e));
+    }
+    _cnet_Return_CallBack(0);
+}
+
+/* Joined users of a lobby from its table entry (n - 1). */
+int func_0055A090(int idx, u16 *d) {
+    *d = CnetSys_w.lobby[(u16)idx - 1].ja;
+    return 0;
+}
+
+/* The server tells how many users a lobby has. */
+void func_0055A0C0(void) {
+    u16 id;
+    u16 ja;
+
+    if (CnetSys_w.rres == 0) {
+        func_0055E6A0(&id, &ja);
+        CnetSys_w.lobby[id - 1].id = id;
+        CnetSys_w.lobby[id - 1].ja = ja;
+        CnetSys_w.last_id = id;
+        CnetSys_w.last_ja = ja;
+        CnetSys_w.lobby[id - 1].flags |= 1;
+    }
+    _cnet_Return_CallBack(0x14);
+}
+
+/* A lobby's status from its table entry (n - 1). */
+int func_0055A1D0(int idx, u8 *d) {
+    *d = CnetSys_w.lobby[(u16)idx - 1].status;
+    return 0;
+}
+
+/* Copies a lobby's explain from its table entry (n - 1). */
+int func_0055A310(int idx, char *d) {
+    strcpy(d, CnetSys_w.lobby[(u16)idx - 1].explain);
+    return 0;
+}
+
+/* The server answers with the number of rooms. */
+void func_0055A650(void) {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_NumOfPiece(&CNET_F1(u16, 0x4890));
+    }
+    _cnet_Return_CallBack(0);
+}
+
+/* Joined users of a room from its table entry (n - 1). */
+int func_0055A700(int idx, u16 *d) {
+    *d = CnetSys_w.room[(u16)idx - 1].ja;
+    return 0;
+}
+
+/* The server tells how many users a room has. */
+void func_0055A730(void) {
+    u16 id;
+    u16 ja;
+
+    if (CnetSys_w.rres == 0) {
+        func_0055E6A0(&id, &ja);
+        CnetSys_w.room[id - 1].id = id;
+        CnetSys_w.room[id - 1].ja = ja;
+        CnetSys_w.last_id = id;
+        CnetSys_w.last_ja = ja;
+        CnetSys_w.room[id - 1].flags |= 1;
+    }
+    _cnet_Return_CallBack(0x19);
+}
+
+/* A room's status from its table entry (n - 1). */
+int cnLBS_Read_PlazaName(int idx, u8 *d) {
+    *d = CnetSys_w.room[(u16)idx - 1].status;
+    return 0;
+}
+
+/* Copies a room's name from its table entry (n - 1). */
+int func_0055A980(int idx, char *d) {
+    strcpy(d, CnetSys_w.room[(u16)idx - 1].name);
+    return 0;
+}
+
 // src: MH1 0x005A5070 (the code of MH1's cnLBS_Read_RoomJoinInfo; calls func_0055AC80)
 int func_0055AB90(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
@@ -87,6 +299,12 @@ int func_0055B590(int arg0, int arg1) {
     return -1;
 }
 
+/* A room's password information from its table entry (n - 1). */
+int cnLBS_Get_LobbyStatus(int idx, u8 *d) {
+    *d = CnetSys_w.room[(u16)idx - 1].pwinfo;
+    return 0;
+}
+
 // src: MH1 0x005A6150 (the code of MH1's _cnet_RecvFromLbs_AnswerRoomMember; calls func_0055BB50)
 void func_0055BB10(void) {
     if (CNW(s8, 0xFEC) == 0) {
@@ -132,6 +350,14 @@ int func_0055BE80(int arg0, int arg1, int arg2) {
     return -1;
 }
 
+/* The server answers with a byte of the room rule table. */
+void func_0055C140(void) {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_Byte(&CNET_F1(u8, 0x9256));
+    }
+    _cnet_Return_CallBack(0);
+}
+
 // src: MH1 0x005A6750 (the code of MH1's _cnet_RecvFromLbs_AnswerRuleListHeadWord; calls func_00558980)
 void func_0055C180(void) {
     u8 n;
@@ -145,56 +371,57 @@ void func_0055C180(void) {
     _cnet_Return_CallBack(0);
 }
 
+/* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
+void func_0055C590(void) {
+    _cnet_Return_CallBack(0);
+}
+
+int func_0055C710();
+
+// src: MH1 0x005A5070 (the same code as func_0055AB90, other symbols)
+int func_0055C6A0(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = func_0055C710(arg0);
+        return slot;
+    }
+    return -1;
+}
+
+/* A burst request's result: 1 done, 2 failed. */
+void func_0055C7E0(CNET_RES res) {
+    if (res.val == 0) {
+        CnetSys_w.burst[2].res = 1;
+        return;
+    }
+    CnetSys_w.burst[2].res = 2;
+}
+
+void func_0055EFB0();
+/* Receives the annex's member list. */
+void func_0055EED0(void) {
+    memset(CnetSys_w.annex_member, 0, 0x440);
+    func_0055EFB0(&CnetSys_w.n_annex_member, CnetSys_w.annex_member);
+}
+
+/* Receives the lobby's member list. */
+void func_0055EF70(void) {
+    memset(CnetSys_w.lobby_member, 0, 0x440);
+    func_0055EFB0(&CnetSys_w.n_lobby_member, CnetSys_w.lobby_member);
+}
+
 // src: MH1 0x005A2A20
 void _cnet_RecvFromLbs_NoticeMailMessage(void) {
     __cnet_Recv_MailMessage();
     _cnetEvent_JumpCallBack(3, 0);
 }
 
-int cnLBS_SendMessage(int arg0, int arg1);
-
-void cnLBS_Get_RecvMessage(char *a, char *b, char *c);
-
-void _cnet_RecvFromLbs_AnswerSendMail(void);
-
 int __cnet_SendReq_SendMail(int arg0, int arg1);
 
 void __cnet_Recv_MailMessage(void);
 
-int cnLBS_SerchUserPlace(int arg0, int arg1);
-
-void cnLBS_Get_SerchUserPlace(u16 *arg0, u16 *arg1, u16 *arg2, u8 *arg3);
-
-void cnLBS_Get_SerchUserPlaceMessage(char *d);
-
-void _cnet_RecvFromLbs_AnswerSearchUser(void);
-
-int __cnet_SendReq_SearchUser(int arg0);
-
 void __cnet_Recv_SearchUser(void);
-
-void _cnet_RecvFromLbs_RequestAdminMessage(void);
-
-void cnLBS_AnswerAdminMessage(void);
-
-int cnLBS_ConditionSearchUser();
-
-int cnLBS_Get_ConditionSearchUser(void **arg0);
-
-int __cnet_SendReq_ConditionSearchUser(CNET_COND c);
-
-int __cnet_Send_ConditionSearchUserCertify(int arg0);
-
-void _cnet_RecvFromLbs_AnswerConditionSearchUser(void);
-
-int cnLBS_RegistPersonalData();
-
-int cnLBS_RequestPersonalDataChange(int arg0);
-
-int __cnet_SendReq_PersonalDataChange(void);
-
-void _cnet_RecvFromLbs_AnswerPersonalDataChange(void);
-
 
 // src: MH1 0x005A34D0
 int cnLBS_Send_PersonalData(cb)
@@ -228,31 +455,9 @@ void __cnet_SendSet_PersonalDataMailAddress(void);
 
 int __cnet_SendReq_PersonalDataRegisted(void);
 
-void _cnet_RecvFromLbs_AnswerPersonalDataRegisted(void);
-
-void _cnet_CallBack_Result_PersonalDataChange(CNET_RES res);
-
-void __cnet_bgProg_RegistPersonalData(void);
-
-void __cnet_KeepEntryFloorInfo();
-
 void __cnet_ClearEntryFloorInfo(int kind);
 
 void __cnet_SetEntryFloorInfo(int kind);
-
-int cnLBS_Read_PlazaAllocation(int unused, int val, int cb);
-
-int cnLBS_Read_PlazaCount(int arg0);
-
-int cnLBS_Get_PlazaCount(u16 *arg0);
-
-void _cnet_RecvFromLbs_AnswerPlazaNumOfPlaza(void);
-
-int cnLBS_Read_PlazaName(int arg0, int arg1);
-
-int cnLBS_Get_PlazaName();
-
-void _cnet_RecvFromLbs_AnswerPlazaName(void);
 
 // src: MH1 0x005A3DB0
 int cnLBS_Read_PlazaJoinUser(int arg0, int arg1) {
@@ -264,10 +469,6 @@ int cnLBS_Read_PlazaJoinUser(int arg0, int arg1) {
     }
     return -1;
 }
-
-int cnLBS_Get_mhPlazaJoinUser();
-
-void _cnet_RecvFromLbs_BothPlazaJoinUser(void);
 
 // src: MH1 0x005A3EB0
 int cnLBS_Read_PlazaStatus(int arg0, int arg1) {
@@ -286,9 +487,6 @@ int cnLBS_Get_PlazaStatus(int idx, u8 *d) {
     return 0;
 }
 
-void _cnet_RecvFromLbs_BothPlazaStatus(void);
-
-
 // src: MH1 0x005A3FF0
 int cnLBS_Read_PlazaExplain(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
@@ -299,30 +497,6 @@ int cnLBS_Read_PlazaExplain(int arg0, int arg1) {
     }
     return -1;
 }
-
-void _cnet_RecvFromLbs_BothPlazaExplain(void);
-
-int cnLBS_PlazaEntry();
-
-void _cnet_RecvFromLbs_AnswerPlazaEntry(void);
-
-int cnLBS_PlazaExit(int arg0);
-
-void _cnet_RecvFromLbs_AnswerPlazaExit(void);
-
-int cnLBS_Read_LobbyAllocation(int unused, int val, int cb);
-
-int cnLBS_Read_LobbyCount(int arg0);
-
-int cnLBS_Get_LobbyCount(u16 *arg0);
-
-void _cnet_RecvFromLbs_AnswerLobbyNumOfLobby(void);
-
-int cnLBS_Read_LobbyName(int arg0, int arg1);
-
-int cnLBS_Get_LobbyName();
-
-void _cnet_RecvFromLbs_AnswerLobbyName(void);
 
 // src: MH1 0x005A4540
 int cnLBS_Read_LobbyJoinUser(int arg0, int arg1) {
@@ -335,10 +509,6 @@ int cnLBS_Read_LobbyJoinUser(int arg0, int arg1) {
     return -1;
 }
 
-int cnLBS_Get_mhLobbyJoinUser();
-
-void _cnet_RecvFromLbs_BothLobbyJoinUser(void);
-
 // src: MH1 0x005A4640
 int cnLBS_Read_LobbyStatus(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
@@ -350,17 +520,6 @@ int cnLBS_Read_LobbyStatus(int arg0, int arg1) {
     return -1;
 }
 
-int cnLBS_Get_LobbyStatus(int idx, u8 *d);
-
-void _cnet_RecvFromLbs_BothLobbyStatus(void);
-
-int cnLBS_Read_LobbyExplain(int arg0, int arg1);
-
-void _cnet_RecvFromLbs_AnswerLobbyExplain(void);
-
-int cnLBS_LobbyEntry();
-
-
 // src: MH1 0x005A4930
 void _cnet_RecvFromLbs_AnswerLobbyEntry(void) {
     if (CNW(s8, 0xFEC) == 0) {
@@ -368,11 +527,6 @@ void _cnet_RecvFromLbs_AnswerLobbyEntry(void) {
     }
     _cnet_Return_CallBack(0);
 }
-
-int cnLBS_LobbyExit(int arg0);
-
-void _cnet_RecvFromLbs_AnswerLobbyExit(void);
-
 
 // src: MH1 0x005A4A20
 int cnLBS_Read_RoomAllocation(int unused, int val, int cb) {
@@ -387,24 +541,6 @@ int cnLBS_Read_RoomAllocation(int unused, int val, int cb) {
     return -1;
 }
 
-int cnLBS_Read_RoomCount(int arg0);
-
-int cnLBS_Get_RoomCount(u16 *arg0);
-
-void _cnet_RecvFromLbs_AnswerRoomNumOfRoom(void);
-
-int cnLBS_Read_RoomJoinUser(int arg0, int arg1);
-
-int cnLBS_Get_mhRoomJoinUser();
-
-void _cnet_RecvFromLbs_BothRoomJoinUser(void);
-
-int cnLBS_Read_RoomStatus(int arg0, int arg1);
-
-int cnLBS_Get_RoomStatus(int idx, u8 *d);
-
-void _cnet_RecvFromLbs_BothRoomStatus(void);
-
 // src: MH1 0x005A4D90
 int cnLBS_Read_RoomName(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
@@ -415,10 +551,6 @@ int cnLBS_Read_RoomName(int arg0, int arg1) {
     }
     return -1;
 }
-
-int cnLBS_Get_RoomName();
-
-void _cnet_RecvFromLbs_BothRoomName(void);
 
 // src: MH1 0x005A4F10
 int cnLBS_Read_RoomExplain(int arg0, int arg1) {
@@ -431,21 +563,6 @@ int cnLBS_Read_RoomExplain(int arg0, int arg1) {
     return -1;
 }
 
-int cnLBS_Get_RoomExplain();
-
-void _cnet_RecvFromLbs_BothRoomExplain(void);
-
-int cnLBS_Read_RoomJoinInfo(int arg0, int arg1);
-
-int cnLBS_Get_RoomJoinInfo();
-
-int __cnet_SendReq_RoomJoinInfo(int arg0);
-
-void _cnet_RecvFromLbs_BothRoomJoinInfo(void);
-
-int cnLBS_RoomCreate();
-
-
 // src: MH1 0x005A5320
 void _cnet_RecvFromLbs_AnswerRoomCreate(void) {
     if (CNW(s8, 0xFEC) == 0) {
@@ -454,26 +571,16 @@ void _cnet_RecvFromLbs_AnswerRoomCreate(void) {
     _cnet_Return_CallBack(0);
 }
 
-int cnLBS_Set_RoomRule();
+// src: MH1 0x005AA790 (the same code as cnLBS_Send_UserMiniData, other symbols)
+int func_0055F540(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0);
 
-int cnLBS_Set_RoomRuleFinish(int arg0);
-
-int cnLBS_RoomEntry();
-
-void _cnet_RecvFromLbs_AnswerRoomEntry(void);
-
-int cnLBS_RoomExit(int arg0);
-
-int cnLBS_Read_RoomProperty(int arg0, int arg1);
-
-int cnLBS_Get_RoomProperty(int idx, int *d);
-
-int __cnet_SendReq_RoomProperty(int arg0);
-
-void _cnet_RecvFromLbs_BothRoomProperty(void);
-
-int cnLBS_Set_RoomProperty(int arg0, int arg1);
-
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendReq_SendMail(arg0, arg1);
+        return slot;
+    }
+    return -1;
+}
 
 // src: MH1 0x005A57C0
 int __cnet_SendReq_SetRoomProperty(int arg0) {
@@ -489,14 +596,10 @@ void _cnet_RecvFromLbs_AnswerSetRoomProperty(void) {
     _cnet_Return_CallBack(0);
 }
 
-int cnLBS_Get_RoomLeaveUser(CNET_B5C *d);
-
-
 // src: MH1 0x005A5880
 void _cnet_RecvFromLbs_NoticeRoomCommer(void) {
     _sub_InOutRoomMember(2);
 }
-
 
 // src: MH1 0x005A5890
 void _cnet_RecvFromLbs_NoticeRoomLeaver(void) {
@@ -504,9 +607,6 @@ void _cnet_RecvFromLbs_NoticeRoomLeaver(void) {
 }
 
 void _sub_InOutRoomMember();
-
-void _sub_ReceiveJoinUser();
-
 
 // src: MH1 0x005A5AD0
 int cnLBS_Read_RoomRuleAllocation(int val, int cb) {
@@ -525,25 +625,6 @@ int cnLBS_Read_RoomRuleAllocation(int val, int cb) {
     return -1;
 }
 
-int cnLBS_Read_RoomRuleCount(int arg0, int arg1);
-
-int cnLBS_Read_RoomNamePermission(int arg0, int arg1);
-
-void _cnet_RecvFromLbs_AnswerRoomNamePermission(void);
-
-int __cnet_SendReq_RoomNamePermission(int arg0);
-
-int cnLBS_Read_RoomPasswordPermission(int arg0, int arg1);
-
-void _cnet_RecvFromLbs_AnswerRoomPasswordPermission(void);
-
-int __cnet_SendReq_RoomPasswordPermission(int arg0);
-
-int cnLBS_Read_RoomPasswordInfo(int arg0, int arg1);
-
-int cnLBS_Get_RoomPasswordInfo(int idx, u8 *d);
-
-
 // src: MH1 0x005A5EE0
 int __cnet_SendReq_RoomPasswordInfo(int arg0) {
     int cmd = SetSendCommand(&send_work, GV(0x86, 0x87)) & 0xFFFF;
@@ -553,15 +634,6 @@ int __cnet_SendReq_RoomPasswordInfo(int arg0) {
     return cmd;
 }
 
-void _cnet_RecvFromLbs_BothRoomPasswordInfo(void);
-
-int cnLBS_Read_RoomMemberList();
-
-int cnLBS_Get_RoomMemberList();
-
-int __cnet_SendReq_RoomMember(int arg0);
-
-
 // src: MH1 0x005A6150
 void _cnet_RecvFromLbs_AnswerRoomMember(void) {
     if (CNW(s8, 0xFEC) == 0) {
@@ -569,13 +641,6 @@ void _cnet_RecvFromLbs_AnswerRoomMember(void) {
     }
     _cnet_Return_CallBack(0);
 }
-
-void __cnet_Recv_SearchUser(void);
-
-void _cnet_RecvFromLbs_AnswerAppointJump(void);
-
-int cnLBS_TopPageJump(int arg0);
-
 
 // src: MH1 0x005A6290
 void _cnet_RecvFromLbs_AnswerTopPageJump(void) {
@@ -587,25 +652,6 @@ void _cnet_RecvFromLbs_AnswerTopPageJump(void) {
     _cnet_Return_CallBack(0);
 }
 
-int __cnet_SendReq_TopPageJump(void);
-
-int cnLBS_Read_RoomRuleCaption(int arg0, int arg1, int arg2);
-
-int cnLBS_Read_RoomRuleChoiceCount(int arg0, int arg1, int arg2);
-
-int cnLBS_Read_RoomRuleNow(int arg0, int arg1, int arg2);
-
-int cnLBS_Read_RoomRuleChoicePermission(int arg0, int arg1, int arg2);
-
-int cnLBS_Read_RoomRuleChoiceName(int arg0, int arg1, int arg2, int arg3);
-
-int cnLBS_Read_RoomRuleChoiceControl(int arg0, int arg1, int arg2, int arg3);
-
-int cnetGet_Room_LastRecvNumber(u16 *arg0);
-
-int cnLBS_Get_RoomRuleAllocation();
-
-
 // src: MH1 0x005A66D0
 void _cnet_RecvFromLbs_BothGameJoin(void) {
     if (CNW(s8, 0xFEC) == 0) {
@@ -613,29 +659,6 @@ void _cnet_RecvFromLbs_BothGameJoin(void) {
     }
     _cnet_Return_CallBack(MH2V(GV(0xD, 0xF), 0x9));
 }
-
-void _cnet_RecvFromLbs_AnswerRoomNumOfRule(void);
-
-void _cnet_RecvFromLbs_AnswerRuleListHeadWord(void);
-
-void _cnet_RecvFromLbs_AnswerRuleListPermission(void);
-
-void _cnet_RecvFromLbs_AnswerRuleListNow(void);
-
-void _cnet_RecvFromLbs_AnswerRuleListNumOf(void);
-
-void _cnet_RecvFromLbs_AnswerRuleListName(void);
-
-void _cnet_RecvFromLbs_AnswerRuleControl(void);
-
-void _cnet_RecvFromLbs_AnswerRoomSetName(void);
-
-void _cnet_RecvFromLbs_AnswerRoomSetRule(void);
-
-void _cnet_RecvFromLbs_AnswerRoomSetFinish(void);
-
-void _cnet_RecvFromLbs_BothRoomExit(void);
-
 
 // src: MH1 0x005A6D20
 void _cnet_RecvFromLbs_NoticePlazaRemove(void) {
@@ -645,7 +668,6 @@ void _cnet_RecvFromLbs_NoticePlazaRemove(void) {
     _cnetEvent_JumpCallBack(9, 0);
 }
 
-
 // src: MH1 0x005A6D60
 void _cnet_RecvFromLbs_NoticeLobbyRemove(void) {
     if (CNW(s8, 0xFEC) == 0) {
@@ -654,7 +676,6 @@ void _cnet_RecvFromLbs_NoticeLobbyRemove(void) {
     _cnetEvent_JumpCallBack(0xA, 0);
 }
 
-
 // src: MH1 0x005A6DA0
 void _cnet_RecvFromLbs_NoticeRoomRemove(void) {
     if (CNW(s8, 0xFEC) == 0) {
@@ -662,8 +683,6 @@ void _cnet_RecvFromLbs_NoticeRoomRemove(void) {
     }
     _cnetEvent_JumpCallBack(0xB, 0);
 }
-
-void _cnet_RecvFromLbs_AnswerRoomRestTime(void);
 
 void __cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20(CNET_RES res);
 
@@ -728,14 +747,33 @@ void _cnet_CallBack_Result_RoomJoinJoinUser(CNET_RES res) {
 }
 
 void func_0056CAD0();
+/* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
+void func_0055FB60(void) {
+    _cnet_Return_CallBack(0);
+}
+
 // src: MH1 0x005F2AC0 (the code of MH1's BsPosterQuit; calls func_0056CAD0)
 void func_00561990(void) {
     func_0056CAD0(1);
 }
 
-void func_0056CAD0();
 // src: MH1 0x005F2AC0 (the code of MH1's BsPosterQuit; calls func_0056CAD0)
 void func_00561BF0(void) {
     func_0056CAD0(1);
 }
 
+void func_1B6F00();
+
+/* The same code as _cnet_RecvFromLbs_NoticeRoomCommer, other symbols. */
+void func_0058D450(void) {
+    func_1B6F00(2);
+}
+
+/* A burst request's result: 1 done, 2 failed. */
+void func_005D1300(CNET_RES res) {
+    if (res.val == 0) {
+        CnetSys_w.burst[11].res = 1;
+        return;
+    }
+    CnetSys_w.burst[11].res = 2;
+}

@@ -1,7 +1,6 @@
-/* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: capcom, network settings screens (yn)). */
+/* NETWK.BIN: the network settings screens' device selection. */
+#include "common.h"
 #include "mh1/types.h"
-typedef long long s64;
-typedef unsigned long long u64;
 
 extern s32 CurDevice;
 int DeviceSelectInitialize();
@@ -18,6 +17,35 @@ void func_005C8190(void) {
     }
     DeviceSelectInitialize();
     DeviceUpdateStatus();
+}
+
+extern u8 DeviceWork[];
+int DeviceLoadDriver2();
+int DeviceLoadDriver();
+typedef struct DEVW {
+    s32 state;
+    u8 _pad04[0x10];
+    char *name;
+    char *vendor;
+} DEVW;
+
+// src: MH1 0x00A07600 (the code of yn_hard_select_set)
+s32 func_005C8350(s32 n) {
+    s32 cur;
+    DEVW *d;
+
+    d = &((DEVW *)DeviceWork)[n];
+    cur = CurDevice;
+    if (cur != 0) {
+        return -(cur != (s32)d);
+    }
+    if (d->state != 1) {
+        return -2;
+    }
+    CurDevice = (s32)d;
+    DeviceLoadDriver(cur, d);
+    DeviceLoadDriver2();
+    return 1;
 }
 
 s32 func_005C8890(s32 arg0) {
