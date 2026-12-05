@@ -5,7 +5,6 @@
    here, and its data stays in the game's data. */
 
 #include "socom2/lib/sdk/libgraph.h"
-
 #define	D1_CHCR		((volatile u_int *)0x10009000)
 #define	D1_MADR		((volatile u_int *)0x10009010)
 #define	D1_QWC		((volatile u_int *)0x10009020)
@@ -16,7 +15,6 @@
 #define	D2_TADR		((volatile u_int *)0x1000A030)
 #define	VIF1_STAT	((volatile u_int *)0x10003C00)
 #define	GIF_STAT	((volatile u_int *)0x10003020)
-
 #if Z_PORT
 #define	VPU_STAT(s)	((s) = 0)	/* the port's VU1 runs each program to its end at MSCAL: idle here */
 #else
@@ -38,23 +36,18 @@
 		return -1; \
 	}
 
-extern char D_0021A2E0[];
-extern char D_0021A340[];
 extern char D_0021A418[];
-extern char D_0021A310[];
-extern char D_0021A378[];
-extern char D_0021A2F0[];
-extern char D_0021A320[];
+
 extern char D_0021A390[];
+
 extern char D_0021A3F0[];
-extern char D_0021A300[];
-extern char D_0021A350[];
-extern char D_0021A360[];
+
 extern char D_0021A2B0[];
-extern char D_0021A330[];
+
 extern char D_0021A3C0[];
+
 // src: SOCOM2 src/lib/sdk/gs_syncpath.c sceGsSyncPath
-int sceGsSyncPath(int mode, u_short timeout) {
+int sceGsSyncPath(int mode, u_short timeout)  {
 	u_int stat;
 	u_int count = 0;
 	int ret;

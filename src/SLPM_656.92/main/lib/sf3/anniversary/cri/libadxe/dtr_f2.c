@@ -3,38 +3,24 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+
 #include "sf3/common.h"
 #include "sf3/private/libadxe/dtr.h"
 #include "sf3/private/libadxe/dtx.h"
 #include "sf3/private/libadxe/structs.h"
-
 #include "sf3/cri_xpts.h"
 #include "sf3/sj.h"
 #include "sf3/eekernel.h"
 #include "sf3/sif.h"
-
 #include "sf3/string.h"
-
 #define DTR_MAX_OBJ 32
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-extern Char8* dtr_build;
-extern Sint32 dtr_init_cnt;
 extern DTR_OBJ dtr_obj[DTR_MAX_OBJ];
 
-void DTR_ExecHndl(DTR dtr);
-
-Sint32 DTR_GetStat(DTR dtr);
-
-void DTR_ExecServer();
-
-
-
-
 extern char D_00225188[];
+
 // src: SF3 src/anniversary/cri/libadxe/dtr.c DTR_Create
-DTR DTR_Create(SJ sj, SJ arg1) {
+DTR DTR_Create(SJ sj, SJ arg1)  {
     DTR dtr;
     Sint32 i;
 
@@ -66,9 +52,3 @@ DTR DTR_Create(SJ sj, SJ arg1) {
     SJCRS_Unlock();
     return dtr;
 }
-
-void DTR_Destroy(DTR dtr);
-
-void DTR_Start(DTR dtr);
-
-void DTR_Stop(DTR dtr);

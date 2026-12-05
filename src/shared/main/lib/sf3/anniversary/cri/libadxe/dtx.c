@@ -4,55 +4,52 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define dtx_rpc_rcv_buf dtx_rbuf
 #define dtx_rpc_snd_buf dtx_sbuf
 #include "sf3/common.h"
 #include "sf3/private/libadxe/dtx.h"
 #include "sf3/private/libadxe/structs.h"
 #include "sf3/private/libadxe/svm.h"
-
 #include "sf3/eekernel.h"
 #include "sf3/sif.h"
 #include "sf3/sifrpc.h"
-
 #include "sf3/stdio.h"
 #include "sf3/string.h"
-
 #define DTX_MAX_OBJ 8
 
-extern Char8* dtx_build;
 extern Sint32 dtx_rpc_id;
-extern Sint32 dtx_proc_init_flag;
-extern Sint32 dtx_send_sw;
 
 extern intptr_t dtx_rpc_rcv_buf[64];
+
 extern intptr_t dtx_rpc_snd_buf[64];
 
 void DTX_ExecServer();
+
 extern DTX_OBJ dtx_clnt[DTX_MAX_OBJ];
+
 extern sceSifClientData dtx_cd;
+
 extern Sint32 dtx_init_cnt;
 
-
-
 void* dtx_create_rmt(Sint32 id, void* eewk, void* iopwk, Sint32 wklen);
-
-void dtx_destroy_rmt(void* arg0);
 
 void dtx_def_rcvcbf(void* arg0, void* arg1, Sint32 arg2);
 
 void dtx_def_sndcbf(void* arg0, void* arg1, Sint32 arg2);
 
-
-
-
 extern char D_0021E5E8[];
+
 extern char D_0021E608[];
+
 extern char D_0021E628[];
+
 extern char D_0021E640[];
+
 extern char D_0021E658[];
+
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_Create
-DTX DTX_Create(Sint32 id, void* eewk, void* iopwk, Sint32 wklen) {
+DTX DTX_Create(Sint32 id, void* eewk, void* iopwk, Sint32 wklen)  {
     DTX dtx;
 
     if ((uintptr_t)eewk & 0x3F) {
@@ -110,26 +107,24 @@ DTX DTX_Create(Sint32 id, void* eewk, void* iopwk, Sint32 wklen) {
 
 void DTX_Destroy(DTX dtx);
 
-
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_SetRcvCbf
-void DTX_SetRcvCbf(DTX dtx, RcvCbf func, void* object) {
+void DTX_SetRcvCbf(DTX dtx, RcvCbf func, void* object)  {
     dtx->rcvcbf = func;
     dtx->rcvcbf_obj = object;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_SetSndCbf
-void DTX_SetSndCbf(DTX dtx, SndCbf func, void* object) {
+void DTX_SetSndCbf(DTX dtx, SndCbf func, void* object)  {
     dtx->sndcbf = func;
     dtx->sndcbf_obj = object;
 }
 
 void DTX_ExecHndl(DTX dtx);
 
-
 extern char D_0021E680[];
+
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_Init
-void DTX_Init() {
+void DTX_Init()  {
     Sint32 x;
     Sint32 y;
 
@@ -156,9 +151,8 @@ void DTX_Init() {
     dtx_init_cnt += 1;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_Finish
-void DTX_Finish() {
+void DTX_Finish()  {
     DTX dtx;
     s32 i;
 
@@ -177,9 +171,8 @@ void DTX_Finish() {
     }
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_CallUrpc
-intptr_t DTX_CallUrpc(Uint32 call_id, intptr_t* snd_buf, Sint32 snd_buf_len, intptr_t* rcv_buf, Sint32 rcv_buf_len) {
+intptr_t DTX_CallUrpc(Uint32 call_id, intptr_t* snd_buf, Sint32 snd_buf_len, intptr_t* rcv_buf, Sint32 rcv_buf_len)  {
     Sint32 i;
 
     SVM_Lock();
@@ -206,9 +199,8 @@ intptr_t DTX_CallUrpc(Uint32 call_id, intptr_t* snd_buf, Sint32 snd_buf_len, int
     return dtx_rpc_rcv_buf[0];
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_ExecServer
-void DTX_ExecServer() {
+void DTX_ExecServer()  {
     DTX dtx;
     Sint32 i;
 
@@ -226,10 +218,7 @@ void DTX_ExecServer() {
 }
 
 extern Sint32 dtx_init_cnt;
+
 extern DTX_OBJ dtx_clnt[DTX_MAX_OBJ];
-extern DTX_OBJ dtx_svr[DTX_MAX_OBJ];
+
 extern sceSifClientData dtx_cd;
-extern Char8 dtx_sd[0x44];
-extern Char8 dtx_svrbuf[0x100];
-extern Char8 dtx_urpc_fn[0x100];
-extern Char8 dtx_urpc_obj[0x100];

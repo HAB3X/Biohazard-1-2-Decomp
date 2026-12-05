@@ -5,30 +5,26 @@
    Everything else of the file is a
    declaration here. */
 
-typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-typedef struct { int ret; int size; char name[0xFC]; char data[0xFC]; } RpcBuf;
-extern RpcCd D_004E63C0;
-extern RpcBuf D_004E61C0;
-extern int sceSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *recv, int rsize, void *endf, void *endp);
-extern int _lf_bind(void);
-extern int _lf_version(void);
-extern char *strncpy(char *, const char *, unsigned int);
-int sceSifGetIopAddr(int id, void *out, unsigned int size);
-
-int sceSifSetIopAddr(int id, void *in, int size);
-
 typedef struct { unsigned long psize:8; unsigned long dsize:24; int dest; unsigned int cmd; int opt; int length,mode; char args[80]; } ResetPacket5618;
+
 typedef struct { void *src; unsigned int dest; int size,attr; } Dma5618;
+
 extern ResetPacket5618 D_00240B40;
+
 extern int sceSifExecNotifyHandler(int,int);
+
 extern void sceSifStopDma(void);
+
 extern unsigned int sceSifGetReg(unsigned int);
+
 extern void sceSifWriteBackDCache(void *,int);
+
 extern int sceSifSetReg(unsigned int,unsigned int);
+
 extern int sceSifSetDma(Dma5618 *,int);
 
 // src: SYPHON src/lib/libkernl/libkernl_115448.c sceSifResetIop
-int sceSifResetIop(char *args,int mode) {
+int sceSifResetIop(char *args,int mode)  {
  Dma5618 dma;
  int n;
  unsigned int dest;
@@ -53,10 +49,9 @@ int sceSifResetIop(char *args,int mode) {
 }
 
 #if 0 /* merge_units */
+
 extern unsigned int sceSifGetReg(int);
+
 #endif /* merge_units */
 #define sceSifGetReg(a0) (sceSifGetReg((unsigned int)(a0))) /* merge_units */
-
-int sceSifIsAliveIop(void);
 #undef sceSifGetReg /* merge_units */
-

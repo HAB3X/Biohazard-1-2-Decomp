@@ -4,15 +4,15 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/mpv.h"
 #include "dw4/cri/mpvbits.h"
 
 extern short mpvsc_mbaddr_incr_vlc[];
 
-
 /* macroblock_address_increment codes: (length | code << 8) per increment */
 // src: DW4 src/cri/startcode.c MPV_CheckDelim
-int MPV_CheckDelim(const unsigned char *p) {
+int MPV_CheckDelim(const unsigned char *p)  {
     unsigned int code = p[0];
     int type;
     code <<= 8;
@@ -43,9 +43,8 @@ int MPV_CheckDelim(const unsigned char *p) {
     return type;
 }
 
-
 // src: DW4 src/cri/startcode.c MPV_BsearchDelim
-char *MPV_BsearchDelim(char *end, int len, int mask) {
+char *MPV_BsearchDelim(char *end, int len, int mask)  {
     char c;
     unsigned int state = 0;
     char *p = end;
@@ -80,9 +79,8 @@ char *MPV_BsearchDelim(char *end, int len, int mask) {
     return 0;
 }
 
-
 // src: DW4 src/cri/startcode.c MPV_SearchDelim
-char *MPV_SearchDelim(char *buf, int len, int mask) {
+char *MPV_SearchDelim(char *buf, int len, int mask)  {
     char *p = buf;
     char *end = buf + len;
     unsigned int state = 0;
@@ -115,9 +113,8 @@ char *MPV_SearchDelim(char *buf, int len, int mask) {
     return 0;
 }
 
-
 // src: DW4 src/cri/startcode.c MPV_CopyStm
-char *MPV_CopyStm(char *dst, char *src, int len, int mask) {
+char *MPV_CopyStm(char *dst, char *src, int len, int mask)  {
     char *p = src;
     char *end = src + len;
     unsigned int state = 0;
@@ -149,11 +146,10 @@ char *MPV_CopyStm(char *dst, char *src, int len, int mask) {
     return p;
 }
 
-
 /* Whether the B picture whose first slice is at buf (nbyte bytes, nmb macroblocks) codes nothing: one slice
  * whose first and last macroblocks are skipped-style interpolated blocks with no coded data. */
 // src: DW4 src/cri/startcode.c MPV_IsEmptyBpic
-int MPV_IsEmptyBpic(unsigned char *buf, int nbyte, int nmb) {
+int MPV_IsEmptyBpic(unsigned char *buf, int nbyte, int nmb)  {
     int bit;
     char *rp;
     unsigned int cur, nxt;
@@ -232,5 +228,3 @@ int MPV_IsEmptyBpic(unsigned char *buf, int nbyte, int nmb) {
     }
     return 1;
 }
-
-int MPV_IsEmptyPpic(unsigned char *buf, int nbyte, int nmb);

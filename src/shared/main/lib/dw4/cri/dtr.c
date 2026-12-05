@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define ADXMSG_PrintErr scePrintf
 #include "dw4/string.h"
 #include "dw4/cri/sj.h"
@@ -30,25 +31,21 @@ extern struct DtrObj {
     int total;               
 };
 
-extern const char *dtr_build;
 extern int dtr_init_cnt;
+
 extern DtrObj dtr_obj[32];
 
-void DTR_ExecHndl(DtrObj *dtr);
-
-
 // src: DW4 src/cri/dtr.c DTR_GetStat
-signed char DTR_GetStat(DtrObj *dtr) {
+signed char DTR_GetStat(DtrObj *dtr)  {
     return dtr->stat;
 }
 
-void DTR_ExecServer(void);
-
-
 extern char D_0021E560[];
+
 extern char D_0021E578[];
+
 // src: DW4 src/cri/dtr.c DTR_Init
-void DTR_Init(void) {
+void DTR_Init(void)  {
     ADXMSG_PrintErr(D_0021E560 /* "DTR_Init: in (%d)\n" */, dtr_init_cnt);
     if (dtr_init_cnt == 0) {
         memset(dtr_obj, 0, sizeof(dtr_obj));
@@ -57,32 +54,26 @@ void DTR_Init(void) {
     ADXMSG_PrintErr(D_0021E578 /* "DTR_Init: out\n" */);
 }
 
-
 // src: DW4 src/cri/dtr.c DTR_Finish
-void DTR_Finish(void) {
+void DTR_Finish(void)  {
     dtr_init_cnt--;
 }
 
-DtrObj *DTR_Create(SfdSj *sjs, SfdSj *sjd);
-
-
 // src: DW4 src/cri/dtr.c DTR_Destroy
-void DTR_Destroy(DtrObj *dtr) {
+void DTR_Destroy(DtrObj *dtr)  {
     SJCRS_Lock();
     dtr->used = 0;
     SJCRS_Unlock();
 }
 
-
 // src: DW4 src/cri/dtr.c DTR_Start
-void DTR_Start(DtrObj *dtr) {
+void DTR_Start(DtrObj *dtr)  {
     dtr->total = 0;
     dtr->stat = 1;
 }
 
-
 // src: DW4 src/cri/dtr.c DTR_Stop
-void DTR_Stop(DtrObj *dtr) {
+void DTR_Stop(DtrObj *dtr)  {
     dtr->stat = 0;
     if (dtr->transfer == 1) {
         while (sceSifDmaStat(dtr->dmaid) >= 0) {

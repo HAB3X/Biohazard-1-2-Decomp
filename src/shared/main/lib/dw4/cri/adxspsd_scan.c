@@ -3,6 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+
 #include "dw4/cri/adxb_ob.h" /* Outbreak's layout */
 #include "dw4/cri/adxb.h"
 #include "dw4/string.h"
@@ -22,10 +23,9 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
                      signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl,
                      short *pcm_fmt);
 
-
 /* matching construct: hill climb — the order of the copies after the call */
 // src: DW4 src/cri/adxspsd.c ADXB_DecodeHeaderSpsd
-int ADXB_DecodeHeaderSpsd(AdxbObj *adxb, unsigned char *hdr, int size) {
+int ADXB_DecodeHeaderSpsd(AdxbObj *adxb, unsigned char *hdr, int size)  {
     short hdrlen;
 
     adxb->hdcdflag = 1;
@@ -53,7 +53,3 @@ int ADXB_DecodeHeaderSpsd(AdxbObj *adxb, unsigned char *hdr, int size) {
     adxb->curwpos = 0;
     return hdrlen;
 }
-
-void ADXB_ExecOneSpsd(AdxbObj *obj);
-
-int ADXB_CheckSpsd(unsigned char *hdr);

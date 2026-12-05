@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/adxb.h"
 #include "dw4/string.h"
 
@@ -18,11 +19,10 @@ typedef struct AdxbSpsdHeader {
     unsigned short sfreq;
 } AdxbSpsdHeader;
 
-
 // src: DW4 src/cri/adxspsd.c ADX_DecodeInfoSpsd
 int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char *type, signed char *bits,
                      signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl,
-                     short *pcm_fmt) {
+                     short *pcm_fmt)  {
     *hdrlen = hdr->hdr_units << 4;
     *nch = (hdr->chmask & 3) + 1;
     *sfreq = hdr->sfreq;
@@ -66,11 +66,8 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
     return 0;
 }
 
-int ADXB_DecodeHeaderSpsd(AdxbObj *adxb, unsigned char *hdr, int size);
-
-
 // src: DW4 src/cri/adxspsd.c ADXB_ExecOneSpsd
-void ADXB_ExecOneSpsd(AdxbObj *obj) {
+void ADXB_ExecOneSpsd(AdxbObj *obj)  {
     AdxDecPara *buf;
     short *src;
     short *dst;
@@ -113,9 +110,9 @@ void ADXB_ExecOneSpsd(AdxbObj *obj) {
     }
 }
 
-
 extern char D_0021B838[];
+
 // src: DW4 src/cri/adxspsd.c ADXB_CheckSpsd
-int ADXB_CheckSpsd(unsigned char *hdr) {
+int ADXB_CheckSpsd(unsigned char *hdr)  {
     return memcmp(hdr, D_0021B838 /* "SPSD" */, 4) == 0;
 }

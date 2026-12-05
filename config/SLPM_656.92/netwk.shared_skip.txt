@@ -12,6 +12,7 @@ LobbyReq_DlData  # link: undefined reference to `LobbyPkt_DlData'
 LobbyReq_Level1SetGroupInfo  # link: undefined reference to `LobbyPkt_Level1SetGroupInfo'
 LobbyReq_LobbyLeave  # link: uses a discarded function
 LobbyReq_TownMsgTo  # link: uses a discarded function
+Lobby_DispatchCommand  # try.py: 1 of 50 instructions differ
 Lobby_HandleMessage  # link: undefined reference to `D_0064B420'
 Ncm_spr_CON_AN_set  # link: undefined reference to `net_common_w'
 Ncm_spr_MESS_SET  # link: undefined reference to `net_common_w'
@@ -23,6 +24,7 @@ Ncm_spr_set_diarog_b  # link: undefined reference to `net_common_w'
 SoftKeyboard_alive_check  # try.py: 1 of 3 instructions differ
 SoftKeyboard_exit  # try.py: 1 of 21 instructions differ
 SoftKeyboard_pos_set  # try.py: 2 of 5 instructions differ
+StageObj_FreeUnkept  # try.py: 17 of 47 instructions differ
 __cnet_ClearEntryFloorInfo  # bytes: links, but differs
 __cnet_KeepEntryFloorInfo  # bytes: links, but differs
 __cnet_Recv_MailMessage  # bytes: links, but differs
@@ -42,12 +44,14 @@ __cnet_SendReq_RoomEntry  # try.py: 1 of 36 instructions differ
 __cnet_SendReq_RoomPasswordInfo  # try.py: 1 of 26 instructions differ
 __cnet_SendReq_RoomPasswordPermission  # try.py: 1 of 26 instructions differ
 __cnet_SendReq_SendMail  # try.py: 1 of 37 instructions differ
+__cnet_SendSet_ChatBinaryTU  # try.py: 1 of 38 instructions differ
 __cnet_SendSet_ChatMessage  # try.py: 1 of 33 instructions differ
 __cnet_SendSet_PersonalDataAddress  # try.py: 1 of 26 instructions differ
 __cnet_SendSet_PersonalDataMailAddress  # try.py: 1 of 26 instructions differ
 __cnet_SendSet_PersonalDataName  # try.py: 1 of 26 instructions differ
 __cnet_SendSet_PersonalDataTelephone  # try.py: 1 of 26 instructions differ
 __cnet_SendSet_PersonalDataZip  # try.py: 1 of 26 instructions differ
+__cnet_Send_PatchLineCheck  # try.py: 1 of 26 instructions differ
 __cnet_SetEntryFloorInfo  # bytes: links, but differs
 _cnet_RecvFromLbs_AnswerLobbyMatchEntryUser  # bytes: links, but differs
 _cnet_RecvFromLbs_AnswerMatchEntryUser  # try.py: 2 of 47 instructions differ
@@ -114,6 +118,8 @@ func_00550F40  # try.py: 30 of 37 instructions differ (16 here)
 func_00552BA0  # try.py: 21 of 2 instructions differ (21 here)
 func_00552C40  # try.py: 8 of 2 instructions differ (8 here)
 func_00553450  # try.py: 16 of 16 instructions differ (6 here)
+func_00553EA0  # try.py: 4 of 36 instructions differ
+func_00555E50  # try.py: 4 of 17 instructions differ
 func_00559000  # link: uses a discarded function
 func_0055A700  # bytes: links, but differs
 func_0055A7D0  # link: undefined reference to `__cnet_SendReq_PieceStatus'
@@ -130,6 +136,7 @@ func_0055BE00  # link: undefined reference to `func_0055E350'
 func_0055BE80  # link: undefined reference to `func_0055E3E0'
 func_0055C010  # link: undefined reference to `__cnet_SendReq_RuleControl'
 func_0055C180  # try.py: 1 of 34 instructions differ
+func_0055C390  # try.py: 1 of 41 instructions differ
 func_0055C6A0  # link: undefined reference to `func_0055C710'
 func_0055E820  # try.py: 1 of 29 instructions differ
 func_0055E8A0  # try.py: 1 of 29 instructions differ
@@ -144,6 +151,7 @@ func_00565C00  # try.py: 6 of 27 instructions differ (29 here)
 func_00574A10  # try.py: 16 of 54 instructions differ (53 here)
 func_0058D720  # link: uses a discarded function
 func_005A6DB0  # try.py: 7 of 39 instructions differ
+func_005A73C0  # try.py: 20 of 63 instructions differ
 func_005A98C0  # try.py: 1 of 15 instructions differ
 func_005AB5C0  # try.py: 19 of 18 instructions differ (21 here)
 func_005AFB80  # try.py: 1 of 19 instructions differ
@@ -152,6 +160,13 @@ func_005B43E0  # try.py: 15 of 23 instructions differ (18 here)
 func_005B5330  # try.py: 4 of 21 instructions differ
 func_005BCE10  # try.py: 7 of 7 instructions differ (6 here)
 func_005BDD00  # link: undefined reference to `D_006A7D50'
+func_005BE3D0  # try.py: 15 of 76 instructions differ
+func_005BE500  # try.py: 10 of 36 instructions differ
+func_005BE610  # try.py: 12 of 31 instructions differ
+func_005BE770  # try.py: 5 of 28 instructions differ
+func_005BEBA0  # try.py: 17 of 89 instructions differ
+func_005BEE50  # try.py: 15 of 53 instructions differ
+func_005BEF30  # try.py: 13 of 43 instructions differ
 func_005D00D0  # link: undefined reference to `func_005D0110'
 func_005D00E0  # link: undefined reference to `func_005D0110'
 func_005D0F80  # link: undefined reference to `func_005D10B0'
@@ -165,6 +180,7 @@ setup_rw_moji  # link: undefined reference to `moji_tbl_abn_sh'
 sk_board_ptr_replace  # try.py: 6 of 90 instructions differ
 sk_daisyo_check  # try.py: 1 of 21 instructions differ
 sk_disp_palette_set  # try.py: 2 of 8 instructions differ
+sk_get_key_code  # try.py: 8 of 46 instructions differ
 sk_kbd_act_exec  # try.py: 1 of 4 instructions differ
 sk_kbd_act_kill  # try.py: 1 of 3 instructions differ
 sk_palette_cursor_set  # try.py: 4 of 25 instructions differ

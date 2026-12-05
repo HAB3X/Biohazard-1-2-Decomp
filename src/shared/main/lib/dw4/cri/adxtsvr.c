@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define PS2RNA_SetStopFlag PS2RNA_SetDiscardSw
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/string.h"
@@ -18,21 +19,15 @@
 #include "dw4/cri/lsc.h"
 #include "dw4/cri/ps2rna.h"
 
-#define ADXT_MIN_OBUF_NDATA 64      /* output bytes below which a channel counts as drained */
-
-extern AdxtDecInfoFunc adxt_decinfo_func;
-extern int adxt_playing_nch;
-extern int adxt_playing_ndata;
 extern int adxt_eos_rna_ndata;
 
 extern volatile int adxt_vsync_cnt;
 
 void adxt_trap_entry(void *obj);
 
-
 /* Trap at the loop start: keeps the decoder's history there and arms the loop-end trap. */
 // src: DW4 src/cri/adxtsvr.c adxt_trap_entry_lps
-void adxt_trap_entry_lps(void *obj) {
+void adxt_trap_entry_lps(void *obj)  {
     AdxtObj *adxt = obj;
     AdxSjdObj *sjd = adxt->sjd;
     int lpspos = ADXSJD_GetLpStartPos(sjd);
@@ -50,10 +45,9 @@ void adxt_trap_entry_lps(void *obj) {
 
 void adxt_trap_entry(void *obj);
 
-
 /* The stream reached the loop end sector: rewind it to the loop start, or let it run on when looping is off. */
 // src: DW4 src/cri/adxtsvr.c adxt_eos_entry
-void adxt_eos_entry(void *obj) {
+void adxt_eos_entry(void *obj)  {
     AdxtObj *adxt = obj;
     AdxStmObj *stm = adxt->stm;
     AdxSjdObj *sjd = adxt->sjd;
@@ -71,20 +65,11 @@ void adxt_eos_entry(void *obj) {
     }
 }
 
-void adxt_set_outpan(AdxtObj *adxt);
-
-void adxt_nlp_trap_entry(void *obj);
-
-void adxt_stat_decinfo(AdxtObj *adxt);
-
-AdxtDecInfoFunc ADXT_EntryDecInfoFunc(AdxtDecInfoFunc func);
-
-
 /* State PREP: once enough output is queued, or the decoder has ended, playback starts; a handle
  * told to wait for its start only reports that it is ready. A stream that has already ended gets
  * one decode step of silence in every output channel. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_prep
-void adxt_stat_prep(AdxtObj *adxt) {
+void adxt_stat_prep(AdxtObj *adxt)  {
     SfdSjChunk ck;
     Ps2Rna *rna;
     AdxSjdObj *sjd;
@@ -123,13 +108,10 @@ void adxt_stat_prep(AdxtObj *adxt) {
     }
 }
 
-void adxt_stat_playing(AdxtObj *adxt);
-
-
 /* State DECEND: pads every output channel with silence up to one decode step, and stops the
  * renderer (state PLAYEND) once all queued samples have been played. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_decend
-void adxt_stat_decend(AdxtObj *adxt) {
+void adxt_stat_decend(AdxtObj *adxt)  {
     SfdSjChunk ck[2];
     SfdSjChunk rest[2];
     int nch;
@@ -173,15 +155,13 @@ void adxt_stat_decend(AdxtObj *adxt) {
     }
 }
 
-
 // src: DW4 src/cri/adxtsvr.c adxt_stat_playend
-void adxt_stat_playend(AdxtObj *adxt) {
+void adxt_stat_playend(AdxtObj *adxt)  {
 }
-
 
 /* Restarts a handle from the start of its input. */
 // src: DW4 src/cri/adxtsvr.c adxt_RcvrReplay
-void adxt_RcvrReplay(AdxtObj *adxt) {
+void adxt_RcvrReplay(AdxtObj *adxt)  {
     int i;
 
     ADXCRS_Lock();
@@ -205,11 +185,10 @@ void adxt_RcvrReplay(AdxtObj *adxt) {
     ADXCRS_Unlock();
 }
 
-
 /* Error watchdog: flags a stalled decoder or a starved input (5 seconds of server calls, 20 before
  * playback) and, by the auto-recovery mode, stops or restarts the handle; the same for a read error. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecErrChk
-void ADXT_ExecErrChk(AdxtObj *adxt) {
+void ADXT_ExecErrChk(AdxtObj *adxt)  {
     int stat;
     int pos;
     int n;
@@ -282,10 +261,9 @@ void ADXT_ExecErrChk(AdxtObj *adxt) {
     }
 }
 
-
 /* A read error of the stream or of the seamless list puts the handle in state ERROR. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecRdErrChk
-void ADXT_ExecRdErrChk(AdxtObj *adxt) {
+void ADXT_ExecRdErrChk(AdxtObj *adxt)  {
     if (adxt->stm != 0 && ADXSTM_GetStat(adxt->stm) == ADXSTM_STAT_ERROR) {
         adxt->ercode = ADXT_ERR_SHRTBUF;
         adxt->stat = ADXT_STAT_ERROR;
@@ -296,14 +274,9 @@ void ADXT_ExecRdErrChk(AdxtObj *adxt) {
     }
 }
 
-void ADXT_ExecRdCompChk(AdxtObj *adxt);
-
-void ADXT_ExecHndl(AdxtObj *adxt);
-
-
 /* Whether a disc read is in flight for the handle's stream (or its seamless list's stream). */
 // src: DW4 src/cri/adxtsvr.c ADXT_GetStatRead
-int ADXT_GetStatRead(AdxtObj *adxt) {
+int ADXT_GetStatRead(AdxtObj *adxt)  {
     if (adxt == 0) {
         return 0;
     }

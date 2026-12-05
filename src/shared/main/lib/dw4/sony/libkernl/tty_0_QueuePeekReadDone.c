@@ -6,39 +6,7 @@
    declaration here. */
 
 #include "dw4/sony/libkernl.h"
-
-typedef unsigned int u_int;
-typedef unsigned char u_char;
-
-#define DECI2_READ 1
-#define DECI2_READDONE 2
-#define DECI2_WRITE 3
-#define DECI2_WRITEDONE 4
-
-#define DECI2_NODE_EE 'E'
-#define DECI2_NODE_HOST 'H'
-
-#define PROTO_TTYP 0x210
-
-#define TTY_BUFSZ 320
-#define TTY_MAX_DATA 256
 #define TTY_QUEUE_SIZE 256
-
-#define UNCACHED(p) ((u_char *)((u_int)(p) | 0x20000000))
-
-typedef struct {
-    unsigned short len;
-    unsigned short rsvd;
-    unsigned short proto;
-    unsigned char source;
-    unsigned char destination;
-} sceDeci2Hdr;
-
-typedef struct {
-    sceDeci2Hdr hdr;
-    u_int reserved;
-    char data[TTY_MAX_DATA];
-} TtyPacket;
 
 typedef struct {
     int size;
@@ -48,44 +16,12 @@ typedef struct {
     char buf[TTY_QUEUE_SIZE];
 } Queue;
 
-typedef struct {
-    volatile int s;
-    volatile u_int wlen;
-    volatile u_int rlen;
-    volatile int writing;
-    u_char *wptr;
-    u_char *rptr;
-    Queue *queue;
-} TtyInfo;
-
-int sceDeci2Open(unsigned short protocol, void *opt, void (*handler)(int event, int param, void *opt));
-
-Queue *QueueInit(int size);
-void QueuePeekWriteDone(Queue *queue);
 void QueuePeekReadDone(Queue *queue);
-void sceTtyHandler(int event, int param, TtyInfo *ti);
-
-extern TtyInfo tinfo;
-extern u_char wbuf[TTY_BUFSZ];
-extern u_char rbuf[TTY_BUFSZ];
-
-Queue *QueueInit(int size);
-
-void QueuePeekWriteDone(Queue *queue);
-
 
 // src: DW4 src/sony/libkernl/tty.c QueuePeekReadDone
-void QueuePeekReadDone(Queue *queue) {
+void QueuePeekReadDone(Queue *queue)  {
     queue->count--;
     if (++queue->rp == queue->buf + queue->size) {
         queue->rp = queue->buf;
     }
 }
-
-void sceTtyHandler(int event, int param, TtyInfo *ti);
-
-int sceTtyWrite(char *buf, int n);
-
-int sceTtyRead(char *buf, int n);
-
-int sceTtyInit(void);

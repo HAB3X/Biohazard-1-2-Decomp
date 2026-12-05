@@ -9,9 +9,6 @@
 
 typedef unsigned long u_long;
 
-#define TIMER_ALARMS 64
-
-#define KE_ILLEGAL_ID 0x80008002
 #define KE_NO_ALARM 0x80008005
 #define KE_ILLEGAL_HANDLER 0x80000016
 
@@ -22,24 +19,14 @@ typedef struct Alarm {
     void *arg;
 } Alarm;
 
-#define ALARM_OF(id) ((Alarm *)(((unsigned int)(id) >> 8) << 4))
 #define ALARM_ID(a, counter) (((int)(a) << 4) | ((counter) & 0xfe) | 1)
 
-int SetTimerHandler(int id, u_long schedule, int (*handler)(int, int, int, Alarm *), Alarm *arg);
-int iSetTimerHandler(int id, u_long schedule, int (*handler)(int, int, int, Alarm *), Alarm *arg);
-
-extern Alarm timerAlarms[TIMER_ALARMS];
 extern Alarm *freeAlarms;
-
-int _sceTimerAlarmInit(void);
 
 int AlarmHandler(int counter, int schedule, int actual, Alarm *alarm);
 
-int SetTimerAlarm(u_long clocks, AlarmCallback callback, void *arg);
-
-
 // src: DW4 src/sony/libkernl/timeralarm.c iSetTimerAlarm
-int iSetTimerAlarm(u_long clocks, AlarmCallback callback, void *arg) {
+int iSetTimerAlarm(u_long clocks, AlarmCallback callback, void *arg)  {
     Alarm *alarm;
     Alarm *head;
     int counter;
@@ -62,7 +49,3 @@ int iSetTimerAlarm(u_long clocks, AlarmCallback callback, void *arg) {
     iStartTimerCounter(counter);
     return ALARM_ID(alarm, counter);
 }
-
-int ReleaseTimerAlarm(int id);
-
-int iReleaseTimerAlarm(int id);

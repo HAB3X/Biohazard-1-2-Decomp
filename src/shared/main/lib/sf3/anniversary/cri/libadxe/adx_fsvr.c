@@ -4,20 +4,19 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "sf3/common.h"
 #include "sf3/private/libadxe/adx_crs.h"
 #include "sf3/private/libadxe/adx_stmc.h"
 #include "sf3/private/libadxe/cri_cvfs.h"
 #include "sf3/private/libadxe/cri_srd.h"
-
 #include "sf3/cri_adxf.h"
 #include "sf3/cri_xpt.h"
 
 extern Sint32 adxt_fssvr_enter_cnt;
 
-
 // src: SF3 src/anniversary/cri/libadxe/adx_fsvr.c ADXT_ExecFsSvr
-void ADXT_ExecFsSvr() {
+void ADXT_ExecFsSvr()  {
     ADXCRS_Lock();
 
     if (adxt_fssvr_enter_cnt != 0) {
@@ -40,5 +39,3 @@ void ADXT_ExecFsSvr() {
     ADXF_ExecServer();
     adxt_fssvr_enter_cnt = 0;
 }
-
-

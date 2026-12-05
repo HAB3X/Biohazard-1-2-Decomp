@@ -4,48 +4,14 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/sony/libdma.h"
 #include "dw4/sony/libkernl.h"
 
-#define D_CTRL (*(volatile unsigned int *)0x1000e000)
-#define D_STAT (*(volatile unsigned int *)0x1000e010)
-#define D_PCR (*(volatile unsigned int *)0x1000e020)
-#define D_SQWC (*(volatile unsigned int *)0x1000e030)
-#define D_RBSR (*(volatile unsigned int *)0x1000e040)
-#define D_RBOR (*(volatile unsigned int *)0x1000e050)
-#define D_STADR (*(volatile unsigned int *)0x1000e060)
-#define D_ENABLER (*(volatile unsigned int *)0x1000f520)
-#define D_ENABLEW (*(volatile unsigned int *)0x1000f590)
-
-#define D_CHCR_STR 0x100
-#define D_ENABLE_CPND 0x10000
-#define DMA_CHANNELS 10
-
-unsigned int sceDmaPause(sceDmaChan *d);
-int sceDmaPutEnv(sceDmaEnv *env);
-
-extern char __ps2_libinfo__[16];
-
-extern sceDmaChan *dch[DMA_CHANNELS];
-
-extern sceDmaEnv sceDmaCurrentEnv;
-
-void WaitDma(sceDmaChan *d);
-
-void WatchDma(sceDmaChan *d, unsigned int addr, int limit);
-
-extern const int isclr[DMA_CHANNELS];
-
-extern const unsigned char ststbl[DMA_CHANNELS];
-extern const unsigned char stdtbl[DMA_CHANNELS];
-extern const unsigned char mfdtbl[DMA_CHANNELS];
-
-unsigned int CheckAddress(unsigned int addr);
-
-
 // src: DW4 src/sony/libdma/libdma.c memclr
 void memclr(char *p, int size) __asm__("bzero");
-void memclr(char *p, int size) {
+
+void memclr(char *p, int size)  {
     int n = size - 1;
 
     if (size != 0) {
@@ -56,33 +22,3 @@ void memclr(char *p, int size) {
         } while (n != -1);
     }
 }
-
-sceDmaChan *sceDmaGetChan(unsigned int id);
-
-int sceDmaReset(int enable);
-
-int sceDmaPutEnv(sceDmaEnv *env);
-
-sceDmaEnv *sceDmaGetEnv(sceDmaEnv *env);
-
-unsigned int sceDmaPutStallAddr(unsigned int addr);
-
-void sceDmaSend(sceDmaChan *d, void *tag);
-
-void sceDmaSendN(sceDmaChan *d, void *addr, int qwc);
-
-void sceDmaSendI(sceDmaChan *d, void *addr, int qwc);
-
-void sceDmaRecv(sceDmaChan *d);
-
-void sceDmaRecvN(sceDmaChan *d, void *addr, int qwc);
-
-void sceDmaRecvI(sceDmaChan *d, void *addr, int qwc);
-
-int sceDmaSync(sceDmaChan *d, int mode, int timeout);
-
-int sceDmaWatch(sceDmaChan *d, unsigned int addr, int mode, int limit);
-
-unsigned int sceDmaPause(sceDmaChan *d);
-
-unsigned int sceDmaRestart(sceDmaChan *d, unsigned int stat);

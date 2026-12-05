@@ -4,24 +4,22 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/adx_ps2.h"
 #include "dw4/cri/adxerrs.h"
 #include "dw4/cri/cri_cvfs.h"
 #include "dw4/cri/htci.h"
 #include "dw4/cri/mfci.h"
 
-
 // src: DW4 src/cri/adxhst.c adxps2_err_host
-void adxps2_err_host(void *obj, const char *msg, int code) {
+void adxps2_err_host(void *obj, const char *msg, int code)  {
     ADXERR_CallErrFunc1(msg);
 }
 
-void ADXPS2_SetupHostFs(AdxHstFsPrm *prm);
-
-
 // src: DW4 src/cri/adxhst.c ADXPS2_LoadFcacheHost
 int ADXPS2_LoadFcacheHost(AdxFcachePrm *prm) __asm__("ADXPS2_LoadFileListHst");
-int ADXPS2_LoadFcacheHost(AdxFcachePrm *prm) {
+
+int ADXPS2_LoadFcacheHost(AdxFcachePrm *prm)  {
     int size;
 
     if (prm != 0) {
@@ -32,15 +30,13 @@ int ADXPS2_LoadFcacheHost(AdxFcachePrm *prm) {
     return size;
 }
 
-
 // src: DW4 src/cri/adxhst.c ADXPS2_IsExistFcacheHost
-int ADXPS2_IsExistFcacheHost(const char *fname) {
+int ADXPS2_IsExistFcacheHost(const char *fname)  {
     return htCiIsExistFcache(fname);
 }
 
-
 // src: DW4 src/cri/adxhst.c ADXPS2_SetRdModeHost
-void ADXPS2_SetRdModeHost(AdxHstFsPrm *prm) {
+void ADXPS2_SetRdModeHost(AdxHstFsPrm *prm)  {
     if (prm != 0) {
         htCiSetOpenMode(prm->openmode);
         htCiSetRootDir(prm->rootdir);

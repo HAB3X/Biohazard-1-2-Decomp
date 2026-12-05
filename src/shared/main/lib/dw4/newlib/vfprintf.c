@@ -4,23 +4,17 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/newlib/newlib_stdio.h"
 #include "dw4/string.h"
 #include "dw4/newlib/newlib_locale.h"
 #include "dw4/newlib/newlib_mprec.h"
 #include "dw4/math.h"
 
-char *cvt(struct _reent *, double, int, int, char *, int *, int, int *);
 int exponent(char *, int, int);
-typedef unsigned int __uint32_t;
-typedef int wchar_t;
-typedef unsigned short u_short;
-typedef unsigned int u_int;
-typedef unsigned long u_long;
-
 
 // src: DW4 src/newlib/vfprintf.c __sprint
-int __sprint(FILE *fp, register struct __suio *uio) {
+int __sprint(FILE *fp, register struct __suio *uio)  {
         register int err;
         if (uio->uio_resid == 0) {
                 uio->uio_iovcnt = 0;
@@ -32,9 +26,8 @@ int __sprint(FILE *fp, register struct __suio *uio) {
         return (err);
 }
 
-
 // src: DW4 src/newlib/vfprintf.c __sbprintf
-int __sbprintf(register FILE *fp, const char *fmt, va_list ap) {
+int __sbprintf(register FILE *fp, const char *fmt, va_list ap)  {
         int ret;
         FILE fake;
         unsigned char buf[1024];
@@ -54,12 +47,11 @@ int __sbprintf(register FILE *fp, const char *fmt, va_list ap) {
         return (ret);
 }
 
-
 // src: DW4 src/newlib/vfprintf.c vfprintf
 int
 vfprintf(FILE * fp ,
         const char *fmt0 ,
-        va_list ap) {
+        va_list ap)  {
   CHECK_INIT (fp);
   return _vfprintf_r (fp->_data, fp, fmt0, ap);
 }
@@ -70,11 +62,8 @@ _vfprintf_r(struct _reent *data ,
         const char *fmt0 ,
         va_list ap);
 
-char * cvt(struct _reent *data, double value, int ndigits, int flags, char *sign, int *decpt, int ch, int *length);
-
-
 // src: DW4 src/newlib/vfprintf.c exponent
-int exponent(char *p0, int exp, int fmtch) {
+int exponent(char *p0, int exp, int fmtch)  {
         register char *p, *t;
         char expbuf[308];
         p = p0;

@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
@@ -14,23 +15,8 @@
 #include "dw4/cri/uty.h"
 #include "dw4/cri/sfd.h"
 
-int SFD_SetConcatPlay(void *sfd);
-
-int SFCON_IsEndcodeSkip(void *sfd);
-
-int SFCON_IsSystemEndcodeSkip(void *sfd);
-
-int SFCON_IsVideoEndcodeSkip(void *sfd);
-
-int SFCON_UpdateConcatTime(void *sfd, int amount);
-
-int SFCON_WriteTotSmplQue(void *sfd, int pts, int last);
-
-int SFCON_ReadTotSmplQue(SfdPly *hn, int *pts, int *last);
-
-
 // src: DW4 src/cri/sfdsync.c SFD_GetTimePerFile
-int SFD_GetTimePerFile(SfdPly *hn, int *time, int *unit, int *pos) {
+int SFD_GetTimePerFile(SfdPly *hn, int *time, int *unit, int *pos)  {
     char guard[16];
     int rate;
     int ret;

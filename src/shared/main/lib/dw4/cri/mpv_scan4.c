@@ -10,71 +10,17 @@
 #include "dw4/cri/uty.h"
 #include "dw4/support/softfloat.h"
 
-extern char cri_mpv_version[];
-extern char *volatile mpv_version_ptr;
-extern MpvBuildInf mpv_build_inf;
-extern unsigned char mpv_endian_mark[4];
 extern int mpv_default_cond[MPV_COND_MAX];
+
 extern MpvLib mpv_lib;
-extern MpvHn *mpv_cur_hn;
-extern char mpv_lower_work[];
-extern unsigned char mpv_clamp_table[1024];
-extern unsigned char *mpv_clamp;
 
-int mpv_IsLowerReady(void);
-void mpv_BuildClampTable(void);
-void mpv_FinishLower(void);
-void mpvlib_FreeLc(void *p, int size);
 void mpvlib_AllocLc(void *p, int size);
-MpvHn *mpvlib_SearchFreeHn(void);
-MpvHn *mpvlib_InitHn(MpvHn *hn);
-M2vObj *mpvcmc_OneMakeMbTa(MpvHn *hn);
-void mpv_BindHnBuffers(MpvHn *hn);
-void mpv_ResetPicInf(M2vPicAtr *inf);
-void mpvcmc_BiMakeMbTa(MpvHn *hn);
-void MPV_MbCbFn(void);
-void mpvlib_SetCondAll(int no, int value);
-void mpv_SetLowerCond(MpvHn *hn, int no, int value);
-void mpv_GetLowerInf(MpvHn *hn);
-int UTY_MulDiv(int a, int b, int c);
 
-void mpv_InitLower(void);
-int MPVLIB_ConvOix(int flags);
-void mpvlib_ChkCacheMode(void);
-void mpv_InitClampTable(unsigned char *copy);
-void mpvlib_InitObjTbl(void);
-void mpv_InitHw(MpvPool *pool);
 void mpvlib_InitWork(int nhn, char *work);
-int mpvlib_ChkFatal(void);
-
-char *MPV_GetVersionStr(void);
-
-int MPV_IsDecodable(unsigned char *data, int size);
-
-int MPV_Init(int count, void *work);
-
-int mpvlib_ChkFatal(void);
-
-void mpvlib_ChkCacheMode(void);
-
-int MPVLIB_ConvIix(int flags);
-
-int MPVLIB_ConvOix(int flags);
-
-void mpv_InitClampTable(unsigned char *copy);
-
-void mpv_BuildClampTable(void);
-
-void mpvlib_InitObjTbl(void);
-
-void mpv_BindHnBuffers(MpvHn *hn);
-
-void mpv_InitHw(MpvPool *pool);
-
 
 /* matching construct: 72-variant sweep — store order and declarations */
 // src: DW4 src/cri/mpv.c mpvlib_InitWork
-void mpvlib_InitWork(int nhn, char *work) {
+void mpvlib_InitWork(int nhn, char *work)  {
     char *base;
     char *tables;
     char *pool;
@@ -91,54 +37,4 @@ void mpvlib_InitWork(int nhn, char *work) {
     mpv_lib.hn = (MpvHn *)base;
 }
 
-void mpv_ResetPicInf(M2vPicAtr *inf);
-
-void MPV_Finish(void);
-
-MpvHn *MPV_Create(void);
-
-MpvHn *mpvlib_SearchFreeHn(void);
-
-MpvHn *mpvlib_InitHn(MpvHn *hn);
-
-void MPV_GetDctCnt(MpvHn *hn, int *width, int *height);
-
-int MPV_Destroy(MpvHn *hn);
-
 void mpvlib_AllocLc(void *p, int size);
-
-void mpvlib_FreeLc(void *p, int size);
-
-void MPV_MbCbFn(void);
-
-int MPV_SetCond(MpvHn *hn, int no, int value);
-
-void mpvlib_SetCondAll(int no, int value);
-
-int MPV_GetCond(MpvHn *hn, int no, int *value);
-
-int MPVLIB_CheckHn(MpvHn *hn);
-
-int mpv_IsLowerReady(void);
-
-void mpv_InitLower(void);
-
-void mpv_FinishLower(void);
-
-M2vObj *mpvcmc_OneMakeMbTa(MpvHn *hn);
-
-void mpvcmc_BiMakeMbTa(MpvHn *hn);
-
-void mpv_SetLowerCond(MpvHn *hn, int no, int value);
-
-int mpv_StartLower(MpvHn *hn, SfdSj *sj);
-
-void mpv_GetLowerInf(MpvHn *hn);
-
-int mpv_MulDiv(int a, int b, int c);
-
-int UTY_MulDiv(int a, int b, int c);
-
-int UTY_MulDivRound(long long a, long long b, long long c);
-
-long long UTY_MulDivRound64(long long a, long long b, long long c);

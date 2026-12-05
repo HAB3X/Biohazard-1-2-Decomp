@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/sfdply.h"
 #include "dw4/sony/libmpeg.h"
 #include "dw4/support/eekernel.h"
@@ -12,7 +13,6 @@
 #include "dw4/sony/libkernl.h"
 #include "dw4/cri/sfd.h"
 #include "dw4/cri/mpv.h"
-
 #define D_ENABLER ((volatile unsigned int *)0x1000F520)
 #define D_ENABLEW ((volatile unsigned int *)0x1000F590)
 #define D3_CHCR ((volatile unsigned int *)0x1000B000)
@@ -25,48 +25,45 @@
 #define PHYSICAL(address) ((address) & 0x0FFFFFFF)
 
 extern int sfmpvp_scempeg_useflag;
+
 extern sceMpeg sfmpvp_bkup_buf;
-extern int sfmpvp_mpeg_errflg;
-extern char sfmpvp_mpeg_errdata[8];
 
 extern int DeleteSema(int sema);
-void sfmpvp_ConsumePsc(SfdPly *player);
-
-int mpegError(sceMpeg *mp, sceMpegCbDataError *cbdata, SfdPly *player);
-int sfmpvps2_ExecIpu(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player);
-int mpegStopDMA(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player);
-int mpegRestartDMA(int unused0, int unused1, SfdPly *player);
-
-extern char sfmpv_seqend_codes[16];
 
 int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, SfdIpuEntry *entries, int entryCount);
+
 int viBufReset(SfdIpuStream *stream);
+
 void scTag2(long long *tag, long long addr, long long id, long long qwc);
+
 void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **second, int *secondSize);
+
 int viBufAddDMA(SfdIpuStream *stream);
+
 void viBufEndPut(SfdIpuStream *stream, int bytes);
+
 int viBufUnput(SfdIpuStream *stream, int count);
+
 int viBufStopDMA(SfdIpuStream *stream);
+
 int viBufRestartDMA(SfdIpuStream *stream);
+
 int viBufDelete(SfdIpuStream *stream);
+
 void viBufFlush(SfdIpuStream *stream);
-int sfmpvp_PutVibuf(SfdIpuStream *stream, char *src, int pos);
-void sfmpvp_SaveMpvp(SfdPly *player);
-void sfmpvp_RestoreMpvp(SfdPly *player);
+
 int copy2area(char *buf, int size, char *dst, int cap, char *src, int pos, char *data, int len);
 
-
 // src: DW4 src/cri/sfmpvps2.c getFIFOindex
-int getFIFOindex(SfdIpuStream *stream, int position) {
+int getFIFOindex(SfdIpuStream *stream, int position)  {
     if (position == ((stream->sectors * 16 + (unsigned int)stream->uncached + 16) & 0x0FFFFFFF)) {
         return 0;
     }
     return (position - (int)stream->base) / 2048;
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c sfmpvps2_setD3_CHCR
-void sfmpvps2_setD3_CHCR(unsigned int chcr) {
+void sfmpvps2_setD3_CHCR(unsigned int chcr)  {
     DIntr();
     *D_ENABLEW = *D_ENABLER | 0x10000;
     *D3_CHCR = chcr;
@@ -74,9 +71,8 @@ void sfmpvps2_setD3_CHCR(unsigned int chcr) {
     EIntr();
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c setD4_CHCR
-void setD4_CHCR(unsigned int chcr) {
+void setD4_CHCR(unsigned int chcr)  {
     DIntr();
     *D_ENABLEW = *D_ENABLER | 0x10000;
     *D4_CHCR = chcr;
@@ -84,24 +80,21 @@ void setD4_CHCR(unsigned int chcr) {
     EIntr();
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c scTag2
-void scTag2(long long *tag, long long addr, long long id, long long qwc) {
+void scTag2(long long *tag, long long addr, long long id, long long qwc)  {
     *tag = (addr << 0x20) | ((unsigned long long) (id << 0x20) >> 4) | ((unsigned long long) (qwc << 0x20) >> 0x20);
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c viBufEndPut
-void viBufEndPut(SfdIpuStream *stream, int bytes) {
+void viBufEndPut(SfdIpuStream *stream, int bytes)  {
     WaitSema(stream->sema);
     stream->restBytes += bytes;
     stream->totalBytes += bytes;
     SignalSema(stream->sema);
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c viBufUnput
-int viBufUnput(SfdIpuStream *stream, int count) {
+int viBufUnput(SfdIpuStream *stream, int count)  {
     WaitSema(stream->sema);
     stream->restBytes -= count;
     stream->totalBytes -= count;
@@ -113,9 +106,8 @@ int viBufUnput(SfdIpuStream *stream, int count) {
     return count;
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c viBufStopDMA
-int viBufStopDMA(SfdIpuStream *stream) {
+int viBufStopDMA(SfdIpuStream *stream)  {
     WaitSema(stream->sema);
     stream->active = 0;
     setD4_CHCR(5);
@@ -135,9 +127,8 @@ int viBufStopDMA(SfdIpuStream *stream) {
     return 1;
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c viBufDelete
-int viBufDelete(SfdIpuStream *stream) {
+int viBufDelete(SfdIpuStream *stream)  {
     setD4_CHCR(5);
     *D4_QWC = 0;
     *D4_MADR = 0;
@@ -146,62 +137,28 @@ int viBufDelete(SfdIpuStream *stream) {
     return 1;
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c viBufFlush
-void viBufFlush(SfdIpuStream *stream) {
+void viBufFlush(SfdIpuStream *stream)  {
     WaitSema(stream->sema);
     stream->restBytes = (stream->restBytes + 2051) / 2048 * 2048;
     SignalSema(stream->sema);
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c SFD_SetSceMpeg
-void SFD_SetSceMpeg(int enable) {
+void SFD_SetSceMpeg(int enable)  {
     sfmpvp_scempeg_useflag = enable;
 }
 
-int SFMPVP_IsSceMpegUsed(void *sfd);
-
-
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Init
-void SFMPVP_Init(void) {
+void SFMPVP_Init(void)  {
     if (sfmpvp_scempeg_useflag != 0) {
         sceMpegInit();
         UTY_MemsetByte(&sfmpvp_bkup_buf, 0, 0x48);
     }
 }
 
-void SFMPVP_GetViBufInf(SfdPly *player, int *bytes, int *position, int *start, int *end);
-
-void SFMPVP_Create(void *sfd);
-
-char *SFD_GetSceErrMessage(void *sfd);
-
-int mpegError(sceMpeg *mp, sceMpegCbDataError *cbdata, SfdPly *player);
-
-int sfmpvp_PutVibuf(SfdIpuStream *stream, char *src, int pos);
-
-int sfmpvps2_ExecIpu(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player);
-
-int mpegStopDMA(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player);
-
-int mpegRestartDMA(int unused0, int unused1, SfdPly *player);
-
-void SFMPVP_Destroy(void *sfd);
-
-void sfmpvp_SaveMpvp(SfdPly *player);
-
-void sfmpvp_RestoreMpvp(SfdPly *player);
-
-int SFMPVP_Put(void *sfd, char *src, int pos);
-
-int SFMPVP_Unput(void *sfd, int count);
-
-void sfmpvps2_StopIpu(void *sfd, int value);
-
-
 // src: DW4 src/cri/sfmpvps2.c copy2area
-int copy2area(char *buf, int size, char *dst, int cap, char *src, int pos, char *data, int len) {
+int copy2area(char *buf, int size, char *dst, int cap, char *src, int pos, char *data, int len)  {
     int end = pos + len;
     int r = 0;
     if (size + cap >= end) {
@@ -225,22 +182,8 @@ int copy2area(char *buf, int size, char *dst, int cap, char *src, int pos, char 
     return r;
 }
 
-int SFMPVP_DecodeFrmSj(MpvHn *hn, SfdSj *sj, SfdFrmPara *para, SfdPly *player);
-
-int SFMPVP_GetFrameCount(void *sfd);
-
-void SFMPVP_SearchPsc(void *sfd, unsigned char *data, int size);
-
-void sfmpvp_ConsumePsc(SfdPly *player);
-
-int SFMPVP_IsPscEnough(void *sfd);
-
-sceMpeg *SFMPVP_GetSceMpegHn(SfdPly *player);
-
-int SFMPVP_GetSizeSceMpegHn(void);
-
 // src: DW4 src/cri/sfmpvps2.c viBufCreate
-int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, SfdIpuEntry *entries, int entryCount) {
+int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, SfdIpuEntry *entries, int entryCount)  {
     struct SemaParam param;
 
     stream->base = base;
@@ -258,7 +201,7 @@ int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, Sf
 }
 
 // src: DW4 src/cri/sfmpvps2.c viBufReset
-int viBufReset(SfdIpuStream *stream) {
+int viBufReset(SfdIpuStream *stream)  {
     int i;
 
     stream->headSct = 0;
@@ -285,7 +228,7 @@ int viBufReset(SfdIpuStream *stream) {
 }
 
 // src: DW4 src/cri/sfmpvps2.c viBufBeginPut
-void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **second, int *secondSize) {
+void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **second, int *secondSize)  {
     int es;
     int en;
     int fs;
@@ -311,7 +254,7 @@ void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **se
 }
 
 // src: DW4 src/cri/sfmpvps2.c viBufAddDMA
-int viBufAddDMA(SfdIpuStream *stream) {
+int viBufAddDMA(SfdIpuStream *stream)  {
     int i;
     int index;
     int id;
@@ -359,7 +302,7 @@ int viBufAddDMA(SfdIpuStream *stream) {
 }
 
 // src: DW4 src/cri/sfmpvps2.c viBufRestartDMA
-int viBufRestartDMA(SfdIpuStream *stream) {
+int viBufRestartDMA(SfdIpuStream *stream)  {
     int bp;
     int fp;
     int ifc;

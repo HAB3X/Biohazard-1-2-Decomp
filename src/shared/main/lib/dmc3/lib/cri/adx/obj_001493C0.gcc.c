@@ -4,20 +4,13 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define func_001493F8 ADXRNA_SetTransSw
 #define func_0015DCA8 PS2RNA_SetTransSw
-void func_0015DBC0();
-
-void func_0015DD50();
-
-void func_0015DDE8();
-
-void func_001493C0();
 
 void func_0015DCA8();
 
-
 // src: DMC3 src/lib/cri/adx/obj_001493C0.gcc.c func_001493F8
-void func_001493F8() {
+void func_001493F8()  {
     func_0015DCA8();
 }

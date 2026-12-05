@@ -9,28 +9,14 @@
 #include "dw4/sony/sifdev.h"
 #include "dw4/sony/libkernl.h"
 #include "dw4/string.h"
-
 #define LF_SERVER 0x80000006
-
-#define LF_SET_ADDR 2
-#define LF_GET_ADDR 3
 #define LF_LOAD_MODULE_BUFFER 6
 #define LF_STOP_MODULE 7
-#define LF_UNLOAD_MODULE 8
-#define LF_SEARCH_MODULE_BY_NAME 9
-#define LF_SEARCH_MODULE_BY_ADDRESS 10
 #define LF_VERSION 255
-
-#define LF_LOAD_MODULE 0
-#define LF_LOAD_ELF 1
-
 #define LF_PATH_MAX 252
 #define LF_ARG_MAX 252
-
 #define LF_ERR_BIND 0xFFFF0000
 #define LF_ERR_RPC 0xFFFEFFFF
-#define LF_ERR_TYPE 0xFFFEFFFE
-#define LF_ERR_LOAD 0xFFFEFFFD
 #define LF_ERR_VERSION 0xFFFEFFFC
 
 typedef struct {
@@ -68,14 +54,14 @@ typedef union {
 
 extern int _bind_check;
 
-extern char *_lfwildcard;
 extern LfSendData _lf_senddata;
+
 extern sceSifClientData _lf_cd;
+
 extern LfVersion _lfversion;
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c _lf_bind
-int _lf_bind(void) {
+int _lf_bind(void)  {
     int i;
     if (_bind_check < 0) {
         while (1) {
@@ -99,11 +85,8 @@ int _lf_bind(void) {
 
 int _lf_version(void);
 
-int sceSifLoadFileReset(void);
-
-
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadModuleBuffer
-int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modres) {
+int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modres)  {
     int result;
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
@@ -131,9 +114,8 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modre
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifStopModule
-int sceSifStopModule(int modid, int arglen, const char *args, int *modres) {
+int sceSifStopModule(int modid, int arglen, const char *args, int *modres)  {
     int result;
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
@@ -161,19 +143,8 @@ int sceSifStopModule(int modid, int arglen, const char *args, int *modres) {
     return result;
 }
 
-int sceSifUnloadModule(int modid);
-
-int sceSifSearchModuleByName(const char *name);
-
-int sceSifSearchModuleByAddress(const void *addr);
-
-int sceSifLoadModuleBuffer(void *addr, int arglen, const char *args);
-
-int sceSifLoadStartModuleBuffer(void *addr, int arglen, const char *args, int *modres);
-
-
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadModule
-int _sceSifLoadModule(const char *path, int arglen, const char *args, int *modres, int cmd) {
+int _sceSifLoadModule(const char *path, int arglen, const char *args, int *modres, int cmd)  {
     int result;
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
@@ -202,22 +173,3 @@ int _sceSifLoadModule(const char *path, int arglen, const char *args, int *modre
     *modres = _lf_senddata.module.modres;
     return result;
 }
-
-int sceSifLoadModule(const char *path, int arglen, const char *args);
-
-int sceSifLoadStartModule(const char *path, int arglen, const char *args, int *modres);
-
-typedef struct {
-    int epc;
-    int gp;
-} LfElfData;
-
-int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, int cmd);
-
-int sceSifLoadElfPart(const char *path, const char *section, LfElfData *data);
-
-int sceSifLoadElf(const char *path, LfElfData *data);
-
-int sceSifGetIopAddr(unsigned int addr, void *value, unsigned int type);
-
-int sceSifSetIopAddr(unsigned int addr, void *value, int type);

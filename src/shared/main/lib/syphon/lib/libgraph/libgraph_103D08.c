@@ -4,12 +4,11 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_00485EE0 dch
 
-#define F_(b, o, T) (*(T*)((char*)(b) + (o)))
-
 // src: SYPHON src/lib/libgraph/libgraph_103D08.c memclr
-void memclr(signed char *arg0, int arg1) {
+void memclr(signed char *arg0, int arg1)  {
     int var_v0;
     signed char *var_a0;
 
@@ -25,14 +24,13 @@ void memclr(signed char *arg0, int arg1) {
 }
 
 #include "syphon/types.h"
+
 extern const unsigned int D_00485EE0[10];
 
-
 // src: SYPHON src/lib/libgraph/libgraph_103D08.c sceDmaGetChan
-int sceDmaGetChan(unsigned int arg0) {
+int sceDmaGetChan(unsigned int arg0)  {
     if (arg0 < 10) {
         return ((int*)D_00485EE0)[arg0];
     }
     return 0;
 }
-

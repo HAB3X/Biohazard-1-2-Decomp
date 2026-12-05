@@ -4,33 +4,27 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_00489738 _impure_ptr
 #define D_0058805C errno
 #define Libc_Close close
 #define Newlib_MallocLock __malloc_lock
 #define Newlib_MallocUnlock __malloc_unlock
 #define Newlib_Mcmp __mcmp
-
 #include "syphon/types.h"
 
 extern int strtol(int, int, int);
 
-
 // src: SYPHON src/lib/libgcc/libgcc_6.c atol
-int atol(int a0) {
+int atol(int a0)  {
     return strtol(a0, 0, 10);
 }
-
-extern int Libc_Memmove(int, int, int);
-
-int Libc_Bcopy(int a0, int a1, int a2);
-
 
 /* merge_units: end func_00121C10 */
 
 /* merge_units: begin fabs */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Libc_Bsearch
-void* Libc_Bsearch(const void* key, const void* base, unsigned int nmemb, unsigned int size, int (*compar)(const void*, const void*)) {
+void* Libc_Bsearch(const void* key, const void* base, unsigned int nmemb, unsigned int size, int (*compar)(const void*, const void*))  {
     void* current;
     unsigned int lower = 0;
     unsigned int upper = nmemb;
@@ -53,13 +47,17 @@ void* Libc_Bsearch(const void* key, const void* base, unsigned int nmemb, unsign
 }
 
 extern void* D_00489738;
+
 extern void Newlib_MallocLock(void* r);
+
 extern void Newlib_MallocUnlock(void* r);
+
 void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size) __asm__("_calloc_r");
+
 extern void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size);
 
 // src: SYPHON src/lib/libgcc/libgcc_6.c Libc_Calloc
-void* Libc_Calloc(unsigned int n, unsigned int size) {
+void* Libc_Calloc(unsigned int n, unsigned int size)  {
     void* r;
     Newlib_MallocLock(D_00489738);
     r = Newlib_CallocR(D_00489738, n, size);
@@ -68,10 +66,14 @@ void* Libc_Calloc(unsigned int n, unsigned int size) {
 }
 
 extern void* _malloc_r(void* reent, unsigned int n);
+
 extern void* memset(void* p, int c, unsigned int n);
+
 typedef struct { unsigned int prev_size; unsigned int size; } chunk_00121D68;
+
 #define mem2chunk(mem) ((chunk_00121D68*)((char*)(mem) - 8))
 #define chunksize(p) ((p)->size & ~3)
+
 #define MALLOC_ZERO(charp, nbytes) \
 do { \
   unsigned int mzsz = (nbytes); \
@@ -85,7 +87,7 @@ do { \
 } while(0)
 
 // src: SYPHON src/lib/libgcc/libgcc_6.c Newlib_CallocR
-void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size) {
+void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size)  {
     chunk_00121D68* p;
     unsigned int csz;
     unsigned int sz = n * elem_size;
@@ -100,12 +102,15 @@ void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size) {
 }
 
 extern int D_0058805C;
+
 extern int Libc_Close(int fd);
+
 extern struct reent_00121E20 { int _errno; };
 
 // src: SYPHON src/lib/libgcc/libgcc_6.c Newlib_CloseR
 int Newlib_CloseR(struct reent_00121E20* ptr, int fd) __asm__("_close_r");
-int Newlib_CloseR(struct reent_00121E20* ptr, int fd) {
+
+int Newlib_CloseR(struct reent_00121E20* ptr, int fd)  {
     int ret;
     D_0058805C = 0;
     if ((ret = Libc_Close(fd)) == -1 && D_0058805C != 0)
@@ -114,19 +119,22 @@ int Newlib_CloseR(struct reent_00121E20* ptr, int fd) {
 }
 
 typedef unsigned int __ULong;
+
 typedef int __Long;
+
 typedef struct _Bigint {
     struct _Bigint *_next;
     int _k, _maxwds, _sign, _wds;
     __ULong _x[1];
 } _Bigint;
+
 extern int Newlib_Mcmp(_Bigint *a, _Bigint *b);
+
 #define Storeinc(a,b,c) (((unsigned short *)a)[0] = (unsigned short)c, ((unsigned short *)a)[1] = (unsigned short)b, a++)
 #define Sign_Extend(a,b)
 
-
 // src: SYPHON src/lib/libgcc/libgcc_6.c Newlib_Quorem
-int Newlib_Quorem(_Bigint *b, _Bigint *S) {
+int Newlib_Quorem(_Bigint *b, _Bigint *S)  {
     int n;
     __Long borrow, y;
     __ULong carry, q, ys;
@@ -194,4 +202,3 @@ int Newlib_Quorem(_Bigint *b, _Bigint *S) {
     }
     return q;
 }
-

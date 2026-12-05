@@ -6,11 +6,13 @@
    declaration here. */
 
 typedef struct { volatile int chcr; int p0[3]; volatile unsigned int madr; int p1[3]; volatile unsigned int qwc; int p2[3]; volatile unsigned int tadr; } DmaChan;
+
 extern void WaitDma(DmaChan *);
+
 extern unsigned int CheckAddress(void *);
 
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSend
-void sceDmaSend(DmaChan *d, void *tag) {
+void sceDmaSend(DmaChan *d, void *tag)  {
     unsigned int a = CheckAddress(tag);
     int c;
     WaitDma(d);
@@ -20,12 +22,11 @@ void sceDmaSend(DmaChan *d, void *tag) {
     d->chcr = (c & ~0xC) | 0x105;
 }
 
-
 /* merge_units: end func_00104070 */
 
 /* merge_units: begin func_001040D8 */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSendN
-void sceDmaSendN(DmaChan *d, void *addr, int qwc) {
+void sceDmaSendN(DmaChan *d, void *addr, int qwc)  {
     unsigned int a = CheckAddress(addr);
     int c;
     WaitDma(d);
@@ -35,12 +36,11 @@ void sceDmaSendN(DmaChan *d, void *addr, int qwc) {
     d->chcr = (c & ~0xC) | 0x101;
 }
 
-
 /* merge_units: end func_001040D8 */
 
 /* merge_units: begin func_00104150 */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSendI
-void sceDmaSendI(DmaChan *d, void *addr, int qwc) {
+void sceDmaSendI(DmaChan *d, void *addr, int qwc)  {
     unsigned int a = CheckAddress(addr);
     int c;
     WaitDma(d);
@@ -51,15 +51,11 @@ void sceDmaSendI(DmaChan *d, void *addr, int qwc) {
 }
 
 typedef struct { volatile int chcr; int p0[3]; volatile unsigned int madr; int p1[3]; volatile unsigned int qwc; } DmaChan41C8;
+
 #if 0 /* merge_units */
+
 extern void WaitDma(DmaChan41C8 *);
+
 #endif /* merge_units */
 #define WaitDma(a0) (WaitDma((DmaChan *)(a0))) /* merge_units */
-
-void sceDmaRecv(DmaChan41C8 *d);
 #undef WaitDma /* merge_units */
-
-void sceDmaRecvN(DmaChan *d, void *addr, int qwc);
-
-void sceDmaRecvI(DmaChan *d, void *addr, int qwc);
-

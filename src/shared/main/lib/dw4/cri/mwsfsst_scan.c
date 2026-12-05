@@ -4,8 +4,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define SFD_SetStmObject SFD_SetElementOutSj
 
+#define SFD_SetStmObject SFD_SetElementOutSj
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -29,41 +29,23 @@ typedef struct MwsfdInputCbTbl {
     int (*func44)(int hn);                                     /* 44 */
 } MwsfdInputCbTbl;
 
-typedef struct MwsfdInputCb {
-    MwsfdInputCbTbl *tbl;
-    int nInit;
-} MwsfdInputCb;
-
-extern MwsfdInputCb mwsfd_input_cb_tbl;
 extern char E303111_MWSST_Create_worksize_is_short[];
+
 extern char E303112_MWSST_Create_cant_create_SJ[];
+
 extern char E303112_MWSST_Create_cant_create_corehn[];
 
 void SFD_SetStmObject(void *sfd, int stmId, SfdSj *sj, int a3, int t0);
 
-MwsfdInputCb *mwsst_GetCb(void);
 MwsfdInputCbTbl *mwsst_GetCbTbl(void);
+
 int mwsst_IsActive(MwsfdSst *sst);
+
 void mwsst_ChangeStm(MwsfdPly *ply, int stmNo);
-int mwsst_GetWorkSizes(int *size0, int *size1, int *size2);
-int mwsst_GetWorkSizesLarge(int *size0, int *size1, int *size2);
-
-int MWSST_CalcWork(void);
-
-int MWSST_CalcWorkAlt(void);
-
-int MWSST_CalcWorkLarge(void);
-
-int mwsst_GetWorkSizes(int *size0, int *size1, int *size2);
-
-int mwsst_GetWorkSizesLarge(int *size0, int *size1, int *size2);
-
-void MWSST_SetStmNo(MwsfdPly *ply, int stmNo);
-
 
 /* moves the SST's SJ from the SFD stream it feeds to stream 0xC0 + stmNo */
 // src: DW4 src/cri/mwsfsst.c mwsst_ChangeStm
-void mwsst_ChangeStm(MwsfdPly *ply, int stmNo) {
+void mwsst_ChangeStm(MwsfdPly *ply, int stmNo)  {
     MwsfdSst *sst = &ply->sst;
     void *sfd = ply->sfd;
     SfdSj *sj = sst->sj;
@@ -73,40 +55,19 @@ void mwsst_ChangeStm(MwsfdPly *ply, int stmNo) {
     sst->stmNo = stmNo;
 }
 
-SfdSj *mwply_GetInputSj(MwsfdPly *ply);
-
-int mwply_GetInputExtHn(MwsfdPly *ply);
-
 void mwsst_Init(void);
-
-void mwsst_Finish(void);
 
 int mwsst_CalcWork(int *size0, int *size1, int *size2);
 
 int mwsst_CreateExt(char *work, int size);
 
-void mwsst_DestroyExt(int hn);
-
-void mwsst_Start(MwsfdSst *sst);
-
 void mwsst_Stop(MwsfdSst *sst);
-
-int mwsst_GetStat(MwsfdSst *sst);
-
-void mwsst_Call32(MwsfdSst *sst, int a, int b);
-
-void mwsst_Pause(MwsfdSst *sst, int sw);
-
-void mwsst_Call40(MwsfdSst *sst, int arg);
-
-int mwsst_Call44(MwsfdSst *sst);
-
 
 /* builds the SST input on the work buffer: the external input's work first, then the SJ ring over
  * the rest, and binds the ring to the SFD as video stream 0xC0 + stmNo. Returns the external
  * input handle, 0 when the table is not installed or a step fails. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Create
-int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo) {
+int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo)  {
     MwsfdSst *sst = &ply->sst;
     void *sfd;
     int extSize;
@@ -144,12 +105,12 @@ int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo) {
     return hn;
 }
 
-
 /* stops the external input, resets the SJ and binds it to the SFD stream again; as retail does,
  * the external handle is what is passed for the input to stop */
 // src: DW4 src/cri/mwsfsst.c MWSST_Restart
 void MWSST_Restart(MwsfdPly *ply) __asm__("MWSST_Reset");
-void MWSST_Restart(MwsfdPly *ply) {
+
+void MWSST_Restart(MwsfdPly *ply)  {
     MwsfdSst *sst = &ply->sst;
     void *sfd = ply->sfd;
     int hn;
@@ -170,12 +131,6 @@ void MWSST_Restart(MwsfdPly *ply) {
     SFD_SetStmObject(sfd, stmNo + 0xC0, sj, 0, 0);
 }
 
-void MWSST_Destroy(MwsfdSst *sst);
-
-MwsfdInputCb *mwsst_GetCb(void);
-
 MwsfdInputCbTbl *mwsst_GetCbTbl(void);
-
-void mwsfd_SetInputCbTbl(MwsfdInputCbTbl *tbl);
 
 int mwsst_IsActive(MwsfdSst *sst);

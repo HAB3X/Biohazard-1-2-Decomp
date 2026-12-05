@@ -3,22 +3,17 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #define close func_001149C8
-
 #include "socom2/lib/libc/newlib.h"
-
 #undef errno
-extern int errno;
 
-extern struct stat;
-typedef long off_t;
-typedef int _ssize_t;
-typedef int ptrdiff_t;
+extern int errno;
 
 extern int close(int fd);
 
 // src: SOCOM2 src/lib/libc/closer.c _close_r
-int _close_r(struct _reent *ptr, int fd) {
+int _close_r(struct _reent *ptr, int fd)  {
 	int ret;
 
 	errno = 0;

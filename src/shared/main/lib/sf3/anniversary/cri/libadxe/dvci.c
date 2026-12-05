@@ -4,68 +4,50 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "sf3/common.h"
 #include "sf3/private/libadxe/cri_srd.h"
 #include "sf3/private/libadxe/dvci_sub.h"
 #include "sf3/private/libadxe/structs.h"
 #include "sf3/private/libadxe/svm.h"
-
 #include "sf3/cri_xpt.h"
-
 #include "sf3/eekernel.h"
 #include "sf3/libcdvd.h"
-
 #include "sf3/string.h"
-
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
 #define CLAMP(val, min, max) (MAX(MIN((val), (max)), (min)))
 
 void dvCiExecServer();
-void dvCiEntryErrFunc(void (*func)(void*, const Char8*, void*), void* obj);
+
 Sint32 dvCiGetFileSize(const Char8* fname);
-DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw);
+
 void dvCiClose(DVG_CI handl);
+
 Sint32 dvCiSeek(DVG_CI handl, Sint32 offset, Sint32 whence);
+
 Sint32 dvCiTell(DVG_CI handl);
+
 Sint32 dvCiReqRd(DVG_CI handl, Sint32 nsct, void* buf);
+
 void dvCiStopTr(DVG_CI handl);
+
 Sint32 dvCiGetStat(DVG_CI handl);
-Sint32 dvCiGetSctLen();
-Sint32 dvCiGetNumTr(DVG_CI handl);
+
 Sint32 dvCiIsExistFile(const Char8* fname);
-Sint32 dvCiOptFn1(DVG_CI handl, Sint32 arg1);
-void dvCiExecHndl(DVG_CI dvg_ci);
-
-extern Char8* volatile dvg_ci_build;
-extern void (*dvg_ci_err_func)(void*, const Char8*, void*);
-extern void* dvg_ci_err_obj;
-extern Sint32 dvg_ci_dvd_layer;
-extern Sint32 dvci_execserver_enter_flg;
-
-extern CVFSDevice dvg_ci_vtbl;
 
 extern DVG_CI_OBJ dvg_ci_obj[DVG_CI_MAX_OBJ];
-extern Char8 dvg_ci_fname[297];
 
-CVFSDevice* dvCiGetInterface();
+extern Char8 dvg_ci_fname[297];
 
 void dvci_call_errfn(void* obj, const Char8* msg);
 
 Sint32 dvCiCdSearchFile(sceCdlFILE* fp, const Char8* fname);
 
-
-void dvCiExecHndl(DVG_CI dvg_ci);
-
 void dvCiExecServer();
 
-void dvCiEntryErrFunc(void (*func)(void*, const Char8*, void*), void* obj);
-
-void dvci_to_large_to_yen(Char8* path);
-
-
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiIsExistFile
-Sint32 dvCiIsExistFile(const Char8* fname) {
+Sint32 dvCiIsExistFile(const Char8* fname)  {
     sceCdlFILE fp;
     Sint32 err;
 
@@ -92,12 +74,14 @@ Sint32 dvCiIsExistFile(const Char8* fname) {
     return 1;
 }
 
-
 extern char D_0021E708[];
+
 extern char D_0021E738[];
+
 extern char D_0021E760[];
+
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiGetFileSize
-Sint32 dvCiGetFileSize(const Char8* fname) {
+Sint32 dvCiGetFileSize(const Char8* fname)  {
     sceCdlFILE fp;
 
     if (fname == NULL) {
@@ -127,9 +111,8 @@ Sint32 dvCiGetFileSize(const Char8* fname) {
     return fp.size;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvci_alloc
-DVG_CI dvci_alloc() {
+DVG_CI dvci_alloc()  {
     DVG_CI dvg_ci = NULL;
     Sint32 i;
 
@@ -142,17 +125,13 @@ DVG_CI dvci_alloc() {
     return dvg_ci;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvci_free
-void dvci_free(DVG_CI dvg_ci) {
+void dvci_free(DVG_CI dvg_ci)  {
     memset(dvg_ci, 0, sizeof(DVG_CI_OBJ));
 }
 
-DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw);
-
-
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiClose
-void dvCiClose(DVG_CI handl) {
+void dvCiClose(DVG_CI handl)  {
     if (handl != NULL) {
         if ((Uint8)handl->stat >= 2) {
             dvCiStopTr(handl);
@@ -163,10 +142,10 @@ void dvCiClose(DVG_CI handl) {
     }
 }
 
-
 extern char D_0021E868[];
+
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiSeek
-Sint32 dvCiSeek(DVG_CI handl, Sint32 offset, Sint32 whence) {
+Sint32 dvCiSeek(DVG_CI handl, Sint32 offset, Sint32 whence)  {
     if (handl == NULL) {
         dvci_call_errfn(handl, D_0021E868 /* "E0092912:handl is null." */);
         return 0;
@@ -185,10 +164,10 @@ Sint32 dvCiSeek(DVG_CI handl, Sint32 offset, Sint32 whence) {
     return handl->unkC;
 }
 
-
 extern char D_0021E868[];
+
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiTell
-Sint32 dvCiTell(DVG_CI handl) {
+Sint32 dvCiTell(DVG_CI handl)  {
     if (handl == NULL) {
         dvci_call_errfn(handl, D_0021E868 /* "E0092912:handl is null." */);
         return 0;
@@ -197,12 +176,14 @@ Sint32 dvCiTell(DVG_CI handl) {
     return handl->unkC;
 }
 
-
 extern char D_0021E868[];
+
 extern char D_0021E880[];
+
 extern char D_0021E8A0[];
+
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiReqRd
-Sint32 dvCiReqRd(DVG_CI handl, Sint32 nsct, void* buf) {
+Sint32 dvCiReqRd(DVG_CI handl, Sint32 nsct, void* buf)  {
     if (handl == NULL) {
         dvci_call_errfn(handl, D_0021E868 /* "E0092912:handl is null." */);
         return NULL;
@@ -263,11 +244,12 @@ Sint32 dvCiReqRd(DVG_CI handl, Sint32 nsct, void* buf) {
     return handl->unk10;
 }
 
-
 extern char D_0021E868[];
+
 extern char D_0021E8C8[];
+
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiStopTr
-void dvCiStopTr(DVG_CI handl) {
+void dvCiStopTr(DVG_CI handl)  {
     Sint32 var_s2 = 0;
 
     if (handl == NULL) {
@@ -309,18 +291,10 @@ void dvCiStopTr(DVG_CI handl) {
 
 Sint32 dvCiGetStat(DVG_CI handl);
 
-Sint32 dvCiGetSctLen();
-
-Sint32 dvCiGetNumTr(DVG_CI handl);
-
-
-
-
-
-
 extern char D_0021E738[];
+
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvci_getfilesize32
-Sint32 dvci_getfilesize32(const Char8* fname) {
+Sint32 dvci_getfilesize32(const Char8* fname)  {
     sceCdlFILE fp;
 
     dvci_get_fstate(fname, &fp);
@@ -343,13 +317,3 @@ Sint32 dvci_getfilesize32(const Char8* fname) {
 
     return fp.size;
 }
-
-Sint32 dvci_getnumtr_upper(DVG_CI handl);
-
-Sint32 dvci_getnumtr_lower(DVG_CI handl);
-
-Sint32 dvci_filesize_upper(const Char8* fname);
-
-Sint32 dvci_filesize_lower(const Char8* fname);
-
-Sint32 dvCiOptFn1(DVG_CI handl, Sint32 arg1);

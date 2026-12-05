@@ -3,6 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */
@@ -11,23 +12,11 @@
 #include "dw4/string.h"
 #include "dw4/cri/sfd.h"
 
-void sfpts_SetupPtsQue(SfdRing *ring, char *buffer, int size);
 int sfpts_WritePtsQueSub(SfdRing *ring, SfdItem *item);
-void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span);
-int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsigned int span);
-
-void SFPTS_InitPtsQue(void *ringp);
-
-int SFD_SetVideoPts(void *sfd, void *data, int size);
-
-void sfpts_SetupPtsQue(SfdRing *ring, char *buffer, int size);
-
-int SFPTS_WritePtsQue(void *sfd, int index, SfdItem *item, int *full);
-
 
 /* Outbreak's has no full flag */
 // src: DW4 src/cri/sfdring.c sfpts_WritePtsQueSub
-int sfpts_WritePtsQueSub(SfdRing *ring, SfdItem *item) {
+int sfpts_WritePtsQueSub(SfdRing *ring, SfdItem *item)  {
     int wr;
     if (ring->count == ring->size) {
         return -1;
@@ -38,11 +27,3 @@ int sfpts_WritePtsQueSub(SfdRing *ring, SfdItem *item) {
     ring->count++;
     return 0;
 }
-
-int SFPTS_ReadPtsQue(SfdPly *h, int index, unsigned int pos, SfdItem *out);
-
-void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span);
-
-int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsigned int span);
-
-int SFPTS_IsPtsQueFull(void *sfd, int index);

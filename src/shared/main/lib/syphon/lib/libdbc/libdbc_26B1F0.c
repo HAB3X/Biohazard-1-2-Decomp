@@ -4,17 +4,18 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_004FBB88 pad2_info
 #include "syphon/types.h"
 #define F_(b, o, T) (*(T*)((char*)(b) + (o)))
-#define NULL 0
 #pragma mpwc_relax on
+
 extern unsigned int D_00211F60[4];
+
 extern char D_004FBB88;
 
-
 // src: SYPHON src/lib/libdbc/libdbc_26B1F0.c scePad2Init
-int scePad2Init(void) {
+int scePad2Init(void)  {
     char *var_a0;
 
     (*(int*)D_00211F60) = 1;

@@ -4,22 +4,18 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define vfiprintf vfprintf
 
-extern void Newlib_CleanupR(void);
-extern void Newlib_Std(void* ptr, int flags, int file, void* data);
-typedef struct { char b[0x58]; } FILE_00123940;
-extern struct glue_00123940 { struct glue_00123940* _next; int _niobs; FILE_00123940* _iobs; };
-typedef struct { char pad0[0x38]; int __sdidinit; void (*__cleanup)(void); char pad1[0x1D8-0x40]; struct glue_00123940 __sglue; FILE_00123940 __sf[3]; } reent_00123940;
-void __sinit(reent_00123940* s);
-
 typedef __builtin_va_list va_list;
+
 #define va_start(v,l) __builtin_stdarg_start((v),l)
 #define va_end(v) __builtin_va_end(v)
+
 extern int vfiprintf(void* p, const char* fmt, va_list ap);
 
 // src: SYPHON src/lib/libc/libc_123940.c Libc_Fiprintf
-int Libc_Fiprintf(void* p, const char* fmt, ...) {
+int Libc_Fiprintf(void* p, const char* fmt, ...)  {
   int ret;
   va_list ap;
   va_start (ap, fmt);
@@ -31,7 +27,7 @@ int Libc_Fiprintf(void* p, const char* fmt, ...) {
 extern struct reent_00123A28 { int _errno; };
 
 // src: SYPHON src/lib/libc/libc_123940.c Newlib_Sflags
-int Newlib_Sflags(struct reent_00123A28* ptr, const char* mode, int* optr) {
+int Newlib_Sflags(struct reent_00123A28* ptr, const char* mode, int* optr)  {
   register int ret, m, o;
 
   switch (mode[0])
@@ -66,4 +62,3 @@ int Newlib_Sflags(struct reent_00123A28* ptr, const char* mode, int* optr) {
   *optr = m | o;
   return ret;
 }
-

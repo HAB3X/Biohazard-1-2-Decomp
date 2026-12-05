@@ -3,9 +3,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
+
 #define init_thid my_thid
 #define init_thparam my_th_info
-
 #include "dw4/support/eekernel.h"
 #include "dw4/sony/libkernl.h"
 #include "dw4/sony/libcdvd.h"
@@ -18,75 +18,46 @@ typedef struct _CdSearchBuffer {
     int layer;
 } CdSearchBuffer;
 
-#define CD_CMD_POWER_OFF 0x80000012
-
-void _sceCd_cbLoop(void *arg);
-int PowerOffCB(void);
-
-extern char __ps2_libinfo__[16];
 extern int SCE_CD_debug;
-extern int cb_thid;
-extern int scmd_sema_keep_cmd;
+
 extern int ncmd_sema_keep_cmd;
-extern volatile int cb_semid;
-extern volatile int Init_seq;
+
 extern volatile int _sceCd_ncmd_semid;
-extern volatile int _sceCd_scmd_semid;
+
 extern volatile int _sceCd_rcmd_semid;
-extern volatile int _sceCd_c_cb_sem;
-extern volatile int _sceCd_ee_read_mode;
-extern int _ncmd_bind;
-extern int _icmd_bind;
+
 extern int _sf_bind;
+
 extern int _scmd_dr_bind;
-extern int _scmd_bind;
-extern int _it_bind;
 
-extern CdCallback sceCdCbfunc;
-extern void *sceCdCb_Gp;
-extern CdPowerOffCallback sceCdPoffCbfunc;
-extern void *sceCdCbPoff_Gp;
-extern void *sceCdPoffCbdata;
-extern volatile int sceCdPoffCbfunc_num;
 extern int init_thid;
+
 extern struct ThreadParam init_thparam;
-extern struct ThreadParam cb_tp;
+
 extern CdSearchBuffer _sf_data;
+
 extern int sfrdata[16];
+
 extern sceSifClientData cdrdsf;
-extern sceSifClientData cdit;
+
 extern sceSifClientData cddr;
-extern int _i_mode[4];
+
 extern int _dr_mode;
-
-CdCallback sceCdCallback(CdCallback func);
-
-void _sceCd_cd_callback(void *reason);
-
-void _sceCd_cbLoop(void *arg);
-
-int sceCdInitEeCB(int cb_prio, void *stack_addr, int stack_size);
-
-void _sceCd_cd_read_intr(void *param);
 
 void cmd_sem_init(void);
 
-void cdvd_exit(void);
-
-CdPowerOffCallback sceCdPOffCallback(CdPowerOffCallback func, void *data);
-
-void _sceCd_Poff_Intr(void *packet, void *arg);
-
-int PowerOffCB(void);
-
-
 extern char D_0021FD28[];
+
 extern char D_0021FD48[];
+
 extern char D_0021FD60[];
+
 extern char D_0021FD70[];
+
 extern char D_0021FD80[];
+
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdLayerSearchFile
-int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer) {
+int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
     int i;
     int spin;
     int ret;
@@ -149,31 +120,19 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer) {
     return ret;
 }
 
-int sceCdSearchFile(sceCdlFILE *fp, const char *name);
-
-int _sceCd_ncmd_prechk(int cmd);
-
-int sceCdNcmdDiskReady(void);
-
 int sceCdSync(int mode);
-
-int sceCdSyncS(int mode);
-
-int _sceCd_scmd_prechk(int cmd);
-
-int _sceCdSC(int cmd, int *result);
-
-int sceCdInit(int init_mode);
 
 int sceCdDiskReady_old(int mode);
 
-
 /* Tries the newer disk-ready server for 17 binds, then falls back to the old one. */
 extern char D_0021FE80[];
+
 extern char D_0021FEA0[];
+
 extern char D_0021FEB8[];
+
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdDiskReady
-int sceCdDiskReady(int mode) {
+int sceCdDiskReady(int mode)  {
     int tries;
     int spin;
     int ret;
@@ -224,14 +183,4 @@ int sceCdDiskReady(int mode) {
     return ret;
 }
 
-extern volatile int sceCdCbfunc_num;
-extern volatile int sceCdCbfunc_number;
-extern int _sceCd_ncmdrdata[24];
-extern int _sceCd_ncmdsdata[1024];
-extern CdReadIntrData _sceCd_rd_intr_data;
-extern int _sceCd_Read_cur_pos[4];
-extern sceSifClientData _sceCd_cd_ncmd;
-extern int _sceCd_scmdrdata[264];
-extern int _sceCd_scmdsdata[258];
 extern int _sceCd_rcmdrdata[64];
-extern sceSifClientData _sceCd_cd_scmd;

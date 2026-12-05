@@ -131,7 +131,7 @@ void _cnet_RecvFromLbs_AnswerLobbyMatchEntryUser(void) {
     if (CNW(s8, 0xFEC) == 0) {
         GetRecvData16(CNWP(0x302F4), GetRecvData16(CNWP(0x302F2), GetRecvData16(CNWP(0x302F0), &recv_work)));
     }
-    _cnet_Return_CallBack(MH2V(GV(0x22, 0x1C), 0x1C));
+    _cnet_Return_CallBack(0x22);
 }
 
 // src: MH1 0x005A9460
@@ -199,7 +199,7 @@ void _cnet_RecvFromLbs_NoticeRoomMatchEntryTypeList(void) {
         }
     } else {
 cb:
-        _cnet_Return_CallBack(MH2V(GV(0x28, 0x27), 0x27));
+        _cnet_Return_CallBack(0x28);
     }
 }
 
@@ -209,7 +209,7 @@ void cnLBS_Init_LoginLobbyServer(void) {
     *(int *)((u8 *)CNWP(8)) = 0;
     *(int *)((u8 *)CNWP(0)) = 0;
     memset(CNWP(0x18), 0, 0xE00);
-    memset(CNWP(0xE18), 0, MH2V(GV(0x1B0, 0x258), 0x280));
+    memset(CNWP(0xE18), 0, 0x1B0);
     memset(CNWP(0x4058), 0, 0xA);
     memset(CNWP(0x1436), 0, 0x84);
 }

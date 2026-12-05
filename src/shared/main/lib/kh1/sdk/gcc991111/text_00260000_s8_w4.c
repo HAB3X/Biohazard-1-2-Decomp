@@ -3,6 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #define D_0046C610 SCE_CD_debug
 #define D_0046C620 cb_semid
 #define D_0046C624 Init_seq
@@ -29,35 +30,46 @@
 #include "kh1/common.h"
 
 s32 sceSifCallRpc(void *, u32, u32, void *, s32, void *, s32, void *, void *);
-void func_00268a78(const char *, ...);
-extern u8 D_0066FB08[];
-typedef struct { s32 w[5]; u8 name[16]; s32 ret; void *a; void *b; } DbcBuf;
-extern DbcBuf D_0066FB80;
-extern char D_00492F70[];
-typedef struct { s32 w[5]; u8 name[16]; } DbcSockCfg;
-s32 sceDbcCreateSocket(DbcSockCfg *cfg, void *a, void *b);
 
 void scePrintf(const char *fmt, ...);
+
 void sceSifInitRpc(s32 mode);
+
 s32 sceSifBindRpc(void *client, u32 rpc, s32 mode);
+
 s32 sceSifCallRpc(void *client, u32 fno, u32 mode, void *send, s32 ssize, void *recv, s32 rsize, void *end_func, void *end_para);
+
 s32 GetThreadId(void);
+
 void func_00260738(void *addr, s32 size);
+
 void func_00269830(void);
+
 void func_002698c8(void);
+
 void func_00269a18(void);
+
 s32 sceCdSyncS(s32 mode);
+
 #define VS(x) (*(volatile s32 *)&(x))
 #define UNC(x) (*(s32 *)((u32)&(x) | 0x20000000))
+
 typedef struct { u8 pad[0x24]; void *server; } SifClient;
+
 extern s32 D_0046C610, D_0046C620, D_0046C624, D_0046C628, D_0046C62C, D_0046C634, D_0046C638, D_0046C63C, D_0046C640, D_0046C644, D_0046C648, D_0046C64C, D_0046C650;
+
 extern s32 D_00673350;
+
 extern u8 D_00673568[];
+
 extern s32 D_006735C0;
+
 extern s32 D_0046D800[];
+
 extern char D_00493218[], D_00493238[];
+
 // src: KH1 src/sdk/gcc991111/text_00260000_s8_w4.c sceCdInit
-s32 sceCdInit(s32 mode) {
+s32 sceCdInit(s32 mode)  {
     s32 r, b, j;
     s32 v3, v1, v2;
     s32 *res;

@@ -4,44 +4,12 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-typedef unsigned int u_int;
-typedef unsigned long u_long;
-
-extern struct stat;
-
-extern int DIntr(void);
-extern int EIntr(void);
-extern int sceTtyInit(void);
-extern int sceTtyWrite(const char *buf, int len);
-extern int sceTtyRead(char *buf, int len);
 extern int *__errno(void);
+
 extern void *EndOfHeap(void);
-extern void Exit(int);
-extern void SetVSyncFlag(int *flag, u_long *count);
-extern char _end[];
-
-extern int ttyinit;
-
-void sceResetttyinit(void);
-
-void VSync(void);
-
-u_long VSync2(void);
-
-int write(int fd, const char *buf, int len);
-
-int read(int fd, char *buf, int len);
-
-int open(const char *name, int flags, int mode);
-
-int close(int fd);
-
-int ioctl(int fd, int req, void *arg);
-
-int lseek(int fd, int offset, int whence);
 
 // src: SOCOM2 src/lib/sdk/glue.c sbrk
-void *sbrk(int incr) {
+void *sbrk(int incr)  {
 	extern char *heap_ptr __asm__("D_001EC2B4");  /* the game's static (initialised to _end) */
 	char *prev, *end;
 	int eie, sr;
@@ -69,15 +37,3 @@ again:
 		asm volatile ("ei");
 	return prev;
 }
-
-int isatty(int fd);
-
-int fstat(int fd, struct stat *st);
-
-int getpid(void);
-
-int kill(int pid, int sig);
-
-int stat(const char *name, struct stat *st);
-
-int unlink(const char *name);

@@ -6,21 +6,17 @@
    declaration here. */
 
 #include "syphon/types.h"
+
 typedef union { float value; unsigned int word; } ieee_float_shape_type;
+
 #define GET_FLOAT_WORD(i,d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
 #define SET_FLOAT_WORD(d,i) do { ieee_float_shape_type sf_u; sf_u.word = (i); (d) = sf_u.value; } while (0)
-extern const int two_over_pi[198];
-extern const int npio2_hw[32];
-extern float Libc_Fabsf(float x);
-extern int Math_RemPio2Kernel(float *x, float *y, int e0, int nx, int prec, const int *ipio2);
-int Math_RemPio2(float x, float *y);
-
 
 /* merge_units: end func_0011E950 */
 
 /* merge_units: begin func_0011ED00 */
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_Sqrtf
-float Math_Sqrtf(float x) {
+float Math_Sqrtf(float x)  {
 	const float one = 1.0, tiny = 1.0e-30;
 	float z;
 	unsigned int r,hx;
@@ -73,4 +69,3 @@ float Math_Sqrtf(float x) {
 	SET_FLOAT_WORD(z,ix);
 	return z;
 }
-

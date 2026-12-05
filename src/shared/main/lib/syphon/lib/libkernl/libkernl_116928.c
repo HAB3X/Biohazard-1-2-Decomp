@@ -4,19 +4,25 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 typedef struct { int a; int b; } Pair6928;
-extern void kCopy_void_5();
+
 extern const unsigned int dat_004870A0[464];
+
 extern const unsigned int dat_004877E0[10];
+
 extern void * const dat_00487808[16];
+
 extern void setup_void_5(int, int);
+
 extern int GetEntryAddress_void_3(int);
+
 extern void Copy_void_5(unsigned int, void *, int);
+
 extern void FlushCache(int);
 
-
 // src: SYPHON src/lib/libkernl/libkernl_116928.c InitAlarm
-void InitAlarm(void) {
+void InitAlarm(void)  {
     Pair6928 *p;
     unsigned int i;
     if (!(*(volatile unsigned int *)0x10001810 & 0x100)) {

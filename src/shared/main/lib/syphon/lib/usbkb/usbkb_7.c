@@ -6,11 +6,13 @@
    declaration here. */
 
 typedef struct { char pad[0x10]; unsigned short s10; unsigned short buf[4]; char pad2[2]; int wr; int rd; int count; } Q223C00;
+
 typedef struct { int f0; int f4; int f8; int fc; Q223C00 q; } E223C00;
+
 extern E223C00* D_00322784;
 
 // src: SYPHON src/lib/usbkb/usbkb_7.c pop_repbuf
-int pop_repbuf(int i, unsigned short* out) {
+int pop_repbuf(int i, unsigned short* out)  {
     Q223C00* q = &D_00322784[i].q;
     if (q->count <= 0) return -1;
     *out = q->buf[q->rd++];
@@ -20,12 +22,11 @@ int pop_repbuf(int i, unsigned short* out) {
 }
 
 typedef struct { int a,mode,table; char pad[44]; } Map3C68;
+
 #if 0 /* merge_units */
+
 extern Map3C68 *D_00322784;
+
 #endif /* merge_units */
 #define D_00322784 (*(Map3C68 **)&D_00322784) /* merge_units */
-
-extern unsigned short sceUsbKbCnvRawCode(int,unsigned char,unsigned char,unsigned short);
-int cnv_keycode(int map,unsigned char a,unsigned char b,int count,unsigned short *src,unsigned short *dst);
 #undef D_00322784 /* merge_units */
-

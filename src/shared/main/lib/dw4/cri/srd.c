@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define SVM_LockDev SVM_LockRsc
 #define SVM_UnlockDev SVM_UnlockRsc
 #include "dw4/string.h"
@@ -32,36 +33,51 @@ extern struct SrdObj {
 };
 
 extern SrdObj srd_obj;
+
 extern char *volatile srd_build;
+
 extern int srd_enter_fg;
+
 extern volatile int srd_dvd_exec_locked;
+
 extern volatile int srd_hst_exec_locked;
+
 extern volatile int srd_geterror_locked;
+
 extern volatile int srd_geterror_call;
+
 extern volatile unsigned int srd_wait_svr_cnt;
+
 extern volatile int srd_debug_geterror;
+
 extern volatile int srd_debug_rdbg_cnt;
+
 extern volatile int srd_debug_rded_cnt;
+
 extern volatile int srd_create_cnt;
+
 extern int srd_destroy_cnt;
+
 extern volatile int srd_history_pre;
+
 extern volatile int srd_history;
+
 extern int srd_filesystem64;
+
 extern int srd_host_lock;
 
 void srd_sw_lock(void);
+
 void srd_sw_unlock(void);
 
-
 // src: DW4 src/cri/srd.c srd_reset_obj
-void srd_reset_obj(void) {
+void srd_reset_obj(void)  {
     srd_build;
     memset(&srd_obj, 0, sizeof(srd_obj));
 }
 
-
 // src: DW4 src/cri/srd.c SRD_Create
-SrdObj *SRD_Create(void) {
+SrdObj *SRD_Create(void)  {
     SrdObj *srd = 0;
 
     SVM_LockVar();
@@ -78,11 +94,12 @@ SrdObj *SRD_Create(void) {
     return srd;
 }
 
-
 extern char D_0021E0E8[];
+
 extern char D_0021E128[];
+
 // src: DW4 src/cri/srd.c SRD_Destroy
-void SRD_Destroy(SrdObj *h) {
+void SRD_Destroy(SrdObj *h)  {
     SVM_LockVar();
     if (h != &srd_obj) {
         scePrintf(D_0021E0E8 /* "SRD: SRD_Destroy, invalidate srd handle. hn=%0x, srd_obj=%08x\r\n" */, h, &srd_obj);
@@ -97,9 +114,8 @@ void SRD_Destroy(SrdObj *h) {
     SVM_UnlockVar();
 }
 
-
 // src: DW4 src/cri/srd.c SRD_ReqRdDvd
-int SRD_ReqRdDvd(SrdObj *srd, int lsn, int sectors, void *buf, sceCdRMode *mode) {
+int SRD_ReqRdDvd(SrdObj *srd, int lsn, int sectors, void *buf, sceCdRMode *mode)  {
     int ret;
     int busy;
 
@@ -125,9 +141,8 @@ int SRD_ReqRdDvd(SrdObj *srd, int lsn, int sectors, void *buf, sceCdRMode *mode)
     return ret;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_ReqRdHst
-int SRD_ReqRdHst(SrdObj *srd, int fd, long long sector, long long size, void *buf) {
+int SRD_ReqRdHst(SrdObj *srd, int fd, long long sector, long long size, void *buf)  {
     int queued = 0;
 
     SVM_LockVar();
@@ -146,33 +161,30 @@ int SRD_ReqRdHst(SrdObj *srd, int fd, long long sector, long long size, void *bu
     return queued;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_GetStat
-char SRD_GetStat(SrdObj *srd) {
+char SRD_GetStat(SrdObj *srd)  {
     return srd->stat;
 }
 
-
 // src: DW4 src/cri/srd.c srd_wait
-void srd_wait(void) {
+void srd_wait(void)  {
     int i;
 
     for (i = 0x3FFF; i > -1; i -= 32) {
     }
 }
 
-
 // src: DW4 src/cri/srd.c srd_wait_dvd
-void srd_wait_dvd(SrdObj *srd) {
+void srd_wait_dvd(SrdObj *srd)  {
     SRD_SetHistory(0x1300);
     sceCdSync(0);
     SRD_SetHistory(0x1301);
 }
 
-
 extern char D_0021E148[];
+
 // src: DW4 src/cri/srd.c srd_wait_hst
-void srd_wait_hst(SrdObj *f) {
+void srd_wait_hst(SrdObj *f)  {
     int busy;
     int ret;
     int count;
@@ -199,9 +211,8 @@ void srd_wait_hst(SrdObj *f) {
     }
 }
 
-
 // src: DW4 src/cri/srd.c SRD_WaitComplete
-void SRD_WaitComplete(SrdObj *h) {
+void SRD_WaitComplete(SrdObj *h)  {
     short i;
     int stat;
     SrdObj *srd;
@@ -234,17 +245,17 @@ void SRD_WaitComplete(SrdObj *h) {
     srd_enter_fg = 0;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_WaitCompleteVoid
-void SRD_WaitCompleteVoid(void) {
+void SRD_WaitCompleteVoid(void)  {
     SRD_WaitComplete(&srd_obj);
 }
 
-
 extern char D_0021E168[];
+
 extern char D_0021E188[];
+
 // src: DW4 src/cri/srd.c SRD_Break
-void SRD_Break(SrdObj *object) {
+void SRD_Break(SrdObj *object)  {
     SVM_LockVar();
     if (object == 0) {
         scePrintf(D_0021E168 /* "SRD: SRD_Break handle is NULL\r\n" */);
@@ -256,29 +267,17 @@ void SRD_Break(SrdObj *object) {
     SVM_UnlockVar();
 }
 
-int srd_check_dvd_error(SrdObj *h);
-
-void SRD_SetSpindlCtrl(unsigned char value);
-
-void SRD_SetSpindlCtrlSw(int value);
-
-unsigned char SRD_GetSpindlCtrl(void);
-
-int SRD_GetSpindlCtrlSw(void);
-
 void srd_exec_dvd(SrdObj *srd);
 
 void srd_exec_hst(SrdObj *srd);
 
-
 // src: DW4 src/cri/srd.c SRD_IsExecute
-int SRD_IsExecute(void) {
+int SRD_IsExecute(void)  {
     return srd_enter_fg;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_ExecServer
-void SRD_ExecServer(void) {
+void SRD_ExecServer(void)  {
     SrdObj *srd = &srd_obj;
 
     if (SVM_TestAndSet(&srd_enter_fg) == 0) {
@@ -305,22 +304,20 @@ void SRD_ExecServer(void) {
     srd_enter_fg = 0;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_GetDevTypeNow
-signed char SRD_GetDevTypeNow(void) {
+signed char SRD_GetDevTypeNow(void)  {
     return srd_obj.devtype;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_GetErrCode
-int SRD_GetErrCode(void) {
+int SRD_GetErrCode(void)  {
     return srd_obj.error;
 }
 
-
 extern char D_0021E248[];
+
 // src: DW4 src/cri/srd.c SRD_WaitForExecServer
-void SRD_WaitForExecServer(void) {
+void SRD_WaitForExecServer(void)  {
     srd_wait_svr_cnt = 0;
     while (srd_enter_fg == 1) {
         srd_wait_svr_cnt++;
@@ -331,43 +328,37 @@ void SRD_WaitForExecServer(void) {
     }
 }
 
-
 // src: DW4 src/cri/srd.c SRD_LockedForDvdExec
-void SRD_LockedForDvdExec(int value) {
+void SRD_LockedForDvdExec(int value)  {
     SRD_WaitForExecServer();
     srd_dvd_exec_locked = (signed char)value;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_LockedForHstExec
-void SRD_LockedForHstExec(int value) {
+void SRD_LockedForHstExec(int value)  {
     SRD_WaitForExecServer();
     srd_hst_exec_locked = (char)value;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_LockedForGetError
-void SRD_LockedForGetError(int value) {
+void SRD_LockedForGetError(int value)  {
     SRD_WaitForExecServer();
     srd_geterror_locked = (char)value;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_CallForGetError
-void SRD_CallForGetError(int value) {
+void SRD_CallForGetError(int value)  {
     SRD_WaitForExecServer();
     srd_geterror_call = (char)value;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_SetError
-void SRD_SetError(void) {
+void SRD_SetError(void)  {
     srd_obj.stat = 9;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_GetReadStatusDvd
-int SRD_GetReadStatusDvd(void) {
+int SRD_GetReadStatusDvd(void)  {
     int busy;
 
     SRD_SetHistory(0x2300);
@@ -376,9 +367,8 @@ int SRD_GetReadStatusDvd(void) {
     return busy;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_GetReadStatusHost
-int SRD_GetReadStatusHost(void) {
+int SRD_GetReadStatusHost(void)  {
     int status;
 
     if (srd_obj.stat == 2) {
@@ -398,9 +388,8 @@ int SRD_GetReadStatusHost(void) {
     return 0;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_GetReadStatus
-int SRD_GetReadStatus(void) {
+int SRD_GetReadStatus(void)  {
     if (srd_obj.devtype == 1) {
         return SRD_GetReadStatusDvd() * 2;
     }
@@ -410,16 +399,22 @@ int SRD_GetReadStatus(void) {
     return 0;
 }
 
-
 extern char D_0021E278[];
+
 extern char D_0021E288[];
+
 extern char D_0021E2A8[];
+
 extern char D_0021E2C8[];
+
 extern char D_0021E2E8[];
+
 extern char D_0021E308[];
+
 extern char D_0021E328[];
+
 // src: DW4 src/cri/srd.c SRD_DebugPrint
-int SRD_DebugPrint(void) {
+int SRD_DebugPrint(void)  {
     scePrintf(D_0021E278 /* "SRD: SRD Info.\n" */);
     scePrintf(D_0021E288 /* " srd_enter_fg       = %d\n" */, srd_enter_fg);
     scePrintf(D_0021E2A8 /* " srd_debug_geterror = %d\n" */, srd_debug_geterror);
@@ -434,51 +429,46 @@ int SRD_DebugPrint(void) {
     return 0;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_GetReadEndCount
-int SRD_GetReadEndCount(void) {
+int SRD_GetReadEndCount(void)  {
     return srd_debug_rded_cnt;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_GetReadBeginCount
-int SRD_GetReadBeginCount(void) {
+int SRD_GetReadBeginCount(void)  {
     return srd_debug_rdbg_cnt;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_SetHistory
-void SRD_SetHistory(int value) {
+void SRD_SetHistory(int value)  {
     srd_history_pre = srd_history;
     srd_history = value;
 }
 
-
 // src: DW4 src/cri/srd.c SRD_GetHistory
-int SRD_GetHistory(void) {
+int SRD_GetHistory(void)  {
     return srd_history;
 }
 
-
 extern char D_0021E348[];
+
 // src: DW4 src/cri/srd.c SRD_SetFilesystem64
-void SRD_SetFilesystem64(int mode) {
+void SRD_SetFilesystem64(int mode)  {
     srd_filesystem64 = mode;
     if (mode == 1) {
         scePrintf(D_0021E348 /* "SRD: 64bit Host filesystem.\r\n" */);
     }
 }
 
-
 // src: DW4 src/cri/srd.c SRD_GetFilesystem64
-int SRD_GetFilesystem64(void) {
+int SRD_GetFilesystem64(void)  {
     return srd_filesystem64;
 }
 
-
 extern char D_0021E368[];
+
 // src: DW4 src/cri/srd.c SRD_SetLockHost
-void SRD_SetLockHost(int value) {
+void SRD_SetLockHost(int value)  {
     srd_hst_exec_locked = (char)value;
     srd_host_lock = srd_hst_exec_locked;
     if (value == 1) {
@@ -486,31 +476,27 @@ void SRD_SetLockHost(int value) {
     }
 }
 
-
 // src: DW4 src/cri/srd.c SRD_GetLockHost
-int SRD_GetLockHost(void) {
+int SRD_GetLockHost(void)  {
     return srd_host_lock;
 }
 
-
 // src: DW4 src/cri/srd.c srd_sw_lock
-void srd_sw_lock(void) {
+void srd_sw_lock(void)  {
     if (srd_host_lock == 1) {
         SVM_LockDev();
     }
 }
 
-
 // src: DW4 src/cri/srd.c srd_sw_unlock
-void srd_sw_unlock(void) {
+void srd_sw_unlock(void)  {
     if (srd_host_lock == 1) {
         SVM_UnlockDev();
     }
 }
 
-
 // src: DW4 src/cri/srd.c SRD_SetDvdSeekPos
-int SRD_SetDvdSeekPos(int lsn) {
+int SRD_SetDvdSeekPos(int lsn)  {
     int ok;
     int err;
     int ret;
@@ -530,13 +516,14 @@ int SRD_SetDvdSeekPos(int lsn) {
     return ret;
 }
 
-
 /* Seek on a host file: the 64-bit seek when the host mode word is 1, else the 32-bit seek, whose int
    result widens into the long. */
 extern char D_0021E380[];
+
 extern char D_0021E3A0[];
+
 // src: DW4 src/cri/srd.c SRD_SceLseek
-long long SRD_SceLseek(int fd, long long offset, int whence) {
+long long SRD_SceLseek(int fd, long long offset, int whence)  {
     long long ret;
 
     srd_sw_lock();
@@ -555,10 +542,10 @@ long long SRD_SceLseek(int fd, long long offset, int whence) {
     return ret;
 }
 
-
 extern char D_0021E3C0[];
+
 // src: DW4 src/cri/srd.c SRD_SceIoctl
-int SRD_SceIoctl(int fd, int cmd, int *result) {
+int SRD_SceIoctl(int fd, int cmd, int *result)  {
     int ret;
 
     srd_sw_lock();
@@ -570,10 +557,10 @@ int SRD_SceIoctl(int fd, int cmd, int *result) {
     return ret;
 }
 
-
 extern char D_0021E3E0[];
+
 // src: DW4 src/cri/srd.c SRD_SceOpen
-int SRD_SceOpen(const char *name, int flags) {
+int SRD_SceOpen(const char *name, int flags)  {
     int ret;
 
     srd_sw_lock();
@@ -585,10 +572,10 @@ int SRD_SceOpen(const char *name, int flags) {
     return ret;
 }
 
-
 extern char D_0021E400[];
+
 // src: DW4 src/cri/srd.c SRD_SceClose
-int SRD_SceClose(int fd) {
+int SRD_SceClose(int fd)  {
     int ret;
 
     srd_sw_lock();
@@ -600,10 +587,10 @@ int SRD_SceClose(int fd) {
     return ret;
 }
 
-
 extern char D_0021E420[];
+
 // src: DW4 src/cri/srd.c SRD_SceRead
-int SRD_SceRead(int fd, void *buf, int size) {
+int SRD_SceRead(int fd, void *buf, int size)  {
     int ret;
 
     srd_sw_lock();

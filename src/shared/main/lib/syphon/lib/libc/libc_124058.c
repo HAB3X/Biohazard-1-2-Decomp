@@ -4,46 +4,49 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_00489738 _impure_ptr
 #define Newlib_Smakebuf __smakebuf
 #define Newlib_Sseek __sseek
 
-typedef struct { unsigned int prev_size; unsigned int size; } *mchunkptr;
-extern char *D_00489748[];
-extern struct mallinfo { int arena; int ordblks; };
-extern struct mallinfo D_00489B78;
-extern const unsigned int D_00489B60[2];
-extern void Newlib_MallocLock(void *);
-extern void Newlib_MallocUnlock(void *);
-extern char *Newlib_SbrkR(void *, int);
-#define top ((mchunkptr)(D_00489748[2]))
-int Newlib_MallocTrimR(void *ptr, unsigned int pad);
-
 extern struct _reent { int _errno; char p[0x34]; int __sdidinit; };
+
 typedef long fpos_t;
+
 typedef struct { unsigned char *_base; int _size; } SBUF;
+
 typedef struct {
     unsigned char *_p; int _r; int _w; short _flags; short _file; SBUF _bf; int _lbfsize;
     void *_cookie; int (*_read)(); int (*_write)(); fpos_t (*_seek)(void *, fpos_t, int); int (*_close)();
     SBUF _ub; unsigned char *_up; int _ur; unsigned char _ubuf[3]; unsigned char _nbuf[1];
     SBUF _lb; int _blksize; int _offset; struct _reent *_data;
 } FILE;
+
 extern struct stat { int st_dev; unsigned int st_mode; int a, b; long st_size; char rest[0x50]; };
+
 extern struct _reent *D_00489738;
+
 extern void __sinit(struct _reent *);
+
 extern int fflush(FILE *);
+
 extern void Newlib_Smakebuf(FILE *);
+
 extern int Newlib_FstatR(struct _reent *, int, struct stat *);
+
 extern void _free_r(struct _reent *, void *);
+
 extern int __srefill(FILE *);
+
 extern fpos_t Newlib_Sseek(void *, fpos_t, int);
+
 #define POS_ERR (-(fpos_t)1)
 #define CHECK_INIT(fp) do { if ((fp)->_data == 0) (fp)->_data = D_00489738; if (!(fp)->_data->__sdidinit) __sinit((fp)->_data); } while (0)
 #define HASUB(fp) ((fp)->_ub._base != 0)
 #define FREEUB(fp) { if ((fp)->_ub._base != (fp)->_ubuf) _free_r(fp->_data, (char *)(fp)->_ub._base); (fp)->_ub._base = 0; }
 
 // src: SYPHON src/lib/libc/libc_124058.c Libc_Fseek
-int Libc_Fseek(register FILE *fp, long offset, int whence) {
+int Libc_Fseek(register FILE *fp, long offset, int whence)  {
     struct _reent *ptr;
     fpos_t (*seekfn)(void *, fpos_t, int);
     fpos_t target, curoff;
@@ -174,4 +177,3 @@ dumb:
     fp->_flags &= ~0x20;
     return 0;
 }
-

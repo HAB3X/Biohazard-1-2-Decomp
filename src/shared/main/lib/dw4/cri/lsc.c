@@ -4,12 +4,11 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/lsc.h"
 #include "dw4/string.h"
 #include "dw4/cri/adxstm.h"
 #include "dw4/newlib/newlib_stdio.h"
-
-#define LSC_MAX_OBJ 32
 
 extern enum LscStmStat {
     LSC_STM_STAT_WAIT = 0,
@@ -21,19 +20,18 @@ typedef struct LscCrs {
     int word[4];
 } LscCrs;
 
-extern LscObj lsc_objs[LSC_MAX_OBJ];
-
 void LSC_LockCrs(LscCrs *crs);
+
 void LSC_UnlockCrs(LscCrs *crs);
-void lsc_ExecHndl(LscObj *lsc);
 
 LscObj *lsc_Alloc(void);
 
-
 extern char D_0021EF88[];
+
 extern char D_0021EFB8[];
+
 // src: DW4 src/cri/lsc.c LSC_Create
-LscObj *LSC_Create(SfdSj *sj) {
+LscObj *LSC_Create(SfdSj *sj)  {
     LscCrs crs;
     LscObj *lsc;
     int size;
@@ -62,9 +60,8 @@ LscObj *LSC_Create(SfdSj *sj) {
     return lsc;
 }
 
-
 // src: DW4 src/cri/lsc.c LSC_Destroy
-void LSC_Destroy(LscObj *lsc) {
+void LSC_Destroy(LscObj *lsc)  {
     if (lsc != 0) {
         LSC_Stop(lsc);
         lsc->used = 0;
@@ -72,23 +69,22 @@ void LSC_Destroy(LscObj *lsc) {
     }
 }
 
-
 // src: DW4 src/cri/lsc.c LSC_SetStmHndl
-void LSC_SetStmHndl(LscObj *lsc, void *stm) {
+void LSC_SetStmHndl(LscObj *lsc, void *stm)  {
     lsc->stm = stm;
 }
 
-
 // src: DW4 src/cri/lsc.c LSC_EntryFname
-int LSC_EntryFname(LscObj *lsc, const char *fname) {
+int LSC_EntryFname(LscObj *lsc, const char *fname)  {
     return LSC_EntryFileRange(lsc, fname, 0, 0, 0xFFFFF);
 }
 
-
 extern char D_0021EFE8[];
+
 extern char D_0021F010[];
+
 // src: DW4 src/cri/lsc.c LSC_EntryFileRange
-int LSC_EntryFileRange(LscObj *lsc, const char *fname, void *dir, int ofst, int nsct) {
+int LSC_EntryFileRange(LscObj *lsc, const char *fname, void *dir, int ofst, int nsct)  {
     LscStm *stm;
     int last;
     unsigned int len;
@@ -134,10 +130,10 @@ int LSC_EntryFileRange(LscObj *lsc, const char *fname, void *dir, int ofst, int 
     return id;
 }
 
-
 extern char D_0021EFE8[];
+
 // src: DW4 src/cri/lsc.c LSC_ResetEntry
-void LSC_ResetEntry(LscObj *lsc) {
+void LSC_ResetEntry(LscObj *lsc)  {
     if (lsc == 0) {
         LSC_CallErrFunc(D_0021EFE8 /* "E0003: Illigal parameter lsc=NULL\n" */);
         return;
@@ -149,10 +145,10 @@ void LSC_ResetEntry(LscObj *lsc) {
     }
 }
 
-
 extern char D_0021EFE8[];
+
 // src: DW4 src/cri/lsc.c LSC_Start
-void LSC_Start(LscObj *lsc) {
+void LSC_Start(LscObj *lsc)  {
     if (lsc == 0) {
         LSC_CallErrFunc(D_0021EFE8 /* "E0003: Illigal parameter lsc=NULL\n" */);
         return;
@@ -167,10 +163,10 @@ void LSC_Start(LscObj *lsc) {
     }
 }
 
-
 extern char D_0021EFE8[];
+
 // src: DW4 src/cri/lsc.c LSC_Stop
-void LSC_Stop(LscObj *lsc) {
+void LSC_Stop(LscObj *lsc)  {
     if (lsc == 0) {
         LSC_CallErrFunc(D_0021EFE8 /* "E0003: Illigal parameter lsc=NULL\n" */);
         return;
@@ -187,23 +183,12 @@ void LSC_Stop(LscObj *lsc) {
     }
 }
 
-void LSC_Pause(LscObj *lsc, int sw);
-
-void LSC_ExecServer(void);
-
-int LSC_GetStat(LscObj *lsc);
-
-int LSC_GetNumStm(LscObj *lsc);
-
-int LSC_GetStmId(LscObj *lsc, int no);
-
-const char *LSC_GetStmFname(LscObj *lsc, int id);
-
-
 extern char D_0021EFE8[];
+
 extern char D_0021F058[];
+
 // src: DW4 src/cri/lsc.c LSC_GetStmStat
-int LSC_GetStmStat(LscObj *lsc, int id) {
+int LSC_GetStmStat(LscObj *lsc, int id)  {
     int i;
 
     if (lsc == 0) {
@@ -222,11 +207,12 @@ int LSC_GetStmStat(LscObj *lsc, int id) {
     return lsc->stms[i].stat;
 }
 
-
 extern char D_0021EFE8[];
+
 extern char D_0021F058[];
+
 // src: DW4 src/cri/lsc.c LSC_GetStmRdSct
-int LSC_GetStmRdSct(LscObj *lsc, int id) {
+int LSC_GetStmRdSct(LscObj *lsc, int id)  {
     int i;
 
     if (lsc == 0) {
@@ -245,11 +231,12 @@ int LSC_GetStmRdSct(LscObj *lsc, int id) {
     return lsc->stms[i].rdsct;
 }
 
-
 extern char D_0021EFE8[];
+
 extern char D_0021F080[];
+
 // src: DW4 src/cri/lsc.c LSC_SetFlowLimit
-void LSC_SetFlowLimit(LscObj *lsc, int min) {
+void LSC_SetFlowLimit(LscObj *lsc, int min)  {
     if (lsc == 0) {
         LSC_CallErrFunc(D_0021EFE8 /* "E0003: Illigal parameter lsc=NULL\n" */);
         return;
@@ -261,10 +248,10 @@ void LSC_SetFlowLimit(LscObj *lsc, int min) {
     lsc->flow_min = min;
 }
 
-
 extern char D_0021EFE8[];
+
 // src: DW4 src/cri/lsc.c LSC_GetFlowLimit
-int LSC_GetFlowLimit(LscObj *lsc) {
+int LSC_GetFlowLimit(LscObj *lsc)  {
     if (lsc == 0) {
         LSC_CallErrFunc(D_0021EFE8 /* "E0003: Illigal parameter lsc=NULL\n" */);
         return -1;
@@ -273,20 +260,19 @@ int LSC_GetFlowLimit(LscObj *lsc) {
 }
 
 extern LscStatFunc lsc_stat_func;
-extern void *lsc_stat_obj;
-extern void *lsc_stat_usr;
-extern int lsc_stat_reserved;
-extern LscErrFunc lsc_err_func;
-extern void *lsc_err_obj;
-extern char lsc_err_msg[256];
-extern char *volatile lsc_build;
-extern char lsc_objs_tag[];
-extern int lsc_init_cnt;
-extern LscObj lsc_objs[LSC_MAX_OBJ];
 
+extern void *lsc_stat_obj;
+
+extern void *lsc_stat_usr;
+
+extern LscErrFunc lsc_err_func;
+
+extern void *lsc_err_obj;
+
+extern char lsc_err_msg[256];
 
 // src: DW4 src/cri/lsc.c LSC_EntryChgStatFunc
-void LSC_EntryChgStatFunc(LscStatFunc func, void *obj, void *usr) {
+void LSC_EntryChgStatFunc(LscStatFunc func, void *obj, void *usr)  {
     if (func == 0) {
         lsc_stat_func = 0;
         lsc_stat_obj = 0;
@@ -298,18 +284,17 @@ void LSC_EntryChgStatFunc(LscStatFunc func, void *obj, void *usr) {
     lsc_stat_usr = usr;
 }
 
-
 // src: DW4 src/cri/lsc.c LSC_CallStatFunc
-void LSC_CallStatFunc(void) {
+void LSC_CallStatFunc(void)  {
     if (lsc_stat_func != 0) {
         lsc_stat_func(lsc_stat_obj, lsc_stat_usr);
     }
 }
 
-
 extern char D_0021EFE8[];
+
 // src: DW4 src/cri/lsc.c LSC_SetLpFlg
-void LSC_SetLpFlg(LscObj *lsc, int loop) {
+void LSC_SetLpFlg(LscObj *lsc, int loop)  {
     if (lsc == 0) {
         LSC_CallErrFunc(D_0021EFE8 /* "E0003: Illigal parameter lsc=NULL\n" */);
         return;
@@ -319,21 +304,18 @@ void LSC_SetLpFlg(LscObj *lsc, int loop) {
 
 #define LSC_LOCK() do { SJCRS_Lock(); } while (0)
 
-
 // src: DW4 src/cri/lsc.c LSC_LockCrs
-void LSC_LockCrs(LscCrs *crs) {
+void LSC_LockCrs(LscCrs *crs)  {
     LSC_LOCK();
 }
 
-
 // src: DW4 src/cri/lsc.c LSC_UnlockCrs
-void LSC_UnlockCrs(LscCrs *crs) {
+void LSC_UnlockCrs(LscCrs *crs)  {
     SJCRS_Unlock();
 }
 
-
 // src: DW4 src/cri/lsc.c LSC_EntryErrFunc
-void LSC_EntryErrFunc(LscErrFunc func, void *obj) {
+void LSC_EntryErrFunc(LscErrFunc func, void *obj)  {
     if (func == 0) {
         lsc_err_func = 0;
         lsc_err_obj = 0;
@@ -343,9 +325,8 @@ void LSC_EntryErrFunc(LscErrFunc func, void *obj) {
     lsc_err_obj = obj;
 }
 
-
 // src: DW4 src/cri/lsc.c LSC_CallErrFunc
-void LSC_CallErrFunc(const char *format, ...) {
+void LSC_CallErrFunc(const char *format, ...)  {
     va_list args;
 
     va_start(args, format);
@@ -356,24 +337,18 @@ void LSC_CallErrFunc(const char *format, ...) {
     }
 }
 
-
 // src: DW4 src/cri/lsc.c lsc_EntrySvrInt
-void lsc_EntrySvrInt(void) {
+void lsc_EntrySvrInt(void)  {
 }
-
 
 // src: DW4 src/cri/lsc.c lsc_DeleteSvrInt
-void lsc_DeleteSvrInt(void) {
+void lsc_DeleteSvrInt(void)  {
 }
 
-void LSC_Init(void);
-
-void LSC_Finish(void);
-
-
 extern char D_0021F0D8[];
+
 // src: DW4 src/cri/lsc.c lsc_StatWait
-void lsc_StatWait(LscObj *lsc) {
+void lsc_StatWait(LscObj *lsc)  {
     LscStm *stm = &lsc->stms[lsc->rpos];
     const char *fname;
     unsigned int len;
@@ -407,11 +382,8 @@ void lsc_StatWait(LscObj *lsc) {
     stm->stat = LSC_STM_STAT_READ;
 }
 
-void lsc_StatRead(LscObj *lsc);
-
-
 // src: DW4 src/cri/lsc.c lsc_EndStm
-void lsc_EndStm(LscObj *lsc) {
+void lsc_EndStm(LscObj *lsc)  {
     const char *fname = 0;
     void *dir = 0;
     int ofst = 0;
@@ -437,5 +409,3 @@ void lsc_EndStm(LscObj *lsc) {
         LSC_EntryFileRange(lsc, fname, dir, ofst, nsct);
     }
 }
-
-void lsc_ExecHndl(LscObj *lsc);

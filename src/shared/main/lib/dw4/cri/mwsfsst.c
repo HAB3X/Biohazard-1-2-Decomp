@@ -30,32 +30,28 @@ typedef struct MwsfdInputCb {
 } MwsfdInputCb;
 
 extern MwsfdInputCb mwsfd_input_cb_tbl;
-extern char E303111_MWSST_Create_worksize_is_short[];
-extern char E303112_MWSST_Create_cant_create_SJ[];
-extern char E303112_MWSST_Create_cant_create_corehn[];
-
-void SFD_SetStmObject(void *sfd, int stmId, SfdSj *sj, int a3, int t0);
 
 MwsfdInputCb *mwsst_GetCb(void);
+
 MwsfdInputCbTbl *mwsst_GetCbTbl(void);
+
 int mwsst_IsActive(MwsfdSst *sst);
+
 void mwsst_ChangeStm(MwsfdPly *ply, int stmNo);
+
 int mwsst_GetWorkSizes(int *size0, int *size1, int *size2);
+
 int mwsst_GetWorkSizesLarge(int *size0, int *size1, int *size2);
 
-int MWSST_CalcWork(void);
-
-
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcWorkAlt
-int MWSST_CalcWorkAlt(void) {
+int MWSST_CalcWorkAlt(void)  {
     int size0, size1, size2;
 
     return mwsst_GetWorkSizes(&size0, &size1, &size2);
 }
 
-
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcWorkLarge
-int MWSST_CalcWorkLarge(void) {
+int MWSST_CalcWorkLarge(void)  {
     int size0, size1, size2;
 
     return mwsst_GetWorkSizesLarge(&size0, &size1, &size2);
@@ -63,31 +59,24 @@ int MWSST_CalcWorkLarge(void) {
 
 int mwsst_GetWorkSizes(int *size0, int *size1, int *size2);
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_GetWorkSizesLarge
-int mwsst_GetWorkSizesLarge(int *size0, int *size1, int *size2) {
+int mwsst_GetWorkSizesLarge(int *size0, int *size1, int *size2)  {
     *size0 = 0x6952C;
     *size1 = 0x13C68;
     *size2 = 0x2000;
     return *size0 + *size1 + *size2;
 }
 
-
 // src: DW4 src/cri/mwsfsst.c MWSST_SetStmNo
-void MWSST_SetStmNo(MwsfdPly *ply, int stmNo) {
+void MWSST_SetStmNo(MwsfdPly *ply, int stmNo)  {
     mwsst_ChangeStm(ply, stmNo);
 }
 
 void mwsst_ChangeStm(MwsfdPly *ply, int stmNo);
 
-SfdSj *mwply_GetInputSj(MwsfdPly *ply);
-
-int mwply_GetInputExtHn(MwsfdPly *ply);
-
-
 /* runs the table's init on the first call only */
 // src: DW4 src/cri/mwsfsst.c mwsst_Init
-void mwsst_Init(void) {
+void mwsst_Init(void)  {
     MwsfdInputCb *cb = mwsst_GetCb();
     MwsfdInputCbTbl *tbl = mwsst_GetCbTbl();
 
@@ -99,10 +88,9 @@ void mwsst_Init(void) {
     }
 }
 
-
 /* runs the table's finish when the last init is undone */
 // src: DW4 src/cri/mwsfsst.c mwsst_Finish
-void mwsst_Finish(void) {
+void mwsst_Finish(void)  {
     MwsfdInputCb *cb = mwsst_GetCb();
     MwsfdInputCbTbl *tbl = mwsst_GetCbTbl();
 
@@ -111,9 +99,8 @@ void mwsst_Finish(void) {
     }
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_CalcWork
-int mwsst_CalcWork(int *size0, int *size1, int *size2) {
+int mwsst_CalcWork(int *size0, int *size1, int *size2)  {
     MwsfdInputCbTbl *tbl = mwsst_GetCbTbl();
     int total = 0;
 
@@ -123,9 +110,8 @@ int mwsst_CalcWork(int *size0, int *size1, int *size2) {
     return total;
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_CreateExt
-int mwsst_CreateExt(char *work, int size) {
+int mwsst_CreateExt(char *work, int size)  {
     MwsfdInputCbTbl *tbl = mwsst_GetCbTbl();
     int hn = 0;
 
@@ -135,9 +121,8 @@ int mwsst_CreateExt(char *work, int size) {
     return hn;
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_DestroyExt
-void mwsst_DestroyExt(int hn) {
+void mwsst_DestroyExt(int hn)  {
     MwsfdInputCbTbl *tbl = mwsst_GetCbTbl();
 
     if (hn != 0 && tbl != 0 && tbl->destroy != 0) {
@@ -145,11 +130,10 @@ void mwsst_DestroyExt(int hn) {
     }
 }
 
-
 /* matching construct: in the functions below the handle is read before the table checks
  * (retail loads it in the first branch's delay slot) */
 // src: DW4 src/cri/mwsfsst.c mwsst_Start
-void mwsst_Start(MwsfdSst *sst) {
+void mwsst_Start(MwsfdSst *sst)  {
     MwsfdInputCbTbl *tbl;
 
     if (mwsst_IsActive(sst) == 1) {
@@ -165,9 +149,8 @@ void mwsst_Start(MwsfdSst *sst) {
     }
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_Stop
-void mwsst_Stop(MwsfdSst *sst) {
+void mwsst_Stop(MwsfdSst *sst)  {
     MwsfdInputCbTbl *tbl;
 
     if (mwsst_IsActive(sst) == 1) {
@@ -181,9 +164,8 @@ void mwsst_Stop(MwsfdSst *sst) {
     }
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_GetStat
-int mwsst_GetStat(MwsfdSst *sst) {
+int mwsst_GetStat(MwsfdSst *sst)  {
     MwsfdInputCbTbl *tbl;
     int hn;
     int stat = 0;
@@ -199,9 +181,8 @@ int mwsst_GetStat(MwsfdSst *sst) {
     return stat;
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_Call32
-void mwsst_Call32(MwsfdSst *sst, int a, int b) {
+void mwsst_Call32(MwsfdSst *sst, int a, int b)  {
     MwsfdInputCbTbl *tbl;
     int hn;
 
@@ -214,9 +195,8 @@ void mwsst_Call32(MwsfdSst *sst, int a, int b) {
     }
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_Pause
-void mwsst_Pause(MwsfdSst *sst, int sw) {
+void mwsst_Pause(MwsfdSst *sst, int sw)  {
     MwsfdInputCbTbl *tbl;
 
     if (mwsst_IsActive(sst) == 1) {
@@ -230,9 +210,8 @@ void mwsst_Pause(MwsfdSst *sst, int sw) {
     }
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_Call40
-void mwsst_Call40(MwsfdSst *sst, int arg) {
+void mwsst_Call40(MwsfdSst *sst, int arg)  {
     MwsfdInputCbTbl *tbl;
 
     if (mwsst_IsActive(sst) == 1) {
@@ -246,9 +225,8 @@ void mwsst_Call40(MwsfdSst *sst, int arg) {
     }
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_Call44
-int mwsst_Call44(MwsfdSst *sst) {
+int mwsst_Call44(MwsfdSst *sst)  {
     MwsfdInputCbTbl *tbl;
     int hn;
     int result = 0;
@@ -264,13 +242,8 @@ int mwsst_Call44(MwsfdSst *sst) {
     return result;
 }
 
-int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo);
-
-void MWSST_Restart(MwsfdPly *ply);
-
-
 // src: DW4 src/cri/mwsfsst.c MWSST_Destroy
-void MWSST_Destroy(MwsfdSst *sst) {
+void MWSST_Destroy(MwsfdSst *sst)  {
     int hn;
     SfdSj *sj;
 
@@ -290,27 +263,23 @@ void MWSST_Destroy(MwsfdSst *sst) {
     }
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_GetCb
-MwsfdInputCb *mwsst_GetCb(void) {
+MwsfdInputCb *mwsst_GetCb(void)  {
     return &mwsfd_input_cb_tbl;
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_GetCbTbl
-MwsfdInputCbTbl *mwsst_GetCbTbl(void) {
+MwsfdInputCbTbl *mwsst_GetCbTbl(void)  {
     return mwsfd_input_cb_tbl.tbl;
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsfd_SetInputCbTbl
-void mwsfd_SetInputCbTbl(MwsfdInputCbTbl *tbl) {
+void mwsfd_SetInputCbTbl(MwsfdInputCbTbl *tbl)  {
     mwsfd_input_cb_tbl.tbl = tbl;
 }
 
-
 // src: DW4 src/cri/mwsfsst.c mwsst_IsActive
-int mwsst_IsActive(MwsfdSst *sst) {
+int mwsst_IsActive(MwsfdSst *sst)  {
     if (mwsst_GetCbTbl() == 0) {
         return 0;
     }

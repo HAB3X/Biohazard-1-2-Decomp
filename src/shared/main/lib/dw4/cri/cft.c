@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/cft.h"
 
 typedef struct CftPlane {
@@ -23,99 +24,74 @@ typedef struct CftGifPacket {
     int w[0x600];
 } CftGifPacket;
 
-extern char *cftcom_function_name;
-extern int cftcom_optimize_speed;
 extern int cft_max_alpha;
+
 extern CftGifPacket cftcoladjtbl;
+
 extern char *volatile cft_version_ptr;
 
 int *CFT_GetVersionStr(void);
+
 void CFT_SetMaxAlpha(int max);
 
-void CFT_SetFunctionName(char *name);
-
-char *CFT_GetFunctionName(void);
-
-void CFT_SetOptimizeSpeed(int value);
-
-int CFT_GetOptimizeSpeed(void);
-
-
 extern char cft_ver_str[];
+
 // src: DW4 src/cri/cft.c CFT_Init
-void CFT_Init(void) {
+void CFT_Init(void)  {
     cft_version_ptr = cft_ver_str /* "\nCRI CFT/PS2EE Ver.1.57 Build:Oct  6 2004 11:36:30\n" */;
     *CFT_GetVersionStr() = 0;
     CFT_SetMaxAlpha(128);
 }
 
-
 // src: DW4 src/cri/cft.c CFT_Finish
-void CFT_Finish(void) {
+void CFT_Finish(void)  {
 }
 
-
 // src: DW4 src/cri/cft.c CFT_GetVersionStr
-int *CFT_GetVersionStr(void) {
+int *CFT_GetVersionStr(void)  {
     return &cft_max_alpha;
 }
 
-
 // src: DW4 src/cri/cft.c CFT_SetMaxAlpha
-void CFT_SetMaxAlpha(int max) {
+void CFT_SetMaxAlpha(int max)  {
     *CFT_GetVersionStr() = max;
 }
 
-
 // src: DW4 src/cri/cft.c CFT_GetMaxAlpha
-int CFT_GetMaxAlpha(void) {
+int CFT_GetMaxAlpha(void)  {
     return *CFT_GetVersionStr();
 }
 
-
 // src: DW4 src/cri/cft.c CFT_Ycc420rgbToArgb8888
-void CFT_Ycc420rgbToArgb8888(void) {
+void CFT_Ycc420rgbToArgb8888(void)  {
 }
-
 
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToYcc422pix2
-void CFT_Ycc420plnToYcc422pix2(void) {
+void CFT_Ycc420plnToYcc422pix2(void)  {
 }
-
 
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToY84C44
-void CFT_Ycc420plnToY84C44(void) {
+void CFT_Ycc420plnToY84C44(void)  {
 }
-
 
 // src: DW4 src/cri/cft.c CFT_InitYcc420mbToArgb8888
-void CFT_InitYcc420mbToArgb8888(void) {
+void CFT_InitYcc420mbToArgb8888(void)  {
 }
-
-void CFT_Ycc420mbToYcc422pix2(void);
-
-void CFT_Argb420ToArgb8(void);
-
-void CFT_Ycc420plnToA3V(void);
-
 
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToA256V
-void CFT_Ycc420plnToA256V(void) {
+void CFT_Ycc420plnToA256V(void)  {
 }
-
 
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToZ16
-void CFT_Ycc420plnToZ16(CftYccPln *src, CftImage *img, int *table) {
+void CFT_Ycc420plnToZ16(CftYccPln *src, CftImage *img, int *table)  {
 }
-
 
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToZ32
-void CFT_Ycc420plnToZ32(CftYccPln *src, CftImage *img, int *table) {
+void CFT_Ycc420plnToZ32(CftYccPln *src, CftImage *img, int *table)  {
 }
 
-
 // src: DW4 src/cri/cft.c CFT_Ycc420mbToZ32
-void CFT_Ycc420mbToZ32(void) {
+void CFT_Ycc420mbToZ32(void)  {
 }
 
 #define CFT_ROW(o, s, t)            \
@@ -138,9 +114,8 @@ void CFT_Ycc420mbToZ32(void) {
     (s) += 64;                      \
     (o) += img->stride;
 
-
 // src: DW4 src/cri/cft.c CFT_Argb8888mbToZ32
-void CFT_Argb8888mbToZ32(unsigned char **src, CftImage *img, int *table) {
+void CFT_Argb8888mbToZ32(unsigned char **src, CftImage *img, int *table)  {
     int rows = img->height / 16;
     int cols = img->width / 16;
     unsigned char *s = *src;
@@ -173,27 +148,18 @@ void CFT_Argb8888mbToZ32(unsigned char **src, CftImage *img, int *table) {
     }
 }
 
-void cft_MakeYccTbl(int mode, int lo, int hi, CftEntry *t);
-
-void cft_MakeAlpha3Tbl(CftEntry *t, unsigned char alpha0, unsigned char alpha1, unsigned char alpha2);
-
-void cft_MakeAlpha3TblBlack(CftEntry *t, unsigned char alpha0, unsigned char alpha1, unsigned char alpha2);
-
-
 // src: DW4 src/cri/cft.c CFT_MakeYcc422ColAdjTbl
-void CFT_MakeYcc422ColAdjTbl(void *dst) {
+void CFT_MakeYcc422ColAdjTbl(void *dst)  {
 }
 
-
 // src: DW4 src/cri/cft.c CFT_MakeArgb8888ColAdjTbl
-void CFT_MakeArgb8888ColAdjTbl(void *dstp) {
+void CFT_MakeArgb8888ColAdjTbl(void *dstp)  {
     CftGifPacket *dst = dstp;
     *dst = cftcoladjtbl;
 }
 
-
 // src: DW4 src/cri/cft.c cft_MergeArgb8888mbAlpha
-void cft_MergeArgb8888mbAlpha(CftPlane *plane) {
+void cft_MergeArgb8888mbAlpha(CftPlane *plane)  {
     int rows = plane->height / 16;
     int cols = plane->width / 32;
     unsigned char *row = plane->base;
@@ -216,13 +182,12 @@ void cft_MergeArgb8888mbAlpha(CftPlane *plane) {
     }
 }
 
-
 /* Writes the alpha plane of each 16x16 macroblock (the second 384 bytes of a 768-byte block)
  * through table into byte 3 of every ARGB8888 pixel of a dest line image. s is set for the first
  * row before the loop as well: retail's gcse then keeps plane->base and cols * 2 out of the row
  * loop (the row loop's mult survives because that loop is no longer seen by loop.c). */
 // src: DW4 src/cri/cft.c cft_CopyMbAlphaToArgb8888
-void cft_CopyMbAlphaToArgb8888(CftPlane *plane, CftArgbBuf *dest, unsigned char *table) {
+void cft_CopyMbAlphaToArgb8888(CftPlane *plane, CftArgbBuf *dest, unsigned char *table)  {
     int rows = plane->height / 16;
     int cols = plane->width / 32;
     unsigned char *s = plane->base + cols * 384;
@@ -247,10 +212,9 @@ void cft_CopyMbAlphaToArgb8888(CftPlane *plane, CftArgbBuf *dest, unsigned char 
     }
 }
 
-
 /* The same alpha copy into a macroblock-ordered ARGB8888 buffer (1024 bytes per macroblock). */
 // src: DW4 src/cri/cft.c cft_CopyMbAlphaToArgb8888mb
-void cft_CopyMbAlphaToArgb8888mb(CftPlane *plane, CftArgbBuf *dest, unsigned char *table) {
+void cft_CopyMbAlphaToArgb8888mb(CftPlane *plane, CftArgbBuf *dest, unsigned char *table)  {
     int rows = plane->height / 16;
     int cols = plane->width / 32;
     unsigned char *s = plane->base + cols * 384;

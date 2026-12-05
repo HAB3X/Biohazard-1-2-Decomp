@@ -9,35 +9,38 @@
 #include "dw4/support/eekernel_gp.h"
 #include "dw4/sony/libkernl.h"
 #include "dw4/string.h"
-
 #define D_ENABLE_SUSPEND 0x10000
 #define CHCR_STR 0x100
 #define IPU_CTRL_RST 0x40000000
-
-#define I_TYPE 1
-#define P_TYPE 2
-#define B_TYPE 3
-#define D_TYPE 4
-
 #define SPR 0x70000000
 
 int sceMpegReset(sceMpeg *mp);
-int sceMpegClearRefBuff(sceMpeg *mp);
-void _sceMpegAlalcInit(_sceMpegAlalc *alalc, char *start, int size);
-void _sceMpegAlalcSetDynamic(_sceMpegAlalc *alalc);
-int _getpic(sceMpeg *mp);
-int _decodeOrSkip(sceMpeg *mp, int count, int limit);
-int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit);
-int _decodeOrSkipField(sceMpeg *mp, int count, int limit);
-int _sceMpegFlush(sceMpeg *mp);
-void _setMpeg1(_sceMpegDecoder *dec);
-void _initSpr(_sceMpegDecoder *dec);
-void _clearEach(_sceMpegDecoder *dec);
 
+int sceMpegClearRefBuff(sceMpeg *mp);
+
+void _sceMpegAlalcInit(_sceMpegAlalc *alalc, char *start, int size);
+
+void _sceMpegAlalcSetDynamic(_sceMpegAlalc *alalc);
+
+int _getpic(sceMpeg *mp);
+
+int _decodeOrSkip(sceMpeg *mp, int count, int limit);
+
+int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit);
+
+int _decodeOrSkipField(sceMpeg *mp, int count, int limit);
+
+int _sceMpegFlush(sceMpeg *mp);
+
+void _setMpeg1(_sceMpegDecoder *dec);
+
+void _initSpr(_sceMpegDecoder *dec);
+
+void _clearEach(_sceMpegDecoder *dec);
 
 /* Stops the IPU's two DMA channels with the DMA controller suspended, then sets up libipu. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegInit
-int sceMpegInit(void) {
+int sceMpegInit(void)  {
     int intr = DIntr();
 
     *(volatile unsigned int *)0x1000F590 = *(volatile unsigned int *)0x1000F520 | D_ENABLE_SUSPEND;
@@ -53,11 +56,11 @@ int sceMpegInit(void) {
     return 1;
 }
 
-
 /* Lays the decoder out at the start of the work area and gives the rest to its allocator. */
 extern char D_0021FC90[];
+
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegCreate
-int sceMpegCreate(sceMpeg *mp, unsigned char *work_area, int work_area_size) {
+int sceMpegCreate(sceMpeg *mp, unsigned char *work_area, int work_area_size)  {
     _sceMpegDecoder *dec;
     int size;
 
@@ -144,24 +147,21 @@ int sceMpegCreate(sceMpeg *mp, unsigned char *work_area, int work_area_size) {
     return 1;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegDelete
-int sceMpegDelete(sceMpeg *mp) {
+int sceMpegDelete(sceMpeg *mp)  {
     return 1;
 }
 
-
 /* The IPU reads whole quadwords: the size is rounded up to them. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegAddBs
-int sceMpegAddBs(sceMpeg *mp, unsigned char *bs, int size) {
+int sceMpegAddBs(sceMpeg *mp, unsigned char *bs, int size)  {
     _sendDataToIPU(mp->sys, bs, (size + 19) / 16 * 16);
     return 1;
 }
 
-
 /* Decodes the next picture into the buffer as RGB32. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetPicture
-int sceMpegGetPicture(sceMpeg *mp, unsigned int image, int image_size) {
+int sceMpegGetPicture(sceMpeg *mp, unsigned int image, int image_size)  {
     _sceMpegDecoder *dec = mp->sys;
 
     image = (image & 0x0FFFFFFF) | 0x20000000;
@@ -173,10 +173,9 @@ int sceMpegGetPicture(sceMpeg *mp, unsigned int image, int image_size) {
     return _getpic(mp);
 }
 
-
 /* Decodes the next picture into the buffer as raw 8-bit macroblocks. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetPictureRAW8
-int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int image, int image_size) {
+int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int image, int image_size)  {
     _sceMpegDecoder *dec = mp->sys;
 
     image = (image & 0x0FFFFFFF) | 0x20000000;
@@ -188,10 +187,9 @@ int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int image, int image_size) {
     return _getpic(mp);
 }
 
-
 /* As sceMpegGetPictureRAW8, into a buffer of the given size in macroblocks. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetPictureRAW8xy
-int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int image, int mb_width, int mb_height) {
+int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int image, int mb_width, int mb_height)  {
     _sceMpegDecoder *dec = mp->sys;
 
     image = (image & 0x0FFFFFFF) | 0x20000000;
@@ -203,16 +201,14 @@ int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int image, int mb_width, int m
     return _getpic(mp);
 }
 
-
 /* _getpic and the IPU waits stop at the flag; the stream must be set up again after it. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetPictureAbort
-void sceMpegGetPictureAbort(sceMpeg *mp) {
+void sceMpegGetPictureAbort(sceMpeg *mp)  {
     mp->sys->abort = 1;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegSetDecodeMode
-void sceMpegSetDecodeMode(sceMpeg *mp, int ni, int np, int nb) {
+void sceMpegSetDecodeMode(sceMpeg *mp, int ni, int np, int nb)  {
     _sceMpegDecoder *dec = mp->sys;
 
     dec->ni = ni;
@@ -220,9 +216,8 @@ void sceMpegSetDecodeMode(sceMpeg *mp, int ni, int np, int nb) {
     dec->nb = nb;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetDecodeMode
-void sceMpegGetDecodeMode(sceMpeg *mp, int *ni, int *np, int *nb) {
+void sceMpegGetDecodeMode(sceMpeg *mp, int *ni, int *np, int *nb)  {
     _sceMpegDecoder *dec = mp->sys;
 
     *ni = dec->ni;
@@ -230,21 +225,18 @@ void sceMpegGetDecodeMode(sceMpeg *mp, int *ni, int *np, int *nb) {
     *nb = dec->nb;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegIsEnd
-int sceMpegIsEnd(sceMpeg *mp) {
+int sceMpegIsEnd(sceMpeg *mp)  {
     return mp->sys->is_end;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegIsRefBuffEmpty
-int sceMpegIsRefBuffEmpty(sceMpeg *mp) {
+int sceMpegIsRefBuffEmpty(sceMpeg *mp)  {
     return mp->sys->ref_count == 0;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegReset
-int sceMpegReset(sceMpeg *mp) {
+int sceMpegReset(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
 
     dec->abort = 0;
@@ -260,10 +252,9 @@ int sceMpegReset(sceMpeg *mp) {
     return 1;
 }
 
-
 /* Marks the reference pictures of every picture structure as not decoded. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegClearRefBuff
-int sceMpegClearRefBuff(sceMpeg *mp) {
+int sceMpegClearRefBuff(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
 
     if (dec->slots[0].ref_image) {
@@ -287,10 +278,9 @@ int sceMpegClearRefBuff(sceMpeg *mp) {
     return 1;
 }
 
-
 /* Registers the callback with the caller's $gp, which the dispatch restores around the call. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegAddCallback
-sceMpegCallback sceMpegAddCallback(sceMpeg *mp, sceMpegCbType type, sceMpegCallback callback, void *anyData) {
+sceMpegCallback sceMpegAddCallback(sceMpeg *mp, sceMpegCbType type, sceMpegCallback callback, void *anyData)  {
     _sceMpegDecoder *dec = mp->sys;
     sceMpegCallback old = dec->callbacks[type].func;
 
@@ -302,9 +292,8 @@ sceMpegCallback sceMpegAddCallback(sceMpeg *mp, sceMpegCbType type, sceMpegCallb
 
 int _sceMpegDispatchMpegCallback(sceMpeg *mp, sceMpegCbData *cbdata);
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegDispatchMpegCbNodata
-int _sceMpegDispatchMpegCbNodata(sceMpeg *mp) {
+int _sceMpegDispatchMpegCbNodata(sceMpeg *mp)  {
     sceMpegCbData cbdata;
 
     cbdata.type = sceMpegCbNodata;
@@ -312,10 +301,9 @@ int _sceMpegDispatchMpegCbNodata(sceMpeg *mp) {
     return 1;
 }
 
-
 /* The pts gap added for each displayed field when the stream gives no pts. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegSetDefaultPtsGap
-int sceMpegSetDefaultPtsGap(sceMpeg *mp, long pts_gap) {
+int sceMpegSetDefaultPtsGap(sceMpeg *mp, long pts_gap)  {
     _sceMpegDecoder *dec = mp->sys;
 
     dec->has_pts_gap = 1;
@@ -323,9 +311,8 @@ int sceMpegSetDefaultPtsGap(sceMpeg *mp, long pts_gap) {
     return 1;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegResetDefaultPtsGap
-int sceMpegResetDefaultPtsGap(sceMpeg *mp) {
+int sceMpegResetDefaultPtsGap(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
 
     dec->has_pts_gap = 0;
@@ -333,40 +320,34 @@ int sceMpegResetDefaultPtsGap(sceMpeg *mp) {
     return 1;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegSetImageBuff
-int sceMpegSetImageBuff(sceMpeg *mp, void *image_buff) {
+int sceMpegSetImageBuff(sceMpeg *mp, void *image_buff)  {
     mp->sys->image_buff = (unsigned int)image_buff;
     return 1;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegDispWidth
-int sceMpegDispWidth(sceMpeg *mp) {
+int sceMpegDispWidth(sceMpeg *mp)  {
     return mp->sys->disp_width;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegDispHeight
-int sceMpegDispHeight(sceMpeg *mp) {
+int sceMpegDispHeight(sceMpeg *mp)  {
     return mp->sys->disp_height;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegDispCenterOffX
-int *sceMpegDispCenterOffX(sceMpeg *mp) {
+int *sceMpegDispCenterOffX(sceMpeg *mp)  {
     return mp->sys->center_offsets;
 }
-
 
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegDispCenterOffY
-int *sceMpegDispCenterOffY(sceMpeg *mp) {
+int *sceMpegDispCenterOffY(sceMpeg *mp)  {
     return mp->sys->center_offsets;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegSetBrokenLink
-int _sceMpegSetBrokenLink(sceMpeg *mp, int set_broken_link) {
+int _sceMpegSetBrokenLink(sceMpeg *mp, int set_broken_link)  {
     _sceMpegDecoder *dec = mp->sys;
     int old = dec->set_broken_link;
 
@@ -374,9 +355,8 @@ int _sceMpegSetBrokenLink(sceMpeg *mp, int set_broken_link) {
     return old;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegSetPtm
-int _sceMpegSetPtm(sceMpeg *mp, long ptm) {
+int _sceMpegSetPtm(sceMpeg *mp, long ptm)  {
     _sceMpegDecoder *dec = mp->sys;
 
     dec->ptm = ptm;
@@ -384,32 +364,29 @@ int _sceMpegSetPtm(sceMpeg *mp, long ptm) {
     return 1;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcInit
-void _sceMpegAlalcInit(_sceMpegAlalc *alalc, char *start, int size) {
+void _sceMpegAlalcInit(_sceMpegAlalc *alalc, char *start, int size)  {
     alalc->size = size;
     alalc->start = start;
     alalc->cur = start;
     alalc->dynamic = start;
 }
 
-
 /* Allocations made after this are the stream's own, released by _sceMpegAlalcFree. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcSetDynamic
-void _sceMpegAlalcSetDynamic(_sceMpegAlalc *alalc) {
+void _sceMpegAlalcSetDynamic(_sceMpegAlalc *alalc)  {
     alalc->dynamic = alalc->cur;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcFree
-void _sceMpegAlalcFree(_sceMpegAlalc *alalc) {
+void _sceMpegAlalcFree(_sceMpegAlalc *alalc)  {
     alalc->cur = alalc->dynamic;
 }
 
-
 extern char D_0021FCB8[];
+
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcAlloc
-char *_sceMpegAlalcAlloc(_sceMpegDecoder *dec, _sceMpegAlalc *alalc, int size, unsigned int align) {
+char *_sceMpegAlalcAlloc(_sceMpegDecoder *dec, _sceMpegAlalc *alalc, int size, unsigned int align)  {
     char *p = (char *)(((unsigned int)alalc->cur + align - 1) / align * align);
     char *end = p + size;
 
@@ -421,20 +398,18 @@ char *_sceMpegAlalcAlloc(_sceMpegDecoder *dec, _sceMpegAlalc *alalc, int size, u
     return 0;
 }
 
-
 /* The bytes left to allocate. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcReset
-int _sceMpegAlalcReset(_sceMpegAlalc *alalc) {
+int _sceMpegAlalcReset(_sceMpegAlalc *alalc)  {
     return alalc->start + alalc->size - alalc->cur;
 }
 
 int _getpic(sceMpeg *mp);
 
-
 /* A frame picture: decoded while fewer than limit of its type have been, else only its reference
    pictures move on. */
 // src: DW4 src/sony/libmpeg/mpeg.c _decodeOrSkipFrame
-int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit) {
+int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit)  {
     _sceMpegDecoder *dec = mp->sys;
     int skipped = 0;
     int result;
@@ -466,19 +441,17 @@ int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit) {
     return result;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c _decodeOrSkip
-int _decodeOrSkip(sceMpeg *mp, int count, int limit) {
+int _decodeOrSkip(sceMpeg *mp, int count, int limit)  {
     if (mp->sys->picture_structure != MPEG_FRAME_PICTURE) {
         return _decodeOrSkipField(mp, count, limit);
     }
     return _decodeOrSkipFrame(mp, count, limit);
 }
 
-
 /* A field picture: decodes it and the field that must follow it as one frame. */
 // src: DW4 src/sony/libmpeg/mpeg.c _decodeOrSkipField
-int _decodeOrSkipField(sceMpeg *mp, int count, int limit) {
+int _decodeOrSkipField(sceMpeg *mp, int count, int limit)  {
     _sceMpegDecoder *dec = mp->sys;
     int decode = 0;
     int result;
@@ -534,10 +507,9 @@ int _decodeOrSkipField(sceMpeg *mp, int count, int limit) {
     return result;
 }
 
-
 /* At the end of the stream, outputs the picture still held. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegFlush
-int _sceMpegFlush(sceMpeg *mp) {
+int _sceMpegFlush(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
     int flushed = 0;
 
@@ -550,17 +522,16 @@ int _sceMpegFlush(sceMpeg *mp) {
     return flushed;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpeg.c _setMpeg1
-void _setMpeg1(_sceMpegDecoder *dec) {
+void _setMpeg1(_sceMpegDecoder *dec)  {
     dec->mpeg2 = 0;
     _ipuSetMpeg1(1);
 }
 
-
 extern char D_0021FD98[];
+
 // src: DW4 src/sony/libmpeg/mpeg.c _flushLastPicture
-void _flushLastPicture(_sceMpegDecoder *dec) {
+void _flushLastPicture(_sceMpegDecoder *dec)  {
     int frame_no = dec->frame_no;
 
     if (dec->second_field) {
@@ -573,10 +544,9 @@ void _flushLastPicture(_sceMpegDecoder *dec) {
     dec->second_field = 0;
 }
 
-
 /* The two scratchpad halves macroblocks are decoded through. */
 // src: DW4 src/sony/libmpeg/mpeg.c _initSpr
-void _initSpr(_sceMpegDecoder *dec) {
+void _initSpr(_sceMpegDecoder *dec)  {
     unsigned int spr = SPR;
 
     _ipuSetMpeg1(1);
@@ -587,10 +557,9 @@ void _initSpr(_sceMpegDecoder *dec) {
     dec->mb_buffer = 0;
 }
 
-
 /* Stops the IPU's DMA channels and the scratchpad channel, then resets the IPU. */
 // src: DW4 src/sony/libmpeg/mpeg.c _clearEach
-void _clearEach(_sceMpegDecoder *dec) {
+void _clearEach(_sceMpegDecoder *dec)  {
     int intr;
 
     dec->ipu_cmd_pending = 1;

@@ -4,21 +4,16 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/newlib/newlib_stdio.h"
 #include "dw4/stdlib.h"
 #include "dw4/ctype.h"
 #include "dw4/stdlib.h"
 
-extern const short basefix[17];
-extern const char exponent_format[];
-typedef int wchar_t;
 char *__sccl(char *tab, char *fmt);
 
-int __svfscanf(register FILE *fp, char const *fmt0, va_list ap);
-
-
 // src: DW4 src/newlib/vfscanf.c __sccl
-char * __sccl(register char *tab, register char *fmt) {
+char * __sccl(register char *tab, register char *fmt)  {
   register int c, n, v;
   c = *fmt++;
   if (c == '^')

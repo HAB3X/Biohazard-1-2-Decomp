@@ -3,13 +3,17 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #define sceDevVu1PutCnd func_00102760
 #define sceVu0MemWriteQ func_00102380
 #define sceVuCheckBusy func_00102350
 
 typedef unsigned int u_int;
+
 typedef unsigned short u_short;
+
 typedef unsigned long u_long;
+
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -31,11 +35,8 @@ typedef union {
 } Vu1RegData;
 
 int sceVuCheckBusy(void);
+
 void sceVu0MemWriteQ(u_short addr, void *data);
-void sceVu0MemReadQ(void *data, u_short addr);
-int sceDevVu1Sync(void);
-void sceDevVu1Exec(u_short addr);
-u_short sceDevVu1GetTpc(void);
 
 #define VU1_VF_ADDR       0x400 /* VU1 VF00..VF31 */
 #define VU1_VI_ADDR       0x420 /* VU1 VI00..VI15 */
@@ -46,13 +47,9 @@ u_short sceDevVu1GetTpc(void);
 #define VU1_I_ADDR        0x435
 #define VU1_Q_ADDR        0x436
 #define VU1_P_ADDR        0x437
-#define VU1_TPC_ADDR      0x43A /* VU1 TPC, mapped into VU0 register space */
-int sceDevVu1Continue(void);
-u_short sceDevVu1GetTpc(void);
-int sceDevVu1GetCnd(sceDevVu1Cnd *cnd);
 
 // src: PES6 src/sdk/libdev/sceDevVu1PutCnd.c sceDevVu1PutCnd
-int sceDevVu1PutCnd(sceDevVu1Cnd *cnd) {
+int sceDevVu1PutCnd(sceDevVu1Cnd *cnd)  {
     Vu1RegData data;
     u_int i;
 

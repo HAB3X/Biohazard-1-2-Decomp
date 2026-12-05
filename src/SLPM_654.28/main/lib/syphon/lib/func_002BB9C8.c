@@ -4,25 +4,37 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 typedef struct { int x8; int xC; int x10; int x14; } Sub;
+
 typedef struct { int used; int sock; Sub s; int x18; } SBBBB0;
+
 typedef struct { int x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24; } PBBBB0;
-typedef struct { int a; Sub *b; } LBBBB0;
+
 typedef struct { int gen; int x4; int x8; unsigned char b[0x74]; } E2BB520;
+
 extern SBBBB0 D_0026DDC8[];
+
 extern PBBBB0 D_0026DE00;
+
 extern char D_0026FE80[];
+
 extern int D_002122A4;
+
 extern int sceDbcGetConnection(int);
+
 extern void *memset(void *, int, unsigned int);
-extern void *memcpy(void *, const void *, unsigned int);
+
 extern void SyncDCache(void *, void *);
+
 extern int sceDbcSendData3(int, int, void *, void *, void *);
+
 extern void sceMc2SifCallback(void);
+
 extern E2BB520 *SyncDma(int);
 
 // src: SYPHON src/lib/func_002BB9C8.c _sceMcCoreGetCardSpec
-int _sceMcCoreGetCardSpec(int i, Sub *dst) {
+int _sceMcCoreGetCardSpec(int i, Sub *dst)  {
     int l;
     E2BB520 *r;
     if (sceDbcGetConnection(D_0026DDC8[i].sock) == 3) return 0;
@@ -48,4 +60,3 @@ int _sceMcCoreGetCardSpec(int i, Sub *dst) {
     *dst = D_0026DDC8[i].s;
     return 1;
 }
-

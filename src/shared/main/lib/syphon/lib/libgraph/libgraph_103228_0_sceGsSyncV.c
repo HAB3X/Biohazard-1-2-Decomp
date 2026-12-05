@@ -5,142 +5,32 @@
    Everything else of the file is a
    declaration here. */
 
-typedef unsigned long u_long ;
-typedef unsigned int u_int;
-typedef unsigned char u_char;
-
-typedef struct {
-    u_long testa;
-    u_long testaaddr;
-    u_long prim;
-    u_long primaddr;
-    u_long rgbaq;
-    u_long rgbaqaddr;
-    u_long xyz2a;
-    u_long xyz2aaddr;
-    u_long xyz2b;
-    u_long xyz2baddr;
-    u_long testb;
-    u_long testbaddr;
-} sceGsClear;
-
-#define SCE_GS_SET_TEST(ate, atst, aref, afail, date, datm, zte, ztst) \
-    ((u_long)(ate) | ((u_long)(atst) << 1) | ((u_long)(aref) << 4) | \
-     ((u_long)(afail) << 12) | ((u_long)(date) << 14) | ((u_long)(datm) << 15) | \
-     ((u_long)(zte) << 16) | ((u_long)(ztst) << 17))
-#define SCE_GS_SET_PRIM(prim, iip, tme, fge, abe, aa1, fst, ctxt, fix) \
-    ((u_long)(prim) | ((u_long)(iip) << 3) | ((u_long)(tme) << 4) | \
-     ((u_long)(fge) << 5) | ((u_long)(abe) << 6) | ((u_long)(aa1) << 7) | \
-     ((u_long)(fst) << 8) | ((u_long)(ctxt) << 9) | ((u_long)(fix) << 10))
-#define SCE_GS_SET_RGBAQ(r, g, b, a, q) \
-    ((u_long)(r) | ((u_long)(g) << 8) | ((u_long)(b) << 16) | \
-     ((u_long)(a) << 24) | ((u_long)(q) << 32))
-#define SCE_GS_SET_XYZ(x, y, z) \
-    ((u_long)(x) | ((u_long)(y) << 16) | ((u_long)(z) << 32))
-
-int sceGsSetDefClear(sceGsClear *cp, short ztest, short x, short y, short w, short h,
-                  u_char r, u_char g, u_char b, u_char a, u_int z);
-
-extern int scePrintf(const char *, ...);
-
-int sceGsPutDrawEnv(unsigned long *tag);
-
-typedef int u_long128 ;
-
-typedef struct { u_long FBP:9; u_long FBW:6; u_long PSM:5; u_long pad:12; u_long DBX:11; u_long DBY:11; u_long pad2:10; } sceGsDispfb;
-typedef struct { u_long FBP:9; u_long pad:7; u_long FBW:6; u_long pad2:2; u_long PSM:6; u_long pad3:2; u_long FBMSK:32; } sceGsFrame;
-
-typedef struct {
-    u_long pmode;
-    u_long smode2;
-    sceGsDispfb dispfb;
-    u_long display;
-    u_long bgcolor;
-} sceGsDispEnv;
-
-typedef struct {
-    u_long NLOOP:15;
-    u_long EOP:1;
-    u_long pad16:16;
-    u_long id:14;
-    u_long PRE:1;
-    u_long PRIM:11;
-    u_long FLG:2;
-    u_long NREG:4;
-    u_long REGS0:4;
-    u_long REGS1:4;
-    u_long REGS2:4;
-    u_long REGS3:4;
-    u_long REGS4:4;
-    u_long REGS5:4;
-    u_long REGS6:4;
-    u_long REGS7:4;
-    u_long REGS8:4;
-    u_long REGS9:4;
-    u_long REGS10:4;
-    u_long REGS11:4;
-    u_long REGS12:4;
-    u_long REGS13:4;
-    u_long REGS14:4;
-    u_long REGS15:4;
-} sceGifTag ;
-
-typedef struct {
-    sceGsFrame frame1;
-    u_long rest[15];
-} sceGsDrawEnv1;
-
-typedef struct {
-    u_long d[12];
-} sceGsClear_00103418;
-
-typedef struct {
-    sceGsDispEnv disp[2];
-    sceGifTag giftag0;
-    sceGsDrawEnv1 draw0;
-    sceGsClear_00103418 clear0;
-    sceGifTag giftag1;
-    sceGsDrawEnv1 draw1;
-    sceGsClear_00103418 clear1;
-} sceGsDBuffDc;
-
 typedef struct { short sceGsInterMode; short sceGsOutMode; short sceGsFFMode; short sceGsVersion; } sceGsGParam;
 
 extern sceGsGParam *sceGsGetGParam(void);
-extern void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short dx, short dy);
-extern int sceGsSetDefDrawEnv(sceGsDrawEnv1 *draw, short psm, short w, short h, short ztest, short zpsm);
+
 #if 0 /* merge_units */
-extern int sceGsSetDefClear(sceGsClear_00103418 *cp, short ztest, short x, short y, short w, short h,
-                         unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned int z);
 #endif /* merge_units */
-#define sceGsSetDefClear(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10) (sceGsSetDefClear((sceGsClear *)(a0), (a1), (a2), (a3), (a4), (a5), (u_char)(a6), (u_char)(a7), (u_char)(a8), (u_char)(a9), (u_int)(a10))) /* merge_units */
-
-extern int sceGszbufaddr(short psm, short w, short h);
-
-void sceGsSetDefDBuff(sceGsDBuffDc *db, short psm, short w, short h, short ztest, short zpsm, short clear);
 #undef sceGsSetDefClear /* merge_units */
-
-extern void sceGsPutDispEnv(void *);
 #if 0 /* merge_units */
-extern int sceGsPutDrawEnv(void *);
 #endif /* merge_units */
-#define sceGsPutDrawEnv(a0) (sceGsPutDrawEnv((unsigned long *)(a0))) /* merge_units */
-
-int sceGsSwapDBuff(char *db, int field);
 #undef sceGsPutDrawEnv /* merge_units */
 
 typedef struct { short x0; short x2; int x4; int x8; } GsInfo3710;
+
 #if 0 /* merge_units */
+
 extern GsInfo3710 *sceGsGetGParam(void);
+
 #endif /* merge_units */
 #define sceGsGetGParam() ((GsInfo3710 *)sceGsGetGParam()) /* merge_units */
 
 extern void VSync(void);
+
 extern long VSync2(void);
 
-
 // src: SYPHON src/lib/libgraph/libgraph_103228.c sceGsSyncV
-int sceGsSyncV(void) {
+int sceGsSyncV(void)  {
     GsInfo3710 *g = sceGsGetGParam();
     long v;
     if (g->x8 == 0) {
@@ -152,5 +42,5 @@ int sceGsSyncV(void) {
     if (g->x0 != 1) return 1;
     return (int)v;
 }
-#undef sceGsGetGParam /* merge_units */
 
+#undef sceGsGetGParam /* merge_units */

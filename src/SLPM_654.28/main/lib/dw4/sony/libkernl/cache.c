@@ -9,28 +9,18 @@
 
 typedef unsigned int u_int;
 
-#define DCACHE_WAY_SIZE 4096
-#define DCACHE_LINE_SIZE 64
 #define DCACHE_LINE_MASK 0xffffffc0
-#define DCACHE_TAG_MASK 0xfffff000
-#define STATUS_EIE 0x10000
 
 void _sceSDC(u_int start, u_int end);
 
-void SyncDCache(void *start, void *end);
-
-
 // src: DW4 src/sony/libkernl/cache.c iSyncDCache
-void iSyncDCache(void *start, void *end) {
+void iSyncDCache(void *start, void *end)  {
     _sceSDC((u_int)start & DCACHE_LINE_MASK, (u_int)end & DCACHE_LINE_MASK);
 }
 
 void _sceIDC(u_int start, u_int end);
 
-void InvalidDCache(void *start, void *end);
-
-
 // src: DW4 src/sony/libkernl/cache.c iInvalidDCache
-void iInvalidDCache(u_int start, u_int end) {
+void iInvalidDCache(u_int start, u_int end)  {
     _sceIDC((u_int)start & DCACHE_LINE_MASK, (u_int)end & DCACHE_LINE_MASK);
 }

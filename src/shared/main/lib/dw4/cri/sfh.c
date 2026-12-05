@@ -117,44 +117,57 @@ extern enum {
 };
 
 extern char *sfh_verstr_ptr;
+
 extern SfhPool sfh_pool;
+
 extern int sfh_init_cnt;
 
 void clearObjInf(SfhPool *pool);
+
 void initObjInf(SfhPool *pool, int maxHn, SfhHn *hns);
+
 void initSfhObj(SfhHn *hn);
+
 void setHnCreate(SfhHn *hn, SfhHdr *hdr, unsigned int size);
+
 void initLibWork(int count, SfhHn *hns);
+
 int isFreeObj(SfhHn *hn);
+
 int isEffectiveVer(SfhHn *hn);
+
 int isEffectiveObj(SfhHn *hn);
+
 SfhStm *searchStmId(SfhHdr *hdr, int id);
-int SFH_AnlyHdrToolInf(SfhHn *hn, char *out);
+
 int SFH_AnlyHdrToolVer(SfhHn *hn, int *major, int *minor);
+
 int getToolVer(char *text, int *major, int *minor);
+
 char *convAsciiToDigit(char *text, int *value);
+
 void *getElemInfPtr(SfhHn *hn, int id);
-int getPicRate(int code);
+
 int isEnableAudFtr(int id, SfhAudioStm *stm);
+
 int isEnableVidFtr(int id, SfhVideoStm *stm);
+
 int chkStmId(int id);
 
-
 extern char SFH_sbver_str[];
+
 // src: DW4 src/cri/sfh.c SFH_GetSbverStr
-char *SFH_GetSbverStr(void) {
+char *SFH_GetSbverStr(void)  {
     return SFH_sbver_str /* "\nCRI SFH/PS2EE Ver.1.19 Build:Oct  6 2004 11:36:25\n" */;
 }
 
-
 // src: DW4 src/cri/sfh.c SFH_CheckStructSiz
-int SFH_CheckStructSiz(int stat) {
+int SFH_CheckStructSiz(int stat)  {
     return stat == SFH_STAT_ANALYSED;
 }
 
-
 // src: DW4 src/cri/sfh.c SFH_Init
-void SFH_Init(int maxHn, SfhHn *hns) {
+void SFH_Init(int maxHn, SfhHn *hns)  {
     char **verstr;
 
     if (sfh_init_cnt > 0) {
@@ -168,17 +181,15 @@ void SFH_Init(int maxHn, SfhHn *hns) {
     initObjInf(&sfh_pool, maxHn, hns);
 }
 
-
 // src: DW4 src/cri/sfh.c SFH_Finish
-void SFH_Finish(void) {
+void SFH_Finish(void)  {
     if (--sfh_init_cnt <= 0) {
         clearObjInf(&sfh_pool);
     }
 }
 
-
 // src: DW4 src/cri/sfh.c SFH_Create
-SfhHn *SFH_Create(void *hdr, unsigned int size) {
+SfhHn *SFH_Create(void *hdr, unsigned int size)  {
     SfhHn *hn = 0;
     int maxHn = sfh_pool.maxHn;
     int nHn = sfh_pool.nHn;
@@ -199,49 +210,43 @@ SfhHn *SFH_Create(void *hdr, unsigned int size) {
     return hn;
 }
 
-
 // src: DW4 src/cri/sfh.c SFH_Destroy
-void SFH_Destroy(SfhHn *hn) {
+void SFH_Destroy(SfhHn *hn)  {
     initSfhObj(hn);
     sfh_pool.nHn--;
 }
 
-
 // src: DW4 src/cri/sfh.c clearObjInf
-void clearObjInf(SfhPool *pool) {
+void clearObjInf(SfhPool *pool)  {
     pool->maxHn = 0;
     pool->nHn = 0;
     pool->hns = 0;
 }
 
-
 // src: DW4 src/cri/sfh.c initObjInf
-void initObjInf(SfhPool *pool, int maxHn, SfhHn *hns) {
+void initObjInf(SfhPool *pool, int maxHn, SfhHn *hns)  {
     pool->hns = hns;
     pool->maxHn = maxHn;
     pool->nHn = 0;
 }
 
-
 // src: DW4 src/cri/sfh.c initSfhObj
-void initSfhObj(SfhHn *hn) {
+void initSfhObj(SfhHn *hn)  {
     hn->stat = SFH_STAT_FREE;
     hn->hdr = 0;
     hn->size = 0;
     hn->version = 0;
 }
 
-
 // src: DW4 src/cri/sfh.c setHnCreate
-void setHnCreate(SfhHn *hn, SfhHdr *hdr, unsigned int size) {
+void setHnCreate(SfhHn *hn, SfhHdr *hdr, unsigned int size)  {
     hn->stat = 1;
     hn->hdr = hdr;
     hn->size = size;
 }
 
-
 // src: DW4 src/cri/sfh.c initLibWork
-void initLibWork(int count, SfhHn *hns) {
+void initLibWork(int count, SfhHn *hns)  {
     int i;
 
     for (i = 0; i < count; i++) {
@@ -249,16 +254,14 @@ void initLibWork(int count, SfhHn *hns) {
     }
 }
 
-
 // src: DW4 src/cri/sfh.c isFreeObj
-int isFreeObj(SfhHn *hn) {
+int isFreeObj(SfhHn *hn)  {
     return hn->stat == SFH_STAT_FREE;
 }
 
-
 /* Analysed, and a header version this library reads (1.07, or 1.10 and later). */
 // src: DW4 src/cri/sfh.c isEffectiveVer
-int isEffectiveVer(SfhHn *hn) {
+int isEffectiveVer(SfhHn *hn)  {
     int ok = isEffectiveObj(hn);
 
     if (ok != 0) {
@@ -271,9 +274,8 @@ int isEffectiveVer(SfhHn *hn) {
     return ok;
 }
 
-
 // src: DW4 src/cri/sfh.c isEffectiveObj
-int isEffectiveObj(SfhHn *hn) {
+int isEffectiveObj(SfhHn *hn)  {
     switch (hn->stat) {
     case SFH_STAT_INVALID:
     case SFH_STAT_FREE:
@@ -283,10 +285,10 @@ int isEffectiveObj(SfhHn *hn) {
     return 1;
 }
 
-
 extern char D_00222A68[];
+
 // src: DW4 src/cri/sfh.c SFH_IsSfdHeader
-int SFH_IsSfdHeader(SfhHn *hn, int *ok) {
+int SFH_IsSfdHeader(SfhHn *hn, int *ok)  {
     char *magic;
     int version[2];
 
@@ -312,9 +314,8 @@ int SFH_IsSfdHeader(SfhHn *hn, int *ok) {
     return 1;
 }
 
-
 // src: DW4 src/cri/sfh.c SFH_IsExistStmId
-int SFH_IsExistStmId(SfhHn *hn, unsigned char id, int *exist) {
+int SFH_IsExistStmId(SfhHn *hn, unsigned char id, int *exist)  {
     SfhHdr *hdr;
 
     *exist = 0;
@@ -330,9 +331,8 @@ int SFH_IsExistStmId(SfhHn *hn, unsigned char id, int *exist) {
     return 1;
 }
 
-
 // src: DW4 src/cri/sfh.c SFH_IsEffFtrInf
-int SFH_IsEffFtrInf(SfhHn *hn, unsigned char id, int *avail) {
+int SFH_IsEffFtrInf(SfhHn *hn, unsigned char id, int *avail)  {
     void *stm;
 
     if (hn->version < 110) {
@@ -357,9 +357,8 @@ int SFH_IsEffFtrInf(SfhHn *hn, unsigned char id, int *avail) {
     return 0;
 }
 
-
 // src: DW4 src/cri/sfh.c searchStmId
-SfhStm *searchStmId(SfhHdr *hdr, int id) {
+SfhStm *searchStmId(SfhHdr *hdr, int id)  {
     /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */
     SfhStm *stm = &hdr->stm[0];
     SfhStm *found = 0;
@@ -385,9 +384,8 @@ done:
     return found;
 }
 
-
 // src: DW4 src/cri/sfh.c SFH_AnlySfdFname
-int SFH_AnlySfdFname(SfhHn *hn, char *out) {
+int SFH_AnlySfdFname(SfhHn *hn, char *out)  {
     SfhStr12 *date = &hn->hdr->date;
 
     if (isEffectiveVer(hn) == 0) {
@@ -398,27 +396,13 @@ int SFH_AnlySfdFname(SfhHn *hn, char *out) {
     return 1;
 }
 
-int SFH_AnlySfdTimStmp(SfhHn *hn, char *out);
-
-int SFH_AnlyHdrToolInf(SfhHn *hn, char *out);
-
 int SFH_AnlyHdrToolVer(SfhHn *hn, int *major, int *minor);
-
-int SFH_AnalyHdrComment(SfhHn *hn, char *out);
-
-int SFH_AnlyHdrSiz(SfhHn *hn, int *value);
-
-int SFH_AnlyPackType(SfhHn *hn, int *value);
-
-int SFH_AnlyPketSizLen(SfhHn *hn, int *value);
-
-int SFH_AnlyPackSiz(SfhHn *hn, int *value);
-
 
 /* Finds the "Ver." marker in `text` and reads the "major.minor" after it. */
 extern char D_00222A88[];
+
 // src: DW4 src/cri/sfh.c getToolVer
-int getToolVer(char *text, int *major, int *minor) {
+int getToolVer(char *text, int *major, int *minor)  {
     char *found = strstr(text, D_00222A88 /* "Ver." */);
 
     if (found == 0) {
@@ -428,10 +412,9 @@ int getToolVer(char *text, int *major, int *minor) {
     return 1;
 }
 
-
 /* Reads a run of decimal digits and returns the position after them. */
 // src: DW4 src/cri/sfh.c convAsciiToDigit
-char *convAsciiToDigit(char *text, int *value) {
+char *convAsciiToDigit(char *text, int *value)  {
     char c = *text;
     int number = 0;
 
@@ -444,33 +427,8 @@ char *convAsciiToDigit(char *text, int *value) {
     return text;
 }
 
-int SFH_AnlyNumElemTot(SfhHn *hn, int *value);
-
-int SFH_AnlyNumElemAud(SfhHn *hn, int *value);
-
-int SFH_AnlyNumElemVid(SfhHn *hn, int *value);
-
-int SFH_AnlyNumElemPrv(SfhHn *hn, int *value);
-
-int SFH_AnlyByteRate(SfhHn *hn, int *value);
-
-int SFH_AnlyMaxPlyLenAud(SfhHn *hn, int *value);
-
-int SFH_AnlyMaxPlyLenVid(SfhHn *hn, int *value);
-
-int SFH_AnlyMaxFrmNum(SfhHn *hn, int *value);
-
-int SFH_AnlyExtFirst(SfhHn *hn, int *value);
-
-int SFH_AnlyExtSecond(SfhHn *hn, int *value);
-
-int SFH_AnlyElemFname(SfhHn *hn, unsigned char id, char *out);
-
-int SFH_AnlyElemTimStmp(SfhHn *hn, unsigned char id, char *out);
-
-
 // src: DW4 src/cri/sfh.c getElemInfPtr
-void *getElemInfPtr(SfhHn *hn, int id) {
+void *getElemInfPtr(SfhHn *hn, int id)  {
     SfhHdr *hdr = hn->hdr;
 
     if (isEffectiveVer(hn) == 0) {
@@ -479,43 +437,8 @@ void *getElemInfPtr(SfhHn *hn, int id) {
     return searchStmId(hdr, id);
 }
 
-int SFH_AnlyElemCodecAud(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyElemLayer(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyElemChNum(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyElemSmpHz(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyElemCodecVid(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyElemBitRate(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyElemPicSz(SfhHn *hn, unsigned char id, int *width, int *height);
-
-int SFH_AnlyElemPicRate(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyFtrColType(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyFtrPicType(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyFtrFixFlg(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyFtrShcFixFlg(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyFtrExpand(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyFtrGopN(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyFtrGopM(SfhHn *hn, unsigned char id, int *value);
-
-int SFH_AnlyFtrFxType(SfhHn *hn, unsigned char id, int *value);
-
-int getPicRate(int code);
-
-
 // src: DW4 src/cri/sfh.c isEnableAudFtr
-int isEnableAudFtr(int id, SfhAudioStm *stm) {
+int isEnableAudFtr(int id, SfhAudioStm *stm)  {
     unsigned char avail;
 
     if (chkStmId(id) != SFH_STM_AUDIO) {
@@ -526,9 +449,8 @@ int isEnableAudFtr(int id, SfhAudioStm *stm) {
     return (avail < 2) ? (avail != 0) : 0;
 }
 
-
 // src: DW4 src/cri/sfh.c isEnableVidFtr
-int isEnableVidFtr(int id, SfhVideoStm *stm) {
+int isEnableVidFtr(int id, SfhVideoStm *stm)  {
     unsigned char avail;
 
     if (chkStmId(id) != SFH_STM_VIDEO) {
@@ -539,10 +461,9 @@ int isEnableVidFtr(int id, SfhVideoStm *stm) {
     return (avail < 2) ? (avail != 0) : 0;
 }
 
-
 /* Audio streams 0xC0-0xDF, video streams 0xE0-0xEF, private streams 0xBD and 0xBF. */
 // src: DW4 src/cri/sfh.c chkStmId
-int chkStmId(int id) {
+int chkStmId(int id)  {
     if ((unsigned int)(id - 0xC0) < 32) {
         return SFH_STM_AUDIO;
     }

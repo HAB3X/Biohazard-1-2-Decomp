@@ -4,30 +4,28 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "sf3/common.h"
 #include "sf3/private/libadxe/structs.h"
-
 #include "sf3/private/libadxe/lsc.h"
 #include "sf3/private/libadxe/lsc_crs.h"
 #include "sf3/private/libadxe/lsc_err.h"
 #include "sf3/private/libadxe/lsc_ini.h"
-
 #include "sf3/cri_xpts.h"
-
 #include "sf3/string.h"
 
 extern Char8* volatile lsc_build;
-extern Char8 lsc_obj_mark[];
+
 extern Sint32 lsc_init_cnt;
+
 extern LSC_OBJ lsc_obj[LSC_MAX_OBJ];
 
 void lsc_EntrySvrInt();
 
 void lsc_DeleteSvrInt();
 
-
 // src: SF3 src/anniversary/cri/libadxe/lsc_ini.c LSC_Init
-void LSC_Init() {
+void LSC_Init()  {
     Sint32 lock;
 
     lsc_build;
@@ -43,9 +41,8 @@ void LSC_Init() {
     LSC_UnlockCrs(&lock);
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/lsc_ini.c LSC_Finish
-void LSC_Finish() {
+void LSC_Finish()  {
     Sint32 temp_v0;
     Sint32 var_s1;
     LSC lsc;

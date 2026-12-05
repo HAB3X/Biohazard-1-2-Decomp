@@ -4,29 +4,28 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/stdio.h"
 #include "dw4/string.h"
 #include "dw4/cri/uty.h"
 #include "dw4/cri/sfd.h"
 
-extern int sfadxt_stat;
-
 extern int sftst_debout_siz;
+
 extern char *sftst_debout_buf;
-extern char *sftst_debout_write;
-extern char *sftst_debout_round;
-extern SfdTst *sftst_last;
 
 void sftst_ResetHist(SfdTst *tst);
+
 int sftst_UpdateMovAve(SfdTst *tst, int value);
+
 void sftst_ModifyHist(SfdTst *tst, int delta);
-void sftst_DebWrite(SfdTst *tst);
+
 int sftst_CalcMovAve(SfdTst *tst);
+
 void sftst_DebInit(void);
 
-
 // src: DW4 src/cri/sfdtst.c SFTST_Create
-void SFTST_Create(SfdTst *p) {
+void SFTST_Create(SfdTst *p)  {
     memset(p, 0, 0x1C0);
     p->tstflg = 1;
     p->pastat = 0;
@@ -65,43 +64,36 @@ void SFTST_Create(SfdTst *p) {
     sftst_DebInit();
 }
 
-
 // src: DW4 src/cri/sfdtst.c sftst_ResetHist
-void sftst_ResetHist(SfdTst *tst) {
+void sftst_ResetHist(SfdTst *tst)  {
     memset(tst->values, 0, 0xF0);
     tst->pos = 0;
     tst->resethist = tst->resethist + 1;
 }
 
-void SFTST_SetTstFlg(SfdTst *tst, int value);
-
-
 /* Returns the first copied value so it holds v0 and the second takes v1. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetTolerance
-long SFTST_SetTolerance(SfdTst *tst, SfdRatio *ratio) {
+long SFTST_SetTolerance(SfdTst *tst, SfdRatio *ratio)  {
     long r = ratio->num;
     tst->tolerance = r;
     tst->tolerance_unit = ratio->den;
     return r;
 }
 
-
 // src: DW4 src/cri/sfdtst.c SFTST_SetExcessErr
-void SFTST_SetExcessErr(SfdTst *tst, SfdRatio *ratio) {
+void SFTST_SetExcessErr(SfdTst *tst, SfdRatio *ratio)  {
     tst->excess = ratio->num;
     tst->excess_unit = ratio->den;
 }
 
-
 // src: DW4 src/cri/sfdtst.c SFTST_SetAdjStart
-void SFTST_SetAdjStart(SfdTst *tst, SfdRatio *ratio) {
+void SFTST_SetAdjStart(SfdTst *tst, SfdRatio *ratio)  {
     tst->adj_start = ratio->num;
     tst->adj_start_unit = ratio->den;
 }
 
-
 // src: DW4 src/cri/sfdtst.c SFTST_SetAdjPoff
-long SFTST_SetAdjPoff(SfdTst *tst, SfdRatio *ratio) {
+long SFTST_SetAdjPoff(SfdTst *tst, SfdRatio *ratio)  {
     long a;
     long b;
     a = ratio->num;
@@ -111,33 +103,25 @@ long SFTST_SetAdjPoff(SfdTst *tst, SfdRatio *ratio) {
     return a;
 }
 
-
 // src: DW4 src/cri/sfdtst.c SFTST_SetMovaveRange
-void SFTST_SetMovaveRange(SfdTst *tst, int count) {
+void SFTST_SetMovaveRange(SfdTst *tst, int count)  {
     if (count > 0) {
         tst->count = count;
     }
 }
 
-
 // src: DW4 src/cri/sfdtst.c SFTST_Pause
-void SFTST_Pause(SfdTst *tst, unsigned int pastat) {
+void SFTST_Pause(SfdTst *tst, unsigned int pastat)  {
     tst->pastat = pastat;
 }
 
-
 // src: DW4 src/cri/sfdtst.c SFTST_SetAdjFlg
-void SFTST_SetAdjFlg(SfdTst *tst, int paused) {
+void SFTST_SetAdjFlg(SfdTst *tst, int paused)  {
     tst->paused = paused;
 }
 
-void SFTST_GoNextFrame(SfdTst *tst, SfdRatio *ratio);
-
-void SFTST_Calc(SfdTst *tst, SfdRatio *mt, SfdRatio *hlp, SfdRatio *out);
-
-
 // src: DW4 src/cri/sfdtst.c sftst_UpdateMovAve
-int sftst_UpdateMovAve(SfdTst *tst, int value) {
+int sftst_UpdateMovAve(SfdTst *tst, int value)  {
     int *pos = &tst->pos;
     int p = *pos;
     int average;
@@ -149,9 +133,8 @@ int sftst_UpdateMovAve(SfdTst *tst, int value) {
     return average;
 }
 
-
 // src: DW4 src/cri/sfdtst.c sftst_ModifyHist
-void sftst_ModifyHist(SfdTst *tst, int delta) {
+void sftst_ModifyHist(SfdTst *tst, int delta)  {
     int i;
     for (i = 0; i < tst->count; i++) {
         tst->values[i] -= delta;
@@ -159,9 +142,8 @@ void sftst_ModifyHist(SfdTst *tst, int delta) {
     tst->movave_2nd = sftst_CalcMovAve(tst);
 }
 
-
 // src: DW4 src/cri/sfdtst.c sftst_CalcMovAve
-int sftst_CalcMovAve(SfdTst *tst) {
+int sftst_CalcMovAve(SfdTst *tst)  {
     int count = tst->count;
     int sum = 0;
     int i;
@@ -171,13 +153,10 @@ int sftst_CalcMovAve(SfdTst *tst) {
     return sum / count;
 }
 
-
 // src: DW4 src/cri/sfdtst.c SFDEB_InitTst
-void SFDEB_InitTst(char *buf, int size) {
+void SFDEB_InitTst(char *buf, int size)  {
     sftst_debout_buf = buf;
     sftst_debout_siz = size;
 }
 
 void sftst_DebInit(void);
-
-void sftst_DebWrite(SfdTst *tst);

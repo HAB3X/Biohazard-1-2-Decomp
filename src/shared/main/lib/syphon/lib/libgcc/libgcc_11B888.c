@@ -3,13 +3,20 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-__asm__(".set nomove");  /* the original was assembled without delay-slot filling */
 
+__asm__(".set nomove");
+
+/* the original was assembled without delay-slot filling */
 typedef int SItype;
+
 typedef unsigned int USItype;
+
 typedef long DItype;
+
 typedef unsigned long UDItype;
+
 typedef float SFtype;
+
 typedef double DFtype;
 
 #define WORD_SIZE (sizeof (SItype) * 8)
@@ -21,7 +28,8 @@ typedef double DFtype;
 
 // src: SYPHON src/lib/libgcc/libgcc_11B888.c SoftFloat_S64ToFloat
 SFtype SoftFloat_S64ToFloat(DItype u) __asm__("__floatdisf");
-SFtype SoftFloat_S64ToFloat(DItype u) {
+
+SFtype SoftFloat_S64ToFloat(DItype u)  {
   DFtype f;
 
   if (DF_SIZE < DI_SIZE && DF_SIZE > (DI_SIZE - DF_SIZE + SF_SIZE))
@@ -42,6 +50,4 @@ SFtype SoftFloat_S64ToFloat(DItype u) {
   return (SFtype) f;
 }
 
-__asm__(".set nomove");  /* the original was assembled without delay-slot filling */
-UDItype func_0011B970(DFtype a);
-
+__asm__(".set nomove");

@@ -4,9 +4,9 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "sf3/common.h"
 #include "sf3/private/libadxe/structs.h"
-
 #include "sf3/private/libadxe/adx_amp.h"
 #include "sf3/private/libadxe/adx_errs.h"
 #include "sf3/private/libadxe/adx_rnap.h"
@@ -14,32 +14,34 @@
 #include "sf3/private/libadxe/adx_stmc.h"
 #include "sf3/private/libadxe/adx_tlk.h"
 #include "sf3/private/libadxe/lsc.h"
-
 #include "sf3/cri_adxt.h"
 #include "sf3/string.h"
 
-extern volatile Sint32 adxt_vsync_cnt;
-
 extern Sint32 adxt_dbg_nch;
+
 extern Sint32 adxt_dbg_ndt;
-extern Sint32 adxt_dbg_rna_ndata;
 
 #if defined(TARGET_PS2)
+
 void adxt_trap_entry_lps(ADXT adxt);
+
 #else
+
 void adxt_trap_entry_lps(ADXT adxt);
+
 #endif
-
-
 #if defined(TARGET_PS2)
-void adxt_eos_entry(ADXT adxt);
-#else
-void adxt_eos_entry(ADXT adxt);
-#endif
 
+void adxt_eos_entry(ADXT adxt);
+
+#else
+
+void adxt_eos_entry(ADXT adxt);
+
+#endif
 
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_set_outpan
-void adxt_set_outpan(ADXT adxt) {
+void adxt_set_outpan(ADXT adxt)  {
     /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */
     Sint32 i;
     Sint32 num_chan;
@@ -109,15 +111,19 @@ void adxt_set_outpan(ADXT adxt) {
 }
 
 #if defined(TARGET_PS2)
+
 void adxt_nlp_trap_entry(ADXT adxt);
+
 #else
+
 void adxt_nlp_trap_entry(ADXT adxt);
+
 #endif
 
-
 extern char D_0021D370[];
+
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_stat_decinfo
-void adxt_stat_decinfo(ADXT adxt) {
+void adxt_stat_decinfo(ADXT adxt)  {
     Sint32 transpose = 0;
     Sint32 detune = 0;
     ADXSJD sjd = adxt->sjd;
@@ -230,11 +236,8 @@ void adxt_stat_decinfo(ADXT adxt) {
     adxt->stat = ADXT_STAT_PREP;
 }
 
-void adxt_stat_prep(ADXT adxt);
-
-
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_stat_playing
-void adxt_stat_playing(ADXT adxt) {
+void adxt_stat_playing(ADXT adxt)  {
     Sint32 i;
     Sint32 num_chan;
 
@@ -262,16 +265,4 @@ void adxt_stat_playing(ADXT adxt) {
 
 #if defined(TARGET_PS2)
 #else
-void adxt_stat_decend(ADXT adxt);
 #endif
-
-void adxt_stat_playend(ADXT adxt);
-
-
-
-void ADXT_ExecRdErrChk(ADXT adxt);
-
-void ADXT_ExecRdCompChk(ADXT adxt);
-
-void ADXT_ExecHndl(ADXT adxt);
-

@@ -4,63 +4,39 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define Libc_Atanf atanf
-#define __muldi3 __muldi3
-#define SoftFloat_PackDouble __pack_d
 
+#define Libc_Atanf atanf
+#define SoftFloat_PackDouble __pack_d
 #include "syphon/types.h"
+
 typedef unsigned long fractype;
+
 typedef unsigned int halffractype;
+
 typedef double DFtype;
+
 typedef enum { CLASS_SNAN, CLASS_QNAN, CLASS_ZERO, CLASS_NUMBER, CLASS_INFINITY } fp_class_type;
+
 typedef struct {
     fp_class_type class;
     unsigned int sign;
     int normal_exp;
     union { fractype ll; halffractype l[2]; } fraction;
 } fp_number_type;
-typedef union { DFtype value; fractype value_raw; } FLO_union_type;
-extern void SoftFloat_UnpackDouble(FLO_union_type* src, fp_number_type* dst);
+
 extern DFtype SoftFloat_PackDouble(fp_number_type* src);
-__inline__ int isnan_(fp_number_type* x);
-__inline__ int isinf_(fp_number_type* x);
-__inline__ int iszero_(fp_number_type* x);
-extern fp_number_type D_00499270;
-__inline__ fp_number_type* nan_(void);
-extern unsigned long __muldi3(unsigned long a, unsigned long b) ;
-__inline__ fp_number_type* _fpmul_parts(fp_number_type* a, fp_number_type* b, fp_number_type* tmp);
-DFtype SoftFloat_DoubleMultiply(DFtype arg_a, DFtype arg_b);
-
-__inline__ fp_number_type* _fpdiv_parts(fp_number_type* a, fp_number_type* b);
-DFtype SoftFloat_DoubleDivide(DFtype arg_a, DFtype arg_b);
-
-typedef struct {
-    fp_class_type class;
-    unsigned int sign;
-    int normal_exp;
-    union { unsigned long ll; unsigned int l[2]; } fraction;
-} fp_number_type_c_11C630;
-__inline__ int isnan(fp_number_type_c_11C630* x);
-__inline__ int isinf(fp_number_type_c_11C630* x);
-__inline__ int iszero(fp_number_type_c_11C630* x);
-
-int SoftFloat_DoubleCompare(fp_number_type_c_11C630* a, fp_number_type_c_11C630* b);
 
 #if 0 /* merge_units */
-extern int SoftFloat_DoubleCompare(fp_number_type* a, fp_number_type* b);
 #endif /* merge_units */
-#define SoftFloat_DoubleCompare(a0, a1) (SoftFloat_DoubleCompare((fp_number_type_c_11C630 *)(a0), (fp_number_type_c_11C630 *)(a1))) /* merge_units */
-
-int SoftFloat_UnpackAndCompare(DFtype arg_a, DFtype arg_b);
 #undef SoftFloat_DoubleCompare /* merge_units */
-
 
 /* merge_units: end func_0011C750 */
 
 /* merge_units: begin func_0011C7A0 */
 // src: SYPHON src/lib/libgcc/libgcc_2.c SoftFloat_IntToDouble
 DFtype SoftFloat_IntToDouble(int arg_a) __asm__("litodp");
-DFtype SoftFloat_IntToDouble(int arg_a) {
+
+DFtype SoftFloat_IntToDouble(int arg_a)  {
     fp_number_type in;
     in.class = CLASS_NUMBER;
     in.sign = arg_a < 0;
@@ -83,54 +59,17 @@ DFtype SoftFloat_IntToDouble(int arg_a) {
     return SoftFloat_PackDouble(&in);
 }
 
-int SoftFloat_DoubleToInt(DFtype arg_a);
-
-DFtype SoftFloat_MakeDouble(fp_class_type class, unsigned int sign, int exp, fractype frac);
-
-extern float SoftFloat_MakeFloat(fp_class_type class, unsigned int sign, int exp, unsigned int frac);
-float SoftFloat_DoubleToFloat(DFtype arg_a);
-
-unsigned int func_0011C980(DFtype arg_a);
-
-typedef int __int32_t;
-typedef unsigned int __uint32_t;
-typedef union { double value; struct { __uint32_t lsw; __uint32_t msw; } parts; } ieee_double_shape_type;
-#define EXTRACT_WORDS(ix0,ix1,d) do { ieee_double_shape_type ew_u; ew_u.value = (d); (ix0) = ew_u.parts.msw; (ix1) = ew_u.parts.lsw; } while (0)
-#define GET_HIGH_WORD(i,d) do { ieee_double_shape_type gh_u; gh_u.value = (d); (i) = gh_u.parts.msw; } while (0)
-#define GET_LOW_WORD(i,d) do { ieee_double_shape_type gl_u; gl_u.value = (d); (i) = gl_u.parts.lsw; } while (0)
-#define INSERT_WORDS(d,ix0,ix1) do { ieee_double_shape_type iw_u; iw_u.parts.msw = (ix0); iw_u.parts.lsw = (ix1); (d) = iw_u.value; } while (0)
-#define SET_LOW_WORD(d,v) do { ieee_double_shape_type sl_u; sl_u.value = (d); sl_u.parts.lsw = (v); (d) = sl_u.value; } while (0)
-#define SET_HIGH_WORD(d,v) do { ieee_double_shape_type sh_u; sh_u.value = (d); sh_u.parts.msw = (v); (d) = sh_u.value; } while (0)
-
-extern double Libc_Fabs(double);
-extern int func_0011F0A8(double*, double*, int, int, int, const __int32_t*);
-
-extern const __int32_t two_over_pi[];
-
-extern const __int32_t npio2_hw[];
-
-extern const double
-zero,
-half,
-two24,
-invpio2,
-pio2_1,
-pio2_1t,
-pio2_2,
-pio2_2t,
-pio2_3,
-pio2_3t;
-
-__int32_t func_0011CA20(double x, double *y);
-
 typedef union { float value; unsigned int word; } ieee_float_shape_type;
+
 #define GET_FLOAT_WORD(i,d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
 #define SET_FLOAT_WORD(d,i) do { ieee_float_shape_type sf_u; sf_u.word = (i); (d) = sf_u.value; } while (0)
+
 extern float Math_Sqrtf(float x);
 
 // src: SYPHON src/lib/libgcc/libgcc_2.c Math_AcosKernel
 float Math_AcosKernel(float x) __asm__("__ieee754_acosf");
-float Math_AcosKernel(float x) {
+
+float Math_AcosKernel(float x)  {
 	const float
 	one =  1.0000000000e+00,
 	pi =  3.1415925026e+00,
@@ -186,16 +125,17 @@ float Math_AcosKernel(float x) {
 	    return (float)2.0*(df+w);
 	}
 }
+
 float Libc_Fabsf__as_fabsf(float x) __asm__("fabsf");
 
 extern float Libc_Fabsf__as_fabsf(float x);
-float Math_AsinfImpl(float x);
 
 extern float Libc_Atanf(float x);
 
 // src: SYPHON src/lib/libgcc/libgcc_2.c Math_Atan2Kernel
 float Math_Atan2Kernel(float y, float x) __asm__("__ieee754_atan2f");
-float Math_Atan2Kernel(float y, float x) {
+
+float Math_Atan2Kernel(float y, float x)  {
 	const float
 	tiny  = 1.0e-30,
 	pi_o_2  = 1.5707963705e+00,
@@ -238,4 +178,3 @@ float Math_Atan2Kernel(float y, float x) {
 	    	    return  (z-pi_lo)-pi;
 	}
 }
-

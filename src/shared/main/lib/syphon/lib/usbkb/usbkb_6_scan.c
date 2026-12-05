@@ -4,27 +4,32 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_004F5780 USBKB
 #define D_004F58C0 RDATA
 
-typedef struct { int n; int b; unsigned char data[1]; } KB223478;
 extern unsigned char D_004F58C0[];
-extern KB223478* D_004F5818;
-int SetResult_GetInfo(void);
 
 typedef struct { int led; int mkey; int len; unsigned short keycode[62]; } KbData;
+
 typedef struct { int state; int cnt; int delay; int interval; unsigned short last; unsigned short buf[4]; int wr; int rd; int count; } KbRep;
+
 typedef struct { int f0; int f4; int f8; int raw; KbRep rep; } KbEnt;
+
 typedef struct { int f0; KbEnt* ents; KbData cur; int mode; int idx; KbData* out; } KbCtx;
+
 extern KbCtx D_004F5780;
+
 extern int clear_repbuf(int i);
+
 extern int push_repbuf(int i, unsigned short v);
+
 extern int pop_repbuf(int i, unsigned short* out);
+
 extern int cnv_keycode(int map, unsigned char a, unsigned char b, int count, unsigned short* src, unsigned short* dst);
 
-
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_Read
-int SetResult_Read(void) {
+int SetResult_Read(void)  {
     unsigned char* raw = D_004F58C0;
     KbData* out = D_004F5780.out;
     KbEnt* e = &D_004F5780.ents[D_004F5780.idx];
@@ -149,35 +154,22 @@ int SetResult_Read(void) {
 }
 
 #if 0 /* merge_units */
-extern unsigned char* D_004F5818;
 #endif /* merge_units */
-#define D_004F5818 (*(unsigned char **)&D_004F5818) /* merge_units */
-
-int SetResult_GetLocation(void);
 #undef D_004F5818 /* merge_units */
-
 #include "syphon/types.h"
 
-extern char D_004F5881[];
-extern char D_004F58C1[];
-
-int SetResult_SetLEDStatus(void);
-
-int SetResult_SetLEDMode(void);
-
 typedef struct { int state; int cnt; int f8; int fc; } S223AD8;
+
 typedef struct { int f0; int f4; int f8; int mode; S223AD8 s; char pad[0x18]; } E223AD8;
+
 typedef struct { int count; E223AD8* tbl; } G223AD8;
+
 #if 0 /* merge_units */
+
 extern G223AD8 D_004F5780;
+
 #endif /* merge_units */
 #define D_004F5780 (*(G223AD8*)&D_004F5780) /* merge_units */
-
-int vblank_e_handler(void);
 #undef D_004F5780 /* merge_units */
 
-typedef struct { int f0; int f4; char pad[0x14]; int f1c; int f20; int f24; } Q223B60;
-typedef struct { char pad[0x10]; Q223B60 q; } E223B60;
-extern E223B60* D_004F5784;
 int clear_repbuf(int i);
-

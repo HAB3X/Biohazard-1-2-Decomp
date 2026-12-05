@@ -4,8 +4,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define mwply_SetFnameAll MWSFPLY_ReqStartFname
 
+#define mwply_SetFnameAll MWSFPLY_ReqStartFname
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -17,49 +17,16 @@
 #include "dw4/cri/cri_adxf.h"
 #include "dw4/cri/lsc.h"
 
-typedef struct MwsfdNameObj MwsfdNameObj;
-typedef struct MwsfdNameObjVtbl {
-    char pad0[24];
-    void (*open)(MwsfdNameObj *obj, char *name); /* 24 */
-} MwsfdNameObjVtbl;
-extern struct MwsfdNameObj {
-    MwsfdNameObjVtbl *vtbl;
-};
-
-void *memset(void *dst, int c, unsigned int n);
-int strlen(const char *s);
-char *strcpy(char *dst, const char *src);
-char *strncpy(char *dst, const char *src, int n);
-
 void mw_sfd_start_ex(MwsfdPly *ply);
-void mwsfd_InitForStart(MwsfdPly *ply);
-int mwPlySfdStandby(MwsfdPly *ply);
+
 void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct);
+
 void mwply_SetFnameAll(MwsfdPly *ply, char *fname);
-void mwply_SetFnameRange(MwsfdPly *ply, char *fname, int ofst, int nsct);
-void mwply_SetAfsRange(MwsfdPly *ply, int dir, int ofst);
-
-int mwPlySfdStandby(MwsfdPly *ply);
-
-int mwPlySfdStart(MwsfdPly *ply);
-
-void mwPlySfdGetWritePtr(MwsfdPly *ply, char **data, int *len, int *tailLen);
-
-void mwPlySfdAddWritePtr(MwsfdPly *ply, int len1, int len2);
-
-int mwPlyIsPause(MwsfdPly *ply);
-
-void mwPlyTermSupply(MwsfdPly *ply);
 
 void mw_sfd_start_ex(MwsfdPly *ply);
-
-void mwsfd_InitForStart(MwsfdPly *ply);
-
-void mwPlyStartFname(MwsfdPly *ply, char *fname);
-
 
 // src: DW4 src/cri/mwsfply.c mwSfdStartFnameSub
-void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct) {
+void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct)  {
     ply->sj = ply->defSj;
     mwSfdStopDec(ply);
     mw_sfd_start_ex(ply);
@@ -68,16 +35,12 @@ void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct) {
     MWSFSEE_StartFnameSub2(ply, ofst, nsct);
 }
 
-void mwSfdStartMem(MwsfdPly *ply, char *buf, int size);
-
-void mwSfdStartSj(MwsfdPly *ply, SfdSj *sj);
-
 void mwSfdStopDec(MwsfdPly *ply);
 
-
 extern char D_00220E20[];
+
 // src: DW4 src/cri/mwsfply.c mwSfdStop
-void mwSfdStop(MwsfdPly *ply) {
+void mwSfdStop(MwsfdPly *ply)  {
     if (MWSFD_IsEnableHndl(ply) == 0) {
         MWSFSVM_Error(D_00220E20 /* "E1122602 mwSfdStop: handle is invalid." */);
         return;
@@ -88,13 +51,16 @@ void mwSfdStop(MwsfdPly *ply) {
     LSC_Stop(ply->lsc);
 }
 
-
 extern char D_00220E48[];
+
 extern char D_00220E70[];
+
 extern char D_00220E98[];
+
 extern char D_00220EA0[];
+
 // src: DW4 src/cri/mwsfply.c mwSfdPause
-void mwSfdPause(MwsfdPly *ply, int sw) {
+void mwSfdPause(MwsfdPly *ply, int sw)  {
     void *sfd;
     int value;
 
@@ -120,20 +86,4 @@ void mwSfdPause(MwsfdPly *ply, int sw) {
     ply->pause = sw;
 }
 
-void mwPlyStartAfs(MwsfdPly *ply, int dir, int ofst);
-
-void MWSFPLY_SetFlowLimit(MwsfdPly *ply);
-
-void mwPlyChkSupply(MwsfdPly *ply);
-
-void MWSFPLY_RecordFname(MwsfdPly *ply, const char *fname);
-
 void mwply_SetFnameAll(MwsfdPly *ply, char *fname);
-
-void mwply_SetFnameRange(MwsfdPly *ply, char *fname, int ofst, int nsct);
-
-void mwply_SetAfsRange(MwsfdPly *ply, int dir, int ofst);
-
-void mwply_OpenSctRange(MwsfdNameObj *obj, int first, unsigned int size);
-
-void mwPlyStartFnameRange(MwsfdPly *ply, char *fname, int ofst, int nsct);

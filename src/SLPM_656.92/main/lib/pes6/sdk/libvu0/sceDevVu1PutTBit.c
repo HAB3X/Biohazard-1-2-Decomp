@@ -3,19 +3,17 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #define sceDevVu1PutTBit func_00102468
 
 typedef unsigned int u_int;
-typedef unsigned short u_short;
 
 #define CFC2(value, reg) __asm__ volatile ("cfc2 %0, " reg : "=r" (value))
 #define CTC2(value, reg) __asm__ volatile ("ctc2 %0, " reg : : "r" (value))
-
 #define VU_FBRST "$vi28"
-#define VU_CMSAR1 "$vi31"
 
 // src: PES6 src/sdk/libvu0/sceDevVu1PutTBit.c sceDevVu1PutTBit
-void sceDevVu1PutTBit(int bit) {
+void sceDevVu1PutTBit(int bit)  {
     u_int fbrst;
 
     CFC2(fbrst, VU_FBRST);

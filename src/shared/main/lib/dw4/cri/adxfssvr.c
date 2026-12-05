@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define adxt_fssvr_step adxt_fssvr_enter_cnt
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/cri/cri_cvfs.h"
@@ -14,15 +15,10 @@
 
 extern int adxt_fssvr_step;
 
-void ADXT_ExecFsSvr(void);
-
-void ADXT_ExecFsServer(void);
-
-
 /* Whether a file-system server pass is running. The step word guards the pass against re-entry from the
  * file-system thread and from the main thread's blocking stream calls, so it is read through a volatile
  * access. */
 // src: DW4 src/cri/adxfssvr.c ADXT_IsActiveFsSvr
-int ADXT_IsActiveFsSvr(void) {
+int ADXT_IsActiveFsSvr(void)  {
     return *(volatile int *)&adxt_fssvr_step != 0;
 }

@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/adxb.h"
 #include "dw4/string.h"
 
@@ -14,9 +15,11 @@ extern enum AdxbPcmFmt {
 };
 
 extern char RIFF[];
+
 extern char WAVE[];
 
 extern char *wav_fmt_chunk;
+
 extern char *wav_data_chunk;
 
 typedef struct tWAVEFORMATEX {
@@ -29,12 +32,11 @@ typedef struct tWAVEFORMATEX {
     short cbSize;
 } WAVEFORMATEX;
 
-
 /* Finds the "fmt " and "data" chunks, reads the format fields into ADX_DecodeInfo's form, and turns 8-bit and
  * 4-bit declarations into the sample formats the decode steps take. */
 // src: DW4 src/cri/adxwav.c ADX_DecodeInfoWav
 int ADX_DecodeInfoWav(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
-                    signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, short *pcmfmt) {
+                    signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, short *pcmfmt)  {
     int i;
     WAVEFORMATEX *fmt;
     int size;
@@ -97,11 +99,8 @@ int ADX_DecodeInfoWav(unsigned char *buf, int len, short *hdrlen, signed char *h
     return 0;
 }
 
-int ADXB_DecodeHeaderWav(AdxbObj *adxb, unsigned char *hdr, int size);
-
-
 // src: DW4 src/cri/adxwav.c ADXB_ExecOneWav16
-void ADXB_ExecOneWav16(AdxbObj *obj) {
+void ADXB_ExecOneWav16(AdxbObj *obj)  {
     AdxDecPara *buf;
     short *src;
     short *dst;
@@ -144,9 +143,8 @@ void ADXB_ExecOneWav16(AdxbObj *obj) {
     }
 }
 
-
 // src: DW4 src/cri/adxwav.c ADXB_ExecOneWav8
-void ADXB_ExecOneWav8(AdxbObj *obj) {
+void ADXB_ExecOneWav8(AdxbObj *obj)  {
     AdxDecPara *buf;
     unsigned char *src;
     short *dst;
@@ -189,10 +187,9 @@ void ADXB_ExecOneWav8(AdxbObj *obj) {
     }
 }
 
-
 /* 16-bit samples assembled from little-endian byte pairs. */
 // src: DW4 src/cri/adxwav.c ADXB_ExecOneWav4
-void ADXB_ExecOneWav4(AdxbObj *obj) {
+void ADXB_ExecOneWav4(AdxbObj *obj)  {
     AdxDecPara *buf;
     unsigned char *src;
     short *dst;
@@ -235,13 +232,10 @@ void ADXB_ExecOneWav4(AdxbObj *obj) {
     }
 }
 
-
 // src: DW4 src/cri/adxwav.c ADXB_CheckWav
-int ADXB_CheckWav(unsigned char *hdr) {
+int ADXB_CheckWav(unsigned char *hdr)  {
     if (memcmp(hdr, RIFF, 4) == 0 && memcmp(hdr + 8, WAVE, 4) == 0) {
         return 1;
     }
     return 0;
 }
-
-void ADXB_ExecOneWav(AdxbObj *obj);

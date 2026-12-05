@@ -6,13 +6,5 @@
    declaration here. */
 
 // src: DMC3 src/lib/cri/adx/obj_00147270.gcc.c func_00160818
-void func_00160818() {
+void func_00160818()  {
 }
-
-extern char D_00590DF8[];
-
-void func_001446F0();
-
-void func_0015A708();
-
-void func_001472B0();

@@ -62,6 +62,20 @@ int func_0055B7F0(int arg0, int arg1) {
     return -1;
 }
 
+// src: MH1 0x005BEB60 (the code of _cnet_RecvFromLbs_AnswerRuleListName)
+void func_0055C390(void) {
+    u8 n;
+    u8 c;
+    char buf[0x4E];
+
+    if (CnetSys_w.rres == 0) {
+        LobbyMsg_ReadU8U8Str(&n, &c, buf);
+        strcpy(CnetSys_w.ruletbl.e[n].names + c * 0x41, buf);
+        CnetSys_w.ruletbl.e[n].cflag[c] |= 1;
+    }
+    _cnet_Return_CallBack(0);
+}
+
 /* Outbreak's value: 0xE6 (source: MH2V(GV(0xF1, 0x11A), 0x148)) */
 // src: MH1 0x005A2B50
 int __cnet_SendReq_SendMail(int arg0, int arg1) {
@@ -77,7 +91,7 @@ int __cnet_SendReq_SendMail(int arg0, int arg1) {
 // src: MH1 0x005A2D50
 int __cnet_SendReq_SearchUser(int arg0) {
     int cmd = SetSendCommand(&send_work, 0xE0) & 0xFFFF;
-    SetSendStringData2(&send_work, arg0, MH2V(6, 0xC));
+    SetSendStringData2(&send_work, arg0, 6);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;
@@ -92,12 +106,12 @@ int cb; {
     CNET_PDATA tmp;
 
     tmp = *pd;
-    if (CnetSys_w.burst[GV(9, 11)].state == 0) {
+    if (CnetSys_w.burst[9].state == 0) {
         CnetSys_w.pdata = tmp;
-        CnetSys_w.burst[GV(9, 11)].cb = (void *)cb;
-        CnetSys_w.burst[GV(9, 11)].state = 1;
-        CnetSys_w.burst[GV(9, 11)].run = __cnet_bgProg_RegistPersonalData;
-        CnetSys_w.burst[GV(9, 11)].x21 = 0;
+        CnetSys_w.burst[9].cb = (void *)cb;
+        CnetSys_w.burst[9].state = 1;
+        CnetSys_w.burst[9].run = __cnet_bgProg_RegistPersonalData;
+        CnetSys_w.burst[9].x21 = 0;
         return 0;
     }
     return -1;
@@ -268,7 +282,7 @@ void _cnet_RecvFromLbs_BothPlazaExplain(void) {
         strcpy((u8 *)&CnetSys_w + ((id - 1) * 0x164) + CNOE(0x40C4), buf);
         CnetSys_w.plaza[id - 1].flags |= 8;
     }
-    _cnet_Return_CallBack(GV(0x11, 0x17));
+    _cnet_Return_CallBack(0x11);
 }
 
 // src: MH1 0x005A4480
@@ -408,7 +422,7 @@ void _cnet_RecvFromLbs_BothRoomProperty(void) {
         CnetSys_w.last_id = id;
         CnetSys_w.room[id - 1].flags |= 0x80;
     }
-    _cnet_Return_CallBack(GV(0x29, 0x23));
+    _cnet_Return_CallBack(0x29);
 }
 
 // src: MH1 0x005A5840
@@ -518,6 +532,17 @@ void _cnet_RecvFromLbs_AnswerRoomRestTime(void) {
         __cnet_Recv_WordWord(&t, CNWP(0x302FE));
     }
     _cnet_Return_CallBack(0);
+}
+
+/* Sends command 0xF0: a 6-byte id and a binary message; returns the packet's sequence number. */
+int __cnet_SendSet_ChatBinaryTU(int to, int data, int size) {
+    int seq = (u16)SetSendCommand(&send_work, 0xF0);
+
+    SetSendStringData2(&send_work, to, 6);
+    SetSendStringData2(&send_work, data, size);
+    SetSendCommandLen(&send_work);
+    Write_Socket(&send_work);
+    return seq;
 }
 
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */

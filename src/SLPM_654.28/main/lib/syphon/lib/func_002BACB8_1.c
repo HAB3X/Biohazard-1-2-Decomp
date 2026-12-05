@@ -4,14 +4,16 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define func_00186878 func_001868C0
 #define func_00187E68 _sceMcCoreWritePage
 #include "syphon/types.h"
-typedef struct { char pad[0x184]; } R_AD00;
+
 extern char D_00211FC2[];
+
 extern int func_00187E68(int a, int b, int c, int d);
 
 // src: SYPHON src/lib/func_00186878.c func_00186878
-int func_00186878(int a, int b, int c, int d) {
+int func_00186878(int a, int b, int c, int d)  {
     int s = *(unsigned short*)(D_00211FC2 + a * 0x184); return func_00187E68(a, b, c * s, s * d);
 }

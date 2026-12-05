@@ -13,22 +13,12 @@
 #include "dw4/cri/sfd.h"
 #include "dw4/cri/cri_adxf.h"
 
-void mwPlyEntryFname(MwsfdPly *ply, const char *fname);
-
-void mwPlyStartSeamless(MwsfdPly *ply);
-
-void mwPlySetLpFlg(MwsfdPly *ply, int loop);
-
-void mwPlyStartFnameLp(MwsfdPly *ply, const char *fname);
-
 void mwPlyReleaseSeamless(MwsfdPly *ply);
 
-void mwPlyReleaseLp(MwsfdPly *ply);
-
-
 extern char D_00221F10[];
+
 // src: DW4 src/cri/mwsflsc.c mwPlyReleaseSeamless
-void mwPlyReleaseSeamless(MwsfdPly *ply) {
+void mwPlyReleaseSeamless(MwsfdPly *ply)  {
     if (MWSFD_IsEnableHndl(ply) == 0) {
         MWSFSVM_Error(D_00221F10 /* "E1122635: mwPlyReleaseSeamless: handle is invalid." */);
         return;
@@ -36,37 +26,4 @@ void mwPlyReleaseSeamless(MwsfdPly *ply) {
     mwPlyLinkStm(ply, 0);
 }
 
-int mwPlyGetNumSlFiles(MwsfdPly *ply);
-
-void mwPlyEntryAfs(MwsfdPly *ply, int patid, int fid);
-
-void mwPlyStartAfsLp(MwsfdPly *ply, int patid, int fid);
-
-void mwPlyEntryFnameRange(MwsfdPly *ply, char *fname, int ofst, int nsct);
-
-void mwPlyStartFnameRangeLp(MwsfdPly *ply, char *fname, int ofst, int nsct);
-
-int MWSFLSC_GetStmId(MwsfdPly *ply, int no);
-char *MWSFLSC_GetStmFname(MwsfdPly *ply, int id);
-
-char *mwPlyGetSlFname(MwsfdPly *ply, int no);
-
-int MWSFLSC_GetStat(MwsfdPly *ply);
-
-int MWSFLSC_GetStmId(MwsfdPly *ply, int no);
-
-char *MWSFLSC_GetStmFname(MwsfdPly *ply, int id);
-
-int MWSFLSC_GetStmStat(MwsfdPly *ply, int id);
-
-int MWSFLSC_GetStmRdSct(MwsfdPly *ply, int id);
-
-int MWSFLSC_IsFsStatErr(LscObj *lsc);
-
-void MWSFLSC_SetFlowLimit(MwsfdPly *ply, int min);
-
-void MWSFLSC_GetFlowLimit(MwsfdPly *ply, int *min);
-
 void mwPlyLinkStm(void *hn, int sw);
-
-void mwPlyStartSctLp(MwsfdPly *ply, int sct, unsigned int size);

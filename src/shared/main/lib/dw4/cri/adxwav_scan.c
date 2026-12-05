@@ -3,38 +3,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+
 #include "dw4/cri/adxb_ob.h" /* Outbreak's layout */
 #include "dw4/cri/adxb.h"
 #include "dw4/string.h"
 
-extern enum AdxbPcmFmt {
-    ADXB_PCM_16 = 0,
-    ADXB_PCM_8 = 1,
-    ADXB_PCM_4 = 2
-};
-
-extern char RIFF[];
-extern char WAVE[];
-
-extern char *wav_fmt_chunk;
-extern char *wav_data_chunk;
-
-typedef struct tWAVEFORMATEX {
-    short wFormatTag;
-    short nChannels;
-    int nSamplesPerSec;
-    int nAvgBytesPerSec;
-    short nBlockAlign;
-    short wBitsPerSample;
-    short cbSize;
-} WAVEFORMATEX;
-
 int ADX_DecodeInfoWav(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                     signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, short *pcmfmt);
 
-
 // src: DW4 src/cri/adxwav.c ADXB_DecodeHeaderWav
-int ADXB_DecodeHeaderWav(AdxbObj *adxb, unsigned char *hdr, int size) {
+int ADXB_DecodeHeaderWav(AdxbObj *adxb, unsigned char *hdr, int size)  {
     short hdrlen;
 
     adxb->hdcdflag = 1;
@@ -61,13 +39,3 @@ int ADXB_DecodeHeaderWav(AdxbObj *adxb, unsigned char *hdr, int size) {
     adxb->fmttype = ADXB_FORMAT_WAV;
     return hdrlen;
 }
-
-void ADXB_ExecOneWav16(AdxbObj *obj);
-
-void ADXB_ExecOneWav8(AdxbObj *obj);
-
-void ADXB_ExecOneWav4(AdxbObj *obj);
-
-int ADXB_CheckWav(unsigned char *hdr);
-
-void ADXB_ExecOneWav(AdxbObj *obj);

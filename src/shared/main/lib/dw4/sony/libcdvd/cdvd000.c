@@ -9,60 +9,32 @@
 #include "dw4/sony/libkernl.h"
 #include "dw4/sony/libcdvd.h"
 #include "dw4/string.h"
-
-typedef struct _CdSearchBuffer {
-    sceCdlFILE file;
-    char name[256];
-    struct _CdSearchBuffer *self;
-    int layer;
-} CdSearchBuffer;
-
 #define CD_CMD_POWER_OFF 0x80000012
 
-void _sceCd_cbLoop(void *arg);
 int PowerOffCB(void);
 
-extern char __ps2_libinfo__[16];
 extern int SCE_CD_debug;
+
 extern int cb_thid;
-extern int scmd_sema_keep_cmd;
-extern int ncmd_sema_keep_cmd;
+
 extern volatile int cb_semid;
+
 extern volatile int Init_seq;
+
 extern volatile int _sceCd_ncmd_semid;
+
 extern volatile int _sceCd_scmd_semid;
+
 extern volatile int _sceCd_rcmd_semid;
+
 extern volatile int _sceCd_c_cb_sem;
-extern volatile int _sceCd_ee_read_mode;
-extern int _ncmd_bind;
+
 extern int _icmd_bind;
-extern int _sf_bind;
-extern int _scmd_dr_bind;
-extern int _scmd_bind;
-extern int _it_bind;
 
 extern CdCallback sceCdCbfunc;
-extern void *sceCdCb_Gp;
-extern CdPowerOffCallback sceCdPoffCbfunc;
-extern void *sceCdCbPoff_Gp;
-extern void *sceCdPoffCbdata;
-extern volatile int sceCdPoffCbfunc_num;
-extern int init_thid;
-extern struct ThreadParam init_thparam;
-extern struct ThreadParam cb_tp;
-extern CdSearchBuffer _sf_data;
-extern int sfrdata[16];
-extern sceSifClientData cdrdsf;
-extern sceSifClientData cdit;
-extern sceSifClientData cddr;
-extern int _i_mode[4];
-extern int _dr_mode;
-
-CdCallback sceCdCallback(CdCallback func);
-
 
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_cd_callback
-void _sceCd_cd_callback(void *reason) {
+void _sceCd_cd_callback(void *reason)  {
     sceCdCbfunc_num = *(int *)reason;
     sceCdCbfunc_number = sceCdCbfunc_num;
     if (sceCdCbfunc_num == CD_FUNC_EXIT) {
@@ -79,15 +51,8 @@ void _sceCd_cd_callback(void *reason) {
     }
 }
 
-void _sceCd_cbLoop(void *arg);
-
-int sceCdInitEeCB(int cb_prio, void *stack_addr, int stack_size);
-
-void _sceCd_cd_read_intr(void *param);
-
-
 // src: DW4 src/sony/libcdvd/cdvd000.c cmd_sem_init
-void cmd_sem_init(void) {
+void cmd_sem_init(void)  {
     struct SemaParam sema;
 
     if (_sceCd_ncmd_semid == -1 || _sceCd_scmd_semid == -1 || _sceCd_rcmd_semid == -1) {
@@ -103,9 +68,8 @@ void cmd_sem_init(void) {
     }
 }
 
-
 // src: DW4 src/sony/libcdvd/cdvd000.c cdvd_exit
-void cdvd_exit(void) {
+void cdvd_exit(void)  {
     int enabled;
 
     if (cb_thid != 0) {
@@ -123,13 +87,10 @@ void cdvd_exit(void) {
     }
 }
 
-CdPowerOffCallback sceCdPOffCallback(CdPowerOffCallback func, void *data);
-
 void _sceCd_Poff_Intr(void *packet, void *arg);
 
-
 // src: DW4 src/sony/libcdvd/cdvd000.c PowerOffCB
-int PowerOffCB(void) {
+int PowerOffCB(void)  {
     int enabled;
 
     Init_seq = 1;
@@ -145,17 +106,15 @@ int PowerOffCB(void) {
 
 int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer);
 
-
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdSearchFile
-int sceCdSearchFile(sceCdlFILE *fp, const char *name) {
+int sceCdSearchFile(sceCdlFILE *fp, const char *name)  {
     return sceCdLayerSearchFile(fp, name, 0);
 }
 
 int _sceCd_ncmd_prechk(int cmd);
 
-
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdNcmdDiskReady
-int sceCdNcmdDiskReady(void) {
+int sceCdNcmdDiskReady(void)  {
     int ret;
 
     if (_sceCd_ncmd_prechk(CD_PRECHK_NCMD_DISK_READY) == 0) {
@@ -170,10 +129,10 @@ int sceCdNcmdDiskReady(void) {
     return ret;
 }
 
-
 extern char D_002191D8[];
+
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdSync
-int sceCdSync(int mode) {
+int sceCdSync(int mode)  {
     if (mode == 0) {
         if (SCE_CD_debug > 0) {
             scePrintf(D_002191D8 /* "N cmd wait\n" */);
@@ -189,10 +148,10 @@ int sceCdSync(int mode) {
     return 0;
 }
 
-
 extern char D_002191E8[];
+
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdSyncS
-int sceCdSyncS(int mode) {
+int sceCdSyncS(int mode)  {
     if (mode == 0) {
         if (SCE_CD_debug > 0) {
             scePrintf(D_002191E8 /* "S cmd wait\n" */);
@@ -205,13 +164,10 @@ int sceCdSyncS(int mode) {
     return sceSifCheckStatRpc(&_sceCd_cd_scmd.rpcd);
 }
 
-int _sceCd_scmd_prechk(int cmd);
-
-
 /* Hands out a channel's internals: 0x800N the N-command channel's, 0x801N the S-command channel's
  * semaphore (1), send buffer (2), receive buffer (3) and client (4). */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCdSC
-int _sceCdSC(int cmd, int *result) {
+int _sceCdSC(int cmd, int *result)  {
     *result = cmd == 0x8001 ? _sceCd_ncmd_semid
             : cmd == 0x8003 ? (int)_sceCd_ncmdrdata
             : cmd == 0x8002 ? (int)_sceCd_ncmdsdata
@@ -224,20 +180,18 @@ int _sceCdSC(int cmd, int *result) {
     return 1;
 }
 
-int sceCdInit(int init_mode);
-
-int sceCdDiskReady_old(int mode);
-
-int sceCdDiskReady(int mode);
-
 extern volatile int sceCdCbfunc_num;
+
 extern volatile int sceCdCbfunc_number;
+
 extern int _sceCd_ncmdrdata[24];
+
 extern int _sceCd_ncmdsdata[1024];
-extern CdReadIntrData _sceCd_rd_intr_data;
-extern int _sceCd_Read_cur_pos[4];
+
 extern sceSifClientData _sceCd_cd_ncmd;
+
 extern int _sceCd_scmdrdata[264];
+
 extern int _sceCd_scmdsdata[258];
-extern int _sceCd_rcmdrdata[64];
+
 extern sceSifClientData _sceCd_cd_scmd;

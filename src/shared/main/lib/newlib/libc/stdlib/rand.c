@@ -69,18 +69,13 @@ on two different systems.
 
 <<rand>> requires no supporting OS subroutines.
 */
-
 #ifndef _REENT_ONLY
-
 #include <stdlib.h>
 #include <reent.h>
 
-void
-_DEFUN (srand, (seed), unsigned int seed);
-
 int
 _DEFUN_VOID (rand)
-{
+ {
   /* This multiplier was obtained from Knuth, D.E., "The Art of
      Computer Programming," Vol 2, Seminumerical Algorithms, Third
      Edition, Addison-Wesley, 1998, p. 106 (line 26) & p. 108 */

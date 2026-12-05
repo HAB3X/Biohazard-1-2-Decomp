@@ -5,6 +5,7 @@
    here, and its data stays in the game's data. */
 
 typedef unsigned int u_int;
+
 typedef unsigned char u_char;
 
 typedef struct {
@@ -19,13 +20,6 @@ typedef struct {
 } sceOsdConfigParam;
 
 typedef struct {
-	u_char reserved:4;
-	u_char summerTime:1;
-	u_char timeNotation:1;
-	u_char dateNotation:2;
-} sceOsdConfigParam2;
-
-typedef struct {
 	short TimeZone;
 	u_char Aspect;
 	u_char DateNotation;
@@ -36,25 +30,16 @@ typedef struct {
 } sceScfT10kConfig;
 
 extern void GetOsdConfigParam(sceOsdConfigParam *p);
-extern int GetOsdConfigParam2(void *p, int size, int offset);
-extern int sceOpen(const char *name, int mode);
-extern int sceRead(int fd, void *buf, int n);
-extern int sceClose(int fd);
 
-extern char D_002176D2[];  /* the game's label is gConfig.Aspect, 2 bytes in */
+extern char D_002176D2[];
+
+/* the game's label is gConfig.Aspect, 2 bytes in */
 #define gConfig (*(sceScfT10kConfig *)(D_002176D2 - 2))
-extern char gRomName[];
-
-char *GetRomName(void);
 
 int IsT10K(void);
 
-int sceScfGetLanguage(void);
-
-void sceScfSetT10kConfig(sceScfT10kConfig *config);
-
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetAspect
-int sceScfGetAspect(void) {
+int sceScfGetAspect(void)  {
 	sceOsdConfigParam p;
 
 	if (IsT10K())
@@ -64,7 +49,7 @@ int sceScfGetAspect(void) {
 }
 
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetSpdif
-int sceScfGetSpdif(void) {
+int sceScfGetSpdif(void)  {
 	sceOsdConfigParam p;
 
 	if (IsT10K())
@@ -75,11 +60,7 @@ int sceScfGetSpdif(void) {
 
 int sceScfGetTimeZone(void);
 
-int sceScfGetDateNotation(void);
-
 int sceScfGetSummerTime(void);
-
-int sceScfGetTimeNotation(void);
 
 typedef struct {
 	u_char stat;
@@ -92,28 +73,10 @@ typedef struct {
 	u_char year;
 } sceCdCLOCK;
 
-u_char tobcd(u_char x);
-
-u_char frombcd(u_char x);
-
-void convertfrombcd(sceCdCLOCK *t);
-
-void converttobcd(sceCdCLOCK *t);
-
-void adddate(sceCdCLOCK *t);
-
-void subdate(sceCdCLOCK *t);
-
-void addhour(sceCdCLOCK *t);
-
-void subhour(sceCdCLOCK *t);
-
 void AdjustTime(sceCdCLOCK *t, int min);
 
-void sceScfGetGMTfromRTC(sceCdCLOCK *rtc);
-
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetLocalTimefromRTC
-void sceScfGetLocalTimefromRTC(sceCdCLOCK *rtc) {
+void sceScfGetLocalTimefromRTC(sceCdCLOCK *rtc)  {
 	int tz = sceScfGetTimeZone();
 	int st = sceScfGetSummerTime();
 

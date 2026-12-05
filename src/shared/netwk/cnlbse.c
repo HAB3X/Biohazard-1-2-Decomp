@@ -80,7 +80,7 @@ int cnLBS_Read_TimingValue(int arg0) {
 
 // src: MH1 0x005A9F50
 int __cnet_SendReq_TimingValue(void) {
-    int cmd = SetSendCommand(&send_work, GV(0xD3, 0xF1)) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, 0xD3) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;

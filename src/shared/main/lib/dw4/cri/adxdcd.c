@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/math.h"
 #include "dw4/string.h"
 #include "dw4/cri/adxdcd.h"
@@ -20,17 +21,12 @@ extern int adx_decode_output_mono_flag;
     }
 
 #define SWAP16(x) (((x) >> 8) | (((x) << 8) & 0xFF00))
-
 #define RD16(b, o) (((*(short *)((b) + (o)) >> 8) & 0xFF) | ((*(short *)((b) + (o)) << 8) & 0xFF00))
 #define SWAP32(x) (((unsigned int)(x) >> 24) | ((x) << 24) | ((((x) << 8) & 0xFF0000) | (((x) >> 8) & 0xFF00)))
 #define RD32(b, o) SWAP32(*(int *)((b) + (o)))
-#define RDB32(b, o) (((b)[o] << 24) | ((b)[(o) + 1] << 16) | ((b)[(o) + 2] << 8) | (b)[(o) + 3])
-
-void ADX_GetCoefficient(int highpass_frequency, int sample_rate, short *coef1_ptr, short *coef2_ptr);
-
 
 // src: DW4 src/cri/adxdcd.c ADX_ScanInfoCode
-int ADX_ScanInfoCode(unsigned char *buf, int size, short *pos) {
+int ADX_ScanInfoCode(unsigned char *buf, int size, short *pos)  {
     int i;
     int found;
     int code;
@@ -54,11 +50,11 @@ int ADX_ScanInfoCode(unsigned char *buf, int size, short *pos) {
     return -1;
 }
 
-
 /* Is the buffer an ADX header that ends with the (c)CRI copyright? Returns 1 and the data offset if so. */
 extern char D_0021B860[];
+
 // src: DW4 src/cri/adxdcd.c ADX_IsAdxFmt
-int ADX_IsAdxFmt(unsigned char *hdr, int size, short *ofst) {
+int ADX_IsAdxFmt(unsigned char *hdr, int size, short *ofst)  {
     int hdrlen;
     int copyright;
 
@@ -83,10 +79,9 @@ int ADX_IsAdxFmt(unsigned char *hdr, int size, short *ofst) {
     return 1;
 }
 
-
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfo
 int ADX_DecodeInfo(unsigned char *hdr, int len, short *ofst, signed char *type, signed char *bsize,
-                 signed char *bits, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl) {
+                 signed char *bits, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl)  {
     if (len < 16) {
         return -1;
     }
@@ -108,9 +103,8 @@ int ADX_DecodeInfo(unsigned char *hdr, int len, short *ofst, signed char *type, 
     return 0;
 }
 
-
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExADPCM2
-int ADX_DecodeInfoExADPCM2(unsigned char *hdr, int size, short *out) {
+int ADX_DecodeInfoExADPCM2(unsigned char *hdr, int size, short *out)  {
     const unsigned short *words = (const unsigned short *)hdr;
     if (size < 18) {
         return -1;
@@ -125,9 +119,8 @@ int ADX_DecodeInfoExADPCM2(unsigned char *hdr, int size, short *out) {
     return 0;
 }
 
-
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExVer
-int ADX_DecodeInfoExVer(unsigned char *hdr, int size, unsigned char *ver, unsigned char *flag) {
+int ADX_DecodeInfoExVer(unsigned char *hdr, int size, unsigned char *ver, unsigned char *flag)  {
     const unsigned short *words = (const unsigned short *)hdr;
     if (size < 20) {
         return -1;
@@ -143,9 +136,8 @@ int ADX_DecodeInfoExVer(unsigned char *hdr, int size, unsigned char *ver, unsign
     return 0;
 }
 
-
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExIdly
-int ADX_DecodeInfoExIdly(unsigned char *hdr, int size, unsigned short *start, unsigned short *end) {
+int ADX_DecodeInfoExIdly(unsigned char *hdr, int size, unsigned short *start, unsigned short *end)  {
     const unsigned short *words = (const unsigned short *)hdr;
     unsigned char ver;
     unsigned char flag;
@@ -176,13 +168,12 @@ int ADX_DecodeInfoExIdly(unsigned char *hdr, int size, unsigned short *start, un
     return 0;
 }
 
-
 /* ADX_DecodeInfoExLoop: the loop block of a version 3 (at 0x14) or version 4 (at 0x20) header: the
  * loop type, the loop count (only a single loop is accepted, else -2), the loop flag and the loop's
  * start and end in samples and in bytes. The fields are big-endian. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExLoop
 int ADX_DecodeInfoExLoop(unsigned char *hdr, int size, int *lptype, short *nloop, short *lpflg, int *lpstart,
-                 int *lpstartofst, int *lpend, int *lpendofst) {
+                 int *lpstartofst, int *lpend, int *lpendofst)  {
     const unsigned short *words = (const unsigned short *)hdr;
     unsigned char ver;
     unsigned char flag;
@@ -232,11 +223,8 @@ int ADX_DecodeInfoExLoop(unsigned char *hdr, int size, int *lptype, short *nloop
     return 0;
 }
 
-int ADX_DecodeInfoAinf(unsigned char *hdr, int size, int *ainfsiz, char *ainf, short *volume, short *pan);
-
-
 // src: DW4 src/cri/adxdcd.c ADX_DecodeFooter
-int ADX_DecodeFooter(unsigned char *hdr, int size, short *ofst) {
+int ADX_DecodeFooter(unsigned char *hdr, int size, short *ofst)  {
     const unsigned short *words = (const unsigned short *)hdr;
     if (size < 16) {
         return -1;
@@ -248,9 +236,8 @@ int ADX_DecodeFooter(unsigned char *hdr, int size, short *ofst) {
     return 0;
 }
 
-
 // src: DW4 src/cri/adxdcd.c ADX_CalcHdrInfoLen
-int ADX_CalcHdrInfoLen(int type, int len, int ofst, unsigned int blk) {
+int ADX_CalcHdrInfoLen(int type, int len, int ofst, unsigned int blk)  {
     if (type == 0) {
         return ((len + (ofst + blk) + 33) / blk) * blk - ofst;
     }
@@ -259,12 +246,11 @@ int ADX_CalcHdrInfoLen(int type, int len, int ofst, unsigned int blk) {
 
 extern const int adx_nibble_tbl[16];
 
-
 /* Decodes nblk 18-byte blocks of 4-bit ADX into obuf; dly holds the two previous samples, and the scale is scrambled with
  * the key stream in *seed (mul, add). Stops early at the first end block (scale top bit set) and returns the blocks done. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeMono4
 int ADX_DecodeMono4(unsigned char *ibuf, int nblk, short *obuf, short *dly, short k0, short k1,
-                    unsigned short *seed, short mul, short add) {
+                    unsigned short *seed, short mul, short add)  {
     unsigned char *p;
     int i;
     int j;
@@ -311,12 +297,11 @@ int ADX_DecodeMono4(unsigned char *ibuf, int nblk, short *obuf, short *dly, shor
     return nblk;
 }
 
-
 /* Stereo 4-bit ADX mixed down to mono: decodes both channels like ADX_DecodeSte4 does and writes (l + r) * 0.7 to
  * both outputs. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeSte4AsMono
 int ADX_DecodeSte4AsMono(unsigned char *ibuf, int nblk, short *obufl, short *dlyl, short *obufr, short *dlyr,
-                 short k0, short k1, unsigned short *seed, short mul, short add) {
+                 short k0, short k1, unsigned short *seed, short mul, short add)  {
     unsigned char *p;
     int i;
     int j;
@@ -395,13 +380,12 @@ int ADX_DecodeSte4AsMono(unsigned char *ibuf, int nblk, short *obufl, short *dly
     dlyr[1] = r2;
     return nblk;
 }
-
 
 /* Stereo 4-bit ADX: each block pair is a left block followed by a right block, both scales scrambled with the key
  * stream in *seed. Writes the two channels to obufl and obufr; returns early (with the blocks done) at an end block. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeSte4AsSte
 int ADX_DecodeSte4AsSte(unsigned char *ibuf, int nblk, short *obufl, short *dlyl, short *obufr, short *dlyr,
-                 short k0, short k1, unsigned short *seed, short mul, short add) {
+                 short k0, short k1, unsigned short *seed, short mul, short add)  {
     unsigned char *p;
     int i;
     int j;
@@ -479,10 +463,9 @@ int ADX_DecodeSte4AsSte(unsigned char *ibuf, int nblk, short *obufl, short *dlyl
     return nblk;
 }
 
-
 // src: DW4 src/cri/adxdcd.c ADX_DecodeSte4
 int ADX_DecodeSte4(unsigned char *ibuf, int nblk, short *obufl, short *dlyl, short *obufr, short *dlyr,
-                 short k0, short k1, unsigned short *seed, short mul, short add) {
+                 short k0, short k1, unsigned short *seed, short mul, short add)  {
     if (adx_decode_output_mono_flag == 0) {
         return ADX_DecodeSte4AsSte(ibuf, nblk, obufl, dlyl, obufr, dlyr, k0, k1, seed, mul, add);
     }

@@ -3,20 +3,31 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define Math_RemPio2Kernel __kernel_rem_pio2f
 
+#define Math_RemPio2Kernel __kernel_rem_pio2f
 #include "syphon/types.h"
+
 typedef union { float value; unsigned int word; } ieee_float_shape_type;
+
 #define GET_FLOAT_WORD(i,d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
 #define SET_FLOAT_WORD(d,i) do { ieee_float_shape_type sf_u; sf_u.word = (i); (d) = sf_u.value; } while (0)
+
 extern const int two_over_pi[198];
-extern const int D_0021AD7C[];  /* the game's label is the npio2_hw[n - 1] address the code forms, 4 bytes before the table */
+
+extern const int D_0021AD7C[];
+
+/* the game's label is the npio2_hw[n - 1] address the code forms, 4 bytes before the table */
 #define npio2_hw (D_0021AD7C + 1)
-extern float Libc_Fabsf(float x) __asm__("fabsf");  /* a call, not gcc's inline fabsf */
+
+extern float Libc_Fabsf(float x) __asm__("fabsf");
+
+/* a call, not gcc's inline fabsf */
 extern int Math_RemPio2Kernel(float *x, float *y, int e0, int nx, int prec, const int *ipio2);
+
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_RemPio2
 int Math_RemPio2(float x, float *y) __asm__("__ieee754_rem_pio2f");
-int Math_RemPio2(float x, float *y) {
+
+int Math_RemPio2(float x, float *y)  {
 	const float
 	zero =  0.0000000000e+00,
 	half =  5.0000000000e-01,
@@ -110,6 +121,3 @@ int Math_RemPio2(float x, float *y) {
 	if(hx<0) {y[0] = -y[0]; y[1] = -y[1]; return -n;}
 	return n;
 }
-
-float Math_Sqrtf(float x);
-

@@ -4,23 +4,23 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_0058805C errno
 #define Libc_Isatty isatty
 #define Libc_Lseek lseek
 #define Newlib_CleanupR _cleanup_r
 #define Newlib_Sseek __sseek
 
-extern int D_00489738;
-extern int Newlib_LocaleconvR(int r);
-int localeconv(void);
-
 extern int D_0058805C;
+
 extern int Libc_Lseek(int fd, void* buf, unsigned int cnt);
+
 extern struct reent_00124F80 { int _errno; };
 
 // src: SYPHON src/lib/libc/libc_124F60.c Newlib_LseekR
 int Newlib_LseekR(struct reent_00124F80* ptr, int fd, void* buf, unsigned int cnt) __asm__("_lseek_r");
-int Newlib_LseekR(struct reent_00124F80* ptr, int fd, void* buf, unsigned int cnt) {
+
+int Newlib_LseekR(struct reent_00124F80* ptr, int fd, void* buf, unsigned int cnt)  {
     int ret;
     D_0058805C = 0;
     if ((ret = Libc_Lseek(fd, buf, cnt)) == -1 && D_0058805C != 0)
@@ -29,17 +29,25 @@ int Newlib_LseekR(struct reent_00124F80* ptr, int fd, void* buf, unsigned int cn
 }
 
 typedef struct reent_X { char pad[0x3C]; void (*__cleanup)(void); } reent_X;
+
 typedef struct { unsigned char* _p; int _r; int _w; short _flags; short _file; unsigned char* _bf_base; int _bf_size; int _lbfsize; void* _cookie; void* _read; void* _write; void* _seek; void* _close; unsigned char* _ub_base; int _ub_size; unsigned char* _up; int _ur; unsigned char _ubuf[3]; unsigned char _nbuf[1]; unsigned char* _lb_base; int _lb_size; int _blksize; int _offset; reent_X* _data; } FILE_X;
+
 extern struct stat_X { short st_dev; unsigned short st_ino; unsigned int st_mode; char rest[0x68]; };
+
 extern int Newlib_FstatR(reent_X* r, int fd, struct stat_X* st);
+
 extern void* _malloc_r(reent_X* r, unsigned int n);
+
 extern int Libc_Isatty(int fd);
+
 extern long Newlib_Sseek();
+
 extern void Newlib_CleanupR(void);
 
 // src: SYPHON src/lib/libc/libc_124F60.c Newlib_Smakebuf
 void Newlib_Smakebuf(register FILE_X *fp) __asm__("__smakebuf");
-void Newlib_Smakebuf(register FILE_X *fp) {
+
+void Newlib_Smakebuf(register FILE_X *fp)  {
   register unsigned int size, couldbetty;
   register void *p;
   struct stat_X st;
@@ -87,13 +95,5 @@ void Newlib_Smakebuf(register FILE_X *fp) {
 
 #include "syphon/types.h"
 #if 0 /* merge_units */
-extern void* D_00489738;
 #endif /* merge_units */
-#define D_00489738 (*(void **)&D_00489738) /* merge_units */
-
-extern void Newlib_MallocLock(void* r);
-extern void Newlib_MallocUnlock(void* r);
-extern void* Newlib_MemalignR(void* reent, unsigned int n, unsigned int elem_size);
-void* Libc_Memalign(unsigned int n, unsigned int size);
 #undef D_00489738 /* merge_units */
-

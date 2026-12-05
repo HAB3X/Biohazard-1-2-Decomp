@@ -4,70 +4,32 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_00600D00 init_jk
 #define D_00600D10 PIo2
 #define func_001A8738 __kernel_rem_pio2f
 #define func_001A9360 floorf
 #define func_001A9438 scalbnf
 
-typedef unsigned int __uint32_t;
 typedef int __int32_t;
-extern double sqrt (double);
-extern double pow (double, double);
-extern double log (double);
-extern double log10 (double);
-extern double atan2 (double, double);
-extern double fmod (double, double);
-extern int __ieee754_rem_pio2 (double, double *);
-extern double atan (double);
-extern double fabs (double);
-extern double floor (double);
-extern double scalbn (double, int);
-extern double copysign (double, double);
-extern double cos (double);
-extern double tan (double);
-extern double __kernel_sin (double, double, int);
-extern double __kernel_cos (double, double);
-extern double __kernel_tan (double, double, int);
-extern int __kernel_rem_pio2 (double *, double *, int, int, int, const __int32_t *);
-extern float sqrtf (float);
-extern float powf (float, float);
-extern float acosf (float);
-extern float asinf (float);
-extern float atan2f (float, float);
-extern __int32_t __ieee754_rem_pio2f (float, float *);
-extern float atanf (float);
-extern float fabsf (float);
+
 extern float func_001A9360 (float);
+
 extern float func_001A9438 (float, int);
-extern float copysignf (float, float);
-extern float cosf (float);
-extern float sinf (float);
-extern float tanf (float);
-extern float __kernel_sinf (float, float, int);
-extern float __kernel_cosf (float, float);
-extern float __kernel_tanf (float, float, int);
+
 extern int func_001A8738 (float *, float *, int, int, int, const __int32_t *);
-typedef union {
-    double value;
-    struct {
-        __uint32_t msw;
-        __uint32_t lsw;
-    } parts;
-} ieee_double_shape_type;
-typedef union {
-    float value;
-    __uint32_t word;
-} ieee_float_shape_type;
+
 extern const int D_00600D00[];
+
 extern const float D_00600D10[];
+
 #define zero ((float)0.0)
 #define one ((float)1.0)
 #define two8 ((float)2.5600000000e+02)
 #define twon8 ((float)3.9062500000e-03)
 
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/func_001A8738.c func_001A8738
-int func_001A8738(float *x, float *y, int e0, int nx, int prec, const __int32_t *ipio2) {
+int func_001A8738(float *x, float *y, int e0, int nx, int prec, const __int32_t *ipio2)  {
         __int32_t jz,jx,jv,jp,jk,carry,n,iq[20],i,j,k,m,q0,ih;
         float z,fw,f[20],fq[20],q[20];
         jk = D_00600D00[prec];

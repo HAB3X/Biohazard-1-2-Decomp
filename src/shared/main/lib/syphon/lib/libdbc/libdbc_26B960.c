@@ -4,14 +4,19 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_004FBB88 pad2_info
+
 typedef struct { int f0; int f4; int f8; int fc; char pad[0x334 - 0x10]; } E26B960;
+
 extern E26B960 D_004FBB88[];
+
 typedef struct { char pad[0x7C]; int f7c; } R26B960;
+
 extern R26B960* scePad2GetSide(int port);
 
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c scePad2CheckDma
-int scePad2CheckDma(int port) {
+int scePad2CheckDma(int port)  {
     R26B960* r = scePad2GetSide(port);
     int v = r->f7c;
     if (v == 0) return 0;
@@ -22,9 +27,8 @@ int scePad2CheckDma(int port) {
 
 typedef struct { int on; int w; int a; int b; } DbcBit;
 
-
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c scePad2SetButtonOrder
-int scePad2SetButtonOrder(unsigned char *bits, DbcBit *o) {
+int scePad2SetButtonOrder(unsigned char *bits, DbcBit *o)  {
     int i, bit = 0, a = 0, b = 0;
     for (i = 0; i < 40; i++, o++) {
         if ((*bits >> bit) & 1) {
@@ -55,18 +59,17 @@ int scePad2SetButtonOrder(unsigned char *bits, DbcBit *o) {
     }
     return 1;
 }
+
 void Libc_Strcpy__as_strcpy(char* d, char* s) __asm__("strcpy");
 
-extern char D_004A87D8[];
-extern char D_004A87E0[];
-extern char D_004A87E8[];
-extern char D_004A87F0[];
 extern void * const dat_0048B260[4];
+
 extern char D_00223278[];
+
 extern void Libc_Strcpy__as_strcpy(char* d, char* s);
 
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c scePad2StateIntToStr
-void scePad2StateIntToStr(unsigned int i, char* dst) {
+void scePad2StateIntToStr(unsigned int i, char* dst)  {
     if (i < 4) {
         Libc_Strcpy__as_strcpy(dst, ((char**)dat_0048B260)[i]);
         return;
@@ -83,9 +86,8 @@ typedef struct {
 
 extern int sceDbcReceiveData(int port, DbcCmd_baa8 cmd, int *len, unsigned char *out);
 
-
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c sceVibGetProfile
-int sceVibGetProfile(int port, unsigned char *out) {
+int sceVibGetProfile(int port, unsigned char *out)  {
     int buf;
     int r;
     DbcCmd_baa8 c;
@@ -98,16 +100,3 @@ int sceVibGetProfile(int port, unsigned char *out) {
     if (r < 0) return r;
     return buf;
 }
-
-typedef struct {
-    unsigned long cmd : 14;
-    unsigned long mode : 2;
-    unsigned long len : 8;
-    unsigned long dev : 8;
-} DbcCmd_bb28;
-
-extern void *memcpy(void *, const void *, unsigned int);
-extern int sceDbcSendData2(int port, DbcCmd_bb28 cmd, int *len, void *in);
-
-int sceVibSetActParam(int port, int len2, void *src2, int len1, void *src1);
-

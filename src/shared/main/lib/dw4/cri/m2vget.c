@@ -3,14 +3,12 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+
 #include "dw4/cri/m2v_ob.h" /* Outbreak's layout */
 #include "dw4/cri/m2v.h"
 
-void M2V_GetPicAtr(M2vObj *hn, M2vPicAtr *picatr);
-
-
 // src: DW4 src/cri/m2vget.c M2V_GetBitRate
-void m2v_GetBitRate(M2vObj *hn, int *bit_rate) {
+void m2v_GetBitRate(M2vObj *hn, int *bit_rate)  {
     Mpeg2Ext *h = &hn->ext;
 
     if (M2VLIB_CheckHn(hn) != 0) {
@@ -20,9 +18,8 @@ void m2v_GetBitRate(M2vObj *hn, int *bit_rate) {
     *bit_rate = h->bit_rate;
 }
 
-
 // src: DW4 src/cri/m2vget.c M2V_GetVbvBufSiz
-void m2v_GetVbvBufSiz(M2vObj *hn, int *vbv_size, int *vbv_delay, int *reserved) {
+void m2v_GetVbvBufSiz(M2vObj *hn, int *vbv_size, int *vbv_delay, int *reserved)  {
     Mpeg2Ext *h = &hn->ext;
 
     if (M2VLIB_CheckHn(hn) != 0) {
@@ -34,9 +31,8 @@ void m2v_GetVbvBufSiz(M2vObj *hn, int *vbv_size, int *vbv_delay, int *reserved) 
     *reserved = -1;
 }
 
-
 // src: DW4 src/cri/m2vget.c M2V_GetLinkFlg
-void m2v_GetLinkFlg(M2vObj *hn, int *closed_gop, int *broken_link) {
+void m2v_GetLinkFlg(M2vObj *hn, int *closed_gop, int *broken_link)  {
     Mpeg2Ext *h = &hn->ext;
 
     if (M2VLIB_CheckHn(hn) != 0) {

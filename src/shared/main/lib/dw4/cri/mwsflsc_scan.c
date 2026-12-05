@@ -16,58 +16,14 @@
 #include "dw4/cri/sfd.h"
 #include "dw4/cri/cri_adxf.h"
 
-void mwPlyEntryFname(MwsfdPly *ply, const char *fname);
-
-void mwPlyStartSeamless(MwsfdPly *ply);
-
-void mwPlySetLpFlg(MwsfdPly *ply, int loop);
-
-void mwPlyStartFnameLp(MwsfdPly *ply, const char *fname);
-
-void mwPlyReleaseSeamless(MwsfdPly *ply);
-
-void mwPlyReleaseLp(MwsfdPly *ply);
-
-void mwPlyReleaseSeamless(MwsfdPly *ply);
-
-int mwPlyGetNumSlFiles(MwsfdPly *ply);
-
-void mwPlyEntryAfs(MwsfdPly *ply, int patid, int fid);
-
-void mwPlyStartAfsLp(MwsfdPly *ply, int patid, int fid);
-
-void mwPlyEntryFnameRange(MwsfdPly *ply, char *fname, int ofst, int nsct);
-
-void mwPlyStartFnameRangeLp(MwsfdPly *ply, char *fname, int ofst, int nsct);
-
-int MWSFLSC_GetStmId(MwsfdPly *ply, int no);
-char *MWSFLSC_GetStmFname(MwsfdPly *ply, int id);
-
-char *mwPlyGetSlFname(MwsfdPly *ply, int no);
-
-int MWSFLSC_GetStat(MwsfdPly *ply);
-
-int MWSFLSC_GetStmId(MwsfdPly *ply, int no);
-
-char *MWSFLSC_GetStmFname(MwsfdPly *ply, int id);
-
-int MWSFLSC_GetStmStat(MwsfdPly *ply, int id);
-
-int MWSFLSC_GetStmRdSct(MwsfdPly *ply, int id);
-
-int MWSFLSC_IsFsStatErr(LscObj *lsc);
-
-void MWSFLSC_SetFlowLimit(MwsfdPly *ply, int min);
-
-void MWSFLSC_GetFlowLimit(MwsfdPly *ply, int *min);
-
-
 /* takes the handle untyped and types it after the check: typed from the start, GCC keeps the
  * switch byte in a register across the store of linkPrev */
 extern char D_00222038[];
+
 extern char D_00222068[];
+
 // src: DW4 src/cri/mwsflsc.c mwPlyLinkStm
-void mwPlyLinkStm(void *hn, int sw) {
+void mwPlyLinkStm(void *hn, int sw)  {
     MwsfdPly *ply;
     void *sfd;
 
@@ -83,5 +39,3 @@ void mwPlyLinkStm(void *hn, int sw) {
         MWSFSVM_Error(D_00222068 /* "E99072101 mwPlyLinkStm: can't link stream" */);
     ply->linkReq = sw;
 }
-
-void mwPlyStartSctLp(MwsfdPly *ply, int sct, unsigned int size);

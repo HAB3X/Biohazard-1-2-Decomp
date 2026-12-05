@@ -8,38 +8,8 @@
 #include "dw4/cri/adxb.h"
 #include "dw4/string.h"
 
-extern enum AdxbAuFmt {
-    ADXB_AU_PCM_16 = 0,
-    ADXB_AU_PCM_8 = 1,
-    ADXB_AU_ULAW = 2
-};
-
-extern enum AuEncoding {
-    AU_ENC_ULAW_8 = 1,
-    AU_ENC_LINEAR_8 = 2,
-    AU_ENC_LINEAR_16 = 3
-};
-
-#define GET32(p) ((p)[0] | ((p)[1] << 8) | ((p)[2] << 16) | ((p)[3] << 24))
-#define SWAP32(x) ((((x) >> 24) & 0xFF) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
-
-extern short adxb_ulaw_tbl[256];
-
-unsigned char *AU_GetInfo(unsigned char *buf, int len, int *sfreq, int *nch, int *bits, int *nsmpl,
-                              int *fmt);
-
-int ADXB_CheckAu(unsigned char *hdr);
-
-int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
-                     signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, int *fmt);
-
-int ADXB_DecodeHeaderAu(AdxbObj *adxb, unsigned char *hdr, int size);
-
-void ADXB_ExecOneAu16(AdxbObj *adxb);
-
-
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu8
-void ADXB_ExecOneAu8(AdxbObj *adxb) {
+void ADXB_ExecOneAu8(AdxbObj *adxb)  {
     AdxDecPara *buf;
     unsigned char *src;
     short *dst;
@@ -81,7 +51,3 @@ void ADXB_ExecOneAu8(AdxbObj *adxb) {
         adxb->stat = 3;
     }
 }
-
-void ADXB_ExecOneAuUlaw(AdxbObj *adxb);
-
-void ADXB_ExecOneAu(AdxbObj *adxb);

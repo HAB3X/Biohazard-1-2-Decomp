@@ -3,20 +3,14 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define dpadd func_00111A30
-#define dpcmp func_00111FD8
-#define dpdiv func_00111D78
-#define dpmul func_00111AF0
-#define dpsub func_00111A88
+
 #include "dw4/newlib/ieee_words.h"
 #include "dw4/newlib/newlib_math.h"
-
 #define one 1.0
 #define tiny 1.0e-300
 
-
 // src: DW4 src/newlib/e_sqrt.c __ieee754_sqrt
-double Math_AsinfImpl(double x) {
+double Math_AsinfImpl(double x)  {
     double z;
     int sign = (int)0x80000000;
     unsigned r, t1, s1, ix1, q1;

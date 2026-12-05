@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define adxt_srd_rmode_sw adxt_vsync_svr_flag
 #include "dw4/cri/adx_ps2.h"
 #include "dw4/stdio.h"
@@ -14,21 +15,15 @@
 #include "dw4/cri/dvci.h"
 #include "dw4/cri/mfci.h"
 
-extern volatile char adxrt_build[16];
-extern volatile char adxrt_build_ver[29];
-
-
 // src: DW4 src/cri/adxdvd.c adxps2_err_dvd
-void adxps2_err_dvd(void *obj, const char *msg, int code) {
+void adxps2_err_dvd(void *obj, const char *msg, int code)  {
     ADXERR_CallErrFunc1(msg);
 }
 
-void ADXPS2_SetupDvdFs(AdxDvdFsPrm *prm);
-
-
 // src: DW4 src/cri/adxdvd.c ADXPS2_LoadFcacheDvd
 int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm) __asm__("ADXPS2_LoadFileListDvd");
-int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm) {
+
+int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm)  {
     int size = 0;
 
     if (prm != 0) {
@@ -39,9 +34,8 @@ int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm) {
     return size;
 }
 
-
 // src: DW4 src/cri/adxdvd.c ADXPS2_LoadFcacheDvdMem
-int ADXPS2_LoadFcacheDvdMem(AdxFcachePrm *prm, char *list, int listlen) {
+int ADXPS2_LoadFcacheDvdMem(AdxFcachePrm *prm, char *list, int listlen)  {
     int size = 0;
 
     if (prm != 0) {
@@ -52,9 +46,8 @@ int ADXPS2_LoadFcacheDvdMem(AdxFcachePrm *prm, char *list, int listlen) {
     return size;
 }
 
-
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetRdModeDvd
-void ADXPS2_SetRdModeDvd(AdxDvdFsPrm *prm) {
+void ADXPS2_SetRdModeDvd(AdxDvdFsPrm *prm)  {
     if (prm != 0) {
         dvCiSetRdMode(prm->trycount, prm->spindlctrl, prm->datapattern, prm->rdmode);
         dvCiSetRootDir(prm->rootdir);
@@ -64,42 +57,31 @@ void ADXPS2_SetRdModeDvd(AdxDvdFsPrm *prm) {
     dvCiSetRootDir(0);
 }
 
-
 // src: DW4 src/cri/adxdvd.c ADXPS2_IsExistFileDvd
 int ADXPS2_IsExistFileDvd(const char *fname) __asm__("ADXPS2_IsExistFcacheDvd");
-int ADXPS2_IsExistFileDvd(const char *fname) {
+
+int ADXPS2_IsExistFileDvd(const char *fname)  {
     return dvCiIsExistFcache(fname);
 }
 
-
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetDvdLayer
-void ADXPS2_SetDvdLayer(unsigned int layer) {
+void ADXPS2_SetDvdLayer(unsigned int layer)  {
     dvCiSetDvdLayer(layer);
 }
 
-
 // src: DW4 src/cri/adxdvd.c ADXPS2_GetDvdLayer
-int ADXPS2_GetDvdLayer(void) {
+int ADXPS2_GetDvdLayer(void)  {
     return dvCiGetDvdLayer();
 }
 
-
 // src: DW4 src/cri/adxdvd.c ADXPS2_SeekDvd
-int ADXPS2_SeekDvd(int lsn) {
+int ADXPS2_SeekDvd(int lsn)  {
     return dvCiSetSeekPos(lsn);
 }
 
-void ADXT_StartMfs(void *adxt, void *addr, unsigned int size);
-
-void ADXT_EntryMfs(void *adxt, void *addr, unsigned int size);
-
-void *ADXF_OpenMfs(void *addr, unsigned int size, void *dir);
-
-
 // src: DW4 src/cri/adxdvd.c ADXT_SetSrdRmodeSw
 void ADXT_SetSrdRmodeSw(int sw) __asm__("ADXT_ConfigVsyncSvr");
-void ADXT_SetSrdRmodeSw(int sw) {
+
+void ADXT_SetSrdRmodeSw(int sw)  {
     adxt_srd_rmode_sw = sw;
 }
-
-int ADXT_GetSrdRmodeSw(void);

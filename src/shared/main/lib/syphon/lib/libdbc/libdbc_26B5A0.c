@@ -4,13 +4,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_004FBB88 pad2_info
-typedef struct {
-    unsigned long cmd : 14;
-    unsigned long mode : 2;
-    unsigned long len : 8;
-    unsigned long dev : 8;
-} DbcCmd_b5a0;
 
 typedef struct {
     int h0;
@@ -24,15 +19,19 @@ typedef struct {
 } Ent_b5a0;
 
 extern Dev_b5a0 D_004FBB88[];
+
 extern int scePad2LinkDriver(int dev);
+
 extern int scePad2CheckDma(int dev);
+
 extern Ent_b5a0 *scePad2GetSide2(int dev);
+
 extern void scePad2InitDmaDBuff(int dev);
+
 extern int sceDbcReceiveData(int a, int b, int *len, unsigned char *out);
 
-
 // src: SYPHON src/lib/libdbc/libdbc_26B5A0.c scePad2GetState
-int scePad2GetState(int dev) {
+int scePad2GetState(int dev)  {
     unsigned char data;
     int len;
     long c;

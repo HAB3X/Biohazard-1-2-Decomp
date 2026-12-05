@@ -4,10 +4,10 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define setD4_CHCR func_00113960
 #include "dw4/sony/libipu.h"
 #include "dw4/sony/libkernl.h"
-
 #define IPU_CMD (*(volatile unsigned int *)0x10002000)
 #define IPU_CTRL (*(volatile unsigned int *)0x10002010)
 #define IPU_BP (*(volatile unsigned int *)0x10002020)
@@ -20,15 +20,12 @@
 #define D4_TADR (*(volatile unsigned int *)0x1000b430)
 #define D_ENABLER (*(volatile unsigned int *)0x1000f520)
 #define D_ENABLEW (*(volatile unsigned int *)0x1000f590)
-
 #define D_CHCR_STR 0x100
 #define D_ENABLE_CPND 0x10000
-#define IPU_CTRL_BUSY 0x80000000
 #define IPU_CTRL_IFC_FP_MASK 0xf0
 
-
 // src: DW4 src/sony/libipu/libipu.c setD3_CHCR
-void setD3_CHCR(unsigned int chcr) {
+void setD3_CHCR(unsigned int chcr)  {
     int intr = DIntr();
 
     D_ENABLEW = D_ENABLER | D_ENABLE_CPND;
@@ -37,9 +34,8 @@ void setD3_CHCR(unsigned int chcr) {
     if (intr) EIntr();
 }
 
-
 // src: DW4 src/sony/libipu/libipu.c setD4_CHCR
-void setD4_CHCR(unsigned int chcr) {
+void setD4_CHCR(unsigned int chcr)  {
     int intr = DIntr();
 
     D_ENABLEW = D_ENABLER | D_ENABLE_CPND;
@@ -48,9 +44,8 @@ void setD4_CHCR(unsigned int chcr) {
     if (intr) EIntr();
 }
 
-
 // src: DW4 src/sony/libipu/libipu.c sceIpuStopDMA
-void sceIpuStopDMA(sceIpuDmaEnv *env) {
+void sceIpuStopDMA(sceIpuDmaEnv *env)  {
     setD4_CHCR(1);
     env->d4madr = D4_MADR;
     env->d4tadr = D4_TADR;
@@ -65,9 +60,8 @@ void sceIpuStopDMA(sceIpuDmaEnv *env) {
     env->ipuctrl = IPU_CTRL;
 }
 
-
 // src: DW4 src/sony/libipu/libipu.c sceIpuRestartDMA
-void sceIpuRestartDMA(sceIpuDmaEnv *env) {
+void sceIpuRestartDMA(sceIpuDmaEnv *env)  {
     unsigned int bp = env->ipubp & 0x7f;
     unsigned int fifo = ((env->ipubp >> 16) & 0x3) + ((env->ipubp >> 8) & 0xf);
     unsigned int madr = env->d4madr - (fifo << 4);
@@ -89,9 +83,8 @@ void sceIpuRestartDMA(sceIpuDmaEnv *env) {
     }
 }
 
-
 // src: DW4 src/sony/libipu/libipu.c sceIpuSync
-int sceIpuSync(int mode, unsigned short timeout) {
+int sceIpuSync(int mode, unsigned short timeout)  {
     int busy = 0;
 
     switch (mode) {

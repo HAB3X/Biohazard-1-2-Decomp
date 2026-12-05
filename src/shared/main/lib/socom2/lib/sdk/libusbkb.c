@@ -3,6 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #define data_001CE5D8 semaid_rpc
 #define data_001E41C0 USBKB
 #define data_001E4260 cdUsbKeybd
@@ -11,7 +12,9 @@
 #define func_001BEF28 rpccall_end
 
 typedef unsigned int u_int;
+
 typedef unsigned short u_short;
+
 typedef unsigned char u_char;
 
 typedef void (*sceSifEndFunc)(void *);
@@ -73,51 +76,39 @@ typedef struct {
 } UsbKbInfo;
 
 extern UsbKbState data_001E41C0;
+
 extern sceSifClientData data_001E4260;
+
 extern u_char data_001E42C0[16];
+
 extern u_char data_001E4300[144];
+
 extern int data_001CE5D8;
-extern int (*data_001CE5C0[])(void);
 
 extern int WaitSema(int);
-extern int SignalSema(int);
-extern int iSignalSema(int);
+
 extern int scePrintf(const char *, ...);
+
 extern int sceSifCallRpc(sceSifClientData *, u_int, u_int, void *, int, void *, int, sceSifEndFunc, void *);
-extern int sceSifCheckStatRpc(sceSifClientData *);
 
-extern struct SemaParam {
-	int currentCount;
-	int maxCount;
-	int initCount;
-	int numWaitThreads;
-	u_int attr;
-	u_int option;
-};
-
-extern int sceSifInitRpc(int);
-extern int sceSifBindRpc(sceSifClientData *, u_int, int);
-extern int CreateSema(struct SemaParam *);
 extern int DeleteSema(int);
-extern int AddIntcHandler(int, int (*)(int), int);
+
 extern int RemoveIntcHandler(int, int);
-extern int EnableIntc(int);
+
 extern int DisableIntc(int);
+
 extern int DIntr(void);
+
 extern int EIntr(void);
-extern int sceUsbKbSync(int mode, int *result);
-int func_001BF600(int);
-extern UsbKbDev data_001E4390[];
 
 void func_001BEF28(void *);
-int func_001BEF38(void);
-
-int sceUsbKbInit(int *max);
 
 extern char D_00238D98[];
+
 extern char D_00238DC8[];
+
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbEnd
-int sceUsbKbEnd(void) {
+int sceUsbKbEnd(void)  {
 	int err = 0;
 	int intr, ret;
 
@@ -144,8 +135,9 @@ int sceUsbKbEnd(void) {
 }
 
 extern char D_00238DF0[];
+
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbGetInfo
-int sceUsbKbGetInfo(UsbKbInfo *info) {
+int sceUsbKbGetInfo(UsbKbInfo *info)  {
 	int ret;
 
 	if (data_001CE5D8 == -1)
@@ -162,8 +154,9 @@ int sceUsbKbGetInfo(UsbKbInfo *info) {
 }
 
 extern char D_00238E18[];
+
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbRead
-int sceUsbKbRead(u_int no, void *data) {
+int sceUsbKbRead(u_int no, void *data)  {
 	int ret;
 
 	if (data_001CE5D8 == -1)
@@ -184,8 +177,9 @@ int sceUsbKbRead(u_int no, void *data) {
 }
 
 extern char D_00238E40[];
+
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbGetLocation
-int sceUsbKbGetLocation(int no, void *location) {
+int sceUsbKbGetLocation(int no, void *location)  {
 	int ret;
 
 	if (data_001CE5D8 == -1)
@@ -206,8 +200,9 @@ int sceUsbKbGetLocation(int no, void *location) {
 }
 
 extern char D_00238E70[];
+
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetLEDStatus
-int sceUsbKbSetLEDStatus(int no, u_char led) {
+int sceUsbKbSetLEDStatus(int no, u_char led)  {
 	int ret;
 
 	if (data_001CE5D8 == -1)
@@ -229,8 +224,9 @@ int sceUsbKbSetLEDStatus(int no, u_char led) {
 }
 
 extern char D_00238EA0[];
+
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetLEDMode
-int sceUsbKbSetLEDMode(int no, u_int mode) {
+int sceUsbKbSetLEDMode(int no, u_int mode)  {
 	int ret;
 
 	if (data_001CE5D8 == -1)
@@ -254,62 +250,4 @@ int sceUsbKbSetLEDMode(int no, u_int mode) {
 	return 0;
 }
 
-int sceUsbKbSetRepeat(int no, int sta, int interval);
-
-int sceUsbKbSetCodeType(int no, u_int type);
-
-int func_001BEE38(int no, u_int arrange);
-
-int sceUsbKbSync(int mode, int *result);
-
 void func_001BEF28(void *p);
-
-int func_001BEF38(void);
-
-int func_001BEFA0(void);
-
-int func_001BF688(int no);
-int func_001BF6B8(int no, u_short code);
-int func_001BF728(int no, u_short *code);
-int func_001BF790(int no, u_char mkey, u_char led, int len, u_short *src, u_short *dst);
-
-int func_001BEFF8(void);
-
-int func_001BF570(void);
-
-int func_001BF5C0(void);
-
-int func_001BF5E0(void);
-
-int func_001BF600(int ca);
-
-int func_001BF688(int no);
-
-int func_001BF6B8(int no, u_short code);
-
-int func_001BF728(int no, u_short *code);
-
-typedef struct {
-	u_char key;
-	u_short code;
-} UsbKbCnv;
-
-extern UsbKbCnv data_001D4280[2][21];
-
-extern u_short data_001D3680[2][256];
-extern u_short data_001D3A80[2][256];
-extern u_short data_001D3E80[2][256];
-
-u_short func_001BFA38(int type, u_char key);
-u_short func_001BF8E0(int arrangement, u_int mkey, u_int led, u_short keycode);
-
-int func_001BF790(int no, u_char mkey, u_char led, int len, u_short *src, u_short *dst);
-
-u_short func_001BF8E0(int arrangement, u_int mkey, u_int led, u_short keycode);
-
-u_short func_001BFA38(int type, u_char key);
-
-int func_001BFAA8(int no, u_int rmode);
-
-int func_001BFB18(u_int no);
-

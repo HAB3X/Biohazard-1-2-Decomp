@@ -3,6 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */
@@ -11,24 +12,12 @@
 #include "dw4/string.h"
 #include "dw4/cri/sfd.h"
 
-void sfpts_SetupPtsQue(SfdRing *ring, char *buffer, int size);
-int sfpts_WritePtsQueSub(SfdRing *ring, SfdItem *item, int *full);
 void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span);
+
 int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsigned int span);
 
-void SFPTS_InitPtsQue(void *ringp);
-
-int SFD_SetVideoPts(void *sfd, void *data, int size);
-
-void sfpts_SetupPtsQue(SfdRing *ring, char *buffer, int size);
-
-int SFPTS_WritePtsQue(void *sfd, int index, SfdItem *item, int *full);
-
-int sfpts_WritePtsQueSub(SfdRing *ring, SfdItem *item, int *full);
-
-
 // src: DW4 src/cri/sfdring.c SFPTS_ReadPtsQue
-int SFPTS_ReadPtsQue(SfdPly *h, int index, unsigned int pos, SfdItem *out) {
+int SFPTS_ReadPtsQue(SfdPly *h, int index, unsigned int pos, SfdItem *out)  {
     /* matching construct: table base taken into a local before indexing */
     SfdBufEnt *entries = h->buf;
     SfdBufEnt *entry;
@@ -49,9 +38,8 @@ int SFPTS_ReadPtsQue(SfdPly *h, int index, unsigned int pos, SfdItem *out) {
     return 0;
 }
 
-
 // src: DW4 src/cri/sfdring.c sfpts_ReadPtsQueSub
-void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span) {
+void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span)  {
     int skip;
     int rd;
     if (ring->count == 0) {
@@ -70,9 +58,8 @@ void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned
     *out = ring->items[rd];
 }
 
-
 // src: DW4 src/cri/sfdring.c sfpts_SearchPtsQue
-int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsigned int span) {
+int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsigned int span)  {
     int size = ring->size;
     unsigned int end = base + span;
     int rd = ring->rd;
@@ -95,5 +82,3 @@ int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsig
     }
     return -1;
 }
-
-int SFPTS_IsPtsQueFull(void *sfd, int index);

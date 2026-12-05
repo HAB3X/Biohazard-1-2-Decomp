@@ -4,11 +4,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "godhand/globals.h"
-
-__attribute__((section(".text.GetField_F_33CE80")))
-int GetField_F_33CE80(int *a0);
-
 
 /* SetField_4_35FC78 -- DEAD-HEAD BOUNDARY DEFECT (wave 18, lane K2).
  * The declared span starts 8 B too early. The TRUE ENTRY is 0x0035FC78.
@@ -27,19 +24,5 @@ int GetField_F_33CE80(int *a0);
  */
 // src: GODHAND src/cod/0033c708.c SetField_4_35FC78
 void SetField_4_35FC78(int *a0, int a1) __asm__("SFX_SetUnitWidth");
-void SetField_4_35FC78(int *a0, int a1) { a0[4] = a1; }
 
-__attribute__((section(".text.ReturnK_Neg1_369FB0")))
-int ReturnK_Neg1_369FB0(void);
-
-__attribute__((section(".text.func_0033C708")))
-void func_0033C708(int a0);
-
-__attribute__((section(".text.func_00360710")))
-void func_00360710(int a0);
-
-__attribute__((section(".text.SetField_1_35FC58")))
-void SetField_1_35FC58(int *a0, int a1);
-
-__attribute__((section(".text.CFT_Init")))
-int CFT_Init(void);
+void SetField_4_35FC78(int *a0, int a1)  { a0[4] = a1; }

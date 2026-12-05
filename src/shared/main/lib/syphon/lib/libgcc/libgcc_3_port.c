@@ -3,19 +3,18 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define D_00499BA8 D_0021AF30
-__asm__(".set nomove");  /* the original was assembled without delay-slot filling */
-typedef union { double value; struct { unsigned int lsw; unsigned int msw; } parts; } ieee_double_shape_type;
-#define GET_HIGH_WORD(i,d) do { ieee_double_shape_type gh_u; gh_u.value = (d); (i) = gh_u.parts.msw; } while (0)
-extern double func_0011EDD0(double x, double y);
-extern double func_0011FBF8(double x, double y, int iy);
-extern int func_0011CA20(double x, double *y);
 
-double Libc_Cos(double x);
+#define D_00499BA8 D_0021AF30
+
+__asm__(".set nomove");
+
+/* the original was assembled without delay-slot filling */
+typedef union { double value; struct { unsigned int lsw; unsigned int msw; } parts; } ieee_double_shape_type;
 
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabs
 double Libc_Fabs(double x) __asm__("fabs");
-double Libc_Fabs(double x) {
+
+double Libc_Fabs(double x)  {
     unsigned int high;
     do { ieee_double_shape_type gh_u; gh_u.value = (x); (high) = gh_u.parts.msw; } while (0);
     do { ieee_double_shape_type sh_u; sh_u.value = (x); sh_u.parts.msw = (high & 0x7fffffff); (x) = sh_u.value; } while (0);
@@ -27,15 +26,20 @@ double Libc_Fabs(double x) {
     }
 }
 
-__asm__(".set nomove");  /* the original was assembled without delay-slot filling */
+__asm__(".set nomove");
+
+/* the original was assembled without delay-slot filling */
 #define EXTRACT_WORDS(ix0,ix1,d) do { ieee_double_shape_type ew_u; ew_u.value = (d); (ix0) = ew_u.parts.msw; (ix1) = ew_u.parts.lsw; } while (0)
 #define INSERT_WORDS(d,ix0,ix1) do { ieee_double_shape_type iw_u; iw_u.parts.msw = (ix0); iw_u.parts.lsw = (ix1); (d) = iw_u.value; } while (0)
+
 extern const double D_00499BA8;
+
 #define huge D_00499BA8
 
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floor
 double Libc_Floor(double x) __asm__("floor");
-double Libc_Floor(double x) {
+
+double Libc_Floor(double x)  {
 	int i0,i1,j0;
 	unsigned int i,j;
 	EXTRACT_WORDS(i0,i1,x);
@@ -78,49 +82,15 @@ double Libc_Floor(double x) {
 }
 
 #include "syphon/types.h"
-#define SET_HIGH_WORD(d,v) do { ieee_double_shape_type sh_u; sh_u.value = (d); sh_u.parts.msw = (v); (d) = sh_u.value; } while (0)
-int func_00120F38(double x);
 
-int Double_IsNaN(double x);
+__asm__(".set nomove");
 
-__asm__(".set nomove");  /* the original was assembled without delay-slot filling */
-extern const double D_00499BD8;
 extern const double D_00499BE0;
-#define tiny D_00499BD8
+
 #undef huge /* merge_units */
 #define huge D_00499BE0
-#define two54 1.80143985094819840000e+16
-#define twom54 5.55111512312578270212e-17
-extern double func_00120B78(double, double);
 
-double scalbn(double x, int n);
+__asm__(".set nomove");
 
-__asm__(".set nomove");  /* the original was assembled without delay-slot filling */
-
-double Libc_Sin(double x);
-
-typedef union { float value; unsigned int word; } ieee_float_shape_type;
-#define GET_FLOAT_WORD(i,d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
-extern const float atanhi[];
-extern const float atanlo[];
-extern const float aT[];
-extern float Libc_Fabsf(float x);
-float Libc_Atanf(float x);
-
-#define SET_FLOAT_WORD(d,i) do { ieee_float_shape_type sf_u; sf_u.word = (i); (d) = sf_u.value; } while (0)
-#define FLT_UWORD_IS_ZERO(x) ((x)<0x00800000L)
 #undef huge /* merge_units */
 #define huge 1.0e30f
-float Libc_Ceilf(float x);
-
-float func_00121648(float x, float y);
-
-extern float Math_CosKernel(float x, float y);
-extern float Math_SinKernel(float x, float y, int iy);
-extern int Math_RemPio2(float x, float* y);
-float Libc_Cosf(float x);
-
-float Libc_Fabsf(float x);
-
-float Libc_Floorf(float x);
-

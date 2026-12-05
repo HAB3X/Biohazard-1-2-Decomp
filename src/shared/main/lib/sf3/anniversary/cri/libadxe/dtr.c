@@ -4,35 +4,35 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "sf3/common.h"
 #include "sf3/private/libadxe/dtr.h"
 #include "sf3/private/libadxe/dtx.h"
 #include "sf3/private/libadxe/structs.h"
-
 #include "sf3/cri_xpts.h"
 #include "sf3/sj.h"
 #include "sf3/eekernel.h"
 #include "sf3/sif.h"
-
 #include "sf3/string.h"
-
 #define DTR_MAX_OBJ 32
-
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-extern Char8* dtr_build;
-extern Sint32 dtr_init_cnt;
 extern DTR_OBJ dtr_obj[DTR_MAX_OBJ];
 
-
 extern char D_0021E470[];
+
 extern char D_0021E490[];
+
 extern char D_0021E4B8[];
+
 extern char D_0021E4E8[];
+
 extern char D_0021E510[];
+
 extern char D_0021E538[];
+
 // src: SF3 src/anniversary/cri/libadxe/dtr.c DTR_ExecHndl
-void DTR_ExecHndl(DTR dtr) {
+void DTR_ExecHndl(DTR dtr)  {
     SJCK cks;
     SJCK sp10;
     SJCK ckd;
@@ -133,11 +133,8 @@ void DTR_ExecHndl(DTR dtr) {
     }
 }
 
-Sint32 DTR_GetStat(DTR dtr);
-
-
 // src: SF3 src/anniversary/cri/libadxe/dtr.c DTR_ExecServer
-void DTR_ExecServer() {
+void DTR_ExecServer()  {
     Sint32 i;
 
     for (i = 0; i < DTR_MAX_OBJ; i++) {
@@ -148,13 +145,3 @@ void DTR_ExecServer() {
 
     DTX_ExecServer();
 }
-
-
-
-DTR DTR_Create(SJ sj, SJ arg1);
-
-void DTR_Destroy(DTR dtr);
-
-void DTR_Start(DTR dtr);
-
-void DTR_Stop(DTR dtr);

@@ -4,17 +4,23 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define func_002BAA20 func_001865E0
+
 typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0x84]; int f88C; int f890; int f894; } MC2Cache;
-typedef struct { char c[2]; } MC2Str2;
+
 extern MC2Cache D_00268048[];
+
 extern const char D_00223448[];
+
 extern int func_00188348(int);
+
 extern int func_002BAA20(int, int *);
+
 extern int _sceMcCoreBlockErase(int, int);
 
 // src: SYPHON src/lib/func_002B8070.c _sceMcFatUnFormat
-int _sceMcFatUnFormat(int idx) {
+int _sceMcFatUnFormat(int idx)  {
     int info[4];
     int i, n;
     if (!func_00188348(idx)) return 0x81010013;
@@ -31,4 +37,3 @@ int _sceMcFatUnFormat(int idx) {
     }
     return 0;
 }
-

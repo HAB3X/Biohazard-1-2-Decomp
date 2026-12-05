@@ -25,43 +25,19 @@ typedef struct _sif_client_data {
 	struct _sif_serve_data *serve;
 } sceSifClientData;
 
-extern int sceSifBindRpc(sceSifClientData *, u_int, u_int);
 extern int sceSifCallRpc(sceSifClientData *, u_int, u_int, void *, int, void *, int,
 			 sceSifEndFunc, void *);
 
-#define	SIF_IOPHEAP	0x80000003
-
 extern int _bind;
+
 extern sceSifClientData cd;
+
 extern u_int rdata[16];
+
 extern u_int sdata[16];
-extern struct {
-	void *addr;
-	char name[252];
-} _lih_data;
-
-int sceSifInitIopHeap(void);
-
-void *sceSifAllocIopHeap(int size);
-
-void *sceSifAllocSysMemory(int type, int size, void *addr);
-
-int sceSifFreeSysMemory(void *addr);
-
-int sceSifFreeIopHeap(void *addr);
-
-int sceSifLoadIopHeap(const char *path, void *addr);
-
-u_int sceSifQueryMemSize(void);
-
-u_int sceSifQueryMaxFreeMemSize(void);
-
-u_int sceSifQueryTotalFreeMemSize(void);
-
-void *sceSifQueryBlockTopAddress(void *addr);
 
 // src: SOCOM2 src/lib/sdk/iopheap.c sceSifQueryBlockSize
-u_int sceSifQueryBlockSize(void *addr) {
+u_int sceSifQueryBlockSize(void *addr)  {
 	if (_bind < 0)
 		return 0;
 	sdata[0] = (u_int)addr;

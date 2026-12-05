@@ -4,14 +4,12 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/support/fp_bit.h"
 #include "dw4/support/softfloat.h"
 
-#define F_D_BITOFF (52 + 8 - (23 + 7))
-
-
 // src: DW4 src/libgcc/fp_bit.c __pack_f
-FLO_type __pack_f(fp_number_type *src) {
+FLO_type __pack_f(fp_number_type *src)  {
     FLO_union_type dst;
     fractype fraction = src->fraction.ll;
     int sign = src->sign;
@@ -40,9 +38,3 @@ FLO_type __pack_f(fp_number_type *src) {
     dst.bits.sign = sign;
     return dst.value;
 }
-
-void __unpack_f(FLO_union_type *src, fp_number_type *dst);
-
-FLO_type __make_fp(fp_class_type class, unsigned int sign, int exp, fractype frac);
-
-DFtype fptodp(FLO_type arg_a);

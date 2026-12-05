@@ -3,63 +3,13 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #include "dotr/common.h"
 #include "dotr/sce/libc.h"
-
-s32 func_0019AE78(double x);
-
-#define sb_EXTRACT_WORDS(ix0, ix1, d) \
-    do { nl_dshape ew_u; ew_u.value = (d); (ix0) = ew_u.parts.msw; (ix1) = ew_u.parts.lsw; } while (0)
-#define sb_GET_HIGH_WORD(i, d) \
-    do { nl_dshape gh_u; gh_u.value = (d); (i) = gh_u.parts.msw; } while (0)
-#define sb_SET_HIGH_WORD(d, v) \
-    do { nl_dshape sh_u; sh_u.value = (d); sh_u.parts.msw = (v); (d) = sh_u.value; } while (0)
-
-extern const double D_002BD3C8;
-extern const double D_002BD3D0;
-
-double func_0019AEB8(double x, s32 n);
-
-void *func_0019B0A0(s32 *ptr, s32 incr);
-
-void func_0019B0F8(s32 arg0, s32 arg1, s32 arg2);
-
-void func_0019B128(s32 arg0);
-
-s32 func_0019B148(s32 reent_ptr, s32 name, s32 arg2, s32 rewrite);
-
-s32 func_0019B418(s32 reent_ptr, s32 name);
-
-f32 func_0019B4B8(f32 fparg0, f32 fparg1);
-
-f32 func_0019B4F8(f32 x, s32 n);
-
-s32 func_0019B5C0(void *ptr, char *str, const char *fmt, ...);
-
-s32 func_0019B648(char *str, const char *fmt, ...);
-
-s32 eofread(void);
-
-s32 sscanf(const char *str, const char *fmt, ...);
-
-s32 __sread(void *cookie, char *buf, s32 n);
-
-s32 __swrite(void *cookie, s32 buf, s32 n);
-
-s64 __sseek(void *cookie, s64 offset, s32 whence);
-
-void __sclose(void *cookie);
-
-#define tolower_0019B8F8(c) ({ int __x = (c); ((D_002BD0C0 + 1)[(int)(__x)] & 01) ? (__x - 'A' + 'a') : __x; })
-
-s32 strcasecmp(const char *s1, const char *s2);
-
 #undef tolower_0019B8F8
 
-char *strcat(char *dst, const char *src);
-
 // src: DOTR src/sdk/newlib_3.c strchr
-char *strchr(char *s, s32 c) {
+char *strchr(char *s, s32 c)  {
     register char *ret __asm__("$2");
 
     __asm__ __volatile__(
@@ -176,7 +126,7 @@ char *strchr(char *s, s32 c) {
 }
 
 // src: DOTR src/sdk/newlib_3.c strcmp
-s32 strcmp(const char *a, const char *b) {
+s32 strcmp(const char *a, const char *b)  {
     register s32 ret __asm__("$2");
 
     __asm__ __volatile__(
@@ -274,20 +224,10 @@ s32 strcmp(const char *a, const char *b) {
     return ret;
 }
 
-char *strcpy(char *dst, const char *src);
-
-s32 strlen(const char *s);
-
-#define tolower_0019C028(c) __extension__({ int __x = (c); ((D_002BD0C0 + 1)[(unsigned)(__x)] & 01) ? (__x - 'A' + 'a') : __x; })
-
-s32 strncasecmp(const char *s1, const char *s2, u32 n);
-
 #undef tolower_0019C028
 
-s32 strncmp(const char *a, const char *b, u32 n);
-
 // src: DOTR src/sdk/newlib_3.c strncpy
-void *strncpy(void *dst, const void *src, u32 n) {
+void *strncpy(void *dst, const void *src, u32 n)  {
     register s32 r8 __asm__("$8");
 
     __asm__ __volatile__(
@@ -411,5 +351,3 @@ void *strncpy(void *dst, const void *src, u32 n) {
         : "=r"(r8));
     return (void *)r8;
 }
-
-char *strrchr(const char *s, s32 i);

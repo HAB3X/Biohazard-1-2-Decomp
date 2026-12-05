@@ -2,6 +2,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "object.h"
+#include "mh1/sk_g.h"
 #define NULL 0
 extern s32 D_003065F4[];
 
@@ -1117,4 +1118,34 @@ s32 func_00553380(void) {
 void func_00553450(void) {
     D_0023C050 = D_0064AF90;
     D_0023C050[0x3B] = 0;
+}
+
+void func_005A7610();
+static s16 func_00553790(s16, s16);
+void func_005A5610(u8 *);
+extern u8 *lpSKey;
+#define SKB(o) (*(u8 *)(lpSKey + SKO(o)))
+#define SKS8(o) (*(s8 *)(lpSKey + SKO(o)))
+static void func_00553F30(u8 *);
+
+// src: MH1 0x00209B80 (the code of sk_cmd_input; calls func_00553790, func_00553F30, func_005A5610, func_005A7610)
+void func_00553EA0(u8 *key) {
+    s8 m = SKS8(0x30);
+
+    if (m == 1) {
+        if (SKS8(0x36) != 0) {
+            func_005A7610(key);
+            func_00553790(0, 0);
+            return;
+        }
+        if (SKB(0x2F) != 0) {
+            func_00553F30(key);
+            return;
+        }
+        if (SKB(0x26) == 0) {
+            func_00553F30(key);
+        }
+    } else {
+        func_005A5610(key);
+    }
 }

@@ -5,54 +5,9 @@
    here, and its data stays in the game's data. */
 
 #include "ggx/eekernel.h"
-
 #include "ggx/libkernl_internal.h"
 
-#define SYSCALL(num) __asm__ __volatile__("addiu $3, $0, " #num "\n\tsyscall 0" : : : "$3", "memory")
-
-extern int _kTLBRefillHandler;
-
-extern int _kDebugHandler[16];
-
-extern int _kExecArg;
-extern unsigned int tlbsrc[204];
-extern int tlbfunc_SysEntry[16];
-
-void *SetTLBHandler(void *handler);
-
-int SetDebugHandler(int cause, int handler);
-
-void tlbfunc_Copy(void *dst, void *src, int len);
-
-int tlbfunc_kCopy(int *dst, int *src, unsigned int n);
-
-int tlbfunc_GetEntryAddress(int num);
-
-void tlbfunc_setup(int num, int handler);
-
-void InitTLBFunctions(void);
-
-int PutTLBEntry(unsigned int pagemask, unsigned int hi, unsigned int lo0, unsigned int lo1);
-
-int iPutTLBEntry(unsigned int pagemask, unsigned int hi, unsigned int lo0, unsigned int lo1);
-
 int _SetTLBEntry(unsigned int index, unsigned int pagemask, unsigned int hi, unsigned int lo0, unsigned int lo1);
-
-int SetTLBEntry(unsigned int index, unsigned int pagemask, unsigned int hi, unsigned int lo0, unsigned int lo1);
-
-int iSetTLBEntry(unsigned int index, unsigned int pagemask, unsigned int hi, unsigned int lo0, unsigned int lo1);
-
-int GetTLBEntry(unsigned int index, unsigned int *pagemask, unsigned int *hi, unsigned int *lo0, unsigned int *lo1);
-
-int iGetTLBEntry(unsigned int index, unsigned int *pagemask, unsigned int *hi, unsigned int *lo0, unsigned int *lo1);
-
-int ProbeTLBEntry(unsigned int hi, unsigned int *pagemask, unsigned int *lo0, unsigned int *lo1);
-
-int iProbeTLBEntry(unsigned int hi, unsigned int *pagemask, unsigned int *lo0, unsigned int *lo1);
-
-int ExpandScratchPad(unsigned int page);
-
-int _InitTLB(void);
 
 typedef struct {
     unsigned int pagemask;
@@ -74,11 +29,15 @@ typedef struct {
 extern TLBInfoRec TLBInfo;
 
 extern char D_0021A850[];
+
 extern char D_0021A8A0[];
+
 extern char D_0021A8B8[];
+
 extern char D_0021A888[];
+
 // src: GGX libs/sony-sdk/src/libkernl/tlbfunc.c InitTLB32MB
-int InitTLB32MB(void) {
+int InitTLB32MB(void)  {
     register int i __asm__("$25");
     TLBEntry *e;
     int n;
@@ -122,5 +81,3 @@ int InitTLB32MB(void) {
     }
     return i;
 }
-
-int InitTLB(void);

@@ -4,12 +4,9 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define func_001493A0 func_00160820
 
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0
-void func_001493A0() {
+void func_001493A0()  {
 }
-
-void func_0015D820();
-
-void func_001493A8();

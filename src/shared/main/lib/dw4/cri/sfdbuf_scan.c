@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
@@ -25,48 +26,14 @@ typedef struct SfdBufAringInf {
     int rtot;           /* 40 */
 } SfdBufAringInf;
 
-extern int sfbuf_sjrbf_uuid;
-extern int sfbuf_sjmem_uuid;
-
-void sfbuf_InitSjUuid(void);
-void sfbuf_MakeBufPtr(char **areas, int *sizes, char *base);
-int sfbuf_InitRingSj(SfdBufEnt *ents, char **areas, int *sizes, int index, int extra);
-int sfbuf_CreateSj(SfdBufInf *inf, char *data, int size, int extra);
 void sfbuf_DestroySjSub(SfdPly *h, int index);
-void sfbuf_InitVfrmBuf(SfdPly *h, SfdBufEnt *ents, char **areas, int *sizes, int index);
-void sfbuf_InitAringBuf(SfdBufEnt *ents, char **areas, int *sizes, int index);
-void sfbuf_InitUoSjBuf(SfdBufEnt *ents, char **areas, int *sizes, int index);
-void sfbuf_InitBufData(SfdBufEnt *ent, int state, int flag);
-void sfbuf_InitUoSj(void *body);
-int sfbuf_ChkSupSj(SfdBufInf *inf);
+
 int sfbuf_SetSupplySjSub(SfdPly *h, SfdBufInf *inf, int index);
+
 void sfbuf_SetSupSj(SfdBufRing *body, void *src, SfdBufEnt *ent, int flag);
-void sfbuf_InitConti(SfdBufDlm *cur);
-int sfbuf_GetStat(SfdPly *h, int index, SfdBufStat *stat, int id);
-int sfbuf_RingAddSub(SfdPly *h, int index, int len, int id);
-void sfbuf_ResetConti(SfdBufRing *body);
-int sfbuf_PeekChunk(SfdSj *sj, int id, SfdSjChunk *first, SfdSjChunk *second);
-int sfbuf_MoveChunk(SfdSj *sj, int id, int len);
-int sfbuf_IsSjRbf(SfdSj *sj);
-int sfbuf_IsSjMem(SfdSj *sj);
-
-void sfbuf_Init(void *work);
-
-void SFBUF_Finish(void *work);
-
-int SFBUF_InitHn(void *sfd, SfdBufEnt *ents, SfdCrePrm *prm);
-
-void sfbuf_MakeBufPtr(char **areas, int *sizes, char *base);
-
-int sfbuf_InitRingSj(SfdBufEnt *ents, char **areas, int *sizes, int index, int extra);
-
-int sfbuf_CreateSj(SfdBufInf *inf, char *data, int size, int extra);
-
-void SFBUF_DestroySj(void *sfd);
-
 
 // src: DW4 src/cri/sfdbuf.c sfbuf_DestroySjSub
-void sfbuf_DestroySjSub(SfdPly *h, int index) {
+void sfbuf_DestroySjSub(SfdPly *h, int index)  {
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
     SfdBufInf *inf = &ent->u.ring.sup;
@@ -80,13 +47,8 @@ void sfbuf_DestroySjSub(SfdPly *h, int index) {
     }
 }
 
-void sfbuf_InitVfrmBuf(SfdPly *h, SfdBufEnt *ents, char **areas, int *sizes, int index);
-
-void sfbuf_InitAringBuf(SfdBufEnt *ents, char **areas, int *sizes, int index);
-
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_FixAringBuf
-void SFBUF_FixAringBuf(SfdPly *h, int index, int bits, int count, int value) {
+void SFBUF_FixAringBuf(SfdPly *h, int index, int bits, int count, int value)  {
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
     SfdBufAring *body = &ent->u.aring;
@@ -108,19 +70,8 @@ void SFBUF_FixAringBuf(SfdPly *h, int index, int bits, int count, int value) {
     body->ch1.len = size / bytes;
 }
 
-void sfbuf_InitUoSjBuf(SfdBufEnt *ents, char **areas, int *sizes, int index);
-
-void sfbuf_InitBufData(SfdBufEnt *ent, int state, int flag);
-
-void sfbuf_InitUoSj(void *body);
-
-int SFBUF_SetSupplySj(void *sfd, SfdBufInf *inf);
-
-int sfbuf_ChkSupSj(SfdBufInf *inf);
-
-
 // src: DW4 src/cri/sfdbuf.c sfbuf_SetSupplySjSub
-int sfbuf_SetSupplySjSub(SfdPly *h, SfdBufInf *inf, int index) {
+int sfbuf_SetSupplySjSub(SfdPly *h, SfdBufInf *inf, int index)  {
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
     SfdBufRing *body = &ent->u.ring;
@@ -133,11 +84,8 @@ int sfbuf_SetSupplySjSub(SfdPly *h, SfdBufInf *inf, int index) {
 
 void sfbuf_SetSupSj(SfdBufRing *body, void *src, SfdBufEnt *ent, int flag);
 
-void sfbuf_InitConti(SfdBufDlm *cur);
-
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_SetUoch
-void SFBUF_SetUoch(void *sfd, int index, int slot, void *uoch) {
+void SFBUF_SetUoch(void *sfd, int index, int slot, void *uoch)  {
     SfdPly *h = sfd;
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
@@ -146,9 +94,8 @@ void SFBUF_SetUoch(void *sfd, int index, int slot, void *uoch) {
     memcpy(slots, uoch, 16);
 }
 
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetUoch
-void SFBUF_GetUoch(void *sfd, int index, int slot, void *uoch) {
+void SFBUF_GetUoch(void *sfd, int index, int slot, void *uoch)  {
     SfdPly *h = sfd;
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
@@ -157,35 +104,15 @@ void SFBUF_GetUoch(void *sfd, int index, int slot, void *uoch) {
     memcpy(uoch, slots, 16);
 }
 
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetRingSj
-void SFBUF_GetRingSj(SfdPly *h, int index, SfdSj **out) {
+void SFBUF_GetRingSj(SfdPly *h, int index, SfdSj **out)  {
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
     *out = ent->u.ring.sup.sj;
 }
 
-int sfbuf_GetStat(SfdPly *h, int index, SfdBufStat *stat, int id);
-
-int SFBUF_RingGetWrite(void *sfd, int index, SfdBufStat *stat);
-
-int SFBUF_RingGetRead(void *sfd, int index, SfdBufStat *stat);
-
-int SFBUF_RingAddWrite(void *sfd, int index, int len, int tail);
-
-int SFBUF_RingAddRead(void *sfd, int index, int len);
-
-int sfbuf_RingAddSub(SfdPly *h, int index, int len, int id);
-
-void sfbuf_ResetConti(SfdBufRing *body);
-
-int sfbuf_PeekChunk(SfdSj *sj, int id, SfdSjChunk *first, SfdSjChunk *second);
-
-int sfbuf_MoveChunk(SfdSj *sj, int id, int len);
-
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingGetDlm
-void SFBUF_RingGetDlm(void *sfd, int index, char **pos, char **end) {
+void SFBUF_RingGetDlm(void *sfd, int index, char **pos, char **end)  {
     SfdPly *h = sfd;
     int lock;
     SfdBufDlm *cur = &h->buf[index].u.ring.dlm;
@@ -195,9 +122,8 @@ void SFBUF_RingGetDlm(void *sfd, int index, char **pos, char **end) {
     sfd_Unlock(&lock);
 }
 
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingSetDlm
-void SFBUF_RingSetDlm(void *sfd, int index, char *pos, char *end) {
+void SFBUF_RingSetDlm(void *sfd, int index, char *pos, char *end)  {
     SfdPly *h = sfd;
     int lock;
     SfdBufDlm *cur = &h->buf[index].u.ring.dlm;
@@ -207,13 +133,8 @@ void SFBUF_RingSetDlm(void *sfd, int index, char *pos, char *end) {
     sfd_Unlock(&lock);
 }
 
-int SFBUF_GetRingBufSiz(void *sfd, int index);
-
-int SFBUF_GetRTot(void *sfd, int index);
-
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetWTot
-int SFBUF_GetWTot(void *sfd, int index) {
+int SFBUF_GetWTot(void *sfd, int index)  {
     SfdPly *h = sfd;
     int lock;
     SfdBufRing *body = &h->buf[index].u.ring;
@@ -232,9 +153,8 @@ int SFBUF_GetWTot(void *sfd, int index) {
     return count;
 }
 
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingGetSj
-int SFBUF_RingGetSj(void *sfd, int index, SfdSj **out) {
+int SFBUF_RingGetSj(void *sfd, int index, SfdSj **out)  {
     SfdPly *h = sfd;
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent;
@@ -247,9 +167,8 @@ int SFBUF_RingGetSj(void *sfd, int index, SfdSj **out) {
     return 0;
 }
 
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_AddRtotSj
-void SFBUF_AddRtotSj(void *sfd, int index, int len) {
+void SFBUF_AddRtotSj(void *sfd, int index, int len)  {
     SfdPly *h = sfd;
     SfdBufRing *body = &h->buf[index].u.ring;
     if (body->rtot >= 0) {
@@ -257,9 +176,8 @@ void SFBUF_AddRtotSj(void *sfd, int index, int len) {
     }
 }
 
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringAddWrite
-int SFBUF_AringAddWrite(SfdPly *h, int index, int n) {
+int SFBUF_AringAddWrite(SfdPly *h, int index, int n)  {
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
     SfdBufAring *body;
@@ -285,9 +203,8 @@ int SFBUF_AringAddWrite(SfdPly *h, int index, int n) {
     return ret;
 }
 
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringGetWrite
-int SFBUF_AringGetWrite(SfdPly *h, int index, SfdBufAringInf *ar) {
+int SFBUF_AringGetWrite(SfdPly *h, int index, SfdBufAringInf *ar)  {
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
     SfdBufAring *body;
@@ -348,9 +265,8 @@ int SFBUF_AringGetWrite(SfdPly *h, int index, SfdBufAringInf *ar) {
     return 0;
 }
 
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringGetRead
-int SFBUF_AringGetRead(SfdPly *h, int index, SfdBufAringInf *ar) {
+int SFBUF_AringGetRead(SfdPly *h, int index, SfdBufAringInf *ar)  {
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
     SfdBufAring *body;
@@ -411,9 +327,8 @@ int SFBUF_AringGetRead(SfdPly *h, int index, SfdBufAringInf *ar) {
     return 0;
 }
 
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringAddRead
-int SFBUF_AringAddRead(SfdPly *h, int index, int n) {
+int SFBUF_AringAddRead(SfdPly *h, int index, int n)  {
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
     SfdBufAring *body;
@@ -439,13 +354,8 @@ int SFBUF_AringAddRead(SfdPly *h, int index, int n) {
     return ret;
 }
 
-int SFBUF_VfrmGetWrite(void);
-
-int SFBUF_VfrmAddWrite(SfdPly *h, int index, int len);
-
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_VfrmGetRead
-int SFBUF_VfrmGetRead(void *sfd, int index, SfdFrameInfo **frm) {
+int SFBUF_VfrmGetRead(void *sfd, int index, SfdFrameInfo **frm)  {
     SfdPly *h = sfd;
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
@@ -455,9 +365,8 @@ int SFBUF_VfrmGetRead(void *sfd, int index, SfdFrameInfo **frm) {
     return 0;
 }
 
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_VfrmAddRead
-int SFBUF_VfrmAddRead(void *sfd, int index, SfdFrameInfo *frm) {
+int SFBUF_VfrmAddRead(void *sfd, int index, SfdFrameInfo *frm)  {
     SfdPly *h = sfd;
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
@@ -469,31 +378,10 @@ int SFBUF_VfrmAddRead(void *sfd, int index, SfdFrameInfo *frm) {
     return result;
 }
 
-int SFBUF_SetPrepFlg(void *sfd, int index, int value);
-
-
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetPrepFlg
-int SFBUF_GetPrepFlg(void *sfd, int index) {
+int SFBUF_GetPrepFlg(void *sfd, int index)  {
     SfdPly *h = sfd;
     SfdBufEnt *ents = h->buf;
     SfdBufEnt *ent = &ents[index];
     return ent->prepFlg;
 }
-
-void SFBUF_SetTermFlg(void *sfd, int index, int value);
-
-int SFBUF_GetTermFlg(void *sfd, int index);
-
-int SFBUF_RingGetDataSiz(void *sfd, int index);
-
-int SFBUF_RingGetFreeSiz(SfdPly *h, int index);
-
-void sfbuf_GetSjPos(SfdSj *sj, int *first, int *second);
-
-void sfbuf_InitSjUuid(void);
-
-int sfbuf_IsSjRbf(SfdSj *sj);
-
-int sfbuf_IsSjMem(SfdSj *sj);
-
-long sfbuf_MergeTotal(long total, unsigned int low);

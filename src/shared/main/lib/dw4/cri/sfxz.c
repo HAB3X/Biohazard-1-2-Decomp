@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/sfx.h"
 #include "dw4/stdio.h"
 #include "dw4/string.h"
@@ -19,33 +20,28 @@ typedef struct SfxZLib {
 
 extern SfxZLib sfxz_work;
 
-void sfxzmv_InitLibWork(void);
 SfxZHn *sfxzmv_SearchFreeHn(void);
+
 void sfxzmv_InitHn(SfxZHn *zhn);
+
 void sfxzmv_SetTagGrp(SfxZHn *zhn);
-void sfxzmv_GetZfrmInf(SfxZHn *zhn, char *tag, char *endtag, char **data, int *size);
+
 void sfxzmv_MakeOrgZ32Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) __asm__("sfxzmv_MakeOrgZ32TblByDirect");
+
 void sfxzmv_MakeOrgZ32Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl);
-void sfxzmv_MakeCnvZTbl(SfxZHn *zhn, int lo, int hi, unsigned int *buf);
-void sfxzmv_MakeZ16TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, short *dst);
+
 void sfxzmv_MakeZ32TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, unsigned int *dst);
+
 int sfxzmv_IsOkZclip(float zmin, float zmax);
+
 void SFXZ_SetZbufType(int value);
+
 int SFXZ_GetZbufType(void);
-void sfxcnv_CnvFrmZcmn(SfxHn *hn, SfxFrame *frm, int zbit, int arg);
-void sfxcnv_CnvFrmYcc420plnToZ(SfxHn *hn, SfxFrame *frm, int zbit, int arg);
-void sfxcnv_CnvFrmArgb8888mbToZ(SfxHn *hn, SfxFrame *frm, int zbit, int arg);
+
 CftZFmt sfxcnv_CnvZbitToCft(int zbit);
 
-void SFXZ_Init(void);
-
-void sfxzmv_InitLibWork(void);
-
-void SFXZ_Finish(void);
-
-
 // src: DW4 src/cri/sfxz.c SFXZ_Create
-SfxZHn *SFXZ_Create(void) {
+SfxZHn *SFXZ_Create(void)  {
     SfxZHn *zhn = sfxzmv_SearchFreeHn();
     if (zhn == 0) {
         return 0;
@@ -60,19 +56,17 @@ SfxZHn *sfxzmv_SearchFreeHn(void);
 
 void sfxzmv_InitHn(SfxZHn *zhn);
 
-
 /* matching construct: manual — the in-use word is written through a volatile pointer; retail leaves the branch delay slot empty */
 // src: DW4 src/cri/sfxz.c SFXZ_Destroy
-void SFXZ_Destroy(volatile SfxZHn *zhn) {
+void SFXZ_Destroy(volatile SfxZHn *zhn)  {
     if (zhn != 0) {
         zhn->used = 0;
         sfxz_work.nhn--;
     }
 }
 
-
 // src: DW4 src/cri/sfxz.c SFXZ_SetTagInf
-void SFXZ_SetTagInf(SfxZHn *zhn, char *data, int size) {
+void SFXZ_SetTagInf(SfxZHn *zhn, char *data, int size)  {
     SfxChunk *info = &zhn->info;
     info->valid = 1;
     info->data = data;
@@ -80,12 +74,14 @@ void SFXZ_SetTagInf(SfxZHn *zhn, char *data, int size) {
     sfxzmv_SetTagGrp(zhn);
 }
 
-
 extern char D_002230C8[];
+
 extern char D_002230D0[];
+
 extern char D_002230D8[];
+
 // src: DW4 src/cri/sfxz.c sfxzmv_SetTagGrp
-void sfxzmv_SetTagGrp(SfxZHn *zhn) {
+void sfxzmv_SetTagGrp(SfxZHn *zhn)  {
     SfxChunk *hdr = &zhn->hdr;
     SfxChunk *vfrm = &zhn->vfrm;
     SfxChunk *info = &zhn->info;
@@ -112,9 +108,8 @@ void sfxzmv_SetTagGrp(SfxZHn *zhn) {
     vfrm->size = out.len;
 }
 
-
 // src: DW4 src/cri/sfxz.c SFXZ_GetTagInf
-void SFXZ_GetTagInf(SfxZHn *zhn, char **data, int *size) {
+void SFXZ_GetTagInf(SfxZHn *zhn, char **data, int *size)  {
     SfxChunk *info = &zhn->info;
     char *value4;
     int value8;
@@ -129,18 +124,13 @@ void SFXZ_GetTagInf(SfxZHn *zhn, char **data, int *size) {
     *data = value4;
 }
 
-
-void SFXZ_GetZfrmRange(SfxZHn *zhn, int frame, int *first, int *second);
-
-
 // src: DW4 src/cri/sfxz.c sfxzmv_MakeOrgZTbl
-void sfxzmv_MakeOrgZTbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
+void sfxzmv_MakeOrgZTbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl)  {
     sfxzmv_MakeOrgZ32Tbl(zhn, lo, hi, tbl);
 }
 
-
 // src: DW4 src/cri/sfxz.c sfxzmv_MakeOrgZ32Tbl
-void sfxzmv_MakeOrgZ32Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
+void sfxzmv_MakeOrgZ32Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl)  {
     int i;
     if (hi == (int)0x80000000)
         hi = 0x7FFFFFFF;
@@ -163,15 +153,8 @@ void sfxzmv_MakeOrgZ32Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
         tbl[i] = 0x7FFFFFFF;
 }
 
-void SFXZ_MakeCnvZTbl(SfxZHn *zhn, int frame, unsigned int *buf);
-
-void sfxzmv_MakeCnvZTbl(SfxZHn *zhn, int lo, int hi, unsigned int *buf);
-
-void sfxzmv_MakeZ16TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, short *dst);
-
-
 // src: DW4 src/cri/sfxz.c sfxzmv_MakeZ32TblFromOrgZ32
-void sfxzmv_MakeZ32TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, unsigned int *dst) {
+void sfxzmv_MakeZ32TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, unsigned int *dst)  {
     float scale = zhn->zmax;
     int i;
     unsigned int v;
@@ -188,10 +171,10 @@ void sfxzmv_MakeZ32TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, unsigned int *d
     }
 }
 
-
 extern char D_00223118[];
+
 // src: DW4 src/cri/sfxz.c SFXZ_SetZclip
-void SFXZ_SetZclip(SfxZHn *zhn, float zmin, float zmax) {
+void SFXZ_SetZclip(SfxZHn *zhn, float zmin, float zmax)  {
     if (sfxzmv_IsOkZclip(zmin, zmax) != 1) {
         SFXLIB_Error(0, 0, D_00223118 /* "E201314: SFXZ_SetZclip : zclip is invalid." */);
     }
@@ -199,9 +182,8 @@ void SFXZ_SetZclip(SfxZHn *zhn, float zmin, float zmax) {
     zhn->zmax = zmax;
 }
 
-
 // src: DW4 src/cri/sfxz.c sfxzmv_IsOkZclip
-int sfxzmv_IsOkZclip(float zmin, float zmax) {
+int sfxzmv_IsOkZclip(float zmin, float zmax)  {
     int ok;
     ok = 1;
     if (zmax <= zmin) {
@@ -213,16 +195,14 @@ int sfxzmv_IsOkZclip(float zmin, float zmax) {
     return ok;
 }
 
-
 // src: DW4 src/cri/sfxz.c SFXZ_GetZclip
-void SFXZ_GetZclip(SfxZHn *zhn, float *zmin, float *zmax) {
+void SFXZ_GetZclip(SfxZHn *zhn, float *zmin, float *zmax)  {
     *zmin = zhn->zmin;
     *zmax = zhn->zmax;
 }
 
-
 // src: DW4 src/cri/sfxz.c SFXZ_IsSetZclip
-int SFXZ_IsSetZclip(SfxZHn *zhn) {
+int SFXZ_IsSetZclip(SfxZHn *zhn)  {
     float a = zhn->zmin;
     float b = zhn->zmax;
     int nonzero = 1;
@@ -232,34 +212,20 @@ int SFXZ_IsSetZclip(SfxZHn *zhn) {
     return nonzero;
 }
 
-
 // src: DW4 src/cri/sfxz.c SFXZ_SetZbufType
-void SFXZ_SetZbufType(int value) {
+void SFXZ_SetZbufType(int value)  {
     sfxz_work.zbufType = value;
 }
 
-
 // src: DW4 src/cri/sfxz.c SFXZ_GetZbufType
-int SFXZ_GetZbufType(void) {
+int SFXZ_GetZbufType(void)  {
     return sfxz_work.zbufType;
 }
 
-void SFX_CnvFrmZ16(SfxHn *hn, SfxFrame *frm, int arg);
-
-void SFX_CnvFrmZ24(SfxHn *hn, SfxFrame *frm, int arg);
-
-void SFX_CnvFrmZ32(SfxHn *hn, SfxFrame *frm, int arg);
-
-void sfxcnv_CnvFrmZcmn(SfxHn *hn, SfxFrame *frm, int zbit, int arg);
-
-void sfxcnv_CnvFrmYcc420plnToZ(SfxHn *hn, SfxFrame *frm, int zbit, int arg);
-
-void sfxcnv_CnvFrmArgb8888mbToZ(SfxHn *hn, SfxFrame *frm, int zbit, int arg);
-
-
 extern char D_00222D40[];
+
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvZbitToCft
-CftZFmt sfxcnv_CnvZbitToCft(int zbit) {
+CftZFmt sfxcnv_CnvZbitToCft(int zbit)  {
     CftZFmt r;
     switch ((unsigned int)zbit) {
     case 16: r = CFT_ZFMT_Z16; break;
@@ -273,7 +239,3 @@ CftZFmt sfxcnv_CnvZbitToCft(int zbit) {
     }
     return r;
 }
-
-void *SFX_SetZbit(void *sfx, int zbit);
-
-int SFX_GetZbit(SfxHn *hn);

@@ -12,32 +12,14 @@
 #include "dw4/cri/cri_adxf.h"
 #include "dw4/cri/lsc.h"
 
-typedef struct MwsfdNameObj MwsfdNameObj;
-typedef struct MwsfdNameObjVtbl {
-    char pad0[24];
-    void (*open)(MwsfdNameObj *obj, char *name); /* 24 */
-} MwsfdNameObjVtbl;
-extern struct MwsfdNameObj {
-    MwsfdNameObjVtbl *vtbl;
-};
-
-void *memset(void *dst, int c, unsigned int n);
-int strlen(const char *s);
-char *strcpy(char *dst, const char *src);
-char *strncpy(char *dst, const char *src, int n);
-
-void mw_sfd_start_ex(MwsfdPly *ply);
-void mwsfd_InitForStart(MwsfdPly *ply);
 int mwPlySfdStandby(MwsfdPly *ply);
-void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct);
-void mwply_SetFnameAll(MwsfdPly *ply, char *fname);
-void mwply_SetFnameRange(MwsfdPly *ply, char *fname, int ofst, int nsct);
-void mwply_SetAfsRange(MwsfdPly *ply, int dir, int ofst);
 
+void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct);
 
 extern char D_00220C70[];
+
 // src: DW4 src/cri/mwsfply.c mwPlySfdStandby
-int mwPlySfdStandby(MwsfdPly *ply) {
+int mwPlySfdStandby(MwsfdPly *ply)  {
     int err = SFD_Standby(ply->sfd);
 
     if (err != 0) {
@@ -48,10 +30,10 @@ int mwPlySfdStandby(MwsfdPly *ply) {
     return err;
 }
 
-
 extern char D_00220C90[];
+
 // src: DW4 src/cri/mwsfply.c mwPlySfdStart
-int mwPlySfdStart(MwsfdPly *ply) {
+int mwPlySfdStart(MwsfdPly *ply)  {
     int err = SFD_Start(ply->sfd);
 
     if (err != 0) {
@@ -62,10 +44,9 @@ int mwPlySfdStart(MwsfdPly *ply) {
     return err;
 }
 
-
 /* the player's SFD input buffer: the first chunk's address and length and the tail's length */
 // src: DW4 src/cri/mwsfply.c mwPlySfdGetWritePtr
-void mwPlySfdGetWritePtr(MwsfdPly *ply, char **data, int *len, int *tailLen) {
+void mwPlySfdGetWritePtr(MwsfdPly *ply, char **data, int *len, int *tailLen)  {
     SfdBufStat stat;
 
     SFD_GetWritePtr(ply->sfd, &stat);
@@ -74,9 +55,8 @@ void mwPlySfdGetWritePtr(MwsfdPly *ply, char **data, int *len, int *tailLen) {
     *tailLen = stat.tailLen;
 }
 
-
 // src: DW4 src/cri/mwsfply.c mwPlySfdAddWritePtr
-void mwPlySfdAddWritePtr(MwsfdPly *ply, int len1, int len2) {
+void mwPlySfdAddWritePtr(MwsfdPly *ply, int len1, int len2)  {
     void *sfd = ply->sfd;
 
     if (len1 >= 0) {
@@ -84,10 +64,10 @@ void mwPlySfdAddWritePtr(MwsfdPly *ply, int len1, int len2) {
     }
 }
 
-
 extern char D_00220CB0[];
+
 // src: DW4 src/cri/mwsfply.c mwPlyIsPause
-int mwPlyIsPause(MwsfdPly *ply) {
+int mwPlyIsPause(MwsfdPly *ply)  {
     int stat = SFD_GetPaStat(ply->sfd);
     int result;
 
@@ -102,21 +82,17 @@ int mwPlyIsPause(MwsfdPly *ply) {
     return result;
 }
 
-
 // src: DW4 src/cri/mwsfply.c mwPlyTermSupply
-void mwPlyTermSupply(MwsfdPly *ply) {
+void mwPlyTermSupply(MwsfdPly *ply)  {
     SFD_TermSupply(ply->sfd);
 }
 
-void mw_sfd_start_ex(MwsfdPly *ply);
-
-void mwsfd_InitForStart(MwsfdPly *ply);
-
-
 extern char D_00220D40[];
+
 extern char D_00220D70[];
+
 // src: DW4 src/cri/mwsfply.c mwPlyStartFname
-void mwPlyStartFname(MwsfdPly *ply, char *fname) {
+void mwPlyStartFname(MwsfdPly *ply, char *fname)  {
     if (MWSFD_IsEnableHndl(ply) == 0) {
         MWSFSVM_Error(D_00220D40 /* "E1122601: mwPlyStartFname: handle is invalid." */);
         return;
@@ -129,31 +105,3 @@ void mwPlyStartFname(MwsfdPly *ply, char *fname) {
 }
 
 void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct);
-
-void mwSfdStartMem(MwsfdPly *ply, char *buf, int size);
-
-void mwSfdStartSj(MwsfdPly *ply, SfdSj *sj);
-
-void mwSfdStopDec(MwsfdPly *ply);
-
-void mwSfdStop(MwsfdPly *ply);
-
-void mwSfdPause(MwsfdPly *ply, int sw);
-
-void mwPlyStartAfs(MwsfdPly *ply, int dir, int ofst);
-
-void MWSFPLY_SetFlowLimit(MwsfdPly *ply);
-
-void mwPlyChkSupply(MwsfdPly *ply);
-
-void MWSFPLY_RecordFname(MwsfdPly *ply, const char *fname);
-
-void mwply_SetFnameAll(MwsfdPly *ply, char *fname);
-
-void mwply_SetFnameRange(MwsfdPly *ply, char *fname, int ofst, int nsct);
-
-void mwply_SetAfsRange(MwsfdPly *ply, int dir, int ofst);
-
-void mwply_OpenSctRange(MwsfdNameObj *obj, int first, unsigned int size);
-
-void mwPlyStartFnameRange(MwsfdPly *ply, char *fname, int ofst, int nsct);

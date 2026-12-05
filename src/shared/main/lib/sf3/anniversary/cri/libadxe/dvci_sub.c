@@ -4,57 +4,41 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "sf3/common.h"
 #include "sf3/private/libadxe/cri_srd.h"
 #include "sf3/private/libadxe/dvci.h"
 #include "sf3/private/libadxe/dvci_sub.h"
 #include "sf3/private/libadxe/htci_sub.h"
 #include "sf3/private/libadxe/structs.h"
-
 #include "sf3/eekernel.h"
 #include "sf3/libcdvd.h"
-
 #include "sf3/string.h"
-
 #if !defined(TARGET_PS2)
 #include <strings.h>
 #endif
 
-#define LAST_CHAR(str) ((str)[strlen(str) - 1])
-
 extern DVG_FLIST_TBL dvg_flist_tbl;
-extern sceCdRMode dvg_ci_cdrmode;
-extern Sint32 dvg_ci_rdmode;
+
 extern Sint32 dvg_ci_dbg_out_lv;
-extern Char8 dvg_ci_root_dir[257];
+
 extern Char8 dvg_fpath[128];
 
-extern Sint8 D_006BE100[0x1000];
-
 #if defined(TARGET_PS2)
-
-extern Char8 D_0055D280[];
 #endif
 
 void dvci_conv_fname(const Char8* fname, Char8* path);
 
-Char8 conv_cmp_003DC578(Char8 chr);
-
-Sint32 dvci_charicmp(Char8 a, Char8 b);
-
 Sint32 dvci_stricmp(const Char8* a, const Char8* b);
 
 #if defined(TARGET_PS2)
-Sint32 analysis_flist_003DC6A0(Sint8*, Sint8*, Sint32, Sint32, Sint32);
 #else
-
-Sint32 analysis_flist_003DC6A0(Sint8* fcbuf, Sint8* filelist_buf, Sint32 arg2, Sint32 arg3, Sint32 arg4);
 #endif
 
-
 extern char D_0021E900[];
+
 // src: SF3 src/anniversary/cri/libadxe/dvci_sub.c load_flist
-Sint32 load_flist(Char8* flist, Sint8* buf) {
+Sint32 load_flist(Char8* flist, Sint8* buf)  {
     sceCdlFILE fp;
     sceCdRMode cd_rmode;
     Char8 flist_prefix[5];
@@ -111,13 +95,16 @@ Sint32 load_flist(Char8* flist, Sint8* buf) {
     return 1;
 }
 
-
 extern char D_0021E908[];
+
 extern char D_0021E920[];
+
 extern char D_0021E938[];
+
 extern char D_0021E950[];
+
 // src: SF3 src/anniversary/cri/libadxe/dvci_sub.c search_fstate
-Sint32 search_fstate(Sint8* arg0, Sint32 arg1) {
+Sint32 search_fstate(Sint8* arg0, Sint32 arg1)  {
     sceCdlFILE fp;
     Sint32 numf = 0;
     Sint32 numf_not_found = 0;
@@ -175,9 +162,8 @@ Sint32 search_fstate(Sint8* arg0, Sint32 arg1) {
     return numf;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/dvci_sub.c get_fp_from_fname
-void get_fp_from_fname(sceCdlFILE* fp, const Char8* fname, uintptr_t arg2, Sint32 arg3) {
+void get_fp_from_fname(sceCdlFILE* fp, const Char8* fname, uintptr_t arg2, Sint32 arg3)  {
     DVG_FLIST_SUB* flist_sub = (DVG_FLIST_SUB*)arg2;
     Sint32 i;
 
@@ -193,31 +179,13 @@ void get_fp_from_fname(sceCdlFILE* fp, const Char8* fname, uintptr_t arg2, Sint3
     fp->size = 0;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/dvci_sub.c dvci_init_flist
-void dvci_init_flist() {
+void dvci_init_flist()  {
     memset(&dvg_flist_tbl, 0, sizeof(DVG_FLIST_TBL));
 }
 
-Sint32 dvci_get_fstate(const Char8* fname, sceCdlFILE* fp);
-
 #if defined(TARGET_PS2)
-
-extern Char8 D_0055D340[];
-
-extern Char8 D_0055D370[];
 #endif
-
-Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen);
-
-
-
-void dvCiSetRdMode(Sint32 trycount, Sint32 spindlctrl, Sint32 datapattern, Sint32 rdmode);
-
 #if defined(TARGET_PS2)
 #else
-
-void dvCiSetRootDir(const Char8* dir);
 #endif
-
-

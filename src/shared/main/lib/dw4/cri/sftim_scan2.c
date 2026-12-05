@@ -3,6 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */
@@ -12,47 +13,30 @@
 #include "dw4/cri/sfd.h"
 #include "dw4/cri/sfdply.h"
 
-typedef void (*SfdTcFn)(int rate, SfdTimeCode *tc, int *time, int *unit);
-
-extern SfdTcFn sftim_tc2time[][2];
-extern long sftim_as_pts;
-extern int sftim_a_sample;
-extern int sftim_v_time;
-extern int sftim_v_sample;
-
 void SFTIM_InitTcode(SfdTimeCode *tc);
-void sftim_HnVbIn(SfdPly *hn);
+
 void sftim_CntupHnVbIn(SfdPly *hn);
+
 int sftim_IsTimeIncre(SfdPly *hn);
+
 int sftim_IsVbinStIncre(SfdPly *hn, SfdTim *tim);
+
 void sftim_ResetVtimeTmr(SfdPly *hn, SfdTim *tim);
+
 void sftim_GetVtimeTmr(SfdPly *hn, SfdTim *tim, int *pos, int *rate);
-int sftim_IsAudioStagnant(SfdPly *hn);
+
 int sfdtim_GetTimeAfterSeek(SfdPly *hn, int *time, int *unit);
+
 int SFTIM_GetNowTime(SfdPly *hn, int *time, int *unit);
-int sftim_GetTimeNone(void *sfd, int *time, int *unit);
-int sftim_GetTimeVsync(void *sfd, int *time, int *unit);
-int sftim_GetTimeExtClock(void *sfd, int *time, int *unit);
-int sftim_GetTimeUfrm(void *sfd, int *time, int *unit);
-int sftim_UpdateTimeHn(SfdPly *hn);
+
 void sftim_UpdateTime(SfdPly *hn);
-void sftim_Tc2TimeN(unsigned int rate, SfdTimeCode *tc, int *ticks, int *out_rate);
-void sftim_AddHnVbIn(SfdPly *hn, int pos, int rate);
-void sftim_AddExtClock(SfdPly *hn, int pos, int rate);
-void SFTIM_IsExecTime(SfdPly *hn, int time, int unit, int *decision, int delay);
+
 void sftim_IsTakeOffExecTime(SfdPly *hn, int time, int unit, int *decision);
+
 void sftim_IsGrExecTime(SfdPly *hn, int *decision, float t, float ref);
 
-#define EMPTY_MACRO() do { } while (0)
-void SFTIM_Init(SfdTimLib *lib, int vrate);
-
-void SFTIM_Finish(SfdTimLib *lib);
-
-void SFTIM_InitHn(void *sfd, SfdTim *tim);
-
-
 // src: DW4 src/cri/sftim.c SFTIM_InitTtu
-void SFTIM_InitTtu(SfdTimeRec *rec, int time) {
+void SFTIM_InitTtu(SfdTimeRec *rec, int time)  {
     rec->valid = 0;
     SFTIM_InitTcode(&rec->tc);
     rec->time = time;
@@ -61,9 +45,8 @@ void SFTIM_InitTtu(SfdTimeRec *rec, int time) {
 
 void SFTIM_InitTcode(SfdTimeCode *tc);
 
-
 // src: DW4 src/cri/sftim.c SFTIM_UpdateItime
-void SFTIM_UpdateItime(SfdTim *tim, int now) {
+void SFTIM_UpdateItime(SfdTim *tim, int now)  {
     int last = tim->last;
     int d;
     int largest;
@@ -98,9 +81,8 @@ void SFTIM_UpdateItime(SfdTim *tim, int now) {
     }
 }
 
-
 // src: DW4 src/cri/sftim.c SFTIM_GetNextItime
-int SFTIM_GetNextItime(SfdTim *tim, int now) {
+int SFTIM_GetNextItime(SfdTim *tim, int now)  {
     int last = tim->last;
     int soon = last + tim->estimate;
     int late = last + tim->largest;
@@ -115,13 +97,8 @@ int SFTIM_GetNextItime(SfdTim *tim, int now) {
     return deadline;
 }
 
-void SFTIM_VbIn(void);
-
-void sftim_HnVbIn(SfdPly *hn);
-
-
 // src: DW4 src/cri/sftim.c sftim_CntupHnVbIn
-void sftim_CntupHnVbIn(SfdPly *hn) {
+void sftim_CntupHnVbIn(SfdPly *hn)  {
     SfdTim *tim = &hn->tim;
     if (sftim_IsTimeIncre(hn)) {
         tim->stream_pos += tim->speed;
@@ -131,9 +108,8 @@ void sftim_CntupHnVbIn(SfdPly *hn) {
     }
 }
 
-
 // src: DW4 src/cri/sftim.c sftim_IsTimeIncre
-int sftim_IsTimeIncre(SfdPly *hn) {
+int sftim_IsTimeIncre(SfdPly *hn)  {
     /* matching construct: manual — taking the sub-block address up front and testing with early returns gives retail's register use */
     SfdPlyInf *inf = &hn->plyInf;
     if (hn->stat != 4) {
@@ -149,9 +125,8 @@ int sftim_IsVbinStIncre(SfdPly *hn, SfdTim *tim);
 
 void sftim_ResetVtimeTmr(SfdPly *hn, SfdTim *tim);
 
-
 // src: DW4 src/cri/sftim.c sftim_GetVtimeTmr
-void sftim_GetVtimeTmr(SfdPly *hn, SfdTim *tim, int *pos, int *rate) {
+void sftim_GetVtimeTmr(SfdPly *hn, SfdTim *tim, int *pos, int *rate)  {
     SfdTimLib *lib = &sfd_lib.tim;
     if (SFSET_GetCond(hn, 71) == 1) {
         *pos = tim->stream_pos - tim->chg_base;
@@ -162,21 +137,8 @@ void sftim_GetVtimeTmr(SfdPly *hn, SfdTim *tim, int *pos, int *rate) {
     }
 }
 
-int SFTIM_IsStagnant(void *sfd);
-
-int sftim_IsAudioStagnant(SfdPly *hn);
-
-int SFTIM_GetAudioStartSample(void *timp, int scale);
-
-int SFTIM_GetVideoStartSample(SfdTim *tim, int scale, int *valid);
-
-void SFTIM_SetStartTime(SfdTim *tim, int a, int b);
-
-int SFD_GetTime(void *sfd, int *time, int *unit);
-
-
 // src: DW4 src/cri/sftim.c SFTIM_GetTimeSub
-int SFTIM_GetTimeSub(void *sfd, int *time, int *unit) {
+int SFTIM_GetTimeSub(void *sfd, int *time, int *unit)  {
     SfdPly *hn = sfd;
     SfdTimeRec *rec = &hn->tim.vofst;
     SfdTim *tim = &hn->tim;
@@ -191,43 +153,14 @@ int SFTIM_GetTimeSub(void *sfd, int *time, int *unit) {
     return r;
 }
 
-int SFD_GetTimeAfterSeek(SfdPly *hn, int *time, int *unit);
-
 int sfdtim_GetTimeAfterSeek(SfdPly *hn, int *time, int *unit);
 
 int SFTIM_GetTime(void *sfd, int *time, int *unit);
 
-int SFD_GetNowTime(SfdPly *hn, int *time, int *unit);
-
 int SFTIM_GetNowTime(SfdPly *hn, int *time, int *unit);
 
-int sftim_GetTimeNone(void *sfd, int *time, int *unit);
-
-int sftim_GetTimeVsync(void *sfd, int *time, int *unit);
-
-int sftim_GetTimeUfrm(void *sfd, int *time, int *unit);
-
-int sftim_GetTimeExtClock(void *sfd, int *time, int *unit);
-
-int SFTIM_ChkRegularTime(void *sfd, int *time, int *unit);
-
-int SFD_OutUsrFrmSync(SfdPly *hn);
-
-int SFD_SetUsrIsSkipFn(void *sfd, SfdIsSkipFn fn);
-
-int SFD_CmpTime(int num0, int den0, int num1, int den1);
-
-int SFD_SetUsrTimeFn(void *sfd, SfdTimeFn fn);
-
-int SFD_SetExtClockFn(void *sfd, int (*get)(int ctx, int *time, int *unit), int wrap, int ctx);
-
-int SFD_UpdateTime(void *sfd);
-
-int sftim_UpdateTimeHn(SfdPly *hn);
-
-
 // src: DW4 src/cri/sftim.c sftim_UpdateTime
-void sftim_UpdateTime(SfdPly *hn) {
+void sftim_UpdateTime(SfdPly *hn)  {
     SfdTim *tim = &hn->tim;
     int pos;
     int rate;
@@ -240,56 +173,16 @@ void sftim_UpdateTime(SfdPly *hn) {
     hn->pending = 1;
 }
 
-
 // src: DW4 src/cri/sftim.c SFTIM_SetTimeFn
-void SFTIM_SetTimeFn(void *sfd, SfdTimeFn fn, int index) {
+void SFTIM_SetTimeFn(void *sfd, SfdTimeFn fn, int index)  {
     SfdPly *hn = sfd;
     /* matching construct: manual — stepping the object pointer by `index` words (a0 += index*4) is retail's address order */
     hn = (SfdPly *)((int *)hn + index);
     hn->tim.timefn[0] = fn;
 }
 
-void SFTIM_Tc2Time(SfdTimeCode *tc, int *time, int *unit);
-
-void sftim_Tc2TimeN(unsigned int rate, SfdTimeCode *tc, int *ticks, int *out_rate);
-
-void sftim_Tc2Time23N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate);
-
-void sftim_Tc2Time29N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate);
-
-void sftim_Tc2Time59N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate);
-
-void sftim_Tc2Time23D(int rate, SfdTimeCode *tc, int *ticks, int *out_rate);
-
-void sftim_Tc2Time29D(int rate, SfdTimeCode *tc, int *ticks, int *out_rate);
-
-void sftim_Tc2Time59D(int rate, SfdTimeCode *tc, int *ticks, int *out_rate);
-
-void SFTIM_Pause(void *sfd, unsigned int kind);
-
-void sftim_AddHnVbIn(SfdPly *hn, int pos, int rate);
-
-void sftim_AddExtClock(SfdPly *hn, int pos, int rate);
-
-void SFTIM_GetTimeOneFrmVideo(void *sfd, int *scale, int *rate);
-
-int SFD_GetFps(void *sfd, int *rate);
-
-int SFD_GetPlayFps(SfdPly *hn, int *out);
-
-int SFTIM_IsGetFrmTime(void *sfd, SfdFrameInfo *frm);
-
-int SFTIM_IsGetFrmTimeTunit(void *sfd, int time, int unit);
-
-int SFD_OutDispSync(SfdPly *hn, int a, int b);
-
-int SFD_IsDrawTime(SfdPly *hn, int time, int unit, int *verdict);
-
-void SFTIM_IsExecTime(SfdPly *hn, int time, int unit, int *decision, int delay);
-
-
 // src: DW4 src/cri/sftim.c sftim_IsTakeOffExecTime
-void sftim_IsTakeOffExecTime(SfdPly *hn, int time, int unit, int *decision) {
+void sftim_IsTakeOffExecTime(SfdPly *hn, int time, int unit, int *decision)  {
     SfdTim *tim = &hn->tim;
     SfdTimLib *lib = &sfd_lib.tim;
     if (*(volatile int *)&tim->count < 0) {
@@ -302,9 +195,8 @@ void sftim_IsTakeOffExecTime(SfdPly *hn, int time, int unit, int *decision) {
     }
 }
 
-
 // src: DW4 src/cri/sftim.c sftim_IsGrExecTime
-void sftim_IsGrExecTime(SfdPly *hn, int *decision, float t, float ref) {
+void sftim_IsGrExecTime(SfdPly *hn, int *decision, float t, float ref)  {
     float margin = (float)hn->cond[46];
     SfdTim *tim = &hn->tim;
     int limit;
@@ -334,9 +226,8 @@ void sftim_IsGrExecTime(SfdPly *hn, int *decision, float t, float ref) {
     tim->sync_last = *decision;
 }
 
-
 // src: DW4 src/cri/sftim.c SFTIM_IsVideoTerm
-int SFTIM_IsVideoTerm(void *sfd) {
+int SFTIM_IsVideoTerm(void *sfd)  {
     SfdPly *hn = sfd;
     SfdTim *tim = &hn->tim;
     int base = tim->base;
@@ -353,20 +244,14 @@ int SFTIM_IsVideoTerm(void *sfd) {
     return UTY_CmpTime(base + frames * 2000 / 59940, frames, first, second) != 0;
 }
 
-
 // src: DW4 src/cri/sftim.c SFTIM_SetSpeed
-void SFTIM_SetSpeed(void *sfd, int value) {
+void SFTIM_SetSpeed(void *sfd, int value)  {
     SfdPly *hn = sfd;
     hn->tim.speed = value;
 }
 
-
 // src: DW4 src/cri/sftim.c SFTIM_GetSpeed
-int SFTIM_GetSpeed(void *sfd) {
+int SFTIM_GetSpeed(void *sfd)  {
     SfdPly *hn = sfd;
     return hn->tim.speed;
 }
-
-void SFTMR_InitTsum(SfdTsum *tsum);
-
-void SFTMR_AddTsum(SfdTsum *tsum, long time);

@@ -4,30 +4,21 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define __ps2_klibinfo__ D_001EC2A0
 
+#define __ps2_klibinfo__ D_001EC2A0
 #include "dw4/sony/sif.h"
 #include "dw4/sony/sifdev.h"
 #include "dw4/sony/libkernl.h"
 #include "dw4/string.h"
-
-#define LF_SERVER 0x80000006
-
 #define LF_SET_ADDR 2
 #define LF_GET_ADDR 3
-#define LF_LOAD_MODULE_BUFFER 6
-#define LF_STOP_MODULE 7
 #define LF_UNLOAD_MODULE 8
 #define LF_SEARCH_MODULE_BY_NAME 9
 #define LF_SEARCH_MODULE_BY_ADDRESS 10
-#define LF_VERSION 255
-
 #define LF_LOAD_MODULE 0
 #define LF_LOAD_ELF 1
-
 #define LF_PATH_MAX 252
 #define LF_ARG_MAX 252
-
 #define LF_ERR_BIND 0xFFFF0000
 #define LF_ERR_RPC 0xFFFEFFFF
 #define LF_ERR_TYPE 0xFFFEFFFE
@@ -40,10 +31,6 @@ typedef struct {
     char path[LF_PATH_MAX];
     char args[LF_ARG_MAX];
 } LfModuleRequest;
-
-typedef struct {
-    char bytes[LF_ARG_MAX];
-} LfArgs;
 
 typedef struct {
     char text[4];
@@ -70,16 +57,18 @@ typedef union {
 extern int _bind_check;
 
 extern char *_lfwildcard;
+
 extern LfSendData _lf_senddata;
+
 extern sceSifClientData _lf_cd;
+
 extern LfVersion _lfversion;
 
 int _lf_bind(void);
 
-
 /* Nonzero when loadfile's version differs from libkernl's and neither is the wildcard. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _lf_version
-int _lf_version(void) {
+int _lf_version(void)  {
     char *expected = &__ps2_klibinfo__[12];
     char *version = _lfversion.text;
     int result = 0;
@@ -89,9 +78,8 @@ int _lf_version(void) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadFileReset
-int sceSifLoadFileReset(void) {
+int sceSifLoadFileReset(void)  {
     _bind_check = -1;
     memset(&_lfversion, 0, 4);
     return 0;
@@ -99,11 +87,8 @@ int sceSifLoadFileReset(void) {
 
 int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modres);
 
-int sceSifStopModule(int modid, int arglen, const char *args, int *modres);
-
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifUnloadModule
-int sceSifUnloadModule(int modid) {
+int sceSifUnloadModule(int modid)  {
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
     }
@@ -117,9 +102,8 @@ int sceSifUnloadModule(int modid) {
     return _lf_senddata.module.result;
 }
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByName
-int sceSifSearchModuleByName(const char *name) {
+int sceSifSearchModuleByName(const char *name)  {
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
     }
@@ -134,9 +118,8 @@ int sceSifSearchModuleByName(const char *name) {
     return _lf_senddata.module.result;
 }
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByAddress
-int sceSifSearchModuleByAddress(const void *addr) {
+int sceSifSearchModuleByAddress(const void *addr)  {
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
     }
@@ -150,31 +133,27 @@ int sceSifSearchModuleByAddress(const void *addr) {
     return _lf_senddata.module.result;
 }
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadModuleBuffer
-int sceSifLoadModuleBuffer(void *addr, int arglen, const char *args) {
+int sceSifLoadModuleBuffer(void *addr, int arglen, const char *args)  {
     int modres;
     return _sceSifLoadModuleBuffer(addr, arglen, args, &modres);
 }
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadStartModuleBuffer
-int sceSifLoadStartModuleBuffer(void *addr, int arglen, const char *args, int *modres) {
+int sceSifLoadStartModuleBuffer(void *addr, int arglen, const char *args, int *modres)  {
     return _sceSifLoadModuleBuffer(addr, arglen, args, modres);
 }
 
 int _sceSifLoadModule(const char *path, int arglen, const char *args, int *modres, int cmd);
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadModule
-int sceSifLoadModule(const char *path, int arglen, const char *args) {
+int sceSifLoadModule(const char *path, int arglen, const char *args)  {
     int modres;
     return _sceSifLoadModule(path, arglen, args, &modres, LF_LOAD_MODULE);
 }
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadStartModule
-int sceSifLoadStartModule(const char *path, int arglen, const char *args, int *modres) {
+int sceSifLoadStartModule(const char *path, int arglen, const char *args, int *modres)  {
     return _sceSifLoadModule(path, arglen, args, modres, LF_LOAD_MODULE);
 }
 
@@ -183,9 +162,8 @@ typedef struct {
     int gp;
 } LfElfData;
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadElfPart
-int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, int cmd) {
+int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, int cmd)  {
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
     }
@@ -207,22 +185,20 @@ int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, i
     return 0;
 }
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElfPart
-int sceSifLoadElfPart(const char *path, const char *section, LfElfData *data) {
+int sceSifLoadElfPart(const char *path, const char *section, LfElfData *data)  {
     return _sceSifLoadElfPart(path, section, data, LF_LOAD_ELF);
 }
 
-
 extern char D_0021A818[];
+
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElf
-int sceSifLoadElf(const char *path, LfElfData *data) {
+int sceSifLoadElf(const char *path, LfElfData *data)  {
     return _sceSifLoadElfPart(path, D_0021A818 /* "all" */, data, LF_LOAD_ELF);
 }
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifGetIopAddr
-int sceSifGetIopAddr(unsigned int addr, void *value, unsigned int type) {
+int sceSifGetIopAddr(unsigned int addr, void *value, unsigned int type)  {
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
     }
@@ -246,9 +222,8 @@ int sceSifGetIopAddr(unsigned int addr, void *value, unsigned int type) {
     return 0;
 }
 
-
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSetIopAddr
-int sceSifSetIopAddr(unsigned int addr, void *value, int type) {
+int sceSifSetIopAddr(unsigned int addr, void *value, int type)  {
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
     }

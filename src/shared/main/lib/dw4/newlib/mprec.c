@@ -5,20 +5,12 @@
    Everything else of the file is a
    declaration here. The file's other functions are built from newlib's own source,
    lib/newlib/libc/stdlib/mprec.c. */
+
 #include "dw4/newlib/newlib_mprec.h"
-
-
-_Bigint *
-_pow5mult(struct _reent * ptr, _Bigint * b, int k);
-
-
-int
-__mcmp(_Bigint * a, _Bigint * b);
-
 
 // src: DW4 src/newlib/mprec.c _ulp
 double
-_ulp(double _x) {
+_ulp(double _x)  {
   union double_union x, a;
   register __Long L;
 
@@ -55,15 +47,3 @@ _ulp(double _x) {
 #endif
   return a.d;
 }
-
-double
-_b2d(_Bigint * a, int *e);
-
-_Bigint *
-_d2b(struct _reent * ptr, double _d, int *e, int *bits);
-
-double
-_ratio(_Bigint * a, _Bigint * b);
-
-double
-_mprec_log10(int dig);

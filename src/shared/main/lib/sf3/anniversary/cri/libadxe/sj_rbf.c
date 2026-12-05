@@ -4,12 +4,11 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "sf3/common.h"
 #include "sf3/private/libadxe/sj_err.h"
 #include "sf3/private/libadxe/sj_rbf.h"
-
 #include "sf3/cri_xpts.h"
-
 #include "sf3/string.h"
 
 typedef struct {
@@ -34,19 +33,26 @@ typedef struct {
 typedef SJRBF_OBJ* SJRBF;
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) < (b) ? (b) : (a))
-
 #define SJRBF_MAX_OBJ 256
 
 void SJRBF_Reset(SJRBF sjrbf);
+
 void SJRBF_Destroy(SJRBF sjrbf);
+
 UUID* SJRBF_GetUuid(SJRBF sjrbf);
+
 void SJRBF_Reset(SJRBF sjrbf);
+
 void SJRBF_GetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, SJCK* ck);
+
 void SJRBF_UngetChunk(SJRBF sjrbf, Sint32 id, SJCK* ck);
+
 void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck);
+
 Sint32 SJRBF_GetNumData(SJRBF sjrbf, Sint32 id);
+
 Sint32 SJRBF_IsGetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, Sint32* rbyte);
+
 void SJRBF_EntryErrFunc(SJRBF sjrbf, void (*func)(void* obj, Sint32 ecode), void* obj);
 
 extern Char8* volatile sj_build;
@@ -54,15 +60,15 @@ extern Char8* volatile sj_build;
 extern SJ_IF sjrbf_vtbl;
 
 extern Sint32 sjrbf_init_cnt;
+
 extern SJRBF_OBJ sjrbf_obj[SJRBF_MAX_OBJ];
 
 extern const UUID sjrbf_uuid;
 
 void SJRBF_Error(void* obj, Sint32 ecode);
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Init
-void SJRBF_Init() {
+void SJRBF_Init()  {
     sj_build;
 
     SJCRS_Lock();
@@ -75,9 +81,8 @@ void SJRBF_Init() {
     SJCRS_Unlock();
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Finish
-void SJRBF_Finish() {
+void SJRBF_Finish()  {
     SJCRS_Lock();
 
     if (--sjrbf_init_cnt == 0) {
@@ -87,9 +92,8 @@ void SJRBF_Finish() {
     SJCRS_Unlock();
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Create
-SJ SJRBF_Create(Sint8* buf, Sint32 bsize, Sint32 xsize) {
+SJ SJRBF_Create(Sint8* buf, Sint32 bsize, Sint32 xsize)  {
     SJRBF sjrbf;
     Sint32 i;
 
@@ -120,9 +124,8 @@ SJ SJRBF_Create(Sint8* buf, Sint32 bsize, Sint32 xsize) {
     return sjrbf;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Destroy
-void SJRBF_Destroy(SJRBF sjrbf) {
+void SJRBF_Destroy(SJRBF sjrbf)  {
     SJCRS_Lock();
 
     if (sjrbf != NULL) {
@@ -133,22 +136,19 @@ void SJRBF_Destroy(SJRBF sjrbf) {
     SJCRS_Unlock();
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetUuid
-UUID* SJRBF_GetUuid(SJRBF sjrbf) {
+UUID* SJRBF_GetUuid(SJRBF sjrbf)  {
     return sjrbf->uuid;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_EntryErrFunc
-void SJRBF_EntryErrFunc(SJRBF sjrbf, void (*func)(void* obj, Sint32 ecode), void* obj) {
+void SJRBF_EntryErrFunc(SJRBF sjrbf, void (*func)(void* obj, Sint32 ecode), void* obj)  {
     sjrbf->err_func = func;
     sjrbf->err_obj = obj;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Reset
-void SJRBF_Reset(SJRBF sjrbf) {
+void SJRBF_Reset(SJRBF sjrbf)  {
     SJCRS_Lock();
     sjrbf->unk34 = 0;
     sjrbf->unkC = 0;
@@ -161,9 +161,8 @@ void SJRBF_Reset(SJRBF sjrbf) {
     SJCRS_Unlock();
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetNumData
-Sint32 SJRBF_GetNumData(SJRBF sjrbf, Sint32 id) {
+Sint32 SJRBF_GetNumData(SJRBF sjrbf, Sint32 id)  {
     if (id == 1) {
         return sjrbf->unkC;
     } else if (id == 0) {
@@ -177,9 +176,8 @@ Sint32 SJRBF_GetNumData(SJRBF sjrbf, Sint32 id) {
     }
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetChunk
-void SJRBF_GetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, SJCK* ck) {
+void SJRBF_GetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, SJCK* ck)  {
     SJCRS_Lock();
 
     if (id == 0) {
@@ -206,9 +204,8 @@ void SJRBF_GetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, SJCK* ck) {
     SJCRS_Unlock();
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_PutChunk
-void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck) {
+void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
     ptrdiff_t temp_a2_4;
     ptrdiff_t temp_a3;
 
@@ -249,9 +246,8 @@ void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck) {
     SJCRS_Unlock();
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_UngetChunk
-void SJRBF_UngetChunk(SJRBF sjrbf, Sint32 id, SJCK* ck) {
+void SJRBF_UngetChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
     Sint32 a;
     Sint32 b;
 
@@ -301,9 +297,8 @@ void SJRBF_UngetChunk(SJRBF sjrbf, Sint32 id, SJCK* ck) {
     SJCRS_Unlock();
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_IsGetChunk
-Sint32 SJRBF_IsGetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, Sint32* rbyte) {
+Sint32 SJRBF_IsGetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, Sint32* rbyte)  {
     Sint32 unk;
 
     SJCRS_Lock();
@@ -327,22 +322,18 @@ Sint32 SJRBF_IsGetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, Sint32* rbyte) {
     return unk == nbyte;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetBufPtr
-void* SJRBF_GetBufPtr(SJ sj) {
+void* SJRBF_GetBufPtr(SJ sj)  {
     SJRBF sjrbf = (SJRBF)sj;
     return sjrbf->buf;
 }
+
 extern ;
 
-
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetBufSize
-Sint32 SJRBF_GetBufSize(SJ sj) {
+Sint32 SJRBF_GetBufSize(SJ sj)  {
     SJRBF sjrbf = (SJRBF)sj;
     return sjrbf->bsize;
 }
+
 extern ;
-
-Sint32 SJRBF_GetXtrSize(SJ sj);
-
-

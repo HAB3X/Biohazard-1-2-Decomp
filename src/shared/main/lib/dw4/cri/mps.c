@@ -4,46 +4,26 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/mps.h"
 
-extern char cri_mps_version[];
 extern MpsHn *mps_curhn;
-extern unsigned char mps_endian_mark[4];
-extern char *volatile mps_version_ptr;
+
 extern MpsWork *mps_work;
 
-int MPS_GetPackHd(MpsHn *mps, MpsPackHd *out);
-
-int MPS_GetSysHdOfKind(MpsHn *mps, MpsSysHd *out, int kind);
-
-int MPS_GetSysHd(MpsHn *mps, MpsSysHd *out);
-
-int MPS_GetPesInf(MpsHn *mps, MpsPesInf *out);
-
-char *MPS_GetVersionStr(void);
-
-int MPS_Init(int nhn, MpsWork *work);
-
-int mpslib_InitLibWork(int nhn, MpsWork *work);
-
 void mpslib_InitErr(MpsErr *err);
+
 int MPS_Destroy(MpsHn *mps);
-
-int mpslib_InitLibWork(int nhn, MpsWork *work);
-
-void MPS_Finish(void);
 
 void MPSLIB_InitErrInf(MpsErr *err);
 
-
 // src: DW4 src/cri/mps.c mpslib_InitErr
-void mpslib_InitErr(MpsErr *err) {
+void mpslib_InitErr(MpsErr *err)  {
     MPSLIB_InitErrInf(err);
 }
 
-
 // src: DW4 src/cri/mps.c MPSLIB_InitErrInf
-void MPSLIB_InitErrInf(MpsErr *err) {
+void MPSLIB_InitErrInf(MpsErr *err)  {
     err->fn = 0;
     err->obj = 0;
     err->code = 0;
@@ -51,9 +31,8 @@ void MPSLIB_InitErrInf(MpsErr *err) {
 
 int mpslib_SetErrSub(MpsErr *err, int code);
 
-
 // src: DW4 src/cri/mps.c MPSLIB_SetErr
-int MPSLIB_SetErr(MpsHn *mps, int code) {
+int MPSLIB_SetErr(MpsHn *mps, int code)  {
     if (mps == 0) {
         mpslib_SetErrSub(&mps_work->err, code);
     } else {
@@ -62,10 +41,9 @@ int MPSLIB_SetErr(MpsHn *mps, int code) {
     return code;
 }
 
-
 /* Records code and, when it is an error, calls the error callback; returns the callback's result. */
 // src: DW4 src/cri/mps.c mpslib_SetErrSub
-int mpslib_SetErrSub(MpsErr *err, int code) {
+int mpslib_SetErrSub(MpsErr *err, int code)  {
     err->code = code;
     if (code != 0) {
         code = (int)err->fn;
@@ -78,10 +56,9 @@ int mpslib_SetErrSub(MpsErr *err, int code) {
 
 void mpslib_SetErrFnSub(MpsErr *err, MpsErrFn fn, void *obj);
 
-
 /* Sets the error callback of a handle, or the library's for a null handle. */
 // src: DW4 src/cri/mps.c MPS_SetErrFn
-int MPS_SetErrFn(MpsHn *mps, MpsErrFn fn, void *obj) {
+int MPS_SetErrFn(MpsHn *mps, MpsErrFn fn, void *obj)  {
     if (mps == 0) {
         mpslib_SetErrFnSub(&mps_work->err, fn, obj);
     } else {
@@ -93,16 +70,14 @@ int MPS_SetErrFn(MpsHn *mps, MpsErrFn fn, void *obj) {
     return 0;
 }
 
-
 // src: DW4 src/cri/mps.c mpslib_SetErrFnSub
-void mpslib_SetErrFnSub(MpsErr *err, MpsErrFn fn, void *obj) {
+void mpslib_SetErrFnSub(MpsErr *err, MpsErrFn fn, void *obj)  {
     err->fn = fn;
     err->obj = obj;
 }
 
-
 // src: DW4 src/cri/mps.c MPS_GetErrInf
-int MPS_GetErrInf(MpsHn *mps, MpsErr *out) {
+int MPS_GetErrInf(MpsHn *mps, MpsErr *out)  {
     if (mps == 0) {
         *out = mps_work->err;
     } else {
@@ -114,10 +89,9 @@ int MPS_GetErrInf(MpsHn *mps, MpsErr *out) {
     return 0;
 }
 
-
 /* Makes mps the current handle; -1 for a null or free handle. */
 // src: DW4 src/cri/mps.c MPSLIB_CheckHn
-int MPSLIB_CheckHn(MpsHn *mps) {
+int MPSLIB_CheckHn(MpsHn *mps)  {
     mps_curhn = mps;
     if (mps == 0) {
         return -1;
@@ -126,11 +100,11 @@ int MPSLIB_CheckHn(MpsHn *mps) {
 }
 
 MpsHn *mpslib_SearchFreeHn(void);
+
 MpsHn *mpslib_InitHn(MpsHn *mps);
 
-
 // src: DW4 src/cri/mps.c MPS_Create
-MpsHn *MPS_Create(void) {
+MpsHn *MPS_Create(void)  {
     MpsHn *mps = mpslib_SearchFreeHn();
 
     if (mps != 0) {
@@ -141,17 +115,12 @@ MpsHn *MPS_Create(void) {
 
 MpsHn *mpslib_SearchFreeHn(void);
 
-void mps_ResetPackHd(MpsPackHd *pack);
 void mpslib_InitSys(MpsSysHd *sysHd);
-void mps_ResetPesInf(MpsPesInf *pes);
 
 MpsHn *mpslib_InitHn(MpsHn *mps);
 
-void mps_ResetPackHd(MpsPackHd *pack);
-
-
 // src: DW4 src/cri/mps.c mpslib_InitSys
-void mpslib_InitSys(MpsSysHd *sysHd) {
+void mpslib_InitSys(MpsSysHd *sysHd)  {
     sysHd->headerLength = -1;
     sysHd->rateBound = -1;
     sysHd->audioBound = -1;
@@ -162,11 +131,8 @@ void mpslib_InitSys(MpsSysHd *sysHd) {
     sysHd->videoLockFlag = -1;
 }
 
-void mps_ResetPesInf(MpsPesInf *pes);
-
-
 // src: DW4 src/cri/mps.c MPS_Destroy
-int MPS_Destroy(MpsHn *mps) {
+int MPS_Destroy(MpsHn *mps)  {
     if (MPSLIB_CheckHn(mps) != 0) {
         return MPSLIB_SetErr(0, 0xFF020103);
     }

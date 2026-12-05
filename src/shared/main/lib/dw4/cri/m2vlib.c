@@ -4,15 +4,20 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define mpvhook_MbCbFn func_00150058
 #include "dw4/cri/m2v.h"
 #include "dw4/string.h"
 #include "dw4/cri/mpv.h"
 
 extern char M2VLIB_version_str[];
+
 extern char *volatile m2vlib_version_ptr;
+
 extern unsigned char m2vlib_endian_mark[4];
+
 extern M2vLibWork m2vlib_libwork;
+
 extern M2vObj *m2vlib_m2vobj;
 
 #define M2V_CHK_ENDIAN()                      \
@@ -25,24 +30,25 @@ extern M2vObj *m2vlib_m2vobj;
     } while (0)
 
 void m2vlib_SetCondAll(int no, M2vCondFn fn);
+
 M2vObj *m2vlib_SearchFreeHn(void);
+
 M2vObj *m2vlib_InitHn(M2vObj *hn);
+
 void m2vlib_InitPicAtr(M2vPicAtr *picatr);
+
 void m2vlib_InitObjTbl(void);
+
 void m2vlib_InitWork(int nobj, char *work, unsigned int size);
 
-
 // src: DW4 src/cri/m2vlib.c M2V_GetVersionStr
-char *M2V_GetVersionStr(void) {
+char *M2V_GetVersionStr(void)  {
     return M2VLIB_version_str;
 }
 
-int M2V_IsDecodable(char *buf, int size);
-
-
 /* matching construct: manual — the byte-order check is a do-while(0) macro; as a bare if its load is hoisted into the prologue */
 // src: DW4 src/cri/m2vlib.c M2V_Init
-void M2V_Init(int nobj, char *work, unsigned int size) {
+void M2V_Init(int nobj, char *work, unsigned int size)  {
     M2V_CHK_ENDIAN();
     m2vlib_version_ptr = M2VLIB_version_str;
     M2VERR_Init();
@@ -53,9 +59,8 @@ void M2V_Init(int nobj, char *work, unsigned int size) {
 
 void m2vlib_InitObjTbl(void);
 
-
 // src: DW4 src/cri/m2vlib.c m2vlib_InitWork
-void m2vlib_InitWork(int nobj, char *work, unsigned int size) {
+void m2vlib_InitWork(int nobj, char *work, unsigned int size)  {
     while (size < nobj * M2V_OBJ_WORK_SIZE + 64) {
         nobj--;
     }
@@ -67,14 +72,12 @@ void m2vlib_InitWork(int nobj, char *work, unsigned int size) {
 
 void m2vlib_InitPicAtr(M2vPicAtr *picatr);
 
-
 // src: DW4 src/cri/m2vlib.c M2V_Finish
-void M2V_Finish(void) {
+void M2V_Finish(void)  {
 }
 
-
 // src: DW4 src/cri/m2vlib.c M2V_Create
-M2vObj *M2V_Create(void) {
+M2vObj *M2V_Create(void)  {
     M2vObj *hn = m2vlib_SearchFreeHn();
 
     if (hn != 0) {
@@ -87,9 +90,8 @@ M2vObj *m2vlib_SearchFreeHn(void);
 
 typedef struct M2vCondTbl { M2vCondFn fn[16]; } M2vCondTbl;
 
-
 // src: DW4 src/cri/m2vlib.c m2vlib_InitHn
-M2vObj *m2vlib_InitHn(M2vObj *hn) {
+M2vObj *m2vlib_InitHn(M2vObj *hn)  {
     *(M2vCondTbl *)hn->cond = *(M2vCondTbl *)m2vlib_libwork.cond;
     M2VHDEC_InitHn(hn);
     m2vlib_InitPicAtr(&hn->picatr);
@@ -97,9 +99,8 @@ M2vObj *m2vlib_InitHn(M2vObj *hn) {
     return hn;
 }
 
-
 // src: DW4 src/cri/m2vlib.c M2V_Destroy
-void M2V_Destroy(M2vObj *hn) {
+void M2V_Destroy(M2vObj *hn)  {
     if (M2VLIB_CheckHn(hn) != 0) {
         M2VERR_SetCode(0, 0xFF030201);
         return;
@@ -107,14 +108,12 @@ void M2V_Destroy(M2vObj *hn) {
     hn->stat = 1;
 }
 
-
 // src: DW4 src/cri/m2vlib.c M2V_MbCbFn
-void M2V_MbCbFn(void) {
+void M2V_MbCbFn(void)  {
 }
 
-
 // src: DW4 src/cri/m2vlib.c M2V_SetCond
-void M2V_SetCond(M2vObj *hn, int no, M2vCondFn fn) {
+void M2V_SetCond(M2vObj *hn, int no, M2vCondFn fn)  {
     M2vCondFn *cond;
 
     if (no == 8 && fn == 0) {
@@ -135,9 +134,8 @@ void M2V_SetCond(M2vObj *hn, int no, M2vCondFn fn) {
 
 void m2vlib_SetCondAll(int no, M2vCondFn fn);
 
-
 // src: DW4 src/cri/m2vlib.c M2VLIB_CheckHn
-int M2VLIB_CheckHn(M2vObj *hn) {
+int M2VLIB_CheckHn(M2vObj *hn)  {
     m2vlib_m2vobj = hn;
     if (hn == 0) {
         return -1;

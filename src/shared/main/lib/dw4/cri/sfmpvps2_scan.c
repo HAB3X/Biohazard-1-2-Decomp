@@ -3,6 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */
@@ -16,81 +17,51 @@
 #include "dw4/cri/sfd.h"
 #include "dw4/cri/mpv.h"
 
-#define D_ENABLER ((volatile unsigned int *)0x1000F520)
-#define D_ENABLEW ((volatile unsigned int *)0x1000F590)
-#define D3_CHCR ((volatile unsigned int *)0x1000B000)
-#define D4_CHCR ((volatile unsigned int *)0x1000B400)
-#define D4_MADR ((volatile unsigned int *)0x1000B410)
-#define D4_QWC  ((volatile unsigned int *)0x1000B420)
-#define D4_TADR ((volatile unsigned int *)0x1000B430)
-#define REG(a) (*(volatile int *)(a))
-#define UNCACHED(address) (((address) & 0x0FFFFFFF) | 0x20000000)
-#define PHYSICAL(address) ((address) & 0x0FFFFFFF)
-
 extern int sfmpvp_scempeg_useflag;
-extern sceMpeg sfmpvp_bkup_buf;
-extern int sfmpvp_mpeg_errflg;
-extern char sfmpvp_mpeg_errdata[8];
 
-extern int DeleteSema(int sema);
 void sfmpvp_ConsumePsc(SfdPly *player);
 
 int mpegError(sceMpeg *mp, sceMpegCbDataError *cbdata, SfdPly *player);
+
 int sfmpvps2_ExecIpu(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player);
+
 int mpegStopDMA(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player);
+
 int mpegRestartDMA(int unused0, int unused1, SfdPly *player);
 
-extern char sfmpv_seqend_codes[16];
-
 int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, SfdIpuEntry *entries, int entryCount);
-int viBufReset(SfdIpuStream *stream);
-void scTag2(long long *tag, long long addr, long long id, long long qwc);
-void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **second, int *secondSize);
+
 int viBufAddDMA(SfdIpuStream *stream);
-void viBufEndPut(SfdIpuStream *stream, int bytes);
+
 int viBufUnput(SfdIpuStream *stream, int count);
+
 int viBufStopDMA(SfdIpuStream *stream);
+
 int viBufRestartDMA(SfdIpuStream *stream);
+
 int viBufDelete(SfdIpuStream *stream);
-void viBufFlush(SfdIpuStream *stream);
+
 int sfmpvp_PutVibuf(SfdIpuStream *stream, char *src, int pos);
+
 void sfmpvp_SaveMpvp(SfdPly *player);
+
 void sfmpvp_RestoreMpvp(SfdPly *player);
-int copy2area(char *buf, int size, char *dst, int cap, char *src, int pos, char *data, int len);
-
-int getFIFOindex(SfdIpuStream *stream, int position);
-
-void sfmpvps2_setD3_CHCR(unsigned int chcr);
-
-void setD4_CHCR(unsigned int chcr);
-
-void scTag2(long long *tag, long long addr, long long id, long long qwc);
-
-void viBufEndPut(SfdIpuStream *stream, int bytes);
 
 int viBufUnput(SfdIpuStream *stream, int count);
 
 int viBufStopDMA(SfdIpuStream *stream);
 
 int viBufDelete(SfdIpuStream *stream);
-
-void viBufFlush(SfdIpuStream *stream);
-
-void SFD_SetSceMpeg(int enable);
-
 
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_IsSceMpegUsed
-int SFMPVP_IsSceMpegUsed(void *sfd) {
+int SFMPVP_IsSceMpegUsed(void *sfd)  {
     SfdPly *player = sfd;
     SfdMpv *mpv = player->trn[2].hn.mpv;
     return mpv->ipu.enabled != 0;
 }
 
-void SFMPVP_Init(void);
-
-
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_GetViBufInf
-void SFMPVP_GetViBufInf(SfdPly *player, int *bytes, int *position, int *start, int *end) {
+void SFMPVP_GetViBufInf(SfdPly *player, int *bytes, int *position, int *start, int *end)  {
     SfdMpv *mpv = player->trn[2].hn.mpv;
     SfdIpuStream *stream = &mpv->ipu.stream;
     *bytes = stream->bytes;
@@ -99,9 +70,8 @@ void SFMPVP_GetViBufInf(SfdPly *player, int *bytes, int *position, int *start, i
     *end = (stream->queuedSct << 11) + stream->restBytes;
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Create
-void SFMPVP_Create(void *sfd) {
+void SFMPVP_Create(void *sfd)  {
     SfdPly *player = sfd;
     SfdMpv *mpv = player->trn[2].hn.mpv;
     SfdMpvCond *cond = &mpv->cond;
@@ -160,9 +130,8 @@ void SFMPVP_Create(void *sfd) {
     ctl->value = 0;
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c SFD_GetSceErrMessage
-char *SFD_GetSceErrMessage(void *sfd) {
+char *SFD_GetSceErrMessage(void *sfd)  {
     SfdPly *player = sfd;
     SfdMpv *mpv = player->trn[2].hn.mpv;
     return mpv->ipu.error.errMessage;
@@ -178,9 +147,8 @@ int mpegStopDMA(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player);
 
 int mpegRestartDMA(int unused0, int unused1, SfdPly *player);
 
-
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Destroy
-void SFMPVP_Destroy(void *sfd) {
+void SFMPVP_Destroy(void *sfd)  {
     SfdPly *player = sfd;
     SfdMpv *mpv;
     if (SFMPVP_IsSceMpegUsed(player)) {
@@ -199,9 +167,8 @@ void sfmpvp_SaveMpvp(SfdPly *player);
 
 void sfmpvp_RestoreMpvp(SfdPly *player);
 
-
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Put
-int SFMPVP_Put(void *sfd, char *src, int pos) {
+int SFMPVP_Put(void *sfd, char *src, int pos)  {
     SfdPly *player = sfd;
     SfdMpv *mpv;
     if (SFMPVP_IsSceMpegUsed(player) == 0) {
@@ -211,9 +178,8 @@ int SFMPVP_Put(void *sfd, char *src, int pos) {
     return sfmpvp_PutVibuf(&mpv->ipu.stream, src, pos);
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Unput
-int SFMPVP_Unput(void *sfd, int count) {
+int SFMPVP_Unput(void *sfd, int count)  {
     SfdPly *player = sfd;
     SfdMpv *mpv;
     if (SFMPVP_IsSceMpegUsed(player) == 0) {
@@ -223,13 +189,8 @@ int SFMPVP_Unput(void *sfd, int count) {
     return viBufUnput(&mpv->ipu.stream, count);
 }
 
-void sfmpvps2_StopIpu(void *sfd, int value);
-
-int copy2area(char *buf, int size, char *dst, int cap, char *src, int pos, char *data, int len);
-
-
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_DecodeFrmSj
-int SFMPVP_DecodeFrmSj(MpvHn *hn, SfdSj *sj, SfdFrmPara *para, SfdPly *player) {
+int SFMPVP_DecodeFrmSj(MpvHn *hn, SfdSj *sj, SfdFrmPara *para, SfdPly *player)  {
     SfdMpv *mpv;
     SfdIpuStream *stream;
     SfdIpuCtl *ipu;
@@ -262,21 +223,17 @@ int SFMPVP_DecodeFrmSj(MpvHn *hn, SfdSj *sj, SfdFrmPara *para, SfdPly *player) {
     return ipu->endSent ? -3 : result;
 }
 
-
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_GetFrameCount
-int SFMPVP_GetFrameCount(void *sfd) {
+int SFMPVP_GetFrameCount(void *sfd)  {
     SfdPly *player = sfd;
     SfdMpv *mpv = player->trn[2].hn.mpv;
     return mpv->ipu.mpeg.frameCount;
 }
 
-void SFMPVP_SearchPsc(void *sfd, unsigned char *data, int size);
-
 void sfmpvp_ConsumePsc(SfdPly *player);
 
-
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_IsPscEnough
-int SFMPVP_IsPscEnough(void *sfd) {
+int SFMPVP_IsPscEnough(void *sfd)  {
     SfdPly *player = sfd;
     SfdMpv *mpv;
     SfdIpuCtl *ctl;
@@ -292,11 +249,8 @@ int SFMPVP_IsPscEnough(void *sfd) {
     return 1;
 }
 
-sceMpeg *SFMPVP_GetSceMpegHn(SfdPly *player);
-
-int SFMPVP_GetSizeSceMpegHn(void);
 int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, SfdIpuEntry *entries, int entryCount);
-int viBufReset(SfdIpuStream *stream);
-void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **second, int *secondSize);
+
 int viBufAddDMA(SfdIpuStream *stream);
+
 int viBufRestartDMA(SfdIpuStream *stream);

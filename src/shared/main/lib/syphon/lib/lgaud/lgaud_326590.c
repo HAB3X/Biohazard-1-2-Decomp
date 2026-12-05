@@ -6,11 +6,13 @@
    declaration here. */
 
 typedef struct { char days[12]; } MonthTable;
+
 typedef struct { char pad[5]; unsigned char day; unsigned char month; unsigned char year; } Date;
+
 extern const unsigned int D_002323B8[4];
 
 // src: SYPHON src/lib/lgaud/lgaud_326590.c subdate
-void subdate(Date* d) {
+void subdate(Date* d)  {
     MonthTable t = (*(MonthTable*)D_002323B8);
     d->day--;
     if (d->year % 4 == 0) {
@@ -28,10 +30,11 @@ void subdate(Date* d) {
 }
 
 typedef struct { unsigned char a, b, min, hour; } T326638;
+
 extern void adddate(T326638* t);
 
 // src: SYPHON src/lib/lgaud/lgaud_326590.c addhour
-void addhour(T326638* t) {
+void addhour(T326638* t)  {
     if (++t->hour == 24) {
         t->hour = 0;
         adddate(t);
@@ -39,28 +42,24 @@ void addhour(T326638* t) {
 }
 
 typedef struct { unsigned char a, b, min, hour; } T326668;
+
 #if 0 /* merge_units */
+
 extern void subdate(T326668* t);
+
 #endif /* merge_units */
 #define subdate(a0) (subdate((Date *)(a0))) /* merge_units */
-
-void subhour(T326668* t);
 #undef subdate /* merge_units */
 
 typedef struct { unsigned char a, b, min, d; } T326690;
-extern void convertfrombcd(T326690* t);
+
 #if 0 /* merge_units */
+
 extern void addhour(T326690* t);
+
 #endif /* merge_units */
 #define addhour(a0) (addhour((T326638 *)(a0))) /* merge_units */
-
 #if 0 /* merge_units */
-extern void subhour(T326690* t);
 #endif /* merge_units */
-#define subhour(a0) (subhour((T326668 *)(a0))) /* merge_units */
-
-extern void converttobcd(T326690* t);
-void AdjustTime(T326690* t, int delta);
 #undef addhour /* merge_units */
 #undef subhour /* merge_units */
-

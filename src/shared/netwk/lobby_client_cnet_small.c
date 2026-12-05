@@ -1,6 +1,6 @@
-/* Small functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: capcom, lobby client (cnet)). */
+/* NETWK.BIN: short functions of the lobby server client. */
+#include "common.h"
 #include "mh1/lbnet.h"
-
 
 int func_00556880();
 int __cnet_SendSet_LoginFinish();
@@ -23,7 +23,6 @@ void _cnet_RecvFromLbs_RequestTelephoneNumber(void) {
 }
 
 void _cnet_RecvFromLbs_RequestPersonalDataRegist(void) {
-
 }
 
 s32 func_005597A0(u16 *arg0) {
@@ -47,11 +46,9 @@ s32 cnetGet_Room_LastRecvNumber(u16 *arg0) {
 }
 
 void func_0055C570(void) {
-
 }
 
 void func_0055C580(void) {
-
 }
 
 s32 cnLBS_Get_AllocationProgressCount(u16 *arg0) {
@@ -64,16 +61,23 @@ s32 func_0055EC90(u16 *arg0) {
     return 0;
 }
 
-void _cnet_RecvFromLbs_NoticePatchFooter(void) {
+/* Sends command 0xBD with a halfword; returns the packet's sequence number. */
+int __cnet_Send_PatchLineCheck(int value) {
+    int seq = (u16)SetSendCommand(&send_work, 0xBD);
 
+    SetSendData16(&send_work, value);
+    SetSendCommandLen(&send_work);
+    Write_Socket(&send_work);
+    return seq;
+}
+
+void _cnet_RecvFromLbs_NoticePatchFooter(void) {
 }
 
 void _cnet_RecvFromLbs_RequestRegurationVersion(void) {
-
 }
 
 void _cnet_RecvFromLbs_NoticeRegurationAddress(void) {
-
 }
 
 void _cnet_RecvFromLbs_AnswerRegurationData(void) {
@@ -81,7 +85,6 @@ void _cnet_RecvFromLbs_AnswerRegurationData(void) {
 }
 
 void func_00560AE0(void) {
-
 }
 
 void func_00560AF0(void) {
@@ -89,5 +92,4 @@ void func_00560AF0(void) {
 }
 
 void func_00560F80(void) {
-
 }

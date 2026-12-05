@@ -32,33 +32,18 @@ extern struct stat {
 
 #define S_IFCHR 0x2000
 #define EIO 5
-#define ENOMEM 12
-
-#define INTC_STAT (*(volatile int *)0x1000f000)
-#define INTC_VBLANK_START 4
-
 #define STDIN 0
 #define STDOUT 1
-#define STDERR 2
-
-void SetVSyncFlag(int *flag, unsigned long *time);
-void *EndOfHeap(void);
 
 extern int ttyinit;
 
-
 // src: DW4 src/sony/libkernl/glue.c sceResetttyinit
-void sceResetttyinit(void) {
+void sceResetttyinit(void)  {
     ttyinit = 0;
 }
 
-void VSync(void);
-
-long VSync2(void);
-
-
 // src: DW4 src/sony/libkernl/glue.c write
-int write(int fd, void *buf, int size) {
+int write(int fd, void *buf, int size)  {
     if ((unsigned int)(fd - STDOUT) < 2) {
         if (ttyinit == 0) {
             if (sceTtyInit() == 0) goto err;
@@ -70,9 +55,8 @@ err:
     return -1;
 }
 
-
 // src: DW4 src/sony/libkernl/glue.c read
-int read(int fd, void *buf, int size) {
+int read(int fd, void *buf, int size)  {
     if (fd == STDIN) {
         if (ttyinit == 0) {
             if (sceTtyInit() == 0) goto err;
@@ -84,73 +68,61 @@ err:
     return -1;
 }
 
-
 // src: DW4 src/sony/libkernl/glue.c open
-int open(void) {
+int open(void)  {
     *__errno() = EIO;
     return -1;
 }
 
-
 // src: DW4 src/sony/libkernl/glue.c close
-int close(int fd) {
+int close(int fd)  {
     return -1;
 }
-
 
 // src: DW4 src/sony/libkernl/glue.c ioctl
-int ioctl(void) {
+int ioctl(void)  {
     return -1;
 }
-
 
 // src: DW4 src/sony/libkernl/glue.c lseek
-int lseek(int fd, int offset, int whence) {
+int lseek(int fd, int offset, int whence)  {
     return -1;
 }
 
-void *sbrk(int incr);
-
-
 // src: DW4 src/sony/libkernl/glue.c isatty
-int isatty(int fd) {
+int isatty(int fd)  {
     return 1;
 }
 
-
 // src: DW4 src/sony/libkernl/glue.c fstat
-int fstat(int fd, struct stat *st) {
+int fstat(int fd, struct stat *st)  {
     st->st_blksize = 0;
     st->st_mode = S_IFCHR;
     return 0;
 }
 
-
 // src: DW4 src/sony/libkernl/glue.c getpid
-int getpid(void) {
+int getpid(void)  {
     return 1;
 }
 
-
 /* signalling the process itself exits */
 // src: DW4 src/sony/libkernl/glue.c kill
-int kill(int pid, int sig) {
+int kill(int pid, int sig)  {
     if (pid == 1) {
         Exit(sig);
     }
     return 0;
 }
 
-
 // src: DW4 src/sony/libkernl/glue.c stat_glue
-int stat_glue(void) {
+int stat_glue(void)  {
     *__errno() = EIO;
     return -1;
 }
 
-
 // src: DW4 src/sony/libkernl/glue.c unlink
-int unlink(void) {
+int unlink(void)  {
     *__errno() = EIO;
     return -1;
 }

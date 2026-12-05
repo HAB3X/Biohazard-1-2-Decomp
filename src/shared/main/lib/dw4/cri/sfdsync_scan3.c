@@ -3,6 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
@@ -13,19 +14,8 @@
 #include "dw4/cri/uty.h"
 #include "dw4/cri/sfd.h"
 
-int SFD_SetConcatPlay(void *sfd);
-
-int SFCON_IsEndcodeSkip(void *sfd);
-
-int SFCON_IsSystemEndcodeSkip(void *sfd);
-
-int SFCON_IsVideoEndcodeSkip(void *sfd);
-
-int SFCON_UpdateConcatTime(void *sfd, int amount);
-
-
 // src: DW4 src/cri/sfdsync.c SFCON_WriteTotSmplQue
-int SFCON_WriteTotSmplQue(void *sfd, int pts, int last) {
+int SFCON_WriteTotSmplQue(void *sfd, int pts, int last)  {
     SfdPly *hn = sfd;
     SfdTim *tim = &hn->tim;
     char guard[16];
@@ -41,7 +31,3 @@ int SFCON_WriteTotSmplQue(void *sfd, int pts, int last) {
     sfd_Unlock(guard);
     return ok;
 }
-
-int SFCON_ReadTotSmplQue(SfdPly *hn, int *pts, int *last);
-
-int SFD_GetTimePerFile(SfdPly *hn, int *time, int *unit, int *pos);

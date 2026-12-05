@@ -89,7 +89,6 @@ Boston, MA 02111-1307, USA.  */
 #define L_si_to_df
 #define L_sf_to_si
 #define L_df_to_si
-#define L_f_to_usi
 #define L_df_to_usi
 #define L_negate_sf
 #define L_negate_df
@@ -126,48 +125,78 @@ Boston, MA 02111-1307, USA.  */
    external to abort if abort is not used by the function, and the stubs
    are referenced from within libc, since libgcc goes before and after the
    system library.  */
-
 #ifdef EXTENDED_FLOAT_STUBS
-__truncxfsf2 (){ abort(); }
-__extendsfxf2 (){ abort(); }
-__addxf3 (){ abort(); }
-__divxf3 (){ abort(); }
-__eqxf2 (){ abort(); }
-__extenddfxf2 (){ abort(); }
-__gtxf2 (){ abort(); }
-__lexf2 (){ abort(); }
-__ltxf2 (){ abort(); }
-__mulxf3 (){ abort(); }
-__negxf2 (){ abort(); }
-__nexf2 (){ abort(); }
-__subxf3 (){ abort(); }
-__truncxfdf2 (){ abort(); }
 
-__trunctfsf2 (){ abort(); }
-__extendsftf2 (){ abort(); }
-__addtf3 (){ abort(); }
-__divtf3 (){ abort(); }
-__eqtf2 (){ abort(); }
-__extenddftf2 (){ abort(); }
-__gttf2 (){ abort(); }
-__letf2 (){ abort(); }
-__lttf2 (){ abort(); }
-__multf3 (){ abort(); }
-__negtf2 (){ abort(); }
-__netf2 (){ abort(); }
-__subtf3 (){ abort(); }
-__trunctfdf2 (){ abort(); }
-__gexf2 (){ abort(); }
-__fixxfsi (){ abort(); }
-__floatsixf (){ abort(); }
+__truncxfsf2 () { abort(); }
+
+__extendsfxf2 () { abort(); }
+
+__addxf3 () { abort(); }
+
+__divxf3 () { abort(); }
+
+__eqxf2 () { abort(); }
+
+__extenddfxf2 () { abort(); }
+
+__gtxf2 () { abort(); }
+
+__lexf2 () { abort(); }
+
+__ltxf2 () { abort(); }
+
+__mulxf3 () { abort(); }
+
+__negxf2 () { abort(); }
+
+__nexf2 () { abort(); }
+
+__subxf3 () { abort(); }
+
+__truncxfdf2 () { abort(); }
+
+__trunctfsf2 () { abort(); }
+
+__extendsftf2 () { abort(); }
+
+__addtf3 () { abort(); }
+
+__divtf3 () { abort(); }
+
+__eqtf2 () { abort(); }
+
+__extenddftf2 () { abort(); }
+
+__gttf2 () { abort(); }
+
+__letf2 () { abort(); }
+
+__lttf2 () { abort(); }
+
+__multf3 () { abort(); }
+
+__negtf2 () { abort(); }
+
+__netf2 () { abort(); }
+
+__subtf3 () { abort(); }
+
+__trunctfdf2 () { abort(); }
+
+__gexf2 () { abort(); }
+
+__fixxfsi () { abort(); }
+
+__floatsixf () { abort(); }
+
 #else	/* !EXTENDED_FLOAT_STUBS, rest of file */
 
-
 typedef float SFtype __attribute__ ((mode (SF)));
+
 typedef float DFtype __attribute__ ((mode (DF)));
 
-typedef int HItype __attribute__ ((mode (HI)));
 typedef int SItype __attribute__ ((mode (SI)));
+
 typedef int DItype __attribute__ ((mode (DI)));
 
 /* The type of the result of a fp compare */
@@ -176,17 +205,16 @@ typedef int DItype __attribute__ ((mode (DI)));
 #endif
 
 typedef unsigned int UHItype __attribute__ ((mode (HI)));
+
 typedef unsigned int USItype __attribute__ ((mode (SI)));
+
 typedef unsigned int UDItype __attribute__ ((mode (DI)));
 
 #define MAX_SI_INT   ((SItype) ((unsigned) (~0)>>1))
 #define MAX_USI_INT  ((USItype) ~0)
-
-
 #ifdef FLOAT_ONLY
 #define NO_DI_MODE
 #endif
-
 #ifdef FLOAT
 #	define NGARDS    7L
 #	define GARDROUND 0x3f
@@ -203,14 +231,16 @@ typedef unsigned int UDItype __attribute__ ((mode (DI)));
 #	define pack_d __pack_f
 #	define unpack_d __unpack_f
 #	define __fpcmp_parts __fpcmp_parts_f
-	typedef USItype fractype;
-	typedef UHItype halffractype;
-	typedef SFtype FLO_type;
-	typedef SItype intfrac;
+
+typedef USItype fractype;
+
+typedef UHItype halffractype;
+
+typedef SFtype FLO_type;
+
+typedef SItype intfrac;
 
 #else
-#	define PREFIXFPDP dp
-#	define PREFIXSFDF df
 #	define NGARDS 8L
 #	define GARDROUND 0x7f
 #	define GARDMASK  0xff
@@ -226,12 +256,16 @@ typedef unsigned int UDItype __attribute__ ((mode (DI)));
 #	define pack_d __pack_d
 #	define unpack_d __unpack_d
 #	define __fpcmp_parts __fpcmp_parts_d
-	typedef UDItype fractype;
-	typedef USItype halffractype;
-	typedef DFtype FLO_type;
-	typedef DItype intfrac;
-#endif
 
+typedef UDItype fractype;
+
+typedef USItype halffractype;
+
+typedef DFtype FLO_type;
+
+typedef DItype intfrac;
+
+#endif
 #ifdef US_SOFTWARE_GOFAST
 #	ifdef FLOAT
 #		define add 		fpadd
@@ -294,8 +328,6 @@ typedef unsigned int UDItype __attribute__ ((mode (DI)));
 #		define df_to_sf		__truncdfsf2
 #	endif
 #endif
-
-
 #ifndef INLINE
 #define INLINE __inline__
 #endif
@@ -309,14 +341,11 @@ typedef unsigned int UDItype __attribute__ ((mode (DI)));
    (double::FRAC_BITS+double::NGARDS-(float::FRAC_BITS-float::NGARDS))
  */
 #define F_D_BITOFF (52+8-(23+7))
-
-
 #define NORMAL_EXPMIN (-(EXPBIAS)+1)
 #define IMPLICIT_1 (1LL<<(FRACBITS+NGARDS))
 #define IMPLICIT_2 (1LL<<(FRACBITS+1+NGARDS))
 
 /* common types */
-
 typedef enum
 {
   CLASS_SNAN,
@@ -384,13 +413,10 @@ typedef union
 }
 FLO_union_type;
 
-
 /* end of header */
 
 /* IEEE "special" number predicates */
-
 #ifdef NO_NANS
-
 #define nan() 0
 #define isnan(x) 0
 #define isinf(x) 0
@@ -398,18 +424,17 @@ FLO_union_type;
 
 /* nan () is left out of this copy: its static `thenan` is data, which stays in the game's data, and no
    function built from this copy uses it. */
-
 INLINE
 static int
 isnan ( fp_number_type *  x)
-{
+ {
   return x->class == CLASS_SNAN || x->class == CLASS_QNAN;
 }
 
 INLINE
 static int
 isinf ( fp_number_type *  x)
-{
+ {
   return x->class == CLASS_INFINITY;
 }
 
@@ -418,23 +443,24 @@ isinf ( fp_number_type *  x)
 INLINE
 static int
 iszero ( fp_number_type *  x)
-{
+ {
   return x->class == CLASS_ZERO;
 }
 
 INLINE 
 static void
 flip_sign ( fp_number_type *  x)
-{
+ {
   x->sign = !x->sign;
 }
 
 extern FLO_type pack_d ( fp_number_type * );
 
 #if defined(L_pack_df) || defined(L_pack_sf)
+
 FLO_type
 pack_d ( fp_number_type *  src)
-{
+ {
   FLO_union_type dst;
   fractype fraction = src->fraction.ll;	/* wasn't unsigned before? */
   int sign = src->sign;
@@ -539,14 +565,16 @@ pack_d ( fp_number_type *  src)
 
   return dst.value;
 }
+
 #endif
 
 extern void unpack_d (FLO_union_type *, fp_number_type *);
 
 #if defined(L_unpack_df) || defined(L_unpack_sf)
+
 void
 unpack_d (FLO_union_type * src, fp_number_type * dst)
-{
+ {
   /* We previously used bitfields to store the number, but this doesn't
      handle little/big endian systems conveniently, so use shifts and
      masks */
@@ -631,14 +659,15 @@ unpack_d (FLO_union_type * src, fp_number_type * dst)
       dst->fraction.ll = (fraction << NGARDS) | IMPLICIT_1;
     }
 }
-#endif
 
+#endif
 #if defined(L_addsub_sf) || defined(L_addsub_df)
+
 static fp_number_type *
 _fpadd_parts (fp_number_type * a,
 	      fp_number_type * b,
 	      fp_number_type * tmp)
-{
+ {
   intfrac tfraction;
 
   /* Put commonly used fields in local variables.  */
@@ -776,7 +805,7 @@ _fpadd_parts (fp_number_type * a,
 
 FLO_type
 add (FLO_type arg_a, FLO_type arg_b)
-{
+ {
   fp_number_type a;
   fp_number_type b;
   fp_number_type tmp;
@@ -792,7 +821,7 @@ add (FLO_type arg_a, FLO_type arg_b)
 
 FLO_type
 sub (FLO_type arg_a, FLO_type arg_b)
-{
+ {
   fp_number_type a;
   fp_number_type b;
   fp_number_type tmp;
@@ -807,14 +836,15 @@ sub (FLO_type arg_a, FLO_type arg_b)
 
   return pack_d (res);
 }
-#endif
 
+#endif
 #if defined(L_mul_sf) || defined(L_mul_df)
+
 static INLINE fp_number_type *
 _fpmul_parts ( fp_number_type *  a,
 	       fp_number_type *  b,
 	       fp_number_type * tmp)
-{
+ {
   fractype low = 0;
   fractype high = 0;
 
@@ -982,7 +1012,7 @@ _fpmul_parts ( fp_number_type *  a,
 
 FLO_type
 multiply (FLO_type arg_a, FLO_type arg_b)
-{
+ {
   fp_number_type a;
   fp_number_type b;
   fp_number_type tmp;
@@ -995,13 +1025,14 @@ multiply (FLO_type arg_a, FLO_type arg_b)
 
   return pack_d (res);
 }
-#endif
 
+#endif
 #if defined(L_div_sf) || defined(L_div_df)
+
 static INLINE fp_number_type *
 _fpdiv_parts (fp_number_type * a,
 	      fp_number_type * b)
-{
+ {
   fractype bit;
   fractype numerator;
   fractype denominator;
@@ -1089,7 +1120,7 @@ _fpdiv_parts (fp_number_type * a,
 
 FLO_type
 divide (FLO_type arg_a, FLO_type arg_b)
-{
+ {
   fp_number_type a;
   fp_number_type b;
   fp_number_type *res;
@@ -1101,20 +1132,21 @@ divide (FLO_type arg_a, FLO_type arg_b)
 
   return pack_d (res);
 }
+
 #endif
 
 int __fpcmp_parts (fp_number_type * a, fp_number_type *b);
 
 #if defined(L_fpcmp_parts_sf) || defined(L_fpcmp_parts_df)
+
 /* according to the demo, fpcmp returns a comparison with 0... thus
    a<b -> -1
    a==b -> 0
    a>b -> +1
  */
-
 int
 __fpcmp_parts (fp_number_type * a, fp_number_type * b)
-{
+ {
 #if 0
   /* either nan -> unordered. Must be checked outside of this routine. */
   if (isnan (a) && isnan (b))
@@ -1188,12 +1220,13 @@ __fpcmp_parts (fp_number_type * a, fp_number_type * b)
   /* after all that, they're equal. */
   return 0;
 }
-#endif
 
+#endif
 #if defined(L_compare_sf) || defined(L_compare_df)
+
 CMPtype
 compare (FLO_type arg_a, FLO_type arg_b)
-{
+ {
   fp_number_type a;
   fp_number_type b;
 
@@ -1202,16 +1235,16 @@ compare (FLO_type arg_a, FLO_type arg_b)
 
   return __fpcmp_parts (&a, &b);
 }
-#endif
 
+#endif
 #ifndef US_SOFTWARE_GOFAST
 
 /* These should be optimized for their specific tasks someday.  */
-
 #if defined(L_eq_sf) || defined(L_eq_df)
+
 CMPtype
 _eq_f2 (FLO_type arg_a, FLO_type arg_b)
-{
+ {
   fp_number_type a;
   fp_number_type b;
 
@@ -1223,12 +1256,13 @@ _eq_f2 (FLO_type arg_a, FLO_type arg_b)
 
   return __fpcmp_parts (&a, &b) ;
 }
-#endif
 
+#endif
 #if defined(L_ne_sf) || defined(L_ne_df)
+
 CMPtype
 _ne_f2 (FLO_type arg_a, FLO_type arg_b)
-{
+ {
   fp_number_type a;
   fp_number_type b;
 
@@ -1240,12 +1274,13 @@ _ne_f2 (FLO_type arg_a, FLO_type arg_b)
 
   return  __fpcmp_parts (&a, &b) ;
 }
-#endif
 
+#endif
 #if defined(L_gt_sf) || defined(L_gt_df)
+
 CMPtype
 _gt_f2 (FLO_type arg_a, FLO_type arg_b)
-{
+ {
   fp_number_type a;
   fp_number_type b;
 
@@ -1257,12 +1292,13 @@ _gt_f2 (FLO_type arg_a, FLO_type arg_b)
 
   return __fpcmp_parts (&a, &b);
 }
-#endif
 
+#endif
 #if defined(L_ge_sf) || defined(L_ge_df)
+
 CMPtype
 _ge_f2 (FLO_type arg_a, FLO_type arg_b)
-{
+ {
   fp_number_type a;
   fp_number_type b;
 
@@ -1273,12 +1309,13 @@ _ge_f2 (FLO_type arg_a, FLO_type arg_b)
     return -1;			/* false, truth >= 0 */
   return __fpcmp_parts (&a, &b) ;
 }
-#endif
 
+#endif
 #if defined(L_lt_sf) || defined(L_lt_df)
+
 CMPtype
 _lt_f2 (FLO_type arg_a, FLO_type arg_b)
-{
+ {
   fp_number_type a;
   fp_number_type b;
 
@@ -1290,12 +1327,13 @@ _lt_f2 (FLO_type arg_a, FLO_type arg_b)
 
   return __fpcmp_parts (&a, &b);
 }
-#endif
 
+#endif
 #if defined(L_le_sf) || defined(L_le_df)
+
 CMPtype
 _le_f2 (FLO_type arg_a, FLO_type arg_b)
-{
+ {
   fp_number_type a;
   fp_number_type b;
 
@@ -1307,14 +1345,14 @@ _le_f2 (FLO_type arg_a, FLO_type arg_b)
 
   return __fpcmp_parts (&a, &b) ;
 }
+
 #endif
-
 #endif /* ! US_SOFTWARE_GOFAST */
-
 #if defined(L_si_to_sf) || defined(L_si_to_df)
+
 FLO_type
 si_to_float (SItype arg_a)
-{
+ {
   fp_number_type in;
 
   in.class = CLASS_NUMBER;
@@ -1347,12 +1385,13 @@ si_to_float (SItype arg_a)
     }
   return pack_d (&in);
 }
-#endif
 
+#endif
 #if defined(L_sf_to_si) || defined(L_df_to_si)
+
 SItype
 float_to_si (FLO_type arg_a)
-{
+ {
   fp_number_type a;
   SItype tmp;
 
@@ -1372,19 +1411,19 @@ float_to_si (FLO_type arg_a)
   tmp = a.fraction.ll >> ((FRACBITS + NGARDS) - a.normal_exp);
   return a.sign ? (-tmp) : (tmp);
 }
-#endif
 
+#endif
 #if defined(L_sf_to_usi) || defined(L_df_to_usi)
 #ifdef US_SOFTWARE_GOFAST
+
 /* While libgcc2.c defines its own __fixunssfsi and __fixunsdfsi routines,
    we also define them for GOFAST because the ones in libgcc2.c have the
    wrong names and I'd rather define these here and keep GOFAST CYG-LOC's
    out of libgcc2.c.  We can't define these here if not GOFAST because then
    there'd be duplicate copies.  */
-
 USItype
 float_to_usi (FLO_type arg_a)
-{
+ {
   fp_number_type a;
 
   unpack_d ((FLO_union_type *) & arg_a, &a);
@@ -1408,30 +1447,31 @@ float_to_usi (FLO_type arg_a)
   else
     return a.fraction.ll >> ((FRACBITS + NGARDS) - a.normal_exp);
 }
-#endif
-#endif
 
+#endif
+#endif
 #if defined(L_negate_sf) || defined(L_negate_df)
+
 FLO_type
 negate (FLO_type arg_a)
-{
+ {
   fp_number_type a;
 
   unpack_d ((FLO_union_type *) & arg_a, &a);
   flip_sign (&a);
   return pack_d (&a);
 }
+
 #endif
-
 #ifdef FLOAT
-
 #if defined(L_make_sf)
+
 SFtype
 __make_fp(fp_class_type class,
 	     unsigned int sign,
 	     int exp, 
 	     USItype frac)
-{
+ {
   fp_number_type in;
 
   in.class = class;
@@ -1440,40 +1480,40 @@ __make_fp(fp_class_type class,
   in.fraction.ll = frac;
   return pack_d (&in);
 }
-#endif
 
+#endif
 #ifndef FLOAT_ONLY
 
 /* This enables one to build an fp library that supports float but not double.
    Otherwise, we would get an undefined reference to __make_dp.
    This is needed for some 8-bit ports that can't handle well values that
    are 8-bytes in size, so we just don't support double for them at all.  */
-
 extern DFtype __make_dp (fp_class_type, unsigned int, int, UDItype frac);
 
 #if defined(L_sf_to_df)
+
 DFtype
 sf_to_df (SFtype arg_a)
-{
+ {
   fp_number_type in;
 
   unpack_d ((FLO_union_type *) & arg_a, &in);
   return __make_dp (in.class, in.sign, in.normal_exp,
 		    ((UDItype) in.fraction.ll) << F_D_BITOFF);
 }
-#endif
 
 #endif
 #endif
-
+#endif
 #ifndef FLOAT
 
 extern SFtype __make_fp (fp_class_type, unsigned int, int, USItype);
 
 #if defined(L_make_df)
+
 DFtype
 __make_dp (fp_class_type class, unsigned int sign, int exp, UDItype frac)
-{
+ {
   fp_number_type in;
 
   in.class = class;
@@ -1482,12 +1522,13 @@ __make_dp (fp_class_type class, unsigned int sign, int exp, UDItype frac)
   in.fraction.ll = frac;
   return pack_d (&in);
 }
-#endif
 
+#endif
 #if defined(L_df_to_sf)
+
 SFtype
 df_to_sf (DFtype arg_a)
-{
+ {
   fp_number_type in;
   USItype sffrac;
 
@@ -1502,7 +1543,7 @@ df_to_sf (DFtype arg_a)
 
   return __make_fp (in.class, in.sign, in.normal_exp, sffrac);
 }
-#endif
 
+#endif
 #endif
 #endif /* !EXTENDED_FLOAT_STUBS */

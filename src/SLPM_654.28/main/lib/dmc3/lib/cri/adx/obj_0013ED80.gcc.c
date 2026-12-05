@@ -4,23 +4,20 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define func_0013ED88 SFX_GetOutZoffset
 
 // src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c func_0013EE20
-int func_0013EE20(p0) char *p0; {
+int func_0013EE20(p0) char *p0;  {
     return *(int *)(p0 + 40);
 }
 
-
 // src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c func_0013ED88
-int func_0013ED88(p0) char *p0; {
+int func_0013ED88(p0) char *p0;  {
     return *(int *)(p0 + 44);
 }
 
-
 // src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c func_0013EE28
-int func_0013EE28(p0) char *p0; {
+int func_0013EE28(p0) char *p0;  {
     return *(int *)(p0 + 48);
 }
-
-int func_0013ED98();

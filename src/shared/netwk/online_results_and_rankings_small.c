@@ -1,7 +1,7 @@
-/* Small functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: outbreak, online results and rankings). */
+/* NETWK.BIN: short functions of the online results and rankings screens. */
+#include "common.h"
 #include "mh1/types.h"
-typedef long long s64;
-typedef unsigned long long u64;
+#include "mh1/sk_g.h"
 
 extern s8 D_0062F1D7[];
 extern s32 D_0023C1D0;
@@ -35,7 +35,6 @@ void CpInetTcpAbort(s32);
 void CpInetTcpDelete(void *);
 s32 InetDisconnectAll(void *, void *);
 extern s8 D_0062E23E[], D_0062E23F[], D_0062E64A[], D_0062E240[], D_0062E241[];
-void func_005BC160(void);
 extern u8 D_008B8F00[];
 extern u8 D_008B90A0[];
 extern s8 D_0023C1E0;
@@ -47,7 +46,6 @@ u8 *func_00548050(void);
 void func_005BDAC0(u8 *);
 void func_005BFC60(s32, s32);
 
-void func_005A8BF0(u8 *, s32);
 extern s8 D_0062E65A[];
 extern u8 D_0062E246[];
 void func_005AACC0(u8 *);
@@ -62,10 +60,7 @@ void timeout_counter_reset(void);
 void func_0055FA80(s32, void (*)(void));
 void func_005B4060(void);
 extern s8 D_0062E230[], D_0062E65B[], D_0062E777[], D_0062EBAA[];
-extern u8 D_0062DCC0[];
-extern s32 D_0062EB80[];
 extern s16 D_006294A2[];
-void func_0055C7C0(u16, void *);
 void func_0055EC90(void *);
 void func_005407B0(void *);
 
@@ -441,6 +436,94 @@ s8 func_005BE130(void) {
     return D_0062E6CB[0];
 }
 
+char *strncpy(char *, const char *, int);
+int apiask_19_Henkan();
+extern u8 *lpSKey;
+#define SKS8(o) (*(s8 *)(lpSKey + SKO(o)))
+int Han2zen();
+#define SKB(o) (*(u8 *)(lpSKey + SKO(o)))
+int func_005BE2A0(void);
+void func_005BE190(void);
+extern u8 D_005E9CB8[];
+extern char D_005FAA90[];
+#define SKS32(o) (*(s32 *)(lpSKey + SKO(o)))
+
+// src: MH1 0x0020C840 (the code of cmd_henkan; calls func_005BE190, func_005BE2A0)
+void func_005BE3D0(void) {
+    u8 *p = lpSKey + SKO(0x158);
+    s8 c;
+
+    if (SKS8(0x36) != 0) {
+        strcpy((char *)p, D_005FAA90);
+        SKS8(0x458) = 0;
+        SKS8(0x558) = 0;
+        SKS32(0x150) = func_005BE2A0();
+    } else {
+        if (SKB(0x2F) == 0 && SKB(0x158) == 0) {
+            return;
+        }
+        while ((s8)p[0] != 0) {
+            c = p[2];
+            if ((s8)p[0] == 0x4E || (s8)p[0] == 0x6E) {
+                if (c != 0x59 && c != 0x79) {
+                    strncpy((char *)p, *(char **)(D_005E9CB8 + (s8)p[1] * 4 - 4), 2);
+                }
+            }
+            p += 2;
+        }
+        Han2zen(lpSKey + SKO(0x158), lpSKey + SKO(0x258));
+        SKS32(0x150) = apiask_19_Henkan(lpSKey + SKO(0x258), lpSKey + SKO(0x458), lpSKey + SKO(0x558));
+    }
+    func_005BE190();
+    SKS8(0x358) = 0;
+    SKB(0x2F) = 1;
+    SKS8(0x26) = 1;
+}
+
+int apiask_21_NextKouho();
+int apiask_38_FirstHenkanToHira();
+void func_005BEA10(void);
+
+// src: MH1 0x0020C980 (the code of cmd_muhenkan; calls func_005BE190, func_005BE2A0, func_005BEA10)
+void func_005BE500(void) {
+#ifdef VERSION_MH2
+    if (SKS8(0x36) == 0 && lpSKey[0x150] == 0) {
+#else
+    if (SKS8(0x36) == 0) {
+#endif
+        if (SKS32(0x150) > 1) {
+            apiask_38_FirstHenkanToHira(lpSKey + SKO(0x458), lpSKey + SKO(0x558));
+            func_005BE190();
+            SKS32(0x150) = func_005BE2A0();
+            func_005BEA10();
+            return;
+        }
+        if (SKS32(0x14C) == 1) {
+            SKS32(0x14C) = apiask_21_NextKouho(lpSKey + SKO(0x458), lpSKey + SKO(0x558));
+            SKS32(0x150) = func_005BE2A0();
+            func_005BEA10();
+        }
+    }
+}
+
+#define SKU16(o) (*(u16 *)(lpSKey + SKO(o)))
+int kbd_insert();
+#define SKS16(o) (*(s16 *)(lpSKey + SKO(o)))
+
+// src: MH1 0x0020CAA0 (the code of kbd_yn_kigou_kakutei)
+void func_005BE610(void) {
+    int r;
+
+    if (SKS8(0x458) != 0 && SKB(0x2F) != 0) {
+        r = kbd_insert(lpSKey + SKO(0x44), lpSKey + SKO(0x458), SKU16(0x2A), SKU16(0x3A));
+        SKU16(0x2A) = SKU16(0x2A) + r;
+        memset(lpSKey + SKO(0x158), 0, 0x100);
+        SKB(0x2F) = 0;
+        SKS8(0x26) = 0;
+        SKS16(0x2C) = 0;
+    }
+}
+
 s32 func_005BF9A0(s32 a0, u8 *o) {
     ((s8 *)o)[0]++;
     o[1] = 0;
@@ -457,4 +540,3 @@ void func_005C10D0(u8 *o) {
     o[0xF] = 0;
     o[0xE] = 0;
 }
-

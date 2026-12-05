@@ -3,26 +3,24 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
+
 #define gp D_001F0270
 #include "dw4/sony/libgraph.h"
 #include "dw4/support/eekernel.h"
 #include "dw4/sony/libkernl.h"
-
 #define GS_CSR (*(volatile unsigned long long *)0x12001000)
 #define GS_CSR_RESET 0x200
 #define GS_CSR_FLUSH 0x100
 #define INTC_VBLANK_START 2
 
 int GsPutIMR(unsigned long long imr);
-void SetGsCrt(short interlace, short omode, short ffmode);
 
-extern char __ps2_libinfo__[16];
+void SetGsCrt(short interlace, short omode, short ffmode);
 
 extern GsGParam gp;
 
-
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsResetGraph
-void sceGsResetGraph(short mode, short inter, short omode, short ffmode) {
+void sceGsResetGraph(short mode, short inter, short omode, short ffmode)  {
     GsGParam *g;
 
     switch (mode) {
@@ -56,8 +54,7 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode) {
     }
 }
 
-
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsGetGParam
-GsGParam *sceGsGetGParam(void) {
+GsGParam *sceGsGetGParam(void)  {
     return &gp;
 }

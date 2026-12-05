@@ -3,6 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+
 #define D_00506640 D_0025BA00
 #define D_00506B60 D_0025BF20
 #define Libc_Strcpy func_0010AD00
@@ -23,36 +24,59 @@
 #define func_002BA6C8 func_00186288
 #define func_002BA950 func_00186510
 #define func_002BC7C8 func_00188388
+
 typedef struct { short v[4]; } B8;
+
 typedef struct { B8 a; B8 b; int x10; short x14; char pad16[2]; char name[0x20]; } Ent;
+
 typedef struct { unsigned short x0; int x4; B8 a; char pad10[8]; B8 b; char pad20[0x20]; char name[0x1C0]; } Info;
+
 typedef struct { int a; int op; int x8; int xC; int x10; int x14; int x18; char p[0x400]; char name[0x80]; char name2[0x80]; } RQ;
+
 typedef struct { int x0; int x4; int x8; } TH;
+
 extern RQ D_00506640;
+
 extern TH D_00506B60;
+
 extern int SignalSema(int);
+
 extern void func_002BC7C8(void);
+
 extern int _sceMcFatGetInfo(int, int);
+
 extern int _sceMcFatReadFile(int, char *, int, int, int);
+
 extern int func_002B98D0(int, char *, int, int, int);
+
 extern int _sceMcFatFormat(int);
+
 extern int _sceMcFatCreateFile(int, char *, int);
+
 extern int func_002B9F10(int, char *);
+
 extern int _sceMcFatChDir(int, char *, int);
+
 extern int _sceMcFatGetDir(int, char *, int, int, int, int);
+
 extern int func_002BA6C8(int, char *, unsigned short);
+
 extern int _sceMcFatRename(int, char *, char *);
+
 extern int _sceMcFatUnFormat(int);
+
 extern int _sceMcFatSearchFile(int, char *, Info *, int, int);
+
 extern int func_002BA950(int, char *);
+
 extern int _sceMcCoreReadPage2(int, int, int, int, int);
+
 extern int _sceMcCoreWritePage(int, int, int, int);
-extern void *memcpy(void *, const void *, unsigned int);
+
 extern void Libc_Strcpy(char *, char *);
 
-
 // src: SYPHON src/lib/func_002B5BA8.c basic_thread
-void basic_thread(void) {
+void basic_thread(void)  {
     Info info;
     for (;;) {
         /* match: variables pinned to registers; no form without the pins has been shown to match. */
@@ -135,4 +159,3 @@ void basic_thread(void) {
         SignalSema(D_00506B60.x8);
     }
 }
-

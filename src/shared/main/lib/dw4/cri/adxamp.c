@@ -10,7 +10,6 @@
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/cri/adxamp.h"
 #include "dw4/cri/adxcrs.h"
-
 #define ADXAMP_MAX_OBJ 16
 #define ADXAMP_MAX_CH 2
 
@@ -35,30 +34,28 @@ typedef struct AdxAmpObj {
 } AdxAmpObj;
 
 extern int adxamp_init_cnt;
+
 extern AdxAmpObj adxamp_obj[ADXAMP_MAX_OBJ];
 
 void adxamp_extract(AdxAmpObj *amp);
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_Init
-void ADXAMP_Init(void) {
+void ADXAMP_Init(void)  {
     if (adxamp_init_cnt == 0) {
         memset(adxamp_obj, 0, sizeof(adxamp_obj));
     }
     adxamp_init_cnt++;
 }
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_Finish
-void ADXAMP_Finish(void) {
+void ADXAMP_Finish(void)  {
     if (--adxamp_init_cnt == 0) {
         memset(adxamp_obj, 0, sizeof(adxamp_obj));
     }
 }
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_Create
-AdxAmpObj *ADXAMP_Create(int maxnch, SfdSj **sji, SfdSj **sjo) {
+AdxAmpObj *ADXAMP_Create(int maxnch, SfdSj **sji, SfdSj **sjo)  {
     AdxAmpObj *amp;
     int i;
     int ch;
@@ -90,9 +87,8 @@ AdxAmpObj *ADXAMP_Create(int maxnch, SfdSj **sji, SfdSj **sjo) {
     return amp;
 }
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_Destroy
-void ADXAMP_Destroy(AdxAmpObj *amp) {
+void ADXAMP_Destroy(AdxAmpObj *amp)  {
     if (amp != 0) {
         ADXCRS_Lock();
         memset(amp, 0, sizeof(AdxAmpObj));
@@ -100,16 +96,14 @@ void ADXAMP_Destroy(AdxAmpObj *amp) {
     }
 }
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_GetStat
-int ADXAMP_GetStat(AdxAmpObj *amp) {
+int ADXAMP_GetStat(AdxAmpObj *amp)  {
     return amp->stat;
 }
 
-
 /* Empties every input and output stream joint and starts measuring. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Start
-void ADXAMP_Start(AdxAmpObj *amp) {
+void ADXAMP_Start(AdxAmpObj *amp)  {
     SfdSjChunk ck;
     SfdSj *sj;
     int ch;
@@ -135,23 +129,20 @@ void ADXAMP_Start(AdxAmpObj *amp) {
     amp->stat = ADXAMP_STAT_EXEC;
 }
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_Stop
-void ADXAMP_Stop(AdxAmpObj *amp) {
+void ADXAMP_Stop(AdxAmpObj *amp)  {
     amp->stat = ADXAMP_STAT_STOP;
 }
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_ExecHndl
-void ADXAMP_ExecHndl(AdxAmpObj *amp) {
+void ADXAMP_ExecHndl(AdxAmpObj *amp)  {
     if (amp->stat == ADXAMP_STAT_EXEC) {
         adxamp_extract(amp);
     }
 }
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_ExecServer
-void ADXAMP_ExecServer(void) {
+void ADXAMP_ExecServer(void)  {
     AdxAmpObj *amp;
     int i;
 
@@ -162,41 +153,30 @@ void ADXAMP_ExecServer(void) {
     }
 }
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_GetExtractNumSmpl
-int ADXAMP_GetExtractNumSmpl(AdxAmpObj *amp) {
+int ADXAMP_GetExtractNumSmpl(AdxAmpObj *amp)  {
     return amp->nsmpl[0];
 }
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_SetSfreq
-void ADXAMP_SetSfreq(AdxAmpObj *amp, int sfreq) {
+void ADXAMP_SetSfreq(AdxAmpObj *amp, int sfreq)  {
     amp->sfreq = sfreq;
 }
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_GetSfreq
-int ADXAMP_GetSfreq(AdxAmpObj *amp) {
+int ADXAMP_GetSfreq(AdxAmpObj *amp)  {
     return amp->sfreq;
 }
 
-
 // src: DW4 src/cri/adxamp.c ADXAMP_SetFrmLen
-void ADXAMP_SetFrmLen(AdxAmpObj *amp, float frmlen) {
+void ADXAMP_SetFrmLen(AdxAmpObj *amp, float frmlen)  {
     amp->frmlen = frmlen;
 }
-
-float ADXAMP_GetFrmLen(AdxAmpObj *amp);
-
-void ADXAMP_SetFrmPrd(AdxAmpObj *amp, float frmprd);
-
-float ADXAMP_GetFrmPrd(AdxAmpObj *amp);
-
 
 /* One frame of every channel at a time: the peak of the absolute sample values, written with the running
  * sample count, the sample rate and the frame length as a 16-byte record. */
 // src: DW4 src/cri/adxamp.c adxamp_extract
-void adxamp_extract(AdxAmpObj *amp) {
+void adxamp_extract(AdxAmpObj *amp)  {
     SfdSjChunk ck;
     SfdSjChunk rec;
     short *sample;

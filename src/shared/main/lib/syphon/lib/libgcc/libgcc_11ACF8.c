@@ -4,16 +4,22 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define __clz_tab D_0021A020
 #define __udivdi3 __udivdi3
 
 typedef unsigned char UQItype;
+
 typedef int SItype;
+
 typedef unsigned int USItype;
+
 typedef long DItype;
+
 typedef unsigned long UDItype;
-typedef int word_type;
+
 extern struct DIstruct { SItype low, high; };
+
 typedef union { struct DIstruct s; DItype ll; } DIunion;
 
 #define SI_TYPE_SIZE 32
@@ -95,21 +101,8 @@ extern const UQItype __clz_tab[];
     (count) = SI_TYPE_SIZE - (__clz_tab[__xr >> __a] + __a);		\
   } while (0)
 
-static inline DItype
-__negdi2 (DItype u) {
-  DIunion w;
-  DIunion uu;
-
-  uu.ll = u;
-
-  w.s.low = -uu.s.low;
-  w.s.high = -uu.s.high - ((USItype) w.s.low > 0);
-
-  return w.ll;
-}
-
 static inline UDItype
-__udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
+__udivmoddi4 (UDItype n, UDItype d, UDItype *rp)  {
   DIunion ww;
   DIunion nn, dd;
   DIunion rr;
@@ -250,23 +243,17 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
   return ww.ll;
 }
 
-
 // src: SYPHON src/lib/libgcc/libgcc_11ACF8.c __udivdi3
 UDItype
-__udivdi3 (UDItype n, UDItype d) {
+__udivdi3 (UDItype n, UDItype d)  {
   return __udivmoddi4 (n, d, (UDItype *) 0);
 }
 
-typedef SItype Wtype;
 typedef USItype UWtype;
-typedef DItype DWtype;
-typedef UDItype UDWtype;
-extern struct DWstruct { Wtype low, high; };
-typedef union { struct DWstruct s; DWtype ll; } DWunion;
 
 extern const unsigned char D_00499170[];
-#define __clz_tab D_00499170
 
+#define __clz_tab D_00499170
 #define W_TYPE_SIZE 32
 #undef __BITS4 /* merge_units */
 #define __BITS4 (W_TYPE_SIZE / 4)
@@ -276,12 +263,13 @@ extern const unsigned char D_00499170[];
 #define __ll_lowpart(t) ((UWtype) (t) & (__ll_B - 1))
 #undef __ll_highpart /* merge_units */
 #define __ll_highpart(t) ((UWtype) (t) >> (W_TYPE_SIZE / 2))
-
 #undef umul_ppmm /* merge_units */
+
 #define umul_ppmm(w1, w0, u, v) \
   __asm__ ("multu %2,%3" : "=l" ((USItype) (w0)), "=h" ((USItype) (w1)) : "d" ((USItype) (u)), "d" ((USItype) (v)))
 
 #undef sub_ddmmss /* merge_units */
+
 #define sub_ddmmss(sh, sl, ah, al, bh, bl) \
   do {									\
     UWtype __x;								\
@@ -291,6 +279,7 @@ extern const unsigned char D_00499170[];
   } while (0)
 
 #undef __udiv_qrnnd_c /* merge_units */
+
 #define __udiv_qrnnd_c(q, r, n1, n0, d) \
   do {									\
     UWtype __d1, __d0, __q1, __q0;					\
@@ -329,6 +318,7 @@ extern const unsigned char D_00499170[];
   } while (0)
 
 #undef count_leading_zeros /* merge_units */
+
 #define count_leading_zeros(count, x) \
   do {									\
     UWtype __xr = (x);							\
@@ -349,157 +339,3 @@ extern const unsigned char D_00499170[];
 									\
     (count) = W_TYPE_SIZE - (__clz_tab[__xr >> __a] + __a);		\
   } while (0)
-
-static inline UDWtype
-__udivmoddi4_0011B278 (UDWtype n, UDWtype d, UDWtype *rp) {
-  DWunion ww;
-  DWunion nn, dd;
-  DWunion rr;
-  UWtype d0, d1, n0, n1, n2;
-  UWtype q0, q1;
-  UWtype b, bm;
-
-  nn.ll = n;
-  dd.ll = d;
-
-  d0 = dd.s.low;
-  d1 = dd.s.high;
-  n0 = nn.s.low;
-  n1 = nn.s.high;
-
-  if (d1 == 0)
-    {
-      if (d0 > n1)
-	{
-	  count_leading_zeros (bm, d0);
-
-	  if (bm != 0)
-	    {
-	      d0 = d0 << bm;
-	      n1 = (n1 << bm) | (n0 >> (W_TYPE_SIZE - bm));
-	      n0 = n0 << bm;
-	    }
-
-	  udiv_qrnnd (q0, n0, n1, n0, d0);
-	  q1 = 0;
-	}
-      else
-	{
-	  if (d0 == 0)
-	    d0 = 1 / d0;
-
-	  count_leading_zeros (bm, d0);
-
-	  if (bm == 0)
-	    {
-	      n1 -= d0;
-	      q1 = 1;
-	    }
-	  else
-	    {
-	      b = W_TYPE_SIZE - bm;
-
-	      d0 = d0 << bm;
-	      n2 = n1 >> b;
-	      n1 = (n1 << bm) | (n0 >> b);
-	      n0 = n0 << bm;
-
-	      udiv_qrnnd (q1, n1, n2, n1, d0);
-	    }
-
-	  udiv_qrnnd (q0, n0, n1, n0, d0);
-	}
-
-      if (rp != 0)
-	{
-	  rr.s.low = n0 >> bm;
-	  rr.s.high = 0;
-	  *rp = rr.ll;
-	}
-    }
-  else
-    {
-      if (d1 > n1)
-	{
-	  q0 = 0;
-	  q1 = 0;
-
-	  if (rp != 0)
-	    {
-	      rr.s.low = n0;
-	      rr.s.high = n1;
-	      *rp = rr.ll;
-	    }
-	}
-      else
-	{
-	  count_leading_zeros (bm, d1);
-	  if (bm == 0)
-	    {
-	      if (n1 > d1 || n0 >= d0)
-		{
-		  q0 = 1;
-		  sub_ddmmss (n1, n0, n1, n0, d1, d0);
-		}
-	      else
-		q0 = 0;
-
-	      q1 = 0;
-
-	      if (rp != 0)
-		{
-		  rr.s.low = n0;
-		  rr.s.high = n1;
-		  *rp = rr.ll;
-		}
-	    }
-	  else
-	    {
-	      UWtype m1, m0;
-
-	      b = W_TYPE_SIZE - bm;
-
-	      d1 = (d1 << bm) | (d0 >> b);
-	      d0 = d0 << bm;
-	      n2 = n1 >> b;
-	      n1 = (n1 << bm) | (n0 >> b);
-	      n0 = n0 << bm;
-
-	      udiv_qrnnd (q0, n1, n2, n1, d1);
-	      umul_ppmm (m1, m0, q0, d0);
-
-	      if (m1 > n1 || (m1 == n1 && m0 > n0))
-		{
-		  q0--;
-		  sub_ddmmss (m1, m0, m1, m0, d1, d0);
-		}
-
-	      q1 = 0;
-
-	      if (rp != 0)
-		{
-		  sub_ddmmss (n1, n0, n1, n0, m1, m0);
-		  rr.s.low = (n1 << b) | (n0 >> bm);
-		  rr.s.high = n1 >> bm;
-		  *rp = rr.ll;
-		}
-	    }
-	}
-    }
-
-  ww.s.low = q0;
-  ww.s.high = q1;
-  return ww.ll;
-}
-
-UDWtype
-Libgcc_Umoddi3 (UDWtype u, UDWtype v);
-
-typedef float SFtype;
-typedef double DFtype;
-
-#define WORD_SIZE (sizeof (SItype) * 8)
-#define HIGH_HALFWORD_COEFF (((UDItype) 1) << (WORD_SIZE / 2))
-#define HIGH_WORD_COEFF (((UDItype) 1) << WORD_SIZE)
-DFtype Libgcc_Floatdidf(DItype u);
-

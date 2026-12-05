@@ -6,11 +6,8 @@
 
 typedef unsigned int u_int;
 
-extern int DIntr(void);
-extern int EIntr(void);
-
 // src: SOCOM2 src/lib/sdk/cache.c _sceSDC
-void _sceSDC(u_int start, u_int end) {
+void _sceSDC(u_int start, u_int end)  {
 	int i;
 	u_int tag;
 
@@ -29,12 +26,8 @@ void _sceSDC(u_int start, u_int end) {
 	}
 }
 
-void SyncDCache(void *start, void *end);
-
-void iSyncDCache(void *start, void *end);
-
 // src: SOCOM2 src/lib/sdk/cache.c _sceIDC
-void _sceIDC(u_int start, u_int end) {
+void _sceIDC(u_int start, u_int end)  {
 	int i;
 	u_int tag;
 
@@ -52,7 +45,3 @@ void _sceIDC(u_int start, u_int end) {
 		asm volatile ("sync");
 	}
 }
-
-void InvalidDCache(void *start, void *end);
-
-void iInvalidDCache(void *start, void *end);

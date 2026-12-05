@@ -4,28 +4,19 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/newlib/newlib_stdio.h"
 #include "dw4/string.h"
 #include "dw4/newlib/newlib_mallocr.h"
-
-#define NDYNAMIC 4
-#define ENOMEM 12
 
 void std(FILE *, int, int, struct _reent *);
 
 void std(FILE *ptr, int flags, int file, struct _reent *data);
 
-struct _glue *__sfmoreglue(struct _reent *d, int n);
-
-FILE *__sfp(struct _reent *d);
-
 void _cleanup_r(struct _reent *ptr);
 
-void _cleanup(void);
-
-
 // src: DW4 src/newlib/findfp.c __sinit
-void __sinit(struct _reent *s) {
+void __sinit(struct _reent *s)  {
     s->__cleanup = _cleanup_r;
     s->__sdidinit = 1;
     std(&s->__sf[0], __SRD, 0, s);

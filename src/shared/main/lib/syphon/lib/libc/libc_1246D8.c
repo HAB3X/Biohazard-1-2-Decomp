@@ -4,17 +4,24 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_00489738 _impure_ptr
+
 typedef struct reent_X { int _errno; char pad[0x34]; int __sdidinit; void (*__cleanup)(void); } reent_X;
+
 typedef struct { unsigned char* _p; int _r; int _w; short _flags; short _file; unsigned char* _bf_base; int _bf_size; int _lbfsize; void* _cookie; int (*_read)(void*, char*, int); void* _write; long (*_seek)(void*, long, int); int (*_close)(void*); unsigned char* _ub_base; int _ub_size; unsigned char* _up; int _ur; unsigned char _ubuf[3]; unsigned char _nbuf[1]; unsigned char* _lb_base; int _lb_size; int _blksize; int _offset; reent_X* _data; } FILE_X;
+
 extern reent_X* D_00489738;
+
 extern void __sinit(reent_X* r);
+
 extern int fflush(FILE_X* fp);
+
 #define CHECK_INIT(fp) do { if ((fp)->_data == 0) (fp)->_data = D_00489738; if (!(fp)->_data->__sdidinit) __sinit ((fp)->_data); } while (0)
 #define HASUB(fp) ((fp)->_ub_base != 0)
 
 // src: SYPHON src/lib/libc/libc_1246D8.c Libc_Ftell
-long Libc_Ftell(register FILE_X * fp) {
+long Libc_Ftell(register FILE_X * fp)  {
   long pos;
 
   CHECK_INIT (fp);
@@ -49,40 +56,28 @@ long Libc_Ftell(register FILE_X * fp) {
 }
 
 typedef struct { unsigned char *_base; int _size; } SBUF;
+
 typedef struct {
     unsigned char *_p; int _r; int _w; short _flags; short _file; SBUF _bf; int _lbfsize;
     void *_cookie; int (*_read)(); int (*_write)(void *, const char *, int); int (*_seek)(); int (*_close)();
 } FILE;
-extern struct __siov { const void *iov_base; unsigned int iov_len; };
-extern struct __suio { struct __siov *uio_iov; int uio_iovcnt; int uio_resid; };
-extern int __swsetup(FILE *);
-extern void *Libc_Memmove(void *, const void *, unsigned int);
-extern void *Libc_Memchr(const void *, int, unsigned int);
+
 #if 0 /* merge_units */
+
 extern int fflush(FILE *);
+
 #endif /* merge_units */
 #define fflush(a0) (fflush((FILE_X *)(a0))) /* merge_units */
-
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define COPY(n) (void) Libc_Memmove((void *) fp->_p, (void *) p, (unsigned int) (n))
-#define GETIOV(extra_work) \
-  while (len == 0) \
-    { \
-      extra_work; \
-      p = iov->iov_base; \
-      len = iov->iov_len; \
-      iov++; \
-    }
-#define cantwrite(fp) ((((fp)->_flags & 0x0008) == 0 || (fp)->_bf._base == 0) && __swsetup(fp))
-int __sfvwrite(register FILE *fp, register struct __suio *uio);
 #undef fflush /* merge_units */
 
 typedef struct { char p[0xC]; short _flags; char q[0x4A]; } F00124BC0;
+
 typedef struct G00124BC0 { struct G00124BC0 *_next; int _niobs; F00124BC0 *_iobs; } G00124BC0;
 
 // src: SYPHON src/lib/libc/libc_1246D8.c Newlib_Fwalk
 int Newlib_Fwalk(char *ptr, int (*function)(F00124BC0 *)) __asm__("_fwalk");
-int Newlib_Fwalk(char *ptr, int (*function)(F00124BC0 *)) {
+
+int Newlib_Fwalk(char *ptr, int (*function)(F00124BC0 *))  {
     F00124BC0 *fp;
     int n, ret = 0;
     G00124BC0 *g;
@@ -91,4 +86,3 @@ int Newlib_Fwalk(char *ptr, int (*function)(F00124BC0 *)) {
             if (fp->_flags != 0) ret |= (*function)(fp);
     return ret;
 }
-

@@ -7,15 +7,10 @@
 
 #include "dw4/cri/adxb.h"
 #include "dw4/string.h"
-
-extern enum AdxbAiffFmt {
-    ADXB_AIFF_PCM_16 = 0,
-    ADXB_AIFF_PCM_8 = 1
-};
-
 #define BSWAP16(x) (((x) >> 8) | (((x) << 8) & 0xFF00))
 
 extern char FORM[];
+
 extern char AIFF[];
 
 extern enum AiffChunk {
@@ -28,14 +23,12 @@ extern enum AiffChunk {
 #define GET16(p) ((p)[0] | ((p)[1] << 8))
 #define GET32(p) ((p)[0] | ((p)[1] << 8) | ((p)[2] << 16) | ((p)[3] << 24))
 #define SWAP32(x) ((((x) >> 24) & 0xFF) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
-
 #define SWAP32_LEN(x) ((((x) >> 24) & 0xFF) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((unsigned int)(x) << 24))
-
 
 /* Walks the chunks: COMM gives the channel count, sample count, bit depth and the 80-bit sample rate, SSND the
  * start of the samples. */
 // src: DW4 src/cri/adxaiff.c AIFF_GetInfo
-unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits, int *nsmpl) {
+unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits, int *nsmpl)  {
     unsigned char *p;
     unsigned char *end;
     unsigned char *data;
@@ -120,20 +113,18 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
     return data;
 }
 
-
 // src: DW4 src/cri/adxaiff.c ADXB_CheckAiff
-int ADXB_CheckAiff(unsigned char *hdr) {
+int ADXB_CheckAiff(unsigned char *hdr)  {
     if (memcmp(hdr, FORM, 4) == 0 && memcmp(hdr + 8, AIFF, 4) == 0) {
         return 1;
     }
     return 0;
 }
 
-
 /* Header fields in ADX_DecodeInfo's form; the header is at least 4096 bytes. */
 // src: DW4 src/cri/adxaiff.c ADX_DecodeInfoAiff
 int ADX_DecodeInfoAiff(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
-                       signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl) {
+                       signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl)  {
     int freq;
     int ch;
     int bits;
@@ -162,12 +153,9 @@ int ADX_DecodeInfoAiff(unsigned char *buf, int len, short *hdrlen, signed char *
     return 0;
 }
 
-int ADXB_DecodeHeaderAiff(AdxbObj *adxb, unsigned char *hdr, int size);
-
-
 /* 16-bit samples, byte-swapped from big-endian. */
 // src: DW4 src/cri/adxaiff.c ADXB_ExecOneAiff16
-void ADXB_ExecOneAiff16(AdxbObj *adxb) {
+void ADXB_ExecOneAiff16(AdxbObj *adxb)  {
     AdxDecPara *buf;
     unsigned short *src;
     short *dst;
@@ -213,7 +201,3 @@ void ADXB_ExecOneAiff16(AdxbObj *adxb) {
         adxb->stat = 3;
     }
 }
-
-void ADXB_ExecOneAiff8(AdxbObj *adxb);
-
-void ADXB_ExecOneAiff(AdxbObj *adxb);

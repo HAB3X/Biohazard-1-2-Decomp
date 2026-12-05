@@ -4,16 +4,15 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/support/dp_bit.h"
 #include "dw4/support/softfloat.h"
-
 #define MAX_SI_INT ((SItype)((unsigned)(~0) >> 1))
 #define MAX_USI_INT ((USItype)~0)
 #define F_D_BITOFF (52 + 8 - (23 + 7))
 
-
 // src: DW4 src/libgcc/dp_bit.c __pack_d
-FLO_type __pack_d(fp_number_type *src) {
+FLO_type __pack_d(fp_number_type *src)  {
     FLO_union_type dst;
     fractype fraction = src->fraction.ll;
     int sign = src->sign;
@@ -50,9 +49,8 @@ FLO_type __pack_d(fp_number_type *src) {
 
 void __unpack_d(FLO_union_type *src, fp_number_type *dst);
 
-
 // src: DW4 src/libgcc/dp_bit.c _fpadd_parts
-fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_type *tmp) {
+fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_type *tmp)  {
     intfrac tfraction;
     int a_normal_exp;
     int b_normal_exp;
@@ -153,9 +151,8 @@ fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_typ
     return tmp;
 }
 
-
 // src: DW4 src/libgcc/dp_bit.c dpadd
-FLO_type dpadd(FLO_type arg_a, FLO_type arg_b) {
+FLO_type dpadd(FLO_type arg_a, FLO_type arg_b)  {
     fp_number_type a;
     fp_number_type b;
     fp_number_type tmp;
@@ -169,9 +166,8 @@ FLO_type dpadd(FLO_type arg_a, FLO_type arg_b) {
     return __pack_d(res);
 }
 
-
 // src: DW4 src/libgcc/dp_bit.c dpsub
-FLO_type dpsub(FLO_type arg_a, FLO_type arg_b) {
+FLO_type dpsub(FLO_type arg_a, FLO_type arg_b)  {
     fp_number_type a;
     fp_number_type b;
     fp_number_type tmp;
@@ -186,13 +182,8 @@ FLO_type dpsub(FLO_type arg_a, FLO_type arg_b) {
     return __pack_d(res);
 }
 
-FLO_type dpmul(FLO_type arg_a, FLO_type arg_b);
-
-FLO_type dpdiv(FLO_type arg_a, FLO_type arg_b);
-
-
 // src: DW4 src/libgcc/dp_bit.c __fpcmp_parts_d
-int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b) {
+int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b)  {
     if (isnan(a) || isnan(b)) {
         return 1;
     }
@@ -232,13 +223,8 @@ int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b) {
     return 0;
 }
 
-SItype dpcmp(FLO_type arg_a, FLO_type arg_b);
-
-FLO_type litodp(SItype arg_a);
-
-
 // src: DW4 src/libgcc/dp_bit.c dptoli
-SItype dptoli(FLO_type arg_a) {
+SItype dptoli(FLO_type arg_a)  {
     fp_number_type a;
     SItype tmp;
 
@@ -262,9 +248,8 @@ SItype dptoli(FLO_type arg_a) {
     return a.sign ? (-tmp) : (tmp);
 }
 
-
 // src: DW4 src/libgcc/dp_bit.c __make_dp
-DFtype __make_dp(fp_class_type class, unsigned int sign, int exp, UDItype frac) {
+DFtype __make_dp(fp_class_type class, unsigned int sign, int exp, UDItype frac)  {
     fp_number_type in;
 
     in.class = class;
@@ -274,9 +259,8 @@ DFtype __make_dp(fp_class_type class, unsigned int sign, int exp, UDItype frac) 
     return __pack_d(&in);
 }
 
-
 // src: DW4 src/libgcc/dp_bit.c dptofp
-SFtype dptofp(DFtype arg_a) {
+SFtype dptofp(DFtype arg_a)  {
     fp_number_type in;
     USItype sffrac;
 
@@ -289,9 +273,8 @@ SFtype dptofp(DFtype arg_a) {
     return __make_fp(in.class, in.sign, in.normal_exp, sffrac);
 }
 
-
 // src: DW4 src/libgcc/dp_bit.c dptoul
-USItype dptoul(FLO_type arg_a) {
+USItype dptoul(FLO_type arg_a)  {
     fp_number_type a;
 
     __unpack_d((FLO_union_type *)&arg_a, &a);

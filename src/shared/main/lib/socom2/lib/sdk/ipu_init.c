@@ -3,21 +3,13 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #define setD4_CHCR func_00113C78
-
 #include "socom2/eetypes.h"	/* u_char ... u_long, and the one 128-bit type */
-
 #define IPU_CMD		((volatile u_int *)0x10002000)
 #define IPU_CTRL	((volatile u_int *)0x10002010)
 #define IPU_in_FIFO	((volatile u_long128 *)0x10007010)
-#define D4_CHCR		((volatile u_int *)0x1000B400)
-#define D_ENABLER	((volatile u_int *)0x1000F520)
-#define D_ENABLEW	((volatile u_int *)0x1000F590)
-
 #define FIFO_PUT(p)	(*IPU_in_FIFO = *(volatile u_long128 *)(p))
-
-extern int DIntr(void);
-extern int EIntr(void);
 
 extern u_char iqval[80];
 
@@ -26,7 +18,7 @@ extern u_short vqval[16];
 void setD4_CHCR(u_int val);
 
 // src: SOCOM2 src/lib/sdk/ipu_init.c sceIpuInit
-void sceIpuInit(void) {
+void sceIpuInit(void)  {
 	setD4_CHCR(1);
 	*IPU_CTRL = 0x40000000;
 	while ((int)*IPU_CTRL < 0)

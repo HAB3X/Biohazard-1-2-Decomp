@@ -5,6 +5,7 @@
    here, and its data stays in the game's data. */
 
 typedef unsigned char u_char;
+
 typedef unsigned long u_long;
 
 typedef struct {
@@ -14,14 +15,12 @@ typedef struct {
 	u_long f24 : 8;
 } sceDbcCmd;
 
-extern int sceDbcReceiveData(int s, sceDbcCmd cmd, int *size, char *buf);
 extern int sceDbcSendData2(int s, sceDbcCmd cmd, int *size, char *buf);
+
 extern void *memcpy(void *d, const void *s, unsigned int n);
 
-int sceVibGetProfile(int socket, char *profile);
-
 // src: SOCOM2 src/lib/sdk/libvib.c sceVibSetActParam
-int sceVibSetActParam(int socket, int profile_size, u_char *profile, int data_size, u_char *data) {
+int sceVibSetActParam(int socket, int profile_size, u_char *profile, int data_size, u_char *data)  {
 	sceDbcCmd cmd;
 	int buf[12];
 	int size;

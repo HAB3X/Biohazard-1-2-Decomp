@@ -6,11 +6,11 @@
    declaration here. */
 
 extern void GetOsdConfigParam(unsigned int *);
+
 extern void SetOsdConfigParam(unsigned int *);
 
-
 // src: SYPHON src/lib/libkernl/libkernl_116508.c PatchIsNeeded
-int PatchIsNeeded(void) {
+int PatchIsNeeded(void)  {
     unsigned int cfg[2];
     GetOsdConfigParam(&cfg[0]);
     cfg[1] = (cfg[0] & ~0xE000) | 0x2000;
@@ -21,18 +21,23 @@ int PatchIsNeeded(void) {
 }
 
 typedef struct { int a; int b; } Pair6570;
-extern void kCopy_void_3();
+
 extern const unsigned int dat_004868D8[490];
+
 extern void * const dat_00487080[6];
+
 extern int PatchIsNeeded(void);
+
 extern void setup_void_3(int, int);
+
 extern int GetEntryAddress_void_2(int);
+
 extern void Copy_void_3(unsigned int, void *, int);
+
 extern void FlushCache(int);
 
-
 // src: SYPHON src/lib/libkernl/libkernl_116508.c InitExecPS2
-void InitExecPS2(void) {
+void InitExecPS2(void)  {
     Pair6570 *p;
     unsigned int i;
     if (PatchIsNeeded()) {
@@ -47,4 +52,3 @@ void InitExecPS2(void) {
         }
     }
 }
-

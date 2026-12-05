@@ -4,48 +4,23 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "sf3/common.h"
 #include "sf3/private/libadxe/adx_dcd.h"
-
 #include "sf3/cri_xpt.h"
-
 #include "sf3/math.h"
 #include "sf3/string.h"
-
 #define BSWAP_U16(_val) ((Uint16)((((_val & 0xFF00) >> 8)) | ((_val << 8) & 0xFF00)))
 #define BSWAP_S16(_val) ((Sint16)((((_val & 0xFF00) >> 8)) | ((_val << 8) & 0xFF00)))
-#define BSWAP_U32(_val)                                                                                                \
-    ((Uint32)(((_val & 0xFF000000) >> 24) | ((_val << 24) & 0xFF000000) |                                              \
-              (((_val << 8) & 0xFF0000) | ((_val >> 8) & 0xFF00))))
+
 #define BSWAP_S32(_val)                                                                                                \
     ((Sint32)(((_val & 0xFF000000) >> 24) | ((_val << 24) & 0xFF000000) |                                              \
               (((_val << 8) & 0xFF0000) | ((_val >> 8) & 0xFF00))))
 
-extern Sint32 adx_decode_output_mono_flag;
-
-#define PI 3.14159265f
-#define PI_2 (PI * 2)
-
-void ADX_GetCoefficient(Sint32 highpass_frequency, Sint32 sample_rate, Sint16* coef1_ptr, Sint16* coef2_ptr);
-
-
-
-Sint32 ADX_DecodeInfo(ADXHeader* hdr, Sint32 arg1, Sint16* audio_offset, Sint8* encoding_type, Sint8* sample_bitdepth,
-                      Sint8* block_size, Sint8* channel_count, Sint32* sample_rate, Sint32* total_samples,
-                      Sint32* samples_per_block);
-
-Sint32 ADX_DecodeInfoExADPCM2(ADXHeader* hdr, Sint32 arg1, Sint16* high_pass_frequency);
-
 Sint32 ADX_DecodeInfoExVer(ADXHeader* hdr, Sint32 arg1, Sint8* version, Sint8* flags);
 
-Sint32 ADX_DecodeInfoExIdly(ADXHeader* hdr, Sint32 arg1, Sint16* arg2, Sint16* arg3);
-
-Sint32 ADX_DecodeInfoExLoop(Uint8* hdr, Sint32 arg1, Sint32* arg2, Sint16* arg3, Sint16* arg4, Sint32* arg5,
-                            Sint32* arg6, Sint32* arg7, Sint32* arg8);
-
-
 // src: SF3 src/anniversary/cri/libadxe/adx_dcd.c ADX_DecodeInfoAinf
-Sint32 ADX_DecodeInfoAinf(Uint8* hdr, Sint32 arg1, Sint32* arg2, ADX_UNK* arg3, Sint16* arg4, Sint16* arg5) {
+Sint32 ADX_DecodeInfoAinf(Uint8* hdr, Sint32 arg1, Sint32* arg2, ADX_UNK* arg3, Sint16* arg4, Sint16* arg5)  {
     Uint8 version;
     Sint8 flags;
     Sint32 temp_a2;
@@ -109,6 +84,4 @@ Sint32 ADX_DecodeInfoAinf(Uint8* hdr, Sint32 arg1, Sint32* arg2, ADX_UNK* arg3, 
 
 #if defined(TARGET_PS2)
 #else
-Sint32 ADX_DecodeFooter(Uint8*, Sint32, Sint16*);
 #endif
-

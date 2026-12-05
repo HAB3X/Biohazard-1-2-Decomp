@@ -4,18 +4,14 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/newlib/newlib_mallocr.h"
 #include "dw4/newlib/newlib_stdio.h"
-
 #define RARG struct _reent *reent_ptr,
 #define RCALL reent_ptr,
 #define MALLOC_LOCK __malloc_lock(reent_ptr)
 #define MALLOC_UNLOCK __malloc_unlock(reent_ptr)
-#define malloc_getpagesize 4096
 #define check_malloced_chunk(P, N)
-#define POINTER_UINT unsigned long
-#define assert(x)
-#define fREe _free_r
 #define next_bin(b) ((mbinptr)((char *)(b) + 2 * sizeof(mbinptr)))
 #define prev_bin(b) ((mbinptr)((char *)(b) - 2 * sizeof(mbinptr)))
 #define first(b) ((b)->fd)
@@ -23,16 +19,18 @@
 #define SMALLBIN_WIDTH 8
 #define MAX_SMALLBIN (MAX_SMALLBIN_SIZE / SMALLBIN_WIDTH) - 1
 #define is_small_request(nb) (nb < MAX_SMALLBIN_SIZE - SMALLBIN_WIDTH)
+
 #define clear_last_remainder \
   (last_remainder->fd = last_remainder->bk = last_remainder)
+
 void malloc_extend_top(struct _reent *, INTERNAL_SIZE_T);
+
 #define long_sub_size_t(x, y) ( (x < y) ? -((long)(y - x)) : (x - y) );
 
 void malloc_extend_top(RARG INTERNAL_SIZE_T nb);
 
-
 // src: DW4 src/newlib/mallocr.c _malloc_r
-void *_malloc_r(RARG size_t bytes) {
+void *_malloc_r(RARG size_t bytes)  {
 
   mchunkptr victim;                  /* inspected/selected chunk */
   INTERNAL_SIZE_T victim_size;       /* its size */

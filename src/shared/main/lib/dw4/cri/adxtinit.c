@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/string.h"
 #include "dw4/cri/svm.h"
@@ -21,59 +22,30 @@
 
 typedef struct AdxEnc AdxEnc;
 
-extern int adxt_init_cnt;
-extern int adxt_init_reserved;
-extern int adxt_svr_id;
-extern int adxt_thrd_svr_sw;
-extern int adxt_output_mono;
-extern int adxt_fssvr_id;
 extern int adxt_vsync_cnt;
-extern AdxtObj adxt_obj[ADXT_MAX_OBJ];
+
 extern char adxt_enc_ibuf[1024];
+
 extern char adxt_enc_obuf[64];
-extern char *volatile adxt_build_ref;
-
-void ADXT_ConfigVsyncSvr(int value);
-
 
 // src: DW4 src/cri/adxtinit.c adxini_rnaerr_cbfn
-void adxini_rnaerr_cbfn(void *unused, char *message) {
+void adxini_rnaerr_cbfn(void *unused, char *message)  {
     ADXERR_CallErrFunc1(message);
 }
-
 
 // src: DW4 src/cri/adxtinit.c adxini_lscerr_cbfn
-void adxini_lscerr_cbfn(void *unused, const char *message) {
+void adxini_lscerr_cbfn(void *unused, const char *message)  {
     ADXERR_CallErrFunc1(message);
 }
 
-
 // src: DW4 src/cri/adxtinit.c ADXT_VsyncProc
-void ADXT_VsyncProc(void) {
+void ADXT_VsyncProc(void)  {
     adxt_vsync_cnt += 1;
     ADXT_ExecServer();
 }
 
-int adxt_exec_main_thrd(void *arg);
-
-int adxt_exec_tsvr(void *arg);
-int adxt_exec_fssvr(void *arg);
-
-int adxt_exec_main_nothrd(void *arg);
-
-int adxt_exec_tsvr(void *arg);
-
-int adxt_exec_fssvr(void *arg);
-
-void ADXT_Init(void);
-
-void ADXT_ResetLibrary(void);
-
-void ADXT_Finish(void);
-
-
 // src: DW4 src/cri/adxtinit.c ADXT_InsertHdrSfa
-void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl) {
+void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl)  {
     SfdSj *out[2];
     SfdSjChunk ckIn;
     SfdSjChunk ckOut;

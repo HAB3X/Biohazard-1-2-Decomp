@@ -6,29 +6,22 @@
    declaration here. */
 
 #include "dw4/sony/libkernl.h"
-
 #define DECI2_OPEN 1
 #define DECI2_CLOSE 2
 #define DECI2_REQ_SEND 3
 #define DECI2_POLL 4
-#define DECI2_KPUTS 16
 #define DECI2_GRP_OPEN 32
 #define DECI2_GRP_CLOSE 33
 #define DECI2_EX_RECV -5
 #define DECI2_EX_SEND -6
-#define DECI2_EX_REQ_SEND -7
-#define DECI2_EX_LOCK -8
-#define DECI2_EX_UNLOCK -9
-
 #define UNCACHED 0x20000000
 
 int Deci2Call(int call, int *args);
 
 extern char userarea[64];
 
-
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2Open
-int sceDeci2Open(unsigned short protocol, void *opt, void (*handler)(int event, int param, void *opt)) {
+int sceDeci2Open(unsigned short protocol, void *opt, void (*handler)(int event, int param, void *opt))  {
     int args[4];
     args[0] = protocol;
     args[1] = (int)opt;
@@ -37,34 +30,30 @@ int sceDeci2Open(unsigned short protocol, void *opt, void (*handler)(int event, 
     return Deci2Call(DECI2_OPEN, args);
 }
 
-
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2Close
-int sceDeci2Close(int socket) {
+int sceDeci2Close(int socket)  {
     int args[4];
     args[0] = socket;
     return Deci2Call(DECI2_CLOSE, args);
 }
 
-
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2ReqSend
-int sceDeci2ReqSend(int socket, char dest) {
+int sceDeci2ReqSend(int socket, char dest)  {
     int args[4];
     args[0] = socket;
     args[1] = dest;
     return Deci2Call(DECI2_REQ_SEND, args);
 }
 
-
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2Poll
-void sceDeci2Poll(int socket) {
+void sceDeci2Poll(int socket)  {
     int args[4];
     args[0] = socket;
     Deci2Call(DECI2_POLL, args);
 }
 
-
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2GrpOpen
-int sceDeci2GrpOpen(unsigned char group, void *opt, void (*handler)(int event, int param, void *opt)) {
+int sceDeci2GrpOpen(unsigned char group, void *opt, void (*handler)(int event, int param, void *opt))  {
     int args[8];
     args[0] = group;
     args[1] = (int)opt;
@@ -72,17 +61,15 @@ int sceDeci2GrpOpen(unsigned char group, void *opt, void (*handler)(int event, i
     return Deci2Call(DECI2_GRP_OPEN, args);
 }
 
-
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2GrpClose
-int sceDeci2GrpClose(int socket) {
+int sceDeci2GrpClose(int socket)  {
     int args[4];
     args[0] = socket;
     return Deci2Call(DECI2_GRP_CLOSE, args);
 }
 
-
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2ExRecv
-int sceDeci2ExRecv(int socket, void *buf, unsigned short size) {
+int sceDeci2ExRecv(int socket, void *buf, unsigned short size)  {
     int args[4];
     args[0] = socket;
     args[1] = (int)buf;
@@ -90,20 +77,11 @@ int sceDeci2ExRecv(int socket, void *buf, unsigned short size) {
     return Deci2Call(DECI2_EX_RECV, args);
 }
 
-
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2ExSend
-int sceDeci2ExSend(int socket, void *buf, unsigned short size) {
+int sceDeci2ExSend(int socket, void *buf, unsigned short size)  {
     int args[4];
     args[0] = socket;
     args[1] = (int)buf;
     args[2] = size;
     return Deci2Call(DECI2_EX_SEND, args);
 }
-
-int sceDeci2ExReqSend(int socket, char dest);
-
-int sceDeci2ExLock(int socket);
-
-int sceDeci2ExUnLock(int socket);
-
-int kputs(char *s);

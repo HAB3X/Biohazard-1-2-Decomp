@@ -3,6 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+
 #define ADXT_ExecFsSvr func_00129D60
 #include "dw4/cri/adxstm_ob.h" /* Outbreak's layout */
 #include "dw4/cri/cri_adxt.h"
@@ -12,14 +13,9 @@
 #include "dw4/cri/cri_adxf.h"
 #include "dw4/cri/cri_srd.h"
 
-extern int adxt_fssvr_step;
-
 void ADXT_ExecFsSvr(void);
 
-
 // src: DW4 src/cri/adxfssvr.c ADXT_ExecFsServer
-void ADXT_ExecFsServer(void) {
+void ADXT_ExecFsServer(void)  {
     ADXT_ExecFsSvr();
 }
-
-int ADXT_IsActiveFsSvr(void);

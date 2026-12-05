@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -15,117 +16,22 @@
 #include "dw4/cri/sfd.h"
 #include "dw4/cri/sj.h"
 
-void mwsfsfx_SfxErrCbFn(void *ctx, char *msg);
-int mwsfsfx_CnvFrmFmtTypeToSfx(unsigned int format);
-void mwsfsfx_SetYcc420plnInfToSfx(MwsfdFrm *frm, SfxFrame *prm);
-int mwsfsfx_SetNfrm(MwsfdFrm *frm, SfxFrame *prm);
-void mwsfsfx_SetSfxBufInf(SfxPlane *plane, int addr, int pitch, int height);
-void mwsfsfx_SetSfxInfTag(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm);
-void mwsfsfx_SetPicFmtToSfx(MwsfdPly *ply, SfxFrame *prm);
-int mwsfsfx_CnvPicStructToSfx(MwsfdPly *ply) __asm__("mwsfsfx_CnvPictureStructure");
-int mwsfsfx_CnvPicStructToSfx(MwsfdPly *ply);
-SfxChromaFmt mwsfsfx_CnvChromaFmtToSfx(MwsfdPly *ply) __asm__("mwsfsfx_CnvSfxChromaFormat");
-SfxChromaFmt mwsfsfx_CnvChromaFmtToSfx(MwsfdPly *ply);
-int mwsfsfx_CnvChromaPosToSfx(MwsfdChromaPos position);
-void MWSFSFX_SetOutBufSize(MwsfdPly *ply, int a, int b, int c);
 void mwsfd_GetCriTags(MwsfdPly *ply) __asm__("mwsftag_GetAinfFromSj");
+
 void mwsfd_GetCriTags(MwsfdPly *ply);
+
 void mwsftag_GetSFXinfFromAinf(MwsfdPly *ply);
+
 int MWSFTAG_ClearUsrSj(MwsfdPly *ply);
-
-void MWSFSFX_Init(void);
-
-void mwsfsfx_SfxErrCbFn(void *ctx, char *msg);
-
-void MWSFSFX_Finish(void);
-
-int MWSFSFX_CalcHnWorkSiz(int width, int height);
-
-SfxHn *MWSFSFX_Create(int work, int wksize, int a2, int a3);
-
-void MWSFSFX_Destroy(void *sfx);
-
-void *MWSFSFX_GetSfxHn(MwsfdPly *ply);
-
-void MWSFSFX_SetSfxHn(MwsfdPly *ply, void *sfx);
-
-void mwsfsfx_CnvFrmInfToSfx(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm);
-
-void MWSFD_CnvFrmInfToSfx(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm);
-
-void mwsfsfx_CnvFrmInfToSfx(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm);
-
-int mwsfsfx_CnvFrmFmtTypeToSfx(unsigned int format);
-
-void mwsfsfx_SetYcc420plnInfToSfx(MwsfdFrm *frm, SfxFrame *prm);
-
-int mwsfsfx_SetNfrm(MwsfdFrm *frm, SfxFrame *prm);
-
-void mwsfsfx_SetSfxBufInf(SfxPlane *plane, int addr, int pitch, int height);
-
-void mwsfsfx_SetSfxInfTag(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm);
-
-
-/* mwsfsfx_SetPicFmtToSfx: built from src/shared/main/lib/godhand/cod/00347008.c */
-
-
-extern char D_00221550[];
-/* mwsfsfx_CnvPicStructToSfx: built from src/shared/main/lib/godhand/cod/00347008.c */
-
-
-extern char D_00221578[];
-/* mwsfsfx_CnvChromaFmtToSfx: built from src/shared/main/lib/godhand/cod/00347008.c */
-
-int mwsfsfx_CnvChromaPosToSfx(MwsfdChromaPos position);
-
-void MWSFD_SetSfxCnvTbl(MwsfdPly *ply, int index, int value);
-
-int MWSFD_GetSfxCnvTbl(MwsfdPly *ply, int index);
-
-void mwPlyFxCnvFrmZ16(MwsfdPly *ply, MwsfdFrm *frm, int arg);
-
-void mwPlyFxCnvFrmZ32(MwsfdPly *ply, MwsfdFrm *frm, int arg);
-
-void mwPlyFxSetCompoMode(MwsfdPly *ply, int mode);
-
-void MWSFSFX_SetCompoMode(MwsfdPly *ply, int mode);
-
-int mwPlyFxGetCompoMode(MwsfdPly *ply);
-
-void MWSFSFX_SetFxType(MwsfdPly *ply, int value);
-
-void MWSFSFX_SetColAdj(MwsfdPly *ply, int value);
-
-void MWSFD_SetColAdj(MwsfdPly *ply, int value);
-
-void MWSFD_GetColAdj(MwsfdPly *ply);
-
-void mwPlyFxSetOutBufPitchHeight(MwsfdPly *ply, int a, int b);
-
-void mwPlyFxGetOutBufPitchHeight(MwsfdPly *ply, int *width, int *height);
-
-void mwPlyFxSetOutBufSize(MwsfdPly *ply, int a, int b);
-
-void mwPlyFxGetOutBufSize(MwsfdPly *ply, int *width, int *height);
-
-void MWSFSFX_SetOutBufSize(MwsfdPly *ply, int a, int b, int c);
-
-void mwPlyFxSetOutZscale(MwsfdPly *ply, int value);
-
-int mwPlyFxGetOutZscale(MwsfdPly *ply);
-
-void mwPlyFxSetOutZoffset(MwsfdPly *ply, int value);
-
-int mwPlyFxGetOutZoffset(MwsfdPly *ply);
 
 int mwsftag_IsPlayM1V(MwsfdPly *ply);
 
 int MWSFTAG_IsUseAinfSj(MwsfdCreInf *cre);
 
-
 extern char D_00221B00[];
+
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_CreateAinfSj
-SfdSj *MWSFTAG_CreateAinfSj(MwsfdPly *ply) {
+SfdSj *MWSFTAG_CreateAinfSj(MwsfdPly *ply)  {
     SfdSj *sj;
 
     if (MWSFTAG_IsUseAinfSj(&ply->cre) == 0) {
@@ -140,9 +46,8 @@ SfdSj *MWSFTAG_CreateAinfSj(MwsfdPly *ply) {
     return sj;
 }
 
-
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_DestroyAinfSj
-void MWSFTAG_DestroyAinfSj(MwsfdPly *ply) {
+void MWSFTAG_DestroyAinfSj(MwsfdPly *ply)  {
     SfdSj *sj = ply->addInfSj;
 
     if (sj != 0) {
@@ -150,9 +55,8 @@ void MWSFTAG_DestroyAinfSj(MwsfdPly *ply) {
     }
 }
 
-
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_SetAinfSj
-int MWSFTAG_SetAinfSj(MwsfdPly *ply) {
+int MWSFTAG_SetAinfSj(MwsfdPly *ply)  {
     SfdSj *sj;
 
     if (mwsftag_IsPlayM1V(ply) == 1) {
@@ -168,11 +72,8 @@ int MWSFTAG_SetAinfSj(MwsfdPly *ply) {
     return 0;
 }
 
-void mwsfsfx_ResetAddInf(MwsfdPly *ply);
-
-
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_ResetAinfSj
-void MWSFTAG_ResetAinfSj(MwsfdPly *ply) {
+void MWSFTAG_ResetAinfSj(MwsfdPly *ply)  {
     SfdSj *sj = ply->addInfSj;
 
     if (sj != 0) {
@@ -180,9 +81,8 @@ void MWSFTAG_ResetAinfSj(MwsfdPly *ply) {
     }
 }
 
-
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_SetTagInf
-void MWSFTAG_SetTagInf(MwsfdPly *ply) {
+void MWSFTAG_SetTagInf(MwsfdPly *ply)  {
     MwsfdAddInf *inf = &ply->addInf;
 
     if (ply->addInfSj != 0 && inf->valid != 1) {
@@ -191,10 +91,10 @@ void MWSFTAG_SetTagInf(MwsfdPly *ply) {
     }
 }
 
-
 // src: DW4 src/cri/mwsfsfx.c mwsfsfx_UpdateAddInf
 void mwsfsfx_UpdateAddInf(MwsfdPly *ply) __asm__("MWSFTAG_UpdateTagInf");
-void mwsfsfx_UpdateAddInf(MwsfdPly *ply) {
+
+void mwsfsfx_UpdateAddInf(MwsfdPly *ply)  {
     if (ply->addInfSj == 0) {
         return;
     }
@@ -202,11 +102,12 @@ void mwsfsfx_UpdateAddInf(MwsfdPly *ply) {
     mwsftag_GetSFXinfFromAinf(ply);
 }
 
-
 extern char D_00221B30[];
+
 extern char D_00221B38[];
+
 // src: DW4 src/cri/mwsfsfx.c mwsfd_GetCriTags
-void mwsfd_GetCriTags(MwsfdPly *ply) {
+void mwsfd_GetCriTags(MwsfdPly *ply)  {
     SfdSjChunk in;
     SfdSjChunk out;
     SfdSjChunk chunk;
@@ -247,10 +148,10 @@ void mwsfd_GetCriTags(MwsfdPly *ply) {
     MWSFTAG_ClearUsrSj(ply);
 }
 
-
 extern char D_00221B40[];
+
 // src: DW4 src/cri/mwsfsfx.c mwPlyAttachAddInfBuf
-void mwPlyAttachAddInfBuf(MwsfdPly *ply, char *buf, int size) {
+void mwPlyAttachAddInfBuf(MwsfdPly *ply, char *buf, int size)  {
     MwsfdUsrBuf *ub = &ply->usrBuf;
 
     if (size < 0x20000) {
@@ -260,11 +161,12 @@ void mwPlyAttachAddInfBuf(MwsfdPly *ply, char *buf, int size) {
     ub->size = size;
 }
 
-
 extern char D_00221B78[];
+
 extern char D_00221B80[];
+
 // src: DW4 src/cri/mwsfsfx.c mwsftag_GetSFXinfFromAinf
-void mwsftag_GetSFXinfFromAinf(MwsfdPly *ply) {
+void mwsftag_GetSFXinfFromAinf(MwsfdPly *ply)  {
     SfdSjChunk in;
     SfdSjChunk out;
     MwsfdAddInf *inf = &ply->addInf;
@@ -283,9 +185,8 @@ void mwsftag_GetSFXinfFromAinf(MwsfdPly *ply) {
     SFX_SetTagInf(sfx, out.data, out.len);
 }
 
-
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_ClearUsrSj
-int MWSFTAG_ClearUsrSj(MwsfdPly *ply) {
+int MWSFTAG_ClearUsrSj(MwsfdPly *ply)  {
     if (mwsftag_IsPlayM1V(ply) == 1) {
         return 0;
     }
@@ -298,82 +199,11 @@ int MWSFTAG_ClearUsrSj(MwsfdPly *ply) {
     return 0;
 }
 
-void mwPlyFxSetZclip(MwsfdPly *ply, float zmin, float zmax);
-
-void mwPlyFxGetZclip(MwsfdPly *ply, float *zmin, float *zmax);
-
-void MWSFD_GetAinfAll(MwsfdPly *ply, char **addr, int *size);
-
-
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetAinfFx
-void MWSFD_GetAinfFx(MwsfdPly *ply, char **data, int *size) {
+void MWSFD_GetAinfFx(MwsfdPly *ply, char **data, int *size)  {
     SfdSjChunk zinf;
 
     SFX_GetTagInf(ply->sfx, &zinf.data, &zinf.len);
     *data = zinf.data;
     *size = zinf.len;
 }
-
-void MWSFD_GetZfrmRange(MwsfdPly *ply, MwsfdFrm *frm, int *first, int *second);
-
-void mwPlyFxSetLumiPrm(MwsfdPly *ply, int a, int b, int mode);
-
-void mwPlyFxGetLumiPrm(MwsfdPly *ply, int *first, int *second, MwsfdLumiKey *flag);
-
-void mwPlyFxSetAlp3Prm(MwsfdPly *ply, unsigned char a, unsigned char b, unsigned char c);
-
-void mwPlyFxGetAlp3Prm(MwsfdPly *ply, unsigned char *a, unsigned char *b, unsigned char *c);
-
-void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm);
-
-void MWSFD_MakeTblZ32(MwsfdPly *ply, MwsfdFrm *frm);
-
-void MWSFSFX_SetPicUsrDat(MwsfdPly *ply, char *ud, int size);
-
-int MWSFSFX_IsFrmCcs(MwsfdPly *ply);
-
-void MWSFSFX_GetSudVersion(MwsfdPly *ply);
-
-int MWSFD_IsFrmDivField(MwsfdPly *ply);
-
-void MWSFD_IsFrmCcs(MwsfdPly *ply);
-
-int MWSFD_IsFrmIntl(MwsfdPly *ply);
-
-int MWSFD_GetFrmExtScan(MwsfdPly *ply);
-
-int MWSFD_GetFrmExtFlag(MwsfdPly *ply);
-
-int MWSFD_GetFrmExtVal0(MwsfdPly *ply);
-
-int MWSFD_GetFrmExtVal1(MwsfdPly *ply);
-
-int MWSFD_GetFrmExtVal2(MwsfdPly *ply);
-
-int MWSFD_GetFrmExtVal3(MwsfdPly *ply);
-
-void MWSFD_SetSplitField(MwsfdPly *ply, int value);
-
-int MWSFD_GetSplitField(MwsfdPly *ply);
-
-void MWSFD_SetProgOut(MwsfdPly *ply, int value);
-
-int MWSFD_GetProgOut(MwsfdPly *ply);
-
-void MWSFD_SetCcirFx(int value);
-
-int MWSFD_GetCcirFx(void);
-
-void MWSFD_SetMaxAlpha(MwsfdPly *ply, int value);
-
-int MWSFD_GetMaxAlpha(MwsfdPly *ply);
-
-void MWSFD_SetZTblCbFn(MwsfdPly *ply, SfxZCbFn fn);
-
-void mwsfsfx_SetCompoMode(MwsfdPly *ply);
-
-void mwPlySetCnvBottomUp(MwsfdPly *ply, int value);
-
-int mwPlyGetCnvBottomUp(MwsfdPly *ply);
-
-void MWSFD_SetOptimizeSpeed(int sw);

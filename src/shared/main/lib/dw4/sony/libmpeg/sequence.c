@@ -4,25 +4,28 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define _setFieldPointers _initRefImages
 #include "dw4/sony/libmpeg.h"
 #include "dw4/sony/libkernl.h"
 
 void _initSeq(sceMpeg *mp);
+
 void _setFieldPointers(_sceMpegPicture *p0, _sceMpegPicture *p1, _sceMpegPicture *p2, _sceMpegPicture *p3,
                        _sceMpegPicture *p4, _sceMpegPicture *p5, _sceMpegPicture *p6, _sceMpegPicture *p7,
                        _sceMpegPicture *p8, char *buffer0, char *buffer1, char *buffer2, int width, int height);
+
 void _loadQuantMatrix(_sceMpegDecoder *dec, unsigned int command, unsigned char *matrix);
 
 #define IPU_SETIQ_INTRA 0x50000000
 #define IPU_SETIQ_NON_INTRA 0x58000000
 
 extern unsigned char _defaultIntraMatrix[64];
+
 extern unsigned char _defaultNonIntraMatrix[64];
 
-
 // src: DW4 src/sony/libmpeg/sequence.c _setPictureSize
-int _setPictureSize(_sceMpegPicture *picture, int width, int height) {
+int _setPictureSize(_sceMpegPicture *picture, int width, int height)  {
     picture->width = width;
     picture->mb_width = width >> 4;
     picture->height = height;
@@ -30,12 +33,12 @@ int _setPictureSize(_sceMpegPicture *picture, int width, int height) {
     return 1;
 }
 
-
 /* sequence_header(): the sizes and rates, and the quantiser matrices loaded into the IPU from the
  * stream or from the defaults. */
 extern char D_0021FDC8[];
+
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceHeader
-void _sequenceHeader(_sceMpegDecoder *dec) {
+void _sequenceHeader(_sceMpegDecoder *dec)  {
     unsigned int bits;
 
     dec->first_picture_structure = 0;
@@ -64,10 +67,9 @@ void _sequenceHeader(_sceMpegDecoder *dec) {
     _initSeq(dec->mp);
 }
 
-
 /* Sizes the pictures for the sequence just parsed and lays the three frame buffers out when they change. */
 // src: DW4 src/sony/libmpeg/sequence.c _initSeq
-void _initSeq(sceMpeg *mp) {
+void _initSeq(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
     int width, height;
     unsigned int bytes;
@@ -108,17 +110,14 @@ void _initSeq(sceMpeg *mp) {
     _setPictureSize(&dec->pictures[8], width, height / 2);
 }
 
-__inline__ char *_uncached(char *p);
-
 void _setFieldPointers(_sceMpegPicture *p0, _sceMpegPicture *p1, _sceMpegPicture *p2, _sceMpegPicture *p3,
                        _sceMpegPicture *p4, _sceMpegPicture *p5, _sceMpegPicture *p6, _sceMpegPicture *p7,
                        _sceMpegPicture *p8, char *buffer0, char *buffer1, char *buffer2, int width, int height);
 
-
 /* Sends a 64-byte matrix to the IPU and loads it with `command`, with the stream's DMA stopped
  * around it. */
 // src: DW4 src/sony/libmpeg/sequence.c _loadQuantMatrix
-void _loadQuantMatrix(_sceMpegDecoder *dec, unsigned int command, unsigned char *matrix) {
+void _loadQuantMatrix(_sceMpegDecoder *dec, unsigned int command, unsigned char *matrix)  {
     sceMpegCbData cbdata;
     int intr;
 
@@ -140,13 +139,14 @@ void _loadQuantMatrix(_sceMpegDecoder *dec, unsigned int command, unsigned char 
     _sceMpegDispatchMpegCallback(dec->mp, &cbdata);
 }
 
-
 /* sequence_extension(): the stream is MPEG-2, so the IPU leaves MPEG-1 mode and the sizes and
  * rates gain their high bits. */
 extern char D_0021FDE0[];
+
 extern char D_0021FE08[];
+
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceExtension
-void _sequenceExtension(_sceMpegDecoder *dec) {
+void _sequenceExtension(_sceMpegDecoder *dec)  {
     unsigned int bits;
     unsigned int profileLevel, bitRateExt, hSizeExt, vSizeExt, vbvExt;
 
@@ -170,9 +170,8 @@ void _sequenceExtension(_sceMpegDecoder *dec) {
     dec->vbv_buffer_size += vbvExt << 10;
 }
 
-
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceDisplayExtension
-void _sequenceDisplayExtension(_sceMpegDecoder *dec) {
+void _sequenceDisplayExtension(_sceMpegDecoder *dec)  {
     _ipuGetBits(dec, 3); /* video_format */
     if (_ipuGetBits(dec, 1)) {
         _ipuGetBits(dec, 8); /* colour_primaries */
@@ -184,30 +183,30 @@ void _sequenceDisplayExtension(_sceMpegDecoder *dec) {
     dec->display_v_size = _ipuGetBits(dec, 14);
 }
 
-
 extern char D_0021FE28[];
+
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceScalableExtension
-void _sequenceScalableExtension(_sceMpegDecoder *dec) {
+void _sequenceScalableExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, D_0021FE28 /* "_sequenceScalableExtension() is not implemented" */);
 }
 
-
 extern char D_0021FE58[];
+
 // src: DW4 src/sony/libmpeg/sequence.c _unknownExtension
-void _unknownExtension(_sceMpegDecoder *dec) {
+void _unknownExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, D_0021FE58 /* "Unknown Extension" */);
 }
 
-
 extern char D_0021FE70[];
+
 // src: DW4 src/sony/libmpeg/sequence.c _pictureSpatialScalableExtension
-void _pictureSpatialScalableExtension(_sceMpegDecoder *dec) {
+void _pictureSpatialScalableExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, D_0021FE70 /* "_pictureSpatialScalableExtension is not supported" */);
 }
 
-
 extern char D_0021FEA8[];
+
 // src: DW4 src/sony/libmpeg/sequence.c _pictureTemporalScalableExtension
-void _pictureTemporalScalableExtension(_sceMpegDecoder *dec) {
+void _pictureTemporalScalableExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, D_0021FEA8 /* "_pictureTemporalScalableExtension is not supported" */);
 }

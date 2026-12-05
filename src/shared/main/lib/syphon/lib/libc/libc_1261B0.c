@@ -4,18 +4,25 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_004868D0 __sce_sema_id
 #define D_00489BA0 __malloc_lock_owner
 #define D_00489BA4 call_count
+
 extern int D_00489BA0;
+
 extern int D_00489BA4;
+
 extern int D_004868D0;
+
 extern int GetThreadId(void);
+
 extern void WaitSema(int);
 
 // src: SYPHON src/lib/libc/libc_1261B0.c Newlib_MallocLock
 void Newlib_MallocLock(void) __asm__("__malloc_lock");
-void Newlib_MallocLock(void) {
+
+void Newlib_MallocLock(void)  {
     int self = GetThreadId();
     if (D_00489BA0 == self) {
         D_00489BA4++;
@@ -27,20 +34,17 @@ void Newlib_MallocLock(void) {
 }
 
 extern int D_00489BA4;
+
 extern int D_00489BA0;
+
 extern void SignalSema(int);
 
 // src: SYPHON src/lib/libc/libc_1261B0.c Newlib_MallocUnlock
 void Newlib_MallocUnlock(void) __asm__("__malloc_unlock");
-void Newlib_MallocUnlock(void) {
+
+void Newlib_MallocUnlock(void)  {
     if (--D_00489BA4 == 0) {
         D_00489BA0 = -1;
         SignalSema(D_004868D0);
     }
 }
-
-typedef struct B00126280 { struct B00126280 *_next; int _k, _maxwds, _sign, _wds; unsigned int _x[1]; } B00126280;
-typedef struct { char p[0x4C]; B00126280 **_freelist; } R00126280;
-extern void *Newlib_CallocR(R00126280 *, int, int);
-B00126280 *Newlib_Balloc(R00126280 *ptr, int k);
-

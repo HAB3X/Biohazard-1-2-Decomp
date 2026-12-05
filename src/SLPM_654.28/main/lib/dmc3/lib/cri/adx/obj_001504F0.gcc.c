@@ -4,25 +4,10 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define func_00150540 SFMEM_Destroy
-void func_00150508();
-
-void func_00150510();
-
-int func_00150518();
-
-void func_00150538();
-
 
 // src: DMC3 src/lib/cri/adx/obj_001504F0.gcc.c func_00150540
-int func_00150540() {
+int func_00150540()  {
     return 0;
 }
-
-void func_00150548();
-
-void func_00150550();
-
-void func_00150558();
-
-void func_00150560();

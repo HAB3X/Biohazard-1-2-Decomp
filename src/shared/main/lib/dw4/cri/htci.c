@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/cri_cvfs.h"
 #include "dw4/string.h"
 #include "dw4/cri/svm.h"
@@ -40,93 +41,101 @@ typedef struct HtCiTable {
 } HtCiTable;
 
 void htCiExecServer(void);
+
 void htCiEntryErrFunc(void (*callback)(void *context, const char *message, void *detail), void *context);
+
 int htCiGetFileSize(const char *fname);
-HtCiFile *htCiOpen(const char *fname, void *atr, int rw);
-void htCiClose(HtCiFile *h);
+
 int htCiSeek(HtCiFile *h, int offset, int origin);
+
 int htCiTell(HtCiFile *h);
+
 int htCiReqRd(HtCiFile *h, int nsct, char *buf);
-void htCiStopTr(HtCiFile *h);
+
 int htCiGetStat(HtCiFile *h);
+
 int htCiGetSctLen(void);
+
 int htCiGetNumTr(HtCiFile *h);
+
 int htCiIsExistFileOnHost(const char *name);
+
 int htCiOptFn1(void *obj, int code);
 
 extern char *volatile htci_build;
+
 extern void (*htci_err_func)(void *context, const char *message, void *detail);
+
 extern void *htci_err_obj;
+
 extern int htci_lock;
+
 extern CvFsVtbl htci_vtbl;
+
 extern HtCiFile htci_files[13];
+
 extern char htci_path[304];
+
 extern HtCiTable htci_dir_table;
+
 extern int htci_open_mode;
-extern int htci_option;
+
 extern char htci_root_dir[264];
+
 extern char htci_prefix[40];
-extern char htci_dir_buf[4096];
 
 long htCiGetFileSize64(const char *fname);
-void htCiStopTr(HtCiFile *h);
+
 int htCiGetStat(HtCiFile *h);
+
 void htci_conv_fname(const char *name, char *out);
+
 int htci_analysis_flist(char *buf, char *list, int n, int nameLen);
-int open_file_all(HtCiFileLoc *files, int n);
-int close_file_all(void);
+
 void htci_init_flist(void);
+
 void htci_get_finf(const char *name, HtCiFileLoc *loc);
 
-void htCiSetFileSystem64(int sw);
-
-
 // src: DW4 src/cri/htci.c htCiGetFileSystem64
-int htCiGetFileSystem64(void) {
+int htCiGetFileSystem64(void)  {
     return SRD_GetFilesystem64();
 }
 
-
 // src: DW4 src/cri/htci.c htCiSetLockHost
-void htCiSetLockHost(int sw) {
+void htCiSetLockHost(int sw)  {
     SRD_SetLockHost(sw);
 }
 
-
 // src: DW4 src/cri/htci.c htCiGetLockHost
-int htCiGetLockHost(void) {
+int htCiGetLockHost(void)  {
     return SRD_GetLockHost();
 }
 
-
 // src: DW4 src/cri/htci.c htCiGetInterface
-CvFsVtbl *htCiGetInterface(void) {
+CvFsVtbl *htCiGetInterface(void)  {
     htci_build;
     htCiSetRootDir(0);
     htCiSetAccessName(0);
     return &htci_vtbl;
 }
 
-
 // src: DW4 src/cri/htci.c htci_wait
-void htci_wait(void) {
+void htci_wait(void)  {
     int count;
     /* matching construct: hand search — GCC deletes this empty loop when the test is `count >= 0` */
     for (count = 0x1FFF; count > -1; count -= 32) {
     }
 }
 
-
 // src: DW4 src/cri/htci.c htci_call_errfn
-void htci_call_errfn(void *detail, const char *message) {
+void htci_call_errfn(void *detail, const char *message)  {
     if (htci_err_func != 0) {
         htci_err_func(htci_err_obj, message, detail);
     }
 }
 
-
 // src: DW4 src/cri/htci.c htci_is_exec_hn
-int htci_is_exec_hn(void) {
+int htci_is_exec_hn(void)  {
     int i;
     for (i = 0; i < 13; i++) {
         if (htci_files[i].used == 1 && htci_files[i].state == 2) {
@@ -136,9 +145,8 @@ int htci_is_exec_hn(void) {
     return 0;
 }
 
-
 // src: DW4 src/cri/htci.c htci_is_exec_hn_one
-int htci_is_exec_hn_one(HtCiFile *h) {
+int htci_is_exec_hn_one(HtCiFile *h)  {
     int result;
     int ret;
     SRD_SetHistory(0x4000);
@@ -151,9 +159,8 @@ int htci_is_exec_hn_one(HtCiFile *h) {
     return ret;
 }
 
-
 // src: DW4 src/cri/htci.c htci_zero_padding
-void htci_zero_padding(HtCiFile *h, int nsct) {
+void htci_zero_padding(HtCiFile *h, int nsct)  {
     unsigned long long end;
     int n;
     end = ((unsigned long long)h->pos + h->req) << 11;
@@ -165,9 +172,8 @@ void htci_zero_padding(HtCiFile *h, int nsct) {
 
 void htCiExecHndl(HtCiFile *h);
 
-
 // src: DW4 src/cri/htci.c htCiExecServer
-void htCiExecServer(void) {
+void htCiExecServer(void)  {
     int i;
     if (SVM_TestAndSet(&htci_lock) != 0) {
         for (i = 0; i < 13; i++) {
@@ -179,16 +185,14 @@ void htCiExecServer(void) {
     }
 }
 
-
 // src: DW4 src/cri/htci.c htCiEntryErrFunc
-void htCiEntryErrFunc(void (*callback)(void *context, const char *message, void *detail), void *context) {
+void htCiEntryErrFunc(void (*callback)(void *context, const char *message, void *detail), void *context)  {
     htci_err_func = callback;
     htci_err_obj = context;
 }
 
-
 // src: DW4 src/cri/htci.c htCiIsExistFileOnHost
-int htCiIsExistFileOnHost(const char *name) {
+int htCiIsExistFileOnHost(const char *name)  {
     HtCiFileLoc loc;
     int fd;
     if (name == 0) {
@@ -210,17 +214,15 @@ int htCiIsExistFileOnHost(const char *name) {
     return 1;
 }
 
-
 // src: DW4 src/cri/htci.c htCiGetFileSize
-int htCiGetFileSize(const char *fname) {
+int htCiGetFileSize(const char *fname)  {
     return htCiGetFileSize64(fname);
 }
 
 long htCiGetFileSize64(const char *fname);
 
-
 // src: DW4 src/cri/htci.c htci_get_fsize_opened
-long htci_get_fsize_opened(int fd) {
+long htci_get_fsize_opened(int fd)  {
     long result;
     SRD_SetHistory(0x4700);
     result = SRD_SceLseek(fd, 0, 0);
@@ -237,9 +239,8 @@ long htci_get_fsize_opened(int fd) {
     return result;
 }
 
-
 // src: DW4 src/cri/htci.c htci_alloc
-HtCiFile *htci_alloc(void) {
+HtCiFile *htci_alloc(void)  {
     HtCiFile *found = 0;
     int i;
     for (i = 0; i < 13; i++) {
@@ -250,20 +251,15 @@ HtCiFile *htci_alloc(void) {
     return found;
 }
 
-
 // src: DW4 src/cri/htci.c htci_free
-void htci_free(HtCiFile *h) {
+void htci_free(HtCiFile *h)  {
     memset(h, 0, sizeof(HtCiFile));
 }
 
-HtCiFile *htCiOpen(const char *fname, void *atr, int rw);
-
-void htCiClose(HtCiFile *h);
-
-
 extern char D_0021ED30[];
+
 // src: DW4 src/cri/htci.c htCiSeek
-int htCiSeek(HtCiFile *h, int offset, int origin) {
+int htCiSeek(HtCiFile *h, int offset, int origin)  {
     int position;
     if (h == 0) {
         htci_call_errfn(h, D_0021ED30 /* "E0092712:handl is null." */);
@@ -288,10 +284,10 @@ int htCiSeek(HtCiFile *h, int offset, int origin) {
     return position;
 }
 
-
 extern char D_0021ED30[];
+
 // src: DW4 src/cri/htci.c htCiTell
-int htCiTell(HtCiFile *h) {
+int htCiTell(HtCiFile *h)  {
     if (h == 0) {
         htci_call_errfn(0, D_0021ED30 /* "E0092712:handl is null." */);
         return 0;
@@ -299,12 +295,14 @@ int htCiTell(HtCiFile *h) {
     return h->pos;
 }
 
-
 extern char D_0021ED30[];
+
 extern char D_0021ED48[];
+
 extern char D_0021ED68[];
+
 // src: DW4 src/cri/htci.c htCiReqRd
-int htCiReqRd(HtCiFile *h, int nsct, char *buf) {
+int htCiReqRd(HtCiFile *h, int nsct, char *buf)  {
     unsigned long nbyte;
     if (h == 0) {
         htci_call_errfn(h, D_0021ED30 /* "E0092712:handl is null." */);
@@ -358,12 +356,10 @@ int htCiReqRd(HtCiFile *h, int nsct, char *buf) {
     return h->req;
 }
 
-void htCiStopTr(HtCiFile *h);
-
-
 extern char D_0021ED30[];
+
 // src: DW4 src/cri/htci.c htCiGetStat
-int htCiGetStat(HtCiFile *h) {
+int htCiGetStat(HtCiFile *h)  {
     if (h == 0) {
         htci_call_errfn(0, D_0021ED30 /* "E0092712:handl is null." */);
         return 0;
@@ -371,16 +367,15 @@ int htCiGetStat(HtCiFile *h) {
     return h->state;
 }
 
-
 // src: DW4 src/cri/htci.c htCiGetSctLen
-int htCiGetSctLen(void) {
+int htCiGetSctLen(void)  {
     return 0x800;
 }
 
-
 extern char D_0021ED30[];
+
 // src: DW4 src/cri/htci.c htCiGetNumTr
-int htCiGetNumTr(HtCiFile *h) {
+int htCiGetNumTr(HtCiFile *h)  {
     if (h == 0) {
         htci_call_errfn(0, D_0021ED30 /* "E0092712:handl is null." */);
         return 0;
@@ -391,46 +386,40 @@ int htCiGetNumTr(HtCiFile *h) {
     return 0;
 }
 
-
 // src: DW4 src/cri/htci.c htci_get_filesize64
-long htci_get_filesize64(const char *fname) {
+long htci_get_filesize64(const char *fname)  {
     return htCiGetFileSize64(fname);
 }
 
-
 // src: DW4 src/cri/htci.c htci_getnumtr_upper
 int htci_getnumtr_upper(h)
-    HtCiFile *h; {
+    HtCiFile *h;  {
     unsigned long long size = (long long)h->done << 11;
     return (long long)(h->size < size ? h->size : size) >> 32;
 }
 
-
 // src: DW4 src/cri/htci.c htci_getnumtr_lower
 int htci_getnumtr_lower(h)
-    HtCiFile *h; {
+    HtCiFile *h;  {
     unsigned long long size = (long long)h->done << 11;
     return (int)((h->size < size ? h->size : size) & 0xFFFFFFFF);
 }
 
-
 // src: DW4 src/cri/htci.c htci_filesize_upper
 int htci_filesize_upper(fname)
-    const char *fname; {
+    const char *fname;  {
     return htci_get_filesize64(fname) >> 0x20;
 }
 
-
 // src: DW4 src/cri/htci.c htci_filesize_lower
 int htci_filesize_lower(fname)
-    const char *fname; {
+    const char *fname;  {
     return (int)(htci_get_filesize64(fname) & 0xFFFFFFFF);
 }
 
-
 /* matching construct: old-style getter definitions called with no arguments; retail never loads a0 before these calls */
 // src: DW4 src/cri/htci.c htCiOptFn1
-int htCiOptFn1(void *obj, int code) {
+int htCiOptFn1(void *obj, int code)  {
     int result;
     result = 0;
     if (obj == 0) {
@@ -458,9 +447,8 @@ int htCiOptFn1(void *obj, int code) {
     return result;
 }
 
-
 // src: DW4 src/cri/htci.c htci_is_inc_colon
-int htci_is_inc_colon(const char *path) {
+int htci_is_inc_colon(const char *path)  {
     unsigned int len;
     unsigned int i;
     len = strlen(path);
@@ -475,27 +463,22 @@ int htci_is_inc_colon(const char *path) {
     return 0;
 }
 
-int htci_is_bgn_host(const char *tag);
-
 void htci_conv_fname(const char *name, char *out);
 
-
 // src: DW4 src/cri/htci.c htci_conv_cmp
-char htci_conv_cmp(char c) {
+char htci_conv_cmp(char c)  {
     return ((c ^ 0x5C) != 0) ? c : 0x2F;
 }
 
-
 // src: DW4 src/cri/htci.c htci_charicmp
-int htci_charicmp(char a, char b) {
+int htci_charicmp(char a, char b)  {
     int ca;
     ca = htci_conv_cmp(a);
     return ((ca ^ htci_conv_cmp(b)) != 0) ? -1 : 0;
 }
 
-
 // src: DW4 src/cri/htci.c htci_stricmp
-int htci_stricmp(const char *a, const char *b) {
+int htci_stricmp(const char *a, const char *b)  {
     int len;
     int i;
     len = strlen(a);
@@ -510,9 +493,8 @@ int htci_stricmp(const char *a, const char *b) {
     return 0;
 }
 
-
 // src: DW4 src/cri/htci.c htci_analysis_flist
-int htci_analysis_flist(char *buf, char *list, int n, int nameLen) {
+int htci_analysis_flist(char *buf, char *list, int n, int nameLen)  {
     int i;
     int start;
     int count;
@@ -555,9 +537,8 @@ int htci_analysis_flist(char *buf, char *list, int n, int nameLen) {
     return count;
 }
 
-
 // src: DW4 src/cri/htci.c htci_load_flist
-int htci_load_flist(const char *name, void *buf) {
+int htci_load_flist(const char *name, void *buf)  {
     char path[256];
     int fd;
     long size;
@@ -600,14 +581,9 @@ int htci_load_flist(const char *name, void *buf) {
     return 1;
 }
 
-int open_file_all(HtCiFileLoc *files, int n);
-
-int close_file_all(void);
-
-
 /* matching construct: 16-variant sweep — the address sum */
 // src: DW4 src/cri/htci.c get_fstate
-void get_fstate(HtCiFileLoc *out, const char *name, HtCiFileLoc *entries, int n) {
+void get_fstate(HtCiFileLoc *out, const char *name, HtCiFileLoc *entries, int n)  {
     int i;
     for (i = 0; i < n; i++) {
         const char *entryName = (char *)entries + (htci_dir_table.nent * sizeof(HtCiFileLoc) + i * (htci_dir_table.namelen + 1));
@@ -621,15 +597,13 @@ void get_fstate(HtCiFileLoc *out, const char *name, HtCiFileLoc *entries, int n)
     out->size = 0;
 }
 
-
 // src: DW4 src/cri/htci.c htci_init_flist
-void htci_init_flist(void) {
+void htci_init_flist(void)  {
     memset(&htci_dir_table, 0, sizeof(HtCiTable));
 }
 
-
 // src: DW4 src/cri/htci.c htci_get_finf
-void htci_get_finf(const char *name, HtCiFileLoc *loc) {
+void htci_get_finf(const char *name, HtCiFileLoc *loc)  {
     loc->fd = 0;
     loc->size = 0;
     if (htci_dir_table.files != 0) {
@@ -637,20 +611,16 @@ void htci_get_finf(const char *name, HtCiFileLoc *loc) {
     }
 }
 
-int htCiLoadFcache(const char *path, void *buf, unsigned int size, int nameLen);
-
-
 // src: DW4 src/cri/htci.c htCiIsExistFcache
-int htCiIsExistFcache(const char *name) {
+int htCiIsExistFcache(const char *name)  {
     HtCiFileLoc loc;
     htci_get_finf(name, &loc);
     return loc.size != 0;
 }
 
-
 /* matching construct: switch — retail tests mode 0 separately before mode 1, which an if/else does not emit. */
 // src: DW4 src/cri/htci.c htCiSetOpenMode
-void htCiSetOpenMode(int mode) {
+void htCiSetOpenMode(int mode)  {
     switch (mode) {
     case 0:
         htci_open_mode = 0x8001;
@@ -666,29 +636,23 @@ void htCiSetOpenMode(int mode) {
 
 void htCiSetRootDir(const char *path);
 
-
 // src: DW4 src/cri/htci.c htCiGetRootDir
-char *htCiGetRootDir(void) {
+char *htCiGetRootDir(void)  {
     return htci_root_dir;
 }
 
 void htCiSetAccessName(const char *prefix);
 
-
 // src: DW4 src/cri/htci.c htCiGetAccessName
-char *htCiGetAccessName(void) {
+char *htCiGetAccessName(void)  {
     return htci_prefix;
 }
 
-
 // src: DW4 src/cri/htci.c htci_get_opmode
-int htci_get_opmode(void) {
+int htci_get_opmode(void)  {
     return htci_open_mode;
 }
 
-void htCiSetOutputDebugLevel(int value);
-
-int htCiGetOutputDebugLevel(void);
-
 extern char htci_root_dir[264];
+
 extern char htci_prefix[40];

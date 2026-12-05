@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_004F85C8 cd_base
 #define D_004F85F0 cd_send_data2
 #define D_004F8618 cd_send_data3
@@ -13,16 +14,12 @@
 #define D_004FBAC0 sif_dma_buf
 #define D_004FBB40 link_state_table
 #define D_004FBB80 sema_id
-
 #include "syphon/ee_kernel_types.h"
 #include "syphon/sif_rpc_types.h"
-
-#define DBC_SERVER       0x80001300
-#define DBC_SERVER_SEND2 0x8000131B
-#define DBC_SERVER_SEND3 0x8000131C
 #define DBC_RPC_SIZE     0x280
 
 typedef struct { void *f0; void *f4; void *f8; void *fC; void *f10; } DbcHdr;
+
 typedef struct {
     DbcHdr h;
     char name[16];
@@ -30,62 +27,75 @@ typedef struct {
     int a;
     int b;
 } DbcSock;
+
 typedef struct { int x0, x4, x8, xC; unsigned char sdata[0x200]; unsigned char rdata[0x200]; int x410; } DbcSR;
+
 typedef struct { int x0, x4, x8; unsigned char data[0x200]; int x20C; } DbcSD;
+
 typedef struct { int x0, x4, x8; unsigned char data[0x1084]; } DbcSD2;
+
 typedef struct { int x0, x4, x8; unsigned char data[0x2084]; } DbcSD3;
+
 typedef struct { int x0, x4, x8; unsigned char data[0x200]; int x20C; } DbcRD;
 
 typedef struct { unsigned char b[64]; } Blk64;
 
 extern int D_002122B8;
+
 extern SifRpcClientData D_004F85C8;
+
 extern SifRpcClientData D_004F85F0;
+
 extern SifRpcClientData D_004F8618;
+
 extern int D_004F8640[];
+
 extern DbcSD2 D_004F88C0;
+
 extern DbcSD3 D_004F99C0;
+
 extern Blk64 D_004FBAC0;
+
 extern Blk64 D_004FBB40;
+
 extern int D_004FBB80;
 
-extern void sceSifInitRpc(int);
 extern int DIntr(void);
+
 extern int EIntr(void);
+
 extern void SyncDCache(void *, void *);
-extern int sceSifBindRpc(SifRpcClientData *, unsigned int, int);
+
 extern int sceSifCallRpc(void *cd, unsigned int fno, int mode, void *send, int ssize, void *recv, int rsize, void *endf, void *endp);
+
 extern int sceSifCheckStatRpc(void *);
-extern int scePrintf(const char *, ...);
 
 int sceDbcGetModVersion(void);
-int sceDbcSetWorkAddr(int addr);
-void DPRINT(const char *fmt, ...);
 
+int sceDbcSetWorkAddr(int addr);
+
+void DPRINT(const char *fmt, ...);
 
 /* Returns the dbcman.irx module version (major << 8 | minor). */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetModVersion
-int sceDbcGetModVersion(void) {
+int sceDbcGetModVersion(void)  {
     sceSifCallRpc(&D_004F85C8, 0x80001363, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0);
     return D_004F8640[0];
 }
 
-int sceDbcInit(void);
-
-
 /* Shutdown: if initialised, clears the flag and deletes the semaphore (if valid); returns 1, else 0. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcEnd
-int sceDbcEnd(void) {
+int sceDbcEnd(void)  {
     if (D_002122B8 == 0) return 0;
     D_002122B8 = 0;
     if (D_004FBB80 >= 0) DeleteSema(D_004FBB80);
     return 1;
 }
 
-
 extern char D_00223580[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSetWorkAddr
-int sceDbcSetWorkAddr(int addr) {
+int sceDbcSetWorkAddr(int addr)  {
     D_004F8640[1] = addr;
     if (sceSifCallRpc(&D_004F85C8, 0x80001304, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223580 /* "sceDbcSetWorkAddr: rpc error\n" */);
@@ -94,10 +104,10 @@ int sceDbcSetWorkAddr(int addr) {
     return D_004F8640[0];
 }
 
-
 extern char D_002235A0[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcCreateSocket
-int sceDbcCreateSocket(DbcSock *s, int a, int b) {
+int sceDbcCreateSocket(DbcSock *s, int a, int b)  {
     int i;
     DbcSock *p;
     if (D_002122B8 == 0) return 0;
@@ -117,10 +127,10 @@ int sceDbcCreateSocket(DbcSock *s, int a, int b) {
     return p->ret;
 }
 
-
 extern char D_002235C0[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcDeleteSocket
-int sceDbcDeleteSocket(int a) {
+int sceDbcDeleteSocket(int a)  {
     if (D_002122B8 == 0) return 0;
     D_004F8640[0] = a;
     if (sceSifCallRpc(&D_004F85C8, 0x80001302, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
@@ -130,10 +140,10 @@ int sceDbcDeleteSocket(int a) {
     return D_004F8640[1];
 }
 
-
 extern char D_002235E0[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDepNumber
-int sceDbcGetDepNumber(int sock) {
+int sceDbcGetDepNumber(int sock)  {
     SyncDCache(&D_004FBAC0, (char *)&D_004FBAC0 + 0x80);
     DIntr();
     D_004FBB40 = D_004FBAC0;
@@ -147,10 +157,9 @@ int sceDbcGetDepNumber(int sock) {
     return D_004F8640[1];
 }
 
-
 /* Socket state: 1 if socket `sock` is connected, else 3. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetConnection
-int sceDbcGetConnection(int sock) {
+int sceDbcGetConnection(int sock)  {
     SyncDCache(&D_004FBAC0, (char *)&D_004FBAC0 + 0x80);
     DIntr();
     D_004FBB40 = D_004FBAC0;
@@ -158,10 +167,10 @@ int sceDbcGetConnection(int sock) {
     return ((int *)&D_004FBB40)[sock] == 1 ? 1 : 3;
 }
 
-
 extern char D_00223600[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInitSocket
-int sceDbcInitSocket(int a) {
+int sceDbcInitSocket(int a)  {
     D_004F8640[0] = a;
     if (sceSifCallRpc(&D_004F85C8, 0x80001315, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223600 /* "sceDbcInitSocket: rpc error\n" */);
@@ -170,10 +179,10 @@ int sceDbcInitSocket(int a) {
     return D_004F8640[1];
 }
 
-
 extern char D_00223620[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcResetSocket
-int sceDbcResetSocket(int a) {
+int sceDbcResetSocket(int a)  {
     D_004F8640[0] = a;
     if (sceSifCallRpc(&D_004F85C8, 0x80001316, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223620 /* "sceDbcResetSocket: rpc error\n" */);
@@ -182,11 +191,11 @@ int sceDbcResetSocket(int a) {
     return D_004F8640[1];
 }
 
-
 /* sceDbcGetDeviceStatus (by its message) */
 extern char D_00223640[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDeviceStatus
-int sceDbcGetDeviceStatus(int a) {
+int sceDbcGetDeviceStatus(int a)  {
     D_004F8640[0] = a;
     if (sceSifCallRpc(&D_004F85C8, 0x80001317, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223640 /* "sceDbcGetDeviceStatus: rpc error\n" */);
@@ -195,11 +204,11 @@ int sceDbcGetDeviceStatus(int a) {
     return D_004F8640[1];
 }
 
-
 /* RPC 0x1D; reuses the GetDeviceStatus error message. */
 extern char D_00223640[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSearchPortSpecific
-int sceDbcSearchPortSpecific(int *p) {
+int sceDbcSearchPortSpecific(int *p)  {
     D_004F8640[2] = 2;
     D_004F8640[4] = p[2];
     D_004F8640[5] = p[3];
@@ -210,10 +219,10 @@ int sceDbcSearchPortSpecific(int *p) {
     return D_004F8640[1];
 }
 
-
 extern char D_00223668[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSRData
-int sceDbcSRData(int a, int b, int *slen, unsigned char *sdata, int *rlen, unsigned char *rdata) {
+int sceDbcSRData(int a, int b, int *slen, unsigned char *sdata, int *rlen, unsigned char *rdata)  {
     DbcSR *p = (DbcSR *)D_004F8640;
     int i;
     p->x0 = a;
@@ -233,10 +242,10 @@ int sceDbcSRData(int a, int b, int *slen, unsigned char *sdata, int *rlen, unsig
     return p->x410;
 }
 
-
 extern char D_00223688[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData
-int sceDbcSendData(int a, int b, int *len, unsigned char *in) {
+int sceDbcSendData(int a, int b, int *len, unsigned char *in)  {
     DbcSD *p;
     int i;
     WaitSema(D_004FBB80);
@@ -255,12 +264,14 @@ int sceDbcSendData(int a, int b, int *len, unsigned char *in) {
     return p->x20C;
 }
 
-
 extern char D_002236A8[];
+
 extern char D_002236D8[];
+
 extern char D_002236F8[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData2
-int sceDbcSendData2(int a, int b, int *len, unsigned char *in) {
+int sceDbcSendData2(int a, int b, int *len, unsigned char *in)  {
     DbcSD2 *p;
     int i;
     if (*len > 0x1080) {
@@ -287,11 +298,12 @@ int sceDbcSendData2(int a, int b, int *len, unsigned char *in) {
     return 1;
 }
 
-
 extern char D_00223718[];
+
 extern char D_00223740[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData3
-int sceDbcSendData3(int a, int b, int *len, unsigned char *in, void *endf) {
+int sceDbcSendData3(int a, int b, int *len, unsigned char *in, void *endf)  {
     DbcSD3 *p;
     int i;
     if (*len > 0x2080) {
@@ -317,10 +329,10 @@ int sceDbcSendData3(int a, int b, int *len, unsigned char *in, void *endf) {
     return 1;
 }
 
-
 extern char D_00223760[];
+
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcReceiveData
-int sceDbcReceiveData(int a, int b, int *len, unsigned char *out) {
+int sceDbcReceiveData(int a, int b, int *len, unsigned char *out)  {
     DbcRD *p = (DbcRD *)D_004F8640;
     int i;
     p->x0 = a;
@@ -337,8 +349,7 @@ int sceDbcReceiveData(int a, int b, int *len, unsigned char *out) {
     return p->x20C;
 }
 
-
 /* Debug printf, compiled out in retail. */
 // src: SYPHON src/lib/libdbc/libdbc.c DPRINT
-void DPRINT(const char *fmt, ...) {
+void DPRINT(const char *fmt, ...)  {
 }

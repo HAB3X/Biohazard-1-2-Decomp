@@ -31,7 +31,6 @@ void BsParseCancel(void) {
 
 extern char *D_005E2F40[];
 extern char *D_005E2E40[];
-extern char *bs_strtbl_err_dialog_g[];
 extern char *D_005E2C30[];
 extern char *D_005E2510[];
 extern char *D_23B5C0[2];
@@ -54,7 +53,7 @@ char *func_00574A10(int kind, int idx) {
     case 7:
         return D_005E2F40[idx];
     case 8:
-        return GV(D_23B5F0, bs_strtbl_err_dialog_g)[idx];
+        return D_23B5F0[idx];
     }
     return 0;
 }

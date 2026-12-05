@@ -3,6 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #define D_002BD0C1 D_002193E9
 #define D_002BD6C0 D_002199B0
 #define D_002BD6E8 D_002199D8
@@ -16,16 +17,18 @@
 #define func_001A0378 __sccl
 #include "dotr/common.h"
 #include "dotr/sce/libc.h"
-
 #define __sbuf __sbuf_0019F6E8
 #define __sFILE __sFILE_0019F6E8
 #define FILE FILE_0019F6E8
 #define _fpos_t _fpos_t_0019F6E8
+
 extern struct __sbuf {
     unsigned char *_base;
     int _size;
 };
+
 typedef long _fpos_t;
+
 extern struct __sFILE {
     unsigned char *_p;
     int _r;
@@ -49,13 +52,18 @@ extern struct __sFILE {
     int _offset;
     void *_data;
 };
+
 typedef struct __sFILE FILE;
+
 typedef unsigned int size_t_0019F6E8;
+
 #define size_t size_t_0019F6E8
 #define wchar_t int
 
 extern const short D_002BD6C0[];
+
 extern const char D_002BD6E8[];
+
 #define basefix D_002BD6C0
 #define _ctype_ (D_002BD0C1 - 1)
 #define __srefill(fp) func_0019AC68(fp)
@@ -70,7 +78,7 @@ extern const char D_002BD6E8[];
 #define fp ((FILE *)fp_0019F6E8)
 
 // src: DOTR src/sdk/newlib_8.c func_0019F6E8
-s32 func_0019F6E8(void *fp_0019F6E8, const char *fmt0, void *ap0) {
+s32 func_0019F6E8(void *fp_0019F6E8, const char *fmt0, void *ap0)  {
   __builtin_va_list ap = ap0;
   register char *fmt = (char *) fmt0;
   register int c;
@@ -667,37 +675,3 @@ match_failure:
 #undef fp
 
 char *func_001A0378(char *tab, char *fmt);
-
-s64 func_001A0478(s32 *ptr, s32 fd, s32 buf, s32 cnt);
-
-typedef struct sw_reent { u8 pad0[0x38]; s32 __sdidinit; } sw_reent;
-typedef struct sw_sbuf { u8 *_base; s32 _size; } sw_sbuf;
-typedef struct sw_FILE {
-    u8 *_p;
-    s32 _r;
-    s32 _w;
-    s16 _flags;
-    s16 _file;
-    sw_sbuf _bf;
-    s32 _lbfsize;
-    void *_cookie;
-    void *_read;
-    void *_write;
-    void *_seek;
-    void *_close;
-    sw_sbuf _ub;
-    u8 *_up;
-    s32 _ur;
-    u8 _ubuf[3];
-    u8 _nbuf[1];
-    sw_sbuf _lb;
-    s32 _blksize;
-    s32 _offset;
-    sw_reent *_data;
-} sw_FILE;
-
-s32 func_001A04D8(void *arg0);
-
-typedef union { struct { s32 low, high; } s; s64 ll; } DIunion;
-
-s64 func_001A05E8(s64 u, s64 v);

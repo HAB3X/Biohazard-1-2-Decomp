@@ -4,15 +4,13 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/newlib/newlib_stdio.h"
 #include "dw4/string.h"
 
 int eofread(void *cookie, char *buf, int len);
 
-
 // src: DW4 src/newlib/sscanf.c eofread
-int eofread(void *cookie, char *buf, int len) {
+int eofread(void *cookie, char *buf, int len)  {
     return 0;
 }
-
-int sscanf(const char *str, const char *fmt, ...);

@@ -13,40 +13,27 @@ typedef unsigned long u_long;
 
 #define T2_COUNT (*(volatile unsigned int *)0x10001000)
 #define T2_MODE (*(volatile unsigned int *)0x10001010)
-
 #define T2_COUNT_KSEG1 0xb0001000
 #define T2_MODE_KSEG1 0xb0001010
 #define T2_COMP_KSEG1 0xb0001020
-
-#define SR_EIE 0x10000
-#define SR_EXL 0x2
-#define SR_ERL 0x4
-
 #define T_MODE_CLKS 0x3U
 #define T_MODE_CUE 0x80U
 #define T_MODE_CMPE 0x100U
 #define T_MODE_OVFE 0x200U
 #define T_MODE_EQUF 0x400U
 #define T_MODE_OVFF 0x800U
-
 #define INTC_TIM2 11
-
 #define TIMER_COUNTERS 128
 #define TIMER_ID_KEY_MASK 0x3ff
-
 #define BUS_CLOCK 147456000
-#define BUS_CLOCKS_100_USEC (BUS_CLOCK * 100UL / 1000000)
 #define BUS_CLOCKS_200_USEC (BUS_CLOCK * 200UL / 1000000)
-#define PRESCALE_L(clocks, mode) ((clocks) << (((mode) & T_MODE_CLKS) << 2))
 #define PRESCALED(clocks, mode) ((clocks) >> (((mode) & T_MODE_CLKS) << 2))
-
 #define KE_OK 0
 #define KE_BUSY 0x80000010
 #define KE_ERROR 0x80008001
 #define KE_ILLEGAL_ID 0x80008002
 #define KE_NO_COUNTER 0x80008005
 #define KE_NO_HANDLER 0x80009021
-
 #define COUNTER_RUNNING 1
 #define COUNTER_HANDLER 2
 
@@ -80,35 +67,34 @@ typedef struct {
 #define COUNTER_ID(c) (((int)(c) << 4) | (c)->key)
 
 int AddIntcHandler2(int cause, int (*handler)(int), int next, void *arg);
+
 void SetT2(unsigned int addr, unsigned int value);
+
 int cbTimerHandler(int cause, void *arg, void *addr);
 
 extern TimerState g_Timer;
+
 extern Counter timerCounters[TIMER_COUNTERS];
 
 void SetT2(unsigned int addr, unsigned int value);
 
-
 // src: DW4 src/sony/libkernl/timer.c SetT2_COUNT
-void SetT2_COUNT(unsigned int count) {
+void SetT2_COUNT(unsigned int count)  {
     SetT2(T2_COUNT_KSEG1, count);
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c SetT2_MODE
-void SetT2_MODE(unsigned int mode) {
+void SetT2_MODE(unsigned int mode)  {
     SetT2(T2_MODE_KSEG1, mode);
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c SetT2_COMP
-void SetT2_COMP(unsigned int comp) {
+void SetT2_COMP(unsigned int comp)  {
     SetT2(T2_COMP_KSEG1, comp);
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c InitTimer
-int InitTimer(int clock) {
+int InitTimer(int clock)  {
     int i;
     int handler;
     int intr;
@@ -147,9 +133,8 @@ int InitTimer(int clock) {
     return KE_OK;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c EndTimer
-int EndTimer(void) {
+int EndTimer(void)  {
     int intr;
     if (g_Timer.intcHandler < 0) {
         return KE_ERROR;
@@ -171,9 +156,8 @@ int EndTimer(void) {
     return KE_OK;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c GetTimerPreScaleFactor
-int GetTimerPreScaleFactor(void) {
+int GetTimerPreScaleFactor(void)  {
     if (g_Timer.intcHandler < 0) {
         return KE_ERROR;
     }
@@ -181,11 +165,11 @@ int GetTimerPreScaleFactor(void) {
 }
 
 u_long iGetTimerSystemTime(void);
+
 void SetNextComp(u_long now);
 
-
 // src: DW4 src/sony/libkernl/timer.c StartTimerSystemTime
-int StartTimerSystemTime(void) {
+int StartTimerSystemTime(void)  {
     int intr = DIntr();
     int mode = T2_MODE;
     if (mode & T_MODE_CUE) {
@@ -202,9 +186,8 @@ int StartTimerSystemTime(void) {
     return 0;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c StopTimerSystemTime
-int StopTimerSystemTime(void) {
+int StopTimerSystemTime(void)  {
     int intr = DIntr();
     int mode = T2_MODE;
     if (!(mode & T_MODE_CUE)) {
@@ -220,11 +203,10 @@ int StopTimerSystemTime(void) {
     return 1;
 }
 
-
 /* Sets the compare register for the first alarm due, and for every alarm due within 200 us of it
  * at once; an alarm already that close is given 200 us from now. */
 // src: DW4 src/sony/libkernl/timer.c SetNextComp
-void SetNextComp(u_long now) {
+void SetNextComp(u_long now)  {
     u_long first, next;
     long left;
     unsigned int mode;
@@ -261,10 +243,9 @@ void SetNextComp(u_long now) {
     return;
 }
 
-
 /* Puts the counter on the alarm list, which is kept in the order the alarms fall due. */
 // src: DW4 src/sony/libkernl/timer.c InsertAlarm
-void InsertAlarm(Counter *alarm) {
+void InsertAlarm(Counter *alarm)  {
     Counter *prev = 0;
     Counter *cur = g_Timer.alarms;
     u_long due = alarm->schedule + alarm->base - alarm->count;
@@ -284,9 +265,8 @@ void InsertAlarm(Counter *alarm) {
     }
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c UnlinkAlarm
-Counter *UnlinkAlarm(Counter *alarm) {
+Counter *UnlinkAlarm(Counter *alarm)  {
     Counter *next = alarm->next;
     if (alarm->prev != 0) {
         alarm->prev->next = next;
@@ -300,20 +280,9 @@ Counter *UnlinkAlarm(Counter *alarm) {
     return next;
 }
 
-static inline u_long applyOverflow(void) {
-    unsigned int count = T2_COUNT;
-    unsigned int mode = T2_MODE;
-    if (mode & T_MODE_OVFF) {
-        g_Timer.overflows++;
-        SetT2_MODE(mode & ~T_MODE_EQUF);
-        count = T2_COUNT;
-    }
-    return PRESCALE_L((g_Timer.overflows << 16) | count, mode);
-}
-
 int cbTimerHandler(int cause, void *arg, void *addr);
 
-static inline u_long readSystemTime(void) {
+static inline u_long readSystemTime(void)  {
     u_long now;
     __asm__(
         ".set push\n.set noreorder\n"
@@ -339,15 +308,13 @@ static inline u_long readSystemTime(void) {
     return now;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c iGetTimerSystemTime
-u_long iGetTimerSystemTime(void) {
+u_long iGetTimerSystemTime(void)  {
     return readSystemTime();
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c GetTimerSystemTime
-u_long GetTimerSystemTime(void) {
+u_long GetTimerSystemTime(void)  {
     u_long now;
     int intr = DIntr();
     now = readSystemTime();
@@ -355,9 +322,8 @@ u_long GetTimerSystemTime(void) {
     return now;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c iAllocTimerCounter
-int iAllocTimerCounter(void) {
+int iAllocTimerCounter(void)  {
     Counter *c = g_Timer.freeList;
     if (c == 0) {
         return KE_NO_COUNTER;
@@ -372,9 +338,8 @@ int iAllocTimerCounter(void) {
     return COUNTER_ID(c);
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c AllocTimerCounter
-int AllocTimerCounter(void) {
+int AllocTimerCounter(void)  {
     int intr;
     int id;
     intr = DIntr();
@@ -385,9 +350,8 @@ int AllocTimerCounter(void) {
     return id;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c iFreeTimerCounter
-int iFreeTimerCounter(int id) {
+int iFreeTimerCounter(int id)  {
     Counter *c = COUNTER_OF(id);
     if (id < 0 || (id & TIMER_ID_KEY_MASK) != c->key) return KE_ILLEGAL_ID;
     if (g_Timer.current == id) return KE_BUSY;
@@ -400,9 +364,8 @@ int iFreeTimerCounter(int id) {
     return KE_OK;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c FreeTimerCounter
-int FreeTimerCounter(int id) {
+int FreeTimerCounter(int id)  {
     int intr;
     int result;
     intr = DIntr();
@@ -413,18 +376,16 @@ int FreeTimerCounter(int id) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c iGetTimerUsedUnusedCounters
-int iGetTimerUsedUnusedCounters(int *used, int *unused) {
+int iGetTimerUsedUnusedCounters(int *used, int *unused)  {
     if (g_Timer.intcHandler < 0) return KE_ERROR;
     if (used) *used = g_Timer.usedCounters;
     if (unused) *unused = TIMER_COUNTERS - g_Timer.usedCounters;
     return KE_OK;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c GetTimerUsedUnusedCounters
-int GetTimerUsedUnusedCounters(int *used, int *unused) {
+int GetTimerUsedUnusedCounters(int *used, int *unused)  {
     int intr;
     int result;
     intr = DIntr();
@@ -435,9 +396,8 @@ int GetTimerUsedUnusedCounters(int *used, int *unused) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c iStartTimerCounter
-int iStartTimerCounter(int id) {
+int iStartTimerCounter(int id)  {
     Counter *c = COUNTER_OF(id);
     u_long now;
     if (id < 0 || (id & TIMER_ID_KEY_MASK) != c->key) return KE_ILLEGAL_ID;
@@ -453,9 +413,8 @@ int iStartTimerCounter(int id) {
     return KE_OK;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c StartTimerCounter
-int StartTimerCounter(int id) {
+int StartTimerCounter(int id)  {
     int intr;
     int result;
     intr = DIntr();
@@ -466,9 +425,8 @@ int StartTimerCounter(int id) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c iStopTimerCounter
-int iStopTimerCounter(int id) {
+int iStopTimerCounter(int id)  {
     Counter *c = COUNTER_OF(id);
     u_long now;
     if (id < 0 || (id & TIMER_ID_KEY_MASK) != c->key) return KE_ILLEGAL_ID;
@@ -484,9 +442,8 @@ int iStopTimerCounter(int id) {
     return 1;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c StopTimerCounter
-int StopTimerCounter(int id) {
+int StopTimerCounter(int id)  {
     int intr;
     int result;
     intr = DIntr();
@@ -497,10 +454,9 @@ int StopTimerCounter(int id) {
     return result;
 }
 
-
 /* Sets the counter's count; returns the count it had, or -1 for a bad id. */
 // src: DW4 src/sony/libkernl/timer.c SetTimerCount
-u_long SetTimerCount(int id, u_long count) {
+u_long SetTimerCount(int id, u_long count)  {
     Counter *c = COUNTER_OF(id);
     int intr;
     u_long old;
@@ -523,19 +479,17 @@ u_long SetTimerCount(int id, u_long count) {
     return old;
 }
 
-
 /* the system time at which a running counter would have read 0 */
 // src: DW4 src/sony/libkernl/timer.c isceTimerGetBaseTime
-u_long isceTimerGetBaseTime(int id) {
+u_long isceTimerGetBaseTime(int id)  {
     Counter *c = COUNTER_OF(id);
     if (id < 0 || (id & TIMER_ID_KEY_MASK) != c->key) return -1;
     if (c->flags & COUNTER_RUNNING) return c->base - c->count;
     return 0;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c GetTimerBaseTime
-u_long GetTimerBaseTime(int id) {
+u_long GetTimerBaseTime(int id)  {
     int intr;
     u_long result;
     intr = DIntr();
@@ -546,9 +500,8 @@ u_long GetTimerBaseTime(int id) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c iGetTimerCount
-u_long iGetTimerCount(int id) {
+u_long iGetTimerCount(int id)  {
     Counter *c = COUNTER_OF(id);
     u_long count;
     if (id < 0 || (id & TIMER_ID_KEY_MASK) != c->key) return -1;
@@ -557,9 +510,8 @@ u_long iGetTimerCount(int id) {
     return count;
 }
 
-
 // src: DW4 src/sony/libkernl/timer.c GetTimerCount
-u_long GetTimerCount(int id) {
+u_long GetTimerCount(int id)  {
     int intr;
     u_long result;
     intr = DIntr();
@@ -572,9 +524,8 @@ u_long GetTimerCount(int id) {
 
 int iSetTimerHandler(int id, u_long schedule, TimerHandler handler, void *arg);
 
-
 // src: DW4 src/sony/libkernl/timer.c SetTimerHandler
-int SetTimerHandler(int id, u_long schedule, TimerHandler handler, void *arg) {
+int SetTimerHandler(int id, u_long schedule, TimerHandler handler, void *arg)  {
     int intr;
     int result;
     intr = DIntr();
@@ -584,11 +535,3 @@ int SetTimerHandler(int id, u_long schedule, TimerHandler handler, void *arg) {
     }
     return result;
 }
-
-void sceTimerBusClock2USec(u_long clocks, unsigned int *sec, unsigned int *usec);
-
-u_long sceTimerUSec2BusClock(unsigned int sec, unsigned int usec);
-
-float sceTimerBusClock2Freq(u_long clocks);
-
-u_long sceTimerFreq2BusClock(float freq);

@@ -6,47 +6,14 @@
    declaration here. */
 
 #include "dw4/sony/libkernl.h"
-
-typedef unsigned long u_long;
-
-typedef char *va_list;
-#define va_start(ap, last) ((ap) = (char *)__builtin_next_arg(last) - (8 - __builtin_args_info(0)) * 8)
-#define va_arg(ap, type) (*(type *)((ap += 8) - 8))
-
 #define SIO_ISR (*(volatile int *)0x1000F130)
 #define SIO_TXFIFO (*(volatile char *)0x1000F180)
 #define SIO_ISR_TX_FULL 0x8000
 
-#define DECI2_LINE_MAX 128
-
-#define PAD_MAX 31
-
-void serialPutchar(int c);
-
-extern int count;
-extern void (*putchar_hook)(int c);
-
-extern char linebuf[DECI2_LINE_MAX];
-
-
 // src: DW4 src/sony/libkernl/kprintf2.c kputchar
-int kputchar(int c) {
+int kputchar(int c)  {
     while (SIO_ISR & SIO_ISR_TX_FULL)
         ;
     SIO_TXFIFO = c;
     return c;
 }
-
-void deci2Putchar(int c);
-
-void serialPutchar(int c);
-
-int ftoi(u_long bits);
-
-void printfloat(double value);
-
-void kvprintf(const char *fmt, va_list ap);
-
-void kprintf(const char *format, ...);
-
-void scePrintf(const char *format, ...);

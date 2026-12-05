@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_00489748 __malloc_av_
 #define D_00489B50 __malloc_trim_threshold
 #define D_00489B58 __malloc_top_pad
@@ -11,19 +12,16 @@
 #define Newlib_MallocTrimR _malloc_trim_r
 #define Newlib_MallocUnlock __malloc_unlock
 
-typedef __builtin_va_list va_list;
-#define va_start(v,l) __builtin_stdarg_start((v),l)
-#define va_end(v) __builtin_va_end(v)
-extern int vfprintf(void* p, const char* fmt, va_list ap);
-int Libc_Fprintf(void* p, const char* fmt, ...);
-
 typedef struct reent_X { char pad[0x3C]; void (*__cleanup)(void); } reent_X;
+
 typedef struct { unsigned char* _p; int _r; int _w; short _flags; short _file; unsigned char* _bf_base; int _bf_size; int _lbfsize; void* _cookie; void* _read; void* _write; void* _seek; void* _close; unsigned char* _ub_base; int _ub_size; unsigned char* _up; int _ur; unsigned char _ubuf[3]; unsigned char _nbuf[1]; unsigned char* _lb_base; int _lb_size; int _blksize; int _offset; reent_X* _data; } FILE_X;
+
 extern void* memcpy(void*, const void*, unsigned int);
+
 extern int __srefill(FILE_X* fp);
 
 // src: SYPHON src/lib/libc/libc_123BE8.c fread
-unsigned int fread(void *buf, unsigned int size, unsigned int count, FILE_X * fp) {
+unsigned int fread(void *buf, unsigned int size, unsigned int count, FILE_X * fp)  {
   register unsigned int resid;
   register char *p;
   register int r;
@@ -53,20 +51,30 @@ unsigned int fread(void *buf, unsigned int size, unsigned int count, FILE_X * fp
 }
 
 #define INTERNAL_SIZE_T unsigned int
+
 extern struct malloc_chunk {
     INTERNAL_SIZE_T prev_size;
     INTERNAL_SIZE_T size;
     struct malloc_chunk *fd;
     struct malloc_chunk *bk;
 };
+
 typedef struct malloc_chunk *mchunkptr;
+
 typedef struct malloc_chunk *mbinptr;
+
 extern mbinptr D_00489748[];
+
 extern unsigned long D_00489B50;
+
 extern unsigned long D_00489B58;
+
 extern void Newlib_MallocLock(void *);
+
 extern void Newlib_MallocUnlock(void *);
+
 extern int Newlib_MallocTrimR(void *, unsigned int);
+
 #define av_ D_00489748
 #define SIZE_SZ 4
 #define PREV_INUSE 0x1
@@ -88,6 +96,7 @@ extern int Newlib_MallocTrimR(void *, unsigned int);
 #define smallbin_index(sz) (((unsigned long)(sz)) >> 3)
 #define idx2binblock(ix) ((unsigned long)1 << (ix / BINBLOCKWIDTH))
 #define mark_binblock(ii) (binblocks |= idx2binblock(ii))
+
 #define bin_index(sz) \
 (((((unsigned long)(sz)) >> 9) ==    0) ?       (((unsigned long)(sz)) >>  3): \
  ((((unsigned long)(sz)) >> 9) <=    4) ?  56 + (((unsigned long)(sz)) >>  6): \
@@ -96,6 +105,7 @@ extern int Newlib_MallocTrimR(void *, unsigned int);
  ((((unsigned long)(sz)) >> 9) <=  340) ? 119 + (((unsigned long)(sz)) >> 15): \
  ((((unsigned long)(sz)) >> 9) <= 1364) ? 124 + (((unsigned long)(sz)) >> 18): \
                                           126)
+
 #define frontlink(P, S, IDX, BK, FD) \
 { \
   if (S < MAX_SMALLBIN_SIZE) \
@@ -126,7 +136,7 @@ extern int Newlib_MallocTrimR(void *, unsigned int);
 }
 
 // src: SYPHON src/lib/libc/libc_123BE8.c _free_r
-void _free_r(void *reent_ptr, void *mem) {
+void _free_r(void *reent_ptr, void *mem)  {
     mchunkptr p;
     INTERNAL_SIZE_T hd;
     INTERNAL_SIZE_T sz;
@@ -196,4 +206,3 @@ void _free_r(void *reent_ptr, void *mem) {
 
     Newlib_MallocUnlock(reent_ptr);
 }
-

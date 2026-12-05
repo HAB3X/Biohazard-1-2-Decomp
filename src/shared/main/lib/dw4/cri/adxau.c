@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/adxb.h"
 #include "dw4/string.h"
 
@@ -24,11 +25,10 @@ extern enum AuEncoding {
 
 extern short adxb_ulaw_tbl[256];
 
-
 /* Reads the big-endian header words, sets the sample format and returns the start of the sample data. */
 // src: DW4 src/cri/adxau.c AU_GetInfo
 unsigned char *AU_GetInfo(unsigned char *buf, int len, int *sfreq, int *nch, int *bits, int *nsmpl,
-                              int *fmt) {
+                              int *fmt)  {
     unsigned char *p;
     unsigned int magic;
     unsigned int ofst;
@@ -90,22 +90,22 @@ unsigned char *AU_GetInfo(unsigned char *buf, int len, int *sfreq, int *nch, int
     return buf + ofst;
 }
 
-
 extern char D_0021AFA0[];
+
 extern char D_0021AFA8[];
+
 // src: DW4 src/cri/adxau.c ADXB_CheckAu
-int ADXB_CheckAu(unsigned char *hdr) {
+int ADXB_CheckAu(unsigned char *hdr)  {
     if (memcmp(hdr, D_0021AFA0 /* ".snd" */, 4) == 0 || memcmp(hdr, D_0021AFA8 /* ".sd" */, 4) == 0) {
         return 1;
     }
     return 0;
 }
 
-
 /* Header fields in ADX_DecodeInfo's form, plus the sample format. */
 // src: DW4 src/cri/adxau.c ADX_DecodeInfoAu
 int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
-                     signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, int *fmt) {
+                     signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, int *fmt)  {
     int freq;
     int ch;
     int bits;
@@ -134,11 +134,8 @@ int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hd
     return 0;
 }
 
-int ADXB_DecodeHeaderAu(AdxbObj *adxb, unsigned char *hdr, int size);
-
-
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu16
-void ADXB_ExecOneAu16(AdxbObj *adxb) {
+void ADXB_ExecOneAu16(AdxbObj *adxb)  {
     AdxDecPara *buf;
     unsigned short *src;
     short *dst;
@@ -185,10 +182,10 @@ void ADXB_ExecOneAu16(AdxbObj *adxb) {
     }
 }
 
-
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu8
 void ADXB_ExecOneAu8(AdxbObj *adxb) __asm__("ADXB_ExecOneAiff8");
-void ADXB_ExecOneAu8(AdxbObj *adxb) {
+
+void ADXB_ExecOneAu8(AdxbObj *adxb)  {
     AdxDecPara *buf;
     unsigned char *src;
     short *dst;
@@ -231,9 +228,8 @@ void ADXB_ExecOneAu8(AdxbObj *adxb) {
     }
 }
 
-
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAuUlaw
-void ADXB_ExecOneAuUlaw(AdxbObj *adxb) {
+void ADXB_ExecOneAuUlaw(AdxbObj *adxb)  {
     AdxDecPara *buf;
     unsigned char *src;
     short *dst;
@@ -275,5 +271,3 @@ void ADXB_ExecOneAuUlaw(AdxbObj *adxb) {
         adxb->stat = 3;
     }
 }
-
-void ADXB_ExecOneAu(AdxbObj *adxb);

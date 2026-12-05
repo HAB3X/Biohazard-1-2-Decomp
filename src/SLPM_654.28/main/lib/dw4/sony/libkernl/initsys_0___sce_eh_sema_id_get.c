@@ -8,40 +8,9 @@
 #include "dw4/support/eekernel.h"
 #include "dw4/sony/libkernl.h"
 
-#define KSEG0_KERNEL ((int *)0x80000000)
-#define KSEG0_KERNEL_END ((int *)0x80080000)
-
-#define FIND_ADDRESS_SLOT_OFFSET 0x20c
-#define COPY_SLOT_OFFSET 0x168
-
-#define TIMER_CLOCK_BUSCLK_256 2
-
 extern int __sce_eh_sema_id;
-extern int *_SyscallEntry;
-extern SyscallEntry SysEntry_initsys[2];
-
-void supplement_crt0(void);
-
 
 // src: DW4 src/sony/libkernl/initsys.c __sce_eh_sema_id_get
-int __sce_eh_sema_id_get(void) {
+int __sce_eh_sema_id_get(void)  {
     return __sce_eh_sema_id;
 }
-
-int Copy(void *dst, void *src, int size);
-
-int kCopy(int *dst, int *src, unsigned int size);
-
-int *kFindAddress(int *p, int *end, int value);
-
-int *FindAddress(int *p, int *end, void *value);
-
-void *GetSystemCallEntry(int number);
-
-void setup(int number, void *handler);
-
-void InitSystemCallTableAddress(void);
-
-void setup(int number, void *handler);
-
-void _InitSys(void);

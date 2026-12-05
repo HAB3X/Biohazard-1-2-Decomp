@@ -21,7 +21,7 @@ void __cnet_SendSet_ConnectionPair(void) {
 
 // src: MH1 0x005AB680
 void __cnet_SendSet_LoginFinish(void) {
-    SetSendCommand(&send_work, GV(0x1A, 0x18));
+    SetSendCommand(&send_work, 0x1A);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
@@ -36,7 +36,7 @@ void __cnet_SendSet_TelephoneNumber(void) {
 
 // src: MH1 0x005AB720
 int __cnet_SendSet_MiniDataRegist(int arg0, int arg1) {
-    int cmd = SetSendCommand(&send_work, GV(0x21, 0x1D)) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, 0x21) & 0xFFFF;
     SetSendStringData2(&send_work, arg0, arg1);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -75,7 +75,7 @@ void func_00560130(void) {
     CNET_RES res;
     u8 *p;
 
-    if (CnetSys_w.burst[GV(7, 9)].state != 0 && CnetSys_w.rcat != 0x10) {
+    if (CnetSys_w.burst[7].state != 0 && CnetSys_w.rcat != 0x10) {
         if (CnetSys_w.rcat == 2) {
             if (CnetSys_w.rres == 0) {
                 GetRecvDataString(CNWP(0x30312), recv_work);
@@ -96,7 +96,7 @@ void func_005601C0(void) {
     CNET_RES res;
     u8 *p;
 
-    if (CnetSys_w.burst[GV(7, 9)].state != 0 && CnetSys_w.rcat != 0x10) {
+    if (CnetSys_w.burst[7].state != 0 && CnetSys_w.rcat != 0x10) {
         if (CnetSys_w.rcat == 2) {
             if (CnetSys_w.rres == 0) {
                 GetRecvDataString(CNWP(0x30323), recv_work);
@@ -131,7 +131,7 @@ void __cnet_Return_MatchInformation(CNET_RES res);
 
 // src: MH1 0x005ACB00
 int __cnet_SendReq_MatchRejection(void) {
-    int cmd = SetSendCommand(&send_work, MH2V(GV(0xAD, 0xCB), 0xE9)) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, 0xAD) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;
@@ -228,7 +228,7 @@ int arg; {
 
 // src: MH1 0x005AD260
 void cnLBS_Init_LobbyBgBurstProcess(void) {
-    memset((u8 *)&CnetSys_w + 0xE18, 0, MH2V(GV(0x1B0, 0x258), 0x280));
+    memset((u8 *)&CnetSys_w + 0xE18, 0, 0x1B0);
 }
 
 int __cnetSub_Set_BgProcess();
@@ -268,7 +268,7 @@ void __cnetSub_Run_BgProcess(void) {
             }
         }
     }
-    for (i = 0; i < MH2V(GV(12, 15), 0x10); i++) {
+    for (i = 0; i < 12; i++) {
         if (CnetSys_w.burst[i].state == 1) {
             if (CnetSys_w.burst[i].run != 0) {
                 CnetSys_w.burst[i].run(i);

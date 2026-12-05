@@ -5,19 +5,16 @@
    here, and its data stays in the game's data. */
 
 #include "socom2/lib/libc/newlib.h"
-
 #undef errno
+
 extern int errno;
 
-extern struct stat;
-typedef long off_t;
 typedef long _ssize_t;
-typedef int ptrdiff_t;
 
 extern int read(int fd, void *buf, size_t cnt);
 
 // src: SOCOM2 src/lib/libc/readr.c _read_r
-_ssize_t _read_r(struct _reent *ptr, int fd, void *buf, size_t cnt) {
+_ssize_t _read_r(struct _reent *ptr, int fd, void *buf, size_t cnt)  {
 	_ssize_t ret;
 
 	errno = 0;

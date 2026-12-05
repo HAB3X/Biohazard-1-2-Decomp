@@ -3,20 +3,18 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #include "dw4/sony/libmpeg.h"
 #include "dw4/sony/libkernl.h"
-
 #define D4_CHCR (*(volatile unsigned int *)0x1000B400)
 #define D4_QWC (*(volatile unsigned int *)0x1000B420)
 #define D4_TADR (*(volatile unsigned int *)0x1000B430)
-
 #define DMA_TAG_REF 3
 #define DMA_CHCR_CHAIN_START 0x105
-
 #define MAX_TRANSFER_BYTES 0xFFF40
 
 // src: DW4 src/sony/libmpeg/sendipu.c _sendDataToIPU
-void _sendDataToIPU(_sceMpegDecoder *dec, unsigned char *data, int size) {
+void _sendDataToIPU(_sceMpegDecoder *dec, unsigned char *data, int size)  {
     unsigned long long *tag = (unsigned long long *)(((unsigned int)dec->ipu_tags + 15) >> 4 << 4);
     unsigned long long *first = tag;
     int intr;

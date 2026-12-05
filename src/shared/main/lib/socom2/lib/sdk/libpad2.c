@@ -3,23 +3,13 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #define data_001E0E58 pad2_info
 #define func_001BDBD0 scePad2LinkDriver
 #define func_001BDC90 scePad2GetSide2
 #define func_001BDD58 scePad2SetButtonOrder
 
 typedef unsigned char u_char;
-typedef unsigned long u_long;
-
-typedef struct {
-	int f0, f4, f8, f12;
-	char name[16];
-} PAD2SOCKETPARAM;
-
-typedef struct {
-	int f0, f4, f8, f12, f16;
-	char name[16];
-} sceDbcSocketParam;
 
 typedef struct {
 	int present;	/* 0x0 */
@@ -28,14 +18,7 @@ typedef struct {
 	int bit;	/* 0xC */
 } PAD2BTN;
 
-extern int sceDbcCreateSocket(sceDbcSocketParam *p, void *buf0, void *buf1);
-extern int sceDbcDeleteSocket(int s);
-extern int sceDbcGetDepNumber(int s);
-extern int sceDbcReceiveData(int s, int a1, int *size, char *buf);
-extern void SyncDCache(void *start, void *end);
-extern void *memset(void *d, int c, unsigned int n);
 extern void *memcpy(void *d, const void *s, unsigned int n);
-extern void scePrintf(const char *fmt, ...);
 
 typedef struct {
 	u_char b0, b1, b2, b3;	/* 0x00 */
@@ -57,29 +40,17 @@ typedef struct {
 } PAD2PORT;
 
 extern PAD2PORT data_001E0E58[16];
-extern int data_001CE568;
 
-int scePad2Init(void);
-
-int scePad2DeleteSocket(int port);
 int scePad2GetState(int port);
-void func_001BDB58(int port);
+
 int func_001BDBD0(int port);
-PAD2BUF *func_001BDC28(int port);
+
 PAD2BUF *func_001BDC90(int port);
-int func_001BDCF8(int port);
+
 int func_001BDD58(u_char *profile, PAD2BTN *btn);
 
-int scePad2End(void);
-
-int scePad2CreateSocket(PAD2SOCKETPARAM *param, void *addr);
-
-int scePad2DeleteSocket(int port);
-
-int scePad2Read(int port, u_char *data);
-
 // src: SOCOM2 src/lib/sdk/libpad2.c scePad2GetButtonProfile
-int scePad2GetButtonProfile(int port, u_char *profile) {
+int scePad2GetButtonProfile(int port, u_char *profile)  {
 	PAD2BUF *b;
 
 	scePad2GetState(port);
@@ -95,25 +66,10 @@ int scePad2GetButtonProfile(int port, u_char *profile) {
 	return b->b3;
 }
 
-typedef struct {
-	u_long size : 14;
-	u_long type : 2;
-	u_long f16 : 8;
-	u_long f24 : 8;
-} PAD2CMD;
-
 int scePad2GetState(int port);
-
-int scePad2GetButtonInfo(int port, u_char *data, int n);
-
-void func_001BDB58(int port);
 
 int func_001BDBD0(int port);
 
-PAD2BUF *func_001BDC28(int port);
-
 PAD2BUF *func_001BDC90(int port);
-
-int func_001BDCF8(int port);
 
 int func_001BDD58(u_char *profile, PAD2BTN *btn);

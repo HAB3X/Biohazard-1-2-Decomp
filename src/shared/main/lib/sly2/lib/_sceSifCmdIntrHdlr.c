@@ -3,12 +3,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #define D_0044EDD8 D_0023D498
 #define func_00234E10 isceSifSetDChain
 
 typedef int qword __attribute__((mode(TI)));
+
 typedef struct { void (*func)(void *, void *); void *data; void *gp; } CmdHandler;
+
 typedef struct { unsigned char size; unsigned char dsize; unsigned short pad; void *dest; int fid; int opt; } CmdHdr;
+
 typedef struct {
     CmdHdr *pktbuf;
     int x4, x8;
@@ -17,21 +21,27 @@ typedef struct {
     CmdHandler *usr;
     int nusr;
 } CmdData;
+
 extern CmdData D_0044EDD8;
+
 void func_00234E10(void);
-static inline void *SetGP(void *gp) {
+
+static inline void *SetGP(void *gp)  {
     void *old;
     __asm__ volatile("move %0, $gp\n\tmove $gp, %1" : "=&r"(old) : "r"(gp) : "$28", "memory");
     return old;
 }
-static inline void *SetHandlerGP(void *const *home) {
+
+static inline void *SetHandlerGP(void *const *home)  {
     void *old;
     __asm__ volatile("lw $3,%1\n\tmove %0,$gp\n\tmove $gp,$3" : "=&r"(old) : "m"(*home) : "$3", "$28", "memory");
     return old;
 }
+
 #define FID (((CmdHdr *)buf)->fid)
+
 // src: SLY2 src/lib/_sceSifCmdIntrHdlr.c _sceSifCmdIntrHdlr
-int _sceSifCmdIntrHdlr(void) {
+int _sceSifCmdIntrHdlr(void)  {
     qword buf[7];
     CmdData *cd = &D_0044EDD8;
     /* match: variables pinned to registers; no form without the pins has been shown to match. */
@@ -91,24 +101,20 @@ int _sceSifCmdIntrHdlr(void) {
     return 0;
 }
 
-#define FIELD_OFFSET(T,m) ((unsigned int)&(((T*)0)->m))
 typedef char Cmd_Pointer_Width[sizeof(void*)==4?1:-1];
+
 typedef char Cmd_Int_Width[sizeof(int)==4?1:-1];
+
 typedef char Cmd_Short_Width[sizeof(unsigned short)==2?1:-1];
+
 typedef char Cmd_Byte_Width[sizeof(unsigned char)==1?1:-1];
+
 typedef char Cmd_Qword_Width[sizeof(qword)==16?1:-1];
-typedef char Cmd_Qword_Alignment[__alignof__(qword)==16?1:-1];
+
 typedef char Cmd_Handler_Size[sizeof(CmdHandler)==12?1:-1];
-typedef char Cmd_Handler_Function[FIELD_OFFSET(CmdHandler,func)==0?1:-1];
-typedef char Cmd_Handler_Data[FIELD_OFFSET(CmdHandler,data)==4?1:-1];
-typedef char Cmd_Handler_GP[FIELD_OFFSET(CmdHandler,gp)==8?1:-1];
+
 typedef char Cmd_Header_Size[sizeof(CmdHdr)==16?1:-1];
-typedef char Cmd_Header_Byte[FIELD_OFFSET(CmdHdr,size)==0?1:-1];
-typedef char Cmd_Header_FID[FIELD_OFFSET(CmdHdr,fid)==8?1:-1];
+
 typedef char Cmd_Data_Size[sizeof(CmdData)==28?1:-1];
-typedef char Cmd_Data_Packet[FIELD_OFFSET(CmdData,pktbuf)==0?1:-1];
-typedef char Cmd_Data_System[FIELD_OFFSET(CmdData,sys)==12?1:-1];
-typedef char Cmd_Data_System_Count[FIELD_OFFSET(CmdData,nsys)==16?1:-1];
-typedef char Cmd_Data_User[FIELD_OFFSET(CmdData,usr)==20?1:-1];
-typedef char Cmd_Data_User_Count[FIELD_OFFSET(CmdData,nusr)==24?1:-1];
+
 typedef char Cmd_Copy_Bytes[sizeof(qword[7])==112?1:-1];

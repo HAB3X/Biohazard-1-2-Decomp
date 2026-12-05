@@ -17,12 +17,14 @@
 #include "dw4/cri/sfd.h"
 #include "dw4/cri/cri_adxf.h"
 
-
 extern char D_00221D88[];
+
 extern char D_00221DB8[];
+
 extern char D_00221DE8[];
+
 // src: DW4 src/cri/mwsflsc.c mwPlyEntryFname
-void mwPlyEntryFname(MwsfdPly *ply, const char *fname) {
+void mwPlyEntryFname(MwsfdPly *ply, const char *fname)  {
     if (MWSFD_IsEnableHndl(ply) == 0) {
         MWSFSVM_Error(D_00221D88 /* "E1122633: mwPlyEntryFname: handle is invalid." */);
         return;
@@ -39,10 +41,10 @@ void mwPlyEntryFname(MwsfdPly *ply, const char *fname) {
     ply->nEntry++;
 }
 
-
 extern char D_00221E18[];
+
 // src: DW4 src/cri/mwsflsc.c mwPlyStartSeamless
-void mwPlyStartSeamless(MwsfdPly *ply) {
+void mwPlyStartSeamless(MwsfdPly *ply)  {
     SfdSj *sj;
 
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -60,23 +62,12 @@ void mwPlyStartSeamless(MwsfdPly *ply) {
     MWSFCRE_SetSupplySj(ply);
 }
 
-void mwPlySetLpFlg(MwsfdPly *ply, int loop);
-
-void mwPlyStartFnameLp(MwsfdPly *ply, const char *fname);
-
-void mwPlyReleaseSeamless(MwsfdPly *ply);
-
-void mwPlyReleaseLp(MwsfdPly *ply);
-
-void mwPlyReleaseSeamless(MwsfdPly *ply);
-
-int mwPlyGetNumSlFiles(MwsfdPly *ply);
-
-
 extern char D_00221F48[];
+
 extern char D_00221F78[];
+
 // src: DW4 src/cri/mwsflsc.c mwPlyEntryAfs
-void mwPlyEntryAfs(MwsfdPly *ply, int patid, int fid) {
+void mwPlyEntryAfs(MwsfdPly *ply, int patid, int fid)  {
     void *dir;
     int ofst, nsct;
     LscObj *lsc;
@@ -92,33 +83,4 @@ void mwPlyEntryAfs(MwsfdPly *ply, int patid, int fid) {
         MWSFSVM_Error(D_00221F78 /* "E008311 mwPlyEntryAfs: can't entry pid=%d fid=%d" */, patid, fid);
 }
 
-void mwPlyStartAfsLp(MwsfdPly *ply, int patid, int fid);
-
-void mwPlyEntryFnameRange(MwsfdPly *ply, char *fname, int ofst, int nsct);
-
-void mwPlyStartFnameRangeLp(MwsfdPly *ply, char *fname, int ofst, int nsct);
-
-int MWSFLSC_GetStmId(MwsfdPly *ply, int no);
-char *MWSFLSC_GetStmFname(MwsfdPly *ply, int id);
-
-char *mwPlyGetSlFname(MwsfdPly *ply, int no);
-
-int MWSFLSC_GetStat(MwsfdPly *ply);
-
-int MWSFLSC_GetStmId(MwsfdPly *ply, int no);
-
-char *MWSFLSC_GetStmFname(MwsfdPly *ply, int id);
-
-int MWSFLSC_GetStmStat(MwsfdPly *ply, int id);
-
-int MWSFLSC_GetStmRdSct(MwsfdPly *ply, int id);
-
-int MWSFLSC_IsFsStatErr(LscObj *lsc);
-
-void MWSFLSC_SetFlowLimit(MwsfdPly *ply, int min);
-
-void MWSFLSC_GetFlowLimit(MwsfdPly *ply, int *min);
-
 void mwPlyLinkStm(void *hn, int sw);
-
-void mwPlyStartSctLp(MwsfdPly *ply, int sct, unsigned int size);

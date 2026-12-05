@@ -10,16 +10,6 @@
 #include "dw4/support/eekernel_gp.h"
 #include "dw4/sony/libkernl.h"
 
-#define UNCACHED(p) ((void *)((unsigned int)(p) | 0x20000000))
-#define RPC_PACKETS 32
-
-#define RETRY_CLOCK 0x800
-
-#define SIF_SYSREG_RPCINIT 0x80000002
-#define SIF_SREG_RPCINIT 0
-
-#define SIF_RPCM_NOWBDC 0x02
-
 typedef struct {
     sceSifRpcPktHeader rpch;
     union {
@@ -30,24 +20,8 @@ typedef struct {
     } req;
 } sceSifRpcPacket;
 
-extern int _sceSifInitCheck;
-extern sceSifRpcPacket _packet_buffer[RPC_PACKETS];
-extern sceSifRpcRendPkt _free_buffer[RPC_PACKETS];
-extern sceSifRpcRendPkt _free_buffer2[RPC_PACKETS];
-extern sceSifRpcState _data_table;
-
-void _request_end(sceSifRpcRendPkt *rend, sceSifRpcState *state);
-void _request_bind(sceSifRpcBindPkt *bind, sceSifRpcState *state);
-void _request_call(sceSifRpcCallPkt *call);
-void _request_rdata(sceSifRpcOtherDataPkt *request, sceSifRpcState *state);
-
-void sceSifInitRpc(unsigned int mode);
-
-void sceSifExitRpc(void);
-
-
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcGetPacket
-void *_sceRpcGetPacket(sceSifRpcState *state) {
+void *_sceRpcGetPacket(sceSifRpcState *state)  {
     sceSifRpcPacket *packet;
     int i;
     unsigned int pid;
@@ -73,47 +47,3 @@ void *_sceRpcGetPacket(sceSifRpcState *state) {
     EIntr();
     return 0;
 }
-
-void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
-
-sceSifRpcRendPkt *_sceRpcGetFPacket(sceSifRpcState *state);
-
-sceSifRpcRendPkt *_sceRpcGetFPacket2(sceSifRpcState *state, int index);
-
-void _request_end(sceSifRpcRendPkt *rend, sceSifRpcState *state);
-
-int _alarm_rdata(int id, int scheduled, int actual, void *arg);
-
-void _request_rdata(sceSifRpcOtherDataPkt *request, sceSifRpcState *state);
-
-int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, unsigned int mode);
-
-sceSifServeData *_search_svdata(unsigned int sid, sceSifRpcState *state);
-
-int _alarm_bind(int id, int scheduled, int actual, void *arg);
-
-void _request_bind(sceSifRpcBindPkt *bind, sceSifRpcState *state);
-
-int sceSifBindRpc(sceSifClientData *client, unsigned int sid, unsigned int mode);
-
-void _request_call(sceSifRpcCallPkt *call);
-
-int sceSifCallRpc(sceSifClientData *client, unsigned int fno, unsigned int mode, void *send, int ssize,
-                  void *receive, int rsize, sceSifEndFunc end_function, void *end_param);
-
-int sceSifCheckStatRpc(sceSifRpcData *rpcd);
-
-void sceSifSetRpcQueue(sceSifQueueData *queue, int key);
-
-void sceSifRegisterRpc(sceSifServeData *serve, unsigned int command, sceSifRpcFunc func, void *buff,
-                       sceSifRpcFunc cfunc, void *cbuff, sceSifQueueData *queue);
-
-sceSifServeData *sceSifRemoveRpc(sceSifServeData *serve, sceSifQueueData *queue);
-
-sceSifQueueData *sceSifRemoveRpcQueue(sceSifQueueData *queue);
-
-sceSifServeData *sceSifGetNextRequest(sceSifQueueData *queue);
-
-void sceSifExecRequest(sceSifServeData *serve);
-
-void sceSifRpcLoop(sceSifQueueData *queue);

@@ -7,7 +7,6 @@
 
 #include "dw4/sony/sif.h"
 #include "dw4/sony/sifdev.h"
-
 #define IH_ALLOC_HEAP 1
 #define IH_FREE 2
 #define IH_LOAD_HEAP 3
@@ -16,8 +15,6 @@
 #define IH_QUERY_MAX_FREE 6
 #define IH_QUERY_TOTAL_FREE 7
 #define IH_QUERY_BLOCK_TOP 8
-#define IH_QUERY_BLOCK_SIZE 9
-
 #define IH_PATH_MAX 252
 
 typedef struct {
@@ -25,19 +22,18 @@ typedef struct {
     char path[IH_PATH_MAX];
 } IhLoadRequest;
 
-#define IH_SERVER 0x80000003
-
 extern int _bind;
+
 extern sceSifClientData cd;
+
 extern unsigned int rdata[16];
+
 extern unsigned int sdata[16];
+
 extern IhLoadRequest _lih_data;
 
-int sceSifInitIopHeap(void);
-
-
 // src: DW4 src/sony/libkernl/iopheap.c sceSifAllocIopHeap
-void *sceSifAllocIopHeap(unsigned int size) {
+void *sceSifAllocIopHeap(unsigned int size)  {
     if (_bind < 0) {
         return 0;
     }
@@ -48,9 +44,8 @@ void *sceSifAllocIopHeap(unsigned int size) {
     return (void *)rdata[0];
 }
 
-
 // src: DW4 src/sony/libkernl/iopheap.c sceSifAllocSysMemory
-void *sceSifAllocSysMemory(int type, unsigned int size, void *addr) {
+void *sceSifAllocSysMemory(int type, unsigned int size, void *addr)  {
     if (_bind < 0) {
         return 0;
     }
@@ -63,9 +58,8 @@ void *sceSifAllocSysMemory(int type, unsigned int size, void *addr) {
     return (void *)rdata[0];
 }
 
-
 // src: DW4 src/sony/libkernl/iopheap.c sceSifFreeSysMemory
-int sceSifFreeSysMemory(void *addr) {
+int sceSifFreeSysMemory(void *addr)  {
     if (_bind < 0) {
         return 0;
     }
@@ -76,15 +70,13 @@ int sceSifFreeSysMemory(void *addr) {
     return rdata[0];
 }
 
-
 // src: DW4 src/sony/libkernl/iopheap.c sceSifFreeIopHeap
-int sceSifFreeIopHeap(void *addr) {
+int sceSifFreeIopHeap(void *addr)  {
     return sceSifFreeSysMemory(addr);
 }
 
-
 // src: DW4 src/sony/libkernl/iopheap.c sceSifLoadIopHeap
-int sceSifLoadIopHeap(const char *path, void *addr) {
+int sceSifLoadIopHeap(const char *path, void *addr)  {
     int i;
     if (_bind < 0) {
         return 0;
@@ -106,9 +98,8 @@ int sceSifLoadIopHeap(const char *path, void *addr) {
     return rdata[0];
 }
 
-
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryMemSize
-unsigned int sceSifQueryMemSize(void) {
+unsigned int sceSifQueryMemSize(void)  {
     if (_bind < 0) {
         return 0;
     }
@@ -118,9 +109,8 @@ unsigned int sceSifQueryMemSize(void) {
     return rdata[0];
 }
 
-
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryMaxFreeMemSize
-unsigned int sceSifQueryMaxFreeMemSize(void) {
+unsigned int sceSifQueryMaxFreeMemSize(void)  {
     if (_bind < 0) {
         return 0;
     }
@@ -130,9 +120,8 @@ unsigned int sceSifQueryMaxFreeMemSize(void) {
     return rdata[0];
 }
 
-
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryTotalFreeMemSize
-unsigned int sceSifQueryTotalFreeMemSize(void) {
+unsigned int sceSifQueryTotalFreeMemSize(void)  {
     if (_bind < 0) {
         return 0;
     }
@@ -142,9 +131,8 @@ unsigned int sceSifQueryTotalFreeMemSize(void) {
     return rdata[0];
 }
 
-
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryBlockTopAddress
-unsigned int sceSifQueryBlockTopAddress(void *addr) {
+unsigned int sceSifQueryBlockTopAddress(void *addr)  {
     if (_bind < 0) {
         return 0;
     }
@@ -154,5 +142,3 @@ unsigned int sceSifQueryBlockTopAddress(void *addr) {
     }
     return rdata[0];
 }
-
-unsigned int sceSifQueryBlockSize(void *addr);

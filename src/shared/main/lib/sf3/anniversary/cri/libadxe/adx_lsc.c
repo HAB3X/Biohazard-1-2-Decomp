@@ -4,30 +4,27 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "sf3/common.h"
 #include "sf3/private/libadxe/structs.h"
-
 #include "sf3/private/libadxe/adx_crs.h"
 #include "sf3/private/libadxe/adx_errs.h"
 #include "sf3/private/libadxe/adx_fs.h"
 #include "sf3/private/libadxe/lsc.h"
-
 #include "sf3/cri_adxt.h"
 
 Sint32 LSC_GetNumStm(void*);
-void LSC_SetFlowLimit(void*, Sint32);
-void LSC_Start(void*);
+
 void LSC_SetLpFlg(void*, Sint32);
+
 void LSC_ResetEntry(void*);
 
-void ADXT_StopWithoutLsc();
-void adxt_start_sj(ADXT, SJ_OBJ*);
-
-
 extern char D_0021BF70[];
+
 extern char D_0021BFA0[];
+
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_EntryFname
-void ADXT_EntryFname(ADXT adxt, Char8* fname) {
+void ADXT_EntryFname(ADXT adxt, Char8* fname)  {
     void* lsc = adxt->lsc;
 
     if (adxt == NULL) {
@@ -40,11 +37,12 @@ void ADXT_EntryFname(ADXT adxt, Char8* fname) {
     }
 }
 
-
 extern char D_0021BFC0[];
+
 extern char D_0021BFF0[];
+
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_EntryAfs
-void ADXT_EntryAfs(ADXT adxt, Sint32 patid, Sint32 fid) {
+void ADXT_EntryAfs(ADXT adxt, Sint32 patid, Sint32 fid)  {
     Char8 error[16];
     void* dir;
     Sint32 ofst;
@@ -68,10 +66,10 @@ void ADXT_EntryAfs(ADXT adxt, Sint32 patid, Sint32 fid) {
 
 void ADXT_StartSeamless(ADXT adxt);
 
-
 extern char D_0021C048[];
+
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_SetSeamlessLp
-void ADXT_SetSeamlessLp(ADXT adxt, Sint32 flg) {
+void ADXT_SetSeamlessLp(ADXT adxt, Sint32 flg)  {
     if (adxt == NULL) {
         ADXERR_CallErrFunc1(D_0021C048 /* "E02080851 ADXT_SetSeamlessLp: parameter error" */);
         return;
@@ -80,10 +78,10 @@ void ADXT_SetSeamlessLp(ADXT adxt, Sint32 flg) {
     LSC_SetLpFlg(adxt->lsc, flg);
 }
 
-
 extern char D_0021C078[];
+
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_StartFnameLp
-void ADXT_StartFnameLp(ADX_TALK* adxt, Char8* fname) {
+void ADXT_StartFnameLp(ADX_TALK* adxt, Char8* fname)  {
     void* lsc;
 
     if (adxt == NULL || fname == NULL) {
@@ -98,16 +96,15 @@ void ADXT_StartFnameLp(ADX_TALK* adxt, Char8* fname) {
     ADXT_StartSeamless(adxt);
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_ReleaseSeamless
-void ADXT_ReleaseSeamless(ADXT adxt) {
+void ADXT_ReleaseSeamless(ADXT adxt)  {
     // Do nothing
 }
 
-
 extern char D_0021C0A8[];
+
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_GetNumFiles
-Sint32 ADXT_GetNumFiles(ADXT adxt) {
+Sint32 ADXT_GetNumFiles(ADXT adxt)  {
     if (adxt == NULL) {
         ADXERR_CallErrFunc1(D_0021C0A8 /* "E02080854 ADXT_GetNumFiles: parameter error" */);
         return -1;
@@ -116,10 +113,10 @@ Sint32 ADXT_GetNumFiles(ADXT adxt) {
     return LSC_GetNumStm(adxt->lsc);
 }
 
-
 extern char D_0021C0D8[];
+
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_ResetEntry
-void ADXT_ResetEntry(ADXT adxt) {
+void ADXT_ResetEntry(ADXT adxt)  {
     if (adxt == NULL) {
         ADXERR_CallErrFunc1(D_0021C0D8 /* "E02080849 ADXT_ResetEntry: parameter error" */);
         return;

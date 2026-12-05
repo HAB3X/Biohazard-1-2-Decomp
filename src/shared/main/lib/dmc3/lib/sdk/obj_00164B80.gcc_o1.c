@@ -4,10 +4,11 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define func_00164C88 M2VHDEC_Init
 
 // src: DMC3 src/lib/sdk/obj_00164B80.gcc_o1.c func_00164C88
-int func_00164C88() {
+int func_00164C88()  {
     int v0;
     v0 = 63;
     do {
@@ -15,7 +16,3 @@ int func_00164C88() {
     } while (v0 >= 0);
     return v0;
 }
-
-int func_00164D30();
-
-void func_00164D58();

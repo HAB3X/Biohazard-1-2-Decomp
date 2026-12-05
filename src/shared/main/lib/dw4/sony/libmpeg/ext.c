@@ -4,41 +4,41 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#include "dw4/sony/libmpeg.h"
 
+#include "dw4/sony/libmpeg.h"
 #define IPU_CTRL (*(volatile unsigned int *)0x10002010)
 #define IPU_BP (*(volatile int *)0x10002020)
-
 #define IPU_CTRL_IDP_SHIFT 16
 #define IPU_CTRL_AS_SHIFT 20
 #define IPU_CTRL_IVF_SHIFT 21
 #define IPU_CTRL_QST_SHIFT 22
-
 #define IPU_SETIQ_INTRA 0x50000000
 #define IPU_SETIQ_NON_INTRA 0x58000000
-
 #define PICTURE_START_CODE 0x100
-#define USER_DATA_START_CODE 0x1b2
 #define SEQUENCE_HEADER_CODE 0x1b3
-#define EXTENSION_START_CODE 0x1b5
 #define SEQUENCE_END_CODE 0x1b7
 #define GROUP_START_CODE 0x1b8
-
 #define B_TYPE 3
 
 void _extraBitInformation(_sceMpegDecoder *dec);
-void _pictureHeader(_sceMpegDecoder *dec);
-void _groupOfPicturesHeader(_sceMpegDecoder *dec);
-void _temporalOrder(_sceMpegDecoder *dec, int temporal_reference);
-void _quantMatrixExtension(_sceMpegDecoder *dec);
-void _pictureDisplayExtension(_sceMpegDecoder *dec);
-void _copyrightExtension(_sceMpegDecoder *dec);
-void _pictureCodingExtension(_sceMpegDecoder *dec);
 
+void _pictureHeader(_sceMpegDecoder *dec);
+
+void _groupOfPicturesHeader(_sceMpegDecoder *dec);
+
+void _temporalOrder(_sceMpegDecoder *dec, int temporal_reference);
+
+void _quantMatrixExtension(_sceMpegDecoder *dec);
+
+void _pictureDisplayExtension(_sceMpegDecoder *dec);
+
+void _copyrightExtension(_sceMpegDecoder *dec);
+
+void _pictureCodingExtension(_sceMpegDecoder *dec);
 
 /* Aligns to a byte and skips to the next 0x000001 start-code prefix. */
 // src: DW4 src/sony/libmpeg/ext.c _nextStartCode
-void _nextStartCode(_sceMpegDecoder *dec) {
+void _nextStartCode(_sceMpegDecoder *dec)  {
     int n;
 
     _sceMpegWaitIpuIdle(dec);
@@ -51,10 +51,9 @@ void _nextStartCode(_sceMpegDecoder *dec) {
     }
 }
 
-
 /* The slice header after slice_start_code; returns 0 (slice_vertical_position_extension is never sent). */
 // src: DW4 src/sony/libmpeg/ext.c _sliceHeader
-int _sliceHeader(_sceMpegDecoder *dec) {
+int _sliceHeader(_sceMpegDecoder *dec)  {
     dec->quantiser_scale_code = _ipuGetBits(dec, 5);
     if (_ipuGetBits(dec, 1) != 0) {
         _ipuGetBits(dec, 1);  /* intra_slice */
@@ -64,11 +63,10 @@ int _sliceHeader(_sceMpegDecoder *dec) {
     return 0;
 }
 
-
 /* Reads headers up to the next picture; returns its coding type, 0 at the end of the sequence and -1 when
    aborted. The picture's time stamps come from the stream's callback. */
 // src: DW4 src/sony/libmpeg/ext.c _sceMpegNextHeader
-int _sceMpegNextHeader(_sceMpegDecoder *dec) {
+int _sceMpegNextHeader(_sceMpegDecoder *dec)  {
     unsigned int code;
     sceMpegCbData cb;
 
@@ -100,9 +98,8 @@ int _sceMpegNextHeader(_sceMpegDecoder *dec) {
     }
 }
 
-
 // src: DW4 src/sony/libmpeg/ext.c _pictureHeader
-void _pictureHeader(_sceMpegDecoder *dec) {
+void _pictureHeader(_sceMpegDecoder *dec)  {
     int temporal_reference;
 
     temporal_reference = _ipuGetBits(dec, 10);
@@ -123,9 +120,8 @@ void _pictureHeader(_sceMpegDecoder *dec) {
 
 void _extensionAndUserData(_sceMpegDecoder *dec);
 
-
 // src: DW4 src/sony/libmpeg/ext.c _pictureCodingExtension
-void _pictureCodingExtension(_sceMpegDecoder *dec) {
+void _pictureCodingExtension(_sceMpegDecoder *dec)  {
     dec->f_code[0][0] = _ipuGetBits(dec, 4);
     dec->f_code[0][1] = _ipuGetBits(dec, 4);
     dec->f_code[1][0] = _ipuGetBits(dec, 4);
@@ -153,19 +149,17 @@ void _pictureCodingExtension(_sceMpegDecoder *dec) {
     }
 }
 
-
 // src: DW4 src/sony/libmpeg/ext.c _extraBitInformation
-void _extraBitInformation(_sceMpegDecoder *dec) {
+void _extraBitInformation(_sceMpegDecoder *dec)  {
     while (_ipuGetBits(dec, 1) != 0) {
         _ipuFlushBits(dec, 8);
     }
 }
 
-
 /* The picture's display order: temporal_reference counts from the GOP's start; after a GOP whose first
    picture is a B picture with a negative reference, that picture comes 1024 later. */
 // src: DW4 src/sony/libmpeg/ext.c _temporalOrder
-void _temporalOrder(_sceMpegDecoder *dec, int temporal_reference) {
+void _temporalOrder(_sceMpegDecoder *dec, int temporal_reference)  {
     int fresh = 0;
     int m = 0;
 
@@ -189,9 +183,8 @@ void _temporalOrder(_sceMpegDecoder *dec, int temporal_reference) {
     }
 }
 
-
 // src: DW4 src/sony/libmpeg/ext.c _groupOfPicturesHeader
-void _groupOfPicturesHeader(_sceMpegDecoder *dec) {
+void _groupOfPicturesHeader(_sceMpegDecoder *dec)  {
     dec->set_broken_link = 0;
     dec->gop_started = 1;
     dec->temporal_base = dec->temporal_max + 1;
@@ -206,12 +199,13 @@ void _groupOfPicturesHeader(_sceMpegDecoder *dec) {
     _extensionAndUserData(dec);
 }
 
-
 /* The IPU reads the matrices straight from the stream with SETIQ. */
 extern char D_0021FBA8[];
+
 extern char D_0021FBD0[];
+
 // src: DW4 src/sony/libmpeg/ext.c _quantMatrixExtension
-void _quantMatrixExtension(_sceMpegDecoder *dec) {
+void _quantMatrixExtension(_sceMpegDecoder *dec)  {
     if ((dec->load_intra_quantiser_matrix = _ipuGetBits(dec, 1)) != 0) {
         _sceMpegWaitIpuIdle(dec);
         _ipuCommand(dec, IPU_SETIQ_INTRA);
@@ -230,9 +224,8 @@ void _quantMatrixExtension(_sceMpegDecoder *dec) {
     }
 }
 
-
 // src: DW4 src/sony/libmpeg/ext.c _pictureDisplayExtension
-void _pictureDisplayExtension(_sceMpegDecoder *dec) {
+void _pictureDisplayExtension(_sceMpegDecoder *dec)  {
     int i;
     int number_of_frame_center_offsets;
 
@@ -263,10 +256,9 @@ void _pictureDisplayExtension(_sceMpegDecoder *dec) {
     }
 }
 
-
 /* Read and dropped. */
 // src: DW4 src/sony/libmpeg/ext.c _copyrightExtension
-void _copyrightExtension(_sceMpegDecoder *dec) {
+void _copyrightExtension(_sceMpegDecoder *dec)  {
     _ipuGetBits(dec, 1); /* copyright_flag */
     _ipuGetBits(dec, 8); /* copyright_identifier */
     _ipuGetBits(dec, 1); /* original_or_copy */

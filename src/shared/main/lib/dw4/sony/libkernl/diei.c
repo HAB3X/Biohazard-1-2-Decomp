@@ -11,7 +11,7 @@ typedef unsigned int u_int;
 #define SR_EIE 0x10000
 
 // src: DW4 src/sony/libkernl/diei.c DIntr
-int DIntr(void) {
+int DIntr(void)  {
     u_int eie;
     u_int stat;
     __asm__("mfc0 %0, $12" : "=r"(eie));
@@ -26,5 +26,3 @@ int DIntr(void) {
     }
     return eie != 0;
 }
-
-int EIntr(void);

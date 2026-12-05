@@ -4,10 +4,10 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define _copyRefImage func_00143C68
 #include "dw4/sony/libmpeg.h"
 #include "dw4/sony/libkernl.h"
-
 #define IPU_CMD (*(volatile unsigned int *)0x10002000)
 #define IPU_CMD64 (*(volatile long long *)0x10002000)
 #define IPU_CTRL (*(volatile unsigned int *)0x10002010)
@@ -20,7 +20,6 @@
 #define D9_CHCR (*(volatile unsigned int *)0x1000d400)
 #define D_ENABLER (*(volatile unsigned int *)0x1000f520)
 #define D_ENABLEW (*(volatile unsigned int *)0x1000f590)
-
 #define IPU_CTRL_BUSY 0x80000000
 #define IPU_CTRL_ECD 0x4000
 #define IPU_CTRL_RST 0x40000000
@@ -28,70 +27,52 @@
 #define IPU_CTRL_PCT_SHIFT 24
 #define D_ENABLE_CPND 0x10000
 #define D_CHCR_STR 0x100
-
-#define IPU_BCLR 0x00000000
 #define IPU_BDEC 0x20000000
 #define IPU_VDEC 0x30000000
 #define IPU_FDEC 0x40000000
-
 #define VDEC_MBAI 0
 #define VDEC_MB_TYPE 1
 #define VDEC_MOTION_CODE 2
 #define VDEC_DMVECTOR 3
-
 #define MB_INTRA 1
 #define MB_PATTERN 2
 #define MB_MOTION_BACKWARD 4
 #define MB_MOTION_FORWARD 8
 #define MB_QUANT 0x10
-
 #define I_TYPE 1
 #define P_TYPE 2
-#define B_TYPE 3
-
 #define MC_FIELD 1
 #define MC_FRAME 2
 #define MC_16X8 2
 #define MC_DMV 3
-
 #define MBAI_STUFFING 34
 #define MBAI_ESCAPE 35
 #define MPEG1_STUFFING_CODE 15
-
 #define POLLS_PER_NODATA 5000
 
 void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int motion_type, int PMV[2][2][2],
                  int mv_field_sel[2][2], int dmvector[2]);
+
 void _getRef0(_sceMpegDecoder *dec, _sceMpegPicture *ref, int refParity, int dstParity, int dstRow, int rows, int x,
               int y, int mvx, int mvy, int fieldMode, int average);
+
 void _doMC(_sceMpegDecoder *dec, int buffer);
+
 int _waitBdec(_sceMpegDecoder *dec);
+
 int _ipuVdec(_sceMpegDecoder *dec, int table);
+
 void _motionVector(_sceMpegDecoder *dec, int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv, int mvscale,
                    int full_pel_vector);
 
 void _dualPrimeVector(_sceMpegDecoder *dec, int DMV[][2], int *dmvector, int mvx, int mvy);
 
-void _rix_000(_sceMpegMcFetch *fetch);
-void _ri0_000(_sceMpegMcFetch *fetch);
-void _rix_001(_sceMpegMcFetch *fetch);
-void _ri0_001(_sceMpegMcFetch *fetch);
-void _rix_010(_sceMpegMcFetch *fetch);
-void _ri0_010(_sceMpegMcFetch *fetch);
-void _rix_011(_sceMpegMcFetch *fetch);
-void _ri0_011(_sceMpegMcFetch *fetch);
-void _rix_100(_sceMpegMcFetch *fetch);
-void _ri0_100(_sceMpegMcFetch *fetch);
-void _rix_101(_sceMpegMcFetch *fetch);
-void _ri0_101(_sceMpegMcFetch *fetch);
-void _rix_110(_sceMpegMcFetch *fetch);
-void _ri0_110(_sceMpegMcFetch *fetch);
-void _rix_111(_sceMpegMcFetch *fetch);
-void _ri0_111(_sceMpegMcFetch *fetch);
 void _copyAddRefImage(unsigned char *dst, short *src, short *pred);
+
 void _copyRefImage(unsigned char *dst, short *src);
 
 extern _sceMpegMcKernel _rix[8];
+
 extern _sceMpegMcKernel _ri0[8];
 
 extern int _invalidatesBits[10];
@@ -122,13 +103,13 @@ extern int _invalidatesBits[10];
         }                                                                                \
     }
 
-
 /* Places the decoded macroblock: starts motion compensation for a predicted one and points its buffer at
    its spot in the picture being decoded. */
 extern char D_0021F9A8[];
+
 // src: DW4 src/sony/libmpeg/mpc.c _motionCompensation
 int _motionCompensation(_sceMpegDecoder *dec, int MBA, int MBAinc, int macroblock_type, int motion_type,
-                        int PMV[2][2][2], int mv_field_sel[2][2], int dmvector[2]) {
+                        int PMV[2][2][2], int mv_field_sel[2][2], int dmvector[2])  {
     int intra = macroblock_type & MB_INTRA;
     int bx = MBA % dec->mb_width;
     int by = MBA / dec->mb_width;
@@ -168,14 +149,16 @@ int _motionCompensation(_sceMpegDecoder *dec, int MBA, int MBAinc, int macrobloc
     return 1;
 }
 
-
 /* Fetches the reference blocks a predicted macroblock is built from: forward, then backward averaged with it. */
 extern char D_0021F9D0[];
+
 extern char D_0021F9F0[];
+
 extern char D_0021FA10[];
+
 // src: DW4 src/sony/libmpeg/mpc.c _getAllRefs
 void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int motion_type, int PMV[2][2][2],
-                      int mv_field_sel[2][2], int dmvector[2]) {
+                      int mv_field_sel[2][2], int dmvector[2])  {
     int bottom;
     int dstParity = 1;
     int average = 0;
@@ -265,12 +248,11 @@ void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int mo
     }
 }
 
-
 /* Sets up the luma and chroma fetches of one prediction from `ref` and picks their kernels: the block the vector
    lands in, the rows taken from it and from the row below, and where in the work area they go. */
 // src: DW4 src/sony/libmpeg/mpc.c _getRef0
 void _getRef0(_sceMpegDecoder *dec, _sceMpegPicture *ref, int refParity, int dstParity, int dstRow, int rows,
-              int x, int y, int mvx, int mvy, int fieldMode, int average) {
+              int x, int y, int mvx, int mvy, int fieldMode, int average)  {
     unsigned int work;
     int n;
     _sceMpegMcFetch *luma;
@@ -380,11 +362,11 @@ void _getRef0(_sceMpegDecoder *dec, _sceMpegPicture *ref, int refParity, int dst
     dec->spr[dec->mb_buffer].pred_count++;
 }
 
-
 /* Runs the prediction kernels of a decoded macroblock and adds the coefficients into its picture. */
 extern char D_0021FA30[];
+
 // src: DW4 src/sony/libmpeg/mpc.c _doMC
-void _doMC(_sceMpegDecoder *dec, int buffer) {
+void _doMC(_sceMpegDecoder *dec, int buffer)  {
     int n;
 
     if (dec->spr[buffer].predicted) {
@@ -406,54 +388,21 @@ void _doMC(_sceMpegDecoder *dec, int buffer) {
     }
 }
 
-void _rix_000(_sceMpegMcFetch *fetch);
-
-void _ri0_000(_sceMpegMcFetch *fetch);
-
-void _rix_001(_sceMpegMcFetch *fetch);
-
-void _ri0_001(_sceMpegMcFetch *fetch);
-
-void _rix_010(_sceMpegMcFetch *fetch);
-
-void _ri0_010(_sceMpegMcFetch *fetch);
-
-void _rix_011(_sceMpegMcFetch *fetch);
-
-void _ri0_011(_sceMpegMcFetch *fetch);
-
-void _rix_100(_sceMpegMcFetch *fetch);
-
-void _ri0_100(_sceMpegMcFetch *fetch);
-
-void _rix_101(_sceMpegMcFetch *fetch);
-
-void _ri0_101(_sceMpegMcFetch *fetch);
-
-void _rix_110(_sceMpegMcFetch *fetch);
-
-void _ri0_110(_sceMpegMcFetch *fetch);
-
-void _rix_111(_sceMpegMcFetch *fetch);
-
-void _ri0_111(_sceMpegMcFetch *fetch);
-
 void _copyAddRefImage(unsigned char *dst, short *src, short *pred);
 
 void _copyRefImage(unsigned char *dst, short *src);
 
-
 // src: DW4 src/sony/libmpeg/mpc.c _ipuSetMpeg1
-void _ipuSetMpeg1(int mpeg1) {
+void _ipuSetMpeg1(int mpeg1)  {
     IPU_CTRL = (IPU_CTRL & ~(1 << IPU_CTRL_MP1_SHIFT)) | (mpeg1 << IPU_CTRL_MP1_SHIFT);
 }
-
 
 /* Waits for the IPU to finish BDEC on the macroblock, feeding it when its input runs dry, and resets it when
    it reports an error. Returns 0 when the stream is aborted or the macroblock is in error. */
 extern char D_0021FA48[];
+
 // src: DW4 src/sony/libmpeg/mpc.c _waitBdec
-int _waitBdec(_sceMpegDecoder *dec) {
+int _waitBdec(_sceMpegDecoder *dec)  {
     int ok = 1;
     sceMpegCbData cbdata;
     sceMpegCbData cbdma;
@@ -497,18 +446,16 @@ int _waitBdec(_sceMpegDecoder *dec) {
     return ok;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpc.c _getDmvector
-int _getDmvector(_sceMpegDecoder *dec) {
+int _getDmvector(_sceMpegDecoder *dec)  {
     int dmvector = _ipuVdec(dec, VDEC_DMVECTOR);
 
     return dmvector;
 }
 
-
 /* Dual-prime: the vectors to the opposite-parity fields from the transmitted one and the differential. */
 // src: DW4 src/sony/libmpeg/mpc.c _dualPrimeVector
-void _dualPrimeVector(_sceMpegDecoder *dec, int DMV[][2], int *dmvector, int mvx, int mvy) {
+void _dualPrimeVector(_sceMpegDecoder *dec, int DMV[][2], int *dmvector, int mvx, int mvy)  {
     if (dec->picture_structure == MPEG_FRAME_PICTURE) {
         if (dec->top_field_first) {
             DMV[0][0] = ((mvx + (mvx > 0)) >> 1) + dmvector[0];
@@ -531,10 +478,10 @@ void _dualPrimeVector(_sceMpegDecoder *dec, int DMV[][2], int *dmvector, int mvx
     }
 }
 
-
 extern char D_0021FA68[];
+
 // src: DW4 src/sony/libmpeg/mpc.c _getMacroblockAddressIncrement
-int _getMacroblockAddressIncrement(_sceMpegDecoder *dec) {
+int _getMacroblockAddressIncrement(_sceMpegDecoder *dec)  {
     int increment = 0;
     unsigned int code;
     int more;
@@ -571,11 +518,11 @@ int _getMacroblockAddressIncrement(_sceMpegDecoder *dec) {
 
 int _slice0(_sceMpegDecoder *dec, int MBAmax);
 
-
 /* Decodes the picture's slices. 1: decoded; 0 with the reason in the log otherwise; 4: aborted. */
 extern char D_0021FAA0[];
+
 // src: DW4 src/sony/libmpeg/mpc.c _pictureData
-int _pictureData(_sceMpegDecoder *dec) {
+int _pictureData(_sceMpegDecoder *dec)  {
     int MBAmax;
     int ret;
 
@@ -606,12 +553,13 @@ int _pictureData(_sceMpegDecoder *dec) {
     return ret == 0;
 }
 
-
 /* The slice header up to the first macroblock: its address and a cleared set of motion predictors. */
 extern char D_0021FAC0[];
+
 extern char D_0021FAE8[];
+
 // src: DW4 src/sony/libmpeg/mpc.c _sliceA0
-int _sliceA0(_sceMpegDecoder *dec, int MBAmax, int *MBA, int *MBAinc, int PMV[2][2][2]) {
+int _sliceA0(_sceMpegDecoder *dec, int MBAmax, int *MBA, int *MBAinc, int PMV[2][2][2])  {
     int slice_vertical_position_extension;
     unsigned int code;
     int increment;
@@ -646,15 +594,16 @@ int _sliceA0(_sceMpegDecoder *dec, int MBAmax, int *MBA, int *MBAinc, int PMV[2]
 }
 
 int _skipMB0(_sceMpegDecoder *dec, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2], int *macroblock_type);
+
 int _decMB0(_sceMpegDecoder *dec, int *macroblock_type, int *motion_type, int *dct_type, int PMV[2][2][2],
             int mv_field_sel[2][2], int dmvector[2]);
-
 
 /* One slice. 0: picture complete; 1: resynchronise at the next slice; 2: give up on the picture;
    3: the slice ended early; 4: aborted. */
 extern char D_0021FB08[];
+
 // src: DW4 src/sony/libmpeg/mpc.c _slice0
-int _slice0(_sceMpegDecoder *dec, int MBAmax) {
+int _slice0(_sceMpegDecoder *dec, int MBAmax)  {
     int PMV[2][2][2];
     int motion_vertical_field_select[2][2];
     int dmvector[4];
@@ -719,11 +668,11 @@ fail:
     }
 }
 
-
 /* A skipped macroblock: no coefficients, and the prediction carries over (reset in P pictures). */
 extern char D_0021FB28[];
+
 // src: DW4 src/sony/libmpeg/mpc.c _skipMB0
-int _skipMB0(_sceMpegDecoder *dec, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2], int *macroblock_type) {
+int _skipMB0(_sceMpegDecoder *dec, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2], int *macroblock_type)  {
     int ok = 1;
 
     dec->spr[dec->mb_buffer].empty = 1;
@@ -751,12 +700,12 @@ int _skipMB0(_sceMpegDecoder *dec, int PMV[2][2][2], int *motion_type, int mv_fi
 void _motionVectors(_sceMpegDecoder *dec, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s,
                     int motion_vector_count, int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale);
 
-
 /* The macroblock modes and motion vectors, then the IPU's BDEC of its coefficients. */
 extern char D_0021FB58[];
+
 // src: DW4 src/sony/libmpeg/mpc.c _decMB0
 int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int *pdct_type, int PMV[2][2][2],
-            int motion_vertical_field_select[2][2], int *dmvector) {
+            int motion_vertical_field_select[2][2], int *dmvector)  {
     int macroblock_type;
     int motion_vector_count, mv_format, dmv, mvscale, dct_type;
 
@@ -852,10 +801,9 @@ int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int 
     return 1;
 }
 
-
 /* Adds a decoded motion_code/residual to a predictor, wrapping into its f_code range. */
 // src: DW4 src/sony/libmpeg/mpc.c _decodeMotionVector
-void _decodeMotionVector(int *pred, int r_size, int motion_code, int motion_residual, int full_pel_vector) {
+void _decodeMotionVector(int *pred, int r_size, int motion_code, int motion_residual, int full_pel_vector)  {
     int lim, vec;
 
     lim = 16 << r_size;
@@ -873,10 +821,9 @@ void _decodeMotionVector(int *pred, int r_size, int motion_code, int motion_resi
     *pred = full_pel_vector ? (vec << 1) : vec;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpc.c _motionVectors
 void _motionVectors(_sceMpegDecoder *dec, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s,
-                    int motion_vector_count, int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale) {
+                    int motion_vector_count, int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale)  {
     if (motion_vector_count == 1) {
         if (mv_format == 0 && !dmv) {
             mv_field_sel[1][s] = mv_field_sel[0][s] = _ipuGetBits(dec, 1);
@@ -892,10 +839,9 @@ void _motionVectors(_sceMpegDecoder *dec, int PMV[2][2][2], int *dmvector, int m
     }
 }
 
-
 // src: DW4 src/sony/libmpeg/mpc.c _motionVector
 void _motionVector(_sceMpegDecoder *dec, int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv, int mvscale,
-                   int full_pel_vector) {
+                   int full_pel_vector)  {
     int motion_code, motion_residual;
 
     motion_code = _ipuVdec(dec, VDEC_MOTION_CODE);
@@ -920,17 +866,15 @@ void _motionVector(_sceMpegDecoder *dec, int *PMV, int *dmvector, int h_r_size, 
         dmvector[1] = _getDmvector(dec);
 }
 
-
 // src: DW4 src/sony/libmpeg/mpc.c _ipuCommand
-void _ipuCommand(_sceMpegDecoder *dec, unsigned int cmd) {
+void _ipuCommand(_sceMpegDecoder *dec, unsigned int cmd)  {
     IPU_CMD = cmd;
     dec->ipu_cmd_pending = _invalidatesBits[cmd >> 28];
 }
 
-
 /* Waits out the IPU's current command; an abort stops it instead. */
 // src: DW4 src/sony/libmpeg/mpc.c _sceMpegWaitIpuIdle
-void _sceMpegWaitIpuIdle(_sceMpegDecoder *dec) {
+void _sceMpegWaitIpuIdle(_sceMpegDecoder *dec)  {
     int polls = 0;
 
     while ((IPU_CTRL & (IPU_CTRL_BUSY | IPU_CTRL_ECD)) == IPU_CTRL_BUSY) {
@@ -945,10 +889,9 @@ void _sceMpegWaitIpuIdle(_sceMpegDecoder *dec) {
     }
 }
 
-
 /* Waits for IPU_CMD's result to be valid and returns it (bit 63 is the busy flag). */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuWaitResult
-long long _ipuWaitResult(_sceMpegDecoder *dec) {
+long long _ipuWaitResult(_sceMpegDecoder *dec)  {
     long long result;
     int polls = 0;
 
@@ -965,10 +908,9 @@ long long _ipuWaitResult(_sceMpegDecoder *dec) {
     return result;
 }
 
-
 /* Decodes one variable-length code with the IPU's VDEC table `table`; the bits after it are cached. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuVdec
-int _ipuVdec(_sceMpegDecoder *dec, int table) {
+int _ipuVdec(_sceMpegDecoder *dec, int table)  {
     long long result;
     long long top;
     unsigned int bp;
@@ -1001,9 +943,8 @@ int _ipuVdec(_sceMpegDecoder *dec, int table) {
     return (short)result;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpc.c _ipuShowBits
-unsigned int _ipuShowBits(_sceMpegDecoder *dec, int n) {
+unsigned int _ipuShowBits(_sceMpegDecoder *dec, int n)  {
     if (dec->ipu_cmd_pending || dec->bit_count < n) {
         IPU_WAIT(dec);
         IPU_CMD = IPU_FDEC;
@@ -1014,9 +955,8 @@ unsigned int _ipuShowBits(_sceMpegDecoder *dec, int n) {
     return dec->bits >> (32 - n);
 }
 
-
 // src: DW4 src/sony/libmpeg/mpc.c _ipuFlushBits
-void _ipuFlushBits(_sceMpegDecoder *dec, int n) {
+void _ipuFlushBits(_sceMpegDecoder *dec, int n)  {
     unsigned int cmd;
 
     IPU_WAIT(dec);
@@ -1027,9 +967,8 @@ void _ipuFlushBits(_sceMpegDecoder *dec, int n) {
     dec->bit_count = 32;
 }
 
-
 // src: DW4 src/sony/libmpeg/mpc.c _ipuGetBits
-unsigned int _ipuGetBits(_sceMpegDecoder *dec, int n) {
+unsigned int _ipuGetBits(_sceMpegDecoder *dec, int n)  {
     unsigned int cmd;
     unsigned int val;
 

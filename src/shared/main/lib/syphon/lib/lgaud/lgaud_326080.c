@@ -4,18 +4,21 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_004914A8 gRomName
 
-#define F_(b, o, T) (*(T*)((char*)(b) + (o)))
 int sceOpen(int *, int);
+
 int sceClose(int);
+
 int sceRead(int, signed char *, int);
+
 extern signed char D_004914A8;
 
-
 extern char D_002323A8[];
+
 // src: SYPHON src/lib/lgaud/lgaud_326080.c GetRomName
-signed char *GetRomName(void) {
+signed char *GetRomName(void)  {
     int temp_v0;
 
     if (D_004914A8 == 0) {
@@ -28,22 +31,26 @@ signed char *GetRomName(void) {
     return &D_004914A8;
 }
 
-#define NULL 0
 #pragma mpwc_relax on
 #if 0 /* merge_units */
+
 int GetRomName();
+
 #endif /* merge_units */
 #define GetRomName() ((int)GetRomName()) /* merge_units */
 
 int IsT10K(void);
+
 #undef GetRomName /* merge_units */
 
 extern void GetOsdConfigParam(void *);
+
 extern int IsT10K(void);
+
 extern unsigned char D_002176D4;
 
 // src: SYPHON src/lib/lgaud/lgaud_326080.c sceScfGetLanguage
-int sceScfGetLanguage(void) {
+int sceScfGetLanguage(void)  {
     unsigned int c;
     int r;
     GetOsdConfigParam(&c);
@@ -56,4 +63,3 @@ int sceScfGetLanguage(void) {
     }
     return r;
 }
-

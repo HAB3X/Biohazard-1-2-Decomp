@@ -6,22 +6,10 @@
 
 #include "shadowcri/CRI/adx_b.h"
 
-extern void (*ahxsetsjifunc)(void *ahx, void *sji);
-extern void (*ahxsetdecsmplfunc)(void *ahx, Sint32 nsmpl);
-extern void (*ahxtermsupplyfunc)(void *ahx);
 extern void (*ahxexecfunc)(ADXB adxb);
-
-void adxbahx_BssOrder(void **out);
-
-void ADXB_AhxTermSupply(ADXB adxb);
-
 
 /* One decode step of an AHX stream (through the registered hook). */
 // src: SHADOWCRI src/CRI/adx_bahx.c ADXB_ExecOneAhx
-void ADXB_ExecOneAhx(ADXB adxb) {
+void ADXB_ExecOneAhx(ADXB adxb)  {
     ahxexecfunc(adxb);
 }
-
-void ADXB_SetAhxDecSmpl(ADXB adxb, Sint32 nsmpl);
-
-void ADXB_SetAhxInSj(ADXB adxb, void *sji);

@@ -8,22 +8,12 @@
 #include "dw4/sony/libkernl.h"
 
 typedef unsigned int u_int;
+
 typedef unsigned char u_char;
-
-#define DECI2_READ 1
-#define DECI2_READDONE 2
-#define DECI2_WRITE 3
-#define DECI2_WRITEDONE 4
-
-#define DECI2_NODE_EE 'E'
-#define DECI2_NODE_HOST 'H'
-
-#define PROTO_TTYP 0x210
 
 #define TTY_BUFSZ 320
 #define TTY_MAX_DATA 256
 #define TTY_QUEUE_SIZE 256
-
 #define UNCACHED(p) ((u_char *)((u_int)(p) | 0x20000000))
 
 typedef struct {
@@ -58,28 +48,12 @@ typedef struct {
     Queue *queue;
 } TtyInfo;
 
-int sceDeci2Open(unsigned short protocol, void *opt, void (*handler)(int event, int param, void *opt));
-
-Queue *QueueInit(int size);
-void QueuePeekWriteDone(Queue *queue);
-void QueuePeekReadDone(Queue *queue);
-void sceTtyHandler(int event, int param, TtyInfo *ti);
-
 extern TtyInfo tinfo;
+
 extern u_char wbuf[TTY_BUFSZ];
-extern u_char rbuf[TTY_BUFSZ];
-
-Queue *QueueInit(int size);
-
-void QueuePeekWriteDone(Queue *queue);
-
-void QueuePeekReadDone(Queue *queue);
-
-void sceTtyHandler(int event, int param, TtyInfo *ti);
-
 
 // src: DW4 src/sony/libkernl/tty.c sceTtyWrite
-int sceTtyWrite(char *buf, int n) {
+int sceTtyWrite(char *buf, int n)  {
     int written = 0;
     int datalen = 0;
     int intr;
@@ -126,7 +100,3 @@ int sceTtyWrite(char *buf, int n) {
     }
     return written;
 }
-
-int sceTtyRead(char *buf, int n);
-
-int sceTtyInit(void);

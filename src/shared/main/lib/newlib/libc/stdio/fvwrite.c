@@ -26,12 +26,10 @@
  * IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
  * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
  */
-
 #include <stdio.h>
 #include <string.h>
 #include "stdio/local.h"
 #include "stdio/fvwrite.h"
-
 #define	MIN(a, b) ((a) < (b) ? (a) : (b))
 #define	COPY(n)	  (void) memmove((void *) fp->_p, (void *) p, (size_t) (n))
 
@@ -50,12 +48,11 @@
  * This routine is large and unsightly, but most of the ugliness due
  * to the three different kinds of output buffering is handled here.
  */
-
 int
 __sfvwrite (fp, uio)
      register FILE *fp;
      register struct __suio *uio;
-{
+ {
   register size_t len;
   register _CONST char *p;
   register struct __siov *iov;

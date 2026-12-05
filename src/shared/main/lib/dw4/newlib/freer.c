@@ -4,19 +4,16 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#include "dw4/newlib/newlib_mallocr.h"
 
+#include "dw4/newlib/newlib_mallocr.h"
 #define RARG struct _reent *reent_ptr,
 #define MALLOC_LOCK __malloc_lock(reent_ptr)
 #define MALLOC_UNLOCK __malloc_unlock(reent_ptr)
 #define malloc_getpagesize 4096
 #define check_chunk(P)
 
-void _free_r(struct _reent *reent_ptr, void *mem);
-
-
 // src: DW4 src/newlib/freer.c _malloc_trim_r
-int _malloc_trim_r(RARG size_t pad) {
+int _malloc_trim_r(RARG size_t pad)  {
   long  top_size;        /* Amount of top-most memory */
   long  extra;           /* Amount to release */
   char* current_brk;     /* address returned by pre-check sbrk call */

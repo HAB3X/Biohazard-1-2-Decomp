@@ -3,10 +3,13 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #define data_001D0870 ststbl
 
 typedef unsigned int u_int;
+
 typedef unsigned short u_short;
+
 typedef unsigned char u_char;
 
 typedef struct {
@@ -47,33 +50,37 @@ typedef struct {
 } sceDmaEnv;
 
 #define D_CTRL		((volatile u_int *)0x1000E000)
-#define D_STAT		((volatile u_int *)0x1000E010)
 #define D_PCR		((volatile u_int *)0x1000E020)
 #define D_SQWC		((volatile u_int *)0x1000E030)
 #define D_RBSR		((volatile u_int *)0x1000E040)
 #define D_RBOR		((volatile u_int *)0x1000E050)
-#define D_STADR		((u_int *)0x1000E060)	/* not volatile: the store fills the return's delay slot */
 #define D_ENABLER	((volatile u_int *)0x1000F520)
 #define D_ENABLEW	((volatile u_int *)0x1000F590)
 
 extern int scePrintf(const char *fmt, ...);
+
 extern int DIntr(void);
+
 extern int EIntr(void);
+
 u_int sceDmaPause(sceDmaChan *d);
+
 int sceDmaPutEnv(sceDmaEnv *env);
 
-extern sceDmaChan *dch[10];
-extern int isclr[10];
 extern u_char data_001D0870[10];
+
 extern u_char stdtbl[10];
+
 extern u_char mfdtbl[10];
+
 extern sceDmaEnv sceDmaCurrentEnv;
 
 void WaitDma(sceDmaChan *d);
 
 extern char D_00219378[];
+
 // src: SOCOM2 src/lib/sdk/libdma.c WatchDma
-void WatchDma(sceDmaChan *d, void *addr, int n) {
+void WatchDma(sceDmaChan *d, void *addr, int n)  {
 	int i = n ? n : 0x1000000;
 
 	while (*(volatile u_int *)&d->madr < (u_int)addr) {
@@ -85,7 +92,7 @@ void WatchDma(sceDmaChan *d, void *addr, int n) {
 }
 
 // src: SOCOM2 src/lib/sdk/libdma.c CheckAddress
-void *CheckAddress(void *addr) {
+void *CheckAddress(void *addr)  {
 	u_int a = (u_int)addr;
 
 	if ((a >> 28) == 7) {               /* the scratchpad: a DMA tag's SPR bit */
@@ -95,14 +102,8 @@ void *CheckAddress(void *addr) {
 	return (void *)a;
 }
 
-void memclr(void *p, int size);
-
-sceDmaChan *sceDmaGetChan(int id);
-
-int sceDmaReset(int mode);
-
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaPutEnv
-int sceDmaPutEnv(sceDmaEnv *env) {
+int sceDmaPutEnv(sceDmaEnv *env)  {
 	u_int ctrl = *D_CTRL;
 	u_int pcr = *D_PCR;
 	u_int sqwc = *D_SQWC;
@@ -138,18 +139,8 @@ int sceDmaPutEnv(sceDmaEnv *env) {
 	return 0;
 }
 
-sceDmaEnv *sceDmaGetEnv(sceDmaEnv *env);
-
-void *sceDmaPutStallAddr(void *addr);
-
-void sceDmaSend(sceDmaChan *d, void *tag);
-
-void sceDmaSendN(sceDmaChan *d, void *addr, int size);
-
-void sceDmaSendI(sceDmaChan *d, void *addr, int size);
-
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaRecv
-void sceDmaRecv(sceDmaChan *d) {
+void sceDmaRecv(sceDmaChan *d)  {
 	WaitDma(d);
 	d->qwc = 0;
 	d->chcr.MOD = 1;
@@ -157,10 +148,8 @@ void sceDmaRecv(sceDmaChan *d) {
 	d->chcr.STR = 1;
 }
 
-void sceDmaRecvN(sceDmaChan *d, void *addr, int size);
-
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaRecvI
-void sceDmaRecvI(sceDmaChan *d, void *addr, int size) {
+void sceDmaRecvI(sceDmaChan *d, void *addr, int size)  {
 	addr = CheckAddress(addr);
 	WaitDma(d);
 	if ((u_int)d->madr != 0xffffffff)
@@ -171,10 +160,8 @@ void sceDmaRecvI(sceDmaChan *d, void *addr, int size) {
 	d->chcr.STR = 1;
 }
 
-int sceDmaSync(sceDmaChan *d, int mode, int timeout);
-
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaWatch
-int sceDmaWatch(sceDmaChan *d, void *addr, int mode, int timeout) {
+int sceDmaWatch(sceDmaChan *d, void *addr, int mode, int timeout)  {
 	if (mode == 1)
 		return (u_int)d->madr < (u_int)addr;
 	WatchDma(d, addr, timeout);
@@ -182,7 +169,7 @@ int sceDmaWatch(sceDmaChan *d, void *addr, int mode, int timeout) {
 }
 
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaPause
-u_int sceDmaPause(sceDmaChan *d) {
+u_int sceDmaPause(sceDmaChan *d)  {
 	int eie = DIntr();
 	u_int enabler = *D_ENABLER;
 	u_int chcr;
@@ -197,5 +184,3 @@ u_int sceDmaPause(sceDmaChan *d) {
 		EIntr();
 	return chcr;
 }
-
-int sceDmaRestart(sceDmaChan *d, u_int chcr);

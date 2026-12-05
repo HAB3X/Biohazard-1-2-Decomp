@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */
@@ -11,43 +12,22 @@
 #include "dw4/cri/sfd.h"
 #include "dw4/cri/sfdply.h"
 
-void sfset_SetCondAll(int index, int value);
-void sfset_SetUsrCond(SfdPly *hn, int index, int value);
 int sfset_IsCondValid(SfdPly *hn, int index, int value);
+
 void SFSET_GetTrHn(char *ctx, int index, int *out);
 
-int SFD_GetSvrStat(void);
-
-int SFD_GetHnStat(void *sfd);
-
-int SFD_SetCond(void *sfd, int index, int value);
-
-void sfset_SetCondAll(int index, int value);
-
-
 // src: DW4 src/cri/sfdcond.c SFSET_SetCond
-void SFSET_SetCond(void *sfd, int index, int value) {
+void SFSET_SetCond(void *sfd, int index, int value)  {
     SfdPly *hn = sfd;
     if (sfset_IsCondValid(hn, index, value) != 0) {
         hn->cond[index] = value;
     }
 }
 
-void sfset_SetUsrCond(SfdPly *hn, int index, int value);
-
 int sfset_IsCondValid(SfdPly *hn, int index, int value);
 
-int SFD_GetCond(void *sfd, int index, int *out);
-
-int SFSET_GetCond(void *sfd, int index);
-
-int SFD_GetMvInf(void *sfd, SfdMvInf *out);
-
-int SFD_GetPlyInf(void *sfd, SfdPlyInf *out);
-
-
 // src: DW4 src/cri/sfdcond.c SFD_GetTmrInf
-int SFD_GetTmrInf(SfdPly *hn, SfdTmrInf *inf) {
+int SFD_GetTmrInf(SfdPly *hn, SfdTmrInf *inf)  {
     int i;
 
     if (SFLIB_CheckHn(hn) != 0) {
@@ -63,11 +43,8 @@ int SFD_GetTmrInf(SfdPly *hn, SfdTmrInf *inf) {
     return 0;
 }
 
-int SFD_GetTrHn(void *sfd, int index, int *out);
-
-
 // src: DW4 src/cri/sfdcond.c SFSET_GetTrHn
-void SFSET_GetTrHn(char *ctx, int index, int *out) {
+void SFSET_GetTrHn(char *ctx, int index, int *out)  {
     int *value = ((SfdPly *)(ctx + index * 0x44))->trn[0].hn.obj;
     if (value == 0) {
         *out = 0;
@@ -75,5 +52,3 @@ void SFSET_GetTrHn(char *ctx, int index, int *out) {
     }
     *out = *value;
 }
-
-int SFD_GetSofdecHeader(SfdPly *hn, char **data, int *size);

@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */
@@ -13,15 +14,9 @@
 #include "dw4/cri/sfd.h"
 
 void sfpts_SetupPtsQue(SfdRing *ring, char *buffer, int size);
-int sfpts_WritePtsQueSub(SfdRing *ring, SfdItem *item, int *full);
-void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span);
-int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsigned int span);
-
-void SFPTS_InitPtsQue(void *ringp);
-
 
 // src: DW4 src/cri/sfdring.c SFD_SetVideoPts
-int SFD_SetVideoPts(void *sfd, void *data, int size) {
+int SFD_SetVideoPts(void *sfd, void *data, int size)  {
     SfdPly *h = sfd;
     if (data == 0 || size <= 0) {
         return 0;
@@ -34,15 +29,3 @@ int SFD_SetVideoPts(void *sfd, void *data, int size) {
 }
 
 void sfpts_SetupPtsQue(SfdRing *ring, char *buffer, int size);
-
-int SFPTS_WritePtsQue(void *sfd, int index, SfdItem *item, int *full);
-
-int sfpts_WritePtsQueSub(SfdRing *ring, SfdItem *item, int *full);
-
-int SFPTS_ReadPtsQue(SfdPly *h, int index, unsigned int pos, SfdItem *out);
-
-void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span);
-
-int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsigned int span);
-
-int SFPTS_IsPtsQueFull(void *sfd, int index);

@@ -12,14 +12,7 @@
 #include "dw4/cri/cri_mwsfd.h"
 #include "dw4/cri/sfd.h"
 
-void MWSFRNA_SetOutVol(MwsfdPly *ply, int vol);
-
-int MWSFRNA_GetOutVol(MwsfdPly *ply);
-
-void MWSFRNA_SetOutPan(MwsfdPly *ply, int ch, int pan);
-
-
 // src: DW4 src/cri/mwsfrna.c MWSFRNA_GetOutPan
-int MWSFRNA_GetOutPan(MwsfdPly *ply, int ch) {
+int MWSFRNA_GetOutPan(MwsfdPly *ply, int ch)  {
     return SFD_GetOutPan(ply->sfd, ch);
 }

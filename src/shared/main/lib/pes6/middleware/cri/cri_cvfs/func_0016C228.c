@@ -4,20 +4,24 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define func_0016A550 cvFsError
 #define func_0016A8B0 getDevice
 #define func_0016C228 cvFsSetDefVol
 #include "pes6/types.h"
+
 void func_001C48E8__as_memset(s32 *, s32, s32) __asm__("memset");
-typedef float f32;
 
 extern u8 D_0021DFE0[], D_0021E008[], D_0021E030[];
+
 extern void func_0016A550(u8 *);
+
 extern u8 *func_0016A8B0(s32);
+
 extern void func_001C48E8__as_memset(s32 *, s32, s32);
 
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016C228.c func_0016C228
-void func_0016C228(s32 a, s32 b) {
+void func_0016C228(s32 a, s32 b)  {
     s32 buf[5];
     u8 *o;
     if (a == 0) {

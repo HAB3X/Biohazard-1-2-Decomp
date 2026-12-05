@@ -56,16 +56,14 @@ ANSI C requires <<fflush>>.
 
 No supporting OS subroutines are required.
 */
-
 #include <stdio.h>
 #include "stdio/local.h"
 
 /* Flush a single file, or (if fp is NULL) all files.  */
-
 int
 _DEFUN (fflush, (fp),
 	register FILE * fp)
-{
+ {
   register unsigned char *p;
   register int n, t;
 

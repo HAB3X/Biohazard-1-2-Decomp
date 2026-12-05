@@ -8,6 +8,20 @@
 #include "common.h"
 #include "mh1/lbnet_proto.h"
 
+// src: MH1 0x005BBB70 (the code of _cnet_RecvFromLbs_BothRoomJoinInfo)
+void func_0055ACF0(void) {
+    u16 id;
+    CNET_PIECE *p;
+
+    if (CnetSys_w.rres == 0) {
+        int r = GetRecvData16(&id, recv_work);
+        p = &CnetSys_w.room[id - 1];
+        GetRecvData16(&p->ri[4], GetRecvData16(&p->ri[2], GetRecvData16(&p->ri[3], GetRecvData16(&p->ri[1], GetRecvData16(&p->ri[0], r)))));
+        p->flags |= 0x20;
+    }
+    _cnet_Return_CallBack(0x1D);
+}
+
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
 void func_0055EA00(void) {
     _cnet_Return_CallBack(0);

@@ -7,7 +7,6 @@
 
 #include "dw4/cri/sj.h"
 #include "dw4/string.h"
-
 #define SJ_TAG_ID_LEN 7
 #define SJ_TAG_LEN_OFS 8
 #define SJ_TAG_HDR_LEN 16
@@ -16,11 +15,10 @@ extern char sj_hex_digit[];
 
 extern int sj_hex_value[112];
 
-
 /* head gets the first nbyte of a chunk (all of it if shorter), rest the remainder, with no data pointer
  * when nothing is left. */
 // src: DW4 src/cri/sjutl.c SJ_SplitChunk
-void SJ_SplitChunk(SfdSjChunk *ck, int nbyte, SfdSjChunk *head, SfdSjChunk *rest) {
+void SJ_SplitChunk(SfdSjChunk *ck, int nbyte, SfdSjChunk *head, SfdSjChunk *rest)  {
     *head = *ck;
     rest->len = head->len;
     if (nbyte < head->len) {
@@ -34,10 +32,9 @@ void SJ_SplitChunk(SfdSjChunk *ck, int nbyte, SfdSjChunk *head, SfdSjChunk *rest
     }
 }
 
-
 /* Writes the low 28 bits of value as seven lower-case hex digits, most significant first, unterminated. */
 // src: DW4 src/cri/sjutl.c sj_val_to_hexstr
-void sj_val_to_hexstr(int value, char *text) {
+void sj_val_to_hexstr(int value, char *text)  {
     text[6] = sj_hex_digit[value & 15];
     value >>= 4;
     text[5] = sj_hex_digit[value & 15];
@@ -53,9 +50,8 @@ void sj_val_to_hexstr(int value, char *text) {
     text[0] = sj_hex_digit[value & 15];
 }
 
-
 // src: DW4 src/cri/sjutl.c sj_hexstr_to_val
-int sj_hexstr_to_val(signed char *text) {
+int sj_hexstr_to_val(signed char *text)  {
     int value;
 
     value = sj_hex_value[text[0]];
@@ -68,27 +64,24 @@ int sj_hexstr_to_val(signed char *text) {
     return value;
 }
 
-
 /* Clears a chunk and makes it a tag with the given id whose content is the rest of the chunk. */
 // src: DW4 src/cri/sjutl.c SJ_MakeTag
-void SJ_MakeTag(SfdSjChunk *tag, const char *id) {
+void SJ_MakeTag(SfdSjChunk *tag, const char *id)  {
     memset(tag->data, 0, tag->len);
     strncpy(tag->data, id, SJ_TAG_ID_LEN);
     sj_val_to_hexstr(tag->len - SJ_TAG_HDR_LEN, tag->data + SJ_TAG_LEN_OFS);
 }
 
-
 // src: DW4 src/cri/sjutl.c SJ_GetTagContent
-void SJ_GetTagContent(char *tag, SfdSjChunk *content) {
+void SJ_GetTagContent(char *tag, SfdSjChunk *content)  {
     content->data = tag + SJ_TAG_HDR_LEN;
     content->len = sj_hexstr_to_val((signed char *)tag + SJ_TAG_LEN_OFS);
 }
 
-
 /* Walks the tags of a chunk for id, giving up at the end tag endid; returns the tag found and its
  * content, or 0. */
 // src: DW4 src/cri/sjutl.c SJ_SearchTag
-char *SJ_SearchTag(SfdSjChunk *ck, const char *id, const char *endid, SfdSjChunk *content) {
+char *SJ_SearchTag(SfdSjChunk *ck, const char *id, const char *endid, SfdSjChunk *content)  {
     char *tag;
     char *end;
 

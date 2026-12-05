@@ -4,11 +4,13 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/sony/libmpeg.h"
 #include "dw4/support/eekernel.h"
 #include "dw4/sony/libkernl.h"
 
 int AddDmacHandler2(int channel, int (*handler)(int, void *), int next, void *arg);
+
 void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count);
 
 typedef struct {
@@ -31,23 +33,15 @@ typedef struct {
 #define D4_CHCR (*(volatile unsigned int *)0x1000B400)
 #define D4_MADR (*(volatile unsigned int *)0x1000B410)
 #define D4_QWC (*(volatile unsigned int *)0x1000B420)
-#define D9_CHCR (*(volatile unsigned int *)0x1000D400)
-#define D9_QWC (*(volatile unsigned int *)0x1000D420)
-#define D9_TADR (*(volatile unsigned int *)0x1000D430)
-#define D9_SADR (*(volatile unsigned int *)0x1000D480)
 #define IPU_CMD (*(volatile unsigned int *)0x10002000)
 #define IPU_CTRL (*(volatile int *)0x10002010)
-
 #define DMA_CHAN_IPU_TO 4
 #define IPU_CTRL_ECD 0x4000
 #define IPU_CTRL_RST 0x40000000
 
-void _dmaRefImage(_sceMpegDecoder *dec);
-
-
 /* Clears `size` bytes at `addr` in the scratchpad with an IPU-to-memory transfer. */
 // src: DW4 src/sony/libmpeg/csc.c _sprClear
-void _sprClear(unsigned int addr, int size) {
+void _sprClear(unsigned int addr, int size)  {
     int intr = DIntr();
     *(volatile unsigned int *)0x1000B010 = (addr & 0x0FFFFFFF) | 0x80000000;
     *(volatile int *)0x1000B020 = size >> 4;
@@ -57,11 +51,10 @@ void _sprClear(unsigned int addr, int size) {
     }
 }
 
-
 /* Converts `count` macroblocks to RGB32 at `addr` in one transfer, running the background callback
  * while the IPU works. */
 // src: DW4 src/sony/libmpeg/csc.c _doCSC
-void _doCSC(_sceMpegDecoder *dec, unsigned int addr, int count) {
+void _doCSC(_sceMpegDecoder *dec, unsigned int addr, int count)  {
     sceMpegCbData cbdata;
     int intr;
 
@@ -82,11 +75,11 @@ void _doCSC(_sceMpegDecoder *dec, unsigned int addr, int count) {
 
 int _ch3dmaCSC(int channel, CscDmaState *state);
 
-
 /* Converts more than 1023 macroblocks: channel 3 is started on the first 1023 and its handler sends the rest. */
 extern char D_0021FC70[];
+
 // src: DW4 src/sony/libmpeg/csc.c _doCSC2
-void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count) {
+void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count)  {
     sceMpegCbData cbdata;
     CscDmaState state;
     int handler;
@@ -123,11 +116,10 @@ void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count) {
 
 int _ch4dma(int channel, DmaChunk *chunk);
 
-
 /* Converts a decoded picture to RGB32 in the image buffer: channel 4 feeds the picture to the IPU while
  * the conversion drains it, the handler sending what is left past one transfer's 0xFFFF quadwords. */
 // src: DW4 src/sony/libmpeg/csc.c _cscStoreImage
-void _cscStoreImage(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
+void _cscStoreImage(_sceMpegDecoder *dec, _sceMpegPicture *picture)  {
     sceMpegCbData cbdata;
     DmaChunk chunk;
     int count = picture->mb_width * picture->mb_height;

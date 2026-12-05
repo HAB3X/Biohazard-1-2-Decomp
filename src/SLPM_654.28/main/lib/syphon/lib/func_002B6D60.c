@@ -3,19 +3,25 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
+
 #define D_00512C88 D_00268048
 #define func_002B6A00 func_001825C0
 #define func_002BACB8 func_00186878
+
 typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0x8C]; int f894; } MC2Cache;
+
 extern MC2Cache D_00512C88[];
+
 extern int func_002B6A00(int, int, int *);
+
 /* a stub with a body, as in the donor: the code below compiles to the game's bytes only when the TU defines it.
    Its section is discarded at link; the game's _sceMcFatFlushFatCache is the one called. */
-int __attribute__((weak, section(".discard.stub"))) _sceMcFatFlushFatCache(int idx) { return 0; }
-extern int func_002BAD00(int, void *, int, int);
+int __attribute__((weak, section(".discard.stub"))) _sceMcFatFlushFatCache(int idx)  { return 0; }
+
 extern int func_002BACB8(int, void *, int, int);
+
 // src: SYPHON src/lib/func_002B6D60.c _sceMcFatWriteFatData
-int _sceMcFatWriteFatData(int idx, int n, int val, int *err) {
+int _sceMcFatWriteFatData(int idx, int n, int val, int *err)  {
     int lo = n % 256;
     int sec = func_002B6A00(idx, n, err);
     if (*err) return 0;
@@ -29,4 +35,3 @@ int _sceMcFatWriteFatData(int idx, int n, int val, int *err) {
     *err = 0;
     return 1;
 }
-

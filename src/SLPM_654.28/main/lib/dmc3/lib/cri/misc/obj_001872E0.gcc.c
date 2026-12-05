@@ -4,35 +4,22 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define func_00187300 SFMPV_Start
 #define func_00187308 SFMPV_Stop
 #define func_00187310 SFMPV_Pause
-void func_001704D0();
-
-void func_001872E0();
-
-int _sceMcCoreEnd();
-
 
 // src: DMC3 src/lib/cri/misc/obj_001872E0.gcc.c func_00187300
-int func_00187300() {
+int func_00187300()  {
     return 0;
 }
-
 
 // src: DMC3 src/lib/cri/misc/obj_001872E0.gcc.c func_00187308
-int func_00187308() {
+int func_00187308()  {
     return 0;
 }
-
 
 // src: DMC3 src/lib/cri/misc/obj_001872E0.gcc.c func_00187310
-int func_00187310() {
+int func_00187310()  {
     return 0;
 }
-
-void func_00180180();
-
-void func_00187318();
-
-void func_00187338();

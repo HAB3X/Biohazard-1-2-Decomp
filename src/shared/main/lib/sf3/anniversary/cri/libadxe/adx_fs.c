@@ -4,19 +4,17 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "sf3/common.h"
 #include "sf3/private/libadxe/structs.h"
-
 #include "sf3/private/libadxe/adx_crs.h"
 #include "sf3/private/libadxe/adx_errs.h"
 #include "sf3/private/libadxe/adx_fcch.h"
 #include "sf3/private/libadxe/adx_fini.h"
 #include "sf3/private/libadxe/adx_fs.h"
 #include "sf3/private/libadxe/adx_stmc.h"
-
 #include "sf3/cri_adxf.h"
 #include "sf3/sj.h"
-
 #include "sf3/memory.h"
 #if defined(_WIN32)
 #include "sf3/string.h"
@@ -37,49 +35,22 @@ typedef struct {
 } ADXF_PTINFO_SMALL;
 
 extern void* adxf_ldpt_buf;
-extern Sint32 adxf_ldpt_rdsct;
-extern Sint32 adxf_tcnt[10];
-extern Sint32 adxf_chkp_tcnt[10];
-extern Sint8 adxf_ldpt_work[0x2100];
 
-Sint32 adxf_LoadPtBothNw(Sint32 ptid, Sint32 arg1, Sint32 arg2, Char8* fname, void* dir, ADXF_PTINFO* ptinfo,
-                         void* tmpbuf, Sint32 tbsize, Sint32 rev);
+extern Sint32 adxf_ldpt_rdsct;
 
 Sint32 ADXF_CALC_BYTE2SCT(Sint32 bytes);
 
 void adxf_SetCmdHstry(Sint32 cmdid, Sint32 fg, intptr_t prm_0, intptr_t prm_1, intptr_t prm_2);
 
-void adxf_wait_1ms();
-
-Sint32 adxf_ChkPrmPt(Uint32 ptid, void* ptinfo);
-
-
-
-Sint32 ADXF_LoadPartitionNw(Sint32 ptid, Char8* fname, void* dir, void* ptinfo);
-
 #if defined(TARGET_PS2)
 #else
-Sint32 ADXF_LoadPartitionFromAfsNw(Sint32 set_ptid, Sint32 rd_ptid, Sint32 rd_flid, void* ptinfo);
 #endif
-
-
-
-Sint32 ADXF_LoadPtNwEx(Sint32 ptid, Char8* fname, void* dir, void* ptinfo, void* tmpbuf, Sint32 tbsize);
-
 #if defined(TARGET_PS2)
 #else
-Sint32 ADXF_LoadPtFromAfsNwEx(Sint32 set_ptid, Sint32 rd_ptid, Sint32 rd_flid, void* ptinfo, void* tmpbuf,
-                              Sint32 tbsize);
 #endif
-
-
-
-Sint32 adxf_LoadPtBothNw(Sint32 ptid, Sint32 arg1, Sint32 arg2, Char8* fname, void* dir, ADXF_PTINFO* ptinfo,
-                         void* tmpbuf, Sint32 tbsize, Sint32 rev);
-
 
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c adxf_CloseLdptnwHn
-void adxf_CloseLdptnwHn() {
+void adxf_CloseLdptnwHn()  {
     ADXF_Close(adxf_ldptnw_hn);
     adxf_ldptnw_hn = NULL;
     adxf_ldptnw_ptid = -1;
@@ -87,9 +58,8 @@ void adxf_CloseLdptnwHn() {
     adxf_ldpt_rdsct = 0;
 }
 
-void ADXF_StopPtLd();
-
 extern char D_0021BA08[], D_0021BA40[], D_0021BA48[], D_0021BA80[], D_0021BAB8[];
+
 #define READ_BUF_INT32(i)                                                                                              \
     ((((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 0] << 0) | (((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 1] << 8) |                 \
      (((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 2] << 16) | (((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 3] << 24))
@@ -97,7 +67,7 @@ extern char D_0021BA08[], D_0021BA40[], D_0021BA48[], D_0021BA80[], D_0021BAB8[]
 /* Matches only in a unit that defines adxf_CloseLdptnwHn above it (as here), and with -g2 on line 1 (without it one
    load of adxf_ptinfo assembles differently). */
 // src: DECOMPME 6aCmv.c ADXF_GetPtStatEx (decomp.me/scratch/6aCmv)
-Sint32 ADXF_GetPtStatEx(Sint32 ptid) {
+Sint32 ADXF_GetPtStatEx(Sint32 ptid)  {
     ADXF_PTINFO *ptinfo;
     Sint32 end;
     Sint32 nsct;
@@ -196,28 +166,27 @@ Sint32 ADXF_GetPtStatEx(Sint32 ptid) {
     return stat;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c ADXF_GetPtStat
-Sint32 ADXF_GetPtStat(Sint32 ptid) {
+Sint32 ADXF_GetPtStat(Sint32 ptid)  {
     return ADXF_GetPtStatEx(ptid);
 }
 
 #if defined(TARGET_PS2)
 #else
-Sint32 ADXF_GetPtStatEx(Sint32 ptid);
-#endif
 
+Sint32 ADXF_GetPtStatEx(Sint32 ptid);
+
+#endif
 #if defined(TARGET_PS2)
 #else
-Sint32 ADXF_GetPtinfoSize(Sint32 ptid);
 #endif
 
 ADXF adxf_AllocAdxFs();
 
-
 extern char D_0021BB00[];
+
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c adxf_CreateAdxFs
-ADXF adxf_CreateAdxFs() {
+ADXF adxf_CreateAdxFs()  {
     ADXF adxf;
     ADXSTM stm;
 
@@ -248,13 +217,8 @@ ADXF adxf_CreateAdxFs() {
     return adxf;
 }
 
-Sint32 adxf_SetFileInfoEx(ADXF adxf, Char8* fname, void* dir);
-
-ADXF ADXF_Open(Char8* fname, void* atr);
-
-
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c adxf_SetAfsFileInfo
-Sint32 adxf_SetAfsFileInfo(ADX_FS* adxf, Sint32 ptid, Sint32 flid) {
+Sint32 adxf_SetAfsFileInfo(ADX_FS* adxf, Sint32 ptid, Sint32 flid)  {
     Char8 fname[256];
     void* dir;
     Sint32 ofst;
@@ -283,9 +247,8 @@ Sint32 adxf_SetAfsFileInfo(ADX_FS* adxf, Sint32 ptid, Sint32 flid) {
     return ADXF_ERR_OK;
 }
 
-
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c ADXF_OpenAfs
-ADXF ADXF_OpenAfs(Sint32 ptid, Sint32 flid) {
+ADXF ADXF_OpenAfs(Sint32 ptid, Sint32 flid)  {
     ADXF adxf;
 
     adxf_SetCmdHstry(ADXF_CMD_OPEN_AFS, 0, (intptr_t)ptid, (intptr_t)flid, -1);
@@ -300,74 +263,36 @@ ADXF ADXF_OpenAfs(Sint32 ptid, Sint32 flid) {
     return adxf;
 }
 
-void adxf_CloseSjStm(ADXF adxf);
-
 void ADXF_Close(ADXF adxf);
-
-void ADXF_CloseAll();
-
-Sint32 adxf_read_sj32(ADXF adxf, Sint32 nsct, SJ sj);
-
 
 #if defined(TARGET_PS2)
 #else
-Sint32 ADXF_ReadSj(ADXF adxf, Sint32 nsct, SJ sj);
 #endif
-
-Sint32 ADXF_ReadNw32(ADXF adxf, Sint32 nsct, void* buf);
 
 Sint32 ADXF_ReadNw(ADXF adxf, Sint32 nsct, void* buf);
 
-Sint32 ADXF_Stop(ADXF adxf);
-
-Sint32 ADXF_StopNw(ADXF adxf);
-
-void adxf_ExecOne(ADXF adxf);
-
-void ADXF_ExecServer();
-
 #if defined(TARGET_PS2)
 #else
-Sint32 ADXF_Seek(ADXF adxf, Sint32 pos, Sint32 type);
 #endif
-
-Sint32 ADXF_Tell(ADXF adxf);
-
-Sint32 ADXF_GetFsizeSct(ADXF adxf);
-
 #if defined(TARGET_PS2)
 #else
-Sint32 ADXF_GetFsizeByte(ADXF adxf);
 #endif
-
 #if defined(TARGET_PS2)
 #else
-Sint32 ADXF_GetNumReqSct(ADXF adxf, Sint32* seekpos);
 #endif
-
 #if defined(TARGET_PS2)
 #else
-Sint32 ADXF_GetNumReadSct(ADXF adxf);
 #endif
 
 Sint32 ADXF_GetStat(ADXF adxf);
-
-Sint32 adxf_ChkPrmGfr(Uint32 ptid, Sint32 flid);
-
-Sint32 ADXF_GetFnameRange(Sint32 ptid, Sint32 flid, Char8* fname, Sint32* ofst, Sint32* fnsct);
 
 Sint32 ADXF_GetFnameRangeEx(Sint32 ptid, Sint32 flid, Char8* fname, void** dir, Sint32* ofst, Sint32* fnsct);
 
 Char8* ADXF_GetFnameFromPt(Sint32 ptid);
 
-
 #if defined(TARGET_PS2)
 #else
-void ADXF_SetReqRdSct(ADXF adxf, Sint32 nsct);
 #endif
-
 #if defined(TARGET_PS2)
 #else
-Sint32 ADXF_GetStatRead(ADXF adxf);
 #endif
-

@@ -4,6 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/cri/sfdply.h"
 #include "dw4/cri/mps.h"
 #include "dw4/cri/mcp.h"
@@ -26,41 +27,51 @@ typedef struct SfdMpaHdr {
 } SfdMpaHdr;
 
 extern char sfmps_handler[];
-extern char sfmpv_handler[];
-extern int sfana_frame_rates[];
-extern int sfana_mpa_nch[4];
-extern int sfana_mpa_sfreqs[4];
-extern int sfana_mpa_bitrates[4][16];
-extern int sfana_mpa_frame_samples[4];
-extern SfdMpaHdr sfana_mpa_hdr;
-extern unsigned char sfana_adx_buf[2048];
-extern SfdHdrInf sfana_hdr;
 
-int sfcre_AnalyCreInf(unsigned char *buf, int size, SfdAnaInf *inf);
+extern char sfmpv_handler[];
+
+extern int sfana_frame_rates[];
+
+extern int sfana_mpa_sfreqs[4];
+
+extern int sfana_mpa_bitrates[4][16];
+
+extern int sfana_mpa_frame_samples[4];
+
+extern unsigned char sfana_adx_buf[2048];
+
 void sfcre_SetDflCreInf(SfdAnaInf *inf);
-int sfana_ChkReserved(unsigned char *buf, int size, SfdAnaInf *inf);
+
 int sfcre_AnalyMps(unsigned char *buf, int size, SfdAnaInf *inf);
+
 int sfcre_AnalyPackSiz(unsigned char *buf, int size, int *muxRate);
+
 void sfcre_AnalyMuxRate(unsigned char *pack, int size, int *muxRate);
+
 void sfcre_AnalySfh(unsigned char *buf, int size, SfdAnaInf *inf);
+
 void sfcre_ProcessHdr(unsigned char *p, int size, SfdHdrInf *hdr);
+
 void sfcre_AnalyAudio(unsigned char *buf, int size, SfdAnaInf *inf);
+
 unsigned char *sfcre_SearchMpsDelim(unsigned char *p, int size, int kind);
+
 unsigned char *sfcre_GetPketData(unsigned char *pes, int size);
+
 int sfcre_AnalyAdx(unsigned char *buf, int size, SfdAnaInf *inf);
+
 int sfcre_AnalyAdxAlign4(unsigned char *buf, int size, SfdAnaInf *inf);
+
 int sfana_ChkMpa(unsigned char *buf, int size, SfdAnaInf *inf);
+
 unsigned char *sfcre_SerachMpaAau(SfdMpaHdr *hdr, unsigned char *p, int size);
+
 void sfcre_ReadAauHdr(SfdMpaHdr *hdr, unsigned char *p);
+
 int sfcre_AnalyMpv(unsigned char *buf, int size, SfdAnaInf *inf);
 
-void SFD_AnalyCreInf(unsigned char *buf, int size, SfdAnaInf *inf);
-
-int sfcre_AnalyCreInf(unsigned char *buf, int size, SfdAnaInf *inf);
-
-
 // src: DW4 src/cri/sfdana.c sfcre_SetDflCreInf
-void sfcre_SetDflCreInf(SfdAnaInf *inf) {
+void sfcre_SetDflCreInf(SfdAnaInf *inf)  {
     memset(inf, 0, sizeof(SfdAnaInf));
     inf->found = 0;
     inf->isAv = 0;
@@ -77,11 +88,8 @@ void sfcre_SetDflCreInf(SfdAnaInf *inf) {
     inf->sfreq = 0;
 }
 
-int sfana_ChkReserved(unsigned char *buf, int size, SfdAnaInf *inf);
-
-
 // src: DW4 src/cri/sfdana.c sfcre_AnalyMps
-int sfcre_AnalyMps(unsigned char *buf, int size, SfdAnaInf *inf) {
+int sfcre_AnalyMps(unsigned char *buf, int size, SfdAnaInf *inf)  {
     int muxRate;
     int packSize;
 
@@ -103,10 +111,9 @@ int sfcre_AnalyMps(unsigned char *buf, int size, SfdAnaInf *inf) {
     return 1;
 }
 
-
 /* The distance between the first three pack headers when it is the same twice, else -1. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyPackSiz
-int sfcre_AnalyPackSiz(unsigned char *buf, int size, int *muxRate) {
+int sfcre_AnalyPackSiz(unsigned char *buf, int size, int *muxRate)  {
     unsigned char *first;
     unsigned char *second;
     unsigned char *third;
@@ -144,9 +151,8 @@ void sfcre_AnalyMuxRate(unsigned char *pack, int size, int *muxRate);
 
 void sfcre_AnalySfh(unsigned char *buf, int size, SfdAnaInf *inf);
 
-
 // src: DW4 src/cri/sfdana.c sfcre_ProcessHdr
-void sfcre_ProcessHdr(unsigned char *p, int size, SfdHdrInf *hdr) {
+void sfcre_ProcessHdr(unsigned char *p, int size, SfdHdrInf *hdr)  {
     int n = size < 2049 ? size : 2048;
 
     MEM_Copy(hdr->data, p, n);
@@ -154,9 +160,8 @@ void sfcre_ProcessHdr(unsigned char *p, int size, SfdHdrInf *hdr) {
     SFHDS_ProcessHdr(hdr);
 }
 
-
 // src: DW4 src/cri/sfdana.c sfcre_AnalyAudio
-void sfcre_AnalyAudio(unsigned char *buf, int size, SfdAnaInf *inf) {
+void sfcre_AnalyAudio(unsigned char *buf, int size, SfdAnaInf *inf)  {
     unsigned char *end = buf + size;
     int packSize = inf->packSize;
     unsigned char *pes;
@@ -188,9 +193,8 @@ void sfcre_AnalyAudio(unsigned char *buf, int size, SfdAnaInf *inf) {
     }
 }
 
-
 // src: DW4 src/cri/sfdana.c sfcre_SearchMpsDelim
-unsigned char *sfcre_SearchMpsDelim(unsigned char *p, int size, int kind) {
+unsigned char *sfcre_SearchMpsDelim(unsigned char *p, int size, int kind)  {
     while (size >= 4) {
         if (MPS_GetStartCodeKind(p) == kind) {
             return p;
@@ -201,9 +205,8 @@ unsigned char *sfcre_SearchMpsDelim(unsigned char *p, int size, int kind) {
     return 0;
 }
 
-
 // src: DW4 src/cri/sfdana.c sfcre_GetPketData
-unsigned char *sfcre_GetPketData(unsigned char *pes, int size) {
+unsigned char *sfcre_GetPketData(unsigned char *pes, int size)  {
     MpsHn *mps;
     int consumed;
     int flags;
@@ -217,9 +220,8 @@ unsigned char *sfcre_GetPketData(unsigned char *pes, int size) {
     return pes + consumed;
 }
 
-
 // src: DW4 src/cri/sfdana.c sfcre_AnalyAdx
-int sfcre_AnalyAdx(unsigned char *buf, int size, SfdAnaInf *inf) {
+int sfcre_AnalyAdx(unsigned char *buf, int size, SfdAnaInf *inf)  {
     if (sfcre_AnalyAdxAlign4(buf, size, inf) != 0) {
         return 1;
     }
@@ -232,9 +234,8 @@ int sfcre_AnalyAdx(unsigned char *buf, int size, SfdAnaInf *inf) {
     return sfcre_AnalyAdxAlign4(buf + 3, size - 3, inf) != 0;
 }
 
-
 // src: DW4 src/cri/sfdana.c sfcre_AnalyAdxAlign4
-int sfcre_AnalyAdxAlign4(unsigned char *buf, int size, SfdAnaInf *inf) {
+int sfcre_AnalyAdxAlign4(unsigned char *buf, int size, SfdAnaInf *inf)  {
     unsigned char *p;
     int hdrSize;
 
@@ -254,9 +255,8 @@ int sfcre_AnalyAdxAlign4(unsigned char *buf, int size, SfdAnaInf *inf) {
     return 0;
 }
 
-
 // src: DW4 src/cri/sfdana.c SFCRE_AnalyMpaBitrate
-int SFCRE_AnalyMpaBitrate(unsigned char *p, int size) {
+int SFCRE_AnalyMpaBitrate(unsigned char *p, int size)  {
     SfdMpaHdr hdr;
     int kbps;
 
@@ -270,9 +270,8 @@ int SFCRE_AnalyMpaBitrate(unsigned char *p, int size) {
     return kbps * 1000;
 }
 
-
 // src: DW4 src/cri/sfdana.c SFCRE_AnalyAauSiz
-int SFCRE_AnalyAauSiz(unsigned char *p, int size) {
+int SFCRE_AnalyAauSiz(unsigned char *p, int size)  {
     SfdMpaHdr hdr;
     int kbps;
 
@@ -288,9 +287,8 @@ int SFCRE_AnalyAauSiz(unsigned char *p, int size) {
 
 int sfana_ChkMpa(unsigned char *buf, int size, SfdAnaInf *inf);
 
-
 // src: DW4 src/cri/sfdana.c sfcre_SerachMpaAau
-unsigned char *sfcre_SerachMpaAau(SfdMpaHdr *hdr, unsigned char *p, int size) {
+unsigned char *sfcre_SerachMpaAau(SfdMpaHdr *hdr, unsigned char *p, int size)  {
     for (; size >= 4; size--, p++) {
         if (p[0] == 0xFF && (p[1] & 0xF8) == 0xF8) {
             sfcre_ReadAauHdr(hdr, p);
@@ -302,9 +300,8 @@ unsigned char *sfcre_SerachMpaAau(SfdMpaHdr *hdr, unsigned char *p, int size) {
     return 0;
 }
 
-
 // src: DW4 src/cri/sfdana.c sfcre_ReadAauHdr
-void sfcre_ReadAauHdr(SfdMpaHdr *hdr, unsigned char *p) {
+void sfcre_ReadAauHdr(SfdMpaHdr *hdr, unsigned char *p)  {
     unsigned char b1 = p[1];
     unsigned char b2 = p[2];
     unsigned char b3 = p[3];
@@ -322,10 +319,9 @@ void sfcre_ReadAauHdr(SfdMpaHdr *hdr, unsigned char *p) {
     hdr->emphasis = b3 & 3;
 }
 
-
 /* The first sequence header with a valid frame rate gives the picture size, bit rate and VBV size. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyMpv
-int sfcre_AnalyMpv(unsigned char *buf, int size, SfdAnaInf *inf) {
+int sfcre_AnalyMpv(unsigned char *buf, int size, SfdAnaInf *inf)  {
     unsigned char *seq;
     unsigned char b4, b5, b6, b7, b8, b9, b10, b11;
     int used;

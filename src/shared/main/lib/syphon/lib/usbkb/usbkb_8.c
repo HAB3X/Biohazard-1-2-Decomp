@@ -4,14 +4,16 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #define D_004A5A50 Keypad_table
 #define D_004F5780 USBKB
 
 typedef struct { unsigned char key; char pad; unsigned short val; } K223F10;
+
 extern K223F10 D_004A5A50[2][21];
 
 // src: SYPHON src/lib/usbkb/usbkb_8.c cnv_keypad
-unsigned int cnv_keypad(int set, unsigned char k) {
+unsigned int cnv_keypad(int set, unsigned char k)  {
     unsigned int c = k;
     unsigned int i;
     int t = set & 1;
@@ -25,11 +27,13 @@ unsigned int cnv_keypad(int set, unsigned char k) {
 }
 
 typedef struct { int f0; int f4; int f8; int mode; int f10; int f14; int f18; int f1c; unsigned short s20; unsigned short buf[4]; char pad2[2]; int wr; int rd; int count; } E223F80;
+
 typedef struct { int count; E223F80* tbl; int f8; int fc; int f10; } G223F80;
+
 extern G223F80 D_004F5780;
 
 // src: SYPHON src/lib/usbkb/usbkb_8.c sceUsbKbSetReadMode
-int sceUsbKbSetReadMode(int i, unsigned int mode) {
+int sceUsbKbSetReadMode(int i, unsigned int mode)  {
     E223F80* e; int off;
     if (i >= D_004F5780.count) return -11;
     if (mode >= 2) return -12;
@@ -47,21 +51,13 @@ int sceUsbKbSetReadMode(int i, unsigned int mode) {
 }
 
 typedef struct { int f0; int f4; int f8; int mode; int f10; int f14; int f18; int f1c; unsigned short s20; unsigned short buf[4]; char pad2[2]; int wr; int rd; int count; } E223FF0;
+
 typedef struct { unsigned int count; E223FF0* tbl; } G223FF0;
+
 #if 0 /* merge_units */
+
 extern G223FF0 D_004F5780;
+
 #endif /* merge_units */
 #define D_004F5780 (*(G223FF0*)&D_004F5780) /* merge_units */
-
-extern int D_0048AB18;
-extern unsigned char D_004F5880[];
-extern char D_004F5820[];
-extern char D_004F58C0[];
-extern char D_004A4D80[];
-extern void rpccall_end(void* p);
-extern void WaitSema(int s);
-extern int sceSifCallRpc(void* cd, int fno, int mode, void* send, int ssize, void* recv, int rsize, void (*end)(void*), void* param);
-extern int scePrintf(char* fmt, ...);
-int sceUsbKbClearRbuf(unsigned int port);
 #undef D_004F5780 /* merge_units */
-

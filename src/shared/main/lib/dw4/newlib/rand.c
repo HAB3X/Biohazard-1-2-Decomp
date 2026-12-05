@@ -4,12 +4,10 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+
 #include "dw4/newlib/newlib_reent.h"
 
-
 // src: DW4 src/newlib/rand.c srand
-void srand(unsigned int seed) {
+void srand(unsigned int seed)  {
     _REENT->_new._reent._rand_next = seed;
 }
-
-int rand(void);

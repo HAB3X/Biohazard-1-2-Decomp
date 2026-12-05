@@ -4,23 +4,18 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define __ps2_klibinfo__ D_001EC2A0
 
+#define __ps2_klibinfo__ D_001EC2A0
 #include "dw4/support/eekernel.h"
 #include "dw4/sony/sif.h"
 #include "dw4/sony/sifdev.h"
 #include "dw4/sony/libkernl.h"
 #include "dw4/string.h"
-
 #define FS_MAX_IOB 32
 #define FS_PATH_MAX 1024
-
 #define FS_OPEN 0
 #define FS_CLOSE 1
 #define FS_READ 2
-#define FS_WRITE 3
-#define FS_LSEEK 4
-#define FS_IOCTL 5
 #define FS_REMOVE 6
 #define FS_MKDIR 7
 #define FS_RMDIR 8
@@ -41,37 +36,16 @@
 #define FS_SYMLINK 24
 #define FS_READLINK 25
 #define FS_IOCTL2 26
-#define FS_LSEEK64 22
-#define FS_POWEROFF 27
-#define FS_INIT 255
-
-#define FS_SERVER 0x80000001
-#define FS_CMD_RCV 0x80000011
-#define FS_CMD_POFF 0x80000013
-
-#define FS_RCV_SLOT 1088
-
 #define UNCACHED_WORD(p) (*(int *)((unsigned int)(p) | 0x20000000))
-
 #define FIRST_VARARG(last, type) (*(type *)((char *)__builtin_next_arg(last) - 6 * 8))
-
 #define SCE_NOWAIT 0x8000
 #define SCE_NOWBDC 0x20000000
-#define SCE_FS_EXECUTING 1
-#define FS_IOCTL_RESULT 2
-#define FS_IOCTL_RESULT64 3
-
-#define SCE_ENXIO (-6)
 #define SCE_E2BIG (-7)
 #define SCE_EBADF (-9)
 #define SCE_EAGAIN (-11)
 #define SCE_ENODEV (-19)
 #define SCE_EINVAL (-22)
-#define SCE_EFSINIT (-65537)
 #define SCE_EVERSION (-65540)
-
-#define UNCACHED(p) ((void *)((unsigned int)(p) | 0x20000000))
-
 #define FS_NOWAIT_SLOTS 32
 
 typedef struct {
@@ -140,43 +114,11 @@ typedef struct {
     int *result;
     int resultSize;
     int fd;
-    int offset;
-    int whence;
-    int iob;
-} FsLseekRequest;
-
-typedef struct {
-    int sema;
-    long long *result;
-    int resultSize;
-    int fd;
-    long long offset;
-    int whence;
-    int iob;
-} FsLseek64Request;
-
-typedef struct {
-    int sema;
-    int *result;
-    int resultSize;
-    int fd;
     void *buf;
     unsigned int size;
     int unused;
     int iob;
 } FsReadRequest;
-
-typedef struct {
-    int sema;
-    int *result;
-    int resultSize;
-    int fd;
-    const void *buf;
-    unsigned int size;
-    unsigned int headSize;
-    char head[16];
-    int iob;
-} FsWriteRequest;
 
 typedef struct {
     int sema;
@@ -255,55 +197,30 @@ typedef struct {
     unsigned int arglen;
 } FsIoctl2Request;
 
-typedef struct {
-    char bytes[FS_PATH_MAX];
-} FsIoctlArg;
-
-typedef void (*scePowerOffFunc)(void *data);
-
-typedef struct {
-    scePowerOffFunc func;
-    void *data;
-} FsPowerOffData;
-
-typedef struct {
-    char bytes[324];
-} FsDirentBlock;
-
 int sceFsInit(void);
-void _sceFs_Rcv_Intr(sceSifCmdHdr *packet);
-void _sceFs_Poff_Intr(void *packet, void *harg);
-
-typedef struct {
-    int headSize;
-    int tailSize;
-    char *head;
-    char *tail;
-    char headData[64];
-    char tailData[64];
-} FsReadReply;
 
 extern volatile int _sceFs_q[FS_NOWAIT_SLOTS];
 
-extern int ee_retbuf_sel;
 extern int _fs_init;
-extern int _fs_rcv_bufdbl;
+
 extern int _fs_semid;
+
 extern int _fs_iob_semid;
+
 extern int _fs_fsq_semid;
 
 extern union {
     FsOpenRequest open;
     FsMountRequest mount;
 } _send_data;
+
 extern int _rcv_data_rpc[16];
-extern char _rcv_data_cmd[2][FS_RCV_SLOT];
+
 extern _sceFsIob _iob[FS_MAX_IOB];
+
 extern sceSifClientData _cd;
+
 extern char _fsversion[4];
-extern char _sif_FsRcv_Data[64];
-extern FsPowerOffData _sif_FsPoff_Data;
-extern void *sceCbPoff_Gp;
 
 #define FS_QUEUE_NOWAIT(req) \
     { \
@@ -320,9 +237,8 @@ extern void *sceCbPoff_Gp;
 
 void _sceFsIobSemaMK(void);
 
-
 // src: DW4 src/sony/libkernl/filestub.c new_iob
-_sceFsIob *new_iob(void) {
+_sceFsIob *new_iob(void)  {
     _sceFsIob *io;
     _sceFsIobSemaMK();
     WaitSema(_fs_iob_semid);
@@ -337,9 +253,8 @@ _sceFsIob *new_iob(void) {
     return 0;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c get_iob
-_sceFsIob *get_iob(unsigned int fd) {
+_sceFsIob *get_iob(unsigned int fd)  {
     _sceFsIob *io;
     _sceFsIobSemaMK();
     WaitSema(_fs_iob_semid);
@@ -352,11 +267,8 @@ _sceFsIob *get_iob(unsigned int fd) {
     return io;
 }
 
-void _sceFs_Rcv_Intr(sceSifCmdHdr *packet);
-
-
 // src: DW4 src/sony/libkernl/filestub.c _sceFsSemInit
-void _sceFsSemInit(void) {
+void _sceFsSemInit(void)  {
     struct SemaParam param;
     if (_fs_semid == -1) {
         param.initCount = 1;
@@ -366,33 +278,26 @@ void _sceFsSemInit(void) {
     }
 }
 
-
 /* Takes the send buffer for one call; the command number is unused. */
 // src: DW4 src/sony/libkernl/filestub.c _sceFsWaitS
-int _sceFsWaitS(int cmd) {
+int _sceFsWaitS(int cmd)  {
     _sceFsSemInit();
     WaitSema(_fs_semid);
     return 0;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c _sceFsSigSema
-void _sceFsSigSema(void) {
+void _sceFsSigSema(void)  {
     SignalSema(_fs_semid);
 }
-
-scePowerOffFunc scePowerOffHandler(scePowerOffFunc func, void *data);
-
-void _sceFs_Poff_Intr(void *packet, void *harg);
 
 int sceFsInit(void);
 
 extern char *_fswildcard;
 
-
 /* Nonzero when fileio's version differs from libkernl's and neither is the wildcard. */
 // src: DW4 src/sony/libkernl/filestub.c _fs_version
-int _fs_version(void) {
+int _fs_version(void)  {
     char *expected = &__ps2_klibinfo__[12];
     char *version = _fsversion;
     int result = 0;
@@ -402,17 +307,15 @@ int _fs_version(void) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceFsReset
-int sceFsReset(void) {
+int sceFsReset(void)  {
     _fs_init = 0;
     memset(_fsversion, 0, 4);
     return 0;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceOpen
-int sceOpen(const char *name, int flag, ...) {
+int sceOpen(const char *name, int flag, ...)  {
     FsOpenCallRequest *req = (FsOpenCallRequest *)&_send_data;
     _sceFsIob *io;
     struct SemaParam param;
@@ -482,9 +385,8 @@ int sceOpen(const char *name, int flag, ...) {
     return sent;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceClose
-int sceClose(int fd) {
+int sceClose(int fd)  {
     FsOpenRequest *req = &_send_data.open;
     _sceFsIob *io;
     struct SemaParam param;
@@ -530,11 +432,8 @@ int sceClose(int fd) {
     return 0;
 }
 
-int sceLseek(int fd, int offset, int whence);
-
-
 // src: DW4 src/sony/libkernl/filestub.c sceRead
-int sceRead(int fd, void *buf, int size) {
+int sceRead(int fd, void *buf, int size)  {
     _sceFsIob *io = get_iob(fd);
     FsReadRequest *req = (FsReadRequest *)&_send_data;
     struct SemaParam param;
@@ -589,13 +488,8 @@ int sceRead(int fd, void *buf, int size) {
     return result;
 }
 
-int sceWrite(int fd, const void *buf, int size);
-
-int sceIoctl(int fd, int cmd, void *arg);
-
-
 // src: DW4 src/sony/libkernl/filestub.c sceIoctl2
-int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *buf, unsigned int buflen) {
+int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *buf, unsigned int buflen)  {
     _sceFsIob *io = get_iob(fd);
     FsIoctl2Request *req = (FsIoctl2Request *)&_send_data;
     struct SemaParam param;
@@ -648,10 +542,9 @@ int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *buf, unsign
     return result;
 }
 
-
 /* The calls that send one path: remove, rmdir, dopen, deldrv, chdir, umount. */
 // src: DW4 src/sony/libkernl/filestub.c _sceCallCode
-int _sceCallCode(const char *name, int cmd) {
+int _sceCallCode(const char *name, int cmd)  {
     FsPathRequest *req = (FsPathRequest *)&_send_data;
     struct SemaParam param;
     int result;
@@ -694,15 +587,13 @@ int _sceCallCode(const char *name, int cmd) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceRemove
-int sceRemove(const char *name) {
+int sceRemove(const char *name)  {
     return _sceCallCode(name, FS_REMOVE);
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceMkdir
-int sceMkdir(const char *name, int mode) {
+int sceMkdir(const char *name, int mode)  {
     FsMkdirRequest *req = (FsMkdirRequest *)&_send_data;
     struct SemaParam param;
     int result;
@@ -746,15 +637,13 @@ int sceMkdir(const char *name, int mode) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceRmdir
-int sceRmdir(const char *name) {
+int sceRmdir(const char *name)  {
     return _sceCallCode(name, FS_RMDIR);
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceFormat
-int sceFormat(const char *device, const char *blockdev, const void *arg, int arglen) {
+int sceFormat(const char *device, const char *blockdev, const void *arg, int arglen)  {
     FsFormatRequest *req = (FsFormatRequest *)&_send_data;
     struct SemaParam param;
     int result;
@@ -817,9 +706,8 @@ int sceFormat(const char *device, const char *blockdev, const void *arg, int arg
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceAddDrv
-int sceAddDrv(void *device) {
+int sceAddDrv(void *device)  {
     FsAddDrvRequest *req = (FsAddDrvRequest *)&_send_data;
     struct SemaParam param;
     int result;
@@ -853,15 +741,13 @@ int sceAddDrv(void *device) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceDelDrv
-int sceDelDrv(const char *name) {
+int sceDelDrv(const char *name)  {
     return _sceCallCode(name, FS_DELDRV);
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceDopen
-int sceDopen(const char *name) {
+int sceDopen(const char *name)  {
     _sceFsIob *io;
     int fd;
     _sceFsWaitS(FS_DOPEN);
@@ -887,9 +773,8 @@ int sceDopen(const char *name) {
     return fd;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceDclose
-int sceDclose(int fd) {
+int sceDclose(int fd)  {
     FsOpenRequest *req = &_send_data.open;
     _sceFsIob *io;
     struct SemaParam param;
@@ -934,9 +819,8 @@ int sceDclose(int fd) {
     return 0;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceDread
-int sceDread(int fd, void *buf) {
+int sceDread(int fd, void *buf)  {
     FsDreadRequest *req = (FsDreadRequest *)&_send_data;
     _sceFsIob *io;
     struct SemaParam param;
@@ -979,9 +863,8 @@ int sceDread(int fd, void *buf) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceGetstat
-int sceGetstat(const char *name, void *stat) {
+int sceGetstat(const char *name, void *stat)  {
     FsGetstatRequest *req = (FsGetstatRequest *)&_send_data;
     struct SemaParam param;
     int result;
@@ -1025,9 +908,8 @@ int sceGetstat(const char *name, void *stat) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceChstat
-int sceChstat(const char *name, const FsStatBlock *stat, unsigned int mask) {
+int sceChstat(const char *name, const FsStatBlock *stat, unsigned int mask)  {
     FsChstatRequest *req = (FsChstatRequest *)&_send_data;
     struct SemaParam param;
     int result;
@@ -1073,9 +955,8 @@ int sceChstat(const char *name, const FsStatBlock *stat, unsigned int mask) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceRename
-int sceRename(const char *from, const char *to) {
+int sceRename(const char *from, const char *to)  {
     FsRenameRequest *req = (FsRenameRequest *)&_send_data;
     struct SemaParam param;
     int result;
@@ -1126,15 +1007,13 @@ int sceRename(const char *from, const char *to) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceChdir
-int sceChdir(const char *name) {
+int sceChdir(const char *name)  {
     return _sceCallCode(name, FS_CHDIR);
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceSync
-int sceSync(const char *device, int flag) {
+int sceSync(const char *device, int flag)  {
     FsOpenRequest *req = &_send_data.open;
     struct SemaParam param;
     int result;
@@ -1177,9 +1056,8 @@ int sceSync(const char *device, int flag) {
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceMount
-int sceMount(const char *device, const char *blockdev, int flag, const void *arg, int arglen) {
+int sceMount(const char *device, const char *blockdev, int flag, const void *arg, int arglen)  {
     FsMountRequest *req = (FsMountRequest *)&_send_data;
     struct SemaParam param;
     int result;
@@ -1239,17 +1117,13 @@ int sceMount(const char *device, const char *blockdev, int flag, const void *arg
     return result;
 }
 
-
 // src: DW4 src/sony/libkernl/filestub.c sceUmount
-int sceUmount(const char *device) {
+int sceUmount(const char *device)  {
     return _sceCallCode(device, FS_UMOUNT);
 }
 
-long long sceLseek64(int fd, long long offset, int whence);
-
-
 // src: DW4 src/sony/libkernl/filestub.c sceDevctl
-int sceDevctl(const char *name, int cmd, const void *arg, unsigned int arglen, void *buf, unsigned int buflen) {
+int sceDevctl(const char *name, int cmd, const void *arg, unsigned int arglen, void *buf, unsigned int buflen)  {
     FsDevctlRequest *req = (FsDevctlRequest *)&_send_data;
     struct SemaParam param;
     int result;
@@ -1303,10 +1177,9 @@ int sceDevctl(const char *name, int cmd, const void *arg, unsigned int arglen, v
     return result;
 }
 
-
 /* Takes the send buffer under FS_RENAME's number, as Sony's code does. */
 // src: DW4 src/sony/libkernl/filestub.c sceSymlink
-int sceSymlink(const char *existing, const char *newname) {
+int sceSymlink(const char *existing, const char *newname)  {
     FsRenameRequest *req = (FsRenameRequest *)&_send_data;
     struct SemaParam param;
     int result;
@@ -1356,10 +1229,9 @@ int sceSymlink(const char *existing, const char *newname) {
     return result;
 }
 
-
 /* Takes the send buffer under FS_RENAME's number and sends a rename-sized request, as Sony's code does. */
 // src: DW4 src/sony/libkernl/filestub.c sceReadlink
-int sceReadlink(const char *name, void *buf, unsigned int buflen) {
+int sceReadlink(const char *name, void *buf, unsigned int buflen)  {
     FsReadlinkRequest *req = (FsReadlinkRequest *)&_send_data;
     struct SemaParam param;
     int result;
