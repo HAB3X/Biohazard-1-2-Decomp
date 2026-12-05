@@ -30,7 +30,7 @@ typedef struct {
 extern ItemUse D_003AEF50;
 extern DrawObjFull D_00476DD0[];
 void *func_00543800(void *owner, void *fn);
-void func_005A9080(void);
+void func_005A9080();
 void func_005A8EB0(void);
 void func_005A94E0(void);
 void func_00345740(void);
@@ -163,3 +163,128 @@ void func_0058E420(void) {
     func_0058E7B0();
 }
 #endif
+
+#include "camera.h"
+#include "vu0.h"
+
+/* The camera task that follows a player while it uses an item. */
+typedef struct {
+    u8 unk0[4];
+    u8 kind;            /* 0x04: 1 behind our player, 2 at the door it went through */
+    u8 unk5[3];
+    u8 step;            /* 0x08 */
+    u8 unk9[0x30 - 9];
+    f32 m[16];          /* 0x30: (kind 1) the player's turn when it started, inverted */
+    f32 at[3];          /* 0x70: (kind 1) what the camera looked at then */
+} CamFollow;
+
+typedef struct {
+    u8 unk0[0x54];
+    s32 unk54;          /* 0x54: which view (D_006D7A60, D_006D7A90) */
+} DoorDef;
+
+extern f32 D_006D7AC0[3];       /* (kind 1) what it looks at: up from the player's model */
+extern f32 D_006D7ACC[3];       /* the eye from there (D_006D7AD8 in danger) */
+extern f32 D_006D7AD8[3];
+extern f32 D_006D7A60[][3];     /* (kind 2) the eye, per view, in the door's frame (File 2: four more, in danger) */
+#ifdef VERSION_F2
+extern f32 D_00249800;          /* (kind 2) the eye's height over the player's scale (95 in File 1; in danger D_00249804) */
+extern f32 D_00249804;
+#endif
+extern f32 D_006D7A90[][3];     /* what it looks at */
+extern u16 D_0023A918;          /* the field of view */
+extern u8 D_00470090[];
+extern u8 D_0048AEA0[];
+s32 func_005436F0(void *t);
+s32 func_00551600(u8 door);
+void *func_00551820(u8 id);
+void flmatGetTrans(f32 *out, const f32 *m);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void func_00340560(f32 *out, const f32 *a, const f32 *b);
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+
+/* Each frame: the camera follows our player while it uses an item (kind 1, from behind it,
+   turning with it) or looks through the door it uses (kind 2); ends with the item mode. */
+void func_005A9080(CamFollow *t) {
+    DrawObjFull *p = &D_00476DD0[D_003AEF50.player];
+    f32 m[16];
+    f32 b[3];
+    f32 a[3];
+    DoorDef *d;
+
+    if ((u8)D_003AEF50.mode == 0 || (u8)D_003AEF50.mode == 4) {
+        func_005436F0(t);
+        return;
+    }
+    switch (t->kind) {
+    case 1:
+        switch (t->step) {
+        case 0:
+            t->step++;
+            flmatGetTrans((f32 *)&D_00306320.target, (f32 *)p->model->unk82C);
+            func_003404F0((f32 *)&D_00306320.target, (f32 *)&D_00306320.target, D_006D7AC0);
+            if (p->unkB9B != 2) {
+                *(Vec3 *)a = *(Vec3 *)D_006D7ACC;
+            } else {
+                *(Vec3 *)a = *(Vec3 *)D_006D7AD8;
+            }
+            func_00340310(0, p->unk92, 0, m);
+            flvecApplyMat33(b, a, m);
+            func_003404F0((f32 *)&D_00306320.pos, b, (f32 *)&D_00306320.target);
+            D_00306320.fov = D_0023A918;
+            D_00306320.roll = 0;
+            flmatInvert(t->m, m);
+            *(Vec3 *)t->at = D_00306320.target;
+            break;
+        case 1:
+            flmatGetTrans(b, (f32 *)p->model->unk82C);
+            func_00340560(b, b, t->at);
+            flvecApplyMat33(a, b, t->m);
+            a[0] = a[1] = 0.0f;
+            func_00340310(0, p->unk92, 0, m);
+            flvecApplyMat33(b, a, m);
+            func_003404F0((f32 *)&D_00306320.target, t->at, b);
+            if (p->unkB9B != 2) {
+                *(Vec3 *)a = *(Vec3 *)D_006D7ACC;
+            } else {
+                *(Vec3 *)a = *(Vec3 *)D_006D7AD8;
+            }
+            flvecApplyMat33(b, a, m);
+            func_003404F0((f32 *)&D_00306320.pos, b, (f32 *)&D_00306320.target);
+            break;
+        }
+        break;
+    case 2:
+        switch (t->step) {
+        case 0:
+            t->step++;
+            d = func_00551820(func_00551600((u8)p->unkABB));
+            flmatGetTrans(b, (f32 *)(D_00470090 + (u8)p->unkABB * 64 + 0xB20));
+#ifdef VERSION_F2
+            if (p->unkB9B != 2) {
+                b[1] += D_00249800 * p->unkB4[1];
+                flvecApplyMat33(a, D_006D7A60[d->unk54], (f32 *)(D_00470090 + (u8)p->unkABB * 64 + 0xB20));
+            } else {
+                b[1] += D_00249804 * p->unkB4[1];
+                flvecApplyMat33(a, D_006D7A60[d->unk54 + 4], (f32 *)(D_00470090 + (u8)p->unkABB * 64 + 0xB20));
+            }
+#else
+            b[1] += 95.0f * p->unkB4[1];
+            flvecApplyMat33(a, D_006D7A60[d->unk54], (f32 *)(D_00470090 + (u8)p->unkABB * 64 + 0xB20));
+#endif
+            func_003404F0((f32 *)&D_00306320.pos, b, a);
+            flvecApplyMat33(a, D_006D7A90[d->unk54], (f32 *)(D_00470090 + (u8)p->unkABB * 64 + 0xB20));
+            func_003404F0((f32 *)&D_00306320.target, b, a);
+            D_00306320.fov = D_0023A918;
+            D_00306320.roll = 0;
+            break;
+        case 1:
+            break;
+        }
+        break;
+    }
+    D_0048AEA0[0] = 0;
+    D_0048AEA0[1] = 1;
+    D_0048AEA0[2] = 1;
+    D_0048AEA0[3] = 1;
+}

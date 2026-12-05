@@ -162,7 +162,15 @@ void func_001AFA90(Ctrl *c) {
     c->repeat = c->repeat | (c->pressed & 0x8FF0);
 }
 
-extern u32 D_002168C0[][3];     /* confirm/cancel/... buttons for each button layout */
+/* Confirm/cancel/... buttons for each button layout (three words a layout, each read through its own symbol). */
+typedef struct { u32 v; u8 pad[8]; } BtnMapWord;
+extern BtnMapWord D_002168C0[], D_002168C4[], D_002168C8[];
+/* The pads' words and halfwords (D_00306410's fields, stride 0x30) through their own symbols. */
+typedef struct { u32 v; u8 pad[0x2C]; } PadWord;
+typedef struct { s16 v; u8 pad[0x2E]; } PadHalf;
+extern PadWord D_00306418[];
+extern PadHalf D_00306430[], D_00306432[], D_00306434[], D_00306436[], D_00306438[], D_0030643A[], D_0030643C[],
+    D_0030643E[];
 
 #include "object.h"
 
@@ -171,10 +179,15 @@ s32 is_idle(void);
 extern s8 D_0023BB38[8];        /* per character: its pad */
 extern u8 D_0048BF7D[];         /* our player number */
 
+#ifdef VERSION_F2
+#define CTRL_IS_NPC(p) ((p)->unkB9C)    /* File 2 reads its computer-partner flag there */
+#else
+#define CTRL_IS_NPC(p) ((p)->isNpc)
+#endif
+
 /* A player's controls for this frame (at 0xF78): online ours from pad 0, offline from the
    character's pad (partners have none); confirm/cancel/... mapped by the button layout. */
 void func_001AFC60(DrawObjFull *p);
-#ifdef NON_MATCHING   /* close: the scheduling of the pad's address */
 void func_001AFC60(DrawObjFull *p) {
     Ctrl *c;
     u32 cur;
@@ -192,7 +205,7 @@ void func_001AFC60(DrawObjFull *p) {
         }
     } else if (is_idle() == 0) {
         pad = D_0023BB38[p->kind];
-    } else if (p->isNpc) {
+    } else if (CTRL_IS_NPC(p)) {
         return;
     }
     n = pad;
@@ -203,11 +216,11 @@ void func_001AFC60(DrawObjFull *p) {
     c->prev[2] = c->prev[1];
     c->prev[1] = c->prev[0];
     c->prev[0] = c->cur;
-    cur = D_00306410[n].cur;
-    m0 = D_002168C0[D_00306590.unk2C][0];
-    m1 = D_002168C0[D_00306590.unk2C][1];
-    m2 = D_002168C0[D_00306590.unk2C][2];
+    cur = D_00306418[n].v;
     v = 0;
+    m0 = D_002168C0[D_00306590.unk2C].v;
+    m1 = D_002168C4[D_00306590.unk2C].v;
+    m2 = D_002168C8[D_00306590.unk2C].v;
     if (cur & 0x100) {
         v |= m0;
     }
@@ -220,16 +233,15 @@ void func_001AFC60(DrawObjFull *p) {
     c->cur = (cur & ~0x130) | v;
     c->pressed = c->cur & ~c->prev[0];
     c->released = c->prev[0] & ~c->cur;
-    c->rx = D_00306410[n].rx;
-    c->ry = D_00306410[n].ry;
-    c->lx = D_00306410[n].lx;
-    c->ly = D_00306410[n].ly;
-    c->rmag = D_00306410[n].rmag;
-    c->lmag = D_00306410[n].lmag;
-    c->rangle = D_00306410[n].rangle;
-    c->langle = D_00306410[n].langle;
+    c->rx = D_00306434[n].v;
+    c->ry = D_00306436[n].v;
+    c->lx = D_0030643C[n].v;
+    c->ly = D_0030643E[n].v;
+    c->rmag = D_00306430[n].v;
+    c->lmag = D_00306438[n].v;
+    c->rangle = D_00306432[n].v;
+    c->langle = D_0030643A[n].v;
 }
-#endif
 extern u32 D_48C020[];          /* (SUBMAIN.BIN) menu buttons */
 
 #ifdef NON_MATCHING   /* first draft */
@@ -257,9 +269,9 @@ void func_001AFE90(void) {
     D_003063E0.pressed |= (D_003063E0.pressed & 0xF0000) >> 16;
     D_003063E0.cur |= (D_003063E0.cur & 0xF0000) >> 16;
     D_003063E0.repeat |= (D_003063E0.repeat & 0xF0000) >> 16;
-    t0 = D_002168C0[D_00306590.unk2C][0];
-    t1 = D_002168C0[D_00306590.unk2C][1];
-    t2 = D_002168C0[D_00306590.unk2C][2];
+    t0 = D_002168C0[D_00306590.unk2C].v;
+    t1 = D_002168C4[D_00306590.unk2C].v;
+    t2 = D_002168C8[D_00306590.unk2C].v;
     v = 0;
     if (D_003063E0.pressed & 0x100) {
         v |= t0;

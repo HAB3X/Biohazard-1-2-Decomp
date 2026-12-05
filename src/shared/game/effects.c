@@ -770,3 +770,167 @@ s32 func_005561A0(DrawObjFull *o, s32 slot) {
     }
     return 1;
 }
+
+#include "game.h"
+
+/* Fields of the enemy set slots (0x60 bytes) and of the things (0xD90) read through their own symbols. */
+typedef struct {
+    u8 v;
+    u8 pad[0x60 - 1];
+} SetSlotByte;
+typedef struct {
+    u8 v;
+    u8 pad[0xD90 - 1];
+} ThingByte;
+extern SetSlotByte D_0071A031[];        /* an enemy set slot's thing */
+extern ThingByte D_004001F1[];          /* a thing's bone others aim at (0x551) */
+extern Thing D_003FFCA0[50];
+s32 is_idle(void);
+s32 func_008330E0(DrawObjFull *o);
+void func_00346E40(DrawObjFull *o, s32 bone, Thing *t, u8 at, s16 *angle);
+void func_00346BB0(s16 *v, s32 to, s32 step);
+#ifdef VERSION_F2
+Thing *func_0063E0D0(u8 slot);
+void func_00346CD0(s16 *angle, f32 *from, f32 *to);
+void func_00634580(s16 *out, s16 *v, s16 *to, f32 a, f32 b);
+#endif
+
+/* Our player's gun elevation (0xBC8) from the stick's up and down (ctrl bits 1, 2): eased toward +-0x1FFF when
+   smooth, else set to +-0x2000; a computer partner (offline) aims at its target's thing (0xCDC, an enemy set slot)
+   instead, within +-0x2000. File 2 aims that way at the target for our player too while button 0x800 is held,
+   easing toward it (from the model's bone 0x84C to the thing's bone 0x551, 80 lower for weapons with flag
+   0x1000000). */
+#ifdef VERSION_F2
+void func_00556800(DrawObjFull *o, s32 smooth) {
+    f32 from[3];
+    f32 to[3];
+    s16 angle[4];
+    Thing *t = NULL;
+    u8 **bones;
+    f32 *b;
+
+    if (o->type == 1) {
+        return;
+    }
+    if (o->kind != D_0048BF60.unk1D) {
+        return;
+    }
+    if (is_idle() == 1 && o->unkB9C && func_008330E0(o)) {
+        o->unkBC8 = 0;
+        return;
+    }
+    if (o->unkCDC != 0xFF) {
+        t = func_0063E0D0(o->unkCDC);
+    }
+    if ((is_idle() == 1 && o->unkB9C) || (o->ctrl.cur & 0x800)) {
+        if (t != NULL && t->active != 0) {
+            *(Vec3 *)from = *(Vec3 *)(*(u8 **)((u8 *)o->model + 0x84C) + 0x30);
+            if (t->model == NULL) {
+                *(Vec3 *)to = *(Vec3 *)t->pos;
+            } else {
+                bones = (u8 **)((u8 *)t->model + 0x820);
+                if (bones[0] != NULL) {
+                    b = (f32 *)(bones[t->unk551] + 0x30);
+                } else {
+                    b = t->pos;
+                }
+                *(Vec3 *)to = *(Vec3 *)b;
+            }
+            if (func_00583E30(o->unkC7C)->flags & 0x1000000) {
+                to[1] -= 80.0f;
+            }
+            func_00346CD0(angle, from, to);
+            func_00634580(&o->unkBC8, &o->unkBC8, angle, 1.0f, 4.0f);
+            if (o->unkBC8 > 0x2000) {
+                o->unkBC8 = 0x2000;
+            }
+            if (o->unkBC8 < -0x2000) {
+                o->unkBC8 = -0x2000;
+            }
+        }
+        return;
+    }
+    if (smooth) {
+        switch (o->ctrl.cur & 3) {
+        case 1:
+            func_00346BB0(&o->unkBC8, 0x1FFF, 0x492);
+            break;
+        case 2:
+            func_00346BB0(&o->unkBC8, -0x1FFF, 0x492);
+            break;
+        default:
+            func_00346BB0(&o->unkBC8, 0, 0xAAA);
+            break;
+        }
+    } else {
+        switch (o->ctrl.cur & 3) {
+        case 1:
+            o->unkBC8 = 0x2000;
+            break;
+        case 2:
+            o->unkBC8 = -0x2000;
+            break;
+        default:
+            o->unkBC8 = 0;
+            break;
+        }
+    }
+}
+#else
+void func_00556800(DrawObjFull *o, s32 smooth) {
+    s16 angle[4];
+    Thing *t;
+    u8 k;
+
+    if (o->type == 1) {
+        return;
+    }
+    if (o->kind != D_0048BF60.unk1D) {
+        return;
+    }
+    if (is_idle() == 1 && o->isNpc) {
+        if (func_008330E0(o)) {
+            o->unkBC8 = 0;
+            return;
+        }
+        if (o->unkCDC != 0xFF && (k = D_0071A031[o->unkCDC].v, t = &D_003FFCA0[k], t->active != 0)) {
+            func_00346E40(o, 0xB, t, D_004001F1[k].v, angle);
+            o->unkBC8 = angle[0];
+            if (o->unkBC8 > 0x2000) {
+                o->unkBC8 = 0x2000;
+            }
+            if (o->unkBC8 < -0x2000) {
+                o->unkBC8 = -0x2000;
+            }
+        } else {
+            o->unkBC8 = 0;
+        }
+        return;
+    }
+    if (smooth) {
+        switch (o->ctrl.cur & 3) {
+        case 1:
+            func_00346BB0(&o->unkBC8, 0x1FFF, 0x492);
+            break;
+        case 2:
+            func_00346BB0(&o->unkBC8, -0x1FFF, 0x492);
+            break;
+        default:
+            func_00346BB0(&o->unkBC8, 0, 0xAAA);
+            break;
+        }
+    } else {
+        switch (o->ctrl.cur & 3) {
+        case 1:
+            o->unkBC8 = 0x2000;
+            break;
+        case 2:
+            o->unkBC8 = -0x2000;
+            break;
+        default:
+            o->unkBC8 = 0;
+            break;
+        }
+    }
+}
+#endif

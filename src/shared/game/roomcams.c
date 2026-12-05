@@ -77,7 +77,11 @@ typedef struct {
     u8 unk26;           /* 0x26 */
     u8 unk27;
     f32 unk28;          /* 0x28 */
+#ifdef VERSION_F2
+    u8 unk2C[4];        /* (File 2 has 4 bytes fewer here: its cams start at 0x30) */
+#else
     u8 unk2C[8];
+#endif
     RoomCam cams[32];   /* 0x34 */
 } RoomCams;             /* 0x3334 */
 
@@ -280,7 +284,11 @@ typedef struct {
 typedef struct {
     u8 unk0[0x38];
     f32 pos[3];         /* 0x38 */
+#ifdef VERSION_F2
+    u8 unk44[0x1100 - 0x44];    /* (File 2's players are 0x1100 bytes) */
+#else
     u8 unk44[0x10E0 - 0x44];
+#endif
 } CamPlayer;
 
 extern CamPlayer D_00476DD0[];
@@ -360,8 +368,36 @@ s8 func_0058F720(u16 i, RoomCam *c) {
 }
 #endif
 void func_0067FEB0(u8 n);
-void func_0058EC70(RoomCam *c);
 #include "camera.h"
+#include "vu0.h"
+void func_00340210(s32 rx, s32 ry, s32 rz, f32 *m);
+void func_00345480(void);
+
+/* Sets the camera for a fixed room camera c (type 1): its eye at the second pair's first point, its
+   angles, roll and field of view, and what it looks at: straight ahead (the camera's distance along its
+   angles), then the third pair's first point. */
+void func_0058EC70(RoomCam *c);
+void func_0058EC70(RoomCam *c) {
+    f32 m[16];
+    f32 v[3];
+
+    func_00345480();
+    D_00306320.pos.x = c->pts[1][0][0];
+    D_00306320.pos.y = c->pts[1][0][1];
+    D_00306320.pos.z = c->pts[1][0][2];
+    D_00306320.unk64 = c->unk4[0];
+    D_00306320.unk68 = c->unk4[1];
+    D_00306320.roll = c->unk4[2];
+    D_00306320.fov = c->unk14;
+    flmatInit(m);
+    func_00340210(D_00306320.unk64, D_00306320.unk68, 0, m);
+    v[0] = v[1] = 0.0f;
+    v[2] = -D_00306320.unk54;
+    flvecApplyMat33((f32 *)&D_00306320.target, v, m);
+    D_00306320.target.x = c->pts[2][0][0];
+    D_00306320.target.y = c->pts[2][0][1];
+    D_00306320.target.z = c->pts[2][0][2];
+}
 
 f32 func_00590280(f32 *ends, s32 which, f32 x, f32 z);
 
@@ -393,7 +429,6 @@ void func_0058F5A0(u8 pair, f32 *out, f32 t, RoomCam *c, f32 u) {
     out[1] = (u * c->pts[pair][0][1] + t * c->pts[pair][1][1]) / sum;
     out[2] = (u * c->pts[pair][0][2] + t * c->pts[pair][1][2]) / sum;
 }
-void func_00345480(void);
 
 /* Sets the camera for room camera c (types 2-9): its eye along its first pair of points (or
    fixed), its roll and field of view blended the same way, and what it looks at by its type. */
@@ -495,7 +530,84 @@ void func_0058ED80(RoomCam *c) {
         break;
     }
 }
+
+/* Camera c's path (cameras chained by next) n steps on. */
+RoomCam *func_0058E3B0(RoomCam *c, u8 n);
+RoomCam *func_0058E3B0(RoomCam *c, u8 n) {
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        c = &D_003AEF50.cams[c->next];
+    }
+    return c;
+}
+f32 func_00191BD0(f32 x);
+void func_003415E0(Vec3 *from, f32 *tan, Vec3 *to, Vec3 *out, f32 t);
+
+/* Sets the camera for a path camera c (type 8): our player's place along the path (eased by a sixth a
+   frame while the path stays the same) picks the camera along it and how far between its ends; the eye
+   and what it looks at follow curves through the second and third pairs of points, with the roll and
+   field of view blended as func_0058ED80 does. */
 void func_0058F230(RoomCam *c);
+#pragma push
+#pragma optimization_level 4
+void func_0058F230(RoomCam *c) {
+    f32 out[3];
+    f32 p[3][3];
+    f32 a;
+    f32 b;
+    f32 t;
+
+    func_00345480();
+    D_003AEF50.unk10 = c->pathPos + func_00590240(c, 0);
+    if (D_003AEF50.unk18 == c->head) {
+        D_003AEF50.unk8 += (D_003AEF50.unk10 - D_003AEF50.unk8) / 6.0f;
+        c = func_0058E3B0(D_003AEF50.unk18, D_003AEF50.unk8);
+    } else {
+        D_003AEF50.unk18 = c->head;
+        D_003AEF50.unk8 = D_003AEF50.unk10;
+    }
+    a = (f32)100000 * func_00191BD0(D_003AEF50.unk8);
+    t = a / (f32)100000;
+    b = (f32)100000 - a;
+    p[0][0] = c->pts[1][0][0];
+    p[0][1] = c->pts[1][0][1];
+    p[0][2] = c->pts[1][0][2];
+    p[1][0] = c->unk168[0];
+    p[1][1] = c->unk168[1];
+    p[1][2] = c->unk168[2];
+    p[2][0] = c->pts[1][1][0];
+    p[2][1] = c->pts[1][1][1];
+    p[2][2] = c->pts[1][1][2];
+    func_003415E0((Vec3 *)p[0], p[1], (Vec3 *)p[2], (Vec3 *)out, t);
+    D_00306320.pos.x = c->unk1C[0] = out[0];
+    D_00306320.pos.y = c->unk1C[1] = out[1];
+    D_00306320.pos.z = c->unk1C[2] = out[2];
+    if (c->unk4[2] != c->unk4[3]) {
+        D_00306320.roll = c->unk4[2] + (s32)(a * (c->unk4[3] - c->unk4[2]) / (f32)100000);
+    } else {
+        D_00306320.roll = c->unk4[2];
+    }
+    if (c->unk14 != c->unk18) {
+        D_00306320.fov = (b * c->unk14 + a * c->unk18) / (a + b);
+    } else {
+        D_00306320.fov = c->unk14;
+    }
+    p[0][0] = c->pts[2][0][0];
+    p[0][1] = c->pts[2][0][1];
+    p[0][2] = c->pts[2][0][2];
+    p[1][0] = c->unk174[0];
+    p[1][1] = c->unk174[1];
+    p[1][2] = c->unk174[2];
+    p[2][0] = c->pts[2][1][0];
+    p[2][1] = c->pts[2][1][1];
+    p[2][2] = c->pts[2][1][2];
+    func_003415E0((Vec3 *)p[0], p[1], (Vec3 *)p[2], (Vec3 *)out, t);
+    D_00306320.target.x = out[0];
+    D_00306320.target.z = out[2];
+    D_00306320.target.y = out[1];
+}
+#pragma pop
 void func_00345740(void);
 
 /* Once a frame: picks the camera (the one held by unk6, else the highest-priority one whose

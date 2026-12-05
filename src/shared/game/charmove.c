@@ -615,20 +615,34 @@ void func_00637B90(DrawObjFull *o) {
 }
 
 
+/* Status bits (unkBA0) func_00637C60 reads (what sets them isn't known yet); File 2 numbers them otherwise. */
+#ifdef VERSION_F2
+#define ST_HOLD_ANY 0x160       /* any of these, with flag 0x80 (unkBA4), sets ST_HOLD_SET */
+#define ST_HOLD_SET 0x4001C0
+#define ST_HOLD 0x80            /* our player is held still */
+#define ST_HOLD_HIDE 0x400000   /* and hidden meanwhile */
+#else
+#define ST_HOLD_ANY 0x1A0
+#define ST_HOLD_SET 0x1160
+#define ST_HOLD 0x40
+#define ST_HOLD_HIDE 0x1000
+#endif
+
+/* Our player's control step while it is held still (ST_HOLD): hidden, or shown standing (action 4, 1). */
 void func_00637C60(DrawObjFull *o) {
     s32 f;
 
-    if ((o->unkBA4 & 0x80) && (o->unkBA0 & 0x1A0)) {
-        o->unkBA0 |= 0x1160;
+    if ((o->unkBA4 & 0x80) && (o->unkBA0 & ST_HOLD_ANY)) {
+        o->unkBA0 |= ST_HOLD_SET;
     }
     if (o->unk1E2 != D_00306590.unk1C) {
         return;
     }
     f = o->unkBA0;
-    if (!(f & 0x40)) {
+    if (!(f & ST_HOLD)) {
         return;
     }
-    if (f & 0x1000) {
+    if (f & ST_HOLD_HIDE) {
         o->visible = 0;
         return;
     }
@@ -3105,7 +3119,41 @@ typedef struct {
 } WeaponInfo;
 
 extern WeaponInfo D_006E5940[];
+s32 func_0062D3B0(DrawObjFull *o, f32 range);
+
+/* Picks the aim's target: the nearest within the weapon's range (its byte 0xA, in metres of 100). File 2 picks
+   it its own way for the guns of items 0xF-0x12 and 0x135 (and keeps the target's kind, 0xFF none). */
 s32 func_0062D6A0(DrawObjFull *o);
+#ifdef VERSION_F2
+u8 *func_0063A6B0(DrawObjFull *o, s32 kind, f32 range);
+s32 func_00632420(DrawObjFull *o, f32 range);
+
+s32 func_0062D6A0(DrawObjFull *o) {
+    u8 *t;
+
+    if ((u16)o->unkCA8 != 0) {
+        switch (D_003967D0[o->unkC7C].unk6) {
+        case 0xF:
+        case 0x10:
+        case 0x11:
+        case 0x12:
+        case 0x135:
+            t = func_0063A6B0(o, 5, 100.0f * D_006E5940[(u16)o->unkCA8].unk6[4]);
+            if (t != NULL) {
+                o->unkCDC = t[3] | 0x80;
+            } else {
+                o->unkCDC = 0xFF;
+            }
+            return (s32)t;
+        }
+    }
+    return func_00632420(o, 100.0f * D_006E5940[(u16)o->unkCA8].unk6[4]);
+}
+#else
+s32 func_0062D6A0(DrawObjFull *o) {
+    return func_0062D3B0(o, 100.0f * D_006E5940[(u16)o->unkCA8].unk6[4]);
+}
+#endif
 s32 func_005561A0(DrawObjFull *o, u8 item);
 s32 func_0061DB40(DrawObjFull *o);
 
@@ -4323,8 +4371,24 @@ extern u16 D_006DEBF0[5][2];    /* (the others) */
 /* Turns the player's left stick into direction buttons (0xF80's low 4 bits: 1 forward, 2 back,
    4 and 8 turning; 0x10 running), by the stick's angle against the camera and the heading:
    8 ways for the motions that use them, otherwise by sectors (D_006DEBF0). */
+/* What func_006307E0 reads where the games differ: the status bits (unkBA0) for the stick being out and for
+   (meaning not known yet) the free turn on a held back button, the computer-partner flag, and the nearest-target
+   search (File 2's own, as func_0062D700). File 2 also waits out a floor of kind 3, keeps the stick's heading
+   (unkBCE) turning with it across a camera cut, and leaves it in action 2, 0x32. */
+#ifdef VERSION_F2
+#define WALK_ST_STICK 0x800000
+#define WALK_ST_FREE 0x20
+#define WALK_NPC(o) ((o)->unkB9C)
+#define WALK_NEAR func_006328D0
+Thing *func_006328D0(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
+#else
+#define WALK_ST_STICK 0x2000
+#define WALK_ST_FREE 0x80
+#define WALK_NPC(o) ((o)->isNpc)
+#define WALK_NEAR func_0062D700
+#endif
+
 void func_006307E0(DrawObjFull *o);
-#ifdef NON_MATCHING   /* same code; the s registers are assigned differently */
 void func_006307E0(DrawObjFull *o) {
     s32 dir;
     u8 eight;
@@ -4340,7 +4404,11 @@ void func_006307E0(DrawObjFull *o) {
     hold = 1;
     walk = hold;
     eight = 0;
+#ifdef VERSION_F2
+    if (o->unkBD0 || D_0048C01D[0]) {
+#else
     if (o->unkBD0 || ((o->unkBA0 & 0x80) && D_0048C01D[0])) {
+#endif
         memset(&o->ctrl, 0, sizeof(Ctrl));
     }
     if (func_001AF540(o) == 1 && (D_0048BF7E[0] || func_006AC490())) {
@@ -4348,14 +4416,17 @@ void func_006307E0(DrawObjFull *o) {
     }
     if (o->ctrl.rmag < 0x10) {
         o->unkFAA = 0;
-        o->unkBA0 &= ~0x2000;
-        if ((o->unkBA0 & 0x80) && (o->ctrl.cur & 2)) {
+#ifdef VERSION_F2
+        o->unkFA8 = 0;
+        o->unkBA0 &= ~WALK_ST_STICK;
+        if (o->unk174 != 3 && (o->unkBA0 & WALK_ST_FREE) && (o->ctrl.cur & 2)) {
+#else
+        o->unkBA0 &= ~WALK_ST_STICK;
+        if ((o->unkBA0 & WALK_ST_FREE) && (o->ctrl.cur & 2)) {
+#endif
             dir &= ~2;
             r = o->ctrl.cur & 0xC;
-            if (r == 0) {
-                r = 4;
-            }
-            dir |= r;
+            dir |= r ? r : 4;
             o->ctrl.cur &= ~0xF;
             o->ctrl.cur |= dir;
             o->ctrl.pressed = o->ctrl.cur & ~o->ctrl.prev[0];
@@ -4363,8 +4434,21 @@ void func_006307E0(DrawObjFull *o) {
         }
         return;
     }
-    o->unkBA0 |= 0x2000;
+    o->unkBA0 |= WALK_ST_STICK;
     switch (o->unk54F) {
+#ifdef VERSION_F2
+    case 0x1A:
+    case 0xB0:
+    case 0x27:
+    case 0x31:
+        eight = 1;
+        break;
+    case 0x80:
+        if (o->act[1] != 0x32) {
+            eight = 1;
+        }
+        break;
+#else
     case 0x1A:
     case 0xB0:
     case 0x80:
@@ -4372,6 +4456,7 @@ void func_006307E0(DrawObjFull *o) {
     case 0x31:
         eight = 1;
         break;
+#endif
     case 0x15:
         hold = 1;
     case 0x16:
@@ -4417,14 +4502,26 @@ void func_006307E0(DrawObjFull *o) {
         o->ctrl.released = o->ctrl.prev[0] & ~o->ctrl.cur;
         return;
     }
-    if (D_003AEF54[0] && !o->isNpc) {
+    if (D_003AEF54[0] && !WALK_NPC(o)) {
+#ifdef VERSION_F2
+        if (o->unkFAA) {
+            o->unkBCE += (s16)((o->ctrl.rangle & 0xFFF0) - (o->unkFA8 & 0xFFF0));
+        }
+#endif
         o->unkFAA = 1;
         o->unkFA8 = o->ctrl.rangle;
     }
     D_003AEF54[0] = 0;
-    a = (s16)((s16)func_00346C50(D_00306338, D_00306344) & 0xFFF0) + (s16)(o->ctrl.rangle & 0xFFF0);
-    o->unkBCE = a;
+    a = (s16)((s16)func_00346C50(D_00306338, D_00306344) & 0xFFF0);
+    a = a + (s16)(o->ctrl.rangle & 0xFFF0);
     d = a - o->unk92;
+#ifdef VERSION_F2
+    if (!(o->unkFAA && o->act[0] == 2 && o->act[1] == 0x32)) {
+        o->unkBCE = a;
+    }
+#else
+    o->unkBCE = a;
+#endif
     for (i = 0; i < 5; i++) {
         if (o->unk54F == 0x16) {
             if (d >= D_006DEC10[i][0] || d <= D_006DEC10[i][1]) {
@@ -4452,45 +4549,33 @@ void func_006307E0(DrawObjFull *o) {
         dir |= 1;
         break;
     case 1:
-        r = 8;
-        if (!(d & 0x8000)) {
-            r = 4;
-        }
         dir |= 1;
-        dir |= r;
+        dir |= (d & 0x8000) ? 8U : 4U;
         break;
     case 2:
-        r = 8;
-        if (!(d & 0x8000)) {
-            r = 4;
-        }
         dir |= 1;
-        dir |= r;
+        dir |= (d & 0x8000) ? 8U : 4U;
         break;
     case 3:
     case 4:
-        if (o->isNpc) {
-            r = 8;
-            if (!(d & 0x8000)) {
-                r = 4;
-            }
+        if (WALK_NPC(o)) {
             dir |= 1;
-            dir |= r;
+            dir |= (d & 0x8000) ? 8U : 4U;
             break;
         }
-        if (o->unkBA0 & 0x80) {
-            r = 8;
-            if (!(d & 0x8000)) {
-                r = 4;
-            }
+#ifdef VERSION_F2
+        if ((o->unkBA0 & WALK_ST_FREE) && o->unk174 != 3) {
+#else
+        if (o->unkBA0 & WALK_ST_FREE) {
+#endif
             dir |= 1;
-            dir |= r;
+            dir |= (d & 0x8000) ? 8U : 4U;
             break;
         }
         if (o->unkFAA) {
             hold = 1;
         }
-        r = (s32)func_0062D700(o, 0, -0x8000, 0, o->unk54F == 2 ? 320.0f : 300.0f);
+        r = (s32)WALK_NEAR(o, 0, -0x8000, 0, o->unk54F == 2 ? 320.0f : 300.0f);
         if (r && !(o->ctrl.cur & 0x10)) {
             walk = 1;
             hold = 0;
@@ -4500,12 +4585,8 @@ void func_006307E0(DrawObjFull *o) {
             hold = 1;
         }
         if (hold && walk) {
-            r = 8;
-            if (!(d & 0x8000)) {
-                r = 4;
-            }
             dir |= 1;
-            dir |= r;
+            dir |= (d & 0x8000) ? 8U : 4U;
         } else {
             dir |= 2;
         }
@@ -4523,7 +4604,6 @@ void func_006307E0(DrawObjFull *o) {
     o->ctrl.pressed = o->ctrl.cur & ~o->ctrl.prev[0];
     o->ctrl.released = o->ctrl.prev[0] & ~o->ctrl.cur;
 }
-#endif
 s32 func_0061D9A0(DrawObjFull *o);
 s32 func_006337C0(DrawObjFull *o, u8 act, u8 step);
 extern s16 D_003967F4[][0x1E];  /* per item: (+0) ... */

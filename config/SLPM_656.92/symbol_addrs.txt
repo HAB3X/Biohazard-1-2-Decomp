@@ -93,3 +93,11 @@ D_003065A4 = 0x003137B4;
 D_003065CC = 0x003137DC;
 D_003065E6 = 0x00313806;
 D_0030662C = 0x0031384C;
+// The item camera's field of view (File 1's name), and two floats File 2 adds just before it (func_005A9080).
+D_0023A918 = 0x00249808;
+D_00249800 = 0x00249800;
+D_00249804 = 0x00249804;
+// File 1's names for File 2 data the shared players' code uses (charmove.c, players.c, charmot.c).
+D_0048C01D = 0x0049135D;
+D_003AEF54 = 0x003B31D4;
+D_0048BF7E = 0x004912BE;

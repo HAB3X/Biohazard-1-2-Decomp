@@ -550,7 +550,7 @@ void *func_00543800(void *owner, void *fn);
 void func_005A81A0(void);
 void func_00565B30(DrawObjFull *o, s32 a);
 void func_005A9960(DrawObjFull *o, u8 a, s32 b);
-void func_005521B0(DrawObjFull *o, void *a, void *b, u8 c);
+void func_005521B0(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item);
 void func_00682090(DrawObjFull *o, s32 a);
 
 void func_001B6FD0(f32 *pos, s32 a);
@@ -629,7 +629,7 @@ void func_00565C80(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed) {
             break;
         case 2:
             o->unkF4[0x115 - 0xF4] &= ~1;
-            func_005521B0(o, (u8 *)o + 0x50, o->unk38, o->unkC7C);
+            func_005521B0(o, (Mat44 *)((u8 *)o + 0x50), o->unk38, o->unkC7C);
             break;
         case 3:
             o->unkF4[0x115 - 0xF4] |= 1;
@@ -5386,3 +5386,318 @@ void func_005A7320(DrawObjFull *o) {
         break;
     }
 }
+
+/* A shot (0x1F0 bytes, pool D_003BD5B0): what a fired weapon sends out, run by func_00552940. */
+typedef struct Shot {
+    s8 active;          /* 0x00 */
+    u8 unk1;
+    u8 type;            /* 0x02: 9 */
+    u8 item;            /* 0x03: the weapon (D_003967D0) */
+    u8 kind;            /* 0x04: how it flies (func_00552940's cases) */
+    s8 weapon;          /* 0x05: (kind 0xF) its weapon (D_006E5940) */
+    u8 index;           /* 0x06: in the pool */
+    u8 unk7[0x12 - 0x7];
+    s16 life;           /* 0x12: frames left (-1: until it ends itself) */
+    void *update;       /* 0x14 */
+    void *draw;         /* 0x18 */
+    struct Shot *next;  /* 0x1C */
+    struct Shot *prev;  /* 0x20 */
+    u8 unk24[4];
+    DrawObjFull *owner; /* 0x28: who fired it */
+    u8 unk2C[4];
+    u8 unk30;           /* 0x30 */
+    u8 unk31;           /* 0x31: 0x40 less the shots free */
+    u8 unk32[0x38 - 0x32];
+    f32 pos[3];         /* 0x38 */
+    u8 unk44[0x50 - 0x44];
+    Mat44 mtx;          /* 0x50 */
+    s16 rot[4];         /* 0x90 */
+    u8 unk98[0xC0 - 0x98];
+    s32 unkC0;          /* 0xC0 */
+    s32 unkC4;          /* 0xC4 */
+    s32 unkC8;          /* 0xC8 */
+    u8 unkCC[0x1F0 - 0xCC];
+} Shot;
+
+typedef struct {
+    s16 v[4];
+} Rot4;
+
+/* Fields of the room's items (0x3C bytes, D_003967D0) and the weapons (0x44, D_006E5940) read through their own
+   symbols. */
+typedef struct {
+    u8 *obj;            /* the item's thing (its muzzle at 0x200, its matrix at 0x1C0) */
+    u8 pad[0x3C - 4];
+} ItemObjRef;
+typedef struct {
+    u8 v;               /* 0x06: the sound it fires with */
+    u8 pad[0x44 - 1];
+} WeaponSound;
+extern ItemObjRef D_003967EC[];
+extern WeaponSound D_006E5946[];
+extern s16 D_0023BDA4;          /* shots free */
+void func_00341EB0(void);       /* (SUBMAIN.BIN) the shot's draw */
+Shot *func_00551E30(s32 last);
+s8 func_00584800(u8 item);
+u32 *func_00583E30(u8 i);    /* (an ItemInfo: its flags first) */
+void func_00552940(Shot *s);
+
+/* Character o fires item (a weapon in hand): a shot from its muzzle matrix m and pos (or the item thing's own for
+   weapons with flag 0x1000000 or 0x10400), with the weapon's sound. Only our own player's. */
+void func_005521B0(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
+    s8 w = func_00584800(item);
+    Shot *s;
+    ItemObjRef *h;
+    u32 f;
+
+    if (o->unk1E2 != D_00306590.unk1C) {
+        return;
+    }
+    if (item == 0) {
+        return;
+    }
+    h = &D_003967EC[item];
+    if (h->obj == NULL) {
+        return;
+    }
+    if ((s = func_00551E30(1)) == NULL) {
+        return;
+    }
+    s->active = 1;
+    s->type = 9;
+    s->item = item;
+    s->kind = 0;
+    s->unk30 = 0xFF;
+    s->update = func_00552940;
+    s->draw = func_00341EB0;
+    s->owner = o;
+    s->unk31 = 0x40 - D_0023BDA4;
+    s->life = 1;
+    s->unkC4 = 0;
+    s->unkC0 = 0;
+    s->unkC8 = 0;
+    o->unkF4[0x115 - 0xF4] &= ~1;
+    if (*func_00583E30(item) & 0x1000000) {
+        s->kind = 9;
+        s->life = -1;
+        *(Vec3 *)s->pos = *(Vec3 *)(h->obj + 0x200);
+        s->mtx = *(Mat44 *)(h->obj + 0x1C0);
+        *(Rot4 *)s->rot = *(Rot4 *)&o->unk90;
+        func_005A9960((DrawObjFull *)s, D_006E5946[w].v, 0);
+        return;
+    }
+    f = *(u32 *)(D_006E5940 + w * 0x44);   /* 0x10: three frames, 0x10400: from the item, 0x100000: kind 0xF */
+    if (f & 0x10400) {
+        s->kind = 2;
+        s->life = -1;
+        *(Vec3 *)s->pos = *(Vec3 *)(h->obj + 0x200);
+        s->mtx = *(Mat44 *)(h->obj + 0x1C0);
+        func_005A9960((DrawObjFull *)s, D_006E5946[w].v, 0);
+        return;
+    }
+    if (f & 0x10) {
+        s->kind = 1;
+        s->life = 3;
+    }
+    *(Vec3 *)s->pos = *(Vec3 *)pos;
+    s->mtx = *m;
+    if (f & 0x100000) {
+        s->kind = 0xF;
+        s->weapon = w;
+        s->life = -1;
+    }
+    func_005A9960((DrawObjFull *)s, D_006E5946[w].v, 0);
+}
+
+void func_00552BA0(Shot *s);
+void func_00552BB0(Shot *s);
+void func_00552BF0(Shot *s);
+void func_00552CF0(Shot *s);
+void func_00552DF0(Shot *s);
+void func_00552FA0(Shot *s);
+void func_005531F0(Shot *s);
+void func_00553300(Shot *s);
+void func_00553390(Shot *s);
+void func_005534E0(Shot *s);
+void func_00553990(Shot *s);
+void func_005539F0(Shot *s);
+void func_00553E80(Shot *s);
+void func_00553EF0(Shot *s);
+void func_00553FD0(Shot *s);
+void func_00554280(Shot *s);
+void func_00554440(Shot *s);
+void func_005544E0(Shot *s);
+
+/* A shot's frame: it ends when its life runs out, else it flies by its kind. File 2 drops kind 10 and adds 21, 22
+   and 101-104 (its own functions). */
+#ifdef VERSION_F2
+void func_00552600(Shot *s);
+void func_00552730(Shot *s);
+void func_00553460(Shot *s);
+void func_00553F40(Shot *s);
+void func_00553FE0(Shot *s);
+void func_005540D0(Shot *s);
+void func_005541A0(Shot *s);
+void func_00554250(Shot *s);
+void func_005542A0(Shot *s);
+
+void func_00552940(Shot *s) {
+    if (--s->life == 0) {
+        func_00552BA0(s);
+        return;
+    }
+    switch (s->kind) {
+    case 0:
+        func_00552600(s);
+        break;
+    case 1:
+        func_00552BF0(s);
+        break;
+    case 2:
+        func_00552730(s);
+        break;
+    case 3:
+        func_00552600(s);
+        break;
+    case 4:
+        func_00552600(s);
+        break;
+    case 5:
+        func_00552600(s);
+        break;
+    case 6:
+        func_00552DF0(s);
+        break;
+    case 7:
+        break;
+    case 8:
+        break;
+    case 9:
+        func_00553460(s);
+        break;
+    case 11:
+        func_00553EF0(s);
+        break;
+    case 12:
+        func_00552FA0(s);
+        break;
+    case 13:
+        func_005531F0(s);
+        break;
+    case 14:
+        func_00553300(s);
+        break;
+    case 15:
+        func_00553FD0(s);
+        break;
+    case 16:
+        func_00553390(s);
+        break;
+    case 17:
+        func_005534E0(s);
+        break;
+    case 18:
+        func_00554280(s);
+        break;
+    case 19:
+        func_00553990(s);
+        break;
+    case 20:
+        func_00554440(s);
+        break;
+    case 21:
+        func_00553F40(s);
+        break;
+    case 22:
+        func_00553FE0(s);
+        break;
+    case 100:
+        break;
+    case 101:
+        func_005540D0(s);
+        break;
+    case 102:
+        func_005541A0(s);
+        break;
+    case 103:
+        func_00554250(s);
+        break;
+    case 104:
+        func_005542A0(s);
+        break;
+    }
+}
+#else
+void func_00552940(Shot *s) {
+    if (--s->life == 0) {
+        func_00552BA0(s);
+        return;
+    }
+    switch (s->kind) {
+    case 0:
+        func_00552BB0(s);
+        break;
+    case 1:
+        func_00552BF0(s);
+        break;
+    case 2:
+        func_00552CF0(s);
+        break;
+    case 3:
+        func_00552BB0(s);
+        break;
+    case 4:
+        func_00552BB0(s);
+        break;
+    case 5:
+        func_00552BB0(s);
+        break;
+    case 6:
+        func_00552DF0(s);
+        break;
+    case 7:
+        break;
+    case 8:
+        break;
+    case 9:
+        func_005539F0(s);
+        break;
+    case 10:
+        func_00553E80(s);
+        break;
+    case 11:
+        func_00553EF0(s);
+        break;
+    case 12:
+        func_00552FA0(s);
+        break;
+    case 13:
+        func_005531F0(s);
+        break;
+    case 14:
+        func_00553300(s);
+        break;
+    case 15:
+        func_00553FD0(s);
+        break;
+    case 16:
+        func_00553390(s);
+        break;
+    case 17:
+        func_005534E0(s);
+        break;
+    case 18:
+        func_00554280(s);
+        break;
+    case 19:
+        func_00553990(s);
+        break;
+    case 20:
+        func_00554440(s);
+        break;
+    case 100:
+        func_005544E0(s);
+        break;
+    }
+}
+#endif

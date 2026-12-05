@@ -282,10 +282,33 @@ void func_00633BC0(DrawObjFull *p);
 /* Once a frame: the players (offline, each one is "us" in turn while it runs). */
 void func_006383E0(void);
 #ifdef NON_MATCHING   /* first draft */
+#ifdef VERSION_F2
+/* File 2's own: the area's table (0x40 bytes each; 0x19: which players (1 << kind) its entering touches), and the
+   area functions and others it calls instead. */
+typedef struct {
+    u8 unk0[0x19];
+    u8 who;             /* 0x19 */
+    u8 unk1A[0x40 - 0x1A];
+} AreaDef;
+extern AreaDef D_00395720[];
+void func_00640410(DrawObjFull *p);
+s32 func_00638990(DrawObjFull *p);
+void func_0063E970(DrawObjFull *p);
+s32 f2_func_0068B150(s8 *area, f32 *pos);
+f32 func_0068B270(u8 area);
+void func_0068AA90(u8 area);
+void func_0064E360(DrawObjFull *o, u8 kind, u8 item);
+s32 func_001B6980(s32 flag);
+void func_0063E070(DrawObjFull *p, s32 a);
+
+static inline s32 S32Val(s32 v) {
+    return v;
+}
+
 void func_006383E0(void) {
+    u8 i;
     DrawObjFull *p;
     s8 area;
-    u8 i;
 
     if (is_idle() == 1) {
         func_00822290();
@@ -296,14 +319,130 @@ void func_006383E0(void) {
             continue;
         }
         D_0023BF0C = 0;
-        FIELD(p, s32, 0x190) = 0x1FFFF;
-        FIELD(p, s32, 0x194) = 0;
-        FIELD(p, s8, 0xC82) = 0;
-        FIELD(p, u16, 0xD92) = 0;
-        FIELD(p, s8, 0xB9E) = 0;
+        p->unk190 = 0x1FFFF;
+        *(s32 *)p->unk194 = 0;
+        p->unkC82 = 0;
+        p->unkD92 = 0;
+        p->unkB9D[1] = 0;
         p->unk54A = 0;
-        FIELD(p, s16, 0xBDC) = 0;
-        FIELD(p, s16, 0xBDE) = 0;
+        p->unkBDC[0] = 0;
+        p->unkBDC[1] = 0;
+        p->unk548 &= ~2;
+        p->unkBA0 &= 0xFBFF77FF;
+        p->unkBA4 &= ~0x40;
+        p->unk553 = 1;
+        p->unkCAA[3] = 0;
+        p->unkFAB = 0;
+        if (p->unk31[1] == 0xFF) {
+            p->unk31[1] = 0;
+        }
+        if (is_idle() == 1) {
+            D_0048BF60.unk1D = p->kind;
+            if (p->unkB9C != 0) {
+                func_00822440(p);
+            }
+        }
+        if (D_0048BF60.unk28 == 0) {
+            if (p->unk1E2 != D_00306590.unk1C) {
+                p->visible = 0;
+                if (is_idle() == 1) {
+                    func_00637B40(p);
+                }
+                p->unkC53[0] = 0;
+                p->unkBA0 &= ~0x2000;
+                p->unkBA0 &= 0xFEFFFFFF;
+                p->unkBA4 &= 0xFA9CFEFF;
+                continue;
+            }
+            if (!(p->unkBA0 & 0x100)) {
+                p->visible = 1;
+            }
+        }
+        func_005E9220(p);
+        func_001AFC60(p);
+        p->unkBA4 &= 0xFA9DFFFF;
+        if (func_001AF510() == 1 && p->kind != D_0048BF60.unk1D) {
+            memset(&p->ctrl, 0, sizeof(Ctrl));
+        }
+        func_00637C60(p);
+        func_00640410(p);
+        if (func_00638990(p) != 0) {
+            func_0062CB30(p);
+            p->unk54A |= 4;
+        } else {
+            func_0062CA30(p);
+            func_0062CB30(p);
+        }
+        func_0062CD00(p);
+        func_0062CC50(p);
+        if (p->unkBA4 & 0x08000000) {
+            p->unkBA4 &= ~0x08000000;
+            func_00346B90(p);
+        }
+        func_0063E970(p);
+        if (f2_func_0068B150(&area, p->unk38) != 0) {
+            p->unk170 += func_0068B270(p->unkCB0);
+            p->unk54A |= 1;
+            if (p->unkBA0 & 0x100) {
+                p->unkBA0 &= 0xFEFFFFFF;
+                if (S32Val(1 << (p->kind & 3)) & D_00395720[p->unkCB0].who) {
+                    func_0068AA90(p->unkCB0);
+                    func_0064E360(p, 6, p->unkCB0);
+                }
+            } else {
+                p->unkBA0 |= 0x1000000;
+            }
+        } else if ((p->unkBA0 & 0x1000000) && !(p->unk54A & 2)) {
+            if (S32Val(1 << (p->kind & 3)) & D_00395720[p->unkCB0].who) {
+                func_0068AA90(p->unkCB0);
+                func_0064E360(p, 6, p->unkCB0);
+            }
+            p->unkBA0 &= 0xFEFFFFFF;
+        }
+        func_00633BC0(p);
+        if (p->unkD92 != 0) {
+            func_0064C620(p, 7);
+            p->unkD92 = 0;
+        }
+        p->unkC53[0] = 0;
+        FIELD(p, u8, 0x10D1) = 0;   /* (its unk10A9: File 2's fields past 0xFB0 aren't all mapped) */
+        if (func_001B6980(8)) {
+            p->unkBA0 |= 0x10000000;
+        } else {
+            p->unkBA0 &= 0xEFFFFFFF;
+        }
+        func_0063E070(p, 0);
+        if (p->kind == D_0048BF60.unk1D) {
+            D_0048BF60.unkB9 = 0;
+        }
+    }
+    if (is_idle() == 1) {
+        D_0048BF60.unk1D = 0;
+    }
+}
+#else
+void func_006383E0(void) {
+    u8 i;
+    DrawObjFull *p;
+    s8 area;
+
+    if (is_idle() == 1) {
+        func_00822290();
+    }
+    for (i = 0; i < 8; i++) {
+        p = &D_00476DD0[i];
+        if (p->active == 0) {
+            continue;
+        }
+        D_0023BF0C = 0;
+        p->unk190 = 0x1FFFF;
+        *(s32 *)p->unk194 = 0;
+        p->unkC82 = 0;
+        p->unkD92 = 0;
+        p->unkB9D[1] = 0;
+        p->unk54A = 0;
+        p->unkBDC[0] = 0;
+        p->unkBDC[1] = 0;
         p->unkBA0 &= 0xDDFDFFFF;
         p->unkBA4 &= ~0x40;
         p->unk553 = 1;
@@ -322,7 +461,7 @@ void func_006383E0(void) {
                 if (is_idle() == 1) {
                     func_00637B40(p);
                 }
-                FIELD(p, s8, 0xC53) = 0;
+                p->unkC53[0] = 0;
                 p->unkBA0 &= 0xFF7FFFFF;
                 p->unkBA0 &= ~0x4000;
                 p->unkBA4 &= 0xFA9CFEFF;
@@ -336,7 +475,7 @@ void func_006383E0(void) {
         func_001AFC60(p);
         p->unkBA4 &= 0xFA9DFFFF;
         if (func_001AF510() == 1 && p->kind != D_0048BF60.unk1D) {
-            memset((u8 *)p + 0xF78, 0, 0x30);
+            memset(&p->ctrl, 0, sizeof(Ctrl));
         }
         func_00637C60(p);
         func_006399A0(p);
@@ -355,35 +494,36 @@ void func_006383E0(void) {
         }
         if (func_0067DA50(&area, p->unk38) != 0) {
             p->unkBA0 |= 0x4000;
-            if (FIELD(p, u8, 0xCB0) != area) {
-                func_0067D7C0(area, FIELD(p, s8, 0xCB0));
-                FIELD(p, u8, 0xCB0) = area;
+            if (p->unkCB0 != area) {
+                func_0067D7C0(area, p->unkCB0);
+                p->unkCB0 = area;
             }
-            FIELD(p, f32, 0x170) += func_0067DAF0(FIELD(p, u8, 0xCB0));
+            p->unk170 += func_0067DAF0(p->unkCB0);
             p->unk54A |= 1;
         } else {
             if ((p->unkBA0 & 0x4000) && !(p->unk54A & 2)) {
-                func_0067D7C0(-1, FIELD(p, s8, 0xCB0));
-                FIELD(p, u8, 0xCB0) = 0;
+                func_0067D7C0(-1, p->unkCB0);
+                p->unkCB0 = 0;
             }
             p->unkBA0 &= ~0x4000;
         }
         func_00633BC0(p);
-        if (FIELD(p, u16, 0xD92) != 0) {
+        if (p->unkD92 != 0) {
             func_0064C620(p, 7);
-            FIELD(p, u16, 0xD92) = 0;
+            p->unkD92 = 0;
         }
-        FIELD(p, s8, 0xC53) = 0;
-        FIELD(p, s8, 0x10A9) = 0;
+        p->unkC53[0] = 0;
+        p->unk10A9 = 0;
         p->unkBA0 &= 0xFFBFFFFF;
         if (p->kind == D_0048BF60.unk1D) {
-            FIELD(&D_0048BF60, s8, 0xB9) = 0;
+            D_0048BF60.unkB9 = 0;
         }
     }
     if (is_idle() == 1) {
         D_0048BF60.unk1D = 0;
     }
 }
+#endif /* VERSION_F2 */
 #endif
 
 /* The play record: distance moved and frames spent in each condition. */

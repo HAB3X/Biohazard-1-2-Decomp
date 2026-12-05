@@ -239,7 +239,8 @@ typedef struct {
     OBJ_FIELDS_B98 \
     f32 unkBC0;         /* 0xBC0 */ \
     f32 unkBC4;         /* 0xBC4 */ \
-    u8 unkBC8[6]; \
+    s16 unkBC8;         /* 0xBC8: (players) the gun's elevation: -0x2000 (down) to 0x2000 (up) */ \
+    u8 unkBCA[4]; \
     s16 unkBCE;         /* 0xBCE: (players) the stick's heading in the world */ \
     u8 unkBD0;          /* 0xBD0 */ \
     u8 unkBD1;          /* 0xBD1: the head's look mode (func_0062F9B0) */ \
