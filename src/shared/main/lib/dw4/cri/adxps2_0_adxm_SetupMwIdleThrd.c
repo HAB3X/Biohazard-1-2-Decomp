@@ -39,9 +39,31 @@ void adxm_SetupMwIdleThrd(void)  {
     param.initPriority = adxm_main_init_prio;
     param.gpReg = _gp;
     adxm_mwidle_thid = CreateThread(&param);
-    adxm_mwidle_thid; /* matching construct: retail re-reads the thread id after each use (dead load) */
+    adxm_mwidle_thid; /* match: the original loads the volatile id again here and drops it */
     _StartThread(adxm_mwidle_thid, 0);
     ChangeThreadPriority(adxm_mwidle_thid, adxm_tprm.mwIdlePrio);
     adxm_SuspendThread(adxm_mwidle_thid);
-    adxm_mwidle_thid; /* matching construct: dead re-read, as above */
+    adxm_mwidle_thid; /* match: dropped volatile load, as above */
+}
+
+extern char D_001F82F0[];      /* the user idle thread's stack */
+extern int D_001F29FC;         /* its priority */
+extern volatile int adxm_id_usridle;
+void adxm_usridle_thrd(void *arg);
+
+/* adxm_SetupMwIdleThrd for the user idle thread. */
+/* likely: adxm_SetupUsrIdleThrd (high; adxm_SetupMwIdleThrd's code for adxm_usridle_thrd) */
+void func_0012B1D0(void)  {
+    struct ThreadParam param;
+    param.entry = adxm_usridle_thrd;
+    param.stack = D_001F82F0;
+    param.stackSize = 8192;
+    param.initPriority = adxm_main_init_prio;
+    param.gpReg = _gp;
+    adxm_id_usridle = CreateThread(&param);
+    adxm_id_usridle; /* match: dropped volatile load, as above */
+    _StartThread(adxm_id_usridle, 0);
+    ChangeThreadPriority(adxm_id_usridle, D_001F29FC);
+    adxm_SuspendThread(adxm_id_usridle);
+    adxm_mwidle_thid; /* match: the original drops a load of the middleware idle thread's id here */
 }

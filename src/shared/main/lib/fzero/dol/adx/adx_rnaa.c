@@ -3,6 +3,10 @@
 #define AXRNA_SetBitPerSmpl func_0013EE20
 #define AXRNA_SetOutPan func_0013EE28
 #define AXRNA_SetOutVol func_0013EE30
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_0013EE20 func_0013EDA0
+#define func_0013EE28 func_0013EDA8
+#endif
 #include "fzero/types.h"
 
 extern u32 AXRNA_SetBitPerSmpl(void);

@@ -15,3 +15,10 @@ s32 func_001974E0(s32 arg0) {
     temp_a0 = arg0 & 0xFF;
     return (((temp_a0 / 10U) * 6) + temp_a0) & 0xFF;
 }
+
+// src: SYPHON src/lib/func_003263E8.c frombcd
+unsigned char frombcd(unsigned char x)
+{
+    unsigned char t = (x >> 4) * 6;
+    return x - t;
+}

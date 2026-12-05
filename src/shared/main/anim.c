@@ -387,6 +387,20 @@ s32 func_001929E0(FlBone *b, f32 frame) {
     return 1;
 }
 
+s32 func_00192430(FlBone *n, u32 *data);
+
+/* flSetMotionEx through func_00192430 instead, over the whole tree. */
+s32 func_001923D0(FlBone *root, s32 motion) {
+    u32 *data;
+    AnimMotion *m;
+
+    D_0023BA14 = m = flPS2GetSystemBuffAdrs(motion);
+    data = (u32 *)(m->tracks + (u32)D_0023BA14);
+    D_00239F00 = motion;
+    func_00192430(root, data);
+    return 1;
+}
+
 /* Gives every node from root on the current motion and its tracks, in order (flSetMotionExSub without the
    layer test). */
 s32 func_00192430(FlBone *n, u32 *data) {

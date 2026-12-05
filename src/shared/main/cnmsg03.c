@@ -2,8 +2,25 @@
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; include/mh1/LICENSE): src/main/net/cnmsg03.c. */
 /* The donor's name for a symbol the game's lists name otherwise. */
+#ifdef VERSION_F2
+#define send_health_ans D_0024AE20
+#else
 #define send_health_ans D_0023BBE4
+#endif
 
+#ifdef VERSION_F2   /* File 2's addresses */
+#define D_003181B0 D_003257B0
+#define D_003179B0 D_00324FB0
+#define D_00317190 D_00324790
+#define D_00317170 D_00324770
+#define D_00316D70 D_00324370
+#define D_00316D50 D_00324350
+#define D_00316950 D_00323F50
+#define D_00316130 D_00323730
+#define D_00312110 D_0031F710
+#define D_0030E0B0 D_0031B6B0
+#define D_00239C8C D_00249114
+#endif
 #include "mh1/types.h"
 #include "mh1/mcsls.h"
 extern u8 D_00318320[16];
@@ -18,7 +35,12 @@ void func_001C9B90(void);
 void mcsls_set_error(int a, int b, int c);
 int CpInetTcpGetStatus();
 extern void (*D_002186A0[])(void);
+#ifdef VERSION_F2
+extern s32 D_0024AE1C, D_0024AE18, D_00249560;
+extern s32 D_00325940[];
+#else
 extern s32 D_0023BBEC, D_0023BBE8;
+#endif
 extern CNMSG D_003181B0, D_00317170, D_00316D50, D_003120B0[];
 extern u8 D_003179B0[], D_00317190[], D_00316D70[], D_00316950[], D_00316130[], D_00312110[];
 extern u8 D_0030E0B0[][0x1000];
@@ -120,6 +142,19 @@ void func_001C8850(int sock, s8 me, u8 num) {
     memset(&mcsls_w, 0, 0x16C);
     mcsls_w.me = me;
     mcsls_w.sock = sock;
+#ifdef VERSION_F2
+    mcsls_w.num = num;
+    send_health_ans = 0;
+    mcsls_w.alive = num;
+    D_0024AE1C = 0;
+    D_0024AE18 = D_00249560;
+    mcsls_w.x151 = 1;
+    mcsls_w.x150 = 1;
+    D_00325940[0] = 0;
+    D_00325940[1] = 0;
+    D_00325940[2] = 0;
+    D_00325940[3] = 0;
+#else
     D_0023BBEC = 0;
     mcsls_w.num = num;
     D_0023BBE8 = 0;
@@ -127,6 +162,7 @@ void func_001C8850(int sock, s8 me, u8 num) {
     send_health_ans = 0;
     mcsls_w.x151 = 1;
     mcsls_w.x150 = 1;
+#endif
     for (i = 0; i < mcsls_w.num; i++) {
         mcsls_w.pl[i].alive = 1;
     }

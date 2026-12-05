@@ -7,6 +7,9 @@
 
 #define ADXKEY_Init func_00124258
 #define adxkey_init_cnt skg_init_count
+#ifdef VERSION_F2   /* File 2's names for these */
+#define skg_tbl skg_prim_tbl
+#endif
 #include "dw4/string.h"
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/cri/adxenc.h"

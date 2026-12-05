@@ -25,6 +25,20 @@
 extern char E02080839_ADXT_SetReloadSct_parameter_error[];
 
 /* matching construct: int parameter — retail narrows the 16-bit count only where it is scaled, not on entry */
+extern char E02080838_ADXT_SetReloadTime_parameter_error[];
+
+/* Sets the reload level to `time` seconds of `nch` channels at `sfreq`, at most the buffer. */
+void ADXT_SetReloadTime(AdxtObj *adxt, float time, int nch, int sfreq) {
+    int nsct;
+
+    if (adxt == 0) {
+        ADXERR_CallErrFunc1(E02080838_ADXT_SetReloadTime_parameter_error);
+        return;
+    }
+    nsct = (int)(time * sfreq) / 32 * nch * 18 / 2048;
+    adxt->minsct = nsct < adxt->maxsct ? nsct : adxt->maxsct;
+}
+
 // src: DW4 src/cri/adxt.c ADXT_SetReloadSct
 void ADXT_SetReloadSct(AdxtObj *adxt, int minsct)  {
     if (adxt == 0) {

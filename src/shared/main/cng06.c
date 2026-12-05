@@ -1,6 +1,10 @@
 /* Online packet queue: the send buffer, the session's start and end, and the per-frame poll.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; include/mh1/LICENSE): src/main/net/cng06.c. */
+#ifdef VERSION_F2   /* File 2's names for these */
+#define CngExitSession func_001CF860
+#define CngExitSession_online func_001CF870
+#endif
 #include "mh1/types.h"
 #include "cngnet.h"
 

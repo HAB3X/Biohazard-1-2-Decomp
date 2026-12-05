@@ -1,13 +1,25 @@
-// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
+// cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* mcs session: waiting for the start, choosing the master player and handing received data to the game.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; include/mh1/LICENSE): src/main/net/mcsls_r02.c. */
 /* The donor's name for a symbol the game's lists name otherwise. */
+#ifdef VERSION_F2
+#define send_health_ans D_0024AE20
+#else
 #define send_health_ans D_0023BBE4
+#endif
 
 #include "mh1/g_alias.h"
 #include "mh1/types.h"
 #include "mh1/mcsls.h"
+
+/* The send window's stall count that is a critical error (File 2 keeps it in a variable). */
+#ifdef VERSION_F2
+extern s32 D_0024955C;
+#define SWIN_LIMIT D_0024955C
+#else
+#define SWIN_LIMIT 0x384
+#endif
 
 extern f32 D_003181F4[], D_00239C90;
 int func_001C9320(void);
@@ -16,12 +28,17 @@ int func_001C9320(void);
     do {                                                                                                               \
         mcsls_set_error(5, 0, 0);                                                                                      \
         mcsls_w.code = 0x15;                                                                                           \
-        if (mcsls_w.x168 >= 0x384) {                                                                                   \
+        if (mcsls_w.x168 >= SWIN_LIMIT) {                                                                                   \
             mcsls_w.code = 0x10;                                                                                       \
         }                                                                                                              \
     } while (0)
 
 extern CNMSG D_003120B0[];
+#ifdef VERSION_F2
+extern s32 D_0024AE1C;
+extern s32 D_00325940[];
+extern u8 D_003065AC[], D_003065AA[], D_003137BD[], D_003137BB[];
+#endif
 void mcsls_set_error(int a, int b, int c);
 int CCnNetMsg_CnWriteU16();
 int CCnNetMsg_CnWrite();
@@ -108,6 +125,17 @@ void mcsls_app_push(int data, int n) {
     }
     CCnNetMsg_CnWriteU16(&app_send_que, ((mcsls_w.me << 12) | (n & 0xFFF)) & 0xFFFF);
     CCnNetMsg_CnWrite(&app_send_que, data, n);
+#ifdef VERSION_F2
+    {
+        s32 max = D_0024AE1C;
+        s32 size = CCnNetMsg_CnGetReadSize(&app_send_que);
+
+        if (max < size) {
+            D_0024AE1C = size;
+            D_00325940[0] = (D_003065AC[0] | (D_003137BD[0] << 8)) + (D_003065AA[0] | (D_003137BB[0] << 8)) * 1000;
+        }
+    }
+#endif
     mcsls_w.napp++;
 }
 
@@ -209,7 +237,6 @@ int mcsls_calc_master_id(void) {
    player who left once its last packet is taken; 0 when nothing is ready or a packet is broken. */
 // src: mh1-xbox mcsls_app_que_recv_rot
 /* likely: mcsls_app_que_recv_rot (high; mh1-xbox's matched C) */
-#ifdef NON_MATCHING /* 32 differ built with -O4,s (registers of the player, its record and two fields rotate) */
 int func_001C9680(void) {
     int i;
     int j;
@@ -308,7 +335,6 @@ int func_001C9680(void) {
     }
     return 1;
 }
-#endif
 
 // src: MH1 0x00231AC0
 int mcsls_app_pull(s32 *data, s32 *tag) {
@@ -364,7 +390,7 @@ void func_001C9B90(void) {
             if (r < -1) {
                 mcsls_set_error(2, r, 0);
                 mcsls_w.code = 4;
-                if (mcsls_w.x168 >= 0x384) {
+                if (mcsls_w.x168 >= SWIN_LIMIT) {
                     mcsls_w.code = 0x10;
                 }
                 return;
@@ -372,7 +398,11 @@ void func_001C9B90(void) {
             mcsls_w.nsent += n;
             mcsls_w.nsent16 += n;
             d = (f32)n * mcsls_w.f148;
+#ifdef VERSION_F2
+            if (!(mcsls_w.f10 <= mcsls_w.f144)) {
+#else
             if (mcsls_w.f10 < mcsls_w.f144) {
+#endif
                 mcsls_w.f144 = mcsls_w.f10 + d;
             } else {
                 mcsls_w.f144 = mcsls_w.f144 + d;

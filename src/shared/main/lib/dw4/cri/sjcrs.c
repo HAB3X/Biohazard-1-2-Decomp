@@ -4,6 +4,9 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
+#ifdef VERSION_F2   /* File 2's names for these */
+#define sjcrs_svr_cnt rna_crs_lvl
+#endif
 #include "dw4/cri/svm.h"
 #include "dw4/cri/sj.h"
 

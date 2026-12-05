@@ -59,6 +59,7 @@ s32 flReleasePaletteHandle(u32 pal);
 void *memset(void *dst, s32 c, u32 n);
 s32 Tex_CreateFromTim2(void *tim, u32 owner);
 s32 flRetrieveTextureInfo(PixFormat *fmt, s32 handle);
+u32 func_0018DCB0(u8 *bmp, u32 flag);
 extern u8 *D_003065DC[];    /* (Options) work memory */
 extern s32 D_00218E60[3];   /* offsets in the file */
 extern s32 D_00218E70[3];   /* texture ids */
@@ -367,6 +368,30 @@ TexSlot *rescache_alloc_load_variantA(s32 id, u32 addr) {
         return NULL;
     }
     t->tex = Tex_CreateFromTim2((void *)addr, 4);
+    if ((ok = t->tex) != 0) {
+        if (flRetrieveTextureInfo(&fmt, ok & 0xFFFF) == 1) {
+            t->id = id;
+            t->w = fmt.width;
+            t->h = fmt.height;
+            t->bpp = fmt.bpp;
+            t->refs = 1;
+        }
+        return t;
+    }
+    rescache_decref_and_free(t);
+    return NULL;
+}
+
+/* The same as rescache_alloc_load_variantA with func_0018DCB0 making the texture. */
+TexSlot *rescache_alloc_load_variantB(s32 id, u32 addr) {
+    PixFormat fmt;
+    s32 ok;
+    TexSlot *t = rescache_find_free_slot();
+
+    if (t == NULL) {
+        return NULL;
+    }
+    t->tex = func_0018DCB0((void *)addr, 4);
     if ((ok = t->tex) != 0) {
         if (flRetrieveTextureInfo(&fmt, ok & 0xFFFF) == 1) {
             t->id = id;

@@ -59,3 +59,27 @@ void sjx_rcvcbf(void *obj, void *buf, int size)  {
     }
     SJCRS_Unlock();
 }
+
+/* sjx_rcvcbf for the IOP's list: every chunk goes back on line 1. */
+void sjx_rcvcbf_iop(void *obj, void *buf, int size)  {
+    SjxList *list = buf;
+    SjxEntry *entry;
+    SfdSj *sj;
+    int n;
+    int i;
+
+    if (list == 0) {
+        for (;;) {
+        }
+    }
+    n = list->nentry;
+    SJCRS_Lock();
+    for (i = 0; i < n; i++) {
+        entry = &list->entry[i];
+        if (entry->busy == 0) {
+            sj = ((SjxObj *)entry->sjx)->sj;
+            sj->vtbl->putChunk(sj, 1, &entry->ck);
+        }
+    }
+    SJCRS_Unlock();
+}

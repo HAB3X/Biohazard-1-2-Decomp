@@ -20,3 +20,9 @@ _strtod_r(struct _reent *ptr ,
 double strtod(const char *s00, char **se)  {
     return _strtod_r(_REENT, s00, se);
 }
+
+// src: DW4 src/newlib/strtod.c strtodf
+float strtodf(const char *s00, char **se)
+{
+  return strtod (s00, se);
+}

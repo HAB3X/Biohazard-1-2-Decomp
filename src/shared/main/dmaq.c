@@ -254,6 +254,10 @@ s32 flPS2DmaWait(void) {
 
 /* Finish everything queued: wait for the frame being drawn, then send and wait for the one being built. */
 // src: MH1 0x0016F050
+#ifdef VERSION_F2
+extern s32 D_0024AC1C;
+#endif
+
 s32 flPS2DmaTerminate(void) {
     if (flPs2VIF1Control.count[0] == 0 && flPs2VIF1Control.count[1] == 0) {
         return 0;
@@ -265,5 +269,8 @@ s32 flPS2DmaTerminate(void) {
     func_0018CF10();
     flPS2DmaWait();
     flPS2SystemTmpBuffFlush();
+#ifdef VERSION_F2
+    D_0024AC1C = 2;
+#endif
     return 1;
 }

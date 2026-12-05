@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
 #define func_00628DF0 func_001B10C0
-#define func_006309D0 func_001B1BD0
+#define func_006309D0 func_001B0F60
 #define func_00630BF0 func_001B0FB0
 #define func_00654440 func_001B1A60
 #include "pes6/m2c.h"
@@ -13,7 +13,6 @@ extern void func_00628DF0(void);
 M2C_UNK func_006309D0();
 M2C_UNK func_00630BF0();
 M2C_UNK func_00654440();
-
 
 /* extern */
 // src: PES6 src/overlays/memorycard/func_006288B0.c func_006288B0

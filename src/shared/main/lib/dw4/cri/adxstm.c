@@ -5,6 +5,9 @@
    Everything else of the file is a
    declaration here. */
 
+#ifdef VERSION_F2   /* File 2's names for these */
+#define adxstmf_nosj_cnt adxstm_sj_internal_error_cnt
+#endif
 #include "dw4/cri/adxstm.h"
 #include "dw4/string.h"
 #include "dw4/cri/svm.h"

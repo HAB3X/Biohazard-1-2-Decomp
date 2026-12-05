@@ -6,10 +6,13 @@
    declaration here. */
 
 #define sfxalp_InitLibWork sfxcnv_CnvFrmARGB8888
+#ifdef VERSION_F2   /* File 2's names for these */
+#define SFX_GetCompoMode func_0017CF10
+#endif
 #include "dw4/cri/sfx.h"
 #include "dw4/string.h"
 
-void sfxalp_InitLibWork(void);
+void sfxalp_InitLibWork();
 
 // src: DW4 src/cri/sfxa.c SFXA_Init
 void SFXA_Init(void) __asm__("SFX_CnvFrmARGB8888");
@@ -18,7 +21,7 @@ void SFXA_Init(void)  {
     sfxalp_InitLibWork();
 }
 
-void sfxalp_InitLibWork(void);
+void sfxalp_InitLibWork();
 
 // src: DW4 src/cri/sfxa.c SFXA_Finish
 void SFXA_Finish(void) __asm__("SFXZ_Finish");
@@ -26,7 +29,7 @@ void SFXA_Finish(void) __asm__("SFXZ_Finish");
 void SFXA_Finish(void)  {
 }
 
-void sfxcnv_CnvFrmYUV422(void);
+void sfxcnv_CnvFrmYUV422();
 
 void SFX_CnvFrmYUV422(void) {
     sfxcnv_CnvFrmYUV422();
@@ -68,4 +71,31 @@ void sfxcnv_CallYcc420plnToArgb8888(void *hn, int *para, void *src, void *dst, v
             CFT_Ycc420plnToYcc422pix2(src, dst);
         }
     }
+}
+
+
+/* Converts the part of a frame (left x, top y, w by h) to ARGB8888, with composition mode 0x11 for the time. */
+void SFX_CnvFrmClipARGB8888(SfxHn *sfx, SfxFrame *prm, void *out, int x, int y, int w, int h)  {
+    int mode;
+
+    prm->width = w;
+    prm->height = h;
+    sfx_ClipFrame(prm, x, y);
+    mode = SFX_GetCompoMode(sfx);
+    SFX_SetCompoMode(sfx, 0x11);
+    sfxalp_InitLibWork(sfx, prm, out);
+    SFX_SetCompoMode(sfx, mode);
+}
+
+/* The same to YUV422. */
+void SFX_CnvFrmClipYUV422(SfxHn *sfx, SfxFrame *prm, void *out, int x, int y, int w, int h)  {
+    int mode;
+
+    prm->width = w;
+    prm->height = h;
+    sfx_ClipFrame(prm, x, y);
+    mode = SFX_GetCompoMode(sfx);
+    SFX_SetCompoMode(sfx, 0x11);
+    sfxcnv_CnvFrmYUV422(sfx, prm, out);
+    SFX_SetCompoMode(sfx, mode);
 }

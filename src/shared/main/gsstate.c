@@ -7,17 +7,17 @@ u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
 
 #define PHYS(p) ((u32)(p) & 0x0FFFFFFF)
 
-s32 flPS2SendRenderState_SCISSOR(s32 x, s32 y, s32 w, s32 h, s32 ctx); /* matched in the sf3 library (flps2render.c) */
+s32 flPS2SendRenderState_SCISSOR(s32 x, s32 y, s32 w, s32 h, s32 ctx); /* gfxstate.c */
 
-s32 flPS2SendRenderState_ZBUF(s32 flags, s32 ctx); /* matched in the sf3 library (flps2render.c) */
+s32 flPS2SendRenderState_ZBUF(s32 flags, s32 ctx); /* gfxstate.c */
 
-s32 flPS2SendRenderState_TEST(s32 flags, s32 ctx); /* matched in the sf3 library (flps2render.c) */
+s32 flPS2SendRenderState_TEST(s32 flags, s32 ctx); /* gfxstate.c */
 
 /* ALPHA: blend mode from flags (bits 0-3 the operation, 4-7 the factor, 10-11 the source of alpha).
    Unknown combinations leave the state alone. */
-s32 flPS2SendRenderState_ALPHA(s32 flags, s32 ctx); /* matched in the sf3 library (flps2render.c) */
+s32 flPS2SendRenderState_ALPHA(s32 flags, s32 ctx); /* gfxstate.c */
 
-s32 flPS2SendRenderState_FOGCOL(u32 color); /* matched in the sf3 library (flps2render.c) */
+s32 flPS2SendRenderState_FOGCOL(u32 color); /* gfxstate.c */
 
 /* The texture-state packet in .data: a header and six A+D writes (TEXA, TEX1, TEX0, CLAMP,
    MIPTBP1, MIPTBP2) that flPS2SendTextureRegister fills in for one texture and sends. */
@@ -35,7 +35,7 @@ extern s32 flSystemRenderOperation;
 s32 flPS2psAddQueue(u32 *pkt);
 s16 Tex_LevelVram(FlTexture *t, u32 mip);
 s32 flPS2SetTextureRegister(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, u32 flags);
-void Gs_ResetState(void); /* matched in the sf3 library (flps2render.c) */
+void Gs_ResetState(void); /* gfxstate.c */
 
 /* TEX1: bilinear filtering unless flags bit 16. */
 s32 flPS2SendRenderState_TEX1(s32 flags, s32 ctx) {

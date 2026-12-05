@@ -42,7 +42,7 @@ typedef struct {
     s32 width;              /* 0x04 (for a palette: colours) */
     s32 height;             /* 0x08 */
     s32 pitch;              /* 0x0C: bytes per row */
-    s32 unk10;
+    void *pixels;           /* 0x10 */
     s32 bpp;                /* 0x14: bytes per pixel, 0 for 4-bit */
     PixChannel r, g, b, a;  /* 0x18 */
 } PixFormat;

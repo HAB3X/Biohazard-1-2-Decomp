@@ -4,6 +4,9 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
+#ifdef VERSION_F2   /* File 2's names for these */
+#define E02080810_ADXT_StartMemIdx_parameter_error D_0021D2E0
+#endif
 #include "dw4/cri/adxsjd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/adxstm_ob.h" /* Outbreak's layout */
 #include "dw4/cri/cri_adxt.h"
@@ -31,6 +34,10 @@ extern char E02080811_ADXT_StartAfs_parameter_error[];
 extern char E8101202_ADXT_StartAfs_can_t_open[];
 
 extern char E02080809_ADXT_StartMem2_parameter_error[];
+extern char E02080807_ADXT_StartFname_parameter_error[];
+extern char E02080810_ADXT_StartMemIdx_parameter_error[];
+extern char E8101207_can_t_create_sj_ADXT_StartMemIdx[];
+extern char E02080860_ADXT_SetKeyString_parameter_error[];
 
 extern char E8101207_can_t_create_sj_ADXT_StartMem[];
 
@@ -118,6 +125,18 @@ void ADXT_SetSvrFreq(AdxtObj *adxt, int freq)  {
     adxt->svrfreq = freq; /* Outbreak's keeps no library-wide frequency */
 }
 
+void ADXT_SetOutputMono(int flag) {
+    ADX_SetDecodeSteAsMonoSw(flag);
+}
+
+void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
+    if (adxt == 0) {
+        ADXERR_CallErrFunc1(E02080860_ADXT_SetKeyString_parameter_error);
+        return;
+    }
+    ADXSJD_SetExtString(adxt->sjd, str);
+}
+
 /* Plays file `flid` of AFS partition `ptid`; the stream itself starts once the handle has stopped. */
 // src: DW4 src/cri/adxt.c ADXT_StartAfs
 void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid)  {
@@ -151,6 +170,28 @@ void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid)  {
     }
 }
 
+/* Stops the handle and queues file `fname`; the stream itself starts once the handle has stopped. */
+void ADXT_StartFname(AdxtObj *adxt, char *fname) {
+    if (adxt == 0 || fname == 0) {
+        ADXERR_CallErrFunc1(E02080807_ADXT_StartFname_parameter_error);
+        return;
+    }
+    ADXT_Stop(adxt);
+    strcpy(adxt->fnbuf, fname);
+    adxt->fname = adxt->fnbuf;
+    adxt->dir = 0;
+    adxt->ofst = 0;
+    adxt->nsct = 0xFFFFF;
+    adxt->stat = ADXT_STAT_DECINFO;
+    adxt->stm_req = 1;
+    adxt->pmode = ADXT_PMODE_FNAME;
+    adxt->lnkflg = 0;
+}
+
+void ADXT_StartMem(AdxtObj *adxt, char *data) {
+    ADXT_StartMem2(adxt, data, 0x40000000);
+}
+
 // src: DW4 src/cri/adxt.c ADXT_StartMem2
 void ADXT_StartMem2(AdxtObj *adxt, char *data, int size)  {
     SfdSj *sj;
@@ -172,3 +213,32 @@ void ADXT_StartMem2(AdxtObj *adxt, char *data, int size)  {
     adxt->lnkflg = 0; /* Outbreak's clears the switch itself */
     ADXCRS_Unlock();
 }
+/* a big-endian word of an ACX file */
+#define ACX_WORD(x) \
+    ((int)((((unsigned int)(x) >> 24) | ((x) << 24)) | ((((x) << 8) & 0xFF0000) | (((x) >> 8) & 0xFF00))))
+
+/* Plays stream `no` of an ACX file in memory. */
+void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
+    SfdSj *sj;
+
+    if (adxt == 0 || acx == 0 || no < 0) {
+        ADXERR_CallErrFunc1(E02080810_ADXT_StartMemIdx_parameter_error);
+        return;
+    }
+    ADXT_Stop(adxt);
+    if (no >= ACX_WORD(acx->count) || no < 0) {
+        return;
+    }
+    ADXCRS_Lock();
+    sj = SJMEM_Create((char *)acx + ACX_WORD((no + acx->ent)->ofst), 0x40000000);
+    if (sj == 0) {
+        ADXCRS_Unlock();
+        ADXERR_CallErrFunc1(E8101207_can_t_create_sj_ADXT_StartMemIdx);
+        return;
+    }
+    adxt_start_sj(adxt, sj);
+    adxt->pmode = ADXT_PMODE_MEM;
+    adxt->lnkflg = 0;
+    ADXCRS_Unlock();
+}
+

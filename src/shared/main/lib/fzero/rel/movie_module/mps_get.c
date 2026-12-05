@@ -39,6 +39,15 @@ typedef struct fn_12_696C_MovieModule {
 extern s32 fn_12_6C78(u32 arg0);
 extern int fn_12_6D5C(int arg0, int arg1);
 
+typedef struct {
+    u32 value[8];
+} MpsPketHd;
+
+typedef struct {
+    u8 _pad00[0xA0];
+    MpsPketHd pket;
+} MpsPketModule;
+
 // src: FZERO src/rel/movie_module/mps_get.c fn_12_68D4
 int MPS_GetLastSysHd(fn_12_68D4_MovieModule *module, fn_12_68D4_MovieValues *result) {
     if (fn_12_6C78( (u32)(fn_12_68D4_MovieModule *)(module))) {
@@ -54,5 +63,14 @@ int MPS_GetSysHd(fn_12_696C_MovieModule *module, fn_12_696C_MovieValues *result,
         return fn_12_6D5C(0, 0xff020202);
     }
     *result = module->values[index];
+    return 0;
+}
+
+/* The last packet header read (MPS_GetLastSysHd's shape at 0xA0). */
+int MPS_GetPketHd(MpsPketModule *module, MpsPketHd *result) {
+    if (fn_12_6C78((u32)module)) {
+        return fn_12_6D5C(0, 0xff020203);
+    }
+    *result = module->pket;
     return 0;
 }

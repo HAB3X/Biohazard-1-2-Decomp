@@ -299,7 +299,11 @@ void func_001B7FE0(void) {
 
 /* Start a session's options from the saved ones. */
 void func_001B9240(void) {
+#ifdef VERSION_F2
+    D_00306590.unkB5 = 1;
+#else
     D_00306590.unkB5 = 0;
+#endif
     D_00306590.unk3D = 0;
     D_00306590.unkF = 1;
     D_00306590.unkC = 1;
@@ -976,6 +980,28 @@ s32 func_001ACCC0(s32 n, s32 fid, s32 ptid) {
     }
     ADXT_Pause(*h, 0);
     D_0029B060[n].active = 0;
+    return 0;
+}
+
+/* Starts stream n on file name from the voice archive's partition 3, paused (nothing for stream 0 while slot 10
+   is playing, or any while slot 14 is). */
+s32 func_001ACDD0(s32 n, const char *name) {
+    s32 fid = func_001AA5C0(name);
+    ADXT *h;
+
+    if (fid < 0) {
+        return 0;
+    }
+    if (func_001B6980(0xE) != 0) {
+        return 0;
+    }
+    if (func_001B6980(0xA) != 0 && n == 0) {
+        return 0;
+    }
+    func_001AD260(n, D_0029B068[n].target);
+    h = &D_0029B0B8[n];
+    ADXT_StartAfs(*h, 3, fid);
+    ADXT_Pause(*h, 0);
     return 0;
 }
 

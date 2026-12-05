@@ -79,6 +79,9 @@ typedef struct {
     s32 buf;            /* 0x9C */
     s32 layout;         /* 0xA0: index into mc_file_tbl */
     s32 unkA4;
+#ifdef VERSION_F2
+    s32 f2_unkDC;       /* File 2 only */
+#endif
     s32 unkA8;
 } McJob;
 

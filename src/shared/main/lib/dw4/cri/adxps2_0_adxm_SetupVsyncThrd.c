@@ -8,6 +8,9 @@
 #define _StartThread StartThread
 #define adxm_main_init_prio adxm_main_prio_def
 #define adxm_tprm adxm_save_tprm
+#ifdef VERSION_F2   /* File 2's names for these */
+#define adxm_vsync_stack adxm_stack_vsync
+#endif
 #include "dw4/support/eekernel.h"
 #include "dw4/cri/svm.h"
 #include "dw4/cri/adx_ps2.h"

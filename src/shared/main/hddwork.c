@@ -1,5 +1,8 @@
 /* The memory card: the save-data screens (HddWork, one step a frame), their messages in tagged text,
    and the card job (McJob over libmc2) that checks the card and reads or writes the save. */
+#ifdef VERSION_F2   /* File 2's name */
+#define func_001B5FB0 func_001B7130
+#endif
 #include "common.h"
 #include "options.h"
 #include "cri.h"

@@ -20,8 +20,10 @@ void func_822180(void);     /* NETAQ.BIN: keep the connection going while loadin
 extern ADXF D_0023BB04;     /* file being read */
 
 #ifdef VERSION_F2
+#define OVL_NETAQ_FLAG 0xDA
 #define ONLINE_CHECK 9      /* func_001A8AD0's check for "online" (File 2 numbers them differently) */
 #else
+#define OVL_NETAQ_FLAG 0xCA
 #define ONLINE_CHECK 7
 #endif
 
@@ -120,7 +122,7 @@ s32 func_001A8AD0(s32 id, s32 slot) {
         }
         break;
     case 2:
-        if (((u8 *)&D_00306590)[0xCA] == id) {
+        if (((u8 *)&D_00306590)[OVL_NETAQ_FLAG] == id) {
             return 1;
         }
         break;
@@ -637,5 +639,25 @@ void func_001AA150(const char *name, Slot1468 *m, s16 *tex, s32 id, s32 mode, u3
     if (motion != 0 && !(flags & 0x80) && hdr[9] != 0) {
         model_load_dispatch_by_id(id, m, buf + hdr[9]);
     }
+}
+#pragma pop
+
+#pragma push
+#pragma optimization_level 4
+/* Sets up the model of an NBD file already in memory (no motion). */
+void func_001AA280(Slot1468 *m, void *buf, u8 mode, s16 *tex) {
+    u8 *data;
+    NbdHeader hdr;
+
+    if (m == NULL) {
+        return;
+    }
+    data = buf;
+    memcpy(&hdr, data, sizeof(hdr));
+    if (hdr.model == 0 || hdr.motion == 0) {
+        return;
+    }
+    func_001D2720(m, mode, data + hdr.model, NULL, tex);
+    flCompact();
 }
 #pragma pop

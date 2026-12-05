@@ -33,6 +33,11 @@ extern int _icmd_bind;
 
 extern CdCallback sceCdCbfunc;
 
+// src: SYPHON src/CW_PS2Support/gcc_wrapper_2.c Newlib_SysExit_Thunk
+void Newlib_SysExit_Thunk(int a0) {
+    Exit(a0);
+}
+
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_cd_callback
 void _sceCd_cd_callback(void *reason)  {
     sceCdCbfunc_num = *(int *)reason;

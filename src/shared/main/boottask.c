@@ -1,4 +1,8 @@
 /* The first task: started by the frame loop, it loads SUBMAIN.BIN and starts the game. */
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_001BAE80 func_001BC6C0
+#define func_001D5320 func_001D9040
+#endif
 #include "task.h"
 
 void func_001BACB0(Task *t);

@@ -262,3 +262,39 @@ void SFTMR_AddTsum(SfdTsum *tsum, long time)  {
     stat->max = (stat->max < time) ? time : stat->max;
     stat->count++;
 }
+
+/* The timer's counters in a handle (at 0xCC0). */
+typedef struct {
+    char pad0[0x260];
+    int unk260;
+    char pad264[8];
+    int unk26C;
+    void *unk270;
+    void *unk274;
+} SfTimCnt;
+
+int func_00176400(SfdPly *hn)  {
+    SfTimCnt *t;
+
+    if (SFLIB_CheckHn(hn) != 0) {
+        return sfd_ReportError(0, 0xFF000122);
+    }
+    t = (SfTimCnt *)((char *)hn + 0xCC0);
+    t->unk260++;
+    *(int *)((char *)hn + 0x44) = 1;
+    return 0;
+}
+
+int func_00176CE0(SfdPly *hn, void *a, void *b)  {
+    SfTimCnt *t;
+
+    if (SFLIB_CheckHn(hn) != 0) {
+        return sfd_ReportError(0, 0xFF000125);
+    }
+    t = (SfTimCnt *)((char *)hn + 0xCC0);
+    t->unk274 = b;
+    t->unk270 = a;
+    t->unk26C++;
+    *(int *)((char *)hn + 0x44) = 1;
+    return 0;
+}

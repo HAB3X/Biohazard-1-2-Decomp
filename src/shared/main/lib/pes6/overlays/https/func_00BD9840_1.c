@@ -1,6 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* main: library code (overlays/https). */
 #define func_00BBA5E0 func_00150000
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_00150030 f2_func_0014FFB0
+#endif
 #include "pes6/rcom_certificate.h"
 
 extern void func_00BBA5E0(EVP_PKEY *key);

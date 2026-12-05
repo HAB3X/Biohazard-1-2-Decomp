@@ -180,16 +180,6 @@ s32 func_001B0CE0(void) {
     return 0;
 }
 
-void func_001B1BD0(void) {
-    s32 i;
-
-    i = 0;
-    do {
-        func_001B0C60(D_004948D0 + (i * 0x1F48));
-        i += 1;
-    } while (i < 0xA);
-}
-
 void func_001B2A80(void) {
     *(s16 *)0x490C1E = 0;
     *(s16 *)0x490C20 = 0;
@@ -308,107 +298,6 @@ s32 func_001C6EA0(void *arg0) {
     }
     func_001AFF60(base + 0x108);
     return 0;
-}
-
-/* likely: Ave_TcpClose (high; AVE RPC 0xB, matching File 1 Ave_TcpClose, same body as the SifRpc wrappers; mh1 symbols exact) */
-s32 func_001C7AB0(s16 sock) {
-    s32 r;
-
-    Ave_SifCallRpcSemaWait();
-    D_0030909C[0] = sock;
-    r = (s16)(Ave_SifCallRpc(0xB, 0x22, 0x20));
-    Ave_SifCallRpcSemaSignal();
-    return r;
-}
-
-/* likely: Ave_PppInit (high; AVE RPC 0x21, same body as the SifRpc wrappers; mh1 symbols exact) */
-s32 func_001C7FA0(void) {
-    s32 r;
-
-    Ave_SifCallRpcSemaWait();
-    r = (s16)(Ave_SifCallRpc(0x21, 0x20, 0x20));
-    Ave_SifCallRpcSemaSignal();
-    return r;
-}
-
-/* likely: Ave_PppDisp (high; AVE RPC 0x22, same body as the SifRpc wrappers; mh1 symbols exact) */
-s32 func_001C7FE0(void) {
-    s32 r;
-
-    Ave_SifCallRpcSemaWait();
-    r = (s16)(Ave_SifCallRpc(0x22, 0x20, 0x20));
-    Ave_SifCallRpcSemaSignal();
-    return r;
-}
-
-/* likely: Ave_PppFinish (high; AVE RPC 0x24, same body as the SifRpc wrappers; mh1 symbols exact) */
-s32 func_001C8130(void) {
-    s32 r;
-
-    Ave_SifCallRpcSemaWait();
-    r = (s16)(Ave_SifCallRpc(0x24, 0x20, 0x20));
-    Ave_SifCallRpcSemaSignal();
-    return r;
-}
-
-/* likely: Ave_NdgInit (high; AVE RPC 0x29, same body as the SifRpc wrappers; mh1 symbols exact) */
-s32 func_001C8340(void) {
-    s32 r;
-
-    Ave_SifCallRpcSemaWait();
-    r = (s16)(Ave_SifCallRpc(0x29, 0x20, 0x20));
-    Ave_SifCallRpcSemaSignal();
-    return r;
-}
-
-/* likely: Ave_NdgDisp (high; AVE RPC 0x2A, same body as the SifRpc wrappers; mh1 symbols exact) */
-s32 func_001C8380(void) {
-    s32 r;
-
-    Ave_SifCallRpcSemaWait();
-    r = (s16)(Ave_SifCallRpc(0x2A, 0x20, 0x20));
-    Ave_SifCallRpcSemaSignal();
-    return r;
-}
-
-/* likely: Ave_NdgPolling (high; AVE RPC 0x2C, same body as the SifRpc wrappers; mh1 symbols exact) */
-s32 func_001C8420(void) {
-    s32 r;
-
-    Ave_SifCallRpcSemaWait();
-    r = (s16)(Ave_SifCallRpc(0x2C, 0x20, 0x20));
-    Ave_SifCallRpcSemaSignal();
-    return r;
-}
-
-/* likely: Ave_NdgFinish (high; AVE RPC 0x2D, same body as the SifRpc wrappers; mh1 symbols exact) */
-s32 func_001C8460(void) {
-    s32 r;
-
-    Ave_SifCallRpcSemaWait();
-    r = (s16)(Ave_SifCallRpc(0x2D, 0x20, 0x20));
-    Ave_SifCallRpcSemaSignal();
-    return r;
-}
-
-/* likely: Ave_DhcpInit (high; AVE RPC 0x2E, same body as the SifRpc wrappers; mh1 symbols exact) */
-s32 func_001C84A0(void) {
-    s32 r;
-
-    Ave_SifCallRpcSemaWait();
-    r = (s16)(Ave_SifCallRpc(0x2E, 0x20, 0x20));
-    Ave_SifCallRpcSemaSignal();
-    return r;
-}
-
-/* likely: Ave_DhcpTimer (high; AVE RPC 0x38, same body as the SifRpc wrappers; mh1 symbols exact) */
-s32 func_001C8750(void) {
-    s32 r;
-
-    Ave_SifCallRpcSemaWait();
-    r = (s16)(Ave_SifCallRpc(0x38, 0x20, 0x20));
-    Ave_SifCallRpcSemaSignal();
-    return r;
 }
 
 s32 func_001CE5C0(void) {

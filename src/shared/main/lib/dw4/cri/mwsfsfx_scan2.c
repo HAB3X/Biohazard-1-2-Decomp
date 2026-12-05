@@ -4,6 +4,9 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
+#ifdef VERSION_F2   /* File 2's names for these */
+#define SFX_GetTypeInterlace func_0017D388
+#endif
 #include "dw4/cri/sfx_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
@@ -34,6 +37,46 @@ void MWSFD_SetSfxCnvTbl(MwsfdPly *ply, int index, int value)  {
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetSfxCnvTbl
 int MWSFD_GetSfxCnvTbl(MwsfdPly *ply, int index)  {
     return SFX_GetCnvTable(ply->sfx, index);
+}
+
+extern char E2011911_mwPlyFxCnvFrmZ16_inv_hn[];
+extern char E2011912_mwPlyFxCnvFrmZ16_no_frm[];
+
+// src: DW4 src/cri/mwsfsfx.c mwPlyFxCnvFrmZ16
+void mwPlyFxCnvFrmZ16(MwsfdPly *ply, MwsfdFrm *frm, int arg)
+{
+    SfxFrame prm;
+    void *sfx;
+
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(E2011911_mwPlyFxCnvFrmZ16_inv_hn);
+    } else if (frm->bufadr == 0) {
+        MWSFSVM_Error(E2011912_mwPlyFxCnvFrmZ16_no_frm);
+    } else {
+        sfx = MWSFSFX_GetSfxHn(ply);
+        mwsfsfx_CnvFrmInfToSfx(ply, frm, &prm);
+        SFX_CnvFrmZ16(sfx, &prm, arg);
+    }
+}
+
+extern char E2011913_mwPlyFxCnvFrmZ32_inv_hn[];
+extern char E2011914_mwPlyFxCnvFrmZ32_no_frm[];
+
+// src: DW4 src/cri/mwsfsfx.c mwPlyFxCnvFrmZ32
+void mwPlyFxCnvFrmZ32(MwsfdPly *ply, MwsfdFrm *frm, int arg)
+{
+    SfxFrame prm;
+    void *sfx;
+
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(E2011913_mwPlyFxCnvFrmZ32_inv_hn);
+    } else if (frm->bufadr == 0) {
+        MWSFSVM_Error(E2011914_mwPlyFxCnvFrmZ32_no_frm);
+    } else {
+        sfx = MWSFSFX_GetSfxHn(ply);
+        mwsfsfx_CnvFrmInfToSfx(ply, frm, &prm);
+        SFX_CnvFrmZ32(sfx, &prm, arg);
+    }
 }
 
 // src: DW4 src/cri/mwsfsfx.c MWSFSFX_SetColAdj

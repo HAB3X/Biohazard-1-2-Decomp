@@ -58,6 +58,11 @@ extern char D_002240C0[];   /* "SDR: SdrGetStateSend: Error: Rpc faild.\n" */
 extern char D_00223D60[];   /* "SDR: SdrSeChg: Warning: sndque overflow!\n" */
 
 s32 printf(const char *fmt, ...);
+#ifdef VERSION_F2
+#define SDR_WARN(...)             /* File 2 prints none of the driver's messages */
+#else
+#define SDR_WARN(...) printf(__VA_ARGS__)
+#endif
 void func_001AC860(void);
 void *memset(void *dst, s32 c, u32 n);
 
@@ -138,7 +143,7 @@ void wait_alarm(s32 id, u16 time, void *thread) {
 /* SdrDelayThread: sleep for `hsync` horizontal blanks */
 s32 SdrDelayThread(s32 hsync) {
     if (SetAlarm(hsync & 0xFFFF, wait_alarm, (void *)GetThreadId()) < 0) {
-        printf(D_00223BB0);
+        SDR_WARN(D_00223BB0);
         return -2;
     }
     return SleepThread();
@@ -170,11 +175,11 @@ s32 SdrInit(void) {
     }
     sdr_initQue();
     if (sdr_initDev(&D_00292F70, SDR_DEV) < 0) {
-        printf(D_00223BE0);
+        SDR_WARN(D_00223BE0);
         return -1;
     }
     if (sdr_initDev(&D_00292F40, SDR_GET) < 0) {
-        printf(D_00223C20);
+        SDR_WARN(D_00223C20);
         return -1;
     }
     sp.initCount = 1;
@@ -182,20 +187,20 @@ s32 SdrInit(void) {
     sp.option = 0;
     if (D_00239F18 < 0) {
         if ((id = CreateSema(&sp)) <= 0) {
-            printf(D_00223C60);
+            SDR_WARN(D_00223C60);
             return -1;
         }
         D_00239F18 = id;
     }
     if (D_00239F1C < 0) {
         if ((id = CreateSema(&sp)) <= 0) {
-            printf(D_00223C90);
+            SDR_WARN(D_00223C90);
             return -1;
         }
         D_00239F1C = id;
     }
     D_0023BAF0 = 1;
-    printf(D_00223CC0, 2, 0);
+    SDR_WARN(D_00223CC0, 2, 0);
     return 0;
 }
 
@@ -210,7 +215,7 @@ s32 SdrGetStateSend(u32 cmd, s32 arg) {
     WaitSema(D_00239F1C);
     D_00292FC0[0] = arg;
     if (sceSifCallRpc(&D_00292F40, cmd, 1, D_00292FC0, 16, D_00292FC0, 16, cb_sifRpc, (void *)D_00239F1C) < 0) {
-        printf(D_002240C0);
+        SDR_WARN(D_002240C0);
         SignalSema(D_00239F1C);
         return -9;
     }
@@ -273,7 +278,7 @@ s32 SdrSeReq(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag) {
     s32 w = sque_w_idx[0];
 
     if (sndque_tbl[w].id >= 0) {
-        printf(D_00223D00);
+        SDR_WARN(D_00223D00);
         return -1;
     }
     sndque_tbl[w].id = ((s8)((vol >= 0) | ((pan >= 0) << 1) | ((pitch >= 0) << 2)) << 24) | ((key << 8) >> 8);
@@ -308,7 +313,7 @@ s32 SdrSeCancel(u32 key) {
     }
     s = &sndque_tbl[w];
     if (s->id >= 0) {
-        printf(D_00223D30);
+        SDR_WARN(D_00223D30);
         return -1;
     }
     w = sque_w_idx[0];
@@ -326,7 +331,7 @@ s32 SdrSeChg(u32 key, s8 vol, s8 pan, s16 pitch) {
     s8 op;
 
     if (sndque_tbl[w].id >= 0) {
-        printf(D_00223D60);
+        SDR_WARN(D_00223D60);
         return -1;
     }
     op = (vol >= 0) | 8 | ((pan >= 0) << 1) | ((pitch >= 0) << 2);
@@ -348,7 +353,7 @@ s32 SdrSeMasterVol(u16 vol) {
     SdrSlot *s = &sndque_tbl[sque_w_idx[0]];
 
     if (s->id >= 0) {
-        printf(D_00223D90);
+        SDR_WARN(D_00223D90);
         return -1;
     }
     s->id = 0x29000000 | ((u32)(vol << 8) & 0xFFFFFF);
@@ -361,7 +366,7 @@ s32 SdrMasterVol(u8 ch, u16 vol) {
     SdrSlot *s = &sndque_tbl[sque_w_idx[0]];
 
     if (s->id >= 0) {
-        printf(D_00223DC0);
+        SDR_WARN(D_00223DC0);
         return -1;
     }
     s->id = 0x4C000000 | ((u32)((ch << 16) | vol) & 0xFFFFFF);
@@ -374,7 +379,7 @@ s32 SdrAllStop(void) {
     SdrSlot *s = &sndque_tbl[sque_w_idx[0]];
 
     if (s->id >= 0) {
-        printf(D_00223F00);
+        SDR_WARN(D_00223F00);
         return -1;
     }
     s->id = 0x40000000;
@@ -387,7 +392,7 @@ s32 SdrAllMute(s32 mute) {
     SdrSlot *s = &sndque_tbl[sque_w_idx[0]];
 
     if (s->id >= 0) {
-        printf(D_00223F30);
+        SDR_WARN(D_00223F30);
         return -1;
     }
     s->id = 0x41000000 | ((u32)((mute != 0) << 16) & 0xFFFFFF);
@@ -400,7 +405,7 @@ s32 SdrSetOutputMode(s32 stereo) {
     SdrSlot *s = &sndque_tbl[sque_w_idx[0]];
 
     if (s->id >= 0) {
-        printf(D_00223F60);
+        SDR_WARN(D_00223F60);
         return -1;
     }
     s->id = 0x42000000 | ((u32)((stereo != 0) << 16) & 0xFFFFFF);
@@ -496,7 +501,7 @@ s32 makebuff8(u32 cmd, s32 len, u8 b0, u8 b1, u8 b2, u8 b3) {
     s32 n;
 
     if (len > 8) {
-        printf(D_002240F0);
+        SDR_WARN(D_002240F0);
         return -1;
     }
     if (D_00292DA8[0] + len >= 0x200) {
@@ -526,7 +531,7 @@ s32 makebuff(u32 cmd, s32 len) {
     s32 sh;
 
     if (len > 4) {
-        printf(D_00224120);
+        SDR_WARN(D_00224120);
         return -1;
     }
     if (D_00292DA8[0] + len >= 0x200) {
@@ -546,7 +551,7 @@ s32 makebuff_ext(u32 cmd, s32 len, s32 total) {
     s32 sh;
 
     if (len >= total || len > 4) {
-        printf(D_00224150);
+        SDR_WARN(D_00224150);
         return -1;
     }
     if (D_00292DA8[0] + total >= 0x200) {
@@ -633,7 +638,7 @@ s32 sending_req(SdrSlot *s) {
     case 0x50:
         return makebuff(cmd, 2);
     default:
-        printf(D_00224190);
+        SDR_WARN(D_00224190);
         break;
     }
 }
@@ -656,7 +661,7 @@ s32 SdrSendReq(s32 nowait) {
     i = D_00292DB8[0];
     while ((s = &sndque_tbl[i])->id >= 0) {
         if (sending_req(s) < 0) {
-            printf(D_00224030);
+            SDR_WARN(D_00224030);
             break;
         }
         s->id = -1;
@@ -670,7 +675,7 @@ s32 SdrSendReq(s32 nowait) {
         }
         if (sceSifCallRpc(&D_00292F70, SDR_DEV, nowait, D_00293000, size, D_00293000, 0, cb_sifRpc,
                           (void *)D_00239F18) < 0) {
-            printf(D_00224090);
+            SDR_WARN(D_00224090);
             SignalSema(D_00239F18);
             return -1;
         }
@@ -690,7 +695,7 @@ s32 SdrPortClr(s32 port) {
     SdrSlot *s = &sndque_tbl[sque_w_idx[0]];
 
     if (s->id >= 0) {
-        printf(D_00223ED0, s);
+        SDR_WARN(D_00223ED0, s);
         return -1;
     }
     s->id = 0x4A000000 | ((u32)((port & 0xFF) << 16) & 0xFFFFFF);
@@ -730,20 +735,20 @@ s32 SdrDmaLoadReq(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
     s32 n;
 
     if (bank >= 0x1000) {
-        printf(D_00223DF0);
+        SDR_WARN(D_00223DF0);
         return -2;
     }
     if ((a2 | (a0 | a1)) & 0xF) {
-        printf(D_00223E20);
+        SDR_WARN(D_00223E20);
         return -3;
     }
     if (n0 >= 0x1FFFF1 || n1 >= 0x1FFFF1 || n2 >= 0x1FFFF1) {
-        printf(D_00223E70);
+        SDR_WARN(D_00223E70);
         return -4;
     }
     for (i = sque_w_idx[0], n = 4; n > 0; n--) {
         if (sndque_tbl[i].id >= 0) {
-            printf(D_00223EA0);
+            SDR_WARN(D_00223EA0);
             return -1;
         }
         i = (i + 1) % 32;
@@ -802,16 +807,16 @@ s32 SdrSetRev(u32 core, u32 mode, s16 depth, u8 delay, u8 feedback) {
     SdrSlot *s;
 
     if (core > 2) {
-        printf(D_00223FA0);
+        SDR_WARN(D_00223FA0);
         return -3;
     }
     if (mode >= 10) {
-        printf(D_00223FD0);
+        SDR_WARN(D_00223FD0);
         return -2;
     }
     s = &sndque_tbl[sque_w_idx[0]];
     if (s->id >= 0) {
-        printf(D_00224000);
+        SDR_WARN(D_00224000);
         return -1;
     }
     mode |= (core + 1) << 6;

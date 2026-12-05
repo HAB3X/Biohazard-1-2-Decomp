@@ -9,6 +9,9 @@
 #define SFTRN_SetPrepFlg func_001779A0
 #define sfuo_ChkPrepFlg func_001787B8
 #define sfuo_IsPrepEnd sfuo_IsTerm
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_001779A0 func_00177920
+#endif
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */

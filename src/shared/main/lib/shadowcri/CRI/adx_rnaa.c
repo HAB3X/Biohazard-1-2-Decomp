@@ -5,6 +5,9 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
 #define AXRNA_SetBitPerSmpl func_0013EDC0
+#ifdef VERSION_F2   /* File 2's name */
+#define func_0013EDC0 PS2RNA_SetBitPerSmpl
+#endif
 #include "shadowcri/CRI/adx_rna.h"
 
 /* Forwards the PCM bit depth. */

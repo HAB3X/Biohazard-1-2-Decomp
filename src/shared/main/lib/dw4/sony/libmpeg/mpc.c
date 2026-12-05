@@ -6,6 +6,9 @@
    declaration here. */
 
 #define _copyRefImage func_00143C68
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_00143C68 _copyRefImage
+#endif
 #include "dw4/sony/libmpeg.h"
 #include "dw4/sony/libkernl.h"
 #define IPU_CMD (*(volatile unsigned int *)0x10002000)

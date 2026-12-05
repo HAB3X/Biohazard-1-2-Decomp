@@ -3,6 +3,7 @@
 #include "cri.h"
 #include "sce.h"
 #include "object.h"
+#include "thing.h"
 
 extern DrawObjFull D_00476DD0[];
 extern u8 D_48BF7D[];
@@ -1583,4 +1584,100 @@ void func_001D6CF0(void) {
 
 void func_001D6D00(void) {
     func_001D6D10(3);
+}
+
+/* A positioned looping sound: a start sound (or a stream), then calls every 60 frames and the loop every 4. */
+typedef struct {
+    u8 unk0;
+    s8 stream;          /* 0x01: 0 sound effects of bank 2, else the stream table's volume */
+    s8 id;              /* 0x02 */
+    u8 unk3;
+    s8 state;           /* 0x04 */
+    u8 unk5[3];
+    s16 loopWait;       /* 0x08 */
+    s16 callWait;       /* 0x0A */
+    u8 unkC[0x20];
+    f32 pos[3];         /* 0x2C */
+    s16 kind;           /* 0x38: of D_00239F90 */
+} SoundLoop;
+
+extern s8 D_00239F90[8];
+void func_001B7FD0(SoundLoop *s);
+void func_001AD260(s32 n, s32 vol);
+
+void func_001B8510(SoundLoop *s) {
+    s32 vol;
+    s32 pan;
+    s32 k = D_00239F90[s->kind];
+
+    switch (s->state) {
+    case 0:
+        s->state++;
+        if (s->stream == 0) {
+            func_001B7A70(2, s->id, 0, s->pos, 1, 0, 0);
+            s->loopWait = 4;
+            s->callWait = 60;
+        } else {
+            func_001B7FD0(s);
+        }
+    case 1:
+        if (--s->callWait < 0) {
+            s->callWait = 60;
+            func_001B7A70(2, s->id + func_001ADEF0(1) % 3, 0, s->pos, 1, 0, 0);
+        }
+        if (--s->loopWait < 0) {
+            s->loopWait = 4;
+            if (s->stream == 0) {
+                if (func_001B7B50(s->pos, D_00217080[k], &vol, &pan)) {
+                    func_001ABE10(2, s->id, 0, vol, pan, 0x2000);
+                }
+            } else {
+                if (func_001B7B50(s->pos, D_00217080[k], &vol, &pan)) {
+                    func_001AD260(1, vol);
+                }
+            }
+        }
+        break;
+    }
+}
+
+/* An object's owner references: (type, number) pairs looked up with func_631920. */
+typedef struct {
+    u8 unk0[0x117];
+    u8 type2;           /* 0x117: 0xFF none */
+    u8 num2;
+    u8 type;            /* 0x119: 0xFF none, else used first */
+    u8 num;
+} OwnerRef;
+
+void *func_631920(u8 type, u8 num);     /* GAME.BIN */
+
+/* 1 unless the owner is gone or silenced (players: status 8; things: unkC94 0x400). */
+s32 func_001B8BA0(OwnerRef *r) {
+    void *o = NULL;
+
+    if (r->type != 0xFF) {
+        o = func_631920(r->type, r->num);
+    } else if (r->type2 != 0xFF) {
+        o = func_631920(r->type2, r->num2);
+    }
+    if (o == NULL) {
+        return 0;
+    }
+    switch (((DrawObjFull *)o)->type) {
+    case 0:
+    case 1:
+        if (((DrawObjFull *)o)->unkBA0 & 8) {
+            return 0;
+        }
+        break;
+    case 2:
+        if (((Thing *)o)->unkC94 & 0x400) {
+            return 0;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
 }

@@ -10465,6 +10465,14 @@ E8101202_ADXT_StartAfs_can_t_open = 0x0021D228;
 E02080809_ADXT_StartMem2_parameter_error = 0x0021D280;
 // src: DW4
 E8101207_can_t_create_sj_ADXT_StartMem = 0x0021D2B0;
+// src: MESSAGE the string's own text
+E02080807_ADXT_StartFname_parameter_error = 0x0021D250;
+// src: MESSAGE the string's own text
+E02080838_ADXT_SetReloadTime_parameter_error = 0x0021CE88;
+// src: MESSAGE the string's own text
+E02080810_ADXT_StartMemIdx_parameter_error = 0x0021D2E0;
+// src: MESSAGE the string's own text
+E8101207_can_t_create_sj_ADXT_StartMemIdx = 0x0021D310;
 // src: DW4
 mpv_version_ptr = 0x00247168;
 // src: DW4
@@ -10691,3 +10699,51 @@ flSndControll = 0x001AB9C0; // type:func
 flSndAllStop = 0x001AC210; // type:func
 // the power-off callback, inside the thread's code before splat split it
 func_001BB6E0 = 0x001BB6E0; // type:func
+// src: DW4
+cvFsGetFileSize_1_illegal_file_name = 0x0021D770;
+// src: DW4
+cvFsGetFileSize_3_device_not_found = 0x0021D7C0;
+// src: DW4
+cvFsGetFileSize_4_vtbl_error = 0x0021D7E8;
+// src: DW4
+cvFsGetFileSizeEx_1_illegal_file_name = 0x0021D808;
+// src: DW4
+cvFsGetFileSizeEx_3_device_not_found = 0x0021D860;
+// src: DW4
+cvFsGetFileSizeEx_4_vtbl_error = 0x0021D888;
+// src: DW4
+cvFsGetFreeSize_5_device_not_found = 0x0021D8D8;
+// src: DW4
+cvFsGetFreeSize_6_vtbl_error = 0x0021D900;
+// src: DW4
+cvFsChangeDir_1_illegal_directory_name = 0x0021D9E0;
+// src: DW4
+cvFsChangeDir_3_device_not_found = 0x0021DA30;
+// src: DW4
+cvFsChangeDir_4_vtbl_error = 0x0021DA58;
+// src: DW4
+cvFsMakeDir_1_illegal_directory_name = 0x0021DB60;
+// src: DW4
+cvFsMakeDir_3_device_not_found = 0x0021DBB0;
+// src: DW4
+cvFsMakeDir_4_vtbl_error = 0x0021DBD0;
+// src: DW4
+cvFsRemoveDir_1_illegal_directory_name = 0x0021DBF0;
+// src: DW4
+cvFsRemoveDir_3_device_not_found = 0x0021DC40;
+// src: DW4
+cvFsRemoveDir_4_vtbl_error = 0x0021DC68;
+// src: DW4
+cvFsDeleteFile_1_illegal_file_name = 0x0021DC88;
+// src: DW4
+cvFsDeleteFile_3_device_not_found = 0x0021DCD8;
+// src: DW4
+cvFsDeleteFile_4_vtbl_error = 0x0021DD00;
+// src: MESSAGE the string's own text
+E2011911_mwPlyFxCnvFrmZ16_inv_hn = 0x002217E0;
+// src: MESSAGE the string's own text
+E2011912_mwPlyFxCnvFrmZ16_no_frm = 0x00221810;
+// src: MESSAGE the string's own text
+E2011913_mwPlyFxCnvFrmZ32_inv_hn = 0x00221840;
+// src: MESSAGE the string's own text
+E2011914_mwPlyFxCnvFrmZ32_no_frm = 0x00221870;

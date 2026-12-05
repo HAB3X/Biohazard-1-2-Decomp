@@ -11,6 +11,9 @@
 #define CRI_MW D_0021CA18
 #define adxkey_err_func D_001FACCC
 #define adxkey_err_obj D_001FACD0
+#ifdef VERSION_F2   /* File 2's names for these */
+#define skg_tbl skg_prim_tbl
+#endif
 #include "dw4/string.h"
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/cri/adxenc.h"

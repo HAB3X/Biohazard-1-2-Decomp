@@ -51,3 +51,24 @@ SFtype SoftFloat_S64ToFloat(DItype u)  {
 }
 
 __asm__(".set nomove");
+
+// src: DW4 src/libgcc/libgcc2.c __fixunsdfdi
+UDItype __fixunsdfdi(DFtype a) {
+    DFtype b;
+    UDItype v;
+
+    if (a < 0) {
+        return 0;
+    }
+
+    b = (a / HIGH_WORD_COEFF);
+    v = (USItype)b;
+    v <<= WORD_SIZE;
+    a -= (DFtype)v;
+    if (a < 0) {
+        v -= (USItype)(-a);
+    } else {
+        v += (USItype)a;
+    }
+    return v;
+}

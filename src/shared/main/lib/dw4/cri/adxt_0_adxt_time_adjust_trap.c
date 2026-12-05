@@ -5,6 +5,9 @@
    Everything else of the file is a
    declaration here. */
 
+#ifdef VERSION_F2   /* File 2's names for these */
+#define adxt_time_resync_cnt adxt_time_adjust_cnt
+#endif
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/string.h"
 #include "dw4/sony/libkernl.h"

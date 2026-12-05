@@ -5,6 +5,9 @@
    Everything else of the file is a
    declaration here. */
 
+#ifdef VERSION_F2   /* File 2's names for these */
+#define D_002231B0 f2_D_00229DB0
+#endif
 #include "dw4/stdio.h"
 #include "dw4/stdlib.h"
 #include "dw4/string.h"
@@ -119,4 +122,23 @@ void UTY_AddTsum(SudStats *stats, long long value)  {
     stats->min = value < stats->min ? value : stats->min;
     stats->max = stats->max < value ? value : stats->max;
     stats->count++;
+}
+
+typedef struct SudFlagChars {
+    char *s[2];
+} SudFlagChars;
+
+extern SudFlagChars D_002231B8;     /* {"A", "D"} */
+extern SudFlagChars D_002231D0;     /* {"N", "C"} */
+extern SudFlagChars D_002231E8;     /* {"P", "I"} */
+
+// src: DW4 src/cri/sud.c SUD_SetFmtTypeToBuf
+void SUD_SetFmtTypeToBuf(char *dst, int *flags) {
+    SudFlagChars a = D_002231B8;
+    SudFlagChars b = D_002231D0;
+    SudFlagChars c = D_002231E8;
+
+    strncpy(dst + 2, a.s[flags[0]], 1);
+    strncpy(dst + 3, b.s[flags[1]], 1);
+    strncpy(dst + 4, c.s[flags[2]], 1);
 }

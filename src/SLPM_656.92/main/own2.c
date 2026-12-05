@@ -11,7 +11,7 @@ extern s32 D_00334580[];
 s32 func_001B0FB0();
 s32 func_001B10C0();
 s32 func_001B1A60();
-s32 func_001B1BD0();
+s32 func_001B0F60();
 s32 func_001C6C80(s32);
 s32 func_001C6CB0(s32);
 s32 func_001C7230(s32, s32, s32);
@@ -23,7 +23,7 @@ extern char **D_0021EC60[];     /* per language */
 
 void func_001B1DF0(void) {
     func_001B1A60();
-    func_001B1BD0();
+    func_001B0F60();
     func_001B0FB0();
     func_001B10C0();
 }

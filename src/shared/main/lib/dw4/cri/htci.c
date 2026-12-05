@@ -5,6 +5,11 @@
    Everything else of the file is a
    declaration here. */
 
+#ifdef VERSION_F2   /* File 2's names for these */
+#define htci_err_func htg_ci_err_func
+#define htci_files htg_ci_obj
+#define htci_lock htci_execserver_enter_flg
+#endif
 #include "dw4/cri/cri_cvfs.h"
 #include "dw4/string.h"
 #include "dw4/cri/svm.h"
@@ -122,7 +127,7 @@ CvFsVtbl *htCiGetInterface(void)  {
 // src: DW4 src/cri/htci.c htci_wait
 void htci_wait(void)  {
     int count;
-    /* matching construct: hand search — GCC deletes this empty loop when the test is `count >= 0` */
+    /* match: GCC deletes this empty loop when the test is `count >= 0` */
     for (count = 0x1FFF; count > -1; count -= 32) {
     }
 }
@@ -171,6 +176,42 @@ void htci_zero_padding(HtCiFile *h, int nsct)  {
 }
 
 void htCiExecHndl(HtCiFile *h);
+
+/* Finishes the handle's read once its SRD request ends (dvCiExecHndl's shape on the host file system). */
+void htCiExecHndl(HtCiFile *h)  {
+    if (h->stm == NULL) {
+        return;
+    }
+    SVM_LockVar();
+    switch (SRD_GetStat(h->stm)) {
+    case 1:
+    case 2:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        break;
+    case 9:
+        h->state = 3;
+        SRD_Destroy(h->stm);
+        h->stm = NULL;
+        break;
+    case 3:
+        h->done = h->req;
+        h->state = 1;
+        h->pos += h->req;
+        SRD_Destroy(h->stm);
+        h->stm = NULL;
+        break;
+    case 0:
+        h->state = 0;
+        SRD_Destroy(h->stm);
+        h->stm = NULL;
+        break;
+    }
+    SVM_UnlockVar();
+}
 
 // src: DW4 src/cri/htci.c htCiExecServer
 void htCiExecServer(void)  {
@@ -417,7 +458,7 @@ int htci_filesize_lower(fname)
     return (int)(htci_get_filesize64(fname) & 0xFFFFFFFF);
 }
 
-/* matching construct: old-style getter definitions called with no arguments; retail never loads a0 before these calls */
+/* match: old-style getter definitions called with no arguments; retail never loads a0 before these calls */
 // src: DW4 src/cri/htci.c htCiOptFn1
 int htCiOptFn1(void *obj, int code)  {
     int result;
@@ -581,7 +622,7 @@ int htci_load_flist(const char *name, void *buf)  {
     return 1;
 }
 
-/* matching construct: 16-variant sweep — the address sum */
+/* match: the address sum */
 // src: DW4 src/cri/htci.c get_fstate
 void get_fstate(HtCiFileLoc *out, const char *name, HtCiFileLoc *entries, int n)  {
     int i;
@@ -618,7 +659,7 @@ int htCiIsExistFcache(const char *name)  {
     return loc.size != 0;
 }
 
-/* matching construct: switch — retail tests mode 0 separately before mode 1, which an if/else does not emit. */
+/* match: retail tests mode 0 separately before mode 1, which an if/else does not emit. */
 // src: DW4 src/cri/htci.c htCiSetOpenMode
 void htCiSetOpenMode(int mode)  {
     switch (mode) {
@@ -656,3 +697,85 @@ int htci_get_opmode(void)  {
 extern char htci_root_dir[264];
 
 extern char htci_prefix[40];
+
+extern char D_0021ED90[], D_0021EDA8[];
+extern int htg_ci_dbg_out_lv;
+
+/* Stops the handle's read, waiting (up to a timeout) for it to finish (dvCiStopTr's shape). */
+void htCiStopTr(HtCiFile *h)  {
+    int count = 0;
+
+    if (h == 0) {
+        htci_call_errfn(h, D_0021ED90);
+        return;
+    }
+    if ((unsigned char)h->state < 2) {
+        return;
+    }
+    if (h->stm != 0) {
+        SRD_Break(h->stm);
+    }
+    while (1) {
+        SRD_ExecServer();
+        htCiExecServer();
+        htCiGetStat(h);
+        if (h->state != 2) {
+            break;
+        }
+        count += 1;
+        if (count > 0x63FFF6) {
+            if (htg_ci_dbg_out_lv != 2) {
+                scePrintf(D_0021EDA8);
+            }
+            break;
+        }
+        htci_wait();
+    }
+    h->state = 0;
+    h->done = 0;
+}
+
+extern char htg_rbuf[0x1000];
+extern char D_0021EEC8[], D_0021EEF8[], D_0021EF28[], D_0021EF50[];
+void close_file_all(void);
+int open_file_all(char *buf, int n);
+
+/* Reads the file list flist and fills the file cache in fcbuf (dvCiLoadFcache's shape); the bytes used. */
+#ifdef NON_MATCHING /* 19 differ: the buffer and the name length swap registers */
+int htCiLoadFcache(const char *flist, void *fcbuf, unsigned int fcsize, int maxflen)  {
+    int nent;
+    int n;
+
+    memset(htg_rbuf, 0, sizeof(htg_rbuf));
+    if (htci_dir_table.files == 0) {
+        htci_init_flist();
+    }
+    close_file_all();
+    if (flist == 0) {
+        return 0;
+    }
+    if (fcbuf == 0) {
+        if (htg_ci_dbg_out_lv == 0) {
+            scePrintf(D_0021EEC8, fcbuf);
+        }
+        return 0;
+    }
+    if (fcsize == 0) {
+        if (htg_ci_dbg_out_lv == 0) {
+            scePrintf(D_0021EEF8, fcsize);
+        }
+        return 0;
+    }
+    memset(fcbuf, 0, fcsize);
+    if (htci_load_flist(flist, htg_rbuf) == 0) {
+        if (htg_ci_dbg_out_lv == 0) {
+            scePrintf(D_0021EF28, flist);
+        }
+        htci_call_errfn(0, D_0021EF50);
+        return 0;
+    }
+    nent = (unsigned int)fcsize / (maxflen + 9);
+    n = htci_analysis_flist(fcbuf, htg_rbuf, nent, maxflen);
+    return nent * 8 + open_file_all(fcbuf, n) * (maxflen + 1);
+}
+#endif

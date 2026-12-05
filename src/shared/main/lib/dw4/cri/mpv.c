@@ -7,6 +7,9 @@
 
 #define mpv_ReportError MPVERR_SetCode
 #define mpvhook_Init func_0014FFB0
+#ifdef VERSION_F2   /* File 2's names for these */
+#define mpv_cur_hn mpvlib_mpvobj
+#endif
 #include "dw4/cri/mpv.h"
 #include "dw4/cri/mps.h"
 #include "dw4/cri/uty.h"

@@ -5172,7 +5172,7 @@ E02080846_ADXT_Pause_parameter_error = 0x00223D40;
 E02080847_ADXT_GetStatPause_parameter_error = 0x00223D68;
 E02080811_ADXT_StartAfs_parameter_error = 0x00223DF8;
 E8101202_ADXT_StartAfs_can_t_open = 0x00223E28;
-D_0021D250 = 0x00223E50;
+E02080807_ADXT_StartFname_parameter_error = 0x00223E50;
 E02080809_ADXT_StartMem2_parameter_error = 0x00223E80;
 E8101207_can_t_create_sj_ADXT_StartMem = 0x00223EB0;
 D_0021D2E0 = 0x00223EE0;
@@ -5210,16 +5210,12 @@ f2_D_00224520 = 0x00224520;
 f2_D_00224540 = 0x00224540;
 f2_D_002245A0 = 0x002245A0;
 f2_D_002245C0 = 0x002245C0;
-f2_D_002245E0 = 0x002245E0;
 cvFsIsExistFile_1_illegal_file_name = 0x00224678;
 cvFsIsExistFile_2_illegal_device_name = 0x002246A0;
 cvFsIsExistFile_3_device_not_found = 0x002246C8;
 cvFsIsExistFile_4_vtbl_error = 0x002246F0;
 cvFsGetMaxByteRate_1_handle_error = 0x00224710;
 cvFsGetMaxByteRate_2_vtbl_error = 0x00224738;
-f2_D_00224760 = 0x00224760;
-f2_D_00224840 = 0x00224840;
-f2_D_00224900 = 0x00224900;
 cvFsGetDevName_1_vtbl_error = 0x00224920;
 f2_D_00224940 = 0x00224940;
 f2_D_00224960 = 0x00224960;
@@ -5473,8 +5469,8 @@ E1122629_mwPlySetFrmSync_inv_hn = 0x00227470;
 f2_D_002274A0 = 0x002274A0;
 D_002208D0 = 0x002274D0;
 D_00220900 = 0x00227500;
-D_00220948 = 0x00227548;
-D_002209A8 = 0x002275A8;
+E301271_mwsffrm_DecideFrmType_Invalid_Pstruct = 0x00227548;
+E1122615_mwPlyRelCurFrm_inv_hn = 0x002275A8;
 mwsfd_ver_str = 0x00227648;
 mwsfd_initsfdpara = 0x002276D8;
 D_00220AE8 = 0x002276E8;
@@ -5532,9 +5528,7 @@ f2_D_002281C0 = 0x002281C0;
 D_00221698 = 0x00228298;
 D_002216D0 = 0x002282D0;
 f2_D_00228340 = 0x00228340;
-f2_D_002283E0 = 0x002283E0;
 f2_D_00228400 = 0x00228400;
-f2_D_00228440 = 0x00228440;
 D_002218A0 = 0x002284A0;
 D_002218D8 = 0x002284D8;
 D_00221920 = 0x00228520;
@@ -9079,3 +9073,72 @@ D_00239CD0 = 0x00249144;
 // File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
 // order (identical code with addresses masked) and reading the symbol each instruction names
 // File 2 addresses of data File 2's code reaches as literals (read from the twin functions)
+// File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
+// order (identical code with addresses masked) and reading the symbol each instruction names
+SFX_CnvFrmClipARGB8888 = 0x0017ACD0; // type:func
+SFX_CnvFrmClipYUV422 = 0x0017B7A8; // type:func
+// File 2 addresses of data File 2's code reaches as literals (read from the twin functions)
+// File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
+// order (identical code with addresses masked) and reading the symbol each instruction names
+func_001AFBB0 = 0x001B0800; // type:func
+func_001C9B90 = 0x001CD5F0; // type:func
+func_001CA540 = 0x001CDFC0; // type:func
+// File 2 addresses read from the same function's own code
+D_002231C8 = 0x00229DC8;
+adxstmf_nrml_ofst = 0x00200EA0;
+// File 2's copies of these File 1 functions (dropped as duplicates)
+func_00192500 = 0x001928E0; // type:func
+func_00192540 = 0x00192920; // type:func
+func_001A8B70 = 0x001A9080; // type:func
+func_001AD660 = 0x001ADDB0; // type:func
+func_001AF1C0 = 0x001AF800; // type:func
+func_001AF2C0 = 0x001AF900; // type:func
+func_001B0F60 = 0x001B1BD0; // type:func
+func_001BAD20 = 0x001BBF40; // type:func
+Ave_TcpClose = 0x001C7AB0; // type:func
+Ave_PppInit = 0x001C7FA0; // type:func
+Ave_PppDisp = 0x001C7FE0; // type:func
+Ave_PppFinish = 0x001C8130; // type:func
+Ave_NdgInit = 0x001C8340; // type:func
+Ave_NdgDisp = 0x001C8380; // type:func
+Ave_NdgPolling = 0x001C8420; // type:func
+Ave_NdgFinish = 0x001C8460; // type:func
+Ave_DhcpInit = 0x001C84A0; // type:func
+Ave_DhcpTimer = 0x001C8750; // type:func
+CCnNetMsg_CnReadTop = 0x001CE750; // type:func
+ADXT_SetOutputMono = 0x001330E8; // type:func
+// File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
+// order (identical code with addresses masked) and reading the symbol each instruction names
+// File 2 addresses of data File 2's code reaches as literals (read from the twin functions)
+// File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
+// order (identical code with addresses masked) and reading the symbol each instruction names
+cvFsChangeDir = 0x001360D0; // type:func
+cvFsMakeDir = 0x00136478; // type:func
+cvFsRemoveDir = 0x00136538; // type:func
+cvFsDeleteFile = 0x001365F8; // type:func
+mwPlyFxCnvFrmZ16 = 0x00160FA8; // type:func
+mwPlyFxCnvFrmZ32 = 0x00161050; // type:func
+cvFsChangeDir_1_illegal_directory_name = 0x002245E0;
+cvFsChangeDir_3_device_not_found = 0x00224630;
+cvFsChangeDir_4_vtbl_error = 0x00224658;
+cvFsMakeDir_1_illegal_directory_name = 0x00224760;
+cvFsMakeDir_3_device_not_found = 0x002247B0;
+cvFsMakeDir_4_vtbl_error = 0x002247D0;
+cvFsRemoveDir_1_illegal_directory_name = 0x002247F0;
+cvFsRemoveDir_3_device_not_found = 0x00224840;
+cvFsRemoveDir_4_vtbl_error = 0x00224868;
+cvFsDeleteFile_1_illegal_file_name = 0x00224888;
+cvFsDeleteFile_3_device_not_found = 0x002248D8;
+cvFsDeleteFile_4_vtbl_error = 0x00224900;
+E2011911_mwPlyFxCnvFrmZ16_inv_hn = 0x002283E0;
+E2011912_mwPlyFxCnvFrmZ16_no_frm = 0x00228410;
+E2011913_mwPlyFxCnvFrmZ32_inv_hn = 0x00228440;
+E2011914_mwPlyFxCnvFrmZ32_no_frm = 0x00228470;
+// File 2 addresses of data File 2's code reaches as literals (read from the twin functions)
+// File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
+// order (identical code with addresses masked) and reading the symbol each instruction names
+SdrAllStop = 0x001A7520; // type:func
+SdrPortClr = 0x001A7590; // type:func
+makebuff8 = 0x001A7C50; // type:func
+makebuff_ext = 0x001A7E70; // type:func
+func_001C9680 = 0x001CD0B0; // type:func

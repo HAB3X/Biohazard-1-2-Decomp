@@ -2,6 +2,7 @@
    or a pointer, depending on cmd. Matrices live in the scratchpad (0x70003700-0x70003FFF). */
 #include "common.h"
 #include "ps2mem.h"
+#include "system.h"
 
 typedef struct {
     u32 w[19];
@@ -40,18 +41,17 @@ extern u8 D_002771A0[], D_002771E0[], flACRVIEWPORT[];
 void flvecNormalize(void *p);
 void func_0019CD60(s32 mode, u32 *v);
 s32 flPS2SendTextureRegister(u32 v);
-void flPS2SendRenderState_ALPHA(u32 flags, s32 unused);
-void flPS2SendRenderState_FOGCOL(u32 v);
+s32 flPS2SendRenderState_ALPHA(u32 flags, u32 context);
+s32 flPS2SendRenderState_FOGCOL(u32 v);
 void func_00196C00(u32 v);
 void Mtx_Mul(void *out, void *a, void *b);
 void flmatrMakeViewport(s32 id, s32 a, s32 b, s32 c, s32 d, f32 e, f32 f);
-void flPS2SendRenderState_TEST(u32 flags, s32 unused);
-void flPS2SendRenderState_TEX1(u32 flags, s32 unused);
-void flPS2SendRenderState_ZBUF(u32 flags, s32 unused);
+s32 flPS2SendRenderState_TEST(u32 flags, u32 context);
+s32 flPS2SendRenderState_TEX1(u32 flags, u32 context);
+s32 flPS2SendRenderState_ZBUF(u32 flags, u32 context);
 
 #define SPR_MATRIX 0x70003700   /* 32 matrices */
 
-extern u32 D_00282150[];
 s32 func_00196C10(s32 cmd);
 s32 func_001966F0(u8 cmd);
 
@@ -518,10 +518,565 @@ s32 func_001966F0(u8 cmd) {
 }
 #endif
 
+/* the colour the frame is cleared to (0xAARRGGBB) */
 void func_00196C00(u32 v) {
-    D_00282150[0] = v;
+    flPs2State.clearColor = v;
 }
 
 s32 func_00196C10(s32 cmd) {
-    return D_00282150[0];
+    return flPs2State.clearColor;
+}
+
+/* One quadword of a GIF packet. */
+typedef union {
+    u64 ud[2];
+    u32 uw[4];
+} PktQw;
+
+extern s32 flHeight;      /* screen height */
+extern s32 flWidth;       /* screen width */
+
+u32 flPS2GetSystemTmpBuff(s32 size, s32 align);
+s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
+
+#define GS_SCISSOR(x0, x1, y0, y1) \
+    ((u64)(x0) | ((u64)(x1) << 16) | ((u64)(y0) << 32) | ((u64)(y1) << 48))
+
+/* The head of a packet of `n` quadwords of GS register writes: the DMA tag, the VIF codes (FLUSHA,
+   DIRECT) and the GIF tag (packed, A+D). */
+#define GS_AD_PACKET_HEAD(p, n)                                       \
+    (p)[0].ud[0] = ((n) + 0x70000000) | 0x80000000;                   \
+    (p)[0].uw[2] = 0x13000000;                                        \
+    (p)[0].uw[3] = (n) | 0x50000000;                                  \
+    (p)[1].ud[0] = (u64)((n) - 1) | 0x8000 | ((u64)0x10000000 << 32); \
+    (p)[1].ud[1] = 0xE
+
+/* match: this one function was built at optimization level 4 (the order of each OR in the value) */
+#pragma push
+#pragma optimization_level 4
+// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_SCISSOR
+/* Clips drawing to the rectangle (context 0 or 1, 2 for both). */
+s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context) {
+    s32 dx2;
+    s32 dy2;
+    u32 qwc;
+    u32 keep;
+    PktQw *p;
+
+    if (dx < 0) {
+        dx = 0;
+    }
+    if (dx + dw > flWidth) {
+        dw = flWidth - dx;
+    }
+    dx2 = dx + dw - 1;
+    if (dy < 0) {
+        dy = 0;
+    }
+    if (dy + dh > flHeight) {
+        dh = flHeight - dy;
+    }
+    dy2 = dy + dh - 1;
+    if (context != 2) {
+        p = (PktQw *)flPS2GetSystemTmpBuff(0x30, 0x10);
+        qwc = 2;
+    } else {
+        p = (PktQw *)flPS2GetSystemTmpBuff(0x40, 0x10);
+        qwc = 3;
+    }
+    keep = (u32)p;
+    GS_AD_PACKET_HEAD(p, qwc);
+    switch (context) {
+    case 0:
+        flPs2State.scissor1Rect[0] = dx;
+        flPs2State.scissor1Rect[1] = dy;
+        flPs2State.scissor1Rect[2] = dx2;
+        flPs2State.scissor1Rect[3] = dy2;
+        flPs2State.scissor1 = GS_SCISSOR(dx, dx2, dy, dy2);
+        p[2].ud[0] = GS_SCISSOR(dx, dx2, dy, dy2);
+        p[2].ud[1] = 0x40;
+        break;
+    case 1:
+        flPs2State.scissor2Rect[0] = dx;
+        flPs2State.scissor2Rect[1] = dy;
+        flPs2State.scissor2Rect[2] = dx2;
+        flPs2State.scissor2Rect[3] = dy2;
+        flPs2State.scissor2 = GS_SCISSOR(dx, dx2, dy, dy2);
+        p[2].ud[0] = GS_SCISSOR(dx, dx2, dy, dy2);
+        p[2].ud[1] = 0x41;
+        break;
+    case 2:
+        flPs2State.scissor1Rect[0] = dx;
+        flPs2State.scissor1Rect[1] = dy;
+        flPs2State.scissor1Rect[2] = dx2;
+        flPs2State.scissor1Rect[3] = dy2;
+        flPs2State.scissor1 = GS_SCISSOR(dx, dx2, dy, dy2);
+        flPs2State.scissor2Rect[0] = dx;
+        flPs2State.scissor2Rect[1] = dy;
+        flPs2State.scissor2Rect[2] = dx2;
+        flPs2State.scissor2Rect[3] = dy2;
+        flPs2State.scissor2 = GS_SCISSOR(dx, dx2, dy, dy2);
+        p[2].ud[0] = GS_SCISSOR(dx, dx2, dy, dy2);
+        p[2].ud[1] = 0x40;
+        p[3].ud[0] = GS_SCISSOR(dx, dx2, dy, dy2);
+        p[3].ud[1] = 0x41;
+        break;
+    }
+    DmaQueue_AddChain(0, keep & 0x0FFFFFFF, (u32 *)keep, &flPs2VIF1Control);
+    return 1;
+}
+#pragma pop
+
+// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_ZBUF
+/* Depth writes on or off (flag 0x8000). */
+s32 flPS2SendRenderState_ZBUF(u32 state, u32 context) {
+    u32 qwc;
+    u32 keep;
+    s32 zmsk;
+    u64 zbuf;
+    PktQw *p;
+
+    zmsk = (state & 0x8000) != 0x8000;
+    zbuf = (u64)(s32)(flPs2State.zbp >> 5) | (u64)((s64)flPs2State.zPsm << 24) | ((u64)zmsk << 32);
+    if (context != 2) {
+        p = (PktQw *)flPS2GetSystemTmpBuff(0x30, 0x10);
+        qwc = 2;
+    } else {
+        p = (PktQw *)flPS2GetSystemTmpBuff(0x40, 0x10);
+        qwc = 3;
+    }
+    keep = (u32)p;
+    GS_AD_PACKET_HEAD(p, qwc);
+    switch (context) {
+    case 0:
+        p[2].ud[0] = flPs2State.zbuf[0] = zbuf;
+        p[2].ud[1] = 0x4E;
+        break;
+    case 1:
+        p[2].ud[0] = flPs2State.zbuf[1] = zbuf;
+        p[2].ud[1] = 0x4F;
+        break;
+    case 2:
+        p[2].ud[0] = flPs2State.zbuf[1] = flPs2State.zbuf[0] = zbuf;
+        p[2].ud[1] = 0x4E;
+        p[3].ud[0] = zbuf;
+        p[3].ud[1] = 0x4F;
+        break;
+    }
+    DmaQueue_AddChain(0, keep & 0x0FFFFFFF, (u32 *)keep, &flPs2VIF1Control);
+    return 1;
+}
+
+// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_TEST
+/* The alpha and depth test, from flags 0x380000 (alpha function), 0x7000 (depth function) and the
+   alpha reference. */
+s32 flPS2SendRenderState_TEST(u32 state, u32 context) {
+    u32 qwc;
+    u32 keep;
+    s32 atst;
+    s32 aref;
+    s32 ztst;
+    u64 test;
+    PktQw *p;
+
+    aref = D_0023BA74;
+    if (aref == 0xFF) {
+        aref = 0x80;
+    } else if (aref != 0) {
+        aref = aref >> 1;
+        if (aref == 0) {
+            aref = 1;
+        }
+    }
+    switch (state & 0x380000) {
+    case 0x0:
+        atst = 0;
+        break;
+    case 0x380000:
+        atst = 1;
+        break;
+    case 0x80000:
+        atst = 2;
+        break;
+    case 0x180000:
+        atst = 3;
+        break;
+    case 0x100000:
+        atst = 4;
+        break;
+    case 0x300000:
+        atst = 5;
+        break;
+    case 0x200000:
+        atst = 6;
+        break;
+    case 0x280000:
+        atst = 7;
+        break;
+    }
+    switch (state & 0x7000) {
+    case 0x1000:
+        ztst = 3;
+        break;
+    case 0x3000:
+        ztst = 2;
+        break;
+    case 0x7000:
+        ztst = 1;
+        break;
+    case 0x0:
+        ztst = 0;
+        break;
+    case 0x2000:
+    case 0x5000:
+    case 0x4000:
+    case 0x6000:
+        ztst = 1;
+        break;
+    }
+    /* TEST: ATE 1, ATST, AREF, ZTE 1, ZTST */
+    test = (u64)((s64)aref << 4) | ((u64)((s64)atst << 1) | 1) | 0x10000 | (u64)((s64)ztst << 17);
+    if (context != 2) {
+        p = (PktQw *)flPS2GetSystemTmpBuff(0x30, 0x10);
+        qwc = 2;
+    } else {
+        p = (PktQw *)flPS2GetSystemTmpBuff(0x40, 0x10);
+        qwc = 3;
+    }
+    keep = (u32)p;
+    GS_AD_PACKET_HEAD(p, qwc);
+    switch (context) {
+    case 0:
+        p[2].ud[0] = flPs2State.test[0] = test;
+        p[2].ud[1] = 0x47;
+        break;
+    case 1:
+        p[2].ud[0] = flPs2State.test[1] = test;
+        p[2].ud[1] = 0x48;
+        break;
+    case 2:
+        p[2].ud[0] = flPs2State.test[1] = flPs2State.test[0] = test;
+        p[2].ud[1] = 0x47;
+        p[3].ud[0] = test;
+        p[3].ud[1] = 0x48;
+        break;
+    }
+    DmaQueue_AddChain(0, keep & 0x0FFFFFFF, (u32 *)keep, &flPs2VIF1Control);
+    return 1;
+}
+
+#define GS_ALPHA(a, b, c, d, fix) \
+    ((u64)(a) | ((u64)(b) << 2) | ((u64)(c) << 4) | ((u64)(d) << 6) | ((u64)(fix) << 32))
+
+// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_ALPHA
+/* The blend equation from flags 0xC00 (operation), 0xF0 (destination) and 0xF (source); without
+   flag 0x1000000, blending is off. Returns 0 for a combination there is no equation for. */
+s32 flPS2SendRenderState_ALPHA(u32 state, u32 context) {
+    u32 qwc;
+    u32 keep;
+    u64 alpha;
+    PktQw *p;
+    u32 blend_ope;
+
+    if (context != 2) {
+        p = (PktQw *)flPS2GetSystemTmpBuff(0x30, 0x10);
+        qwc = 2;
+    } else {
+        p = (PktQw *)flPS2GetSystemTmpBuff(0x40, 0x10);
+        qwc = 3;
+    }
+    keep = (u32)p;
+    GS_AD_PACKET_HEAD(p, qwc);
+    blend_ope = state & 0xC00;
+
+    if (blend_ope == 0) {
+        switch (state & 0xF) {
+        case 0x1:
+            switch (state & 0xF0) {
+            case 0x10:
+                alpha = GS_ALPHA(0, 2, 2, 1, 128);
+                break;
+            case 0x0:
+                alpha = GS_ALPHA(0, 2, 2, 2, 128);
+                break;
+            case 0x20:
+                alpha = GS_ALPHA(1, 2, 0, 0, 0);
+                break;
+            case 0x30:
+                alpha = GS_ALPHA(2, 1, 0, 0, 0);
+                break;
+            case 0x40:
+                alpha = GS_ALPHA(1, 2, 1, 0, 0);
+                break;
+            case 0x50:
+                alpha = GS_ALPHA(2, 1, 1, 0, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x0:
+            switch (state & 0xF0) {
+            case 0x10:
+                alpha = GS_ALPHA(2, 2, 2, 1, 128);
+                break;
+            case 0x0:
+                alpha = GS_ALPHA(2, 2, 2, 2, 128);
+                break;
+            case 0x20:
+                alpha = GS_ALPHA(1, 2, 0, 2, 0);
+                break;
+            case 0x30:
+                alpha = GS_ALPHA(2, 1, 0, 1, 0);
+                break;
+            case 0x40:
+                alpha = GS_ALPHA(1, 2, 1, 2, 0);
+                break;
+            case 0x50:
+                alpha = GS_ALPHA(2, 1, 1, 1, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x2:
+            switch (state & 0xF0) {
+            case 0x10:
+                alpha = GS_ALPHA(0, 2, 0, 1, 0);
+                break;
+            case 0x0:
+                alpha = GS_ALPHA(0, 2, 0, 2, 0);
+                break;
+            case 0x30:
+                alpha = GS_ALPHA(0, 1, 0, 1, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x3:
+            switch (state & 0xF0) {
+            case 0x0:
+                alpha = GS_ALPHA(2, 0, 0, 0, 0);
+                break;
+            case 0x20:
+                alpha = GS_ALPHA(1, 0, 0, 0, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x4:
+            switch (state & 0xF0) {
+            case 0x10:
+                alpha = GS_ALPHA(0, 2, 1, 1, 0);
+                break;
+            case 0x0:
+                alpha = GS_ALPHA(0, 2, 1, 2, 0);
+                break;
+            case 0x50:
+                alpha = GS_ALPHA(0, 1, 1, 1, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x5:
+            switch (state & 0xF0) {
+            case 0x0:
+                alpha = GS_ALPHA(2, 0, 1, 0, 0);
+                break;
+            case 0x40:
+                alpha = GS_ALPHA(1, 0, 1, 0, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        default:
+            return 0;
+        }
+    } else if (blend_ope == 0x400) {
+        switch (state & 0xF) {
+        case 0x1:
+            switch (state & 0xF0) {
+            case 0x10:
+                alpha = GS_ALPHA(0, 9, 8, 0, 128);
+                break;
+            case 0x0:
+                alpha = GS_ALPHA(2, 10, 2, 0, 128);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x0:
+            switch (state & 0xF0) {
+            case 0x10:
+                alpha = GS_ALPHA(2, 9, 8, 0, 128);
+                break;
+            case 0x0:
+                alpha = GS_ALPHA(2, 10, 8, 0, 128);
+                break;
+            case 0x20:
+                alpha = GS_ALPHA(2, 1, 0, 2, 0);
+                break;
+            case 0x40:
+                alpha = GS_ALPHA(2, 1, 1, 2, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x2:
+            switch (state & 0xF0) {
+            case 0x0:
+                alpha = GS_ALPHA(0, 2, 0, 2, 0);
+                break;
+            case 0x20:
+                alpha = GS_ALPHA(0, 1, 0, 2, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x3:
+            switch (state & 0xF0) {
+            case 0x0:
+                alpha = GS_ALPHA(2, 0, 0, 0, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x4:
+            switch (state & 0xF0) {
+            case 0x0:
+                alpha = GS_ALPHA(0, 2, 1, 2, 0);
+                break;
+            case 0x40:
+                alpha = GS_ALPHA(0, 1, 1, 2, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x5:
+            switch (state & 0xF0) {
+            case 0x0:
+                alpha = GS_ALPHA(2, 1, 1, 1, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        default:
+            return 0;
+        }
+    } else if (blend_ope == 0x800) {
+        switch (state & 0xF) {
+        case 0x1:
+            switch (state & 0xF0) {
+            case 0x10:
+                alpha = GS_ALPHA(1, 0, 2, 2, 128);
+                break;
+            case 0x0:
+                alpha = GS_ALPHA(2, 0, 2, 2, 128);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x0:
+            switch (state & 0xF0) {
+            case 0x10:
+                alpha = GS_ALPHA(1, 2, 2, 2, 128);
+                break;
+            case 0x0:
+                alpha = GS_ALPHA(2, 2, 2, 2, 128);
+                break;
+            case 0x20:
+                alpha = GS_ALPHA(1, 2, 0, 2, 0);
+                break;
+            case 0x30:
+                alpha = GS_ALPHA(2, 1, 0, 1, 0);
+                break;
+            case 0x40:
+                alpha = GS_ALPHA(1, 2, 1, 2, 0);
+                break;
+            case 0x50:
+                alpha = GS_ALPHA(2, 1, 1, 1, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x2:
+            switch (state & 0xF0) {
+            case 0x0:
+                alpha = GS_ALPHA(2, 0, 0, 2, 0);
+                break;
+            case 0x20:
+                alpha = GS_ALPHA(1, 0, 0, 2, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 0x4:
+            switch (state & 0xF0) {
+            case 0x0:
+                alpha = GS_ALPHA(2, 0, 1, 2, 0);
+                break;
+            case 0x40:
+                alpha = GS_ALPHA(1, 0, 1, 2, 0);
+                break;
+            default:
+                return 0;
+            }
+            break;
+        default:
+            return 0;
+        }
+    }
+
+    if (!(state & 0x01000000)) {
+        alpha = GS_ALPHA(0, 2, 2, 2, 128);
+    }
+
+    switch (context) {
+    case 0:
+        p[2].ud[0] = alpha;
+        p[2].ud[1] = 0x42;
+        break;
+    case 1:
+        p[2].ud[0] = alpha;
+        p[2].ud[1] = 0x43;
+        break;
+    case 2:
+        p[2].ud[0] = alpha;
+        p[2].ud[1] = 0x42;
+        p[3].ud[0] = alpha;
+        p[3].ud[1] = 0x43;
+        break;
+    }
+    DmaQueue_AddChain(0, keep & 0x0FFFFFFF, (u32 *)keep, &flPs2VIF1Control);
+    return 1;
+}
+
+// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_FOGCOL
+/* Sends the fog colour (0xRRGGBB). */
+s32 flPS2SendRenderState_FOGCOL(u32 fogcol) {
+    PktQw *p;
+
+    p = (PktQw *)flPS2GetSystemTmpBuff(0x30, 0x10);
+    p[0].ud[0] = (2 + 0x70000000) | 0x80000000;
+    p[0].uw[2] = 0x13000000;
+    p[0].uw[3] = 2 | 0x51000000;
+    p[1].ud[0] = (u64)1 | 0x8000 | ((u64)0x10000000 << 32);
+    p[1].ud[1] = 0xE;
+    p[2].ud[0] = (u64)((fogcol >> 16) & 0xFF) | ((u64)((fogcol >> 8) & 0xFF) << 8) | ((u64)(fogcol & 0xFF) << 16);
+    p[2].ud[1] = 0x3D;
+    DmaQueue_AddChain(0, (u32)p & 0x0FFFFFFF, (u32 *)p, &flPs2VIF1Control);
+    return 1;
 }

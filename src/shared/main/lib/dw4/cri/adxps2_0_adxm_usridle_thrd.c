@@ -49,3 +49,37 @@ void adxm_usridle_thrd(void *arg)  {
 }
 
 void adxm_SleepThread(void);
+
+extern long long adxm_mwidle_cnt;
+extern volatile int adxm_mwidleproc_exec_flag;
+extern volatile long long adxm_mwidle_loop, adxm_mwidle_exit;
+extern volatile int adxm_id_usridle;
+int SVM_ExecSvrMwIdle(void);
+int adxm_IsSetupThrdEx(void);
+int adxm_ResumeThread(int threadId);
+void adxm_WakeupThread(int threadId);
+
+/* The middleware idle thread: runs SVM's idle server, and wakes the user idle thread when there is nothing to do. */
+void adxm_mwidle_proc(void *arg)  {
+    int busy;
+    while (adxm_mwidle_loop == 0) {
+        adxm_mwidle_cnt++;
+        ADXM_SET_BUSY(adxm_mwidleproc_exec_flag);
+        busy = SVM_ExecSvrMwIdle();
+        adxm_mwidleproc_exec_flag = 0;
+        if (adxm_border_request == 1) {
+            adxm_border_request = 0;
+            adxm_SleepThread();
+        }
+        if (busy == 0) {
+            if (adxm_IsSetupThrdEx() == 1) {
+                if (adxm_ResumeThread(adxm_id_usridle) == adxm_id_usridle) {
+                    adxm_WakeupThread(adxm_id_usridle);
+                }
+            }
+            adxm_SleepThread();
+        }
+    }
+    adxm_mwidle_exit = 1;
+    ExitDeleteThread();
+}

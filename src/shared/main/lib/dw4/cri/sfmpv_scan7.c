@@ -4,6 +4,7 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
+#define SFCON_ReadTotSmplQue func_00167D00
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */
@@ -32,4 +33,27 @@ int sfmpv_CalcVideoTotTime(SfdPly *player)  {
     tc.add++;
     SFTIM_Tc2Time(&tc, &position, &size);
     return position - state->time;
+}
+
+// src: DW4 src/cri/sfmpv.c sfmpv_CalcAudioTotTime
+int sfmpv_CalcAudioTotTime(SfdPly *player) {
+    SfdTim *timer = &player->tim;
+    int samples;
+    int rate;
+    int unit;
+    int t;
+
+    if (player->cre.trnConfig->fns[3] != sfadx_handler) {
+        samples = 0;
+        rate = 44100;
+    } else if (SFCON_ReadTotSmplQue(player, &samples, &rate) == 0) {
+        return -1;
+    }
+    unit = player->tim.state.unit;
+    timer->queue.samples += samples;
+    t = UTY_MulDiv(timer->queue.samples, unit, rate) - timer->tally.total;
+    if (t < 0) {
+        t = 0;
+    }
+    return t;
 }

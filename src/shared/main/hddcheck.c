@@ -384,7 +384,6 @@ void func_001BBDC0(HddJob *job) {
     job->unk0++;
 }
 
-#ifdef NON_MATCHING   /* the second file's descriptor is read back from its register for the first seek */
 /* Install step: loads two files off the disc into the job's buffer, the second on the next 64 bytes. */
 void func_001BBE80(HddJob *job) {
     char path[0x100];
@@ -392,6 +391,7 @@ void func_001BBE80(HddJob *job) {
     s32 size;
     s32 size2;
     s32 fd2;
+    s32 r;
 
     func_001BC780(path, D_00239FD8);
     if ((fd = sceOpen(path, 1, 0)) >= 0) {
@@ -402,11 +402,12 @@ void func_001BBE80(HddJob *job) {
         job->unk30 = size;
         job->unk3C = job->unkC + (size + 0x3F) / 64 * 64;
         func_001BC780(path, D_00239FDC);
-        if ((fd2 = sceOpen(path, 1, 0)) < 0) {
-            func_001BBD30(job, fd2);
+        /* match: the first uses read the call's result, later ones the saved descriptor */
+        if ((r = fd2 = sceOpen(path, 1, 0)) < 0) {
+            func_001BBD30(job, r);
             return;
         }
-        size2 = sceLseek(fd2, 0, 2);
+        size2 = sceLseek(r, 0, 2);
         sceLseek(fd2, 0, 0);
         sceRead(fd2, job->unk3C, size2);
         sceClose(fd2);
@@ -414,7 +415,6 @@ void func_001BBE80(HddJob *job) {
         job->unk0++;
     }
 }
-#endif
 
 /* Install step: creates the game's partition from the largest size chosen, adds the others as sub-partitions
    and writes the first loaded file into it. */

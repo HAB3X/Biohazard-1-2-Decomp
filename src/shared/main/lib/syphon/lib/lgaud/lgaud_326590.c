@@ -63,3 +63,14 @@ extern void addhour(T326690* t);
 #endif /* merge_units */
 #undef addhour /* merge_units */
 #undef subhour /* merge_units */
+
+// src: SYPHON src/lib/lgaud/lgaud_326590.c subhour
+void subhour(T326668* t)
+{
+    if (t->hour == 0) {
+        t->hour = 23;
+        subdate(t);
+    } else {
+        t->hour--;
+    }
+}

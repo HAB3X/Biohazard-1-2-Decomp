@@ -5,6 +5,9 @@
    Everything else of the file is a
    declaration here. */
 
+#ifdef VERSION_F2   /* File 2's names for these */
+#define cft_max_alpha cftlibwork
+#endif
 #include "dw4/cri/cft.h"
 
 typedef struct CftPlane {

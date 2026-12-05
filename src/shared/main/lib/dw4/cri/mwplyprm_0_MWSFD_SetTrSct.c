@@ -5,6 +5,9 @@
    Everything else of the file is a
    declaration here. */
 
+#ifdef VERSION_F2   /* File 2's names for these */
+#define MWSTM_SetTrSct func_00164108
+#endif
 #include "dw4/cri/mwply.h"
 #include "dw4/cri/lsc.h"
 #include "dw4/cri/cri_mwsfd.h"

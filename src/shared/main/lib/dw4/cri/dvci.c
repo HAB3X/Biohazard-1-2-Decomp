@@ -11,6 +11,10 @@
 #define dvci_rd_sync dvg_ci_rdmode
 #define dvci_rdmode dvg_ci_cdrmode
 #define dvci_root_dir dvg_ci_root_dir
+#ifdef VERSION_F2   /* File 2's names for these */
+#define dvci_err_func dvg_ci_err_func
+#define dvci_lock dvci_execserver_enter_flg
+#endif
 #include "dw4/cri/cri_cvfs.h"
 #include "dw4/stdlib.h"
 #include "dw4/string.h"

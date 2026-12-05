@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* Capcom's flPS2 texture manager (the error messages name it): loading TIM2 pictures into
    textures and palettes, VRAM allocation and the GS upload packets. */
 #include "fltex.h"
@@ -14,7 +15,7 @@ u32 flPS2GetSystemBuffAdrs(s32 handle);
 u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 s32 flLogOut(const char *fmt, ...);
-void flPS2Conv4_8_32(s16 w, s16 h, u8 *src, u8 *dst, s32 is8bit);
+void flPS2Conv4_8_32(s32 w, s32 h, u8 *src, u8 *dst, s32 is8bit);
 
 u128 *flPS2DmaAddRefTag(u128 *p, s32 qwc, u32 addr, s32 irq);
 u128 *flPS2DmaAddRefeTag(u128 *p, s32 qwc, u32 addr, s32 irq);
@@ -22,7 +23,7 @@ u32 *flPS2DmaAddEndTag(u32 *tag, s32 qwc, s32 irq, s32 unused);
 u128 *Dma_BuildLoadImage(u128 *p, s32 irq, u32 src, u32 size, s16 dbp, s16 dbw, s16 psm, s16 dsax, s16 dsay, s16 w,
                          s16 h);
 void flPS2VIF1MakeEndLoadImage(u128 *p, s32 irq);
-void flMemcpy(s8 *dst, s8 *src, s32 size);
+void flMemcpy(void *dst, void *src, u32 size);
 s16 flPS2GetTextureBuffWidth(s16 n);
 s32 flPS2GetTextureSize(s32 psm, s16 w, s16 h, s32 mips);
 s32 flPS2GetTextureInfoFromContext(PixFormat *fmt, s32 mips, s32 handle, u32 owner);
@@ -501,5 +502,272 @@ s32 func_0019CCB0(u32 pal) {
     }
     Mem_Fill(t, 0, sizeof(FlTexture));
     gPalCount--;
+    return 1;
+}
+
+s32 func_001A41A0(PixFormat *fmt, u8 *bmp);   /* the pixel format of a BMP file */
+u8 *plBMPGetPixelAddressFromImage(u8 *bmp);
+
+/* A texture from a 24-bit BMP file in memory (stored bottom-up, B G R); 0 for any other depth. */
+// src: sf3-3s-decomp flps2etc.c flCreateTextureFromBMP_mem
+u32 func_0018DCB0(u8 *bmp, u32 flag) {
+    s32 x;
+    s32 y;
+    FlTexture *t;
+    u8 *keep;
+    u8 r;
+    u8 *src;
+    u32 th;
+    u8 *dst;
+    u8 g;
+    u8 b;
+    PixFormat fmt;
+
+    th = Tex_FindFree();
+    t = &flTexture[(th & 0xFFFF) - 1];
+    func_001A41A0(&fmt, bmp);
+    if (fmt.bpp != 3) {
+        return 0;
+    }
+    flPS2GetTextureInfoFromContext(&fmt, 1, th, flag);
+    t->mem = Mem_Alloc(t->size, 2);
+    dst = (u8 *)flPS2GetSystemBuffAdrs(t->mem);
+    keep = plBMPGetPixelAddressFromImage(bmp);
+    switch (fmt.bpp) {
+    case 3:
+        for (y = 0; y < fmt.height; y++) {
+            for (x = 0; x < fmt.width; x++) {
+                src = keep + x * fmt.bpp + (fmt.height - 1 - y) * fmt.pitch;
+                b = *src++;
+                g = *src++;
+                r = *src++;
+                *dst++ = r;
+                *dst++ = g;
+                *dst++ = b;
+            }
+        }
+        break;
+    default:
+        return 0;
+    }
+    flPS2CreateTextureHandle(th, flag);
+    return th;
+}
+
+s32 func_0019D770(PixFormat *lpSrc, PixFormat *lpDst, u32 direction, u32 type);
+
+char *mflTemporaryUse(s32 size);
+extern char D_00223A80[];   /* "Not supported texture bit depth @flPS2ConvertTextureFromContext" */
+
+/* Fills the texture's memory from its mip levels' contexts, converting pixel formats and swizzling. */
+// src: sf3-3s-decomp flps2vram.c flPS2ConvertTextureFromContext
+s32 flPS2ConvertTextureFromContext(PixFormat *lpcontext, FlTexture *t, u32 type) {
+    u32 lp0;
+    s32 dw;
+    s32 dh;
+    PixFormat tcon;
+    u8 *dst_ptr;
+    s32 tex_size;
+
+    t->mem = Mem_Alloc(t->size, 2);
+    dst_ptr = (u8 *)flPS2GetSystemBuffAdrs(t->mem);
+    tcon.bpp = lpcontext->bpp;
+    tcon.flags = lpcontext->flags;
+    dw = t->w;
+    dh = t->h;
+    for (lp0 = 0; lp0 < t->mips; lp0++) {
+        tcon.width = dw;
+        tcon.height = dh;
+        tcon.pitch = tcon.width * tcon.bpp;
+        switch (t->psm) {
+        default:
+            flLogOut(D_00223A80);
+            break;
+        case 0x14:
+            tex_size = (dw * dh) >> 1;
+            if (t->swizzled == 0) {
+                flMemcpy(dst_ptr, lpcontext->pixels, t->size);
+            } else {
+                tcon.pixels = mflTemporaryUse(tex_size);
+                flMemcpy(tcon.pixels, lpcontext->pixels, tex_size);
+                flPS2Conv4_8_32(dw, dh, tcon.pixels, dst_ptr, 0);
+            }
+            break;
+        case 0x13:
+            tex_size = dw * dh;
+            if (t->swizzled == 0) {
+                flMemcpy(dst_ptr, lpcontext->pixels, t->size);
+            } else {
+                tcon.pixels = mflTemporaryUse(tex_size);
+                flMemcpy(tcon.pixels, lpcontext->pixels, tex_size);
+                flPS2Conv4_8_32(dw, dh, tcon.pixels, dst_ptr, 1);
+            }
+            break;
+        case 2:
+            tex_size = dw * dh * 2;
+            tcon.pixels = dst_ptr;
+            tcon.r.bits = 5;
+            tcon.r.shift = 0xA;
+            tcon.r.mask = 0x1F;
+            tcon.g.bits = 5;
+            tcon.g.shift = 5;
+            tcon.g.mask = 0x1F;
+            tcon.b.bits = 5;
+            tcon.b.shift = 0;
+            tcon.b.mask = 0x1F;
+            tcon.a.bits = 1;
+            tcon.a.shift = 0xF;
+            tcon.a.mask = 1;
+            tcon.r.shift = 0;
+            tcon.b.shift = 0xA;
+            tcon.g.bits = 5;
+            tcon.g.mask = 0x1F;
+            func_0019D770(lpcontext, &tcon, 0, type);
+            break;
+        case 1:
+            tex_size = dw * dh * 4;
+            tcon.pixels = dst_ptr;
+            tcon.r.bits = 8;
+            tcon.r.shift = 0x10;
+            tcon.r.mask = 0xFF;
+            tcon.g.bits = 8;
+            tcon.g.shift = 8;
+            tcon.g.mask = 0xFF;
+            tcon.b.bits = 8;
+            tcon.b.shift = 0;
+            tcon.b.mask = 0xFF;
+            tcon.a.bits = 0;
+            tcon.a.shift = 0;
+            tcon.a.mask = 0;
+            tcon.r.shift = 0;
+            tcon.b.shift = 0x10;
+            func_0019D770(lpcontext, &tcon, 0, type);
+            break;
+        case 0:
+            tex_size = dw * dh * 4;
+            tcon.pixels = dst_ptr;
+            tcon.r.bits = 8;
+            tcon.r.shift = 0x10;
+            tcon.r.mask = 0xFF;
+            tcon.g.bits = 8;
+            tcon.g.shift = 8;
+            tcon.g.mask = 0xFF;
+            tcon.b.bits = 8;
+            tcon.b.shift = 0;
+            tcon.b.mask = 0xFF;
+            tcon.a.bits = 8;
+            tcon.a.shift = 0x18;
+            tcon.a.mask = 0xFF;
+            tcon.r.shift = 0;
+            tcon.b.shift = 0x10;
+            func_0019D770(lpcontext, &tcon, 0, type);
+            break;
+        }
+        dst_ptr = &dst_ptr[tex_size];
+        dw >>= 1;
+        dh >>= 1;
+        lpcontext++;
+    }
+    return 1;
+}
+
+extern u8 D_00212CE0[32];   /* a 256-colour palette's entry order in GS memory (CSM1) */
+
+/* Converts a context's pixels to another's format: direction 0 to GS alpha (0-0x80), else back;
+   type 1 reorders a 256-colour palette. */
+// src: sf3-3s-decomp flps2vram.c flPS2ConvertContext
+s32 func_0019D770(PixFormat *lpSrc, PixFormat *lpDst, u32 direction, u32 type) {
+    s32 x;
+    s32 y;
+    u32 r;
+    u32 g;
+    u32 b;
+    u32 a;
+    u32 color;
+    u32 wk0;
+    u32 wk1;
+    u8 *keep_src;
+    u8 *keep_dst;
+    u8 *src;
+    u8 *dst;
+
+    keep_src = (u8 *)lpSrc->pixels;
+    keep_dst = (u8 *)lpDst->pixels;
+    wk0 = 0;
+    wk1 = 0;
+
+    for (y = 0; y < lpDst->height; y++) {
+        for (x = 0; x < lpDst->width; x++) {
+            if ((type == 1) && (direction == 1)) {
+                src = keep_src;
+                src += lpSrc->bpp * ((wk0 & 0xE0) + D_00212CE0[wk0 & 0x1F]);
+            } else {
+                src = keep_src + wk1;
+                wk1 += lpSrc->bpp;
+            }
+
+            switch (lpSrc->bpp) {
+            case 2:
+                color = ((u16 *)src)[0];
+                break;
+
+            case 3:
+                color = (src[2] << 16) | (src[1] << 8) | src[0];
+                break;
+
+            case 4:
+                color = ((u32 *)src)[0];
+                break;
+            }
+
+            r = (lpSrc->r.mask & (color >> lpSrc->r.shift)) << (8 - lpSrc->r.bits);
+            g = (lpSrc->g.mask & (color >> lpSrc->g.shift)) << (8 - lpSrc->g.bits);
+            b = (lpSrc->b.mask & (color >> lpSrc->b.shift)) << (8 - lpSrc->b.bits);
+            a = (lpSrc->a.mask & (color >> lpSrc->a.shift)) << (8 - lpSrc->a.bits);
+
+            if ((type == 1) && (direction == 0)) {
+                dst = keep_dst;
+                dst += lpDst->bpp * ((wk0 & 0xE0) + D_00212CE0[wk0 & 0x1F]);
+            } else {
+                dst = keep_dst + (lpDst->pitch * y) + (lpDst->bpp * x);
+            }
+
+            if (direction == 0) {
+                if (a == 0xFF) {
+                    a = 0x80;
+                } else {
+                    a >>= 1;
+                }
+            } else if (a == 0x80) {
+                a = 0xFF;
+            } else {
+                a *= 2;
+            }
+
+            color = ((lpDst->a.mask & (a >> (8 - lpDst->a.bits))) << lpDst->a.shift) |
+                    (((lpDst->b.mask & (b >> (8 - lpDst->b.bits))) << lpDst->b.shift) |
+                     (((lpDst->r.mask & (r >> (8 - lpDst->r.bits))) << lpDst->r.shift) |
+                      ((lpDst->g.mask & (g >> (8 - lpDst->g.bits))) << lpDst->g.shift)));
+
+            switch (lpSrc->bpp) {
+            case 2:
+                ((u16 *)dst)[0] = color;
+                break;
+
+            case 3:
+                dst[0] = r;
+                dst[1] = g;
+                dst[2] = b;
+                break;
+
+            case 4:
+                ((u32 *)dst)[0] = color;
+                break;
+            }
+
+            wk0 += 1;
+        }
+    }
+
     return 1;
 }

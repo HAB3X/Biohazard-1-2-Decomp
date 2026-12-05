@@ -162,6 +162,10 @@ void func_001B9140(s32 frames) {
 }
 
 /* Before the frame is sent */
+#ifdef VERSION_F2
+void func_001AC0E0(void);
+#endif
+
 void func_001B91F0(void) {
     if (D_0023BB64 != 0) {
         func_001AE290();
@@ -170,6 +174,9 @@ void func_001B91F0(void) {
         func_001B28C0();
         func_001BA6C0();
         render_end();
+#ifdef VERSION_F2
+        func_001AC0E0();
+#endif
     }
 }
 

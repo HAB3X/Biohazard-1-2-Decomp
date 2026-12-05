@@ -1,5 +1,8 @@
 /* Text: a font file (DATA\ROM\FONT\*), glyphs uploaded to GS memory as they're used, one sprite per
    character. Strings are Shift-JIS with two tags: <c n> picks a colour, <p n> centres the line. */
+#ifdef VERSION_F2   /* File 2's name */
+#define func_001B5FB0 func_001B7130
+#endif
 #include "mh2/ee_stdarg.h"
 #include "system.h"
 #include "sce.h"
@@ -188,6 +191,27 @@ u32 *func_001B55A0(u32 *p, s32 size) {
     ((u64 *)p)[6] = ((s64)m << 14) | 0xA | ((s64)m << 34);
     ((u64 *)p)[7] = 8;
     return p + 16;
+}
+
+/* The same as func_001B55A0's packet, then the Z buffer register with writes masked. */
+u32 *func_001B5620(u32 *p, s32 size) {
+    u32 zbp = flPs2State.zbp >> 5;
+    u32 zpsm = flPs2State.zPsm;
+    s64 m = size - 1;
+
+    p[0] = 0x10000004;
+    p[1] = 0;
+    p[2] = 0;
+    p[3] = 0x51000004;
+    ((u64 *)p)[2] = 3 | ((u64)0x10000000 << 32);
+    ((u64 *)p)[3] = 0xE;
+    ((u64 *)p)[4] = 0x44;
+    ((u64 *)p)[5] = 0x42;
+    ((u64 *)p)[6] = (m << 14) | 0xA | (m << 34);
+    ((u64 *)p)[7] = 8;
+    ((u64 *)p)[8] = (u64)zbp | ((u64)zpsm << 24) | ((u64)1 << 32);
+    ((u64 *)p)[9] = 0x4E;
+    return p + 20;
 }
 
 /* Upload the palettes */
@@ -1077,4 +1101,89 @@ u32 *func_001B5BE0(u32 *p, u32 n) {
     p[3] = 0;
     DmaQueue_AddChain(0, n & 0x0FFFFFFF, p, flPs2VIF1Control);
     return p + 4;
+}
+
+/* The debug text printer: cell size, cursor, the sprite's depth and colour, and the packet. */
+typedef struct {
+    u32 cw;             /* 0x00 */
+    u32 ch;             /* 0x04 */
+    u32 col;            /* 0x08 */
+    u32 row;            /* 0x0C */
+    u32 z;              /* 0x10 */
+    u32 color;          /* 0x14 */
+    s32 keepColumn;     /* 0x18: new lines return to the string's first column, else to 0 */
+    u8 unk1C[0x44 - 0x1C];
+    u64 *packet;        /* 0x44 */
+    u32 max;            /* 0x48: glyphs the packet holds */
+    u32 count;          /* 0x4C */
+} DebugFont;
+
+extern DebugFont D_0029CC80;
+
+u64 *func_001B2B80(u64 *p, s32 code, u32 color, s32 x, s32 y, s32 z, s32 w, s32 h);
+
+/* Prints a string at the cursor, wrapping at 640 and stopping below 448. */
+void func_001B29F0(const char *str) {
+    const char *s;
+    u64 *p;
+    u32 left;
+    u32 x;
+    u32 y;
+    DebugFont *f = &D_0029CC80;
+    s32 c;
+
+    if (D_003065E4[0] == 0) {
+        return;
+    }
+    p = f->packet;
+    if (p == NULL) {
+        return;
+    }
+    x = f->col * f->cw;
+    y = f->row * f->ch;
+    left = x;
+    s = str;
+    while ((c = *s++) != 0) {
+        if (c == '\n') {
+            x = left;
+            if (!f->keepColumn) {
+                x = 0;
+            }
+            y += f->ch;
+        } else {
+            if (x >= 640) {
+                y += f->ch;
+                x = 0;
+                if (y >= 448) {
+                    break;
+                }
+            }
+            if (f->count < f->max && c >= 0x10 && c != ' ') {
+                p = func_001B2B80(p, c, f->color, x, y, f->z, f->cw, f->ch);
+                f->count++;
+            }
+            x += f->cw;
+        }
+    }
+    f->col = x / f->cw;
+    f->row = y / f->ch;
+    f->packet = p;
+}
+
+/* A glyph sprite of the 8x8 font sheet (16 per row) at pixels (x, y), w by h: colour, then the two
+   corners' UV and XYZ. Returns the next packet slot. */
+u64 *func_001B2B80(u64 *p, s32 code, u32 color, s32 x, s32 y, s32 z, s32 w, s32 h) {
+    s32 u = (code % 16) * 8;
+    s32 v = (code / 16) * 8;
+    s32 x0 = (x << 4) + 0x6C00;
+    s32 y0 = (y << 4) + 0x7200;
+    s32 x1 = ((x + w) << 4) + 0x6C00;
+    s32 y1 = ((y + h) << 4) + 0x7200;
+
+    p[1] = color | ((u64)0x3F800000 << 32);
+    p[2] = (u << 4) | ((u64)(v << 4) << 16);
+    p[3] = (s64)x0 | ((s64)y0 << 16) | ((s64)z << 32);
+    p[4] = ((u + 8) << 4) | ((u64)((v + 8) << 4) << 16);
+    p[5] = (s64)x1 | ((s64)y1 << 16) | ((s64)z << 32);
+    return p + 6;
 }

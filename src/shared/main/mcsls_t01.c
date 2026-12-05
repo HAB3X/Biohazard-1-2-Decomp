@@ -4,6 +4,14 @@
 #include "mh1/types.h"
 #include "mh1/mcsls.h"
 
+/* The send window's stall count that is a critical error (File 2 keeps it in a variable). */
+#ifdef VERSION_F2
+extern s32 D_0024955C;
+#define SWIN_LIMIT D_0024955C
+#else
+#define SWIN_LIMIT 0x384
+#endif
+
 int CpInetTcpGetStatus();
 
 // src: MH1 0x002324A0
@@ -63,7 +71,7 @@ int func_001CA540(CNMSG *q) {
         if (*p == 0x28) {
             mcsls_set_error(5, 0, 0);
             mcsls_w.code = 0x15;
-            if (mcsls_w.x168 >= 0x384) {
+            if (mcsls_w.x168 >= SWIN_LIMIT) {
                 mcsls_w.code = 0x10;
             }
         }

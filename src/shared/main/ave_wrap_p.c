@@ -292,8 +292,13 @@ s32 Ave_DhcpRequestNb(s32 a, s32 b) {
     AveWrap_Lock();
     p = (s32 *)&gAveWrapBuf.data;
     p[0] = a;
+#ifdef VERSION_F2
+    p[1] = b;
+    r = AveWrap_Call(0x36, 0x28, 0x20);
+#else
     p[4] = b;
     r = AveWrap_Call(0x36, 0x34, 0x20);
+#endif
     AveWrap_Unlock();
     return r;
 }

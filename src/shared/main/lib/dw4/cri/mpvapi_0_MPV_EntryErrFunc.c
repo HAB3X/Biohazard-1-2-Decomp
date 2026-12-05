@@ -23,3 +23,15 @@ void MPV_SetErrFunc(MpvHn *mpv, int (*fn)(void *arg), void *arg)  {
 }
 
 int mpv_ReportError(MpvHn *mpv, int code);
+
+/* The handle's error object (m2v_GetErrInf's shape). */
+/* likely: MPV_GetErrInf (high; m2v_GetErrInf's code on the MPV handle) */
+int func_00158BF8(MpvHn *mpv, MpvErrObj *inf)  {
+    int err = MPVLIB_CheckHn(mpv);
+
+    if (err != 0) {
+        return mpv_ReportError(0, 0xFF030204);
+    }
+    *inf = mpv->err;
+    return err;
+}

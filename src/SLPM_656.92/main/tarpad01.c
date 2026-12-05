@@ -9,7 +9,6 @@
 
 void PADDeviceDestroy(void);
 
-void func_001D9040(void);
 
 void ps2PADWorkClear(void);
 
@@ -19,10 +18,4 @@ void func_001BB190(void);
 void tarPADDestroy(void) {
     ps2PADWorkClear();
     PADDeviceDestroy();
-}
-
-// src: MH1 0x00194DF0
-void func_001BBF40(void) {
-    func_001BB190();
-    func_001D9040();
 }

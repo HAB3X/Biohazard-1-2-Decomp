@@ -55,7 +55,12 @@ typedef struct {
     u8 unk3D;           /* 0x3D: the "u" message files (r%03du.bin, English patch?) */
     u8 unk3E;
     u8 adxBusy;         /* 0x3F: an ADX stream is reading */
-    u8 unk40[5];
+#ifdef VERSION_F2
+    u8 f2_unk40[0x10];  /* File 2 only: its offsets from here on are File 1's + 0x10 */
+#endif
+    u8 unk40[2];
+    u8 filter;          /* 0x42: the texture filter mode (SetFilterMode) */
+    u8 unk43[2];
     u8 unk45;           /* 0x45: 1 draws the screen effects (func_003479E0) */
     u8 unk46[0x4C - 0x46];
     s32 unk4C;          /* 0x4C: a big work area (in game: +0x2CF000 is the frame's scratch) */
