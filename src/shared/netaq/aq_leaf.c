@@ -413,6 +413,21 @@ s32 func_008241F0(s8 id, void *a, void *b) {
     return 0;
 }
 
+typedef struct { s8 used; s8 id; s8 unk2; u8 unk3[0x21]; } AQShopEntry;
+
+/* Writes kind into byte 2 of the in-use lbShop entry (of 4) whose id byte is id. */
+void func_00824290(s32 kind, s32 id) {
+    s32 i;
+    s8 k = (s8)kind;
+    s32 want = (u8)id;
+
+    for (i = 0; i < 4; i++) {
+        if (want == ((AQShopEntry *)lbShop)[i].id && ((AQShopEntry *)lbShop)[i].used != 0) {
+            ((AQShopEntry *)lbShop)[i].unk2 = (s8)k;
+        }
+    }
+}
+
 /* the byte D_008B4BB2 holds for the in-use lbShop entry whose id byte is id, or 0 */
 s32 func_008242F0(s8 id) {
     s32 i;

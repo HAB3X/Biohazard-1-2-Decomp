@@ -6,6 +6,7 @@
 #define bsSys D_0023C090
 #include "common.h"
 #include "mh1/lobby_f.h"
+#include "netwk_browser.h"
 extern BSSYS *bsSys;
 
 // src: MH1 0x005E2C00
@@ -42,7 +43,84 @@ void BsBgImgTrans(void) {
     PageObj_DrawLayer(0);
 }
 
+s32 func_00576160(s32, s32);
+void func_00571310(NetBsWork *);
+void func_00571510(NetBsWork *);
+
+void func_00571270(s32 mode) {
+    NetBsWork *w;
+
+    switch (mode) {
+    case 1:
+        w = (NetBsWork *)func_00576160(0, 0);
+        if (w != 0) {
+            w->drawn = 1;
+            w->active = 1;
+            w->task = func_00571310;
+            w->trans = func_00571510;
+            w->unk34 = 0.0f;
+            w->unk38 = 0.0f;
+            w->unk4C = 0;
+            w->unk50 = 0;
+            w->unk40 = 0.0f;
+            w->unk44 = 0.0f;
+            w->unk6 = 0;
+            w->unk7 = 0;
+            w->unkA = 0;
+            w->unkC = 0;
+            w->unkE = 0;
+            w->unk10 = 0;
+            w->unk5D = 0;
+            D_0023C08C->unk68E7E = 1;
+        }
+        break;
+    }
+}
+
 /* The same code as _cnet_RecvFromLbs_NoticeLobbyLeaver, other symbols. */
 void BsPageObjTrans(void) {
     PageObj_DrawLayer(1);
+}
+
+void func_00571830(NetBsWork *);
+void func_00571880(NetBsWork *);
+
+void func_00571790(s32 mode) {
+    NetBsWork *w;
+
+    switch (mode) {
+    case 1:
+        w = (NetBsWork *)func_00576160(1, 0);
+        if (w != 0) {
+            w->drawn = 1;
+            w->active = 1;
+            w->task = func_00571830;
+            w->trans = func_00571880;
+            w->unk34 = 0.0f;
+            w->unk38 = 0.0f;
+            w->unk4C = 0;
+            w->unk50 = 0;
+            w->unk40 = 0.0f;
+            w->unk44 = 0.0f;
+            w->unk6 = 1;
+            w->unk7 = 0;
+            w->unkA = 0;
+            w->unkC = 0;
+            w->unkE = 0;
+            w->unk10 = 0;
+            D_0023C08C->unk68E7F = 3;
+        }
+        break;
+    }
+}
+
+void func_00571830(NetBsWork *w) {
+    switch (*((u8 *)D_0023C08C + 0x68E7F)) {
+    case 3:
+        w->unk6 = 1;
+        break;
+    case 5:
+        w->unk6 = 0x63;
+        break;
+    }
 }

@@ -16,9 +16,39 @@
 
 void Segment_Init(f32 *start, f32 *end, Segment *seg);
 
-
 /* Sets up dst for the tests from capsule src: its ends and radius, the direction, the middle,
  * and len = half the length plus the radius (the radius of a sphere holding it all). */
+typedef struct { u8 unk0[3]; s8 unk3; s8 unk4; s8 unk5; u8 unk6[2]; s8 unk8; u8 unk9[7]; void *unk10; } NetBubble;
+void func_00546960(void *, s32);
+
+void func_00546A60(NetBubble *b) {
+    switch (b->unk4) {
+    case 0:
+        if (b->unk5 != 0) {
+            b->unk3 = b->unk5;
+            b->unk5 = 0;
+            b->unk4 = 1;
+            b->unk8 = 0x1E;
+            if (b->unk10 != 0) {
+                func_00546960(b->unk10, 0);
+            }
+        }
+        break;
+    case 1:
+        if (b->unk3 != b->unk5) {
+            b->unk8 = 0x1E;
+        }
+        if (--b->unk8 < 0) {
+            b->unk4 = 0;
+            b->unk5 = 0;
+            if (b->unk10 != 0) {
+                func_00546960(b->unk10, 1);
+            }
+        }
+        break;
+    }
+}
+
 // src: MH2 0x003BE140
 // src: MH1-SYM 0x0028CD20
 void Capsule_Copy(HitCapsule *src, Capsule *dst) {
@@ -36,7 +66,6 @@ void Capsule_Copy(HitCapsule *src, Capsule *dst) {
 }
 
 u8 Vec_WithinDist(f32 reach, f32 *center, f32 *point);
-
 
 /* 1 if spheres (a, ra) and (b, rb) touch. */
 // src: MH2 0x003BE270
@@ -90,4 +119,3 @@ u8 Capsule_HitsRect(Capsule *cap, f32 *center, u16 ang, f32 halfHeight, f32 half
 s32 Seg_ClipPlane(f32 *cap, f32 *planePoint, f32 *nrm, f32 *out);
 
 s32 Seg_ClipYRange(void *cap, f32 top, f32 bottom, void *planePoint, f32 *nrm, void *out);
-

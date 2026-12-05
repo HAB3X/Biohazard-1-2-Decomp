@@ -76,6 +76,13 @@ void func_0055C390(void) {
     _cnet_Return_CallBack(0);
 }
 
+extern u16 D_0067DDB8[];
+
+s32 func_0055C7C0(u16 a, u16 *out) {
+    *out = D_0067DDB8[0];
+    return 0;
+}
+
 /* Outbreak's value: 0xE6 (source: MH2V(GV(0xF1, 0x11A), 0x148)) */
 // src: MH1 0x005A2B50
 int __cnet_SendReq_SendMail(int arg0, int arg1) {

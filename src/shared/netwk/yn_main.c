@@ -30,6 +30,7 @@ extern u16 gFrameTick;
 #include "mh2/frame.h"
 #include "mh2/mem_util.h"
 #include "mh2/netcnfif.h"
+#include "netwk_yn.h"
 
 #pragma optimization_level 4
 
@@ -256,11 +257,21 @@ void Yn_DrawEntryList(void);
 
 void Yn_DrawPort(u16 *value, s16 x, s16 y);
 
-
 /*
  * Prints text at (x, y) cut to w bytes (Yn_CopyForPrint), or label
  * instead when text is empty.
  */
+extern char *D_005EBD50[];
+void Yn_Print(s16, s16, char *);
+
+void func_005CBBA0(void) {
+    s8 i;
+
+    for (i = 0; i < 3; i++) {
+        Yn_Print(0x65, i * 0x1C + 0xC4, D_005EBD50[*(s8 *)((u8 *)D_0023C224 + 0x1C) + i]);
+    }
+}
+
 // src: MH2 0x00ACCB70
 // src: MH1 0x00539140
 void Yn_DrawTextField(u8 *text, char *label, s16 x, s16 y, s32 w) {
@@ -283,7 +294,6 @@ void Yn_DrawMessageText(void);
 void Yn_DrawSlotMessage(s32 sel);
 
 void Yn_DrawEntryDetails(void);
-
 
 /*
  * Copies the dotted address src to dst with each of its four numbers
@@ -332,7 +342,6 @@ s16 Yn_CenterX(char *text, s32 w);
 s16 Yn_CenterXSjis(char *str, s32 w);
 
 void Yn_CopyForPrint(char *dst, u8 *src, s32 max);
-
 
 /* strcpy that gives an empty dst when src is NULL. */
 // src: MH2 0x00ACDD00

@@ -36,6 +36,39 @@ void func_00540240(void) {
     func_0059A740(0, 0);
 }
 
+extern s8 D_0062E64B[], D_0062E230[];
+extern u8 D_0023C0BC;
+void func_001AE8E0(s32);
+s32 func_005489A0(void);
+void func_005BE050(s8 *);
+
+void func_005402C0(void) {
+    s8 *w = D_0062E230;
+    s32 r;
+
+    switch (D_0062E64B[0]) {
+    case 0:
+        func_001AE8E0(0);
+        func_001B39B0(7);
+        func_001B4350(1);
+        w[0x41B]++;
+        break;
+    case 1:
+        r = func_005489A0();
+        if (r != 0) {
+            func_0059A740(D_003065F4[0] + 0x47640, r);
+        } else {
+            func_0059A740(0, 0);
+        }
+        w[0x41A] = 1;
+        w[0x41B] = 0;
+        *(s32 *)(w + 0x53C) = 0xE10;
+        func_005BE050(w + 0x540);
+        D_0023C0BC = 0;
+        break;
+    }
+}
+
 void func_005404B0(void) {
     func_001AE5C0();
     func_00548020();

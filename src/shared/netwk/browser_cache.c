@@ -395,6 +395,14 @@ void func_0056E5B0(BrowserNode *);
 typedef struct { BrowserNode node; s32 unk10C; s32 unk110; u32 unk114; s16 unk118; s16 unk11A; } NetImageNode;
 void resource_release_low_high_handles(u32);
 
+void *memset(void *, int, unsigned int);
+
+void func_0056D890(u8 *n) {
+    NameCache_Release((BrowserNode *)D_0023C08C->unk4F370, (BrowserNode *)n);
+    memset(*(void **)(n + 0x10C), 0, 0x8000);
+    *(s32 *)(n + 0x110) = 0;
+}
+
 void func_0056D8E0(BrowserNode *node) {
     NetImageNode *n = (NetImageNode *)node;
 

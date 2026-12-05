@@ -34,12 +34,12 @@ s32 func_0058D420(void) {
 
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
 void func_0058D430(void) {
-    func_1B6F00(0);
+    func_001B6F00(0);
 }
 
 /* The same code as _cnet_RecvFromLbs_NoticeLobbyLeaver, other symbols. */
 void func_0058D440(void) {
-    func_1B6F00(1);
+    func_001B6F00(1);
 }
 
 s32 input_edge_flags_read(void) {
@@ -51,6 +51,14 @@ extern u8 *D_0023BAB8;
 s32 func_0058D4B0(s32 unused) {
     if (*(s32 *)(D_0023BAB8 + 0x10) & 0x20) {
         func_0058D440();
+        return 1;
+    }
+    return 0;
+}
+
+s32 func_0058D4F0(s32 unused) {
+    if (*(s32 *)(D_0023BAB8 + 0x10) & 0x10) {
+        func_0058D450();
         return 1;
     }
     return 0;
@@ -145,6 +153,104 @@ void func_0058DEA0(void) {
     D_0068C61C[0] |= 0x20;
 }
 
+/* The network wrapper's two message queues of up to 8 entries each: a message id and its kind. */
+typedef struct {
+    u8 unk0[2];
+    s8 countA;                  /* 0x02 */
+    s8 countB;                  /* 0x03 */
+    u8 unk4[0xC];
+    u8 idA[8];                  /* 0x10 */
+    u8 kindA[8];                /* 0x18 */
+    u8 idB[8];                  /* 0x20 */
+    u8 kindB[8];                /* 0x28 */
+} NetMsgQueues;
+extern NetMsgQueues D_0068C620;
+
+void Ncm_err_mssage_disp_req(u8 id) {
+    switch (id) {
+    case 0:
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        if (D_0068C620.countB < 8) {
+            D_0068C620.idB[D_0068C620.countB] = id;
+            D_0068C620.kindB[D_0068C620.countB] = 3;
+            D_0068C620.countB++;
+        }
+        break;
+    }
+}
+
+void ui_menu_item_add_a(u8 id) {
+    switch (id) {
+    case 0:
+    case 1:
+    case 2:
+        if (D_0068C620.countA < 8) {
+            D_0068C620.idA[D_0068C620.countA] = id;
+            D_0068C620.kindA[D_0068C620.countA] = 1;
+            D_0068C620.countA++;
+        }
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+        if (D_0068C620.countB < 8) {
+            D_0068C620.idB[D_0068C620.countB] = id;
+            D_0068C620.kindB[D_0068C620.countB] = 1;
+            D_0068C620.countB++;
+        }
+        break;
+    }
+}
+
+void ui_menu_item_add_b(u8 id) {
+    switch (id) {
+    case 0:
+    case 1:
+    case 2:
+    case 5:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+        if (D_0068C620.countB < 8) {
+            D_0068C620.idB[D_0068C620.countB] = id;
+            D_0068C620.kindB[D_0068C620.countB] = 2;
+            D_0068C620.countB++;
+        }
+        break;
+    case 3:
+    case 4:
+    case 6:
+        if (D_0068C620.countA < 8) {
+            D_0068C620.idA[D_0068C620.countA] = id;
+            D_0068C620.kindA[D_0068C620.countA] = 2;
+            D_0068C620.countA++;
+        }
+        break;
+    }
+}
+
 s32 func_0058E1D0(void) {
     return 0;
 }
@@ -210,6 +316,36 @@ s32 func_00593730(void) {
     return 1;
 }
 
+extern s8 D_0068C66C[], D_0068C66D[];
+void func_001C0940(s32, s32);
+s32 func_001C0C20(void);
+s32 McActResult(void);
+
+s32 func_00595220(void) {
+    s32 r = 0;
+
+    switch (D_0068C66C[0]) {
+    case 0:
+        func_001C0940(4, 1);
+        D_0068C66C[0]++;
+        break;
+    case 1:
+        if (func_001C0C20() == 0) {
+            s32 err = McActResult();
+
+            D_0068C66D[0] = 0;
+            D_0068C66C[0] = 0;
+            if (err == 0) {
+                r = 1;
+            } else {
+                r = -1;
+            }
+        }
+        break;
+    }
+    return r;
+}
+
 s32 func_00596D80(void) {
     return 1;
 }
@@ -260,7 +396,14 @@ void func_00598B70(void) {
     func_001BF610();
 }
 
-void func_005996A0(Task *t);
+void func_005996A0();
+
+extern u8 D_005F80E0[], D_0035C580[];
+void func_001A8E10(u8 *, u8 *, s32, s32);
+
+void halt_baddata_stub(void) {
+    func_001A8E10(D_005F80E0, D_0035C580, 2, 1);
+}
 
 /* The same code as func_00540080, other symbols. */
 void func_00599570(Task *t) {
@@ -275,6 +418,28 @@ void func_00599570(Task *t) {
 }
 
 void Obj_FreeAll(Task *t);
+
+extern s32 D_0023C0EC, D_0023C0E8;
+void func_00599EE0(void);
+void func_00599E80(void);
+void Obj_FreeUnkept(void);
+void StageObj_FreeUnkept(void);
+void func_00596CE0(void *);
+
+void func_005996A0(void *a) {
+    if (D_0023C0EC == 1) {
+        D_0023C0E8++;
+        if (D_0023C0E8 == 0x1A5E0) {
+            func_00599EE0();
+        }
+        if (D_0023C0E8 == 0x1A5EA) {
+            func_00599E80();
+        }
+    }
+    Obj_FreeUnkept();
+    StageObj_FreeUnkept();
+    func_00596CE0(a);
+}
 
 /* The same code as func_00540080, other symbols. */
 void func_00599730(Task *t) {

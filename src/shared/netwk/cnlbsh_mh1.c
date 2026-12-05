@@ -100,6 +100,22 @@ s32 func_005BF8E0(void *, s8 *);
 s32 func_005BF9A0(void *, s8 *);
 s32 func_005BF9E0(void *, s8 *);
 
+s32 func_005BF800(u8 *);
+void func_005AB5C0(void);
+
+void func_005BF7B0(u8 *w) {
+    w[0x456] = 1;
+    switch (func_005BF800(w)) {
+    case 1:
+        break;
+    case -1:
+        break;
+    case -2:
+        func_005AB5C0();
+        break;
+    }
+}
+
 s32 func_005BF800(u8 *w) {
     s8 *step = (s8 *)(w + 0x8D0);
 

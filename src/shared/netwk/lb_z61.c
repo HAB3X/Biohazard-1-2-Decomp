@@ -37,6 +37,15 @@ void func_0058D440(void);
 void func_0058D450(void);
 extern u8 *D_0023C094;
 
+extern s32 D_0023C05C;
+
+void func_0056CAD0(s8 result) {
+    D_0023C05C = result;
+    D_0023C090[1] = 3;
+    D_0023C090[2] = 0;
+    D_0023C090[3] = 0;
+}
+
 void func_0056CB00(u8 sound) {
     switch (sound) {
     case 0:
@@ -48,4 +57,44 @@ void func_0056CB00(u8 sound) {
     }
     D_0023C094[1] = 0;
     D_0023C08C->unk68E85 = 1;
+}
+
+s32 func_0056C450(void);
+void To_NetErrorDialog(s32);
+
+void SetNextURL(char *);
+s32 strcmp(const char *, const char *);
+extern char D_008B5BCC[];
+s32 func_0056C6C0(void);
+void To_BodyMain_RcvSrc(void);
+void func_0056C790(void);
+
+s32 func_0056CFD0(void) {
+    if (*((u8 *)D_0023C08C + 0x60DCB) != 1) {
+        return 0;
+    }
+    SetNextURL((char *)D_0023C08C->unk4F7A0);
+    if (++*((u8 *)D_0023C08C + 0x60DCC) != 3) {
+        if (strcmp((char *)D_0023C08C->unk4F7A0, D_008B5BCC) == 0) {
+            func_0056C6C0();
+            To_BodyMain_RcvSrc();
+        } else {
+            func_0056C790();
+        }
+        return 2;
+    }
+    return 0;
+}
+
+s32 func_0056D090(void) {
+    if (++*((u8 *)D_0023C08C + 0x60DCC) != 3) {
+        if ((s8)func_0056C450() == 1) {
+            return 1;
+        }
+    }
+    D_0023C090[0x30] = 0;
+    *((u8 *)D_0023C08C + 0x60DCA) = 3;
+    To_NetErrorDialog(0);
+    D_0023C094[2] = 1;
+    return 2;
 }

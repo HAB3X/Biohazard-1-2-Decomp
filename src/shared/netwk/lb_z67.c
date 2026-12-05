@@ -39,6 +39,14 @@ s32 tagAct_047(int arg0, int arg1) {
     return 0;
 }
 
+extern u8 *D_0023C0A8;
+
+s32 tagAct_002(void *tag, u8 *out) {
+    *(s32 *)(D_0023C0A8 + 4) = 0;
+    *out = 0;
+    return 0;
+}
+
 // src: MH1 0x005FE580 (the same code as tagAct_030, other symbols)
 s32 tagAct_210(int arg0, int arg1) {
     Disp_Title(arg1);

@@ -102,6 +102,22 @@ void _my_tolower(char *p) {
     }
 }
 
+s32 strncmp(const char *, const char *, u32);
+
+s32 bs_url_cmp_list(char **list, char *url) {
+    s32 i;
+
+    for (i = 0; *list != 0; list++, i++) {
+        if (strncmp(url, *list, strlen(*list)) == 0) {
+            break;
+        }
+    }
+    if (*list != 0) {
+        return i;
+    }
+    return -1;
+}
+
 // src: MH1 0x005E9350
 int BsUrlSchemeGet(char *url) {
     return (u8)(bs_url_cmp_list((char **)UrlSchemeList, url) + 1);

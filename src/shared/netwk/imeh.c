@@ -647,3 +647,23 @@ void clear_allrtime(u64 *list, int n) {
 }
 
 int max_rtime(u8 *ent);
+
+u8 *next_wd(u8 *, u8 *);
+
+s32 func_0059CE80(u8 *p) {
+    s32 max = 0;
+    u8 *end = p + (u16)(p[0] + (p[1] << 8));
+    u8 *w = p + p[2] + 3;
+
+    while (w < end) {
+        if (max < w[1]) {
+            max = w[1];
+        }
+        w += 2;
+        if (*w < 0xC) {
+            w++;
+        }
+        w = next_wd(w, end);
+    }
+    return max;
+}

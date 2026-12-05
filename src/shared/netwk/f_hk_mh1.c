@@ -142,6 +142,22 @@ void func_005BEBA0(void);
 void func_001B6F00(s32);
 extern u8 *D_0023C050;
 
+void func_005A6570(void) {
+    s32 se = 5;
+
+    if (D_0023C050[0x33] == 0 && D_0023C050[0x15C] != 0) {
+        s32 len = strlen((char *)D_0023C050 + 0x48);
+        u16 *cursor = (u16 *)(D_0023C050 + 0x2E);
+
+        if (*cursor != len) {
+            *cursor = len;
+            se = 1;
+            D_0023C050[0x2C] = 0;
+        }
+    }
+    func_001B6F00(se);
+}
+
 void func_005A6A90(void) {
     if (func_005A66F0() == 1) {
         func_005A65E0(2);

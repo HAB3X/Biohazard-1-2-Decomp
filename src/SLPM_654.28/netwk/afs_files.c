@@ -65,15 +65,11 @@ s32 Afs_ReadOverlay(s32 flid, void *buf);
 
 void Sound_Boot(void);
 
-
 /* The stream server's step: Stream_Update. */
 // src: MH2 0x00194820
 void Stream_Server(void) {
     Stream_Update();
 }
-
-extern u8 gDmcamGroupAlt[2];
-extern u8 gDmcamGroup[2];
 
 #pragma rodata on
 extern char gMibPtName[8];
@@ -81,3 +77,21 @@ extern char gEmcmdPtName[8];
 extern char gBrdataPtName[64];
 extern u32 gOverlayWindowBase[32];
 #pragma rodata off
+
+char *strcpy(char *, const char *);
+extern char D_005F80F0[];
+extern u8 *D_003065DC[];
+s32 gfx_decode_image_dispatch(char *, u8 *, s32, s32);
+s32 rescache_lookup_current(s32);
+void rescache_alloc_load_variantA(s32, u8 *);
+
+void load_single_resource(void) {
+    char path[0x100];
+    u8 *buf;
+
+    strcpy(path, D_005F80F0);
+    buf = D_003065DC[0];
+    if (gfx_decode_image_dispatch(path, buf, 0x10001, 0) != 0 && rescache_lookup_current(0x4100) == 0) {
+        rescache_alloc_load_variantA(0x4100, buf);
+    }
+}

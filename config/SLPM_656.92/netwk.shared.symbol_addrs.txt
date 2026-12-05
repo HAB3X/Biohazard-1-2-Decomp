@@ -4050,3 +4050,18 @@ D_0067E7C0 = 0x0066B1FC;
 D_006850D0 = 0x0066BE0C;
 D_006A7D50 = 0x00696DE0;
 D_8B5440 = 0x008676C0;
+// File 2 twins found by aligning the two games' code (online branch)
+func_005AC030 = 0x00544B50; // type:func
+func_005AC0C0 = 0x005A5740;
+func_005D32A0 = 0x005D3290; // type:func
+D_006294A6 = 0x00628C46;
+D_0064C55C = 0x00638B6C;
+D_0064C57A = 0x00638B8A;
+D_0064C59E = 0x00638BAE;
+D_0064C5C2 = 0x00638BD2;
+D_0064C62E = 0x00638C3E;
+D_0064C69E = 0x00638CAE;
+D_0064F16C = 0x0063B77C;
+D_0067DDA7 = 0x0066A7E3;
+// File 2 twins found by aligning the two games' code (online branch)
+ui_menu_item_add_b = 0x0058DF70; // type:func

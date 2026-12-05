@@ -476,334 +476,25 @@ int To_PlazaExit_k();
 int check_top_information_level_k();
 int check_warning_level_k();
 int lbc_text_lobby_trans_k();
-s32 internet_connect_minimum_cleanup();
-
-void CallBackWaitInit();
-
-s32 Check_CallBackWait();
-
-s32 internet_lobby_act();
-
-void Lbc_connect();
-
-void lobby_client_login();
-
-void Lbc_set_prim(s32 arg0, s32 arg1, s32 arg2);
 
 int lbc_login_init();
-
-void lbc_text_lobby_trans(ARG_lbc_text_lobby_trans_arg0 *arg0);
-
-void text_lobby_trans_ot0(ARG_text_lobby_trans_ot0_arg0 *arg0);
-
-void text_lobby_trans_ot3(u8 *arg0);
-
-void lbc_login_reguration();
-
-s32 check_warning_level(s32 arg0);
-
-void lbc_login_warning_message();
-
-void lbc_login_patch();
-
-void lbc_login_id_select();
-
-void CallBack_SendMiniData(CNET_RES res);
-
-void lbc_login_users_personal_data();
-
-void CallBack_Result_LoginPersonalDataRegist(CNET_RES res);
-
-void lbc_login_error();
-
-void lbc_login_finish();
-
-s32 check_top_information_level(s32 arg0);
-
-void lbc_login_top_information();
-
-void CallBack_Result_LoginTopInformation(CNET_RES res);
-
-void lbc_login_finish_after();
 
 extern u8 my_user_id[];
 void CallBack_Result_LoginLobbyServer(CNET_RES res);
 
-void lbc_browser();
-
-void To_BootUpBrowser();
-
-void lbc_browser_00();
-
-void lbc_browser_01();
-
-void lbc_browser_02();
-
-void lbc_browser_03();
-
-void lbc_browser_04();
-
-void lbc_browser_05();
-
-s32 Lbc_SendBrowserResult();
-
-void CallBack_Result_LoginPersonalDataRegist2(CNET_RES res);
-
-void To_MyLobby();
-
-void lobby_return_to_lobby();
-
-void CallBack_Result_Plaza_ReadLobbyAllocation2(CNET_RES res);
-
-void CallBack_ReadCurrentPlace(CNET_RES res);
-
-void MH_lobbyClear();
-
-void lobby_client_top_menu();
-
-void lbc_top_menu();
-
-void To_TopMenu();
-
-void lbc_top_menu_00();
-
-void lbc_top_menu_01();
-
-void lbc_top_menu_02();
-
-void CallBack_Result_Plaza_PlazaEntry(CNET_RES res);
-
 s32 Lbs_ExitAndEnterPlaza();
-
-void CallBack_Result_Plaza_PlazaExit2(CNET_RES res);
-
-void CallBack_Result_Plaza_PlazaEntry2(CNET_RES res);
-
-void lbc_top_menu_03();
-
-void lbc_top_menu_04();
-
-void lbc_top_menu_05();
-
-void CallBack_Result_Plaza_ReadAllocation(CNET_RES res);
-
-void lbc_top_menu_06();
-
-void lobby_client_game_in_plaza();
-
-void To_EnterPlaza();
-
-void To_EnterPlaza2Lobby();
-
-void CallBack_Result_Plaza_ReadAllocation2(CNET_RES res);
-
-void lbc_in_plaza_00();
-
-void Lbc_init_network_work();
-
-void lbc_in_plaza_01();
-
-void lbc_in_plaza_02();
-
-s32 Lbs_request_enter_lobby();
-
-s32 Lbs_request_enter_lobby2();
-
-void CallBack_Result_Plaza_LobbyEntry(CNET_RES res);
-
-void CallBack_Result_Plaza_LobbyMember(CNET_RES res);
-
-s32 Lbs_GetLobbyMemberList();
-
-void CallBack_Result_Plaza_LobbyMember2(CNET_RES res);
-
-void lbc_in_plaza_03();
-
-void CallBack_Result_Plaza_PlazaExit(CNET_RES res);
-
-void lbc_in_plaza_04();
-
-void CallBack_Result_Plaza_ReadLobbyAllocation(CNET_RES res);
 
 typedef struct { char c[0x44]; } CSI;
 s32 Lbc_ConditionSearch();
 
-void CallBack_Result_ConditionSearchUser(CNET_RES res);
-
-s32 Lbs_SeekId();
-
-void CallBack_Result_SearchUserPlace(CNET_RES res);
-
-void To_PlazaExit(s32 arg0);
-
-void lobby_client_game_in_lobby();
-
-void lbc_in_lobby_00();
-
-void To_EnterLobby();
-
-void CallBack_Result_Lobby_JoinUser(CNET_RES res);
-
-void lbc_in_lobby_00_00();
-
-s32 Lbc_DownloadQuest();
-
-void CallBack_Result_ReadFileDownload(CNET_RES res);
-
-s32 Lbc_ReadRoomInfo();
-
-void CallBack_Result_Lobby_ReadRoomAllocation(CNET_RES res);
-
-u16 Lbs_GetClassAdd();
-
-int Lbs_GetRoomInfo(int arg0);
-
-void lbc_in_lobby_00_05();
-
-s32 Lbc_getDate();
-
-void CallBack_GetDate(CNET_RES res);
-
-s32 Lbc_ReserveRoom();
-
-void CallBack_Result_Lobby_RoomCreate(CNET_RES res);
-
 int Lbc_GetRoomRule();
-
-void CallBack_Result_RuleAllocation(CNET_RES res);
-
-s32 Lbc_SetRoomRule();
-
-void CallBack_Result_Lobby_SetRoomRule();
 
 char *GetRoomRule();
 
-s32 Lbc_GuestReadRoom(s32 arg0);
-
-void CallBack_Result_Lobby_GuestRuleAllocation(CNET_RES res);
-
-void CallBack_Result_Lobby_GuestRoomMember();
-
-s32 Lbs_GuestEnterRoom();
-
-void CallBack_Result_Lobby_RoomEntry(CNET_RES res);
-
-void lbc_in_lobby_03();
-
-void To_LobbyExit(s32 arg0);
-
-void lbc_in_lobby_03_00();
-
-void lbc_in_lobby_03_01();
-
-s32 Lbc_SendMiniData();
-
-void CallBack_Result_SendUserMiniData();
-
-void CallBack_NoticeUserMiniData(CNET_RES res);
-
-s32 Lbs_LobbyExit();
-
-void CallBack_Result_Lobby_LobbyExit(CNET_RES res);
-
-void lbc_in_lobby_03_02();
-
-s32 Lbs_InRoomCheck();
-
-s32 Lbs_RoomExit();
-
-void CallBack_Result_Lobby_RoomExit(CNET_RES res);
-
-void To_EnterRoom();
-
-void CallBack_Result_InRoom00_Member(CNET_RES res);
-
-void CallBack_Result_InRoom00_JoinUser(CNET_RES res);
-
-void CallBack_Result_InRoom00_EntryJoinUser(CNET_RES res);
-
-s32 Lbs_MatchEntryCancel();
-
-void CallBack_Result_InRoom_MatchEntryCancel(CNET_RES res);
-
-s32 Lbs_MatchEntry();
-
-void CallBack_Result_InRoom_MatchEntry(CNET_RES res);
-
 s32 Lbc_SetPropaty();
-
-void CallBack_Result_SetRoomPropaty(CNET_RES res);
-
-int Lbs_MatchStart();
-
-void lobby_client_game_ready();
-
-void To_ReadyBattle();
-
-void lbc_game_ready_00();
-
-void CallBack_Result_Match_MatchInformation(CNET_RES res);
-
-void lbc_game_ready_01();
-
-void lbc_game_ready_02(int arg0, int arg1, s32 arg2);
-
-void lbc_game_ready_03();
-
-void lbc_game_ready_04();
-
-void CallBack_Result_Match_Logout();
-
-void lobby_client_matching_failed();
-
-void To_MatchingFailed();
-
-void lbc_matching_failed_00();
-
-void lbc_matching_failed_01();
-
-void lbc_matching_failed_02();
-
-void lbc_matching_failed_03();
-
-void lbc_matching_failed_04();
-
-void lbc_matching_failed_05();
-
-void To_LogOut();
-
-void Lbs_LogOutRequest();
-
-void Set_ErrorDialog(int arg0);
-
-void lobby_client_logout();
-
-void lbc_logout_00();
-
-void lbc_logout_01();
-
-void To_GoToTop();
-
-void lobby_client_goto_top();
-
-void CallBack_Result_GotoTop(CNET_RES res);
 
 extern char lbc_admin_message_jmp_3260[];
 s32 lobby_client_admin_message();
-
-void lbc_admin_message_00();
-
-void lbc_admin_message_01();
-
-void lbc_admin_message_02();
-
-void Init_InterruptFlag();
-
-s32 Lbs_CheckMatchingFlag();
-
-s32 Check_InterruptFlag();
-
-void tk_logout_init();
 
 int tk_logout_message_sub();
 
@@ -811,8 +502,6 @@ typedef struct { u8 pad0000[0x2C45]; s8 x2C45; u8 pad2C46[6]; s32 x2C4C; } CWS_t
 #define TKCW ((CWS_tk_logout *)cw)
 
 s32 tk_logout();
-
-void CallBack_Logout_ShutDown();
 
 typedef struct {
     char *str;      /* 0x0 first byte of the run's text */
@@ -852,21 +541,10 @@ extern char *check_tag_table_3534[11];
 extern u8 color_tbl_3745[16];
 extern f32 font_size_tbl_3746[16];
 char *strstr();
-void cnWrap_FontDisp(f32, f32, f32, char *);
 void Split_TagCode();
 void Analysis_TagCode();
 void check_halfcode();
 void Analysis_StringData();
-void Display_StringData(f32 size, f32 line_h);
-
-void Split_TagCode();
-
-void Analysis_TagCode();
-
-void check_halfcode();
-
-void Analysis_StringData();
-
 void Display_StringData(f32 size, f32 line_h);
 
 void nwDispStr_Html(f32 x, f32 y, f32 z, u8 *str);
@@ -882,32 +560,20 @@ void CallBack_Result_Mail_SendMail(CNET_RES res);
 
 s32 Lbc_SendMail(void);
 
-void CallBack_Result_Mail_SendMail(CNET_RES res);
-
 typedef struct { u8 pad2C08[0x2C08]; s8 x2C08; u8 pad2C09[0x2C43 - 0x2C09]; u8 x2C43; } CWS_b3_bz160;
 extern u8 sendDat[];
-extern u8 D_3C73B4[];
-void CallBack_Result_netComment();
-void CallBack_Result_netCommentSend();
-int cnLBS_Get_RoomMemberList();
 
 int Lbc_RequestNetComment(int a);
 
 void CallBack_Result_netComment(void);
 
 typedef struct { u8 pad2C08[0x2C08]; s8 x2C08; u8 pad2C09[0x2C43 - 0x2C09]; u8 x2C43; } CWS_b3_bz161;
-extern u8 sendDat[];
-extern u8 D_3C73B4[];
-void CallBack_Result_netComment();
-void CallBack_Result_netCommentSend();
-int cnLBS_Get_RoomMemberList();
 
 void Lbc_SendNetComment(int a);
 
 void CallBack_Result_netCommentSend(void);
 
 extern u8 ClassInfo_by39[];
-
 
 // src: MH1 0x005C09B0
 s32 cnLbc_CheckInFloorOrder(s32 arg0) {
@@ -951,9 +617,6 @@ void CallBack_Event_LobbyRemove(CNET_RES res);
 
 void CallBack_Event_RoomRemove(CNET_RES res);
 
-extern char room_member_id[];
-extern char room_member_handle[];
-extern char room_member_mini_data[];
 void CallBack_Event_MatchStart(CNET_RES res);
 
 typedef struct { u8 flag; char id[8]; char name[0x11]; char body[0x80]; } MAIL_rm01;
@@ -963,8 +626,36 @@ void CallBack_Event_RecvMail(CNET_RES res);
 
 void CallBack_Event_AdminMessage(CNET_RES res);
 
-extern char PlazaInfo[];
+extern s8 D_0062E238[], D_0062E239[];
+extern s16 D_0062E23C[];
+s32 lookup_id_to_byte(s32);
 
+s32 get_selected_room_field(s32 field) {
+    s32 r;
+
+    switch (field) {
+    case 0:
+        if (D_0062E239[0] != 0) {
+            r = lookup_id_to_byte(D_0062E23C[0]);
+            if (r == 0x3E7) {
+                return 0;
+            }
+            return r;
+        }
+        return D_0062E23C[0];
+    case 1:
+        if (D_0062E239[0] != 0) {
+            return D_0062E23C[0];
+        }
+        return 0;
+    case 2:
+        if (D_0062E239[0] != 0) {
+            return 0;
+        }
+        return D_0062E238[0];
+    }
+    return 0;
+}
 
 // src: MH1 0x005C1180
 void CallBack_Event_PlazaName(void) {
@@ -973,8 +664,6 @@ void CallBack_Event_PlazaName(void) {
     cnetGet_Room_LastRecvNumber(&sp1E);
     cnLBS_Read_PlazaName(sp1E, (u8 *)&PlazaInfo + ((sp1E - 1) * 0x15C) + 0x14);
 }
-
-extern char PlazaInfo[];
 
 void CallBack_Event_PlazaJoinUser(void);
 
@@ -991,24 +680,13 @@ typedef struct { u8 pad0[3]; s8 x03; } CWS_ll_cb01;
 #define CWX_cb01 ((CWS_ll_cb01 *)cw)
 void CallBack_Event_LobbyLeaver(CNET_RES res);
 
-extern char RoomInfo[];
-
 void CallBack_Event_RoomName(void);
-
-extern char RoomInfo[];
 
 void CallBack_Event_RoomStatus(void);
 
-extern char RoomInfo[];
-
 void CallBack_Event_RoomProperty(void);
 
-extern char RoomInfo[];
-
 void CallBack_Event_RoomJoinUser(void);
-
-extern char RoomInfo[];
-
 
 // src: MH1 0x005C1600
 void CallBack_Event_RoomCapacity(CNET_RES res) {
@@ -1019,8 +697,6 @@ void CallBack_Event_RoomCapacity(CNET_RES res) {
     temp_v0 = (int)&RoomInfo + ((sp1E - 1) * 0x15C);
     cnLBS_Get_RoomJoinInfo(sp1E, (void *)(temp_v0 + 4), (void *)(temp_v0 + 6), (void *)(temp_v0 + 8), (void *)(temp_v0 + 10), (void *)(temp_v0 + 12));
 }
-
-extern char RoomInfo[];
 
 void CallBack_Event_RoomPasswordInfo(void);
 

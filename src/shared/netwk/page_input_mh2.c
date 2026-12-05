@@ -15,6 +15,7 @@
 #include "mh2/lobby_menu.h"
 #include "mh2/lobby_servers.h"
 #include "mh2/lobby_util.h"
+#include "netwk_browser.h"
 
 #pragma optimization_level 4
 int strncmp(const char *, const char *, unsigned int);
@@ -51,7 +52,6 @@ void Page_DragScroll(void);
 void Page_PointerScroll(void);
 
 void Page_PointAt(void);
-
 
 /* Keeps the scroll position within the page (the view is PAGE_VIEW_W by
  * PAGE_VIEW_H) and the pointer within the screen's margins. */
@@ -103,5 +103,28 @@ s8 Portal_HandleData(void);
 
 s32 Portal_SetIds(void);
 
-extern StickDirs gPageScrollDx;
-extern StickDirs gPageScrollDy;
+extern char *D_0023C098;
+extern char D_005F2F68[], D_005F2F70[];
+s32 strcmp(const char *, const char *);
+s32 func_0056E070(char *, char *);
+void func_0056DFE0(void *);
+
+s32 func_0056C6C0(void) {
+    s32 r;
+    char *id = (char *)D_0023C090 + 0x55D;
+
+    if (*(u8 *)id != 0 && strcmp(id, D_0023C098) != 0) {
+        r = func_0056E070(D_005F2F68, (char *)D_0023C090 + 0x55D);
+    } else {
+        r = func_0056E070(D_005F2F68, D_0023C098);
+    }
+    if (r < 0) {
+        return -1;
+    }
+    if (func_0056E070(D_005F2F70, D_0023C098 + 0x11) < 0) {
+        return -1;
+    }
+    func_0056DFE0(D_0023C08C->unk4F97C);
+    ((u8 *)D_0023C090)[0x34] = 1;
+    return 1;
+}

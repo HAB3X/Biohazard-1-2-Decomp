@@ -78,3 +78,28 @@ void func_00596CA0(void) {
     memset(net_common_w, 0, 0x15C);
     func_00599930(D_0068C704, D_0068C740);
 }
+
+extern s32 D_0068C6F8[];
+extern void *D_0023C0E0;
+void func_00596CA0(void);
+s32 func_00596D90(void);
+void ui_gfx_page_setup(void);
+
+void func_00596CE0(void *a) {
+    switch (D_0068C6F8[0]) {
+    case 0:
+        D_0023C0E0 = a;
+        func_00596CA0();
+        D_0068C6F8[0]++;
+        break;
+    case 1:
+        if (func_00596D90() != 0) {
+            D_0068C6F8[0]++;
+        }
+        break;
+    case 2:
+    case 3:
+        ui_gfx_page_setup();
+        break;
+    }
+}

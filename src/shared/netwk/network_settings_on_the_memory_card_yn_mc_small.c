@@ -37,6 +37,33 @@ void func_005D0EC0(void) {
 
 int func_005D10B0(void);
 
+extern u8 D_0064C674[], D_0064C675[], D_00687714[], D_00687718[];
+extern s32 D_0068770C[], D_0064C658[];
+extern void (*D_0064C654[])(void);
+void func_005D1380(void);
+
+s32 async_request_begin(s32 a, s32 b) {
+    if (D_0064C674[0] == 0) {
+        D_0068770C[0] = a;
+        D_00687714[0] = 0;
+        memset(D_00687718, 0, 0x180);
+        D_0064C658[0] = b;
+        D_0064C674[0] = 1;
+        D_0064C654[0] = func_005D1380;
+        D_0064C675[0] = 0;
+        return 0;
+    }
+    return -1;
+}
+
+extern u8 D_00687714[], D_00687718[];
+
+s32 cnLBS_Get_FileDownloadInfo(u8 *count, u8 **list) {
+    *count = D_00687714[0];
+    *list = D_00687718;
+    return 0;
+}
+
 // src: MH1 0x005AD7E0 (the same code as cnLBS_LogoutLobbyServer, other symbols)
 int func_005D0F80(int arg0) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg0);

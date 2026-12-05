@@ -19,7 +19,6 @@ s32 strcmp(const void *a, const void *b);
 s32 sprintf(char *dst, const char *fmt, ...);
 void Page_SetMargins(u8 a0, s32 a1, s32 a2);
 
-
 /* Starts a new page (Page_New). */
 // src: MH2 0x0072AC00
 void Html_NewPage(void) {
@@ -88,9 +87,16 @@ void Page_SetDataMode(u8 mode);
 
 void Mmbb_SetField(s8 which, u8 idx, char *value);
 
-
 /* Sets the page's style flags (PAGE_STYLE_*), its message and its mode,
  * then its margins (Page_SetMargins); no reload for 30 frames. */
+void stockBgColor(u32 color) {
+    if (((u8 *)D_0023C090)[0x34] != 0) {
+        *(u32 *)((u8 *)D_0023C090 + 0x14) = 0xFF000000;
+    } else {
+        *(u32 *)((u8 *)D_0023C090 + 0x14) = color | 0xFF000000;
+    }
+}
+
 // src: MH2 0x0072C630
 void Page_SetStyle(u16 flags, char *msg, u8 mode, s32 marginMode) {
     gBrowserState->style = flags;

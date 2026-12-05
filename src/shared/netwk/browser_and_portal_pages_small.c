@@ -59,11 +59,48 @@ void func_00567B60(void) {
 void func_0056C780(void) {
 }
 
+void func_0056C790(void) {
+    *(s32 *)(D_0023C094 + 0x20) = 0;
+    D_0023C08C->unk69014 = 0;
+    D_0023C090[1] = 1;
+    D_0023C090[2] = 0;
+    D_0023C090[3] = 0;
+}
+
+void To_BodyMain_RcvSrc(void) {
+    D_0023C090[0x2C] = 0;
+    D_0023C090[0x2E] = 1;
+    *(s32 *)(D_0023C094 + 0x20) = 0;
+    D_0023C08C->unk69014 = 0;
+    D_0023C090[1] = 1;
+    D_0023C090[2] = 1;
+    D_0023C090[3] = 0;
+    if (*((u8 *)D_0023C08C + 0x60DC7) == 0) {
+        *(s8 *)(D_0023C090 + 0x3A) = -0x10;
+    }
+    if (D_0023C08C->unk5FFC0[0] == 0) {
+        D_0023C090[0x3A] = 0;
+        if (*(s8 *)(D_0023C090 + 0x36) != 0) {
+            *(u32 *)(D_0023C090 + 0x14) = 0xFF000000;
+        }
+    }
+}
+
 void To_BodyMain_ActDsp(void) {
     D_0023C090[0x2E] = 0xA;
     D_0023C08C->unk68E85 = 1;
     D_0023C090[1] = 1;
     D_0023C090[2] = 5;
+}
+
+void BsSetRenderState(s32, u32);
+
+void To_QuitMain_Init(u8 mode) {
+    D_0023C090[0x2E] = mode;
+    D_0023C090[1] = 2;
+    D_0023C090[2] = 0;
+    D_0023C094[0] = 2;
+    BsSetRenderState(0x14, 0xFF000000);
 }
 
 void To_NetErrorDialog(void) {
@@ -87,7 +124,7 @@ extern char *D_23B5F0[2];
 void *memset(void *, int, unsigned int);
 extern u8 *D_0023C098;
 extern u8 *D_0023C09C;
-extern u8 D_8B5BB0[];
+extern u8 D_008B5BB0[];
 
 /* match: opt_propagation off makes the work pointer be read back from D_0023C08C for memset and the offsets, as the
    original does; with it on, the argument is passed straight through. */
@@ -96,7 +133,7 @@ extern u8 D_8B5BB0[];
 void func_005749A0(NetBrowserWork *work) {
     D_0023C08C = work;
     memset(D_0023C08C, 0, sizeof(NetBrowserWork));
-    D_0023C098 = D_8B5BB0;
+    D_0023C098 = D_008B5BB0;
     D_0023C090 = (u8 *)D_0023C08C + 0x4F980;
     D_0023C094 = (u8 *)D_0023C08C + 0x4FF48;
     D_0023C09C = (u8 *)D_0023C08C + 0x60BC4;

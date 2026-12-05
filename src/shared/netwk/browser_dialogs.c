@@ -41,21 +41,73 @@ void BsTitleBarTrans(void) {
     PageObj_DrawLayer(2);
 }
 
+void func_005724E0(NetBsWork *w) {
+    switch (D_0023C08C->unk68E82) {
+    case 4:
+        w->unk6 = 0;
+        break;
+    case 1:
+        w->unk6 = 1;
+        break;
+    case 2:
+        w->unk6 = 2;
+        break;
+    case 3:
+        w->unk6 = 3;
+        break;
+    case 5:
+        w->unk6 = 0x63;
+        break;
+    }
+}
+
 /* The same code as _cnet_RecvFromLbs_NoticeRoomLeaver, other symbols. */
 void BsToolMenuTrans(void) {
     PageObj_DrawLayer(3);
 }
 
-void func_00572850(u8 *w) {
+void func_00572850(NetBsWork *);
+void func_005728B0(NetBsWork *);
+
+void func_005727B0(s32 mode) {
+    NetBsWork *w;
+
+    switch (mode) {
+    case 1:
+        w = (NetBsWork *)func_00576160(3, 0);
+        if (w != 0) {
+            w->drawn = 1;
+            w->active = 1;
+            w->task = func_00572850;
+            w->trans = func_005728B0;
+            w->unk34 = 200.0f;
+            w->unk38 = 150.0f;
+            w->unk4C = 0;
+            w->unk50 = 0;
+            w->unk40 = 200.0f;
+            w->unk44 = 150.0f;
+            w->unk6 = 0;
+            w->unk7 = 0;
+            w->unkA = 0;
+            w->unkC = 0;
+            w->unkE = 0;
+            w->unk10 = 0;
+            D_0023C08C->unk68E83 = 0;
+        }
+        break;
+    }
+}
+
+void func_00572850(NetBsWork *w) {
     switch (D_0023C08C->unk68E83) {
     case 0:
-        w[6] = 0;
+        w->unk6 = 0;
         break;
     case 1:
-        w[6] = 1;
+        w->unk6 = 1;
         break;
     case 2:
-        w[6] = 0x63;
+        w->unk6 = 0x63;
         break;
     }
 }
@@ -65,16 +117,48 @@ void BsSoftKbdTrans(void) {
     PageObj_DrawLayer(4);
 }
 
-void func_00572CD0(u8 *w) {
+void func_00572CD0(NetBsWork *);
+void func_00572D30(NetBsWork *);
+
+void func_00572C30(s32 mode) {
+    NetBsWork *w;
+
+    switch (mode) {
+    case 1:
+        w = (NetBsWork *)func_00576160(4, 0);
+        if (w != 0) {
+            w->drawn = 1;
+            w->active = 1;
+            w->task = func_00572CD0;
+            w->trans = func_00572D30;
+            w->unk34 = 0.0f;
+            w->unk38 = 0.0f;
+            w->unk4C = 0;
+            w->unk50 = 0;
+            w->unk40 = 0.0f;
+            w->unk44 = 0.0f;
+            w->unk6 = 1;
+            w->unk7 = 0;
+            w->unkA = 0;
+            w->unkC = 0;
+            w->unkE = 0;
+            w->unk10 = 0;
+            D_0023C08C->unk68E84 = 2;
+        }
+        break;
+    }
+}
+
+void func_00572CD0(NetBsWork *w) {
     switch (D_0023C08C->unk68E84) {
     case 2:
-        w[6] = 0;
+        w->unk6 = 0;
         break;
     case 1:
-        w[6] = 1;
+        w->unk6 = 1;
         break;
     case 3:
-        w[6] = 0x63;
+        w->unk6 = 0x63;
         break;
     }
 }
@@ -86,16 +170,16 @@ void DlgPointer_DrawAll(void) {
     PageObj_DrawLayer(BLAYER_POINTER);
 }
 
-void func_00573380(u8 *w) {
+void func_00573380(NetBsWork *w) {
     switch (D_0023C08C->unk68E86) {
     case 2:
-        w[6] = 0;
+        w->unk6 = 0;
         break;
     case 1:
-        w[6] = 1;
+        w->unk6 = 1;
         break;
     case 3:
-        w[6] = 0x63;
+        w->unk6 = 0x63;
         break;
     }
 }
@@ -109,3 +193,35 @@ void DlgBox_DrawAll(void) {
 
 #pragma explicit_zero_data on
 #pragma explicit_zero_data reset
+
+void func_00573C60(NetBsWork *);
+void func_00573E50(NetBsWork *);
+
+void func_00573BC0(s32 mode) {
+    NetBsWork *w;
+
+    switch (mode) {
+    case 1:
+        w = (NetBsWork *)func_00576160(6, 0);
+        if (w != 0) {
+            w->drawn = 1;
+            w->active = 1;
+            w->task = func_00573C60;
+            w->trans = func_00573E50;
+            w->unk34 = 213.0f;
+            w->unk38 = 128.0f;
+            w->unk4C = 0;
+            w->unk50 = 0;
+            w->unk40 = 213.0f;
+            w->unk44 = 128.0f;
+            w->unk6 = 0;
+            w->unk7 = 1;
+            w->unkA = 0;
+            w->unkC = 0;
+            w->unkE = 0;
+            w->unk10 = 0;
+            D_0023C08C->unk68E85 = 1;
+        }
+        break;
+    }
+}

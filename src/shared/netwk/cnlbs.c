@@ -8,6 +8,7 @@
 #include "common.h"
 #include "mh1/lbnet_proto.h"
 #include "netwk_browser.h"
+#include "netwk_front.h"
 
 /* Copies a login user's id. */
 int func_005562A0(int i, char *d) {
@@ -900,6 +901,37 @@ void func_0056CAD0(s32);
 u16 *func_00574890(s32);
 extern u8 *D_0023C090;
 
+void BsParseInitialize(void);
+void BsParseStart(char *);
+
+typedef struct { char *url; s8 unk4; s8 unk5; } NetBsResult;
+
+void func_00561A70(void) {
+    NetBsResult *r = (NetBsResult *)func_0056ED60(D_0023C08C->unk4F97C);
+
+    if (r != 0) {
+        switch (r->unk4) {
+        case 0:
+            if (r->unk5 == 9) {
+                func_0056CAD0(-1);
+            } else {
+                D_0023C08C->unk68DD0 = r->url;
+                D_0023C090[2]++;
+            }
+            break;
+        default:
+            func_0056CAD0(-1);
+            break;
+        }
+    }
+}
+
+void func_00561B10(void) {
+    BsParseInitialize();
+    BsParseStart(D_0023C08C->unk68DD0);
+    D_0023C090[2]++;
+}
+
 void func_00561B50(void) {
     u16 *p = func_00574890(1);
 
@@ -928,11 +960,11 @@ void func_00561BF0(void) {
     func_0056CAD0(1);
 }
 
-void func_1B6F00();
+void func_001B6F00();
 
 /* The same code as _cnet_RecvFromLbs_NoticeRoomCommer, other symbols. */
 void func_0058D450(void) {
-    func_1B6F00(2);
+    func_001B6F00(2);
 }
 
 /* A burst request's result: 1 done, 2 failed. */
@@ -949,6 +981,16 @@ void func_005D1780();
 void func_005D2210();
 s32 func_00542890(void *);
 void func_005D1600(u8 *);
+
+extern u8 D_0064C676[];
+
+void func_005D1340(NetResult res) {
+    if (res.val == 0) {
+        D_0064C676[0]++;
+    } else {
+        D_0064C676[0] = 0x64;
+    }
+}
 
 void func_005D15B0(u8 *w) {
     if (func_00542890(w) == 0) {

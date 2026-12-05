@@ -11,7 +11,6 @@ void func_00556880(void);
 void func_005573E0(void);
 void func_00560860(void);
 #define ADX_WORK(nch, ibuf) ((nch) * 0x40C0 + (((ibuf) + 0x800) / 0x800) * 0x800 + 0x24 + 0x40)
-#include "object.h"
 
 s32 func_005561F0(s32 unused);
 s32 func_00556270(s32 unused);

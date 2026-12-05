@@ -16,6 +16,32 @@ void func_005D00E0();
 void modeB_state0_enter();
 void modeB_state2_timeout_tick();
 void modeB_state3_exit_tick();
+extern s8 D_008B90A3[];
+void func_00542840(u8 *);
+void clear_task_busy_flag(u8 *);
+void func_00551170(s32);
+void SoftKeyboard_exit(void);
+void *memset(void *, int, unsigned int);
+
+void func_005CF510(u8 *w) {
+    w[0] = 5;
+    w[1] = 0;
+    if (D_008B90A3[0] == 0) {
+        w[0xE] = 0xA;
+    } else {
+        w[0xE] = 0;
+    }
+    w[0xF] = 0;
+    w[0x10] = 0;
+    w[0x11] = 0;
+    func_00542840(w);
+    w[0x443] = 2;
+    clear_task_busy_flag(w);
+    func_00551170(0x4C);
+    SoftKeyboard_exit();
+    memset(w + 0x1B04, 0, 0xEA0);
+}
+
 void room_phase03_wait_tick(u8 *w) {
     (*(s16 *)(w + 0x16))--;
     if (*(s16 *)(w + 0x16) < 0) {
@@ -51,6 +77,52 @@ void modeB_scene_state_dispatch(u8 *o) {
 
 void func_00548020(void);
 
+void func_00552740(void);
+void func_00550EC0();
+void func_005510F0();
+void ui_sound_play_a(s32, s32);
+
+void func_00549860(void *);
+void ui_sound_play_b(s32, s32);
+
+void modeB_state0_enter(u8 *w) {
+    (*(s8 *)(w + 0xE))++;
+    func_00549860(w);
+    ui_sound_play_b(0, 1);
+}
+
+void func_005CFFB0(NetFrontWork *w) {
+    w->unkE++;
+    w->unk16 = 0;
+    func_00548020();
+    func_00552740();
+    if (w->unk11 == 0) {
+        func_00550EC0(0x4A);
+    } else {
+        func_005510F0(0x14, (u8 *)w + 0x5C8);
+    }
+    w->unk16 = 0xA;
+    ui_sound_play_a(0, 0xA);
+}
+
+s32 input_pressed(s32);
+
+void modeB_state2_timeout_tick(NetFrontWork *w) {
+    s16 n = w->unk16++;
+
+    if (n < 0x12C) {
+        if (w->unk16 < 0x4C) {
+            return;
+        }
+        if (input_pressed(0x30) == 0) {
+            return;
+        }
+    }
+    w->unkE++;
+    w->unk16 = 0xA;
+    ui_sound_play_b(0, 0xA);
+}
+
 void modeB_state3_exit_tick(u8 *w) {
     if (--*(s16 *)(w + 0x16) == 0) {
         (*(s8 *)(w + 0xE))++;
@@ -69,11 +141,15 @@ void func_005D00E0(void) {
 typedef struct { s16 unk0; u8 pad2[0xA]; } ObWidgetDef;
 extern ObWidgetDef D_005ECB80[];
 s32 alloc_menu_widget_obj(ObWidgetDef *);
-void func_00552740(void);
 
-void SoftKeyboard_exit(void);
-extern s8 D_008B90A3[];
-void func_00542840(u8 *);
+void mode8_object_init(u8 *w, u8 arg) {
+    w[0] = 8;
+    w[0xE] = 0;
+    w[0xF] = 0;
+    w[0x10] = 0;
+    w[0x11] = arg;
+    func_00542840(w);
+}
 
 void func_005D0110(NetFrontWork *w) {
     SoftKeyboard_exit();
@@ -101,4 +177,23 @@ void func_005D02E0(void) {
         }
     }
     func_00552740();
+}
+
+extern s8 D_0062E230[];
+extern s8 D_0062E23F[];
+extern u8 D_0062E65B[];
+extern u8 D_0062E7F8[];
+extern u8 D_0062EB91[];
+void cnLBS_Get_ServerMessage(void *);
+
+void func_005D07A0(NetResult res) {
+    if (D_0062E230[0] != 6 && D_0062E65B[0] == 0x19) {
+        D_0062E65B[0] = 0;
+        if (res.val == 0) {
+            D_0062E23F[0]++;
+        } else {
+            D_0062EB91[0] = 1;
+            cnLBS_Get_ServerMessage(D_0062E7F8);
+        }
+    }
 }

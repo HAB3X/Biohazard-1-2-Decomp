@@ -1,6 +1,7 @@
 /* NETWK.BIN: the browser's poster-page steps (Monster Hunter 1's lb_z50.c; the asm carries MH1's names). */
 #define bsSys D_0023C090
 #include "mh1/lobby_f.h"
+#include "netwk_browser.h"
 extern u8 *bsSys;
 
 /* The four poster-page steps have the same body: each advances the browser's step counter (bsSys byte 2). */
@@ -35,4 +36,42 @@ void BsPoster04_PostData4(void) {
 
     temp_a0 = bsSys;
     F(u8, temp_a0, 2) = (u8) (F(u8, temp_a0, 2) + 1);
+}
+
+s32 func_0056ED60(void *);
+extern s32 D_0023C05C;
+extern u8 *D_0023C090;
+
+typedef struct { char *url; s8 unk4; s8 unk5; } NetBsResult;
+
+void func_00561880(void) {
+    NetBsResult *r = (NetBsResult *)func_0056ED60(D_0023C08C->unk4F97C);
+
+    if (r != 0) {
+        switch (r->unk4) {
+        case 0:
+            if (r->unk5 == 9) {
+                if (++*((u8 *)D_0023C08C + 0x60DCC) != 3) {
+                    D_0023C05C = 0;
+                    D_0023C090[1] = 0;
+                    D_0023C090[2] = 0;
+                } else {
+                    D_0023C090[1] = 2;
+                }
+            } else {
+                D_0023C090[1] = 2;
+            }
+            break;
+        default:
+            D_0023C090[1] = 2;
+            break;
+        }
+    }
+}
+
+void func_00561950(void) {
+    if (func_0056ED60(D_0023C08C->unk4F97C) != 0) {
+        D_0023C05C = -1;
+        D_0023C090[1] = 3;
+    }
 }

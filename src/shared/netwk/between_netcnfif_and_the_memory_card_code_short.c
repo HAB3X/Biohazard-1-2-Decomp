@@ -29,3 +29,12 @@ void func_005D0870(NetResult res) {
         }
     }
 }
+
+void McActInit(s32);
+
+void periph_async_state_reset(u8 *s) {
+    s[0] = 0;
+    s[1] = 0;
+    s[4] = 0;
+    McActInit(0);
+}

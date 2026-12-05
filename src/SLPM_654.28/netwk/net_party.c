@@ -54,7 +54,6 @@ void LobbyPkt_PartyMemberValues(u8 value);
 
 void LobbyPkt_PartyText(void);
 
-
 /* 6915 */
 // src: MH2 0x0070AAD0
 void LobbyPkt_PartyRoom(void) {
@@ -70,3 +69,27 @@ s32 LobbyPkt_PartyFail(void);
 s32 LobbyNet_GetParty(NetParty *dst);
 
 void LobbyNet_GetPartyAddr(s32 *addr, s16 *port);
+
+extern s8 D_0064C69C[];
+extern u8 D_006878A4[], D_006878A8[];
+extern u8 recv_work[];
+s32 GetRecvData8(u8 *, u8 *);
+s32 GetRecvDataOption3(u8 *, s32, s32);
+void _cnet_Return_CallBack(s32);
+
+void func_0055F9C0(void) {
+    if (D_0064C69C[0] == 0) {
+        u8 count;
+        s32 i;
+        u8 *e;
+        s32 r = GetRecvData8(&count, recv_work);
+
+        D_006878A4[0] = count;
+        for (e = D_006878A8, i = 0; i < count; e += 0x10C, i++) {
+            r = GetRecvDataOption3(e, 8, r);
+            r = GetRecvDataOption3(e + 8, 0x10, r);
+            r = GetRecvDataOption3(e + 0x1C, 0xF0, r);
+        }
+    }
+    _cnet_Return_CallBack(0);
+}

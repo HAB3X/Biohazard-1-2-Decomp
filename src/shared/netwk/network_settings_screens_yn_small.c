@@ -25,6 +25,59 @@ void func_005CA8E0(s8 v) {
 
 void func_001B5F40(s32 a, s32 b);
 
+s32 periph_async_poll_sm(u8 *);
+s32 yn_mc_get_current(u8 *);
+
+s32 func_005CA910(void) {
+    s32 seen = 0;
+    u8 *mc;
+
+    if (periph_async_poll_sm((u8 *)D_0023C224 + 0x10D8) >= 0) {
+        mc = (u8 *)D_0023C224 + 0x10D8;
+        seen |= ((mc[2] | mc[3]) >> 1) & 3;
+        if (!(seen & (1 << yn_mc_get_current(mc)))) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void str_outmode(u32);
+extern char *D_005EBD70[];
+s32 func_005CCD50(char *, s32);
+void Yn_Print(s32, s32, char *);
+
+void func_005CD380(s32, s32, s32);
+
+void func_005CB310(void) {
+    s8 step = *(s8 *)((u8 *)D_0023C224 + 0x4B);
+
+    switch (step) {
+    case 0:
+        break;
+    case 1:
+    case 2:
+    case 3:
+        func_005CD380(step - 1, 0, 0);
+        break;
+    case 4:
+        func_005CD380(2, 0, 0);
+        break;
+    case 5:
+        func_005CD380(3, 0, 0);
+        break;
+    }
+}
+
+void func_005CB4A0(void) {
+    char *s;
+
+    str_outmode(0x80008080);
+    s = D_005EBD70[*(s8 *)((u8 *)D_0023C224 + 0x4C)];
+    Yn_Print(func_005CCD50(s, 0x16), 0x20, s);
+    str_outmode(0x80808080);
+}
+
 void func_005CCD00(s16 a, s16 b) {
     func_001B5F40(a, b);
 }
@@ -62,6 +115,32 @@ void func_005CD370(void) {
 }
 
 int delete_mc2_socket();
+
+typedef struct { u32 a[0x82]; } NetYnProxy;
+extern u8 D_0035EF00[];
+extern NetYnProxy D_0035F920[];
+void voice_params_to_descriptor(u8 *, s32, u8 *);
+void yn_netcnf_dev_to_work(u8 *, s32);
+
+void func_005CDA50(s32 port) {
+    u8 err[4];
+
+    err[0] = 0;
+    voice_params_to_descriptor(D_0035EF00, port, err);
+    yn_netcnf_dev_to_work(D_0035EF00, port);
+    D_0035F920[0] = *(NetYnProxy *)((u8 *)D_0023C224 + 0xED0);
+}
+
+typedef struct { u32 a[0x82]; } NetYnProxy2;
+extern NetYnProxy2 D_0035EBE4[];
+
+void func_005CDAD0(void) {
+    *(NetYnProxy2 *)((u8 *)D_0023C224 + 0xED0) = D_0035EBE4[0];
+}
+
+void func_005CDB10(void) {
+    D_0035EBE4[0] = *(NetYnProxy2 *)((u8 *)D_0023C224 + 0xED0);
+}
 
 /* The same code as cnLBS_Answer_LoginWarningMessage, other symbols. */
 s32 my_close(void) {

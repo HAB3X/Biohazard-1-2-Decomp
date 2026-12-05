@@ -86,6 +86,15 @@ char *Url_LastDot(char *start, char *end);
 
 char *Url_FindPath(char *pos, char *end);
 
+char *url_find_last_slash(char *start, char *end) {
+    while (*--end != '/') {
+        if (end <= start) {
+            return 0;
+        }
+    }
+    return end;
+}
+
 /* Returns the first '/' from p up to end, or NULL. */
 // src: MH2 0x00730D60
 // src: MH1 0x005E8B50
@@ -188,7 +197,8 @@ void func_00576080(void) {
 }
 
 /* Takes the first work object off the browser's free list and returns it. */
-NetBsWork *func_005760E0(void) {
+/* match: static, so that func_00576160 keeps its arguments in a1 and a2 across the call. */
+static NetBsWork *func_005760E0(void) {
     NetBsWork **head = &D_0023C08C->freeWorks;
     NetBsWork *w = *head;
 
@@ -205,6 +215,64 @@ void func_00576110(NetBsWork *w) {
     memset(w, 0, sizeof(NetBsWork));
     w->next = D_0023C08C->freeWorks;
     D_0023C08C->freeWorks = w;
+}
+
+void func_00576110(NetBsWork *);
+
+/* Takes a free work object and puts it on layer's list, at the front or (back != 0) at the end. */
+NetBsWork *func_00576160(s32 layer, s32 back) {
+    NetBsWork *w = func_005760E0();
+    NetBsWork *old;
+
+    if (w == 0) {
+        return 0;
+    }
+    w->layer = layer;
+    if (back == 0) {
+        old = D_0023C08C->layers[layer];
+        w->next = old;
+        D_0023C08C->layers[layer] = w;
+        w->prev = 0;
+        if (old == 0) {
+            D_0023C08C->tails[layer] = w;
+        } else {
+            old->prev = w;
+        }
+    } else {
+        old = D_0023C08C->tails[layer];
+        w->prev = old;
+        D_0023C08C->tails[layer] = w;
+        w->next = 0;
+        if (old == 0) {
+            D_0023C08C->layers[layer] = w;
+        } else {
+            old->next = w;
+        }
+    }
+    return w;
+}
+
+/* Takes work object w off its layer's list and gives it back to the free list. */
+void func_00576240(NetBsWork *w) {
+    NetBsWork *prev = w->prev;
+
+    if (prev == 0) {
+        NetBsWork *next = w->next;
+
+        D_0023C08C->layers[w->layer] = next;
+        if (next == 0) {
+            D_0023C08C->tails[w->layer] = 0;
+        } else {
+            next->prev = 0;
+        }
+    } else if (w->next == 0) {
+        D_0023C08C->tails[w->layer] = prev;
+        prev->next = 0;
+    } else {
+        prev->next = w->next;
+        w->next->prev = w->prev;
+    }
+    func_00576110(w);
 }
 
 void BsWorkMove(s32 layer) {

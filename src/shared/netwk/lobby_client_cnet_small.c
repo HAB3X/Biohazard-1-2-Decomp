@@ -25,6 +25,13 @@ void _cnet_RecvFromLbs_RequestTelephoneNumber(void) {
 void _cnet_RecvFromLbs_RequestPersonalDataRegist(void) {
 }
 
+typedef struct { u32 a[0x21]; } NetBlock84;
+extern NetBlock84 D_0064CA94[];
+
+void copy_39_dwords_to_0x6cc064(NetBlock84 *src) {
+    D_0064CA94[0] = *src;
+}
+
 s32 func_005597A0(u16 *arg0) {
     *arg0 = CNET_F1(u16, 0x488C);
     return 0;

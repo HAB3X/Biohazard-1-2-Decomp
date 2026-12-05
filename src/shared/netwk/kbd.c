@@ -195,17 +195,13 @@ extern u32 gKbdPulseAmp[];
 extern u32 gKbdLinePulseAmp[];
 extern s8 gKbdPhraseKeyOrder[];
 
-extern void *gKanaDakutenTable;
-
 extern s8 gKbdShiftSets[];
 
 extern KbdLayout gKbdAltLayouts[];
 
 extern char *gKbdSymbolCands[36];
-extern Tbl17 gKbdSetIsWide;
 extern PhraseEntry gKbdGestureEntries[12];
 extern KbdKindConf gKbdKindConfs[5];
-extern PhraseEntry gKbdGestureEntries[12];
 extern KbdKindKeys gKbdKeySets[16];
 extern s32 gKbdLayoutFlags[16];
 extern s8 gKbdWidthPairs[32];
@@ -228,10 +224,7 @@ extern KbdKey gKbdKeysAsciiLower_4[72];
 extern KeyPair gKbdPhrase1Binds[2];
 extern KeyPair gKbdPhrase2Binds[2];
 extern KeyPair gKbdGestureBinds[2];
-extern KbdLayout gKbdSetLayouts[20];
 extern KbdLayout gKbdAltLayouts[4];
-extern void *gKanaDakutenTable;
-extern void *gKanaHandakutenTable;
 extern u32 gKbdPulseAmp[2];
 extern u32 gKbdLinePulseAmp[2];
 extern KeyPos gKbdSpecialKeyPos[16];
@@ -239,3 +232,28 @@ extern s8 gKbdPhraseKeyOrder[16];
 extern u8 gKbdDakutenSjis[8];
 extern u8 gKbdHandakutenSjis[8];
 extern s8 gKbdShiftSets[32];
+
+void func_00553EA0(s32);
+s32 dakuten_ck_ten(void);
+
+void func_005BF540(void) {
+    if (lpSKey[0x33] == 0) {
+        if (lpSKey[0x22] > 1U && lpSKey[0x22] != 6 && (lpSKey[0x23] != 4 || !(lpSKey[0x39] & 0xF))) {
+            func_00553EA0(*(s32 *)(lpSKey + 8));
+        } else if (dakuten_ck_ten() == 0) {
+            func_00553EA0(*(s32 *)(lpSKey + 8));
+        }
+    }
+}
+
+s32 dakuten_ck_han(void);
+
+void func_005BF5D0(void) {
+    if (lpSKey[0x33] == 0) {
+        if (lpSKey[0x22] > 1U && lpSKey[0x22] != 6 && (lpSKey[0x23] != 4 || !(lpSKey[0x39] & 0xF))) {
+            func_00553EA0(*(s32 *)(lpSKey + 8));
+        } else if (dakuten_ck_han() == 0) {
+            func_00553EA0(*(s32 *)(lpSKey + 8));
+        }
+    }
+}

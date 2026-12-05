@@ -346,7 +346,6 @@ int is_jis();
 int shiftlen();
 int sstrtom();
 void *alloc_mem();
-void free_mem();
 int bs_point();
 void bs_ctd();
 int calc_point();
@@ -364,7 +363,6 @@ u8 *getrda2();
 int add_kana_buf();
 int bytesin_kana_buf();
 int count_byte_kana_buf();
-int api_funcent();
 int get_kouhostr();
 int syn_2to3();
 void wd_learn();
@@ -383,7 +381,6 @@ extern s16 pwordmap[96];
 extern u8 pword[1532];
 extern u8 pluswd[243];
 int bs_prefer();
-void bs_prefix();
 void unify_bsmem();
 void first_kouho();
 int concat_bslen();
@@ -468,9 +465,6 @@ extern SYNR entbuf;
 
 int exist_synref(SYN *p, SYN *e);
 
-u8 *next_wd();
-
-
 // src: MH1 0x00240A60
 int dic_getsyn(u8 *key, int len, SYNR *r) {
     int n;
@@ -512,7 +506,6 @@ int dic_getsyn(u8 *key, int len, SYNR *r) {
 
 int main_getsyn(u8 *key, int len0, SRCH *r);
 
-
 // src: MH1 0x00240D50
 int dic_get1wd(s64 id, int a, int b, u8 *out) {
     int off;
@@ -542,9 +535,6 @@ int dic_get1wd(s64 id, int a, int b, u8 *out) {
 }
 
 void get1wd(u8 *ent, int a, int b, int *best, int out, int tag);
-
-void set_wds();
-
 
 // src: MH1 0x00240FE0
 int dic_getallwd(s64 id, int a, int b, int buf, int *out) {
@@ -578,7 +568,6 @@ int dic_getallwd(s64 id, int a, int b, int buf, int *out) {
 void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag);
 
 u8 *ins_wds(u8 *p, u8 *rt, int len, int total);
-
 
 // src: MH1 0x00241390
 int dic_learn(u64 id, int code, u64 *list, int n) {
@@ -651,3 +640,19 @@ void clear_rtime(u8 *ent);
 void clear_allrtime(u64 *list, int n);
 
 int max_rtime(u8 *ent);
+
+u8 *next_wd(u8 *, u8 *);
+
+void clear_rtime(u8 *p) {
+    u8 *end = p + (u16)(p[0] + (p[1] << 8));
+    u8 *w = p + p[2] + 3;
+
+    while (w < end) {
+        w[1] = 0;
+        w += 2;
+        if (*w < 0xC) {
+            w++;
+        }
+        w = next_wd(w, end);
+    }
+}

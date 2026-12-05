@@ -608,3 +608,15 @@ s32 func_0059FC90(s32 start, s32 end) {
     }
     return i - start;
 }
+
+typedef struct NetChar { u8 unk0[0x14]; struct NetChar *next; } NetChar;
+
+/* Appends c to character set i's list of loaded characters. */
+void func_005A0390(s32 i, NetChar *c) {
+    NetChar **p = (NetChar **)&hchar[i].ch;
+
+    while (*p != 0) {
+        p = &(*p)->next;
+    }
+    *p = c;
+}

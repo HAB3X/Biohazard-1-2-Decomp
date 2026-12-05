@@ -98,7 +98,6 @@ int Ncm_mssage_disp_req();
 int Ncm_menu_disp_req();
 void Ncm_spr_kill(int m);
 void Net_McWorkInit();
-int Net_fade_execute();
 void Net_work_init_all();
 void Net_setBGcolor();
 void Net_all_reset();
@@ -130,19 +129,29 @@ int DispSoftkeyboard();
 int load_file_mdl();
 
 void SoftKey_onoff(int on);
-void Ncm_spr_kill_all(void);
-void Net_fade_kill(void);
-void Ncm_spr_D_MENU_set(s8 a, s8 b);
-void Ncm_spr_kill2(int m);
-
 
 // src: MH1 0x0026C3E0
 void Ncm_spr_kill_all(void) {
     net_common_w.x2C = 0;
 }
 
-
 // src: MH1 0x0026C3F0
 void Ncm_spr_kill_all_ex_BG(void) {
     net_common_w.x2C = 1;
+}
+
+extern u32 D_0068C61C[];
+extern u8 D_0068C62E[], D_0068C62F[];
+
+void redraw_flags_hide_transition(u32 flag) {
+    D_0068C61C[0] &= ~flag;
+    if (flag == 0x200) {
+        D_0068C62E[0] = 0;
+        D_0068C61C[0] |= 0x800000;
+        D_0068C62F[0] = 1;
+    } else if (flag == 0x200000) {
+        D_0068C62E[0] = 0;
+        D_0068C61C[0] |= 0x1000000;
+        D_0068C62F[0] = 1;
+    }
 }

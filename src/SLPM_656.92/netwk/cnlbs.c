@@ -13,10 +13,6 @@ void __cnet_Recv_SearchUser(void);
 void func_0055BB50(void);
 void func_0055EED0(void);
 void func_0055F780(void);
-void __cnet_Recv_SearchUser(void);
-void func_0055BB50(void);
-void func_0055EED0(void);
-void func_0055F780(void);
 
 int func_0055A1F0(int unused, int val, int cb);
 void func_0055B7C0(void);

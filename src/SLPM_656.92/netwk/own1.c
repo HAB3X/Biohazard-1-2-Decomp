@@ -26,8 +26,8 @@ extern u8 D_0062EB06[];
 extern u8 D_0062EE36[];
 extern s32 D_006357F0[];
 extern s32 D_00635844[];
-extern s32 D_00638CAE[];
-extern s32 D_0063B77C[];
+extern s32 D_0064C69E[];
+extern s32 D_0064F16C[];
 extern s32 D_0063C54C[];
 extern u16 D_0064FF3E[];
 extern u8 D_006500CE[];
@@ -36,7 +36,7 @@ extern s8 D_0064C69C[];
 extern s32 D_0064FF40[];
 extern u8 D_00654904[];
 extern u8 D_00654905[];
-extern s32 D_0066A7E3[];
+extern s32 D_0067DDA7[];
 extern s32 D_006850D0[];
 extern s32 D_0066BE14[];
 extern s32 D_00671A20[];
@@ -411,7 +411,7 @@ s8 func_005523B0(void) {
 }
 
 void func_00555DA0(void) {
-    GetRecvData16(D_00638CAE, recv_work);
+    GetRecvData16(D_0064C69E, recv_work);
     __cnet_SendSet_ConnectionPair();
     func_00557670();
 }
@@ -564,8 +564,8 @@ s32 LobbyPkt_TownMsgTo(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void func_0055EF70(void) {
-    memset(D_0063B77C, 0, 0x440);
-    func_0055EFB0(D_0066A7E3, D_0063B77C);
+    memset(D_0064F16C, 0, 0x440);
+    func_0055EFB0(D_0067DDA7, D_0064F16C);
 }
 
 void func_0055F490(u16 *arg0, u16 *arg1, u16 *arg2, u8 *arg3) {

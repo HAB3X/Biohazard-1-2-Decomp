@@ -255,11 +255,11 @@ int api_none(void) {
     return -1;
 }
 
-u8 *func_1D80A0(void);
+u8 *func_001D80A0(void);
 extern u8 *lpSKey;
 #define SKB(o) (*(u8 *)(lpSKey + SKO(o)))
 
-// src: MH1 0x0020DBC0 (the code of kbdExecServer; calls func_1D80A0)
+// src: MH1 0x0020DBC0 (the code of kbdExecServer; calls func_001D80A0)
 void StageObj_FreeUnkept(void) {
     s8 *f = (s8 *)(lpSKey + SKO(0x37));
     u8 *k;
@@ -271,7 +271,7 @@ void StageObj_FreeUnkept(void) {
         SKB(0x65B) = 0;
         SKB(0x658) = 0;
         SKB(0x65A) = 0;
-        k = func_1D80A0();
+        k = func_001D80A0();
         if (k != 0) {
             SKB(0x65B) = k[0];
             SKB(0x658) = k[2];
@@ -297,6 +297,30 @@ void func_005A50F0(u8 *d) {
     d[3] = D_0023C050[0x65F];
     d[4] = D_0023C050[0x660];
     d[5] = D_0023C050[0x661];
+}
+
+s32 func_005A5B00(void) {
+    return D_0023C050[0x65F] & 0x44;
+}
+
+s32 func_005A5B10(void) {
+    return D_0023C050[0x65F] & 0x22;
+}
+
+s32 func_005A5B20(void) {
+    return D_0023C050[0x65F] & 0x11;
+}
+
+u8 func_005A5B30(void) {
+    return D_0023C050[0x662];
+}
+
+void func_005A5B40(void) {
+    D_0023C050[0x662] ^= 1;
+}
+
+void func_005A5B60(void) {
+    D_0023C050[0x662] = 0;
 }
 
 // src: MH1 0x00265000 (the code of hk_key_dakuten; calls func_00553EA0, func_005A5B30, func_005BF540)
@@ -340,4 +364,24 @@ void func_005A6000(void) {
     } else {
         func_001B6F00(5);
     }
+}
+
+s32 func_005A5B20(void);
+void func_005A6DB0(void);
+void delete_all(void *, u16);
+
+void func_005A6490(void) {
+    s32 se = 5;
+
+    if (D_0023C050[0x33] == 0) {
+        se = 1;
+        if (func_005A5B20() == 0) {
+            func_005A6DB0();
+        } else if (D_0023C050[0x15C] != 0) {
+            delete_all(D_0023C050 + 0x15C, *(u16 *)(D_0023C050 + 0x30));
+        } else {
+            delete_all(D_0023C050 + 0x48, *(u16 *)(D_0023C050 + 0x2E));
+        }
+    }
+    func_001B6F00(se);
 }

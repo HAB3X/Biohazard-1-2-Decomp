@@ -38,6 +38,33 @@ extern u8 D_0023C0C8;
 extern void (*D_005E1920[])(void);
 extern s32 D_0023C05C;
 
+extern u8 D_0023C0BC;
+void To_ReqCancelWait();
+
+void func_00561390(void) {
+    switch (D_0023C0BC) {
+    case 0:
+        break;
+    case 1:
+        switch (D_0023C090[0x2E]) {
+        case 1:
+            To_ReqCancelWait(0xF);
+            break;
+        case 8:
+            To_ReqCancelWait(0xC);
+            break;
+        default:
+            To_QuitMain_Init(0);
+            break;
+        }
+        D_0023C0BC = 2;
+        break;
+    case 2:
+    case 3:
+        break;
+    }
+}
+
 s32 func_005615F0(void) {
     func_00574EA0();
     func_0056EC80();
@@ -53,6 +80,20 @@ void func_005631A0(void) {
         D_0023C090[1] = 2;
         D_0023C090[2] = 0;
     }
+}
+
+void func_001B5EF0(s32, s32, u32, u32, u32);
+typedef struct { u8 unk0; u8 unk1; u8 unk2[2]; u32 unk4; } NetBsFade;
+
+void func_005633F0(void) {
+    ((NetBsFade *)((u8 *)D_0023C08C + 0x68F94))->unk0 = 1;
+    ((NetBsFade *)((u8 *)D_0023C08C + 0x68F94))->unk4 = -1;
+    ((NetBsFade *)((u8 *)D_0023C08C + 0x68F94))->unk1 = 0;
+    func_001B5EF0(0xD, 0, 0xFF000000, -1, -1);
+    ((NetBsFade *)((u8 *)D_0023C08C + 0x68F9C))->unk0 = 1;
+    ((NetBsFade *)((u8 *)D_0023C08C + 0x68F9C))->unk4 = 0xFF000001;
+    ((NetBsFade *)((u8 *)D_0023C08C + 0x68F9C))->unk1 = 0;
+    func_001B5EF0(0xE, 0, 0xFF000000, 0xFF000001, 0xFF000001);
 }
 
 void func_00565C00(void) {

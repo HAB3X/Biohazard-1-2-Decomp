@@ -28,6 +28,7 @@
 #include "mh2/texture.h"
 #include "mh2/draw_helpers.h"
 #include "mh2/font.h"
+#include "netwk_browser.h"
 
 void *memcpy(void *dst, void *src, u32 n);
 s32 strlen(const char *s);
@@ -154,6 +155,11 @@ void BrowserDlg_DrawWindow(f32 x0, f32 y0, f32 x1, f32 y1);
  * horizontal line one pixel high.
  */
 s32 chopLine(f32 *, f32 *, f32 *, f32 *);
+
+/* Draws page texture id whole at x, y, w by h. */
+void func_00577960(u16 id, f32 x, f32 y, f32 w, f32 h) {
+    Prim_DrawSprite(-1, D_0023C08C->texHandle[id], x, y, w, h, 0, 0, D_0023C08C->texWidth[id], D_0023C08C->texHeight[id]);
+}
 
 void Draw_VLineClipped(u32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
     if (chopLine(&x0, &y0, &x1, &y1) != 0) {

@@ -19,7 +19,8 @@ typedef struct ObYnWork {
     u8 unk4A[0x4E - 0x4A];
     s8 unk4E;           /* 0x4E */
     u8 unk4F[0x1180 - 0x4F];
-    u8 unk1180[1];      /* 0x1180: the settings file's entries */
+    u8 unk1180[0x1AEC0 - 0x1180];   /* 0x1180: the settings file's entries */
+    s32 state;          /* 0x1AEC0: the main state machine, as MH2's YnWork.state */
 } ObYnWork;
 
 extern ObYnWork *D_0023C224;

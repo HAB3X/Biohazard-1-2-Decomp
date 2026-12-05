@@ -10,10 +10,11 @@ typedef struct NetFrontWork {
     s8 unkE;                        /* 0xE */
     s8 unkF;                        /* 0xF */
     s8 unk10;                       /* 0x10 */
-    u8 unk11;
+    s8 unk11;
     u8 unk12;
     u8 unk13;
-    u8 unk14[0x16 - 0x14];
+    u8 unk14;
+    u8 unk15;                       /* 0x15: the dialog to show */
     s16 unk16;                      /* 0x16: a countdown */
     u8 unk18[0x42B - 0x18];
     u8 unk42B;                      /* 0x42B: the request awaited */
@@ -21,7 +22,9 @@ typedef struct NetFrontWork {
     u8 unk456;                      /* 0x456 */
     u8 unk457[0x8D0 - 0x457];
     u8 unk8D0[0x20];                /* 0x8D0 */
-    u8 unk8F0[0x963 - 0x8F0];
+    u8 unk8F0[0x94E - 0x8F0];
+    u8 unk94E;                      /* 0x94E */
+    u8 unk94F[0x963 - 0x94F];
     s8 unk963;                      /* 0x963 */
     u8 unk964[0x967 - 0x964];
     u8 unk967;                      /* 0x967 */
@@ -42,6 +45,19 @@ typedef struct NetFrontWork {
     u8 unkFAE;
     u8 unkFAF;                      /* 0xFAF */
 } NetFrontWork;
+
+/* One entry of PlazaInfo: what a lobby level's list shows (0x15C bytes). */
+typedef struct NetPlazaInfo {
+    u16 unk0;
+    u16 unk2;                       /* 0x2: func_0055A700 */
+    u16 unk4;                       /* 0x4: cnLBS_Get_RoomJoinInfo's five counts */
+    u16 unk6;
+    u16 unk8;
+    u16 unkA;
+    u16 unkC;
+    u8 unkE[0x18 - 0xE];
+    u8 unk18[0x15C - 0x18];         /* 0x18: func_0055A980 */
+} NetPlazaInfo;
 
 /* A lobby request's result as its callback takes it, by value (Monster Hunter's CNET_RES). */
 typedef struct NetResult {
