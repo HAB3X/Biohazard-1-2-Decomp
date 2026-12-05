@@ -172,6 +172,75 @@ void func_00552BA0(s8 *c) {
     }
 }
 
+/* A menu's state (D_005A4420; 0x48 bytes): its step and a frame count. */
+typedef struct {
+    u8 unk0[2];
+    u8 step;            /* 0x02 */
+    u8 sub;             /* 0x03 */
+    u8 unk4;
+    s8 unk5;            /* 0x05 */
+    u8 unk6[2];
+    s16 wait;           /* 0x08: frames left */
+    u8 unkA[0x12 - 0xA];
+    s16 unk12;          /* 0x12: frames left (stops at 0) */
+    u8 unk14[0x35 - 0x14];
+    s8 unk35;           /* 0x35 */
+    s8 unk36;           /* 0x36 */
+    u8 unk37[0x48 - 0x37];
+} MenuState;
+
+void func_00552B80(void) {
+    memset(D_005A4420, 0, sizeof(MenuState));
+}
+
+/* Steps of the menu's state machine. */
+void func_00553040(MenuState *m) {
+    m->step++;
+    m->wait = 10;
+}
+
+void func_00553060(MenuState *m) {
+    if (--m->wait <= 0) {
+        m->step++;
+    }
+}
+
+void func_00553680(MenuState *m) {
+    m->step++;
+    m->wait = 1;
+    m->unk35 = 0;
+}
+
+void func_005536A0(MenuState *m) {
+    if (--m->wait <= 0) {
+        m->step++;
+        m->sub = 0;
+        m->unk5 = 1;
+    }
+}
+
+void func_005539E0(MenuState *m) {
+    if (--m->wait <= 0) {
+        m->step = 3;
+        m->unk36 = 0;
+    }
+}
+
+void func_00553A10(MenuState *m) {
+    if (--m->wait <= 0) {
+        m->step++;
+        m->sub = 0;
+    }
+}
+
+void func_00554E70(MenuState *m) {
+    if (m->unk12 != 0) {
+        if (--m->unk12 <= 0) {
+            m->unk12 = 0;
+        }
+    }
+}
+
 /* A menu's fade (bytes at 0x30): in (1) fades from black and holds, else fades out; 1 when it is done. */
 typedef struct {
     u8 unk0[0x30];
@@ -533,4 +602,37 @@ void func_00551E50(MenuList *l, s32 kind) {
         l->step = (200.0f - l->bar) / ((f32)(n - 1) - 12.0f);
     }
     l->lines = (s16)n;
+}
+
+/* A menu screen's step: fades in (state 0x30), then goes on. */
+void func_005536E0(MenuState *m) {
+    if (m->sub == 0) {
+        m->sub++;
+        ((MenuFade *)m)->state = 0;
+    }
+    if (func_00555780((MenuFade *)m, 0)) {
+        m->step++;
+        m->sub = 0;
+    }
+}
+
+/* Fades out, then resets the cursor. */
+void func_00553A50(MenuState *m) {
+    if (m->sub == 0) {
+        m->sub++;
+        ((MenuFade *)m)->state = 0;
+    }
+    if (func_00555780((MenuFade *)m, 1)) {
+        func_00554EA0((u8 *)m);
+    }
+}
+
+extern MenuText D_0055D3E8[];
+
+/* The help line: three texts and three button pictures. */
+void func_00557480(void) {
+    func_005578F0(D_0055D3E8, D_0055CA80, 3, -1);
+    func_001B3720(0, 0xC8, 0x1A8, 1, 0x12, D_0055FAA0[15]);
+    func_001B3720(0, 0x160, 0x1A8, 1, 0x12, D_0055FAA0[16]);
+    func_001B3720(0, 0x1B8, 0x1A8, 1, 0x12, D_0055FAA0[17]);
 }

@@ -95,6 +95,15 @@ void func_00346990(void) {
     }
 }
 
+/* One character's skeleton (when it is active). */
+void func_00346AD0(DrawObjFull *o) {
+    if (o->active != 0) {
+        SKEL_SCALE(o);
+        func_005A6720(o);
+        func_00346B30(o);
+    }
+}
+
 /* The character's point at 0x1AC through its matrix, into 0x1CC. */
 void func_00346B90(DrawObjFull *o) {
     flvecApplyMat33((f32 *)((u8 *)o + 0x1CC), o->unk1AC, (f32 *)((u8 *)o + 0x50));

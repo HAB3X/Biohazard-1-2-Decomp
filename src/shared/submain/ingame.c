@@ -20,7 +20,7 @@ extern f32 D_00239DA0;          /* 4 / 3 */
 extern f32 D_00239D48;          /* 4 / 3 */
 
 void func_0018F0E0(f32 far, f32 near, f32 fov, f32 aspect, s32 n);
-void flSetRenderState(s32 cmd, void *arg);
+void flSetRenderState(s32 cmd, u32 arg);
 void flmatInit(Mat44 *m);
 void func_001911F0(Mat44 *m, Vec3 *dir, Vec3 *up);
 void Mtx_Mul(Mat44 *out, Mat44 *a, Mat44 *b);
@@ -48,6 +48,18 @@ void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m) {
 
     flmatSetXYZ33(m, x, y, func_00191950((u16)rz));
 }
+
+void func_00190700(Mat44 *m, f32 rx, f32 ry, f32 rz);   /* (vu0.h: m last; the same registers) */
+
+/* Rotates m by three 16-bit angles (func_00190700's order). */
+void func_00340290(s32 rx, s32 ry, s32 rz, Mat44 *m) {
+    f32 x = func_00191950((u16)rx);
+    f32 y = func_00191950((u16)ry);
+
+    func_00190700(m, x, y, func_00191950((u16)rz));
+}
+
+void flmatSetZYX33(Mat44 *m, f32 rx, f32 ry, f32 rz);   /* (vu0.h: m last; the same registers) */
 
 extern f32 D_00239E88;          /* (the least that counts) */
 f32 flAbs(f32 x);
@@ -99,9 +111,9 @@ void func_00345740(void) {
         D_00306320.width = 0x280;
     }
     func_0018F0E0(D_00306320.far, D_00306320.near, D_00239D44 * D_00306320.fov, D_00239D48, 0x20);
-    flSetRenderState(0x18, &D_00306320);
+    flSetRenderState(0x18, (u32)&D_00306320);
     func_00345870();
-    flSetRenderState(0x16, &D_003062E0);
+    flSetRenderState(0x16, (u32)&D_003062E0);
 }
 
 #ifdef NON_MATCHING   /* the constants are loaded in a different order */
@@ -143,7 +155,7 @@ void func_00345480(void) {
         D_00306320.fov = D_00239D9C;
     }
     func_0018F0E0(D_00306320.far, D_00306320.near, D_00239D44 * D_00306320.fov, D_00239DA0, 0x20);
-    flSetRenderState(0x18, &D_00306320);
+    flSetRenderState(0x18, (u32)&D_00306320);
     func_00345740();
 }
 #endif
@@ -218,14 +230,14 @@ void func_00341B80(void) {
     func_00345740();
     func_001966F0(0xE);
     func_0067F290(1);
-    flSetRenderState(0x6C, (void *)1);
+    flSetRenderState(0x6C, 1);
     if (D_00470090.active != 0 && D_00470090.visible != 0 && func_001B6980(0x1C) == 0) {
         func_00341EB0(&D_00470090);
     }
-    flSetRenderState(0x5E, (void *)0x32);
-    flSetRenderState(0xD, (void *)0);
+    flSetRenderState(0x5E, 0x32);
+    flSetRenderState(0xD, 0);
     func_0067F290(2);
-    flSetRenderState(0x6C, (void *)1);
+    flSetRenderState(0x6C, 1);
     if (D_0048BF88[0] == 0) {
         b = D_0023BDF4;
         a = D_0023BE04;
@@ -248,18 +260,18 @@ void func_00341B80(void) {
     for (i = 0; i < 8; i++) {
         func_00345210(D_00476DD0[i]);
     }
-    flSetRenderState(0x6C, (void *)1);
+    flSetRenderState(0x6C, 1);
     func_00651720();
-    flSetRenderState(0x6C, (void *)1);
+    flSetRenderState(0x6C, 1);
     func_00688010();
-    flSetRenderState(0x5F, (void *)5);
-    flSetRenderState(0x60, (void *)0);
+    flSetRenderState(0x5F, 5);
+    flSetRenderState(0x60, 0);
     func_00344A40();
     func_00560B60();
     func_00345740();
     func_00552030();
     func_00543860();
-    flSetRenderState(0x6C, (void *)1);
+    flSetRenderState(0x6C, 1);
     if (D_0048BF88[0] != 0) {
         p = D_00360104[0];
         if (p != NULL) {
@@ -270,10 +282,10 @@ void func_00341B80(void) {
             }
         }
     }
-    flSetRenderState(0x6C, (void *)1);
-    flSetRenderState(0x5E, (void *)0x32);
-    flSetRenderState(0x5F, (void *)5);
-    flSetRenderState(0x60, (void *)0);
+    flSetRenderState(0x6C, 1);
+    flSetRenderState(0x5E, 0x32);
+    flSetRenderState(0x5F, 5);
+    flSetRenderState(0x60, 0);
     func_0067F290(1);
     func_00620740();
     func_001B17C0();
@@ -282,12 +294,11 @@ void func_00341B80(void) {
         func_001BAB90();
     }
     func_001B9CC0();
-    flSetRenderState(0x5E, (void *)1);
+    flSetRenderState(0x5E, 1);
 }
 #endif
 
 /* Drawing one object by its type (the player, enemies, the room...). */
-
 
 #include "model.h"
 
@@ -381,14 +392,14 @@ void func_003424B0(void *obj) {
         p[1] = o->pos[1] + w[1];
         p[2] = o->pos[2] + w[2];
         Mtx_Mul(&b, &D_0039A3D0.pose[model][i], &m);
-        flSetRenderState((u8)(i + 0x1A), &b);
+        flSetRenderState((u8)(i + 0x1A), (u32)&b);
     }
     part = &((ModelPart *)((Slot1468 *)&D_0039A3D0)->buf)[model];
     if (part->group == -1 || part->group == 0) {
         return;
     }
     for (k = 0; k < part->nmats; k++) {
-        flSetRenderState((u8)(k + 0x3A), D_004BEEF0[((Slot1468 *)&D_0039A3D0)->ids[part->mats[k]]]);
+        flSetRenderState((u8)(k + 0x3A), (u32)D_004BEEF0[((Slot1468 *)&D_0039A3D0)->ids[part->mats[k]]]);
     }
     func_0018BC50(part->group, 0);
 }
@@ -413,6 +424,22 @@ void flSetSkinTransMatrixList(s32 h, u32 a);
 void func_00192210(u32 a);
 void func_00192350(void *p, s32 h);
 void flmatMakeTrans(Mat44 *m, f32 x, f32 y, f32 z);
+
+extern f32 D_00239CEC;
+extern f32 D_00239D38;
+extern f32 D_00358B90[3];       /* the fixed camera's eye */
+extern f32 D_00358B9C[3];       /* its target */
+extern f32 D_00358BA8[3];       /* its up */
+void flmatMakeLookAt(Mat44 *m, const f32 *eye, const f32 *at, const f32 *up);
+
+/* A fixed camera (D_00358B90 looking at D_00358B9C). */
+void func_00345800(void) {
+    Mat44 m;
+
+    func_0018F0E0((f32)50000, 1.0f, D_00239CEC, D_00239D38, 0x20);
+    flmatMakeLookAt(&m, D_00358B90, D_00358B9C, D_00358BA8);
+    flSetRenderState(0x16, (u32)&m);
+}
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 s32 func_001B1460(void *fn, void *arg, f32 *pos);
 s32 func_0018BC50(u32 n, s32 unused);
@@ -438,8 +465,8 @@ void func_003435F0(void *obj, u8 *shown, AnimEntry *anim, void (*extra)(void *, 
 
     flmatMakeTrans(&m, 0.0f, 0.0f, 0.0f);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
-    flSetRenderState(0x19, &m);
-    flSetRenderState(0x5E, (void *)0x32);
+    flSetRenderState(0x19, (u32)&m);
+    flSetRenderState(0x5E, 0x32);
     glowed = 0;
     h = func_00344AB0(0xFF);
     if (model->unk818 != NULL) {
@@ -512,22 +539,22 @@ void func_003435F0(void *obj, u8 *shown, AnimEntry *anim, void (*extra)(void *, 
             continue;
         }
         for (k = 0; k < part->nmats; k++) {
-            flSetRenderState((u8)(k + 0x3A), D_004BEEF0[model->ids[part->mats[k]]]);
+            flSetRenderState((u8)(k + 0x3A), (u32)D_004BEEF0[model->ids[part->mats[k]]]);
         }
         if (part->lit) {
             func_00344960((RoomPart *)part, (s32 *)&color);
         } else {
             func_00344A40();
         }
-        flSetRenderState(0x67, (void *)color);
+        flSetRenderState(0x67, (u32)color);
         if (anim != NULL && anim->nenv != 0) {
             if (anim->env == i) {
                 func_00344D50(o->unk38, &o->unk90, ((FlBone **)model->unk0)[3]->local[0]);
-                flSetRenderState(0x5E, (void *)0x12);
+                flSetRenderState(0x5E, 0x12);
             }
             if (i == anim->env + anim->nenv) {
                 func_00344FF0();
-                flSetRenderState(0x5E, (void *)0x32);
+                flSetRenderState(0x5E, 0x32);
             }
         }
         if (extra != NULL) {
@@ -629,30 +656,29 @@ extern Mat44 D_0035C7D0;
 /* Resets the world matrix (renderer command 0x19) to the identity. */
 void func_00344FF0(void) {
     flmatInit(&D_0035C7D0);
-    flSetRenderState(0x19, &D_0035C7D0);
+    flSetRenderState(0x19, (u32)&D_0035C7D0);
 }
 void func_00680AB0(f32 *v, s32 group);
 void flmatAddTrans2(Mat44 *m, f32 *v);
 /* The renderer state a room part is drawn with (and the texture word a, -1 without). */
 void func_00344960(RoomPart *p, s32 *a) {
-    flSetRenderState(0x5E, (void *)(p->unk89 | (p->unk8A << 4)));
-    flSetRenderState(0xD, (void *)(p->unk8B << 10));
+    flSetRenderState(0x5E, (u32)(p->unk89 | (p->unk8A << 4)));
+    flSetRenderState(0xD, (u32)(p->unk8B << 10));
     if (p->unk8D) {
-        flSetRenderState(0x5F, (void *)2);
-        flSetRenderState(0x60, (void *)0xFF);
+        flSetRenderState(0x5F, 2);
+        flSetRenderState(0x60, 0xFF);
     } else {
-        flSetRenderState(0x5F, (void *)5);
-        flSetRenderState(0x60, (void *)0);
+        flSetRenderState(0x5F, 5);
+        flSetRenderState(0x60, 0);
     }
     if (a != NULL) {
-        flSetRenderState(0x67, (void *)*a);
+        flSetRenderState(0x67, (u32)*a);
     } else {
-        flSetRenderState(0x67, (void *)-1);
+        flSetRenderState(0x67, (u32)-1);
     }
-    flSetRenderState(0x63, (void *)(p->unk8C << 16));
-    flSetRenderState(0x6C, (void *)p->unk8F);
+    flSetRenderState(0x63, (u32)(p->unk8C << 16));
+    flSetRenderState(0x6C, (u32)p->unk8F);
 }
-
 
 #ifdef NON_MATCHING   /* first draft */
 void func_003421D0(void *obj) {
@@ -687,13 +713,13 @@ void func_003421D0(void *obj) {
                 m = r->partMtx[part];
             }
             flmatAddTrans2(&m, D_00470090.offset);
-            flSetRenderState(0x1A, &m);
+            flSetRenderState(0x1A, (u32)&m);
             p = &r->parts[part];
             if (p->unk88 != 0) {
                 func_00344960(p, &r->unk920[part]);
             }
             for (k = 0; k < r->parts[part].nTex; k++) {
-                flSetRenderState(0x3A + k, D_004BEEF0[r->texId[r->parts[part].tex[k]]]);
+                flSetRenderState(0x3A + k, (u32)D_004BEEF0[r->texId[r->parts[part].tex[k]]]);
             }
             func_0018BC50(r->parts[part].model, 0);
         }
@@ -803,7 +829,7 @@ void func_003479E0(void) {
     if (D_00306590.unk45 != 1) {
         return;
     }
-    flSetRenderState(0x63, (void *)0x10000);
+    flSetRenderState(0x63, 0x10000);
     D_0023BCE8 = 0x1C0;
     D_0023BCE4 = 0;
     D_0023BCE0 = 0;
@@ -844,13 +870,13 @@ void func_003479E0(void) {
 
 /* The renderer's defaults for models. */
 void func_00344A40(void) {
-    flSetRenderState(0x5E, (void *)0x32);
-    flSetRenderState(0xD, (void *)0);
-    flSetRenderState(0x5F, (void *)5);
-    flSetRenderState(0x60, (void *)0);
-    flSetRenderState(0x67, (void *)-1);
-    flSetRenderState(0x63, (void *)0);
-    flSetRenderState(0x6C, (void *)1);
+    flSetRenderState(0x5E, 0x32);
+    flSetRenderState(0xD, 0);
+    flSetRenderState(0x5F, 5);
+    flSetRenderState(0x60, 0);
+    flSetRenderState(0x67, (u32)-1);
+    flSetRenderState(0x63, 0);
+    flSetRenderState(0x6C, 1);
 }
 
 extern u8 D_0023BCBC;
@@ -893,7 +919,7 @@ void func_00345210(void *obj) {
     DrawObjFull *o = obj;
     s8 *held;
 
-    flSetRenderState(0x63, (void *)0);
+    flSetRenderState(0x63, 0);
     o->drawn = 0;
     if (!(o->active & o->visible)) {
         goto end;
@@ -932,6 +958,8 @@ void func_001CF590(void);
 void func_003419D0(void) {
     func_001CF590();
 }
+
+void func_001CF5A0(void);
 
 f32 flSqrt(f32 x);
 
@@ -999,22 +1027,22 @@ void func_00343340(DrawCb *cb) {
     q[2] = p[2];
     func_00344FF0();
     id = D_0038A774[func_003426E0(5)][0];
-    flSetRenderState(0x1A, &m);
+    flSetRenderState(0x1A, (u32)&m);
     part = &((ModelPart *)D_00389750.buf)[id];
     if (part->group == -1 || part->group == 0) {
         return;
     }
     for (k = 0; k < part->nmats; k++) {
-        flSetRenderState((u8)(k + 0x3A), D_004BEEF0[D_00389750.ids[part->mats[k]]]);
+        flSetRenderState((u8)(k + 0x3A), (u32)D_004BEEF0[D_00389750.ids[part->mats[k]]]);
     }
     if (part->lit) {
         func_00344960((RoomPart *)part, NULL);
     } else {
         func_00344A40();
     }
-    flSetRenderState(0x6C, (void *)0);
+    flSetRenderState(0x6C, 0);
     func_0018BC50(part->group, 0);
-    flSetRenderState(0x6C, (void *)1);
+    flSetRenderState(0x6C, 1);
 }
 #endif
 
@@ -1112,8 +1140,8 @@ void func_00342740(void *e0) {
     def = e->def;
     md = def->model;
     flmatInit(&m);
-    flSetRenderState(0x5F, (void *)5);
-    flSetRenderState(0x60, NULL);
+    flSetRenderState(0x5F, 5);
+    flSetRenderState(0x60, (u32)NULL);
     if (e->flags & 0x200) {
         flmatMakeTrans(&m3, e->uv[0] + e->uvOfs[0], e->uv[1] + e->uvOfs[1], 0.0f);
         flmatSetXYZ33(&m3, 0.0f, 0.0f, e->uvRot);
@@ -1122,7 +1150,7 @@ void func_00342740(void *e0) {
         flmatMakeTrans(&m3, 0.0f, 0.0f, 0.0f);
         flmatSetXYZ33(&m3, 0.0f, 0.0f, 0.0f);
     }
-    flSetRenderState(0x19, &m3);
+    flSetRenderState(0x19, (u32)&m3);
     if (e->flags & 0x400) {
         func_001AE430(4, 1);
     } else {
@@ -1160,7 +1188,7 @@ void func_00342740(void *e0) {
             mat.col[1] = e->col[1];
             mat.col[2] = e->col[2];
         }
-        flSetRenderState((u8)(i + 0x3A), &mat);
+        flSetRenderState((u8)(i + 0x3A), (u32)&mat);
         if (mat.tex != 0) {
             func_001B23F0(pt->model, i, mat.tex);
         }
@@ -1240,7 +1268,7 @@ void func_00342740(void *e0) {
     if (e->flags & 0x4000) {
         flmatAddTrans2(&m, D_00470910);
     }
-    flSetRenderState(0x1A, &m);
+    flSetRenderState(0x1A, (u32)&m);
     if (pt->unk90[0] == 2) {
         func_00680BC0(e->unk238, 1);
     } else {
@@ -1248,12 +1276,12 @@ void func_00342740(void *e0) {
     }
     if (!(e->flags & 0x4000)) {
         if (e->flags & 0x10000) {
-            flSetRenderState(0x6C, NULL);
+            flSetRenderState(0x6C, (u32)NULL);
             func_0018BC50(pt->model, 0);
-            flSetRenderState(0x6C, (void *)1);
+            flSetRenderState(0x6C, 1);
             return;
         }
-        flSetRenderState(0x6C, (void *)1);
+        flSetRenderState(0x6C, 1);
         func_0018BC50(pt->model, 0);
         return;
     }
@@ -1283,7 +1311,7 @@ void func_00344FA0(f32 *pos) {
 
     flmatMakeTrans(&m, pos[0], pos[1], pos[2]);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
-    flSetRenderState(0x19, (void *)(u32)&m);   /* the value is a u32 (as charload.c declares it) */
+    flSetRenderState(0x19, (u32)&m);
 }
 
 /* Sets the world matrix to a translation to the two values func_00344B00 gives for pos, rot and mat. */
@@ -1295,5 +1323,5 @@ void func_00344D50(f32 *pos, s16 *rot, f32 *mat) {
     func_00344B00(pos, rot, mat, &u, &v);
     flmatMakeTrans(&m, u, v, 0.0f);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
-    flSetRenderState(0x19, (void *)(u32)&m);   /* the value is a u32 (as charload.c declares it) */
+    flSetRenderState(0x19, (u32)&m);
 }

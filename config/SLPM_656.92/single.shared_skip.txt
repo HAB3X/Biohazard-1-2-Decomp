@@ -5,6 +5,7 @@ func_00820200  # link: undefined reference to `D_0048BF60'
 func_00820530  # link: undefined reference to `D_0048BF60'
 func_00820AC0  # try.py: 136 of 246 instructions differ (233 here)
 func_00820FD0  # link: undefined reference to `D_0048BF60'
+func_00821F40  # link: undefined reference to `D_0048BF60'
 func_00823390  # try.py: 413 of 418 instructions differ (252 here)
 func_00823780  # try.py: 282 of 283 instructions differ (125 here)
 func_00826850  # try.py: 203 of 222 instructions differ (221 here)

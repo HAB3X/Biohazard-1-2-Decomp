@@ -1235,6 +1235,63 @@ s32 rescache_lookup_current(s32 id);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
 void *rescache_alloc_load_variantA(s32 id, u32 addr);
 
+extern char *D_005581A0[0x44];      /* the prize pictures' names */
+extern char D_00560130[];           /* "%s%s" */
+extern char D_00560140[];           /* "data\rom\tex\etc\prize\" */
+s32 sprintf(char *s, const char *fmt, ...);
+void func_001D0300(s32 base, s32 n);
+void flCompact(void);
+void func_001AF710(void);
+void func_001D6D00(void);
+void func_00552B80(void);
+void func_00552BA0(TitleWork *w);
+
+void func_005423B0(TitleWork *w);
+
+/* Loads the 0x44 prize pictures (resource ids 0x2600 on). */
+void func_005423C0(void) {
+    char name[0x100];
+    u32 buf;
+    s32 i;
+    char *p;
+
+    i = 0;
+    buf = D_003065DC[0];
+    p = name;
+    do {
+        sprintf(name, D_00560130, D_00560140, D_005581A0[i]);
+        if (gfx_decode_image_dispatch(p, (void *)buf, 0x10001, 0) != 0) {
+            rescache_alloc_load_variantA(i + 0x2600, buf);
+        }
+        i++;
+    } while (i < 0x44);
+}
+
+/* Frees them. */
+void func_00542460(void);
+
+/* The prize screen: loads, runs its menu (func_00552BA0) and returns to the title. */
+void func_00542490(TitleWork *w) {
+    switch (w->sub) {
+    case 0:
+        func_001AF710();
+        w->sub++;
+    case 1:
+        func_005423C0();
+        func_001D6D00();
+        func_00552B80();
+        w->sub++;
+        break;
+    case 2:
+        func_00552BA0(w);
+        break;
+    case 3:
+        func_00542460();
+        func_005403B0(w);
+        break;
+    }
+}
+
 void func_00542560(TitleWork *w) {
     SelectWork *s;
     u32 buf;

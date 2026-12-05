@@ -7,6 +7,7 @@ func_00540B10  # link: undefined reference to `D_002F88D1'
 func_00540D00  # link: undefined reference to `D_00239CB0'
 func_00540E30  # link: uses a discarded function
 func_00542020  # try.py: 203 of 195 instructions differ (226 here)
+func_00542490  # try.py: 186 of 192 instructions differ (43 here)
 func_00542550  # link: undefined reference to `func_0054D800'
 func_00543B40  # try.py: 25 of 149 instructions differ
 func_00544370  # try.py: 4 of 5 instructions differ

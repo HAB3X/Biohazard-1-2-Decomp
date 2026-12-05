@@ -35,6 +35,27 @@ s32 func_0034B0C0(s32 x) {
     return -1;
 }
 
+extern u8 D_00389696[];
+extern u8 D_002F88B6[];
+typedef struct {
+    u16 v;
+    u8 pad[0x98 - 2];
+} Stride98;
+extern Stride98 D_0030411A[];
+
+/* 0 only while D_00389696 is set, entry 4 is chosen and its D_0030411A value is 1. */
+s32 func_0034CA70(void) {
+    if (D_00389696[0] == 0) {
+        return 1;
+    }
+    if (D_002F88B6[0] != 4) {
+        return 1;
+    }
+    return D_0030411A[D_002F88B6[0]].v != 1;
+}
+
+#include "object.h"
+
 extern u8 D_00301D60[];         /* the system save */
 extern u8 D_003023FC[];         /* items there are, per file */
 

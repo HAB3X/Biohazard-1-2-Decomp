@@ -7,8 +7,8 @@ kept as original code by design.
 <!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,491 | 7,618 (52.6%) | 6,873 |
-| File 2 | 15,466 | 6,537 (42.3%) | 8,929 |
+| File 1 | 14,491 | 7,663 (52.9%) | 6,828 |
+| File 2 | 15,466 | 6,551 (42.4%) | 8,915 |
 
 ### By part of the program
 
@@ -18,9 +18,9 @@ kept as original code by design.
 | game | gameplay: enemies, items, scenarios | 1,231 / 4,414 (27.9%) | 3,183 | 898 / 5,098 (17.6%) | 4,200 |
 | netwk | online lobby and networking | 1,018 / 2,381 (42.8%) | 1,363 | 924 / 2,391 (38.6%) | 1,467 |
 | nethttp | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
-| single | offline mode | 137 / 329 (41.6%) | 192 | 118 / 347 (34.0%) | 229 |
-| submain | helper code | 95 / 190 (50.0%) | 95 | 75 / 191 (39.3%) | 116 |
-| demo | title and demo screens | 76 / 172 (44.2%) | 96 | 65 / 312 (20.8%) | 247 |
+| single | offline mode | 144 / 329 (43.8%) | 185 | 121 / 347 (34.9%) | 226 |
+| submain | helper code | 120 / 190 (63.2%) | 70 | 86 / 191 (45.0%) | 105 |
+| demo | title and demo screens | 89 / 172 (51.7%) | 83 | 65 / 312 (20.8%) | 247 |
 | netaq | network extras | 20 / 68 (29.4%) | 48 | 20 / 72 (27.8%) | 52 |
 | DNAS | online disc check | original code | — | original code | — |
 
@@ -28,7 +28,7 @@ kept as original code by design.
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|
-| Capcom game code | 3,799 / 9,171 (41.4%) | 5,372 | 3,188 / 10,045 (31.7%) | 6,857 |
+| Capcom game code | 3,844 / 9,171 (41.9%) | 5,327 | 3,202 / 10,045 (31.9%) | 6,843 |
 | CRI ADX and Sofdec | 2,502 / 2,892 (86.5%) | 390 | 2,099 / 2,898 (72.4%) | 799 |
 | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
 | Sony runtime libraries | 603 / 814 (74.1%) | 211 | 511 / 818 (62.5%) | 307 |

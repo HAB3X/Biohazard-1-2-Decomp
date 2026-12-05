@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game.h"
+#include "object.h"
 
 /* SINGLE.BIN: the offline game's code (loaded at 0x820000; NETAQ.BIN takes its place online). */
 
@@ -25,7 +26,8 @@ typedef struct {
     u8 unk10[0x24 - 0x10];
     s32 unk24;
     s32 unk28;
-    u8 unk2C[0x38 - 0x2C];
+    u8 unk2C[0x34 - 0x2C];
+    u8 unk34[4];        /* 0x34: per player: cleared when its position arrives */
     u8 unk38[8];        /* 0x38: per player: in the session */
     s32 unk40;
     s32 unk44;
@@ -410,7 +412,7 @@ typedef struct {
 } SceneData2A0;
 
 extern SceneData2A0 D_0048AC10;
-extern u8 D_00476DD0[];
+extern DrawObjFull D_00476DD0[];   /* the players */
 void func_006CCDE0(s16 room);
 void func_006CCD20(void);
 void func_006CCDA0(void *players);
@@ -486,7 +488,7 @@ static u8 *func_008261A0(s32 i) {
 }
 
 /* The script's entry for room a, variant b (NULL: none). */
-SglEntry *func_00826130(s32 a, s32 b) {
+static SglEntry *func_00826130(s32 a, s32 b) {
     s32 n = func_008260C0();
     s32 i;
     SglEntry *e;
@@ -508,6 +510,26 @@ s32 func_008264C0(s32 a, s32 b) {
         return e->unk8;
     }
     return -1;
+}
+
+void func_00823340(DrawObjFull *obj, u16 v);
+void func_0082A690(DrawObjFull *obj, u16 v);
+
+/* Sets the entry's unk8 to n (0-3) and makes every present partner think again. */
+void func_00826420(s32 a, s32 b, s32 n) {
+    s32 i;
+    DrawObjFull *o;
+
+    if (n < 4) {
+        func_00826130(a, b)->unk8 = n;
+        for (i = 0; i < 8; i++) {
+            o = &D_00476DD0[i];
+            if (o->active != 0 && o->isNpc != 0) {
+                func_00823340(o, 0);
+                func_0082A690(o, 0);
+            }
+        }
+    }
 }
 
 static s32 func_008261E0(s32 i) {
@@ -771,6 +793,94 @@ s32 func_00821D20(s32 room) {
     return p;
 }
 
+/* The message with a player's position (type 2). */
+typedef struct {
+    u8 type;
+    u8 len;
+    s8 idx;
+    u8 unk3;
+    Vec3 pos;           /* 0x04 */
+    s16 dir;            /* 0x10 */
+    s16 to;             /* 0x12 */
+    s16 from;           /* 0x14 */
+} PosMsg;
+
+/* Sends our player's position and heading to player `to`. */
+void func_00821F40(s32 to) {
+    PosMsg m;
+    DrawObjFull *o;
+
+    m.type = 2;
+    m.len = 0x18;
+    m.idx = 0;
+    m.unk3 = 2;
+    o = &D_00476DD0[D_0048BF60.unk1D];
+    m.pos = *(Vec3 *)o->unk38;
+    m.dir = o->unk92;
+    m.to = to;
+    m.from = D_0048BF60.unk1D;
+    func_00820940(7, (Msg *)&m, 0, 1);
+}
+
+/* Takes a position message meant for us: puts its sender there. */
+void func_00821FE0(PosMsg *m, s32 from) {
+    DrawObjFull *o;
+
+    if (m->to == D_0048BF60.unk1D) {
+        o = &D_00476DD0[m->from];
+        *(Vec3 *)o->unk38 = m->pos;
+        o->unk92 = m->dir;
+        D_0084E040.unk34[m->from] = 0;
+        /* match: the original reaches this byte from &D_00476DD0->visible, not through o */
+        ((u8 *)&D_00476DD0->visible)[m->from * sizeof(DrawObjFull)] |= 0x80;
+    }
+}
+
+/* Does nothing (handler of one kind of type-7 message). */
+void func_00822090(u8 a, u8 *p) {
+}
+
+/* Clears the saved-game flags at 0x3A/0x3B of the options (MH1-SYM: SaveNetFile_init). */
+void SaveNetFile_init(void) {
+    D_00306590.unk3A = 0;
+    D_00306590.unk3B = 0;
+}
+
+/* Whether player p (0-3) is the first one in the current room. */
+s32 func_00821C30(s32 p) {
+    u16 room;
+
+    if (p > 3) {
+        return 0;
+    }
+    room = D_00306590.unk1C;
+    if (room >= 0x80) {
+        return 0;
+    }
+    return (u8)p == D_0083BD60[room][0];
+}
+
+/* Whether player p (0-3) is in the current room. */
+s32 func_00821C80(s32 p) {
+    u16 room;
+    s32 i;
+    u8 *q;
+
+    if (p > 3) {
+        return 0;
+    }
+    room = D_00306590.unk1C;
+    if (room >= 0x80) {
+        return 0;
+    }
+    for (i = 0, q = D_0083BD60[room]; i < 4; i++, q++) {
+        if (*q == (u8)p) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 extern char D_0083B170[];
 extern char D_0083B190[];
 void func_00821390(s16 to, Msg *m, s32 kind);
@@ -894,7 +1004,7 @@ void func_00821950(s32 p, s32 obj, s32 take) {
         return;
     }
     if (take == 0) {
-        v = FIELD(&D_00476DD0[p * 0x10E0], u16, 0x1E2);
+        v = D_00476DD0[p].unk1E2;
         if (v >= 0x80 || p != D_0048BF60.unk1D) {
             return;
         }
@@ -949,7 +1059,6 @@ void func_001B27B0(s32 x, s32 line, const char *fmt, ...);
 void func_0064C130(u8 *m, s32 from);
 void func_00822090(u8 a, u8 *p);
 void func_0064E590(u8 a, u8 b, u8 c);
-void func_00821FE0(u8 *m, s32 from);
 void func_00821B10(s32 player, s32 room, s32 gone);
 void func_0064FCB0(u8 n, u8 *m, s32 a);
 void func_00609590(s32 n, u8 *m, s32 a);
@@ -1035,7 +1144,7 @@ void func_00820AC0(s32 n, u8 *m) {
             }
             break;
         case 2:
-            func_00821FE0(m, from);
+            func_00821FE0((PosMsg *)m, from);
             break;
         case 3:
             m[0] = m[3];
@@ -1167,7 +1276,7 @@ void func_00821D60(FwdMsg *f, s32 to, s32 c) {
 
     if (c != 0) {
         ok = 0;
-        if (who == D_00476DD0[D_0048BF60.unk1D * 0x10E0 + 0x1E2]) {
+        if (who == *(u8 *)&D_00476DD0[D_0048BF60.unk1D].unk1E2) {
             ok = func_00821C30(D_0048BF60.unk1D);
         }
     } else {
@@ -1300,7 +1409,7 @@ void func_00821B10(s32 player, s32 room, s32 gone) {
     }
     if (player < 4) {
     if (gone == 0) {
-        r = ((u16 *)(D_00476DD0 + 0x1E2))[player * (0x10E0 / 2)];
+        r = D_00476DD0[player].unk1E2;
         if (r < 0x80 && player == D_0048BF60.unk1D) {
             m.len = 8;
             m.room = r;

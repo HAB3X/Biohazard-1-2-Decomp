@@ -1,5 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
+#include "object.h"
+#include "model.h"
 
 /* Headings between points. */
 
@@ -23,6 +25,103 @@ s16 func_00346C50(const f32 *a, const f32 *b) {
     return flConvertRtoS(func_00191B50(p[0], p[2]));
 }
 #endif
+
+f32 func_00191B60(f32 x);   /* sin */
+extern f32 D_00239CEC;      /* (a turn of 0x100 in radians) */
+
+/* sin of a 0x100-a-turn angle. */
+f32 func_00340080(u8 a) {
+    return func_00191B60(D_00239CEC * (f32)(u32)a);
+}
+
+f32 func_00341860(f32 x);
+
+/* Three 16-bit angles (w is left as it is). */
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 w;
+} Ang;
+
+/* The pitch (x) and heading (y) from a point to another, z 0. */
+void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
+#ifdef NON_MATCHING   /* the original's frame is 0x60 with d at sp+0x50 and &d[2] in s1, set after the first test (like func_00346C50) */
+void func_00346CD0(s16 *ang, const f32 *from, const f32 *to) {
+    f32 d[4];
+    Ang a;
+    f32 h;
+    f32 *p = d;
+
+    d[0] = to[0] - from[0];
+    d[1] = to[1] - from[1];
+    d[2] = to[2] - from[2];
+    if (d[0] == 0.0f) {
+        d[0] = D_00239CE4;
+    }
+    h = func_00341860(p[0] * p[0] + p[2] * p[2]);
+    if (h == 0.0f) {
+        h = D_00239CE4;
+    }
+    a.y = flConvertRtoS(func_00191B50(p[0], p[2]));
+    a.x = flConvertRtoS(func_00191B50(p[1], h));
+    a.z = 0;
+    *(Ang *)ang = a;
+}
+#endif
+
+/* The angles from one character to another. */
+void func_00346DE0(DrawObjFull *o, DrawObjFull *p, s16 *ang) {
+    Ang a;
+
+    func_00346CD0((s16 *)&a, o->unk38, p->unk38);
+    *(Ang *)ang = a;
+}
+
+/* The angles from one character's bone to another's (their positions while they have no bones). */
+void func_00346E40(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbone, s16 *ang) {
+    Ang a;
+    const f32 *from;
+    const f32 *to;
+
+    if (*(FlBone **)&o->model->unk0[0x820] != NULL) {
+        from = ((FlBone **)&o->model->unk0[0x820])[bone]->world[3];
+    } else {
+        from = o->unk38;
+    }
+    if (*(FlBone **)&p->model->unk0[0x820] != NULL) {
+        to = ((FlBone **)&p->model->unk0[0x820])[pbone]->world[3];
+    } else {
+        to = p->unk38;
+    }
+    func_00346CD0((s16 *)&a, from, to);
+    *(Ang *)ang = a;
+}
+
+/* Which way is shorter from heading a to heading b: 1 or -1. */
+s16 func_00346EF0(s16 a, s16 b) {
+    return ((b - a) & 0x8000) ? -1 : 1;
+}
+
+/* Turns *cur by step towards to: 1 once it is there. */
+s32 func_00346BB0(s16 *cur, s16 to, s16 step) {
+    s16 d = to - *cur;
+
+    if ((u16)d > 0x8000) {
+        *cur -= step;
+        if (d + step >= 0) {
+            *cur = to;
+            return 1;
+        }
+    } else {
+        *cur += step;
+        if (d - step <= 0) {
+            *cur = to;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 /* The heading from a to b the other way round: atan2(dx, dz). */
 u16 func_00340140(const f32 *a, const f32 *b) {
@@ -94,6 +193,22 @@ s16 func_00342450(s16 id) {
 extern u8 D_00320A42[];
 extern u16 D_00320A44[];
 void func_001CF620(u16 id);
+
+#include "options.h"
+
+extern u8 D_003209B0[0x98];
+s32 func_001CF7B0(void);
+
+/* Asks for sound id next frame (0x80 instead in room 0's variant 1), clearing the request block first. */
+void func_003419F0(s32 id) {
+    func_001CF7B0();
+    if (D_00306590.unk1A == 0 && D_00306590.unk1C == 1) {
+        id = 0x80;
+    }
+    memset(D_003209B0, 0, sizeof(D_003209B0));
+    D_00320A44[0] = id;
+    D_00320A42[0] = 1;
+}
 
 void func_00341A70(void) {
     if (D_00320A42[0] == 1) {
@@ -183,6 +298,156 @@ void func_003411E0(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     t = (a[1] * dz + (a[0] * dx - dx * p[0]) - dz * p[1]) / (-(dx * dx) - dz * dz);
     out[0] = a[0] + dx * t;
     out[1] = a[1] + dz * t;
+}
+
+f32 flvecCalcDistance(const f32 *a, const f32 *b);
+f32 flvecInnerProduct(const f32 *a, const f32 *b);
+void PointToPoint(f32 *out, const f32 *a, const f32 *b);
+
+/* Whether the segment a-b passes within r of p. */
+s32 func_00341050(f32 r, const f32 *a, const f32 *b, const f32 *p) {
+    f32 u[4];
+    f32 w[4];
+    f32 q[4];
+
+    func_00341140(a, b, p, q);
+    if (flvecCalcDistance(q, p) > r) {
+        return 0;
+    }
+    PointToPoint(u, a, q);
+    PointToPoint(w, b, q);
+    if (flvecInnerProduct(u, w) < 0.0f) {
+        return 1;
+    }
+    if (flvecCalcDistance(a, p) < r) {
+        return 1;
+    }
+    return flvecCalcDistance(b, p) < r;
+}
+
+f32 flAbs(f32 x);
+
+/* Moves b towards a until neither its x nor its z is below 0 (then clamps them). */
+void func_00341250(const f32 *a, f32 *b) {
+    f32 t;
+    f32 d;
+    f32 u;
+
+    if (b[0] < 0.0f || b[2] < 0.0f) {
+        t = 0.0f;
+        if (b[0] < t) {
+            d = a[0] - b[0];
+            if (d != 0.0f) {
+                t = flAbs(b[0] / d);
+            }
+        }
+        if (b[2] < 0.0f) {
+            d = a[2] - b[2];
+            if (d != 0.0f) {
+                u = flAbs(b[2] / d);
+                if (t < u) {
+                    t = u;
+                }
+            }
+        }
+        b[0] = b[0] + t * (a[0] - b[0]);
+        b[1] = b[1] + t * (a[1] - b[1]);
+        b[2] = b[2] + t * (a[2] - b[2]);
+        if (b[0] < 0.0f) {
+            b[0] = 0.0f;
+        }
+        if (b[2] < 0.0f) {
+            b[2] = 0.0f;
+        }
+    }
+}
+
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+
+void flvecOuterProduct(f32 *out, const f32 *a, const f32 *b);
+
+/* A matrix whose y axis is up and z axis points from to towards from (x = z across y). */
+void func_00341460(const f32 *up, const f32 *from, const f32 *to, f32 *m) {
+    f32 z[4];
+    f32 x[4];
+
+    m[3] = 0.0f;
+    m[7] = 0.0f;
+    m[11] = 0.0f;
+    m[12] = 0.0f;
+    m[13] = 0.0f;
+    m[14] = 0.0f;
+    m[15] = 0.0f;
+    z[0] = from[0] - to[0];
+    z[1] = from[1] - to[1];
+    z[2] = from[2] - to[2];
+    flvecNormalize(z);
+    m[4] = up[0];
+    m[5] = up[1];
+    m[6] = up[2];
+    m[8] = z[0];
+    m[9] = z[1];
+    m[10] = z[2];
+    flvecOuterProduct(x, z, up);
+    m[0] = x[0];
+    m[1] = x[1];
+    m[2] = x[2];
+}
+
+void func_00341740(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out);
+void func_00340480(f32 *out, const f32 *a, const f32 *b);
+
+/* Eases from a to b: y at t along the curve (0, 0) (1 - h, h) (1, 1), h = (1 + k) / 2. */
+f32 func_00341550(f32 a, f32 b, f32 t, f32 k) {
+    f32 p0[2];
+    f32 p1[2];
+    f32 p2[2];
+    f32 out[2];
+
+    k = (1.0f + k) / 2.0f;
+    p0[0] = p0[1] = 0.0f;
+    p1[0] = 1.0f - k;
+    p1[1] = k;
+    p2[0] = p2[1] = 1.0f;
+    func_00341740(t, p0, p1, p2, out);
+    return a + out[1] * (b - a);
+}
+
+/* The point at t on the quadratic Bezier curve a b c (out). */
+void func_003415E0(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out) {
+    f32 d[4];
+    f32 p[4];
+    f32 q[4];
+
+    PointToPoint(d, b, a);
+    p[0] = a[0] + d[0] * t;
+    p[1] = a[1] + d[1] * t;
+    p[2] = a[2] + d[2] * t;
+    PointToPoint(d, c, b);
+    q[0] = b[0] + d[0] * t;
+    q[1] = b[1] + d[1] * t;
+    q[2] = b[2] + d[2] * t;
+    PointToPoint(d, q, p);
+    out[0] = p[0] + d[0] * t;
+    out[1] = p[1] + d[1] * t;
+    out[2] = p[2] + d[2] * t;
+}
+
+/* The same in two dimensions. */
+void func_00341740(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out) {
+    f32 d[2];
+    f32 p[2];
+    f32 q[2];
+
+    func_00340480(d, b, a);
+    p[0] = a[0] + d[0] * t;
+    p[1] = a[1] + d[1] * t;
+    func_00340480(d, c, b);
+    q[0] = b[0] + d[0] * t;
+    q[1] = b[1] + d[1] * t;
+    func_00340480(d, q, p);
+    out[0] = p[0] + d[0] * t;
+    out[1] = p[1] + d[1] * t;
 }
 
 /* out = a - b */
@@ -426,7 +691,6 @@ s32 func_00340940(s32 (*pts)[2], const s32 *p, s32 n) {
     return c > 0;
 }
 
-
 /* Whether p is in the 4-point polygon pts or within r of one of its edges. */
 s32 func_00340DB0(s32 (*pts)[2], const s32 *p, s32 n, f32 r);
 /* p[i] - v (an inline helper: it fixes the order the original loads the two operands in). */
@@ -494,6 +758,18 @@ s32 UnitNormalVectorCCW(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     return flvecCalcLength(out) != 0.0f;
 }
 
+/* The unit normal of triangle a b c ((b - c) across (a - c)) into out; 0 when it is flat. */
+s32 func_003406C0(const f32 *a, const f32 *b, const f32 *c, f32 *out) {
+    f32 u[4];
+    f32 w[4];
+
+    PointToPoint(u, a, c);
+    PointToPoint(w, b, c);
+    flvecOuterProduct(out, w, u);
+    flvecNormalize(out);
+    return flvecCalcLength(out) != 0.0f;
+}
+
 /* x with its fraction dropped (towards 0). */
 f32 func_00341850(f32 x) {
     return (s32)x;
@@ -525,3 +801,26 @@ u16 func_003413D0(const f32 *m) {
 void func_003419E0(void) {
     func_001CF5A0();
 }
+void flmatInit(Mat44 *m);
+void flSetRenderState(s32 cmd, u32 arg);
+void func_00191A10(f32 *out, const f32 *pos);
+
+/* Whether pos is on the screen (640 x 448, depth 0-1). */
+s32 func_00346F60(const f32 *pos);
+#ifdef NON_MATCHING   /* delay slots: the original fills each failed test's branch with move v0,zero and jumps to a shared exit */
+s32 func_00346F60(const f32 *pos) {
+    Mat44 m;
+    f32 v[4];
+
+    flmatInit(&m);
+    flSetRenderState(0x1A, (u32)&m);
+    func_00191A10(v, pos);
+    if (v[0] < 0.0f || v[0] > 640.0f) {
+        return 0;
+    }
+    if (v[1] < 0.0f || v[1] > 448.0f) {
+        return 0;
+    }
+    return v[2] >= 0.0f && v[2] <= 1.0f;
+}
+#endif

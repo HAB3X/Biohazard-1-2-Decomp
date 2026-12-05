@@ -105,6 +105,16 @@ void func_003479A0(void) {
     }
 }
 
+/* Frees the movies' GS memory. */
+void func_00347950(void) {
+    if (D_003065D5[0] != 0) {
+        func_0019C020(D_003065E6[0]);
+        D_003065D5[0] = 0;
+        D_003065E6[0] = 0;
+        D_003065E8[0] = 0;
+    }
+}
+
 /* GS memory for a full-width 448-line picture. */
 void func_003478F0(void) {
     if (D_003065D5[0] == 0) {
@@ -828,6 +838,42 @@ void func_0034A970(void) {
 
 extern char D_0035BB48[];        /* "PS2select.sfd" */
 
+void func_001AD510(void);
+void func_001A8BA0(void);
+s32 MWSFD_GetCcirFx(void);
+
+/* Stops the movie, the streams and the DMA. */
+void func_0034A320(void) {
+    MwPly *ply = D_0023BC70->ply;
+
+    if (ply != NULL) {
+        ply->vtbl->unk28(ply, 1);
+    }
+    func_001AD510();
+    func_001A8BA0();
+    ADXF_StopPtLd();
+    MWSFD_GetCcirFx();
+    flPS2DmaWait();
+}
+
+/* A texture for a w x h movie picture: its description (the fields each have their own symbol). */
+extern u32 D_00358EA0[4];
+extern s32 D_00358EA4[];      /* width */
+extern s32 D_00358EA8[];      /* height */
+extern s32 D_00358EAC[];      /* bytes a line */
+extern s32 D_0023BD14;
+extern u32 D_0023BCB8;      /* its handle */
+u32 flCreateTextureHandle(u32 *tex, u32 flag);
+
+u32 func_0034A380(s32 unused, s32 w, s32 h) {
+    D_00358EA4[0] = w;
+    D_00358EA8[0] = h;
+    D_00358EAC[0] = w * 4;
+    D_0023BD14 = w;
+    D_0023BCB8 = flCreateTextureHandle(D_00358EA0, 4);
+    return D_0023BCB8;
+}
+
 void func_0034A3D0(void);
 /* The select screen's background movie, looping. */
 void func_0034A3D0(void) {
@@ -848,6 +894,77 @@ void func_0034A3D0(void) {
             return;
         }
         mwPlyStartAfsLp(D_0023BC70->ply, 3, fid);
+    }
+}
+
+/* The small movie (256 x 224), looping AFS file 5 of archive 2. */
+void func_0034AA60(void) {
+    if (func_001B6980(0xE) == 0) {
+        D_003065CC[0] = 3;
+        D_0023BC70 = &D_003209B0;
+        if (D_0023BC70->ply == NULL) {
+            func_003498B0(0x100, 0xE0);
+            if (D_0023BC70->ply == NULL) {
+                D_003065CC[0] = 0;
+                return;
+            }
+        }
+        mwPlyStartAfsLp(D_0023BC70->ply, 2, 5);
+    }
+}
+
+void func_001B39B0(u32 mode);
+void func_001B4350(s32 a);
+
+void func_0034AAE0(void) {
+    func_00349E20();
+    func_001B39B0(7);
+    func_001B4350(1);
+}
+
+extern char D_0035BC38[];        /* "PS2option.sfd" */
+
+/* The options screen's movie (small), looping. */
+void func_0034AB10(void) {
+    s32 fid;
+
+    if (func_001B6980(0xE) == 0) {
+        D_003065CC[0] = 3;
+        D_0023BC70 = &D_003209B0;
+        if (D_0023BC70->ply == NULL) {
+            func_003498B0(0x100, 0xE0);
+            if (D_0023BC70->ply == NULL) {
+                D_003065CC[0] = 0;
+                return;
+            }
+        }
+        if ((fid = func_001AA5C0(D_0035BC38)) == -1) {
+            func_00349E20();
+            return;
+        }
+        mwPlyEntryAfs(D_0023BC70->ply, 3, fid);
+        mwPlySetLpFlg(D_0023BC70->ply, 1);
+        mwPlyStartSeamless(D_0023BC70->ply);
+    }
+}
+
+void func_0034ABE0(void) {
+    func_00349E20();
+}
+
+/* A 512 x 128 movie, looping AFS file fid of archive 2. */
+void func_0034ABF0(s32 fid) {
+    if (func_001B6980(0xE) == 0) {
+        D_003065CC[0] = 0;
+        D_0023BC70 = &D_003209B0;
+        if (D_0023BC70->ply == NULL) {
+            func_003498B0(0x200, 0x80);
+            if (D_0023BC70->ply == NULL) {
+                D_003065CC[0] = 0;
+                return;
+            }
+        }
+        mwPlyStartAfsLp(D_0023BC70->ply, 2, fid);
     }
 }
 
