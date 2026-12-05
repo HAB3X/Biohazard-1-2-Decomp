@@ -5,6 +5,7 @@ BsCsMain  # link: undefined reference to `D_005E19F0'
 BsInitMain  # link: undefined reference to `D_0023B5B0'
 Lb_eat_to_eat  # link: undefined reference to `D_0062E65E'
 Lb_mix_init_member  # link: undefined reference to `D_0062E75C'
+Lb_shop_tag_init  # try.py: 2 of 8 instructions differ
 LobbyPkt_EnterLevels  # try.py: 1 of 40 instructions differ
 LobbyReq_CurrentPlace  # link: uses a discarded function
 LobbyReq_DlData  # link: undefined reference to `LobbyPkt_DlData'
@@ -100,10 +101,24 @@ func_00541210  # try.py: 5 of 24 instructions differ
 func_00542840  # try.py: 3 of 18 instructions differ
 func_00542F10  # try.py: 1 of 10 instructions differ
 func_00543F30  # try.py: 122 of 125 instructions differ (5 here)
+func_00547A60  # try.py: 23 of 19 instructions differ (24 here)
 func_00548020  # try.py: 7 of 15 instructions differ (12 here)
 func_005480D0  # try.py: 1 of 3 instructions differ
+func_005480E0  # try.py: 1 of 24 instructions differ
+func_0054DEE0  # try.py: 1 of 28 instructions differ
+func_0054E4C0  # try.py: 1 of 29 instructions differ
+func_00550F40  # try.py: 30 of 37 instructions differ (16 here)
+func_00552BA0  # try.py: 21 of 2 instructions differ (21 here)
 func_00552C40  # try.py: 8 of 2 instructions differ (8 here)
 func_00553450  # try.py: 16 of 16 instructions differ (6 here)
+func_00559000  # link: uses a discarded function
+func_0055AB90  # bytes: links, but differs
+func_0055B520  # link: undefined reference to `func_0055E250'
+func_0055B590  # link: uses a discarded function
+func_0055BD80  # link: undefined reference to `func_0055E2C0'
+func_0055BE00  # link: undefined reference to `func_0055E350'
+func_0055BE80  # link: undefined reference to `func_0055E3E0'
+func_0055C180  # try.py: 1 of 34 instructions differ
 func_0055E820  # try.py: 1 of 29 instructions differ
 func_0055E8A0  # try.py: 1 of 29 instructions differ
 func_0055EC90  # bytes: links, but differs
@@ -112,13 +127,20 @@ func_00560580  # try.py: 1 of 19 instructions differ
 func_00561350  # link: undefined reference to `func_00712920'
 func_00565C00  # try.py: 6 of 27 instructions differ (29 here)
 func_0058D720  # link: uses a discarded function
+func_005A6DB0  # try.py: 7 of 39 instructions differ
 func_005A98C0  # try.py: 1 of 15 instructions differ
+func_005AB5C0  # try.py: 19 of 18 instructions differ (21 here)
 func_005AFB80  # try.py: 1 of 19 instructions differ
+func_005B1F70  # try.py: 1 of 21 instructions differ
+func_005B43E0  # try.py: 15 of 23 instructions differ (18 here)
+func_005B5330  # try.py: 4 of 21 instructions differ
 func_005BCE10  # try.py: 7 of 7 instructions differ (6 here)
+func_005BDD00  # link: undefined reference to `D_006A7D50'
 func_005D00D0  # link: undefined reference to `func_005D0110'
 func_005D00E0  # link: undefined reference to `func_005D0110'
 kbd_reibun_input_sub  # try.py: 1 of 15 instructions differ
 menu_build_entry_0xda_ret  # try.py: 1 of 19 instructions differ
+net_action_if_link_ready  # link: undefined reference to `func_001ACCC0'
 palette_ng_sub2  # try.py: 3 of 67 instructions differ
 sce_cbfunc  # link: undefined reference to `func_00114390'
 setup_rw_moji  # link: undefined reference to `moji_tbl_abn_sh'

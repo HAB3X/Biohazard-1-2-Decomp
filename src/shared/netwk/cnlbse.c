@@ -101,6 +101,15 @@ void __cnet_Recv_AnnexMember(void);
 void _cnet_RecvFromLbs_NoticeAnnexLeaver(void);
 
 
+void func_0055EED0();
+// src: MH1 0x005A94A0 (the code of MH1's _cnet_RecvFromLbs_AnswerAnnexMember; calls func_0055EED0)
+void func_0055EE90(void) {
+    if (CNW(s8, 0xFEC) == 0) {
+        func_0055EED0();
+    }
+    _cnet_Return_CallBack(0);
+}
+
 // src: MH1 0x005A9530
 void _cnet_RecvFromLbs_NoticeAnnexCommer(void) {
     _sub_InOutRoomMember(4);
@@ -118,6 +127,15 @@ void __cnet_Recv_LobbyMember(void);
 
 void __cnet_Recv_MemberSub();
 
+
+void func_0055EF70();
+// src: MH1 0x005A96C0 (the code of MH1's _cnet_RecvFromLbs_AnswerLobbyMember; calls func_0055EF70)
+void func_0055EF30(void) {
+    if (CNW(s8, 0xFEC) == 0) {
+        func_0055EF70();
+    }
+    _cnet_Return_CallBack(0);
+}
 
 // src: MH1 0x005A9860
 void _cnet_RecvFromLbs_NoticeLobbyLeaver(void) {

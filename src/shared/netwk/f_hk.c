@@ -200,6 +200,47 @@ int hk_roma_ck(int mode);
 extern char yn_spell_tbl_2236[][2];
 
 
+// src: MH1 0x00266250 (the code of MH1's cmd_delete; calls Sjis_CharSizeAt)
+void func_005A6DB0(void) {
+    char *p;
+    char *s;
+    int n;
+    int pos;
+
+    if (SKB(0x2F) == 0) {
+        s = (char *)lpSKey + SKO(0x158);
+        if (SKB(0x158) != 0) {
+            pos = SKU16(0x2C);
+            n = 2;
+        } else {
+            pos = SKU16(0x2A);
+            s = (char *)lpSKey + SKO(0x44);
+            n = Sjis_CharSizeAt(s, pos);
+        }
+#ifdef VERSION_MH2
+        if ((int)strlen(s) <= pos) {
+            SK_SE(0x15);
+            return;
+        }
+        if (n != 0) {
+            p = s + pos;
+            *p = 0;
+            strcat(p, p + n);
+            SKS8(0x28) = 0;
+        }
+#else
+        if (pos < (int)strlen(s)) {
+            if (n != 0) {
+                p = s + pos;
+                *p = 0;
+                strcat(p, p + n);
+                SKS8(0x28) = 0;
+            }
+        }
+#endif
+    }
+}
+
 // src: MH1 0x002667E0
 int hk_yn_hardkeyboard_check(void *p) {
     u8 *k = p;

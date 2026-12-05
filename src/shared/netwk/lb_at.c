@@ -53,6 +53,36 @@ void BsBody08_WaitCancel3(void);
 void BsBody09_WaitCancel4(void);
 void BsBody10_WaitCancel5(void);
 
+void func_0056C790();
+// src: MH1 0x005F3AB0 (the code of MH1's BsBody08_WaitCancel3; calls func_0056C790)
+void func_00562ED0(void) {
+    u8 a0;
+    MoveAndTransSet();
+    a0 = bsSys->x2E;
+    switch (a0) {
+    case 8:
+        CheckAllImages();
+        return;
+    case 10:
+        func_0056C790(a0);
+    }
+}
+
+void func_00568570();
+// src: MH1 0x005F3AB0 (the code of MH1's BsBody08_WaitCancel3; calls func_00568570)
+void func_00562FC0(void) {
+    u8 a0;
+    MoveAndTransSet();
+    a0 = bsSys->x2E;
+    switch (a0) {
+    case 8:
+        CheckAllImages();
+        return;
+    case 10:
+        func_00568570(a0);
+    }
+}
+
 // src: MH1 0x005F3BF0
 void BsBody11_WaitCancel6(void) {
     u8 a0;

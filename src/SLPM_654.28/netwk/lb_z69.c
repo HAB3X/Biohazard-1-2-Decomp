@@ -6,6 +6,13 @@
 #include "mh1/lobby_f.h"
 
 
+// src: MH1 0x005FE1D0 (the code of MH1's tagAct_046; calls Html_PopFont)
+s32 func_0057EDF0(int arg0, int arg1) {
+    tagoutprintf4(arg1);
+    Html_PopFont();
+    return 0;
+}
+
 // src: MH1 0x005FE1D0
 s32 tagAct_046(int arg0, int arg1) {
     tagoutprintf3(arg1);

@@ -13,6 +13,138 @@ typedef struct { s16 a, b, c; } CPLACE3;
 typedef struct { s8 val; u8 pad[6]; } R7;
 
 
+// src: MH1 0x005A3400 (the code of MH1's cnLBS_RequestPersonalDataChange; calls __cnet_SendReq_MatchRejection)
+int func_00559000(int arg0) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg0);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendReq_MatchRejection();
+        return slot;
+    }
+    return -1;
+}
+
+void func_0055C880();
+// src: MH1 0x005A3B00 (the code of MH1's cnLBS_Read_PlazaAllocation; calls func_0055C880)
+int func_005596D0(int unused, int val, int cb) {
+    if (CnetSys_w.burst[2].state == 0) {
+        CnetSys_w.burst[2].cb = (void *)cb;
+        CnetSys_w.burst[2].val = val & 0xF;
+        CnetSys_w.burst[2].state = 1;
+        CnetSys_w.burst[2].run = func_0055C880;
+        CnetSys_w.burst[2].x21 = 0;
+        return 0;
+    }
+    return -1;
+}
+
+void func_0055BB50();
+int func_0055AC80();
+// src: MH1 0x005A5070 (the code of MH1's cnLBS_Read_RoomJoinInfo; calls func_0055AC80)
+int func_0055AB90(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = func_0055AC80(arg0);
+        return slot;
+    }
+    return -1;
+}
+
+int func_0055B2A0();
+// src: MH1 0x005A5740 (the code of MH1's cnLBS_Set_RoomProperty; calls func_0055B2A0)
+int func_0055B230(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = func_0055B2A0(arg0);
+        return slot;
+    }
+    return -1;
+}
+
+int func_0055E250();
+// src: MH1 0x005A5B30 (the code of MH1's cnLBS_Read_RoomRuleCount; calls func_0055E250)
+int func_0055B520(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = func_0055E250(arg0);
+        return slot;
+    }
+    return -1;
+}
+
+int func_0055B650();
+// src: MH1 0x005A5B30 (the code of MH1's cnLBS_Read_RoomRuleCount; calls func_0055B650)
+int func_0055B590(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = func_0055B650(arg0);
+        return slot;
+    }
+    return -1;
+}
+
+// src: MH1 0x005A6150 (the code of MH1's _cnet_RecvFromLbs_AnswerRoomMember; calls func_0055BB50)
+void func_0055BB10(void) {
+    if (CNW(s8, 0xFEC) == 0) {
+        func_0055BB50();
+    }
+    _cnet_Return_CallBack(0);
+}
+
+void func_00558980();
+int func_0055E2C0();
+// src: MH1 0x005A6330 (the code of MH1's cnLBS_Read_RoomRuleCaption; calls func_0055E2C0)
+int func_0055BD80(int arg0, int arg1, int arg2) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg2);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = func_0055E2C0(arg0, arg1);
+        return slot;
+    }
+    return -1;
+}
+
+int func_0055E350();
+// src: MH1 0x005A63B0 (the code of MH1's cnLBS_Read_RoomRuleChoiceCount; calls func_0055E350)
+int func_0055BE00(int arg0, int arg1, int arg2) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg2);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = func_0055E350(arg0, arg1);
+        return slot;
+    }
+    return -1;
+}
+
+int func_0055E3E0();
+// src: MH1 0x005A6430 (the code of MH1's cnLBS_Read_RoomRuleNow; calls func_0055E3E0)
+int func_0055BE80(int arg0, int arg1, int arg2) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg2);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = func_0055E3E0(arg0, arg1);
+        return slot;
+    }
+    return -1;
+}
+
+// src: MH1 0x005A6750 (the code of MH1's _cnet_RecvFromLbs_AnswerRuleListHeadWord; calls func_00558980)
+void func_0055C180(void) {
+    u8 n;
+    char buf[0x4E];
+
+    if (CnetSys_w.rres == 0) {
+        func_00558980(&n, buf);
+        strcpy(CnetSys_w.ruletbl.e[n].head, buf);
+        CnetSys_w.ruletbl.e[n].flags |= 1;
+    }
+    _cnet_Return_CallBack(0);
+}
+
 // src: MH1 0x005A2A20
 void _cnet_RecvFromLbs_NoticeMailMessage(void) {
     __cnet_Recv_MailMessage();
@@ -594,3 +726,16 @@ void _cnet_CallBack_Result_RoomJoinJoinUser(CNET_RES res) {
     }
     CnetSys_w.burst[4].res = 2;
 }
+
+void func_0056CAD0();
+// src: MH1 0x005F2AC0 (the code of MH1's BsPosterQuit; calls func_0056CAD0)
+void func_00561990(void) {
+    func_0056CAD0(1);
+}
+
+void func_0056CAD0();
+// src: MH1 0x005F2AC0 (the code of MH1's BsPosterQuit; calls func_0056CAD0)
+void func_00561BF0(void) {
+    func_0056CAD0(1);
+}
+

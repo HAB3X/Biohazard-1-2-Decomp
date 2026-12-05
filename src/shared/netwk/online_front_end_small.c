@@ -36,7 +36,6 @@ s8 func_0058D650(void);
 s32 func_00552C40(void);
 extern u8 *D_0062EAFC[];
 extern s8 D_0062EBA8[], D_0062E66E[], D_0062E66D[];
-extern u8 D_00639AF0[];
 extern u8 D_005DB040[][24];
 extern u8 D_0062DCE8[], D_006294A2[], D_0064AF90[];
 extern u8 D_00301D60[];
@@ -85,6 +84,70 @@ s32 func_00544F70(u8 *);
 void func_00546410(u8 *, u16, f32, f32);
 void func_00546640(u8 *);
 s32 func_00546680(u8 *, s32, f32, f32);
+
+extern s16 gLobbyDialogGrow[];
+extern u8 D_005D6200[][0xF];
+extern u8 D_005D62E8[];
+void func_001B7660(u8 *);
+void func_001B7640(s32, u8 *);
+u8 *func_00548050(void);
+void func_00546A60(void);
+
+typedef struct MenuTask { s8 active; u8 pad1[0xB]; void (*fn)(struct MenuTask *); u8 pad10[0x3C]; } MenuTask;
+extern MenuTask D_00639AF0[];
+extern char D_005ED800[];
+extern u8 D_0063ADF0[][0x1F44];
+extern s8 D_0062E230[], D_0062E681[], D_0062E776[];
+s32 sprintf(char *, const char *, ...);
+s32 gfx_decode_image_dispatch(char *, s32, s32, s32);
+void func_001B0C60(void *);
+void flCompact(void);
+s32 func_001AD570(s32, s32);
+void func_001ACCC0(s32, s32, s32);
+typedef struct { char from[8]; char x[0x14]; char msg[0x100]; u8 a, b, c, d; } ChatMsg;
+void cnLBS_Get_ChatMessage(ChatMsg *);
+void func_005A81D0(char *, char *, char *, s32, s32, s32, s32);
+
+extern u8 D_006397AC[], D_006397AD[], D_006397BE[];
+extern s8 D_0062E230[], D_0062EB91[], D_0062E776[], D_0062E688[];
+extern u8 D_0062DA00[], D_0062BED0[], PlazaInfo[];
+void cnLBS_Get_RecvMessage(void *, void *, void *);
+void cnetGet_Room_LastRecvNumber(u16 *);
+s32 func_005599A0(u16, void *);
+s32 func_0055A090(u16, void *);
+s32 func_0055A980(u16, void *);
+s32 func_0055A700(u16, void *);
+s32 cnLBS_Get_LobbyStatus(u16, void *);
+
+extern s8 D_0062E230[], D_0062E681[], D_0062E689[], D_0062E23F[], D_0062EBA9[];
+extern u8 D_0062E682[], D_0062E684[];
+extern s32 D_0062EB70[], D_0062EB74[];
+void cnLBS_Get_MatchEntryJoinUser(u16, void *, void *);
+typedef struct { s32 kind; s32 val; } ChatBinHead;
+typedef struct { u8 head[8]; ChatBinHead h; u8 rest[0x300]; } ChatBin;
+void cnLBS_Get_ChatBinary(ChatBin *);
+void func_005B30A0(ChatBin *);
+void enter_screen_mode(s32);
+void func_0054F0E0(u8 *);
+
+s32 func_00544F20(u8 *);
+s32 func_00544ED0(u8 *);
+s32 func_00544E40(u8 *, s32);
+s32 func_00544EA0(u8 *);
+void func_00545040(u8 *);
+f32 func_00544FF0(f32 *, f32 *);
+typedef struct { s16 id; f32 pos[3]; f32 r; } LbSpot;
+extern u8 *D_0062EAF8[];
+void func_00550EC0(void);
+void func_00551020(s32, s32, s32);
+void func_00552660(u8 *);
+void ui_draw_set_color(s16 i);
+typedef struct { s16 kind; u8 pad2[3]; s8 chan; u8 pad6[2]; void *fn; } WidgetDef;
+
+void ui_draw_set_size(s32 a);
+void func_00542BF0(s16, s16, s8, void *);
+typedef struct { s8 end; s8 size; s8 color; s8 c; s16 x; s16 y; void *ptr; } DrawItem;
+typedef struct { u8 pad0; s8 unk1; s8 unk2; char name[0x41]; s32 key; } LbEntry;
 
 void func_00540080(void) {
     memset(D_008B90A0, 0, 0x9C);
@@ -366,6 +429,30 @@ void func_005446F0(u8 *o) {
     }
 }
 
+void func_005447D0(u8 *o) {
+    if (func_00544F20(o) == 0 && func_00544ED0(o) == 0 && func_00544E40(o, 0) == 0 && func_00544EA0(o) == 0) {
+        func_00545040(o);
+    }
+}
+
+void func_005448D0(u8 *o) {
+    if (func_00544F20(o) == 0 && func_00544ED0(o) == 0 && func_00544E40(o, 0) == 0) {
+        if (!(F(s32, o, 0xF80) & 0xC)) {
+            func_00545080(o, 0);
+        }
+        func_00545040(o);
+    }
+}
+
+void func_005449E0(u8 *o) {
+    if (func_00544E40(o, 0) == 0) {
+        if (!(F(s32, o, 0xF80) & 0xF000F)) {
+            func_00545080(o, 0);
+        }
+        func_00545040(o);
+    }
+}
+
 s32 func_00544E40(u8 *o, s32 held) {
     s32 b;
 
@@ -457,11 +544,45 @@ void func_005455C0(u8 *o, f32 a) {
     }
 }
 
+void func_00546640(u8 *o) {
+    u32 i;
+
+    for (i = 0; i < o[0x524]; i++) {
+        F(u8, o + i * 32, 0x1F0) = 1;
+        F(u8, o + i * 32, 0x370) = 1;
+    }
+}
+
+void func_00546910(s32 n, u8 *o) {
+    if (func_00546680(o, 1, n, F(f32, o, 0xBA8)) != 0) {
+        func_001B7660(o);
+    }
+}
+
+void func_00546960(s32 a0, u8 *a1) {
+    if (gLobbyDialogGrow[0] != 1 && gLobbyDialogGrow[0] != 3) {
+        func_001B7640(a0, a1 + 8);
+    }
+}
+
 void func_005469F0(s32 a) {
     u8 *p = D_0062EAFC[0];
     if (p != NULL) {
         p[5] = 1;
         *(s32 *)(p + 0x10) = a;
+    }
+}
+
+void func_00546A10(void) {
+    u8 *t;
+
+    if (D_0062EAFC[0] == NULL) {
+        t = func_00548050();
+        t[0] = 1;
+        t[1] = 0;
+        *(void (**)(void))(t + 0xC) = func_00546A60;
+        *(s32 *)(t + 0x10) = 0;
+        D_0062EAFC[0] = t;
     }
 }
 
@@ -475,6 +596,21 @@ void clear_task_busy_flag(u8 *o) {
     o[0x42C] = 0;
 }
 
+u8 *func_00547A60(void) {
+    u8 *r;
+
+    if (D_0062E230[0] == 2) {
+        if (D_0062E23E[0] == 5) {
+            r = D_005D62E8;
+        } else {
+            r = D_005D6200[D_0062E230[0]];
+        }
+    } else {
+        r = D_005D6200[D_0062E230[0]];
+    }
+    return r;
+}
+
 void func_00548020(void) {
     D_0062EBA8[0] = 0;
     D_0062E66E[0] = 0;
@@ -486,31 +622,264 @@ void func_005480D0(void *p) {
     memset(p, 0, 0x4C);
 }
 
+void func_005480E0(void) {
+    s32 i;
+    MenuTask *t = D_00639AF0;
+
+    for (i = 0; i < 0x40; i++, t++) {
+        if (t->active && t->fn != NULL) {
+            t->fn(t);
+        }
+    }
+}
+
+#ifdef NON_MATCHING /* the 0x47640 offset and the flags constant are built in another register order */
+s32 func_005489A0(void) {
+    char path[0x80];
+
+    sprintf(path, D_005ED800);
+    return gfx_decode_image_dispatch(path, D_003065F4[0] + 0x47640, 0x10001, 0);
+}
+#endif
+
 void func_005489F0(u8 *o, s32 i) {
     *(s32 *)(o + 0x8C8) = 0;
     *(u8 **)(o + 0x8C8) = D_005DB040[i];
     func_001D7D70(i);
 }
 
+void func_00548CD0(void) {
+    s8 i;
+
+    for (i = 0; i < 8; i++) {
+        func_001B0C60(D_0063ADF0[i]);
+    }
+    flCompact();
+}
+
 void func_00549800(void) {
     func_005A50F0(D_0062DCE8);
+}
+
+void net_action_if_link_ready(s32 a0) {
+    s32 r = func_001AD570(0, 0);
+
+    if (r == 0 || r == 5) {
+        func_001ACCC0(0, a0, 0);
+    }
 }
 
 void func_00549860(void) {
     func_001AD420(0);
 }
 
+void func_00549870(void) {
+    u8 *t = func_00548050();
+
+    if (t != NULL) {
+        t[0] = 1;
+        t[1] = 1;
+        F(s16, t, 0x22) = 0x26;
+        F(s32, t, 0x30) = 1;
+    }
+}
+
+void func_0054D940(void) {
+    if (((s8 *)D_008B90A0)[3] == 0) {
+        if (D_0062E230[0] == 0xB || D_0062E230[0] == 0xD) {
+            D_0062E681[0] = 1;
+        }
+    } else if (D_0062E230[0] == 4) {
+        D_0062E681[0] = 1;
+    }
+}
+
+void func_0054D9A0(CNET_RES res) {
+    if (D_0062E230[0] != 6) {
+        D_0062E776[0] = 1;
+        cnLBS_Get_ServerMessage(D_0062E7F8);
+    }
+}
+
+void func_0054D9E0(CNET_RES res) {
+    ChatMsg m;
+
+    cnLBS_Get_ChatMessage(&m);
+    func_005A81D0(m.from, m.x, m.msg, m.a, m.b, m.c, m.d);
+}
+
+void func_0054DB60(CNET_RES res) {
+    u8 buf[0x20];
+
+    memset(D_006397AC, 0, 0x31C);
+    cnLBS_Get_RecvMessage(buf, D_006397AD, D_006397BE);
+    D_006397AC[0] = 1;
+}
+
+void func_0054DBE0(CNET_RES res) {
+    if (D_0062E230[0] != 6 && D_0062E230[0] == 5) {
+        cnLBS_Get_ServerMessage(D_0062E7F8);
+        D_0062EB91[0] = 2;
+    }
+}
+
+void func_0054DC30(CNET_RES res) {
+    if (D_0062E230[0] != 6) {
+        D_0062E776[0] = 2;
+        cnLBS_Get_ServerMessage(D_0062E7F8);
+    }
+}
+
+void room_entry_field_commit(void) {
+    u16 n;
+
+    cnetGet_Room_LastRecvNumber(&n);
+    func_005599A0(n, D_0062DA00 + (n - 1) * 0x15C + 2);
+}
+
+void func_0054DCB0(void) {
+    u16 n;
+
+    cnetGet_Room_LastRecvNumber(&n);
+    func_0055A090(n, D_0062BED0 + (n - 1) * 0x15C + 2);
+}
+
+void func_0054DCF0(void) {
+    u16 n;
+
+    cnetGet_Room_LastRecvNumber(&n);
+    func_0055A980(n, PlazaInfo + (n - 1) * 0x15C + 0x18);
+}
+
+void func_0054DD70(void) {
+    u16 n;
+
+    cnetGet_Room_LastRecvNumber(&n);
+    func_0055A700(n, PlazaInfo + (n - 1) * 0x15C + 2);
+}
+
+void func_0054DE00(void) {
+    u16 n;
+
+    cnetGet_Room_LastRecvNumber(&n);
+    cnLBS_Get_LobbyStatus(n, PlazaInfo + (n - 1) * 0x15C + 0xF);
+}
+
 void func_0054DE80(void) {
 
+}
+
+void func_0054DE90(CNET_RES res) {
+    if (D_0062E230[0] != 6 && D_0062E230[0] == 3 && D_0062E688[0] == 0) {
+        D_0062E688[0] = 1;
+        cnLBS_Get_ServerMessage(D_0062E7F8);
+    }
+}
+
+void func_0054DEE0(CNET_RES res) {
+    if (D_0062E230[0] != 6) {
+        if ((u32)(D_0062E230[0] - 3) <= 1 || D_0062E230[0] == 0xD) {
+            if (D_0062E681[0] == 0 && D_0062E689[0] == 0) {
+                D_0062E689[0] = 1;
+                cnLBS_Get_ServerMessage(D_0062E7F8);
+            }
+        }
+    }
+}
+
+void func_0054E470(CNET_RES res) {
+    u16 n;
+
+    if (D_0062E230[0] == 4) {
+        cnetGet_Room_LastRecvNumber(&n);
+        cnLBS_Get_MatchEntryJoinUser(n, D_0062E682, D_0062E684);
+    }
+}
+
+void func_0054E4C0(CNET_RES res) {
+    ChatBin b;
+    ChatBinHead *h;
+
+    if (D_0062E230[0] != 6) {
+        cnLBS_Get_ChatBinary(&b);
+        h = &b.h;
+        if (h->kind == 0) {
+            D_0062EBA9[0] = h->val;
+        } else if (h->kind == 1 && D_0062E230[0] == 0xE) {
+            func_005B30A0(&b);
+        }
+    }
+}
+
+void func_0054E750(CNET_RES res) {
+    if (D_0062E230[0] != 6) {
+        if (res.val == 0) {
+            D_0062E23F[0]++;
+        } else {
+            D_0062E23F[0] = 7;
+        }
+    }
 }
 
 void func_0054E8D0(void) {
     func_0055EC90(D_006294A2);
 }
 
+void func_0054EC70(CNET_RES res) {
+    if (D_0062E230[0] != 6) {
+        if (res.val == 0) {
+            D_0062E23F[0] = 8;
+        } else {
+            D_0062E23F[0]++;
+            cnLBS_Get_ServerMessage(D_0062E7F8);
+        }
+    }
+}
+
 void timeout_counter_reset(void) {
     D_0062EB74[0] = 0;
     D_0062EB70[0] = 0xE10;
+}
+
+s32 timeout_counter_tick(void) {
+    D_0062EB70[0]--;
+    if (D_0062EB70[0] < 0) {
+        D_0062EB74[0] = 1;
+        enter_screen_mode(4);
+        return 1;
+    }
+    return 0;
+}
+
+void func_0054F080(s32 a, s32 b, s32 c) {
+    u8 *t = func_00548050();
+
+    if (t != NULL) {
+        t[1] = 0;
+        *(void (**)(u8 *))(t + 0xC) = func_0054F0E0;
+        t[3] = a;
+        t[0x38] = b;
+        F(s32, t, 0x10) = c;
+    }
+}
+
+u8 *alloc_menu_widget_obj(WidgetDef *d) {
+    u8 *t = func_00548050();
+
+    if (t == NULL) {
+        return NULL;
+    }
+    t[0] = 1;
+    t[1] = 1;
+    F(s16, t, 0x22) = d->kind;
+    F(void *, t, 0xC) = d->fn;
+    t[3] = d->chan;
+    return t;
+}
+
+void func_00550F40(s32 a, s32 b) {
+    func_00550EC0();
+    func_00551020(0, a, b);
 }
 
 s32 widget_channel_matches(u8 *o) {
@@ -519,6 +888,34 @@ s32 widget_channel_matches(u8 *o) {
         return 1;
     }
     return v == 0x4C;
+}
+
+void draw_displaylist_loop(DrawItem *e) {
+    for (;;) {
+        ui_draw_set_color(e->color);
+        ui_draw_set_size(e->size);
+        func_00542BF0(e->x, e->y, e->c, e->ptr);
+        if (e->end != 0) {
+            break;
+        }
+        e++;
+    }
+}
+
+void draw_displaylist_entry(DrawItem *e, void *p) {
+    ui_draw_set_color(e->color);
+    ui_draw_set_size(e->size);
+    func_00542BF0(e->x, e->y, e->c, p);
+}
+
+void spawn_room_header_widget(s32 chan) {
+    u8 *t = func_00548050();
+
+    if (t != NULL) {
+        t[0] = 1;
+        *(void (**)(u8 *))(t + 0xC) = func_00552660;
+        t[3] = chan;
+    }
 }
 
 void func_00552740(void) {
@@ -531,6 +928,28 @@ void progress_gauge_dismiss(void) {
 
 s32 func_00552A60(void) {
     return D_003065F4[0] + 0x15540;
+}
+
+s8 func_00552B40(s8 i) {
+    LbEntry *e = (LbEntry *)(i * (s32)sizeof(LbEntry) + func_00552A60());
+
+    if (e->key >= 0) {
+        return e->unk2;
+    }
+    return 0;
+}
+
+s8 func_00552BA0(s8 i) {
+    LbEntry *e = (LbEntry *)(i * (s32)sizeof(LbEntry) + func_00552A60());
+
+    if (e->key >= 0) {
+        return e->unk1;
+    }
+    return 0;
+}
+
+u8 *func_00552C00(s8 i) {
+    return (u8 *)func_00552A60() + i * 32 + 0xDA8;
 }
 
 s32 func_00552C40(void) {

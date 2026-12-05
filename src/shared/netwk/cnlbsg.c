@@ -106,6 +106,48 @@ int cnLBS_Send_ChatMessageTU(int arg0, int arg1, int arg2, int arg3);
 
 int __cnet_SendSet_ChatMessageTU(int arg0, int arg1, int arg2);
 
+void func_005604C0();
+// src: MH1 0x005AC690 (the code of MH1's _cnet_RecvFromLbs_MatchBattleCode; calls func_005604C0)
+void func_00560130(void) {
+    CNET_RES res;
+    u8 *p;
+
+    if (CnetSys_w.burst[GV(7, 9)].state != 0 && CnetSys_w.rcat != 0x10) {
+        if (CnetSys_w.rcat == 2) {
+            if (CnetSys_w.rres == 0) {
+                GetRecvDataString(CNWP(0x30312), recv_work);
+            } else {
+                res.val = -1;
+                __cnet_Recv_ServerMessage();
+                __cnet_Return_MatchInformation(res);
+                return;
+            }
+        }
+        func_005604C0();
+    }
+}
+
+void func_00560540();
+// src: MH1 0x005AC720 (the code of MH1's _cnet_RecvFromLbs_MatchGameRule; calls func_00560540)
+void func_005601C0(void) {
+    CNET_RES res;
+    u8 *p;
+
+    if (CnetSys_w.burst[GV(7, 9)].state != 0 && CnetSys_w.rcat != 0x10) {
+        if (CnetSys_w.rcat == 2) {
+            if (CnetSys_w.rres == 0) {
+                GetRecvDataString(CNWP(0x30323), recv_work);
+            } else {
+                res.val = -1;
+                __cnet_Recv_ServerMessage();
+                __cnet_Return_MatchInformation(res);
+                return;
+            }
+        }
+        func_00560540();
+    }
+}
+
 // src: MH1 0x005ABD10
 void _cnet_RecvFromLbs_AnswerChatMessageTU(void) {
     _cnet_Return_CallBack(0);

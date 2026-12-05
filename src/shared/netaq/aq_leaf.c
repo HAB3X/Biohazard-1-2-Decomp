@@ -1,5 +1,6 @@
 /* Small functions of the AQ session layer (netaq), decompiled by hand. */
 #include "mh1/types.h"
+#define NULL 0
 
 void *memcpy(void *, const void *, int);
 void *memset(void *, int, int);
@@ -32,11 +33,59 @@ void func_00822800(int chan, u8 *msg, int mode, u8 seq);
 extern u8 lbShop[][0x24];
 extern u8 D_008B4BB3[][0x24];
 
+extern s8 D_008B4BB2[][0x24];
+
+char *strcpy(char *, const char *);
+char *func_00599C80(u16);
+u8 CngNetAQJoinNumGet(s32);
+
+void func_0064D140(s32, u8 *, s32);
+typedef struct { u8 pad0[4]; u8 n; u8 pad5[3]; u8 a[4]; u8 b[4]; s16 c[4]; } AQSlots;
+extern AQSlots D_002F88B0;
+typedef struct { s16 unk0; s16 unk2; u8 pad4[8]; } AQPlTime;
+extern AQPlTime D_00825CC0[];
+extern s8 D_00825CF4[];
+typedef struct { u8 pad0[0x28]; s32 unk28; u8 pad2C[0x14]; s32 unk40; } AQState;
+void func_00820CC0(void);
+void CngNetAQPacketSend(s32, s32);
+
+void func_00820E90(s32 a, u8 *msg) {
+    s32 n;
+    u8 *p;
+
+    p = msg + 4;
+    n = msg[1] - 4;
+
+    while (n > 0) {
+        s32 len = p[1];
+
+        func_0064D140(a, p, 0);
+        len = (len + 3) / 4 * 4;
+        n -= len;
+        p += len;
+    }
+}
+
 s8 func_00820F20(void) {
     return D_00825CF5[0];
 }
 
 void func_00820F30(void) {
+}
+
+void func_008210B0(u8 *msg) {
+    u8 *p = msg + 6;
+    s32 i;
+    s32 n = (msg[1] - 6) / 5;
+
+    for (i = 0; i < n; i++) {
+        u8 *e = D_00825810[p[0]];
+        e[0] = p[1];
+        e[1] = p[2];
+        e[2] = p[3];
+        e[3] = p[4];
+        p += 5;
+    }
 }
 
 /* 1 if player i (0-3) is the one the table D_00825810 gives for the current id D_003065AC */
@@ -51,6 +100,27 @@ s32 func_008214A0(s32 i) {
         return 0;
     }
     return (u8)i == D_00825810[r][0];
+}
+
+s32 func_008214F0(s32 i) {
+    u16 r;
+    u8 *p;
+    s32 k;
+
+    if (i > 3) {
+        return 0;
+    }
+    r = D_003065AC[0];
+    if (r >= 0x80) {
+        return 0;
+    }
+    p = D_00825810[r];
+    for (k = 0; k < 4; k++, p++) {
+        if (*p == (u8)i) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 u8 func_00821570(int i) {
@@ -99,6 +169,19 @@ void func_00822420(void) {
     CngNetAQcommandExec();
 }
 
+void func_00822760(void) {
+    AQPlTime *t = &D_00825CC0[D_0048BF7D[0]];
+    AQState *s = (AQState *)D_00825CF0;
+
+    if (D_00825CF4[0] != 0) {
+        if (s->unk28 != 0 || t->unk2 != 0) {
+            func_00820CC0();
+            s->unk40 = s->unk28 + t->unk2;
+            CngNetAQPacketSend(D_0023B9B8, 1);
+        }
+    }
+}
+
 void func_008229C0(void) {
     CngNetAQSessionExit(D_0023B9B8);
     D_003065CA[0] = 0;
@@ -130,6 +213,46 @@ void func_00822D40(u32 t) {
 void func_00822DA0(s32 *a, u32 *b) {
     *a = D_0023C288;
     *b = D_0023C284;
+}
+
+void func_00823EE0(char *dst, s32 id) {
+    char *s = func_00599C80((u16)id);
+    s32 i;
+
+    if (s == NULL) {
+        dst[0] = 0;
+        return;
+    }
+    strcpy(dst, s);
+    for (i = 0; dst[i] != 0; i++) {
+        if (dst[i] == '\n') {
+            dst[i] = ' ';
+        }
+    }
+}
+
+/* 1 if the lbShop entry (of 4) whose id byte is id is in use and its byte 4 is set */
+s32 func_00823F60(u8 id) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (id == (s8)lbShop[i][1] && (s8)lbShop[i][0] != 0 && (s8)lbShop[i][4] != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* the byte D_008B4BB2 holds for the in-use lbShop entry whose id byte is id, or 0 */
+s32 func_008242F0(s8 id) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (id == (s8)lbShop[i][1] && (s8)lbShop[i][0] != 0) {
+            return D_008B4BB2[i][0];
+        }
+    }
+    return 0;
 }
 
 void func_00824360(u8 v) {

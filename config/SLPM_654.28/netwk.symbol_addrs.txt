@@ -2637,3 +2637,11 @@ cnLBS_Read_TimingValue = 0x0055EA80; // type:func
 _cnet_RecvFromLbs_NoticeLobbyCommer = 0x0055F0D0; // type:func
 // src: MH1-SYM 0x005ABD10
 _cnet_RecvFromLbs_AnswerChatMessageTU = 0x00560D20; // type:func
+// src: MH1-SYM 0x005F2940
+BsPoster01_PostData1 = 0x00561800; // type:func
+// src: MH1-SYM 0x005F2960
+BsPoster02_PostData2 = 0x00561820; // type:func
+// src: MH1-SYM 0x005F2980
+BsPoster03_PostData3 = 0x00561840; // type:func
+// src: MH1-SYM 0x005F29A0
+BsPoster04_PostData4 = 0x00561860; // type:func
