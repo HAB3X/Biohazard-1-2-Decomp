@@ -17,6 +17,19 @@ void func_005A5BA0(void *o);
 void func_00346B30(void *o);
 void func_006313A0(void *o, u8 item, s32 bone);
 void func_0055F470(Thing *t);
+#ifdef VERSION_F2
+void func_005A39E0(void *o);        /* (File 2, GAME.BIN) */
+void func_00709FE0(void);           /* (File 2, GAME.BIN) */
+/* File 2's Thing is 0x18 longer from 0xB1C (include/object.h, OBJ_F2_B1C); include/thing.h doesn't carry
+   that yet, so def is reached at its File 2 offset here. */
+typedef struct {
+    u8 unk0[0xBD2];
+    u16 def;
+} ThingDefView;
+#define THING_DEF(t) (((ThingDefView *)(t))->def)
+#else
+#define THING_DEF(t) ((t)->def)
+#endif
 
 #define SKEL_SCALE(o) \
     flmatMakeScale((o)->unkB4[0], (o)->unkB4[1], (o)->unkB4[2], \
@@ -31,6 +44,9 @@ void func_00346810(void) {
         if (p->active == 0) {
             continue;
         }
+#ifdef VERSION_F2
+        func_005A39E0(p);
+#endif
         p->unk80[0] = p->unk38[0];
         p->unk80[1] = p->unk38[1];
         p->unk80[2] = p->unk38[2];
@@ -75,7 +91,7 @@ void func_00346990(void) {
                       (f32 *)(*(u8 **)D_0023BCCC->model->unk820 + 0x40));
         switch (D_0023BCCC->kind) {
         case 1:
-            if (D_00357500[D_0023BCCC->kind].defs[D_0023BCCC->def].unk5 == 1) {
+            if (D_00357500[D_0023BCCC->kind].defs[THING_DEF(D_0023BCCC)].unk5 == 1) {
                 break;
             }
         case 0x1B:
@@ -86,8 +102,14 @@ void func_00346990(void) {
                 func_0055F470(D_0023BCCC);
             }
             break;
+#ifdef VERSION_F2
+        case 0x0F:
+        case 0x2A:
+            func_00709FE0();
+            break;
+#endif
         }
-        if (!(*(u16 *)((u8 *)D_0023BCCC + 0x54A) & 0x12) && D_0023BCCC->unk54D != 2) {
+        if (!(D_0023BCCC->unk54A & 0x12) && D_0023BCCC->unk54D != 2) {
             func_005A5BA0(D_0023BCCC);
         } else {
             func_00346B30(D_0023BCCC);

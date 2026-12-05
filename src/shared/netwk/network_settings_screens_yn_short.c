@@ -29,6 +29,25 @@ typedef struct DEVW {
     char *vendor;
 } DEVW;
 
+int strcmp();
+
+/* The state of the device with this name and vendor: 0 not present, 1 ready, 2 present but not ready. */
+s32 func_005C8280(char *name, char *vendor) {
+    s32 i;
+    DEVW *d;
+
+    for (i = 0; i < 35; i++) {
+        d = &((DEVW *)DeviceWork)[i];
+        if (d->state != -1 && strcmp(d->name, name) == 0 && strcmp(d->vendor, vendor) == 0) {
+            if (d->state == 1) {
+                return 1;
+            }
+            return 2;
+        }
+    }
+    return 0;
+}
+
 // src: MH1 0x00A07600 (the code of yn_hard_select_set)
 s32 func_005C8350(s32 n) {
     s32 cur;

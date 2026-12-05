@@ -2649,3 +2649,8 @@ BsPoster04_PostData4 = 0x00561860; // type:func
 b_camera_reset__Fv = 0x0056DC10; // type:func
 // src: MMX-SYM exact
 AdxVSyncCallBack__Fv = 0x00598B60; // type:func
+func_005616D0 = 0x005616D0; // type:func
+func_00561740 = 0x00561740; // type:func
+func_005619D0 = 0x005619D0; // type:func
+func_00561A20 = 0x00561A20; // type:func
+func_00566050 = 0x00566050; // type:func

@@ -18,11 +18,24 @@
 #define Url_FindPath bs_url_path
 #define Url_GetScheme BsUrlSchemeGet
 #define Url_LastSlash url_find_last_slash
+#define Url_LastDot bs_url_extension
 #include "mh2/common.h"
 #include "mh2/browser.h"
 #include "mh2/lobby_globals.h"
 #include "mh2/nethttp.h"
 #include "netwk_browser.h"
+
+/* match: the URL helpers are static in this file, as in the game, so that their callers keep values in temporary
+ * registers across the calls. */
+char *url_resolve_relative(char *base, char *url, s32 isBase);
+static char *Url_PathEnd(char *pos);
+static char *url_find_last_slash(char *start, char *end);
+static char *Url_LastDot(char *start, char *end);
+static char *Url_FindPath();
+static char *Url_FindSlash(char *pos, char *end);
+static char *Url_FindDoubleSlash(char *pos, char *end);
+static char *Url_FindCurrentDir(char *pos, char *end);
+static char *Url_FindParentDir(char *pos, char *end);
 
 void *memset(void *dst, s32 c, u32 n);
 void *memcpy(void *dst, const void *src, u32 n);
@@ -78,20 +91,14 @@ void func_00575190(void) {
 /* Returns the end of a URL's path: its '?', its '#' or its end. */
 // src: MH2 0x00730B40
 // src: MH1 0x005E8940
-char *Url_PathEnd(char *pos) {
+static char *Url_PathEnd(char *pos) {
     while (*pos != 0 && *pos != '?' && *pos != '#') {
         pos++;
     }
     return pos;
 }
 
-char *Url_LastSlash(char *start, char *end);
-
-char *Url_LastDot(char *start, char *end);
-
-char *Url_FindPath();
-
-char *url_find_last_slash(char *start, char *end) {
+static char *url_find_last_slash(char *start, char *end) {
     while (*--end != '/') {
         if (end <= start) {
             return 0;
@@ -103,7 +110,7 @@ char *url_find_last_slash(char *start, char *end) {
 /* Returns the first '/' from p up to end, or NULL. */
 // src: MH2 0x00730D60
 // src: MH1 0x005E8B50
-char *Url_FindSlash(char *pos, char *end) {
+static char *Url_FindSlash(char *pos, char *end) {
     for (; pos < end; pos++) {
         if (*pos == '/') {
             return pos;
@@ -115,7 +122,7 @@ char *Url_FindSlash(char *pos, char *end) {
 /* Returns the first "//" in url up to end, or NULL. */
 // src: MH2 0x00730DB0
 // src: MH1 0x005E8BA0
-char *Url_FindDoubleSlash(char *pos, char *end) {
+static char *Url_FindDoubleSlash(char *pos, char *end) {
     for (; pos + 1 < end; pos++) {
         if (pos[0] == '/' && pos[1] == '/') {
             return pos;
@@ -127,7 +134,7 @@ char *Url_FindDoubleSlash(char *pos, char *end) {
 /* Returns the first "/./" in url up to end, or NULL. */
 // src: MH2 0x00730E10
 // src: MH1 0x005E8C00
-char *Url_FindCurrentDir(char *pos, char *end) {
+static char *Url_FindCurrentDir(char *pos, char *end) {
     for (; pos + 2 < end; pos++) {
         if (pos[0] == '/' && pos[1] == '.' && pos[2] == '/') {
             return pos;
@@ -139,7 +146,7 @@ char *Url_FindCurrentDir(char *pos, char *end) {
 /* Returns the first "/../" in url up to end, or NULL. */
 // src: MH2 0x00730E80
 // src: MH1 0x005E8C70
-char *Url_FindParentDir(char *pos, char *end) {
+static char *Url_FindParentDir(char *pos, char *end) {
     for (; pos + 3 < end; pos++) {
         if (pos[0] == '/' && pos[1] == '.' && pos[2] == '.' && pos[3] == '/') {
             return pos;
@@ -148,15 +155,11 @@ char *Url_FindParentDir(char *pos, char *end) {
     return NULL;
 }
 
-char *Url_Combine(char *base, char *url, s32 isBase);
-
 void Str_ToLower(char *str);
 
 s32 Url_SpecialScheme(const char *url);
 
 s32 Url_GetScheme(const char *url);
-
-s32 Url_FileType(char *url);
 
 s32 Url_Escape(char *dst, u8 *src);
 
@@ -433,6 +436,150 @@ char *BsUrlParse(char *base, char *url)
     while ((end = Url_FindCurrentDir(base, end)) != NULL) {
         memmove(end, end + 2, strlen(end + 2) + 1);
         end = Url_PathEnd(base);
+    }
+    return url;
+}
+
+/* The last '.' of the path's last segment, or NULL. */
+// src: MH1 0x005E89E0
+static char *bs_url_extension(char *base, char *p) {
+    while (*--p != '/') {
+        if (p <= base) {
+            return 0;
+        }
+        if (*p == '.') {
+            return p;
+        }
+    }
+    return 0;
+}
+
+// src: MH1 0x005E8A50
+static char *bs_url_path(char *p, char *end) {
+    int st = 0;
+
+    switch ((u8)BsUrlSchemeGet(p)) {
+    case 0:
+        break;
+    case 1:
+        return p + 6;
+    default:
+        for (;;) {
+            switch (st) {
+            case 0:
+                if (p + 1 >= end) {
+                    return 0;
+                }
+                if (p[0] == '/' && p[1] == '/') {
+                    st++;
+                    p++;
+                }
+                break;
+            case 1:
+                if (p >= end) {
+                    return 0;
+                }
+                if (*p == '/') {
+                    return p;
+                }
+                break;
+            }
+            p++;
+        }
+    }
+    return 0;
+}
+
+/* Returns url's file type by its extension, case ignored: URL_TYPE_HTML
+ * (".htm", ".html"), _PNG, _BMP, _MMBBIN, or URL_TYPE_NONE. */
+s32 url_ext_to_content_type(char *url)
+{
+    char *end = Url_PathEnd(url);
+    char *dot = Url_LastDot(url, end);
+
+    if (dot == NULL) {
+        return URL_TYPE_NONE;
+    }
+    if (dot[1] != 0 && dot[2] != 0 && dot[3] != 0 && dot + 4 == end) {
+        if ((dot[1] == 'P' || dot[1] == 'p') && (dot[2] == 'N' || dot[2] == 'n') && (dot[3] == 'G' || dot[3] == 'g')) {
+            return URL_TYPE_PNG;
+        }
+        if ((dot[1] == 'B' || dot[1] == 'b') && (dot[2] == 'M' || dot[2] == 'm') && (dot[3] == 'P' || dot[3] == 'p')) {
+            return URL_TYPE_BMP;
+        }
+        if ((dot[1] == 'H' || dot[1] == 'h') && (dot[2] == 'T' || dot[2] == 't') && (dot[3] == 'M' || dot[3] == 'm')) {
+            return URL_TYPE_HTML;
+        }
+    }
+    if (dot[1] != 0 && dot[2] != 0 && dot[3] != 0 && dot[4] != 0 && dot + 5 == end) {
+        if ((dot[1] == 'H' || dot[1] == 'h') && (dot[2] == 'T' || dot[2] == 't') && (dot[3] == 'M' || dot[3] == 'm') &&
+            (dot[4] == 'L' || dot[4] == 'l')) {
+            return URL_TYPE_HTML;
+        }
+    }
+    if (dot[1] != 0 && dot[2] != 0 && dot[3] != 0 && dot[4] != 0 && dot[5] != 0 && dot[6] != 0 && dot + 7 == end) {
+        if ((dot[1] == 'M' || dot[1] == 'm') && (dot[2] == 'M' || dot[2] == 'm') && (dot[3] == 'B' || dot[3] == 'b') &&
+            (dot[4] == 'B' || dot[4] == 'b') && (dot[5] == 'I' || dot[5] == 'i') && (dot[6] == 'N' || dot[6] == 'n')) {
+            return URL_TYPE_MMBBIN;
+        }
+    }
+    return URL_TYPE_NONE;
+}
+
+/* Makes url absolute in place: a relative url gets base's
+ * directory (or base's host, for a url starting with '/') in front; a
+ * directory (isBase, no file name) and a bare host get a closing '/'.
+ * NULL when base can't be used or the URL grows too long. */
+char *url_resolve_relative(char *base, char *url, s32 isBase)
+{
+    s32 scheme = Url_GetScheme(url);
+    char *end;
+    s32 len;
+
+    if ((u8)scheme == 0) {
+        if (*base != 0) {
+            char *pathEnd = Url_PathEnd(base);
+            s32 n;
+
+            if (*url == '/') {
+                pathEnd = Url_FindPath(base, pathEnd);
+            } else {
+                pathEnd = Url_LastSlash(base, pathEnd);
+            }
+            if (pathEnd == NULL) {
+                return NULL;
+            }
+            n = pathEnd - base + 1;
+            memmove(url + n, url, strlen(url) + 1);
+            memcpy(url, base, n);
+            scheme = Url_GetScheme(url);
+        } else {
+            return NULL;
+        }
+    }
+    len = strlen(url);
+    end = Url_PathEnd(url);
+    if (Url_LastDot(url, end) == NULL && *end == 0 && isBase) {
+        if (len >= 255) {
+            return NULL;
+        }
+        if (end[-1] != '/') {
+            end[0] = '/';
+            end[1] = 0;
+        }
+    }
+    if ((u8)scheme != URL_FILE) {
+        len = strlen(url);
+        end = Url_PathEnd(url);
+        if (Url_FindSlash(Url_FindDoubleSlash(url, end) + 2, end) == NULL) {
+            if (len >= 255) {
+                return NULL;
+            }
+            if (end[-1] != '/') {
+                end[0] = '/';
+                end[1] = 0;
+            }
+        }
     }
     return url;
 }

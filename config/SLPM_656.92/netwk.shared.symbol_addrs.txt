@@ -4065,3 +4065,9 @@ D_0064F16C = 0x0063B77C;
 D_0067DDA7 = 0x0066A7E3;
 // File 2 twins found by aligning the two games' code (online branch)
 ui_menu_item_add_b = 0x0058DF70; // type:func
+func_005616D0 = 0x005615C0; // type:func
+func_00561710 = 0x00561600; // type:func
+func_00561740 = 0x00561630; // type:func
+func_005619D0 = 0x005618F0; // type:func
+func_00561A20 = 0x00561940; // type:func
+jtbl_005E1950 = 0x005E0860;

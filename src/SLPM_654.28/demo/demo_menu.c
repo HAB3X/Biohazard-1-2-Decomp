@@ -438,6 +438,45 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
     }
 }
 
+extern s8 *D_0023BE44;          /* the demo's page number */
+extern MenuText D_0055A250[];
+extern char *D_0023A780;        /* the page's heading */
+void func_001B4300(s32 a);
+void func_001B4320(s32 x, s32 y);
+void func_001B4340(s32 a);
+void func_001B4370(s32 a);
+void func_001B4380(u32 color);
+void func_001B43C0(char *s);
+s32 strlen(const char *s);
+
+#ifdef NON_MATCHING   /* the heading's centring puts its constant in another register (4 instructions) */
+/* Draws the page's boxes (6 once past page 10, 15 before) and its heading centred. */
+void func_0054CDD0(void) {
+    MenuText *t;
+    s32 i;
+
+    t = D_0055A250;
+    if (*D_0023BE44 > 10) {
+        for (i = 0; i < 6; i++, t++) {
+            func_0054BFF0(t, 1, -1);
+        }
+    } else {
+        for (i = 0; i < 15; i++, t++) {
+            func_0054BFF0(t, 1, -1);
+        }
+    }
+    func_001B4340(-2);
+    func_001B4300(0x18);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    func_001B4320((0x280 - strlen(D_0023A780) * 12) / 2, 0x32);
+    func_001B43C0(D_0023A780);
+}
+#else
+void func_0054CDD0(void);
+#endif
+
+
 /* Bit `bit` of player who's (-1: the first) two 256-bit sets. */
 extern u32 D_00305DF4[][8];
 extern u32 D_00305E54[][8];

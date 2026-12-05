@@ -25,8 +25,6 @@ void BsUrlBaseSet(char *url);
 void BsUrlBaseClear(void);
 char *bs_url_end(char *p);
 char *bs_url_last_slash(char *base, char *p);
-char *bs_url_extension(char *base, char *p);
-char *bs_url_path(char *p, char *end);
 char *bs_url_slash(char *p, char *end);
 char *bs_url_slash_slash(char *p, char *end);
 char *bs_url_dot_slash(char *p, char *end);
@@ -43,55 +41,6 @@ int sjis2euc_sub(u32 v);
 int euc2sjis_sub(u32 v);
 void KanjiSjis2EucEx(u8 *s);
 void KanjiEuc2SjisEx(u8 *s);
-
-// src: MH1 0x005E89E0
-char *bs_url_extension(char *base, char *p) {
-    while (*--p != '/') {
-        if (p <= base) {
-            return 0;
-        }
-        if (*p == '.') {
-            return p;
-        }
-    }
-    return 0;
-}
-
-// src: MH1 0x005E8A50
-char *bs_url_path(char *p, char *end) {
-    int st = 0;
-
-    switch ((u8)BsUrlSchemeGet(p)) {
-    case 0:
-        break;
-    case 1:
-        return p + 6;
-    default:
-        for (;;) {
-            switch (st) {
-            case 0:
-                if (p + 1 >= end) {
-                    return 0;
-                }
-                if (p[0] == '/' && p[1] == '/') {
-                    st++;
-                    p++;
-                }
-                break;
-            case 1:
-                if (p >= end) {
-                    return 0;
-                }
-                if (*p == '/') {
-                    return p;
-                }
-                break;
-            }
-            p++;
-        }
-    }
-    return 0;
-}
 
 // src: MH1 0x005E91C0
 void _my_tolower(char *p) {

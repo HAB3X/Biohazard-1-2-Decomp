@@ -43,7 +43,8 @@ typedef struct Obj250L {
     u8 unkF4[0x114 - 0xF4];
     s16 partIds[16];    /* 0x114 */
     void *parts[16];    /* 0x134 */
-    u8 unk174[0x1F0 - 0x174];
+    u8 unk174[0x1E4 - 0x174];
+    f32 unk1E4[3];      /* 0x1E4: where it is drawn (func_00345D00) */
     Mat44 *mtx;         /* 0x1F0: follows this matrix (pos is then an offset) */
     void *unk1F4;       /* 0x1F4 */
     s32 unk1F8;         /* 0x1F8 */

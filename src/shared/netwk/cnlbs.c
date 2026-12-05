@@ -987,6 +987,71 @@ void func_00561BF0(void) {
     func_0056CAD0(1);
 }
 
+/* The page poster's steps: bsSys[1] is the stage, bsSys[2] the step within it. Each dispatcher calls through its
+ * own table, which holds the step that follows it in the code. */
+extern char D_005F2F68[], D_005F2F70[];     /* the post's two field names */
+typedef struct NetPostForm {
+    u8 first[0x11];
+    u8 second[0x10C];
+    u8 url[1];          /* 0x11D */
+} NetPostForm;
+extern NetPostForm *D_0023C098;             /* the post's form values */
+extern s32 D_0023C05C;
+extern void (*jtbl_005E1940[])(void);
+extern void (*jtbl_005E1950[])(void);
+extern void (*jtbl_005E1970[])(void);
+extern void (*jtbl_005E1980[])(void);
+s32 func_0056E070(char *name, char *value);
+void func_0056E280(void);
+void func_0056DFE0(void *url);
+
+void func_005616A0(void) {
+    jtbl_005E1940[D_0023C090[1]]();
+}
+
+void func_005616D0(void) {
+    func_0056E280();
+    D_0023C090[1]++;
+    D_0023C090[2] = 0;
+    D_0023C05C = 0;
+}
+
+void func_00561710(void) {
+    jtbl_005E1950[D_0023C090[2]]();
+}
+
+void func_00561740(void) {
+    if (D_0023C098->first[0] != 0 && func_0056E070(D_005F2F68, (char *)D_0023C098->first) >= 0
+        && D_0023C098->second[0] != 0 && func_0056E070(D_005F2F70, (char *)D_0023C098->second) >= 0
+        && D_0023C098->url[0] != 0) {
+        BsUrlSet(D_0023C08C->unk4F97C, D_0023C098->url);
+        func_0056DFE0(D_0023C08C->unk4F97C);
+        D_0023C05C = 0;
+        D_0023C090[2] = 5;
+    } else {
+        D_0023C090[1] = 2;
+    }
+}
+
+void func_005619A0(void) {
+    jtbl_005E1970[D_0023C090[1]]();
+}
+
+void func_005619D0(void) {
+    D_0023C05C = 0;
+    D_0023C090[1]++;
+    D_0023C090[2] = 0;
+}
+
+void func_005619F0(void) {
+    jtbl_005E1980[D_0023C090[2]]();
+}
+
+void func_00561A20(void) {
+    BsUrlSet(D_0023C08C->unk4F97C, (u8 *)D_0023C08C + 0x4F7A0);
+    D_0023C090[2]++;
+}
+
 void func_001B6F00();
 
 /* The same code as _cnet_RecvFromLbs_NoticeRoomCommer, other symbols. */

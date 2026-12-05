@@ -17,6 +17,23 @@ typedef struct {
     u8 *data74;         /* 0x1464: data + 0x74 */
 } ModelData;
 
+void flvecRotY(Vec3 *v, f32 radians);
+extern Vec3 D_00358BB8;
+extern f32 D_00239E18;          /* pi * 2 (gp) */
+
+/* Moves pos by dist along angle (0x10000 per turn) around y, from the direction D_00358BB8. */
+void func_00347240(f32 *pos, s32 angle, f32 dist) {
+    Vec3 v = D_00358BB8;
+
+    flvecRotY(&v, D_00239E18 * (s32)(u16)angle / 65536.0f);
+    v.x *= dist;
+    v.y *= dist;
+    v.z *= dist;
+    pos[0] += v.x;
+    pos[1] += v.y;
+    pos[2] += v.z;
+}
+
 u8 *func_00347320(void) {
     D_0023BCD0 = D_00306590.charData;
     return D_0023BCD0;

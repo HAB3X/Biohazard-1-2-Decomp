@@ -1566,14 +1566,29 @@ typedef struct {
     u16 flags;          /* 1, 2, 4: try the lists from the end */
 } PartnerHeal;
 typedef struct {
+#ifdef VERSION_F2
+    u16 v[2];
+#define HEAL_IDS 2
+#else
     u16 v[3];
-} ItemIds3;
+#define HEAL_IDS 3
+#endif
+} HealIds;
 extern PartnerHeal D_0083A1B0[];
 extern ItemIds6 D_0083A258;     /* what cures poison, in order */
-extern ItemIds3 D_0023B990;     /* what heals */
+#ifdef VERSION_F2
+extern HealIds D_0024AB5C;      /* what heals (File 2: one fewer; File 2's asm has D_0023B990 elsewhere) */
+#define HEAL_LIST D_0024AB5C
+#else
+extern HealIds D_0023B990;      /* what heals */
+#define HEAL_LIST D_0023B990
+#endif
 s8 func_00581B30(u8 slot, DrawObjFull *obj);
 void func_005C13D0(DrawObjFull *obj, u8 slot);
 f32 func_00636540(void);
+#ifdef VERSION_F2
+f32 flAbs(f32 x);
+#endif
 
 /* Request 2's second pass: the partner uses item 0x137 when bleeding, a cure when poisoned
    (0xBA0 & 1), item 0x138 or (unhurt otherwise and its health low) a healing item. */
@@ -1582,7 +1597,7 @@ void func_00834F00(DrawObjFull *obj) {
     u8 k;
     s32 i;
     ItemIds6 cure;
-    ItemIds3 heal;
+    HealIds heal;
 
     if (obj->unkBA0 & 2) {
         k = func_008360C0(obj, 0x137);
@@ -1605,6 +1620,7 @@ void func_00834F00(DrawObjFull *obj) {
     if (obj->unkBA4 & 0x1000) {
         goto end;
     }
+#ifndef VERSION_F2   /* File 2 has no item 0x138 */
     k = func_008360C0(obj, 0x138);
     if (k != 0) {
         if (func_00581B30(k, obj) == 2) {
@@ -1612,15 +1628,16 @@ void func_00834F00(DrawObjFull *obj) {
         }
         goto end;
     }
+#endif
     if (obj->unkBB6 != 0 || obj->unkBB8 != 0 || obj->unkBBA != 0) {
         goto end;
     }
     if (func_00636540() < D_0083A1B0[obj->unkB98].hp) {
         goto end;
     }
-    heal = D_0023B990;
-    for (i = 0; i < 3; i++) {
-        k = func_008360C0(obj, heal.v[D_0083A1B0[obj->unkB98].flags & 2 ? 2 - i : i]);
+    heal = HEAL_LIST;
+    for (i = 0; i < HEAL_IDS; i++) {
+        k = func_008360C0(obj, heal.v[D_0083A1B0[obj->unkB98].flags & 2 ? HEAL_IDS - 1 - i : i]);
         if (k != 0) {
             if (func_00581B30(k, obj) == 2) {
                 func_005C13D0(obj, k);
@@ -1648,7 +1665,11 @@ void func_00835180(DrawObjFull *obj) {
 
     while (obj->unk544 <= limit) {
         for (i = 0; i < 10; i++) {
+#ifdef VERSION_F2   /* File 2 always tries them in order */
+            k = func_008360C0(obj, ids.v[i]);
+#else
             k = func_008360C0(obj, ids.v[D_0083A1B0[obj->unkB98].flags & 4 ? 9 - i : i]);
+#endif
             if (k != 0) {
                 r = func_00581B30(k, obj);
                 switch (r) {
@@ -1756,6 +1777,11 @@ void func_005810E0(u8 item, u8 who);
 s32 func_008340C0(DrawObjFull *obj, u8 item, u8 at, s8 how) {
     s32 r = 0;
 
+#ifdef VERSION_F2   /* File 2: not with flag 0x2000000 */
+    if (obj->unkBA4 & 0x2000000) {
+        return 0;
+    }
+#endif
     if (item == 0) {
         return 0;
     }
@@ -1780,7 +1806,11 @@ s32 func_008340C0(DrawObjFull *obj, u8 item, u8 at, s8 how) {
         func_005810E0(at, 0xFF);
     }
     if ((s8)r != 0) {
+#ifdef VERSION_F2
+        func_005C15E0(obj);
+#else
         func_008360B0(obj);
+#endif
     }
     return r;
 }
@@ -1813,6 +1843,10 @@ extern s8 D_0023B980[8];        /* per character: rounds below which to reload w
 /* Ammunition for the weapon in slot w when it isn't full: the fullest other weapon of its kind
    (func_00583880 12) with more in it, else the fullest box that loads it (1 or 0x16); 0 none. */
 u8 func_00836490(DrawObjFull *obj, u8 w);
+#ifdef VERSION_F2
+s32 func_007E8AD0(DrawObjFull *obj, u8 w);     /* (File 2) */
+#endif
+/* File 2: 23 instructions differ (saved registers), so File 2 still links its assembly. */
 u8 func_00836490(DrawObjFull *obj, u8 w) {
     u8 slots[8];
     s16 have;
@@ -1836,6 +1870,11 @@ u8 func_00836490(DrawObjFull *obj, u8 w) {
     n = func_00836BD0(obj, slots, 8);
 #else
     n = func_00836BD0(obj, slots);
+#endif
+#ifdef VERSION_F2   /* File 2 handles items 0xF to 0x12 apart */
+    if (D_003967D0[w].unk6 >= 0xF && D_003967D0[w].unk6 < 0x13) {
+        return func_007E8AD0(obj, w);
+    }
 #endif
     for (i = 0; i < n; i++) {
         ItemSlot *e;
@@ -1898,10 +1937,22 @@ u8 func_00836150(DrawObjFull *obj, u8 slot) {
         }
         return 0xFF;
     }
+#ifdef VERSION_F2   /* File 2: one more such item, and other ranks for the two special ones */
+    if (func_00584800(slot) == 0 || e->unk6 == 0x135 || e->unk6 == 0x1C2) {
+        if (obj != NULL && obj->unkB98 == 0) {
+            if (e->unk6 == 0x106) {
+                return 0x35;
+            }
+            if (e->unk6 == 0xD2) {
+                return 0x36;
+            }
+        }
+#else
     if (func_00584800(slot) == 0 || e->unk6 == 0x135) {
         if (obj != NULL && obj->unkB98 == 0 && e->unk6 == 0x106) {
             return 0x6B;
         }
+#endif
         if (func_00583EA0(slot, 4) != 0) {
             t = D_0083A020;
         } else if (func_00583EA0(slot, 0xC02) != 0) {
@@ -1927,6 +1978,11 @@ u8 func_00836150(DrawObjFull *obj, u8 slot) {
             return 0xFF;
         }
     }
+#ifdef VERSION_F2
+    if (t == NULL) {
+        return 0xFF;
+    }
+#endif
     for (i = 0; t[i].id != 0xFFFF; i++) {
         if (e->unk6 == t[i].id && !(e->unk24 < (s16)t[i].min) && !(e->unk24 > (s16)t[i].max)) {
             rank = t[i].rank;
@@ -2180,6 +2236,8 @@ s32 func_00823780(DrawObjFull *obj) {
     return 0;
 }
 
+void func_00823090(DrawObjFull *obj, u32 what);
+
 /* Thinking step 0 (idle): on first entry func_0082A690 4; when it isn't moving, func_00823780
    on unk1096 (1 if that acted), else back to step 0. */
 s32 func_00824B10(DrawObjFull *obj) {
@@ -2188,6 +2246,9 @@ s32 func_00824B10(DrawObjFull *obj) {
         func_0082A690(obj, 4);
     }
     if (obj->unkFF8 == 0) {
+#ifdef VERSION_F2
+        func_00823090(obj, 0x10);
+#endif
         if (obj->unk1096 != 0 && func_00823780(obj) != 0) {
             return 1;
         }
@@ -2218,6 +2279,9 @@ s32 func_00824C10(DrawObjFull *obj) {
         func_0082A690(obj, 6);
     }
     if (obj->unkFF8 == 0) {
+#ifdef VERSION_F2
+        func_00823090(obj, 0x11);
+#endif
         if (obj->unk1096 != 0 && func_00823780(obj) != 0) {
             return 1;
         }
@@ -2382,8 +2446,8 @@ s32 func_00826850(DrawObjFull *obj, f32 *pos, s32 room) {
     obj->unk10AA = -1;
     *(F3 *)obj->unk1010 = *(F3 *)pos;
     obj->unk1058 = room;
-#ifdef VERSION_F2   /* File 2 passes the room as how too */
-    obj->unk100D = func_00827190(pos, room, room);
+#ifdef VERSION_F2   /* File 2's func_00827190 takes a third argument */
+    obj->unk100D = func_00827190(pos, room, 0);
 #else
     obj->unk100D = func_00827190(pos, room);
 #endif
@@ -2610,6 +2674,15 @@ s32 func_00823FF0(DrawObjFull *obj) {
         }
         break;
     }
+#ifdef VERSION_F2   /* File 2: holding 0x16, 0x100E follows the u16 at 0x10D6 */
+    if (obj->unk54F == 0x16) {
+        if (FIELD(obj, u16, 0x10D6) != 0) {
+            obj->unkFF2[0] = 0;
+        } else {
+            obj->unkFF2[0] = 1;
+        }
+    }
+#endif
     if (func_00823980(obj, 0xFFF) != 0) {
         done = 1;
     }
@@ -2759,15 +2832,60 @@ s32 func_0082A1C0(DrawObjFull *obj) {
         case 0x40:
         case 0x100:
         case 0x80:
+#ifdef VERSION_F2   /* File 2: and only when it faces within 0xE39 of the heading kept at 0x1038 */
+            if (flvecCalcDistance(obj->unk38, hit) < 55.0f &&
+                flAbs((s16)(obj->unk92 - obj->unk1038)) <= 0xE39 && func_00635450(obj, 0x2000, 50.0f) != 0) {
+#else
         case 0x800:
         case 0x200:
             if (flvecCalcDistance(obj->unk38, hit) < 55.0f && func_00635450(obj, 0x2000, 50.0f) != 0) {
+#endif
                 r = 1;
             }
             break;
         }
     }
     return r;
+}
+
+s32 func_00637810(DrawObjFull *obj, u8 item);
+
+/* Fetching step: (0) goes to the first player while it faces it, until func_00637810 stops asking for
+   item unk1090, (1) once the item's owner isn't that player, on (with remark 0xB for a plain item), (2)
+   done when the weapon is no longer 9. */
+void func_0082B5C0(DrawObjFull *obj) {
+    DrawObjFull *p = D_00476DD0;
+    s32 r = -1;
+    ItemSlot *e;
+
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1038 = func_00340140(obj->unk38, p->unk38);
+        r = func_0082B870(obj, -2);
+        if ((u16)((u16)((u16)obj->unk92 - obj->unk1038) + 0x4000) < 0x8000) {
+            r = -1;
+            if (func_00637810(obj, obj->unk1090) == 0) {
+                obj->unk1008[0]++;
+            }
+        }
+        break;
+    case 1:
+        e = &D_003967D0[obj->unk1090];
+        if ((u16)e->owner != p->kind + 1) {
+            obj->unk1008[0]++;
+            if (e->unk6 < 10000) {
+                func_00823090(obj, 0xB);
+            }
+        }
+        break;
+    case 2:
+        if (obj->unk54F != 9) {
+            func_0082A690(obj, 0);
+        }
+        break;
+    }
+    obj->unkFF2[0] = 0;
+    func_0082BB30(obj, r);
 }
 
 /* The heading the partner should take (unk1038): toward its next point (sw -1), or at the
@@ -2832,6 +2950,33 @@ s32 func_0082B870(DrawObjFull *obj, s32 sw) {
             c[0] = (z->corner[0][0] + z->corner[1][0] + z->corner[2][0] + z->corner[3][0]) >> 2;
             c[2] = (z->corner[0][1] + z->corner[1][1] + z->corner[2][1] + z->corner[3][1]) >> 2;
             c[1] = z->top;
+#ifdef VERSION_F2   /* File 2 always turns to the target; the distance it still takes is unused */
+            switch (z->kind) {
+            default:
+            case 0:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+                break;
+            case 1:
+            case 6:
+                p[0] = z->corner[0][0];
+                p[2] = z->corner[0][1];
+                p[1] = c[1];
+                flvecCalcDistance(c, p);
+                break;
+            }
+            obj->unk1038 = func_00340140(obj->unk38, obj->unk101C);
+            r = 0;
+#else
             switch (z->kind) {
             default:
             case 0:
@@ -2865,10 +3010,16 @@ s32 func_0082B870(DrawObjFull *obj, s32 sw) {
                 r = 2;
                 obj->unkFF2[1] = 1;
             }
+#endif
         }
     }
     if (func_0082A1C0(obj) != 0) {
         obj->unkFF2[1] = 1;
+#ifdef VERSION_F2
+        if (obj->unk54F == 0x16) {
+            obj->unkFF2[0] = 1;
+        }
+#endif
     }
     return r;
 }
@@ -2925,6 +3076,30 @@ void func_0082B260(DrawObjFull *obj) {
         break;
     }
 }
+
+#ifdef VERSION_F2
+s32 func_0063D680(DrawObjFull *obj);
+
+/* File 2: as func_0082B260, for weapon 0x3F. */
+void func_007DB970(DrawObjFull *obj) {
+    switch (obj->unk1008[0]) {
+    case 0:
+        if (func_0063D680(obj) != 0) {
+            func_0082A690(obj, 0);
+            return;
+        }
+        if (obj->unk54F == 0x3F) {
+            obj->unk1008[0]++;
+        }
+        break;
+    case 1:
+        if (obj->unk54F != 0x3F) {
+            func_0082A690(obj, 0);
+        }
+        break;
+    }
+}
+#endif
 
 void func_0082BB30(DrawObjFull *obj, s32 how) {
     u16 d; u16 h;
@@ -3650,6 +3825,55 @@ s32 func_00828340(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 de
         *next = got;
     }
     return found;
+}
+#endif
+
+#ifdef NON_MATCHING   /* the loop counter and the way count swap registers (6 instructions) */
+/* The search's walk from place at toward to (four links a place): the length of the shortest way found
+   (10000: none), its first step in *next at depth 1. */
+f32 func_00828DE0(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next, f32 total) {
+    f32 best = 10000;
+    s32 n;
+    s32 hop;
+    s32 k = 0;
+    s32 got = -1;
+    f32 d;
+    f32 r;
+
+    n = 0;
+    D_008A34C0[at] = 1;
+    for (; k < 4; k++) {
+        hop = pl[at].next[k];
+        if (hop < 0) {
+            continue;
+        }
+        if (D_008A34C0[hop] != -1) {
+            continue;
+        }
+        if (func_00828FC0(obj, at, hop, id) == 0) {
+            continue;
+        }
+        n++;
+        d = total + pl[at].cost[k];
+        if (to == hop) {
+            best = d;
+            got = hop;
+            break;
+        }
+        r = func_00828DE0(obj, id, pl, hop, to, depth + 1, next, d);
+        if (!(best <= r)) {
+            best = r;
+            got = hop;
+        }
+    }
+    D_008A34C0[at] = -1;
+    if (n == 0) {
+        best = 10000;
+    }
+    if (depth == 1) {
+        *next = got;
+    }
+    return best;
 }
 #endif
 
@@ -5324,6 +5548,58 @@ void func_0082C2D0(DrawObjFull *obj) {
     case 1:
         func_0082A690(obj, 0);
         break;
+    }
+}
+
+/* As func_0082CD50, but by the weapon in hand (unkCA8): step 0xC8 unless it is one of the weapons flagged
+   0x10 whose item still has some left. */
+void func_0082CB80(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00832130(obj) && !func_00831F70(obj, 0)) {
+            if (!(D_006E5940[(u16)obj->unkCA8].flags & 0x10)) {
+                obj->unk103B = 2;
+                obj->unkFFC[1] = 0xC8;
+            } else if (D_003967D0[obj->unkC7C].unk24 == 0) {
+                obj->unk103B = 2;
+                obj->unkFFC[1] = 0xC8;
+            }
+        }
+        break;
+    case 0x32:
+        if (func_0082E420(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+    case 0x96:
+    case 0xA0:
+        if (func_0082FAB0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
     }
 }
 
@@ -7849,6 +8125,12 @@ s32 func_008257E0(DrawObjFull *obj) {
         func_0082A690(obj, 0);
         return 0;
     } else {
+#ifdef VERSION_F2
+        if (obj->f2_unk10BA & 0x400) {
+            obj->ctrl.pressed = 0x10;
+            obj->ctrl.cur = 0x10;
+        }
+#endif
         if (obj->unkFFC[0] == 0) {
             obj->unkFFC[0]++;
             obj->unk1000[0] = 10;

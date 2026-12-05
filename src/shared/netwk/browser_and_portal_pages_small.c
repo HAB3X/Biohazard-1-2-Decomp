@@ -326,3 +326,10 @@ s32 func_005897F0(s32 mode) {
     }
     return done;
 }
+
+extern void (*jtbl_005E1A00[])(void);
+
+/* Runs the current dialog step through its table, indexed by D_0023C094[1]. */
+void func_00566020(void) {
+    jtbl_005E1A00[D_0023C094[1]]();
+}

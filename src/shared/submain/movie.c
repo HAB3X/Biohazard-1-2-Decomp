@@ -115,14 +115,31 @@ void func_00347950(void) {
     }
 }
 
+#ifdef VERSION_F2
+extern s32 D_0024B004;      /* File 2: cleared whenever the picture's memory is asked for */
+#endif
+
 /* GS memory for a full-width 448-line picture. */
 void func_003478F0(void) {
+#ifdef VERSION_F2   /* File 2 also clears D_0024B004 and runs func_003479A0 when the memory is already there */
+    if (D_003065D5[0] != 0) {
+        D_0024B004 = 0;
+        func_003479A0();
+    } else {
+        D_003065E8[0] = D_00281DBC[0] * 0x380;
+        D_003065E6[0] = Vram_AllocBlock(D_003065E8[0]);
+        D_0024B004 = 0;
+        D_003065D5[0] = 1;
+        func_003479A0();
+    }
+#else
     if (D_003065D5[0] == 0) {
         D_003065E8[0] = D_00281DBC[0] * 0x380;
         D_003065E6[0] = Vram_AllocBlock(D_003065E8[0]);
         D_003065D5[0] = 1;
         func_003479A0();
     }
+#endif
 }
 
 s32 flPS2DeleteAllVramList(void);
@@ -134,6 +151,10 @@ void func_00348DA0(void) {
 
 /* GS memory for a w x h movie. */
 void func_00348DB0(s32 w, s32 h) {
+#ifdef VERSION_F2
+    s32 rows;
+
+#endif
     if (func_001B6980(0xE) == 0) {
         func_001B9140(3);
         if (D_003065D5[0] != 0) {
@@ -142,7 +163,16 @@ void func_00348DB0(s32 w, s32 h) {
             D_003065E6[0] = 0;
             D_003065E8[0] = 0;
         }
+#ifdef VERSION_F2
+        /* File 2 rounds the height up to whole 32-line GS pages. */
+        rows = h;
+        if (h % 32 != 0) {
+            rows = (h / 32 + 1) * 32;
+        }
+        D_003065E8[0] = w * rows * 4;
+#else
         D_003065E8[0] = w * h * 4;
+#endif
         D_003065E6[0] = Vram_AllocBlock(D_003065E8[0]);
         D_003065D5[0] = 2;
         D_0023BD18 = w;
@@ -152,6 +182,10 @@ void func_00348DB0(s32 w, s32 h) {
 
 void func_00348E60(void) {
     if (D_003065D5[0] != 0) {
+#ifdef VERSION_F2
+        flPS2DmaWait();
+        func_001B9140(3);
+#endif
         func_0019C020(D_003065E6[0]);
         D_003065D5[0] = 0;
         D_003065E6[0] = 0;
@@ -315,6 +349,8 @@ void func_003493B0(void) {
 
 /* Uploads frame (unless it's 0, or justDraw) and draws the picture. */
 void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw) {
+    u32 *sprite;
+
     if (D_003065D5[0] == 2) {
         if (D_0023BD28->vram != D_003065E6[0]) {
             func_003493B0();
@@ -333,7 +369,11 @@ void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw) {
                 sceGsSyncPath(0, 0);
             }
             if (D_0023BD24 != 0) {
-                flPS2psAddQueue((u32 *)(D_0023BD28->which != 0 ? D_0023BD28->sprite[0] : D_0023BD28->sprite[1]));
+                sprite = (u32 *)(D_0023BD28->which != 0 ? D_0023BD28->sprite[0] : D_0023BD28->sprite[1]);
+#ifdef VERSION_F2
+                flPS2DmaWait();
+#endif
+                flPS2psAddQueue(sprite);
                 D_0023BD28->which ^= 1;
             }
         }
@@ -461,8 +501,13 @@ void func_003498B0(s16 w, s16 h) {
 extern char D_0035BA70[];
 extern char D_0035BA80[];           /* (English titles) */
 
-/* An event's movie (the scenario's movie archive, file named by the two strings). */
+/* An event's movie (the scenario's movie archive, file named by the two strings). File 2's caller passes
+   which of the two names to use; File 1 reads it from D_003065CD. */
+#ifdef VERSION_F2
+void func_00349D00(s32 english) {
+#else
 void func_00349D00(void) {
+#endif
     s32 fid;
 
     if (func_001B6980(0xE) != 0) {
@@ -470,12 +515,20 @@ void func_00349D00(void) {
     }
     D_0023BC70 = &D_003209B0;
     if (D_0023BC70->ply == NULL) {
+#ifdef VERSION_F2
+        func_003498B0(0x200, 0x140);
+#else
         func_003498B0(0x200, 0x170);
+#endif
         if (D_0023BC70->ply == NULL) {
             return;
         }
     }
+#ifdef VERSION_F2
+    if (english == 0) {
+#else
     if (D_003065CD[0] == 0) {
+#endif
         fid = func_001AA5C0(D_0035BA70);
     } else {
         fid = func_001AA5C0(D_0035BA80);

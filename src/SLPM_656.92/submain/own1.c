@@ -10,7 +10,7 @@ extern s32 func_00341AF0[];
 extern s32 func_00344CB0[];
 s32 func_00345480();
 s32 func_003478E0();
-s32 func_0034AC40();
+s32 func_003478F0();
 s32 func_0034DBC0(s32);
 s32 func_0034DCB0(s32);
 s32 func_1D30E0();
@@ -27,7 +27,7 @@ void func_00344AE0(void) {
 void func_00344BC0(void) {
     clr_eft_work();
     func_003478E0();
-    func_0034AC40();
+    func_003478F0();
     func_001AEC40(func_00344CB0);
     func_001B3920();
     func_00345480();
@@ -36,7 +36,7 @@ void func_00344BC0(void) {
 void func_00344C40(void) {
     clr_eft_work();
     func_003478E0();
-    func_0034AC40();
+    func_003478F0();
     func_001AEC40(func_00341AF0);
     func_001B3920();
 }

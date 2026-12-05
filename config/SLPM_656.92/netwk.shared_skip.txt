@@ -229,6 +229,8 @@ func_005604C0  # try.py: 1 of 15 instructions differ
 func_00560500  # try.py: 1 of 15 instructions differ
 func_00560580  # try.py: 1 of 19 instructions differ
 func_00561350  # link: undefined reference to `func_00712920'
+func_00561740  # try.py: 18 of 47 instructions differ (45 here)
+func_00565630  # link: undefined reference to `gBrowserState'
 func_00565C00  # try.py: 6 of 27 instructions differ (29 here)
 func_005675E0  # try.py: 2 of 67 instructions differ
 func_005676F0  # try.py: 2 of 35 instructions differ
@@ -319,8 +321,16 @@ func_005BF760  # try.py: 1 of 18 instructions differ
 func_005BF7B0  # try.py: 1 of 20 instructions differ
 func_005BF800  # try.py: 30 of 19 instructions differ (32 here)
 func_005CB7B0  # bytes: links, but differs
+func_005CB870  # try.py: 160 of 185 instructions differ (132 here)
 func_005CC450  # bytes: links, but differs
+func_005CC510  # bytes: links, but differs
+func_005CC5D0  # bytes: links, but differs
 func_005CC640  # try.py: 67 of 45 instructions differ (68 here)
+func_005CC750  # try.py: 264 of 287 instructions differ (244 here)
+func_005CD260  # try.py: 26 of 45 instructions differ (57 here)
+func_005CD380  # try.py: 1 of 115 instructions differ
+func_005CD7C0  # link: undefined reference to `D_0023BC34'
+func_005CDB50  # link: undefined reference to `D_00281AF0'
 func_005CFFB0  # try.py: 1 of 28 instructions differ
 func_005D00D0  # link: undefined reference to `func_005D0110'
 func_005D00E0  # link: undefined reference to `func_005D0110'

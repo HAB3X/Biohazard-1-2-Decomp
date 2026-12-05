@@ -807,7 +807,11 @@ void flvecrRotTransPers(f32 *out, const f32 *pos);
 
 /* Whether pos is on the screen (640 x 448, depth 0-1). */
 s32 func_00346F60(const f32 *pos);
-#ifdef NON_MATCHING   /* delay slots: the original fills each failed test's branch with move v0,zero and jumps to a shared exit */
+/* match: without constant propagation at level 4 each failed test fills its branch with a move of 0; plain
+   -O3 leaves those delay slots empty. */
+#pragma push
+#pragma opt_propagation off
+#pragma optimization_level 4
 s32 func_00346F60(const f32 *pos) {
     Mat44 m;
     f32 v[4];
@@ -821,6 +825,9 @@ s32 func_00346F60(const f32 *pos) {
     if (v[1] < 0.0f || v[1] > 448.0f) {
         return 0;
     }
-    return v[2] >= 0.0f && v[2] <= 1.0f;
+    if (v[2] < 0.0f || v[2] > 1.0f) {
+        return 0;
+    }
+    return 1;
 }
-#endif
+#pragma pop

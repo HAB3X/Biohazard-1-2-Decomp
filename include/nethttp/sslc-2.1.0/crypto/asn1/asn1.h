@@ -259,7 +259,7 @@ typedef struct asn1_string_st
     int type;
     unsigned char *data;
     /* SSL-C: not in SSLeay 0.9.0b; cleared by ASN1_STRING_type_new and ASN1_STRING_set. */
-    int flags;
+    long flags;
     } ASN1_STRING;
 
 typedef struct asn1_type_st

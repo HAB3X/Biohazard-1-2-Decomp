@@ -40,10 +40,15 @@ typedef struct {
     s32 unk68;          /* 0x68 */
     s32 unk6C;          /* 0x6C */
     s32 unk70;          /* 0x70 */
+#ifdef VERSION_F2
+    u8 visible[16];     /* 0x74: menu pictures shown */
+    s32 itemTex[16];    /* 0x84: their textures */
+#else
     u8 visible[13];     /* 0x74: menu pictures shown */
     u8 unk81[3];
     s32 itemTex[13];    /* 0x84: their textures */
     u8 unkB8[0xC];
+#endif
     Sprite2D items[10]; /* 0xC4: 0 background, 1 frame, 2 flash, 3 logo, 4.. the menu entries */
     u8 unk18C[0x204 - 0x18C];
     s16 sel;            /* 0x204: entry being highlighted */
@@ -52,6 +57,9 @@ typedef struct {
     s32 unk20C;         /* 0x20C */
     s32 demo;           /* 0x210: attract movie to play next */
     u8 unk214[0x224 - 0x214];
+#ifdef VERSION_F2
+    s8 f2_unk224[4];    /* File 2's is 0x228 bytes (0x225: func_00550AD0's step) */
+#endif
 } TitleWork;
 
 extern TitleWork *D_0023BE34;
@@ -60,11 +68,19 @@ extern u8 D_003065A1[];     /* (Options) */
 extern u8 D_003065C3[];     /* (Options) */
 extern u8 D_003065BB[];     /* (Options) */
 extern u8 D_00306659[];     /* (Options) how the title was entered */
+#ifdef VERSION_F2
+extern u8 D_002F88B0[0x36];
+#else
 extern u8 D_002F88B0[0x30];
+#endif
 extern u8 D_002F88D1[];
 
 void func_001A8B40(void);
 void func_001D6CD0(void);
+#ifdef VERSION_F2
+void func_001A9030(s32 on);     /* File 2's func_001A8B40 takes a flag */
+void func_001DAC60(void);       /* File 2's func_001D6CD0 */
+#endif
 void func_001B69B0(void);
 void func_001B67A0(s16 slot, void (*onKill)(void));
 void func_001D5400(void *p);
@@ -87,7 +103,11 @@ void func_00540BB0(TitleWork *w) {
     w->state = 2;
     w->sub = 5;
     w->unk64 = 0;
+#ifdef VERSION_F2
+    w->unk68 = 0;
+#else
     w->unk68 = D_002F88D1[0];
+#endif
     memset(D_002F88B0, 0, sizeof(D_002F88B0));
     D_002F88D1[0] = w->unk68;
 }
@@ -99,8 +119,13 @@ void func_00540C10(void) {
 }
 
 void func_005400D0(Task *t) {
+#ifdef VERSION_F2
+    func_001A9030(1);
+    func_001DAC60();
+#else
     func_001A8B40();
     func_001D6CD0();
+#endif
     D_0023BE34 = (TitleWork *)D_003065F4[0];
     memset(D_0023BE34, 0, sizeof(TitleWork));
     if (D_003065A1[0] == 0) {
@@ -121,6 +146,9 @@ void func_005400D0(Task *t) {
     t->step++;
     func_001B67A0(4, func_00540C10);
     func_001D5400(D_0023BE34->tex);
+#ifdef VERSION_F2
+    D_0023BE34->unk68 = 0;
+#endif
     switch (D_00306659[0]) {
     case 1:
         D_003065BB[0] = 0;
@@ -186,8 +214,6 @@ void func_00540220(Task *t) {
 
 /* State 0: the logos and the attract mode. */
 #ifdef VERSION_F2
-void func_0054F750(TitleWork *w);
-void func_0054FB00(TitleWork *w);
 void func_0054FE60(TitleWork *w);
 #endif
 
@@ -198,10 +224,10 @@ void func_00540340(TitleWork *w) {
         func_0054FE60(w);
         break;
     case 1:
-        func_0054F750(w);
+        func_00540F30(w);
         break;
     case 2:
-        func_0054FB00(w);
+        func_005412A0(w);
         break;
     case 3:
         func_00540E30(w);
@@ -400,11 +426,74 @@ void func_00541240(void) {
 void func_00541FA0(void) {
 }
 
+#ifdef VERSION_F2
+void func_0054FAA0(void);       /* File 2's func_00541240 */
+void func_0054F210(TitleWork *w);
+void func_00550C10(void);
+void func_001AD420(s32 stream);
+void func_001ADA60(s32 stream, s32 a, s32 name, s32 b);
+void func_001ADC30(s32 stream);
+extern char D_0056C070[];
+#define MOVIE_FADE 0
+#else
+#define MOVIE_FADE 1
+#endif
+
+#ifdef VERSION_F2
+extern u32 D_00311D34[];
+extern u16 D_0056CA80[5];       /* the last five buttons pressed (D_0056CA88 the newest) */
+extern u16 D_0056CA88;
+extern u16 D_00568C10[5];       /* the code */
+void func_001B0300(void);
+void *memset(void *dst, s32 c, u32 n);
+
+/* File 2: from 0xC3501 on D_00311D34, watches the buttons for the code D_00568C10; 1 when entered. */
+s32 func_00550AD0(TitleWork *w) {
+    s32 i;
+
+    if (D_00311D34[0] < 0xC3501) {
+        return 0;
+    }
+    switch (w->f2_unk224[1]) {
+    case 0:
+        w->f2_unk224[1]++;
+        memset(D_0056CA80, 0, 5);   /* @bug: 5 bytes of the 10 */
+    case 1:
+        if (w->pressed != 0) {
+            for (i = 0; i < 4; i++) {
+                D_0056CA80[i] = D_0056CA80[i + 1];
+            }
+            D_0056CA80[4] = w->pressed;
+            for (i = 0; i < 5; i++) {
+                if (D_0056CA80[i] != D_00568C10[i]) {
+                    return 0;
+                }
+            }
+            w->f2_unk224[1]++;
+            func_001B6EF0(0x1A);
+            func_001B0300();
+            w->f2_unk224[1] = 0;
+            return 1;
+        }
+        break;
+    case 2:
+        break;
+    }
+    return 0;
+}
+#endif
+
 void func_00540F30(TitleWork *w) {
     switch (w->step) {
     case 0:
+#ifdef VERSION_F2   /* File 2 plays a sound of its own over the movie */
+        func_0054FAA0();
+        func_001ADA60(0, 0, (s32)D_0056C070, 0);
+        w->unk8 = 0x96;
+#else
         func_00541240();
         w->unk8 = 0x14;
+#endif
         w->step++;
         break;
     case 1:
@@ -415,6 +504,9 @@ void func_00540F30(TitleWork *w) {
                 w->step++;
             }
         } else if (func_0034A290() == 2 || w->unk8 <= 0) {
+#ifdef VERSION_F2
+            func_001ADC30(0);
+#endif
             w->unk8 = 0x14;
             w->step++;
         }
@@ -427,10 +519,15 @@ void func_00540F30(TitleWork *w) {
         }
         break;
     case 3:
+#ifdef VERSION_F2
+        if (func_00550AD0(w) != 0) {
+            w->unk8 = 0xA0;
+        }
+#endif
         if (w->skip != 0) {
             if (w->unk8 > 0x14) {
                 w->unk8 = 0x14;
-                func_001AD680(1, 0, 0x14);
+                func_001AD680(MOVIE_FADE, 0, 0x14);
                 func_001BA7A0(7);
             } else if (w->unk8 < 2) {
                 w->unk8 = 1;
@@ -442,9 +539,12 @@ void func_00540F30(TitleWork *w) {
         if (w->unk8 <= 1 || func_00540CB0(w) == 0) {
             if (--w->unk8 <= 0) {
                 func_005411F0(w);
+#ifdef VERSION_F2
+                func_001AD420(0);
+#endif
                 w->step++;
             } else if (w->unk8 == 0x14) {
-                func_001AD680(1, 0, 0x14);
+                func_001AD680(MOVIE_FADE, 0, 0x14);
                 func_001BA7A0(7);
             }
         }
@@ -453,8 +553,13 @@ void func_00540F30(TitleWork *w) {
     case 4:
         if (--w->unk8 <= 0) {
             func_001BA870();
+#ifdef VERSION_F2
+            func_0054F210(w);
+            func_001AECB0(func_00550C10);
+#else
             func_00540C90(w);
             func_001AECB0(func_00541FA0);
+#endif
         }
         break;
     case 5:
@@ -479,8 +584,23 @@ void func_001ADC30(s32 stream);                                     /* stop an A
 void func_0034AFB0(s32 which);  /* SUBMAIN: an attract movie */
 extern char D_0055FC70[];       /* "demo/battle.adx" */
 extern char D_0055FC80[];       /* "demo/hint.adx" */
+#ifdef VERSION_F2
+void func_001AEC40(void (*fn)(void));
+void func_0054F1C0(TitleWork *w);
+void func_0054F1E0(TitleWork *w);
+void func_0054F3D0(void);
+extern char D_0056C0B0[];
+extern char D_0056C0D0[];
+#define ATTRACT_ADX0 D_0056C0B0
+#define ATTRACT_ADX1 D_0056C0D0
+#else
+#define ATTRACT_ADX0 D_0055FC70
+#define ATTRACT_ADX1 D_0055FC80
+#endif
 
 /* Sub 1: attract mode, the two demo movies in turn (each with its own sound). */
+/* File 2: 5 instructions differ (the registers after func_001AECB0 in step 3), so File 2 still links
+   its assembly. */
 void func_005412A0(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -491,9 +611,9 @@ void func_005412A0(TitleWork *w) {
             w->unk8 = 0x96;
             func_0034AFB0(w->demo);
             if (w->demo == 0) {
-                func_001ADA60(1, 0, (s32)D_0055FC70, 0);
+                func_001ADA60(MOVIE_FADE, 0, (s32)ATTRACT_ADX0, 0);
             } else {
-                func_001ADA60(1, 0, (s32)D_0055FC80, 0);
+                func_001ADA60(MOVIE_FADE, 0, (s32)ATTRACT_ADX1, 0);
             }
         }
         w->demo ^= 1;
@@ -506,6 +626,16 @@ void func_005412A0(TitleWork *w) {
                 w->unk8 = 0x3C0;
                 w->step++;
             }
+#ifdef VERSION_F2
+        } else if (func_0034A290() == 2 || w->unk8 <= 0) {
+            if (w->demo == 1) {
+                w->unk8 = 0x349;
+            } else {
+                w->unk8 = 0x2B0;
+            }
+            func_001ADC30(0);
+            func_001AEC40(func_0054F3D0);
+#else
         } else if (func_0034A290() == 2 || w->unk8 <= 0) {
             if (w->demo == 1) {
                 w->unk8 = 0x20A;
@@ -513,6 +643,7 @@ void func_005412A0(TitleWork *w) {
                 w->unk8 = 0x45F;
             }
             func_001ADC30(1);
+#endif
             w->step++;
         }
         func_001BA7A0(8);
@@ -521,7 +652,7 @@ void func_005412A0(TitleWork *w) {
         if (w->skip != 0) {
             if (w->unk8 > 0x14) {
                 w->unk8 = 0x14;
-                func_001AD680(1, 0, 0x14);
+                func_001AD680(MOVIE_FADE, 0, 0x14);
                 func_001BA7A0(7);
             } else if (w->unk8 < 2) {
                 w->unk8 = 1;
@@ -534,7 +665,7 @@ void func_005412A0(TitleWork *w) {
                 func_005411F0(w);
                 w->step++;
             } else if (w->unk8 == 0x14) {
-                func_001AD680(1, 0, 0x14);
+                func_001AD680(MOVIE_FADE, 0, 0x14);
                 func_001BA7A0(7);
             }
         }
@@ -542,6 +673,16 @@ void func_005412A0(TitleWork *w) {
     case 3:
         if (--w->unk8 <= 0) {
             func_001BA870();
+#ifdef VERSION_F2
+            func_001AECB0(func_0054F3D0);
+            if (w->skip == 1) {
+                func_0054F1E0(w);
+            } else if (w->demo == 0) {
+                func_0054F1C0(w);
+            } else {
+                func_0054F1E0(w);
+            }
+#else
             if (w->skip == 1) {
                 func_00540C60(w);
             } else if (w->demo == 0) {
@@ -549,6 +690,91 @@ void func_005412A0(TitleWork *w) {
             } else {
                 func_00540C60(w);
             }
+#endif
+        }
+        break;
+    case 4:
+        if (--w->unk8 <= 0) {
+            func_001AD470();
+            func_005411F0(w);
+#ifdef VERSION_F2
+            func_001AECB0(func_0054F3D0);
+#endif
+            w->unk8 = 2;
+            w->step++;
+        }
+        break;
+    case 5:
+        if (--w->unk8 <= 0) {
+            func_001BA870();
+#ifdef VERSION_F2
+            func_0054F1E0(w);
+#else
+            func_00540C60(w);
+#endif
+        }
+        break;
+    }
+}
+
+#ifdef VERSION_F2
+void func_0034E310(void);   /* SUBMAIN: File 2's first movie */
+s32 func_0034A2F0(void);
+extern char D_0056C110[];
+
+/* File 2's sub 0: its first movie and sound; start skips it. */
+void func_0054FE60(TitleWork *w) {
+    switch (w->step) {
+    case 0:
+        w->step++;
+        if (func_001B6980(0xE) != 0) {
+            w->unk8 = 1;
+        } else {
+            w->unk8 = 0x96;
+            func_0034E310();
+            func_001ADA60(0, 0, (s32)D_0056C110, 0);
+        }
+        func_001BA7A0(8);
+        break;
+    case 1:
+        w->unk8--;
+        if (func_001B6980(0xE) != 0) {
+            if (w->unk8 <= 0) {
+                w->unk8 = 0x3C0;
+                w->step++;
+            }
+        } else if (func_0034A290() == 2 || w->unk8 <= 0) {
+            func_001ADC30(0);
+            w->unk8 = 0x1842;
+            w->step++;
+        }
+        func_001BA7A0(8);
+        break;
+    case 2:
+        if (w->skip != 0) {
+            if (w->unk8 > 0x14) {
+                w->unk8 = 0x14;
+                func_001AD680(0, 0, 0x14);
+                func_001BA7A0(7);
+            } else if (w->unk8 < 2) {
+                w->unk8 = 1;
+            }
+            w->step = 4;
+            break;
+        }
+        if (w->unk8 <= 1 || func_00540CB0(w) == 0) {
+            w->unk8--;
+            if (w->unk8 == 0) {
+                func_005411F0(w);
+                w->step++;
+            }
+        }
+        break;
+    case 3:
+        if (func_0034A2F0() == 0) {
+            func_001AD470();
+            func_001BA870();
+            func_0054F1E0(w);
         }
         break;
     case 4:
@@ -562,11 +788,12 @@ void func_005412A0(TitleWork *w) {
     case 5:
         if (--w->unk8 <= 0) {
             func_001BA870();
-            func_00540C60(w);
+            func_0054F1E0(w);
         }
         break;
     }
 }
+#endif
 
 /* --- state 1: the main menu --- */
 
@@ -1121,6 +1348,158 @@ void func_00541CB0(TitleWork *w) {
         }
     }
 }
+
+#ifdef VERSION_F2
+extern u8 D_0056896E[];
+extern u8 D_0056896F[];
+extern Sprite2D D_00568A88;
+extern Sprite2D D_00568A9C;
+
+/* File 2's menu like func_00541CB0's with 16 pictures, its two entries from their own sprites. */
+void func_00551070(TitleWork *w) {
+    s32 i;
+    switch (w->step) {
+    case 0:
+        for (i = 0; i < 16; i++) {
+            w->itemTex[i] = 0;
+            w->visible[i] = 0;
+        }
+        w->itemTex[3] = w->tex[D_00558073[0]];
+        w->items[3] = D_00558080[3];
+        w->items[3].color = -1;
+        w->visible[3] = 1;
+        w->itemTex[4] = w->tex[D_0056896E[0]];
+        w->items[4] = D_00568A88;
+        w->items[4].color = 0xFF555555;
+        w->visible[4] = 1;
+        w->itemTex[5] = w->tex[D_0056896F[0]];
+        w->items[5] = D_00568A9C;
+        w->items[5].color = 0xFF555555;
+        w->visible[5] = 1;
+        w->sel = w->unkC;
+        w->blink = 0;
+        w->step = 1;
+        break;
+    case 1:
+        w->blink++;
+        if (w->blink & 1) {
+            w->items[w->sel + 4].color = -1;
+        } else {
+            w->items[w->sel + 4].color = 0xFF555555;
+        }
+        if (w->blink == 5) {
+            w->items[w->sel + 4].color = -1;
+            w->step++;
+        }
+        break;
+    case 2:
+        if (w->sel != w->unkC) {
+            for (i = 4; i < 6; i++) {
+                w->items[i].color = 0xFF555555;
+            }
+            w->sel = w->unkC;
+            w->blink = 0;
+            w->step--;
+        }
+        break;
+    }
+    for (i = 0; i < 6; i++) {
+        if (w->visible[i] && w->itemTex[i] != 0) {
+            func_005415E0(w->itemTex[i], &w->items[i]);
+        }
+    }
+}
+#endif
+
+
+#ifdef VERSION_F2
+extern u8 D_0056896A[];
+extern u8 D_0056896B[];
+extern Sprite2D D_00568A38;
+extern Sprite2D D_00568A4C;
+
+/* File 2's two-entry menu, the entries centred. */
+void func_005507B0(TitleWork *w) {
+    s32 i;
+
+    switch (w->step) {
+    case 0:
+        for (i = 0; i < 13; i++) {
+            w->itemTex[i] = 0;
+            w->visible[i] = 0;
+        }
+        w->itemTex[3] = w->tex[D_00558073[0]];
+        w->items[3] = D_00558080[3];
+        w->items[3].color = -1;
+        w->items[3].x = (0x280 - w->items[3].w) / 2;
+        w->visible[3] = 1;
+        w->itemTex[4] = w->tex[D_0056896A[0]];
+        w->items[4] = D_00568A38;
+        w->items[4].color = 0xFF555555;
+        w->items[4].x = (0x280 - w->items[4].w) / 2;
+        w->visible[4] = 1;
+        w->itemTex[5] = w->tex[D_0056896B[0]];
+        w->items[5] = D_00568A4C;
+        w->items[5].color = 0xFF555555;
+        w->items[5].x = (0x280 - w->items[5].w) / 2;
+        w->visible[5] = 1;
+        w->sel = w->unkC;
+        w->blink = 0;
+        w->step = 1;
+        break;
+    case 1:
+        w->blink++;
+        if (w->blink & 1) {
+            w->items[w->sel + 4].color = -1;
+        } else {
+            w->items[w->sel + 4].color = 0xFF555555;
+        }
+        if (w->blink == 5) {
+            w->items[w->sel + 4].color = -1;
+            w->step++;
+        }
+        break;
+    case 2:
+        if (w->sel != w->unkC) {
+            for (i = 4; i < 6; i++) {
+                w->items[i].color = 0xFF555555;
+            }
+            w->sel = w->unkC;
+            w->blink = 0;
+            w->step--;
+        }
+        break;
+    }
+    for (i = 0; i < 6; i++) {
+        if (w->visible[i] && w->itemTex[i] != 0) {
+            func_005415E0(w->itemTex[i], &w->items[i]);
+        }
+    }
+}
+#endif
+
+#ifdef VERSION_F2
+void func_0054F480(TitleWork *w);
+void func_005507B0(TitleWork *w);
+void func_00551070(TitleWork *w);
+
+/* File 2: draws its two-entry menus while the state's sub is 1 or 2. */
+void func_00551330(void) {
+    if (D_0023BE34->sub != 0 && D_0023BE34->sub < 3) {
+        func_00551070(D_0023BE34);
+    }
+}
+
+void func_00550D00(void) {
+    TitleWork *w = D_0023BE34;
+
+    if (w->sub != 0 && w->sub < 3) {
+        func_005507B0(w);
+        func_0054F480(w);
+    }
+}
+#endif
+
 
 
 /* --- the player select screen (select.tex) --- */
@@ -2108,7 +2487,14 @@ void func_00543DA0(SelectWork *s, s32 dir) {
     UiElem *e = s->elems;
     s16 t;
 
+#ifdef VERSION_F2
+    for (i = 0; i < 35; i++) {
+        if (e->used == 0) {
+            continue;   /* @bug: e stays on this element, so no later one moves either */
+        }
+#else
     for (i = 0; i < 35; i++, e++) {
+#endif
         e->visible = 1;
         if (s->fx[i] < 800.0f && !(s->fx[i] <= -300.0f)) {
             if (!(s->tx[i] < 800.0f)) {
@@ -2164,6 +2550,9 @@ void func_00543DA0(SelectWork *s, s32 dir) {
         } else if (t >= 0x280) {
             e->visible = 0;
         }
+#ifdef VERSION_F2
+        e++;
+#endif
     }
 }
 #pragma pop
@@ -2367,6 +2756,45 @@ void func_00548EB0(Sprite2D *s, s32 z);
 #endif
 s32 net_flps0004(Rect2D *r);
 s32 func_001AB4F0(Tri2D *t);
+
+s32 func_00193920(Rect2D *r);
+extern u32 D_0055B210[];        /* 8 rows of 7 colours */
+
+/* Draws a 7 by 8 grid of the colours D_0055B210 and a red line across it at y 0xC0-0xC1. */
+void func_0054C240(void) {
+    s16 x;
+    s16 y;
+    Rect2D r;
+    Rect2D line;
+    u32 *c;
+    s32 row;
+    s32 col;
+
+    y = 0x60;
+    c = D_0055B210;
+    for (row = 0; row < 8; row++) {
+        x = 0;
+        for (col = 0; col < 7; col++) {
+            r.x0 = x;
+            r.y0 = y;
+            r.x1 = r.x0 + 0x5C;
+            r.y1 = r.y0 + 0x10;
+            r.color = *c++;
+            net_flps0004(&r);
+            x += 0x5C;
+        }
+        y += 0x10;
+    }
+    line.x0 = 0;
+    line.color = 0xFFFF0000;
+    line.y0 = 0xC0;
+    line.x1 = 0x280;
+    line.y1 = 0xC0;
+    func_00193920(&line);
+    line.y0 = 0xC1;
+    line.y1 = 0xC1;
+    func_00193920(&line);
+}
 
 /* Draws n of the select screen's pictures: blend mode by kind, mirrored (c) or flipped (d). */
 void func_00548A00(SelectWork *s, UiElem *e, s32 n) {
@@ -4190,6 +4618,78 @@ s32 func_005491A0(void) {
 }
 
 
+s32 func_0034A2F0(void);
+s32 func_001ADBA0(s32 a);
+void func_001ADC30(s32 stream);
+void func_001AD1E0(s32 a);
+extern s32 D_0023BE3C;          /* which part of the demo's music is playing */
+
+/* Moves the demo's music on while func_0034A2F0 is 0: 1 once it is done with. */
+s32 func_00549470(void) {
+    switch (D_0023BE38) {
+    case 0:
+    case 1:
+        if (func_0034A2F0() == 0) {
+            if (D_0023BE38 != 0) {
+                D_0023BE38 = 0;
+                func_001ADD90(1);
+            }
+            return 1;
+        }
+        break;
+    case 2:
+        switch (D_0023BE3C) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            if (func_0034A2F0() == 0) {
+                if (D_0023BE38 != 0) {
+                    D_0023BE38 = 0;
+                    func_001AD420(1);
+                }
+                return 1;
+            }
+            break;
+        }
+        break;
+    }
+    return 0;
+}
+
+/* The same as func_00549470 once the movie has finished (func_0034A290 is 2); for the second kind, the movie
+   first starts when func_001ADBA0 allows it. */
+s32 func_00549550(void) {
+    switch (D_0023BE38) {
+    case 0:
+    case 1:
+        if (func_0034A290() == 2) {
+            if (D_0023BE38 != 0) {
+                func_001AD1E0(1);
+            }
+            return 1;
+        }
+        break;
+    case 2:
+        switch (D_0023BE3C) {
+        case 0:
+            if (func_001ADBA0(1) == 0) {
+                break;
+            }
+            func_0034A480(1);
+            D_0023BE3C++;
+        case 1:
+            if (func_0034A290() == 2) {
+                func_001ADC30(1);
+                D_0023BE3C++;
+            }
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
 extern s16 D_002F88CC[];
 void func_00549690(TitleWork *w);
 
@@ -4270,5 +4770,85 @@ void func_0054D800(TitleWork *w) {
     case 1:
         func_00551F80(w, pressed, any);
         break;
+    }
+}
+
+/* Prints text at (x, y) a word at a time: spaces advance half a line height per character, a new line
+   starts lineH lower, and <c0> to <c3> change the colour. */
+void func_005525D0(const char *text, s32 x, s32 y, s32 lineH) {
+    char buf[0x100];
+    char *d = buf;
+    const char *str = text;
+    s32 left;
+    s32 len;
+    s32 half;
+    s32 i;
+    s32 n;
+
+    buf[0] = 0;
+    left = x;
+    len = strlen(text);
+    i = 0;
+    half = lineH / 2;
+    for (; i < len; i++) {
+        if (*str == '\n') {
+            *d = 0;
+            if (strlen(buf) != 0) {
+                func_001B43C0((u8 *)buf);
+            }
+            y += lineH;
+            x = left;
+            func_001B4320(left, y);
+            buf[0] = 0;
+            d = buf;
+            str++;
+        } else if (*str == ' ') {
+            *d = 0;
+            n = strlen(buf);
+            if (n != 0) {
+                func_001B43C0((u8 *)buf);
+            }
+            buf[0] = 0;
+            d = buf;
+            str++;
+            x += (n + 1) * half;
+            func_001B4320(x, y);
+        } else if (*str == '<') {
+            if (str[1] == 'c' && str[3] == '>') {
+                *d = 0;
+                if (strlen(buf) != 0) {
+                    func_001B43C0((u8 *)buf);
+                }
+                buf[0] = 0;
+                d = buf;
+                switch (str[2]) {
+                case '0':
+                    func_001B4380(0x80808080);
+                    break;
+                case '1':
+                    func_001B4380(0x80008080);
+                    break;
+                case '2':
+                    func_001B4380(0x80808000);
+                    break;
+                case '3':
+                    func_001B4380(0x80604080);
+                    break;
+                }
+                str += 4;
+            } else {
+                *d = *str;
+                str++;
+                d++;
+            }
+        } else {
+            *d = *str;
+            str++;
+            d++;
+        }
+    }
+    *d = 0;
+    if (strlen(buf) != 0) {
+        func_001B43C0((u8 *)buf);
     }
 }

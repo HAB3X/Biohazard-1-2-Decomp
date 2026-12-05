@@ -246,6 +246,10 @@ static inline void copy_bytes(u8 *d, u8 *src, u32 n) {
     }
 }
 
+#ifdef VERSION_F2
+void func_001AC0B0(s32 op, s32 from);   /* (File 2, main: empty) */
+#endif
+
 void func_00820EF0(s32 n, Packet *pkt);
 void func_00820AC0(s32 n, u8 *data);
 
@@ -1130,6 +1134,14 @@ void func_00820AC0(s32 n, u8 *m) {
                     D_0048BF60.unkB6 |= bit;
                 }
                 break;
+#ifdef VERSION_F2
+            case 8:
+                func_001AC0B0(8, from);
+                break;
+            case 9:
+                func_001AC0B0(9, from);
+                break;
+#endif
             }
         }
         break;

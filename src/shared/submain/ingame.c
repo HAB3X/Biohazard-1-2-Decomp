@@ -4,6 +4,7 @@
 #include "room.h"
 #include "object.h"
 #include "system.h"
+#include "drawcb.h"
 
 /* SUBMAIN.BIN: setting up the in-game screen. */
 
@@ -444,8 +445,8 @@ void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 s32 func_001B1460(void *fn, void *arg, f32 *pos);
 s32 func_0018BC50(u32 n, s32 unused);
 extern u8 D_004BEEF0[][0x4C];
-void func_00344190(void *cb);
-void func_003443A0(void *cb);
+void func_00344190(DrawCb *cb);
+void func_003443A0(DrawCb *cb);
 
 /* Draws a model: each shown part with its materials and render state, or queued for sorted
    drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part)
@@ -737,6 +738,9 @@ s8 func_005902F0(f32 *pos, s8 range);
 s32 func_005902F0(f32 *pos, s8 range);  /* as the original declared it here (s8 in GAME.BIN) */
 #endif
 void func_00680590(DrawObjFull *o);
+#ifdef VERSION_F2
+s32 func_00596B10(f32 *pos, s8 range, s32 alive);  /* (File 2, GAME.BIN) */
+#endif
 
 /* An object's shadow, unless a debug switch or the camera says otherwise. */
 void func_00345020(void *obj) {
@@ -786,8 +790,150 @@ void func_00345170(void *obj) {
     DrawObjFull *o = obj;
 
     if (o != NULL && o->active != 0 && o->visible != 0 && o->unk553 != 0 && D_0048AEA2[0] == 0 &&
+#ifdef VERSION_F2
+        func_00596B10(o->unk38, D_00357500[o->kind].defs[o->unk54D].unkC, o->unk544 > 0) == 0) {
+#else
         func_005902F0(o->unk38, D_00357500[o->kind].defs[o->unk54D].unkC) == 0) {
+#endif
         func_00680590(o);
+    }
+}
+
+#include "effect.h"
+
+void func_001AE430(s32 a, s32 b);
+extern f32 D_00306338[3];       /* the camera */
+
+void flmatMul2(Mat44 *a, const Mat44 *b);
+void func_00340390(s32 rx, s32 ry, s32 rz, Mat44 *m);
+extern Mat44 D_003062E0;        /* the camera's view matrix */
+
+/* Turns n points about center by the three angles (0x10000 per turn); with camera set, relative to the
+   view. */
+#pragma push
+#pragma optimize_for_size off
+#ifdef NON_MATCHING   /* the loop is entered through a guard; the original branches to the test at the end */
+void func_00345960(Vec3 *pts, const Vec3 *center, s32 n, const f32 *angles, s32 camera) {
+    f32 out[4];
+    f32 d[4];
+    Mat44 rot;
+    Mat44 base;
+    s32 i;
+
+    if (camera != 0) {
+        flmatInvert(&base, &D_003062E0);
+    } else {
+        flmatInit(&base);
+    }
+    flmatInit(&rot);
+    func_00340390((u16)(u32)angles[0], (u16)(u32)angles[1], (u16)(u32)angles[2], &rot);
+    flmatMul2(&rot, &base);
+    for (i = 0; i < n; i++, pts++) {
+        d[0] = pts->x - center->x;
+        d[1] = pts->y - center->y;
+        d[2] = pts->z - center->z;
+        flvecApplyMat33(out, d, (f32 *)&rot);
+        pts->x = out[0] + center->x;
+        pts->y = out[1] + center->y;
+        pts->z = out[2] + center->z;
+    }
+}
+#endif
+#pragma pop
+
+void func_001943E0(void *p);
+void func_00194610(void *p);
+void func_00194CC0(void *p);
+void func_00194F90(void *p);
+void func_001952C0(void *p);
+void func_003419E0(void *p);
+void SetFilterMode(s32 mode);
+s32 rescache_lookup_current(s32 id);
+void func_0019CD60(s32 n, s32 *handles);
+
+/* Draws the picture p, textured with resource tex when its kind is 2 or 3. */
+void func_00345B80(u8 *p, s32 tex) {
+    s32 h[1];
+
+    SetFilterMode((p[0] & 0x20) / 32);
+    if (p[1] != 0) {
+        func_001AE430(4, 1);
+    } else {
+        func_001AE430(4, 5);
+    }
+    if (p[0] & 4) {
+        func_003419E0(p);
+        func_001952C0(p + 8);
+        return;
+    }
+    switch (p[0] & 3) {
+    case 0:
+        func_001943E0(p + 8);
+        break;
+    case 1:
+        func_00194CC0(p + 8);
+        break;
+    case 2:
+        h[0] = rescache_lookup_current(tex);
+        if (h[0] != 0) {
+            func_0019CD60(1, h);
+            flSetRenderState(4, h[0]);
+            func_00194610(p + 8);
+        }
+        break;
+    case 3:
+        h[0] = rescache_lookup_current(tex);
+        if (h[0] != 0) {
+            func_0019CD60(1, h);
+            flSetRenderState(4, h[0]);
+            if (p[0] & 0x10) {
+                func_001952C0(p + 8);
+            } else {
+                func_00194F90(p + 8);
+            }
+        }
+        break;
+    }
+}
+
+void func_00345E50(void *o);
+void func_001B16A0(void *fn, void *arg, f32 z);
+void PointToPoint(f32 *out, const f32 *a, const f32 *b);
+void func_00340FC0(f32 s, const f32 *dir, const f32 *p, f32 *out);
+
+/* Queues a light or shadow object's drawing (func_00345E50) unless flag 0x8000: flat ones by depth, the
+   others by place, with flag 0x800 pushed out toward the camera by unk234. */
+void func_00345D00(Obj250L *o) {
+    f32 dir[3];
+    f32 pos[4];
+
+    if (o->flags & 0x8000) {
+        return;
+    }
+    switch (o->flags & 3) {
+    case 0:
+    case 2:
+        o->unk1E4[0] = o->pos.x;
+        o->unk1E4[1] = o->pos.y;
+        o->unk1E4[2] = o->pos.z;
+        func_001B16A0(func_00345E50, o, o->pos.z);
+        break;
+    case 1:
+    case 3:
+        if (o->flags & 0x800) {
+            PointToPoint(dir, D_00306338, &o->pos.x);
+            func_00340FC0((f32)(u32)o->unk234, dir, &o->pos.x, o->unk1E4);
+            pos[0] = o->unk1E4[0];
+            pos[1] = o->unk1E4[1];
+            pos[2] = o->unk1E4[2];
+        } else {
+            pos[0] = o->unk1E4[0] = o->pos.x;
+            pos[1] = o->unk1E4[1] = o->pos.y;
+            pos[2] = o->unk1E4[2] = o->pos.z;
+        }
+        pos[3] = 1.0f;
+        func_001B1460(func_00345E50, o, pos);
+        break;
     }
 }
 
@@ -817,6 +963,23 @@ void func_00348880(u16 a);
 s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q);
 s32 flPS2SendRenderState_ALPHA(s32 flags, s32 ctx);
 extern u16 D_003062CC;          /* (Scene) */
+
+void func_003475C0(void *obj);
+extern f32 D_003062C0[3];       /* (Scene) */
+
+/* Queues an effect for obj at D_003062C0 (func_003479E0 draws the frame's); 0 when 0x10 are queued. */
+s32 func_00347830(void *obj) {
+    func_003475C0(obj);
+    if (D_0023BCD4 < 0x10) {
+        D_0035C8D0[D_0023BCD4].obj = (s32)obj;
+        D_0035C8D0[D_0023BCD4].x = D_003062C0[0];
+        D_0035C8D0[D_0023BCD4].y = D_003062C0[1];
+        D_0035C8D0[D_0023BCD4].z = D_003062C0[2];
+        D_0023BCD4++;
+        return 1;
+    }
+    return 0;
+}
 
 #ifdef NON_MATCHING   /* first draft */
 void func_003479E0(void) {
@@ -1314,6 +1477,56 @@ void func_00344FA0(f32 *pos) {
     flSetRenderState(0x19, (u32)&m);
 }
 
+u16 func_003413D0(const f32 *m);
+f32 func_00191BD0(f32 x);
+extern f32 D_00306344[3];       /* the camera's target */
+
+/* The texture offsets (u, v) for an environment map seen on a surface at pos with normal angles rot
+   (0x10000 per turn). */
+void func_00344B00(f32 *pos, s16 *rot, f32 *mat, f32 *u, f32 *v) {
+    u16 a;
+    f32 x;
+    f32 y;
+    f32 c;
+    f32 d;
+    f32 ofs;
+
+    a = func_003413D0(mat);
+    x = (f32)(u32)(u16)(0x10000 - rot[1]) / 65536.0f;
+    y = (f32)(u32)(u16)(0x10000 - rot[0]) / 65536.0f;
+    c = (f32)(u32)func_00340140(D_00306344, D_00306338) / 65536.0f;
+    d = (f32)(u32)func_00340190(D_00306344, D_00306338) / 65536.0f;
+    func_00340140(pos, D_00306338);
+    func_00340190(pos, D_00306338);
+    ofs = (f32)(s32)(u16)((0x10000 - a) << 2) / 65536.0f;
+    *u = func_00191BD0(ofs + (x + c));
+    ofs = 0.0f;
+    *v = func_00191BD0(ofs + (y + d));
+}
+
+/* Sets the world matrix to a translation to the camera's environment map offsets for angles rot. */
+void func_00344DB0(f32 *pos, s16 *rot) {
+    f32 x;
+    f32 c;
+    f32 y;
+    f32 d;
+    f32 u;
+    Mat44 m;
+
+    x = (f32)(u32)(u16)(0x10000 - rot[1]) / 65536.0f;
+    y = (f32)(u32)(u16)(0x10000 - rot[0]) / 65536.0f;
+    c = (f32)(u32)func_00340140(D_00306344, D_00306338) / 65536.0f;
+    d = (f32)(u32)func_00340190(D_00306344, D_00306338) / 65536.0f;
+    x *= 5.0f;
+    c *= 5.0f;
+    y *= 5.0f;
+    d *= 5.0f;
+    u = func_00191BD0(x + c);
+    flmatMakeTrans(&m, u, func_00191BD0(y + d), 0.0f);
+    flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
+    flSetRenderState(0x19, (u32)&m);
+}
+
 /* Sets the world matrix to a translation to the two values func_00344B00 gives for pos, rot and mat. */
 void func_00344D50(f32 *pos, s16 *rot, f32 *mat) {
     Mat44 m;
@@ -1326,7 +1539,207 @@ void func_00344D50(f32 *pos, s16 *rot, f32 *mat) {
     flSetRenderState(0x19, (u32)&m);
 }
 
-void func_003446E0(void *arg);
+/* A sorted part's drawing (a draw callback): lit by where its object is (players and enemies by a bone,
+   things by 100 above their place), then its materials, through its own matrix. */
+#ifdef NON_MATCHING   /* 9 instructions differ: the part address registers (index and base) in two places */
+void func_00344190(DrawCb *cb) {
+    Slot1468 *model;
+    SortedPart *s;
+    DrawObjFull *o;
+    ModelPart *part;
+    f32 pos[4];
+    s32 i;
+
+    func_0067F290(2);
+    s = cb->arg;
+    o = s->obj;
+    model = s->model;
+    switch (o->type) {
+    case 0:
+    case 1:
+        flmatGetTrans(pos, o->model->unk82C);
+        func_00680EF0(pos, o->unk175);
+        break;
+    case 2:
+        *(Vec3 *)pos = *(Vec3 *)o->unk38;
+        pos[1] += 100.0f;
+        func_00680EF0(pos, o->unk175);
+        break;
+    }
+    part = &((ModelPart *)model->buf)[s->part];
+    if ((u8)part->lit != 0) {
+        func_00344960((RoomPart *)part, NULL);
+    } else {
+        func_00344A40();
+    }
+    flSetRenderState(0x67, -1);
+    if (s->env != 0) {
+        flSetRenderState(0x5E, 0x12);
+    } else {
+        flSetRenderState(0x5E, 0x32);
+    }
+    func_00344FA0(&s->envU);
+    for (i = 0; i < ((ModelPart *)model->buf)[s->part].nmats; i++) {
+        flSetRenderState((u8)(i + 0x3A), (u32)D_004BEEF0[model->ids[((ModelPart *)model->buf)[s->part].mats[i]]]);
+    }
+    flSetRenderState(0x1A, (u32)&s->m);
+    flSetRenderState(0x6C, 1);
+    func_0018BC50(((ModelPart *)model->buf)[s->part].group, 0);
+}
+#endif
+
+/* As func_00344190, for a skinned part: it hands the part's glow work area over instead of a matrix. */
+#ifdef NON_MATCHING   /* as func_00344190 */
+void func_003443A0(DrawCb *cb) {
+    SortedPart *s;
+    Slot1468 *model;
+    DrawObjFull *o;
+    ModelPart *part;
+    f32 pos[4];
+    s32 i;
+
+    func_0067F290(2);
+    s = cb->arg;
+    o = s->obj;
+    model = s->model;
+    switch (o->type) {
+    case 0:
+    case 1:
+        flmatGetTrans(pos, o->model->unk82C);
+        func_00680EF0(pos, o->unk175);
+        break;
+    case 2:
+        *(Vec3 *)pos = *(Vec3 *)o->unk38;
+        pos[1] += 100.0f;
+        func_00680EF0(pos, o->unk175);
+        break;
+    }
+    part = &((ModelPart *)model->buf)[s->part];
+    if ((u8)part->lit != 0) {
+        func_00344960((RoomPart *)part, NULL);
+    } else {
+        func_00344A40();
+    }
+    flSetRenderState(0x67, -1);
+    if (s->env != 0) {
+        flSetRenderState(0x5E, 0x12);
+    } else {
+        flSetRenderState(0x5E, 0x32);
+    }
+    func_00344FA0(&s->envU);
+    for (i = 0; i < ((ModelPart *)model->buf)[s->part].nmats; i++) {
+        flSetRenderState((u8)(i + 0x3A), (u32)D_004BEEF0[model->ids[((ModelPart *)model->buf)[s->part].mats[i]]]);
+    }
+    func_00192350(model->unk818 + s->part * 0x42, func_00344AB0(s->glow));
+    func_0018BC50(((ModelPart *)model->buf)[s->part].group, 0);
+}
+#endif
+
+typedef struct {
+    s16 v[4];
+} Quad16;
+
+/* An object drawn from a model of its own, kept inside it. */
+typedef struct {
+    u8 unk0;
+    s8 active;          /* 0x01 */
+    u8 unk2[6];
+    u8 shown[0x10];     /* 0x08: per part */
+    s16 rot[4];         /* 0x18: the angles its surfaces face (for the environment map) */
+    f32 pos[3];         /* 0x20 */
+    u8 unk2C[0x70 - 0x2C];
+    u8 slot[0x820];     /* 0x70: a model slot's header (Slot1468) */
+    FlBone *bones[4];   /* 0x890: its skeleton blocks (Slot1468.unk820) */
+} OwnModelObj;
+
+void func_003446D0(DrawCb *cb);
+void func_003446E0(void *obj);
+s32 func_001B1460(void *fn, void *arg, f32 *pos);
+
+void func_00681F90(f32 *pos);
+void flSetSkinTransMatrixList(s32 h, u32 a);
+
+/* Draws o: sorted (by its third block's place, or its own) when a shown part has a render block. */
+void func_003445C0(void *obj) {
+    OwnModelObj *o = obj;
+    f32 pos[3];
+    ModelPart *part;
+    Slot1468 *m;
+    s32 sorted;
+    s32 i;
+
+    if (o->active == 0) {
+        return;
+    }
+    m = (Slot1468 *)o->slot;
+    sorted = 0;
+    for (i = 0; i < ((Slot1468 *)o->slot)->nparts; i++) {
+        part = &((ModelPart *)m->buf)[i];
+        if (part->group != -1 && part->group != 0 && o->shown[i] != 0 && (u8)part->lit != 0) {
+            sorted = 1;
+        }
+    }
+    if (sorted) {
+        if (o->bones[0]->nbones >= 2) {
+            flmatGetTrans(pos, (u32)o->bones[2]);
+        } else {
+            *(Vec3 *)pos = *(Vec3 *)o->pos;
+        }
+        func_001B1460(func_003446D0, o, pos);
+    } else {
+        func_003446E0(o);
+    }
+}
+
+/* Draws an object's own model with its skin matrices, the parts with a render block environment mapped. */
+void func_003446E0(void *obj) {
+    OwnModelObj *o = obj;
+    ModelPart *part;
+    Slot1468 *m;
+    s16 rot[4];
+    f32 pos[3];
+    Mat44 mat;
+    s32 i;
+    s32 h;
+    s32 j;
+
+    func_0067F290(2);
+    m = (Slot1468 *)o->slot;
+    if (o->bones[0]->nbones >= 2) {
+        flmatGetTrans(pos, (u32)o->bones[2]);
+    } else {
+        *(Vec3 *)pos = *(Vec3 *)o->pos;
+    }
+    func_00681F90(pos);
+    flmatMakeTrans(&mat, 0.0f, 0.0f, 0.0f);
+    flmatSetXYZ33(&mat, 0.0f, 0.0f, 0.0f);
+    flSetRenderState(0x19, (u32)&mat);
+    flSetRenderState(0x5E, 0x32);
+    flSetRenderState(0x67, -1);
+    h = func_00344AB0(0xFF);
+    flSetSkinTransMatrixList(h, *m->unk0);
+    *(Quad16 *)rot = *(Quad16 *)o->rot;
+    rot[1] = func_003413D0((f32 *)o->bones[2]);
+    for (i = 0; i < m->nparts; i++) {
+        part = &((ModelPart *)m->buf)[i];
+        if (part->group != -1 && part->group != 0 && o->shown[i] != 0) {
+            for (j = 0; j < ((ModelPart *)m->buf)[i].nmats; j++) {
+                flSetRenderState((u8)(j + 0x3A), (u32)D_004BEEF0[m->ids[((ModelPart *)m->buf)[i].mats[j]]]);
+            }
+            if ((u8)((ModelPart *)m->buf)[i].lit != 0) {
+                func_00344960((RoomPart *)&((ModelPart *)m->buf)[i], NULL);
+            } else {
+                func_00344A40();
+            }
+            func_00192350(m->unk818 + i * 0x42, h);
+            if ((u8)((ModelPart *)m->buf)[i].lit != 0) {
+                flmatGetTrans(pos, (u32)o->bones[2]);
+                func_00344DB0(pos, rot);
+            }
+            func_0018BC50(((ModelPart *)m->buf)[i].group, 0);
+        }
+    }
+}
 
 /* A drawing callback's wrapper for func_003446E0. */
 void func_003446D0(DrawCb *cb) {

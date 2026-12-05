@@ -224,6 +224,33 @@ void func_0034B260(void) {
     }
 }
 
+extern s8 D_0035D3F0[];         /* each of the second table's events done */
+void is_idle(void);
+
+/* The room's second event table, when something calls for op: its events with condition 1 on op. */
+void func_0034B330(s32 op) {
+    u16 id;
+    RoomEvent *e;
+    s32 i;
+
+    is_idle();
+    id = op;
+    e = D_00359AF0[D_00359AC0[D_00306590.unk1A]][1];
+    for (i = 0; e->cond[0] != 0xFF; e++, i++) {
+        if (D_0035D3F0[i] == 0) {
+            switch (e->cond[0]) {
+            case 1:
+                if (e->arg[0] == id) {
+                    func_0034BB70(e);
+                    D_0035D3F0[i] = 1;
+                    func_0034B720(e->id);
+                }
+                break;
+            }
+        }
+    }
+}
+
 /* Takes n out of the log's list and back among the free nodes; 0 when all 0x80 are free already. */
 s32 func_0034B9F0(RecordNode *n) {
     if (D_0023BD30 == 0x80) {

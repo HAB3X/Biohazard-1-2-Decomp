@@ -7,8 +7,8 @@ kept as original code by design.
 <!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,493 | 9,393 (64.8%) | 5,100 |
-| File 2 | 15,466 | 8,009 (51.8%) | 7,457 |
+| File 1 | 14,498 | 9,489 (65.5%) | 5,009 |
+| File 2 | 15,470 | 8,183 (52.9%) | 7,287 |
 
 ### By part of the program
 
@@ -16,11 +16,11 @@ kept as original code by design.
 |---|---|---|---|---|---|
 | main | engine, sound, video, system libraries | 4,408 / 5,358 (82.3%) | 950 | 3,945 / 5,461 (72.2%) | 1,516 |
 | game | gameplay: enemies, items, scenarios | 1,239 / 4,414 (28.1%) | 3,175 | 901 / 5,098 (17.7%) | 4,197 |
-| netwk | online lobby and networking | 1,794 / 2,381 (75.3%) | 587 | 1,286 / 2,391 (53.8%) | 1,105 |
-| nethttp | HTTPS library | 1,411 / 1,551 (91.0%) | 140 | 1,411 / 1,551 (91.0%) | 140 |
-| single | offline mode | 264 / 329 (80.2%) | 65 | 233 / 347 (67.1%) | 114 |
-| submain | helper code | 128 / 190 (67.4%) | 62 | 106 / 191 (55.5%) | 85 |
-| demo | title and demo screens | 101 / 172 (58.7%) | 71 | 88 / 312 (28.2%) | 224 |
+| netwk | online lobby and networking | 1,830 / 2,386 (76.7%) | 556 | 1,313 / 2,395 (54.8%) | 1,082 |
+| nethttp | HTTPS library | 1,454 / 1,551 (93.7%) | 97 | 1,454 / 1,551 (93.7%) | 97 |
+| single | offline mode | 266 / 329 (80.9%) | 63 | 249 / 347 (71.8%) | 98 |
+| submain | helper code | 139 / 190 (73.2%) | 51 | 126 / 191 (66.0%) | 65 |
+| demo | title and demo screens | 105 / 172 (61.0%) | 67 | 156 / 312 (50.0%) | 156 |
 | netaq | network extras | 48 / 68 (70.6%) | 20 | 37 / 72 (51.4%) | 35 |
 | DNAS | online disc check | original code | — | original code | — |
 
@@ -28,9 +28,9 @@ kept as original code by design.
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|
-| Capcom game code | 4,803 / 9,171 (52.4%) | 4,368 | 3,746 / 10,045 (37.3%) | 6,299 |
+| Capcom game code | 4,856 / 9,176 (52.9%) | 4,320 | 3,877 / 10,049 (38.6%) | 6,172 |
 | CRI ADX and Sofdec | 2,538 / 2,892 (87.8%) | 354 | 2,274 / 2,898 (78.5%) | 624 |
-| HTTPS library | 1,411 / 1,551 (91.0%) | 140 | 1,411 / 1,551 (91.0%) | 140 |
+| HTTPS library | 1,454 / 1,551 (93.7%) | 97 | 1,454 / 1,551 (93.7%) | 97 |
 | Sony runtime libraries | 610 / 814 (74.9%) | 204 | 518 / 818 (63.3%) | 300 |
 | Other | 31 / 35 (88.6%) | 4 | 58 / 111 (52.3%) | 53 |
 <!-- /progress -->

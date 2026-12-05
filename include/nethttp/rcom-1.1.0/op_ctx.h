@@ -47,7 +47,7 @@ struct OpCtx {
 
 /* The register named by an operand, and the value of an operand: that
    register when bit 0x80 is set, otherwise the operand itself. */
-#define OP_REG(ctx, op) (*((ctx)->regs + ((op) & 0xf)))
+#define OP_REG(ctx, op) (*(((op) & 0xf) + (ctx)->regs)) /* match: the index is added first */
 #define OP_VAL(ctx, op) (((op) & 0x80) ? OP_REG(ctx, op) : (long)(int)(op))
 
 void *OP_all_funcs(void);
@@ -64,7 +64,7 @@ int OP_CTX_decode(OpCtx *ctx, unsigned char *data, int len, int *consumed);
 int OP_CTX_run(OpCtx *ctx, void *arg);
 int OP_CTX_encode(OpCtx *ctx, unsigned char *buf, int *outLen, int bufLen);
 
-int OP_default_callback(OpCtx *ctx, void *items, int *out, int code, int key1, int key2);
+int OP_default_callback(OpCtx *ctx, void *items, long *out, long code, long key1, long key2);
 
 /* op_ctx.c */
 int OP_decode(OpCtx *ctxArg, unsigned long *code, void *runArg, unsigned char *data, int len,

@@ -60,6 +60,41 @@ extern u32 D_0023BE14;           /* players in the game */
 extern DrawObjFull D_00476DD0[];
 s32 func_00634640(DrawObjFull *p, s32 a);
 
+/* The item records (D_00389650; items.c clears them), as far as the found bits. */
+typedef struct {
+    u8 unk0[0x18];
+    u32 unk18[8];       /* 0x18: a tally per slot (func_0034CE90 turns it into percentages) */
+    u8 unk38[0x48 - 0x38];
+    s32 found[2];       /* 0x48: a bit per item kind found */
+} ItemRecords;
+
+extern ItemRecords D_00389650;
+extern u8 D_003896A4[];             /* (inside D_00389650) kinds of item in the scenario */
+
+/* Each slot's share of D_00389650.unk18 in percent into out[1..7]; out[0] gets what is left of 100. */
+void func_0034CE90(u8 *out) {
+    ItemRecords *rec = &D_00389650;
+    u32 total = 0;
+    s16 i;
+    s16 rest;
+
+    memset(out, 0, 8);
+    for (i = 0; i < 8; i++) {
+        total += rec->unk18[i];
+    }
+    rest = 100;
+    if (total != 0) {
+        for (i = 1; i < 8; i++) {
+            out[i] = rec->unk18[i] * 100 / total;
+            rest -= out[i];
+            if (rest < 0) {
+                rest = 0;
+            }
+        }
+    }
+    out[0] = rest;
+}
+
 /* How many players are in play (none unless D_00389696 is set). */
 s8 func_0034CF90(void) {
     u32 i;
@@ -142,15 +177,6 @@ s32 func_0034D0C0(DrawObjFull *p) {
     }
     return 1;
 }
-
-/* The item records (D_00389650; items.c clears them), as far as the found bits. */
-typedef struct {
-    u8 unk0[0x48];
-    s32 found[2];       /* 0x48: a bit per item kind found */
-} ItemRecords;
-
-extern ItemRecords D_00389650;
-extern u8 D_003896A4[];             /* (inside D_00389650) kinds of item in the scenario */
 
 /* The percent of the scenario's item kinds found (D_00389650.found); 100 when it has none. */
 u8 func_0034D570(void) {
