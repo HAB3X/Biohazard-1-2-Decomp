@@ -130,6 +130,7 @@ d_close  # link: uses a discarded function
 delete_all  # try.py: 1 of 18 instructions differ
 dialog_close_set  # link: undefined reference to `gNetMode'
 dialog_open_set  # link: undefined reference to `net_common_w'
+dic_open  # link: undefined reference to `dic_fd'
 func_00540080  # try.py: 1 of 11 instructions differ
 func_00540240  # try.py: 3 of 30 instructions differ
 func_005407F0  # try.py: 1 of 12 instructions differ
@@ -215,6 +216,7 @@ func_00560500  # try.py: 1 of 15 instructions differ
 func_00560580  # try.py: 1 of 19 instructions differ
 func_00561350  # link: undefined reference to `func_00712920'
 func_00565C00  # try.py: 6 of 27 instructions differ (29 here)
+func_005675E0  # try.py: 2 of 67 instructions differ
 func_005676F0  # try.py: 2 of 35 instructions differ
 func_0056C6C0  # try.py: 7 of 47 instructions differ (46 here)
 func_0056CFD0  # try.py: 1 of 47 instructions differ
@@ -222,13 +224,17 @@ func_0056D090  # try.py: 1 of 39 instructions differ
 func_0056E5B0  # try.py: 11 of 19 instructions differ (18 here)
 func_00574A10  # try.py: 16 of 54 instructions differ (53 here)
 func_00575E30  # try.py: 9 of 31 instructions differ (27 here)
+func_00575F00  # link: uses a discarded function
 func_0058D720  # link: uses a discarded function
+func_00599AE0  # try.py: 55 of 48 instructions differ (57 here)
 func_005A50F0  # try.py: 6 of 19 instructions differ
 func_005A5B00  # try.py: 1 of 4 instructions differ
 func_005A5B10  # try.py: 1 of 4 instructions differ
 func_005A5B20  # try.py: 1 of 4 instructions differ
 func_005A5B30  # try.py: 1 of 3 instructions differ
 func_005A5B40  # try.py: 2 of 5 instructions differ
+func_005A5B70  # try.py: 3 of 39 instructions differ
+func_005A5CA0  # try.py: 3 of 40 instructions differ
 func_005A6490  # try.py: 3 of 33 instructions differ
 func_005A6D40  # try.py: 1 of 25 instructions differ
 func_005A6DB0  # try.py: 7 of 39 instructions differ
@@ -274,6 +280,7 @@ func_005B43E0  # try.py: 15 of 23 instructions differ (18 here)
 func_005B5330  # try.py: 4 of 21 instructions differ
 func_005B9750  # try.py: 42 of 42 instructions differ (33 here)
 func_005BB800  # link: undefined reference to `D_0023C200'
+func_005BBCD0  # link: undefined reference to `D_31F843'
 func_005BC0D0  # link: undefined reference to `D_008B910C'
 func_005BC990  # try.py: 1 of 18 instructions differ
 func_005BCE10  # try.py: 7 of 7 instructions differ (6 here)
@@ -291,6 +298,8 @@ func_005BEF30  # try.py: 13 of 43 instructions differ
 func_005BF760  # try.py: 1 of 18 instructions differ
 func_005BF7B0  # try.py: 1 of 20 instructions differ
 func_005BF800  # try.py: 30 of 19 instructions differ (32 here)
+func_005CB7B0  # bytes: links, but differs
+func_005CC450  # bytes: links, but differs
 func_005CFFB0  # try.py: 1 of 28 instructions differ
 func_005D00D0  # link: undefined reference to `func_005D0110'
 func_005D00E0  # link: undefined reference to `func_005D0110'
@@ -328,6 +337,7 @@ sk_yn_check  # try.py: 1 of 11 instructions differ
 sk_zen_han_check  # try.py: 1 of 21 instructions differ
 sk_zenkaku_ck  # try.py: 1 of 14 instructions differ
 snapshot_area_data_block  # bytes: links, but differs
+unify_khmem  # link: undefined reference to `sel_job'
 yn_adname_font_sub  # link: undefined reference to `Yn_Print'
 yn_mc_format  # link: undefined reference to `D_00308D74'
 yn_mc_gmfile_check  # link: undefined reference to `D_00308D74'

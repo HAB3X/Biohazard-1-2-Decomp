@@ -356,6 +356,26 @@ void clr_set_work(void);
 void func_00540190(void);
 s32 ObjAttach_FreeUnkept(void);
 
+extern u8 D_0035E270[];
+extern u8 D_0068C5FC[], D_0068C600[], D_0068C602[];
+extern s32 D_0023C0B0;
+typedef struct { u8 unk0[0xC7E]; s8 unkC7E; } NetSaveFlag;
+
+s32 func_00598550(void) {
+    NetSaveFlag *p = (NetSaveFlag *)D_0035E270;
+
+    if (((NetSaveFlag *)D_0035E270)->unkC7E == 2) {
+        D_0068C5FC[0] = 0;
+        D_0023C0B0 = 0;
+        D_0068C602[0] = 1;
+    } else {
+        D_0068C5FC[0] = 1;
+        D_0023C0B0 = 1;
+    }
+    D_0068C600[0] = 1;
+    return p->unkC7E;
+}
+
 s32 func_00598740(void) {
     s32 r = 0;
 
@@ -433,6 +453,9 @@ void halt_baddata_stub(void) {
     func_001A8E10(D_005F80E0, D_0035C580, 2, 1);
 }
 
+void func_005995C0(); /* the task */
+void func_00599780(); /* the task */
+
 /* The same code as func_00540080, other symbols. */
 void func_00599570(Task *t) {
     switch (t->step) {
@@ -453,6 +476,43 @@ void func_00599E80(void);
 void Obj_FreeUnkept(void);
 void StageObj_FreeUnkept(void);
 void func_00596CE0(void *);
+
+void func_001AE7F0(void);
+void func_001B67A0(s32, u8 *);
+void func_001B39B0(s32);
+void func_001B42D0(void);
+void load_named_assets_pair(void);
+void func_00822A20(void);
+void halt_baddata_stub(void);
+void func_00553450(void);
+void func_00540080(void);
+void func_005489A0(void);
+void func_005749A0(u32);
+extern u8 Stream_Server[];
+extern s32 D_0023C270;
+extern u8 D_0068BA70[];
+extern u8 D_00306659[];
+
+void func_005995C0(u8 *t) {
+    func_001AE7F0();
+    t[8]++;
+    func_001B67A0(4, Stream_Server);
+    func_001B39B0(7);
+    func_001B42D0();
+    load_named_assets_pair();
+    if (D_0023C270 == 0) {
+        func_00822A20();
+        D_0023C270 = 1;
+    }
+    halt_baddata_stub();
+    func_00553450();
+    func_00540080();
+    func_005489A0();
+    memset(D_0068BA70, 0, 0xA28);
+    memset(D_0035E270, 0, 0x1BEC);
+    func_005749A0(D_003065DC[0] + 0x2FF000);
+    D_00306659[0] = 1;
+}
 
 void func_005996A0(void *a) {
     if (D_0023C0EC == 1) {
@@ -479,6 +539,80 @@ void func_00599730(Task *t) {
         Obj_FreeAll(t);
         break;
     }
+}
+
+void func_8229F0(void);
+s32 internet_connect_minimum_cleanup(void);
+extern u16 D_003065AA[];
+extern s16 D_0031F866[], D_0031F868[];
+
+void func_00599780(u8 *t) {
+    s32 r;
+
+    switch (t[9]) {
+    case 0:
+        t[9]++;
+        D_003065AA[0] = 0xFFFF;
+        memset(D_0068BA70, 0, 0xA28);
+    case 1:
+        func_001B67A0(4, Stream_Server);
+        func_001B39B0(7);
+        if (D_0023C270 == 0) {
+            func_00822A20();
+            D_0023C270 = 1;
+        }
+        halt_baddata_stub();
+        func_8229F0();
+        t[9]++;
+        break;
+    case 2:
+        if ((r = internet_connect_minimum_cleanup()) != 0) {
+            t[8]++;
+            t[9] = 0;
+            D_0031F866[0] = 0x64;
+            D_0031F868[0] = r;
+            func_00540190();
+        }
+        break;
+    }
+}
+
+void func_001BA870(void);
+s32 LobbyDialog_GetGrow(void);
+s32 func_0034B0C0(s32);
+s32 get_selected_room_field(s32);
+s32 func_005BE100(void);
+s32 func_005BE130(void);
+void clr_eft_work(void);
+void func_001B6880(void);
+extern u8 D_002F88B0[];
+extern u8 D_002F88B2[], D_002F88B3[], D_002F88B6[], D_002F88B8[], D_002F88BC[];
+extern s16 D_002F88C0[];
+extern u8 D_003065C2[];
+extern s16 D_0023BB98;
+
+void func_00599AE0(void) {
+    u8 *p;
+
+    func_001BA870();
+    p = D_002F88B0;
+    memset(p, 0, 0x30);
+    D_002F88B6[0] = LobbyDialog_GetGrow();
+    D_002F88B3[0] = func_0034B0C0(LobbyDialog_GetGrow());
+    D_002F88B8[0] = get_selected_room_field(0);
+    D_002F88C0[0] = get_selected_room_field(1);
+    D_002F88BC[0] = get_selected_room_field(2);
+    D_002F88B2[0] = func_005BE100();
+    if (func_005BE130() != 0) {
+        p[1] |= 2;
+    } else {
+        p[1] &= ~2;
+    }
+    clr_set_work();
+    clr_eft_work();
+    D_003065C2[0] = 1;
+    D_0023BB98 = 0;
+    func_001B6880();
 }
 
 void func_00599E80(void) {

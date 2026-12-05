@@ -135,8 +135,8 @@ typedef struct X509_sig_st
 
 typedef struct X509_name_entry_st
     {
-    /* SSL-C: added at the head */
-    long unk_00;
+    /* SSL-C: added at the head; NETHTTP.BIN: a word (X509_NAME bytes at 0xC in sslcert_name_get_info) */
+    int unk_00;
     ASN1_OBJECT *object;
     ASN1_STRING *value;
     int set;
@@ -146,8 +146,8 @@ typedef struct X509_name_entry_st
 /* we always keep X509_NAMEs in 2 forms. */
 typedef struct X509_name_st
     {
-    /* SSL-C: added at the head */
-    long unk_00;
+    /* SSL-C: added at the head; NETHTTP.BIN: a word (X509_NAME bytes at 0xC in sslcert_name_get_info) */
+    int unk_00;
     STACK *entries; /* of X509_NAME_ENTRY */
     int modified;	/* true if 'bytes' needs to be built */
 #ifdef HEADER_BUFFER_H
@@ -223,8 +223,8 @@ typedef struct x509_cinf_st
 
 typedef struct x509_st
     {
-    /* SSL-C: added at the head */
-    long unk_00;
+    /* SSL-C: added at the head; NETHTTP.BIN: a word (X509_NAME bytes at 0xC in sslcert_name_get_info) */
+    int unk_00;
     X509_CINF *cert_info;
     X509_ALGOR *sig_alg;
     ASN1_BIT_STRING *signature;

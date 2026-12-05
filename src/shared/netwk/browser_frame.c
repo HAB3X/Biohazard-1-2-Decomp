@@ -60,6 +60,25 @@ void Browser_LobbyInit(void);
 
 /* The lobby's pages' BMODE_RUN: the step's function, then the loading
  * mark. */
+extern char *D_0023C098;
+extern s32 D_0023C05C;
+extern char D_0068C4A0[];
+char *strcpy(char *, const char *);
+int strcmp(const char *, const char *);
+
+void func_00562020(void) {
+    D_0023C05C = 0;
+    strcpy((char *)D_0023C08C->unk4F7A0, D_0068C4A0);
+    if (strcmp((char *)D_0023C08C->unk4F7A0, D_0023C098 + 0x1C) == 0 || strcmp((char *)D_0023C08C->unk4F7A0, D_0023C098 + 0x11D) == 0) {
+        *((u8 *)D_0023C08C + 0x60DC7) = 1;
+    } else {
+        *((u8 *)D_0023C08C + 0x60DC7) = 0;
+    }
+    *(char **)((u8 *)D_0023C08C + 0x68DD4) = (char *)D_0023C08C + 0x60DD0;
+    D_0023C090->step++;
+    D_0023C090->sub = 0;
+}
+
 // src: MH2 0x00732D60
 void Browser_RunLobbyStep(void) {
     gBrowserLobbySteps[gBrowserState->step]();
@@ -120,4 +139,68 @@ void func_005622C0(void) {
         func_0056DF60(D_0023C08C->unk4F97C);
     }
     To_BodyMain_RcvSrc();
+}
+
+void func_00575190(void);
+void BsParseInitialize(void);
+void BsParseStart(char *);
+char *BsRouteCurrent(void);
+extern char D_005F2F88[], D_005F2FA0[], D_005F2FD0[];
+
+void func_00562580(void) {
+    MoveAndTransSet();
+    func_00575190();
+    BsParseInitialize();
+    BsParseStart(D_0023C08C->unk68DD0);
+    if (strcmp(BsRouteCurrent(), D_005F2F88) == 0 || strcmp(BsRouteCurrent(), D_005F2FA0) == 0 || strcmp(BsRouteCurrent(), D_005F2FD0) == 0) {
+        *((u8 *)D_0023C08C + 0x60DC5) = 1;
+    } else {
+        *((u8 *)D_0023C08C + 0x60DC5) = 0;
+    }
+    D_0023C090->styled = 0;
+    D_0023C090->page = 3;
+    D_0023C090->step++;
+}
+
+void To_ReqCancelWait(s32);
+s32 CheckAllImages(void);
+void func_00568570(void);
+void func_00565AD0(void);
+
+void func_00562C60(void) {
+    u8 *page = &D_0023C090->page;
+
+    if (*page == 8 && D_0023C090->styleWait == 0) {
+        if ((D_0023C090->style & 0x20) >> 5 && (*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x8000) && D_0023C090->plain == 0 && *((u8 *)D_0023C08C + 0x68E85) == 1 && *((u8 *)D_0023C08C + 0x68E84) == 2) {
+            *page = 9;
+            To_ReqCancelWait(6);
+            return;
+        }
+        if ((s8)CheckAllImages() == -1) {
+            func_00568570();
+            D_0023C090->fade = 0;
+            return;
+        }
+    }
+    MoveAndTransSet();
+    func_00565AD0();
+}
+
+void func_005783D0(void);
+
+void func_00565CD0(void) {
+    *((u8 *)D_0023C08C + 0x60DC4) = 0;
+    *((u8 *)D_0023C08C + 0x68E7E) = 4;
+    *((u8 *)D_0023C08C + 0x68E7F) = 5;
+    *((u8 *)D_0023C08C + 0x68E82) = 5;
+    *((u8 *)D_0023C08C + 0x68E81) = 5;
+    *((u8 *)D_0023C08C + 0x68E80) = 5;
+    *((u8 *)D_0023C08C + 0x68E83) = 2;
+    *((u8 *)D_0023C08C + 0x68E84) = 3;
+    *((u8 *)D_0023C08C + 0x68E85) = 0xC;
+    *((u8 *)D_0023C08C + 0x68E86) = 3;
+    if (D_0023C090->initMode == 0) {
+        func_005783D0();
+    }
+    D_0023C090->step = 1;
 }

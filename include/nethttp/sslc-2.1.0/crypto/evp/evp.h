@@ -344,7 +344,7 @@ typedef struct evp_cipher_ctx_st
     char *app_data;     /* aplication stuff */
     int cipher_data_size;   /* cipher->ctx_size, kept for free and realloc */
     void *cipher_data;  /* buffer Malloc(cipher->ctx_size) */
-    long flags_unk7c;   /* 0x7C, never read */
+    int flags_unk7c;    /* 0x7C, never read; NETHTTP.BIN: a word (EVP_CIPHER_CTX_new) */
     int key_len;
     long ex_long;
     } EVP_CIPHER_CTX;

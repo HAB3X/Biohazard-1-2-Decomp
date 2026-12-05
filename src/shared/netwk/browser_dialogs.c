@@ -31,14 +31,170 @@ void BsHScrlBarTrans(void) {
     PageObj_DrawLayer(2);
 }
 
+void func_00571B40(NetBsWork *);
+void func_00571C20(NetBsWork *);
+s32 func_00576160(s32, s32);
+extern u8 *D_0023C090;
+
+void func_00571A60(s32 mode) {
+    NetBsWork *w;
+
+    switch (mode) {
+    case 1:
+        w = (NetBsWork *)func_00576160(2, 0);
+        if (w != 0) {
+            w->drawn = 1;
+            w->active = 1;
+            w->task = func_00571B40;
+            w->trans = func_00571C20;
+            w->unk34 = 0x270 - *(s16 *)(D_0023C090 + 0x20);
+            w->unk38 = *(s16 *)(D_0023C090 + 0x1A);
+            w->unk4C = 0;
+            w->unk50 = 0;
+            w->unk40 = 16.0f;
+            w->unk44 = 380.0f;
+            w->unk6 = 0;
+            w->unk7 = 0;
+            w->unkA = 0;
+            w->unkC = 0;
+            w->unkE = 0;
+            w->unk10 = 0;
+            w->unk30 = 0;
+            *((u8 *)D_0023C08C + 0x68E80) = 2;
+        }
+        break;
+    }
+}
+
+void func_00571B40(NetBsWork *w) {
+    switch (*((u8 *)D_0023C08C + 0x68E80)) {
+    case 1:
+        w->unk6 = 0;
+        break;
+    case 2:
+        w->unk6 = 1;
+        break;
+    case 3:
+        w->unk6 = 2;
+        if (w->unk30++ > 2) {
+            w->unk30 = 0;
+            *((u8 *)D_0023C08C + 0x68E80) = 2;
+        }
+        break;
+    case 4:
+        w->unk6 = 3;
+        if (w->unk30++ > 2) {
+            w->unk30 = 0;
+            *((u8 *)D_0023C08C + 0x68E80) = 2;
+        }
+        break;
+    case 5:
+        w->unk6 = 0x63;
+        break;
+    }
+}
+
 /* The same code as _cnet_RecvFromLbs_NoticeRoomCommer, other symbols. */
 void BsVScrlBarTrans(void) {
     PageObj_DrawLayer(2);
 }
 
+void func_005720B0(NetBsWork *);
+void func_00572190(NetBsWork *);
+
+void func_00571FD0(s32 mode) {
+    NetBsWork *w;
+
+    switch (mode) {
+    case 1:
+        w = (NetBsWork *)func_00576160(2, 0);
+        if (w != 0) {
+            w->drawn = 1;
+            w->active = 1;
+            w->task = func_005720B0;
+            w->trans = func_00572190;
+            w->unk34 = *(s16 *)(D_0023C090 + 0x1E);
+            w->unk38 = 0x19C - *(s16 *)(D_0023C090 + 0x1C);
+            w->unk4C = 0;
+            w->unk50 = 0;
+            w->unk40 = 584.0f;
+            w->unk44 = 16.0f;
+            w->unk6 = 0;
+            w->unk7 = 0;
+            w->unkA = 0;
+            w->unkC = 0;
+            w->unkE = 0;
+            w->unk10 = 0;
+            w->unk30 = 0;
+            *((u8 *)D_0023C08C + 0x68E81) = 2;
+        }
+        break;
+    }
+}
+
+void func_005720B0(NetBsWork *w) {
+    switch (*((u8 *)D_0023C08C + 0x68E81)) {
+    case 1:
+        w->unk6 = 0;
+        break;
+    case 2:
+        w->unk6 = 1;
+        break;
+    case 3:
+        w->unk6 = 2;
+        if (w->unk30++ > 2) {
+            w->unk30 = 0;
+            *((u8 *)D_0023C08C + 0x68E81) = 2;
+        }
+        break;
+    case 4:
+        w->unk6 = 3;
+        if (w->unk30++ > 2) {
+            w->unk30 = 0;
+            *((u8 *)D_0023C08C + 0x68E81) = 2;
+        }
+        break;
+    case 5:
+        w->unk6 = 0x63;
+        break;
+    }
+}
+
 /* The same code as _cnet_RecvFromLbs_NoticeRoomCommer, other symbols. */
 void BsTitleBarTrans(void) {
     PageObj_DrawLayer(2);
+}
+
+void func_005724E0(NetBsWork *);
+void func_00572560(NetBsWork *);
+
+void func_005723F0(s32 mode) {
+    NetBsWork *w;
+
+    switch (mode) {
+    case 1:
+        w = (NetBsWork *)func_00576160(2, 0);
+        if (w != 0) {
+            w->drawn = 1;
+            w->active = 1;
+            w->task = func_005724E0;
+            w->trans = func_00572560;
+            w->unk34 = *(s16 *)(D_0023C090 + 0x1E);
+            w->unk38 = 0x1AC - *(s16 *)(D_0023C090 + 0x1C);
+            w->unk4C = 0;
+            w->unk50 = 0;
+            w->unk40 = 0x280 - *(s16 *)(D_0023C090 + 0x1E) - *(s16 *)(D_0023C090 + 0x20);
+            w->unk44 = 20.0f;
+            w->unk6 = 0;
+            w->unk7 = 0;
+            w->unkA = 0;
+            w->unkC = 0;
+            w->unkE = 0;
+            w->unk10 = 0;
+            *((u8 *)D_0023C08C + 0x68E82) = 1;
+        }
+        break;
+    }
 }
 
 void func_005724E0(NetBsWork *w) {
@@ -189,7 +345,6 @@ void DlgPointer_DrawAll(void) {
 
 void func_00573380(NetBsWork *);
 void func_005733E0(NetBsWork *);
-s32 func_00576160(s32, s32);
 
 void func_005732C0(s32 mode) {
     NetBsWork *w;

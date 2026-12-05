@@ -24,7 +24,9 @@ typedef struct NetBsWork {
     void (*trans)(struct NetBsWork *);      /* 0x18 */
     struct NetBsWork *prev;                 /* 0x1C */
     struct NetBsWork *next;                 /* 0x20 */
-    u8 unk24[0x34 - 0x24];
+    u8 unk24[0x30 - 0x24];
+    u8 unk30;                               /* 0x30: frames since the last state */
+    u8 unk31[3];
     f32 unk34;                              /* 0x34 */
     f32 unk38;                              /* 0x38 */
     u8 unk3C[4];
@@ -44,6 +46,32 @@ typedef struct NetMemCell {
     s32 id;                                 /* 0x4 */
     struct NetMemCell *next;                /* 0x8 */
 } NetMemCell;
+
+/* One entry of the browser's request queue (bs_request_queue_add), linked from the queue's head at 0x4F694. */
+typedef struct NetBsReqHandler {
+    u8 unk0[0x35];
+    u8 unk35;                               /* 0x35: set to stop a running request */
+    u8 unk36[0x64 - 0x36];
+    void (*unk64)(struct NetBsReqHandler *);/* 0x64: its step */
+} NetBsReqHandler;
+
+typedef struct NetBsReq {
+    struct NetBsReq *next;                  /* 0x000 */
+    u8 unk4[0x104 - 4];
+    s32 state;                              /* 0x104: 3 running, 4 and 5 waiting, 6 cancelled */
+    u8 unk108;                              /* 0x108 */
+    u8 unk109;                              /* 0x109 */
+    u8 unk10A[2];
+    u8 unk10C;                              /* 0x10C */
+    s8 unk10D;                              /* 0x10D */
+    u8 unk10E[2];
+    char *unk110;                           /* 0x110 */
+    u8 unk114[4];
+    NetBsReqHandler *unk118;                /* 0x118 */
+    u8 unk11C[0x124 - 0x11C];
+    u8 unk124;                              /* 0x124 */
+    u8 unk125;                              /* 0x125 */
+} NetBsReq;
 
 typedef struct NetBrowserWork {
     u8 unk00000[0x4BF5C];

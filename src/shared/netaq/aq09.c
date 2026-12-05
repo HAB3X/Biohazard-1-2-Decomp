@@ -15,7 +15,6 @@ typedef struct OTHBUF {
 void *memcpy(void *, const void *, int);
 void sync_host_sub(u8 *d, int idx);
 
-
 // src: MH1 0x0022D740
 void set_other_data(u8 *d, int flag) {
     OTHBUF buf;
@@ -36,5 +35,32 @@ void set_other_data(u8 *d, int flag) {
     memcpy(b->data, src, n);
     if (flag == 0) {
         sync_host_sub((u8 *)b, pl - 1);
+    }
+}
+
+s32 func_001B6980(s32);
+void func_001B27B0(s32, s32, const char *, s32);
+extern char D_00824748[];
+void set_other_data(u8 *d, int flag);
+
+void func_008205E0(s32 id, u8 *d) {
+    if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
+        func_001B27B0((id % 4) * 6 + 0xD, id / 4 + 7, D_00824748, id);
+    }
+    switch (id) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        set_other_data(d, 0);
+        break;
+    case 7:
+        set_other_data(d, 0);
+        break;
+    case 0:
+    case 5:
+    case 6:
+    case 8:
+        break;
     }
 }

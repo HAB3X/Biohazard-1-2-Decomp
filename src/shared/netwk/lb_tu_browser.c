@@ -288,3 +288,66 @@ extern char *bs_strtbl_mmbb_dialog[];
 extern char *bs_strtbl_mmbb_ng_msg[];
 extern char *bs_strtbl_cap_dialog[];
 extern char *bs_strtbl_err_dialog[2];
+
+void txn_apply_reply_status(NetBsReq *);
+s32 func_007129E0(void);
+void func_0056E9D0(NetBsReq *);
+void bs_request_set_task_image(BSNODE *r);
+
+/* Steps the browser's request queue until its head. */
+void func_0056EC80(void) {
+    NetBsReq *r = (NetBsReq *)((u8 *)D_0023C08C + 0x4F694);
+
+    for (;;) {
+        r = r->next;
+        if (r == 0 || r->state == 0) {
+            break;
+        }
+        switch (r->state) {
+        case 3:
+            r->unk118->unk64(r->unk118);
+            txn_apply_reply_status(r);
+            if (r->state != 3) {
+                return;
+            }
+            break;
+        case 4:
+            if (func_007129E0() != 0) {
+                switch (r->unk10D) {
+                case 1:
+                    func_0056E9D0(r);
+                    break;
+                case 2:
+                    bs_request_set_task_image((BSNODE *)r);
+                    break;
+                }
+            }
+            break;
+        }
+    }
+}
+
+/* Cancels what is waiting in the request queue: requests in state 3 are told to stop, those in 4 or 5 are dropped. */
+void BsRequestCancelAll(void) {
+    NetBsReq *r = (NetBsReq *)((u8 *)D_0023C08C + 0x4F694);
+
+    for (;;) {
+        r = r->next;
+        if (r == 0 || r->state == 0) {
+            break;
+        }
+        switch (r->state) {
+        case 6:
+            break;
+        case 5:
+        case 4:
+            r->state = 6;
+            r->unk124 = 7;
+            r->unk125 = 0;
+            break;
+        case 3:
+            r->unk118->unk35 = 1;
+            break;
+        }
+    }
+}

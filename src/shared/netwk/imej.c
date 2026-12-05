@@ -343,7 +343,6 @@ int is_jis();
 int shiftlen();
 int sstrtom();
 void *alloc_mem();
-void free_mem();
 int bs_point();
 void bs_ctd();
 int calc_point();
@@ -361,7 +360,6 @@ u8 *getrda2();
 int add_kana_buf();
 int bytesin_kana_buf();
 int count_byte_kana_buf();
-int api_funcent();
 int get_kouhostr();
 int syn_2to3();
 void wd_learn();
@@ -380,7 +378,6 @@ extern s16 pwordmap[96];
 extern u8 pword[1532];
 extern u8 pluswd[243];
 int bs_prefer();
-void bs_prefix();
 void unify_bsmem();
 void first_kouho();
 int concat_bslen();
@@ -469,7 +466,6 @@ int dic_newlearn(WD *w, u64 *list, int n);
 
 int isnum(u8 *p);
 
-
 // src: MH1 0x00241FE0
 int dic_freeentid() {
     free_entid_tab();
@@ -480,10 +476,7 @@ int dic_getgaku(void);
 
 int dic_get1num(u8 *s, int len, u8 *out);
 
-u8 *set_num();
-
 int dic_getallnum(u8 *s, int len, u8 *out, int *cnt);
-
 
 // src: MH1 0x002423A0
 int ask_strncmp(u8 *a, u8 *b, int n) {
@@ -505,23 +498,11 @@ int ask_strncmp(u8 *a, u8 *b, int n) {
     return 0;
 }
 
-int d_open();
-
-int d_read();
-
-int d_write();
-
-int d_close();
-
-int d_seek();
-
 void set_dicname(u8 *name);
 
 int open_dic(void);
 
 int close_dic(void);
-
-int seek_dic();
 
 void init_page(void);
 
@@ -537,12 +518,10 @@ void set_entry2(u8 *key, int len);
 
 int srch_page(u8 *key);
 
-
 // src: MH1 0x00242A80
 int page_fix(int page, u8 *key) {
     return key[prefix(mainindex + (page + 1) * 4, key, 4)] != 0;
 }
-
 
 // src: MH1 0x00242AD0
 int calc_pulen(int page, u8 *key) {
@@ -557,7 +536,6 @@ int calc_pulen(int page, u8 *key) {
     }
     return n + 1;
 }
-
 
 // src: MH1 0x00242B40
 int prefix(u8 *a, u8 *b, int n) {
@@ -591,7 +569,6 @@ void init_entid_tab(void);
 
 int set_entid_tab(int a, int b, int c, int rt);
 
-
 // src: MH1 0x00242FA0
 int get_entid_tab(unsigned long id, int *b, int *c, int *rt) {
     ENTID *e;
@@ -608,7 +585,6 @@ int get_entid_tab(unsigned long id, int *b, int *c, int *rt) {
     *rt = e->rtime;
     return e->a;
 }
-
 
 // src: MH1 0x00243010
 int get_maxtime(int *ids, int n) {
@@ -630,7 +606,6 @@ int get_maxtime(int *ids, int n) {
     return m;
 }
 
-
 // src: MH1 0x00243080
 int update_entid_rtime(int *ids, int n, int rt) {
     int i;
@@ -646,7 +621,6 @@ int update_entid_rtime(int *ids, int n, int rt) {
     }
     return 0;
 }
-
 
 // src: MH1 0x002430E0
 int free_entid_tab(unsigned int id) {
@@ -665,7 +639,6 @@ int free_entid_tab(unsigned int id) {
     return 0;
 }
 
-
 // src: MH1 0x00243140
 void clear_entid_tmpall(int pg) {
     int i;
@@ -676,7 +649,6 @@ void clear_entid_tmpall(int pg) {
         }
     }
 }
-
 
 // src: MH1 0x00243190
 void clear_entid_tmp(int v) {
@@ -699,7 +671,6 @@ void init_hash_tab(void);
 
 void reset_temp(void);
 
-
 // src: MH1 0x00243400
 int hashfunc(u8 *key) {
     if (key[0] >= 0xA0 && key[0] < 0xF0) {
@@ -713,7 +684,6 @@ NODE *alloc_node(void);
 void free_node(NODE *n);
 
 u8 *alloc_record(int len);
-
 
 // src: MH1 0x002434F0
 NODE **srch_node(key, len, found)
@@ -753,7 +723,6 @@ NODE **found; {
 
 void page_gc(void);
 
-
 // src: MH1 0x00243740
 int tmpoffset(u8 *p) {
     int d;
@@ -761,7 +730,6 @@ int tmpoffset(u8 *p) {
     d = p - temp_pages[0];
     return ((d / 1024) << 12) | (d % 1024);
 }
-
 
 // src: MH1 0x00243780
 u8 *load_temp(int off) {
@@ -771,7 +739,6 @@ u8 *load_temp(int off) {
 int read_temp(void);
 
 int write_temp(void);
-
 
 // src: MH1 0x00243980
 int newwdlen(WD *w) {
@@ -784,7 +751,6 @@ int newwdlen(WD *w) {
     }
     return w->len + 3 + extra + setkbuflen(w->tango);
 }
-
 
 // src: MH1 0x002439F0
 int updwdlen(WD *w) {
@@ -800,6 +766,23 @@ int updwdlen(WD *w) {
 
 void set_record(u8 *r, int len, WD *w, int rt);
 
+// src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
+void set_record(u8 *r, int len, WD *w, int rt)
+{
+    r[0] = len % 256;
+    r[1] = len / 256;
+    r[2] = w->len;
+    r += 3;
+    strncpy(r, w->yomi, w->len);
+    r += w->len;
+    r[0] = w->x07;
+    r[1] = rt;
+    r += 2;
+    if (w->x08 != 0 || w->x07 >= 0x2D) {
+        *r++ = w->x08;
+    }
+    setkbuf(w->tango, r);
+}
 
 // src: MH1 0x00243B20
 void upd_record(u8 *r, int add, WD *w, int rt) {

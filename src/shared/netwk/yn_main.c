@@ -264,11 +264,71 @@ void Yn_DrawPort(u16 *value, s16 x, s16 y);
 extern char *D_005EBD50[];
 void Yn_Print(s16, s16, char *);
 
+extern s8 D_005EC070[];
+extern YnLine *D_005EC000[];
+s32 func_005CCD50(char *, s32);
+
+void func_005CB7B0(void) {
+    YnLine *l;
+    s8 n;
+    s8 i;
+
+    l = D_005EC000[*((s8 *)D_0023C224 + 0x4D)];
+    n = D_005EC070[*((s8 *)D_0023C224 + 0x4D)];
+    for (i = 0; i < n; i++, l++) {
+        s16 x = l->x;
+
+        if (x == -1) {
+            x = func_005CCD50(l->text, 0x16);
+        }
+        Yn_Print(x, l->y, l->text);
+    }
+}
+
 void func_005CBBA0(void) {
     s8 i;
 
     for (i = 0; i < 3; i++) {
         Yn_Print(0x65, i * 0x1C + 0xC4, D_005EBD50[*(s8 *)((u8 *)D_0023C224 + 0x1C) + i]);
+    }
+}
+
+void str_outmode(u32);
+void func_005C83C0(char *, char *);
+void Yn_CopyForPrint(char *dst, u8 *src, s32 max);
+extern char D_005FDDC8[], D_005FDD48[];
+
+extern char *D_005EBD18[];
+
+void func_005CBC20(void) {
+    s8 i;
+
+    for (i = 0; i < 2; i++) {
+        if (*((u8 *)D_0023C224 + 0x25) & (1 << i)) {
+            str_outmode(0x80808080);
+        } else {
+            str_outmode(0x80404040);
+        }
+        Yn_Print(0xCF, i * 0x38 + 0xC4, D_005EBD18[i + 1]);
+    }
+    str_outmode(0x80808080);
+}
+
+void func_005CC080(u8 *src, s32 n, s16 x, s16 y, s32 len) {
+    char text[0x100];
+    char line[0x100];
+
+    if (src == 0) {
+        str_outmode(0x80000080);
+        strcpy(text, D_005FDDC8);
+        sprintf(line, D_005FDD48, n + 1, text);
+        Yn_Print(x, y, line);
+        str_outmode(0x80808080);
+    } else {
+        Yn_CopyForPrint(line, src, len);
+        func_005C83C0(text, line);
+        sprintf(line, D_005FDD48, n + 1, text);
+        Yn_Print(x, y, line);
     }
 }
 
@@ -299,6 +359,26 @@ void Yn_DrawEntryDetails(void);
  * Copies the dotted address src to dst with each of its four numbers
  * right-aligned in three characters (padded with spaces).
  */
+extern s8 D_005EC830[];
+extern YnLine *D_005EC740[];
+
+void func_005CC450(void) {
+    YnLine *l;
+    s8 n;
+    s8 i;
+
+    l = D_005EC740[(u8)D_0023C224->unk4E];
+    n = D_005EC830[(u8)D_0023C224->unk4E];
+    for (i = 0; i < n; i++, l++) {
+        s16 x = l->x;
+
+        if (x == -1) {
+            x = func_005CCD50(l->text, 0x16);
+        }
+        Yn_Print(x, l->y, l->text);
+    }
+}
+
 // src: MH2 0x00ACD840
 // src: MH1 0x00539B60
 void Yn_AlignAddress(u8 *dst, u8 *src) {
@@ -341,7 +421,25 @@ s16 Yn_CenterX(char *text, s32 w);
 
 s16 Yn_CenterXSjis(char *str, s32 w);
 
-void Yn_CopyForPrint(char *dst, u8 *src, s32 max);
+extern s8 D_005ECAC0[];
+extern YnLine *D_005ECA20[];
+
+void func_005CCBD0(void) {
+    YnLine *l;
+    s8 n;
+    s8 i;
+
+    l = D_005ECA20[*((s8 *)D_0023C224 + 0x4F) + *((s8 *)D_0023C224 + 0x50)];
+    n = D_005ECAC0[*((s8 *)D_0023C224 + 0x4F) + *((s8 *)D_0023C224 + 0x50)];
+    for (i = 0; i < n; i++, l++) {
+        s16 x = l->x;
+
+        if (x == -1) {
+            x = func_005CCD50(l->text, 0x16);
+        }
+        Yn_Print(x, l->y, l->text);
+    }
+}
 
 /* strcpy that gives an empty dst when src is NULL. */
 // src: MH2 0x00ACDD00

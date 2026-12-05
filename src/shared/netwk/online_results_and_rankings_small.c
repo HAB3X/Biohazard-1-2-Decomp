@@ -1979,6 +1979,34 @@ extern u8 D_0062E752[];
 void LobbyToMcsInit(s8, s8, u8 *);
 void LobbyToMcsInitSocket(s32);
 
+extern u8 D_31F843[];
+void cnLBS_Get_GameServerAddress(u32 *, u16 *);
+s32 connect_ps2(u32, u16, s32);
+
+void func_005BBCD0(void) {
+    u32 addr;
+    u16 port;
+
+    if (--D_0023C1F8.b <= 0) {
+        D_0023C1F8.c++;
+        D_0023C1F8.b = 0;
+        if (D_0023C1F8.c > 3) {
+            D_0023C1F8.a = 0x63;
+            D_0023C1F8.b = 0;
+            D_31F843[0] = 5;
+            D_0023C1F8.c = 0;
+        } else {
+            cnLBS_Get_GameServerAddress(&addr, &port);
+            if ((D_0031E814[0] = connect_ps2(addr, port, 0)) < 0) {
+                D_0023C1F8.b = 0x12C;
+            } else {
+                D_0023C1F8.a++;
+                D_0023C1F8.b = 0x12C;
+            }
+        }
+    }
+}
+
 void func_005BBE70(void) {
     D_0023C1F8.a++;
     LobbyToMcsInit(D_0062EB90[0], D_0023C0B4, D_0062E752);
@@ -2159,6 +2187,26 @@ void func_005BDD00(void) {
 
 void func_005BE050(s32 *arg0) {
     *arg0 = 0xD2F0;
+}
+
+void func_823FD0(void);
+void func_823FF0(s8, u8, s8, u8 *, u8 *);
+extern s16 D_008B90A8[];
+extern s8 D_008B90AA[], D_008B90A7[], D_008B90AB[];
+
+void func_005BE060(u8 *w) {
+    s32 i;
+
+    func_823FD0();
+    for (i = 0; i < w[0x960]; i++) {
+        u8 *e = w + i * 0x3A8;
+
+        func_823FF0(i, e[0x1E68], *(s8 *)(e + 0x1E6A), e + 0x1D84, e + 0x1D8C);
+    }
+    D_008B90A8[0] = *(s16 *)(w + 0x1AC0);
+    D_008B90AA[0] = *(s16 *)(w + 0x1AC2);
+    D_008B90A7[0] = *(s16 *)(w + 0x1AC4);
+    D_008B90AB[0] = *(s16 *)(w + 6);
 }
 
 s8 func_005BE100(void) {

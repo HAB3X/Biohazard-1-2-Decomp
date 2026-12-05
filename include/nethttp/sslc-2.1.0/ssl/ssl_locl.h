@@ -271,7 +271,7 @@ typedef struct cert_st
     RSA *rsa_tmp_c;
     DH *dh_tmp;
     DH *dh_tmp_b;
-    long pad_28;    /* 40: SSL-C, unknown */
+    int pad_28; /* NETHTTP.BIN: a word (the keys at 0x40, ssl2_set_certificate) */
     RSA *(*rsa_tmp_cb)();   /* 44 */
     DH *(*dh_tmp_cb)(); /* 48 */
     CERT_PKEY pkeys[SSL_PKEY_NUM];

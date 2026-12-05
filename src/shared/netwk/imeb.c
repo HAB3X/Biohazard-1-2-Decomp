@@ -344,7 +344,6 @@ int is_jis();
 int shiftlen();
 int sstrtom();
 void *alloc_mem();
-void free_mem();
 int bs_point();
 void bs_ctd();
 int calc_point();
@@ -362,7 +361,6 @@ u8 *getrda2();
 int add_kana_buf();
 int bytesin_kana_buf();
 int count_byte_kana_buf();
-int api_funcent();
 int get_kouhostr();
 int syn_2to3();
 void wd_learn();
@@ -381,7 +379,6 @@ extern s16 pwordmap[96];
 extern u8 pword[1532];
 extern u8 pluswd[243];
 int bs_prefer();
-void bs_prefix();
 void unify_bsmem();
 void first_kouho();
 int concat_bslen();
@@ -470,9 +467,6 @@ int Load_overlay(int arg0, int arg1);
 
 int disp_select(void);
 
-int current_makedisp();
-
-
 // src: MH1 0x0023E7D0
 int first_makedisp(pos, len, buf)
 int pos;
@@ -483,6 +477,32 @@ u16 *buf; {
 
 void unify_khmem(int pos, int flag);
 
+// src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
+void unify_khmem(int pos, int flag)
+{
+    KH **pk;
+    KH *k;
+    KH *next;
+    KH *top;
+
+    pk = (KH **)((u8 *)&hchar[0].kh + pos * 28);
+    k = *pk;
+    if (k != 0) {
+        if (flag == 1 && (sel_job == 1 || func_mode >= 3)) {
+            top = take_kouho(top_kh, gun_nkh);
+            while (k != 0) {
+                if (k == top) {
+                    break;
+                }
+                next = kh_followed(k);
+                free_mem(k);
+                k = next;
+            }
+            *pk = k;
+        }
+        free_khmemlist(kh_skip(k));
+    }
+}
 
 // src: MH1 0x0023E8E0
 u8 *select_tostr(void) {

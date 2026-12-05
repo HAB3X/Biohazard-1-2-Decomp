@@ -25,4 +25,11 @@ typedef struct ObYnWork {
 
 extern ObYnWork *D_0023C224;
 
+/* One line of a settings screen's text: x = -1 centres it (func_005CCD50 gives the x). */
+typedef struct YnLine {
+    s16 x;
+    s16 y;
+    char *text;
+} YnLine;
+
 #endif

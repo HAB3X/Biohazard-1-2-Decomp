@@ -3421,3 +3421,5 @@ D_0072072C = 0x0072072C;
 D_00720730 = 0x00720730;
 // src: DW4
 mpvhook_fn_IsDecodable = 0x007186C0;
+func_006C5BA8 = 0x006C5BA8; // type:func
+func_006C5C58 = 0x006C5C58; // type:func

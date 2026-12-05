@@ -10,10 +10,11 @@
 
 /* Filled by the get_serialNumber_info, get_notAfter, get_notBefore and NAME_*_get_info methods. */
 typedef struct {
-    /* 0x00 */ long type;
-    /* 0x04 */ long len;
-    /* 0x08 */ void *data;
-    /* 0x0C */ long pad_0C[5];  /* unused, but part of the layout */
+    /* NETHTTP.BIN: type a word, len 64 bits (sslcert_get_serialNumber_info) */
+    /* 0x00 */ int type;
+    /* 0x08 */ long len;
+    /* 0x10 */ void *data;
+    /* 0x14 */ int pad_14[3];  /* unused, but part of the layout */
 } sslcert_info; /* size = 0x20 */
 
 /* cert_err.c */
@@ -31,7 +32,7 @@ void SSLCERT_NAME_free(X509_NAME *a);
 void *SSLCERT_NAME_from_binary(X509_NAME **a, unsigned char **pp, long length);
 X509_NAME_ENTRY *SSLCERT_NAME_get_entry(X509_NAME *name, int loc);
 int SSLCERT_NAME_get_entry_count(X509_NAME *name);
-int SSLCERT_NAME_get_info(X509_NAME *name, long *data, long *len);
+int SSLCERT_NAME_get_info(X509_NAME *name, void **data, long *len);
 unsigned long SSLCERT_NAME_hash(X509_NAME *x);
 X509_NAME *SSLCERT_NAME_new(void);
 int SSLCERT_NAME_to_binary(X509_NAME *a, unsigned char **pp);
@@ -69,10 +70,10 @@ X509 *SSLCERT_from_binary(X509 **a, unsigned char **pp, long length);
 X509 *SSLCERT_from_binary_bio(BIO *bp, X509 *x509);
 int SSLCERT_get_flag(int which);
 X509_NAME *SSLCERT_get_issuer_name(X509 *a);
-int SSLCERT_get_notAfter(X509 *cert, int *type, char **data, int *len);
-int SSLCERT_get_notBefore(X509 *cert, int *type, char **data, int *len);
+int SSLCERT_get_notAfter(X509 *cert, int *type, char **data, long *len);
+int SSLCERT_get_notBefore(X509 *cert, int *type, char **data, long *len);
 EVP_PKEY *SSLCERT_get_pubkey(X509 *x);
-int SSLCERT_get_serialNumber_info(X509 *cert, long *type, long *data, long *len);
+int SSLCERT_get_serialNumber_info(X509 *cert, int *type, void **data, long *len);
 int SSLCERT_get_signature_type(X509 *x);
 X509_NAME *SSLCERT_get_subject_name(X509 *a);
 long SSLCERT_get_version(X509 *x);

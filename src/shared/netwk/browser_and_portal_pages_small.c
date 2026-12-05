@@ -40,6 +40,39 @@ void func_00567200(void) {
 extern u8 *D_0023C050;
 void func_0056CB00(s32);
 
+void func_0056CB70(s32);
+void To_ReqCancelWait(s32);
+void func_0058D440(void);
+void To_QuitMain_Init(u8);
+void *memcpy(void *, const void *, unsigned int);
+extern u8 *D_0023C09C;
+extern u8 D_008B59E0[];
+extern s8 D_0023C0C4;
+
+void func_005675E0(void) {
+    func_0056CB70(2);
+    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x20) || D_0023C050[0x65C] == 0x28) {
+        switch (D_0023C094[2]) {
+        case 1:
+            memcpy(D_008B59E0, D_0023C09C, 0x1D0);
+            if (D_0023C090[0x2E] == 8) {
+                To_ReqCancelWait(0xB);
+                return;
+            }
+            func_0058D440();
+            D_0023C0C4 = 1;
+            To_QuitMain_Init(0);
+            return;
+        case 2:
+            func_0056CB00(0);
+            break;
+        }
+    }
+    if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x10) || D_0023C050[0x65C] == 0x29) {
+        func_0056CB00(0);
+    }
+}
+
 void func_005676F0(void) {
     if ((*(u16 *)((u8 *)D_0023C08C + 0x4F8A4) & 0x20) || D_0023C050[0x65C] == 0x28) {
         func_0056CB00(1);
@@ -123,7 +156,6 @@ extern char *D_23B5F0[2];
 
 void *memset(void *, int, unsigned int);
 extern u8 *D_0023C098;
-extern u8 *D_0023C09C;
 extern u8 D_008B5BB0[];
 
 /* match: opt_propagation off makes the work pointer be read back from D_0023C08C for memset and the offsets, as the
@@ -174,7 +206,8 @@ void func_00574AF0(void) {
 }
 
 /* The first unused cell of the browser's heap list. */
-NetMemCell *func_00574BC0(void) {
+/* match: static in the same file, so BsMemAlloc keeps its values in temporary registers across the call */
+static NetMemCell *func_00574BC0(void) {
     s32 i;
     NetBrowserWork *w = D_0023C08C;
 
@@ -197,6 +230,39 @@ NetMemCell *_inet_mem_get_this_cell(s32 id) {
         c = c->next;
     } while (c != end);
     return 0;
+}
+
+/* Takes size bytes (rounded up to 16) from the first gap in the browser's heap; returns the address or 0. */
+s32 BsMemAlloc(u32 size) {
+    NetMemCell *c;
+    NetMemCell *end;
+    NetMemCell *next;
+    NetMemCell *n;
+
+    if (size == 0) {
+        return 0;
+    }
+    size += 0x10 - (size & 0xF);
+    c = D_0023C08C->cells;
+    end = &D_0023C08C->cells[0x1FF];
+    for (;;) {
+        next = c->next;
+        if (size <= (u32)(next->id - (c->id + c->used))) {
+            n = func_00574BC0();
+            if (n == 0) {
+                return 0;
+            }
+            n->used = size;
+            n->id = c->id + c->used;
+            n->next = c->next;
+            c->next = n;
+            return n->id;
+        }
+        if (next == end) {
+            return 0;
+        }
+        c = next;
+    }
 }
 
 /* Unlinks the heap list cell with the given id. */

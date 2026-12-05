@@ -75,7 +75,9 @@ struct sceHTTPClient {
     /* 0x54 */ int thread_stack;  /* option 12: stack size of an internal thread */
     /* 0x58 */ int thread_prio;  /* option 12: its priority */
     /* 0x5C */ int request_id;  /* thread doing the request, -1 = none */
-    char pad_60[0x68 - 0x60];
+    /* 0x60 the request thread's stack (freed after the thread) */
+    void *unk60;
+    char pad_64[0x68 - 0x64];
     /* 0x68 */ http_request_cb request_cb;  /* called with the result of sceHTTPRequest */
     /* 0x6C */ int request_cb_arg;
     char pad_70[0x74 - 0x70];
@@ -89,7 +91,9 @@ struct sceHTTPClient {
     /* 0x90 */ struct sceHTTPParsedURI *proxy_uri;  /* 0 = no proxy */
     /* 0x94 */ int thread_stack2;  /* option 12, as thread_stack */
     /* 0x98 */ int thread_prio2;
-    char pad_9C[0xA4 - 0x9C];
+    /* 0x9C a second thread's id and 0xA0 its stack, as request_id and unk60 (-1 = none) */
+    int unk9C;
+    void *unkA0;
     /* 0xA4 */ int unk_A4;  /* option 23 */
     /* 0xA8 */ int unk_A8;
     char pad_AC[0xB0 - 0xAC];
@@ -108,11 +112,27 @@ struct sceHTTPClient {
     /* 0xE0 */ struct sceHTTPResponse response;  /* response of the last request */
     /* 0x120 */ http_chunk_cb chunk_cb;  /* called for each chunk of a chunked body */
     /* 0x124 */ int chunk_arg;
-    char pad_128[0x13C - 0x128];
+    char pad_128[0x12C - 0x128];
+    /* 0x12C the receive and send threads and their stacks */
+    int recv_thread;
+    int send_thread;
+    void *recv_stack;
+    void *send_stack;
     /* 0x13C */ int sock;  /* -1 = not open */
-    char pad_140[0x160 - 0x140];
+    /* 0x140 the transfer the I/O thread is to do, and its result */
+    void *io_buf;
+    int io_len;
+    int io_result;
+    /* 0x14C the timeout's alarm id (-1: no timeout) */
+    int io_alarm;
+    /* 0x150 semaphores, named by the strings they are made with ("libhttp io_rwait" ...) */
+    int io_rwait;
+    int io_rdone;
+    int io_swait;
+    int io_sdone;
     /* 0x160 */ int sock_flags;  /* 0x08 = I/O aborted, 0x10 = the server closes the connection */
-    char pad_164[0x168 - 0x164];
+    /* 0x164 */
+    int io_timeout;
     /* 0x168 */ int ssl_errnum;
     /* 0x16C */ void *ssl_ctx;  /* SSL_CTX * */
     /* 0x170 */ void *ssl;  /* SSL * */

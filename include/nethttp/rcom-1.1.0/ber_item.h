@@ -30,16 +30,16 @@ typedef struct BER_ITEMS_SK {
 } BER_ITEMS_SK;
 
 int BER_ITEM_cmp_tag(BER_ITEM *item, int wantedTag);
-int BER_ITEM_get_long(BER_ITEM *item, int *outVal);
-int BER_ITEM_set_long(BER_ITEM *item, int value, void *outBufArg);
+int BER_ITEM_get_long(BER_ITEM *item, long *outVal);
+int BER_ITEM_set_long(BER_ITEM *item, long value, void *outBufArg);
 void BER_ITEM_set_header(BER_ITEM *item, unsigned int cls, unsigned int tag, unsigned int flags);
-void BER_ITEM_set_data(BER_ITEM *item, void *data, int len);
+void BER_ITEM_set_data(BER_ITEM *item, void *data, unsigned int len);
 void BER_ITEM_set_all(BER_ITEM *item, int cls, int tag, void *data, int len, int flagsMid,
                       int flagsExtra);
 void BER_ITEM_set_prefix_byte(BER_ITEM *item, unsigned int prefixByte);
 void BER_ITEMS_append(BER_ITEM *x, BER_ITEM *y);
 int BER_ITEMS_under(BER_ITEM *x, BER_ITEM *y);
-int BER_ITEMS_recalc_length(BER_ITEM *root);
+unsigned long BER_ITEMS_recalc_length(BER_ITEM *root);
 int BER_ITEMS_encode(BER_ITEM *root, char *buf, int *outLen, int bufLen);
 int BER_read_item(BER_ITEM *item, unsigned char *buf, unsigned int len);
 int BER_parse(BER_ITEMS_SK *sk, char *data, int dataLen, int *outConsumed);

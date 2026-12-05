@@ -349,7 +349,6 @@ typedef struct ssl3_ctx_st
 
         EVP_CIPHER *new_sym_enc;
         EVP_MD *new_hash;
-        SSL_COMPRESSION *new_compression;
         int cert_request;
         } tmp;
     } SSL3_CTX;

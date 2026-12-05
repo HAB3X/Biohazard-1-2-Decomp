@@ -5,6 +5,7 @@
    a declaration here. */
 
 #include "mh1/lobby_f.h"
+#include "netwk_browser.h"
 u32 strlen();
 int strncmp();
 char *strncpy();
@@ -104,6 +105,31 @@ void _my_tolower(char *p) {
 
 s32 strncmp(const char *, const char *, u32);
 
+char *BsUrlCopy_SS(char *, char *);
+void _my_tolower(char *);
+unsigned int strlen(const char *);
+int strncmp(const char *, const char *, unsigned int);
+extern char *D_0023B5F8[2];
+
+s32 func_00575980(char *url) {
+    s32 i = 0;
+    char **p = D_0023B5F8;
+
+    BsUrlCopy_SS((char *)D_0023C08C + 0x4D05C, url);
+    _my_tolower((char *)D_0023C08C + 0x4D05C);
+    while (*p != 0) {
+        if (strncmp((char *)D_0023C08C + 0x4D05C, *p, strlen(*p)) == 0) {
+            break;
+        }
+        p++;
+        i++;
+    }
+    if (*p != 0) {
+        return i;
+    }
+    return -1;
+}
+
 s32 bs_url_cmp_list(char **list, char *url) {
     s32 i;
 
@@ -140,7 +166,8 @@ s32 func_00575DC0(char *d, u8 *s) {
     return n;
 }
 
-s32 func_00575E30(u32 sjis) {
+/* match: static in the same file, so func_00575F00 keeps its values in temporary registers across the call */
+static s32 func_00575E30(u32 sjis) {
     u32 hi = (sjis >> 8) & 0xFF;
     u32 lo = sjis & 0xFF;
 
@@ -155,4 +182,31 @@ s32 func_00575E30(u32 sjis) {
         lo -= 0x1F;
     }
     return ((hi | 0x80) << 8) | (lo | 0x80);
+}
+
+void func_00575F00(u8 *s) {
+    s32 len = strlen((char *)s);
+    s32 i;
+    s32 j;
+    s32 c;
+    s32 r;
+
+    for (i = 0, j = 0; i < len; i++) {
+        c = s[i];
+        if (c < 0x80) {
+            s[j] = c;
+            j++;
+        } else if (c >= 0xA0 && c < 0xE0) {
+            s[j] = '_';
+            j++;
+        } else {
+            c = (c << 8) | s[i + 1];
+            i++;
+            r = func_00575E30(c);
+            s[j] = r >> 8;
+            s[j + 1] = r;
+            j += 2;
+        }
+    }
+    s[j] = 0;
 }

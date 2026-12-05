@@ -8,6 +8,11 @@
 #define pool_realloc lrealloc
 #define pool_table ptes
 #define pool_data base
+#define pool_avail free_memory_size
+#define pool_free_list frees
+#define pool_head first_free
+#define pool_lock memlock
+#define pool_low min_free_memory_size
 /*
  * Memory of the HTTP library: the xmalloc family (through replaceable
  * function pointers), the user allocation hooks and the internal page pool.
@@ -50,8 +55,8 @@ void *xcalloc(size_t n, size_t size) {
 struct PoolEntry {
       char type;
     char pad_01[3];
-      int next;
-      int prev;
+      unsigned int next;
+      unsigned int prev;
       int count;
 };
 
@@ -63,16 +68,62 @@ struct PoolChunk {
 extern struct PoolEntry *pool_table;
 extern char *pool_data;
 extern int pool_npages;
+extern unsigned int pool_free_list[8];
+/* first free block, -1 = pool not initialized */
+extern unsigned int pool_head;
 /* the pool's lock is a kernel semaphore here: WaitSema and SignalSema take its id */
-extern int memlock;
-extern unsigned int free_memory_size;
-extern unsigned int min_free_memory_size;
+extern int pool_lock;
+extern unsigned int pool_avail;
+extern unsigned int pool_low; /* lowest pool_avail so far */
+extern char D_0071A988[]; /* the semaphore's name, "httpLock" */
+struct SemaParam {
+    int currentCount;
+    int maxCount;
+    int initCount;
+    int numWaitThreads;
+    unsigned int attr;
+    unsigned int option;
+};
+int CreateSema(struct SemaParam *param);
 int WaitSema(int id);
 int SignalSema(int id);
 
 int pool_free(void *p);
 
-int pool_init(unsigned int base, int size);
+/* Sets up the pool in the memory at mem; returns 0, or -1 if too small. */
+// src: OPENBN src/http/scehttp_mem.c pool_init
+int pool_init(unsigned int mem, int size)
+{
+    char *aligned;
+    int pad, pages, i, usable;
+    struct SemaParam sema;
+
+    aligned = (char *)((mem + 4095) & ~4095);
+    pad = aligned - (char *)mem;
+    pages = (size - pad) >> 12;
+    i = (pages * 16 + 4095) >> 12;
+    usable = pages - i;
+    if (usable <= 0)
+        return -1;
+    pool_data = aligned + i * 4096;
+    pool_npages = usable;
+    pool_table = (struct PoolEntry *)aligned;
+    memset(aligned, 0, pages * 16);
+    pool_head = 0;
+    pool_table->type = 2;
+    pool_table->next = -1;
+    pool_table->count = pool_npages;
+    pool_table->prev = -1;
+    for (i = 4; i < 12; i++)
+        pool_free_list[i - 4] = -1;
+    sema.option = (unsigned int)D_0071A988;
+    sema.initCount = 1;
+    pool_avail = pool_npages << 12;
+    sema.maxCount = 1;
+    pool_low = pool_npages << 12;
+    pool_lock = CreateSema(&sema);
+    return 0;
+}
 
 void *pool_malloc(size_t size);
 
@@ -118,13 +169,13 @@ void *pool_realloc(void *p, size_t size) {
     if (pool_table[page].type == 0) {
         return 0;
     }
-    WaitSema(memlock);
+    WaitSema(pool_lock);
     if (pool_table[page].type == 1) {
         old = pool_table[page].count << 12;
     } else {
         old = 1 << pool_table[page].type;
     }
-    SignalSema(memlock);
+    SignalSema(pool_lock);
     if (old >= size) {
         return p;
     }
@@ -145,10 +196,10 @@ int sceHTTPGetMemoryStatus(unsigned int *out_free, unsigned int *out_min) {
     if (out_free == 0 || out_min == 0) {
         return -1;
     }
-    WaitSema(memlock);
-    *out_free = free_memory_size;
-    *out_min = min_free_memory_size;
-    SignalSema(memlock);
+    WaitSema(pool_lock);
+    *out_free = pool_avail;
+    *out_min = pool_low;
+    SignalSema(pool_lock);
     return 0;
 }
 

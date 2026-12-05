@@ -96,6 +96,49 @@ void func_005633F0(void) {
     func_001B5EF0(0xE, 0, 0xFF000000, 0xFF000001, 0xFF000001);
 }
 
+extern u8 *D_0023C094;
+void BsUrlSet(u8 *, char *);
+void To_ReqCancelWait(s32);
+void func_0056C790(void);
+
+s32 func_00565AD0(void) {
+    u8 *wait = &D_0023C090[0x38];
+    s32 *refresh;
+    s32 *redraw;
+
+    if (*wait != 0) {
+        (*wait)--;
+    }
+    refresh = (s32 *)((u8 *)D_0023C08C + 0x69014);
+    if (*refresh > 0) {
+        if (*((u8 *)D_0023C08C + 0x68E83) != 0) {
+            return 0;
+        }
+        if (*((u8 *)D_0023C08C + 0x68E84) != 2) {
+            return 0;
+        }
+        if (*((u8 *)D_0023C08C + 0x68E85) != 1) {
+            return 0;
+        }
+        if (--*refresh == 0) {
+            BsUrlSet((u8 *)D_0023C08C + 0x4F97C, (char *)D_0023C090 + 0x3B);
+            if (D_0023C090[0x2E] == 8) {
+                To_ReqCancelWait(8);
+                return 1;
+            }
+            func_0056C790();
+            return 1;
+        }
+    }
+    redraw = (s32 *)((u8 *)D_0023C08C + 0x69018);
+    if (*redraw > 0) {
+        (*redraw)--;
+    } else {
+        D_0023C094[3] = 0;
+    }
+    return 0;
+}
+
 void func_00565C00(void) {
     func_005765A0(3);
     func_005765A0(4);

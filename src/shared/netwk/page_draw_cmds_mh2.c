@@ -8,6 +8,7 @@
 #include "mh2/common.h"
 #include "mh2/browser.h"
 #include "mh2/html.h"
+#include "netwk_browser.h"
 
 #define PAGE_TITLE_MAX 60
 
@@ -89,6 +90,19 @@ void Mmbb_SetField(s8 which, u8 idx, char *value);
 
 /* Sets the page's style flags (PAGE_STYLE_*), its message and its mode,
  * then its margins (Page_SetMargins); no reload for 30 frames. */
+void *memset(void *, int, unsigned int);
+char *strcpy(char *, const char *);
+
+void stockMetaRefresh(s32 secs, char *url) {
+    memset(D_0023C090->url, 0, 0x100);
+    strcpy(D_0023C090->url, url);
+    if (secs == 0) {
+        *(s32 *)((u8 *)D_0023C08C + 0x69014) = 0x1E;
+    } else {
+        *(s32 *)((u8 *)D_0023C08C + 0x69014) = secs * 30;
+    }
+}
+
 void stockBgColor(u32 color) {
     if (((u8 *)D_0023C090)[0x34] != 0) {
         *(u32 *)((u8 *)D_0023C090 + 0x14) = 0xFF000000;

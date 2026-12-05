@@ -2,6 +2,7 @@
 # (settle.py) in the hab3x workspace. try.py: the C compiles to other instructions here (in File 2 mostly a
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 StageObj_FreeUnkept  # link: undefined reference to `lpSKey'
+dic_open  # link: undefined reference to `dic_fd'
 func_00553EA0  # link: undefined reference to `lpSKey'
 func_005A5D40  # link: undefined reference to `lpSKey'
 func_005A5D90  # link: undefined reference to `lpSKey'
@@ -13,3 +14,4 @@ func_005BE610  # link: undefined reference to `lpSKey'
 func_005BF540  # link: undefined reference to `lpSKey'
 func_005BF5D0  # link: undefined reference to `lpSKey'
 sk_get_key_code  # link: undefined reference to `lpSKey'
+unify_khmem  # link: undefined reference to `sel_job'

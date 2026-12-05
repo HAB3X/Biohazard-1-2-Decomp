@@ -139,3 +139,30 @@ s32 func_005BF880(void *a, s8 *p) {
     spawn_menu_widgets_from_table(0x1F, 1, p + 6, 4);
     return 1;
 }
+
+s32 cursor_nav_byte(s8 *, s32, s32);
+s32 input_pressed(s32);
+void func_001B6F00(s32);
+
+s32 func_005BF8E0(void *w, s8 *step) {
+    switch (step[1]) {
+    case 0:
+        if (cursor_nav_byte(step + 6, 3, 2) == 0) {
+            if (input_pressed(0x20) != 0) {
+                step[1]++;
+                step[2] = 0;
+                step[4] = step[6];
+                func_001B6F00(1);
+            } else if (input_pressed(0x10) != 0) {
+                func_001B6F00(2);
+                return -2;
+            }
+        }
+        break;
+    case 1:
+        step[0]++;
+        step[1] = 0;
+        break;
+    }
+    return 1;
+}

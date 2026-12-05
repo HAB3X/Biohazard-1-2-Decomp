@@ -39,6 +39,24 @@ extern u8 *D_0023C094;
 
 extern s32 D_0023C05C;
 
+void func_0056CA50(s32 dx, s32 dy, u8 kind) {
+    switch (kind) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        *(s32 *)(D_0023C090 + 4) += dx;
+        *(s32 *)(D_0023C090 + 8) += dy;
+        break;
+    case 5:
+    case 6:
+        D_0023C094[5] += (u8)dy;
+        break;
+    }
+    *(s32 *)((u8 *)D_0023C08C + 0x69018) = 2;
+    D_0023C094[3] = kind;
+}
+
 void func_0056CAD0(s8 result) {
     D_0023C05C = result;
     D_0023C090[1] = 3;

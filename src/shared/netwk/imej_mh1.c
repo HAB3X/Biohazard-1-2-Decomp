@@ -677,6 +677,30 @@ int read_head(void) {
 
 int flush_head(void);
 
+// src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
+int flush_head(void)
+{
+    u8 *p;
+
+    p = header + 0x30;
+    if (temp_page == old_temp && suji_mode == old_suji && entry2upd == 0) {
+        return 0;
+    }
+    p[0] = temp_page % 256;
+    p[1] = temp_page / 256;
+    p[2] = gaku_mode % 256;
+    p[3] = gaku_mode / 256;
+    p[4] = suji_mode % 256;
+    p[5] = suji_mode / 256;
+    if (seek_dic(0) == -1) {
+        return -1;
+    }
+    if (d_write(dic_fd, header, 0x400) != 0x400) {
+        return -1;
+    }
+    return 0;
+}
+
 // src: MH1 0x002427F0
 int read_index(void) {
     if (seek_dic(0x400) == -1) {
@@ -742,6 +766,34 @@ int page_fix(int page, u8 *key);
 int calc_pulen(int page, u8 *key);
 
 int prefix(u8 *a, u8 *b, int n);
+
+// src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
+int srch_page(u8 *key)
+{
+    int hi;
+    int lo;
+    int mid;
+    int c;
+
+    hi = mainupper;
+    lo = mainlower;
+    while (lo + 1 < hi) {
+        mid = (hi + lo) / 2;
+        c = ask_strncmp(key, mainindex + mid * 4, 4);
+        if (c == 0) {
+            return mid;
+        }
+        if (c > 0) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    if (ask_strncmp(key, mainindex + lo * 4, 4) < 0) {
+        lo--;
+    }
+    return lo;
+}
 
 // src: MH1 0x00242B90
 void init_page_tab(void) {

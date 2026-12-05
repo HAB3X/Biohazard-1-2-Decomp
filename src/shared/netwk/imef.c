@@ -345,7 +345,6 @@ int is_jis();
 int shiftlen();
 int sstrtom();
 void *alloc_mem();
-void free_mem();
 int bs_point();
 void bs_ctd();
 int calc_point();
@@ -363,7 +362,6 @@ u8 *getrda2();
 int add_kana_buf();
 int bytesin_kana_buf();
 int count_byte_kana_buf();
-int api_funcent();
 int get_kouhostr();
 int syn_2to3();
 void wd_learn();
@@ -382,7 +380,6 @@ extern s16 pwordmap[96];
 extern u8 pword[1532];
 extern u8 pluswd[243];
 int bs_prefer();
-void bs_prefix();
 void unify_bsmem();
 void first_kouho();
 int concat_bslen();
@@ -467,12 +464,10 @@ extern SYNR entbuf;
 
 int FAskRom_Open(void);
 
-
 // src: MH1 0x0023F910
 int FAskRom_Close(void) {
     return 0;
 }
-
 
 // src: MH1 0x0023F920
 int FAskRom_Read(fd, buf, n)
@@ -491,7 +486,6 @@ int n; {
     return len;
 }
 
-
 // src: MH1 0x0023F9A0
 int FAskRom_Write(fd, buf, n)
 int fd;
@@ -509,9 +503,6 @@ int n; {
     return len;
 }
 
-int FAskRom_Seek();
-
-
 // src: MH1 0x0023FB40
 u16 to_zenkaku(c)
 u16 c; {
@@ -524,7 +515,6 @@ u16 c; {
     }
     return r;
 }
-
 
 // src: MH1 0x0023FB90
 u16 to_zenkaku_spec(int c) {
@@ -548,12 +538,10 @@ u16 to_zenkaku_spec(int c) {
     return 0;
 }
 
-
 // src: MH1 0x0023FC20
 int ext_jis(int c, u16 hi) {
     return ((c & 0xFF) | ((hi & 0x100) + 0x2400)) & 0xFFFF;
 }
-
 
 // src: MH1 0x0023FC40
 int to_hankaku(out, code)
@@ -596,7 +584,6 @@ int code; {
     }
 }
 
-
 // src: MH1 0x0023FD60
 int can_daku(int c) {
     u8 buf[4];
@@ -610,7 +597,6 @@ int can_daku(int c) {
     return (rmtype[buf[0]] & 0xF) == 0xA;
 }
 
-
 // src: MH1 0x0023FDE0
 int can_handaku(int c) {
     u8 buf[4];
@@ -623,7 +609,6 @@ int can_handaku(int c) {
     }
     return (rmtype[buf[0]] & 0xF) == 0xB;
 }
-
 
 // src: MH1 0x0023FE60
 int srch_ucode(int code) {
@@ -640,12 +625,10 @@ int srch_ucode(int code) {
     return 0;
 }
 
-
 // src: MH1 0x0023FED0
 int getbit(s16 n) {
     return bitpool[n >> 3] & power[n & 7];
 }
-
 
 // src: MH1 0x0023FF10
 int g2jodo(int c) {
@@ -657,3 +640,38 @@ int g2jodo(int c) {
 }
 
 int goku_connect(int a, int b, int c);
+
+// src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
+int dic_open(char *name)
+{
+    int r;
+
+    if (dic_fd != -1) {
+        return -4;
+    }
+    if (*name == 0) {
+        return -1;
+    }
+    set_dicname(name);
+    r = open_dic();
+    if (r != 0) {
+        if (r == -1) {
+            return -7;
+        }
+        return -8;
+    }
+    if (read_head() == -1) {
+        close_dic();
+        return -2;
+    }
+    if (read_index() == -1) {
+        close_dic();
+        return -2;
+    }
+    init_page();
+    init_temp();
+    if (dic_rw == 0x8000) {
+        return -6;
+    }
+    return 3;
+}
