@@ -122,15 +122,37 @@ int cnLBS_Get_PlazaName();
 
 void _cnet_RecvFromLbs_AnswerPlazaName(void);
 
-int cnLBS_Read_PlazaJoinUser(int arg0, int arg1);
+// src: MH1 0x005A3DB0
+int cnLBS_Read_PlazaJoinUser(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceJoinUser(GV(0, 1), arg0);
+        return slot;
+    }
+    return -1;
+}
 
 int cnLBS_Get_mhPlazaJoinUser();
 
 void _cnet_RecvFromLbs_BothPlazaJoinUser(void);
 
-int cnLBS_Read_PlazaStatus(int arg0, int arg1);
+// src: MH1 0x005A3EB0
+int cnLBS_Read_PlazaStatus(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
-int cnLBS_Get_PlazaStatus(int idx, u8 *d);
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceStatus(GV(0, 1), arg0);
+        return slot;
+    }
+    return -1;
+}
+
+// src: MH1 0x005A3F30
+int cnLBS_Get_PlazaStatus(int idx, u8 *d) {
+    *d = CnetSys_w.plaza[(u16)idx - 1].status;
+    return 0;
+}
 
 void _cnet_RecvFromLbs_BothPlazaStatus(void);
 
@@ -170,13 +192,31 @@ int cnLBS_Get_LobbyName();
 
 void _cnet_RecvFromLbs_AnswerLobbyName(void);
 
-int cnLBS_Read_LobbyJoinUser(int arg0, int arg1);
+// src: MH1 0x005A4540
+int cnLBS_Read_LobbyJoinUser(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceJoinUser(1, arg0);
+        return slot;
+    }
+    return -1;
+}
 
 int cnLBS_Get_mhLobbyJoinUser();
 
 void _cnet_RecvFromLbs_BothLobbyJoinUser(void);
 
-int cnLBS_Read_LobbyStatus(int arg0, int arg1);
+// src: MH1 0x005A4640
+int cnLBS_Read_LobbyStatus(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceStatus(GV(1, 2), arg0);
+        return slot;
+    }
+    return -1;
+}
 
 int cnLBS_Get_LobbyStatus(int idx, u8 *d);
 
@@ -233,13 +273,31 @@ int cnLBS_Get_RoomStatus(int idx, u8 *d);
 
 void _cnet_RecvFromLbs_BothRoomStatus(void);
 
-int cnLBS_Read_RoomName(int arg0, int arg1);
+// src: MH1 0x005A4D90
+int cnLBS_Read_RoomName(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceName(2, arg0);
+        return slot;
+    }
+    return -1;
+}
 
 int cnLBS_Get_RoomName();
 
 void _cnet_RecvFromLbs_BothRoomName(void);
 
-int cnLBS_Read_RoomExplain(int arg0, int arg1);
+// src: MH1 0x005A4F10
+int cnLBS_Read_RoomExplain(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceExplain(2, arg0);
+        return slot;
+    }
+    return -1;
+}
 
 int cnLBS_Get_RoomExplain();
 
@@ -294,7 +352,10 @@ int __cnet_SendReq_SetRoomProperty(int arg0) {
     return cmd;
 }
 
-void _cnet_RecvFromLbs_AnswerSetRoomProperty(void);
+// src: MH1 0x005A5830
+void _cnet_RecvFromLbs_AnswerSetRoomProperty(void) {
+    _cnet_Return_CallBack(0);
+}
 
 int cnLBS_Get_RoomLeaveUser(CNET_B5C *d);
 
@@ -474,4 +535,62 @@ void _cnet_RecvFromLbs_AnswerRoomRestTime(void);
 
 void __cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20(CNET_RES res);
 
-void _cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60(CNET_RES res);
+// src: MH1 0x005A6E60
+void _cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60(CNET_RES res) {
+    CNET_RES r;
+
+    if (res.val == 0) {
+        r.val = 2;
+        r.id = 0xB;
+        CnetSys_w.burst[2].cb(r, &r);
+        CnetSys_w.burst[2].res = 1;
+        return;
+    }
+    CnetSys_w.burst[2].res = 2;
+}
+
+// src: MH1 0x005A7240
+void _cnet_CallBack_Result_LobbyCount(CNET_RES res) {
+    if (res.val == 0) {
+        CnetSys_w.burst[3].res = 1;
+        return;
+    }
+    CnetSys_w.burst[3].res = 2;
+}
+
+// src: MH1 0x005A7280
+void _cnet_CallBack_Result_LobbyAllocation(CNET_RES res) {
+    CNET_RES r;
+
+    if (res.val == 0) {
+        r.val = 2;
+        r.id = 0xB;
+        CnetSys_w.burst[3].cb(r, &r);
+        CnetSys_w.burst[3].res = 1;
+        return;
+    }
+    CnetSys_w.burst[3].res = 2;
+}
+
+// src: MH1 0x005A7660
+void _cnet_CallBack_Result_Room_NumOfRoom(CNET_RES res) {
+    if (res.val == 0) {
+        CnetSys_w.burst[4].res = 1;
+        return;
+    }
+    CnetSys_w.burst[4].res = 2;
+}
+
+// src: MH1 0x005A76A0
+void _cnet_CallBack_Result_RoomJoinJoinUser(CNET_RES res) {
+    CNET_RES r;
+
+    if (res.val == 0) {
+        r.val = 2;
+        r.id = 0xB;
+        CnetSys_w.burst[4].cb(r, &r);
+        CnetSys_w.burst[4].res = 1;
+        return;
+    }
+    CnetSys_w.burst[4].res = 2;
+}

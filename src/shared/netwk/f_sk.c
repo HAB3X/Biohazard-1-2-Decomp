@@ -5,6 +5,11 @@
    a declaration here. */
 #define dakuten_1257 D_0023B5A8
 #define handakuten_1258 D_0023B5AC
+#define lpSKey D_0023C050
+#define ten_moji D_0023B5A0
+#define maru_moji D_0023B5A4
+#define disp_plt_tbl_1413 D_005E1100
+#define dakuten_ck func_00554AE0
 
 #include "mh1/types.h"
 #include "mh1/g_alias.h"
@@ -201,35 +206,103 @@ int dakuten_ck_sub(u8 *p) {
     return 0;
 }
 
-void dakuten_ck_ten(void);
+// src: MH1-SYM 0x00262070
+void dakuten_ck_ten(void) {
+    dakuten_ck(ten_moji);
+}
 
-void dakuten_ck_han(void);
+// src: MH1-SYM 0x00262080
+void dakuten_ck_han(void) {
+    dakuten_ck(maru_moji);
+}
 
-s8 SoftKeyboard_alive_check(void);
-
-void SoftKeyboard_exit(void);
-
-void SoftKeyboard_pos_set(f32 x, s16 y);
-
-void sk_skb_exec(void);
+// src: MH1-SYM 0x00262090
+s8 SoftKeyboard_alive_check(void) {
+    return SKS8(0x31);
+}
 
 void sk_skb_kill(void);
-
-void sk_kbd_act_exec(void);
-
 void sk_kbd_act_kill();
+void Lb_eat_to_eat(void);
+void func_001B5F90(s32);
+
+// src: MH1-SYM 0x002620A0 (MH1's body, then two calls Outbreak added)
+void SoftKeyboard_exit(void) {
+    if (SoftKeyboard_alive_check() != 0) {
+        sk_kbd_act_kill();
+        sk_skb_kill();
+        SKS8(0x32) = -1;
+        Lb_eat_to_eat();
+        func_001B5F90(0);
+    }
+}
+
+// src: MH1-SYM 0x002620F0
+void SoftKeyboard_pos_set(f32 x, s16 y) {
+    *(f32 *)(lpSKey + SKO(0x40)) = x;
+    SKS16(0x38) = y;
+}
+
+// src: MH1-SYM 0x00262110
+void sk_skb_exec(void) {
+    SKS8(0x30) = 1;
+    SKS8(0x26) = 0;
+}
+
+// src: MH1-SYM 0x00262130
+void sk_skb_kill(void) {
+    SKS8(0x30) = 0;
+    SKS8(0x26) = 1;
+}
+
+// src: MH1-SYM 0x00262150
+void sk_kbd_act_exec(void) {
+    SKS8(0x31) = 1;
+}
+
+// src: MH1-SYM 0x00262160
+void sk_kbd_act_kill() {
+    SKS8(0x31) = 0;
+}
 
 int palette_ng_sub(int pal, u8 *f, u8 *e);
 
 int palette_ng_sub2();
 
-void sk_disp_palette_set(void);
+// src: MH1-SYM 0x00262470
+void sk_disp_palette_set(void) {
+    SKB(0x1F) = disp_plt_tbl_1413[SKB(0x1E)];
+}
 
 s8 sk_daisyo_check(u8 a);
 
 void sk_daisyo_chg(void);
 
-void sk_palette_cursor_set(void);
+// src: MH1 0x002625B0
+void sk_palette_cursor_set(void) {
+    u8 f = SKB(0x1F);
+
+#ifdef VERSION_MHG
+    /* G (main 0x20BE30): the table only for 4; 5 sets the cursor to (5, 0) */
+    if (f == 4) {
+        SKB(0x24) = palette_set_tbl[(u8)f * 2];
+        SKB(0x25) = palette_set_tbl[SKB(0x1F) * 2 + 1];
+    } else if (f == 5) {
+        SKB(0x24) = 5;
+        SKB(0x25) = 0;
+    }
+#else
+    if (f != 4) {
+        if (f == 5) {
+            goto set;
+        }
+    } else {
+set:
+        SKB(0x24) = palette_set_tbl[(u8)f * 2];
+        SKB(0x25) = palette_set_tbl[SKB(0x1F) * 2 + 1];
+    }
+#endif
+}
 
 void sk_board_ptr_replace(void);
 

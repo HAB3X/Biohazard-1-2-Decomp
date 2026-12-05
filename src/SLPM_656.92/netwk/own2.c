@@ -41,7 +41,7 @@ extern s32 func_00548140[];
 s32 func_00548AE0();
 s32 func_005491C0();
 s32 func_00553450();
-s32 func_00555780();
+void SoftKeyboard_exit(void);
 s32 func_00561350();
 s32 func_0059A980();
 s32 func_005BC9E0();
@@ -168,7 +168,7 @@ s32 menu_enter_state0(s32 arg0, u8 *arg1) {
 }
 
 void modeB_object_init(void *arg0) {
-    func_00555780();
+    SoftKeyboard_exit();
     *(s8 *)((u8 *)arg0 + 0) = 0xB;
     *(s8 *)((u8 *)arg0 + 1) = 0;
     *(s8 *)((u8 *)arg0 + 0xF) = 0;

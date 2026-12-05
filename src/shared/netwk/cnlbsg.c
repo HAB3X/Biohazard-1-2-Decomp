@@ -106,7 +106,10 @@ int cnLBS_Send_ChatMessageTU(int arg0, int arg1, int arg2, int arg3);
 
 int __cnet_SendSet_ChatMessageTU(int arg0, int arg1, int arg2);
 
-void _cnet_RecvFromLbs_AnswerChatMessageTU(void);
+// src: MH1 0x005ABD10
+void _cnet_RecvFromLbs_AnswerChatMessageTU(void) {
+    _cnet_Return_CallBack(0);
+}
 
 void _cnet_RecvFromLbs_NoticeChatMessageTU(void);
 

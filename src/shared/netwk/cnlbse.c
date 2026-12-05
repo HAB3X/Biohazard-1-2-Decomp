@@ -10,7 +10,14 @@ typedef struct { s16 a, b, c; } CPLACE3;
 
 typedef struct { s8 val; u8 pad[6]; } R7;
 
-void _cnet_CallBack_Result_RoomSetFinish(CNET_RES res);
+// src: MH1 0x005A83A0
+void _cnet_CallBack_Result_RoomSetFinish(CNET_RES res) {
+    if (res.val == 0) {
+        CnetSys_w.burst[6].res = 1;
+        return;
+    }
+    CnetSys_w.burst[6].res = 2;
+}
 
 void __cnet_bgProg_RoomSetRule(void);
 
@@ -50,7 +57,10 @@ void __cnet_Recv_GameJoin(void) {
 
 }
 
-void __cnet_Recv_NumOfPiece(u16 *d);
+// src: MH1 0x005A8FD0
+void __cnet_Recv_NumOfPiece(u16 *d) {
+    GetRecvData16(d, recv_work);
+}
 
 void __cnet_Recv_PieceName(void *a, void *b);
 
@@ -114,7 +124,10 @@ void _cnet_RecvFromLbs_NoticeLobbyLeaver(void) {
     _sub_InOutRoomMember(1);
 }
 
-void _cnet_RecvFromLbs_NoticeLobbyCommer(void);
+// src: MH1 0x005A9870
+void _cnet_RecvFromLbs_NoticeLobbyCommer(void) {
+    _sub_InOutRoomMember(0);
+}
 
 int cnLBS_Read_MatchEntryJoinUser(int arg0, int arg1);
 
@@ -140,7 +153,16 @@ void _cnet_RecvFromLbs_AnswerRoomExplainPermission(void);
 
 int __cnet_SendReq_RoomExplainPermission(int arg0);
 
-int cnLBS_Read_TimingValue(int arg0);
+// src: MH1 0x005A9E70
+int cnLBS_Read_TimingValue(int arg0) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg0);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendReq_TimingValue();
+        return slot;
+    }
+    return -1;
+}
 
 int cnLBS_Get_TimingValue(int *arg0);
 
@@ -206,7 +228,16 @@ void _cnet_RecvFromLbs_NoticeUserId(void);
 
 void _cnet_RecvFromLbs_AnswerUserId(void);
 
-int cnLBS_Send_UserMiniData(int arg0, int arg1);
+// src: MH1 0x005AA790
+int cnLBS_Send_UserMiniData(int arg0, int arg1) {
+    int slot = __cnetSub_Set_BgProcess(1, 0);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendSet_MiniDataRegist(arg0, arg1);
+        return slot;
+    }
+    return -1;
+}
 
 void _cnet_RecvFromLbs_AnswerMiniDataRegist(void);
 

@@ -5,7 +5,7 @@
 s32 clear_task_busy_flag(u8 *);
 s32 func_00542840();
 s32 func_00551170(s32);
-s32 func_00555780();
+void SoftKeyboard_exit(void);
 s32 func_005CE740();
 s32 func_005CFAB0();
 s32 memset(u8 *, s32, s32);
@@ -25,7 +25,7 @@ void func_005C6D00(u8 *arg0) {
     *(s8 *)((u8 *)arg0 + 0x443) = 2;
     clear_task_busy_flag(arg0);
     func_00551170(0x4C);
-    func_00555780();
+    SoftKeyboard_exit();
     memset(arg0 + 0x1D4C, 0, 0xEA0);
 }
 

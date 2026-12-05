@@ -17,7 +17,35 @@ void flReleaseTextureHandle_NOWAITDMA();
 void flReleasePaletteHandle_NOWAITDMA();
 void bs_cache_queue_free_node();
 BSNODE *bs_request_queue_add(BSNODE *head, char *url);
-void bs_request_queue_free_node(BSNODE *head, BSNODE *node);
+// src: MH1 0x005E5FF0
+void bs_request_queue_free_node(BSNODE *head, BSNODE *node) {
+    BSNODE *last;
+    BSNODE *p;
+    BSNODE *n;
+    p = head;
+    last = 0;
+    for (;;) {
+        n = p->next;
+        if (n == 0) {
+            break;
+        }
+        if (n == node) {
+            last = p;
+        }
+        p = n;
+    }
+    if (last != 0) {
+        n = node->next;
+        if (n != 0) {
+            last->next = n;
+            p->next = node;
+            node->next = 0;
+        }
+        memset(node->url, 0, 0x100);
+        node->used = 0;
+        memset(&node->x108, 0, 2);
+    }
+}
 BSNODE *bs_route_queue_forward(BSNODE *head, BSNODE *p);
 BSNODE *bs_route_queue_back(BSNODE *head, BSNODE *p);
 BSNODE *bs_route_queue_free_reverse(BSNODE *head, BSNODE *keep);

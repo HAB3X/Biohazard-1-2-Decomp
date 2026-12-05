@@ -1213,8 +1213,8 @@ BsCsMain = 0x00565FB0; // type:func
 BsCsInit = 0x00565FE0; // type:func
 // src: MH1-SYM lobby 0x005FD3B0
 ScrollXY = 0x0056CA20; // type:func
-// src: PAL-SERVER netwk 0x005D6680 GUESS (confidence: high)
-list_node_unlink_clear = 0x0056D2A0; // type:func
+// src: MH1-SYM 0x005E5FF0
+bs_request_queue_free_node = 0x0056D2A0; // type:func
 // src: MH1-SYM lobby 0x005E62B0
 bs_route_commit = 0x0056D540; // type:func
 // src: MH1-SYM lobby 0x005E6C60
@@ -2573,3 +2573,67 @@ D_006BB844 = 0x006BB844;
 D_006BB848 = 0x006BB848;
 // src: SYPHON
 D_006BB84C = 0x006BB84C;
+// src: MH1-SYM 0x00262070
+dakuten_ck_ten = 0x00555750; // type:func
+// src: MH1-SYM 0x00262080
+dakuten_ck_han = 0x00555760; // type:func
+// src: MH1-SYM 0x00262090
+SoftKeyboard_alive_check = 0x00555770; // type:func
+// src: MH1-SYM 0x002620A0 (MH1's body plus two calls)
+SoftKeyboard_exit = 0x00555780; // type:func
+// src: MH1-SYM 0x002620F0
+SoftKeyboard_pos_set = 0x005557E0; // type:func
+// src: MH1-SYM 0x00262110
+sk_skb_exec = 0x00555800; // type:func
+// src: MH1-SYM 0x00262130
+sk_skb_kill = 0x00555820; // type:func
+// src: MH1-SYM 0x00262150
+sk_kbd_act_exec = 0x00555840; // type:func
+// src: MH1-SYM 0x00262160
+sk_kbd_act_kill = 0x00555850; // type:func
+// src: MH1-SYM 0x00262470
+sk_disp_palette_set = 0x00555B40; // type:func
+// src: MH1-SYM 0x002625B0
+sk_palette_cursor_set = 0x00555C70; // type:func
+// src: MH1-SYM 0x005AA790
+cnLBS_Send_UserMiniData = 0x00556620; // type:func
+// src: MH1-SYM 0x005AD7E0
+cnLBS_LogoutLobbyServer = 0x00558420; // type:func
+// src: MH1-SYM 0x005A3DB0
+cnLBS_Read_PlazaJoinUser = 0x00559930; // type:func
+// src: MH1-SYM 0x005A3EB0
+cnLBS_Read_PlazaStatus = 0x00559A70; // type:func
+// src: MH1-SYM 0x005A3F30
+cnLBS_Get_PlazaStatus = 0x00559AE0; // type:func
+// src: MH1-SYM 0x005A4540
+cnLBS_Read_LobbyJoinUser = 0x0055A020; // type:func
+// src: MH1-SYM 0x005A4640
+cnLBS_Read_LobbyStatus = 0x0055A160; // type:func
+// src: MH1-SYM 0x005A4D90
+cnLBS_Read_RoomName = 0x0055A910; // type:func
+// src: MH1-SYM 0x005A4F10
+cnLBS_Read_RoomExplain = 0x0055AA80; // type:func
+// src: MH1-SYM 0x005A5830
+_cnet_RecvFromLbs_AnswerSetRoomProperty = 0x0055B310; // type:func
+// src: MH1-SYM 0x005A6E60
+_cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60 = 0x0055C820; // type:func
+// src: MH1-SYM 0x005A7240
+_cnet_CallBack_Result_LobbyCount = 0x0055CBC0; // type:func
+// src: MH1-SYM 0x005A7280
+_cnet_CallBack_Result_LobbyAllocation = 0x0055CC00; // type:func
+// src: MH1-SYM 0x005A7660
+_cnet_CallBack_Result_Room_NumOfRoom = 0x0055CFA0; // type:func
+// src: MH1-SYM 0x005A76A0
+_cnet_CallBack_Result_RoomJoinJoinUser = 0x0055CFE0; // type:func
+// src: MH1-SYM 0x005A7B20
+_cnet_CallBack_Result_Rule_NumOfRule = 0x0055D410; // type:func
+// src: MH1-SYM 0x005A83A0
+_cnet_CallBack_Result_RoomSetFinish = 0x0055DB00; // type:func
+// src: MH1-SYM 0x005A8FD0
+__cnet_Recv_NumOfPiece = 0x0055E650; // type:func
+// src: MH1-SYM 0x005A9E70
+cnLBS_Read_TimingValue = 0x0055EA80; // type:func
+// src: MH1-SYM 0x005A9870
+_cnet_RecvFromLbs_NoticeLobbyCommer = 0x0055F0D0; // type:func
+// src: MH1-SYM 0x005ABD10
+_cnet_RecvFromLbs_AnswerChatMessageTU = 0x00560D20; // type:func

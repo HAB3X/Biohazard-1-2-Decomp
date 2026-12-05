@@ -19,6 +19,9 @@ Ncm_spr_kill2  # link: undefined reference to `net_common_w'
 Ncm_spr_kill_all  # link: undefined reference to `net_common_w'
 Ncm_spr_kill_all_ex_BG  # link: undefined reference to `net_common_w'
 Ncm_spr_set_diarog_b  # link: undefined reference to `net_common_w'
+SoftKeyboard_alive_check  # try.py: 1 of 3 instructions differ
+SoftKeyboard_exit  # try.py: 1 of 21 instructions differ
+SoftKeyboard_pos_set  # try.py: 2 of 5 instructions differ
 __cnet_ClearEntryFloorInfo  # bytes: links, but differs
 __cnet_KeepEntryFloorInfo  # bytes: links, but differs
 __cnet_Recv_MailMessage  # bytes: links, but differs
@@ -69,8 +72,12 @@ cnLBS_Get_RoomJoinInfo  # bytes: links, but differs
 cnLBS_Get_RoomProperty  # bytes: links, but differs
 cnLBS_Init_LoginLobbyServer  # bytes: links, but differs
 cnLBS_LoginLobbyServer  # bytes: links, but differs
+cnLBS_LogoutLobbyServer  # link: uses a discarded function
 cnLBS_MatchStart  # try.py: 1 of 16 instructions differ
 cnLBS_Read_MatchInfomation  # bytes: links, but differs
+cnLBS_Read_RoomExplain  # link: uses a discarded function
+cnLBS_Read_RoomName  # link: undefined reference to `__cnet_SendReq_PieceName'
+cnLBS_Read_TimingValue  # link: uses a discarded function
 cnLBS_Read_TopInformation  # bytes: links, but differs
 cnLBS_Send_PersonalData  # link: uses a discarded function
 cnetGet_Login_DecideUserHandle  # bytes: links, but differs
@@ -81,8 +88,22 @@ d_close  # link: uses a discarded function
 delete_all  # try.py: 1 of 18 instructions differ
 dialog_close_set  # link: undefined reference to `gNetMode'
 dialog_open_set  # link: undefined reference to `net_common_w'
+func_00540080  # try.py: 1 of 11 instructions differ
 func_00540240  # try.py: 3 of 30 instructions differ
+func_005407F0  # try.py: 1 of 12 instructions differ
+func_00541050  # try.py: 4 of 9 instructions differ
+func_00541080  # try.py: 8 of 18 instructions differ (17 here)
+func_005410D0  # try.py: 2 of 23 instructions differ
+func_00541130  # try.py: 2 of 17 instructions differ
+func_005411F0  # try.py: 2 of 5 instructions differ
+func_00541210  # try.py: 5 of 24 instructions differ
+func_00542840  # try.py: 3 of 18 instructions differ
+func_00542F10  # try.py: 1 of 10 instructions differ
 func_00543F30  # try.py: 122 of 125 instructions differ (5 here)
+func_00548020  # try.py: 7 of 15 instructions differ (12 here)
+func_005480D0  # try.py: 1 of 3 instructions differ
+func_00552C40  # try.py: 8 of 2 instructions differ (8 here)
+func_00553450  # try.py: 16 of 16 instructions differ (6 here)
 func_0055E820  # try.py: 1 of 29 instructions differ
 func_0055E8A0  # try.py: 1 of 29 instructions differ
 func_0055EC90  # bytes: links, but differs
@@ -103,7 +124,13 @@ sce_cbfunc  # link: undefined reference to `func_00114390'
 setup_rw_moji  # link: undefined reference to `moji_tbl_abn_sh'
 sk_board_ptr_replace  # try.py: 6 of 90 instructions differ
 sk_daisyo_check  # try.py: 1 of 21 instructions differ
+sk_disp_palette_set  # try.py: 2 of 8 instructions differ
+sk_kbd_act_exec  # try.py: 1 of 4 instructions differ
+sk_kbd_act_kill  # try.py: 1 of 3 instructions differ
+sk_palette_cursor_set  # try.py: 4 of 25 instructions differ
 sk_set_yn_kigou_f  # try.py: 2 of 24 instructions differ
+sk_skb_exec  # try.py: 2 of 6 instructions differ
+sk_skb_kill  # try.py: 2 of 6 instructions differ
 sk_yn_check  # try.py: 1 of 11 instructions differ
 sk_zen_han_check  # try.py: 1 of 21 instructions differ
 sk_zenkaku_ck  # try.py: 1 of 14 instructions differ

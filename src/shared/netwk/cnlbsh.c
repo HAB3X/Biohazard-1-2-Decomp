@@ -10,7 +10,16 @@ typedef struct { s16 a, b, c; } CPLACE3;
 
 typedef struct { s8 val; u8 pad[6]; } R7;
 
-int cnLBS_LogoutLobbyServer(int arg0);
+// src: MH1 0x005AD7E0
+int cnLBS_LogoutLobbyServer(int arg0) {
+    int slot = __cnetSub_Set_BgProcess(1, 0, arg0);
+
+    if (slot != -1) {
+        CnetSys_w.bg[slot].cmd = __cnet_SendSet_Logout();
+        return slot;
+    }
+    return -1;
+}
 
 int __cnet_SendSet_Logout(void);
 
