@@ -3,8 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define _iDisableIntc func_00114090
-#define _iEnableIntc func_00114080
 #include "ico/eekernel.h"
 #include "ico/eeregs.h"
 #include "ico/libkernl_internal.h"

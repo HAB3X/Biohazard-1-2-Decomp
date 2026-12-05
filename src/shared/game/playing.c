@@ -101,7 +101,7 @@ void func_005A78C0(void);
 void func_00560AF0(void);
 void func_00551FF0(void);
 void func_005437C0(void);
-void func_006206C0(void);
+void CpSnd_pause_on(void);
 void func_00543CA0(void);
 void func_006AC510(void);
 void func_001B7F70(void);
@@ -142,7 +142,7 @@ void func_005CDE40(void) {
     func_00560AF0();
     func_00551FF0();
     func_005437C0();
-    func_006206C0();
+    CpSnd_pause_on();
     func_00543CA0();
     func_006AC510();
     func_001B7F70();
@@ -251,7 +251,7 @@ void func_0034EBC0(void);
 void func_00345480(void);
 void func_0034F050(void);
 s32 func_001B9C30(s16 frames, u32 color);
-void func_00341AB0(void);
+void AdxDelete__Fv(void);
 void func_001B2C90(void);
 
 /* State 8: back in the room (after a movie, say). */
@@ -267,7 +267,7 @@ void func_005CDA50(void) {
     func_0034F050();
     func_001B9C30(0x10, 0xFF000000);
     func_005CE710(2);
-    func_00341AB0();
+    AdxDelete__Fv();
     func_001B2C90();
     D_00306590.unk10[2] = 0;
 }
@@ -288,7 +288,7 @@ void func_005CE740(void) {
     case 1:
         g->step++;
     case 2:
-        func_00341AB0();
+        AdxDelete__Fv();
         func_005CE710(7);
         break;
     }

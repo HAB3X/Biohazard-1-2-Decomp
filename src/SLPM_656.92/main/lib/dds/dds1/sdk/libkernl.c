@@ -8,7 +8,6 @@
 #define TLBFunctionsImage tlbsrc
 #define execArgumentBlock _kExecArg
 #define iPutTLBEntry SetTLBEntry
-#define kCopy func_0011CB70
 #define setup func_0011D638
 #define systemCallEntryPairs SysEntry_initsys
 #define systemCallTable _SyscallEntry

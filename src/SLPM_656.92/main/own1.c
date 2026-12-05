@@ -89,7 +89,7 @@ s32 rescache_lookup_current(s32);
 extern s32 sysmemmgr[];
 s32 tarPADFixedAnalogSelectSwitch();
 
-void func_0018DA90(s32 arg0);
+void flAllocMemoryS(s32 arg0);
 void func_001A0A20(s32 arg0);
 void func_001A19F0(void);
 void func_001A7960(void);
@@ -135,7 +135,7 @@ void func_001CF870(void);
 s8 func_001CFC40(void *arg0);
 void func_001D30B0(void);
 
-void func_0018DA90(s32 arg0) {
+void flAllocMemoryS(s32 arg0) {
     func_00189500(flFMS, arg0, 1);
 }
 

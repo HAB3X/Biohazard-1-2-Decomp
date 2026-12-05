@@ -31,3 +31,7 @@ UnitNormalVectorCCW = 0x0058F630; // type:func
 hit_cap_pk = 0x005E9DA0; // type:func
 // src: MH1-SYM 0x0028CE50
 hit_sphr_sphr = 0x005E9E80; // type:func
+// src: CFE-SYM exact
+CpSnd_pause_on = 0x006206C0; // type:func
+// the game overlay's calls into submain: the C names it, so its list must too
+AdxDelete__Fv = 0x00341AB0; // type:func

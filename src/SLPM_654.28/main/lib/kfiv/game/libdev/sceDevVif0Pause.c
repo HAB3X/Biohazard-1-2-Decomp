@@ -4,7 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 #define sceDevVif0GetStat func_001029A8
-#define sceDevVif0Pause func_001028D0
 #include "kfiv/game/common.h"
 #include "kfiv/sce/libdev/libdev_internal.h"
 

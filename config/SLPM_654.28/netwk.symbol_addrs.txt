@@ -2645,3 +2645,7 @@ BsPoster02_PostData2 = 0x00561820; // type:func
 BsPoster03_PostData3 = 0x00561840; // type:func
 // src: MH1-SYM 0x005F29A0
 BsPoster04_PostData4 = 0x00561860; // type:func
+// src: MMX-SYM exact
+b_camera_reset__Fv = 0x0056DC10; // type:func
+// src: MMX-SYM exact
+AdxVSyncCallBack__Fv = 0x00598B60; // type:func

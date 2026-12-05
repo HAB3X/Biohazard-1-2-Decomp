@@ -4,7 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define SJMEM_CreateRmt func_00140808
 #ifndef NULL
 #ifdef __cplusplus
 #define NULL	(0)

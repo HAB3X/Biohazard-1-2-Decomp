@@ -3,7 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define sceSifQueryBlockSize func_0011B9B8
 
 typedef unsigned int u_int;
 

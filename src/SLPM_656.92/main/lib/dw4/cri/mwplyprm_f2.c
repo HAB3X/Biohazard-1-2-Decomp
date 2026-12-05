@@ -6,12 +6,7 @@
 #define MWSFD_GetAdxtHn func_0015FCA0
 #define MWSFD_GetMvInf func_0015FB60
 #define MWSFD_GetPlyInf func_0015FB48
-#define SFD_SetAudioCh func_00172000
-#define SFD_SetVideoCh func_00172070
 #define mwPlyGetAdxtHn func_0015F820
-#define mwPlyGetNumAudioCh func_0015FA18
-#define mwPlyGetNumTotalDec func_0015FFF0
-#define mwPlyGetNumVideoCh func_0015FAF0
 #define mwPlySetAudioCh func_0015F998
 #define mwPlySetSpeed func_00160660
 #define mwPlySetVideoCh func_0015FA70

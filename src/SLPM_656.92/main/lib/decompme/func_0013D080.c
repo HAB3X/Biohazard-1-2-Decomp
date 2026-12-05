@@ -4,7 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define LSC_GetFlowLimit func_0013D080
 #ifndef NULL
 #ifdef __cplusplus
 #define NULL	(0)

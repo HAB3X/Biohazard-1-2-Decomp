@@ -3,8 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define ADXT_StartMemIdx func_00133448
-#define ADXT_StartSj func_00131A58
 #define E02080810_ADXT_StartMemIdx_parameter_error D_0021D2E0
 #define E02080812_ADXT_StartSj_parameter_error D_0021CB78
 #define E8101207_can_t_create_sj_ADXT_StartMemIdx D_0021D310

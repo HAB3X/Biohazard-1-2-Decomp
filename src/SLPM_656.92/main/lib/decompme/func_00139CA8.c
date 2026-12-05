@@ -4,7 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define dvCiGetNumTr func_00139CA8
 #define NULL 0
 
 typedef unsigned char u_char;

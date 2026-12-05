@@ -5,7 +5,6 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 #define E2010801_mwPlyGetFrmSync_inv_hn f2_D_002274A0
 #define E202231_mwPlyGetNumSkipDisp_inv_hn D_00227610
-#define MWSFD_GetFrmSync func_0015D530
 #define mwPlyGetFrmSync func_0015D4E0
 
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */

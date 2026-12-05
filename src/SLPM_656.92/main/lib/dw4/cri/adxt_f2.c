@@ -4,16 +4,9 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 #define ADXSJD_GetFmtBps func_0012D6D8
-#define ADXSJD_GetHdrLen func_0012D6D0
 #define ADXSJD_SetExtString func_0012D3B8
-#define ADXT_GetDecNumSmpl func_00132E30
 #define ADXT_GetFmtBps func_001322A8
 #define ADXT_GetHdrLen func_00132258
-#define ADXT_GetLpCnt func_00132A20
-#define ADXT_GetOutBalance func_00132448
-#define ADXT_GetOutVol func_001324E0
-#define ADXT_SetKeyString func_00133100
-#define ADXT_SetLpFlg func_00132A50
 #define E02080818_ADXT_GetDecNumSmpl_parameter_error D_00223D98
 #define E02080821_ADXT_GetFmtBps_parameter_error D_002238D8
 #define E02080822_ADXT_GetHdrLen_parameter_error D_002238A8

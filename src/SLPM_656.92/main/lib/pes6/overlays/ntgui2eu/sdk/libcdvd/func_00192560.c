@@ -5,8 +5,8 @@
    declaration here. */
 #define D_005FEC08 D_0021A248
 #define func_00192438 sceGsGetGParam
-#define func_001924B0 func_001124B0
-#define func_00192550 func_00112550
+#define func_001924B0 checkModelVersion
+#define func_00192550 _GetGsDxDyOffset
 #define func_00192560 sceGsSetDefDispEnv
 #define func_0019DBD0 scePrintf
 typedef signed short s16;

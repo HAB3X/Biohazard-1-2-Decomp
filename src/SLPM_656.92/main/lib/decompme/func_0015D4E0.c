@@ -4,7 +4,7 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define MWSFD_GetAdxtHn func_0015D530
+#define MWSFD_GetAdxtHn MWSFD_GetFrmSync
 #define mwPlyGetAdxtHn func_0015D4E0
 #define NULL ((void *)0)
 

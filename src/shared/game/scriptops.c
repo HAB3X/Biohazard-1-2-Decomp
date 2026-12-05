@@ -788,7 +788,7 @@ s32 func_0065FB30(u32 *args) {
 
 extern u8 D_0048BBE0[];        /* per item: who has it (player + 1) */
 void func_00341B50(void);
-void func_00341AB0(void);
+void AdxDelete__Fv(void);
 void func_006ABBA0(void);
 void func_006ABD70(u8 a, u8 b, s32 c, s32 d);
 
@@ -875,7 +875,7 @@ void func_005BF6E0(s16 unused) {
         func_00341B50();
         func_006ABBA0();
     } else {
-        func_00341AB0();
+        AdxDelete__Fv();
         func_006ABD70(D_0035FFD0.a, D_0035FFD0.b, 0, 0);
     }
 }

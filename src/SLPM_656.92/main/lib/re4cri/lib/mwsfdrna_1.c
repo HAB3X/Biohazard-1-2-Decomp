@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 #define MWSFRNA_GetOutPan func_0015FB60
-#define SFD_GetOutPan func_001752F8
+#define SFD_GetOutPan SFD_GetMvInf
 
 #include "re4cri/cri_xpt.h"
 

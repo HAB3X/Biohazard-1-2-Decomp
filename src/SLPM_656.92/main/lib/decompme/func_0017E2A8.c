@@ -4,7 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define SUD_AnalyTypeCcs func_0017E2A8
 #define FALSE	(0)
 
 typedef int Sint32;

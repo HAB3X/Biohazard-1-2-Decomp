@@ -133,7 +133,7 @@ void func_005437C0(void) {
 
 void func_006206F0(u8 list);
 
-void func_006206C0(void) {
+void CpSnd_pause_on(void) {
     func_006206F0(0);
     func_006206F0(1);
 }

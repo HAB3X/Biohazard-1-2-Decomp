@@ -4,14 +4,11 @@
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
 #define ADXF_GetFileSize func_00129CC8
-#define ADXF_GetNumReadSct func_001299D8
-#define ADXF_LoadPartition func_001282E0
 #define ADXF_LoadPartitionFmgLongNw func_001283D0
 #define ADXF_LoadPartitionFromAfsNw func_001283A8
 #define ADXF_LoadPartitionNw func_00128400
 #define ADXF_ReadSj func_001292B8
 #define ADXF_SetOcbiSw func_00129C48
-#define ADXF_Tell func_00129898
 #define adxf_dcache_sw adxf_ocbi_fg
 #define adxf_ldptnw_work D_001F3840
 #define adxf_log adxf_cmd_hstry

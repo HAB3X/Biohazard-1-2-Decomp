@@ -9422,9 +9422,7 @@ _cleanup = 0x00105590; // type:func
 // src: DW4
 eofread = 0x0010A600; // type:func
 // src: PES6
-func_001124B0 = 0x001124B0; // type:func
 // src: PES6
-func_00112550 = 0x00112550; // type:func
 // src: SYPHON
 sceGszbufaddr = 0x00112998; // type:func
 // src: DW4
@@ -10491,3 +10489,31 @@ E02080870_ADXT_SetOutBalance_parameter_error = 0x0021CD98;
 E204161_mwPlyGetHdrInf_NULL_pointer = 0x002207F0;
 // src: DW4
 E204162_mwPlyGetHdrInf_bufsize_error = 0x00220818;
+// src: MMX-SYM exact
+checkModelVersion = 0x001124B0; // type:func
+// src: MMX-SYM exact
+_GetGsDxDyOffset = 0x00112550; // type:func
+// src: MMX-SYM exact
+clear_pause_work__Fv = 0x001BA940; // type:func
+// src: MMX-SYM exact
+Execute__8CItemCtlFv = 0x001D6CC0; // type:func
+// src: SAME-CODE identical code (26 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, devin-thomas/guilty-gear-x
+sceDevVif0Pause = 0x001028D0; // type:func
+// src: SAME-CODE identical code (15 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, devin-thomas/guilty-gear-x
+sceDevVif0Continue = 0x00102938; // type:func
+// src: SAME-CODE identical code (23 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, devin-thomas/guilty-gear-x
+sceDevVif0PutFifo = 0x00102B78; // type:func
+// src: SAME-CODE identical code (26 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, verdite-project/eternal-ring-decomp
+sceDevVif1Pause = 0x00102C00; // type:func
+// src: SAME-CODE identical code (15 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, verdite-project/eternal-ring-decomp
+sceDevVif1Continue = 0x00102C68; // type:func
+// src: SAME-CODE identical code (23 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, verdite-project/eternal-ring-decomp
+sceDevVif1PutFifo = 0x00102F00; // type:func
+// src: SAME-CODE identical code (23 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, verdite-project/eternal-ring-decomp
+sceDevVif1GetFifo = 0x00102F60; // type:func
+// src: MESSAGE the function's own error message: E02080812 ADXT_StartSj: parameter error
+ADXT_StartSj = 0x00131A58; // type:func
+// src: MESSAGE the function's own error message: E02080807 ADXT_StartFname: parameter error
+ADXT_StartFname = 0x001332C0; // type:func
+// src: MESSAGE the function's own error message: E02080810 ADXT_StartMemIdx: parameter error
+ADXT_StartMemIdx = 0x00133448; // type:func

@@ -3,10 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
-#define sceSifQueryBlockTopAddress func_0011B938
-#define sceSifQueryMaxFreeMemSize func_0011B858
-#define sceSifQueryMemSize func_0011B7E8
-#define sceSifQueryTotalFreeMemSize func_0011B8C8
 #include "dw4/sony/sif.h"
 #include "dw4/sony/sifdev.h"
 

@@ -5,10 +5,6 @@
    declaration here. */
 #define __ps2_klibinfo__ D_001F0320
 #define _fswildcard D_001F03F0
-#define sceChdir func_0011A888
-#define sceDelDrv func_00119F10
-#define sceRmdir func_00119B60
-#define sceUmount func_0011ACB0
 #include "dw4/support/eekernel.h"
 #include "dw4/sony/sif.h"
 #include "dw4/sony/sifdev.h"

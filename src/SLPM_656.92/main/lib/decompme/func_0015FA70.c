@@ -4,7 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define SFD_SetVideoCh func_00172070
 #define mwPlySetVideoCh func_0015FA70
 #define OK		(0)
 

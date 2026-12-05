@@ -11,7 +11,6 @@
 #define ADXT_SetSrdRmodeSw func_00129DB0
 #define adxt_srd_rmode_sw adxt_vsync_svr_flag
 #define dvCiGetDvdLayer func_00139D38
-#define dvCiIsExistFcache func_0013AA88
 #define dvCiSetSeekPos func_0013ABA8
 #include "dw4/cri/adx_ps2.h"
 #include "dw4/stdio.h"

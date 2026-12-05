@@ -3,10 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
-#define LSC_GetFlowLimit func_0013D080
-#define LSC_GetStmFname func_0013CE50
-#define LSC_GetStmRdSct func_0013CF80
-#define MWSFLSC_GetFlowLimit func_00162788
 #define MWSFLSC_GetStat func_001626B8
 #define MWSFLSC_GetStmRdSct func_00162718
 #define MWSFLSC_GetStmStat func_00162700

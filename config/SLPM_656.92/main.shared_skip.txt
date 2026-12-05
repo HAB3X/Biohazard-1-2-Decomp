@@ -71,14 +71,19 @@ SRD_DebugPrint  # link: uses a discarded function
 SRD_GetReadStatus  # link: uses a discarded function
 SRD_GetReadStatusHost  # link: uses a discarded function
 SRD_WaitComplete  # link: uses a discarded function
+SUD_AnalyTypeCcs  # link: undefined reference to `D_002231C8'
+SUD_AnalyTypeDivField  # link: undefined reference to `D_002231B0'
 SUD_Init  # link: uses a discarded function
 SetFilterMode  # bytes: links, but differs
 UTY_TmrToSec  # link: undefined reference to `D_00211F00'
 _close_r  # link: uses a discarded function
+_doMC  # link: undefined reference to `func_00143C68'
 _fs_version  # link: multiple definition of `_fs_version'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl
 _lf_version  # link: first defined here
 _lseek_r  # link: uses a discarded function
+_pictureData  # link: uses a discarded function
 _sceSifLoadElfPart  # link: multiple definition of `_sceSifLoadElfPart'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_l
+_slice0  # link: uses a discarded function
 adxm_SetupVsyncThrd  # link: undefined reference to `adxm_vsync_stack'
 adxsje_set_rsig  # link: undefined reference to `func_0012E290'
 adxstm_sj_internal_error  # link: undefined reference to `adxstmf_nosj_cnt'
@@ -88,8 +93,10 @@ ascii2sjis_sce  # link: undefined reference to `D_00216C40'
 clr_item_work  # link: undefined reference to `D_540080'
 cmdring_push_byte  # link: uses a discarded function
 dvCiExecServer  # link: undefined reference to `dvci_lock'
+dvCiGetNumTr  # link: uses a discarded function
 dvCiGetStat  # link: uses a discarded function
 dvci_call_errfn  # link: undefined reference to `dvci_err_func'
+flAllocMemoryS  # link: multiple definition of `flAllocMemoryS'; build/SLPM_656.92/main/c/src_shared_main_memory.c.o:(.text.
 flPADDestroy  # link: undefined reference to `tarPADDestroy'
 flPS2DmaTerminate  # try.py: 8 of 36 instructions differ (34 here)
 flPS2ReleaseSystemMemory  # link: uses a discarded function
@@ -180,8 +187,10 @@ get_fstate  # link: uses a discarded function
 htCiExecServer  # link: undefined reference to `htci_lock'
 htCiGetNumTr  # link: uses a discarded function
 htCiGetStat  # link: uses a discarded function
+htCiIsExistFcache  # link: uses a discarded function
 htCiIsExistFileOnHost  # link: uses a discarded function
 htCiReqRd  # link: uses a discarded function
+htCiSeek  # link: uses a discarded function
 htCiTell  # link: uses a discarded function
 htci_alloc  # link: undefined reference to `htci_files'
 htci_call_errfn  # link: undefined reference to `htci_err_func'
@@ -224,6 +233,10 @@ plAMOGetTextureData  # link: uses a discarded function
 prepare_area_member_update_aux  # link: undefined reference to `D_003BB520'
 rescache_alloc_load_type4  # link: undefined reference to `func_0034A380'
 rpc_initialize  # link: undefined reference to `CpInetInitialize'
+sceChdir  # link: multiple definition of `sceChdir'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_fi
+sceDeci2Close  # link: multiple definition of `sceDeci2Close'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libker
+sceDeci2GrpClose  # link: multiple definition of `sceDeci2GrpClose'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_lib
+sceDelDrv  # link: multiple definition of `sceDelDrv'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_f
 sceMc2ChmodAsync  # link: undefined reference to `func_00187458'
 sceMc2CreateSocket  # bytes: its code is bigger than this game's
 sceMc2DeleteAsync  # link: undefined reference to `D_00211F90'
@@ -238,10 +251,13 @@ sceMc2ReadFile  # link: multiple definition of `sceMc2ReadFile'; build/SLPM_656.
 sceMc2SearchFileAsync  # link: undefined reference to `func_001883A8'
 sceMc2SearchSocket  # link: undefined reference to `D_00211F90'
 sceOpen  # link: multiple definition of `sceOpen'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_fil
+sceRmdir  # link: multiple definition of `sceRmdir'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_fi
 sceSifLoadElf  # link: multiple definition of `sceSifLoadElf'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libker
 sceSifLoadElfPart  # link: multiple definition of `sceSifLoadElfPart'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_li
+sceSifSearchModuleByAddress  # link: multiple definition of `sceSifSearchModuleByAddress'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_
 sceSifSearchModuleByName  # link: multiple definition of `sceSifSearchModuleByName'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_
 sceSifUnloadModule  # link: multiple definition of `sceSifUnloadModule'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_l
+sceUmount  # link: multiple definition of `sceUmount'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_f
 sfadxt_RingAddRead  # link: uses a discarded function
 sfaoap_ChkTermFlg  # link: undefined reference to `func_001779A0'
 sfd_FinishModules  # link: uses a discarded function

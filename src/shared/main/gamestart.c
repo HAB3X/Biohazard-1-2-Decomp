@@ -150,14 +150,14 @@ void func_001B28A0(void) {
 extern u8 D_002F8800[0x20];
 extern u8 D_002F8820[0x18];
 
-void func_001BA940(void) {
+void clear_pause_work__Fv(void) {
     memset(D_002F8800, 0, sizeof(D_002F8800));
 }
 
 // src: PAL-SERVER 0x001B3720 GUESS (confidence: low)
 void snap_submodule_init_0x337d40(void) {
     memset(D_002F8820, 0, sizeof(D_002F8820));
-    func_001BA940();
+    clear_pause_work__Fv();
 }
 
 void func_001AB9D0(void);

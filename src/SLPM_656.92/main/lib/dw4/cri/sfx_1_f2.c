@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 #define SFX_GetExtFlag func_0017D368
-#define SUD_AnalyExtFlag func_0017E2A8
+#define SUD_AnalyExtFlag SUD_AnalyTypeCcs
 #include "dw4/cri/sfx_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfx.h"
 #include "dw4/cri/sud.h"

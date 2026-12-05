@@ -5,7 +5,6 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 #define ADXKEY_Finish func_0012D7A0
 #define ADXKEY_Init func_0012D780
-#define ADXSJE_ExecHndl func_0012FCB8
 #include "dw4/string.h"
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/cri/adxenc.h"

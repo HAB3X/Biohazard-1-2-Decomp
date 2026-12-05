@@ -5,7 +5,6 @@
    here, and its data stays in the game's data. */
 
 #define D_0055D978 D_0021EFE8
-#define LSC_GetStmFname func_0013CE50
 #define NULL 0
 
 typedef char s8;

@@ -4,7 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define MWSFD_SetUsePicUsr func_0015E5C8
 
 typedef unsigned char Uint8;
 

@@ -5,7 +5,6 @@
    declaration here. */
 #define __ps2_klibinfo__ D_001F0320
 #define _lfwildcard D_001F0404
-#define sceSifSearchModuleByAddress func_0011C140
 #include "dw4/sony/sif.h"
 #include "dw4/sony/sifdev.h"
 #include "dw4/sony/libkernl.h"

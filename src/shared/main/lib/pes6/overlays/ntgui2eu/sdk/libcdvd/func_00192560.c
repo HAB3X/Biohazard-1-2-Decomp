@@ -23,7 +23,7 @@ extern struct sceGsDispEnv {
 };
 extern void *func_00192438(void);
 extern int func_0019DBD0(const char *, ...);
-extern s32 func_001124B0(void);
+extern s32 checkModelVersion(void);
 typedef struct {
     s16 nSInterlace;
     u16 wMode;
@@ -31,7 +31,7 @@ typedef struct {
     s16 pad06;
     s32 pad08[2];
 } GsVideoModeState;
-extern void func_00112550(s32 mode, s32 *horizontal, s32 *vertical, s32 *display_width,
+extern void _GetGsDxDyOffset(s32 mode, s32 *horizontal, s32 *vertical, s32 *display_width,
                           s32 *display_height);
 extern const char D_0021A248[];
 
@@ -52,8 +52,8 @@ void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 wi
     u64 display_vertical;
     u64 progressive_width;
     video_mode_state = func_00192438();
-    if ((!(((u32)(video_mode_state->wMode - 2)) < 2)) && (func_001124B0() != 0)) {
-        func_00112550((s16)video_mode_state->wMode, &kernel_horizontal, &kernel_vertical,
+    if ((!(((u32)(video_mode_state->wMode - 2)) < 2)) && (checkModelVersion() != 0)) {
+        _GetGsDxDyOffset((s16)video_mode_state->wMode, &kernel_horizontal, &kernel_vertical,
                       &kernel_width, &kernel_height);
     } else {
         kernel_height = 0;

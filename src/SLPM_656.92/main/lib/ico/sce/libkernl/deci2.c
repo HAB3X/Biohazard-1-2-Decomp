@@ -3,8 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define sceDeci2ExLock func_001155F0
-#define sceDeci2ExUnLock func_00115618
 #include "ico/libkernl_internal.h"
 
 extern char deci2Buffer[36];

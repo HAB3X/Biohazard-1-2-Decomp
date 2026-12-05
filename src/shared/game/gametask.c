@@ -287,7 +287,7 @@ void func_005BA6D0(void);
 void func_005BA750(void);
 void func_005BA9D0(void);
 void func_0034E9E0(void);
-void func_00341AB0(void);
+void AdxDelete__Fv(void);
 
 /* State 0: the game starts. */
 void func_005CD890(void) {
@@ -317,7 +317,7 @@ void func_005CD890(void) {
             }
             func_005CE710(0xE);
         }
-        func_00341AB0();
+        AdxDelete__Fv();
         break;
     case 1:
         D_0048BF60.step++;
@@ -959,7 +959,7 @@ void func_005BAC20(void) {
 }
 
 s32 func_001B9C30(s16 frames, u32 color);
-void func_00341AB0(void);
+void AdxDelete__Fv(void);
 void func_001B2C90(void);
 void func_00345480(void);
 
@@ -973,7 +973,7 @@ void func_005CD9E0(void) {
     func_00345480();
     func_001B9C30(0x10, 0xFF000000);
     func_005CE710(2);
-    func_00341AB0();
+    AdxDelete__Fv();
     func_001B2C90();
     D_00306590.unk10[2] = 0;
 }
@@ -999,7 +999,7 @@ void func_005BC080(void);
 void func_005A78C0(void);
 void func_00541080(void);
 void func_005437C0(void);
-void func_006206C0(void);
+void CpSnd_pause_on(void);
 void func_00543CA0(void);
 void func_005BCBF0(void);
 void func_001AEE30(void);
@@ -1961,7 +1961,7 @@ void func_005BC140(void) {
     if (D_0035FFD0.kind != 1) {
         func_005BAD50();
         func_005BC690();
-        func_00341AB0();
+        AdxDelete__Fv();
     } else {
         func_00341B50();
     }
@@ -2047,7 +2047,7 @@ void func_005CE2F0(void) {
             func_005A78C0();
             func_00541080();
             func_005437C0();
-            func_006206C0();
+            CpSnd_pause_on();
             func_00543CA0();
         }
         break;
@@ -2105,7 +2105,7 @@ void func_005CE2F0(void) {
         func_00346990();
         func_001B9C30(0x10, 0xFF000000);
         func_005CE710(2);
-        func_00341AB0();
+        AdxDelete__Fv();
         func_001B2C90();
         func_005811A0();
         func_0064F8C0();

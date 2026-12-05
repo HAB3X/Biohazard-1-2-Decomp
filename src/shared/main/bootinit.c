@@ -13,7 +13,7 @@ void func_001B1360(void);
 void func_001B13D0(void);
 void func_001B2C90(void);
 void Tsk_Execute(void (*fn)(Task *), s16 slot);
-void func_001D6CC0(void);
+void Execute__8CItemCtlFv(void);
 void func_001B9A60(Task *t);
 void func_001B9ED0(Task *t);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
@@ -324,7 +324,7 @@ void func_001BB190(void) {
     Tsk_Execute(func_001B9ED0, 0xA);
     Tsk_Execute(func_001B9A60, 0xB);
     D_00306590.unk0 = 0;
-    func_001D6CC0();
+    Execute__8CItemCtlFv();
     func_001D5170();
     func_001B2C90();
 }

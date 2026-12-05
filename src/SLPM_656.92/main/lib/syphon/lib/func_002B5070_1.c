@@ -3,7 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
-#define ChangeThreadPriority func_00114180
+#define ChangeThreadPriority iChangeThreadPriority
 #define D_00506B60 D_0026B1A0
 #define sceMc2ChangeThreadPriority func_00180CC0
 extern int D_00506B60;

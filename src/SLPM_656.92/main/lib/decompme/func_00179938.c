@@ -4,7 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define SFH_AnlyElemFname func_00179938
 #define TRUE	(1)
 
 typedef unsigned char Uint8;

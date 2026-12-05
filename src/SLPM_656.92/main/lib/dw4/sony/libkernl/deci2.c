@@ -3,9 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
-#define sceDeci2Close func_00115478
-#define sceDeci2ExReqSend func_001155C0
-#define sceDeci2GrpClose func_00115528
 #include "dw4/sony/libkernl.h"
 
 #define DECI2_OPEN 1

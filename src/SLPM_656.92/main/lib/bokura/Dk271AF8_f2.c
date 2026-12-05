@@ -110,7 +110,7 @@ void func_00272658(void);
 
 
 // src: BOKURA src/Dk271AF8.cpp func_00272680
-int func_00102838(int mode) {
+int sceDevVif0Pause(int mode) {
     int s = func_00272758();
     if (s == 0) return 0;
     if (s == 1) return 0;
@@ -121,7 +121,7 @@ int func_00102838(int mode) {
 
 
 // src: BOKURA src/Dk271AF8.cpp func_002726E8
-int func_001028A0(void) {
+int sceDevVif0Continue(void) {
     if (func_00272758() != 1) return 0;
     HWREG(0x10003810) = 8;
     return 1;
@@ -137,7 +137,7 @@ int func_002727A8(u8 *r);
 
 
 // src: BOKURA src/Dk271AF8.cpp func_00272928
-int func_00102AE0(u128 *p, int n) {
+int sceDevVif0PutFifo(u128 *p, int n) {
     int i = 0;
     while (n--) {
         if (HWREG(0x10003800) & 0x10000000) return i;
@@ -151,7 +151,7 @@ void func_00272988(void);
 
 
 // src: BOKURA src/Dk271AF8.cpp func_002729B0
-int func_00102B68(int mode) {
+int sceDevVif1Pause(int mode) {
     int s = func_00272A88();
     if (s == 0) return 0;
     if (s == 1) return 0;
@@ -162,7 +162,7 @@ int func_00102B68(int mode) {
 
 
 // src: BOKURA src/Dk271AF8.cpp func_00272A18
-int func_00102BD0(void) {
+int sceDevVif1Continue(void) {
     if (func_00272A88() != 1) return 0;
     HWREG(0x10003C10) = 8;
     return 1;
@@ -178,7 +178,7 @@ int func_00272AD8(u8 *r);
 
 
 // src: BOKURA src/Dk271AF8.cpp func_00272CB0
-int func_00102E68(u128 *p, int n) {
+int sceDevVif1PutFifo(u128 *p, int n) {
     int i = 0;
     while (n--) {
         if (HWREG(0x10003C00) & 0x10000000) return i;

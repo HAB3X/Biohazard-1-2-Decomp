@@ -419,7 +419,7 @@ void func_001D6EF0(const char *name, u32 slot) {
 
 extern char D_002385E8[];   /* "common" */
 
-void func_001D6CC0(void) {
+void Execute__8CItemCtlFv(void) {
     func_001D6EF0(D_002385E8, 0);
 }
 

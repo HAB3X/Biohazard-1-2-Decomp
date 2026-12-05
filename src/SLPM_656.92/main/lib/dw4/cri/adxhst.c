@@ -5,7 +5,6 @@
    declaration here. */
 #define ADXPS2_IsExistFcacheHost func_00131138
 #define ADXPS2_LoadFcacheHost ADXPS2_LoadFileListHst
-#define htCiIsExistFcache func_0013C680
 #include "dw4/cri/adx_ps2.h"
 #include "dw4/cri/adxerrs.h"
 #include "dw4/cri/cri_cvfs.h"

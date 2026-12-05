@@ -76,7 +76,6 @@ D_002193E8 = 0x0021FFE8;
 // libmpeg's _doMC, _copyAddRefImage and _ErrMessage use
 func_00101EE8 = 0x00101E50; // type:func
 func_00102420 = 0x00102388; // type:func
-func_00143C68 = 0x00143BE8; // type:func
 D_00143CB0 = 0x00143C30;
 D_0021FDB8 = 0x002269B8;
 // libkernl's timer counters: File 1's StopTimerCounter, GetTimerBaseTime and GetTimerCount (one shape, so the
@@ -101,3 +100,425 @@ D_00249804 = 0x00249804;
 D_0048C01D = 0x0049135D;
 D_003AEF54 = 0x003B31D4;
 D_0048BF7E = 0x004912BE;
+// src: CFE-SYM exact
+_copyRefImage = 0x00143BE8; // type:func
+// src: SAME-CODE identical code (26 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, devin-thomas/guilty-gear-x
+sceDevVif0Pause = 0x00102838; // type:func
+// src: SAME-CODE identical code (15 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, devin-thomas/guilty-gear-x
+sceDevVif0Continue = 0x001028A0; // type:func
+// src: SAME-CODE identical code (23 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, devin-thomas/guilty-gear-x
+sceDevVif0PutFifo = 0x00102AE0; // type:func
+// src: SAME-CODE identical code (26 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, verdite-project/eternal-ring-decomp
+sceDevVif1Pause = 0x00102B68; // type:func
+// src: SAME-CODE identical code (15 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, verdite-project/eternal-ring-decomp
+sceDevVif1Continue = 0x00102BD0; // type:func
+// src: SAME-CODE identical code (23 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, verdite-project/eternal-ring-decomp
+sceDevVif1PutFifo = 0x00102E68; // type:func
+// src: SAME-CODE identical code (23 instructions): Voicedrew11/kfiv-decomp, denzi-gh/crashwoc-decomp-ps2, verdite-project/eternal-ring-decomp
+sceDevVif1GetFifo = 0x00102EC8; // type:func
+// src: CFE-SYM exact
+sceDmaSendI = 0x00103490; // type:func
+// src: CFE-SYM exact
+RFU000_FullReset = 0x00113EC0; // type:func
+// src: CFE-SYM exact
+ResetEE = 0x00113ED0; // type:func
+// src: CFE-SYM exact
+RFU003 = 0x00113EF0; // type:func
+// src: CFE-SYM exact
+RFU005 = 0x00113F10; // type:func
+// src: CFE-SYM exact
+RFU008 = 0x00113F40; // type:func
+// src: CFE-SYM exact
+RFU009 = 0x00113F50; // type:func
+// src: CFE-SYM exact
+AddSbusIntcHandler = 0x00113F60; // type:func
+// src: CFE-SYM exact
+RemoveSbusIntcHandler = 0x00113F70; // type:func
+// src: CFE-SYM exact
+Interrupt2Iop = 0x00113F80; // type:func
+// src: CFE-SYM exact
+SetVInterruptHandler = 0x00113FB0; // type:func
+// src: CFE-SYM exact
+ReleaseAlarm = 0x00114070; // type:func
+// src: CFE-SYM exact
+_iEnableIntc = 0x00114080; // type:func
+// src: CFE-SYM exact
+_iDisableIntc = 0x00114090; // type:func
+// src: CFE-SYM exact
+_iEnableDmac = 0x001140A0; // type:func
+// src: CFE-SYM exact
+_iDisableDmac = 0x001140B0; // type:func
+// src: CFE-SYM exact
+iSetAlarm = 0x001140C0; // type:func
+// src: CFE-SYM exact
+iReleaseAlarm = 0x001140D0; // type:func
+// src: CFE-SYM exact
+ExitThread = 0x00114110; // type:func
+// src: CFE-SYM exact
+iTerminateThread = 0x00114140; // type:func
+// src: CFE-SYM exact
+DisableDispatchThread = 0x00114150; // type:func
+// src: CFE-SYM exact
+EnableDispatchThread = 0x00114160; // type:func
+// src: CFE-SYM exact
+iChangeThreadPriority = 0x00114180; // type:func
+// src: CFE-SYM exact
+ReleaseWaitThread = 0x001141B0; // type:func
+// src: CFE-SYM exact
+iReleaseWaitThread = 0x001141C0; // type:func
+// src: CFE-SYM exact
+iCancelWakeupThread = 0x00114240; // type:func
+// src: CFE-SYM exact
+iResumeThread = 0x00114280; // type:func
+// src: CFE-SYM exact
+JoinThread = 0x00114290; // type:func
+// src: CFE-SYM exact
+RFU060 = 0x001142A0; // type:func
+// src: CFE-SYM exact
+RFU061 = 0x001142B0; // type:func
+// src: CFE-SYM exact
+RFU063 = 0x001142D0; // type:func
+// src: CFE-SYM exact
+iPollSema = 0x00114340; // type:func
+// src: CFE-SYM exact
+RFU073 = 0x00114370; // type:func
+// src: CFE-SYM exact
+GetGsHParam = 0x001143A0; // type:func
+// src: CFE-SYM exact
+GetGsVParam = 0x001143B0; // type:func
+// src: CFE-SYM exact
+SetGsHParam = 0x001143C0; // type:func
+// src: CFE-SYM exact
+SetGsVParam = 0x001143D0; // type:func
+// src: CFE-SYM exact
+RFU080_CreateEventFlag = 0x001143E0; // type:func
+// src: CFE-SYM exact
+RFU081_DeleteEventFlag = 0x001143F0; // type:func
+// src: CFE-SYM exact
+RFU082_SetEventFlag = 0x00114400; // type:func
+// src: CFE-SYM exact
+RFU083_iSetEventFlag = 0x00114410; // type:func
+// src: CFE-SYM exact
+RFU084_ClearEventFlag = 0x00114420; // type:func
+// src: CFE-SYM exact
+RFU090_iReferEventFlagStatus = 0x00114480; // type:func
+// src: CFE-SYM exact
+EnableIntcHandler = 0x001144A0; // type:func
+// src: CFE-SYM exact
+iEnableIntcHandler = 0x001144B0; // type:func
+// src: CFE-SYM exact
+DisableIntcHandler = 0x001144C0; // type:func
+// src: CFE-SYM exact
+iDisableIntcHandler = 0x001144D0; // type:func
+// src: CFE-SYM exact
+EnableDmacHandler = 0x001144E0; // type:func
+// src: CFE-SYM exact
+iEnableDmacHandler = 0x001144F0; // type:func
+// src: CFE-SYM exact
+DisableDmacHandler = 0x00114500; // type:func
+// src: CFE-SYM exact
+iDisableDmacHandler = 0x00114510; // type:func
+// src: CFE-SYM exact
+KSeg0 = 0x00114520; // type:func
+// src: CFE-SYM exact
+EnableCache = 0x00114530; // type:func
+// src: CFE-SYM exact
+DisableCache = 0x00114540; // type:func
+// src: CFE-SYM exact
+GetCop0 = 0x00114550; // type:func
+// src: CFE-SYM exact
+CpuConfig = 0x00114570; // type:func
+// src: CFE-SYM exact
+iGetCop0 = 0x00114580; // type:func
+// src: CFE-SYM exact
+iCpuConfig = 0x001145A0; // type:func
+// src: CFE-SYM exact
+SetCPUTimerHandler = 0x001145C0; // type:func
+// src: CFE-SYM exact
+SetCPUTimer = 0x001145D0; // type:func
+// src: CFE-SYM exact
+SetOsdConfigParam2 = 0x001145E0; // type:func
+// src: CFE-SYM exact
+GsGetIMR = 0x00114600; // type:func
+// src: CFE-SYM exact
+iGsGetIMR = 0x00114610; // type:func
+// src: CFE-SYM exact
+iGsPutIMR = 0x00114630; // type:func
+// src: CFE-SYM exact
+SetPgifHandler = 0x00114640; // type:func
+// src: CFE-SYM exact
+_print = 0x00114670; // type:func
+// src: CFE-SYM exact
+isceSifDmaStat = 0x00114690; // type:func
+// src: CFE-SYM exact
+PSMode = 0x00114720; // type:func
+// src: CFE-SYM exact
+MachineType = 0x00114730; // type:func
+// src: CFE-SYM exact
+sceDeci2Close = 0x00115478; // type:func
+// src: CFE-SYM exact
+sceDeci2GrpClose = 0x00115528; // type:func
+// src: CFE-SYM exact
+sceDeci2ExReqSend = 0x001155C0; // type:func
+// src: CFE-SYM exact
+sceDeci2ExLock = 0x001155F0; // type:func
+// src: CFE-SYM exact
+sceDeci2ExUnLock = 0x00115618; // type:func
+// src: CFE-SYM exact
+sceRmdir = 0x00119B60; // type:func
+// src: CFE-SYM exact
+sceDelDrv = 0x00119F10; // type:func
+// src: CFE-SYM exact
+sceChdir = 0x0011A888; // type:func
+// src: CFE-SYM exact
+sceUmount = 0x0011ACB0; // type:func
+// src: CFE-SYM exact
+sceSifQueryMemSize = 0x0011B7E8; // type:func
+// src: CFE-SYM exact
+sceSifQueryMaxFreeMemSize = 0x0011B858; // type:func
+// src: CFE-SYM exact
+sceSifQueryTotalFreeMemSize = 0x0011B8C8; // type:func
+// src: CFE-SYM exact
+sceSifQueryBlockTopAddress = 0x0011B938; // type:func
+// src: CFE-SYM exact
+sceSifQueryBlockSize = 0x0011B9B8; // type:func
+// src: CFE-SYM exact
+sceSifSearchModuleByAddress = 0x0011C140; // type:func
+// src: CFE-SYM exact
+kCopy = 0x0011CB70; // type:func
+// src: CFE-SYM exact
+PutTLBEntry = 0x0011CC90; // type:func
+// src: CFE-SYM exact
+iSetTLBEntry = 0x0011CCF0; // type:func
+// src: CFE-SYM exact
+iGetTLBEntry = 0x0011CD10; // type:func
+// src: CFE-SYM exact
+ProbeTLBEntry = 0x0011CD20; // type:func
+// src: CFE-SYM exact
+ADXAMP_SetFrmLen = 0x00122AE0; // type:func
+// src: CFE-SYM exact
+ADXAMP_GetFrmLen = 0x00122AE8; // type:func
+// src: CFE-SYM exact
+ADXAMP_SetFrmPrd = 0x00122AF0; // type:func
+// src: CFE-SYM exact
+ADXAMP_GetFrmPrd = 0x00122AF8; // type:func
+// src: CFE-SYM exact
+SKG_GetNextKey = 0x00124440; // type:func
+// src: CFE-SYM exact
+ADXB_EntryAddWrFunc = 0x00124B10; // type:func
+// src: CFE-SYM exact
+ADXB_GetFmtBps = 0x00124B40; // type:func
+// src: CFE-SYM exact
+ADXB_GetBlkLen = 0x00124BB0; // type:func
+// src: CFE-SYM exact
+ADXB_GetCof = 0x00124BC0; // type:func
+// src: CFE-SYM exact
+ADXB_SetExtString = 0x00124CB0; // type:func
+// src: CFE-SYM exact
+ADXF_LoadPartition = 0x001282E0; // type:func
+// src: CFE-SYM exact
+ADXF_Tell = 0x00129898; // type:func
+// src: CFE-SYM exact
+ADXF_GetNumReadSct = 0x001299D8; // type:func
+// src: CFE-SYM exact
+ADXM_SetCbUsrVsync = 0x0012C0F8; // type:func
+// src: CFE-SYM exact
+ADXM_SetCbUsrIdle = 0x0012C120; // type:func
+// src: CFE-SYM exact
+ADXSJD_EntryFltFunc = 0x0012D3E8; // type:func
+// src: CFE-SYM exact
+ADXSJD_GetTrapCnt = 0x0012D420; // type:func
+// src: CFE-SYM exact
+ADXSJD_GetTrapDtLen = 0x0012D430; // type:func
+// src: CFE-SYM exact
+ADXSJD_GetHdrLen = 0x0012D6D0; // type:func
+// src: CFE-SYM exact
+iirflt_init = 0x0012DDD0; // type:func
+// src: CFE-SYM exact
+iirflt_destroy = 0x0012DE58; // type:func
+// src: CFE-SYM exact
+ADXSJE_SetOutBps = 0x0012F7D0; // type:func
+// src: CFE-SYM exact
+ADXSJE_SetBlkLen = 0x0012F840; // type:func
+// src: CFE-SYM exact
+ADXSJE_SetNumLoop = 0x0012F860; // type:func
+// src: CFE-SYM exact
+ADXSJE_SetLpStartPos = 0x0012F870; // type:func
+// src: CFE-SYM exact
+ADXSJE_SetLpStartOfst = 0x0012F878; // type:func
+// src: CFE-SYM exact
+ADXSJE_SetLpEndPos = 0x0012F880; // type:func
+// src: CFE-SYM exact
+ADXSJE_SetLpEndOfst = 0x0012F888; // type:func
+// src: CFE-SYM exact
+ADXSJE_SetExtString = 0x0012FA00; // type:func
+// src: CFE-SYM exact
+ADXSJE_SetEncPos = 0x0012FA78; // type:func
+// src: CFE-SYM exact
+ADXSJE_ExecHndl = 0x0012FCB8; // type:func
+// src: CFE-SYM exact
+ADXSTM_GetCvdfsStat = 0x00130B18; // type:func
+// src: CFE-SYM exact
+ADXT_GetOutBalance = 0x00132448; // type:func
+// src: CFE-SYM exact
+ADXT_GetOutVol = 0x001324E0; // type:func
+// src: CFE-SYM exact
+ADXT_GetLpCnt = 0x00132A20; // type:func
+// src: CFE-SYM exact
+ADXT_SetLpFlg = 0x00132A50; // type:func
+// src: CFE-SYM exact
+ADXT_GetLnkSw = 0x00132E10; // type:func
+// src: CFE-SYM exact
+ADXT_GetDecNumSmpl = 0x00132E30; // type:func
+// src: CFE-SYM exact
+ADXT_SetKeyString = 0x00133100; // type:func
+// src: CFE-SYM exact
+ADXPD_SetMode = 0x00134C50; // type:func
+// src: CFE-SYM exact
+cvFsSetCurVolume = 0x00136838; // type:func
+// src: CFE-SYM exact
+cvFsDelVolume = 0x00136A08; // type:func
+// src: CFE-SYM exact
+DTX_Close = 0x00138C20; // type:func
+// src: CFE-SYM exact
+dvci_is_exec_hn = 0x00139340; // type:func
+// src: CFE-SYM exact
+dvCiSeek = 0x001398F0; // type:func
+// src: CFE-SYM exact
+dvCiTell = 0x00139988; // type:func
+// src: CFE-SYM exact
+dvCiGetNumTr = 0x00139CA8; // type:func
+// src: CFE-SYM exact
+dvCiIsExistFcache = 0x0013AA88; // type:func
+// src: CFE-SYM exact
+htCiSeek = 0x0013B500; // type:func
+// src: CFE-SYM exact
+htCiIsExistFcache = 0x0013C680; // type:func
+// src: CFE-SYM exact
+LSC_ExecServer = 0x0013CD00; // type:func
+// src: CFE-SYM exact
+LSC_GetStmFname = 0x0013CE50; // type:func
+// src: CFE-SYM exact
+LSC_GetStmRdSct = 0x0013CF80; // type:func
+// src: CFE-SYM exact
+LSC_GetFlowLimit = 0x0013D080; // type:func
+// src: CFE-SYM exact
+PS2RNA_GetBitPerSmpl = 0x0013EDC0; // type:func
+// src: CFE-SYM exact
+SJMEM_EntryErrFunc = 0x0013F128; // type:func
+// src: CFE-SYM exact
+SJRBF_CreateRmt = 0x001407B0; // type:func
+// src: CFE-SYM exact
+SJMEM_CreateRmt = 0x00140808; // type:func
+// src: CFE-SYM exact
+SJRMT_Reset = 0x00140950; // type:func
+// src: CFE-SYM exact
+SJRMT_UngetChunk = 0x001409F0; // type:func
+// src: CFE-SYM exact
+SJRMT_PutChunk = 0x00140A40; // type:func
+// src: CFE-SYM exact
+sceMpegGetPictureAbort = 0x00147AD0; // type:func
+// src: CFE-SYM exact
+sceMpegIsEnd = 0x00147B18; // type:func
+// src: CFE-SYM exact
+sceMpegDispWidth = 0x00147D08; // type:func
+// src: CFE-SYM exact
+sceMpegDispHeight = 0x00147D18; // type:func
+// src: CFE-SYM exact
+MWSFD_GetFrmSync = 0x0015D530; // type:func
+// src: CFE-SYM exact
+MWSFD_SetUsePicUsr = 0x0015E5C8; // type:func
+// src: CFE-SYM exact
+MWSFD_SetPauseBdr = 0x0015E610; // type:func
+// src: CFE-SYM exact
+MWSFD_GetErrCode = 0x0015E7E0; // type:func
+// src: CFE-SYM exact
+MWSFLIB_SetSeekFlg = 0x0015EAC0; // type:func
+// src: CFE-SYM exact
+MWSFLIB_GetSeekFlg = 0x0015EAE8; // type:func
+// src: CFE-SYM exact
+mwPlyGetNumAudioCh = 0x0015FA18; // type:func
+// src: CFE-SYM exact
+mwPlyGetNumVideoCh = 0x0015FAF0; // type:func
+// src: CFE-SYM exact
+MWSFD_GetInputSjBufSize = 0x0015FBD0; // type:func
+// src: CFE-SYM exact
+MWSFD_AdjustGetFrmTiming = 0x0015FC60; // type:func
+// src: CFE-SYM exact
+MWSFD_GetLscHn = 0x0015FC98; // type:func
+// src: CFE-SYM exact
+mwPlyGetNumTotalDec = 0x0015FFF0; // type:func
+// src: CFE-SYM exact
+mwPlySetFastHalfpel = 0x00160120; // type:func
+// src: CFE-SYM exact
+mwPlySetAdjustY16 = 0x00160140; // type:func
+// src: CFE-SYM exact
+mwPlySetIpicOnly = 0x001602E0; // type:func
+// src: CFE-SYM exact
+mwPlySetNeverSkip = 0x00160320; // type:func
+// src: CFE-SYM exact
+mwPlyEntryDecExecCb = 0x00160360; // type:func
+// src: CFE-SYM exact
+mwPlyEntryDecSkipCb = 0x00160398; // type:func
+// src: CFE-SYM exact
+MWSFSFX_SetSfxHn = 0x00160858; // type:func
+// src: CFE-SYM exact
+MWSFLSC_GetFlowLimit = 0x00162788; // type:func
+// src: CFE-SYM exact
+mwPlyGetSstInputSj = 0x001629D0; // type:func
+// src: CFE-SYM exact
+mwPlyGetSstCoreHn = 0x001629D8; // type:func
+// src: CFE-SYM exact
+MWSFSVM_EntryVfunc = 0x001631E8; // type:func
+// src: CFE-SYM exact
+MWSFSVR_GetMwsfdSvrFlg = 0x00163F58; // type:func
+// src: CFE-SYM exact
+MWSFD_GetReqSvrBdrHn = 0x00164020; // type:func
+// src: CFE-SYM exact
+SFAOAP_Standby = 0x00166218; // type:func
+// src: CFE-SYM exact
+SFAOAP_Start = 0x00166260; // type:func
+// src: CFE-SYM exact
+SFAOAP_Stop = 0x001662A8; // type:func
+// src: CFE-SYM exact
+SFHDS_GetPketLenField = 0x00169638; // type:func
+// src: CFE-SYM exact
+SFMPVP_GetSizeSceMpegHn = 0x00171D30; // type:func
+// src: CFE-SYM exact
+SFD_SetAudioCh = 0x00172000; // type:func
+// src: CFE-SYM exact
+SFD_SetVideoCh = 0x00172070; // type:func
+// src: CFE-SYM exact
+SFD_GetMvInf = 0x001752F8; // type:func
+// src: CFE-SYM exact
+SFD_SetUsrIsSkipFn = 0x001763E0; // type:func
+// src: CFE-SYM exact
+sftim_Tc2Time23N = 0x00176790; // type:func
+// src: CFE-SYM exact
+sftim_Tc2Time29N = 0x001767C8; // type:func
+// src: CFE-SYM exact
+SFH_AnlyElemFname = 0x00179938; // type:func
+// src: CFE-SYM exact
+SFH_AnlyElemTimStmp = 0x001799A8; // type:func
+// src: CFE-SYM exact
+SFX_CnvFrmZ16 = 0x0017BDC0; // type:func
+// src: CFE-SYM exact
+SFX_CnvFrmZ24 = 0x0017BDE0; // type:func
+// src: CFE-SYM exact
+SFX_CnvFrmZ32 = 0x0017BE00; // type:func
+// src: CFE-SYM exact
+SFX_GetCnvTable = 0x0017CF98; // type:func
+// src: CFE-SYM exact
+SFXSET_GetTblPtn = 0x0017CFB0; // type:func
+// src: CFE-SYM exact
+SFX_GetProgOut = 0x0017D148; // type:func
+// src: CFE-SYM exact
+SFX_IsEnablePicUsr = 0x0017D338; // type:func
+// src: CFE-SYM exact
+SFXZ_GetTagInf = 0x0017D5F8; // type:func
+// src: CFE-SYM exact
+SUD_AnalyTypeDivField = 0x0017E268; // type:func
+// src: CFE-SYM exact
+SUD_AnalyTypeCcs = 0x0017E2A8; // type:func
+// src: CFE-SYM exact
+flAllocMemoryS = 0x0018DA90; // type:func

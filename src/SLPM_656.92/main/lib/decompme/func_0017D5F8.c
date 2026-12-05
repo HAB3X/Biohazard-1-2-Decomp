@@ -4,7 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define SFXZ_GetTagInf func_0017D5F8
 #define NULL ((void *)0)
 
 typedef signed char Sint8;

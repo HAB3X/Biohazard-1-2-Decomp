@@ -166,7 +166,7 @@ void func_001B3920(void);
 void func_00341B80(void);
 
 /* Starts the in-game screen's per-frame work. */
-void func_00341AB0(void) {
+void AdxDelete__Fv(void) {
     clr_eft_work();
     func_003478E0();
     func_001AEC40(func_00341B80);

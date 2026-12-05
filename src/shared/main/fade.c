@@ -248,7 +248,7 @@ void func_001BA7A0(s32 id) {
     f->color = ((from & 0xFF) << 24) | (D_00239FA8[a->colorIndex] & 0xFFFFFF);
 }
 
-void func_001BA940(void);
+void clear_pause_work__Fv(void);
 
 void func_001BA870(void) {
     D_002F8820.state = 0;
@@ -256,7 +256,7 @@ void func_001BA870(void) {
     D_002F8820.mode = 0;
     D_002F8820.target = NULL;
     D_002F8820.frames = 0;
-    func_001BA940();
+    clear_pause_work__Fv();
 }
 
 /* Letterbox bars (top and bottom), fading in or out. */

@@ -7,3 +7,5 @@ NormalClipCheckF3 = 0x00340AE0; // type:func
 PointToPoint = 0x00340410; // type:func
 // src: MH1-SYM 0x001208D0
 UnitNormalVectorCCW = 0x00340630; // type:func
+// src: MMX-SYM exact
+AdxDelete__Fv = 0x00341AB0; // type:func

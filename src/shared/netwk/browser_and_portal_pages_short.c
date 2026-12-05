@@ -4,7 +4,7 @@ typedef long long s64;
 typedef unsigned long long u64;
 extern s8 D_003065BB[];
 
-int func_0056DC10();
+int b_camera_reset__Fv();
 int func_001B39B0();
 int func_00712920();
 int func_00571270();
@@ -19,7 +19,7 @@ int func_00573BC0();
 int func_005765A0();
 
 void func_00561350(void) {
-    func_0056DC10();
+    b_camera_reset__Fv();
     func_00712920();
     D_003065BB[0] = 0;
     func_001B39B0(7);

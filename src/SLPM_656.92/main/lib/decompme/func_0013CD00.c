@@ -4,7 +4,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define LSC_ExecServer func_0013CD00
 
 typedef unsigned char Uint8;
 

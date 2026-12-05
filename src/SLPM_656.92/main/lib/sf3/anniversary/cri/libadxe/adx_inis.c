@@ -3,7 +3,6 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define LSC_ExecServer func_0013CD00
 #include "sf3/common.h"
 #include "sf3/private/libadxe/structs.h" // This import shouldn't be necessary, but right now it is
 

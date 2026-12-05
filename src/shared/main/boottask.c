@@ -23,7 +23,7 @@ void func_001BB200(void);
 void func_001BD8F0(void);
 void func_001B8D00(Task *t);
 void func_001B2C90(void);
-void func_001D6CC0(void);
+void Execute__8CItemCtlFv(void);
 extern s8 D_0023BB90;
 
 void func_001BACB0(Task *t) {
@@ -35,7 +35,7 @@ void func_001BACB0(Task *t) {
     Tsk_Execute(func_001B8D00, 14);
     D_0023BB90 = 1;
     func_001B2C90();
-    func_001D6CC0();
+    Execute__8CItemCtlFv();
 }
 
 s32 func_001D99C0(void);
