@@ -199,6 +199,7 @@ f32 flvecCalcDistance(const f32 *a, const f32 *b);
    place into out and its item slot returned; 0 when none. */
 u8 func_00585620(f32 *pos, f32 *out);
 u8 func_00585620(f32 *pos, f32 *out) {
+    /* match: the loop is written with gotos because that form compiles to the original. */
     f32 best = 10000;
     u8 r = 0;
     u8 *p;
@@ -294,3 +295,102 @@ void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o) {
     }
 }
 #endif
+
+/* Sets (on 0) or clears the top flag of item slot i's room object. */
+void func_00585300(u8 i, s8 on) {
+    ItemSlot *e = &D_003967D0[i];
+    ItemObj *o;
+
+    if (e->active == 0) {
+        return;
+    }
+    o = e->obj;
+    if (o == NULL) {
+        return;
+    }
+    if (on == 0) {
+        o->flags |= 0x80000000;
+    } else {
+        o->flags &= 0x7FFFFFFF;
+    }
+}
+
+/* The first item slot in use with flag 1 that holds item id and has an owner; out gets the
+   owner's number. NULL when there is none. */
+ItemSlot *func_00584500(s16 id, s16 *out) {
+    ItemSlot *e = D_003967D0;
+    s32 i;
+
+    for (i = 0; i < 0x100; i++, e++) {
+        if (e->active != 0 && (e->flags & 1) && e->unk6 == id && (u16)e->owner > 0) {
+            *out = (u16)e->owner - 1;
+            return e;
+        }
+    }
+    return NULL;
+}
+
+#include "object.h"
+
+s32 func_005C1430(DrawObjFull *o, u8 slot);
+void func_005C15E0(DrawObjFull *p);
+void func_005815C0(u8 slot);
+
+/* Uses one of item slot's count for o; at 0 the item leaves o's inventory and its slot. */
+void func_00584000(DrawObjFull *o, s32 slot) {
+    ItemSlot *e;
+
+    if (o != NULL) {
+        e = &D_003967D0[(u16)slot];
+        if (e->active != 0) {
+            e->unk24--;
+            if (e->unk24 <= 0) {
+                func_005C1430(o, slot);
+                func_005C15E0(o);
+                func_005815C0(slot);
+            }
+        }
+    }
+}
+
+/* The byte at 0xA of item slot i's type when the type has flag 0x10; -1 otherwise. */
+s8 func_00584870(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active == 0) {
+        return -1;
+    }
+    if (e->type == 0xFF) {
+        return -1;
+    }
+    if (func_00583EA0(i, 0x10) == 0) {
+        return -1;
+    }
+    return (s8)D_00716980[e->type].unkA[0];
+}
+
+/* The class of item slot i by its type's flags: 1 (flag 4), 2 (flag 1), 3 (flag 2), else 4; 0
+   for an empty slot. */
+s32 func_00584C40(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+    u32 flags;
+    s32 r;
+
+    if (e->active == 0) {
+        return 0;
+    }
+    if (e->type == 0xFF) {
+        return 0;
+    }
+    flags = D_00716980[e->type].flags;
+    if (flags & 4) {
+        r = 1;
+    } else if (flags & 1) {
+        r = 2;
+    } else if (flags & 2) {
+        r = 3;
+    } else {
+        r = 4;
+    }
+    return r;
+}

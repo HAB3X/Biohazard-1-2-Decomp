@@ -14,6 +14,7 @@ char *strchr(const char *s, int c);
 
 // src: SYPHON src/lib/func_002B66A0.c _strtok
 char *_strtok(char *str, char *delim) {
+    /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */
     char *tok;
     char *e;
     if (str) {

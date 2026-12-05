@@ -577,3 +577,12 @@ void func_0055FBF0(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k) {
         p->frames[ch] = 0;
     }
 }
+
+/* Sets the three floats at 4 of o's model's D_004BEEF0 entry. */
+void func_005A8160(void *o, f32 x, f32 y, f32 z) {
+    u8 *e = D_004BEEF0[FIELD(FIELD(o, void *, 0x34), u16, 0x8)];
+
+    FIELD(e, f32, 0x4) = x;
+    FIELD(e, f32, 0x8) = y;
+    FIELD(e, f32, 0xC) = z;
+}

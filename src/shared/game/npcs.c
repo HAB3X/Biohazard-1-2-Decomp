@@ -1569,3 +1569,31 @@ Npc *func_00651300(s32 id) {
     }
     return NULL;
 }
+
+/* Where the direction ang lies from o's heading: 3 within w either side, 1 behind-left (from
+   0xA000), 2 right (below 0x6000), 0x15 straight behind. */
+s32 func_0058DB50(DrawObjFull *o, s16 ang, s16 w) {
+    u16 d = ang - o->unk92;
+
+    if (d >= (u16)-w || d < (u16)w) {
+        return 3;
+    }
+    if (d >= 0xA000) {
+        return 1;
+    }
+    if (d < 0x6000) {
+        return 2;
+    }
+    return 0x15;
+}
+
+/* Queues message 1 for id with the bytes 1, 1, b, c for our player. */
+void func_005F4B70(u8 id, s32 b, s32 c) {
+    u8 m[4];
+
+    m[2] = b;
+    m[3] = c;
+    m[0] = 1;
+    m[1] = 1;
+    func_0064FB70(1, id, m, D_0048BF60.unk1D);
+}

@@ -77,3 +77,19 @@ void func_005BAED0(void) {
         D_0048BF60.unk37 = 0;
     }
 }
+
+#include "options.h"
+
+/* Where v is in the 16 bytes that the room script's pointer at 0x8000 gives; 0xFF when it is
+   not there. */
+u8 func_00551600(u8 v) {
+    u32 i;
+    u8 *list = FIELD(D_00306590.script, u8 *, 0x8000);
+
+    for (i = 0; i < 0x10; i++) {
+        if (v == list[i]) {
+            return i;
+        }
+    }
+    return 0xFF;
+}

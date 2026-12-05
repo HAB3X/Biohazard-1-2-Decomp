@@ -32,6 +32,7 @@ void _sceFs_Rcv_Intr(SifCmdHdr *cmd, void *userData) {
     char *p;
     RdTail *rd;
     int i, v;
+    /* match: variables pinned to registers; no form without the pins has been shown to match. */
     register int idx asm("$5");
     unsigned int n;
 

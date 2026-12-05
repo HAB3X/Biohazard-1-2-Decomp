@@ -396,6 +396,39 @@ void func_00685140(s32 n) {
     D_00719628[n / 32] &= ~(1 << (n % 32));
 }
 
+void func_00687E60(s32 n, s32 on);
+
+/* Sets or clears (bit 15) the script flag of each of the 8 words of row n of the room messages'
+   table (0xFFFF: none). Mode 2 does nothing. */
+void func_00687DC0(s32 mode, s32 n);
+#ifdef NON_MATCHING   /* the original keeps a mode == 1 branch over nothing (n << 4 twice) and adds the row offset last (12 off) */
+void func_00687DC0(s32 mode, s32 n) {
+    u16 *p;
+    s32 i;
+    s32 v;
+    s32 id;
+
+    switch (mode) {
+    case 1:
+        break;
+    case 2:
+        return;
+    }
+    p = (u16 *)((u8 *)D_00306590.message + *(u16 *)D_00306590.message + (n << 4));
+    for (i = 0; i < 8; i++, p++) {
+        v = *p;
+        if (v != 0xFFFF) {
+            id = v & 0x7FFF;
+            if (v & 0x8000) {
+                func_00687E60(id, 1);
+            } else {
+                func_00687E60(id, 0);
+            }
+        }
+    }
+}
+#endif
+
 /* Script flag n on or off. */
 void func_00687E60(s32 n, s32 on) {
     if (on) {

@@ -1155,6 +1155,7 @@ void func_006B95C0(void) {
 /* Draws n sprites in color. */
 void func_006B9650(Sprite2 *s, s32 n, u32 color);
 void func_006B9650(Sprite2 *s, s32 n, u32 color) {
+    /* match: the loop is written with gotos because that form compiles to the original. */
     u32 tex;
     SpriteBox b;
     SpriteQuad q;
@@ -1465,4 +1466,85 @@ typedef struct {
 /* Whether thing t counts (not hidden: 0xC94 & 8). */
 s8 func_0060EF10(ThingFlags *t) {
     return !((t->flags & 8) != 0);
+}
+
+/* Keeps v (scaled down by D_00306590.unkC) and 0x80 bytes of text from src, ending it with 0. */
+void func_006B98C0(void *src, s32 v) {
+    D_00723EE0[0] = v >> D_00306590.unkC;
+    memcpy(D_00723EE4, src, 0x80);
+    D_00723EE4[0x7F] = 0;
+}
+
+extern u8 *D_0023BFC4;          /* four records of 0x1084 bytes */
+
+/* The record of D_0023BFC4's four whose first byte is id; NULL when none (or no records). */
+u8 *func_006B9860(u8 id) {
+    u8 *p = D_0023BFC4;
+    s32 i;
+
+    if (p == NULL) {
+        return NULL;
+    }
+    for (i = 0; i < 4; p += 0x1084, i++) {
+        if (*p == id) {
+            return p;
+        }
+    }
+    return NULL;
+}
+
+void func_006AB960(char *text, void *a);
+
+/* func_006AB960 with a and the text src[from..to) as a string. */
+void func_006B6330(void *a, u8 *src, s32 from, s32 to) {
+    char buf[0x100];
+    s32 n = to - from;
+
+    memcpy(buf, src + from, n);
+    buf[n] = 0;
+    func_006AB960(buf, a);
+}
+
+typedef struct {
+    s16 x;
+    s16 y;
+} Pos16;
+
+extern Pos16 D_006FEDA0[];
+
+/* Draws sprite 0x12 (0x28 by 0x10) at entry i of D_006FEDA0. */
+void func_006B5440(s32 i) {
+    Sprite2 s;
+
+    s.id = 0x12;
+    s.kind = 0;
+    s.flip = 0;
+    s.x = D_006FEDA0[i].x;
+    s.y = D_006FEDA0[i].y;
+    s.w = 0x28;
+    s.h = 0x10;
+    func_006B9650(&s, 1, -1);
+}
+
+/* Clears bit 0x80 of the first of D_00724030's 0x40 entries that has it with id in its byte
+   1. */
+void func_006B9CD0(s32 id) {
+    u8 *e = D_00724030;
+    s32 i;
+
+    for (i = 0; i < 0x40; i++, e += 8) {
+        if ((e[0] & 0x80) && e[1] == id) {
+            e[0] &= 0x7F;
+            return;
+        }
+    }
+}
+
+/* Flips D_003AEF75 between 1 and 0; any other value becomes 3. */
+void func_0058EB40(void) {
+    if ((u8)D_003AEF75[0] == 1) {
+        D_003AEF75[0] = 0;
+    } else {
+        D_003AEF75[0] = 3;
+    }
 }

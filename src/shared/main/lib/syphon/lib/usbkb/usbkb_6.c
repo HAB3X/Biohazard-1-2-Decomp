@@ -52,6 +52,7 @@ extern char D_003228C1[];
 
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_SetLEDStatus
 int SetResult_SetLEDStatus(void) {
+    /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */
     int a0, v0, v1;
 
     v1 = *(unsigned char*)(char*)D_003228C1;
@@ -67,6 +68,7 @@ ret:
 
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_SetLEDMode
 int SetResult_SetLEDMode(void) {
+    /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */
     int a0, v0, v1;
 
     v1 = *(unsigned char*)(char*)D_003228C1;

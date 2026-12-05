@@ -11,6 +11,7 @@ extern const unsigned int dat_0048BE60[142];
 
 // src: SYPHON src/lib/func_00186EC0.c func_00186EC0
 int func_00186EC0(int a0, int a1) {
+    /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */
     int a2, v0, v1;
     int cond;
 

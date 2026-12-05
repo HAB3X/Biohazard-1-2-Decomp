@@ -1111,3 +1111,15 @@ void func_00682750(s32 kind, s32 w) {
         gfx_decode_image_dispatch(name, buf, 1, 0);
     }
 }
+
+void func_00550220(s32 a, u8 b, s32 c);
+void func_005508A0(u8 a, s32 b);
+
+/* func_00550220 for a below 0x10, func_005508A0 for the rest (from 0). */
+void func_00551AB0(u8 a, s32 b) {
+    if (a >= 0x10) {
+        func_005508A0(a - 0x10, b);
+    } else {
+        func_00550220(0, a, b);
+    }
+}

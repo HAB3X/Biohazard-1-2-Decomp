@@ -1163,12 +1163,42 @@ s32 func_00562C80(u16 who, u8 item) {
     return 1;
 }
 
+ItemInfo *func_00583DD0(ItemSlot *a);
 s8 func_005827B0(ItemSlot *a, ItemSlot *b);
 s8 func_00582870(ItemSlot *a, ItemSlot *b);
 s8 func_00582B30(ItemSlot *a, ItemSlot *b);
 s8 func_00582BA0(ItemSlot *a, ItemSlot *b);
 void func_005846A0(u8 slot, s32 id);
 void func_005815C0(u8 slot);
+
+/* Combine kind: b's count tops up a's stack; 1, or 3 when b is used up (0: a is full already). */
+s8 func_005827B0(ItemSlot *a, ItemSlot *b) {
+    s8 r = 0;
+    s16 max;
+    s16 n;
+
+    if (b->unk24 <= 0) {
+        return 0;
+    }
+    max = func_00583DD0(a)->max;
+    if (a->unk24 < max) {
+        n = a->unk24 + b->unk24;
+        if (max < n) {
+            a->unk24 = max;
+            n -= max;
+        } else {
+            a->unk24 = n;
+            n = 0;
+        }
+        b->unk24 = n;
+        r = 1;
+        if (b->unk24 <= 0) {
+            func_005815C0(b->index);
+            r = 3;
+        }
+    }
+    return r;
+}
 
 /* Combine kind: a becomes item arg, b is used up (3). */
 s8 func_00582920(ItemSlot *a, ItemSlot *b, s32 arg) {
@@ -1253,6 +1283,18 @@ s16 func_005838F0(ItemSlot *a, ItemSlot *b, s16 *arg) {
         }
     }
     return kind;
+}
+
+/* How item slots ia and ib combine (func_005838F0); 0 when either is empty. */
+s16 func_00583880(u8 ia, u8 ib) {
+    ItemSlot *a = &D_003967D0[ia];
+    ItemSlot *b = &D_003967D0[ib];
+    s16 arg;
+
+    if (a->active == 0 || b->active == 0) {
+        return 0;
+    }
+    return func_005838F0(a, b, &arg);
 }
 void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o);
 
@@ -1491,3 +1533,132 @@ s8 func_00581230(u8 i, u16 who) {
     }
     return 1;
 }
+
+void func_00635920(DrawObjFull *o);
+void func_00639D30(DrawObjFull *o);
+
+/* For a character in sub-step 2 whose unkCE2 has 0x80 and 0x40: sets 0x20, a count of 60 (120
+   at 60 fps) in unk31[1], and starts action 1; returns whether it did. */
+s32 func_00563870(DrawObjFull *o);
+#ifdef NON_MATCHING   /* the original's 0x80 test jumps to the shared return 0 with the 0x40 test in its delay slot (one instruction less) */
+s32 func_00563870(DrawObjFull *o) {
+    if (o->act[2] != 2) {
+        return 0;
+    }
+    if (o->unkCE2 & 0x80) {
+        if (o->unkCE2 & 0x40) {
+            o->unk31[1] = D_00306590.unkC != 0 ? 0x3CU : 0x78U;
+            o->unkCE2 |= 0x20;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            func_00635920(o);
+            func_00639D30(o);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
+void func_00590CC0(s32 h);
+
+/* Removes item slot i: an owned one through func_005815C0; else frees its room object and
+   unk20 and clears the slot. */
+void func_00581620(u8 i) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active != 0) {
+        if ((u16)e->owner != 0) {
+            func_005815C0(i);
+        } else {
+            if (e->obj != NULL) {
+                func_005609F0(e->obj);
+                e->obj = NULL;
+            }
+            if (e->unk20 != 0) {
+                func_00590CC0(e->unk20);
+                e->unk20 = 0;
+            }
+            func_00561810(e->index);
+        }
+    }
+}
+
+void func_00581620(u8 i);
+
+/* Combine kind: two stacks of one item become one (a filled first, the rest left in b); 1, or
+   2 when b is emptied and removed. 0 for different items. */
+s8 func_00583040(ItemSlot *a, ItemSlot *b) {
+    s8 r = 0;
+    s16 n;
+    s16 max;
+
+    if (a->unk6 == b->unk6) {
+        n = a->unk24 + b->unk24;
+        max = func_00583DD0(a)->max;
+        if (max < n) {
+            a->unk24 = max;
+            b->unk24 = n - max;
+        } else {
+            a->unk24 = n;
+            b->unk24 = 0;
+        }
+        r = 1;
+        if (b->unk24 <= 0) {
+            func_00581620(b->index);
+            r = 2;
+        }
+    }
+    return r;
+}
+
+void func_00584740(ItemSlot *e, s16 id);
+
+/* Combine kind: a becomes item arg and b is removed (2). */
+s8 func_005830F0(ItemSlot *a, ItemSlot *b, s16 arg) {
+    s8 r = 0;
+
+    if (arg >= 0) {
+        func_00584740(a, arg);
+        func_00581620(b->index);
+        r = 2;
+    }
+    return r;
+}
+
+void func_005AE980(ItemObj *o, s32 a, s32 b);
+
+/* func_005AE980 for the room objects with ids 0x6E (0, 0xBF), 0x6A and 0x6F (1, 0xC0) and
+   0x74 (2, 0x5A and 3, 0x5B). */
+void func_005AE8E0(ItemObj *o) {
+    switch (o->id) {
+    case 0x6E:
+        func_005AE980(o, 0, 0xBF);
+        break;
+    case 0x6F:
+    case 0x6A:
+        func_005AE980(o, 1, 0xC0);
+        break;
+    case 0x74:
+        func_005AE980(o, 2, 0x5A);
+        func_005AE980(o, 3, 0x5B);
+        break;
+    }
+}
+
+/* Clears player p's reservation (unk2A: player + 1) on every item slot in use. */
+void func_005811E0(u8 p);
+#ifdef NON_MATCHING   /* the original sets the table address before the counter (2 off) */
+void func_005811E0(u8 p) {
+    s32 i = 0;
+    ItemSlot *e = D_003967D0;
+
+    for (; i < 0x100; i++, e++) {
+        if (e->active != 0 && e->unk2A == p + 1) {
+            e->unk2A = 0;
+        }
+    }
+}
+#endif

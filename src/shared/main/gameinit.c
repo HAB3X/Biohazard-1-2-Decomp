@@ -203,6 +203,7 @@ char *strncpy(char *dst, const char *src, u32 n);
 /* Not matching yet: the original keeps the struct address in a register. */
 #pragma push
 #pragma opt_propagation off
+/* match: common-subexpression removal off, so field addresses are not kept in saved registers. */
 #pragma opt_common_subs off
 void func_001D9790(void) {
     BuildInfo *info = &D_00334580;

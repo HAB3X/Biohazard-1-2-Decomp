@@ -340,3 +340,41 @@ void func_005D3010(void) {
         break;
     }
 }
+
+extern u8 D_002F88B0[0x30];
+
+/* Tells the others (message 1) our player's number and D_002F88B0's bytes 8 and 0xC and word
+   0x10. */
+void func_005CE820(void) {
+    u8 msg[8];
+
+    msg[0] = 1;
+    msg[1] = 8;
+    msg[2] = 0;
+    msg[3] = 0;
+    msg[4] = D_0048BF60.unk1D;
+    msg[5] = D_002F88B0[8];
+    msg[6] = D_002F88B0[0xC];
+    msg[7] = FIELD(D_002F88B0, s16, 0x10);
+    func_001AF000(6, msg, 0, 4);
+}
+
+s32 func_001AF0A0(void);
+extern u16 D_0023BBA0;
+
+/* When func_001AF0A0 says so: tells the others (message 0) the word D_0023BBA0. */
+void func_005CE890(void) {
+    u8 msg[8];
+
+    if (func_001AF0A0() != 0) {
+        msg[1] = 8;
+        msg[0] = 0;
+        msg[2] = 0;
+        msg[3] = 0;
+        msg[4] = 0;
+        msg[5] = 0;
+        msg[6] = D_0023BBA0;
+        msg[7] = (D_0023BBA0 & 0xFF00) >> 8;
+        func_001AF000(6, msg, 0, 4);
+    }
+}

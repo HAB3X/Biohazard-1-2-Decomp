@@ -553,6 +553,7 @@ s32 func_0054D150(s32 *cell, const f32 *from, const f32 *to, f32 *hit, s32 a, u8
 /* How many cells of the segment from-to have a hit (func_0054D150); stops at the first. */
 s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, s32 a, s32 unused4, s32 unused5, u8 *kind);
 s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, s32 a, s32 unused4, s32 unused5, u8 *kind) {
+    /* match: the loop is written with gotos because that form compiles to the original. */
     s32 *cells[256];
     s32 hits;
     s32 n;
@@ -1769,3 +1770,75 @@ void func_0054BF70(f32 *to, f32 *from, f32 *out) {
     *(Vec3f *)out = *(Vec3f *)p;
 }
 #endif
+
+u16 func_001ADEF0(s32 n);
+
+/* The head every character and thing shares. */
+typedef struct {
+    s8 active;
+    s8 visible;
+    u8 type;            /* 0x2: 0 a player, 2 an enemy */
+    u8 unk3[0x141 - 0x3];
+    u8 unk141;          /* 0x141: (a state) */
+    u8 unk142;
+    u8 unk143;          /* 0x143: flags */
+} HitHead;
+
+/* What kind of pair a and b are: 0 player on enemy, 1 enemy on player, 2 two players, 3 two
+   enemies; 0x63 anything else. */
+s32 func_0054B520(HitHead *a, HitHead *b) {
+    if (a == NULL) {
+        return 0x63;
+    }
+    if (a->type == 0 && b->type == 2) {
+        return 0;
+    }
+    if (a->type == 2 && b->type == 0) {
+        return 1;
+    }
+    if (a->type == 0 && b->type == 0) {
+        return 2;
+    }
+    if (a->type == 2 && b->type == 2) {
+        return 3;
+    }
+    return 0x63;
+}
+
+/* Sets o's flag 4 of unk143 with the chance (in 100) that the hit's record gives (unk1A). */
+void func_00548D80(HitHead *o, void *hit) {
+    s32 rate = FIELD(FIELD(hit, void *, 0x14), u8, 0x1A);
+
+    if (func_001ADEF0(1) % 100 < rate) {
+        o->unk143 |= 4;
+    }
+}
+
+/* Turns state 3 (unk141) of an enemy or type-3 object into 9. */
+void func_00548DF0(HitHead *o) {
+    switch (o->type) {
+    case 2:
+    case 3:
+        break;
+    default:
+        return;
+    }
+    switch (o->unk141) {
+    case 3:
+        o->unk141 = 9;
+        break;
+    }
+}
+
+/* Puts out's position (0x30) on the floor under p: p's x and z, the floor's height; out's start
+   becomes the matrix tilting to the floor. */
+void func_005E5BC0(const f32 *p, f32 *out, s32 want) {
+    f32 normal[3];
+    u16 id;
+    u8 sub;
+    u8 kind;
+
+    out[13] = func_005E5C20(p, normal, out, &kind, want, &sub, &id, 1);
+    out[12] = p[0];
+    out[14] = p[2];
+}

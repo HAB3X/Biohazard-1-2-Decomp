@@ -478,8 +478,8 @@ s8 func_0055C030(DrawObjFull *o, f32 speed) {
 
 /* Advances layer of o's first (which 0) or second motion by speed (twice at 30 fps) and poses
    it; func_0055BC80's result, -1 when there is no such motion. */
-s8 func_0055CE10(DrawObjFull *o, u16 layer, s32 which, f32 speed);
-s8 func_0055CE10(DrawObjFull *o, u16 layer, s32 which, f32 speed) {
+s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which);
+s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which) {
     void **m = (void **)o->model;
     s32 first = (which != 0) ^ 1;
     void *anim;
@@ -1844,3 +1844,54 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
 }
 
 #endif
+
+/* Starts motion on every layer the set has (from start, blending over blend frames) and notes
+   it in each layer. */
+void func_0055BBD0(DrawObjFull *o, MotionSet *ms, s32 motion, f32 start, f32 blend) {
+    u32 i;
+
+    for (i = 0; i < ms->nlayers; i++) {
+        func_0055B6D0(o, ms, motion, i, start, blend);
+        ((ObjLayer *)((u8 *)o + i * 0x20 + 0x1E4))->motion = motion;
+    }
+}
+
+/* A frame of o's motion with two layers at speed: both layers advance, layer 0 is mixed in by
+   its blend position, and the pose is rebuilt; the result is layer 0's. */
+u8 func_005F2C80(DrawObjFull *o, f32 speed) {
+    u8 r;
+
+    func_00543410(o, speed);
+    func_0055CE10(o, 0, speed, 1);
+    func_0055BE60(o, 1, speed);
+    r = func_0055CE10(o, 0, speed, 0);
+    func_0055CB30(o, 0, ((ObjLayer *)&o->unk1E4)->blendPos, 1.0f - ((ObjLayer *)&o->unk1E4)->blendPos);
+    func_0055C3D0(o, *(ObjAnim **)o->model);
+    return r;
+}
+
+/* Starts motion set ms on anim's layer 0 at frame start and fills layer l: the start, the
+   motion's length, its loop frame (not below 0) and loop flag. */
+void func_0055C540(void *anim, ObjLayer *l, s32 ms, f32 start) {
+    l->start = start;
+    flSetMotionEx(anim, ms, 0);
+    func_00192BD0(anim, 0, l->start);
+    l->unk4 = flGetMotionSetTime(ms);
+    l->unkC = flGetMotionSetLoopInfo(ms, &l->unk8);
+    if (l->unk8 < 0.0f) {
+        l->unk8 = 0.0f;
+    }
+}
+
+/* The same as func_005F2C80. */
+u8 func_00580E50(DrawObjFull *o, f32 speed) {
+    u8 r;
+
+    func_00543410(o, speed);
+    func_0055CE10(o, 0, speed, 1);
+    func_0055BE60(o, 1, speed);
+    r = func_0055CE10(o, 0, speed, 0);
+    func_0055CB30(o, 0, ((ObjLayer *)&o->unk1E4)->blendPos, 1.0f - ((ObjLayer *)&o->unk1E4)->blendPos);
+    func_0055C3D0(o, *(ObjAnim **)o->model);
+    return r;
+}

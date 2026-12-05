@@ -1413,3 +1413,27 @@ void func_00680BC0(u8 g, u8 own) {
     }
     func_00680AB0(D_00470090.groupPos[g], D_00470090.groupArg[g]);
 }
+
+void *func_00680880(void);
+
+/* A new entry from func_00680880 with src's 0x34 bytes (when given) copied in at 4 and b at 1. */
+void *func_00680950(void *src, s32 b) {
+    u8 *e;
+
+    if ((e = func_00680880()) != NULL) {
+        if (src != NULL) {
+            memcpy(e + 4, src, 0x34);
+        }
+        e[1] = b;
+    }
+    return e;
+}
+
+/* Clears the first push record's first byte when it is 1 and its second byte is v. */
+void func_006BE560(s8 v) {
+    u8 *p = (u8 *)D_00386610;
+
+    if (p[0] == 1 && p[1] == v) {
+        p[0] = 0;
+    }
+}

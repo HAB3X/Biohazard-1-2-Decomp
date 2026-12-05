@@ -40,6 +40,7 @@ void adxt_eos_entry(ADXT adxt);
 
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_set_outpan
 void adxt_set_outpan(ADXT adxt) {
+    /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */
     Sint32 i;
     Sint32 num_chan;
     Sint32 def_pan[2];

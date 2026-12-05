@@ -823,3 +823,129 @@ void func_00578AA0(u8 group, u8 sub, s8 v) {
         }
     }
 }
+
+extern s16 D_006FD620[];        /* per enemy type */
+
+s8 func_005CD380(f32 *pos, s8 a, s8 b, s8 c);
+s8 func_005CD130(f32 *pos, s8 a, s8 b, s8 c, s8 d);
+void func_005773B0(EnemyRec *e, f32 *pos, s32 a, s32 b, s8 c);
+
+/* What func_006A2240 fills in. */
+typedef struct {
+    u8 unk0[0x10];
+    s16 unk10;          /* 0x10 */
+    s16 unk12;          /* 0x12: a countdown */
+    u8 unk14[2];
+    s16 unk16;          /* 0x16 */
+    u8 unk18;           /* 0x18 */
+} EnemyPlace;
+
+/* Sets t's countdown (unk12) to ten times the slot's unk3C, or 150 when that is not positive. */
+void func_006A2010(EnemySlot *e, EnemyPlace *t) {
+    s16 n = e->unk3C * 10;
+
+    t->unk12 = n;
+    if (n <= 0) {
+        t->unk12 = 150;
+    }
+}
+
+/* The slot's type's entry in D_006FD620. */
+s16 func_006A2040(EnemySlot *e) {
+    return D_006FD620[e->type];
+}
+
+/* Whether the slot's unk44 is 1. */
+s8 func_006A2080(EnemySlot *e) {
+    s8 r = 0;
+
+    if (e->unk44 == 1) {
+        r = 1;
+    }
+    return r;
+}
+
+/* Places t from record e: its unk10 and unk16 from the record's position and v (func_005CD380,
+   func_005CD130), its countdown, then func_005773B0. */
+void func_006A2240(EnemyRec *e, EnemyPlace *t, s32 a, s32 b, s8 *v, s32 c) {
+    f32 pos[3];
+
+    pos[0] = e->pos[0];
+    pos[1] = e->pos[1];
+    pos[2] = e->pos[2];
+    t->unk10 = func_005CD380(pos, v[1], v[2], v[0]);
+    t->unk16 = func_005CD130(pos, v[1], v[2], v[0], (s8)t->unk10);
+    func_006A2010((EnemySlot *)e, t);
+    func_005773B0(e, pos, a, b, (s8)c);
+    t->unk18 = 0;
+}
+
+void func_006A2870(void);
+extern s8 D_0048BF88[];
+
+/* Sets t's unk18 from record e: 8 when its unk2E is 0; 0x14 or 0x15 (by func_006A2080) with bit
+   0 of unk45, 0x16 with bit 1; otherwise 10 when D_0048BF88 is set, after func_006A2870. */
+s32 func_006A2330(EnemyRec *e, EnemyPlace *t) {
+    if (e->unk27[7] == 0) {
+        t->unk18 = 8;
+    } else if (e->unk45[0] & 1) {
+        if (func_006A2080((EnemySlot *)e)) {
+            t->unk18 = 0x14;
+        } else {
+            t->unk18 = 0x15;
+        }
+    } else if (e->unk45[0] & 2) {
+        t->unk18 = 0x16;
+    } else {
+        func_006A2870();
+        if (D_0048BF88[0] != 0) {
+            t->unk18 = 10;
+        }
+    }
+    return 0;
+}
+
+/* Draws the two lines D_0070E280[0] and [1] at (0x188, 0x198) and (0x1D0, 0x198) in color. */
+#ifdef NON_MATCHING   /* the original masks color on entry (1 off): it matches when func_001B3720 takes an s32 color, which breaks func_00574D30 */
+void func_00574E70(u16 color) {
+    func_001B3720(0, 0x188, 0x198, color, 0x18, (u8 *)D_0070E280[0]);
+    func_001B3720(0, 0x1D0, 0x198, color, 0x18, (u8 *)D_0070E280[1]);
+}
+#endif
+
+/* Steps e's unk40 through list; back to 0 at a negative entry. */
+void func_006A1FE0(EnemyRec *e, s8 *list) {
+    e->unk3B[5]++;
+    if (list[e->unk3B[5]] < 0) {
+        e->unk3B[5] = 0;
+    }
+}
+
+typedef struct {
+    s16 x0, y0, x1, y1;
+    u32 color;
+} SpriteBox;
+
+void net_flps0004(SpriteBox *b);
+
+/* Draws a box in color round w by h cells of 24 at x, y. */
+void func_005750B0(s16 x, s16 y, s16 w, s16 h, u32 color) {
+    SpriteBox b;
+
+    b.x0 = x - 3;
+    b.y0 = y - 1;
+    b.x1 = x + w * 24 + 5;
+    b.y1 = y + h * 24 + 3;
+    b.color = color;
+    net_flps0004(&b);
+}
+
+/* Whether record e has bit 0 of unk45, unk44 at 1 and its set's timer off (0xFF). */
+s8 func_006A20A0(EnemyRec *e) {
+    s8 r = 0;
+
+    if ((e->unk45[0] & 1) && e->unk44 == 1 && D_00386310[e->unk0[0]] == 0xFF) {
+        r = 1;
+    }
+    return r;
+}

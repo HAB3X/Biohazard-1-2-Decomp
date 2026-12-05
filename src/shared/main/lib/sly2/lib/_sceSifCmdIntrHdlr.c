@@ -34,6 +34,7 @@ static inline void *SetHandlerGP(void *const *home) {
 int _sceSifCmdIntrHdlr(void) {
     qword buf[7];
     CmdData *cd = &D_0044EDD8;
+    /* match: variables pinned to registers; no form without the pins has been shown to match. */
     register CmdHdr *pkt asm("$7") = cd->pktbuf;
     int size = *(volatile unsigned char *)&pkt->size;
     void (*func)(void *, void *);

@@ -121,6 +121,17 @@ void func_00540670(s32 row, s32 bit, s32 col) {
     D_0048AFB0[row][(u8)col] |= 1 << bit;
 }
 
+/* Sets or clears a bit of row's word 2 and tells the others. */
+void func_00540E10(u8 row, u8 bit, s32 on) {
+    if (on != 0) {
+        D_0048AFB0[row][2] |= 1 << bit;
+        func_0064C0A0(row, bit, 1, 2);
+    } else {
+        D_0048AFB0[row][2] &= ~(1 << bit);
+        func_0064C0A0(row, bit, 0, 2);
+    }
+}
+
 void func_005406B0(s32 row, s32 bit, s32 col) {
     func_00540670(row, bit, col);
     func_0064C0A0(row, bit, 1, col);
@@ -135,6 +146,13 @@ extern u8 D_0048AE10[];         /* flags, a bit each */
 
 s32 func_005409B0(u32 n) {
     return (D_0048AE10[n >> 3] & (1 << (n & 7))) != 0;
+}
+
+/* Sets flag n of D_0048AE10 (0 to 0x7F). */
+void func_00540970(u32 n) {
+    if (n < 0x80) {
+        D_0048AE10[n >> 3] |= 1 << (n & 7);
+    }
 }
 
 extern u16 D_0048BDE0[];        /* the map levels shown, a bit each */
@@ -299,3 +317,46 @@ void func_0064C130(u8 *m) {
     }
 }
 #endif
+
+/* Whether bit of row's word 3 is set. */
+s32 func_00551BA0(u16 row, u8 bit) {
+    u16 w = D_0048AFB0[row][3];
+
+    return (w & (1 << bit)) != 0;
+}
+
+/* Whether bit of row's word 0 is set. */
+s32 func_00551BE0(u16 row, u8 bit) {
+    u16 w = D_0048AFB0[row][0];
+
+    return (w & (1 << bit)) != 0;
+}
+
+#include "options.h"
+
+void func_005408A0(u8 a, u8 b);
+void *func_00551820(u8 id);
+extern u8 D_00476DC5[];         /* per player */
+
+/* For character o leaving zone unkAD0: when it is our player, func_005408A0 with the room and
+   the zone, and again with the zone record's unk44 and unk48 when that record's unk30 is 0;
+   clears our player's D_00476DC5. */
+void func_00540750(u8 *o) {
+    u8 *z;
+
+    if (o[3] == D_0048BF60.unk1D) {
+        func_005408A0(D_00306590.unk1C, o[0xAD0]);
+    }
+    D_00476DC5[D_0048BF60.unk1D] = 0;
+    z = func_00551820(o[0xAD0]);
+    if (z != NULL && z[0x30] == 0 && o[3] == D_0048BF60.unk1D) {
+        func_005408A0(z[0x44], z[0x48]);
+    }
+}
+
+/* Shows map level n (0 to 15). */
+void func_005409E0(u32 n) {
+    if (n < 0x10) {
+        D_0048BDE0[0] |= 1 << n;
+    }
+}

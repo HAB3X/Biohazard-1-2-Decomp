@@ -1,5 +1,6 @@
 #include "common.h"
 #include "thing.h"
+#include "object.h"
 
 /* GAME.BIN: a thing's distance and direction to its target, from the relation tables that
    relations.c fills each frame. */
@@ -21,6 +22,10 @@ typedef struct {
 
 extern Relation D_00385490[8][50];      /* players to things */
 extern Relation D_003844F0[10][50];     /* NPCs to things */
+extern DrawObjFull D_00476DD0[];        /* the players */
+extern Npc D_003E8230[];                /* the NPCs */
+
+f32 func_00341860(f32 x);               /* square root */
 
 /* How far player p is from t. */
 f32 func_00579440(Thing *t, s8 p) {
@@ -117,4 +122,84 @@ void func_00579A40(Thing *t, ObjHead *target) {
             t->unkBD8 = func_00579960(t, target->index);
         }
     }
+}
+
+/* How far player p is from t: measured afresh when t's flag 0x40 is set and the player is not
+   at t's height, else from the relation table. */
+f32 func_005794A0(Thing *t, s8 p) {
+    f32 dx;
+    f32 dz;
+
+    if (t == NULL) {
+        return 0.0f;
+    }
+    if ((t->unkC94 & 0x40) && t->pos[1] != D_00476DD0[p].unk38[1]) {
+        dx = D_00476DD0[p].unk38[0] - t->pos[0];
+        dz = D_00476DD0[p].unk38[2] - t->pos[2];
+        return func_00341860(dx * dx + dz * dz);
+    }
+    return D_00385490[p & 3][t->index].dist;
+}
+
+/* The same for NPC n. */
+f32 func_00579870(Thing *t, s8 n) {
+    f32 dx;
+    f32 dz;
+
+    if (t == NULL) {
+        return 0.0f;
+    }
+    if ((t->unkC94 & 0x40) && t->pos[1] != D_003E8230[n].unk38[1]) {
+        dx = D_003E8230[n].unk38[0] - t->pos[0];
+        dz = D_003E8230[n].unk38[2] - t->pos[2];
+        return func_00341860(dx * dx + dz * dz);
+    }
+    return D_003844F0[n][t->index].dist;
+}
+
+/* Player p's direction from t, as the relation table has it. */
+u16 func_005796E0(Thing *t, s8 p) {
+    if (t == NULL) {
+        return 0;
+    }
+    return D_00385490[p & 3][t->index].angle;
+}
+
+/* Whether player p is hidden from t. */
+u8 func_00579740(Thing *t, s8 p) {
+    if (t == NULL) {
+        return 0;
+    }
+    return D_00385490[p & 3][t->index].hidden;
+}
+
+/* t's distance to target, measured (func_005794A0 / func_00579870); keeps last frame's. */
+f32 func_00579AD0(Thing *t, ObjHead *target) {
+    f32 d = t->unkBD4;
+
+    if (target == NULL) {
+        return d;
+    }
+    t->unkC3C = d;
+    if (target->type == 0) {
+        d = func_005794A0(t, target->index);
+    } else if (target->type == 1) {
+        d = func_00579870(t, target->index);
+    }
+    return d;
+}
+
+/* target's direction relative to t's heading. */
+s16 func_00579B30(Thing *t, ObjHead *target) {
+    s16 a = t->unkBD8;
+
+    if (target == NULL) {
+        return a;
+    }
+    if (target->type == 0) {
+        a = func_005795F0(t, target->index);
+    } else if (target->type == 1) {
+        a = func_00579960(t, target->index);
+    }
+    return a;
 }

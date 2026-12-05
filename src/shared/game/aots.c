@@ -1099,3 +1099,79 @@ void func_00591160(DoorZone *z) {
     o->unkABB = z->model;
 }
 #endif
+
+extern u32 D_0048AD90[];
+extern u32 D_0048AC10[][0x10];
+
+/* Sets flag n when it is not set yet: an event flag (which 0, told to the others) or one of
+   D_0048AC10's first row. */
+#ifdef NON_MATCHING   /* the second half keeps the flag number and its word index in other registers (5 off) */
+void func_00593920(s32 which, s32 n) {
+    u32 w;
+    s32 k;
+    s32 i;
+
+    if (which == 0) {
+        w = D_0048AD90[(u32)(u16)n >> 5];
+        if (!(w & (1 << ((u16)n & 0x1F)))) {
+            func_005403E0((u16)n, 1);
+        }
+    } else {
+        k = (u16)n;
+        i = k >> 5;
+        k &= 0x1F;
+        if (!(D_0048AC10[0][i] & (1 << k))) {
+            D_0048AC10[0][i] |= 1 << k;
+        }
+    }
+}
+#endif
+
+/* The state (2 or 6) of the first type-6 area whose unk54 is id that is in one of those states;
+   -1 when there is none (or all 0x80 areas are in use). */
+s32 func_00550E90(u8 id) {
+    Aot *a;
+    s32 state;
+
+    if (D_0023BD88 == 0x80) {
+        return -1;
+    }
+    a = D_0023BD90;
+    while (a != NULL) {
+        if (a->type != 6) {
+            a = a->prev;
+        } else if (FIELD(a, s32, 0x54) != id) {
+            a = a->prev;
+        } else {
+            switch (state = FIELD(a, s32, 0x4C)) {
+            case 6:
+            case 2:
+                return state;
+            }
+            a = a->prev;
+        }
+    }
+    return -1;
+}
+
+Aot *func_00590BF0(s32 a);
+
+/* A new area of type 0x86 from func_00590BF0: src's 0x20 bytes at its start, b and c at 0x20
+   and 0x24, 0x80 bytes cleared from 0x40, unk3C set. NULL when there is no room. */
+Aot *func_00595FF0(void *src, s32 b, s32 c) {
+    Aot *a = func_00590BF0(0);
+
+    if (a == NULL) {
+        return a;
+    }
+    a->type = 0x86;
+    FIELD(a, u8, 0x31) = 0;
+    FIELD(a, u8, 0x3D) = 0;
+    FIELD(a, u8, 0x32) = 0;
+    memcpy(a, src, 0x20);
+    FIELD(a, s32, 0x20) = b;
+    FIELD(a, s32, 0x24) = c;
+    memset((u8 *)a + 0x40, 0, 0x80);
+    FIELD(a, u8, 0x3C) = 1;
+    return a;
+}

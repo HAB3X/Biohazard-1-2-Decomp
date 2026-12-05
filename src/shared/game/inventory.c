@@ -183,3 +183,10 @@ void func_005C15E0(DrawObjFull *p) {
     }
 }
 #endif
+
+s32 func_00583EA0(u8 i, s32 mask);
+
+/* Whether item slot's type lacks flag 1. */
+s32 func_005C11E0(DrawObjFull *o, u8 slot) {
+    return func_00583EA0(slot, 1) == 0;
+}

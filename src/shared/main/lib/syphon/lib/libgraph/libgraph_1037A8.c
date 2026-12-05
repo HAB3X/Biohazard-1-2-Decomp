@@ -13,6 +13,7 @@ extern int scePrintf(const char *fmt, ...);
 #define VIF1_STAT (*(volatile unsigned int *)0x10003C00)
 #define GIF_STAT  (*(volatile unsigned int *)0x10003020)
 
+/* match: variables pinned to registers; no form without the pins has been shown to match. */
 #define R(a) ({ register unsigned int *p_ asm("$2") = (unsigned int *)(a); __asm__("" : "=r"(p_) : "0"(p_)); *p_; })
 #define MAX_CNT 0x1000000
 

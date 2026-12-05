@@ -230,6 +230,7 @@ s8 func_005CCF30(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
    already there. */
 s8 func_005CCE40(s8 from, s8 to, s8 *next);
 s8 func_005CCE40(s8 from, s8 to, s8 *next) {
+    /* match: the loop is written with gotos because that form compiles to the original. */
     s32 steps;
     s8 *tbl = D_006D8EB0[D_003065AA[0]];
     s8 *p;
@@ -578,6 +579,7 @@ void net_flps0004(SpriteBox *b);
    test first, as pools.c's func_006B9650. */
 void func_005D1B20(Sprite2 *s, s32 n, u32 color, s32 opaque);
 void func_005D1B20(Sprite2 *s, s32 n, u32 color, s32 opaque) {
+    /* match: the loop is written with gotos because that form compiles to the original. */
     u32 tex;
     SpriteBox b;
     SpriteQuad q;
@@ -2109,4 +2111,293 @@ void func_005CE2F0(void) {
         func_0064F8C0();
         break;
     }
+}
+
+extern DrawObjFull *D_00360100[];       /* the players' pool */
+
+/* The first free player slot (its number goes into kind); NULL when all 8 are taken. */
+DrawObjFull *func_005C0650(void) {
+    DrawObjFull *p = D_00360100[0];
+    s32 i;
+
+    if (p == NULL) {
+        return NULL;
+    }
+    for (i = 0; i < 8; i++, p++) {
+        if (p->active == 0) {
+            p->kind = i;
+            return p;
+        }
+    }
+    return NULL;
+}
+
+extern s8 D_0023BE80;                   /* how many bytes D_0070E4F0 holds */
+extern s8 D_0070E4F0[];
+
+/* Adds v to the byte list D_0070E4F0. */
+void func_005C00B0(u8 v) {
+    D_0070E4F0[D_0023BE80] = v;
+    D_0023BE80++;
+}
+
+extern s8 D_0023BE84;                   /* how many bytes D_0070E510 holds */
+extern s8 D_0070E510[];
+
+/* Whether v is 0xFF or in one of the byte lists D_0070E510 and D_0070E4F0. */
+s32 func_005C0020(s32 v) {
+    s32 i;
+
+    if (v == 0xFF) {
+        return 1;
+    }
+    for (i = 0; i < D_0023BE84; i++) {
+        if (D_0070E510[i] == v) {
+            return 1;
+        }
+    }
+    for (i = 0; i < D_0023BE80; i++) {
+        if (D_0070E4F0[i] == v) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+typedef struct {
+    u16 id;
+    u8 unk2[10];
+} Entry358F00;
+
+extern Entry358F00 D_00358F00[];        /* ends with id 999 */
+
+/* The index of id in D_00358F00; 999 when it is not there. */
+u16 func_005D1FF0(u16 id) {
+    u16 r = 999;
+    u16 i;
+    s32 cur;
+
+    for (i = 0; (cur = D_00358F00[i].id) != 999; i++) {
+        if (id == cur) {
+            r = i;
+            break;
+        }
+    }
+    return r;
+}
+
+/* The byte after the first byte of the first string in list (NULL ends it) that starts with v;
+   NULL when none does. */
+s8 *func_005CD060(s8 v, s8 *strings) {
+    s8 **list = (s8 **)strings;
+    s8 *p;
+
+    for (p = *list++; p != NULL; p = *list++) {
+        if (*p++ == v) {
+            return p;
+        }
+    }
+    return NULL;
+}
+
+/* D_0023BEA4's work as func_005D2170 reads it. */
+typedef struct {
+    u8 unk0[0x31C];
+    u16 unk31C;         /* 0x31C: counts 0 to 0x1F, a step per sprite drawn */
+    u8 unk31E[0x525 - 0x31E];
+    u8 unk525;          /* 0x525: a bit per entry */
+    s8 unk526;          /* 0x526: how many entries count */
+    u8 unk527[0x530 - 0x527];
+    s32 unk530[3];      /* 0x530: per entry (2: does not count) */
+} Work23BEA4;
+
+/* Counts in unk526 of D_0023BEA4's work the first three entries whose bit of unk525 is set and
+   whose unk530 word is not 2. */
+void func_005D2170(void) {
+    u16 i;
+
+    ((Work23BEA4 *)D_0023BEA4)->unk526 = 0;
+    for (i = 0; i < 3; i++) {
+        if (((Work23BEA4 *)D_0023BEA4)->unk525 & (1 << i)) {
+            if (((Work23BEA4 *)D_0023BEA4)->unk530[i] != 2) {
+                ((Work23BEA4 *)D_0023BEA4)->unk526++;
+            }
+        }
+    }
+}
+
+s32 rescache_lookup_current(s32 id);
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+void rescache_alloc_load_variantA(s32 id, void *buf);
+extern char D_0070AC40[];
+
+/* Loads the picture named D_0070AC40 as resource 0x2600 unless it is loaded already. */
+void func_005D21E0(void) {
+    void *buf;
+
+    if (rescache_lookup_current(0x2600) == 0) {
+        buf = (void *)D_00306590.unk4C;
+        if (gfx_decode_image_dispatch(D_0070AC40, buf, 1, 0) != 0) {
+            rescache_alloc_load_variantA(0x2600, buf);
+        }
+    }
+}
+
+void func_001AE8E0(s32 i);
+void func_001AE290(void);
+extern SpriteQuad D_006D8F60;
+
+/* Draws the quad D_006D8F60 with resource 0x4000's texture when that is loaded. */
+void func_005CEBF0(void) {
+    u32 tex;
+
+    tex = rescache_lookup_current(0x4000);
+    if (tex != 0) {
+        func_001AE8E0(0);
+        func_001AE290();
+        flSetRenderState(0xD, 0);
+        flSetRenderState(0x5F, 5);
+        flSetRenderState(0x60, 0);
+        flSetRenderState(0x63, 0);
+        flSetRenderState(0x6C, 0);
+        func_0019CD60(1, &tex);
+        flSetRenderState(4, tex);
+        func_001AE430(4, 5);
+        func_001AAB10(&D_006D8F60);
+    }
+}
+
+/* What func_005D1D50 draws a picture at. */
+typedef struct {
+    s32 unk0;
+    s16 unk4;
+    s16 unk6;
+    s16 w;
+    s16 h;
+} SpriteAt;
+
+void func_005D1D50(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
+extern u8 D_006D9A78[];
+extern Sprite2 D_006D9A60[];
+extern SpritePicW D_006D98F0[];
+
+/* Draws the picture D_006D9A78 (0x20 by 0x19) and the two sprites of D_006D9A60, and steps the
+   work's unk31C. */
+void func_005D2050(void) {
+    SpriteAt at;
+
+    at.unk0 = 5;
+    at.unk4 = ((Work23BEA4 *)D_0023BEA4)->unk31C;
+    at.w = 0x20;
+    at.h = 0x19;
+    at.unk6 = 0;
+    func_005D1D50(D_006D9A78, &at, 1, 0xFF804000, 0);
+    func_005D1B20(D_006D9A60, 2, -1, 0);
+    ((Work23BEA4 *)D_0023BEA4)->unk31C = (((Work23BEA4 *)D_0023BEA4)->unk31C + 1) & 0x1F;
+}
+
+/* Draws picture n + 5 of D_006D98F0 (0x20 square) and steps the work's unk31C. */
+void func_005D20E0(u16 n) {
+    SpriteAt at;
+
+    at.unk0 = 5;
+    at.unk4 = ((Work23BEA4 *)D_0023BEA4)->unk31C;
+    at.w = 0x20;
+    at.h = 0x20;
+    at.unk6 = 0;
+    func_005D1D50(&D_006D98F0[n + 5], &at, 1, 0xFF804000, 0);
+    ((Work23BEA4 *)D_0023BEA4)->unk31C = (((Work23BEA4 *)D_0023BEA4)->unk31C + 1) & 0x1F;
+}
+
+void func_00541150(u8 *j);
+
+/* A job: step 0 sets its matrix (0x30) to identity and goes on as step 1, func_00541150; step
+   2 idles. */
+void func_005410F0(u8 *j) {
+    switch (j[4]) {
+    case 0:
+        j[4]++;
+        flmatInit((f32 *)(j + 0x30));
+    case 1:
+        func_00541150(j);
+        break;
+    case 2:
+        break;
+    }
+}
+
+void func_005BB710(s32 slot, DrawObjFull *obj);
+void func_001B0E90(void);
+
+/* func_005BB710 for the four players, then func_001B0E90. */
+void func_005BFF40(void) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        func_005BB710(i, &D_00476DD0[i]);
+    }
+    func_001B0E90();
+}
+
+/* An entry of the pool D_00360104 as func_005C06B0 reads it. */
+typedef struct {
+    s8 active;          /* 0x0 */
+    s8 unk1;
+    u8 type;            /* 0x2 */
+    u8 unk3[0x1198 - 0x3];
+    s32 unk1198;        /* 0x1198: taken */
+    s32 unk119C;
+} Pool11A0;
+
+extern Pool11A0 *D_00360104[];
+
+/* The first free slot of D_00360104's 16 (not in use, unk1198 clear): made type 10 and taken. */
+void *func_005C06B0(void) {
+    Pool11A0 *p = D_00360104[0];
+    s32 i;
+
+    if (p == NULL) {
+        return NULL;
+    }
+    for (i = 0; i < 0x10; i++, p++) {
+        if (p->active == 0 && p->unk1198 == 0) {
+            p->type = 10;
+            p->unk1198 = 1;
+            return p;
+        }
+    }
+    return NULL;
+}
+
+/* Fills both byte lists with 0x88 and empties them, then copies n bytes from src into
+   D_0070E510. */
+void func_005BFFA0(void *src, s8 n) {
+    memset(D_0070E510, 0x88, 0x20);
+    memset(D_0070E4F0, 0x88, 0x20);
+    D_0023BE84 = 0;
+    D_0023BE80 = 0;
+    memcpy(D_0070E510, src, n);
+    D_0023BE84 = n;
+}
+
+void func_001CFC50(void);
+extern char D_0070A7A0[];
+
+/* func_001CFC50, then loads the picture named D_0070A7A0 as resource 0x4000 unless it is loaded
+   already. */
+void func_005CEB60(void) {
+    void *buf;
+
+    func_001CFC50();
+    if (rescache_lookup_current(0x4000) == 0) {
+        buf = (void *)D_00306590.unk4C;
+        if (gfx_decode_image_dispatch(D_0070A7A0, buf, 1, 0) != 0) {
+            rescache_alloc_load_variantA(0x4000, buf);
+        }
+    }
+}
+
+/* Whether bit 0 of the game state's byte 0x3E is set. */
+s32 func_005C0DF0(void) {
+    return (FIELD(&D_0048BF60, u8, 0x3E) & 1) != 0;
 }

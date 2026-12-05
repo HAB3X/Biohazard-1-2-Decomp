@@ -1268,3 +1268,178 @@ char *func_006A4E40(char *key) {
     }
     return NULL;
 }
+
+void func_006A71D0(s32 a, s32 b, s32 c, s32 d, s32 e);
+void func_006B42E0(s32 a, s32 b, s32 c, s32 d, s32 e);
+
+/* For an entry in use whose record (unk94) names something (its byte 1 not 0xFF):
+   func_006A71D0, or func_006B42E0 when the entry's unk4D is set, with the record's three bytes. */
+void func_006B4400(s32 unused, s32 b, s32 c, u8 *e);
+#ifdef NON_MATCHING   /* b is kept in t1 where the original uses t2 (3 off) */
+void func_006B4400(s32 unused, s32 b, s32 c, u8 *e) {
+    u8 *d;
+    s32 x;
+    s32 y;
+    s32 n;
+
+    if (e[0] != 0) {
+        d = FIELD(e, u8 *, 0x94);
+        if (d != NULL) {
+            x = d[1];
+            if (x != 0xFF) {
+                y = d[0];
+                n = d[2];
+                if (e[0x4D] == 0) {
+                    func_006A71D0(x, y, n + 1, b, c);
+                } else {
+                    func_006B42E0(x, y, n + 1, b, c);
+                }
+            }
+        }
+    }
+}
+#endif
+
+typedef struct {
+    u16 id;
+    u8 unk2[10];
+} Entry358F00;
+
+extern Entry358F00 D_00358F00[];        /* ends with id 999 */
+
+/* The index of id in D_00358F00; -1 when it is not there. */
+s32 func_006AAFC0(s32 id) {
+    Entry358F00 *e = D_00358F00;
+    s32 i = 0;
+
+    for (;;) {
+        if (e->id == 999) {
+            return -1;
+        }
+        if (e->id == id) {
+            return i;
+        }
+        e++;
+        i++;
+    }
+}
+
+extern char D_007204E0[];
+extern char D_0070DDD0[];       /* a format with one %s */
+extern char D_0070DDE8[];
+
+/* The text for D_0023BFBC's unk3040 (formatted from its string at 8, or D_0070DDE8 when there
+   is none) in D_007204E0; clears unk3073. */
+char *func_006B59B0(void) {
+    if (FIELD(D_0023BFBC, u8 *, 0x3040) != NULL) {
+        sprintf(D_007204E0, D_0070DDD0, FIELD(D_0023BFBC, u8 *, 0x3040) + 8);
+    } else {
+        strcpy(D_007204E0, D_0070DDE8);
+    }
+    FIELD(D_0023BFBC, u8, 0x3073) = 0;
+    return D_007204E0;
+}
+
+extern u8 D_00723F9F[];
+
+/* In modes 0 to 2 (D_00723F9F): clears the map screen's first four bytes and its unk33B4. */
+void func_006AC370(void) {
+    u8 *m = (u8 *)&D_00720BE0;
+
+    switch (D_00723F9F[0]) {
+    case 0:
+    case 1:
+    case 2:
+        m[3] = 0;
+        m[2] = 0;
+        m[1] = 0;
+        m[0] = 0;
+        m[0x33B4] = 0;
+        break;
+    }
+}
+
+extern u8 *D_00720B84[];
+
+/* Whether D_00720B84's record differs from (a, b, c): its bytes 0 and 1 and its word at 2. */
+s32 func_006B1CB0(s32 a, s32 b, s32 c) {
+    u8 *p = D_00720B84[0];
+
+    if (p[0] != a) {
+        return 1;
+    }
+    if (FIELD(p, u16, 0x2) != c) {
+        return 1;
+    }
+    return p[1] != b;
+}
+
+extern s16 D_006FFC30[][5];
+
+/* How many of row n's first four entries of D_006FFC30 are in use (not -1). */
+s32 func_006AF450(s32 n) {
+    s16 *p = D_006FFC30[n];
+    s32 c = 0;
+    s32 i;
+
+    for (i = 1; i < 5; i++, p++) {
+        if (*p != -1) {
+            c++;
+        }
+    }
+    return c;
+}
+
+s32 func_001B6980(s32 flag);
+s32 func_005409B0(u32 n);
+
+/* Takes the count from D_0023BFB4's first byte into the map work's unk3078 and counts how many
+   of that many flags are set (all of them while flag 0x5B is). */
+s32 func_006B6C00(void) {
+    s32 n;
+    s32 i;
+
+    if (D_0023BFB4 == 0) {
+        return 0;
+    }
+    FIELD(D_0023BFBC, s16, 0x3078) = *(u8 *)D_0023BFB4;
+    for (i = 0, n = 0; i < FIELD(D_0023BFBC, s16, 0x3078); i++) {
+        if (func_001B6980(0x5B) == 0) {
+            if (func_005409B0(i) == 1) {
+                n++;
+            }
+        } else {
+            n++;
+        }
+    }
+    return n;
+}
+
+int flSetRenderState(int state, u32 value);
+void func_001A0170(s32 a, s32 b);
+void func_006A8A90(u8 *w);
+void Loading_Request(void);
+
+/* Draws the map work (func_006A8A90) and the loading request with their render states. */
+void func_006B9390(void) {
+    flSetRenderState(0x6C, 1);
+    func_001A0170(0, 0);
+    flSetRenderState(0xD, 0);
+    flSetRenderState(0x5F, 5);
+    flSetRenderState(0x60, 0);
+    flSetRenderState(0x6C, 0);
+    func_006A8A90(D_0023BFBC);
+    flSetRenderState(0x6C, 1);
+    Loading_Request();
+    flSetRenderState(0x5F, 5);
+    flSetRenderState(0x60, 0);
+}
+
+void func_006ADE30(s32 a, u8 *out);
+extern u8 D_007205E0[];
+
+/* func_006ADE30 into D_007205E0; returns that buffer's part at 0x54. */
+u8 *func_006AEF10(s32 a) {
+    func_006ADE30(a, D_007205E0);
+    return D_007205E0 + 0x54;
+}

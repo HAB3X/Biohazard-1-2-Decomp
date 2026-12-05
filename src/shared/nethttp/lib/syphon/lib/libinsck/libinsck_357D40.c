@@ -18,6 +18,7 @@ int sceInsockGetErrnoMode(void);
 // src: SYPHON src/lib/libinsck/libinsck_357D40.c my_malloc
 int my_malloc(void) __asm__("xmalloc");
 int my_malloc(void) {
+    /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */
     int a0, v0;
     int cond;
 

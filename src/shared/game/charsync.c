@@ -1569,3 +1569,64 @@ s16 func_005C6480(u8 *c, DrawObjFull *p) {
     }
     return (s16)(s32)r;
 }
+
+#include "item.h"
+
+ItemInfo *func_00583E30(u8 i);
+extern u8 D_006D8AB0[][8];
+extern u8 D_00389740[0x10];
+
+/* Copies the 8 bytes that o's current item slot's kind (its info's unk10) has in D_006D8AB0 to
+   D_00389748; 0 when the item has none. */
+s32 func_005C2250(DrawObjFull *o) {
+    s8 k = FIELD(func_00583E30(o->unkC84[D_00389740[0]]), s8, 0x10);
+    u32 i;
+
+    if (k == -1) {
+        return 0;
+    }
+    for (i = 0; i < 8; i++) {
+        D_00389740[8 + i] = D_006D8AB0[k][i];
+    }
+    return 1;
+}
+
+/* Does nothing. */
+void func_005C3950(void) {
+}
+
+extern u8 (*D_006D8B30[])(DrawObjFull *o, u8 *p);
+
+/* Runs o's current effect (unkC84's entry D_00389740[0]) through its handler in D_006D8B30 and
+   tells the others when o's unkD92 got set; 1 when there is no effect. */
+u8 func_005C22D0(DrawObjFull *o) {
+    u8 r;
+
+    if (o->unkC84[D_00389740[0]] == 0) {
+        return 1;
+    }
+    r = D_006D8B30[D_00389740[8 + D_00389740[1]]](o, &o->unkC84[D_00389740[0]]);
+    if (o->unkD92 != 0) {
+        func_0064C620(o, 7);
+        o->unkD92 = 0;
+    }
+    return r;
+}
+
+s32 func_00584C40(s32 i);       /* items.c takes a u8; the caller here passes the slot as it is */
+void func_006B9B50(u8 slot);
+
+/* func_006B9B50 for item slot when it has no owner or o is its owner (a player's number + 1,
+   an NPC's model + 5). */
+void func_005C6080(DrawObjFull *o, s32 slot) {
+    s32 owner;
+
+    func_00584C40(slot);
+    owner = (u16)D_003967D0[(u8)slot].owner;
+    if (owner != 0) {
+        if ((u16)owner != (o->type == 0 ? o->kind + 1 : o->unkBB4 + 5)) {
+            return;
+        }
+    }
+    func_006B9B50(slot);
+}

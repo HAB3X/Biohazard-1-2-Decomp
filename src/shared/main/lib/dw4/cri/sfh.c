@@ -360,6 +360,7 @@ int SFH_IsEffFtrInf(SfhHn *hn, unsigned char id, int *avail) {
 
 // src: DW4 src/cri/sfh.c searchStmId
 SfhStm *searchStmId(SfhHdr *hdr, int id) {
+    /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */
     SfhStm *stm = &hdr->stm[0];
     SfhStm *found = 0;
     int stmId = stm->id;

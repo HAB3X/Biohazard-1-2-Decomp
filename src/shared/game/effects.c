@@ -259,6 +259,7 @@ void func_00340FC0(f32 s, const f32 *dir, const f32 *p, f32 *out);
 
 /* Puts o's 0x1E4 point s along the line from the camera to e, and e there. */
 #pragma push
+/* match: common-subexpression removal off, so field addresses are not kept in saved registers. */
 #pragma opt_common_subs off
 void func_0055C520(DrawObjFull *o);
 void func_005A4490(DrawObjFull *o, s32 motion, f32 start, f32 blend);
@@ -934,3 +935,221 @@ void func_00556800(DrawObjFull *o, s32 smooth) {
     }
 }
 #endif
+/* Moves t by its unkC0 vector turned by its rotation. */
+void func_00553170(Obj250L *t);
+#ifdef NON_MATCHING   /* the original loads the vector's y and z before the position's (6 off) */
+void func_00553170(Obj250L *t) {
+    Mat44 m;
+    f32 v[3];
+
+    flmatInit(&m);
+    func_00340310(FIELD(t, s16, 0x90), t->unk92, FIELD(t, s16, 0x94), (f32 *)&m);
+    flvecApplyMat33(v, (f32 *)t->unkC0, (f32 *)&m);
+    t->pos.x += v[0];
+    t->pos.y = v[1] + t->pos.y;
+    t->pos.z = v[2] + t->pos.z;
+}
+#endif
+
+typedef struct {
+    u16 id;             /* the effect */
+    u8 unk2[2];
+    u32 flags;
+} EffectKindF;
+
+extern EffectKindF D_006D5660[];
+void func_00554810(Obj250L *p);
+
+/* Sets effect p up as kind 0xF, entry k of D_006D5660 (with b), for owner. */
+void func_00554740(Obj250L *p, s32 k, s32 b, DrawObjFull *owner) {
+    void *def[2];
+
+    p->kind = 0xF;
+    p->unk4 = k;
+    p->unk5 = b;
+    p->update = func_00554810;
+    p->draw = NULL;
+    p->unk32[0] = 0;
+    p->unk32[1] = owner->unkB98;
+    p->flags = D_006D5660[k].flags;
+    p->target = owner;
+    func_00621600(p, D_006D5660[k].id, 0);
+    func_00560400((s32)p, def, (u16)p->unk206);
+    func_00620C50(p, def[0], def[1], (p->flags & 0x800) ? 0 : -1);
+    FIELD(p, void *, 0x98) = owner;
+}
+
+void func_001B7A70(s32 a, s32 b, u8 c, s32 d, s32 e, s32 f, u8 g);
+
+/* func_001B7A70 (0xC) with a and b for an owner whose unk554 or variant is set. */
+void func_00623520(Thing *t, s32 a, s32 b) {
+    s32 k = t->unk554;
+
+    if (k != 0 || t->variant != 0) {
+        func_001B7A70(0xC, a, k, b, 1, 0, t->variant);
+    }
+}
+
+extern s16 D_0023BDBC;          /* effect parts free */
+
+/* An effect part as its pool holds it (EffectPart is its start). */
+typedef struct {
+    s8 used;
+    u8 unk1[0x6F];
+} EffectPartSlot;
+
+/* Takes a free effect part (of the 0x100 at D_00306590.unk84); NULL when none is free. */
+EffectPart *func_00620610(void) {
+    EffectPartSlot *p;
+    s32 i;
+
+    if (D_0023BDBC == 0) {
+        return NULL;
+    }
+    for (p = (EffectPartSlot *)D_00306590.unk84, i = 0; i < 0x100; i++, p++) {
+        if (p->used == 0) {
+            p->used = 1;
+            D_0023BDBC--;
+            return (EffectPart *)p;
+        }
+    }
+    return NULL;
+}
+
+/* A new effect in list `list` drawn by D_00341EB0, with update, b and owner. */
+void func_00620BE0(void *owner, void *update, s32 b, u8 list) {
+    Obj250L *e = func_00620280(NULL, list, 1);
+
+    if (e != NULL) {
+        e->unk0 = 1;
+        e->update = update;
+        e->unk4 = b;
+        e->draw = D_00341EB0;
+        FIELD(e, void *, 0x28) = owner;
+    }
+}
+
+void func_0055D7E0(Obj250L *e);
+extern u8 D_0036397C[];
+
+/* A new effect in list 1 for target, updated by func_0055D7E0, with b. */
+Obj250L *func_0055D750(void *target, s32 b) {
+    Obj250L *e = func_00620280(NULL, 1, 0);
+
+    if (e == NULL) {
+        return NULL;
+    }
+    e->unk0 = 1;
+    e->unk4 = b;
+    e->unk30 = b;
+    FIELD(e, u8, 0x1FE) = 1;
+    e->target = target;
+    e->update = func_0055D7E0;
+    e->draw = D_00341EB0;
+    e->unk1F4 = D_0036397C;
+    return e;
+}
+
+f32 func_00191950(u32 a);
+void flmatRotY33(Mat44 *m, f32 a);
+void flvecApplyMat33_2(f32 *v, const f32 *m);
+
+/* Turns the vector v round the y axis by ang (0x10000 a turn). */
+void func_006215A0(f32 *v, s32 ang) {
+    Mat44 m;
+
+    flmatInit(&m);
+    flmatRotY33(&m, func_00191950((u16)ang));
+    flvecApplyMat33_2(v, (f32 *)&m);
+}
+
+/* In room 0x14 of scenario 1, with at least 8 effects free: makes the seven effects 1 to 7 of
+   func_0055D750 (stopping when one can't be made). */
+void func_0055D6D0(void) {
+    s32 i;
+
+    if (D_00306590.unk1A == 1 && D_00306590.unk1C == 0x14 && D_0023BDC0 >= 8) {
+        for (i = 1; i < 8; i++) {
+            if (func_0055D750(NULL, i) == NULL) {
+                break;
+            }
+        }
+    }
+}
+
+void func_00552BA0(Obj250L *e);
+
+/* An effect's update: step 0 takes its owner's position as its offset and waits 10 frames in
+   step 1, then func_00552BA0. */
+void func_00553300(Obj250L *e) {
+    switch (e->unk8[0]) {
+    case 0:
+        e->unk8[0]++;
+        e->unkC = 10;
+        *(Vec3 *)e->ofs = *(Vec3 *)FIELD(e, DrawObjFull *, 0x28)->unk38;
+        break;
+    case 1:
+        if (--e->unkC <= 0) {
+            func_00552BA0(e);
+        }
+        break;
+    }
+}
+
+/* An effect's update: step 0 lowers its z by 400; step 1 counts unkC down while unk116 is
+   clear. */
+void func_00553990(Obj250L *e) {
+    switch (e->unk8[0]) {
+    case 0:
+        e->unk8[0]++;
+        e->pos.z -= 400.0f;
+        break;
+    case 1:
+        if (FIELD(e, u8, 0x116) == 0) {
+            e->unkC--;
+        }
+        break;
+    }
+}
+
+void func_00680330(void *owner, Vec3 *pos);
+
+/* An effect's update: step 0 hides it, makes effect 0x55 at its position and tells its owner
+   (func_00680330); after 0x4B frames it sets bit 0 of unk115 and func_00552BA0. */
+void func_00554440(Obj250L *e) {
+    if (e->unk8[0] == 0) {
+        e->unk8[0] = 1;
+        e->unk1 = 0;
+        func_00620DA0(NULL, &e->pos.x, D_006DE480[0x55], 0x55, 0, 0x1A193);
+        e->unk12 = 0x4B;
+        e->unkC = 0x4B;
+        func_00680330(FIELD(e, void *, 0x28), &e->pos);
+    }
+    if (e->unkC-- < 0) {
+        e->unk8[0]++;
+        FIELD(e, u8, 0x115) |= 1;
+        func_00552BA0(e);
+    }
+}
+
+u8 func_00621060(Obj250L *p, EffectPart *part, s16 id, s16 a);
+
+/* An effect's update: every part through func_00621060 (its result kept from 0xF4), unk10 up
+   and unkE down by 2; step 2 once unkE is below 0. */
+void func_005B9250(Obj250L *e) {
+    EffectPartTab *tab = (EffectPartTab *)e->partIds;
+    s32 i;
+    EffectPart *part;
+    s32 id;
+
+    for (i = 0; i < e->nparts; i++) {
+        id = tab->ids[i];
+        part = tab->parts[i];
+        e->unkF4[i] = func_00621060(e, part, id, e->unk23E);
+    }
+    e->unk10 += 2;
+    e->unkE -= 2;
+    if (e->unkE < 0) {
+        e->unk8[0] = 2;
+    }
+}

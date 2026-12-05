@@ -7,15 +7,15 @@ kept as original code by design.
 <!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,491 | 7,372 (50.9%) | 7,119 |
-| File 2 | 15,466 | 6,379 (41.2%) | 9,087 |
+| File 1 | 14,491 | 7,545 (52.1%) | 6,946 |
+| File 2 | 15,466 | 6,486 (41.9%) | 8,980 |
 
 ### By part of the program
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|---|
 | main | engine, sound, video, system libraries | 4,309 / 5,358 (80.4%) | 1,049 | 3,721 / 5,461 (68.1%) | 1,740 |
-| game | gameplay: enemies, items, scenarios | 1,058 / 4,414 (24.0%) | 3,356 | 791 / 5,098 (15.5%) | 4,307 |
+| game | gameplay: enemies, items, scenarios | 1,231 / 4,414 (27.9%) | 3,183 | 898 / 5,098 (17.6%) | 4,200 |
 | netwk | online lobby and networking | 1,018 / 2,381 (42.8%) | 1,363 | 924 / 2,391 (38.6%) | 1,467 |
 | nethttp | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
 | single | offline mode | 128 / 329 (38.9%) | 201 | 109 / 347 (31.4%) | 238 |
@@ -28,7 +28,7 @@ kept as original code by design.
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|
-| Capcom game code | 3,553 / 9,171 (38.7%) | 5,618 | 3,031 / 10,045 (30.2%) | 7,014 |
+| Capcom game code | 3,726 / 9,171 (40.6%) | 5,445 | 3,138 / 10,045 (31.2%) | 6,907 |
 | CRI ADX and Sofdec | 2,502 / 2,892 (86.5%) | 390 | 2,099 / 2,898 (72.4%) | 799 |
 | HTTPS library | 683 / 1,549 (44.1%) | 866 | 683 / 1,551 (44.0%) | 868 |
 | Sony runtime libraries | 603 / 814 (74.1%) | 211 | 511 / 818 (62.5%) | 307 |

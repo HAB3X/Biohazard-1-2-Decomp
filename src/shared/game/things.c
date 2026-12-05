@@ -1255,3 +1255,153 @@ void func_005A3160(Thing *t, s32 motion, f32 start, f32 blend) {
     func_006030A0(t, motion, blend, start);
     func_0055C4E0(t);
 }
+
+u16 func_0055D050(Thing *t, u16 id);
+
+/* One of list's ids (0xFFFF ends it; the first 16 that pass func_0055D050 for t), picked at
+   random; 0 when none passes. */
+s32 func_0060E0D0(Thing *t, u16 *list) {
+    u16 ok[16];
+    s32 n = 0;
+
+    while (*list != 0xFFFF && n < 16) {
+        if (func_0055D050(t, *list) != 0) {
+            ok[n++] = *list;
+        }
+        list++;
+    }
+    if (n != 0) {
+        n = ok[func_001ADEF0(1) % n];
+    }
+    return n;
+}
+
+u16 func_005796E0(Thing *t, s8 p);
+
+/* The direction from player target to t (the relation table's, turned round). */
+s16 func_00603990(Thing *t, Thing *target) {
+    return (s16)func_005796E0(t, (s8)target->kind) ^ -0x8000;
+}
+
+/* Clears o's unkFD0, unkFD2 and unkFD3 and counts unk1150 up. */
+void func_0068FEE0(void *o) {
+    FIELD(o, u8, 0xFD0) = 0;
+    FIELD(o, s32, 0x1150)++;
+    FIELD(o, u8, 0xFD2) = 0;
+    FIELD(o, u8, 0xFD3) = 0;
+}
+
+extern u8 D_0023BF90;           /* the row of D_006FB920 last picked */
+extern u8 D_006FB920[][4];      /* action and step pairs to pick from */
+s32 func_0068E9D0(Thing *t);
+
+/* Unless func_0068E9D0 says otherwise, starts a random one of D_006FB920's 16 actions (sub-step
+   0xFF, unkCF5 set); with unk4 at 1 it is always action 2, step 0. */
+void func_0068E6C0(Thing *t) {
+    if (func_0068E9D0(t) == 0) {
+        D_0023BF90 = func_001ADEF0(1) & 0xF;
+        t->act[0] = D_006FB920[D_0023BF90][0];
+        t->act[1] = D_006FB920[D_0023BF90][1];
+        t->act[2] = 0xFF;
+        t->act[3] = 0;
+        FIELD(t, u8, 0xCF5) = 1;
+        if (t->unk4 == 1) {
+            t->act[0] = 2;
+            t->act[1] = 0;
+        }
+    }
+}
+
+/* The same as func_0068FEE0. */
+void func_006A4A90(void *o) {
+    FIELD(o, u8, 0xFD0) = 0;
+    FIELD(o, s32, 0x1150)++;
+    FIELD(o, u8, 0xFD2) = 0;
+    FIELD(o, u8, 0xFD3) = 0;
+}
+
+typedef struct {
+    u16 v[4];
+} IdList4;
+
+extern IdList4 D_0023AE38;      /* ids to pick from, 0xFFFF ends them */
+
+/* One of D_0023AE38's ids that pass for t (func_0060E0D0), less 100; 0 when none. */
+s32 func_00679430(Thing *t) {
+    IdList4 list = D_0023AE38;
+    s32 r = func_0060E0D0(t, list.v);
+
+    if (r != 0) {
+        r -= 100;
+    }
+    return r;
+}
+
+/* The direction from player target to t (the relation table's), relative to t's heading less a
+   quarter turn. */
+u16 func_006038B0(Thing *t, Thing *target);
+#ifdef NON_MATCHING   /* the original keeps the angle in a0 and the heading term in v0 (4 off) */
+u16 func_006038B0(Thing *t, Thing *target) {
+    u16 a = func_005796E0(t, (s8)target->kind);
+
+    return (s16)a - (t->rot[1] - 0x4000);
+}
+#endif
+
+/* While func_0060EF30 holds: counts unkC39 up; past a second it is cleared and 1 returned. */
+s32 func_0060E050(Thing *t) {
+    u8 n;
+
+    if ((u8)func_0060EF30(t) == 0) {
+        return 0;
+    }
+    n = t->unkC39 + 1;
+    t->unkC39 = n;
+    if (n > 60 / (u8)D_0023BF7C) {
+        t->unkC39 = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Whether t is in step 2 with sub-step 2 or 3, or in step 4 with sub-step 0 or 1. */
+s32 func_006598D0(Thing *t) {
+    if (t->act[1] == 2 && (t->act[2] == 2 || t->act[2] == 3)) {
+        return 1;
+    }
+    if (t->act[1] == 4 && t->act[2] <= 1) {
+        return 1;
+    }
+    return 0;
+}
+
+extern s16 D_006F78C0[8];       /* waits to pick from, in 60ths */
+
+/* A random one of D_006F78C0's waits in game frames, at least 1. */
+s16 func_00603420(void);
+#ifdef NON_MATCHING   /* the original keeps the random number in v1 and the table address in v0 (8 off, registers only) */
+s16 func_00603420(void) {
+    s16 n = D_006F78C0[func_001ADEF0(1) & 7] / (u8)D_0023BF7C;
+
+    if (n == 0) {
+        n = 1;
+    }
+    return n;
+}
+#endif
+
+extern u8 D_0023AC78[8];
+
+/* Whether entry i of D_0023AC78 has any of mask's bits. */
+s32 func_00605490(u8 i, u8 mask) {
+    return (D_0023AC78[i] & mask) != 0;
+}
+
+f32 func_003400C0(s32 a);
+f32 func_00340100(s32 a);
+
+/* Sets out's x and z to 10 times func_003400C0 and func_00340100 of ang. */
+void func_00603030(f32 *out, s32 unused1, s32 unused2, s32 ang) {
+    out[0] = 10.0f * func_003400C0(ang);
+    out[2] = 10.0f * func_00340100(ang);
+}

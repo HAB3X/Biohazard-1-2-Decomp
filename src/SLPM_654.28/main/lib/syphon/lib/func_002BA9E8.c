@@ -11,6 +11,7 @@ extern char D_00269580[];
 
 // src: SYPHON src/lib/func_002BA9E8.c _sceMcpInit
 int _sceMcpInit(void) {
+    /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */
     int a0, v0, v1;
     int cond;
 

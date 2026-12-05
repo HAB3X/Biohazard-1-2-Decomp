@@ -496,6 +496,28 @@ void func_0064F390(s8 i, s8 v) {
     }
 }
 
+/* Tells the others three bytes (a, b, c) as message 7. */
+void func_0064F3F0(s32 a, s32 b, s32 c) {
+    struct {
+        u8 type;
+        u8 len;
+        u8 unk2[2];
+        u8 a;
+        u8 b;
+        u8 c;
+        u8 unk7[0x29];
+    } m;
+
+    if (func_001AF510() != 0) {
+        m.type = 7;
+        m.len = 8;
+        m.a = a;
+        m.b = b;
+        m.c = c;
+        func_001AF000(5, (NetMsg *)&m, 0, 4);
+    }
+}
+
 /* Whether o's enemy slot (type 2, id unkB98) has a mark of our player's (unk3: player + 1). */
 s32 func_0064FF60(DrawObjFull *o) {
     u8 me = D_0048BF60.unk1D;
@@ -690,7 +712,13 @@ void func_00576B30(EnemySetRoom *e, u8 a, u8 b);
 
 /* A u8 read into a local: the call loads it before m->unk8 (as the original does). */
 static inline u32 U8Val(u8 v) { return v; }
-void func_0055D5F0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_005A1410(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_006A1E40(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_00543300(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_005433B0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_0069C9C0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_0058A9E0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 func_0055D5F0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
 
 typedef struct {
     u8 unk0;
@@ -1270,5 +1298,67 @@ void func_0064FDD0(u8 player) {
         if (m->used == 1 && m->unk3 == player + 1) {
             m->unk3 = 0xFF;
         }
+    }
+}
+
+/* The scenario's own handler for a mark (by D_00306590.unk1A); 0 when it has none. */
+s32 func_0055D5F0(EnemySetRoom *e, Mark *m, u8 a, s32 b) {
+    s32 r = 0;
+
+    switch (D_00306590.unk1A) {
+    case 1:
+        r = func_005A1410(e, m, a, b);
+        break;
+    case 2:
+        r = func_006A1E40(e, m, a, b);
+        break;
+    case 6:
+        r = func_00543300(e, m, a, b);
+        break;
+    case 0x1A:
+        r = func_005433B0(e, m, a, b);
+        break;
+    case 0x1C:
+        r = func_0069C9C0(e, m, a, b);
+        break;
+    case 0x23:
+        r = func_0058A9E0(e, m, a, b);
+        break;
+    case 0x29:
+        r = func_0058A9E0(e, m, a, b);
+        break;
+    }
+    return r;
+}
+
+typedef struct {
+    u8 unk0[0x820];
+    s16 n;              /* 0x820 */
+    s16 unk822;
+    s16 ids[1];         /* 0x824 */
+} MarkIdList;
+
+/* Where id is in the frame scratch's list of s16s (count at 0x820, ids from 0x824); -1 when
+   it is not there. */
+s16 func_00650890(s16 id) {
+    MarkIdList *w = (MarkIdList *)(D_00306590.unk4C + 0x2FF000);
+    s16 n = w->n;
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        if (id == w->ids[i]) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void func_006ACE70(u16 a, u8 b, u8 c);
+
+/* For a message about our player (its byte 3): func_006ACE70 with its word at 4 and bytes 2
+   and 6. */
+void func_0064F5C0(s32 unused, u8 *m) {
+    if (m[3] == D_0048BF60.unk1D) {
+        func_006ACE70(FIELD(m, u16, 0x4), m[2], m[6]);
     }
 }

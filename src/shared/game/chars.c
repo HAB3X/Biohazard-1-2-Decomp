@@ -415,3 +415,37 @@ void func_005BB710(s32 slot, DrawObjFull *obj) {
     }
 }
 #endif
+
+void func_001B0730(void *model);
+void func_00687E90(void);
+void func_001B0FB0(void);
+extern DrawObjFull *D_0023BDF4;     /* the things in use */
+
+/* With a 1 and b 1 or -1, func_001B0730 for every thing's model; then func_001B0FB0 between two
+   func_00687E90. */
+void func_005BB1D0(s32 a, s32 b) {
+    DrawObjFull *o = D_0023BDF4;
+
+    if (a == 1 && (b == 1 || b == -1)) {
+        for (; o != NULL; o = o->next) {
+            if (o->model != NULL) {
+                func_001B0730(o->model);
+            }
+        }
+    }
+    func_00687E90();
+    func_001B0FB0();
+    func_00687E90();
+}
+
+void func_005BB110(s32 a, s32 b);
+
+/* func_005BB1D0 (1, -1), then func_005BB110 with 4 (a 0) or 1. */
+void func_005BB0C0(s32 a) {
+    func_005BB1D0(1, -1);
+    if (a == 0) {
+        func_005BB110(4, 1);
+    } else {
+        func_005BB110(1, 1);
+    }
+}

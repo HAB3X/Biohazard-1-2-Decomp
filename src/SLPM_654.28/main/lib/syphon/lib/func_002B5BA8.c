@@ -55,6 +55,7 @@ extern void Libc_Strcpy(char *, char *);
 void basic_thread(void) {
     Info info;
     for (;;) {
+        /* match: variables pinned to registers; no form without the pins has been shown to match. */
         register int op asm("$2");
         /* empty asm insns: lengthen the loop by 6 RTL insns so global-alloc's
            live-length priorities give retail's callee-saved register order */

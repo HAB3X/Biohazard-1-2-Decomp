@@ -1271,3 +1271,32 @@ s32 func_006861F0(s32 by, s32 id) {
     }
     return 0;
 }
+
+typedef struct {
+    s16 a;
+    s16 b;
+} Pair16;
+
+extern Pair16 D_00717B20[0x3E8];
+
+/* Puts id in D_00717B20 unless it is there already: into the first free (negative) entry.
+   Returns its entry (NULL when the table is full). */
+Pair16 *func_00686EA0(s32 id) {
+    Pair16 *slot = NULL;
+    s32 i;
+    Pair16 *p = D_00717B20;
+
+    for (i = 0; i < 0x3E8; i++, p++) {
+        if (p->a == id) {
+            slot = p;
+            break;
+        }
+        if (slot == NULL && p->a < 0) {
+            slot = p;
+        }
+    }
+    if (slot != NULL) {
+        slot->a = id;
+    }
+    return slot;
+}

@@ -81,7 +81,9 @@ typedef struct Thing {
     u8 pad1E0[0x1E2 - 0x1E0];
     u16 scenario; /* 0x1E2 */
     ThingLayer layers[4]; /* 0x1E4: motion layers */
-    u8 pad264[0x514 - 0x264];
+    u8 pad264[0x4E4 - 0x264];
+    f32 unk4E4[3]; /* 0x4E4: (a speed, func_005579C0) */
+    u8 pad4F0[0x514 - 0x4F0];
     void *motions[2]; /* 0x514: (D_0048E620) */
     EnemyMotions *anims; /* 0x51C: (D_0048FDB0) */
     s16 unk520; /* 0x520 */

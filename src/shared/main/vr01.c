@@ -134,6 +134,7 @@ int flPS2GetVramFreeArea(u32 *list, int n);
 
 // src: MH1 0x0018BA00
 VRC *flPS2SearchVramSpace(u32 len, int align) {
+    /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */
     VRC *p = flVramList;
     VRC *next;
     u32 aligned;

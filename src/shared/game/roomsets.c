@@ -721,3 +721,35 @@ s32 func_0065EDA0(u8 *args) {
     }
     return 0;
 }
+
+void func_005E8600(void);
+
+/* func_0067CB00 for every slot in use with flag 1 that belongs to the current room, after
+   func_005E8600. */
+void func_0067CA80(void) {
+    s32 i;
+    RoomExtraSlot *s;
+
+    func_005E8600();
+    for (s = D_00395720, i = 0; i < 32; i++, s++) {
+        if (s->used != 0 && (s->flags & 1) && s->room == D_00306590.unk1C) {
+            func_0067CB00(s);
+        }
+    }
+}
+
+/* The slot whose unk2 is id; NULL when there is none (or id is negative). */
+RoomExtraSlot *func_0067BFA0(s8 id) {
+    RoomExtraSlot *s;
+    s32 i;
+
+    if (id < 0) {
+        return NULL;
+    }
+    for (s = D_00395720, i = 0; i < 32; i++, s++) {
+        if (FIELD(s, u8, 0x2) == id) {
+            return s;
+        }
+    }
+    return NULL;
+}
