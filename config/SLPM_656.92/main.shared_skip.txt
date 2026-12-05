@@ -42,6 +42,8 @@ LobbyToMcsInit  # try.py: 60 of 57 instructions differ (62 here)
 M2VERR_Init  # link: uses a discarded function
 M2VERR_SetCode  # link: uses a discarded function
 MPVLIB_CheckHn  # link: undefined reference to `mpv_cur_hn'
+MPVM2V_Create  # import: doesn't link
+MPVM2V_Finish  # import: doesn't link
 MWSFD_IsFrmDivField  # link: multiple definition of `MWSFD_IsFrmDivField'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_m
 MWSFLSC_GetStmFname  # link: multiple definition of `MWSFLSC_GetStmFname'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_
 MWSFPLY_SetFlowLimit  # link: undefined reference to `func_0015FC58'
@@ -237,6 +239,7 @@ sceChdir  # link: multiple definition of `sceChdir'; build/SLPM_656.92/main/c/sr
 sceDeci2Close  # link: multiple definition of `sceDeci2Close'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libker
 sceDeci2GrpClose  # link: multiple definition of `sceDeci2GrpClose'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_lib
 sceDelDrv  # link: multiple definition of `sceDelDrv'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_f
+sceMc2CheckAsync  # import: doesn't link
 sceMc2ChmodAsync  # link: undefined reference to `func_00187458'
 sceMc2CreateSocket  # bytes: its code is bigger than this game's
 sceMc2DeleteAsync  # link: undefined reference to `D_00211F90'
@@ -275,6 +278,3 @@ sfxcnv_MakeYuv422ColAdjTbl  # link: uses a discarded function
 stream_decode_loop  # bytes: links, but differs
 strtok  # link: undefined reference to `D_001EBD70'
 tlv_entryA_payload_ptr  # link: uses a discarded function
-MPVM2V_Finish  # import: doesn't link
-MPVM2V_Create  # import: doesn't link
-sceMc2CheckAsync  # import: doesn't link

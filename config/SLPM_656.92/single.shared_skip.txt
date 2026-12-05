@@ -8,10 +8,16 @@ func_00820FD0  # link: undefined reference to `D_0048BF60'
 func_00821F40  # link: undefined reference to `D_0048BF60'
 func_00823390  # try.py: 413 of 418 instructions differ (252 here)
 func_00823780  # try.py: 282 of 283 instructions differ (125 here)
+func_00823C70  # try.py: 71 of 84 instructions differ (76 here)
 func_00826850  # try.py: 203 of 222 instructions differ (221 here)
 func_0082A030  # link: undefined reference to `D_0023BD90'
 func_0082A2F0  # link: undefined reference to `func_00549860'
 func_0082B870  # try.py: 165 of 158 instructions differ (174 here)
+func_00832FE0  # try.py: 62 of 63 instructions differ (62 here)
+func_008333F0  # try.py: 84 of 89 instructions differ (78 here)
+func_008358D0  # try.py: 52 of 54 instructions differ (49 here)
+func_00835B00  # try.py: 58 of 59 instructions differ (52 here)
+func_00835BD0  # try.py: 36 of 38 instructions differ (30 here)
 func_00835C50  # link: undefined reference to `D_006E6EE4'
 func_00836150  # try.py: 101 of 154 instructions differ (145 here)
 sync_host_sub  # link: undefined reference to `D_0048BF60'

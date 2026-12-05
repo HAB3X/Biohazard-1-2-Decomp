@@ -4628,3 +4628,2914 @@ void func_00833190(DrawObjFull *obj) {
         obj->unkFFC[1] = 0xC8;
     }
 }
+
+/* The partners' thinking steps, moving steps and item handling (0x822EC0-0x836C40), in address order. A thinking
+   step keeps its state in unkFFC[1..2], a sub-step in unkFFC[3] or unk1008; a sub-step returns 1 once it is done. */
+
+extern s8 D_0023B908[8];
+extern s8 D_0023B910[8];
+extern f32 D_00239E34;
+extern f32 D_00239D80;
+extern u16 D_00838D80[];
+s32 func_008327C0(DrawObjFull *obj, s32 kind);
+s32 func_00832FE0(DrawObjFull *obj, s32 v);
+s32 func_00831D40(DrawObjFull *obj, s32 k);
+s32 func_00831D60(DrawObjFull *obj, s32 k);
+s32 func_008316D0(DrawObjFull *obj);
+extern s32 (*jtbl_00839CC0[])(DrawObjFull *obj, s32 k);
+extern s32 (*jtbl_00839CF0[])(DrawObjFull *obj, s32 k);
+u8 func_00836050(u8 item);
+s8 func_00835EF0(u8 item);
+extern s32 D_00839AF0[];
+extern s32 D_00839B00[];
+extern s32 D_00839B10[];
+extern s32 D_00839B14[];
+extern u32 D_00839B20[][4];
+extern u32 D_00839B24[][4];
+extern u32 D_00839B28[][4];
+s32 func_0060F2D0(DrawObjFull *obj, DrawObjFull *t);
+s32 func_0082EEB0(DrawObjFull *obj);
+s32 func_0082F510(DrawObjFull *obj);
+s32 func_0082F7E0(DrawObjFull *obj);
+s32 func_0062DA50(DrawObjFull *t, DrawObjFull *obj, s32 mode);
+void func_008358D0(DrawObjFull *obj, u8 item);
+s32 func_00835BD0(DrawObjFull *obj, u8 item);
+s32 func_006375B0(DrawObjFull *obj, u8 item, u8 at);
+void func_00637740(DrawObjFull *obj, u8 a);
+void func_00637990(DrawObjFull *obj, DrawObjFull *other, u8 item);
+s8 func_00835B00(DrawObjFull *obj);
+s32 func_00583140(u8 a, u8 b, s32 c);
+s32 func_00581A00(u8 item, DrawObjFull *obj);
+s16 func_005C1240(DrawObjFull *o);
+void func_005813A0(u8 i);
+s32 func_00832C20(DrawObjFull *obj, s32 room, s32 variant, s32 place, u8 *out, s32 a5, s32 a6, s32 a7, s32 a8,
+                  u8 *buf, s32 a10, s32 a11);
+
+/* Rolls a percent chance: unless mine, the character's D_0023B908 (scaled down when either is in danger);
+   else D_0023B910, once per room (unk107C), 1 when it succeeds. */
+s32 func_00822EC0(DrawObjFull *obj, DrawObjFull *other, s32 mine) {
+    f32 chance;
+    s32 hit;
+    s32 pct;
+    s32 pct2;
+    u16 r;
+
+    if (!mine) {
+        chance = D_0023B908[obj->unkB98];
+        if (other->unk1077) {
+            chance *= D_00239E34;
+        }
+        if (obj->unk1077) {
+            chance *= D_00239D80;
+        }
+        pct = chance;
+        if (pct >= 100) {
+            return 1;
+        }
+        if (chance <= 0.0f) {
+            return 0;
+        }
+        r = func_001ADEF0(1);
+        if (r == 0) {
+            return 0;
+        }
+        hit = !(r % 100 > pct);
+        return hit;
+    }
+    hit = 0;
+    if (obj->unk1E2 == obj->unk107C) {
+        hit = 1;
+    } else if (obj->unk107E) {
+        hit = 1;
+    }
+    if (hit) {
+        return 0;
+    }
+    chance = D_0023B910[obj->unkB98];
+    pct2 = chance;
+    hit = 0;
+    if (pct2 >= 100) {
+        hit = 1;
+    } else if (chance <= 0.0f) {
+        hit = 0;
+    } else {
+        r = func_001ADEF0(1);
+        if (r != 0 && r % 100 <= pct2) {
+            hit = 1;
+        }
+    }
+    if (hit) {
+        return 1;
+    }
+    obj->unk107C = obj->unk1E2;
+    return 0;
+}
+
+/* 1 while the other character is in one of the listed actions or states (unk54F, status bits). */
+s32 func_00823C70(s32 unused, DrawObjFull *other) {
+    switch (other->unk54F) {
+    case 0x6:
+    case 0x7:
+    case 0xA:
+    case 0xB:
+    case 0xC:
+    case 0xD:
+    case 0x10:
+    case 0x1A:
+    case 0x25:
+    case 0x26:
+    case 0x27:
+    case 0x28:
+    case 0x29:
+    case 0x2A:
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x2E:
+    case 0x2F:
+    case 0x30:
+    case 0x31:
+    case 0x32:
+    case 0x39:
+    case 0x3A:
+        return 1;
+    }
+    if (other->unkBA4 & 0x4030000) {
+        return 1;
+    }
+    return (other->unkBA0 & 0x200) != 0;
+}
+
+/* Thinking step: wait, walk to another of the room's places (not unk100C), and repeat until the step's time
+   (unk1000[1]) is used up or something calls for attention (func_00823980). */
+s32 func_00823DB0(DrawObjFull *obj) {
+    F3 pos;
+    s8 place;
+
+    switch (obj->unkFFC[0]) {
+    case 0:
+        obj->unkFFC[0]++;
+        obj->unk1000[0] = 450;
+        obj->unk1000[1] = D_00838D80[obj->unkB98];
+        obj->unk1070 = 150;
+        func_0082A690(obj, 1);
+        break;
+    case 1:
+        if (obj->unk1000[0] != 0) {
+            obj->unk1000[0]--;
+            break;
+        }
+        obj->unkFFC[0]++;
+    case 2:
+        place = func_008264F0(obj, obj->unk100C, obj->unk1E2, 1);
+        if (place == -1) {
+            func_00823340(obj, 0);
+            return 0;
+        }
+        func_00827130(pos.v, obj->unk1E2, place);
+        if (func_00826850(obj, pos.v, obj->unk1E2) == -1) {
+            func_00823340(obj, 0);
+            return 0;
+        }
+        func_0082A690(obj, 2);
+        obj->unk1070 = 90;
+        obj->unkFFC[0]++;
+        break;
+    case 3:
+        obj->unk105A = func_00826BD0(obj);
+        if (obj->unk105A < 0) {
+            func_0082A690(obj, 0);
+            func_00823340(obj, 0);
+            return 0;
+        }
+        if (obj->unkFF8 == 0) {
+            if (obj->unk105A == 1) {
+                if (obj->unk1000[1] != 0) {
+                    obj->unkFFC[0] = 1;
+                    obj->unk1000[0] = func_00825CA0(1, 4);
+                    func_0082A690(obj, 1);
+                } else {
+                    func_00823340(obj, 0);
+                }
+            } else {
+                obj->unk1000[0] = func_00825CA0(1, 4);
+                func_0082A690(obj, 1);
+            }
+        }
+        break;
+    }
+    if (obj->unk1000[1] != 0) {
+        obj->unk1000[1]--;
+    }
+    if (!(obj->unk1034 & 1)) {
+        obj->unkFF2[0] = 0;
+    }
+    if (func_00823980(obj, 0xFFF)) {
+        func_0082A690(obj, 0);
+        func_00823340(obj, 0);
+    }
+    return 0;
+}
+
+/* Thinking step: back to step 0. */
+s32 func_00824AF0(DrawObjFull *obj) {
+    func_00823340(obj, 0);
+    return 0;
+}
+
+/* A player's byte for link i (the link buffers). */
+u8 func_00829320(s32 i, s32 player) {
+    return D_0084E2A0.unk8[i + player * D_0084E2A0.size];
+}
+
+/* The place after place's first way on, along its kind 12 way; -1 when there is none. */
+s32 func_00829550(DrawObjFull *obj, s32 room, s32 place) {
+    SglPlace *places = D_0084E2B0[room].places;
+    SglPlace *p = &places[place];
+    s32 r;
+    s32 i;
+    s32 next;
+
+    if (p->n <= 0) {
+        return -1;
+    }
+    next = p->next[0];
+    r = -1;
+    if (next == -1) {
+        return -1;
+    }
+    p = &places[next];
+    if (p->n <= 0) {
+        return -1;
+    }
+    for (i = 0; i < p->n; i++) {
+        if ((u8)p->kind[i] == 0xC) {
+            r = p->next[i];
+        }
+    }
+    return r;
+}
+
+/* The place the partner heads for: its own in this room, else the link's (unk10AA). */
+s32 func_00829600(DrawObjFull *obj) {
+    if (obj->unk1E2 == obj->unk1058) {
+        return obj->unk100D;
+    }
+    /* match: the address as integers keeps the original's operand order. */
+    return ((SglLink *)((s32)D_0084E2A0.links + obj->unk10AA * (s32)sizeof(SglLink)))->place;
+}
+
+/* That place's position. */
+void func_00829640(f32 *out, DrawObjFull *obj) {
+    func_00827130(out, obj->unk1E2, func_00829600(obj));
+}
+
+/* While in our room (not action 0x3B): turns until it faces away enough from player 0. */
+void func_0082A730(DrawObjFull *obj) {
+    DrawObjFull *me = &D_00476DD0[0];
+    u16 a;
+
+    if (obj->unk1E2 == D_00476DD0[0].unk1E2 && obj->unk54F != 0x3B) {
+        switch (obj->unk1008[0]) {
+        case 0:
+            a = func_00340140(obj->unk38, me->unk38);
+            if ((u16)((u16)((u16)obj->unk92 - a) + 0x4000) > 0x8000) {
+                obj->unk1008[0]++;
+                obj->unk1038 = a;
+            } else {
+                func_0082A690(obj, 0);
+            }
+            break;
+        case 1:
+            if ((u16)((u16)((u16)obj->unk92 - obj->unk1038) + 0x300) < 0x600) {
+                func_0082A690(obj, 0);
+            } else {
+                func_0082BB30(obj, 2);
+            }
+            break;
+        }
+    }
+}
+
+/* Moving step: takes the zone of way unk1054's high byte and moves by it; gives up when there is none. */
+void func_0082AD60(DrawObjFull *obj) {
+    Zone *z = func_0082A030(obj, (obj->unk1054 >> 8) & 0xFF);
+    s32 r;
+
+    if (z == NULL) {
+        func_0082A690(obj, 0);
+        return;
+    }
+    switch (z->unk31) {
+    default:
+        r = func_0082B870(obj, -1);
+        break;
+    case 0:
+        r = func_0082B870(obj, (obj->unk1054 >> 8) & 0xFF);
+        if (r == -1) {
+            obj->unkFF2[1] = 1;
+        }
+        break;
+    }
+    func_0082BB30(obj, r);
+}
+
+/* Moving step through a zone with action 0x27 (turning to face unk101C once in it). */
+void func_0082AE00(DrawObjFull *obj) {
+    s32 how = -1;
+
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1008[0]++;
+        obj->unk103A = 1;
+    case 1:
+        if (obj->unk54F == 0x27) {
+            obj->unk1008[0]++;
+        } else {
+            how = func_0082B870(obj, (obj->unk1054 >> 8) & 0xFF);
+            if (how == -1) {
+                obj->unkFF2[1] = 1;
+            }
+            break;
+        }
+    case 2:
+        if (obj->unk54F == 0x27) {
+            if ((u16)((u16)obj->unk92 - func_00340140(obj->unk38, obj->unk101C)) > 0x8000) {
+                obj->unk1038 = 0;
+            } else {
+                obj->unk1038 = 1;
+            }
+            obj->unkFF2[0] = 0;
+            how = 3;
+        } else if (obj->unk105A == 1) {
+            func_0082A690(obj, 0);
+        } else {
+            obj->unk103A = 0;
+            obj->unk1038 = func_00340140(obj->unk38, obj->unk101C);
+            how = 0;
+        }
+        break;
+    }
+    func_0082BB30(obj, how);
+}
+
+/* Moving step through a zone, ending when the way is direct. */
+void func_0082AF50(DrawObjFull *obj) {
+    s32 how = -1;
+
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1008[0]++;
+    case 1:
+        how = func_0082B870(obj, (obj->unk1054 >> 8) & 0xFF);
+        if (how == -1) {
+            obj->unkFF2[1] = 1;
+        }
+        if (obj->unk105A == 1) {
+            func_0082A690(obj, 0);
+        }
+        break;
+    }
+    func_0082BB30(obj, how);
+}
+
+/* Moving step through a zone. */
+void func_0082AFF0(DrawObjFull *obj) {
+    s32 how = -1;
+
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1008[0]++;
+    case 1:
+        how = func_0082B870(obj, (obj->unk1054 >> 8) & 0xFF);
+        if (how == -1) {
+            obj->unkFF2[1] = 1;
+        }
+        break;
+    }
+    func_0082BB30(obj, how);
+}
+
+/* func_0082AE00 with action 0x31. */
+void func_0082B070(DrawObjFull *obj) {
+    s32 how = -1;
+
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1008[0]++;
+        obj->unk103A = 1;
+    case 1:
+        if (obj->unk54F == 0x31) {
+            obj->unk1008[0]++;
+        } else {
+            how = func_0082B870(obj, (obj->unk1054 >> 8) & 0xFF);
+            if (how == -1) {
+                obj->unkFF2[1] = 1;
+            }
+            break;
+        }
+    case 2:
+        if (obj->unk54F == 0x31) {
+            if ((u16)((u16)obj->unk92 - func_00340140(obj->unk38, obj->unk101C)) > 0x8000) {
+                obj->unk1038 = 0;
+            } else {
+                obj->unk1038 = 1;
+            }
+            obj->unkFF2[0] = 0;
+            how = 3;
+        } else if (obj->unk105A == 1) {
+            func_0082A690(obj, 0);
+        } else {
+            obj->unk103A = 0;
+            obj->unk1038 = func_00340140(obj->unk38, obj->unk101C);
+            how = 0;
+        }
+        break;
+    }
+    func_0082BB30(obj, how);
+}
+
+/* Moving step: uses item unk1090 (action 0x1C), pressing button 0x10 once func_00835B00 agrees. */
+void func_0082B300(DrawObjFull *obj) {
+    switch (obj->unk1008[0]) {
+    case 0:
+        if (func_006375B0(obj, obj->unk1090, obj->unk1094)) {
+            func_0082A690(obj, 0);
+        } else if (obj->unk54F == 0x1C) {
+            obj->unk1008[0]++;
+        }
+        break;
+    case 1:
+        if (obj->unk54F != 0x1C) {
+            func_0082A690(obj, 0);
+        }
+        if (func_00835B00(obj)) {
+            obj->ctrl.pressed |= 0x10;
+            obj->ctrl.prev[0] &= ~0x10;
+            func_0082A690(obj, 0);
+        }
+        break;
+    }
+}
+
+/* Moving step: func_00637740 (action 0x15) facing player 0. */
+void func_0082B710(DrawObjFull *obj) {
+    DrawObjFull *me = &D_00476DD0[0];
+
+    obj->unkFF2[0] = 0;
+    switch (obj->unk1008[0]) {
+    case 0:
+        func_00637740(obj, obj->unk108C[0]);
+        if (obj->unk54F == 0x15) {
+            obj->unk1008[0]++;
+        }
+        obj->unk1038 = func_00340140(obj->unk38, me->unk38);
+    case 1:
+        break;
+    case 2:
+        obj->unkFF2[0] = 1;
+        if (obj->unk54F != 0x15) {
+            func_0082A690(obj, 0);
+        }
+        break;
+    }
+    func_0082BB30(obj, -1);
+}
+
+/* Moving step: func_00637990 on player 0 (action 0x12) with func_00823090 0xC. */
+void func_0082B7D0(DrawObjFull *obj) {
+    DrawObjFull *me = &D_00476DD0[0];
+
+    obj->unkFF2[0] = 0;
+    switch (obj->unk1008[0]) {
+    case 0:
+        func_00637990(obj, me, obj->unk1090);
+        if (obj->unk54F == 0x12) {
+            obj->unk1008[0]++;
+            func_00823090(obj, 0xC);
+        }
+        obj->unk1038 = func_00340140(obj->unk38, me->unk38);
+    case 1:
+        break;
+    }
+    func_0082BB30(obj, -1);
+}
+
+/* Ends the moving step: clears its state and, unless flag 0x20, puts the partner at its place. */
+void func_0082BE00(DrawObjFull *obj) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        obj->unk1008[i] = 0;
+    }
+    obj->unk103A = 0;
+#ifdef VERSION_F2
+    if (!(obj->unkBA0 & 0x40)) {
+#else
+    if (!(obj->unkBA0 & 0x20)) {
+#endif
+        func_00827130(obj->unk38, obj->unk1E2, obj->unk100C);
+    }
+}
+
+/* Back to moving step 0. */
+void func_0082BEB0(DrawObjFull *obj) {
+    func_0082A690(obj, 0);
+}
+
+/* Sets the action that goes with moving step 2 (by unk1054's low byte). */
+void func_0082C150(DrawObjFull *obj) {
+    if (obj->unkFF8 != 2) {
+        obj->unk54F = 0;
+        return;
+    }
+    switch ((u8)obj->unk1054) {
+    default:
+        if ((s8)obj->unkFF2[0] == 0) {
+            obj->unk54F = 1;
+        } else {
+            obj->unk54F = 3;
+        }
+        break;
+    case 1:
+    case 2:
+    case 8:
+    case 9:
+        obj->unk54F = 0x1A;
+        break;
+    case 6:
+    case 7:
+        obj->unk54F = 0x27;
+        break;
+    case 13:
+        obj->unk54F = 0x31;
+        break;
+    }
+}
+
+/* Moving step: func_008340C0 with the found item, then step 0. */
+void func_0082C210(DrawObjFull *obj) {
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1008[0]++;
+        func_008340C0(obj, obj->unk1090, obj->unk1094, obj->unk1095);
+        break;
+    case 1:
+        func_0082A690(obj, 0);
+        break;
+    }
+}
+
+/* Moving step: takes unk1090 in hand, then step 0. */
+void func_0082C270(DrawObjFull *obj) {
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1008[0]++;
+        func_008358D0(obj, obj->unk1090);
+        break;
+    case 1:
+        func_0082A690(obj, 0);
+        break;
+    }
+}
+
+/* Moving step: func_00835BD0 with unk1090, then step 0. */
+void func_0082C2D0(DrawObjFull *obj) {
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1008[0]++;
+#ifdef VERSION_F2
+        func_00835BD0(obj, obj->unk1094);
+#else
+        func_00835BD0(obj, obj->unk1090);
+#endif
+        break;
+    case 1:
+        func_0082A690(obj, 0);
+        break;
+    }
+}
+
+/* Thinking step: idle until something starts it; when free and empty handed, step 0xC8. */
+void func_0082CD50(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00832130(obj) && !func_00831F70(obj, 0) &&
+            obj->unkC7C == 0) {
+            obj->unk103B = 2;
+            obj->unkFFC[1] = 0xC8;
+        }
+        break;
+    case 0x32:
+        if (func_0082E420(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+    case 0x96:
+    case 0xA0:
+        if (func_0082FAB0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* The same as func_0082CD50. */
+void func_0082CEC0(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00832130(obj) && !func_00831F70(obj, 0) &&
+            obj->unkC7C == 0) {
+            obj->unk103B = 2;
+            obj->unkFFC[1] = 0xC8;
+        }
+        break;
+    case 0x32:
+        if (func_0082E420(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+    case 0x96:
+    case 0xA0:
+        if (func_0082FAB0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* Thinking step: idle (func_00831F70 mode 1), then the sub-steps by state. */
+void func_0082D030(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00832130(obj)) {
+            func_00831F70(obj, 1);
+        }
+        break;
+    case 0x32:
+        if (func_0082E720(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x96:
+        if (func_0082E850(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xA0:
+        if (func_0082E980(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* The same with another state 0x32. */
+void func_0082D1C0(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00832130(obj)) {
+            func_00831F70(obj, 1);
+        }
+        break;
+    case 0x32:
+        if (func_0082EA90(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x96:
+        if (func_0082E850(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xA0:
+        if (func_0082E980(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* The same, timed: states 0x32/0x96/0xA0 pick 0x33 or 0x34 at random. */
+void func_0082D350(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+        obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
+        obj->unk1040 = D_00306590.unkC ? 0x7FFF : 0xFFFF;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj)) {
+            func_00831F70(obj, 1);
+        }
+        break;
+    case 0x32:
+    case 0x96:
+    case 0xA0:
+        if ((func_001ADEF0(1) & 0xFFFF) % 3 == 0) {
+            obj->unkFFC[1] = 0x33;
+        } else {
+            obj->unkFFC[1] = 0x34;
+        }
+        break;
+    case 0x33:
+        if (func_0082EA90(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x34:
+        if (func_0082EBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* Thinking step: timed; goes straight to step 0xC8 when func_00832A70 lets it. */
+void func_0082D530(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+        obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
+        obj->unk1040 = D_00306590.unkC ? 0x7FFF : 0xFFFF;
+    case 1:
+        if (!func_00832A70(obj)) {
+            obj->unk103B = 2;
+            obj->unkFFC[1] = 0xC8;
+        }
+        break;
+    case 0x32:
+    case 0x96:
+    case 0xA0:
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* Thinking step: when func_0060F2D0 lets it at the watched character, step 0xC8. */
+void func_0082D690(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00832130(obj) && !func_00831F70(obj, 1) &&
+            func_0060F2D0(obj, obj->unk1068) && obj->unk104C[4] == 0) {
+            obj->unk103B = 2;
+            obj->unkFFC[1] = 0xC8;
+        }
+        break;
+    case 0x32:
+        if (func_0082EA90(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x96:
+        if (func_0082E850(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xA0:
+        if (func_0082E980(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* Thinking step: idle (mode 0), state 0x32 by func_0082ECB0. */
+void func_0082D860(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00832130(obj)) {
+            func_00831F70(obj, 0);
+        }
+        break;
+    case 0x32:
+        if (func_0082ECB0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x96:
+        if (func_0082E850(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xA0:
+        if (func_0082E980(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* Thinking step: idle (mode 0), the attack states by func_0082EEB0. */
+void func_0082DA40(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00832130(obj)) {
+            func_00831F70(obj, 0);
+        }
+        break;
+    case 0x32:
+    case 0x96:
+    case 0xA0:
+        if (func_0082EEB0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* The same as func_0082DA40. */
+void func_0082DBA0(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00832130(obj)) {
+            func_00831F70(obj, 0);
+        }
+        break;
+    case 0x32:
+    case 0x96:
+    case 0xA0:
+        if (func_0082EEB0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* Thinking step: timed; picks the attack state by unk104C[4], reach and chance. */
+void func_0082DD00(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+        obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
+        obj->unk1040 = D_00306590.unkC ? 0x7FFF : 0xFFFF;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00831F70(obj, 0)) {
+            if (obj->unk104C[4] < 2) {
+                if (func_00832370(obj)) {
+                    if ((func_001ADEF0(1) & 0xFFFF) % 2 == 0) {
+                        obj->unkFFC[1] = 0x32;
+                    } else {
+                        obj->unkFFC[1] = 0x33;
+                    }
+                } else if ((func_001ADEF0(1) & 0xFFFF) % 4 == 0) {
+                    obj->unkFFC[1] = 0x34;
+                } else {
+                    obj->unkFFC[1] = 0x33;
+                }
+            } else if (func_00832370(obj)) {
+                obj->unkFFC[1] = 0x34;
+            } else {
+                obj->unkFFC[1] = 0x35;
+            }
+        }
+        break;
+    case 0x32:
+    case 0x96:
+    case 0xA0:
+        if (func_0082F0B0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x33:
+        if (func_0082F210(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x34:
+        if (func_0082F310(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x35:
+        if (func_0082F410(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* Thinking step: idle, else func_00833190; the attack states by func_0082F510. */
+void func_0082DFB0(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00832130(obj) && !func_00831F70(obj, 0)) {
+            func_00833190(obj);
+        }
+        break;
+    case 0x32:
+    case 0x96:
+    case 0xA0:
+        if (func_0082F510(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* The same with func_0082F7E0. */
+void func_0082E120(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00832130(obj) && !func_00831F70(obj, 0)) {
+            func_00833190(obj);
+        }
+        break;
+    case 0x32:
+    case 0x96:
+    case 0xA0:
+        if (func_0082F7E0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* func_0082DFB0, timed. */
+void func_0082E290(DrawObjFull *obj) {
+    switch (obj->unkFFC[1]) {
+    case 0:
+        obj->unkFFC[1]++;
+        obj->unkFFC[2] = 0;
+        obj->unkFFC[3] = 0;
+        obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
+        obj->unk1040 = D_00306590.unkC ? 0x7FFF : 0xFFFF;
+    case 1:
+        if (!func_00832A30(obj) && !func_00832A70(obj) && !func_00831F70(obj, 0)) {
+            func_00833190(obj);
+        }
+        break;
+    case 0x32:
+    case 0x96:
+    case 0xA0:
+        if (func_0082F510(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x3C:
+        if (func_0082E630(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0x64:
+        if (func_0082E530(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    case 0xC8:
+    case 0xD2:
+        if (func_0082FBC0(obj)) {
+            obj->unkFFC[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[1] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[1] == 0xFF) {
+        obj->unkFFC[0] = 0xFF;
+        obj->unkFFC[1] = 0;
+    }
+}
+
+/* Attack step: picks sub-step 1-4 by reach, the watched character and unk104C[4]; 1 when done. */
+s32 func_0082EEB0(DrawObjFull *obj) {
+    switch (obj->unkFFC[2]) {
+    case 0:
+        obj->unkFFC[2]++;
+        obj->unkFFC[3] = 0;
+        obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
+        obj->unk1040 = D_00306590.unkC ? 0x1C2 : 0x384;
+        obj->unk1044 = 0;
+        if (func_00832370(obj)) {
+            if (!func_0062DA50(obj->unk1068, obj, 1)) {
+                obj->unkFFC[2] = 1;
+            } else if (obj->unk104C[4] >= 2) {
+                obj->unkFFC[2] = 1;
+            } else {
+                obj->unkFFC[2] = 2;
+            }
+        } else if (!func_0062DA50(obj->unk1068, obj, 1)) {
+            obj->unkFFC[2] = 3;
+        } else if (obj->unk104C[4] >= 2) {
+            obj->unkFFC[2] = 3;
+        } else {
+            obj->unkFFC[2] = 4;
+        }
+        break;
+    case 1:
+        if (func_00831C80(obj, 2)) {
+            return 1;
+        }
+        break;
+    case 2:
+        if (func_00831C80(obj, 10)) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (func_00831C80(obj, 0x14)) {
+            return 1;
+        }
+        break;
+    case 4:
+        if (func_00831C80(obj, 11)) {
+            return 1;
+        }
+        break;
+    default:
+        return 1;
+    }
+    if (obj->unkFFC[2] > 0) {
+        if (func_00832B20(obj, 0)) {
+            if (func_00831C70(obj, 2)) {
+                return 0;
+            }
+            if (func_00831760(obj, 0xEF3D06C)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Attack step: picks sub-step 1-5 by the weapon (flag 0x10), unk104C[4] and chance; 1 when done. */
+s32 func_0082F510(DrawObjFull *obj) {
+    switch (obj->unkFFC[2]) {
+    case 0:
+        obj->unkFFC[2]++;
+        obj->unkFFC[3] = 0;
+        obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
+        obj->unk1040 = D_00306590.unkC ? 0x384 : 0x708;
+        obj->unk1044 = 0;
+        if (D_006E5940[(u16)obj->unkCA8].flags & 0x10) {
+            if (obj->unk104C[4] == 0) {
+                obj->unkFFC[2] = 1;
+            } else if ((func_001ADEF0(1) & 0xFFFF) % 100 < 90) {
+                obj->unkFFC[2] = 2;
+            } else {
+                obj->unkFFC[2] = 3;
+            }
+        } else {
+            switch (obj->unk104C[4]) {
+            case 0:
+                obj->unkFFC[2] = 4;
+                break;
+            case 1:
+                if ((func_001ADEF0(1) & 0xFFFF) % 100 < 30) {
+                    obj->unkFFC[2] = 3;
+                } else {
+                    obj->unkFFC[2] = 4;
+                }
+                break;
+            case 2:
+            default:
+                if ((func_001ADEF0(1) & 0xFFFF) % 100 < 30) {
+                    obj->unkFFC[2] = 5;
+                    obj->unk1042 = D_00306590.unkC ? 0x5A : 0xB4;
+                } else {
+                    obj->unkFFC[2] = 4;
+                }
+                break;
+            }
+        }
+        break;
+    case 1:
+        if (func_00831C80(obj, 9)) {
+            return 1;
+        }
+        break;
+    case 2:
+        if (func_00831C80(obj, 0x14)) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (func_00831C80(obj, 10)) {
+            return 1;
+        }
+        break;
+    case 4:
+        if (func_00831C80(obj, 20)) {
+            obj->unkFFC[2] = 3;
+        }
+        break;
+    case 5:
+        if (obj->unk1042 != 0) {
+            obj->unk1042--;
+            break;
+        }
+        return 1;
+    default:
+        return 1;
+    }
+    if (obj->unkFFC[2] > 0) {
+        if (func_00832B20(obj, 0)) {
+            if (func_00831C70(obj, 2)) {
+                return 0;
+            }
+            if (func_00831760(obj, 0xEFFDF04)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* The same with other odds. */
+s32 func_0082F7E0(DrawObjFull *obj) {
+    switch (obj->unkFFC[2]) {
+    case 0:
+        obj->unkFFC[2]++;
+        obj->unkFFC[3] = 0;
+        obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
+        obj->unk1040 = D_00306590.unkC ? 0x384 : 0x708;
+        obj->unk1044 = 0;
+        if (D_006E5940[(u16)obj->unkCA8].flags & 0x10) {
+            if (obj->unk104C[4] == 0) {
+                obj->unkFFC[2] = 1;
+            } else if ((func_001ADEF0(1) & 0xFFFF) % 100 < 70) {
+                obj->unkFFC[2] = 2;
+            } else {
+                obj->unkFFC[2] = 3;
+            }
+        } else {
+            switch (obj->unk104C[4]) {
+            case 0:
+                obj->unkFFC[2] = 4;
+                break;
+            case 1:
+                if ((func_001ADEF0(1) & 0xFFFF) % 100 < 50) {
+                    obj->unkFFC[2] = 3;
+                } else {
+                    obj->unkFFC[2] = 4;
+                }
+                break;
+            case 2:
+            default:
+                if ((func_001ADEF0(1) & 0xFFFF) % 100 < 50) {
+                    obj->unkFFC[2] = 5;
+                    obj->unk1042 = D_00306590.unkC ? 0x5A : 0xB4;
+                } else {
+                    obj->unkFFC[2] = 4;
+                }
+                break;
+            }
+        }
+        break;
+    case 1:
+        if (func_00831C80(obj, 9)) {
+            return 1;
+        }
+        break;
+    case 2:
+        if (func_00831C80(obj, 0x14)) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (func_00831C80(obj, 10)) {
+            return 1;
+        }
+        break;
+    case 4:
+        if (func_00831C80(obj, 15)) {
+            obj->unkFFC[2] = 3;
+        }
+        break;
+    case 5:
+        if (obj->unk1042 != 0) {
+            obj->unk1042--;
+            break;
+        }
+        return 1;
+    default:
+        return 1;
+    }
+    if (obj->unkFFC[2] > 0) {
+        if (func_00832B20(obj, 0)) {
+            if (func_00831C70(obj, 2)) {
+                return 0;
+            }
+            if (func_00831760(obj, 0xEFFDF04)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Nothing to do: done. */
+s32 func_0082FCD0(void) {
+    return 1;
+}
+
+/* Sub-step: one attack (five with a weapon of flag 8) through step 4. */
+s32 func_0082FCE0(DrawObjFull *obj) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+    case 1:
+        obj->unkFFC[3]++;
+        obj->unk1042 = (D_006E5940[(u16)obj->unkCA8].flags & 8) ? 5 : 1;
+        func_00831CE0(obj, 4);
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF || obj->unkFF8 == 0) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* The same with one to three attacks (times five with flag 8). */
+s32 func_0082FD90(DrawObjFull *obj) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+    case 1:
+        obj->unkFFC[3]++;
+        obj->unk1042 = (func_001ADEF0(1) & 0xFFFF) % 3 + 1;
+        if (D_006E5940[(u16)obj->unkCA8].flags & 8) {
+            obj->unk1042 *= 5;
+        }
+        func_00831CE0(obj, 4);
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF || obj->unkFF8 == 0) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* The same with three. */
+s32 func_0082FE70(DrawObjFull *obj) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+    case 1:
+        obj->unkFFC[3]++;
+        obj->unk1042 = 3;
+        if (D_006E5940[(u16)obj->unkCA8].flags & 8) {
+            obj->unk1042 *= 5;
+        }
+        func_00831CE0(obj, 4);
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF || obj->unkFF8 == 0) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+#ifdef VERSION_F2   /* File 2 keeps a thing's def 0x18 higher (thing.h gives File 1's layout) */
+#define THING_DEF(t) (*(u16 *)((u8 *)(t) + 0xBD2))
+#else
+#define THING_DEF(t) ((t)->def)
+#endif
+
+/* Sub-step: attacks the watched thing 0x14 times (enemy type 0x2B with def 0), else 0x100. */
+s32 func_0082FF30(DrawObjFull *obj) {
+    Thing *t = (Thing *)obj->unk1068;
+
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+    case 1:
+        obj->unkFFC[3]++;
+        if (t->kind == 0x2B && THING_DEF(t) == 0) {
+            obj->unk1042 = 0x14;
+        } else {
+            obj->unk1042 = 0x100;
+        }
+        func_00831CE0(obj, 4);
+        break;
+    case 2:
+        break;
+    case 100:
+        obj->unkFFC[3]++;
+        func_00831CE0(obj, 3);
+        break;
+    case 101:
+        if (obj->unk1048 & 4) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF || obj->unkFF8 == 0) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Sub-step: func_008327C0 kind 2 (when it takes over: step 2 for 200 frames), then wait for func_00832280. */
+s32 func_00830030(DrawObjFull *obj) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+        obj->unk103B = 3;
+        if (func_008327C0(obj, 2)) {
+            obj->unk103B = 2;
+            obj->unkFFC[1] = 200;
+            obj->unkFFC[2] = 0;
+            obj->unkFFC[3] = 0;
+            return 0;
+        }
+        break;
+    case 1:
+        if (func_00832280(obj, 0)) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[3] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* The same with the caller's kind. */
+s32 eft01_set(DrawObjFull *obj, s32 kind) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+        obj->unk103B = 3;
+        if (func_008327C0(obj, kind)) {
+            obj->unk103B = 2;
+            obj->unkFFC[1] = 200;
+            obj->unkFFC[2] = 0;
+            obj->unkFFC[3] = 0;
+            return 0;
+        }
+        break;
+    case 1:
+        if (func_00832280(obj, 0)) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[3] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* eft01_set kind 0. */
+s32 func_008301A0(DrawObjFull *obj) {
+    return eft01_set(obj, 0);
+}
+
+/* eft01_set kind 1. */
+s32 func_008301B0(DrawObjFull *obj) {
+    return eft01_set(obj, 1);
+}
+
+/* Sub-step: func_00832FE0, then wait for func_00832280. */
+s32 func_008301D0(DrawObjFull *obj) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+        obj->unk103B = 3;
+        if (func_00832FE0(obj, 1)) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    case 1:
+        if (func_00832280(obj, 1)) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[3] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Sub-step: watch the nearest thing and attack it (step 6) once, or five times with flag 8. */
+s32 func_00830270(DrawObjFull *obj) {
+    u8 n;
+
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+        n = D_003840E0[D_00476DD0[0].kind][0];
+        if (n == 0xFF) {
+            obj->unkFFC[3] = 0xFF;
+            break;
+        }
+        obj->unk1068 = (DrawObjFull *)&D_003FFCA0[n];
+    case 1:
+        obj->unkFFC[3]++;
+        obj->unk1042 = (D_006E5940[(u16)obj->unkCA8].flags & 8) ? 5 : 1;
+        func_00831CE0(obj, 6);
+        break;
+    case 2:
+        break;
+    case 100:
+        obj->unkFFC[3]++;
+        func_00831CE0(obj, 3);
+        break;
+    case 101:
+        if (obj->unk1048 & 4) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF || obj->unkFF8 == 0) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Sub-step: one attack (five with flag 8) through step 4. */
+s32 func_008303D0(DrawObjFull *obj) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+    case 1:
+        obj->unkFFC[3]++;
+        obj->unk1042 = 1;
+        if (D_006E5940[(u16)obj->unkCA8].flags & 8) {
+            obj->unk1042 *= 5;
+        }
+        func_00831CE0(obj, 4);
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF || obj->unkFF8 == 0) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* The same on the thing already watched, while it is there. */
+s32 func_00830490(DrawObjFull *obj) {
+    DrawObjFull *t = obj->unk1068;
+
+    switch (obj->unkFFC[3]) {
+    case 0:
+        if (!t->active) {
+            obj->unkFFC[3] = 0xFF;
+            break;
+        }
+        obj->unkFFC[3]++;
+    case 1:
+        obj->unkFFC[3]++;
+        obj->unk1042 = (D_006E5940[(u16)obj->unkCA8].flags & 8) ? 5 : 1;
+        func_00831CE0(obj, 6);
+        break;
+    case 2:
+        break;
+    case 100:
+        obj->unkFFC[3]++;
+        func_00831CE0(obj, 3);
+        break;
+    case 101:
+        if (obj->unk1048 & 4) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF || obj->unkFF8 == 0) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* func_00830030 with kind 3. */
+s32 func_008305B0(DrawObjFull *obj) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+        obj->unk103B = 3;
+        if (func_008327C0(obj, 3)) {
+            obj->unk103B = 2;
+            obj->unkFFC[1] = 200;
+            obj->unkFFC[2] = 0;
+            obj->unkFFC[3] = 0;
+            return 0;
+        }
+        break;
+    case 1:
+        if (func_00832280(obj, 0)) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[3] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* eft01_set kind 5. */
+s32 func_00830660(DrawObjFull *obj) {
+    return eft01_set(obj, 5);
+}
+
+/* eft01_set kind 5. */
+s32 func_00830670(DrawObjFull *obj) {
+    return eft01_set(obj, 5);
+}
+
+/* eft01_set kind 6. */
+s32 func_00830680(DrawObjFull *obj) {
+    return eft01_set(obj, 6);
+}
+
+/* Sub-step: one to three attacks (times five with flag 8) on the watched thing (step 6). */
+s32 func_00830690(DrawObjFull *obj) {
+    DrawObjFull *t = obj->unk1068;
+
+    switch (obj->unkFFC[3]) {
+    case 0:
+        if (!t->active) {
+            obj->unkFFC[3] = 0xFF;
+            break;
+        }
+        obj->unkFFC[3]++;
+    case 1:
+        obj->unkFFC[3]++;
+        obj->unk1042 = (func_001ADEF0(1) & 0xFFFF) % 3 + 1;
+        if (D_006E5940[(u16)obj->unkCA8].flags & 8) {
+            obj->unk1042 *= 5;
+        }
+        func_00831CE0(obj, 6);
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF || obj->unkFF8 == 0) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Sub-step: step 5 on the watched thing, until its sub-step ends (flag 4). */
+s32 func_00830790(DrawObjFull *obj) {
+    DrawObjFull *t = obj->unk1068;
+
+    switch (obj->unkFFC[3]) {
+    case 0:
+        if (!t->active) {
+            obj->unkFFC[3] = 0xFF;
+            break;
+        }
+        obj->unkFFC[3]++;
+    case 1:
+        obj->unkFFC[3]++;
+        func_00831CE0(obj, 5);
+        break;
+    case 2:
+        if (obj->unk1048 & 4) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF || obj->unkFF8 == 0) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Sub-step: one to three shots (times five with flag 8) through step 7, with a time limit by the room. */
+s32 func_00830850(DrawObjFull *obj) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+    case 1:
+        obj->unkFFC[3]++;
+        obj->unk1042 = (func_001ADEF0(1) & 0xFFFF) % 3 + 1;
+        if (D_006E5940[(u16)obj->unkCA8].flags & 8) {
+            obj->unk1042 *= 5;
+        }
+        *(u16 *)obj->unk1046 = D_00306590.unkC ? 0x5A : 0xB4;
+        func_00831CE0(obj, 7);
+        break;
+    case 2:
+        if (obj->unk1048 & 4) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF || obj->unkFF8 == 0) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Nothing to do: done. */
+s32 func_00830970(void) {
+    return 1;
+}
+
+/* Sub-step: moving step 2 until func_00832280 gives a result. */
+s32 func_00830980(DrawObjFull *obj) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+        func_0082A690(obj, 2);
+        break;
+    case 1:
+        if (func_00832280(obj, 0)) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[3] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* The same. */
+s32 func_00830A10(DrawObjFull *obj) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+        func_0082A690(obj, 2);
+        break;
+    case 1:
+        if (func_00832280(obj, 0)) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[3] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* The same. */
+s32 func_00830AA0(DrawObjFull *obj) {
+    switch (obj->unkFFC[3]) {
+    case 0:
+        obj->unkFFC[3]++;
+        func_0082A690(obj, 2);
+        break;
+    case 1:
+        if (func_00832280(obj, 0)) {
+            obj->unkFFC[3] = 0xFF;
+        }
+        break;
+    default:
+        obj->unkFFC[3] = 0xFF;
+        break;
+    }
+    if (obj->unkFFC[3] == 0xFF) {
+        obj->unkFFC[3] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* The moving step: runs the table entry for the thinking step's next state (unk103B), then ends it (flag 4). */
+void func_00830B30(DrawObjFull *obj) {
+    switch (obj->unk1008[0]) {
+    case 0:
+        obj->unk1008[0]++;
+        obj->unk1008[1] = 0;
+        obj->unk1008[2] = 0;
+        obj->unk1008[3] = 0;
+    case 1:
+        switch (obj->unk103B) {
+        case 1:
+        case 4:
+        case 5:
+        case 6:
+            if (func_00831D20(obj, obj->unk103F)) {
+                obj->unk1008[0] = 0xFF;
+            }
+            break;
+        case 2:
+            if (func_00831D40(obj, obj->unk103F)) {
+                obj->unk1008[0] = 0xFF;
+            }
+            break;
+        case 3:
+            if (func_00831D60(obj, obj->unk103F)) {
+                obj->unk1008[0] = 0xFF;
+            }
+            break;
+        default:
+            obj->unk1008[0] = 0xFF;
+            break;
+        }
+        break;
+    default:
+        obj->unk1008[0] = 0xFF;
+        break;
+    }
+    if (obj->unk1008[0] == 0xFF) {
+        obj->unk1048 |= 4;
+        obj->unk103B = 0;
+        func_0082A690(obj, 0);
+        obj->unk1008[0] = 0;
+    }
+}
+
+/* Not done. */
+s32 func_00830C40(void) {
+    return 0;
+}
+
+/* Sub-step: holds button 0x400 until action 0x80, then until the second action step or a weapon without
+   flag 2. */
+s32 func_00830C50(DrawObjFull *obj) {
+    switch (obj->unk1008[2]) {
+    case 0:
+        obj->unk1008[2]++;
+    case 1:
+        obj->ctrl.cur |= 0x400;
+        if (obj->unk54F == 0x80) {
+            obj->unk1008[2]++;
+        }
+        break;
+    case 2:
+        obj->ctrl.cur |= 0x400;
+        if (obj->act[1] == 1) {
+            obj->unk1008[2] = 0xFF;
+        }
+        if (!(D_006E5940[(u16)obj->unkCA8].flags & 2)) {
+            obj->unk1008[2] = 0xFF;
+        }
+        break;
+    default:
+        obj->unk1008[2] = 0xFF;
+        break;
+    }
+    if (obj->unk1008[2] == 0xFF) {
+        obj->ctrl.cur |= 0x400;
+        obj->unk1008[2] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Sub-step: waits for action 0. */
+s32 func_00830FE0(DrawObjFull *obj) {
+    switch (obj->unk1008[2]) {
+    case 0:
+        obj->unk1008[2]++;
+    case 1:
+        if (obj->unk54F != 0) {
+            break;
+        }
+    default:
+        obj->unk1008[2] = 0xFF;
+        break;
+    }
+    if (obj->unk1008[2] == 0xFF) {
+        obj->unk1008[2] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Sub-step: table entries 1, then 2 unk1042 times, then 3. */
+s32 func_00831040(DrawObjFull *obj) {
+    switch (obj->unk1008[1]) {
+    case 0:
+        obj->unk1008[1]++;
+    case 1:
+        if (func_00831D20(obj, 1)) {
+            obj->unk1008[1]++;
+        }
+        break;
+    case 2:
+        if (obj->unk1042 == 0) {
+            obj->unk1008[1]++;
+            break;
+        }
+        if (func_00831D20(obj, 2)) {
+            if (obj->unk1042 == 0) {
+                obj->unk1008[1]++;
+                break;
+            }
+            obj->unk1042--;
+        }
+        break;
+    case 3:
+        if (func_00831D20(obj, 3)) {
+            obj->unk1008[1]++;
+        }
+        break;
+    default:
+        obj->unk1008[1] = 0xFF;
+        break;
+    }
+    if (obj->unk1008[1] == 0xFF) {
+        obj->unk1008[1] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Sub-step: walks up to the watched character (backing off when it is behind); 2 when it is within reach. */
+s32 func_00831140(DrawObjFull *obj) {
+    DrawObjFull *t = obj->unk1068;
+    f32 dx;
+    f32 dz;
+    s16 a;
+
+    if (t == NULL) {
+        return 2;
+    }
+    switch (obj->unk1008[2]) {
+    case 0:
+        obj->unk1008[2]++;
+    case 1:
+        if (func_00832370(obj)) {
+            obj->unk1008[2] = 0xFF;
+            break;
+        }
+        dx = t->unk38[0] - obj->unk38[0];
+        dz = t->unk38[2] - obj->unk38[2];
+        if (dx * dx + dz * dz < 100.0f) {
+            return 2;
+        }
+        if (obj->unk54F != 5) {
+            a = func_00346C50(obj->unk38, t->unk38);
+            if ((u16)(a - obj->unk92 + 0x4000) >= 0x8000) {
+                obj->ctrl.prev[0] = 0;
+                obj->ctrl.cur = 0x12;
+                obj->ctrl.pressed = 0x12;
+            } else {
+                obj->ctrl.cur |= 0x11;
+                obj->unk92 = a;
+            }
+        }
+        break;
+    default:
+        obj->unk1008[2] = 0xFF;
+        break;
+    }
+    if (obj->unk1008[2] == 0xFF) {
+        obj->unk1008[2] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Sub-step: table entry 5 (2: give up the whole step), entry 1, entry 2 unk1042 times, entry 3. */
+s32 func_00831280(DrawObjFull *obj) {
+    switch (obj->unk1008[1]) {
+    case 0:
+        obj->unk1008[1]++;
+    case 1:
+        switch (func_00831D20(obj, 5)) {
+        case 0:
+            break;
+        case 1:
+            obj->unk1008[1]++;
+            break;
+        case 2:
+        default:
+            obj->unk1008[0] = 0xFF;
+            obj->unk1008[1] = 0xFF;
+            break;
+        }
+        break;
+    case 2:
+        if (func_00831D20(obj, 1)) {
+            obj->unk1008[1]++;
+        }
+        break;
+    case 3:
+        if (obj->unk1042 == 0) {
+            obj->unk1008[1]++;
+            break;
+        }
+        if (func_00831D20(obj, 2)) {
+            if (obj->unk1042 == 0) {
+                obj->unk1008[1]++;
+                break;
+            }
+            obj->unk1042--;
+        }
+        break;
+    case 4:
+        if (func_00831D20(obj, 3)) {
+            obj->unk1008[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unk1008[1] = 0xFF;
+        break;
+    }
+    if (obj->unk1008[1] == 0xFF) {
+        obj->unk1008[1] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Sub-step: entry 1, hold the aim until in reach (func_00832370) or the time limit (unk1046) ends, entry 2
+   unk1042 times, entry 3. */
+s32 func_008313E0(DrawObjFull *obj) {
+    switch (obj->unk1008[1]) {
+    case 0:
+        obj->unk1008[1]++;
+    case 1:
+        if (func_00831D20(obj, 1)) {
+            obj->unk1008[1]++;
+        }
+        break;
+    case 2:
+        obj->ctrl.cur |= 0x400;
+        obj->ctrl.pressed |= 0x800;
+        if (func_00832370(obj)) {
+            obj->unk1008[1]++;
+            break;
+        }
+        if (*(u16 *)obj->unk1046 == 0) {
+            obj->unk1008[1] = 4;
+            break;
+        }
+        (*(u16 *)obj->unk1046)--;
+        break;
+    case 3:
+        if (obj->unk1042 == 0) {
+            obj->unk1008[1]++;
+            break;
+        }
+        if (func_00831D20(obj, 2)) {
+            if (obj->unk1042 == 0) {
+                obj->unk1008[1]++;
+                break;
+            }
+            obj->unk1042--;
+        }
+        break;
+    case 4:
+        if (func_00831D20(obj, 3)) {
+            obj->unk1008[1]++;
+        }
+        break;
+    default:
+        obj->unk1008[1] = 0xFF;
+        break;
+    }
+    if (obj->unk1008[1] == 0xFF) {
+        obj->unk1008[1] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Not done. */
+s32 func_00831550(void) {
+    return 0;
+}
+
+/* Sub-step: runs away from the watched thing while it is within 1000. */
+s32 func_00831560(DrawObjFull *obj) {
+    DrawObjFull *t = obj->unk1068;
+
+    if (t == NULL) {
+        obj->unk1008[1] = 0xFF;
+    }
+    switch (obj->unk1008[1]) {
+    case 0:
+        obj->unk1008[1]++;
+        obj->unk92 = func_00346C50(obj->unk38, t->unk38) + 0x8000;
+    case 1:
+        if (D_00385490[obj->kind][t->unk6].dist > 1000.0f) {
+            obj->unk1008[1] = 0xFF;
+        } else {
+            obj->ctrl.cur |= 0x11;
+            obj->unk92 = func_00346C50(obj->unk38, t->unk38) + 0x8000;
+        }
+        break;
+    default:
+        obj->unk1008[1] = 0xFF;
+        break;
+    }
+    if (obj->unk1008[1] == 0xFF) {
+        obj->unk1008[1] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Nothing to do: done. */
+s32 func_00831680(void) {
+    return 1;
+}
+
+/* Nothing to do: done. */
+s32 func_00831690(void) {
+    return 1;
+}
+
+/* Nothing to do: done. */
+s32 func_008316A0(void) {
+    return 1;
+}
+
+/* Not done. */
+s32 func_008316B0(void) {
+    return 0;
+}
+
+/* func_008316D0. */
+s32 func_008316C0(DrawObjFull *obj) {
+    return func_008316D0(obj);
+}
+
+/* Sub-step: until within 50 of unk101C. */
+s32 func_008316D0(DrawObjFull *obj) {
+    switch (obj->unk1008[1]) {
+    case 0:
+        obj->unk1008[1]++;
+    case 1:
+        if (!func_008270C0(50.0f, obj->unk38, obj->unk101C)) {
+            obj->unk1008[1] = 0xFF;
+        }
+        break;
+    default:
+        obj->unk1008[1] = 0xFF;
+        break;
+    }
+    if (obj->unk1008[1] == 0xFF) {
+        obj->unk1008[1] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* Runs entry k of the table at 0x839CC0. */
+s32 func_00831D40(DrawObjFull *obj, s32 k) {
+    return jtbl_00839CC0[k](obj, k);
+}
+
+/* Runs entry k of the table at 0x839CF0. */
+s32 func_00831D60(DrawObjFull *obj, s32 k) {
+    return jtbl_00839CF0[k](obj, k);
+}
+
+/* Clears the step's flags (1 with an item in hand) and keeps func_00836050 of it. */
+void func_00831D80(DrawObjFull *obj) {
+    obj->unk1048 = 0;
+    *(u32 *)obj->unk104C = 0;
+    if (obj->unkC7C != 0) {
+        obj->unk1048 |= 1;
+    }
+    obj->unk104C[5] = func_00836050(obj->unkC7C);
+}
+
+/* Sets flag 2 when the watched thing isn't the one it chose (unk106E). */
+void func_00831DD0(DrawObjFull *obj) {
+    if ((u8)obj->unk106E == 0xFF) {
+        obj->unk1048 |= 2;
+    }
+    if (&D_003FFCA0[(u8)obj->unk106E] != (Thing *)obj->unk1068) {
+        obj->unk1048 |= 2;
+    }
+}
+
+/* The partner's score: by func_005C6170 and func_005C6240, its status bits 1 and 2 and the item in hand. */
+s32 func_00831E30(DrawObjFull *obj) {
+    s32 v = 0;
+
+    v += D_00839AF0[func_005C6170(obj->kind)];
+    v += D_00839B00[func_005C6240(obj->kind)];
+    if (obj->unkBA0 & 2) {
+        v += D_00839B10[0];
+    }
+    if (obj->unkBA0 & 1) {
+        v += D_00839B14[0];
+    }
+    if (obj->unkC7C != 0) {
+        v += func_00835EF0(obj->unkC7C);
+    }
+    return v;
+}
+
+/* Which of the character's three thresholds n reaches (3, 0, 1; else 2). */
+s32 func_00831EF0(DrawObjFull *obj, u32 n) {
+    s32 r;
+
+    if (n >= D_00839B20[obj->unkB98][0]) {
+        r = 3;
+    } else if (n >= D_00839B24[obj->unkB98][0]) {
+        r = 0;
+    } else if (n >= D_00839B28[obj->unkB98][0]) {
+        r = 1;
+    } else {
+        r = 2;
+    }
+    return r;
+}
+
+/* Asks func_00832C20 for a way from the nearest place; moves to the link it gives (1: no way). */
+s32 func_00832FE0(DrawObjFull *obj, s32 unused) {
+    F3 pos;
+    u8 link[16];
+    s8 place = func_00827180(obj->unk38, obj->unk1E2);
+    u8 *buf = func_00829480(obj->kind);
+    SglLink *l;
+
+    if (!func_00832C20(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], place, link, 0, 0, 0, 0, buf, 0, 1)) {
+        return 1;
+    }
+    l = &D_0084E2A0.links[link[0]];
+    func_00827130(pos.v, l->room, l->place);
+    if (func_00826850(obj, pos.v, l->room) == -1) {
+        return 1;
+    }
+    func_0082A690(obj, 2);
+    return 0;
+}
+
+/* 1 for type other than 0, or with nothing in hand while the next state is 6. */
+s32 func_008330E0(DrawObjFull *obj) {
+    if (obj->type != 0) {
+        return 1;
+    }
+    if (obj->unkC7C == 0 && obj->unk103B == 6) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Whether the partner can take room item `item` (ours or free, in reach of func_00562C80): func_00833530's
+   result (2: then func_00833740's); at gets where it goes. */
+s32 func_008333F0(DrawObjFull *obj, u8 item, u8 *at) {
+    ItemSlot *it;
+    s32 r;
+
+    *at = 0;
+    if (item == 0) {
+        return 0;
+    }
+    it = &D_003967D0[item];
+    if (!it->active || !(it->flags & 1)) {
+        return 0;
+    }
+    if ((u16)it->owner == 0) {
+        if ((u8)it->unk1 != (u8)obj->unk1E2) {
+            return 0;
+        }
+        if (((u8 *)func_00583E30(item))[0x16] != 0) {
+            return 0;
+        }
+    } else if (obj->unk1E2 != D_00306590.unk1C) {
+        return 0;
+    }
+    if (!func_00562C80(obj->kind, item)) {
+        return 0;
+    }
+    r = (s8)func_00833530(obj, item, at);
+    if (r != 0 && r == 2) {
+        r = (s8)func_00833740(obj, item, at);
+    }
+    return r;
+}
+
+/* Takes item in hand: puts the old one back, makes the new one ours and loads its weapon. */
+void func_008358D0(DrawObjFull *obj, u8 item) {
+    u8 old = obj->unkC7C;
+
+    obj->unkC7F = item;
+    if (obj->unkC7C != 0) {
+        func_00581560(obj->unkC7C);
+        obj->unkC7C = 0;
+        obj->unkCA8 = 0;
+    }
+    if (item != 0 && old != item) {
+        obj->unkC7C = obj->unkC7F;
+        D_003967D0[obj->unkC7C].owner = obj->type == 0 ? obj->kind + 1 : obj->unkBB4 + 5;
+        func_005813A0(obj->unkC7C);
+        obj->unkCA8 = func_005C1240(obj);
+    }
+}
+
+/* Whether to switch weapons: nothing usable in hand, or the enemy within the character's range. */
+s8 func_00835B00(DrawObjFull *obj) {
+    s32 far;
+
+    if (obj->unkC7C == 0) {
+        return 1;
+    }
+    /* match: the original masks the u8 result again */
+    if (!(u8)(s32)func_00836490(obj, obj->unkC7C)) {
+        return 1;
+    }
+    if ((u8)obj->unk106E == 0xFF) {
+        return 0;
+    }
+    far = 1;
+    if (D_00385490[obj->kind][(u8)obj->unk106E].dist <= D_0083A1F0[obj->unkB98]) {
+        far = 0;
+    }
+    return far ^ 1;
+}
+
+/* func_00583140 of the item in hand with item; 3 also runs func_005C1430. 1 when it did something. */
+s32 func_00835BD0(DrawObjFull *obj, u8 item) {
+    s8 r;
+
+    if (obj->unkC7C == 0 || item == 0) {
+        return 0;
+    }
+    r = func_00583140(obj->unkC7C, item, 0xFF);
+    if (r == 3) {
+        func_005C1430(obj, item);
+    }
+    return r != 0;
+}
+
+/* match: done = 1 written plainly loads the constant into done's register; the original extends the
+   switch's compare constant as an s8 */
+static inline s8 DoneVal(s8 v) {
+    return v;
+}
+
+/* Runs func_00581A00 on the item in hand up to n times (2: the item is used up); 1 when it did anything. */
+s8 func_00835DE0(DrawObjFull *obj, s32 n) {
+    s8 done = 0;
+    s32 r;
+    s32 i;
+
+    if (obj->unkC7C == 0) {
+        return 0;
+    }
+    for (i = 0; i < n; i++) {
+        r = (s8)func_00581A00(obj->unkC7C, obj);
+        switch (r) {
+        case 0:
+            break;
+        case 1:
+            done = DoneVal(1);
+            break;
+        case 2:
+            done = 1;
+            func_005C13D0(obj, obj->unkC7C);
+            obj->unkC7C = 0;
+            obj->unkCA8 = func_005C1240(obj);
+            func_005C15E0(obj);
+            break;
+        case 3:
+            done = 1;
+            break;
+        }
+        if ((s8)r != 1) {
+            break;
+        }
+    }
+    return done;
+}
+
+/* The bonus for the item in hand: by its class (func_00583EA0 0xF000) and count; 5 with nothing. */
+s8 func_00835EF0(u8 item) {
+    s8 r = 0;
+    ItemSlot *it;
+    s32 i;
+    WeaponRank *t;
+
+    if (item == 0) {
+        return 5;
+    }
+    it = &D_003967D0[item];
+    if (it == NULL || !it->active) {
+        return 0;
+    }
+    switch (func_00583EA0(item, 0xF000)) {
+    case 0x1000:
+        t = D_00839D50;
+        break;
+    case 0x2000:
+        t = D_00839DF0;
+        break;
+    case 0x4000:
+        t = D_00839ED0;
+        break;
+    case 0x8000:
+        t = D_00839FD0;
+        break;
+    default:
+        return 0;
+    }
+    for (i = 0; t[i].id != 0xFFFF; i++) {
+        if (it->unk6 == t[i].id && it->unk24 >= (s16)t[i].min && it->unk24 <= (s16)t[i].max) {
+            r = t[i].unk5;
+            break;
+        }
+    }
+    return r;
+}
+
+/* func_00836150's score of weapon item (0xFF: none or no weapon). */
+u8 func_00836050(u8 item) {
+    u8 score = 0xFF;
+
+    if (item == 0) {
+        return 0xFF;
+    }
+    if (func_00583EA0(item, 1)) {
+        score = func_00836150(NULL, item);
+    }
+    return score;
+}
+
+/* The rounds the partner carries that go with item (func_00583880 1 or 12). */
+s16 func_008363A0(DrawObjFull *obj, u8 item) {
+    u8 slots[8];
+    s32 i;
+    s32 n;
+    s16 sum;
+    s16 k;
+
+    sum = 0;
+    n = func_00836BD0(obj, slots);
+
+    for (i = 0; i < n; i++) {
+        if (slots[i] != 0 && slots[i] != item) {
+            k = func_00583880(item, slots[i]);
+            if (k == 1 || k == 0xC) {
+                sum += D_003967D0[slots[i]].unk24;
+            }
+        }
+    }
+    return sum;
+}
+
+/* The best weapon among items (not 0x135, 0x20): those with weapon flag 0x10 first; -1 when none. */
+s8 func_008366A0(DrawObjFull *obj, u8 *items, s32 n) {
+    s32 i;
+    s8 k;
+    s8 shot = -1;
+    s8 other = -1;
+    u8 bestOther = 0xFF;
+    u8 bestShot = 0xFF;
+    u8 score;
+    u16 id;
+
+    for (i = 0; i < n; i++) {
+        if (items[i] != 0 && func_00583EA0(items[i], 1)) {
+            id = D_003967D0[items[i]].unk6;
+            if (id != 0x135 && id != 0x20) {
+                k = func_00584800(items[i]);
+                if (k != 0) {
+                    score = func_00836150(obj, items[i]);
+                    if (D_006E5940[k].flags & 0x10) {
+                        if (score < bestShot) {
+                            bestShot = score;
+                            shot = i;
+                        }
+                    } else if (score < bestOther) {
+                        bestOther = score;
+                        other = i;
+                    }
+                }
+            }
+        }
+    }
+    if (shot < 0) {
+        if (other >= 0) {
+            shot = other;
+        }
+    }
+    return shot;
+}
+
+/* The best weapon among items (not 0x135, 0x20) by func_00836150; -1 when none. */
+s8 func_00836840(DrawObjFull *obj, u8 *items, s32 n) {
+    s32 i;
+    s8 found = -1;
+    u8 best = 0xFF;
+    u8 score;
+    u16 id;
+
+    for (i = 0; i < n; i++) {
+        if (items[i] != 0 && func_00583EA0(items[i], 1)) {
+            id = D_003967D0[items[i]].unk6;
+            if (id != 0x135 && id != 0x20) {
+                score = func_00836150(obj, items[i]);
+                if (score < best) {
+                    best = score;
+                    found = i;
+                }
+            }
+        }
+    }
+    return found;
+}
+
+/* The best of items with flag 4 by func_00836150; -1 when none. */
+s8 func_00836940(DrawObjFull *obj, u8 *items, s32 n) {
+    s32 i;
+    s8 found = -1;
+    u8 best = 0xFF;
+    u8 score;
+
+    for (i = 0; i < n; i++) {
+        if (items[i] != 0 && func_00583EA0(items[i], 4)) {
+            score = func_00836150(obj, items[i]);
+            if (score < best) {
+                best = score;
+                found = i;
+            }
+        }
+    }
+    return found;
+}
+
+/* The best loaded one of items with flags 0xC02. */
+s8 func_00836A10(DrawObjFull *obj, u8 *items, s32 n) {
+    s32 i;
+    s8 found = -1;
+    u8 best = 0xFF;
+    u8 score;
+
+    for (i = 0; i < n; i++) {
+        if (items[i] != 0 && D_003967D0[items[i]].unk24 != 0 && func_00583EA0(items[i], 0xC02)) {
+            score = func_00836150(obj, items[i]);
+            if (score < best) {
+                best = score;
+                found = i;
+            }
+        }
+    }
+    return found;
+}
+
+/* The best of items with flags 0x218. */
+s8 func_00836B00(DrawObjFull *obj, u8 *items, s32 n) {
+    s32 i;
+    s8 found = -1;
+    u8 best = 0xFF;
+    u8 score;
+
+    for (i = 0; i < n; i++) {
+        if (items[i] != 0 && func_00583EA0(items[i], 0x218)) {
+            score = func_00836150(obj, items[i]);
+            if (score < best) {
+                best = score;
+                found = i;
+            }
+        }
+    }
+    return found;
+}
+
+/* Per key (a room and variant): rows of (a, b) with four values, ending with a == 0xFF. */
+typedef struct {
+    u8 a;
+    u8 b;
+    u8 val[4];
+} WayRow;
+
+typedef struct {
+    s32 key;            /* -1 ends */
+    WayRow *rows;
+} WayTable;
+
+extern WayTable D_008391A0[];
+
+/* The value in column col for (a, b) under key; 0 when there is none. */
+#ifdef NON_MATCHING   /* the original loads 0xFF once before the second loop */
+u8 func_00825D10(s32 key, s32 a, s32 b, s32 col) {
+    WayTable *t;
+    WayRow *r = NULL;
+
+    for (t = D_008391A0; t->key != -1; t++) {
+        if (t->key == key) {
+            r = t->rows;
+            break;
+        }
+    }
+    if (r == NULL) {
+        return 0;
+    }
+    while (r->a != 0xFF) {
+        if (r->a == a && r->b == b) {
+            return r->val[col];
+        }
+        r++;
+    }
+    return 0;
+}
+#endif
+
+/* What the way into place of room is: 4, 5, 8, 9 or 11 from the ways of the places it leads to, else by its
+   switch; -1 when nothing. */
+#ifdef NON_MATCHING   /* registers differ */
+s32 func_00829690(s32 room, s32 place) {
+    SglPlace *p = &D_0084E2B0[room].places[place];
+    SglPlace *q;
+    SglSwitch *sw;
+    s32 r = -1;
+    s32 i;
+    s32 j;
+
+    if (p->n <= 0) {
+        return -1;
+    }
+    for (i = 0; i < p->n && r == -1; i++) {
+        q = &D_0084E2B0[room].places[p->next[i]];
+        for (j = 0; j < q->n; j++) {
+            if (q->next[j] == place) {
+                switch ((u8)q->kind[j]) {
+                case 4:
+                case 5:
+                case 8:
+                case 9:
+                    r = q->kind[j];
+                    break;
+                case 11:
+                case 12:
+                    return 11;
+                }
+            }
+        }
+    }
+    if (r == -1 && p->sw != -1) {
+        sw = &D_0084E2B0[room].sw[p->sw];
+        switch (sw->kind) {
+        case 0:
+            return 4;
+        case 1:
+            return 5;
+        case 6:
+            switch (sw->id2) {
+            case 4:
+                return 8;
+            case 5:
+                r = 9;
+                break;
+            }
+            break;
+        }
+    }
+    return r;
+}
+#endif
