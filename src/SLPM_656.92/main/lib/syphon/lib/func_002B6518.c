@@ -10,8 +10,7 @@ extern int Libc_Strncmp(char *a, char *b, int n) __asm__("strncmp");
 extern int strcmp(const char *a, const char *b);
 
 // src: SYPHON src/lib/func_002B6518.c isWildFit
-int isWildFit(char *s, char *p)
-{
+int isWildFit(char *s, char *p) {
     int q, a, n;
     while ((q = func_002B6318(p, '?')), (a = func_002B6318(p, '*')), q >= 0 || a >= 0) {
         if (q < 0)

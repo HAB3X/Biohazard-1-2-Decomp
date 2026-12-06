@@ -21,10 +21,11 @@ typedef struct { char cwd[0x898]; } MC2Port;
 extern MC2Port D_00513490[];
 
 // src: SYPHON src/lib/func_002B6808.c _make_path
-int _make_path(int idx, char *path, char *out)
-{
+int _make_path(int idx, char *path, char *out) {
     char *tok;
-    if (strlen(path) >= 0x80) return 0;
+    if (strlen(path) >= 0x80) {
+        return 0;
+    }
     Libc_Strcpy(out, D_00513490[idx].cwd);
     if (*path == '/') {
         strcpy(out, "/");
@@ -39,7 +40,9 @@ int _make_path(int idx, char *path, char *out)
             char *p;
             out[strlen(out) - 1] = 0;
             p = strrchr(out, '/');
-            if (!p) return 0;
+            if (!p) {
+                return 0;
+            }
             p[1] = 0;
             tok = _strtok(0, "/");
         } else {
@@ -48,6 +51,8 @@ int _make_path(int idx, char *path, char *out)
             tok = _strtok(0, "/");
         }
     }
-    if (strcmp(out, "/") != 0) *strrchr(out, '/') = 0;
+    if (strcmp(out, "/") != 0) {
+        *strrchr(out, '/') = 0;
+    }
     return 1;
 }

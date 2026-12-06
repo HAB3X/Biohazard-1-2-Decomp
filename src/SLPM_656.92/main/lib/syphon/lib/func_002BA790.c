@@ -23,28 +23,43 @@ extern int _SetEntryByPos(int, unsigned short *, int, int);
 extern int func_002BAD48(int);
 
 // src: SYPHON src/lib/func_002BA790.c _sceMcFatRename
-int _sceMcFatRename(int idx, char *path, char *newname)
-{
+int _sceMcFatRename(int idx, char *path, char *newname) {
     unsigned short st[0x100];
     char name[0x80];
     char buf[0x80];
     int x, y;
     int r;
     r = func_002BC788(idx);
-    if (r) return r;
+    if (r) {
+        return r;
+    }
     r = _make_path(idx, path, name);
-    if (r) return r;
-    if (strchr(newname, '/')) return 0x81010016;
+    if (r) {
+        return r;
+    }
+    if (strchr(newname, '/')) {
+        return 0x81010016;
+    }
     Libc_Strcpy(buf, name);
     Libc_Strcpy(strrchr(buf, '/') + 1, newname);
-    if (!isCorrFname(newname)) return 0x81010016;
-    if (!isCorrNameSize(newname)) return 0x8101005B;
+    if (!isCorrFname(newname)) {
+        return 0x81010016;
+    }
+    if (!isCorrNameSize(newname)) {
+        return 0x8101005B;
+    }
     r = _sceMcFatSearchFile(idx, buf, st, &x, &y);
-    if (r != 0x81010002) return r;
+    if (r != 0x81010002) {
+        return r;
+    }
     r = _sceMcFatSearchFile(idx, name, st, &x, &y);
-    if (r != 0x81010011) return r;
+    if (r != 0x81010011) {
+        return r;
+    }
     Libc_Strcpy((char *)st + 0x40, newname);
     r = _SetEntryByPos(idx, st, x, y);
-    if (r) return r;
+    if (r) {
+        return r;
+    }
     return func_002BAD48(idx) ? 0 : 0x8101006F;
 }

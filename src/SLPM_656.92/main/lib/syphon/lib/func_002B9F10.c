@@ -30,8 +30,7 @@ extern int func_002BAD48(int);
 extern int func_00183FA0(int);
 
 // src: SYPHON src/lib/func_002B9F10.c func_002B9F10
-int func_002B9F10(int dev, char *path)
-{
+int func_002B9F10(int dev, char *path) {
     MCEnt st;
     char full[0x80];
     char tmp[0x80];
@@ -40,38 +39,68 @@ int func_002B9F10(int dev, char *path)
     int err;
     unsigned int cur, cl;
     err = func_00183FA0(dev);
-    if (err) return err;
+    if (err) {
+        return err;
+    }
     err = func_002B8188(dev, path, full);
-    if (err) return err;
+    if (err) {
+        return err;
+    }
     err = _sceMcFatSearchFile(dev, full, &st, &parent, &index);
-    if (err != 0x81010011) return err;
-    if (!(st.mode & 2)) return 0x8101000D;
+    if (err != 0x81010011) {
+        return err;
+    }
+    if (!(st.mode & 2)) {
+        return 0x8101000D;
+    }
     if (st.mode & 0x20) {
         Libc_Strcpy(tmp, full);
         Libc_Strcat(tmp, D_004AC220);
         err = _sceMcFatGetDir(dev, tmp, 0, -1, 0, &cnt);
-        if (err) return err;
-        if (cnt > 2) return 0x8101005A;
+        if (err) {
+            return err;
+        }
+        if (cnt > 2) {
+            return 0x8101005A;
+        }
     }
     st.mode ^= 0x8000;
     err = _SetEntryByPos(dev, &st, parent, index);
-    if (err) return err;
-    if (!func_002BAD48(dev)) goto fail;
+    if (err) {
+        return err;
+    }
+    if (!func_002BAD48(dev)) {
+        goto fail;
+    }
     { unsigned int first = st.cl;
-    if (first == 0xFFFFFFFF) return 0;
+    if (first == 0xFFFFFFFF) {
+        return 0;
+    }
     cl = first; }
     while (1) {
         cur = cl;
         cl = _sceMcFatGetNextClust(dev, cur, &err);
-        if (err) return err;
-        if (cl == 0xFFFFFFFD) break;
-        if (!(cl & 0x80000000)) break;
+        if (err) {
+            return err;
+        }
+        if (cl == 0xFFFFFFFD) {
+            break;
+        }
+        if (!(cl & 0x80000000)) {
+            break;
+        }
         _sceMcFatWriteFatData(dev, cur, cl ^ 0x80000000, &err);
-        if (err) return err;
-        if (cl == 0xFFFFFFFF) break;
+        if (err) {
+            return err;
+        }
+        if (cl == 0xFFFFFFFF) {
+            break;
+        }
         cl &= 0x7FFFFFFF;
     }
-    if (!_sceMcFatFlushFatCache(dev)) goto fail;
+    if (!_sceMcFatFlushFatCache(dev)) {
+        goto fail;
+    }
     if (!func_002BAD48(dev)) {
 fail:
         return 0x8101006F;

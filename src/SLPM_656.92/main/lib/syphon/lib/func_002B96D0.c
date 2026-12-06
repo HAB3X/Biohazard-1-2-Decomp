@@ -21,8 +21,7 @@ extern int func_002BB2D0(int, void *, unsigned int, int);
 extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
 
 // src: SYPHON src/lib/func_002B96D0.c _sceMcFatReadFile
-int _sceMcFatReadFile(int idx, char *path, char *buf, int off, int len)
-{
+int _sceMcFatReadFile(int idx, char *path, char *buf, int off, int len) {
     MC2Dirent st;
     char full[0x80];
     int err;
@@ -31,40 +30,67 @@ int _sceMcFatReadFile(int idx, char *path, char *buf, int off, int len)
     unsigned int cl;
 
     r = func_002B8188(idx);
-    if (r) return r;
+    if (r) {
+        return r;
+    }
     r = func_002B8188b(idx, path, full);
-    if (r) return r;
+    if (r) {
+        return r;
+    }
     r = _sceMcFatSearchFile(idx, full, &st, 0, 0);
-    if (r != 0x81010011) return r;
-    if (!(unsigned short)(st.mode & 1)) return 0x8101000D;
-    if (st.mode & 0x2000) return 0x8101000D;
-    if (st.mode & 0x20) return 0x81010002;
-    if (st.size < off) return 0x81010016;
-    if (len == 0) len = st.size - off;
-    if (st.size < len + off) len = st.size - off;
+    if (r != 0x81010011) {
+        return r;
+    }
+    if (!(unsigned short)(st.mode & 1)) {
+        return 0x8101000D;
+    }
+    if (st.mode & 0x2000) {
+        return 0x8101000D;
+    }
+    if (st.mode & 0x20) {
+        return 0x81010002;
+    }
+    if (st.size < off) {
+        return 0x81010016;
+    }
+    if (len == 0) {
+        len = st.size - off;
+    }
+    if (st.size < len + off) {
+        len = st.size - off;
+    }
     cl = st.cl;
     total = len;
+    /* match: the loop is written as an if around a do-while; a plain while(len) lays the code out differently */
     if (len != 0) {
-    do {
-        if (off < 0x400) {
-            err = func_002BB2D0(idx, D_00513DC0, cl, 1);
-            if (!err) return 0x8101006F;
-            if (0x400 - off < len) {
-                memcpy(buf, D_00513DC0 + off, 0x400 - off);
-                buf += 0x400 - off;
-                len += off - 0x400;
-                off = 0;
-            } else {
-                memcpy(buf, D_00513DC0 + off, len);
-                break;
+        do {
+            if (off < 0x400) {
+                err = func_002BB2D0(idx, D_00513DC0, cl, 1);
+                if (!err) {
+                    return 0x8101006F;
+                }
+                if (0x400 - off < len) {
+                    memcpy(buf, D_00513DC0 + off, 0x400 - off);
+                    buf += 0x400 - off;
+                    len += off - 0x400;
+                    off = 0;
+                } else {
+                    memcpy(buf, D_00513DC0 + off, len);
+                    break;
+                }
             }
-        }
-        cl = _sceMcFatGetNextClust(idx, cl, &err);
-        if (err) return err;
-        if (cl == 0xFFFFFFFF) return 0x81019002;
-        cl &= 0x7FFFFFFF;
-        if (off) off -= 0x400;
-    } while (len);
+            cl = _sceMcFatGetNextClust(idx, cl, &err);
+            if (err) {
+                return err;
+            }
+            if (cl == 0xFFFFFFFF) {
+                return 0x81019002;
+            }
+            cl &= 0x7FFFFFFF;
+            if (off) {
+                off -= 0x400;
+            }
+        } while (len);
     }
     return total;
 }

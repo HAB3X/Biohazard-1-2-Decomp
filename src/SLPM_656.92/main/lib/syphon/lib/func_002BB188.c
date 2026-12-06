@@ -15,8 +15,7 @@ extern void *memcpy(void *, const void *, unsigned int);
 extern int func_002BACB8(int, char *, int, int);
 
 // src: SYPHON src/lib/func_002BB188.c func_002BB188
-int func_002BB188(int i, char *dst, int blk)
-{
+int func_002BB188(int i, char *dst, int blk) {
     Info *p = &D_0048BD90[i];
     int sec = blk + p->base;
     if (sec >= D_005141C0[i].a && sec < D_005141C0[i].a + D_005141C0[i].c) {

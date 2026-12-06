@@ -12,8 +12,7 @@ extern int func_002BB2D0(int, unsigned short *, unsigned int, int);
 extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
 
 // src: SYPHON src/lib/func_002B8AE8.c _GetFreeEntrySize
-int _GetFreeEntrySize(int dev, unsigned int cl, int n, int *err)
-{
+int _GetFreeEntrySize(int dev, unsigned int cl, int n, int *err) {
     int cnt = 0;
     *err = 0;
     for (;;) {
@@ -24,12 +23,22 @@ int _GetFreeEntrySize(int dev, unsigned int cl, int n, int *err)
             return -1;
         }
         for (i = 0, p = D_00513DC0; i < 2; i++, p += 0x100) {
-            if (!(*p & 0x8000)) cnt++;
-            if (--n == 0) { int r = cnt + 1; if (i) r = cnt; return r; }
+            if (!(*p & 0x8000)) {
+                cnt++;
+            }
+            if (--n == 0) {
+                int r = cnt + 1;
+                if (i) r = cnt;
+                return r;
+            }
         }
         cl = _sceMcFatGetNextClust(dev, cl, err);
-        if (*err) return -1;
-        if (cl == 0xFFFFFFFF) return cnt;
+        if (*err) {
+            return -1;
+        }
+        if (cl == 0xFFFFFFFF) {
+            return cnt;
+        }
         cl &= 0x7FFFFFFF;
     }
 }

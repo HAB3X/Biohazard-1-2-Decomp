@@ -19,8 +19,7 @@ extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
 
 #ifdef NON_MATCHING /* 25 differ: the original keeps the position in s5 and the entry count in s6, and its returns sit after the loop test */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry
-int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl, int n)
-{
+int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl, int n) {
     MC2Dirent buf[2];
     int err = 0;
     int first = 1;
@@ -30,31 +29,51 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl,
     /* do/while(0) keeps loop.c from moving the return blocks out of the loop */
     do {
     for (;;) {
-        if (!func_002BB2D0(idx, buf, cl, 1)) return 0x8101006F;
+        if (!func_002BB2D0(idx, buf, cl, 1)) {
+            return 0x8101006F;
+        }
         e = buf;
         if (first) {
             first = 0;
-            if (strlen(e->name) >= 0x20) break;
-            if (strcmp(e->name, D_004AC1B0)) return 0x81019002;
+            if (strlen(e->name) >= 0x20) {
+                break;
+            }
+            if (strcmp(e->name, D_004AC1B0)) {
+                return 0x81019002;
+            }
             e++;
-            if (strlen(e->name) >= 0x20) return 0x81019002;
-            if (strcmp(e->name, D_004AC1B8)) return 0x81019002;
+            if (strlen(e->name) >= 0x20) {
+                return 0x81019002;
+            }
+            if (strcmp(e->name, D_004AC1B8)) {
+                return 0x81019002;
+            }
             e = buf;
         }
         for (i = 0; i < 2 && n; i++, e++, k++) {
             if (e->mode & 0x8000) {
                 e->name[0x1F] = 0;
                 if (strcmp(name, e->name) == 0) {
-                    if (out) *out = *e;
-                    if (pos) *pos = k;
+                    if (out) {
+                        *out = *e;
+                    }
+                    if (pos) {
+                        *pos = k;
+                    }
                     return 0;
                 }
             }
-            if (n > 0) n--;
+            if (n > 0) {
+                n--;
+            }
         }
         cl = _sceMcFatGetNextClust(idx, cl, &err);
-        if (err) return err;
-        if (cl == 0xFFFFFFFF) goto nf;
+        if (err) {
+            return err;
+        }
+        if (cl == 0xFFFFFFFF) {
+            goto nf;
+        }
         cl &= 0x7FFFFFFF;
     }
     return 0x81019002;

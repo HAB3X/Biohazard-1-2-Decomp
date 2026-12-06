@@ -15,23 +15,32 @@ char *strchr(const char *s, int c);
 
 
 // src: SYPHON src/lib/func_002B66A0.c _strtok
-char *_strtok(char *str, char *delim)
-{
+char *_strtok(char *str, char *delim) {
     char *tok;
     if (str) {
         Libc_Strcpy(D_00512B88, str);
         str = D_00512B88;
-        if (str) goto have;
+        if (str) {
+            goto have;
+        }
     }
     str = D_00512B80;
-    if (!str) goto ret0;
+    if (!str) {
+        goto ret0;
+    }
 have:
-    if (*str != 0) goto scan;
+    if (*str != 0) {
+        goto scan;
+    }
     return 0;
 loop:
-    if (str[-1] == 0) return 0;
+    if (str[-1] == 0) {
+        return 0;
+    }
 scan:
-    if (strchr(delim, *str++)) goto loop;
+    if (strchr(delim, *str++)) {
+        goto loop;
+    }
     tok = str - 1;
     if (*tok == '"') {
         tok = str;
@@ -41,7 +50,9 @@ scan:
         do {
         } while (!strchr(delim, *str++));
     }
-    if (*(str - 1)) D_00512B80 = str;
+    if (*(str - 1)) {
+        D_00512B80 = str;
+    }
     else D_00512B80 = 0;
     *(str - 1) = 0;
     return tok;

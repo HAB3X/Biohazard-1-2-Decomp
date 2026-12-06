@@ -19,25 +19,36 @@ extern int func_00183FA0(int);
 extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
 
 // src: SYPHON src/lib/func_002BA110.c _sceMcFatChDir
-int _sceMcFatChDir(int idx, char *path, char *out)
-{
+int _sceMcFatChDir(int idx, char *path, char *out) {
     unsigned short st[0x100];
     char name[0x80];
     int r;
     r = func_002B8188(idx, path, name);
-    if (r) return r;
+    if (r) {
+        return r;
+    }
     if (strcmp(name, D_004AC1C8) == 0) {
         Libc_Strcpy(D_00513490[idx].cwd, name);
-        if (out) Libc_Strcpy(out, name);
+        if (out) {
+            Libc_Strcpy(out, name);
+        }
         return 0;
     }
     r = func_00183FA0(idx);
-    if (r) return r;
+    if (r) {
+        return r;
+    }
     r = _sceMcFatSearchFile(idx, name, st, 0, 0);
-    if (r != 0x81010011) return r;
-    if (!(st[0] & 0x20)) return 0x81010014;
+    if (r != 0x81010011) {
+        return r;
+    }
+    if (!(st[0] & 0x20)) {
+        return 0x81010014;
+    }
     Libc_Strcpy(D_00513490[idx].cwd, name);
     Libc_Strcat(D_00513490[idx].cwd, D_004AC1C8);
-    if (out) Libc_Strcpy(out, name);
+    if (out) {
+        Libc_Strcpy(out, name);
+    }
     return 0;
 }

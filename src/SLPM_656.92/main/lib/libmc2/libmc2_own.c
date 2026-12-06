@@ -295,7 +295,7 @@ s32 SignalSema();
 s32 func_00188530(s32 i);
 s32 func_00186B50();
 s32 func_00186B70();
-void func_00187D40();
+s32 func_00187D40(s32 slot);
 
 /* Queues one request: returns 0 once it is stored and the worker's semaphore signalled, or an error word. */
 s32 func_00181018(s32 a) {
@@ -745,3 +745,89 @@ s32 func_00185048(s32 port, char *path, Mc2Stat *out) {
     return err;
 }
 #endif
+
+
+s32 scePrintf();
+
+/* "** PANIC!\n" */
+extern char f2_D_00229FF0[];
+
+/* Sends the request; 0 when the connection is not up or the block's first two words are not set. Otherwise gives the
+   reply's 8 member. */
+s32 func_00187D40(s32 i) {
+    s32 req;
+
+    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+        return 0;
+    }
+    if (D_0027D048[i].unk8.w[0] == 0 || D_0027D048[i].unk8.w[1] == 0) {
+        scePrintf(f2_D_00229FF0);
+        return 0;
+    }
+    D_0027D0C0.unk8 = D_0027D048[i].unk8.w[0];
+    D_0027D0C0.unkC = D_0027D048[i].unk8.w[1];
+    D_0027D0C0.unk10 = D_0027D048[i].unk8.w[2];
+    D_0027D0C0.unk14 = D_0027D048[i].unk20;
+    D_0027D0C0.unk18 = D_0027D048[i].unk1C;
+    D_0027D0C0.unk24 = D_0027D048[i].unk8.w[3];
+    req = 0x2080;
+    memset(&D_0027F140, 0, 0x100);
+    D_00216324 = 6;
+    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    }
+    return func_001875D8()->unk8;
+}
+
+/* The socket's name, "MC2SOCKET" with its end mark, copied whole. */
+typedef struct Mc2SockName {
+    u16 h[5];
+} Mc2SockName;
+
+/* What sceDbcCreateSocket takes: the request words, the socket's name and the rest. */
+typedef struct Mc2SockReq {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    Mc2SockName unk14;
+    char unk1E[0x12];
+} Mc2SockReq;
+
+extern Mc2SockName f2_D_0022A030;
+
+s32 func_00188568();
+s32 sceDbcCreateSocket();
+
+/* Makes a socket from the 4 words of in in the first free slot and sets the slot's block to its start values; gives
+   the slot's number, or -1. */
+s32 func_001885A0(s32 *in) {
+    Mc2SockReq s;
+    s32 i;
+    s32 h;
+
+    i = func_00188568();
+    if (i < 0) {
+        return -1;
+    }
+    s.unk0 = in[0];
+    s.unk8 = in[1];
+    s.unkC = in[2];
+    s.unk10 = in[3];
+    s.unk14 = f2_D_0022A030;
+    s.unk4 = 2;
+    s.unk0 |= 1;
+    memset(&D_0027F140, 0, 0x100);
+    h = sceDbcCreateSocket(&s, &D_0027F140, (char *)&D_0027F140 + 0x80);
+    D_0027D048[i].unk4 = h;
+    if (h < 0) {
+        return -1;
+    }
+    D_0027D048[i].used = 1;
+    D_0027D048[i].unk1C = 0;
+    D_0027D048[i].unk20 = 0;
+    D_0027D048[i].unk8.w[0] = 0x200;
+    D_0027D048[i].unk8.w[1] = 0x10;
+    D_0027D048[i].unk8.w[2] = 0x4000;
+    return i;
+}
