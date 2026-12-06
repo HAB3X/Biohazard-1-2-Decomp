@@ -18,7 +18,7 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
 | File 1 | 14,499 | 153 | 10,564 (73.6%) | 3,782 |
-| File 2 | 15,471 | 155 | 10,221 (66.7%) | 5,095 |
+| File 2 | 15,471 | 155 | 10,222 (66.7%) | 5,094 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -29,7 +29,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 |---|---|---|---|---|---|---|
 | main | engine, sound, video, system libraries | 4,952 / 5,206 (95.1%) | 254 | 4,788 / 5,306 (90.2%) | 518 | 153 / 155 |
 | game | gameplay: enemies, items, scenarios | 1,246 / 4,414 (28.2%) | 3,168 | 904 / 5,098 (17.7%) | 4,194 | 0 / 0 |
-| netwk | online lobby and networking | 2,129 / 2,386 (89.2%) | 257 | 2,158 / 2,395 (90.1%) | 237 | 0 / 0 |
+| netwk | online lobby and networking | 2,129 / 2,386 (89.2%) | 257 | 2,159 / 2,395 (90.1%) | 236 | 0 / 0 |
 | nethttp | HTTPS library | 1,528 / 1,552 (98.5%) | 24 | 1,528 / 1,552 (98.5%) | 24 | 0 / 0 |
 | single | offline mode | 305 / 329 (92.7%) | 24 | 315 / 348 (90.5%) | 33 | 0 / 0 |
 | submain | helper code | 170 / 190 (89.5%) | 20 | 168 / 191 (88.0%) | 23 | 0 / 0 |
@@ -42,7 +42,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 5,545 / 9,177 (60.4%) | 3,632 | 5,241 / 10,050 (52.1%) | 4,809 | 0 / 0 |
+| Capcom game code | 5,545 / 9,177 (60.4%) | 3,632 | 5,242 / 10,050 (52.2%) | 4,808 | 0 / 0 |
 | CRI ADX and Sofdec | 2,806 / 2,892 (97.0%) | 86 | 2,787 / 2,898 (96.2%) | 111 | 0 / 0 |
 | HTTPS library | 1,528 / 1,552 (98.5%) | 24 | 1,528 / 1,552 (98.5%) | 24 | 0 / 0 |
 | Sony runtime libraries | 626 / 661 (94.7%) | 35 | 549 / 663 (82.8%) | 114 | 153 / 155 |
