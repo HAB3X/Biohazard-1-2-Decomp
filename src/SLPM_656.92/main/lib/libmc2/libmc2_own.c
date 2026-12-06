@@ -4,26 +4,7 @@
    libmc2 and the later assembler (it fills the branch delay slots). Members are named by offset until their use is
    shown; the functions keep their address names. */
 
-typedef int s32;
-typedef unsigned int u32;
-typedef unsigned short u16;
-
-/* A 16-byte block, copied whole. */
-typedef struct DbcBlock {
-    s32 w[4];
-} DbcBlock;
-
-/* One Dbc socket slot of D_0027D048 (two of them, 0x24 bytes each). */
-typedef struct DbcSocket {
-    s32 used;       /* 0x00: the slot is taken */
-    s32 unk4;       /* 0x04: the socket handle */
-    DbcBlock unk8;  /* 0x08 */
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-} DbcSocket;
-
-extern DbcSocket D_0027D048[2];
+#include "libmc2.h"
 
 void func_00187F80();
 s32 func_00181D30();
@@ -149,13 +130,6 @@ void func_00188118(s32 i, s32 a1, s32 a2, s32 a3) {
 
 extern s32 D_0026DDC4;
 
-typedef struct Mc2Reply {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} Mc2Reply;
-
-extern Mc2Reply D_0027F140;
 
 s32 WaitSema();
 void SyncDCache();
@@ -188,26 +162,6 @@ s32 func_001877C0(void) {
     return 1;
 }
 
-/* A two-byte tag copied whole. */
-typedef struct Mc2Tag {
-    char c[2];
-} Mc2Tag;
-
-/* One of D_002772C8's 0x898-byte entries; the members are set to the values of a new one. */
-typedef struct Mc2Slot {
-    char unk0[0x800];
-    s32 unk800;
-    s32 unk804;
-    Mc2Tag unk808;
-    char unk80A[0x7E];
-    s32 unk888;
-    s32 unk88C;
-    s32 unk890;
-    s32 unk894;
-} Mc2Slot;
-
-extern Mc2Slot D_002772C8[];
-extern Mc2Tag D_00229F78;
 
 s32 func_00182858(s32 i) {
     D_002772C8[i].unk800 = -1;
@@ -319,9 +273,18 @@ extern s32 D_00216010;
 extern s32 D_0026B1AC;
 extern s32 D_0026B1A4;
 
+/* The one request the card worker takes (D_0026AC80): the handle, the operation number, two argument words and up to
+   two path strings. */
 typedef struct Mc2Request {
     s32 unk0;
     s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    char unk18[0x404];
+    char unk41C[0x80];
+    char unk49C[0x80];
 } Mc2Request;
 
 extern Mc2Request D_0026AC80;
@@ -372,15 +335,6 @@ s32 func_00183FA0(s32 port) {
     return 0;
 }
 
-extern Mc2Reply D_0027F1C0;
-extern s32 D_00216324;
-typedef struct Mc2Send {
-    s32 unk0[5];
-    s32 unk14;
-    s32 unk18;
-} Mc2Send;
-
-extern Mc2Send D_0027D0C0;
 
 /* Picks the newer of the two reply buffers (D_0027F140 and the one 0x80 bytes after it) once the semaphore says a
    reply is in; D_00216320 holds the last count taken. Gives the first buffer, with its 8 member cleared, when
@@ -408,14 +362,12 @@ s32 sceDbcSendData3();
 void *memset();
 void sceMc2SifCallback();
 
-#ifdef NON_MATCHING /* 8 differ: the original keeps the request block's address and the table's in saved registers */
 /* Sends the reply request to the socket of slot i and returns the 8 member of the reply; 0 when the socket's
    connection is not up (3). */
 s32 func_00187B78(s32 i) {
-    s32 *h = &D_0027D048[i].unk4;
     s32 req;
 
-    if (sceDbcGetConnection(*h) == 3) {
+    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
         return 0;
     }
     D_0027D0C0.unk14 = 0;
@@ -423,11 +375,10 @@ s32 func_00187B78(s32 i) {
     req = 0x2080;
     memset(&D_0027F140, 0, 0x100);
     D_00216324 = 0xD;
-    do {
-    } while (sceDbcSendData3(*h, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1);
+    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    }
     return func_001875D8()->unk8;
 }
-#endif
 
 s32 func_00184320();
 s32 func_00184918();
@@ -460,3 +411,337 @@ s32 func_00186A30(s32 port, s32 name) {
         return err != 0 ? err : r;
     }
 }
+
+u32 strlen();
+char *strcpy();
+
+#ifdef NON_MATCHING /* 2 differ: the original stores the argument word (sw s4,12(s1)) after the load of the semaphore's high half, not before it */
+/* Queues the operation 0xC with a path (shorter than 0x80) and one argument; the errors are those of
+   func_00181018, 0x8101005B for a path that is too long. */
+s32 func_00181710(s32 a, char *path, s32 arg) {
+    if (D_00216010 == 0) {
+        return 0x81018001;
+    }
+    a = func_00188758(a);
+    if (a < 0) {
+        return 0x81018002;
+    }
+    if (strlen(path) >= 0x80) {
+        return 0x8101005B;
+    }
+    WaitSema(D_0026B1AC);
+    if (D_0026AC80.unk4 != 0) {
+        SignalSema(D_0026B1AC);
+        return 0x81010010;
+    }
+    D_0026AC80.unk0 = a;
+    D_0026AC80.unk4 = 0xC;
+    strcpy(D_0026AC80.unk41C, path);
+    D_0026AC80.unkC = arg;
+    SignalSema(D_0026B1A4);
+    SignalSema(D_0026B1AC);
+    return 0;
+}
+#endif
+
+/* The same with two paths, operation 9. */
+s32 func_00181910(s32 a, char *path1, char *path2) {
+    if (D_00216010 == 0) {
+        return 0x81018001;
+    }
+    a = func_00188758(a);
+    if (a < 0) {
+        return 0x81018002;
+    }
+    if (strlen(path1) >= 0x80 || strlen(path2) >= 0x80) {
+        return 0x8101005B;
+    }
+    WaitSema(D_0026B1AC);
+    if (D_0026AC80.unk4 != 0) {
+        SignalSema(D_0026B1AC);
+        return 0x81010010;
+    }
+    D_0026AC80.unk0 = a;
+    D_0026AC80.unk4 = 9;
+    strcpy(D_0026AC80.unk41C, path1);
+    strcpy(D_0026AC80.unk49C, path2);
+    SignalSema(D_0026B1A4);
+    SignalSema(D_0026B1AC);
+    return 0;
+}
+
+/* The same with one path and no argument, operation 0xF. */
+s32 func_00181A30(s32 a, char *path) {
+    if (D_00216010 == 0) {
+        return 0x81018001;
+    }
+    a = func_00188758(a);
+    if (a < 0) {
+        return 0x81018002;
+    }
+    if (strlen(path) >= 0x80) {
+        return 0x8101005B;
+    }
+    WaitSema(D_0026B1AC);
+    if (D_0026AC80.unk4 != 0) {
+        SignalSema(D_0026B1AC);
+        return 0x81010010;
+    }
+    D_0026AC80.unk0 = a;
+    D_0026AC80.unk4 = 0xF;
+    strcpy(D_0026AC80.unk41C, path);
+    SignalSema(D_0026B1A4);
+    SignalSema(D_0026B1AC);
+    return 0;
+}
+
+/* Sends a request of kind 1 with the argument a, copying the slot's block, and tells whether the reply's 8 member is
+   set; 0 when the socket's connection is not up. */
+s32 func_00188400(s32 i, s32 a) {
+    s32 req;
+
+    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+        return 0;
+    }
+    D_0027D0C0.unk0 = 0;
+    D_0027D0C0.unk4 = 1;
+    D_0027D0C0.unk8 = D_0027D048[i].unk8.w[0];
+    D_0027D0C0.unkC = D_0027D048[i].unk8.w[1];
+    D_0027D0C0.unk10 = D_0027D048[i].unk8.w[2];
+    D_0027D0C0.unk14 = 0;
+    D_0027D0C0.unk18 = 0;
+    D_0027D0C0.unk1C = 0;
+    D_0027D0C0.unk20 = a;
+    req = 0x2080;
+    memset(&D_0027F140, 0, 0x100);
+    SyncDCache(&D_0027F140, (char *)&D_0027F140 + 0xFF);
+    D_00216324 = 9;
+    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    }
+    return func_001875D8()->unk8 != 0;
+}
+
+/* Sends a request of kind 0 and tells whether the reply's 8 member is set; 0 when the socket's connection is not
+   up. */
+s32 func_00187C50(s32 i) {
+    s32 req;
+
+    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+        return 0;
+    }
+    D_0027D0C0.unk14 = 0;
+    D_0027D0C0.unk18 = 0;
+    req = 0x2080;
+    memset(&D_0027F140, 0, 0x100);
+    SyncDCache(&D_0027F140, (char *)&D_0027F140 + 0xFF);
+    D_00216324 = 0xC;
+    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    }
+    return func_001875D8()->unk8 != 0;
+}
+
+/* Sends a request of kind 4 with the slot's block and returns the reply's 8 member. */
+s32 func_00187A78(s32 i) {
+    s32 req;
+
+    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+        return 0;
+    }
+    D_0027D0C0.unk8 = D_0027D048[i].unk8.w[0];
+    D_0027D0C0.unkC = D_0027D048[i].unk8.w[1];
+    D_0027D0C0.unk10 = D_0027D048[i].unk8.w[2];
+    D_0027D0C0.unk14 = 0;
+    D_0027D0C0.unk18 = 0;
+    req = 0x2080;
+    memset(&D_0027F140, 0, 0x100);
+    D_00216324 = 4;
+    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    }
+    return func_001875D8()->unk8;
+}
+
+/* Sends a request of kind 0xA; when the reply's 8 member is set, copies its two words at 0xC to *out. */
+s32 func_00187E78(s32 i, Mc2Pair *out) {
+    s32 req;
+    Mc2Reply *r;
+
+    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+        return 0;
+    }
+    D_0027D0C0.unk14 = 0;
+    D_0027D0C0.unk18 = 0;
+    req = 0x2080;
+    memset(&D_0027F140, 0, 0x100);
+    D_00216324 = 0xA;
+    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    }
+    r = func_001875D8();
+    if (r->unk8 == 0) {
+        return 0;
+    }
+    *out = r->unkC;
+    return r->unk8;
+}
+
+/* A request of kind 0xB for the sectors from a1: gives n, or 0 when the connection is down or the reply says no. */
+s32 func_001882C8(s32 i, s32 sec, s32 n) {
+    s32 req;
+
+    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+        return 0;
+    }
+    D_0027D0C0.unk0 = sec;
+    D_0027D0C0.unk4 = n;
+    D_0027D0C0.unk8 = D_0027D048[i].unk8.w[0];
+    D_0027D0C0.unkC = D_0027D048[i].unk8.w[1];
+    D_0027D0C0.unk10 = D_0027D048[i].unk8.w[2];
+    D_0027D0C0.unk14 = 0;
+    D_0027D0C0.unk18 = 0;
+    D_0027D0C0.unk1C = 0;
+    D_0027D0C0.unk20 = 0;
+    D_0027D0C0.unk24 = D_0027D048[i].unk8.w[3];
+    req = 0x2080;
+    memset(&D_0027F140, 0, 0x100);
+    D_00216324 = 0xB;
+    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    }
+    if (func_001875D8()->unk8 == 0) {
+        return 0;
+    }
+    return n;
+}
+
+/* Reads the card's page and block sizes and its size: sends a request of kind 3 and sets the slot's block from the
+   reply's bytes (its 0x14 word becomes 1). Copies the block to *dst and gives 1; 0 when the connection is down or the
+   reply says no. */
+s32 func_001878A0(s32 i, DbcBlock *dst) {
+    s32 req;
+    Mc2Reply *r;
+    u8 *b;
+
+    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+        return 0;
+    }
+    req = 0x2080;
+    D_0027D0C0.unk8 = 0;
+    D_0027D0C0.unkC = 0;
+    D_0027D0C0.unk10 = 0;
+    D_0027D0C0.unk14 = 0;
+    D_0027D0C0.unk18 = 0;
+    D_0027D0C0.unk1C = 0;
+    D_0027D0C0.unk20 = 0;
+    D_0027D0C0.unk24 = 0;
+    memset(&D_0027F140, 0, 0x100);
+    SyncDCache(&D_0027F140, (char *)&D_0027F140 + 0xFF);
+    D_00216324 = 3;
+    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    }
+    r = func_001875D8();
+    if (r->unk8 == 0) {
+        return 0;
+    }
+    b = (u8 *)r;
+    D_0027D048[i].unk8.w[0] = b[0xC] + (b[0xD] << 8);
+    D_0027D048[i].unk8.w[1] = b[0xE] + (b[0xF] << 8);
+    D_0027D048[i].unk8.w[2] = b[0x10] + (b[0x11] << 8) + (b[0x12] << 16) + (b[0x13] << 24);
+    D_0027D048[i].unk8.w[3] = 1;
+    *dst = D_0027D048[i].unk8;
+    return 1;
+}
+
+s32 func_001828C0();
+s32 func_001829E0();
+
+/* Reads the FAT entry n through the slot's one-sector cache, loading the sector first when it is not the cached one.
+   The error word is 0x8101006F when the sector can't be read, and the result then 0. */
+s32 func_00182A70(s32 slot, s32 n, s32 *err) {
+    s32 lo = n % 256;
+    s32 sec = func_001828C0(slot, n, err);
+
+    if (*err != 0) {
+        return 0;
+    }
+    if (D_002772C8[slot].unk800 != sec) {
+        if (func_001829E0(slot) == 0) {
+            *err = 0x8101006F;
+            return 0;
+        }
+        if (func_00186DC8(slot, (s32)D_002772C8[slot].unk400, sec, 1) == 0) {
+            *err = 0x8101006F;
+            return 0;
+        }
+        D_002772C8[slot].unk800 = sec;
+    }
+    sec = D_002772C8[slot].unk400[lo];
+    *err = 0;
+    return sec;
+}
+
+/* A date and time of the card's format, copied whole. */
+typedef struct Mc2Date {
+    u8 b[8];
+} Mc2Date;
+
+/* A directory entry as the FAT code reads it: 0x200 bytes, then the buffer's tail. */
+typedef struct Mc2Dirent {
+    u16 mode;
+    u16 unk2;
+    s32 size;
+    Mc2Date created;
+    s32 unk10;
+    s32 unk14;
+    Mc2Date modified;
+    char unk20[0x20];
+    char name[0x20];
+    char unk60[0x1C0];
+} Mc2Dirent;
+
+/* What the caller gets for a file: the dates, the size, the mode and the name. */
+typedef struct Mc2Stat {
+    Mc2Date created;
+    Mc2Date modified;
+    s32 size;
+    u16 mode;
+    char name[0x20];
+} Mc2Stat;
+
+s32 func_00183FA0();
+s32 func_00184048();
+s32 func_00184320();
+
+#ifdef NON_MATCHING /* 51 differ: the original keeps the error word in a saved register across the lookup (it is set to 0 before it), and its frame is 16 bytes bigger */
+/* Looks the path up and copies the entry's dates, size, mode and name to *out; the error word of the lookup, 0 when
+   found. A NULL out only checks that it exists. */
+s32 func_00185048(s32 port, char *path, Mc2Stat *out) {
+    Mc2Dirent ent;
+    char full[0x80];
+    s32 err;
+    s32 r;
+
+    err = func_00183FA0(port);
+    if (err != 0) {
+        return err;
+    }
+    err = func_00184048(port, path, full);
+    if (err != 0) {
+        return err;
+    }
+    err = 0;
+    r = func_00184320(port, full, &ent, 0, 0);
+    if (r != 0x81010011) {
+        err = r;
+    }
+    if (out == 0) {
+        return err;
+    }
+    if (err != 0) {
+        return err;
+    }
+    strcpy(out->name, ent.name);
+    out->created = ent.created;
+    out->modified = ent.modified;
+    out->size = ent.size;
+    out->mode = ent.mode;
+    return err;
+}
+#endif
