@@ -137,9 +137,11 @@ construct_actor_attached_type32_effect_unless_definition_excludes_candidate  # b
 construct_context_attached_type15_effect_with_random_counter_candidate  # bytes: links, but differs
 construct_secondary_follow_work_with_parent_variant_and_shared_render_callback  # bytes: links, but differs
 construct_type17_effect_for_each_fixed_actor_candidate  # bytes: links, but differs
+construct_type1a_effect_copying_parent_matrix_candidate  # bytes: links, but differs
 consume_actor_cooperation_request_kind2_candidate  # try.py: 193 of 250 instructions differ (240 here)
 consume_control_requests_then_choose_d0_d1_or_primary_three_state14  # try.py: 2 of 70 instructions differ
 consume_matching_primary_inventory_content_with_flag200_candidate  # try.py: 1 of 59 instructions differ
+consume_or_transform_matching_primary_inventory_content_candidate  # try.py: 46 of 27 instructions differ (46 here)
 create_child_render_work_and_optional_parent_matrix_candidate  # try.py: 49 of 75 instructions differ (69 here)
 create_render_work_for_resolved_resource_candidate  # link: uses a discarded function
 create_render_work_with_callback_and_owner_candidate  # bytes: links, but differs
@@ -280,6 +282,7 @@ prepare_actor_61c3e0_saved_snapshot_interpolation_when_distance_admitted_candida
 publish_room_grid_object_center_for_masked_slot_adapter_candidate  # try.py: 8 of 7 instructions differ (9 here)
 publish_scene_primary_color_adjustment_and_light_block_candidate  # try.py: 58 of 44 instructions differ (102 here)
 queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate  # bytes: links, but differs
+randomize_actor_family_secondary_variant_for_selected_states_candidate  # try.py: 42 of 50 instructions differ (53 here)
 read_relative_target_bearing_or_actor_override_candidate  # link: multiple definition of `read_relative_target_bearing_or_actor_override_candidate'; build/SLPM_656.92
 read_secondary_relative_bearing_or_actor_override_candidate  # try.py: 2 of 30 instructions differ
 read_selected_active_spk_metadata_priority_or_default_99_candidate  # link: uses a discarded function
@@ -301,6 +304,7 @@ resolve_scenario_callback_pointer  # try.py: 58 of 62 instructions differ (53 he
 resolve_state_one_pattern_sentinel_and_update_literal_cursor  # try.py: 7 of 35 instructions differ
 restart_current_scene_program_curve_group_at_existing_cursor_candidate  # try.py: 4 of 21 instructions differ
 restart_scene_slot_curve_from_direct_remap_selector_candidate  # try.py: 2 of 17 instructions differ
+restore_sparse_target_score_rows_from_four_compact_rank_words_candidate  # try.py: 3 of 47 instructions differ
 retain_actor_61c3e0_primary_five_hidden_disabled_motion_state_candidate  # try.py: 2 of 8 instructions differ
 rotate_variant_e_followup_state_using_category_cycle_candidate  # link: undefined reference to `initialize_variant_e_transition_counters_candidate'
 route_actor_61c3e0_health_or_motion_completion_candidate  # try.py: 1 of 29 instructions differ
