@@ -28,12 +28,11 @@ extern u8 D_005ECF38[];
 
 /* Takes each of the eight pictures' texture place (u, v) from the characters in rotated order (starting two before the
    first slot), up to the first empty one, and gives picture i the slot i. */
-#ifdef NON_MATCHING   /* registers and the slot offset differ */
 void stage_eight_rotated_character_portrait_uvs_and_logical_slots(NetPortraitWork *w) {
     u8 *p;
+    NetPortrait *c;
     s32 i;
     s32 k;
-    NetPortrait *c;
     s32 n;
 
     p = w->pic[0];
@@ -47,9 +46,9 @@ void stage_eight_rotated_character_portrait_uvs_and_logical_slots(NetPortraitWor
         *(s16 *)(p + 0x28) = c->u;
         *(s16 *)(p + 0x2A) = c->v;
         n = i - 9;
-        w->order[n] = n;
+        /* match: the slot number is computed twice, once as the index and once as the value */
+        w->order[n] = i - 9;
         p += 0x48;
     }
     w->unk5FC = D_005ECF38[0];
 }
-#endif

@@ -82,7 +82,9 @@ typedef struct Mc2Port {
     u16 unk2A;
     char unk2C[0xA4];
     s32 unkD0[32];
-    char unk150[0x34];
+    char unk150[0x20];
+    s32 unk170;
+    char unk174[0x10];
 } Mc2Port;
 
 extern Mc2Port D_00216018[];
@@ -240,54 +242,38 @@ s32 func_00187730(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING /* 8 differ: the original returns the error word through a register copy in the loop's first test */
 /* Follows the FAT chain that starts at entry b and counts its entries; an error from func_00182B88 is returned
    as it is, a chain entry without the top bit (and not the end mark) is the error 0x81019002. */
 s32 func_001830F0(s32 a, u32 b) {
     s32 err;
     s32 n;
-    u32 r;
 
     if (b == 0xFFFFFFFF) {
         return 0;
     }
     n = 1;
-    for (;;) {
-        r = func_00182B88(a, b, &err);
-        if (err != 0) {
-            return err;
-        }
-        if (r == 0xFFFFFFFF) {
-            return n;
-        }
-        if ((s32)r >= 0) {
-            return 0x81019002;
-        }
-        n++;
-        b = r & 0x7FFFFFFF;
+    /* match: written with gotos; every while, for and do spelling tried puts the step block after the loop head. */
+    goto test;
+step:
+    n++;
+    b &= 0x7FFFFFFF;
+test:
+    b = func_00182B88(a, b, &err);
+    if (err != 0) {
+        return err;
     }
+    if (b == 0xFFFFFFFF) {
+        return n;
+    }
+    if ((s32)b < 0) {
+        goto step;
+    }
+    return 0x81019002;
 }
-#endif
 
 extern s32 D_00216010;
 extern s32 D_0026B1AC;
 extern s32 D_0026B1A4;
-
-/* The one request the card worker takes (D_0026AC80): the handle, the operation number, two argument words and up to
-   two path strings. */
-typedef struct Mc2Request {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    char unk18[0x404];
-    char unk41C[0x80];
-    char unk49C[0x80];
-} Mc2Request;
-
-extern Mc2Request D_0026AC80;
 
 s32 func_00188758();
 s32 WaitSema();
@@ -415,10 +401,11 @@ s32 func_00186A30(s32 port, s32 name) {
 u32 strlen();
 char *strcpy();
 
-#ifdef NON_MATCHING /* 2 differ: the original stores the argument word (sw s4,12(s1)) after the load of the semaphore's high half, not before it */
 /* Queues the operation 0xC with a path (shorter than 0x80) and one argument; the errors are those of
    func_00181018, 0x8101005B for a path that is too long. */
 s32 func_00181710(s32 a, char *path, s32 arg) {
+    s32 *sem;
+
     if (D_00216010 == 0) {
         return 0x81018001;
     }
@@ -438,11 +425,12 @@ s32 func_00181710(s32 a, char *path, s32 arg) {
     D_0026AC80.unk4 = 0xC;
     strcpy(D_0026AC80.unk41C, path);
     D_0026AC80.unkC = arg;
-    SignalSema(D_0026B1A4);
+    /* match: taking the address in its own statement keeps the store of arg ahead of the address's lui. */
+    sem = &D_0026B1A4;
+    SignalSema(*sem);
     SignalSema(D_0026B1AC);
     return 0;
 }
-#endif
 
 /* The same with two paths, operation 9. */
 s32 func_00181910(s32 a, char *path1, char *path2) {
@@ -682,7 +670,7 @@ typedef struct Mc2Date {
     u8 b[8];
 } Mc2Date;
 
-/* A directory entry as the FAT code reads it: 0x200 bytes, then the buffer's tail. */
+/* A directory entry as the FAT code reads it (0x200 bytes). */
 typedef struct Mc2Dirent {
     u16 mode;
     u16 unk2;
@@ -693,7 +681,7 @@ typedef struct Mc2Dirent {
     Mc2Date modified;
     char unk20[0x20];
     char name[0x20];
-    char unk60[0x1C0];
+    char unk60[0x1A0];
 } Mc2Dirent;
 
 /* What the caller gets for a file: the dates, the size, the mode and the name. */
@@ -702,12 +690,165 @@ typedef struct Mc2Stat {
     Mc2Date modified;
     s32 size;
     u16 mode;
+    u16 unk16;
     char name[0x20];
 } Mc2Stat;
 
 s32 func_00183FA0();
 s32 func_00184048();
 s32 func_00184320();
+
+#ifdef NON_MATCHING /* 33 differ: scheduling of the loop set-up */
+extern u32 D_0027C840[];
+
+/* Lists the first (up to 16) clusters of the card, from the second on, that hold anything but erased words
+   (0xFFFFFFFF) in their first 0x800 bytes' worth of pages: reads each one into D_0027C840 and writes its number to
+   out. info is the card's block from func_001878A0 (page size, pages per cluster, number of pages). Always 1. */
+s32 func_00187460(s32 port, DbcBlock *info, s32 *out) {
+    u32 per;
+    u32 *buf = D_0027C840;
+    s32 clusters;
+    s32 n;
+    s32 i;
+    s32 k;
+    s32 used;
+
+    clusters = info->w[2] / info->w[1];
+    n = 0;
+    for (i = 1; i < clusters && n < 16; i++) {
+        used = 0;
+        per = 0x800u / info->w[0];
+        func_00187F80(port, buf, i * info->w[1], per, 0);
+        for (k = 0; k < (info->w[0] * per) >> 2; k++) {
+            if (buf[k] != 0xFFFFFFFF) {
+                used = 1;
+                break;
+            }
+        }
+        if (used > 0) {
+            out[n] = i;
+            n++;
+        }
+    }
+    return 1;
+}
+#endif
+
+#ifdef NON_MATCHING /* 53 differ: the original keeps the port's entry address in a saved register and the product port * 0x898 in a saved register and on the stack */
+/* Where the search for a free cluster starts: the first member of each 0x898-byte entry of the table at D_00277B58. */
+typedef struct Mc2FreeCursor {
+    s32 unk0;
+    char unk4[0x894];
+} Mc2FreeCursor;
+
+extern Mc2FreeCursor D_00277B58[];
+
+/* Finds a cluster of the card in port whose FAT entry has the top bit clear, from where the last search ended and
+   then once from the start; its number, 0x8101001C in *err when there is none. */
+s32 func_00182D68(s32 port, s32 *err) {
+    s32 i;
+    s32 v;
+
+    *err = 0;
+    for (;;) {
+        for (i = D_00277B58[port].unk0; i < D_00216018[port].unk170; i++) {
+            v = func_00182A70(port, i, err);
+            if (*err != 0) {
+                return 0;
+            }
+            if ((v & 0x80000000) == 0) {
+                *err = 0;
+                D_00277B58[port].unk0 = i;
+                return i;
+            }
+        }
+        if (D_00277B58[port].unk0 == 0) {
+            *err = 0x8101001C;
+            return 0;
+        }
+        D_00277B58[port].unk0 = 0;
+    }
+}
+#endif
+
+s32 func_00182F70();
+s32 func_00184770();
+s32 strcmp();
+extern char D_00229F60[];
+
+/* Sets the modified time of the directory whose dot entry is at position pos to the time in clock (the BCD
+   second, minute, hour, day, month and year of the console's clock: bytes 1 to 3 and 5 to 7). The dot entry gives
+   where the directory's own entry is; 0x81019002 when pos is not a dot entry. */
+s32 func_00184F18(s32 port, s32 pos, u8 *clock) {
+    Mc2Dirent ent;
+    Mc2Dirent dot;
+    s32 r;
+    s32 year;
+
+    r = func_00182F70(port, &dot, pos, 0);
+    if (r != 0) {
+        return r;
+    }
+    if (strcmp(dot.name, D_00229F60) != 0) {
+        return 0x81019002;
+    }
+    r = func_00182F70(port, &ent, dot.unk10, dot.unk14);
+    if (r != 0) {
+        return r;
+    }
+    year = (clock[7] >> 4) * 10 + (clock[7] & 0xF);
+    *(u16 *)&ent.modified.b[6] = year + 2000;
+    ent.modified.b[5] = (clock[6] >> 4) * 10 + (clock[6] & 0xF);
+    ent.modified.b[4] = (clock[5] >> 4) * 10 + (clock[5] & 0xF);
+    ent.modified.b[3] = (clock[3] >> 4) * 10 + (clock[3] & 0xF);
+    ent.modified.b[2] = (clock[2] >> 4) * 10 + (clock[2] & 0xF);
+    ent.modified.b[1] = (clock[1] >> 4) * 10 + (clock[1] & 0xF);
+    return func_00184770(port, &ent, dot.unk10, dot.unk14);
+}
+
+s32 func_00186E48();
+
+/* Sets the mode bits 0x180F (the others of a file's mode stay) of the file at path and its modified time to the
+   console's clock now. The file has to exist (0x81010014 for an entry without the bit 0x20). */
+s32 func_00186728(s32 port, char *path, u16 mode) {
+    char full[0x80];
+    Mc2Dirent ent;
+    u8 clock[8];
+    s32 pos;
+    s32 flag;
+    s32 r;
+    s32 year;
+
+    r = func_00183FA0(port);
+    if (r != 0) {
+        return r;
+    }
+    r = func_00184048(port, path, full);
+    if (r != 0) {
+        return r;
+    }
+    r = func_00184320(port, full, &ent, &pos, &flag);
+    if (r != 0x81010011) {
+        return r;
+    }
+    if (!(ent.mode & 0x20)) {
+        return 0x81010014;
+    }
+    ent.mode = (ent.mode & 0xE7F0) | (mode & 0x180F);
+    func_00187E78(port, (Mc2Pair *)clock);
+    year = (clock[7] >> 4) * 10 + (clock[7] & 0xF);
+    *(u16 *)&ent.modified.b[6] = year + 2000;
+    ent.modified.b[5] = (clock[6] >> 4) * 10 + (clock[6] & 0xF);
+    ent.modified.b[4] = (clock[5] >> 4) * 10 + (clock[5] & 0xF);
+    ent.modified.b[3] = (clock[3] >> 4) * 10 + (clock[3] & 0xF);
+    ent.modified.b[2] = (clock[2] >> 4) * 10 + (clock[2] & 0xF);
+    ent.modified.b[1] = (clock[1] >> 4) * 10 + (clock[1] & 0xF);
+    r = func_00184770(port, &ent, pos, flag);
+    if (r != 0) {
+        return r;
+    }
+    return func_00186E48(port) != 0 ? 0 : 0x8101006F;
+}
 
 #ifdef NON_MATCHING /* 51 differ: the original keeps the error word in a saved register across the lookup (it is set to 0 before it), and its frame is 16 bytes bigger */
 /* Looks the path up and copies the entry's dates, size, mode and name to *out; the error word of the lookup, 0 when

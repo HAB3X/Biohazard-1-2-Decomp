@@ -107,7 +107,7 @@ void BsUrlSet(u8 *, char *);
 void To_ReqCancelWait(s32);
 void func_0056C790(void);
 
-#ifdef NON_MATCHING   /* 10 instructions: the index and the shifted index swap two registers */
+#ifdef NON_MATCHING   /* 4 instructions: the loop test and the body use the two copies of i in swapped registers */
 /* The browser's text colour as a palette slot: finds the one already made for color (0 means 1) and flag, else makes
    one in a free slot (2 to 15); 1 if none is free. */
 u8 func_005634A0(s32 color, s32 flag) {
@@ -124,7 +124,7 @@ u8 func_005634A0(s32 color, s32 flag) {
             return k;
         }
     }
-    for (i = 2; i < 16; i++) {
+    for (i = 2; (s64)i < 16; i++) {
         if (D_0023C08C->colors[i].used == 0) {
             D_0023C08C->colors[i].used = 1;
             D_0023C08C->colors[i].color = c;

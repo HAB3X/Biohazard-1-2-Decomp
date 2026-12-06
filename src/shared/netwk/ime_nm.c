@@ -1040,3 +1040,39 @@ void merge_extended_candidate_chain_into_slot_sorted_list(s32 i, BS *n) {
     }
     D_00694668[i].head = head;
 }
+
+#ifdef NON_MATCHING   /* 3 instructions: the original loads 0x2574, 0x2575 and 0x2576 into c with daddiu, here addiu */
+/* Packs the character c and its kind (the high four bits) into one or two 16-bit words at out; returns how many. */
+int setmean(u16 *out, int c, int kind) {
+    u16 k;
+
+    k = (kind & 0xFFFF) << 12;
+    if (is_shift(c) != 0) {
+        if (shiftlen(c) == 1) {
+            k |= 0x300;
+        } else {
+            k |= 0x700;
+        }
+        goto two;
+    }
+    if (is_jis(c) != 0) {
+        k |= 0x500;
+        if ((c & 0xFFFF) == 0x2474) {
+            c = 0x2574;
+        }
+        if ((c & 0xFFFF) == 0x2475) {
+            c = 0x2575;
+        }
+        if ((c & 0xFFFF) == 0x2476) {
+            c = 0x2576;
+        }
+    } else {
+        out[0] = k | (c & 0xFF);
+        return 1;
+    }
+two:
+    out[0] = k | ((c & 0xFFFF) >> 8);
+    out[1] = (k + 0x100) | (c & 0xFF);
+    return 2;
+}
+#endif

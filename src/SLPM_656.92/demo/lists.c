@@ -1971,11 +1971,9 @@ s32 func_00558EB0(WheelState *s, WheelListWork *w) {
     return 0;
 }
 
-#ifdef NON_MATCHING   /* the count pointer's registers (10 instructions) */
 /* Takes id out of row's picked list, closing the gap. */
 void func_00558FB0(PickWork *w, s32 row, s32 unused, s32 id) {
-    s32 *count = &w->count[row];
-    s32 n = *count;
+    s32 n = w->count[row];
     s32 *p;
     s32 i;
 
@@ -1993,10 +1991,9 @@ void func_00558FB0(PickWork *w, s32 row, s32 unused, s32 id) {
             p[0] = p[1];
         }
         *p = -1;
-        (*count)--;
+        w->count[row]--;
     }
 }
-#endif
 
 extern f32 D_002491B4;          /* a turn of 0x10000 in radians */
 f32 func_00191B60(f32 x);       /* sin */

@@ -4198,6 +4198,7 @@ D_005E1A00 = 0x005E1A00;
 D_0062B670 = 0x0062B670;
 D_0086BDEC = 0x0086BDEC;
 D_0023C0A8 = 0x0024B37C;
+D_0023C058 = 0x0024B31C;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
 func_00540CC0 = 0x00544D80; // type:func
 func_00542F40 = 0x00546290; // type:func

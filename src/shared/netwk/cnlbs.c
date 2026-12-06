@@ -1331,3 +1331,347 @@ s32 read_profile_record_byte_two_when_valid(s32);
 extern u8 D_0062DCBC[];
 int cnLBS_LobbyEntry();
 void func_005D2AF0();
+
+/* The reply with the opponent's profile (3 strings, 2 bytes): fills the slot idx of the match's player table (File 1 and 2 stride 0x148, MH1's 0x98), then asks for the next one. From MH1's cnlbs_nm.c. */
+typedef struct { s8 val; u8 pad[6]; } R7;
+/* MH1's names for the data and the two requests these two replies end on; the game's lists name them so. */
+#define pl_infoget_ctr D_0023C058
+extern u8 D_0023C058;
+#define __cnet_SendReq_MatchOpponentStatus __cnet_SendAns_WarningMessage
+#define __cnet_SendReq_MatchBattleCode func_00560500
+#define _cnet_RecvFromLbs_MatchOpponentInfo func_0055FD50
+// src: MH1 cnlbs_nm.c _cnet_RecvFromLbs_MatchOpponentInfo
+void _cnet_RecvFromLbs_MatchOpponentInfo(void) {
+    u8 idx;
+    R7 r;
+    u8 *p;
+
+    if (CNW(u8, 0xF34) != 0 && CnetSys_w.rcat != 0x10) {
+        if (CnetSys_w.rcat == 2) {
+            if (CnetSys_w.rres == 0) {
+                p = CNWP(0x30310);
+                GetRecvData8(p + (idx - 1) * 0x148 + 0x259, GetRecvDataString(p + (idx - 1) * 0x148 + 0x220, GetRecvDataString(p + (idx - 1) * 0x148 + 0x130, GetRecvDataString(p + (idx - 1) * 0x148 + 0x11C, GetRecvDataString(p + (idx - 1) * 0x148 + 0x114, GetRecvData8(p + (idx - 1) * 0x148 + 0x25A, GetRecvData8(&idx, recv_work)))))));
+                (p + idx * 0x148)[0x110] = idx;
+            } else {
+                r.val = -1;
+                __cnet_Recv_ServerMessage();
+                __cnet_Return_MatchInformation(r);
+                return;
+            }
+        }
+        pl_infoget_ctr++;
+        if (pl_infoget_ctr <= CNW(u8, 0x30310)) {
+            __cnet_SendReq_MatchOpponentInfo(pl_infoget_ctr);
+            return;
+        }
+        pl_infoget_ctr = 1;
+        __cnet_SendReq_MatchOpponentStatus(1);
+    }
+}
+
+/* The same for the opponent's status (a short, five words). From MH1's cnlbs_nm.c. */
+#define _cnet_RecvFromLbs_MatchOpponentStatus func_0055FF40
+// src: MH1 cnlbs_nm.c _cnet_RecvFromLbs_MatchOpponentStatus
+void _cnet_RecvFromLbs_MatchOpponentStatus(void) {
+    u8 idx;
+    R7 res;
+    u8 *p;
+
+    if (CNW(u8, 0xF34) != 0 && CnetSys_w.rcat != 0x10) {
+        if (CnetSys_w.rcat == 2) {
+            if (CnetSys_w.rres == 0) {
+                p = CNWP(0x30310);
+                GetRecvData32(p + (idx - 1) * 0x148 + 0x254, GetRecvData32(p + (idx - 1) * 0x148 + 0x250, GetRecvData32(p + (idx - 1) * 0x148 + 0x24C, GetRecvData32(p + (idx - 1) * 0x148 + 0x248, GetRecvData32(p + (idx - 1) * 0x148 + 0x244, GetRecvData16(p + (idx - 1) * 0x148 + 0x240, GetRecvData8(&idx, recv_work)))))));
+                (p + idx * 0x148)[0x110] = idx;
+            } else {
+                res.val = -1;
+                __cnet_Recv_ServerMessage();
+                __cnet_Return_MatchInformation(res);
+                return;
+            }
+        }
+        pl_infoget_ctr++;
+        if (pl_infoget_ctr <= CNW(u8, 0x30310)) {
+            __cnet_SendReq_MatchOpponentStatus(pl_infoget_ctr);
+            return;
+        }
+        __cnet_SendReq_MatchBattleCode();
+    }
+}
+
+#ifdef NON_MATCHING   /* 7 instructions: the room test's flag word and "all ok" byte take swapped registers, and the room count product has its operands swapped */
+/* From MH1's cnlbs_nm.c: reads the room count, then the properties of each room of the chosen lobbies one request
+   at a time, and checks that every room has the wanted flags. */
+void __cnet_bgProg_ReadRoomAllocation(void) {
+    CNET_BURST *b = &CnetSys_w.burst[4];
+    CNET_RES res;
+
+    if (b->state != 0) {
+        switch (b->x21) {
+        case 0: {
+            int i;
+            int m;
+            b->x21++;
+            b->a08 = 1;
+            b->a0C = 1;
+            b->res = 0;
+            m = b->val;
+            b->cnt = 0;
+            for (i = 0; i < 0x20; i++) {
+                if (m & 1) {
+                    b->cnt++;
+                }
+                m >>= 1;
+            }
+            CNW(u16, 0x1032) = 0;
+            CNW(u16, CN_ROOM_COUNT) = 0;
+            memset(CnetSys_w.room, 0, 10680);
+            cnLBS_Read_RoomCount((int)_cnet_CallBack_Result_Room_NumOfRoom);
+            break;
+        }
+        case 1:
+            if (b->res == 1) {
+                b->x21++;
+                b->res = 0;
+                CNW(u16, 0x1032) = b->cnt * CNW(u16, CN_ROOM_COUNT);
+                res.val = 2;
+                res.id = 0xA;
+                b->cb(res, &res);
+            } else if (b->res == 2) {
+                b->x21 = 6;
+            }
+            break;
+        case 2:
+            b->x21++;
+            b->res = 0;
+            if (CNW(u16, CN_ROOM_COUNT) == 0) {
+                b->x21 = 5;
+            }
+            break;
+        case 3: {
+            int k;
+            int n;
+            if (b->res == 2) {
+                b->x21 = 6;
+                cnLBS_Init_LobbyBgProcess();
+                break;
+            }
+            k = b->a0C;
+            if (__cnetSub_Get_RestBgWork() < b->cnt) {
+                break;
+            }
+#if LBNET_G
+            /* G (0x5BB0F0): a room's join users and property are read with the room-level sends themselves; the G online
+             * build's cnLBS_Read_RoomJoinUser / cnLBS_Read_RoomProperty are G's town-level reads (6313 / 630D) */
+            if (b->val & 1) {
+                int slot = __cnetSub_Set_BgProcess(1, 0, (int)_cnet_CallBack_Result_RoomJoinJoinUser);
+                if (slot != -1) {
+                    CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceJoinUser(2, (u16)k);     /* 6403 */
+                }
+            }
+#else
+            if (b->val & 1) {
+                cnLBS_Read_RoomJoinUser((u16)k, (int)_cnet_CallBack_Result_RoomJoinJoinUser);
+            }
+#endif
+            if (b->val & 2) {
+                cnLBS_Read_RoomStatus((u16)k, (int)_cnet_CallBack_Result_RoomJoinJoinUser);
+            }
+            if (b->val & 4) {
+                cnLBS_Read_RoomName((u16)k, (int)_cnet_CallBack_Result_RoomJoinJoinUser);
+            }
+            if (b->val & 0x20) {
+                cnLBS_Read_RoomJoinInfo((u16)k, (int)_cnet_CallBack_Result_RoomJoinJoinUser);
+            }
+            if (b->val & 8) {
+                cnLBS_Read_RoomExplain((u16)k, (int)_cnet_CallBack_Result_RoomJoinJoinUser);
+            }
+            if (b->val & 0x10) {
+                cnLBS_Read_RoomPasswordInfo((u16)k, (int)_cnet_CallBack_Result_RoomJoinJoinUser);
+            }
+            if (b->val & 0x40) {
+                cnLBS_Read_MatchEntryJoinUser((u16)k, (int)_cnet_CallBack_Result_RoomJoinJoinUser);
+            }
+#if LBNET_G
+            if (b->val & 0x80) {
+                int slot = __cnetSub_Set_BgProcess(1, 0, (int)_cnet_CallBack_Result_RoomJoinJoinUser);
+                if (slot != -1) {
+                    CnetSys_w.bg[slot].cmd = __cnet_SendReq_RoomProperty((u16)k);         /* 650A */
+                }
+            }
+#else
+            if (b->val & 0x80) {
+                cnLBS_Read_RoomProperty((u16)k, (int)_cnet_CallBack_Result_RoomJoinJoinUser);
+            }
+#endif
+            n = k + 1;
+            b->a0C++;
+            if (n > CNW(u16, CN_ROOM_COUNT) || n > 30) {
+                b->x21++;
+            }
+            break;
+        }
+        case 4: {
+            int i;
+            int n;
+            int ok;
+            int k;
+            n = CNW(u16, CN_ROOM_COUNT);
+            ok = 1;
+            for (k = 0, i = 0; i < 30; i++) {
+                k++;
+                if (k > n) {
+                    break;
+                }
+                if (b->val != (b->val & CnetSys_w.room[k - 1].flags)) {
+                    ok = 0;
+                    break;
+                }
+            }
+            if (b->res == 2) {
+                b->x21 = 6;
+                cnLBS_Init_LobbyBgProcess();
+            } else if (ok != 0) {
+                b->x21++;
+            }
+            break;
+        }
+        case 5:
+            res.val = 0;
+            b->state = 0;
+            b->x21 = 0;
+            b->cb(res, &res);
+            break;
+        case 6:
+            res.val = -1;
+            b->state = 0;
+            b->x21 = 0;
+            b->cb(res, &res);
+            break;
+        }
+    }
+}
+#endif
+
+#ifdef NON_MATCHING   /* 8 instructions differ: the room-count product takes its two operands in swapped registers, and the "all ok" flag and the mask copy swap two registers */
+/* From MH1's cnlbs_nm.c __cnet_bgProg_ReadPlazaAllocation: the same steps as the room allocation reader for the plazas. */
+#define cnLBS_Read_PlazaName LobbyReq_Level0Kind
+#define __cnet_bgProg_ReadPlazaAllocation func_0055C880
+void func_0055C880(void) {
+    CNET_BURST *b = &CnetSys_w.burst[2];
+    CNET_RES res;
+
+    if (b->state != 0) {
+        switch (b->x21) {
+        case 0: {
+            int i;
+            int m;
+            b->x21++;
+            b->a08 = 1;
+            b->a0C = 1;
+            b->res = 0;
+            m = b->val;
+            b->cnt = 0;
+            for (i = 0; i < 0x20; i++) {
+                if (m & 1) {
+                    b->cnt++;
+                }
+                m >>= 1;
+            }
+            CNW(u16, 0x1032) = 0;
+            CNW(u16, 0x404E) = 0;
+            memset(CnetSys_w.plaza, 0, 0xDE8);
+            cnLBS_Read_PlazaCount((int)__cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20);
+            break;
+        }
+        case 1:
+            if (b->res == 1) {
+                b->x21++;
+                b->res = 0;
+                CNW(u16, 0x1032) = b->cnt * CNW(u16, 0x404E);
+                res.val = 2;
+                res.id = 0xA;
+                b->cb(res, &res);
+            } else if (b->res == 2) {
+                b->x21 = 6;
+            }
+            break;
+        case 2:
+            b->x21++;
+            b->res = 0;
+            if (CNW(u16, 0x404E) == 0) {
+                b->x21 = 5;
+            }
+            break;
+        case 3: {
+            int k;
+            int n;
+            if (b->res == 2) {
+                b->x21 = 6;
+                cnLBS_Init_LobbyBgProcess();
+                break;
+            }
+            k = b->a0C;
+            if (__cnetSub_Get_RestBgWork() < b->cnt) {
+                break;
+            }
+            if (b->val & 1) {
+                cnLBS_Read_PlazaJoinUser((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60);
+            }
+            if (b->val & 2) {
+                cnLBS_Read_PlazaStatus((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60);
+            }
+            if (b->val & 4) {
+                cnLBS_Read_PlazaName((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60);
+            }
+            if (b->val & 8) {
+                cnLBS_Read_PlazaExplain((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60);
+            }
+            n = k + 1;
+            b->a0C++;
+            if (n > CNW(u16, 0x404E) || n > 2) {
+                b->x21++;
+            }
+            break;
+        }
+        case 4: {
+            int i;
+            int n;
+            int ok;
+            int k;
+            n = CNW(u16, 0x404E);
+            ok = 1;
+            for (k = 0, i = 0; i < 2; i++) {
+                k++;
+                if (k > n) {
+                    break;
+                }
+                if (b->val != (b->val & CnetSys_w.plaza[k - 1].flags)) {
+                    ok = 0;
+                    break;
+                }
+            }
+            if (b->res == 2) {
+                b->x21 = 6;
+                cnLBS_Init_LobbyBgProcess();
+            } else if (ok != 0) {
+                b->x21++;
+            }
+            break;
+        }
+        case 5:
+            res.val = 0;
+            b->state = 0;
+            b->x21 = 0;
+            b->cb(res, &res);
+            break;
+        case 6:
+            res.val = -1;
+            b->state = 0;
+            b->x21 = 0;
+            b->cb(res, &res);
+            break;
+        }
+    }
+}
+#endif

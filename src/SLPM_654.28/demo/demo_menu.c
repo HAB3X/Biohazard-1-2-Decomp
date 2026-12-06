@@ -380,7 +380,6 @@ void func_0054BCE0(void *unused, u16 pressed) {
 
 /* The records menu drawn: its boxes, the picked line lit, title and prompts (as File 2's
    func_00563000). */
-#ifdef NON_MATCHING   /* the loop computes the two tables' addresses in another order */
 void func_00552410(void) {
     MenuText box;
     s32 i;
@@ -406,9 +405,9 @@ void func_00552410(void) {
     for (i = 1; i < 3; i++) {
         char **line;
 
+        x = 0xA0;
         y = D_0055A5A0[i].y;
         line = &D_0055A5D0[i];
-        x = 0xA0;
         w = strlen(*line);
         x += (0x140 - w * 12) / 2;
         set_active_font_cursor_xy_candidate(x, y);
@@ -417,7 +416,6 @@ void func_00552410(void) {
     set_active_font_cursor_xy_candidate(D_0055A5A0[6].x, D_0055A5A0[6].y);
     func_001B43C0(D_0055A5D0[6]);
 }
-#endif
 
 void clear_collection_menu_context(void) {
     memset(D_005A4420, 0, sizeof(MenuState));
@@ -2947,7 +2945,6 @@ void run_collection_purchased_picture_viewer(MenuState *m) {
 }
 
 /* Marks record bit as seen by who (-1: all three). */
-#ifdef NON_MATCHING   /* the single character branch computes the address in another order */
 void set_collection_entry_purchased_bit_for_group_or_all_three(s8 who, u16 bit) {
     u16 i;
 
@@ -2956,10 +2953,9 @@ void set_collection_entry_purchased_bit_for_group_or_all_three(s8 who, u16 bit) 
             D_00301D60.seen[i][(u32)bit >> 5] |= 1 << (bit & 0x1F);
         }
     } else {
-        D_00305E54[who][(u32)bit >> 5] |= 1 << (bit & 0x1F);
+        D_00305E54[who][bit / 32] |= 1 << (bit & 0x1F);
     }
 }
-#endif
 
 /* The record pages' list: D_0055B2F0 entries in D_0055B300. */
 extern u16 D_0055B2F0[];

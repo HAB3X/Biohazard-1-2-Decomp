@@ -3423,14 +3423,23 @@ void submit_visible_lobby_avatars_with_nearest_local_lights(void) {
     }
 }
 
-#ifdef NON_MATCHING /* the 0x47640 offset and the flags constant are built in another register order */
+/* Reads the lobby dictionary's image file into the workspace (File 1: +0x47640, File 2: +0x32100). */
 s32 load_lobby_dictionary_into_workspace(void) {
     char path[0x80];
+    char *dead;
+    char *file;
+    s32 dst;
 
     sprintf(path, D_005ED800);
-    return gfx_decode_image_dispatch(path, D_003065F4[0] + 0x47640, 0x10001, 0);
-}
+#ifdef VERSION_F2
+    dst = D_003065F4[0] + 0x32100;
+#else
+    dst = D_003065F4[0] + 0x47640;
 #endif
+    /* match: the chained assignment through a local nothing reads makes the compiler form the buffer's address after the offset constants */
+    dead = file = path;
+    return gfx_decode_image_dispatch(file, dst, 0x10001, 0);
+}
 
 void bind_avatar_auxiliary_twenty_four_byte_record(u8 *o, s32 i) {
     *(s32 *)(o + 0x8C8) = 0;

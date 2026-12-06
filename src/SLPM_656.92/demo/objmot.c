@@ -1024,22 +1024,23 @@ void func_00549290(s32 d, DrawObjFull *o) {
 
 /* Puts the viewer's eye dist away from D_00568730 (level with it) and points the camera
    (D_00313548, D_00313554) from there. */
-#ifdef NON_MATCHING   /* two stores and loads of d go through the y and z pointers; the original's go direct */
 void func_00549480(void) {
     f32 d[3];
     f32 *y = &d[1];
     f32 *z = &d[2];
+    u8 j = 2;
 
     d[0] = D_0024B074->eye[0] - D_00568730[0][0];
     *y = D_0024B074->eye[1] - D_00568730[0][1];
     *z = D_0024B074->eye[2] - D_00568730[0][2];
-    d[1] = 0.0f;
+    /* match: indexing d through a u8 keeps the compiler from turning these into reads and writes through y and z */
+    d[(u8)1] = 0.0f;
     flvecNormalize(d);
     d[0] *= D_0024B074->dist;
     *y *= D_0024B074->dist;
     *z *= D_0024B074->dist;
     D_0024B074->eye[0] = D_00568730[0][0] + d[0];
-    D_0024B074->eye[2] = D_00568730[0][2] + d[2];
+    D_0024B074->eye[2] = D_00568730[0][2] + d[j];
     D_0024B074->unk20CC[0] = D_0024B074->eye[0];
     D_0024B074->unk20CC[2] = D_0024B074->eye[2] - 100.0f;
     D_0024B074->unk20CC[1] = D_0024B074->eye[1];
@@ -1050,7 +1051,6 @@ void func_00549480(void) {
     D_00313548[1] = D_0024B074->eye[1] + D_0024B074->unk20E4[1];
     D_00313548[2] = D_0024B074->eye[2] + D_0024B074->unk20E4[2];
 }
-#endif
 
 /* As SUBMAIN's skeleton scaling, when the model has its first block. */
 void func_00549610(DrawObjFull *o) {

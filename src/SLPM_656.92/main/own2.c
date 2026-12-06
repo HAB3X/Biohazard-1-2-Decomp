@@ -140,23 +140,20 @@ void func_001DD9A0(void) {
     func_001A9030(1);
 }
 
-s32 func_001AFEA0(u32 *bits, s32 n) {
+static s32 func_001AFEA0(u32 *bits, s32 n) {
     return (bits[n >> 5] & (1 << (n & 0x1F))) != 0;
 }
 
-#ifdef NON_MATCHING /* 4 differ: the original loads the byte into a3 and the shift count into v1 (registers swapped) */
-void func_001AFE50(u8 *src, u32 *bits, s32 n) {
+/* Sets the bits whose numbers are the n bytes at src, in a bit set of 32-bit words. */
+static void func_001AFE50(u8 *src, u32 *bits, s32 n) {
     s32 i;
     s32 c;
-    s32 sh;
 
-    for (i = 0; i < n; i++, src++) {
-        c = *src;
-        sh = c & 0x1F;
-        bits[c >> 5] |= 1 << sh;
+    for (i = 0; i < n; i++) {
+        c = *src++;
+        bits[c >> 5] |= 1 << (c & 0x1F);
     }
 }
-#endif
 
 s32 func_001C7480(char *base) {
     return strlen(base + 0x8390) != 0;
@@ -262,16 +259,16 @@ s32 func_001CE640(void) {
 extern s8 D_73DED1[];   /* (GAME.BIN) */
 extern s8 D_73E000[];   /* (GAME.BIN) */
 
-#ifdef NON_MATCHING /* 6 differ: the original subtracts 1 from the 16-bit index before scaling it; this folds the -2 into the table address */
 s32 func_001B87B0(u8 *obj) {
     u16 k = *(u16 *)(obj + 0xBC8);
+    s32 i;
 
-    if (k != 0) {
-        return D_73DED1[(k - 1) * 2];
+    if (k) {
+        i = (k - 1) * 2;
+        return D_73DED1[i];
     }
     return D_73E000[obj[0xBB0] * 5 + obj[0xBD0]];
 }
-#endif
 
 extern char D_0030A530[];
 extern char D_00301D60[][20];
@@ -316,6 +313,44 @@ void func_001C28B0(s32 n) {
     D_003160B0.unk8 = D_0021EA20;
     D_003160B0.unkC = D_0021E9F0[n];
     func_001C27A0(&D_003160B0);
+}
+
+extern u8 D_0021BFE0[];
+extern u8 D_0021C000[];
+extern u8 D_0021C020[];
+extern u8 D_0021C060[];
+extern u8 D_0021C0A0[];
+extern u32 D_0021C100[];
+extern u8 D_002493E0[4];
+extern u8 D_002493E8[8];
+
+/* Fills the flag sets of the save block at obj from the table at D_00301D60: the bit lists, the masked words at
+   obj + 4 and obj + 0xC, and the bits at obj + 0x40F4 for the entries of D_0021BFE0 that are set in the table's
+   bit set at +0x1420. */
+void func_001B0150(u8 *obj) {
+    u8 *g = (u8 *)D_00301D60;
+    s32 i;
+    u32 j;
+    u8 v;
+
+    func_001AFE50(D_0021BFE0, (u32 *)(obj + 0x4094), 0x1F);
+    func_001AFE50(D_0021C020, (u32 *)(obj + 0x4094), 0x3E);
+    func_001AFE50(D_0021C060, (u32 *)(obj + 0x4094), 0x3B);
+    func_001AFE50(D_0021C0A0, (u32 *)(obj + 0x4094), 0x10);
+    func_001AFE50(D_002493E0, (u32 *)(obj + 0x4094), 4);
+    for (i = 0; i < 8; i++) {
+        v = g[8 + i];
+        obj[4 + i] |= v & D_002493E8[i];
+    }
+    for (i = 0; i < 4; i++) {
+        *(u32 *)(obj + 0xC + i * 4) |= *(u32 *)(g + 0x10 + i * 4) & D_0021C100[i];
+    }
+    /* match: the cast makes the loop test stay at the bottom, entered by a jump (as the original's). */
+    for (j = 0; (u8)(j < 0x1F); j++) {
+        if (func_001AFEA0((u32 *)(g + 0x1420), D_0021C000[j])) {
+            func_001AFED0((u32 *)(obj + 0x40F4), D_0021BFE0[j]);
+        }
+    }
 }
 
 void func_001B0290(void) {
@@ -372,7 +407,7 @@ extern u8 *D_0031383C[];
 s32 func_001C6860();
 void func_001C6AB0();
 s32 func_001C7050();
-s32 func_001B0150();
+void func_001B0150();
 
 /* Fills the save image of the object at base+0xE8 (three parts: 0x2030 bytes, 0x84D0 and 0x10050) and signs each. */
 void func_001C6BE0(char *obj) {

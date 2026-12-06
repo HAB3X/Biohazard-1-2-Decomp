@@ -23,6 +23,8 @@
 #define Layout_Rule DISP_HR_LINE
 #define Layout_Text tagprintf
 #define Layout_Wrap tagprintf_cr2
+#define Layout_TextFull tagoutprintf2
+#define Layout_Flush tagoutprintf3
 #define gCharClass D_005E46F0
 #define gHtml D_0023C0A8
 
@@ -415,6 +417,42 @@ void Layout_EndLine(HtmlLine **linePtr) {
 #pragma optimization_level 3
 
 void Layout_TextFull(u8 *text);
+#ifdef NON_MATCHING   /* 6 instructions: the length, the last index and the loop's copy of i take three other registers */
+/* Lays out the pending text when text[] is full, keeping a Shift-JIS lead byte left at its end for the next text. */
+void Layout_TextFull(u8 *text) {
+    u8 i = 0;
+    u8 ch = 0;
+    s32 n;
+    s32 last;
+    u8 next;
+    u8 *src;
+
+    n = gHtml->textLen;
+    last = n - 1;
+    for (i = 0; i < last; i++) {
+        if (gCharClass[text[i]] & HTML_CHAR_SJIS_LEAD) {
+            i++;
+        }
+    }
+    if (i == last) {
+        src = (u8 *)(n + (s32)text);
+        next = src[-1];
+        if (gCharClass[next] & HTML_CHAR_SJIS_LEAD) {
+            src[-1] = 0;
+            ch = next;
+        }
+    }
+    Layout_Flush(text);
+    if (ch == 0) {
+        gHtml->textLen = 0;
+        text[0] = 0;
+    } else {
+        gHtml->textLen = 1;
+        text[0] = ch;
+        text[1] = 0;
+    }
+}
+#endif
 #pragma optimization_level reset
 
 void Layout_Flush(u8 *text);

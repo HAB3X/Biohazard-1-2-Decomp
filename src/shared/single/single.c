@@ -50,7 +50,7 @@ typedef struct {
 } MsgQueue;
 
 typedef struct {
-    s16 to;             /* 0x00: 1-9 */
+    u16 to;             /* 0x00: 1-9 */
     u8 kind;            /* 0x02 */
     u8 len;             /* 0x03 */
     s32 time;           /* 0x04: the sender's frame */
@@ -239,14 +239,6 @@ s32 activate_single_local_peer_zero_candidate(void) {
     return 1;
 }
 
-static inline void copy_bytes(u8 *d, u8 *src, u32 n) {
-    u32 i;
-
-    for (i = 0; i < n; i++) {
-        *d++ = *src++;
-    }
-}
-
 #ifdef VERSION_F2
 void func_001AC0B0(s32 op, s32 from);   /* (File 2, main: empty) */
 #endif
@@ -254,12 +246,14 @@ void func_001AC0B0(s32 op, s32 from);   /* (File 2, main: empty) */
 void dispatch_single_control_channel(s32 n, Packet *pkt);
 void dispatch_single_gameplay_message_candidate(s32 n, u8 *data);
 
-#ifdef NON_MATCHING   /* registers and the copy loop's shape differ */
 void drain_single_control_packet_slots_candidate(s32 n) {
-    MsgQueue *q;
-    MsgRec *r;
-    Packet pkt;
+    u32 i;
+    u8 *dst;
     Packet *pp;
+    Packet pkt;
+    u8 *src;
+    MsgRec *r;
+    MsgQueue *q;
 
     if (n == 0) {
         return;
@@ -272,7 +266,18 @@ void drain_single_control_packet_slots_candidate(s32 n) {
         pp->unk4 = r->from;
         pp->unk6 = r->type;
         pp->unk7 = r->flags;
-        copy_bytes(pp->data, r->data, 0xF4);
+        dst = pp->data;
+        src = r->data;
+        /* match: the original's copy loop is not rotated (the test sits below the body, entered by a jump) */
+        i = 0;
+        goto check;
+    again:
+        *dst++ = *src++;
+        i++;
+    check:
+        if (i < 0xF4) {
+            goto again;
+        }
         dispatch_single_control_channel(n, pp);
         r++;
         q->count--;
@@ -282,14 +287,15 @@ void drain_single_control_packet_slots_candidate(s32 n) {
     }
     q->end = q->buf;
 }
-#endif
 
-#ifdef NON_MATCHING   /* registers and the copy loop's shape differ */
 void drain_single_gameplay_packet_slots_candidate(s32 n) {
-    MsgQueue *q;
-    MsgRec *r;
-    Packet pkt;
+    u32 i;
+    u8 *dst;
     Packet *pp;
+    Packet pkt;
+    u8 *src;
+    MsgRec *r;
+    MsgQueue *q;
 
     if (n == 0) {
         return;
@@ -302,7 +308,18 @@ void drain_single_gameplay_packet_slots_candidate(s32 n) {
         pp->unk4 = r->from;
         pp->unk6 = r->type;
         pp->unk7 = r->flags;
-        copy_bytes(pp->data, r->data, 0xF4);
+        dst = pp->data;
+        src = r->data;
+        /* match: the original's copy loop is not rotated (the test sits below the body, entered by a jump) */
+        i = 0;
+        goto check;
+    again:
+        *dst++ = *src++;
+        i++;
+    check:
+        if (i < 0xF4) {
+            goto again;
+        }
         dispatch_single_gameplay_message_candidate(n, pp->data);
         r++;
         q->count--;
@@ -312,7 +329,6 @@ void drain_single_gameplay_packet_slots_candidate(s32 n) {
     }
     q->end = q->buf;
 }
-#endif
 
 void drain_nine_single_local_channels(s32 which) {
     s32 i;
@@ -642,14 +658,13 @@ static u8 *get_single_resource_tail_aligned_base(s32 i) {
 }
 
 
-#ifdef NON_MATCHING   /* first draft */
 /* Queues a message for its receiver (offline, everything stays in this machine). */
 void append_single_packet_to_fixed_local_slot(MsgRec *m) {
-    MsgQueue *q;
     MsgRec *d;
-    u32 i;
-    u8 *src;
+    MsgQueue *q;
     u8 *dst;
+    u8 *src;
+    u32 i;
 
     if (m->to == 0) {
         return;
@@ -669,13 +684,19 @@ void append_single_packet_to_fixed_local_slot(MsgRec *m) {
     d->flags = m->flags;
     src = m->data;
     dst = d->data;
-    for (i = 0; i < 0xF4; i++) {
-        *dst++ = *src++;
+    /* match: the original's copy loop is not rotated (the test sits below the body, entered by a jump) */
+    i = 0;
+    goto check;
+again:
+    *dst++ = *src++;
+    i++;
+check:
+    if (i < 0xF4) {
+        goto again;
     }
     q->count++;
     q->end += 0x100;
 }
-#endif
 
 extern char D_0083B0B8[];
 
@@ -722,43 +743,53 @@ void wrap_and_append_single_outgoing_message_candidate(s32 to, Msg *msg, s32 kin
 }
 #endif
 
-#ifdef NON_MATCHING   /* first draft */
+/* A Msg with room for the most changes one message carries: 2 header bytes and 8 changes of 5 bytes. */
+typedef struct {
+    u8 type;
+    u8 len;
+    s8 idx;
+    u8 unk3;
+    u8 data[0x2C];
+} OwnerDeltaMsg;
+
 /* Sends the scenario flags that changed this frame. */
 void emit_single_room_owner_deltas_candidate(void) {
-    struct {
-        Msg m;
-    } buf;
     u8 *out;
-    s32 n;
-    s32 i;
-    s32 j;
-    u8 *a;
     u8 *b;
+    s32 i;
+    s32 n;
+    u8 *rb;
+    u8 *a;
+    u8 *ra;
+    s32 j;
+    OwnerDeltaMsg buf;
 
     if (D_0084E040.unk5 == 0) {
         return;
     }
-    buf.m.type = 4;
-    buf.m.len = 0;
-    buf.m.data[0] = 2;
-    out = &buf.m.data[2];
-    buf.m.idx = D_0048BF60.unk1D;
+    buf.type = 4;
+    buf.len = 0;
+    buf.data[0] = 2;
+    out = &buf.data[2];
+    buf.idx = D_0048BF60.unk1D;
     n = 0;
-    buf.m.unk3 = 4;
-    buf.m.data[1] = 0;
+    buf.unk3 = 4;
+    buf.data[1] = 0;
     for (i = 0; i < 0x80; i++) {
-        a = D_0083BB60[i];
-        b = D_0083B960[i];
+        ra = D_0083BB60[i];
+        rb = D_0083B960[i];
+        a = ra;
+        b = rb;
         for (j = 0; j < 4; j++, a++, b++) {
             if (*a != *b) {
                 out[0] = i;
                 n++;
-                out[1] = D_0083B960[i][0];
-                out[2] = D_0083B960[i][1];
-                out[3] = D_0083B960[i][2];
-                out[4] = D_0083B960[i][3];
+                out[1] = rb[0];
+                out[2] = rb[1];
+                out[3] = rb[2];
+                out[4] = rb[3];
                 out += 5;
-                memcpy(D_0083BB60[i], D_0083B960[i], 4);
+                memcpy(ra, rb, 4);
                 break;
             }
         }
@@ -766,14 +797,13 @@ void emit_single_room_owner_deltas_candidate(void) {
     if (n == 0) {
         return;
     }
-    if (n >= 9) {
+    if (n > 8) {
         while (1) {
         }
     }
-    buf.m.len = n * 5 + 6;
-    wrap_and_append_single_outgoing_message_candidate(7, &buf.m, 1, 4);
+    buf.len = n * 5 + 6;
+    wrap_and_append_single_outgoing_message_candidate(7, (Msg *)&buf, 1, 4);
 }
-#endif
 
 s32 func_00821750(void) {
     return D_0084E040.unk5;
@@ -887,16 +917,16 @@ s32 func_00821C80(s32 p) {
 
 extern char D_0083B170[];
 extern char D_0083B190[];
-void coalesce_single_outgoing_peer_message_candidate(s16 to, Msg *m, s32 kind);
+void coalesce_single_outgoing_peer_message_candidate(s32 to, Msg *m, s32 kind);
 
 /* Sends message m to 'to' (1-9; 10: 8): to players 1-4 (kind 0) it's queued, else sent now
    (when there's room). */
 void func_00821170(s32 to, Msg *m, s32 kind, s32 a3);
-#ifdef NON_MATCHING   /* first draft */
 void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
     SingleWork *w = &D_0084E040;
     s32 n;
     s16 c;
+    MsgQueue *q;
 
     if (D_0084E040.unk4 == 0) {
         return;
@@ -906,11 +936,10 @@ void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
     }
     if (to == 10) {
         to = 8;
-    } else {
-        if (to <= 0 || to >= 10) {
-            return;
-        }
+    } else if (to > 0 && to < 10) {
         m->idx = D_0048BF60.unk1D;
+    } else {
+        return;
     }
     if (to > 0 && to < 5 && kind == 0) {
         coalesce_single_outgoing_peer_message_candidate(to, m, kind);
@@ -922,10 +951,11 @@ void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
         }
         return;
     }
-    c = D_0083B930[D_0048BF60.unk1D].count;
+    q = &D_0083B930[D_0048BF60.unk1D];
+    c = q->count;
     n = w->unk28;
     if (c != 0) {
-        n += c + 0x10;
+        n += (s16)(s32)c + 0x10;    /* match: the original re-extends the loaded count */
     }
     if (n >= 0x200) {
         if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
@@ -938,16 +968,14 @@ void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
         format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(to % 4 * 6 + 0xD, to / 4 + 0xC, 0xFFFF0000, D_0083B188, to);
     }
 }
-#endif
 
 /* Queues m for player 'to' (1-4), in 4-byte steps (another player's queue: sent now). */
-#ifdef NON_MATCHING   /* first draft */
-void coalesce_single_outgoing_peer_message_candidate(s16 to, Msg *m, s32 kind) {
-    MsgQueue *q;
-    u8 len;
-    s32 n;
+void coalesce_single_outgoing_peer_message_candidate(s32 to, Msg *m, s32 kind) {
     s32 total;
-    s16 c;
+    s32 len;
+    s32 n;
+    MsgQueue *q;
+    s32 c;
 
     if (to == 0) {
         return;
@@ -966,7 +994,7 @@ void coalesce_single_outgoing_peer_message_candidate(s16 to, Msg *m, s32 kind) {
     }
     total = D_0084E040.unk28;
     if (q->count != 0) {
-        total += q->count + 0x10;
+        total += (s16)(s32)q->count + 0x10;    /* match: the original re-extends the loaded count */
     }
     if (total >= 0x200) {
         if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
@@ -986,7 +1014,6 @@ void coalesce_single_outgoing_peer_message_candidate(s16 to, Msg *m, s32 kind) {
     memcpy(q->end, m, len);
     q->end += n;
 }
-#endif
 
 extern char D_0083B0C0[];       /* "RS %d" */
 extern s8 D_0084E045[];

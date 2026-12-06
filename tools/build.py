@@ -23,6 +23,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -218,12 +219,22 @@ JUMP_TABLES = {}
 JT_PLACED = []
 # Sections of shared sources' functions this game doesn't link (shared_links): discarded at link
 DISCARDED = []
+# C float and double constants (Metrowerks `.lit.L<n>` sections): {(object, section): address}. Like jump tables they
+# are linked at the address the original's constant has and keep the original's bytes; `literal_mismatches` checks
+# that the C's value is what the original holds there.
+LIT_PLACED = {}
+LIT_USES = {}
+# (object, shared rodata section, function, its offset in the section, its table's address in the original): the
+# other users of a read-only section placed for the first one, checked once every function is placed
+RODATA_CHECKS = []
+SHARED_RODATA = {}
 
 
 def name_gnu_rodata(obj, rel, label):
     """An ee-gcc object keeps its read-only data (switch jump tables, float and double constants) in one `.rodata`.
     When a single function uses it, rename it `.rodata.<function>` so it is placed like a Metrowerks function's jump
-    tables (JUMP_TABLES): at the original's address. A no-op for objects without `.rodata`."""
+    tables (JUMP_TABLES): at the original's address. When several functions use it, it is named after the one whose
+    data comes first. A no-op for objects without `.rodata`."""
     if not any(n == ".rodata" and size for n, size in mwo_sections.sections(obj)):
         return
     users, cur = set(), None
@@ -234,10 +245,92 @@ def name_gnu_rodata(obj, rel, label):
             cur = None
         elif cur and re.search(r"\s\.rodata(?:[+-]0x[0-9a-f]+)?$", line):
             users.add(cur)
-    if len(users) != 1:
-        sys.exit(f"[{label}] {rel}: its .rodata is used by {sorted(users) or 'no function'}; "
-                 "keep one function that uses read-only data per file")
-    run([f"{CROSS}objcopy", f"--rename-section=.rodata=.rodata.{users.pop()}", obj])
+    if not users:
+        sys.exit(f"[{label}] {rel}: its .rodata is used by no function")
+    # with several users the section is named after the one whose data comes first: build_target links the whole
+    # section at that function's table address and checks every other user's table sits where its offset says
+    offsets = mwo_sections.rodata_offsets(obj)
+    first = min(users, key=lambda f: (offsets.get(f, 0), f))
+    run([f"{CROSS}objcopy", f"--rename-section=.rodata=.rodata.{first}", obj])
+
+
+def literal_uses(obj):
+    """{function: [(offset in its code, literal section)]}: where each C function loads a float or double constant
+    from (an R_MIPS_LITERAL relocation against the constant's `@<n>` symbol)."""
+    if obj not in LIT_USES:
+        uses, cur = {}, None
+        for line in run([f"{CROSS}objdump", "-r", obj]).splitlines():
+            if m := re.match(r"RELOCATION RECORDS FOR \[\.text\.(\S+)\]:", line):
+                cur = m.group(1)
+            elif line.startswith("RELOCATION RECORDS FOR"):
+                cur = None
+            elif cur and (m := re.match(r"([0-9a-f]+)\s+R_MIPS_LITERAL\s+(@\S+)$", line.strip())):
+                uses.setdefault(cur, []).append((int(m.group(1), 16), mwo_sections.literal_section(m.group(2))))
+        LIT_USES[obj] = uses
+    return LIT_USES[obj]
+
+
+def place_literals(obj, func, vram, text, gp):
+    """Link the float and double constants C function `func` (at `vram`, original asm `text`) loads. Each load is
+    `lwc1 / ldc1 / lw ... (gp)`; the original instruction at the same place gives the constant's address."""
+    uses = literal_uses(obj).get(func)
+    if not uses:
+        return
+    if gp is None:
+        sys.exit(f"{func}: its C loads a float or double constant but the target's config has no gp_value")
+    words = {int(v, 16): int.from_bytes(bytes.fromhex(w), "little")
+             for v, w in re.findall(r"/\* [0-9A-F]+ ([0-9A-F]{8}) ([0-9A-F]{8}) \*/", text)}
+    for off, sec in uses:
+        word = words.get(vram + off)
+        if word is None:
+            sys.exit(f"{func}: the original has no instruction at {vram + off:#x}, where the C loads a constant")
+        if (word >> 21) & 0x1F != 28:
+            sys.exit(f"{func}: the original's instruction at {vram + off:#x} ({word:08X}) isn't a load through $gp")
+        at = (gp + (word & 0xFFFF) - ((word & 0x8000) << 1)) & 0xFFFFFFFF
+        if LIT_PLACED.setdefault((obj, sec), at) != at:
+            sys.exit(f"{func}: the original loads one constant ({sec}) from {LIT_PLACED[obj, sec]:#x} and from {at:#x}")
+
+
+def main_ranges(label):
+    """[(vram, end, original bytes, file offset)] of the main program's loaded segments, for the target's game. An
+    overlay's code loads some constants from the main program's data through $gp."""
+    key, _, _ = label.partition(".")
+    cfgp = ROOT / "config" / VERSIONS[base_key(key)]["elf"] / f"main{'.en' if key.endswith('en') else ''}.yaml"
+    path = ROOT / yaml.safe_load(cfgp.read_text())["options"]["target_path"]
+    if not path.exists():
+        return []
+    d = path.read_bytes()
+    phoff, = struct.unpack_from("<I", d, 0x1C)
+    phentsize, phnum = struct.unpack_from("<HH", d, 0x2A)
+    out = []
+    for i in range(phnum):
+        kind, off, vaddr, _, filesz, _, _, _ = struct.unpack_from("<8I", d, phoff + i * phentsize)
+        if kind == 1 and filesz:
+            out.append((vaddr, vaddr + filesz, d, off))
+    return out
+
+
+def literal_mismatches(label, out, ranges):
+    """The C float and double constants whose bytes differ from the original's at their address: in this target's
+    own segments (`ranges`: [(vram, end, file offset)] into `out`) or in the main program's."""
+    bad, main = [], None
+    for (obj, sec), at in sorted(LIT_PLACED.items(), key=lambda kv: kv[1]):
+        want = mwo_sections.section_bytes(obj, sec)
+        have = None
+        for vram, end, start in ranges:
+            if vram <= at and at + len(want) <= end:
+                have = bytes(out[start + at - vram:start + at - vram + len(want)])
+                break
+        else:
+            main = main_ranges(label) if main is None else main
+            for vram, end, buf, off in main:
+                if vram <= at and at + len(want) <= end:
+                    have = bytes(buf[off + at - vram:off + at - vram + len(want)])
+                    break
+        if have != want:
+            bad.append(f"{at:#x} {sec} of {obj.relative_to(ROOT)}: the C has {want.hex()}, the original "
+                       f"{have.hex() if have else 'has nothing loaded there'}")
+    return bad
 
 
 # netdnas and nethttp both statically link the same crypto library: netdnas builds some of nethttp's sources too
@@ -417,6 +510,7 @@ def compile_sources(label, o, b, library):
                 # their names stay defined here but weak: the asm's definitions are the ones every caller links to
                 run([f"{CROSS}objcopy", *(f"--weaken-symbol={n}" for n in unlinked), obj])
             weak.write_text(want)
+        mwo_sections.name_literals(obj)
         for name, size in mwo_sections.sections(obj):
             if name.startswith((".text.", ".rodata.")) and shared and name.split(".", 2)[2] not in links:
                 DISCARDED.append((obj, name))  # not linked here: ld would otherwise place it as an orphan
@@ -455,7 +549,31 @@ def hi_lo_addresses(text):
     return {s: (h << 16) + lo[s] for s, h in hi.items() if s in lo}
 
 
-def splice(text_s, vram, cfuncs, b):
+def shared_rodata(obj):
+    """(function the object's one `.rodata.<function>` section is named after, {user: its offset into it}) for an
+    ee-gcc object whose read-only data several functions use; None for any other object."""
+    if obj not in SHARED_RODATA:
+        secs = [n for n, _ in mwo_sections.sections(obj) if n.startswith(".rodata.")]
+        offsets = mwo_sections.rodata_offsets(obj) if len(secs) == 1 else {}
+        SHARED_RODATA[obj] = (secs[0][len(".rodata."):], offsets) if len(offsets) > 1 else None
+    return SHARED_RODATA[obj]
+
+
+def rodata_address(name, jobj, t, a):
+    """Where the original keeps the read-only data (switch jump tables, string literals; the game was built with
+    -str readonly) of C function `name`, whose asm is `t` at `a`: the lowest address the asm takes (%hi) that the C no
+    longer names, i.e. that came from a literal or a jump table."""
+    named = mwo_sections.undefined_symbols(jobj)
+    at = hi_lo_addresses(t)
+    refs = sorted(at.get(s_, int(a_, 16)) for s_, a_ in
+                  re.findall(r"%hi\(((?:jtbl|D)_([0-9A-F]{8}))\)", t) if s_ not in named)
+    if not refs:
+        sys.exit(f"{name}: its C has read-only data (jump tables or strings) but I can't "
+                 f"tell where the original's is")
+    return refs[0]
+
+
+def splice(text_s, vram, cfuncs, b, gp=None):
     """Replace C-provided functions in one asm text file. Returns ([(file, section, offset)], abs_syms)."""
     header, pieces = split_text(text_s)
     by_name = {n: a for a, n, _ in pieces}
@@ -474,20 +592,14 @@ def splice(text_s, vram, cfuncs, b):
         if a in chosen:
             obj, sec, name, size = chosen[a]
             out.append((obj, sec, a - vram))
+            place_literals(obj, name, a, t, gp)
+            sh = shared_rodata(obj)
             if name in JUMP_TABLES:
-                # the function's read-only data: its switch jump tables and string literals (the
-                # game was built with -str readonly). It goes where the original's was: at the
-                # lowest address the asm takes (%hi) that the C no longer names, i.e. that came
-                # from a literal or a jump table.
                 jobj, jsec, _ = JUMP_TABLES[name]
-                named = mwo_sections.undefined_symbols(jobj)
-                at = hi_lo_addresses(t)
-                refs = sorted(at.get(s_, int(a_, 16)) for s_, a_ in
-                              re.findall(r"%hi\(((?:jtbl|D)_([0-9A-F]{8}))\)", t) if s_ not in named)
-                if not refs:
-                    sys.exit(f"{name}: its C has read-only data (jump tables or strings) but I can't "
-                             f"tell where the original's is")
-                JT_PLACED.append((jobj, jsec, refs[0]))
+                # a section several functions read starts before the first one's data
+                JT_PLACED.append((jobj, jsec, rodata_address(name, jobj, t, a) - (sh[1][name] if sh else 0)))
+            elif sh and name in sh[1]:
+                RODATA_CHECKS.append((obj, f".rodata.{sh[0]}", name, sh[1][name], rodata_address(name, obj, t, a)))
             for lab, la in re.findall(r"(?m)^[jgd]label (\w+)\n(?:.*\n)*?\s*/\* [0-9A-F]+ ([0-9A-F]{8})", t):
                 if lab != name:
                     abs_syms.append((lab, int(la, 16)))
@@ -540,6 +652,10 @@ def build_target(label, cfgp, quiet=False):
     JUMP_TABLES.clear()
     JT_PLACED.clear()
     DISCARDED.clear()
+    LIT_PLACED.clear()
+    LIT_USES.clear()
+    RODATA_CHECKS.clear()
+    SHARED_RODATA.clear()
     library = Library(label, asm)
     cfuncs = compile_sources(label, o, b, library)
     abs_syms, n_c, c_bytes = [], 0, 0
@@ -550,7 +666,7 @@ def build_target(label, cfgp, quiet=False):
             for s_, sec, off in objs:
                 files = None
                 if sec == ".text":
-                    files, syms = splice(s_, vram + off, cfuncs, b)
+                    files, syms = splice(s_, vram + off, cfuncs, b, o.get("gp_value"))
                     abs_syms += syms
                 if files is None:
                     new_objs.append((s_, sec, off))
@@ -562,6 +678,11 @@ def build_target(label, cfgp, quiet=False):
                         c_bytes += next(v[2] for v in cfuncs.values() if v[1] == fsec)
             new_loads.append((name, vram, start, new_objs, bss))
         loads = new_loads
+        for jobj, jsec, fn, off, want in RODATA_CHECKS:
+            have = next((ja for o_, s_, ja in JT_PLACED if o_ == jobj and s_ == jsec), None)
+            if have is None or have + off != want:
+                sys.exit(f"[{label}] {fn}: its read-only data sits {off:#x} into {jsec}'s section, which is placed at "
+                         f"{have if have is None else hex(have)}; the original has it at {want:#x}")
         missing = set(cfuncs) - {sec[6:] for *_, objs, _ in loads for _, sec, _ in objs if sec.startswith(".text.")}
         if missing:
             sys.exit(f"[{label}] C functions not found in the asm: {', '.join(sorted(missing))}")
@@ -590,10 +711,12 @@ def build_target(label, cfgp, quiet=False):
             ld.append(f"    .{name}_bss {at}(NOLOAD) : {{ {objmap[s].relative_to(ROOT)}({sec}); }}")
     for jobj, jsec, ja in JT_PLACED:
         ld.append(f"    .jt{jsec.replace('.', '_')} {ja:#x} (NOLOAD) : {{ {jobj.relative_to(ROOT)}({jsec}); }}")
+    for n, ((lobj, lsec), la) in enumerate(sorted(LIT_PLACED.items(), key=lambda kv: kv[1])):
+        ld.append(f"    .lit{n} {la:#x} (NOLOAD) : SUBALIGN(1) {{ {lobj.relative_to(ROOT)}({lsec}); }}")
     ld += [f"    /DISCARD/ : {{ {obj.relative_to(ROOT)}({sec}) }}" for obj, sec in DISCARDED]
     # .discard.*: code a library file needs only to compile to the game's bytes (a donor's same-TU stubs)
     ld += ["    /DISCARD/ : { *(.reginfo) *(.MIPS.abiflags) *(.pdr) *(.gnu.attributes) *(.comment) *(.mdebug*)"
-           " *(.mwcats*) *(.rel.mwcats*) *(.rel.pdr) *(.note*) *(.discard.*) }",
+           " *(.mwcats*) *(.rel.mwcats*) *(.rel.pdr) *(.note*) *(.discard.*) *(.lit.*) }",
            "}"] + [f"{lab} = {la:#x};" for lab, la in abs_syms] + c_addr_syms(label) + library.provides() + [""]
     script = b / "link.ld"
     script.write_text("\n".join(ld))
@@ -611,6 +734,7 @@ def build_target(label, cfgp, quiet=False):
     tail = next((s["start"] for s in cfg["segments"] if isinstance(s, dict) and s.get("name") == "elf_tail"),
                 len(data))
     out[first:tail] = bytes(tail - first)
+    ranges = []
     for i, (name, vram, start, _, _) in enumerate(loads):
         nxt = loads[i + 1][2] if i + 1 < len(loads) else tail
         binf = b / f"{name}.bin"
@@ -619,7 +743,11 @@ def build_target(label, cfgp, quiet=False):
         if start + len(blob) > nxt:
             sys.exit(f"[{label}] {name} is {len(blob):#x} bytes and overruns the next segment")
         out[start:start + len(blob)] = blob
+        ranges.append((vram, vram + len(blob), start))
     (b / Path(o["target_path"]).name).write_bytes(out)
+    if bad := literal_mismatches(label, out, ranges):
+        print(f"[{label}] MISMATCH: C constants differ from the original's:\n  " + "\n  ".join(bad))
+        return False
 
     cnote = f"  ({n_c} functions from C, {c_bytes:,} bytes)" if n_c else ""
     if out == data:

@@ -223,6 +223,72 @@ void func_001BBDA0(void) {
     }
 }
 
+typedef struct F2PicSize {
+    char pad0[4];
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} F2PicSize;
+
+typedef struct F2PicState {
+    char pad0[4];
+    s16 unk4;
+    char pad6[6];
+    u32 unkC;
+    char pad10[4];
+    F2PicSize *unk14;
+} F2PicState;
+
+extern F2PicState D_002F8820;
+extern s32 D_0024AD78;
+extern u8 D_00306590[];
+void Loading_Request();
+void func_001A09A0();
+void func_00195970();
+void func_001BBCF0(void);
+void emit_full_viewport_colored_primitive_packet_candidate();
+
+/* Draws the black fill behind a picture: the black full-screen rectangle once (D_0024AD78 remembers it), then the
+   picture's own rectangle, or the whole screen (640 x 448) when there is no picture. */
+void func_001BB890(void) {
+    F2FadeRect r;
+    F2PicState *p = &D_002F8820;
+
+    D_0024AD78 = 0;
+    func_001A09A0();
+    Loading_Request();
+    flSetRenderState(0xD, 0);
+    flSetRenderState(0x5F, 5);
+    flSetRenderState(0x60, 0);
+    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+    if (D_0024AD78 == 0) {
+        func_00195970(0x6C, 1);
+        emit_full_viewport_colored_primitive_packet_candidate(0, 0);
+        func_00195970(0x6C, 0);
+        D_0024AD78 = 1;
+    }
+    if (D_00306590[0] == 0) {
+        func_001BBCF0();
+    }
+    if (return_disabled_resident_feature_query_zero_candidate(0x58) == 0) {
+        if (p->unk4 == 0) {
+            r.x = 0;
+            r.w = 0x280;
+            r.y = 0;
+            r.h = 0x1C0;
+            r.color = 0;
+        } else {
+            r.x = p->unk14->x;
+            r.y = p->unk14->y;
+            r.w = r.x + p->unk14->w;
+            r.h = r.y + p->unk14->h;
+            r.color = p->unkC;
+        }
+        net_flps0004(&r);
+    }
+}
+
 extern char D_00243830[];
 extern char D_00243838[];
 extern u8 D_003137A3[];

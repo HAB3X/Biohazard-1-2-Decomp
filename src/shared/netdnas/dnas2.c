@@ -7,6 +7,8 @@
 /* File 2's symbol lists name these routines D_<File 1 address>. */
 #define func_006C1100 D_006C1100
 #define func_006C34A0 D_006C34A0
+#define func_006C59B8 D_006C59B8
+#define func_006C7778 D_006C7778
 #endif
 
 extern char _gp[];
@@ -22,10 +24,8 @@ s32 _sce_dnas2_symbol22(void);
 s32 _sce_dnas2_symbol12(void);
 s32 sceNetGlueThreadInit(s32 id);
 s32 sceDNAS2Abort(void);
-#ifdef NON_MATCHING
 s32 func_006C59B8(s32 arg0, s32 arg1, s32 arg2);
 s32 func_006C7778(s32 arg0, s32 arg1, s32 arg2);
-#endif
 void func_006C0130(void);
 s32 func_006C05A8(s32 arg0);
 s32 func_006C0698(s32 arg0);
@@ -268,8 +268,6 @@ s32 func_006C07A8(void) {
     }
 }
 
-#ifdef NON_MATCHING /* all 519 instructions match, but it and _sce_dnas2_symbol15 each have a jump table and the
-                        build links one such function per ee-gcc file; apart from that one's definition a branch differs */
 /* The request thread: runs the step named by unk106B4 until a shut down is asked. */
 s32 func_006C0840(void) {
     s32 ret;
@@ -558,7 +556,6 @@ shutdown:
     SignalSema(_sce_dnas2_symbol110.unk106CC);
     return ret;
 }
-#endif
 
 /* Creates a thread and starts it with `arg`; returns its id, or the failing call's result. */
 s32 func_006C1060(void *entry, void *stack, s32 stackSize, s32 priority, void *arg) {

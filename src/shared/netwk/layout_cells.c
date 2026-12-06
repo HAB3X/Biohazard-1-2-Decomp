@@ -391,3 +391,121 @@ void Layout_CellInput(u16 w)
         cell->minW = ind + boxW;
     }
 }
+
+#ifdef NON_MATCHING   /* about 40 instructions differ: the two column-width arrays are addressed from one base register in the original, from two here */
+/* MH2's Layout_SpreadColumns: gives a table's spare width to its columns by their widest and narrowest content. */
+void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s32 n)
+{
+    u16 least;
+    u8 cnt;
+    u16 room;
+    s32 w;
+    u16 minW[HTML_COLS];
+    u16 share;
+    u16 used;
+    u16 prevMax;
+    u16 given;
+    u16 maxW[HTML_COLS];
+    u16 total;
+    u16 prevMin;
+    s32 i;
+
+    total = 0;
+    if (!(table->sizeFlags & HTML_SIZE_WIDTH)) {
+        table->w = maxCols[n - 1].x + (table->border + table->spacing) * 2;
+    }
+    room = table->w - (table->border + table->spacing) * 2;
+    if (minCols[n - 1].x == 0) {
+        return;
+    }
+    least = minCols[n - 1].x - table->spacing;
+    if (room <= least) {
+        return;
+    }
+    share = room - least;
+    room = share;
+    prevMin = prevMax = 0;
+    for (i = 0; i < n; i++) {
+        if (prevMin < minCols[i].x) {
+            minW[i] = minCols[i].x - prevMin;
+        } else {
+            minW[i] = 0;
+        }
+        prevMin = minCols[i].x;
+        if (prevMax < maxCols[i].x) {
+            maxW[i] = maxCols[i].x - prevMax;
+        } else {
+            maxW[i] = 0;
+        }
+        prevMax = maxCols[i].x;
+    }
+    for (i = 0; i < n; i++) {
+        if (minW[i] <= maxW[i]) {
+            total += maxW[i];
+        }
+    }
+    if (total == 0) {
+        total = n;
+    }
+    cnt = 0;
+    used = given = 0;
+    for (i = 0; i < n; i++) {
+        if (minW[i] <= maxW[i]) {
+            share = room - (total - maxW[i]) * room / total;
+            w = share + minW[i];
+            if (maxW[i] <= w) {
+                used += (u16)(w - maxW[i]);
+                minW[i] = maxW[i];
+            } else if (share != 0) {
+                minW[i] = w;
+                cnt++;
+                given += maxW[i];
+            }
+        }
+    }
+    while (used != 0 && cnt != 0) {
+        total = given;
+        room = used;
+        if (total == 0) {
+            total = cnt;
+        }
+        cnt = 0;
+        used = 0;
+        given = 0;
+        for (i = 0; i < n; i++) {
+            if (minW[i] < maxW[i]) {
+                share = room - (total - maxW[i]) * room / total;
+                w = share + minW[i];
+                if (maxW[i] <= w) {
+                    used += (u16)(w - maxW[i]);
+                    minW[i] = maxW[i];
+                } else if (share != 0) {
+                    minW[i] = w;
+                    cnt++;
+                    given += maxW[i];
+                }
+            }
+        }
+    }
+    if (used != 0) {
+        total = 0;
+        for (i = 0; i < n; i++) {
+            if (!(maxCols[i].flags & HTML_SIZE_NO_GROW)) {
+                total += maxW[i];
+            }
+        }
+        if (total == 0) {
+            total = n;
+        }
+        for (i = 0; i < n; i++) {
+            if (!(maxCols[i].flags & HTML_SIZE_NO_GROW)) {
+                minW[i] += (u16)(used - (total - maxW[i]) * used / total);
+            }
+        }
+    }
+    for (i = 0, total = 0; i < n; i++) {
+        total += minW[i];
+        minCols[i].x = total;
+    }
+}
+#endif

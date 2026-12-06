@@ -3,6 +3,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of MH2's file is
    a declaration here. */
+#define Html_ReadAttrValue get_tag_in_parameter
 #define gCharClass D_005E46F0
 #define gHtml D_0023C0A8
 
@@ -31,7 +32,82 @@ void Html_SetCharWidths(u8 bold);
 
 void Html_NoteBottom(HtmlPen *pen);
 
-void Html_ReadAttrValue(u8 **cur, char *buf, s32 size);
+// src: MH2 src/lobby/html_attr_readers.c Html_ReadAttrValue
+#define Html_ReadAttrValue get_tag_in_parameter
+void Html_ReadAttrValue(u8 **cur, char *buf, s32 size)
+{
+    u8 *pos;
+    s32 state;
+    s32 n;
+    s32 ch;
+    u8 charClass;
+
+    pos = *cur;
+    state = 0;
+    n = 0;
+    while ((ch = *pos) != 0) {
+        if (n > size - 3) {
+            break;
+        }
+        switch (state) {
+        case 0:
+            if (ch == '=') {
+                state = 1;
+            } else {
+                state = 1;
+                goto end;   /* no '=': the attribute has no value */
+            }
+            break;
+        case 1:
+            if (ch == '"') {
+                state = 2;
+            } else {
+                state = 3;
+                continue;
+            }
+            break;
+        case 2:
+            if (gCharClass[(u8)ch] & HTML_CHAR_SJIS_LEAD) {
+                *buf = ch;
+                pos++;
+                n += 2;
+                buf[1] = *pos;
+                buf += 2;
+                break;
+            }
+            if (ch == '"') {
+                *buf = 0;
+                *cur = pos;
+                return;
+            }
+            *buf++ = ch;
+            n++;
+            break;
+        case 3:
+            charClass = gCharClass[(u8)ch];
+            if (charClass & HTML_CHAR_SJIS_LEAD) {
+                *buf = ch;
+                pos++;
+                n += 2;
+                buf[1] = *pos;
+                buf += 2;
+                break;
+            }
+            if (charClass & HTML_CHAR_VALUE_END) {
+                *buf = 0;
+                *cur = pos;
+                return;
+            }
+            *buf++ = ch;
+            n++;
+            break;
+        }
+        pos++;
+    }
+end:
+    *buf = 0;
+    *cur = pos;
+}
 
 void Html_ReadAttrKeyword(u8 **cur, char *buf, s32 size);
 

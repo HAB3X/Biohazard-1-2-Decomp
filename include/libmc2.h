@@ -82,6 +82,23 @@ typedef struct Mc2Slot {
 extern Mc2Slot D_002772C8[];
 extern Mc2Tag D_00229F78;
 
+/* The one request the card worker takes (D_0026AC80): the handle, the operation number, the result and up to
+   three argument words, then up to two path strings. */
+typedef struct Mc2Request {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+    char unk1C[0x400];
+    char unk41C[0x80];
+    char unk49C[0x80];
+} Mc2Request;
+
+extern Mc2Request D_0026AC80;
+
 s32 sceDbcGetConnection();
 s32 sceDbcSendData3();
 void *memset();

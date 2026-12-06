@@ -139,3 +139,92 @@ def rename_to_symbols(path):
             struct.pack_into("<10I", d, e_shoff + i * e_shentsize, *s)
         open(path, "wb").write(d)
     return renamed
+
+
+LIT_SECTIONS = (".lit4", ".lit8")
+
+
+def literal_section(symbol):
+    """The section name `name_literals` gives the constant a Metrowerks object calls `@7`."""
+    return ".lit." + "L" + symbol.lstrip("@")
+
+
+def name_literals(path):
+    """Metrowerks emits each float or double constant as its own `.lit4` / `.lit8` section, named only by a local
+    symbol `@<n>` in that section. Rename each to `.lit.L<n>` so the linker can place one by name. A no-op once done.
+    Returns the number renamed."""
+    d = bytearray(open(path, "rb").read())
+    e_shoff, = struct.unpack_from("<I", d, 0x20)
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", d, 0x2E)
+    shdrs = [list(struct.unpack_from("<10I", d, e_shoff + i * e_shentsize)) for i in range(e_shnum)]
+    names = bytes(d[shdrs[e_shstrndx][4]:shdrs[e_shstrndx][4] + shdrs[e_shstrndx][5]])
+
+    def name(off):
+        return names[off:names.index(b"\0", off)].decode()
+
+    owner = {}
+    for s in shdrs:
+        if s[1] == SHT_SYMTAB:
+            symstr = shdrs[s[6]]
+            for k in range(s[5] // 16):
+                st_name, st_value, _, st_info, _, st_shndx = struct.unpack_from("<IIIBBH", d, s[4] + k * 16)
+                if st_value == 0 and 0 < st_shndx < e_shnum and name(shdrs[st_shndx][0]) in LIT_SECTIONS:
+                    o = symstr[4] + st_name
+                    sym = bytes(d[o:d.index(b"\0", o)]).decode()
+                    if sym.startswith("@"):
+                        owner[st_shndx] = sym
+    for i, s in enumerate(shdrs):
+        if name(s[0]) in LIT_SECTIONS and i not in owner:
+            raise SystemExit(f"{path}: a {name(s[0])} section has no @<n> symbol")
+    new = bytearray(names)
+    for i, sym in owner.items():
+        shdrs[i][0] = len(new)
+        new += literal_section(sym).encode() + b"\0"
+    if owner:
+        shdrs[e_shstrndx][4], shdrs[e_shstrndx][5] = len(d), len(new)
+        d += new
+        for i, s in enumerate(shdrs):
+            struct.pack_into("<10I", d, e_shoff + i * e_shentsize, *s)
+        open(path, "wb").write(d)
+    return len(owner)
+
+
+def section_bytes(path, wanted):
+    """The contents of the section called `wanted` in an ELF32 LE object."""
+    d = open(path, "rb").read()
+    e_shoff, = struct.unpack_from("<I", d, 0x20)
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", d, 0x2E)
+    sh = [struct.unpack_from("<10I", d, e_shoff + i * e_shentsize) for i in range(e_shnum)]
+    so = sh[e_shstrndx][4]
+    for s in sh:
+        if d[so + s[0]:d.index(b"\0", so + s[0])].decode() == wanted:
+            return d[s[4]:s[4] + s[5]]
+    raise KeyError(wanted)
+
+
+def rodata_offsets(path):
+    """{function: lowest offset into the object's read-only data it loads from} for a GNU object whose functions have
+    their own `.text.<function>` sections: the low-half relocations against `.rodata` (or what `name_gnu_rodata`
+    renamed it to), read with the addend each instruction holds."""
+    d = open(path, "rb").read()
+    e_shoff, = struct.unpack_from("<I", d, 0x20)
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", d, 0x2E)
+    sh = [struct.unpack_from("<10I", d, e_shoff + i * e_shentsize) for i in range(e_shnum)]
+    so = sh[e_shstrndx][4]
+    names = [d[so + s[0]:d.index(b"\0", so + s[0])].decode() for s in sh]
+    out = {}
+    for i, s in enumerate(sh):
+        if s[1] != SHT_REL or not names[i].startswith(".rel.text."):
+            continue
+        func, text, sym = names[i][len(".rel.text."):], sh[s[7]], sh[s[6]]
+        for k in range(s[5] // 8):
+            r_offset, r_info = struct.unpack_from("<II", d, s[4] + k * 8)
+            if r_info & 0xFF != 6:   # R_MIPS_LO16
+                continue
+            _, st_value, _, _, _, st_shndx = struct.unpack_from("<IIIBBH", d, sym[4] + (r_info >> 8) * 16)
+            if st_shndx >= e_shnum or not names[st_shndx].startswith(".rodata"):
+                continue
+            imm = struct.unpack_from("<I", d, text[4] + r_offset)[0] & 0xFFFF
+            at = st_value + (imm - 0x10000 if imm & 0x8000 else imm)
+            out[func] = min(out.get(func, at), at)
+    return out
