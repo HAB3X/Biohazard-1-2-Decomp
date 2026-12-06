@@ -164,7 +164,7 @@ create_child_render_work_and_optional_parent_matrix_candidate  # try.py: 49 of 7
 create_render_work_for_resolved_resource_candidate  # link: uses a discarded function
 create_render_work_with_callback_and_owner_candidate  # bytes: links, but differs
 derive_actor_60bd20_symmetric_ballistic_duration_and_vertical_step_candidate  # try.py: 1 of 43 instructions differ
-dispatch_actor_pose_request_task_with_abort_predicate_candidate  # link: uses a discarded function
+dispatch_actor_pose_request_task_with_abort_predicate_candidate  # link: undefined reference to `D_006D5E70'
 dispatch_actor_secondary_action_immediately_candidate  # try.py: 26 of 34 instructions differ (8 here)
 dispatch_actor_snapshot_pose_policy_predicate_by_class_candidate  # link: undefined reference to `D_006DC7E0'
 dispatch_actor_snapshot_terminal_auxiliary_event_by_class_candidate  # link: undefined reference to `D_006DCE20'
@@ -204,6 +204,7 @@ func_005BA390  # try.py: 2 of 129 instructions differ
 func_005BA9D0  # try.py: 99 of 121 instructions differ (104 here)
 func_005BF080  # try.py: 70 of 103 instructions differ (96 here)
 func_005DA220  # try.py: 2 of 27 instructions differ
+func_005DB980  # link: undefined reference to `D_006DACF8'
 func_005DCA20  # link: undefined reference to `D_006DAD20'
 func_005ED1A0  # link: uses a discarded function
 func_005F3C90  # try.py: 147 of 258 instructions differ (247 here)
@@ -247,15 +248,18 @@ gate_related_actor_admission_by_room_owner_authority_candidate  # try.py: 11 of 
 get_resource_template_signed_byte_a_when_flag10_candidate  # try.py: 17 of 43 instructions differ (39 here)
 hold_animation_and_enter_target_action_two_five_within_distance_and_yaw_window  # try.py: 3 of 37 instructions differ
 hold_motion_38_until_roster_trigger_then_delay_state_four_five  # try.py: 1 of 87 instructions differ
+initialize_actor_61c3e0_motion_from_primary_four_recovery_state_candidate  # link: uses a discarded function
 initialize_actor_6d75d0_variant_three_disabled_fields_candidate  # try.py: 6 of 8 instructions differ
 initialize_actor_6ed9c0_record_flags_and_command_one_candidate  # try.py: 8 of 23 instructions differ
 initialize_actor_command_state_one_and_mark_slot_record_candidate  # try.py: 1 of 40 instructions differ
 initialize_actor_primary_four_motion_or_current_action_variant_candidate  # try.py: 1 of 27 instructions differ
+initialize_actor_zero_health_flags_motion2050_and_publish_selector_one_candidate  # try.py: 2 of 40 instructions differ
 initialize_descriptor64_then_tick_animation_in_two_phases_candidate  # link: uses a discarded function
 initialize_idle_clip_then_enter_action_two_six_on_target_flag  # try.py: 2 of 35 instructions differ
 initialize_related_actor_default_or_action_four_motion_candidate  # link: uses a discarded function
 initialize_scenario_service_state_model_arena_and_cleanup_callback_candidate  # try.py: 20 of 33 instructions differ (30 here)
 initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate  # try.py: 47 of 58 instructions differ (67 here)
+initialize_variant_f_turn_or_effect_nibble_phase_byte_candidate  # try.py: 2 of 36 instructions differ
 initialize_variant_f_vertical_flight_count_from_height_candidate_005B85F0  # try.py: 1 of 41 instructions differ
 initialize_variant_f_vertical_flight_count_from_height_candidate_005DDCD0  # try.py: 1 of 41 instructions differ
 lookup_actor_current_descriptor_motion_variant_entry_candidate  # link: undefined reference to `lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate'

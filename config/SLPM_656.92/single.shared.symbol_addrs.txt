@@ -505,3 +505,5 @@ D_0083A290 = 0x007EFFD0;
 D_0048C01A = 0x0049135A;
 D_0023B978 = 0x0024AB48;
 gate_actor_health_adjustment_and_refresh_remote_class_candidate = 0x00633860; // type:func
+ItemSlot_PickUp = 0x00585D30; // type:func
+Char_AddExtraItem = 0x005C6420; // type:func

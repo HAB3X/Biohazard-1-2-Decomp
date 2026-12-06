@@ -833,3 +833,46 @@ void variant_f_motion_b_terminal_effect_then_fade_candidate(DrawObjFull *o) {
         break;
     }
 }
+
+/* The same sequence as play_action2a_descriptor709268_then_restore_default_idle_on_exact_tick_one with motion 0x25 and another descriptor. */
+extern u8 D_006D54C0[];
+
+void actor_motion02fe_phase_sequence_and_return_base_candidate(DrawObjFull *o) {
+    o->unk54A |= 0x1F;
+    o->unk31[1] = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        FIELD(o, u8, 0x54F) = 0x25;
+        FIELD(o, u8, 0xD10) = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        FIELD(o, u32, 0x4E4) = 0;
+        FIELD(o, u32, 0x4E8) = 0;
+        FIELD(o, u32, 0x4EC) = 0;
+    case 1:
+        o->act[2]++;
+        or_primary_animation_track_flags_82(o);
+        Char_StartMotionRef(o, D_006D54C0, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(o);
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            o->act[2]++;
+        }
+        break;
+    case 3:
+        FIELD(o, u8, 0x54F) = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(o);
+        break;
+    }
+}

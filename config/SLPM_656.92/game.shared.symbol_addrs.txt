@@ -3347,3 +3347,6 @@ func_005DCA20 = 0x005E1EC0; // type:func
 dispatch_actor_pose_request_task_with_abort_predicate_candidate = 0x006FC020; // type:func
 tick_actor_61c3e0_primary_three_motion23_recoil_to_ground_candidate = 0x005FACA0; // type:func
 func_005B5380 = 0x005BAD20; // type:func
+func_005DB980 = 0x005E2F60; // type:func
+func_005B4530 = 0x005B9EF0; // type:func
+initialize_actor_61c3e0_motion_from_primary_four_recovery_state_candidate = 0x005FEF60; // type:func

@@ -15,7 +15,6 @@ typedef struct {
     F2ListEntry e[1];               /* 0x1A */
 } F2ListView;
 
-#ifdef NON_MATCHING   /* 9 instructions differ: the original has one block for the four "found" returns, before the loop's step */
 /* 1 when one of the four listed rooms holds the entry idx: the same kind and id, where the kinds differ by the
    entry with id 6 and the room's id 0x5B. */
 static s32 func_005A8A80(NetFrontWork *w, s32 idx) {
@@ -28,70 +27,73 @@ static s32 func_005A8A80(NetFrontWork *w, s32 idx) {
     id = &((F2ListView *)w)->e[idx].id;
     for (k = 0; k < 4; k++) {
         m = (NetMiniData *)((NetListedView *)w)->rec[k].info;
-        if (((NetListedView *)w)->rec[k].name[0] != 0) {
-            if (*kind == 0) {
-                if (m->kind != 0) {
-                    if (*id == 6 && m->id - 1 == 0x5A) {
-                        return 1;
-                    }
-                } else if (m->id == *id) {
-                    return 1;
-                }
-            } else if (m->kind == 0) {
-                if (m->id == 6 && *id - 1 == 0x5A) {
-                    return 1;
-                }
-            } else if (m->id == *id) {
-                return 1;
-            }
+        if (((NetListedView *)w)->rec[k].name[0] == 0) {
+            continue;
         }
+        if (*kind == 0) {
+            if (m->kind != 0) {
+                if (!(*id == 6 && m->id - 1 == 0x5A)) {
+                    continue;
+                }
+            } else if (m->id != *id) {
+                continue;
+            }
+        } else if (m->kind == 0) {
+            if (!(m->id == 6 && *id - 1 == 0x5A)) {
+                continue;
+            }
+        } else if (m->id != *id) {
+            continue;
+        }
+        return 1;
     }
     return 0;
 }
-#endif
 
-#ifdef NON_MATCHING   /* 23 instructions differ: the original has one block for the four "found" stores, before the loop's step */
 /* 1 when each entry of the list is held by one of the four listed rooms (the test of func_005A8A80 for every entry). */
 s32 func_005A88F0(NetFrontWork *w) {
-    s32 i;
     s32 k;
+    s32 i;
     s32 found;
     NetMiniData *m;
     s8 *kind;
     u8 *id;
 
     i = 0;
-    for (;;) {
+    do {
         kind = &((F2ListView *)w)->e[i].kind;
         id = &((F2ListView *)w)->e[i].id;
         found = 0;
         for (k = 0; k < 4; k++) {
             m = (NetMiniData *)((NetListedView *)w)->rec[k].info;
-            if (((NetListedView *)w)->rec[k].name[0] != 0) {
-                if (*kind == 0) {
-                    if (m->kind != 0) {
-                        if (*id == 6 && m->id - 1 == 0x5A) {
-                            found = 1;
-                        }
-                    } else if (m->id == *id) {
-                        found = 1;
-                    }
-                } else if (m->kind == 0) {
-                    if (m->id == 6 && *id - 1 == 0x5A) {
-                        found = 1;
-                    }
-                } else if (m->id == *id) {
-                    found = 1;
-                }
+            if (((NetListedView *)w)->rec[k].name[0] == 0) {
+                continue;
             }
+            if (*kind == 0) {
+                if (m->kind != 0) {
+                    if (!(*id == 6 && m->id - 1 == 0x5A)) {
+                        continue;
+                    }
+                } else if (m->id != *id) {
+                    continue;
+                }
+            } else if (m->kind == 0) {
+                if (!(m->id == 6 && *id - 1 == 0x5A)) {
+                    continue;
+                }
+            } else if (m->id != *id) {
+                continue;
+            }
+            found = 1;
         }
+        /* match: the jump to the shared `return 0` after the loop puts that block behind `return 1`, as the
+           original has it; `return 0;` here, or break and `return found`, lays it out inline. */
         if (found == 0) {
-            return 0;
+            goto no;
         }
         i++;
-        if (i >= ((NetListView *)w)->count) {
-            return 1;
-        }
-    }
+    } while (i < ((NetListView *)w)->count);
+    return 1;
+no:
+    return 0;
 }
-#endif

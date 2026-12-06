@@ -10731,19 +10731,21 @@ s32 single_actor_dynamic_state_busy_candidate(DrawObjFull *obj) {
 s32 apply_active_resource_pair_recipe_types_three_four_candidate(u8 a, u8 b);
 
 /* The one with two hands for items (unkB98 6) takes item into its second set; its owner (if any) gives it up. */
-#ifdef NON_MATCHING   /* the original sets the result with another register layout */
 s32 acquire_single_character_six_extra_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 at) {
     s32 r = 0;
     u16 own;
     DrawObjFull *p;
+    s32 kind;
 
     if (obj->unkB98 != 6) {
         return 0;
     }
     own = D_003967D0[item].owner;
-    if ((s8)ItemSlot_PickUp(item, obj->kind) == 1) {
+    /* match: the character kind is read into a local before the call, and `own` is reused for unkB98 in the last
+       call; without them the two argument loads of that call are scheduled the other way round. */
+    kind = obj->kind;
+    if ((s8)ItemSlot_PickUp(item, kind) == 1) {
         Char_AddExtraItem(obj, item);
-        r = 1;
         if (own != 0) {
             p = &D_00476DD0[own - 1];
             remove_actor_inventory_reference_and_detach_selected_instances_candidate(p, item);
@@ -10753,14 +10755,18 @@ s32 acquire_single_character_six_extra_inventory_item_candidate(DrawObjFull *obj
             obj->unkDA3 = own;
             if (is_locally_controlled_actor_candidate(p) == 1) {
                 D_0038968E[0]++;
-                func_0034B7D0(10, D_003967D0[item].unk6, obj->unkB98);
+#ifdef VERSION_F2   /* File 2 notes the character and model */
+                func_0034B7D0(10, D_003967D0[item].unk6, (u16)((obj->unkB98 & 0xF) << 12 | (obj->unkBB4 & 0xFFF)));
+#else
+                own = obj->unkB98;
+                func_0034B7D0(10, D_003967D0[item].unk6, own);
+#endif
             }
-            r = 1;
         }
+        r = 1;
     }
     return r;
 }
-#endif
 
 /* Combines item with at (apply_active_resource_pair_recipe_types_three_four_candidate; 2: its owner gives it up first); 1 when it did, noted in unkD92. */
 s32 combine_single_inventory_item_with_partner_candidate(DrawObjFull *obj, u8 item, u8 at) {
