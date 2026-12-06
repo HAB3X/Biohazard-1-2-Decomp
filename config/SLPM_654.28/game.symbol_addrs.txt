@@ -7000,3 +7000,4 @@ func_006A5360 = 0x006A5360; // type:func
 func_006A5840 = 0x006A5840; // type:func
 func_006BB420 = 0x006BB420; // type:func
 func_006BF7D0 = 0x006BF7D0; // type:func
+func_00673C50 = 0x00673C50; // type:func

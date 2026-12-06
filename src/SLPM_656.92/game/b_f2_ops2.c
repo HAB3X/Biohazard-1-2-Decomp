@@ -12,7 +12,7 @@ void func_00678E60(Thing *t, s32 motion, s8 mode);
 void activate_actor_animation_track_banks(Thing *t);
 void set_first_matching_record2e_and_emit_actor_index_notification_candidate_0057D660(s32 a, s32 b, s32 c);
 void func_0057D6F0(s32 a, s32 b, s32 c);
-void route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00685230(Thing *t);
+void route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(Thing *t);
 void save_actor_prior_state_then_route_initial_authority_bank_candidate(Thing *t);
 
 s32 func_00673A60(u32 *args) {
@@ -34,7 +34,7 @@ s32 func_00673B70(u32 *args) {
 
 void func_006776A0(Thing *t) {
     if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
-        route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00685230(t);
+        route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(t);
     }
 }
 

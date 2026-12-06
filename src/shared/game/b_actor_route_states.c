@@ -1,6 +1,7 @@
 /* GAME.BIN: actor route states: pattern pick, hold and the per-state dispatch tables. */
 
 #include "common.h"
+#include "ver.h"
 #include "thing.h"
 
 extern void (*D_006E0500[])(Thing *);
@@ -37,11 +38,11 @@ void func_00656330(Thing *t) {
 void func_00657A40(Thing *t) {
     t->unk32 = 0xFF;
     FIELD(t, u8, 0x115) |= 1;
-    FIELD(t, s32, 0xC94) |= 0x201;
+    FIELD(t, s32, VER(0xC94, 0xCB0)) |= 0x201;
     D_0023BF24 = FIELD(t, s32, 0x11C);
     D_006E0550[t->act[1]](t);
     if (pulse_and_reset_actor_c39_counter_after_clock_scaled_threshold_candidate(t) != 0) {
-        FIELD(t, u8, 0xC36) = 0x59;
+        FIELD(t, u8, VER(0xC36, 0xC54)) = 0x59;
     }
 }
 

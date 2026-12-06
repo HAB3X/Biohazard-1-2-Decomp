@@ -54,10 +54,6 @@ route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_00605050 = 
 // src: COMMUNITY unverified community label (high)
 dispatch_current_resource_use_by_actor_class_locality_and_eligibility_candidate = 0x006322F0; // type:func
 // src: COMMUNITY unverified community label (high)
-route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00685230 = 0x00685230; // type:func
-// src: COMMUNITY unverified community label (high)
-save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00685980 = 0x00685980; // type:func
-// src: COMMUNITY unverified community label (high)
 reset_actor_four_target_selection_bytes_to_ff_candidate_00688060 = 0x00688060; // type:func
 // src: COMMUNITY unverified community label (high)
 tick_actor_variant_local_z_curve_matrix_task_and_cleanup_candidate_00692020 = 0x00692020; // type:func
@@ -101,3 +97,4 @@ f2_func_0068C860 = 0x0068C860; // type:func
 f2_func_0068D260 = 0x0068D260; // type:func
 f2_func_0069DEA0 = 0x0069DEA0; // type:func
 f2_func_006BB420 = 0x006BB420; // type:func
+

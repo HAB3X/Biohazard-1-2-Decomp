@@ -1,6 +1,7 @@
 /* GAME.BIN: the inventory screen's small pieces: its icon, its transient message, its clearing and the detail admission test. */
 
 #include "common.h"
+#include "ver.h"
 
 typedef struct {
     u8 unk0;
@@ -93,7 +94,7 @@ s32 test_numeric_inventory_content_subset_for_detail_candidate(s32 id) {
     if (id - 0x136 <= 1U || (id >= 0x13A && id < 0x13E)) {
         return 1;
     }
-    if (id >= 0x9C && id < 0xA0) {
+    if (id >= VER(0x9C, 0x9B) && id < 0xA0) {
         return 1;
     }
     if (id == 0x72) {

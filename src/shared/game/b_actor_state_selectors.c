@@ -1,6 +1,7 @@
 /* GAME.BIN: actor 6c, 6ce and 6edec0 state selectors: target link transitions, variant choice and transition code forwarding. */
 
 #include "common.h"
+#include "ver.h"
 #include "thing.h"
 
 s32 Thing_PickTarget(Thing *t, s32 range);
@@ -12,7 +13,7 @@ void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Th
 void tick_actor_6edec0_delayed_near_link_transition_candidate(Thing *t) {
     if (t->unkE <= 0) {
         t->unkE = 0;
-        if (Thing_PickTarget(t, 0xFA) != 0 && t->target != NULL && FIELD(t, f32, 0xBD4) <= 500.0f) {
+        if (Thing_PickTarget(t, 0xFA) != 0 && t->target != NULL && FIELD(t, f32, VER(0xBD4, 0xBEC)) <= 500.0f) {
             func_006BBB60(t, 2, 0);
         }
     } else {

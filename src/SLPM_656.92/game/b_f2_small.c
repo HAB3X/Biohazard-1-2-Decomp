@@ -10,7 +10,7 @@ void tick_actor_related_record_retry_sequence_candidate(Thing *n, NpcCycle *c);
 void tick_actor_saved_transform_restore_sequence_candidate(Thing *t);
 void func_00678E60(Thing *t, s32 motion, s8 mode);
 void publish_actor_pending_interaction_code_candidate(Thing *t, s32 code);
-void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00685980(Thing *t, s32 act, s32 step);
+void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(Thing *t, s32 act, s32 step);
 void tick_primary_one_motion_two_three_and_retarget_tuple_five_candidate(Thing *t);
 
 extern s16 D_0073E700[];
@@ -150,7 +150,7 @@ void func_00714200(Thing *t, Thing *other) {
 }
 
 void func_00685220(Thing *t) {
-    save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00685980(t, 1, 4);
+    save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 4);
 }
 
 void func_006A1BA0(Thing *t) {

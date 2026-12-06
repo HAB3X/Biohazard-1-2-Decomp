@@ -1,0 +1,110 @@
+/* GAME.BIN (File 1 only): the first-phase bodies and motion starts that the phase dispatchers jump to */
+
+#include "common.h"
+#include "thing.h"
+
+void func_00678E60(Thing *t, s32 motion, s8 mode);
+void activate_actor_animation_track_banks(Thing *t);
+s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+void select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate(Thing *t, s32 motion, f32 start);
+void save_actor_6d_state_and_initialize_requested_action_candidate(Thing *t, s32 act, s32 step);
+
+typedef struct {
+    u8 unk0[6];
+    s16 unk6;
+    s16 unk8;
+} Rec0A;
+
+extern Rec0A *D_0023AD68[2];
+
+void route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(Thing *t);
+
+void func_00665D90(Thing *t) {
+    t->act[2]++;
+    func_00678E60(t, 0xB, 0);
+    activate_actor_animation_track_banks(t);
+    FIELD(t, s8, 0xC37) = 0;
+}
+
+void func_00665F70(Thing *t) {
+    t->act[2]++;
+    func_00678E60(t, 0xD, 0);
+    activate_actor_animation_track_banks(t);
+    FIELD(t, s8, 0xC37) = 0;
+}
+
+void func_006748D0(Thing *t) {
+    t->act[2]++;
+    func_00678E60(t, 4, 0);
+    activate_actor_animation_track_banks(t);
+    FIELD(t, s8, 0xC37) = 1;
+}
+
+void func_0066D150(Thing *t) {
+    s16 yaw;
+
+    FIELD(t, s16, 0x10) = FIELD(t, s16, 0xBD8) + t->rot[1];
+    yaw = FIELD(t, s16, 0xBD8);
+    if (yaw >= 0x5000 || yaw < -0x4FFF) {
+        t->act[2]++;
+        func_00678E60(t, 0x71, 0);
+    } else {
+        t->act[2] += 3;
+        func_00678E60(t, 0x6D, 0);
+    }
+    FIELD(t, u8, 0x115) &= 0xFE;
+    FIELD(t, s32, 0xC94) &= ~0x20;
+}
+
+void func_0066D610(Thing *t) {
+    s16 yaw;
+
+    FIELD(t, s16, 0x10) = FIELD(t, s16, 0xBD8) + t->rot[1];
+    yaw = FIELD(t, s16, 0xBD8);
+    if (yaw >= 0x5000 || yaw < -0x4FFF) {
+        t->act[2]++;
+        func_00678E60(t, 0x71, 0);
+    } else {
+        t->act[2] += 3;
+        func_00678E60(t, 0x73, 0);
+    }
+    FIELD(t, u8, 0x115) &= 0xFE;
+    FIELD(t, s32, 0xC94) &= ~0x20;
+}
+
+void func_00668E60(Thing *t) {
+    Rec0A *r;
+    s8 slot;
+
+    t->act[2]++;
+    slot = FIELD(t, s8, 0xD58);
+    if (slot < 0) {
+        route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(t);
+        return;
+    }
+    r = D_0023AD68[slot];
+    FIELD(t, s16, 0x10) = r[FIELD(t, u8, 0xBAF)].unk6;
+    t->unkE = r[FIELD(t, u8, 0xBAF)].unk8;
+    func_00678E60(t, 5, 0);
+    activate_actor_animation_track_banks(t);
+}
+
+void func_0069EA80(Thing *t) {
+    FIELD(t, s32, 0xC94) |= 0x201;
+    t->unk54A |= 4;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate(t, 0xF, 0.0f);
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            if (t->hp > 0) {
+                save_actor_6d_state_and_initialize_requested_action_candidate(t, 4, 1);
+            } else {
+                save_actor_6d_state_and_initialize_requested_action_candidate(t, 4, 2);
+            }
+        }
+        break;
+    }
+}

@@ -1,6 +1,7 @@
 /* GAME.BIN: script ops and small functions of the item message window and the actors. */
 
 #include "common.h"
+#include "ver.h"
 #include "gamedecl.h"
 #include "object.h"
 #include "thing.h"
@@ -89,10 +90,10 @@ void advance_item_message_background_uv_scroll(ItemMsgBg *o) {
 }
 
 void enter_actor_6f18a0_primary_four_or_seven_from_bba_candidate(Thing *t) {
-    if (FIELD(t, u16, 0xBBA) != 0) {
+    if (FIELD(t, u16, VER(0xBBA, 0xBD2)) != 0) {
         t->act[0] = 7;
     } else {
-        t->act[0] = 4;
+        t->act[0] = VER(4, 0xB);
     }
     t->act[1] = 0;
     t->act[2] = 0;

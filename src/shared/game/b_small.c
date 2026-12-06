@@ -2,6 +2,7 @@
    one call. */
 
 #include "common.h"
+#include "ver.h"
 #include "gamedecl.h"
 
 /* One of the room's extra object slots (D_00395720[32]; roomsets.c has its members). */
@@ -28,12 +29,12 @@ void publish_room_grid_object_center_for_masked_slot_adapter_candidate(u8 slot) 
 
 void initialize_actor_6d75d0_variant_three_disabled_fields_candidate(u8 *o) {
     FIELD(o, u8, 0x1) = 0;
-    FIELD(o, u8, 0x553) = 0;
-    FIELD(o, u8, 0xBAC) = 0;
-    FIELD(o, u8, 0xBAF) = 0;
-    FIELD(o, u8, 0xBAE) = 0;
-    FIELD(o, u8, 0xBAD) = 0;
-    FIELD(o, s16, 0x544) = 0;
+    FIELD(o, u8, VER(0x553, 0x54F)) = 0;
+    FIELD(o, u8, VER(0xBAC, 0xBC4)) = 0;
+    FIELD(o, u8, VER(0xBAF, 0xBC7)) = 0;
+    FIELD(o, u8, VER(0xBAE, 0xBC6)) = 0;
+    FIELD(o, u8, VER(0xBAD, 0xBC5)) = 0;
+    FIELD(o, s16, VER(0x544, 0x540)) = 0;
 }
 
 void set_item_message_cache_control_word_when_allocated_candidate(s32 v) {

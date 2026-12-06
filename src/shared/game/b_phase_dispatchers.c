@@ -1,6 +1,7 @@
 /* GAME.BIN: the per-phase tail dispatchers: each sets a control value, then jumps through its table to the function of the actor's current phase */
 
 #include "common.h"
+#include "ver.h"
 #include "thing.h"
 
 extern void (*jtbl_006E0520[])(Thing *t);
@@ -57,7 +58,7 @@ void dispatch_target_half_turn_reaction_and_choose_back_or_front_motion_path(Thi
 
 void dispatch_falling_motion_24_with_descriptor_53_and_initial_speed_minus_twelve(Thing *t) {
     t->unk54A = 44;
-    FIELD(t, u8, 0xBA5) = 1;
+    FIELD(t, u8, VER(0xBA5, 0xBBD)) = 1;
     t->unk32 = 0xFF;
     jtbl_006E55C8[t->act[2]](t);
 }

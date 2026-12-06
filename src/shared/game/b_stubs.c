@@ -1,6 +1,7 @@
 /* GAME.BIN: small functions that do nothing or set one global. */
 
 #include "common.h"
+#include "ver.h"
 #include "gamedecl.h"
 #include "thing.h"
 #include "object.h"
@@ -51,7 +52,7 @@ s32 script_op_clear_global_mask_all(u32 *args) {
 void set_hidden_phase_two_and_tail_select_motion_32(Thing *t) {
     t->act[2] = 2;
     t->visible = 0;
-    func_00678E60(t, 0x32, 0);
+    func_00678E60(t, VER(0x32, 0x12), 0);
 }
 
 void copy_selected_spk_history_key_into_pending_category_three_candidate(void) {
@@ -59,7 +60,7 @@ void copy_selected_spk_history_key_into_pending_category_three_candidate(void) {
 }
 
 s32 test_saved_primary_cc2_equals_one(u8 *o) {
-    return FIELD(o, u8, 0xCC2) == 1;
+    return FIELD(o, u8, VER(0xCC2, 0xCDA)) == 1;
 }
 
 void clear_record_route_cursor_and_publish_ff_candidate(u8 *r) {
