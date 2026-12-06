@@ -121,6 +121,8 @@ Thing_PickTarget  # try.py: 144 of 175 instructions differ (134 here)
 Thing_UpdateTargetDistance  # try.py: 2 of 21 instructions differ
 Thing_UpdateTargetRelation  # try.py: 6 of 34 instructions differ
 Zone_CheckFloorSwitches  # try.py: 1 of 82 instructions differ
+accumulate_actor_contact_response_score_from_damage_word_and_difficulty_candidate  # try.py: 39 of 40 instructions differ (31 here)
+actor_action_one_primary_state1d_to_1e_input_transition  # try.py: 1 of 24 instructions differ
 actor_action_three_state64_resource_adapter  # try.py: 1 of 14 instructions differ
 adjust_child_position_relative_to_camera_candidate  # try.py: 5 of 30 instructions differ
 adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate  # try.py: 1 of 70 instructions differ
@@ -147,6 +149,7 @@ choose_variant_f_random_primary_one_state_zero_to_two_candidate  # try.py: 23 of
 choose_variant_f_target_action_or_turn_from_relationship_candidate  # try.py: 8 of 122 instructions differ
 classify_actor_command_target_active_and_saved_link_policy_candidate  # try.py: 1 of 21 instructions differ
 classify_interaction_status_from_room_masks_and_scene_slot_state_candidate  # link: undefined reference to `D_004747C0'
+classify_substate_eighty_bcd_modes_into_one_two_three_candidate  # try.py: 1 of 24 instructions differ
 cleanup_callback_banks_by_session_state_and_run_saved_phase_callbacks_candidate  # try.py: 118 of 123 instructions differ (105 here)
 clear_active_byte_in_sixteen_interaction_records  # try.py: 1 of 12 instructions differ
 clear_actor_61c3e0_compact_tracking_history_fields  # try.py: 7 of 9 instructions differ
@@ -191,6 +194,7 @@ draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate  # try.py: 34 of 132
 draw_difficulty_bucket_value_into_actor_owner_control_slot_candidate  # try.py: 1 of 32 instructions differ
 draw_visible_auxiliary_actor_callbacks_and_optional_scene_attachment  # try.py: 1 of 58 instructions differ
 emit_motion212_specific_frame_events_set_a_candidate  # try.py: 345 of 368 instructions differ (237 here)
+end_actor_phase4_when_f80_bit10_released_candidate  # try.py: 1 of 28 instructions differ
 enqueue_render_work_bank_one_candidate  # link: undefined reference to `D_00343330'
 ensure_actor_6c_motion_without_blend_then_advance_one_step_candidate  # link: uses a discarded function
 enter_action_two_state15_for_selected_character_one_candidate  # try.py: 2 of 37 instructions differ
@@ -301,6 +305,7 @@ publish_room_grid_object_center_for_masked_slot_adapter_candidate  # try.py: 8 o
 publish_selected_notification_ID_duration_and_active_record_candidate  # link: undefined reference to `D_003AEF55'
 pulse_and_reset_actor_c39_counter_after_clock_scaled_threshold_candidate  # try.py: 3 of 29 instructions differ
 queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate  # link: undefined reference to `D_00343340'
+read_cached_target_auxiliary_byte_unless_actor_flag10_candidate  # try.py: 1 of 27 instructions differ
 read_category_resource_float_at_bba_index  # try.py: 1 of 11 instructions differ
 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate  # try.py: 4 of 44 instructions differ
 refresh_actor_control_and_store_explicit_substate_candidate  # try.py: 5 of 55 instructions differ
@@ -379,12 +384,15 @@ spawn_effect41_at_actor_node_xz_and_actor_height_candidate  # try.py: 29 of 5 in
 spawn_surface81_effect_at_query_height_with_optional_scale_candidate  # try.py: 18 of 43 instructions differ (41 here)
 switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate  # link: uses a discarded function
 switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate  # try.py: 74 of 75 instructions differ (50 here)
+synthesize_f78_bit20_for_action_b2_and_probe_contact_transition_candidate  # try.py: 2 of 22 instructions differ
 test_actor_and_related_flag176_bit_zero_candidate  # try.py: 14 of 26 instructions differ (20 here)
 test_actor_c94_bit8_clear_candidate  # try.py: 1 of 7 instructions differ
 test_actor_category_two_substate_forty_one_candidate  # try.py: 1 of 11 instructions differ
+test_actor_current_player_target_score_against_class_threshold_candidate  # try.py: 1 of 28 instructions differ
 test_actor_flags_and_mode_specific_resource_action_blocking_candidate  # try.py: 58 of 83 instructions differ (75 here)
 test_actor_primary_three_substates_two_three_four_six_eight_candidate  # try.py: 15 of 33 instructions differ (28 here)
 test_and_apply_related_actor_interaction_admission_candidate  # try.py: 106 of 124 instructions differ (55 here)
+test_any_type1e_primary_five_record_in_fifty_slot_actor_pool_candidate  # try.py: 1 of 25 instructions differ
 test_cached_primary_state_is_one_or_five_candidate  # try.py: 1 of 10 instructions differ
 test_inventory_primary_modal_action_sixteen_candidate  # link: undefined reference to `D_00389744'
 test_numeric_inventory_content_subset_for_detail_candidate  # try.py: 1 of 38 instructions differ

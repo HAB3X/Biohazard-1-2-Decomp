@@ -275,3 +275,43 @@ void rotate_local_cD8_displacement_by_actor_angles_and_contact_yaw_then_add_posi
     o->unk38[2] += v[2];
 }
 #endif
+
+#ifdef NON_MATCHING   /* the saved registers of the proxy and its owner are swapped (s0/s1) */
+s32 test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(u8 n);
+
+/* A grid object's owner (0xBA0: flags; 0xCB0: the mode it last published). */
+typedef struct {
+    u8 unk0[0xBA0];
+    u32 flags;
+    u8 unkBA4[0xC74 - 0xBA4];
+    u8 unkC74;
+    u8 unkC75;
+    u8 unkC76;
+    u8 unkC77[0xCB0 - 0xC77];
+    u8 mode;
+} GridOwner;
+
+typedef struct {
+    u8 unk0[0x34];
+    GridOwner *owner;
+    u8 unk38[0x44 - 0x38];
+    u8 mode;            /* 0x44 */
+    u8 flag;            /* 0x45 */
+} GridProxy;
+
+void collision_proxy_publish_grid_object_interaction_mode_one_candidate(GridProxy *p) {
+    GridOwner *owner = p->owner;
+
+    if ((s8)test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(p->mode)) {
+        if (owner->flags & 0x4000) {
+            if (owner->mode == p->mode) {
+                return;
+            }
+        }
+        owner->unkC74 = 1;
+        owner->unkC75 = 1;
+        owner->unkC76 = p->flag;
+        owner->mode = p->mode;
+    }
+}
+#endif
