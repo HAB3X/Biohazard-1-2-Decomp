@@ -1,6 +1,7 @@
 /* GAME.BIN: setting up a game from what the select screens chose (D_002F88B0). */
 
 #include "common.h"
+#include "ver.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -554,7 +555,7 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
 u16 lookup_halfword_from_one_of_two_matching_type_banks_candidate(s8 type, s16 room) {
     s8 i;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < VER(2, 3); i++) {
         if (type == D_0048AC10.types[i]) {
             return D_0048B7B0[i][room];
         }
@@ -669,7 +670,7 @@ void cache_ten_localized_resource_strings_in_bounded_slots_candidate(void) {
     s32 j;
     char *dst;
 
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < VER(10, 0xB); i++) {
         src = get_resident_interaction_prompt_string_unchecked_candidate(D_006D5F20[i]);
         n = strlen(src);
         if (n >= 0x27) {

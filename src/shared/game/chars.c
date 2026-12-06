@@ -1,6 +1,7 @@
 /* The characters' models: D_0070E4D0's slots say which kind (and detail) each slot has. */
 
 #include "common.h"
+#include "ver.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -375,7 +376,7 @@ u8 select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(Dr
         }
         break;
     case 1:
-        r = 30;
+        r = VER(30, 0x5A);
         break;
     case 2:
         if (is_idle() == 1) {

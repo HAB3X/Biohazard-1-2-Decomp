@@ -8,8 +8,8 @@ partly decompiled; its code is reproduced as it is, with nothing bypassed or cha
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
-| File 1 | 14,578 | 154 | 11,611 (80.5%) | 2,813 |
-| File 2 | 15,571 | 155 | 11,033 (71.6%) | 4,383 |
+| File 1 | 14,578 | 154 | 11,682 (81.0%) | 2,742 |
+| File 2 | 15,571 | 155 | 11,106 (72.0%) | 4,310 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -19,7 +19,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
 | main | engine, sound, video, system libraries | 4,973 / 5,206 (95.5%) | 233 | 4,928 / 5,306 (92.9%) | 378 | 154 / 155 |
-| game | gameplay: enemies, items, scenarios | 2,244 / 4,492 (50.0%) | 2,248 | 1,539 / 5,198 (29.6%) | 3,659 | 0 / 0 |
+| game | gameplay: enemies, items, scenarios | 2,315 / 4,492 (51.5%) | 2,177 | 1,612 / 5,198 (31.0%) | 3,586 | 0 / 0 |
 | netwk | online lobby and networking | 2,140 / 2,386 (89.7%) | 246 | 2,180 / 2,395 (91.0%) | 215 | 0 / 0 |
 | nethttp | HTTPS library | 1,532 / 1,552 (98.7%) | 20 | 1,532 / 1,552 (98.7%) | 20 | 0 / 0 |
 | single | offline mode | 312 / 329 (94.8%) | 17 | 322 / 348 (92.5%) | 26 | 0 / 0 |
@@ -33,7 +33,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 6,573 / 9,255 (71.0%) | 2,682 | 5,975 / 10,150 (58.9%) | 4,175 | 0 / 0 |
+| Capcom game code | 6,644 / 9,255 (71.8%) | 2,611 | 6,048 / 10,150 (59.6%) | 4,102 | 0 / 0 |
 | CRI ADX and Sofdec | 2,818 / 2,892 (97.4%) | 74 | 2,799 / 2,898 (96.6%) | 99 | 0 / 0 |
 | HTTPS library | 1,532 / 1,552 (98.7%) | 20 | 1,532 / 1,552 (98.7%) | 20 | 0 / 0 |
 | Sony runtime libraries | 628 / 661 (95.0%) | 33 | 602 / 663 (90.8%) | 61 | 154 / 155 |

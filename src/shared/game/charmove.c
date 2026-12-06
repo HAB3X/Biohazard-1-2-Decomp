@@ -4,6 +4,8 @@
    (D_006DEC90). */
 
 #include "common.h"
+#include "doormot.h"
+#include "ver.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -195,12 +197,6 @@ typedef struct {
     DrawObjFull *owner; /* 0x28 */
 } HandTask;
 
-typedef struct {
-    s16 motion;         /* 0x0 */
-    s16 unk2;
-    f32 frame[2];       /* 0x4: when it's through (own, shared motions) */
-    f32 open;           /* 0xC: the frame the door opens */
-} DoorMot;              /* (D_006E78F0, by unkAB9) */
 
 /* Adds the motion's root moves into unkC40 and moves the model's bones by them (unscaled). */
 #define DOOR_ROOT(o) \
@@ -338,7 +334,6 @@ extern f32 D_006E76F0[][4][6];  /* pick-up motions' frame to take the item (shar
                                    height) */
 
 extern s16 D_006E77E0[];        /* the pick-up motions by height (0xC79) */
-extern DoorMot D_006E78F0[];
 
 void append_work_pointer_and_halfword_tags_to_bounded32_queue_candidate(DrawObjFull *o, s32 a, s32 b);
 void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
@@ -559,9 +554,9 @@ void Char_StepCollSphere(DrawObjFull *o) {
         return;
     }
     if (--o->unkCB1[1] != 0) {
-        o->unk1AC[0] += FIELD(o, f32, 0xCC8);
-        o->unk1AC[1] += FIELD(o, f32, 0xCCC);
-        o->unk1B4[0] += FIELD(o, f32, 0xCD0);
+        o->unk1AC[0] += FIELD(o, f32, VER(0xCC8, 0xCD8));
+        o->unk1AC[1] += FIELD(o, f32, VER(0xCCC, 0xCDC));
+        o->unk1B4[0] += FIELD(o, f32, VER(0xCD0, 0xCE0));
         return;
     }
     *(F32x4 *)o->unk1AC = *(F32x4 *)(u32)o->unkCB8;
@@ -2865,7 +2860,7 @@ u8 Char_IsOutOfGame(DrawObjFull *p, s32 a) {
     if (a != 0) {
         return 0;
     }
-    r = (p->unkBA0 & 0x5E0) != 0;
+    r = (p->unkBA0 & VER(0x5E0, 0x1F0)) != 0;
     if (p->active == 0) {
         r = 1;
     }
@@ -2880,10 +2875,10 @@ void Char_SaveStart(DrawObjFull *o) {
 
 /* Clears the remembered start (0xD94-0xDA0). */
 void Char_ClearStart(DrawObjFull *o) {
-    FIELD(o, s32, 0xD94) = 0;
-    FIELD(o, s32, 0xD98) = 0;
-    FIELD(o, s32, 0xD9C) = 0;
-    FIELD(o, s16, 0xDA0) = 0;
+    FIELD(o, s32, VER(0xD94, 0xD98)) = 0;
+    FIELD(o, s32, VER(0xD98, 0xD9C)) = 0;
+    FIELD(o, s32, VER(0xD9C, 0xDA0)) = 0;
+    FIELD(o, s16, VER(0xDA0, 0xDA4)) = 0;
 }
 
 /* Takes o's pending motion change (unkBA4 4): 0 none (or the step is 0xFF), 2 with flag 0x80,
@@ -3398,7 +3393,7 @@ s32 Char_CheckBackAway(DrawObjFull *o, u8 set) {
 
 /* Aiming (0x400 at the nearest target, 0x40 at nothing): action 2. */
 s32 Char_CheckAim(DrawObjFull *o) {
-    if (o->unkBA0 & 0x98) {
+    if (o->unkBA0 & VER(0x98, 0x28)) {
         return 0;
     }
     if ((u16)o->unkCA8 != 0 && !(D_006E5940[(u16)o->unkCA8].flags & 1)) {
@@ -3428,7 +3423,7 @@ s32 Char_CheckAim(DrawObjFull *o) {
 
 /* The quick turn (run pressed while backing away). */
 s32 Char_CheckQuickTurn(DrawObjFull *o) {
-    if (o->unkBA0 & 0x98) {
+    if (o->unkBA0 & VER(0x98, 0x28)) {
         return 0;
     }
     if (o->unkB9B == 3) {
@@ -3450,7 +3445,7 @@ s32 Char_CheckQuickTurn(DrawObjFull *o) {
 
 /* Using the item in hand (0x800). */
 s32 Char_CheckUseHandItem(DrawObjFull *o) {
-    if (o->unkBA0 & 0x98) {
+    if (o->unkBA0 & VER(0x98, 0x28)) {
         return 0;
     }
     if (o->unkC7C != 0 && test_resource_below_capacity_and_available_compatible_inventory_quantity(o, o->unkC7C) && (o->ctrl.pressed & 0x800)) {
@@ -3466,7 +3461,7 @@ s32 Char_CheckUseHandItem(DrawObjFull *o) {
 
 /* (Busy, 0xBA0 & 0x80) 0x20 pressed: step 0xB7. */
 s32 enter_substate_b7_from_flag80_and_f78_bit20(DrawObjFull *o) {
-    if (!(o->unkBA0 & 0x80)) {
+    if (!(o->unkBA0 & VER(0x80, 0x20))) {
         return 0;
     }
     if (!(o->ctrl.pressed & 0x20)) {
@@ -3484,7 +3479,7 @@ s32 enter_substate_b7_from_flag80_and_f78_bit20(DrawObjFull *o) {
 s32 Char_CheckStickFlick(DrawObjFull *o) {
     s32 q;
 
-    if (o->unkBA0 & 0x98) {
+    if (o->unkBA0 & VER(0x98, 0x28)) {
         return 0;
     }
     if (o->ctrl.cur & 0x80) {
@@ -4995,7 +4990,7 @@ void service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(D
 s32 Char_CheckConditionChange(DrawObjFull *o) {
     u8 cond;
 
-    if (o->unkBA0 & 0x80) {
+    if (o->unkBA0 & VER(0x80, 0x20)) {
         return 0;
     }
     refresh_actor_b9b_class_from_flags_and_percentage_candidate(o);

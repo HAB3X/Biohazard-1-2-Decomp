@@ -1,6 +1,7 @@
 /* GAME.BIN: small first-half functions that only set a few bytes or pass their arguments on to another function. */
 
 #include "common.h"
+#include "ver.h"
 #include "object.h"
 #include "effect.h"
 
@@ -425,14 +426,14 @@ void store_shared_control_byte_by_low8_index_candidate(u8 index, u8 value) {
 }
 
 void set_actor_flag400_and_reset_motion_candidate(DrawObjFull *o) {
-    o->unkBA0 |= 0x400;
+    o->unkBA0 |= VER(0x400, 0x10);
     Char_DropHeldItems(o, 0);
 }
 
 void publish_actor_category_model_variant_and_pose_dirty_bytes(DrawObjFull *o, u8 model, u8 variant) {
     o->unkB98 = model;
     o->unk54D = variant;
-    FIELD(o, u8, 0xBBC) = 0;
+    FIELD(o, u8, VER(0xBBC, 0xBD0)) = 0;
     o->unk553 = 1;
 }
 
@@ -645,7 +646,7 @@ s32 actor_action_three_state64_resource_adapter(DrawObjFull *o) {
     /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[2]) {
     case 0:
-        remap_special_resource_content_and_detach_matching_current_item_candidate(o, 0, FIELD(o, u8, 0xC7C));
+        remap_special_resource_content_and_detach_matching_current_item_candidate(o, 0, FIELD(o, u8, VER(0xC7C, 0xC8C)));
         break;
     }
     return 0;
@@ -939,10 +940,10 @@ void request_scenario_exit_primary_c_when_control_byte_f9_set_candidate(void) {
 }
 
 void write_gs_register67_alpha_when_actor_selector_matches_candidate(DrawObjFull *o, s32 selector) {
-    s8 sel = FIELD(o, s8, 0xCA0);
+    s8 sel = FIELD(o, s8, VER(0xCA0, 0xCBA));
 
     if (sel != -1 && sel == selector) {
-        flSetRenderState(0x67, (FIELD(o, u8, 0xCA1) << 24) | 0xFFFFFF);
+        flSetRenderState(0x67, (FIELD(o, u8, VER(0xCA1, 0xCBB)) << 24) | 0xFFFFFF);
     }
 }
 
@@ -953,7 +954,7 @@ void clear_actor_transient_command_then_set_secondary6f_and_snapshot_candidate(D
 }
 
 void conditionally_set_actor_secondary_e0_from_type2b_and_state6d_candidate(DrawObjFull *o) {
-    if (FIELD(o, u8, 0x54F) == 0x2B && o->act[1] == 0x6D) {
+    if (FIELD(o, u8, VER(0x54F, 0x54B)) == 0x2B && o->act[1] == 0x6D) {
         ENTER_ACTION_ONE(o, 0xE0);
         Char_SaveStart(o);
     }
@@ -1083,7 +1084,7 @@ s32 select_actor_secondary81_from_f7c_bit4_candidate(DrawObjFull *o) {
 }
 
 s32 resume_substate09_phase_one_from_f80_bit2(DrawObjFull *o) {
-    if (FIELD(o, u32, 0xF80) & 2) {
+    if (FIELD(o, u32, VER(0xF80, 0xF90)) & 2) {
         o->act[0] = 1;
         o->act[1] = 0x9;
         o->act[2] = 1;

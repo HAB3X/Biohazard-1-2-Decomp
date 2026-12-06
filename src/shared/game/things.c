@@ -2,6 +2,7 @@
 /* The room's things: the enemies (and such) its enemy sets place, from the pool D_003FFCA0. */
 
 #include "common.h"
+#include "ver.h"
 #include "options.h"
 #include "game.h"
 #include "model.h"
@@ -886,7 +887,7 @@ void func_006050D0(Thing *t) {
     s16 i;
     s16 j;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < VER(2, 3); i++) {
         for (j = 0; j < 10; j++) {
             t->unkBF8[i][j] = 0;
         }
@@ -1084,13 +1085,13 @@ void walk_secondary_actor_list_apply_collision_and_surface_state_candidate(void)
         }
         switch (t->kind) {
         case 1:
-            update_surface_and_probe_signed_offset_state_candidate(t, (s8 *)t + 0xD44);
+            update_surface_and_probe_signed_offset_state_candidate(t, (s8 *)t + VER(0xD44, 0xD5C));
             break;
         case 0x29:
-            update_surface_and_probe_signed_offset_state_candidate(t, (s8 *)t + 0xD38);
+            update_surface_and_probe_signed_offset_state_candidate(t, (s8 *)t + VER(0xD38, 0xD50));
             break;
         case 0x2D:
-            update_surface_and_probe_signed_offset_state_candidate(t, (s8 *)t + 0xD24);
+            update_surface_and_probe_signed_offset_state_candidate(t, (s8 *)t + VER(0xD24, 0xD3C));
             break;
         default:
             Char_FindFloor(t, t->pos, 0xFF);
@@ -1248,10 +1249,10 @@ s16 flip_cached_target_bearing_half_turn_and_return_signed16_candidate(Thing *t,
 
 /* Clears o's unkFD0, unkFD2 and unkFD3 and counts unk1150 up. */
 void advance_room_route_script_phase_and_clear_local_subphase_state_candidate(void *o) {
-    FIELD(o, u8, 0xFD0) = 0;
-    FIELD(o, s32, 0x1150)++;
-    FIELD(o, u8, 0xFD2) = 0;
-    FIELD(o, u8, 0xFD3) = 0;
+    FIELD(o, u8, VER(0xFD0, 0xFEC)) = 0;
+    FIELD(o, s32, VER(0x1150, 0x1168))++;
+    FIELD(o, u8, VER(0xFD2, 0xFEE)) = 0;
+    FIELD(o, u8, VER(0xFD3, 0xFEF)) = 0;
 }
 
 /* Unless enter_idle_action_with_random_timer_when_global_640640_disallows_candidate says otherwise, starts a random one of D_006FB920's 16 actions (sub-step
@@ -1263,7 +1264,7 @@ void func_0068E6C0(Thing *t) {
         t->act[1] = D_006FB920[D_0023BF90][1];
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        FIELD(t, u8, 0xCF5) = 1;
+        FIELD(t, u8, VER(0xCF5, 0xD0D)) = 1;
         if (t->unk4 == 1) {
             t->act[0] = 2;
             t->act[1] = 0;
@@ -1273,10 +1274,10 @@ void func_0068E6C0(Thing *t) {
 
 /* The same as advance_room_route_script_phase_and_clear_local_subphase_state_candidate. */
 void advance_actor_6d6de0_scenario_sequence_clear_substates(void *o) {
-    FIELD(o, u8, 0xFD0) = 0;
-    FIELD(o, s32, 0x1150)++;
-    FIELD(o, u8, 0xFD2) = 0;
-    FIELD(o, u8, 0xFD3) = 0;
+    FIELD(o, u8, VER(0xFD0, 0xFEC)) = 0;
+    FIELD(o, s32, VER(0x1150, 0x1168))++;
+    FIELD(o, u8, VER(0xFD2, 0xFEE)) = 0;
+    FIELD(o, u8, VER(0xFD3, 0xFEF)) = 0;
 }
 
 /* One of D_0023AE38's ids that pass for t (choose_random_predicate_admitted_u16_from_ffff_terminated_list_candidate), less 100; 0 when none. */
@@ -1328,16 +1329,15 @@ s32 test_reaction_substate_and_phase_for_alternate_death_route(Thing *t) {
 }
 
 /* A random one of D_006F78C0's waits in game frames, at least 1. */
-#ifdef NON_MATCHING /* the original keeps the random number in v1 and the table address in v0 (8 off, registers only) */
 s16 func_00603420(void) {
-    s16 n = D_006F78C0[func_001ADEF0(1) & 7] / (u8)D_0023BF7C;
+    s16 n = D_006F78C0[func_001ADEF0(1) & 7];
 
+    n /= (u8)D_0023BF7C;
     if (n == 0) {
         n = 1;
     }
     return n;
 }
-#endif
 
 /* Whether entry i of D_0023AC78 has any of mask's bits. */
 s32 func_00605490(u8 i, u8 mask) {

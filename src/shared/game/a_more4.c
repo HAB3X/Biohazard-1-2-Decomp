@@ -1,6 +1,7 @@
 /* GAME.BIN: small first-half helpers (room tests, byte-table lookups, cooldown counters, action transitions). */
 
 #include "common.h"
+#include "ver.h"
 #include "object.h"
 #include "options.h"
 #include "thing.h"
@@ -46,7 +47,7 @@ u8 test_byte_membership_in_eight_entry_inventory_menu_row_candidate(u8 row, u8 v
 s32 actor_action_one_primary_state1d_to_1e_input_transition(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0x14:
-        if (FIELD(o, u32, 0xF78) & 0x20) {
+        if (FIELD(o, u32, VER(0xF78, 0xF88)) & 0x20) {
             o->act[0] = 1;
             o->act[1] = 0x1E;
             o->act[2] = 0;
@@ -86,7 +87,7 @@ s32 classify_substate_eighty_bcd_modes_into_one_two_three_candidate(DrawObjFull 
     if (o->unk54F != 0x80) {
         return 0;
     }
-    switch (FIELD(o, u8, 0xBCD)) {
+    switch (FIELD(o, u8, VER(0xBCD, 0xBE5))) {
     case 1:
         return 2;
     case 0:
@@ -140,7 +141,7 @@ s32 convert_actor_gauge_cap_percentage_to_integer_threshold_plus_five_candidate(
 
 s32 synthesize_f78_bit20_for_action_b2_and_probe_contact_transition_candidate(DrawObjFull *o) {
     if (o->act[3] == 2) {
-        FIELD(o, u32, 0xF78) |= 0x20;
+        FIELD(o, u32, VER(0xF78, 0xF88)) |= 0x20;
         if (o->type == 0 && Char_CheckObstacle(o)) {
             return 1;
         }
@@ -250,7 +251,7 @@ s32 end_actor_phase4_when_f80_bit10_released_candidate(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 4:
-        if (!(FIELD(o, u32, 0xF80) & 0x10)) {
+        if (!(FIELD(o, u32, VER(0xF80, 0xF90)) & 0x10)) {
             o->act[2] = 0xFF;
         }
         break;
@@ -317,7 +318,7 @@ u8 read_cached_target_auxiliary_byte_unless_actor_flag10_candidate(DrawObjFull *
     if (o == NULL) {
         return 0;
     }
-    if (FIELD(o, u32, 0xC94) & 0x10) {
+    if (FIELD(o, u32, VER(0xC94, 0xCB0)) & 0x10) {
         return 0;
     }
     return D_00385496[k & 3][FIELD(o, u8, 6) * 8];
@@ -732,9 +733,9 @@ void actor_action_one_state30_clear_actor_active1_candidate(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->unk54F = 0x18;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
-        FIELD(o, f32, 0xBA8) = 1.0f;
+        FIELD(o, f32, VER(0xBA8, 0xBC0)) = 1.0f;
     case 1:
         FIELD(o, u8, 1) = 0;
         break;

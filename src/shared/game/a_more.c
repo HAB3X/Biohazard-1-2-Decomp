@@ -2,6 +2,7 @@
    the start and tell the others, interaction checks and the bearing of a target relative to a character's heading. */
 
 #include "common.h"
+#include "ver.h"
 #include "object.h"
 #include "effect.h"
 
@@ -141,7 +142,7 @@ s32 actor_action_one_primary_state19_transition_adapter(DrawObjFull *o) {
 }
 
 s32 publish_action_cancel_marker_on_f78_bit10_candidate(DrawObjFull *o) {
-    if (FIELD(o, u32, 0xF78) & 0x10) {
+    if (FIELD(o, u32, VER(0xF78, 0xF88)) & 0x10) {
         o->act[3] = 0xFF;
         serialize_actor_state_message_candidate(o, 1);
         return 1;

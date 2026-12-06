@@ -1,6 +1,7 @@
 /* GAME.BIN: small functions of several systems, not grouped yet. */
 
 #include "common.h"
+#include "ver.h"
 #include "gamedecl.h"
 
 typedef struct {
@@ -84,10 +85,10 @@ u16 calculate_turn16_xz_bearing_of_transformed_matrix_y_axis_candidate(f32 *m) {
 
 /* Whether o's unkCC2 is 1 or 5. */
 s32 test_cached_primary_state_is_one_or_five_candidate(void *o) {
-    if (FIELD(o, u8, 0xCC2) == 1) {
+    if (FIELD(o, u8, VER(0xCC2, 0xCDA)) == 1) {
         return 1;
     }
-    return FIELD(o, u8, 0xCC2) == 5;
+    return FIELD(o, u8, VER(0xCC2, 0xCDA)) == 5;
 }
 
 /* Whether o holds item id (Char_FindItemSlot finds a slot). */

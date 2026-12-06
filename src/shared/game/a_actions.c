@@ -2,6 +2,7 @@
    record-event writers that pass a changed byte on to the other players. */
 
 #include "common.h"
+#include "ver.h"
 
 #include "object.h"
 extern u8 D_006D5938[];
@@ -507,7 +508,7 @@ void scenario_one_motion640_position_audio34_at_frame60_candidate(DrawObjFull *o
     switch (FIELD(o, u16, 0x212)) {
     case 0x640:
         if (animation_event_crosses_frame_candidate_00543460(o, 1, 60.0f, speed)) {
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate((f32 *)((u8 *)o + 0x38), 0x34);
+            request_scenario_remapped_bank_two_sound_with_optional_position_candidate((f32 *)((u8 *)o + 0x38), VER(0x34, 0x103));
         }
         break;
     }
@@ -663,7 +664,7 @@ void apply_376cf0_to_eight_active_transition_actor_records_candidate(void) {
 
     p = D_00360100[0];
     if (p != NULL) {
-        for (i = 0; i < 8; i++, p = (DrawObjFull *)((u8 *)p + 0x10E0)) {
+        for (i = 0; i < 8; i++, p = (DrawObjFull *)((u8 *)p + VER(0x10E0, 0x1100))) {
             if (p->active != 0) {
                 func_00346AD0(p);
             }
@@ -770,7 +771,7 @@ s32 enter_resource_state_one_on_low_control_bits_else_run_policy_but_return_zero
             return 1;
         }
     }
-    if (FIELD(o, u16, 0xCA8) != 0 && (FIELD(o, u32, 0xF80) & 3)) {
+    if (FIELD(o, u16, VER(0xCA8, 0xCB8)) != 0 && (FIELD(o, u32, VER(0xF80, 0xF90)) & 3)) {
         o->act[0] = 2;
         o->act[1] = 1;
         o->act[2] = 0;

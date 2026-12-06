@@ -1,6 +1,7 @@
 /* GAME.BIN: changing an enemy's motion, with the blend time that suits the change. */
 
 #include "common.h"
+#include "ver.h"
 #include "thing.h"
 #include "game.h"
 #include "options.h"
@@ -1418,7 +1419,7 @@ void reset_actor_four_target_selection_bytes_to_ff_candidate_0067A880(Thing *t) 
 
 /* Action 4: step 5 when dead (unk544) and its set's entry is 1, else step 1. */
 void select_health_and_runtime_slot_flag_terminal_transition_candidate(Thing *t) {
-    if (FIELD(t, s16, 0x544) <= 0 && D_0071A074[t->set * 0x60] == 1) {
+    if (FIELD(t, s16, VER(0x544, 0x540)) <= 0 && D_0071A074[t->set * 0x60] == 1) {
         save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(t, 4, 5);
     } else {
         save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(t, 4, 1);
@@ -2240,15 +2241,15 @@ void func_00658520(Thing *t) {
     t->unk1BC = t->unk1AC;
     t->unk190 = 0x20FFFF;
     t->unk194 = 0;
-    FIELD(t, u8, 0xD2B) = 0;
+    FIELD(t, u8, VER(0xD2B, 0xD43)) = 0;
     if (t->unkC30 != 0) {
         select_actor_state_five_pattern_and_random_route_hold(t);
         return;
     }
     func_006050D0(t);
-    FIELD(t, u8, 0xD24) = 6;
+    FIELD(t, u8, VER(0xD24, 0xD3C)) = 6;
     select_actor_state_one_pattern_with_health_weighted_rejection(t);
-    FIELD(t, s16, 0xD12) = 1;
+    FIELD(t, s16, VER(0xD12, 0xD2A)) = 1;
 }
 
 /* Unless scenario 1's room 0x12 hands t to select_scene_probe_approach_or_near_state_from_latched_index_and_xz_distance: action 1 with a random step from
@@ -3363,7 +3364,7 @@ void consume_motion_x_distance_budget_and_set_phase_when_nonpositive(Thing *t, s
 void initialize_variant_f_vertical_flight_count_from_height_candidate_005B85F0(Thing *t, f32 h, f32 v) {
     f32 step = D_0023BF7C;
 
-    FIELD(t, f32, 0xD04) = v;
+    FIELD(t, f32, VER(0xD04, 0xD1C)) = v;
     t->unkD0 = step;
     t->unkE = (v + func_00341860(v * v + 2.0f * step * h)) / step;
 }
@@ -3552,8 +3553,8 @@ void set_actor_60f710_primary_one_secondary_three_and_reseed_candidate(Thing *t)
 
 /* Clears unkD33 and the six words from unkD36. */
 void clear_actor_61c3e0_compact_tracking_history_fields(Thing *t) {
-    FIELD(t, s16, 0xD3A) = FIELD(t, s16, 0xD3C) = FIELD(t, s16, 0xD3E) = FIELD(t, s16, 0xD40) = FIELD(t, s16, 0xD36) =
-        FIELD(t, s16, 0xD38) = FIELD(t, u8, 0xD33) = 0;
+    FIELD(t, s16, VER(0xD3A, 0xD52)) = FIELD(t, s16, VER(0xD3C, 0xD54)) = FIELD(t, s16, VER(0xD3E, 0xD56)) = FIELD(t, s16, VER(0xD40, 0xD58)) = FIELD(t, s16, VER(0xD36, 0xD4E)) =
+        FIELD(t, s16, VER(0xD38, 0xD50)) = FIELD(t, u8, VER(0xD33, 0xD4B)) = 0;
 }
 
 /* route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260 when func_00605BB0 says so for unkD55; else action 1 (step 0x19 with unk4 at 9,
@@ -3695,7 +3696,7 @@ void restore_model_node_track_ids_from_kind_table(Thing *t) {
 void initialize_variant_f_vertical_flight_count_from_height_candidate_005DDCD0(Thing *t, f32 h, f32 v) {
     f32 step = D_0023BF7C;
 
-    FIELD(t, f32, 0xD04) = v;
+    FIELD(t, f32, VER(0xD04, 0xD1C)) = v;
     t->unkD0 = step;
     t->unkE = (v + func_00341860(v * v + 2.0f * step * h)) / step;
 }
@@ -3726,7 +3727,7 @@ void select_actor_60f710_primary_three_strong_reaction_by_airborne_hitclass_cand
             break;
         case 1:
             t->act[1] = 6;
-            if (FIELD(t, u8, 0xB1F) == 0) {
+            if (FIELD(t, u8, VER(0xB1F, 0xB37)) == 0) {
                 t->unkBA3 = 2;
             } else {
                 t->unkBA3 = 1;
@@ -3734,7 +3735,7 @@ void select_actor_60f710_primary_three_strong_reaction_by_airborne_hitclass_cand
             break;
         case 2:
             t->act[1] = 2;
-            if (FIELD(t, u8, 0xB1F) == 0) {
+            if (FIELD(t, u8, VER(0xB1F, 0xB37)) == 0) {
                 t->unkBA3 = 2;
             } else {
                 t->unkBA3 = 1;
@@ -3746,7 +3747,7 @@ void select_actor_60f710_primary_three_strong_reaction_by_airborne_hitclass_cand
 
 /* Clears unkD01 and the four words from unkD04. */
 void clear_actor_upper_body_turn_interpolation_offsets_candidate(Thing *t) {
-    FIELD(t, s16, 0xD08) = FIELD(t, s16, 0xD0A) = FIELD(t, s16, 0xD04) = FIELD(t, s16, 0xD06) = FIELD(t, u8, 0xD01) = 0;
+    FIELD(t, s16, VER(0xD08, 0xD20)) = FIELD(t, s16, VER(0xD0A, 0xD22)) = FIELD(t, s16, VER(0xD04, 0xD1C)) = FIELD(t, s16, VER(0xD06, 0xD1E)) = FIELD(t, u8, VER(0xD01, 0xD19)) = 0;
 }
 
 /* Clears the word at 0xC6 of the model parts that motion n (set n / 100, number n % 100 of
@@ -3768,9 +3769,9 @@ void func_005A1680(Thing *t, s16 n) {
 void copy_cached_bearing_step_and_select_twelve_unit_motion_transition_candidate(Thing *t) {
     FIELD(t, s16, 0x9A) = t->unkBD8;
     if (t->unkBD8 < 0) {
-        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, 0xF, 12.0f);
+        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, VER(0xF, 0xD), 12.0f);
     } else {
-        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, 0xE, 12.0f);
+        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, VER(0xE, 0xC), 12.0f);
     }
 }
 
@@ -3778,10 +3779,10 @@ void copy_cached_bearing_step_and_select_twelve_unit_motion_transition_candidate
    (unk9A). */
 void func_005DA220(Thing *t) {
     if (t->unkBD8 < 0) {
-        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, 0xA, 0.0f);
+        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, VER(0xA, 9), 0.0f);
         FIELD(t, s16, 0x9A) = D_0023BF7C * -0x139;
     } else {
-        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, 9, 0.0f);
+        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, VER(9, 8), 0.0f);
         FIELD(t, s16, 0x9A) = D_0023BF7C * 0x139;
     }
     activate_actor_animation_track_banks(t);
@@ -4100,6 +4101,6 @@ f32 derive_actor_60bd20_symmetric_ballistic_duration_and_vertical_step_candidate
     f32 n = (s32)((-v + func_00341860(v * v + 2.0f * step * h)) / step);
 
     t->unkD0 = step;
-    FIELD(t, f32, 0xD04) = n * step;
+    FIELD(t, f32, VER(0xD04, 0xD1C)) = n * step;
     return 2.0f * n;
 }

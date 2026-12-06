@@ -1,6 +1,7 @@
 /* GAME.BIN: secondary-actor motion ticks (60bd20 and 61c3e0 handler groups) and their health follow-ups. */
 
 #include "common.h"
+#include "ver.h"
 #include "thing.h"
 #include "game.h"
 #include "object.h"
@@ -700,7 +701,7 @@ void tick_actor_6055e0_secondary_six_motion_d_then_variant_transition_candidate(
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, 0xD, 0.0f);
+        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, VER(0xD, 0xB), 0.0f);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, D_006F4DC4[t->unkBA1].x) > 0) {
@@ -1222,8 +1223,8 @@ void restore_actor_saved_transform_and_clear_root_delta_command_work(Thing *t) {
     t->rot[1] = FIELD(t, s32, 0xAC8);
     t->rot[2] = 0;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
-    FIELD(t, s16, 0x548) = FIELD(t, s16, 0x548) & -2;
-    FIELD(t, s32, 0xB90) = 0;
+    FIELD(t, s16, VER(0x548, 0x544)) = FIELD(t, s16, VER(0x548, 0x544)) & -2;
+    FIELD(t, s32, VER(0xB90, 0xBA8)) = 0;
     t->unk4E4[0] = 0.0f;
     t->unk4E4[1] = 0.0f;
     t->unk4E4[2] = 0.0f;
@@ -1360,7 +1361,7 @@ void initialize_variant_f_turn_or_effect_nibble_phase_byte_candidate(Thing *t) {
         r = func_001ADEF0(1);
         t->act[3] = r & 1;
     } else if (t->act[0] == 2 && t->act[1] == 1) {
-        t->act[3] = ((FIELD(t, u8, 0xD0C) & 0xF) << 4) | (FIELD(t, u8, 0xD0D) & 0xF);
+        t->act[3] = ((FIELD(t, u8, VER(0xD0C, 0xD24)) & 0xF) << 4) | (FIELD(t, u8, VER(0xD0D, 0xD25)) & 0xF);
     }
 }
 
@@ -1619,4 +1620,55 @@ void enter_secondary_three_forced_zero_health_action_four_and_notify_candidate(D
         serialize_actor_state_message_candidate(o, 1);
         break;
     }
+}
+
+typedef struct SpawnRow {
+    s32 x, y, z;
+} SpawnRow;
+typedef struct SpawnRec {
+    u8 pad0[0x2E];
+    u8 enabled;     /* 0x2E */
+    u8 pad2F[5];
+    u8 row;         /* 0x34 */
+} SpawnRec;
+typedef struct SpawnWork {
+    u8 pad0[0x18];
+    u8 published;   /* 0x18 */
+} SpawnWork;
+extern SpawnRow *D_006D7270[];
+extern u16 D_003065AA[];
+void write_record_xyz_and2a_with_optional_type4c_event_candidate(SpawnRec *r, Vec3 *v, s32 a);
+
+s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(SpawnRec *r, SpawnWork *w) {
+    Vec3 v;
+    SpawnRow *row;
+
+    if (r->enabled) {
+        w->published = 1;
+        row = D_006D7270[D_003065AA[0]];
+        row += r->row;
+        v.x = row->x;
+        v.y = row->y;
+        v.z = row->z;
+        write_record_xyz_and2a_with_optional_type4c_event_candidate(r, &v, 0);
+    } else {
+        w->published = 0;
+    }
+    return 0;
+}
+
+s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(SpawnRec *r, SpawnWork *w) {
+    Vec3 v;
+    SpawnRow *row;
+
+    if (w->published == 0 && r->enabled) {
+        w->published = 1;
+        row = D_006D7270[D_003065AA[0]];
+        row += r->row;
+        v.x = row->x;
+        v.y = row->y;
+        v.z = row->z;
+        write_record_xyz_and2a_with_optional_type4c_event_candidate(r, &v, 0);
+    }
+    return 0;
 }

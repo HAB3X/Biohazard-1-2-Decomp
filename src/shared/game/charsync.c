@@ -2,6 +2,7 @@
    character's state: one message kind per call, not the same kind twice in a row. */
 
 #include "common.h"
+#include "ver.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -1160,7 +1161,7 @@ s32 TalkCond_State(TalkCond *c, DrawObjFull *p) {
     if (c->not== 0) {
         switch (c->val) {
         case 0:
-            return !((p->unkBA0 & 0xB3) != 0);
+            return !((p->unkBA0 & VER(0xB3, 0x6B)) != 0);
         case 1:
             return (p->unkBA0 & 1) != 0;
         case 2:
@@ -1168,18 +1169,18 @@ s32 TalkCond_State(TalkCond *c, DrawObjFull *p) {
         case 3:
             return 0;
         case 4:
-            return (p->unkBA0 & 0x10) != 0;
+            return (p->unkBA0 & VER(0x10, 8)) != 0;
         case 5:
-            return (p->unkBA0 & 0x20) != 0;
+            return (p->unkBA0 & VER(0x20, 0x40)) != 0;
         case 6:
-            return (p->unkBA0 & 0x80) != 0;
+            return (p->unkBA0 & VER(0x80, 0x20)) != 0;
         default:
             return 0;
         }
     } else if (c->not== 1) {
         switch (c->val) {
         case 0:
-            return (p->unkBA0 & 0xB3) != 0;
+            return (p->unkBA0 & VER(0xB3, 0x6B)) != 0;
         case 1:
             return !((p->unkBA0 & 1) != 0);
         case 2:
@@ -1187,11 +1188,11 @@ s32 TalkCond_State(TalkCond *c, DrawObjFull *p) {
         case 3:
             return 0;
         case 4:
-            return !((p->unkBA0 & 0x10) != 0);
+            return !((p->unkBA0 & VER(0x10, 8)) != 0);
         case 5:
-            return !((p->unkBA0 & 0x20) != 0);
+            return !((p->unkBA0 & VER(0x20, 0x40)) != 0);
         case 6:
-            return !((p->unkBA0 & 0x80) != 0);
+            return !((p->unkBA0 & VER(0x80, 0x20)) != 0);
         default:
             return 0;
         }

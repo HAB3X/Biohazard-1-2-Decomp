@@ -5,6 +5,7 @@
    counts a level in unk78 and, when false, skips to the matching else/endif (Script_SkipFalseIf). */
 
 #include "common.h"
+#include "ver.h"
 #include "options.h"
 #include "game.h"
 #include "script.h"
@@ -1928,7 +1929,7 @@ s32 Scr_SetVar(u32 *args) {
 s32 Scr_ClearVars(u32 *args) {
     s32 i;
 
-    for (i = 3; i >= 0; i--) {
+    for (i = VER(3, 7); i >= 0; i--) {
         (&D_0048BE70.unkC8)[i] = 0;
     }
     return 0;

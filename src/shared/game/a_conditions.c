@@ -2,6 +2,7 @@
    the operation in c->not: 0 ==, 1 !=, 2 <, 3 >, 4 <=, 5 >= (or, for the polarity ones, a yes/no). */
 
 #include "common.h"
+#include "ver.h"
 #include "object.h"
 #include "talkcond.h"
 
@@ -75,17 +76,17 @@ s32 condition_compare_actor_unsigned_d30_with_signed_ordering_candidate(TalkCond
 s32 condition_compare_actor_signed_dcc_word_candidate(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0:
-        return FIELD(p, s32, 0xDCC) == c->val;
+        return FIELD(p, s32, VER(0xDCC, 0xDDC)) == c->val;
     case 1:
-        return FIELD(p, s32, 0xDCC) != c->val;
+        return FIELD(p, s32, VER(0xDCC, 0xDDC)) != c->val;
     case 2:
-        return FIELD(p, s32, 0xDCC) < c->val;
+        return FIELD(p, s32, VER(0xDCC, 0xDDC)) < c->val;
     case 3:
-        return FIELD(p, s32, 0xDCC) > c->val;
+        return FIELD(p, s32, VER(0xDCC, 0xDDC)) > c->val;
     case 4:
-        return FIELD(p, s32, 0xDCC) <= c->val;
+        return FIELD(p, s32, VER(0xDCC, 0xDDC)) <= c->val;
     case 5:
-        return FIELD(p, s32, 0xDCC) >= c->val;
+        return FIELD(p, s32, VER(0xDCC, 0xDDC)) >= c->val;
     default:
         return 0;
     }
@@ -217,14 +218,14 @@ s32 condition_compare_global_byte_four_b_ae_a_zero_candidate(TalkCond *c, DrawOb
 }
 
 s32 condition_compare_actor_d33_to_word_with_operation_polarity_candidate(TalkCond *c, DrawObjFull *p) {
-    if (FIELD(p, u8, 0xD33) == c->val) {
+    if (FIELD(p, u8, VER(0xD33, 0xD37)) == c->val) {
         return c->not == 0;
     }
     return c->not == 1;
 }
 
 s32 condition_compare_actor_d32_to_selector_with_operation_polarity_candidate(TalkCond *c, DrawObjFull *p) {
-    if (FIELD(p, u8, 0xD32) == c->arg) {
+    if (FIELD(p, u8, VER(0xD32, 0xD36)) == c->arg) {
         return c->not == 0;
     }
     return c->not == 1;

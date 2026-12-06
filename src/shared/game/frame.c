@@ -1,6 +1,7 @@
 /* The per-frame passes over the object lists. */
 
 #include "common.h"
+#include "ver.h"
 #include "game.h"
 #include "object.h"
 #include "options.h"
@@ -270,7 +271,7 @@ void func_005ABB80(void) {
 
     for (t = D_0023BDF4; t != NULL; t = t->next) {
         reset_actor_contact_result_and_enqueue_collision_shape_with_cooldown_candidate(t);
-        if (FIELD(t, s32, 0xC94) & 2) {
+        if (FIELD(t, s32, VER(0xC94, 0xCB0)) & 2) {
             transform_terminated_collision_points_by_actor_matrix50_candidate(t);
         } else {
             transform_terminated_model_joint_collision_points_into_world_xyz_candidate(t);
@@ -557,7 +558,7 @@ void choose_scene_program_from_resource_type_and_descriptor_first_byte_candidate
     u8 base;
     u8 *a;
 
-    e = (RoomSwitch *)(D_00470090 + n * 0x60 + 0x4730);
+    e = (RoomSwitch *)(D_00470090 + n * 0x60 + VER(0x4730, 0x4F40));
     z = Zone_FindDoor(n);
     if (z == NULL) {
         return;
