@@ -109,23 +109,19 @@ void func_005D39F0(NetWidget *w) {
 
 #ifdef NON_MATCHING   /* the picture numbers are copied through a pointer in the original; 2 instructions more here */
 /* the slots' three picture numbers, as the data at f2_D_0024AB18 holds them (6 bytes) */
-typedef struct { f32 unk0; s16 unk4; } F2SlotPics;
-extern f32 f2_D_0024AB18;
-extern s16 f2_D_0024AB1C;
+typedef struct { u16 unk[3]; } F2SlotPics;
+extern F2SlotPics f2_D_0024AB18;
 void roster_ui_slot_task(NetWidget *w);
 void roster_ui_count_draw(NetWidget *w);
 
 /* Opens the room screen's three slot widgets and then its two count widgets, once (D_0062EE35). */
 void func_005D3B70(void) {
-    F2SlotPics pics;
-    F2SlotPics *p;
+    F2SlotPics pics = f2_D_0024AB18;
     s32 i;
     s32 j;
     NetWidget *w;
+    u16 *row;
 
-    p = &pics;
-    p->unk0 = f2_D_0024AB18;
-    p->unk4 = f2_D_0024AB1C;
     if (D_0062EE35[0] == 0) {
         D_0062EE35[0] = 1;
         for (i = 0; i < 3; i++) {
@@ -136,9 +132,10 @@ void func_005D3B70(void) {
             w->unk0 = 1;
             w->unk1 = 1;
             w->unkC = roster_ui_slot_task;
-            w->unk22 = ((u16 *)&pics)[i];
-            w->unk26 = f2_D_005EBF90[i][0];
-            w->unk28 = D_005EBF92[i][0];
+            w->unk22 = pics.unk[i];
+            row = f2_D_005EBF90[i];
+            w->unk26 = row[0];
+            w->unk28 = row[1];
             w->unk3 = i;
         }
         for (j = 0; j < 2; j++) {

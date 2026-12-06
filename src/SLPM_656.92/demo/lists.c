@@ -1636,16 +1636,15 @@ static inline s32 CentreX(char *msg) {
     return (0x280 - w * 10) / 2;
 }
 
-#ifdef NON_MATCHING   /* the first x and the first answer swap s-registers (7) */
 /* The question screen: three title lines, the two answers (the picked one by yes) and four lines under them.
    @bug: the answers are also formatted into line, which is never drawn. */
 void func_0055F250(void) {
     char line[0x80];
+    u32 x;
     char **msg;
-    char *a;
-    s32 x;
     s32 y;
     s32 i;
+    char *a;
 
     func_0054BFF0((Item12 *)D_0056B020, 6, -1);
     msg = func_001C1CA0();
@@ -1688,7 +1687,6 @@ void func_0055F250(void) {
         func_001B43C0(msg[i]);
     }
 }
-#endif
 
 /* The yes/no steps: fade in, choose (8 and 4 switch, 0x20 takes it), fade out, then act. */
 #ifdef NON_MATCHING   /* the last read of yes takes v0 where the original takes v1 */

@@ -44,3 +44,22 @@ void mwPlyFxSetCompoMode(MwsfdPly *ply, int mode)  {
 }
 
 void MWSFSFX_SetCompoMode(MwsfdPly *ply, int mode);
+
+/* The luminance-key parameters of the sfx: the first two come back as they are, the key as 1 only when it was 1.
+   The key goes out through the enum type (MwsfdLumiKey), so its store does not alias the int stores. */
+// src: DW4 src/cri/mwsfsfx.c mwPlyFxGetLumiPrm
+void mwPlyFxGetLumiPrm(MwsfdPly *ply, int *first, int *second, MwsfdLumiKey *flag)  {
+    int a;
+    int b;
+    int c;
+    MwsfdLumiKey fl;
+
+    SFX_GetALumiPrm(MWSFSFX_GetSfxHn(ply), &a, &b, &c);
+    /* match: the block as a do/while (0) is what keeps the load of b behind the xori; written plainly the two swap. */
+    do {
+        fl = (c ^ 1) != 0 ? 0 : c;
+        *first = a;
+        *flag = fl;
+        *second = b;
+    } while (0);
+}
