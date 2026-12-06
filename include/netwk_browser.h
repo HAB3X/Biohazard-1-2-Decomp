@@ -105,13 +105,15 @@ typedef struct NetBrowserWork {
     s8 pageTexCount;                        /* 0x609C0 */
     u8 unk609C1[0x60DC4 - 0x609C1];
     u8 unk60DC4;                            /* 0x60DC4: cleared when the account page window is put up (File 2's func_00565BA0) */
-    u8 unk60DC5[0x68DD0 - 0x60DC5];
+    u8 unk60DC5[0x60DCF - 0x60DC5];
+    u8 texCount;                            /* 0x60DCF: the page textures in texHandle (as MH2's BrowserWork.texCount) */
+    u8 cmdBuf[0x8000];                      /* 0x60DD0: the draw commands' strings (as MH2's BrowserWork.cmdBuf) */
     char *unk68DD0;                         /* 0x68DD0: the page to parse */
-    u8 unk68DD4[0x68DD8 - 0x68DD4];
+    u8 *cmdPtr;                             /* 0x68DD4: the write position in cmdBuf */
     u32 texHandle[20];                      /* 0x68DD8: the page textures, as MH2's BrowserWork.texHandle */
     s16 texWidth[20];                       /* 0x68E28: their sizes (draw_browser_dynamic_graphic_rectangle_from_handle_tables draws a whole texture) */
     s16 texHeight[20];                      /* 0x68E50 */
-    u8 unk68E78[0x68E7A - 0x68E78];
+    u16 focus;                              /* 0x68E78 (as MH2's BrowserWork.focus) */
     s8 unk68E7A;                            /* 0x68E7A: which account fields the page edits (func_005D57A0) */
     s8 unk68E7B;                            /* 0x68E7B: func_005D5960's step */
     u8 unk68E7C[0x68E7E - 0x68E7C];
@@ -125,7 +127,9 @@ typedef struct NetBrowserWork {
     u8 unk68E85;                            /* 0x68E85 */
     u8 unk68E86;                            /* 0x68E86 */
     u8 unk68E87;                            /* 0x68E87 */
-    u8 unk68E88[0x68F94 - 0x68E88];
+    u8 unk68E88;
+    char kbdText[0x100];                    /* 0x68E89: the software keyboard's text (as MH2's BrowserWork.kbdText) */
+    u8 unk68F89[0x68F94 - 0x68F89];
     NetBsColor colors[16];                  /* 0x68F94: the text colours in palettes 0xD on (func_005634A0) */
     s32 unk69014;                           /* 0x69014 */
     u8 unk69018[0x6A000 - 0x69018];

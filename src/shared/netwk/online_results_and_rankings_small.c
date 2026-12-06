@@ -7388,7 +7388,7 @@ s32 func_005BD4D0(s8 *screen, s8 *state) {
         state[1]++;
         *(s16 *)(state + 0x14) = 0;
         *(s16 *)(state + 0x16) = 0x15;
-        spawn_menu_widgets_from_table(0x20, 0, (u8 *)state + BY_GAME(6, 7), D_0023C1DC);
+        spawn_menu_widgets_from_table(0x20, 0, (u8 *)state + BY_GAME(6, 7), BY_GAME(D_0023C1DC, *(s8 *)&D_0023C0C0));
         break;
     case 1:
         (*(s16 *)(state + 0x14))++;

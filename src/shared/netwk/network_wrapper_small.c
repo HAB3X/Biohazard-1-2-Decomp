@@ -800,14 +800,14 @@ extern s16 D_0023BB98;
 
 #ifdef VERSION_F2
 /* File 2 carries a longer record, and applies the option flags itself. */
-s32 func_0034E4F0(s32);
+s32 func_34E4F0(s32);
 void apply_option_flags(void);
 void func_005B65C0(void);
 void copy_network_selected_game_parameters_and_return_single_play_frontend(void) {
     cancel_profile_fade_and_clear_fullscreen_fade_candidate();
     memset(D_002F88B0, 0, 0x36);
     D_002F88B6[0] = LobbyDialog_GetGrow();
-    D_002F88B3[0] = func_0034E4F0(LobbyDialog_GetGrow());
+    D_002F88B3[0] = func_34E4F0(LobbyDialog_GetGrow());
     D_002F88B8[0] = get_selected_room_field(0);
     D_002F88C0[0] = get_selected_room_field(1);
     D_002F88BC[0] = get_selected_room_field(2);

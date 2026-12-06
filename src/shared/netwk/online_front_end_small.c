@@ -1714,7 +1714,7 @@ void draw_default_font_text_through_buffer_mode_or_direct_glyph_loop_candidate(c
 
 #ifdef VERSION_F2
 /* File 2 has a fourth alignment. */
-void func_001B7130(char *s);
+void func_1B7130(char *s);
 void func_00542BF0(s32 x, s32 y, s8 align, void *s) {
     switch ((u8)align) {
     case 0:
@@ -1735,7 +1735,7 @@ void func_00542BF0(s32 x, s32 y, s8 align, void *s) {
         break;
     }
     set_active_font_cursor_xy_second_entry_candidate(x, y);
-    func_001B7130((char *)s);
+    func_1B7130((char *)s);
 }
 #else
 void func_00542BF0(s32 x, s32 y, s8 align, void *s) {
@@ -3093,10 +3093,10 @@ void clear_task_busy_flag(u8 *o) {
 }
 
 #ifdef VERSION_F2
-extern u8 D_0023C1DC;
+extern u8 D_0023C0C0;
 extern u8 D_005D4220[][16], D_005D4310[][15];
 u8 *select_fifteen_byte_system_menu_definition_by_session_mode(void) {
-    if (D_0023C1DC > 1) {
+    if (D_0023C0C0 > 1) {
         return D_005D4220[D_0062E230[0]];
     }
     return D_005D4310[D_0062E230[0]];

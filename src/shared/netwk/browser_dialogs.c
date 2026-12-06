@@ -299,15 +299,15 @@ void *func_00572B30(void) {
     s8 r;
 
     set_active_font_horizontal_and_vertical_glyph_sizes_candidate(0x16, 0x16);
-    r = func_00553820(&D_0023C08C->unk68E88[1], D_003064D8[0], (s16)(D_003064D0[0] % 0xFFFF));
+    r = func_00553820((u8 *)D_0023C08C->kbdText, D_003064D8[0], (s16)(D_003064D0[0] % 0xFFFF));
     switch (r) {
     case 1:
         SoftKeyboard_exit();
-        return &D_0023C08C->unk68E88[1];
+        return D_0023C08C->kbdText;
     case -1:
         SoftKeyboard_exit();
-        *(s8 *)&D_0023C08C->unk68E88[1] = -1;
-        return &D_0023C08C->unk68E88[1];
+        D_0023C08C->kbdText[0] = -1;
+        return D_0023C08C->kbdText;
     case 0:
         SoftKeyboard_pos_set(64.0f, 0x12C);
         func_00554E60(0);

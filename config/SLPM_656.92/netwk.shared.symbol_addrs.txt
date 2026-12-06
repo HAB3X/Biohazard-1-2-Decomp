@@ -4291,3 +4291,13 @@ D_0066A802 = 0x0066A802;
 D_0066A803 = 0x0066A803;
 // File 2 addresses of symbols shared C names, read from File 2's code (online run 9)
 D_00306648 = 0x00313868;
+// File 2 addresses read from copy_network_selected_game_parameters_and_return_single_play_frontend (online run 11)
+D_002F88B2 = 0x00308072;
+D_002F88B3 = 0x00308073;
+D_002F88B6 = 0x00308076;
+D_002F88B8 = 0x00308078;
+D_002F88BC = 0x0030807C;
+D_002F88C0 = 0x00308080;
+D_005DE3F0 = 0x005DD0F0;
+D_005DE4C0 = 0x005DD1C0;
+D_005DE4F0 = 0x005DD1F0;
