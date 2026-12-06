@@ -8,8 +8,6 @@
 /* File 2's lists name these routines after File 2's addresses. */
 #define T_free func_007143C0
 #define T_malloc func_00714330
-#define T_memcpy f2_func_007142B0
-#define T_memset f2_func_00714288
 #endif
 
 #include "openbn/rcom-1.1.0/bsafe.h"

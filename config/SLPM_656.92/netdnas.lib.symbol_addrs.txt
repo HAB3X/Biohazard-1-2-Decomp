@@ -1374,7 +1374,6 @@ func_0070A938 = 0x0070a938; // type:func size:0x1d8
 func_0070AB10 = 0x0070ab10; // type:func size:0xdc
 func_0070ABF0 = 0x0070abf0; // type:func size:0x4c
 func_0070AC40 = 0x0070ac40; // type:func size:0xdc
-func_0070AD20 = 0x0070ad20; // type:func
 func_0070AD60 = 0x0070ad60; // type:func size:0x50
 func_0070ADB0 = 0x0070adb0; // type:func size:0x8c
 func_0070AE40 = 0x0070ae40; // type:func size:0x7c

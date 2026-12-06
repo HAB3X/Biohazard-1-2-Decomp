@@ -5,8 +5,6 @@
 /* File 2's lists name these routines after File 2's addresses. */
 #define D_0075EF70 f2_D_0074AD10
 #define T_memcmp f2_func_00714300
-#define T_memcpy f2_func_007142B0
-#define T_memset f2_func_00714288
 #define func_00728598 f2_func_007144D8
 #define func_007285D8 f2_func_00714518
 #define func_00728610 f2_func_00714550

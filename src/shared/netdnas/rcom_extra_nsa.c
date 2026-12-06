@@ -18,7 +18,6 @@
 /* File 2's lists name these routines after File 2's addresses. */
 #define CMP_ShiftRightByCMPWords func_00710638
 #define T_malloc func_00714330
-#define T_memset f2_func_00714288
 #define func_0071C740 func_0070BC48
 #define func_0071CD90 func_0070C298
 #define func_0071E228 func_0070D730

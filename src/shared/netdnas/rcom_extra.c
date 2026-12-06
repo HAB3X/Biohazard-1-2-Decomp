@@ -80,7 +80,6 @@
 /* File 2's lists name these routines after File 2's addresses. */
 #define ASN_DecodeAny f2_func_00709488
 #define AlgorithmWrapCheck f2_func_00704C00
-#define BERDecodeUnsignedInt f2_func_00707398
 #define B_KeyGetInfo func_0070B5B8
 #define B_KeySetInfo func_0070B580
 #define B_MemoryPoolAdoptData f2_func_0070B908
@@ -92,7 +91,6 @@
 #define RandomAlgorithmCheck f2_func_00704C38
 #define T_free func_007143C0
 #define T_malloc func_00714330
-#define T_memset f2_func_00714288
 #define T_realloc func_00714350
 #define func_00712EF0 func_00702628
 #define func_00712F30 func_00702668
@@ -106,7 +104,6 @@
 #define func_00719520 f2_func_00708A28
 #define func_00719FE0 f2_func_007094E8
 #define func_0071ADC0 func_0070A2C8
-#define func_0071B818 func_0070AD20
 #define func_0071B858 func_0070AD60
 #define func_0071BD18 func_0070B220
 #define func_0071BEA0 func_0070B3A8
