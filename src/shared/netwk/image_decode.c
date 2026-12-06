@@ -59,7 +59,7 @@ typedef struct ObPoolSlot {
 } ObPoolSlot;
 extern ObPoolSlot D_006B8270[];
 
-ObPoolSlot *pool_find_free_slot(void) {
+static ObPoolSlot *pool_find_free_slot(void) {
     s32 i;
 
     for (i = 0; i < 0x40; i++) {
@@ -90,6 +90,47 @@ void pool_free(s32 a0, s32 id) {
             break;
         }
         prev = c;
+    }
+}
+
+/* match: reading the cell's address through this makes the call load it before the size */
+static inline u32 U32Val(u32 v) {
+    return v;
+}
+
+/* zlib's allocator for the image heap: the first gap between two cells of the list (in address order) that holds n
+   bytes, rounded up to a multiple of 16 and always at least one byte more, gets a new cell; cleared. NULL when the
+   list is full or no gap is big enough. */
+void *zcalloc(void *opaque, u32 items, u32 size) {
+    u32 n;
+    ObPoolSlot *c;
+    ObPoolSlot *nx;
+    ObPoolSlot *slot;
+
+    n = items * size;
+    if (n == 0) {
+        return NULL;
+    }
+    n += 0x10 - (n & 0xF);
+    c = D_006B8270;
+    while (1) {
+        nx = c->next;
+        if (n <= (u32)(nx->id - (c->id + c->used))) {
+            slot = pool_find_free_slot();
+            if (slot == NULL) {
+                return NULL;
+            }
+            slot->used = n;
+            slot->id = c->id + c->used;
+            slot->next = c->next;
+            c->next = slot;
+            memset((void *)U32Val(slot->id), 0, slot->used);
+            return (void *)slot->id;
+        }
+        if (nx == D_006B8564) {
+            return NULL;
+        }
+        c = nx;
     }
 }
 

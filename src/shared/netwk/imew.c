@@ -3,6 +3,11 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of MH1's file is
    a declaration here. */
+#define e_ustr D_0023C18C
+#define ekana_buf D_0023C198
+#define kana_len D_0023C194
+#define p_ustr D_0023C190
+#define pkana_buf D_0023C19C
 
 #include "mh1/types.h"
 
@@ -465,6 +470,65 @@ extern SYNR entbuf;
 
 int add_kana_buf(u8 *s);
 
+
+// src: MH1 0x00249120
+int add_kana_buf(u8 *s)
+{
+    KANA *kb;
+    u8 *us;
+    int len;
+    int bytes;
+    int lead;
+    int code;
+    int c;
+
+    kb = pkana_buf;
+    lead = 0;
+    us = p_ustr;
+    len = kana_len;
+    bytes = bytesin_kana_buf(kana_buf, kb);
+    while ((c = *s) != 0) {
+        if (lead != 0) {
+            code = ask_sjis2jis((((lead & 0xFFFF) << 8) | (c & 0xFF)) & 0xFFFF) & 0xFFFF;
+            if (code != 0) {
+                if (len >= 0x24 || bytes >= 0x4E) {
+                    return -1;
+                }
+                kb->ch = code;
+                kb->n = 2;
+                kb++;
+                *us = to_ucode(code);
+                len++;
+                us++;
+                bytes += 2;
+            }
+            lead = 0;
+        } else if (is_kanji(c) != 0) {
+            lead = *s;
+        } else {
+            if ((*s >= 0x20 && *s < 0x7F) || (*s >= 0xA0 && *s < 0xE0)) {
+                if (len >= 0x24 || bytes >= 0x4F) {
+                    return -1;
+                }
+                kb->ch = *s;
+                kb->n = 1;
+                len++;
+                bytes++;
+                *us = 0;
+                kb++;
+                us++;
+                lead = 0;
+            }
+        }
+        s++;
+    }
+    pkana_buf = kb;
+    ekana_buf = kb;
+    kana_len = len;
+    p_ustr = us;
+    e_ustr = us;
+    return len;
+}
 
 // src: MH1 0x002492C0
 int bytesin_kana_buf(KANA *a, KANA *b) {

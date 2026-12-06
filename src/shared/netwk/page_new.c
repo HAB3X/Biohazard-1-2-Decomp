@@ -48,3 +48,17 @@ void Page_New(void) {
     BsSetRenderState(0x5E, 1);
     BsSetRenderState(0x63, 0x10000);
 }
+
+void func_00195970(u8, u32);
+
+#ifdef NON_MATCHING   /* 2 instructions differ: the constants and the second branch take other registers */
+/* Passes the render states 1 and 0x14 on to the graphics library (as its byte). */
+void BsSetRenderState(s32 state, u32 value) {
+    switch (state) {
+    case 1:
+    case 0x14:
+        func_00195970((u8)state, value);
+        break;
+    }
+}
+#endif

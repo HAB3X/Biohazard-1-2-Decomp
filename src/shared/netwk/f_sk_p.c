@@ -167,6 +167,19 @@ void sk_pltchange(int back);
 void setup_rw_sub(int n);
 
 
+// src: MH1 sk_nm.c setup_rw_sub
+void setup_rw_sub(int n) {
+    s32 *a = (s32 *)board_tbl[n + 4];
+
+    a[1] = free_rw_tbl[*(s32 *)(SKP(0x10) + 0x20)][0];
+    a[2] = free_rw_tbl[*(s32 *)(SKP(0x10) + 0x20)][1];
+    a[3] = *(s32 *)(SKP(0x10) + 0x24);
+    /* match: board_tbl[n + 5] is spelled out for each store instead of kept in a pointer */
+    ((s32 *)board_tbl[n + 5])[1] = reibun_rw_tbl[*(s32 *)(SKP(0x10) + 0x28)][0];
+    ((s32 *)board_tbl[n + 5])[2] = reibun_rw_tbl[*(s32 *)(SKP(0x10) + 0x28)][1];
+    ((s32 *)board_tbl[n + 5])[3] = *(s32 *)(SKP(0x10) + 0x2C);
+}
+
 // src: MH1 0x00261110
 void setup_rw_moji(void) {
     char *k = (char *)lpSKey;
