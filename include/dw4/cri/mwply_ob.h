@@ -165,6 +165,13 @@ typedef enum MwsfdStat {
     MWSFD_STAT_ERROR = 4
 } MwsfdStat;
 
+/* Whether the stream header's colour type has been read (volatile: set before the header is parsed) and its
+ * result, the colour adjust switch. */
+typedef struct MwsfdColAdj {
+    volatile int checked; /* 0 */
+    int on;               /* 4: 1 when the header's colour type is 3 */
+} MwsfdColAdj;
+
 struct MwsfdPly {
     MwsfdPlyVtbl *vtbl;             /* 0 */
     int used;                       /* 4 */
@@ -196,8 +203,7 @@ struct MwsfdPly {
     void *sfx;                      /* 172 */
     char *sfxWork;                  /* 176 */
     int sfxWorkSize;                /* 180 */
-    int picCount;                   /* 184 */
-    int logPos;                     /* 184 */
+    MwsfdColAdj colAdj;             /* 180: the colour-adjust check of the stream header (mwsffrm_CheckColAdj) */
     MwsfdPicUsrBuf sysPicUsrBuf;    /* 356: carved from the buffer given to mwPlySetSysPicUsrBuf */
     MwsfdPicUsrBuf attPicUsrBuf;    /* 368: the one given to mwPlyAttachPicUsrBuf */
     MwsfdPicUsrBuf *picUsrBuf;      /* 380: the one in use */

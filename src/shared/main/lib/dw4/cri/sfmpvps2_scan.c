@@ -271,3 +271,23 @@ void SFMPVP_Flush(char *player, int a) {
     *(int *)(w + 0x1C) = 1;
     *(int *)(w + 0x20) = a;
 }
+
+extern char D_00222598[];
+
+/* The decoder ran out of input: feeds the DMA queue, and once the end was requested and the queue is empty
+   sends the sequence end code, once. */
+// src: DW4 src/cri/sfmpvps2.c sfmpvps2_ExecIpu
+int sfmpvps2_ExecIpu(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player) {
+    SfdMpv *mpv = player->trn[2].hn.mpv;
+    SfdIpuCtl *ctl = &mpv->ipu;
+    SfdIpuStream *stream = &mpv->ipu.stream;
+
+    viBufAddDMA(stream);
+    if (ctl->endRequest != 0 && stream->queuedSct == 0) {
+        ctl->endSent = 1;
+        sfmpvp_PutVibuf(stream, D_00222598, 16);
+        stream->restBytes = stream->bytes;
+        viBufAddDMA(stream);
+    }
+    return 1;
+}

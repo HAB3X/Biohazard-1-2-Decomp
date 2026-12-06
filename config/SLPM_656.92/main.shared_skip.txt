@@ -79,6 +79,7 @@ htCiGetFileSystem64  # link: uses a discarded function
 htCiGetLockHost  # link: uses a discarded function
 htCiIsExistFcache  # link: uses a discarded function
 htCiIsExistFileOnHost  # link: uses a discarded function
+htCiOpen  # link: uses a discarded function
 htci_get_finf  # link: uses a discarded function
 iDisableIntc  # link: multiple definition of `iDisableIntc'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_ico_sce_lib
 iEnableIntc  # link: multiple definition of `iEnableIntc'; build/SLPM_656.92/main/c/src_shared_main_lib_ico_sce_libkernl_

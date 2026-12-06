@@ -48,6 +48,8 @@ int sfcre_AnalyPackSiz(unsigned char *buf, int size, int *muxRate);
 
 void sfcre_AnalyMuxRate(unsigned char *pack, int size, int *muxRate);
 
+extern SfdHdrInf sfcre_fhd;
+
 void sfcre_AnalySfh(unsigned char *buf, int size, SfdAnaInf *inf);
 
 void sfcre_ProcessHdr(unsigned char *p, int size, SfdHdrInf *hdr);
@@ -150,6 +152,33 @@ int sfcre_AnalyPackSiz(unsigned char *buf, int size, int *muxRate)  {
 void sfcre_AnalyMuxRate(unsigned char *pack, int size, int *muxRate);
 
 void sfcre_AnalySfh(unsigned char *buf, int size, SfdAnaInf *inf);
+
+/* Finds the stream header within the first four packs and takes the mux rate from it. */
+// src: DW4 src/cri/sfdana.c sfcre_AnalySfh
+void sfcre_AnalySfh(unsigned char *buf, int size, SfdAnaInf *inf)  {
+    int packSize = inf->packSize;
+    int i;
+    SfdHdrInf *hdr;
+
+    for (i = 0; ; i++) {
+        if (SFHDS_IsSfdHeader(buf, size) != 0) {
+            break;
+        }
+        size -= packSize;
+        buf += packSize;
+        if (i >= 3 || size <= 0) {
+            return;
+        }
+    }
+    hdr = &sfcre_fhd;
+    sfcre_ProcessHdr(buf, size, hdr);
+    if (hdr->valid == 0) {
+        return;
+    }
+    if (hdr->muxRate > 0) {
+        inf->bps = hdr->muxRate;
+    }
+}
 
 // src: DW4 src/cri/sfdana.c sfcre_ProcessHdr
 void sfcre_ProcessHdr(unsigned char *p, int size, SfdHdrInf *hdr)  {

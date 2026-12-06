@@ -271,3 +271,60 @@ int mpvhdec_RecoverSj(MpvHn *mpv, int mask, SfdSj *sj)  {
 }
 
 int MPV_MoveChunk(SfdSj *sj, int id, int n);
+
+/* Takes the extension start code and its data off the stream joint's input; the bit position inside the last byte
+   is left in the handle. */
+// src: DW4 src/cri/mpvhdr.c mpvhdec_DecEscSj
+int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type) {
+    SfdSjChunk *ck = &mpv->chunk;
+    SfdSjChunk rest;
+    char *base;
+    char *end;
+    int bits;
+
+    sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, ck);
+    base = (char *)((int)ck->data & ~3);
+    bits = (ck->data - base) * 8;
+    base += 8;
+    if (bits >= 32) {
+        bits -= 32;
+        base += 4;
+    }
+    mpv->bitOfs = bits & 7;
+    end = base + ((bits - (bits & 7) + 7) >> 3);
+    end -= 4;
+    SJ_SplitChunk(ck, end - ck->data, ck, &rest);
+    sj->vtbl->putChunk(sj, 0, ck);
+    sj->vtbl->ungetChunk(sj, 1, &rest);
+    MPV_GoNextDelimSj(sj);
+    return 0;
+}
+
+/* Takes the user data off the stream joint's input, passing it to mpvhdec_AnalyUd first. */
+// src: DW4 src/cri/mpvhdr.c mpvhdec_DecUdscSj
+int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type) {
+    SfdSjChunk *ck = &mpv->chunk;
+    SfdSjChunk rest;
+    char *base;
+    char *end;
+    int bits;
+    int ret;
+
+    sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, ck);
+    base = (char *)((int)ck->data & ~3);
+    bits = (ck->data - base) * 8;
+    base += 8;
+    if (bits >= 32) {
+        bits -= 32;
+        base += 4;
+    }
+    ret = mpvhdec_AnalyUd(mpv, ck->data, mpv->chunk.len);
+    mpv->bitOfs = bits & 7;
+    end = base + ((bits - (bits & 7) + 7) >> 3);
+    end -= 4;
+    SJ_SplitChunk(ck, end - ck->data, ck, &rest);
+    sj->vtbl->putChunk(sj, 0, ck);
+    sj->vtbl->ungetChunk(sj, 1, &rest);
+    MPV_GoNextDelimSj(sj);
+    return ret;
+}

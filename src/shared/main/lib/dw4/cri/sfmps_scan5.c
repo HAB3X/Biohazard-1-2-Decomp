@@ -21,6 +21,8 @@ extern enum {
 
 int sfmps_ExecServerSub(SfdPly *hn);
 
+int sfmps_RingGetRead(SfdPly *hn, unsigned char **addr, int *len, int limit, int *avail);
+int sfmps_DecodeOneUnit(SfdPly *hn, unsigned char *addr, int len, int *used, int avail);
 int sfmps_Demux(SfdPly *hn);
 
 int sfmps_RingAddRead(SfdPly *hn, int len);
@@ -38,6 +40,35 @@ void sfmps_GetStmNum(SfdPly *hn, int *audio, int *video);
 void sfmps_SetMvInf(SfdPly *hn);
 
 void sfmps_UpdateOther(SfdPly *hn);
+
+/* Demultiplexes the program stream a unit at a time until the input runs dry or a unit fails. */
+// src: DW4 src/cri/sfmps.c sfmps_Demux
+int sfmps_Demux(SfdPly *hn) {
+    int ret = 0;
+    int total = 0;
+    int limit = hn->cre.unit;
+    unsigned char *addr;
+    int len;
+    int avail;
+    int used;
+
+    while (total < 0x7FFFFFFF) {
+        ret = sfmps_RingGetRead(hn, &addr, &len, limit, &avail);
+        if (ret != 0) {
+            break;
+        }
+        ret = sfmps_DecodeOneUnit(hn, addr, len, &used, avail);
+        if (ret != 0 || used == 0) {
+            break;
+        }
+        ret = sfmps_RingAddRead(hn, used);
+        if (ret != 0) {
+            break;
+        }
+        total += used;
+    }
+    return ret;
+}
 
 // src: DW4 src/cri/sfmps.c sfmps_ExecServerSub
 int sfmps_ExecServerSub(SfdPly *hn)  {

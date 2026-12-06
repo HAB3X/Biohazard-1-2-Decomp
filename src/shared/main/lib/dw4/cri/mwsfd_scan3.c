@@ -45,3 +45,50 @@ void mwsflib_InitLibWork(MwsfdInitPrm *iprm)  {
     work->picUsrEnable = 1;
     work->waitSvrOnStart = 1;
 }
+
+extern char D_00220AE8[], D_00220B10[], D_00220B38[];
+extern char *volatile D_0024AA38; /* match: volatile keeps its store before the MWSFSVM_Init call */
+extern char mwsfd_ver_str[];
+extern int mwsfd_init_cnt;
+extern volatile int mwg_vcnt; /* the vertical-sync count: volatile, as the sync handler bumps it */
+void mwsflib_SetSvrFunc(MwsfdInitPrm *iprm);
+void mwsflib_SetDefCond(MwsfdInitPrm *prm);
+void mwsflib_LscErrFunc(void *obj, const char *msg);
+
+/* Starts Sofdec once: the first call sets up the libraries, the work area, the sync count and the default
+   conditions; later calls only count. The display latency is lowered by 2 in the caller's parameters. */
+// src: DW4 src/cri/mwsfd.c mwPlyInitSfdFx
+void mwPlyInitSfdFx(MwsfdInitPrm *iprm)  {
+    if (iprm == 0) {
+        MWSFSVM_Error(D_00220AE8);
+        return;
+    }
+    D_0024AA38 = mwsfd_ver_str;
+    MWSFSVM_Init();
+    iprm->dispLatency -= 2;
+    if (iprm->dispLatency < 0) {
+        iprm->dispLatency = 0;
+    }
+    if (mwsfd_init_cnt == 0) {
+        ADXT_Init();
+        SJRBF_Init();
+        SJMEM_Init();
+        SJUNI_Init();
+        if (MWSTM_InitStatic() != 0) {
+            MWSFLIB_SetErrCode(-101);
+            MWSFSVM_Error(D_00220B10);
+        }
+        mwsflib_InitLibWork(iprm);
+        mwg_vcnt = 0;
+        if (mwPlySfdInit((int)(iprm->vhz * 1000.0f + 0.5)) != 0) {
+            MWSFSVM_Error(D_00220B38);
+        }
+        mwsfd_init_flag = 1;
+        mwsflib_SetDefCond(iprm);
+        LSC_Init();
+        LSC_EntryErrFunc(mwsflib_LscErrFunc, 0);
+        MWSFSFX_Init();
+        mwsflib_SetSvrFunc(iprm);
+    }
+    mwsfd_init_cnt++;
+}

@@ -4,7 +4,7 @@ A matching decompilation of **Biohazard Outbreak** and **Biohazard Outbreak File
 source rebuilds both Japanese executables byte for byte, from one shared source tree.
 
 * Games: Biohazard Outbreak (SLPM-65428), Biohazard Outbreak File 2 (SLPM-65692)
-* Progress: File 1 72.8%, File 2 65.9% of functions ([PROGRESS.md](PROGRESS.md))
+* Progress: File 1 73.0%, File 2 66.1% of functions ([PROGRESS.md](PROGRESS.md))
 * PC port: [Biohazard Outbreak PC](https://github.com/HAB3X/Biohazard-Outbreak-PC) (macOS, Windows, Linux)
 * License: CC0 1.0 ([LICENSE](LICENSE)); see [Credits and licences](#credits-and-licences)
 
@@ -17,8 +17,8 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
-| File 1 | 14,499 | 153 | 10,447 (72.8%) | 3,899 |
-| File 2 | 15,471 | 155 | 10,097 (65.9%) | 5,219 |
+| File 1 | 14,499 | 153 | 10,467 (73.0%) | 3,879 |
+| File 2 | 15,471 | 155 | 10,117 (66.1%) | 5,199 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -27,7 +27,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 4,882 / 5,206 (93.8%) | 324 | 4,719 / 5,306 (88.9%) | 587 | 153 / 155 |
+| main | engine, sound, video, system libraries | 4,902 / 5,206 (94.2%) | 304 | 4,738 / 5,306 (89.3%) | 568 | 153 / 155 |
 | game | gameplay: enemies, items, scenarios | 1,246 / 4,414 (28.2%) | 3,168 | 904 / 5,098 (17.7%) | 4,194 | 0 / 0 |
 | netwk | online lobby and networking | 2,090 / 2,386 (87.6%) | 296 | 2,113 / 2,395 (88.2%) | 282 | 0 / 0 |
 | nethttp | HTTPS library | 1,528 / 1,552 (98.5%) | 24 | 1,528 / 1,552 (98.5%) | 24 | 0 / 0 |
@@ -36,17 +36,17 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 | demo | title and demo screens | 141 / 172 (82.0%) | 31 | 252 / 312 (80.8%) | 60 | 0 / 0 |
 | netaq | network extras | 62 / 68 (91.2%) | 6 | 65 / 72 (90.3%) | 7 | 0 / 0 |
 | netdnas | DNAS online disc check (Sony) | 27 / 29 (93.1%) | 2 | 31 / 33 (93.9%) | 2 | 0 / 0 |
-| insdnas | DNAS installer (Sony, File 2) | 0 / 0 (—) | 0 | 6 / 9 (66.7%) | 3 | 0 / 0 |
+| insdnas | DNAS installer (Sony, File 2) | 0 / 0 (—) | 0 | 7 / 9 (77.8%) | 2 | 0 / 0 |
 
 ### By kind of code
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 5,495 / 9,177 (59.9%) | 3,682 | 5,184 / 10,050 (51.6%) | 4,866 | 0 / 0 |
-| CRI ADX and Sofdec | 2,740 / 2,892 (94.7%) | 152 | 2,722 / 2,898 (93.9%) | 176 | 0 / 0 |
+| Capcom game code | 5,497 / 9,177 (59.9%) | 3,680 | 5,186 / 10,050 (51.6%) | 4,864 | 0 / 0 |
+| CRI ADX and Sofdec | 2,758 / 2,892 (95.4%) | 134 | 2,739 / 2,898 (94.5%) | 159 | 0 / 0 |
 | HTTPS library | 1,528 / 1,552 (98.5%) | 24 | 1,528 / 1,552 (98.5%) | 24 | 0 / 0 |
 | Sony runtime libraries | 625 / 661 (94.6%) | 36 | 548 / 663 (82.7%) | 115 | 153 / 155 |
-| Sony DNAS | 27 / 29 (93.1%) | 2 | 37 / 42 (88.1%) | 5 | 0 / 0 |
+| Sony DNAS | 27 / 29 (93.1%) | 2 | 38 / 42 (90.5%) | 4 | 0 / 0 |
 | Other | 32 / 35 (91.4%) | 3 | 78 / 111 (70.3%) | 33 | 0 / 0 |
 <!-- /progress -->
 

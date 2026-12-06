@@ -70,6 +70,8 @@ void srd_sw_lock(void);
 
 void srd_sw_unlock(void);
 
+extern char D_0021E1D0[];
+
 // src: DW4 src/cri/srd.c srd_reset_obj
 void srd_reset_obj(void)  {
     srd_build;
@@ -267,9 +269,70 @@ void SRD_Break(SrdObj *object)  {
     SVM_UnlockVar();
 }
 
-void srd_exec_dvd(SrdObj *srd);
-
 void srd_exec_hst(SrdObj *srd);
+
+/* One step of the disc read: an abort request ends the read in flight, a new request is started and a running
+   one is polled. */
+// src: DW4 src/cri/srd.c srd_exec_dvd
+void srd_exec_dvd(SrdObj *srd)
+{
+    int busy;
+    int result;
+
+    if (srd->abort_request == 1) {
+        switch (srd->stat) {
+        case 2:
+            SRD_SetHistory(0x1600);
+            busy = sceCdBreak();
+            SRD_SetHistory(0x1601);
+            if (busy == 0)
+                scePrintf(D_0021E1D0 /* "SRD: sceCdBreak is fail. %d\n" */, srd_debug_geterror);
+            SRD_SetHistory(0x1700);
+            sceCdSync(0);
+            SRD_SetHistory(0x1701);
+            srd->stat = 0;
+            srd_debug_rded_cnt++;
+            break;
+        case 1:
+        case 3:
+        case 9:
+            srd->stat = 0;
+            break;
+        case 0:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+            break;
+        }
+        srd->abort_request = 0;
+    }
+    if (srd->stat == 1) {
+        SRD_SetHistory(0x1800);
+        busy = sceCdRead(srd->lsn, srd->sectors, srd->buf, &srd->rmode);
+        SRD_SetHistory(0x1801);
+        if (busy == 1) {
+            srd_debug_rdbg_cnt++;
+            srd->stat = 2;
+        } else {
+            srd->stat = 9;
+            srd->error = -1;
+        }
+    }
+    if (srd->stat == 2) {
+        SRD_SetHistory(0x1900);
+        busy = sceCdSync(1);
+        SRD_SetHistory(0x1901);
+        result = srd_check_dvd_error(srd);
+        if (busy == 0) {
+            srd->stat = (result == 1) ? 9 : 3;
+            srd_debug_rded_cnt++;
+        }
+    }
+}
+
+
 
 // src: DW4 src/cri/srd.c SRD_IsExecute
 int SRD_IsExecute(void)  {

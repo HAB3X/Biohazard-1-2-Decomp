@@ -989,3 +989,60 @@ long htCiGetFileSize64(const char *fname) {
     return size;
 }
 #endif
+
+extern char D_0021EC48[], D_0021EC70[], D_0021EC98[], D_0021ECC8[], D_0021ECF0[];
+
+/* Opens a file for the cache: the cached copy when the file list has it, else the file on the disc. Zero (with
+   the error callback told) when the name is missing, the mode is not read, no handle is free or the open fails. */
+// src: DW4 src/cri/htci.c htCiOpen
+HtCiFile *htCiOpen(const char *fname, void *atr, int rw)  {
+    HtCiFileLoc loc;
+    HtCiFile *h;
+
+    memset(&loc, 0, sizeof(loc));
+    if (fname == 0) {
+        htci_call_errfn(0, D_0021EC48);
+        return 0;
+    }
+    if (rw != 0) {
+        htci_call_errfn(0, D_0021EC70);
+        return 0;
+    }
+    h = htci_alloc();
+    if (h == 0) {
+        htci_call_errfn(0, D_0021EC98);
+        return 0;
+    }
+    htci_get_finf(fname, &loc);
+    if (loc.size == 0) {
+        htci_conv_fname(fname, htci_path);
+        if (htg_ci_dbg_out_lv == 0) {
+            scePrintf(D_0021ECC8, fname);
+        }
+        h->size = htCiGetFileSize64(fname);
+        if (h->size == 0) {
+            return 0;
+        }
+        SRD_SetHistory(0x4900);
+        h->fd = SRD_SceOpen(htci_path, htci_open_mode);
+        SRD_SetHistory(0x4901);
+        if (h->fd < 0) {
+            htci_call_errfn(0, D_0021ECF0);
+            htci_free(h);
+            return 0;
+        }
+        h->cached = 0;
+    } else {
+        h->cached = 1;
+        h->fd = loc.fd;
+        h->size = loc.size;
+    }
+    h->pos = 0;
+    h->buf = 0;
+    h->req = 0;
+    h->nsct = (h->size + 2047) >> 11;
+    h->end_fg = 0;
+    h->state = 0;
+    h->used = 1;
+    return h;
+}

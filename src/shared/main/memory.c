@@ -2647,30 +2647,34 @@ u32 func_0019BB50(FlPacketGroup *g, u32 code, u32 buf) {
     return (u32)p;
 }
 
-/* Copies the scratchpad matrices (from 0x70003700) whose bit is set in mask to out. */
+/* Copies the scratchpad matrices (from 0x70003700) whose bit is set in mask to out. Hand-written assembly in the
+   original (no compiler form comes close), kept as assembly like flPS2matMul2 above. Static and defined before its
+   caller, so func_0019B950 keeps its packet in v0 across the call. */
 /* likely: PS2SHADER_FLMATRIX_COPY (medium; mh1-xbox's helper in the same place and signature) */
-#ifdef NON_MATCHING /* copy_selected_scratchpad_matrices_under_32_bit_mask_candidate: 10 differ (which registers the four quadwords go through); func_0019B950 matches
-   with it here, as it keeps the packet in v0 across the call */
-static void copy_selected_scratchpad_matrices_under_32_bit_mask_candidate(u128 *out, u32 mask) {
-    u32 bit = 1;
-    u128 *src = (u128 *)PS2_SPR(0x70003700);
-
-    do {
-        if (mask & bit) {
-            u128 a = src[0];
-            u128 b = src[1];
-            u128 c = src[2];
-            u128 d = src[3];
-
-            out[0] = a;
-            out[1] = b;
-            out[2] = c;
-            out[3] = d;
-        }
-        bit <<= 1;
-        out += 4;
-        src += 4;
-    } while (bit != 0);
+static asm void copy_selected_scratchpad_matrices_under_32_bit_mask_candidate(u128 *out, u32 mask) {
+    .set noreorder
+    lui $v1, 0x7000
+    addiu $t2, $zero, 1
+    ori $t3, $v1, 0x3700
+L_loop:
+    and $v1, $a1, $t2
+    beqz $v1, L_skip
+    nop
+    lq $a2, 0x0($t3)
+    lq $a3, 0x10($t3)
+    lq $t0, 0x20($t3)
+    lq $t1, 0x30($t3)
+    sq $a2, 0x0($a0)
+    sq $a3, 0x10($a0)
+    sq $t0, 0x20($a0)
+    sq $t1, 0x30($a0)
+L_skip:
+    sll $t2, $t2, 1
+    addiu $a0, $a0, 0x40
+    bnez $t2, L_loop
+    addiu $t3, $t3, 0x40
+    jr $ra
+    nop
 }
 
 /* Skinned, three directional lights: the bones' matrices, light directions and colour, fog and UV scroll. */
@@ -2713,7 +2717,6 @@ u32 func_0019B950(FlPacketGroup *g, u32 code, u32 buf) {
     p[987] = 0;
     return (u32)p;
 }
-#endif
 
 /* The skinned lit programs' header: as func_0019B550's, with up to 32 bone matrices (and their
    normal matrices) and three lights. */

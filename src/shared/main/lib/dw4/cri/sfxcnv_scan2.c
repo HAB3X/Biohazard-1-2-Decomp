@@ -21,6 +21,7 @@
 #endif
 #ifdef VERSION_F2   /* File 2's names for these */
 #define func_0017C650 sfxcnv_MakeColAdjTbl
+#define D_00222BD0 f2_D_002297D0
 #endif
 #include "dw4/cri/sfx_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfx.h"
@@ -137,4 +138,64 @@ int sfxcnv_IsCnvUpHalf(SfxHn *hn) {
         break;
     }
     return 0;
+}
+
+extern char D_00222AF0[];
+extern char D_00222BD0[];
+
+void cft_MergeArgb8888mbAlpha(CftArgb8888mb *src, CftArgb8888mb *dst);
+
+void sfxcnv_CnvAlphFulArgb8888mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst);
+
+/* The component modes SFX knows (17, 33, 49, 65, 241, 257, 4097) and what each conversion does with them. */
+/* Converts an ARGB8888 macroblock frame to linear ARGB8888: no change for mode 17, the alpha merge for 33. */
+void sfxcnv_CnvFrmArgb8888mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
+    switch (hn->compo) {
+    case 0x11:
+        break;
+    case 0x21:
+        sfxcnv_CnvAlphFulArgb8888mbToArgb8888mb(hn, frm, dst);
+        break;
+    case 0x31:
+    case 0x41:
+    case 0xF1:
+    case 0x101:
+    case 0x1001:
+    default:
+        SFXLIB_Error(hn, frm, D_00222AF0);
+        break;
+    }
+}
+
+/* match: statement order (found by search); merges the alpha into the frame's ARGB8888 macroblocks. */
+void sfxcnv_CnvAlphFulArgb8888mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
+    CftArgb8888mb src;
+    CftArgb8888mb out;
+
+    src.pitch = frm->width;
+    out.pitch = frm->width;
+    out.addr = (int)dst;
+    src.addr = frm->plane[0].addr;
+    src.height = frm->height;
+    out.height = frm->height;
+    cft_MergeArgb8888mbAlpha(&src, &out);
+}
+
+/* The same dispatch for the macroblock output. */
+void sfxcnv_CnvFrmArgb8888mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
+    switch (hn->compo) {
+    case 0x11:
+        break;
+    case 0x21:
+        sfxcnv_CnvAlphFulArgb8888mbToArgb8888mb(hn, frm, dst);
+        break;
+    case 0x31:
+    case 0x41:
+    case 0xF1:
+    case 0x101:
+    case 0x1001:
+    default:
+        SFXLIB_Error(hn, frm, D_00222BD0);
+        break;
+    }
 }

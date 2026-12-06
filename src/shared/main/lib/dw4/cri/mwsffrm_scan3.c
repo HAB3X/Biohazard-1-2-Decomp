@@ -46,6 +46,63 @@ void mwsffrm_CheckColAdjByFrm(MwsfdPly *ply) {
     }
 }
 
+
+int SFD_GetSofdecHeader(void *sfd, void **hdr, unsigned int *size);
+void MWSFSFX_SetColAdj(MwsfdPly *ply, int value);
+void mwsffrm_SfhColAdj(MwsfdPly *ply, SfhHn *sfh);
+
+/* Reads the stream's Sofdec header once for its colour type: type 3 turns the colour adjust on. */
+void mwsffrm_CheckColAdj(MwsfdPly *ply) {
+    void *hdr;
+    unsigned int size;
+    SfhHn *sfh;
+    MwsfdColAdj *ca = &ply->colAdj;
+
+    if (ca->checked == 1) {
+        return;
+    }
+    ca->checked = 1;
+    ca->on = 0;
+    if (SFD_GetSofdecHeader(ply->sfd, &hdr, &size) != 0) {
+        return;
+    }
+    if (size < 0x800) {
+        return;
+    }
+    if (hdr == 0) {
+        return;
+    }
+    sfh = SFH_Create(hdr, size);
+    if (sfh != 0) {
+        mwsffrm_SfhColAdj(ply, sfh);
+        SFH_Destroy(sfh);
+    }
+}
+
+/* Sets the colour adjust from the colour type of the header's video stream (id 0xE0). */
+void mwsffrm_SfhColAdj(MwsfdPly *ply, SfhHn *sfh) {
+    int ok;
+    int exist;
+    int type;
+    MwsfdColAdj *ca = &ply->colAdj;
+
+    if (SFH_IsSfdHeader(sfh, &ok) == 0 || ok == 0) {
+        return;
+    }
+    if (SFH_IsExistStmId(sfh, 0xE0, &exist) == 0 || exist == 0) {
+        return;
+    }
+    if (SFH_AnlyFtrColType(sfh, 0xE0, &type) == 0) {
+        return;
+    }
+    if (type == 3) {
+        ca->on = 1;
+        MWSFSFX_SetColAdj(ply, 1);
+    } else {
+        MWSFSFX_SetColAdj(ply, 0);
+    }
+}
+
 extern char D_002208D0[]; /* the invalid-handle message */
 void mwsffrm_CheckColAdj(MwsfdPly *ply);
 void mwsffrm_SaveFrmDetail(MwsfdPly *ply, void *frm);

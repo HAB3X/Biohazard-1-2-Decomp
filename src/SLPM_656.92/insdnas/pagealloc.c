@@ -46,7 +46,6 @@ u32 func_006AF320(u32 pages) {
     return ((top + D_006E0AA0) >> D_006E0A90) - D_006E0AA4 < D_006E0AB0 ? old : 0;
 }
 
-#ifdef NON_MATCHING /* 2 of 131 instructions: the new address is added before the page count is stored, not after */
 /* Hands out whole pages for `size` bytes: the first free span big enough, else new pages from the arena. */
 u32 func_006AF398(u32 size) {
     PageSpan *span;
@@ -56,22 +55,30 @@ u32 func_006AF398(u32 size) {
     u32 i;
 
     size = (size + D_006E0A94) & ~D_006E0A94;
-    for (span = D_006E0AB8; span != NULL; span = span->next) {
+    for (span = D_006E0AB8;; span = span->next) {
+        if (span == NULL) {
+            goto searched;
+        }
         if (span->pages >= size) {
-            addr = span->addr;
-            if (span->pages == size) {
-                if (span->next != NULL) {
-                    span->next->prev = span->prev;
-                }
-                span->prev->next = span->next;
-                used = span;
-            } else {
-                span->addr = addr + size;
-                span->pages -= size;
-            }
             break;
         }
     }
+    addr = span->addr;
+    if (span->pages == size) {
+        if (span->next != NULL) {
+            span->next->prev = span->prev;
+        }
+        span->prev->next = span->next;
+        used = span;
+    } else {
+        /* match: a loop note between the two stores keeps the second scheduling pass from moving the address
+           addition above the page-count store */
+        do {
+            span->pages -= size;
+        } while (0);
+        span->addr = addr + size;
+    }
+searched:
     size >>= D_006E0A90;
     if (addr == 0) {
         addr = func_006AF320(size);
@@ -103,4 +110,3 @@ done:
     }
     return addr;
 }
-#endif

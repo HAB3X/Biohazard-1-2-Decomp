@@ -168,3 +168,91 @@ char *parseSec(M2vObj *ctx, char *buf) {
     h->expected_ext_id = 0;
     return buf + ((cnt + (p - buf) * 8 - 57) / 8);
 }
+
+/* Hands n bytes of user data to the stream the current header level selects, in up to two chunks, and runs
+   its callback; at level 3 they are also copied (as many as fit) into the picture user buffer. */
+// src: DW4 src/cri/m2vhdec.c m2vhdec_PutUsrDat
+void m2vhdec_AnalyUd(M2vObj *ctx, char *src, int n) {
+    int idx = ctx->ext.header_level;
+    SfdSj *sj = ctx->usrsj[idx].sj;
+    SfdSjChunk ck;
+    SfdSjChunk ck2;
+    int len;
+
+    if (sj != 0) {
+        sj->vtbl->getChunk(sj, 0, n, &ck);
+        memcpy(ck.data, src, ck.len);
+        sj->vtbl->putChunk(sj, 1, &ck);
+        if (ck.len < n) {
+            sj->vtbl->getChunk(sj, 0, n - ck.len, &ck2);
+            memcpy(ck2.data, src + ck.len, ck2.len);
+            sj->vtbl->putChunk(sj, 1, &ck2);
+        }
+        if (ctx->usrsj[idx].fn != 0) {
+            ctx->usrsj[idx].fn(ctx->usrsj[idx].obj, idx);
+        }
+    }
+    if (idx == 3 && ctx->picusr.buf != 0) {
+        len = ctx->picusr.size;
+        if (n < len) {
+            len = n;
+        }
+        ctx->picusr.len = len;
+        memcpy(ctx->picusr.buf, src, len);
+    }
+}
+
+void m2vhdec_AnalyUd(M2vObj *ctx, char *src, int n);
+// src: DW4 src/cri/m2vhdec.c parseUdsc
+char *parseUdsc(M2vObj *ctx, char *buf) {
+    Mpeg2Ext *h = &ctx->ext;
+    char *p;
+    int cnt;
+    unsigned int acc, nxt, v;
+    int n;
+    int k = 32; /* match: the word width kept in a register */
+
+    h->udsc_count++;
+    p = (char *)((unsigned int)buf & ~3);
+    cnt = (buf - p) << 3;
+    READ_WORD(acc);
+    READ_WORD(nxt);
+    acc <<= cnt;
+    if (cnt != 0) {
+        h->udsc_start_code = acc | (nxt >> (k - cnt));
+        acc = nxt << cnt;
+    } else {
+        h->udsc_start_code = acc;
+        acc = nxt;
+    }
+    READ_WORD(nxt);
+    for (n = 0; n <= 0xFFFFF; n++) {
+        v = acc >> 8;
+        acc <<= 8;
+        if (cnt > 8) {
+            v |= nxt >> (40 - cnt);
+        }
+        if (v == 1) break;
+        cnt += 8;
+        if (cnt >= k) {
+            cnt -= k;
+            acc = nxt << cnt;
+            READ_WORD(nxt);
+        }
+    }
+    m2vhdec_AnalyUd(ctx, buf, n + 4);
+    return buf + ((cnt + (p - buf) * 8 - 57) / 8);
+}
+
+int M2VLIB_CheckHn(M2vObj *hn);
+
+/* Decodes the picture header at the front of the stream joint into the handle's picture attributes. */
+// src: DW4 src/cri/m2vlib.c M2V_DecodePicAtr
+void m2v_DecodePicAtr(M2vObj *hn, SfdSj *sj) {
+    if (M2VLIB_CheckHn(hn) != 0) {
+        M2VERR_SetCode(0, 0xFF03020C);
+        return;
+    }
+    m2vhdec_ParseSj(hn, sj);
+    m2vhdec_SetPicAtr(hn);
+}

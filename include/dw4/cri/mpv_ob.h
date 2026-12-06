@@ -86,7 +86,7 @@ typedef struct MpvHn {
     int skipReq;              /* 832 */
     int skipCnt;              /* 836 */
     SfdSjChunk chunk;         /* 840: the chunk being decoded */
-    char pad848[4];
+    int bitOfs;               /* 848: the bit offset (0..7) of the next unread bit in its byte, left by mpvhdec_DecEscSj and mpvhdec_DecUdscSj */
     int strmType;             /* 852: 0 unknown, 1 MPEG-1, 2 MPEG-2 */
     int stc[3];               /* 856: the three values of the "STCCODE" user data */
     int idcPrec;              /* 868: 3 from the "IDCPREC" user data, else 0 */

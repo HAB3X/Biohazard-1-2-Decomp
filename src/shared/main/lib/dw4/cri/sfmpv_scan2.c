@@ -40,6 +40,36 @@ void sfmpv_GetDtime(SfdPly *player, int unused, int *first, int *second);
 
 void sfmpv_InitFrmObj(SfdSlot *slot, int *ids, int count);
 
+void sfmpv_RingAddRead(SfdPly *player, int n);
+
+/* Skips the video input up to the next delimiter in `mask`, or to three bytes short of its end. */
+// src: DW4 src/cri/sfmpv.c sfmpv_GoDdelim
+void sfmpv_GoDdelim(SfdPly *player, SfdSj *sj, int mask)
+{
+    SfdBufStat area;
+    SfdDelim code;
+    char *p;
+    int n;
+
+    if (SFBUF_RingGetRead(player, player->trn[2].bufIn, &area) != 0)
+        return;
+    if (area.ck0.len == 0)
+        return;
+    p = sfmpv_SearchDelim(&area, mask, &code);
+    if (p == 0) {
+        n = area.ck0.len + area.ck1.len - 3;
+        if (n < 0)
+            n = 0;
+    } else if (p >= area.ck0.data && p < area.ck0.data + area.ck0.len)
+        n = p - area.ck0.data;
+    else if (p >= area.ck1.data && p < area.ck1.data + area.ck1.len)
+        n = p - area.ck1.data + area.ck0.len;
+    else
+        n = 0;
+    sfmpv_RingAddRead(player, n);
+}
+
+
 int sfmpv_ReprocessShc(SfdPly *player, SfdMpv *mpv, int *ok);
 
 SfdRecVideo *sfmpv_GetHd(SfdPly *player);
