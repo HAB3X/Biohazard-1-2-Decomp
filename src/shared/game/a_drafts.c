@@ -4,17 +4,11 @@
 #include "common.h"
 #include "object.h"
 #include "effect.h"
+#include "item.h"
 #include "thing.h"
 #include "options.h"
 #include "game.h"
 
-typedef struct {
-    u8 pad[0x24];
-    s16 count;      /* 0x24 */
-} SlotView;
-
-extern s16 D_0023A7E8;
-extern s16 D_0023A7EC;
 extern u8 *D_003065F8[];
 extern u8 D_006D7190[];
 extern u8 D_003967D6[];
@@ -27,9 +21,11 @@ void EvFlag_PutAsOurs(s32 id, s32 on);
 void initialize_auxiliary_descriptor_route_request_timers_or_scenario_operation(u8 *o);
 void initialize_compact_resource_record_route_request_timers_or_scenario_operation(u8 *o);
 void *memcpy(void *dst, const void *src, u32 n);
-void ItemSlot_SetItem(void *slot, s32 id);
+void ItemSlot_SetItem(ItemSlot *e, s16 id);
 void ItemSlot_UseUp(u8 slot);
 s32 is_idle(void);
+s32 Char_CheckZonesAndIdle(DrawObjFull *o);
+s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(void *o);
 s32 count_active_type3200_instances_with_active_resource_records_candidate(void);
 
 
@@ -93,26 +89,24 @@ s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_by
     return 0;
 }
 
-#ifdef NON_MATCHING   /* three instructions longer than the original */
-s32 consume_type19a_quantity_to_replace_target_content_candidate(SlotView *rec, void *slot, s32 item) {
-    switch (FIELD(rec, u16, 6)) {
-    case 0x19A:
-        if ((s16)item >= 0) {
-            ItemSlot_SetItem(slot, item);
-            rec->count--;
-            if (rec->count > 0) {
-                return 1;
-            }
-            ItemSlot_UseUp(FIELD(rec, u8, 2));
-            return 2;
-        }
-        break;
-    }
-    return 0;
-}
-#endif
+s32 consume_type19a_quantity_to_replace_target_content_candidate(ItemSlot *it, ItemSlot *target, s16 id) {
+    s32 r = 0;
 
-#ifdef NON_MATCHING   /* the original shares more of the return code */
+    if (it->unk6 != 0x19A) {
+        return 0;
+    }
+    if (id >= 0) {
+        ItemSlot_SetItem(target, id);
+        it->unk24--;
+        r = 1;
+        if (it->unk24 <= 0) {
+            ItemSlot_UseUp(it->index);
+            r = 2;
+        }
+    }
+    return r;
+}
+
 s32 reject_room_1b_or_nonvariant_two_room20_in_mode_zero_candidate(u8 variant, u16 room) {
     if (!is_idle()) {
         return 0;
@@ -120,15 +114,13 @@ s32 reject_room_1b_or_nonvariant_two_room20_in_mode_zero_candidate(u8 variant, u
     if (room == 0x1B) {
         return 1;
     }
-    if (variant == 2) {
-        return 0;
-    }
-    if (room == 0x20) {
-        return 1;
+    if (variant != 2) {
+        if (room == 0x20) {
+            return 1;
+        }
     }
     return 0;
 }
-#endif
 
 #ifdef NON_MATCHING   /* a pct < 2 test: the original branches over a jump that carries the flag-word load in its delay slot */
 s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundred_candidate_005C8AB0(DrawObjFull *o) {
@@ -388,24 +380,20 @@ void rewrite_four_digit_resource_codes_and_selection_style_candidate(u8 *job) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* the F80 test is bnez; nop; b exit in the original (the open branch-over class; 15 words differ) */
-s32 Char_CheckZonesAndIdle(DrawObjFull *o);
-s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
-
-s32 allow_narrow_action_interrupt_only_when_ce2_bit80_and_control_mask440(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+s32 allow_narrow_action_interrupt_only_when_ce2_bit80_and_control_mask440(u8 *o) {
+    if (o[2] == 0 && Char_CheckZonesAndIdle((DrawObjFull *)o) != 0) {
         return 1;
     }
-    if (o->unkCE2 & 0x80) {
-        if (FIELD(o, u32, 0xF80) & 0x440) {
-            if (apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o)) {
-                return 1;
-            }
+    if ((o[0xCE2] & 0x80) != 0) {
+        if ((FIELD(o, u32, 0xF80) & 0x440) == 0) {
+            return 0;
+        }
+        if (apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o) != 0) {
+            return 1;
         }
     }
     return 0;
 }
-#endif
 
 #ifdef NON_MATCHING   /* the difference and its absolute value swap v0/a0 (15 words differ) */
 s16 choose_unit_turn_step_inside_signed_limit_or_limit_step_outside_candidate(s16 from, s16 to, s16 limit) {

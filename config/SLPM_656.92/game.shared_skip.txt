@@ -101,6 +101,7 @@ accumulate_actor_contact_response_score_from_damage_word_and_difficulty_candidat
 activate_first_type1e_primary_five_pool_record_at_position_yaw_countdown_candidate  # try.py: 2 of 34 instructions differ
 actor_action_one_state18_align_and_timed_request_candidate  # try.py: 10 of 146 instructions differ
 actor_action_one_states21_22_motion_sequence_candidate  # try.py: 10 of 141 instructions differ
+actor_interaction_completion_dispatch_candidate  # link: undefined reference to `D_004747C0'
 adjust_actor_signed_health_with_mode_clamp_and_zero_result_candidate  # try.py: 67 of 76 instructions differ (45 here)
 adjust_child_position_relative_to_camera_candidate  # try.py: 5 of 30 instructions differ
 adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate  # link: undefined reference to `D_006E2490'
@@ -117,6 +118,7 @@ choose_actor_6c_primary_one_secondary_e_and_reset_timers_candidate  # try.py: 1 
 choose_actor_6d_random_primary_one_substate_candidate  # try.py: 37 of 42 instructions differ (45 here)
 choose_actor_auxiliary_geometry_or_ground_effect_by_four_packed_policies_candidate  # try.py: 1 of 125 instructions differ
 choose_actor_family_next_state_from_contact_policy_and_target_geometry_candidate  # try.py: 138 of 184 instructions differ (195 here)
+choose_initial_motion_then_wait_roster_trigger_and_duration_before_authority_reset  # try.py: 6 of 90 instructions differ
 choose_variant_f_random_primary_one_state_zero_to_two_candidate  # try.py: 23 of 29 instructions differ (31 here)
 classify_actor_command_target_active_and_saved_link_policy_candidate  # try.py: 1 of 21 instructions differ
 classify_interaction_status_from_room_masks_and_scene_slot_state_candidate  # link: undefined reference to `D_004747C0'
@@ -135,9 +137,11 @@ construct_context_attached_type15_effect_with_random_counter_candidate  # bytes:
 construct_secondary_follow_work_with_parent_variant_and_shared_render_callback  # bytes: links, but differs
 construct_type17_effect_for_each_fixed_actor_candidate  # bytes: links, but differs
 consume_actor_cooperation_request_kind2_candidate  # try.py: 193 of 250 instructions differ (240 here)
+consume_matching_primary_inventory_content_with_flag200_candidate  # try.py: 1 of 59 instructions differ
 create_child_render_work_and_optional_parent_matrix_candidate  # try.py: 49 of 75 instructions differ (69 here)
 create_render_work_for_resolved_resource_candidate  # link: uses a discarded function
 create_render_work_with_callback_and_owner_candidate  # bytes: links, but differs
+destroy_first_matching_inventory_content_with_class6_secondary_scan_candidate  # try.py: 65 of 24 instructions differ (68 here)
 dispatch_actor_pose_request_task_with_abort_predicate_candidate  # link: undefined reference to `D_006D5E70'
 dispatch_actor_secondary_action_immediately_candidate  # try.py: 26 of 34 instructions differ (8 here)
 dispatch_actor_secondary_table712550_and_run_internal_motion12_descriptor17_callback  # try.py: 53 of 66 instructions differ (17 here)
@@ -160,8 +164,11 @@ enqueue_render_work_bank_one_candidate  # bytes: links, but differs
 ensure_actor_6c_motion_without_blend_then_advance_one_step_candidate  # link: uses a discarded function
 enter_action_two_state15_for_selected_character_one_candidate  # try.py: 2 of 37 instructions differ
 enter_actor_6edec0_primary_three_and_classify_byte140_candidate  # try.py: 18 of 7 instructions differ (18 here)
+enter_actor_primary_four_response_from_category_health_and_roster_candidate  # try.py: 4 of 55 instructions differ
 face_target_or_enter_state_two_five_when_close_and_admitted  # try.py: 7 of 44 instructions differ
 finalize_room_loading_and_recreate_actor_resource_instances_candidate  # try.py: 92 of 93 instructions differ (76 here)
+finish_actor_interaction_and_clear_room_flags_candidate  # link: undefined reference to `D_004747C0'
+force_recovery_flags_play_motion_25_and_enter_state_four_eight  # try.py: 5 of 53 instructions differ
 func_00547A50  # try.py: 12 of 20 instructions differ (8 here)
 func_00547F30  # try.py: 112 of 120 instructions differ (8 here)
 func_005488B0  # try.py: 39 of 47 instructions differ (8 here)
@@ -221,12 +228,14 @@ func_006D4380  # bytes: links, but differs
 gate_actor_health_adjustment_and_refresh_remote_class_candidate  # try.py: 1 of 59 instructions differ
 gate_related_actor_admission_by_room_owner_authority_candidate  # try.py: 11 of 33 instructions differ (31 here)
 get_resource_template_signed_byte_a_when_flag10_candidate  # try.py: 17 of 43 instructions differ (39 here)
+hold_variant_motion_3a_or_3b_until_roster_trigger_then_state_four_six  # try.py: 13 of 97 instructions differ
 initialize_action3b_then_play_descriptor7101a8_and_park_in_phase_three  # try.py: 1 of 68 instructions differ
 initialize_actor_61c3e0_motion_from_primary_four_recovery_state_candidate  # link: uses a discarded function
 initialize_actor_command_state_one_and_mark_slot_record_candidate  # try.py: 1 of 40 instructions differ
 initialize_actor_primary_four_motion_or_current_action_variant_candidate  # try.py: 1 of 27 instructions differ
 initialize_actor_zero_health_flags_motion2050_and_publish_selector_one_candidate  # try.py: 2 of 40 instructions differ
 initialize_descriptor64_then_tick_animation_in_two_phases_candidate  # link: uses a discarded function
+initialize_directional_reaction_21_or_22_then_route_target_gate_on_completion  # try.py: 4 of 43 instructions differ
 initialize_related_actor_default_or_action_four_motion_candidate  # link: uses a discarded function
 initialize_scenario_service_state_model_arena_and_cleanup_callback_candidate  # try.py: 20 of 33 instructions differ (30 here)
 initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate  # try.py: 47 of 58 instructions differ (67 here)
@@ -245,6 +254,7 @@ play_descriptor2d6_with_bound_task3_and_return_base_candidate  # try.py: 1 of 97
 play_descriptor2dd_then_enter_state74_candidate  # try.py: 1 of 70 instructions differ
 play_descriptor2e1_then_return_base_candidate  # try.py: 1 of 88 instructions differ
 play_descriptor2e3_turn_half_circle_and_enter_state74_candidate  # try.py: 1 of 85 instructions differ
+play_motion_37_then_clear_pose_mode_and_return_to_primary_one  # try.py: 8 of 57 instructions differ
 play_motion_38_in_pose_mode_zero_and_return_to_state_one_zero  # try.py: 2 of 41 instructions differ
 play_motion_3a_plus_variant_in_pose_mode_zero_then_return  # try.py: 3 of 42 instructions differ
 play_motion_52_clear_owner_binding_and_return_to_state_one_zero  # try.py: 2 of 39 instructions differ
@@ -263,6 +273,7 @@ publish_room_grid_object_center_for_masked_slot_adapter_candidate  # try.py: 8 o
 publish_scene_primary_color_adjustment_and_light_block_candidate  # try.py: 58 of 44 instructions differ (102 here)
 queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate  # bytes: links, but differs
 read_relative_target_bearing_or_actor_override_candidate  # link: multiple definition of `read_relative_target_bearing_or_actor_override_candidate'; build/SLPM_656.92
+read_secondary_relative_bearing_or_actor_override_candidate  # try.py: 2 of 30 instructions differ
 read_selected_active_spk_metadata_priority_or_default_99_candidate  # link: uses a discarded function
 refresh_actor_control_and_store_explicit_substate_candidate  # link: undefined reference to `D_0048C01A'
 refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate  # try.py: 53 of 82 instructions differ (78 here)
@@ -327,6 +338,7 @@ set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate  #
 show_motion_eight_then_hold_control_override_with_continuous_animation  # try.py: 8 of 40 instructions differ
 spawn_effect41_at_actor_node_xz_and_actor_height_candidate  # try.py: 29 of 5 instructions differ (29 here)
 spawn_surface81_effect_at_query_height_with_optional_scale_candidate  # try.py: 18 of 43 instructions differ (41 here)
+start_motion_4b_at_frame_forty_six_then_enter_state_four_nine  # try.py: 5 of 50 instructions differ
 switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate  # link: uses a discarded function
 switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate  # try.py: 74 of 75 instructions differ (50 here)
 test_actor_and_related_flag176_bit_zero_candidate  # try.py: 14 of 26 instructions differ (20 here)
@@ -358,6 +370,8 @@ tick_actor_61c3e0_primary_three_motion23_recoil_to_ground_candidate  # link: use
 tick_actor_animation_tracks_candidate  # try.py: 1 of 85 instructions differ
 tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_candidate  # try.py: 4 of 67 instructions differ
 tick_actor_stat_threshold_notification_state_candidate  # link: undefined reference to `start_or_extend_actor_stat_notification_candidate'
+tick_chase_goal_and_turn_until_near_centered_target_or_target_flag_loss  # try.py: 5 of 47 instructions differ
+tick_direct_target_chase_entry_and_admit_loop_on_animation_result  # try.py: 12 of 77 instructions differ
 tick_registered_actor_collision_shapes_and_auxiliary_boundary_candidate  # try.py: 76 of 89 instructions differ (69 here)
 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate  # try.py: 109 of 2 instructions differ (109 here)
 tick_slow_turn_route_recheck_and_route_on_nonpositive_timer  # try.py: 4 of 41 instructions differ

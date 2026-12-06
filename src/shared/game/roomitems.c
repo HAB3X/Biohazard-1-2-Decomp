@@ -121,6 +121,8 @@ ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id);
 ItemSlot *ItemSlot_FindOwned(s16 id, u16 *who);
 DrawObjFull *func_00651300(s32 i);
 void remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, u8 slot);
+void request_resource_qualified_actor_sound_or_class_one_event_remap_candidate(DrawObjFull *o, s32 a);
+s16 ItemSlot_GetFullCount(u8 i);
 void Char_TidyItems(DrawObjFull *o);
 void *allocate_resource_instance_with_delayed_update_callback_candidate(u16 id, s32 a);
 
@@ -133,7 +135,7 @@ void build_matrix_basis_xzy_rotation_candidate(f32 rx, f32 ry, f32 rz, f32 *m);
 void compose_basis_diagonal_scale_from_vector_candidate(f32 *m, f32 *s);
 s32 ItemSlot_TestFlags(u8 item, s32 flag);
 s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
-ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
+static ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 s8 merge_matching_owned_pair_unless_either_at_capacity_candidate(ItemSlot *a, ItemSlot *b);
 s8 swap_pair_quantities_when_second_below_capacity_candidate(ItemSlot *a, ItemSlot *b);
 s8 fill_first_quantity_using_first_template_capacity_candidate(ItemSlot *a, ItemSlot *b);
@@ -1396,17 +1398,6 @@ s8 Item_Combine(u8 ia, u8 ib) {
 }
 #endif
 
-/* Slot e's item type (the empty one, D_00716980[0x80], for none). */
-ItemInfo *ItemSlot_TypeInfo(ItemSlot *e) {
-    if (e == NULL || e->active == 0) {
-        return &D_00716980[0x80];
-    }
-    if (e->type == 0xFF) {
-        return &D_00716980[0x80];
-    }
-    return &D_00716980[e->type];
-}
-
 /* Uses up the carried item in slot i (ItemSlot_RemoveObj, and its thing). */
 void ItemSlot_UseUp(u8 i) {
     ItemSlot *e = &D_003967D0[i];
@@ -1616,4 +1607,135 @@ void ItemSlot_ClearReservations(u8 p) {
             e->unk2A = 0;
         }
     }
+}
+
+s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void func_0034B330(u16 id);
+void route_resource_operation_state_message_candidate(u16 a, u8 b, u8 c);
+void ItemSlot_UseOne(DrawObjFull *o, s32 slot);
+s32 remove_compact_and_destroy_actor_resource_candidate(DrawObjFull *o, s32 slot);
+
+/* Slot e's item type (the empty one, D_00716980[0x80], for none). It is static and defined here, after every
+   function of the file that sits below it in the original, so the compiler knows which registers it leaves alone
+   in the functions below (the original keeps arguments in a2/a3 across calls to it). */
+static ItemInfo *ItemSlot_TypeInfo(ItemSlot *e) {
+    if (e == NULL || e->active == 0) {
+        return &D_00716980[0x80];
+    }
+    if (e->type == 0xFF) {
+        return &D_00716980[0x80];
+    }
+    return &D_00716980[e->type];
+}
+
+void consume_matching_primary_inventory_content_with_flag200_candidate(DrawObjFull *o, u16 item) {
+    s32 i;
+    ItemSlot *it;
+    u8 id;
+
+    if (o == NULL) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        id = ((u8 *)o)[0xC84 + i];
+        if (id != 0) {
+            it = &D_003967D0[id];
+            if (it->unk6 == item && (ItemSlot_TypeInfo(it)->flags & 0x200) != 0) {
+                if (is_locally_controlled_actor_candidate(o) == 1) {
+                    func_0034B330(it->unk6);
+                }
+                if ((ItemSlot_TypeInfo(it)->flags & 0x40000) == 0) {
+                    return;
+                }
+                route_resource_operation_state_message_candidate(it->index, ((u8 *)o)[3], 0);
+                ItemSlot_UseOne(o, it->index);
+                break;
+            }
+        }
+    }
+}
+
+void destroy_first_matching_inventory_content_with_class6_secondary_scan_candidate(DrawObjFull *o, u16 item) {
+    s32 i;
+    ItemSlot *it;
+    u8 id;
+
+    if (o == NULL) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        id = ((u8 *)o)[0xC84 + i];
+        if (id != 0) {
+            it = &D_003967D0[id];
+            if (it->unk6 == item) {
+                route_resource_operation_state_message_candidate(it->index, ((u8 *)o)[3], 2);
+                remove_compact_and_destroy_actor_resource_candidate(o, it->index);
+                return;
+            }
+        }
+    }
+    if (((u8 *)o)[0xB98] == 6) {
+        for (i = 1; i < 0x20; i++) {
+            id = ((u8 *)o)[0xC88 + i];
+            if (id != 0) {
+                it = &D_003967D0[id];
+                if (it->unk6 == item) {
+                    route_resource_operation_state_message_candidate(it->index, ((u8 *)o)[3], 2);
+                    remove_compact_and_destroy_actor_resource_candidate(o, it->index);
+                    return;
+                }
+            }
+        }
+    }
+}
+
+s32 transform_resource_to_template_half_a_when_flag80000_candidate(DrawObjFull *o, s32 slot) {
+    ItemSlot *it;
+    s32 r = 0;
+
+    if (o == NULL) {
+        return 0;
+    }
+    it = &D_003967D0[(u16)slot];
+    if (it->active == 0) {
+        return 0;
+    }
+    if (is_locally_controlled_actor_candidate(o) == 1) {
+        func_0034B330(it->unk6);
+    }
+    if ((ItemSlot_TypeInfo(it)->flags & 0x80000) != 0) {
+        ItemSlot_SetItem(it, FIELD(ItemSlot_TypeInfo(it), s16, 0xA));
+        r = 1;
+    }
+    return r;
+}
+
+s32 replace_depleted_owned_resource_with_template_alternate_candidate(u8 slot, DrawObjFull *o) {
+    s16 alt;
+    u32 fl;
+    s32 r = 0;
+    ItemSlot *it = &D_003967D0[slot];
+
+    if (it->active == 0) {
+        return 0;
+    }
+    if ((u16)it->owner != 0) {
+        fl = ItemSlot_TypeInfo(it)->flags;
+        if ((fl & 1) != 0 && (fl & 0x80000) != 0) {
+            alt = FIELD(ItemSlot_TypeInfo(it), s16, 0xA);
+            if (it->unk24 <= 0 && alt >= 0) {
+                if (it->obj != NULL) {
+                    if ((s8)((ItemObj *)it->obj)->unk1 == 1) {
+                        func_005AE8E0(it->obj);
+                        request_resource_qualified_actor_sound_or_class_one_event_remap_candidate(o, 5);
+                    }
+                }
+                ItemSlot_SetItem(it, alt);
+                it->unk24 = ItemSlot_GetFullCount(slot);
+                queue_actor_selected_weapon_sound_bank_request_candidate(o);
+                r = 1;
+            }
+        }
+    }
+    return r;
 }

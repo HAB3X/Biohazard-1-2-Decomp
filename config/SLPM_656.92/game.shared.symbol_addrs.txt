@@ -3412,3 +3412,4 @@ func_00697430 = 0x006A9D30; // type:func
 func_006BB9C0 = 0x006CB800; // type:func
 func_006C3C20 = 0x006D4060; // type:func
 func_006D3370 = 0x006DD840; // type:func
+func_006657C0 = 0x00675730; // type:func
