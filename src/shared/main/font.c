@@ -1,7 +1,7 @@
 /* Text: a font file (DATA\ROM\FONT\*), glyphs uploaded to GS memory as they're used, one sprite per
    character. Strings are Shift-JIS with two tags: <c n> picks a colour, <p n> centres the line. */
 #ifdef VERSION_F2   /* File 2's name */
-#define func_001B5FB0 func_001B7130
+#define draw_default_font_text_through_buffer_mode_or_direct_glyph_loop_candidate func_001B7130
 #endif
 #include "mh2/ee_stdarg.h"
 #include "system.h"
@@ -10,12 +10,12 @@
 #include "options.h"
 #include "game.h"
 
-void func_001B38B0(u8 *t);
+void deactivate_all_queued_messages_matching_text_candidate(u8 *t);
 
 s32 strlen(const char *s);
 void func_001B4390();
 
-u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
+u32 *append_gs_host_to_local_image_upload_dma_reference_packet_candidate(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
 
 typedef struct {
     s32 encoding;
@@ -59,12 +59,12 @@ typedef struct {
 } TextLines;
 
 extern TextLines D_002F7440;
-void func_001B3400(void);
+void draw_admitted_queued_messages_after_priority_suppression_candidate(void);
 s32 func_001A8AD0(s32 id, s32 slot);
 s32 func_006AC490(void); /* GAME.BIN */
-void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 color);
+void draw_text_runs_with_inline_palette_and_centering_tags_candidate(s32 x, s32 y, s32 size, u8 *text, u8 color);
 extern u8 D_48C024[]; /* (SUBMAIN.BIN) */
-void func_001B3960(void);
+void clear_resident_text_queue_work_only_candidate(void);
 void func_006AE930(void); /* GAME.BIN */
 #define SJIS_LEAD(c) (((c) >= 0x80 && (c) < 0xA0) || ((c) >= 0xE0 && (c) < 0x100))
 extern char D_00231CB8[]; /* "<p >" */
@@ -78,9 +78,9 @@ void func_001B43C0(u8 *s);
 s32 ascii2sjis_sce(u32 c);
 u32 sjis2jis_nec(u32 sj);
 s32 Font_SjisToJis(u32 sjis);
-s32 func_001B6980(s32 id);
+s32 return_disabled_resident_feature_query_zero_candidate(s32 id);
 s32 vsprintf(char *buf, const char *fmt, va_list ap);
-void func_001B5FB0(char *s);
+void draw_default_font_text_through_buffer_mode_or_direct_glyph_loop_candidate(char *s);
 s32 func_001B4030(s32 a, s32 b, s32 c, s32 d);
 extern u16 D_003065E4[];
 extern u8 D_003065BA[];
@@ -95,39 +95,39 @@ s32 func_001B4290(s32 a, s32 b) {
 }
 
 /* Text attributes of the list text currently goes to */
-void func_001B4300(s32 size) {
+void set_active_font_line_and_glyph_advance_size_candidate(s32 size) {
     D_00239F80->size = size;
     D_00239F80->height = size;
 }
 
-void func_001B4320(s32 x, s32 y) {
+void set_active_font_cursor_xy_candidate(s32 x, s32 y) {
     D_00239F80->x = x;
     D_00239F80->y = y;
 }
 
-void func_001B4340(s32 z) {
+void set_active_font_draw_order_word78_candidate(s32 z) {
     D_00239F80->z = z;
 }
 
-void func_001B4360(s32 v) {
+void set_active_font_shadow_suppression_word_candidate(s32 v) {
     D_00239F80->unkA4 = v;
 }
 
-void func_001B4350(s32 v) {
+void set_active_font_control_word_a0_candidate(s32 v) {
     D_00239F80->unkA0 = v;
 }
 
-void func_001B4370(s32 clut) {
+void set_active_font_palette_index_word_candidate(s32 clut) {
     D_00239F80->clutIndex = clut;
 }
 
-void func_001B4380(u32 color) {
+void set_active_font_packed_rgba_candidate(u32 color) {
     D_00239F80->color = color;
 }
 
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* GS packet: an image upload of w x h pixels from src to (dx, dy) in the buffer at dbp. */
-u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h) {
+u32 *append_gs_host_to_local_image_upload_dma_reference_packet_candidate(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h) {
     s32 nibbles;
     u32 n;
     u32 qwc;
@@ -177,7 +177,7 @@ u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s
 #endif
 
 /* GS packet: TEXFLUSH and friends at the start of a list */
-u32 *func_001B55A0(u32 *p, s32 size) {
+u32 *append_font_gs_mode_packet40bytes_candidate(u32 *p, s32 size) {
     s32 m = size - 1;
 
     p[0] = 0x10000003;
@@ -193,8 +193,8 @@ u32 *func_001B55A0(u32 *p, s32 size) {
     return p + 16;
 }
 
-/* The same as func_001B55A0's packet, then the Z buffer register with writes masked. */
-u32 *func_001B5620(u32 *p, s32 size) {
+/* The same as append_font_gs_mode_packet40bytes_candidate's packet, then the Z buffer register with writes masked. */
+u32 *append_font_gs_mode_and_frame_state_packet50bytes_candidate(u32 *p, s32 size) {
     u32 zbp = flPs2State.zbp >> 5;
     u32 zpsm = flPs2State.zPsm;
     s64 m = size - 1;
@@ -215,11 +215,11 @@ u32 *func_001B5620(u32 *p, s32 size) {
 }
 
 /* Upload the palettes */
-u32 *func_001B5860(DrawList *dl, u32 *p) {
+u32 *append_font_palette_upload_references_for_declared_palette_count_candidate(DrawList *dl, u32 *p) {
     u32 i = 0;
 
     for (; i < (u32)dl->cluts; i++) {
-        p = func_001B56E0(p, (u32)((u8 *)dl->clut + (i << 6)), dl->cbp + i, 1, 0, 0, 0, 8, 2);
+        p = append_gs_host_to_local_image_upload_dma_reference_packet_candidate(p, (u32)((u8 *)dl->clut + (i << 6)), dl->cbp + i, 1, 0, 0, 0, 8, 2);
     }
     return p;
 }
@@ -274,7 +274,7 @@ void func_001B3B20(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     D_0029CD80.cbp = tbp + 2;
     for (b = 0; b < 2; b++) {
         D_0029CD80.head[b] = D_00239F78[b];
-        D_0029CD80.buf[b] = func_001B5860(&D_0029CD80, func_001B55A0((u32 *)D_00239F78[b], D_0029CD80.glyphSize));
+        D_0029CD80.buf[b] = append_font_palette_upload_references_for_declared_palette_count_candidate(&D_0029CD80, append_font_gs_mode_packet40bytes_candidate((u32 *)D_00239F78[b], D_0029CD80.glyphSize));
     }
     D_0029CD80.cur = 0;
     D_0029CD80.ptr = D_0029CD80.buf[0];
@@ -311,12 +311,12 @@ void func_001B39B0(u32 mode) {
 ready:
     func_001B3B20(m, buf, 0x200, D_00306590.fontTbp);
     D_00306590.unk16 = 1;
-    func_001B4350(0);
+    set_active_font_control_word_a0_candidate(0);
 }
 #endif
 
 /* Per-frame callbacks */
-void func_001AEC40(void (*fn)(void)) {
+void register_unique_render_callback_up_to_eight(void (*fn)(void)) {
     s32 i;
 
     for (i = 0; i < D_0023BB30; i++) {
@@ -331,7 +331,7 @@ void func_001AEC40(void (*fn)(void)) {
 }
 
 /* Removes a per-frame callback. */
-void func_001AECB0(void (*fn)(void)) {
+void unregister_first_render_callback_and_compact(void (*fn)(void)) {
     s32 i;
 
     for (i = 0; i < D_0023BB30; i++) {
@@ -351,7 +351,7 @@ void func_001AECB0(void (*fn)(void)) {
 }
 
 /* 1 if a line of size at y doesn't cross one above prio and a line is free. */
-static s32 func_001B3490(s32 prio, s32 x, s32 y, s32 size) {
+static s32 admit_text_priority_y_span_only_if_unblocked_and_slot_available_candidate(s32 prio, s32 x, s32 y, s32 size) {
     TextLines *t = &D_002F7440;
     TextLine *l;
     s32 i;
@@ -371,7 +371,7 @@ static s32 func_001B3490(s32 prio, s32 x, s32 y, s32 size) {
 }
 
 /* 0 if text is shown at y already. */
-s32 func_001B3550(s32 x, s32 y, u8 *text) {
+s32 reject_duplicate_active_message_at_same_y_and_text_candidate(s32 x, s32 y, u8 *text) {
     TextLine *l = D_002F7440.line;
     s32 i;
 
@@ -385,15 +385,15 @@ s32 func_001B3550(s32 x, s32 y, u8 *text) {
 
 /* Puts up a line of text (fade 0: at once, else fading in) if nothing above prio is in its way;
    its alpha, or NULL. */
-u8 *func_001B35E0(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text, s32 fade) {
+u8 *create_queued_text_record_and_return_alpha_cell_candidate(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text, s32 fade) {
     TextLines *t = &D_002F7440;
     TextLine *l;
     s32 i;
 
-    if (func_001B3490(prio, x, y, size) == 0) {
+    if (admit_text_priority_y_span_only_if_unblocked_and_slot_available_candidate(prio, x, y, size) == 0) {
         return NULL;
     }
-    if (func_001B3550(x, y, text) == 0) {
+    if (reject_duplicate_active_message_at_same_y_and_text_candidate(x, y, text) == 0) {
         return NULL;
     }
     for (i = 0, l = t->line; i < 32; i++, l++) {
@@ -421,16 +421,16 @@ u8 *func_001B35E0(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text, s32 fad
 }
 
 /* Shows text (no fade), unless it is busy (func_001A8AD0) online and func_006AC490 says the game shows it (prio < 6). */
-void func_001B3720(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text) {
+void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *text) {
     if (func_001A8AD0(2, 0) && D_00306590.unk0 != 0 && prio < 6 && func_006AC490()) {
         return;
     }
-    func_001B35E0(prio, x, y, timer, size, text, 0);
+    create_queued_text_record_and_return_alpha_cell_candidate(prio, x, y, timer, size, text, 0);
 }
 
 /* Shows text at x, y for timer frames (prio 1, no fade) at alpha. */
-void func_001B37E0(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha) {
-    u8 *a = func_001B35E0(1, x, y, timer, size, text, 0);
+void create_priority_one_text_message_and_override_initial_alpha_candidate(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha) {
+    u8 *a = create_queued_text_record_and_return_alpha_cell_candidate(1, x, y, timer, size, text, 0);
 
     if (a != NULL) {
         *a = alpha;
@@ -440,19 +440,19 @@ void func_001B37E0(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha) {
 
 
 /* Drops the text of every line in use that is timed and has a priority. */
-void func_001B3840(void) {
+void remove_nonzero_lifetime_nonzero_priority_messages_by_shared_text_key_candidate(void) {
     TextLine *l = D_002F7440.line;
     s32 i;
 
     for (i = 0; i < 32; i++, l++) {
         if (l->used != 0 && l->timer != 0 && l->prio != 0) {
-            func_001B38B0(l->text);
+            deactivate_all_queued_messages_matching_text_candidate(l->text);
         }
     }
 }
 
 /* Takes away the lines showing text t. */
-void func_001B38B0(u8 *t) {
+void deactivate_all_queued_messages_matching_text_candidate(u8 *t) {
     TextLine *l = D_002F7440.line;
     s32 i = 0;
 
@@ -466,13 +466,13 @@ void func_001B38B0(u8 *t) {
 }
 
 /* Clears every line. */
-void func_001B3960(void) {
+void clear_resident_text_queue_work_only_candidate(void) {
     memset(&D_002F7440, 0, sizeof(TextLines));
 }
 
-void func_001B3920(void) {
+void clear_ui_render_state_and_register_callback_candidate(void) {
     memset(&D_002F7440, 0, sizeof(TextLines));
-    func_001AEC40(func_001B3400);
+    register_unique_render_callback_up_to_eight(draw_admitted_queued_messages_after_priority_suppression_candidate);
 }
 
 /* (empty: debug output, gone from the release) */
@@ -482,15 +482,15 @@ void func_001B2C70(void) {
 void func_001B2C80(void) {
 }
 
-void func_001B2C90(void) {
+void select_font_six_then_reset_text_render_workspace_and_register_draw_callback(void) {
     func_001B39B0(6);
-    func_001B3920();
+    clear_ui_render_state_and_register_callback_candidate();
 }
 
 /* The text is cleared and its drawing taken off the frame's jobs. */
-void func_001B2CC0(void) {
-    func_001B3960();
-    func_001AECB0(func_001B3400);
+void clear_text_queue_and_unregister_message_draw_callback_candidate(void) {
+    clear_resident_text_queue_work_only_candidate();
+    unregister_first_render_callback_and_compact(draw_admitted_queued_messages_after_priority_suppression_candidate);
     if (D_00306590.unk2A == 1) {
         return;
     }
@@ -498,7 +498,7 @@ void func_001B2CC0(void) {
 
 /* Hide lines covered by a higher-priority line */
 /* match: b is set between y and end, and prio declared before them: the original's registers. */
-void func_001B3350(void) {
+void suppress_lower_priority_text_records_on_vertical_overlap_candidate(void) {
     TextLines *t = &D_002F7440;
     TextLine *a = D_002F7440.line;
     TextLine *b;
@@ -525,18 +525,18 @@ void func_001B3350(void) {
     }
 }
 
-void func_001B3400(void) {
+void draw_admitted_queued_messages_after_priority_suppression_candidate(void) {
     TextLine *l;
     s32 i;
 
     if (D_00306590.unk16 != 0 && D_48C024[0] == 0) {
-        func_001B3350();
+        suppress_lower_priority_text_records_on_vertical_overlap_candidate();
         l = D_002F7440.line;
-        func_001B4340(-2);
+        set_active_font_draw_order_word78_candidate(-2);
         i = 0;
         do {
             if (l->used != 0) {
-                func_001B3000(l->x, l->y, l->size, l->text, l->color);
+                draw_text_runs_with_inline_palette_and_centering_tags_candidate(l->x, l->y, l->size, l->text, l->color);
             }
             i++;
             l++;
@@ -545,7 +545,7 @@ void func_001B3400(void) {
 }
 
 /* Once a frame: the lines' timers and fades. */
-void func_001B2D00(void) {
+void advance_queued_text_lifetimes_fades_and_gameplay_ui_gate_candidate(void) {
     TextLine *l;
     s32 i;
     s32 busy;
@@ -558,8 +558,8 @@ void func_001B2D00(void) {
         D_0048BF60.unkBC = 1;
     }
     if (D_00306590.unk2B == 0) {
-        func_001B3960();
-        func_001AECB0(func_001B3400);
+        clear_resident_text_queue_work_only_candidate();
+        unregister_first_render_callback_and_compact(draw_admitted_queued_messages_after_priority_suppression_candidate);
         return;
     }
     busy = func_001A8AD0(2, 0);
@@ -607,7 +607,7 @@ void func_001B2D00(void) {
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 /* Width of a line in half-width units (tags don't count) */
-s32 func_001B2EA0(u8 *s) {
+s32 measure_first_text_line_half_width_units_ignoring_p_and_c_tags_candidate(u8 *s) {
     u8 tag[8];
     s32 n = 0;
     s32 i;
@@ -655,7 +655,7 @@ s32 func_001B2EA0(u8 *s) {
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 /* Draw a string at (x, y); \\n starts a new line at x. */
-void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
+void draw_text_runs_with_inline_palette_and_centering_tags_candidate(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
     u8 tag[8];
     u8 buf[0x200];
     u8 *o;
@@ -674,26 +674,26 @@ void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
     if (text == NULL) {
         return;
     }
-    func_001B4300(size);
-    func_001B4370(0);
+    set_active_font_line_and_glyph_advance_size_candidate(size);
+    set_active_font_palette_index_word_candidate(0);
     colorIndex = 7;
     cx = x;
     buf[0] = 0;
     o = buf;
     centre = 0;
-    func_001B4300(size);
-    func_001B4370(0);
+    set_active_font_line_and_glyph_advance_size_candidate(size);
+    set_active_font_palette_index_word_candidate(0);
     a = (alpha & 0xFF) << 24;
-    func_001B4380(a | (D_0021699C[0] & 0xFFFFFF));
-    func_001B4320(x, y);
+    set_active_font_packed_rgba_candidate(a | (D_0021699C[0] & 0xFFFFFF));
+    set_active_font_cursor_xy_candidate(x, y);
     done = 0;
     half = size / 2;
     for (;;) {
         if (done == 0 && centre != 0) {
-            w = func_001B2EA0(text);
+            w = measure_first_text_line_half_width_units_ignoring_p_and_c_tags_candidate(text);
             if (w != 0) {
                 cx = (640 - w * half) / 2;
-                func_001B4320(cx, y);
+                set_active_font_cursor_xy_candidate(cx, y);
                 done = 1;
             }
         }
@@ -752,8 +752,8 @@ void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
             buf[0] = 0;
             o = buf;
         }
-        func_001B4380(a | (D_00216980[colorIndex] & 0xFFFFFF));
-        func_001B4320(cx, y);
+        set_active_font_packed_rgba_candidate(a | (D_00216980[colorIndex] & 0xFFFFFF));
+        set_active_font_cursor_xy_candidate(cx, y);
     }
     *o = 0;
     if (strlen((char *)buf) != 0) {
@@ -763,7 +763,7 @@ void func_001B3000(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
 #endif
 
 /* Half-width (ASCII, katakana) to the full-width Shift-JIS character (matched in the sf3 library, knjsub.c) */
-s32 func_001B5250(s32 c) {
+s32 remap_single_byte_into_alternate_font_extended_pair_candidate(s32 c) {
     c &= 0xFF;
     if (c < 0x60) {
         return c + 0x7FFF + 0x520;
@@ -777,11 +777,11 @@ s32 func_001B5250(s32 c) {
     return c + 0x7FFF + 0x4FF;
 }
 
-s32 func_001B5160(u32 c, s32 encoding) {
+s32 dispatch_single_byte_font_code_remap_by_format_candidate(u32 c, s32 encoding) {
     if (encoding == 0) {
         return ascii2sjis_sce(c);
     }
-    return func_001B5250(c);
+    return remap_single_byte_into_alternate_font_extended_pair_candidate(c);
 }
 
 /* Glyph number of a character's JIS code: its cell within the row */
@@ -790,7 +790,7 @@ static inline s32 JisCell(u32 v) {
 }
 
 /* The character's glyph number in the font: row * 94 + cell of its JIS code. */
-u32 func_001B50D0(u32 c, s32 encoding) {
+u32 map_font_character_pair_to_94_column_glyph_index_candidate(u32 c, s32 encoding) {
     u32 r;
 
     if (encoding == 0) {
@@ -878,7 +878,7 @@ u8 *func_001B4A60(DrawList *dl, u32 g, u8 *dst) {
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 /* GS packet: upload the glyph and draw it as a sprite at the list's position */
-u32 *func_001B58E0(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
+u32 *append_font_texture_reference_and_textured_glyph_packet_candidate(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
     s32 ox;
     s32 oy;
     s32 x;
@@ -889,7 +889,7 @@ u32 *func_001B58E0(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
     u32 w;
     u32 tw;
 
-    p = func_001B56E0(p, (u32)glyph, dl->tbp, 1, 20, 0, 0, dl->glyphSize, dl->glyphSize);
+    p = append_gs_host_to_local_image_upload_dma_reference_packet_candidate(p, (u32)glyph, dl->tbp, 1, 20, 0, 0, dl->glyphSize, dl->glyphSize);
     ox = (0x1000 - flPs2State.width) / 2;
     oy = (0x1000 - flPs2State.dispHeight) / 2;
     adv = dl->size >> half;
@@ -969,13 +969,13 @@ void func_001B43C0(u8 *s) {
             half = 0;
             ch = (c << 8) | c2;
         } else {
-            ch = func_001B5160(c, dl->encoding);
+            ch = dispatch_single_byte_font_code_remap_by_format_candidate(c, dl->encoding);
             half = 1;
         }
-        g = func_001B50D0(ch, dl->encoding);
+        g = map_font_character_pair_to_94_column_glyph_index_candidate(ch, dl->encoding);
         if (g < (u32)dl->glyphs) {
             glyph = func_001B4960(dl, g);
-            if (dl->unkA4 == 0 && D_00306590.online != 3 && func_001B6980(0x50) == 0) {
+            if (dl->unkA4 == 0 && D_00306590.online != 3 && return_disabled_resident_feature_query_zero_candidate(0x50) == 0) {
                 sx = dl->x;
                 scol = dl->color;
                 sy = dl->y;
@@ -984,7 +984,7 @@ void func_001B43C0(u8 *s) {
                 dl->x += 2;
                 dl->y += 2;
                 dl->z--;
-                p = func_001B58E0(dl, p, glyph, half);
+                p = append_font_texture_reference_and_textured_glyph_packet_candidate(dl, p, glyph, half);
                 dl->color = scol;
                 dl->x = sx;
                 dl->y = sy;
@@ -993,7 +993,7 @@ void func_001B43C0(u8 *s) {
                     goto next;
                 }
             }
-            p = func_001B58E0(dl, p, glyph, half);
+            p = append_font_texture_reference_and_textured_glyph_packet_candidate(dl, p, glyph, half);
             dl->count++;
         }
     next:
@@ -1036,9 +1036,9 @@ u8 *func_001B4600(char *s, u8 *p) {
                 dl->unk84 = 1;
             }
         } else {
-            c = func_001B5160((u8)c, dl->encoding);
+            c = dispatch_single_byte_font_code_remap_by_format_candidate((u8)c, dl->encoding);
         }
-        g = func_001B50D0(c, dl->encoding);
+        g = map_font_character_pair_to_94_column_glyph_index_candidate(c, dl->encoding);
         if (g < dl->glyphs) {
             p = func_001B4A60(dl, g, p);
         }
@@ -1046,10 +1046,10 @@ u8 *func_001B4600(char *s, u8 *p) {
     return p;
 }
 
-u32 *func_001B55A0(u32 *p, s32 size);
-u32 *func_001B5860(DrawList *dl, u32 *p);
-u32 *func_001B58E0(DrawList *dl, u32 *p, u8 *glyph, s32 half);
-u32 *func_001B5BE0(u32 *p, u32 n);
+u32 *append_font_gs_mode_packet40bytes_candidate(u32 *p, s32 size);
+u32 *append_font_palette_upload_references_for_declared_palette_count_candidate(DrawList *dl, u32 *p);
+u32 *append_font_texture_reference_and_textured_glyph_packet_candidate(DrawList *dl, u32 *p, u8 *glyph, s32 half);
+u32 *end_font_packet_segment_and_link_into_dma_chain_candidate(u32 *p, u32 n);
 u8 *func_001B4960(DrawList *dl, s32 glyph);
 
 /* Draws s at the main list's pen without a shadow, if its buffer has room. A newline goes back to the starting x;
@@ -1069,7 +1069,7 @@ void func_001B47A0(char *s) {
         return;
     }
     p = dl->ptr;
-    p = func_001B5BE0(func_001B5860(dl, func_001B55A0(p, dl->glyphSize)), (u32)p);
+    p = end_font_packet_segment_and_link_into_dma_chain_candidate(append_font_palette_upload_references_for_declared_palette_count_candidate(dl, append_font_gs_mode_packet40bytes_candidate(p, dl->glyphSize)), (u32)p);
     head = p;
     dl->unk50 -= 0x170;
     x0 = dl->x;
@@ -1094,18 +1094,18 @@ void func_001B47A0(char *s) {
             half = 0;
             c = (c << 8) | c2;
         } else {
-            c = func_001B5160((u8)c, dl->encoding);
+            c = dispatch_single_byte_font_code_remap_by_format_candidate((u8)c, dl->encoding);
             half = 1;
         }
-        g = func_001B50D0(c, dl->encoding);
+        g = map_font_character_pair_to_94_column_glyph_index_candidate(c, dl->encoding);
         if (g < (u32)dl->glyphs) {
-            p = func_001B58E0(dl, p, func_001B4960(dl, g), half);
+            p = append_font_texture_reference_and_textured_glyph_packet_candidate(dl, p, func_001B4960(dl, g), half);
             dl->unk50 -= 0x120;
             dl->count++;
         }
         dl->x += dl->size >> half;
     }
-    p = func_001B5BE0(p, (u32)head);
+    p = end_font_packet_segment_and_link_into_dma_chain_candidate(p, (u32)head);
     dl->unk50 -= 0x10;
     dl->ptr = p;
 }
@@ -1113,7 +1113,7 @@ void func_001B47A0(char *s) {
 /* The glyph for a Unicode character: a 256-entry page table at the start of the font, then
    pages of 256 u16 glyph numbers (+1, 0 = none). Missing ones become '?' when the font has
    all of Unicode. */
-s32 func_001B53D0(DrawList *dl, u32 c) {
+s32 lookup_font_codepoint_in_two_level_byte_page_map_with_optional_question_fallback_candidate(DrawList *dl, u32 c) {
     u8 *font = dl->font;
     u8 page = font[(c >> 8) & 0xFF];
     u16 g;
@@ -1127,16 +1127,17 @@ s32 func_001B53D0(DrawList *dl, u32 c) {
     if (dl->unicode == 0) {
         return 0;
     }
-    return func_001B53D0(dl, '?');
+    return lookup_font_codepoint_in_two_level_byte_page_map_with_optional_question_fallback_candidate(dl, '?');
 }
 
 s32 func_001B5440(DrawList *dl, u32 glyph) {
     return glyph < dl->glyphCount;
 }
 
-#ifdef NON_MATCHING /* the Shift-JIS lead-byte test is laid out differently */
 /* Bytes in the character at s, | 0x10 when the font has no glyph for it (0 at the end). */
-s32 func_001B5450(u8 *s) {
+// src: SF3 src/anniversary/sf33rd/Source/PS2/mc/knjsub.c KnjCheckCode
+/* likely: KnjCheckCode (medium; SF3's function of the same shape in its kanji drawing) */
+s32 classify_next_font_character_byte_span_and_full_width_flag_candidate(u8 *s) {
     s32 n;
     DrawList *dl = &D_0029CD80;
     u32 c = *s;
@@ -1145,20 +1146,17 @@ s32 func_001B5450(u8 *s) {
     if (c == 0) {
         return 0;
     }
-    n = 2;
     if (dl->encoding != 2) {
-        if (c >= 0x80 && c < 0xC0) {
-            return 0x12;
-        }
-        if (c >= 0xE0 && c < 0x100) {
+        if (((c >= 0x80) && (c <= 0xBF)) || ((c >= 0xE0) && (c < 0x100))) {
             return 0x12;
         }
         return 1;
     }
     if (c < 0x80) {
         n = 1;
-    } else if (c >= 0xC0 && c < 0xE0) {
-    } else if (c >= 0xE0 && c < 0xF0) {
+    } else if ((c >= 0xC0) && (c < 0xE0)) {
+        n = 2;
+    } else if ((c >= 0xE0) && (c < 0xF0)) {
         n = 3;
     } else {
         return 1;
@@ -1166,18 +1164,18 @@ s32 func_001B5450(u8 *s) {
     u = utf82unicode((const u8 **)&s);
     if (dl->unicode == 0) {
         if (u < 0x10) {
-            return n | 0x10;
+            n |= 0x10;
+            return n;
         }
         if (u < 0x80) {
             return n;
         }
     }
-    if (!func_001B5440(dl, func_001B53D0(dl, u))) {
+    if (func_001B5440(dl, lookup_font_codepoint_in_two_level_byte_page_map_with_optional_question_fallback_candidate(dl, u)) == 0) {
         n |= 0x10;
     }
     return n;
 }
-#endif
 
 /* Empty hooks (the first answers 1). */
 s32 func_001B5ED0(void) {
@@ -1202,18 +1200,18 @@ void func_001B5F20(void) {
 void func_001B5F30(void) {
 }
 
-/* The text attributes again (a second set of setters, func_001B4300's family) */
-void func_001B5F40(u32 size, u32 height) {
+/* The text attributes again (a second set of setters, set_active_font_line_and_glyph_advance_size_candidate's family) */
+void set_active_font_horizontal_and_vertical_glyph_sizes_candidate(u32 size, u32 height) {
     D_00239F80->size = size;
     D_00239F80->height = height;
 }
 
-void func_001B5F60(s32 x, s32 y) {
+void set_active_font_cursor_xy_second_entry_candidate(s32 x, s32 y) {
     D_00239F80->x = x;
     D_00239F80->y = y;
 }
 
-void func_001B5F80(s32 z) {
+void set_active_font_draw_order_second_entry_candidate(s32 z) {
     D_00239F80->z = z;
 }
 
@@ -1227,7 +1225,7 @@ void flSndOutputMode(u32 color) {
 
 /* Draws s at the main list's pen: with a shadow when the list is drawn straight (unk0), else glyph by glyph
    while there is room. */
-void func_001B5FB0(char *s) {
+void draw_default_font_text_through_buffer_mode_or_direct_glyph_loop_candidate(char *s) {
     s32 x0;
     u32 *p;
     s32 half;
@@ -1271,15 +1269,15 @@ void func_001B5FB0(char *s) {
             half = 0;
             c = (c << 8) | c2;
         } else {
-            c = func_001B5160((u8)c, dl->encoding);
+            c = dispatch_single_byte_font_code_remap_by_format_candidate((u8)c, dl->encoding);
             half = 1;
         }
-        g = func_001B50D0(c, dl->encoding);
+        g = map_font_character_pair_to_94_column_glyph_index_candidate(c, dl->encoding);
         if (g < (u32)dl->glyphs) {
             if (dl->count >= dl->maxGlyphs) {
                 break;
             }
-            p = func_001B58E0(dl, p, func_001B4960(dl, g), half);
+            p = append_font_texture_reference_and_textured_glyph_packet_candidate(dl, p, func_001B4960(dl, g), half);
             dl->count++;
         }
         dl->x += dl->size >> half;
@@ -1287,8 +1285,8 @@ void func_001B5FB0(char *s) {
     dl->ptr = p;
 }
 
-/* printf through func_001B5FB0. */
-void func_001B6180(const char *fmt, ...) {
+/* printf through draw_default_font_text_through_buffer_mode_or_direct_glyph_loop_candidate. */
+void format_variadic_text_into_stack_buffer_then_draw_default_font_candidate(const char *fmt, ...) {
     char buf[0x200];
     char *p;
     va_list ap;
@@ -1297,18 +1295,18 @@ void func_001B6180(const char *fmt, ...) {
     p = buf;
     p += vsprintf(p, fmt, ap);
     *p = 0;
-    func_001B5FB0(buf);
+    draw_default_font_text_through_buffer_mode_or_direct_glyph_loop_candidate(buf);
 }
 
 /* Starts the draw list again from its first buffer. */
-void func_001B42D0(void) {
+void reset_default_font_state_and_two_saved_resource_cursors_candidate(void) {
     D_0029CD80.unk0 = 1;
     D_0029CD80.ptr = (u32 *)D_0029CD80.head[0];
     D_0029CD80.unk50 = D_0029CD80.unk9C;
 }
 
 /* Ends the packet at p with an end tag, queues n for the VIF1 channel, and gives where the next one goes. */
-u32 *func_001B5BE0(u32 *p, u32 n) {
+u32 *end_font_packet_segment_and_link_into_dma_chain_candidate(u32 *p, u32 n) {
     p[0] = 0xF0000000;
     p[1] = 0;
     p[2] = 0;
@@ -1334,10 +1332,10 @@ typedef struct {
 
 extern DebugFont D_0029CC80;
 
-u64 *func_001B2B80(u64 *p, s32 code, u32 color, s32 x, s32 y, s32 z, s32 w, s32 h);
+u64 *append_single_eight_pixel_atlas_glyph_sprite_data_and_return_next_cursor(u64 *p, s32 code, u32 color, s32 x, s32 y, s32 z, s32 w, s32 h);
 
 /* Prints a string at the cursor, wrapping at 640 and stopping below 448. */
-void func_001B29F0(const char *str) {
+void append_debug_ascii_glyph_packets_with_wrap_newline_and_budget(const char *str) {
     const char *s;
     u64 *p;
     u32 left;
@@ -1373,7 +1371,7 @@ void func_001B29F0(const char *str) {
                 }
             }
             if (f->count < f->max && c >= 0x10 && c != ' ') {
-                p = func_001B2B80(p, c, f->color, x, y, f->z, f->cw, f->ch);
+                p = append_single_eight_pixel_atlas_glyph_sprite_data_and_return_next_cursor(p, c, f->color, x, y, f->z, f->cw, f->ch);
                 f->count++;
             }
             x += f->cw;
@@ -1386,7 +1384,7 @@ void func_001B29F0(const char *str) {
 
 /* A glyph sprite of the 8x8 font sheet (16 per row) at pixels (x, y), w by h: colour, then the two
    corners' UV and XYZ. Returns the next packet slot. */
-u64 *func_001B2B80(u64 *p, s32 code, u32 color, s32 x, s32 y, s32 z, s32 w, s32 h) {
+u64 *append_single_eight_pixel_atlas_glyph_sprite_data_and_return_next_cursor(u64 *p, s32 code, u32 color, s32 x, s32 y, s32 z, s32 w, s32 h) {
     s32 u = (code % 16) * 8;
     s32 v = (code / 16) * 8;
     s32 x0 = (x << 4) + 0x6C00;

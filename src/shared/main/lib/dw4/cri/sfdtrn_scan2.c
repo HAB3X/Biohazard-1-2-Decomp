@@ -61,7 +61,7 @@ int SFTRN_IsSetup(void *sfd, int index)  {
     return hn->trn[0].fns != 0;
 }
 
-void func_001779A0(char *hn, int n, int v) {
+void Sofdec_set_component_cached_status_word_four_candidate(char *hn, int n, int v) {
     hn += n * 0x44;
     *(int *)(hn + 0x1AA4) = v;
 }

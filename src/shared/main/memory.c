@@ -12,7 +12,7 @@ u32 mflRetrieve(s32 handle);
 s32 mflRelease(s32 handle);
 u32 mflCompact(void);
 void flPS2DmaTerminate(void);
-void func_0018BAE0(void);
+void refresh_all_live_render_resource_dma_relocations(void);
 void flCompact(void);
 
 /* DMA packet groups kept in movable memory: after the memory is compacted their chains'
@@ -192,9 +192,9 @@ void flPS2GetMLCLAY(FlPacketGroup *g, void *mesh);
 #define TEX_REGS(p) (u64 *)((p) + 0x40), (u64 *)((p) + 0x50), (u64 *)((p) + 0x60), (u64 *)((p) + 0x70), \
                     (u64 *)((p) + 0x80), (u64 *)((p) + 0x90)
 
-s32 func_0019CD70(s32 n, s32 *handles);
+s32 ensure_packed_texture_palette_list_resident_and_queue_upload_flush_candidate(s32 n, s32 *handles);
 u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
-void func_00189618(u128 *src, u128 *dst, s32 n);
+void copy_quadwords_forward_nonzero_count(u128 *src, u128 *dst, s32 n);
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 s32 func_0018BC50(u32 n, s32 unused);
 void flmatInvert(f32 *out, const f32 *m);
@@ -236,13 +236,13 @@ typedef struct {
 } MotionTmp;
 
 s32 Mem_Alloc(u32 size, s32 unused);
-void func_00192C00(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz);
+void rebuild_node_tree_matrices_with_parent_scale_compensation_candidate(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz);
 void flmatMakeScale(f32 x, f32 y, f32 z, f32 *m);
 void flmatInit(f32 *m);
 void flmatMul33_2(f32 *a, const f32 *b);
 void flmatMul2(f32 *a, const f32 *b);
 void Mtx_Mul(f32 *out, const f32 *a, const f32 *b);
-void func_001896F0(u128 *src, u128 *dst, s32 n); /* copies n matrices (assembly) */
+void copy_positive_count_of_aligned_64byte_blocks(u128 *src, u128 *dst, s32 n); /* copies n matrices (assembly) */
 s32 func_00192F30(FlBone **bones, s32 skel, s32 a, s32 mode);
 s32 func_00192D30(FlBone *bones, s32 skel, s32 a, s32 mode);
 extern f32 flPS2INITMATRIX[4][4];
@@ -271,7 +271,7 @@ typedef struct {
 s32 flInitPostureHierarchySISub(FlBone *b, f32 sx, f32 sy, f32 sz, f32 *parent);
 s32 flInitPostureHierarchyMAYASub(FlBone *b, f32 sx, f32 sy, f32 sz, f32 *parent);
 s32 flGetHierarchyData2(FlBone *b, u8 *skel, s32 i);
-void func_00193070(FlBone **bones, FlBone *b, FlBone *parent);
+void resolve_pointer_array_node_child_sibling_indices_into_parent_links_candidate(FlBone **bones, FlBone *b, FlBone *parent);
 s32 flInitPostureHierarchySI(FlBone *b);
 s32 flInitPostureHierarchyMAYA(FlBone *b);
 void flGetHierarchy3_sub(FlBone *bones, FlBone *b, FlBone *parent);
@@ -380,12 +380,12 @@ u32 flPS2GetSystemBuffAdrs(s32 handle) {
 void flCompact(void) {
     flPS2DmaTerminate();
     mflCompact();
-    func_0018BAE0();
+    refresh_all_live_render_resource_dma_relocations();
 }
 
 /* Moves a group's chains after its memory moved: each NEXT tag's address follows the new base. */
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
-void func_0018BB50(FlPacketGroup *g) {
+void reresolve_resource_base_and_patch_admitted_dma_chain_addresses(FlPacketGroup *g) {
     u32 old = g->base;
     u32 i;
     u32 *start;
@@ -427,14 +427,14 @@ void func_0018BB50(FlPacketGroup *g) {
 
 /* Relocates every packet group that has memory. */
 /* Relocates every packet group that has memory. */
-void func_0018BAE0(void) {
+void refresh_all_live_render_resource_dma_relocations(void) {
     s32 i;
 
     for (i = 0; i < 0x280; i++) {
         FlPacketGroup *g = &D_0023BA2C[i];
 
         if (g->used != 0 && g->mem != 0) {
-            func_0018BB50(g);
+            reresolve_resource_base_and_patch_admitted_dma_chain_addresses(g);
         }
     }
 }
@@ -1228,7 +1228,7 @@ static inline u32 U32Val(u32 v) {
 
 /* A packet group from a converted mesh (MeshOut, chunk.c) in this layout: its number (1-based),
    0 when it couldn't be built. Unless layout bit 2, a copy of the mesh is kept with it. */
-s32 func_00189790(u32 *mesh, u32 layout) {
+s32 allocate_clay_render_resource_copy_optional_source_and_initialize_candidate(u32 *mesh, u32 layout) {
     u32 i;
     FlPacketGroup *g;
     u8 *p;
@@ -1344,21 +1344,21 @@ s32 func_0018BC50(u32 n, s32 unused) {
             Model_CollectTextures(g, 0);
         }
         if (g->ntex != 0) {
-            func_0019CD70(g->ntex, g->texList);
+            ensure_packed_texture_palette_list_resident_and_queue_upload_flush_candidate(g->ntex, g->texList);
             flPS2RetouchMaterialTexData(g->count, ((VuProg *)g->unk4C)->matKind, buf, g->tex);
         }
     } else if (g->layout & 2) {
         buf = flPS2GetSystemTmpBuff(g->unk28, 0x10);
-        func_00189618((u128 *)(base + g->heads), (u128 *)buf, (u32)g->unk28 >> 4);
+        copy_quadwords_forward_nonzero_count((u128 *)(base + g->heads), (u128 *)buf, (u32)g->unk28 >> 4);
         if (g->ntex != 0) {
-            func_0019CD70(g->ntex, g->texList);
+            ensure_packed_texture_palette_list_resident_and_queue_upload_flush_candidate(g->ntex, g->texList);
             flPS2RetouchMaterialTexData(g->count, ((VuProg *)g->unk4C)->matKind, buf, g->tex);
         }
     } else {
         buf = flPS2GetSystemTmpBuff(g->unk28, 0x10);
         Model_CollectTextures(g, 0);
         if (g->ntex != 0) {
-            func_0019CD70(g->ntex, g->texList);
+            ensure_packed_texture_palette_list_resident_and_queue_upload_flush_candidate(g->ntex, g->texList);
         }
         Model_BuildPartPackets(g, g->count, ((VuProg *)g->unk4C)->matKind, (u8 *)buf, g->unk60);
     }
@@ -1451,7 +1451,7 @@ static asm void flPS2matMul2(f32 *dst, f32 *ab, f32 *a, f32 *b, f32 *c) {
 /* clang-format on */
 
 /* out = a * b (4x4, rows). */
-static void func_00198AE0(f32 *out, const f32 *a, const f32 *b) {
+static void multiply_matrix4_to_output_candidate(f32 *out, const f32 *a, const f32 *b) {
     /* clang-format off */
     asm {
         .set noreorder
@@ -1522,7 +1522,7 @@ static void PS2SHADER_ADD_LIGHTVECP1(f32 *out, f32 *f, const f32 *m, const f32 *
 }
 
 /* The ambient colour into a, the light's (times s, at most s; alpha 128) into b. */
-static void func_00199380(f32 *a, f32 *b, f32 s) {
+static void copy_first_light_direction_and_scale_upper_clamp_its_color_candidate(f32 *a, f32 *b, f32 s) {
     a[0] = D_00276664[0];
     a[1] = D_00276664[1];
     a[2] = D_00276664[2];
@@ -1543,7 +1543,7 @@ static void func_00199380(f32 *a, f32 *b, f32 s) {
 }
 
 /* Rows 0, 1 and 3 of the scratchpad matrix at 0x3FC0. */
-static void func_00199430(f32 *out) {
+static void copy_three_noncontiguous_scratchpad_render_vectors_candidate(f32 *out) {
     f32 *m = (f32 *)PS2_SPR(0x70003FC0);
 
     /* clang-format off */
@@ -1734,7 +1734,7 @@ static void PS2SHADER_ADD_LIGHTCOL3(f32 *out, f32 s) {
 }
 
 /* Packet header for the simplest unlit program: the ambient colour (scaled) and the matrices. */
-u32 func_001994B0(FlPacketGroup *g, u32 code, u32 buf) {
+u32 build_c0_matrix_parameter_chain_for_render_descriptor_candidate(FlPacketGroup *g, u32 code, u32 buf) {
     f32 m[16];
     u32 *p = (u32 *)flPS2GetSystemTmpBuff(0xC0, 0x10);
     f32 *f = (f32 *)p;
@@ -1751,7 +1751,7 @@ u32 func_001994B0(FlPacketGroup *g, u32 code, u32 buf) {
     f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
     f[11] = D_002772B0[3];
     flPS2matMul2(f + 12, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 28, m, (f32 *)&flPS2CLIPPROJ);
+    multiply_matrix4_to_output_candidate(f + 28, m, (f32 *)&flPS2CLIPPROJ);
     p[44] = code | 0x15000000;
     p[45] = 0;
     p[46] = 0;
@@ -1781,7 +1781,7 @@ u32 func_00199AC0(FlPacketGroup *g, u32 code, u32 buf) {
     f[14] = D_002772A0[2];
     f[15] = D_002772A0[3];
     flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    multiply_matrix4_to_output_candidate(f + 32, m, (f32 *)&flPS2CLIPPROJ);
     p[48] = code | 0x15000000;
     p[49] = 0;
     p[50] = 0;
@@ -1811,8 +1811,8 @@ u32 func_00199C10(FlPacketGroup *g, u32 code, u32 buf) {
     f[14] = D_002772A0[2];
     f[15] = D_002772A0[3];
     flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
-    func_00199430(f + 48);
+    multiply_matrix4_to_output_candidate(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 48);
     p[60] = code | 0x15000000;
     p[61] = 0;
     p[62] = 0;
@@ -1842,8 +1842,8 @@ u32 func_00199D60(FlPacketGroup *g, u32 code, u32 buf) {
     f[14] = D_002772A0[2];
     f[15] = D_002772A0[3];
     flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
-    func_00199430(f + 48);
+    multiply_matrix4_to_output_candidate(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 48);
     f[60] = D_0023BA84;
     f[61] = 1.0f / (D_0023BA84 - D_0023BA88);
     p[62] = 0;
@@ -1877,8 +1877,8 @@ u32 func_00199EE0(FlPacketGroup *g, u32 code, u32 buf) {
     f[14] = D_002772A0[2];
     f[15] = D_002772A0[3];
     flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
-    func_00199430(f + 48);
+    multiply_matrix4_to_output_candidate(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 48);
     *(Mat44 *)(f + 64) = flPS2VIEWPORT;
     f[60] = D_0023BA84;
     f[61] = 1.0f / (D_0023BA84 - D_0023BA88);
@@ -1913,7 +1913,7 @@ u32 func_0019A090(FlPacketGroup *g, u32 code, u32 buf) {
     f[14] = D_002772A0[2];
     f[15] = D_002772A0[3];
     flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    multiply_matrix4_to_output_candidate(f + 32, m, (f32 *)&flPS2CLIPPROJ);
     *(Mat44 *)(f + 48) = flPS2VIEWPORT;
     p[64] = code | 0x15000000;
     p[65] = 0;
@@ -1923,7 +1923,7 @@ u32 func_0019A090(FlPacketGroup *g, u32 code, u32 buf) {
 }
 
 /* Three directional lights: ambient, matrices, light directions and colour, UV scroll. */
-u32 func_001995D0(FlPacketGroup *g, u32 code, u32 buf) {
+u32 build_160_matrix_summed_light_and_scratch_parameter_chain_candidate(FlPacketGroup *g, u32 code, u32 buf) {
     f32 m[16];
     f32 v[12];
     u32 *p = (u32 *)flPS2GetSystemTmpBuff(0x160, 0x10);
@@ -1941,7 +1941,7 @@ u32 func_001995D0(FlPacketGroup *g, u32 code, u32 buf) {
     f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
     f[11] = D_002772B0[3];
     flPS2matMul2(f + 12, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 28, m, (f32 *)&flPS2CLIPPROJ);
+    multiply_matrix4_to_output_candidate(f + 28, m, (f32 *)&flPS2CLIPPROJ);
     v[0] = -D_00276694[0];
     v[1] = -D_00276694[1];
     v[2] = -D_00276694[2];
@@ -1953,7 +1953,7 @@ u32 func_001995D0(FlPacketGroup *g, u32 code, u32 buf) {
     v[10] = -D_00276764[2];
     PS2SHADER_ADD_LIGHTVECD3(f + 44, (f32 *)PS2_SPR(0x70003700), v);
     PS2SHADER_ADD_LIGHTCOL3(f + 56, ((VuProg *)g->unk4C)->unk24);
-    func_00199430(f + 72);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 72);
     p[84] = code | 0x15000000;
     p[85] = 0;
     p[86] = 0;
@@ -1980,7 +1980,7 @@ u32 func_001998C0(FlPacketGroup *g, u32 code, u32 buf) {
     f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
     f[11] = D_002772B0[3];
     flPS2matMul2(f + 12, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 28, m, (f32 *)&flPS2CLIPPROJ);
+    multiply_matrix4_to_output_candidate(f + 28, m, (f32 *)&flPS2CLIPPROJ);
     v[0] = -D_00276694[0];
     v[1] = -D_00276694[1];
     v[2] = -D_00276694[2];
@@ -1992,7 +1992,7 @@ u32 func_001998C0(FlPacketGroup *g, u32 code, u32 buf) {
     v[10] = -D_00276764[2];
     PS2SHADER_ADD_LIGHTVECD3(f + 44, (f32 *)PS2_SPR(0x70003700), v);
     PS2SHADER_ADD_LIGHTCOL3(f + 56, ((VuProg *)g->unk4C)->unk24);
-    func_00199430(f + 72);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 72);
     f[84] = D_0023BA84;
     f[85] = 1.0f / (D_0023BA84 - D_0023BA88);
     p[86] = 0;
@@ -2032,15 +2032,15 @@ u32 func_0019B550(FlPacketGroup *g, u32 code, u32 buf) {
     p[18] = 0;
     p[19] = 0;
     flPS2matMul2(f + 20, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 36, m, (f32 *)&flPS2CLIPPROJ);
+    multiply_matrix4_to_output_candidate(f + 36, m, (f32 *)&flPS2CLIPPROJ);
     *(Mat44 *)(f + 52) = flPS2VIEWPORT;
-    func_00199430(f + 68);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 68);
     v[0] = D_002766A0[0];
     v[3] = 1.0f;
     v[1] = D_002766A0[1];
     v[2] = D_002766A0[2];
     PS2SHADER_ADD_LIGHTVECP1(f + 80, f + 92, PS2_SPR(0x70003700), v);
-    func_00199380(f + 96, f + 100, ((VuProg *)g->unk4C)->unk24);
+    copy_first_light_direction_and_scale_upper_clamp_its_color_candidate(f + 96, f + 100, ((VuProg *)g->unk4C)->unk24);
     p[104] = code | 0x15000000;
     p[105] = 0;
     p[106] = 0;
@@ -2071,15 +2071,15 @@ u32 func_0019B760(FlPacketGroup *g, u32 code, u32 buf) {
     f[14] = D_002772A0[2];
     f[15] = D_002772A0[3];
     flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    multiply_matrix4_to_output_candidate(f + 32, m, (f32 *)&flPS2CLIPPROJ);
     *(Mat44 *)(f + 48) = flPS2VIEWPORT;
-    func_00199430(f + 64);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 64);
     v[0] = D_002766A0[0];
     v[3] = 1.0f;
     v[1] = D_002766A0[1];
     v[2] = D_002766A0[2];
     PS2SHADER_ADD_LIGHTVECP1(f + 76, f + 88, PS2_SPR(0x70003700), v);
-    func_00199380(f + 92, f + 96, ((VuProg *)g->unk4C)->unk24);
+    copy_first_light_direction_and_scale_upper_clamp_its_color_candidate(f + 92, f + 96, ((VuProg *)g->unk4C)->unk24);
     p[100] = code | 0x15000000;
     p[101] = 0;
     p[102] = 0;
@@ -2270,7 +2270,7 @@ u32 func_0019A210(FlPacketGroup *g, u32 code, u32 buf) {
     p[14] = 0;
     p[15] = 0;
     flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    multiply_matrix4_to_output_candidate(f + 32, m, (f32 *)&flPS2CLIPPROJ);
     l[0] = -D_00276694[0];
     l[1] = -D_00276694[1];
     l[2] = -D_00276694[2];
@@ -2315,7 +2315,7 @@ u32 func_0019A690(FlPacketGroup *g, u32 code, u32 buf) {
     p[14] = 0;
     p[15] = 0;
     flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    multiply_matrix4_to_output_candidate(f + 32, m, (f32 *)&flPS2CLIPPROJ);
     *(Mat44 *)(f + 48) = flPS2VIEWPORT;
     l[0] = -D_00276694[0];
     l[1] = -D_00276694[1];
@@ -2365,7 +2365,7 @@ u32 func_0019AB70(FlPacketGroup *g, u32 code, u32 buf) {
     p[18] = 0;
     p[19] = 0;
     flPS2matMul2(f + 20, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 36, m, (f32 *)&flPS2CLIPPROJ);
+    multiply_matrix4_to_output_candidate(f + 36, m, (f32 *)&flPS2CLIPPROJ);
     l[0] = -D_00276694[0];
     l[1] = -D_00276694[1];
     l[2] = -D_00276694[2];
@@ -2414,8 +2414,8 @@ u32 func_0019B050(FlPacketGroup *g, u32 code, u32 buf) {
     p[18] = 0;
     p[19] = 0;
     flPS2matMul2(f + 20, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 36, m, (f32 *)&flPS2CLIPPROJ);
-    func_00199430(f + 52);
+    multiply_matrix4_to_output_candidate(f + 36, m, (f32 *)&flPS2CLIPPROJ);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 52);
     l[0] = -D_00276694[0];
     l[1] = -D_00276694[1];
     l[2] = -D_00276694[2];
@@ -2625,7 +2625,7 @@ u32 func_0019BB50(FlPacketGroup *g, u32 code, u32 buf) {
                                    PS2_SPR(0x70003F40));
         }
     }
-    func_00199430(f + 48);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 48);
     l[0] = -D_00276694[0];
     l[1] = -D_00276694[1];
     l[2] = -D_00276694[2];
@@ -2649,9 +2649,9 @@ u32 func_0019BB50(FlPacketGroup *g, u32 code, u32 buf) {
 
 /* Copies the scratchpad matrices (from 0x70003700) whose bit is set in mask to out. */
 /* likely: PS2SHADER_FLMATRIX_COPY (medium; mh1-xbox's helper in the same place and signature) */
-#ifdef NON_MATCHING /* func_00199460: 10 differ (which registers the four quadwords go through); func_0019B950 matches
+#ifdef NON_MATCHING /* copy_selected_scratchpad_matrices_under_32_bit_mask_candidate: 10 differ (which registers the four quadwords go through); func_0019B950 matches
    with it here, as it keeps the packet in v0 across the call */
-static void func_00199460(u128 *out, u32 mask) {
+static void copy_selected_scratchpad_matrices_under_32_bit_mask_candidate(u128 *out, u32 mask) {
     u32 bit = 1;
     u128 *src = (u128 *)PS2_SPR(0x70003700);
 
@@ -2689,8 +2689,8 @@ u32 func_0019B950(FlPacketGroup *g, u32 code, u32 buf) {
     f[9] = D_002772B0[1] * ((VuProg *)g->unk4C)->unk24;
     f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
     f[11] = D_002772B0[3];
-    func_00198AE0(f + 12, (f32 *)PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 28, (f32 *)PS2_SPR(0x70003F40), (f32 *)&flPS2CLIPPROJ);
+    multiply_matrix4_to_output_candidate(f + 12, (f32 *)PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
+    multiply_matrix4_to_output_candidate(f + 28, (f32 *)PS2_SPR(0x70003F40), (f32 *)&flPS2CLIPPROJ);
     f[44] = -D_00276694[0];
     f[45] = -D_00276694[1];
     f[46] = -D_00276694[2];
@@ -2700,13 +2700,13 @@ u32 func_0019B950(FlPacketGroup *g, u32 code, u32 buf) {
     f[52] = -D_00276764[0];
     f[53] = -D_00276764[1];
     f[54] = -D_00276764[2];
-    func_00199460((u128 *)(f + 88), g->unk54);
+    copy_selected_scratchpad_matrices_under_32_bit_mask_candidate((u128 *)(f + 88), g->unk54);
     PS2SHADER_ADD_LIGHTCOL3(f + 56, ((VuProg *)g->unk4C)->unk24);
     f[72] = D_0023BA84;
     f[73] = 1.0f / (D_0023BA84 - D_0023BA88);
     p[74] = 0;
     p[75] = 0;
-    func_00199430(f + 76);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 76);
     p[984] = code | 0x15000000;
     p[985] = 0;
     p[986] = 0;
@@ -2750,7 +2750,7 @@ u32 func_0019B290(FlPacketGroup *g, u32 code, u32 buf) {
                                    PS2_SPR(0x70003F40));
         }
     }
-    func_00199430(f + 52);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 52);
     l[0] = -D_00276694[0];
     l[1] = -D_00276694[1];
     l[2] = -D_00276694[2];
@@ -2773,7 +2773,7 @@ u32 func_0019B290(FlPacketGroup *g, u32 code, u32 buf) {
 }
 
 /* The smallest header (the shadow programs): the light scale, the matrices, no Mat44 copy. */
-u32 func_001997A0(FlPacketGroup *g, u32 code, u32 buf) {
+u32 build_f0_matrix_and_scratch_parameter_chain_candidate(FlPacketGroup *g, u32 code, u32 buf) {
     f32 m[16];
     u32 *p = (u32 *)flPS2GetSystemTmpBuff(0xF0, 0x10);
     f32 *f = (f32 *)p;
@@ -2790,8 +2790,8 @@ u32 func_001997A0(FlPacketGroup *g, u32 code, u32 buf) {
     f[10] = D_002772B0[2] * ((VuProg *)g->unk4C)->unk24;
     f[11] = D_002772B0[3];
     flPS2matMul2(f + 12, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 28, m, (f32 *)&flPS2CLIPPROJ);
-    func_00199430(f + 44);
+    multiply_matrix4_to_output_candidate(f + 28, m, (f32 *)&flPS2CLIPPROJ);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 44);
     p[56] = code | 0x15000000;
     p[57] = 0;
     p[58] = 0;
@@ -2821,8 +2821,8 @@ u32 func_0019BDE0(FlPacketGroup *g, u32 code, u32 buf) {
     f[14] = D_002772A0[2];
     f[15] = D_002772A0[3];
     flPS2matMul2(f + 16, m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40), (f32 *)&D_002771A0);
-    func_00198AE0(f + 32, m, (f32 *)&flPS2CLIPPROJ);
-    func_00199430(f + 48);
+    multiply_matrix4_to_output_candidate(f + 32, m, (f32 *)&flPS2CLIPPROJ);
+    copy_three_noncontiguous_scratchpad_render_vectors_candidate(f + 48);
     *(Mat44 *)(f + 60) = flPS2VIEWPORT;
     p[76] = code | 0x15000000;
     p[77] = 0;
@@ -2936,7 +2936,7 @@ top:
 }
 
 /* The same into the scratchpad's matrix area. */
-void func_00192210(FlBone *b) {
+void build_node_matrix_palette_in_fixed_scratchpad(FlBone *b) {
     FlBone *root = b;
 
 top:
@@ -2959,24 +2959,24 @@ top:
 }
 
 /* The matrices a part uses (list: a count, then their numbers) into the scratchpad's area. */
-void func_00192350(s16 *list, f32 *mats) {
+void gather_indexed_palette_matrices_into_scratchpad(s16 *list, f32 *mats) {
     s32 i = 0;
     s32 n = list[0];
     s16 *p = list + 1;
 
     for (; i < n; p++, i++) {
-        func_001896F0((u128 *)(mats + *p * 16), (u128 *)((u8 *)PS2_SPR(0x70003700) + i * 64), 1);
+        copy_positive_count_of_aligned_64byte_blocks((u128 *)(mats + *p * 16), (u128 *)((u8 *)PS2_SPR(0x70003700) + i * 64), 1);
     }
 }
 
 /* World matrices of the tree from b at scale 1, under parent. */
-void func_00192BE0(FlBone *b, f32 *parent) {
-    func_00192C00(b, parent, 1.0f, 1.0f, 1.0f);
+void rebuild_node_tree_matrices_with_unit_parent_scale_adapter(FlBone *b, f32 *parent) {
+    rebuild_node_tree_matrices_with_parent_scale_compensation_candidate(b, parent, 1.0f, 1.0f, 1.0f);
 }
 
 /* Each bone's world matrix: its scale, the inverse of the parents' scale, its local translation,
    times its parent's. */
-void func_00192C00(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz) {
+void rebuild_node_tree_matrices_with_parent_scale_compensation_candidate(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz) {
     f32 t[4][4];
     f32 x = b->cur[0][0];
     f32 y = b->cur[0][1];
@@ -2994,10 +2994,10 @@ void func_00192C00(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz) {
     flmatMul2((f32 *)b->world, (f32 *)t);
     flmatMul2((f32 *)b->world, parent);
     if (b->child != NULL) {
-        func_00192C00(b->child, (f32 *)b->world, x, y, z);
+        rebuild_node_tree_matrices_with_parent_scale_compensation_candidate(b->child, (f32 *)b->world, x, y, z);
     }
     if (b->next != NULL) {
-        func_00192C00(b->next, parent, sx, sy, sz);
+        rebuild_node_tree_matrices_with_parent_scale_compensation_candidate(b->next, parent, sx, sy, sz);
     }
 }
 
@@ -3035,7 +3035,7 @@ s32 func_00192F30(FlBone **bones, s32 skel, s32 unused, s32 mode) {
     for (i = 0; i < n; i++) {
         flGetHierarchyData2(bones[i], s, i);
     }
-    func_00193070(bones, bones[0], NULL);
+    resolve_pointer_array_node_child_sibling_indices_into_parent_links_candidate(bones, bones[0], NULL);
     switch (mode) {
     case 0:
         flInitPostureHierarchySI(bones[0]);
@@ -3082,7 +3082,7 @@ s32 func_00192D30(FlBone *bones, s32 skel, s32 unused, s32 mode) {
     return 1;
 }
 
-/* func_00193070 for a run of bones. */
+/* resolve_pointer_array_node_child_sibling_indices_into_parent_links_candidate for a run of bones. */
 // src: MH1 0x00174940
 void flGetHierarchy3_sub(FlBone *bones, FlBone *b, FlBone *parent) {
     if (parent != NULL) {
@@ -3099,17 +3099,17 @@ void flGetHierarchy3_sub(FlBone *bones, FlBone *b, FlBone *parent) {
 }
 
 /* Link bone b (and, through it, its children and siblings) to its parent. */
-void func_00193070(FlBone **bones, FlBone *b, FlBone *parent) {
+void resolve_pointer_array_node_child_sibling_indices_into_parent_links_candidate(FlBone **bones, FlBone *b, FlBone *parent) {
     if (parent != NULL) {
         b->parent = parent;
     }
     if (b->childIdx != -1) {
         b->child = bones[b->childIdx];
-        func_00193070(bones, b->child, b);
+        resolve_pointer_array_node_child_sibling_indices_into_parent_links_candidate(bones, b->child, b);
     }
     if (b->nextIdx != -1) {
         b->next = bones[b->nextIdx];
-        func_00193070(bones, b->next, parent);
+        resolve_pointer_array_node_child_sibling_indices_into_parent_links_candidate(bones, b->next, parent);
     }
 }
 
@@ -3292,7 +3292,7 @@ s32 flGetFcurveValue(MotionTrack *t, f32 *bind, f32 *cur, f32 frame, u16 *state)
 }
 
 /* Sets packet group n's (1-based) texture i. */
-void func_0018C030(u32 n, s32 i, s32 tex) {
+void set_nonzero_render_resource_binding_in_two_slot_arrays(u32 n, s32 i, s32 tex) {
     FlPacketGroup *g;
 
     if (n == 0 || n > 0x280) {

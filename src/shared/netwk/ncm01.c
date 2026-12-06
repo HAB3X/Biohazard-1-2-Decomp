@@ -135,7 +135,7 @@ extern NcmPage D_005E5E90[];
 extern NcmPage D_005E69E0[];
 extern u8 **D_005E69A0[];
 extern u8 **D_005E5C20[];
-void func_001B5F40();
+void set_active_font_horizontal_and_vertical_glyph_sizes_candidate();
 void func_00596360();      /* (line, x, y, width, height, font) */
 
 /* Draws help page n's lines. */
@@ -159,7 +159,7 @@ void func_005966F0(s32 n) {
     height = D_005E5E90[n].height;
     spacing = D_005E5E90[n].spacing;
     line = D_005E5C20[n];
-    func_001B5F40(font, font - 2);
+    set_active_font_horizontal_and_vertical_glyph_sizes_candidate(font, font - 2);
     x = (s16)at;
     for (; *line != 0; line++) {
         if (x == -1) {
@@ -191,7 +191,7 @@ void func_00596860(s32 n) {
     spacing = D_005E69E0[n].spacing;
     line = D_005E69A0[n];
     font = D_005E69E0[n].font;
-    func_001B5F40(font, font);
+    set_active_font_horizontal_and_vertical_glyph_sizes_candidate(font, font);
     x = (s16)at;
     for (; *line != 0; line++) {
         if (x == -1) {

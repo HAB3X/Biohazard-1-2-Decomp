@@ -17,7 +17,7 @@ extern s32 D_0068C61C[];
 int McActMain();
 int McActResult();
 int McActCheckSet();
-int func_001BF610();
+int bind_optional_profile_asset_sections_and_compute_required_card_clusters_candidate();
 extern s32 D_0023C0EC;
 extern s32 D_0023C0E8;
 int func_0034AA60();
@@ -39,10 +39,10 @@ s32 func_0058D530(void);
 void redraw_flags_hide_transition(s32);
 s32 input_bit200_check_act_v2(void);
 void Ncm_spr_kill_all_ex_BG(void);
-void func_001AD680(s32, s32, s32);
+void configure_stream_channel_level_ramp_candidate(s32, s32, s32);
 s32 func_0058D690(s16, s32, s16);
 int func_0058D650(void);
-void func_001AD470(void);
+void stop_three_stream_channels_in_status_three_candidate(void);
 int Ncm_spr_kill_all();
 
 /* The join screen's yes/no (net_common_w's cursor, 1 first): shows the dialog once ready, then moves
@@ -113,7 +113,7 @@ s32 screen_sm_join(void) {
             if (net_common_w.cursor == 0) {
                 Ncm_spr_kill_all_ex_BG();
                 net_common_w.step++;
-                func_001AD680(0, 0, 0xA);
+                configure_stream_channel_level_ramp_candidate(0, 0, 0xA);
                 func_0058D690(0, 0x14, 1);
             } else {
                 redraw_flags_hide_transition(0x400);
@@ -125,7 +125,7 @@ s32 screen_sm_join(void) {
         if (func_0058D650() != 0) {
             break;
         }
-        func_001AD470();
+        stop_three_stream_channels_in_status_three_candidate();
         net_common_w.step++;
         Ncm_spr_kill_all();
     case 5:
@@ -155,12 +155,12 @@ s32 func_0058D420(void) {
 
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
 void func_0058D430(void) {
-    func_001B6F00(0);
+    request_bank_twelve_sound_by_event_second_entry_candidate(0);
 }
 
 /* The same code as _cnet_RecvFromLbs_NoticeLobbyLeaver, other symbols. */
 void func_0058D440(void) {
-    func_001B6F00(1);
+    request_bank_twelve_sound_by_event_second_entry_candidate(1);
 }
 
 s32 input_edge_flags_read(void) {
@@ -243,7 +243,7 @@ void func_0058D640(void) {
 
 /* match: int here, as screen_sm_join takes the result unextended; ui_sound_is_idle's file declares it s8 */
 int func_0058D650(void) {
-    D_0023C0D4 = func_001BAB70();
+    D_0023C0D4 = is_fullscreen_fade_advancing_candidate();
     return (s8) D_0023C0D4;
 }
 
@@ -483,7 +483,7 @@ void func_0058E230(void) {
 }
 
 extern s32 D_0068C700[];
-void func_0019CD60(s32, s32 *);
+void tail_alias_texture_palette_residency_list_admission_candidate(s32, s32 *);
 void func_00195970(s32, s32);
 
 s32 func_0058E7B0(s32 i) {
@@ -493,7 +493,7 @@ s32 func_0058E7B0(s32 i) {
     if (tex == 0) {
         return 0;
     }
-    func_0019CD60(1, &tex);
+    tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
     func_00195970(4, tex);
     return 1;
 }
@@ -547,7 +547,7 @@ s32 func_00596D80(void) {
 }
 
 extern u8 D_0068C5F1[], D_0068C5F2[];
-void func_001AA7C0(void);
+void empty_adjacent_archive_startup_hook_candidate(void);
 void clr_set_work(void);
 void func_00540190(void);
 s32 ObjAttach_FreeUnkept(void);
@@ -578,7 +578,7 @@ s32 func_00598740(void) {
     switch (D_0068C5F1[0]) {
     case 0:
         D_0068C5F1[0]++;
-        func_001AA7C0();
+        empty_adjacent_archive_startup_hook_candidate();
         break;
     case 1:
         if (--D_0068C5F2[0] == 0) {
@@ -612,7 +612,7 @@ void func_00598A90(void) {
     McActResult();
 }
 
-/* The same code as func_001B9060, other symbols. */
+/* The same code as request_port_zero_vibration_pattern_with_saved_option_gate_candidate, other symbols. */
 void func_00598AC0(s32 n) {
     func_1BE830(0, n);
 }
@@ -636,23 +636,23 @@ void AdxVSyncCallBack__Fv(void) {
 }
 
 void func_00598B70(void) {
-    func_001BF610();
+    bind_optional_profile_asset_sections_and_compute_required_card_clusters_candidate();
 }
 
 void func_005996A0();
 
 extern u8 D_005F80E0[], D_0035C580[];
-void func_001A8E10(u8 *, u8 *, s32, s32);
+void load_named_nested_archive_partition_and_poll_ready_candidate(u8 *, u8 *, s32, s32);
 
 void halt_baddata_stub(void) {
-    func_001A8E10(D_005F80E0, D_0035C580, 2, 1);
+    load_named_nested_archive_partition_and_poll_ready_candidate(D_005F80E0, D_0035C580, 2, 1);
 }
 
 void func_005995C0(); /* the task */
-void func_00599780(); /* the task */
+void initialize_network_frontend_reentry_in_three_poll_phases(); /* the task */
 
 /* The same code as func_00540080, other symbols. */
-void func_00599570(Task *t) {
+void dispatch_network_frontend_initialize_or_update_by_state8(Task *t) {
     switch (t->step) {
     case 0:
         func_005995C0(t);
@@ -667,21 +667,21 @@ void Obj_FreeAll(Task *t);
 
 extern s32 D_0023C0EC, D_0023C0E8;
 void func_00599EE0(void);
-void func_00599E80(void);
+void restart_frontend_archive_movie_and_reset_counter(void);
 void Obj_FreeUnkept(void);
 void StageObj_FreeUnkept(void);
 void func_00596CE0(void *);
 
-void func_001AE7F0(void);
-void func_001B67A0(s32, u8 *);
+void set_session_byte_3243CD(void);
+void set_resident_callback_slot_cleanup_function_candidate(s32, u8 *);
 void func_001B39B0(s32);
-void func_001B42D0(void);
+void reset_default_font_state_and_two_saved_resource_cursors_candidate(void);
 void load_named_assets_pair(void);
-void func_00822A20(void);
+void configure_network_backend_mode_1_11(void);
 void halt_baddata_stub(void);
 void func_00553450(void);
 void func_00540080(void);
-void func_005489A0(void);
+void load_lobby_dictionary_into_workspace(void);
 void func_005749A0(u32);
 extern u8 Stream_Server[];
 extern s32 D_0023C270;
@@ -689,20 +689,20 @@ extern u8 D_0068BA70[];
 extern u8 D_00306659[];
 
 void func_005995C0(u8 *t) {
-    func_001AE7F0();
+    set_session_byte_3243CD();
     t[8]++;
-    func_001B67A0(4, Stream_Server);
+    set_resident_callback_slot_cleanup_function_candidate(4, Stream_Server);
     func_001B39B0(7);
-    func_001B42D0();
+    reset_default_font_state_and_two_saved_resource_cursors_candidate();
     load_named_assets_pair();
     if (D_0023C270 == 0) {
-        func_00822A20();
+        configure_network_backend_mode_1_11();
         D_0023C270 = 1;
     }
     halt_baddata_stub();
     func_00553450();
     func_00540080();
-    func_005489A0();
+    load_lobby_dictionary_into_workspace();
     memset(D_0068BA70, 0, 0xA28);
     memset(D_0035E270, 0, 0x1BEC);
     func_005749A0(D_003065DC[0] + 0x2FF000);
@@ -716,7 +716,7 @@ void func_005996A0(void *a) {
             func_00599EE0();
         }
         if (D_0023C0E8 == 0x1A5EA) {
-            func_00599E80();
+            restart_frontend_archive_movie_and_reset_counter();
         }
     }
     Obj_FreeUnkept();
@@ -725,10 +725,10 @@ void func_005996A0(void *a) {
 }
 
 /* The same code as func_00540080, other symbols. */
-void func_00599730(Task *t) {
+void dispatch_reentry_network_frontend_initialize_or_update(Task *t) {
     switch (t->step) {
     case 0:
-        func_00599780(t);
+        initialize_network_frontend_reentry_in_three_poll_phases(t);
         break;
     case 1:
         Obj_FreeAll(t);
@@ -741,7 +741,7 @@ s32 internet_connect_minimum_cleanup(void);
 extern u16 D_003065AA[];
 extern s16 D_0031F866[], D_0031F868[];
 
-void func_00599780(u8 *t) {
+void initialize_network_frontend_reentry_in_three_poll_phases(u8 *t) {
     s32 r;
 
     switch (t[9]) {
@@ -750,10 +750,10 @@ void func_00599780(u8 *t) {
         D_003065AA[0] = 0xFFFF;
         memset(D_0068BA70, 0, 0xA28);
     case 1:
-        func_001B67A0(4, Stream_Server);
+        set_resident_callback_slot_cleanup_function_candidate(4, Stream_Server);
         func_001B39B0(7);
         if (D_0023C270 == 0) {
-            func_00822A20();
+            configure_network_backend_mode_1_11();
             D_0023C270 = 1;
         }
         halt_baddata_stub();
@@ -772,14 +772,14 @@ void func_00599780(u8 *t) {
     }
 }
 
-void func_001BA870(void);
+void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
 s32 LobbyDialog_GetGrow(void);
 s32 func_0034B0C0(s32);
 s32 get_selected_room_field(s32);
 s32 func_005BE100(void);
 s32 func_005BE130(void);
 void clr_eft_work(void);
-void func_001B6880(void);
+void replace_slot_four_with_external5fe360_then_select_secondary_by_query_candidate(void);
 extern u8 D_002F88B0[];
 extern u8 D_002F88B2[], D_002F88B3[], D_002F88B6[], D_002F88B8[], D_002F88BC[];
 extern s16 D_002F88C0[];
@@ -791,8 +791,8 @@ extern s16 D_0023BB98;
 s32 func_0034E4F0(s32);
 void apply_option_flags(void);
 void func_005B65C0(void);
-void func_00599AE0(void) {
-    func_001BA870();
+void copy_network_selected_game_parameters_and_return_single_play_frontend(void) {
+    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
     memset(D_002F88B0, 0, 0x36);
     D_002F88B6[0] = LobbyDialog_GetGrow();
     D_002F88B3[0] = func_0034E4F0(LobbyDialog_GetGrow());
@@ -806,13 +806,13 @@ void func_00599AE0(void) {
     clr_eft_work();
     D_003065C2[0] = 1;
     D_0023BB98 = 0;
-    func_001B6880();
+    replace_slot_four_with_external5fe360_then_select_secondary_by_query_candidate();
 }
 #else
-void func_00599AE0(void) {
+void copy_network_selected_game_parameters_and_return_single_play_frontend(void) {
     u8 *p;
 
-    func_001BA870();
+    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
     p = D_002F88B0;
     memset(p, 0, 0x30);
     D_002F88B6[0] = LobbyDialog_GetGrow();
@@ -830,11 +830,11 @@ void func_00599AE0(void) {
     clr_eft_work();
     D_003065C2[0] = 1;
     D_0023BB98 = 0;
-    func_001B6880();
+    replace_slot_four_with_external5fe360_then_select_secondary_by_query_candidate();
 }
 #endif
 
-void func_00599E80(void) {
+void restart_frontend_archive_movie_and_reset_counter(void) {
     func_0034AA60();
     D_0023C0EC = 1;
     D_0023C0E8 = 1;
@@ -862,7 +862,7 @@ s32 func_00598970(void) {
         break;
     case 2:
         if (--D_0068C5F6[0] == 0) {
-            func_001BA870();
+            cancel_profile_fade_and_clear_fullscreen_fade_candidate();
             result = 1;
         }
         break;
@@ -949,7 +949,7 @@ s32 func_00598810(void) {
         break;
     case 2:
         if (--D_0068C5F6[0] == 0) {
-            func_001BA870();
+            cancel_profile_fade_and_clear_fullscreen_fade_candidate();
             func_0058D730();
             func_005BC160();
             D_0068C5F1[0]++;

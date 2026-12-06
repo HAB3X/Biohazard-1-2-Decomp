@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
-#define func_001493A0 func_00160820
+#define func_001493A0 movie_return_only_entry_160AE0_candidate
 
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0
 void func_001493A0()  {

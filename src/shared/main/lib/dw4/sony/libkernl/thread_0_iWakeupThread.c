@@ -26,7 +26,7 @@ typedef struct {
     ThreadRequest entries[TOP_THREAD_REQUESTS];
 } ThreadRequestQueue;
 
-int iWakeupThread(int thread) __asm__("func_00115210");
+int iWakeupThread(int thread) __asm__("interrupt_wakeup_thread_or_defer_current_thread_candidate");
 
 int _iWakeupThread__as_iWakeupThread(int thread) __asm__("iWakeupThread");
 

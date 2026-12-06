@@ -84,11 +84,11 @@ void func_005BF710(u8 *o) {
     }
 }
 
-void func_00548020(void);
+void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
 
 void func_005BF760(u8 *w) {
     (*(s8 *)(w + 0xE))++;
-    func_00548020();
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
     memset(w + BY_GAME(0x8D0, 0x8F8), 0, 0x20);
     func_005BF800(w);
 }
@@ -157,7 +157,7 @@ s32 func_005BF880(void *a, s8 *p) {
 
 s32 cursor_nav_byte(s8 *, s32, s32);
 s32 input_pressed(s32);
-void func_001B6F00(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 
 s32 func_005BF8E0(void *w, s8 *step) {
     switch (step[1]) {
@@ -167,9 +167,9 @@ s32 func_005BF8E0(void *w, s8 *step) {
                 step[1]++;
                 step[2] = 0;
                 step[4] = step[6];
-                func_001B6F00(1);
+                request_bank_twelve_sound_by_event_second_entry_candidate(1);
             } else if (input_pressed(0x10) != 0) {
-                func_001B6F00(2);
+                request_bank_twelve_sound_by_event_second_entry_candidate(2);
                 return -2;
             }
         }

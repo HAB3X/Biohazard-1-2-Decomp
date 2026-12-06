@@ -17,6 +17,31 @@ int MPS_Destroy(MpsHn *mps);
 
 void MPSLIB_InitErrInf(MpsErr *err);
 
+extern char *volatile mpslib_version_dummy; /* match: as a plain pointer its store lands after the byte's load */
+extern unsigned char D_00220228;            /* 4 in this build; anything else and MPS_Init jumps to -1 */
+char *MPS_GetVersionStr(void);
+void MPSGET_Init(void);
+
+/* Starts the MPEG system demultiplexer for up to nhn handles in work. */
+// src: DW4 src/cri/mps.c MPS_Init
+int MPS_Init(int nhn, MpsWork *work) {
+    int result;
+
+    mpslib_version_dummy = MPS_GetVersionStr();
+    if (D_00220228 != 4) {
+        for (;;) {
+            ((void (*)(void))-1)();
+        }
+    }
+    result = mpslib_InitLibWork(nhn, work);
+    if (result != 0) {
+        return result;
+    }
+    mpsutl_Init();
+    MPSGET_Init();
+    return 0;
+}
+
 // src: DW4 src/cri/mps.c mpslib_InitErr
 void mpslib_InitErr(MpsErr *err)  {
     MPSLIB_InitErrInf(err);

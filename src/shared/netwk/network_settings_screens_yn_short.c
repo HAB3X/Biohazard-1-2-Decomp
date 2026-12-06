@@ -8,10 +8,10 @@ int DeviceRollbackDriver();
 int DeviceUpdateStatus();
 extern s32 D_0023C22C;
 extern s32 D_0023C230;
-int func_001B4350();
+int set_active_font_control_word_a0_candidate();
 int func_001B5F30();
 
-void func_005C8190(void) {
+void sequence_native_network_interface_shutdown_helpers(void) {
     if (CurDevice != 0) {
         DeviceRollbackDriver();
     }
@@ -71,6 +71,6 @@ s32 func_005C8890(s32 arg0) {
     D_0023C22C = arg0;
     D_0023C230 = 0;
     func_001B5F30();
-    func_001B4350(1);
+    set_active_font_control_word_a0_candidate(1);
     return 0;
 }

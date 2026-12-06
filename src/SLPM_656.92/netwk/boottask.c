@@ -5,7 +5,7 @@
 
 void func_001BACB0(Task *t);
 void func_005940A0(Task *t);
-void func_001BAE10(Task *t);
+void forward_frontend_transition_task_to_substate_runner_candidate(Task *t);
 void Obj_FreeAll(Task *t);
 void em_erase(Task *t);
 void func_001B8D00(Task *t);
@@ -39,9 +39,9 @@ void func_00594220(Task *t) {
 extern u16 D_003065AA[];
 extern s16 D_0031F866[], D_0031F868[];
 extern s32 D_0023C270;
-void func_001B67A0(s32, void *);
+void set_resident_callback_slot_cleanup_function_candidate(s32, void *);
 void func_001B39B0(s32);
-void func_00822A20(void);
+void configure_network_backend_mode_1_11(void);
 void func_008229F0(void);
 void func_00594390();
 void halt_baddata_stub(void);
@@ -57,10 +57,10 @@ void func_00594270(Task *t) {
         t->sub++;
         D_003065AA[0] = 0xFFFF;
     case 1:
-        func_001B67A0(4, func_00594390);
+        set_resident_callback_slot_cleanup_function_candidate(4, func_00594390);
         func_001B39B0(7);
         if (D_0023C270 == 0) {
-            func_00822A20();
+            configure_network_backend_mode_1_11();
             D_0023C270 = 1;
         }
         halt_baddata_stub();

@@ -6,8 +6,8 @@
    declaration here. */
 
 #define ADXKEY_GenerateKey SKG_GenerateKey
-#define ADXKEY_GetDefKey func_00124450
-#define ADXKEY_Init func_00124258
+#define ADXKEY_GetDefKey derive_default_adxb_key_triple_from_six_owned_cri_mw_bytes
+#define ADXKEY_Init increment_adxb_key_module_reference_word_without_setup
 #define CRI_MW D_0021B7E0
 #define adxkey_init_cnt skg_init_count
 #include "dw4/string.h"

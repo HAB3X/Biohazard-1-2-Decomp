@@ -36,38 +36,38 @@ extern Thing *D_0023BDF4;       /* the enemies in use */
 void Thing_UpdateTargetRelation(Thing *t, void *target);
 s32 func_00678750(Thing *t, s32 n);
 void func_006782F0(Thing *t);
-void func_00576690(Thing *t, s8 n);
+void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 n);
 void Coll_GetFloorHeight(f32 *p, u8 *kind, s32 want);
 void Enemy_Wither(Thing *t);
 void Zone_CheckFloorSwitches(Thing *t);
-void func_0062CA30(Thing *t);
-void func_005A9CC0(Thing *t, s32 a, s32 b);
+void build_rotated_actor_displacement_candidate_0062CA30(Thing *t);
+void append_work_pointer_and_halfword_tags_to_bounded32_queue_candidate(Thing *t, s32 a, s32 b);
 void func_00577870(Thing *t, void *defs, void *ks);
-void func_0055C450(Thing *t, u8 arg, void *p);
-void func_00576A70(Thing *t, s32 mode);
-s32 func_0060EF30(Thing *t);
-s32 func_0067A830(Thing *t);
-void func_00577CA0(Thing *t, u8 motion);
-void func_0067A370(Thing *t, s32 n);
+void compose_actor_model_node_basis_from_signed16_angle_triple_candidate(Thing *t, u8 arg, void *p);
+void send_once_actor_event_from_four_scenario_tables_candidate(Thing *t, s32 mode);
+s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(Thing *t);
+s32 test_actor_nonpositive_health_and_roster_status_one_candidate(Thing *t);
+void refresh_actor_control_and_store_explicit_substate_candidate(Thing *t, u8 motion);
+void publish_actor_category_dependent_c36_event_selector_candidate(Thing *t, s32 n);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-void func_005AF010(Thing *t, s32 n);
+void construct_actor_attached_type32_effect_unless_definition_excludes_candidate(Thing *t, s32 n);
 void func_00679370(Thing *t, s32 motion, s8 mode);
 void func_00678E60(Thing *t, s32 motion, s8 mode);
 void func_00554600(Thing *t, s32 n);
-void func_00677CA0(Thing *t);
+void choose_actor_category_six_control_from_indexed_runtime_bit_candidate(Thing *t);
 void *memset(void *p, s32 c, u32 n);
 void func_00679280(Thing *t, s32 motion, s8 mode, f32 frame);
-s8 func_0055C030(Thing *t, f32 speed);
-void func_0055C4E0(Thing *t);
-void func_00672060(Thing *t);
-void func_0067A500(Thing *t, s32 a);
-void func_00678180(Thing *t, s32 act, s32 step);
-s32 func_001AF510(void);
+s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+void activate_actor_animation_track_banks(Thing *t);
+void animate_random_start_flag_wait_then_step_back_and_hide(Thing *t);
+void clear_actor_c2b_and_publish_position_dependent_action_record_candidate(Thing *t, s32 a);
+void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(Thing *t, s32 act, s32 step);
+s32 is_session_submode_1_or_2(void);
 
 /* An enemy's request (2, 7) for this frame, unless 0x54A bit 2 says not. */
-void func_006031B0(Thing *t) {
+void enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(Thing *t) {
     if (!(t->unk54A & 4)) {
-        func_005A9CC0(t, 2, 7);
+        append_work_pointer_and_halfword_tags_to_bounded32_queue_candidate(t, 2, 7);
         return;
     }
 }
@@ -75,10 +75,10 @@ void func_006031B0(Thing *t) {
 /* Applies t's two pushes; they last only one frame unless 0xD45 is set. */
 void Enemy_ApplyPushes(Thing *t) {
     if (t->pushA.v != 0) {
-        func_0055C450(t, t->pushA.arg, &t->pushA);
+        compose_actor_model_node_basis_from_signed16_angle_triple_candidate(t, t->pushA.arg, &t->pushA);
     }
     if (t->pushB.v != 0) {
-        func_0055C450(t, t->pushB.arg, &t->pushB);
+        compose_actor_model_node_basis_from_signed16_angle_triple_candidate(t, t->pushB.arg, &t->pushB);
     }
     if (t->unkD45 == 0) {
         t->pushA.v = 0;
@@ -86,24 +86,24 @@ void Enemy_ApplyPushes(Thing *t) {
     }
 }
 
-/* func_00576A70 with mode 2 for types 0 and 8 with 0xBA7 set, 1 for type 1 where D_0023AD30
+/* send_once_actor_event_from_four_scenario_tables_candidate with mode 2 for types 0 and 8 with 0xBA7 set, 1 for type 1 where D_0023AD30
    allows its scenario (none otherwise), else 0. */
 void func_00664570(Thing *t) {
     if ((t->unk4 == 0 || t->unk4 == 8) && t->unkBA7 != 0) {
-        func_00576A70(t, 2);
+        send_once_actor_event_from_four_scenario_tables_candidate(t, 2);
         return;
     }
     if (t->unk4 == 1) {
         if (D_0023AD30[t->unkBAC[3]][t->scenario] >= 0) {
-            func_00576A70(t, 1);
+            send_once_actor_event_from_four_scenario_tables_candidate(t, 1);
         }
     } else {
-        func_00576A70(t, 0);
+        send_once_actor_event_from_four_scenario_tables_candidate(t, 0);
     }
 }
 
 /* Counts unkC2E down on every other frame, to 0. */
-void func_0060EB00(Thing *t) {
+void decrement_actor_c2e_timer_when_global_tick_bit_is_set_candidate(Thing *t) {
     if (t->unkC2E != 0 && (D_0048BF60.unk18 & 1)) {
         t->unkC2E--;
         if (t->unkC2E <= 0) {
@@ -114,7 +114,7 @@ void func_0060EB00(Thing *t) {
 
 /* One enemy's frame: keeps the position, runs the bookkeeping, the handler of its action
    (D_006E49E0) and the movement, and sends it to action 5 step 0x11 when its set's room isn't ours. */
-void func_00664290(Thing *t) {
+void tick_actor_696300_pose_contact_state_motion_and_room_exit_pipeline(Thing *t) {
     f32 p[3];
     u8 kind;
 
@@ -126,11 +126,11 @@ void func_00664290(Thing *t) {
     t->unk32 = 0;
     t->unkC36 = 0;
     Thing_UpdateTargetRelation(t, t->target);
-    func_0060EB00(t);
+    decrement_actor_c2e_timer_when_global_tick_bit_is_set_candidate(t);
     if (t->parts[0x13F - 0xF4] != 0 && func_00678750(t, 0) != 0) {
         func_006782F0(t);
         if (t->unkB9C == 0) {
-            func_00576690(t, t->unk4 == 6 ? 0x2D : 0x2A);
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->unk4 == 6 ? 0x2D : 0x2A);
         }
     }
     *(Vec3f *)p = *(Vec3f *)t->pos;
@@ -163,12 +163,12 @@ void func_00664290(Thing *t) {
         Zone_CheckFloorSwitches(t);
     }
     if (t->unkC82 == 0) {
-        func_0062CA30(t);
+        build_rotated_actor_displacement_candidate_0062CA30(t);
     }
-    func_006031B0(t);
+    enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(t);
     func_00577870(t, D_006E4C78, t->unkD1C);
     Enemy_ApplyPushes(t);
-    func_00576690(t, t->unkC36);
+    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->unkC36);
     func_00664570(t);
     if (t->act[0] != 0 && (t->act[0] != 5 || t->act[1] != 0x11) && D_00306590.unk1C != D_0071A030[t->set].room) {
         t->act[0] = 5;
@@ -179,7 +179,7 @@ void func_00664290(Thing *t) {
 }
 
 /* While its enemy set is flagged (0x8) to wither: a thing standing (action 1, or 2 at step 7)
-   loses 5 hp a frame and, when that would kill it (and func_0060EF30 allows), goes down. */
+   loses 5 hp a frame and, when that would kill it (and test_actor_room_owner_authority_when_session_submode_requires_it_candidate allows), goes down. */
 #ifdef NON_MATCHING   /* branch layout around the hp checks */
 void Enemy_Wither(Thing *t) {
     s32 die = 0;
@@ -202,7 +202,7 @@ void Enemy_Wither(Thing *t) {
     if (t->hp > 0) {
         t->hp -= 5;
         if (t->hp <= 0) {
-            if (func_0060EF30(t)) {
+            if (test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t)) {
                 die = 1;
             } else {
                 die = 0;
@@ -222,19 +222,19 @@ void Enemy_Wither(Thing *t) {
         } else {
             t->act[1] = 2;
             t->unkBA3 = 1;
-            if (func_0067A830(t)) {
+            if (test_actor_nonpositive_health_and_roster_status_one_candidate(t)) {
                 m = 0xB;
             } else {
                 m = 2;
             }
         }
-        func_00577CA0(t, m);
+        refresh_actor_control_and_store_explicit_substate_candidate(t, m);
         D_0071A030[t->set].unk45 = 1;
         t->act[0] = 3;
         t->act[2] = 0;
         t->act[3] = 0;
         func_006782F0(t);
-        func_0067A370(t, 1);
+        publish_actor_category_dependent_c36_event_selector_candidate(t, 1);
     }
 }
 #endif
@@ -323,7 +323,7 @@ void func_00664600(Thing *t) {
     t->unkD40 = 0;
     memset(t->unkBE8, 0, 4);
     memset(t->unkC, 0, 8);
-    func_005AF010(t, 3);
+    construct_actor_attached_type32_effect_unless_definition_excludes_candidate(t, 3);
     if (D_00306590.unk1C != D_0071A030[t->set].room) {
         t->act[0] = 5;
         t->act[1] = 0x11;
@@ -369,7 +369,7 @@ void func_00664600(Thing *t) {
         }
         t->unkBA3 = 0;
         if (t->unk4 == 6) {
-            func_00677CA0(t);
+            choose_actor_category_six_control_from_indexed_runtime_bit_candidate(t);
             return;
         }
         if (t->unk4 == 9) {
@@ -388,11 +388,11 @@ void func_00664600(Thing *t) {
     }
     func_006782F0(t);
 done:
-    func_0067A370(t, 0);
+    publish_actor_category_dependent_c36_event_selector_candidate(t, 0);
 }
 
 /* State 5 of D_006E49E0's kind: by its step (D_006E4B60), then flags 0x100. */
-void func_0066F600(Thing *t) {
+void dispatch_primary_five_secondary_state_then_set_c94_flag_100(Thing *t) {
     D_006E4B60[t->act[1]](t);
     t->unkC94 |= 0x100;
 }
@@ -401,7 +401,7 @@ void func_0066F600(Thing *t) {
    (motion 0x58 from a random frame) until the flag is set, then starts motion 0x25 or 0x10 (or,
    in step 2, walks out of view); with the flag already set it stays hidden. */
 #ifdef NON_MATCHING   /* the event flag tests (the original masks the flag number first) */
-void func_00672060(Thing *t) {
+void animate_random_start_flag_wait_then_step_back_and_hide(Thing *t) {
     Vec3f d;
 
     t->unk54A = 5;
@@ -423,10 +423,10 @@ void func_00672060(Thing *t) {
         }
         t->unkD0 = t->unkCC / 2.5f;
         func_00679280(t, 0x58, 0, (func_001ADEF0(1) & 0xFFFF) % 80);
-        func_0055C4E0(t);
+        activate_actor_animation_track_banks(t);
         break;
     case 1:
-        func_0055C030(t, t->unkD0);
+        tick_actor_animation_tracks_candidate(t, t->unkD0);
         if (t->unkBAC[5] != 0 && BIT(D_0048AD90, t->unkBAC[5])) {
             t->act[2]++;
             if (func_001ADEF0(1) & 0xFFFF & 1) {
@@ -441,7 +441,7 @@ void func_00672060(Thing *t) {
         flvecRotY(&d.x, D_00239E18 * (u16)t->rot[1] / 65536.0f);
         t->pos[0] += d.x;
         t->pos[2] += d.z;
-        if (func_0055C030(t, t->unkCC) > 0) {
+        if (tick_actor_animation_tracks_candidate(t, t->unkCC) > 0) {
             t->act[2]++;
             t->visible = 0;
         }
@@ -455,7 +455,7 @@ void func_00672060(Thing *t) {
 
 /* An enemy held in motion 0x38 until its set's 0x2E: then, after its set's 0x41 seconds, it
    goes to action 4 step 5. */
-void func_0066FF40(Thing *t) {
+void hold_motion_38_until_roster_trigger_then_delay_state_four_five(Thing *t) {
     t->unk54A = 5;
     t->unkBA5 = 1;
     t->unk32 = 0xFF;
@@ -471,20 +471,20 @@ void func_0066FF40(Thing *t) {
         if (D_0071A030[t->set].unk2E != 0) {
             t->act[2]++;
             t->unkE = (s16)D_0071A030[t->set].unk41 * 60 / D_0023BF7C;
-            func_0067A500(t, 0);
+            clear_actor_c2b_and_publish_position_dependent_action_record_candidate(t, 0);
         }
-        func_0055C030(t, 0.0f);
+        tick_actor_animation_tracks_candidate(t, 0.0f);
         break;
     case 2:
-        func_0055C030(t, 0.0f);
+        tick_actor_animation_tracks_candidate(t, 0.0f);
         if (--t->unkE <= 0) {
-            func_00678180(t, 4, 5);
+            save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 4, 5);
         }
         break;
     }
 }
 
-/* Like func_0066FF40, idling in motion 0x61 (from a random frame), then to action 4 step 4. */
+/* Like hold_motion_38_until_roster_trigger_then_delay_state_four_five, idling in motion 0x61 (from a random frame), then to action 4 step 4. */
 void func_00670410(Thing *t) {
     t->unk54A = 5;
     t->unkBA5 = 1;
@@ -496,21 +496,21 @@ void func_00670410(Thing *t) {
         t->unkBA3 = 6;
         t->visible = 0;
         func_00679280(t, 0x61, 0, (func_001ADEF0(1) & 0xFFFF) % 70);
-        func_0055C4E0(t);
+        activate_actor_animation_track_banks(t);
         break;
     case 1:
         if (D_0071A030[t->set].unk2E != 0) {
             t->act[2]++;
             t->visible = 1;
             t->unkE = (s16)D_0071A030[t->set].unk41 * 60 / D_0023BF7C;
-            func_0067A500(t, 0);
+            clear_actor_c2b_and_publish_position_dependent_action_record_candidate(t, 0);
         }
-        func_0055C030(t, 1.0f);
+        tick_actor_animation_tracks_candidate(t, 1.0f);
         break;
     case 2:
-        func_0055C030(t, 1.0f);
+        tick_actor_animation_tracks_candidate(t, 1.0f);
         if (--t->unkE <= 0) {
-            func_00678180(t, 4, 4);
+            save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 4, 4);
         }
         break;
     }
@@ -532,7 +532,7 @@ void Enemy_SaveRoomToSets(void) {
     Thing *t;
     EnemySet *e;
 
-    if (func_001AF510() == 1) {
+    if (is_session_submode_1_or_2() == 1) {
         return;
     }
     for (t = D_0023BDF4; t != NULL; t = t->next) {

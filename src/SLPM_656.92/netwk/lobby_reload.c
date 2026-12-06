@@ -26,9 +26,9 @@ extern s8 D_0024B4A0;
 
 s32 input_pressed(s32);
 s32 func_005B3900(s8, s32);
-void func_001B6F00(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 int strcmp(const char *, const char *);
-void func_00548020(void);
+void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
 void func_00542DD0(void);
 void FlushCache(int);
 void *memset(void *, int, unsigned int);
@@ -56,7 +56,7 @@ s32 func_005AEB90(F2ChoiceWork *w) {
         if ((u8)old != n) {
             w->unk900 = n;
             r = 1;
-            func_001B6F00(0);
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
         } else {
             /* match: the room offset first, then the work */
             s32 off = w->unk900 * 0x3A8;
@@ -78,7 +78,7 @@ s32 func_005AEB90(F2ChoiceWork *w) {
         if ((u8)old != n) {
             w->unk900 = n;
             r = 1;
-            func_001B6F00(0);
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
         } else {
             /* match: the room offset first, then the work */
             s32 off = w->unk900 * 0x3A8;
@@ -109,7 +109,7 @@ void func_005B6640(void) {
     switch (*step) {
     case 0:
         (*step)++;
-        func_00548020();
+        clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
         func_00542DD0();
         D_0062E237[0] = 0;
         break;

@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
-#define iWakeupThread func_00115210
+#define iWakeupThread interrupt_wakeup_thread_or_defer_current_thread_candidate
 #include "dw4/support/eekernel.h"
 #include "dw4/cri/svm.h"
 #include "dw4/cri/adx_ps2.h"

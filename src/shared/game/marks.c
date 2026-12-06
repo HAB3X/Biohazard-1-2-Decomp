@@ -87,7 +87,7 @@ typedef struct {
 } FlagMsg;
 
 /* Each frame: the room's switches being worked (their progress at D_00470090 + 0x4700) move
-   on (func_00540A30), and the switches their zones stand for; online, the changes go out in
+   on (decrement_room_object_counter_with_flag_gates_and_reload_scene_program_on_expiry), and the switches their zones stand for; online, the changes go out in
    one message (up to 10). */
 
 typedef struct {
@@ -224,45 +224,45 @@ extern ThingRec D_3614F0[];
 extern Vec3 D_006D59C0[];
 extern Npc *D_0023BE04;
 
-s32 func_001AF510(void);
+s32 is_session_submode_1_or_2(void);
 void func_001AF000(s32 to, NetMsg *m, s32 kind, s32 a3);
-s32 func_001AF110(s32 i);
-void func_0064BFC0(s32 id, u8 on, s32 player);
-void func_0064EB50(void);
+s32 query_session_overlay_by_argument_or_test_zero(s32 i);
+void send_or_apply_scenario_flag_owner_byte_update_candidate(s32 id, u8 on, s32 player);
+void cancel_four_pending_commands_for_each_unavailable_session_member(void);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
-void func_0064E9F0(void);
-void func_0064C620(DrawObjFull *p, s32 what);
+void service_disconnected_timed_claim_owners_and_route_invalidations(void);
+void serialize_actor_state_message_candidate(DrawObjFull *p, s32 what);
 void memcpy(void *dst, const void *src, s32 n);
-u8 func_0064F7A0(Mark *m);
-void func_0055D150(Mark *m, u8 state);
-void func_0055D330(Mark *m);
+u8 derive_entity_registry_owner_from_kind_specific_room_lookup(Mark *m);
+void initialize_scene_record_request_by_target_bank_kind_one_or_two(Mark *m, u8 state);
+void service_scene_record_request_by_target_bank_kind_or_empty_zero_kind_hook(Mark *m);
 SwitchZoneRef *Zone_FindDoor(u8 id);
-s32 func_001AF440(u16 room);
+s32 get_first_room_owner_with_local_room_fallback_candidate(u16 room);
 
-/* A mark's thing gets ... by its type (0 a player: single's func_00825DA0, 1 a D_003614F0
+/* A mark's thing gets ... by its type (0 a player: single's single_actor_goal_support_no_op, 1 a D_003614F0
    record, 2 an enemy). */
-void func_0055D3A0(Mark *m);
+void service_auxiliary_descriptor_delayed_route_periodic_position_or_scenario_request(Mark *m);
 
-void func_0055D510(Mark *m);
-void func_00825DA0(Mark *m);
-s8 func_005CCE40(s8 room, s8 a, u8 *out);
-void func_00576B30(EnemySetRoom *e, u8 a, u8 b);
-s32 func_005A1410(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_006A1E40(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_00543300(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_005433B0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_0069C9C0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_0058A9E0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 func_0055D5F0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-void func_006530F0(ThingRec *t, u8 a, u8 b);
-void func_00653090(ThingRec *t);
+void service_compact_record_delayed_route_or_scenario_request_without_lookup_result_guard(Mark *m);
+void single_actor_goal_support_no_op(Mark *m);
+s8 lookup_direct_or_recursive_route_neighbor_and_edge_candidate(s8 room, s8 a, u8 *out);
+void send_type33_record_position_event_and_refresh_linked_entity_candidate(EnemySetRoom *e, u8 a, u8 b);
+s32 dispatch_actor_resource_operation_by_family_and_mode_candidate(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 dispatch_record_pair_query_only_when_gate_byte_zero_candidate(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 dispatch_optional_pair_handler_candidate_00543300(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 dispatch_optional_zero_stubs(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 dispatch_record_relocation_queries_when_auxiliary_gate_zero_candidate(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 dispatch_optional_pair_handler_candidate_0058A9E0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 dispatch_scene_record_operation_by_seven_numeric_scenarios(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+void route_auxiliary_descriptor_room_and_parameter_type_eight_message(ThingRec *t, u8 a, u8 b);
+void route_auxiliary_descriptor_position_and_heading_type_seven_message(ThingRec *t);
 s32 func_1AF0A0(void);
-void func_0064FCB0(s32 unused, u8 *msg);
+void parse_type_zero_single_or_paired_room_entity_updates(s32 unused, u8 *msg);
 void func_1AF000(s32 type, void *msg, s32 a, s32 b);
-void func_0058DBD0(Npc *n, Vec3 *to, s32 a);
+void set_actor_d90_target_xyz_and_clear_delta_fields_candidate(Npc *n, Vec3 *to, s32 a);
 void func_006ACE70(u16 a, u8 b, u8 c);
 
-static s32 func_0064F620(u8 type, s16 id) {
+static s32 test_room_entity_registry_contains_kind_and_signed_id(u8 type, s16 id) {
     s32 i;
     Mark *m = D_0070F9F8;
 
@@ -275,7 +275,7 @@ static s32 func_0064F620(u8 type, s16 id) {
 }
 
 /* Whether (type, id) is marked by us (unk3: the player + 1). */
-s32 func_0064FD50(s32 type, s32 id) {
+s32 test_registry_entity_owned_by_current_local_actor(s32 type, s32 id) {
     Mark *m;
     s32 i;
 
@@ -287,11 +287,11 @@ s32 func_0064FD50(s32 type, s32 id) {
     return 0;
 }
 
-void func_0064F690(u8 type, s16 id) {
+void register_unique_room_entity_kind_and_id_in_first_free_slot(u8 type, s16 id) {
     Mark *m;
     s32 i;
 
-    if (func_0064F620(type, id) != 0) {
+    if (test_room_entity_registry_contains_kind_and_signed_id(type, id) != 0) {
         return;
     }
     for (i = 0, m = D_0070F9F8; i < 0x40; i++, m++) {
@@ -311,10 +311,10 @@ void func_0064F690(u8 type, s16 id) {
 
 /* Who holds each of 8 shared things (online: told to the others). */
 
-void func_0064E600(s32 i, s32 take, s16 value) {
+void request_or_release_timed_claim_slot_using_local_session_owner(s32 i, s32 take, s16 value) {
     LockMsg m;
 
-    if (func_001AF510() == 1 && is_idle() == 0) {
+    if (is_session_submode_1_or_2() == 1 && is_idle() == 0) {
         if (take != 0) {
             if (D_0048AE20[i] != 0xFF && D_0048AE20[i] != D_0048BF60.unk1D) {
                 D_0048AE30[i] = 0;
@@ -345,24 +345,24 @@ void func_0064E600(s32 i, s32 take, s16 value) {
     D_0048AE20[i] = 0xFF;
 }
 
-void func_0064EE00(void) {
+void decrement_remote_claim_timers_and_release_when_zero(void) {
     s32 i;
 
     for (i = 0; i < 0x10; i++) {
         if (D_0048AC10.owner[i] != D_0048BF60.unk1D && D_0048AC10.timer[i] != 0) {
             D_0048AC10.timer[i]--;
             if (D_0048AC10.timer[i] == 0) {
-                func_0064E600(i, 0, 0);
+                request_or_release_timed_claim_slot_using_local_session_owner(i, 0, 0);
             }
         }
     }
 }
 
 /* Online: tells the others about a thing's holder. */
-void func_0064E940(u8 a, u8 b, u8 c, s16 d) {
+void route_claim_slot_owner_timer_update_message(u8 a, u8 b, u8 c, s16 d) {
     OwnerMsg m;
 
-    if (func_001AF510() == 0 || is_idle() == 1) {
+    if (is_session_submode_1_or_2() == 0 || is_idle() == 1) {
         return;
     }
     m.type = 3;
@@ -380,7 +380,7 @@ void func_0064E940(u8 a, u8 b, u8 c, s16 d) {
 
 #pragma optimization_level 4
 
-void func_0064EB50(void) {
+void cancel_four_pending_commands_for_each_unavailable_session_member(void) {
     s32 i;
     s32 j;
     SceneData1214 *d;
@@ -389,13 +389,13 @@ void func_0064EB50(void) {
         return;
     }
     for (i = 0; i < (s32)D_0023BE14; i++) {
-        if (func_001AF110(i) != 0) {
+        if (query_session_overlay_by_argument_or_test_zero(i) != 0) {
             continue;
         }
         d = (SceneData1214 *)((u8 *)&D_0048AC10 + i * 0x10);
         for (j = 0; j < 4; j++) {
             if (d->unk1214[j] != 0) {
-                func_0064BFC0(d->unk121C[j], d->unk1218[j], 0);
+                send_or_apply_scenario_flag_owner_byte_update_candidate(d->unk121C[j], d->unk1218[j], 0);
                 d->unk1214[j] = 0;
                 d->unk1218[j] = 0;
                 d->unk121C[j] = 0;
@@ -411,13 +411,13 @@ void func_0064EB50(void) {
 
 #pragma optimization_level 4
 
-void func_0064E9F0(void) {
+void service_disconnected_timed_claim_owners_and_route_invalidations(void) {
     s32 i;
 
-    if (func_001AF510() == 0) {
+    if (is_session_submode_1_or_2() == 0) {
         return;
     }
-    func_0064EB50();
+    cancel_four_pending_commands_for_each_unavailable_session_member();
     if (func_001AF0A0() == 0) {
         return;
     }
@@ -426,24 +426,24 @@ void func_0064E9F0(void) {
             if (D_0048AC10.owner[i] != 0xFF && Char_IsOutOfGame(&D_00476DD0[D_0048AC10.owner[i]], 0) != 0) {
                 D_0048AC10.owner[i] = 0xFF;
                 D_0048AC10.unk240[i] = -1;
-                func_0064E940(D_0048AC10.owner[i], 0xFF, 0, -1);
+                route_claim_slot_owner_timer_update_message(D_0048AC10.owner[i], 0xFF, 0, -1);
             }
         }
         return;
     }
     for (i = 0; i < 0x10; i++) {
-        if (D_0048AC10.owner[i] != 0xFF && func_001AF110(D_0048AC10.owner[i]) == 0) {
+        if (D_0048AC10.owner[i] != 0xFF && query_session_overlay_by_argument_or_test_zero(D_0048AC10.owner[i]) == 0) {
             D_0048AC10.owner[i] = 0xFF;
             D_0048AC10.unk240[i] = -1;
-            func_0064E940(D_0048AC10.owner[i], 0xFF, 0, -1);
+            route_claim_slot_owner_timer_update_message(D_0048AC10.owner[i], 0xFF, 0, -1);
         }
     }
 }
 
 #pragma pop
 
-/* Once a frame: tells (func_0064C620) when our character's effects change. */
-void func_0064FE20(void) {
+/* Once a frame: tells (serialize_actor_state_message_candidate) when our character's effects change. */
+void publish_changed_local_actor_action_payloads_once_per_service(void) {
     DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
     u8 *a;
     u8 *b;
@@ -455,7 +455,7 @@ void func_0064FE20(void) {
     for (a = p->unkC84, b = D_0048BFF8, i = 0; i < 4; i++, a++, b++) {
         if (*a != *b) {
             if (FIELD(&D_0048BF60, u8, 0xA0) == 0) {
-                func_0064C620(p, 0xC);
+                serialize_actor_state_message_candidate(p, 0xC);
                 memcpy(D_0048BFF8, p->unkC84, 4);
             }
             break;
@@ -465,7 +465,7 @@ void func_0064FE20(void) {
         for (b = D_0048BFFC, a = &p->unkC88[1], i = 0; i < 4; i++, a++, b++) {
             if (*a != *b) {
                 if (FIELD(&D_0048BF60, u8, 0xA0) == 0) {
-                    func_0064C620(p, 0xF);
+                    serialize_actor_state_message_candidate(p, 0xF);
                     memcpy(D_0048BFFC, &p->unkC88[1], 4);
                 }
                 break;
@@ -476,15 +476,15 @@ void func_0064FE20(void) {
 }
 
 /* (Online) tells the others we are leaving the game. */
-void func_00650050(void) {
+void invalidate_local_registry_ownership_and_route_release_notice(void) {
     struct {
         u8 type;
         u8 len;
         u8 data[38];
     } m;
 
-    if (func_001AF510() == 1) {
-        func_0064FDD0(D_0048BF60.unk1D);
+    if (is_session_submode_1_or_2() == 1) {
+        invalidate_registry_owner_for_selected_session_member(D_0048BF60.unk1D);
         if (func_001AF0A0() == 0) {
             m.type = 5;
             m.len = 4;
@@ -495,7 +495,7 @@ void func_00650050(void) {
 
 /* Once a frame: sends the marks' changes (and the queued 5-byte messages) to the others. */
 #ifdef NON_MATCHING /* first draft; 148 instructions differ (original: 129) */
-void func_0064F8C0(void) {
+void service_room_entity_owner_changes_and_flush_queued_payloads(void) {
     u8 msg[4];
     u8 body[0x10];
     s32 up = func_001AF0A0();
@@ -511,7 +511,7 @@ void func_0064F8C0(void) {
                 if (m->unk2 == 0) {
                     m->unk2 = 1;
                 } else if (m->unk3 == 0xFF) {
-                    func_0055D330(m);
+                    service_scene_record_request_by_target_bank_kind_or_empty_zero_kind_hook(m);
                 }
             }
         }
@@ -538,7 +538,7 @@ void func_0064F8C0(void) {
         if (m->used == 0) {
             continue;
         }
-        s = func_0064F7A0(m);
+        s = derive_entity_registry_owner_from_kind_specific_room_lookup(m);
         if (m->unk3 != s) {
             m->unk3 = s;
             out[0] = i;
@@ -546,7 +546,7 @@ void func_0064F8C0(void) {
             out += 2;
             ((s32 *)D_0070F8B0)[1]++;
             if (s == 0xFF) {
-                func_0055D150(m, s);
+                initialize_scene_record_request_by_target_bank_kind_one_or_two(m, s);
             }
         }
     }
@@ -561,7 +561,7 @@ void func_0064F8C0(void) {
 #endif
 
 /* The mark (type, id) of a player (-1: none), or -1. */
-static s32 func_0064FAF0(Mark *m, s32 type, s32 id, s32 player) {
+static s32 find_entity_registry_index_matching_kind_id_and_encoded_owner(Mark *m, s32 type, s32 id, s32 player) {
     u8 p;
     s32 i;
 
@@ -579,9 +579,9 @@ static s32 func_0064FAF0(Mark *m, s32 type, s32 id, s32 player) {
 }
 
 /* Queues a 5-byte message about that mark: its index and b[0..3]. */
-void func_0064FB70(s32 type, s32 id, u8 *b, s32 player) {
+void enqueue_four_byte_entity_payload_for_matching_registry_owner(s32 type, s32 id, u8 *b, s32 player) {
     MarkQueue *q = (MarkQueue *)D_0070F8B0;
-    s32 i = func_0064FAF0(D_0070F9F8, type, id, player);
+    s32 i = find_entity_registry_index_matching_kind_id_and_encoded_owner(D_0070F9F8, type, id, player);
 
     if (i != -1 && q->n != 0x40) {
         u8 *e = q->msg[q->n];
@@ -595,13 +595,13 @@ void func_0064FB70(s32 type, s32 id, u8 *b, s32 player) {
     }
 }
 
-void func_0064BFC0(s32 id, u8 on, s32 player) {
+void send_or_apply_scenario_flag_owner_byte_update_candidate(s32 id, u8 on, s32 player) {
     FlagMsg m;
 
     if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x5C0) {
         return;
     }
-    if (func_001AF510() == 0) {
+    if (is_session_submode_1_or_2() == 0) {
         D_0048BBE0[id] = player;
         return;
     }
@@ -616,7 +616,7 @@ void func_0064BFC0(s32 id, u8 on, s32 player) {
 }
 
 /* Tells the others enemy i's unk2E (v). */
-void func_0064F390(s8 i, s8 v) {
+void route_six_byte_type_six_two_argument_message(s8 i, s8 v) {
     struct {
         u8 type;
         u8 len;
@@ -626,7 +626,7 @@ void func_0064F390(s8 i, s8 v) {
         u8 unk6[0x2A];
     } m;
 
-    if (func_001AF510() != 0) {
+    if (is_session_submode_1_or_2() != 0) {
         m.type = 6;
         m.len = 6;
         m.i = i;
@@ -636,7 +636,7 @@ void func_0064F390(s8 i, s8 v) {
 }
 
 /* Tells the others three bytes (a, b, c) as message 7. */
-void func_0064F3F0(s32 a, s32 b, s32 c) {
+void route_eight_byte_type_seven_three_argument_message(s32 a, s32 b, s32 c) {
     struct {
         u8 type;
         u8 len;
@@ -647,7 +647,7 @@ void func_0064F3F0(s32 a, s32 b, s32 c) {
         u8 unk7[0x29];
     } m;
 
-    if (func_001AF510() != 0) {
+    if (is_session_submode_1_or_2() != 0) {
         m.type = 7;
         m.len = 8;
         m.a = a;
@@ -658,7 +658,7 @@ void func_0064F3F0(s32 a, s32 b, s32 c) {
 }
 
 /* Whether o's enemy slot (type 2, id unkB98) has a mark of our player's (unk3: player + 1). */
-s32 func_0064FF60(DrawObjFull *o) {
+s32 test_registry_kind_two_actor_id_owned_locally(DrawObjFull *o) {
     u8 me = D_0048BF60.unk1D;
     s32 found = 0;
     Mark *m = D_0070F9F8;
@@ -679,7 +679,7 @@ s32 func_0064FF60(DrawObjFull *o) {
     return found;
 }
 
-void func_0064EF20(void) {
+void apply_pending_route_edge_values_and_serialize_up_to_ten_updates(void) {
     s32 i;
     u32 b;
     f32 f;
@@ -695,7 +695,7 @@ void func_0064EF20(void) {
         }
         b = 1 << i;
         if (!(D_0048AC10.rooms[D_00306590.unk1C][0] & b)) {
-            func_00540A30(D_00306590.unk1C, i, (s32)f);
+            decrement_room_object_counter_with_flag_gates_and_reload_scene_program_on_expiry(D_00306590.unk1C, i, (s32)f);
             if (!(D_0048AC10.rooms[D_00306590.unk1C][0] & b)) {
                 m.e[*n].value = (s32)f;
                 m.e[*n].bit = i;
@@ -710,7 +710,7 @@ void func_0064EF20(void) {
         }
         if (i < 0x10 && (z = Zone_FindDoor(i)) != NULL && z->kind == 0 &&
             !(D_0048AC10.rooms[z->room][0] & (1 << z->bit))) {
-            func_00540A30(z->room, z->bit, (s32)f);
+            decrement_room_object_counter_with_flag_gates_and_reload_scene_program_on_expiry(z->room, z->bit, (s32)f);
             if (!(D_0048AC10.rooms[z->room][0] & (1 << z->bit))) {
                 m.e[*n].value = (s32)f;
                 m.e[*n].bit = z->bit;
@@ -727,13 +727,13 @@ void func_0064EF20(void) {
     if (*n != 0) {
         m.type = 4;
         m.len = 0x30;
-        if (func_001AF510() == 1) {
+        if (is_session_submode_1_or_2() == 1) {
             func_001AF000(5, (NetMsg *)&m, 0, 2);
         }
     }
 }
 
-u8 func_0064F7A0(Mark *m) {
+u8 derive_entity_registry_owner_from_kind_specific_room_lookup(Mark *m) {
     Rec3614F0 *rec;
     EnemySetRoom *es;
     DrawObjFull *o;
@@ -743,7 +743,7 @@ u8 func_0064F7A0(Mark *m) {
     switch (m->type) {
     case 1:
         rec = &D_003614F0[m->id];
-        r = func_001AF440(rec->room);
+        r = get_first_room_owner_with_local_room_fallback_candidate(rec->room);
         if (r == -1) {
             v = 0xFF;
         } else {
@@ -752,7 +752,7 @@ u8 func_0064F7A0(Mark *m) {
         return v;
     case 2:
         es = &D_0071A030[m->id];
-        r = func_001AF440(es->room);
+        r = get_first_room_owner_with_local_room_fallback_candidate(es->room);
         if (r == -1) {
             v = 0xFF;
         } else {
@@ -761,7 +761,7 @@ u8 func_0064F7A0(Mark *m) {
         return v;
     case 0:
         o = &D_00476DD0[m->id];
-        r = func_001AF440(o->unk1E2);
+        r = get_first_room_owner_with_local_room_fallback_candidate(o->unk1E2);
         if (r == -1) {
             return 0xFF;
         }
@@ -771,16 +771,16 @@ u8 func_0064F7A0(Mark *m) {
     }
 }
 
-void func_0055D330(Mark *m) {
+void service_scene_record_request_by_target_bank_kind_or_empty_zero_kind_hook(Mark *m) {
     switch (m->type) {
     case 1:
-        func_0055D3A0(m);
+        service_auxiliary_descriptor_delayed_route_periodic_position_or_scenario_request(m);
         break;
     case 2:
-        func_0055D510(m);
+        service_compact_record_delayed_route_or_scenario_request_without_lookup_result_guard(m);
         break;
     case 0:
-        func_00825DA0(m);
+        single_actor_goal_support_no_op(m);
         break;
     }
 }
@@ -791,7 +791,7 @@ static inline u32 U8Val(u8 v) {
 }
 
 /* A thing mark's step: 1 places it after its wait, 2 moves it round 7 spots every 150 frames. */
-void func_0055D3A0(Mark *m) {
+void service_auxiliary_descriptor_delayed_route_periodic_position_or_scenario_request(Mark *m) {
     ThingRec *t = &D_3614F0[m->id];
     u8 r;
 
@@ -802,8 +802,8 @@ void func_0055D3A0(Mark *m) {
         switch (m->unk7) {
         case 1:
             if (m->unk12 <= 0) {
-                if (func_005CCE40((s8)t->room, m->unk8, &r) >= 0) {
-                    func_006530F0(t, m->unk8, U8Val(r));
+                if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate((s8)t->room, m->unk8, &r) >= 0) {
+                    route_auxiliary_descriptor_room_and_parameter_type_eight_message(t, m->unk8, U8Val(r));
                 }
                 m->state = 0;
             } else {
@@ -817,19 +817,19 @@ void func_0055D3A0(Mark *m) {
             m->unk10 = (m->unk10 + 1) % 7;
             m->unk12 = 150;
             t->pos = D_006D59C0[m->unk10];
-            func_00653090(t);
+            route_auxiliary_descriptor_position_and_heading_type_seven_message(t);
         } else {
             m->unk12--;
         }
         break;
     case 3:
-        func_0055D5F0((EnemySetRoom *)t, m, m->unk7, 1);
+        dispatch_scene_record_operation_by_seven_numeric_scenarios((EnemySetRoom *)t, m, m->unk7, 1);
         break;
     }
 }
 
 /* An enemy mark's step: 1 after its wait, 3 ... */
-void func_0055D510(Mark *m) {
+void service_compact_record_delayed_route_or_scenario_request_without_lookup_result_guard(Mark *m) {
     EnemySetRoom *e = &D_0071A030[m->id];
     u8 r;
 
@@ -840,8 +840,8 @@ void func_0055D510(Mark *m) {
         switch (m->unk7) {
         case 1:
             if (m->unk12 <= 0) {
-                func_005CCE40((s8)e->room, m->unk8, &r);
-                func_00576B30(e, m->unk8, U8Val(r));
+                lookup_direct_or_recursive_route_neighbor_and_edge_candidate((s8)e->room, m->unk8, &r);
+                send_type33_record_position_event_and_refresh_linked_entity_candidate(e, m->unk8, U8Val(r));
                 m->state = 0;
             } else {
                 m->unk12--;
@@ -852,7 +852,7 @@ void func_0055D510(Mark *m) {
     case 2:
         break;
     case 3:
-        func_0055D5F0(e, m, m->unk7, 1);
+        dispatch_scene_record_operation_by_seven_numeric_scenarios(e, m, m->unk7, 1);
         break;
     }
 }
@@ -874,7 +874,7 @@ void func_0064FC00(u8 id, u8 *data, u8 a, u8 kind) {
 
 /* A mark-state message: kind 0 carries one mark, otherwise pairs of (id, byte) fill the rest. */
 #ifdef NON_MATCHING   /* p = msg + 4 computed from s3, not a1 */
-void func_0064FCB0(s32 unused, u8 *msg) {
+void parse_type_zero_single_or_paired_room_entity_updates(s32 unused, u8 *msg) {
     u8 *p = msg + 4;
     s32 i;
     s32 n;
@@ -892,11 +892,11 @@ void func_0064FCB0(s32 unused, u8 *msg) {
 #endif
 
 /* Sends an NPC's state (kinds 0-7) to the other players, keeping its D_3614F0 record up to date. */
-void func_00652B50(Npc *o, u8 kind) {
+void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Npc *o, u8 kind) {
     NpcMsg msg;
     ThingRec *t;
 
-    if (o->type == 1 && func_0064FD50(1, o->slot)) {
+    if (o->type == 1 && test_registry_entity_owned_by_current_local_actor(1, o->slot)) {
         msg.unk3 = 0;
         msg.from = 0;
         msg.kind = kind;
@@ -1054,8 +1054,8 @@ void func_00652B50(Npc *o, u8 kind) {
     }
 }
 
-/* Receives an NPC's state message (func_00652B50's kinds) into its D_3614F0 record and the NPC. */
-void func_006531C0(NpcMsg *msg) {
+/* Receives an NPC's state message (pack_actor_transition_selector_message_and_update_local_record_mirror_candidate's kinds) into its D_3614F0 record and the NPC. */
+void apply_auxiliary_actor_descriptor_messages_by_nine_case_numeric_kind(NpcMsg *msg) {
     u8 kind = msg->kind;
     s32 from = msg->from;
     Npc *found;
@@ -1143,7 +1143,7 @@ void func_006531C0(NpcMsg *msg) {
                         n->unk38[2] = t->pos.z;
                         n->unk92 = t->unk14;
                     } else {
-                        func_0058DBD0(n, &t->pos, 15);
+                        set_actor_d90_target_xyz_and_clear_delta_fields_candidate(n, &t->pos, 15);
                         n->unkD8C = t->unk14;
                         n->unk92 = t->unk14;
                     }
@@ -1245,7 +1245,7 @@ void func_006531C0(NpcMsg *msg) {
             t->pos.z = b->u.k7.pos[2];
             t->model = b->model;
             if (n != NULL) {
-                func_0058DBD0(n, &t->pos, 15);
+                set_actor_d90_target_xyz_and_clear_delta_fields_candidate(n, &t->pos, 15);
             }
             t->unk1E = 0;
             break;
@@ -1274,7 +1274,7 @@ void func_006531C0(NpcMsg *msg) {
                 n->unk38[2] = t->pos.z;
                 n->unk92 = t->unk14;
             } else if (!(n->unkBA0 & 0x80000)) {
-                func_0058DBD0(n, &t->pos, 15);
+                set_actor_d90_target_xyz_and_clear_delta_fields_candidate(n, &t->pos, 15);
                 n->unkD8C = t->unk14;
                 n->unk92 = t->unk14;
             }
@@ -1301,7 +1301,7 @@ void func_006531C0(NpcMsg *msg) {
 }
 
 /* Player's marks lose their owner (0xFF) when it leaves. */
-void func_0064FDD0(u8 player) {
+void invalidate_registry_owner_for_selected_session_member(u8 player) {
     Mark *m;
     s32 i;
 
@@ -1313,30 +1313,30 @@ void func_0064FDD0(u8 player) {
 }
 
 /* The scenario's own handler for a mark (by D_00306590.unk1A); 0 when it has none. */
-s32 func_0055D5F0(EnemySetRoom *e, Mark *m, u8 a, s32 b) {
+s32 dispatch_scene_record_operation_by_seven_numeric_scenarios(EnemySetRoom *e, Mark *m, u8 a, s32 b) {
     s32 r = 0;
 
     switch (D_00306590.unk1A) {
     case 1:
-        r = func_005A1410(e, m, a, b);
+        r = dispatch_actor_resource_operation_by_family_and_mode_candidate(e, m, a, b);
         break;
     case 2:
-        r = func_006A1E40(e, m, a, b);
+        r = dispatch_record_pair_query_only_when_gate_byte_zero_candidate(e, m, a, b);
         break;
     case 6:
-        r = func_00543300(e, m, a, b);
+        r = dispatch_optional_pair_handler_candidate_00543300(e, m, a, b);
         break;
     case 0x1A:
-        r = func_005433B0(e, m, a, b);
+        r = dispatch_optional_zero_stubs(e, m, a, b);
         break;
     case 0x1C:
-        r = func_0069C9C0(e, m, a, b);
+        r = dispatch_record_relocation_queries_when_auxiliary_gate_zero_candidate(e, m, a, b);
         break;
     case 0x23:
-        r = func_0058A9E0(e, m, a, b);
+        r = dispatch_optional_pair_handler_candidate_0058A9E0(e, m, a, b);
         break;
     case 0x29:
-        r = func_0058A9E0(e, m, a, b);
+        r = dispatch_optional_pair_handler_candidate_0058A9E0(e, m, a, b);
         break;
     }
     return r;
@@ -1344,7 +1344,7 @@ s32 func_0055D5F0(EnemySetRoom *e, Mark *m, u8 a, s32 b) {
 
 /* Where id is in the frame scratch's list of s16s (count at 0x820, ids from 0x824); -1 when
    it is not there. */
-s16 func_00650890(s16 id) {
+s16 find_resource_id_in_loaded_effect_resource_halfword_catalogue(s16 id) {
     MarkIdList *w = (MarkIdList *)(D_00306590.unk4C + 0x2FF000);
     s16 n = w->n;
     s32 i;
@@ -1359,7 +1359,7 @@ s16 func_00650890(s16 id) {
 
 /* For a message about our player (its byte 3): func_006ACE70 with its word at 4 and bytes 2
    and 6. */
-void func_0064F5C0(s32 unused, u8 *m) {
+void apply_type_D_resource_notification_only_for_local_actor(s32 unused, u8 *m) {
     if (m[3] == D_0048BF60.unk1D) {
         func_006ACE70(FIELD(m, u16, 0x4), m[2], m[6]);
     }

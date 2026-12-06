@@ -17,6 +17,7 @@ options:
   symbol_addrs_path:
     - config/SLPM_654.28/symbol_addrs.txt
     - config/SLPM_654.28/netdnas.symbol_addrs.txt
+    - config/SLPM_654.28/netdnas.lib.symbol_addrs.txt
   undefined_funcs_auto_path: build/SLPM_654.28/netdnas/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/SLPM_654.28/netdnas/undefined_syms_auto.txt
   o_as_suffix: True

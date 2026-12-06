@@ -219,7 +219,7 @@ void func_00574AF0(void) {
 
 /* The first unused cell of the browser's heap list. */
 /* match: static in the same file, so BsMemAlloc keeps its values in temporary registers across the call */
-static NetMemCell *func_00574BC0(void) {
+static NetMemCell *find_unused_browser_arena_allocation_descriptor(void) {
     s32 i;
     NetBrowserWork *w = D_0023C08C;
 
@@ -260,7 +260,7 @@ s32 BsMemAlloc(u32 size) {
     for (;;) {
         next = c->next;
         if (size <= (u32)(next->id - (c->id + c->used))) {
-            n = func_00574BC0();
+            n = find_unused_browser_arena_allocation_descriptor();
             if (n == 0) {
                 return 0;
             }

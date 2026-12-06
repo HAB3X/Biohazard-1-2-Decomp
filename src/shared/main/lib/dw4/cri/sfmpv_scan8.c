@@ -77,3 +77,65 @@ void sfmpv_ReadPtsQue(SfdPly *player, M2vPicAtr *pic, SfdSjChunk *chunk, int *ti
     }
     *time = sfmpv_ComplementPts(&player->tim, &mpv->ptscomp, pic, &entry, newGop);
 }
+
+// src: DW4 src/cri/sfmpv.c sfmpv_InitComplementPts
+void sfmpv_InitComplementPts(SfdPtsComp *comp)  {
+    SfdItem *ent = &comp->ptsent;
+    comp->tmpref = 0;
+    comp->ofst = 0;
+    comp->max = 0;
+    ent->pos = -1;
+    ent->addr = 0;
+    ent->size = -1;
+}
+
+extern int SFTIM_prate[];
+int sfmpv_Nfrm2Pts(int n, int rate);
+
+/* The picture's time stamp: the queued PTS counted from the stream's first, or, for pictures sharing a PTS
+   entry, that plus the frames since the picture that carried it. */
+// src: DW4 src/cri/sfmpv.c sfmpv_ComplementPts
+int sfmpv_ComplementPts(SfdTim *timer, SfdPtsComp *comp, M2vPicAtr *pic, SfdItem *entry, int newGop) {
+    int rate = SFTIM_prate[pic->frame_rate_code];
+    int number = pic->temporal_reference;
+    int origin;
+    int time;
+    int distance;
+
+    if (timer->baseTime < 0) {
+        origin = entry->pos - sfmpv_Nfrm2Pts(number, rate);
+        if (origin < 0) {
+            origin = 0;
+        }
+        timer->baseTime = origin;
+    }
+    time = entry->pos - timer->baseTime;
+    if (time < 0) {
+        time = 0;
+    }
+    if (memcmp(&comp->ptsent, entry, 4) != 0) {
+        int type = pic->picture_coding_type;
+
+        comp->ptsent = *entry;
+        comp->tmpref = number;
+        comp->ofst = 0;
+        if (type == 3) {
+            comp->max = 1;
+        } else {
+            comp->max = 0;
+        }
+    } else {
+        if (newGop) {
+            comp->ofst += comp->max + 1;
+            comp->max = 0;
+            comp->tmpref = 0;
+        }
+        distance = number - comp->tmpref;
+        comp->max = (comp->max > distance) ? comp->max : distance;
+        time += sfmpv_Nfrm2Pts(comp->ofst + distance, rate);
+        if (time < 0) {
+            time = 0;
+        }
+    }
+    return time;
+}

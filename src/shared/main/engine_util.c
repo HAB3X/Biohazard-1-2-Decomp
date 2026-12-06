@@ -40,7 +40,7 @@ void plvecNormalize(f32 *vec);
 void plvecOuterProduct(f32 *dst, f32 *lhs, f32 *rhs);
 
 /* A rotation matrix whose first row is dir (normalised), second the up made square to it, third the side. */
-void func_001A4570(f32 *m, const f32 *dir, const f32 *up) {
+void rebuild_orthonormal_basis_from_two_vectors_preserve_translation_candidate(f32 *m, const f32 *dir, const f32 *up) {
     f32 x[4];
     f32 newUp[4];
     f32 side[4];

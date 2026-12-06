@@ -23,7 +23,7 @@
 #define func_002B9F10 func_00185AD0
 #define func_002BA6C8 func_00186288
 #define func_002BA950 func_00186510
-#define func_002BC7C8 func_00188388
+#define func_002BC7C8 wait_libmc2_shared_work_dispatch_semaphore
 
 typedef struct { short v[4]; } B8;
 

@@ -11,7 +11,7 @@ extern s8 D_00719EF4[];
 extern DrawObjFull D_00476DD0[];
 
 /* Player slot's motion file p (kind 0: its two parts by the offsets at 0x10 and 0x14). */
-void func_00684FC0(u8 *p, s32 kind, s32 slot) {
+void bind_actor_or_common_spk_subtables_and_spm_pointer_candidate(u8 *p, s32 kind, s32 slot) {
     if (kind == 0) {
         D_00719ECC[slot] = p + *(s32 *)(p + 0x10);
         D_00719EB8[slot] = p + *(s32 *)(p + 0x14);

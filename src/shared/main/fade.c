@@ -51,10 +51,10 @@ typedef struct {
 extern AlphaFade D_002F8820;
 void Loading_Request(void);
 void flSetRenderState(s32 cmd, u32 arg);
-s32 func_001B6980(s32 id);
-void func_001AE430(s32 a, s32 b);
+s32 return_disabled_resident_feature_query_zero_candidate(s32 id);
+void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
 s32 net_flps0004(Rect2D *r);
-s32 func_001A0170(u8 mode, u32 c);
+s32 emit_full_viewport_colored_primitive_packet_candidate(u8 mode, u32 c);
 s32 func_00195970(u8 cmd, u32 arg);
 extern FadeArea D_002172A0[];
 extern u32 D_00239FA8[2];       /* fade colours */
@@ -70,7 +70,7 @@ typedef struct {
 } Letterbox;
 
 extern Letterbox D_002F8860;
-void func_001BA060(s32 top, s32 bottom);
+void set_top_and_bottom_letterbox_rectangles_in_640_by_448_canvas_candidate(s32 top, s32 bottom);
 
 /* A full-screen fade with a float level. */
 typedef struct {
@@ -84,14 +84,14 @@ typedef struct {
 
 extern LevelFade D_002F8890;
 extern Rect2D D_002F884C;
-s32 func_001B6980(s32 slot);
-void func_001B9DA0(void);
+s32 return_disabled_resident_feature_query_zero_candidate(s32 slot);
+void draw_float_fullscreen_overlay_with_quantized_alpha_candidate(void);
 extern u8 D_002F8840[0x18];     /* the message backdrop's state (the rectangle at +0xC) */
 extern MsgAction *D_0023BD40;   /* the message backdrop's colour now (a kind-2 message action) */
 void func_001BA180(void);
 
 /* likely: updateFadeBuffer1 (low; reof2 describes it so: steps the black fade) */
-void func_001BA960(void) {
+void advance_fullscreen_fade_level_and_quantized_alpha_candidate(void) {
     Fade *f = &D_002F8800;
 
     switch (D_002F8800.state) {
@@ -124,7 +124,7 @@ void func_001BA570(void) {
     AlphaFade *f = &D_002F8820;
     s32 a;
 
-    func_001BA960();
+    advance_fullscreen_fade_level_and_quantized_alpha_candidate();
     switch (D_002F8820.state) {
     case 0:
         if (f->active == 0) {
@@ -170,17 +170,17 @@ void func_001BA570(void) {
 #pragma pop
 
 /* Draw the fade to black over the whole screen. */
-void func_001BAAB0(void) {
+void draw_active_fullscreen_fade_rectangle_candidate(void) {
     Fade *f = &D_002F8800;
     Rect2D r;
 
     flSetRenderState(0x6C, 1);
-    func_001A0170(0, 0);
+    emit_full_viewport_colored_primitive_packet_candidate(0, 0);
     func_00195970(0x6C, 0);
-    if (func_001B6980(0x58) == 0 && f->state != 0) {
+    if (return_disabled_resident_feature_query_zero_candidate(0x58) == 0 && f->state != 0) {
         func_00195970(0x5F, 5);
         func_00195970(0x60, 0);
-        func_001AE430(4, 5);
+        publish_combined_render_mode_from_two_lookup_tables(4, 5);
         r.x0 = 0;
         r.x1 = 640;
         r.y0 = 0;
@@ -190,12 +190,12 @@ void func_001BAAB0(void) {
     }
 }
 
-s32 func_001BAB70(void) {
+s32 is_fullscreen_fade_advancing_candidate(void) {
     return D_002F8800.state == 1;
 }
 
 /* The brightness option: above 0x80 the screen is brightened (added white), below it darkened. */
-void func_001BAB90(void) {
+void draw_brightness_adjustment_fullscreen_tint_candidate(void) {
     u32 b = D_00306590.brightness;
     s32 c;
     Rect2D r;
@@ -204,11 +204,11 @@ void func_001BAB90(void) {
         return;
     }
     if (b > 0x80) {
-        func_001AE430(4, 1);
+        publish_combined_render_mode_from_two_lookup_tables(4, 1);
         b -= 0x80;
         c = 0xFF;
     } else {
-        func_001AE430(4, 5);
+        publish_combined_render_mode_from_two_lookup_tables(4, 5);
         c = 0;
         b = 0x80 - b;
         b *= 2;
@@ -230,14 +230,14 @@ void func_001BA6C0(void) {
     Rect2D r;
 
     if (D_00306590.unk0 == 0) {
-        func_001BAAB0();
+        draw_active_fullscreen_fade_rectangle_candidate();
     }
     Loading_Request();
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
     flSetRenderState(0x6C, 0);
-    if (func_001B6980(0x58) == 0 && f->active != 0) {
-        func_001AE430(4, 5);
+    if (return_disabled_resident_feature_query_zero_candidate(0x58) == 0 && f->active != 0) {
+        publish_combined_render_mode_from_two_lookup_tables(4, 5);
         r.x0 = f->target->x;
         r.y0 = f->target->y;
         r.x1 = r.x0 + f->target->w;
@@ -276,7 +276,7 @@ void func_001BA7A0(s32 id) {
     f->color = ((from & 0xFF) << 24) | (D_00239FA8[a->colorIndex] & 0xFFFFFF);
 }
 
-void func_001BA870(void) {
+void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void) {
     D_002F8820.state = 0;
     D_002F8820.active = 0;
     D_002F8820.mode = 0;
@@ -285,13 +285,13 @@ void func_001BA870(void) {
     clear_pause_work__Fv();
 }
 
-void func_001B9ED0(Task *t) {
+void initialize_or_tick_integer_letterbox_bar_alpha_candidate(Task *t) {
     s32 a;
 
     if (t->step == 0) {
         t->step++;
         memset(&D_002F8860, 0, sizeof(Letterbox));
-        func_001BA060(0x40, 0x40);
+        set_top_and_bottom_letterbox_rectangles_in_640_by_448_canvas_candidate(0x40, 0x40);
         return;
     }
     switch (D_002F8860.mode) {
@@ -332,13 +332,13 @@ static inline void SetRect(Rect2D *r, s32 x0, s32 y0, s32 x1, s32 y1) {
 }
 
 /* Bars of these heights at the top and bottom of the 640x448 screen. */
-void func_001BA060(s32 top, s32 bottom) {
+void set_top_and_bottom_letterbox_rectangles_in_640_by_448_canvas_candidate(s32 top, s32 bottom) {
     SetRect(&D_002F8860.top, 0, 0, 0x280, top);
     SetRect(&D_002F8860.bottom, 0, 0x1C0 - bottom, 0x280, 0x1C0);
 }
 
 /* The bars come in (out != 0: go) over frames. */
-void func_001BA0B0(s32 frames, s32 out) {
+void start_letterbox_alpha_ramp_with_selected_direction_candidate(s32 frames, s32 out) {
     D_002F8860.timer = frames;
     D_002F8860.duration = frames;
     D_002F8860.top.color = 0;
@@ -346,7 +346,7 @@ void func_001BA0B0(s32 frames, s32 out) {
     D_002F8860.mode = out == 0 ? 1 : 2;
 }
 
-void func_001B9A60(Task *t) {
+void initialize_or_advance_float_fullscreen_overlay_level_candidate(Task *t) {
     if (t->step == 0) {
         t->step = 1;
         memset(&D_002F8890, 0, sizeof(LevelFade));
@@ -384,7 +384,7 @@ void func_001B9A60(Task *t) {
 }
 
 /* Fades the screen in from color over frames (fewer at double speed). */
-s32 func_001B9BA0(s16 frames, u32 color) {
+s32 start_float_overlay_rise_with_session_shifted_duration_candidate(s16 frames, u32 color) {
     LevelFade *f = &D_002F8890;
 
     if (D_002F8890.mode != 2 && D_002F8890.mode != 1) {
@@ -402,7 +402,7 @@ s32 func_001B9BA0(s16 frames, u32 color) {
 }
 
 /* Fades the screen out to color over frames (fewer at double speed). */
-s32 func_001B9C30(s16 frames, u32 color) {
+s32 start_float_overlay_fall_with_session_shifted_duration_candidate(s16 frames, u32 color) {
     LevelFade *f = &D_002F8890;
 
     if (D_002F8890.mode != 2 && D_002F8890.mode != 1) {
@@ -419,20 +419,20 @@ s32 func_001B9C30(s16 frames, u32 color) {
     return 1;
 }
 
-void func_001B9E90(void) {
+void clear_float_overlay_state_and_status_candidate(void) {
     D_002F8890.mode = 0;
     D_002F8890.wait = 0;
 }
 
 /* Whether the fade is done. */
-s32 func_001B9EB0(void) {
+s32 test_float_overlay_status_equals_63_candidate(void) {
     return D_002F8890.wait == 0x63;
 }
 
 /* Drawing the fades. */
 
 /* A kind-2 message action sets the backdrop's colour from now on. */
-void func_001BA160(MsgAction *e) {
+void publish_type_two_cutscene_color_track_record_candidate(MsgAction *e) {
     if (e->kind == 2) {
         D_0023BD40 = e;
     }
@@ -483,7 +483,7 @@ void func_001BA180(void) {
 #endif
 
 /* The full-screen rectangle behind messages, in this colour (drawn while D_0048BF60.unk28). */
-void func_001BA0F0(u32 color) {
+void initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(u32 color) {
     memset(D_002F8840, 0, sizeof(D_002F8840));
     D_002F884C.color = color;
     D_0023BD40 = NULL;
@@ -495,8 +495,8 @@ void func_001BA0F0(u32 color) {
 
 #ifdef VERSION_F2
 extern u8 D_48BF88[];
-void func_001B9CC0(void) {
-    if (func_001B6980(0x58) != 0) {
+void draw_gated_ui_overlay_blocks_candidate(void) {
+    if (return_disabled_resident_feature_query_zero_candidate(0x58) != 0) {
         return;
     }
     if (D_00306590.unk0 != 0 && *(s8 *)D_48BF88 != 0 && (D_002F884C.color & 0xFF000000)) {
@@ -504,7 +504,7 @@ void func_001B9CC0(void) {
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x6C, 0);
-        func_001AE430(4, 5);
+        publish_combined_render_mode_from_two_lookup_tables(4, 5);
         net_flps0004(&D_002F884C);
     }
     if (D_002F8860.mode != 0) {
@@ -512,44 +512,44 @@ void func_001B9CC0(void) {
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x6C, 0);
-        func_001AE430(4, 5);
+        publish_combined_render_mode_from_two_lookup_tables(4, 5);
         net_flps0004(&D_002F8860.top);
         net_flps0004(&D_002F8860.bottom);
     }
-    func_001B9DA0();
+    draw_float_fullscreen_overlay_with_quantized_alpha_candidate();
 }
 #else
-void func_001B9CC0(void) {
-    if (func_001B6980(0x58) != 0) {
+void draw_gated_ui_overlay_blocks_candidate(void) {
+    if (return_disabled_resident_feature_query_zero_candidate(0x58) != 0) {
         return;
     }
     if (D_00306590.unk0 != 0 && *(s8 *)PS2_RAM(0x48BF88) != 0 && (D_002F884C.color & 0xFF000000)) {
         flSetRenderState(0x6C, 0);
-        func_001AE430(4, 5);
+        publish_combined_render_mode_from_two_lookup_tables(4, 5);
         flSetRenderState(0x5E, 0x32);
         net_flps0004(&D_002F884C);
     }
     if (D_002F8860.mode != 0) {
         flSetRenderState(0x6C, 0);
-        func_001AE430(4, 5);
+        publish_combined_render_mode_from_two_lookup_tables(4, 5);
         flSetRenderState(0x5E, 0x32);
         net_flps0004(&D_002F8860.top);
         net_flps0004(&D_002F8860.bottom);
     }
-    func_001B9DA0();
+    draw_float_fullscreen_overlay_with_quantized_alpha_candidate();
 }
 #endif
 
-void func_001B9DA0(void) {
+void draw_float_fullscreen_overlay_with_quantized_alpha_candidate(void) {
     LevelFade *f = &D_002F8890;
     u32 a;
 
-    if (func_001B6980(0x58) == 0 && D_002F8890.wait != 0) {
+    if (return_disabled_resident_feature_query_zero_candidate(0x58) == 0 && D_002F8890.wait != 0) {
         a = 255.0f * f->level;
         if (a != 0) {
             flSetRenderState(0x6C, 0);
             f->rect.color = (f->color & 0xFFFFFF) | ((a & 0xFF) << 24);
-            func_001AE430(4, 5);
+            publish_combined_render_mode_from_two_lookup_tables(4, 5);
             flSetRenderState(0x5E, 0x32);
             net_flps0004(&D_002F8890.rect);
         }
@@ -557,7 +557,7 @@ void func_001B9DA0(void) {
 }
 
 /* Starts a fade of frames steps towards color: out when in is 0 (level from 1), in otherwise. */
-void func_001BA8A0(s32 in, u32 color, s32 frames) {
+void begin_fullscreen_color_fade_with_reciprocal_step_candidate(s32 in, u32 color, s32 frames) {
     Fade *f = &D_002F8800;
 
     if (in == 0) {

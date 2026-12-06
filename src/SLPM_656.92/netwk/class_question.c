@@ -9,15 +9,15 @@ extern u8 D_0062DCEA[], D_0062DCEB[];
 s32 input_pressed(s32);
 s32 input_pressed_L(void);
 s32 input_pressed_R(void);
-void func_001B6F00(s32);
-void func_00551170(s32);
-void func_00550EC0(s32);
-void func_00550F40(s32, void *);
-void func_001BC8C0(s32);
-s32 func_001BC8F0(void);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_modal_close_by_id_or_all_marker(s32);
+void create_predefined_modal_text_callback(s32);
+void create_predefined_modal_and_paired_choice_cursor(s32, void *);
+void begin_deferred_disc_or_pfs_resource_root_transition(s32);
+s32 service_deferred_resource_root_switch_with_twenty_call_delay_and_result_latch(void);
 void net_action_if_link_ready(s32);
 
-/* Asks the question about the floor's class (kind picks the wording) by pad or keyboard, then runs func_001BC8C0 and
+/* Asks the question about the floor's class (kind picks the wording) by pad or keyboard, then runs begin_deferred_disc_or_pfs_resource_root_transition and
    shows its result; returns 1 to enter, -1 to give up, 0 while asking. */
 s32 func_005441A0(NetF2Work *w, s32 kind) {
     s32 r = 0;
@@ -28,20 +28,20 @@ s32 func_005441A0(NetF2Work *w, s32 kind) {
         w->unk43F = 0;
         w->unk11++;
         if (kind != 0) {
-            func_00550F40(-0x4A, &w->unk43C);
+            create_predefined_modal_and_paired_choice_cursor(-0x4A, &w->unk43C);
         } else {
-            func_00550F40(-0x49, &w->unk43C);
+            create_predefined_modal_and_paired_choice_cursor(-0x49, &w->unk43C);
         }
         break;
     case 1:
         if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 0x50 || (D_0062DCEA[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
             if (w->unk43C != 0) {
-                func_001B6F00(0);
+                request_bank_twelve_sound_by_event_second_entry_candidate(0);
             }
             w->unk43C = 0;
         } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 0x4F || D_0062DCEA[0] == 0x2B) {
             if (w->unk43C == 0) {
-                func_001B6F00(0);
+                request_bank_twelve_sound_by_event_second_entry_candidate(0);
             }
             w->unk43C = 1;
         } else if (input_pressed_L() != 0) {
@@ -51,26 +51,26 @@ s32 func_005441A0(NetF2Work *w, s32 kind) {
                 w->unk16 = 8;
                 w->unk45A = 0;
             } else {
-                func_00551170(0x4C);
+                request_modal_close_by_id_or_all_marker(0x4C);
                 r = -1;
             }
-            func_001B6F00(1);
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
         } else if (input_pressed_R() != 0) {
             r = -1;
-            func_001B6F00(2);
-            func_00551170(0x4C);
+            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     case 2:
         if (--w->unk16 < 0) {
             w->unk11++;
             w->unk43F = 0;
-            func_00551170(0x4C);
-            func_001BC8C0(kind);
+            request_modal_close_by_id_or_all_marker(0x4C);
+            begin_deferred_disc_or_pfs_resource_root_transition(kind);
         }
         break;
     case 3:
-        switch (func_001BC8F0()) {
+        switch (service_deferred_resource_root_switch_with_twenty_call_delay_and_result_latch()) {
         case 1:
             w->unk98E = 0;
             break;
@@ -78,9 +78,9 @@ s32 func_005441A0(NetF2Work *w, s32 kind) {
             w->unk98E = 1;
             net_action_if_link_ready(3);
             if (kind != 0) {
-                func_00550EC0(-0x4C);
+                create_predefined_modal_text_callback(-0x4C);
             } else {
-                func_00550EC0(-0x4D);
+                create_predefined_modal_text_callback(-0x4D);
             }
             w->unk11++;
             w->unk16 = 0x5A;
@@ -88,7 +88,7 @@ s32 func_005441A0(NetF2Work *w, s32 kind) {
         case -1:
             w->unk11 = 5;
             net_action_if_link_ready(3);
-            func_00550EC0(-0x53);
+            create_predefined_modal_text_callback(-0x53);
             w->unk16 = 0x1E;
             break;
         }
@@ -96,7 +96,7 @@ s32 func_005441A0(NetF2Work *w, s32 kind) {
     case 4:
         if (--w->unk16 < 0) {
             r = 1;
-            func_00551170(0x4C);
+            request_modal_close_by_id_or_all_marker(0x4C);
             w->unk45A = r;
         }
         break;
@@ -110,7 +110,7 @@ s32 func_005441A0(NetF2Work *w, s32 kind) {
         w->unk16--;
         if (input_pressed(0x30) != 0 || w->unk16 < 0) {
             r = -1;
-            func_00551170(0x4C);
+            request_modal_close_by_id_or_all_marker(0x4C);
             w->unk45A = 1;
         }
         break;

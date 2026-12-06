@@ -42,7 +42,7 @@ typedef struct {
     s32 *unk94;         /* 0x94 */
     s32 n;              /* 0x98: switches */
     SglSwitch *sw;      /* 0x9C */
-    u8 *ids;            /* 0xA0: per id, set by func_006CE9A0 */
+    u8 *ids;            /* 0xA0: per id, set by script_op_f1_set_room_mask_byte_and_live_mask_candidate */
 } SglRoom;              /* 0xA4 */
 
 /* A link between rooms: a place of one room (and variant) leading on (0xC bytes). */
@@ -55,7 +55,7 @@ typedef struct {
     u8 unk5;
     s8 toPlace;         /* 0x6: and its place there */
     u8 unk7;
-    s8 unk8;            /* 0x8: what func_00829830 goes through (func_00551C20's id) */
+    s8 unk8;            /* 0x8: what query_or_execute_single_cross_room_action_candidate goes through (classify_interaction_status_from_room_masks_and_scene_slot_state_candidate's id) */
     u8 unk9;
     s16 pair;           /* 0xA: its other end's link */
 } SglLink;

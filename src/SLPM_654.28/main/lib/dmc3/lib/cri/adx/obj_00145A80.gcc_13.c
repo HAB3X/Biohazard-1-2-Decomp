@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define func_00145DA8 _sceMcCoreCheckNewCard
-#define func_00145E38 func_00186610
+#define func_00145E38 delegate_libmc2_card_device_status_query
 void func_00145DA8();
 
 

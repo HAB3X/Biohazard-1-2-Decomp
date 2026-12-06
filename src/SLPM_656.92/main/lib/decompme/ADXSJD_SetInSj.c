@@ -5,7 +5,7 @@
    here, and its data stays in the game's data. */
 
 #define ADXB_SetAc3InSj func_00122B00
-#define ADXB_SetAhxInSj func_00122CB0
+#define ADXB_SetAhxInSj notify_optional_AHX_plugin_of_outer_input_stream_replacement
 
 typedef unsigned char Uint8;
 

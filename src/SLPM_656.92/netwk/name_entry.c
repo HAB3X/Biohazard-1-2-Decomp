@@ -11,13 +11,13 @@ extern char D_005FD170[], D_005FD190[];
 s32 input_pressed(s32);
 s32 input_pressed_L(void);
 s32 input_pressed_R(void);
-void func_001B6F00(s32);
-void func_00551170(s32);
-void func_00550EC0(s32);
-void func_00550F40(s32, void *);
-void func_005510F0(s32, char *);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_modal_close_by_id_or_all_marker(s32);
+void create_predefined_modal_text_callback(s32);
+void create_predefined_modal_and_paired_choice_cursor(s32, void *);
+void create_modal_callback_for_caller_owned_tagged_text(s32, char *);
 void func_00543610(s8 *, s32, s32);
-s32 func_005BA240(u8 *, s32, char *);
+s32 find_first_fixed_width_name_in_bounded_56_byte_rows(u8 *, s32, char *);
 s32 func_00542EB0(u8 *, char *);
 void timeout_counter_reset(void);
 void func_0055F230(char *, char *, void *);
@@ -35,17 +35,17 @@ s32 room_password_entry_sm(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
         d->step++;
-        if (func_005BA240(D_008B5440, 0x1E, w->edit.text + 1) != -1) {
+        if (find_first_fixed_width_name_in_bounded_56_byte_rows(D_008B5440, 0x1E, w->edit.text + 1) != -1) {
             d->step = 7;
             d->timer = 0x13C;
-            func_00550EC0(5);
+            create_predefined_modal_text_callback(5);
         }
         break;
     case 1:
         d->step++;
         u[0xB] = 1;
         d->timer = 0x10;
-        func_00550F40(0x5D, &u[0xB]);
+        create_predefined_modal_and_paired_choice_cursor(0x5D, &u[0xB]);
         break;
     case 2:
         d->timer--;
@@ -59,12 +59,12 @@ s32 room_password_entry_sm(NetF2Work *w, NetF2Dialog *d) {
             w->unk43F = 1;
             d->step++;
             d->timer = 8;
-            func_001B6F00(1);
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
         } else if (input_pressed_R() != 0) {
-            func_001B6F00(2);
+            request_bank_twelve_sound_by_event_second_entry_candidate(2);
             d->state = 2;
             d->step = 0;
-            func_00551170(0x5D);
+            request_modal_close_by_id_or_all_marker(0x5D);
         }
         break;
     case 4:
@@ -73,14 +73,14 @@ s32 room_password_entry_sm(NetF2Work *w, NetF2Dialog *d) {
             if (u[0xB] == 0) {
                 d->step = 5;
                 d->timer = 6;
-                func_00551170(0x5D);
+                request_modal_close_by_id_or_all_marker(0x5D);
                 if (func_00542EB0(D_008B5440, w->edit.text + 1) != 0) {
                     d->step = 6;
                 }
             } else {
                 d->state = 2;
                 d->step = 0;
-                func_00551170(0x5D);
+                request_modal_close_by_id_or_all_marker(0x5D);
             }
         }
         break;
@@ -89,7 +89,7 @@ s32 room_password_entry_sm(NetF2Work *w, NetF2Dialog *d) {
         if (d->timer == 0) {
             d->step = 7;
             d->timer = 0x13C;
-            func_00550EC0(0x5E);
+            create_predefined_modal_text_callback(0x5E);
         }
         break;
     case 6:
@@ -97,7 +97,7 @@ s32 room_password_entry_sm(NetF2Work *w, NetF2Dialog *d) {
         if (d->timer == 0) {
             d->step++;
             d->timer = 0x13C;
-            func_00550EC0(0x63);
+            create_predefined_modal_text_callback(0x63);
         }
         break;
     case 7:
@@ -106,7 +106,7 @@ s32 room_password_entry_sm(NetF2Work *w, NetF2Dialog *d) {
             d->state = 2;
             d->step = 0;
             d->timer = 1;
-            func_00551170(0x4C);
+            request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     }
@@ -121,7 +121,7 @@ s32 name_entry_kbd_menu(NetF2Work *w, NetF2Dialog *d) {
         w->unk43C = 1;
         w->unk43F = 0;
         d->timer = 0x10;
-        func_00550F40(-0x7A, &w->unk43C);
+        create_predefined_modal_and_paired_choice_cursor(-0x7A, &w->unk43C);
         break;
     case 1:
         if (--d->timer <= 0) {
@@ -131,24 +131,24 @@ s32 name_entry_kbd_menu(NetF2Work *w, NetF2Dialog *d) {
     case 2:
         if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 0x50 || (D_0062DCEA[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
             if (w->unk43C != 0) {
-                func_001B6F00(0);
+                request_bank_twelve_sound_by_event_second_entry_candidate(0);
             }
             w->unk43C = 0;
         } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 0x4F || D_0062DCEA[0] == 0x2B) {
             if (w->unk43C == 0) {
-                func_001B6F00(0);
+                request_bank_twelve_sound_by_event_second_entry_candidate(0);
             }
             w->unk43C = 1;
         } else if (input_pressed_L() != 0) {
             d->step++;
             w->unk43F = 1;
             d->timer = 8;
-            func_001B6F00(1);
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
         } else if (input_pressed_R() != 0) {
             d->state = 1;
             d->step = 0;
-            func_001B6F00(2);
-            func_00551170(0x4C);
+            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     case 3:
@@ -156,7 +156,7 @@ s32 name_entry_kbd_menu(NetF2Work *w, NetF2Dialog *d) {
             d->step++;
             w->unk43F = 0;
             d->timer = 6;
-            func_00551170(0x4C);
+            request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     case 4:
@@ -170,7 +170,7 @@ s32 name_entry_kbd_menu(NetF2Work *w, NetF2Dialog *d) {
                 d->sub = 0;
                 d->unk6 = 0;
                 d->timer = 0x10;
-                func_00550EC0(0x5C);
+                create_predefined_modal_text_callback(0x5C);
             }
         }
         break;
@@ -204,7 +204,7 @@ s32 func_005CECD0(NetF2Work *w, NetF2Dialog *d) {
             if (w->unk13F0 > 2) {
                 d->sub = 3;
                 d->timer = 6;
-                func_00551170(0x4C);
+                request_modal_close_by_id_or_all_marker(0x4C);
                 return 0;
             }
             if (w->target[w->unk13F0].id[0] == 0) {
@@ -230,7 +230,7 @@ s32 func_005CECD0(NetF2Work *w, NetF2Dialog *d) {
             d->sub++;
             d->timer = 0x4C;
             strcat(w->message, D_005FD190);
-            func_005510F0(0xE, w->message);
+            create_modal_callback_for_caller_owned_tagged_text(0xE, w->message);
         }
         break;
     case 4:
@@ -243,7 +243,7 @@ s32 func_005CECD0(NetF2Work *w, NetF2Dialog *d) {
         if (input_pressed(0x30) != 0) {
             d->sub++;
             d->timer = 6;
-            func_00551170(0x4C);
+            request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     case 6:
@@ -263,7 +263,7 @@ s32 name_entry_kbd_menu2(NetF2Work *w, NetF2Dialog *d) {
         w->unk43C = 1;
         w->unk43F = 0;
         d->timer = 0x10;
-        func_00550F40(-0x78, &w->unk43C);
+        create_predefined_modal_and_paired_choice_cursor(-0x78, &w->unk43C);
         break;
     case 1:
         if (--d->timer <= 0) {
@@ -273,24 +273,24 @@ s32 name_entry_kbd_menu2(NetF2Work *w, NetF2Dialog *d) {
     case 2:
         if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 0x50 || (D_0062DCEA[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
             if (w->unk43C != 0) {
-                func_001B6F00(0);
+                request_bank_twelve_sound_by_event_second_entry_candidate(0);
             }
             w->unk43C = 0;
         } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 0x4F || D_0062DCEA[0] == 0x2B) {
             if (w->unk43C == 0) {
-                func_001B6F00(0);
+                request_bank_twelve_sound_by_event_second_entry_candidate(0);
             }
             w->unk43C = 1;
         } else if (input_pressed_L() != 0) {
             d->step++;
             w->unk43F = 1;
             d->timer = 8;
-            func_001B6F00(1);
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
         } else if (input_pressed_R() != 0) {
             d->state = 1;
             d->step = 0;
-            func_001B6F00(2);
-            func_00551170(0x4C);
+            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     case 3:
@@ -298,7 +298,7 @@ s32 name_entry_kbd_menu2(NetF2Work *w, NetF2Dialog *d) {
             d->step++;
             w->unk43F = 0;
             d->timer = 6;
-            func_00551170(0x4C);
+            request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     case 4:

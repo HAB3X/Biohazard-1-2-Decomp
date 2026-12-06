@@ -189,4 +189,13 @@ void mpvhook_DecodeFrm(void);
 void mpvhook_SkipFrm(M2vObj *lower, SfdSj *sj);
 void mpv_InstallHooks(void);
 
+/* The video start codes sfmpv looks for, as bits of a mask (MPV_CheckDelim's answers). */
+typedef enum SfdDelim {
+    SFD_DLM_SLICE = 0x02,
+    SFD_DLM_PIC = 0x04,
+    SFD_DLM_GOP = 0x08,
+    SFD_DLM_SEQ = 0x40,
+    SFD_DLM_END = 0x80
+} SfdDelim;
+
 #endif

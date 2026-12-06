@@ -74,7 +74,7 @@ typedef struct {
     u8 unk5[3];
 } GridCell;
 
-/* The probes of func_0054BF70 round the next cell boundary: blocked (2 and up) or not. */
+/* The probes of constrain_xz_movement_by_room_grid_footprint_and_bounded_slide_candidate round the next cell boundary: blocked (2 and up) or not. */
 #define GRID_BLOCKED(c, q, floor) (RoomObj_ProbeGridFor(c, q, floor) >= 2)
 
 /* The head every character and thing shares. */
@@ -118,15 +118,15 @@ s32 func_00340C50(const f32 *poly, const f32 *p, s32 n);
 void func_00341460(const f32 *n, const f32 *a, const f32 *b, f32 *m);
 void flmatInit(f32 *m);
 s32 Coll_SegmentCrossTriangle(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag);
-s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open);
-s32 func_0054D150(s32 *cell, const f32 *from, const f32 *to, f32 *hit, s32 a, u8 *kind);
+s32 filter_collision_record_by_type_masks_and_dynamic_work_candidate(CollTri *t, u32 want, u32 skip, s32 open);
+s32 find_nearest_two_sided_triangle_segment_hit_in_record_list_candidate(s32 *cell, const f32 *from, const f32 *to, f32 *hit, s32 a, u8 *kind);
 s16 func_005E7280(CollSweep *s, f32 *push);
-s32 func_005E6200(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal);
+s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal);
 
 void func_00340410(f32 *out, const f32 *a, const f32 *b);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 void func_003408A0(f32 *out, const f32 *v);
-s32 func_005E55D0(CollSweep *s, const f32 *n, const f32 *p, f32 *out);
+s32 classify_segment_plane_crossing_and_compute_point_candidate(CollSweep *s, const f32 *n, const f32 *p, f32 *out);
 void func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
 s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n);
 s8 func_005E8180(CollSweep *s, f32 *out, s8 k);
@@ -441,7 +441,7 @@ s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
    flags (high half) meet want's, it isn't one of skip's kinds or flags nor switched off
    (D_003938A8.unk40[0]), and a kind-1 (door) triangle's switch is shut (with open: or opening). */
 #ifdef NON_MATCHING   /* first draft: registers, the 0xFFFF compare's constant */
-s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
+s32 filter_collision_record_by_type_masks_and_dynamic_work_candidate(CollTri *t, u32 want, u32 skip, s32 open) {
     s32 ok = 0;
     s32 i;
     u32 k;
@@ -493,7 +493,7 @@ s32 func_005E6050(CollTri *t, u32 want, u32 skip, s32 open) {
 #endif
 
 /* A triangle's flags with its kind as a bit (kinds 0-15). */
-s32 func_005E61E0(u32 info) {
+s32 convert_collision_header_to_type_bit_and_high_flags(u32 info) {
     s32 bit = info & 0xF;
     s32 r = info & 0xFFFF0000;
 
@@ -501,9 +501,9 @@ s32 func_005E61E0(u32 info) {
     return r;
 }
 
-/* Whether a triangle of a cell's list (that func_005E6050 accepts for kind, a) blocks from-to;
-   *which gets the blocker's func_005E61E0 (0xFF: none). */
-s32 func_00549930(CollTri **list, const f32 *from, const f32 *to, u32 kind, u32 a, s32 *which) {
+/* Whether a triangle of a cell's list (that filter_collision_record_by_type_masks_and_dynamic_work_candidate accepts for kind, a) blocks from-to;
+   *which gets the blocker's convert_collision_header_to_type_bit_and_high_flags (0xFF: none). */
+s32 test_first_filtered_polygon_segment_hit_and_copy_type_candidate(CollTri **list, const f32 *from, const f32 *to, u32 kind, u32 a, s32 *which) {
     f32 hit[3];
     u8 flag;
     s32 i;
@@ -511,10 +511,10 @@ s32 func_00549930(CollTri **list, const f32 *from, const f32 *to, u32 kind, u32 
 
     *which = 0xFF;
     for (i = 0; (t = list[i]) != (CollTri *)-1; i++) {
-        if (func_005E6050(t, kind, a, 0)) {
+        if (filter_collision_record_by_type_masks_and_dynamic_work_candidate(t, kind, a, 0)) {
             flag = 0;
             if (Coll_SegmentCrossTriangle(t, from, to, hit, &flag)) {
-                *which = func_005E61E0(t->info);
+                *which = convert_collision_header_to_type_bit_and_high_flags(t->info);
                 return 1;
             }
         }
@@ -524,7 +524,7 @@ s32 func_00549930(CollTri **list, const f32 *from, const f32 *to, u32 kind, u32 
 
 /* The nearest of a cell's triangles (of mask's kinds, not b's) the line from-to hits: how many
    it hits; hit, normal and kind (0xFF none) for the nearest. */
-s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal, u32 mask, s32 b, s32 *kind) {
+s32 count_filtered_segment_polygon_hits_and_copy_nearest_point_normal_and_type_candidate(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal, u32 mask, s32 b, s32 *kind) {
     f32 p[3];
     u8 flag;
     s32 i = 0;
@@ -535,7 +535,7 @@ s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *norma
 
     *kind = 0xFF;
     for (; (t = list[i]) != (CollTri *)-1; i++) {
-        if (!func_005E6050(t, mask, b, 0)) {
+        if (!filter_collision_record_by_type_masks_and_dynamic_work_candidate(t, mask, b, 0)) {
             continue;
         }
         flag = 0;
@@ -552,7 +552,7 @@ s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *norma
                 hit[0] = p[0];
                 hit[1] = p[1];
                 hit[2] = p[2];
-                *kind = func_005E61E0(t->info);
+                *kind = convert_collision_header_to_type_bit_and_high_flags(t->info);
             }
         } else {
             normal[0] = t->n[0];
@@ -562,7 +562,7 @@ s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *norma
             hit[1] = p[1];
             hit[2] = p[2];
             best = flvecCalcDistance(from, hit);
-            *kind = func_005E61E0(t->info);
+            *kind = convert_collision_header_to_type_bit_and_high_flags(t->info);
         }
         n++;
     }
@@ -571,7 +571,7 @@ s32 func_00549020(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *norma
 
 /* The nearest hit along from-to on grid 0 and the objects' triangles (of mask's kinds): 1 when
    there is one (hit, normal and kind set). */
-s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind) {
+s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind) {
     s32 *cells[256];
     Vec3 end;
     Vec3 tmp;
@@ -585,7 +585,7 @@ s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mas
     n = Coll_Grid0CellsOnSegment(from, &end.x, cells);
     cells[n] = D_0070E6D0;
     for (i = 0; i < n + 1; i++) {
-        if (func_00549020((CollTri **)cells[i], from, &end.x, &tmp.x, normal, mask, b, &k)) {
+        if (count_filtered_segment_polygon_hits_and_copy_nearest_point_normal_and_type_candidate((CollTri **)cells[i], from, &end.x, &tmp.x, normal, mask, b, &k)) {
             r = 1;
             *(Vec3 *)hit = tmp;
             end = tmp;
@@ -606,7 +606,7 @@ s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *w
     n = Coll_Grid0CellsOnSegment(from, to, cells);
     cells[n] = D_0070E6D0;
     for (i = 0; i < n + 1; i++) {
-        if (func_00549930((CollTri **)cells[i], from, to, kind, a, which)) {
+        if (test_first_filtered_polygon_segment_hit_and_copy_type_candidate((CollTri **)cells[i], from, to, kind, a, which)) {
             return 1;
         }
     }
@@ -615,7 +615,7 @@ s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *w
 
 /* Whether any triangle in a cell's list blocks from-to: kind 0xFF means any kind; skip is a kind
    to ignore. */
-s32 func_0054D360(CollTri **list, const f32 *from, const f32 *to, s32 kind, s32 skip) {
+s32 any_triangle_segment_hit_in_filtered_type_record_list_candidate(CollTri **list, const f32 *from, const f32 *to, s32 kind, s32 skip) {
     f32 hit[3];
     u8 flag;
     s32 i;
@@ -632,8 +632,8 @@ s32 func_0054D360(CollTri **list, const f32 *from, const f32 *to, s32 kind, s32 
     return 0;
 }
 
-/* How many cells of the segment from-to have a hit (func_0054D150); stops at the first. */
-s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, s32 a, s32 unused4, s32 unused5, u8 *kind) {
+/* How many cells of the segment from-to have a hit (find_nearest_two_sided_triangle_segment_hit_in_record_list_candidate); stops at the first. */
+s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(const f32 *from, const f32 *to, f32 *hit, s32 a, s32 unused4, s32 unused5, u8 *kind) {
     /* match: the loop is written with gotos because that form compiles to the original. */
     s32 *cells[256];
     s32 hits;
@@ -645,7 +645,7 @@ s32 func_0054D420(const f32 *from, const f32 *to, f32 *hit, s32 a, s32 unused4, 
     i = 0;
     goto test;
 loop:
-    if (func_0054D150(cells[i], from, to, hit, a, kind)) {
+    if (find_nearest_two_sided_triangle_segment_hit_in_record_list_candidate(cells[i], from, to, hit, a, kind)) {
         i = n;
         hits++;
     }
@@ -665,7 +665,7 @@ s32 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 kind, s32 skip) {
 
     n = Coll_Grid1CellsOnSegment(from, to, cells);
     for (i = 0; i < n; i++) {
-        if (func_0054D360((CollTri **)cells[i], from, to, kind, skip)) {
+        if (any_triangle_segment_hit_in_filtered_type_record_list_candidate((CollTri **)cells[i], from, to, kind, skip)) {
             return 1;
         }
     }
@@ -766,7 +766,7 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want) {
 }
 
 /* The same, wanting the floor's sub-kind. */
-f32 func_005E5B80(const f32 *p, u8 *sub, s32 want) {
+f32 query_floor_height_and_return_class_with_local_scratch_candidate(const f32 *p, u8 *sub, s32 want) {
     f32 m[16];
     f32 normal[3];
     u16 id;
@@ -799,21 +799,21 @@ s32 Coll_AddObjectTriangle(f32 *a, f32 *b, f32 *c, f32 *n) {
 /* Probes from o's position (at off's height) to off turned by ang; on a hit of a door-like
    triangle (0x4000) returns its lock state (D_00470928, 2 bits by the triangle's id). */
 #ifdef NON_MATCHING   /* 7 off: the kind & 0x4000 exit and the shared return 0 */
-s32 func_005E6200(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
+s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
     f32 m[16];
     f32 from[3];
     f32 to[3];
     u32 kind;
 
     flmatInit(m);
-    flmatRotY33(func_00191950(ang), m);
+    flmatRotY33(turn65536_units_to_radians_single_wrap(ang), m);
     flvecApplyMat33(to, off, m);
     *(Vec3 *)from = *(Vec3 *)(o + 0x38);
     from[1] += off[1];
     to[0] += FIELD(o, f32, 0x38);
     to[1] += FIELD(o, f32, 0x3C);
     to[2] += FIELD(o, f32, 0x40);
-    if (func_005494C0(from, to, hit, normal, -1, 0, (s32 *)&kind)) {
+    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(from, to, hit, normal, -1, 0, (s32 *)&kind)) {
         if (kind & 0x4000) {
             kind = ((kind >> 16) & 0xF00) >> 8;
             if (D_00472FB0[D_003065AC[0]][kind] > 0) {
@@ -828,10 +828,10 @@ s32 func_005E6200(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
 #endif
 
 /* A sphere of radius r moving from from to to against the walls (the triangles of the four
-   cells round to, then the objects' own) that func_005E6050 says count for want, skip and
+   cells round to, then the objects' own) that filter_collision_record_by_type_masks_and_dynamic_work_candidate says count for want, skip and
    open: push gets the way out, n and q what the last one hit gave; the number hit. */
 #ifdef NON_MATCHING /* first draft; 141 instructions differ (original: 427) */
-s32 func_005E63E0(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want, u32 skip, s32 open) {
+s32 query_swept_sphere_grid_and_collect_contacts_candidate(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want, u32 skip, s32 open) {
     CollSweep sw;
     CollVec p;
     CollTri *recent[20];
@@ -891,7 +891,7 @@ s32 func_005E63E0(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want
             }
             list = Coll_GetGrid0Triangles(p.v);
             for (k = 0; (t = list[k]) != (CollTri *)-1; k++) {
-                if (!func_005E6050(t, want, skip, open)) {
+                if (!filter_collision_record_by_type_masks_and_dynamic_work_candidate(t, want, skip, open)) {
                     continue;
                 }
                 if (nrecent != 0) {
@@ -927,7 +927,7 @@ s32 func_005E63E0(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want
         }
     }
     for (k = 0, t = D_0070E750; k < D_0023BEC4; k++, t++) {
-        if (!func_005E6050(t, want, skip, 0)) {
+        if (!filter_collision_record_by_type_masks_and_dynamic_work_candidate(t, want, skip, 0)) {
             continue;
         }
         if (nrecent != 0) {
@@ -968,7 +968,7 @@ s32 func_005E63E0(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want
 /* Where sweep s crosses the plane through p with normal n (out): 1 when it starts behind it and
    ends in front, 2 the other way round; 0 when it doesn't cross (or stays on it). */
 #ifdef NON_MATCHING   /* first draft: registers and the stack */
-s32 func_005E55D0(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
+s32 classify_segment_plane_crossing_and_compute_point_candidate(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
     f32 w[4];
     f32 fwd[3];
     f32 back[3];
@@ -1066,7 +1066,7 @@ s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
         func_003405D0(&c.x, t->n, d);
         func_00340410(&c.x, s->pos, &c.x);
     } else {
-        if (!func_005E55D0(s, t->n, t->v[0], &c.x)) {
+        if (!classify_segment_plane_crossing_and_compute_point_candidate(s, t->n, t->v[0], &c.x)) {
             return 0;
         }
         how |= 2;
@@ -1471,7 +1471,7 @@ s16 func_005E7280(CollSweep *s, f32 *push) {
    stopped at the objects' sides (radius 49.5) or, on a grid with floors above 50, slid along
    them cell by cell (radius 20). */
 #ifdef NON_MATCHING /* first draft; 815 instructions differ (original: 994) */
-void func_0054BF70(f32 *to, f32 *from, f32 *out) {
+void constrain_xz_movement_by_room_grid_footprint_and_bounded_slide_candidate(f32 *to, f32 *from, f32 *out) {
     f32 lim[4];
     Vec3f d0;
     f32 e[3];
@@ -1777,7 +1777,7 @@ s32 Coll_GetPairKind(HitHead *a, HitHead *b) {
 }
 
 /* Sets o's flag 4 of unk143 with the chance (in 100) that the hit's record gives (unk1A). */
-void func_00548D80(HitHead *o, void *hit) {
+void probabilistically_set_contact_response_bit_from_packet_threshold_candidate(HitHead *o, void *hit) {
     s32 rate = FIELD(FIELD(hit, void *, 0x14), u8, 0x1A);
 
     if (func_001ADEF0(1) % 100 < rate) {
@@ -1786,7 +1786,7 @@ void func_00548D80(HitHead *o, void *hit) {
 }
 
 /* Turns state 3 (unk141) of an enemy or type-3 object into 9. */
-void func_00548DF0(HitHead *o) {
+void convert_response_code_three_to_nine_for_actor_classes_two_or_three_candidate(HitHead *o) {
     switch (o->type) {
     case 2:
     case 3:

@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
-#define setD4_CHCR func_00113C78
+#define setD4_CHCR write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate
 #include "dw4/sony/libipu.h"
 #include "dw4/sony/libkernl.h"
 #define D4_CHCR (*(volatile unsigned int *)0x1000b400)

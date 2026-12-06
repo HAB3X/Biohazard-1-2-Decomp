@@ -11,25 +11,25 @@ extern s16 D_0071A004[];
 extern u8 D_0071A008[];
 
 s32 f2_func_006A4C70(u8 *);
-s32 func_005400E0(u16, s32);
-s32 func_00551590(s32, s32, s32);
+s32 request_mode0_spk_text_with_explicit_lifetime_priority_one(u16, s32);
+s32 dispatch_interaction_update_mode_zero_through_five_adapter_candidate(s32, s32, s32);
 s32 Job_Clear(void *);
-s32 func_0058DD50(void *);
+s32 schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(void *);
 s32 func_0058EB60();
 s32 Npc_GetLifeState();
-s32 func_005F41F0(u8 *, u8 *);
-s32 func_005F4B30(u8);
-s32 func_005F4BE0(void *);
-s32 func_005F4C10(void *);
-s32 func_00639CE0(void *);
-s32 func_00652B50(u8 *, s32);
+s32 tick_actor_related_record_retry_sequence_candidate(u8 *, u8 *);
+s32 publish_zero_actor_transition_payload_candidate(u8);
+s32 flush_queued_actor_control_publication_candidate(void *);
+s32 actor_command_post_update_original_noop(void *);
+s32 service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(void *);
+s32 pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(u8 *, s32);
 s32 RoomObj_AddAllCollision();
 s32 func_00688950(void *);
-s32 func_00689F40();
-s32 func_00692FA0(u8 *);
+s32 initialize_actor_command_state_one_and_mark_slot_record_candidate();
+s32 admit_actor_6c_command_sequence_in_selected_scenario_and_record_ids_candidate(u8 *);
 s32 func_006A0A90(u8 *);
 s32 func_006A4720(u8 *);
-s32 func_006A4980(u8 *);
+s32 dispatch_actor_6d6de0_scenario16_sequence_candidate(u8 *);
 s32 func_006CA760(u8 *);
 u8 *func_006EFE00();
 s32 func_006F1D20();
@@ -132,7 +132,7 @@ void func_006A0A10(u8 *arg0) {
     temp_v0 = Npc_GetLifeState();
     if (temp_v0 == 0) {
         func_006A0A90(arg0);
-        func_005F41F0(arg0, arg0 + 0x10C0);
+        tick_actor_related_record_retry_sequence_candidate(arg0, arg0 + 0x10C0);
         return;
     }
     if (temp_v0 == 1) {
@@ -140,9 +140,9 @@ void func_006A0A10(u8 *arg0) {
     } else {
         *(s8 *)((u8 *)arg0 + 0xFEB) = 4;
         *(s16 *)((u8 *)arg0 + 0x540) = 0;
-        func_005F4B30(*(u8 *)((u8 *)arg0 + 0xFD1));
+        publish_zero_actor_transition_payload_candidate(*(u8 *)((u8 *)arg0 + 0xFD1));
     }
-    func_00652B50(arg0, 0);
+    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(arg0, 0);
 }
 
 void func_006A46A0(u8 *arg0) {
@@ -151,7 +151,7 @@ void func_006A46A0(u8 *arg0) {
     temp_v0 = Npc_GetLifeState();
     if (temp_v0 == 0) {
         func_006A4720(arg0);
-        func_005F41F0(arg0, arg0 + 0x10C0);
+        tick_actor_related_record_retry_sequence_candidate(arg0, arg0 + 0x10C0);
         return;
     }
     if (temp_v0 == 1) {
@@ -159,9 +159,9 @@ void func_006A46A0(u8 *arg0) {
     } else {
         *(s8 *)((u8 *)arg0 + 0xFEB) = 4;
         *(s16 *)((u8 *)arg0 + 0x540) = 0;
-        func_005F4B30(*(u8 *)((u8 *)arg0 + 0xFD1));
+        publish_zero_actor_transition_payload_candidate(*(u8 *)((u8 *)arg0 + 0xFD1));
     }
-    func_00652B50(arg0, 0);
+    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(arg0, 0);
 }
 
 void func_006A4BF0(u8 *arg0) {
@@ -170,7 +170,7 @@ void func_006A4BF0(u8 *arg0) {
     temp_v0 = Npc_GetLifeState();
     if (temp_v0 == 0) {
         f2_func_006A4C70(arg0);
-        func_005F41F0(arg0, arg0 + 0x10C0);
+        tick_actor_related_record_retry_sequence_candidate(arg0, arg0 + 0x10C0);
         return;
     }
     if (temp_v0 == 1) {
@@ -178,9 +178,9 @@ void func_006A4BF0(u8 *arg0) {
     } else {
         *(s8 *)((u8 *)arg0 + 0xFEB) = 4;
         *(s16 *)((u8 *)arg0 + 0x540) = 0;
-        func_005F4B30(*(u8 *)((u8 *)arg0 + 0xFD1));
+        publish_zero_actor_transition_payload_candidate(*(u8 *)((u8 *)arg0 + 0xFD1));
     }
-    func_00652B50(arg0, 0);
+    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(arg0, 0);
 }
 
 void func_006A5660(u8 *arg0) {
@@ -188,8 +188,8 @@ void func_006A5660(u8 *arg0) {
 
     temp_v0 = Npc_GetLifeState();
     if (temp_v0 == 0) {
-        func_00692FA0(arg0);
-        func_005F41F0(arg0, arg0 + 0x10C0);
+        admit_actor_6c_command_sequence_in_selected_scenario_and_record_ids_candidate(arg0);
+        tick_actor_related_record_retry_sequence_candidate(arg0, arg0 + 0x10C0);
         return;
     }
     if (temp_v0 == 1) {
@@ -197,9 +197,9 @@ void func_006A5660(u8 *arg0) {
     } else {
         *(s8 *)((u8 *)arg0 + 0xFEB) = 4;
         *(s16 *)((u8 *)arg0 + 0x540) = 0;
-        func_005F4B30(*(u8 *)((u8 *)arg0 + 0xFD1));
+        publish_zero_actor_transition_payload_candidate(*(u8 *)((u8 *)arg0 + 0xFD1));
     }
-    func_00652B50(arg0, 0);
+    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(arg0, 0);
 }
 
 void func_006B45B0(u8 *arg0) {
@@ -207,8 +207,8 @@ void func_006B45B0(u8 *arg0) {
 
     temp_v0 = Npc_GetLifeState();
     if (temp_v0 == 0) {
-        func_006A4980(arg0);
-        func_005F41F0(arg0, arg0 + 0x10C0);
+        dispatch_actor_6d6de0_scenario16_sequence_candidate(arg0);
+        tick_actor_related_record_retry_sequence_candidate(arg0, arg0 + 0x10C0);
         return;
     }
     if (temp_v0 == 1) {
@@ -216,9 +216,9 @@ void func_006B45B0(u8 *arg0) {
     } else {
         *(s8 *)((u8 *)arg0 + 0xFEB) = 4;
         *(s16 *)((u8 *)arg0 + 0x540) = 0;
-        func_005F4B30(*(u8 *)((u8 *)arg0 + 0xFD1));
+        publish_zero_actor_transition_payload_candidate(*(u8 *)((u8 *)arg0 + 0xFD1));
     }
-    func_00652B50(arg0, 0);
+    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(arg0, 0);
 }
 
 void func_006CA6E0(u8 *arg0) {
@@ -227,7 +227,7 @@ void func_006CA6E0(u8 *arg0) {
     temp_v0 = Npc_GetLifeState();
     if (temp_v0 == 0) {
         func_006CA760(arg0);
-        func_005F41F0(arg0, arg0 + 0x10C0);
+        tick_actor_related_record_retry_sequence_candidate(arg0, arg0 + 0x10C0);
         return;
     }
     if (temp_v0 == 1) {
@@ -235,9 +235,9 @@ void func_006CA6E0(u8 *arg0) {
     } else {
         *(s8 *)((u8 *)arg0 + 0xFEB) = 4;
         *(s16 *)((u8 *)arg0 + 0x540) = 0;
-        func_005F4B30(*(u8 *)((u8 *)arg0 + 0xFD1));
+        publish_zero_actor_transition_payload_candidate(*(u8 *)((u8 *)arg0 + 0xFD1));
     }
-    func_00652B50(arg0, 0);
+    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(arg0, 0);
 }
 
 void func_006EA2C0(void *arg0, void *arg1) {
@@ -313,7 +313,7 @@ void func_006F80B0(void *arg0) {
     temp_v0 = *(s8 *)((u8 *)arg0 + 0xFEB);
     switch (temp_v0) {
     case 0:
-        func_00689F40();
+        initialize_actor_command_state_one_and_mark_slot_record_candidate();
         break;
     case 1:
         func_006F8240();
@@ -337,10 +337,10 @@ void func_006F80B0(void *arg0) {
         func_006F8370();
         break;
     }
-    func_00639CE0(arg0);
-    func_005F4BE0(arg0);
-    func_0058DD50(arg0);
-    func_005F4C10(arg0);
+    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(arg0);
+    flush_queued_actor_control_publication_candidate(arg0);
+    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(arg0);
+    actor_command_post_update_original_noop(arg0);
 }
 
 void func_006F8DE0(void *arg0) {
@@ -353,7 +353,7 @@ void func_006FB020(void *arg0) {
     } else {
         *(s8 *)0x491359 = 3;
     }
-    func_005400E0(*(u16 *)((u8 *)arg0 + 0x68), 0x3C);
+    request_mode0_spk_text_with_explicit_lifetime_priority_one(*(u16 *)((u8 *)arg0 + 0x68), 0x3C);
     Job_Clear(arg0);
 }
 
@@ -394,10 +394,10 @@ void func_00703560(void *arg0) {
         func_00703730();
         break;
     }
-    func_00639CE0(arg0);
-    func_005F4BE0(arg0);
-    func_0058DD50(arg0);
-    func_005F4C10(arg0);
+    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(arg0);
+    flush_queued_actor_control_publication_candidate(arg0);
+    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(arg0);
+    actor_command_post_update_original_noop(arg0);
 }
 
 void func_00703840(void *arg0) {
@@ -415,7 +415,7 @@ void func_007046A0(void *arg0) {
 }
 
 s32 func_00707E90(s32 arg0, s32 arg1) {
-    func_00551590(2, ((arg1 & 0xFF) - 0x10) & 0xFF, arg0);
+    dispatch_interaction_update_mode_zero_through_five_adapter_candidate(2, ((arg1 & 0xFF) - 0x10) & 0xFF, arg0);
     return 2;
 }
 
@@ -512,10 +512,10 @@ void func_00712D10(void *arg0) {
         func_00712FE0();
         break;
     }
-    func_00639CE0(arg0);
-    func_005F4BE0(arg0);
-    func_0058DD50(arg0);
-    func_005F4C10(arg0);
+    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(arg0);
+    flush_queued_actor_control_publication_candidate(arg0);
+    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(arg0);
+    actor_command_post_update_original_noop(arg0);
 }
 
 void func_007131A0(void *arg0) {
@@ -555,10 +555,10 @@ void func_00713AC0(void *arg0) {
         func_00713CF0();
         break;
     }
-    func_00639CE0(arg0);
-    func_005F4BE0(arg0);
-    func_0058DD50(arg0);
-    func_005F4C10(arg0);
+    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(arg0);
+    flush_queued_actor_control_publication_candidate(arg0);
+    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(arg0);
+    actor_command_post_update_original_noop(arg0);
 }
 
 void func_00713EA0(void *arg0) {

@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
-#define SFCON_ReadTotSmplQue func_00167D00
+#define SFCON_ReadTotSmplQue Sofdec_try_dequeue_value_and_latest_shared_rate_candidate
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */

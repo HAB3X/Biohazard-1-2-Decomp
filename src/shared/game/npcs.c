@@ -138,29 +138,29 @@ extern DrawObjFull *D_0023BDF4;     /* the things */
 
 void *memset(void *p, s32 c, u32 n);
 void Player_Step(Npc *n);
-void func_005BB7C0(u8 slot, u8 model, u8 a, u8 b);
-void func_0062E0F0(void *o);
-s8 func_006BC9D0(void *o);
-Npc *func_00651810(u16 model);
+void compact_resource_heap_around_two_parameterized_load_calls_candidate(u8 slot, u8 model, u8 a, u8 b);
+void refresh_actor_b9b_class_from_flags_and_percentage_candidate(void *o);
+s8 select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(void *o);
+Npc *construct_auxiliary_actor_from_owned_template_and_standard_callbacks(u16 model);
 s32 ItemSlot_TestFlags(s16 id, s32 a);
 void *ItemSlot_ShowInHand(u8 slot);
 s16 Char_GetHeldWeaponKind(void *o);
-void func_0064FB70(s32 type, u8 id, u8 *b, u8 player);   /* (marks.c: s32s) */
+void enqueue_four_byte_entity_payload_for_matching_registry_owner(s32 type, u8 id, u8 *b, u8 player);   /* (marks.c: s32s) */
 void flMemcpy(void *dst, const void *src, s32 n);
-void func_001D6E20(s32 a);
+void load_s01_npc00_sound_bank_into_slot_thirteen_candidate(s32 a);
 s32 func_00347340(void *o, s32 a, s32 b);
-void func_00692080(Npc *n);
-void func_00689E50(Npc *n);
-void func_0068B630(Npc *n);
-void func_006BA8D0(Npc *n);
-void func_006A4700(Npc *n);
-void func_00692D80(Npc *n);
-void func_00690670(Npc *n);
-void func_0068FB70(Npc *n);
-s32 func_00651EF0(void);
+void dispatch_6c45d0_eight_command_states_and_common_post_steps_candidate(Npc *n);
+void dispatch_actor_eight_command_states_and_run_common_post_steps_candidate(Npc *n);
+void dispatch_actor_6bda50_eight_command_states_and_common_post_steps_candidate(Npc *n);
+void dispatch_actor_6ed9c0_numeric_command_then_shared_updates_candidate(Npc *n);
+void update_actor_6d6de0_primary_command_dispatch_candidate(Npc *n);
+void dispatch_6c52a0_eight_command_states_and_common_post_steps_candidate(Npc *n);
+void dispatch_6c2bb0_eight_command_states_and_common_post_steps_candidate(Npc *n);
+void dispatch_6c20b0_eight_command_states_and_common_post_steps_candidate(Npc *n);
+s32 instantiate_enabled_auxiliary_actor_descriptors_for_room_policy(void);
 void Zone_CheckFloorSwitches(Npc *n);
 void Char_UpdateHeldItem(Npc *n);
-void func_00634670(Npc *n);
+void remap_actor_substate_after_surface_type_change_candidate(Npc *n);
 void Char_UpdateFace(Npc *n);
 void Char_LinkFace(Npc *n);
 void func_00346B90(void *o);
@@ -168,53 +168,53 @@ void func_00652910(Npc *n);
 void Zone_Trigger(f32 r, f32 *pos, void *o, s32 a);
 
 /* The NPCs' update: by state, then the common parts. */
-s32 func_001AF510(void);
+s32 is_session_submode_1_or_2(void);
 
-s32 func_0064FD50(s32 a, s32 slot);
+s32 test_registry_entity_owned_by_current_local_actor(s32 a, s32 slot);
 void Char_SetUpPush(Npc *n);
 void Char_UpdateMatrix(void *o);
-void func_0062CA30(void *o);
+void build_rotated_actor_displacement_candidate_0062CA30(void *o);
 void Char_StepCollSphere(void *o);
-void func_0062CC50(void *o);
+void enqueue_actor_tag1_with_class_and_locality_selected_tag0_or3_candidate(void *o);
 s32 RoomObj_FindUnder(s8 *area, f32 *pos);
 s32 Npc_FindRecord(s32 model, s32 hp, u32 flags);
-s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading);
+s32 set_inactive_auxiliary_descriptor_room_position_and_heading(s32 model, s8 scenario, f32 *pos, u16 heading);
 void func_001D50F0(u8 slot, u8 model, u8 a);
 void send_room_member_op(u8 slot, u8 model, u8 a, u8 b);
-void func_00652B50(Npc *n, s32 a);
+void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Npc *n, s32 a);
 void *Talk_FindTalker(s32 a, u16 model, s32 b);
 s32 Talk_IsSpeaker(s32 a, u16 model);
-void func_0068A6E0(Npc *n);
+void advance_actor_phase_1150_and_clear_fd0_fd2_fd3(Npc *n);
 f32 Char_GetDistance(Npc *n, f32 *pos);
-s32 func_0068A950(Npc *n);
-void func_0068AAB0(Npc *n, s32 a);
-void func_0068AB80(Npc *n, s32 a);
-s32 func_0068AA00(Npc *n);
-s32 func_0068AA70(Npc *n, s32 a);
-s32 func_0068A9B0(Npc *n);
-s32 func_0068A9C0(Npc *n);
-void func_0068AD30(Npc *n);
-s32 func_0068ACA0(Npc *n);
-s32 func_0068A660(Npc *n);
+s32 test_script_position_or_global_flag8_without_flag20000_candidate(Npc *n);
+void steer_actor_toward_indexed_fixed_script_position_candidate(Npc *n, s32 a);
+void start_fcc_script_motion_and_idle_when_finished_candidate(Npc *n, s32 a);
+s32 test_script_position_below_100_or_global_bit8_clear_candidate(Npc *n);
+s32 test_actor_within_20_of_script_position_1124_candidate(Npc *n, s32 a);
+s32 test_actor_signed_fcc_equals_zero(Npc *n);
+s32 test_script_position_or_global_flag20000_candidate(Npc *n);
+void tail_follow_script_roster_target_6bcba0(Npc *n);
+s32 complete_script_phase_near_fixed_position_or_publish_when_bit8_clear_candidate(Npc *n);
+s32 test_active_roster_record_id_one_in_same_room_without_ba0_1f0_candidate(Npc *n);
 void EvFlag_PutAsOurs(s32 a, s32 b);
-s32 func_0068B1B0(Npc *n);
+s32 admit_script_target_portal_or_stage_transition_points_candidate(Npc *n);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
 /* The next point on the way from b to a through the room's route nodes (navnodes.c). */
 s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
 
-void func_00639CE0(Npc *n);
-void func_00689F40(Npc *n);
-void func_00689FE0(Npc *n);
-void func_0068A0A0(Npc *n);
-void func_0068A0B0(Npc *n);
-void func_0068A0C0(Npc *n);
-void func_0068A0D0(Npc *n);
-void func_0068A0E0(Npc *n);
-void func_0068A0F0(Npc *n);
-void func_005F4380(Npc *n);
-void func_005F46A0(Npc *n);
-void func_005F40C0(Npc *n);
+void service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(Npc *n);
+void initialize_actor_command_state_one_and_mark_slot_record_candidate(Npc *n);
+void admit_and_publish_actor_command_state_two_then_route_motion_candidate(Npc *n);
+void set_actor_selector_32_ff_and_tail_enter_command_625930_candidate(Npc *n);
+void tail_enter_actor_command_625c50_candidate(Npc *n);
+void tail_enter_actor_command_625670_candidate(Npc *n);
+void tail_route_actor_motion_from_field_10a4_candidate(Npc *n);
+void actor_command_state_four_noop(Npc *n);
+void classify_actor_command_admission_or_tick_6bc590_candidate(Npc *n);
+void tick_actor_saved_transform_restore_sequence_candidate(Npc *n);
+void tick_actor_route_endpoint_and_room_transfer_sequence_candidate(Npc *n);
+void poll_actor_command_transition_and_route_primary_state_candidate(Npc *n);
 
 /* A free NPC (keeping its kind), put first in the list (last with back). */
 Npc *Npc_Alloc(s32 back) {
@@ -251,7 +251,7 @@ Npc *Npc_Alloc(s32 back) {
 
 /* A new NPC of model. */
 #ifdef NON_MATCHING /* first draft; 50 instructions differ (original: 193) */
-Npc *func_00651810(u16 model) {
+Npc *construct_auxiliary_actor_from_owned_template_and_standard_callbacks(u16 model) {
     Npc *n = Npc_Alloc(1);
     NpcModelInfo *info;
     f32 *m;
@@ -271,19 +271,19 @@ Npc *func_00651810(u16 model) {
     n->model = (ObjModel *)D_003F3090[n->kind];
     n->unk54D = 0;
     n->held = 0xFF;
-    func_005BB7C0(n->kind, n->unkBB4, n->unk54D, n->held);
+    compact_resource_heap_around_two_parameterized_load_calls_candidate(n->kind, n->unkBB4, n->unk54D, n->held);
     n->unkB99 = info->shared;
 #ifndef VERSION_F2 /* File 2 has no unkB9A */
     n->unkB9A = info->unk3;
 #endif
     n->unk544 = info->hp;
     n->unk546 = n->unk544;
-    func_0062E0F0(n);
+    refresh_actor_b9b_class_from_flags_and_percentage_candidate(n);
     n->unkB9C = n->unkB9B;
     n->unkAA8 = info->unkC;
     n->unkBC4 = 1.0f;
     n->unkBC0 = 1.0f;
-    n->unk199 = func_006BC9D0(n);
+    n->unk199 = select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(n);
     n->unk38[2] = 0.0f;
     n->unk38[1] = 0.0f;
     n->unk38[0] = 0.0f;
@@ -337,7 +337,7 @@ Npc *func_00651810(u16 model) {
 }
 #endif
 
-void func_00635390(DrawObjFull *o, s32 slot) {
+void select_actor_attached_resource_candidate(DrawObjFull *o, s32 slot) {
     s32 owner;
 
     if (slot == 0) {
@@ -370,18 +370,18 @@ void func_005E91A0(Npc *n) {
     }
 }
 
-void func_005F4B30(u8 slot) {
+void publish_zero_actor_transition_payload_candidate(u8 slot) {
     u8 b[4];
 
     b[0] = 0;
     b[1] = 0;
     b[2] = 0;
     b[3] = 0;
-    func_0064FB70(1, slot, b, D_0048BF60.unk1D);
+    enqueue_four_byte_entity_payload_for_matching_registry_owner(1, slot, b, D_0048BF60.unk1D);
 }
 
 /* Starts NPC n's next step: unkFD0 cleared, the step count up. */
-void func_0068A6E0(Npc *n) {
+void advance_actor_phase_1150_and_clear_fd0_fd2_fd3(Npc *n) {
     n->unkFD0[0] = 0;
     n->unk1150++;
     n->unkFD0[2] = 0;
@@ -403,7 +403,7 @@ s32 func_00652AC0(s32 i, s32 scenario) {
 
 /* Places the scenario's NPCs from their records. */
 #ifdef NON_MATCHING /* first draft; 184 instructions differ (original: 282) */
-s32 func_00651EF0(void) {
+s32 instantiate_enabled_auxiliary_actor_descriptors_for_room_policy(void) {
     NpcRecord *r;
     Npc *n;
     s32 i;
@@ -413,13 +413,13 @@ s32 func_00651EF0(void) {
         if (r->active == 0 || !(r->flags & 1) || func_00652AC0(i, D_00306590.unk1C) < 0) {
             continue;
         }
-        n = func_00651810(r->model);
+        n = construct_auxiliary_actor_from_owned_template_and_standard_callbacks(r->model);
         if (r->model == 0x64) {
             if (D_00306590.unk1A != 1 && r->mark != 0) {
-                func_0064F690(1, i);
+                register_unique_room_entity_kind_and_id_in_first_free_slot(1, i);
             }
         } else if (r->mark != 0) {
-            func_0064F690(1, i);
+            register_unique_room_entity_kind_and_id_in_first_free_slot(1, i);
         }
         n->slot = i;
         n->unk38[0] = r->pos[0];
@@ -428,11 +428,11 @@ s32 func_00651EF0(void) {
         n->unk92 = r->heading;
         n->unk544 = r->hp;
         *(s8 *)&n->unk31[2] = r->variant;
-        func_0062E0F0(n);
+        refresh_actor_b9b_class_from_flags_and_percentage_candidate(n);
         n->unkB9C = n->unkB9B;
         n->unkFB7 = 0x10;
         flMemcpy(n->unkC84, r->unk4C, 4);
-        func_00635390((DrawObjFull *)n, r->item);
+        select_actor_attached_resource_candidate((DrawObjFull *)n, r->item);
         n->unk1162 = 0;
         if (r->flags2 & 0x10) {
             r->flags |= 0x10;
@@ -468,13 +468,13 @@ s32 func_00651EF0(void) {
             n->update = NULL;
             break;
         case 0xC:
-            n->update = func_00692080;
+            n->update = dispatch_6c45d0_eight_command_states_and_common_post_steps_candidate;
             break;
         case 0x1D:
-            n->update = func_00689E50;
+            n->update = dispatch_actor_eight_command_states_and_run_common_post_steps_candidate;
             break;
         case 0x64:
-            n->update = func_0068B630;
+            n->update = dispatch_actor_6bda50_eight_command_states_and_common_post_steps_candidate;
             if (r->unk38[0] == 9) {
                 n->unk1150 = 0x28;
             } else if (r->unk38[0] == 6) {
@@ -484,25 +484,25 @@ s32 func_00651EF0(void) {
             }
             break;
         case 0x6A:
-            n->update = func_0068B630;
+            n->update = dispatch_actor_6bda50_eight_command_states_and_common_post_steps_candidate;
             break;
         case 0x65:
-            n->update = func_006BA8D0;
+            n->update = dispatch_actor_6ed9c0_numeric_command_then_shared_updates_candidate;
             break;
         case 0x67:
-            n->update = func_006A4700;
+            n->update = update_actor_6d6de0_primary_command_dispatch_candidate;
             break;
         case 0x26:
         case 0x79:
         case 0x7C:
         case 0x84:
-            n->update = func_00692D80;
+            n->update = dispatch_6c52a0_eight_command_states_and_common_post_steps_candidate;
             break;
         case 0xCB:
-            n->update = func_00690670;
+            n->update = dispatch_6c2bb0_eight_command_states_and_common_post_steps_candidate;
             break;
         case 0xCE:
-            n->update = func_0068FB70;
+            n->update = dispatch_6c20b0_eight_command_states_and_common_post_steps_candidate;
             break;
         }
         n->unkFD0[0] = 0;
@@ -529,11 +529,11 @@ s32 func_00651EF0(void) {
         n->unkFB8[2] = 0;
         n->unkFB8[3] = 0;
         func_005E91A0(n);
-        func_005F4B30(n->slot);
+        publish_zero_actor_transition_payload_candidate(n->slot);
         func_00347340(n, 0, k);
         k++;
     }
-    func_001D6E20(0);
+    load_s01_npc00_sound_bank_into_slot_thirteen_candidate(0);
     return 0;
 }
 #endif
@@ -555,7 +555,7 @@ void func_00651660(void) {
         if (n->unkBA0 & 0x80000000) {
             Char_UpdateHeldItem(n);
         }
-        func_00634670(n);
+        remap_actor_substate_after_surface_type_change_candidate(n);
         Char_UpdateFace(n);
         n = n->next;
     }
@@ -563,17 +563,17 @@ void func_00651660(void) {
 
 /* An NPC being pushed (0xD80 a frame for 0xD90 frames, ending at 0xD74): 2 while it lasts, 1
    on its last frame, 0 when there's none (or it can't be pushed now, which cancels it). */
-s32 func_0058DC10(Npc *n) {
+s32 apply_nonlocal_class_one_actor_position_correction_until_D90_expires_candidate(Npc *n) {
     f32 *vy;
     f32 *vz;
 
-    if (!func_001AF510()) {
+    if (!is_session_submode_1_or_2()) {
         return 0;
     }
     if (n->type != 1) {
         return 0;
     }
-    if (func_0064FD50(1, n->slot) || (n->unk54A & 0x4000)) {
+    if (test_registry_entity_owned_by_current_local_actor(1, n->slot) || (n->unk54A & 0x4000)) {
         n->unkD90 = 0;
         n->unkD80[0] = 0.0f;
         n->unkD80[1] = 0.0f;
@@ -663,15 +663,15 @@ void func_00651340(void) {
             func_00652910(n);
         }
         Zone_Trigger(50.0f, n->unk38, n, 1);
-        if (func_0058DC10(n) != 0) {
+        if (apply_nonlocal_class_one_actor_position_correction_until_D90_expires_candidate(n) != 0) {
             Char_UpdateMatrix(n);
             n->unk54A |= 4;
         } else {
-            func_0062CA30(n);
+            build_rotated_actor_displacement_candidate_0062CA30(n);
             Char_UpdateMatrix(n);
         }
         Char_StepCollSphere(n);
-        func_0062CC50(n);
+        enqueue_actor_tag1_with_class_and_locality_selected_tag0_or3_candidate(n);
         if (n->unkBA4 & 0x08000000) {
             n->unkBA4 &= ~0x08000000;
             func_00346B90(n);
@@ -701,7 +701,7 @@ void func_00651340(void) {
 #endif
 
 /* Script op: the NPCs of model args[0] hold item args[1] (if they carry it). */
-s32 func_0065C020(u32 *args) {
+s32 script_op_select_object_resource_candidate(u32 *args) {
     s8 model = *(s8 *)&args[0];
     s32 i;
     s32 k;
@@ -797,10 +797,10 @@ s32 Npc_PlaceModel(s32 model, s32 x, s32 y, s32 z) {
             D_003614F0[i].unk28 = 0;
             if (D_003614F0[i].model == 100) {
                 if (D_00306590.unk1A != 1 && D_003614F0[i].mark != 0) {
-                    func_0064F690(1, i);
+                    register_unique_room_entity_kind_and_id_in_first_free_slot(1, i);
                 }
             } else if (D_003614F0[i].mark != 0) {
-                func_0064F690(1, i);
+                register_unique_room_entity_kind_and_id_in_first_free_slot(1, i);
             }
             break;
         }
@@ -815,7 +815,7 @@ s32 Npc_PlaceModel(s32 model, s32 x, s32 y, s32 z) {
 #pragma optimization_level 4
 
 /* Where an unplaced NPC of a model will be: its scenario, position and heading. */
-s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading) {
+s32 set_inactive_auxiliary_descriptor_room_position_and_heading(s32 model, s8 scenario, f32 *pos, u16 heading) {
     u8 i;
 
     for (i = 0; i < 0x40; i++) {
@@ -847,7 +847,7 @@ s32 Npc_UnplaceModel(u32 model) {
 }
 
 /* NPC slot's model (and its held item's). */
-void func_005BB7C0(u8 slot, u8 model, u8 a, u8 b) {
+void compact_resource_heap_around_two_parameterized_load_calls_candidate(u8 slot, u8 model, u8 a, u8 b) {
     flCompact();
     func_001D50F0(slot, model, a);
     send_room_member_op(slot, model, a, b);
@@ -857,7 +857,7 @@ void func_005BB7C0(u8 slot, u8 model, u8 a, u8 b) {
 /* Steps NPC n's conversation turn b: waits for a speaker as its model (Talk_FindTalker) and the
    length of its line (0xDBC), asks to talk (0xDA8), holds while Talk_IsSpeaker says so, then
    waits again. */
-void func_005F41F0(Npc *n, NpcCycle *b) {
+void tick_actor_related_record_retry_sequence_candidate(Npc *n, NpcCycle *b) {
     void *m;
 
     switch (b->state) {
@@ -940,9 +940,9 @@ void Npc_SetState(Npc *n, s8 s) {
 
 /* Whether player p will do: 2 not (gone, hidden or down: 0xBA0 & 0x1E0), 1 the NPC is held
    (0xBA0 & 0x80000), 0 yes. */
-static s32 func_005F3C30(Npc *n, DrawObjFull *p);
+static s32 classify_actor_command_target_active_and_saved_link_policy_candidate(Npc *n, DrawObjFull *p);
 
-static s32 func_005F3C30(Npc *n, DrawObjFull *p) {
+static s32 classify_actor_command_target_active_and_saved_link_policy_candidate(Npc *n, DrawObjFull *p) {
     if (p->active && p->visible) {
         if (n->unkBA0 & 0x80000) {
             return 1;
@@ -1007,7 +1007,7 @@ void func_005F3C90(Npc *n) {
         bd = n->unkFD8;
         for (q = D_00476DD0, j = 0; j < 8; j++, q++) {
             if (q->active && q->unk1E2 == n->unk1E2) {
-                r = func_005F3C30(n, q);
+                r = classify_actor_command_target_active_and_saved_link_policy_candidate(n, q);
                 if (r == 0) {
                     d = Char_GetDistance(n, q->unk38);
                     if (!(bd <= d)) {
@@ -1092,18 +1092,18 @@ void func_005F3C90(Npc *n) {
     n->unk1024 = best;
 }
 
-/* Queues a func_00652B50 request (0x1138, 0x1139). */
-void func_005F4BD0(Npc *n, u8 kind) {
+/* Queues a pack_actor_transition_selector_message_and_update_local_record_mirror_candidate request (0x1138, 0x1139). */
+void queue_actor_control_publication_mode_candidate(Npc *n, u8 kind) {
     n->unk1138 = 1;
     n->unk1139 = kind;
 }
 
-/* Whether it has a player to follow: online only for its owner (func_0064FD50), it looks
+/* Whether it has a player to follow: online only for its owner (test_registry_entity_owned_by_current_local_actor), it looks
    (func_005F3C90) every 8 frames and takes the one found. */
-s32 func_0068B4E0(Npc *n) {
+s32 refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate(Npc *n) {
     s32 p;
 
-    if (func_0064FD50(1, n->slot)) {
+    if (test_registry_entity_owned_by_current_local_actor(1, n->slot)) {
         if (n->unkFCA == 0) {
             n->unkFCD = 4;
             func_005F3C90(n);
@@ -1115,7 +1115,7 @@ s32 func_0068B4E0(Npc *n) {
             }
             if (p != n->unk1020) {
                 n->unk1020 = p;
-                func_005F4BD0(n, 3);
+                queue_actor_control_publication_mode_candidate(n, 3);
                 n->unkFCA = 8;
             }
             if (p == 0) {
@@ -1133,7 +1133,7 @@ s32 func_0068B4E0(Npc *n) {
 }
 
 /* The player it follows (0x1020, 1-based; 0 none): while held (0xBA0 & 0x80000) the one holding
-   it (0xC66), else it lets go of one that's down (0xBA0 & 0x1E0) unless func_0068B4E0 says. */
+   it (0xC66), else it lets go of one that's down (0xBA0 & 0x1E0) unless refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate says. */
 u8 Npc_GetFollowedPlayer(Npc *n) {
     u8 i;
 
@@ -1147,11 +1147,11 @@ u8 Npc_GetFollowedPlayer(Npc *n) {
     } else {
         i = n->unk1020 & 0xFF;
         if (n->unk1020 == 0) {
-            if (!func_0068B4E0(n)) {
+            if (!refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate(n)) {
                 NPC_WAKE(n);
                 n->unk1020 = 0;
             }
-        } else if ((D_00476DD0[i - 1].unkBA0 & 0x1E0) && !func_0068B4E0(n)) {
+        } else if ((D_00476DD0[i - 1].unkBA0 & 0x1E0) && !refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate(n)) {
             NPC_WAKE(n);
             n->unk1020 = 0;
         }
@@ -1160,7 +1160,7 @@ u8 Npc_GetFollowedPlayer(Npc *n) {
 }
 
 /* Lets go of its player once they're in different rooms; always 1. */
-s32 func_0068B0A0(Npc *n) {
+s32 clear_script_roster_selector_on_room_mismatch_and_return_one_candidate(Npc *n) {
     DrawObjFull *p = &D_00476DD0[n->unk1020 - 1];
 
     if (n->unk1E2 != p->unk1E2) {
@@ -1171,14 +1171,14 @@ s32 func_0068B0A0(Npc *n) {
 }
 
 /* Always 1 (a byte tested against 0x20000000). */
-s32 func_0068B130(Npc *n, DrawObjFull *p) {
+s32 test_unsigned_target_byte_54f_against_unreachable_mask_and_return_one(Npc *n, DrawObjFull *p) {
     return !(p->unk54F & 0x20000000);
 }
 
 /* Stops following (telling the others if it's ours) and isn't held any more. */
 void Npc_StopFollowing(Npc *n) {
-    if (func_0064FD50(1, n->slot)) {
-        func_00652B50(n, 3);
+    if (test_registry_entity_owned_by_current_local_actor(1, n->slot)) {
+        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 3);
     }
     n->unk1020 = 0;
     n->unkBA0 &= ~0x80000;
@@ -1240,12 +1240,12 @@ void Npc_FollowPlayer(Npc *n) {
     n->unkFD8 = 300.0f;
     if (Npc_GetFollowedPlayer(n)) {
         p = &D_00476DD0[n->unk1020 - 1];
-        if (func_0068B0A0(n) && func_0068B130(n, p)) {
+        if (clear_script_roster_selector_on_room_mismatch_and_return_one_candidate(n) && test_unsigned_target_byte_54f_against_unreachable_mask_and_return_one(n, p)) {
             d = Char_GetDistance(n, p->unk38);
             if (d > 300.0f) {
                 Npc_StopFollowing(n);
                 NPC_WAKE(n);
-            } else if (!(p->unkBA0 & 0x10000) || !func_0068B1B0(n)) {
+            } else if (!(p->unkBA0 & 0x10000) || !admit_script_target_portal_or_stage_transition_points_candidate(n)) {
                 if (d > 100.0f) {
                     NPC_MODE(n, 1);
                     Npc_WalkToPlayer(n, p);
@@ -1257,116 +1257,116 @@ void Npc_FollowPlayer(Npc *n) {
     }
 }
 
-/* An NPC's scripted job (0x1150): each step calls func_0068A6E0 once it's done. */
-void func_0068A170(Npc *n) {
+/* An NPC's scripted job (0x1150): each step calls advance_actor_phase_1150_and_clear_fd0_fd2_fd3 once it's done. */
+void tick_actor_sixteen_phase_fixed_position_command_script_candidate(Npc *n) {
     switch (n->unk1150) {
     case 0:
         Npc_FollowPlayer(n);
         if (Npc_IsNearSpot(n, 0)) {
-            func_0068A6E0(n);
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
             return;
         }
         break;
     case 1:
         Npc_FollowPlayer(n);
-        if (func_0068A950(n)) {
-            func_0068A6E0(n);
+        if (test_script_position_or_global_flag8_without_flag20000_candidate(n)) {
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 2:
-        func_0068AAB0(n, 0);
-        if (func_0068AA00(n)) {
-            func_0068A6E0(n);
-        } else if (func_0068AA70(n, 0)) {
-            func_0068A6E0(n);
+        steer_actor_toward_indexed_fixed_script_position_candidate(n, 0);
+        if (test_script_position_below_100_or_global_bit8_clear_candidate(n)) {
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+        } else if (test_actor_within_20_of_script_position_1124_candidate(n, 0)) {
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 3:
-        func_0068AB80(n, 0);
-        if (func_0068AA00(n)) {
-            func_0068A6E0(n);
-        } else if (func_0068A9B0(n)) {
-            func_0068A6E0(n);
+        start_fcc_script_motion_and_idle_when_finished_candidate(n, 0);
+        if (test_script_position_below_100_or_global_bit8_clear_candidate(n)) {
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+        } else if (test_actor_signed_fcc_equals_zero(n)) {
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 4:
         NPC_WAKE(n);
-        if (func_0068A9C0(n)) {
-            func_0068A6E0(n);
+        if (test_script_position_or_global_flag20000_candidate(n)) {
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 5:
-        func_0068AD30(n);
-        if (func_0068ACA0(n)) {
-            func_0068A6E0(n);
+        tail_follow_script_roster_target_6bcba0(n);
+        if (complete_script_phase_near_fixed_position_or_publish_when_bit8_clear_candidate(n)) {
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 6:
-        func_0068AAB0(n, 1);
+        steer_actor_toward_indexed_fixed_script_position_candidate(n, 1);
         if (!(D_0048AFB0[5][0] & 8)) {
-            func_00652B50(n, 1);
-            func_0068A6E0(n);
-        } else if (func_0068AA70(n, 1)) {
-            func_0068A6E0(n);
+            pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 1);
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+        } else if (test_actor_within_20_of_script_position_1124_candidate(n, 1)) {
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 7:
-        func_0068AB80(n, 1);
+        start_fcc_script_motion_and_idle_when_finished_candidate(n, 1);
         if (!(D_0048AFB0[5][0] & 8)) {
-            func_00652B50(n, 1);
-            func_0068A6E0(n);
-        } else if (func_0068A9B0(n)) {
+            pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 1);
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+        } else if (test_actor_signed_fcc_equals_zero(n)) {
             EvFlag_PutAsOurs(0x3E, 1);
-            func_0068A6E0(n);
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 8:
         NPC_WAKE(n);
         if (!(D_0048AFB0[5][0] & 8)) {
-            func_0068A6E0(n);
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 9:
         Npc_FollowPlayer(n);
         if (Npc_IsNearSpot(n, 1)) {
-            func_0068A6E0(n);
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 10:
-        func_0068AAB0(n, 2);
+        steer_actor_toward_indexed_fixed_script_position_candidate(n, 2);
         if (D_0048AD90[0] & 0x2000) {
-            func_0068A6E0(n);
-        } else if (func_0068AA70(n, 2)) {
-            func_0068A6E0(n);
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+        } else if (test_actor_within_20_of_script_position_1124_candidate(n, 2)) {
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 11:
-        func_0068AB80(n, 2);
+        start_fcc_script_motion_and_idle_when_finished_candidate(n, 2);
         if (D_0048AD90[0] & 0x2000) {
-            func_0068A6E0(n);
-        } else if (func_0068A9B0(n)) {
-            func_0068A6E0(n);
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+        } else if (test_actor_signed_fcc_equals_zero(n)) {
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 12:
         NPC_WAKE(n);
         if (D_0048AD90[0] & 0x2000) {
-            func_0068A6E0(n);
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 13:
         Npc_FollowPlayer(n);
         if (Npc_IsNearSpot(n, 2)) {
-            func_0068A6E0(n);
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 14:
         NPC_WAKE(n);
-        if (func_0068A660(n)) {
+        if (test_active_roster_record_id_one_in_same_room_without_ba0_1f0_candidate(n)) {
             EvFlag_PutAsOurs(0x35, 1);
             n->unk544 = 0;
             Npc_SetState(n, 4);
-            func_0068A6E0(n);
+            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 15:
@@ -1376,23 +1376,23 @@ void func_0068A170(Npc *n) {
 }
 
 /* Empty (a debug hook). */
-void func_005F4C10(Npc *n) {
+void actor_command_post_update_original_noop(Npc *n) {
 }
 
-/* Every 30 (2-frame) ticks, in its kind's slot: the NPC's idle func_00652B50 requests (3 in the
+/* Every 30 (2-frame) ticks, in its kind's slot: the NPC's idle pack_actor_transition_selector_message_and_update_local_record_mirror_candidate requests (3 in the
    slot 15 later; 5 when 0xBA0 has 0x80000, else 7 in action 1 and 0 in most of action 2). */
-void func_0058DD50(Npc *n) {
+void schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(Npc *n) {
     s32 f = D_0048BF93[0] >> 1;
     u8 k = n->kind;
     s32 t = f % 30;
 
     if (t == k + 15) {
-        func_00652B50(n, 3);
+        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 3);
         return;
     }
     if (t == k) {
         if (n->unkBA0 & 0x80000) {
-            func_00652B50(n, 5);
+            pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 5);
         } else {
             switch (n->act[0]) {
             case 1:
@@ -1412,7 +1412,7 @@ void func_0058DD50(Npc *n) {
                 case 12:
                 case 13:
                 case 14:
-                    func_00652B50(n, 7);
+                    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 7);
                     break;
                 }
                 break;
@@ -1427,7 +1427,7 @@ void func_0058DD50(Npc *n) {
                 case 6:
                 case 7:
                 case 10:
-                    func_00652B50(n, 0);
+                    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 0);
                     break;
                 }
                 break;
@@ -1436,49 +1436,49 @@ void func_0058DD50(Npc *n) {
     }
 }
 
-/* Plays the NPC's queued func_00652B50 request (0x1139), once. */
-void func_005F4BE0(Npc *n) {
+/* Plays the NPC's queued pack_actor_transition_selector_message_and_update_local_record_mirror_candidate request (0x1139), once. */
+void flush_queued_actor_control_publication_candidate(Npc *n) {
     if (n->unk1138) {
         n->unk1138 = 0;
-        func_00652B50(n, n->unk1139);
+        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, n->unk1139);
     }
 }
 
-void func_00689E50(Npc *n) {
+void dispatch_actor_eight_command_states_and_run_common_post_steps_candidate(Npc *n) {
     switch (n->unkFCF) {
     case 0:
-        func_00689F40(n);
+        initialize_actor_command_state_one_and_mark_slot_record_candidate(n);
         break;
     case 1:
-        func_00689FE0(n);
+        admit_and_publish_actor_command_state_two_then_route_motion_candidate(n);
         break;
     case 2:
-        func_0068A0F0(n);
+        classify_actor_command_admission_or_tick_6bc590_candidate(n);
         break;
     case 3:
-        func_0068A0C0(n);
+        tail_enter_actor_command_625670_candidate(n);
         break;
     case 5:
-        func_0068A0A0(n);
+        set_actor_selector_32_ff_and_tail_enter_command_625930_candidate(n);
         break;
     case 6:
-        func_0068A0B0(n);
+        tail_enter_actor_command_625c50_candidate(n);
         break;
     case 7:
-        func_0068A0D0(n);
+        tail_route_actor_motion_from_field_10a4_candidate(n);
         break;
     case 4:
-        func_0068A0E0(n);
+        actor_command_state_four_noop(n);
         break;
     }
-    func_00639CE0(n);
-    func_005F4BE0(n);
-    func_0058DD50(n);
-    func_005F4C10(n);
+    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(n);
+    flush_queued_actor_control_publication_candidate(n);
+    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(n);
+    actor_command_post_update_original_noop(n);
 }
 
 /* State 0: its record marked, everything reset, then state 1 (shown unless it is gone). */
-void func_00689F40(Npc *n) {
+void initialize_actor_command_state_one_and_mark_slot_record_candidate(Npc *n) {
     NpcRecord *r = &D_003614F0[n->slot];
 
     r->flags2 |= 1;
@@ -1507,10 +1507,10 @@ void func_00689F40(Npc *n) {
     n->unk1150 = 0;
 }
 
-/* State 1: on to state 2 (in the network modes once func_0064FD50 allows it). */
-void func_00689FE0(Npc *n) {
-    if (func_001AF510() == 1) {
-        if (func_0064FD50(1, n->slot)) {
+/* State 1: on to state 2 (in the network modes once test_registry_entity_owned_by_current_local_actor allows it). */
+void admit_and_publish_actor_command_state_two_then_route_motion_candidate(Npc *n) {
+    if (is_session_submode_1_or_2() == 1) {
+        if (test_registry_entity_owned_by_current_local_actor(1, n->slot)) {
             n->unkFD0[3] = 0;
             n->unkFD0[2] = 0;
             n->unkFD0[1] = 0;
@@ -1521,7 +1521,7 @@ void func_00689FE0(Npc *n) {
             n->act[0] = 0;
             n->unkFCF = 2;
             n->visible = 1;
-            func_00652B50(n, 0);
+            pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 0);
         }
     } else {
         n->unkFD0[3] = 0;
@@ -1535,36 +1535,36 @@ void func_00689FE0(Npc *n) {
         n->unkFCF = 2;
         n->visible = 1;
     }
-    func_005F41F0(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-void func_0068A0A0(Npc *n) {
+void set_actor_selector_32_ff_and_tail_enter_command_625930_candidate(Npc *n) {
     FIELD(n, u8, 0x32) = 0xFF;
-    func_005F4380(n);
+    tick_actor_saved_transform_restore_sequence_candidate(n);
 }
 
-void func_0068A0B0(Npc *n) {
-    func_005F46A0(n);
+void tail_enter_actor_command_625c50_candidate(Npc *n) {
+    tick_actor_route_endpoint_and_room_transfer_sequence_candidate(n);
 }
 
-void func_0068A0C0(Npc *n) {
-    func_005F40C0(n);
+void tail_enter_actor_command_625670_candidate(Npc *n) {
+    poll_actor_command_transition_and_route_primary_state_candidate(n);
 }
 
-void func_0068A0D0(Npc *n) {
-    func_005F41F0(n, (NpcCycle *)((u8 *)n + 0x10A4));
+void tail_route_actor_motion_from_field_10a4_candidate(Npc *n) {
+    tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-void func_0068A0E0(Npc *n) {
+void actor_command_state_four_noop(Npc *n) {
 }
 
 /* State 2: alive (Npc_GetLifeState 0), or on to state 3 (1) or 4 (dead). */
-void func_0068A0F0(Npc *n) {
+void classify_actor_command_admission_or_tick_6bc590_candidate(Npc *n) {
     s32 r = Npc_GetLifeState(n);
 
     if (r == 0) {
-        func_0068A170(n);
-        func_005F41F0(n, (NpcCycle *)((u8 *)n + 0x10A4));
+        tick_actor_sixteen_phase_fixed_position_command_script_candidate(n);
+        tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
         return;
     }
     if (r == 1) {
@@ -1572,9 +1572,9 @@ void func_0068A0F0(Npc *n) {
     } else {
         n->unkFCF = 4;
         n->unk544 = 0;
-        func_005F4B30(n->slot);
+        publish_zero_actor_transition_payload_candidate(n->slot);
     }
-    func_00652B50(n, 0);
+    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 0);
 }
 
 /* The NPC with model id (0xBB4), or NULL. */
@@ -1591,7 +1591,7 @@ Npc *func_00651300(s32 id) {
 
 /* Where the direction ang lies from o's heading: 3 within w either side, 1 behind-left (from
    0xA000), 2 right (below 0x6000), 0x15 straight behind. */
-s32 func_0058DB50(DrawObjFull *o, s16 ang, s16 w) {
+s32 classify_explicit_target_yaw_against_actor_into_four_action_codes_candidate(DrawObjFull *o, s16 ang, s16 w) {
     u16 d = ang - o->unk92;
 
     if (d >= (u16)-w || d < (u16)w) {
@@ -1607,12 +1607,12 @@ s32 func_0058DB50(DrawObjFull *o, s16 ang, s16 w) {
 }
 
 /* Queues message 1 for id with the bytes 1, 1, b, c for our player. */
-void func_005F4B70(u8 id, s32 b, s32 c) {
+void publish_actor_transition_pair_payload_candidate(u8 id, s32 b, s32 c) {
     u8 m[4];
 
     m[2] = b;
     m[3] = c;
     m[0] = 1;
     m[1] = 1;
-    func_0064FB70(1, id, m, D_0048BF60.unk1D);
+    enqueue_four_byte_entity_payload_for_matching_registry_owner(1, id, m, D_0048BF60.unk1D);
 }

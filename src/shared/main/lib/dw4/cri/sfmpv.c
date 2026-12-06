@@ -15,14 +15,6 @@
 #include "dw4/stddef.h"
 #include "dw4/cri/sfd.h"
 
-typedef enum SfdDelim {
-    SFD_DLM_SLICE = 0x02,
-    SFD_DLM_PIC = 0x04,
-    SFD_DLM_GOP = 0x08,
-    SFD_DLM_SEQ = 0x40,
-    SFD_DLM_END = 0x80
-} SfdDelim;
-
 extern char sfmpv_work[];
 
 extern SfdMpvCond sfmpv_para;

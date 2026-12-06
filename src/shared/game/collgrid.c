@@ -35,13 +35,13 @@ typedef struct {
 
 extern CollGrids D_003938A8;
 
-void func_005E4E00(CollFile *f);
+void initialize_and_relocate_collision_grid_a_in_place_candidate(CollFile *f);
 
 #pragma push
 
 #pragma optimization_level 4
 
-void func_005E4E00(CollFile *f) {
+void initialize_and_relocate_collision_grid_a_in_place_candidate(CollFile *f) {
     u8 *base = (u8 *)&f->unk8;
     u32 y;
     u32 x;
@@ -76,7 +76,7 @@ void func_005E4E00(CollFile *f) {
 
 #pragma optimization_level 4
 
-void func_005E4F30(CollFile *f) {
+void initialize_and_relocate_floor_grid_b_in_place_candidate(CollFile *f) {
     u8 *base = (u8 *)&f->unk8;
     u32 y;
     u32 x;

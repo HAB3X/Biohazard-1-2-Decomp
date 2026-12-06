@@ -39,7 +39,7 @@ extern s32 _gp;
 void *sceCdPOffCallback(void (*func)(void *), void *data);
 
 /* Load an IOP module from disc, retrying `tries` times (0: once, report failure). */
-void func_0018D1F0(char *path, s32 argLen, char *args, s32 tries) {
+void load_iop_module_once_or_bounded_retry_with_error_log_candidate(char *path, s32 argLen, char *args, s32 tries) {
     s32 i;
 
     if (tries == 0) {

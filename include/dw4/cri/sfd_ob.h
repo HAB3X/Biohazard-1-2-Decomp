@@ -338,7 +338,7 @@ typedef struct SfdCrePrm {
 /* A time stamp queued with the data it belongs to. */
 typedef struct SfdItem {     /* 12 bytes in Outbreak */
     int pos;                  /* 0; negative = none */
-    unsigned int addr;        /* 4 */
+    void *addr;               /* 4; match: sfmpv_InitComplementPts stores it before size only as a pointer */
     unsigned int size;        /* 8 */
 } SfdItem;
 
@@ -450,7 +450,7 @@ typedef struct SfdMpsPrm {
     int videoBound;                         /* 4: the most video streams a system header announced */
     int audioBound;                         /* 8: the most audio streams a system header announced */
     int startPts;                           /* 12: one word in Outbreak (SFMPS_Seek) */
-    int pad16;                              /* 16: no first PTS in Outbreak (SFMPS_GetConcatCnt) */
+    int firstPts;                           /* 16: the least time stamp seen (sfmps_CopyAudio) */
     int nPics;                              /* 20 */
     int lastVid;                            /* 36: the last video stream id seen; INT_MAX when reset */
     int lastAud;                            /* 40: the last audio stream id seen */
@@ -767,7 +767,7 @@ void SFD_SetMpvParaTbl(struct SfdMpvCond *cond, int *work, int *bufs);
 void SFD_CalcYccPlane(char *base, int width, int height, struct SfdPlanes *planes);
 void SFD_SetMpvCond(void *sfd, int mode, int value);
 int SFD_GetNumFrm(void *sfd, int *out);
-void SFD_SetPicUsrBuf(void *sfd, char *base, int count, int size);
+int SFD_SetPicUsrBuf(void *sfd, char *base, int count, int size);
 void SFD_GetNextPicUsr(void *sfd, char **data, int *size);
 int SFD_GetNumRemainFrm(void *sfd);
 int SFD_IsNextFrmReady(void *sfd);

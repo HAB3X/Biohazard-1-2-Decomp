@@ -101,10 +101,10 @@ void _cnet_RecvFromLbs_AnswerRegurationData(void) {
     func_00714A40();
 }
 
-void func_00560AE0(void) {
+void resolve_local_room_password_storage(void) {
 }
 
-void func_00560AF0(void) {
+void read_local_room_wait_duration_halfword(void) {
     __cnet_SendSet_ChatMessage();
 }
 

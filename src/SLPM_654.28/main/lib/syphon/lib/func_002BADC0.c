@@ -9,7 +9,7 @@ typedef struct { char pad0[0x2A]; unsigned short m; unsigned short n; char pad2E
 extern R D_00269580[];
 extern Info D_00211F98[];
 extern void *memcpy(void *, const void *, unsigned int);
-extern int func_00186908(int);
+extern int flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure(int);
 
 // src: SYPHON src/lib/func_002BADC0.c _sceMcpWriteUserClustOnCache
 int _sceMcpWriteUserClustOnCache(int i, char *src, int blk) {
@@ -32,7 +32,7 @@ int _sceMcpWriteUserClustOnCache(int i, char *src, int blk) {
         D_00269580[i].c++;
         return 1;
     }
-    r = func_00186908(i);
+    r = flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure(i);
     D_00269580[i].a = sec;
     D_00269580[i].b = sec;
     D_00269580[i].s = s;

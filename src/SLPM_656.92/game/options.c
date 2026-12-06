@@ -22,27 +22,27 @@ s32 func_00674360(s32 unused);
 s32 func_00674380(s32 unused);
 
 void func_005477A0(s32 sound) {
-    func_00621540(sound);
+    release_render_work_child_matrix_records_candidate(sound);
     func_00620530(sound);
 }
 
 void func_00547C30(s32 sound) {
-    func_00621540(sound);
+    release_render_work_child_matrix_records_candidate(sound);
     func_00620530(sound);
 }
 
 void func_00548710(s32 sound) {
-    func_00621540(sound);
+    release_render_work_child_matrix_records_candidate(sound);
     func_00620530(sound);
 }
 
 void func_00563A30(s32 sound) {
-    func_00621540(sound);
+    release_render_work_child_matrix_records_candidate(sound);
     func_00620530(sound);
 }
 
 void func_005BD9B0(s32 sound) {
-    func_00621540(sound);
+    release_render_work_child_matrix_records_candidate(sound);
     func_00620530(sound);
 }
 

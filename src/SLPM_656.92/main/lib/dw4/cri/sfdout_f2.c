@@ -6,7 +6,7 @@
 
 #define SFTRN_SetPrepFlg func_001778F0
 #define SFTRN_SetTermFlg func_00177920
-#define sfvom_IsPrepEnd func_00178B98
+#define sfvom_IsPrepEnd Sofdec_return_one_output_admission_leaf_178ED8_candidate
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */

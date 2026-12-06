@@ -9,9 +9,9 @@ extern f32 D_0024B098;
 extern f32 D_0024B09C;
 extern s32 D_00568710[];
 s32 flSetRenderState(s32, s32);
-s32 func_0019CD60(s32, s32 *);
-s32 func_001AE290();
-s32 func_001AE430(s32, s32);
+s32 tail_alias_texture_palette_residency_list_admission_candidate(s32, s32 *);
+s32 initialize_render_state_if_flag_clear_candidate();
+s32 publish_combined_render_mode_from_two_lookup_tables(s32, s32);
 s32 func_0054E6B0(f32, s32 *);
 s32 rescache_lookup_current(s32);
 
@@ -31,15 +31,15 @@ void func_005442B0(void) {
 
     sp1C = rescache_lookup_current(9);
     if (sp1C != 0) {
-        func_001AE290();
+        initialize_render_state_if_flag_clear_candidate();
         flSetRenderState(0xD, 0);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x63, 0);
         flSetRenderState(0x6C, 0);
-        func_0019CD60(1, &sp1C);
+        tail_alias_texture_palette_residency_list_admission_candidate(1, &sp1C);
         flSetRenderState(4, sp1C);
-        func_001AE430(4, 5);
+        publish_combined_render_mode_from_two_lookup_tables(4, 5);
         func_0054E6B0(D_0024B098, D_00568710);
         func_0054E6B0(D_0024B09C, D_00568710);
     }
@@ -56,23 +56,23 @@ void func_00564340(void) {
     }
     sp1C = rescache_lookup_current(9);
     if (sp1C != 0) {
-        func_001AE290();
+        initialize_render_state_if_flag_clear_candidate();
         flSetRenderState(0xD, 0);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x63, 0);
         flSetRenderState(0x6C, 0);
-        func_0019CD60(1, &sp1C);
+        tail_alias_texture_palette_residency_list_admission_candidate(1, &sp1C);
         flSetRenderState(4, sp1C);
-        func_001AE430(4, 5);
+        publish_combined_render_mode_from_two_lookup_tables(4, 5);
         func_0054E6B0(D_0024B098, D_00568710);
         func_0054E6B0(D_0024B09C, D_00568710);
     }
 }
 
-void func_00189618(u128 *src, u128 *dst, s32 n);
+void copy_quadwords_forward_nonzero_count(u128 *src, u128 *dst, s32 n);
 s32 flPS2psAddQueue(u32 *pkt);
-u32 func_001982C0(u32 c, s32 alphaOnly);
+u32 convert_packed_color_components_to_guest_half_intensity_range_candidate(u32 c, s32 alphaOnly);
 extern u32 D_005688C0[];        /* the filled rectangle's packet */
 
 /* A filled rectangle at depth z (0 is the far plane, negative wraps to the near end), x scaled to the screen's
@@ -103,8 +103,8 @@ void func_0054E4B0(Rect2D *r, s32 z) {
         x1 += ox;
         y0 += oy;
         y1 += oy;
-        func_00189618((u128 *)D_005688C0, (u128 *)PS2_SPR(0x70000000), 3);
-        c = func_001982C0(r->color, 1);
+        copy_quadwords_forward_nonzero_count((u128 *)D_005688C0, (u128 *)PS2_SPR(0x70000000), 3);
+        c = convert_packed_color_components_to_guest_half_intensity_range_candidate(r->color, 1);
         *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
                                        ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) | ((u64)1 << 32);
         *(u64 *)PS2_SPR(0x70000030) = ((u64)(u32)z << 32) | ((s64)x0 | ((s64)y0 << 16));

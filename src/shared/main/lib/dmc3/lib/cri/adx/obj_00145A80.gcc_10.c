@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define func_00145DA8 SFX_GetCcirFx
-#define func_00145E38 func_00161EC0
+#define func_00145E38 get_global_movie_conversion_second_stage_mode_adapter_candidate
 void func_00145DA8();
 
 

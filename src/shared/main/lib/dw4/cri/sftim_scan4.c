@@ -46,7 +46,7 @@ void SFTIM_SetTimeFn(void *sfd, SfdTimeFn fn, int index);
 extern int D_00211750, D_00211754;
 
 /* The time at `rate` from the video start offset, or else the video start time; -1 when neither is set. */
-int func_00175E50(SfdTim *tim, int rate, int *useOfs) {
+int Sofdec_choose_available_video_position_pair_and_convert_to_audio_rate_candidate(SfdTim *tim, int rate, int *useOfs) {
     SfdTimeRec *ofs = &tim->vofst;
     SfdTimeRec *start = &tim->latest;
     int time;

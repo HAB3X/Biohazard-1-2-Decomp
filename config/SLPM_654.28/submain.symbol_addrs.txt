@@ -15,3 +15,45 @@ Coll_GetFloorHeight = 0x005E5B40; // type:func
 Char_IsOutOfGame = 0x00634640; // type:func
 // called here, defined in game
 Char_PlaceHandItem = 0x006313A0; // type:func
+// called here, defined in game
+test_byte_bank_flag_unbounded = 0x005409B0; // type:func
+// called here, defined in game
+run_enabled_secondary_task_callbacks = 0x00543860; // type:func
+// called here, defined in game
+render_or_enqueue_active_resource_instances_with_owner_state_candidate = 0x00560B60; // type:func
+// called here, defined in game
+adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate = 0x005A6720; // type:func
+// called here, defined in game
+enqueue_both_render_work_banks_candidate = 0x00620740; // type:func
+// called here, defined in game
+compose_child_matrix_from_parent_camera_flags_and_pose_candidate = 0x00621370; // type:func
+// called here, defined in game
+select_actor_attached_resource_candidate = 0x00635390; // type:func
+// called here, defined in game
+copy_entire_room_entity_registry_state_to_or_from_caller = 0x00650000; // type:func
+// called here, defined in game
+draw_visible_auxiliary_actor_callbacks_and_optional_scene_attachment = 0x00651720; // type:func
+// called here, defined in game
+evaluate_six_node_rotation_translation_curves_and_queue_each_instance = 0x00663DC0; // type:func
+// called here, defined in game
+select_cached_render_pipeline_mode_candidate = 0x0067F290; // type:func
+// called here, defined in game
+choose_actor_auxiliary_geometry_or_ground_effect_by_four_packed_policies_candidate = 0x00680590; // type:func
+// called here, defined in game
+scan_sixty_four_auxiliary_lights_for_strict_highest_positive_score_then_publish_candidate = 0x00680AB0; // type:func
+// called here, defined in game
+route_global_light_publication_or_select_auxiliary_light_at_indexed_anchor_candidate = 0x00680BC0; // type:func
+// called here, defined in game
+select_top_two_eligible_lights_for_position_and_publish_parameters_candidate = 0x00680EF0; // type:func
+// called here, defined in game
+sample_position_sector_then_select_two_light_parameters_candidate = 0x00681F90; // type:func
+// called here, defined in game
+walk_actor_list_tail_to_head_and_gate_render_callbacks_candidate = 0x00688010; // type:func
+// called here, defined in game
+rebuild_actor_horizontal_collision_summary_from_shape_descriptor_candidate = 0x006BE3B0; // type:func
+// called here, defined in single
+select_single_actor_weight_profile_candidate = 0x008223C0; // type:func
+// called here, defined in single
+select_single_resource_variant_and_reset_active_actor_state_candidate = 0x00826420; // type:func
+// called here, defined in single
+get_single_resource_variant_or_minus_one = 0x008264C0; // type:func

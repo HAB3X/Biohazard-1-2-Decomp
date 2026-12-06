@@ -267,7 +267,8 @@ typedef struct {
     Sint8 unk5D;
     Sint8 unk5E;
     Sint8 unk5F;
-    char pad54[8];
+    Sint32 unk24;           /* 0x54: cleared by PS2RNA_Create */
+    Sint32 unk28;           /* 0x58: the output joint's size */
     Sint32 unk2C;           /* 0x5c: the IOP buffer size, here in Outbreak's handle; 96 bytes in all */
 } ADXRNA_OBJ;
 

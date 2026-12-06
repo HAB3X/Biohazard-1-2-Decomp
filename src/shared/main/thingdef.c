@@ -43,18 +43,18 @@ extern s32 D_00394F14[];    /* [0]: reverb depth (0: 0x300) */
 extern u8 D_00394F13[];     /* [0]: reverb delay */
 extern u8 D_00394F18[];     /* [0]: reverb feedback */
 s32 flSndSetRev(u32 core, u32 mode, s32 depth, s32 delay, s32 feedback);
-void func_001B7A70(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag);
-s32 func_001B8000(void *obj, f32 *pos);
+void attenuate_spatial_sound_then_request_or_change_candidate(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag);
+s32 copy_sound_source_position_by_runtime_object_class_candidate(void *obj, f32 *pos);
 
-s32 func_001B7950(Thing *t) {
+s32 test_actor_resource_record_byte_six_nonzero_candidate(Thing *t) {
     return D_00357500[t->kind].defs[t->def].unk6 != 0;
 }
 
-s8 func_001B7980(Thing *t) {
+s8 read_actor_resource_record_signed_byte_seven_candidate(Thing *t) {
     return D_00357500[t->kind].defs[t->def].variant;
 }
 
-s32 func_001B7D60(void) {
+s32 initialize_four_room_sound_records_and_enqueue_room_cue_candidate(void) {
     RoomSound *s;
     RoomSoundDef *d;
     s32 depth;
@@ -92,7 +92,7 @@ s32 func_001B7D60(void) {
 }
 
 /* Once a frame: the room's sounds. */
-void func_001B7F70(void) {
+void service_each_active_room_sound_record_callback_candidate(void) {
     RoomSound *s;
     s32 i;
 
@@ -103,12 +103,12 @@ void func_001B7F70(void) {
     }
 }
 
-void func_001B7FD0(void *p) {
+void clear_one_room_sound_work_record_candidate(void *p) {
     memset(p, 0, 0x3C);
 }
 
 /* Leaving the room: the sounds that don't loop play their end, then all are cleared. */
-void func_001B80D0(void) {
+void request_room_sound_final_variants_then_clear_work_pool_candidate(void) {
     f32 pos[4];
     s32 i;
     RoomSound *s;
@@ -120,15 +120,15 @@ void func_001B80D0(void) {
             k = s->kind;
             if (k == 0) {
                 if (s->def != NULL) {
-                    func_001B7A70(2, s->unk2 + 1, 0, s->def->pos, 1, 0, 0);
+                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, s->def->pos, 1, 0, 0);
                 } else {
-                    func_001B7A70(2, s->unk2 + 1, 0, s->pos, 1, 0, 0);
+                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, s->pos, 1, 0, 0);
                 }
             } else if ((s8)k == 2) {
-                if (func_001B8000(s->def, pos) != 0) {
-                    func_001B7A70(2, s->unk2 + 1, 0, pos, 1, 0, 0);
+                if (copy_sound_source_position_by_runtime_object_class_candidate(s->def, pos) != 0) {
+                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, pos, 1, 0, 0);
                 } else {
-                    func_001B7A70(2, s->unk2 + 1, 0, NULL, 1, 0, 0);
+                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, NULL, 1, 0, 0);
                 }
             }
         }
@@ -137,7 +137,7 @@ void func_001B80D0(void) {
 }
 
 /* Where an object is, by its type: the position of types 0-3 and 9, type 5's at 0x70; 0 (and zeros) for the rest. */
-s32 func_001B8000(void *obj, f32 *pos) {
+s32 copy_sound_source_position_by_runtime_object_class_candidate(void *obj, f32 *pos) {
     DrawObjFull *o = obj;
     s32 found = 1;
 

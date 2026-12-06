@@ -12,7 +12,7 @@
 #include "dw4/cri/adxmsg.h"
 #define ADXPS2_MWIDLE_PRIO 25
 
-void ADXPS2_SetupThrd(Adxps2ThreadPrm *prm) __asm__("func_0012BE00");
+void ADXPS2_SetupThrd(Adxps2ThreadPrm *prm) __asm__("expand_legacy_four_word_CRI_worker_configuration_and_initialize");
 
 void ADXM_SetupThrd__as_ADXPS2_SetupThrd(AdxmThreadPrm *tprm) __asm__("ADXPS2_SetupThrd");
 

@@ -5,7 +5,7 @@
 #include "ps2mem.h"
 #include "kernel.h"
 
-void func_00189740(void *dst, s32 qwords);   /* asm: clear 16-byte units */
+void zero_positive_count_of_aligned_quadwords(void *dst, s32 qwords);   /* asm: clear 16-byte units */
 s32 flPS2ReleaseSystemMemory(s32 handle);
 
 extern s32 flHeight;      /* frame buffer height */
@@ -38,7 +38,7 @@ void flPS2VramFullClear(void) {
     handle = Mem_Alloc(0x40000, 0);
     zero = (void *)flPS2GetSystemBuffAdrs(handle);
 
-    func_00189740(zero, 0x4000);
+    zero_positive_count_of_aligned_quadwords(zero, 0x4000);
     for (; i < 16; i++) {
         sceGsSetDefLoadImage(&gp, 0, 16, 0, 0, i * 64, 1024, 64);
         FlushCache(0);

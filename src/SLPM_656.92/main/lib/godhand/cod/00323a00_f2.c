@@ -6,7 +6,7 @@
 
 #define D_003D9F74 htci_execserver_enter_flg
 #define D_003D9FE0 htg_ci_obj
-#define htCiExecHndl func_0013ADD0
+#define htCiExecHndl htci_update_handle_from_request_state
 #include "godhand/criStm.h"
 #include "godhand/globals.h"
 

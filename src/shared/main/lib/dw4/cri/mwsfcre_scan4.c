@@ -114,6 +114,34 @@ void mwPlyGetHdrInf(char *buf, int size, MwsfdHdrInf *out)  {
     *out = hdr;
 }
 
+/* Whether the player can play a stream with this header: a known type, a picture no larger than 720x576 and,
+   for type 1, an audio rate it supports. */
+// src: DW4 src/cri/mwsfcre.c mwsfdcre_IsPlayableByHdrInf
+int mwsfdcre_IsPlayableByHdrInf(MwsfdHdrInf *hdr) {
+    if (hdr->type == 0) {
+        return 0;
+    }
+    if (hdr->width * hdr->height > 720 * 576) {
+        return 0;
+    }
+    if (hdr->type == 2) {
+        return 0;
+    }
+    if (hdr->type == 1) {
+        switch (hdr->audioFreq) {
+        case 0:
+        case 6000:
+        case 12000:
+        case 24000:
+        case 48000:
+            break;
+        default:
+            return 0;
+        }
+    }
+    return 1;
+}
+
 int mwsfcre_DecideFtypeByHdrInf(SfdAnaInf *inf);
 
 int mwsfdcre_IsPlayableByHdrInf(MwsfdHdrInf *hdr);

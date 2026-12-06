@@ -12,25 +12,25 @@
 #include "netwk_ver.h"
 
 /* Copies a login user's id. */
-int func_005562A0(int i, char *d) {
+int copy_indexed_room_first_identity_string(int i, char *d) {
     strcpy(d, CnetSys_w.login_users[(u8)i].id);
     return 0;
 }
 
 /* Copies a login user's handle name. */
-int func_005562F0(int i, char *d) {
+int copy_indexed_room_second_identity_string(int i, char *d) {
     strcpy(d, CnetSys_w.login_users[(u8)i].handle);
     return 0;
 }
 
 /* Copies a login user's mini data. */
-int func_00556340(int i, char *d) {
+int copy_indexed_room_f0_byte_payload(int i, char *d) {
     memcpy(d, CnetSys_w.login_users[(u8)i].mini, 0xF0);
     return 0;
 }
 
 /* Copies the fourth login user's mini data. */
-int func_005563F0(void *d) {
+int copy_current_transport_f0_byte_payload(void *d) {
     memcpy(d, CnetSys_w.login_users[3].mini, 0xF0);
     return 0;
 }
@@ -1120,11 +1120,11 @@ void func_00561A20(void) {
     D_0023C090[2]++;
 }
 
-void func_001B6F00();
+void request_bank_twelve_sound_by_event_second_entry_candidate();
 
 /* The same code as _cnet_RecvFromLbs_NoticeRoomCommer, other symbols. */
 void func_0058D450(void) {
-    func_001B6F00(2);
+    request_bank_twelve_sound_by_event_second_entry_candidate(2);
 }
 
 /* A burst request's result: 1 done, 2 failed. */
@@ -1136,11 +1136,11 @@ void func_005D1300(CNET_RES res) {
     CnetSys_w.burst[11].res = 2;
 }
 
-void func_005D1670();
-void func_005D1780();
+void request_second_level_directory_then_join_selected_option();
+void dispatch_automatic_room_search_join_create_or_timeout_notice();
 void func_005D2210();
 s32 func_00542890(void *);
-void func_005D1600(u8 *);
+void dispatch_automatic_room_flow_three_main_phases(u8 *);
 
 extern u8 D_0064C676[];
 
@@ -1152,11 +1152,11 @@ void func_005D1340(NetResult res) {
     }
 }
 
-void func_005D15B0(u8 *w) {
+void service_automatic_room_flow_when_frontend_modal_and_secondary_mode_allow(u8 *w) {
     if (func_00542890(w) == 0) {
         switch (((s8 *)w)[1]) {
         case 0:
-            func_005D1600(w);
+            dispatch_automatic_room_flow_three_main_phases(w);
             break;
         }
     }
@@ -1171,7 +1171,7 @@ void f2_func_005D1AE0(u8 *);
 void lobby_state2_dispatch(u8 *);
 void func_005D2680(u8 *, s32);
 void func_005D2B80();
-void func_005D1600(u8 *o) {
+void dispatch_automatic_room_flow_three_main_phases(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
         lobby_state0_area_select(o);
@@ -1203,13 +1203,13 @@ void func_005D1600(u8 *o) {
     }
 }
 #else
-void func_005D1600(u8 *o) {
+void dispatch_automatic_room_flow_three_main_phases(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
-        func_005D1670(o);
+        request_second_level_directory_then_join_selected_option(o);
         break;
     case 1:
-        func_005D1780(o);
+        dispatch_automatic_room_search_join_create_or_timeout_notice(o);
         break;
     case 2:
         func_005D2210(o);
@@ -1218,22 +1218,22 @@ void func_005D1600(u8 *o) {
 }
 #endif
 
-void func_001AF7B0(void);
-void func_005D1830(u8 *);
-void func_005D1920(u8 *);
+void draw_status_sprite_with_current_render_context_candidate(void);
+void initialize_thirty_room_candidates_and_start_browse(u8 *);
+void select_first_eligible_open_room_or_fallback_empty_slot(u8 *);
 void func_005D1AE0(u8 *);
 void func_005D1CC0(u8 *);
 void func_005D20C0(u8 *);
 
-void func_005D1780(u8 *w) {
-    func_001AF7B0();
+void dispatch_automatic_room_search_join_create_or_timeout_notice(u8 *w) {
+    draw_status_sprite_with_current_render_context_candidate();
     w[0x44A] = 1;
     switch (*(s8 *)(w + 0xF)) {
     case 0:
-        func_005D1830(w);
+        initialize_thirty_room_candidates_and_start_browse(w);
         break;
     case 1:
-        func_005D1920(w);
+        select_first_eligible_open_room_or_fallback_empty_slot(w);
         break;
     case 2:
         func_005D1AE0(w);
@@ -1249,9 +1249,9 @@ void func_005D1780(u8 *w) {
 
 void func_005D22C0();
 void func_005D2570();
-void func_005D2620();
-void func_005D2630();
-void func_005443A0(void);
+void return_without_joined_room_phase_two_work();
+void leave_joined_room_and_reset_automatic_flow_after_fade();
+void update_active_lobby_avatars_animation_collision_and_pose(void);
 
 void func_005D2210(u8 *w) {
     if (func_00542890(w) == 0) {
@@ -1263,13 +1263,13 @@ void func_005D2210(u8 *w) {
             func_005D2570(w);
             break;
         case 2:
-            func_005D2620(w);
+            return_without_joined_room_phase_two_work(w);
             break;
         case 3:
-            func_005D2630(w);
+            leave_joined_room_and_reset_automatic_flow_after_fade(w);
             break;
         }
-        func_005443A0();
+        update_active_lobby_avatars_animation_collision_and_pose();
     }
 }
 
@@ -1323,11 +1323,11 @@ void func_0055C440(void) {
 void timeout_counter_reset(void);
 void func_005D29E0();
 void func_0034AAE0(void);
-void func_00548020(void);
-void func_00544090(void);
+void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_eight_lobby_avatar_slots_and_restore_slot_ids(void);
 void ui_sound_play_a(s32, s32);
 void timeout_counter_tick();
-s32 func_00552B40(s32);
+s32 read_profile_record_byte_two_when_valid(s32);
 extern u8 D_0062DCBC[];
 int cnLBS_LobbyEntry();
 void func_005D2AF0();

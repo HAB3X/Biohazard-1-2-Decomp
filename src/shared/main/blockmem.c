@@ -27,7 +27,7 @@ typedef struct {
     s32 head;          /* 0x24: lowest (upwards) or highest block */
 } BlockMem;
 
-void func_001A5030(void *dst, s32 value, u32 size);
+void fill_signed_count_bytes_with_low_byte(void *dst, s32 value, u32 size);
 void Heap_Move(u32 dst, u32 src, u32 size);
 u32 plmemGetFreeSpace(BlockMem *mem);
 void Heap_Link(BlockMem *mem, s32 i);
@@ -57,7 +57,7 @@ void plmemInit(BlockMem *mem, MemBlock *blocks, s32 count, u32 base, u32 size, s
     mem->used = 0;
     mem->reserved = 0;
     mem->head = NO_BLOCK;
-    func_001A5030(blocks, 0, count * 16);
+    fill_signed_count_bytes_with_low_byte(blocks, 0, count * 16);
 }
 
 // src: MH1 0x0018D9C0
@@ -123,7 +123,7 @@ s32 Heap_NewRecord(BlockMem *mem) {
 
     for (i = 0; i < mem->count; i++) {
         if (mem->blocks[i].size == 0) {
-            func_001A5030(&mem->blocks[i], 0, 16);
+            fill_signed_count_bytes_with_low_byte(&mem->blocks[i], 0, 16);
             return i;
         }
     }

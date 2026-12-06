@@ -4,7 +4,7 @@
    Everything else of MH1's file is
    a declaration here. */
 
-#define srch_pword func_005A0960
+#define srch_pword match_raw_prefix_against_owned_reverse_pattern_table
 #include "mh1/types.h"
 
 typedef long long s64;
@@ -947,7 +947,7 @@ int api_khhenkan(int *a);
 
 int api_none(void);
 
-static BS *func_005A0770(BS *list, BS *n)
+static BS *insert_extended_candidate_into_descending_length_list(BS *list, BS *n)
 {
     BS *cur;
     BS *prev;
@@ -1028,14 +1028,14 @@ void func_0059FD00(int pos, int end)
 typedef struct { BS *head; u8 unk_0x4[0x18]; } BSBUCKET;
 extern BSBUCKET D_00694668[];
 
-/* Inserts every node of list n into bucket i's list, longest first (func_005A0770). */
-void func_005A07E0(s32 i, BS *n) {
+/* Inserts every node of list n into bucket i's list, longest first (insert_extended_candidate_into_descending_length_list). */
+void merge_extended_candidate_chain_into_slot_sorted_list(s32 i, BS *n) {
     BS *head = D_00694668[i].head;
 
     while (n != 0) {
         BS *next = n->next;
 
-        head = func_005A0770(head, n);
+        head = insert_extended_candidate_into_descending_length_list(head, n);
         n = next;
     }
     D_00694668[i].head = head;

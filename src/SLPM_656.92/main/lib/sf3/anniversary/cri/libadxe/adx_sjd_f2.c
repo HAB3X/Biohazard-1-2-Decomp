@@ -7,7 +7,7 @@
 #define ADXB_GetBlkSmpl func_00124BA8
 #define ADXB_GetSfreq func_00124B30
 #define ADXB_SetAc3InSj func_00122B00
-#define ADXB_SetAhxInSj func_00122CB0
+#define ADXB_SetAhxInSj notify_optional_AHX_plugin_of_outer_input_stream_replacement
 #include "sf3/common.h"
 #include "sf3/private/libadxe/adx_bahx.h"
 #include "sf3/private/libadxe/adx_bsc.h"

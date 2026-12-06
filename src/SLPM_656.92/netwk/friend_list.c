@@ -29,7 +29,7 @@ void *memset(void *, int, unsigned int);
 void *memcpy(void *, const void *, unsigned int);
 int strncmp(const char *, const char *, unsigned int);
 s32 input_pressed(s32);
-void func_001B6F00(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 void func_00543AC0(s16 *, s16 *, u8, s32, s32);
 void build_roster_display_list(F2FriendView *);
 void func_005A44A0(F2FriendView *d, F2FriendEntry *e);
@@ -100,11 +100,11 @@ s32 func_005A43A0(F2FriendView *d) {
         if (D_00695410[d->top + d->sel].name[0] != 0) {
             D_00695434[d->sel + d->top].flag ^= 1;
             D_00695434[d->sel + d->top].flag |= 0x80;
-            func_001B6F00(0);
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
         }
     }
     if (input_pressed(0x10) != 0) {
-        func_001B6F00(2);
+        request_bank_twelve_sound_by_event_second_entry_candidate(2);
         return 1;
     }
     return 0;
@@ -182,5 +182,60 @@ void func_005A4A60(NetWidget *w) {
     }
     w->unk26 = x;
     w->unk28 += 8;
+}
+#endif
+
+#ifdef NON_MATCHING   /* 9 instructions differ: the second loop swaps the offset and entry registers */
+extern char D_0062FC0C[];
+extern u32 D_0062E210[];
+
+static inline void SeenName(F2FriendEntry *e, char *id, char *name) {
+    memset(e->name, 0, 0xC);
+    memset(e->name + 0xC, 0, 0x14);
+    memcpy(e->name, id, 8);
+    memcpy(e->name + 0xC, name, 0x10);
+}
+
+/* Marks the player id (called name) in the friend list as seen at D_0062E210; returns whether a known entry has
+   a flag set. A new player takes a free entry, else the unflagged one with the latest key. Our own id (D_0062FC0C)
+   and calls with skip set do nothing. */
+s32 func_005A3F20(char *id, char *name, s32 skip) {
+    s32 i;
+    s32 pick;
+    u32 latest;
+    F2FriendEntry *e;
+
+    if (strncmp(D_0062FC0C, id, 8) == 0) {
+        return 0;
+    }
+    if (skip != 0) {
+        return 0;
+    }
+    for (i = 0, e = D_005FE6C0; i < 100; i++, e++) {
+        if (strncmp(e->name, id, 8) == 0) {
+            e->key = D_0062E210[0];
+            return e->flag != 0;
+        }
+    }
+    for (latest = 0, pick = 0, i = 0; i < 100; i++) {
+        e = &D_005FE6C0[i];
+        if (e->key == 0) {
+            SeenName(&D_005FE6C0[i], id, name);
+            D_005FE6C0[i].key = D_0062E210[0];
+            D_005FE6C0[i].flag = 0;
+            return 0;
+        }
+        if (e->flag == 0 && latest < e->key) {
+            latest = e->key;
+            pick = i + 1;
+        }
+    }
+    if (pick != 0) {
+        e = &D_005FE6C0[pick - 1];
+        SeenName(&D_005FE6C0[pick - 1], id, name);
+        D_005FE6C0[pick - 1].key = D_0062E210[0];
+        D_005FE6C0[pick - 1].flag = 0;
+    }
+    return 0;
 }
 #endif

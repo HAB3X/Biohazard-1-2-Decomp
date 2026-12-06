@@ -128,7 +128,7 @@ void hk_key_f3(void *a);
 void hk_key_f4(void *a);
 
 s32 func_005A5B10(void);
-void func_001B6F00(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 extern u8 *D_0023C050;
 
 /* The keyboard's other-kana button: swaps the page between its two halves (page ^ 8) where flag word 0x24 allows,
@@ -190,7 +190,7 @@ void func_005A5DE0(void) {
     sk_disp_palette_set();
     sk_palette_cursor_set();
     sk_set_etc_data();
-    func_001B6F00(1);
+    request_bank_twelve_sound_by_event_second_entry_candidate(1);
 }
 
 s32 sk_yn_check(void);
@@ -247,7 +247,7 @@ void func_005A6180(void) {
         se = 0;
     }
 sound:
-    func_001B6F00(se);
+    request_bank_twelve_sound_by_event_second_entry_candidate(se);
 }
 
 /* Turns what is being typed into katakana: at full width, first takes in the longer candidates. */
@@ -281,7 +281,7 @@ void func_005A6340(void) {
         se = 0;
     }
 sound:
-    func_001B6F00(se);
+    request_bank_twelve_sound_by_event_second_entry_candidate(se);
 }
 
 // src: MH1 0x00265880
@@ -297,7 +297,7 @@ void hk_cursor_mv(s16 dir);
 s32 func_005A66F0(void);
 void func_005A65E0(s16);
 void func_005BEBA0(void);
-void func_001B6F00(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 extern u8 *D_0023C050;
 
 void func_005A6570(void) {
@@ -313,7 +313,7 @@ void func_005A6570(void) {
             D_0023C050[0x2C] = 0;
         }
     }
-    func_001B6F00(se);
+    request_bank_twelve_sound_by_event_second_entry_candidate(se);
 }
 
 /* Moves the soft keyboard's page (dir 0 and 1: the byte at 0x28, 1 to 0x14, wrapping) or row (dir 2 and 3: the
@@ -348,7 +348,7 @@ void func_005A65E0(s16 dir) {
         }
         sk_get_key_code();
     } while (old == (s8)D_0023C050[0x32]);
-    func_001B6F00(0);
+    request_bank_twelve_sound_by_event_second_entry_candidate(0);
 }
 
 s32 func_005A5B20(void);
@@ -378,7 +378,7 @@ void func_005A6760(void) {
                     *(u16 *)(D_0023C050 + 0x30) = strlen((char *)D_0023C050 + BY_GAME(0x15C, 0x160));
                 }
                 D_0023C050[0x2C] = 0;
-                func_001B6F00(0);
+                request_bank_twelve_sound_by_event_second_entry_candidate(0);
             }
         } else if (*(u16 *)(D_0023C050 + 0x2E) < (u16)strlen((char *)D_0023C050 + BY_GAME(0x48, 0x4C))) {
             if (!func_005A5B20()) {
@@ -389,11 +389,11 @@ void func_005A6760(void) {
                 *(u16 *)(D_0023C050 + 0x2E) = strlen((char *)D_0023C050 + BY_GAME(0x48, 0x4C));
             }
             D_0023C050[0x2C] = 0;
-            func_001B6F00(0);
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
         }
     } else if ((s8)D_0023C050[0x34] == 0 && !func_005A5B10()) {
         func_005BEF30();
-        func_001B6F00(0);
+        request_bank_twelve_sound_by_event_second_entry_candidate(0);
     } else {
         n = apiask_33_LongerKouho(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
         if (n > 0) {
@@ -401,7 +401,7 @@ void func_005A6760(void) {
             func_005BE190();
             *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
             func_005BEA10();
-            func_001B6F00(0);
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
         }
     }
 }
@@ -423,7 +423,7 @@ void func_005A6910(void) {
                     *(u16 *)(D_0023C050 + 0x30) = 0;
                 }
                 D_0023C050[0x2C] = 0;
-                func_001B6F00(0);
+                request_bank_twelve_sound_by_event_second_entry_candidate(0);
             }
         } else if (*(u16 *)(D_0023C050 + 0x2E) != 0) {
             if (!func_005A5B20()) {
@@ -434,11 +434,11 @@ void func_005A6910(void) {
                 *(u16 *)(D_0023C050 + 0x2E) = 0;
             }
             D_0023C050[0x2C] = 0;
-            func_001B6F00(0);
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
         }
     } else if ((s8)D_0023C050[0x34] == 0 && !func_005A5B10()) {
         func_005BEE50();
-        func_001B6F00(0);
+        request_bank_twelve_sound_by_event_second_entry_candidate(0);
     } else {
         n = apiask_34_ShorterKouho(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
         if (n > 0) {
@@ -446,7 +446,7 @@ void func_005A6910(void) {
             func_005BE190();
             *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
             func_005BEA10();
-            func_001B6F00(0);
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
         }
     }
 }
@@ -456,7 +456,7 @@ void func_005A6A90(void) {
         func_005A65E0(2);
     } else if (D_0023C050[0x33] != 0) {
         func_005BEBA0();
-        func_001B6F00(0);
+        request_bank_twelve_sound_by_event_second_entry_candidate(0);
     }
 }
 
@@ -467,7 +467,7 @@ void func_005A6AF0(void) {
         func_005A65E0(3);
     } else if (D_0023C050[0x33] != 0) {
         func_005BED10();
-        func_001B6F00(0);
+        request_bank_twelve_sound_by_event_second_entry_candidate(0);
     }
 }
 
@@ -496,7 +496,7 @@ void sk_set_yn_kigou_f(void);
 void func_005A6B50(void) {
     if (func_005A5B00()) {
         func_005A5B40();
-        func_001B6F00(1);
+        request_bank_twelve_sound_by_event_second_entry_candidate(1);
         return;
     }
     if (D_0023C050[0x22] == 6) {
@@ -522,7 +522,7 @@ void func_005A6B50(void) {
             sk_set_etc_data();
             sk_set_yn_kigou_f();
         }
-        func_001B6F00(1);
+        request_bank_twelve_sound_by_event_second_entry_candidate(1);
 }
 
 /* The keyboard's decide button. */
@@ -540,10 +540,10 @@ void func_005A6C60(void) {
             func_005BE3D0();
             *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
             func_005BEA10();
-            func_001B6F00(0);
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
         }
     } else {
-        func_001B6F00(0);
+        request_bank_twelve_sound_by_event_second_entry_candidate(0);
         if (func_005A5B10()) {
             func_005BEBA0();
         } else {
@@ -554,7 +554,7 @@ void func_005A6C60(void) {
 
 void func_005A6D40(void) {
     if (sk_zenkaku_ck() != 0 && D_0023C050[BY_GAME(0x15C, 0x160)] != 0) {
-        func_001B6F00(1);
+        request_bank_twelve_sound_by_event_second_entry_candidate(1);
         if (D_0023C050[0x33] == 0) {
             func_005A73C0();
         } else {
@@ -768,6 +768,6 @@ void func_005A7610(void) {
         func_005BE590();
     } else {
         func_005BE610();
-        func_001B6F00(0);
+        request_bank_twelve_sound_by_event_second_entry_candidate(0);
     }
 }

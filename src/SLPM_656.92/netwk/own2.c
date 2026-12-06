@@ -25,20 +25,20 @@ s32 dialog_anim_seq();
 s32 dialog_result_branch();
 extern s32 f2_D_005F94A8[];
 extern s8 f2_D_0062E23F[];
-s32 func_001AE8E0(s32);
-s32 func_001AEC40(s32 *);
-s32 func_001AF710();
-s32 func_001B4350(s32);
+s32 set_rgb_palette_entry_and_publish_opaque_color(s32);
+s32 register_unique_render_callback_up_to_eight(s32 *);
+s32 draw_status_sprite_three_passes_after_frame_drain_candidate();
+s32 set_active_font_control_word_a0_candidate(s32);
 s32 func_00540080();
 s32 func_00540240();
 s32 func_00542840(void *);
 s32 func_00542BF0(s16, s32, s32, s32 *);
 s32 func_00542DD0();
 s32 func_00542E90();
-s32 func_00548020();
-void *func_00548050();
-extern s32 func_00548140[];
-s32 func_00548AE0();
+s32 clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+void *allocate_first_free_overlay_callback_slot();
+extern s32 draw_overlay_pool_in_two_layer_passes_then_avatar_scene[];
+s32 initialize_lobby_avatar_model_workspace_and_grid();
 s32 func_005491C0();
 s32 func_00553450();
 void SoftKeyboard_exit(void);
@@ -71,7 +71,7 @@ void func_0058D5B0(void);
 void func_005B7F90(s32 arg0, void *arg1);
 void func_005B8C90(s32 arg0, void *arg1);
 s32 menu_enter_state0(s32 arg0, u8 *arg1);
-void func_005D0110(void *arg0);
+void reset_to_frontend_mode_eleven_with_connection_dependent_subphase(void *arg0);
 s32 room_action_dispatch(s32 arg0, void *arg1);
 void roster_set_selected_local(s32 arg0, s32 arg1);
 void screen_gfx_reset(void);
@@ -83,16 +83,16 @@ void func_005431E0(void) {
     memset(D_0062E230, 0, 0x79F4);
     func_00542DD0();
     ui_sound_play_b(0, 1);
-    func_001AE8E0(0);
+    set_rgb_palette_entry_and_publish_opaque_color(0);
     D_0062E237[0] = 1;
-    func_00548AE0();
-    func_00548020();
+    initialize_lobby_avatar_model_workspace_and_grid();
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
     func_005491C0();
-    func_001AF710();
+    draw_status_sprite_three_passes_after_frame_drain_candidate();
     func_00540240();
     reset_net_session_state();
     clr_eft_work();
-    func_001AEC40(func_00548140);
+    register_unique_render_callback_up_to_eight(draw_overlay_pool_in_two_layer_passes_then_avatar_scene);
     func_00553450();
     func_0059A980();
     func_00542E90();
@@ -107,16 +107,16 @@ void func_005432B0(void) {
     memset(D_0062E230, 0, 0x79F4);
     func_00542DD0();
     ui_sound_play_b(0, 1);
-    func_001AE8E0(0);
+    set_rgb_palette_entry_and_publish_opaque_color(0);
     D_0062E237[0] = 1;
-    func_00548AE0();
-    func_00548020();
+    initialize_lobby_avatar_model_workspace_and_grid();
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
     func_005491C0();
-    func_001AF710();
+    draw_status_sprite_three_passes_after_frame_drain_candidate();
     func_00540240();
     reset_net_session_state();
     clr_eft_work();
-    func_001AEC40(func_00548140);
+    register_unique_render_callback_up_to_eight(draw_overlay_pool_in_two_layer_passes_then_avatar_scene);
     func_00553450();
     func_0059A980();
     func_005BC9E0();
@@ -161,7 +161,7 @@ void func_005B8C90(s32 arg0, void *arg1) {
 
 s32 menu_enter_state0(s32 arg0, u8 *arg1) {
     *arg1 += 1;
-    func_00548020();
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
     func_005CF7E0(arg1, 0);
     ui_alloc_render_record(arg1, 2);
     return 0;
@@ -203,13 +203,13 @@ void roster_set_selected_local(s32 arg0, s32 arg1) {
 void screen_gfx_reset(void) {
     func_00561350();
     func_1B4750();
-    func_001B4350(1);
+    set_active_font_control_word_a0_candidate(1);
 }
 
 void spawn_clock_widget(void) {
     void *temp_v0;
 
-    temp_v0 = func_00548050();
+    temp_v0 = allocate_first_free_overlay_callback_slot();
     if (temp_v0 != NULL) {
         *(s8 *)((u8 *)temp_v0 + 0) = 1;
         *(s32 **)((u8 *)temp_v0 + 0xC) = clock_widget_cb;

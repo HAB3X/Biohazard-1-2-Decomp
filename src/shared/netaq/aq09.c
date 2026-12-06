@@ -38,14 +38,14 @@ void set_other_data(u8 *d, int flag) {
     }
 }
 
-s32 func_001B6980(s32);
-void func_001B27B0(s32, s32, const char *, s32);
+s32 return_disabled_resident_feature_query_zero_candidate(s32);
+void format_and_draw_white_debug_text_at_grid_cursor(s32, s32, const char *, s32);
 extern char D_00824748[];
 void set_other_data(u8 *d, int flag);
 
-void func_008205E0(s32 id, u8 *d) {
-    if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-        func_001B27B0((id % 4) * 6 + 0xD, id / 4 + 7, D_00824748, id);
+void dispatch_received_control_channel_candidate(s32 id, u8 *d) {
+    if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+        format_and_draw_white_debug_text_at_grid_cursor((id % 4) * 6 + 0xD, id / 4 + 7, D_00824748, id);
     }
     switch (id) {
     case 1:

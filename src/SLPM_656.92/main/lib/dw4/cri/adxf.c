@@ -7,7 +7,7 @@
 #define ADXF_GetFileSize func_00129CC8
 #define ADXF_LoadPartitionFmgLongNw func_001283D0
 #define ADXF_LoadPartitionFromAfsNw func_001283A8
-#define ADXF_LoadPartitionNw func_00128400
+#define ADXF_LoadPartitionNw begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero
 #define ADXF_ReadSj func_001292B8
 #define ADXF_SetOcbiSw func_00129C48
 #define adxf_dcache_sw adxf_ocbi_fg

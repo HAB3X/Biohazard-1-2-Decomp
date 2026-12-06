@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
-#define iRotateThreadReadyQueue func_001152A8
+#define iRotateThreadReadyQueue enqueue_deferred_ready_queue_rotation_for_priority_below_128
 #include "dw4/support/eekernel.h"
 #include "dw4/sony/libkernl.h"
 #define TOP_THREAD_REQUESTS 512

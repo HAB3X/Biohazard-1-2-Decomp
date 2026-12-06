@@ -118,7 +118,7 @@ typedef struct {
 
 typedef struct {
     u8 unk0[0x11F2];
-    u16 ids[8];         /* 0x11F2: (of the zones func_00661040 armed) */
+    u16 ids[8];         /* 0x11F2: (of the zones script_op_random_filtered_type_five_action_candidate armed) */
 } SceneArmed;           /* (D_0048AC10's view here) */
 
 /* The players' status words (D_00476DD0's unkBA0) seen through their own symbol. */
@@ -127,7 +127,7 @@ typedef struct {
     u8 pad[0x10E0 - 4];
 } PlayerStatusView;
 
-/* Two hooks: a job and the per-frame function (func_001AEC40) it runs. */
+/* Two hooks: a job and the per-frame function (register_unique_render_callback_up_to_eight) it runs. */
 typedef struct {
     s32 unk0;
     Job *j;
@@ -222,15 +222,15 @@ extern PlacedView D_00395720[32];
 u32 *Script_SkipInstructions(u32 *pc, u32 n);
 void EvFlag_PutAsOurs(s32 id, u8 arg);
 void EvFlag_PutAsScene(s32 id, u8 arg);
-void func_0058EB70(u8 a, u16 b);
-void func_0058EC30(f32 scale, s16 a, u8 b, s16 c);
+void publish_selected_notification_ID_duration_and_active_record_candidate(u8 a, u16 b);
+void queue_camera_mode_five_task_parameters_and_clear_phase_candidate(f32 scale, s16 a, u8 b, s16 c);
 void RoomLightSet_Select(u8 a);
 void RoomLightSet_LightOn(u8 a);
 void RoomLightSet_LightOff(u8 a);
 void ItemPlace_Restore(s16 a);
 void ItemPlace_Take(s16 a);
 void ItemPlace_Show(s16 a);
-void func_005627B0(s16 a);
+void enable_resource_alternate_create_candidate(s16 a);
 s8 ItemPlace_IsTaken(s16 a);
 void Item_TakeFromHolder(s16 a);
 Unk584500 *ItemSlot_FindOwned(s16 id, s16 *out);
@@ -247,38 +247,38 @@ s32 sprintf(char *s, const char *fmt, ...);
 void flMemcpy(void *dst, const void *src, s32 n);
 s32 MsgFile_GetTables(u8 *file, MsgFile *out);
 void func_005BF080(void);
-void func_005BF2A0(void);
-void func_005BF200(void);
-void func_001B3720(s32 a, s32 b, u8 *c, s16 d, s32 e, u8 *f);
-void func_001BA160(MsgAction *e);
-void func_00588D30(u8 slot, u8 kind, void (*fn)(Job *j), u8 player);
+void apply_alternate_cutscene_scene_bit_grid_control_records_candidate(void);
+void dispatch_alternate_cutscene_word4_control_events_once_candidate(void);
+void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 b, u8 *c, s16 d, s32 e, u8 *f);
+void publish_type_two_cutscene_color_track_record_candidate(MsgAction *e);
+void install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(u8 slot, u8 kind, void (*fn)(Job *j), u8 player);
 DrawObjFull *Char_GetLinked(DrawObjFull *o);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
-void func_005D3F50(void *t);
-u8 func_00551690(u8 model);
+void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(void *t);
+u8 resolve_resource_byte_id_table32(u8 model);
 void Job_Clear(Job *j);
 void FlagWord_Clear(s32 row, s32 bit, s32 col);
 void FlagWord_Set(s32 row, s32 bit, s32 col);
 void Char_AddExtraItem(DrawObjFull *p, u8 slot);
-s32 func_00662BB0(u32 *args);
+s32 script_op_add_resource_to_type7_actor_candidate(u32 *args);
 void func_00652820(u32 id);
-void func_00652540(u16 id, s32 a, f32 *pos, u16 b);
+void set_inactive_auxiliary_descriptor_room_position_and_heading(u16 id, s32 a, f32 *pos, u16 b);
 void Npc_FindRecord(u16 id, s32 a, s32 flags);
-void func_00593FA0(Zone *z);
-void func_00685140(s32 n);
-s32 func_001AF540(DrawObjFull *o);
-void func_005A8D50(Zone *z);
-void func_00578AA0(u8 a, u8 b, u8 c);
-s32 func_001AF440(s32 room);
+void reset_collision_proxy_type_five_contact_status_fields_candidate(Zone *z);
+void clear_scene_auxiliary_work_bit_by_signed_index_candidate(s32 n);
+s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void create_flag_gated_periodic_effect_task_at_source_payload_xyz_candidate(Zone *z);
+void set_first_matching_record2e_and_emit_actor_index_notification_candidate_00578AA0(u8 a, u8 b, u8 c);
+s32 get_first_room_owner_with_local_room_fallback_candidate(s32 room);
 void func_001B2C70(void);
 void func_001B2C80(void);
-s32 func_001B87F0(s32 n, s32 bgm, s32 c);
-void func_00540CC0(DrawObjFull *o, s32 a);
-void func_00589FB0(Job *j);
+s32 request_stream_identifier_or_begin_prior_stream_transition_candidate(s32 n, s32 bgm, s32 c);
+void publish_actor_pending_interaction_code_candidate(DrawObjFull *o, s32 a);
+void render_registered_timer_digits_or_pulsing_status_glyph_candidate(Job *j);
 void Job_Hook(s32 a, Job *j, void (*fn)(Job *j));
-void func_001AAB10(SpriteQuad *q);
-void func_001AEC40(void (*fn)(Job *j));
-void func_001AECB0(void (*fn)(Job *j));
+void emit_textured_sprite_from_signed_halfword_descriptor_candidate(SpriteQuad *q);
+void register_unique_render_callback_up_to_eight(void (*fn)(Job *j));
+void unregister_first_render_callback_and_compact(void (*fn)(Job *j));
 
 /* 0x00, and the unused opcodes */
 s32 Scr_Nop(u32 *args) {
@@ -439,8 +439,8 @@ s32 Scr_AllCamerasOn(u32 *args) {
 }
 
 /* Op 0x13. */
-s32 func_0065B4E0(u32 *args) {
-    func_0058EB70(args[0], args[1]);
+s32 script_op_sequence_parameter_adapter_candidate(u32 *args) {
+    publish_selected_notification_ID_duration_and_active_record_candidate(args[0], args[1]);
     return 0;
 }
 
@@ -456,7 +456,7 @@ s32 Scr_ReleaseCamera(u32 *args) {
 }
 
 /* Op 0x14: if (D_003AEF50.unk25 != 4) is args[0] */
-s32 func_0065B560(u32 *args) {
+s32 script_op_condition_sequence_state_four_candidate(u32 *args) {
     s32 v = args[0];
 
     D_0048BE70.unk78[CUR]++;
@@ -475,8 +475,8 @@ s32 func_0065B560(u32 *args) {
 }
 
 /* Op 0x16: args[3] is a percentage */
-s32 func_0065B5F0(u32 *args) {
-    func_0058EC30((f32)args[3] / 100.0f, (s16)args[1], (u8)args[0], (s16)args[2]);
+s32 script_op_sequence_percent_parameter_adapter_candidate(u32 *args) {
+    queue_camera_mode_five_task_parameters_and_clear_phase_candidate((f32)args[3] / 100.0f, (s16)args[1], (u8)args[0], (s16)args[2]);
     return 0;
 }
 
@@ -541,7 +541,7 @@ s32 Scr_ShowItem(u32 *args) {
 
 /* Op 0x33. */
 s32 Scr_MakeItemArea(u32 *args) {
-    func_005627B0(*(s16 *)args);
+    enable_resource_alternate_create_candidate(*(s16 *)args);
     return 0;
 }
 
@@ -558,7 +558,7 @@ s32 Scr_IfItemTaken(u32 *args) {
 }
 
 /* Op 0x35. */
-s32 func_0065B870(u32 *args) {
+s32 script_op_entity_parameter_adapter_candidate(u32 *args) {
     Item_TakeFromHolder(*(s16 *)args);
     return 0;
 }
@@ -617,7 +617,7 @@ s32 Scr_IfItemCount(u32 *args) {
 }
 
 /* Op 0x37. */
-s32 func_0065BA00(u32 *args) {
+s32 script_op_entity_signed_byte_parameter_candidate(u32 *args) {
     ItemPlace_SetGlint((s16)args[0], (s8)args[1]);
     return 0;
 }
@@ -777,7 +777,7 @@ s32 Scr_Message(u32 *args) {
         Msg_Queue(&m);
     }
     if (D_0048BF60.unkA7 != 0) {
-        func_00635780(0);
+        publish_forced_selected_actor_terminal_state_with_optional_partial_state_restore(0);
     }
     D_0048BF50[0] = 0;
     return 0;
@@ -1057,8 +1057,8 @@ void Msg_Finish(void) {
     D_0048BF60.unk1E[0] = 0;
     memset(&D_0035FFD0, 0, sizeof(D_0035FFD0));
     Msg_LoadShown(1);
-    func_001BA0F0(0xFF000000);
-    func_001B9C30(1, 0xFF000000);
+    initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(0xFF000000);
+    start_float_overlay_fall_with_session_shifted_duration_candidate(1, 0xFF000000);
 }
 
 /* Find the tables in a message file. */
@@ -1206,7 +1206,7 @@ s32 Msg_LoadShown(s32 mode) {
             }
         } else {
             sprintf(name, D_0070A210, D_0048BF60.msgs[i][0], D_0048BF60.msgs[i][1], D_0048BF60.msgs[i][2] + 'a');
-            if (func_001A96E0(name, buf) == 0) {
+            if (load_current_scenario_member_by_name(name, buf) == 0) {
                 continue;
             }
         }
@@ -1253,17 +1253,17 @@ s32 Msg_LoadShown(s32 mode) {
     } else {
         D_0023BD68 = NULL;
     }
-    func_001D7260(mode);
+    load_scenario_dm_event_file_into_selected_workspace_candidate(mode);
     return 0;
 }
 
 /* Once a frame while a message is up. */
 void func_005BDC80(void) {
     func_005BF080();
-    func_005BF2A0();
-    func_005BF200();
+    apply_alternate_cutscene_scene_bit_grid_control_records_candidate();
+    dispatch_alternate_cutscene_word4_control_events_once_candidate();
     func_001BA180();
-    func_005BF480();
+    tick_scene_countdown_and_clear_completion_word();
     if (D_00306590.unkC != 0) {
         D_0035FFD0.frames += 2;
     } else {
@@ -1307,7 +1307,7 @@ void func_005BF080(void) {
             n = tab[D_0070E530.index * 2 + 1];
             pp = D_0023A950 + n - 1;
             for (i = 0; i < n; i++) {
-                func_001B3720(0, 0, *pp + i * 0x16, S32Val(D_0070E530.dur), 0x18, base + D_0070E530.data[i]);
+                create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0, *pp + i * 0x16, S32Val(D_0070E530.dur), 0x18, base + D_0070E530.data[i]);
             }
         }
         e++;
@@ -1349,7 +1349,7 @@ void func_005BEC50(void) {
             n = tab[D_0070E530.index * 2 + 1];
             pp = D_0023A948 + n - 1;
             for (i = 0; i < n; i++) {
-                func_001B3720(0, 0, *pp + i * 0x16, S32Val(D_0070E530.dur), 0x18, base + D_0070E530.data[i]);
+                create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0, *pp + i * 0x16, S32Val(D_0070E530.dur), 0x18, base + D_0070E530.data[i]);
             }
         }
         e++;
@@ -1361,7 +1361,7 @@ void func_005BEC50(void) {
 }
 
 /* Do the actions whose time has come. */
-void func_005BF2A0(void) {
+void apply_alternate_cutscene_scene_bit_grid_control_records_candidate(void) {
     MsgAction *e = D_0023BD6C;
     u16 t;
     u16 now;
@@ -1396,14 +1396,14 @@ void func_005BF2A0(void) {
                 D_003AEF50[0].unk20 |= e->b[1] << 16;
                 e->time = 0xFFFF;
             } else if (e->kind == 2) {
-                func_001BA160(e);
+                publish_type_two_cutscene_color_track_record_candidate(e);
             }
         }
     }
 }
 
 /* The same while a message plays in a room change (through D_0023BE7C). */
-void func_005BEAE0(void) {
+void apply_cutscene_scene_bit_grid_and_control_records_candidate(void) {
     MsgAction *e = D_0023BD6C;
     u16 t;
     u16 now;
@@ -1438,14 +1438,14 @@ void func_005BEAE0(void) {
                 D_003AEF50[0].unk20 |= e->b[1] << 16;
                 e->time = 0xFFFF;
             } else if (e->kind == 2) {
-                func_001BA160(e);
+                publish_type_two_cutscene_color_track_record_candidate(e);
             }
         }
     }
 }
 
 /* Start the vibrations whose time has come. */
-void func_005BF200(void) {
+void dispatch_alternate_cutscene_word4_control_events_once_candidate(void) {
     MsgCall *e = D_0023BD68;
     u16 t;
     u16 now;
@@ -1462,7 +1462,7 @@ void func_005BF200(void) {
             now >>= 1;
         }
         if (t == now) {
-            func_001B9060(e->arg);
+            request_port_zero_vibration_pattern_with_saved_option_gate_candidate(e->arg);
             e->time = 0xFFFF;
         }
     }
@@ -1486,14 +1486,14 @@ void func_005BEDD0(void) {
             now >>= 1;
         }
         if (t == now) {
-            func_001B9060(e->arg);
+            request_port_zero_vibration_pattern_with_saved_option_gate_candidate(e->arg);
             e->time = 0xFFFF;
         }
     }
 }
 
 /* Count the cue effect down. */
-void func_005BF480(void) {
+void tick_scene_countdown_and_clear_completion_word(void) {
     MsgFx *fx = &D_0070E530;
     s16 d;
 
@@ -1508,7 +1508,7 @@ void func_005BF480(void) {
 }
 
 /* Op 0xF2. */
-s32 func_0065FD70(s32 *args) {
+s32 script_op_set_room_timer_from_difficulty_table_candidate(s32 *args) {
     s32 a = args[0];
     s32 b = args[1];
     s32 v = args[2];
@@ -1523,7 +1523,7 @@ s32 func_0065FD70(s32 *args) {
 
 /* Room 1's job kind 7: clears our player's flag args[1], set again while Kevin (0xB98 1) is in
    action 0x16 with object 0x1D (of type 1). */
-void func_00571D30(Job *j) {
+void refresh_session_flag_from_eight_actor_related_records_candidate(Job *j) {
     s32 *args = j->args;
     DrawObjFull *h;
     s16 i;
@@ -1542,9 +1542,9 @@ void func_00571D30(Job *j) {
     }
 }
 
-/* Room 1's job kind 0x12: starts func_005D3F50 for room part args[2], then every 90 frames
+/* Room 1's job kind 0x12: starts animate_z_rotation_child_using_split_curve_and_time_tables_candidate for room part args[2], then every 90 frames
    pokes it (0x10) and plays sound 0x73 or 0x74; step 2 ends the job. */
-void func_00573CD0(Job *j) {
+void periodically_signal_callback605100_child_candidate(Job *j) {
     JobRoom1 *d = (JobRoom1 *)j->args;
     u8 *t;
 
@@ -1553,8 +1553,8 @@ void func_00573CD0(Job *j) {
         j->step++;
         d->n = 0;
         d->n2 = 0;
-        if ((t = func_00543800(j, func_005D3F50)) != NULL) {
-            t[6] = func_00551690(d->part);
+        if ((t = create_callback_task(j, animate_z_rotation_child_using_split_curve_and_time_tables_candidate)) != NULL) {
+            t[6] = resolve_resource_byte_id_table32(d->part);
             t[4] = 0;
             d->task = t;
             d->n++;
@@ -1568,7 +1568,7 @@ void func_00573CD0(Job *j) {
         if (++j->count == 0x5A) {
             j->count = 0;
             *(u16 *)(d->task + 0x10) = 1;
-            func_001B6FD0(NULL, (func_001ADEF0(1) & 0xFFFF & 1) + 0x73);
+            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, (func_001ADEF0(1) & 0xFFFF & 1) + 0x73);
         }
         break;
     case 2:
@@ -1578,7 +1578,7 @@ void func_00573CD0(Job *j) {
 }
 
 /* Room 1's (and 2's) job: by its kind, the online version for another player's. */
-void func_005707C0(Job *j) {
+void dispatch_scenario_task_by_session_owner_and_kind_candidate(Job *j) {
     if (is_idle() == 1 && j->player != 0) {
         D_006D5D30[j->kind](j);
         return;
@@ -1611,7 +1611,7 @@ s32 Scr_StartEvent(u32 *args) {
         return 0;
     }
     memset(j, 0, sizeof(Job));
-    func_00588D30(slot, kind, D_006D66F0[D_00306590.unk1A], D_0048BF60.unk1D);
+    install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(slot, kind, D_006D66F0[D_00306590.unk1A], D_0048BF60.unk1D);
     j->args[0] = args[2];
     j->args[1] = args[3];
     j->args[2] = args[4];
@@ -1645,9 +1645,9 @@ s32 Scr_SetupEvent(u32 *args) {
     }
     memset(j, 0, sizeof(Job));
     if (p == 0) {
-        func_00588D30(slot, kind, D_006D67A0[kind], D_0048BF60.unk1D);
+        install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(slot, kind, D_006D67A0[kind], D_0048BF60.unk1D);
     } else {
-        func_00588D30(slot, kind, D_006D67D0[kind], D_0048BF60.unk1D);
+        install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(slot, kind, D_006D67D0[kind], D_0048BF60.unk1D);
     }
     j->args[0] = args[2];
     j->args[1] = args[3];
@@ -1658,7 +1658,7 @@ s32 Scr_SetupEvent(u32 *args) {
 }
 
 /* Op 0xF4. */
-s32 func_0065FEC0(s32 *args) {
+s32 script_op_set_strided_halfword_bank_plus_a(s32 *args) {
     u32 b = args[1];
 
     D_0048AFB0[args[0]][5] |= 1 << b;
@@ -1690,7 +1690,7 @@ s32 Scr_FlagWordClearTold(s32 *args) {
 }
 
 /* Op 0xB8: if flag word args[0]'s bit args[1] (column 0) is args[2] */
-s32 func_0065EA10(u32 *args) {
+s32 script_op_condition_strided_halfword_bank_base(u32 *args) {
     s32 row = args[0];
     s32 bit = args[1];
     s32 v = args[2];
@@ -1735,7 +1735,7 @@ s32 Scr_SetOption(s32 *args) {
 
 /* Op 0x68: For the players playing character args[0]: their 3-byte state in the scene (0x280) = {0,
    args[1], args[2]}; when that's us, a flag for the script. */
-s32 func_0065D270(u32 *args) {
+s32 script_op_queue_actor_type_control_triplet_candidate(u32 *args) {
     u8 kind;
     u8 me;
     s32 i;
@@ -1768,7 +1768,7 @@ s32 func_0065D270(u32 *args) {
    (0x12C-0x12E), up to 3 in all. */
 #ifdef NON_MATCHING   /* first draft: registers */
 /* Op 0x173. */
-s32 func_00662BB0(u32 *args) {
+s32 script_op_add_resource_to_type7_actor_candidate(u32 *args) {
     s32 n = 0;
     u8 has = 0;
     s32 count = args[1];
@@ -1824,7 +1824,7 @@ s32 func_00662BB0(u32 *args) {
 #endif
 
 /* Op 0x85. */
-s32 func_0065DE30(u32 *args) {
+s32 script_op_insert_object_halfword_pair(u32 *args) {
     s32 room = args[0];
     s32 i;
     u16 a = args[1];
@@ -1841,13 +1841,13 @@ s32 func_0065DE30(u32 *args) {
 }
 
 /* Op 0x6B. */
-s32 func_0065D480(u32 *args) {
+s32 script_op_raise_global_request_4bae30(u32 *args) {
     D_0048BF60.unk60 = 1;
     return 0;
 }
 
 /* Op 0x82. */
-s32 func_0065DA70(u32 *args) {
+s32 script_op_object_action_adapter_6844c0(u32 *args) {
     u32 id = args[0];
 
     if (id >= 200) {
@@ -1858,7 +1858,7 @@ s32 func_0065DA70(u32 *args) {
 }
 
 /* Op 0x89: A sound at (args[2..4]). */
-s32 func_0065DAB0(u32 *args) {
+s32 script_op_object_position_adapter_candidate(u32 *args) {
     s32 id = *(u16 *)args;
     f32 pos[3];
     s32 a;
@@ -1870,12 +1870,12 @@ s32 func_0065DAB0(u32 *args) {
     pos[0] = (s32)args[2];
     pos[1] = (s32)args[3];
     pos[2] = (s32)args[4];
-    func_00652540(id, a, pos, args[5]);
+    set_inactive_auxiliary_descriptor_room_position_and_heading(id, a, pos, args[5]);
     return 0;
 }
 
 /* Op 0x8A. */
-s32 func_0065DB30(u16 *args) {
+s32 script_op_object_flags_40000000(u16 *args) {
     s32 id = args[0];
 
     if (id >= 200) {
@@ -1886,7 +1886,7 @@ s32 func_0065DB30(u16 *args) {
 }
 
 /* Op 0x8B. */
-s32 func_0065DB90(u32 *args) {
+s32 script_op_object_flags_40000008(u32 *args) {
     s32 id = *(u16 *)args;
 
     if (id >= 200) {
@@ -1897,7 +1897,7 @@ s32 func_0065DB90(u32 *args) {
 }
 
 /* Op 0x8C. */
-s32 func_0065DBF0(u32 *args) {
+s32 script_op_object_flags_select_high_bit(u32 *args) {
     s32 id = *(u16 *)args;
 
     if (id >= 200) {
@@ -1908,7 +1908,7 @@ s32 func_0065DBF0(u32 *args) {
 }
 
 /* Op 0x83. */
-s32 func_0065DC50(u32 *args) {
+s32 script_op_store_indexed_byte_4b9da0(u32 *args) {
     D_0048AF30[args[0]] = args[1];
     return 0;
 }
@@ -1936,18 +1936,18 @@ s32 Scr_ClearVars(u32 *args) {
 
 /* Op 0x120. */
 s32 Scr_TimerOn(u32 *args) {
-    func_00687E60(args[0], 1);
+    set_or_clear_auxiliary_spk_bit_from_boolean_argument_candidate(args[0], 1);
     return 0;
 }
 
 /* Op 0x121. */
 s32 Scr_TimerOff(u32 *args) {
-    func_00687E60(args[0], 0);
+    set_or_clear_auxiliary_spk_bit_from_boolean_argument_candidate(args[0], 0);
     return 0;
 }
 
 /* Op 0x122: Byte 0x295 = args[0]; when it changes, byte 0x294 = 0xFF. */
-s32 func_00660A30(u32 *args) {
+s32 script_op_change_global_byte_and_invalidate(u32 *args) {
     if (D_0048AEA4.unk1 != args[0]) {
         D_0048AEA4.unk1 = args[0];
         D_0048AEA4.unk0 = 0xFF;
@@ -2011,13 +2011,13 @@ s32 Scr_SetDoorLock(u32 *args) {
 }
 
 /* Runs the script routines of the kind-11 zones that ask for it. */
-void func_00551D40(void) {
+void clear_auxiliary_work_bits_for_type_b_collision_proxies_in_state_one(void) {
     Zone *z;
 
     if (D_0023BD88 != 0x80) {
         for (z = D_0023BD90; z != NULL; z = z->next) {
             if (z->kind == 11 && z->unk4C == 1) {
-                func_00685140(z->unk48);
+                clear_scene_auxiliary_work_bit_by_signed_index_candidate(z->unk48);
             }
         }
     }
@@ -2077,7 +2077,7 @@ Zone *Zone_FindDoorSub(u8 id, u8 sub) {
 }
 
 /* Op 0xB5: The zones of kind 0 with id args[0], and of kind 2 (when unk50 is set): unk71 = args[1],
-   and func_00683A80 on their id. */
+   and commit_admitted_scene_program_terminal_first_segment_matrix_candidate on their id. */
 s32 Scr_SetActorState(u32 *args) {
     Zone *z;
     s32 id;
@@ -2093,14 +2093,14 @@ s32 Scr_SetActorState(u32 *args) {
         if (z->kind == 0) {
             if (z->u.id == id) {
                 z->unk71 = v;
-                func_00683A80(*(u8 *)&z->u.id);
+                commit_admitted_scene_program_terminal_first_segment_matrix_candidate(*(u8 *)&z->u.id);
             }
             z = z->next;
         } else if (z->kind == 2) {
             if (z->u.id == id) {
                 z->unk71 = v;
                 if (*(s32 *)&z->unk50 != 0) {
-                    func_00683A80(*(u8 *)&z->u.id);
+                    commit_admitted_scene_program_terminal_first_segment_matrix_candidate(*(u8 *)&z->u.id);
                 }
             }
             z = z->next;
@@ -2114,7 +2114,7 @@ s32 Scr_SetActorState(u32 *args) {
 /* Op 0x135: The kind-5 zone with id args[0] armed with one of args[1..4] (picked at random by the
    difficulty's table): none when it's -1, already among the scene's (up to 8) or meant for
    another character (high half: 8 any). */
-s32 func_00661040(u32 *args) {
+s32 script_op_random_filtered_type_five_action_candidate(u32 *args) {
     Zone *z;
     s32 id = args[0];
     s32 c[4];
@@ -2129,7 +2129,7 @@ s32 func_00661040(u32 *args) {
     if (D_0023BD88 == 0x80) {
         return 0;
     }
-    if (func_001AF540(&D_00476DD0[D_0048BF60.unk1D]) == 0) {
+    if (is_locally_controlled_actor_candidate(&D_00476DD0[D_0048BF60.unk1D]) == 0) {
         return 0;
     }
     z = D_0023BD90;
@@ -2154,7 +2154,7 @@ s32 func_00661040(u32 *args) {
                 if (k != 8 && k != D_00476DD0[D_0048BF60.unk1D].unkB98) {
                     return 0;
                 }
-                func_00593FA0(z);
+                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
                 z->on = 1;
                 z->unk32--;
                 z->unk52 = *(u16 *)e | 0x4000;
@@ -2168,7 +2168,7 @@ s32 func_00661040(u32 *args) {
 }
 
 /* Op 0x131: The kind-5 zones with id args[0]: armed (unk3C) with args[1..3]. */
-s32 func_00660B40(u32 *args) {
+s32 script_op_restart_type_five_three_halfwords(u32 *args) {
     Zone *z;
     s32 id;
     u16 b;
@@ -2186,13 +2186,13 @@ s32 func_00660B40(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                func_00593FA0(z);
+                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
                 z->on = 1;
                 z->unk32--;
                 z->unk50 = a;
                 z->unk52 = b;
                 z->unk54 = c;
-                func_005A8D50(z);
+                create_flag_gated_periodic_effect_task_at_source_payload_xyz_candidate(z);
             }
             z = z->next;
         } else {
@@ -2203,7 +2203,7 @@ s32 func_00660B40(u32 *args) {
 }
 
 /* Op 0x136: The kind-5 zones with id args[0]: armed (unk3C) with args[1], byte 0x6E set. */
-s32 func_00661250(u32 *args) {
+s32 script_op_restart_type_five_with_byte6e(u32 *args) {
     Zone *z;
     s32 id;
     u16 v;
@@ -2217,7 +2217,7 @@ s32 func_00661250(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                func_00593FA0(z);
+                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
                 z->on = 1;
                 z->unk50 = v;
                 ((u8 *)&z->unk6C)[2] = 1;
@@ -2247,7 +2247,7 @@ s32 Scr_SetExamine(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                func_00593FA0(z);
+                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
                 z->on = 1;
                 z->unk50 = v;
                 z->unk6A = w;
@@ -2263,7 +2263,7 @@ s32 Scr_SetExamine(u32 *args) {
 }
 
 /* Op 0x130: The kind-5 zones with id args[0]: armed (unk3C), with args[1] for its slot args[2] & 7. */
-s32 func_00660A70(u32 *args) {
+s32 script_op_set_type_five_indexed_halfword(u32 *args) {
     Zone *z;
     s32 id;
     u16 v;
@@ -2279,7 +2279,7 @@ s32 func_00660A70(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                func_00593FA0(z);
+                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
                 slot &= 7;
                 z->on = 1;
                 z->unk50 = v;
@@ -2314,8 +2314,8 @@ s32 Scr_SetEnemyGroupGone(u32 *args) {
 }
 
 /* Op 0x166. */
-s32 func_00662460(u32 *args) {
-    func_00578AA0(args[0], args[1], args[2]);
+s32 script_op_three_byte_adapter_5a8f40(u32 *args) {
+    set_first_matching_record2e_and_emit_actor_index_notification_candidate_00578AA0(args[0], args[1], args[2]);
     return 0;
 }
 
@@ -2360,17 +2360,17 @@ s32 Scr_IfAllPlayersInRoom(u32 *args) {
 }
 
 /* Op 0x158: if we are the player in this room is args[0] */
-s32 func_00661DE0(u32 *args) {
+s32 script_op_condition_selected_actor_room_owner_candidate(u32 *args) {
     s32 v = args[0];
 
     D_0048BE70.unk78[CUR]++;
     if (v != 0) {
-        if (D_0048BF60.unk1D != func_001AF440(D_00306590.unk1C)) {
+        if (D_0048BF60.unk1D != get_first_room_owner_with_local_room_fallback_candidate(D_00306590.unk1C)) {
             Script_SkipFalseIf();
             return 2;
         }
     } else {
-        if (D_0048BF60.unk1D == func_001AF440(D_00306590.unk1C)) {
+        if (D_0048BF60.unk1D == get_first_room_owner_with_local_room_fallback_candidate(D_00306590.unk1C)) {
             Script_SkipFalseIf();
             return 2;
         }
@@ -2379,7 +2379,7 @@ s32 func_00661DE0(u32 *args) {
 }
 
 /* Op 0x180: if is_idle (the talk state) is 1 (args[0] 0) or 0 (args[0] 1) */
-s32 func_00662D90(u32 *args) {
+s32 script_op_condition_session_mode_zero_or_one(u32 *args) {
     s32 r;
 
     D_0048BE70.unk78[CUR]++;
@@ -2403,38 +2403,38 @@ s32 func_00662D90(u32 *args) {
 }
 
 /* Op 0x190: 0x190 (does nothing in the release) */
-s32 func_00662E40(u32 *args) {
+s32 script_op_file1_return_only(u32 *args) {
     func_001B2C70();
     return 0;
 }
 
 /* Op 0x191: (does nothing in the release either) */
-s32 func_00662E60(u32 *args) {
+s32 script_op_call_1b3c40(u32 *args) {
     func_001B2C80();
     return 0;
 }
 
 /* Op 0xA2: resets D_0048AE9C to -1 (as lights.c does on some frames) */
 /* likely: rsSofdecStop (low; automodellista exact match of a single store) */
-s32 func_0065E410(u32 *args) {
+s32 script_op_set_global_mask_all(u32 *args) {
     D_0048AE9C[0] = -1;
     return 0;
 }
 
 /* Op 0x70: plays music args[0] */
 s32 Scr_PlayMusic(u32 *args) {
-    func_001B87F0(0, args[0], 0);
+    request_stream_identifier_or_begin_prior_stream_transition_candidate(0, args[0], 0);
     return 0;
 }
 
 /* Op 0xB1: hides the room part of model args[0] */
 s32 Scr_HideRoomPart(u32 *args) {
-    D_00470090[0x8A0 + func_00551690(*(u8 *)args)] |= 0x80;
+    D_00470090[0x8A0 + resolve_resource_byte_id_table32(*(u8 *)args)] |= 0x80;
     return 0;
 }
 
 /* Whether our player is busy: D_0048BF7E is set or its status has bit 0x80000. */
-s32 func_00589C90(void) {
+s32 test_selected_control_lock_byte_or_player_BA0_mask80000_candidate(void) {
     if (D_0048BF7E[0] != 0 || (D_00477970[D_0048BF60.unk1D].status & 0x80000)) {
         return 1;
     }
@@ -2442,32 +2442,32 @@ s32 func_00589C90(void) {
 }
 
 /* Whether our player is busy, or its status has bit 0x20000. */
-s32 func_00589C20(void) {
+s32 test_selected_player_BA0_mask20000_or_control_gate_candidate(void) {
     DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
 
-    if ((p->unkBA0 & 0x20000) || func_00589C90()) {
+    if ((p->unkBA0 & 0x20000) || test_selected_control_lock_byte_or_player_BA0_mask80000_candidate()) {
         return 1;
     }
     return 0;
 }
 
-/* When our player is busy (func_00589C20's test), stores v in j[4] and with mode 1
-   func_00540CC0; returns whether it was. */
-s32 func_00589B70(u8 *j, u8 v, s32 mode) {
+/* When our player is busy (test_selected_player_BA0_mask20000_or_control_gate_candidate's test), stores v in j[4] and with mode 1
+   publish_actor_pending_interaction_code_candidate; returns whether it was. */
+s32 set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate(u8 *j, u8 v, s32 mode) {
     DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
 
-    if ((p->unkBA0 & 0x20000) || func_00589C90()) {
+    if ((p->unkBA0 & 0x20000) || test_selected_control_lock_byte_or_player_BA0_mask80000_candidate()) {
         j[4] = v;
         if (mode == 1) {
-            func_00540CC0(p, 0);
+            publish_actor_pending_interaction_code_candidate(p, 0);
         }
         return 1;
     }
     return 0;
 }
 
-/* Room job: once scene bit args[2] is set (and no menu is up), hands over to func_00589FB0. */
-void func_00589EF0(Job *j) {
+/* Room job: once scene bit args[2] is set (and no menu is up), hands over to render_registered_timer_digits_or_pulsing_status_glyph_candidate. */
+void admit_flag68_timer_callback_and_publish_render_registration_one_candidate(Job *j) {
     if (!BIT_TEST(D_0048AC10, j->args[2])) {
         Job_Clear(j);
         return;
@@ -2481,7 +2481,7 @@ void func_00589EF0(Job *j) {
             break;
         }
         D_00387650[1].unk0 = 1;
-        Job_Hook(1, j, func_00589FB0);
+        Job_Hook(1, j, render_registered_timer_digits_or_pulsing_status_glyph_candidate);
     case 2:
         j->step = 1;
         break;
@@ -2489,7 +2489,7 @@ void func_00589EF0(Job *j) {
 }
 
 /* Draws picture pic of D_006D6820 at column col (D_006D6800) in color. */
-void func_0058A350(s8 col, s8 pic, u32 color) {
+void emit_timer_sprite_from_signed_byte_slot_glyph_and_color_candidate(s8 col, s8 pic, u32 color) {
     PicRects t;
     SpriteQuad q;
 
@@ -2503,11 +2503,11 @@ void func_0058A350(s8 col, s8 pic, u32 color) {
     q.v0 = t.r[pic].v;
     q.u1 = q.u0 + q.w;
     q.v1 = q.v0 + q.h;
-    func_001AAB10(&q);
+    emit_textured_sprite_from_signed_halfword_descriptor_candidate(&q);
 }
 
 /* Draws picture pic of D_006E3610 at column col (D_006E35F0), opaque white. */
-void func_00660E90(s8 col, s8 pic) {
+void emit_table_selected_timer_digit_or_separator_sprite(s8 col, s8 pic) {
     PicRects t;
     SpriteQuad q;
 
@@ -2521,7 +2521,7 @@ void func_00660E90(s8 col, s8 pic) {
     q.v0 = t.r[pic].v;
     q.u1 = q.u0 + q.w;
     q.v1 = q.v0 + q.h;
-    func_001AAB10(&q);
+    emit_textured_sprite_from_signed_halfword_descriptor_candidate(&q);
 }
 
 /* Clears a job, unhooking it first. */
@@ -2539,20 +2539,20 @@ void Job_Hook(s32 a, Job *j, void (*fn)(Job *j)) {
 
     h->j = j;
     h->fn = fn;
-    func_001AEC40(fn);
+    register_unique_render_callback_up_to_eight(fn);
 }
 
 void Job_Unhook(s32 a) {
     JobHook *h = &D_00387650[a];
 
     if (h->fn != NULL) {
-        func_001AECB0(h->fn);
+        unregister_first_render_callback_and_compact(h->fn);
     }
     memset(h, 0, sizeof(JobHook));
 }
 
 /* Op 0xC2. */
-s32 func_0065EB20(u32 *args) {
+s32 script_op_condition_mapped_resource_type(u32 *args) {
     s32 i = (s8)args[0];
     s8 a = args[1];
     s8 k;
@@ -2570,7 +2570,7 @@ s32 func_0065EB20(u32 *args) {
     return 0;
 }
 
-/* Op 0x56: the doors' zones (kind 5) of switch args[0] are set off (func_00593FA0). */
+/* Op 0x56: the doors' zones (kind 5) of switch args[0] are set off (reset_collision_proxy_type_five_contact_status_fields_candidate). */
 s32 Scr_ResetExamine(u32 *args) {
     s32 id = args[0];
     Zone *z;
@@ -2582,7 +2582,7 @@ s32 Scr_ResetExamine(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                func_00593FA0(z);
+                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
             }
             z = z->next;
         } else {

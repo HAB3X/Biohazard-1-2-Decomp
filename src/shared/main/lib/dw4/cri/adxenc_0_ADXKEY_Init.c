@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
-#define ADXKEY_Init func_00124258
+#define ADXKEY_Init increment_adxb_key_module_reference_word_without_setup
 #define adxkey_init_cnt skg_init_count
 #include "dw4/string.h"
 #include "dw4/cri/cri_adxt.h"

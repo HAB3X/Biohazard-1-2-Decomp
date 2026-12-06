@@ -14,8 +14,8 @@
 #define BrowserReq_TakeHttpResult txn_apply_reply_status
 #define ImgCache_Free func_0056D8E0
 #define ImgCache_Get bs_cache_request_image_core
-#define ImgCache_MakeTexture func_0056E600
-#define PageCache_Free func_0056D890
+#define ImgCache_MakeTexture decode_browser_resource_payload_with_cache_eviction_retry
+#define PageCache_Free reset_browser_document_cache_node_and_zero_arena
 #define PageCache_Get func_0056E340
 #define Url_FileType url_ext_to_content_type
 #define BrowserReq_Reload func_0056DE70
@@ -115,7 +115,7 @@ void BrowserReq_Free(BrowserReqNode *reqNode);
 typedef struct { u8 unk0[0x10C]; u8 unk10C; u8 unk10D; u8 unk10E[2]; s32 unk110; s32 unk114; u8 unk118[4]; s32 unk11C; s32 unk120; u8 unk124; u8 unk125; } NetBsRequest;
 void bs_request_queue_free_node(void *, void *);
 
-void func_0056D330(NetBsRequest *n) {
+void reset_browser_request_slot_and_auxiliary_state(NetBsRequest *n) {
     bs_request_queue_free_node(D_0023C08C->unk4F694, n);
     n->unk10C = 0;
     n->unk10D = 0;
@@ -519,14 +519,14 @@ char *BrowserReq_Reload(void) {
  * a post is not sent again; else 1. It also tests tag flag 2 and drops the
  * answer, as the game's code does.
  */
-void func_0056E5B0(BrowserNode *);
+void drain_used_browser_decoded_resource_cache_list(BrowserNode *);
 
 typedef struct { BrowserNode node; s32 unk10C; s32 unk110; u32 unk114; s16 unk118; s16 unk11A; } NetImageNode;
 void resource_release_low_high_handles(u32);
 
 void *memset(void *, int, unsigned int);
 
-void func_0056D890(u8 *n) {
+void reset_browser_document_cache_node_and_zero_arena(u8 *n) {
     NameCache_Release((BrowserNode *)D_0023C08C->unk4F370, (BrowserNode *)n);
     memset(*(void **)(n + 0x10C), 0, 0x8000);
     *(s32 *)(n + 0x110) = 0;
@@ -547,7 +547,7 @@ void func_0056D8E0(BrowserNode *node) {
 }
 
 void b_camera_reset__Fv(void) {
-    func_0056E5B0((BrowserNode *)D_0023C08C->unk4F47C);
+    drain_used_browser_decoded_resource_cache_list((BrowserNode *)D_0023C08C->unk4F47C);
 }
 
 // src: MH2 0x00723830
@@ -604,7 +604,7 @@ void func_0056D8E0(BrowserNode *);
 #ifdef VERSION_F2
 void flCompact();
 #endif
-void func_0056E5B0(BrowserNode *list) {
+void drain_used_browser_decoded_resource_cache_list(BrowserNode *list) {
     BrowserNode *n = NameCache_Oldest(list);
 
     while (n != NULL) {
@@ -676,8 +676,8 @@ void BrowserHist_Undo(void);
 
 void BrowserReq_CancelAll(void);
 
-void func_00575F00(u8 *);
-s32 func_00575DC0(char *, u8 *);
+void convert_shift_jis_style_string_to_euc_pairs_in_place(u8 *);
+s32 percent_encode_every_nonzero_source_byte(char *, u8 *);
 char *BsRouteCurrent(void);
 s32 url_ext_to_content_type(char *);
 #ifdef VERSION_F2
@@ -731,7 +731,7 @@ s32 BrowserForm_Add(char *name, char *value) {
     if (BrowserTag_TestFlag(BrowserHist_CurFlags(), BTAG_SJIS) == 0) {
         memset(converted, 0, sizeof(converted));
         strncpy(converted, name, sizeof(converted));
-        func_00575F00((u8 *)converted);
+        convert_shift_jis_style_string_to_euc_pairs_in_place((u8 *)converted);
         nameLen = strlen(converted);
         memcpy(D_0023C08C->unk4BF5C + queryLen, converted, nameLen);
         queryLen += nameLen;
@@ -739,14 +739,14 @@ s32 BrowserForm_Add(char *name, char *value) {
         queryLen++;
         memset(converted, 0, sizeof(converted));
         strncpy(converted, value, sizeof(converted));
-        func_00575F00((u8 *)converted);
-        queryLen += func_00575DC0((char *)&D_0023C08C->unk4BF5C[queryLen], (u8 *)converted);
+        convert_shift_jis_style_string_to_euc_pairs_in_place((u8 *)converted);
+        queryLen += percent_encode_every_nonzero_source_byte((char *)&D_0023C08C->unk4BF5C[queryLen], (u8 *)converted);
     } else {
         memcpy(D_0023C08C->unk4BF5C + queryLen, name, nameLen);
         queryLen += nameLen;
         D_0023C08C->unk4BF5C[queryLen] = '=';
         queryLen++;
-        queryLen += func_00575DC0((char *)&D_0023C08C->unk4BF5C[queryLen], (u8 *)value);
+        queryLen += percent_encode_every_nonzero_source_byte((char *)&D_0023C08C->unk4BF5C[queryLen], (u8 *)value);
     }
     return queryLen;
 }

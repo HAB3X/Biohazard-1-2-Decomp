@@ -171,9 +171,88 @@ def name_gnu_rodata(obj, rel, label):
     run([f"{CROSS}objcopy", f"--rename-section=.rodata=.rodata.{users.pop()}", obj])
 
 
-def compile_sources(label, o, b):
-    """Compile src/<ELF>/<target>/**.c and src/shared/<target>/**.c. Returns {name: (obj, section, size)} of the
-    functions to link."""
+# netdnas and nethttp both statically link the same crypto library: netdnas builds some of nethttp's sources too
+LIBRARY_SHARING = {"netdnas": "nethttp"}
+
+
+class Library:
+    """config/<ELF>/netdnas.lib.txt (tools/overlay_lib.py writes it): the functions netdnas builds from nethttp's
+    sources. Each is linked as the netdnas function at the address the list gives, under that function's name, and
+    every symbol its C uses at netdnas's address, under a prefix so that it can't meet a netdnas symbol by name.
+    The byte comparison below checks them like any other C."""
+
+    PREFIX = "lib__"
+
+    def __init__(self, label, asm):
+        key, _, target = label.partition(".")
+        elf = VERSIONS[base_key(key)]["elf"]
+        self.path = ROOT / "config" / elf / f"{target}.lib.txt"
+        self.funcs, self.symbols, self.jumps, self.pieces = {}, {}, {}, {}
+        if target not in LIBRARY_SHARING or not self.path.exists():
+            return
+        lender = LIBRARY_SHARING[target]
+        allowed = (f"src/shared/{lender}/", f"src/{elf}/{lender}/")
+        for line in self.path.read_text().splitlines():
+            if not line.strip() or line.startswith("#"):
+                continue
+            f = line.split()
+            if f[0] == "=":
+                self.symbols[f[1]] = int(f[2], 16)
+            elif f[0] == "jt":
+                self.jumps[f[3], f[1]] = int(f[2], 16)
+            elif not f[2].startswith(allowed):
+                sys.exit(f"{self.path.relative_to(ROOT)}: {f[2]} isn't one of {lender}'s sources")
+            else:
+                self.funcs.setdefault(f[2], {})[f[1]] = int(f[0], 16)
+        self.pieces = {a: n for a, n, _ in split_text(asm / "text.s")[1]}
+
+    def adapt(self, src, obj):
+        """The object to link for one of the lender's sources, compiled as `obj`: the listed functions renamed after
+        this target's pieces at their addresses, the symbols it takes from elsewhere prefixed, the other functions
+        made weak. Returns ({piece name: (object, section, size)}, [sections to discard])."""
+        mine = self.funcs[src]
+        if unknown := [f for f, a in mine.items() if a not in self.pieces]:
+            sys.exit(f"{self.path.relative_to(ROOT)}: no function starts where {', '.join(unknown)} should go")
+        # every outside symbol is prefixed; the link fails on one a linked function uses and the list gives no address
+        used = mwo_sections.undefined_symbols(obj)
+        text = [n[len(".text."):] for n, _ in mwo_sections.sections(obj) if n.startswith(".text.")]
+        if gone := set(mine) - set(text):
+            sys.exit(f"{self.path.relative_to(ROOT)}: {src} doesn't define {', '.join(sorted(gone))}")
+        names = {f: self.pieces[a] for f, a in mine.items()}
+        renames = obj.with_suffix(".renames")
+        renames.write_text("".join(f"{old} {new}\n" for old, new in
+                                   sorted([(n, self.PREFIX + n) for n in used] +
+                                          [(f, n) for f, n in names.items() if f != n])))
+        sections = {n for n, _ in mwo_sections.sections(obj)}
+        linked = obj.with_suffix(".linked.o")
+        run([f"{CROSS}objcopy", f"--redefine-syms={renames}",
+             *(f"--weaken-symbol={n}" for n in text if n not in mine),
+             *(f"--rename-section={kind}.{f}={kind}.{n}" for f, n in names.items() if f != n
+               for kind in (".text", ".rodata") if f"{kind}.{f}" in sections), obj, linked])
+        out, drop = {}, []
+        for name, size in mwo_sections.sections(linked):
+            kind, _, func = name[1:].partition(".")
+            if kind == "text" and func in names.values():
+                out[func] = (linked, name, size)
+            elif kind in ("text", "rodata") and func:
+                own = next((f for f, n in names.items() if n == func), None)
+                if kind == "rodata" and own and size:
+                    if (src, own) not in self.jumps:
+                        sys.exit(f"{self.path.relative_to(ROOT)}: no address for the read-only data of {own} ({src})")
+                    JT_PLACED.append((linked, name, self.jumps[src, own]))
+                else:
+                    drop.append((linked, name))
+            elif name in (".data", ".rodata", ".sdata", ".bss", ".sbss") and size:
+                sys.exit(f"{src}: C data ({name}) isn't supported yet; keep data in asm")
+        return out, drop
+
+    def provides(self):
+        return [f"PROVIDE({self.PREFIX}{n} = {a:#x});" for n, a in sorted(self.symbols.items())]
+
+
+def compile_sources(label, o, b, library):
+    """Compile src/<ELF>/<target>/**.c, src/shared/<target>/**.c and the lender's sources `library` lists. Returns
+    {name: (obj, section, size)} of the functions to link."""
     key, _, target = label.partition(".")
     english = key.endswith("en")
     vkey = base_key(key)
@@ -182,52 +261,62 @@ def compile_sources(label, o, b):
     defines = [f"-DVERSION_{vkey.upper()}", *(["-DENGLISH"] if english else [])]
     links = None
     srcs, gcc_jobs = [], []
-    for sdir, shared in source_dirs(label):
-        for src in sorted(sdir.rglob("*.c")):
-            if shared and links is None:
-                links = shared_links(label, ROOT / o["asm_path"])
-            cc, flags = compiler_for(src, vkey)
-            rel = src.relative_to(ROOT)
-            raw = b / "c" / (rel.as_posix().replace("/", "_") + ".raw.o")
-            obj = raw.with_name(raw.name.replace(".raw.o", ".o"))
-            raw.parent.mkdir(parents=True, exist_ok=True)
-            stamp = obj.with_suffix(".cmd")
-            cmd = f"{cc} {flags} {' '.join(defines)}"
-            if shared:   # which functions are weakened below depends on the game's asm and skip list
-                cmd += " links:" + hashlib.sha1(" ".join(sorted(links)).encode()).hexdigest()
-            srcs.append((rel, obj, shared))
-            if obj.exists() and obj.stat().st_mtime >= src.stat().st_mtime and stamp.exists() and \
-                    stamp.read_text() == cmd:
-                continue
-            stamp.with_suffix(".weak").unlink(missing_ok=True)
-            if eegcc.is_eegcc(cc):
-                # Sony's and CRI's libraries: GNU names each function's section itself (-ffunction-sections)
-                gcc_jobs.append((cc, flags, str(rel), str(obj), defines))
-                stamp.write_text(cmd)
-                continue
-            exe = cdir / cc / "mwccps2.exe"
-            if not exe.exists():
-                sys.exit(f"[{label}] compiler {cc} missing: python configure.py --compilers")
-            env = dict(os.environ, MWCIncludes=".")
-            r = subprocess.run([str(cdir / "wibo"), str(exe), "-c", *flags.split(), "-nostdinc", "-Iinclude",
-                                *defines, "-o", str(raw), str(rel)], cwd=ROOT, env=env, capture_output=True,
-                               text=True)
-            if r.returncode:
-                sys.stderr.write(r.stdout + r.stderr)
-                sys.exit(f"[{label}] {rel} failed to compile")
-            mwo_sections.rename(raw, obj)
+    sources = [(src, "shared" if shared else "own") for sdir, shared in source_dirs(label)
+               for src in sorted(sdir.rglob("*.c"))]
+    sources += [(ROOT / path, "library") for path in sorted(library.funcs)]
+    for src, origin in sources:
+        shared = origin == "shared"
+        if shared and links is None:
+            links = shared_links(label, ROOT / o["asm_path"])
+        cc, flags = compiler_for(src, vkey)
+        rel = src.relative_to(ROOT)
+        raw = b / "c" / (rel.as_posix().replace("/", "_") + ".raw.o")
+        obj = raw.with_name(raw.name.replace(".raw.o", ".o"))
+        raw.parent.mkdir(parents=True, exist_ok=True)
+        stamp = obj.with_suffix(".cmd")
+        cmd = f"{cc} {flags} {' '.join(defines)}"
+        if shared:   # which functions are weakened below depends on the game's asm and skip list
+            cmd += " links:" + hashlib.sha1(" ".join(sorted(links)).encode()).hexdigest()
+        srcs.append((rel, obj, origin))
+        if obj.exists() and obj.stat().st_mtime >= src.stat().st_mtime and stamp.exists() and \
+                stamp.read_text() == cmd:
+            continue
+        stamp.with_suffix(".weak").unlink(missing_ok=True)
+        if eegcc.is_eegcc(cc):
+            # Sony's and CRI's libraries: GNU names each function's section itself (-ffunction-sections)
+            gcc_jobs.append((cc, flags, str(rel), str(obj), defines))
             stamp.write_text(cmd)
+            continue
+        exe = cdir / cc / "mwccps2.exe"
+        if not exe.exists():
+            sys.exit(f"[{label}] compiler {cc} missing: python configure.py --compilers")
+        env = dict(os.environ, MWCIncludes=".")
+        r = subprocess.run([str(cdir / "wibo"), str(exe), "-c", *flags.split(), "-nostdinc", "-Iinclude",
+                            *defines, "-o", str(raw), str(rel)], cwd=ROOT, env=env, capture_output=True,
+                           text=True)
+        if r.returncode:
+            sys.stderr.write(r.stdout + r.stderr)
+            sys.exit(f"[{label}] {rel} failed to compile")
+        mwo_sections.rename(raw, obj)
+        stamp.write_text(cmd)
     failed = eegcc.run_batch(gcc_jobs)
     if failed:
         for objp, err in failed.items():
             Path(objp).with_suffix(".cmd").unlink(missing_ok=True)
             sys.stderr.write(err)
         sys.exit(f"[{label}] {len(failed)} ee-gcc file(s) failed to compile")
-    for rel, obj, shared in srcs:
+    borrowed = {}
+    for rel, obj, origin in srcs:
+        shared = origin == "shared"
         # sections after symbols, not C names (`__asm__("name")` labels, tools/both-games); a no-op once done, so an
         # object compiled by a run that stopped early still gets it
         mwo_sections.rename_to_symbols(obj)
         name_gnu_rodata(obj, rel, label)
+        if origin == "library":
+            funcs, drop = library.adapt(rel.as_posix(), obj)
+            borrowed.update(funcs)
+            DISCARDED.extend(drop)
+            continue
         weak = obj.with_suffix(".weak")
         unlinked = [n.split(".", 2)[2] for n, _ in mwo_sections.sections(obj)
                     if shared and n.startswith(".text.") and n.split(".", 2)[2] not in links]
@@ -244,7 +333,9 @@ def compile_sources(label, o, b):
                 JUMP_TABLES[name[8:]] = (obj, name, size)
             elif name in (".data", ".rodata", ".sdata", ".bss", ".sbss") and size:
                 sys.exit(f"[{label}] {rel}: C data ({name}) isn't supported yet; keep data in asm")
-    return out
+    if both := set(out) & set(borrowed):
+        sys.exit(f"[{label}] given by the target's own C and by {library.path.name}: {', '.join(sorted(both))}")
+    return {**out, **borrowed}
 
 
 def split_text(text_s):
@@ -356,7 +447,8 @@ def build_target(label, cfgp, quiet=False):
     JUMP_TABLES.clear()
     JT_PLACED.clear()
     DISCARDED.clear()
-    cfuncs = compile_sources(label, o, b)
+    library = Library(label, asm)
+    cfuncs = compile_sources(label, o, b, library)
     abs_syms, n_c, c_bytes = [], 0, 0
     if cfuncs:
         new_loads = []
@@ -409,7 +501,7 @@ def build_target(label, cfgp, quiet=False):
     # .discard.*: code a library file needs only to compile to the game's bytes (a donor's same-TU stubs)
     ld += ["    /DISCARD/ : { *(.reginfo) *(.MIPS.abiflags) *(.pdr) *(.gnu.attributes) *(.comment) *(.mdebug*)"
            " *(.mwcats*) *(.rel.mwcats*) *(.rel.pdr) *(.note*) *(.discard.*) }",
-           "}"] + [f"{lab} = {la:#x};" for lab, la in abs_syms] + c_addr_syms(label) + [""]
+           "}"] + [f"{lab} = {la:#x};" for lab, la in abs_syms] + c_addr_syms(label) + library.provides() + [""]
     script = b / "link.ld"
     script.write_text("\n".join(ld))
     extra = []

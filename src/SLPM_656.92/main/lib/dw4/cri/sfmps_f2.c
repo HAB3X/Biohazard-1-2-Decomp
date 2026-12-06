@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
-#define SFMPS_GetConcatCnt func_0016B8A8
+#define SFMPS_GetConcatCnt Sofdec_get_program_context_counter14_candidate
 #include "dw4/cri/mps_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */

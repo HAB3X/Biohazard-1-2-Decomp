@@ -29,7 +29,7 @@ void CnInetNetworkInitialize_online(void);
 extern s8 InetGame[];
 extern u8 ConnWork[];
 void func_001C8850(s32 sock, s32 me, s32 num);
-void func_001C8840(void);
+void clear_network_service_request_byte(void);
 
 void DeviceSelectInitialize();
 
@@ -116,7 +116,7 @@ void CngSessionStart_online(CNGP2P *p) {
     p->t0 = func_001CC130();
     p->t1 = 0;
     func_001C8850(*(s32 *)(ConnWork + 4), InetGame[1], InetGame[0]);
-    func_001C8840();
+    clear_network_service_request_byte();
     p->state = 3;
 }
 #endif

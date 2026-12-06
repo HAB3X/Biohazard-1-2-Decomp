@@ -4682,9 +4682,7 @@ CFT_Ycc420plnToY84C44 = 0x00148FB0; // type:func
 // src: MH1-SYM 0x001BDC18
 CFT_InitYcc420mbToArgb8888 = 0x00148FB8; // type:func
 // src: MH1-SYM 0x001BDC20
-func_00148FC0 = 0x00148FC0; // type:func
 // src: MH1-SYM 0x001BDC28
-func_00148FC8 = 0x00148FC8; // type:func
 // src: MH1-SYM 0x001BDC30
 func_00148FD0 = 0x00148FD0; // type:func
 // src: MH1-SYM 0x001BDC38
@@ -4694,7 +4692,6 @@ CFT_Argb420ToArgb8 = 0x00148FE0; // type:func
 // src: MH1-SYM 0x001BDC48
 CFT_Ycc420plnToA3V = 0x00148FE8; // type:func
 // src: MH1-SYM 0x001BDC50
-func_00148FF0 = 0x00148FF0; // type:func
 // src: MH1-SYM 0x001BDC58
 CFT_Ycc420plnToA256V = 0x00148FF8; // type:func
 // src: MH1-SYM 0x001BDC60
@@ -4740,17 +4737,11 @@ mpvhook_IsInstalled = 0x0014FF70; // type:func
 // src: MH1-SYM 0x001C4BE0
 mpvhook_GetVersionStr = 0x0014FF80; // type:func
 // src: MH1-SYM 0x001C4C10
-func_0014FFB0 = 0x0014FFB0; // type:func
 // src: MH1-SYM 0x001C4C38
-func_0014FFD8 = 0x0014FFD8; // type:func
 // src: MH1-SYM 0x001C4C60
-func_00150000 = 0x00150000; // type:func
 // src: MH1-SYM 0x001C4C90
-func_00150030 = 0x00150030; // type:func
 // src: MH1-SYM 0x001C4CB8
-func_00150058 = 0x00150058; // type:func
 // src: MH1-SYM 0x001C4CE0
-func_00150080 = 0x00150080; // type:func
 // src: MH1-SYM 0x001C4D08
 M2V_SetErrFunc = 0x001500A8; // type:func
 // src: MH1-SYM 0x001C4D30
@@ -4812,7 +4803,6 @@ resetQuantiserMatrix = 0x00150B40; // type:func
 // src: MH1-SYM 0x001C57F8
 calcHvSize = 0x00150B48; // type:func
 // src: MH1-SYM 0x001C58C0
-func_00150C10 = 0x00150C10; // type:func
 // src: MH1-SYM 0x001C5A60
 calcNumberOfFrameCentreOffsets = 0x00150DB0; // type:func
 // src: MH1-SYM 0x001C5AB0
@@ -5576,7 +5566,6 @@ MWSFD_GetProgOut = 0x00161E90; // type:func
 // src: MH1-SYM 0x001D6C00
 MWSFD_SetCcirFx = 0x00161EA8; // type:func
 // src: MH1-SYM 0x001D6C18
-func_00161EC0 = 0x00161EC0; // type:func
 // src: MH1-SYM 0x001D6C30
 func_00161ED8 = 0x00161ED8; // type:func
 // src: MH1-SYM 0x001D6C68
@@ -9430,7 +9419,6 @@ setD3_CHCR = 0x001138E8; // type:func
 // src: DW4
 _sceSifLoadModuleBuffer = 0x0011BC80; // type:func
 // src: PES6
-func_0011CBE0 = 0x0011CBE0; // type:func
 // src: SYPHON
 func_0011D040 = 0x0011D040; // type:func
 // src: DW4
@@ -9534,9 +9522,7 @@ PS2RNA_Create = 0x0013E4B0; // type:func
 // src: DW4
 PS2RNA_SetNumChan = 0x0013ECB8; // type:func
 // src: DMC3
-func_0013EE20 = 0x0013EE20; // type:func
 // src: DMC3
-func_0013EE28 = 0x0013EE28; // type:func
 // src: DW4
 SVM_DelCbTestAndSet = 0x00141F60; // type:func
 // src: DW4
@@ -9550,9 +9536,7 @@ _sceMpegDefaultRestartDMA = 0x00148EE0; // type:func
 // src: DW4
 MPV_Init = 0x0015ADB8; // type:func
 // src: DMC3
-func_00160818 = 0x00160818; // type:func
 // src: DMC3
-func_00160828 = 0x00160828; // type:func
 // src: DW4
 SFCRE_AnalyAauSiz = 0x00168830; // type:func
 // src: DW4
@@ -9566,9 +9550,7 @@ sftrn_ConnTrnBuf = 0x00177810; // type:func
 // src: DW4
 sftrn_ConnBufTrn = 0x00177850; // type:func
 // src: DMC3
-func_001787B8 = 0x001787B8; // type:func
 // src: DMC3
-func_00178840 = 0x00178840; // type:func
 // src: DW4
 sfxzmv_MakeOrgZTbl = 0x0017D830; // type:func
 // src: DW4
@@ -9584,7 +9566,6 @@ sceMc2DeleteSocket = 0x00180B68; // type:func
 // src: SYPHON
 sceMc2SearchSocket = 0x00180BC0; // type:func
 // src: SYPHON
-func_00180EF0 = 0x00180EF0; // type:func
 // src: SYPHON
 basic_thread = 0x00181768; // type:func
 // src: SYPHON
@@ -9596,13 +9577,11 @@ sceMc2GetDir = 0x00181DD8; // type:func
 // src: SYPHON
 sceMc2Chmod = 0x00181E18; // type:func
 // src: SYPHON
-func_00181ED8 = 0x00181ED8; // type:func
 // src: SYPHON
 isCorrNameSize = 0x00181F40; // type:func
 // src: SYPHON
 isCorrFname = 0x00181FB0; // type:func
 // src: SYPHON
-func_00182008 = 0x00182008; // type:func
 // src: SYPHON
 isWildFit = 0x001820D8; // type:func
 // src: SYPHON
@@ -9614,7 +9593,6 @@ _make_path = 0x001823C8; // type:func
 // src: SYPHON
 _sceMcFatInit = 0x00182560; // type:func
 // src: SYPHON
-func_001825C0 = 0x001825C0; // type:func
 // src: SYPHON
 _sceMcFatFlushFatCache = 0x001826E8; // type:func
 // src: SYPHON
@@ -9670,11 +9648,8 @@ _sceMcpReadSysInfo = 0x00186628; // type:func
 // src: SYPHON
 _sceMcpWriteSysInfo = 0x00186748; // type:func
 // src: SYPHON
-func_00186878 = 0x00186878; // type:func
 // src: SYPHON
-func_001868C0 = 0x001868C0; // type:func
 // src: SYPHON
-func_00186908 = 0x00186908; // type:func
 // src: SYPHON
 func_00186EC0 = 0x00186EC0; // type:func
 // src: SYPHON
@@ -9692,17 +9667,14 @@ _sceMcCoreInit = 0x00187250; // type:func
 // src: SYPHON
 _sceMcCoreEnd = 0x001872F8; // type:func
 // src: SYPHON
-func_00187348 = 0x00187348; // type:func
 // src: SYPHON
 _sceMcCoreCreateSocket = 0x00187388; // type:func
 // src: SYPHON
-func_00187458 = 0x00187458; // type:func
 // src: SYPHON
 _sceMcCoreDeleteSocket = 0x00187488; // type:func
 // src: SYPHON
 _sceMcCoreChangeSocketTypeDbc2Mc = 0x001874E8; // type:func
 // src: SYPHON
-func_00187530 = 0x00187530; // type:func
 // src: SYPHON
 _sceMcCoreWriteBack = 0x001879D8; // type:func
 // src: SYPHON
@@ -9718,7 +9690,6 @@ _sceMcCoreWriteSameData = 0x00188060; // type:func
 // src: SYPHON
 _sceMcCoreBlockErase = 0x001881E0; // type:func
 // src: SYPHON
-func_00188348 = 0x00188348; // type:func
 // src: DW4
 gp = 0x001EC1F0;
 // src: PES6
@@ -10747,3 +10718,1371 @@ E2011912_mwPlyFxCnvFrmZ16_no_frm = 0x00221810;
 E2011913_mwPlyFxCnvFrmZ32_inv_hn = 0x00221840;
 // src: MESSAGE the string's own text
 E2011914_mwPlyFxCnvFrmZ32_no_frm = 0x00221870;
+// src: COMMUNITY unverified community label (confirmed)
+thread_exit_syscall_with_embedded_cdvd_callback_registration_entry_candidate = 0x00100220; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+test_VU0_low_status_nibble_equals_one_candidate = 0x00101EB8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+conditionally_set_VU0_control_request_from_priority_status_candidate = 0x00101EE8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+resume_VU0_from_saved_low16_program_counter_for_status_codes_one_to_three_candidate = 0x00101F48; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_or_clear_VU_control_vi28_bit_two_on_argument_equals_one = 0x00101F98; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_or_clear_VU_control_vi28_bit_three_on_argument_equals_one = 0x00101FC8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_VU_control_vi28_bit_two = 0x00101FF8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_VU_control_vi28_bit_three = 0x00102008; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+classify_VU0_status_bits_in_priority_two_four_eight_one_candidate = 0x00102018; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+write_low16_VU0_micro_address_and_issue_vcallmsr_candidate = 0x00102058; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_low16_VU_control_vi26 = 0x00102068; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x00102078; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x001021E8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+conditionally_set_VU1_control_request_from_priority_status_candidate = 0x00102420; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+resume_VU1_from_window_saved_address_for_status_codes_one_to_three_candidate = 0x00102480; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_VU_control_vi28_bit_ten = 0x00102530; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_VU_control_vi28_bit_eleven = 0x00102540; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+classify_VU1_status_bits_in_priority_200_400_800_100_candidate = 0x00102550; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+write_low16_VU_control_vi31_candidate = 0x00102598; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_low16_resume_address_from_VU_window_selector_43A_candidate = 0x001025A8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+write_combined_VIF0_error_control_fields_candidate = 0x00102978; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_VIF0_error_control_register_candidate = 0x00102998; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate = 0x001029A8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+snapshot_VIF0_register_fields_for_status_classes_zero_or_one_candidate = 0x001029F8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+write_combined_VIF1_error_control_fields_candidate = 0x00102CA8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_VIF1_error_control_register_candidate = 0x00102CC8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate = 0x00102CD8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+snapshot_VIF1_register_fields_for_status_classes_zero_or_one_candidate = 0x00102D28; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+write_ipu_to_dma_control_under_interrupt_and_dma_enable_guard_candidate = 0x00113960; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate = 0x00113C78; // type:func
+// src: COMMUNITY unverified community label (probable)
+interrupt_wakeup_thread_or_defer_current_thread_candidate = 0x00115210; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+enqueue_deferred_ready_queue_rotation_for_priority_below_128 = 0x001152A8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+suspend_other_thread_immediately_or_defer_current_thread_suspend = 0x00115328; // type:func
+// src: COMMUNITY unverified community label (probable)
+Copy_kernel_wrapper_candidate_0011CBE0 = 0x0011CBE0; // type:func
+// src: COMMUNITY unverified community label (probable)
+Copy_kernel_wrapper_candidate_0011D468 = 0x0011D468; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_whole_words_for_kernel_syscall_table_discovery = 0x0011D478; // type:func
+// src: COMMUNITY unverified community label (probable)
+SetSyscall_kernel_wrapper_candidate_0011D638 = 0x0011D638; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_whole_words_for_optional_ee_osd_compatibility_patch = 0x0011D6C0; // type:func
+// src: COMMUNITY unverified community label (probable)
+Copy_kernel_wrapper_candidate_0011D820 = 0x0011D820; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_bytes_forward_for_original_exec_argument_service = 0x0011D830; // type:func
+// src: COMMUNITY unverified community label (probable)
+SetSyscall_kernel_wrapper_candidate_0011D860 = 0x0011D860; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_whole_words_for_timer_mode_gated_kernel_patch_service = 0x0011DAE0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+register_adxb_diagnostic_callback_and_cookie_pair = 0x00124208; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+invoke_registered_adxb_diagnostic_callback_with_cookie_and_input = 0x00124220; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+increment_adxb_key_module_reference_word_without_setup = 0x00124258; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+derive_default_adxb_key_triple_from_six_owned_cri_mw_bytes = 0x00124450; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+configure_and_request_ADXB_mono_predictor_output_window_candidate = 0x00125010; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+admit_ADXB_predictor_block_count_against_input_output_and_sample_budgets_candidate = 0x001250B0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+collect_ADX_predictor_result_and_copy_PCM_wrap_overflow_candidate = 0x00125258; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero = 0x00128400; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+create_start_and_prioritize_cri_worker_12abf8_candidate = 0x0012AFA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+create_start_prioritize_cri_worker_12af60_return_other_worker_id_candidate = 0x0012B1D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+expand_legacy_four_word_CRI_worker_configuration_and_initialize = 0x0012BE00; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_extended_six_worker_cri_configuration_on_first_reference_candidate = 0x0012BF10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_both_htci_and_dvci_diagnostic_verbosity_words = 0x0012C1E0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_optional_ADX_encoder_module_callback_and_context = 0x0012D7B0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+invoke_optional_ADX_encoder_module_callback_with_value = 0x0012D7C8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+derive_default_ADX_encoder_key_triple_from_six_cri_mw_bytes = 0x0012D9F8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_CRI_file_stream_owned_open_file_flag = 0x001302F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_CRI_file_stream_read_completion_and_reserve_next_sector_chunk_candidate = 0x00130540; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_CRI_file_stream_pause_request_byte_candidate = 0x00130B90; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_CRI_file_stream_length_from_sector_count = 0x00130CE0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_ADXT_seamless_next_header_scan_flag = 0x00132E88; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+configure_idle_ADX_predictor_mono_input_count_and_output_candidate = 0x00134CE0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+serialize_PS2RNA_group_control_deltas_into_DTX_command_block_candidate = 0x0013DD40; // type:func
+// src: COMMUNITY unverified community label (probable)
+initialize_remote_PS2RNA_service_through_RPC_0c_candidate = 0x0013E2D8; // type:func
+// src: COMMUNITY unverified community label (probable)
+set_PS2RNA_clamped_volume_attenuation_candidate = 0x0013ED78; // type:func
+// src: COMMUNITY unverified community label (probable)
+set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate = 0x0013ED98; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_PS2RNA_configured_sampling_frequency_candidate = 0x0013EE20; // type:func
+// src: COMMUNITY unverified community label (probable)
+get_PS2RNA_configured_volume_attenuation_candidate = 0x0013EE28; // type:func
+// src: COMMUNITY unverified community label (probable)
+get_PS2RNA_configured_channel_pan_candidate = 0x0013EE30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+empty_original_three_plane_auxiliary_output_hook_candidate = 0x00148FC0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+empty_original_split_plane_auxiliary_output_hook_candidate = 0x00148FC8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+empty_original_second_partition_conversion_hook_candidate = 0x00148FF0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_installed_M2V_backend_pool_or_zero_candidate = 0x0014FFB0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+invoke_installed_M2V_shutdown_noop_or_zero_candidate = 0x0014FFD8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+create_installed_M2V_pooled_handle_or_zero_candidate = 0x00150000; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+release_installed_M2V_handle_or_zero_candidate = 0x00150030; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+invoke_installed_M2V_default_noop_hook_or_zero_candidate = 0x00150058; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_installed_M2V_hook_slot_or_zero_candidate = 0x00150080; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_M2V_public_metadata_record_after_handle_validation_candidate = 0x001504F8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_M2V_user_data_stream_completion_callback_and_userdata_at_unchecked_index_candidate = 0x00150808; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_M2V_user_data_copy_buffer_capacity_and_clear_length_candidate = 0x00150830; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_optional_M2V_user_data_buffer_pointer_and_copied_length_candidate = 0x00150848; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+derive_M2V_two_software_double_aspect_values_from_code_and_dimensions_candidate = 0x00150C10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+MPV_copy_handle_error_record_20_bytes_candidate = 0x00158BF8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+MPV_copy_public_video_metadata_84_bytes_candidate = 0x00158F28; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+MPV_publish_M2V_metadata_bitrate_VBV_and_GOP_fields_candidate = 0x0015B650; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+movie_return_only_entry_160AD8_candidate = 0x00160818; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+movie_return_only_entry_160AE0_candidate = 0x00160820; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+movie_main_context_delegate_169ff0_adapter_candidate = 0x00160828; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_global_movie_conversion_second_stage_mode_adapter_candidate = 0x00161EC0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+MWSFD_set_child_ADXT_output_pan_adapter_candidate = 0x00164520; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+MWSFD_get_child_ADXT_output_pan_adapter_candidate = 0x00164540; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+MWSFD_set_child_ADXT_output_volume_adapter_candidate = 0x00164560; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+MWSFD_get_child_ADXT_output_volume_adapter_candidate = 0x00164580; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_audio_insert_zero_encoded_blocks_through_ADXT_child_candidate = 0x00164D08; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate = 0x001654B8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate = 0x001659F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_publish_audio_child_interface_pointer_under_property6_candidate = 0x00166248; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_try_dequeue_value_and_latest_shared_rate_candidate = 0x00167D00; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_peek_selected_backend_SJ_channel_zero_candidate = 0x00169CA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_increment_program_context_word14_candidate = 0x0016ADF0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_latch_first_video_timecode_baseline_with_zero_reference_candidate = 0x0016DD78; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_publish_relative_video_timecode_and_non_decreasing_latest_record_candidate = 0x0016DE20; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_repack_seven_video_timecode_metadata_words_candidate = 0x0016DF30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate = 0x0016EC58; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_latch_first_published_picture_baseline_with_B_reference_policy_candidate = 0x0016EF70; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate = 0x0016F078; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate = 0x0016F178; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_reserve_first_idle_unreferenced_picture_descriptor_candidate = 0x00170370; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_initialize_clock_callbacks_rational_records_and_prediction_state_candidate = 0x00175790; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate = 0x00175E00; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_choose_available_video_position_pair_and_convert_to_audio_rate_candidate = 0x00175E50; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_store_audio_synchronization_position_pair_candidate = 0x00175EC8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+query_external_movie_clock_with_optional_delta_accumulation_candidate = 0x001762B8; // type:func
+// src: COMMUNITY unverified community label (probable)
+request_movie_clock_counter_step_and_pending_work_candidate = 0x00176400; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+convert_movie_timecode_with_24_base_minute_correction_candidate = 0x001768B8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+convert_movie_timecode_with_30_base_minute_correction_candidate = 0x00176938; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+convert_movie_timecode_with_60_base_minute_correction_candidate = 0x001769B8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_publish_requested_picture_pair_sequence_and_pending_candidate = 0x00176CE0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_set_component_cached_status_word_four_candidate = 0x001779A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_latch_component_eight_word_four_from_input_flag114C_candidate = 0x001787B8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_latch_component_eight_word_zero_from_input_flag1148_candidate = 0x00178840; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_bind_component_eight_child_workspace_and_three_descriptors_candidate = 0x001788D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_release_video_output_picture_through_selected_input_stream_candidate = 0x00178D10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_libmc2_worker_thread_priority_and_discard_kernel_status = 0x00180C30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_libmc2_worker_thread_priority_from_interrupt_context = 0x00180C68; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+queue_libmc2_opcode_64_barrier_without_device_operation = 0x00180EF0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+find_first_signed_byte_in_string_as_offset_or_minus_one = 0x00181ED8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+test_libmc2_short_basename_excluding_dot_and_dotdot = 0x00182008; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+lookup_libmc2_first_level_allocation_table_word_with_page_cache = 0x001825C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+delegate_libmc2_card_geometry_probe = 0x001865F8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+delegate_libmc2_card_device_status_query = 0x00186610; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+scale_libmc2_cluster_read_start_and_count_to_underlying_page_units = 0x00186878; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+scale_libmc2_cluster_write_start_and_count_to_underlying_page_units = 0x001868C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure = 0x00186908; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_libmc2_cluster_from_bulk_cache_or_scaled_backend = 0x00186D48; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+delegate_libmc2_single_cluster_read_through_bulk_cache = 0x00186E90; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+delegate_libmc2_buffered_single_cluster_write = 0x00186EA8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+find_first_free_libmc2_device_record_among_two_slots = 0x00187348; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+test_libmc2_handle_zero_or_one_has_registered_device_record_candidate = 0x00187458; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+store_four_word_libmc2_device_geometry_descriptor = 0x00187530; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+test_libmc2_handle_dbc_dma_socket_ready_class = 0x00188348; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+wait_libmc2_shared_work_dispatch_semaphore = 0x00188388; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+signal_shared_libmc2_work_dispatch_semaphore_candidate = 0x001883A8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+wait_libmc2_shared_work_dispatch_semaphore_second_entry = 0x001883C8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_positive_count_of_words_forward = 0x00189598; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_positive_count_of_16_byte_blocks_using_four_word_loads = 0x001895B8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_positive_count_of_16_byte_blocks_using_two_doubleword_loads = 0x001895F0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+copy_quadwords_forward_nonzero_count = 0x00189618; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_positive_count_of_32_byte_blocks_using_eight_word_loads = 0x00189638; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_positive_count_of_32_byte_blocks_using_four_doubleword_loads = 0x00189690; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_positive_count_of_two_quadword_blocks_forward = 0x001896C8; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+copy_positive_count_of_aligned_64byte_blocks = 0x001896F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+zero_positive_count_of_words_forward = 0x00189728; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+zero_positive_count_of_aligned_quadwords = 0x00189740; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+fill_positive_count_of_words_with_supplied_low32_value = 0x00189758; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+fill_positive_count_of_quadwords_with_supplied_full_gpr_pattern = 0x00189770; // type:func
+// src: COMMUNITY unverified community label (probable)
+allocate_clay_render_resource_copy_optional_source_and_initialize_candidate = 0x00189790; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+refresh_all_live_render_resource_dma_relocations = 0x0018BAE0; // type:func
+// src: COMMUNITY unverified community label (verified)
+reresolve_resource_base_and_patch_admitted_dma_chain_addresses = 0x0018BB50; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+set_nonzero_render_resource_binding_in_two_slot_arrays = 0x0018C030; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+empty_hook_between_graphics_quiesce_and_module_loader_candidate = 0x0018D1E0; // type:func
+// src: COMMUNITY unverified community label (probable)
+load_iop_module_once_or_bounded_retry_with_error_log_candidate = 0x0018D1F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_requested_disc_file_bytes_using_uppercase_prefixed_path = 0x0018D2A0; // type:func
+// src: COMMUNITY unverified community label (probable)
+create_texture_from_bm_24bit_rows_reversed_bgr_to_rgb_candidate = 0x0018DCB0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+scale_all_matrix_components_in_place = 0x0018F930; // type:func
+// src: COMMUNITY unverified community label (probable)
+compose_basis_diagonal_scale_from_vector_candidate = 0x0018F9F0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+add_matrix_translation_xyz_from_float_arguments = 0x0018FA40; // type:func
+// src: COMMUNITY unverified community label (probable)
+build_matrix_basis_xzy_rotation_candidate = 0x0018FE70; // type:func
+// src: COMMUNITY unverified community label (probable)
+build_matrix_basis_yxz_rotation_candidate = 0x00190040; // type:func
+// src: COMMUNITY unverified community label (probable)
+compose_matrix_basis_zyx_rotation_candidate = 0x00190700; // type:func
+// src: COMMUNITY unverified community label (probable)
+invert_rigid_transform_candidate = 0x00190BF0; // type:func
+// src: COMMUNITY unverified community label (probable)
+build_orthonormal_basis_from_xy_inputs_candidate = 0x00190F50; // type:func
+// src: COMMUNITY unverified community label (probable)
+build_orthonormal_basis_from_xz_inputs_candidate = 0x00191030; // type:func
+// src: COMMUNITY unverified community label (probable)
+build_orthonormal_basis_from_yz_inputs_candidate = 0x00191110; // type:func
+// src: COMMUNITY unverified community label (probable)
+build_orthonormal_basis_from_zy_inputs_candidate = 0x001911F0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+turn65536_units_to_radians_single_wrap = 0x00191950; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+copy_scratchpad_matrix_slot = 0x001919D0; // type:func
+// src: COMMUNITY unverified community label (probable)
+atan2_float_tail_adapter_candidate = 0x00191B50; // type:func
+// src: COMMUNITY unverified community label (probable)
+cosine_vu0_tail_adapter_candidate = 0x00191B70; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+fractional_part_discarding_integer_component = 0x00191BD0; // type:func
+// src: COMMUNITY unverified community label (probable)
+quaternion_xyzw_multiply_candidate = 0x00191D30; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+build_node_matrix_palette_in_fixed_scratchpad = 0x00192210; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+gather_indexed_palette_matrices_into_scratchpad = 0x00192350; // type:func
+// src: COMMUNITY unverified community label (verified)
+bind_resolved_motion_resource_offsets_to_node_tree_candidate = 0x001923D0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+bind_sequential_motion_offsets_over_node_tree = 0x00192430; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+clear_motion_resource_links_over_whole_node_tree = 0x001924A0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+find_and_clear_animation_track_links = 0x00192500; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+clear_animation_links_in_selected_subtree = 0x00192540; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+sample_whole_node_tree_tail_adapter = 0x00192BC0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+rebuild_node_tree_matrices_with_unit_parent_scale_adapter = 0x00192BE0; // type:func
+// src: COMMUNITY unverified community label (probable)
+rebuild_node_tree_matrices_with_parent_scale_compensation_candidate = 0x00192C00; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+resolve_pointer_array_node_child_sibling_indices_into_parent_links_candidate = 0x00193070; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+test_offset_xy_in_gs_coordinate_range_and_depth_bounds_candidate = 0x00193860; // type:func
+// src: COMMUNITY unverified community label (probable)
+emit_colored_two_vertex_packet_from_signed_halfword_rectangle_candidate = 0x00193920; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+emit_textured_rectangle_from_signed_position_extent_and_uv_descriptor_candidate = 0x00193BA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+emit_three_vertex_screen_triangle_with_shared_color_candidate = 0x00193E00; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+emit_textured_screen_triangle_with_texture_limited_uv_pairs_candidate = 0x001940B0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+emit_float_screen_sprite_with_shared_rgbq_candidate = 0x001943E0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+emit_float_textured_screen_sprite_with_endpoint_st_products_candidate = 0x00194610; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+project_two_colored_points_and_emit_admitted_gouraud_line_candidate = 0x00194960; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+project_two_points_and_emit_shared_color_sprite_candidate = 0x00194CC0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+project_textured_sprite_endpoints_and_pack_reciprocal_weighted_st_candidate = 0x00194F90; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+project_three_colored_textured_vertices_to_triangle_packet_candidate = 0x001952C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+convert_packed_color_components_to_guest_half_intensity_range_candidate = 0x001982C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+store_two_graphics_words_with_second_low_bit_cleared_candidate = 0x001983C0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+multiply_matrix4_to_output_candidate = 0x00198AE0; // type:func
+// src: COMMUNITY unverified community label (probable)
+copy_first_light_direction_and_scale_upper_clamp_its_color_candidate = 0x00199380; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_three_noncontiguous_scratchpad_render_vectors_candidate = 0x00199430; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_selected_scratchpad_matrices_under_32_bit_mask_candidate = 0x00199460; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+build_c0_matrix_parameter_chain_for_render_descriptor_candidate = 0x001994B0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+build_160_matrix_summed_light_and_scratch_parameter_chain_candidate = 0x001995D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+build_f0_matrix_and_scratch_parameter_chain_candidate = 0x001997A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+release_registered_palette_index_without_local_graphics_drain_candidate = 0x0019CCB0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+tail_alias_texture_palette_residency_list_admission_candidate = 0x0019CD60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+ensure_packed_texture_palette_list_resident_and_queue_upload_flush_candidate = 0x0019CD70; // type:func
+// src: COMMUNITY unverified community label (probable)
+convert_image_channel_descriptors_with_palette_permutation_and_alpha_scale_candidate = 0x0019D770; // type:func
+// src: COMMUNITY unverified community label (verified)
+emit_full_viewport_colored_primitive_packet_candidate = 0x001A0170; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+set_graphics_word_2941A0 = 0x001A02B0; // type:func
+// src: COMMUNITY unverified community label (probable)
+tick_24_saturating_raw_button_hold_bytes_candidate = 0x001A1220; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+test_raw_port_status_and_nonreserved_device_id_candidate = 0x001A12B0; // type:func
+// src: COMMUNITY unverified community label (probable)
+decode_bm_magic_24bit_image_descriptor_candidate = 0x001A41A0; // type:func
+// src: COMMUNITY unverified community label (probable)
+rebuild_orthonormal_basis_from_two_vectors_preserve_translation_candidate = 0x001A4570; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+validate_single_picture_tim2_header_candidate = 0x001A4CD0; // type:func
+// src: COMMUNITY unverified community label (probable)
+walk_tim2_picture_records_with_header_selected_alignment_candidate = 0x001A4DE0; // type:func
+// src: COMMUNITY unverified community label (probable)
+locate_tim2_first_picture_mip_payload_by_aligned_sizes_candidate = 0x001A4E60; // type:func
+// src: COMMUNITY unverified community label (probable)
+locate_tim2_first_picture_palette_after_image_payload_candidate = 0x001A4F40; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+fill_signed_count_bytes_with_low_byte = 0x001A5030; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+convert_raw_stick_axis_deadzone = 0x001A5550; // type:func
+// src: COMMUNITY unverified community label (probable)
+decode_polled_controller_packet_buttons_axes_and_previous_packet_candidate = 0x001A5600; // type:func
+// src: COMMUNITY unverified community label (probable)
+compute_stick_angle_and_magnitude = 0x001A5940; // type:func
+// src: COMMUNITY unverified community label (probable)
+service_input_device_capability_initialization_packet_read_and_timeout_candidate = 0x001A5C20; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+pack_sdr_se_command_with_optional_fields_candidate = 0x001A7580; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+pack_sdr_word_and_low_three_payload_bytes_candidate = 0x001A7660; // type:func
+// src: COMMUNITY unverified community label (probable)
+disabled_positioned_debug_text_sink_candidate = 0x001A8580; // type:func
+// src: COMMUNITY unverified community label (probable)
+initialize_bootstrap_graphics_and_expand_indexed_display_image_candidate = 0x001A85C0; // type:func
+// src: COMMUNITY unverified community label (probable)
+copy_mwo_image_to_declared_base_and_run_initializers_candidate = 0x001A8870; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_entire_file_with_unbounded_open_and_completion_polling_candidate = 0x001A88F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+find_data_archive_member_by_normalized_basename_candidate = 0x001A8D30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_named_nested_archive_partition_and_poll_ready_candidate = 0x001A8E10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+find_audio_archive_member_by_normalized_basename_candidate = 0x001A8EF0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+find_movie_archive_member_by_normalized_basename_candidate = 0x001A8FD0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_default_data_archive_from_work_record_candidate = 0x001A90B0; // type:func
+// src: COMMUNITY unverified community label (probable)
+find_archive_member_index_by_name = 0x001A90C0; // type:func
+// src: COMMUNITY unverified community label (probable)
+load_current_scenario_member_by_name = 0x001A96E0; // type:func
+// src: COMMUNITY unverified community label (probable)
+load_current_scenario_member_by_index = 0x001A9730; // type:func
+// src: COMMUNITY unverified community label (probable)
+read_default_archive_member_by_name_tail_adapter_candidate = 0x001A9780; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_actor_nbd_bundle_textures_and_model_resources_candidate = 0x001A9A10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_nbd_texture_bundle_and_write_successful_resource_keys_candidate = 0x001A9FF0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_nbd_model_or_skeleton_sections_under_mode_flags_candidate = 0x001AA150; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+construct_model_from_preloaded_nbd_header_sections_candidate = 0x001AA280; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+find_normalized_archive_name_in_complemented_string_pointer_table_candidate = 0x001AA320; // type:func
+// src: COMMUNITY unverified community label (probable)
+initialize_adxsnd_archive_descriptor_candidate = 0x001AA5A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+lookup_sound_archive_name_in_422_entry_complemented_table_candidate = 0x001AA5C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+lookup_sound_archive_name_alias_same_422_entry_table_candidate = 0x001AA5E0; // type:func
+// src: COMMUNITY unverified community label (probable)
+format_scenario_environment_archive_and_initialize_descriptor_candidate = 0x001AA600; // type:func
+// src: COMMUNITY unverified community label (probable)
+format_current_movie_archive_and_initialize_descriptor_candidate = 0x001AA640; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_bgm_and_player_voice_archive_descriptors_candidate = 0x001AA690; // type:func
+// src: COMMUNITY unverified community label (probable)
+request_formatted_voice_archive_member_and_poll_until_state_three_candidate = 0x001AA720; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+empty_adjacent_archive_startup_hook_candidate = 0x001AA7C0; // type:func
+// src: COMMUNITY unverified community label (probable)
+start_embedded_iop_module_retry_negative_loader_status_candidate = 0x001AA7D0; // type:func
+// src: COMMUNITY unverified community label (probable)
+reset_iop_and_transfer_drive_module_archive_then_initialize_usb_candidate = 0x001AA830; // type:func
+// src: COMMUNITY unverified community label (probable)
+emit_textured_sprite_from_signed_halfword_descriptor_candidate = 0x001AAB10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+emit_four_color_screen_rectangle_as_gouraud_triangle_strip = 0x001AB0A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+emit_textured_screen_triangle_with_three_uv_pairs_and_single_color = 0x001AB4F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_shared_vblank_counter_without_advancing_game_state = 0x001AB8E0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_dvd_filesystem_movie_cri_error_callback_and_nested_archives = 0x001AB900; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_sdr_audio_control_and_named_sound_bank_request_state = 0x001AB980; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+delegate_engine_audio_and_named_bank_initialization = 0x001AB9D0; // type:func
+// src: COMMUNITY unverified community label (probable)
+request_linked_sound_descriptor_events_candidate = 0x001ABAA0; // type:func
+// src: COMMUNITY unverified community label (probable)
+change_linked_sound_descriptor_events_candidate = 0x001ABE10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+toggle_low_argument_bit_then_queue_sdr_boolean_command_42 = 0x001AC200; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+delegate_named_sound_bank_queue_load_install_ack_service = 0x001AC240; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+decode_sound_bank_control_rows_and_enqueue_three_payload_transfers_candidate = 0x001AC250; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+combine_staged_sound_payloads_and_enqueue_bank_transfers_candidate = 0x001AC4C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+stage_enemy_tq_and_tsb_data_in_aligned_sound_bank_header_candidate = 0x001AC6B0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_named_sound_bank_queue_and_bind_optional_scratch_candidate = 0x001AC860; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+query_named_sound_bank_request_absent_pending_or_installed_candidate = 0x001AC9A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+close_pending_sound_bank_loader_and_reset_queue_context_candidate = 0x001AC9F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+pop_named_sound_bank_queue_slot_and_wrap_eight_slot_head_candidate = 0x001ACA30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_named_sound_bank_load_install_and_backend_ack_phases_candidate = 0x001ACA80; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+start_ADXT_archive_member_and_unpause_engine_channel_candidate = 0x001ACCC0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+resolve_named_AFS_member_start_archive_three_and_unpause_candidate = 0x001ACDD0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+pause_ADXT_channel_and_set_engine_pause_flag_candidate = 0x001AD190; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+restore_channel_current_level_clear_pause_flag_and_unpause_candidate = 0x001AD1E0; // type:func
+// src: COMMUNITY unverified community label (probable)
+set_stream_channel_scaled_level_and_cancel_ramp_candidate = 0x001AD260; // type:func
+// src: COMMUNITY unverified community label (probable)
+set_stream_channel_maximum_and_lower_current_level_candidate = 0x001AD350; // type:func
+// src: COMMUNITY unverified community label (probable)
+stop_stream_channel_and_clear_engine_flag_candidate = 0x001AD420; // type:func
+// src: COMMUNITY unverified community label (probable)
+stop_three_stream_channels_in_status_three_candidate = 0x001AD470; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+unpause_three_nonnull_stream_channels_candidate = 0x001AD510; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+query_stream_channel_status_level_or_control_field_candidate = 0x001AD570; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+forward_stream_parameter_and_return_zero_candidate = 0x001AD660; // type:func
+// src: COMMUNITY unverified community label (probable)
+configure_stream_channel_level_ramp_candidate = 0x001AD680; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+test_stream_channel_ramp_nonzero_candidate = 0x001AD700; // type:func
+// src: COMMUNITY unverified community label (probable)
+service_three_stream_status_flags_and_quantized_volume_ramps_candidate = 0x001AD740; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+arm_stream_wait_for_play_start_and_clear_started_flag_candidate = 0x001AD960; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+release_stream_start_wait_and_restore_scaled_level_candidate = 0x001AD9D0; // type:func
+// src: COMMUNITY unverified community label (probable)
+prepare_stream_channel_afs_start_with_armed_start_wait_candidate = 0x001ADA60; // type:func
+// src: COMMUNITY unverified community label (probable)
+query_prepared_stream_channel_start_readiness_candidate = 0x001ADBA0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+conditionally_release_stream_start_wait_candidate = 0x001ADC30; // type:func
+// src: COMMUNITY unverified community label (probable)
+select_stream_backend_afs_entry_by_name_candidate = 0x001ADC80; // type:func
+// src: COMMUNITY unverified community label (probable)
+restart_retained_stream_backend_and_restore_level_candidate = 0x001ADD00; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+stop_stream_channel_after_backend_noop_candidate = 0x001ADD90; // type:func
+// src: COMMUNITY unverified community label (probable)
+start_owned_e3_mix_adx_on_channel_zero_candidate = 0x001ADDF0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+clear_session_settings_block_and_reset_auxiliary_work_candidate = 0x001ADE70; // type:func
+// src: COMMUNITY unverified community label (verified)
+initialize_render_state_if_flag_clear_candidate = 0x001AE290; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+initialize_cached_render_mode_and_default_parameters = 0x001AE310; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+publish_combined_render_mode_from_two_lookup_tables = 0x001AE430; // type:func
+// src: COMMUNITY unverified community label (verified)
+release_scene_auxiliary_subsystems_in_fixed_order_candidate = 0x001AE560; // type:func
+// src: COMMUNITY unverified community label (verified)
+release_scene_model_motion_caches_and_mode3_service_candidate = 0x001AE5C0; // type:func
+// src: COMMUNITY unverified community label (verified)
+release_scene_caches_and_auxiliary_services_variant_candidate = 0x001AE600; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+clear_two_scene_state_blocks = 0x001AE6D0; // type:func
+// src: COMMUNITY unverified community label (verified)
+transition_to_lightweight_render_and_release_scene_services_candidate = 0x001AE710; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+clear_session_byte_3243CD = 0x001AE7E0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+set_session_byte_3243CD = 0x001AE7F0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+constant_zero_leaf_1AF5C0 = 0x001AE800; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+set_rgb_palette_entry_and_publish_opaque_color = 0x001AE8E0; // type:func
+// src: COMMUNITY unverified community label (verified)
+allocate_front_arena_bytes_and_update_checkpoint_usage = 0x001AE950; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+tail_adapter_to_198C60 = 0x001AE9D0; // type:func
+// src: COMMUNITY unverified community label (verified)
+push_front_arena_checkpoint_into_eight_slot_tracker = 0x001AE9E0; // type:func
+// src: COMMUNITY unverified community label (verified)
+restore_front_arena_checkpoint_and_clear_tracker_suffix = 0x001AEA90; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+empty_leaf_1AF900_preserving_v0 = 0x001AEB40; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+initialize_small_unaligned_bump_arena = 0x001AEB50; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+allocate_bytes_from_small_bump_arena_or_null = 0x001AEBB0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+register_unique_render_callback_up_to_eight = 0x001AEC40; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+unregister_first_render_callback_and_compact = 0x001AECB0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+reset_render_work_and_invoke_callback_list = 0x001AED60; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+route_session_operation_to_overlay_entry_8101D0_or_811BB0 = 0x001AEDC0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+route_session_operation_to_overlay_entry_810AC0_or_812B80 = 0x001AEE30; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+route_enabled_session_operation_to_810200_or_811DE0 = 0x001AEEA0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+route_enabled_session_operation_to_810840_or_812920 = 0x001AEF80; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+query_session_overlay_by_argument_or_test_zero = 0x001AF110; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+invoke_overlay_810F40_only_in_session_mode1 = 0x001AF190; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+route_session_operation_with_two_zero_arguments = 0x001AF1C0; // type:func
+// src: COMMUNITY unverified community label (probable)
+request_room_owner_by_session_mode_candidate = 0x001AF240; // type:func
+// src: COMMUNITY unverified community label (probable)
+remove_actor_room_owner_by_session_mode_candidate = 0x001AF2C0; // type:func
+// src: COMMUNITY unverified community label (probable)
+test_first_room_owner_by_session_mode_candidate = 0x001AF340; // type:func
+// src: COMMUNITY unverified community label (probable)
+test_any_room_owner_by_session_mode_candidate = 0x001AF3C0; // type:func
+// src: COMMUNITY unverified community label (probable)
+get_first_room_owner_with_local_room_fallback_candidate = 0x001AF440; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+get_session_mode_byte = 0x001AF500; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+is_session_submode_1_or_2 = 0x001AF510; // type:func
+// src: COMMUNITY unverified community label (probable)
+is_locally_controlled_actor_candidate = 0x001AF540; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+is_secondary_actor_in_mode_zero = 0x001AF5C0; // type:func
+// src: COMMUNITY unverified community label (probable)
+service_deferred_actor_interaction_room_flag_clears_candidate = 0x001AF620; // type:func
+// src: COMMUNITY unverified community label (probable)
+draw_status_sprite_three_passes_after_frame_drain_candidate = 0x001AF710; // type:func
+// src: COMMUNITY unverified community label (probable)
+draw_status_sprite_with_current_render_context_candidate = 0x001AF7B0; // type:func
+// src: COMMUNITY unverified community label (probable)
+copy_mapped_input_to_actor = 0x001AFC60; // type:func
+// src: COMMUNITY unverified community label (probable)
+build_menu_input_snapshot_and_layout_remapped_press_mask_candidate = 0x001AFE90; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_seven_hundred_model_pointer_cache_slots_to_minus_one = 0x001B0090; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+invalidate_model_pointer_cache_matches = 0x001B0120; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_sixty_four_motion_token_cache_slots_to_minus_one = 0x001B0160; // type:func
+// src: COMMUNITY unverified community label (probable)
+destroy_model_resources_nodes_and_part_array_candidate = 0x001B0450; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_model_parts_and_motion_keep_node_and_part_storage_candidate = 0x001B0540; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_model_storage_conditioned_by_resource_status_candidate = 0x001B0620; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_model_and_conditionally_release_node_ownership_candidate = 0x001B0730; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_model_using_alternate_resource_status_gate_candidate = 0x001B0780; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_model_parts_auxiliary_and_part_array_keep_motion_candidate = 0x001B08C0; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_cached_model_pointers_and_reset_pools_candidate = 0x001B0990; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_all_motion_cache_tokens_candidate = 0x001B0A10; // type:func
+// src: COMMUNITY unverified community label (probable)
+recycle_model_node_arrays_with_secondary_ownership_flag_candidate = 0x001B0A70; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+release_model_auxiliary_record_indices = 0x001B0B30; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_motion_token_halfword_range_candidate = 0x001B0BE0; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_and_clear_character_motion_resource_record_candidate = 0x001B0C60; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+release_500_motion_token_halfwords_tail_adapter = 0x001B0CB0; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_character_motion_resource_subranges_candidate = 0x001B0CC0; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_motion_resource_family_in_global_character_stores_candidate = 0x001B0D50; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_three_global_motion_resource_stores_candidate = 0x001B0E00; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_eight_character_motion_resource_stores_candidate = 0x001B0E40; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_motion_family_zero_and_clear_global_flag_candidate = 0x001B0E90; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_motion_families_one_and_two_candidate = 0x001B0EC0; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_all_character_motion_families_and_deactivate_stores_candidate = 0x001B0EF0; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_ten_additional_motion_resource_stores_candidate = 0x001B0F60; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_six_motion_store_pairs_and_reset_id_map_candidate = 0x001B0FB0; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_scene_motion_resources_when_special_mode_active_candidate = 0x001B10C0; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_global_character_additional_and_scene_motion_stores_candidate = 0x001B1180; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+zero_motion_store_c84_tail_adapter = 0x001B11C0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+zero_character_motion_store_1f44_tail_adapter = 0x001B11D0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+zero_motion_store_3ec_tail_adapter = 0x001B11E0; // type:func
+// src: COMMUNITY unverified community label (probable)
+zero_global_motion_resource_stores_and_reset_id_map_candidate = 0x001B11F0; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_active_model_record_and_clear_active_flag_candidate = 0x001B1320; // type:func
+// src: COMMUNITY unverified community label (probable)
+enqueue_callback_work_by_camera_distance_candidate = 0x001B1460; // type:func
+// src: COMMUNITY unverified community label (probable)
+enqueue_callback_work_by_explicit_order_candidate = 0x001B1600; // type:func
+// src: COMMUNITY unverified community label (probable)
+enqueue_callback_work_by_supplied_distance_candidate = 0x001B16A0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+drain_ordering_table_callback_work = 0x001B17C0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+insert_tagged_callback_record_by_descending_distance = 0x001B18B0; // type:func
+// src: COMMUNITY unverified community label (probable)
+initialize_model_part_record_arena_candidate = 0x001B1910; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_and_clear_model_part_record_arena_candidate = 0x001B19F0; // type:func
+// src: COMMUNITY unverified community label (probable)
+reuse_inactive_model_part_span_by_length_candidate = 0x001B1A40; // type:func
+// src: COMMUNITY unverified community label (probable)
+clear_and_deactivate_model_part_record_span_candidate = 0x001B1BF0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+trim_inactive_model_part_arena_tail_after_highest_marked_span = 0x001B1C90; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_two_shared_motion_bank_cursors_candidate = 0x001B1D40; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+reload_common_and_character_motion_banks_when_room_selector_changes = 0x001B1D60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_scene_resource_group_trackers_and_all_four_current_previous_id_arrays = 0x001B1DE0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_motion_and_scene_resource_selectors_and_reset_id_arrays = 0x001B1E30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+test_scene_record_type_and_room_group_against_either_active_group = 0x001B2340; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+delegate_nonzero_render_resource_binding_to_two_slot_arrays = 0x001B23F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+draw_three_colored_unit_axes_under_supplied_transform_and_scale = 0x001B2400; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+draw_twenty_unit_debug_axes_for_every_model_node_of_actor = 0x001B2590; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+format_and_draw_debug_text_with_color_and_twelve_pixel_line_height = 0x001B2600; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+format_and_draw_white_debug_text_at_grid_cursor = 0x001B27B0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_debug_text_grid_cursor_when_font_texture_handle_nonzero = 0x001B28D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+convert_and_store_debug_text_color_when_font_texture_handle_nonzero = 0x001B2900; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+format_variadic_debug_text_on_stack_then_append_glyphs = 0x001B2960; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+append_debug_ascii_glyph_packets_with_wrap_newline_and_budget = 0x001B29F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_debug_font_cell_width_and_height = 0x001B2B50; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+append_single_eight_pixel_atlas_glyph_sprite_data_and_return_next_cursor = 0x001B2B80; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+select_font_six_then_reset_text_render_workspace_and_register_draw_callback = 0x001B2C90; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_text_queue_and_unregister_message_draw_callback_candidate = 0x001B2CC0; // type:func
+// src: COMMUNITY unverified community label (probable)
+advance_queued_text_lifetimes_fades_and_gameplay_ui_gate_candidate = 0x001B2D00; // type:func
+// src: COMMUNITY unverified community label (probable)
+measure_first_text_line_half_width_units_ignoring_p_and_c_tags_candidate = 0x001B2EA0; // type:func
+// src: COMMUNITY unverified community label (probable)
+draw_text_runs_with_inline_palette_and_centering_tags_candidate = 0x001B3000; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+suppress_lower_priority_text_records_on_vertical_overlap_candidate = 0x001B3350; // type:func
+// src: COMMUNITY unverified community label (probable)
+draw_admitted_queued_messages_after_priority_suppression_candidate = 0x001B3400; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+admit_text_priority_y_span_only_if_unblocked_and_slot_available_candidate = 0x001B3490; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+reject_duplicate_active_message_at_same_y_and_text_candidate = 0x001B3550; // type:func
+// src: COMMUNITY unverified community label (probable)
+create_queued_text_record_and_return_alpha_cell_candidate = 0x001B35E0; // type:func
+// src: COMMUNITY unverified community label (probable)
+create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate = 0x001B3720; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+create_priority_one_text_message_and_override_initial_alpha_candidate = 0x001B37E0; // type:func
+// src: COMMUNITY unverified community label (probable)
+remove_nonzero_lifetime_nonzero_priority_messages_by_shared_text_key_candidate = 0x001B3840; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+deactivate_all_queued_messages_matching_text_candidate = 0x001B38B0; // type:func
+// src: COMMUNITY unverified community label (verified)
+clear_ui_render_state_and_register_callback_candidate = 0x001B3920; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_resident_text_queue_work_only_candidate = 0x001B3960; // type:func
+// src: COMMUNITY unverified community label (probable)
+allocate_font_texture_resource_and_publish_low16_handle_candidate = 0x001B3980; // type:func
+// src: COMMUNITY unverified community label (probable)
+reset_default_font_state_and_two_saved_resource_cursors_candidate = 0x001B42D0; // type:func
+// src: COMMUNITY unverified community label (probable)
+set_active_font_line_and_glyph_advance_size_candidate = 0x001B4300; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_active_font_cursor_xy_candidate = 0x001B4320; // type:func
+// src: COMMUNITY unverified community label (probable)
+set_active_font_draw_order_word78_candidate = 0x001B4340; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_active_font_control_word_a0_candidate = 0x001B4350; // type:func
+// src: COMMUNITY unverified community label (probable)
+set_active_font_shadow_suppression_word_candidate = 0x001B4360; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_active_font_palette_index_word_candidate = 0x001B4370; // type:func
+// src: COMMUNITY unverified community label (probable)
+set_active_font_packed_rgba_candidate = 0x001B4380; // type:func
+// src: COMMUNITY unverified community label (probable)
+map_font_character_pair_to_94_column_glyph_index_candidate = 0x001B50D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+dispatch_single_byte_font_code_remap_by_format_candidate = 0x001B5160; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+remap_single_byte_into_alternate_font_extended_pair_candidate = 0x001B5250; // type:func
+// src: COMMUNITY unverified community label (probable)
+lookup_font_codepoint_in_two_level_byte_page_map_with_optional_question_fallback_candidate = 0x001B53D0; // type:func
+// src: COMMUNITY unverified community label (probable)
+classify_next_font_character_byte_span_and_full_width_flag_candidate = 0x001B5450; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+append_font_gs_mode_packet40bytes_candidate = 0x001B55A0; // type:func
+// src: COMMUNITY unverified community label (probable)
+append_font_gs_mode_and_frame_state_packet50bytes_candidate = 0x001B5620; // type:func
+// src: COMMUNITY unverified community label (high)
+append_gs_host_to_local_image_upload_dma_reference_packet_candidate = 0x001B56E0; // type:func
+// src: COMMUNITY unverified community label (probable)
+append_font_palette_upload_references_for_declared_palette_count_candidate = 0x001B5860; // type:func
+// src: COMMUNITY unverified community label (probable)
+append_font_texture_reference_and_textured_glyph_packet_candidate = 0x001B58E0; // type:func
+// src: COMMUNITY unverified community label (probable)
+end_font_packet_segment_and_link_into_dma_chain_candidate = 0x001B5BE0; // type:func
+// src: COMMUNITY unverified community label (probable)
+append_preexpanded_text_bitmap_glyphs_with_horizontal_or_vertical_layout_candidate = 0x001B5C40; // type:func
+// src: COMMUNITY unverified community label (probable)
+set_active_font_horizontal_and_vertical_glyph_sizes_candidate = 0x001B5F40; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_active_font_cursor_xy_second_entry_candidate = 0x001B5F60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_active_font_draw_order_second_entry_candidate = 0x001B5F80; // type:func
+// src: COMMUNITY unverified community label (probable)
+draw_default_font_text_through_buffer_mode_or_direct_glyph_loop_candidate = 0x001B5FB0; // type:func
+// src: COMMUNITY unverified community label (probable)
+format_variadic_text_into_stack_buffer_then_draw_default_font_candidate = 0x001B6180; // type:func
+// src: COMMUNITY unverified community label (probable)
+publish_type_seven_font_packet_chain_and_switch_buffer_candidate = 0x001B6210; // type:func
+// src: COMMUNITY unverified community label (probable)
+copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate = 0x001B6310; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+replace_resident_callback_slot_after_optional_cleanup_candidate = 0x001B6630; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+remove_resident_callback_slot_then_cleanup_and_clear_candidate = 0x001B66A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+cleanup_and_clear_first_twelve_resident_callback_slots_candidate = 0x001B6700; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_resident_callback_slot_cleanup_function_candidate = 0x001B67A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_slot_four_with_external57f1f0_then_request_primary_one_candidate = 0x001B6850; // type:func
+// src: COMMUNITY unverified community label (partial)
+replace_slot_four_with_external5fe360_then_select_secondary_by_query_candidate = 0x001B6880; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+replace_slot_four_with_external5ba010_then_request_modes_three_eight_candidate = 0x001B68E0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+replace_slot_four_with_external5ba1f0_then_request_modes_three_eight_candidate = 0x001B6920; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_resident_callback_scheduler_gate_byte_candidate = 0x001B6960; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+return_disabled_resident_feature_query_zero_candidate = 0x001B6980; // type:func
+// src: COMMUNITY unverified community label (probable)
+apply_saved_effect_gain_level_and_refresh_audio_subsystem_candidate = 0x001B69C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_bank_zero_sound_event_zero_candidate = 0x001B6EA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_bank_zero_sound_event_one_candidate = 0x001B6EB0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_bank_zero_sound_event_two_candidate = 0x001B6EC0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_bank_zero_sound_event_three_candidate = 0x001B6ED0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_bank_zero_sound_event_four_candidate = 0x001B6EE0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_bank_twelve_sound_by_event_candidate = 0x001B6EF0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_bank_twelve_sound_by_event_second_entry_candidate = 0x001B6F00; // type:func
+// src: COMMUNITY unverified community label (probable)
+remap_sound_event_through_scenario_selected_halfword_table_candidate = 0x001B6F10; // type:func
+// src: COMMUNITY unverified community label (probable)
+request_scenario_remapped_bank_two_sound_with_optional_position_candidate = 0x001B6FD0; // type:func
+// src: COMMUNITY unverified community label (probable)
+request_unremapped_bank_two_sound_with_optional_position_and_tag_candidate = 0x001B7060; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_bank_one_sound_with_optional_position_and_zero_owner_candidate = 0x001B70B0; // type:func
+// src: COMMUNITY unverified community label (probable)
+select_bank_one_sound_from_local_actor_health_ratio_and_variant_candidate = 0x001B7100; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_class_one_actor_sound_in_bank_thirteen_candidate = 0x001B71C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_class_one_actor_sound_with_extra_selector_candidate = 0x001B7210; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_class_zero_actor_sound_from_identity_bank_candidate = 0x001B7250; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_randomized_actor_sound_variant_for_class_zero_or_one_candidate = 0x001B7290; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_resource_qualified_actor_sound_or_class_one_event_remap_candidate = 0x001B7310; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_identity_bank_eight_sound_at_explicit_position_candidate = 0x001B73E0; // type:func
+// src: COMMUNITY unverified community label (probable)
+request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate = 0x001B7410; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+select_signed_actor_sound_offset_from_equipment_or_category_table_candidate = 0x001B75E0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_bank_twelve_actor_owned_spatial_sound_candidate = 0x001B7640; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_category_selected_random_bank_twelve_actor_sound_candidate = 0x001B7660; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+test_actor_region_sound_selector_low_byte_not_one_candidate = 0x001B7730; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_distance_and_room_gated_bank_one_actor_sound_candidate = 0x001B7760; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_actor_class_sound_with_optional_class_zero_randomization_candidate = 0x001B7880; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+test_actor_resource_record_byte_six_nonzero_candidate = 0x001B7950; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+read_actor_resource_record_signed_byte_seven_candidate = 0x001B7980; // type:func
+// src: COMMUNITY unverified community label (probable)
+request_spatial_actor_sound_in_bank_twelve_candidate = 0x001B79B0; // type:func
+// src: COMMUNITY unverified community label (probable)
+request_bank_one_sound_with_optional_position_candidate = 0x001B7A00; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+request_sound_with_default_gain_pan_and_pitch_candidate = 0x001B7A50; // type:func
+// src: COMMUNITY unverified community label (probable)
+attenuate_spatial_sound_then_request_or_change_candidate = 0x001B7A70; // type:func
+// src: COMMUNITY unverified community label (probable)
+initialize_four_room_sound_records_and_enqueue_room_cue_candidate = 0x001B7D60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+reserve_first_free_room_sound_record_with_position_and_attenuation_candidate = 0x001B7EA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_each_active_room_sound_record_callback_candidate = 0x001B7F70; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_one_room_sound_work_record_candidate = 0x001B7FD0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_all_four_room_sound_work_records_candidate = 0x001B7FE0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_sound_source_position_by_runtime_object_class_candidate = 0x001B8000; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_room_sound_final_variants_then_clear_work_pool_candidate = 0x001B80D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_room_sound_spatial_gain_pan_targets_with_four_call_ramps_candidate = 0x001B8230; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_room_sound_random_retrigger_and_periodic_spatial_refresh_candidate = 0x001B8510; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_stream_identifier_or_begin_prior_stream_transition_candidate = 0x001B87F0; // type:func
+// src: COMMUNITY unverified community label (probable)
+request_actor_voice_stream_when_loaded_and_channel_two_admits_candidate = 0x001B88D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_five_loaded_voice_archive_slot_bytes_candidate = 0x001B89B0; // type:func
+// src: COMMUNITY unverified community label (probable)
+play_collection_audio_descriptor_by_cue_stream_or_voice_archive_route_candidate = 0x001B89E0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+install_room_sound_section_as_bank_slot_three_candidate = 0x001B8AA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+install_room_sound_section_as_bank_slot_two_candidate = 0x001B8AB0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_voice_archive_slot_and_publish_loaded_identifier_byte_candidate = 0x001B8AC0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+dispatch_packed_actor_sound_byte_between_identity_and_class_routes_candidate = 0x001B8B40; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+test_related_actor_class_specific_flag_clear_candidate = 0x001B8BA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+route_packed_sound_byte_through_actor_or_class_nine_child_candidate = 0x001B8C60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_singleton_controller_vibration_state_candidate = 0x001B8D90; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+refresh_vibration_connection_and_clear_pattern_when_disconnected_candidate = 0x001B8DB0; // type:func
+// src: COMMUNITY unverified community label (probable)
+start_vibration_pattern_if_saved_option_and_connection_allow_candidate = 0x001B8E00; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+start_connected_vibration_pattern_without_saved_option_gate_candidate = 0x001B8E60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+send_zero_vibration_payload_and_clear_active_pattern_candidate = 0x001B8EB0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+stop_port_zero_controller_vibration_candidate = 0x001B8F00; // type:func
+// src: COMMUNITY unverified community label (probable)
+pack_and_submit_two_actuator_vibration_bytes_for_connected_port_candidate = 0x001B8F10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+advance_vibration_pattern_by_original_clock_step_candidate = 0x001B8F90; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_port_zero_vibration_pattern_with_saved_option_gate_candidate = 0x001B9060; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_or_advance_float_fullscreen_overlay_level_candidate = 0x001B9A60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+start_float_overlay_rise_with_session_shifted_duration_candidate = 0x001B9BA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+start_float_overlay_fall_with_session_shifted_duration_candidate = 0x001B9C30; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_gated_ui_overlay_blocks_candidate = 0x001B9CC0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+draw_float_fullscreen_overlay_with_quantized_alpha_candidate = 0x001B9DA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_float_overlay_state_and_status_candidate = 0x001B9E90; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+test_float_overlay_status_equals_63_candidate = 0x001B9EB0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_or_tick_integer_letterbox_bar_alpha_candidate = 0x001B9ED0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_top_and_bottom_letterbox_rectangles_in_640_by_448_canvas_candidate = 0x001BA060; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+start_letterbox_alpha_ramp_with_selected_direction_candidate = 0x001BA0B0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate = 0x001BA0F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+publish_type_two_cutscene_color_track_record_candidate = 0x001BA160; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+cancel_profile_fade_and_clear_fullscreen_fade_candidate = 0x001BA870; // type:func
+// src: COMMUNITY unverified community label (probable)
+begin_fullscreen_color_fade_with_reciprocal_step_candidate = 0x001BA8A0; // type:func
+// src: COMMUNITY unverified community label (probable)
+advance_fullscreen_fade_level_and_quantized_alpha_candidate = 0x001BA960; // type:func
+// src: COMMUNITY unverified community label (probable)
+draw_active_fullscreen_fade_rectangle_candidate = 0x001BAAB0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+is_fullscreen_fade_advancing_candidate = 0x001BAB70; // type:func
+// src: COMMUNITY unverified community label (probable)
+draw_brightness_adjustment_fullscreen_tint_candidate = 0x001BAB90; // type:func
+// src: COMMUNITY unverified community label (probable)
+dispatch_two_stage_frontend_transition_task_candidate = 0x001BAC60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_transition_frontend_services_then_secondary_subsystem_candidate = 0x001BAD20; // type:func
+// src: COMMUNITY unverified community label (probable)
+draw_transition_panel_from_status_texture_handle_candidate = 0x001BAD50; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+forward_frontend_transition_task_to_substate_runner_candidate = 0x001BAE10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+begin_transition_completion_service_pair_candidate = 0x001BAE20; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_hdd_install_context_and_sector_progress_denominator = 0x001BBB60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_hdd_install_phase_and_export_progress_and_status = 0x001BBCC0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+latch_hdd_install_minus_five_or_generic_error_and_cleanup = 0x001BBD30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+advance_hdd_install_after_partition_probe_zero_or_minus_two = 0x001BBD60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+format_created_hdd_partition_mount_it_and_reset_copy_progress = 0x001BC130; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+create_installed_resource_directory_and_write_bundle_descriptor_files = 0x001BC1E0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_disc_resource_files_to_hdd_in_chunks_and_publish_percentage = 0x001BC2F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+complete_hdd_install_and_publish_status_zero_progress_hundred = 0x001BC510; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+abort_hdd_install_close_nonzero_global_handles_and_reprobe = 0x001BC530; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_hdd_install_state_and_translate_partition_probe_errors = 0x001BC5A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+probe_deterministically_named_hdd_partition_path_operation_six = 0x001BC6F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+mount_named_hdd_partition_at_pfs_zero_with_original_mode_bits = 0x001BC720; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+unmount_pfs_zero_through_file_rpc_path_operation_twenty_one = 0x001BC770; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+format_disc_resource_path_and_uppercase_filename_suffix = 0x001BC780; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+format_pfs_zero_resource_path = 0x001BC7C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+format_hdd_partition_path_with_deterministic_eight_character_suffix = 0x001BC7D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+begin_deferred_disc_or_pfs_resource_root_transition = 0x001BC8C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_deferred_resource_root_switch_with_twenty_call_delay_and_result_latch = 0x001BC8F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+merge_indexed_sound_bank_metadata_sections_and_rebase_cross_bank_references = 0x001BCA40; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_card_work_context_and_create_slot_handles_until_backend_ready_candidate = 0x001BD8F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+pack_bcd_clock_into_card_timestamp_and_weekday_candidate = 0x001BD9D0; // type:func
+// src: COMMUNITY unverified community label (probable)
+create_card_profile_directory_and_optionally_set_attributes_candidate = 0x001BDF60; // type:func
+// src: COMMUNITY unverified community label (probable)
+create_card_profile_file_with_fixed_attributes_and_poll_candidate = 0x001BE0B0; // type:func
+// src: COMMUNITY unverified community label (probable)
+write_card_profile_file_from_context_buffer_and_poll_candidate = 0x001BE160; // type:func
+// src: COMMUNITY unverified community label (probable)
+delete_card_profile_path_and_poll_candidate = 0x001BE220; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+queue_card_command_three_for_selected_handle_and_poll_candidate = 0x001BE2D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+queue_card_command_four_for_selected_handle_and_poll_candidate = 0x001BE380; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_primary_profile_read_with_slot_metadata_and_size_checks_candidate = 0x001BE8D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_profile_directory_and_five_manifest_file_save_candidate = 0x001BEDD0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_card_command_three_task_and_publish_terminal_status_candidate = 0x001BF150; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_card_command_four_task_and_publish_terminal_status_candidate = 0x001BF1C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_profile_directory_removal_without_preflight_candidate = 0x001BF3A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+service_card_directory_listing_and_map_backend_error_codes_candidate = 0x001BF480; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+bind_optional_profile_asset_sections_and_compute_required_card_clusters_candidate = 0x001BF610; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+populate_card_icon_sys_titles_filenames_lighting_and_colors_candidate = 0x001BF710; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+decode_ff_xor_message_string_to_destination_candidate = 0x001BFFB0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_resident_interaction_prompt_string_unchecked_candidate = 0x001C0020; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+create_all_indexed_resource_message_lines_at_fixed_spacing_candidate = 0x001C0040; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_item_use_rejection_text_unchecked_candidate = 0x001C00E0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_inventory_action_help_text_unchecked_candidate = 0x001C0100; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_inventory_action_menu_label_unchecked_candidate = 0x001C0120; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_plain_yes_no_label_unchecked_candidate = 0x001C0140; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_default_character_name_unchecked_candidate = 0x001C0160; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_alternate_character_name_with_ninety_entry_check_candidate = 0x001C0180; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_second_default_character_name_table_unchecked_candidate = 0x001C01C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_memory_card_message_pointer_group_unchecked_candidate = 0x001C01E0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_hdd_status_message_pointer_group_unchecked_candidate = 0x001C0200; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_hdd_install_message_pointer_group_unchecked_candidate = 0x001C0220; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_frontend_mode_and_difficulty_label_unchecked_candidate = 0x001C0240; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_scenario_story_three_line_pointer_group_unchecked_candidate = 0x001C0260; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+get_results_heading_pointer_group_unchecked_candidate = 0x001C0280; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+decode_indexed_event_list_text_into_shared_buffer_candidate = 0x001C02A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+decode_indexed_special_item_text_into_shared_buffer_candidate = 0x001C02F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+draw_uppercase_color_tagged_text_with_optional_character_limit_candidate = 0x001C0340; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+draw_direct_uppercase_tagged_text_at_depth_minus_two_candidate = 0x001C0460; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_angle_tag_contents_and_return_after_closing_bracket_candidate = 0x001C05A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_font_character_run_until_single_byte_angle_opener_candidate = 0x001C0600; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+apply_uppercase_C_digit_tag_palette_with_fixed_alpha_candidate = 0x001C06A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_three_low_decimal_digits_as_two_byte_glyphs_without_terminator_candidate = 0x001C0720; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+draw_message_line_list_expanding_fixed_space_token_and_truncating_return_marker_candidate = 0x001C07C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+capture_8000_and_40_byte_tail_snapshot_sections_candidate = 0x001C35D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+capture_timestamp_settings_sections_and_encode_save_container_candidate = 0x001C3630; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+restore_snapshot_settings_notify_and_three_profile_flags_candidate = 0x001C36A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+restore_first_4234_byte_live_snapshot_section_candidate = 0x001C3700; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+encode_fixed_length_save_payload_with_rng_seed_and_halfword_checksum_candidate = 0x001C38E0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+decode_fixed_length_xor_profile_container_and_check_halfword_sum_candidate = 0x001C39A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_network_card_icon_asset_and_prepare_manifest_candidate = 0x001C3A60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_card_icon_asset_with_unbounded_cri_poll_and_prepare_manifest_candidate = 0x001C3B00; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+request_card_confirmation_sound_event_zero_bank_zero_candidate = 0x001C3BB0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+compare_two_channel_descriptor_bytes_selected_by_flag_80_candidate = 0x001C7A10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+find_first_inactive_fixed_slot_in_network_channel_pool = 0x001C7A50; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+copy_packet_into_fixed_slot_send_queue = 0x001C7FB0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+clear_network_service_request_byte = 0x001C8840; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+network_supervisor_readiness_probe_stub_return_one_001CCE30 = 0x001CCE30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+build_effect_movie_ipu_reference_dma_chain_in_uncached_alias = 0x001CFA00; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+start_effect_movie_ipu_input_chain_without_completion_wait = 0x001CFAA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+start_effect_movie_ipu_output_dma_for_block_count = 0x001CFAC0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+peek_effect_movie_control_byte_then_consume_eight_ipu_bits = 0x001CFAF0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+copy_effect_movie_output_to_texture_then_toggle_descriptor_flag = 0x001CFB60; // type:func
+// src: COMMUNITY unverified community label (probable)
+retain_or_register_texture_bytes_with_current_key_fallback_candidate = 0x001D0250; // type:func
+// src: COMMUNITY unverified community label (probable)
+normalize_scenario_relative_asset_key_range_candidate = 0x001D02B0; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_first_matching_asset_for_each_key_in_range_candidate = 0x001D0300; // type:func
+// src: COMMUNITY unverified community label (probable)
+release_asset_key_range_from_pair_table_candidate = 0x001D03A0; // type:func
+// src: COMMUNITY unverified community label (probable)
+set_current_asset_registry_key_candidate = 0x001D0440; // type:func
+// src: COMMUNITY unverified community label (probable)
+get_current_asset_registry_key_candidate = 0x001D0450; // type:func
+// src: COMMUNITY unverified community label (probable)
+find_asset_handle_at_offset_from_normalized_current_key_candidate = 0x001D0460; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_sixteen_model_texture_cache_slots_and_four_motion_payloads_candidate = 0x001D1750; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+mark_null_destination_model_acquisition_with_owner_bit31_candidate = 0x001D24C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+populate_cached_model_geometry_and_optional_skeleton_from_amo_or_nbd_candidate = 0x001D24E0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+construct_model_materials_parts_and_optional_skeleton_from_raw_sections_candidate = 0x001D2720; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_enemy_motion_group_variant_into_free_cache_slot_candidate = 0x001D2B90; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+reconcile_mode_one_asset_caches_against_two_requested_room_lists_candidate = 0x001D2DC0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_item_message_event_list_and_publish_buffer_candidate = 0x001D3500; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_special_item_message_table_and_publish_buffer_candidate = 0x001D3520; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_item_message_text_table_and_publish_buffer_candidate = 0x001D3540; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+prepare_actor_main_model_record_and_asset_registry_key_candidate = 0x001D35E0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+construct_room_descriptor_model_with_cache_flags_and_part_rollback_candidate = 0x001D3AE0; // type:func
+// src: COMMUNITY unverified community label (probable)
+load_room_object_resources_candidate = 0x001D3C30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+construct_scenario_object_bank_under_texture_key_2a00_candidate = 0x001D3D30; // type:func
+// src: COMMUNITY unverified community label (probable)
+load_room_script_and_event_data = 0x001D3E40; // type:func
+// src: COMMUNITY unverified community label (probable)
+construct_sparse_motion_rows_and_logical_to_token_row_map_candidate = 0x001D4880; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_common_player_motion_once_and_reset_pair_cursors_candidate = 0x001D4C40; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_numbered_common_and_active_character_motion_banks_candidate = 0x001D4CD0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_scenario_numbered_motion_table_into_sparse_bank_candidate = 0x001D4E10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+select_actor_texture_list_by_model_mode_identity_and_variant_candidate = 0x001D5030; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+release_common_ui_keys_one_through_five_then_compact_candidate = 0x001D53D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_six_demo_common_textures_and_export_registered_handles_candidate = 0x001D5400; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+release_common_ui_keys_one_through_six_then_compact_candidate = 0x001D54D0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_selection_texture_offsets_into_sequential_4200_keys_candidate = 0x001D5500; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_current_selection_texture_list_at_key_2000_candidate = 0x001D5640; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_current_selection_texture_list_at_key_2400_candidate = 0x001D5670; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_default_texture_list_at_key_2500_candidate = 0x001D56A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_indexed_cutscene_texture_list_at_key_3000_plus_eight_index_candidate = 0x001D56B0; // type:func
+// src: COMMUNITY unverified community label (probable)
+room_collision_load_adapter = 0x001D56F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+precompute_rooted_skeleton_matrices_into_two_indexed_workspaces_candidate = 0x001D5DE0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+precompute_per_root_skeleton_matrix_caches_candidate = 0x001D6230; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+build_root_to_palette_index_lists_for_two_skeleton_cache_modes_candidate = 0x001D6480; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+pack_raw_model_forest_engine_tail_adapter_candidate = 0x001D6670; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+convert_raw_curve_set_engine_tail_adapter_candidate = 0x001D6680; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+assign_six_slot_enemy_motion_bank_and_optional_second_bank_candidate = 0x001D6700; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_current_room_rdt_from_disk_or_archive_and_store_byte_count_candidate = 0x001D68C0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_relocate_and_dispatch_room_sections_through_owned_callback_table_candidate = 0x001D6960; // type:func
+// src: COMMUNITY unverified community label (probable)
+load_actor_selected_weapon_sound_bank_synchronously_candidate = 0x001D6BA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+queue_actor_selected_weapon_sound_bank_request_candidate = 0x001D6C30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_actor_character_voice_bank_into_slot_four_plus_actor_candidate = 0x001D6DD0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_s01_npc00_sound_bank_into_slot_thirteen_candidate = 0x001D6E20; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_current_scenario_common_sound_bank_into_slot_one_candidate = 0x001D6E30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate = 0x001D6EF0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_single_mode_navigation_resource_and_initialize_owned_overlay_consumers_candidate = 0x001D7090; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_scenario_message_binary_with_optional_u_variant_candidate = 0x001D7150; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_scenario_dm_event_file_into_selected_workspace_candidate = 0x001D7260; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+refresh_selected_spk_and_spm_actor_and_common_resource_tables_candidate = 0x001D7320; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_current_scenario_rtp_file_into_shared_route_buffer_candidate = 0x001D76A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+decode_nested_npc_set_file_into_at_most_sixty_four_spawn_records_candidate = 0x001D7720; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_scenario_enemy_placement_epp_or_write_minus_one_marker_candidate = 0x001D7B10; // type:func
+// src: COMMUNITY unverified community label (confirmed16-entry)
+load_missing_sixteen_lobby_texture_keys_from_owned_filename_table_candidate = 0x001D7B80; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+replace_lobby_room_texture_key_4010_from_resolved_room_number_candidate = 0x001D7C10; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_four_selected_lobby_player_textures_from_signed_byte_indices_candidate = 0x001D7CA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_selected_lobby_sound_bank_and_enqueue_2500_cue_candidate = 0x001D7D70; // type:func

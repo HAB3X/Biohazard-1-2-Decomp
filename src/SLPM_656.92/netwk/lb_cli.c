@@ -5,7 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of MH1's file is
    a declaration here. */
-#define CallBack_Event_PlazaName func_0054DE40
+#define CallBack_Event_PlazaName copy_selected_member_field_into_6cd4b4_record_candidate
 #define cnLBS_Read_PlazaName cnLBS_Get_RoomProperty
 #define RoomInfo PlazaInfo
 #define Lbs_MatchStart Lbs_MatchStart_hdr

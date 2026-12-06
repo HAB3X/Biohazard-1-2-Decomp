@@ -42,16 +42,16 @@ void Font_Printf(const char *fmt, ...);
  * first parameter, as in the line draws: only in this order do the callers
  * set up their arguments as the game's code does.
  */
-void func_001AE290(void);
+void initialize_render_state_if_flag_clear_candidate(void);
 void flSetRenderState(s32, s32);
 extern s32 D_0023C0A4;
 extern void (*D_0068AD30[])(void);
 
-void func_00576720(void) {
+void run_registered_browser_draw_callbacks_with_render_state_setup(void) {
     void (**fn)(void);
     s32 n;
 
-    func_001AE290();
+    initialize_render_state_if_flag_clear_candidate();
     flSetRenderState(0xD, 0);
     flSetRenderState(0x5F, 4);
     flSetRenderState(0x60, 0);
@@ -179,7 +179,7 @@ void BrowserDlg_DrawWindow(f32 x0, f32 y0, f32 x1, f32 y1);
 s32 chopLine(f32 *, f32 *, f32 *, f32 *);
 
 /* Draws page texture id whole at x, y, w by h. */
-void func_00577960(u16 id, f32 x, f32 y, f32 w, f32 h) {
+void draw_browser_dynamic_graphic_rectangle_from_handle_tables(u16 id, f32 x, f32 y, f32 w, f32 h) {
     Prim_DrawSprite(-1, D_0023C08C->texHandle[id], x, y, w, h, 0, 0, D_0023C08C->texWidth[id], D_0023C08C->texHeight[id]);
 }
 

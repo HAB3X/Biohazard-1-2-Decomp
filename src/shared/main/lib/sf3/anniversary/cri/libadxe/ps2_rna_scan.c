@@ -159,7 +159,7 @@ int PS2RNA_GetStartSmpl(void) {
 }
 
 /* Keeps a volume in -999..0 at +0x30. */
-void func_0013ED78(void *rna, int vol) {
+void set_PS2RNA_clamped_volume_attenuation_candidate(void *rna, int vol) {
     if (vol > 0) {
         vol = 0;
     }
@@ -169,7 +169,7 @@ void func_0013ED78(void *rna, int vol) {
     *(int *)((char *)rna + 0x30) = vol;
 }
 
-int func_0013EE30(void *rna, int n) {
+int get_PS2RNA_configured_channel_pan_candidate(void *rna, int n) {
     return *(int *)((char *)rna + n * 4 + 0x38);
 }
 
@@ -187,4 +187,122 @@ int PS2RNA_GetSjRmt(char *rna, int n) {
     int **sj = (int **)(rna + n * 4);
 
     return sj[2][1];
+}
+
+#define PS2RNA_MAX_OBJ 16
+extern ADXRNA_OBJ ps2rna_obj[PS2RNA_MAX_OBJ];
+extern char D_0021F430[], D_0021F458[], D_0021F480[]; /* the three error messages */
+
+/* Takes a free renderer for up to maxnch channels: an IOP stream per channel, the renderer on the IOP and the
+   transfers that feed it from the output joints. */
+// src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_Create
+ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
+    intptr_t snd_buf[4];
+    intptr_t rcv_buf[1];
+    PS2PSJ psj;
+    Sint32 i;
+    Sint32 j;
+    Sint32 k;
+    ADXRNA rna;
+
+    for (i = 0; i < PS2RNA_MAX_OBJ; i++) {
+        rna = &ps2rna_obj[i];
+
+        if (rna->used == 0) {
+            break;
+        }
+    }
+
+    if (i == PS2RNA_MAX_OBJ) {
+        return NULL;
+    }
+
+    memset(rna, 0, sizeof(ADXRNA_OBJ));
+    rna->maxnch = maxnch;
+
+    for (i = 0; i < maxnch; i++) {
+        psj = ps2rna_get_psj();
+        rna->psj[i] = psj;
+
+        if (psj == NULL) {
+            scePrintf(D_0021F430);
+
+            for (j = 0; j < maxnch; j++) {
+                psj = rna->psj[j];
+
+                if (psj != NULL) {
+                    ps2rna_release_psj(psj);
+                }
+            }
+
+            return NULL;
+        }
+    }
+
+    snd_buf[0] = maxnch;
+    snd_buf[1] = 0;
+
+    for (i = 0; i < maxnch; i++) {
+        snd_buf[2 + i] = rna->psj[i]->unk4;
+    }
+
+    rna->unk20 = DTX_CallUrpc(8, snd_buf, 4, rcv_buf, 1);
+
+    if (rna->unk20 == 0) {
+        scePrintf(D_0021F458);
+        return NULL;
+    }
+
+    for (i = 0; i < maxnch; i++) {
+        rna->dtr[i] = DTR_Create(sjo[i], rna->psj[i]->unk8);
+
+        if (rna->dtr[i] == 0) {
+            scePrintf(D_0021F480);
+
+            for (k = 0; k < maxnch; k++) {
+                if (rna->dtr[k] != 0) {
+                    DTR_Destroy(rna->dtr[k]);
+                }
+
+                if (rna->unk20 != 0) {
+                    snd_buf[0] = rna->unk20;
+                    DTX_CallUrpc(9, snd_buf, 1, NULL, 0);
+                }
+
+                if (rna->psj[k] != NULL) {
+                    ps2rna_release_psj(rna->psj[k]);
+                }
+            }
+
+            return NULL;
+        }
+    }
+
+    for (i = 0; i < maxnch; i++) {
+        rna->sjo[i] = sjo[i];
+    }
+
+    rna->unk30 = 0;
+    rna->unk31 = 0;
+    rna->num_chan = maxnch;
+    rna->unk33 = maxnch;
+    rna->out_vol = 0;
+    rna->unk40 = 0;
+    rna->unk54 = 0;
+    rna->unk58 = 0;
+    rna->unk5F = 0;
+    rna->unk5E = 0;
+
+    for (i = 0; i < maxnch; i++) {
+        rna->pan[i] = 0;
+        rna->unk4C[i] = 0;
+    }
+
+    rna->unk5C = 0;
+    rna->unk5D = 1;
+    rna->unk24 = 0;
+    rna->unk28 = SJ_GetNumData(sjo[0], 1) + SJ_GetNumData(sjo[0], 0);
+    rna->unk2C = 0x4000;
+    rna->used = 1;
+    return rna;
 }

@@ -37,7 +37,7 @@ extern PadWord D_00306418[];
 extern PadHalf D_00306430[], D_00306432[], D_00306434[], D_00306436[], D_00306438[], D_0030643A[], D_0030643C[],
     D_0030643E[];
 
-s32 func_001AF500(void);
+s32 get_session_mode_byte(void);
 s32 is_idle(void);
 extern s8 D_0023BB38[8];        /* per character: its pad */
 extern u8 D_0048BF7D[];         /* our player number */
@@ -175,7 +175,7 @@ void func_001AFA90(Ctrl *c) {
 
 /* A player's controls for this frame (at 0xF78): online ours from pad 0, offline from the
    character's pad (partners have none); confirm/cancel/... mapped by the button layout. */
-void func_001AFC60(DrawObjFull *p) {
+void copy_mapped_input_to_actor(DrawObjFull *p) {
     Ctrl *c;
     u32 cur;
     u32 v;
@@ -186,7 +186,7 @@ void func_001AFC60(DrawObjFull *p) {
     s32 n;
 
     pad = 0;
-    if (func_001AF500() == 1) {
+    if (get_session_mode_byte() == 1) {
         if (p->kind != D_0048BF7D[0]) {
             return;
         }
@@ -231,7 +231,7 @@ void func_001AFC60(DrawObjFull *p) {
 }
 
 #ifdef NON_MATCHING   /* register use and the order of the loads differ */
-void func_001AFE90(void) {
+void build_menu_input_snapshot_and_layout_remapped_press_mask_candidate(void) {
     u32 v;
     u32 t0;
     u32 t1;

@@ -119,7 +119,7 @@ void func_00347590(DrawObjFull *o, s32 i) {
    scaled by x / y, fractional part kept. */
 extern f32 D_00306338[3];       /* the camera */
 extern f32 D_00306344[3];       /* what it looks at */
-f32 func_00191BD0(f32 x);
+f32 fractional_part_discarding_integer_component(f32 x);
 u32 func_00340140(const f32 *a, const f32 *b);
 u32 func_00340190(const f32 *a, const f32 *b);
 
@@ -133,6 +133,6 @@ void func_00347040(f32 x, f32 y, f32 *v, f32 *outA, f32 *outB) {
     b = (f32)(func_00340190(D_00306344, D_00306338) & 0xFFFF) / 65536.0f;
     c = (f32)((0x10000 - func_00340140(v, D_00306338)) & 0xFFFF) / 65536.0f;
     d = (f32)(func_00340190(v, D_00306338) & 0xFFFF) / 65536.0f;
-    *outA = func_00191BD0(x * (a + c));
-    *outB = func_00191BD0(y * (b + d));
+    *outA = fractional_part_discarding_integer_component(x * (a + c));
+    *outB = fractional_part_discarding_integer_component(y * (b + d));
 }

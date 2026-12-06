@@ -375,6 +375,43 @@ int dvci_analysis_flist(char *buf, char *list, int listlen, int n, int nameLen) 
     return count;
 }
 
+extern char D_0021E9B0[], D_0021E9E0[]; /* the two warnings about a missing buffer and a zero size */
+extern char dvg_rbuf[];
+extern int dvg_ci_dbg_out_lv;
+
+/* Reads the file list in list (listlen bytes) into the file cache in buf; the bytes of buf used. */
+// src: DW4 src/cri/dvci.c dvCiSetFcache
+int dvCiSetFcache(char *list, int listlen, char *buf, unsigned int size, int nameLen) {
+    int n;
+    int found;
+
+    memset(dvg_rbuf, 0, 4096);
+    if (dvg_flist_tbl.files != 0) {
+        dvci_init_flist();
+    }
+    if (list == 0 || buf == 0 || listlen == 0 || size == 0) {
+        dvci_init_flist();
+    }
+    if (list == 0) {
+        return 0;
+    }
+    if (buf == 0) {
+        if (dvg_ci_dbg_out_lv == 0) {
+            scePrintf(D_0021E9B0, 0);
+        }
+        return 0;
+    }
+    if (listlen == 0 || size == 0) {
+        if (dvg_ci_dbg_out_lv == 0) {
+            scePrintf(D_0021E9E0, 0);
+        }
+        return 0;
+    }
+    n = dvci_analysis_flist(buf, list, listlen, size / (nameLen + 9), nameLen);
+    found = search_fstate((DvCiFileLoc *)buf, n);
+    return size / (nameLen + 9) * 8 + found * (nameLen + 1);
+}
+
 int dvci_get_fstate(const char *name, sceCdlFILE *fp);
 
 // src: DW4 src/cri/dvci.c dvCiIsExistFcache

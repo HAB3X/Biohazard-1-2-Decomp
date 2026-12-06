@@ -106,6 +106,6 @@ int bcd_to_int(unsigned char *p) {
 
 /* likely: bcd_to_int (high; the same instructions, a second copy that sceGetTime calls; name held: already a symbol of
    the game) */
-int func_007040F8(unsigned char *p) {
+int decode_one_packed_bcd_byte_without_digit_validation(unsigned char *p) {
     return (*p >> 4) * 10 + (*p & 0xF);
 }

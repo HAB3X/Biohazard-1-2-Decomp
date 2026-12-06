@@ -69,7 +69,7 @@ int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsig
     unsigned int stop;
     for (n = 0; n < ring->count; n++) {
         item = &ring->items[rd];
-        start = item->addr;
+        start = (unsigned int)item->addr;
         stop = start + item->size;
         if (stop <= end) {
             if (pos >= start && pos < stop) {

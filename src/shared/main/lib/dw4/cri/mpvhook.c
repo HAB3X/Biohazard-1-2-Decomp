@@ -5,10 +5,10 @@
    Everything else of the file is a
    declaration here. */
 
-#define mpvhook_Create func_00150000
-#define mpvhook_DecodeFrm func_0014FFB0
-#define mpvhook_Destroy func_00150058
-#define mpvhook_Init func_0014FFD8
+#define mpvhook_Create create_installed_M2V_pooled_handle_or_zero_candidate
+#define mpvhook_DecodeFrm initialize_installed_M2V_backend_pool_or_zero_candidate
+#define mpvhook_Destroy invoke_installed_M2V_default_noop_hook_or_zero_candidate
+#define mpvhook_Init invoke_installed_M2V_shutdown_noop_or_zero_candidate
 #define mpvhook_fn_Create m2vapi_Create
 #define mpvhook_fn_DecodeFrm m2vapi_Init
 #include "dw4/cri/mpv.h"

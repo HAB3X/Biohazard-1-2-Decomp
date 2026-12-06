@@ -19,7 +19,7 @@ void ADXPS2_SetupDvdFs(void *prm);
 void ADXPS2_LoadFileListHst(FsListParam *prm);
 s32 ADXPS2_LoadFileListDvd(FsListParam *prm);
 void ADXM_SetCbErr(void (*cb)(void), void *obj);   /* ADX user v-sync callback */
-void func_0012C1E0(s32 mode);
+void set_both_htci_and_dvci_diagnostic_verbosity_words(s32 mode);
 s32 func_001A8300(const char *name);
 void func_001CF5C0(void);
 
@@ -68,8 +68,8 @@ extern const char *D_002147D0[];  /* NETBIO02.DAT: MOVIE001_AFS, ... */
 extern void *D_00306618[];       /* ROMDATA.AFS partition info buffer */
 extern const char *D_002147F0[];
 extern char D_0022ECD0[];        /* "romdata.afs" */
-void func_001AA690(void);
-void func_001AA5A0(void);
+void initialize_bgm_and_player_voice_archive_descriptors_candidate(void);
+void initialize_adxsnd_archive_descriptor_candidate(void);
 extern const char *D_00239F40[2];
 extern s32 D_00239F48[2];        /* number of files in each */
 extern u8 D_002939D0[];
@@ -111,7 +111,7 @@ void func_001A7DF0(const char *host, const char *dvd) {
     }
     ADXPS2_SetupThrd(NULL);
     D_0023BAF4 = 1;
-    func_0012C1E0(2);
+    set_both_htci_and_dvci_diagnostic_verbosity_words(2);
 }
 
 void func_001A80C0(void) {
@@ -202,7 +202,7 @@ void func_001A8BD0(void) {
 }
 
 /* Index of an archive in one of the name tables ("R001.AFS" -> "R001_AFS"), -1 if not there. */
-s32 func_001A8D30(const char *path) {
+s32 find_data_archive_member_by_normalized_basename_candidate(const char *path) {
     char name[0x20];
     char *p;
     s32 i;
@@ -233,7 +233,7 @@ s32 func_001A8D30(const char *path) {
     return -1;
 }
 
-s32 func_001A8EF0(const char *path) {
+s32 find_audio_archive_member_by_normalized_basename_candidate(const char *path) {
     char name[0x20];
     char *p;
     s32 i;
@@ -265,11 +265,11 @@ s32 func_001A8EF0(const char *path) {
 }
 
 #ifdef VERSION_F2
-s32 func_001A8FD0(const char *path) {
+s32 find_movie_archive_member_by_normalized_basename_candidate(const char *path) {
     return -1;      /* File 2 never looks the name up */
 }
 #else
-s32 func_001A8FD0(const char *path) {
+s32 find_movie_archive_member_by_normalized_basename_candidate(const char *path) {
     char name[0x20];
     char *p;
     s32 i;
@@ -303,26 +303,26 @@ s32 func_001A8FD0(const char *path) {
 
 /* Make partition `ptid` out of the archive `name` inside NETBIO0x.DAT (`afs` 0, 1 or 2) and wait
    for it. */
-void func_001A8E10(const char *name, void *ptinfo, s32 ptid, s32 afs) {
+void load_named_nested_archive_partition_and_poll_ready_candidate(const char *name, void *ptinfo, s32 ptid, s32 afs) {
     s32 fid;
 
     switch (afs) {
     case 0:
-        fid = func_001A8D30(name);
+        fid = find_data_archive_member_by_normalized_basename_candidate(name);
         if (fid < 0) {
             return;
         }
         ADXF_LoadPtFromAfsNw(ptid, 10, fid, ptinfo);
         break;
     case 1:
-        fid = func_001A8EF0(name);
+        fid = find_audio_archive_member_by_normalized_basename_candidate(name);
         if (fid < 0) {
             return;
         }
         ADXF_LoadPtFromAfsNw(ptid, 13, fid, ptinfo);
         break;
     case 2:
-        fid = func_001A8FD0(name);
+        fid = find_movie_archive_member_by_normalized_basename_candidate(name);
         if (fid < 0) {
             return;
         }
@@ -333,8 +333,8 @@ void func_001A8E10(const char *name, void *ptinfo, s32 ptid, s32 afs) {
     } while (ADXF_GetPtStat(ptid) != 3);
 }
 
-void func_001A90B0(const char *name, RoomPart *part, s32 unused) {
-    func_001A8E10(name, part->ptinfo, part->ptid, 0);
+void load_default_data_archive_from_work_record_candidate(const char *name, RoomPart *part, s32 unused) {
+    load_named_nested_archive_partition_and_poll_ready_candidate(name, part->ptinfo, part->ptid, 0);
 }
 
 void func_001A9450(void) {
@@ -355,43 +355,43 @@ void func_001A9450(void) {
 #else
     D_0023BAFC->count = 0x540;
 #endif
-    func_001A90B0(D_0022ECD0, D_0023BAFC, 0x6000);
-    func_001AA690();
-    func_001AA5A0();
+    load_default_data_archive_from_work_record_candidate(D_0022ECD0, D_0023BAFC, 0x6000);
+    initialize_bgm_and_player_voice_archive_descriptors_candidate();
+    initialize_adxsnd_archive_descriptor_candidate();
 }
 
 /* The two sound archives that stay loaded: ADXSND.AFS and BGM.AFS (partitions 0 and 1).
    File 2's addresses of this function and the next are the other way round. */
 #ifdef VERSION_F2
-void func_001AA5A0(void) {
+void initialize_adxsnd_archive_descriptor_candidate(void) {
 #else
-void func_001AA690(void) {
+void initialize_bgm_and_player_voice_archive_descriptors_candidate(void) {
 #endif
     s32 i = 0;
     u8 *ptinfo = D_002939D0;
 
     do {
-        func_001A8E10(D_00239F40[i], ptinfo, i, 1);
+        load_named_nested_archive_partition_and_poll_ready_candidate(D_00239F40[i], ptinfo, i, 1);
         ptinfo += ((D_00239F48[i] + 1) * 4 + 0x11C) & ~3;
         i++;
     } while (i < 2);
 }
 
 #ifdef VERSION_F2
-void func_001AA690(void) {
+void initialize_bgm_and_player_voice_archive_descriptors_candidate(void) {
 #else
-void func_001AA5A0(void) {
+void initialize_adxsnd_archive_descriptor_candidate(void) {
 #endif
-    func_001A8E10(D_002319C0, D_00294E20, 3, 1);
+    load_named_nested_archive_partition_and_poll_ready_candidate(D_002319C0, D_00294E20, 3, 1);
 }
 
-void func_001AA7C0(void) {
+void empty_adjacent_archive_startup_hook_candidate(void) {
 }
 
 void func_001AB8F0(void) {
 }
 
-void func_001AB900(void) {
+void initialize_dvd_filesystem_movie_cri_error_callback_and_nested_archives(void) {
     func_001A7DF0(NULL, D_00231AE0);
     func_001CF5C0();
     ADXT_Init();
@@ -399,7 +399,7 @@ void func_001AB900(void) {
     D_003065A7[0] = 1;
     func_001A8140(-1);
     func_001A8BD0();
-    func_001AA7C0();
+    empty_adjacent_archive_startup_hook_candidate();
 }
 
 /* Sets the host file system up again with root host (prefix for the room archive), and the DVD one when it has a

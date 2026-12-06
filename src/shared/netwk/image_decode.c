@@ -36,7 +36,7 @@ void Img_InitHeap(void);
 void Png_ReadRow(u8 *dst);
 s32 Img_TexWidth(s32 w, s32 h);
 s32 plPNGSetContextFromImage(Image *img, u8 *data);
-s32 Img_TexSize(s32 n);
+static s32 Img_TexSize(s32 n);
 u32 Png_CreatePalette(s32 mode);
 void Png_ReadImage(Image *img, u8 *dst);
 
@@ -288,7 +288,7 @@ s32 Img_TexWidth(s32 w, s32 h) {
 
 /* A texture size for n: n itself for 32 .. 512, else the next of them. */
 // src: MH2 0x00752860
-s32 Img_TexSize(s32 n) {
+static s32 Img_TexSize(s32 n) {
     s32 r;
 
     switch (n) {
@@ -371,10 +371,6 @@ s32 plBMPSetContextFromImage(Image *img, BmpHeader *bmp) {
     return 1;
 }
 
-void Bmp_ReadImage(Image *img, u8 *dst, u8 *bits, s32 depth, u16 w, u16 h, BmpHeader *bmp);
-
-s32 Bmp_CreateTexture(u8 *bmp, s32 mode, u16 *w, u16 *h);
-
 extern u8 gClutOrder[32];
 
 u8 *bmp_pixel_data_offset(u8 *p) {
@@ -395,9 +391,88 @@ s32 func_005C7050(s8 *p) {
     return 0;
 }
 
+/* Copies a BMP's bottom-up pixels (24-bit BGR as RGB, or 8-bit indices) into img, rows padded to 4 bytes; zeros
+   past the source's w by h. */
+void copy_bottom_up_bmp_rows_with_padding_and_bgr_swap(Image *img, u8 *dst, u8 *src, s32 depth, u16 w, u16 h, BmpHeader *bmp) {
+    s32 pad;
+    s32 x;
+    s32 y;
+    s32 stride;
+    u8 *p;
+    u8 b;
+    u8 g;
+    u8 r;
+
+    switch (depth) {
+    case 24:
+        pad = w % 4;
+        stride = w * 3 + pad;
+        for (y = 0; y < img->height; y++) {
+            if (h <= y) {
+                for (x = 0; x < img->width; x++) {
+                    dst[0] = 0;
+                    dst[1] = 0;
+                    dst[2] = 0;
+                    dst += 3;
+                }
+            } else {
+                for (x = 0; x < img->width; x++) {
+                    if (w <= x) {
+                        dst[0] = 0;
+                        dst[1] = 0;
+                        dst[2] = 0;
+                        dst += 3;
+                    } else {
+                        p = src + x * 3 + stride * (h - 1 - y);
+                        b = p[0];
+                        g = p[1];
+                        r = p[2];
+                        dst[0] = r;
+                        dst[1] = g;
+                        dst[2] = b;
+                        dst += 3;
+                    }
+                }
+            }
+        }
+        break;
+    case 8:
+        stride = w % 4;
+        if (stride != 0) {
+            stride = 4 - stride;
+        }
+        stride += w;
+        for (y = 0; y < img->height; y++) {
+            if (h <= y) {
+                for (x = 0; x < img->width; x++) {
+                    *dst++ = 0;
+                }
+            } else {
+                for (x = 0; x < img->width;) {
+                    if (w <= x) {
+                        for (; x < img->width; x++) {
+                            *dst++ = 0;
+                        }
+                        break;
+                    } else {
+                        /* match: src + x before the row offset; as src[x + ...] mwcc adds the row first */
+                        *dst++ = *(u8 *)((u32)(src + x) + stride * (h - 1 - y));
+                        x++;
+                    }
+                }
+            }
+        }
+        break;
+    }
+}
+
 /* The palette of an 8-bit BMP as a palette handle (256 colours in the
  * GS's CLUT order, from BGRA). */
-u32 func_005C6230(s32 mode, u8 *bmp) {
+#ifdef VERSION_F2
+#define upload_256_bmp_palette_entries_to_swizzled_native_clut func_005BE110
+void release_registered_palette_index_without_local_graphics_drain_candidate(u32 no);
+#endif
+u32 upload_256_bmp_palette_entries_to_swizzled_native_clut(s32 mode, u8 *bmp) {
     Image img;
     u32 handle;
     TexRec *t;
@@ -420,6 +495,12 @@ u32 func_005C6230(s32 mode, u8 *bmp) {
     img.pitch = img.bpp * img.width;
     Pal_SetupRec(&img, handle, mode);
     t->mem = Mem_Alloc(t->size, 2);
+#ifdef VERSION_F2
+    if (t->mem == NULL) {
+        release_registered_palette_index_without_local_graphics_drain_candidate((handle & 0xFFFF0000) >> 16);
+        return 0;
+    }
+#endif
     pal = Mem_GetAddr(t->mem);
     src = bmp + 0x36;
     for (i = 0; i < 0x100; i++) {
@@ -431,7 +512,88 @@ u32 func_005C6230(s32 mode, u8 *bmp) {
         src += 4;
     }
     Pal_Upload(handle, mode);
+#ifndef VERSION_F2
     flPS2ReleaseSystemMemory(t->mem);
+#endif
+    return handle;
+}
+
+#ifdef VERSION_F2
+#define Bmp_CreateTexture load_bmp_texture
+#else
+#define Bmp_CreateTexture func_005C6420
+#endif
+extern TexRec flTexture[];       /* the texture records (mh2/texture.h gTexRecs) */
+u32 upload_256_bmp_palette_entries_to_swizzled_native_clut(s32 mode, u8 *bmp);
+void func_19CCB0(u32 handle);
+#ifdef VERSION_F2
+void gs_free_texture_handle(u32 handle);
+#endif
+
+/* match: Img_TexSize is static above, so mwcc keeps &img.height in t0 across its call.
+   Makes a texture (and, for 8-bit images, a palette) from a BMP: handle, -1 none free or unusable, -2 not a BMP,
+   -3 no texture info. */
+s32 Bmp_CreateTexture(u8 *bmp, s32 mode, u16 *w, u16 *h) {
+    Image img;
+    u16 width;
+    u16 height;
+    u32 handle;
+    TexRec *t;
+    s32 bits;
+    u32 pal;
+
+    handle = Tex_FindFree();
+    if (handle == 0) {
+        return -1;
+    }
+    t = &flTexture[(handle & 0xFFFF) - 1];
+    if (plBMPSetContextFromImage(&img, (BmpHeader *)bmp) == 0) {
+        return -2;
+    }
+    width = img.width;
+    height = img.height;
+    img.height = Img_TexSize(img.height);
+    img.width = Img_TexWidth(img.width, img.height);
+    if (flPS2GetTextureInfoFromContext(&img, 1, handle, mode) == 0) {
+        return -3;
+    }
+    t->mem = Mem_Alloc(t->size, 2);
+#ifdef VERSION_F2
+    if (t->mem == NULL) {
+        gs_free_texture_handle(handle);
+        return -1;
+    }
+#endif
+    copy_bottom_up_bmp_rows_with_padding_and_bgr_swap(&img, Mem_GetAddr(t->mem), bmp_pixel_data_offset(bmp), bits = ((BmpHeader *)bmp)->bitCount, width,
+                  height, (BmpHeader *)bmp);
+    flPS2CreateTextureHandle(handle, mode);
+#ifdef VERSION_F2
+    /* File 2 keeps the pixels when it succeeds and gives up when the palette fails */
+    if (bits == 8) {
+        pal = func_005BE110(mode, bmp);
+        if (pal == 0) {
+            Mem_Free(t->mem);
+            gs_free_texture_handle(handle);
+            return -1;
+        }
+        handle |= pal;
+    }
+#else
+    if (t->mode != 4 && bits == 8) {
+        handle |= upload_256_bmp_palette_entries_to_swizzled_native_clut(mode, bmp);
+    }
+    Mem_Free(t->mem);
+    if (t->mode == 4) {
+        Pal_ReleaseKeep(handle & 0xFFFF);
+        pal = (handle & 0xFFFF0000) >> 16;
+        if (pal != 0) {
+            func_19CCB0(pal);
+        }
+        return -1;
+    }
+#endif
+    *w = width;
+    *h = height;
     return handle;
 }
 

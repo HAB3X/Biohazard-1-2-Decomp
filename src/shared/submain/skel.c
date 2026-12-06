@@ -12,7 +12,7 @@ extern DrawObjFull D_00476DD0[8];
 extern Npc *D_0023BE04;             /* the NPCs */
 extern Thing *D_0023BDF4;           /* the things */
 extern Thing *D_0023BCCC;           /* the thing being done */
-void func_005A6720(void *o);
+void adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate(void *o);
 void func_005A5BA0(void *o);
 void func_00346B30(void *o);
 void Char_PlaceHandItem(void *o, u8 item, s32 bone);
@@ -51,7 +51,7 @@ void func_00346810(void) {
         p->unk80[1] = p->unk38[1];
         p->unk80[2] = p->unk38[2];
         SKEL_SCALE(p);
-        func_005A6720(p);
+        adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate(p);
         if (!(p->unk54A & 0x12)) {
             func_005A5BA0(p);
         } else {
@@ -73,7 +73,7 @@ void func_00346900(void) {
         n->unk80[1] = n->unk38[1];
         n->unk80[2] = n->unk38[2];
         SKEL_SCALE(n);
-        func_005A6720(n);
+        adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate(n);
         func_00346B30(n);
         Char_PlaceHandItem(n, n->unkC7C, 0x13);
     }
@@ -95,7 +95,7 @@ void func_00346990(void) {
                 break;
             }
         case 0x1B:
-            func_005A6720(D_0023BCCC);
+            adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate(D_0023BCCC);
             break;
         case 0x38:
             if (D_0023BCCC->unk4 == 0) {
@@ -121,7 +121,7 @@ void func_00346990(void) {
 void func_00346AD0(DrawObjFull *o) {
     if (o->active != 0) {
         SKEL_SCALE(o);
-        func_005A6720(o);
+        adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate(o);
         func_00346B30(o);
     }
 }
@@ -131,7 +131,7 @@ void func_00346B90(DrawObjFull *o) {
     flvecApplyMat33((f32 *)((u8 *)o + 0x1CC), o->unk1AC, (f32 *)((u8 *)o + 0x50));
 }
 
-void func_00192BE0(void *b, f32 *parent);
+void rebuild_node_tree_matrices_with_unit_parent_scale_adapter(void *b, f32 *parent);
 
 /* Poses o's skeleton from its matrix (0x50) and its motion. */
 void func_00346B30(void *p) {
@@ -141,8 +141,8 @@ void func_00346B30(void *p) {
     switch (o->type) {
     case 0:
     case 1:
-        func_00192BE0(*b, (f32 *)((u8 *)o + 0x50));
+        rebuild_node_tree_matrices_with_unit_parent_scale_adapter(*b, (f32 *)((u8 *)o + 0x50));
         return;
     }
-    func_00192BE0(*b, (f32 *)((u8 *)o + 0x50));
+    rebuild_node_tree_matrices_with_unit_parent_scale_adapter(*b, (f32 *)((u8 *)o + 0x50));
 }

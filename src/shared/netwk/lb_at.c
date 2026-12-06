@@ -56,7 +56,7 @@ void BsBody10_WaitCancel5(void);
 
 void func_0056C790();
 // src: MH1 0x005F3AB0 (the code of MH1's BsBody08_WaitCancel3; calls func_0056C790)
-void func_00562ED0(void) {
+void route_browser_dialog_reset_action(void) {
     u8 a0;
     MoveAndTransSet();
     a0 = bsSys->x2E;
@@ -74,7 +74,7 @@ void CheckAllImages(void);
 void BsUrlSet(void *, void *);
 void func_0056DFE0(void *);
 
-void func_00562F30(void) {
+void route_browser_dialog_url_request_action(void) {
     MoveAndTransSet();
     switch (D_0023C090->x2E) {
     case 8:
@@ -89,7 +89,7 @@ void func_00562F30(void) {
 }
 
 // src: MH1 0x005F3AB0 (the code of MH1's BsBody08_WaitCancel3; calls func_00568570)
-void func_00562FC0(void) {
+void route_browser_dialog_confirm_to_5940c0(void) {
     u8 a0;
     MoveAndTransSet();
     a0 = bsSys->x2E;

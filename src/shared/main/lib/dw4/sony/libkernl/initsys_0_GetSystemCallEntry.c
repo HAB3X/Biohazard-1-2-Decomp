@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
-#define Copy func_0011D468
+#define Copy Copy_kernel_wrapper_candidate_0011D468
 #include "dw4/support/eekernel.h"
 #include "dw4/sony/libkernl.h"
 

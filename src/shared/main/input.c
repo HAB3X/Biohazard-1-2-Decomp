@@ -24,7 +24,7 @@ extern PadCfg D_00223780[]; /* default analog setting */
 extern PadCfg D_0023BAB0[1];
 void flPADWorkClear(void);
 void flPADConfigSet(PadCfg *cfg, s32 i);
-s32 func_001A12B0(s32 n);
+s32 test_raw_port_status_and_nonreserved_device_id_candidate(s32 n);
 
 // src: MH1 0x00195700
 s32 PADDeviceInit(void) {
@@ -133,7 +133,7 @@ void flPADConfigSet(PadCfg *cfg, s32 i) {
 
 /* Pad n is connected (type 0x8000: none). */
 /* likely: flPADValid (medium; automodellista near match; reports whether pad n is connected) */
-s32 func_001A12B0(s32 n) {
+s32 test_raw_port_status_and_nonreserved_device_id_candidate(s32 n) {
     if (D_0023BAB8[n].status == 0) {
         return 0;
     }

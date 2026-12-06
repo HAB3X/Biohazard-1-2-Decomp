@@ -4,8 +4,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define func_00145DA8 func_00186D48
-#define func_00145E38 func_00186E90
+#define func_00145DA8 read_libmc2_cluster_from_bulk_cache_or_scaled_backend
+#define func_00145E38 delegate_libmc2_single_cluster_read_through_bulk_cache
 void func_00145DA8();
 
 

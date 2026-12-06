@@ -159,6 +159,31 @@ void SFDEB_InitTst(char *buf, int size)  {
     sftst_debout_siz = size;
 }
 
+extern char *sftst_debout_buf;
+extern int sftst_debout_siz;
+extern char *sftst_debout_write;
+extern char *sftst_debout_round;
+
+/* The CSV column header the debug output begins with. */
+typedef struct SftstColumns {
+    char s[0x112];
+} SftstColumns;
+extern SftstColumns D_002227E0;
+
+/* Empties the debug output buffer and writes the column header; later rows wrap round to after it. */
+// src: DW4 src/cri/sfdtst.c sftst_DebInit
+void sftst_DebInit(void)  {
+    SftstColumns columns = D_002227E0;
+
+    if (sftst_debout_buf != 0) {
+        memset(sftst_debout_buf, 0, sftst_debout_siz);
+        sftst_debout_write = sftst_debout_buf;
+        strcpy(sftst_debout_write, columns.s);
+        sftst_debout_write += strlen(columns.s);
+        sftst_debout_round = sftst_debout_write;
+    }
+}
+
 void sftst_DebInit(void);
 
 extern SfdTst *sftst_last;

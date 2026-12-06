@@ -7,6 +7,16 @@
 #ifdef VERSION_F2   /* File 2's names for these */
 #define SFX_GetTypeInterlace func_0017D388
 #endif
+#ifdef VERSION_F2   /* File 2's names for these */
+#define D_002215C0 f2_D_002281C0
+#define D_002215F8 D_002281F8
+#define D_00221630 D_00228230
+#define D_00221668 D_00228268
+#define D_00221708 D_00228308
+#define D_00221740 f2_D_00228340
+#define D_00221778 D_00228378
+#define D_002217B0 D_002283B0
+#endif
 #include "dw4/cri/sfx_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
@@ -76,6 +86,105 @@ void mwPlyFxCnvFrmZ32(MwsfdPly *ply, MwsfdFrm *frm, int arg)
         sfx = MWSFSFX_GetSfxHn(ply);
         mwsfsfx_CnvFrmInfToSfx(ply, frm, &prm);
         SFX_CnvFrmZ32(sfx, &prm, arg);
+    }
+}
+
+extern char D_002215C0[], D_002215F8[];
+void SFX_CnvFrmARGB8888(SfxHn *hn, SfxFrame *frm, void *buf);
+
+/* Converts the frame from mwPlyGetCurFrm to the output format. */
+// src: RE4 CubeEvil4 src/lib/mwsfx_ARGB8888PLN.c mwPlyFxCnvFrmARGB8888
+void mwPlyFxCnvFrmARGB8888(MwsfdPly *ply, MwsfdFrm *frm, void *buf) {
+    SfxFrame prm;
+    void *sfx;
+
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(D_002215C0);
+    } else if (frm->bufadr == 0) {
+        MWSFSVM_Error(D_002215F8);
+    } else {
+        sfx = MWSFSFX_GetSfxHn(ply);
+        mwsfsfx_CnvFrmInfToSfx(ply, frm, &prm);
+        SFX_CnvFrmARGB8888(sfx, &prm, buf);
+    }
+}
+
+extern char D_00221630[], D_00221668[];
+void SFX_CnvFrmYUV422(SfxHn *hn, SfxFrame *frm, void *buf);
+
+/* Converts the frame from mwPlyGetCurFrm to the output format (the shape of mwPlyFxCnvFrmZ16). */
+void mwPlyFxCnvFrmYUV422(MwsfdPly *ply, MwsfdFrm *frm, void *buf) {
+    SfxFrame prm;
+    void *sfx;
+
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(D_00221630);
+    } else if (frm->bufadr == 0) {
+        MWSFSVM_Error(D_00221668);
+    } else {
+        sfx = MWSFSFX_GetSfxHn(ply);
+        mwsfsfx_CnvFrmInfToSfx(ply, frm, &prm);
+        SFX_CnvFrmYUV422(sfx, &prm, buf);
+    }
+}
+
+extern char D_00221698[], D_002216D0[];
+void SFX_CnvFrmY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *cbuf);
+
+/* Converts the frame from mwPlyGetCurFrm to the output format. */
+// src: RE4 CubeEvil4 src/lib/mwsfx_Y84C44.c mwPlyFxCnvFrmY84C44
+void mwPlyFxCnvFrmY84C44(MwsfdPly *ply, MwsfdFrm *frm, void *ybuf, void *cbuf) {
+    SfxFrame prm;
+    void *sfx;
+
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(D_00221698);
+        return;
+    }
+    if (frm->bufadr == 0) {
+        MWSFSVM_Error(D_002216D0);
+        return;
+    }
+    sfx = MWSFSFX_GetSfxHn(ply);
+    mwsfsfx_CnvFrmInfToSfx(ply, frm, &prm);
+    SFX_CnvFrmY84C44(sfx, &prm, ybuf, cbuf);
+}
+
+extern char D_00221708[], D_00221740[];
+void SFX_CnvFrmARGB8888Mb(SfxHn *hn, SfxFrame *frm, void *buf);
+
+/* Converts the frame from mwPlyGetCurFrm to the output format (the shape of mwPlyFxCnvFrmZ16). */
+void mwPlyFxCnvFrmMbARGB8888(MwsfdPly *ply, MwsfdFrm *frm, void *buf) {
+    SfxFrame prm;
+    void *sfx;
+
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(D_00221708);
+    } else if (frm->bufadr == 0) {
+        MWSFSVM_Error(D_00221740);
+    } else {
+        sfx = MWSFSFX_GetSfxHn(ply);
+        mwsfsfx_CnvFrmInfToSfx(ply, frm, &prm);
+        SFX_CnvFrmARGB8888Mb(sfx, &prm, buf);
+    }
+}
+
+extern char D_00221778[], D_002217B0[];
+void SFX_CnvFrmRGB888(SfxHn *hn, SfxFrame *frm, void *buf);
+
+/* Converts the frame from mwPlyGetCurFrm to the output format (the shape of mwPlyFxCnvFrmZ16). */
+void mwPlyFxCnvFrmRGB888(MwsfdPly *ply, MwsfdFrm *frm, void *buf) {
+    SfxFrame prm;
+    void *sfx;
+
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(D_00221778);
+    } else if (frm->bufadr == 0) {
+        MWSFSVM_Error(D_002217B0);
+    } else {
+        sfx = MWSFSFX_GetSfxHn(ply);
+        mwsfsfx_CnvFrmInfToSfx(ply, frm, &prm);
+        SFX_CnvFrmRGB888(sfx, &prm, buf);
     }
 }
 

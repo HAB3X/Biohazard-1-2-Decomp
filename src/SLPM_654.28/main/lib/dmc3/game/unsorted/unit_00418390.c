@@ -27,7 +27,7 @@ void func_0010D580();
 
 
 // src: DMC3 src/game/unsorted/unit_00418390.c func_00418AE0
-int func_001CFAF0() {
+int peek_effect_movie_control_byte_then_consume_eight_ipu_bits() {
     int tmp0;
     *(int *)0x10002000 = 0x40000000;
     func_0010D580(0, 0);

@@ -4,7 +4,7 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define PS2RNA_SetOutPan func_0013ED98
+#define PS2RNA_SetOutPan set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate
 #ifndef NULL
 #ifdef __cplusplus
 #define NULL	(0)

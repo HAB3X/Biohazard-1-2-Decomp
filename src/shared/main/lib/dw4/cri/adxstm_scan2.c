@@ -56,7 +56,7 @@ int ADXSTM_Tell(AdxStmObj *stm)  {
 void adxstm_start_sub(AdxStmObj *stm)  {
     stm->rdbyte = 0;
     stm->rtrycnt = 0;
-    if (stm->fsctsz == 0) {
+    if (stm->fsize == 0) {
         stm->stat = ADXSTM_STAT_READEND;
     } else {
         stm->stat = ADXSTM_STAT_READ;
@@ -128,15 +128,15 @@ void ADXSTM_SetSj(AdxStmObj *stm, SfdSj *sj)  {
     stm->minrdsz = stm->maxrdsz = stm->buflen;
 }
 
-signed char func_001302F0(void *stm) {
+signed char get_CRI_file_stream_owned_open_file_flag(void *stm) {
     return ((signed char *)stm)[0x45];
 }
 
-signed char func_00130B90(void *stm) {
+signed char get_CRI_file_stream_pause_request_byte_candidate(void *stm) {
     return ((signed char *)stm)[0x40];
 }
 
 /* Sets the +0x10 length from a number of 2 KB sectors. */
-void func_00130CE0(void *stm, int nsct) {
+void set_CRI_file_stream_length_from_sector_count(void *stm, int nsct) {
     *(int *)((char *)stm + 0x10) = nsct << 11;
 }

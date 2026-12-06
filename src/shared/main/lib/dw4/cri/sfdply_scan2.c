@@ -4,6 +4,7 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
+#define SFTIM_InitHn Sofdec_initialize_clock_callbacks_rational_records_and_prediction_state_candidate
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */
@@ -63,6 +64,41 @@ void *SFD_Create(SfdCrePrm *prm, int arg)  {
     return h;
 }
 
+/* Sets up a handle in the caller's work area (aligned to 32 bytes) with the creation parameters; 0 when the
+   buffers or the stream modules cannot be made. */
+// src: DW4 src/cri/sfdply.c sfply_InitHn
+SfdPly *sfply_InitHn(SfdCrePrm *prm, int arg) {
+    SfdPly *h;
+    char *work = prm->work;
+
+    UTY_MemsetDword(work, 0, prm->workSize >> 2);
+    h = (SfdPly *)(((unsigned int)work + 31) & ~31);
+    h->stat = h->reqStat = 0;
+    prm->bufWork = (char *)(((unsigned int)prm->bufWork + 31) & ~31);
+    h->cre = *prm;
+    h->pause = 0;
+    h->pending = 1;
+    h->pauseCnt = 0;
+    SFHDS_InitFhd(&h->hdr);
+    sfply_InitMvInf(&h->mvInf);
+    sfply_InitPlyInf(&h->plyInf);
+    sfply_InitTmrInf(&h->tmr);
+    sfd_ClearErr(&h->err);
+    MEM_Copy(h->cond, sfd_lib.cond, sizeof(h->cond));
+    MEM_Copy(h->cond2, sfd_lib.cond, sizeof(h->cond2));
+    SFTIM_InitHn(h, &h->tim);
+    if (SFBUF_InitHn(h, h->buf, prm) != 0) {
+        return 0;
+    }
+    SFTRN_InitHn(h, h->trn, prm, arg);
+    SFSEE_InitHn(&h->see);
+    if (sfply_TrCreate(h) != 0) {
+        return 0;
+    }
+    h->stat = h->reqStat = 1;
+    return h;
+}
+
 int sfply_ChkCrePara(SfdCrePrm *prm);
 
 int sfply_SearchFreeHn(void);
@@ -110,5 +146,53 @@ int SFD_TermSupply(void *sfd)  {
     id = h->trn[0].bufOut[0];
     SFBUF_SetTermFlg(h, id, 1); /* Outbreak's sets it again when it is set */
     h->pending = 1;
+    return 0;
+}
+
+int sfply_TrDestroy(SfdPly *h);
+int SFD_GetWritePtr(void *sfd, SfdBufStat *inf);
+int SFD_AddWritePtr(void *sfd, int added, int tail);
+int SFD_TermSupply(void *sfd);
+
+/* Rebuilds a handle in place with its creation parameters and current conditions, keeping the supplied data's
+   write position when condition 8 asks for it. */
+int sfply_ResetHn(SfdPly *h) {
+    SfdCrePrm prm;
+    SfdBufStat inf;
+    int cond[SFD_COND_NUM];
+    int keepsup;
+    int supadr = 0;
+    int ret;
+
+    prm = h->cre;
+    keepsup = h->cond[SFD_COND_KEEPSUP];
+    if (keepsup) {
+        SFD_GetWritePtr(h, &inf);
+        supadr = inf.tailLen;
+    }
+    SFHDS_FinishFhd(&h->hdr);
+    SFBUF_DestroySj(h);
+    ret = sfply_TrDestroy(h);
+    if (ret != 0) {
+        return ret;
+    }
+    MEM_Copy(cond, h->cond2, sizeof(cond));
+    h = sfply_InitHn(&prm, 0);
+    if (h == 0) {
+        return sfd_ReportError(0, 0xFF000202);
+    }
+    MEM_Copy(h->cond, cond, sizeof(cond));
+    MEM_Copy(h->cond2, cond, sizeof(cond));
+    if (keepsup) {
+        ret = SFD_GetWritePtr(h, &inf);
+        if (ret != 0) {
+            return ret;
+        }
+        ret = SFD_AddWritePtr(h, supadr, inf.tailLen);
+        if (ret != 0) {
+            return ret;
+        }
+        SFD_TermSupply(h);
+    }
     return 0;
 }

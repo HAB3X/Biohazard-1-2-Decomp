@@ -5,8 +5,8 @@
    Everything else of the file is a
    declaration here. */
 
-#define func_00160818 func_00148FC0
+#define movie_return_only_entry_160AD8_candidate empty_original_three_plane_auxiliary_output_hook_candidate
 
-// src: DMC3 src/lib/cri/adx/obj_00147270.gcc.c func_00160818
-void func_00160818()  {
+// src: DMC3 src/lib/cri/adx/obj_00147270.gcc.c movie_return_only_entry_160AD8_candidate
+void movie_return_only_entry_160AD8_candidate()  {
 }

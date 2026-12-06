@@ -5,8 +5,8 @@
 #include "common.h"
 
 void func_00613330(void);
-void func_00620A30(void);
-void func_006B5A20(void);
+void enqueue_render_work_bank_one_candidate(void);
+void draw_four_sixteen_pixel_ui_border_rectangles_candidate(void);
 void func_00626CB0(void);
 void func_00696610(void);
 void func_006B9390(void);
@@ -16,7 +16,7 @@ void func_006C8F70(void);
 // src: MH1 0x00194DF0
 void func_00626B80(void) {
     func_00626CB0();
-    func_00620A30();
+    enqueue_render_work_bank_one_candidate();
 }
 
 // src: MH1 0x00194DF0
@@ -28,5 +28,5 @@ void func_006965E0(void) {
 // src: MH1 0x00194DF0
 void func_006C8F70(void) {
     func_006B9390();
-    func_006B5A20();
+    draw_four_sixteen_pixel_ui_border_rectangles_candidate();
 }

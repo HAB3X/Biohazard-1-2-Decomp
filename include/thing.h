@@ -38,7 +38,7 @@ typedef struct Thing {
     u8 unkC[2]; /* 0x00C */
     s16 unkE; /* 0x00E: (a timer) */
     u8 unk10[2];
-    s16 unk12; /* 0x012: (a countdown, func_00605690) */
+    s16 unk12; /* 0x012: (a countdown, periodically_recompute_target_heading_and_return_limited_turn_step_candidate) */
     void *update; /* 0x014: (per kind) */
     void *draw; /* 0x018 */
     struct Thing *next; /* 0x01C */
@@ -82,7 +82,7 @@ typedef struct Thing {
     u16 scenario; /* 0x1E2 */
     ThingLayer layers[4]; /* 0x1E4: motion layers */
     u8 pad264[0x4E4 - 0x264];
-    f32 unk4E4[3]; /* 0x4E4: (a speed, func_005579C0) */
+    f32 unk4E4[3]; /* 0x4E4: (a speed, consume_motion_x_distance_budget_and_set_phase_when_nonpositive) */
     u8 pad4F0[0x514 - 0x4F0];
     void *motions[2]; /* 0x514: (D_0048E620) */
     EnemyMotions *anims; /* 0x51C: (D_0048FDB0) */
@@ -130,7 +130,7 @@ typedef struct Thing {
     u8 unkB9D; /* 0xB9D */
     u8 unkB9E; /* 0xB9E */
     s8 unkB9F; /* 0xB9F */
-    u8 unkBA0; /* 0xBA0: (func_005B3F70) its next step */
+    u8 unkBA0; /* 0xBA0: (choose_variant_e_state7_or_rotate_followup_candidate) its next step */
     u8 unkBA1; /* 0xBA1 */
     u8 padBA2[0xBA3 - 0xBA2];
     u8 unkBA3; /* 0xBA3 */
@@ -168,7 +168,7 @@ typedef struct Thing {
     u8 unkC29; /* 0xC29 */
     u8 unkC2A; /* 0xC2A */
     u8 unkC2B; /* 0xC2B */
-    u8 unkC2C; /* 0xC2C: told the others (func_00576A70) */
+    u8 unkC2C; /* 0xC2C: told the others (send_once_actor_event_from_four_scenario_tables_candidate) */
     u8 padC2D;
     s16 unkC2E; /* 0xC2E */
     s16 unkC30; /* 0xC30 */

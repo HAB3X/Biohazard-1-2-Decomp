@@ -245,11 +245,11 @@ void func_001CF860(void) {
 }
 
 /* likely: CpInetSetLocalIpAddr (high; stores the local address, mh1 symbols neighbour) */
-void func_001D0560(s32 x) {
+void set_network_supervisor_configuration_word(s32 x) {
     D_0024AE38 = x;
 }
 
-s32 func_001D0990(void) {
+s32 network_supervisor_readiness_probe_stub_return_one_001D0990(void) {
     return 1;
 }
 

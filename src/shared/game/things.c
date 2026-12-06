@@ -119,21 +119,21 @@ extern u8 D_0023AC78[8];
 
 void *memset(void *p, s32 c, u32 n);
 void func_001D5100(u8 n, u8 slot, u8 type, u8 def);
-void func_001D3AE0(u8 n, u8 slot, u8 type, u8 def, s32 shared);
-void func_001D6700(u8 slot, u8 type, u8 def);
-s32 func_001B2340(EnemySet *e);
-s32 func_001B7950(Thing *t);
-s8 func_001B7980(Thing *t);
+void construct_room_descriptor_model_with_cache_flags_and_part_rollback_candidate(u8 n, u8 slot, u8 type, u8 def, s32 shared);
+void assign_six_slot_enemy_motion_bank_and_optional_second_bank_candidate(u8 slot, u8 type, u8 def);
+s32 test_scene_record_type_and_room_group_against_either_active_group(EnemySet *e);
+s32 test_actor_resource_record_byte_six_nonzero_candidate(Thing *t);
+s8 read_actor_resource_record_signed_byte_seven_candidate(Thing *t);
 void Thing_SetUpFromSet(Thing *t, EnemySet *e);
-void func_006895F0(Thing *t);
-void func_00578850(Thing *t);
+void initialize_actor_four_priority_selectors_from_emd_policy_candidate(Thing *t);
+void clear_entity_control_and_assign_category_reset_code_candidate(Thing *t);
 s32 func_00347340(Thing *t, s32 a, u8 type);
 void func_00347580(Thing *t, s32 a);
 void stream_decode_loop(u8 *types);
-s8 func_006BC9D0(Thing *t);
+s8 select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(Thing *t);
 void func_0060F2B0(void);
 void func_0060F2C0(void);
-void func_00577060(EnemySet *e, s16 i, u8 *timer);
+void send_type49_record_event_with_ff_payload_candidate(EnemySet *e, s16 i, u8 *timer);
 void Char_UpdateMatrix(Thing *t);
 void func_00346B90(Thing *t);
 void Char_MoveCollSphere(Thing *t);
@@ -142,8 +142,8 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
-s32 func_00636F60(DrawObjFull *o);
-u8 func_005797A0(Thing *t, s8 p);
+s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+u8 read_cached_target_auxiliary_byte_unless_actor_flag10_candidate(Thing *t, s8 p);
 f32 Thing_MeasurePlayerDistance(Thing *t, s8 p);
 f32 Thing_MeasureNpcDistance(Thing *t, s8 n);
 s32 Thing_IsInView(Thing *t, f32 *to, u32 range);
@@ -151,33 +151,33 @@ void Coll_PutOnFloor(const f32 *p, f32 *m, s32 want);
 u32 flConvertRtoS(f32 rad);
 void func_00604220(Thing *t, s32 range);
 void func_00604520(Thing *t, s32 range);
-s16 func_00579660(Thing *t, s8 p);
-s16 func_005799C0(Thing *t, s8 n);
+s16 read_relative_target_bearing_or_actor_override_candidate(Thing *t, s8 p);
+s16 read_secondary_relative_bearing_or_actor_override_candidate(Thing *t, s8 n);
 void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
-s16 func_00605540(f32 dist, f32 rate, s32 a);
-s32 func_00603530(s16 from, s16 to, s16 step);
-s32 func_0060EF30(Thing *t);
+s16 derive_positive_signed16_counter_from_half_input_and_clamped_float_modifier_candidate(f32 dist, f32 rate, s32 a);
+s32 choose_unit_turn_step_inside_signed_limit_or_limit_step_outside_candidate(s16 from, s16 to, s16 step);
+s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(Thing *t);
 s8 Thing_Notices(Thing *t, void *p, s32 a, s32 b, f32 c);
 void *Thing_GetHeldObject(Thing *t);
-void func_006352F0(void *o);
-void func_0055C4E0(Thing *t);
-void func_006C4240(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-void func_006030A0(Thing *t, s16 motion, u32 blend, f32 start);
-void func_00543570(Thing *t, s32 a, s32 b, s32 c, s32 d);
+void clear_class_zero_actor_d2c_word_candidate(void *o);
+void activate_actor_animation_track_banks(Thing *t);
+void adjust_actor_6f18a0_yaw_during_motion_65_frame_window_candidate(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(Thing *t, s16 motion, u32 blend, f32 start);
+void effect_family_noop(Thing *t, s32 a, s32 b, s32 c, s32 d);
 s32 func_00656040(Thing *t);
-void func_00659A50(Thing *t);
+void resolve_state_one_pattern_sentinel_and_update_literal_cursor(Thing *t);
 s32 func_00659F10(Thing *t);
 u8 Nav_NeighbourToward(u8 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
-void func_00659930(Thing *t);
+void select_actor_state_one_pattern_with_health_weighted_rejection(Thing *t);
 void func_006D3800(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void func_006D3880(Thing *t, s16 motion, u32 blend, f32 start);
 u8 func_0068E0F0(Thing *t);
 void func_0068E200(Thing *t);
-s8 func_0055C030(Thing *t, f32 speed);
-u16 func_0055D050(Thing *t, u16 id);
+s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+u16 lookup_actor_motion_variant_through_current_descriptor_adapter_candidate(Thing *t, u16 id);
 u16 Thing_GetPlayerDirection(Thing *t, s8 p);
-s32 func_0068E9D0(Thing *t);
-u16 func_006038B0(Thing *t, Thing *target);
+s32 enter_idle_action_with_random_timer_when_global_640640_disallows_candidate(Thing *t);
+u16 return_cached_target_bearing_relative_to_source_yaw_minus4000_candidate(Thing *t, Thing *target);
 s16 func_00603420(void);
 f32 func_003400C0(s32 a);
 f32 func_00340100(s32 a);
@@ -213,29 +213,29 @@ Thing *Thing_Alloc(s32 back) {
 }
 
 /* Gives a thing's model slot the model, textures and motions of its type's entry n. */
-void func_00688390(u8 n, u8 slot, u8 type, u8 def, s32 shared) {
+void load_descriptor_selected_actor_texture_model_and_sound_resources_candidate(u8 n, u8 slot, u8 type, u8 def, s32 shared) {
     ThingDef *defs = D_00357500[type].defs;
 
     if (defs[n].tex != 0xFF) {
         func_001D5100(n, slot, type, def);
     }
     if (defs[n].model != 0xFF) {
-        func_001D3AE0(n, slot, type, def, shared);
+        construct_room_descriptor_model_with_cache_flags_and_part_rollback_candidate(n, slot, type, def, shared);
     }
     if (defs[n].unk2 != 0xFF) {
-        func_001D6700(slot, type, def);
+        assign_six_slot_enemy_motion_bank_and_optional_second_bank_candidate(slot, type, def);
     }
 }
 
 /* Playing offline. */
-u8 func_00688C10(void) {
+u8 test_current_session_mode_equals_one_candidate(void) {
     return is_idle() == 1;
 }
 
 /* Places the room's enemies: the scenario's enemy sets (when their scene flag is on), then the
    ones placed whatever the scenario, of the groups' types; then loads the types' code. */
 #ifdef NON_MATCHING /* first draft; 194 instructions differ (original: 617) */
-void func_00688C40(void) {
+void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_candidate(void) {
     u8 seen[0x100];
     u8 types[8];
     EnemySet *e;
@@ -264,7 +264,7 @@ void func_00688C40(void) {
         if (e->type == 0x3D && (D_0048BF60.unkC6 & 1)) {
             continue;
         }
-        if (func_001B6980(0x46) == 0) {
+        if (return_disabled_resident_feature_query_zero_candidate(0x46) == 0) {
             if (e->type == 0xA && e->unk2F[0] == 0xFF) {
                 continue;
             }
@@ -301,29 +301,29 @@ void func_00688C40(void) {
         t->unkCA0 = -1;
         t->unkCA1 = 0xFF;
         Thing_SetUpFromSet(t, e);
-        func_006895F0(t);
+        initialize_actor_four_priority_selectors_from_emd_policy_candidate(t);
         t->scenario = D_00306590.unk1C;
         if (t->kind == 1 || t->kind == 0x11 || t->kind == 0x25) {
-            if (func_001B7950(t) == 0) {
+            if (test_actor_resource_record_byte_six_nonzero_candidate(t) == 0) {
                 t->unk554 = group + 2;
                 group++;
             } else {
                 t->unk554 = group + 0x21;
             }
-            t->variant = func_001B7980(t);
+            t->variant = read_actor_resource_record_signed_byte_seven_candidate(t);
             if (t->kind == 1) {
                 seen[t->kind] = t->variant;
             }
         } else {
             t->unk554 = 0;
             if (seen[t->kind] == 0) {
-                t->variant = func_001B7980(t);
+                t->variant = read_actor_resource_record_signed_byte_seven_candidate(t);
                 seen[t->kind] = t->variant;
             } else {
                 t->variant = seen[t->kind];
             }
         }
-        func_00688390(t->unk54D, t->slot, t->kind, t->def, BIT(D_006D6150, t->kind) != 0);
+        load_descriptor_selected_actor_texture_model_and_sound_resources_candidate(t->unk54D, t->slot, t->kind, t->def, BIT(D_006D6150, t->kind) != 0);
         t->model->unk1464 = NULL;
         t->model->unk1460 = NULL;
         if (func_00347340(t, 2, t->kind) != 0) {
@@ -338,7 +338,7 @@ void func_00688C40(void) {
         t->unk524 = t->anims->per;
     }
     for (j = 0, e = D_0071A030; j < D_0048BF60.unkBE; j++, e++) {
-        if (func_001B6980(0x46) == 0) {
+        if (return_disabled_resident_feature_query_zero_candidate(0x46) == 0) {
             if (e->type == 0xA && e->unk2F[0] == 0xFF) {
                 continue;
             }
@@ -362,7 +362,7 @@ void func_00688C40(void) {
         if (!BIT(D_0048AC10.flags, e->flag)) {
             continue;
         }
-        if (func_001B2340(e) == 0) {
+        if (test_scene_record_type_and_room_group_against_either_active_group(e) == 0) {
             continue;
         }
         t = Thing_Alloc(1);
@@ -385,23 +385,23 @@ void func_00688C40(void) {
         t->unkCA0 = -1;
         t->unkCA1 = 0xFF;
         Thing_SetUpFromSet(t, e);
-        func_006895F0(t);
+        initialize_actor_four_priority_selectors_from_emd_policy_candidate(t);
         t->scenario = D_00306590.unk1C;
         if (t->kind == 1 || t->kind == 0x11 || t->kind == 0x25) {
-            if (func_001B7950(t) == 0) {
+            if (test_actor_resource_record_byte_six_nonzero_candidate(t) == 0) {
                 t->unk554 = group + 2;
                 group++;
             } else {
                 t->unk554 = group + 0x21;
             }
-            t->variant = func_001B7980(t);
+            t->variant = read_actor_resource_record_signed_byte_seven_candidate(t);
             if (t->kind == 1) {
                 seen[t->kind] = t->variant;
             }
         } else {
             t->unk554 = 0;
             if (seen[t->kind] == 0) {
-                t->variant = func_001B7980(t);
+                t->variant = read_actor_resource_record_signed_byte_seven_candidate(t);
                 seen[t->kind] = t->variant;
             } else {
                 t->variant = seen[t->kind];
@@ -410,9 +410,9 @@ void func_00688C40(void) {
         if (e->room == D_00306590.unk1C) {
             e->unk6 = 1;
         } else {
-            func_00578850(t);
+            clear_entity_control_and_assign_category_reset_code_candidate(t);
         }
-        func_00688390(t->unk54D, t->slot, t->kind, t->def, BIT(D_006D6150, t->kind) != 0);
+        load_descriptor_selected_actor_texture_model_and_sound_resources_candidate(t->unk54D, t->slot, t->kind, t->def, BIT(D_006D6150, t->kind) != 0);
         t->model->unk1464 = NULL;
         t->model->unk1460 = NULL;
         if (func_00347340(t, 2, t->kind) != 0) {
@@ -466,7 +466,7 @@ void func_00688C40(void) {
 }
 #endif
 
-void func_006895F0(Thing *t) {
+void initialize_actor_four_priority_selectors_from_emd_policy_candidate(Thing *t) {
     u8 row = D_0071A030[t->set].unk42;
     s16 i;
     s16 j;
@@ -537,7 +537,7 @@ void Thing_SetUpFromSet(Thing *t, EnemySet *e) {
     }
     t->unkBA6 = 0;
     t->unkC2E = 0;
-    t->unk199 = func_006BC9D0(t);
+    t->unk199 = select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(t);
     t->scale[0] = t->scale[1] = t->scale[2] = D_00357500[t->kind].defs[t->def].scale;
     if (e->scale[0] != 0) {
         t->scale[0] = e->scale[0] / 100.0f;
@@ -578,7 +578,7 @@ void Thing_SetUpFromSet(Thing *t, EnemySet *e) {
 }
 
 /* Some types' things outside their room start differently. */
-void func_00578850(Thing *t) {
+void clear_entity_control_and_assign_category_reset_code_candidate(Thing *t) {
     if (t == NULL) {
         return;
     }
@@ -647,7 +647,7 @@ void func_006897A0(void) {
                 (*c)--;
                 if (*c == 0) {
                     *c = 0xFF;
-                    func_00577060(&D_0071A030[i], i, c);
+                    send_type49_record_event_with_ff_payload_candidate(&D_0071A030[i], i, c);
                 }
             }
         }
@@ -679,8 +679,8 @@ s16 S16_ClampAbs(s16 v, s16 lim) {
     }
 }
 
-/* Whether t notices o: not when o is out of play (Char_IsOutOfGame, func_00636F60, status 8) or range
-   is 0; o within far, in t's view of range, and seen (func_005797A0) unless near (300) with
+/* Whether t notices o: not when o is out of play (Char_IsOutOfGame, test_actor_category_two_substate_forty_one_candidate, status 8) or range
+   is 0; o within far, in t's view of range, and seen (read_cached_target_auxiliary_byte_unless_actor_flag10_candidate) unless near (300) with
    status 0x20000000. */
 s8 Thing_Notices(Thing *t, void *p, s32 range, s32 b, f32 far) {
     DrawObjFull *o = p;
@@ -692,7 +692,7 @@ s8 Thing_Notices(Thing *t, void *p, s32 range, s32 b, f32 far) {
     if (o->unkBA0 & 8) {
         return 0;
     }
-    if (func_00636F60(o)) {
+    if (test_actor_category_two_substate_forty_one_candidate(o)) {
         return 0;
     }
     if (range == 0) {
@@ -711,7 +711,7 @@ s8 Thing_Notices(Thing *t, void *p, s32 range, s32 b, f32 far) {
             if (!(300.0f < d) && (o->unkBA0 & 0x20000000)) {
                 return 1;
             }
-            if (func_005797A0(t, o->kind) == 0) {
+            if (read_cached_target_auxiliary_byte_unless_actor_flag10_candidate(t, o->kind) == 0) {
                 return 1;
             }
         }
@@ -733,7 +733,7 @@ void Thing_RotateVector(Thing *t, f32 *v, f32 *out) {
 
 /* How thing t stands on the slope of the floor under p: -1 across it, 0 along it, 1 facing down
    it (by the turn from its heading to the slope's, D_0023AC80); 0 off a kind-1 floor. */
-s8 func_006062C0(Thing *t, f32 *p) {
+s8 classify_floor_basis_up_heading_relative_to_work_yaw_candidate(Thing *t, f32 *p) {
     f32 v[3];
     f32 n[4];
     f32 m[16];
@@ -754,7 +754,7 @@ s8 func_006062C0(Thing *t, f32 *p) {
     if (n[0] == 0.0f) {
         n[0] = D_00239CE4;
     }
-    d = (s16)flAbs((s16)(t->rot[1] - (s16)flConvertRtoS(func_00191B50(n[0], n[2])))) & 0xFFFF;
+    d = (s16)flAbs((s16)(t->rot[1] - (s16)flConvertRtoS(atan2_float_tail_adapter_candidate(n[0], n[2])))) & 0xFFFF;
     for (i = 0; i < 2; i++) {
         if (d < D_0023AC80[i]) {
             break;
@@ -793,8 +793,8 @@ u8 Thing_TurnBy(Thing *t, s16 diff, s16 step) {
 }
 
 /* The floor of a thing that may stand on an edge (s[1]: 0 its front, -1 its back, 1 its middle):
-   its height, then whether that point is over the floor (func_006062C0; 0x174 = 1). */
-void func_00606150(Thing *t, s8 *s) {
+   its height, then whether that point is over the floor (classify_floor_basis_up_heading_relative_to_work_yaw_candidate; 0x174 = 1). */
+void update_surface_and_probe_signed_offset_state_candidate(Thing *t, s8 *s) {
     f32 p[3];
     f32 v[4];
     f32 w[3];
@@ -830,7 +830,7 @@ void func_00606150(Thing *t, s8 *s) {
         p[2] = t->pos[2] + w[2];
         break;
     }
-    if ((s[1] = func_006062C0(t, p)) == 0) {
+    if ((s[1] = classify_floor_basis_up_heading_relative_to_work_yaw_candidate(t, p)) == 0) {
         t->unk174 = 0;
     } else {
         t->unk174 = 1;
@@ -870,11 +870,11 @@ s32 Thing_PickTarget(Thing *t, s32 range) {
     t->unkC26 = D_0023BEF0;
     if (D_0023BEEC == 0) {
         t->target = D_00476DD0[D_0023BEF0];
-        t->unkBD8 = func_00579660(t, D_00476DD0[D_0023BEF0][3]);
+        t->unkBD8 = read_relative_target_bearing_or_actor_override_candidate(t, D_00476DD0[D_0023BEF0][3]);
         t->unkBD4 = Thing_MeasurePlayerDistance(t, D_00476DD0[D_0023BEF0][3]);
     } else {
         t->target = D_003E8230[D_0023BEF0];
-        t->unkBD8 = func_005799C0(t, D_003E8230[D_0023BEF0][3]);
+        t->unkBD8 = read_secondary_relative_bearing_or_actor_override_candidate(t, D_003E8230[D_0023BEF0][3]);
         t->unkBD4 = Thing_MeasureNpcDistance(t, D_003E8230[D_0023BEF0][3]);
     }
     t->unkC94 |= 0x800;
@@ -918,8 +918,8 @@ s32 Thing_IsInView(Thing *t, f32 *to, u32 range) {
 }
 
 /* t looks at pos (within view; unkC83 when not): every frames frames it turns towards it
-   (unkBD8, func_00603530) by func_00605540's step for the distance. */
-s32 func_00605690(Thing *t, SeePos *pos, s32 a, u16 view, s8 frames) {
+   (unkBD8, choose_unit_turn_step_inside_signed_limit_or_limit_step_outside_candidate) by derive_positive_signed16_counter_from_half_input_and_clamped_float_modifier_candidate's step for the distance. */
+s32 periodically_recompute_target_heading_and_return_limited_turn_step_candidate(Thing *t, SeePos *pos, s32 a, u16 view, s8 frames) {
     SeePos p = *pos;
     s16 ang[4];
     s16 step;
@@ -940,10 +940,10 @@ s32 func_00605690(Thing *t, SeePos *pos, s32 a, u16 view, s8 frames) {
         dz = p.v[2] - t->pos[2];
         d = func_00341860(dx * dx + dz * dz);
         t->unk12 = frames;
-        step = func_00605540(d, D_00239CD0, a);
+        step = derive_positive_signed16_counter_from_half_input_and_clamped_float_modifier_candidate(d, D_00239CD0, a);
         func_00346CD0(ang, t->pos, p.v);
         t->unkBD8 = ang[1];
-        return func_00603530(t->rot[1], t->unkBD8, step);
+        return choose_unit_turn_step_inside_signed_limit_or_limit_step_outside_candidate(t->rot[1], t->unkBD8, step);
     }
     return 0;
 }
@@ -951,7 +951,7 @@ s32 func_00605690(Thing *t, SeePos *pos, s32 a, u16 view, s8 frames) {
 /* Once its set's flag 0x20 is raised (and cleared here), t (kind with a D_006F7B20 delay) resets
    its targets (func_006050D0), waits, and goes for the player or enemy its owner (unkC26) names.
    Returns whether it did. */
-s32 func_00605A10(Thing *t) {
+s32 consume_category_pending_target_rebind_and_restore_score_hold_candidate(Thing *t) {
     u8 *e = &D_0071A075[t->set * 0x60];
     s16 n;
     u8 *p;
@@ -981,7 +981,7 @@ s32 func_00605A10(Thing *t) {
 }
 
 /* Clears flag 0x20 of set entry e (D_0071A030). */
-void func_00605BA0(u8 *e) {
+void clear_work_byte45_bit20_candidate(u8 *e) {
     e[0x45] &= ~0x20;
 }
 
@@ -1051,26 +1051,26 @@ void *Thing_GetHeldObject(Thing *t) {
 }
 
 /* Thing_Notices for a thing that is ours to run; 0 otherwise. */
-s8 func_006035C0(Thing *t, void *p, s32 a, s32 b, f32 c) {
-    if ((u8)func_0060EF30(t) == 0) {
+s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void *p, s32 a, s32 b, f32 c) {
+    if ((u8)test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t) == 0) {
         return 0;
     }
     return Thing_Notices(t, p, a, b, c);
 }
 
 /* t's held-on object (Thing_GetHeldObject) kept at 0x11C, its handler (D_006F74F0 by 0x141) run with
-   a, then func_006352F0 for the object. */
-void func_0060DE90(Thing *t, s32 a) {
+   a, then clear_class_zero_actor_d2c_word_candidate for the object. */
+void dispatch_contact_effect_for_stored_reference_and_clear_target_class_word_candidate(Thing *t, s32 a) {
     void *p = Thing_GetHeldObject(t);
 
     FIELD(t, void *, 0x11C) = p;
     ((void (*)(Thing *, u8))D_006F74F0[FIELD(t, u8, 0x141)])(t, a);
-    func_006352F0(p);
+    clear_class_zero_actor_d2c_word_candidate(p);
 }
 
 /* The things' moves: carried (0x54A bit 5) or into the walls (Char_MoveCollSphere), then their floor
    (kinds 1, 0x29 and 0x2D their own way). */
-void func_00606030(void) {
+void walk_secondary_actor_list_apply_collision_and_surface_state_candidate(void) {
     Thing *t;
     u8 kind;
 
@@ -1084,13 +1084,13 @@ void func_00606030(void) {
         }
         switch (t->kind) {
         case 1:
-            func_00606150(t, (s8 *)t + 0xD44);
+            update_surface_and_probe_signed_offset_state_candidate(t, (s8 *)t + 0xD44);
             break;
         case 0x29:
-            func_00606150(t, (s8 *)t + 0xD38);
+            update_surface_and_probe_signed_offset_state_candidate(t, (s8 *)t + 0xD38);
             break;
         case 0x2D:
-            func_00606150(t, (s8 *)t + 0xD24);
+            update_surface_and_probe_signed_offset_state_candidate(t, (s8 *)t + 0xD24);
             break;
         default:
             Char_FindFloor(t, t->pos, 0xFF);
@@ -1105,39 +1105,39 @@ void func_00606030(void) {
     }
 }
 
-/* Starts motion with variation set: func_006C4240, each layer's bank from D_00707B88[set], then
-   func_006030A0 and func_0055C4E0. */
+/* Starts motion with variation set: adjust_actor_6f18a0_yaw_during_motion_65_frame_window_candidate, each layer's bank from D_00707B88[set], then
+   initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate and activate_actor_animation_track_banks. */
 void func_006C4300(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
-    func_006C4240(t, motion, set, start, blend);
+    adjust_actor_6f18a0_yaw_during_motion_65_frame_window_candidate(t, motion, set, start, blend);
     for (D_0023C000 = 0; D_0023C000 < t->anims->per; D_0023C000++) {
         t->layers[D_0023C000].unk10[0xB] = D_00707B88[set][D_0023C000];
     }
-    func_006030A0(t, motion, blend, start);
-    func_0055C4E0(t);
+    initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(t, motion, blend, start);
+    activate_actor_animation_track_banks(t);
 }
 
-/* Starts motion with variation set: each layer's bank from D_006E0690[set], then func_006030A0
-   and func_0055C4E0. */
+/* Starts motion with variation set: each layer's bank from D_006E0690[set], then initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate
+   and activate_actor_animation_track_banks. */
 void func_00658760(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     for (D_0023BF30 = 0; D_0023BF30 < t->anims->per; D_0023BF30++) {
         t->layers[D_0023BF30].unk10[0xB] = D_006E0690[set][D_0023BF30];
     }
-    func_006030A0(t, motion, blend, start);
-    func_0055C4E0(t);
+    initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(t, motion, blend, start);
+    activate_actor_animation_track_banks(t);
 }
 
-/* Runs t's handler (D_006F74F0 by 0x141) with 0x1D, func_00543570 and func_006352F0 for
+/* Runs t's handler (D_006F74F0 by 0x141) with 0x1D, effect_family_noop and clear_class_zero_actor_d2c_word_candidate for
    D_0023BF24. */
 void func_00659BF0(Thing *t) {
     ((void (*)(Thing *, u8))D_006F74F0[FIELD(t, u8, 0x141)])(t, 0x1D);
-    func_00543570(t, 0, 6, 6, 0);
-    func_006352F0(D_0023BF24);
+    effect_family_noop(t, 0, 6, 6, 0);
+    clear_class_zero_actor_d2c_word_candidate(D_0023BF24);
 }
 
 /* Unless func_00656040 takes over: action 1 with the step its table (D_006E0710 by 0xD23, 0xD24)
-   gives, a random wait, a new route and func_00659A50, redone while steps 5/6 fail the chance. */
+   gives, a random wait, a new route and resolve_state_one_pattern_sentinel_and_update_literal_cursor, redone while steps 5/6 fail the chance. */
 #ifdef NON_MATCHING /* 23 off: t and the chance swap s0/s1 */
-void func_00659930(Thing *t) {
+void select_actor_state_one_pattern_with_health_weighted_rejection(Thing *t) {
     u8 chance;
 
     if (func_00656040(t)) {
@@ -1149,33 +1149,33 @@ void func_00659930(Thing *t) {
     t->act[3] = 0;
     FIELD(t, u16, 0xC) = D_0070BF30[func_001ADEF0(1) & 7];
     t->unkC9B = Nav_NeighbourToward(t->unkC44, t->pos, t->unkC9A, 0, t->unkB9D, t->rot[1]);
-    func_00659A50(t);
+    resolve_state_one_pattern_sentinel_and_update_literal_cursor(t);
     chance = func_00659F10(t);
 loop:
     if ((t->act[1] == 5 || t->act[1] == 6) && func_001ADEF0(1) % 100 >= chance) {
-        func_00659A50(t);
+        resolve_state_one_pattern_sentinel_and_update_literal_cursor(t);
         goto loop;
     }
 }
 #endif
 
 /* func_006C4300 for another kind: func_006D3800, the banks from D_007092A0[set], then
-   func_006D3880 and func_0055C4E0. */
+   func_006D3880 and activate_actor_animation_track_banks. */
 void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     func_006D3800(t, motion, set, start, blend);
     for (D_0023C034 = 0; D_0023C034 < t->anims->per; D_0023C034++) {
         t->layers[D_0023C034].unk10[0xB] = D_007092A0[set][D_0023C034];
     }
     func_006D3880(t, motion, blend, start);
-    func_0055C4E0(t);
+    activate_actor_animation_track_banks(t);
 }
 
 /* func_00658760's start of motion without setting the layers' banks. */
 void func_0068DF20(Thing *t, s32 motion, u32 blend, f32 start) {
     for (D_0023BF94 = 0; D_0023BF94 < t->anims->per; D_0023BF94++) {
     }
-    func_006030A0(t, motion, blend, start);
-    func_0055C4E0(t);
+    initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(t, motion, blend, start);
+    activate_actor_animation_track_banks(t);
 }
 
 /* t picks its player (func_0068E0F0; 0 or 0xFF: player 0) as target (D_0023BF8C too), runs
@@ -1203,34 +1203,34 @@ void func_0068DF90(Thing *t, s32 mode) {
     t->unk1AC = t->unkC70;
     t->unk1BC = t->unk1AC;
     if ((u8)mode == 1) {
-        func_0055C030(t, D_006F4DC0[t->unkBA1].speed);
+        tick_actor_animation_tracks_candidate(t, D_006F4DC0[t->unkBA1].speed);
     }
 }
 
 /* The same for another kind. */
-void func_0069BA10(Thing *t, s32 motion, u32 blend, f32 start) {
+void set_actor_6ce_descriptor_after_track_count_scan_candidate(Thing *t, s32 motion, u32 blend, f32 start) {
     for (D_0023BFB0 = 0; D_0023BFB0 < t->anims->per; D_0023BFB0++) {
     }
-    func_006030A0(t, motion, blend, start);
-    func_0055C4E0(t);
+    initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(t, motion, blend, start);
+    activate_actor_animation_track_banks(t);
 }
 
 /* func_0068DF20's start of motion, with the blend given as a float. */
 void func_005A3160(Thing *t, s32 motion, f32 start, f32 blend) {
     for (D_0023BE70 = 0; D_0023BE70 < t->anims->per; D_0023BE70++) {
     }
-    func_006030A0(t, motion, blend, start);
-    func_0055C4E0(t);
+    initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(t, motion, blend, start);
+    activate_actor_animation_track_banks(t);
 }
 
-/* One of list's ids (0xFFFF ends it; the first 16 that pass func_0055D050 for t), picked at
+/* One of list's ids (0xFFFF ends it; the first 16 that pass lookup_actor_motion_variant_through_current_descriptor_adapter_candidate for t), picked at
    random; 0 when none passes. */
-s32 func_0060E0D0(Thing *t, u16 *list) {
+s32 choose_random_predicate_admitted_u16_from_ffff_terminated_list_candidate(Thing *t, u16 *list) {
     u16 ok[16];
     s32 n = 0;
 
     while (*list != 0xFFFF && n < 16) {
-        if (func_0055D050(t, *list) != 0) {
+        if (lookup_actor_motion_variant_through_current_descriptor_adapter_candidate(t, *list) != 0) {
             ok[n++] = *list;
         }
         list++;
@@ -1242,22 +1242,22 @@ s32 func_0060E0D0(Thing *t, u16 *list) {
 }
 
 /* The direction from player target to t (the relation table's, turned round). */
-s16 func_00603990(Thing *t, Thing *target) {
+s16 flip_cached_target_bearing_half_turn_and_return_signed16_candidate(Thing *t, Thing *target) {
     return (s16)Thing_GetPlayerDirection(t, (s8)target->kind) ^ -0x8000;
 }
 
 /* Clears o's unkFD0, unkFD2 and unkFD3 and counts unk1150 up. */
-void func_0068FEE0(void *o) {
+void advance_room_route_script_phase_and_clear_local_subphase_state_candidate(void *o) {
     FIELD(o, u8, 0xFD0) = 0;
     FIELD(o, s32, 0x1150)++;
     FIELD(o, u8, 0xFD2) = 0;
     FIELD(o, u8, 0xFD3) = 0;
 }
 
-/* Unless func_0068E9D0 says otherwise, starts a random one of D_006FB920's 16 actions (sub-step
+/* Unless enter_idle_action_with_random_timer_when_global_640640_disallows_candidate says otherwise, starts a random one of D_006FB920's 16 actions (sub-step
    0xFF, unkCF5 set); with unk4 at 1 it is always action 2, step 0. */
 void func_0068E6C0(Thing *t) {
-    if (func_0068E9D0(t) == 0) {
+    if (enter_idle_action_with_random_timer_when_global_640640_disallows_candidate(t) == 0) {
         D_0023BF90 = func_001ADEF0(1) & 0xF;
         t->act[0] = D_006FB920[D_0023BF90][0];
         t->act[1] = D_006FB920[D_0023BF90][1];
@@ -1271,18 +1271,18 @@ void func_0068E6C0(Thing *t) {
     }
 }
 
-/* The same as func_0068FEE0. */
-void func_006A4A90(void *o) {
+/* The same as advance_room_route_script_phase_and_clear_local_subphase_state_candidate. */
+void advance_actor_6d6de0_scenario_sequence_clear_substates(void *o) {
     FIELD(o, u8, 0xFD0) = 0;
     FIELD(o, s32, 0x1150)++;
     FIELD(o, u8, 0xFD2) = 0;
     FIELD(o, u8, 0xFD3) = 0;
 }
 
-/* One of D_0023AE38's ids that pass for t (func_0060E0D0), less 100; 0 when none. */
+/* One of D_0023AE38's ids that pass for t (choose_random_predicate_admitted_u16_from_ffff_terminated_list_candidate), less 100; 0 when none. */
 s32 func_00679430(Thing *t) {
     IdList4 list = D_0023AE38;
-    s32 r = func_0060E0D0(t, list.v);
+    s32 r = choose_random_predicate_admitted_u16_from_ffff_terminated_list_candidate(t, list.v);
 
     if (r != 0) {
         r -= 100;
@@ -1293,18 +1293,18 @@ s32 func_00679430(Thing *t) {
 /* The direction from player target to t (the relation table's), relative to t's heading less a
    quarter turn. */
 #ifdef NON_MATCHING /* the original keeps the angle in a0 and the heading term in v0 (4 off) */
-u16 func_006038B0(Thing *t, Thing *target) {
+u16 return_cached_target_bearing_relative_to_source_yaw_minus4000_candidate(Thing *t, Thing *target) {
     u16 a = Thing_GetPlayerDirection(t, (s8)target->kind);
 
     return (s16)a - (t->rot[1] - 0x4000);
 }
 #endif
 
-/* While func_0060EF30 holds: counts unkC39 up; past a second it is cleared and 1 returned. */
-s32 func_0060E050(Thing *t) {
+/* While test_actor_room_owner_authority_when_session_submode_requires_it_candidate holds: counts unkC39 up; past a second it is cleared and 1 returned. */
+s32 pulse_and_reset_actor_c39_counter_after_clock_scaled_threshold_candidate(Thing *t) {
     u8 n;
 
-    if ((u8)func_0060EF30(t) == 0) {
+    if ((u8)test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t) == 0) {
         return 0;
     }
     n = t->unkC39 + 1;
@@ -1317,7 +1317,7 @@ s32 func_0060E050(Thing *t) {
 }
 
 /* Whether t is in step 2 with sub-step 2 or 3, or in step 4 with sub-step 0 or 1. */
-s32 func_006598D0(Thing *t) {
+s32 test_reaction_substate_and_phase_for_alternate_death_route(Thing *t) {
     if (t->act[1] == 2 && (t->act[2] == 2 || t->act[2] == 3)) {
         return 1;
     }
@@ -1345,7 +1345,7 @@ s32 func_00605490(u8 i, u8 mask) {
 }
 
 /* Sets out's x and z to 10 times func_003400C0 and func_00340100 of ang. */
-void func_00603030(f32 *out, s32 unused1, s32 unused2, s32 ang) {
+void write_length10_yaw_forward_xz_leaving_y_unchanged_candidate(f32 *out, s32 unused1, s32 unused2, s32 ang) {
     out[0] = 10.0f * func_003400C0(ang);
     out[2] = 10.0f * func_00340100(ang);
 }

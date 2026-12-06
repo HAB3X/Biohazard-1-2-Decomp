@@ -32,7 +32,7 @@ extern ModuleEntry D_00216380[]; /* which modules of DRIVE.DAT to start, -1 term
 
 extern DriveEntry D_01000008[]; /* DRIVE.DAT's entries once it is loaded at 0x01000000 */
 
-void func_0018D1F0(char *path, s32 argLen, char *args, s32 tries);
+void load_iop_module_once_or_bounded_retry_with_error_log_candidate(char *path, s32 argLen, char *args, s32 tries);
 void func_001BB420(void);
 
 void sceVpu0Reset(void);
@@ -64,7 +64,7 @@ void flPS2SystemTmpBuffFlush(void);
 u32 flPS2DmaWait(void);
 extern s32 D_0023BA2C;
 
-s32 func_001AA7D0(DriveDat *archive, s32 index, s32 argLen, char *args) {
+s32 start_embedded_iop_module_retry_negative_loader_status_candidate(DriveDat *archive, s32 index, s32 argLen, char *args) {
     s32 result;
     void *module = (void *)archive->entry[index].offset;
     while (sceSifLoadStartModuleBuffer(module, argLen, args, &result) < 0) {
@@ -72,7 +72,7 @@ s32 func_001AA7D0(DriveDat *archive, s32 index, s32 argLen, char *args) {
     return result;
 }
 
-void func_001AA830(void) {
+void reset_iop_and_transfer_drive_module_archive_then_initialize_usb_candidate(void) {
     s32 fd, size, id;
     DriveEntry *entry;
     sceSifDmaData dma;
@@ -127,12 +127,12 @@ void func_001AA830(void) {
             ADXPS2_SetupVoice(2, 1);   /* 2 stereo, 1 mono voices */
 #endif
         }
-        func_001AA7D0(drive, m->index, m->argLen, m->args);
+        start_embedded_iop_module_retry_negative_loader_status_candidate(drive, m->index, m->argLen, m->args);
     }
     sceSifFreeIopHeap(iop);
     func_001BB420();
-    func_0018D1F0(D_00231A90, 0, NULL, 0);
-    func_0018D1F0(D_00231AB0, 0x10, D_00231AD0, 0);
+    load_iop_module_once_or_bounded_retry_with_error_log_candidate(D_00231A90, 0, NULL, 0);
+    load_iop_module_once_or_bounded_retry_with_error_log_candidate(D_00231AB0, 0x10, D_00231AD0, 0);
 }
 
 void flPS2VramInit(void) {
@@ -208,7 +208,7 @@ void flPS2SystemTmpBuffFlush(void) {
 s32 subsystem_init_build_table10_register(void) {
     s32 i;
 
-    func_001AA830();
+    reset_iop_and_transfer_drive_module_archive_then_initialize_usb_candidate();
     if (system_work_init() == 0) {
         return 0;
     }
@@ -257,6 +257,6 @@ void flSetFPS(s32 wait) {
     flPs2State.nextSwapWait = wait;
 }
 
-void func_001A02B0(s32 value) {
+void set_graphics_word_2941A0(s32 value) {
     D_0023BA2C = value;
 }

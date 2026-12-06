@@ -4,7 +4,7 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define setD4_CHCR func_00113C78
+#define setD4_CHCR write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate
 #include "socom2/eetypes.h"	/* u_char ... u_long, and the one 128-bit type */
 #define IPU_CMD		((volatile u_int *)0x10002000)
 #define IPU_CTRL	((volatile u_int *)0x10002010)

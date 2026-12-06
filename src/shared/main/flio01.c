@@ -54,7 +54,7 @@ int flFileAppend(char *name, void *buf, int size) {
 /* Outbreak's own code from here on (not in Monster Hunter's file). */
 
 /* Does nothing with the path (file_size_query calls it before opening the file) */
-void func_0018D1E0(char *path) {
+void empty_hook_between_graphics_quiesce_and_module_loader_candidate(char *path) {
 }
 
 /* The size of a disc file (0 when it can't be opened). Monster Hunter's flFileLength, plus the call above. */
@@ -69,7 +69,7 @@ int file_size_query(char *name) {
     strcat(path, name);
     strupr(p);
     strcat(path, lit_270_0035BE08);
-    func_0018D1E0(path);
+    empty_hook_between_graphics_quiesce_and_module_loader_candidate(path);
     ADXM_Lock();
     if ((fd = sceOpen(path, 1)) < 0) {
         ADXM_Unlock();
@@ -86,7 +86,7 @@ void MWSFD_GetCcirFx(void);
 void MWSFD_CnvFrmUpHalfARGB8888(void);
 
 /* Reads size bytes of a disc file into buf: 1, or 0 when it can't be opened. flFileWrite's counterpart. */
-int func_0018D2A0(char *name, void *buf, int size) {
+int read_requested_disc_file_bytes_using_uppercase_prefixed_path(char *name, void *buf, int size) {
     char path[0x800];
     char *p;
     int fd;
@@ -96,7 +96,7 @@ int func_0018D2A0(char *name, void *buf, int size) {
     strcat(path, name);
     strupr(p);
     strcat(path, lit_270_0035BE08);
-    func_0018D1E0(path);
+    empty_hook_between_graphics_quiesce_and_module_loader_candidate(path);
     MWSFD_GetCcirFx();
     fd = sceOpen(path, 1);
     if (fd < 0) {

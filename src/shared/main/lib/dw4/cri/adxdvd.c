@@ -20,6 +20,38 @@ void adxps2_err_dvd(void *obj, const char *msg, int code)  {
     ADXERR_CallErrFunc1(msg);
 }
 
+/* CRI's version strings; reading them as volatile keeps them in the program. */
+extern volatile char adxps2_rt_ver0[12];
+extern volatile char adxps2_rt_ver1;
+extern volatile char adxps2_rt_ver2;
+extern volatile char adxps2_rt_ver3;
+extern volatile char adxps2_rt_ver4;
+extern volatile char adxps2_rt_ver5[29];
+extern char D_0021CAC0[]; /* "CDV" */
+
+/* Registers the DVD file system as the default device and sets how it reads. */
+// src: SF3 src/anniversary/cri/libadxe/adx_sudv.c ADXPS2_SetupDvdFs
+void ADXPS2_SetupDvdFs(AdxDvdFsPrm *prm) {
+    adxps2_rt_ver0;
+    adxps2_rt_ver1;
+    adxps2_rt_ver2;
+    adxps2_rt_ver3;
+    adxps2_rt_ver4;
+    adxps2_rt_ver5;
+
+    cvFsEntryErrFunc(adxps2_err_dvd, 0);
+    cvFsAddDev(D_0021CAC0, dvCiGetInterface, 0);
+    cvFsSetDefDev(D_0021CAC0);
+
+    if (prm != 0) {
+        dvCiSetRdMode(prm->trycount, prm->spindlctrl, prm->datapattern, prm->rdmode);
+        dvCiSetRootDir(prm->rootdir);
+    } else {
+        dvCiSetRdMode(0, 0, 0, 0);
+        dvCiSetRootDir(0);
+    }
+}
+
 // src: DW4 src/cri/adxdvd.c ADXPS2_LoadFcacheDvd
 int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm) __asm__("ADXPS2_LoadFileListDvd");
 

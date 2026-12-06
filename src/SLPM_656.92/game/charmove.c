@@ -27,7 +27,7 @@ typedef void (*CharStep)(DrawObjFull *o);
     (o)->act[3] = 0; \
     Char_SaveStart(o); \
     Char_StartMotion(o, 0x2050, 0.0f, 10.0f); \
-    func_0055C4E0(o)
+    activate_actor_animation_track_banks(o)
 
 #define DOOR_ROOT(o) \
     do { \
@@ -79,7 +79,7 @@ void Char_SaveStart(DrawObjFull *o);
 
 /* Moves o's collision sphere (0x1AC: its offset and radius) with it, from where it was (its
    last position plus the offset then, 0x1CC) to where it is, and pushes o out of the walls it
-   meets (0x16C bit 0, with what func_005E63E0 found at 0x154 and 0x160). */
+   meets (0x16C bit 0, with what query_swept_sphere_grid_and_collect_contacts_candidate found at 0x154 and 0x160). */
 
 /* The character's world matrix (at 0x50) from its angles and position, its facing (0xA8), and
    the frame's pushes (0xD8 in its own frame, 0xE4 in the world's) applied. */
@@ -107,14 +107,14 @@ void Char_SaveStart(DrawObjFull *o);
 
 /* (Online) another player's push (0xD80 a frame for 0xD90 frames, ending at 0xD74 facing
    0xD8C), while standing or walking: 2 while it lasts, 1 on its last frame, 0 when there's
-   none (out of those steps it is put at the end at once). 0x54A & 0x4000: func_006332D0 says it
+   none (out of those steps it is put at the end at once). 0x54A & 0x4000: test_actor_action_one_substate_admission_set_candidate says it
    can't be pushed (any push is dropped). */
 
 /* Turns the player's left stick into direction buttons (0xF80's low 4 bits: 1 forward, 2 back,
    4 and 8 turning; 0x10 running), by the stick's angle against the camera and the heading:
    8 ways for the motions that use them, otherwise by sectors (D_006DEBF0). */
 
-void func_0055C4E0(DrawObjFull *o);
+void activate_actor_animation_track_banks(DrawObjFull *o);
 
 /* The actions a character may start this frame, first come first served (players only for
    most). */
@@ -131,17 +131,17 @@ void func_0055C4E0(DrawObjFull *o);
 
 /* Action 1/0x16: picking up item unkC7A (Char_StartPickUp): (0-2) the motion for its height (or a
    carried one's), (3) until the frame it's taken, then asks for it (online: the server answers
-   in unkB34, 4), (5) partners wait and take it (func_008340C0), players until func_005C3C70 says,
+   in unkB34, 4), (5) partners wait and take it (execute_single_inventory_admission_result_candidate), players until pickup_confirmation_ui_service says,
    (6) the rest of the motion, (7) back to standing. */
 
 /* Action 1/0x2F: taking item unkC7F in hand (Char_StartUseItem): (0) the motion, the item into the
    hand (or put away if it's the one held), its effect's frames; (1) until the motion ends, then
    standing (or action 0x40 if asked). */
 
-/* Going through a door (func_00591160 set it up): (0) stands where it should,
+/* Going through a door (collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_candidate set it up): (0) stands where it should,
    (1-3) Char_StepToDoorSpot until (4) the door motion (D_006E78F0 by unkAB9), (5) its root moves
-   start, (6) until the door opens (func_00540260) and the motion's done (then it's moved by the
-   root moves, Char_StartColorFade), (7) the room change (online the partner waits, func_006373F0),
+   start, (6) until the door opens (select_actor_scene_matrix_program_argument_preserving_tail_adapter_candidate) and the motion's done (then it's moved by the
+   root moves, Char_StartColorFade), (7) the room change (online the partner waits, execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate),
    then standing. */
 
 /* Character odds and ends run each frame. */

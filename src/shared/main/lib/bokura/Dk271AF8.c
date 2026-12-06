@@ -14,26 +14,26 @@ typedef int u128 __attribute__((mode(TI)));
 #define CTC2(r, vi) asm volatile("ctc2 %0, $" #vi : : "r"(r))
 #define HWREG(a) (*(volatile u32 *)(a))
 
-s32 func_00102018(void);
+s32 classify_VU0_status_bits_in_priority_two_four_eight_one_candidate(void);
 
-s32 func_00102550(void);
+s32 classify_VU1_status_bits_in_priority_200_400_800_100_candidate(void);
 
-s32 func_001029A8(void);
+s32 classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate(void);
 
-s32 func_00102CD8(void);
+s32 classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate(void);
 
 #define CFC2(r, vi) asm volatile("cfc2 %0, $" #vi : "=r"(r))
 
 int sceVuCheckBusy(void);
 
 // src: BOKURA src/Dk271AF8.cpp func_00271D48
-void func_00101F98(s32 a)  { u32 r; CFC2(r, vi28); if (a == 1) r |= 4; else r &= ~4; CTC2(r, vi28); }
+void set_or_clear_VU_control_vi28_bit_two_on_argument_equals_one(s32 a)  { u32 r; CFC2(r, vi28); if (a == 1) r |= 4; else r &= ~4; CTC2(r, vi28); }
 
 // src: BOKURA src/Dk271AF8.cpp func_00271D78
-void func_00101FC8(s32 a)  { u32 r; CFC2(r, vi28); if (a == 1) r |= 8; else r &= ~8; CTC2(r, vi28); }
+void set_or_clear_VU_control_vi28_bit_three_on_argument_equals_one(s32 a)  { u32 r; CFC2(r, vi28); if (a == 1) r |= 8; else r &= ~8; CTC2(r, vi28); }
 
 // src: BOKURA src/Dk271AF8.cpp func_00271DC8
-int func_00102018(void)  {
+int classify_VU0_status_bits_in_priority_two_four_eight_one_candidate(void)  {
     u32 r;
     CFC2(r, vi29);
     if (r & 2) return 1;
@@ -47,7 +47,7 @@ int func_00102018(void)  {
 s32 sceVuCheckBusy(void)  { u32 r; CFC2(r, vi29); if ((r & 0xF) == 1) return 1; else if ((r & 0xF00) == 0x100) return 1; return 0; }
 
 // src: BOKURA src/Dk271AF8.cpp func_00272300
-int func_00102550(void)  {
+int classify_VU1_status_bits_in_priority_200_400_800_100_candidate(void)  {
     u32 r;
     int ret;
     CFC2(r, vi29);
@@ -61,7 +61,7 @@ int func_00102550(void)  {
 
 // src: BOKURA src/Dk271AF8.cpp func_00272680
 int sceDevVif0Pause(int mode)  {
-    int s = func_001029A8();
+    int s = classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate();
     if (s == 0) return 0;
     if (s == 1) return 0;
     if (mode == 0) HWREG(0x10003810) = 2;
@@ -71,13 +71,13 @@ int sceDevVif0Pause(int mode)  {
 
 // src: BOKURA src/Dk271AF8.cpp func_002726E8
 int sceDevVif0Continue(void)  {
-    if (func_001029A8() != 1) return 0;
+    if (classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate() != 1) return 0;
     HWREG(0x10003810) = 8;
     return 1;
 }
 
 // src: BOKURA src/Dk271AF8.cpp func_00272758
-int func_001029A8(void)  {
+int classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate(void)  {
     u32 s = HWREG(0x10003800);
     if (!(s & 3)) return 0;
     if (s & 0x700) return 1;
@@ -87,9 +87,9 @@ int func_001029A8(void)  {
 }
 
 // src: BOKURA src/Dk271AF8.cpp func_002727A8
-int func_001029F8(u8 *r)  {
+int snapshot_VIF0_register_fields_for_status_classes_zero_or_one_candidate(u8 *r)  {
     u32 code = HWREG(0x10003840);
-    if ((u32)func_001029A8() >= 2) return 0;
+    if ((u32)classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate() >= 2) return 0;
     *(u32 *)(r + 0x00) = HWREG(0x10003900);
     *(u32 *)(r + 0x04) = HWREG(0x10003910);
     *(u32 *)(r + 0x08) = HWREG(0x10003920);
@@ -125,7 +125,7 @@ int sceDevVif0PutFifo(u128 *p, int n)  {
 
 // src: BOKURA src/Dk271AF8.cpp func_002729B0
 int sceDevVif1Pause(int mode)  {
-    int s = func_00102CD8();
+    int s = classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate();
     if (s == 0) return 0;
     if (s == 1) return 0;
     if (mode == 0) HWREG(0x10003C10) = 2;
@@ -135,13 +135,13 @@ int sceDevVif1Pause(int mode)  {
 
 // src: BOKURA src/Dk271AF8.cpp func_00272A18
 int sceDevVif1Continue(void)  {
-    if (func_00102CD8() != 1) return 0;
+    if (classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate() != 1) return 0;
     HWREG(0x10003C10) = 8;
     return 1;
 }
 
 // src: BOKURA src/Dk271AF8.cpp func_00272A88
-int func_00102CD8(void)  {
+int classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate(void)  {
     u32 s = HWREG(0x10003C00);
     if (!(s & 3)) return 0;
     if (s & 0x700) return 1;
@@ -151,9 +151,9 @@ int func_00102CD8(void)  {
 }
 
 // src: BOKURA src/Dk271AF8.cpp func_00272AD8
-int func_00102D28(u8 *r)  {
+int snapshot_VIF1_register_fields_for_status_classes_zero_or_one_candidate(u8 *r)  {
     u32 code = HWREG(0x10003C40);
-    if ((u32)func_00102CD8() >= 2) return 0;
+    if ((u32)classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate() >= 2) return 0;
     *(u32 *)(r + 0x00) = HWREG(0x10003D00);
     *(u32 *)(r + 0x04) = HWREG(0x10003D10);
     *(u32 *)(r + 0x08) = HWREG(0x10003D20);
@@ -193,7 +193,7 @@ int sceDevVif1PutFifo(u128 *p, int n)  {
 
 void sceVu0MemReadQ(void *dst, unsigned int addr);
 
-unsigned short func_001025A8(void) {
+unsigned short read_low16_resume_address_from_VU_window_selector_43A_candidate(void) {
     unsigned short q[8];
 
     sceVu0MemReadQ(q, 0x43A);

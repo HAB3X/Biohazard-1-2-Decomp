@@ -9,14 +9,14 @@
 extern ItemInfo D_00717580;     /* (for no type) */
 extern u8 *D_0023BDB8;
 
-s32 func_00584440(DrawObjFull *o, u8 slot);
-void func_00585370(u8 slot, s32 player, s32 value);
-void func_00561160(void *obj, u16 id);
+s32 transform_resource_to_template_half_a_when_flag80000_candidate(DrawObjFull *o, u8 slot);
+void route_resource_operation_state_message_candidate(u8 slot, s32 player, s32 value);
+void rebind_resource_instance_content_and_indexed_blocks_candidate(void *obj, u16 id);
 s16 ItemSlot_GetFullCount(u8 i);
-s32 func_001AF510(void);
+s32 is_session_submode_1_or_2(void);
 void func_001AF000(s32 cmd, u8 *data, s32 a, s32 size);
-s32 func_001AF540(DrawObjFull *o);
-s32 func_005C1430(DrawObjFull *o, u8 slot);
+s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, u8 slot);
 void Char_TidyItems(DrawObjFull *p);
 
 /* The flags of item slot i's type that are in mask; 0 for an empty slot. */
@@ -80,8 +80,8 @@ ItemInfo *ItemSlot_GetInfo(u8 i) {
 }
 
 /* (Room 0x29) the timed items (id 0x3717) o has on it count down (0xC84; 0xC88 too for
-   character 6); one at 0 that func_00584440 takes goes through func_00585370. 1 when one did. */
-s32 func_00585EF0(DrawObjFull *o) {
+   character 6); one at 0 that transform_resource_to_template_half_a_when_flag80000_candidate takes goes through route_resource_operation_state_message_candidate. 1 when one did. */
+s32 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(DrawObjFull *o) {
     s32 i;
     s32 r = 0;
     ItemSlot *it;
@@ -104,8 +104,8 @@ s32 func_00585EF0(DrawObjFull *o) {
                 }
                 if (it->unk24 == 0) {
                     s = *p;
-                    if ((s8)func_00584440(o, s)) {
-                        func_00585370(s, o->kind, 5);
+                    if ((s8)transform_resource_to_template_half_a_when_flag80000_candidate(o, s)) {
+                        route_resource_operation_state_message_candidate(s, o->kind, 5);
                         r = 1;
                     }
                 }
@@ -123,8 +123,8 @@ s32 func_00585EF0(DrawObjFull *o) {
                     }
                     if (it->unk24 == 0) {
                         s = *p;
-                        if ((s8)func_00584440(o, s)) {
-                            func_00585370(s, o->kind, 5);
+                        if ((s8)transform_resource_to_template_half_a_when_flag80000_candidate(o, s)) {
+                            route_resource_operation_state_message_candidate(s, o->kind, 5);
                             r = 1;
                         }
                     }
@@ -140,7 +140,7 @@ void ItemSlot_SetItem(ItemSlot *e, s16 id) {
     e->unk6 = id;
     e->type = Item_TypeOfId(id);
     if (e->obj != NULL) {
-        func_00561160(e->obj, id);
+        rebind_resource_instance_content_and_indexed_blocks_candidate(e->obj, id);
     }
 }
 
@@ -181,10 +181,10 @@ s16 ItemSlot_GetFullCount(u8 i) {
 
 /* Online: sends message 9/8 (item slot, player, value) to the others with func_001AF000 5. */
 #ifdef NON_MATCHING   /* 9 off: the original stores slot unmasked (callers see a u8 parameter, the body an int) */
-void func_00585370(u8 slot, s32 player, s32 value) {
+void route_resource_operation_state_message_candidate(u8 slot, s32 player, s32 value) {
     u8 m[0x30];
 
-    if (func_001AF510()) {
+    if (is_session_submode_1_or_2()) {
         m[0] = 9;
         m[1] = 8;
         *(s16 *)&m[4] = slot;
@@ -232,10 +232,10 @@ test:
 
 /* After combining (kind, giving item arg), the file notes it unlocks for o's character
    (func_0034B7D0): character 3's (kinds 15/16) and 4's (17-19), anyone's 0x19. */
-void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o) {
+void record_local_actor_resource_recipe_events_candidate(s16 kind, s16 arg, s16 x, DrawObjFull *o) {
     u8 c;
 
-    if (func_001AF540(o) == 0) {
+    if (is_locally_controlled_actor_candidate(o) == 0) {
         return;
     }
     c = o->unkB98;
@@ -290,7 +290,7 @@ void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o) {
 #endif
 
 /* Sets (on 0) or clears the top flag of item slot i's room object. */
-void func_00585300(u8 i, s8 on) {
+void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 i, s8 on) {
     ItemSlot *e = &D_003967D0[i];
     ItemObj *o;
 
@@ -332,7 +332,7 @@ void ItemSlot_UseOne(DrawObjFull *o, s32 slot) {
         if (e->active != 0) {
             e->unk24--;
             if (e->unk24 <= 0) {
-                func_005C1430(o, slot);
+                remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, slot);
                 Char_TidyItems(o);
                 ItemSlot_UseUp(slot);
             }
@@ -341,7 +341,7 @@ void ItemSlot_UseOne(DrawObjFull *o, s32 slot) {
 }
 
 /* The byte at 0xA of item slot i's type when the type has flag 0x10; -1 otherwise. */
-s8 func_00584870(u8 i) {
+s8 get_resource_template_signed_byte_a_when_flag10_candidate(u8 i) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active == 0) {

@@ -186,7 +186,7 @@ void sftim_Tc2Time59N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate)  {
 // src: DW4 src/cri/sftim.c SFTIM_Pause
 /* Drop-frame time code at 23.976 frames a second, in ticks of 1/1000 frame. */
 /* likely: sftim_Tc2Time23D (high; DW4's constants and shape, without its field term) */
-void func_001768B8(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
+void convert_movie_timecode_with_24_base_minute_correction_candidate(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
     int minute, fromSeconds, fromHoursMinutes, frames;
 
     minute = tc->minute;
@@ -199,7 +199,7 @@ void func_001768B8(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
 
 /* Drop-frame time code at 29.97 frames a second. */
 /* likely: sftim_Tc2Time29D (high; DW4's constants and shape, without its field term) */
-void func_00176938(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
+void convert_movie_timecode_with_30_base_minute_correction_candidate(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
     int minute, fromSeconds, fromHoursMinutes, frames;
 
     minute = tc->minute;
@@ -212,7 +212,7 @@ void func_00176938(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
 
 /* Drop-frame time code at 59.94 frames a second. */
 /* likely: sftim_Tc2Time59D (high; DW4's constants and shape, without its field term) */
-void func_001769B8(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
+void convert_movie_timecode_with_60_base_minute_correction_candidate(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
     /* match: the declaration order; other orders swap the registers */
     int frames = tc->frame + tc->add;
     int hour = tc->hour;
@@ -314,7 +314,7 @@ typedef struct {
     void *unk274;
 } SfTimCnt;
 
-int func_00176400(SfdPly *hn)  {
+int request_movie_clock_counter_step_and_pending_work_candidate(SfdPly *hn)  {
     SfTimCnt *t;
 
     if (SFLIB_CheckHn(hn) != 0) {
@@ -326,7 +326,7 @@ int func_00176400(SfdPly *hn)  {
     return 0;
 }
 
-int func_00176CE0(SfdPly *hn, void *a, void *b)  {
+int Sofdec_publish_requested_picture_pair_sequence_and_pending_candidate(SfdPly *hn, void *a, void *b)  {
     SfTimCnt *t;
 
     if (SFLIB_CheckHn(hn) != 0) {

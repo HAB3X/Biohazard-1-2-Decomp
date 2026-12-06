@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define func_001268D8 SignalSema
-#define func_001268F8 func_001883A8
+#define func_001268F8 signal_shared_libmc2_work_dispatch_semaphore_candidate
 
 extern char D_0026DDC4[];
 

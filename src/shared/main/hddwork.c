@@ -1,7 +1,7 @@
 /* The memory card: the save-data screens (HddWork, one step a frame), their messages in tagged text,
    and the card job (McJob over libmc2) that checks the card and reads or writes the save. */
 #ifdef VERSION_F2   /* File 2's name */
-#define func_001B5FB0 func_001B7130
+#define draw_default_font_text_through_buffer_mode_or_direct_glyph_loop_candidate func_001B7130
 #endif
 #include "common.h"
 #include "options.h"
@@ -12,8 +12,8 @@ extern u32 D_48C020[];
 extern u8 D_00306658[];
 extern u8 D_00324580[], D_00334580[];
 
-s32 func_001BE2D0(McJob *mc);
-s32 func_001BE380(McJob *mc);
+s32 queue_card_command_three_for_selected_handle_and_poll_candidate(McJob *mc);
+s32 queue_card_command_four_for_selected_handle_and_poll_candidate(McJob *mc);
 s32 Card_DeleteDir(McJob *mc);
 void mc_act_return(McJob *mc);
 
@@ -65,7 +65,7 @@ extern s32 D_003065DC[];        /* (Options) work memory */
 void *memset(void *dst, s32 c, u32 n);
 extern u32 *D_00218050[];
 
-extern s32 func_001BF610(s32 *pack);
+extern s32 bind_optional_profile_asset_sections_and_compute_required_card_clusters_candidate(s32 *pack);
 typedef struct {
     u8 stat, second, minute, hour, pad, day, month, year;
 } sceCdCLOCK;
@@ -83,12 +83,12 @@ typedef struct {
 s32 sceCdReadClock(sceCdCLOCK *clock);
 void sceScfGetLocalTimefromRTC(sceCdCLOCK *clock);
 extern sceCdCLOCK D_0023BBD0;
-void func_001BD9D0(SaveTime *t);
+void pack_bcd_clock_into_card_timestamp_and_weekday_candidate(SaveTime *t);
 void func_001C34C0(u8 *a);
 void func_001C3510(u8 *b);
 void func_001C3550(u8 *a, u8 *b);
-void func_001C35D0(u8 *b);
-void func_001C38E0(u16 *s);
+void capture_8000_and_40_byte_tail_snapshot_sections_candidate(u8 *b);
+void encode_fixed_length_save_payload_with_rng_seed_and_halfword_checksum_candidate(u16 *s);
 
 extern u8 D_00306658[];
 extern u8 D_002FAD60[];
@@ -100,10 +100,10 @@ extern u8 D_00306646[];
 s32 McActResult(void);
 void McActMain(void);
 extern char D_00234A88[], D_00234A90[], D_00234A98[], D_00234AA0[], D_00234AA8[];
-void func_001B6310(const char *src, char *dst);
-void func_001B4370(s32 clut);
-void func_001B4380(u32 color);
-void func_001B4300(s32 size);
+void copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(const char *src, char *dst);
+void set_active_font_palette_index_word_candidate(s32 clut);
+void set_active_font_packed_rgba_candidate(u32 color);
+void set_active_font_line_and_glyph_advance_size_candidate(s32 size);
 char *strstr(const char *s, const char *find);
 char *strcat(char *dst, const char *src);
 s32 func_001C0FD0(HddWork *w);
@@ -129,7 +129,7 @@ void McActNewClr(void);
 void func_001C3150(HddWork *w);
 void func_001C33F0(HddWork *w);
 s32 func_001C37F0(HddWork *w);
-void func_001C3BB0(void);
+void request_card_confirmation_sound_event_zero_bank_zero_candidate(void);
 void PlComebackCameraRequest(void);
 extern u8 D_002F88D2[];
 s32 sprintf(char *buf, const char *fmt, ...);
@@ -139,19 +139,19 @@ extern char D_00232368[];   /* the pattern: "%s", a slash and a star */
 /* Save-data screen messages: lines of text, NULL-terminated. */
 extern char **D_00217E40[];
 
-void func_001B4300(s32 size);
-void func_001B4380(u32 color);
+void set_active_font_line_and_glyph_advance_size_candidate(s32 size);
+void set_active_font_packed_rgba_candidate(u32 color);
 void func_001B43C0(char *s);
-s32 func_001C0340(s32 x, s32 y, char *s, s32 max);
-s32 func_001C0460(s32 x, s32 y, char *s, s32 max);
-void func_001C0720(char *buf, s32 n);
+s32 draw_uppercase_color_tagged_text_with_optional_character_limit_candidate(s32 x, s32 y, char *s, s32 max);
+s32 draw_direct_uppercase_tagged_text_at_depth_minus_two_candidate(s32 x, s32 y, char *s, s32 max);
+void copy_three_low_decimal_digits_as_two_byte_glyphs_without_terminator_candidate(char *buf, s32 n);
 char *strstr(const char *s, const char *find);
 char *strcpy(char *dst, const char *src);
 char *strcat(char *dst, const char *src);
-s32 func_001B5450(char *s);
-void func_001B4320(s32 x, s32 y);
-void func_001B4340(s32 z);
-void func_001B5FB0(char *s);
+s32 classify_next_font_character_byte_span_and_full_width_flag_candidate(char *s);
+void set_active_font_cursor_xy_candidate(s32 x, s32 y);
+void set_active_font_draw_order_word78_candidate(s32 z);
+void draw_default_font_text_through_buffer_mode_or_direct_glyph_loop_candidate(char *s);
 extern u32 D_00218480[];    /* text colours */
 extern char D_00217E20[];   /* "０１２...９" */
 char *strncpy(char *dst, const char *src, u32 n);
@@ -163,7 +163,7 @@ extern char D_002323A0[];       /* "%s%s" */
 extern u8 D_002175A0[], D_002175D0[], D_00217600[];             /* icon.sys lights, layout 0 */
 extern u8 D_00217610[], D_00217650[], D_00217680[], D_002176B0[]; /* background and lights, layout 1 */
 u32 strlen(const char *s);
-void func_001BF710(McJob *mc);
+void populate_card_icon_sys_titles_filenames_lighting_and_colors_candidate(McJob *mc);
 
 typedef struct {
     s32 offset;
@@ -179,15 +179,15 @@ s32 McActConChk(s32 port);
 void McActCheckSet(void);
 void McActFormatSet(s32 port);
 void McActSaveSet(s32 port, s32 buf);
-void func_001C3630(HddWork *w);
+void capture_timestamp_settings_sections_and_encode_save_container_candidate(HddWork *w);
 void func_001C3860(HddWork *w);
 s32 func_001C1EB0(HddWork *w);
-void func_001C3A60(void *buf);
+void load_network_card_icon_asset_and_prepare_manifest_candidate(void *buf);
 u16 func_001ADEF0(s32 which);
-void func_001B3720(s32 a, s32 x, s32 y, s32 c, s32 d, void *s);
-s32 func_001C39A0(u16 *s);
-void func_001C36A0(u8 *a);
-void func_001C3700(u8 *b);
+void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 x, s32 y, s32 c, s32 d, void *s);
+s32 decode_fixed_length_xor_profile_container_and_check_halfword_sum_candidate(u16 *s);
+void restore_snapshot_settings_notify_and_three_profile_flags_candidate(u8 *a);
+void restore_first_4234_byte_live_snapshot_section_candidate(u8 *b);
 void func_001C3720(u8 *b);
 void func_001C3790(u8 *b);
 
@@ -200,7 +200,7 @@ static inline s32 BcdToDec(u8 x) {
 /* The console's clock (BCD) as a save stamp: weekday, second, minute, hour, day, month, year.
    @bug: the weekday formula needs January and February counted as months 13 and 14 of the year before; they
    aren't, so their weekdays come out wrong. */
-void func_001BD9D0(SaveTime *t) {
+void pack_bcd_clock_into_card_timestamp_and_weekday_candidate(SaveTime *t) {
     sceCdCLOCK clk;
 
     if (sceCdReadClock(&clk) == 0) {
@@ -254,7 +254,7 @@ void McActInit(s32 layout) {
 
 /* Draws the lines of a message at x, y, replacing "%a" with the number SAVE_KB (in the full-width digits of
    language 0) and cutting each line at "%r". */
-void func_001C07C0(char **line, s32 x, s32 y) {
+void draw_message_line_list_expanding_fixed_space_token_and_truncating_return_marker_candidate(char **line, s32 x, s32 y) {
     char digits[0x10];
     char out[0x50];
     char src[0x50];
@@ -264,9 +264,9 @@ void func_001C07C0(char **line, s32 x, s32 y) {
     Options *opt = &D_00306590;
     char *s;
 
-    func_001B4300(0x14);
-    func_001B4370(0);
-    func_001B4380(0x80808080);
+    set_active_font_line_and_glyph_advance_size_candidate(0x14);
+    set_active_font_palette_index_word_candidate(0);
+    set_active_font_packed_rgba_candidate(0x80808080);
     while ((s = *line++) != NULL) {
         p = src;
         out[0] = 0;
@@ -279,7 +279,7 @@ void func_001C07C0(char **line, s32 x, s32 y) {
                 p = q + 2;
                 if (opt->unk3 == 0) {
                     sprintf(num, D_00234A98, SAVE_KB);
-                    func_001B6310(num, digits);
+                    copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(num, digits);
                 } else {
                     sprintf(digits, D_00234A98, SAVE_KB);
                 }
@@ -292,7 +292,7 @@ void func_001C07C0(char **line, s32 x, s32 y) {
             }
         }
         strcat(out, p);
-        func_001C0340(x, y, out, 0);
+        draw_uppercase_color_tagged_text_with_optional_character_limit_candidate(x, y, out, 0);
         y += 0x14;
     }
 }
@@ -416,21 +416,21 @@ void func_001C34C0(u8 *p) {
 }
 
 /* Shuts down what buf1 holds: its two parts (at 8 and 0x108), then the whole. */
-void func_001C3630(HddWork *hdd) {
+void capture_timestamp_settings_sections_and_encode_save_container_candidate(HddWork *hdd) {
     u8 *w = (u8 *)hdd->buf1;
     u8 *a = w + 8;
     u8 *b = w + 0x108;
 
-    func_001BD9D0((SaveTime *)a);
+    pack_bcd_clock_into_card_timestamp_and_weekday_candidate((SaveTime *)a);
     func_001C34C0(a);
     func_001C3510(b);
     func_001C3550(a, b);
-    func_001C35D0(b);
-    func_001C38E0((u16 *)w);
+    capture_8000_and_40_byte_tail_snapshot_sections_candidate(b);
+    encode_fixed_length_save_payload_with_rng_seed_and_halfword_checksum_candidate((u16 *)w);
 }
 
 /* Loads file name into buf through ADXF, waiting for it, then takes the save's files from it. */
-void func_001C3B00(HddWork *w, s32 buf, char *name) {
+void read_card_icon_asset_with_unbounded_cri_poll_and_prepare_manifest_candidate(HddWork *w, s32 buf, char *name) {
     ADXF adxf;
 
     while ((adxf = ADXF_Open(name, 0)) == 0) {
@@ -440,7 +440,7 @@ void func_001C3B00(HddWork *w, s32 buf, char *name) {
     }
     ADXF_Close(adxf);
     w->loaded = 1;
-    w->unk28 = func_001BF610((s32 *)buf);
+    w->unk28 = bind_optional_profile_asset_sections_and_compute_required_card_clusters_candidate((s32 *)buf);
 }
 
 /* Boot-time save-data screens: one step per frame, returns 0 when finished. */
@@ -538,7 +538,7 @@ s32 func_001C0C20(void) {
             w->unk10 = 0;
             w->unk14 = 0;
             w->unk24 = 0;
-            func_001C3B00(w, w->buf3, name);
+            read_card_icon_asset_with_unbounded_cri_poll_and_prepare_manifest_candidate(w, w->buf3, name);
         }
         break;
     case 1:
@@ -613,7 +613,7 @@ s32 McActResult(void) {
 
 /* Takes the file offsets/sizes from a packed file (count, then {offset, size} pairs) into the
    current layout's files 1-4 and returns the save's size in clusters. */
-s32 func_001BF610(s32 *pack) {
+s32 bind_optional_profile_asset_sections_and_compute_required_card_clusters_candidate(s32 *pack) {
     s32 blocks;
     s32 j;
     s32 base;
@@ -789,7 +789,7 @@ s32 func_001C0FD0(HddWork *w) {
         break;
     case 3:
         if (w->pressed & 0x20) {
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             w->yesNo = 0;
             if (w->cursor == 1) {
                 w->step = 0;
@@ -813,7 +813,7 @@ s32 func_001C0FD0(HddWork *w) {
         break;
     case 5:
         if (w->pressed & 0xFFF0) {
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             return 0;
         }
         break;
@@ -932,7 +932,7 @@ void McActFormatSet(s32 port) {
 }
 
 /* Makes the save directory (an existing one is fine), then sets its attributes when unk94 is set. */
-s32 func_001BDF60(McJob *mc) {
+s32 create_card_profile_directory_and_optionally_set_attributes_candidate(McJob *mc) {
     switch (mc->sub) {
     case 0:
         if (mc_sync(mc) < 0) {
@@ -977,7 +977,7 @@ s32 func_001BDF60(McJob *mc) {
 }
 
 /* Creates the file mc->path: 0 done, 1 failed, -1 while busy. */
-s32 func_001BE0B0(McJob *mc) {
+s32 create_card_profile_file_with_fixed_attributes_and_poll_candidate(McJob *mc) {
     switch (mc->sub) {
     case 0:
         if (mc_sync(mc) < 0) {
@@ -999,7 +999,7 @@ s32 func_001BE0B0(McJob *mc) {
 }
 
 /* Writes mc->size bytes at mc->buf to the file mc->path. */
-s32 func_001BE160(McJob *mc) {
+s32 write_card_profile_file_from_context_buffer_and_poll_candidate(McJob *mc) {
     switch (mc->sub) {
     case 0:
         if (mc_sync(mc) < 0) {
@@ -1021,7 +1021,7 @@ s32 func_001BE160(McJob *mc) {
 }
 
 /* Deletes the file mc->path. */
-s32 func_001BE220(McJob *mc) {
+s32 delete_card_profile_path_and_poll_candidate(McJob *mc) {
     switch (mc->sub) {
     case 0:
         if (mc_sync(mc) < 0) {
@@ -1043,7 +1043,7 @@ s32 func_001BE220(McJob *mc) {
 }
 
 /* Formats the card: 0 done, 1 failed, -1 while busy. The other one-command jobs below answer the same way. */
-s32 func_001BE2D0(McJob *mc) {
+s32 queue_card_command_three_for_selected_handle_and_poll_candidate(McJob *mc) {
     switch (mc->sub) {
     case 0:
         if (mc_sync(mc) < 0) {
@@ -1065,7 +1065,7 @@ s32 func_001BE2D0(McJob *mc) {
 }
 
 /* Unformats the card. */
-s32 func_001BE380(McJob *mc) {
+s32 queue_card_command_four_for_selected_handle_and_poll_candidate(McJob *mc) {
     switch (mc->sub) {
     case 0:
         if (mc_sync(mc) < 0) {
@@ -1168,7 +1168,7 @@ s32 func_001BE600(McJob *mc) {
 }
 
 /* Job: checks that the save file is there with the right size and reads it. */
-void func_001BE8D0(McJob *mc) {
+void service_primary_profile_read_with_slot_metadata_and_size_checks_candidate(McJob *mc) {
     switch (mc->step) {
     case 0:
         switch (Card_GetInfo(mc)) {
@@ -1225,7 +1225,7 @@ void func_001BE8D0(McJob *mc) {
 }
 
 /* Job: writes the save: the directory, then each of the layout's files (replacing one of the wrong size). */
-void func_001BEDD0(McJob *mc) {
+void service_profile_directory_and_five_manifest_file_save_candidate(McJob *mc) {
     SaveDesc *d = mc_file_tbl[mc->layout];
 
     switch (mc->step) {
@@ -1240,7 +1240,7 @@ void func_001BEDD0(McJob *mc) {
         case 1:
         case 2:
             mc->step++;
-            func_001BF710(mc);
+            populate_card_icon_sys_titles_filenames_lighting_and_colors_candidate(mc);
             sprintf(mc->path, D_00232378, d->files[0].name);
 #ifndef VERSION_F2
             mc->unk94 = d->unk8;
@@ -1249,7 +1249,7 @@ void func_001BEDD0(McJob *mc) {
         }
         break;
     case 1:
-        switch (func_001BDF60(mc)) {
+        switch (create_card_profile_directory_and_optionally_set_attributes_candidate(mc)) {
         case 0:
             mc->step++;
             mc->unk8 = 0;
@@ -1297,7 +1297,7 @@ void func_001BEDD0(McJob *mc) {
         }
         break;
     case 4:
-        switch (func_001BE220(mc)) {
+        switch (delete_card_profile_path_and_poll_candidate(mc)) {
         case 0:
             mc->step++;
             break;
@@ -1308,7 +1308,7 @@ void func_001BEDD0(McJob *mc) {
         }
         break;
     case 5:
-        switch (func_001BE0B0(mc)) {
+        switch (create_card_profile_file_with_fixed_attributes_and_poll_candidate(mc)) {
         case 0:
             mc->step++;
             break;
@@ -1319,7 +1319,7 @@ void func_001BEDD0(McJob *mc) {
         }
         break;
     case 6:
-        switch (func_001BE160(mc)) {
+        switch (write_card_profile_file_from_context_buffer_and_poll_candidate(mc)) {
         case 0:
         next:
             if (++mc->unk8 < 5) {
@@ -1341,10 +1341,10 @@ void func_001BEDD0(McJob *mc) {
 }
 
 /* Runs the job's step while step is 0 and takes its answer as the result, then returns. */
-void func_001BF150(McJob *mc) {
+void service_card_command_three_task_and_publish_terminal_status_candidate(McJob *mc) {
     switch (mc->step) {
     case 0:
-        switch (func_001BE2D0(mc)) {
+        switch (queue_card_command_three_for_selected_handle_and_poll_candidate(mc)) {
         case 0:
             mc->result = 0;
             break;
@@ -1357,11 +1357,11 @@ void func_001BF150(McJob *mc) {
     mc_act_return(mc);
 }
 
-/* The same for the other two operations (func_001BE380, Card_DeleteDir). */
-void func_001BF1C0(McJob *mc) {
+/* The same for the other two operations (queue_card_command_four_for_selected_handle_and_poll_candidate, Card_DeleteDir). */
+void service_card_command_four_task_and_publish_terminal_status_candidate(McJob *mc) {
     switch (mc->step) {
     case 0:
-        switch (func_001BE380(mc)) {
+        switch (queue_card_command_four_for_selected_handle_and_poll_candidate(mc)) {
         case 0:
             mc->result = 0;
             break;
@@ -1374,7 +1374,7 @@ void func_001BF1C0(McJob *mc) {
     mc_act_return(mc);
 }
 
-void func_001BF3A0(McJob *mc) {
+void service_profile_directory_removal_without_preflight_candidate(McJob *mc) {
     switch (mc->step) {
     case 0:
         switch (Card_DeleteDir(mc)) {
@@ -1391,7 +1391,7 @@ void func_001BF3A0(McJob *mc) {
 }
 
 /* Job step: lists the directory once the card is there; the result is the number of entries. */
-void func_001BF480(McJob *mc) {
+void service_card_directory_listing_and_map_backend_error_codes_candidate(McJob *mc) {
     switch (mc->step) {
     case 0:
         switch (Card_GetInfo(mc)) {
@@ -1437,7 +1437,7 @@ void func_001BF480(McJob *mc) {
 }
 
 /* Fills in the save's icon.sys (the layout's last file): title, icon file names, background and lights. */
-void func_001BF710(McJob *mc) {
+void populate_card_icon_sys_titles_filenames_lighting_and_colors_candidate(McJob *mc) {
     McIconSys *icon;
     SaveDesc *d = mc_file_tbl[mc->layout];
 
@@ -1485,7 +1485,7 @@ void McActNewClr(void) {
     MemcardWork.newCards = 0;
 }
 
-char **func_001C01E0(s32 id) {
+char **get_memory_card_message_pointer_group_unchecked_candidate(s32 id) {
     return D_00217E40[id];
 }
 
@@ -1493,11 +1493,11 @@ char **func_001C01E0(s32 id) {
 extern u8 D_003065CD[];         /* (Options) the language */
 extern u32 **D_0021EC80[];      /* per language */
 
-u32 *func_001C0200(s32 id) {
+u32 *get_hdd_status_message_pointer_group_unchecked_candidate(s32 id) {
     return D_0021EC80[D_003065CD[0]][id];
 }
 #else
-u32 *func_001C0200(s32 id) {
+u32 *get_hdd_status_message_pointer_group_unchecked_candidate(s32 id) {
     return D_00218050[id];
 }
 #endif
@@ -1580,7 +1580,7 @@ s32 func_001C1400(HddWork *w) {
                 break;
             }
             if (w->pressed & 0x20) {
-                func_001C3BB0();
+                request_card_confirmation_sound_event_zero_bank_zero_candidate();
                 w->yesNo = 0;
                 if (w->cursor == 0) {
                     McActLoadSet(w->unk24, w->buf2);
@@ -1647,13 +1647,13 @@ s32 func_001C1400(HddWork *w) {
     case 4:
         if (w->pressed & 0xFFF0) {
             D_00306646[0] = 0;
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             return 0;
         }
         break;
     case 5:
         if (w->pressed & 0xFFF0) {
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             return 0;
         }
         break;
@@ -1725,7 +1725,7 @@ s32 func_001C1840(HddWork *w) {
                 }
                 w->msg = 0x23;
                 D_00306658[0] = 0;
-                func_001C3630(w);
+                capture_timestamp_settings_sections_and_encode_save_container_candidate(w);
                 McActSaveSet(w->unk24, w->buf1);
                 w->error = 0;
                 w->step++;
@@ -1792,7 +1792,7 @@ s32 func_001C1840(HddWork *w) {
     case 0x63:
         if (w->pressed & 0xFFF0) {
             D_00306646[0] = 0;
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             return 0;
         }
         break;
@@ -1893,7 +1893,7 @@ s32 func_001C1BF0(HddWork *w) {
     case 0x63:
         if (w->pressed & 0xFFF0) {
             D_00306646[0] = 0;
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             return 0;
         }
         break;
@@ -1951,7 +1951,7 @@ s32 func_001C1F00(HddWork *w) {
             if (w->mode == 3) {
                 w->step = 5;
                 w->msg = 0x14;
-                func_001C3630(w);
+                capture_timestamp_settings_sections_and_encode_save_container_candidate(w);
                 McActSaveSet(w->unk24, w->buf1);
             } else {
                 w->msg = 0x13;
@@ -1988,7 +1988,7 @@ s32 func_001C1F00(HddWork *w) {
                 break;
             }
             if (func_001C1EB0(w)) {
-                func_001C3BB0();
+                request_card_confirmation_sound_event_zero_bank_zero_candidate();
                 w->yesNo = 0;
                 if (w->cursor == 0) {
                     switch (w->unk3C) {
@@ -1996,7 +1996,7 @@ s32 func_001C1F00(HddWork *w) {
                         w->step = 5;
                         w->msg = 0x14;
                         func_001C3860(w);
-                        func_001C3630(w);
+                        capture_timestamp_settings_sections_and_encode_save_container_candidate(w);
                         McActSaveSet(w->unk24, w->buf1);
                         break;
                     case 1:
@@ -2007,7 +2007,7 @@ s32 func_001C1F00(HddWork *w) {
                     case 2:
                         w->step = 5;
                         w->msg = 0x14;
-                        func_001C3630(w);
+                        capture_timestamp_settings_sections_and_encode_save_container_candidate(w);
                         McActSaveSet(w->unk24, w->buf1);
                         break;
                     }
@@ -2031,7 +2031,7 @@ s32 func_001C1F00(HddWork *w) {
         case -0xFD:
             w->step = 5;
             w->msg = 0x14;
-            func_001C3630(w);
+            capture_timestamp_settings_sections_and_encode_save_container_candidate(w);
             McActSaveSet(w->unk24, w->buf1);
             break;
         case -0x100:
@@ -2054,7 +2054,7 @@ s32 func_001C1F00(HddWork *w) {
             if (w->mode == 3) {
                 w->step = 5;
                 w->msg = 0x14;
-                func_001C3630(w);
+                capture_timestamp_settings_sections_and_encode_save_container_candidate(w);
                 McActSaveSet(w->unk24, w->buf1);
             } else {
                 w->msg = 0x13;
@@ -2098,7 +2098,7 @@ s32 func_001C1F00(HddWork *w) {
             w->step = 5;
             w->msg = 0x14;
             func_001C3860(w);
-            func_001C3630(w);
+            capture_timestamp_settings_sections_and_encode_save_container_candidate(w);
             McActSaveSet(w->unk24, w->buf1);
             break;
         case -0x100:
@@ -2146,13 +2146,13 @@ s32 func_001C1F00(HddWork *w) {
         break;
     case 6:
         if (w->pressed & 0xFFF0) {
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             return 0;
         }
         break;
     case 0x63:
         if (w->pressed & 0xFFF0) {
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             return 0;
         }
         break;
@@ -2197,7 +2197,7 @@ s32 func_001C25F0(HddWork *w) {
                 break;
             }
             if (w->pressed & 0x20) {
-                func_001C3BB0();
+                request_card_confirmation_sound_event_zero_bank_zero_candidate();
                 w->yesNo = 0;
                 if (w->cursor == 0) {
                     switch (w->unk3C) {
@@ -2205,7 +2205,7 @@ s32 func_001C25F0(HddWork *w) {
                         w->step = 4;
                         w->msg = 0x14;
                         func_001C3860(w);
-                        func_001C3630(w);
+                        capture_timestamp_settings_sections_and_encode_save_container_candidate(w);
                         McActSaveSet(w->unk24, w->buf1);
                         break;
                     case 1:
@@ -2216,7 +2216,7 @@ s32 func_001C25F0(HddWork *w) {
                     case 2:
                         w->step = 4;
                         w->msg = 0x14;
-                        func_001C3630(w);
+                        capture_timestamp_settings_sections_and_encode_save_container_candidate(w);
                         McActSaveSet(w->unk24, w->buf1);
                         break;
                     }
@@ -2308,7 +2308,7 @@ s32 func_001C25F0(HddWork *w) {
             w->step = 4;
             w->msg = 0x14;
             func_001C3860(w);
-            func_001C3630(w);
+            capture_timestamp_settings_sections_and_encode_save_container_candidate(w);
             McActSaveSet(w->unk24, w->buf1);
             break;
         case -0x100:
@@ -2357,13 +2357,13 @@ s32 func_001C25F0(HddWork *w) {
         break;
     case 5:
         if (w->pressed & 0xFFF0) {
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             return 0;
         }
         break;
     case 0x63:
         if (w->pressed & 0xFFF0) {
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             return 0;
         }
         break;
@@ -2406,7 +2406,7 @@ s32 func_001C2BC0(HddWork *w) {
             } else {
                 w->msg = 0x23;
                 w->error = 0;
-                func_001C3630(w);
+                capture_timestamp_settings_sections_and_encode_save_container_candidate(w);
                 McActSaveSet(w->unk24, w->buf1);
                 w->step++;
             }
@@ -2484,7 +2484,7 @@ s32 func_001C2BC0(HddWork *w) {
         break;
     case 0x63:
         if (w->pressed & 0xFFF0) {
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             return 0;
         }
         break;
@@ -2509,7 +2509,7 @@ s32 func_001C2EE0(HddWork *w) {
         w->step++;
     case 1:
         if (w->pressed & 0x20) {
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             w->yesNo = 0;
             if (w->cursor == 1) {
                 func_001C0940(w->mode, 1);
@@ -2542,7 +2542,7 @@ s32 func_001C3020(HddWork *w) {
         w->step++;
     case 1:
         if (w->pressed & 0x20) {
-            func_001C3BB0();
+            request_card_confirmation_sound_event_zero_bank_zero_candidate();
             w->yesNo = 0;
             if (w->cursor == 1) {
                 func_001C0940(w->mode, 2);
@@ -2579,9 +2579,9 @@ void func_001C3150(HddWork *w) {
     if (w->msg == 0) {
         return;
     }
-    line = func_001C01E0(w->msg);
-    func_001B4300(0x14);
-    func_001B4380(0x80808080);
+    line = get_memory_card_message_pointer_group_unchecked_candidate(w->msg);
+    set_active_font_line_and_glyph_advance_size_candidate(0x14);
+    set_active_font_packed_rgba_candidate(0x80808080);
     y = w->y;
     more = 0;
     x = w->x;
@@ -2610,7 +2610,7 @@ void func_001C3150(HddWork *w) {
                 strcat(out, "<C2>");
                 p = q + 2;
                 if (opt->unk3 == 0) {
-                    func_001C0720(num, w->unk28);
+                    copy_three_low_decimal_digits_as_two_byte_glyphs_without_terminator_candidate(num, w->unk28);
                     num[6] = 0;
                 } else {
                     sprintf(num, "%d", w->unk28);
@@ -2626,18 +2626,18 @@ void func_001C3150(HddWork *w) {
         }
         strcat(out, p);
         if (w->mode == 4) {
-            func_001C0460(x, y, out, 0);
+            draw_direct_uppercase_tagged_text_at_depth_minus_two_candidate(x, y, out, 0);
         } else {
-            func_001C0340(x, y, out, 0);
+            draw_uppercase_color_tagged_text_with_optional_character_limit_candidate(x, y, out, 0);
         }
         y += 0x16;
     }
     if (more) {
-        line = func_001C01E0(0x1F);
+        line = get_memory_card_message_pointer_group_unchecked_candidate(0x1F);
         if (w->mode == 4) {
-            func_001C0460(x, y, line[0], 0);
+            draw_direct_uppercase_tagged_text_at_depth_minus_two_candidate(x, y, line[0], 0);
         } else {
-            func_001C0340(x, y, line[0], 0);
+            draw_uppercase_color_tagged_text_with_optional_character_limit_candidate(x, y, line[0], 0);
         }
     }
 }
@@ -2667,27 +2667,27 @@ void func_001C33F0(HddWork *w) {
     if (w->yesNo == 0) {
         return;
     }
-    m = func_001C01E0(1);
-    func_001B4300(0x14);
+    m = get_memory_card_message_pointer_group_unchecked_candidate(1);
+    set_active_font_line_and_glyph_advance_size_candidate(0x14);
     func_001B43C0("\x81\x40");
     if (w->cursor == 0) {
-        func_001B4380(0x80000080);
+        set_active_font_packed_rgba_candidate(0x80000080);
     } else {
-        func_001B4380(0x80808080);
+        set_active_font_packed_rgba_candidate(0x80808080);
     }
     func_001B43C0(m[4]);
-    func_001B4380(0x80808080);
+    set_active_font_packed_rgba_candidate(0x80808080);
     func_001B43C0(m[6]);
     if (w->cursor == 1) {
-        func_001B4380(0x80000080);
+        set_active_font_packed_rgba_candidate(0x80000080);
     } else {
-        func_001B4380(0x80808080);
+        set_active_font_packed_rgba_candidate(0x80808080);
     }
     func_001B43C0(m[5]);
 }
 
 /* Draws the lines of entry id of the message pack D_0030660C; returns its table of lines. */
-s32 *func_001C0040(s32 id) {
+s32 *create_all_indexed_resource_message_lines_at_fixed_spacing_candidate(s32 id) {
     u8 *pack = D_0030660C[0];
     /* match: integer arithmetic; (PackEntry *)(pack + 4) + id folds the 4 into the loads */
     PackEntry *e = (PackEntry *)((s32)(pack + 4) + id * 8);
@@ -2696,18 +2696,18 @@ s32 *func_001C0040(s32 id) {
     s32 n = e->count;
 
     for (; i < n; i++) {
-        func_001B3720(0, 0x50, 0x17C + i * 28, 1, 0x18, pack + lines[i]);
+        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x50, 0x17C + i * 28, 1, 0x18, pack + lines[i]);
     }
     return lines;
 }
 
 /* An entry of the two-entry table D_00239FF0. */
-s32 func_001C00E0(s32 i) {
+s32 get_item_use_rejection_text_unchecked_candidate(s32 i) {
     return D_00239FF0[i];
 }
 
 /* Text with <tags> ("<Cn>" sets colour n). If s starts with a tag, copies its name to tag and returns what follows it. */
-char *func_001C05A0(char *s, char *tag) {
+char *copy_angle_tag_contents_and_return_after_closing_bracket_candidate(char *s, char *tag) {
     u8 c;
 
     if (*s != '<') {
@@ -2729,13 +2729,13 @@ char *func_001C05A0(char *s, char *tag) {
 }
 
 /* Copies text up to the next tag (whole characters) and returns where it stopped. */
-char *func_001C0600(char *s, char *out) {
+char *copy_font_character_run_until_single_byte_angle_opener_candidate(char *s, char *out) {
     s32 n, i;
     u8 c;
 
     while (*s != 0) {
         c = *s;
-        n = func_001B5450(s) & 3;
+        n = classify_next_font_character_byte_span_and_full_width_flag_candidate(s) & 3;
         if (n == 1 && c == '<') {
             break;
         }
@@ -2747,7 +2747,7 @@ char *func_001C0600(char *s, char *out) {
     return s;
 }
 
-void func_001C06A0(u8 *tag) {
+void apply_uppercase_C_digit_tag_palette_with_fixed_alpha_candidate(u8 *tag) {
     s32 i;
 
     switch (*tag++) {
@@ -2755,7 +2755,7 @@ void func_001C06A0(u8 *tag) {
         if (*tag != 0) {
             i = (u8)(*tag - '0');
             if (i < 8) {
-                func_001B4380(D_00218480[i] | 0x80000000);
+                set_active_font_packed_rgba_candidate(D_00218480[i] | 0x80000000);
             }
         }
         break;
@@ -2763,7 +2763,7 @@ void func_001C06A0(u8 *tag) {
 }
 
 /* Writes n (0-999) as three full-width digits. */
-void func_001C0720(char *buf, s32 n) {
+void copy_three_low_decimal_digits_as_two_byte_glyphs_without_terminator_candidate(char *buf, s32 n) {
     s32 i;
     s32 div;
 
@@ -2780,7 +2780,7 @@ void func_001C0720(char *buf, s32 n) {
 
 /* Draws a line of tagged text at (x, y); with max > 0 only its first max characters.
    Returns how many characters were drawn when it stopped early, else 0. */
-s32 func_001C0340(s32 x, s32 y, char *s, s32 max) {
+s32 draw_uppercase_color_tagged_text_with_optional_character_limit_candidate(s32 x, s32 y, char *s, s32 max) {
     char text[0x8C];
     char one[4];
     s32 i;
@@ -2790,17 +2790,17 @@ s32 func_001C0340(s32 x, s32 y, char *s, s32 max) {
     char *q;
 
     count = 0;
-    func_001B4320(x, y);
+    set_active_font_cursor_xy_candidate(x, y);
     while (*s != 0) {
-        if ((p = func_001C05A0(s, text)) == NULL) {
-            s = func_001C0600(s, text);
+        if ((p = copy_angle_tag_contents_and_return_after_closing_bracket_candidate(s, text)) == NULL) {
+            s = copy_font_character_run_until_single_byte_angle_opener_candidate(s, text);
             if (max == 0) {
                 func_001B43C0(text);
             } else {
                 p = text;
                 q = one;
                 while ((u8)*p != 0) {
-                    n = func_001B5450(p) & 3;
+                    n = classify_next_font_character_byte_span_and_full_width_flag_candidate(p) & 3;
                     for (i = 0; i < n; i++) {
                         *q++ = *p++;
                     }
@@ -2814,7 +2814,7 @@ s32 func_001C0340(s32 x, s32 y, char *s, s32 max) {
                 }
             }
         } else {
-            func_001C06A0((u8 *)text);
+            apply_uppercase_C_digit_tag_palette_with_fixed_alpha_candidate((u8 *)text);
             s = p;
         }
     }
@@ -2822,7 +2822,7 @@ s32 func_001C0340(s32 x, s32 y, char *s, s32 max) {
 }
 
 /* The same in front of everything (z -2), for mode 4. */
-s32 func_001C0460(s32 x, s32 y, char *s, s32 max) {
+s32 draw_direct_uppercase_tagged_text_at_depth_minus_two_candidate(s32 x, s32 y, char *s, s32 max) {
     char text[0x8C];
     char one[4];
     s32 i;
@@ -2832,23 +2832,23 @@ s32 func_001C0460(s32 x, s32 y, char *s, s32 max) {
     char *q;
 
     count = 0;
-    func_001B4340(-2);
-    func_001B4320(x, y);
+    set_active_font_draw_order_word78_candidate(-2);
+    set_active_font_cursor_xy_candidate(x, y);
     while (*s != 0) {
-        if ((p = func_001C05A0(s, text)) == NULL) {
-            s = func_001C0600(s, text);
+        if ((p = copy_angle_tag_contents_and_return_after_closing_bracket_candidate(s, text)) == NULL) {
+            s = copy_font_character_run_until_single_byte_angle_opener_candidate(s, text);
             if (max == 0) {
-                func_001B5FB0(text);
+                draw_default_font_text_through_buffer_mode_or_direct_glyph_loop_candidate(text);
             } else {
                 p = text;
                 q = one;
                 while ((u8)*p != 0) {
-                    n = func_001B5450(p) & 3;
+                    n = classify_next_font_character_byte_span_and_full_width_flag_candidate(p) & 3;
                     for (i = 0; i < n; i++) {
                         *q++ = *p++;
                     }
                     *q = 0;
-                    func_001B5FB0(one);
+                    draw_default_font_text_through_buffer_mode_or_direct_glyph_loop_candidate(one);
                     count++;
                     q = one;
                     if (count >= max) {
@@ -2857,7 +2857,7 @@ s32 func_001C0460(s32 x, s32 y, char *s, s32 max) {
                 }
             }
         } else {
-            func_001C06A0((u8 *)text);
+            apply_uppercase_C_digit_tag_palette_with_fixed_alpha_candidate((u8 *)text);
             s = p;
         }
     }
@@ -3087,28 +3087,28 @@ void mc_act_save0(McJob *mc) {
     mc_act_return(mc);
 }
 
-/* Checks buf2 (func_001C39A0; -1 when it fails), then sets up its part at 8 and its part at 0x108. */
+/* Checks buf2 (decode_fixed_length_xor_profile_container_and_check_halfword_sum_candidate; -1 when it fails), then sets up its part at 8 and its part at 0x108. */
 s32 func_001C37F0(HddWork *w) {
     u8 *buf = (u8 *)w->buf2;
     u8 *a = buf + 8;
     u8 *b = buf + 0x108;
 
-    if (func_001C39A0((u16 *)buf) < 0) {
+    if (decode_fixed_length_xor_profile_container_and_check_halfword_sum_candidate((u16 *)buf) < 0) {
         return -1;
     }
-    func_001C36A0(a);
-    func_001C3700(b);
+    restore_snapshot_settings_notify_and_three_profile_flags_candidate(a);
+    restore_first_4234_byte_live_snapshot_section_candidate(b);
     func_001C3720(b);
     func_001C3790(b);
     return 0;
 }
 
 /* Restores the 0x4234 bytes at D_00301D60 from the save. */
-void func_001C3700(u8 *b) {
+void restore_first_4234_byte_live_snapshot_section_candidate(u8 *b) {
     memcpy(D_00301D60, b, 0x4234);
 }
 
-void func_001C36A0(u8 *a) {
+void restore_snapshot_settings_notify_and_three_profile_flags_candidate(u8 *a) {
     memcpy(D_00306390, a + 8, 0x10);
     func_001B9410();
     D_00306646[0] = ((s8 *)a)[0x18];
@@ -3130,7 +3130,7 @@ void func_001C3550(u8 *head, u8 *b) {
     memcpy(b + 0x17000, D_002F88B0, 0x30);
 }
 
-void func_001C35D0(u8 *b) {
+void capture_8000_and_40_byte_tail_snapshot_sections_candidate(u8 *b) {
     memcpy(b + 0x2FBC0, D_00324580, 0x8000);
     memcpy(b + 0x37BC0, D_00334580, 0x40);
 }
@@ -3142,7 +3142,7 @@ void func_001C3790(u8 *b) {
 
 /* Scrambles the save: header (magic 0x6756, key, sum of the plain halfwords), then each halfword xored with a key
    that steps through key * 0xB0 mod 0xFF53. */
-void func_001C38E0(u16 *s) {
+void encode_fixed_length_save_payload_with_rng_seed_and_halfword_checksum_candidate(u16 *s) {
     s32 i;
     u16 key = func_001ADEF0(1);
     u16 *sum = s + 2;
@@ -3164,7 +3164,7 @@ void func_001C38E0(u16 *s) {
 }
 
 /* Unscrambles the save: 0 good, -1 not a save, -2 the sum is wrong. */
-s32 func_001C39A0(u16 *s) {
+s32 decode_fixed_length_xor_profile_container_and_check_halfword_sum_candidate(u16 *s) {
     u16 key;
     s32 i;
     u16 sum;
@@ -3193,7 +3193,7 @@ s32 func_001C39A0(u16 *s) {
 }
 
 /* Reads the save pack (D_00234B68) into buf, waiting for it, and takes the save's files from it. */
-void func_001C3A60(void *buf) {
+void load_network_card_icon_asset_and_prepare_manifest_candidate(void *buf) {
     char *name = D_00234B68;
     ADXF adxf;
 
@@ -3203,5 +3203,5 @@ void func_001C3A60(void *buf) {
     while (ADXF_GetStat(adxf) != 3) {
     }
     ADXF_Close(adxf);
-    func_001BF610((s32 *)buf);
+    bind_optional_profile_asset_sections_and_compute_required_card_clusters_candidate((s32 *)buf);
 }

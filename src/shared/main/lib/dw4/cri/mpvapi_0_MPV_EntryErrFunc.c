@@ -26,7 +26,7 @@ int mpv_ReportError(MpvHn *mpv, int code);
 
 /* The handle's error object (m2v_GetErrInf's shape). */
 /* likely: MPV_GetErrInf (high; m2v_GetErrInf's code on the MPV handle) */
-int func_00158BF8(MpvHn *mpv, MpvErrObj *inf)  {
+int MPV_copy_handle_error_record_20_bytes_candidate(MpvHn *mpv, MpvErrObj *inf)  {
     int err = MPVLIB_CheckHn(mpv);
 
     if (err != 0) {

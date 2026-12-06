@@ -4,7 +4,7 @@
 #include "common.h"
 
 /* The scene's lighting and fog (main's data at 0x305FA0), set up by GAME.BIN's func_0067ED70 and
-   handed to the renderer by func_0067F290's three modes. */
+   handed to the renderer by select_cached_render_pipeline_mode_candidate's three modes. */
 
 typedef struct {
     f32 w[26];          /* +0x04 and +0x24: vectors; +0x34: direction (mode 0 sets it from angles) */

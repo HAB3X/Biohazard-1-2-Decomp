@@ -8,7 +8,7 @@
 void DemoCameraRequest();
 
 /* Outbreak's own: demo camera 0 */
-void func_001C3BB0(void) {
+void request_card_confirmation_sound_event_zero_bank_zero_candidate(void) {
     DemoCameraRequest(0, 0);
 }
 

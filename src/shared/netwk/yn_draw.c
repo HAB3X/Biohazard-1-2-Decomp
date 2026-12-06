@@ -44,17 +44,17 @@ extern char D_005FE140[];       /* the next program's path */
 
 void flSetRenderState(s32 state, s32 value);
 f32 func_00191B60(f32 angle);
-void func_00598DC0(YnRect *rect, s32 arg);
+void emit_scaled_browser_textured_sprite_packet_with_caller_depth(YnRect *rect, s32 arg);
 void func_005CD370(void);
 void func_005CD350(s32 z);
-void func_0019CD60();
+void tail_alias_texture_palette_residency_list_admission_candidate();
 void func_005CD380(s32 part, s32 x, s32 y);
 void func_005CD550(YnSprite *sprite, s32 count, s32 x, s32 y, s32 colour);
 void func_005CA990(void);
 void func_005CB310(void);
 void func_005CC1D0(void);
-void func_005CCD20();
-void func_001AD470(void);
+void forward_network_font_draw_order();
+void stop_three_stream_channels_in_status_three_candidate(void);
 void func_001A83F0(void);
 void flPS2DmaWait(void);
 int sceGsSyncPath(s32 mode, u16 timeout);
@@ -90,17 +90,17 @@ void func_005CD260(void) {
     func_005CD370();
     func_005CD350(-0x30);
 #ifndef VERSION_F2
-    func_0019CD60(1, (u8 *)D_0023C224 + 0xC);
+    tail_alias_texture_palette_residency_list_admission_candidate(1, (u8 *)D_0023C224 + 0xC);
     flSetRenderState(4, *(s32 *)((u8 *)D_0023C224 + 0xC));
     func_005CD380(0x20, 0, -0x20);
 #endif
-    func_0019CD60(1, (u8 *)D_0023C224 + 8);
+    tail_alias_texture_palette_residency_list_admission_candidate(1, (u8 *)D_0023C224 + 8);
     flSetRenderState(4, *(s32 *)((u8 *)D_0023C224 + 8));
     func_005CA990();
     func_005CB310();
     func_005CD350(-0x18);
     func_005CC1D0();
-    func_005CCD20(-0x10);
+    forward_network_font_draw_order(-0x10);
 }
 
 /* A screen part: its sprites, then the ones that pulse. */
@@ -147,7 +147,7 @@ void func_005CCF60(s32 kind, char *text) {
 }
 
 void func_005CDB50(void) {
-    func_001AD470();
+    stop_three_stream_channels_in_status_three_candidate();
     func_001A83F0();
     flPS2DmaWait();
     sceGsSyncPath(0, 0);

@@ -74,7 +74,7 @@ int SFUO_Stop(void)  {
     return 0;
 }
 
-int func_001788D0(char *sfd) {
+int Sofdec_bind_component_eight_child_workspace_and_three_descriptors_candidate(char *sfd) {
     char *w = sfd + 0x1CC0;
 
     *(char **)(w + 8) = sfd + 0x2A78;

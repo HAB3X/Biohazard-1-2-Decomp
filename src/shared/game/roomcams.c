@@ -143,7 +143,7 @@ typedef union {
     u128 q[11];
 } ViewCam;              /* D_003062E0 and D_00306320 together (copied by 16 bytes) */
 
-/* A message's cut: 12 channels of keys over time (func_005907C0 starts one). */
+/* A message's cut: 12 channels of keys over time (install_camera_curve_chunk_channels_by_first_mask_bit_candidate starts one). */
 typedef struct {
     f32 val;            /* 0x00 */
     f32 time;           /* 0x04 */
@@ -180,7 +180,7 @@ void func_00340410(f32 *out, const f32 *a, const f32 *b);
 void flvecNormalize(f32 *v);
 s8 RoomCam_IsPlayerInside(u16 i, RoomCam *c);
 f32 RoomCam_PointRatio(f32 *ends, s32 which, f32 x, f32 z);
-f32 func_00191BD0(f32 x);
+f32 fractional_part_discarding_integer_component(f32 x);
 void func_003415E0(Vec3 *from, f32 *tan, Vec3 *to, Vec3 *out, f32 t);
 void RoomCam_SetPath(RoomCam *c);
 f32 func_00341550(f32 from, f32 to, f32 t, f32 ease);
@@ -380,7 +380,7 @@ s32 Plane_IsInFront(f32 *p, f32 *q, f32 *n) {
 }
 
 /* Whether our player (10 up) is inside camera c's zone (eight corners). */
-#ifdef NON_MATCHING   /* as pools.c func_00543F60 */
+#ifdef NON_MATCHING   /* as pools.c test_point_plus_y10_against_six_authored_region_planes_candidate */
 s8 RoomCam_IsPlayerInside(u16 i, RoomCam *c) {
     CamVec pt;
     f32 n[6][3];
@@ -604,7 +604,7 @@ void RoomCam_SetPath(RoomCam *c) {
         D_003AEF50.unk18 = c->head;
         D_003AEF50.unk8 = D_003AEF50.unk10;
     }
-    a = (f32)100000 * func_00191BD0(D_003AEF50.unk8);
+    a = (f32)100000 * fractional_part_discarding_integer_component(D_003AEF50.unk8);
     t = a / (f32)100000;
     b = (f32)100000 - a;
     p[0][0] = c->pts[1][0][0];
@@ -798,7 +798,7 @@ void MsgCam_UpdateKeys(void) {
             }
             func_003415E0(&e->pos, e->tan, &e[1].pos, &c.v.cam.target, t);
         }
-        if (func_001B6980(0x2B) == 0) {
+        if (return_disabled_resident_feature_query_zero_candidate(0x2B) == 0) {
             *(ViewCam *)&D_003062E0 = c;
             func_00345740();
         }
@@ -838,7 +838,7 @@ void MsgCam_UpdateCut(void) {
         }
         D_0035FF60.time += step;
     }
-    if (func_001B6980(0x2B) == 0) {
+    if (return_disabled_resident_feature_query_zero_candidate(0x2B) == 0) {
         D_00306320.pos.x = D_0035FF60.val[1];
         D_00306320.pos.y = D_0035FF60.val[2];
         D_00306320.pos.z = D_0035FF60.val[3];

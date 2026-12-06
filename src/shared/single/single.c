@@ -7,7 +7,7 @@
 #include "sgl.h"
 void *memcpy(void *dst, const void *src, u32 n);
 
-void func_00825DF0(void) {
+void clear_single_room_navigation_banks(void) {
     memset(D_0084E2B0, 0, sizeof(D_0084E2B0));
     memset(&D_0084E2A0, 0, sizeof(D_0084E2A0));
 }
@@ -134,15 +134,15 @@ extern char D_0083B080[];
 extern char D_0083B090[];
 extern char D_0083B0A8[];
 
-s32 func_001B6980(s32 slot);
-void func_001B27B0(s32 x, s32 line, const char *fmt, ...);
-void func_001B2600(s32 x, s32 line, s32 color, const char *fmt, ...);
-u32 func_001AB8E0(void);
-s32 func_00820530(void);
-void func_008207B0(s32 which);
-void func_00821760(void);
-void func_0064EE00(void);
-void func_0064E9F0(void);
+s32 return_disabled_resident_feature_query_zero_candidate(s32 slot);
+void format_and_draw_white_debug_text_at_grid_cursor(s32 x, s32 line, const char *fmt, ...);
+void format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(s32 x, s32 line, s32 color, const char *fmt, ...);
+u32 read_shared_vblank_counter_without_advancing_game_state(void);
+s32 activate_single_local_peer_zero_candidate(void);
+void drain_nine_single_local_channels(s32 which);
+void emit_single_room_owner_deltas_candidate(void);
+void decrement_remote_claim_timers_and_release_when_zero(void);
+void service_disconnected_timed_claim_owners_and_route_invalidations(void);
 
 /* Once a frame while offline. */
 void func_00820200(void) {
@@ -152,17 +152,17 @@ void func_00820200(void) {
         return;
     }
     w = &D_0084E040;
-    if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-        func_001B27B0(0x1E, 1, D_0083B080, D_0084E040.unk58, D_0084E040.unk5C);
+    if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+        format_and_draw_white_debug_text_at_grid_cursor(0x1E, 1, D_0083B080, D_0084E040.unk58, D_0084E040.unk5C);
         if (D_0023C25C < w->unk28) {
             D_0023C25C = w->unk28;
         }
-        func_001B2600(0xF, 4, -1, D_0083B090, D_00306590.unk10[2], w->unk28, D_0023C25C);
-        func_001B2600(0x26, 3, 0xFFFF0000, D_0083B0A8, D_0083BD60[D_00306590.unk1C][0],
+        format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 4, -1, D_0083B090, D_00306590.unk10[2], w->unk28, D_0023C25C);
+        format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0x26, 3, 0xFFFF0000, D_0083B0A8, D_0083BD60[D_00306590.unk1C][0],
                       D_0083BD60[D_00306590.unk1C][1], D_0083BD60[D_00306590.unk1C][2],
                       D_0083BD60[D_00306590.unk1C][3]);
         if (D_0084E040.unk5 != 0) {
-            func_001B2600(0x26, 4, 0xFFFF0000, D_0083B0A8, D_0083BB60[D_00306590.unk1C][0],
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0x26, 4, 0xFFFF0000, D_0083B0A8, D_0083BB60[D_00306590.unk1C][0],
                           D_0083BB60[D_00306590.unk1C][1], D_0083BB60[D_00306590.unk1C][2],
                           D_0083BB60[D_00306590.unk1C][3]);
         }
@@ -172,11 +172,11 @@ void func_00820200(void) {
         w->state++;
         break;
     case 1:
-        func_00820530();
+        activate_single_local_peer_zero_candidate();
         break;
     case 2:
         if (D_0084E040.unk4 != 0) {
-            w->unk4C = func_001AB8E0();
+            w->unk4C = read_shared_vblank_counter_without_advancing_game_state();
             w->unk50 += w->unk40;
             w->unk54 += w->unk44;
             w->unk40 = 0;
@@ -196,13 +196,13 @@ void func_00820200(void) {
         }
         if (D_00306590.unk10[2] == 0) {
             memcpy(D_0083B960, D_0083BB60, 0x200);
-            func_008207B0(1);
-            func_008207B0(0);
-            func_00821760();
+            drain_nine_single_local_channels(1);
+            drain_nine_single_local_channels(0);
+            emit_single_room_owner_deltas_candidate();
         }
         if (D_0048BF60.state != 0 && D_0048BF60.state != 7) {
-            func_0064EE00();
-            func_0064E9F0();
+            decrement_remote_claim_timers_and_release_when_zero();
+            service_disconnected_timed_claim_owners_and_route_invalidations();
         }
         break;
     case 3:
@@ -216,7 +216,7 @@ extern u32 D_0023BE14;          /* players */
 
 /* Marks each player in D_0084E040.unk38. */
 /* match: written as returning the count, which keeps it in v0; as a void function it sits in a3. */
-u32 func_00820A60(void) {
+u32 set_single_peer_prefix_flags_unbounded(void) {
     u32 n = D_0023BE14;
     u32 i;
 
@@ -226,16 +226,16 @@ u32 func_00820A60(void) {
     return n;
 }
 
-s32 func_00820530(void) {
+s32 activate_single_local_peer_zero_candidate(void) {
     D_0084E040.unk7 = 0;
     D_0084E040.unk4 = 1;
     D_0084E040.unk5 = 1;
     D_0084E040.state++;
     D_0084E040.unk3 = 5;
-    D_0084E040.unk48 = func_001AB8E0();
+    D_0084E040.unk48 = read_shared_vblank_counter_without_advancing_game_state();
     D_00306590.unk3B = 2;
     D_0048BF60.unk1D = D_0084E040.unk7;
-    func_00820A60();
+    set_single_peer_prefix_flags_unbounded();
     return 1;
 }
 
@@ -251,11 +251,11 @@ static inline void copy_bytes(u8 *d, u8 *src, u32 n) {
 void func_001AC0B0(s32 op, s32 from);   /* (File 2, main: empty) */
 #endif
 
-void func_00820EF0(s32 n, Packet *pkt);
-void func_00820AC0(s32 n, u8 *data);
+void dispatch_single_control_channel(s32 n, Packet *pkt);
+void dispatch_single_gameplay_message_candidate(s32 n, u8 *data);
 
 #ifdef NON_MATCHING   /* registers and the copy loop's shape differ */
-void func_008205B0(s32 n) {
+void drain_single_control_packet_slots_candidate(s32 n) {
     MsgQueue *q;
     MsgRec *r;
     Packet pkt;
@@ -273,7 +273,7 @@ void func_008205B0(s32 n) {
         pp->unk6 = r->type;
         pp->unk7 = r->flags;
         copy_bytes(pp->data, r->data, 0xF4);
-        func_00820EF0(n, pp);
+        dispatch_single_control_channel(n, pp);
         r++;
         q->count--;
         if ((s32)r >= (s32)q->end) {
@@ -285,7 +285,7 @@ void func_008205B0(s32 n) {
 #endif
 
 #ifdef NON_MATCHING   /* registers and the copy loop's shape differ */
-void func_008206B0(s32 n) {
+void drain_single_gameplay_packet_slots_candidate(s32 n) {
     MsgQueue *q;
     MsgRec *r;
     Packet pkt;
@@ -303,7 +303,7 @@ void func_008206B0(s32 n) {
         pp->unk6 = r->type;
         pp->unk7 = r->flags;
         copy_bytes(pp->data, r->data, 0xF4);
-        func_00820AC0(n, pp->data);
+        dispatch_single_gameplay_message_candidate(n, pp->data);
         r++;
         q->count--;
         if ((s32)r >= (s32)q->end) {
@@ -314,16 +314,16 @@ void func_008206B0(s32 n) {
 }
 #endif
 
-void func_008207B0(s32 which) {
+void drain_nine_single_local_channels(s32 which) {
     s32 i;
 
     if (which == 1) {
         for (i = 1; i < 10; i++) {
-            func_008205B0(i);
+            drain_single_control_packet_slots_candidate(i);
         }
     } else {
         for (i = 1; i < 10; i++) {
-            func_008206B0(i);
+            drain_single_gameplay_packet_slots_candidate(i);
         }
     }
 }
@@ -337,12 +337,12 @@ typedef struct {
     u8 data[0x6C];
 } Msg;
 
-void func_00820940(s32 to, Msg *m, s32 kind, s32 a3);
+void wrap_and_append_single_outgoing_message_candidate(s32 to, Msg *m, s32 kind, s32 a3);
 extern char D_0083B150[];
 extern char D_0083B188[];
 
 /* Sends what the four outgoing buffers hold. */
-void func_008215A0(void) {
+void flush_and_reset_single_peer_accumulators(void) {
     s32 j;
     Msg m;
     MsgQueue *q;
@@ -354,8 +354,8 @@ void func_008215A0(void) {
             continue;
         }
         if (D_0084E040.unk3 < 2) {
-            if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-                func_001B2600(0xF, 3, 0xFFFF0000, D_0083B150, D_0084E040.unk3);
+            if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+                format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_0083B150, D_0084E040.unk3);
             }
             break;
         }
@@ -364,9 +364,9 @@ void func_008215A0(void) {
         m.idx = i;
         m.unk3 = 0;
         memcpy(m.data, q->buf, q->count);
-        func_00820940(q->id, &m, 0, 4);
-        if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-            func_001B2600(q->id % 4 * 6 + 0xD, q->id / 4 + 0xC, 0xFFFF0000, D_0083B188, q->id);
+        wrap_and_append_single_outgoing_message_candidate(q->id, &m, 0, 4);
+        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(q->id % 4 * 6 + 0xD, q->id / 4 + 0xC, 0xFFFF0000, D_0083B188, q->id);
         }
     }
     for (j = 0; j < 4; j++) {
@@ -378,7 +378,7 @@ void func_008215A0(void) {
 
 void func_00820820(void) {
     if (D_0084E040.unk4 != 0) {
-        func_008215A0();
+        flush_and_reset_single_peer_accumulators();
         D_0084E040.unk40 = D_0084E040.unk28;
     }
 }
@@ -395,19 +395,19 @@ typedef struct {
 
 extern s32 D_008534C0[];
 
-static s32 func_008260C0(void);
-static SglEntry *func_008260E0(s32 i);
-static s32 func_008261E0(s32 i);
-static u8 *func_00826210(s32 i);
-static u8 *func_00826240(s32 i);
-static s32 *func_00826370(s32 i);
-static s32 func_00826280(s32 i);
-static u8 *func_008262D0(s32 i);
-static u8 *func_00826320(s32 i);
-static s32 func_00826000(void);
-static s32 *func_00826020(void);
-static u8 *func_00826040(void);
-static u8 *func_00826080(void);
+static s32 get_single_resource_section_b_count(void);
+static SglEntry *get_single_resource_section_b_record_by_index(s32 i);
+static s32 get_single_resource_data_count(s32 i);
+static u8 *get_single_resource_data_array(s32 i);
+static u8 *get_single_resource_data_array_end(s32 i);
+static s32 *resolve_single_resource_secondary_relative_pointer(s32 i);
+static s32 get_single_resource_tail_count_word(s32 i);
+static u8 *get_single_resource_tail_payload_after_eight(s32 i);
+static u8 *get_single_resource_tail_aligned_base(s32 i);
+static s32 get_single_resource_section_a_count(void);
+static s32 *get_single_resource_section_a_records(void);
+static u8 *get_single_resource_section_a_record_end(void);
+static u8 *get_single_resource_section_a_square_tail(void);
 
 typedef struct {
     u8 unk0[0x2A0];
@@ -431,34 +431,34 @@ void func_00825E30(s32 mode) {
     SglEntry *e;
     SglRoom *r;
 
-    func_00825DF0();
+    clear_single_room_navigation_banks();
 #ifdef VERSION_F2   /* File 2: nothing without the data func_007D5ED0 checks */
     if (!func_007D5ED0()) {
         return;
     }
 #endif
-    n = func_008260C0();
+    n = get_single_resource_section_b_count();
     for (i = 0; i < n; i++) {
-        if ((e = func_008260E0(i)) != NULL && D_0048AC10.roomVariant[e->a] == e->b) {
+        if ((e = get_single_resource_section_b_record_by_index(i)) != NULL && D_0048AC10.roomVariant[e->a] == e->b) {
             r = &D_0084E2B0[e->a];
             r->used = 1;
             r->entry = i;
-            r->nplaces = func_008261E0(i);
-            r->places = (SglPlace *)func_00826210(i);
-            r->routes = func_00826240(i);
-            r->unk94 = func_00826370(i);
-            r->n = func_00826280(i);
-            r->sw = (SglSwitch *)func_008262D0(i);
-            r->ids = func_00826320(i);
+            r->nplaces = get_single_resource_data_count(i);
+            r->places = (SglPlace *)get_single_resource_data_array(i);
+            r->routes = get_single_resource_data_array_end(i);
+            r->unk94 = resolve_single_resource_secondary_relative_pointer(i);
+            r->n = get_single_resource_tail_count_word(i);
+            r->sw = (SglSwitch *)get_single_resource_tail_payload_after_eight(i);
+            r->ids = get_single_resource_tail_aligned_base(i);
             if (mode != 2) {
                 func_006CCDE0(e->a);
             }
         }
     }
-    D_0084E2A0.size = func_00826000();
-    D_0084E2A0.links = (SglLink *)func_00826020();
-    D_0084E2A0.unk8 = func_00826040();
-    D_0084E2A0.buf = func_00826080();
+    D_0084E2A0.size = get_single_resource_section_a_count();
+    D_0084E2A0.links = (SglLink *)get_single_resource_section_a_records();
+    D_0084E2A0.unk8 = get_single_resource_section_a_record_end();
+    D_0084E2A0.buf = get_single_resource_section_a_square_tail();
     if (mode == 0) {
         func_006CCD20();
     } else if (mode == 1) {
@@ -467,23 +467,23 @@ void func_00825E30(s32 mode) {
 }
 
 
-static s32 *func_00825FE0(void) {
+static s32 *get_single_resource_section_b_base(void) {
     return (s32 *)((u8 *)D_008534C0 + D_008534C0[2]);
 }
 
-static s32 func_008260C0(void) {
-    return *func_00825FE0();
+static s32 get_single_resource_section_b_count(void) {
+    return *get_single_resource_section_b_base();
 }
 
-static SglEntry *func_008260E0(s32 i) {
-    if (func_008260C0() < i) {
+static SglEntry *get_single_resource_section_b_record_by_index(s32 i) {
+    if (get_single_resource_section_b_count() < i) {
         return NULL;
     }
-    return (SglEntry *)(func_00825FE0() + 1) + i;
+    return (SglEntry *)(get_single_resource_section_b_base() + 1) + i;
 }
 
-static u8 *func_008261A0(s32 i) {
-    SglEntry *e = func_008260E0(i);
+static u8 *resolve_single_resource_record_data_by_index(s32 i) {
+    SglEntry *e = get_single_resource_section_b_record_by_index(i);
 
     if (e == NULL) {
         return NULL;
@@ -492,13 +492,13 @@ static u8 *func_008261A0(s32 i) {
 }
 
 /* The script's entry for room a, variant b (NULL: none). */
-static SglEntry *func_00826130(s32 a, s32 b) {
-    s32 n = func_008260C0();
+static SglEntry *find_single_resource_record_by_two_signed_ids(s32 a, s32 b) {
+    s32 n = get_single_resource_section_b_count();
     s32 i;
     SglEntry *e;
 
     for (i = 0; i < n; i++) {
-        e = func_008260E0(i);
+        e = get_single_resource_section_b_record_by_index(i);
         if (e != NULL && e->a == a && e->b == b) {
             return e;
         }
@@ -507,8 +507,8 @@ static SglEntry *func_00826130(s32 a, s32 b) {
 }
 
 /* Its unk8 (-1: none). */
-s32 func_008264C0(s32 a, s32 b) {
-    SglEntry *e = func_00826130(a, b);
+s32 get_single_resource_variant_or_minus_one(s32 a, s32 b) {
+    SglEntry *e = find_single_resource_record_by_two_signed_ids(a, b);
 
     if (e != NULL) {
         return e->unk8;
@@ -516,28 +516,28 @@ s32 func_008264C0(s32 a, s32 b) {
     return -1;
 }
 
-void func_00823340(DrawObjFull *obj, u16 v);
-void func_0082A690(DrawObjFull *obj, u16 v);
+void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *obj, u16 v);
+void set_single_actor_action_and_clear_substates(DrawObjFull *obj, u16 v);
 
 /* Sets the entry's unk8 to n (0-3) and makes every present partner think again. */
-void func_00826420(s32 a, s32 b, s32 n) {
+void select_single_resource_variant_and_reset_active_actor_state_candidate(s32 a, s32 b, s32 n) {
     s32 i;
     DrawObjFull *o;
 
     if (n < 4) {
-        func_00826130(a, b)->unk8 = n;
+        find_single_resource_record_by_two_signed_ids(a, b)->unk8 = n;
         for (i = 0; i < 8; i++) {
             o = &D_00476DD0[i];
             if (o->active != 0 && o->isNpc != 0) {
-                func_00823340(o, 0);
-                func_0082A690(o, 0);
+                set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+                set_single_actor_action_and_clear_substates(o, 0);
             }
         }
     }
 }
 
-static s32 func_008261E0(s32 i) {
-    s32 *p = (s32 *)func_008261A0(i);
+static s32 get_single_resource_data_count(s32 i) {
+    s32 *p = (s32 *)resolve_single_resource_record_data_by_index(i);
 
     if (p == NULL) {
         return 0;
@@ -545,8 +545,8 @@ static s32 func_008261E0(s32 i) {
     return p[2];
 }
 
-static s32 *func_00826370(s32 i) {
-    s32 *p = (s32 *)func_008261A0(i);
+static s32 *resolve_single_resource_secondary_relative_pointer(s32 i) {
+    s32 *p = (s32 *)resolve_single_resource_record_data_by_index(i);
 
     if (p == NULL) {
         return NULL;
@@ -560,9 +560,9 @@ void func_008263B0(void) {
     s32 n;
     s32 *p;
 
-    n = func_008260C0();
+    n = get_single_resource_section_b_count();
     for (i = 0; i < n; i++) {
-        p = func_00826370(i);
+        p = resolve_single_resource_secondary_relative_pointer(i);
         for (j = 0; j < 0x10; j++) {
             if (p[j] != 0) {
                 p[j] += (s32)p;
@@ -571,32 +571,32 @@ void func_008263B0(void) {
     }
 }
 
-static s32 *func_00825FC0(void) {
+static s32 *get_single_resource_section_a_base(void) {
     return (s32 *)((u8 *)D_008534C0 + D_008534C0[1]);
 }
 
-static s32 func_00826000(void) {
-    return *func_00825FC0();
+static s32 get_single_resource_section_a_count(void) {
+    return *get_single_resource_section_a_base();
 }
 
-static s32 *func_00826020(void) {
-    return func_00825FC0() + 1;
+static s32 *get_single_resource_section_a_records(void) {
+    return get_single_resource_section_a_base() + 1;
 }
 
-static u8 *func_00826040(void) {
-    s32 n = func_00826000();
+static u8 *get_single_resource_section_a_record_end(void) {
+    s32 n = get_single_resource_section_a_count();
 
-    return (u8 *)func_00826020() + n * 12;
+    return (u8 *)get_single_resource_section_a_records() + n * 12;
 }
 
-static u8 *func_00826080(void) {
-    s32 n = func_00826000();
+static u8 *get_single_resource_section_a_square_tail(void) {
+    s32 n = get_single_resource_section_a_count();
 
-    return func_00826040() + ((n * n + 3) & ~3);
+    return get_single_resource_section_a_record_end() + ((n * n + 3) & ~3);
 }
 
-static u8 *func_00826210(s32 i) {
-    u8 *p = func_008261A0(i);
+static u8 *get_single_resource_data_array(s32 i) {
+    u8 *p = resolve_single_resource_record_data_by_index(i);
 
     if (p == NULL) {
         return NULL;
@@ -604,9 +604,9 @@ static u8 *func_00826210(s32 i) {
     return p + 0xC;
 }
 
-static u8 *func_00826240(s32 i) {
-    s32 k = func_008261E0(i);
-    u8 *p = func_00826210(i);
+static u8 *get_single_resource_data_array_end(s32 i) {
+    s32 k = get_single_resource_data_count(i);
+    u8 *p = get_single_resource_data_array(i);
 
     if (p == NULL) {
         return NULL;
@@ -614,8 +614,8 @@ static u8 *func_00826240(s32 i) {
     return p + k * 64;
 }
 
-static s32 func_00826280(s32 i) {
-    s32 *p = (s32 *)func_008261A0(i);
+static s32 get_single_resource_tail_count_word(s32 i) {
+    s32 *p = (s32 *)resolve_single_resource_record_data_by_index(i);
 
     if (p == NULL) {
         return 0;
@@ -623,8 +623,8 @@ static s32 func_00826280(s32 i) {
     return *(s32 *)((u8 *)p + (p[0] / 4) * 4 + 4);
 }
 
-static u8 *func_008262D0(s32 i) {
-    s32 *p = (s32 *)func_008261A0(i);
+static u8 *get_single_resource_tail_payload_after_eight(s32 i) {
+    s32 *p = (s32 *)resolve_single_resource_record_data_by_index(i);
 
     if (p == NULL) {
         return NULL;
@@ -632,8 +632,8 @@ static u8 *func_008262D0(s32 i) {
     return (u8 *)(p + p[0] / 4 + 2);
 }
 
-static u8 *func_00826320(s32 i) {
-    s32 *p = (s32 *)func_008261A0(i);
+static u8 *get_single_resource_tail_aligned_base(s32 i) {
+    s32 *p = (s32 *)resolve_single_resource_record_data_by_index(i);
 
     if (p == NULL) {
         return NULL;
@@ -644,7 +644,7 @@ static u8 *func_00826320(s32 i) {
 
 #ifdef NON_MATCHING   /* first draft */
 /* Queues a message for its receiver (offline, everything stays in this machine). */
-void func_00820860(MsgRec *m) {
+void append_single_packet_to_fixed_local_slot(MsgRec *m) {
     MsgQueue *q;
     MsgRec *d;
     u32 i;
@@ -681,7 +681,7 @@ extern char D_0083B0B8[];
 
 #ifdef NON_MATCHING   /* first draft */
 /* Sends a message: kind 0 to one receiver, 1 to everyone. */
-void func_00820940(s32 to, Msg *msg, s32 kind, s32 a3) {
+void wrap_and_append_single_outgoing_message_candidate(s32 to, Msg *msg, s32 kind, s32 a3) {
     MsgRec r;
     MsgRec *p;
 
@@ -694,7 +694,7 @@ void func_00820940(s32 to, Msg *msg, s32 kind, s32 a3) {
     }
     {
         if (msg->len > 0xF0U) {
-            func_001B2600(0xD, 5, 0xFFFF0000, D_0083B0B8);
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xD, 5, 0xFFFF0000, D_0083B0B8);
         } else {
         r.kind = a3;
         p = &r;
@@ -716,7 +716,7 @@ void func_00820940(s32 to, Msg *msg, s32 kind, s32 a3) {
         memcpy(p->data, msg, p->len);
         D_0084E040.unk24++;
         D_0084E040.unk28 += p->len + 0x10;
-        func_00820860(p);
+        append_single_packet_to_fixed_local_slot(p);
         }
     }
 }
@@ -724,7 +724,7 @@ void func_00820940(s32 to, Msg *msg, s32 kind, s32 a3) {
 
 #ifdef NON_MATCHING   /* first draft */
 /* Sends the scenario flags that changed this frame. */
-void func_00821760(void) {
+void emit_single_room_owner_deltas_candidate(void) {
     struct {
         Msg m;
     } buf;
@@ -771,7 +771,7 @@ void func_00821760(void) {
         }
     }
     buf.m.len = n * 5 + 6;
-    func_00820940(7, &buf.m, 1, 4);
+    wrap_and_append_single_outgoing_message_candidate(7, &buf.m, 1, 4);
 }
 #endif
 
@@ -810,7 +810,7 @@ typedef struct {
 } PosMsg;
 
 /* Sends our player's position and heading to player `to`. */
-void func_00821F40(s32 to) {
+void enqueue_single_local_actor_transform_candidate(s32 to) {
     PosMsg m;
     DrawObjFull *o;
 
@@ -823,11 +823,11 @@ void func_00821F40(s32 to) {
     m.dir = o->unk92;
     m.to = to;
     m.from = D_0048BF60.unk1D;
-    func_00820940(7, (Msg *)&m, 0, 1);
+    wrap_and_append_single_outgoing_message_candidate(7, (Msg *)&m, 0, 1);
 }
 
 /* Takes a position message meant for us: puts its sender there. */
-void func_00821FE0(PosMsg *m, s32 from) {
+void apply_single_addressed_actor_transform(PosMsg *m, s32 from) {
     DrawObjFull *o;
 
     if (m->to == D_0048BF60.unk1D) {
@@ -841,7 +841,7 @@ void func_00821FE0(PosMsg *m, s32 from) {
 }
 
 /* Does nothing (handler of one kind of type-7 message). */
-void func_00822090(u8 a, u8 *p) {
+void single_peer_roster_update_noop(u8 a, u8 *p) {
 }
 
 /* Clears the saved-game flags at 0x3A/0x3B of the options (MH1-SYM: SaveNetFile_init). */
@@ -887,7 +887,7 @@ s32 func_00821C80(s32 p) {
 
 extern char D_0083B170[];
 extern char D_0083B190[];
-void func_00821390(s16 to, Msg *m, s32 kind);
+void coalesce_single_outgoing_peer_message_candidate(s16 to, Msg *m, s32 kind);
 
 /* Sends message m to 'to' (1-9; 10: 8): to players 1-4 (kind 0) it's queued, else sent now
    (when there's room). */
@@ -913,12 +913,12 @@ void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
         m->idx = D_0048BF60.unk1D;
     }
     if (to > 0 && to < 5 && kind == 0) {
-        func_00821390(to, m, kind);
+        coalesce_single_outgoing_peer_message_candidate(to, m, kind);
         return;
     }
     if (w->unk3 < 2) {
-        if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-            func_001B2600(0xF, 3, 0xFFFF0000, D_0083B150, w->unk3);
+        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_0083B150, w->unk3);
         }
         return;
     }
@@ -928,21 +928,21 @@ void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
         n += c + 0x10;
     }
     if (n >= 0x200) {
-        if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-            func_001B2600(0xF, 3, 0xFFFF0000, D_0083B170, n);
+        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_0083B170, n);
         }
         return;
     }
-    func_00820940(to, m, kind, a3);
-    if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-        func_001B2600(to % 4 * 6 + 0xD, to / 4 + 0xC, 0xFFFF0000, D_0083B188, to);
+    wrap_and_append_single_outgoing_message_candidate(to, m, kind, a3);
+    if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+        format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(to % 4 * 6 + 0xD, to / 4 + 0xC, 0xFFFF0000, D_0083B188, to);
     }
 }
 #endif
 
 /* Queues m for player 'to' (1-4), in 4-byte steps (another player's queue: sent now). */
 #ifdef NON_MATCHING   /* first draft */
-void func_00821390(s16 to, Msg *m, s32 kind) {
+void coalesce_single_outgoing_peer_message_candidate(s16 to, Msg *m, s32 kind) {
     MsgQueue *q;
     u8 len;
     s32 n;
@@ -959,9 +959,9 @@ void func_00821390(s16 to, Msg *m, s32 kind) {
     }
     n = (len + 3) / 4 * 4;
     if (q->id != -1 && q->id != to) {
-        func_00820940(to, m, kind, 4);
-        if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-            func_001B2600(to % 4 * 6 + 0xD, to / 4 + 0xC, 0xFFFF0000, D_0083B188, to);
+        wrap_and_append_single_outgoing_message_candidate(to, m, kind, 4);
+        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(to % 4 * 6 + 0xD, to / 4 + 0xC, 0xFFFF0000, D_0083B188, to);
         }
     }
     total = D_0084E040.unk28;
@@ -969,16 +969,16 @@ void func_00821390(s16 to, Msg *m, s32 kind) {
         total += q->count + 0x10;
     }
     if (total >= 0x200) {
-        if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-            func_001B2600(0xF, 3, 0xFFFF0000, D_0083B170, total);
+        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_0083B170, total);
         }
         return;
     }
     q->id = to;
     c = q->count + n;
     if (c >= 0x6C) {
-        if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-            func_001B2600(0xF, 3, 0xFFFF0000, D_0083B190, c);
+        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_0083B190, c);
         }
         return;
     }
@@ -1020,7 +1020,7 @@ void func_00821950(s32 p, s32 obj, s32 take) {
         m[3] = 4;
         m[4] = 0;
         m[7] = 0;
-        func_00820940(7, (Msg *)m, 0, 4);
+        wrap_and_append_single_outgoing_message_candidate(7, (Msg *)m, 0, 4);
         return;
     }
     if (D_0084E045[0] == 0) {
@@ -1059,22 +1059,22 @@ void func_00821950(s32 p, s32 obj, s32 take) {
 extern s32 D_0084E048[];
 extern s16 D_0023BBA0;
 extern u8 D_0023BB28;
-void func_001B27B0(s32 x, s32 line, const char *fmt, ...);
+void format_and_draw_white_debug_text_at_grid_cursor(s32 x, s32 line, const char *fmt, ...);
 void Net_RecvFlagMsg(u8 *m, s32 from);
-void func_00822090(u8 a, u8 *p);
-void func_0064E590(u8 a, u8 b, u8 c);
+void single_peer_roster_update_noop(u8 a, u8 *p);
+void set_actor_room_object_reply_code_and_request_token_when_session_admitted(u8 a, u8 b, u8 c);
 void func_00821B10(s32 player, s32 room, s32 gone);
-void func_0064FCB0(u8 n, u8 *m, s32 a);
-void func_00609590(s32 n, u8 *m, s32 a);
-void func_006531C0(u8 *m, s32 a);
+void parse_type_zero_single_or_paired_room_entity_updates(u8 n, u8 *m, s32 a);
+void decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate(s32 n, u8 *m, s32 a);
+void apply_auxiliary_actor_descriptor_messages_by_nine_case_numeric_kind(u8 *m, s32 a);
 
 /* A message of kind n received (m[2]: who from). */
-void func_00820AC0(s32 n, u8 *m) {
+void dispatch_single_gameplay_message_candidate(s32 n, u8 *m) {
     s32 from;
     s32 bit;
 
-    if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-        func_001B27B0(n % 4 * 6 + 0xD, n / 4 + 7, D_0083B0C0, n);
+    if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+        format_and_draw_white_debug_text_at_grid_cursor(n % 4 * 6 + 0xD, n / 4 + 7, D_0083B0C0, n);
     }
     if (n < 0) {
         return;
@@ -1104,7 +1104,7 @@ void func_00820AC0(s32 n, u8 *m) {
                 break;
             case 1:
                 if (D_0084E045[0] == 0) {
-                    func_00822090(m[4], m + 5);
+                    single_peer_roster_update_noop(m[4], m + 5);
                 }
                 break;
             case 2:
@@ -1148,7 +1148,7 @@ void func_00820AC0(s32 n, u8 *m) {
     case 7:
         switch (m[0]) {
         case 0:
-            func_0064E590(m[4], m[5], m[6]);
+            set_actor_room_object_reply_code_and_request_token_when_session_admitted(m[4], m[5], m[6]);
             break;
         case 1:
             if (D_0084E045[0] == 0 && m[8] == D_0048BF60.unk1D) {
@@ -1156,7 +1156,7 @@ void func_00820AC0(s32 n, u8 *m) {
             }
             break;
         case 2:
-            func_00821FE0((PosMsg *)m, from);
+            apply_single_addressed_actor_transform((PosMsg *)m, from);
             break;
         case 3:
             m[0] = m[3];
@@ -1178,14 +1178,14 @@ void func_00820AC0(s32 n, u8 *m) {
         break;
     case 8:
         if ((u8)from & 0x80) {
-            func_0064FCB0(n, m, 0);
+            parse_type_zero_single_or_paired_room_entity_updates(n, m, 0);
         } else if (D_0048BF60.unkA6 == 0) {
-            func_00609590(n, m, 0);
+            decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate(n, m, 0);
         }
         break;
     case 9:
         if (D_0048BF60.unkA6 == 0) {
-            func_006531C0(m, 0);
+            apply_auxiliary_actor_descriptor_messages_by_nine_case_numeric_kind(m, 0);
         }
         break;
     }
@@ -1203,9 +1203,9 @@ void sync_host_sub(FwdMsg *f, s32 to);
 
 /* Passes a received packet's message on (sync_host_sub) to its sender's slot, unless a. */
 void set_other_data(Packet *m, s32 a);
-void func_00820EF0(s32 n, Packet *m) {
-    if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-        func_001B27B0(n % 4 * 6 + 0xD, n / 4 + 7, D_0083B118, n);
+void dispatch_single_control_channel(s32 n, Packet *m) {
+    if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+        format_and_draw_white_debug_text_at_grid_cursor(n % 4 * 6 + 0xD, n / 4 + 7, D_0083B118, n);
     }
     switch (n) {
     case 1:
@@ -1245,8 +1245,8 @@ typedef struct {
 } ItemReply;
 
 /* Answers player to's item request req with r (as the server would). */
-void func_00820FD0(s32 to, s32 r, s32 req);
-void func_00820FD0(s32 to, s32 r, s32 req) {
+void enqueue_single_peer_action_result_candidate(s32 to, s32 r, s32 req);
+void enqueue_single_peer_action_result_candidate(s32 to, s32 r, s32 req) {
     ItemReply m;
     s32 n = 7;
 
@@ -1257,20 +1257,20 @@ void func_00820FD0(s32 to, s32 r, s32 req) {
     m.type = 0;
     m.unk3 = 0;
     m.from = D_0048BF60.unk1D;
-    func_00820940(n, (Msg *)&m, 0, 4);
+    wrap_and_append_single_outgoing_message_candidate(n, (Msg *)&m, 0, 4);
 }
 s32 func_00821C30(s32 player);
 s32 ItemSlot_IsReservedByOther(u8 item, u8 who);
 void ItemSlot_Reserve(u8 item, u8 who);
 void ItemSlot_Release(u8 item, u8 who);
-s32 func_0067E0F0(u8 item, u16 dir);
-void func_0067E290(u8 item);
-s32 func_0067D110(u8 item);
-void func_0067D060(u8 item);
-void func_0067D0C0(u8 item);
+s32 claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate(u8 item, u16 dir);
+void clear_room_grid_object_secondary_direction_claim_candidate(u8 item);
+s32 test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(u8 item);
+void increment_room_grid_object_capacity_counter_candidate(u8 item);
+void decrement_room_grid_object_capacity_counter_if_positive_candidate(u8 item);
 
-/* (Offline, standing in for the server) an item request from player to (func_0064E360's kinds),
-   answered (func_00820FD0: 1 yes, 2 no); with c, ours is only granted when func_00821C30 says. */
+/* (Offline, standing in for the server) an item request from player to (clear_actor_action_latches_and_send_compact_sequenced_event_candidate's kinds),
+   answered (enqueue_single_peer_action_result_candidate: 1 yes, 2 no); with c, ours is only granted when func_00821C30 says. */
 void func_00821D60(FwdMsg *f, s32 to, s32 c);
 #ifdef NON_MATCHING   /* registers differ; the original repeats the switch's range test for the c branch */
 void func_00821D60(FwdMsg *f, s32 to, s32 c) {
@@ -1301,39 +1301,39 @@ void func_00821D60(FwdMsg *f, s32 to, s32 c) {
             ItemSlot_Reserve(item, to);
             r = 1;
         }
-        func_00820FD0(to, r, req);
+        enqueue_single_peer_action_result_candidate(to, r, req);
         break;
     case 2:
         ItemSlot_Release(item, to);
         break;
     case 3:
         r = 2;
-        if (func_0067E0F0(item, f->data[7] << 8) != 0 && ok != 0) {
+        if (claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate(item, f->data[7] << 8) != 0 && ok != 0) {
             r = 1;
         }
-        func_00820FD0(to, r, req);
+        enqueue_single_peer_action_result_candidate(to, r, req);
         break;
     case 4:
-        func_0067E290(item);
-        func_00820FD0(to, 1, req);
+        clear_room_grid_object_secondary_direction_claim_candidate(item);
+        enqueue_single_peer_action_result_candidate(to, 1, req);
         break;
     case 5:
         r = 2;
-        if (func_0067D110(item) != 0 && ok != 0) {
-            func_0067D060(item);
+        if (test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(item) != 0 && ok != 0) {
+            increment_room_grid_object_capacity_counter_candidate(item);
             r = 1;
         }
-        func_00820FD0(to, r, req);
+        enqueue_single_peer_action_result_candidate(to, r, req);
         break;
     case 6:
-        func_0067D0C0(item);
+        decrement_room_grid_object_capacity_counter_if_positive_candidate(item);
         break;
     }
 }
 #endif
-void func_00821F40(s32 to);
+void enqueue_single_local_actor_transform_candidate(s32 to);
 /* Takes rooms' scenario flags from a message: (len - 6) / 5 entries of a room and its 4 bytes. */
-void func_008218D0(u8 *data) {
+void apply_single_received_owner_deltas(u8 *data) {
     u8 *p = data + 6;
     s32 i;
     s32 n = (data[1] - 6) / 5;
@@ -1372,13 +1372,13 @@ void sync_host_sub(FwdMsg *f, s32 to) {
             m.idx = 0;
             m.time = save + 6;
             D_0084E048[0] = f->unk4;
-            func_00820940(7, (Msg *)&m, 0, 4);
+            wrap_and_append_single_outgoing_message_candidate(7, (Msg *)&m, 0, 4);
             D_0084E048[0] = save;
         }
         break;
     case 2:
         if (to != D_0048BF60.unk1D) {
-            func_00821F40(to);
+            enqueue_single_local_actor_transform_candidate(to);
         }
         break;
     case 3:
@@ -1390,7 +1390,7 @@ void sync_host_sub(FwdMsg *f, s32 to) {
         case 1:
             break;
         case 2:
-            func_008218D0(f->data);
+            apply_single_received_owner_deltas(f->data);
             break;
         }
         break;
@@ -1431,7 +1431,7 @@ void func_00821B10(s32 player, s32 room, s32 gone) {
             m.who = D_0048BF60.unk1D;
             m.unk3 = 4;
             m.unk7 = 0;
-            func_00820940(7, (Msg *)&m, 0, 4);
+            wrap_and_append_single_outgoing_message_candidate(7, (Msg *)&m, 0, 4);
         }
     } else if (D_0084E040.unk5 != 0) {
         for (i = 0, e = D_0083B960[room]; i < 4; i++, e++) {

@@ -96,7 +96,7 @@ typedef struct {
 
 typedef struct {
     s8 shape;
-    s8 unk1;            /* 0x1: (> 0) it has side areas (func_0067BA30) */
+    s8 unk1;            /* 0x1: (> 0) it has side areas (build_room_grid_object_pair_of_offset_quads_candidate) */
     s8 unk2;            /* 0x2: (> 0) it has an area of its own */
     u8 unk3[5];
 } PlaceKind;
@@ -155,7 +155,7 @@ extern u8 D_0023BF44;
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *d, const void *s, u32 n);
 void RoomLightSet_LightOff(u8 i);
-void *func_00680D00(void *def, u8 group, u8 kind);
+void *allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(void *def, u8 group, u8 kind);
 s32 func_00680CA0(void *l);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 
@@ -163,11 +163,11 @@ void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void RoomObj_GetAreaCorners(RoomExtraSlot *s, s32 (*out)[2]);
 
 void func_00590CC0(s32 h);
-s32 func_00595D90(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
-s32 func_00595E60(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32 side);
-s32 func_00595F30(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
-void func_0067BA30(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
-void func_0067BC50(RoomExtraSlot *s, s32 (*c)[2]);
+s32 create_active_type81_proxy_with_owner_byte240_snapshot_candidate(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
+s32 create_active_type82_proxy_with_owner_snapshot_and_extra_byte_candidate(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32 side);
+s32 create_active_type83_proxy_with_contact_flag_one_candidate(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
+void build_room_grid_object_pair_of_offset_quads_candidate(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
+void build_room_grid_object_rotated_exact_quad_candidate(RoomExtraSlot *s, s32 (*c)[2]);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 void Coll_AddObjectTriangle(f32 *a, f32 *b, f32 *c, f32 *n);
@@ -248,7 +248,7 @@ void RoomLightSet_LightOn(u8 i) {
     memcpy(l.pos, s->entries[i].pos, 0xC);
     l.range = s->entries[i].range;
     l.reach = s->entries[i].reach;
-    D_00712320[i] = func_00680D00(&l, 0, 1);
+    D_00712320[i] = allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(&l, 0, 1);
     s->lit |= 1 << i;
 }
 
@@ -297,7 +297,7 @@ void RoomObj_LoadGrid(RoomExtraDef *d) {
 /* The cells (x0, y0, x1, y1) slot s takes for its turn. (Static: its callers keep values in
    a/t registers across it, which only a static callee gives. doors.c's callers, from the same
    original file, use their own copy.) */
-static s8 *func_0067B020(RoomExtraSlot *s) {
+static s8 *resolve_room_grid_object_rotated_footprint_descriptor_candidate(RoomExtraSlot *s) {
     return D_006EF480[D_00716000[s->kind].shape].rect[s->dir & 3];
 }
 
@@ -319,7 +319,7 @@ void RoomObj_GetPos(f32 *out, RoomExtraSlot *s) {
         out[0] += 0.5f * (50.0f * s->w);
         out[2] += 0.5f * (50.0f * s->h);
     } else {
-        r = func_0067B020(s);
+        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
         out[0] += 0.5f * (50.0f * (r[0] + r[2]));
         out[2] += 0.5f * (50.0f * (r[1] + r[3]));
     }
@@ -364,7 +364,7 @@ void RoomObj_UpdatePos(RoomExtraSlot *s) {
     *(SlotVec3 *)s->pos = *(SlotVec3 *)p;
     if (s->obj != NULL) {
         *(SlotVec3 *)s->obj->pos = *(SlotVec3 *)p;
-        func_005E5B80(s->pos, s->obj->unk241, 0xFF);
+        query_floor_height_and_return_class_with_local_scratch_candidate(s->pos, s->obj->unk241, 0xFF);
     }
     if (s->unk2C != 0) {
         RoomObj_GetAreaCorners(s, (s32 (*)[2])s->unk2C);
@@ -393,23 +393,23 @@ void RoomObj_MakeAreas(RoomExtraSlot *s) {
         if (s->unk2C != 0) {
             func_00590CC0(s->unk2C);
         }
-        s->unk2C = func_00595D90(s->obj, c, y, top);
+        s->unk2C = create_active_type81_proxy_with_owner_byte240_snapshot_candidate(s->obj, c, y, top);
     }
     if (D_00716000[s->kind].unk1 > 0) {
-        func_0067BA30(s, c, b);
+        build_room_grid_object_pair_of_offset_quads_candidate(s, c, b);
         if (s->unk30 != 0) {
             func_00590CC0(s->unk30);
         }
         if (s->unk34 != 0) {
             func_00590CC0(s->unk34);
         }
-        s->unk30 = func_00595E60(s->obj, c, y, top, 0);
-        s->unk34 = func_00595E60(s->obj, b, y, top, 1);
-        func_0067BC50(s, c);
+        s->unk30 = create_active_type82_proxy_with_owner_snapshot_and_extra_byte_candidate(s->obj, c, y, top, 0);
+        s->unk34 = create_active_type82_proxy_with_owner_snapshot_and_extra_byte_candidate(s->obj, b, y, top, 1);
+        build_room_grid_object_rotated_exact_quad_candidate(s, c);
         if (s->unk38 != 0) {
             func_00590CC0(s->unk38);
         }
-        s->unk38 = func_00595F30(s->obj, c, top, top + 50);
+        s->unk38 = create_active_type83_proxy_with_contact_flag_one_candidate(s->obj, c, top, top + 50);
     }
 }
 
@@ -443,7 +443,7 @@ void RoomObj_AddCollision(RoomExtraSlot *s) {
         z0 = D_00395EA0.pos[2] + 50.0f * s->y;
         z1 = D_00395EA0.pos[2] + 50.0f * (s->y + s->h);
     } else {
-        r = func_0067B020(s);
+        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
         x0 = D_00395EA0.pos[0] + 50.0f * (s->x + r[0]);
         x1 = D_00395EA0.pos[0] + 50.0f * (s->x + r[2]);
         y0 = D_00395EA0.pos[1];
@@ -522,7 +522,7 @@ void RoomObj_BuildGrid(void) {
                 y0 = s->y;
                 y1 = s->y + s->h;
             } else {
-                r = func_0067B020(s);
+                r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
                 x = s->x + r[0];
                 x1 = s->x + r[2];
                 y0 = s->y + r[1];
@@ -559,7 +559,7 @@ s8 RoomObj_AtCell(s8 x, s8 y) {
                 y0 = s->y;
                 y1 = s->y + s->h - 1;
             } else {
-                r = func_0067B020(s);
+                r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
                 x0 = s->x + r[0];
                 x1 = s->x + r[2] - 1;
                 y0 = s->y + r[1];
@@ -669,10 +669,10 @@ void RoomObj_UpdateThing(ItemObj *o) {
                     break;
                 }
                 if (s->unk30 != 0 && s->unk34 != 0) {
-                    func_0067BA30(s, (s32 (*)[2])s->unk30, (s32 (*)[2])s->unk34);
+                    build_room_grid_object_pair_of_offset_quads_candidate(s, (s32 (*)[2])s->unk30, (s32 (*)[2])s->unk34);
                 }
                 if (s->unk38 != 0) {
-                    func_0067BC50(s, (s32 (*)[2])s->unk38);
+                    build_room_grid_object_rotated_exact_quad_candidate(s, (s32 (*)[2])s->unk38);
                 }
                 s->flags |= 2;
                 s->move = 0;
@@ -686,7 +686,7 @@ void RoomObj_UpdateThing(ItemObj *o) {
 }
 
 /* Script op: the room's extra thing args[0] (0-0x1F) gets flag 0x10. */
-s32 func_0065EDA0(u8 *args) {
+s32 script_op_set_resource_flag10(u8 *args) {
     u8 id = args[0];
     s16 i;
     RoomExtraSlot *s;

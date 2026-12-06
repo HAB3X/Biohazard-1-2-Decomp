@@ -65,7 +65,7 @@ int mcsls_get_execute_state(void) {
     return mcsls_w.x151;
 }
 
-void func_001C8840(void) {
+void clear_network_service_request_byte(void) {
     D_00318320[0] = 0;
 }
 

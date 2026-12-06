@@ -1,4 +1,4 @@
-/* DEMO.BIN, File 2: as GAME's func_006BC010 (src/shared/game/thingmot.c), with action 0xD. */
+/* DEMO.BIN, File 2: as GAME's enter_actor_6edec0_primary_four_clear_secondary_and_phase_candidate (src/shared/game/thingmot.c), with action 0xD. */
 #include "common.h"
 #include "thing.h"
 

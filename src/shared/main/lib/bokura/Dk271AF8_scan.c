@@ -5,7 +5,7 @@
 #define HWREG(a) (*(volatile u32 *)(a))
 
 // src: BOKURA src/Dk271AF8.cpp func_00272728
-u32 func_00102978(u32 a, u32 b, u32 c) {
+u32 write_combined_VIF0_error_control_fields_candidate(u32 a, u32 b, u32 c) {
     u32 v = a | (b << 1) | (c << 2);
 
     HWREG(0x10003820) = v;
@@ -13,7 +13,7 @@ u32 func_00102978(u32 a, u32 b, u32 c) {
 }
 
 // src: BOKURA src/Dk271AF8.cpp func_00272A58
-u32 func_00102CA8(u32 a, u32 b, u32 c) {
+u32 write_combined_VIF1_error_control_fields_candidate(u32 a, u32 b, u32 c) {
     u32 v = a | (b << 1) | (c << 2);
 
     HWREG(0x10003C20) = v;

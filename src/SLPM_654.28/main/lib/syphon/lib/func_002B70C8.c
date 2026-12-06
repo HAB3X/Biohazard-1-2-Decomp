@@ -4,7 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define func_002BB2D0 func_00186E90
+#define func_002BB2D0 delegate_libmc2_single_cluster_read_through_bulk_cache
 typedef struct { char d[0x200]; } MC2Ent;
 extern MC2Ent D_00269180[];
 extern int func_002BB2D0(int, void *, int, int);

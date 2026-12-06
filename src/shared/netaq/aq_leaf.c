@@ -30,7 +30,7 @@ extern u8 D_00825410[], D_00825610[];
 extern u8 D_00825810[][4];
 extern u16 D_003065AC[];
 extern u8 D_0048BF7D[];
-void func_00822800(int chan, u8 *msg, int mode, u8 seq);
+void wrap_and_enqueue_outgoing_network_message_candidate(int chan, u8 *msg, int mode, u8 seq);
 extern u8 lbShop[][0x24];
 extern u8 D_008B4BB3[][0x24];
 
@@ -39,7 +39,7 @@ extern s8 D_008B4BB4[][0x24];
 extern s8 D_008B4BB5[][0x24];
 
 char *strcpy(char *, const char *);
-char *func_00599C80(u16);
+char *lookup_obfuscated_88_byte_record_label_by_byte_id(u16);
 u8 CngNetAQJoinNumGet(s32);
 
 void func_0064D140(s32, u8 *, s32);
@@ -49,11 +49,11 @@ typedef struct { s16 unk0; s16 unk2; u8 *unk4; u8 *unk8; } AQPlTime;
 extern AQPlTime D_00825CC0[];
 extern s8 D_00825CF4[];
 typedef struct { u8 pad0[0x28]; s32 unk28; u8 pad2C[0x14]; s32 unk40; } AQState;
-void func_00820CC0(void);
+void flush_and_reset_peer_message_accumulators_candidate(void);
 void CngNetAQPacketSend(s32, s32);
 
 /* Sends message 0 (7 bytes) from this console's player: three values. */
-void func_008206C0(int a, u8 b, u8 c) {
+void send_peer_action_result_message_candidate(int a, u8 b, u8 c) {
     u8 m[16];
 
     m[1] = 7;
@@ -63,10 +63,10 @@ void func_008206C0(int a, u8 b, u8 c) {
     m[0] = 0;
     m[3] = 0;
     m[2] = D_0048BF7D[0];
-    func_00822800(7, m, 0, 4);
+    wrap_and_enqueue_outgoing_network_message_candidate(7, m, 0, 4);
 }
 
-void func_00820E90(s32 a, u8 *msg) {
+void apply_aligned_bundled_gameplay_updates_candidate(s32 a, u8 *msg) {
     s32 n;
     u8 *p;
 
@@ -90,7 +90,7 @@ s8 func_00820F20(void) {
 void func_00820F30(void) {
 }
 
-void func_008210B0(u8 *msg) {
+void apply_received_room_owner_row_deltas(u8 *msg) {
     u8 *p = msg + 6;
     s32 i;
     s32 n = (msg[1] - 6) / 5;
@@ -159,7 +159,7 @@ s32 func_00821590(s32 i) {
 }
 
 /* how many of the 4 entries of D_00825400 are in use (not 0xFF) */
-s32 func_008219A0(void) {
+s32 count_nonempty_peer_roster_slots(void) {
     s32 n = 0;
     s32 i;
 
@@ -172,7 +172,7 @@ s32 func_008219A0(void) {
 }
 
 /* Copies the first n of the three-byte entries D_00825400 into the AQ slots D_002F88B0, clears the other slots. */
-void func_008219F0(s32 n) {
+void publish_peer_roster_prefix_and_count(s32 n) {
     AQSlots *s = &D_002F88B0;
     s32 i;
 
@@ -192,7 +192,7 @@ void func_008219F0(s32 n) {
 extern u8 D_0023C278[8];
 extern u8 D_00825A10[][0xAC];
 /* Clears the AQ session's state, player tables and message lists. */
-void func_00821A80(void) {
+void reset_network_overlay_state_and_owner_accumulators(void) {
     s32 i;
 
     memset(D_00825CF0, 0, 0x60);
@@ -215,7 +215,7 @@ void func_00822300(void) {
 int CngNetAQSessionCheck();
 int CngNetAQConnectIdGet();
 int CngNetAQIsHost();
-int func_001AB8E0();
+int read_shared_vblank_counter_without_advancing_game_state();
 extern u8 D_0048C029[];
 typedef struct { u8 n; u8 pad1[4]; u8 host; u8 pad6; u8 id; u8 pad8[0x40]; s32 unk48; } AQSession;
 /* Once the session is up, takes its connection id and whether this console hosts it; 1 when up. */
@@ -228,7 +228,7 @@ s32 func_00822330(void) {
         s->n++;
         s->id = CngNetAQConnectIdGet(D_0023B9B8);
         s->host = CngNetAQIsHost(D_0023B9B8);
-        s->unk48 = func_001AB8E0();
+        s->unk48 = read_shared_vblank_counter_without_advancing_game_state();
         r = 1;
         D_003065CA[1] = r;
         D_0048BF7D[0] = s->id;
@@ -253,7 +253,7 @@ void func_00822760(void) {
 
     if (D_00825CF4[0] != 0) {
         if (s->unk28 != 0 || t->unk2 != 0) {
-            func_00820CC0();
+            flush_and_reset_peer_message_accumulators_candidate();
             s->unk40 = s->unk28 + t->unk2;
             CngNetAQPacketSend(D_0023B9B8, 1);
         }
@@ -262,7 +262,7 @@ void func_00822760(void) {
 
 /* Marks the joined players (the AQ state's bytes 0x38 + i), clears the rest of the four; returns the number
  * joined. */
-s32 func_00822940(void) {
+s32 publish_connected_peer_prefix_flags_candidate(void) {
     s32 n = (u8)CngNetAQJoinNumGet(D_0023B9B8);
     s32 i;
 
@@ -287,7 +287,7 @@ void func_008229F0(void) {
     D_003065CA[1] = 0;
 }
 
-void func_00822A20(void) {
+void configure_network_backend_mode_1_11(void) {
     func_001CCB50(1, 11);
 }
 
@@ -343,11 +343,11 @@ s32 func_00822DD0(u8 *e) {
 }
 
 int sprintf(char *, const char *, ...);
-char *func_001C02A0();
+char *decode_indexed_event_list_text_into_shared_buffer_candidate();
 extern u8 D_002F88B6[];
 extern char D_00824BC8[];
 typedef struct { u32 time; u16 unk4; } AQRecord;
-/* Writes a record as text: hours (at most 99), minutes of the rest, and the name func_001C02A0 gives. */
+/* Writes a record as text: hours (at most 99), minutes of the rest, and the name decode_indexed_event_list_text_into_shared_buffer_candidate gives. */
 void func_00822F90(AQRecord *r, char *out) {
     u16 h;
     u32 t = r->time;
@@ -358,11 +358,11 @@ void func_00822F90(AQRecord *r, char *out) {
     if (h > 99) {
         h = 99;
     }
-    sprintf(out, D_00824BC8, h, (u16)(t / 1800), func_001C02A0(D_002F88B6[0], r->unk4));
+    sprintf(out, D_00824BC8, h, (u16)(t / 1800), decode_indexed_event_list_text_into_shared_buffer_candidate(D_002F88B6[0], r->unk4));
 }
 
 void func_00823EE0(char *dst, s32 id) {
-    char *s = func_00599C80((u16)id);
+    char *s = lookup_obfuscated_88_byte_record_label_by_byte_id((u16)id);
     s32 i;
 
     if (s == NULL) {
@@ -477,7 +477,7 @@ void func_00824290(s32 kind, s32 id) {
 }
 
 /* the byte D_008B4BB2 holds for the in-use lbShop entry whose id byte is id, or 0 */
-s32 func_008242F0(s8 id) {
+s32 get_state_byte_for_first_active_peer_metadata(s8 id) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -488,20 +488,20 @@ s32 func_008242F0(s8 id) {
     return 0;
 }
 
-void func_00824360(u8 v) {
+void set_network_auxiliary_flag_byte(u8 v) {
     D_0023C280 = v;
 }
 
-u8 func_00824370(void) {
+u8 get_network_auxiliary_flag_byte(void) {
     return D_0023C280;
 }
 
-void func_00824380(u8 i) {
+void clear_session_auxiliary_record_12_bytes(u8 i) {
     memset(D_00301D60 + i * 12 + 0x4154, 0, 12);
 }
 
 /* the free slots of a table of 50 (0x30 bytes each) */
-int func_008243B0(void) {
+int count_nonempty_network_identity_entries_candidate(void) {
     int n = 0;
     int i;
     AQSLOT *p = D_0035E270;

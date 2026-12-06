@@ -12,8 +12,6 @@
 #include "sf3/cri_xpt.h"
 #include "sf3/eekernel.h"
 #include "sf3/eeregs.h"
-#if defined(TARGET_PS2)
-
 extern Char8* volatile adxps2_build;
 
 extern Sint32 adxm_init_level;
@@ -25,35 +23,11 @@ extern Sint32 volatile adxm_waiting_main_th_flag;
 extern Sint32 volatile adxm_id_main;
 
 extern Sint32 adxm_main_prio_def;
-
-#else
-
-extern Char8* volatile adxps2_build;
-
-extern Sint32 adxm_init_level;
-
-extern Sint32 adxm_save_tprm[12];
-
-extern Sint32 volatile adxm_waiting_main_th_flag;
-
-extern Sint32 volatile adxm_id_main;
-
-extern Sint32 adxm_main_prio_def;
-
-#endif
-#if defined(TARGET_PS2)
-#else
-#endif
-
 void _adxm_lock();
 
 void _adxm_unlock();
 
 void adxm_goto_mwidle_border();
-
-#if defined(TARGET_PS2)
-#else
-#endif
 
 void adxm_SetupSafeThrd();
 
@@ -63,6 +37,10 @@ void adxm_SetupFsThrd();
 
 void adxm_SetupMwIdleThrd();
 
+/* Sets up the CRI server threads with the given priorities (or the defaults) on the first call, and counts
+   the calls. */
+/* likely: ADXM_SetupThrd (high; SF3's ADXM_SetupThrd is this code; the list's ADXPS2_SetupThrd fits
+   expand_legacy_four_word_CRI_worker_configuration_and_initialize, which calls this, better) */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c ADXM_SetupThrd
 void ADXM_SetupThrd(ADXM_TPRM* tprm) __asm__("ADXPS2_SetupThrd");
 

@@ -7,7 +7,7 @@
 extern int func_00183D48(int, int, char *);
 extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
 extern int _SetEntryByPos(int, unsigned short *, int, int);
-extern int func_00186908(int);
+extern int flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure(int);
 
 // src: SYPHON src/lib/func_00186288.c func_00186288
 int func_00186288(int idx, int path, unsigned short mode) {
@@ -23,5 +23,5 @@ int func_00186288(int idx, int path, unsigned short mode) {
     st[0] = (st[0] & 0xE7F0) | (mode & 0x180F);
     r = _SetEntryByPos(idx, st, x, y);
     if (r) return r;
-    return func_00186908(idx) ? 0 : 0x8101006F;
+    return flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure(idx) ? 0 : 0x8101006F;
 }

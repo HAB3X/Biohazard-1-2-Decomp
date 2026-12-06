@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* netdnas: the DNAS library's state machine, thread helpers and first entry point (File 2: netdnas too). */
+/* netdnas: the DNAS library's state machine, its threads and its first entry point (File 2: netdnas too). */
 
 #include "dnas2.h"
 
@@ -18,17 +18,21 @@ s32 func_0072E218(void);
 void func_00732FA8(void);
 s32 func_006C1100(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4, s32 arg5, void *arg6);
 s32 _sce_dnas2_symbol15(s32 state, s32 error, s32 data);
-#ifdef NON_MATCHING
+s32 _sce_dnas2_symbol20(void);
+s32 _sce_dnas2_symbol19(void);
+s32 _sce_dnas2_symbol22(void);
+s32 _sce_dnas2_symbol12(void);
 s32 sceNetGlueThreadInit(s32 id);
 s32 sceDNAS2Abort(void);
+#ifdef NON_MATCHING
 s32 func_006C59B8(s32 arg0, s32 arg1, s32 arg2);
 s32 func_006C7778(s32 arg0, s32 arg1, s32 arg2);
+#endif
 void func_006C0130(void);
 s32 func_006C05A8(s32 arg0);
 s32 func_006C0698(s32 arg0);
 s32 func_006C0788(void);
 s32 func_006C0798(void);
-#endif
 
 /* The sub code of status 5 and 8: the failed step over three bytes of the context. */
 /* match: the three byte locals and the operand order give the original registers */
@@ -210,8 +214,6 @@ s32 _sce_dnas2_symbol12(void) {
     return 0;
 }
 
-#define DNAS_RANDOM_BYTE() ((u8)(func_0072E218() / 2147483647.0f * 256.0f))
-
 /* Whether bits 11-13 of the record func_006C34A0 fills equal arg0; its first two bytes are then overwritten at random. */
 s32 func_006C05A8(s32 arg0) {
     u8 buf[0x10];
@@ -254,7 +256,6 @@ s32 func_006C0798(void) {
     return _sce_dnas2_symbol110.unk106F4 > 0;
 }
 
-#ifdef NON_MATCHING /* compiles to the original's instructions, but the splitter runs this function on to 0x6C0FB4 */
 /* Waits for unk106D8, flags unk106F8 and aborts the running request, for ever. */
 s32 func_006C07A8(void) {
     if (sceNetGlueThreadInit(GetThreadId()) < 0) {
@@ -268,14 +269,13 @@ s32 func_006C07A8(void) {
         sceDNAS2Abort();
     }
 }
-#endif
 
-#ifdef NON_MATCHING /* 9 of 519 instructions differ: case 2's order of two byte stores and its mask for the flags at bit 14, one branch */
+#ifdef NON_MATCHING /* all 519 instructions match, but it and _sce_dnas2_symbol15 each have a jump table and the
+                        build links one such function per ee-gcc file; apart from that one's definition a branch differs */
 /* The request thread: runs the step named by unk106B4 until a shut down is asked. */
 s32 func_006C0840(void) {
     s32 ret;
     s32 result = 0;
-    s32 next;
 
     ret = _sce_dnas2_symbol110.unk10710();
     if (ret < 0) {
@@ -349,10 +349,10 @@ s32 func_006C0840(void) {
                 if (_sce_dnas2_symbol15(0, 4, 0) < 0) {
                     goto stateError;
                 }
-                _sce_dnas2_symbol110.unk10684 = 1;
-                _sce_dnas2_symbol110.unk10700.unk4 = 0x1000124;
+                /* DnasErrSub's three bytes and, for step 1, the sub code they make */
+                _sce_dnas2_symbol110.unk10684 = _sce_dnas2_symbol110.unk10686 = 1;
                 _sce_dnas2_symbol110.unk10685 = 2;
-                _sce_dnas2_symbol110.unk10686 = 1;
+                _sce_dnas2_symbol110.unk10700.unk4 = 0x1000124;
             } else if (result == -109) {
                 _sce_dnas2_symbol110.unk106B4 = 0;
                 _sce_dnas2_symbol110.unk10688_14 = 0;
@@ -416,19 +416,19 @@ s32 func_006C0840(void) {
                     goto failed;
                 }
             }
+            /* match: a call in each arm; with the state in a variable and one call the first two branches differ */
             if (func_006C05A8(2) > 0 || func_006C05A8(3) > 0) {
                 func_006C0080(0, 0);
-            } else {
-                if (func_006C05A8(4) > 0) {
-                    next = 5;
-                } else if (func_006C05A8(1) > 0) {
-                    next = 12;
-                } else if (func_006C05A8(5) > 0) {
-                    next = 6;
-                } else {
-                    break;
+            } else if (func_006C05A8(4) > 0) {
+                if (_sce_dnas2_symbol15(5, 0, 0) < 0) {
+                    goto stateError;
                 }
-                if (_sce_dnas2_symbol15(next, 0, 0) < 0) {
+            } else if (func_006C05A8(1) > 0) {
+                if (_sce_dnas2_symbol15(12, 0, 0) < 0) {
+                    goto stateError;
+                }
+            } else if (func_006C05A8(5) > 0) {
+                if (_sce_dnas2_symbol15(6, 0, 0) < 0) {
                     goto stateError;
                 }
             }

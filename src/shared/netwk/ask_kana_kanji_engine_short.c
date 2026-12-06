@@ -4,7 +4,7 @@ typedef long long s64;
 typedef unsigned long long u64;
 
 
-s32 func_005A2AB0(void) {
+s32 allocate_base_candidate_from_shared_composition_pool(void) {
     s32 temp_v0;
 
     temp_v0 = alloc_mem();
@@ -14,7 +14,7 @@ s32 func_005A2AB0(void) {
     return 0;
 }
 
-s32 func_005A2B10(void) {
+s32 allocate_temporary_suffix_path_from_shared_composition_pool(void) {
     s32 temp_v0;
 
     temp_v0 = alloc_mem();

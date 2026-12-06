@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define ChangeThreadPriority iChangeThreadPriority
-#define sceMc2ChangeThreadPriority func_00180C68
+#define sceMc2ChangeThreadPriority set_libmc2_worker_thread_priority_from_interrupt_context
 extern int D_0025BF20;
 extern void ChangeThreadPriority(int h, int n);
 

@@ -4,7 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define func_002BB2D0 func_00186E90
+#define func_002BB2D0 delegate_libmc2_single_cluster_read_through_bulk_cache
 typedef struct { unsigned char zero, sec, min, hour, day, month; unsigned short year; } MCDate;
 typedef struct {
     unsigned short mode, pad; int size; MCDate created; int cl; int index; MCDate modified;
@@ -19,7 +19,7 @@ extern MCEnt D_00269180[];
 extern char D_00223430[];
 extern char D_00223438[];
 extern char D_00223448[];
-extern int func_00188348(int);
+extern int test_libmc2_handle_dbc_dma_socket_ready_class(int);
 extern int _make_path(int, char *, char *);
 extern int strcmp(const char *, const char *);
 extern unsigned int strlen(const char *);
@@ -44,7 +44,7 @@ int _sceMcFatGetDir(int dev, char *path, int start, int max, MCDirOut *out, int 
     int done = 0;
     int n, i, cl;
 
-    if (!func_00188348(dev)) return 0x81010013;
+    if (!test_libmc2_handle_dbc_dma_socket_ready_class(dev)) return 0x81010013;
     if (D_002688D4[dev].x == 0) return 0x8101006F;
     if (!_make_path(dev, path, buf) || !strcmp(buf, D_00223448)) return 0x81010016;
     Libc_Strcpy__as_strcpy(dir, buf);

@@ -15,18 +15,18 @@ int func_001906D0()  {
     return 0;
 }
 
-void func_001787B8();
+void Sofdec_latch_component_eight_word_four_from_input_flag114C_candidate();
 
-void func_00178840();
+void Sofdec_latch_component_eight_word_zero_from_input_flag1148_candidate();
 
 int func_00190838();
 
 // src: DMC3 src/lib/cri/misc/obj_001905C0.gcc.c func_001906E0
 int func_001906E0(p0) int p0;  {
     int tmp0;
-    func_001787B8();
+    Sofdec_latch_component_eight_word_four_from_input_flag114C_candidate();
     tmp0 = func_00190838(p0);
-    func_00178840(p0);
+    Sofdec_latch_component_eight_word_zero_from_input_flag1148_candidate(p0);
     return tmp0;
 }
 

@@ -39,7 +39,7 @@ typedef struct {
     s32 unk_0x24;           /* 0x24 packets queued since the last step */
     s32 unk_0x28;           /* 0x28 bytes queued since the last step */
     u8 unk_0x2C[0x10];
-    s32 unk_0x3C;           /* 0x3C func_001AB8E0's value at the last step */
+    s32 unk_0x3C;           /* 0x3C read_shared_vblank_counter_without_advancing_game_state's value at the last step */
     s32 unk_0x40;
     s32 unk_0x44;
     s32 unk_0x48;           /* 0x48 start of the current period of 0xE10 */
@@ -163,54 +163,54 @@ void init_AQWork(int n);
 void *memcpy(void *, const void *, int);
 int sprintf(char *, const char *, ...);
 char *strcpy(char *, const char *);
-void func_001AA7C0(void);
-int func_001AB8E0(void);
-int func_001AF500(void);
-int func_001AF510(void);
-void func_001B2600(int, int, int, const char *, ...);
-void func_001B27B0(s32, s32, const char *, s32);
-s32 func_001B6980(s32);
-void func_001C7FB0(s32, void *);
+void empty_adjacent_archive_startup_hook_candidate(void);
+int read_shared_vblank_counter_without_advancing_game_state(void);
+int get_session_mode_byte(void);
+int is_session_submode_1_or_2(void);
+void format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(int, int, int, const char *, ...);
+void format_and_draw_white_debug_text_at_grid_cursor(s32, s32, const char *, s32);
+s32 return_disabled_resident_feature_query_zero_candidate(s32);
+void copy_packet_into_fixed_slot_send_queue(s32, void *);
 void ItemSlot_Reserve(u8, u8);
 void ItemSlot_Release(u8, u8);
 int ItemSlot_IsReservedByOther(u8, u8);
 void func_00637ED0(void *);
 void Net_RecvFlagMsg(u8 *d);
 void func_00820080(s32 id, u8 *d);
-void func_008205E0(s32 id, u8 *d);
-void func_008206C0();       /* no prototype: its values pass unmasked */
-void func_00820A80(int chan, u8 *msg, int mode);
-void func_008210B0(u8 *msg);
+void dispatch_received_control_channel_candidate(s32 id, u8 *d);
+void send_peer_action_result_message_candidate();       /* no prototype: its values pass unmasked */
+void coalesce_outgoing_peer_message_candidate(int chan, u8 *msg, int mode);
+void apply_received_room_owner_row_deltas(u8 *msg);
 s32 func_008214A0(s32 i);
-void func_008215D0(s32 player);
-void func_00821670(u8 *d, int idx, int x);
-void func_00821850();       /* no prototype: sync_host_sub passes its int unextended */
-void func_00821A80(void);
+void remove_actor_from_current_authoritative_owner_row(s32 player);
+void dispatch_authority_checked_peer_action_candidate(u8 *d, int idx, int x);
+void send_local_actor_transform_to_peer_candidate();       /* no prototype: sync_host_sub passes its int unextended */
+void reset_network_overlay_state_and_owner_accumulators(void);
 void func_008223D0(void);
 u8 *func_00822420(void *u, int mode, int now);
 void func_00822430(void);
-void func_00822600(int mode);
+void drain_nine_channel_receive_descriptors_candidate(int mode);
 void func_00822760(void);
 /* sends a message on a channel (1-9); the packet is a 0x10-byte head (AQPACKET) and the message (map/online.md) */
-void func_00822800(int chan, u8 *msg, int mode, u8 seq);
+void wrap_and_enqueue_outgoing_network_message_candidate(int chan, u8 *msg, int mode, u8 seq);
 void func_008229F0(void);
-void func_00822A20(void);
+void configure_network_backend_mode_1_11(void);
 void func_00822F90(AQRESULT *r, char *out);
 void func_00823050(AQRESULT *r, char *a, char *b, char *c);
 /* the game overlay's item functions; File 2's also take the player */
 #ifdef VERSION_F2
-int func_0067D110(u8, u8);
-void func_0067D060(u8, u8);
-void func_0067D0C0(u8, u8);
-int func_0067E0F0(u8, u16, u8);
-void func_0067E290(u8, u8);
+int test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(u8, u8);
+void increment_room_grid_object_capacity_counter_candidate(u8, u8);
+void decrement_room_grid_object_capacity_counter_if_positive_candidate(u8, u8);
+int claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate(u8, u16, u8);
+void clear_room_grid_object_secondary_direction_claim_candidate(u8, u8);
 #define AQ_FOR(player) , (player)
 #else
-int func_0067D110(u8);
-void func_0067D060(u8);
-void func_0067D0C0(u8);
-int func_0067E0F0(u8, u16);
-void func_0067E290(u8);
+int test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(u8);
+void increment_room_grid_object_capacity_counter_candidate(u8);
+void decrement_room_grid_object_capacity_counter_if_positive_candidate(u8);
+int claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate(u8, u16);
+void clear_room_grid_object_secondary_direction_claim_candidate(u8);
 #define AQ_FOR(player)
 #endif
 
@@ -221,7 +221,7 @@ void sync_host_sub(u8 *d, int idx) {
         switch (d[0xB]) {
         case 0:
             if (D_00825CF5[0] != 0) {
-                func_00821670(d, idx, 0);
+                dispatch_authority_checked_peer_action_candidate(d, idx, 0);
             }
             break;
         case 1:
@@ -236,13 +236,13 @@ void sync_host_sub(u8 *d, int idx) {
                 m.unk_0x2 = 0;
                 m.time = time + 6;
                 D_00825CF8[0] = *(s32 *)(d + 4);
-                func_00822800(7, (u8 *)&m, 0, 4);
+                wrap_and_enqueue_outgoing_network_message_candidate(7, (u8 *)&m, 0, 4);
                 D_00825CF8[0] = time;
             }
             break;
         case 2:
             if (idx != D_0048BF7D[0]) {
-                func_00821850(idx);
+                send_local_actor_transform_to_peer_candidate(idx);
             }
             break;
         case 3:
@@ -255,7 +255,7 @@ void sync_host_sub(u8 *d, int idx) {
             case 1:
                 break;
             case 2:
-                func_008210B0(d + 8);
+                apply_received_room_owner_row_deltas(d + 8);
                 break;
             }
             break;
@@ -263,10 +263,10 @@ void sync_host_sub(u8 *d, int idx) {
     }
 }
 
-/* Sends this console's message on channel chan (1-9, 0xA sent as 8): channels 1-4 go to func_00820A80 unless mode
-   is set; else it is queued with func_00822800 while the buffers have room (0x200 bytes a step), with warnings.
+/* Sends this console's message on channel chan (1-9, 0xA sent as 8): channels 1-4 go to coalesce_outgoing_peer_message_candidate unless mode
+   is set; else it is queued with wrap_and_enqueue_outgoing_network_message_candidate while the buffers have room (0x200 bytes a step), with warnings.
    While no step has run yet only channels 6 and 7 are sent. */
-void func_00820860(int chan, u8 *msg, int mode, u8 seq) {
+void admit_and_route_outgoing_gameplay_message_candidate(int chan, u8 *msg, int mode, u8 seq) {
     AQSTATE *s = &D_00825CF0;
     AQPENDING *t;
     s32 n;
@@ -283,12 +283,12 @@ void func_00820860(int chan, u8 *msg, int mode, u8 seq) {
             return;
         }
         if (chan > 0 && chan < 5 && mode == 0) {
-            func_00820A80(chan, msg, mode);
+            coalesce_outgoing_peer_message_candidate(chan, msg, mode);
             return;
         }
         if (s->unk_0x3 < 2) {
-            if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-                func_001B2600(0xF, 3, 0xFFFF0000, D_00824780, s->unk_0x3);
+            if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+                format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_00824780, s->unk_0x3);
             }
             return;
         }
@@ -298,22 +298,22 @@ void func_00820860(int chan, u8 *msg, int mode, u8 seq) {
             n += (s16)(s32)t->size + 0x10;
         }
         if (n >= 0x200) {
-            if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-                func_001B2600(0xF, 3, 0xFFFF0000, D_008247A0, n);
+            if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+                format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_008247A0, n);
             }
             return;
         }
-        func_00822800(chan, msg, mode, seq);
-        if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-            func_001B2600(chan % 4 * 6 + 0xD, chan / 4 + 0xC, 0xFFFF0000, D_008247B8, chan);
+        wrap_and_enqueue_outgoing_network_message_candidate(chan, msg, mode, seq);
+        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(chan % 4 * 6 + 0xD, chan / 4 + 0xC, 0xFFFF0000, D_008247B8, chan);
         }
     }
 }
 
 /* Adds a message for channel chan (1-9) to that player's pending data (0xAC bytes, sent together by
-   func_00820CC0); while the data waits for another channel the message is sent at once. With func_001AF500 giving 1,
+   flush_and_reset_peer_message_accumulators_candidate); while the data waits for another channel the message is sent at once. With get_session_mode_byte giving 1,
    only this console's own channel is taken. */
-void func_00820A80(int chan, u8 *msg, int mode) {
+void coalesce_outgoing_peer_message_candidate(int chan, u8 *msg, int mode) {
     s32 size;
     AQPENDING *t;
     s32 len;
@@ -321,7 +321,7 @@ void func_00820A80(int chan, u8 *msg, int mode) {
     if (chan == 0) {
         return;
     }
-    if (func_001AF500() == 1 && chan - 1 != D_0048BF7D[0]) {
+    if (get_session_mode_byte() == 1 && chan - 1 != D_0048BF7D[0]) {
         return;
     }
     len = msg[1];
@@ -331,9 +331,9 @@ void func_00820A80(int chan, u8 *msg, int mode) {
     }
     size = (len + 3) / 4 * 4;
     if (t->channel != -1 && t->channel != chan) {
-        func_00822800(chan, msg, mode, 4);
-        if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-            func_001B2600(chan % 4 * 6 + 0xD, chan / 4 + 0xC, 0xFFFF0000, D_008247B8, chan);
+        wrap_and_enqueue_outgoing_network_message_candidate(chan, msg, mode, 4);
+        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(chan % 4 * 6 + 0xD, chan / 4 + 0xC, 0xFFFF0000, D_008247B8, chan);
         }
         return;
     }
@@ -342,16 +342,16 @@ void func_00820A80(int chan, u8 *msg, int mode) {
         mode += (s16)(s32)t->size + 0x10;
     }
     if (mode >= 0x200) {
-        if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-            func_001B2600(0xF, 3, 0xFFFF0000, D_008247A0, mode);
+        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_008247A0, mode);
         }
         return;
     }
     t->channel = chan;
     mode = t->size + size;
     if (mode >= 0xAC) {
-        if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-            func_001B2600(0xF, 3, 0xFFFF0000, D_008247C0, mode);
+        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_008247C0, mode);
         }
         return;
     }
@@ -360,15 +360,15 @@ void func_00820A80(int chan, u8 *msg, int mode) {
     t->cur += size;
 }
 
-/* Sends each player's pending data (only this console's own while func_001AF500 gives 1) as message 0 on its
+/* Sends each player's pending data (only this console's own while get_session_mode_byte gives 1) as message 0 on its
    channel, then empties all four. Stops early, with a warning, while D_00825CF3 is below 2. */
-void func_00820CC0(void) {
+void flush_and_reset_peer_message_accumulators_candidate(void) {
     AQPENDING *t;
     s32 i;
 
     for (i = 0; i < 4; i++) {
 
-        if (func_001AF500() == 1 && i != D_0048BF7D[0]) {
+        if (get_session_mode_byte() == 1 && i != D_0048BF7D[0]) {
             continue;
         }
         t = &D_00825CC0[i];
@@ -376,8 +376,8 @@ void func_00820CC0(void) {
             u8 m[0xB0];
 
             if (D_00825CF3[0] < 2) {
-                if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-                    func_001B2600(0xF, 3, 0xFFFF0000, D_00824780, D_00825CF3[0]);
+                if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+                    format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_00824780, D_00825CF3[0]);
                 }
                 break;
             }
@@ -386,9 +386,9 @@ void func_00820CC0(void) {
             m[2] = i;
             m[3] = 0;
             memcpy(m + 4, t->top, t->size);
-            func_00822800(t->channel, m, 0, 4);
-            if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-                func_001B2600(t->channel % 4 * 6 + 0xD, t->channel / 4 + 0xC, 0xFFFF0000, D_008247B8, t->channel);
+            wrap_and_enqueue_outgoing_network_message_candidate(t->channel, m, 0, 4);
+            if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+                format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(t->channel % 4 * 6 + 0xD, t->channel / 4 + 0xC, 0xFFFF0000, D_008247B8, t->channel);
             }
         }
     }
@@ -405,7 +405,7 @@ void func_00820CC0(void) {
 
 /* The host's table update: message 4, with an entry (index and four bytes) for each of the 0x80 rows of D_00825410
    that differs from D_00825610 (then copied). Sent only if one differs; more than eight is fatal. */
-void func_00820F40(void) {
+void emit_changed_room_owner_rows_candidate(void) {
     u8 m[0x30];
     u8 *p;
     s32 i;
@@ -449,7 +449,7 @@ void func_00820F40(void) {
                 }
             }
             *len = count * 5 + 6;
-            func_00822800(7, m, 1, 4);
+            wrap_and_enqueue_outgoing_network_message_candidate(7, m, 1, 4);
         }
     }
 }
@@ -475,7 +475,7 @@ void func_008212F0(int player, int a1, int a2) {
                     m[5] = me;
                     m[3] = 4;
                     m[7] = 0;
-                    func_00822800(7, m, 0, 4);
+                    wrap_and_enqueue_outgoing_network_message_candidate(7, m, 0, 4);
                 }
             }
         } else if (D_00825CF5[0] != 0) {
@@ -512,14 +512,14 @@ void func_00821400(int player, int a1, int a2) {
             m[3] = 4;
             m[7] = 0;
             m[2] = D_0048BF7D[0];
-            func_00822800(7, m, 0, 4);
+            wrap_and_enqueue_outgoing_network_message_candidate(7, m, 0, 4);
         }
     }
 }
 
 /* Takes the player (0-3) out of the list D_00825810 gives for the player's state unk_0x1E2: later entries move
  * up and the last becomes 0xFF. */
-void func_008215D0(s32 player) {
+void remove_actor_from_current_authoritative_owner_row(s32 player) {
     s32 i;
     s32 j;
     u8 *e;
@@ -545,7 +545,7 @@ void func_008215D0(s32 player) {
 /* A received item or event record for player idx: byte 8 says which kind, bytes 0xC and 0xE what; with x nonzero
    only the player in this console's room (byte 0xD against unk_0x1E2) may take it. Answers the sender with
    message 0 (1 taken, 2 not). */
-void func_00821670(u8 *d, int idx, int x) {
+void dispatch_authority_checked_peer_action_candidate(u8 *d, int idx, int x) {
     s32 kind = d[8];
     s32 host;
     s32 item = d[0xC];
@@ -572,7 +572,7 @@ void func_00821670(u8 *d, int idx, int x) {
                 kind = 1;
             }
         }
-        func_008206C0(idx, kind, arg);
+        send_peer_action_result_message_candidate(idx, kind, arg);
         break;
     case 2:
         ItemSlot_Release(item, idx);
@@ -586,42 +586,42 @@ void func_00821670(u8 *d, int idx, int x) {
         s32 res = 2;
 
 #ifdef VERSION_F2
-        if (host && func_0067E0F0(item, n, idx) != 0) {
+        if (host && claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate(item, n, idx) != 0) {
             res = 1;
         }
 #else
-        if (func_0067E0F0(item, n) != 0) {
+        if (claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate(item, n) != 0) {
             if (host) {
                 res = 1;
             }
         }
 #endif
-        func_008206C0(idx, res, arg);
+        send_peer_action_result_message_candidate(idx, res, arg);
         break;
     }
     case 4:
-        func_0067E290(item AQ_FOR(idx));
-        func_008206C0(idx, 1, arg);
+        clear_room_grid_object_secondary_direction_claim_candidate(item AQ_FOR(idx));
+        send_peer_action_result_message_candidate(idx, 1, arg);
         break;
     case 5:
         kind = 2;
-        if (func_0067D110(item AQ_FOR(idx)) != 0) {
+        if (test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(item AQ_FOR(idx)) != 0) {
             if (host) {
-                func_0067D060(item AQ_FOR(idx));
+                increment_room_grid_object_capacity_counter_candidate(item AQ_FOR(idx));
                 kind = 1;
             }
         }
-        func_008206C0(idx, kind, arg);
+        send_peer_action_result_message_candidate(idx, kind, arg);
         break;
     case 6:
-        func_0067D0C0(item AQ_FOR(idx));
+        decrement_room_grid_object_capacity_counter_if_positive_candidate(item AQ_FOR(idx));
         break;
     }
 }
 
 /* Sends message 2 (0x18 bytes): this console's player's position and unk_0x92, with v. */
 /* match: K&R definition, so that sync_host_sub passes its int unextended. */
-void func_00821850(v)
+void send_local_actor_transform_to_peer_candidate(v)
 s16 v;
 {
     AQMSG_POS m;
@@ -637,11 +637,11 @@ s16 v;
     m.unk_0x10 = p->unk_0x92;
     m.unk_0x12 = v;
     m.player = me;
-    func_00822800(7, (u8 *)&m, 0, 1);
+    wrap_and_enqueue_outgoing_network_message_candidate(7, (u8 *)&m, 0, 1);
 }
 
 /* Message 2 for this console: places the player it names. */
-void func_008218F0(AQMSG_POS *m) {
+void apply_addressed_peer_actor_transform_candidate(AQMSG_POS *m) {
     if (m->unk_0x12 == D_0048BF7D[0]) {
         AQPLAYER *p = &D_00476DD0[m->player];
 
@@ -662,10 +662,10 @@ void func_00821B50(int host) {
     D_0048C029[0] = 0;
     CngNetAQInit(D_0023B9B8);
     if (D_0023C270 == 0) {
-        func_00822A20();
+        configure_network_backend_mode_1_11();
         D_0023C270 = 1;
     }
-    func_00821A80();
+    reset_network_overlay_state_and_owner_accumulators();
     CngNetAQBuffInit(D_0023B9B8, D_00825F50, 0x6000, 0xC0);
     CngNetAQSendBuffInit(D_0023B9B8, D_00825D50, 0x200);
     if (host != 0) {
@@ -685,19 +685,19 @@ void func_00821B50(int host) {
     for (i = 0; i < 10; i++) {
         init_AQWork(i);
     }
-    func_001AA7C0();
+    empty_adjacent_archive_startup_hook_candidate();
     D_003065CA[0] = 1;
 }
 
-/* The session's step, once per new value of func_001AB8E0: polls while joining; once running, adds up the traffic
+/* The session's step, once per new value of read_shared_vblank_counter_without_advancing_game_state: polls while joining; once running, adds up the traffic
    counters (per 0xE10 of that value), takes the net time, polls, checks the buffers and receives. Then sends. */
 void func_00822180(void) {
     AQSTATE *s;
     s32 t;
 
-    if (func_001AF510() != 0 && D_003065CA[0] != 0) {
+    if (is_session_submode_1_or_2() != 0 && D_003065CA[0] != 0) {
         s = &D_00825CF0;
-        t = func_001AB8E0();
+        t = read_shared_vblank_counter_without_advancing_game_state();
         if (t != D_00825D2C[0]) {
             s->unk_0x3C = t;
             switch (s->mode) {
@@ -708,7 +708,7 @@ void func_00822180(void) {
                 break;
             case 2:
                 if (D_00825CF4[0] != 0) {
-                    s->unk_0x4C = func_001AB8E0();
+                    s->unk_0x4C = read_shared_vblank_counter_without_advancing_game_state();
                     s->unk_0x50 += s->unk_0x40;
                     s->unk_0x54 += s->unk_0x44;
                     s->unk_0x40 = 0;
@@ -730,7 +730,7 @@ void func_00822180(void) {
                     func_00822430();
 #ifdef VERSION_F2
                     if (D_00825CF4[0] != 0) {
-                        func_00822600(1);
+                        drain_nine_channel_receive_descriptors_candidate(1);
                     }
 #endif
                 }
@@ -775,7 +775,7 @@ void func_00822430(void) {
         id = CngNetAQDisconnectUserIDGet(D_0023B9B8);
         if (D_0048BF60[0] != 7) {
             func_00637ED0(&D_00476DD0[id]);
-            func_008215D0(id);
+            remove_actor_from_current_authoritative_owner_row(id);
             if (D_00825D28[id] != 0) {
                 D_00825D28[id] = 0;
                 if (D_0048BFC2[0] != 0) {
@@ -796,8 +796,8 @@ void func_00822430(void) {
 }
 
 /* Takes one queued block for each of the other nine players (aqwork[0..8]) and hands it on: with mode 1 whole, to
-   func_008205E0, else its data (8 bytes in) to func_00820080. The halfword at 4 of a block is its sender. */
-void func_00822600(int mode) {
+   dispatch_received_control_channel_candidate, else its data (8 bytes in) to func_00820080. The halfword at 4 of a block is its sender. */
+void drain_nine_channel_receive_descriptors_candidate(int mode) {
     u8 (*w)[0x28] = aqwork;
     s32 i = 1;
 
@@ -811,10 +811,10 @@ void func_00822600(int mode) {
 
                 if (pl > 0 && pl < 10) {
                     ok = 1;
-                    func_008205E0(i, r);
+                    dispatch_received_control_channel_candidate(i, r);
                 }
-                if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-                    func_001B27B0(0xF, 2, D_00824890, ok);
+                if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+                    format_and_draw_white_debug_text_at_grid_cursor(0xF, 2, D_00824890, ok);
                 }
             }
             i++;
@@ -832,8 +832,8 @@ void func_00822600(int mode) {
                     ok = 1;
                     func_00820080(i, r + 8);
                 }
-                if (func_001B6980(0) != 0 && func_001B6980(0x68) != 0) {
-                    func_001B27B0(0xF, 1, D_008248B0, ok);
+                if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+                    format_and_draw_white_debug_text_at_grid_cursor(0xF, 1, D_008248B0, ok);
                 }
             }
             i++;
@@ -845,7 +845,7 @@ void func_00822600(int mode) {
 /* Queues a message on a channel (1-9): a 0x10-byte head and the message. Mode 0 sends it as the channel's own,
    mode 1 on channel 7 from this console (this player + 1, flag 0x80). A message too big for the channel is dropped
    with a warning. */
-void func_00822800(int chan, u8 *msg, int mode, u8 seq) {
+void wrap_and_enqueue_outgoing_network_message_candidate(int chan, u8 *msg, int mode, u8 seq) {
     AQPACKET pkt;
     AQPACKET *p;
 
@@ -853,7 +853,7 @@ void func_00822800(int chan, u8 *msg, int mode, u8 seq) {
         return;
     }
     if (msg[1] > (u32)(aq_max_size[chan] - 0x10)) {
-        func_001B2600(0xD, 5, 0xFFFF0000, D_008248C0);
+        format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xD, 5, 0xFFFF0000, D_008248C0);
     } else {
         p = &pkt;
         p->seq = seq;
@@ -875,7 +875,7 @@ void func_00822800(int chan, u8 *msg, int mode, u8 seq) {
         memcpy(p->data, msg, p->size);
         D_00825CF0.unk_0x24++;
         D_00825CF0.unk_0x28 += p->size + 0x10;
-        func_001C7FB0(D_0023B9B8, p);
+        copy_packet_into_fixed_slot_send_queue(D_0023B9B8, p);
     }
 }
 

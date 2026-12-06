@@ -6,7 +6,7 @@
 void *memset(void *p, s32 c, u32 n);
 s32 sprintf(char *dst, const char *fmt, ...);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-s32 func_001A96E0(const char *name, void *buf);
+s32 load_current_scenario_member_by_name(const char *name, void *buf);
 void flMemcpy(void *dst, const void *src, s32 n);
 extern char D_00238590[];   /* "%s/r%03d%02d%02d.rdt" */
 extern char D_002385A8[];   /* "data/rdt" */
@@ -20,14 +20,14 @@ typedef struct {
 } RoomPart;
 
 extern RoomPart D_00218F20[];
-void func_001D6960(void);
+void load_relocate_and_dispatch_room_sections_through_owned_callback_table_candidate(void);
 extern char D_00238728[]; /* "%s/dm%03d.bin" */
 extern char D_00238738[]; /* "data/edit/eve" */
 extern char D_00238748[]; /* "dm%03d.bin" */
 s32 sprintf(char *s, const char *fmt, ...);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 size);
 
-void func_001D68C0(void) {
+void read_current_room_rdt_from_disk_or_archive_and_store_byte_count_candidate(void) {
     char name[0x100];
     Options *o = &D_00306590;
 
@@ -36,13 +36,13 @@ void func_001D68C0(void) {
         o->rdtSize = gfx_decode_image_dispatch(name, o->unk60, 1, 0);
     } else {
         sprintf(name, D_002385C0, o->unk1A, o->unk1C, o->unk1E);
-        o->rdtSize = func_001A96E0(name, o->unk60);
+        o->rdtSize = load_current_scenario_member_by_name(name, o->unk60);
     }
 }
 
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-void func_001D6960(void) {
+void load_relocate_and_dispatch_room_sections_through_owned_callback_table_candidate(void) {
     s32 size[2];
     u8 *copy[2];
     u32 *parts;
@@ -51,7 +51,7 @@ void func_001D6960(void) {
     u32 i;
 
     memset(D_00306590.unk60, 0, 0x300000);
-    func_001D68C0();
+    read_current_room_rdt_from_disk_or_archive_and_store_byte_count_candidate();
     for (i = 0, e = (u32 *)D_00306590.unk60; i < 0x20; i++, e += 2) {
         e[0] += (u32)D_00306590.unk60;
     }
@@ -103,7 +103,7 @@ void func_001D6960(void) {
 
 /* Load the room's dm file (mode 0: to Options.speech, 1: to unk6C + 0x10000); a missing one
    leaves a zero word. */
-void func_001D7260(s32 mode) {
+void load_scenario_dm_event_file_into_selected_workspace_candidate(s32 mode) {
     char name[0x80];
     Options *o = &D_00306590;
     s32 *buf;
@@ -119,7 +119,7 @@ void func_001D7260(s32 mode) {
         size = gfx_decode_image_dispatch(name, buf, 1, 0);
     } else {
         sprintf(name, D_00238748, o->unk1A);
-        size = func_001A96E0(name, buf);
+        size = load_current_scenario_member_by_name(name, buf);
     }
     if (size <= 0) {
         *buf = 0;

@@ -39,8 +39,10 @@ s32 module_unload_00232D00(s32 id) {
     return r;
 }
 
-#ifdef NON_MATCHING   /* the first test of the retry count reads the parameter register, the original its copy */
 /* Loads (and with `result` starts) a module: `tries` times at most, 0 for until it loads. */
+/* match: with propagation on, the first test of the retry count reads the parameter, not its copy n */
+#pragma push
+#pragma opt_propagation off
 s32 module_load_00232F60(const char *path, s32 len, const char *args, s32 *result, s32 tries) {
     s32 r;
     s32 i;
@@ -77,11 +79,14 @@ s32 module_load_00232F60(const char *path, s32 len, const char *args, s32 *resul
     }
     return r;
 }
-#endif
+#pragma pop
 
-#ifdef NON_MATCHING   /* the error test of the module number: the original loads its -4 twice */
 /* Loads module `path` with `args` through the high-memory loader, up to `tries` times (0: forever),
    until its start code is no error; *id gets its module number. */
+/* match: without these two off, one register holds both -4s of the error test */
+#pragma push
+#pragma opt_propagation off
+#pragma opt_common_subs off
 s32 module_loadhigh(const char *path, s32 len, const char *args, u32 *id, s32 tries) {
     char buf[251] = "";
     s32 res;
@@ -117,4 +122,4 @@ s32 module_loadhigh(const char *path, s32 len, const char *args, u32 *id, s32 tr
     }
     return 0;
 }
-#endif
+#pragma pop

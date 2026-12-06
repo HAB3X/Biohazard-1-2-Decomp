@@ -285,6 +285,26 @@ int SFCRE_AnalyAauSiz(unsigned char *p, int size)  {
     return sfana_mpa_frame_samples[hdr.layer] * kbps * 1000 / (sfana_mpa_sfreqs[hdr.sfreq] * 8);
 }
 
+extern int sfcre_aau_ch[];     /* channels by the MPEG audio header's mode */
+extern SfdMpaHdr sfcre_aauhdr; /* the last header found */
+
+/* Looks for an MPEG audio frame and takes the channel count and rate from a layer II one at the first
+   sampling frequency. */
+// src: DW4 src/cri/sfdana.c sfana_ChkMpa
+int sfana_ChkMpa(unsigned char *buf, int size, SfdAnaInf *inf) {
+    SfdMpaHdr hdr;
+
+    if (sfcre_SerachMpaAau(&hdr, buf, size) == 0) {
+        return 0;
+    }
+    if (hdr.layer == 2 && hdr.bitrate != 0 && hdr.sfreq == 0) {
+        inf->nch = sfcre_aau_ch[hdr.mode];
+        inf->sfreq = sfana_mpa_sfreqs[hdr.sfreq];
+    }
+    sfcre_aauhdr = hdr;
+    return 1;
+}
+
 int sfana_ChkMpa(unsigned char *buf, int size, SfdAnaInf *inf);
 
 // src: DW4 src/cri/sfdana.c sfcre_SerachMpaAau

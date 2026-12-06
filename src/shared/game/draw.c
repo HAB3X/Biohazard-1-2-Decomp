@@ -47,13 +47,13 @@ extern DrawObjFull *D_0023BDE8;     /* 0xC0-byte objects in use */
 s8 func_005902F0(f32 *pos, s8 range);
 void func_00343E10(s8 *held, AnimEntry *anim, void *obj);
 u32 ItemObj_GetTypeFlags(void *o, u32 mask);   /* roomitems.c (an ItemObj) */
-void func_001B1460(void (*fn)(void *), void *a, void *b);
-void func_00560D70(void *e);
+void enqueue_callback_work_by_camera_distance_candidate(void (*fn)(void *), void *a, void *b);
+void render_queued_resource_instance_with_position_state_candidate(void *e);
 void flSetRenderState(s32 cmd, u32 arg);
-void func_00681440(void);
-void func_00560B60(void);
+void publish_base_lighting_block_with_shared_rgb_offset_saturation_candidate(void);
+void render_or_enqueue_active_resource_instances_with_owner_state_candidate(void);
 
-void func_00651720(void) {
+void draw_visible_auxiliary_actor_callbacks_and_optional_scene_attachment(void) {
     DrawObjFull *o;
     s8 *held;
 
@@ -75,7 +75,7 @@ void func_00651720(void) {
 
 /* Drawing the things (0xD90-byte objects: doors, items in the room...). */
 
-void func_00688010(void) {
+void walk_actor_list_tail_to_head_and_gate_render_callbacks_candidate(void) {
     DrawObjFull *o;
     ThingDef *defs;
 
@@ -94,7 +94,7 @@ void func_00688010(void) {
 /* Drawing the effects (0x250-byte objects). Some are lit by a white copy of the first light. */
 
 #ifdef NON_MATCHING /* first draft; 61 instructions differ (original: 130) */
-void func_00560B60(void) {
+void render_or_enqueue_active_resource_instances_with_owner_state_candidate(void) {
     Light l;
     Effect *e;
     u16 p;
@@ -115,7 +115,7 @@ void func_00560B60(void) {
             continue;
         }
         if (ItemObj_GetTypeFlags(e, 0x04000000) != 0) {
-            func_001B1460(func_00560D70, e, e->unk200);
+            enqueue_callback_work_by_camera_distance_candidate(render_queued_resource_instance_with_position_state_candidate, e, e->unk200);
         } else if (e->flags & 0x20000) {
             p = D_003967D0[e->owner].player - 1;
             if (p < 4) {
@@ -135,11 +135,11 @@ void func_00560B60(void) {
             }
             e->draw(e);
             if (e->flags & 0x1000) {
-                func_00681440();
+                publish_base_lighting_block_with_shared_rgb_offset_saturation_candidate();
             }
         }
     }
-    func_00681440();
+    publish_base_lighting_block_with_shared_rgb_offset_saturation_candidate();
 }
 #endif
 
@@ -153,7 +153,7 @@ void func_00552030(void) {
     }
 }
 
-void func_00543860(void) {
+void run_enabled_secondary_task_callbacks(void) {
     DrawObjFull *o;
 
     for (o = D_0023BDE8; o != NULL; o = o->next) {

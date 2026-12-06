@@ -6,11 +6,11 @@
 #include "enemy.h"
 #include "game.h"
 
-void func_001D1750(GameWork *w);
+void initialize_sixteen_model_texture_cache_slots_and_four_motion_payloads_candidate(GameWork *w);
 
-void func_001AE9E0(u32 *mark);
-u32 func_001AE950(u32 size);
-void func_001AEA90(u32 *mark);
+void push_front_arena_checkpoint_into_eight_slot_tracker(u32 *mark);
+u32 allocate_front_arena_bytes_and_update_checkpoint_usage(u32 size);
+void restore_front_arena_checkpoint_and_clear_tracker_suffix(u32 *mark);
 
 void cScriptBase_sm_printf(const char *fmt, ...);     /* debug print, empty */
 extern char D_00231C80[];
@@ -24,8 +24,8 @@ u8 *record_pool_reserve(s32 count, s32 owner);
 extern u16 D_0048B9B8[];    /* the player motion set loaded */
 extern s16 D_0048B9BA[];
 extern u16 D_0048B5B0[];    /* per scenario: its player motion set */
-void func_001B0EC0(void);
-void func_001D4CD0(u16 id);
+void release_motion_families_one_and_two_candidate(void);
+void load_numbered_common_and_active_character_motion_banks_candidate(u16 id);
 extern u16 D_0048B7B0[];
 extern u16 D_0048B8B0[];
 extern u16 D_0048B9B0[];
@@ -40,7 +40,7 @@ extern EnemySet D_0071A030[];
 void func_001B1E70(void);
 
 /* Takes the game's work memory (again), with room for count entries. */
-void func_001B1910(s32 count) {
+void initialize_model_part_record_arena_candidate(s32 count) {
     GameWork *w;
     u8 *p;
     s32 size;
@@ -48,25 +48,25 @@ void func_001B1910(s32 count) {
 
     w = &D_0029B140;
     if (D_00306590.unk10[3] != 0) {
-        func_001AEA90(w->mark);
+        restore_front_arena_checkpoint_and_clear_tracker_suffix(w->mark);
     }
     memset(w, 0, sizeof(GameWork));
-    func_001AE9E0(w->mark);
+    push_front_arena_checkpoint_into_eight_slot_tracker(w->mark);
     n = count * 0x98;
     size = n + 0x2B680;
-    p = (u8 *)func_001AE950(size);
+    p = (u8 *)allocate_front_arena_bytes_and_update_checkpoint_usage(size);
     memset(p, 0, size);
     w->unk10 = p;
     w->unk14 = (u32)(p + n);
     w->count = count;
     w->used = 0;
     w->nbufs = 0;
-    func_001D1750(w);
+    initialize_sixteen_model_texture_cache_slots_and_four_motion_payloads_candidate(w);
     D_00306590.unk10[3] = 1;
 }
 
 /* A free part buffer of count entries handed out before (to owner). */
-u8 *func_001B1A40(count, owner)
+u8 *reuse_inactive_model_part_span_by_length_candidate(count, owner)
 s16 count;
 u8 owner;
 {
@@ -96,7 +96,7 @@ u8 *record_pool_reserve(s32 count, s32 owner) {
     if (D_00306590.unk10[3] == 0) {
         cScriptBase_sm_printf(D_00231C80);
     }
-    if ((p = func_001B1A40(count, owner)) != NULL) {
+    if ((p = reuse_inactive_model_part_span_by_length_candidate(count, owner)) != NULL) {
         return p;
     }
     w = &D_0029B140;
@@ -117,7 +117,7 @@ u8 *record_pool_reserve(s32 count, s32 owner) {
 }
 #endif
 
-void func_001B1D40(void) {
+void clear_two_shared_motion_bank_cursors_candidate(void) {
     D_0048B9B8[0] = 0;
     D_0048B9BA[0] = 0;
 }
@@ -127,22 +127,22 @@ void func_001B1D30(Slot1468 *m) {
 }
 
 /* The scenario's player motions, when they differ from the ones loaded. */
-void func_001B1D60(void) {
+void reload_common_and_character_motion_banks_when_room_selector_changes(void) {
     u16 *p;
     u16 cur = D_0048B9B8[0];
     u16 n = D_0048B5B0[D_00306590.unk1C];
     if (n != cur) {
         if (cur) {
-            func_001B0EC0();
+            release_motion_families_one_and_two_candidate();
         }
         p = &D_0048B5B0[D_00306590.unk1C];
         D_0048B9B8[0] = *p;
-        func_001D4CD0(*p);
+        load_numbered_common_and_active_character_motion_banks_candidate(*p);
     }
 }
 
 /* Gives back every part buffer after the last one still owned. */
-void func_001B1C90(void) {
+void trim_inactive_model_part_arena_tail_after_highest_marked_span(void) {
     GameWork *w = &D_0029B140;
     s32 i;
     s32 n;
@@ -245,7 +245,7 @@ void func_001B1E70(void) {
 #endif
 
 /* Whether an enemy set of a group's type is in the same area (by the group's table) as us. */
-s32 func_001B2340(EnemySet *e) {
+s32 test_scene_record_type_and_room_group_against_either_active_group(EnemySet *e) {
     if (e->type == D_0048AC10.type[0] && D_0048AC10.areaA[D_00306590.unk1C] == D_0048AC10.areaA[e->room]) {
         return 1;
     }
@@ -256,9 +256,9 @@ s32 func_001B2340(EnemySet *e) {
 }
 
 /* Gives the game's work memory back, when it is taken. */
-void func_001B19F0(void) {
+void release_and_clear_model_part_record_arena_candidate(void) {
     if (D_00306590.unk10[3] != 0) {
-        func_001AEA90(D_0029B140.mark);
+        restore_front_arena_checkpoint_and_clear_tracker_suffix(D_0029B140.mark);
         memset(&D_0029B140, 0, sizeof(GameWork));
         D_00306590.unk10[3] = 0;
     }

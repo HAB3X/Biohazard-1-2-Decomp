@@ -26,3 +26,63 @@ ItemSlot_Reserve = 0x005810A0; // type:func
 ItemSlot_Release = 0x005810E0; // type:func
 // called here, defined in game
 ItemSlot_IsReservedByOther = 0x00581140; // type:func
+// src: COMMUNITY unverified community label (probable)
+dispatch_received_control_channel_candidate = 0x008205E0; // type:func
+// src: COMMUNITY unverified community label (probable)
+send_peer_action_result_message_candidate = 0x008206C0; // type:func
+// src: COMMUNITY unverified community label (probable)
+admit_and_route_outgoing_gameplay_message_candidate = 0x00820860; // type:func
+// src: COMMUNITY unverified community label (probable)
+coalesce_outgoing_peer_message_candidate = 0x00820A80; // type:func
+// src: COMMUNITY unverified community label (probable)
+flush_and_reset_peer_message_accumulators_candidate = 0x00820CC0; // type:func
+// src: COMMUNITY unverified community label (probable)
+apply_aligned_bundled_gameplay_updates_candidate = 0x00820E90; // type:func
+// src: COMMUNITY unverified community label (probable)
+emit_changed_room_owner_rows_candidate = 0x00820F40; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+apply_received_room_owner_row_deltas = 0x008210B0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+remove_actor_from_current_authoritative_owner_row = 0x008215D0; // type:func
+// src: COMMUNITY unverified community label (probable)
+dispatch_authority_checked_peer_action_candidate = 0x00821670; // type:func
+// src: COMMUNITY unverified community label (probable)
+send_local_actor_transform_to_peer_candidate = 0x00821850; // type:func
+// src: COMMUNITY unverified community label (probable)
+apply_addressed_peer_actor_transform_candidate = 0x008218F0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+count_nonempty_peer_roster_slots = 0x008219A0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+publish_peer_roster_prefix_and_count = 0x008219F0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+reset_network_overlay_state_and_owner_accumulators = 0x00821A80; // type:func
+// src: COMMUNITY unverified community label (probable)
+drain_nine_channel_receive_descriptors_candidate = 0x00822600; // type:func
+// src: COMMUNITY unverified community label (probable)
+wrap_and_enqueue_outgoing_network_message_candidate = 0x00822800; // type:func
+// src: COMMUNITY unverified community label (probable)
+publish_connected_peer_prefix_flags_candidate = 0x00822940; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+configure_network_backend_mode_1_11 = 0x00822A20; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+get_state_byte_for_first_active_peer_metadata = 0x008242F0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+set_network_auxiliary_flag_byte = 0x00824360; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+get_network_auxiliary_flag_byte = 0x00824370; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+clear_session_auxiliary_record_12_bytes = 0x00824380; // type:func
+// src: COMMUNITY unverified community label (probable)
+count_nonempty_network_identity_entries_candidate = 0x008243B0; // type:func
+// called here, defined in game
+increment_room_grid_object_capacity_counter_candidate = 0x0067D060; // type:func
+// called here, defined in game
+decrement_room_grid_object_capacity_counter_if_positive_candidate = 0x0067D0C0; // type:func
+// called here, defined in game
+test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate = 0x0067D110; // type:func
+// called here, defined in game
+claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate = 0x0067E0F0; // type:func
+// called here, defined in game
+clear_room_grid_object_secondary_direction_claim_candidate = 0x0067E290; // type:func
+// called here, defined in netwk
+lookup_obfuscated_88_byte_record_label_by_byte_id = 0x00599C80; // type:func

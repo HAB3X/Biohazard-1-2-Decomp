@@ -11,7 +11,7 @@ int ChangeThreadPriority(int id, int priority);
 int SignalSema(int id);
 int WaitSema(int id);
 int sceNetGlueAbort(int sock);
-int func_006C5C58(); /* the receive alarm's handler (http_threads.c) */
+int http_receive_timeout_callback_advance_counter_and_wake_waiter_candidate(); /* the receive alarm's handler (http_threads.c) */
 int salarm_handler();
 
 int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int timeout, int flags) {
@@ -28,7 +28,7 @@ int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int 
     conn->sock_flags = flags | (conn->sock_flags & 0x10);
     if (timeout != -1) {
         conn->io_timeout = timeout;
-        conn->io_alarm = SetTimerAlarm(TimerUSec2BusClock(timeout, 0), func_006C5C58, conn);
+        conn->io_alarm = SetTimerAlarm(TimerUSec2BusClock(timeout, 0), http_receive_timeout_callback_advance_counter_and_wake_waiter_candidate, conn);
         if (conn->io_alarm == -1) {
             HTTP_SET_ERROR(conn, -1001);
             return -1;

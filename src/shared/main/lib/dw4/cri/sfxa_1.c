@@ -36,7 +36,7 @@ void SFX_CnvFrmYUV422(void) {
 }
 
 void CFT_Ycc420plnToYcc422pix2UserTable(void *src, void *dst, void *tbl);
-void func_00148FC0(void *src, void *dst);
+void empty_original_three_plane_auxiliary_output_hook_candidate(void *src, void *dst);
 void CFT_Ycc420plnToY84C44(void *src, void *dst, void *tbl);
 void CFT_Ycc420plnToYcc422pix2(void *src, void *dst);
 
@@ -46,13 +46,13 @@ void sfxcnv_CallYcc420plnToYuv422(void *hn, int *para, void *src, void *dst, voi
         if (tbl != 0) {
             CFT_Ycc420plnToYcc422pix2UserTable(src, dst, tbl);
         } else {
-            func_00148FC0(src, dst);
+            empty_original_three_plane_auxiliary_output_hook_candidate(src, dst);
         }
     } else {
         if (tbl != 0) {
             CFT_Ycc420plnToYcc422pix2UserTable(src, dst, tbl);
         } else {
-            func_00148FC0(src, dst);
+            empty_original_three_plane_auxiliary_output_hook_candidate(src, dst);
         }
     }
 }

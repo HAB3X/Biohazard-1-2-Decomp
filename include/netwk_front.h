@@ -70,7 +70,7 @@ typedef struct NetFrontWork {
     s8 unk49A;                      /* 0x49A */
     s8 unk49B;                      /* 0x49B */
     u8 unk49C;
-    u8 unk49D;                      /* 0x49D: the room's scenario (func_005AE300) */
+    u8 unk49D;                      /* 0x49D: the room's scenario (check_selected_room_region_and_show_incompatibility_prompt) */
     u8 unk49E[0x53C - 0x49E + BY_GAME(0, 0x10)];
     s32 unk53C;                     /* 0x53C: a countdown (func_005429B0) */
     s32 unk540;                     /* 0x540: another (func_005429B0) */
@@ -86,7 +86,7 @@ typedef struct NetFrontWork {
     u8 unk8D0[0x20];                /* 0x8D0 */
     u8 unk8F0[0x94B - 0x8F0];
     u8 unk94B;                      /* 0x94B: how the connection ended (func_005A9050, play_transition_sfx) */
-    s8 unk94C;                      /* 0x94C: the chosen entry (func_005AEC50) */
+    s8 unk94C;                      /* 0x94C: the chosen entry (acknowledge_room_error_and_restore_saved_frontend_phase) */
     u8 unk94D;
     s8 unk94E;                      /* 0x94E: the room holds a match (four menu entries) */
     s8 unk94F;                      /* 0x94F: the members changed */
@@ -102,7 +102,7 @@ typedef struct NetFrontWork {
     s8 unk966;                      /* 0x966 */
     u8 unk967;                      /* 0x967 */
     u8 unk968[0x970 - 0x968];
-    s32 unk970;                     /* 0x970: frames left for the quick entry (func_005D1920) */
+    s32 unk970;                     /* 0x970: frames left for the quick entry (select_first_eligible_open_room_or_fallback_empty_slot) */
     s32 unk974;                     /* 0x974: frames left for the room entry */
     u8 unk978;
     s8 unk979;                      /* 0x979 */

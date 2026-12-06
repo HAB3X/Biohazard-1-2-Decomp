@@ -7,7 +7,7 @@ void *memset(void *p, s32 c, u32 n);
 s32 sprintf(char *dst, const char *fmt, ...);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 u16 func_001ADEF0(s32 n);
-void func_001AC6B0(u8 *src, s32 size, s32 size2);
+void stage_enemy_tq_and_tsb_data_in_aligned_sound_bank_header_candidate(u8 *src, s32 size, s32 size2);
 void flSndJointInit(u8 *seqs, u8 *waves);
 void flSndJointSet(u8 *snd);
 
@@ -55,7 +55,7 @@ s32 func_001B6A50(u8 *types) {
         if (n2 <= 0) {
             return -1;
         }
-        func_001AC6B0(buf, n, n2);
+        stage_enemy_tq_and_tsb_data_in_aligned_sound_bank_header_candidate(buf, n, n2);
         D_0023BB48[0]++;
         break;
     case 1:

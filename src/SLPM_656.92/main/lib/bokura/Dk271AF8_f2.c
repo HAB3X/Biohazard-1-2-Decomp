@@ -4,8 +4,8 @@
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
 
-#define func_00272758 func_001029A8
-#define func_00272A88 func_00102CD8
+#define func_00272758 classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate
+#define func_00272A88 classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate
 #include "bokura/common.h"
 
 typedef int u128 __attribute__((mode(TI)));

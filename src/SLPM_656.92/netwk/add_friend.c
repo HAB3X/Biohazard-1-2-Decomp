@@ -6,15 +6,15 @@
 
 extern char tmp_friend_data[];
 
-s32 func_005BA240(void *, s32, char *);
+s32 find_first_fixed_width_name_in_bounded_56_byte_rows(void *, s32, char *);
 int strncmp(const char *, const char *, unsigned int);
-void func_00550EC0(s32);
-void func_00550F40(s32, void *);
+void create_predefined_modal_text_callback(s32);
+void create_predefined_modal_and_paired_choice_cursor(s32, void *);
 void func_00543610(u8 *, s32, s32);
 s32 input_pressed_L(void);
 s32 input_pressed_R(void);
-void func_001B6F00(s32);
-void func_00551170(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_modal_close_by_id_or_all_marker(s32);
 s32 func_005AB210(void *, char *, char *);
 void func_00542E30(void);
 s32 func_00595450(void);
@@ -31,18 +31,18 @@ s32 room_join_by_name_sm(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
         d->step++;
-        i = func_005BA240(tmp_friend_data, 0x32, w->edit.text + 1);
+        i = find_first_fixed_width_name_in_bounded_56_byte_rows(tmp_friend_data, 0x32, w->edit.text + 1);
         if (i != -1 && strncmp(((NetF2Friend *)tmp_friend_data)[i].name, w->edit.text + 9, 0x10) == 0) {
             d->step = 9;
             d->timer = 0x88;
-            func_00550EC0(5);
+            create_predefined_modal_text_callback(5);
         }
         break;
     case 1:
         d->step++;
         w->unk43C = 1;
         d->timer = 0x10;
-        func_00550F40(0x20, &w->unk43C);
+        create_predefined_modal_and_paired_choice_cursor(0x20, &w->unk43C);
         break;
     case 2:
         d->timer--;
@@ -56,18 +56,18 @@ s32 room_join_by_name_sm(NetF2Work *w, NetF2Dialog *d) {
             d->step++;
             w->unk43F = 1;
             d->timer = 8;
-            func_001B6F00(1);
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
         } else if (input_pressed_R() != 0) {
             d->state = 2;
             d->step = 0;
-            func_001B6F00(2);
-            func_00551170(0x20);
+            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_modal_close_by_id_or_all_marker(0x20);
         }
         break;
     case 4:
         d->timer--;
         if (d->timer < 0) {
-            func_00551170(0x20);
+            request_modal_close_by_id_or_all_marker(0x20);
             if (w->unk43C == 0) {
                 d->step++;
                 d->timer = 0x10;
@@ -83,7 +83,7 @@ s32 room_join_by_name_sm(NetF2Work *w, NetF2Dialog *d) {
             if (func_005AB210(tmp_friend_data, w->edit.text + 1, w->edit.text + 9) == -1) {
                 d->step = 9;
                 d->timer = 0x88;
-                func_00550EC0(0x16);
+                create_predefined_modal_text_callback(0x16);
             }
         }
         break;
@@ -124,14 +124,14 @@ s32 room_join_by_name_sm(NetF2Work *w, NetF2Dialog *d) {
     case 8:
         d->step++;
         d->timer = 0x88;
-        func_00550EC0(0x15);
+        create_predefined_modal_text_callback(0x15);
         break;
     case 9:
         if (--d->timer <= 0) {
             d->step++;
             d->sub = 0;
             d->timer = 0x10;
-            func_00551170(0x4C);
+            request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     case 10:

@@ -61,7 +61,9 @@ typedef struct {
     s8 unk445;                      /* 0x445 */
     u8 unk446[0x44F - 0x446];
     s8 unk44F;                      /* 0x44F: the send confirmation is up */
-    u8 unk450[0x456 - 0x450];
+    u8 unk450[0x454 - 0x450];
+    u8 unk454;                      /* 0x454 */
+    u8 unk455;
     u16 unk456;                     /* 0x456 */
     u8 unk458[0x45A - 0x458];
     u8 unk45A;                      /* 0x45A */

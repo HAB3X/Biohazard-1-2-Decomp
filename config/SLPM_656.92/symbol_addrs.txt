@@ -74,8 +74,8 @@ D_0011D280 = 0x0011D200;
 D_002193E8 = 0x0021FFE8;
 // libdev's VU0 reset and condition check (they differ from File 1's only in their jump tables), and the symbols
 // libmpeg's _doMC, _copyAddRefImage and _ErrMessage use
-func_00101EE8 = 0x00101E50; // type:func
-func_00102420 = 0x00102388; // type:func
+conditionally_set_VU0_control_request_from_priority_status_candidate = 0x00101E50; // type:func
+conditionally_set_VU1_control_request_from_priority_status_candidate = 0x00102388; // type:func
 D_00143CB0 = 0x00143C30;
 D_0021FDB8 = 0x002269B8;
 // libkernl's timer counters: File 1's StopTimerCounter, GetTimerBaseTime and GetTimerCount (one shape, so the
@@ -528,3 +528,45 @@ CpInetInitialize = 0x001C8C00; // type:func
 tarPADDestroy = 0x001A5A60; // type:func
 // src: MH1 same C as File 1 Pal_ReleaseKeep
 Pal_ReleaseKeep = 0x0019D230; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+report_libc_io_error_five_and_return_minus_one_candidate = 0x001149A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+notify_optional_AHX_plugin_of_outer_input_stream_replacement = 0x00122CB0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_ADXB_decoder_pools_and_clear_sixteen_decoder_objects_candidate = 0x00124460; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+increment_ADX_encoder_key_module_reference = 0x0012D780; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+decrement_ADX_encoder_key_module_reference = 0x0012D7A0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+initialize_sixteen_ADX_predictor_context_pool_candidate = 0x00134A50; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+srd_get_request_state_signed_byte = 0x001372C8; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+dvci_update_handle_from_request_state = 0x00139390; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+compare_filename_bytes_after_case_and_slash_folding_candidate = 0x00139FE8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+compare_equal_length_filenames_with_ASCII_case_and_slash_equivalence_candidate = 0x0013A040; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+htci_update_handle_from_request_state = 0x0013ADD0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+cri_enter_tag_three_adapter_candidate = 0x001413D8; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+query_movie_decoder_stats_unchecked_adapter = 0x0015FB48; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+query_movie_decoder_stream_info_unchecked_adapter = 0x0015FB60; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_move_indexed_SJ_channel_one_bytes_adapter_candidate = 0x00166DA0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_get_program_context_counter14_candidate = 0x0016B8A8; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+Sofdec_return_one_output_admission_leaf_178ED8_candidate = 0x00178B98; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+append_network_cursor_byte_tail_adapter = 0x001CE810; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+read_network_cursor_halfword_tail_adapter = 0x001CE820; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+set_network_supervisor_configuration_word = 0x001D0560; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+network_supervisor_readiness_probe_stub_return_one_001D0990 = 0x001D0990; // type:func

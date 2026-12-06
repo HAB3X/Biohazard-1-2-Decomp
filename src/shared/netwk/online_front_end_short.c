@@ -12,12 +12,12 @@ int func_001B39B0();
 #ifdef VERSION_F2
 void func_001B4750(void);
 #endif
-int func_001B4350();
-int func_001D7B80();
+int set_active_font_control_word_a0_candidate();
+int load_missing_sixteen_lobby_texture_keys_from_owned_filename_table_candidate();
 int load_named_assets_pair();
-int func_00548020();
+int clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
 int func_005BBB80();
-int func_001AE5C0();
+int release_scene_model_motion_caches_and_mode3_service_candidate();
 int clr_eft_work();
 extern s8 D_0062E64A[];
 extern s8 D_0062E64B[];
@@ -34,10 +34,10 @@ void func_00540240(void) {
 #else
     func_001B39B0(7);
 #endif
-    func_001B4350(1);
-    func_001D7B80(0, 0, 0);
+    set_active_font_control_word_a0_candidate(1);
+    load_missing_sixteen_lobby_texture_keys_from_owned_filename_table_candidate(0, 0, 0);
     load_named_assets_pair();
-    temp_v0 = func_005489A0();
+    temp_v0 = load_lobby_dictionary_into_workspace();
     if (temp_v0 != 0) {
                 func_0059A740(D_003065F4[0] + BY_GAME(0x47640, 0x32100), temp_v0);
         return;
@@ -47,8 +47,8 @@ void func_00540240(void) {
 
 extern s8 D_0062E64B[], D_0062E230[];
 extern u8 D_0023C0BC;
-void func_001AE8E0(s32);
-s32 func_005489A0(void);
+void set_rgb_palette_entry_and_publish_opaque_color(s32);
+s32 load_lobby_dictionary_into_workspace(void);
 void func_005BE050(s8 *);
 
 void func_005402C0(void) {
@@ -57,13 +57,13 @@ void func_005402C0(void) {
 
     switch (D_0062E64B[0]) {
     case 0:
-        func_001AE8E0(0);
+        set_rgb_palette_entry_and_publish_opaque_color(0);
         func_001B39B0(7);
-        func_001B4350(1);
+        set_active_font_control_word_a0_candidate(1);
         w[0x41B]++;
         break;
     case 1:
-        r = func_005489A0();
+        r = load_lobby_dictionary_into_workspace();
         if (r != 0) {
             func_0059A740(D_003065F4[0] + 0x47640, r);
         } else {
@@ -86,7 +86,7 @@ extern s32 D_0062DCD8[];
 extern s32 D_0062DCE0[];
 extern s8 D_0062E64A[];
 extern s8 D_0062E67A[];
-void func_00549800(void);
+void populate_lobby_keyboard_snapshot_adapter(void);
 void func_005BDD20(void);
 void roomlist_screen_tick(void);
 void func_005400D0(void);
@@ -100,7 +100,7 @@ void func_005BC370(void);
 /* The lobby's frame: takes the pad words, then runs the screen D_0062E64A names (0 to 9). Only screen 5 passes its
    result on. */
 s32 ObjAttach_FreeUnkept(void) {
-    func_00549800();
+    populate_lobby_keyboard_snapshot_adapter();
     D_0062E67A[0] = 0;
     D_0062DCD8[0] = D_003064D0[0];
     D_0062DCD0[0] = D_003064D8[0];
@@ -137,8 +137,8 @@ s32 ObjAttach_FreeUnkept(void) {
 }
 
 void func_005404B0(void) {
-    func_001AE5C0();
-    func_00548020();
+    release_scene_model_motion_caches_and_mode3_service_candidate();
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
     clr_eft_work();
     func_005BBB80();
     D_0062E64B[0] = 0;
@@ -146,7 +146,7 @@ void func_005404B0(void) {
     D_008B90EC[0] = 0;
 }
 
-void func_0054DBB0(void) {
+void mark_mode_five_session_notice_state_one(void) {
     if ((D_0062E230[0] != 6) && (D_0062E230[0] == 5)) {
         D_0062EB91[0] = 1;
     }

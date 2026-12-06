@@ -9,7 +9,7 @@
 #define yn_dialog_font_once func_005CC5D0
 #define yn_printf Yn_Print
 #define yn_center_x func_005CCD50
-#define yn_set_z func_005CCD20
+#define yn_set_z forward_network_font_draw_order
 #define yn_sprite_draw_sub func_005CD380
 #define yn_hard_font_sub func_005CBA80
 #define yn_id_pw_font_sub func_005CBCE0
@@ -52,7 +52,7 @@ void sceNetcnfifConvAuthname(char *src, char *dst, s32 len);
 int func_005CCDE0();        /* strlen */
 char *strcpy();
 char *yn_netcnf_search_usr_name(u8 *netcnf, u8 *entry);
-void func_005C83C0(char *dst, char *src);
+void convert_three_byte_font_tokens_to_shifted_two_byte_codes(char *dst, char *src);
 void yn_adname_font_sub(u8 *text, char *label, s16 x, s16 y, s32 w);
 void func_005CB7B0(void);
 void yn_hard_more_font_sub(void);
@@ -413,7 +413,7 @@ void yn_connect_font_sub(void) {
             strcpy(name, D_005FDD38);
         } else {
             Yn_CopyForPrint(text, (u8 *)found, 0x2C);
-            func_005C83C0(name, text);
+            convert_three_byte_font_tokens_to_shifted_two_byte_codes(name, text);
         }
         sprintf(text, D_005FDD48, (i + 1) + D_0023C224->unk14, name);
         yn_printf(0x2C, i * 0x1A + 0xCC, text);

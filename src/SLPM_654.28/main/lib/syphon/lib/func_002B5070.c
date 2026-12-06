@@ -4,7 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define sceMc2ChangeThreadPriority func_00180C30
+#define sceMc2ChangeThreadPriority set_libmc2_worker_thread_priority_and_discard_kernel_status
 extern int D_0025BF20;
 extern void ChangeThreadPriority(int h, int n);
 

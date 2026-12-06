@@ -35,3 +35,43 @@ void SUD_MakePicUsrDat(char *out, int unused, int *flags)  {
 }
 
 void SUD_SetFmtTypeToBuf(char *dst, int *flags);
+
+/* A hardware timer's last count and the time before it. */
+typedef struct UtyTmr {
+    long long base;
+    short last;
+} UtyTmr;
+extern int D_00211F08;
+extern int D_00258658;
+extern long long utytmr_unit;
+extern volatile unsigned int *D_00223200[];
+extern volatile unsigned int *D_00223210[];
+extern volatile UtyTmr D_00258660;
+extern volatile UtyTmr D_00258670;
+extern UtyTmr *volatile utytmr_main;
+extern volatile int D_00258684;
+
+/* Starts the library's timer on the given hardware channel (-1 for none): puts the channel in the mode the
+   library counts with (the count restarts from zero then) and clears the two software counters. */
+/* match: the timer words are volatile, which keeps the last two stores after the structure copy */
+void UTY_InitTmr(int channel) {
+    if (D_00211F08 != 0 && D_00258658 == channel) {
+        return;
+    }
+    D_00211F08 = 1;
+    D_00258658 = channel;
+    if (channel == -1) {
+        utytmr_unit = 1;
+        return;
+    }
+    utytmr_unit = 0x8CA00;
+    if ((*D_00223200[channel] & 0xC7) != 0x82) {
+        *D_00223210[channel] = 0;
+        *D_00223200[channel] = 0x82;
+    }
+    D_00258660.last = *D_00223210[channel];
+    D_00258660.base = 0;
+    D_00258670 = D_00258660;
+    utytmr_main = &D_00258660;
+    D_00258684 = 0;
+}

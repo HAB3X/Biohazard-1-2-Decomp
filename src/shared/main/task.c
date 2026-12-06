@@ -12,10 +12,10 @@ void D_540080(Task *t);          /* DEMO.BIN */
 void D_5CD580(Task *t);          /* GAME.BIN */
 void D_599570(Task *t);          /* NETWK.BIN */
 void D_599730(Task *t);          /* NETWK.BIN */
-s32 func_001AF500(void);
+s32 get_session_mode_byte(void);
 extern u8 D_003063A0[];   /* (in a structure not mapped yet) */
 s32 func_001A8990(s8 ovl);
-void func_001AED60(void);
+void reset_render_work_and_invoke_callback_list(void);
 void func_001BA570(void);
 extern u16 D_0023BBAC;        /* the game is paused */
 extern u8 D_48BF7C[];         /* (SUBMAIN.BIN) */
@@ -29,7 +29,7 @@ void Tsk_Execute(void (*fn)(Task *), s16 slot) {
     t->fn = fn;
 }
 
-void func_001B6630(void (*fn)(Task *), s16 slot) {
+void replace_resident_callback_slot_after_optional_cleanup_candidate(void (*fn)(Task *), s16 slot) {
     Task *t = &tcb_w[slot];
 
     if (t->onKill != NULL) {
@@ -41,7 +41,7 @@ void func_001B6630(void (*fn)(Task *), s16 slot) {
 }
 
 /* likely: Tsk_Kill (medium; frees slot n like MH1 Tsk_Kill, and calls its exit callback) */
-void func_001B66A0(s16 slot) {
+void remove_resident_callback_slot_then_cleanup_and_clear_candidate(s16 slot) {
     Task *t = &tcb_w[slot];
 
     t->state = TASK_FREE;
@@ -52,7 +52,7 @@ void func_001B66A0(s16 slot) {
 }
 
 /* Clear slots 0-11, telling the ones that are alive. */
-void func_001B6700(void) {
+void cleanup_and_clear_first_twelve_resident_callback_slots_candidate(void) {
     s32 i = 0;
     Task *t = tcb_w;
 
@@ -74,7 +74,7 @@ void func_001B6700(void) {
     } while (i < TASK_MAX);
 }
 
-void func_001B67A0(s16 slot, void (*onKill)(void)) {
+void set_resident_callback_slot_cleanup_function_candidate(s16 slot, void (*onKill)(void)) {
     Task *t = &tcb_w[slot];
 
     t->onKill = onKill;
@@ -93,19 +93,19 @@ void func_001B67C0(s8 ovl, s8 ovl2) {
    4 NETDNAS, 5 NETHTTP (0x6C0000), 6 EDITOR, 7 NETAQ, 8 SINGLE (0x820000).
    Each overlay's entry tasks, by their PS2 address inside it: */
 void clr_item_work(void) {
-    func_001B6630(D_540080, 4);
+    replace_resident_callback_slot_after_optional_cleanup_candidate(D_540080, 4);
     func_001B67C0(1, -1);
 }
 
-void func_001B6850(void) {
+void initialize_slot_four_with_external57f1f0_then_request_primary_one_candidate(void) {
     Tsk_Execute(D_540080, 4);
     func_001B67C0(1, -1);
 }
 
-void func_001B6880(void) {
-    s32 online = func_001AF500();
+void replace_slot_four_with_external5fe360_then_select_secondary_by_query_candidate(void) {
+    s32 online = get_session_mode_byte();
 
-    func_001B6630(D_5CD580, 4);
+    replace_resident_callback_slot_after_optional_cleanup_candidate(D_5CD580, 4);
     if (online == 1) {
 #ifdef VERSION_F2
         func_001B67C0(2, 9);
@@ -117,9 +117,9 @@ void func_001B6880(void) {
     }
 }
 
-void func_001B68E0(void) {
-    func_001AF500();
-    func_001B6630(D_599570, 4);
+void replace_slot_four_with_external5ba010_then_request_modes_three_eight_candidate(void) {
+    get_session_mode_byte();
+    replace_resident_callback_slot_after_optional_cleanup_candidate(D_599570, 4);
 #ifdef VERSION_F2
     func_001B67C0(3, 9);
 #else
@@ -127,13 +127,13 @@ void func_001B68E0(void) {
 #endif
 }
 
-void func_001B6920(void) {
-    func_001AF500();
-    func_001B6630(D_599730, 4);
+void replace_slot_four_with_external5ba1f0_then_request_modes_three_eight_candidate(void) {
+    get_session_mode_byte();
+    replace_resident_callback_slot_after_optional_cleanup_candidate(D_599730, 4);
     func_001B67C0(3, 7);
 }
 
-s32 func_001B6960(void) {
+s32 get_resident_callback_scheduler_gate_byte_candidate(void) {
     return D_003063A0[0];
 }
 
@@ -173,7 +173,7 @@ void func_001B63C0(void) {
     }
     hi = 12;
 run:
-    if (func_001B6960() != 0) {
+    if (get_resident_callback_scheduler_gate_byte_candidate() != 0) {
         lo = 0;
         hi = 12;
     }
@@ -212,8 +212,8 @@ run:
         i++;
         t++;
     } while (i < TASK_MAX);
-    if (func_001B6960() == 0) {
-        func_001AED60();
+    if (get_resident_callback_scheduler_gate_byte_candidate() == 0) {
+        reset_render_work_and_invoke_callback_list();
         func_001BA570();
     }
 }

@@ -32,7 +32,7 @@ typedef struct AdxStmObj {
     SfdSj *sj;
     CvFsHandle *fd;
     int fofst;                  /* first sector of the range */
-    int fsctsz;                 /* sectors */
+    int fsize;                  /* bytes (ADXSTMF_ExecHndl reads the file's size into it) */
     int maxrdsz;                /* free SJ bytes taken by one read */
     int minrdsz;                /* a read starts once the SJ holds fewer bytes */
     int rdsct;                  /* sectors of the read in flight */

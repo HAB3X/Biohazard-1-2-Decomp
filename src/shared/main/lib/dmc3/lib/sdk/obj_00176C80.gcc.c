@@ -16,8 +16,8 @@
 
 void func_00180560();
 
-// src: DMC3 src/lib/sdk/obj_00176C80.gcc.c func_00160828
-void func_00160828(p0) char *p0;  {
+// src: DMC3 src/lib/sdk/obj_00176C80.gcc.c movie_main_context_delegate_169ff0_adapter_candidate
+void movie_main_context_delegate_169ff0_adapter_candidate(p0) char *p0;  {
     func_00180560(*(int *)(p0 + 64));
 }
 

@@ -5,9 +5,9 @@
    Everything else of the file is a
    declaration here. */
 
-#define ADXKEY_CallErrFunc func_0012D7C8
-#define ADXKEY_EntryErrFunc func_0012D7B0
-#define ADXKEY_GetDefKey func_0012D9F8
+#define ADXKEY_CallErrFunc invoke_optional_ADX_encoder_module_callback_with_value
+#define ADXKEY_EntryErrFunc set_optional_ADX_encoder_module_callback_and_context
+#define ADXKEY_GetDefKey derive_default_ADX_encoder_key_triple_from_six_cri_mw_bytes
 #define CRI_MW D_0021CA18
 #define adxkey_err_func D_001FACCC
 #define adxkey_err_obj D_001FACD0

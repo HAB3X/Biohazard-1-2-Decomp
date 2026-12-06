@@ -165,6 +165,6 @@ void InetDnsSetAll(void) {
     }
 }
 
-s32 func_001CCE30(void) {
+s32 network_supervisor_readiness_probe_stub_return_one_001CCE30(void) {
     return 1;
 }

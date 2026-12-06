@@ -5,12 +5,12 @@
    Everything else of the file is a
    declaration here. */
 #define func_002B5628 sceMc2DeleteAsync
-#define func_002BC7E8 func_001883A8
+#define func_002BC7E8 signal_shared_libmc2_work_dispatch_semaphore_candidate
 void Libc_Strcpy__as_strcpy(char *, char *) __asm__("strcpy");
 typedef struct { int a; int op; int x8; int xC; char p[0x40C]; char name[0x80]; } R2B5628;
 extern int D_00211F90;
 extern R2B5628 D_0025BA00;
-extern int func_00187458(void);
+extern int test_libmc2_handle_zero_or_one_has_registered_device_record_candidate(void);
 extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
@@ -18,7 +18,7 @@ extern void Libc_Strcpy__as_strcpy(char *, char *);
 // src: SYPHON src/lib/func_002B5628.c func_002B5628
 int func_002B5628(int a, char *name) {
     if (D_00211F90 == 0) return 0x81018001;
-    if (!func_00187458()) return 0x81018002;
+    if (!test_libmc2_handle_zero_or_one_has_registered_device_record_candidate()) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;
     if (strlen(name) >= 0x80) return 0x8101005B;
     D_0025BA00.a = a;

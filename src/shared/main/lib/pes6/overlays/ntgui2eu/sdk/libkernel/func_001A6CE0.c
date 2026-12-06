@@ -16,7 +16,7 @@ extern struct Pair D_001EC708[8];
 extern char D_005CBBC0[];
 extern int D_005CBF38;
 extern void func_001A6CD0(int, int);
-extern void func_0011CBE0(unsigned int, void *, int);
+extern void Copy_kernel_wrapper_candidate_0011CBE0(unsigned int, void *, int);
 extern void func_0019B3A0(int);
 extern int func_001A6CC0(int);
 
@@ -26,7 +26,7 @@ void func_001A6CE0(void) {
     struct Pair *base = D_001EC708;
     struct Pair *p;
     func_001A6CD0(base[0].reg, base[0].value);
-    func_0011CBE0(0x80075000U, D_005CBBC0, 0x330);
+    Copy_kernel_wrapper_candidate_0011CBE0(0x80075000U, D_005CBBC0, 0x330);
     func_0019B3A0(0);
     func_0019B3A0(2);
     func_001A6CD0(base[1].reg, base[1].value);

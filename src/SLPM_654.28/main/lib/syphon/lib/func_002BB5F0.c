@@ -4,7 +4,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define func_002BC808 func_001883C8
+#define func_002BC808 wait_libmc2_shared_work_dispatch_semaphore_second_entry
 extern char D_0026FE80[];
 extern void func_002BC808(void);
 extern void SyncDCache(char *, char *);

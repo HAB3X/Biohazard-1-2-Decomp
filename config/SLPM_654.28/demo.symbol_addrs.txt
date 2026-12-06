@@ -1,1 +1,119 @@
 // symbols that live in the demo overlay
+// src: COMMUNITY unverified community label (verified)
+format_single_play_scenario_clear_and_secret_records = 0x0054DC10; // type:func
+// src: COMMUNITY unverified community label (verified)
+format_single_play_battle_and_cooperation_records = 0x0054E0C0; // type:func
+// src: COMMUNITY unverified community label (verified)
+format_single_play_special_achievement_records = 0x0054E2F0; // type:func
+// src: COMMUNITY unverified community label (verified)
+format_single_play_special_item_collection_records = 0x0054EE40; // type:func
+// src: COMMUNITY unverified community label (verified)
+format_network_play_scenario_clear_and_secret_records = 0x0054F9A0; // type:func
+// src: COMMUNITY unverified community label (verified)
+format_network_play_battle_and_cooperation_records = 0x0054FE50; // type:func
+// src: COMMUNITY unverified community label (verified)
+format_network_play_special_records_by_mode_and_difficulty = 0x00550080; // type:func
+// src: COMMUNITY unverified community label (verified)
+format_network_play_special_item_collection_records = 0x00551500; // type:func
+// src: COMMUNITY unverified community label (verified)
+build_single_play_record_page_and_scrollbar_metrics = 0x00551D20; // type:func
+// src: COMMUNITY unverified community label (verified)
+build_network_play_record_page_and_scrollbar_metrics = 0x00551E50; // type:func
+// src: COMMUNITY unverified community label (verified)
+clear_collection_menu_context = 0x00552B80; // type:func
+// src: COMMUNITY unverified community label (verified)
+run_collection_menu_task_until_completion = 0x00552BA0; // type:func
+// src: COMMUNITY unverified community label (verified)
+dispatch_collection_state_and_cycle_background_audio = 0x00552C10; // type:func
+// src: COMMUNITY unverified community label (verified)
+initialize_collection_menu_points_and_opening_delay = 0x00552CF0; // type:func
+// src: COMMUNITY unverified community label (verified)
+advance_collection_opening_delay_and_draw_catalogue = 0x00552D70; // type:func
+// src: COMMUNITY unverified community label (verified)
+update_collection_catalogue_and_draw_selected_entry_details = 0x00552DE0; // type:func
+// src: COMMUNITY unverified community label (verified)
+begin_collection_catalogue_ten_update_delay = 0x00553040; // type:func
+// src: COMMUNITY unverified community label (verified)
+finish_collection_catalogue_delay = 0x00553060; // type:func
+// src: COMMUNITY unverified community label (verified)
+handle_collection_grid_category_and_confirm_navigation = 0x00553090; // type:func
+// src: COMMUNITY unverified community label (verified)
+dispatch_collection_purchase_dialogue_and_draw = 0x00553600; // type:func
+// src: COMMUNITY unverified community label (verified)
+initialize_collection_purchase_dialogue_delay = 0x00553680; // type:func
+// src: COMMUNITY unverified community label (verified)
+finish_collection_purchase_delay_defaulting_no = 0x005536A0; // type:func
+// src: COMMUNITY unverified community label (verified)
+open_collection_purchase_modal_animation = 0x005536E0; // type:func
+// src: COMMUNITY unverified community label (verified)
+handle_collection_purchase_yes_no_and_balance_check = 0x00553740; // type:func
+// src: COMMUNITY unverified community label (verified)
+animate_collection_points_deduction_then_mark_purchase = 0x00553920; // type:func
+// src: COMMUNITY unverified community label (verified)
+finish_collection_insufficient_points_notice_delay = 0x005539E0; // type:func
+// src: COMMUNITY unverified community label (verified)
+finish_collection_purchase_close_delay = 0x00553A10; // type:func
+// src: COMMUNITY unverified community label (verified)
+close_collection_purchase_modal_and_return_to_grid = 0x00553A50; // type:func
+// src: COMMUNITY unverified community label (verified)
+run_collection_purchased_picture_viewer = 0x00553AA0; // type:func
+// src: COMMUNITY unverified community label (verified)
+run_collection_costume_information_modal = 0x00553B70; // type:func
+// src: COMMUNITY unverified community label (verified)
+run_collection_purchased_movie_group_and_clip_browser = 0x00553D00; // type:func
+// src: COMMUNITY unverified community label (verified)
+run_collection_prerecorded_movie_playback_lifecycle = 0x00554130; // type:func
+// src: COMMUNITY unverified community label (verified)
+run_collection_purchased_soundtrack_and_voice_browser = 0x00554360; // type:func
+// src: COMMUNITY unverified community label (verified)
+run_collection_exit_yes_no_modal = 0x005548D0; // type:func
+// src: COMMUNITY unverified community label (verified)
+apply_purchased_collection_unlocks_and_optional_save_exit = 0x00554B40; // type:func
+// src: COMMUNITY unverified community label (verified)
+tick_collection_cursor_blink_countdown = 0x00554E70; // type:func
+// src: COMMUNITY unverified community label (verified)
+return_collection_to_interactive_catalogue_state = 0x00554EA0; // type:func
+// src: COMMUNITY unverified community label (verified)
+test_collection_entry_available_bit = 0x00554EC0; // type:func
+// src: COMMUNITY unverified community label (verified)
+test_collection_entry_purchased_bit = 0x00554F30; // type:func
+// src: COMMUNITY unverified community label (verified)
+set_collection_entry_purchased_bit_for_group_or_all_three = 0x00554FA0; // type:func
+// src: COMMUNITY unverified community label (verified)
+build_purchased_picture_page_counts_and_initial_selection = 0x00555050; // type:func
+// src: COMMUNITY unverified community label (verified)
+step_purchased_picture_pages_with_wrapping = 0x00555160; // type:func
+// src: COMMUNITY unverified community label (verified)
+build_purchased_movie_groups_and_selected_clip = 0x00555390; // type:func
+// src: COMMUNITY unverified community label (verified)
+build_purchased_sound_collection_rows = 0x005556A0; // type:func
+// src: COMMUNITY unverified community label (verified)
+animate_collection_modal_open_or_close = 0x00555780; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_background_and_heading = 0x00555990; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_category_tabs_and_active_pair = 0x005559E0; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_sixteen_entry_grid_with_lock_and_price_state = 0x00555B30; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_reward_points_decimal_digits = 0x005562A0; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_purchase_yes_no_price_and_error_overlay = 0x00556360; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_purchased_collection_picture_and_page_fraction = 0x005566C0; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_costume_preview_and_description = 0x005568A0; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_sound_browser_track_rows_and_controls = 0x00556AC0; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_movie_group_or_clip_list = 0x00556F00; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_catalogue_navigation_prompts = 0x00557480; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_segmented_scrollbar_from_integer_range = 0x00557510; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_return_to_main_menu_confirmation = 0x00557640; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_animated_modal_frame_rectangle = 0x00557790; // type:func
+// src: COMMUNITY unverified community label (verified)
+draw_collection_layout_sprites_or_solid_rectangles = 0x005578F0; // type:func

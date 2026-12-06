@@ -1,6 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/sfd_tim.c. */
-#define fn_12_2E9E4 func_00175EC8
+#define fn_12_2E9E4 Sofdec_store_audio_synchronization_position_pair_candidate
 #include "fzero/sofdec/sfd_handle.h"
 
 /* SFTIM_SetStartTime */

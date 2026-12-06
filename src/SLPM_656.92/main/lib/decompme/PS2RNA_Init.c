@@ -4,8 +4,8 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define PS2RNA_InitIopSnd func_0013E2D8
-#define ps2rna_sndcbf func_0013DD40
+#define PS2RNA_InitIopSnd initialize_remote_PS2RNA_service_through_RPC_0c_candidate
+#define ps2rna_sndcbf serialize_PS2RNA_group_control_deltas_into_DTX_command_block_candidate
 #define PS2RNA_WORK_SIZE 0x8D0
 #define NULL 0
 

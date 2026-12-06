@@ -1,6 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/sfd_con.c. */
-#define fn_12_22FBC func_00167D00
+#define fn_12_22FBC Sofdec_try_dequeue_value_and_latest_shared_rate_candidate
 #define fn_12_24950 SFLIB_UnlockCs
 #define fn_12_24970 SFLIB_LockCs
 #include "fzero/sofdec/mps.h"

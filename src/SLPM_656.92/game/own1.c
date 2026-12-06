@@ -14,35 +14,35 @@ extern s32 D_0048AE70[];
 extern s32 D_00718824[];
 extern u8 D_00760631[];
 
-s32 func_001AF500();
-s32 func_001AF510();
-s32 func_001AF540(void *);
+s32 get_session_mode_byte();
+s32 is_session_submode_1_or_2();
+s32 is_locally_controlled_actor_candidate(void *);
 s32 func_00548370();
-s32 func_00552BA0();
+s32 clear_pose_work_active_and_render_flags_then_return_pool_record();
 s32 func_0055FD20();
 s32 ItemPlace_Restore(s16);
 s32 func_00562600();
 s32 ItemPlace_Take(s16);
 s32 ItemPlace_Show(s16);
 s32 func_0056A380();
-s32 func_00576690(void *, s8);
-s32 func_00577E00(u8 *, u8 *, s8);
-s32 func_00584E00(s32, s32);
-s32 func_00588D30(s32, s32, s32, u8);
+s32 conditionally_encode_actor_action_and_flush_changed_record_candidate(void *, s8);
+s32 build_up_alignment_quaternion_for_one_or_two_modes_candidate(u8 *, u8 *, s8);
+s32 test_actor_inventory_resource_predicate_by_selector_candidate(s32, s32);
+s32 install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(s32, s32, s32, u8);
 s32 func_0058A830(s32, u16, void *);
 s32 func_0058D640();
 void *func_005B2910();
-s32 func_005C89F0(s32);
-s32 func_005CD350(s32);
-s32 func_005CD410(s32);
-s32 func_005CD4D0(s32);
+s32 pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(s32);
+s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundred_candidate_005CD350(s32);
+s32 pack_actor_health_d14_and_ba0_status_with_thresholds_two_hundred_eight_hundred_candidate_005CD410(s32);
+s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_eight_hundred_candidate_005CD4D0(s32);
 s32 func_005D98B0();
 s32 func_005FCB30();
 s32 func_005FD3D0(u8 *);
 s32 func_0062ECA0(u8 *);
 void *func_00634C00(s32, s32);
 s32 Char_SaveStart();
-s32 func_0064C620(void *, s32);
+s32 serialize_actor_state_message_candidate(void *, s32);
 s32 func_00659200();
 s32 RoomLightSet_Select(u8);
 s32 RoomLightSet_LightOn(u8);
@@ -95,7 +95,7 @@ void func_005E7450(void *arg0);
 s32 func_005E9AC0(void *arg0);
 void func_005E9BF0(void *arg0);
 void func_005EA0B0(void *arg0);
-void func_005FC950(void *arg0, u8 arg1, u8 arg2);
+void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(void *arg0, u8 arg1, u8 arg2);
 void func_005FFA60(u8 *arg0);
 void func_005FFBC0(void *arg0);
 void func_00601460(void *arg0);
@@ -149,7 +149,7 @@ void func_0054D5E0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 void func_0054D650(void *arg0) {
@@ -158,7 +158,7 @@ void func_0054D650(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 s32 func_0054D890(void) {
@@ -171,7 +171,7 @@ void func_00554250(void *arg0) {
     if ((*(u8 *)((u8 *)arg0 + 0x116) != 0) || (temp_v1 = *(s16 *)((u8 *)arg0 + 0xC) - 1,
                                                *(s16 *)((u8 *)arg0 + 0xC) = temp_v1, (((s16)((s32)temp_v1)) <= 0))) {
         *(u8 *)((u8 *)arg0 + 0x115) = (u8)(*(u8 *)((u8 *)arg0 + 0x115) | 1);
-        func_00552BA0();
+        clear_pose_work_active_and_render_flags_then_return_pool_record();
     }
 }
 
@@ -181,7 +181,7 @@ void func_00558140(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 void func_0055B810(void *arg0) {
@@ -190,7 +190,7 @@ void func_0055B810(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 void func_0055B860(void *arg0) {
@@ -199,7 +199,7 @@ void func_0055B860(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 void func_0055FCE0(void *arg0) {
@@ -298,8 +298,8 @@ void func_0059C0B0(void *arg0) {
     void *temp_s0;
 
     temp_s0 = *(void **)((u8 *)arg0 + 0x34);
-    if ((*(u8 *)((u8 *)temp_s0 + 2) == 0) && (func_001AF540(temp_s0) != 0)) {
-        func_00588D30(8, 9, D_00718824[0], *(u8 *)((u8 *)temp_s0 + 3));
+    if ((*(u8 *)((u8 *)temp_s0 + 2) == 0) && (is_locally_controlled_actor_candidate(temp_s0) != 0)) {
+        install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(8, 9, D_00718824[0], *(u8 *)((u8 *)temp_s0 + 3));
         *(s32 *)0x3896D0 = (s32)*(u8 *)((u8 *)arg0 + 0x44);
         *(s32 *)0x3896D4 = *(s32 *)((u8 *)arg0 + 0x40);
     }
@@ -458,10 +458,10 @@ s32 func_005CD590(void *arg0, s32 arg1) {
     s32 var_v0;
     s32 temp_s0;
 
-    temp_s0 = (s8)(func_00584E00(arg1, 2));
-    temp_s0_2 = temp_s0 | ((s8)(func_00584E00(arg1, 3)));
-    temp_s0_3 = temp_s0_2 | ((s8)(func_00584E00(arg1, 4)));
-    var_v0 = func_005C89F0(arg1);
+    temp_s0 = (s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 2));
+    temp_s0_2 = temp_s0 | ((s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 3)));
+    temp_s0_3 = temp_s0_2 | ((s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 4)));
+    var_v0 = pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(arg1);
     if (temp_s0_3 != 0) {
         var_v0 |= 0x40;
     }
@@ -477,10 +477,10 @@ s32 func_005CD640(void *arg0, s32 arg1) {
     s32 var_v0;
     s32 temp_s0;
 
-    temp_s0 = (s8)(func_00584E00(arg1, 2));
-    temp_s0_2 = temp_s0 | ((s8)(func_00584E00(arg1, 3)));
-    temp_s0_3 = temp_s0_2 | ((s8)(func_00584E00(arg1, 4)));
-    var_v0 = func_005CD350(arg1);
+    temp_s0 = (s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 2));
+    temp_s0_2 = temp_s0 | ((s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 3)));
+    temp_s0_3 = temp_s0_2 | ((s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 4)));
+    var_v0 = pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundred_candidate_005CD350(arg1);
     if (temp_s0_3 != 0) {
         var_v0 |= 0x40;
     }
@@ -496,10 +496,10 @@ s32 func_005CD6F0(void *arg0, s32 arg1) {
     s32 var_v0;
     s32 temp_s0;
 
-    temp_s0 = (s8)(func_00584E00(arg1, 2));
-    temp_s0_2 = temp_s0 | ((s8)(func_00584E00(arg1, 3)));
-    temp_s0_3 = temp_s0_2 | ((s8)(func_00584E00(arg1, 4)));
-    var_v0 = func_005CD410(arg1);
+    temp_s0 = (s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 2));
+    temp_s0_2 = temp_s0 | ((s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 3)));
+    temp_s0_3 = temp_s0_2 | ((s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 4)));
+    var_v0 = pack_actor_health_d14_and_ba0_status_with_thresholds_two_hundred_eight_hundred_candidate_005CD410(arg1);
     if (temp_s0_3 != 0) {
         var_v0 |= 0x40;
     }
@@ -515,10 +515,10 @@ s32 func_005CD7A0(void *arg0, s32 arg1) {
     s32 var_v0;
     s32 temp_s0;
 
-    temp_s0 = (s8)(func_00584E00(arg1, 2));
-    temp_s0_2 = temp_s0 | ((s8)(func_00584E00(arg1, 3)));
-    temp_s0_3 = temp_s0_2 | ((s8)(func_00584E00(arg1, 4)));
-    var_v0 = func_005CD4D0(arg1);
+    temp_s0 = (s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 2));
+    temp_s0_2 = temp_s0 | ((s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 3)));
+    temp_s0_3 = temp_s0_2 | ((s8)(test_actor_inventory_resource_predicate_by_selector_candidate(arg1, 4)));
+    var_v0 = pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_eight_hundred_candidate_005CD4D0(arg1);
     if (temp_s0_3 != 0) {
         var_v0 |= 0x40;
     }
@@ -556,7 +556,7 @@ void func_005CE8C0(void) {
 }
 
 void func_005CED20(void) {
-    if ((func_001AF500() != 1) && (*(u8 *)0x491364 == 0) && (func_1B0CE0() == 0)) {
+    if ((get_session_mode_byte() != 1) && (*(u8 *)0x491364 == 0) && (func_1B0CE0() == 0)) {
         *(u8 *)0x491364 = (u8)(*(u8 *)0x491364 ^ 1);
     }
 }
@@ -627,7 +627,7 @@ void func_005EA0B0(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0xD58) = 0;
 }
 
-void func_005FC950(void *arg0, u8 arg1, u8 arg2) {
+void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(void *arg0, u8 arg1, u8 arg2) {
     *(u8 *)((u8 *)arg0 + 0xBFC) = (u8)*(u8 *)((u8 *)arg0 + 8);
     *(u8 *)((u8 *)arg0 + 0xBFD) = (u8)*(u8 *)((u8 *)arg0 + 9);
     *(u8 *)((u8 *)arg0 + 8) = arg1;
@@ -644,7 +644,7 @@ void func_005FFA60(u8 *arg0) {
         *(f32 *)((u8 *)arg0 + 0x84) = (f32)*(f32 *)((u8 *)arg0 + 0x3C);
         *(f32 *)((u8 *)arg0 + 0x88) = (f32)*(f32 *)((u8 *)arg0 + 0x40);
     }
-    func_00577E00(arg0 + 0xD30, arg0 + 0xD18, *(s8 *)((u8 *)arg0 + 0xBBB));
+    build_up_alignment_quaternion_for_one_or_two_modes_candidate(arg0 + 0xD30, arg0 + 0xD18, *(s8 *)((u8 *)arg0 + 0xBBB));
     func_005FD3D0(arg0);
 }
 
@@ -661,7 +661,7 @@ void func_00601460(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 void func_006014B0(void *arg0) {
@@ -670,7 +670,7 @@ void func_006014B0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 void func_00601730(void *arg0) {
@@ -679,7 +679,7 @@ void func_00601730(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 void func_00601860(void *arg0) {
@@ -688,7 +688,7 @@ void func_00601860(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 void func_00601940(void *arg0) {
@@ -697,7 +697,7 @@ void func_00601940(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 void func_00601990(void *arg0) {
@@ -706,7 +706,7 @@ void func_00601990(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 void func_00601A00(void *arg0) {
@@ -726,7 +726,7 @@ void func_00601BB0(void *arg0) {
     Char_SaveStart();
     *(s32 *)((u8 *)arg0 + 0xBB8) = (s32)(*(s32 *)((u8 *)arg0 + 0xBB8) | 0x1000);
     *(s8 *)((u8 *)arg0 + 0xBE8) = 1;
-    func_0064C620(arg0, 1);
+    serialize_actor_state_message_candidate(arg0, 1);
 }
 
 void func_00601C10(void *arg0) {
@@ -735,7 +735,7 @@ void func_00601C10(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 3);
+    serialize_actor_state_message_candidate(arg0, 3);
 }
 
 void func_00601CC0(void *arg0) {
@@ -744,7 +744,7 @@ void func_00601CC0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
     Char_SaveStart();
-    func_0064C620(arg0, 1);
+    serialize_actor_state_message_candidate(arg0, 1);
 }
 
 void func_00615C90(void *arg0) {
@@ -777,7 +777,7 @@ void func_00630E60(u8 *arg0) {
         *(f32 *)((u8 *)arg0 + 0x84) = (f32)*(f32 *)((u8 *)arg0 + 0x3C);
         *(f32 *)((u8 *)arg0 + 0x88) = (f32)*(f32 *)((u8 *)arg0 + 0x40);
     }
-    func_00577E00(arg0 + 0xD30, arg0 + 0xD18, *(s8 *)((u8 *)arg0 + 0xBBB));
+    build_up_alignment_quaternion_for_one_or_two_modes_candidate(arg0 + 0xD30, arg0 + 0xD18, *(s8 *)((u8 *)arg0 + 0xBBB));
     func_0062ECA0(arg0);
 }
 
@@ -866,7 +866,7 @@ void func_0065B640(void *arg0) {
 void func_0065F590(s32 arg0, s8 arg1, s8 arg2) {
     void *temp_v1;
 
-    if (func_001AF510() != 0) {
+    if (is_session_submode_1_or_2() != 0) {
         temp_v1 = D_00476DD0 + ((arg0 - 1) * 0x1100);
         *(s8 *)((u8 *)temp_v1 + 0xB4C) = arg1;
         *(s8 *)((u8 *)temp_v1 + 0xB4D) = arg2;
@@ -881,8 +881,8 @@ void func_0065FDB0(void) {
 }
 
 void func_0066B3A0(void *arg0) {
-    if (func_001AF510() == 1) {
-        func_00576690(arg0, *(s8 *)((u8 *)arg0 + 0xC54));
+    if (is_session_submode_1_or_2() == 1) {
+        conditionally_encode_actor_action_and_flush_changed_record_candidate(arg0, *(s8 *)((u8 *)arg0 + 0xC54));
     }
 }
 

@@ -622,7 +622,7 @@ typedef struct NetChar {
 } NetChar;
 
 /* Appends c to character set i's list of loaded characters. */
-void func_005A0390(s32 i, NetChar *c) {
+void append_base_candidate_chain_to_slot_word4(s32 i, NetChar *c) {
     NetChar **p = (NetChar **)&hchar[i].ch;
 
     while (*p != 0) {
@@ -646,10 +646,10 @@ typedef struct {
     s16 count;                  /* 0x14 */
     NetCharPart part[1];        /* 0x16 */
 } NetCharDef;
-NetChar *func_005A2AB0();
+NetChar *allocate_base_candidate_from_shared_composition_pool();
 
 /* Makes a list of def's count characters, one a part; returns the first. */
-NetChar *func_005A02D0(s32 unused, NetCharDef *def) {
+NetChar *construct_base_candidate_chain_from_six_byte_class_results(s32 unused, NetCharDef *def) {
     s16 unk0 = def->unk0;
     u64 unk8 = def->unk8;
     s32 n = def->count;
@@ -659,7 +659,7 @@ NetChar *func_005A02D0(s32 unused, NetCharDef *def) {
     NetChar *prev = 0;
 
     while (n-- != 0) {
-        q = func_005A2AB0();
+        q = allocate_base_candidate_from_shared_composition_pool();
         if (q == 0) {
             break;
         }
@@ -683,7 +683,7 @@ NetChar *func_005A02D0(s32 unused, NetCharDef *def) {
 
 /* x moved on for the glyph pair (a, then b): some pairs take extra space. */
 
-s32 func_005A34B0(u8 a, u8 b, s32 x) {
+s32 adjust_transition_rank_for_midrange_class_pairs(u8 a, u8 b, s32 x) {
     if (a >= 0x14 && a < 0x19) {
         if (b >= 0x14 && b < 0x19) {
             return x + 3;

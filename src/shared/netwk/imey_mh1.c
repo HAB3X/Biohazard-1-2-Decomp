@@ -349,7 +349,7 @@ void func_005A5B60(void) {
 }
 
 void *memset(void *, int, unsigned int);
-void func_001B6F00(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 
 void func_005A5B70(void) {
     u8 *p = &D_0023C050[0x33];
@@ -369,7 +369,7 @@ void func_005A5B70(void) {
     } else {
         *(s8 *)(D_0023C050 + 0x36) = -1;
     }
-    func_001B6F00(2);
+    request_bank_twelve_sound_by_event_second_entry_candidate(2);
 }
 
 void func_005BE590(void);
@@ -382,13 +382,13 @@ void func_005A5C10(s32 which) {
         if (D_0023C050[0x15C] == 0) {
             if (which == 0) {
                 func_00553EA0(*(u8 **)(D_0023C050 + 8));
-                func_001B6F00(1);
+                request_bank_twelve_sound_by_event_second_entry_candidate(1);
             }
         } else {
             func_005BE590();
         }
     } else {
-        func_001B6F00(0);
+        request_bank_twelve_sound_by_event_second_entry_candidate(0);
         if (func_005A5B10() != 0) {
             func_005BEBA0();
         } else {
@@ -417,7 +417,7 @@ void func_005A5CA0(void) {
         n = (u16 *)(D_0023C050 + 0x2E);
         *n = *n - backspace_all((char *)D_0023C050 + BY_GAME(0x48, 0x4C), *n);
     }
-    func_001B6F00(1);
+    request_bank_twelve_sound_by_event_second_entry_candidate(1);
 }
 
 // src: MH1 0x00265000 (the code of hk_key_dakuten; calls func_00553EA0, func_005A5B30, func_005BF540)
@@ -450,7 +450,7 @@ void func_005A5FC0(void) {
     if (D_0023C050[0x33] == 0) {
         func_00554530(0);
     } else {
-        func_001B6F00(5);
+        request_bank_twelve_sound_by_event_second_entry_candidate(5);
     }
 }
 
@@ -458,7 +458,7 @@ void func_005A6000(void) {
     if (D_0023C050[0x33] == 0) {
         func_00554530(1);
     } else {
-        func_001B6F00(5);
+        request_bank_twelve_sound_by_event_second_entry_candidate(5);
     }
 }
 
@@ -487,7 +487,7 @@ void func_005A6040(void) {
             D_0023C050[0x39] = 0;
         }
     }
-    func_001B6F00(se);
+    request_bank_twelve_sound_by_event_second_entry_candidate(se);
 }
 
 void func_005A73C0(void);
@@ -508,7 +508,7 @@ void func_005A60E0(void) {
             D_0023C050[0x39] = 0;
         }
     }
-    func_001B6F00(se);
+    request_bank_twelve_sound_by_event_second_entry_candidate(se);
 }
 
 /* If the keyboard is not busy and has a pending halfword at 0x2E while 0x15C is set, drops it and plays sound 1;
@@ -526,7 +526,7 @@ void func_005A6450(void) {
             D_0023C050[0x2C] = 0;
         }
     }
-    func_001B6F00(n);
+    request_bank_twelve_sound_by_event_second_entry_candidate(n);
 }
 
 void func_005A6490(void) {
@@ -542,5 +542,5 @@ void func_005A6490(void) {
             delete_all(D_0023C050 + BY_GAME(0x48, 0x4C), *(u16 *)(D_0023C050 + 0x2E));
         }
     }
-    func_001B6F00(se);
+    request_bank_twelve_sound_by_event_second_entry_candidate(se);
 }

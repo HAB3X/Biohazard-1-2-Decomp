@@ -59,7 +59,7 @@ void sfmpv_DoReformTc(SfdPly *player, M2vPicAtr *pic, long long id, int flag);
 
 // src: DW4 src/cri/sfmpv.c SFMPV_Destroy
 extern int sfmpv_fps_round[];
-void func_0016DF30(int *src, int *dst);
+void Sofdec_repack_seven_video_timecode_metadata_words_candidate(int *src, int *dst);
 /* match: unprototyped, so sfmpv_DoReformTc passes its 64-bit PTS whole; sfmpv_Pts2Tc takes an int */
 void sfmpv_Pts2Tc();
 int UTY_MulDivRound(int a, int b, int c);
@@ -78,7 +78,7 @@ int sfmpv_DetectTcErr(SfdPly *player, M2vPicAtr *pic) {
     if (player->tim.best.valid == 0) {
         return 0;
     }
-    func_0016DF30((int *)pic, (int *)&tc);
+    Sofdec_repack_seven_video_timecode_metadata_words_candidate((int *)pic, (int *)&tc);
     SFTIM_Tc2Time(&tc, &now, &rate);
     SFTIM_Tc2Time(&player->tim.best.tc, &start, &rate);
     span = SFSET_GetCond(player, 53) * rate;
@@ -214,8 +214,8 @@ void sfmpv_NextTc(SfdTimeCode *src, int rate, int drop, SfdTimeCode *dst) {
 }
 
 /* Records the first picture's time code (its temporal reference left out) as the stream's start, once. */
-/* likely: sfmpv_SetHeadTtu (high; DW4's body, taking the time code from func_0016DF30) */
-void func_0016DD78(SfdPly *player, M2vPicAtr *pic) {
+/* likely: sfmpv_SetHeadTtu (high; DW4's body, taking the time code from Sofdec_repack_seven_video_timecode_metadata_words_candidate) */
+void Sofdec_latch_first_video_timecode_baseline_with_zero_reference_candidate(SfdPly *player, M2vPicAtr *pic) {
     SfdTimeRec *state = &player->tim.state;
     SfdTimeCode tc;
     int time;
@@ -224,7 +224,7 @@ void func_0016DD78(SfdPly *player, M2vPicAtr *pic) {
     if (state->valid != 0) {
         return;
     }
-    func_0016DF30((int *)pic, (int *)&tc);
+    Sofdec_repack_seven_video_timecode_metadata_words_candidate((int *)pic, (int *)&tc);
     tc.add = 0;
     SFTIM_Tc2Time(&tc, &time, &unit);
     state->tc = tc;
@@ -234,8 +234,8 @@ void func_0016DD78(SfdPly *player, M2vPicAtr *pic) {
 }
 
 /* Records the decoded picture's time since the stream's start, and keeps the latest one. */
-/* likely: sfmpv_SetDecTtu (high; DW4's body, taking the time code from func_0016DF30) */
-void func_0016DE20(SfdPly *player, M2vPicAtr *pic) {
+/* likely: sfmpv_SetDecTtu (high; DW4's body, taking the time code from Sofdec_repack_seven_video_timecode_metadata_words_candidate) */
+void Sofdec_publish_relative_video_timecode_and_non_decreasing_latest_record_candidate(SfdPly *player, M2vPicAtr *pic) {
     SfdTimeRec *state = &player->tim.state;
     SfdTimeRec *cur = &player->tim.cur;
     SfdTimeRec *best = &player->tim.best;
@@ -243,7 +243,7 @@ void func_0016DE20(SfdPly *player, M2vPicAtr *pic) {
     int time;
     int unit;
 
-    func_0016DF30((int *)pic, (int *)&tc);
+    Sofdec_repack_seven_video_timecode_metadata_words_candidate((int *)pic, (int *)&tc);
     SFTIM_Tc2Time(&tc, &time, &unit);
     cur->tc = tc;
     cur->time = time - state->time;
@@ -271,7 +271,7 @@ int SFMPV_Destroy(SfdPly *player)  {
 
 int sfmpv_DestroySub(void *handle);
 
-void func_0016DF30(int *src, int *dst) {
+void Sofdec_repack_seven_video_timecode_metadata_words_candidate(int *src, int *dst) {
     dst[0] = src[4];
     dst[1] = src[7];
     dst[2] = src[8];

@@ -101,7 +101,7 @@ s32 sprintf(char *dst, const char *fmt, ...);
 s32 Item_LoadPlacesOnline(u16 room);
 s32 Item_LoadTypes(s32 *p);
 s32 Item_LoadSpots(s32 *p);
-s32 func_005620C0(s32 *p);
+s32 copy_counted_resource_property_rows_candidate(s32 *p);
 s32 Char_GetItemRoom(DrawObjFull *obj);
 void Char_AddItem(DrawObjFull *obj, u8 slot);
 s16 func_00342450(s16 id);
@@ -112,7 +112,7 @@ ItemInfo *ItemSlot_GetInfo(u8 i);
 void ItemSlot_MakeArea(ItemSlot *e);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void func_00590CC0(s32 h);
-s32 func_00595CD0(s32 index, s32 (*corners)[2], s32 top, s32 bottom);
+s32 create_active_type80_proxy_with_owner_geometry_and_height_arguments_candidate(s32 index, s32 (*corners)[2], s32 top, s32 bottom);
 
 void ItemSlot_GetCorners(ItemSlot *e, s8 shape, s32 (*out)[2]);
 
@@ -120,36 +120,36 @@ void ItemSlot_RemoveObj(u8 i);
 ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id);
 ItemSlot *ItemSlot_FindOwned(s16 id, u16 *who);
 DrawObjFull *func_00651300(s32 i);
-void func_005C1430(DrawObjFull *o, u8 slot);
+void remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, u8 slot);
 void Char_TidyItems(DrawObjFull *o);
-void *func_00561050(u16 id, s32 a);
+void *allocate_resource_instance_with_delayed_update_callback_candidate(u16 id, s32 a);
 
 f32 func_00340100(s16 a);
 
 f32 func_003400C0(s16 a);
 void ItemObj_UpdateGlint(ItemObj *o);
-void func_00562390(ItemObj *o);
-void func_0018FE70(f32 rx, f32 ry, f32 rz, f32 *m);
-void func_0018F9F0(f32 *m, f32 *s);
+void release_marked_instance_and_retire_depleted_resource_candidate(ItemObj *o);
+void build_matrix_basis_xzy_rotation_candidate(f32 rx, f32 ry, f32 rz, f32 *m);
+void compose_basis_diagonal_scale_from_vector_candidate(f32 *m, f32 *s);
 s32 ItemSlot_TestFlags(u8 item, s32 flag);
 s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
-s8 func_00582870(ItemSlot *a, ItemSlot *b);
-s8 func_00582B30(ItemSlot *a, ItemSlot *b);
-s8 func_00582BA0(ItemSlot *a, ItemSlot *b);
+s8 merge_matching_owned_pair_unless_either_at_capacity_candidate(ItemSlot *a, ItemSlot *b);
+s8 swap_pair_quantities_when_second_below_capacity_candidate(ItemSlot *a, ItemSlot *b);
+s8 fill_first_quantity_using_first_template_capacity_candidate(ItemSlot *a, ItemSlot *b);
 void ItemSlot_ChangeItem(u8 slot, s32 id);
-s8 func_005829B0(ItemSlot *a, ItemSlot *b, s16 arg);
-s8 func_00582C60(ItemSlot *a, ItemSlot *b, s16 arg);
-s8 func_00582CB0(ItemSlot *a, ItemSlot *b, s16 arg);
-s8 func_00582E30(ItemSlot *a, ItemSlot *b, s16 arg);
-s8 func_00582EB0(ItemSlot *a, ItemSlot *b, s16 arg);
-s16 func_00583AD0(ItemSlot *a, ItemSlot *b, s16 *arg);
-void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o);
+s8 replace_first_content_and_redistribute_pair_quantities_candidate(ItemSlot *a, ItemSlot *b, s16 arg);
+s8 replace_target_content_when_first_type195_candidate(ItemSlot *a, ItemSlot *b, s16 arg);
+s8 apply_owner_bank199_recipe_and_destroy_second_candidate(ItemSlot *a, ItemSlot *b, s16 arg);
+s8 consume_type19a_quantity_to_replace_target_content_candidate(ItemSlot *a, ItemSlot *b, s16 arg);
+s8 replace_pair_content_with_reverse_type14_followup_candidate(ItemSlot *a, ItemSlot *b, s16 arg);
+s16 classify_owner_inventory_199_special_resource_recipe_candidate(ItemSlot *a, ItemSlot *b, s16 *arg);
+void record_local_actor_resource_recipe_events_candidate(s16 kind, s16 arg, s16 x, DrawObjFull *o);
 s8 Item_Combine(u8 ia, u8 ib);
-void func_001D6C30(DrawObjFull *o);
+void queue_actor_selected_weapon_sound_bank_request_candidate(DrawObjFull *o);
 void Char_SaveStart(DrawObjFull *o);
 void Char_RunAction(DrawObjFull *o);
-s32 func_00563870(DrawObjFull *o);
+s32 actor_action_three_substate_two_flag_transition(DrawObjFull *o);
 void ItemSlot_Remove(u8 i);
 void ItemSlot_SetItem(ItemSlot *e, s16 id);
 void func_005AE980(ItemObj *o, s32 a, s32 b);
@@ -226,12 +226,12 @@ s32 Item_LoadPlacesOnline(u16 room) {
         if (size == 0) {
             return 0;
         }
-        if (func_0018D2A0(name, buf, size) == 0) {
+        if (read_requested_disc_file_bytes_using_uppercase_prefixed_path(name, buf, size) == 0) {
             return 0;
         }
     } else {
         sprintf(name, D_00709850, room, table);
-        if (func_001A96E0(name, buf) == 0) {
+        if (load_current_scenario_member_by_name(name, buf) == 0) {
             return 0;
         }
     }
@@ -282,12 +282,12 @@ s32 Item_LoadPlacesOffline(u16 room) {
         if (size == 0) {
             return 0;
         }
-        if (func_0018D2A0(name, buf, size) == 0) {
+        if (read_requested_disc_file_bytes_using_uppercase_prefixed_path(name, buf, size) == 0) {
             return 0;
         }
     } else {
         sprintf(name, D_00709850, room, lang);
-        if (func_001A96E0(name, buf) == 0) {
+        if (load_current_scenario_member_by_name(name, buf) == 0) {
             return 0;
         }
     }
@@ -325,12 +325,12 @@ void Item_LoadRoomFile(u16 room) {
         if ((size = file_size_query(name)) == 0) {
             return;
         }
-        if (func_0018D2A0(name, buf, size) == 0) {
+        if (read_requested_disc_file_bytes_using_uppercase_prefixed_path(name, buf, size) == 0) {
             return;
         }
     } else {
         sprintf(name, D_00709880, room);
-        if (func_001A96E0(name, buf) == 0) {
+        if (load_current_scenario_member_by_name(name, buf) == 0) {
             return;
         }
     }
@@ -342,7 +342,7 @@ void Item_LoadRoomFile(u16 room) {
         Item_LoadSpots((s32 *)(D_00306590.unk60 + f[2]));
     }
     if (f[4] != 0 && f[5] != 0) {
-        func_005620C0((s32 *)(D_00306590.unk60 + f[4]));
+        copy_counted_resource_property_rows_candidate((s32 *)(D_00306590.unk60 + f[4]));
     }
 }
 
@@ -419,7 +419,7 @@ s32 Item_LoadSpots(s32 *p) {
 }
 
 /* Copies p's {count, count 8-byte entries} to D_00716100. */
-s32 func_005620C0(s32 *p) {
+s32 copy_counted_resource_property_rows_candidate(s32 *p) {
     s32 n = p[0];
 
     if (n <= 0) {
@@ -627,7 +627,7 @@ void *ItemSlot_MakeObj(ItemSlot *e) {
     o->index = e->index;
     e->obj = o;
     if (e->unk6 == 0x3200) {
-        func_005E5B80(o->pos, o->unk241, 0xFF);
+        query_floor_height_and_return_class_with_local_scratch_candidate(o->pos, o->unk241, 0xFF);
     } else if ((u16)e->owner == 0) {
         o->flags |= 0x80000;
         col = ItemSlot_GetInfo(e->index)->unkC;
@@ -655,7 +655,7 @@ void *ItemSlot_MakeObj(ItemSlot *e) {
             o->unkE = (s16)(func_001ADEF0(1) & 0x1F) + 0x3C;
             o->unk12 = 0;
         }
-        func_005E5B80(o->pos, o->unk241, 0xFF);
+        query_floor_height_and_return_class_with_local_scratch_candidate(o->pos, o->unk241, 0xFF);
     }
     return o;
 }
@@ -694,11 +694,11 @@ void ItemSlot_MakeArea(ItemSlot *e) {
     if (e->unk20 != 0) {
         func_00590CC0(e->unk20);
     }
-    e->unk20 = func_00595CD0(e->index, c, top, bottom);
+    e->unk20 = create_active_type80_proxy_with_owner_geometry_and_height_arguments_candidate(e->index, c, top, bottom);
 }
 
 /* The slot of the item at place (> 0). */
-static ItemSlot *func_00562520(s16 place) {
+static ItemSlot *find_logical_resource_by_positive_signed_definition_id_candidate(s16 place) {
     ItemSlot *e;
     s32 i;
 
@@ -718,7 +718,7 @@ static ItemSlot *func_00562520(s16 place) {
 
 /* The item at place is placed again (flag 1, not 0x200000): its thing made if it hasn't one. */
 ItemSlot *ItemPlace_Restore(s16 place) {
-    ItemSlot *e = func_00562520(place);
+    ItemSlot *e = find_logical_resource_by_positive_signed_definition_id_candidate(place);
 
     if (e != NULL) {
         if (e->active == 0) {
@@ -739,7 +739,7 @@ ItemSlot *ItemPlace_Restore(s16 place) {
 
 /* The item at place is taken: no longer placed, its thing and its (unk20) gone. */
 ItemSlot *ItemPlace_Take(s16 place) {
-    ItemSlot *e = func_00562520(place);
+    ItemSlot *e = find_logical_resource_by_positive_signed_definition_id_candidate(place);
 
     if (e != NULL) {
         if (e->active == 0) {
@@ -796,7 +796,7 @@ ItemSlot *ItemSlot_NewOwned(u16 who, u16 id, s16 count) {
 
 /* The item at place: shown (lying here: its thing made). */
 ItemSlot *ItemPlace_Show(s16 place) {
-    ItemSlot *e = func_00562520(place);
+    ItemSlot *e = find_logical_resource_by_positive_signed_definition_id_candidate(place);
 
     if (e != NULL) {
         if (e->active == 0) {
@@ -812,8 +812,8 @@ ItemSlot *ItemPlace_Show(s16 place) {
 }
 
 /* The item at place is placed again (flag 1) and, lying in this room, gets its pick-up area. */
-ItemSlot *func_005627B0(s16 place) {
-    ItemSlot *e = func_00562520(place);
+ItemSlot *enable_resource_alternate_create_candidate(s16 place) {
+    ItemSlot *e = find_logical_resource_by_positive_signed_definition_id_candidate(place);
 
     if (e != NULL) {
         if (e->active == 0) {
@@ -831,7 +831,7 @@ ItemSlot *func_005627B0(s16 place) {
 
 /* Whether the item at place has been taken. */
 s32 ItemPlace_IsTaken(s16 place) {
-    ItemSlot *e = func_00562520(place);
+    ItemSlot *e = find_logical_resource_by_positive_signed_definition_id_candidate(place);
 
     if (e == NULL) {
         return 0;
@@ -872,7 +872,7 @@ void Item_TakeFromHolder(s16 id) {
         } else {
             o = func_00651300(who - 4);
         }
-        func_005C1430(o, e->index);
+        remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, e->index);
         Char_TidyItems(o);
         ItemSlot_Free(e->index);
     }
@@ -880,7 +880,7 @@ void Item_TakeFromHolder(s16 id) {
 
 /* Flag 0x800 (0x400) of the item at place, and of its thing. */
 ItemSlot *ItemPlace_SetGlint(s16 place, s32 on) {
-    ItemSlot *e = func_00562520(place);
+    ItemSlot *e = find_logical_resource_by_positive_signed_definition_id_candidate(place);
 
     if (e != NULL) {
         if (e->active == 0) {
@@ -905,7 +905,7 @@ ItemSlot *ItemPlace_SetGlint(s16 place, s32 on) {
 
 /* Sets or clears flag 0x400 (which stops the glint) of the item at place and its thing. */
 ItemSlot *ItemPlace_SetNoGlint(s16 place, s32 on) {
-    ItemSlot *e = func_00562520(place);
+    ItemSlot *e = find_logical_resource_by_positive_signed_definition_id_candidate(place);
 
     if (e != NULL) {
         if (e->active == 0) {
@@ -930,7 +930,7 @@ ItemSlot *ItemPlace_SetNoGlint(s16 place, s32 on) {
 
 /* The item at place is put (back) here: its thing made if it lies in this room. */
 ItemSlot *ItemPlace_PutBack(s16 place, s32 a) {
-    ItemSlot *e = func_00562520(place);
+    ItemSlot *e = find_logical_resource_by_positive_signed_definition_id_candidate(place);
     u8 *o;
 
     if (e != NULL) {
@@ -942,7 +942,7 @@ ItemSlot *ItemPlace_PutBack(s16 place, s32 a) {
             if (e->obj == NULL) {
                 if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
                     e->flags &= ~0x200000;
-                    o = func_00561050(e->unk6, a);
+                    o = allocate_resource_instance_with_delayed_update_callback_candidate(e->unk6, a);
                     if (o != NULL) {
                         o[0x240] = e->index;
                         e->obj = o;
@@ -1003,9 +1003,9 @@ void ItemObj_UpdateGlint(ItemObj *o) {
                     p[0] = o->pos[0] + o->unk218 * (func_00340100(o->rot[1]) * func_00340100(z));
                     p[1] = o->pos[1] + -o->unk218 * func_003400C0(o->rot[2]);
                     p[2] = o->pos[2] + o->unk218 * (func_003400C0(o->rot[1]) * func_00340100(o->rot[2]));
-                    func_005AD2D0(p, &o->unk12);
+                    spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(p, &o->unk12);
                 } else {
-                    func_005AD2D0(o->pos, &o->unk12);
+                    spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(o->pos, &o->unk12);
                 }
             }
             break;
@@ -1070,23 +1070,23 @@ void ItemObj_Update(ItemObj *o) {
         ItemObj_UpdateGlint(o);
     }
     if (o->flags & 0x100000) {
-        func_00562390(o);
+        release_marked_instance_and_retire_depleted_resource_candidate(o);
     }
     if (o->flags & 0x80000) {
-        func_0018FE70(func_00191950((u16)o->rot[0]), func_00191950((u16)o->rot[1]), func_00191950((u16)o->rot[2]),
+        build_matrix_basis_xzy_rotation_candidate(turn65536_units_to_radians_single_wrap((u16)o->rot[0]), turn65536_units_to_radians_single_wrap((u16)o->rot[1]), turn65536_units_to_radians_single_wrap((u16)o->rot[2]),
                       o->mat);
-        func_0018F9F0(o->mat, o->scale);
+        compose_basis_diagonal_scale_from_vector_candidate(o->mat, o->scale);
     }
 }
 
 /* (Does nothing.) */
-s32 func_00563260(void) {
+s32 actor_action_three_default_zero_stub(void) {
     return 0;
 }
 
 /* Whether character o passes zone test z (0 anyone, 1 player number, 2 character; z->want says
    whether it must match). */
-s32 func_00562BF0(ZoneWho *z, DrawObjFull *o) {
+s32 test_resource_contact_actor_selector_and_expected_boolean_candidate(ZoneWho *z, DrawObjFull *o) {
     s32 r = 0;
     s32 m;
     u16 t;
@@ -1213,7 +1213,7 @@ s8 Combine_ChangeKeep(ItemSlot *a, ItemSlot *b, s32 arg) {
 }
 
 /* How items a and b combine (and its arg): character 4 carrying both has her own ways for some
-   (func_00583AD0); else a's entries in D_007177A0. 0: they don't. */
+   (classify_owner_inventory_199_special_resource_recipe_candidate); else a's entries in D_007177A0. 0: they don't. */
 s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
     s16 kind = 0;
     s16 *info;
@@ -1239,7 +1239,7 @@ s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
         case 0x76:
         case 0x1C2:
         case 0x1C7:
-            kind = func_00583AD0(a, b, arg);
+            kind = classify_owner_inventory_199_special_resource_recipe_candidate(a, b, arg);
             if (kind != 0) {
                 return kind;
             }
@@ -1305,7 +1305,7 @@ s8 Item_Combine(u8 ia, u8 ib) {
         }
         break;
     case 3:
-        r = func_00582870(a, b);
+        r = merge_matching_owned_pair_unless_either_at_capacity_candidate(a, b);
         break;
     case 4:
         r = Combine_ChangeUseUp(a, b, arg);
@@ -1320,10 +1320,10 @@ s8 Item_Combine(u8 ia, u8 ib) {
         }
         break;
     case 7:
-        r = func_005829B0(a, b, arg);
+        r = replace_first_content_and_redistribute_pair_quantities_candidate(a, b, arg);
         break;
     case 8:
-        r = func_005829B0(b, a, arg);
+        r = replace_first_content_and_redistribute_pair_quantities_candidate(b, a, arg);
         if (r == 3) {
             r = 2;
         }
@@ -1335,42 +1335,42 @@ s8 Item_Combine(u8 ia, u8 ib) {
         r = Combine_ChangeKeep(b, a, arg);
         break;
     case 11:
-        r = func_00582B30(a, b);
+        r = swap_pair_quantities_when_second_below_capacity_candidate(a, b);
         break;
     case 12:
-        r = func_00582B30(b, a);
+        r = swap_pair_quantities_when_second_below_capacity_candidate(b, a);
         break;
     case 13:
-        r = func_00582BA0(a, b);
+        r = fill_first_quantity_using_first_template_capacity_candidate(a, b);
         break;
     case 14:
-        r = func_00582BA0(b, a);
+        r = fill_first_quantity_using_first_template_capacity_candidate(b, a);
         if (r == 3) {
             r = 2;
         }
         break;
     case 15:
         x = b->unk6;
-        r = func_00582C60(a, b, arg);
+        r = replace_target_content_when_first_type195_candidate(a, b, arg);
         break;
     case 16:
         x = a->unk6;
-        r = func_00582C60(b, a, arg);
+        r = replace_target_content_when_first_type195_candidate(b, a, arg);
         break;
     case 17:
-        r = func_00582CB0(a, b, arg);
+        r = apply_owner_bank199_recipe_and_destroy_second_candidate(a, b, arg);
         break;
     case 18:
-        r = func_00582E30(a, b, arg);
+        r = consume_type19a_quantity_to_replace_target_content_candidate(a, b, arg);
         break;
     case 19:
-        r = func_00582E30(b, a, arg);
+        r = consume_type19a_quantity_to_replace_target_content_candidate(b, a, arg);
         if (r == 2) {
             r = 3;
         }
         break;
     case 20:
-        r = func_00582EB0(a, b, arg);
+        r = replace_pair_content_with_reverse_type14_followup_candidate(a, b, arg);
         break;
     case 22:
         r = Combine_TopUp(a, b);
@@ -1390,7 +1390,7 @@ s8 Item_Combine(u8 ia, u8 ib) {
         } else {
             o = &D_00476DD0[b->owner - 1];
         }
-        func_005861E0(kind, arg, x, o);
+        record_local_actor_resource_recipe_events_candidate(kind, arg, x, o);
     }
     return r;
 }
@@ -1436,7 +1436,7 @@ ItemObj *ItemSlot_ShowInHand(u8 i) {
     }
     if (ItemSlot_TypeInfo(e)->flags & 1) {
         if ((u16)e->owner <= D_0023BE14) {
-            func_001D6C30(&D_00476DD0[(u16)e->owner - 1]);
+            queue_actor_selected_weapon_sound_bank_request_candidate(&D_00476DD0[(u16)e->owner - 1]);
         }
     }
     return e->obj;
@@ -1508,7 +1508,7 @@ s8 ItemSlot_PickUp(u8 i, u16 who) {
 
 /* For a character in sub-step 2 whose unkCE2 has 0x80 and 0x40: sets 0x20, a count of 60 (120
    at 60 fps) in unk31[1], and starts action 1; returns whether it did. */
-s32 func_00563870(DrawObjFull *o) {
+s32 actor_action_three_substate_two_flag_transition(DrawObjFull *o) {
     /* match: a switch, as its branches to the shared return show. */
     switch (o->act[2]) {
     case 2:

@@ -38,7 +38,7 @@ typedef struct {
     s16 unk40;          /* 0x40 */
     s16 unk42;          /* 0x42 */
     u8 *unk44;          /* 0x44 */
-    u8 unk48[0x58 - 0x48]; /* 0x48: (func_006A8970) */
+    u8 unk48[0x58 - 0x48]; /* 0x48: (copy_up_to_sixteen_map_view_identifier_bytes) */
     u8 level[16];       /* 0x58: per floor record, its level (0xFF: not shown) */
 } MapView;
 
@@ -225,59 +225,59 @@ extern u8 D_007205E0[];
 
 void func_006AB4B0(void);
 void func_006A7BE0(s32 room, s32 *parts);
-void func_006AB300(s32 room);
+void admit_map_room_and_mark_its_door_record_groups_candidate(s32 room);
 s32 sprintf(char *dst, const char *fmt, ...);
 s32 func_006A5BA0(s32 which, s32 a);
 void *memset(void *p, s32 c, u32 n);
 f32 func_00191B60(f32 x);
-u8 *func_006A9550(MapState *st, u8 *p);
-u32 *func_001B56E0(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
+u8 *append_item_message_16_color_clut_upload_references_candidate(MapState *st, u8 *p);
+u32 *append_gs_host_to_local_image_upload_dma_reference_packet_candidate(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
 void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size);
 s32 func_006A5A30(void);
-void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m);
-s32 func_006A8860(u8 room, s16 y);
-s32 func_001AF500(void);
+void initialize_map_texture_three_palettes_and_double_upload_buffers_candidate(s32 a, u8 *p, u16 tbp, MapView *m);
+s32 find_map_view_containing_room_with_height_layer_admission_candidate(u8 room, s16 y);
+s32 get_session_mode_byte(void);
 u32 strlen(const char *s);
 
 /* The map screen. */
-void func_001AECB0(void (*fn)(void));
+void unregister_first_render_callback_and_compact(void (*fn)(void));
 
 void func_006B7020(void);
-void func_0064E360(void *p, s32 a, u8 b);
-void func_006B9910(void);
-void func_001B6EB0(void);
-void func_006B9610(void);
+void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(void *p, s32 a, u8 b);
+void clear_scene_text_counter_and_first_byte_candidate(void);
+void request_bank_zero_sound_event_one_candidate(void);
+void disable_shared_ui_render_callback_when_registered_flag_one_candidate(void);
 
 /* Each frame: the virus gauge opens the map at 95% and at the marks of D_006FFCB0 (when nothing
    holds the virus back), and closes it again below 95% once its time is up. */
 f32 Player_GetVirusPercent(void);
 
 void func_006AA8A0(void);
-s32 func_001AF510(void);
-void func_006AC8D0(u8 mode);
+s32 is_session_submode_1_or_2(void);
+void tick_actor_stat_threshold_notification_state_candidate(u8 mode);
 void Char_TidyItems(DrawObjFull *p);
-void func_006AC3C0(void);
+void cycle_ui_subpage_candidate(void);
 void func_006AF010(void);
 void func_006B3600(void);
 void func_006B32D0(void);
 void func_006B38E0(void);
-void func_006B9D20(void);
+void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_candidate(void);
 void func_006BA610(void);
 s32 strcmp(const char *a, const char *b);
-char *func_006A4E40(char *key);
-void func_006A71D0(s32 a, s32 b, s32 c, s32 d, s32 e);
+char *lookup_scene_adx_basename_by_scenario_and_scene_key_candidate(char *key);
+void append_consecutive_item_icon_uploads_and_sprites_candidate(s32 a, s32 b, s32 c, s32 d, s32 e);
 void func_006B42E0(s32 a, s32 b, s32 c, s32 d, s32 e);
 void func_006B4400(s32 unused, s32 b, s32 c, u8 *e);
-s32 func_005409B0(u32 n);
+s32 test_byte_bank_flag_unbounded(u32 n);
 int flSetRenderState(int state, u32 value);
-void func_001A0170(s32 a, s32 b);
-void func_006A8A90(u8 *w);
+void emit_full_viewport_colored_primitive_packet_candidate(s32 a, s32 b);
+void tick_item_message_background_and_enqueue_selected_packet_candidate(u8 *w);
 void Loading_Request(void);
 void func_006ADE30(s32 a, u8 *out);
 
 /* Marks room (and the map parts it shows) seen. */
 #ifdef NON_MATCHING /* first draft; 66 instructions differ (original: 89) */
-void func_006AB300(s32 room) {
+void admit_map_room_and_mark_its_door_record_groups_candidate(s32 room) {
     s32 parts[16];
     MapData *m;
     s32 *r;
@@ -340,7 +340,7 @@ s32 Map_LoadFile(void *buf) {
         gfx_decode_image_dispatch(name, buf, 1, size);
     } else {
         sprintf(name, D_0070DA48, D_00306590.unk1A);
-        size = func_001A96E0(name, buf);
+        size = load_current_scenario_member_by_name(name, buf);
         if (size <= 0 || size > 0x78000) {
             return 0;
         }
@@ -406,14 +406,14 @@ void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
     bg->tbp2 = tbp + 0x140;
     for (i = 0; i < 2; i++) {
         bg->pkt[i] = p;
-        q = func_006A9550((MapState *)bg, p);
+        q = append_item_message_16_color_clut_upload_references_candidate((MapState *)bg, p);
         p += 0x8000;
         for (e = D_006FF7C0; e->w != 0; e++) {
             bw = e->w / 64;
             if (bw == 0) {
                 bw = 1;
             }
-            q = (u8 *)func_001B56E0((u32 *)q, (u32)(bg->src + e->ofs), bg->tbp + e->tbp, bw, 0x14, 0, 0, e->w, e->h);
+            q = (u8 *)append_gs_host_to_local_image_upload_dma_reference_packet_candidate((u32 *)q, (u32)(bg->src + e->ofs), bg->tbp + e->tbp, bw, 0x14, 0, 0, e->w, e->h);
         }
         bg->pktEnd[i] = q;
     }
@@ -435,9 +435,9 @@ void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
         bg->unk22C[i][1] = 0;
         bg->unk56C[i] = (func_001ADEF0(1) & 0xFFFF) % 2;
         bg->vel[i][0] = 0.5f * func_00191B60(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f);
-        bg->vel[i][1] = 0.5f * func_00191B70(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f);
+        bg->vel[i][1] = 0.5f * cosine_vu0_tail_adapter_candidate(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f);
         bg->ofs[i][0] = (s32)(16.0f * func_00191B60(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f)) + 4;
-        bg->ofs[i][1] = (s32)(16.0f * func_00191B70(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f)) - 8;
+        bg->ofs[i][1] = (s32)(16.0f * cosine_vu0_tail_adapter_candidate(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f)) - 8;
         x = 0x21E;
         bg->pos[i][0] = x + bg->ofs[i][0];
         bg->pos[i][1] = 368.0f + bg->ofs[i][1];
@@ -483,25 +483,25 @@ s32 func_006A5A30(void) {
 #endif
 
 /* Packets uploading the map's palettes. */
-u8 *func_006A9550(MapState *st, u8 *p) {
+u8 *append_item_message_16_color_clut_upload_references_candidate(MapState *st, u8 *p) {
     u32 i;
 
     for (i = 0; i < st->nclut; i++) {
-        p = (u8 *)func_001B56E0((u32 *)p, (u32)&st->clut[i * 64], st->tbp2 + i, 1, 0, 0, 0, 8, 2);
+        p = (u8 *)append_gs_host_to_local_image_upload_dma_reference_packet_candidate((u32 *)p, (u32)&st->clut[i * 64], st->tbp2 + i, 1, 0, 0, 0, 8, 2);
     }
     return p;
 }
 
 /* And its texture. */
-u8 *func_006A95D0(MapState *st, u8 *p) {
-    return (u8 *)func_001B56E0((u32 *)p, *(u32 *)&st->unk18, st->tbp, st->width >> 6, 0x14, 0, 0, st->width,
+u8 *append_map_psm4_texture_upload_reference_candidate(MapState *st, u8 *p) {
+    return (u8 *)append_gs_host_to_local_image_upload_dma_reference_packet_candidate((u32 *)p, *(u32 *)&st->unk18, st->tbp, st->width >> 6, 0x14, 0, 0, st->width,
                                st->height);
 }
 
 /* Sets the map module up from the opened map: its tables, its palettes (the second colour
    lit in the two other copies) and its two draw packets after them in p. */
 #ifdef NON_MATCHING /* register allocation */
-void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m) {
+void initialize_map_texture_three_palettes_and_double_upload_buffers_candidate(s32 a, u8 *p, u16 tbp, MapView *m) {
     MapState *st = &D_00720AA0;
     u8 *c;
     u32 *src;
@@ -597,7 +597,7 @@ void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m) {
         ((u64 *)q)[5] = 0x42;
         ((u64 *)q)[6] = 5;
         ((u64 *)q)[7] = 8;
-        st->pktEnd[k] = func_006A95D0(st, func_006A9550(st, q + 0x40));
+        st->pktEnd[k] = append_map_psm4_texture_upload_reference_candidate(st, append_item_message_16_color_clut_upload_references_candidate(st, q + 0x40));
     }
     st->unk30 = 0;
     st->unk34 = st->pktEnd[0];
@@ -613,7 +613,7 @@ void func_006A69F0(s32 a, u8 *p, u16 tbp, MapView *m) {
 /* The floor of room at height y: the first whose parts include the room, among those of its
    group y is below the next one of; -1 if none. */
 #ifdef NON_MATCHING /* the next floor is recomputed from its index in the original */
-s32 func_006A8860(u8 room, s16 y) {
+s32 find_map_view_containing_room_with_height_layer_admission_candidate(u8 room, s16 y) {
     u8 *buf = D_00306590.mapBuf;
     MapState *st = &D_00720AA0;
     u32 n = D_00720AA0.nfloors;
@@ -639,7 +639,7 @@ s32 func_006A8860(u8 room, s16 y) {
 #endif
 
 /* The floors' levels, at most 16. */
-void func_006A8970(u8 *out) {
+void copy_up_to_sixteen_map_view_identifier_bytes(u8 *out) {
     u32 i;
     MapFloor *f = D_00720AA0.floors;
     MapState *st = &D_00720AA0;
@@ -653,7 +653,7 @@ void func_006A8970(u8 *out) {
 }
 
 /* Floor n's scale. */
-f32 func_006A89C0(s32 n) {
+f32 read_selected_map_view_float_scale_candidate(s32 n) {
     s32 i;
     MapFloor *f = D_00720AA0.floors;
 
@@ -679,13 +679,13 @@ void func_006A7BE0(s32 room, s32 *parts) {
     }
     if (D_00306590.unk1A == 1 || D_00306590.unk1A == 0x1C || D_00306590.unk1A == 2 || D_00306590.unk1A == 0x29 ||
         D_00306590.unk1A == 0 || D_00306590.unk1A == 0x23) {
-        if (func_001AF500() == 1) {
+        if (get_session_mode_byte() == 1) {
             p = &D_00476DD0[D_0048BF60.unk1D];
         } else {
             p = &D_00476DD0[0];
         }
         f = st->floors;
-        n = func_006A8860(room, p->unk38[1]);
+        n = find_map_view_containing_room_with_height_layer_admission_candidate(room, p->unk38[1]);
         if (n == -1) {
             return;
         }
@@ -703,7 +703,7 @@ void func_006A7BE0(s32 room, s32 *parts) {
 
 /* Opens the map: loads its file (once per room), reads its header, and sets up the floors
    with the one we are on shown. */
-s32 func_006A6710(MapView *m) {
+s32 load_map_definition_bind_relative_sections_and_initialize_selection_candidate(MapView *m) {
     u8 cnt[16];
     u8 *buf;
     MapFloor *r;
@@ -735,7 +735,7 @@ s32 func_006A6710(MapView *m) {
     m->unk40 = hdr[5];
     m->unk42 = hdr[6];
     m->unk44 = m->file + hdr[7];
-    func_006A69F0(0, q, FIELD(&D_00306590, u16, 0x56), m);
+    initialize_map_texture_three_palettes_and_double_upload_buffers_candidate(0, q, FIELD(&D_00306590, u16, 0x56), m);
     r = D_00720AA0.floors;
     m->nused = 0;
     for (i = 0; i < m->nfloors; r++, i++) {
@@ -762,7 +762,7 @@ s32 func_006A6710(MapView *m) {
             m->nused++;
         }
     }
-    f = func_006A8860(D_00476DD0[D_0048BF60.unk1D].unk1E2, D_00476DD0[D_0048BF60.unk1D].unk38[1]);
+    f = find_map_view_containing_room_with_height_layer_admission_candidate(D_00476DD0[D_0048BF60.unk1D].unk1E2, D_00476DD0[D_0048BF60.unk1D].unk38[1]);
     if (f < 0) {
         f = 0;
     }
@@ -774,8 +774,8 @@ s32 func_006A6710(MapView *m) {
     m->scroll[1] = 0;
     m->scroll[2] = 0;
     m->scroll[3] = 0;
-    func_006A8970(m->unk48);
-    m->unk20 = func_006A89C0(m->floor);
+    copy_up_to_sixteen_map_view_identifier_bytes(m->unk48);
+    m->unk20 = read_selected_map_view_float_scale_candidate(m->floor);
     r = D_00720AA0.floors;
     r += m->floor;
     m->unk37 = r->level;
@@ -786,7 +786,7 @@ s32 func_006A6710(MapView *m) {
 void func_006AB4B0(void) {
     if (D_0023BFB8 != NULL) {
         Map_LoadFile(D_00306590.mapBuf);
-        func_006A6710(D_0023BFB8);
+        load_map_definition_bind_relative_sections_and_initialize_selection_candidate(D_0023BFB8);
     }
 }
 
@@ -840,7 +840,7 @@ void func_006AB4E0(s32 which) {
     }
     if (which == 1) {
         if (D_0023BFB8 != NULL) {
-            D_0023BFB4 = func_006A6710(D_0023BFB8);
+            D_0023BFB4 = load_map_definition_bind_relative_sections_and_initialize_selection_candidate(D_0023BFB8);
         }
         FIELD(D_0023BFB8, s16, 0x2C) = 0;
         FIELD(D_0023BFB8, s16, 0x2E) = 0;
@@ -874,7 +874,7 @@ void func_006AB4E0(s32 which) {
             } else {
                 sprintf(name, D_0070DB18, D_00306590.unk1A);
             }
-            size = func_001A96E0(name, buf);
+            size = load_current_scenario_member_by_name(name, buf);
         }
         if (size != 0) {
             D_0023BFC4 = buf;
@@ -916,7 +916,7 @@ void func_006AB4E0(s32 which) {
         } else {
             sprintf(name, D_0070DB18, D_00306590.unk1A);
         }
-        size = func_001A96E0(name, buf);
+        size = load_current_scenario_member_by_name(name, buf);
     }
     if (size != 0) {
         D_0023BFC4 = buf;
@@ -930,8 +930,8 @@ void func_006AB4E0(s32 which) {
 }
 #endif
 
-void func_006AC8A0(void) {
-    func_001AECB0(func_006B7020);
+void reset_ui_aux_flags_and_callback(void) {
+    unregister_first_render_callback_and_compact(func_006B7020);
     D_0048BF60.unkB0 = 0;
     D_0048BF60.unkB1 = 0;
 }
@@ -969,31 +969,31 @@ void func_006AE930(void) {
         return;
     case 1:
         if (D_0023BFBC[0x310D] != 0) {
-            func_0064E360((u8 *)&D_00476DD0[k], 2, D_00476DD0[k].unkC7A);
+            clear_actor_action_latches_and_send_compact_sequenced_event_candidate((u8 *)&D_00476DD0[k], 2, D_00476DD0[k].unkC7A);
         }
         D_00723F94[0] = 0;
-        func_006B9910();
-        func_001B6EB0();
+        clear_scene_text_counter_and_first_byte_candidate();
+        request_bank_zero_sound_event_one_candidate();
         FIELD(&D_0048BF60, s8, 0xB0) = 0;
         break;
     case 2:
-        func_001B6EB0();
+        request_bank_zero_sound_event_one_candidate();
         break;
     }
     m->open = 0;
-    func_006B9610();
+    disable_shared_ui_render_callback_when_registered_flag_one_candidate();
     FIELD(&D_0048BF60, s8, 0x1E) = 0;
-    func_006A5A10(0);
-    func_006AC8A0();
+    set_item_message_cache_control_word_when_allocated_candidate(0);
+    reset_ui_aux_flags_and_callback();
 }
 
 /* Clears D_00720B98 and sets D_00720B81. */
-void func_006AF4A0(void) {
+void enable_inventory_ui_selection_flag_and_clear_overlay_marker_candidate(void) {
     D_00720B98[0] = 0;
     D_00720B81[0] = 1;
 }
 
-void func_006AC8D0(u8 mode) {
+void tick_actor_stat_threshold_notification_state_candidate(u8 mode) {
     GameState *g = &D_0048BF60;
     f32 v = Player_GetVirusPercent();
     s16 pct = v;
@@ -1001,14 +1001,14 @@ void func_006AC8D0(u8 mode) {
     u32 t;
 
     if (D_0048BF60.unkBD != 0) {
-        func_006AC8A0();
+        reset_ui_aux_flags_and_callback();
         return;
     }
     t = 10.0f * v;
     switch (g->unkB1) {
     case 0:
         if (!(v < 95.0f)) {
-            func_006AC7D0();
+            start_or_extend_actor_stat_notification_candidate();
             return;
         }
         for (i = 0; i < 12; i++) {
@@ -1017,7 +1017,7 @@ void func_006AC8D0(u8 mode) {
                     D_00476DD0[D_0048BF60.unk1D].unkBBA != 0) {
                     return;
                 }
-                func_006AC7D0();
+                start_or_extend_actor_stat_notification_candidate();
                 return;
             }
         }
@@ -1030,7 +1030,7 @@ void func_006AC8D0(u8 mode) {
         } else if (D_00720BE0.open != 1 && pct < 0x5F) {
             g->unkB2--;
             if (g->unkB2 <= 0) {
-                func_006AC8A0();
+                reset_ui_aux_flags_and_callback();
             }
         }
         break;
@@ -1048,7 +1048,7 @@ void func_006AC8D0(u8 mode) {
     }
     return;
 close:
-    func_001AECB0(func_006B7020);
+    unregister_first_render_callback_and_compact(func_006B7020);
     g->unkB0 = 0;
     g->unkB1 = 0;
 }
@@ -1122,7 +1122,7 @@ s32 func_005C1060(DrawObjFull *p) {
 
 /* Once a frame: the in-game menu (opened with its buttons when it is closed). */
 #ifdef NON_MATCHING /* first draft; File 1: 190 instructions differ (original: 175), File 2: 243 instructions differ (original: 192) */
-void func_006AC510(void) {
+void gameplay_ui_update_dispatch(void) {
     MapScreen *m = &D_00720BE0;
     DrawObjFull *p;
     u8 r;
@@ -1131,13 +1131,13 @@ void func_006AC510(void) {
         return;
     }
     func_006AC230();
-    if (func_001AF510() == 1) {
+    if (is_session_submode_1_or_2() == 1) {
         p = &D_00476DD0[D_0048BF60.unk1D];
     } else {
         p = &D_00476DD0[0];
     }
     if (m->open != 1 && m->open < 4) {
-        func_006AC8D0(m->open);
+        tick_actor_stat_threshold_notification_state_candidate(m->open);
     }
     switch (m->open) {
     case 0:
@@ -1145,7 +1145,7 @@ void func_006AC510(void) {
             break;
         }
         r = func_005C1060(p);
-        if (func_001AF500() == 1 && (m->pad & 0x4000)) {
+        if (get_session_mode_byte() == 1 && (m->pad & 0x4000)) {
             if (r != 0) {
                 func_006AE420(4, D_0048BF60.unk1D);
             }
@@ -1170,7 +1170,7 @@ void func_006AC510(void) {
         }
         break;
     case 1:
-        func_006AC3C0();
+        cycle_ui_subpage_candidate();
         func_006AA8A0();
         switch (D_00723F9E) {
         default:
@@ -1197,7 +1197,7 @@ void func_006AC510(void) {
         func_006B38E0();
         break;
     case 4:
-        func_006B9D20();
+        tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_candidate();
         break;
     case 5:
         func_006BA610();
@@ -1207,7 +1207,7 @@ void func_006AC510(void) {
 #endif
 
 /* (empty) */
-void func_006A5A00(void) {
+void timed_message_expiry_cleanup_original_noop(void) {
 }
 
 /* Clears the text window. */
@@ -1216,24 +1216,24 @@ void func_006ABBA0(void) {
     D_0023BFC8 = 0;
     memset(D_007209B0, 0, sizeof(D_007209B0));
     D_00306590.unk2A = 0;
-    func_006A5A00();
+    timed_message_expiry_cleanup_original_noop();
     D_00306590.unk3E = 0;
 }
 
-void func_006A4D10(void) {
+void prepare_current_scene_adx_stream_from_scenario_name_table_candidate(void) {
     char file[0x80];
     char key[0x80];
     char *name;
 
     sprintf(key, D_0070D868, D_0035FFD0.a, D_0035FFD0.b, D_0035FFD0.who);
-    if ((name = func_006A4E40(key)) != NULL) {
+    if ((name = lookup_scene_adx_basename_by_scenario_and_scene_key_candidate(key)) != NULL) {
         sprintf(file, D_0070D878, D_0070D888, name);
-        func_001ADA60(1, 0, (s32)file, 0);
+        prepare_stream_channel_afs_start_with_armed_start_wait_candidate(1, 0, (s32)file, 0);
     }
 }
 
 /* The demo stream for key in this room (NULL: none). */
-char *func_006A4E40(char *key) {
+char *lookup_scene_adx_basename_by_scenario_and_scene_key_candidate(char *key) {
     DemoRoom *r;
     DemoName *n;
     u16 room;
@@ -1260,7 +1260,7 @@ char *func_006A4E40(char *key) {
 }
 
 /* For an entry in use whose record (unk94) names something (its byte 1 not 0xFF):
-   func_006A71D0, or func_006B42E0 when the entry's unk4D is set, with the record's three bytes. */
+   append_consecutive_item_icon_uploads_and_sprites_candidate, or func_006B42E0 when the entry's unk4D is set, with the record's three bytes. */
 #ifdef NON_MATCHING /* b is kept in t1 where the original uses t2 (3 off) */
 void func_006B4400(s32 unused, s32 b, s32 c, u8 *e) {
     u8 *d;
@@ -1276,7 +1276,7 @@ void func_006B4400(s32 unused, s32 b, s32 c, u8 *e) {
                 y = d[0];
                 n = d[2];
                 if (e[0x4D] == 0) {
-                    func_006A71D0(x, y, n + 1, b, c);
+                    append_consecutive_item_icon_uploads_and_sprites_candidate(x, y, n + 1, b, c);
                 } else {
                     func_006B42E0(x, y, n + 1, b, c);
                 }
@@ -1305,7 +1305,7 @@ s32 func_006AAFC0(s32 id) {
 
 /* The text for D_0023BFBC's unk3040 (formatted from its string at 8, or D_0070DDE8 when there
    is none) in D_007204E0; clears unk3073. */
-char *func_006B59B0(void) {
+char *format_inventory_item_use_confirmation_in_shared_buffer_candidate(void) {
     if (FIELD(D_0023BFBC, u8 *, 0x3040) != NULL) {
         sprintf(D_007204E0, D_0070DDD0, FIELD(D_0023BFBC, u8 *, 0x3040) + 8);
     } else {
@@ -1316,7 +1316,7 @@ char *func_006B59B0(void) {
 }
 
 /* In modes 0 to 2 (D_00723F9F): clears the map screen's first four bytes and its unk33B4. */
-void func_006AC370(void) {
+void reset_ui_state_for_previous_subpage(void) {
     u8 *m = (u8 *)&D_00720BE0;
 
     switch (D_00723F9F[0]) {
@@ -1346,7 +1346,7 @@ s32 func_006B1CB0(s32 a, s32 b, s32 c) {
 }
 
 /* How many of row n's first four entries of D_006FFC30 are in use (not -1). */
-s32 func_006AF450(s32 n) {
+s32 count_four_non_sentinel_action_table_halfwords_candidate(s32 n) {
     s16 *p = D_006FFC30[n];
     s32 c = 0;
     s32 i;
@@ -1370,8 +1370,8 @@ s32 func_006B6C00(void) {
     }
     FIELD(D_0023BFBC, s16, 0x3078) = *(u8 *)D_0023BFB4;
     for (i = 0, n = 0; i < FIELD(D_0023BFBC, s16, 0x3078); i++) {
-        if (func_001B6980(0x5B) == 0) {
-            if (func_005409B0(i) == 1) {
+        if (return_disabled_resident_feature_query_zero_candidate(0x5B) == 0) {
+            if (test_byte_bank_flag_unbounded(i) == 1) {
                 n++;
             }
         } else {
@@ -1381,15 +1381,15 @@ s32 func_006B6C00(void) {
     return n;
 }
 
-/* Draws the map work (func_006A8A90) and the loading request with their render states. */
+/* Draws the map work (tick_item_message_background_and_enqueue_selected_packet_candidate) and the loading request with their render states. */
 void func_006B9390(void) {
     flSetRenderState(0x6C, 1);
-    func_001A0170(0, 0);
+    emit_full_viewport_colored_primitive_packet_candidate(0, 0);
     flSetRenderState(0xD, 0);
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
     flSetRenderState(0x6C, 0);
-    func_006A8A90(D_0023BFBC);
+    tick_item_message_background_and_enqueue_selected_packet_candidate(D_0023BFBC);
     flSetRenderState(0x6C, 1);
     Loading_Request();
     flSetRenderState(0x5F, 5);

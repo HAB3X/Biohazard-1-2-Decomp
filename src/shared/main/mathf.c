@@ -55,7 +55,7 @@ f32 flArcTan(f32 x) {
     return atanf(x);
 }
 
-f32 func_00191B50(f32 y, f32 x) {
+f32 atan2_float_tail_adapter_candidate(f32 y, f32 x) {
     return atan2f(y, x);
 }
 
@@ -63,7 +63,7 @@ f32 func_00191B60(f32 x) {
     return func_0018EDB0(x);
 }
 
-f32 func_00191B70(f32 x) {
+f32 cosine_vu0_tail_adapter_candidate(f32 x) {
     return func_0018EED0(x);
 }
 
@@ -84,14 +84,14 @@ f32 flFloor(f32 x) {
 }
 
 /* the fractional part */
-f32 func_00191BD0(f32 x) {
+f32 fractional_part_discarding_integer_component(f32 x) {
     f32 ip;
 
     return modff(x, &ip);
 }
 
 /* A 16-bit angle (0x10000 = a full turn) in radians, -pi..pi */
-f32 func_00191950(u32 a) {
+f32 turn65536_units_to_radians_single_wrap(u32 a) {
     f32 r = 0.0054931640625f * a;
 
     r = D_00239C94 * r / 180.0f;
@@ -103,7 +103,7 @@ f32 func_00191950(u32 a) {
 }
 
 /* Scales matrix m by s. */
-void func_0018F9F0(f32 *m, const f32 *s) {
+void compose_basis_diagonal_scale_from_vector_candidate(f32 *m, const f32 *s) {
     f32 t[16];
 
     flmatMakeScale33(s[0], s[1], s[2], t);

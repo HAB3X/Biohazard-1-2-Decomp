@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
-#define sfuo_ChkPrepFlg func_00178840
+#define sfuo_ChkPrepFlg Sofdec_latch_component_eight_word_zero_from_input_flag1148_candidate
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */

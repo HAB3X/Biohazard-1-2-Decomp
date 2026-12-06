@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
-#define mpvhook_MbCbFn func_00150058
+#define mpvhook_MbCbFn invoke_installed_M2V_default_noop_hook_or_zero_candidate
 #include "dw4/cri/m2v_ob.h" /* Outbreak's layout */
 #include "dw4/cri/m2v.h"
 #include "dw4/string.h"

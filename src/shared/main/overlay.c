@@ -36,7 +36,7 @@ void func_001D9810(s32 id);        /* apply the patches downloaded for overlay `
 extern u8 D_0030665A[];     /* (Options) overlay to come back to */
 
 /* Copy a loaded overlay to where it runs and start it. */
-s32 func_001A8870(OvlHeader *h) {
+s32 copy_mwo_image_to_declared_base_and_run_initializers_candidate(OvlHeader *h) {
     s32 size;
     u32 load;
 
@@ -54,7 +54,7 @@ s32 func_001A8870(OvlHeader *h) {
 }
 
 /* Read a whole file from the disc into buf. */
-s32 func_001A88F0(const char *name, void *buf) {
+s32 read_entire_file_with_unbounded_open_and_completion_polling_candidate(const char *name, void *buf) {
     char path[0x800];
     ADXF adxf;
 
@@ -118,8 +118,8 @@ void func_001A8990(u32 ovl) {
     }
     buf = PS2_RAM(D_002136F0[ovl]);
     sprintf(path, D_0022A798, ovl);
-    if (func_001A88F0(path, buf) != 0) {
-        ok = func_001A8870(buf);
+    if (read_entire_file_with_unbounded_open_and_completion_polling_candidate(path, buf) != 0) {
+        ok = copy_mwo_image_to_declared_base_and_run_initializers_candidate(buf);
         func_001D9810(ovl + 1);
         if (ovl != 0 && ok == 1) {
             *slot = ovl;
@@ -173,8 +173,8 @@ void func_001A8990(u32 ovl) {
         break;
     }
     buf = PS2_RAM(D_002136F0[ovl]);
-    if (func_001A88F0(D_002136C0[ovl], buf) != 0) {
-        ok = func_001A8870(buf);
+    if (read_entire_file_with_unbounded_open_and_completion_polling_candidate(D_002136C0[ovl], buf) != 0) {
+        ok = copy_mwo_image_to_declared_base_and_run_initializers_candidate(buf);
         func_001D9810(ovl + 1);
         if (ovl != 0 && ok == 1) {
             *slot = ovl;

@@ -3,14 +3,14 @@
    changed to Outbreak's version: its ADXPD_EntryMono takes no right-channel buffer (decomp.me/scratch/U1KjU has
    that form), and ADXB_EvokeDecode has no Pro Logic II branch. The block below gives each name the Outbreak name
    it has there. */
-#define ADXB_EvokeExpandMono func_00125010
-#define ADXB_EvokeDecode func_001250B0
+#define ADXB_EvokeExpandMono configure_and_request_ADXB_mono_predictor_output_window_candidate
+#define ADXB_EvokeDecode admit_ADXB_predictor_block_count_against_input_output_and_sample_budgets_candidate
 #include "dw4/cri/adxb_ob.h" /* Outbreak's layout */
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-/* Outbreak's ADXPD_EntryMono (the asm's func_00134CE0): no right-channel buffer */
-int func_00134CE0(AdxPdObj *pd, unsigned char *ibuf, int nblk, short *obuf);
+/* Outbreak's ADXPD_EntryMono (the asm's configure_idle_ADX_predictor_mono_input_count_and_output_candidate): no right-channel buffer */
+int configure_idle_ADX_predictor_mono_input_count_and_output_candidate(AdxPdObj *pd, unsigned char *ibuf, int nblk, short *obuf);
 void ADXB_EvokeExpandSte(AdxbObj *obj, int n);
 
 // src: DW4 src/cri/adxb.c ADXB_EvokeExpandMono
@@ -19,7 +19,7 @@ void ADXB_EvokeExpandMono(AdxbObj *obj, int n) {
     AdxDecPara *buf;
     buf = &obj->dp;
     pd = obj->xpd;
-    func_00134CE0(pd, (unsigned char *)buf->ibuf, n, buf->pcmbuf + buf->wpos);
+    configure_idle_ADX_predictor_mono_input_count_and_output_candidate(pd, (unsigned char *)buf->ibuf, n, buf->pcmbuf + buf->wpos);
     ADXPD_Start(pd);
 }
 

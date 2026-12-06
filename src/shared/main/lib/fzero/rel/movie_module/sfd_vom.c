@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/sfd_vom.c. */
 #define fn_12_21D70 SFBUF_VfrmAddRead
-#define fn_12_2FB5C func_00178D10
+#define fn_12_2FB5C Sofdec_release_video_output_picture_through_selected_input_stream_candidate
 #include "fzero/sofdec/sfd_handle.h"
 
 typedef struct SfdFrameTime SfdFrameTime;

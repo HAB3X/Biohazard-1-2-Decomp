@@ -29,7 +29,7 @@ typedef struct {
 typedef struct {
     s8 set;             /* 0x0: which of the character's motion sets */
     u8 unk1;
-    s8 unk2;            /* 0x2: (nonzero) func_005A50F0 */
+    s8 unk2;            /* 0x2: (nonzero) or_packed_low_and_high_nibbles_into_two_primary_animation_channel_flags_candidate */
     s8 unk3;            /* 0x3: its D_006E7C30 entry */
     s8 unk4;            /* 0x4: its D_006E7C50 entry (the move per frame) */
     u8 unk5;            /* 0x5 */
@@ -156,50 +156,50 @@ extern u8 D_006E5940[];         /* (WeaponMot entries, flags first) */
 extern ItemObjRef D_003967EC[];
 extern WeaponSound D_006E5946[];
 
-s32 func_005A4390(DrawObjFull *o);
+s32 override_actor_motion_for_flag80_candidate(DrawObjFull *o);
 void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b);
-void func_005A50F0(DrawObjFull *o, s32 a);
-s32 func_0055B6D0(DrawObjFull *o, void *ms, s32 motion, u16 layer, f32 start, f32 blend);
+void or_packed_low_and_high_nibbles_into_two_primary_animation_channel_flags_candidate(DrawObjFull *o, s32 a);
+s32 configure_actor_animation_track_candidate(DrawObjFull *o, void *ms, s32 motion, u16 layer, f32 start, f32 blend);
 void *memset(void *p, s32 c, u32 n);
 DrawObjFull *Char_Get(u8 a, u8 b);
 void flmatCopy(f32 *dst, const f32 *src);
-void func_005A3A70(DrawObjFull *o, u16 layer);
-s32 func_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-void func_001B7410(DrawObjFull *o, s8 se);
-void func_001B7250(DrawObjFull *o, s32 se);
-void func_001B71C0(DrawObjFull *o, s32 se);
-void func_001B7310(DrawObjFull *o, u16 se);
-void func_005A81A0(void);
-void func_00565B30(DrawObjFull *o, s32 a);
-void func_005A9960(DrawObjFull *o, u8 a, s32 b);
+void copy_track_specific_model_node_transforms_to_secondary_bank_candidate(DrawObjFull *o, u16 layer);
+s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
+void request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(DrawObjFull *o, s8 se);
+void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 se);
+void request_class_one_actor_sound_in_bank_thirteen_candidate(DrawObjFull *o, s32 se);
+void request_resource_qualified_actor_sound_or_class_one_event_remap_candidate(DrawObjFull *o, u16 se);
+void expire_resource_visual_task_when_timer_or_owner_action_gate_fails_candidate(void);
+void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjFull *o, s32 a);
+void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, u8 a, s32 b);
 void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item);
-void func_00682090(DrawObjFull *o, s32 a);
+void select_actor_weapon_wmd_channel_set_and_reset_curve_completion_candidate(DrawObjFull *o, s32 a);
 void flmatMakeScale(f32 x, f32 y, f32 z, Mat44 *m);
 void flmatInit(Mat44 *m);
 void flmatSetXYZ33(f32 rx, f32 ry, f32 rz, Mat44 *m);
 void flmatGetTrans(f32 *out, const Mat44 *m);
 void flmatMul2(Mat44 *a, const Mat44 *b);
 void flmatCopy33(Mat44 *dst, void *src);
-void func_005AC3D0(s32 a, Mat44 *m, f32 *pos, s32 b);
-void func_005AC6E0(DrawObjFull *o);
+void dispatch_actor_contact_effect_type_to_bounded_emission_helpers_candidate(s32 a, Mat44 *m, f32 *pos, s32 b);
+void construct_random_quarter_turn_surface_mark_unless_actor_below_type81_surface_candidate(DrawObjFull *o);
 void Player_PutAwayHandItem(DrawObjFull *o);
-void func_005B8FB0(DrawObjFull *o, s32 b);
-void func_005B93D0(DrawObjFull *o, s32 b);
-void func_00556AE0(f32 *pos);
-void func_0055E400(DrawObjFull *o, void *mtx, s32 n);
-void *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
-void func_00622590(void *e);
+void allocate_room_gated_owner_effect_type10_variant_candidate(DrawObjFull *o, s32 b);
+void spawn_actor_surface_height_effects_by_mode_candidate(DrawObjFull *o, s32 b);
+void construct_resource22_effect_only_in_scenario18_region43_or44(f32 *pos);
+void construct_type7_local_flight_effect_from_mapped_style_and_matrix_y_axis_bearing(DrawObjFull *o, void *mtx, s32 n);
+void *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
+void follow_owner_point_1f0_and_initialize_class_dependent_effect_sound_once(void *e);
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
 void func_00341EB0(void);       /* (SUBMAIN.BIN) the shot's draw */
 Shot *func_00551E30(s32 last);
 u32 *ItemSlot_GetInfo(u8 i);    /* (an ItemInfo: its flags first) */
 void Shot_Update(Shot *s);
-void func_00552BA0(Shot *s);
-void func_00552BB0(Shot *s);
-void func_00552BF0(Shot *s);
-void func_00552CF0(Shot *s);
-void func_00552DF0(Shot *s);
-void func_00552FA0(Shot *s);
+void clear_pose_work_active_and_render_flags_then_return_pool_record(Shot *s);
+void enable_pose_work_render_flag_on_initial_update_only(Shot *s);
+void replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact_effect(Shot *s);
+void follow_linked_resource_pose_until_contact_loss_or_owner_stop_flag(Shot *s);
+void advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contact(Shot *s);
+void launch_pose_arc_toward_selected_actor_then_emit_four_landing_children(Shot *s);
 void func_005531F0(Shot *s);
 void func_00553300(Shot *s);
 void func_00553390(Shot *s);
@@ -208,10 +208,10 @@ void func_00553990(Shot *s);
 void func_005539F0(Shot *s);
 void func_00553E80(Shot *s);
 void func_00553EF0(Shot *s);
-void func_00553FD0(Shot *s);
-void func_00554280(Shot *s);
-void func_00554440(Shot *s);
-void func_005544E0(Shot *s);
+void advance_fifty_unit_pose_projectile_then_select_contact_replacement_and_release(Shot *s);
+void launch_owner_state_dependent_pose_work_then_release_below_floor(Shot *s);
+void spawn_effect55_and_scene_position_response_then_count_down_hidden_pose_work(Shot *s);
+void create_secondary_follow_work_then_walk_pose_on_floor_with_fixed_offset(Shot *s);
 
 /* The motion for id (0x1000s: plain, 0x2000s: by weapon and condition, 0x3000s: by
    condition; the condition is 3 when poisoned or bleeding, 0 with status 0x20). */
@@ -253,7 +253,7 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
     s16 alt;
     s32 flags = o->unkBA4;
 
-    if ((o->unkBA0 & 0x80) && func_005A4390(o) != 0) {
+    if ((o->unkBA0 & 0x80) && override_actor_motion_for_flag80_candidate(o) != 0) {
         return;
     }
     o->unkB9C = o->unkB9B;
@@ -348,7 +348,7 @@ void Char_UnpackMotionRef(DrawObjFull *o, MotInfo *info, MotRef *m) {
    second skeleton (model unk4). */
 
 /* likely: Char_CopyLayerBones (high; copies the bones a motion layer moves to the second skeleton; not applied: a netwk comment names it, and the rename tool would add the symbol to netwk) */
-void func_005A3A70(DrawObjFull *o, u16 layer) {
+void copy_track_specific_model_node_transforms_to_secondary_bank_candidate(DrawObjFull *o, u16 layer) {
     u8 i;
     Slot1468 *m;
     FlBone **src;
@@ -632,7 +632,7 @@ void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
         }
     }
     if (info.unk2 != 0) {
-        func_005A50F0(o, info.unk2);
+        or_packed_low_and_high_nibbles_into_two_primary_animation_channel_flags_candidate(o, info.unk2);
     }
     set = Char_GetMotionSet(o, info.set);
     if (set == NULL) {
@@ -645,19 +645,19 @@ void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
         o->unkBA4 &= ~2;
         b = 0.0f;
     }
-    func_0055B6D0(o, set, info.frame1, 1, info.frame1 != 0 ? a : FIELD(o, f32, 0x204), b);
-    func_0055B6D0(o, set, info.frame0, 0, info.frame0 != 0 ? a : o->unk1E4, b);
+    configure_actor_animation_track_candidate(o, set, info.frame1, 1, info.frame1 != 0 ? a : FIELD(o, f32, 0x204), b);
+    configure_actor_animation_track_candidate(o, set, info.frame0, 0, info.frame0 != 0 ? a : o->unk1E4, b);
     FIELD(o, s16, 0x212) = info.frame1;
     FIELD(o, s16, 0x1F2) = info.frame0;
-    func_00192500(FIELD(o->model, void *, 0x820), 2);
-    func_00192500(FIELD(o->model, void *, 0x820), 3);
-    func_00192500(FIELD(o->model, void *, 0x820), 4);
+    find_and_clear_animation_track_links(FIELD(o->model, void *, 0x820), 2);
+    find_and_clear_animation_track_links(FIELD(o->model, void *, 0x820), 3);
+    find_and_clear_animation_track_links(FIELD(o->model, void *, 0x820), 4);
     memset(&FIELD(o, u8, 0x224), 0, 0x20);
     memset(&FIELD(o, u8, 0x244), 0, 0x20);
     memset(&FIELD(o, u8, 0x264), 0, 0x20);
-    func_0055B6D0(o, set, info.frame1, 2, a, b);
-    func_0055B6D0(o, set, info.frame1, 3, a, b);
-    func_0055B6D0(o, set, info.frame1, 4, a, b);
+    configure_actor_animation_track_candidate(o, set, info.frame1, 2, a, b);
+    configure_actor_animation_track_candidate(o, set, info.frame1, 3, a, b);
+    configure_actor_animation_track_candidate(o, set, info.frame1, 4, a, b);
     if (o->type == 0) {
         o->unkCE3 = o->unkB99 != 0 ? info.unk6 : info.unk5;
         o->unkCE2 = 0;
@@ -669,62 +669,62 @@ void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
 
 /* A footstep: sound se, then one of 12/13. */
 void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
-    if (func_00543460(o, 1, frame, speed)) {
-        func_001B7410(o, se);
-        func_001B7250(o, (func_001ADEF0(1) & 0xFFFF) % 2 + 12);
+    if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
+        request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(o, se);
+        request_class_zero_actor_sound_from_identity_bank_candidate(o, (func_001ADEF0(1) & 0xFFFF) % 2 + 12);
     }
 }
 
 /* MotEvent_Footstep on layer 0. */
 void MotEvent_Footstep0(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
-    if (func_00543460(o, 0, frame, speed)) {
-        func_001B7410(o, se);
-        func_001B7250(o, (func_001ADEF0(1) & 0xFFFF) % 2 + 12);
+    if (animation_event_crosses_frame_candidate_00543460(o, 0, frame, speed)) {
+        request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(o, se);
+        request_class_zero_actor_sound_from_identity_bank_candidate(o, (func_001ADEF0(1) & 0xFFFF) % 2 + 12);
     }
 }
 
 /* Sound base (or one of the n from it). */
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
-    if (func_00543460(o, 1, frame, speed)) {
+    if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
         if (n != 0) {
-            func_001B7250(o, (u16)base + (u16)func_001ADEF0(1) % (u16)n);
+            request_class_zero_actor_sound_from_identity_bank_candidate(o, (u16)base + (u16)func_001ADEF0(1) % (u16)n);
         } else {
-            func_001B7250(o, (u16)base);
+            request_class_zero_actor_sound_from_identity_bank_candidate(o, (u16)base);
         }
     }
 }
 
-/* MotEvent_Sound through func_001B71C0. */
-void func_00565950(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
-    if (func_00543460(o, 1, frame, speed)) {
+/* MotEvent_Sound through request_class_one_actor_sound_in_bank_thirteen_candidate. */
+void emit_alternate_actor_audio_range_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
+    if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
         if (n != 0) {
-            func_001B71C0(o, (u16)base + (u16)func_001ADEF0(1) % (u16)n);
+            request_class_one_actor_sound_in_bank_thirteen_candidate(o, (u16)base + (u16)func_001ADEF0(1) % (u16)n);
         } else {
-            func_001B71C0(o, (u16)base);
+            request_class_one_actor_sound_in_bank_thirteen_candidate(o, (u16)base);
         }
     }
 }
 
-/* Motion event: func_001B7310's sound se. */
-void func_005659F0(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed) {
-    if (func_00543460(o, 1, frame, speed)) {
-        func_001B7310(o, se);
+/* Motion event: request_resource_qualified_actor_sound_or_class_one_event_remap_candidate's sound se. */
+void emit_actor_1b8c70_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed) {
+    if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
+        request_resource_qualified_actor_sound_or_class_one_event_remap_candidate(o, se);
     }
 }
 
-/* The weapon in hand's effect (func_005A81A0's) gets its timer set. */
-void func_00565A50(s32 frame, DrawObjFull *o, f32 speed) {
+/* The weapon in hand's effect (expire_resource_visual_task_when_timer_or_owner_action_gate_fails_candidate's) gets its timer set. */
+void create_actor_effect_callback_after_resource_frame_crossing_candidate(s32 frame, DrawObjFull *o, f32 speed) {
     s16 *p;
 
-    if (func_00543460(o, 1, frame, speed) && o->unkC7C != 0 && (p = func_00543800(o, func_005A81A0)) != NULL) {
+    if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed) && o->unkC7C != 0 && (p = create_callback_task(o, expire_resource_visual_task_when_timer_or_owner_action_gate_fails_candidate)) != NULL) {
         p[6] = D_00306590.unkC ? 0x20 : 0x40;
     }
 }
 
-/* Motion event: func_00565B30(o, a). */
-void func_00565BC0(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
-    if (func_00543460(o, 1, frame, speed)) {
-        func_00565B30(o, a);
+/* Motion event: emit_model_node_audio_selected_by_kind_and_surface_table_candidate(o, a). */
+void emit_model_node_audio_selector_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
+    if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
+        emit_model_node_audio_selected_by_kind_and_surface_table_candidate(o, a);
     }
 }
 
@@ -732,12 +732,12 @@ void func_00565BC0(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
 void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed) {
     u8 k;
 
-    if (func_00543460(o, 1, frame, speed)) {
+    if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
         switch ((u16)what) {
         case 1:
             k = D_006E5944[(u16)o->unkCA8].unk1[1];
             o->unkF4[0x115 - 0xF4] &= ~1;
-            func_005A9960(o, k, 0);
+            attach_contact_descriptor_from_three_banks_to_owner_packet(o, k, 0);
             break;
         case 2:
             o->unkF4[0x115 - 0xF4] &= ~1;
@@ -748,7 +748,7 @@ void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed) {
             break;
         case 0:
             o->unkF4[0x115 - 0xF4] &= ~1;
-            func_005A9960(o, b, 0);
+            attach_contact_descriptor_from_three_banks_to_owner_packet(o, b, 0);
             break;
         }
     }
@@ -764,7 +764,7 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) 
     f32 v[4];
     f32 pos[4];
 
-    if (func_00543460(o, 1, frame, speed)) {
+    if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
         switch ((u16)a) {
         case 0:
             if ((u8)D_0048BF60.unk60 != 0 && o->type == 2 && o->kind == 1) {
@@ -779,8 +779,8 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) 
             flmatMul2(&m, bones[(u16)b]);
             flmatGetTrans(pos, &m);
             flmatMakeScale(1.0f, 1.0f, 1.0f, &m);
-            func_005AC3D0(0, &m, pos, 1);
-            func_005AC6E0(o);
+            dispatch_actor_contact_effect_type_to_bounded_emission_helpers_candidate(0, &m, pos, 1);
+            construct_random_quarter_turn_surface_mark_unless_actor_below_type81_surface_candidate(o);
             return;
         case 1:
             o->unkBA0 |= 0x80000000;
@@ -788,18 +788,18 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) 
             break;
         case 6:
             if (D_00306590.unk1A == 0x23) {
-                func_005B8FB0(o, (u16)b);
+                allocate_room_gated_owner_effect_type10_variant_candidate(o, (u16)b);
             }
             break;
         case 3:
-            func_005B93D0(o, (u16)b);
+            spawn_actor_surface_height_effects_by_mode_candidate(o, (u16)b);
             break;
         case 2:
-            func_00556AE0(o->unk38);
+            construct_resource22_effect_only_in_scenario18_region43_or44(o->unk38);
             break;
         case 4:
             if (D_003967D0[o->unkC7C].obj != NULL) {
-                func_0055E400(o, D_003967D0[o->unkC7C].obj + 0x1C0, o->unkCA8 - 1);
+                construct_type7_local_flight_effect_from_mapped_style_and_matrix_y_axis_bearing(o, D_003967D0[o->unkC7C].obj + 0x1C0, o->unkCA8 - 1);
             }
             break;
         case 5:
@@ -807,7 +807,7 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) 
             if (obj != NULL) {
                 flmatInit(&m);
                 flmatCopy33(&m, (u8 *)o + 0x50);
-                e = func_00620DB0(&m, pos, 0xFF, (u16)b, 0, 0x1A193, func_00622590);
+                e = create_child_render_work_and_optional_parent_matrix_candidate(&m, pos, 0xFF, (u16)b, 0, 0x1A193, follow_owner_point_1f0_and_initialize_class_dependent_effect_sound_once);
                 if (e != NULL) {
                     e[9] = (u32)o;
                     e[10] = (u32)obj;
@@ -819,46 +819,46 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) 
 }
 #endif
 
-/* Motion event: func_00682090 with 1-3 for what 2-4; what 5 runs it with 0 once, for flag 0x100000. */
-void func_00566090(s32 frame, DrawObjFull *o, s32 what, f32 speed) {
-    if (func_00543460(o, 1, frame, speed)) {
+/* Motion event: select_actor_weapon_wmd_channel_set_and_reset_curve_completion_candidate with 1-3 for what 2-4; what 5 runs it with 0 once, for flag 0x100000. */
+void dispatch_actor_6b4420_control_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 what, f32 speed) {
+    if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
         switch ((u16)what) {
         case 0:
         case 1:
             break;
         case 5:
             if (o->unkBA4 & 0x100000) {
-                func_00682090(o, 0);
+                select_actor_weapon_wmd_channel_set_and_reset_curve_completion_candidate(o, 0);
                 o->unkBA4 &= ~0x100000;
             }
             break;
         case 2:
-            func_00682090(o, 1);
+            select_actor_weapon_wmd_channel_set_and_reset_curve_completion_candidate(o, 1);
             break;
         case 3:
-            func_00682090(o, 2);
+            select_actor_weapon_wmd_channel_set_and_reset_curve_completion_candidate(o, 2);
             break;
         case 4:
-            func_00682090(o, 3);
+            select_actor_weapon_wmd_channel_set_and_reset_curve_completion_candidate(o, 3);
             break;
         }
     }
 }
 
-/* Motion event: func_001B6FD0's sound a at o. */
-void func_00565C20(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
-    if (func_00543460(o, 1, frame, speed)) {
-        func_001B6FD0(o->unk38, a);
+/* Motion event: request_scenario_remapped_bank_two_sound_with_optional_position_candidate's sound a at o. */
+void emit_position_audio_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
+    if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
+        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(o->unk38, a);
     }
 }
 
-/* func_005661C0 (not in C yet): the motion events (sounds, effects, steps at given frames) of the players' own
-   motions, by layer 0's motion (0x1F2) and then layer 1's (0x212); the rest in func_0056E7D0. */
+/* dispatch_actor_two_motion_banks_audio_and_effect_frame_schedules_candidate (not in C yet): the motion events (sounds, effects, steps at given frames) of the players' own
+   motions, by layer 0's motion (0x1F2) and then layer 1's (0x212); the rest in dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate. */
 
-/* func_0056E7D0 (not in C yet): the rest of the players' motion events, by layer 1's motion. */
+/* dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate (not in C yet): the rest of the players' motion events, by layer 1's motion. */
 
 /* Motion events of one character's own motions (layer 1's, then layer 0's). */
-void func_005BB880(DrawObjFull *o, f32 speed) {
+void emit_motion212_specific_frame_events_set_a_candidate(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         MotEvent_Footstep(0x1E, o, 0, speed);
@@ -1008,7 +1008,7 @@ void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
         *(Vec3 *)s->pos = *(Vec3 *)(h->obj + 0x200);
         s->mtx = *(Mat44 *)(h->obj + 0x1C0);
         *(Rot4 *)s->rot = *(Rot4 *)&o->unk90;
-        func_005A9960((DrawObjFull *)s, D_006E5946[w].v, 0);
+        attach_contact_descriptor_from_three_banks_to_owner_packet((DrawObjFull *)s, D_006E5946[w].v, 0);
         return;
     }
     f = *(u32 *)(D_006E5940 + w * 0x44);   /* 0x10: three frames, 0x10400: from the item, 0x100000: kind 0xF */
@@ -1017,7 +1017,7 @@ void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
         s->life = -1;
         *(Vec3 *)s->pos = *(Vec3 *)(h->obj + 0x200);
         s->mtx = *(Mat44 *)(h->obj + 0x1C0);
-        func_005A9960((DrawObjFull *)s, D_006E5946[w].v, 0);
+        attach_contact_descriptor_from_three_banks_to_owner_packet((DrawObjFull *)s, D_006E5946[w].v, 0);
         return;
     }
     if (f & 0x10) {
@@ -1031,7 +1031,7 @@ void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
         s->weapon = w;
         s->life = -1;
     }
-    func_005A9960((DrawObjFull *)s, D_006E5946[w].v, 0);
+    attach_contact_descriptor_from_three_banks_to_owner_packet((DrawObjFull *)s, D_006E5946[w].v, 0);
 }
 
 /* A shot's frame: it ends when its life runs out, else it flies by its kind. File 2 drops kind 10 and adds 21, 22
@@ -1057,7 +1057,7 @@ void func_005542A0(Shot *s);
 
 void Shot_Update(Shot *s) {
     if (--s->life == 0) {
-        func_00552BA0(s);
+        clear_pose_work_active_and_render_flags_then_return_pool_record(s);
         return;
     }
     switch (s->kind) {
@@ -1065,7 +1065,7 @@ void Shot_Update(Shot *s) {
         func_00552600(s);
         break;
     case 1:
-        func_00552BF0(s);
+        replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact_effect(s);
         break;
     case 2:
         func_00552730(s);
@@ -1080,7 +1080,7 @@ void Shot_Update(Shot *s) {
         func_00552600(s);
         break;
     case 6:
-        func_00552DF0(s);
+        advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contact(s);
         break;
     case 7:
         break;
@@ -1093,7 +1093,7 @@ void Shot_Update(Shot *s) {
         func_00553EF0(s);
         break;
     case 12:
-        func_00552FA0(s);
+        launch_pose_arc_toward_selected_actor_then_emit_four_landing_children(s);
         break;
     case 13:
         func_005531F0(s);
@@ -1102,7 +1102,7 @@ void Shot_Update(Shot *s) {
         func_00553300(s);
         break;
     case 15:
-        func_00553FD0(s);
+        advance_fifty_unit_pose_projectile_then_select_contact_replacement_and_release(s);
         break;
     case 16:
         func_00553390(s);
@@ -1111,13 +1111,13 @@ void Shot_Update(Shot *s) {
         func_005534E0(s);
         break;
     case 18:
-        func_00554280(s);
+        launch_owner_state_dependent_pose_work_then_release_below_floor(s);
         break;
     case 19:
         func_00553990(s);
         break;
     case 20:
-        func_00554440(s);
+        spawn_effect55_and_scene_position_response_then_count_down_hidden_pose_work(s);
         break;
     case 21:
         func_00553F40(s);
@@ -1144,44 +1144,44 @@ void Shot_Update(Shot *s) {
 #else
 void Shot_Update(Shot *s) {
     if (--s->life == 0) {
-        func_00552BA0(s);
+        clear_pose_work_active_and_render_flags_then_return_pool_record(s);
 
         return;
     }
 
     switch (s->kind) {
     case 0:
-        func_00552BB0(s);
+        enable_pose_work_render_flag_on_initial_update_only(s);
 
         break;
 
     case 1:
-        func_00552BF0(s);
+        replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact_effect(s);
 
         break;
 
     case 2:
-        func_00552CF0(s);
+        follow_linked_resource_pose_until_contact_loss_or_owner_stop_flag(s);
 
         break;
 
     case 3:
-        func_00552BB0(s);
+        enable_pose_work_render_flag_on_initial_update_only(s);
 
         break;
 
     case 4:
-        func_00552BB0(s);
+        enable_pose_work_render_flag_on_initial_update_only(s);
 
         break;
 
     case 5:
-        func_00552BB0(s);
+        enable_pose_work_render_flag_on_initial_update_only(s);
 
         break;
 
     case 6:
-        func_00552DF0(s);
+        advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contact(s);
 
         break;
 
@@ -1207,7 +1207,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 12:
-        func_00552FA0(s);
+        launch_pose_arc_toward_selected_actor_then_emit_four_landing_children(s);
 
         break;
 
@@ -1222,7 +1222,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 15:
-        func_00553FD0(s);
+        advance_fifty_unit_pose_projectile_then_select_contact_replacement_and_release(s);
 
         break;
 
@@ -1237,7 +1237,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 18:
-        func_00554280(s);
+        launch_owner_state_dependent_pose_work_then_release_below_floor(s);
 
         break;
 
@@ -1247,12 +1247,12 @@ void Shot_Update(Shot *s) {
         break;
 
     case 20:
-        func_00554440(s);
+        spawn_effect55_and_scene_position_response_then_count_down_hidden_pose_work(s);
 
         break;
 
     case 100:
-        func_005544E0(s);
+        create_secondary_follow_work_then_walk_pose_on_floor_with_fixed_offset(s);
 
         break;
     }

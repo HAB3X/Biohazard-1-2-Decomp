@@ -88,7 +88,7 @@ typedef struct NetBrowserWork {
     u8 unk4D05C[0x4DB70 - 0x4D05C];
     NetMemCell cells[0x200];                /* 0x4DB70 */
     u8 unk4F370[0x4F47C - 0x4F370];         /* 0x4F370: a name cache (NameCache_Release) */
-    u8 unk4F47C[0x4F588 - 0x4F47C];         /* 0x4F47C: a second name cache, also handed to func_0056E5B0 */
+    u8 unk4F47C[0x4F588 - 0x4F47C];         /* 0x4F47C: a second name cache, also handed to drain_used_browser_decoded_resource_cache_list */
     u8 unk4F588[0x4F694 - 0x4F588];         /* 0x4F588: the page history (bs_route_queue_back, _forward) */
     u8 unk4F694[0x4F7A0 - 0x4F694];         /* 0x4F694: the request queue (bs_request_queue_add) */
     u8 unk4F7A0[0x4F97C - 0x4F7A0];         /* 0x4F7A0 */
@@ -107,7 +107,7 @@ typedef struct NetBrowserWork {
     char *unk68DD0;                         /* 0x68DD0: the page to parse */
     u8 unk68DD4[0x68DD8 - 0x68DD4];
     u32 texHandle[20];                      /* 0x68DD8: the page textures, as MH2's BrowserWork.texHandle */
-    s16 texWidth[20];                       /* 0x68E28: their sizes (func_00577960 draws a whole texture) */
+    s16 texWidth[20];                       /* 0x68E28: their sizes (draw_browser_dynamic_graphic_rectangle_from_handle_tables draws a whole texture) */
     s16 texHeight[20];                      /* 0x68E50 */
     u8 unk68E78[0x68E7A - 0x68E78];
     s8 unk68E7A;                            /* 0x68E7A: which account fields the page edits (func_005D57A0) */

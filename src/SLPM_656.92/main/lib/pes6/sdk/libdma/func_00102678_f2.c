@@ -3,9 +3,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
-#define func_00102748 func_00102018
-#define func_00102788 func_00102058
-#define func_00102798 func_00102068
+#define func_00102748 classify_VU0_status_bits_in_priority_two_four_eight_one_candidate
+#define func_00102788 write_low16_VU0_micro_address_and_issue_vcallmsr_candidate
+#define func_00102798 read_low16_VU_control_vi26
 
 int func_00102748(void);
 void func_00102788(unsigned short addr);

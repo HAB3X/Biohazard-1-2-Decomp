@@ -2,7 +2,7 @@
 /* CRI ADX AU decoder functions. */
 #define D_00377004 skg_init_count
 #define D_003C7438 skg_prim_tbl
-#define func_00157B58 func_00124258
+#define func_00157B58 increment_adxb_key_module_reference_word_without_setup
 
 extern const short D_003C7438[1024];
 extern int D_00377004;

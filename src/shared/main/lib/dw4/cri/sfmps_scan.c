@@ -244,6 +244,6 @@ int sfmps_IsPrepEnd(SfdPly *hn, int ch)  {
     return 0;
 }
 
-void func_0016ADF0(void *hn) {
+void Sofdec_increment_program_context_word14_candidate(void *hn) {
     (*(int *)(*(char **)((char *)hn + 0x1AEC) + 0x14))++;
 }

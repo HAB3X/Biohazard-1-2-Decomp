@@ -84,20 +84,20 @@ s32 sceDread(s32 fd, IoDirent *buf);
 s32 sceDclose(s32 fd);
 u32 strlen(const char *s);
 char *strcpy(char *dst, const char *src);
-void func_001BC780(char *dst, const char *name);
-void func_001BC7C0(char *dst, const char *name);
-void func_001BC7D0(char *dst, const char *name, s32 key);
-s32 func_001BC5A0(void);
-s32 func_001BC6F0(void);
-s32 func_001BC720(s32 mode);
-s32 func_001BC770(void);
-void func_001B4340(s32 z);
-void func_001B4300(s32 size);
-void func_001B4370(s32 clut);
+void format_disc_resource_path_and_uppercase_filename_suffix(char *dst, const char *name);
+void format_pfs_zero_resource_path(char *dst, const char *name);
+void format_hdd_partition_path_with_deterministic_eight_character_suffix(char *dst, const char *name, s32 key);
+s32 clear_hdd_install_state_and_translate_partition_probe_errors(void);
+s32 probe_deterministically_named_hdd_partition_path_operation_six(void);
+s32 mount_named_hdd_partition_at_pfs_zero_with_original_mode_bits(s32 mode);
+s32 unmount_pfs_zero_through_file_rpc_path_operation_twenty_one(void);
+void set_active_font_draw_order_word78_candidate(s32 z);
+void set_active_font_line_and_glyph_advance_size_candidate(s32 size);
+void set_active_font_palette_index_word_candidate(s32 clut);
 void func_001BC600(s32 install);
-void func_001C07C0(u32 *msg, s32 x, s32 y);
-void func_001BBD30(HddJob *job, s32 err);
-void func_001BC530(HddJob *job, s32 err);
+void draw_message_line_list_expanding_fixed_space_token_and_truncating_return_marker_candidate(u32 *msg, s32 x, s32 y);
+void latch_hdd_install_minus_five_or_generic_error_and_cleanup(HddJob *job, s32 err);
+void abort_hdd_install_close_nonzero_global_handles_and_reprobe(HddJob *job, s32 err);
 
 /* Notes the size of each of the game's files on the disc and, when the HDD partition mounts, on it:
    D_0023BBB4 becomes 2 when one differs. */
@@ -106,17 +106,17 @@ void func_001BB6F0(void) {
     HddFile *f = D_00217390;
     s32 fd;
 
-    if (func_001BC720(1) >= 0) {
+    if (mount_named_hdd_partition_at_pfs_zero_with_original_mode_bits(1) >= 0) {
         D_0023BBB4 = 1;
     }
     for (; f->name != NULL; f++) {
-        func_001BC780(path, f->name);
+        format_disc_resource_path_and_uppercase_filename_suffix(path, f->name);
         while ((fd = sceOpen(path, 1, 0)) < 0) {
         }
         f->discSize = sceLseek(fd, 0, 2);
         sceClose(fd);
         if (D_0023BBB4 == 1) {
-            func_001BC7C0(path, f->name);
+            format_pfs_zero_resource_path(path, f->name);
             if ((fd = sceOpen(path, 1, 0)) >= 0) {
                 f->hddSize = sceLseek(fd, 0, 2);
                 sceClose(fd);
@@ -127,7 +127,7 @@ void func_001BB6F0(void) {
         }
     }
     if (D_0023BBB4 != 0) {
-        func_001BC770();
+        unmount_pfs_zero_through_file_rpc_path_operation_twenty_one();
     }
 }
 
@@ -217,7 +217,7 @@ s32 func_001BBA60(void) {
 
 /* Sets up the HDD install job in job: counts the files and the sectors they need, in clusters of unk10
    bytes, plus room for four more. */
-void func_001BBB60(HddJob *job) {
+void initialize_hdd_install_context_and_sector_progress_denominator(HddJob *job) {
     HddFile *f;
 
     D_0023BBBC = job;
@@ -242,11 +242,11 @@ void func_001BBB60(HddJob *job) {
 extern u8 D_003065CD[];         /* (Options) the language */
 extern u32 **D_0021ECA0[];      /* per language */
 
-u32 *func_001C0220(s32 id) {
+u32 *get_hdd_install_message_pointer_group_unchecked_candidate(s32 id) {
     return D_0021ECA0[D_003065CD[0]][id];
 }
 #else
-u32 *func_001C0220(s32 id) {
+u32 *get_hdd_install_message_pointer_group_unchecked_candidate(s32 id) {
     return D_002180B0[id];
 }
 #endif
@@ -255,9 +255,9 @@ u32 *func_001C0220(s32 id) {
 s32 func_001BB210(Task *t) {
     u16 pressed = D_003064D0[0];
 
-    func_001B4340(-2);
-    func_001B4300(20);
-    func_001B4370(0);
+    set_active_font_draw_order_word78_candidate(-2);
+    set_active_font_line_and_glyph_advance_size_candidate(20);
+    set_active_font_palette_index_word_candidate(0);
     switch (t->count) {
     case 0:
         switch (func_001BBA60()) {
@@ -294,9 +294,9 @@ s32 func_001BB210(Task *t) {
             if (pressed & 0xFFF0) {
                 return 0;
             }
-            func_001C07C0(func_001C0220(2), 0x30, 0x188);
+            draw_message_line_list_expanding_fixed_space_token_and_truncating_return_marker_candidate(get_hdd_install_message_pointer_group_unchecked_candidate(2), 0x30, 0x188);
         }
-        func_001C07C0(func_001C0220(7), 0x30, 0x138);
+        draw_message_line_list_expanding_fixed_space_token_and_truncating_return_marker_candidate(get_hdd_install_message_pointer_group_unchecked_candidate(7), 0x30, 0x138);
         break;
     case 0x5B:
         if (t->unkB[0] != 0) {
@@ -305,16 +305,16 @@ s32 func_001BB210(Task *t) {
             if (pressed & 0xFFF0) {
                 return 0;
             }
-            func_001C07C0(func_001C0220(2), 0x30, 0x188);
+            draw_message_line_list_expanding_fixed_space_token_and_truncating_return_marker_candidate(get_hdd_install_message_pointer_group_unchecked_candidate(2), 0x30, 0x188);
         }
-        func_001C07C0(func_001C0220(6), 0x30, 0x138);
+        draw_message_line_list_expanding_fixed_space_token_and_truncating_return_marker_candidate(get_hdd_install_message_pointer_group_unchecked_candidate(6), 0x30, 0x138);
         break;
     }
     return 1;
 }
 
 /* Runs the current job's step (D_00217420 by its state); its +0x38 to out, its +8 returned. -1: no job. */
-s32 func_001BBCC0(f32 *out) {
+s32 service_hdd_install_phase_and_export_progress_and_status(f32 *out) {
     HddJob *job = D_0023BBBC;
 
     if (job == NULL) {
@@ -325,25 +325,25 @@ s32 func_001BBCC0(f32 *out) {
     return job->unk8;
 }
 
-void func_001BBD30(HddJob *job, s32 err) {
+void latch_hdd_install_minus_five_or_generic_error_and_cleanup(HddJob *job, s32 err) {
     if (err == -5) {
         job->unk8 = -5;
     } else {
         job->unk8 = -99;
     }
-    func_001BC530(job, err);
+    abort_hdd_install_close_nonzero_global_handles_and_reprobe(job, err);
 }
 
 /* Steps the job: an answer other than 0 and -2 ends it with that error, otherwise the step counts on. */
-void func_001BBD60(HddJob *job) {
+void advance_hdd_install_after_partition_probe_zero_or_minus_two(HddJob *job) {
     s32 r;
 
-    switch (r = func_001BC6F0()) {
+    switch (r = probe_deterministically_named_hdd_partition_path_operation_six()) {
     case 0:
     case -2:
         break;
     default:
-        func_001BBD30(job, r);
+        latch_hdd_install_minus_five_or_generic_error_and_cleanup(job, r);
         return;
     }
     job->unk0++;
@@ -359,7 +359,7 @@ void func_001BBDC0(HddJob *job) {
     s32 n;
 
     if ((r = func_001BB800()) != 0) {
-        func_001BBD30(job, r);
+        latch_hdd_install_minus_five_or_generic_error_and_cleanup(job, r);
         return;
     }
     D_0023BBC8 = 0;
@@ -393,7 +393,7 @@ void func_001BBE80(HddJob *job) {
     s32 fd2;
     s32 r;
 
-    func_001BC780(path, D_00239FD8);
+    format_disc_resource_path_and_uppercase_filename_suffix(path, D_00239FD8);
     if ((fd = sceOpen(path, 1, 0)) >= 0) {
         size = sceLseek(fd, 0, 2);
         sceLseek(fd, 0, 0);
@@ -401,10 +401,10 @@ void func_001BBE80(HddJob *job) {
         sceClose(fd);
         job->unk30 = size;
         job->unk3C = job->unkC + (size + 0x3F) / 64 * 64;
-        func_001BC780(path, D_00239FDC);
+        format_disc_resource_path_and_uppercase_filename_suffix(path, D_00239FDC);
         /* match: the first uses read the call's result, later ones the saved descriptor */
         if ((r = fd2 = sceOpen(path, 1, 0)) < 0) {
-            func_001BBD30(job, r);
+            latch_hdd_install_minus_five_or_generic_error_and_cleanup(job, r);
             return;
         }
         size2 = sceLseek(r, 0, 2);
@@ -428,11 +428,11 @@ void func_001BBFC0(HddJob *job) {
     char *sub;
     s32 r;
 
-    func_001BC7D0(name, D_002321B0, 0x1234);
+    format_hdd_partition_path_with_deterministic_eight_character_suffix(name, D_002321B0, 0x1234);
     sprintf(arg, D_002321C8, name, D_00306690[i].name);
     if ((r = sceOpen(arg, 0x203)) < 0) {
     fail:
-        func_001BBD30(job, r);
+        latch_hdd_install_minus_five_or_generic_error_and_cleanup(job, r);
         return;
     }
     fd = r;
@@ -452,17 +452,17 @@ void func_001BBFC0(HddJob *job) {
 }
 
 /* Install step: formats the partition and mounts it, then starts the file copy. */
-void func_001BC130(HddJob *job) {
+void format_created_hdd_partition_mount_it_and_reset_copy_progress(HddJob *job) {
     char path[0x100];
     s32 r;
 
-    func_001BC7D0(path, D_002321B0, 0x1234);
+    format_hdd_partition_path_with_deterministic_eight_character_suffix(path, D_002321B0, 0x1234);
     if ((r = sceFormat(D_00232188, path, &job->unk10, 4)) < 0) {
     fail:
-        func_001BBD30(job, r);
+        latch_hdd_install_minus_five_or_generic_error_and_cleanup(job, r);
         return;
     }
-    if (func_001BC720(0) < 0) {
+    if (mount_named_hdd_partition_at_pfs_zero_with_original_mode_bits(0) < 0) {
         goto fail;
     }
     job->unk0++;
@@ -475,7 +475,7 @@ void func_001BC130(HddJob *job) {
 }
 
 /* Install step: makes a directory and writes into it each file of the second loaded pack. */
-void func_001BC1E0(HddJob *job) {
+void create_installed_resource_directory_and_write_bundle_descriptor_files(HddJob *job) {
     char path[0x80];
     s32 i;
     s32 count;
@@ -488,7 +488,7 @@ void func_001BC1E0(HddJob *job) {
     r = sceMkdir(path, 0x1FF);
     if (r < 0) {
     fail:
-        func_001BBD30(job, r);
+        latch_hdd_install_minus_five_or_generic_error_and_cleanup(job, r);
         return;
     }
     e = (s32 *)job->unk3C;
@@ -497,7 +497,7 @@ void func_001BC1E0(HddJob *job) {
     for (e += 2; i < count; i++) {
         offset = *e++;
         size = *e++;
-        func_001BC7C0(path, D_00217408[i]);
+        format_pfs_zero_resource_path(path, D_00217408[i]);
         if ((r = sceOpen(path, 0x602, 0x1B6)) < 0) {
             goto fail;
         }
@@ -510,7 +510,7 @@ void func_001BC1E0(HddJob *job) {
 
 /* Install step: copies the game's files from the disc, one block of unk14 bytes a call, keeping the
    percentage done in unk38. */
-void func_001BC2F0(HddJob *job) {
+void copy_disc_resource_files_to_hdd_in_chunks_and_publish_percentage(HddJob *job) {
     char path[0x100];
     HddFile *f;
     s32 r;
@@ -519,14 +519,14 @@ void func_001BC2F0(HddJob *job) {
     switch (job->unk4) {
     case 0:
         f = &job->files[job->unk24];
-        func_001BC780(path, f->name);
+        format_disc_resource_path_and_uppercase_filename_suffix(path, f->name);
         if ((r = sceOpen(path, 1, 0)) < 0) {
         fail:
-            func_001BBD30(job, r);
+            latch_hdd_install_minus_five_or_generic_error_and_cleanup(job, r);
             break;
         }
         job->unk28 = r;
-        func_001BC7C0(path, f->name);
+        format_pfs_zero_resource_path(path, f->name);
         if ((r = sceOpen(path, 0x602, 0x1B6)) < 0) {
             goto fail;
         }
@@ -560,7 +560,7 @@ void func_001BC2F0(HddJob *job) {
         if (++job->unk24 < job->count) {
             job->unk4 = 0;
         } else {
-            if ((r = func_001BC770()) < 0) {
+            if ((r = unmount_pfs_zero_through_file_rpc_path_operation_twenty_one()) < 0) {
                 goto fail;
             }
             job->unk0++;
@@ -570,13 +570,13 @@ void func_001BC2F0(HddJob *job) {
 }
 
 /* Install step: done. */
-void func_001BC510(HddJob *job) {
+void complete_hdd_install_and_publish_status_zero_progress_hundred(HddJob *job) {
     D_0023BBB4 = 1;
     job->unk8 = 0;
     job->unk38 = 100.0f;
 }
 
-void func_001BC530(HddJob *arg, s32 err) {
+void abort_hdd_install_close_nonzero_global_handles_and_reprobe(HddJob *arg, s32 err) {
     HddJob *job;
 
     D_0023BBB4 = 2;
@@ -588,7 +588,7 @@ void func_001BC530(HddJob *arg, s32 err) {
         if (job->unk2C != 0) {
             sceClose(job->unk2C);
         }
-        func_001BC770();
-        func_001BC5A0();
+        unmount_pfs_zero_through_file_rpc_path_operation_twenty_one();
+        clear_hdd_install_state_and_translate_partition_probe_errors();
     }
 }

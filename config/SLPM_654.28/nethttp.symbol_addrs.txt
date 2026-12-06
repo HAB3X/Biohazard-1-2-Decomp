@@ -3417,8 +3417,6 @@ D_0072072C = 0x0072072C;
 D_00720730 = 0x00720730;
 // src: DW4
 mpvhook_fn_IsDecodable = 0x007186C0;
-func_006C5BA8 = 0x006C5BA8; // type:func
-func_006C5C58 = 0x006C5C58; // type:func
 // src: MH1-SYM Monster Hunter's name; it lies right before HttpTaskCleanup as there and sets libhttp and its CA up
 HttpTaskInitialize = 0x00712860; // type:func
 // src: MH1-SYM Monster Hunter's name; follows HttpTaskCleanup as there and hands out a free transfer slot
@@ -3490,3 +3488,17 @@ X509_NAME_ENTRY_dup = 0x0070D3D8; // type:func
 X509v3_cleanup_extensions = 0x0070E370; // type:func
 // src: AUTOMOD-SYM neighbour match with the SSL library's symbols; fills the ssl3_enc slot of D_00718B60, the SSL 2 method record (version 2, ssl2_new), as its twin ssl23_data_init does for the SSLv23 record
 ssl2_data_init = 0x006F9540; // type:func
+// src: COMMUNITY unverified community label (probable)
+run_http_receive_worker_semaphore_loop_candidate = 0x006C5AF8; // type:func
+// src: COMMUNITY unverified community label (probable)
+run_http_send_worker_semaphore_loop_candidate = 0x006C5BA8; // type:func
+// src: COMMUNITY unverified community label (probable)
+http_receive_timeout_callback_advance_counter_and_wake_waiter_candidate = 0x006C5C58; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+decode_one_packed_bcd_byte_without_digit_validation = 0x007040F8; // type:func
+// called here, defined in game
+interrupt_to_c4_on_roster_c3_phase_two_else_consume_twenty_metric_units = 0x00558D10; // type:func
+// called here, defined in netwk
+clear_browser_base_url_scratch_buffer = 0x00575190; // type:func
+// called here, defined in netwk
+convert_euc_jp_style_string_to_shift_jis_in_place = 0x00575FC0; // type:func

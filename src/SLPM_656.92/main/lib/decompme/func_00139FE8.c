@@ -5,7 +5,7 @@
    here, and its data stays in the game's data. */
 
 #define conv_cmp_003DC578 dvci_conv_cmp
-#define dvci_charicmp func_00139FE8
+#define dvci_charicmp compare_filename_bytes_after_case_and_slash_folding_candidate
 
 typedef char s8;
 

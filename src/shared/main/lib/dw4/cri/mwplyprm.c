@@ -41,3 +41,22 @@ void mwPlySetReloadTime(MwsfdPly *ply, float ratio)  {
     }
     MWSFD_SetFlowLimit(ply, limit, cap);
 }
+
+extern char D_002214F8[]; /* the invalid-handle message */
+
+/* The playback speed as a factor, set on the stream in thousandths, rounded down. */
+// src: DW4 src/cri/mwplyprm.c mwPlySetFloatSpeed
+void mwPlySetFloatSpeed(MwsfdPly *ply, float speed) {
+    void *sfd;
+    double rounded;
+    int milli;
+
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(D_002214F8);
+        return;
+    }
+    sfd = mwPlyGetSfdHn(ply);
+    rounded = speed * 1000.0f + 0.5;
+    milli = (int)rounded;
+    SFD_SetSpeed(sfd, (milli > rounded) ? milli - 1 : milli);
+}

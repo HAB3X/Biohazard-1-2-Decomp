@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
-#define ADXKEY_Init func_00124258
+#define ADXKEY_Init increment_adxb_key_module_reference_word_without_setup
 #define adxkey_init_cnt skg_init_count
 #ifdef VERSION_F2   /* File 2's names for these */
 #define skg_tbl skg_prim_tbl

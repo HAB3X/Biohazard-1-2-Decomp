@@ -20,7 +20,7 @@ void func_0019EC90(u8 *p);
 
 
 // src: MVC2 src/w1910_d.c func_003F3770
-s32 func_001A41A0(s32 *d, u16 *s) {
+s32 decode_bm_magic_24bit_image_descriptor_candidate(s32 *d, u16 *s) {
     extern int func_003F5540(const char *, ...);
     extern u8 D_004BACB0[];
     extern u8 D_004BACF0[];

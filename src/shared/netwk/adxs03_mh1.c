@@ -85,12 +85,12 @@ void str_play_vol(int ch, int file, int vol);
 void str_play_f_vol(int ch, int file, int frames, int vol);
 void str_stop_all(void);
 
-void func_001B5F60(s16, s16);
-void func_001B6180(char *);
+void set_active_font_cursor_xy_second_entry_candidate(s16, s16);
+void format_variadic_text_into_stack_buffer_then_draw_default_font_candidate(char *);
 
 void Yn_Print(s32 x, s32 y, char *s) {
-    func_001B5F60(x, y);
-    func_001B6180(s);
+    set_active_font_cursor_xy_second_entry_candidate(x, y);
+    format_variadic_text_into_stack_buffer_then_draw_default_font_candidate(s);
 }
 
 /* Outbreak always asks for stereo: ADXT_SetOutputMono(0) (MH1: mode ^ 1) */

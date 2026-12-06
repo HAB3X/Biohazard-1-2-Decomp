@@ -4,8 +4,8 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
-#define ADXKEY_Finish func_0012D7A0
-#define ADXKEY_Init func_0012D780
+#define ADXKEY_Finish decrement_ADX_encoder_key_module_reference
+#define ADXKEY_Init increment_ADX_encoder_key_module_reference
 #include "dw4/string.h"
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/cri/adxenc.h"

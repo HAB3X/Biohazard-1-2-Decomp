@@ -88,7 +88,7 @@ typedef struct {
 
 #define ROOMSW ((RoomSw *)D_00470090)
 
-/* A task (func_00543800's, kind 5 in D_0023BDE8's list) that makes a kind-5 zone's effect
+/* A task (create_callback_task's, kind 5 in D_0023BDE8's list) that makes a kind-5 zone's effect
    at its point until event flag (or flag, bit 15) unk52 is set. */
 
 typedef struct {
@@ -99,7 +99,7 @@ typedef struct {
     u8 state;           /* 0x08 */
     u8 unk9[3];
     s16 timer;          /* 0x0C */
-    s16 unkE;           /* 0x0E: (func_005AD2D0's) the next wait, low 12 bits */
+    s16 unkE;           /* 0x0E: (spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate's) the next wait, low 12 bits */
     u8 unk10[4];
     void (*update)(void *t); /* 0x14 */
     s32 unk18;          /* 0x18 */
@@ -133,7 +133,7 @@ typedef struct {
     f32 v[3];
 } GlintVec;
 
-/* A task (func_00543800's) that turns room model `model` by the keyframes D_0023AB00 (with
+/* A task (create_callback_task's) that turns room model `model` by the keyframes D_0023AB00 (with
    D_0023AB04's timing) while go is 1, then puts the model's matrix back. */
 typedef struct {
     u8 unk0[6];
@@ -195,63 +195,63 @@ extern SwitchKey *D_0023AB04;
 extern u8 D_00713FC0[][0x800];  /* each player's weapon data */
 extern char D_0070BEE0[];       /* the weapon data file's name (%d) */
 
-void func_005ABA30(void *o);
-void func_005AB840(void *o);
-void func_005AB930(void *o);
+void reset_actor_contact_result_and_enqueue_collision_shape_with_cooldown_candidate(void *o);
+void transform_terminated_model_joint_collision_points_into_world_xyz_candidate(void *o);
+void transform_terminated_collision_points_by_actor_matrix50_candidate(void *o);
 void func_006206F0(u8 list);
 void Char_StepMove(void *o);
-void func_00606030(void);
+void walk_secondary_actor_list_apply_collision_and_surface_state_candidate(void);
 void RoomObj_AddAllCollision(void);
 void *memset(void *p, s32 c, u32 n);
-void func_006BCCC0(DrawObjFull *o, u8 *work, s16 i);
-void func_006BE2F0(DrawObjFull *o, u8 *work);
-u8 func_006BC150(DrawObjFull *o, u8 *work, u16 id, s8 i);
-void func_006BE5C0(void);
-void func_005A9CA0(void);
+void build_world_sphere_or_capsule_work_with_accumulated_horizontal_push_candidate(DrawObjFull *o, u8 *work, s16 i);
+void cache_actor_horizontal_collision_midpoint_half_length_and_heading_candidate(DrawObjFull *o, u8 *work);
+u8 select_deepest_admitted_actor_overlap_resolve_shape_pair_and_apply_candidate(DrawObjFull *o, u8 *work, u16 id, s8 i);
+void tick_active_numeric_kind_zero_auxiliary_collision_boundary_candidate(void);
+void clear_actor_contact_registration_count_and_sixty_four_pointer_slots_candidate(void);
 void func_00663560(void);
-void func_006833D0(u8 i);
-void func_005A7660(void);
+void choose_scene_slot_program_from_resource_type_and_room_variant_candidate(u8 i);
+void service_deferred_actor_cleanup_and_sixteen_scripted_interactions_candidate(void);
 void *Zone_FindDoor(u8 id);
-void *func_00551950(u8 id);
-void func_00682CC0(RoomSwitch *e, u8 *anim);
+void *find_linked_interaction_proxy_kind_one_by_id_candidate(u8 id);
+void evaluate_scene_slot_first_curve_segment_into_matrix_without_advancement_candidate(RoomSwitch *e, u8 *anim);
 void func_00540750(DrawObjFull *o);
-void func_00682810(u8 i);
-s32 func_005409B0(u16 id);
-void func_005A8DA0(ZoneTask *t);
+void tick_scene_slot_matrix_curve_and_scheduled_position_sound_candidate(u8 i);
+s32 test_byte_bank_flag_unbounded(u16 id);
+void run_periodic_random_effect_until_encoded_owner_flag_is_set_candidate(ZoneTask *t);
 s32 flConvertRtoS(f32 a);
 void flmatInit(f32 *m);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
-void func_00683D50(f32 *pos, u8 a, u16 b);
+void request_position_sound_with_scenario_slot_byte_or_event_half_candidate(f32 *pos, u8 a, u16 b);
 void ItemObj_Update(ItemObj *o);
-f32 func_006826A0(u8 *data, s16 frame, s32 n, s32 *end);
+f32 evaluate_float_time_pairs_linear_and_mark_end_candidate(u8 *data, s16 frame, s32 n, s32 *end);
 void flmatSetXYZ33(f32 rx, f32 ry, f32 rz, f32 *m);
 void flmatGetTrans(f32 *out, const f32 *m);
-void func_00682230(ItemObj *o);
+void tick_owned_weapon_instance_six_parts_six_wmd_channels_and_matrices_candidate(ItemObj *o);
 
-Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
+Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
 
-void func_00621DA0(Obj250L *e);
-void func_00622660(Obj250L *e);
-void func_005A7A60(u8 k);
-void func_005D3F50(TurnTask *t);
+void delay_effect_visibility_then_sample_and_apply_work_f0_child_rotation(Obj250L *e);
+void sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw(Obj250L *e);
+void unbind_model_slot_and_clear_external_pose_pointer(u8 k);
+void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTask *t);
 void func_00550220(s32 a, u8 b, s32 c);
 void func_005508A0(u8 a, s32 b);
 
-void func_0064FAD0(void) {
+void reset_room_entity_payload_and_owner_change_queue_counts(void) {
     ((s32 *)D_0070F8B0)[0] = 0;
     ((s32 *)D_0070F8B0)[1] = 0;
 }
 
-void func_005ABAC0(void) {
+void reset_and_transform_collision_points_for_eight_active_primary_actors_candidate(void) {
     DrawObjFull *p;
     u8 i;
 
     for (i = 0; i < 8; i++) {
         p = &D_00476DD0[i];
         if (p->active != 0) {
-            func_005ABA30(p);
-            func_005AB840(p);
+            reset_actor_contact_result_and_enqueue_collision_shape_with_cooldown_candidate(p);
+            transform_terminated_model_joint_collision_points_into_world_xyz_candidate(p);
         }
     }
 }
@@ -260,8 +260,8 @@ void func_005ABB40(void) {
     Npc *n;
 
     for (n = D_0023BE04; n != NULL; n = n->next) {
-        func_005ABA30(n);
-        func_005AB840(n);
+        reset_actor_contact_result_and_enqueue_collision_shape_with_cooldown_candidate(n);
+        transform_terminated_model_joint_collision_points_into_world_xyz_candidate(n);
     }
 }
 
@@ -269,16 +269,16 @@ void func_005ABB80(void) {
     DrawObjFull *t;
 
     for (t = D_0023BDF4; t != NULL; t = t->next) {
-        func_005ABA30(t);
+        reset_actor_contact_result_and_enqueue_collision_shape_with_cooldown_candidate(t);
         if (FIELD(t, s32, 0xC94) & 2) {
-            func_005AB930(t);
+            transform_terminated_collision_points_by_actor_matrix50_candidate(t);
         } else {
-            func_005AB840(t);
+            transform_terminated_model_joint_collision_points_into_world_xyz_candidate(t);
         }
     }
 }
 
-void func_00588C30(void) {
+void dispatch_active_callback_bank_zero_and_session_mode_extra_banks_candidate(void) {
     Job *j;
     s32 i;
     s32 k;
@@ -304,7 +304,7 @@ void func_00588C30(void) {
 }
 
 /* Start job `slot` of the given kind for `player` (offline) or for us. */
-void func_00588D30(u8 slot, u8 kind, void (*fn)(Job *j), u8 player) {
+void install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(u8 slot, u8 kind, void (*fn)(Job *j), u8 player) {
     u8 me;
     s32 p;
 
@@ -347,7 +347,7 @@ void CpSnd_pause_on(void) {
     func_006206F0(1);
 }
 
-void func_00543CA0(void) {
+void run_four_active_large_callbacks(void) {
     Obj1F0 *o;
     s32 i;
 
@@ -373,10 +373,10 @@ void func_005A9D20(void) {
         Char_StepMove(n);
     }
     D_0023BF48 = 0;
-    func_00606030();
+    walk_secondary_actor_list_apply_collision_and_surface_state_candidate();
 }
 
-void func_00560AF0(void) {
+void update_resource_instance_list_and_conditional_followup_candidate(void) {
     Updatable *o;
 
     if (D_0048BF60.unkCA != 0) {
@@ -392,7 +392,7 @@ void func_00560AF0(void) {
     }
 }
 
-void func_006BC030(void) {
+void tick_registered_actor_collision_shapes_and_auxiliary_boundary_candidate(void) {
     u8 work[0x40];
     HitEntry *h;
     s32 i;
@@ -409,19 +409,19 @@ void func_006BC030(void) {
         h = &D_00386650[i];
         o = h->obj;
         if (FIELD(o, s16 *, 0x1A8) != NULL && FIELD(o, s16 *, 0x1A8)[1] > 0) {
-            func_006BCCC0(o, work, i);
-            func_006BE2F0(o, work);
+            build_world_sphere_or_capsule_work_with_accumulated_horizontal_push_candidate(o, work, i);
+            cache_actor_horizontal_collision_midpoint_half_length_and_heading_candidate(o, work);
             if (h->unk0 != 0) {
-                func_006BC150(o, work, h->unk0, i);
+                select_deepest_admitted_actor_overlap_resolve_shape_pair_and_apply_candidate(o, work, h->unk0, i);
             }
         }
     }
-    func_006BE5C0();
-    func_005A9CA0();
+    tick_active_numeric_kind_zero_auxiliary_collision_boundary_candidate();
+    clear_actor_contact_registration_count_and_sixty_four_pointer_slots_candidate();
 }
 
 /* Clears byte 2 of the room's 16 texture animations (0x60 each at 0x4730). */
-void func_005A7630(void) {
+void clear_active_byte_in_sixteen_interaction_records(void) {
     s32 i;
 
     for (i = 0xF; i >= 0; i--) {
@@ -430,7 +430,7 @@ void func_005A7630(void) {
 }
 
 /* Sets the room's 0x80 words at 0x920 to -1. */
-void func_005A7AF0(void) {
+void reset_all_128_model_slot_style_words_to_minus_one(void) {
     s32 i;
 
     for (i = 0x7F; i >= 0; i--) {
@@ -438,7 +438,7 @@ void func_005A7AF0(void) {
     }
 }
 
-void func_005A78C0(void) {
+void apply_model_style_override_and_advance_interaction_records_candidate(void) {
     s32 i;
     u8 *g;
     u8 *f;
@@ -450,45 +450,45 @@ void func_005A78C0(void) {
             *(s32 *)(g + i * 4 + 0x920) = FIELD(g, s32, 0x894);
         }
     }
-    if (func_001B6980(0x64) != 0 && D_00306590.unk1A == 1 && D_00306590.unk1C == 0x19) {
+    if (return_disabled_resident_feature_query_zero_candidate(0x64) != 0 && D_00306590.unk1A == 1 && D_00306590.unk1C == 0x19) {
         func_00663560();
     }
     for (i = 0; i < 0x10; i++) {
         e = g + i * 0x60;
         if (*(f = e + 0x473B) != 0 && e[0x4733] == 0) {
-            func_006833D0(i);
+            choose_scene_slot_program_from_resource_type_and_room_variant_candidate(i);
             *f = 0;
         }
     }
-    func_005A7660();
+    service_deferred_actor_cleanup_and_sixteen_scripted_interactions_candidate();
     for (i = 0x17; i >= 0; i--) {
         *(s16 *)(D_00470090 + i * 2 + 0x4700) = 0;
     }
 }
 
 /* Clears bit n + 28 of D_003938E8. */
-void func_005AC1C0(s32 n) {
+void clear_indexed_upper_scene_render_mask_bit_candidate(s32 n) {
     D_003938E8[0] &= ~(0x1000 << (n + 0x10));
 }
 
 /* Sets bit n + 28 of D_003938E8. */
-void func_005AC1F0(s32 n) {
+void set_indexed_upper_scene_render_mask_bit_candidate(s32 n) {
     D_003938E8[0] |= 0x1000 << (n + 0x10);
 }
 
-void func_005A79E0(u8 k, Mat44 *m) {
+void bind_model_slot_to_external_pose_and_copy_current_pose(u8 k, Mat44 *m) {
     D_00472D00[k >> 5] |= 1 << (k & 0x1F);
     D_00472D10[k] = m;
     *m = D_00470BB0[k];
 }
 
-/* Switch id's zone (ids from 0x10 are pooled objects, func_00551950): *kind, *room and *bit as the
+/* Switch id's zone (ids from 0x10 are pooled objects, find_linked_interaction_proxy_kind_one_by_id_candidate): *kind, *room and *bit as the
    switch flags take them; 0 when there is none. */
-s32 func_005519C0(u8 id, u8 *kind, u8 *room, u8 *bit) {
+s32 unpack_linked_interaction_proxy_endpoint_bank_and_id_candidate(u8 id, u8 *kind, u8 *room, u8 *bit) {
     u8 *z;
 
     if (id >= 0x10) {
-        if ((z = func_00551950(id - 0x10)) == NULL) {
+        if ((z = find_linked_interaction_proxy_kind_one_by_id_candidate(id - 0x10)) == NULL) {
             return 0;
         }
     } else {
@@ -516,7 +516,7 @@ s32 func_005519C0(u8 id, u8 *kind, u8 *room, u8 *bit) {
 
 /* The state of the room's switch id: 1 / 2 / 3 by its flags (columns 2, 0, 3 of the room's row);
    else by its kind (4-6), 0 if the room has no such switch. */
-s32 func_00551C20(s32 id) {
+s32 classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(s32 id) {
     s32 bit = 1 << (u16)id;
     u16 room = D_00306590.unk1C;
     u16 *w;
@@ -549,7 +549,7 @@ s32 func_00551C20(s32 id) {
 
 /* Sets switch n up as its zone (kind 0 or 2) says, in state 1: its animation by type, its model
    and first key. */
-void func_00683590(s32 unused, u8 n) {
+void choose_scene_program_from_resource_type_and_descriptor_first_byte_candidate(s32 unused, u8 n) {
     RoomSwitch *e;
     SwitchZone *z;
     u8 model;
@@ -585,7 +585,7 @@ void func_00683590(s32 unused, u8 n) {
         e->anim = 0x17;
         break;
     }
-    func_005A79E0(model, &e->mtx);
+    bind_model_slot_to_external_pose_and_copy_current_pose(model, &e->mtx);
     e->model = model;
     e->state = 1;
     e->unk4 = 1;
@@ -599,7 +599,7 @@ void func_00683590(s32 unused, u8 n) {
 
 /* Starts switch n (when the room has it) as its zone says. */
 #ifdef NON_MATCHING   /* regalloc in the flag test; kind 0's loads scheduled differently */
-void func_00683A80(u8 n) {
+void commit_admitted_scene_program_terminal_first_segment_matrix_candidate(u8 n) {
     RoomSwitch *e;
     SwitchZone *z;
     u8 model;
@@ -646,7 +646,7 @@ void func_00683A80(u8 n) {
     default:
         return;
     }
-    func_005A79E0(model, &e->mtx);
+    bind_model_slot_to_external_pose_and_copy_current_pose(model, &e->mtx);
     e->model = model;
     e->state = 2;
     e->unk4 = 0;
@@ -656,18 +656,18 @@ void func_00683A80(u8 n) {
     e->step++;
     e->unk1 = D_006ED780[a[e->step]][0];
     e->unk9 = a[e->step] << 2;
-    func_00682CC0(e, a);
+    evaluate_scene_slot_first_curve_segment_into_matrix_without_advancement_candidate(e, a);
 }
 #endif
 
-void func_00683C90(u8 i) {
+void restart_current_scene_program_curve_group_at_existing_cursor_candidate(u8 i) {
     RoomSwitch *e = SWITCH(i);
 
     e->unk4 = 1;
     e->unk9 = D_006ED840[e->anim][e->step] << 2;
 }
 
-void func_00683CF0(u8 v, u8 i) {
+void restart_scene_slot_curve_from_direct_remap_selector_candidate(u8 v, u8 i) {
     RoomSwitch *e = SWITCH(i);
 
     e->unk4 = 1;
@@ -679,7 +679,7 @@ void func_00683CF0(u8 v, u8 i) {
 
 #pragma optimization_level 4
 
-void func_005A7660(void) {
+void service_deferred_actor_cleanup_and_sixteen_scripted_interactions_candidate(void) {
     s32 i;
     u8 p;
     u8 *a;
@@ -701,7 +701,7 @@ void func_005A7660(void) {
         }
     }
     for (i = 0; i < 0x10; i++) {
-        func_00682810(i);
+        tick_scene_slot_matrix_curve_and_scheduled_position_sound_candidate(i);
         if (ROOMSW->sw[i].state != 2) {
             continue;
         }
@@ -711,7 +711,7 @@ void func_005A7660(void) {
             if ((a + ROOMSW->sw[i].step)[1] != 0xFF) {
                 if (D_006ED780[c[1]][0] != 2) {
                     ROOMSW->sw[i].state = 1;
-                    func_00683CF0(a[ROOMSW->sw[i].step], i);
+                    restart_scene_slot_curve_from_direct_remap_selector_candidate(a[ROOMSW->sw[i].step], i);
                 }
             } else {
                 ROOMSW->sw[i].unk1 = D_006ED780[c[-1]][1];
@@ -723,7 +723,7 @@ void func_005A7660(void) {
             if (*c != 0xFF) {
                 ROOMSW->sw[i].unk1 = D_006ED780[*c][0];
                 ROOMSW->sw[i].state = 1;
-                func_00683C90(i);
+                restart_current_scene_program_curve_group_at_existing_cursor_candidate(i);
             } else {
                 ROOMSW->sw[i].unk1 = D_006ED780[c[-1]][1];
                 ROOMSW->sw[i].state = 0;
@@ -734,15 +734,15 @@ void func_005A7660(void) {
 
 #pragma pop
 
-void func_005A8D50(Zone *z) {
-    ZoneTask *t = func_00543800(z, func_005A8DA0);
+void create_flag_gated_periodic_effect_task_at_source_payload_xyz_candidate(Zone *z) {
+    ZoneTask *t = create_callback_task(z, run_periodic_random_effect_until_encoded_owner_flag_is_set_candidate);
 
     if (t != NULL) {
         *(F3 *)t->pos = *(F3 *)&z->unk44;
     }
 }
 
-void func_005A8DA0(ZoneTask *t) {
+void run_periodic_random_effect_until_encoded_owner_flag_is_set_candidate(ZoneTask *t) {
     Zone *z = t->owner;
     u16 f = z->unk52;
 
@@ -751,7 +751,7 @@ void func_005A8DA0(ZoneTask *t) {
             t->state = 3;
         }
     } else {
-        if (func_005409B0(f)) {
+        if (test_byte_bank_flag_unbounded(f)) {
             t->state = 3;
         }
     }
@@ -762,7 +762,7 @@ void func_005A8DA0(ZoneTask *t) {
         t->unkE = 0;
     case 1:
         if (--t->timer < 0) {
-            func_005AD2D0(t->pos, &t->unkE);
+            spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(t->pos, &t->unkE);
             t->state++;
             t->timer = 0;
         }
@@ -783,7 +783,7 @@ void func_005A8DA0(ZoneTask *t) {
 /* Runs switch i's animation: its matrix is its model's, turned or moved by the keyframed
    value as its kind (unkA) says, once or twice a frame (D_00306590.unkC). */
 #ifdef NON_MATCHING   /* s-register numbering and add.s operand order */
-void func_00682810(u8 i) {
+void tick_scene_slot_matrix_curve_and_scheduled_position_sound_candidate(u8 i) {
     u8 *r = D_00470090;
     RoomSwitch *e = (RoomSwitch *)(r + i * 0x60 + 0x4730);
     SwitchKey *k;
@@ -857,7 +857,7 @@ void func_00682810(u8 i) {
         if (evs != NULL && e->ev != -1) {
             ev = &evs[e->ev];
             if (ev->t < e->frame) {
-                func_00683D50(e->mtx.m[3], r[e->model + 0x2E80], ev->a);
+                request_position_sound_with_scenario_slot_byte_or_event_half_candidate(e->mtx.m[3], r[e->model + 0x2E80], ev->a);
                 if (ev[1].t == -1) {
                     e->ev = -1;
                 } else {
@@ -878,7 +878,7 @@ void func_00682810(u8 i) {
 #endif
 
 #ifdef NON_MATCHING /* regalloc; the original reads v[1..3] through address registers and doesn't fold w - 1 into the address */
-void func_00682230(ItemObj *o) {
+void tick_owned_weapon_instance_six_parts_six_wmd_channels_and_matrices_candidate(ItemObj *o) {
     s32 b;
     s32 c;
     s32 *ch;
@@ -953,7 +953,7 @@ void func_00682230(ItemObj *o) {
                     continue;
                 }
                 n = 0;
-                v[c] = func_006826A0(o->animData + ch[c * 2], o->frame, ch[c * 2 + 1], &n);
+                v[c] = evaluate_float_time_pairs_linear_and_mark_end_candidate(o->animData + ch[c * 2], o->frame, ch[c * 2 + 1], &n);
                 if (n != 0) {
                     *d |= (s8)bit;
                 }
@@ -978,12 +978,12 @@ void func_00682230(ItemObj *o) {
 }
 #endif
 
-void func_005AD2D0(f32 *pos, s16 *wait) {
+void spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(f32 *pos, s16 *wait) {
     Obj250L *e;
     s16 n;
     s16 t;
 
-    e = func_00620DB0(NULL, pos, 0, (func_001ADEF0(1) & 0xFFFF) % 3 + 0x24, 0, 0x1A193, func_00621DA0);
+    e = create_child_render_work_and_optional_parent_matrix_candidate(NULL, pos, 0, (func_001ADEF0(1) & 0xFFFF) % 3 + 0x24, 0, 0x1A193, delay_effect_visibility_then_sample_and_apply_work_f0_child_rotation);
     if (e == NULL) {
         return;
     }
@@ -1005,7 +1005,7 @@ void func_005AD2D0(f32 *pos, s16 *wait) {
 }
 
 /* A splash effect (0x41) at t's model's point 0x848 (x, z) and t's height. */
-void func_005ADB20(u8 *t) {
+void spawn_effect41_at_actor_node_xz_and_actor_height_candidate(u8 *t) {
     f32 v[3];
     Obj250L *e;
     u8 *m = FIELD(t, u8 *, 0x34);
@@ -1013,7 +1013,7 @@ void func_005ADB20(u8 *t) {
     v[0] = FIELD(FIELD(m, u8 *, 0x848), f32, 0x30);
     v[1] = FIELD(t, f32, 0x3C);
     v[2] = FIELD(FIELD(m, u8 *, 0x848), f32, 0x38);
-    e = func_00620DB0(NULL, v, -1, 0x41, 0, 0x1A193, func_00622660);
+    e = create_child_render_work_and_optional_parent_matrix_candidate(NULL, v, -1, 0x41, 0, 0x1A193, sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw);
     if (e != NULL) {
         e->unk23E = 0x100;
         FIELD(e, f32, 0xA8) = D_00239DCC;
@@ -1021,7 +1021,7 @@ void func_005ADB20(u8 *t) {
 }
 
 #ifdef NON_MATCHING /* the keyframe tables' loads scheduled differently; base register operand order in the copies */
-void func_005D3F50(TurnTask *t) {
+void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTask *t) {
     s8 j;
     u8 *r;
     SwitchKey *k;
@@ -1036,7 +1036,7 @@ void func_005D3F50(TurnTask *t) {
         t->frame = 0;
         t->key = 0;
         t->mtx = *(Mat44 *)(D_00470090 + t->model * 0x40 + 0xB20);
-        func_005A79E0(t->model, &t->mtx);
+        bind_model_slot_to_external_pose_and_copy_current_pose(t->model, &t->mtx);
         break;
     case 1:
         for (j = 0; j < D_00306590.unkC + 1; j++) {
@@ -1066,7 +1066,7 @@ void func_005D3F50(TurnTask *t) {
         }
         break;
     case 2:
-        func_005A7A60(t->model);
+        unbind_model_slot_and_clear_external_pose_pointer(t->model);
         *(Mat44 *)(D_00470090 + t->model * 0x40 + 0xB20) = t->mtx;
         func_005436F0(t);
         break;
@@ -1087,7 +1087,7 @@ void func_00682750(s32 kind, s32 w) {
 }
 
 /* func_00550220 for a below 0x10, func_005508A0 for the rest (from 0). */
-void func_00551AB0(u8 a, s32 b) {
+void route_encoded_interaction_id_to_kind0_or_kind1_actor_placement(u8 a, s32 b) {
     if (a >= 0x10) {
         func_005508A0(a - 0x10, b);
     } else {

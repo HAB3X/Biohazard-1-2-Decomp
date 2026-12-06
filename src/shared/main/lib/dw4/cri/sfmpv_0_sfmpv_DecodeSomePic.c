@@ -18,7 +18,7 @@
 
 int sfmpv_DecodeSomePic(SfdPly *player);
 
-int sfmpv_GetActiveSize(SfdPly *player, int *size, int *code, int *flag);
+int sfmpv_GetActiveSize(SfdPly *player, int *size, int *code);
 
 int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int flag, int *done);
 
@@ -30,7 +30,7 @@ int sfmpv_DecodeSomePic(SfdPly *player)  {
     int more;
     int status;
     do {
-        status = ((int (*)(SfdPly *, int *, int *))sfmpv_GetActiveSize)(player, &a, &b);
+        status = sfmpv_GetActiveSize(player, &a, &b);
         if (status != 0) {
             break;
         }
@@ -42,6 +42,6 @@ int sfmpv_DecodeSomePic(SfdPly *player)  {
     return status;
 }
 
-int sfmpv_GetActiveSize(SfdPly *player, int *size, int *code, int *flag);
+int sfmpv_GetActiveSize(SfdPly *player, int *size, int *code);
 
 int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int flag, int *done);

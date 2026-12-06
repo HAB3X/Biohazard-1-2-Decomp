@@ -4,7 +4,7 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define lseek func_001149A0
+#define lseek report_libc_io_error_five_and_return_minus_one_candidate
 #include "socom2/lib/libc/newlib.h"
 #undef errno
 

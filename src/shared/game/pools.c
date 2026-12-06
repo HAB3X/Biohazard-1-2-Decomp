@@ -77,7 +77,7 @@ typedef struct {
     u8 unk0[0xC4];
 } ObjC4;
 
-/* A pooled object (D_003B2290) as func_00551950 sees it. */
+/* A pooled object (D_003B2290) as find_linked_interaction_proxy_kind_one_by_id_candidate sees it. */
 typedef struct ObjC4View {
     u8 unk0[0x28];
     struct ObjC4View *next;     /* 0x28 */
@@ -193,7 +193,7 @@ typedef struct {
     f32 v[3];
 } AreaVec;
 
-/* One face (corners a, b, c of area z's box) of func_00543F60's test. */
+/* One face (corners a, b, c of area z's box) of test_point_plus_y10_against_six_authored_region_planes_candidate's test. */
 #define AREA_FACE(k, a, b, c)                                                               \
     t[0][0] = box[a][0];                                                                    \
     t[0][1] = box[a][1];                                                                    \
@@ -280,7 +280,7 @@ typedef struct {
     u8 variant;         /* 0x22: the room variant it was sent in */
 } ThingPosMsg;
 
-/* A thing in the pool D_003FFCA0, as func_0060D670 sees it. */
+/* A thing in the pool D_003FFCA0, as resolve_active_entity_for_snapshot_and_mark_same_room_update_candidate sees it. */
 typedef struct {
     s8 active;
     u8 unk1[0x8 - 0x1];
@@ -294,7 +294,7 @@ typedef struct {
     u8 unkC99[0xD90 - 0xC99];
 } ThingPos;
 
-/* A thing as func_0060EF30 sees it. */
+/* A thing as test_actor_room_owner_authority_when_session_submode_requires_it_candidate sees it. */
 typedef struct {
     u8 unk0[0x1E2];
     u16 slot;           /* 0x1E2 */
@@ -306,7 +306,7 @@ typedef struct {
     u8 kind;            /* 0x3 */
 } ThingKindHead;
 
-/* A thing as func_0060EF10 sees it. */
+/* A thing as test_actor_c94_bit8_clear_candidate sees it. */
 typedef struct {
     u8 unk0[0xC94];
     s32 flags;          /* 0xC94 */
@@ -410,31 +410,31 @@ extern void (*D_006DC7E0[])(ThingKindHead *t);
 extern Pos16 D_006FEDA0[];
 
 SndSlot *func_005A97C0(s32 last);
-void func_0058E400(void);
+void reset_camera_notification_duration_and_override_mode_candidate(void);
 void func_006201F0(u8 list);
-void func_001AECB0(void (*fn)(void));   /* font.c: drops a per-frame callback */
+void unregister_first_render_callback_and_compact(void (*fn)(void));   /* font.c: drops a per-frame callback */
 void func_00575030(void);
-void func_00589FB0(void);
+void render_registered_timer_digits_or_pulsing_status_glyph_candidate(void);
 void func_00340410(f32 *out, const f32 *a, const f32 *b);
 s32 func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
-s32 func_00543F60(f32 *p, SoundSrc *z);
+s32 test_point_plus_y10_against_six_authored_region_planes_candidate(f32 *p, SoundSrc *z);
 void *memcpy(void *d, const void *s, u32 n);
 void flmatCopy(Mat44 *dst, Mat44 *src);
-void func_0018FA40(Mat44 *m, f32 x, f32 y, f32 z);
-void func_001B1600(void *fn, void *a, void *b);
-void func_00620770(Obj250L *o);
+void add_matrix_translation_xyz_from_float_arguments(Mat44 *m, f32 x, f32 y, f32 z);
+void enqueue_callback_work_by_explicit_order_candidate(void *fn, void *a, void *b);
+void enqueue_enabled_render_work_subparts_candidate(Obj250L *o);
 s32 func_00346F60(Vec3 *pos);
 void func_00345D00(Obj250L *o);
-void func_001AAB10(SpriteQuad *q);
+void emit_textured_sprite_from_signed_halfword_descriptor_candidate(SpriteQuad *q);
 void net_flps0004(SpriteBox *b);
-void func_001AEC40(void (*fn)(void));
-void func_006B9450(void);
-void func_0064C620(DrawObjFull *o, s32 a);
-s32 func_001AF510(void);
-s32 func_001AF440(u16 slot);
+void register_unique_render_callback_up_to_eight(void (*fn)(void));
+void registered_ui_render_callback_acquire_resources_and_dispatch_current_page_candidate(void);
+void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
+s32 is_session_submode_1_or_2(void);
+s32 get_first_room_owner_with_local_room_fallback_candidate(u16 slot);
 void func_006AB960(char *text, void *a);
 
-void func_00638BE0(void) {
+void clear_all_eight_primary_actor_slots_8700_bytes_candidate(void) {
     memset(D_00476DD0, 0, sizeof(D_00476DD0));
 }
 
@@ -504,7 +504,7 @@ void func_005A9740(void) {
 }
 
 /* Starts sound id of table (0, 1 or 2) for owner. */
-void func_005A9960(SndOwner *owner, s32 id, u8 table) {
+void attach_contact_descriptor_from_three_banks_to_owner_packet(SndOwner *owner, s32 id, u8 table) {
     SndSlot *s;
     SndDef *d;
 
@@ -558,7 +558,7 @@ void func_00590B60(void) {
 }
 
 /* The object in use (list D_0023BD90) of kind 1 with id; NULL when none. */
-ObjC4View *func_00551950(u8 id) {
+ObjC4View *find_linked_interaction_proxy_kind_one_by_id_candidate(u8 id) {
     ObjC4View *p;
 
     if (D_0023BD88 == 0x80) {
@@ -578,7 +578,7 @@ ObjC4View *func_00551950(u8 id) {
     return NULL;
 }
 
-void func_005A74C0(void) {
+void reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate(void) {
     Work470090 *w;
     s32 i;
 
@@ -611,7 +611,7 @@ void func_005A74C0(void) {
     D_0048BE14[3] = 0;
     D_0048AEAA[0] = 0;
     D_0048BF60.unk3A = 0;
-    func_0058E400();
+    reset_camera_notification_duration_and_override_mode_candidate();
 }
 
 void func_006AC300(void) {
@@ -655,13 +655,13 @@ void func_006200C0(void) {
     }
 }
 
-void func_0058A910(void) {
-    func_001AECB0(func_00575030);
-    func_001AECB0(func_00589FB0);
+void unregister_two_callback_render_functions_and_clear_pair_registration_slots_candidate(void) {
+    unregister_first_render_callback_and_compact(func_00575030);
+    unregister_first_render_callback_and_compact(render_registered_timer_digits_or_pulsing_status_glyph_candidate);
     memset(D_00387650, 0, sizeof(D_00387650));
 }
 
-void func_00588A80(void) {
+void cleanup_callback_banks_by_session_state_and_run_saved_phase_callbacks_candidate(void) {
     Obj110 *p;
     Unk387650 *q;
     s32 i;
@@ -704,7 +704,7 @@ void func_00588A80(void) {
                 }
             }
         }
-        func_0058A910();
+        unregister_two_callback_render_functions_and_clear_pair_registration_slots_candidate();
         memset(D_00387670, 0, sizeof(D_00387670));
     }
 }
@@ -787,7 +787,7 @@ s32 func_005436F0(void *p) {
 }
 
 /* A task of kind 5 running fn for owner. */
-void *func_00543800(void *owner, void *fn) {
+void *create_callback_task(void *owner, void *fn) {
     Task *t = func_00543600(1);
 
     if (t == NULL) {
@@ -801,11 +801,11 @@ void *func_00543800(void *owner, void *fn) {
     return t;
 }
 
-void func_00543C80(void) {
+void clear_four_large_callback_records(void) {
     memset(D_003939E0, 0, sizeof(D_003939E0));
 }
 
-void func_00601F60(void) {
+void reset_runtime_route_point_records_and_count_candidate(void) {
     s8 i;
 
     memset(D_00394F20, 0, sizeof(D_00394F20));
@@ -816,7 +816,7 @@ void func_00601F60(void) {
 }
 
 /* Whether p is in front of the plane through q with normal n. */
-s32 func_00543F00(f32 *p, f32 *q, f32 *n) {
+s32 positive_dot_after_transform_predicate_candidate(f32 *p, f32 *q, f32 *n) {
     f32 w[4];
 
     func_00340410(w, p, q);
@@ -825,7 +825,7 @@ s32 func_00543F00(f32 *p, f32 *q, f32 *n) {
 
 /* Whether p (10 up) is inside area z's box (eight corners, s32 x y z). */
 #ifdef NON_MATCHING   /* registers (the original indexes the box from z itself) */
-s32 func_00543F60(f32 *p, SoundSrc *z) {
+s32 test_point_plus_y10_against_six_authored_region_planes_candidate(f32 *p, SoundSrc *z) {
     AreaVec pt;
     f32 n[6][3];
     AreaVec q[6];
@@ -837,27 +837,27 @@ s32 func_00543F60(f32 *p, SoundSrc *z) {
     }
     box = (s32 (*)[3])z->data;
     AREA_FACE(0, 0, 3, 1);
-    if (func_00543F00(pt.v, q[0].v, n[0])) {
+    if (positive_dot_after_transform_predicate_candidate(pt.v, q[0].v, n[0])) {
         return 0;
     }
     AREA_FACE(1, 0, 1, 4);
-    if (func_00543F00(pt.v, q[1].v, n[1])) {
+    if (positive_dot_after_transform_predicate_candidate(pt.v, q[1].v, n[1])) {
         return 0;
     }
     AREA_FACE(2, 0, 4, 3);
-    if (func_00543F00(pt.v, q[2].v, n[2])) {
+    if (positive_dot_after_transform_predicate_candidate(pt.v, q[2].v, n[2])) {
         return 0;
     }
     AREA_FACE(3, 6, 7, 5);
-    if (func_00543F00(pt.v, q[3].v, n[3])) {
+    if (positive_dot_after_transform_predicate_candidate(pt.v, q[3].v, n[3])) {
         return 0;
     }
     AREA_FACE(4, 6, 2, 7);
-    if (func_00543F00(pt.v, q[4].v, n[4])) {
+    if (positive_dot_after_transform_predicate_candidate(pt.v, q[4].v, n[4])) {
         return 0;
     }
     AREA_FACE(5, 6, 5, 2);
-    return func_00543F00(pt.v, q[5].v, n[5]) == 0;
+    return positive_dot_after_transform_predicate_candidate(pt.v, q[5].v, n[5]) == 0;
 }
 #endif
 
@@ -873,7 +873,7 @@ u16 func_005445D0(f32 *p) {
         return D_003941A0.unkD70;
     }
     for (i = 0, z = D_003941A0.src; i < 0x20; i++, z++) {
-        if (z->unk0 != 0 && (z->used & 1) && func_00543F60(p, z) == 1 && best < z->unk0) {
+        if (z->unk0 != 0 && (z->used & 1) && test_point_plus_y10_against_six_authored_region_planes_candidate(p, z) == 1 && best < z->unk0) {
             best = z->unk0;
             sel = i;
         }
@@ -951,7 +951,7 @@ void func_006631B0(void) {
     D_0023BF34 = 0;
 }
 
-void func_00651DF0(void) {
+void clear_sixty_four_auxiliary_actor_persistent_descriptors(void) {
     memset(D_003614F0, 0, sizeof(D_003614F0));
 }
 
@@ -963,20 +963,20 @@ void func_00651E10(u8 i) {
     }
 }
 
-void func_005BBF30(void) {
+void clear_cutscene_transition_tables_and_counts_candidate(void) {
     D_0023BD78 = 0;
     D_0023BD7C = 0;
     memset(D_003839B0, 0, sizeof(D_003839B0));
     memset(D_0035FFD0, 0, sizeof(D_0035FFD0));
 }
 
-void func_0058E400(void) {
+void reset_camera_notification_duration_and_override_mode_candidate(void) {
     D_003AEF56[0] = 0;
     D_003AEF75[0] = 0;
 }
 
 /* Starts entry n with value v: marks it used and sets the state to 4. */
-void func_0058EB70(u8 n, s16 v) {
+void publish_selected_notification_ID_duration_and_active_record_candidate(u8 n, s16 v) {
     D_003AEF56[0] = v;
     D_003AEF55[0] = n;
     D_003AEF75[0] = 4;
@@ -985,7 +985,7 @@ void func_0058EB70(u8 n, s16 v) {
 
 /* Ends the current entry (D_003AEF55, 0xFF none): its state, its in-use mark and value cleared,
    then RoomCam_Choose. */
-void func_0058EBC0(void) {
+void clear_current_notification_and_refresh_camera_view_dispatch_candidate(void) {
     u8 n = D_003AEF55[0];
 
     if (n != 0xFF) {
@@ -1050,7 +1050,7 @@ void func_006201F0(u8 list) {
     D_0023BDCC[list] = 0;
 }
 
-void func_0064F600(void) {
+void clear_room_owned_entity_registry_and_pending_message_buffers(void) {
     memset(D_0070F8B0, 0, sizeof(D_0070F8B0));
 }
 
@@ -1061,7 +1061,7 @@ void func_0064F600(void) {
 
 #pragma optimize_for_size off
 
-void func_006208B0(void) {
+void enqueue_render_work_bank_zero_candidate(void) {
     Obj250L *o;
     f32 v[4];
     Mat44 m;
@@ -1072,11 +1072,11 @@ void func_006208B0(void) {
         }
         if (o->flags & 0x8000) {
             if (o->flags & 0x2000) {
-                func_00620770(o);
+                enqueue_enabled_render_work_subparts_candidate(o);
             } else {
                 if (o->mtx != NULL) {
                     flmatCopy(&m, o->mtx);
-                    func_0018FA40(&m, o->pos.x, o->pos.y, o->pos.z);
+                    add_matrix_translation_xyz_from_float_arguments(&m, o->pos.x, o->pos.y, o->pos.z);
                     v[0] = m.m[3][0];
                     v[1] = m.m[3][1];
                     v[2] = m.m[3][2];
@@ -1086,7 +1086,7 @@ void func_006208B0(void) {
                     v[2] = o->pos.z;
                 }
                 v[3] = 1.0f;
-                func_001B1460(D_00343330, o, v);
+                enqueue_callback_work_by_camera_distance_candidate(D_00343330, o, v);
             }
         } else if (func_00346F60(&o->pos) == 1) {
             func_00345D00(o);
@@ -1101,7 +1101,7 @@ void func_006208B0(void) {
 
 #pragma optimize_for_size off
 
-void func_00620A30(void) {
+void enqueue_render_work_bank_one_candidate(void) {
     Obj250L *o;
     f32 v[4];
     Mat44 m;
@@ -1112,7 +1112,7 @@ void func_00620A30(void) {
         }
         if (o->mtx != NULL) {
             flmatCopy(&m, o->mtx);
-            func_0018FA40(&m, o->pos.x, o->pos.y, o->pos.z);
+            add_matrix_translation_xyz_from_float_arguments(&m, o->pos.x, o->pos.y, o->pos.z);
             v[0] = m.m[3][0];
             v[1] = m.m[3][1];
             v[2] = m.m[3][2];
@@ -1123,27 +1123,27 @@ void func_00620A30(void) {
         }
         v[3] = 1.0f;
         if (o->flags & 0x10000) {
-            func_001B1600(D_00343330, o, NULL);
+            enqueue_callback_work_by_explicit_order_candidate(D_00343330, o, NULL);
         } else {
-            func_001B1460(D_00343330, o, v);
+            enqueue_callback_work_by_camera_distance_candidate(D_00343330, o, v);
         }
     }
 }
 
 #pragma pop
 
-void func_00620740(void) {
-    func_006208B0();
-    func_00620A30();
+void enqueue_both_render_work_banks_candidate(void) {
+    enqueue_render_work_bank_zero_candidate();
+    enqueue_render_work_bank_one_candidate();
 }
 
-void func_006B9910(void) {
+void clear_scene_text_counter_and_first_byte_candidate(void) {
     D_00723EE0[0] = 0;
     D_00723EE4[0] = 0;
 }
 
 /* How many sprites there are in the list s (it ends with a negative id). */
-s32 func_006B5B30(Sprite2 *s) {
+s32 count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(Sprite2 *s) {
     s32 n = 0;
 
     while (s->id >= 0) {
@@ -1153,12 +1153,12 @@ s32 func_006B5B30(Sprite2 *s) {
     return n;
 }
 
-/* Once: func_006A5A10 1 and the per-frame hook func_006B9450. */
-void func_006B95C0(void) {
+/* Once: set_item_message_cache_control_word_when_allocated_candidate 1 and the per-frame hook registered_ui_render_callback_acquire_resources_and_dispatch_current_page_candidate. */
+void enable_shared_ui_render_callback_once_candidate(void) {
     if (D_00723F95[0] == 0) {
-        func_006A5A10(1);
+        set_item_message_cache_control_word_when_allocated_candidate(1);
         D_00723F95[0] = 1;
-        func_001AEC40(func_006B9450);
+        register_unique_render_callback_up_to_eight(registered_ui_render_callback_acquire_resources_and_dispatch_current_page_candidate);
     }
 }
 
@@ -1167,7 +1167,7 @@ void func_006B95C0(void) {
 #pragma optimize_for_size off
 
 /* Draws n sprites in color. */
-void func_006B9650(Sprite2 *s, s32 n, u32 color) {
+void draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(Sprite2 *s, s32 n, u32 color) {
     /* match: the loop is written with gotos because that form compiles to the original. */
     u32 tex;
     SpriteBox b;
@@ -1185,10 +1185,10 @@ loop: {
         tex = ((u32 *)D_00720BE0)[d->tex + 0x32D4 / 4];
         qp = &q;
         if (tex != 0) {
-            func_001AE430(4, 5);
+            publish_combined_render_mode_from_two_lookup_tables(4, 5);
             flSetRenderState(0x63, 0x10000);
             flSetRenderState(0x6C, 0);
-            func_0019CD60(1, &tex);
+            tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
             flSetRenderState(4, tex);
             qp->x = s->x;
             qp->y = s->y;
@@ -1206,7 +1206,7 @@ loop: {
                 qp->v0 = d->v;
                 qp->v1 = d->v + d->h - 1;
             }
-            func_001AAB10(qp);
+            emit_textured_sprite_from_signed_halfword_descriptor_candidate(qp);
         }
     } else {
         b.x0 = s->x;
@@ -1227,33 +1227,33 @@ test:
 
 #pragma pop
 
-/* Runs handler i for o; an item event it left (unkD92) is passed on (func_0064C620 7) and
+/* Runs handler i for o; an item event it left (unkD92) is passed on (serialize_actor_state_message_candidate 7) and
    cleared. Returns the handler's result. */
-u8 func_006B9940(s32 i, DrawObjFull *o, s32 a) {
+u8 dispatch_actor_context_callback_and_consume_d92_notification_candidate(s32 i, DrawObjFull *o, s32 a) {
     u8 r = D_006FFEB0[i](o, a);
 
     if (o->unkD92 != 0) {
-        func_0064C620(o, 7);
+        serialize_actor_state_message_candidate(o, 7);
         o->unkD92 = 0;
     }
     return r;
 }
 
 /* For our own player: item event 0x80 and D_0048C000 set. */
-void func_006B99B0(DrawObjFull *o) {
+void mark_selected_actor_context_notification_bit80_candidate(DrawObjFull *o) {
     if ((u8 *)o == &D_00476DD0[D_0048BF60.unk1D * 0x10E0]) {
         o->unkD92 |= 0x80;
         D_0048C000[0] = 1;
     }
 }
 
-void func_006B9A00(void) {
+void clear_sixty_four_position_record_pool_candidate(void) {
     memset(D_00724030, 0, sizeof(D_00724030));
 }
 
 /* The thing msg names: in another room variant it takes msg's place; otherwise an active one is
    marked (unkC98) and returned. NULL otherwise. */
-ThingPos *func_0060D670(ThingPosMsg *msg) {
+ThingPos *resolve_active_entity_for_snapshot_and_mark_same_room_update_candidate(ThingPosMsg *msg) {
     ThingPos *found;
     s8 i;
     ThingPos *t;
@@ -1299,7 +1299,7 @@ void func_0060F2C0(void) {
 
 /* Writes the low n (1-32) bits of v into the byte stream at p from bit `bit` (0-7) on; the bit
    it ends at goes to *end. Returns where it ends. */
-u8 *func_0060E700(s32 v, u8 *p, s8 bit, s8 n, s8 *end) {
+u8 *append_low_order_integer_bits_to_byte_stream_candidate(s32 v, u8 *p, s8 bit, s8 n, s8 *end) {
     s8 done;
     s8 pos;
     s8 k;
@@ -1333,7 +1333,7 @@ u8 *func_0060E700(s32 v, u8 *p, s8 bit, s8 n, s8 *end) {
 
 /* Reads n (1-32) bits from the byte stream at p from bit `bit` (0-7) on into *out; the bit it
    ends at goes to *end. Returns where it ends. */
-u8 *func_0060E830(s32 *out, u8 *p, s8 bit, s8 n, s8 *end) {
+u8 *read_low_order_integer_bits_from_byte_stream_candidate(s32 *out, u8 *p, s8 bit, s8 n, s8 *end) {
     s8 pos;
     s8 done;
     s8 k;
@@ -1369,11 +1369,11 @@ u8 *func_0060E830(s32 *out, u8 *p, s8 bit, s8 n, s8 *end) {
 }
 
 /* Whether thing t is ours to run: offline, or its slot's player is us. */
-s32 func_0060EF30(ThingSlot *t) {
+s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(ThingSlot *t) {
     s32 p;
 
-    if (func_001AF510() == 1) {
-        p = func_001AF440(t->slot);
+    if (is_session_submode_1_or_2() == 1) {
+        p = get_first_room_owner_with_local_room_fallback_candidate(t->slot);
         if (D_0048BF60.unk1D != p) {
             return 0;
         }
@@ -1381,25 +1381,25 @@ s32 func_0060EF30(ThingSlot *t) {
     return 1;
 }
 
-/* Writes v's three coordinates as 18-bit integers into the bit stream at p (func_0060E700). */
-u8 *func_0060E940(f32 *v, u8 *p, s8 bit, s8 *end) {
+/* Writes v's three coordinates as 18-bit integers into the bit stream at p (append_low_order_integer_bits_to_byte_stream_candidate). */
+u8 *encode_float_xyz_as_three18bit_integer_fields_candidate(f32 *v, u8 *p, s8 bit, s8 *end) {
     s8 b = bit;
 
-    p = func_0060E700(v[0], p, bit, 18, &b);
-    p = func_0060E700(v[1], p, b, 18, &b);
-    p = func_0060E700(v[2], p, b, 18, &b);
+    p = append_low_order_integer_bits_to_byte_stream_candidate(v[0], p, bit, 18, &b);
+    p = append_low_order_integer_bits_to_byte_stream_candidate(v[1], p, b, 18, &b);
+    p = append_low_order_integer_bits_to_byte_stream_candidate(v[2], p, b, 18, &b);
     *end = b;
     return p;
 }
 
-/* Reads three signed 18-bit integers from the bit stream at p into out (func_0060E830). */
-u8 *func_0060E9D0(s32 *out, u8 *p, s8 bit, s8 *end) {
+/* Reads three signed 18-bit integers from the bit stream at p into out (read_low_order_integer_bits_from_byte_stream_candidate). */
+u8 *decode_three_signed18bit_xyz_fields_to_integer_words_candidate(s32 *out, u8 *p, s8 bit, s8 *end) {
     s8 b = bit;
     s32 v;
     u16 i;
 
     for (i = 0; i < 3; i++) {
-        p = func_0060E830(&v, p, b, 18, &b);
+        p = read_low_order_integer_bits_from_byte_stream_candidate(&v, p, b, 18, &b);
         if (v & 0x20000) {
             v = (v & 0x3FFFF) | 0xFFFC0000;
         }
@@ -1410,24 +1410,24 @@ u8 *func_0060E9D0(s32 *out, u8 *p, s8 bit, s8 *end) {
 }
 
 /* Runs t's kind's first handler (D_006DC7E0). */
-void func_0060F1E0(ThingKindHead *t) {
+void dispatch_actor_snapshot_pose_policy_predicate_by_class_candidate(ThingKindHead *t) {
     D_006DC7E0[t->kind](t);
 }
 
 /* Whether thing t counts (not hidden: 0xC94 & 8). */
-s8 func_0060EF10(ThingFlags *t) {
+s8 test_actor_c94_bit8_clear_candidate(ThingFlags *t) {
     return !((t->flags & 8) != 0);
 }
 
 /* Keeps v (scaled down by D_00306590.unkC) and 0x80 bytes of text from src, ending it with 0. */
-void func_006B98C0(void *src, s32 v) {
+void copy_fixed_scene_text_and_set_clock_scaled_counter_candidate(void *src, s32 v) {
     D_00723EE0[0] = v >> D_00306590.unkC;
     memcpy(D_00723EE4, src, 0x80);
     D_00723EE4[0x7F] = 0;
 }
 
 /* The record of D_0023BFC4's four whose first byte is id; NULL when none (or no records). */
-u8 *func_006B9860(u8 id) {
+u8 *find_four_entry_scene_record_by_first_byte_candidate(u8 id) {
     u8 *p = D_0023BFC4;
     s32 i;
 
@@ -1463,12 +1463,12 @@ void func_006B5440(s32 i) {
     s.y = D_006FEDA0[i].y;
     s.w = 0x28;
     s.h = 0x10;
-    func_006B9650(&s, 1, -1);
+    draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(&s, 1, -1);
 }
 
 /* Clears bit 0x80 of the first of D_00724030's 0x40 entries that has it with id in its byte
    1. */
-void func_006B9CD0(s32 id) {
+void deactivate_first_position_record_by_byte_id_candidate(s32 id) {
     u8 *e = D_00724030;
     s32 i;
 
@@ -1481,7 +1481,7 @@ void func_006B9CD0(s32 id) {
 }
 
 /* Flips D_003AEF75 between 1 and 0; any other value becomes 3. */
-void func_0058EB40(void) {
+void toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate(void) {
     if ((u8)D_003AEF75[0] == 1) {
         D_003AEF75[0] = 0;
     } else {

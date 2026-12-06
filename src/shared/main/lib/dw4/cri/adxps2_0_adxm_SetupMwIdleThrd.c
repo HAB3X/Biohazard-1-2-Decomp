@@ -53,7 +53,7 @@ void adxm_usridle_thrd(void *arg);
 
 /* adxm_SetupMwIdleThrd for the user idle thread. */
 /* likely: adxm_SetupUsrIdleThrd (high; adxm_SetupMwIdleThrd's code for adxm_usridle_thrd) */
-void func_0012B1D0(void)  {
+void create_start_prioritize_cri_worker_12af60_return_other_worker_id_candidate(void)  {
     struct ThreadParam param;
     param.entry = adxm_usridle_thrd;
     param.stack = D_001F82F0;

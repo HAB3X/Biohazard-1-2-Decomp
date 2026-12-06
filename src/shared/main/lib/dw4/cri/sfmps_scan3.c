@@ -98,3 +98,40 @@ int sfmps_CopyVideo(SfdPly *hn, int stm, unsigned char *data, int len, long pts)
 int sfmps_AutoVchPlay(SfdPly *hn, int dflt);
 
 int sfmps_PutEs(SfdPly *hn, int ch, unsigned char *data, int len, long pts);
+
+/* Hands one audio packet of the system stream to the audio buffer, with its time stamp counted from the first,
+   when it belongs to the chosen audio stream (condition 30, or the first one seen). */
+// src: DW4 src/cri/sfmps.c sfmps_CopyAudio
+int sfmps_CopyAudio(SfdPly *hn, int stm, unsigned char *data, int len, int pts) {
+    SfdTrnSlot *mps;
+    SfdMpsPrm *prm;
+    int sel;
+
+    if (SFSET_GetCond(hn, SFD_COND_AUDIO) == 0) {
+        return 1;
+    }
+    mps = &hn->trn[1];
+    prm = mps->hn.mps;
+    if (prm->audioCh == -1) {
+        prm->audioCh = stm;
+    }
+    if (prm->firstAud == -1) {
+        prm->firstAud = stm;
+    }
+    sel = SFSET_GetCond(hn, 30);
+    if (sel != -1) {
+        if (SFSET_GetCond(hn, 55) != 0 ? stm < prm->lastAud : stm == prm->firstAud) {
+            prm->audioCh = sel;
+        }
+    }
+    prm->lastAud = stm;
+    if (prm->audioCh != stm) {
+        return 1;
+    }
+    if (pts >= 0) {
+        prm->startPts = pts < prm->startPts ? pts : prm->startPts;
+        prm->firstPts = pts < prm->firstPts ? pts : prm->firstPts;
+        pts -= prm->startPts;
+    }
+    return sfmps_CopyDstBuft(hn, mps->bufOut[SFMPS_OUT_AUDIO], data, len, pts);
+}

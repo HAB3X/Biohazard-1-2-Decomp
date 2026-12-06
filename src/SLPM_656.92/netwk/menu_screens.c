@@ -32,11 +32,11 @@ extern s8 D_0062E230[];
 extern s8 D_0062E241[];
 extern u8 D_0062EBB0[];
 
-NetWidget *func_00548050(void);
-void func_00548020(void);
+NetWidget *allocate_first_free_overlay_callback_slot(void);
+void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
 void func_0054F080(s32, s32, s8 *);
 void spawn_menu_widgets_from_table(s32, s32, s8 *, s8);
-void func_00552740(void);
+void enable_special_black_overlay_pass(void);
 
 /* Builds the menu screen from D_005E8520 with its cursor (rows 0xE or 0xD when unk976). */
 void func_005AF620(NetF2Work *w) {
@@ -45,9 +45,9 @@ void func_005AF620(NetF2Work *w) {
 
     w->unk43D = -1;
     w->unk8FF = w->unk901;
-    func_00548020();
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
     for (i = 0; i < 10; i++) {
-        t = func_00548050();
+        t = allocate_first_free_overlay_callback_slot();
         if (t != NULL) {
             F2MenuDef *d = &D_005E8520[i];
 
@@ -63,7 +63,7 @@ void func_005AF620(NetF2Work *w) {
             t->unk28 = d->y;
         }
     }
-    if ((t = func_00548050()) != NULL) {
+    if ((t = allocate_first_free_overlay_callback_slot()) != NULL) {
         t->unk0 = 1;
         t->unk1 = 1;
         if (w->unk976 != 0) {
@@ -79,7 +79,7 @@ void func_005AF620(NetF2Work *w) {
         } else {
             spawn_menu_widgets_from_table(0xD, 0, &w->unk8FF, 3);
         }
-        func_00552740();
+        enable_special_black_overlay_pass();
     }
 }
 
@@ -90,9 +90,9 @@ void func_005AF780(NetF2Work *w) {
 
     w->unk43D = -1;
     w->unk8FF = w->unk901;
-    func_00548020();
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
     for (i = 0; i < 12; i++) {
-        t = func_00548050();
+        t = allocate_first_free_overlay_callback_slot();
         if (t != NULL) {
             F2MenuDef2 *d = &D_005E8610[i];
 
@@ -109,7 +109,7 @@ void func_005AF780(NetF2Work *w) {
             t->unk28 = d->y;
         }
     }
-    if ((t = func_00548050()) != NULL) {
+    if ((t = allocate_first_free_overlay_callback_slot()) != NULL) {
         t->unk0 = 1;
         t->unk1 = 1;
         if (w->unk976 != 0) {
@@ -125,7 +125,7 @@ void func_005AF780(NetF2Work *w) {
         } else {
             spawn_menu_widgets_from_table(0x1D, 0, &w->unk8FF, 3);
         }
-        func_00552740();
+        enable_special_black_overlay_pass();
     }
 }
 
@@ -169,9 +169,9 @@ void func_005B00C0(NetF2Work *w) {
 
     w->unk43D = -1;
     w->unk8FF = w->unk901;
-    func_00548020();
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
     for (i = 0; i < 12; i++) {
-        t = func_00548050();
+        t = allocate_first_free_overlay_callback_slot();
         if (t != NULL) {
             F2MenuDef2 *d = &D_005E8760[i];
 
@@ -194,5 +194,5 @@ void func_005B00C0(NetF2Work *w) {
     func_0054F080(0xD, 4, &w->unk8FF);
     w->unk8FF = 0;
     spawn_menu_widgets_from_table(0x1C, 0, &w->unk8FF, 3);
-    func_00552740();
+    enable_special_black_overlay_pass();
 }

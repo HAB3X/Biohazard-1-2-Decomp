@@ -5,7 +5,7 @@
 
 /* The game's state while a scenario runs (0x48BF60, 0xD0 bytes; cleared when a game starts). */
 typedef struct {
-    s8 state;           /* 0x00: the game task's state (func_005CD660's switch) */
+    s8 state;           /* 0x00: the game task's state (dispatch_scenario_phase's switch) */
     s8 step;            /* 0x01: steps inside a state */
     s8 step2;           /* 0x02 */
     s8 step3;           /* 0x03 */
@@ -43,7 +43,7 @@ typedef struct {
     u8 unk3F;           /* 0x3F: the player motions are loaded */
     u8 unk40[0x54 - 0x40];
     s32 bgm[3];         /* 0x54: the music on each ADX stream (main's options.c) */
-    s8 unk60;           /* 0x60: (set by script op func_0065D480) */
+    s8 unk60;           /* 0x60: (set by script op script_op_raise_global_request_4bae30) */
     u8 unk61;
     s8 unk62;           /* 0x62: offline */
     s8 unk63;           /* 0x63 */
@@ -85,6 +85,6 @@ typedef struct {
 
 extern GameState D_0048BF60;
 
-void func_005CE710(s8 state);
+void set_scenario_primary_and_clear_three_subphases_and_timer_candidate(s8 state);
 
 #endif

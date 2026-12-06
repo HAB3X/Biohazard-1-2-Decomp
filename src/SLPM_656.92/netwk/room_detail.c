@@ -26,15 +26,15 @@ extern NetListLine *D_005DC700[], *D_005DC724[];
 extern s16 D_005E8138[];
 extern char f2_D_005F8DF8[];
 extern F2Mark f2_D_006AE420[50];
-NetWidget *func_00548050(void);
-void func_005480D0(NetWidget *);
+NetWidget *allocate_first_free_overlay_callback_slot(void);
+void clear_and_release_overlay_callback_record(NetWidget *);
 void func_0054E230(s32, s32, s8 *);
 void func_005A6810();
 void func_005A6B90(NetWidget *);
 void func_005A6CD0();
 void spawn_room_header_widget(s32);
 void spawn_clock_widget(void);
-void func_00552740(void);
+void enable_special_black_overlay_pass(void);
 void ui_draw_set_size(s32);
 void ui_draw_set_color(s32);
 void func_00542BF0(s32, s32, s32, char *);
@@ -48,7 +48,7 @@ void func_005A4160(NetF2Work *);
 void msg_task_init_state2(NetF2Work *);
 void func_005B8F30(NetF2Work *);
 void func_00544CF0(NetF2Work *);
-s32 func_005BA240(NetF2Friend *, s32, F2Mark *);
+s32 find_first_fixed_width_name_in_bounded_56_byte_rows(NetF2Friend *, s32, F2Mark *);
 s32 func_005CB9A0(F2Mark *, NetF2Friend *);
 void *memset(void *, int, unsigned int);
 void *memcpy(void *, const void *, unsigned int);
@@ -149,7 +149,7 @@ void build_room_detail_display(NetF2Work *w) {
     NetWidget *t;
 
     for (i = 0; i < 3; i++) {
-        t = func_00548050();
+        t = allocate_first_free_overlay_callback_slot();
         if (t == NULL) {
             return;
         }
@@ -163,7 +163,7 @@ void build_room_detail_display(NetF2Work *w) {
     }
     func_0054E230(0xE, 0xF, &w->unk8FF);
     for (i = 0; i < 2; i++) {
-        t = func_00548050();
+        t = allocate_first_free_overlay_callback_slot();
         if (t == NULL) {
             return;
         }
@@ -171,21 +171,21 @@ void build_room_detail_display(NetF2Work *w) {
         t->unkC = func_005A6CD0;
         t->unk3 = i;
     }
-    t = func_00548050();
+    t = allocate_first_free_overlay_callback_slot();
     if (t == NULL) {
         return;
     }
     t->unk0 = 1;
     t->unk3 = 1;
     t->unkC = func_005A6B90;
-    t = func_00548050();
+    t = allocate_first_free_overlay_callback_slot();
     if (t == NULL) {
         return;
     }
     t->unk0 = 1;
     t->unkC = func_005A6B90;
     for (i = 0; i < 0xC; i++) {
-        t = func_00548050();
+        t = allocate_first_free_overlay_callback_slot();
         if (t == NULL) {
             return;
         }
@@ -195,7 +195,7 @@ void build_room_detail_display(NetF2Work *w) {
     }
     spawn_room_header_widget(5);
     spawn_clock_widget();
-    func_00552740();
+    enable_special_black_overlay_pass();
 }
 
 /* Widget task: widget 0 prints the class's score line, widget 1 is shown on screens 2 and 0xE. */
@@ -228,7 +228,7 @@ void f2_func_005A66F0(NetWidget *w) {
         }
         break;
     case 2:
-        func_005480D0(w);
+        clear_and_release_overlay_callback_record(w);
         break;
     }
 }
@@ -318,7 +318,7 @@ void func_005CBA20(NetF2Friend *list) {
         F2Mark *t = &f2_D_006AE420[i];
 
         if (t->on != 0) {
-            j = func_005BA240(list, 50, t);
+            j = find_first_fixed_width_name_in_bounded_56_byte_rows(list, 50, t);
             if (j == -1) {
                 memset(t, 0, sizeof(F2Mark));
             } else if (i != j) {

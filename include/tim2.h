@@ -47,11 +47,11 @@ typedef struct {
     PixChannel r, g, b, a;  /* 0x18 */
 } PixFormat;
 
-s32 func_001A4CD0(Tim2File *tim);
+s32 validate_single_picture_tim2_header_candidate(Tim2File *tim);
 
-Tim2Picture *func_001A4DE0(Tim2File *tim, s32 index);
-u8 *func_001A4E60(Tim2File *tim, s32 index, s32 mip);
-u8 *func_001A4F40(Tim2File *tim, s32 index);
+Tim2Picture *walk_tim2_picture_records_with_header_selected_alignment_candidate(Tim2File *tim, s32 index);
+u8 *locate_tim2_first_picture_mip_payload_by_aligned_sizes_candidate(Tim2File *tim, s32 index, s32 mip);
+u8 *locate_tim2_first_picture_palette_after_image_payload_candidate(Tim2File *tim, s32 index);
 s32 plTIM2GetMipmapTextureNum(Tim2File *tim, s32 unused);
 s32 plTIM2SetContextFromImage(PixFormat *fmt, Tim2File *tim);
 s32 plTIM2SetPaletteContextFromImage(PixFormat *fmt, Tim2File *tim, s32 unused);

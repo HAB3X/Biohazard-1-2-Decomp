@@ -4,8 +4,8 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define SRD_GetStat func_001372C8
-#define dvCiExecHndl func_00139390
+#define SRD_GetStat srd_get_request_state_signed_byte
+#define dvCiExecHndl dvci_update_handle_from_request_state
 #define NULL 0
 
 typedef char s8;

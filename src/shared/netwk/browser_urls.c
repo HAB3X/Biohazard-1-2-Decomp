@@ -77,14 +77,14 @@ void Url_SetBase(char *url);
 
 void Url_ClearBase(void);
 
-void func_00575190(void);
+void clear_browser_base_url_scratch_buffer(void);
 
 void BsUrlBaseSet(char *url) {
-    func_00575190();
+    clear_browser_base_url_scratch_buffer();
     BsUrlCopy_SS((char *)D_0023C08C->unk4CF5C, url);
 }
 
-void func_00575190(void) {
+void clear_browser_base_url_scratch_buffer(void) {
     memset(D_0023C08C->unk4CF5C, 0, 0x100);
 }
 
@@ -164,11 +164,12 @@ s32 Url_GetScheme(const char *url);
 s32 Url_Escape(char *dst, u8 *src);
 
 u32 Sjis_ToEuc(u32 code);
+static u32 Euc_ToSjis(u32 code);
 
 /* Converts one double-byte character from EUC-JP to Shift-JIS. */
 // src: MH2 0x00731940
 // src: MH1 0x005E9760
-u32 Euc_ToSjis(u32 code) {
+static u32 Euc_ToSjis(u32 code) {
     u32 highByte;
     u32 lowByte;
 
@@ -186,12 +187,41 @@ u32 Euc_ToSjis(u32 code) {
     return (highByte << 8) | lowByte;
 }
 
+/* Rewrites an EUC string as Shift-JIS in place; codes 0x8EA1 to 0x8EFE (half-width kana) lose the 0x8E.
+   match: Euc_ToSjis is static here, so mwcc keeps len, i and j in registers it leaves alone. */
+void convert_euc_jp_style_string_to_shift_jis_in_place(u8 *s) {
+    s32 len = strlen((char *)s);
+    s32 i;
+    s32 j;
+    s32 c;
+
+    for (i = 0, j = 0; i < len; i++) {
+        c = s[i];
+        if (c < 0x80) {
+            s[j++] = c;
+        } else {
+            c <<= 8;
+            c |= s[i + 1];
+            i++;
+            if (c > 0x8EA0 && c < 0x8EFF) {
+                s[j++] = c;
+            } else {
+                c = Euc_ToSjis(c);
+                s[j] = c >> 8;
+                s[j + 1] = c;
+                j += 2;
+            }
+        }
+    }
+    s[j] = 0;
+}
+
 void Str_SjisToEuc(u8 *str);
 
 void Str_EucToSjis(u8 *str);
 
 /* Strings the browser's work objects into the free list. */
-void func_00576080(void) {
+void link_browser_fixed_128_byte_free_node_pool(void) {
     NetBsWork *w;
     s32 i;
 
@@ -204,7 +234,7 @@ void func_00576080(void) {
 
 /* Takes the first work object off the browser's free list and returns it. */
 /* match: static, so that func_00576160 keeps its arguments in a1 and a2 across the call. */
-static NetBsWork *func_005760E0(void) {
+static NetBsWork *pop_browser_fixed_node_pool_head(void) {
     NetBsWork **head = &D_0023C08C->freeWorks;
     NetBsWork *w = *head;
 
@@ -227,7 +257,7 @@ void func_00576110(NetBsWork *);
 
 /* Takes a free work object and puts it on layer's list, at the front or (back != 0) at the end. */
 NetBsWork *func_00576160(s32 layer, s32 back) {
-    NetBsWork *w = func_005760E0();
+    NetBsWork *w = pop_browser_fixed_node_pool_head();
     NetBsWork *old;
 
     if (w == 0) {
@@ -349,7 +379,7 @@ void func_00576480(char *name, s32 kind) {
     }
 }
 
-void func_005765A0(s32 mode) {
+void load_browser_static_graphics_for_requested_ui_group(s32 mode) {
     switch (mode) {
     case 1:
         func_00576480(D_005F3670, 1);

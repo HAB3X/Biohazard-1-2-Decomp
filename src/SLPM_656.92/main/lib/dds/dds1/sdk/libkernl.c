@@ -4,7 +4,7 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define setup func_0011D638
+#define setup SetSyscall_kernel_wrapper_candidate_0011D638
 #define systemCallEntryPairs SysEntry_initsys
 #define systemCallTable _SyscallEntry
 #include "dds/common.h"
@@ -42,8 +42,8 @@ extern void setup(u32 index, void *entry);
 
 extern u32 *FindAddress(u32 *start, const u32 *end, u32 instruction);
 
-/* Outbreak's GetSystemCallTableEntry looks for the kCopy copy beside it (func_0011D478), not the TLB one */
-extern s32 kCopy_syscalls(u32 *dst, const u32 *src, u32 count) __asm__("func_0011D478");
+/* Outbreak's GetSystemCallTableEntry looks for the kCopy copy beside it (copy_whole_words_for_kernel_syscall_table_discovery), not the TLB one */
+extern s32 kCopy_syscalls(u32 *dst, const u32 *src, u32 count) __asm__("copy_whole_words_for_kernel_syscall_table_discovery");
 
 // src: DDS src/dds1/sdk/libkernl.c GetSystemCallTableEntry
 void GetSystemCallTableEntry(void) __asm__("InitSystemCallTableAddress");

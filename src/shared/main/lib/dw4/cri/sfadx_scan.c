@@ -5,6 +5,9 @@
    Everything else of the file is a
    declaration here. */
 
+#define SFTIM_GetAudioStartSample Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate
+#define SFTIM_GetVideoStartSample Sofdec_choose_available_video_position_pair_and_convert_to_audio_rate_candidate
+#define SFTIM_SetStartTime Sofdec_store_audio_synchronization_position_pair_candidate
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */
@@ -61,6 +64,20 @@ void sfadxt_GetFreeChunk(SfdSj *sj, int n, SfdSjChunk *ck);
 
 void sfadxt_PutDataChunk(SfdSj *sj, int len, SfdSjChunk *ck);
 
+/* The playback speed in thousandths, set on the ADX decoder as a transposition: semitones and cents. */
+// src: DW4 src/cri/sfadx.c SFADXT_SetSpeed
+void SFADXT_SetSpeed(SfdPly *h, int speed) {
+    SfdTrnSlot *slot = &h->trn[3];
+    float cents;
+    int semitones;
+    int rest;
+
+    cents = ((float)log(speed) - 6.907755f) * 1731.23401f; /* 1200 / ln 2 times ln(speed / 1000) */
+    semitones = cents * 0.01f;
+    rest = (int)cents - semitones * 100;
+    ADXT_SetTranspose(slot->hn.adxt->adxt, semitones, rest);
+}
+
 // src: DW4 src/cri/sfadx.c sfadxt_CopyData
 void sfadxt_CopyData(SfdPly *h, char *dst, int max, int *out)  {
     SfdAdxCtx *ctx = h->trn[3].hn.adxt;
@@ -77,6 +94,137 @@ void sfadxt_CopyData(SfdPly *h, char *dst, int max, int *out)  {
     sfadxt_PutDataChunk(sj, n, &ck);
     ctx->total += n;
     *out = n;
+}
+
+int sfadxt_InsertSilence(SfdPly *h, int nch, int size) __asm__("Sofdec_audio_insert_zero_encoded_blocks_through_ADXT_child_candidate");
+int sfadxt_AdjDiscard(char *records, int length, int *found);
+int sfadxt_GetNchSfreq(SfdPly *h, int *nch, int *rate);
+char *sfadxt_SearchAlign(SfdPly *h, char *buf, int size);
+void sfadxt_ExcludeHdr(SfdPly *h, char *buf, int size, int *used);
+extern char sfadxt_silence[];
+
+/* The step that lines the audio up with the video's start: discards the audio that comes before it, or has the
+   decoder play silence until it. */
+// src: DW4 src/cri/sfadx.c sfadxt_AdjustSync
+void sfadxt_AdjustSync(SfdPly *h, char *buf, int size, int *used) {
+    SfdTim *ring = &h->tim;
+    SfdAdxCtx *ctx;
+    int nch;
+    int rate;
+    int atEnd;
+    int found;
+    int footer;
+    int lo;
+    int hi;
+    int diff;
+    int result;
+    int total;
+    int chunk;
+    int back;
+    int r;
+
+    *used = 0;
+    ctx = h->trn[3].hn.adxt;
+    if (sfadxt_GetNchSfreq(h, &nch, &rate) != 0) {
+        ctx->step = sfadxt_CopyData;
+        return;
+    }
+    lo = SFTIM_GetAudioStartSample(ring, rate);
+    if (lo < 0) {
+        return;
+    }
+    if (SFSET_GetCond(h, 5) == 0) {
+        SFTIM_SetStartTime(ring, lo, rate);
+        ctx->step = sfadxt_CopyData;
+        return;
+    }
+    hi = SFTIM_GetVideoStartSample(ring, rate, &atEnd);
+    if (hi < 0) {
+        return;
+    }
+    result = 0;
+    SFTIM_SetStartTime(ring, hi, rate);
+    diff = hi - lo - ctx->pos;
+    if (diff >= 0) {
+        total = (diff >> 5) * nch * 18;
+        found = 0;
+        if (total > 0) {
+            chunk = size / (nch * 18) * nch * 18;
+            chunk = chunk < total ? chunk : total;
+            result = sfadxt_AdjDiscard(buf, chunk, &found);
+            ctx->pos += result / (nch * 18) << 5;
+            total -= chunk;
+        }
+        if (total <= 0 && atEnd != 0) {
+            ctx->step = sfadxt_CopyData;
+            found = ADXT_IsEndcode(buf, size, &footer);
+        }
+        if (found != 0) {
+            SFSET_SetCond(h, 6, 0);
+        }
+    } else if (atEnd != 0) {
+        back = -diff;
+        back = back / 32 * 32;
+        if (back > 0) {
+            r = sfadxt_InsertSilence(h, nch, back);
+            ctx->pos -= r;
+            back -= r;
+        }
+        if (back <= 0) {
+            ctx->step = sfadxt_CopyData;
+        }
+    }
+    *used = result;
+}
+
+/* The step that skips the ADX header (or, in streams older than version 1.08, searches for the first block). */
+// src: DW4 src/cri/sfadx.c sfadxt_ExcludeHdr
+void sfadxt_ExcludeHdr(SfdPly *h, char *buf, int size, int *used) {
+    SfdAdxCtx *ctx;
+    int len;
+    int n;
+
+    *used = 0;
+    ctx = h->trn[3].hn.adxt;
+    if (size < 288) {
+        return;
+    }
+    if (ADXT_IsHeader(buf, size, &len) != 0) {
+        n = len;
+    } else if (SFHDS_GetMuxVerNum(h) < 108) {
+        n = sfadxt_SearchAlign(h, buf, size) - buf;
+    } else {
+        n = 0;
+    }
+    *used = n;
+    ctx->step = sfadxt_AdjustSync;
+}
+
+/* The first step: in streams older than version 1.08, skips the leading silent blocks and counts their samples. */
+// src: DW4 src/cri/sfadx.c sfadxt_ExcludeSilence
+void sfadxt_ExcludeSilence(SfdPly *h, char *buf, int size, int *used) {
+    SfdAdxCtx *ctx;
+    int pos;
+    int nch;
+    int rate;
+
+    *used = 0;
+    ctx = h->trn[3].hn.adxt;
+    if (SFHDS_GetMuxVerNum(h) >= 108) {
+        ctx->step = sfadxt_ExcludeHdr;
+        return;
+    }
+    for (pos = 0; pos < size - 18; pos += 18) {
+        if (memcmp(buf, sfadxt_silence, 18) != 0) {
+            ctx->step = sfadxt_ExcludeHdr;
+            break;
+        }
+        buf += 18;
+    }
+    *used = pos;
+    if (sfadxt_GetNchSfreq(h, &nch, &rate) == 0) {
+        ctx->pos += pos / (nch * 18) * 32;
+    }
 }
 
 void sfadxt_ExcludeSilence(SfdPly *h, char *buf, int size, int *used);

@@ -69,46 +69,46 @@ extern MotWeapon D_006E5940[];
 void flCalcTransVelocity(f32 from, f32 to, f32 *out, AnimRoot *root);
 void flSetMotionEx(void *anim, s32 id, u16 layer);
 void func_00192BD0(void *anim, u16 layer, f32 frame);
-void func_005A3A70(DrawObjFull *o, u16 layer);
-void func_0055C3D0(DrawObjFull *o, ObjAnim *a);
-u8 func_0055C190(DrawObjFull *o, u16 layer);
+void copy_track_specific_model_node_transforms_to_secondary_bank_candidate(DrawObjFull *o, u16 layer);
+void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a);
+u8 blend_actor_animation_track_and_root_motion_candidate_0055C190(DrawObjFull *o, u16 layer);
 void *memset(void *p, s32 c, u32 n);
-s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend);
+s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend);
 void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
-void func_005661C0(DrawObjFull *o, f32 speed);
-void func_0056A440(DrawObjFull *o, f32 speed);
-void func_005BB880(DrawObjFull *o, f32 speed);
-void func_0058AA70(DrawObjFull *o, f32 speed);
-void func_0058AF00(DrawObjFull *o, f32 speed);
-void func_0058B200(DrawObjFull *o, f32 speed);
-void func_0058B550(DrawObjFull *o, f32 speed);
-void func_005BBC40(DrawObjFull *o, f32 speed);
-void func_0058BA20(DrawObjFull *o, f32 speed);
-void func_0058BE00(DrawObjFull *o, f32 speed);
-void func_00570310(DrawObjFull *o, f32 speed);
-void func_005655F0(DrawObjFull *o, f32 speed);
-void func_00578B30(DrawObjFull *o, f32 speed);
-void func_0055CEF0(DrawObjFull *o, s32 m, s32 x);
+void dispatch_actor_two_motion_banks_audio_and_effect_frame_schedules_candidate(DrawObjFull *o, f32 speed);
+void dispatch_alternate_actor_two_motion_bank_frame_schedules_candidate(DrawObjFull *o, f32 speed);
+void emit_motion212_specific_frame_events_set_a_candidate(DrawObjFull *o, f32 speed);
+void dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_candidate(DrawObjFull *o, f32 speed);
+void dispatch_ce_four_motion_indexed_surface_audio_and_effect_frame_events_candidate(DrawObjFull *o, f32 speed);
+void dispatch_ce_five_motion_events_with_action_byte_selected_effect_candidate(DrawObjFull *o, f32 speed);
+void dispatch_ce_six_primary_and_secondary_motion_frame_events_candidate(DrawObjFull *o, f32 speed);
+void emit_motion212_specific_frame_events_set_b_candidate(DrawObjFull *o, f32 speed);
+void dispatch_ce_eight_motion_surface_and_kind_four_event_schedule_candidate(DrawObjFull *o, f32 speed);
+void dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate(DrawObjFull *o, f32 speed);
+void dispatch_scenario_specific_motion_audio_callback_candidate(DrawObjFull *o, f32 speed);
+void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(DrawObjFull *o, f32 speed);
+void dispatch_twenty_three_active_entity_category_callbacks_candidate(DrawObjFull *o, f32 speed);
+void lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(DrawObjFull *o, s32 m, s32 x);
 
 /* Item motions' timed events (sounds and effects at frames), by the motion (unk212) and the
    second motion (unk1F2). */
 void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed);
 
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
-void func_005659F0(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed);
+void emit_actor_1b8c70_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed);
 void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed);
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
 void MotEvent_Footstep0(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void func_00565A50(s32 frame, DrawObjFull *o, s32 unused, f32 speed);
-void func_00565BC0(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void func_00565C20(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void func_00566090(s32 frame, DrawObjFull *o, s32 a, s32 unused, f32 speed);
-void func_0056E7D0(DrawObjFull *o, f32 speed);
+void create_actor_effect_callback_after_resource_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 unused, f32 speed);
+void emit_model_node_audio_selector_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed);
+void emit_position_audio_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed);
+void dispatch_actor_6b4420_control_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, s32 unused, f32 speed);
+void dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(DrawObjFull *o, f32 speed);
 
 /* Starts motion (in ms) on layer of o from frame start, blending over blend frames. 1 when
    there's no such motion (layer 2's is then cleared). */
 #ifdef NON_MATCHING   /* close: register choices and two operand orders */
-s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend) {
+s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend) {
     ObjLayer *l = &((ObjLayer *)&o->unk1E4)[layer];
     ObjAnim *a = *(ObjAnim **)o->model;
     f32 speed;
@@ -129,7 +129,7 @@ s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 star
     case 1:
         id = ms->ids[ms->ids[0x7D0 + (motion & 0x7FFF)] + layer];
         if (id == 0 && layer == 2) {
-            func_00192500(a->anim, layer);
+            find_and_clear_animation_track_links(a->anim, layer);
             memset(l, 0, sizeof(ObjLayer));
             return 1;
         }
@@ -158,7 +158,7 @@ s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 star
         l->flags |= 8;
         l->blendStep = 1.0f / (1.0f + blend);
         l->blendPos = 0.0f;
-        func_005A3A70(o, layer);
+        copy_track_specific_model_node_transforms_to_secondary_bank_candidate(o, layer);
         if (layer == 0) {
             *(Vec3f *)&R(o)[6] = *(Vec3f *)&R(o)[0];
         }
@@ -171,7 +171,7 @@ s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 star
             R(o)[9] = 0.0f;
             R(o)[10] = 0.0f;
             R(o)[11] = 0.0f;
-            func_0055C3D0(o, a);
+            consume_model_root_translation_delta(o, a);
         } else {
             if (o->type != 1 && o->type != 0) {
                 scale = 1.0f;
@@ -186,7 +186,7 @@ s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 star
         }
         *(Vec3f *)&R(o)[3] = *(Vec3f *)&R(o)[0];
     }
-    func_0055C190(o, layer);
+    blend_actor_animation_track_and_root_motion_candidate_0055C190(o, layer);
     l->unk4 = flGetMotionSetTime(id);
     l->unkC = flGetMotionSetLoopInfo(id, &l->unk8);
     if (l->unk8 < 0.0f) {
@@ -203,7 +203,7 @@ s32 func_0055B6D0(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 star
 #endif
 
 /* Mixes layer's motion into o's other motion by w (and inv), when it has one. */
-void func_0055CB30(DrawObjFull *o, u16 layer, f32 w, f32 inv) {
+void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, u16 layer, f32 w, f32 inv) {
     void **m = (void **)o->model;
 
     if (*(void **)m[1] != NULL) {
@@ -214,7 +214,7 @@ void func_0055CB30(DrawObjFull *o, u16 layer, f32 w, f32 inv) {
 /* Advances layer's blend: mixes the motion in (and, on layer 0, the root position). Returns the
    blend frames left (0 when not blending). */
 #ifdef NON_MATCHING   /* where the layer pointer is formed; the else branch's multiply order */
-u8 func_0055C190(DrawObjFull *o, u16 layer) {
+u8 blend_actor_animation_track_and_root_motion_candidate_0055C190(DrawObjFull *o, u16 layer) {
     ObjLayer *l;
     void **m;
     f32 w;
@@ -257,7 +257,7 @@ u8 func_0055C190(DrawObjFull *o, u16 layer) {
 
 /* Takes the root's motion since the last frame (from where it was, 0x508) into o's 0x4E4, and
    clears it. */
-void func_0055C3D0(DrawObjFull *o, ObjAnim *a) {
+void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a) {
     R(o)[0] = a->root->delta.x - R(o)[9];
     R(o)[1] = a->root->delta.y - R(o)[10];
     R(o)[2] = a->root->delta.z - R(o)[11];
@@ -268,14 +268,14 @@ void func_0055C3D0(DrawObjFull *o, ObjAnim *a) {
 }
 
 /* Builds the rotation r (x, y, z) into o's model part k's matrix (+0x40). */
-void func_0055C450(DrawObjFull *o, u8 k, s16 *r) {
+void compose_actor_model_node_basis_from_signed16_angle_triple_candidate(DrawObjFull *o, u8 k, s16 *r) {
     u8 *m = FIELD(o, u8 *, 0x34);
 
     func_00340210(r[0], r[1], r[2], (f32 *)(((u8 **)(m + 0x820))[k] + 0x40));
 }
 
 /* Clears the start-over mark of every motion layer of o (both copies, 0x1F0 and 0x370). */
-void func_0055C4B0(DrawObjFull *o) {
+void clear_active_byte_zero_for_both_actor_animation_track_banks(DrawObjFull *o) {
     u32 i;
 
     for (i = 0; i < (u8)o->unk524; i++) {
@@ -285,7 +285,7 @@ void func_0055C4B0(DrawObjFull *o) {
 }
 
 /* Marks every motion layer of o (both copies, 0x1F0 and 0x370) to start over. */
-void func_0055C4E0(DrawObjFull *o) {
+void activate_actor_animation_track_banks(DrawObjFull *o) {
     u32 i;
 
     for (i = 0; i < (u8)o->unk524; i++) {
@@ -295,68 +295,68 @@ void func_0055C4E0(DrawObjFull *o) {
 }
 
 /* Sets bits 1 and 7 of the first motion layer's flags (0x1F1). */
-void func_0055C520(DrawObjFull *o) {
+void or_primary_animation_track_flags_82(DrawObjFull *o) {
     ((s8 *)o)[0x1F1] |= 0x82;
 }
 
-/* A character's own step for its current motion's set (another character's: func_005655F0). */
-void func_005654D0(DrawObjFull *o, f32 speed) {
+/* A character's own step for its current motion's set (another character's: dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers). */
+void dispatch_actor_ce_effect_by_normal_eleven_types_or_ff_extended_family(DrawObjFull *o, f32 speed) {
     switch (o->unkCE0) {
     case 0:
         break;
     case 0xFF:
-        func_005655F0(o, speed);
+        dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(o, speed);
         return;
     }
     switch (o->unkCE1) {
     case 0:
-        func_005661C0(o, speed);
+        dispatch_actor_two_motion_banks_audio_and_effect_frame_schedules_candidate(o, speed);
         break;
     case 1:
-        func_0056A440(o, speed);
+        dispatch_alternate_actor_two_motion_bank_frame_schedules_candidate(o, speed);
         break;
     case 2:
-        func_005BB880(o, speed);
+        emit_motion212_specific_frame_events_set_a_candidate(o, speed);
         break;
     case 3:
-        func_0058AA70(o, speed);
+        dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_candidate(o, speed);
         break;
     case 4:
-        func_0058AF00(o, speed);
+        dispatch_ce_four_motion_indexed_surface_audio_and_effect_frame_events_candidate(o, speed);
         break;
     case 5:
-        func_0058B200(o, speed);
+        dispatch_ce_five_motion_events_with_action_byte_selected_effect_candidate(o, speed);
         break;
     case 6:
-        func_0058B550(o, speed);
+        dispatch_ce_six_primary_and_secondary_motion_frame_events_candidate(o, speed);
         break;
     case 7:
-        func_005BBC40(o, speed);
+        emit_motion212_specific_frame_events_set_b_candidate(o, speed);
         break;
     case 8:
-        func_0058BA20(o, speed);
+        dispatch_ce_eight_motion_surface_and_kind_four_event_schedule_candidate(o, speed);
         break;
     case 9:
-        func_0058BE00(o, speed);
+        dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate(o, speed);
         break;
     case 10:
-        func_00570310(o, speed);
+        dispatch_scenario_specific_motion_audio_callback_candidate(o, speed);
         break;
     }
 }
 
 /* Before the motions advance: characters' and things' own step. */
-void func_00543410(DrawObjFull *o, f32 speed) {
+void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed) {
     if (o->type == 0 || o->type == 1) {
-        func_005654D0(o, speed);
+        dispatch_actor_ce_effect_by_normal_eleven_types_or_ff_extended_family(o, speed);
     } else if (o->type == 2) {
-        func_00578B30(o, speed);
+        dispatch_twenty_three_active_entity_category_callbacks_candidate(o, speed);
     }
 }
 
 /* Advances layer l by speed (backwards when negative). 0 within the motion; 1 when it reached
    an end (0x40), 2 when it wrapped round (looping layers; 0x20 too), 3 for an empty motion. */
-s8 func_0055BC80(ObjLayer *l, f32 speed) {
+s8 advance_animation_track_frame_and_boundary_flags(ObjLayer *l, f32 speed) {
     f32 over;
 
     l->flags &= ~0x60;
@@ -418,13 +418,13 @@ s8 func_0055BC80(ObjLayer *l, f32 speed) {
 }
 
 /* Advances o's motion layer by speed (twice as fast at 30 fps) and poses the model; layer 0
-   also moves the root (0x4E4) by the motion's root travel. Returns func_0055BC80's result. */
+   also moves the root (0x4E4) by the motion's root travel. Returns advance_animation_track_frame_and_boundary_flags's result. */
 /* x itself. Reading a value through it makes MW load that operand first (the original's order). */
 static inline f32 Value(f32 x) {
     return x;
 }
 
-s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed) {
+s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u16 layer, f32 speed) {
     ObjAnim **m;
     ObjLayer *l;
     f32 prev;
@@ -442,7 +442,7 @@ s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed) {
         speed *= 2.0f;
     }
     prev = l->start;
-    r = func_0055BC80(l, speed);
+    r = advance_animation_track_frame_and_boundary_flags(l, speed);
     if (r >= 2 && layer == 0) {
         if (l->start != 0.0f) {
             func_00192BD0((*m)->anim, layer, l->start);
@@ -455,7 +455,7 @@ s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed) {
             (*m)->root->delta.x = 0.0f;
             (*m)->root->delta.y = 0.0f;
             (*m)->root->delta.z = 0.0f;
-            func_0055C190(o, layer);
+            blend_actor_animation_track_and_root_motion_candidate_0055C190(o, layer);
             return r;
         }
         R(o)[9] = 0.0f;
@@ -464,29 +464,29 @@ s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed) {
     }
     func_00192BD0((*m)->anim, layer, l->start);
     if (layer == 0) {
-        func_0055C3D0(o, *m);
+        consume_model_root_translation_delta(o, *m);
     }
-    func_0055C190(o, layer);
+    blend_actor_animation_track_and_root_motion_candidate_0055C190(o, layer);
     return r;
 }
 
 /* Advances o's motion layers by speed (layer 0 last); the result is layer 0's (-1 when it is
    held). For players, 0xCE2 tells whether the motion is past its frame 0xCE3 (0x80) and, for
    ours, whether 0xF80 has any of 0xF3F (0x40). */
-s8 func_0055C030(DrawObjFull *o, f32 speed) {
+s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed) {
     s8 i;
     s8 r;
 
-    func_00543410(o, speed);
+    dispatch_actor_category_cleanup_candidate(o, speed);
     for (i = 1; i < (u8)o->unk524; i++) {
         if (!(((u8 *)o)[0x1FE + i * 0x20] & 1)) {
-            func_0055BE60(o, i, speed);
+            advance_actor_animation_track_and_extract_motion_candidate(o, i, speed);
         }
     }
     if (((u8 *)o)[0x1FE] & 1) {
         r = -1;
     } else {
-        r = func_0055BE60(o, 0, speed);
+        r = advance_actor_animation_track_and_extract_motion_candidate(o, 0, speed);
     }
     if (o->type == 0) {
         if (o->unkCE3 != 0) {
@@ -502,8 +502,8 @@ s8 func_0055C030(DrawObjFull *o, f32 speed) {
 }
 
 /* Advances layer of o's first (which 0) or second motion by speed (twice at 30 fps) and poses
-   it; func_0055BC80's result, -1 when there is no such motion. */
-s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which) {
+   it; advance_animation_track_frame_and_boundary_flags's result, -1 when there is no such motion. */
+s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o, u16 layer, f32 speed, s32 which) {
     void **m = (void **)o->model;
     s32 first = (which != 0) ^ 1;
     void *anim;
@@ -526,19 +526,19 @@ s8 func_0055CE10(DrawObjFull *o, u16 layer, f32 speed, s32 which) {
     if (D_00306590.unkC) {
         speed *= 2.0f;
     }
-    r = func_0055BC80(l, speed);
+    r = advance_animation_track_frame_and_boundary_flags(l, speed);
     func_00192BD0(anim, layer, l->start);
     return r;
 }
 
-/* func_0055CEF0 with o's motion set (0x518). */
-void func_0055D060(DrawObjFull *o, s32 x) {
-    func_0055CEF0(o, FIELD(o, s32, 0x518), x);
+/* lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate with o's motion set (0x518). */
+void lookup_actor_current_descriptor_motion_variant_entry_candidate(DrawObjFull *o, s32 x) {
+    lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(o, FIELD(o, s32, 0x518), x);
 }
 
 /* Whether layer's motion passes frame in this step of speed (twice as fast when Options.unkC
    is 1), wrapping at the loop. */
-s32 func_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed) {
+s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed) {
     MotLayer *l = (MotLayer *)((u8 *)o + layer * 0x20 + 0x1E4);
 
     if (l->flags & 0x10) {
@@ -564,7 +564,7 @@ s32 func_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed) {
     return 0;
 }
 
-void func_0058AA70(DrawObjFull *o, f32 speed) {
+void dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_candidate(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         MotEvent_Footstep(0x22, o, 0, speed);
@@ -615,7 +615,7 @@ void func_0058AA70(DrawObjFull *o, f32 speed) {
     case 0x133:
         MotEvent_Footstep(0x26, o, 0, speed);
         MotEvent_Footstep(0x46, o, 0, speed);
-        func_005659F0(0x12, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x12, o, 0, 1, speed);
         MotEvent_Sound(0x12, o, 2, 3, speed);
         MotEvent_Attack(0xC, o, 2, 0, speed);
         MotEvent_Attack(0x14, o, 3, 0, speed);
@@ -641,7 +641,7 @@ void func_0058AA70(DrawObjFull *o, f32 speed) {
 }
 
 /* The same for another item's motions. */
-void func_0058BE00(DrawObjFull *o, f32 speed) {
+void dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         MotEvent_Footstep(0x1A, o, 0, speed);
@@ -689,8 +689,8 @@ void func_0058BE00(DrawObjFull *o, f32 speed) {
 #ifdef NON_MATCHING   /* generated from the original's tables; the case order and shared tails differ */
 
 /* Player motions' timed events (sounds and effects at frames), by the second motion (unk1F2)
-   and the motion (unk212); then func_0056E7D0's. */
-void func_0056A440(DrawObjFull *o, f32 speed) {
+   and the motion (unk212); then dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate's. */
+void dispatch_alternate_actor_two_motion_bank_frame_schedules_candidate(DrawObjFull *o, f32 speed) {
     switch (o->unk1F2) {
     case 0xA0:
         MotEvent_Footstep0(0x26, o, 0, speed);
@@ -921,15 +921,15 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         break;
     case 0xD7:
         MotEvent_Attack(0x14, o, 1, 0, speed);
-        func_005659F0(0x14, o, 0, 0, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 0, speed);
         break;
     case 0xFC:
         MotEvent_Attack(0x14, o, 1, 0, speed);
-        func_005659F0(0x14, o, 0, 0, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 0, speed);
         break;
     case 0xFD:
         MotEvent_Attack(0x14, o, 1, 0, speed);
-        func_005659F0(0x14, o, 0, 0, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 0, speed);
         break;
     case 0xE3:
         MotEvent_Footstep(0xA, o, 0, speed);
@@ -998,10 +998,10 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0xCC, o, 0, speed);
         break;
     case 0x158:
-        func_00565BC0(0x24, o, 0, speed);
+        emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
         break;
     case 0x159:
-        func_00565BC0(0x24, o, 0, speed);
+        emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
         break;
     case 0x15B:
     case 0x15A:
@@ -1011,10 +1011,10 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         }
         break;
     case 0x15C:
-        func_00565BC0(0x24, o, 0, speed);
+        emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
         break;
     case 0x15D:
-        func_00565BC0(0x24, o, 0, speed);
+        emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
         break;
     case 0x160:
         MotEvent_Footstep(0x14, o, 0, speed);
@@ -1085,11 +1085,11 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
     case 0x19F:
     case 0x19C:
         MotEvent_Effect(0x28, o, 4, 0, 0, speed);
-        func_005659F0(0x28, o, 0, 6, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x28, o, 0, 6, speed);
         break;
     case 0x1A1:
         MotEvent_Effect(0x28, o, 4, 0, 0, speed);
-        func_005659F0(0x28, o, 0, 6, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x28, o, 0, 6, speed);
         break;
     case 0x19D:
         MotEvent_Footstep(0x14, o, 0, speed);
@@ -1111,11 +1111,11 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x46, o, 0, speed);
         break;
     case 0x1A6:
-        func_00566090(0, o, 2, 0, speed);
-        func_005659F0(0xE, o, 0, 2, speed);
+        dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 2, speed);
         break;
     case 0x1A7:
-        func_005659F0(0x14, o, 0, 6, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 6, speed);
         break;
     case 0x1AC:
         MotEvent_Footstep(0x10, o, 0, speed);
@@ -1172,11 +1172,11 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x2A, o, 0, speed);
         break;
     case 0x1DB:
-        func_00566090(0, o, 2, 0, speed);
+        dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
         MotEvent_Effect(0, o, 5, 0x19, 0, speed);
-        func_005659F0(0x10, o, 0, 2, speed);
-        func_005659F0(0x48, o, 0, 3, speed);
-        func_005659F0(0x70, o, 0, 0x18, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 2, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x48, o, 0, 3, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x70, o, 0, 0x18, speed);
         break;
     case 0x1DC:
         MotEvent_Footstep(0x10, o, 0, speed);
@@ -1187,7 +1187,7 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x44, o, 0, speed);
         break;
     case 0x3A3:
-        func_00565C20(0x6E, o, 0xB7, speed);
+        emit_position_audio_event_on_frame_crossing_candidate(0x6E, o, 0xB7, speed);
         break;
     case 0xEB:
         MotEvent_Footstep(0x16, o, 0, speed);
@@ -1196,19 +1196,19 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0xC, o, 0, speed);
         break;
     case 0x108:
-        func_005659F0(0x12, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x12, o, 0, 1, speed);
         MotEvent_Sound(0x12, o, 2, 3, speed);
         MotEvent_Attack(0x12, o, 2, 0, speed);
         MotEvent_Attack(0x1C, o, 3, 0, speed);
         break;
     case 0x109:
-        func_005659F0(0x10, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 1, speed);
         MotEvent_Sound(0x10, o, 2, 3, speed);
         MotEvent_Attack(0x12, o, 2, 0, speed);
         MotEvent_Attack(0x1C, o, 3, 0, speed);
         break;
     case 0x10A:
-        func_005659F0(0x14, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 1, speed);
         MotEvent_Sound(0x14, o, 2, 3, speed);
         MotEvent_Attack(0x12, o, 2, 0, speed);
         MotEvent_Attack(0x1C, o, 3, 0, speed);
@@ -1220,28 +1220,28 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x1A, o, 0, speed);
         break;
     case 0x10E:
-        func_005659F0(0, o, 0, 0x11, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
         break;
     case 0x10F:
-        func_005659F0(0, o, 0, 0x11, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
         break;
     case 0x110:
-        func_005659F0(0, o, 0, 0x11, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
         break;
     case 0x115:
-        func_005659F0(0xE, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
         MotEvent_Sound(0xE, o, 2, 3, speed);
         MotEvent_Attack(0xE, o, 2, 0, speed);
         MotEvent_Attack(0x14, o, 3, 0, speed);
         break;
     case 0x116:
-        func_005659F0(0xE, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
         MotEvent_Sound(0xE, o, 2, 3, speed);
         MotEvent_Attack(0xE, o, 2, 0, speed);
         MotEvent_Attack(0x14, o, 3, 0, speed);
         break;
     case 0x117:
-        func_005659F0(0xE, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
         MotEvent_Sound(0xE, o, 2, 3, speed);
         MotEvent_Attack(0xE, o, 2, 0, speed);
         MotEvent_Attack(0x14, o, 3, 0, speed);
@@ -1493,13 +1493,13 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         break;
     case 0x254:
         MotEvent_Footstep(0x10, o, 0, speed);
-        func_005659F0(0x14, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 1, speed);
         MotEvent_Sound(0x14, o, 2, 3, speed);
         MotEvent_Attack(0x12, o, 2, 0, speed);
         MotEvent_Attack(0x22, o, 3, 0, speed);
         break;
     case 0x255:
-        func_005659F0(0x14, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 1, speed);
         MotEvent_Sound(0x14, o, 2, 3, speed);
         MotEvent_Footstep(0x24, o, 0, speed);
         MotEvent_Attack(0x14, o, 2, 0, speed);
@@ -1508,7 +1508,7 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
     case 0x256:
         MotEvent_Footstep(0x14, o, 0, speed);
         MotEvent_Footstep(0x5E, o, 0, speed);
-        func_005659F0(0x18, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x18, o, 0, 1, speed);
         MotEvent_Sound(0x18, o, 2, 3, speed);
         MotEvent_Effect(0x1E, o, 3, 0x12, 0, speed);
         MotEvent_Attack(0x1A, o, 2, 0, speed);
@@ -1528,7 +1528,7 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
     case 0x25A:
         MotEvent_Footstep(0x16, o, 0, speed);
         MotEvent_Footstep(0x5E, o, 0, speed);
-        func_005659F0(0x22, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x22, o, 0, 1, speed);
         MotEvent_Sound(0x22, o, 2, 3, speed);
         MotEvent_Attack(0x24, o, 2, 0, speed);
         MotEvent_Attack(0x2A, o, 3, 0, speed);
@@ -1536,7 +1536,7 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
     case 0x25B:
         MotEvent_Footstep(0x16, o, 0, speed);
         MotEvent_Footstep(0x5E, o, 0, speed);
-        func_005659F0(0x24, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x24, o, 0, 1, speed);
         MotEvent_Sound(0x24, o, 2, 3, speed);
         MotEvent_Attack(0x26, o, 2, 0, speed);
         MotEvent_Attack(0x2C, o, 3, 0, speed);
@@ -1544,7 +1544,7 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
     case 0x25C:
         MotEvent_Footstep(0x14, o, 0, speed);
         MotEvent_Footstep(0x5E, o, 0, speed);
-        func_005659F0(0x22, o, 0, 1, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x22, o, 0, 1, speed);
         MotEvent_Sound(0x22, o, 2, 3, speed);
         MotEvent_Attack(0x24, o, 2, 0, speed);
         MotEvent_Attack(0x2A, o, 3, 0, speed);
@@ -1804,62 +1804,62 @@ void func_0056A440(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(4, o, 0, speed);
         break;
     case 0x18D:
-        func_005659F0(0x1E, o, 0, 4, speed);
-        func_005659F0(0x20, o, 0, 4, speed);
-        func_00566090(0, o, 2, 0, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x1E, o, 0, 4, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x20, o, 0, 4, speed);
+        dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
         break;
     case 0x18E:
-        func_005659F0(0xA, o, 0, 2, speed);
-        func_00566090(0, o, 3, 0, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 2, speed);
+        dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 3, 0, speed);
         break;
     case 0x190:
         break;
     case 0x191:
-        func_005659F0(0x10, o, 0, 0x19, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 0x19, speed);
         break;
     case 0x192:
-        func_00565A50(0, o, 0, speed);
+        create_actor_effect_callback_after_resource_frame_crossing_candidate(0, o, 0, speed);
         if (D_006E5940[(u16)o->unkCA8].flags & 0x20) {
-            func_005659F0(0xA, o, 0, 7, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 7, speed);
         }
         break;
     case 0x193:
-        func_005659F0(0xA, o, 0, 0x18, speed);
-        func_00566090(0x22, o, 5, 0, speed);
+        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 0x18, speed);
+        dispatch_actor_6b4420_control_on_frame_crossing_candidate(0x22, o, 5, 0, speed);
         break;
     }
-    func_0056E7D0(o, speed);
+    dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(o, speed);
 }
 #endif
 
 /* Starts motion on every layer the set has (from start, blending over blend frames) and notes
    it in each layer. */
-void func_0055BBD0(DrawObjFull *o, MotionSet *ms, s32 motion, f32 start, f32 blend) {
+void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, f32 start, f32 blend) {
     u32 i;
 
     for (i = 0; i < ms->nlayers; i++) {
-        func_0055B6D0(o, ms, motion, i, start, blend);
+        configure_actor_animation_track_candidate(o, ms, motion, i, start, blend);
         ((ObjLayer *)((u8 *)o + i * 0x20 + 0x1E4))->motion = motion;
     }
 }
 
 /* A frame of o's motion with two layers at speed: both layers advance, layer 0 is mixed in by
    its blend position, and the pose is rebuilt; the result is layer 0's. */
-u8 func_005F2C80(DrawObjFull *o, f32 speed) {
+u8 tick_related_actor_blended_motion_and_consume_root_delta_candidate_005F2C80(DrawObjFull *o, f32 speed) {
     u8 r;
 
-    func_00543410(o, speed);
-    func_0055CE10(o, 0, speed, 1);
-    func_0055BE60(o, 1, speed);
-    r = func_0055CE10(o, 0, speed, 0);
-    func_0055CB30(o, 0, ((ObjLayer *)&o->unk1E4)->blendPos, 1.0f - ((ObjLayer *)&o->unk1E4)->blendPos);
-    func_0055C3D0(o, *(ObjAnim **)o->model);
+    dispatch_actor_category_cleanup_candidate(o, speed);
+    advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 0, speed, 1);
+    advance_actor_animation_track_and_extract_motion_candidate(o, 1, speed);
+    r = advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 0, speed, 0);
+    blend_actor_primary_and_secondary_channel_nodes_candidate(o, 0, ((ObjLayer *)&o->unk1E4)->blendPos, 1.0f - ((ObjLayer *)&o->unk1E4)->blendPos);
+    consume_model_root_translation_delta(o, *(ObjAnim **)o->model);
     return r;
 }
 
 /* Starts motion set ms on anim's layer 0 at frame start and fills layer l: the start, the
    motion's length, its loop frame (not below 0) and loop flag. */
-void func_0055C540(void *anim, ObjLayer *l, s32 ms, f32 start) {
+void initialize_scalar_frame_record_bind_motion_and_cache_duration_loop_start(void *anim, ObjLayer *l, s32 ms, f32 start) {
     l->start = start;
     flSetMotionEx(anim, ms, 0);
     func_00192BD0(anim, 0, l->start);
@@ -1870,15 +1870,15 @@ void func_0055C540(void *anim, ObjLayer *l, s32 ms, f32 start) {
     }
 }
 
-/* The same as func_005F2C80. */
-u8 func_00580E50(DrawObjFull *o, f32 speed) {
+/* The same as tick_related_actor_blended_motion_and_consume_root_delta_candidate_005F2C80. */
+u8 tick_related_actor_blended_motion_and_consume_root_delta_candidate_00580E50(DrawObjFull *o, f32 speed) {
     u8 r;
 
-    func_00543410(o, speed);
-    func_0055CE10(o, 0, speed, 1);
-    func_0055BE60(o, 1, speed);
-    r = func_0055CE10(o, 0, speed, 0);
-    func_0055CB30(o, 0, ((ObjLayer *)&o->unk1E4)->blendPos, 1.0f - ((ObjLayer *)&o->unk1E4)->blendPos);
-    func_0055C3D0(o, *(ObjAnim **)o->model);
+    dispatch_actor_category_cleanup_candidate(o, speed);
+    advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 0, speed, 1);
+    advance_actor_animation_track_and_extract_motion_candidate(o, 1, speed);
+    r = advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 0, speed, 0);
+    blend_actor_primary_and_secondary_channel_nodes_candidate(o, 0, ((ObjLayer *)&o->unk1E4)->blendPos, 1.0f - ((ObjLayer *)&o->unk1E4)->blendPos);
+    consume_model_root_translation_delta(o, *(ObjAnim **)o->model);
     return r;
 }

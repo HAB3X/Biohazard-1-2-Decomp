@@ -13,7 +13,7 @@ extern MC2Cache D_00268048[];
 
 extern const char D_00223448[];
 
-extern int func_00188348(int);
+extern int test_libmc2_handle_dbc_dma_socket_ready_class(int);
 
 extern int func_002BAA20(int, int *);
 
@@ -23,7 +23,7 @@ extern int _sceMcCoreBlockErase(int, int);
 int _sceMcFatUnFormat(int idx)  {
     int info[4];
     int i, n;
-    if (!func_00188348(idx)) return 0x81010013;
+    if (!test_libmc2_handle_dbc_dma_socket_ready_class(idx)) return 0x81010013;
     if (!func_002BAA20(idx, info)) return 0x8101006F;
     D_00268048[idx].f894 = 0;
     D_00268048[idx].f800 = -1;

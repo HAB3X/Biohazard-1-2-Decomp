@@ -10,7 +10,7 @@ int func_0058D730();
 int Net_demo_camera_set();
 extern u8 D_0068C601[];
 extern s32 D_0068C61C[];
-int func_001AE560();
+int release_scene_auxiliary_subsystems_in_fixed_order_candidate();
 int func_001B39B0();
 int clr_item_work();
 extern s8 D_0068C61A[];
@@ -26,7 +26,7 @@ extern s8 D_0068C62B[];
 extern s8 D_0068C62C[];
 extern s8 D_0068C62D[];
 int flCompact();
-int func_001D0300();
+int release_first_matching_asset_for_each_key_in_range_candidate();
 extern s32 D_0023C0EC;
 extern s32 D_0023C0E8;
 int func_0034AA60();
@@ -49,7 +49,7 @@ s32 net_ready_flag_get(void) {
 }
 
 void ui_gfx_page_setup(void) {
-    func_001AE560();
+    release_scene_auxiliary_subsystems_in_fixed_order_candidate();
     func_001B39B0(6);
     clr_item_work();
 }
@@ -87,12 +87,12 @@ void text_field_reset_show_multi(void) {
 }
 
 void clr_set_work(void) {
-    func_001D0300(0x4000, BY_GAME(8, 9));
-    func_001D0300(0x4100, 1);
+    release_first_matching_asset_for_each_key_in_range_candidate(0x4000, BY_GAME(8, 9));
+    release_first_matching_asset_for_each_key_in_range_candidate(0x4100, 1);
     flCompact();
 }
 
-void func_00599E40(void) {
+void start_frontend_archive_movie_only_if_inactive(void) {
     if (D_0023C0EC == 0) {
         func_0034AA60();
         D_0023C0EC = 1;

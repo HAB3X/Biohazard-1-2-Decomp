@@ -85,19 +85,19 @@ extern u8 D_00470090[0x6D40];
 extern u8 *D_003937A0[0x40];    /* the objects that can be hit this frame */
 
 void func_005A9890(Hit *h);
-s32 func_005AA410(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-s32 func_005AA9B0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-s32 func_005AAE60(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-s32 func_005AB3C0(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-void func_00548FC0(Hit *h);
-void func_001B8C60(u8 *o, u8 sound);
-s32 func_001B8BA0(u8 *o);
-void func_0064EF20(void);
+s32 query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effects_candidate(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
+s32 query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
+s32 query_owner_bound_segment_with_actor_region_margin_and_scene_effects_candidate(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
+s32 query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
+void restore_packet_response_serial_and_clear_primary_related_contact_identity_pairs_candidate(Hit *h);
+void route_packed_sound_byte_through_actor_or_class_nine_child_candidate(u8 *o, u8 sound);
+s32 test_related_actor_class_specific_flag_clear_candidate(u8 *o);
+void apply_pending_route_edge_values_and_serialize_up_to_ten_updates(void);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 
 /* Once a frame. */
 #ifdef NON_MATCHING /* first draft; File 1: 205 instructions differ (original: 405), File 2: 351 instructions differ (original: 445) */
-void func_005A9DB0(void) {
+void service_linked_contact_packets_dispatch_four_shapes_and_route_contact_events_candidate(void) {
     Hit *h = D_0023BDA0;
     Hit *next;
     u8 *o;
@@ -149,16 +149,16 @@ void func_005A9DB0(void) {
         done = 0;
         switch (h->def->kind) {
         case 1:
-            r = func_005AA410(h, o, h->def, &k, &done);
+            r = query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effects_candidate(h, o, h->def, &k, &done);
             break;
         case 2:
-            r = func_005AA9B0(h, o, h->def, &k, &done);
+            r = query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate(h, o, h->def, &k, &done);
             break;
         case 3:
-            r = func_005AAE60(h, o, h->def, &k, &done);
+            r = query_owner_bound_segment_with_actor_region_margin_and_scene_effects_candidate(h, o, h->def, &k, &done);
             break;
         case 4:
-            r = func_005AB3C0(h, o, h->def, &k, &done);
+            r = query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate(h, o, h->def, &k, &done);
             break;
         default:
             next = h->next;
@@ -167,14 +167,14 @@ void func_005A9DB0(void) {
             continue;
         }
         if (h->result != 0) {
-            func_00548FC0(h);
+            restore_packet_response_serial_and_clear_primary_related_contact_identity_pairs_candidate(h);
         }
         if (done == 0) {
             h = h->next;
             continue;
         }
         if (h->result == 1) {
-            func_001B8C60(o, h->def2->hitSound);
+            route_packed_sound_byte_through_actor_or_class_nine_child_candidate(o, h->def2->hitSound);
         }
         if (r != 0) {
             if (o != NULL) {
@@ -196,14 +196,14 @@ void func_005A9DB0(void) {
                         break;
                     }
                 default:
-                    if (func_001AF340(D_0048BF60.unk1D) != 0) {
+                    if (test_first_room_owner_by_session_mode_candidate(D_0048BF60.unk1D) != 0) {
                         ADD_DAMAGE(h, k, 5.0f);
                     }
                     break;
                 }
             }
-        } else if (h->result == 0 && func_001B8BA0(o) != 0) {
-            func_001B8C60(o, h->def2->missSound);
+        } else if (h->result == 0 && test_related_actor_class_specific_flag_clear_candidate(o) != 0) {
+            route_packed_sound_byte_through_actor_or_class_nine_child_candidate(o, h->def2->missSound);
         }
         if (h->def2->hits < h->hits) {
             next = h->next;
@@ -214,14 +214,14 @@ void func_005A9DB0(void) {
         h->wait = h->def2->interval;
         h = h->next;
     }
-    func_0064EF20();
+    apply_pending_route_edge_values_and_serialize_up_to_ten_updates();
     D_0023BE08 = 0;
 }
 #endif
 
 /* Clears o's hits for the frame and, unless it is still in its hit wait (0x32; 0xFF: never),
    lists it among the targets (when it has a hit shape, 0x1D8). */
-void func_005ABA30(u8 *o) {
+void reset_actor_contact_result_and_enqueue_collision_shape_with_cooldown_candidate(u8 *o) {
     u8 w;
 
     *(s32 *)(o + 0x138) = 0;
@@ -244,7 +244,7 @@ void func_005ABA30(u8 *o) {
 }
 
 /* Where o's hit spheres are this frame (into 0x1DC, their number into 0x1E0), by its bones. */
-void func_005AB840(u8 *o) {
+void transform_terminated_model_joint_collision_points_into_world_xyz_candidate(u8 *o) {
     HitSphere *h = *(HitSphere **)(o + 0x1D8);
     f32 *out;
     s32 n;
@@ -267,7 +267,7 @@ void func_005AB840(u8 *o) {
 }
 
 /* The same for a thing, by its own matrix (0x50). */
-void func_005AB930(u8 *o) {
+void transform_terminated_collision_points_by_actor_matrix50_candidate(u8 *o) {
     HitSphere *h = *(HitSphere **)(o + 0x1D8);
     f32 *out;
     f32 *m;

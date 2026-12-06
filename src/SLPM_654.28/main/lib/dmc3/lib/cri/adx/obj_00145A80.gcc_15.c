@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define func_00145DA8 _sceMcpWriteUserClustOnCache
-#define func_00145E38 func_00186EA8
+#define func_00145E38 delegate_libmc2_buffered_single_cluster_write
 void func_00145DA8();
 
 

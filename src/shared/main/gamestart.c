@@ -7,8 +7,8 @@
 extern char *D_00216C20[];
 extern s32 D_003065DC[];
 void func_001B3DB0(s32 n, u8 *buf, s32 size, s32 vram);
-void func_001B42D0(void);
-void func_001B4350(s32 n);
+void reset_default_font_state_and_two_saved_resource_cursors_candidate(void);
+void set_active_font_control_word_a0_candidate(s32 n);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
 
 /* Sofdec (CRI movie player) start-up parameters: mwPlyInitSfdFx's MwsfdInitPrm */
@@ -54,7 +54,7 @@ extern u8 D_0023BB28;
 extern u16 D_0023BB9C;
 extern u16 D_0023BBA0;
 s32 func_001ACEA0(void);
-void func_001B69C0(void);
+void apply_saved_effect_gain_level_and_refresh_audio_subsystem_candidate(void);
 void func_001ADFC0(void);
 void func_001B9240(void);
 extern s32 D_0023BB80;
@@ -64,8 +64,8 @@ u32 Vram_AllocBlock(u32 size);    /* GS memory block (vram.c) */
 extern u16 D_003065E4[];
 extern u8 D_002F8800[0x20];
 extern u8 D_002F8820[0x18];
-void func_001AB9D0(void);
-void func_001AB900(void);
+void delegate_engine_audio_and_named_bank_initialization(void);
+void initialize_dvd_filesystem_movie_cri_error_callback_and_nested_archives(void);
 
 void func_001CF5C0(void) {
     MwsfdInitPrm prm;
@@ -123,7 +123,7 @@ void SchedulerInit(void) {
 
 void func_001B9830(void) {
     func_001ACEA0();
-    func_001B69C0();
+    apply_saved_effect_gain_level_and_refresh_audio_subsystem_candidate();
     func_001ADFC0();
     func_001B9240();
     Loading_Request();
@@ -140,7 +140,7 @@ void func_001B6E70(s32 unused) {
     D_0023BB50 = D_00217080;
 }
 
-void func_001B3980(void) {
+void allocate_font_texture_resource_and_publish_low16_handle_candidate(void) {
     D_003065E4[0] = Vram_AllocBlock(0x2000);
 }
 
@@ -161,11 +161,11 @@ void snap_submodule_init_0x337d40(void) {
 }
 
 void func_001B97D0(void) {
-    func_001AB9D0();
-    func_001AB900();
+    delegate_engine_audio_and_named_bank_initialization();
+    initialize_dvd_filesystem_movie_cri_error_callback_and_nested_archives();
     func_001B6E70(0);
     func_001B9830();
-    func_001B3980();
+    allocate_font_texture_resource_and_publish_low16_handle_candidate();
     func_001B28B0(0);
     func_001B28A0();
     snap_submodule_init_0x337d40();
@@ -178,7 +178,7 @@ void func_001B3A90(u32 n) {
 
     if (gfx_decode_image_dispatch(D_00216C20[id], buf, 1, 0) > 0) {
         func_001B3DB0(id, buf, 0x400, D_003065E4[0]);
-        func_001B42D0();
-        func_001B4350(0);
+        reset_default_font_state_and_two_saved_resource_cursors_candidate();
+        set_active_font_control_word_a0_candidate(0);
     }
 }

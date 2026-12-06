@@ -26,7 +26,7 @@ typedef struct {
     ThreadRequest entries[TOP_THREAD_REQUESTS];
 } ThreadRequestQueue;
 
-int iSuspendThread(int thread) __asm__("func_00115328");
+int iSuspendThread(int thread) __asm__("suspend_other_thread_immediately_or_defer_current_thread_suspend");
 
 int _iSuspendThread__as_iSuspendThread(int thread) __asm__("iSuspendThread");
 

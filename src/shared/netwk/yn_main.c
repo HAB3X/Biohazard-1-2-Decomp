@@ -307,7 +307,7 @@ void func_005CBBA0(void) {
 }
 
 void str_outmode(u32);
-void func_005C83C0(char *, char *);
+void convert_three_byte_font_tokens_to_shifted_two_byte_codes(char *, char *);
 void Yn_CopyForPrint(char *dst, u8 *src, s32 max);
 extern char D_005FDDC8[], D_005FDD48[];
 
@@ -339,7 +339,7 @@ void func_005CC080(u8 *src, s32 n, s16 x, s16 y, s32 len) {
         str_outmode(0x80808080);
     } else {
         Yn_CopyForPrint(line, src, len);
-        func_005C83C0(text, line);
+        convert_three_byte_font_tokens_to_shifted_two_byte_codes(text, line);
         sprintf(line, D_005FDD48, n + 1, text);
         Yn_Print(x, y, line);
     }

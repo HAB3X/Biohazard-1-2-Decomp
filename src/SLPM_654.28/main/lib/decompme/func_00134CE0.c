@@ -4,7 +4,7 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define ADXPD_EntryMono func_00134CE0
+#define ADXPD_EntryMono configure_idle_ADX_predictor_mono_input_count_and_output_candidate
 #define NULL ((void *)0)
 
 typedef signed char Sint8;

@@ -23,7 +23,7 @@ s32 func_001927B0(struct AnimTrack *t, f32 *bind, f32 time, f32 *tmp, f32 *m, u8
 FlBone *flFindGroupRoot(FlBone *n, u16 id);
 void flmatBlend(f32 *out, const f32 *a, const f32 *b, f32 s, f32 u);
 s32 flBlendMotionExSub(FlBone *n, FlBone *m, f32 a, f32 b, u16 id);
-s32 func_00192540(FlBone *n, u16 id);
+s32 clear_animation_links_in_selected_subtree(FlBone *n, u16 id);
 s32 flSetMotionExSub(FlBone *n, u32 *data, u16 id);
 s32 flGetFcurveValue(void *track, f32 *bind, f32 *cur, f32 frame, void *state);
 s32 flGetMatrixWithoutScale(f32 *m, f32 *v);
@@ -113,7 +113,7 @@ top:
 }
 
 /* Takes the motions off all of root's tree. */
-s32 func_001924A0(FlBone *n) {
+s32 clear_motion_resource_links_over_whole_node_tree(FlBone *n) {
     FlBone *root = n;
 
     for (;;) {
@@ -140,17 +140,17 @@ s32 func_001924A0(FlBone *n) {
 }
 
 /* Clears layer id of root's tree. */
-s32 func_00192500(FlBone *root, u16 id) {
+s32 find_and_clear_animation_track_links(FlBone *root, u16 id) {
     FlBone *n = flFindGroupRoot(root, id);
 
     if (n != NULL) {
-        func_00192540(n, id);
+        clear_animation_links_in_selected_subtree(n, id);
     }
     return 1;
 }
 
 /* Takes the motion off the nodes of layer id from root on (descending only into those). */
-s32 func_00192540(FlBone *n, u16 id) {
+s32 clear_animation_links_in_selected_subtree(FlBone *n, u16 id) {
     FlBone *root = n;
 
 top:
@@ -307,7 +307,7 @@ s32 func_00192AF0(f32 frame, FlBone *b, u16 id) {
 }
 
 /* The tree's pose at frame (func_001929E0). */
-s32 func_00192BC0(FlBone *b, f32 frame) {
+s32 sample_whole_node_tree_tail_adapter(FlBone *b, f32 frame) {
     return func_001929E0(b, frame);
 }
 
@@ -387,23 +387,23 @@ s32 func_001929E0(FlBone *b, f32 frame) {
     return 1;
 }
 
-s32 func_00192430(FlBone *n, u32 *data);
+s32 bind_sequential_motion_offsets_over_node_tree(FlBone *n, u32 *data);
 
-/* flSetMotionEx through func_00192430 instead, over the whole tree. */
-s32 func_001923D0(FlBone *root, s32 motion) {
+/* flSetMotionEx through bind_sequential_motion_offsets_over_node_tree instead, over the whole tree. */
+s32 bind_resolved_motion_resource_offsets_to_node_tree_candidate(FlBone *root, s32 motion) {
     u32 *data;
     AnimMotion *m;
 
     D_0023BA14 = m = flPS2GetSystemBuffAdrs(motion);
     data = (u32 *)(m->tracks + (u32)D_0023BA14);
     D_00239F00 = motion;
-    func_00192430(root, data);
+    bind_sequential_motion_offsets_over_node_tree(root, data);
     return 1;
 }
 
 /* Gives every node from root on the current motion and its tracks, in order (flSetMotionExSub without the
    layer test). */
-s32 func_00192430(FlBone *n, u32 *data) {
+s32 bind_sequential_motion_offsets_over_node_tree(FlBone *n, u32 *data) {
     FlBone *root = n;
 
 top:

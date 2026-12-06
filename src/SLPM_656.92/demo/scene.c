@@ -11,7 +11,7 @@ static inline s16 clamp_color(s16 c, s16 add) {
     return v < 0 ? 0 : v > 0xFF ? 0xFF : v;
 }
 
-/* As GAME's func_0067F860 (mode 2), with all three lights always handed over unmoved. */
+/* As GAME's publish_scene_secondary_color_adjusted_light_and_fog_blocks_candidate (mode 2), with all three lights always handed over unmoved. */
 void func_00548690(void) {
     s16 r;
     s16 g;

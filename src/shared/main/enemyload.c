@@ -1,5 +1,5 @@
 /* The enemy (and NPC) models, textures and motions: slots shared by every object of a kind and
-   counted, loaded by the type's needs (func_001D2DC0) and released when nothing holds them. */
+   counted, loaded by the type's needs (reconcile_mode_one_asset_caches_against_two_requested_room_lists_candidate) and released when nothing holds them. */
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -18,13 +18,13 @@ extern u8 *D_0023BC7C;      /* the load buffer */
 extern u8 *D_0023BC80;
 extern Slot1468 *D_0023BC84;
 
-void func_001D1750(GameWork *w);
+void initialize_sixteen_model_texture_cache_slots_and_four_motion_payloads_candidate(GameWork *w);
 
 void texset_free_contained_handles(s16 *tex);
 void func_001D1C90(u8 group, u16 id, s16 *tex);
-void func_001D0300(s32 first, s32 n);
+void release_first_matching_asset_for_each_key_in_range_candidate(s32 first, s32 n);
 char *func_001D0960(s32 id, u32 arg, s32 kind, s32 alt);
-void func_001A9FF0(const char *name, s16 *tex, s32 base, s32 a);
+void load_nbd_texture_bundle_and_write_successful_resource_keys_candidate(const char *name, s16 *tex, s32 base, s32 a);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 s32 func_001D0020(const char *name, s32 id, s32 mode);
 extern char D_00238090[];   /* ".tm2" */
@@ -32,9 +32,9 @@ extern char D_00238138[];   /* "EM\\%s" */
 extern char D_00238140[];   /* "NPC\\%s" */
 static EnemyModel *modelcache_find_by_key(u8 group, u16 id);
 void modelcache_decref_and_free(EnemyModel *m);
-void func_001B0540(Slot1468 *m);
-void func_001D24E0(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group, Slot1468 *owner);
-void func_001AA150(const char *name, Slot1468 *m, s16 *tex, s32 base, u32 flags, s32 load, Slot1468 *owner);
+void release_model_parts_and_motion_keep_node_and_part_storage_candidate(Slot1468 *m);
+void populate_cached_model_geometry_and_optional_skeleton_from_amo_or_nbd_candidate(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group, Slot1468 *owner);
+void load_nbd_model_or_skeleton_sections_under_mode_flags_candidate(const char *name, Slot1468 *m, s16 *tex, s32 base, u32 flags, s32 load, Slot1468 *owner);
 void load_character_stat_table(Slot1468 *m, void *model, s16 *tex);
 void func_001B1D30(Slot1468 *m);
 void load_room_object_table(Slot1468 *m, void *model, u8 mode);
@@ -47,16 +47,16 @@ void decode_roster_into_grid8(u16 *file, EnemyMotions *out, s32 size, s32 per, s
 extern char D_00238150[];   /* "%se%02d_%03d.bin" */
 extern char D_00238170[];   /* "..\\data\\rom\\motion\\enemy\\" */
 void flCompact(void);
-void func_001D0440(s32 base);
+void set_current_asset_registry_key_candidate(s32 base);
 void set_default_msg_attributes(void);
 extern u8 D_0048C030[];
-void func_001D2DC0(void);
+void reconcile_mode_one_asset_caches_against_two_requested_room_lists_candidate(void);
 extern ThingKind D_00357E60[];
 extern s16 D_0023BB98;
 extern Slot1468 D_0042A2C0[];
 u8 *record_pool_reserve(s32 count, s32 owner);
-void func_001B1BF0(u8 *buf);
-void func_001D3AE0(u8 kind, u8 slot, u8 n, u8 sub, s32 shared);
+void clear_and_deactivate_model_part_record_span_candidate(u8 *buf);
+void construct_room_descriptor_model_with_cache_flags_and_part_rollback_candidate(u8 kind, u8 slot, u8 n, u8 sub, s32 shared);
 
 /* A 500-anim motion bank (an enemy type's extra motions). */
 typedef struct {
@@ -71,14 +71,14 @@ extern EnemyMotions D_0048FDB0[6];
 extern EnemyMotions500 D_0048E620[6];
 extern char *D_00358050[]; /* motion files by def unk2 */
 extern char *D_00358110[]; /* extra motion files (< 50) */
-void func_001D6700(s32 unused, u8 type, u8 variant);
+void assign_six_slot_enemy_motion_bank_and_optional_second_bank_candidate(s32 unused, u8 type, u8 variant);
 extern Slot1468 D_003F3090[]; /* the NPCs' models */
 void send_member_op3_aux(u8 held, u8 model);
 void send_room_member_op(u8 slot, u8 model, u8 kind, u8 held);
 
 /* Clears the texture, model and motion slots and gives each model slot its buffers in the work memory. */
 /* match: the motion buffers are walked by a second pointer, set before the count: the original's registers. */
-void func_001D1750(GameWork *w) {
+void initialize_sixteen_model_texture_cache_slots_and_four_motion_payloads_candidate(GameWork *w) {
     s32 i;
     EnemyModel *ref;
     EnemyTex *info;
@@ -242,7 +242,7 @@ void texset_free_contained_handles(s16 *tex) {
         if (*tex == -1) {
             return;
         }
-        func_001D0300(*tex, 1);
+        release_first_matching_asset_for_each_key_in_range_candidate(*tex, 1);
     }
 }
 
@@ -285,7 +285,7 @@ void func_001D1C90(u8 group, u16 id, s16 *tex) {
         if (q != NULL) {
             *q = 0;
         }
-        func_001A9FF0(path, tex, base, 0);
+        load_nbd_texture_bundle_and_write_successful_resource_keys_candidate(path, tex, base, 0);
         return;
     }
     strcpy(dir, list);
@@ -377,7 +377,7 @@ static EnemyModel *modelcache_find_free_slot(s32 mode) {
 // src: PAL-SERVER 0x001CDBB0 GUESS (confidence: high)
 void modelcache_decref_and_free(EnemyModel *m) {
     if (--m->refs == 0) {
-        func_001B0540(m->model);
+        release_model_parts_and_motion_keep_node_and_part_storage_candidate(m->model);
         m->flags = 0;
         m->group = 0;
     }
@@ -511,7 +511,7 @@ s32 func_001D2260(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared) {
     if (group == 1) {
         alt = 0;
     }
-    func_001D24E0(id, m->model, tex, flags & 0x1FFFFFFF, load | (alt << 7), shared, group, owner);
+    populate_cached_model_geometry_and_optional_skeleton_from_amo_or_nbd_candidate(id, m->model, tex, flags & 0x1FFFFFFF, load | (alt << 7), shared, group, owner);
     if (owner != NULL) {
         copy_model_state_buffer(m->model, owner, alt);
     }
@@ -519,7 +519,7 @@ s32 func_001D2260(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared) {
 }
 
 /* The same, held by the scenario when it is for no object. */
-void func_001D24C0(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared, s32 unused) {
+void mark_null_destination_model_acquisition_with_owner_bit31_candidate(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared, s32 unused) {
     if (owner == NULL) {
         flags |= 0x80000000;
     }
@@ -529,7 +529,7 @@ void func_001D24C0(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared, s3
 /* Loads a model (load & 0x7F >= 2: its mesh, then its skeleton when for an object; 0x80: the _N
    variant, without one). */
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
-void func_001D24E0(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group, Slot1468 *owner) {
+void populate_cached_model_geometry_and_optional_skeleton_from_amo_or_nbd_candidate(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group, Slot1468 *owner) {
     char name[0x100];
     char *path;
     char *p;
@@ -559,7 +559,7 @@ void func_001D24E0(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 share
         if (alt != 1) {
             m->unk81C = shared;
         }
-        func_001AA150(name, m, tex, base, flags, load, owner);
+        load_nbd_model_or_skeleton_sections_under_mode_flags_candidate(name, m, tex, base, flags, load, owner);
         return;
     }
     if ((load & 0x7F) < 2) {
@@ -746,7 +746,7 @@ s32 group_roster_update_by_id(EnemyMotions *dst, u16 type, s32 kind, s16 a) {
 }
 
 /* Loads type's motion file kind into a free buffer. */
-void func_001D2B90(u16 type, s16 sub, u8 kind) {
+void load_enemy_motion_group_variant_into_free_cache_slot_candidate(u16 type, s16 sub, u8 kind) {
     EnemyMotionSlot *s;
     char name[0x100];
     s32 size;
@@ -836,7 +836,7 @@ void collect_state2_entity_ids(u16 *models, u16 *texs) {
    do. */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-void func_001D2DC0(void) {
+void reconcile_mode_one_asset_caches_against_two_requested_room_lists_candidate(void) {
     u16 models[0x10];
     u16 texs[0x10];
     u16 motions[4][2];
@@ -914,7 +914,7 @@ void func_001D2DC0(void) {
     }
     flCompact();
     if (D_0048BF60.unk28 != 1) {
-        func_001D0440(0x1200);
+        set_current_asset_registry_key_candidate(0x1200);
         set_default_msg_attributes();
         for (g = 0; g < 2; g++) {
             type = D_0048AC10.type[g];
@@ -939,7 +939,7 @@ void func_001D2DC0(void) {
             for (i = 0; i < 0x20; i++) {
                 k = D_0048A810.models[g][i];
                 if (k != -1) {
-                    func_001D2B90(type, sub, k);
+                    load_enemy_motion_group_variant_into_free_cache_slot_candidate(type, sub, k);
                 }
             }
         }
@@ -956,7 +956,7 @@ void broadcast_state2_members(void) {
     u16 id;
     u16 b;
 
-    func_001D0440(0x1400);
+    set_current_asset_registry_key_candidate(0x1400);
     set_default_msg_attributes();
     for (i = 0, m = D_0048A010[D_00306590.unk1C]; i < 4; i++) {
         id = m->model;
@@ -966,7 +966,7 @@ void broadcast_state2_members(void) {
             continue;
         }
         if (id != 0xFFFF) {
-            func_001D24C0(NULL, id, id, 3, 0, -1);
+            mark_null_destination_model_acquisition_with_owner_bit31_candidate(NULL, id, id, 3, 0, -1);
         }
     }
 }
@@ -975,7 +975,7 @@ void broadcast_state2_members(void) {
    (textures from 0x1200/0x1300 + slot * 4); shared models (D_0023BB98 not 1) get 0x80000000. */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-void func_001D3AE0(u8 kind, u8 slot, u8 n, u8 sub, s32 shared) {
+void construct_room_descriptor_model_with_cache_flags_and_part_rollback_candidate(u8 kind, u8 slot, u8 n, u8 sub, s32 shared) {
     u32 flags = 0;
     ThingDef *list;
     ThingDef *e;
@@ -986,10 +986,10 @@ void func_001D3AE0(u8 kind, u8 slot, u8 n, u8 sub, s32 shared) {
     }
     if (kind != 1) {
         list = D_00357500[n].defs;
-        func_001D0440(slot * 4 + 0x1200);
+        set_current_asset_registry_key_candidate(slot * 4 + 0x1200);
     } else {
         list = D_00357E60[n].defs;
-        func_001D0440(slot * 4 + 0x1300);
+        set_current_asset_registry_key_candidate(slot * 4 + 0x1300);
         flags |= 0x20000000;
     }
     set_default_msg_attributes();
@@ -1000,7 +1000,7 @@ void func_001D3AE0(u8 kind, u8 slot, u8 n, u8 sub, s32 shared) {
     m->unk4 = (u32 *)m->unkA20;
     m->unk818 = m->unkC20;
     if (func_001D2260(m, e->model, e->tex, flags | 2, e->shared) == 0) {
-        func_001B1BF0(m->buf);
+        clear_and_deactivate_model_part_record_span_candidate(m->buf);
         m->buf = NULL;
     }
 }
@@ -1016,7 +1016,7 @@ void decode_roster_grid8_state2(u16 *file, EnemyMotions500 *out, s32 size) {
    motions. */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-void func_001D6700(s32 unused, u8 type, u8 variant) {
+void assign_six_slot_enemy_motion_bank_and_optional_second_bank_candidate(s32 unused, u8 type, u8 variant) {
     u8 *bank = &D_0048C030[type];
     s32 i;
     ThingDef *defs;
@@ -1064,9 +1064,9 @@ void send_room_member_op(u8 slot, u8 model, u8 kind, u8 held) {
     s32 t;
 
     if (kind == 1) {
-        func_001D0440(slot * 8 + 0x1600);
+        set_current_asset_registry_key_candidate(slot * 8 + 0x1600);
     } else {
-        func_001D0440(slot * 8 + 0x1400);
+        set_current_asset_registry_key_candidate(slot * 8 + 0x1400);
     }
     set_default_msg_attributes();
     t = 2;
@@ -1082,7 +1082,7 @@ void send_room_member_op(u8 slot, u8 model, u8 kind, u8 held) {
     if (kind != 1) {
         held = 0xFF;
     }
-    func_001D24C0(m, model, model, 3, 0, (s8)held);
+    mark_null_destination_model_acquisition_with_owner_bit31_candidate(m, model, model, 3, 0, (s8)held);
     if (kind == 1) {
         send_member_op3_aux(held, model);
     }

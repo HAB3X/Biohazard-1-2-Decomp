@@ -17,8 +17,8 @@ extern s32 D_0062E684[];
 s32 cnLBS_Get_MatchEntryJoinUser(u16, s32 *, s32 *);
 s32 cnetGet_Room_LastRecvNumber(u16 *);
 s32 func_00542840(s8 *);
-void *func_00548050();
-s32 func_005B16C0(s32);
+void *allocate_first_free_overlay_callback_slot();
+s32 build_character_choice_descriptors_from_eight_base_ids_and_unlock_bits(s32);
 extern s32 func_005CDE80[];
 s32 func_005D0BE0();
 s32 func_005D0CF0(void *);
@@ -54,7 +54,7 @@ void lobby_state_reset_enter(s32 arg0) {
     func_00542840(D_0062E230);
     D_0062DCBC[0] = 0;
     D_0062DCC0[0] = 0;
-    func_005B16C0(arg0);
+    build_character_choice_descriptors_from_eight_base_ids_and_unlock_bits(arg0);
 }
 
 void room_action_validate_step(void *arg0, void *arg1) {
@@ -84,7 +84,7 @@ void room_sel_apply_2u16_to_screen(void) {
 void ui_alloc_render_record(s32 arg0, s8 arg1) {
     void *temp_v0;
 
-    temp_v0 = func_00548050();
+    temp_v0 = allocate_first_free_overlay_callback_slot();
     if (temp_v0 != NULL) {
         *(s8 *)((u8 *)temp_v0 + 0) = 1;
         *(s8 *)((u8 *)temp_v0 + 1) = 0;

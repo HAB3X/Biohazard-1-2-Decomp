@@ -20,7 +20,7 @@ typedef struct {
     u8 unk1[3];
     s32 wait;
 } HddSwitch;
-void func_001AD470(void);
+void stop_three_stream_channels_in_status_three_candidate(void);
 void func_349E20(void);
 void func_001BC600(s32 hdd);
 extern s32 D_0023BBB8;
@@ -41,7 +41,7 @@ extern char D_002321E8[];   /* "HST:" */
 extern char D_002321F0[];   /* a backslash */
 extern char D_002321F8[];   /* "HST:pfs0:" */
 extern u8 D_00306647[];     /* (D_00306590 + 0xB7, past the struct as the header has it) */
-s32 func_001BC770(void);
+s32 unmount_pfs_zero_through_file_rpc_path_operation_twenty_one(void);
 void func_001A7F90(const char *host, const char *prefix);
 void func_001A8BD0(void);
 
@@ -75,18 +75,18 @@ s32 func_001A8300(const char *name) {
 }
 
 /* "cdrom0:\NAME;1", with NAME upper-cased */
-void func_001BC780(char *dst, const char *name) {
+void format_disc_resource_path_and_uppercase_filename_suffix(char *dst, const char *name) {
     sprintf(dst, D_00232210, name);
     strupr(dst + 8);
 }
 
 /* "pfs0:NAME" (HDD install) */
-void func_001BC7C0(char *dst, const char *name) {
+void format_pfs_zero_resource_path(char *dst, const char *name) {
     sprintf(dst, D_00232220, name);
 }
 
 /* "hdd0:<name>," and an 8-character password made from key (digits and letters). */
-void func_001BC7D0(char *dst, const char *name, s32 key) {
+void format_hdd_partition_path_with_deterministic_eight_character_suffix(char *dst, const char *name, s32 key) {
     s32 n;
     char *p;
     u16 k;
@@ -109,7 +109,7 @@ void func_001BC7D0(char *dst, const char *name, s32 key) {
     *p = 0;
 }
 
-void func_001BC8C0(s32 a) {
+void begin_deferred_disc_or_pfs_resource_root_transition(s32 a) {
     D_00306678[0] = a;
     D_00306670[0] = 0;
     D_00306671[0] = 0;
@@ -119,7 +119,7 @@ void func_001BC8C0(s32 a) {
 
 /* Switches the files' source to D_00306678 (0 disc, 1 HDD): 0 when there's nothing to switch or it's done,
    1 while switching, -1 when it failed. */
-s32 func_001BC8F0(void) {
+s32 service_deferred_resource_root_switch_with_twenty_call_delay_and_result_latch(void) {
     HddSwitch *s = (HddSwitch *)D_00306670;
 
     switch (D_00306670[0]) {
@@ -135,7 +135,7 @@ s32 func_001BC8F0(void) {
     case 1:
         break;
     case 2:
-        func_001AD470();
+        stop_three_stream_channels_in_status_three_candidate();
         func_349E20();
         s->wait = 0x14;
         s->state++;
@@ -160,29 +160,29 @@ s32 func_001BC8F0(void) {
 }
 
 /* Mounts the game's HDD partition as pfs0: (flag 4 added to mode). */
-s32 func_001BC720(s32 mode) {
+s32 mount_named_hdd_partition_at_pfs_zero_with_original_mode_bits(s32 mode) {
     char path[0x100];
 
-    func_001BC7D0(path, D_002321B0, 0x1234);
+    format_hdd_partition_path_with_deterministic_eight_character_suffix(path, D_002321B0, 0x1234);
     return sceMount(D_00232208, path, mode | 4, NULL, 0);
 }
 
-s32 func_001BC770(void) {
+s32 unmount_pfs_zero_through_file_rpc_path_operation_twenty_one(void) {
     return sceUmount(D_00232208);
 }
 
 /* Deletes the game's HDD partition. */
-s32 func_001BC6F0(void) {
+s32 probe_deterministically_named_hdd_partition_path_operation_six(void) {
     char path[0x100];
 
-    func_001BC7D0(path, D_002321B0, 0x1234);
+    format_hdd_partition_path_with_deterministic_eight_character_suffix(path, D_002321B0, 0x1234);
     return sceRemove(path);
 }
 
 /* Deletes the game's HDD partition and forgets it: 0 done, -4 for sceRemove's -2, -1 for -0x13, else -0x63. */
-s32 func_001BC5A0(void) {
+s32 clear_hdd_install_state_and_translate_partition_probe_errors(void) {
     D_0023BBB4 = 0;
-    switch (func_001BC6F0()) {
+    switch (probe_deterministically_named_hdd_partition_path_operation_six()) {
     case 0:
         break;
     case -2:
@@ -203,12 +203,12 @@ void func_001BC600(s32 hdd) {
         if (D_0023BBB4 == 1) {
             if (D_0023BBB8 != hdd) {
                 if (hdd == 0) {
-                    if (func_001BC770() < 0) {
+                    if (unmount_pfs_zero_through_file_rpc_path_operation_twenty_one() < 0) {
                         return;
                     }
                     func_001A7F90(NULL, D_002321E8);
                 } else {
-                    if (func_001BC720(1) < 0) {
+                    if (mount_named_hdd_partition_at_pfs_zero_with_original_mode_bits(1) < 0) {
                         return;
                     }
                     func_001A7F90(D_002321F0, D_002321F8);

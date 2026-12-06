@@ -4,7 +4,7 @@
 #include "model.h"
 FlBone *flFindGroupRoot(FlBone *n, u16 id);
 /* The first node in layer id under root (depth first), or NULL. */
-s32 func_00192540(FlBone *n, u16 id);
+s32 clear_animation_links_in_selected_subtree(FlBone *n, u16 id);
 s32 func_00193000(FlBone *n, u16 id);
 
 s32 func_00192FC0(FlBone *root, u16 id) {

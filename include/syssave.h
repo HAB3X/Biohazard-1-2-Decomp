@@ -64,7 +64,7 @@ typedef struct {
 typedef struct {
     s32 value;              /* 0x0000: the points records are bought with */
     u8 unk4[0x24 - 4];
-    s32 unk24[3][10];       /* 0x0024: per D_00306645, a bit per description (func_001C02F0); 3 is not proven */
+    s32 unk24[3][10];       /* 0x0024: per D_00306645, a bit per description (decode_indexed_special_item_text_into_shared_buffer_candidate); 3 is not proven */
     u8 unk9C[0x51C - 0x9C];
     s32 itemBits[5][2];     /* 0x051C: per scenario, a bit per item found (func_0034D610) */
     u8 unk544[0x69C - 0x544];

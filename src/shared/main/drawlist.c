@@ -14,10 +14,10 @@ void Loading_Request(void);
 #define D2_CHCR 0x1000A000       /* DMA channel 2 (GIF) */
 
 extern u8 *D_00239F84;            /* double-byte forms of the single-byte characters */
-void func_001B6310(u8 *src, u8 *dst);
+void copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(u8 *src, u8 *dst);
 
 /* Close the main list and queue it, then flip its buffers. */
-void func_001B6210(void) {
+void publish_type_seven_font_packet_chain_and_switch_buffer_candidate(void) {
     DrawList *dl;
     u32 *p;
 
@@ -77,7 +77,7 @@ void func_001B4C50(void) {
         goto flip;
     }
     if (l->mode == 7) {
-        func_001B6210();
+        publish_type_seven_font_packet_chain_and_switch_buffer_candidate();
         return;
     }
     func_00195970(0x5F, 5);
@@ -143,7 +143,7 @@ void func_001B4C50(void) {
 
 /* Copies Shift-JIS text, turning single-byte characters into their double-byte forms (D_00239F84). */
 #ifdef NON_MATCHING /* the original reloads *src for the lead-byte test (signed compares) and keeps the loop's load for the table index */
-void func_001B6310(u8 *src, u8 *dst) {
+void copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(u8 *src, u8 *dst) {
     u8 *p;
 
     while (*src != 0) {

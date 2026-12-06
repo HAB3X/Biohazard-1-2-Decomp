@@ -10,7 +10,7 @@
 #ifndef VERSION_F2
 #define SetSendCommand func_00558B10
 #define SetSendCommandLen func_00558CC0
-#define SetSendData16 func_00558D10
+#define SetSendData16 interrupt_to_c4_on_roster_c3_phase_two_else_consume_twenty_metric_units
 #define SetSendStringData func_00558D90
 #define SetSendStringData2 func_00558DF0
 #define Write_Socket func_00558F30
@@ -85,13 +85,13 @@ int sceHTTPAbort(struct sceHTTPClient *client);
 int sceHTTPClose(struct sceHTTPClient *client);
 int sceHTTPGetClientError(struct sceHTTPClient *client);
 int func_00575AB0(char *url);
-void func_00575FC0(unsigned char *buf);
+void convert_euc_jp_style_string_to_shift_jis_in_place(unsigned char *buf);
 void SlashToBackslash(char *path);
 int file_size_query(char *path);
-void func_0018D2A0(char *path, unsigned char *buf, int size);
+void read_requested_disc_file_bytes_using_uppercase_prefixed_path(char *path, unsigned char *buf, int size);
 /* Looks for a byte only Shift-JIS starts a character with (0x81-0xA0, not 0x8E) and remembers the answer. */
 int is_sjis(CpHttp *http, unsigned char *s, int n);
-int func_001A9730(int n, unsigned char *buf);
+int load_current_scenario_member_by_index(int n, unsigned char *buf);
 void http_test_proc(CpHttp *http);
 extern void (*jtbl_00719EF0[])(CpHttp *http); /* http_test_00 to http_test_20 */
 /* libhttp's open and request callbacks: store their result in the byte given as the argument */
@@ -117,7 +117,7 @@ extern const char D_0071FBD0[]; /* "Cache-Control" */
 CpLocations *sceHTTPParseLocations(CpResponse *response);
 void sceHTTPFreeLocations(CpLocations *loc);
 void func_00575110(unsigned char *dst, char *src);
-void func_00575190(void);
+void clear_browser_base_url_scratch_buffer(void);
 void func_00575690(char *dst, unsigned char *src);
 int sceHTTPFreeAuthInfo(struct sceHTTPAuthInfo *info);
 struct sceHTTPAuthInfo *sceHTTPParseAuthInfo(CpResponse *response);
@@ -258,9 +258,9 @@ void http_test_09(CpHttp *http) {
     http->state++;
 }
 
-/* State 18: has func_001A9730 fill the buffer for the number at url + 9, and steps on. */
+/* State 18: has load_current_scenario_member_by_index fill the buffer for the number at url + 9, and steps on. */
 void http_test_18(CpHttp *http) {
-    http->len = func_001A9730(atoi(http->url + 9), http->buf);
+    http->len = load_current_scenario_member_by_index(atoi(http->url + 9), http->buf);
     http->state++;
 }
 
@@ -404,12 +404,12 @@ void http_test_00(CpHttp *http) {
             if (http->buf_size <= size) {
                 size = http->buf_size - 1;
             }
-            func_0018D2A0(path, http->buf, size);
+            read_requested_disc_file_bytes_using_uppercase_prefixed_path(path, http->buf, size);
             http->buf[size] = 0;
             http->len = size;
             if (http->convert) {
                 if (!is_sjis(http, http->buf, size)) {
-                    func_00575FC0(http->buf);
+                    convert_euc_jp_style_string_to_shift_jis_in_place(http->buf);
                 }
                 http->len = strlen((char *)http->buf);
             }
@@ -437,7 +437,7 @@ void http_test_00(CpHttp *http) {
                 http->len = size;
                 if (http->convert) {
                     if (!is_sjis(http, http->buf, size)) {
-                        func_00575FC0(http->buf);
+                        convert_euc_jp_style_string_to_shift_jis_in_place(http->buf);
                     }
                     http->len = strlen((char *)http->buf);
                 }
@@ -504,9 +504,9 @@ void http_test_07(CpHttp *http) {
             return;
         }
         func_00575110(http->buf, loc->url);
-        func_00575190();
+        clear_browser_base_url_scratch_buffer();
         func_00575690(http->url, http->buf);
-        func_00575190();
+        clear_browser_base_url_scratch_buffer();
         sceHTTPFreeLocations(loc);
         CP_HTTP_END(http, 0x12, 2, 0xB);
         return;

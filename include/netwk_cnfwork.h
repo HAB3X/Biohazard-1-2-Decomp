@@ -45,7 +45,7 @@ typedef struct {
     u8 *unk170;                 /* 0x170: the settings file being written */
     u8 *unk174;                 /* 0x174: the settings file being read */
     u8 *unk178;                 /* 0x178 */
-    s32 unk17C;                 /* 0x17C: func_001C3A60's result */
+    s32 unk17C;                 /* 0x17C: load_network_card_icon_asset_and_prepare_manifest_candidate's result */
     s32 unk180;                 /* 0x180 */
     u8 unk184[0x18C - 0x184];
     f32 scroll0;                /* 0x18C: the background's two offsets, below 512 */

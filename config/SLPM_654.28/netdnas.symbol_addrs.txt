@@ -194,3 +194,8 @@ T_strlen = 0x007284A8; // type:func
 T_strcpy = 0x007284C0; // type:func
 // src: OPENBN open-bn rcom-1.1.0/bsafe_t.c: same zero-length wrapper (verified in disassembly)
 T_strcmp = 0x007284D8; // type:func
+
+// DNAS functions the splitter cut in the wrong places: the state watcher's end, the request thread, request 9
+func_006C07A8 = 0x006C07A8; // type:func size:0x98
+func_006C0840 = 0x006C0840; // type:func size:0x820
+func_006C1F38 = 0x006C1F38; // type:func size:0x1C0

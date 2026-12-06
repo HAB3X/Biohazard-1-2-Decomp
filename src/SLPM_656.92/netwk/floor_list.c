@@ -29,10 +29,10 @@ s32 cnLbc_CheckInFloorOrder(s32);
 s32 func_00543EE0(NetF2Work *, s32);
 void cnLBS_PlazaEntry(u16, void *);
 void func_00544990();
-void func_005510F0(s32, char *);
+void create_modal_callback_for_caller_owned_tagged_text(s32, char *);
 s32 input_pressed(s32);
-void func_001B6F00(s32);
-NetWidget *func_00548050(void);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+NetWidget *allocate_first_free_overlay_callback_slot(void);
 void func_00547640(NetWidget *);
 void widget_cb_selection_marquee();
 void widget_cb_cursor_slide();
@@ -94,7 +94,7 @@ void func_00544640(NetF2Work *w) {
         timeout_counter_tick();
         break;
     case 6:
-        func_005510F0(0x14, w->message);
+        create_modal_callback_for_caller_owned_tagged_text(0x14, w->message);
         w->unkF++;
         w->unk16 = 0x10;
         break;
@@ -102,7 +102,7 @@ void func_00544640(NetF2Work *w) {
         if (w->unk16 != 0) {
             w->unk16--;
         } else if (input_pressed(0x30) != 0) {
-            func_001B6F00(1);
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
             w->unkE = 0;
             w->unkF = 0;
             w->unk10 = 0;
@@ -116,7 +116,7 @@ void screen_build_score_list(void) {
     s32 i;
     NetWidget *t;
 
-    t = func_00548050();
+    t = allocate_first_free_overlay_callback_slot();
     if (t == NULL) {
         return;
     }
@@ -124,7 +124,7 @@ void screen_build_score_list(void) {
     t->unk1 = 1;
     t->unkC = func_00547640;
     t->unk30 = 1;
-    t = func_00548050();
+    t = allocate_first_free_overlay_callback_slot();
     if (t == NULL) {
         return;
     }
@@ -133,7 +133,7 @@ void screen_build_score_list(void) {
     t->unkC = widget_cb_selection_marquee;
     t->unk30 = 1;
     for (i = 0; i < 2; i++) {
-        t = func_00548050();
+        t = allocate_first_free_overlay_callback_slot();
         if (t == NULL) {
             return;
         }
@@ -143,7 +143,7 @@ void screen_build_score_list(void) {
         t->unk3 = i;
     }
     for (i = 0; i < D_0062D87A[0]; i++) {
-        t = func_00548050();
+        t = allocate_first_free_overlay_callback_slot();
         if (t == NULL) {
             return;
         }
@@ -153,7 +153,7 @@ void screen_build_score_list(void) {
         t->unk3 = i;
         t->unk22 = 0x135;
     }
-    t = func_00548050();
+    t = allocate_first_free_overlay_callback_slot();
     if (t == NULL) {
         return;
     }
@@ -161,7 +161,7 @@ void screen_build_score_list(void) {
     t->unk1 = 1;
     t->unkC = f2_func_00546C60;
     for (i = 0; i < D_0062D87A[0]; i++) {
-        t = func_00548050();
+        t = allocate_first_free_overlay_callback_slot();
         if (t == NULL) {
             return;
         }
@@ -176,14 +176,14 @@ void screen_build_score_list(void) {
             t->unk22 = 0x132;
         }
     }
-    t = func_00548050();
+    t = allocate_first_free_overlay_callback_slot();
     if (t == NULL) {
         return;
     }
     t->unk0 = 1;
     t->unk1 = 1;
     t->unkC = func_00546CA0;
-    t = func_00548050();
+    t = allocate_first_free_overlay_callback_slot();
     if (t == NULL) {
         return;
     }
@@ -191,7 +191,7 @@ void screen_build_score_list(void) {
     t->unk1 = 1;
     t->unk3 = 1;
     t->unkC = func_00546CA0;
-    t = func_00548050();
+    t = allocate_first_free_overlay_callback_slot();
     if (t == NULL) {
         return;
     }

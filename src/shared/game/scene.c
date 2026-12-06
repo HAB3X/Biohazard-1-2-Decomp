@@ -70,7 +70,7 @@ typedef struct {
 /* The things held to be hit this frame. */
 typedef struct {
     u16 mask;           /* 0x0: the kinds it collides with */
-    u16 kind;           /* 0x2: 1, 2: pushed away (func_006BC600) */
+    u16 kind;           /* 0x2: 1, 2: pushed away (apply_actor_pair_horizontal_separation_by_priority_and_movement_candidate) */
     DrawObjFull *obj;   /* 0x4 */
 } HitEntry;
 
@@ -84,7 +84,7 @@ typedef struct {
 } PushWall;
 
 /* The characters' light for drawing in room group g: the brightest at the group's point (or the
-   own light set, func_00681FD0). */
+   own light set, publish_global_light_parameter_blocks_with_rgb_offsets_candidate). */
 typedef struct {
     u8 unk0[0x2B38];
     u8 groupArg[0x18];      /* 0x2B38 */
@@ -116,7 +116,7 @@ extern s8 D_007160FC[];
 extern RoomGroups D_00470090;
 
 void *memset(void *p, s32 c, u32 n);
-f32 func_00680D70(f32 *l, f32 *p);
+f32 score_light_payload_by_max_rgb_coefficient_over_distance_attenuation_candidate(f32 *l, f32 *p);
 void flSetRenderState(s32 cmd, u32 arg);
 void func_00340310(s32 x, s32 y, s32 z, Mat44 *m);     /* SUBMAIN.BIN: rotation from angles */
 void func_00340560(Vec3 *out, Vec3 *to, Vec3 *from);    /* SUBMAIN.BIN */
@@ -125,18 +125,18 @@ void flvecNormalize(Vec3 *v);
 void func_00347830(DrawObjFull *o);
 s32 func_00346C50(const f32 *a, const f32 *b);
 void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);
-u8 func_006BCEF0(f32 ra, f32 rb, f32 *ca, f32 *cb, f32 *push);
-u8 func_006BCFB0(f32 r, HitShape *w, f32 *c, f32 *push);
+u8 resolve_two_sphere_centers_into_penetration_vector_candidate(f32 ra, f32 rb, f32 *ca, f32 *cb, f32 *push);
+u8 resolve_capsule_against_sphere_center_using_segment_projection_candidate(f32 r, HitShape *w, f32 *c, f32 *push);
 u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push);
-s32 func_001AF510(void);
-void func_006BC600(s8 ki, s8 kj, f32 *push);
-u8 func_006BC150(DrawObjFull *o, HitShape *w, u16 mask, s8 i);
-void func_006BE610(PushWall *w);
+s32 is_session_submode_1_or_2(void);
+void apply_actor_pair_horizontal_separation_by_priority_and_movement_candidate(s8 ki, s8 kj, f32 *push);
+u8 select_deepest_admitted_actor_overlap_resolve_shape_pair_and_apply_candidate(DrawObjFull *o, HitShape *w, u16 mask, s8 i);
+void clamp_admitted_actor_z_behind_registered_boundary_candidate(PushWall *w);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-void func_00680EF0(f32 *p, s32 group);
+void select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(f32 *p, s32 group);
 void RoomObj_ClearAll(void);
 void RoomObj_LoadTypes(u16 room);
-void func_00681FD0(void);
+void publish_global_light_parameter_blocks_with_rgb_offsets_candidate(void);
 void *func_00680880(void);
 
 #ifdef NON_MATCHING   /* same stores, scheduled in a different order */
@@ -287,10 +287,10 @@ static inline s16 clamp_color(s16 c, s16 add) {
     return v < 0 ? 0 : v > 0xFF ? 0xFF : v;
 }
 
-static void func_00681340(Vec3 *out, Vec3 *v, Vec3 *a);
+static void add_rgb_vectors_and_saturate_each_component_zero_one(Vec3 *out, Vec3 *v, Vec3 *a);
 
 /* Mode 0: three lights from angles (the third may follow the camera), ambient and fog. */
-void func_0067F320(void) {
+void publish_primary_scene_light_directions_fog_and_color_parameters_candidate(void) {
     Mat44 m;
     f32 v[3];
     s32 i;
@@ -339,7 +339,7 @@ void func_0067F320(void) {
 
 /* Mode 1: ambient and the first light as it is. */
 
-void func_0067F6C0(void) {
+void publish_scene_primary_color_adjustment_and_light_block_candidate(void) {
     s16 r;
     s16 g;
     s16 b;
@@ -356,7 +356,7 @@ void func_0067F6C0(void) {
 }
 
 /* Mode 2: ambient and the second set of lights, the first moved by unk304. */
-void func_0067F860(void) {
+void publish_scene_secondary_color_adjusted_light_and_fog_blocks_candidate(void) {
     Light l;
     s16 r;
     s16 g;
@@ -370,8 +370,8 @@ void func_0067F860(void) {
     flSetRenderState(0xE, b | (g << 8 | (a << 24 | r << 16)));
     if (D_00305FA0.enable[3] != 0) {
         memcpy(&l, &D_00305FA0.b[0], sizeof(Light));
-        func_00681340((Vec3 *)&l.w[1], (Vec3 *)&D_00305FA0.b[0].w[1], &D_00305FA0.unk304);
-        func_00681340((Vec3 *)&l.w[9], (Vec3 *)&D_00305FA0.b[0].w[9], &D_00305FA0.unk304);
+        add_rgb_vectors_and_saturate_each_component_zero_one((Vec3 *)&l.w[1], (Vec3 *)&D_00305FA0.b[0].w[1], &D_00305FA0.unk304);
+        add_rgb_vectors_and_saturate_each_component_zero_one((Vec3 *)&l.w[9], (Vec3 *)&D_00305FA0.b[0].w[9], &D_00305FA0.unk304);
         flSetRenderState(0x5A, (u32)&l);
     }
     if (D_00305FA0.enable[4] != 0) {
@@ -383,17 +383,17 @@ void func_0067F860(void) {
 }
 
 /* Sets the lighting mode (0-2) unless it is already set. */
-void func_0067F290(s32 mode) {
+void select_cached_render_pipeline_mode_candidate(s32 mode) {
     if (D_00305FA0.mode != mode) {
         switch (mode) {
         case 0:
-            func_0067F320();
+            publish_primary_scene_light_directions_fog_and_color_parameters_candidate();
             break;
         case 1:
-            func_0067F6C0();
+            publish_scene_primary_color_adjustment_and_light_block_candidate();
             break;
         case 2:
-            func_0067F860();
+            publish_scene_secondary_color_adjusted_light_and_fog_blocks_candidate();
             break;
         }
         D_00305FA0.mode = mode;
@@ -402,7 +402,7 @@ void func_0067F290(s32 mode) {
 
 /* A point of o's: the offset va from bone a, vb from bone b, or halfway between them (moved by
    o's last step); o's position with neither (0xFF). */
-void func_006BCAA0(DrawObjFull *o, f32 *out, u8 a, u8 b, f32 *va, f32 *vb) {
+void sample_collision_center_from_zero_one_or_two_joint_offsets_candidate(DrawObjFull *o, f32 *out, u8 a, u8 b, f32 *va, f32 *vb) {
     Vec3 pa;
     Vec3 pb;
     Vec3 d;
@@ -437,14 +437,14 @@ void func_006BCAA0(DrawObjFull *o, f32 *out, u8 a, u8 b, f32 *va, f32 *vb) {
 }
 
 /* o's hit shape (hit entry i): its shadow def's point(s), moved by the entry's push. */
-void func_006BCCC0(DrawObjFull *o, HitShape *w, s16 i) {
+void build_world_sphere_or_capsule_work_with_accumulated_horizontal_push_candidate(DrawObjFull *o, HitShape *w, s16 i) {
     ShadowDef *d = (ShadowDef *)o->unk1A8;
 
     if (d == NULL) {
         return;
     }
     if (d->kind == 0) {
-        func_006BCAA0(o, w->a, d->b0, d->b1, d->v0, d->v1);
+        sample_collision_center_from_zero_one_or_two_joint_offsets_candidate(o, w->a, d->b0, d->b1, d->v0, d->v1);
         w->a[0] += D_00724230[i].x;
         w->a[2] += D_00724230[i].z;
         *(F3s *)w->b = *(F3s *)w->a;
@@ -454,8 +454,8 @@ void func_006BCCC0(DrawObjFull *o, HitShape *w, s16 i) {
         *(F3s *)w->c = *(F3s *)w->a;
         w->bound = w->r = d->size;
     } else if (d->kind == 1) {
-        func_006BCAA0(o, w->a, d->b0, d->b1, d->v0, d->v1);
-        func_006BCAA0(o, w->b, d->b2, d->b3, d->v2, d->v3);
+        sample_collision_center_from_zero_one_or_two_joint_offsets_candidate(o, w->a, d->b0, d->b1, d->v0, d->v1);
+        sample_collision_center_from_zero_one_or_two_joint_offsets_candidate(o, w->b, d->b2, d->b3, d->v2, d->v3);
         w->a[0] += D_00724230[i].x;
         w->a[2] += D_00724230[i].z;
         w->b[0] += D_00724230[(s16)i].x;
@@ -470,7 +470,7 @@ void func_006BCCC0(DrawObjFull *o, HitShape *w, s16 i) {
 }
 
 /* push = v scaled to stretch from len out to r (len 0: left alone). */
-void func_006BDCC0(f32 r, f32 len, f32 *v, f32 *push) {
+void scale_contact_delta_by_remaining_radius_over_guarded_distance_candidate(f32 r, f32 len, f32 *v, f32 *push) {
     if (len != 0.0f) {
         r -= len;
         if (len < D_00239E88) {
@@ -481,7 +481,7 @@ void func_006BDCC0(f32 r, f32 len, f32 *v, f32 *push) {
 }
 
 /* The point of segment a..b (direction dir, length len) closest to p. */
-void func_006BDD20(f32 len, f32 *a, f32 *b, f32 *dir, f32 *p, f32 *out) {
+void project_point_to_clamped_segment_using_supplied_direction_candidate(f32 len, f32 *a, f32 *b, f32 *dir, f32 *p, f32 *out) {
     Vec3 v;
     f32 t;
 
@@ -640,22 +640,22 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
     }
     switch (ka) {
     case 0:
-        func_006BDD20(lb, b->a, b->b, &db.x, a->a, &p.x);
+        project_point_to_clamped_segment_using_supplied_direction_candidate(lb, b->a, b->b, &db.x, a->a, &p.x);
         func_00340560(&d, &p, (Vec3 *)a->a);
         l = flvecCalcLength(&d.x);
         switch (kb) {
         case 0:
-            func_006BDD20(la, a->a, a->b, &da.x, b->a, &q.x);
+            project_point_to_clamped_segment_using_supplied_direction_candidate(la, a->a, a->b, &da.x, b->a, &q.x);
             func_00340560(&c, (Vec3 *)b->a, &q);
             break;
         case 1:
             if (l <= rs) {
-                func_006BDCC0(rs, l, &d.x, push);
+                scale_contact_delta_by_remaining_radius_over_guarded_distance_candidate(rs, l, &d.x, push);
                 return 1;
             }
             break;
         case 2:
-            func_006BDD20(la, a->a, a->b, &da.x, b->b, &q.x);
+            project_point_to_clamped_segment_using_supplied_direction_candidate(la, a->a, a->b, &da.x, b->b, &q.x);
             func_00340560(&c, (Vec3 *)b->b, &q);
             break;
         default:
@@ -664,24 +664,24 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
         m = flvecCalcLength(&c.x);
         if (l < m) {
             if (l <= rs) {
-                func_006BDCC0(rs, l, &d.x, push);
+                scale_contact_delta_by_remaining_radius_over_guarded_distance_candidate(rs, l, &d.x, push);
                 return 1;
             }
             return 0;
         }
         if (m <= rs) {
-            func_006BDCC0(rs, m, &c.x, push);
+            scale_contact_delta_by_remaining_radius_over_guarded_distance_candidate(rs, m, &c.x, push);
             return 1;
         }
         return 0;
     case 1:
         switch (kb) {
         case 0:
-            func_006BDD20(la, a->a, a->b, &da.x, b->a, &p.x);
+            project_point_to_clamped_segment_using_supplied_direction_candidate(la, a->a, a->b, &da.x, b->a, &p.x);
             func_00340560(&d, (Vec3 *)b->a, &p);
             l = flvecCalcLength(&d.x);
             if (l <= rs) {
-                func_006BDCC0(rs, l, &d.x, push);
+                scale_contact_delta_by_remaining_radius_over_guarded_distance_candidate(rs, l, &d.x, push);
                 return 1;
             }
             return 0;
@@ -697,38 +697,38 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
                     flvecOuterProduct(&d.x, &da.x, &db.x);
                     func_003405D0(push, &d.x, rs);
                 } else {
-                    func_006BDCC0(rs, l, &d.x, push);
+                    scale_contact_delta_by_remaining_radius_over_guarded_distance_candidate(rs, l, &d.x, push);
                 }
                 return 1;
             }
             return 0;
         case 2:
-            func_006BDD20(la, a->a, a->b, &da.x, b->b, &p.x);
+            project_point_to_clamped_segment_using_supplied_direction_candidate(la, a->a, a->b, &da.x, b->b, &p.x);
             func_00340560(&d, (Vec3 *)b->b, &p);
             l = flvecCalcLength(&d.x);
             if (l <= rs) {
-                func_006BDCC0(rs, l, &d.x, push);
+                scale_contact_delta_by_remaining_radius_over_guarded_distance_candidate(rs, l, &d.x, push);
                 return 1;
             }
             return 0;
         }
     case 2:
-        func_006BDD20(lb, b->a, b->b, &db.x, a->b, &p.x);
+        project_point_to_clamped_segment_using_supplied_direction_candidate(lb, b->a, b->b, &db.x, a->b, &p.x);
         func_00340560(&d, &p, (Vec3 *)a->b);
         l = flvecCalcLength(&d.x);
         switch (kb) {
         case 0:
-            func_006BDD20(la, a->a, a->b, &da.x, b->a, &q.x);
+            project_point_to_clamped_segment_using_supplied_direction_candidate(la, a->a, a->b, &da.x, b->a, &q.x);
             func_00340560(&c, (Vec3 *)b->a, &q);
             break;
         case 1:
             if (l <= rs) {
-                func_006BDCC0(rs, l, &d.x, push);
+                scale_contact_delta_by_remaining_radius_over_guarded_distance_candidate(rs, l, &d.x, push);
                 return 1;
             }
             break;
         case 2:
-            func_006BDD20(la, a->a, a->b, &da.x, b->b, &q.x);
+            project_point_to_clamped_segment_using_supplied_direction_candidate(la, a->a, a->b, &da.x, b->b, &q.x);
             func_00340560(&c, (Vec3 *)b->b, &q);
             break;
         default:
@@ -737,13 +737,13 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
         m = flvecCalcLength(&c.x);
         if (l < m) {
             if (l <= rs) {
-                func_006BDCC0(rs, l, &d.x, push);
+                scale_contact_delta_by_remaining_radius_over_guarded_distance_candidate(rs, l, &d.x, push);
                 return 1;
             }
             return 0;
         }
         if (m <= rs) {
-            func_006BDCC0(rs, m, &c.x, push);
+            scale_contact_delta_by_remaining_radius_over_guarded_distance_candidate(rs, m, &c.x, push);
             return 1;
         }
         return 0;
@@ -756,7 +756,7 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
    that moved, else both half; online, each pair only so often (0x1E1). The pushes are kept in
    D_00724230. */
 #ifdef NON_MATCHING   /* registers (a, b in s3, s2), the push table's field relocations */
-void func_006BC600(s8 ki, s8 kj, f32 *push) {
+void apply_actor_pair_horizontal_separation_by_priority_and_movement_candidate(s8 ki, s8 kj, f32 *push) {
     s32 j = kj;
     DrawObjFull *b = D_00386650[j].obj;
     s32 i = ki;
@@ -765,7 +765,7 @@ void func_006BC600(s8 ki, s8 kj, f32 *push) {
     f32 db;
     f32 h[3];
 
-    if (func_001AF510() == 1) {
+    if (is_session_submode_1_or_2() == 1) {
         if (!(a->unk1E0[1] < (s16)(D_30659C[0] != 0 ? 0x3C : 0x78))) {
             return;
         }
@@ -817,7 +817,7 @@ void func_006BC600(s8 ki, s8 kj, f32 *push) {
 /* Hit entry i (o, shape w) against the others of the kinds in mask: the one overlapping most
    (ahead of o, for kind 1) is pushed off; 1 when there was one. */
 #ifdef NON_MATCHING   /* first draft: registers and the stack (the original keeps &w->c[1], &w->c[2] on the stack) */
-u8 func_006BC150(DrawObjFull *o, HitShape *w, u16 mask, s8 i) {
+u8 select_deepest_admitted_actor_overlap_resolve_shape_pair_and_apply_candidate(DrawObjFull *o, HitShape *w, u16 mask, s8 i) {
     f32 c[3];
     f32 b[3];
     f32 a[3];
@@ -856,12 +856,12 @@ u8 func_006BC150(DrawObjFull *o, HitShape *w, u16 mask, s8 i) {
             how = 0;
         }
         if (d->kind == 0) {
-            func_006BCAA0(p, c, d->b0, d->b1, d->v0, d->v1);
+            sample_collision_center_from_zero_one_or_two_joint_offsets_candidate(p, c, d->b0, d->b1, d->v0, d->v1);
             reach = w->bound + d->size;
             dist = flvecCalcDistance(c, w->c);
         } else if (d->kind == 1) {
-            func_006BCAA0(p, a, d->b0, d->b1, d->v0, d->v1);
-            func_006BCAA0(p, b, d->b2, d->b3, d->v2, d->v3);
+            sample_collision_center_from_zero_one_or_two_joint_offsets_candidate(p, a, d->b0, d->b1, d->v0, d->v1);
+            sample_collision_center_from_zero_one_or_two_joint_offsets_candidate(p, b, d->b2, d->b3, d->v2, d->v3);
             c[0] = 0.5f * (a[0] + b[0]);
             c[1] = 0.5f * (a[1] + b[1]);
             c[2] = 0.5f * (a[2] + b[2]);
@@ -889,17 +889,17 @@ u8 func_006BC150(DrawObjFull *o, HitShape *w, u16 mask, s8 i) {
         return 0;
     }
     p = D_00386650[best].obj;
-    func_006BCCC0(p, &w2, best);
+    build_world_sphere_or_capsule_work_with_accumulated_horizontal_push_candidate(p, &w2, best);
     memset(push, 0, sizeof(push));
     switch (bestHow) {
     case 0:
-        r = func_006BCEF0(w->r, w2.r, w->c, w2.c, push);
+        r = resolve_two_sphere_centers_into_penetration_vector_candidate(w->r, w2.r, w->c, w2.c, push);
         break;
     case 1:
-        r = func_006BCFB0(w2.r, w, w2.c, push);
+        r = resolve_capsule_against_sphere_center_using_segment_projection_candidate(w2.r, w, w2.c, push);
         break;
     case 2:
-        r = func_006BCFB0(w->r, &w2, w->c, push);
+        r = resolve_capsule_against_sphere_center_using_segment_projection_candidate(w->r, &w2, w->c, push);
         func_003405D0(push, push, -1.0f);
         break;
     case 3:
@@ -918,7 +918,7 @@ u8 func_006BC150(DrawObjFull *o, HitShape *w, u16 mask, s8 i) {
     }
     if (D_00386650[i].kind == 1 || D_00386650[i].kind == 2) {
         if (r) {
-            func_006BC600(i, best, push);
+            apply_actor_pair_horizontal_separation_by_priority_and_movement_candidate(i, best, push);
             return r;
         }
         o->unk1E0[1] = 0;
@@ -931,7 +931,7 @@ u8 func_006BC150(DrawObjFull *o, HitShape *w, u16 mask, s8 i) {
 #endif
 
 /* o's shadow from its hit shape: under the middle, as long and turned as the shape. */
-void func_006BE2F0(DrawObjFull *o, HitShape *w) {
+void cache_actor_horizontal_collision_midpoint_half_length_and_heading_candidate(DrawObjFull *o, HitShape *w) {
     f32 dx;
     f32 dz;
 
@@ -945,7 +945,7 @@ void func_006BE2F0(DrawObjFull *o, HitShape *w) {
 
 /* Keeps the players (online, ours; offline, the one played) behind wall w. */
 #ifdef NON_MATCHING   /* registers; the original keeps &p->unk38[2] for the store */
-void func_006BE610(PushWall *w) {
+void clamp_admitted_actor_z_behind_registered_boundary_candidate(PushWall *w) {
     DrawObjFull *o = w->obj;
     DrawObjFull *p;
     u32 i;
@@ -974,19 +974,19 @@ void func_006BE610(PushWall *w) {
 }
 #endif
 
-void func_006BE5C0(void) {
+void tick_active_numeric_kind_zero_auxiliary_collision_boundary_candidate(void) {
     PushWall *w;
 
     if ((w = D_00386610)->on != 0) {
         switch (w->off) {
         case 0:
-            func_006BE610(w);
+            clamp_admitted_actor_z_behind_registered_boundary_candidate(w);
             break;
         }
     }
 }
 
-void func_006BE3B0(DrawObjFull *o) {
+void rebuild_actor_horizontal_collision_summary_from_shape_descriptor_candidate(DrawObjFull *o) {
     f32 p[4];
     f32 a[4];
     f32 b[4];
@@ -1003,14 +1003,14 @@ void func_006BE3B0(DrawObjFull *o) {
         return;
     }
     if (d->kind == 0) {
-        func_006BCAA0(o, p, d->b0, d->b1, d->v0, d->v1);
+        sample_collision_center_from_zero_one_or_two_joint_offsets_candidate(o, p, d->b0, d->b1, d->v0, d->v1);
         o->unk19C = p[0];
         o->unk1A0 = p[2];
         o->unk1A4 = 0;
         o->unk1A6 = 0;
     } else if (d->kind == 1) {
-        func_006BCAA0(o, a, d->b0, d->b1, d->v0, d->v1);
-        func_006BCAA0(o, b, d->b2, d->b3, d->v2, d->v3);
+        sample_collision_center_from_zero_one_or_two_joint_offsets_candidate(o, a, d->b0, d->b1, d->v0, d->v1);
+        sample_collision_center_from_zero_one_or_two_joint_offsets_candidate(o, b, d->b2, d->b3, d->v2, d->v3);
         o->unk19C = 0.5f * (a[0] + b[0]);
         o->unk1A0 = 0.5f * (a[2] + b[2]);
         dx = a[0] - o->unk19C;
@@ -1021,26 +1021,26 @@ void func_006BE3B0(DrawObjFull *o) {
 }
 
 /* A blob shadow under o, on the floor below its shadow point when that is close under it. */
-void func_00680790(DrawObjFull *o) {
+void queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate(DrawObjFull *o) {
     f32 p[3];
     u8 kind;
 
     if (o->unk1A8 != 0 && (f32)((s16 *)o->unk1A8)[1] > 0.0f && D_0048BF88[0] == 0) {
-        func_006BE3B0(o);
+        rebuild_actor_horizontal_collision_summary_from_shape_descriptor_candidate(o);
         p[0] = o->unk19C;
         p[2] = o->unk1A0;
         p[1] = 50.0f + o->unk38[1];
         p[1] = Coll_GetFloorHeight(p, &kind, 0xFF);
         if (p[1] < 10.0f + o->unk38[1]) {
             p[1] += 3.0f;
-            func_001B1460(D_00343340, o, p);
+            enqueue_callback_work_by_camera_distance_candidate(D_00343340, o, p);
         }
     }
 }
 
 /* Draws o's shadow as the scene says for its kind: the model's own (func_00347830, needing its
-   character data) or a blob (func_00680790). */
-void func_00680590(DrawObjFull *o) {
+   character data) or a blob (queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate). */
+void choose_actor_auxiliary_geometry_or_ground_effect_by_four_packed_policies_candidate(DrawObjFull *o) {
     s32 m;
 
     switch (o->type) {
@@ -1048,7 +1048,7 @@ void func_00680590(DrawObjFull *o) {
         if (o->unkBB4 != 0) {
             m = D_00305FA0.shadows & 3;
             if (m == 0 || m == 2) {
-                func_00680790(o);
+                queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate(o);
             }
         } else if (o->kind == D_0048BF60.unk1D) {
             m = D_00305FA0.shadows & 3;
@@ -1057,7 +1057,7 @@ void func_00680590(DrawObjFull *o) {
                     func_00347830(o);
                 }
             } else if (m == 2) {
-                func_00680790(o);
+                queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate(o);
             }
         } else {
             m = (D_00305FA0.shadows & 0xC) >> 2;
@@ -1066,7 +1066,7 @@ void func_00680590(DrawObjFull *o) {
                     func_00347830(o);
                 }
             } else if (m == 2) {
-                func_00680790(o);
+                queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate(o);
             }
         }
         break;
@@ -1076,7 +1076,7 @@ void func_00680590(DrawObjFull *o) {
             if (m == 0) {
                 func_00347830(o);
             } else if (m == 2) {
-                func_00680790(o);
+                queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate(o);
             }
         }
         break;
@@ -1084,19 +1084,19 @@ void func_00680590(DrawObjFull *o) {
         m = (D_00305FA0.shadows & 0xC0) >> 6;
         if (m == 0) {
             if (D_00357500[o->kind].defs[o->unkBBA].hasData == 0 || ((Slot1468 *)o->model)->unk1460 == NULL) {
-                func_00680790(o);
+                queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate(o);
             } else {
                 func_00347830(o);
             }
         } else if (m == 2) {
-            func_00680790(o);
+            queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate(o);
         }
         break;
     }
 }
 
 /* Makes room light i (out of range or off: none) the characters' light. */
-void func_006809B0(s32 i) {
+void publish_selected_auxiliary_light_payload_or_clear_current_light_block_candidate(s32 i) {
     RoomLight *l;
 
     if (i >= 0 && i < 64) {
@@ -1119,7 +1119,7 @@ void func_006809B0(s32 i) {
 }
 
 /* The brightest room light at p (of the group, or of any with 0) becomes the characters'. */
-void func_00680AB0(f32 *p, s32 group) {
+void scan_sixty_four_auxiliary_lights_for_strict_highest_positive_score_then_publish_candidate(f32 *p, s32 group) {
     RoomLight *l;
     f32 max;
     f32 v;
@@ -1137,13 +1137,13 @@ void func_00680AB0(f32 *p, s32 group) {
         if (group != 0 && l->group != 0 && (group & 0xFF) != (l->group & 0xFF)) {
             continue;
         }
-        v = func_00680D70(l->color, p);
+        v = score_light_payload_by_max_rgb_coefficient_over_distance_attenuation_candidate(l->color, p);
         if (max < v) {
             max = v;
             best = i;
         }
     }
-    func_006809B0(best);
+    publish_selected_auxiliary_light_payload_or_clear_current_light_block_candidate(best);
 }
 
 /* A free light of the second set (marked on), or NULL. */
@@ -1181,7 +1181,7 @@ s32 func_00680CA0(RoomLight *l) {
 }
 
 /* Adds a light of the second set from def (0x34 bytes: color on), of the group and kind. */
-RoomLight *func_00680D00(void *def, u8 group, u8 kind) {
+RoomLight *allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(void *def, u8 group, u8 kind) {
     RoomLight *l;
 
     if ((l = func_00680C30()) != NULL) {
@@ -1196,7 +1196,7 @@ RoomLight *func_00680D00(void *def, u8 group, u8 kind) {
 
 /* How bright light l (from its colour) is at p: its brightest channel, falling off with the
    distance; -1 without either. */
-f32 func_00680D70(f32 *l, f32 *p) {
+f32 score_light_payload_by_max_rgb_coefficient_over_distance_attenuation_candidate(f32 *l, f32 *p) {
     f32 k;
     f32 d;
     f32 m;
@@ -1222,7 +1222,7 @@ f32 func_00680D70(f32 *l, f32 *p) {
 
 /* How bright light l (from its colour) is at p: falling off to 0 at l[12] by a quarter cosine,
    times its brightest channel; -1 without either. */
-f32 func_00680E20(f32 *l, f32 *p) {
+f32 evaluate_cosine_radial_light_weight_times_max_rgb_candidate(f32 *l, f32 *p) {
     f32 r = 0.0f;
     f32 d;
     f32 m;
@@ -1235,7 +1235,7 @@ f32 func_00680E20(f32 *l, f32 *p) {
     }
     d = flvecCalcDistance(l + 8, p);
     if (d <= l[12]) {
-        r = func_00191B70(D_00239CDC * (d / l[12]));
+        r = cosine_vu0_tail_adapter_candidate(D_00239CDC * (d / l[12]));
         m = l[0];
         if (m < l[1]) {
             m = l[1];
@@ -1253,7 +1253,7 @@ f32 func_00680E20(f32 *l, f32 *p) {
    kind 4 1, kind 2 none; the others' colours are scaled to their strength and added to the
    ambient (unk310). */
 #ifdef NON_MATCHING   /* register allocation and the lights' address arithmetic */
-void func_00680EF0(f32 *p, s32 group) {
+void select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(f32 *p, s32 group) {
     s8 idx[2];
     f32 best[2];
     f32 c2[4];
@@ -1282,14 +1282,14 @@ void func_00680EF0(f32 *p, s32 group) {
             continue;
         }
         if (l->kind == 0) {
-            v = func_00680E20(c, p);
+            v = evaluate_cosine_radial_light_weight_times_max_rgb_candidate(c, p);
             if (v > 0.0f && c[11] > D_00239CE0) {
                 v = 0.5f;
             }
         } else if (l->kind == 4) {
             v = 1.0f;
         } else {
-            v = func_00680E20(c, p);
+            v = evaluate_cosine_radial_light_weight_times_max_rgb_candidate(c, p);
         }
         if (!(v <= best[0])) {
             best[1] = best[0];
@@ -1325,8 +1325,8 @@ void func_00680EF0(f32 *p, s32 group) {
                 c2[0] = c[4] * best[i];
                 c2[1] = c[5] * best[i];
                 c2[2] = c[6] * best[i];
-                func_00681340((Vec3 *)&D_00305FA0.b[i + 1].w[1], (Vec3 *)c1, &D_00305FA0.unk310);
-                func_00681340((Vec3 *)&D_00305FA0.b[i + 1].w[9], (Vec3 *)c2, &D_00305FA0.unk310);
+                add_rgb_vectors_and_saturate_each_component_zero_one((Vec3 *)&D_00305FA0.b[i + 1].w[1], (Vec3 *)c1, &D_00305FA0.unk310);
+                add_rgb_vectors_and_saturate_each_component_zero_one((Vec3 *)&D_00305FA0.b[i + 1].w[9], (Vec3 *)c2, &D_00305FA0.unk310);
                 memcpy(&D_00305FA0.b[i + 1].w[16], c + 8, 0xC);
                 D_00305FA0.b[i + 1].w[20] = c[11];
             }
@@ -1344,7 +1344,7 @@ void func_00680EF0(f32 *p, s32 group) {
 }
 #endif
 
-static void func_00681340(Vec3 *out, Vec3 *a, Vec3 *b) {
+static void add_rgb_vectors_and_saturate_each_component_zero_one(Vec3 *out, Vec3 *a, Vec3 *b) {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
     out->z = a->z + b->z;
@@ -1354,12 +1354,12 @@ static void func_00681340(Vec3 *out, Vec3 *a, Vec3 *b) {
 }
 
 /* Restores the renderer's first light (mode 2's, moved by unk304). */
-void func_00681440(void) {
+void publish_base_lighting_block_with_shared_rgb_offset_saturation_candidate(void) {
     Light l;
 
     memcpy(&l, &D_00305FA0.b[0], sizeof(Light));
-    func_00681340((Vec3 *)&l.w[1], (Vec3 *)&D_00305FA0.b[0].w[1], &D_00305FA0.unk304);
-    func_00681340((Vec3 *)&l.w[9], (Vec3 *)&D_00305FA0.b[0].w[9], &D_00305FA0.unk304);
+    add_rgb_vectors_and_saturate_each_component_zero_one((Vec3 *)&l.w[1], (Vec3 *)&D_00305FA0.b[0].w[1], &D_00305FA0.unk304);
+    add_rgb_vectors_and_saturate_each_component_zero_one((Vec3 *)&l.w[9], (Vec3 *)&D_00305FA0.b[0].w[9], &D_00305FA0.unk304);
     flSetRenderState(0x5A, (u32)&l);
 }
 
@@ -1372,16 +1372,16 @@ void func_0067B2C0(void) {
     RoomObj_LoadPlacements();
 }
 
-void func_00680BC0(u8 g, u8 own) {
+void route_global_light_publication_or_select_auxiliary_light_at_indexed_anchor_candidate(u8 g, u8 own) {
     if (own == 1) {
-        func_00681FD0();
+        publish_global_light_parameter_blocks_with_rgb_offsets_candidate();
         return;
     }
-    func_00680AB0(D_00470090.groupPos[g], D_00470090.groupArg[g]);
+    scan_sixty_four_auxiliary_lights_for_strict_highest_positive_score_then_publish_candidate(D_00470090.groupPos[g], D_00470090.groupArg[g]);
 }
 
 /* A new entry from func_00680880 with src's 0x34 bytes (when given) copied in at 4 and b at 1. */
-void *func_00680950(void *src, s32 b) {
+void *allocate_lighting_auxiliary_record_and_optionally_copy_52_byte_payload_candidate(void *src, s32 b) {
     u8 *e;
 
     if ((e = func_00680880()) != NULL) {
@@ -1394,7 +1394,7 @@ void *func_00680950(void *src, s32 b) {
 }
 
 /* Clears the first push record's first byte when it is 1 and its second byte is v. */
-void func_006BE560(s8 v) {
+void unregister_matching_auxiliary_collision_boundary_kind_candidate(s8 v) {
     u8 *p = (u8 *)D_00386610;
 
     if (p[0] == 1 && p[1] == v) {

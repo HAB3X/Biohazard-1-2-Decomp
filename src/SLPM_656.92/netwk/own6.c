@@ -12,7 +12,7 @@ typedef struct { u8 unk0[8]; s8 on; u8 unk9; s16 frames; } F2Timer;
 extern F2Timer f2_D_006AE420[50];
 
 s32 func_005CE760(u8 *, s32);
-void func_001B6F00(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 
 extern u32 D_0062E210[];
 extern u8 f2_D_005F1370[];
@@ -26,7 +26,7 @@ void *memset(void *, int, unsigned int);
 extern u8 ClassInfo_by39[], D_0062DCBC[], D_0062DCC0[], f2_D_0062CAE0[], D_0062B670[];
 void Lb_mix_init_member(void);
 void ui_sound_play_a(s32, s32);
-void func_00548020(void);
+void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
 void func_0034AA60();
 void net_action_if_link_ready(s32);
 void timeout_counter_reset(void);
@@ -42,7 +42,7 @@ void func_00543A40(NetFrontWork *w) {
     case 0:
         Lb_mix_init_member();
         ui_sound_play_a(0, 0xA);
-        func_00548020();
+        clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
         memset(w->unk8D0, 0, sizeof(w->unk8D0));
         w->unk8D0[7] = ClassInfo_by39[0] - 1;
         if ((s8)w->unk8D0[7] <= 0) {
@@ -202,11 +202,11 @@ void func_005A1410(void) {
         }
     }
     D_0023C050[0x2C] = 0;
-    func_001B6F00(1);
+    request_bank_twelve_sound_by_event_second_entry_candidate(1);
 }
 
-NetWidget *func_00548050(void);
-void func_005A8B20(NetWidget *);
+NetWidget *allocate_first_free_overlay_callback_slot(void);
+void update_chat_row_marker_visibility_and_geometry(NetWidget *);
 /* Makes the chat log's line widgets: 10, 5 or 11 by side. */
 void chatlog_spawn_line_objs(s32 side) {
     NetWidget *w;
@@ -225,7 +225,7 @@ void chatlog_spawn_line_objs(s32 side) {
         break;
     }
     for (i = 0; i < n; i++) {
-        w = func_00548050();
+        w = allocate_first_free_overlay_callback_slot();
         if (w == 0) {
             break;
         }
@@ -233,7 +233,7 @@ void chatlog_spawn_line_objs(s32 side) {
         w->unk1 = 0;
         w->unk2 = side;
         w->unk3 = i;
-        w->unkC = func_005A8B20;
+        w->unkC = update_chat_row_marker_visibility_and_geometry;
     }
 }
 
@@ -273,7 +273,7 @@ void *memset(void *, int, unsigned int);
 void *memcpy(void *, const void *, unsigned int);
 extern u8 D_006AE410[];
 extern u8 tmp_friend_data[];
-s32 func_005BA1F0(u8 *, s32);
+s32 count_contiguous_nonempty_names_in_bounded_56_byte_rows(u8 *, s32);
 #include "netwk_widget.h"
 extern s32 D_003065F4[];
 extern s16 f2_D_005E88B0[];  /* 5 a kind */
@@ -332,7 +332,7 @@ void func_005CB8F0(void) {
 
     memset(f2_D_006AE420, 0, sizeof(f2_D_006AE420));
     memset(D_006AE410, 0, 0xC);
-    n = func_005BA1F0(tmp_friend_data, 0x32);
+    n = count_contiguous_nonempty_names_in_bounded_56_byte_rows(tmp_friend_data, 0x32);
     for (i = 0; i < n; i++) {
         f2_D_006AE420[i].on = 1;
         memcpy(&f2_D_006AE420[i], tmp_friend_data + i * 0x30, 8);
@@ -363,8 +363,8 @@ void func_005CBB90(void) {
 }
 
 extern u8 tmp_friend_data[];
-s32 func_005BA1F0(u8 *, s32);
-void func_00548020(void);
+s32 count_contiguous_nonempty_names_in_bounded_56_byte_rows(u8 *, s32);
+void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
 void func_005CC920(u8 *step, s32);
 void spawn_menu_widgets_from_table(s32, s32, u8 *, s8);
 void func_005CBC50(void);
@@ -372,8 +372,8 @@ void func_005CBC50(void);
 s32 member_list_send_init(u8 *w, u8 *step) {
     step[0]++;
     step[1] = 0;
-    *(s16 *)(step + 8) = func_005BA1F0(tmp_friend_data, 0x32);
-    func_00548020();
+    *(s16 *)(step + 8) = count_contiguous_nonempty_names_in_bounded_56_byte_rows(tmp_friend_data, 0x32);
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
     func_005CC920(step, 0);
     spawn_menu_widgets_from_table(0x23, 0, step, *(s16 *)(step + 8));
     func_005CBC50();
@@ -479,7 +479,7 @@ s32 func_005CFED0(u8 *w, u8 *step) {
     return r;
 }
 
-void func_00550EC0(s32);
+void create_predefined_modal_text_callback(s32);
 void *memset(void *, int, unsigned int);
 /* Starts fetching the list: empties it and waits 0x10 frames, then moves the page on. */
 void roster_fetch_init(u8 *w, u8 *step) {
@@ -488,7 +488,7 @@ void roster_fetch_init(u8 *w, u8 *step) {
         *(s32 *)(w + 0x13F0) = 0;
         step[2]++;
         *(s16 *)(step + 4) = 0x10;
-        func_00550EC0(0x64);
+        create_predefined_modal_text_callback(0x64);
         memset(((F2ListWork *)w)->entry, 0, sizeof(((F2ListWork *)w)->entry));
         break;
     case 1:
@@ -529,7 +529,7 @@ void func_005D0B60(u8 *w, u8 *step) {
 }
 
 void func_005D0D90(NetResult res);
-void func_005D0110(NetFrontWork *);
+void reset_to_frontend_mode_eleven_with_connection_dependent_subphase(NetFrontWork *);
 void timeout_counter_reset(void);
 void LobbyReq_EnterLevels(u16, u16, s32, void *);
 /* Enters the lobby of the three levels at w + 0x1048 and 0x104A (request 0x1F), or leaves when there is none. */
@@ -539,7 +539,7 @@ void func_005D0CF0(NetFrontWork *w) {
     b[0x1044] = 0;
     *(s8 *)(b + 0x9A1) = -1;
     if (*(u16 *)(b + 0x1048) == 0) {
-        func_005D0110(w);
+        reset_to_frontend_mode_eleven_with_connection_dependent_subphase(w);
         return;
     }
     timeout_counter_reset();
@@ -551,7 +551,7 @@ void func_005D0CF0(NetFrontWork *w) {
     }
 }
 
-NetWidget *func_00548050(void);
+NetWidget *allocate_first_free_overlay_callback_slot(void);
 void func_005D3890(NetWidget *);
 void func_005D39F0(NetWidget *);
 extern volatile s16 D_0062E234[];  /* match: read again for each member */
@@ -564,7 +564,7 @@ void func_00555FB0(u8 *, s32, void *);
 void func_005D2E90(NetResult res);
 void cnLBS_RoomEntry(u16, u8 *, void *);
 void func_005D2F00(NetResult res);
-s32 func_005AEA60(void);
+s32 guard_selected_room_status_and_enter_invalid_room_modal(void);
 void func_005D2BA0(void);
 void func_0055B020(void *);
 void func_005D2F90(NetResult res);
@@ -609,7 +609,7 @@ void func_005D1F00(NetFrontWork *w) {
         w->unk974 = 0x708;
         break;
     case 4:
-        if (func_005AEA60() != 0) {
+        if (guard_selected_room_status_and_enter_invalid_room_modal() != 0) {
             w->unk10++;
         } else {
             w->unk974--;
@@ -646,7 +646,7 @@ void room_ui_build_tasks(void *owner) {
     NetWidget *w;
     s32 i;
 
-    w = func_00548050();
+    w = allocate_first_free_overlay_callback_slot();
     if (w != 0) {
         w->unk0 = 1;
         w->unk1 = 1;
@@ -655,7 +655,7 @@ void room_ui_build_tasks(void *owner) {
         w->unk10 = owner;
         w->unk34 = -0x1F;
         for (i = 0; i < 2; i++) {
-            w = func_00548050();
+            w = allocate_first_free_overlay_callback_slot();
             w->unk0 = 1;
             w->unk1 = 1;
             w->unk2 = i;

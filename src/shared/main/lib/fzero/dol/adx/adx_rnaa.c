@@ -1,11 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_rnaa.c. */
-#define AXRNA_SetBitPerSmpl func_0013EE20
-#define AXRNA_SetOutPan func_0013EE28
-#define AXRNA_SetOutVol func_0013EE30
+#define AXRNA_SetBitPerSmpl get_PS2RNA_configured_sampling_frequency_candidate
+#define AXRNA_SetOutPan get_PS2RNA_configured_volume_attenuation_candidate
+#define AXRNA_SetOutVol get_PS2RNA_configured_channel_pan_candidate
 #ifdef VERSION_F2   /* File 2's names for these */
-#define func_0013EE20 func_0013EDA0
-#define func_0013EE28 func_0013EDA8
+#define get_PS2RNA_configured_sampling_frequency_candidate func_0013EDA0
+#define get_PS2RNA_configured_volume_attenuation_candidate func_0013EDA8
 #endif
 #include "fzero/types.h"
 

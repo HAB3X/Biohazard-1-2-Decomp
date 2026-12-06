@@ -62,52 +62,52 @@ extern DrawObjFull *D_0023BDF4;     /* the things */
 extern u8 D_006D8AB0[][8];
 extern u8 (*D_006D8B30[])(DrawObjFull *o, u8 *p);
 
-s32 func_001AF510(void);
-s32 func_001AF440(u16 room);
+s32 is_session_submode_1_or_2(void);
+s32 get_first_room_owner_with_local_room_fallback_candidate(u16 room);
 void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
 DrawObjFull *func_00634C00(s32 i);
 void flMemcpy(void *dst, void *src, s32 size);
-s32 func_001AF540(DrawObjFull *o);
+s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
 f32 Virus_ToPercent(u32 n);
-void func_0064C620(DrawObjFull *o, u8 kind);
+void serialize_actor_state_message_candidate(DrawObjFull *o, u8 kind);
 DrawObjFull *func_00651300(s16 id);
 s32 ItemSlot_TestFlags(u8 slot, s32 mask);
-s32 func_005C0E20(DrawObjFull *o, u8 item);
-s8 func_0060EF10(DrawObjFull *t);
-s16 func_005C6CF0(u8 *c, DrawObjFull *p);
-s16 func_005C6DA0(u8 *c, DrawObjFull *p);
-s16 func_005C6E50(u8 *c, DrawObjFull *p);
-s16 func_005C6F40(u8 *c, DrawObjFull *p);
-s16 func_005C7090(u8 *c, DrawObjFull *p);
-s16 func_005C71A0(u8 *c, DrawObjFull *p);
+s32 test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(DrawObjFull *o, u8 item);
+s8 test_actor_c94_bit8_clear_candidate(DrawObjFull *t);
+s16 condition_compare_actor_unsigned_d14_with_signed_ordering_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_actor_unsigned_d16_with_signed_ordering_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_indexed_actor_d18_halfword_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_enabled_other_actor_count_in_local_actor_room_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_active_other_actor_count_without_room_or_enable_gate_candidate(u8 *c, DrawObjFull *p);
+s16 condition_match_fixed_actor_excluded_status_to_operation_byte_candidate(u8 *c, DrawObjFull *p);
 s16 func_005C7210(u8 *c, DrawObjFull *p);
-s16 func_005C7300(u8 *c, DrawObjFull *p);
-s16 func_005C7420(u8 *c, DrawObjFull *p);
-s16 func_005C75B0(u8 *c, DrawObjFull *p);
-s16 func_005C7F90(u8 *c, DrawObjFull *p);
-s16 func_005C8040(u8 *c, DrawObjFull *p);
-s16 func_005C80F0(u8 *c, DrawObjFull *p);
-s16 func_005C8130(u8 *c, DrawObjFull *p);
-s16 func_005C81E0(u8 *c, DrawObjFull *p);
-s16 func_005C8390(u8 *c, DrawObjFull *p);
-s16 func_005C8540(u8 *c, DrawObjFull *p);
-s16 func_005C8650(u8 *c, DrawObjFull *p);
-s16 func_005C8730(u8 *c, DrawObjFull *p);
-s16 func_005C8820(u8 *c, DrawObjFull *p);
-s16 func_005C8910(u8 *c, DrawObjFull *p);
-s16 func_005C89B0(u8 *c, DrawObjFull *p);
-s16 func_005C8CF0(u8 *c, DrawObjFull *p);
-s16 func_005C8DA0(u8 *c, DrawObjFull *p);
-s16 func_005C8E50(u8 *c, DrawObjFull *p);
-s16 func_005C8F00(u8 *c, DrawObjFull *p);
-s16 func_005C8FB0(u8 *c, DrawObjFull *p);
-s16 func_005C9270(u8 *c, DrawObjFull *p);
+s16 condition_compare_nonnegative_fixed_target_identifier_when_target_kind_negative_candidate(u8 *c, DrawObjFull *p);
+s16 condition_find_nonnegative_linked_target_identifier_and_compare_candidate(u8 *c, DrawObjFull *p);
+s16 condition_test_selected_bit_in_scene_bank_four_b_nine_c_zero_zero_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_actor_motion_action_byte_to_literal_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_global_byte_four_b_ae_a_zero_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_actor_d32_to_selector_with_operation_polarity_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_actor_unsigned_d30_with_signed_ordering_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_any_other_enabled_same_room_actor_distance_against_eight_hundred_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_any_other_enabled_same_room_actor_distance_against_two_hundred_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_active_enabled_linked_count_with_nonstandard_operation_one_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_indexed_actor_fb0_byte_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_indexed_actor_d34_unsigned_word_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_indexed_actor_d54_unsigned_word_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_inventory_selector_predicate_to_word_boolean_with_polarity_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_actor_d33_to_word_with_operation_polarity_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_actor_packed_status_variant_zero_with_inventory_bit_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_actor_packed_status_variant_one_with_inventory_bit_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_actor_packed_status_variant_two_with_inventory_bit_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_actor_packed_status_variant_three_with_inventory_bit_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_actor_signed_dcc_word_candidate(u8 *c, DrawObjFull *p);
+s16 condition_compare_unbounded_byte_bank_flag_with_optional_inequality_candidate(u8 *c, DrawObjFull *p);
 ItemInfo *ItemSlot_GetInfo(u8 i);
 s32 ItemSlot_GetClass(s32 i);       /* items.c takes a u8; the caller here passes the slot as it is */
-void func_006B9B50(u8 slot);
+void remove_first_position_record_id_and_shift_suffix_candidate(u8 slot);
 
 /* Whether o (action 1) is in one of the steps that count as standing for the others. */
-s32 func_006332D0(DrawObjFull *o) {
+s32 test_actor_action_one_substate_admission_set_candidate(DrawObjFull *o) {
     switch (o->act[0]) {
     case 1:
         switch (o->act[1]) {
@@ -211,11 +211,11 @@ s32 Player_GetVirusLevel(s32 i) {
 }
 
 /* (Online) the message for our virus passing 50, 70 or 90% (0x21-0x23) going from to to. */
-void func_00636440(DrawObjFull *o, u32 from, u32 to) {
+void notify_progression_gauge_threshold_crossings_candidate(DrawObjFull *o, u32 from, u32 to) {
     f32 a;
     f32 b;
 
-    if (func_001AF540(o)) {
+    if (is_locally_controlled_actor_candidate(o)) {
         a = Virus_ToPercent(from);
         b = Virus_ToPercent(to);
         if (a < 50.0f && !(b < 50.0f)) {
@@ -248,7 +248,7 @@ f32 Virus_ToPercent(u32 n) {
 }
 
 /* That in four steps: 0 below 50%, 1 below 80%, 2 below 90%, 3. */
-u8 func_00637150(DrawObjFull *o) {
+u8 classify_selected_actor_stat_percent(DrawObjFull *o) {
     f32 v = Player_GetVirusPercent(o);
     u8 r;
 
@@ -266,11 +266,11 @@ u8 func_00637150(DrawObjFull *o) {
 
 /* About item: online, our player tells the server (kinds 1, 3, 5 are new requests, answered in
    unkB34); offline those are granted at once. */
-void func_0064E360(DrawObjFull *o, u8 kind, u8 item) {
+void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, u8 kind, u8 item) {
     ItemMsg m;
 
     memset(&o->unkB34, 0, 4);
-    if (func_001AF510() == 1) {
+    if (is_session_submode_1_or_2() == 1) {
         if (o->type == 0 && o->kind == D_0048BF60.unk1D && item != 0) {
             m.unk3 = 0;
             m.unk2 = 0;
@@ -341,10 +341,10 @@ void func_0064E360(DrawObjFull *o, u8 kind, u8 item) {
 }
 
 /* The server's answer r (1 yes, 2 no) to player to's (1-based) item request req. */
-void func_0064E590(s32 to, s32 r, s32 req) {
+void set_actor_room_object_reply_code_and_request_token_when_session_admitted(s32 to, s32 r, s32 req) {
     DrawObjFull *p;
 
-    if (func_001AF510() != 0) {
+    if (is_session_submode_1_or_2() != 0) {
         p = &D_00476DD0[to - 1];
         p->unkB34 = r;
         p->unkB35 = req;
@@ -352,14 +352,14 @@ void func_0064E590(s32 to, s32 r, s32 req) {
 }
 
 #ifdef NON_MATCHING /* first draft; File 1: 553 instructions differ (original: 585), File 2: 722 instructions differ (original: 646) */
-void func_0064C620(DrawObjFull *o, u8 kind) {
+void serialize_actor_state_message_candidate(DrawObjFull *o, u8 kind) {
     CharMsg m;
     s32 pri = 4;
     DrawObjFull *p;
     s32 i;
     u16 v;
 
-    if (!func_001AF510() || D_0048BF88 != 0) {
+    if (!is_session_submode_1_or_2() || D_0048BF88 != 0) {
         return;
     }
     switch (o->type) {
@@ -389,7 +389,7 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
         return;
     case 1:
         pri = 4;
-        if (func_006332D0(o)) {
+        if (test_actor_action_one_substate_admission_set_candidate(o)) {
             o->unkBA0 |= 0x8000000;
         } else {
             o->unkBA0 &= ~0x8000000;
@@ -414,7 +414,7 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
         M16(0x70) = FIELD(o, s16, 0xBC8);
         M16(0x72) = FIELD(o, s16, 0xCD4);
         M8(0x75) = FIELD(o, u8, 0xCDC);
-        M8(0x77) = func_00637150(o);
+        M8(0x77) = classify_selected_actor_stat_percent(o);
         M8(0x78) = FIELD(o, u8, 0xCAA);
         M8(0x79) = FIELD(o, u8, 0xCAB);
         if (o->unkBA4 & 0x20000000) {
@@ -429,7 +429,7 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
         break;
     case 2:
         pri = 2;
-        if (func_006332D0(o)) {
+        if (test_actor_action_one_substate_admission_set_candidate(o)) {
             o->unkBA0 |= 0x8000000;
         } else {
             o->unkBA0 &= ~0x8000000;
@@ -441,7 +441,7 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
         MF(0x5C) = o->unk38[2];
         M16(0x64) = o->unk92;
         M32(0x60) = o->unkBA0;
-        M8(0x66) = func_00637150(o);
+        M8(0x66) = classify_selected_actor_stat_percent(o);
         break;
     case 3:
         m.kind = kind;
@@ -484,7 +484,7 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
         M8(0x6E) = FIELD(o, u8, 0x14C);
         M8(0x6F) = FIELD(o, u8, 0x141);
         M8(0x70) = FIELD(o, u8, 0x143);
-        M8(0x71) = func_00637150(o);
+        M8(0x71) = classify_selected_actor_stat_percent(o);
         *(Vec3 *)&MF(0x74) = FIELD(o, Vec3, 0x12C);
         M32(0x80) = FIELD(o, s32, 0x11C);
         if (o->type == 1) {
@@ -612,7 +612,7 @@ void func_0064C620(DrawObjFull *o, u8 kind) {
         func_001AF000(o->kind + 1, &m, 0, pri);
         break;
     case 1:
-        func_001AF000(func_001AF440(D_00306590.unk1C) + 1, &m, 0, pri);
+        func_001AF000(get_first_room_owner_with_local_room_fallback_candidate(D_00306590.unk1C) + 1, &m, 0, pri);
         break;
     }
 }
@@ -763,7 +763,7 @@ s32 TalkCond_TimerValue(TalkCond *c, DrawObjFull *p) {
 }
 
 /* Kind 0x17: p's 0xD28 in seconds against val (op c->not: ==, !=, <, >, <=, >=). */
-s32 func_005C7E50(TalkCond *c, DrawObjFull *p) {
+s32 condition_compare_actor_unsigned_d28_divided_by_sixty_candidate(TalkCond *c, DrawObjFull *p) {
     u32 t = (u32)p->unkD28 / 60;
 
     switch (c->not) {
@@ -785,7 +785,7 @@ s32 func_005C7E50(TalkCond *c, DrawObjFull *p) {
 }
 
 /* Kind 0x18: p's 0xD2C in seconds against val (op c->not: ==, !=, <, >, <=, >=). */
-s32 func_005C7EF0(TalkCond *c, DrawObjFull *p) {
+s32 condition_compare_actor_unsigned_d2c_divided_by_sixty_candidate(TalkCond *c, DrawObjFull *p) {
     u32 t = (u32)p->unkD2C / 60;
 
     switch (c->not) {
@@ -932,7 +932,7 @@ u8 Char_FindItemSlot(DrawObjFull *o, u16 id) {
 /* Whether o is busy (not standing, or in an action that can't be cut) for picking up item: a
    partner offline is free in actions 0-11, anyone in all but nine. */
 #ifdef NON_MATCHING /* delay slots of the action compares filled differently */
-s32 func_005C0E20(DrawObjFull *o, u8 item) {
+s32 test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(DrawObjFull *o, u8 item) {
     if (o->act[0] != 1) {
         return 1;
     }
@@ -974,8 +974,8 @@ s32 func_005C0E20(DrawObjFull *o, u8 item) {
 #endif
 
 /* Whether o can't do what now (1 pick up, 3 / 9 / 6 / 7 ...): its status, not standing, or
-   func_005C0E20 busy (7 also on floor kind 1). */
-s32 func_005C0F30(DrawObjFull *o, u8 what) {
+   test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate busy (7 also on floor kind 1). */
+s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, u8 what) {
     s32 f = o->unkBA0;
 
     if (f & 0x160) {
@@ -998,12 +998,12 @@ s32 func_005C0F30(DrawObjFull *o, u8 what) {
     case 1:
     case 3:
     case 6:
-        if (func_005C0E20(o, what) != 0) {
+        if (test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(o, what) != 0) {
             return 1;
         }
         break;
     case 7:
-        if (func_005C0E20(o, what) != 0) {
+        if (test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(o, what) != 0) {
             return 1;
         }
         if (o->unk174 == 1) {
@@ -1016,7 +1016,7 @@ s32 func_005C0F30(DrawObjFull *o, u8 what) {
 
 /* The weapon kind of item slot i. */
 /* likely: net_CheckScreenFade (low; automodellista exact match, but the code returns a weapon kind) */
-s16 func_005C1210(u8 i) {
+s16 get_resource_action_class_as_signed_byte_adapter_candidate(u8 i) {
     return func_00584800(i);
 }
 
@@ -1064,7 +1064,7 @@ s32 Char_TakeOutItem(DrawObjFull *o, u8 slot) {
 }
 
 /* o lets go of item slot (out of its hand too); 1 if it didn't have it. */
-s32 func_005C1430(DrawObjFull *o, u8 slot) {
+s32 remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, u8 slot) {
     if (Char_TakeOutItem(o, slot) != 0) {
         return 1;
     }
@@ -1097,7 +1097,7 @@ s32 Char_GetItemRoom(DrawObjFull *o) {
 
 /* Room for item (slot) in character 6's extra four, or character 7's three for each of the
    items 0x12C-0x12E. */
-s32 func_005C1CD0(DrawObjFull *o, s32 item) {
+s32 count_category_special_bank_capacity_for_active_resource_content_candidate(DrawObjFull *o, s32 item) {
     u8 c = o->unkB98;
     s32 n = 0;
     u32 i;
@@ -1279,7 +1279,7 @@ s32 TalkCond_CharacterNear(TalkCond *c, DrawObjFull *p) {
     return f != 0;
 }
 
-/* Kind 0x11: whether a (shown, func_0060EF10) thing is within (op c->not) 800 of p across the
+/* Kind 0x11: whether a (shown, test_actor_c94_bit8_clear_candidate) thing is within (op c->not) 800 of p across the
    floor, as val says. */
 s32 TalkCond_ThingWithin800(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q = D_0023BDF4;
@@ -1289,7 +1289,7 @@ s32 TalkCond_ThingWithin800(TalkCond *c, DrawObjFull *p) {
     f32 dz;
 
     for (f = 0; q != NULL; q = q->next) {
-        if (q->active && q->visible && !(q->unk548 & 1) && func_0060EF10(q)) {
+        if (q->active && q->visible && !(q->unk548 & 1) && test_actor_c94_bit8_clear_candidate(q)) {
             dx = q->unk38[0] - p->unk38[0];
             dz = q->unk38[2] - p->unk38[2];
             d = func_00341860(dx * dx + dz * dz);
@@ -1330,7 +1330,7 @@ s32 TalkCond_ThingWithin800(TalkCond *c, DrawObjFull *p) {
     return c->val == f;
 }
 
-/* Kind 0x12: whether a (shown, func_0060EF10) thing is within (op c->not) arg of p across the
+/* Kind 0x12: whether a (shown, test_actor_c94_bit8_clear_candidate) thing is within (op c->not) arg of p across the
    floor, as val says. */
 s32 TalkCond_ThingWithin(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q = D_0023BDF4;
@@ -1341,7 +1341,7 @@ s32 TalkCond_ThingWithin(TalkCond *c, DrawObjFull *p) {
     f32 dz;
 
     for (f = 0; q != NULL; q = q->next) {
-        if (q->active && q->visible && !(q->unk548 & 1) && func_0060EF10(q)) {
+        if (q->active && q->visible && !(q->unk548 & 1) && test_actor_c94_bit8_clear_candidate(q)) {
             dx = q->unk38[0] - p->unk38[0];
             dz = q->unk38[2] - p->unk38[2];
             d = func_00341860(dx * dx + dz * dz);
@@ -1414,22 +1414,22 @@ s16 TalkCond_Check(u8 *c, DrawObjFull *p) {
         r = TalkCond_HasItem((TalkCond *)c, p);
         break;
     case 0x3:
-        r = func_005C6CF0(c, p);
+        r = condition_compare_actor_unsigned_d14_with_signed_ordering_candidate(c, p);
         break;
     case 0x4:
-        r = func_005C6DA0(c, p);
+        r = condition_compare_actor_unsigned_d16_with_signed_ordering_candidate(c, p);
         break;
     case 0x5:
-        r = func_005C6E50(c, p);
+        r = condition_compare_indexed_actor_d18_halfword_candidate(c, p);
         break;
     case 0x6:
-        r = func_005C6F40(c, p);
+        r = condition_compare_enabled_other_actor_count_in_local_actor_room_candidate(c, p);
         break;
     case 0x7:
-        r = func_005C7090(c, p);
+        r = condition_compare_active_other_actor_count_without_room_or_enable_gate_candidate(c, p);
         break;
     case 0x8:
-        r = func_005C71A0(c, p);
+        r = condition_match_fixed_actor_excluded_status_to_operation_byte_candidate(c, p);
         break;
     case 0x9:
         r = func_005C7210(c, p);
@@ -1438,19 +1438,19 @@ s16 TalkCond_Check(u8 *c, DrawObjFull *p) {
         r = TalkCond_TalksToPlayer((TalkCond *)c, p);
         break;
     case 0xB:
-        r = func_005C7300(c, p);
+        r = condition_compare_nonnegative_fixed_target_identifier_when_target_kind_negative_candidate(c, p);
         break;
     case 0xC:
         r = TalkCond_TalksToNpc((TalkCond *)c, p);
         break;
     case 0xD:
-        r = func_005C7420(c, p);
+        r = condition_find_nonnegative_linked_target_identifier_and_compare_candidate(c, p);
         break;
     case 0xE:
         r = TalkCond_Random((TalkCond *)c, p);
         break;
     case 0xF:
-        r = func_005C75B0(c, p);
+        r = condition_test_selected_bit_in_scene_bank_four_b_nine_c_zero_zero_candidate(c, p);
         break;
     case 0x10:
         r = TalkCond_InRoom((TalkCond *)c, p);
@@ -1474,64 +1474,64 @@ s16 TalkCond_Check(u8 *c, DrawObjFull *p) {
         r = TalkCond_PartnerState((TalkCond *)c, p);
         break;
     case 0x17:
-        r = func_005C7E50((TalkCond *)c, p);
+        r = condition_compare_actor_unsigned_d28_divided_by_sixty_candidate((TalkCond *)c, p);
         break;
     case 0x18:
-        r = func_005C7EF0((TalkCond *)c, p);
+        r = condition_compare_actor_unsigned_d2c_divided_by_sixty_candidate((TalkCond *)c, p);
         break;
     case 0x19:
-        r = func_005C7F90(c, p);
+        r = condition_compare_actor_motion_action_byte_to_literal_candidate(c, p);
         break;
     case 0x1A:
         r = TalkCond_PartnerFloor((TalkCond *)c, p);
         break;
     case 0x1B:
-        r = func_005C8040(c, p);
+        r = condition_compare_global_byte_four_b_ae_a_zero_candidate(c, p);
         break;
     case 0x1D:
-        r = func_005C80F0(c, p);
+        r = condition_compare_actor_d32_to_selector_with_operation_polarity_candidate(c, p);
         break;
     case 0x1E:
-        r = func_005C8130(c, p);
+        r = condition_compare_actor_unsigned_d30_with_signed_ordering_candidate(c, p);
         break;
     case 0x1F:
-        r = func_005C81E0(c, p);
+        r = condition_compare_any_other_enabled_same_room_actor_distance_against_eight_hundred_candidate(c, p);
         break;
     case 0x20:
-        r = func_005C8390(c, p);
+        r = condition_compare_any_other_enabled_same_room_actor_distance_against_two_hundred_candidate(c, p);
         break;
     case 0x21:
-        r = func_005C8540(c, p);
+        r = condition_compare_active_enabled_linked_count_with_nonstandard_operation_one_candidate(c, p);
         break;
     case 0x22:
-        r = func_005C8650(c, p);
+        r = condition_compare_indexed_actor_fb0_byte_candidate(c, p);
         break;
     case 0x23:
-        r = func_005C8910(c, p);
+        r = condition_compare_inventory_selector_predicate_to_word_boolean_with_polarity_candidate(c, p);
         break;
     case 0x24:
-        r = func_005C8730(c, p);
+        r = condition_compare_indexed_actor_d34_unsigned_word_candidate(c, p);
         break;
     case 0x25:
-        r = func_005C89B0(c, p);
+        r = condition_compare_actor_d33_to_word_with_operation_polarity_candidate(c, p);
         break;
     case 0x26:
-        r = func_005C8820(c, p);
+        r = condition_compare_indexed_actor_d54_unsigned_word_candidate(c, p);
         break;
     case 0x27:
-        r = func_005C8CF0(c, p);
+        r = condition_compare_actor_packed_status_variant_zero_with_inventory_bit_candidate(c, p);
         break;
     case 0x28:
-        r = func_005C8DA0(c, p);
+        r = condition_compare_actor_packed_status_variant_one_with_inventory_bit_candidate(c, p);
         break;
     case 0x29:
-        r = func_005C8E50(c, p);
+        r = condition_compare_actor_packed_status_variant_two_with_inventory_bit_candidate(c, p);
         break;
     case 0x2A:
-        r = func_005C8F00(c, p);
+        r = condition_compare_actor_packed_status_variant_three_with_inventory_bit_candidate(c, p);
         break;
     case 0x2B:
-        r = func_005C8FB0(c, p);
+        r = condition_compare_actor_signed_dcc_word_candidate(c, p);
         break;
     case 0x2C:
         r = TalkCond_CharacterNear((TalkCond *)c, p);
@@ -1540,7 +1540,7 @@ s16 TalkCond_Check(u8 *c, DrawObjFull *p) {
         r = TalkCond_TalkCommand((TalkCond *)c, p);
         break;
     case 0x2F:
-        r = func_005C9270(c, p);
+        r = condition_compare_unbounded_byte_bank_flag_with_optional_inequality_candidate(c, p);
         break;
     case 0x30:
         r = TalkCond_CommandTarget((TalkCond *)c, p);
@@ -1557,7 +1557,7 @@ s16 TalkCond_Check(u8 *c, DrawObjFull *p) {
 
 /* Copies the 8 bytes that o's current item slot's kind (its info's unk10) has in D_006D8AB0 to
    D_00389748; 0 when the item has none. */
-s32 func_005C2250(DrawObjFull *o) {
+s32 build_selected_resource_eight_byte_inventory_action_menu_candidate(DrawObjFull *o) {
     s8 k = FIELD(ItemSlot_GetInfo(o->unkC84[D_00389740[0]]), s8, 0x10);
     u32 i;
 
@@ -1576,7 +1576,7 @@ void func_005C3950(void) {
 
 /* Runs o's current effect (unkC84's entry D_00389740[0]) through its handler in D_006D8B30 and
    tells the others when o's unkD92 got set; 1 when there is no effect. */
-u8 func_005C22D0(DrawObjFull *o) {
+u8 dispatch_selected_inventory_command_and_flush_pending_actor_state_notification_candidate(DrawObjFull *o) {
     u8 r;
 
     if (o->unkC84[D_00389740[0]] == 0) {
@@ -1584,15 +1584,15 @@ u8 func_005C22D0(DrawObjFull *o) {
     }
     r = D_006D8B30[D_00389740[8 + D_00389740[1]]](o, &o->unkC84[D_00389740[0]]);
     if (o->unkD92 != 0) {
-        func_0064C620(o, 7);
+        serialize_actor_state_message_candidate(o, 7);
         o->unkD92 = 0;
     }
     return r;
 }
 
-/* func_006B9B50 for item slot when it has no owner or o is its owner (a player's number + 1,
+/* remove_first_position_record_id_and_shift_suffix_candidate for item slot when it has no owner or o is its owner (a player's number + 1,
    an NPC's model + 5). */
-void func_005C6080(DrawObjFull *o, s32 slot) {
+void remove_resource_position_marker_when_unowned_or_owned_by_actor_candidate(DrawObjFull *o, s32 slot) {
     s32 owner;
 
     ItemSlot_GetClass(slot);
@@ -1602,5 +1602,5 @@ void func_005C6080(DrawObjFull *o, s32 slot) {
             return;
         }
     }
-    func_006B9B50(slot);
+    remove_first_position_record_id_and_shift_suffix_candidate(slot);
 }

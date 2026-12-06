@@ -58,7 +58,7 @@ u16 Thing_GetPlayerBackAngle(Thing *t, s8 p) {
 
 /* Whether t and its target stand on floors of the same kind (bit 0 of the floor id clear for
    both). */
-s8 func_00579C60(Thing *t) {
+s8 test_actor_and_related_flag176_bit_zero_candidate(Thing *t) {
     void *p = t->target;
 
     if (t == NULL || p == NULL) {

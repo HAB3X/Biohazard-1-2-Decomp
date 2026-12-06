@@ -20,11 +20,11 @@ void Loading_Request(void);
 void flSetRenderState(s32 cmd, u32 arg);
 void func_001B1360(void);
 void func_001B13D0(void);
-void func_001B2C90(void);
+void select_font_six_then_reset_text_render_workspace_and_register_draw_callback(void);
 void Tsk_Execute(void (*fn)(Task *), s16 slot);
 void Execute__8CItemCtlFv(void);
-void func_001B9A60(Task *t);
-void func_001B9ED0(Task *t);
+void initialize_or_advance_float_fullscreen_overlay_level_candidate(Task *t);
+void initialize_or_tick_integer_letterbox_bar_alpha_candidate(Task *t);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
 typedef struct TexSlot TexSlot;
 
@@ -59,7 +59,7 @@ s32 flReleasePaletteHandle(u32 pal);
 void *memset(void *dst, s32 c, u32 n);
 s32 Tex_CreateFromTim2(void *tim, u32 owner);
 s32 flRetrieveTextureInfo(PixFormat *fmt, s32 handle);
-u32 func_0018DCB0(u8 *bmp, u32 flag);
+u32 create_texture_from_bm_24bit_rows_reversed_bgr_to_rgb_candidate(u8 *bmp, u32 flag);
 extern u8 *D_003065DC[];    /* (Options) work memory */
 extern s32 D_00218E60[3];   /* offsets in the file */
 extern s32 D_00218E70[3];   /* texture ids */
@@ -139,7 +139,7 @@ extern char D_00238080[];   /* "MOVIE128.TM2" */
 extern char D_00238090[];   /* ".tm2" */
 
 /* Default render state: fog from 500 to 10000 etc. With keep set only the last few. */
-void func_001AE310(s32 keep) {
+void initialize_cached_render_mode_and_default_parameters(s32 keep) {
     f32 fogNear;
     f32 fogFar;
     s32 n = 10000;
@@ -169,7 +169,7 @@ void func_001AE310(s32 keep) {
     flSetRenderState(0x63, 0x10000);
 }
 
-void func_001AE8E0(s32 i) {
+void set_rgb_palette_entry_and_publish_opaque_color(s32 i) {
     u8 *c = D_00216850[i];
 
     D_0030627C[0] = c[0];
@@ -224,7 +224,7 @@ void lz_decompress_halfwords(u16 *src, u16 *dst) {
 }
 
 /* Texture ids 0x2100-0x23FF are per player (0x30 each) and map to 0x1800 + 0x80 per player. */
-static s32 func_001D02B0(s32 id) {
+static s32 normalize_scenario_relative_asset_key_range_candidate(s32 id) {
     if (id >= 0x2100 && id < 0x2400) {
         id -= D_0023BE2C * 0x30 + 0x2100;
         id += (D_0023BE2C << 7) + 0x1800;
@@ -238,7 +238,7 @@ s32 rescache_lookup_current(s32 id) {
     TexSlot *t;
     s32 i;
 
-    id = func_001D02B0(id);
+    id = normalize_scenario_relative_asset_key_range_candidate(id);
     t = D_00321590;
     for (i = 0; i < 0x100; i++, t++) {
         if (t->tex != 0 && t->id == id) {
@@ -249,12 +249,12 @@ s32 rescache_lookup_current(s32 id) {
 }
 
 /* The loaded texture numbered n from the texture base, or 0. */
-s32 func_001D0460(s32 n) {
+s32 find_asset_handle_at_offset_from_normalized_current_key_candidate(s32 n) {
     TexSlot *t;
     s32 i;
     s32 id;
 
-    id = n + func_001D02B0(D_0023A0C4);
+    id = n + normalize_scenario_relative_asset_key_range_candidate(D_0023A0C4);
     t = D_00321590;
     for (i = 0; i < 0x100; i++, t++) {
         if (t->tex != 0 && t->id == id) {
@@ -382,7 +382,7 @@ TexSlot *rescache_alloc_load_variantA(s32 id, u32 addr) {
     return NULL;
 }
 
-/* The same as rescache_alloc_load_variantA with func_0018DCB0 making the texture. */
+/* The same as rescache_alloc_load_variantA with create_texture_from_bm_24bit_rows_reversed_bgr_to_rgb_candidate making the texture. */
 TexSlot *rescache_alloc_load_variantB(s32 id, u32 addr) {
     PixFormat fmt;
     s32 ok;
@@ -391,7 +391,7 @@ TexSlot *rescache_alloc_load_variantB(s32 id, u32 addr) {
     if (t == NULL) {
         return NULL;
     }
-    t->tex = func_0018DCB0((void *)addr, 4);
+    t->tex = create_texture_from_bm_24bit_rows_reversed_bgr_to_rgb_candidate((void *)addr, 4);
     if ((ok = t->tex) != 0) {
         if (flRetrieveTextureInfo(&fmt, ok & 0xFFFF) == 1) {
             t->id = id;
@@ -454,14 +454,14 @@ void func_001D5170(void) {
 void func_001BB190(void) {
     func_001B1360();
     func_001B13D0();
-    func_001AE8E0(0);
-    func_001AE310(0);
-    Tsk_Execute(func_001B9ED0, 0xA);
-    Tsk_Execute(func_001B9A60, 0xB);
+    set_rgb_palette_entry_and_publish_opaque_color(0);
+    initialize_cached_render_mode_and_default_parameters(0);
+    Tsk_Execute(initialize_or_tick_integer_letterbox_bar_alpha_candidate, 0xA);
+    Tsk_Execute(initialize_or_advance_float_fullscreen_overlay_level_candidate, 0xB);
     D_00306590.unk0 = 0;
     Execute__8CItemCtlFv();
     func_001D5170();
-    func_001B2C90();
+    select_font_six_then_reset_text_render_workspace_and_register_draw_callback();
 }
 
 /* The demo screens' shared textures: three pictures in demo_com.tex. */
@@ -533,7 +533,7 @@ s32 func_001D99C0(void) {
 }
 
 /* Releases textures first..first+n-1. */
-void func_001D0300(s32 first, s32 n) {
+void release_first_matching_asset_for_each_key_in_range_candidate(s32 first, s32 n) {
     TexSlot *t;
     s32 i, j;
     s32 id;
@@ -564,23 +564,23 @@ void rescache2_release_by_handle(s32 handle) {
 }
 
 /* Releases the textures of entry n of the table at D_00218DA0. */
-void func_001D03A0(s32 n) {
-    func_001D0300(D_00218DA0[n].v, D_00218DA4[n].v);
+void release_asset_key_range_from_pair_table_candidate(s32 n) {
+    release_first_matching_asset_for_each_key_in_range_candidate(D_00218DA0[n].v, D_00218DA4[n].v);
 }
 
 /* The logos' textures. */
-void func_001D53D0(void) {
-    func_001D0300(1, 3);
+void release_common_ui_keys_one_through_five_then_compact_candidate(void) {
+    release_first_matching_asset_for_each_key_in_range_candidate(1, 3);
     flCompact();
 }
 
 /* Boot task end. */
 void func_001BB200(void) {
-    func_001D53D0();
+    release_common_ui_keys_one_through_five_then_compact_candidate();
 }
 
 /* The title's textures (six pictures in demo_com.tex), their handles to tex[]. */
-void func_001D5400(s32 *tex) {
+void load_six_demo_common_textures_and_export_registered_handles_candidate(s32 *tex) {
     char name[0x100];
     u32 out;
     u32 buf;
@@ -598,11 +598,11 @@ void func_001D5400(s32 *tex) {
     }
 }
 
-void func_001D54D0(void) {
+void release_common_ui_keys_one_through_six_then_compact_candidate(void) {
 #ifdef VERSION_F2
-    func_001D0300(1, 0xF);
+    release_first_matching_asset_for_each_key_in_range_candidate(1, 0xF);
 #else
-    func_001D0300(1, 6);
+    release_first_matching_asset_for_each_key_in_range_candidate(1, 6);
 #endif
     flCompact();
 }
@@ -610,22 +610,22 @@ void func_001D54D0(void) {
 /* Frees the n textures loaded from select.tex. */
 // src: PAL-SERVER 0x001D1610 GUESS (confidence: medium)
 void free_channel_slots_4200_and_flush(s32 n) {
-    func_001D0300(0x4200, n);
+    release_first_matching_asset_for_each_key_in_range_candidate(0x4200, n);
     flCompact();
 }
 
-void func_001D0440(s32 base) {
+void set_current_asset_registry_key_candidate(s32 base) {
     D_0023A0C4 = base;
 }
 
 /* Loads select.tex (LZ packed) and registers n of its pictures, at the given offsets, as
    textures 0x4200 + i; their handles go to tex. */
-void func_001D5500(s32 *offsets, s32 *tex, s32 n) {
+void load_selection_texture_offsets_into_sequential_4200_keys_candidate(s32 *offsets, s32 *tex, s32 n) {
     u32 out;
     u32 buf;
     s32 i;
 
-    func_001D0440(0x4200);
+    set_current_asset_registry_key_candidate(0x4200);
     buf = (u32)D_003065DC[0];
     out = buf + 0x100000;
     if (gfx_decode_image_dispatch(D_00238560, (void *)buf, 1, 0) != 0) {
@@ -640,18 +640,18 @@ void func_001D5500(s32 *offsets, s32 *tex, s32 n) {
 }
 
 /* Loads the event list to addr. */
-s32 func_001D3500(u32 addr) {
+s32 load_item_message_event_list_and_publish_buffer_candidate(u32 addr) {
     D_00306650[0] = addr;
     return gfx_decode_image_dispatch(D_00238190, (void *)addr, 1, 0);
 }
 
 /* Loads the two boot files into buf and keeps the address. */
-void func_001D3520(void *buf) {
+void load_special_item_message_table_and_publish_buffer_candidate(void *buf) {
     D_00306654[0] = buf;
     gfx_decode_image_dispatch(D_002381C0, buf, 1, 0);
 }
 
-void func_001D3540(void *buf) {
+void load_item_message_text_table_and_publish_buffer_candidate(void *buf) {
     D_0030664C[0] = buf;
     gfx_decode_image_dispatch(D_002381F0, buf, 1, 0);
 }
@@ -1022,23 +1022,23 @@ void func_001D1010(u32 arg, s32 id) {
 #endif
 
 /* The room's textures (only with loose files; the release has them in its models). */
-void func_001D5640(void) {
+void load_current_selection_texture_list_at_key_2000_candidate(void) {
     if (D_00306590.unk17 == 0) {
         func_001D1010(D_00306590.unk1A, 0x2000);
     }
 }
 
-void func_001D5670(void) {
+void load_current_selection_texture_list_at_key_2400_candidate(void) {
     if (D_003065A7[0] == 0) {
         func_001D1010(D_003065AA[0], 0x2400);
     }
 }
 
-void func_001D56A0(void) {
+void load_default_texture_list_at_key_2500_candidate(void) {
     func_001D1010(0, 0x2500);
 }
 
-void func_001D56B0(u8 n) {
+void load_indexed_cutscene_texture_list_at_key_3000_plus_eight_index_candidate(u8 n) {
     if (D_003065A7[0] == 0) {
         func_001D1010(n, n * 8 + 0x3000);
     }
@@ -1046,7 +1046,7 @@ void func_001D56B0(u8 n) {
 
 /* Registers the TIM2 picture at tim as texture id (-1: the current base), or adds a reference
    when it is loaded. */
-s32 func_001D0250(u32 tim, s32 id) {
+s32 retain_or_register_texture_bytes_with_current_key_fallback_candidate(u32 tim, s32 id) {
     TexSlot *t;
 
     if (id == -1) {
@@ -1062,6 +1062,6 @@ s32 func_001D0250(u32 tim, s32 id) {
     return t->tex;
 }
 
-s32 func_001D0450(void) {
+s32 get_current_asset_registry_key_candidate(void) {
     return D_0023A0C4;
 }

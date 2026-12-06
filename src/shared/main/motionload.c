@@ -33,21 +33,21 @@ typedef struct {
 } MotionBase;
 extern MotionBase D_00218E40[];
 s32 clone_blob_at_p0x14_len0x18(MotionTmp *tmp);
-void func_001D6680(MotionTmp *tmp, u8 *work, s32 *src);
+void convert_raw_curve_set_engine_tail_adapter_candidate(MotionTmp *tmp, u8 *work, s32 *src);
 s32 flReleaseMotionSetHandle(s32 handle);
 void plCreateMotionSetFromAAN(MotionTmp *tmp, u8 *work, s32 *src);
 
-void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode);
+void construct_sparse_motion_rows_and_logical_to_token_row_map_candidate(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode);
 
 extern MotionSet D_004B9AF0;
 extern MotionSet D_004B7BA0;
-void func_001D4C40(void);
+void load_common_player_motion_once_and_reset_pair_cursors_candidate(void);
 extern char D_00238350[];   /* "data\\rom\\motion\\player\\pc_000.bin" */
-void func_001B0E90(void);
-void func_001B1D40(void);
+void release_motion_family_zero_and_clear_global_flag_candidate(void);
+void clear_two_shared_motion_bank_cursors_candidate(void);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 s32 sprintf(char *dst, const char *fmt, ...);
-void func_001D4E10(u8 room);
+void load_scenario_numbered_motion_table_into_sparse_bank_candidate(u8 room);
 extern char D_00238380[];   /* "data\\rom\\motion\\player\\pc_%03d.bin" */
 extern char D_002383B0[];   /* "data\\rom\\motion\\player\\pl%02d_pc_%03d.bin" */
 extern DrawObjFull D_00476DD0[];
@@ -66,10 +66,10 @@ void handle_table64_add(s32 handle);
 s32 record_get_count16(s32 h);
 u8 *func_001B0330(void);
 s32 func_00192F20(FlBone **bones, s32 skel);
-void func_001D5DE0(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose);
+void precompute_rooted_skeleton_matrices_into_two_indexed_workspaces_candidate(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose);
 void load_model_records_single(Slot1468 *m, void *motion);
-void func_001D6230(Slot1468 *m, void *motion);
-void func_001D6480(Slot1468 *m, void *motion, s32 kind);
+void precompute_per_root_skeleton_matrix_caches_candidate(Slot1468 *m, void *motion);
+void build_root_to_palette_index_lists_for_two_skeleton_cache_modes_candidate(Slot1468 *m, void *motion, s32 kind);
 extern RoomObjModel D_0039A3D0;
 s32 plAHIGetModelNum(void *p);
 s32 plAHIGetTreeNum(void *f);
@@ -78,7 +78,7 @@ s32 flReleaseInitMotionSetHandle(s32 handle);
 void handle_table64_remove(s32 handle);
 s32 func_00192D20(FlBone *bones, s32 skel);
 void flmatInit(f32 *m);
-void func_00192BE0(FlBone *b, f32 *parent);
+void rebuild_node_tree_matrices_with_unit_parent_scale_adapter(FlBone *b, f32 *parent);
 
 /* A character's body parts (one skeleton root each): for each, its root bone's id and the ids
    (unk174) of the bones it holds; kind 0 into D_00389750, else work memory. */
@@ -96,7 +96,7 @@ extern u8 D_00470090[];
 void flmatGetTrans(f32 *out, FlBone *b);
 
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
-void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) {
+void construct_sparse_motion_rows_and_logical_to_token_row_map_candidate(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) {
     MotionTmp tmp;
     u16 h;
     u16 *slot;
@@ -140,7 +140,7 @@ void func_001D4880(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) 
                 if (m[0] == -1) {
                     set->anims[anim + j] = m[1];
                 } else {
-                    func_001D6680(&tmp, work, m);
+                    convert_raw_curve_set_engine_tail_adapter_candidate(&tmp, work, m);
                     h = clone_blob_at_p0x14_len0x18(&tmp);
                     slot = &set->anims[anim + j];
                     if (*slot != 0) {
@@ -169,7 +169,7 @@ void decode_roster_into_grid20(u16 *file, MotionSet *set, s32 size, u8 mode) {
 
     set->count = file[0];
     set->per = per;
-    func_001D4880((u8 *)file, set, (MotionGroup *)(file + 4), size, mode);
+    construct_sparse_motion_rows_and_logical_to_token_row_map_candidate((u8 *)file, set, (MotionGroup *)(file + 4), size, mode);
 }
 
 /* The player motion file: the player's groups at 8, the shared ones at 0xA8. */
@@ -184,11 +184,11 @@ void decode_dual_roster_grids20(s32 *file, s32 size, u8 mode) {
     g = &D_004B9AF0;
     g->count = (u16)count;
     g->per = (u16)per;
-    func_001D4880((u8 *)file, g, (MotionGroup *)(file + 2), size, mode);
+    construct_sparse_motion_rows_and_logical_to_token_row_map_candidate((u8 *)file, g, (MotionGroup *)(file + 2), size, mode);
     g = &D_004B7BA0;
     g->count = (u16)count;
     g->per = (u16)per;
-    func_001D4880((u8 *)file, g, (MotionGroup *)((u8 *)file + 0xA8), size, mode);
+    construct_sparse_motion_rows_and_logical_to_token_row_map_candidate((u8 *)file, g, (MotionGroup *)((u8 *)file + 0xA8), size, mode);
 }
 #pragma pop
 
@@ -197,12 +197,12 @@ void decode_dual_roster_grids20(s32 *file, s32 size, u8 mode) {
 extern char D_00247680[];
 void f2_func_001B29F0(void);
 
-void func_001D4C40(void) {
+void load_common_player_motion_once_and_reset_pair_cursors_candidate(void) {
     char name[0x80];
     u8 *buf;
 
     if (D_0048BF60.unk3F == 0) {
-        func_001B0E90();
+        release_motion_family_zero_and_clear_global_flag_candidate();
         buf = D_003065DC[0];
         sprintf(name, D_00247680, D_00306590.unk1A);
         decode_dual_roster_grids20((s32 *)buf, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
@@ -211,16 +211,16 @@ void func_001D4C40(void) {
     }
 }
 #else
-void func_001D4C40(void) {
+void load_common_player_motion_once_and_reset_pair_cursors_candidate(void) {
     char name[0x80];
     u8 *buf;
 
     if (D_0048BF60.unk3F == 0) {
-        func_001B0E90();
+        release_motion_family_zero_and_clear_global_flag_candidate();
         buf = D_003065DC[0];
         sprintf(name, D_00238350);
         decode_dual_roster_grids20((s32 *)buf, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
-        func_001B1D40();
+        clear_two_shared_motion_bank_cursors_candidate();
         D_0048BF60.unk3F = 1;
     }
 }
@@ -231,7 +231,7 @@ void func_001D4C40(void) {
 extern char D_002476B0[];
 
 /* File 2 loads only the character set's own motions. */
-void func_001D4CD0(u16 id) {
+void load_numbered_common_and_active_character_motion_banks_candidate(u16 id) {
     char name[0x80];
     u8 *buf;
 
@@ -242,7 +242,7 @@ void func_001D4CD0(u16 id) {
     }
 }
 #else
-void func_001D4CD0(u16 id) {
+void load_numbered_common_and_active_character_motion_banks_candidate(u16 id) {
     char name[0x80];
     s32 size;
     u8 *buf = (u8 *)D_00306590.unk4C;
@@ -268,7 +268,7 @@ void func_001D4CD0(u16 id) {
 #endif
 
 /* The room's motions. */
-void func_001D4E10(u8 room) {
+void load_scenario_numbered_motion_table_into_sparse_bank_candidate(u8 room) {
     char name[0x80];
     u8 *buf = D_003065DC[0];
 
@@ -276,7 +276,7 @@ void func_001D4E10(u8 room) {
     decode_roster_into_grid20((u16 *)buf, &D_004948D0, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 2);
 }
 
-void func_001D6680(MotionTmp *tmp, u8 *work, s32 *src) {
+void convert_raw_curve_set_engine_tail_adapter_candidate(MotionTmp *tmp, u8 *work, s32 *src) {
     plCreateMotionSetFromAAN(tmp, work, src);
 }
 
@@ -296,7 +296,7 @@ void stream_decode_loop(u8 *types) {
 }
 
 /* The skeleton of a motion file's root 0. */
-s32 func_001D6670(void *hdr, void *out, void *motion, s32 root) {
+s32 pack_raw_model_forest_engine_tail_adapter_candidate(void *hdr, void *out, void *motion, s32 root) {
     return plCreateInitMotionSetFromAHI(hdr, out, motion, root);
 }
 
@@ -308,7 +308,7 @@ void load_model_archive(Slot1468 *m, void *motion) {
     s32 i;
     u32 *blocks = m->unk0;
 
-    func_001D6670(hdr, (void *)(D_00306590.unk4C + 0x200000), motion, 0);
+    pack_raw_model_forest_engine_tail_adapter_candidate(hdr, (void *)(D_00306590.unk4C + 0x200000), motion, 0);
     m->unk80C = flCreateInitMotionSetHandle(hdr);
     handle_table64_add(m->unk80C);
     m->nblocks = record_get_count16(m->unk80C);
@@ -337,19 +337,19 @@ void finalize_model_archive(Slot1468 *m) {
 // src: PAL-SERVER 0x001CCD50 GUESS (confidence: high)
 void model_load_dispatch_by_id(s32 id, Slot1468 *m, void *motion) {
     if (id >= 0x2000 && id < 0x2100) {
-        func_001D6480(m, motion, 0);
+        build_root_to_palette_index_lists_for_two_skeleton_cache_modes_candidate(m, motion, 0);
         return;
     }
     if (id >= 0x2400 && id < 0x2500) {
-        func_001D6480(m, motion, 1);
+        build_root_to_palette_index_lists_for_two_skeleton_cache_modes_candidate(m, motion, 1);
         return;
     }
     if (id >= 0x2A00 && id < 0x3000) {
-        func_001D6230(m, motion);
+        precompute_per_root_skeleton_matrix_caches_candidate(m, motion);
         return;
     }
     if (id >= 0x1800 && id < 0x2000) {
-        func_001D5DE0(m, motion, D_00470BB0, D_00474DC0);
+        precompute_rooted_skeleton_matrices_into_two_indexed_workspaces_candidate(m, motion, D_00470BB0, D_00474DC0);
         return;
     }
     if (id >= 0x2100 && id < 0x2400) {
@@ -364,7 +364,7 @@ void model_load_dispatch_by_id(s32 id, Slot1468 *m, void *motion) {
 
 /* The room objects' bones (a skeleton root each): for each, its root bone's id and the world and
    bind-pose matrices of the bones under it. */
-void func_001D6230(Slot1468 *m, void *motion) {
+void precompute_per_root_skeleton_matrix_caches_candidate(Slot1468 *m, void *motion) {
     u16 first[0x61];
     u32 hdr[4];
     f32 ident[4][4];
@@ -382,11 +382,11 @@ void func_001D6230(Slot1468 *m, void *motion) {
     buf = (FlBone *)(D_00306590.unk4C + 0x200000);
     flmatInit((f32 *)ident);
     for (r = 0; r < D_0039A3D0.nroots; r++) {
-        func_001D6670(hdr, buf, motion, r);
+        pack_raw_model_forest_engine_tail_adapter_candidate(hdr, buf, motion, r);
         m->unk80C = flCreateInitMotionSetHandle(hdr);
         handle_table64_add(m->unk80C);
         func_00192D20(buf, m->unk80C);
-        func_00192BE0(buf, (f32 *)ident);
+        rebuild_node_tree_matrices_with_unit_parent_scale_adapter(buf, (f32 *)ident);
         D_0039A3D0.count[r] = 0;
         b = buf;
         for (k = first[r]; k < first[r + 1]; k++, b++) {
@@ -406,7 +406,7 @@ void func_001D6230(Slot1468 *m, void *motion) {
 
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-void func_001D6480(Slot1468 *m, void *motion, s32 kind) {
+void build_root_to_palette_index_lists_for_two_skeleton_cache_modes_candidate(Slot1468 *m, void *motion, s32 kind) {
     u16 k;
     FlBone *buf;
     u16 r;
@@ -428,7 +428,7 @@ void func_001D6480(Slot1468 *m, void *motion, s32 kind) {
     first[r] = m->nblocks;
     buf = (FlBone *)(D_00306590.unk4C + 0x200000);
     for (r = 0; r < bp->nroots; r++) {
-        func_001D6670(hdr, buf, motion, r);
+        pack_raw_model_forest_engine_tail_adapter_candidate(hdr, buf, motion, r);
         m->unk80C = flCreateInitMotionSetHandle(hdr);
         handle_table64_add(m->unk80C);
         func_00192D20(buf, m->unk80C);
@@ -453,7 +453,7 @@ void func_001D6480(Slot1468 *m, void *motion, s32 kind) {
    matrices of its numbered bones (unk174) into world/pose. */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-void func_001D5DE0(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
+void precompute_rooted_skeleton_matrices_into_two_indexed_workspaces_candidate(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
     f32 ident[4][4];
     u32 hdr[4];
     u16 first[0x20];
@@ -472,7 +472,7 @@ void func_001D5DE0(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
     buf = (FlBone *)(D_00306590.unk4C + 0x200000);
     flmatInit((f32 *)ident);
     for (r = 0; r < D_00470090[3]; r++) {
-        func_001D6670(hdr, buf, motion, r);
+        pack_raw_model_forest_engine_tail_adapter_candidate(hdr, buf, motion, r);
         m->unk80C = flCreateInitMotionSetHandle(hdr);
         handle_table64_add(m->unk80C);
         func_00192D20(buf, m->unk80C);
@@ -482,7 +482,7 @@ void func_001D5DE0(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
                 break;
             }
         }
-        func_00192BE0(buf, (f32 *)ident);
+        rebuild_node_tree_matrices_with_unit_parent_scale_adapter(buf, (f32 *)ident);
         D_00470090[4 + r] = 0;
         for (k = first[r], b = buf; k < first[r + 1]; k++, b++) {
             if (k == first[r]) {
@@ -517,11 +517,11 @@ void load_model_records_single(Slot1468 *m, void *motion) {
     b = (FlBone *)(D_00306590.unk4C + 0x200000);
 
     flmatInit((f32 *)ident);
-    func_001D6670(hdr, b, motion, 0);
+    pack_raw_model_forest_engine_tail_adapter_candidate(hdr, b, motion, 0);
     m->unk80C = flCreateInitMotionSetHandle(hdr);
     handle_table64_add(m->unk80C);
     func_00192D20(b, m->unk80C);
-    func_00192BE0(b, (f32 *)ident);
+    rebuild_node_tree_matrices_with_unit_parent_scale_adapter(b, (f32 *)ident);
     for (i = 0; i < n; i++, b++) {
         if (b->unk174 >= 0) {
             out[b->unk174] = *(Mat44 *)b->world;
@@ -562,7 +562,7 @@ void decode_member_grid_8row(u8 *file, MotionSet *set, s32 stride, MotionGroup *
             if (m[0] == -1) {
                 set->anims[base + i + k * stride] = m[1];
             } else {
-                func_001D6680(&tmp, work, m);
+                convert_raw_curve_set_engine_tail_adapter_candidate(&tmp, work, m);
                 h = clone_blob_at_p0x14_len0x18(&tmp);
                 slot = &set->anims[base + i + k * stride];
                 if (*slot != 0) {

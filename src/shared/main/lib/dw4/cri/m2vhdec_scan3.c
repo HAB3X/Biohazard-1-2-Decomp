@@ -27,7 +27,7 @@ void M2VHDEC_InitHn(M2vObj *hn)  {
 }
 
 /* Entry n (12 bytes each from +0xEC). */
-void func_00150808(void *hn, int n, int a, int b, int c) {
+void set_M2V_user_data_stream_completion_callback_and_userdata_at_unchecked_index_candidate(void *hn, int n, int a, int b, int c) {
     int *e = (int *)((char *)hn + n * 12 + 0xEC);
 
     e[0] = a;
@@ -35,7 +35,7 @@ void func_00150808(void *hn, int n, int a, int b, int c) {
     e[2] = c;
 }
 
-void func_00150830(void *hn, int a, int b) {
+void set_M2V_user_data_copy_buffer_capacity_and_clear_length_candidate(void *hn, int a, int b) {
     int *e = (int *)((char *)hn + 0x11C);
 
     e[0] = a;
@@ -44,7 +44,7 @@ void func_00150830(void *hn, int a, int b) {
 }
 
 /* Reads the two words at +0x11C and +0x124 where asked. */
-void func_00150848(char *hn, int *a, int *b) {
+void copy_optional_M2V_user_data_buffer_pointer_and_copied_length_candidate(char *hn, int *a, int *b) {
     int *e = (int *)(hn + 0x11C);
 
     if (a != 0) {

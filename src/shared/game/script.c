@@ -56,16 +56,16 @@ extern u32 D_006E34F0[];
 
 extern u8 D_0048AEA5[];
 
-void func_005A7450(void);
+void initialize_128_room_shared_counter_rows_to_selected_policy_halfword_candidate(void);
 void Script_LoadSceneTables(u32 *script);
 void func_006CCEE0(s8 t);
 void EvFlag_PutAsOurs(s32 id, s32 arg);
 void PlayerFlag_Put(s32 id, s32 arg, s32 arg2);
 
-void func_005A7630(void);
+void clear_active_byte_in_sixteen_interaction_records(void);
 
-void func_00551D40(void);
-void func_00687DC0(s32 mode, s32 n);
+void clear_auxiliary_work_bits_for_type_b_collision_proxies_in_state_one(void);
+void apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(s32 mode, s32 n);
 void *memcpy(void *d, const void *s, u32 n);
 
 /* Starts the room script: resets the threads' waits and queues, turns the header's offsets (and
@@ -114,7 +114,7 @@ void func_0065A370(void) {
     D_0048BE70.pc[4] = (u32 *)buf[D_0048BE70.entry[4]];
     D_0048BE70.base[0] = (u32 **)buf;
     D_0048BE70.base[4] = (u32 **)buf;
-    func_005A7450();
+    initialize_128_room_shared_counter_rows_to_selected_policy_halfword_candidate();
     Script_LoadSceneTables(buf);
 }
 
@@ -175,7 +175,7 @@ void Script_LoadSceneTables(u32 *script) {
 #endif
 
 /* Fills every room's 0x18 entries from the difficulty's table. */
-void func_005A7450(void) {
+void initialize_128_room_shared_counter_rows_to_selected_policy_halfword_candidate(void) {
     s32 i;
     s32 j;
 
@@ -188,12 +188,12 @@ void func_005A7450(void) {
 
 /* Sets the script variable that entry i of the script's variable map (its header word 0x8004)
    names. */
-void func_005A7AB0(u8 i, s32 v) {
+void set_remapped_model_slot_style_word_candidate(u8 i, s32 v) {
     D_004709B0[(*(u8 **)(D_00306590.script + 0x8004))[i]] = v;
 }
 
 /* Clears flag n and its value. */
-void func_005A7A60(u8 n) {
+void unbind_model_slot_and_clear_external_pose_pointer(u8 n) {
     D_00472D00[n >> 5] &= ~(1 << (n & 0x1F));
     D_00472D10[n] = 0;
 }
@@ -267,21 +267,21 @@ void Script_UpdateDelayedFlags(s32 arg) {
     }
 }
 
-/* Each frame: the delayed flags, thread 0, func_005A7630, thread 1, then the zones of kind 11.
+/* Each frame: the delayed flags, thread 0, clear_active_byte_in_sixteen_interaction_records, thread 1, then the zones of kind 11.
    After 2.5 hours (540000 frames) the game is over. */
 void Script_Update(s32 arg) {
     if (D_0048BF60.unk18 >= 540000) {
         arg = 1;
         if (D_0048BF60.unkA7 == 0) {
-            func_00635780(1);
+            publish_forced_selected_actor_terminal_state_with_optional_partial_state_restore(1);
             return;
         }
     }
     Script_UpdateDelayedFlags(arg);
     Script_RunThread(0);
-    func_005A7630();
+    clear_active_byte_in_sixteen_interaction_records();
     Script_RunThread(1);
-    func_00551D40();
+    clear_auxiliary_work_bits_for_type_b_collision_proxies_in_state_one();
 }
 
 /* Skips n instructions. */
@@ -391,19 +391,19 @@ void Script_StartIdleThreads(void) {
 }
 
 /* Script flag n on. */
-void func_006850F0(s32 n) {
+void set_scene_auxiliary_work_bit_by_signed_index_candidate(s32 n) {
     D_00719628[n / 32] |= 1 << (n % 32);
 }
 
 /* Script flag n off. */
-void func_00685140(s32 n) {
+void clear_scene_auxiliary_work_bit_by_signed_index_candidate(s32 n) {
     D_00719628[n / 32] &= ~(1 << (n % 32));
 }
 
 /* Sets or clears (bit 15) the script flag of each of the 8 words of row n of the room messages'
    table (0xFFFF: none). Mode 2 does nothing. */
 #ifdef NON_MATCHING /* 7 of 38 differ: the original tests mode 2 before 1 and adds the row offset to message + base */
-void func_00687DC0(s32 mode, s32 n) {
+void apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(s32 mode, s32 n) {
     u16 *p;
     s32 i;
     s32 v;
@@ -422,9 +422,9 @@ void func_00687DC0(s32 mode, s32 n) {
         if (v != 0xFFFF) {
             id = v & 0x7FFF;
             if (v & 0x8000) {
-                func_00687E60(id, 1);
+                set_or_clear_auxiliary_spk_bit_from_boolean_argument_candidate(id, 1);
             } else {
-                func_00687E60(id, 0);
+                set_or_clear_auxiliary_spk_bit_from_boolean_argument_candidate(id, 0);
             }
         }
     }
@@ -432,11 +432,11 @@ void func_00687DC0(s32 mode, s32 n) {
 #endif
 
 /* Script flag n on or off. */
-void func_00687E60(s32 n, s32 on) {
+void set_or_clear_auxiliary_spk_bit_from_boolean_argument_candidate(s32 n, s32 on) {
     if (on) {
-        func_006850F0(n);
+        set_scene_auxiliary_work_bit_by_signed_index_candidate(n);
     } else {
-        func_00685140(n);
+        clear_scene_auxiliary_work_bit_by_signed_index_candidate(n);
     }
 }
 
@@ -444,7 +444,7 @@ void func_00687E60(s32 n, s32 on) {
    ending with -1); -1 when there's none. */
 
 /* likely: Script_GetSceneVariant (high; the scene variant from script table 0x18; not applied: src/shared/main calls it) */
-s32 func_00685060(void) {
+s32 lookup_scene_auxiliary_resource_index_from_rdt_scenario_row_and_room_candidate(void) {
     u8 i;
     u8 *script = D_00306590.script;
     s32 n;

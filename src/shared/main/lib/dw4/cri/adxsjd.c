@@ -58,6 +58,80 @@ short *adxsjd_get_wr(void *obj, int *offset, int *room, int *until_trap)  {
     return ADXB_GetPcmBuf(sjd->adxb);
 }
 
+/* Starts decoding the next piece of the stream: ends it at the footer or the last sample, waits while the output
+   joint is more than half full, and otherwise hands the input to the block decoder. */
+// src: DW4 src/cri/adxsjd.c adxsjd_decexec_start
+void adxsjd_decexec_start(AdxSjdObj *sjd) {
+    AdxbObj *adxb;
+    SfdSj *sji;
+    SfdSjChunk rest;
+    short ofst;
+    int i;
+    int len;
+    int found;
+
+    adxb = sjd->adxb;
+    sji = sjd->sji;
+    if (sjd->dtrpsmpl >= 0 && sjd->dtrpcnt >= sjd->dtrpsmpl && sjd->dtrpfunc != 0) {
+        sjd->dtrpfunc(sjd->dtrpobj);
+    }
+    if (sjd->empty_end == 1 && sji->vtbl->getNumData(sji, 1) == 0) {
+        sjd->stat = ADXSJD_STAT_DECEND;
+        return;
+    }
+    sji->vtbl->getChunk(sji, 1, 0x7fffffff, &sjd->cki);
+    if (ADXB_GetFormat(adxb) == 0 && sjd->cki.len >= 4
+        && (unsigned short)((*(unsigned short *)sjd->cki.data << 8) | ((unsigned char *)sjd->cki.data)[1]) == 0x8001) {
+        sjd->stat = ADXSJD_STAT_DECEND;
+        if (ADX_DecodeFooter(sjd->cki.data, sjd->cki.len, &ofst) == 0) {
+            if (sjd->cki.len < ofst) {
+                sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
+                return;
+            }
+            SJ_SplitChunk(&sjd->cki, ofst, &sjd->cki, &rest);
+            sji->vtbl->putChunk(sji, 0, &sjd->cki);
+            sji->vtbl->ungetChunk(sji, 1, &rest);
+        }
+        for (;;) {
+            sji->vtbl->getChunk(sji, 1, 0x7fffffff, &sjd->cki);
+            len = sjd->cki.len;
+            if (len == 0) {
+                break;
+            }
+            for (i = 0; i < sjd->cki.len; i++) {
+                if (sjd->cki.data[i] != 0) {
+                    break;
+                }
+            }
+            found = i < len;
+            SJ_SplitChunk(&sjd->cki, i, &sjd->cki, &rest);
+            sji->vtbl->putChunk(sji, 0, &sjd->cki);
+            sji->vtbl->ungetChunk(sji, 1, &rest);
+            if (found) {
+                break;
+            }
+        }
+        return;
+    }
+    if (sjd->decpos >= ADXSJD_GetTotalNumSmpl(sjd)) {
+        sjd->stat = ADXSJD_STAT_DECEND;
+        sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
+        return;
+    }
+    if (ADXSJD_GetBlkSmpl(sjd) > sjd->sjo[0]->vtbl->getNumData(sjd->sjo[0], 0) / 2) {
+        sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
+        return;
+    }
+    if (ADXB_GetFormat(adxb) == 10) {
+        sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
+    }
+    if (ADXB_GetFormat(adxb) == 15) {
+        sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
+    }
+    ADXB_EntryData(adxb, sjd->cki.data, sjd->cki.len);
+    ADXB_Start(adxb);
+}
+
 // src: DW4 src/cri/adxsjd.c adxsjd_decexec_end
 void adxsjd_decexec_end(AdxSjdObj *sjd)  {
     AdxbObj *adxb;

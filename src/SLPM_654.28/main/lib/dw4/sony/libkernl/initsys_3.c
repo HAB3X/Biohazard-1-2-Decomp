@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
-#define kCopy func_0011DAE0
+#define kCopy copy_whole_words_for_timer_mode_gated_kernel_patch_service
 #include "dw4/support/eekernel.h"
 #include "dw4/sony/libkernl.h"
 

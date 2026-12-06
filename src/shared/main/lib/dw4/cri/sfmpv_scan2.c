@@ -95,6 +95,204 @@ void sfmpv_SetTermDst(SfdPly *player, int value)  {
     SFBUF_SetTermFlg(player, player->trn[2].bufOut[0], value);
 }
 
+void sfmpv_InitPicUsr(SfdBufPool *pool);
+
+/* Gives the decoder count buffers of size bytes at base for the pictures' user data (none turns it off): two
+   for the pictures being decoded, the rest for the frame pool. */
+// src: DW4 src/cri/sfmpv.c SFD_SetPicUsrBuf
+int SFD_SetPicUsrBuf(void *sfd, char *base, int count, int size) {
+    SfdPly *player = sfd;
+    SfdMpv *mpv;
+    SfdBufPool *pool;
+    int i;
+
+    if (SFLIB_CheckHn(player) != 0) {
+        return sfd_ReportError(0, 0xFF000185);
+    }
+    mpv = player->trn[2].hn.mpv;
+    pool = &mpv->pool;
+    if (base == 0 || count == 0 || size == 0) {
+        sfmpv_InitPicUsr(pool);
+        return 0;
+    }
+    if (count < player->cre.nfrm + 4) {
+        return sfd_ReportError(player, 0xFF000F1D);
+    }
+    pool->base = base;
+    pool->slot[0].data = base;
+    base += size;
+    pool->count = count;
+    count -= 2;
+    pool->slot[1].data = base;
+    base += size;
+    pool->size = size;
+    pool->slot[0].len = 0;
+    pool->slot[1].len = 0;
+    for (i = 0; i < ((count < 17) ? count : 16); i++) {
+        pool->slot[i + 2].data = base;
+        pool->slot[i + 2].len = 0;
+        base += size;
+    }
+    return 0;
+}
+
+char *sfmpv_SearchDelim(SfdBufStat *ring, int mask, SfdDelim *code);
+char *sfmpv_BsearchDelim(SfdBufStat *ring, int mask, SfdDelim *code);
+int sfmpv_NeedSafeDlmRefresh(SfdBufStat *ring, SfdDelim code, char *dlm);
+int sfmpv_CalcDistance(SfdBufStat *ring, char *addr);
+int sfmpv_CheckViBufSiz(SfdPly *player);
+int sfmpv_IsPtypeSkip(SfdPly *player, unsigned int kind);
+int sfmpv_IsEmptyBpic(SfdPly *player, unsigned int type, SfdSjChunk *chunk);
+int sfmpv_IsDefect(SfdPly *player, int kind);
+int sfmpv_IsLate(SfdPly *player, unsigned int type);
+void sfmpv_UpdateDefect(SfdPly *player, M2vPicAtr *pic, int kind);
+int sfmpv_ChkMpvErr(SfdPly *player, unsigned int status, int n, int code);
+void sfmpv_AddRtotSj(SfdPly *player, int amount);
+
+/* How many bytes of the video input the next decoding step may take, and in *code the start code they begin with
+   (0 when they only lead up to one). */
+// src: DW4 src/cri/sfmpv.c sfmpv_GetActiveSize
+int sfmpv_GetActiveSize(SfdPly *player, int *size, int *code) {
+    SfdBufStat inf;
+    int bufin = player->trn[2].bufIn;
+    char *p;
+    SfdDelim dcode;
+    char *dlm;
+    char *dlmend;
+    char *end;
+    SfdDelim found;
+    int ret;
+    int n;
+
+    *size = 0;
+    *code = 0;
+    ret = SFBUF_RingGetRead(player, bufin, &inf);
+    if (ret != 0) {
+        return ret;
+    }
+    if (inf.ck0.len == 0) {
+        return 0;
+    }
+    p = sfmpv_SearchDelim(&inf, SFD_DLM_END | SFD_DLM_SEQ | SFD_DLM_GOP | SFD_DLM_PIC | SFD_DLM_SLICE, &dcode);
+    if (p != inf.ck0.data) {
+        if (p != 0) {
+            *size = sfmpv_CalcDistance(&inf, p);
+        } else {
+            n = inf.ck0.len + inf.ck1.len - 3;
+            *size = (n < 0) ? 0 : n;
+        }
+        return 0;
+    }
+    *size = 4;
+    *code = dcode;
+    if (dcode & SFD_DLM_END) {
+        return 0;
+    }
+    SFBUF_RingGetDlm(player, bufin, &dlm, &dlmend);
+    if (sfmpv_NeedSafeDlmRefresh(&inf, dcode, dlm)) {
+        dlm = 0;
+        if (inf.ck1.len == 0) {
+            end = inf.ck0.data + inf.ck0.len;
+        } else {
+            end = inf.ck1.data + inf.ck1.len;
+        }
+        if (dlmend != end) {
+            dlmend = end;
+            p = sfmpv_BsearchDelim(&inf, SFD_DLM_END | SFD_DLM_SEQ | SFD_DLM_GOP | SFD_DLM_PIC, &found);
+            dlm = p;
+            SFBUF_RingSetDlm(player, bufin, p, dlmend);
+        }
+    }
+    if (dlm == 0) {
+        return sfmpv_CheckViBufSiz(player);
+    }
+    found = MPV_CheckDelim((unsigned char *)dlm);
+    switch ((unsigned int)found) {
+    case SFD_DLM_GOP:
+        if (dcode & SFD_DLM_SEQ) {
+            p = sfmpv_SearchDelim(&inf, SFD_DLM_GOP, &dcode);
+            if (p == 0 || p == dlm) {
+                return sfmpv_CheckViBufSiz(player);
+            }
+        }
+        break;
+    case SFD_DLM_PIC:
+        if (dcode & (SFD_DLM_SEQ | SFD_DLM_GOP)) {
+            p = sfmpv_SearchDelim(&inf, SFD_DLM_PIC, &dcode);
+            if (p == 0 || p == dlm) {
+                return sfmpv_CheckViBufSiz(player);
+            }
+        }
+        break;
+    case SFD_DLM_SEQ:
+    case SFD_DLM_END:
+    default:
+        break;
+    }
+    *size = sfmpv_CalcDistance(&inf, dlm);
+    return 0;
+}
+
+/* Whether the delimiter the ring remembers is no longer a safe next start code (1) or still is (0). */
+// src: DW4 src/cri/sfmpv.c sfmpv_NeedSafeDlmRefresh
+int sfmpv_NeedSafeDlmRefresh(SfdBufStat *ring, SfdDelim code, char *dlm)  {
+    char tmp[4];
+    int n;
+    char *p;
+
+    if (dlm == 0) {
+        return 1;
+    }
+    if (dlm == ring->ck0.data) /* Outbreak's has no near-start test */
+        return 1;
+    if (dlm >= ring->ck0.data && dlm < ring->ck0.data + ring->ck0.len) {
+        n = dlm + 4 - (ring->ck0.data + ring->ck0.len);
+        if (n > 0) {
+            if (n > ring->ck1.len) {
+                return 1;
+            }
+            memcpy(tmp, dlm, 4 - n);
+            memcpy(tmp + 4 - n, ring->ck1.data, n);
+        } else {
+            memcpy(tmp, dlm, 4);
+        }
+    } else if (dlm >= ring->ck1.data && dlm < ring->ck1.data + ring->ck1.len) {
+        n = dlm + 4 - (ring->ck1.data + ring->ck1.len);
+        if (n > 0) {
+            return 1;
+        }
+        memcpy(tmp, dlm, 4);
+    } else {
+        return 1;
+    }
+    switch ((unsigned int)MPV_CheckDelim((unsigned char *)tmp)) {
+    case SFD_DLM_SEQ:
+    case SFD_DLM_END:
+        break;
+    case SFD_DLM_GOP:
+        if ((code & SFD_DLM_SEQ) == 0) {
+            break;
+        }
+        p = sfmpv_SearchDelim(ring, SFD_DLM_GOP, &code);
+        if (p == 0 || p == dlm) {
+            return 1;
+        }
+        break;
+    case SFD_DLM_PIC:
+        if ((code & (SFD_DLM_SEQ | SFD_DLM_GOP)) == 0) {
+            break;
+        }
+        p = sfmpv_SearchDelim(ring, SFD_DLM_PIC, &code);
+        if (p == 0 || p == dlm) {
+            return 1;
+        }
+        break;
+    default:
+        return 1;
+    }
+    return 0;
+}
+
 // src: DW4 src/cri/sfmpv.c sfmpv_FixedForSeek
 void sfmpv_FixedForSeek(SfdPly *player)  {
     SfdTimeRec *stamp = &player->tim.tot;
@@ -177,6 +375,64 @@ int sfmpv_IsConcatTimeFix(SfdPly *player)  {
     return player->tim.tally.total >= 0;
 }
 
+/* Whether the next picture, of the type just read, is to be skipped: on request, while seeking, when its type or
+   an empty B picture is not wanted, when it depends on a damaged picture or when decoding has fallen behind. */
+// src: DW4 src/cri/sfmpv.c sfmpv_IsSkip
+int sfmpv_IsSkip(SfdPly *player, SfdSjChunk *chunk) {
+    SfdMpv *mpv = player->trn[2].hn.mpv;
+    M2vPicAtr *pic = &mpv->pic;
+    int skip;
+    int busy;
+    unsigned int type;
+
+    if (SFSET_GetCond(player, 47) == 1) {
+        return 1;
+    }
+    if (SFSET_GetCond(player, 39) == 1) {
+        return 0;
+    }
+    if (mpv->tmpref_adj != 0) {
+        return 0;
+    }
+    type = pic->picture_coding_type;
+    busy = sfmpv_IsSeekSkip(player);
+    skip = 1;
+    if (busy == 0 && sfmpv_IsPtypeSkip(player, type) == 0 && sfmpv_IsEmptyBpic(player, type, chunk) == 0
+        && sfmpv_IsDefect(player, type) == 0) {
+        skip = sfmpv_IsLate(player, type) != 0;
+    }
+    sfmpv_UpdateDefect(player, pic, skip);
+    return skip;
+}
+
+/* Moves the decoder's damage state on after a picture: a clean I or P picture ends it, and a new group of
+   pictures with a broken link starts it again. */
+// src: DW4 src/cri/sfmpv.c sfmpv_UpdateDefect
+void sfmpv_UpdateDefect(SfdPly *player, M2vPicAtr *pic, int kind) {
+    SfdMpv *mpv = player->trn[2].hn.mpv;
+    void *handle = mpv->handle;
+    int mode = mpv->picstat;
+    int a, b;
+    if (mpv->newgop != 0) {
+        MPV_GetLinkFlg(handle, &a, &b);
+        if (a == 0 && b == 1) {
+            mode = 2;
+        }
+        if (a == 1) {
+            mode = 5;
+        }
+    }
+    if (kind == 1) {
+        if (pic->picture_coding_type == 1 || pic->picture_coding_type == 2) {
+            mode = 2;
+        }
+    } else if (mode == 2)
+        mode = 3;
+    else if (mode == 3)
+        mode = 5;
+    mpv->picstat = mode;
+}
+
 // src: DW4 src/cri/sfmpv.c sfmpv_IsSeekSkip
 int sfmpv_IsSeekSkip(SfdPly *player)  {
     SfdRecSub *link = &player->see.sub;
@@ -196,6 +452,30 @@ void sfmpv_GetDtime(SfdPly *player, int unused, int *first, int *second)  {
     int *pending = player->cond;
     *second = pending[43];
     *first = pending[42];
+}
+
+/* Skips one picture of the stream, counting it by its type. */
+// src: DW4 src/cri/sfmpv.c sfmpv_SkipFrm
+int sfmpv_SkipFrm(SfdPly *player, SfdSj *sj) {
+    SfdMpv *mpv = player->trn[2].hn.mpv;
+    void *handle = mpv->handle;
+    M2vPicAtr *pic = &mpv->pic;
+    int before;
+    int status;
+    int used;
+    int ret;
+
+    sfmpv_SetSkipTtu(player);
+    before = SJRBF_GetFlowCnt(sj, 0, 1);
+    status = MPV_SkipFrmSj(handle, sj);
+    used = SJRBF_GetFlowCnt(sj, 0, 1) - before;
+    ret = sfmpv_ChkMpvErr(player, status, used, 0xFF000F07);
+    sfmpv_AddRtotSj(player, used);
+    if (ret != 0) {
+        return ret;
+    }
+    SFPLY_AddSkipPic(player, 1, pic->picture_coding_type);
+    return 0;
 }
 
 // src: DW4 src/cri/sfmpv.c sfmpv_SetSkipTtu

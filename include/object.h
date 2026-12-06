@@ -459,9 +459,9 @@ typedef struct DrawObjFull {
     u8 unk1095;         /* 0x10AF: (partners) an item was found */
     u16 unk1096;        /* 0x10B0 */
     u8 f2_unk10B2[2];
-    u16 f2_unk10B4;     /* 0x10B4: (partners) set: busy (func_00832B20) */
+    u16 f2_unk10B4;     /* 0x10B4: (partners) set: busy (single_actor_ready_for_policy_action_candidate) */
     u8 f2_unk10B6[4];
-    u16 f2_unk10BA;     /* 0x10BA: (partners) 0x100: no healing (func_00835C50) */
+    u16 f2_unk10BA;     /* 0x10BA: (partners) 0x100: no healing (select_single_character_seven_item_for_other_actor_candidate) */
     u8 unk1098;         /* 0x10BC */
     u8 unk1099;         /* 0x10BD */
     u16 unk109A;        /* 0x10BE */
@@ -470,7 +470,7 @@ typedef struct DrawObjFull {
     u8 f2_unk10C8[4];   /* from unk10A4 on File 2's fields sit 0x28 higher */
 #else
     u8 unk108C[4];
-    s32 unk1090;        /* 0x1090: (partners) an item (func_00835C50's, or ours in hand) */
+    s32 unk1090;        /* 0x1090: (partners) an item (select_single_character_seven_item_for_other_actor_candidate's, or ours in hand) */
     u8 unk1094;         /* 0x1094: (partners) where the item is */
     u8 unk1095;         /* 0x1095: (partners) an item was found */
     u16 unk1096;        /* 0x1096 */
@@ -542,7 +542,7 @@ typedef struct Npc {
     u8 unk104C[0x1134 - 0x104C];
 #endif
     u8 unk1134[4];      /* 0x1134 */
-    s8 unk1138;         /* 0x1138: a func_00652B50 request pending */
+    s8 unk1138;         /* 0x1138: a pack_actor_transition_selector_message_and_update_local_record_mirror_candidate request pending */
     u8 unk1139;         /* 0x1139: its argument */
     u8 unk113A[2];
     u8 unk113C;         /* 0x113C */

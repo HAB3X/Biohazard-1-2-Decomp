@@ -6,21 +6,21 @@
 
 extern s32 D_0076A6E0[];
 
-s32 func_001AD1E0();
-s32 func_001ADD90();
-s32 func_005407E0();
-s32 func_00584CF0();
+s32 restore_channel_current_level_clear_pause_flag_and_unpause_candidate();
+s32 stop_stream_channel_after_backend_noop_candidate();
+s32 finish_actor_interaction_and_clear_room_flags_candidate();
+s32 collect_flagged_unowned_resource_positions_for_byte_group_candidate();
 s32 Job_Clear();
 s32 func_0059D490();
 s32 func_005A7D80();
-s32 func_005E3980();
+s32 set_actor_60f710_primary_one_secondary_three_and_reseed_candidate();
 s32 func_005E6790();
-s32 func_005F40C0();
-s32 func_005F4380();
+s32 poll_actor_command_transition_and_route_primary_state_candidate();
+s32 tick_actor_saved_transform_restore_sequence_candidate();
 s32 func_00600A70();
-s32 func_0060EF30();
+s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate();
 s32 func_00620530();
-void func_0064AAC0();
+void advance_face_motion_weights_and_apply_node_matrices_candidate();
 void func_006EF170();
 s32 func_0054D870(void);
 s32 func_0054D880(void);
@@ -156,7 +156,7 @@ void func_00713CF0(void);
 void func_007147F0(void);
 
 s32 func_005438E0(s32 arg0) {
-    return func_005407E0(arg0);
+    return finish_actor_interaction_and_clear_room_flags_candidate(arg0);
 }
 
 s32 func_0054D870(void) {
@@ -265,11 +265,11 @@ s32 func_005A90B0(s32 arg0) {
 }
 
 s32 func_005C0800(void) {
-    return func_001AD1E0(0);
+    return restore_channel_current_level_clear_pause_flag_and_unpause_candidate(0);
 }
 
 s32 func_005C0810(void) {
-    return func_001ADD90(0);
+    return stop_stream_channel_after_backend_noop_candidate(0);
 }
 
 void func_005C25E0(void) {
@@ -294,7 +294,7 @@ s32 func_005E6890(s32 arg0) {
 }
 
 s32 func_005ED630(s32 arg0) {
-    return func_005E3980(arg0);
+    return set_actor_60f710_primary_one_secondary_three_and_reseed_candidate(arg0);
 }
 
 void func_005EF360(void) {
@@ -409,7 +409,7 @@ void func_00652CA0(void) {
 }
 
 void func_00652D20(void) {
-    func_0064AAC0();
+    advance_face_motion_weights_and_apply_node_matrices_candidate();
 }
 
 s32 func_0066B480(void) {
@@ -448,11 +448,11 @@ void func_00693D30(void) {
 }
 
 s32 func_0069F620(void) {
-    return func_0060EF30();
+    return test_actor_room_owner_authority_when_session_submode_requires_it_candidate();
 }
 
 s32 func_006A09C0(s32 arg0) {
-    return func_005F4380(arg0);
+    return tick_actor_saved_transform_restore_sequence_candidate(arg0);
 }
 
 s32 func_006A09D0(s32 arg0) {
@@ -460,7 +460,7 @@ s32 func_006A09D0(s32 arg0) {
 }
 
 s32 func_006A09E0(s32 arg0) {
-    return func_005F40C0(arg0);
+    return poll_actor_command_transition_and_route_primary_state_candidate(arg0);
 }
 
 void func_006A0A00(void) {
@@ -471,7 +471,7 @@ s32 func_006A3F90(void) {
 }
 
 s32 func_006A4650(s32 arg0) {
-    return func_005F4380(arg0);
+    return tick_actor_saved_transform_restore_sequence_candidate(arg0);
 }
 
 s32 func_006A4660(s32 arg0) {
@@ -479,14 +479,14 @@ s32 func_006A4660(s32 arg0) {
 }
 
 s32 func_006A4670(s32 arg0) {
-    return func_005F40C0(arg0);
+    return poll_actor_command_transition_and_route_primary_state_candidate(arg0);
 }
 
 void func_006A4690(void) {
 }
 
 s32 func_006A4BA0(s32 arg0) {
-    return func_005F4380(arg0);
+    return tick_actor_saved_transform_restore_sequence_candidate(arg0);
 }
 
 s32 func_006A4BB0(s32 arg0) {
@@ -494,14 +494,14 @@ s32 func_006A4BB0(s32 arg0) {
 }
 
 s32 func_006A4BC0(s32 arg0) {
-    return func_005F40C0(arg0);
+    return poll_actor_command_transition_and_route_primary_state_candidate(arg0);
 }
 
 void func_006A4BE0(void) {
 }
 
 s32 func_006A5610(s32 arg0) {
-    return func_005F4380(arg0);
+    return tick_actor_saved_transform_restore_sequence_candidate(arg0);
 }
 
 s32 func_006A5620(s32 arg0) {
@@ -509,18 +509,18 @@ s32 func_006A5620(s32 arg0) {
 }
 
 s32 func_006A5630(s32 arg0) {
-    return func_005F40C0(arg0);
+    return poll_actor_command_transition_and_route_primary_state_candidate(arg0);
 }
 
 void func_006A5650(void) {
 }
 
 s32 func_006B37F0(void) {
-    return func_0060EF30();
+    return test_actor_room_owner_authority_when_session_submode_requires_it_candidate();
 }
 
 s32 func_006B4560(s32 arg0) {
-    return func_005F4380(arg0);
+    return tick_actor_saved_transform_restore_sequence_candidate(arg0);
 }
 
 s32 func_006B4570(s32 arg0) {
@@ -528,7 +528,7 @@ s32 func_006B4570(s32 arg0) {
 }
 
 s32 func_006B4580(s32 arg0) {
-    return func_005F40C0(arg0);
+    return poll_actor_command_transition_and_route_primary_state_candidate(arg0);
 }
 
 void func_006B45A0(void) {
@@ -542,11 +542,11 @@ void func_006C9480(void) {
 }
 
 s32 func_006C9810(s32 arg0) {
-    return func_00584CF0(arg0);
+    return collect_flagged_unowned_resource_positions_for_byte_group_candidate(arg0);
 }
 
 s32 func_006CA690(s32 arg0) {
-    return func_005F4380(arg0);
+    return tick_actor_saved_transform_restore_sequence_candidate(arg0);
 }
 
 s32 func_006CA6A0(s32 arg0) {
@@ -554,21 +554,21 @@ s32 func_006CA6A0(s32 arg0) {
 }
 
 s32 func_006CA6B0(s32 arg0) {
-    return func_005F40C0(arg0);
+    return poll_actor_command_transition_and_route_primary_state_candidate(arg0);
 }
 
 void func_006CA6D0(void) {
 }
 
 s32 func_006D4BB0(void) {
-    return func_0060EF30();
+    return test_actor_room_owner_authority_when_session_submode_requires_it_candidate();
 }
 
 void func_006D6CB0(void) {
 }
 
 s32 func_006DE5A0(void) {
-    return func_0060EF30();
+    return test_actor_room_owner_authority_when_session_submode_requires_it_candidate();
 }
 
 s32 func_006DEF60(void) {
@@ -595,18 +595,18 @@ s32 func_006F8340(s32 arg0) {
 }
 
 s32 func_006F8350(s32 arg0) {
-    return func_005F40C0(arg0);
+    return poll_actor_command_transition_and_route_primary_state_candidate(arg0);
 }
 
 void func_006F8370(void) {
 }
 
 s32 func_00701F00(void) {
-    return func_0060EF30();
+    return test_actor_room_owner_authority_when_session_submode_requires_it_candidate();
 }
 
 s32 func_007036F0(s32 arg0) {
-    return func_005F4380(arg0);
+    return tick_actor_saved_transform_restore_sequence_candidate(arg0);
 }
 
 s32 func_00703700(s32 arg0) {
@@ -614,11 +614,11 @@ s32 func_00703700(s32 arg0) {
 }
 
 s32 func_00703710(s32 arg0) {
-    return func_005F40C0(arg0);
+    return poll_actor_command_transition_and_route_primary_state_candidate(arg0);
 }
 
 s32 func_00708350(void) {
-    return func_0060EF30();
+    return test_actor_room_owner_authority_when_session_submode_requires_it_candidate();
 }
 
 s32 func_007120D0(s32 arg0) {
@@ -634,18 +634,18 @@ s32 func_00712FB0(s32 arg0) {
 }
 
 s32 func_00712FC0(s32 arg0) {
-    return func_005F40C0(arg0);
+    return poll_actor_command_transition_and_route_primary_state_candidate(arg0);
 }
 
 void func_00712FE0(void) {
 }
 
 s32 func_00713CB0(s32 arg0) {
-    return func_005F4380(arg0);
+    return tick_actor_saved_transform_restore_sequence_candidate(arg0);
 }
 
 s32 func_00713CD0(s32 arg0) {
-    return func_005F40C0(arg0);
+    return poll_actor_command_transition_and_route_primary_state_candidate(arg0);
 }
 
 void func_00713CF0(void) {

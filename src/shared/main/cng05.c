@@ -72,7 +72,7 @@ void CngNetAQInit(CNGAQ *q) {
 /* Appends a command to the receive packet buffer; 0 when it is empty or does not fit. */
 // src: mh1-xbox CngNetAQDataPut
 /* likely: CngNetAQDataPut (high; mh1-xbox's code) */
-int func_001C7FB0(CNGAQ *q, AQPKT *pkt) {
+int copy_packet_into_fixed_slot_send_queue(CNGAQ *q, AQPKT *pkt) {
     AQPKT *slot = (AQPKT *)q->rcur;
     u8 *dst = (u8 *)slot + 0xC;
     u8 *src = (u8 *)pkt + 0xC;
@@ -126,7 +126,6 @@ int func_001C7FB0(CNGAQ *q, AQPKT *pkt) {
    urgent ones that do not fit stay for next time. */
 // src: mh1-xbox CngNetAQPacketMake
 /* likely: CngNetAQPacketMake (high; mh1-xbox's code) */
-#ifdef NON_MATCHING /* 11 differ under the best declaration order: where the priority loop sets its counter, and two delay slots */
 int CngNetAQPacketMake(CNGAQ *q) {
     int pri;
     int moved = 0;
@@ -140,8 +139,8 @@ int CngNetAQPacketMake(CNGAQ *q) {
     if (q->cnt == 0) {
         return 0;
     }
+    p = q->rbuf;
     if ((u32)q->bytes <= q->ssize) {
-        p = q->rbuf;
         while (p < q->rcur) {
             len = p[3];
             if (len % 4 != 0) {
@@ -198,7 +197,6 @@ int CngNetAQPacketMake(CNGAQ *q) {
     }
     return 1;
 }
-#endif
 
 /* Seconds since the first call, from the hardware timer 1 (started on the first call, counting H-blanks / 16). */
 // src: mh1-xbox CngNetTimeGet

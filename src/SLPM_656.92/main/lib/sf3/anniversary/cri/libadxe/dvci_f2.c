@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
-#define dvCiExecHndl func_00139390
+#define dvCiExecHndl dvci_update_handle_from_request_state
 #define dvg_ci_obj D_00203260
 #include "sf3/common.h"
 #include "sf3/private/libadxe/cri_srd.h"

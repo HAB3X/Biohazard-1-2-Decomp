@@ -110,3 +110,33 @@ SfdRecSys *sfmps_GetHd(SfdPly *hn)  {
 }
 
 int SFMPS_GetConcatCnt(void *sfd);
+
+/* Completes the seek record's system analysis once the first time stamp is known (DW4's version is empty). */
+void sfmps_UpdateOther(SfdPly *hn) {
+    SfdRecSys *sys = sfmps_GetHd(hn);
+    SfdMpsPrm *prm;
+    SfdTim *tim;
+    SfdMvInf *inf;
+
+    if (sys == 0) {
+        return;
+    }
+    prm = hn->trn[1].hn.mps;
+    inf = &hn->mvInf;
+    tim = &hn->tim;
+    if (prm->firstPts == 0x7FFFFFFF) {
+        return;
+    }
+    tim->ofsTime = prm->firstPts - sys->ptsMin;
+    if (sys->valid != 0) {
+        return;
+    }
+    sys->time = inf->muxRate * 50;
+    sys->unit = inf->fixedFlag;
+    sys->nvid = prm->videoBound;
+    sys->naud = prm->audioBound;
+    sys->scrBase = tim->baseTime;
+    sys->ptsMin = prm->startPts;
+    sys->stmidVid = prm->firstVid;
+    sys->stmidAud = prm->firstAud;
+}

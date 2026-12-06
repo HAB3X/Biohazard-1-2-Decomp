@@ -103,3 +103,35 @@ void DTX_Destroy(DtxObj *dtx)  {
 }
 
 void DTX_ExecServer(void);
+
+typedef void (*DtxUrpcFn)(void *obj, int *data, int nwords);
+extern DtxUrpcFn dtx_urpc_fn[];
+extern int dtx_urpc_obj[];
+void SJCRS_Lock(void);
+void SJCRS_Unlock(void);
+
+/* Answers the IOP's DTX calls: creating and destroying transfers, and the user functions 0x400 and up. */
+// src: DW4 src/cri/dtx.c dtx_rpc_func
+void *dtx_rpc_func(unsigned int command, void *buf, int size) {
+    int *data = buf;
+
+    SJCRS_Lock();
+    switch (command) {
+    case 0:
+    case 1:
+        break;
+    case 2:
+        data[0] = (int)DTX_Create(data[0], (char *)data[1], data[2], data[3]);
+        break;
+    case 3:
+        DTX_Destroy((DtxObj *)data[0]);
+        break;
+    default:
+        if (command - 0x400 < 64 && dtx_urpc_fn[command - 0x400] != 0) {
+            dtx_urpc_fn[command - 0x400]((void *)dtx_urpc_obj[command - 0x400], data, (unsigned int)size / 4);
+        }
+        break;
+    }
+    SJCRS_Unlock();
+    return data;
+}

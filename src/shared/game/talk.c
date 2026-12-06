@@ -112,23 +112,23 @@ void Speech_UpdateAll(void);
 void Talk_CountSaid(void);
 TalkEntry *Talk_GetEntry(s32 who, s32 i, s32 alt);
 s8 TalkCond_Check(u8 *cond, DrawObjFull *p);
-void func_00686DF0(s32 a);
+void choose_spk_history_key_by_lowest_use_count_then_lowest_key_candidate(s32 a);
 
 s16 func_00346C50(const f32 *from, const f32 *to);
 
 f32 Char_GetDistance(DrawObjFull *p, f32 *pos);
-s32 func_00687130(DrawObjFull *p);
-void func_00686F10(void);
+s32 read_selected_active_spk_metadata_priority_or_default_99_candidate(DrawObjFull *p);
+void copy_selected_spk_history_key_into_pending_category_three_candidate(void);
 s32 Talk_ChooseSpeech(DrawObjFull *p);
-void func_00686F30(void);
+void increment_selected_spk_history_counter_with_original_upper_threshold_candidate(void);
 s32 Talk_StartSpeech(DrawObjFull *p);
-void func_0064C620(DrawObjFull *o, u8 kind);
+void serialize_actor_state_message_candidate(DrawObjFull *o, u8 kind);
 void Speech_Queue(Speech *s, s32 ch);
 void Speech_Update(Speech *s, s32 ch);
 s32 sprintf(char *dst, const char *fmt, ...);
-s32 func_001B88D0(DrawObjFull *who, s32 a, s32 b);
-void func_001B38B0(u8 *buf);
-void func_001B37E0(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha);
+s32 request_actor_voice_stream_when_loaded_and_channel_two_admits_candidate(DrawObjFull *who, s32 a, s32 b);
+void deactivate_all_queued_messages_matching_text_candidate(u8 *buf);
+void create_priority_one_text_message_and_override_initial_alpha_candidate(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha);
 
 /* Whether our player p asks for an ad-lib this frame (L2 or a right-stick direction), and
    which (the second set while R1 is held; online, not the 0x82 one). */
@@ -308,7 +308,7 @@ void Talk_CheckEntry(DrawObjFull *p, TalkEntry *e) {
         if (c->unk8 != 0) {
             ok = 0;
         }
-        if (func_00687130(p) <= c->unkA) {
+        if (read_selected_active_spk_metadata_priority_or_default_99_candidate(p) <= c->unkA) {
             ok = 0;
         }
     }
@@ -333,7 +333,7 @@ void Talk_RunKind3(void) {
         if (e != NULL && e->id >= 0 && e->kind == 3) {
             Talk_CheckEntry(&D_00476DD0[D_0048BF60.unk1D], e);
             if (D_007194C0.unkC4[e->kind] != 0) {
-                func_00686DF0(D_007194C0.unkC4[e->kind]);
+                choose_spk_history_key_by_lowest_use_count_then_lowest_key_candidate(D_007194C0.unkC4[e->kind]);
             }
         }
     }
@@ -419,7 +419,7 @@ void Talk_FindListener(DrawObjFull *p) {
 }
 
 /* For our own player: unkA of the talk entry asked for (D_0071956A), else 0x63. */
-s32 func_00687130(DrawObjFull *p) {
+s32 read_selected_active_spk_metadata_priority_or_default_99_candidate(DrawObjFull *p) {
     TalkEntry *e;
     u8 me;
     s32 n;
@@ -464,7 +464,7 @@ s32 Talk_PickReply(DrawObjFull *p) {
         } else {
             f = Talk_GetEntry(8, e->id, 1);
         }
-        if (f == NULL || func_00687130(p) > f->unkA) {
+        if (f == NULL || read_selected_active_spk_metadata_priority_or_default_99_candidate(p) > f->unkA) {
             Talk_CheckEntry(p, e);
             if (D_007194C0.unkC4[6] != 0) {
                 p->unkDB4 = D_007194C0.unkC4[6];
@@ -510,7 +510,7 @@ s32 Talk_ChooseSpeech(DrawObjFull *p) {
             e = Talk_GetEntry(8, *c - 1, 0);
             f = Talk_GetEntry(8, *c - 1, 1);
         }
-        if (f != NULL && !(func_00687130(p) > f->unkA)) {
+        if (f != NULL && !(read_selected_active_spk_metadata_priority_or_default_99_candidate(p) > f->unkA)) {
             continue;
         }
         if (e == NULL) {
@@ -541,7 +541,7 @@ s32 Talk_ChooseSpeech(DrawObjFull *p) {
             }
         }
         if (k == 3) {
-            func_00686F30();
+            increment_selected_spk_history_counter_with_original_upper_threshold_candidate();
         }
         p->unkDB4 = D_007194C0.unkC4[k];
         D_007194C0.unkC4[k] = 0;
@@ -748,7 +748,7 @@ void Talk_UpdateChar(DrawObjFull *p) {
     p->unkDD0 = 0;
     if (Talk_PickReply(p) == 0) {
         if (p->kind == D_0048BF60.unk1D) {
-            func_00686F10();
+            copy_selected_spk_history_key_into_pending_category_three_candidate();
         }
         if (Talk_AnswerLast(p) == 0) {
             n = p->type == 0 ? 5000 : 6000;
@@ -769,7 +769,7 @@ void Talk_UpdateChar(DrawObjFull *p) {
 }
 
 /* Empty (called with 1 or 2 by Talk_SayPicked). */
-void func_00686290(DrawObjFull *p, s32 n) {
+void return_without_actor_spk_trigger_side_effects_candidate(DrawObjFull *p, s32 n) {
 }
 
 /* Each frame after the talk is picked: says it (Talk_StartSpeech) when one was chosen; our player
@@ -781,18 +781,18 @@ void Talk_SayPicked(DrawObjFull *p) {
         if (p->unkDC0 == 2) {
             p->unkDC1 = 1;
         }
-        func_00686290(p, 2);
+        return_without_actor_spk_trigger_side_effects_candidate(p, 2);
         r = Talk_StartSpeech(p);
         if (p->type == 0) {
             if (p->kind == D_0048BF60.unk1D && r != 0) {
                 p->talkWait = D_00306590.unkC != 0 ? 30 : 60;
-                func_0064C620(p, 0xB);
+                serialize_actor_state_message_candidate(p, 0xB);
             }
         }
         p->unkDAA = 1;
         p->unkDC0 = 0;
     } else {
-        func_00686290(p, 1);
+        return_without_actor_spk_trigger_side_effects_candidate(p, 1);
     }
 }
 
@@ -909,9 +909,9 @@ s32 Talk_StartSpeech(DrawObjFull *p) {
     for (i = 0; i < 8; i++, ids++) {
         if (*ids != 0xFFFF) {
             if (*ids & 0x8000) {
-                func_00687E60(*ids & 0x7FFF, 1);
+                set_or_clear_auxiliary_spk_bit_from_boolean_argument_candidate(*ids & 0x7FFF, 1);
             } else {
-                func_00687E60(*ids & 0x7FFF, 0);
+                set_or_clear_auxiliary_spk_bit_from_boolean_argument_candidate(*ids & 0x7FFF, 0);
             }
         }
     }
@@ -1003,11 +1003,11 @@ void Speech_Update(Speech *s, s32 ch) {
         s->len = Talk_GetLineLength(Talk_FindLine(s->text, s->line));
         s->x = 0x140 - s->len * 10 / 2;
         if (ch == 1) {
-            func_001B88D0(s->who, 0, s->unk58);
+            request_actor_voice_stream_when_loaded_and_channel_two_admits_candidate(s->who, 0, s->unk58);
         } else if (D_007194C0.unkB8 == NULL) {
-            func_001B88D0(s->who, 0, s->unk58);
+            request_actor_voice_stream_when_loaded_and_channel_two_admits_candidate(s->who, 0, s->unk58);
         } else if (*(s16 *)((u8 *)D_007194C0.unkB8 + 0x58) >= 0) {
-            func_001B88D0(s->who, 0, s->unk58);
+            request_actor_voice_stream_when_loaded_and_channel_two_admits_candidate(s->who, 0, s->unk58);
         }
         p = s->text;
         memset(s->garbled, 0, 0x20);
@@ -1078,7 +1078,7 @@ void Speech_Update(Speech *s, s32 ch) {
             }
             s->fade = 0;
             s->alpha = 0;
-            func_001B38B0(s->buf);
+            deactivate_all_queued_messages_matching_text_candidate(s->buf);
             return;
         }
         s->alpha -= 0x10;
@@ -1094,7 +1094,7 @@ void Speech_Update(Speech *s, s32 ch) {
         s->wait = 0;
         step = 1;
     }
-    func_001B38B0(s->buf);
+    deactivate_all_queued_messages_matching_text_candidate(s->buf);
     if (step != 0) {
         memset(s->buf, 0, 0x40);
         p = s->text;
@@ -1136,9 +1136,9 @@ void Speech_Update(Speech *s, s32 ch) {
     }
     if (func_006AC490() == 0) {
         if (ch == 0) {
-            func_001B37E0(s->x, 0x140, 1, 0x14, s->buf, s->alpha);
+            create_priority_one_text_message_and_override_initial_alpha_candidate(s->x, 0x140, 1, 0x14, s->buf, s->alpha);
         } else {
-            func_001B37E0(s->x, 0x15A, 1, 0x14, s->buf, s->alpha);
+            create_priority_one_text_message_and_override_initial_alpha_candidate(s->x, 0x15A, 1, 0x14, s->buf, s->alpha);
         }
     }
     if (s->unk4 < 0x1E && (&D_0023BF78)[ch] >= 2) {
@@ -1270,7 +1270,7 @@ s32 Talk_IsSpeaker(s32 by, s32 id) {
 
 /* Puts id in D_00717B20 unless it is there already: into the first free (negative) entry.
    Returns its entry (NULL when the table is full). */
-Pair16 *func_00686EA0(s32 id) {
+Pair16 *find_or_claim_first_free_spk_history_halfword_pair_candidate(s32 id) {
     Pair16 *slot = NULL;
     s32 i;
     Pair16 *p = D_00717B20;

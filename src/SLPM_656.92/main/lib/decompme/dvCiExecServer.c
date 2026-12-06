@@ -4,7 +4,7 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define dvCiExecHndl func_00139390
+#define dvCiExecHndl dvci_update_handle_from_request_state
 
 typedef int s32;
 

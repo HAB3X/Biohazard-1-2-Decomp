@@ -6,11 +6,11 @@
 
 #define SFBUF_GetPrepFlg SFBUF_GetTermFlg
 #define SFTRN_GetPrepFlg SFTRN_GetTermFlg
-#define SFTRN_SetPrepFlg func_001779A0
-#define sfuo_ChkPrepFlg func_001787B8
+#define SFTRN_SetPrepFlg Sofdec_set_component_cached_status_word_four_candidate
+#define sfuo_ChkPrepFlg Sofdec_latch_component_eight_word_four_from_input_flag114C_candidate
 #define sfuo_IsPrepEnd sfuo_IsTerm
 #ifdef VERSION_F2   /* File 2's names for these */
-#define func_001779A0 func_00177920
+#define Sofdec_set_component_cached_status_word_four_candidate func_00177920
 #endif
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */

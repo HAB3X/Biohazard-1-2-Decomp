@@ -30,7 +30,7 @@ extern char D_0071A4E0[]; /* "libhttp io_swait" */
 extern char D_0071A4F8[]; /* "libhttp io_sdone" */
 extern char D_0071A510[]; /* "libhttp recieve" */
 extern char D_0071A520[]; /* "libhttp send" */
-void func_006C5BA8(struct sceHTTPClient *conn);
+void run_http_send_worker_semaphore_loop_candidate(struct sceHTTPClient *conn);
 
 /* Receives len bytes, through SSL when the connection uses it; with once, a single receive. Returns the bytes
    received, or the failing call's result. */
@@ -95,7 +95,7 @@ int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) 
 }
 
 /* The receive thread ("libhttp recieve"). */
-void func_006C5AF8(struct sceHTTPClient *conn) {
+void run_http_receive_worker_semaphore_loop_candidate(struct sceHTTPClient *conn) {
     struct SemaParam status;
     int failed;
 
@@ -120,7 +120,7 @@ void func_006C5AF8(struct sceHTTPClient *conn) {
 }
 
 /* The send thread ("libhttp send"). */
-void func_006C5BA8(struct sceHTTPClient *conn) {
+void run_http_send_worker_semaphore_loop_candidate(struct sceHTTPClient *conn) {
     struct SemaParam status;
     int failed;
 
@@ -146,7 +146,7 @@ void func_006C5BA8(struct sceHTTPClient *conn) {
 
 /* The alarm that ends a receive that takes too long. */
 /* likely: ralarm_handler (medium; the send's twin is salarm_handler and the connect's calarm_handler) */
-int func_006C5C58(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
+int http_receive_timeout_callback_advance_counter_and_wake_waiter_candidate(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
     struct SemaParam status;
     unsigned int sec;
     unsigned int usec;
@@ -205,7 +205,7 @@ int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) 
     if ((conn->send_stack = xmalloc(size)) == 0) {
         goto fail;
     }
-    tp->entry = func_006C5AF8;
+    tp->entry = run_http_receive_worker_semaphore_loop_candidate;
     tp->stack = (void *)(((int)conn->recv_stack + 15) & ~15);
     tp->stackSize = size - 16;
     tp->option = (unsigned int)D_0071A510;
@@ -217,7 +217,7 @@ int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) 
     if (StartThread(id, conn) == -1) {
         goto fail;
     }
-    tp->entry = func_006C5BA8;
+    tp->entry = run_http_send_worker_semaphore_loop_candidate;
     tp->stack = (void *)(((int)conn->send_stack + 15) & ~15);
     tp->stackSize = size - 16;
     tp->initPriority = priority;

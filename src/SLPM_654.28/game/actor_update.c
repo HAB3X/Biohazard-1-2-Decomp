@@ -1,39 +1,39 @@
 /* GAME.BIN: per-enemy-type update wrappers: refresh the previous position while in one particular state, run the
-   shared step (func_00577E00), then the type's own update. */
+   shared step (build_up_alignment_quaternion_for_one_or_two_modes_candidate), then the type's own update. */
 
 #include "actor.h"
 
-void func_00577E00(void *a, void *b, s32 c);
-void func_005F10B0(Actor *a);
+void build_up_alignment_quaternion_for_one_or_two_modes_candidate(void *a, void *b, s32 c);
+void commit_actor_61c3e0_surface_pose_and_consume_extra_displacements_candidate(Actor *a);
 void func_00629B30(Actor *a);
-void func_00698350(Actor *a);
+void consume_actor_6c_alignment_local_world_deltas_and_commit_matrix_candidate(Actor *a);
 
-void func_005F37D0(Actor *a) {
+void refresh_actor_61c3e0_surface_basis_and_commit_pose_candidate(Actor *a) {
     if (a->state == 1 && a->substate == 15) {
         a->prevPos.x = a->pos.x;
         a->prevPos.y = a->pos.y;
         a->prevPos.z = a->pos.z;
     }
-    func_00577E00(a->unkD18, a->unkD00, a->unkBA3);
-    func_005F10B0(a);
+    build_up_alignment_quaternion_for_one_or_two_modes_candidate(a->unkD18, a->unkD00, a->unkBA3);
+    commit_actor_61c3e0_surface_pose_and_consume_extra_displacements_candidate(a);
 }
 
-void func_0062C1D0(Actor *a) {
+void refresh_actor_up_alignment_quaternion_then_consume_local_world_motion_and_commit_matrix(Actor *a) {
     if (a->state == 1 && a->substate == 15) {
         a->prevPos.x = a->pos.x;
         a->prevPos.y = a->pos.y;
         a->prevPos.z = a->pos.z;
     }
-    func_00577E00(a->unkD18, a->unkD00, a->unkBA3);
+    build_up_alignment_quaternion_for_one_or_two_modes_candidate(a->unkD18, a->unkD00, a->unkBA3);
     func_00629B30(a);
 }
 
-void func_006994D0(Actor *a) {
+void refresh_actor_6c_alignment_quaternion_and_commit_movement_candidate(Actor *a) {
     if (a->state == 1 && a->substate == 7) {
         a->prevPos.x = a->pos.x;
         a->prevPos.y = a->pos.y;
         a->prevPos.z = a->pos.z;
     }
-    func_00577E00(a->unkD18, a->unkD00, a->unkBA3);
-    func_00698350(a);
+    build_up_alignment_quaternion_for_one_or_two_modes_candidate(a->unkD18, a->unkD00, a->unkBA3);
+    consume_actor_6c_alignment_local_world_deltas_and_commit_matrix_candidate(a);
 }

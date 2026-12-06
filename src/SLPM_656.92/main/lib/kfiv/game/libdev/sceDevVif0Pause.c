@@ -3,7 +3,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define sceDevVif0GetStat func_001029A8
+#define sceDevVif0GetStat classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate
 #include "kfiv/game/common.h"
 #include "kfiv/sce/libdev/libdev_internal.h"
 

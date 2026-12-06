@@ -6,7 +6,7 @@ extern s32 D_0023BB80;      /* drawing open */
 s32 flBeginRender(void);
 s32 flEndRender(void);
 
-void func_001ACA80(void);
+void service_named_sound_bank_load_install_and_backend_ack_phases_candidate(void);
 void func_00195970(u8 cmd, ...);
 extern u8 D_003065D0[];     /* (Options) */
 extern u8 D_003065D1[];
@@ -17,11 +17,11 @@ void func_349EC0(void);     /* SUBMAIN.BIN */
 void func_001CF840(void);
 void func_001AF820(void);
 void func_001AFA90(void *pad);
-void func_001AFE90(void);
+void build_menu_input_snapshot_and_layout_remapped_press_mask_candidate(void);
 extern u8 D_003064D0[], D_00306500[], D_00306530[], D_00306560[];
 
 /* likely: render_start (medium; opens the frame's drawing once, the pair of render_end below) */
-void func_001AE290(void) {
+void initialize_render_state_if_flag_clear_candidate(void) {
     if (D_0023BB80 == 0) {
         flBeginRender();
         D_0023BB80++;
@@ -55,19 +55,19 @@ void func_001B4390(s32 alt) {
     }
 }
 
-s32 func_001B6980(void) {
+s32 return_disabled_resident_feature_query_zero_candidate(void) {
     return 0;
 }
 
-void func_001AC240(void) {
-    func_001ACA80();
+void delegate_named_sound_bank_queue_load_install_ack_service(void) {
+    service_named_sound_bank_load_install_and_backend_ack_phases_candidate();
 }
 
 void flSetRenderState(s32 cmd, u32 arg) {
     func_00195970(cmd, arg);
 }
 
-void func_001AE430(s32 a, s32 b) {
+void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b) {
     D_003065D0[0] = a;
     D_003065D1[0] = b;
     flSetRenderState(0x5E, D_002167F0[a] | D_00216820[b]);
@@ -87,5 +87,5 @@ void func_001B9760(void) {
     func_001AFA90(D_00306500);
     func_001AFA90(D_00306530);
     func_001AFA90(D_00306560);
-    func_001AFE90();
+    build_menu_input_snapshot_and_layout_remapped_press_mask_candidate();
 }

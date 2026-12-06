@@ -3,9 +3,9 @@
 #include "common.h"
 
 s32 func_005446C0();
-void func_001AECB0(s32 *fn);
+void unregister_first_render_callback_and_compact(s32 *fn);
 void func_001B9140(s32 n);
-void func_001BA870(void);
+void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
 void func_00542F70(void *w);
 extern s32 func_00554870[];
 extern u8 D_00311D53[];
@@ -46,11 +46,11 @@ s32 func_005461C0(void) {
 void func_00550C10(void) {
 }
 
-/* A screen's start: func_00554870 as func_001AECB0's, then step 0x70 set. */
+/* A screen's start: func_00554870 as unregister_first_render_callback_and_compact's, then step 0x70 set. */
 void f2_func_00552C10(void *w) {
-    func_001AECB0(func_00554870);
+    unregister_first_render_callback_and_compact(func_00554870);
     func_001B9140(3);
-    func_001BA870();
+    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
     func_00542F70(w);
     *(s32 *)((u8 *)w + 0x70) = 1;
 }

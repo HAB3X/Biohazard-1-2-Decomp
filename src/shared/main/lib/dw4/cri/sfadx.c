@@ -315,22 +315,22 @@ void SFADXT_AddRead(SfdPly *h)  {
 SfdRecAudio *sfadxt_GetHd(SfdPly *h);
 
 /* The movie's ADX audio handle is **(hn + 0x1B74); these pass the calls on to ADXT. */
-void func_00164520(void *hn, int ch, int pan) {
+void MWSFD_set_child_ADXT_output_pan_adapter_candidate(void *hn, int ch, int pan) {
     ADXT_SetOutPan(**(AdxtObj ***)((char *)hn + 0x1B74), ch, pan);
 }
 
-int func_00164540(void *hn, int ch) {
+int MWSFD_get_child_ADXT_output_pan_adapter_candidate(void *hn, int ch) {
     return ADXT_GetOutPan(**(AdxtObj ***)((char *)hn + 0x1B74), ch);
 }
 
-void func_00164560(void *hn, int vol) {
+void MWSFD_set_child_ADXT_output_volume_adapter_candidate(void *hn, int vol) {
     ADXT_SetOutVol(**(AdxtObj ***)((char *)hn + 0x1B74), vol);
 }
 
-int func_00164580(void *hn) {
+int MWSFD_get_child_ADXT_output_volume_adapter_candidate(void *hn) {
     return ADXT_GetOutVol(**(AdxtObj ***)((char *)hn + 0x1B74));
 }
 
-int func_00164D08(void *hn, int nch, int nsmpl) {
+int Sofdec_audio_insert_zero_encoded_blocks_through_ADXT_child_candidate(void *hn, int nch, int nsmpl) {
     return ADXT_InsertSilence(**(AdxtObj ***)((char *)hn + 0x1B74), nch, nsmpl);
 }

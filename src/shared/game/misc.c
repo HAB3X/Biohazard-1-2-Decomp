@@ -31,7 +31,7 @@ typedef struct {
     s32 unk51C;
 } Unk55CB70;
 
-extern void func_0055CB90(Unk55CB70 *p, s32 a, s32 b, s32 c, s32 d);
+extern void initialize_actor_animation_channel_in_selected_node_bank_candidate(Unk55CB70 *p, s32 a, s32 b, s32 c, s32 d);
 void flmatRotZXY33(f32 *m, f32 rx, f32 ry, f32 rz);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 u32 flConvertRtoS(f32 rad);
@@ -44,7 +44,7 @@ void SetVector(Vec3 *v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
-void func_00575440(Unk575440 *p) {
+void initialize_sliding_wait_phase_and_zero_x_motion_fields(Unk575440 *p) {
     p->unk9 = 1;
     p->unkC0 = 0;
     p->unkCC = 0;
@@ -53,25 +53,25 @@ void func_00575440(Unk575440 *p) {
     p->unkC = 0;
 }
 
-s32 func_005C7F90(Unk5C7F90a *a, Unk5C7F90b *b) {
+s32 condition_compare_actor_motion_action_byte_to_literal_candidate(Unk5C7F90a *a, Unk5C7F90b *b) {
     return a->unk4 == b->unk54F;
 }
 
-void func_0055CB70(Unk55CB70 *p, s32 a, s32 b, s32 c) {
-    func_0055CB90(p, p->unk51C, a, b, c);
+void initialize_animation_channel_using_actor_secondary_resource51c_adapter(Unk55CB70 *p, s32 a, s32 b, s32 c) {
+    initialize_actor_animation_channel_in_selected_node_bank_candidate(p, p->unk51C, a, b, c);
 }
 
 /* The rotation matrix for three angles (0x10000 a turn). */
-void func_005B48F0(s32 rx, s32 ry, s32 rz, f32 *m) {
-    f32 x = func_00191950((u16)rx);
-    f32 y = func_00191950((u16)ry);
-    f32 z = func_00191950((u16)rz);
+void build_variant_e_rotation_from_three_unsigned_turn_angles_candidate(s32 rx, s32 ry, s32 rz, f32 *m) {
+    f32 x = turn65536_units_to_radians_single_wrap((u16)rx);
+    f32 y = turn65536_units_to_radians_single_wrap((u16)ry);
+    f32 z = turn65536_units_to_radians_single_wrap((u16)rz);
 
     flmatRotZXY33(m, x, y, z);
 }
 
 /* The heading (0x10000 a turn) that matrix m turns the y axis to, seen from above. */
-u16 func_0055EA60(f32 *m) {
+u16 calculate_turn16_xz_bearing_of_transformed_matrix_y_axis_candidate(f32 *m) {
     f32 v[3];
     f32 out[3];
 
@@ -79,11 +79,11 @@ u16 func_0055EA60(f32 *m) {
     v[0] = 0.0f;
     v[2] = 0.0f;
     flvecApplyMat33(out, v, m);
-    return flConvertRtoS(func_00191B50(out[2], out[0]));
+    return flConvertRtoS(atan2_float_tail_adapter_candidate(out[2], out[0]));
 }
 
 /* Whether o's unkCC2 is 1 or 5. */
-s32 func_005A3890(void *o) {
+s32 test_cached_primary_state_is_one_or_five_candidate(void *o) {
     if (FIELD(o, u8, 0xCC2) == 1) {
         return 1;
     }
@@ -91,6 +91,6 @@ s32 func_005A3890(void *o) {
 }
 
 /* Whether o holds item id (Char_FindItemSlot finds a slot). */
-s32 func_005889D0(void *o, s32 id) {
+s32 test_inventory_resource_ID_low_byte_nonzero_candidate(void *o, s32 id) {
     return Char_FindItemSlot(o, id) != 0;
 }

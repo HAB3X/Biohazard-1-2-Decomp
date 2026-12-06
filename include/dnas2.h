@@ -56,7 +56,8 @@ typedef struct DnasWork {
     u8 unk10684;            /* 0x10684 */
     u8 unk10685;            /* 0x10685 */
     u8 unk10686;            /* 0x10686 */
-    u64 unk10688_0 : 8;     /* 0x10688: request flags; widths from the masks in the asm, used only by drafts */
+    u8 unk10687;            /* 0x10687 */
+    u64 unk10688_0 : 8;     /* 0x10688: request flags; widths from the masks in the asm */
     u64 unk10688_8 : 3;
     u64 unk10688_11 : 3;
     u64 unk10688_14 : 2;
@@ -93,6 +94,9 @@ typedef struct DnasWork {
     s32 (*unk10730)(s32);                      /* 0x10730 */
     u8 unk10734[0xC];
 } DnasWork; /* size 0x10740 */
+
+/* A random byte, for overwriting memory. Files that use it declare func_0072E218, which behaves like rand(). */
+#define DNAS_RANDOM_BYTE() ((u8)(func_0072E218() / 2147483647.0f * 256.0f))
 
 extern DnasWork _sce_dnas2_symbol110;
 extern s32 D_0074412C; /* nonzero once the library is initialised */

@@ -72,22 +72,22 @@ s32 clr_eft_work();
 s32 cnLBS_Get_LobbyStatus(u16, void *);
 s32 cnLBS_Read_PlazaName(u16, void *);
 s32 cnetGet_Room_LastRecvNumber(u16 *);
-s32 f2_func_00556620();
+s32 func_00556C90();
 s32 flSetRenderState(s32, s32);
-s32 func_0019CD60(s32, s32 *);
-s32 func_001AE5C0();
-s32 func_001B5F60(s32, s32);
-s32 func_001B6180(s32);
+s32 tail_alias_texture_palette_residency_list_admission_candidate(s32, s32 *);
+s32 release_scene_model_motion_caches_and_mode3_service_candidate();
+s32 set_active_font_cursor_xy_second_entry_candidate(s32, s32);
+s32 format_variadic_text_into_stack_buffer_then_draw_default_font_candidate(s32);
 s32 func_00542840(void *);
 s32 func_00542BF0(s32, s32, s32, s32 *);
 s32 func_00542E70();
-s32 func_00548020();
-void *func_00548050();
-s32 func_00548290(s32 *);
+s32 clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+void *allocate_first_free_overlay_callback_slot();
+s32 draw_overlay_definition_chain_as_textured_or_solid_rectangles(s32 *);
 s32 func_005499C0(s32 *);
 extern s32 func_0054F0E0[];
 extern s32 func_0054E2C0[];
-s32 func_00551170(s32);
+s32 request_modal_close_by_id_or_all_marker(s32);
 s32 func_00557670();
 s32 func_005599A0(u16, void *);
 s32 func_0055A090(u16, void *);
@@ -113,7 +113,7 @@ s32 func_1B4710();
 s32 func_703A40();
 void *get_record_table_base(s32);
 s32 memset(s32 *, s32, s32);
-s32 func_005D0110();
+s32 reset_to_frontend_mode_eleven_with_connection_dependent_subphase();
 s32 net_action_if_link_ready(s32);
 extern s32 recv_work[];
 s32 rescache_lookup_current(s32);
@@ -215,7 +215,7 @@ void alloc_and_register_4100_buffer(void) {
 
     sp1C = rescache_lookup_current(0x4100);
     if (sp1C != 0) {
-        func_0019CD60(1, &sp1C);
+        tail_alias_texture_palette_residency_list_admission_candidate(1, &sp1C);
         flSetRenderState(4, sp1C);
     }
 }
@@ -250,7 +250,7 @@ void em_erase(s32 arg0) {
 }
 
 s32 enter_request_init(s32 arg0, void *arg1) {
-    func_00548020();
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
     func_005CC920(arg1, 1);
     *(u8 *)((u8 *)arg1 + 1) = (u8) (*(u8 *)((u8 *)arg1 + 1) + 1);
     *(s16 *)((u8 *)arg1 + 0xA) = 0;
@@ -304,7 +304,7 @@ void func_005459E0(void *arg0) {
         *(s8 *)((u8 *)arg0 + 0x79D6) = 0;
         *(s8 *)((u8 *)arg0 + 0x79D2) = 0;
     }
-    func_005D0110();
+    reset_to_frontend_mode_eleven_with_connection_dependent_subphase();
 }
 
 s32 func_00546100(void) {
@@ -322,8 +322,8 @@ void func_005476F0(void *arg0) {
 void func_00549970(void) {
     func_005499C0(D_006357F0);
     func_005499C0(D_00635844);
-    func_00548290(D_006357F0);
-    func_00548290(D_00635844);
+    draw_overlay_definition_chain_as_textured_or_solid_rectangles(D_006357F0);
+    draw_overlay_definition_chain_as_textured_or_solid_rectangles(D_00635844);
 }
 
 void func_00549B20(void) {
@@ -379,7 +379,7 @@ void func_0054DA10(void) {
 void func_0054E230(s8 arg0, s8 arg1, s32 arg2) {
     void *temp_v0;
 
-    temp_v0 = func_00548050();
+    temp_v0 = allocate_first_free_overlay_callback_slot();
     if (temp_v0 != NULL) {
         *(s8 *)((u8 *)temp_v0 + 1) = 0;
         *(s32 **)((u8 *)temp_v0 + 0xC) = func_0054E2C0;
@@ -405,7 +405,7 @@ void func_005565A0(void) {
 
 void func_005565F0(void) {
     if (D_0064C4E8[0] != 0) {
-        f2_func_00556620();
+        func_00556C90();
     }
 }
 
@@ -680,7 +680,7 @@ void goto_dialog_screen(void *arg0, s32 arg1) {
         *(s8 *)((u8 *)arg0 + 0x10) = 0;
     }
     func_00542840(arg0);
-    func_00551170(0x4C);
+    request_modal_close_by_id_or_all_marker(0x4C);
     *(s8 *)((u8 *)arg0 + 0x45B) = 2;
 }
 
@@ -696,8 +696,8 @@ void gs_free_texture_handle(s32 arg0) {
 
 void menu_state4_enter(void) {
     func_1B4710();
-    func_001AE5C0();
-    func_00548020();
+    release_scene_model_motion_caches_and_mode3_service_candidate();
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
     clr_eft_work();
     func_005BBB80();
     D_0062E64B[0] = 0;

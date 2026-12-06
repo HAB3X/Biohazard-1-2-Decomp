@@ -58,14 +58,14 @@ void func_00565E90(void) {
 extern u8 D_0023C0BC;
 extern s32 D_0023C05C;
 void func_005763A0(void);
-void func_00576080(void);
+void link_browser_fixed_128_byte_free_node_pool(void);
 
 void func_00565F10(void) {
     func_005763A0();
     if (D_0023C0BC != 0) {
         D_0023C0BC = 3;
     }
-    func_00576080();
+    link_browser_fixed_128_byte_free_node_pool();
     switch (D_0023C090[0x2E]) {
     case 0:
         *(s32 *)((u8 *)D_0023C08C + 0x6901C) = 3;

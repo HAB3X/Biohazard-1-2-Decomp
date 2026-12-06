@@ -4,7 +4,7 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define ADXB_SetAhxInSj func_00122CB0
+#define ADXB_SetAhxInSj notify_optional_AHX_plugin_of_outer_input_stream_replacement
 #define ahxsetsjifunc D_001F1D28
 
 typedef int s32;

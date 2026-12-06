@@ -1,6 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_xpnd.c. */
-#define fn_8004E4AC func_00134A50
+#define fn_8004E4AC initialize_sixteen_ADX_predictor_context_pool_candidate
 #define lbl_8017E5BC adxpd_obj
 #include "fzero/types.h"
 

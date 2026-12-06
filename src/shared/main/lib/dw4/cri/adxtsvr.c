@@ -65,6 +65,76 @@ void adxt_eos_entry(void *obj)  {
     }
 }
 
+/* At a loop point: skips the footer and the next header (which may run into the following chunk) and restarts
+   the stream decoder; turns linking off when there is nothing to link to. */
+// src: DW4 src/cri/adxtsvr.c adxt_nlp_trap_entry
+void adxt_nlp_trap_entry(void *obj) {
+    AdxtObj *adxt = obj;
+    AdxSjdObj *sjd;
+    SfdSj *sj;
+    SfdSjChunk ck0;
+    SfdSjChunk rest0;
+    SfdSjChunk ck1;
+    SfdSjChunk rest1;
+    short skip0;
+    short skip1;
+    int len;
+    int found0;
+    int found1;
+    int len1;
+
+    sjd = adxt->sjd;
+    sj = adxt->sji;
+    if (adxt->lnkflg == 0) {
+        return;
+    }
+    skip1 = 0;
+    sj->vtbl->getChunk(sj, SJ_LIN_DATA, 0x7fffffff, &ck0);
+    sj->vtbl->getChunk(sj, SJ_LIN_DATA, 0x7fffffff, &ck1);
+    if (ADX_DecodeFooter(ck0.data, ck0.len, &skip0) != 0) {
+        adxt->lnkflg = 0;
+        sj->vtbl->ungetChunk(sj, SJ_LIN_DATA, &ck1);
+        sj->vtbl->ungetChunk(sj, SJ_LIN_DATA, &ck0);
+        return;
+    }
+    len = skip0;
+    found0 = ADX_ScanInfoCode(ck0.data + len, ck0.len - len, &skip0);
+    found1 = -1;
+    if (found0 != 0) {
+        found1 = ADX_ScanInfoCode(ck1.data, ck1.len, &skip1);
+    }
+    len += skip0;
+    len1 = skip1;
+    if (found0 != 0 && found1 != 0) {
+        sj->vtbl->ungetChunk(sj, SJ_LIN_DATA, &ck1);
+        sj->vtbl->ungetChunk(sj, SJ_LIN_DATA, &ck0);
+        adxt->lnkflg = 0;
+        return;
+    } else if (found0 == 0) {
+        sj->vtbl->ungetChunk(sj, SJ_LIN_DATA, &ck1);
+        SJ_SplitChunk(&ck0, len, &ck0, &rest0);
+        sj->vtbl->putChunk(sj, SJ_LIN_FREE, &ck0);
+        sj->vtbl->ungetChunk(sj, SJ_LIN_DATA, &rest0);
+    } else {
+        sj->vtbl->putChunk(sj, SJ_LIN_FREE, &ck0);
+        SJ_SplitChunk(&ck1, len1, &ck1, &rest1);
+        sj->vtbl->putChunk(sj, SJ_LIN_FREE, &ck1);
+        sj->vtbl->ungetChunk(sj, SJ_LIN_DATA, &rest1);
+    }
+    adxt->decofst += ADXSJD_GetDecNumSmpl(sjd);
+    ADXSJD_Stop(sjd);
+    ADXSJD_Start(sjd);
+    ADXSJD_ExecHndl(sjd);
+    if (ADXSJD_GetStat(sjd) != ADXSJD_STAT_DECODE) {
+        adxt->lnkflg = 0;
+    } else {
+        ADXSJD_SetMaxDecSmpl(sjd, adxt->maxdecsmpl);
+        ADXSJD_SetTrapNumSmpl(sjd, ADXSJD_GetTotalNumSmpl(sjd));
+        ADXSJD_SetTrapDtLen(sjd, 0);
+        ADXSJD_SetTrapCnt(sjd, 0);
+    }
+}
+
 /* State PREP: once enough output is queued, or the decoder has ended, playback starts; a handle
  * told to wait for its start only reports that it is ready. A stream that has already ended gets
  * one decode step of silence in every output channel. */

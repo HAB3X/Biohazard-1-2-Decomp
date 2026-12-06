@@ -21,9 +21,9 @@ extern u8 D_0062E66E[], D_0062E66F[];
 
 F2Record *get_record_table_base(s32);
 int strcmp(const char *, const char *);
-NetWidget *func_00548050(void);
+NetWidget *allocate_first_free_overlay_callback_slot(void);
 void func_005511B0();
-void func_00551020(s32, s32, s32);
+void create_two_modal_choice_cursor_callbacks(s32, s32, s32);
 
 /* Opens message widget id with its data; ids 0x86, 0x88 and 0xAF have their own kinds. */
 void spawn_message_widget_with_data(s32 id, s32 arg, void *data) {
@@ -33,7 +33,7 @@ void spawn_message_widget_with_data(s32 id, s32 arg, void *data) {
     D_0062E66F[0] = 0;
     D_0062E66D[0] = -1;
     D_0062E66E[0] = 1;
-    w = func_00548050();
+    w = allocate_first_free_overlay_callback_slot();
     if (w != NULL) {
         w->unk0 = 1;
         w->unk30 = 0;
@@ -48,11 +48,11 @@ void spawn_message_widget_with_data(s32 id, s32 arg, void *data) {
         }
         w->unk10 = data;
         if (k == 0x86 || k == 0x88) {
-            func_00551020(1, id, arg);
+            create_two_modal_choice_cursor_callbacks(1, id, arg);
         } else if (k == 0xAF) {
-            func_00551020(2, id, arg);
+            create_two_modal_choice_cursor_callbacks(2, id, arg);
         } else {
-            func_00551020(0, id, arg);
+            create_two_modal_choice_cursor_callbacks(0, id, arg);
         }
     }
 }

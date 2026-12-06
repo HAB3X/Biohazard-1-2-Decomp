@@ -19,22 +19,22 @@ extern char D_002386A0[];   /* "data/rom/scene/single" */
 extern char D_002386B8[];   /* "r%03d.sgl" */
 
 s32 sprintf(char *buf, const char *fmt, ...);
-void func_001D6EF0(const char *name, u32 slot);
-s32 func_001A8E10(const char *name, void *part, s32 a, s32 b);
+void read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(const char *name, u32 slot);
+s32 load_named_nested_archive_partition_and_poll_ready_candidate(const char *name, void *part, s32 a, s32 b);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-s32 func_001A96E0(const char *name, void *buf);
+s32 load_current_scenario_member_by_name(const char *name, void *buf);
 s32 is_idle(void);
 
 extern u8 D_00294C80[];
 extern char D_00231A08[];   /* "vo001%02d.afs" */
-s32 func_001AA5C0(const char *name);
+s32 lookup_sound_archive_name_in_422_entry_complemented_table_candidate(const char *name);
 
 typedef struct {
     u8 data[0x10C0];
 } VoicePt;
 
 extern VoicePt *D_00306638[];     /* (Options.voice) */
-s32 func_001AA720(s32 player, s32 kind);
+s32 request_formatted_voice_archive_member_and_poll_until_state_three_candidate(s32 player, s32 kind);
 extern u8 D_0035C580[];         /* (SUBMAIN.BIN) */
 void func_0065A370(void);
 void func_0065A2B0(void);
@@ -99,7 +99,7 @@ extern char D_002388E0[];   /* "data/rom/scene/npc_set" */
 extern char D_002388F8[];   /* "r%03d.npc" */
 extern NpcSet D_003614F0[0x40];
 void flMemcpy(void *dst, void *src, s32 size);
-void func_001D7720(void);
+void decode_nested_npc_set_file_into_at_most_sixty_four_spawn_records_candidate(void);
 extern char D_002385D8[]; /* "weapon%02d" */
 extern char D_00238618[]; /* "pl%02d_voi" */
 s8 func_00584790(u8 item);
@@ -134,10 +134,10 @@ extern char D_00238880[]; /* "spm%02d%02d08.bin" */
 extern u32 D_0023BE14;
 extern DrawObjFull D_00476DD0[];
 extern u8 D_0048AEA4[];
-s32 func_00685060(void);
-void func_00685380(void);
-void func_00684FC0(u8 *data, s32 kind, s32 slot);
-void func_001D7320(void);
+s32 lookup_scene_auxiliary_resource_index_from_rdt_scenario_row_and_room_candidate(void);
+void reset_scene_auxiliary_work_pools_preserving_primary_state_block_candidate(void);
+void bind_actor_or_common_spk_subtables_and_spm_pointer_candidate(u8 *data, s32 kind, s32 slot);
+void refresh_selected_spk_and_spm_actor_and_common_resource_tables_candidate(void);
 extern char D_00238D40[];
 extern char D_00238D48[];
 
@@ -146,31 +146,31 @@ void func_001AB970(u16 scenario) {
 }
 
 /* The scenario's common sound bank. */
-void func_001D6E30(u16 scenario) {
+void load_current_scenario_common_sound_bank_into_slot_one_candidate(u16 scenario) {
     char name[0x80];
 
     sprintf(name, D_00238638, D_00306590.unk1A);
-    func_001D6EF0(name, 1);
+    read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(name, 1);
 }
 
 /* The scenario's environment archive. */
-void func_001AA600(s32 scenario) {
+void format_scenario_environment_archive_and_initialize_descriptor_candidate(s32 scenario) {
     char name[0x10];
 
     sprintf(name, D_002319D0, scenario);
-    func_001A8E10(name, D_00294C80, 4, 1);
+    load_named_nested_archive_partition_and_poll_ready_candidate(name, D_00294C80, 4, 1);
 }
 
 /* Player p's voice archive, from the sound archive (partition 3) into partition p + 5; waits
    for it. 0 when the file isn't there. */
 #ifdef NON_MATCHING   /* player * 0x10C0 is a mult in the original */
-s32 func_001AA720(s32 player, s32 kind) {
+s32 request_formatted_voice_archive_member_and_poll_until_state_three_candidate(s32 player, s32 kind) {
     char name[0x100];
     s32 fid;
     s32 pt;
 
     sprintf(name, D_00231A08, kind);
-    fid = func_001AA5C0(name);
+    fid = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(name);
     if (fid < 0) {
         return 0;
     }
@@ -184,13 +184,13 @@ s32 func_001AA720(s32 player, s32 kind) {
 
 #ifdef VERSION_F2
 s32 func_34E4B0(u16 scenario);
-s32 func_00128400(s32 ptid, const char *name, void *dir, void *buf);
+s32 begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero(s32 ptid, const char *name, void *dir, void *buf);
 s32 ADXF_GetPtStat(s32 ptid);
 extern const char D_0023DA28[];
 extern u8 D_541120[];
 
 /* The scenario's movie archive: partition 2, one of five. */
-void func_001AA640(void) {
+void format_current_movie_archive_and_initialize_descriptor_candidate(void) {
     char name[0x10];
     s32 n = func_34E4B0(D_00306590.unk1A);
 
@@ -198,17 +198,17 @@ void func_001AA640(void) {
         return;
     }
     sprintf(name, D_0023DA28, n);
-    func_00128400(2, name, 0, D_541120);
+    begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero(2, name, 0, D_541120);
     while (ADXF_GetPtStat(2) != 3) {
     }
 }
 #else
 /* The scenario's movie archive. */
-void func_001AA640(void) {
+void format_current_movie_archive_and_initialize_descriptor_candidate(void) {
     char name[0x10];
 
     sprintf(name, D_002319E0, D_00306590.unk1A);
-    func_001A8E10(name, D_0035C580, 2, 2);
+    load_named_nested_archive_partition_and_poll_ready_candidate(name, D_0035C580, 2, 2);
 }
 #endif
 
@@ -228,7 +228,7 @@ void load_asset_with_callback(void) {
         }
     } else {
         sprintf(name, D_00238678, opt->unk1A);
-        if (func_001A96E0(name, buf) != 0) {
+        if (load_current_scenario_member_by_name(name, buf) != 0) {
             func_0065A370();
         } else {
             func_0065A2B0();
@@ -237,7 +237,7 @@ void load_asset_with_callback(void) {
 }
 
 /* Offline: the scenario's single-player script. */
-void func_001D7090(void) {
+void load_single_mode_navigation_resource_and_initialize_owned_overlay_consumers_candidate(void) {
     char name[0x80];
     Options *opt = &D_00306590;
     s32 *buf;
@@ -252,7 +252,7 @@ void func_001D7090(void) {
         n = gfx_decode_image_dispatch(name, buf, 1, 0);
     } else {
         sprintf(name, D_002386B8, opt->unk1A);
-        n = func_001A96E0(name, buf);
+        n = load_current_scenario_member_by_name(name, buf);
     }
     if (n <= 0) {
         buf[0] = 0;
@@ -265,7 +265,7 @@ void func_001D7090(void) {
 /* The room's NPC placements (r%03d.npc). */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-void func_001D7720(void) {
+void decode_nested_npc_set_file_into_at_most_sixty_four_spawn_records_candidate(void) {
     char name[0x100];
     u32 *file = (u32 *)D_00306590.unk4C;
     u32 *grp;
@@ -284,7 +284,7 @@ void func_001D7720(void) {
         }
     } else {
         sprintf(name, D_002388F8, D_00306590.unk1A);
-        if (func_001A96E0(name, file) == 0) {
+        if (load_current_scenario_member_by_name(name, file) == 0) {
             return;
         }
     }
@@ -342,7 +342,7 @@ void func_001D7720(void) {
 #endif
 
 /* The character's weapon sound bank (slot kind + 8) and voice bank (slot kind + 4). */
-void func_001D6BA0(DrawObjFull *obj) {
+void load_actor_selected_weapon_sound_bank_synchronously_candidate(DrawObjFull *obj) {
     char name[0x80];
     s32 item = obj->unkC7C;
     s32 w;
@@ -352,13 +352,13 @@ void func_001D6BA0(DrawObjFull *obj) {
         if (w != -1) {
             func_00682750(obj->kind, w);
             sprintf(name, D_002385D8, w);
-            func_001D6EF0(name, obj->kind + 8);
+            read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(name, obj->kind + 8);
         }
     }
 }
 
 /* The same, loaded at once (reqqueue_enqueue_16). */
-void func_001D6C30(DrawObjFull *obj) {
+void queue_actor_selected_weapon_sound_bank_request_candidate(DrawObjFull *obj) {
     char name[0x80];
     s32 item = obj->unkC7C;
     s32 w;
@@ -373,15 +373,15 @@ void func_001D6C30(DrawObjFull *obj) {
     }
 }
 
-void func_001D6DD0(DrawObjFull *obj) {
+void load_actor_character_voice_bank_into_slot_four_plus_actor_candidate(DrawObjFull *obj) {
     char name[0x80];
 
     sprintf(name, D_00238618, obj->unkB98);
-    func_001D6EF0(name, obj->kind + 4);
+    read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(name, obj->kind + 4);
 }
 
 /* The room's messages. */
-void func_001D7150(void) {
+void load_scenario_message_binary_with_optional_u_variant_candidate(void) {
     char name[0x80];
     Options *opt = &D_00306590;
     s32 *buf = D_00306590.message;
@@ -401,14 +401,14 @@ void func_001D7150(void) {
         } else {
             sprintf(name, D_00238718, opt->unk1A);
         }
-        if (func_001A96E0(name, buf) <= 0) {
+        if (load_current_scenario_member_by_name(name, buf) <= 0) {
             *buf = 0;
         }
     }
 }
 
 /* The room's r%02d.rtp. */
-void func_001D76A0(void) {
+void load_current_scenario_rtp_file_into_shared_route_buffer_candidate(void) {
     char name[0x30];
 
     if (D_00306590.unk17 == 0) {
@@ -424,11 +424,11 @@ extern char D_00238D20[];
 extern s32 D_003065DC[];
 void func_5998C0(void);
 s32 rescache_lookup_current(s32 id);
-void func_001D0300(s32 id, s32 n);
+void release_first_matching_asset_for_each_key_in_range_candidate(s32 id, s32 n);
 void flCompact(void);
 
 /* The room's enemy placements. */
-void func_001D7B10(void) {
+void load_scenario_enemy_placement_epp_or_write_minus_one_marker_candidate(void) {
     char name[0x100];
     s8 *buf = D_00306590.emSet;
 
@@ -446,7 +446,7 @@ void func_001D7B10(void) {
 #endif
 
 /* Loads the files D_00218FF0 names into the resource cache (0x4000..) when they aren't there. */
-void func_001D7B80(void) {
+void load_missing_sixteen_lobby_texture_keys_from_owned_filename_table_candidate(void) {
     s32 buf;
     s32 i;
 
@@ -463,14 +463,14 @@ void func_001D7B80(void) {
 
 /* Loads the lobby picture lobby_r%03d.tm2 of room func_34B0C0(c) into the cache entry after those, replacing what
    is there. */
-void func_001D7C10(s32 a, s32 b, s32 c) {
+void replace_lobby_room_texture_key_4010_from_resolved_room_number_candidate(s32 a, s32 b, s32 c) {
     char name[0x80];
     s32 buf;
 
     sprintf(name, D_00238D20, func_34B0C0(c));
     buf = D_003065DC[0];
     if (rescache_lookup_current(0x4000 + FILE_PICS)) {
-        func_001D0300(0x4000 + FILE_PICS, 1);
+        release_first_matching_asset_for_each_key_in_range_candidate(0x4000 + FILE_PICS, 1);
         flCompact();
     }
     if (gfx_decode_image_dispatch(name, (void *)buf, 0x10001, 0)) {
@@ -479,7 +479,7 @@ void func_001D7C10(s32 a, s32 b, s32 c) {
 }
 
 /* Loads the pictures of up to four entries of D_00219030 listed in list (-1: none) into the entries after that. */
-void func_001D7CA0(s32 a, s32 b, s8 *list) {
+void load_four_selected_lobby_player_textures_from_signed_byte_indices_candidate(s32 a, s32 b, s8 *list) {
     s32 buf = D_003065DC[0];
     s32 i = 0;
     s8 *p;
@@ -519,20 +519,20 @@ void func_001D5200(void) {
     func_001D0020(name, tex, 0x10001);
 }
 
-/* The room's speech data for the scene variant func_00685060 picks: per character (and a shared
+/* The room's speech data for the scene variant lookup_scene_auxiliary_resource_index_from_rdt_scenario_row_and_room_candidate picks: per character (and a shared
    one, slot 4) sp%02d%02d%02d.bin and spm...bin. */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-void func_001D7320(void) {
+void refresh_selected_spk_and_spm_actor_and_common_resource_tables_candidate(void) {
     char name[0x80];
-    s32 v = func_00685060();
+    s32 v = lookup_scene_auxiliary_resource_index_from_rdt_scenario_row_and_room_candidate();
     u8 *buf;
     s32 i;
 
     if (D_0048AEA4[0] == v) {
         return;
     }
-    func_00685380();
+    reset_scene_auxiliary_work_pools_preserving_primary_state_block_candidate();
     if (v < 0) {
         return;
     }
@@ -543,7 +543,7 @@ void func_001D7320(void) {
             sprintf(name, D_00238790, D_00306590.unk1A, v, D_00476DD0[i].unkB98);
         }
         if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) > 0) {
-            func_00684FC0(buf, 0, i);
+            bind_actor_or_common_spk_subtables_and_spm_pointer_candidate(buf, 0, i);
         }
     }
     buf = D_00306590.speech + 0x6000;
@@ -553,7 +553,7 @@ void func_001D7320(void) {
         sprintf(name, D_002387E0, D_00306590.unk1A, v);
     }
     if (gfx_decode_image_dispatch(name, buf + 0x4A000, 0x10001, 0) > 0) {
-        func_00684FC0(buf + 0x4A000, 0, 4);
+        bind_actor_or_common_spk_subtables_and_spm_pointer_candidate(buf + 0x4A000, 0, 4);
     }
     for (i = 0, buf = D_00306590.speech + 0x5C000; i < (s32)D_0023BE14; i++, buf += 0x5C00) {
         if (D_00306590.unk17 == 0) {
@@ -562,7 +562,7 @@ void func_001D7320(void) {
             sprintf(name, D_00238830, D_00306590.unk1A, v, D_00476DD0[i].unkB98);
         }
         if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) > 0) {
-            func_00684FC0(buf, 1, i);
+            bind_actor_or_common_spk_subtables_and_spm_pointer_candidate(buf, 1, i);
         }
     }
     buf = D_00306590.speech + 0x5C000;
@@ -572,7 +572,7 @@ void func_001D7320(void) {
         sprintf(name, D_00238880, D_00306590.unk1A, v);
     }
     if (gfx_decode_image_dispatch(name, buf + 0x17000, 0x10001, 0) > 0) {
-        func_00684FC0(buf + 0x17000, 1, 4);
+        bind_actor_or_common_spk_subtables_and_spm_pointer_candidate(buf + 0x17000, 1, 4);
     }
     D_0048AEA4[0] = v;
 }
@@ -581,14 +581,14 @@ void func_001D7320(void) {
 /* Loads the two named files D_00238D40 (slot 1) and D_00238D48 (slot 12) */
 // src: PAL-SERVER GUESS (the name)
 void load_named_assets_pair(void) {
-    func_001D6EF0(D_00238D40, 1);
-    func_001D6EF0(D_00238D48, 0xC);
+    read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(D_00238D40, 1);
+    read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(D_00238D48, 0xC);
 }
 
-void func_001D7D70(void) {
+void load_selected_lobby_sound_bank_and_enqueue_2500_cue_candidate(void) {
     char name[0x80];
 
     sprintf(name, D_00238D50, func_34B0C0());
-    func_001D6EF0(name, 0xC);
+    read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(name, 0xC);
     flSndSetRev(1, 4, 0x2500, 0, 0);
 }

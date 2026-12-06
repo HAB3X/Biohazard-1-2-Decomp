@@ -6,7 +6,7 @@
    declaration here. */
 
 #define _StartThread StartThread
-#define adxm_SetupFsThrd func_0012AFA0
+#define adxm_SetupFsThrd create_start_and_prioritize_cri_worker_12abf8_candidate
 #define adxm_fs_proc adxm_usrvsync_proc
 #define adxm_fs_thid adxm_id_usrvsync
 #define adxm_main_init_prio adxm_main_prio_def

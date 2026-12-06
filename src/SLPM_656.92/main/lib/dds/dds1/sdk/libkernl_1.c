@@ -4,7 +4,7 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define kCopy func_0011D478
+#define kCopy copy_whole_words_for_kernel_syscall_table_discovery
 #include "dds/common.h"
 #include "dds/newlib_stat.h"
 #include "dds/sdk_libgcc.h"

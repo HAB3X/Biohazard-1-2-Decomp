@@ -2,7 +2,7 @@
  * Shift-JIS (only the kana rows map; other characters become one fixed mark), and full-width typing to half-width.
  *
  * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; include/mh1/LICENSE): src/yn/netcnf_nm.c. */
-#define yn_utf8_to_sjis func_005C83C0
+#define yn_utf8_to_sjis convert_three_byte_font_tokens_to_shifted_two_byte_codes
 #define yn_sjis_to_utf8 Yn_SjisToUtf8
 #include "common.h"
 

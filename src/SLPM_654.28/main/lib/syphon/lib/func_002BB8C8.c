@@ -6,12 +6,12 @@
    declaration here. */
 typedef struct { int used; int sock; int pad[5]; } Sock;
 extern Sock D_0026DDC8[];
-extern int func_00187458(int);
+extern int test_libmc2_handle_zero_or_one_has_registered_device_record_candidate(int);
 extern int sceDbcDeleteSocket(int);
 
 // src: SYPHON src/lib/func_002BB8C8.c _sceMcCoreDeleteSocket
 int _sceMcCoreDeleteSocket(int i) {
-    if (func_00187458(i) == 0) return 0;
+    if (test_libmc2_handle_zero_or_one_has_registered_device_record_candidate(i) == 0) return 0;
     sceDbcDeleteSocket(D_0026DDC8[i].sock);
     D_0026DDC8[i].used = 0;
     return 1;

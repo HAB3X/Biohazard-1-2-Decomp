@@ -6,7 +6,7 @@
 #include "model.h"
 
 void flSetRenderState(s32 cmd, u32 arg);
-void func_001D0440(s32 base);
+void set_current_asset_registry_key_candidate(s32 base);
 void func_001D1010(u32 arg, s32 id);
 s32 func_001D1310(u32 arg, s32 id, Slot1468 *m, u32 flags);
 u8 *record_pool_reserve(s32 count, s32 owner);
@@ -59,7 +59,7 @@ void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flag
 s32 sprintf(char *dst, const char *fmt, ...);
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *dst, const void *src, u32 n);
-void func_001D3D30(u8 room);
+void construct_scenario_object_bank_under_texture_key_2a00_candidate(u8 room);
 extern u8 D_0023BE2C;           /* the room texture buffer in use (0/1) */
 extern Slot1468 D_004700F0;     /* (Room + 0x60) */
 extern u8 D_00470090[];         /* Room */
@@ -67,7 +67,7 @@ extern Slot1468 D_0038E774;
 void func_001A97A0(u8 room, u8 a, u8 b);
 
 /* The room's effects (e%03d%02d%02d.bin): {n1, n1 * 8 bytes} {n2, n2 * 12} {n3, n3 * 0x30} and
-   the rest for func_0055FB60; the object model (D_0038E774) draws them. */
+   the rest for copy_packed_three_span_scene_parameter_data_and_rebase_views_candidate; the object model (D_0038E774) draws them. */
 typedef struct {
     u8 unk0[0x18];
     Slot1468 *model;    /* 0x18 */
@@ -92,21 +92,21 @@ extern char D_002382B0[];   /* "    ARE U OK?" */
 extern char D_002382C0[];   /* "   PUSH START" */
 extern s16 D_0023BB98;          /* debug checks */
 extern u32 D_003064D0[];        /* (pad 1: buttons) */
-s32 func_001A96E0(const char *name, void *buf);
+s32 load_current_scenario_member_by_name(const char *name, void *buf);
 void func_001AF820(void);
-void func_001AE8E0(s32 a);
+void set_rgb_palette_entry_and_publish_opaque_color(s32 a);
 void func_001B26D0(s32 x, s32 y, s32 color, s32 a, const char *fmt, ...);
 void func_001B9140(s32 a);
-void func_0055FB60(void *data, RoomEffects *fx, u8 *out);
-void func_001D3E40(u8 room, u8 a, u8 b);
+void copy_packed_three_span_scene_parameter_data_and_rebase_views_candidate(void *data, RoomEffects *fx, u8 *out);
+void load_room_script_and_event_data(u8 room, u8 a, u8 b);
 extern char D_002380C0[]; /* "%03d%02d%02d.bin" */
 extern char D_002380E0[]; /* "DATA\\ROM\\MODEL\\ST_HIT\\r%03d\\w%s" */
 extern char D_00238100[]; /* "w%s" */
 extern char D_00238110[]; /* "DATA\\ROM\\MODEL\\ST_HIT\\r%03d\\g%s" */
 extern char D_00238130[]; /* "g%s" */
 extern u8 *D_003065FC[]; /* (Options) */
-void func_005E4E00(u8 *walls);
-void func_005E4F30(u8 *ground);
+void initialize_and_relocate_collision_grid_a_in_place_candidate(u8 *walls);
+void initialize_and_relocate_floor_grid_b_in_place_candidate(u8 *ground);
 s32 load_paired_data_files(u8 room, u8 a, u8 b);
 
 /* The render state models are loaded under. */
@@ -123,7 +123,7 @@ void set_default_msg_attributes(void) {
 }
 
 /* The character's textures. */
-void func_001D5030(DrawObjFull *obj, u8 kind, u8 costume) {
+void select_actor_texture_list_by_model_mode_identity_and_variant_candidate(DrawObjFull *obj, u8 kind, u8 costume) {
     u32 arg;
 
     if (obj->unkBB4 != 0) {
@@ -166,7 +166,7 @@ void prepare_area_member_update_aux(DrawObjFull *obj, u8 kind) {
 }
 
 /* The character's model. */
-void func_001D35E0(DrawObjFull *obj, u8 kind, u8 costume) {
+void prepare_actor_main_model_record_and_asset_registry_key_candidate(DrawObjFull *obj, u8 kind, u8 costume) {
     s32 n;
     Slot1468 *m;
     s32 high = obj->unk54D;
@@ -176,17 +176,17 @@ void func_001D35E0(DrawObjFull *obj, u8 kind, u8 costume) {
         if (obj->unkBB4 != 0) {
             n = 0;
             if (high == 1) {
-                func_001D0440(obj->kind * 8 + 0x1100);
+                set_current_asset_registry_key_candidate(obj->kind * 8 + 0x1100);
             } else {
-                func_001D0440(obj->kind * 8 + 0x1000);
+                set_current_asset_registry_key_candidate(obj->kind * 8 + 0x1000);
                 arg = (obj->unkBB4 - 1) | 0x8000;
             }
         } else {
             n = 0;
             if (high == 1) {
-                func_001D0440(obj->kind * 8 + 0x1100);
+                set_current_asset_registry_key_candidate(obj->kind * 8 + 0x1100);
             } else {
-                func_001D0440(obj->kind * 8 + 0x1000);
+                set_current_asset_registry_key_candidate(obj->kind * 8 + 0x1000);
             }
         }
     }
@@ -252,7 +252,7 @@ s32 func_001D1310(u32 arg, s32 id, Slot1468 *m, u32 flags) {
 }
 
 /* Sets a model up from its data (and its motion, when there is one). */
-s32 func_001D2720(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex) {
+s32 construct_model_materials_parts_and_optional_skeleton_from_raw_sections_candidate(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex) {
     load_character_stat_table(m, model, tex);
     func_001B1D30(m);
     load_room_object_table(m, model, mode);
@@ -274,7 +274,7 @@ void libsnap_send_op04_create_slot(void) {
     u8 *buf;
     s32 n;
 
-    func_001D0440(0x2000);
+    set_current_asset_registry_key_candidate(0x2000);
     flSetRenderState(0x15, 2);
     flSetRenderState(1, 0);
     flSetRenderState(0x12, 0);
@@ -320,11 +320,11 @@ void queue_stream_request_2a00_if_online(u16 room) {
 }
 
 /* The room's object model (objS%02d, textures 0x2A00). */
-void func_001D3D30(u8 room) {
+void construct_scenario_object_bank_under_texture_key_2a00_candidate(u8 room) {
     char name[0x100];
     Slot1468 *m;
 
-    func_001D0440(0x2A00);
+    set_current_asset_registry_key_candidate(0x2A00);
     flSetRenderState(0x15, 2);
     flSetRenderState(1, 0x800);
     flSetRenderState(0x12, 0x8000);
@@ -357,7 +357,7 @@ void func_001D5110(u8 room, u8 a, u8 b) {
 
 #pragma push
 #pragma opt_propagation off
-void func_001D3C30(u8 room, u8 a, u8 b) {
+void load_room_object_resources_candidate(u8 room, u8 a, u8 b) {
     s32 i;
     Slot1468 *m;
 
@@ -365,7 +365,7 @@ void func_001D3C30(u8 room, u8 a, u8 b) {
         func_001A97A0(D_00306590.unk1A, D_00306590.unk1C, D_00306590.unk1E);
         return;
     }
-    func_001D0440((D_0023BE2C << 7) + 0x1800);
+    set_current_asset_registry_key_candidate((D_0023BE2C << 7) + 0x1800);
     m = &D_004700F0;
     m->buf = record_pool_reserve(0x80, 6);
     m->unk818 = NULL;
@@ -378,14 +378,14 @@ void func_001D3C30(u8 room, u8 a, u8 b) {
 
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-void func_001D3E40(u8 room, u8 a, u8 b) {
+void load_room_script_and_event_data(u8 room, u8 a, u8 b) {
     char name[0x100];
     s32 *p;
     u32 size;
     s32 n1;
     s32 n3;
 
-    func_001D0440(D_0023BE2C * 0x30 + 0x2100);
+    set_current_asset_registry_key_candidate(D_0023BE2C * 0x30 + 0x2100);
     flSetRenderState(0x15, 0);
     flSetRenderState(1, 0);
     flSetRenderState(0x12, 0);
@@ -410,7 +410,7 @@ void func_001D3E40(u8 room, u8 a, u8 b) {
         size = gfx_decode_image_dispatch(name, p, 1, 0);
     } else {
         sprintf(name, D_00238250, D_00306590.unk1A, D_00306590.unk1C, D_00306590.unk1E);
-        size = func_001A96E0(name, p);
+        size = load_current_scenario_member_by_name(name, p);
     }
     if (size == 0) {
         return;
@@ -426,7 +426,7 @@ void func_001D3E40(u8 room, u8 a, u8 b) {
         if (n3 > 0x20 || size > 0x8000) {
             while (!(D_003064D0[0] & 0x8000)) {
                 func_001AF820();
-                func_001AE8E0(1);
+                set_rgb_palette_entry_and_publish_opaque_color(1);
                 if (n3 > 0x20) {
                     func_001B26D0(0xD, 0xA, 2, -1, D_00238270, n3);
                 } else {
@@ -437,10 +437,10 @@ void func_001D3E40(u8 room, u8 a, u8 b) {
                 func_001B9140(1);
             }
         }
-        func_001AE8E0(0);
+        set_rgb_palette_entry_and_publish_opaque_color(0);
     }
     memcpy(D_00363310, p, n3 * 0x30);
-    func_0055FB60((u8 *)p + ((n3 * 0x30) & ~3), &D_0036397C, D_0037B9B0);
+    copy_packed_three_span_scene_parameter_data_and_rebase_views_candidate((u8 *)p + ((n3 * 0x30) & ~3), &D_0036397C, D_0037B9B0);
     D_0036397C.n1 = n1;
     D_0036397C.n3 = n3;
 }
@@ -466,11 +466,11 @@ s32 load_paired_data_files(u8 room, u8 a, u8 b) {
         n = gfx_decode_image_dispatch(name, buf, 1, 0);
     } else {
         sprintf(name, D_00238100, id);
-        n = func_001A96E0(name, buf);
+        n = load_current_scenario_member_by_name(name, buf);
     }
     if (n > 0) {
         off = (n + 0x3F) & ~0x3F;
-        func_005E4E00(buf);
+        initialize_and_relocate_collision_grid_a_in_place_candidate(buf);
         r = 1;
     }
     buf += off;
@@ -479,16 +479,16 @@ s32 load_paired_data_files(u8 room, u8 a, u8 b) {
         n = gfx_decode_image_dispatch(name, buf, 1, 0);
     } else {
         sprintf(name, D_00238130, id);
-        n = func_001A96E0(name, buf);
+        n = load_current_scenario_member_by_name(name, buf);
     }
     if (n > 0) {
-        func_005E4F30(buf);
+        initialize_and_relocate_floor_grid_b_in_place_candidate(buf);
         r += 2;
     }
     return r;
 }
 #endif
 
-void func_001D56F0(u8 room, u8 a, u8 b) {
+void room_collision_load_adapter(u8 room, u8 a, u8 b) {
     load_paired_data_files(room, a, b);
 }

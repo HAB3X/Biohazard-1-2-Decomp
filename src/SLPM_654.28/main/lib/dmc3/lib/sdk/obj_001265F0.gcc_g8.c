@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define func_001268D8 WaitSema
-#define func_001268F8 func_00188388
+#define func_001268F8 wait_libmc2_shared_work_dispatch_semaphore
 
 extern char D_0026DDC4[];
 

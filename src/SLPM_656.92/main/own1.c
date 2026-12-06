@@ -49,27 +49,27 @@ extern s32 flFMS[];
 s32 flPS2ReleaseSystemMemory(s32);
 s32 flSetRenderState(s32, s32);
 s32 fmsAllocMemory(s32 *, s32, s32);
-s32 func_0019CD60(s32, s32 *);
+s32 tail_alias_texture_palette_residency_list_admission_candidate(s32, s32 *);
 s32 func_001A0980();
 s32 func_001A8AD0(s32, s32);
-s32 func_001A90C0(void *, s32);
-s32 func_001AAB10(s32 *);
+s32 find_archive_member_index_by_name(void *, s32);
+s32 emit_textured_sprite_from_signed_halfword_descriptor_candidate(s32 *);
 s32 flSndAllStop();
-s32 func_001AD470();
+s32 stop_three_stream_channels_in_status_three_candidate();
 s32 func_001ADEA0();
-s32 func_001AE290();
-s32 func_001AE430(s32, s32);
+s32 initialize_render_state_if_flag_clear_candidate();
+s32 publish_combined_render_mode_from_two_lookup_tables(s32, s32);
 s32 func_001AFE50(s32 *, s32 *, s32);
 s32 func_001AFF60(s32);
-s32 func_001B0990();
-s32 func_001B0A10();
-s32 func_001B0C60(void *);
+s32 release_cached_model_pointers_and_reset_pools_candidate();
+s32 release_all_motion_cache_tokens_candidate();
+s32 release_and_clear_character_motion_resource_record_candidate(void *);
 s32 func_001B1DF0();
-s32 func_001B2CC0();
+s32 clear_text_queue_and_unregister_message_draw_callback_candidate();
 s32 func_001B9410();
-s32 func_001B9E90();
-s32 func_001BA870();
-s32 func_001BFFB0(s32, s32 *);
+s32 clear_float_overlay_state_and_status_candidate();
+s32 cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+s32 decode_ff_xor_message_string_to_destination_candidate(s32, s32 *);
 s32 func_001C69D0();
 s32 func_001C6D20(s32);
 s32 func_001C7230(s32, s32, s32);
@@ -127,7 +127,7 @@ s32 func_001A9770(s32 arg0, s32 arg1) {
     } else {
         part = D_0023BB00;
     }
-    fid = func_001A90C0(part, arg0);
+    fid = find_archive_member_index_by_name(part, arg0);
     if (fid == -1) {
         return 0;
     }
@@ -145,20 +145,20 @@ void func_001AEC20(void) {
         group_table_free_all();
     }
     func_001CFC50();
-    func_001B0990();
+    release_cached_model_pointers_and_reset_pools_candidate();
     func_001B1DF0();
-    func_001B0A10();
+    release_all_motion_cache_tokens_candidate();
     if (func_001A8AD0(2, 0) != 0) {
         func_5BE900();
     }
     flSndAllStop();
-    func_001AD470();
+    stop_three_stream_channels_in_status_three_candidate();
     func_344AD0();
     func_001CFC50();
-    func_001B9E90();
+    clear_float_overlay_state_and_status_candidate();
     func_34ACC0();
-    func_001B2CC0();
-    func_001BA870();
+    clear_text_queue_and_unregister_message_draw_callback_candidate();
+    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
 }
 
 void func_001AEFE0(s8 arg0) {
@@ -224,16 +224,16 @@ void func_001BC200(void) {
 
     tex = rescache_lookup_current(0xA);
     if (tex != 0) {
-        func_001AE290();
+        initialize_render_state_if_flag_clear_candidate();
         flSetRenderState(0xD, 0);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x63, 0);
         flSetRenderState(0x6C, 0);
-        func_0019CD60(1, &tex);
+        tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
         flSetRenderState(4, tex);
-        func_001AE430(4, 5);
-        func_001AAB10(D_0021CC40);
+        publish_combined_render_mode_from_two_lookup_tables(4, 5);
+        emit_textured_sprite_from_signed_halfword_descriptor_candidate(D_0021CC40);
     }
 }
 
@@ -245,7 +245,7 @@ s32 *func_001C1B20(s32 arg0) {
     if (D_00306654[0] == 0) {
         return NULL;
     }
-    func_001BFFB0(D_00306654[0] + (arg0 * 0x108) + 4, D_00308E30);
+    decode_ff_xor_message_string_to_destination_candidate(D_00306654[0] + (arg0 * 0x108) + 4, D_00308E30);
     return D_00308E30;
 }
 
@@ -253,7 +253,7 @@ s32 *func_001C1B70(s32 arg0) {
     if (D_00306654[0] == 0) {
         return NULL;
     }
-    func_001BFFB0(D_00306654[0] + (arg0 * 0x108) + 0x18, D_00308E30);
+    decode_ff_xor_message_string_to_destination_candidate(D_00306654[0] + (arg0 * 0x108) + 0x18, D_00308E30);
     return D_00308E30;
 }
 

@@ -4,7 +4,7 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define Exit func_0012C1E0
+#define Exit set_both_htci_and_dvci_diagnostic_verbosity_words
 #define TerminateLibrary func_0013C7F0
 #define libc_2DBAC0 func_00139CF8
 #include "dds/common.h"

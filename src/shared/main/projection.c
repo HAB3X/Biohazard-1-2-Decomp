@@ -165,7 +165,7 @@ void flmatrMakeViewport(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
 }
 
 /* Inverts a rotation + translation matrix in place. */
-void func_00190BF0(Mat44 *m) {
+void invert_rigid_transform_candidate(Mat44 *m) {
     Vec3 t;
 
     t.x = -m->m[3][0];
@@ -176,7 +176,7 @@ void func_00190BF0(Mat44 *m) {
 }
 
 /* Moves a matrix by (x, y, z). */
-void func_0018FA40(Mat44 *m, f32 x, f32 y, f32 z) {
+void add_matrix_translation_xyz_from_float_arguments(Mat44 *m, f32 x, f32 y, f32 z) {
     m->m[3][0] += x;
     m->m[3][1] += y;
     m->m[3][2] += z;
@@ -259,6 +259,6 @@ void flvecrRotTransPers(f32 *out, const f32 *v) {
 }
 
 /* Copies scratchpad matrix n (at 0x70003700) to dst. */
-void func_001919D0(Mat44 *dst, s32 n) {
+void copy_scratchpad_matrix_slot(Mat44 *dst, s32 n) {
     *dst = ((Mat44 *)PS2_SPR(0x70003700))[n];
 }

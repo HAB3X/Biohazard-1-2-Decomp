@@ -4,7 +4,7 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define SFTIM_GetAudioStartSample func_00175E00
+#define SFTIM_GetAudioStartSample Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate
 #define sftim_a_sample D_0021174C
 #define sftim_as_pts D_00211748
 

@@ -5,8 +5,8 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
 #define MWSFD_GetAdxtHn func_0015FCA0
-#define MWSFD_GetMvInf func_0015FB60
-#define MWSFD_GetPlyInf func_0015FB48
+#define MWSFD_GetMvInf query_movie_decoder_stream_info_unchecked_adapter
+#define MWSFD_GetPlyInf query_movie_decoder_stats_unchecked_adapter
 #define mwPlyGetAdxtHn func_0015F820
 #define mwPlySetAudioCh func_0015F998
 #define mwPlySetSpeed func_00160660

@@ -24,7 +24,7 @@ s32 sceSifCallRpc(sceSifClientData *cd, u32 fno, u32 mode, void *send, s32 ssize
                   void (*end_func)(void *), void *end_param);
 s32 SetAlarm(u16 time, void (*handler)(s32, u16, void *), void *arg);
 s32 SleepThread(void);
-s32 func_00115210(s32 thread);   /* wakes a thread from an interrupt handler */
+s32 interrupt_wakeup_thread_or_defer_current_thread_candidate(s32 thread);   /* wakes a thread from an interrupt handler */
 
 #define SDR_DEV 0x00000000       /* RPC ids of the two driver channels */
 #define SDR_GET 0x00000001
@@ -63,7 +63,7 @@ s32 printf(const char *fmt, ...);
 #else
 #define SDR_WARN(...) printf(__VA_ARGS__)
 #endif
-void func_001AC860(void);
+void clear_named_sound_bank_queue_and_bind_optional_scratch_candidate(void);
 void *memset(void *dst, s32 c, u32 n);
 
 #ifdef VERSION_F2
@@ -136,7 +136,7 @@ void sdr_initQue(void) {
 /* SdrDelayThread's alarm: wake the sleeping thread */
 // src: MH1-SYM 0x00214130
 void wait_alarm(s32 id, u16 time, void *thread) {
-    func_00115210((s32)thread);
+    interrupt_wakeup_thread_or_defer_current_thread_candidate((s32)thread);
     SYNC_EI();
 }
 
@@ -222,19 +222,19 @@ s32 SdrGetStateSend(u32 cmd, s32 arg) {
     return 0;
 }
 
-s32 func_001AB980(void) {
+s32 initialize_sdr_audio_control_and_named_sound_bank_request_state(void) {
     SdrInit();
     SdrGetStateSend(0x10, 0);
     D_0023BB0C = 0;
-    func_001AC860();
+    clear_named_sound_bank_queue_and_bind_optional_scratch_candidate();
     return 1;
 }
 
-void func_001AB9D0(void) {
-    func_001AB980();
+void delegate_engine_audio_and_named_bank_initialization(void) {
+    initialize_sdr_audio_control_and_named_sound_bank_request_state();
 }
 
-void func_001AC860(void) {
+void clear_named_sound_bank_queue_and_bind_optional_scratch_candidate(void) {
     memset(D_00295B40, 0, sizeof(D_00295B40));
     if (D_003065DC[0] != 0) {
         D_00295B48[0] = D_003065DC[0] + 0x80000;
@@ -242,7 +242,7 @@ void func_001AC860(void) {
 }
 
 /* Entry i: 0 when D_00295C34[i] is clear, 1 when its byte at D_00295B40 + 0xE4 is 2, else -1. */
-s32 func_001AC9A0(s32 i) {
+s32 query_named_sound_bank_request_absent_pending_or_installed_candidate(s32 i) {
     u8 *open = D_00295C34;
     u8 *rec = D_00295B40;
 
@@ -258,7 +258,7 @@ s32 func_001AC9A0(s32 i) {
 }
 
 /* Closes the streamed file (unk104) and clears the stream state. */
-void func_001AC9F0(void) {
+void close_pending_sound_bank_loader_and_reset_queue_context_candidate(void) {
     u8 *p = D_00295B40;
 
     if (D_00295C44[0] != 0) {
@@ -268,7 +268,7 @@ void func_001AC9F0(void) {
         ADXF_Close(*(s32 *)(p + 0x104));
 #endif
     }
-    func_001AC860();
+    clear_named_sound_bank_queue_and_bind_optional_scratch_candidate();
 }
 
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
@@ -417,7 +417,7 @@ s32 SdrSetOutputMode(s32 stereo) {
    and sent to the driver in one RPC. */
 
 /* A command with optional bytes: flags in the opcode's low bits say which follow. */
-s32 func_001A7580(u32 cmd, u8 a, u8 b, u16 c, u8 d) {
+s32 pack_sdr_se_command_with_optional_fields_candidate(u32 cmd, u8 a, u8 b, u16 c, u8 d) {
     u32 op = cmd >> 24;
     s32 len;
     s32 hasA = op & 1;
@@ -465,7 +465,7 @@ s32 func_001A7580(u32 cmd, u8 a, u8 b, u16 c, u8 d) {
 }
 
 /* Opcode 0x35: the command word and three more bytes. */
-s32 func_001A7660(SdrSlot *s) {
+s32 pack_sdr_word_and_low_three_payload_bytes_candidate(SdrSlot *s) {
     s32 sh;
     s32 n;
     u32 w;
@@ -581,7 +581,7 @@ s32 sending_req(SdrSlot *s) {
     }
     switch (grp) {
     case 0x00:
-        return func_001A7580(cmd, SLOT_U8(s, 4), SLOT_U8(s, 5), SLOT_U16(s, 6), SLOT_U8(s, 8));
+        return pack_sdr_se_command_with_optional_fields_candidate(cmd, SLOT_U8(s, 4), SLOT_U8(s, 5), SLOT_U16(s, 6), SLOT_U8(s, 8));
     case 0x20:
         if (op & 8) {
             if (op == 0x29) {
@@ -611,7 +611,7 @@ s32 sending_req(SdrSlot *s) {
             return makebuff8(cmd, 7, SLOT_U8(s, 4), SLOT_U8(s, 5), SLOT_U8(s, 6), 0);
         }
         if (op == 0x35) {
-            return func_001A7660(s);
+            return pack_sdr_word_and_low_three_payload_bytes_candidate(s);
         }
         return makebuff(cmd, 1);
     case 0x40:

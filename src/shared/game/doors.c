@@ -107,8 +107,8 @@ ItemObj *RoomObj_MakeThing(RoomObj *o);
 void RoomObj_AddCollision(RoomObj *o);
 ItemObj *ItemObj_Alloc(s32 at);
 void flmatInit(f32 *m);
-u8 func_00551690(u8 model);
-void func_005A79E0(u8 k, Mat44 *m);
+u8 resolve_resource_byte_id_table32(u8 model);
+void bind_model_slot_to_external_pose_and_copy_current_pose(u8 k, Mat44 *m);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void RoomObj_UpdatePos(RoomObj *o);
 void RoomObj_MakeAreas(RoomObj *o);
@@ -211,12 +211,12 @@ void RoomObj_LoadPlacements(void) {
         if ((size = file_size_query(name)) == 0) {
             return;
         }
-        if (func_0018D2A0(name, buf, size) == 0) {
+        if (read_requested_disc_file_bytes_using_uppercase_prefixed_path(name, buf, size) == 0) {
             return;
         }
     } else {
         sprintf(name, D_0070BE88, D_00306590.unk1A);
-        if (func_001A96E0(name, buf) == 0) {
+        if (load_current_scenario_member_by_name(name, buf) == 0) {
             return;
         }
     }
@@ -244,12 +244,12 @@ void RoomObj_LoadTypes(u16 room) {
         if ((size = file_size_query(name)) == 0) {
             return;
         }
-        if (func_0018D2A0(name, p, size) == 0) {
+        if (read_requested_disc_file_bytes_using_uppercase_prefixed_path(name, p, size) == 0) {
             return;
         }
     } else {
         sprintf(name, D_0070BEC8, room);
-        if (func_001A96E0(name, p) == 0) {
+        if (load_current_scenario_member_by_name(name, p) == 0) {
             return;
         }
     }
@@ -313,10 +313,10 @@ ItemObj *RoomObj_MakeThing(RoomObj *r) {
     o->index = r->index;
     if (o->flags & 8) {
         o->unk1 = 0;
-        k = func_00551690(o->model);
+        k = resolve_resource_byte_id_table32(o->model);
         D_00470930[k] = 1;
         if (k != 0xFF) {
-            func_005A79E0(k, (Mat44 *)o->mat);
+            bind_model_slot_to_external_pose_and_copy_current_pose(k, (Mat44 *)o->mat);
         }
     }
     func_00340310(0, o->rot[1], 0, o->mat);
@@ -352,8 +352,8 @@ void RoomObj_SetUpRoom(void) {
     }
 }
 
-/* (roomsets.c's func_0067B020 is static there; this copy serves the drafts here) */
-static s8 *func_0067B020(RoomObj *o) {
+/* (roomsets.c's resolve_room_grid_object_rotated_footprint_descriptor_candidate is static there; this copy serves the drafts here) */
+static s8 *resolve_room_grid_object_rotated_footprint_descriptor_candidate(RoomObj *o) {
     return (s8 *)&D_006EF480[D_00716000[(u16)o->type].model] + ((u16)o->unk14 & 3) * 4;
 }
 
@@ -391,7 +391,7 @@ void RoomObj_BuildBlockedGrid(void) {
                 x1 = x0 + o->unk1F[0];
                 y1 = y + o->unk1F[2];
             } else {
-                r = func_0067B020(o);
+                r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(o);
                 x0 = o->unk18 + r[0];
                 x1 = o->unk18 + r[2];
                 y = o->unk19 + r[1];

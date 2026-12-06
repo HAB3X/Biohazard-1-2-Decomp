@@ -6,7 +6,7 @@
    declaration here. */
 #define func_001493A0 MPSGET_Init
 #define func_001493A8 ADXRNA_SetOutPan
-#define func_0015D820 func_0013ED98
+#define func_0015D820 set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate
 
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0
 void func_001493A0() {

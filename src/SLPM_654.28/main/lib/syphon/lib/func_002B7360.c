@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define func_002BAA20 func_001865E0
-#define func_002BAA38 func_001865F8
+#define func_002BAA38 delegate_libmc2_card_geometry_probe
 int Libc_Strncmp__as_strncmp(const char *, const char *, int) __asm__("strncmp");
 typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0x80]; int f888; int f88C; int f890; int f894; } MC2Cache;
 typedef struct { char magic[0x1C]; char ver[0x14]; int f30; int f34; int f38; int f3C; char pad[0x130]; int f170; char pad2[0x10]; } MC2Super;
@@ -19,7 +19,7 @@ extern char D_00223450[];
 extern const char D_00223448[];
 extern int strcmp(const char *, const char *);
 extern int Libc_Strncmp__as_strncmp(const char *, const char *, int);
-extern int func_00188348(int);
+extern int test_libmc2_handle_dbc_dma_socket_ready_class(int);
 extern int func_002BAA38(int);
 extern int func_002BAA20(int, int *);
 extern int _sceMcpReadSysInfo(int);
@@ -38,7 +38,7 @@ int _sceMcFatGetInfo(int idx, MC2Info *info) {
     int t;
     int cl, cnt, i, lim, n;
 
-    if (!func_00188348(idx)) return 0x81010013;
+    if (!test_libmc2_handle_dbc_dma_socket_ready_class(idx)) return 0x81010013;
     if (info) {
         info->f4 = 0;
         info->type = 0;

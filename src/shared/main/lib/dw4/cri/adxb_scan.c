@@ -5,7 +5,7 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
 #define ADXPD_Finish ADXPD_Init
-#define SKG_Finish func_00124258
+#define SKG_Finish increment_adxb_key_module_reference_word_without_setup
 #define adxb_ahx_setextfunc ahxsetextfunc
 #include "dw4/cri/adxb_ob.h" /* Outbreak's layout */
 #include "dw4/cri/adxb.h"

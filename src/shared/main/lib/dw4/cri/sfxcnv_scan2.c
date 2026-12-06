@@ -17,6 +17,9 @@
 #define func_0017C448 sfxcnv_IsNeedUpdateTbl
 #endif
 #ifdef VERSION_F2   /* File 2's names for these */
+#define func_0017CF08 SFXLIB_Error
+#endif
+#ifdef VERSION_F2   /* File 2's names for these */
 #define func_0017C650 sfxcnv_MakeColAdjTbl
 #endif
 #include "dw4/cri/sfx_ob.h" /* Outbreak's layout */
@@ -111,4 +114,27 @@ void sfxcnv_MakeZ16Tbl(void *sfx, void *frm) {
 
 void sfxcnv_MakeZ32Tbl(void *sfx, void *frm) {
     SFXZ_MakeCnvZ32Tbl(*(int *)((char *)sfx + 0x24), *(int *)((char *)frm + 0x4C), *(int *)((char *)sfx + 0x3C));
+}
+
+extern char D_00222B20[]; /* the invalid-component-mode message */
+
+/* Whether the component mode's conversion doubles the picture's height (modes 33 and 257). */
+// src: DW4 src/cri/sfxcnv.c sfxcnv_IsCnvUpHalf
+int sfxcnv_IsCnvUpHalf(SfxHn *hn) {
+    switch (hn->compo) {
+    case 4097:
+        return 0;
+    case 33:
+    case 257:
+        return 1;
+    case 17:
+    case 49:
+    case 65:
+    case 241:
+        break;
+    default:
+        SFXLIB_Error(0, 0, D_00222B20);
+        break;
+    }
+    return 0;
 }

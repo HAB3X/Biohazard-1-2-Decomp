@@ -6,7 +6,7 @@
    declaration here. */
 
 #define kCopy D_0011D478
-#define setup func_0011D638
+#define setup SetSyscall_kernel_wrapper_candidate_0011D638
 #include "dw4/support/eekernel.h"
 #include "dw4/sony/libkernl.h"
 #define KSEG0_KERNEL ((int *)0x80000000)

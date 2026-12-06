@@ -19,7 +19,7 @@ typedef struct {
     u8 unkC[0x1C - 0xC];
     s32 unk1C;          /* 0x1C */
     f32 unk20[2];       /* 0x20 */
-    f32 range[2];       /* 0x28: (flag 0x20) its fade by distance (func_005906C0) */
+    f32 range[2];       /* 0x28: (flag 0x20) its fade by distance (camera_forward_halfspace_distance_ramp_factor_candidate) */
 } RoomLight;            /* 0x30 */
 
 typedef struct {
@@ -36,7 +36,7 @@ typedef struct {
     f32 unk4[2];        /* 0x4 */
 } RoomFx2;              /* 0xC */
 
-/* A light effect as func_00546B70 sets it up (an Obj250L). */
+/* A light effect as instantiate_scene_render_program_work_from_forty_eight_byte_descriptor_candidate sets it up (an Obj250L). */
 typedef struct {
     s16 a;
     s16 b;
@@ -88,7 +88,7 @@ typedef struct {
     f32 scale[3];       /* 0x0B4 */
     f32 unkC0[3];       /* 0x0C0 */
     u8 unkCC[0xF0 - 0xCC];
-    s16 frames[0x12];   /* 0x0F0: per channel (func_0055FBF0) */
+    s16 frames[0x12];   /* 0x0F0: per channel (interpolate_one_of_eighteen_work_parameters_and_wrap_its_independent_key_clock_candidate) */
     u8 unk114[0x130 - 0x114];
     f32 stepA;          /* 0x130 */
     f32 stepB;          /* 0x134 */
@@ -140,23 +140,23 @@ extern s8 D_0048BF88[];
    the channel's frame): scale, alpha, colour, turn, place and the rest. */
 extern f32 D_00239D44;
 
-void func_005470B0(Obj250L *p);
+void tick_scene_render_program_channels_atlas_offsets_attenuation_and_render_state_candidate(Obj250L *p);
 Obj250L *func_00620280(Obj250L *at, u8 list, s8 where);
-void func_00546B70(s32 i);
-Obj250L *func_00620BE0(Obj250L *at, void *update, u8 list, s8 where);
+void instantiate_scene_render_program_work_from_forty_eight_byte_descriptor_candidate(s32 i);
+Obj250L *create_render_work_with_callback_and_owner_candidate(Obj250L *at, void *update, u8 list, s8 where);
 void func_00547530(Obj250L *p);
 void func_003419F0(s32 a);
 void func_00547680(Obj250L *p);
-void func_0055FB20(Obj250L *p);
-void func_0055FBF0(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
+void set_work_visibility_from_selected_bit_of_global_effect_mask_candidate(Obj250L *p);
+void interpolate_one_of_eighteen_work_parameters_and_wrap_its_independent_key_clock_candidate(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
 void func_00347040(f32 x, f32 y, f32 *v, f32 *a, f32 *b);
-f32 func_005906C0(f32 near, f32 far, f32 *pos);
-void func_0018FA40(f32 x, f32 y, f32 z, f32 *m);
+f32 camera_forward_halfspace_distance_ramp_factor_candidate(f32 near, f32 far, f32 *pos);
+void add_matrix_translation_xyz_from_float_arguments(f32 x, f32 y, f32 z, f32 *m);
 void flmatGetTrans(f32 *out, const f32 *m);
 f32 Key_Interpolate(LightKey *keys, s32 frame, s32 n);
 
 #ifdef NON_MATCHING /* first draft; 114 instructions differ (original: 175) */
-void func_00546B70(s32 i) {
+void instantiate_scene_render_program_work_from_forty_eight_byte_descriptor_candidate(s32 i) {
     RoomLight *l;
     Obj250L *p;
     u8 *q;
@@ -172,7 +172,7 @@ void func_00546B70(s32 i) {
     }
     q = (u8 *)p;
     p->unk0 = 1;
-    p->update = func_005470B0;
+    p->update = tick_scene_render_program_channels_atlas_offsets_attenuation_and_render_state_candidate;
     p->unk4 = 0;
     p->draw = D_00341EB0;
     *(s32 *)(q + 0x44) = 0;
@@ -233,7 +233,7 @@ void func_00546B70(s32 i) {
 }
 #endif
 
-void func_00546EB0(void) {
+void initialize_scene_texture_frame_workers_or_first_static_texture_handle_candidate(void) {
     s32 i;
     RoomFx *f;
     Obj250L *p;
@@ -246,7 +246,7 @@ void func_00546EB0(void) {
             continue;
         }
         if (f->kind & 0x80) {
-            if ((p = func_00620BE0(NULL, func_00547530, 0, 1)) != NULL) {
+            if ((p = create_render_work_with_callback_and_owner_candidate(NULL, func_00547530, 0, 1)) != NULL) {
                 u8 *q = (u8 *)p;
 
                 q[0x13B] = f->kind & 0x7F;
@@ -267,14 +267,14 @@ void func_00546EB0(void) {
     }
 }
 
-void func_00546FE0(void) {
+void instantiate_scene_global_color_program_workers_candidate(void) {
     s32 i;
     RoomFx2 *f;
     Obj250L *p;
     s32 k;
 
     for (i = 0, f = D_003632F0; i < D_003639A4[0]; i++, f++) {
-        p = func_00620BE0(NULL, func_00547680, 0, 1);
+        p = create_render_work_with_callback_and_owner_candidate(NULL, func_00547680, 0, 1);
         if (p != NULL) {
             u8 *q = (u8 *)p;
 
@@ -295,13 +295,13 @@ void func_00546FE0(void) {
     }
 }
 
-void func_00546E30(void) {
+void initialize_scene_texture_color_and_render_program_workers_candidate(void) {
     s32 i;
 
-    func_00546EB0();
-    func_00546FE0();
+    initialize_scene_texture_frame_workers_or_first_static_texture_handle_candidate();
+    instantiate_scene_global_color_program_workers_candidate();
     for (i = 0; i < D_003639A0[0]; i++) {
-        func_00546B70(i);
+        instantiate_scene_render_program_work_from_forty_eight_byte_descriptor_candidate(i);
     }
     if (D_0023BB98 == 1 || D_0023BB94 != 0) {
         D_0048AE9C[0] = -1;
@@ -317,7 +317,7 @@ static inline s32 S32Val(s32 v) {
 
 #pragma optimization_level 4
 
-void func_005470B0(Obj250L *p0) {
+void tick_scene_render_program_channels_atlas_offsets_attenuation_and_render_state_candidate(Obj250L *p0) {
     LightFx *p = (LightFx *)p0;
     s32 *dl;
     s32 i;
@@ -384,7 +384,7 @@ void func_005470B0(Obj250L *p0) {
     if (p->group != 0) {
         for (i = 0; i < d->groups[p->group - 1].n; i++) {
             e = &d->parts[d->groups[p->group - 1].first + S32Val(i)];
-            func_0055FBF0(p, d, e->c, e->b, e->a);
+            interpolate_one_of_eighteen_work_parameters_and_wrap_its_independent_key_clock_candidate(p, d, e->c, e->b, e->a);
         }
     }
     p->col[3] *= p->unk198;
@@ -437,7 +437,7 @@ void func_005470B0(Obj250L *p0) {
     if (l->flags & 0x20) {
         if (p->mtx != NULL) {
             flmatCopy((f32 *)&m, (f32 *)p->mtx);
-            func_0018FA40(p->pos[0], p->pos[1], p->pos[2], (f32 *)&m);
+            add_matrix_translation_xyz_from_float_arguments(p->pos[0], p->pos[1], p->pos[2], (f32 *)&m);
             w[0] = m.m[3][0];
             w[1] = m.m[3][1];
             w[2] = m.m[3][2];
@@ -446,7 +446,7 @@ void func_005470B0(Obj250L *p0) {
             w[1] = p->pos[1];
             w[2] = p->pos[2];
         }
-        f = func_005906C0(l->range[0], l->range[1], w);
+        f = camera_forward_halfspace_distance_ramp_factor_candidate(l->range[0], l->range[1], w);
         if (!f) {
             p->visible = 0;
             return;
@@ -455,7 +455,7 @@ void func_005470B0(Obj250L *p0) {
         p->col[3] *= f;
     }
 end:
-    func_0055FB20(p0);
+    set_work_visibility_from_selected_bit_of_global_effect_mask_candidate(p0);
 }
 
 #pragma pop
@@ -488,7 +488,7 @@ f32 Key_Interpolate(LightKey *keys, s32 frame, s32 n) {
     return lo->a + (f32)(key_value(hi) - key_value(lo)) * ((f32)(frame - lo->b) / (f32)(hi->b - lo->b));
 }
 
-void func_0055FBF0(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k) {
+void interpolate_one_of_eighteen_work_parameters_and_wrap_its_independent_key_clock_candidate(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k) {
     f32 f = Key_Interpolate(&d->keys[k], p->frames[ch], n);
     LightKey *key;
 
@@ -570,7 +570,7 @@ void func_0055FBF0(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k) {
 }
 
 /* Sets the three floats at 4 of o's model's D_004BEEF0 entry. */
-void func_005A8160(void *o, f32 x, f32 y, f32 z) {
+void set_three_model_instance_scale_fields_by_owner_model_id(void *o, f32 x, f32 y, f32 z) {
     u8 *e = D_004BEEF0[FIELD(FIELD(o, void *, 0x34), u16, 0x8)];
 
     FIELD(e, f32, 0x4) = x;

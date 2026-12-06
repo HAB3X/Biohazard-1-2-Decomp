@@ -29,7 +29,7 @@ void clr_move_work(void) {
 u32 strlen(const char *s);
 
 /* The same code as func_006AB960, other symbols. */
-void func_00599C10(s8 *src, s8 *dst) {
+void decode_xor_ff_obfuscated_terminated_string(s8 *src, s8 *dst) {
     s32 n = strlen((char *)src);
     s32 i;
 

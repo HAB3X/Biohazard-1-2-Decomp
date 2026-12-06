@@ -8,9 +8,9 @@
 extern NetListLine *D_005DB930[];
 extern char D_005F1338[], D_005F1398[], f2_D_005F13A0[], D_005F13A8[];
 
-void func_001B4350(s32);
-void func_001B5F80(s32);
-void func_001B6310(char *, char *);
+void set_active_font_control_word_a0_candidate(s32);
+void set_active_font_draw_order_second_entry_candidate(s32);
+void copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(char *, char *);
 void func_001C2250(s32, s32, char *, s32);
 void ui_draw_set_color(s32);
 void ui_draw_set_size(s32);
@@ -71,8 +71,8 @@ u8 kind;
         color = -0x1E;
         break;
     }
-    func_001B4350(1);
-    func_001B5F80(color);
+    set_active_font_control_word_a0_candidate(1);
+    set_active_font_draw_order_second_entry_candidate(color);
 }
 
 /* Draws a message line; a D_005F1398 mark in it is replaced by the string D_005F1338 (converted unless 0x3137DD is
@@ -95,7 +95,7 @@ void draw_message_line(s16 x, s16 y, char *msg) {
         rest = p + 2;
         strcpy(mark, D_005F1338);
         if (D_00306590.unk3D == 0) {
-            func_001B6310(mark, name);
+            copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(mark, name);
         } else {
             strcpy(name, mark);
         }

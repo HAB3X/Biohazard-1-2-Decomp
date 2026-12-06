@@ -167,3 +167,28 @@ void ADXB_CopyExtraBufSte(short *buffer, int offset, int second, int count)  {
 void ADXB_CopyExtraBufMono(short *buffer, int offset, int unused, int count)  {
     memcpy2(buffer, buffer + offset, count);
 }
+
+void ADXB_EvokeDecode(AdxbObj *w) __asm__("admit_ADXB_predictor_block_count_against_input_output_and_sample_budgets_candidate"); /* likely: ADXB_EvokeDecode (high; DW4's code) */
+void ADXB_EndDecode(AdxbObj *w) __asm__("collect_ADX_predictor_result_and_copy_PCM_wrap_overflow_candidate");   /* likely: ADXB_EndDecode (high; DW4's code) */
+
+/* One step of an ADX block decoder: starts a decode into the output's free space when idle, and hands the
+   decoded samples on when the PDEC unit is done. */
+// src: DW4 src/cri/adxb.c ADXB_ExecOneAdx
+void ADXB_ExecOneAdx(AdxbObj *w) {
+    if (w->stat == 1) {
+        if (ADXPD_GetStat(w->xpd) == 0) {
+            w->getwrfunc(w->getwrobj, &w->dp.wpos, &w->dp.nroom, &w->dp.lp_nsmpl);
+            ADXB_EvokeDecode(w);
+            w->stat = 2;
+        }
+    }
+    if (w->stat == 2) {
+        ADXPD_ExecHndl(w->xpd);
+        if (ADXPD_GetStat(w->xpd) == 3) {
+            ADXB_EndDecode(w);
+            ADXPD_Reset(w->xpd);
+            w->addwrfunc(w->addwrobj, w->ndeclen, w->ndecsmpl);
+            w->stat = 3;
+        }
+    }
+}

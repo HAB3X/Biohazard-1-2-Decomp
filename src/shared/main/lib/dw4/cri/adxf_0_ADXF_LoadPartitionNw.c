@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
-#define ADXF_LoadPartitionNw func_00128400
+#define ADXF_LoadPartitionNw begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero
 #define adxf_ldptnw_work D_001EF7C0
 #include "dw4/string.h"
 #include "dw4/cri/cri_adxf.h"

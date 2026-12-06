@@ -57,7 +57,7 @@ typedef struct ItemObj {
     u8 slot;            /* 0x006: its place in the pool */
     u8 unk7;
     u8 glint;           /* 0x008: 0 waiting, 1 shining (ItemObj_UpdateGlint) */
-    u8 anim;            /* 0x009: 0 start, 1 playing (func_00682230) */
+    u8 anim;            /* 0x009: 0 start, 1 playing (tick_owned_weapon_instance_six_parts_six_wmd_channels_and_matrices_candidate) */
     u8 unkA[0xE - 0xA];
     s16 unkE;           /* 0x00E */
     s16 frame;          /* 0x010: of its animation */

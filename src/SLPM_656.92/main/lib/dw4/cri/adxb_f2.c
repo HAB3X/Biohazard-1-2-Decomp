@@ -4,8 +4,8 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
-#define ADXB_Finish func_00124460
-#define ADXPD_Finish func_00134A50
+#define ADXB_Finish initialize_ADXB_decoder_pools_and_clear_sixteen_decoder_objects_candidate
+#define ADXPD_Finish initialize_sixteen_ADX_predictor_context_pool_candidate
 #define SKG_Finish func_001241D8
 #include "dw4/cri/adxb_ob.h" /* Outbreak's layout */
 #include "dw4/cri/adxb.h"

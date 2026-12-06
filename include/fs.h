@@ -6,7 +6,7 @@
 /* An AFS archive used as a partition: ROMDATA.AFS (the game's common files) or the current room's
    archive. Files are looked up by name in the archive's name table. */
 typedef struct {
-    s32 kind;           /* 0x00: 0 names are XOR-0xFF strings (func_001AA320), else 16-byte names */
+    s32 kind;           /* 0x00: 0 names are XOR-0xFF strings (find_normalized_archive_name_in_complemented_string_pointer_table_candidate), else 16-byte names */
     s32 unk4;
     void *ptinfo;       /* 0x08: the partition's table of contents */
     void *names;        /* 0x0C */

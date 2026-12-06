@@ -120,44 +120,44 @@ extern Thing D_003FFCA0[50];
 extern EffectKindF D_006D5660[];
 
 void *memset(void *p, s32 c, u32 n);
-void func_006203B0(Obj250L *p, u8 list);
-void func_00620420(Obj250L *p, u8 list);
-void func_006204E0(Obj250L *at, Obj250L *p, u8 list);
-void func_00620490(Obj250L *at, Obj250L *p, u8 list);
-s16 func_003426E0(s32 id);     /* s32: func_00620B70 extends its s16 id for the call */
-void func_006216E0(Obj250L *p, s16 kind);
+void append_render_work_to_bank_tail(Obj250L *p, u8 list);
+void prepend_render_work_to_bank_head(Obj250L *p, u8 list);
+void insert_render_work_before_anchor(Obj250L *at, Obj250L *p, u8 list);
+void insert_render_work_after_anchor(Obj250L *at, Obj250L *p, u8 list);
+s16 func_003426E0(s32 id);     /* s32: create_render_work_for_resolved_resource_candidate extends its s16 id for the call */
+void initialize_render_work_resource_and_unit_parameters(Obj250L *p, s16 kind);
 EffectPart *func_00620610(void);
 void func_00620670(EffectPart *e);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void func_00340410(f32 *out, const f32 *a, const f32 *b);
-void func_00556CE0(Obj250L *p);
+void update_region_admitted_effect_from_character_joint_with_table_height_offset(Obj250L *p);
 void flmatCopy(Mat44 *dst, const Mat44 *src);
-void func_006217F0(Obj250L *p);
-void func_005AFD60(s16 kind, Mat44 *m, f32 *ofs, s16 c);
-void func_00622DD0(Obj250L *p);
+void update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes(Obj250L *p);
+void spawn_effect_by_id_palette_with_optional_vector_and_counter_candidate(s16 kind, Mat44 *m, f32 *ofs, s16 c);
+void periodically_emit_effect7_at_owner_floor_when_status_and_room_admit(Obj250L *p);
 void flmatInit(Mat44 *m);
 void flmatCopy33(Mat44 *dst, Mat44 *src);
-void func_00622F00(Obj250L *p);
+void update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate(Obj250L *p);
 void func_005B99B0(Obj250L *p);
 void func_00620530(Obj250L *p);
 void func_005BA250(Obj250L *p);
-void func_00622660(Obj250L *p);
+void sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw(Obj250L *p);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-s16 func_005C1210(s32 slot);
+s16 get_resource_action_class_as_signed_byte_adapter_candidate(s32 slot);
 ItemInfo *ItemSlot_GetInfo(s32 i);
-u8 func_00556070(DrawObjFull *o, s32 slot, s32 kind);
-s32 func_008330E0(DrawObjFull *o);
+u8 select_actor_inventory_slot_compatible_with_resource_candidate(DrawObjFull *o, s32 slot, s32 kind);
+s32 single_actor_special_reason_or_slot_flag(DrawObjFull *o);
 void func_00346E40(DrawObjFull *o, s32 bone, Thing *t, u8 at, s16 *angle);
 void func_00346BB0(s16 *v, s32 to, s32 step);
-void func_00553170(Obj250L *t);
+void add_rotated_local_velocity_to_pose_work_xyz(Obj250L *t);
 void func_00554810(Obj250L *p);
-void func_001B7A70(s32 a, s32 b, u8 c, s32 d, s32 e, s32 f, u8 g);
-void func_0055D7E0(Obj250L *e);
+void attenuate_spatial_sound_then_request_or_change_candidate(s32 a, s32 b, u8 c, s32 d, s32 e, s32 f, u8 g);
+void dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers(Obj250L *e);
 void flmatRotY33(Mat44 *m, f32 a);
-void func_00552BA0(Obj250L *e);
-void func_00680330(void *owner, Vec3 *pos);
-u8 func_00621060(Obj250L *p, EffectPart *part, s16 id, s16 a);
+void clear_pose_work_active_and_render_flags_then_return_pool_record(Obj250L *e);
+void construct_action_two_substate_b_bound_orange_primary_light_candidate(void *owner, Vec3 *pos);
+u8 sample_child_transform_with_flags_and_actor_offsets_candidate(Obj250L *p, EffectPart *part, s16 id, s16 a);
 
 /* A free effect in list (where: 0 first, 1 last, 2 after at, 3 before at). */
 Obj250L *func_00620280(Obj250L *at, u8 list, s8 where) {
@@ -176,16 +176,16 @@ Obj250L *func_00620280(Obj250L *at, u8 list, s8 where) {
         D_0023BDCC[list]++;
         switch (where) {
         case 0:
-            func_006203B0(p, list);
+            append_render_work_to_bank_tail(p, list);
             break;
         case 1:
-            func_00620420(p, list);
+            prepend_render_work_to_bank_head(p, list);
             break;
         case 2:
-            func_006204E0(at, p, list);
+            insert_render_work_before_anchor(at, p, list);
             break;
         case 3:
-            func_00620490(at, p, list);
+            insert_render_work_after_anchor(at, p, list);
             break;
         }
     }
@@ -197,7 +197,7 @@ Obj250L *func_00620280(Obj250L *at, u8 list, s8 where) {
 
 #pragma optimization_level 4
 
-void func_006203B0(Obj250L *p, u8 list) {
+void append_render_work_to_bank_tail(Obj250L *p, u8 list) {
     if (D_0023BDD8[list] == NULL && D_0023BDD0[list] == NULL) {
         D_0023BDD0[list] = p;
         D_0023BDD8[list] = p;
@@ -216,7 +216,7 @@ void func_006203B0(Obj250L *p, u8 list) {
 
 #pragma optimization_level 4
 
-void func_00620420(Obj250L *p, u8 list) {
+void prepend_render_work_to_bank_head(Obj250L *p, u8 list) {
     if (D_0023BDD8[list] == NULL && D_0023BDD0[list] == NULL) {
         D_0023BDD0[list] = p;
         D_0023BDD8[list] = p;
@@ -231,7 +231,7 @@ void func_00620420(Obj250L *p, u8 list) {
 #pragma pop
 
 /* Puts p before at in list. */
-void func_00620490(Obj250L *at, Obj250L *p, u8 list) {
+void insert_render_work_after_anchor(Obj250L *at, Obj250L *p, u8 list) {
     if (at->prev == NULL) {
         p->prev = NULL;
         p->next = at;
@@ -246,7 +246,7 @@ void func_00620490(Obj250L *at, Obj250L *p, u8 list) {
 }
 
 /* Puts p after at in list. */
-void func_006204E0(Obj250L *at, Obj250L *p, u8 list) {
+void insert_render_work_before_anchor(Obj250L *at, Obj250L *p, u8 list) {
     if (at->next == NULL) {
         p->next = NULL;
         p->prev = at;
@@ -261,13 +261,13 @@ void func_006204E0(Obj250L *at, Obj250L *p, u8 list) {
 }
 
 /* A new effect of model id (none when it isn't loaded). */
-Obj250L *func_00620B70(s16 id) {
+Obj250L *create_render_work_for_resolved_resource_candidate(s16 id) {
     Obj250L *p;
     s16 k = func_003426E0(id);
 
     if (k != -1) {
         if ((p = func_00620280(NULL, 0, 1)) != NULL) {
-            func_006216E0(p, k);
+            initialize_render_work_resource_and_unit_parameters(p, k);
         }
         return p;
     }
@@ -275,7 +275,7 @@ Obj250L *func_00620B70(s16 id) {
 }
 
 /* Starts an effect from its definition: a part for each (made when there is room). */
-void func_00620C50(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask) {
+void initialize_render_work_child_matrix_records_candidate(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask) {
     EffectPartTab *tab = (EffectPartTab *)p->partIds;
     EffectPart *e;
     s32 i;
@@ -308,7 +308,7 @@ void func_00620C50(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask) {
 }
 
 /* Frees effect p's parts. */
-void func_00621540(Obj250L *p) {
+void release_render_work_child_matrix_records_candidate(Obj250L *p) {
     EffectPartTab *tab = (EffectPartTab *)p->partIds;
     s32 i;
 
@@ -318,7 +318,7 @@ void func_00621540(Obj250L *p) {
 }
 
 /* t's matrix from its angles and position. */
-void func_00621710(Thing *t) {
+void build_render_work_matrix_from_short_angles_and_position_candidate(Thing *t) {
     func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
     t->mtx[12] = t->pos[0];
     t->mtx[13] = t->pos[1];
@@ -327,7 +327,7 @@ void func_00621710(Thing *t) {
 }
 
 /* Gives effect p and its parts the colour (r, g, b) at full strength (flag 0x40). */
-void func_00621770(Obj250L *p, f32 r, f32 g, f32 b) {
+void set_render_work_and_children_three_float_parameter_override_candidate(Obj250L *p, f32 r, f32 g, f32 b) {
     EffectPartTab *tab;
     EffectPart *e;
     s32 i;
@@ -360,7 +360,7 @@ void func_00621770(Obj250L *p, f32 r, f32 g, f32 b) {
 
 /* o is knocked down: facing the hit (from model point 0x874) or not picks the motion; already
    hurt (unk544) or out (status 0x80) it goes to action 3 step 0x11 / 0x10 instead. */
-void func_006214C0(u8 *o, Obj250L *e, f32 s) {
+void adjust_child_position_relative_to_camera_candidate(u8 *o, Obj250L *e, f32 s) {
     f32 dir[4];
 
     func_00340410(dir, D_00306338, (f32 *)((u8 *)e + 0x24));
@@ -372,15 +372,15 @@ void func_006214C0(u8 *o, Obj250L *e, f32 s) {
 
 #pragma pop
 
-/* e's colour from D_0048BE14 (func_00621770), its 0xA8 from the fourth, flag 0x100. */
+/* e's colour from D_0048BE14 (set_render_work_and_children_three_float_parameter_override_candidate), its 0xA8 from the fourth, flag 0x100. */
 void func_005BA250(Obj250L *e) {
-    func_00621770(e, D_0048BE14[0], D_0048BE14[1], D_0048BE14[2]);
+    set_render_work_and_children_three_float_parameter_override_candidate(e, D_0048BE14[0], D_0048BE14[1], D_0048BE14[2]);
     FIELD(e, f32, 0xA8) = D_0048BE14[3];
     e->unk23E |= 0x100;
 }
 
 /* Sets an effect's kind and its variant (-1: a random one of the kind's). */
-void func_00621600(Obj250L *p, u16 id, s16 variant) {
+void select_render_work_resource_variant_candidate(Obj250L *p, u16 id, s16 variant) {
     s8 *counts = D_00363BB0;
     u8 *first = D_003639B0;
 
@@ -396,7 +396,7 @@ void func_00621600(Obj250L *p, u16 id, s16 variant) {
 }
 
 /* The definition (and its parts) of effect n. */
-void func_00560400(s32 unused, void **out, s32 n) {
+void resolve_global_scene_track_header_and_relative_group_pointer(s32 unused, void **out, s32 n) {
     s32 *def = (s32 *)(D_0036396C[0] + n * 0x14);
     u8 *part = D_0036396C[0] + def[0];
 
@@ -405,7 +405,7 @@ void func_00560400(s32 unused, void **out, s32 n) {
 }
 
 /* (Room 0x18) three of effect 0x21 around a player. */
-void func_00556BD0(DrawObjFull *player) {
+void construct_up_to_three_parent_bound_resource21_effect_variants_in_scenario18(DrawObjFull *player) {
     void *def[2];
     void *d0;
     void *d1;
@@ -422,17 +422,17 @@ void func_00556BD0(DrawObjFull *player) {
         if ((p = func_00620280(NULL, 0, 1)) == NULL) {
             return;
         }
-        func_00621600(p, 0x21, 0);
-        func_00560400((s32)p, def, (u16)p->unk206);
+        select_render_work_resource_variant_candidate(p, 0x21, 0);
+        resolve_global_scene_track_header_and_relative_group_pointer((s32)p, def, (u16)p->unk206);
         d0 = def[0];
         d1 = def[1];
-        p->update = func_00556CE0;
+        p->update = update_region_admitted_effect_from_character_joint_with_table_height_offset;
         p->kind = 0xC;
         p->draw = D_00343030;
         p->mtx = NULL;
         p->target = player;
         p->flags = 0x1AB93;
-        func_00620C50(p, d0, d1, -1);
+        initialize_render_work_child_matrix_records_candidate(p, d0, d1, -1);
         p->unk5 = i;
         p->unk1FF = 0;
     }
@@ -440,15 +440,15 @@ void func_00556BD0(DrawObjFull *player) {
 
 /* A new effect id (variant) with flags and update, at ofs (from m when given: the effect keeps
    a copy of it); mask says which of its parts show. */
-Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update) {
+Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update) {
     void *def[2];
     EffectDef *d;
     EffectPartDef *parts;
     Obj250L *p;
 
-    if ((p = func_00620B70(id)) != NULL) {
-        func_00621600(p, id, variant);
-        func_00560400((s32)p, def, (u16)p->unk206);
+    if ((p = create_render_work_for_resolved_resource_candidate(id)) != NULL) {
+        select_render_work_resource_variant_candidate(p, id, variant);
+        resolve_global_scene_track_header_and_relative_group_pointer((s32)p, def, (u16)p->unk206);
         d = def[0];
         parts = def[1];
         p->update = update;
@@ -463,26 +463,26 @@ Obj250L *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 fl
             p->mtx = &p->unk50;
         }
         p->flags = flags | 0xA000;
-        func_00620C50(p, d, parts, mask);
+        initialize_render_work_child_matrix_records_candidate(p, d, parts, mask);
     }
     return p;
 }
 
-/* func_00620DB0 with func_006217F0 as the update. */
-Obj250L *func_00620DA0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags) {
-    return func_00620DB0(m, ofs, mask, id, variant, flags, func_006217F0);
+/* create_child_render_work_and_optional_parent_matrix_candidate with update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes as the update. */
+Obj250L *create_child_render_work_with_default_callback_tail_adapter_candidate(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags) {
+    return create_child_render_work_and_optional_parent_matrix_candidate(m, ofs, mask, id, variant, flags, update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes);
 }
 
 /* Effect kind (its mask from D_006DE480) on matrix m at ofs (or 0), its 0xC set to c. */
 #ifdef NON_MATCHING   /* 7 off: kind is passed on unextended (as an s16 parameter would be) yet indexes the table */
-void func_005AFD60(s16 kind, Mat44 *m, f32 *ofs, s16 c) {
+void spawn_effect_by_id_palette_with_optional_vector_and_counter_candidate(s16 kind, Mat44 *m, f32 *ofs, s16 c) {
     f32 zero[3] = {0};
     Obj250L *e;
 
     if (ofs == NULL) {
         ofs = zero;
     }
-    e = func_00620DA0(m, ofs, D_006DE480[kind], kind, 0, 0x1A193);
+    e = create_child_render_work_with_default_callback_tail_adapter_candidate(m, ofs, D_006DE480[kind], kind, 0, 0x1A193);
     if (e != NULL) {
         e->unkC = c;
     }
@@ -490,14 +490,14 @@ void func_005AFD60(s16 kind, Mat44 *m, f32 *ofs, s16 c) {
 #endif
 
 /* (A poisoned player) its effect. */
-void func_005AEDB0(DrawObjFull *player) {
+void construct_context_attached_type15_effect_with_random_counter_candidate(DrawObjFull *player) {
     Obj250L *p;
 
-    if ((p = func_00620B70(7)) != NULL) {
-        func_00621600(p, 7, -1);
+    if ((p = create_render_work_for_resolved_resource_candidate(7)) != NULL) {
+        select_render_work_resource_variant_candidate(p, 7, -1);
         p->unk0 = 1;
         p->unk1 = 0;
-        p->update = func_00622DD0;
+        p->update = periodically_emit_effect7_at_owner_floor_when_status_and_room_admit;
         p->draw = D_00341EB0;
         p->kind = 0x15;
         p->unk4 = 0;
@@ -535,13 +535,13 @@ void func_005AEA90(ItemObj *o, s8 quiet) {
     switch (o->id) {
     case 0x72:
         ofs[1] = D_00239CE8;
-        e = func_00620DB0(&m, ofs, 0, 0x27, 0, 0x1A193, func_00622F00);
+        e = create_child_render_work_and_optional_parent_matrix_candidate(&m, ofs, 0, 0x27, 0, 0x1A193, update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
         kind = 0;
         n = 1;
         break;
     case 0x3200:
         ofs[1] = -1.0f;
-        e = func_00620DB0(&m, ofs, 0xFFFF, 0x7F, 0, 0x1A193, func_00622F00);
+        e = create_child_render_work_and_optional_parent_matrix_candidate(&m, ofs, 0xFFFF, 0x7F, 0, 0x1A193, update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
         kind = 6;
         n = 1;
         if (quiet == 0) {
@@ -552,14 +552,14 @@ void func_005AEA90(ItemObj *o, s8 quiet) {
     case 0x1C:
         ofs[1] = D_00239D00;
         ofs[2] = D_00239D04;
-        e = func_00620DB0(&m, ofs, 0, 0x44, 0, 0x1A193, func_00622F00);
+        e = create_child_render_work_and_optional_parent_matrix_candidate(&m, ofs, 0, 0x44, 0, 0x1A193, update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
         kind = 3;
         n = 0xE;
         break;
     case 0x1D:
         ofs[1] = D_00239D08;
         ofs[2] = 3.5f;
-        e2 = func_00620DB0(&m, ofs, 0, 0x40, 0, 0x1A193, func_00622F00);
+        e2 = create_child_render_work_and_optional_parent_matrix_candidate(&m, ofs, 0, 0x40, 0, 0x1A193, update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
         if (e2 != NULL) {
             e2->target = o;
             e2->unk1FF = 4;
@@ -568,21 +568,21 @@ void func_005AEA90(ItemObj *o, s8 quiet) {
         }
         ofs[1] = D_00239D00;
         ofs[2] = D_00239D04;
-        e = func_00620DB0(&m, ofs, 0x20, 0x3F, 0, 0x1A193, func_00622F00);
+        e = create_child_render_work_and_optional_parent_matrix_candidate(&m, ofs, 0x20, 0x3F, 0, 0x1A193, update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
         kind = 3;
         n = 0x4E;
         break;
     case 0x135:
         ofs[1] = D_00239D00;
         ofs[2] = D_00239D04;
-        e = func_00620DB0(&m, ofs, 0, 0x43, 0, 0x1A193, func_00622F00);
+        e = create_child_render_work_and_optional_parent_matrix_candidate(&m, ofs, 0, 0x43, 0, 0x1A193, update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
         kind = 3;
         n = 0xE;
         break;
     case 0x75:
         ofs[0] = D_00239D0C;
         ofs[1] = D_00239D10;
-        e = func_00620DB0(&m, ofs, 0, 0x91, 0, 0x1A193, func_00622F00);
+        e = create_child_render_work_and_optional_parent_matrix_candidate(&m, ofs, 0, 0x91, 0, 0x1A193, update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
         kind = 5;
         if (e != NULL) {
             e->unkEC = 10.0f;
@@ -600,7 +600,7 @@ void func_005AEA90(ItemObj *o, s8 quiet) {
 }
 
 /* Starts t's effect n (a kind 0x32 effect following t), except for type 1's flagged variants. */
-void func_005AF010(Thing *t, s8 n) {
+void construct_actor_attached_type32_effect_unless_definition_excludes_candidate(Thing *t, s8 n) {
     Obj250L *p;
 
     if (t->kind == 1 && D_00357500[1].defs[t->def].unk5 == 1) {
@@ -711,7 +711,7 @@ void func_005B99B0(Obj250L *e) {
         }
         r = func_001ADEF0(1);
         if (fl & 1) {
-            x = func_00620DB0(NULL, c, D_006DE4B6[0], 0x36, 0, 0x1A193, func_00622660);
+            x = create_child_render_work_and_optional_parent_matrix_candidate(NULL, c, D_006DE4B6[0], 0x36, 0, 0x1A193, sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw);
             if (x != NULL) {
                 *(SplashVec *)x->unkB4 = *(SplashVec *)d->vel;
                 x->unk92 = r;
@@ -721,7 +721,7 @@ void func_005B99B0(Obj250L *e) {
             }
         }
         if (fl & 2) {
-            x = func_00620DB0(NULL, c, D_006DE4B3[0], 0x33, 0, 0x1A193, func_00622660);
+            x = create_child_render_work_and_optional_parent_matrix_candidate(NULL, c, D_006DE4B3[0], 0x33, 0, 0x1A193, sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw);
             if (x != NULL) {
                 *(SplashVec *)x->unkB4 = *(SplashVec *)d->vel;
                 x->unk23E = 4;
@@ -733,7 +733,7 @@ void func_005B99B0(Obj250L *e) {
 }
 #endif
 
-void func_0055FB20(Obj250L *p) {
+void set_work_visibility_from_selected_bit_of_global_effect_mask_candidate(Obj250L *p) {
     if (D_003AEF6C[0] & (1 << p->unk30)) {
         p->unk1 = 1;
     } else {
@@ -742,9 +742,9 @@ void func_0055FB20(Obj250L *p) {
 }
 
 /* Whether o can load the weapon in slot now (not full, and ammunition of its kinds at hand,
-   func_00556070). */
-s32 func_005561A0(DrawObjFull *o, s32 slot) {
-    u16 w = func_005C1210(slot);
+   select_actor_inventory_slot_compatible_with_resource_candidate). */
+s32 test_resource_below_capacity_and_available_compatible_inventory_quantity(DrawObjFull *o, s32 slot) {
+    u16 w = get_resource_action_class_as_signed_byte_adapter_candidate(slot);
     s16 n;
 
     if (o->unkBA0 & 8) {
@@ -760,13 +760,13 @@ s32 func_005561A0(DrawObjFull *o, s32 slot) {
     switch (D_006E5940[w].flags & 0x1E0) {
     case 0x20:
     case 0x40:
-        if (func_00556070(o, slot, 0xC) != 0xFF) {
+        if (select_actor_inventory_slot_compatible_with_resource_candidate(o, slot, 0xC) != 0xFF) {
             break;
         }
         /* fall through */
     case 0x80:
     case 0x100:
-        if (func_00556070(o, slot, 1) != 0xFF) {
+        if (select_actor_inventory_slot_compatible_with_resource_candidate(o, slot, 1) != 0xFF) {
             break;
         }
         return 0;
@@ -790,7 +790,7 @@ void Angle_Ease(s16 *out, s16 *v, s16 *to, f32 a, f32 b);
    easing toward it (from the model's bone 0x84C to the thing's bone 0x551, 80 lower for weapons with flag
    0x1000000). */
 #ifdef VERSION_F2
-void func_00556800(DrawObjFull *o, s32 smooth) {
+void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth) {
     f32 from[3];
     f32 to[3];
     s16 angle[4];
@@ -804,7 +804,7 @@ void func_00556800(DrawObjFull *o, s32 smooth) {
     if (o->kind != D_0048BF60.unk1D) {
         return;
     }
-    if (is_idle() == 1 && o->unkB9C && func_008330E0(o)) {
+    if (is_idle() == 1 && o->unkB9C && single_actor_special_reason_or_slot_flag(o)) {
         o->unkBC8 = 0;
         return;
     }
@@ -866,7 +866,7 @@ void func_00556800(DrawObjFull *o, s32 smooth) {
     }
 }
 #else
-void func_00556800(DrawObjFull *o, s32 smooth) {
+void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth) {
     s16 angle[4];
 
     Thing *t;
@@ -882,7 +882,7 @@ void func_00556800(DrawObjFull *o, s32 smooth) {
     }
 
     if (is_idle() == 1 && o->isNpc) {
-        if (func_008330E0(o)) {
+        if (single_actor_special_reason_or_slot_flag(o)) {
             o->unkBC8 = 0;
 
             return;
@@ -947,7 +947,7 @@ void func_00556800(DrawObjFull *o, s32 smooth) {
 
 /* Moves t by its unkC0 vector turned by its rotation. */
 #ifdef NON_MATCHING   /* the original loads the vector's y and z before the position's (6 off) */
-void func_00553170(Obj250L *t) {
+void add_rotated_local_velocity_to_pose_work_xyz(Obj250L *t) {
     Mat44 m;
     f32 v[3];
 
@@ -973,18 +973,18 @@ void func_00554740(Obj250L *p, s32 k, s32 b, DrawObjFull *owner) {
     p->unk32[1] = owner->unkB98;
     p->flags = D_006D5660[k].flags;
     p->target = owner;
-    func_00621600(p, D_006D5660[k].id, 0);
-    func_00560400((s32)p, def, (u16)p->unk206);
-    func_00620C50(p, def[0], def[1], (p->flags & 0x800) ? 0 : -1);
+    select_render_work_resource_variant_candidate(p, D_006D5660[k].id, 0);
+    resolve_global_scene_track_header_and_relative_group_pointer((s32)p, def, (u16)p->unk206);
+    initialize_render_work_child_matrix_records_candidate(p, def[0], def[1], (p->flags & 0x800) ? 0 : -1);
     FIELD(p, void *, 0x98) = owner;
 }
 
-/* func_001B7A70 (0xC) with a and b for an owner whose unk554 or variant is set. */
-void func_00623520(Thing *t, s32 a, s32 b) {
+/* attenuate_spatial_sound_then_request_or_change_candidate (0xC) with a and b for an owner whose unk554 or variant is set. */
+void request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(Thing *t, s32 a, s32 b) {
     s32 k = t->unk554;
 
     if (k != 0 || t->variant != 0) {
-        func_001B7A70(0xC, a, k, b, 1, 0, t->variant);
+        attenuate_spatial_sound_then_request_or_change_candidate(0xC, a, k, b, 1, 0, t->variant);
     }
 }
 
@@ -1007,7 +1007,7 @@ EffectPart *func_00620610(void) {
 }
 
 /* A new effect in list `list` drawn by D_00341EB0, with update, b and owner. */
-void func_00620BE0(void *owner, void *update, s32 b, u8 list) {
+void create_render_work_with_callback_and_owner_candidate(void *owner, void *update, s32 b, u8 list) {
     Obj250L *e = func_00620280(NULL, list, 1);
 
     if (e != NULL) {
@@ -1019,8 +1019,8 @@ void func_00620BE0(void *owner, void *update, s32 b, u8 list) {
     }
 }
 
-/* A new effect in list 1 for target, updated by func_0055D7E0, with b. */
-Obj250L *func_0055D750(void *target, s32 b) {
+/* A new effect in list 1 for target, updated by dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers, with b. */
+Obj250L *construct_secondary_follow_work_with_parent_variant_and_shared_render_callback(void *target, s32 b) {
     Obj250L *e = func_00620280(NULL, 1, 0);
 
     if (e == NULL) {
@@ -1031,29 +1031,29 @@ Obj250L *func_0055D750(void *target, s32 b) {
     e->unk30 = b;
     FIELD(e, u8, 0x1FE) = 1;
     e->target = target;
-    e->update = func_0055D7E0;
+    e->update = dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers;
     e->draw = D_00341EB0;
     e->unk1F4 = D_0036397C;
     return e;
 }
 
 /* Turns the vector v round the y axis by ang (0x10000 a turn). */
-void func_006215A0(f32 *v, s32 ang) {
+void rotate_vector_by_low16_turn_angle_about_y_candidate(f32 *v, s32 ang) {
     Mat44 m;
 
     flmatInit(&m);
-    flmatRotY33(&m, func_00191950((u16)ang));
+    flmatRotY33(&m, turn65536_units_to_radians_single_wrap((u16)ang));
     flvecApplyMat33_2(v, (f32 *)&m);
 }
 
 /* In room 0x14 of scenario 1, with at least 8 effects free: makes the seven effects 1 to 7 of
-   func_0055D750 (stopping when one can't be made). */
-void func_0055D6D0(void) {
+   construct_secondary_follow_work_with_parent_variant_and_shared_render_callback (stopping when one can't be made). */
+void spawn_seven_parentless_follow_work_variants_in_scenario1_room14(void) {
     s32 i;
 
     if (D_00306590.unk1A == 1 && D_00306590.unk1C == 0x14 && D_0023BDC0 >= 8) {
         for (i = 1; i < 8; i++) {
-            if (func_0055D750(NULL, i) == NULL) {
+            if (construct_secondary_follow_work_with_parent_variant_and_shared_render_callback(NULL, i) == NULL) {
                 break;
             }
         }
@@ -1061,7 +1061,7 @@ void func_0055D6D0(void) {
 }
 
 /* An effect's update: step 0 takes its owner's position as its offset and waits 10 frames in
-   step 1, then func_00552BA0. */
+   step 1, then clear_pose_work_active_and_render_flags_then_return_pool_record. */
 void func_00553300(Obj250L *e) {
     switch (e->unk8[0]) {
     case 0:
@@ -1071,7 +1071,7 @@ void func_00553300(Obj250L *e) {
         break;
     case 1:
         if (--e->unkC <= 0) {
-            func_00552BA0(e);
+            clear_pose_work_active_and_render_flags_then_return_pool_record(e);
         }
         break;
     }
@@ -1094,26 +1094,26 @@ void func_00553990(Obj250L *e) {
 }
 
 /* An effect's update: step 0 hides it, makes effect 0x55 at its position and tells its owner
-   (func_00680330); after 0x4B frames it sets bit 0 of unk115 and func_00552BA0. */
-void func_00554440(Obj250L *e) {
+   (construct_action_two_substate_b_bound_orange_primary_light_candidate); after 0x4B frames it sets bit 0 of unk115 and clear_pose_work_active_and_render_flags_then_return_pool_record. */
+void spawn_effect55_and_scene_position_response_then_count_down_hidden_pose_work(Obj250L *e) {
     if (e->unk8[0] == 0) {
         e->unk8[0] = 1;
         e->unk1 = 0;
-        func_00620DA0(NULL, &e->pos.x, D_006DE480[0x55], 0x55, 0, 0x1A193);
+        create_child_render_work_with_default_callback_tail_adapter_candidate(NULL, &e->pos.x, D_006DE480[0x55], 0x55, 0, 0x1A193);
         e->unk12 = 0x4B;
         e->unkC = 0x4B;
-        func_00680330(FIELD(e, void *, 0x28), &e->pos);
+        construct_action_two_substate_b_bound_orange_primary_light_candidate(FIELD(e, void *, 0x28), &e->pos);
     }
     if (e->unkC-- < 0) {
         e->unk8[0]++;
         FIELD(e, u8, 0x115) |= 1;
-        func_00552BA0(e);
+        clear_pose_work_active_and_render_flags_then_return_pool_record(e);
     }
 }
 
-/* An effect's update: every part through func_00621060 (its result kept from 0xF4), unk10 up
+/* An effect's update: every part through sample_child_transform_with_flags_and_actor_offsets_candidate (its result kept from 0xF4), unk10 up
    and unkE down by 2; step 2 once unkE is below 0. */
-void func_005B9250(Obj250L *e) {
+void advance_room_gated_effect_channels_and_countdown_by_two_candidate(Obj250L *e) {
     EffectPartTab *tab = (EffectPartTab *)e->partIds;
     s32 i;
     EffectPart *part;
@@ -1122,7 +1122,7 @@ void func_005B9250(Obj250L *e) {
     for (i = 0; i < e->nparts; i++) {
         id = tab->ids[i];
         part = tab->parts[i];
-        e->unkF4[i] = func_00621060(e, part, id, e->unk23E);
+        e->unkF4[i] = sample_child_transform_with_flags_and_actor_offsets_candidate(e, part, id, e->unk23E);
     }
     e->unk10 += 2;
     e->unkE -= 2;

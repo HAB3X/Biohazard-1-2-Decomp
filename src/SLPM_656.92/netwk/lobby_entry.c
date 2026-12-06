@@ -26,10 +26,10 @@ void func_00544A20();
 s32 cnLbc_CheckInFloorOrder(s32);
 void cnLBS_LobbyEntry(u16, void *);
 void func_005AC030();
-void func_005510F0(s32, char *);
-void func_00551170(s32);
+void create_modal_callback_for_caller_owned_tagged_text(s32, char *);
+void request_modal_close_by_id_or_all_marker(s32);
 s32 input_pressed(s32);
-void func_001B6F00(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 void SoftKeyboard_exit(void);
 void ui_draw_set_color(s32);
 void ui_draw_set_size(s32);
@@ -68,7 +68,7 @@ void screen_substate2_sm(NetF2Work *w) {
         timeout_counter_tick();
         break;
     case 4:
-        func_005510F0(0x14, w->message);
+        create_modal_callback_for_caller_owned_tagged_text(0x14, w->message);
         w->unkF++;
         w->unk16 = 0x10;
         break;
@@ -76,7 +76,7 @@ void screen_substate2_sm(NetF2Work *w) {
         if (w->unk16 != 0) {
             w->unk16--;
         } else if (input_pressed(0x30) != 0) {
-            func_001B6F00(1);
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
             w->unkE = 1;
             w->unkF = 2;
         }
@@ -91,13 +91,13 @@ void func_00545480(NetF2Work *w) {
     switch (w->unk79CF) {
     case 0:
         w->unk79CF++;
-        func_00551170(0x4C);
+        request_modal_close_by_id_or_all_marker(0x4C);
         SoftKeyboard_exit();
         break;
     case 1:
         w->unk79CF++;
         w->unk76BC = 2;
-        func_005510F0(1, w->unk76CE);
+        create_modal_callback_for_caller_owned_tagged_text(1, w->unk76CE);
         break;
     case 2:
         if (w->unk79D7 != 0) {
@@ -126,9 +126,9 @@ void func_005455A0(NetF2Work *w) {
     case 0:
         if (input_pressed(0x20) != 0) {
             w->unk79CF++;
-            func_001B6F00(1);
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
             w->unk79D4 = 6;
-            func_00551170(0x4C);
+            request_modal_close_by_id_or_all_marker(0x4C);
         }
         ui_draw_set_color(4);
         ui_draw_set_size(0x14);
@@ -167,7 +167,7 @@ void func_005457D0(NetF2Work *w) {
         n = ClassInfo_by39[0];
         if (n != 0) {
             if (func_00552470((u8)n - 1) != 0) {
-                func_00551170(0x4C);
+                request_modal_close_by_id_or_all_marker(0x4C);
                 SoftKeyboard_exit();
                 w->unk76B1++;
                 w->unk76B2 = 0;
@@ -190,15 +190,15 @@ void func_005457D0(NetF2Work *w) {
 void func_005458E0(NetF2Work *w) {
     switch (w->unk76B2) {
     case 0:
-        func_005510F0(0x14, w->message);
+        create_modal_callback_for_caller_owned_tagged_text(0x14, w->message);
         w->unk76B2++;
         break;
     case 1:
         if (input_pressed(0x20) != 0) {
             w->unk76B2++;
-            func_001B6F00(1);
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
             w->unk76B4 = 6;
-            func_00551170(0x4C);
+            request_modal_close_by_id_or_all_marker(0x4C);
         }
         ui_draw_set_color(4);
         ui_draw_set_size(0x14);

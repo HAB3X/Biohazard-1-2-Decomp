@@ -1,10 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/sfd_mps.c. */
 #define fn_12_24A88 sfd_ReportError
-#define fn_12_24E94 func_0016B8A8
+#define fn_12_24E94 Sofdec_get_program_context_counter14_candidate
 #define fn_12_2500C func_0016B688
 #define fn_12_25034 func_0016B6C8
-#define fn_12_25740 func_00178B98
+#define fn_12_25740 Sofdec_return_one_output_admission_leaf_178ED8_candidate
 #define fn_12_26534 sfmps_ExecServerSub
 #define fn_12_26664 func_00169DF8
 #define fn_12_26684 func_001641B0

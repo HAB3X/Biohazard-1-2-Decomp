@@ -3,27 +3,27 @@
 #include "mh1/types.h"
 #include "netwk_yn.h"
 
-int func_005C71F0();
+int delete_netcnf_worker_and_stop_named_interface_modules();
 int func_005C8890();
-int func_001B5F80();
+int set_active_font_draw_order_second_entry_candidate();
 int func_001B5F00();
 
 void func_005C8F60(void) {
     func_005C8890(0);
-    func_005C71F0(D_0023C224->unk1180);
+    delete_netcnf_worker_and_stop_named_interface_modules(D_0023C224->unk1180);
 }
 
-void func_005D0EA0(void);
+void request_network_menu_sound_event_one(void);
 
 void func_005CA8E0(s8 v) {
     D_0023C224->unk21 = D_0023C224->unk20;
     D_0023C224->unk20 = v;
     D_0023C224->unk1F = 0;
     D_0023C224->unk4E = 1;
-    func_005D0EA0();
+    request_network_menu_sound_event_one();
 }
 
-void func_001B5F40(s32 a, s32 b);
+void set_active_font_horizontal_and_vertical_glyph_sizes_candidate(s32 a, s32 b);
 
 s32 periph_async_poll_sm(u8 *);
 s32 yn_mc_get_current(u8 *);
@@ -78,19 +78,19 @@ void func_005CB4A0(void) {
     str_outmode(0x80808080);
 }
 
-void func_005CCD00(s16 a, s16 b) {
-    func_001B5F40(a, b);
+void set_font_glyph_size_with_signed_halfword_arguments(s16 a, s16 b) {
+    set_active_font_horizontal_and_vertical_glyph_sizes_candidate(a, b);
 }
 
-void func_005CCD20(void) {
-    func_001B5F80();
+void forward_network_font_draw_order(void) {
+    set_active_font_draw_order_second_entry_candidate();
 }
 
-void func_005CCD30(void) {
+void forward_network_font_scope_to_resident_empty_entry(void) {
     func_001B5F00();
 }
 
-s32 func_005CCD40(void) {
+s32 return_constant_one_for_network_font_scope_marker(void) {
     return 1;
 }
 
@@ -174,7 +174,7 @@ s32 my_close(void) {
 int sceNetcnfifDeleteCallbackThread();
 
 /* The same code as cnLBS_Answer_LoginWarningMessage, other symbols. */
-s32 func_005CDEE0(void) {
+s32 delete_netcnf_callback_worker_and_discard_status(void) {
     sceNetcnfifDeleteCallbackThread();
     return 0;
 }

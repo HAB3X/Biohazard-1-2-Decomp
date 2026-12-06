@@ -135,9 +135,10 @@ typedef struct Mpeg2Ext {
     char pad724[36];  /* +724: Outbreak's */
     int bit_rate;  /* +760 */
     int vbv_buffer_size;  /* +764 */
-    char pad6[84];  /* +768: 40 bytes more in Outbreak (dc_dct_pred_reset is at +876) */
-    int ext_state;  /* +776 */
-    int expected_ext_id;  /* +780 */
+    char pad768[40];  /* +768 */
+    int ext_state;  /* +808: reset by parseSec (DW4's +776 and 32 more here) */
+    int expected_ext_id;  /* +812 */
+    char pad816[44];  /* +816: with these, dc_dct_pred_reset is at +876 (76 more than DW4's +800) */
     int scalable_seen;  /* +784 */
     int spatial_scalable_seen;  /* +788 */
     int blocks_per_macroblock;  /* +792 */
@@ -187,6 +188,11 @@ typedef enum M2vPicStruct {
     M2V_PICSTRUCT_BOTTOM_FIELD = 2,
     M2V_PICSTRUCT_FRAME = 3
 } M2vPicStruct;
+typedef enum M2vChromaFormat {
+    M2V_CHROMA_420 = 1,
+    M2V_CHROMA_422 = 2,
+    M2V_CHROMA_444 = 3
+} M2vChromaFormat;
 /* The siting of the chroma samples (SfdChromaPos): M2V reports 0 horizontally and 1 vertically. */
 typedef enum M2vChromaPos {
     M2V_CHROMAPOS_COSITED = 0,
@@ -208,7 +214,7 @@ typedef struct M2vPicAtr {
     int gsc_count;  /* +48 */
     int shc_count;  /* +52 */
     M2vPicStruct picture_structure;  /* +56 */
-    int chroma_format;  /* +60 */
+    M2vChromaFormat chroma_format;  /* +60 */
     int progressive_frame;  /* +64 */
     int top_field_first;  /* +68 */
     int repeat_first_field;  /* +72 */

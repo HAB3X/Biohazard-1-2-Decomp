@@ -18,7 +18,7 @@
 
 // src: DW4 src/cri/adxstm.c ADXSTM_Seek
 int ADXSTM_Seek(AdxStmObj *stm, int pos)  {
-    int size = stm->fsctsz; /* Outbreak's: the file size in bytes */
+    int size = stm->fsize;
 
     stm->curpos = pos;
     if (size < pos * 2048) {
@@ -37,6 +37,6 @@ void ADXSTM_SetEos(AdxStmObj *stm, int eos)  {
         return;
     }
     /* Outbreak's keeps the file size in bytes there: the sectors, rounded up */
-    size = stm->fsctsz;
+    size = stm->fsize;
     stm->eos = size / 2048 + (size - size / 2048 * 2048 > 0);
 }

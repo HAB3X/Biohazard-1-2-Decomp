@@ -7,7 +7,7 @@
 
 #define ADXSTM_ReleaseFileNw dvCiSetOutputDebugLevel
 #define ADXSTM_StopNw htCiSetOutputDebugLevel
-#define MWSTM_ReqStop func_0012C1E0
+#define MWSTM_ReqStop set_both_htci_and_dvci_diagnostic_verbosity_words
 #include "dw4/cri/adxstm.h"
 #include "dw4/cri/cri_mwsfd.h"
 

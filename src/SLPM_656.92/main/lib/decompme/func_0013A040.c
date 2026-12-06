@@ -4,8 +4,8 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define dvci_charicmp func_00139FE8
-#define dvci_stricmp func_0013A040
+#define dvci_charicmp compare_filename_bytes_after_case_and_slash_folding_candidate
+#define dvci_stricmp compare_equal_length_filenames_with_ASCII_case_and_slash_equivalence_candidate
 
 typedef char s8;
 

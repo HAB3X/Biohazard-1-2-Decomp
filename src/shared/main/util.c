@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* likely: plMemset (medium; byte fill used by the pl block memory; automodellista callee match) */
-void func_001A5030(void *p, u8 value, s32 size) {
+void fill_signed_count_bytes_with_low_byte(void *p, u8 value, s32 size) {
     u8 *dst = p;
     s32 i;
 

@@ -299,7 +299,7 @@ typedef struct {
 } SkKey;
 extern f32 D_005DF490[][2];
 extern s16 D_005DF494[][4];
-void func_00599040(SkQuad *q, s32 z);
+void emit_scaled_browser_solid_rectangle_packet_with_caller_depth(SkQuad *q, s32 z);
 
 /* Draws a key's box: from x scaled by the keyboard's zoom (0x14), width and height by its kind. */
 void func_00554C40(s16 y, s32 color, f32 x) {
@@ -314,7 +314,7 @@ void func_00554C40(s16 y, s32 color, f32 x) {
     q.x1 = (s32)(x + *(f32 *)(w + 0x14) * (k->width + D_005DF490[k->kind][0]));
     q.y0 = top + k->y;
     q.y1 = top + k->y + D_005DF494[k->kind][0];
-    func_00599040(&q, -0x1C);
+    emit_scaled_browser_solid_rectangle_packet_with_caller_depth(&q, -0x1C);
 }
 
 // src: MH1 0x00261FE0
@@ -436,7 +436,7 @@ int key_mask_check(KM *k);
 
 int mh_char_make_check(u8 *p);
 
-void func_001B6F00(int);
+void request_bank_twelve_sound_by_event_second_entry_candidate(int);
 void func_00555BC0(void) {
     int snd = 5;
     s8 t = sk_daisyo_check(SKB(BY_GAME(0x1E, 0x22)));
@@ -475,7 +475,7 @@ void func_00555BC0(void) {
         SKB(BY_GAME(0x25, 0x29)) = y;
         sk_get_key_code();
     }
-    func_001B6F00(snd);
+    request_bank_twelve_sound_by_event_second_entry_candidate(snd);
 #endif
 }
 

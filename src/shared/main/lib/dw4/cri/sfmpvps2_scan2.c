@@ -77,3 +77,52 @@ void sfmpvp_RestoreMpvp(SfdPly *player)  {
 }
 
 int viBufRestartDMA(SfdIpuStream *stream);
+
+/* Counts the picture start codes in newly supplied video data, including one split across the end of the
+   last supply. */
+// src: DW4 src/cri/sfmpvps2.c SFMPVP_SearchPsc
+void SFMPVP_SearchPsc(void *sfd, unsigned char *data, int size) {
+    SfdPly *player = sfd;
+    SfdMpv *mpv = player->trn[2].hn.mpv;
+    SfdIpuCtl *ipu = &mpv->ipu;
+    unsigned char win[6];
+    unsigned char *hit;
+    int i = 0;
+    int skip;
+    ipu->pscCount += ipu->pscNext;
+    ipu->pscNext = ipu->pscFound;
+    ipu->pscFound = 0;
+    win[0] = ipu->tail0;
+    win[1] = ipu->tail1;
+    win[2] = ipu->tail2;
+    win[3] = data[0];
+    win[4] = data[1];
+    win[5] = data[2];
+    while (i < (size < 4 ? size : 3)) {
+        if (win[i] == 0 && win[i + 1] == 0 && win[i + 2] == 1 && win[i + 3] == 0) {
+            ipu->pscFound++;
+            break;
+        }
+        i++;
+    }
+    if (size < 3) {
+        ipu->tail0 = win[size];
+        ipu->tail1 = win[size + 1];
+        ipu->tail2 = win[size + 2];
+    } else {
+        ipu->tail0 = data[size - 3];
+        ipu->tail1 = data[size - 2];
+        ipu->tail2 = data[size - 1];
+    }
+    while (size >= 4) {
+        hit = MPV_SearchDelim(data, size, 4);
+        if (hit == 0) {
+            break;
+        }
+        ipu->pscFound++;
+        hit += 4;
+        skip = hit - data;
+        data = hit;
+        size -= skip;
+    }
+}

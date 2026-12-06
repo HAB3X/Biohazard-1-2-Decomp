@@ -184,6 +184,6 @@ void Char_TidyItems(DrawObjFull *p) {
 #endif
 
 /* Whether item slot's type lacks flag 1. */
-s32 func_005C11E0(DrawObjFull *o, u8 slot) {
+s32 test_selected_resource_template_flag_one_is_absent_candidate(DrawObjFull *o, u8 slot) {
     return ItemSlot_TestFlags(slot, 1) == 0;
 }

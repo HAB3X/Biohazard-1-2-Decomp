@@ -39,7 +39,7 @@ extern f32 D_002772B0[4];
 extern u8 D_002771A0[], D_002771E0[], flACRVIEWPORT[];
 
 void flvecNormalize(void *p);
-void func_0019CD60(s32 mode, u32 *v);
+void tail_alias_texture_palette_residency_list_admission_candidate(s32 mode, u32 *v);
 s32 flPS2SendTextureRegister(u32 v);
 s32 flPS2SendRenderState_ALPHA(u32 flags, u32 context);
 s32 flPS2SendRenderState_FOGCOL(u32 v);
@@ -144,7 +144,7 @@ s32 func_00195970(u8 cmd, u32 arg) {
     case 0x07:
         v = arg;
         if (cmd == 4) {
-            func_0019CD60(1, &v);
+            tail_alias_texture_palette_residency_list_admission_candidate(1, &v);
             flPS2SendTextureRegister(v);
             D_0023BAA8 = v;
         }

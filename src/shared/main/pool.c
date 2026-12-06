@@ -19,7 +19,7 @@ void plplAdd(u32 *item, u32 *list);  /* util.c */
 extern f32 D_00239CD0;
 DrawCb *func_001B1810(void);
 void func_001B1880(void);
-void func_001B18B0(DrawCb *e, u32 *head);
+void insert_tagged_callback_record_by_descending_distance(DrawCb *e, u32 *head);
 
 typedef struct {
     f32 v[4];
@@ -45,7 +45,7 @@ void func_001B1360(void) {
     D_0023BB78 = 0x100;
 }
 
-void func_001AED60(void) {
+void reset_render_work_and_invoke_callback_list(void) {
     void (**cb)(void);
     s32 n;
 
@@ -84,7 +84,7 @@ void func_001B13D0(void) {
    linked in after its bucket (plplAdd), so walking the list visits them far to near. */
 /* Queues fn(arg) in bucket 0x9F - depth: depth, or -1 when depth is 0x100 or more or the pool is empty.
    @bug: depths 0xA0-0xFF pass the check and index before the buckets. */
-s32 func_001B1600(void *fn, void *arg, s32 depth) {
+s32 enqueue_callback_work_by_explicit_order_candidate(void *fn, void *arg, s32 depth) {
     DrawCb *e;
 
     if ((e = func_001B1810()) == NULL) {
@@ -103,7 +103,7 @@ s32 func_001B1600(void *fn, void *arg, s32 depth) {
 }
 
 /* Queues fn(arg) at distance dist (0 to 50000) from the camera: its bucket, or -1. */
-s32 func_001B16A0(void *fn, void *arg, f32 dist) {
+s32 enqueue_callback_work_by_supplied_distance_candidate(void *fn, void *arg, f32 dist) {
     DrawCb *e;
     s32 far = 50000;
 
@@ -121,12 +121,12 @@ s32 func_001B16A0(void *fn, void *arg, f32 dist) {
     e->arg = arg;
     e->pos[2] = dist;
     e->depth = 128.0f * (dist / (f32)far);
-    func_001B18B0(e, &D_002FAAE0[127 - e->depth]);
+    insert_tagged_callback_record_by_descending_distance(e, &D_002FAAE0[127 - e->depth]);
     return e->depth;
 }
 
 /* Runs this frame's draw callbacks. */
-void func_001B17C0(void) {
+void drain_ordering_table_callback_work(void) {
     u32 p = (u32)D_002FAAE0;
 
     for (;;) {
@@ -162,7 +162,7 @@ void func_001B1880(void) {
 }
 
 /* Links e into the list at head, before the first farther-or-equal one. */
-void func_001B18B0(DrawCb *e, u32 *head) {
+void insert_tagged_callback_record_by_descending_distance(DrawCb *e, u32 *head) {
     u32 t;
     DrawCb *n;
 
@@ -185,7 +185,7 @@ void func_001B18B0(DrawCb *e, u32 *head) {
 
 /* Queues fn(arg) to be drawn back to front by the distance of pos from the camera (within
    50000): its bucket, or -1. */
-s32 func_001B1460(void *fn, void *arg, f32 *pos) {
+s32 enqueue_callback_work_by_camera_distance_candidate(void *fn, void *arg, f32 *pos) {
     F4 d;
     f32 c[3];
     f32 p[3];
@@ -213,6 +213,6 @@ s32 func_001B1460(void *fn, void *arg, f32 *pos) {
     e->arg = arg;
     *(F4 *)e->pos = d;
     e->depth = 128.0f * (d.v[2] / (f32)far);
-    func_001B18B0(e, &D_002FAAE0[127 - e->depth]);
+    insert_tagged_callback_record_by_descending_distance(e, &D_002FAAE0[127 - e->depth]);
     return e->depth;
 }

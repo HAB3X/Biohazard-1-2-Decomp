@@ -18,6 +18,7 @@ options:
     - config/SLPM_656.92/symbol_addrs.txt
     - config/SLPM_656.92/shared.symbol_addrs.txt
     - config/SLPM_656.92/netdnas.symbol_addrs.txt
+    - config/SLPM_656.92/netdnas.lib.symbol_addrs.txt
     - config/SLPM_656.92/netdnas.shared.symbol_addrs.txt
   undefined_funcs_auto_path: build/SLPM_656.92/netdnas/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/SLPM_656.92/netdnas/undefined_syms_auto.txt

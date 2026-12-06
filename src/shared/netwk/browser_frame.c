@@ -148,7 +148,7 @@ void func_005622C0(void) {
     To_BodyMain_RcvSrc();
 }
 
-void func_00575190(void);
+void clear_browser_base_url_scratch_buffer(void);
 void BsParseInitialize(void);
 void BsParseStart(char *);
 char *BsRouteCurrent(void);
@@ -159,7 +159,7 @@ extern char f2_D_005F18E0[];      /* a route only File 2 asks about */
 
 void func_00562580(void) {
     MoveAndTransSet();
-    func_00575190();
+    clear_browser_base_url_scratch_buffer();
     BsParseInitialize();
     BsParseStart(D_0023C08C->unk68DD0);
     if (strcmp(BsRouteCurrent(), D_005F2F88) == 0 || strcmp(BsRouteCurrent(), D_005F2FA0) == 0 || strcmp(BsRouteCurrent(), D_005F2FD0) == 0

@@ -650,7 +650,7 @@ int max_rtime(u8 *ent);
 
 u8 *next_wd(u8 *, u8 *);
 
-s32 func_0059CE80(u8 *p) {
+s32 find_maximum_candidate_score_byte_in_dictionary_record(u8 *p) {
     s32 max = 0;
     u8 *end = p + (u16)(p[0] + (p[1] << 8));
     u8 *w = p + p[2] + 3;

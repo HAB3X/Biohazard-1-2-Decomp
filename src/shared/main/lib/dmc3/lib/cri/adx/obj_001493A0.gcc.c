@@ -6,7 +6,7 @@
    declaration here. */
 #define func_001493A0 ADXRNA_SetOutBalance
 #define func_001493A8 ADXRNA_SetOutVol
-#define func_0015D820 func_0013ED78
+#define func_0015D820 set_PS2RNA_clamped_volume_attenuation_candidate
 
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0
 void func_001493A0() {

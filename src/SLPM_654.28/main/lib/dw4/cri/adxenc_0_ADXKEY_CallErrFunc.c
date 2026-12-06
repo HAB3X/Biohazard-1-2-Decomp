@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
-#define ADXKEY_CallErrFunc func_00124220
+#define ADXKEY_CallErrFunc invoke_registered_adxb_diagnostic_callback_with_cookie_and_input
 #define adxkey_err_func D_001EDEC0
 #define adxkey_err_obj D_001EDEC4
 #include "dw4/string.h"

@@ -44,8 +44,8 @@ int CngNet_MSG_ReadU8();
 u32 CngNet_MSG_ReadU32();
 int CngNet_MSG_Read();
 void *memcpy(void *, const void *, u32);
-AQNODE *func_001C7A50(AQLIST *l);
-s32 func_001C7A10(AQUNIT *u, u8 flag);
+AQNODE *find_first_inactive_fixed_slot_in_network_channel_pool(AQLIST *l);
+s32 compare_two_channel_descriptor_bytes_selected_by_flag_80_candidate(AQUNIT *u, u8 flag);
 
 void AQQuickSortSub(AQNODE **v, int lo, int hi);
 
@@ -60,7 +60,7 @@ void CngNetAQcommandSort(AQLIST *l);
 
 // src: MH1 0x0022F430
 /* The first free node of the list's pool, 0 when there is none. */
-AQNODE *func_001C7A50(AQLIST *l) {
+AQNODE *find_first_inactive_fixed_slot_in_network_channel_pool(AQLIST *l) {
     u8 *p = l->base;
     int i;
     int n = l->max;
@@ -78,7 +78,6 @@ AQNODE *func_001C7A50(AQLIST *l) {
 /* Reads one received command from m into a free node of the list the mode's top bit picks; 0 when it is full. */
 // src: mh1-xbox CngNetAQdataToObj
 /* likely: CngNetAQdataToObj (high; mh1-xbox's code) */
-#ifdef NON_MATCHING /* registers: the list, the message and the length pointer rotate */
 int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     AQNODE *n;
     AQLIST *l;
@@ -91,10 +90,10 @@ int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     } else {
         l = &w->a;
     }
-    if (func_001C7A10(w, mode) == 0) {
+    if (compare_two_channel_descriptor_bytes_selected_by_flag_80_candidate(w, mode) == 0) {
         return 0;
     }
-    n = func_001C7A50(l);
+    n = find_first_inactive_fixed_slot_in_network_channel_pool(l);
     if (n == 0) {
         return 0;
     }
@@ -116,9 +115,7 @@ int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     p.x0A = (CngNet_MSG_ReadU8(m) & 0xFF) | 0x7F;
     p.x0B = CngNet_MSG_ReadU8(m);
     k = *len;
-    if (k % 4 != 0) {
-        k = p.len + (4 - k % 4);
-    }
+    k = (k % 4 != 0) ? p.len + (4 - k % 4) : k;
     CngNet_MSG_Read(m, p.data, k - 0xC);
     memcpy((u8 *)n + 8, (u8 *)&p + 4, l->esize);
     n->flag = n->flag | 0x20;
@@ -126,7 +123,6 @@ int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     l->dirty = 1;
     return 1;
 }
-#endif
 
 u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
     AQLIST *l;
@@ -158,7 +154,7 @@ u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
 
 // src: MH1 0x0022F4F0
 /* 1 while the list the packet's top flag bit picks has room. */
-s32 func_001C7A10(AQUNIT *u, u8 flag) {
+s32 compare_two_channel_descriptor_bytes_selected_by_flag_80_candidate(AQUNIT *u, u8 flag) {
     AQLIST *l = (flag & 0x80) ? &u->b : &u->a;
 
     if (l->count < l->max) {

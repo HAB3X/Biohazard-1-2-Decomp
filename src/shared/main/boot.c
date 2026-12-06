@@ -8,7 +8,7 @@
 extern u32 D_00213720[];   /* 16-colour palette of the boot image */
 extern u8 D_00213760[];    /* boot image: 256x32, 4 bits per pixel */
 
-void func_001A85C0(void) {
+void initialize_bootstrap_graphics_and_expand_indexed_display_image_candidate(void) {
     sceGsDBuff db;
     sceGsLoadImage gp;
     s32 i;

@@ -6,12 +6,12 @@
    declaration here. */
 typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0x8C]; int f894; } MC2Cache;
 extern MC2Cache D_00268048[];
-extern int func_001868C0(int, void *, int, int);
+extern int scale_libmc2_cluster_write_start_and_count_to_underlying_page_units(int, void *, int, int);
 
 // src: SYPHON src/lib/func_002B6B28.c _sceMcFatFlushFatCache
 int _sceMcFatFlushFatCache(int idx) {
     if (D_00268048[idx].f800 > 0 && D_00268048[idx].f894 == 1) {
-        if (!func_001868C0(idx, D_00268048[idx].buf2, D_00268048[idx].f800, 1)) return 0;
+        if (!scale_libmc2_cluster_write_start_and_count_to_underlying_page_units(idx, D_00268048[idx].buf2, D_00268048[idx].f800, 1)) return 0;
     }
     D_00268048[idx].f894 = 0;
     return 1;

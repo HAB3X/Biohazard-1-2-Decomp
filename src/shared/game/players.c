@@ -51,43 +51,43 @@ extern s32 D_0023BE10;          /* start points */
 extern StartPoint D_00489C10[];
 
 void *memset(void *p, s32 c, u32 n);
-s32 func_001AF510(void);
-void func_001924A0(void *bones);
+s32 is_session_submode_1_or_2(void);
+void clear_motion_resource_links_over_whole_node_tree(void *bones);
 void func_00825E30(s32 a);
-void func_00822150(DrawObjFull *p, s32 a);
-void func_006B9BE0(u8 a);
-void func_006B9CC0(u16 scenario);
+void refresh_single_actor_active_room_transition_candidate(DrawObjFull *p, s32 a);
+void deactivate_type_four_position_records_and_compact_once_candidate(u8 a);
+void collect_world_resource_positions_adapter_candidate(u16 scenario);
 void Char_DoZoneAction(DrawObjFull *p, s32 a);
-void func_0064C620(DrawObjFull *p, s32 a);
+void serialize_actor_state_message_candidate(DrawObjFull *p, s32 a);
 void Char_DropHeldItems(DrawObjFull *p, s32 a);
 void Char_SaveStart(DrawObjFull *p);
-void func_0062E1E0(DrawObjFull *p, s32 a);
+void select_terminal_or_recovery_action_from_ba0_and_actor143_flags_candidate(DrawObjFull *p, s32 a);
 void Char_StartMotion(DrawObjFull *p, s16 id, f32 a, f32 b);
-void func_0055C4E0(DrawObjFull *p);
-void func_00556BD0(DrawObjFull *p);
-void func_005AEDB0(DrawObjFull *p);
-void func_00822290(void);
-void func_00822440(DrawObjFull *p);
-void func_00637B40(DrawObjFull *p);
+void activate_actor_animation_track_banks(DrawObjFull *p);
+void construct_up_to_three_parent_bound_resource21_effect_variants_in_scenario18(DrawObjFull *p);
+void construct_context_attached_type15_effect_with_random_counter_candidate(DrawObjFull *p);
+void refresh_eight_single_actor_status_snapshots_candidate(void);
+void update_single_actor_observations_goal_and_action_candidate(DrawObjFull *p);
+void tick_actor_persistent_response_gauge_auxiliary_and_terminal_flags_candidate(DrawObjFull *p);
 void Char_LinkFace(void *o);
-void func_001AFC60(DrawObjFull *p);
+void copy_mapped_input_to_actor(DrawObjFull *p);
 void Player_StepHeldStill(DrawObjFull *p);
 void Player_Step(void *o);
 s32 Char_StepNetPush(DrawObjFull *p);
 void Char_UpdateMatrix(void *o);
-void func_0062CA30(void *o);
+void build_rotated_actor_displacement_candidate_0062CA30(void *o);
 void Char_StepCollSphere(void *o);
-void func_0062CC50(void *o);
+void enqueue_actor_tag1_with_class_and_locality_selected_tag0_or3_candidate(void *o);
 void func_00346B90(void *o);
 s32 RoomObj_FindUnder(s8 *area, f32 *pos);
-void func_00633BC0(DrawObjFull *p);
+void tick_actor_ce8_highbyte_direction_from_ba4_priority_adapter(DrawObjFull *p);
 void Zone_CheckFloorSwitches(void *o);
-void func_00634670(void *o);
+void remap_actor_substate_after_surface_type_change_candidate(void *o);
 void Char_UpdateHeldItem(void *o);
 void Char_ReadHeadTurn(DrawObjFull *p, s32 a);
 void Char_UpdateHeadLook(DrawObjFull *p, u8 mode);
 void Char_UpdateFace(void *o);
-s32 func_001AF540(DrawObjFull *p);
+s32 is_locally_controlled_actor_candidate(DrawObjFull *p);
 void flMemcpy(void *dst, void *src, s32 size);
 
 /* Us (or, online, a player of this machine). */
@@ -98,13 +98,13 @@ void Player_RoomStartOwn(DrawObjFull *p) {
         ItemSlot_ClearAllReservations();
     }
     if (p->unkB98 == 2 && p->isNpc == 0) {
-        func_006B9BE0(p->unkB98);
-        func_006B9CC0(p->unk1E2);
+        deactivate_type_four_position_records_and_compact_once_candidate(p->unkB98);
+        collect_world_resource_positions_adapter_candidate(p->unk1E2);
     }
     if (p->unkAB8 != 0) {
         Char_DoZoneAction(p, 1);
-        func_0064C620(p, 3);
-        func_0064C620(p, 1);
+        serialize_actor_state_message_candidate(p, 3);
+        serialize_actor_state_message_candidate(p, 1);
         return;
     }
     switch (p->act[0]) {
@@ -121,8 +121,8 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             return;
         }
         if (p->unkBA0 & 0x40000) {
-            func_00635780(0);
-            func_0064C620(p, 1);
+            publish_forced_selected_actor_terminal_state_with_optional_partial_state_restore(0);
+            serialize_actor_state_message_candidate(p, 1);
             return;
         }
         if (p->unkBA0 & 0x4A0) {
@@ -134,11 +134,11 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             p->act[3] = 0;
             Char_SaveStart(p);
             p->unkBA0 |= 0x1000;
-            func_0064C620(p, 1);
+            serialize_actor_state_message_candidate(p, 1);
             return;
         }
         if (p->unk544 == 0 && !(p->unkBA0 & 0x18)) {
-            func_0062E1E0(p, 0);
+            select_terminal_or_recovery_action_from_ba0_and_actor143_flags_candidate(p, 0);
             return;
         }
         if (p->unkBA4 & 1) {
@@ -148,7 +148,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             p->act[2] = 0;
             p->act[3] = 0;
             Char_SaveStart(p);
-            func_0064C620(p, 1);
+            serialize_actor_state_message_candidate(p, 1);
             return;
         }
         p->unkBA4 |= 4;
@@ -158,7 +158,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
 
 /* The others. */
 void Player_RoomStartOther(DrawObjFull *p) {
-    if (func_001AF510() == 0) {
+    if (is_session_submode_1_or_2() == 0) {
         p->unk1E2 = D_00306590.unk1C;
         p->visible = 1;
         p->unk54F = 0;
@@ -169,7 +169,7 @@ void Player_RoomStartOther(DrawObjFull *p) {
         p->act[3] = 0;
         Char_SaveStart(p);
         Char_StartMotion(p, 0x2050, 0.0f, 0.0f);
-        func_0055C4E0(p);
+        activate_actor_animation_track_banks(p);
         return;
     }
     if (is_idle() == 1 && p->isNpc != 0) {
@@ -241,7 +241,7 @@ void Player_RoomStart(DrawObjFull *p) {
     }
     p->unkBA0 &= ~0x10000;
     p->unkD32 = 0;
-    func_001924A0(*(void **)((u8 *)p->model + 0x820));
+    clear_motion_resource_links_over_whole_node_tree(*(void **)((u8 *)p->model + 0x820));
     p->unk4E4[0] = 0;
     p->unk4E4[1] = 0;
     p->unk4E4[2] = 0;
@@ -270,14 +270,14 @@ void Player_RoomStart(DrawObjFull *p) {
             Player_RoomStartOther(p);
         }
         if (p->isNpc != 0) {
-            func_00822150(p, 0);
+            refresh_single_actor_active_room_transition_candidate(p, 0);
         }
     } else if (p->kind == D_0048BF60.unk1D) {
         Player_RoomStartOwn(p);
     } else {
         Player_RoomStartOther(p);
     }
-    func_001AF1C0(p->kind);
+    route_session_operation_with_two_zero_arguments(p->kind);
 }
 
 /* The players when a room starts, then what goes with them. */
@@ -298,10 +298,10 @@ void Players_RoomStart(void) {
     for (i = 0; i < D_0023BE14; i++) {
         p = &D_00476DD0[i];
         if (D_00306590.unk1C == p->unk1E2) {
-            func_00556BD0(p);
+            construct_up_to_three_parent_bound_resource21_effect_variants_in_scenario18(p);
         }
         if (p->unkBA0 & 2) {
-            func_005AEDB0(p);
+            construct_context_attached_type15_effect_with_random_counter_candidate(p);
         }
     }
     p = &D_00476DD0[D_0048BF60.unk1D];
@@ -333,8 +333,8 @@ void func_0063E970(DrawObjFull *p);
 s32 f2_func_0068B150(s8 *area, f32 *pos);
 f32 func_0068B270(u8 area);
 void func_0068AA90(u8 area);
-void func_0064E360(DrawObjFull *o, u8 kind, u8 item);
-s32 func_001B6980(s32 flag);
+void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, u8 kind, u8 item);
+s32 return_disabled_resident_feature_query_zero_candidate(s32 flag);
 void func_0063E070(DrawObjFull *p, s32 a);
 
 static inline s32 S32Val(s32 v) {
@@ -348,7 +348,7 @@ void Players_Update(void) {
     s8 area;
 
     if (is_idle() == 1) {
-        func_00822290();
+        refresh_eight_single_actor_status_snapshots_candidate();
     }
     for (i = 0; i < 8; i++) {
         p = &D_00476DD0[i];
@@ -376,14 +376,14 @@ void Players_Update(void) {
         if (is_idle() == 1) {
             D_0048BF60.unk1D = p->kind;
             if (p->unkB9C != 0) {
-                func_00822440(p);
+                update_single_actor_observations_goal_and_action_candidate(p);
             }
         }
         if (D_0048BF60.unk28 == 0) {
             if (p->unk1E2 != D_00306590.unk1C) {
                 p->visible = 0;
                 if (is_idle() == 1) {
-                    func_00637B40(p);
+                    tick_actor_persistent_response_gauge_auxiliary_and_terminal_flags_candidate(p);
                 }
                 p->unkC53 = 0;
                 p->unkBA0 &= ~0x2000;
@@ -396,9 +396,9 @@ void Players_Update(void) {
             }
         }
         Char_LinkFace(p);
-        func_001AFC60(p);
+        copy_mapped_input_to_actor(p);
         p->unkBA4 &= 0xFA9DFFFF;
-        if (func_001AF510() == 1 && p->kind != D_0048BF60.unk1D) {
+        if (is_session_submode_1_or_2() == 1 && p->kind != D_0048BF60.unk1D) {
             memset(&p->ctrl, 0, sizeof(Ctrl));
         }
         Player_StepHeldStill(p);
@@ -407,11 +407,11 @@ void Players_Update(void) {
             Char_UpdateMatrix(p);
             p->unk54A |= 4;
         } else {
-            func_0062CA30(p);
+            build_rotated_actor_displacement_candidate_0062CA30(p);
             Char_UpdateMatrix(p);
         }
         Char_StepCollSphere(p);
-        func_0062CC50(p);
+        enqueue_actor_tag1_with_class_and_locality_selected_tag0_or3_candidate(p);
         if (p->unkBA4 & 0x08000000) {
             p->unkBA4 &= ~0x08000000;
             func_00346B90(p);
@@ -424,7 +424,7 @@ void Players_Update(void) {
                 p->unkBA0 &= 0xFEFFFFFF;
                 if (S32Val(1 << (p->kind & 3)) & D_00395720[p->unkCB0].who) {
                     func_0068AA90(p->unkCB0);
-                    func_0064E360(p, 6, p->unkCB0);
+                    clear_actor_action_latches_and_send_compact_sequenced_event_candidate(p, 6, p->unkCB0);
                 }
             } else {
                 p->unkBA0 |= 0x1000000;
@@ -432,18 +432,18 @@ void Players_Update(void) {
         } else if ((p->unkBA0 & 0x1000000) && !(p->unk54A & 2)) {
             if (S32Val(1 << (p->kind & 3)) & D_00395720[p->unkCB0].who) {
                 func_0068AA90(p->unkCB0);
-                func_0064E360(p, 6, p->unkCB0);
+                clear_actor_action_latches_and_send_compact_sequenced_event_candidate(p, 6, p->unkCB0);
             }
             p->unkBA0 &= 0xFEFFFFFF;
         }
-        func_00633BC0(p);
+        tick_actor_ce8_highbyte_direction_from_ba4_priority_adapter(p);
         if (p->unkD92 != 0) {
-            func_0064C620(p, 7);
+            serialize_actor_state_message_candidate(p, 7);
             p->unkD92 = 0;
         }
         p->unkC53 = 0;
         FIELD(p, u8, 0x10D1) = 0;   /* (its unk10A9: File 2's fields past 0xFB0 aren't all mapped) */
-        if (func_001B6980(8)) {
+        if (return_disabled_resident_feature_query_zero_candidate(8)) {
             p->unkBA0 |= 0x10000000;
         } else {
             p->unkBA0 &= 0xEFFFFFFF;
@@ -465,7 +465,7 @@ void Players_Update(void) {
     s8 area;
 
     if (is_idle() == 1) {
-        func_00822290();
+        refresh_eight_single_actor_status_snapshots_candidate();
     }
     for (i = 0; i < 8; i++) {
         p = &D_00476DD0[i];
@@ -490,14 +490,14 @@ void Players_Update(void) {
         if (is_idle() == 1) {
             D_0048BF60.unk1D = p->kind;
             if (p->isNpc != 0) {
-                func_00822440(p);
+                update_single_actor_observations_goal_and_action_candidate(p);
             }
         }
         if (D_0048BF60.unk28 == 0) {
             if (p->unk1E2 != D_00306590.unk1C) {
                 p->visible = 0;
                 if (is_idle() == 1) {
-                    func_00637B40(p);
+                    tick_actor_persistent_response_gauge_auxiliary_and_terminal_flags_candidate(p);
                 }
                 p->unkC53 = 0;
                 p->unkBA0 &= 0xFF7FFFFF;
@@ -510,9 +510,9 @@ void Players_Update(void) {
             }
         }
         Char_LinkFace(p);
-        func_001AFC60(p);
+        copy_mapped_input_to_actor(p);
         p->unkBA4 &= 0xFA9DFFFF;
-        if (func_001AF510() == 1 && p->kind != D_0048BF60.unk1D) {
+        if (is_session_submode_1_or_2() == 1 && p->kind != D_0048BF60.unk1D) {
             memset(&p->ctrl, 0, sizeof(Ctrl));
         }
         Player_StepHeldStill(p);
@@ -521,11 +521,11 @@ void Players_Update(void) {
             Char_UpdateMatrix(p);
             p->unk54A |= 4;
         } else {
-            func_0062CA30(p);
+            build_rotated_actor_displacement_candidate_0062CA30(p);
             Char_UpdateMatrix(p);
         }
         Char_StepCollSphere(p);
-        func_0062CC50(p);
+        enqueue_actor_tag1_with_class_and_locality_selected_tag0_or3_candidate(p);
         if (p->unkBA4 & 0x08000000) {
             p->unkBA4 &= ~0x08000000;
             func_00346B90(p);
@@ -545,9 +545,9 @@ void Players_Update(void) {
             }
             p->unkBA0 &= ~0x4000;
         }
-        func_00633BC0(p);
+        tick_actor_ce8_highbyte_direction_from_ba4_priority_adapter(p);
         if (p->unkD92 != 0) {
-            func_0064C620(p, 7);
+            serialize_actor_state_message_candidate(p, 7);
             p->unkD92 = 0;
         }
         p->unkC53 = 0;
@@ -565,7 +565,7 @@ void Players_Update(void) {
 
 /* Once a frame, after the players' update: their motions, and the play record. */
 #ifdef NON_MATCHING /* first draft; File 1: 99 instructions differ (original: 225), File 2: 193 instructions differ (original: 238) */
-void func_00638850(void) {
+void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_candidate(void) {
     DrawObjFull *p;
     f32 h;
     u32 i;
@@ -586,7 +586,7 @@ void func_00638850(void) {
             continue;
         }
         Zone_CheckFloorSwitches(p);
-        func_00634670(p);
+        remap_actor_substate_after_surface_type_change_candidate(p);
         if (p->type == 0) {
             if (p->act[0] == 1 && !(p->unkBA0 & 0x80)) {
                 switch (p->unk54F) {
@@ -622,7 +622,7 @@ void func_00638850(void) {
             }
         }
         Char_UpdateFace(p);
-        if (func_001AF540(p) == 1 && !(p->unkBA0 & 4)) {
+        if (is_locally_controlled_actor_candidate(p) == 1 && !(p->unkBA0 & 4)) {
             D_00389650.dist += flAbs(*(f32 *)&p->unk4E4[2]);
             if (p->unkBA0 & 1) {
                 D_00389650.status1++;

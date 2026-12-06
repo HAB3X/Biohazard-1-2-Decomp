@@ -5,8 +5,8 @@
    here, and its data stays in the game's data. */
 
 #define D_00512C88 D_00268048
-#define func_002B6A00 func_001825C0
-#define func_002BACB8 func_00186878
+#define func_002B6A00 lookup_libmc2_first_level_allocation_table_word_with_page_cache
+#define func_002BACB8 scale_libmc2_cluster_read_start_and_count_to_underlying_page_units
 
 typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0x8C]; int f894; } MC2Cache;
 

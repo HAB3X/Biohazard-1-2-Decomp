@@ -12,7 +12,7 @@ char *strcat(char *, const char *);
 char *strstr(const char *, const char *);
 int sprintf(char *, const char *, ...);
 s32 yn_mc_get_current(u8 *);
-void func_001B6310(char *, char *);
+void copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(char *, char *);
 void func_001C2250(s32, s32, char *, s32);
 
 /* Draws a message line; a D_005FC9A8 mark in it is replaced by the card slot's number (converted unless 0x3137DD is
@@ -35,7 +35,7 @@ void func_005C42D0(s16 x, s16 y, char *msg) {
         rest = p + 2;
         sprintf(mark, D_005FDDC0, yn_mc_get_current(D_0024B4D0 + 0x10D8) + 1);
         if (D_00306590.unk3D == 0) {
-            func_001B6310(mark, name);
+            copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(mark, name);
         } else {
             strcpy(name, mark);
         }

@@ -3,7 +3,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of MH1's file is
    a declaration here. */
-#define CnInetNetworkAveTcpEnvSet func_00551170
+#define CnInetNetworkAveTcpEnvSet request_modal_close_by_id_or_all_marker
 #define ave_env D_0062E66D
 #include "mh1/types.h"
 

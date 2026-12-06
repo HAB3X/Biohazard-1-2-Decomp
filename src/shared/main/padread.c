@@ -16,7 +16,7 @@ extern u8 D_002136B0[];     /* direction bits for 16 angles */
 extern u8 D_002136A0[];         /* d-pad: opposite directions cancel */
 extern u8 D_0023BADC;
 extern u8 D_0023BAE0;
-s32 func_001A5600(s32 port);
+s32 decode_polled_controller_packet_buttons_axes_and_previous_packet_candidate(s32 port);
 s32 scePad2GetState(s32 socket);
 s32 scePad2Read(s32 socket, u8 *data);
 s32 scePad2GetButtonProfile(s32 socket, u8 *profile);
@@ -24,8 +24,8 @@ s32 sceVibGetProfile(s32 socket, u8 *info); /* libdbc: actuator info */
 s32 sceVibSetActParam(s32 socket, s32 n, u8 *mode, s32 len, u8 *data); /* libdbc: send actuator data */
 extern PadMap D_00213620[16]; /* map for a digital pad */
 extern PadMap D_002135A0[16]; /* map for an analog pad */
-void func_001A5C20(s32 port);
-s32 func_001A5550(u32 v);
+void service_input_device_capability_initialization_packet_read_and_timeout_candidate(s32 port);
+s32 convert_raw_stick_axis_deadzone(u32 v);
 
 // src: MH1 0x0018EFD0
 void flupdate_pad_button_data(Input *in, u32 buttons) {
@@ -37,7 +37,7 @@ void flupdate_pad_button_data(Input *in, u32 buttons) {
 }
 
 /* likely: updateInputHoldTimers (low; reof2 describes it so: counts the frames each button is held) */
-void func_001A1220(Input *in) {
+void tick_24_saturating_raw_button_hold_bytes_candidate(Input *in) {
     s16 i;
 
     for (i = 0; i < 24; i++) {
@@ -73,13 +73,13 @@ void func_001A10F0(void) {
     in->right = p->right;
     in->left = p->left;
     flupdate_pad_button_data(in, p->buttons);
-    func_001A1220(D_0023BAB8);
+    tick_24_saturating_raw_button_hold_bytes_candidate(D_0023BAB8);
     D_0023BAB8->pressed2 = D_0023BAB8->pressed;
 }
 #pragma pop
 
 /* A stick axis (0-255) to -127..127, with a dead zone from 88 to 167. */
-s32 func_001A5550(u32 v) {
+s32 convert_raw_stick_axis_deadzone(u32 v) {
     f32 f = v;
 
     if (f >= 128.0f) {
@@ -101,7 +101,7 @@ s32 func_001A5550(u32 v) {
 /* likely: update_pad_stick_dir (medium; MH1 tarpad01 signature (stick, dead zone), works out angle and push) */
 #pragma push
 #pragma opt_propagation off
-void func_001A5940(PadStick *s, s16 dead) {
+void compute_stick_angle_and_magnitude(PadStick *s, s16 dead) {
     f32 zero;
     f32 rad;
 
@@ -149,13 +149,13 @@ void func_001A5420(void) {
     s32 r;
     s32 l;
 
-    if (func_001A5600(0) != 0) {
+    if (decode_polled_controller_packet_buttons_axes_and_previous_packet_candidate(0) != 0) {
         p = &D_00292D80[0];
         dz = &D_0023BAE8[0];
         p->vibrate = ps2slot[0].vibrate;
         p->buttons = (p->buttons & 0xFFF0) | D_002136A0[p->buttons & 0xF];
-        func_001A5940(&p->right, dz->y);
-        func_001A5940(&p->left, dz->z);
+        compute_stick_angle_and_magnitude(&p->right, dz->y);
+        compute_stick_angle_and_magnitude(&p->left, dz->z);
         r = lever_analog_to_digital(&p->right) & 0xFF;
         l = lever_analog_to_digital(&p->left) & 0xFF;
         p->buttons |= r << 16;
@@ -215,7 +215,7 @@ s32 flPADShockSet(s32 port, s32 level, s32 frames) {
    differently from the original (the original unrolls the copies) */
 /* Read a socket: connect, read the button profile once, then the buttons and sticks every frame. */
 /* likely: PADReadSub (medium; MH1 order between PADDeviceDestroy and flPADShockSet) */
-void func_001A5C20(s32 port) {
+void service_input_device_capability_initialization_packet_read_and_timeout_candidate(s32 port) {
     PadData *raw = &D_00292D40[port];
     PadPort *pp;
     u8 prof[4];
@@ -334,7 +334,7 @@ void func_001A5C20(s32 port) {
 /* likely: PADRead_for_PS2 (low; per-port read under tarPADRead, MH1 tarpad01 name) */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original (the original unrolls the copies) */
-s32 func_001A5600(s32 port) {
+s32 decode_polled_controller_packet_buttons_axes_and_previous_packet_candidate(s32 port) {
     PadData *raw;
     PadInfo *out;
     s32 i;
@@ -343,7 +343,7 @@ s32 func_001A5600(s32 port) {
     if (ps2slot[port].state == 0) {
         return 0;
     }
-    func_001A5C20(port);
+    service_input_device_capability_initialization_packet_read_and_timeout_candidate(port);
     raw = &D_00292D40[port];
     if (raw->status == 0xFF) {
         out = &D_00292D80[port];
@@ -374,12 +374,12 @@ s32 func_001A5600(s32 port) {
         }
         out->buttons = b;
         if (out->flags & 0x20) {
-            out->right.x = func_001A5550(raw->stick[2]);
-            out->right.y = func_001A5550(raw->stick[3]);
+            out->right.x = convert_raw_stick_axis_deadzone(raw->stick[2]);
+            out->right.y = convert_raw_stick_axis_deadzone(raw->stick[3]);
         }
         if (out->flags & 0x40) {
-            out->left.x = func_001A5550(raw->stick[0]);
-            out->left.y = func_001A5550(raw->stick[1]);
+            out->left.x = convert_raw_stick_axis_deadzone(raw->stick[0]);
+            out->left.y = convert_raw_stick_axis_deadzone(raw->stick[1]);
         }
         D_00292D20[port] = *raw;
         D_00292D20[port].buttons = ~D_00292D20[port].buttons;

@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
-#define PS2RNA_FinishIopSnd func_0013E2D8
+#define PS2RNA_FinishIopSnd initialize_remote_PS2RNA_service_through_RPC_0c_candidate
 #include "sf3/private/libadxe/structs_ob.h" /* Outbreak's layout */
 #include "sf3/common.h"
 #include "sf3/private/libadxe/dtr.h"

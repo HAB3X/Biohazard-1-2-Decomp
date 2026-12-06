@@ -26,7 +26,7 @@ long ydhms_tm_diff(int year, int yday, int hour, int min, int sec, const struct 
 
 int sceCdReadClock(unsigned char *clock);
 
-int func_007040F8(unsigned char *bcd);
+int decode_one_packed_bcd_byte_without_digit_validation(unsigned char *bcd);
 
 /* The disc drive's clock as seconds since 1970, or -1. */
 long sceGetTime(void) {
@@ -36,12 +36,12 @@ long sceGetTime(void) {
     if (!sceCdReadClock(clock) || clock[0] != 0) {
         return -1;
     }
-    tm.tm_year = func_007040F8(&clock[7]) + 100;
-    tm.tm_mon = func_007040F8(&clock[6]) - 1;
-    tm.tm_mday = func_007040F8(&clock[5]);
-    tm.tm_hour = func_007040F8(&clock[3]);
-    tm.tm_min = func_007040F8(&clock[2]);
-    tm.tm_sec = func_007040F8(&clock[1]);
+    tm.tm_year = decode_one_packed_bcd_byte_without_digit_validation(&clock[7]) + 100;
+    tm.tm_mon = decode_one_packed_bcd_byte_without_digit_validation(&clock[6]) - 1;
+    tm.tm_mday = decode_one_packed_bcd_byte_without_digit_validation(&clock[5]);
+    tm.tm_hour = decode_one_packed_bcd_byte_without_digit_validation(&clock[3]);
+    tm.tm_min = decode_one_packed_bcd_byte_without_digit_validation(&clock[2]);
+    tm.tm_sec = decode_one_packed_bcd_byte_without_digit_validation(&clock[1]);
     tm.tm_yday = get_yday(tm.tm_year + 1900, tm.tm_mon, tm.tm_mday);
     return mktime(&tm);
 }

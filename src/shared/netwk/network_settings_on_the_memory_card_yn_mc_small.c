@@ -3,36 +3,36 @@
 #include "mh1/types.h"
 #include "mh1/lbnet_proto.h"
 
-int func_001B6EC0();
-int func_001B6EA0();
-int func_001B6ED0();
-int func_001B6EB0();
+int request_bank_zero_sound_event_two_candidate();
+int request_bank_zero_sound_event_zero_candidate();
+int request_bank_zero_sound_event_three_candidate();
+int request_bank_zero_sound_event_one_candidate();
 
-void func_005D0E60(void) {
-    func_001B6EC0();
+void request_network_menu_sound_event_two_first_entry(void) {
+    request_bank_zero_sound_event_two_candidate();
 }
 
-void func_005D0E70(void) {
-    func_001B6EC0();
+void request_network_menu_sound_event_two_second_entry(void) {
+    request_bank_zero_sound_event_two_candidate();
 }
 
-void func_005D0E80(void) {
-    func_001B6EA0();
+void request_network_menu_sound_event_zero_first_entry(void) {
+    request_bank_zero_sound_event_zero_candidate();
 }
 
-void func_005D0E90(void) {
-    func_001B6ED0();
+void request_network_menu_sound_event_three(void) {
+    request_bank_zero_sound_event_three_candidate();
 }
 
-void func_005D0EA0(void) {
-    func_001B6EB0();
+void request_network_menu_sound_event_one(void) {
+    request_bank_zero_sound_event_one_candidate();
 }
 
 void eft26_e(void) {
-    func_001B6EA0();
+    request_bank_zero_sound_event_zero_candidate();
 }
 
-void func_005D0EC0(void) {
+void return_without_network_frontend_audio_initialization(void) {
 }
 
 int func_005D10B0(void);
@@ -40,7 +40,7 @@ int func_005D10B0(void);
 extern u8 D_0064C674[], D_0064C675[], D_00687714[], D_00687718[];
 extern s32 D_0068770C[], D_0064C658[];
 extern void (*D_0064C654[])(void);
-void func_005D1380(void);
+void service_six_phase_legacy_blob_chunk_controller(void);
 
 s32 async_request_begin(s32 a, s32 b) {
     if (D_0064C674[0] == 0) {
@@ -49,7 +49,7 @@ s32 async_request_begin(s32 a, s32 b) {
         memset(D_00687718, 0, 0x180);
         D_0064C658[0] = b;
         D_0064C674[0] = 1;
-        D_0064C654[0] = func_005D1380;
+        D_0064C654[0] = service_six_phase_legacy_blob_chunk_controller;
         D_0064C675[0] = 0;
         return 0;
     }

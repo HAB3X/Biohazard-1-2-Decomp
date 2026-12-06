@@ -9,11 +9,59 @@ D_006D7A90 = 0x007199A0;
 D_006D7AC0 = 0x007199D0;
 D_006D7ACC = 0x007199DC;
 D_006D7AD8 = 0x007199E8;
-func_008330E0 = 0x007E3660; // type:func
+single_actor_special_reason_or_slot_flag = 0x007E3660; // type:func
 func_00346BB0 = 0x00349E30; // type:func
 D_006DEC10 = 0x0071FAD0;
 D_006DEBF0 = 0x0071FAB0;
-func_00822290 = 0x007E9620; // type:func
-func_00822440 = 0x007E99D0; // type:func
+refresh_eight_single_actor_status_snapshots_candidate = 0x007E9620; // type:func
+update_single_actor_observations_goal_and_action_candidate = 0x007E99D0; // type:func
 // src: TWIN File 2 twin of File 1 RoomCam_SetRail: the same C builds both (a hand-made list line gave it the File 1 placeholder)
 RoomCam_SetRail = 0x00595520; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+resolve_resource_byte_id_table16_00550750 = 0x00550750; // type:func
+// src: COMMUNITY unverified community label (high)
+select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740 = 0x0055E740; // type:func
+// src: COMMUNITY unverified community label (probable)
+set_first_matching_record2e_and_emit_actor_index_notification_candidate_0057D660 = 0x0057D660; // type:func
+// src: COMMUNITY unverified community label (high)
+apply_owned_resource_quantity_policy_and_classify_depletion_candidate = 0x00586500; // type:func
+// src: COMMUNITY unverified community label (probable)
+initialize_actor_request_task_and_set_actor_action5_candidate = 0x0058FE70; // type:func
+// src: COMMUNITY unverified community label (probable)
+route_matching_actor_event_record_to_request_completion_candidate_005906B0 = 0x005906B0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+load_relative_collision_proxy_records_and_type_specific_room_state_candidate = 0x005975C0; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30 = 0x005BCC30; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundred_candidate_005CD350 = 0x005CD350; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+pack_actor_health_d14_and_ba0_status_with_thresholds_two_hundred_eight_hundred_candidate_005CD410 = 0x005CD410; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_eight_hundred_candidate_005CD4D0 = 0x005CD4D0; // type:func
+// src: COMMUNITY unverified community label (high)
+sequence_eight_phase_scenario_room_destination_resource_transition_candidate_005CF3D0 = 0x005CF3D0; // type:func
+// src: COMMUNITY unverified community label (high)
+switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005F0C30 = 0x005F0C30; // type:func
+// src: COMMUNITY unverified community label (confirmed/static)
+request_actor_motion_without_blend_or_advance_when_already_current_candidate_005F0D10 = 0x005F0D10; // type:func
+// src: COMMUNITY unverified community label (high)
+transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950 = 0x005FC950; // type:func
+// src: COMMUNITY unverified community label (high)
+request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40 = 0x005FEA40; // type:func
+// src: COMMUNITY unverified community label (high)
+route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_00605050 = 0x00605050; // type:func
+// src: COMMUNITY unverified community label (high)
+dispatch_current_resource_use_by_actor_class_locality_and_eligibility_candidate = 0x006322F0; // type:func
+// src: COMMUNITY unverified community label (high)
+route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00685230 = 0x00685230; // type:func
+// src: COMMUNITY unverified community label (high)
+save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00685980 = 0x00685980; // type:func
+// src: COMMUNITY unverified community label (high)
+reset_actor_four_target_selection_bytes_to_ff_candidate_00688060 = 0x00688060; // type:func
+// src: COMMUNITY unverified community label (high)
+tick_actor_variant_local_z_curve_matrix_task_and_cleanup_candidate_00692020 = 0x00692020; // type:func
+// src: COMMUNITY unverified community label (high)
+dispatch_actor_6cf0c0_primary_one_alignment_route_candidate_006AD1F0 = 0x006AD1F0; // type:func
+// src: COMMUNITY unverified community label (confirmed)
+clear_auxiliary_collision_boundary_work_40_bytes_candidate_006CE410 = 0x006CE410; // type:func

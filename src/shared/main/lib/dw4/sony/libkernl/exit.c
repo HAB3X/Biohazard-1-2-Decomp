@@ -4,9 +4,9 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define Copy func_0011D820
-#define kCopy func_0011D830
-#define setup func_0011D860
+#define Copy Copy_kernel_wrapper_candidate_0011D820
+#define kCopy copy_bytes_forward_for_original_exec_argument_service
+#define setup SetSyscall_kernel_wrapper_candidate_0011D860
 
 #include "dw4/sony/libkernl.h"
 #include "dw4/string.h"

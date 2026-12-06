@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define func_00145DA8 func_00187770
-#define func_00145E38 func_001865F8
+#define func_00145E38 delegate_libmc2_card_geometry_probe
 void func_00145DA8();
 
 

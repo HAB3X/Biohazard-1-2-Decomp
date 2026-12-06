@@ -5,7 +5,7 @@
 
 /* netwk's EUC to Shift-JIS conversion, in place. likely: KanjiEuc2SjisEx (high; Monster Hunter's handler calls it at
    the same place) */
-#define KanjiEuc2SjisEx func_00575FC0
+#define KanjiEuc2SjisEx convert_euc_jp_style_string_to_shift_jis_in_place
 
 void *memcpy(void *, const void *, unsigned int);
 extern int strlen();

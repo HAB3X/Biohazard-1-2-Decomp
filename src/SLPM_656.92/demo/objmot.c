@@ -52,7 +52,7 @@ typedef struct {
     AnimRoot *root;     /* 0x4 */
 } ObjAnim;
 
-/* As GAME's func_0055BC80: moves a motion layer on by speed frames. */
+/* As GAME's advance_animation_track_frame_and_boundary_flags: moves a motion layer on by speed frames. */
 s8 func_00547300(ObjLayer *l, f32 speed) {
     f32 over;
 
@@ -121,13 +121,59 @@ typedef struct {
 
 void func_00192BD0(void *anim, u16 layer, f32 frame);
 void flCalcTransVelocity(f32 from, f32 to, f32 *out, AnimRoot *root);
-void func_00547860(DrawObjFull *o, u16 layer);
+u8 func_00547860(DrawObjFull *o, u16 layer);
 void func_00547AA0(DrawObjFull *o, ObjAnim *a);
 
 /* match: x itself. Reading a value through it makes MW load that operand first (the original's order). */
 static inline f32 Value(f32 x) {
     return x;
 }
+
+#ifdef NON_MATCHING   /* registers, and where the layer's address is formed */
+f32 plFCVFcurveInterpolateHermite(f32 t, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
+void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
+
+/* As GAME's func_0055C190: mixes layer's blend in (and, on layer 0, the root's place, from the saved place
+   while 0x10 is set) and counts its frames down. Returns the frames left (0 when not blending). */
+u8 func_00547860(DrawObjFull *o, u16 layer) {
+    void **m;
+    ObjLayer *l;
+    f32 w;
+    f32 inv;
+
+    if (!(((ObjLayer *)&o->unk1E4)[layer].flags & 8)) {
+        return 0;
+    }
+    m = (void **)o->model;
+    if (((ObjLayer *)&o->unk1E4)[layer].blendFrames == 0) {
+        return 0;
+    }
+    l = &((ObjLayer *)&o->unk1E4)[layer];
+    l->blendPos += l->blendStep;
+    w = plFCVFcurveInterpolateHermite(l->blendPos, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f);
+    inv = 1.0 - w;
+    if (*(void **)m[1] != NULL) {
+        flBlendMotionEx(((ObjAnim *)m[0])->anim, *(void **)m[1], layer, w, inv);
+    }
+    if (!(l->flags & 2) && layer == 0) {
+        if (l->flags & 0x10) {
+            R(o)[0] = R(o)[3] * l->blendPos + R(o)[6] * (1.0f - l->blendPos);
+            R(o)[1] = R(o)[4] * l->blendPos + R(o)[7] * (1.0f - l->blendPos);
+            R(o)[2] = R(o)[5] * l->blendPos + R(o)[8] * (1.0f - l->blendPos);
+        } else {
+            R(o)[0] = R(o)[0] * l->blendPos + R(o)[6] * (1.0f - l->blendPos);
+            R(o)[1] = R(o)[1] * l->blendPos + R(o)[7] * (1.0f - l->blendPos);
+            R(o)[2] = R(o)[2] * l->blendPos + R(o)[8] * (1.0f - l->blendPos);
+        }
+    }
+    if (--l->blendFrames == 0) {
+        l->flags &= ~8;
+        l->flags &= ~0x10;
+        l->flags &= ~2;
+    }
+    return l->blendFrames;
+}
+#endif
 
 /* As GAME's func_0055BE60; in File 2's demo, a motion running past its end while the demo work's
    0xD5 is set also puts the character back at its starting place. */
@@ -183,7 +229,7 @@ s32 func_005474E0(DrawObjFull *o, u16 layer, f32 speed) {
     return r;
 }
 
-/* As GAME's func_0055C030, without its first call: advances o's motion layers by speed (layer 0 last). */
+/* As GAME's tick_actor_animation_tracks_candidate, without its first call: advances o's motion layers by speed (layer 0 last). */
 s8 func_00547710(DrawObjFull *o, f32 speed) {
     s8 i;
     s8 r;
@@ -211,7 +257,7 @@ s8 func_00547710(DrawObjFull *o, f32 speed) {
     return r;
 }
 
-/* As GAME's func_0055C3D0: the root bone's motion since last frame into R(o)[0-2]. */
+/* As GAME's consume_model_root_translation_delta: the root bone's motion since last frame into R(o)[0-2]. */
 void func_00547AA0(DrawObjFull *o, ObjAnim *a) {
     R(o)[0] = a->root->delta.x - R(o)[9];
     R(o)[1] = a->root->delta.y - R(o)[10];
@@ -222,7 +268,7 @@ void func_00547AA0(DrawObjFull *o, ObjAnim *a) {
     a->root->delta.z = 0.0f;
 }
 
-/* As GAME's func_005A3A70: copies the layer's bones from the second set to the first. */
+/* As GAME's copy_track_specific_model_node_transforms_to_secondary_bank_candidate: copies the layer's bones from the second set to the first. */
 #pragma push
 #pragma optimization_level 4
 void func_00547B60(DrawObjFull *o, u16 layer) {
@@ -265,18 +311,18 @@ extern f32 D_00313590[];
 extern f32 D_00568730[][5];
 extern f32 D_005687A0[][5];
 extern f32 D_00568810[][3];
-void func_00192BE0(void *anim, f32 *out);
-void func_001924A0(void *anim);
+void rebuild_node_tree_matrices_with_unit_parent_scale_adapter(void *anim, f32 *out);
+void clear_motion_resource_links_over_whole_node_tree(void *anim);
 void flSetSkinTransMatrixList(s32 h, u32 a);
-void func_00192210(u32 a);
-void func_00192350(void *p, s32 h);
+void build_node_matrix_palette_in_fixed_scratchpad(u32 a);
+void gather_indexed_palette_matrices_into_scratchpad(void *p, s32 h);
 s32 func_0018BC50(u32 n, s32 unused);
 void flSetRenderState(s32 cmd, u32 arg);
 void flmatGetTrans(f32 *out, u32 m);
-void func_001AE290(void);
+void initialize_render_state_if_flag_clear_candidate(void);
 void func_00345740(void);
 void func_00548690(void);
-s32 func_001B6980(s32 flag);
+s32 return_disabled_resident_feature_query_zero_candidate(s32 flag);
 void *memset(void *p, s32 c, u32 n);
 void func_00547230(DrawObjFull *o, s32 motion, f32 start, f32 blend);
 s8 func_00547710(DrawObjFull *o, f32 speed);
@@ -300,15 +346,15 @@ extern char D_0056BE00[];
 extern u8 D_0047BD30[];         /* eight viewer characters */
 int sprintf(char *s, const char *fmt, ...);
 s32 gfx_decode_image_dispatch(char *name, void *buf, s32 flags, s32 unused);
-void func_001B0C60(void *p);
+void release_and_clear_character_motion_resource_record_candidate(void *p);
 void flCompact(void);
-void func_001D4880(void *file, void *out, void *data, s32 size, s32 base);
+void construct_sparse_motion_rows_and_logical_to_token_row_map_candidate(void *file, void *out, void *data, s32 size, s32 base);
 void decode_roster_into_grid8(void *file, void *out, s32 size, s32 per, s32 base);
-void func_001B0090(void);
-void func_001B0160(void);
+void initialize_seven_hundred_model_pointer_cache_slots_to_minus_one(void);
+void initialize_sixty_four_motion_token_cache_slots_to_minus_one(void);
 void func_001B0230(void);
 void func_001B02B0(void);
-void func_001B11F0(void);
+void zero_global_motion_resource_stores_and_reset_id_map_candidate(void);
 void func_00548840(void);
 void func_00547E10(s32 all);
 void func_00547F40(s32 k);
@@ -323,8 +369,8 @@ void func_00547C50(s32 all) {
 
     if (D_0024B074 != NULL) {
         if (all == 1) {
-            func_001B0090();
-            func_001B0160();
+            initialize_seven_hundred_model_pointer_cache_slots_to_minus_one();
+            initialize_sixty_four_motion_token_cache_slots_to_minus_one();
             func_001B0230();
             func_001B02B0();
             func_00345480();
@@ -355,9 +401,9 @@ void func_00547C50(s32 all) {
             func_00548840();
             D_0024B074->slots = (ModelSlot *)D_0047F4D0;
             memset(D_0024B074->slots, 0, 0xA340);
-            func_001B11F0();
-            func_001B0090();
-            func_001B0160();
+            zero_global_motion_resource_stores_and_reset_id_map_candidate();
+            initialize_seven_hundred_model_pointer_cache_slots_to_minus_one();
+            initialize_sixty_four_motion_token_cache_slots_to_minus_one();
             func_001B0230();
             func_001B02B0();
             func_00345480();
@@ -539,7 +585,7 @@ s32 func_00548210(void) {
     if (D_0024B074->name[0] != 0) {
         size = gfx_decode_image_dispatch(D_0024B074->name, D_0024B074->unk2270, 0x10001, 0);
         if (size > 0) {
-            func_001B0C60(D_0024B074->unk16C);
+            release_and_clear_character_motion_resource_record_candidate(D_0024B074->unk16C);
             flCompact();
             for (i = 0, o = D_0024B074->objs; i < 5; i++, o++) {
                 head = (s32 *)D_0024B074->unk2270;
@@ -554,12 +600,12 @@ s32 func_00548210(void) {
                 case 6:
                 case 8:
                 case 10:
-                    func_001D4880(head, o->motions[0], head + 2, size, 0);
+                    construct_sparse_motion_rows_and_logical_to_token_row_map_candidate(head, o->motions[0], head + 2, size, 0);
                     break;
                 case 1:
                 case 4:
                 case 7:
-                    func_001D4880(head, o->motions[0], head + 0x2A, size, 0);
+                    construct_sparse_motion_rows_and_logical_to_token_row_map_candidate(head, o->motions[0], head + 0x2A, size, 0);
                     break;
                 case 11:
                 case 12:
@@ -582,7 +628,7 @@ typedef struct {
 
 extern ViewSize D_00567EA0[];
 extern ViewSize D_005674C0[];
-void func_001D0440(s32 id);
+void set_current_asset_registry_key_candidate(s32 id);
 void func_001AA1F0(s32 file, DrawObjFull *o);
 void func_00549290(s32 d, DrawObjFull *o);
 
@@ -638,7 +684,7 @@ s32 func_00548370(DrawObjFull *o) {
         return -1;
     }
     o->unk54D = 0;
-    func_001D0440(id);
+    set_current_asset_registry_key_candidate(id);
     func_001AA1F0(file, o);
     D_0024B074->unkCC = 0;
     D_0024B074->unkCC = 0;
@@ -714,7 +760,7 @@ void func_00548AC0(DrawObjFull *o) {
     o->unkBA0 |= 0x10000000;
     D_00491359[0] = 0;
     func_00549610(o);
-    func_00192BE0(((ObjAnim *)((u8 *)o->model + 0x820))->anim, (f32 *)o->unk50);
+    rebuild_node_tree_matrices_with_unit_parent_scale_adapter(((ObjAnim *)((u8 *)o->model + 0x820))->anim, (f32 *)o->unk50);
     func_00549480();
 }
 
@@ -744,7 +790,7 @@ void func_00548C30(DrawObjFull *o) {
         func_00547B20(o);
         break;
     case 0x63:
-        if (func_001B6980(0x37) == 0 && D_0024B074->unkCC == 0) {
+        if (return_disabled_resident_feature_query_zero_candidate(0x37) == 0 && D_0024B074->unkCC == 0) {
             func_00547710(o, 1.0f);
         }
         break;
@@ -764,7 +810,7 @@ void func_00548CE0(void) {
     D_0024B074->unk20C0 = 0;
     /* match: the second block after the passes; as one sum MW folds the two offsets together. */
     D_0024B074->unk20C4 = (s32)&((PassBlock *)(D_003137FC[0] + 0x2BF000))[1];
-    func_001AE290();
+    initialize_render_state_if_flag_clear_candidate();
     func_00548690();
     D_00313590[0] = 35.0f;
     func_00345740();
@@ -800,7 +846,7 @@ void func_00548E00(DrawObjFull *o, u8 *shown, s32 a, s32 b, s32 color) {
         flSetSkinTransMatrixList(h, *model->unk0);
         part = (ModelPart *)model->buf;
     } else {
-        func_00192210(*model->unk0);
+        build_node_matrix_palette_in_fixed_scratchpad(*model->unk0);
         part = (ModelPart *)model->buf;
     }
     for (i = 0; i < model->nparts; i++, part++, shown++) {
@@ -816,7 +862,7 @@ void func_00548E00(DrawObjFull *o, u8 *shown, s32 a, s32 b, s32 color) {
             flSetRenderState(0x63, 0);
             flSetRenderState(0x6C, 1);
             if (model->unk818 != NULL) {
-                func_00192350(model->unk818 + i * 0x42, h);
+                gather_indexed_palette_matrices_into_scratchpad(model->unk818 + i * 0x42, h);
             }
             func_0018BC50(part->group, 0);
         }
@@ -960,7 +1006,7 @@ void func_00549290(s32 d, DrawObjFull *o) {
                 func_00547230(o, D_0024B074->unkE0, 0.0f, 0.0f);
                 func_00547B20(o);
             } else {
-                func_001924A0(((ObjAnim *)((u8 *)o->model + 0x820))->anim);
+                clear_motion_resource_links_over_whole_node_tree(((ObjAnim *)((u8 *)o->model + 0x820))->anim);
                 o->unk4E4[0] = 0;
                 o->unk4E4[1] = 0;
                 o->unk4E4[2] = 0;

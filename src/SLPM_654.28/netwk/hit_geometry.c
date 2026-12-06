@@ -19,9 +19,9 @@ void Segment_Init(f32 *start, f32 *end, Segment *seg);
 /* Sets up dst for the tests from capsule src: its ends and radius, the direction, the middle,
  * and len = half the length plus the radius (the radius of a sphere holding it all). */
 typedef struct { u8 unk0[3]; s8 unk3; s8 unk4; s8 unk5; u8 unk6[2]; s8 unk8; u8 unk9[7]; void *unk10; } NetBubble;
-void func_00546960(void *, s32);
+void forward_avatar_event_unless_mode_one_or_three(void *, s32);
 
-void func_00546A60(NetBubble *b) {
+void run_thirty_update_avatar_event_hold_and_release(NetBubble *b) {
     switch (b->unk4) {
     case 0:
         if (b->unk5 != 0) {
@@ -30,7 +30,7 @@ void func_00546A60(NetBubble *b) {
             b->unk4 = 1;
             b->unk8 = 0x1E;
             if (b->unk10 != 0) {
-                func_00546960(b->unk10, 0);
+                forward_avatar_event_unless_mode_one_or_three(b->unk10, 0);
             }
         }
         break;
@@ -42,7 +42,7 @@ void func_00546A60(NetBubble *b) {
             b->unk4 = 0;
             b->unk5 = 0;
             if (b->unk10 != 0) {
-                func_00546960(b->unk10, 1);
+                forward_avatar_event_unless_mode_one_or_three(b->unk10, 1);
             }
         }
         break;

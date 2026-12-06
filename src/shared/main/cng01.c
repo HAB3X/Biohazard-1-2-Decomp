@@ -27,7 +27,7 @@ extern s32 D_0023BC40, D_0023BC30, D_0023BC2C, D_0023BC20, D_0023BC1C, D_0023BC1
 extern u8 D_0031FC70[], D_0031FB80[], D_0031FB70[], D_0031FA70[], D_0031F970[], D_0031F870[];
 void *memset(void *, int, u32);
 void InetConnectInitialize(void);
-int func_001CCE30(void);
+int network_supervisor_readiness_probe_stub_return_one_001CCE30(void);
 int CpInetInterfaceProblem(s32 id, s32 ether);
 int InetDisconnectAll(s8 *a, s8 *b);
 void DeviceRollbackDriver(void);
@@ -57,7 +57,7 @@ int CnInetNetworkAveTcpPoll(void) {
         ave_env[0]++;
         break;
     case 1:
-        switch (func_001CCE30()) {
+        switch (network_supervisor_readiness_probe_stub_return_one_001CCE30()) {
         case 2:
             CpInetSetLocalIpAddr(D_0023BC20);
             ave_env[0]++;

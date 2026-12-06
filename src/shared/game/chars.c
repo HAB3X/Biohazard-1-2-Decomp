@@ -80,69 +80,69 @@ extern u8 D_0070E4D4[];         /* D_0070E4D0.slot */
 
 extern DrawObjFull *D_0023BDF4;     /* the things in use */
 
-void func_001D0440(s32 base);
-void func_001B0450(Slot1468 *m);
-void func_001B1320(u8 *held);
-void func_001B0C60(u8 *p);
-void func_00638C00(DrawObjFull *obj, u8 kind);
-void func_001D5030(DrawObjFull *obj, u8 kind, u8 costume);
-void func_001D35E0(DrawObjFull *obj, u8 kind, u8 costume);
+void set_current_asset_registry_key_candidate(s32 base);
+void destroy_model_resources_nodes_and_part_array_candidate(Slot1468 *m);
+void release_active_model_record_and_clear_active_flag_candidate(u8 *held);
+void release_and_clear_character_motion_resource_record_candidate(u8 *p);
+void initialize_or_restore_actor_slot_models_statistics_collision_programs_and_pose_candidate(DrawObjFull *obj, u8 kind);
+void select_actor_texture_list_by_model_mode_identity_and_variant_candidate(DrawObjFull *obj, u8 kind, u8 costume);
+void prepare_actor_main_model_record_and_asset_registry_key_candidate(DrawObjFull *obj, u8 kind, u8 costume);
 void func_001D4E00(u8 kind);
-void func_001A9A10(s32 slot, DrawObjFull *obj);
-void func_008220A0(DrawObjFull *obj);
-void func_001B08C0(void *m);
+void load_actor_nbd_bundle_textures_and_model_resources_candidate(s32 slot, DrawObjFull *obj);
+void reset_single_actor_ai_session_state_candidate(DrawObjFull *obj);
+void release_model_parts_auxiliary_and_part_array_keep_motion_candidate(void *m);
 void func_001D5110(u8 room, u8 a, u8 b);
-void func_001D3C30(u8 room, u8 a, u8 b);
-void func_001D3E40(u8 room, u8 a, u8 b);
+void load_room_object_resources_candidate(u8 room, u8 a, u8 b);
+void load_room_script_and_event_data(u8 room, u8 a, u8 b);
 void func_001A97A0(u8 room, u8 a, u8 b);
-void func_001D56F0(u8 room, u8 a, u8 b);
+void room_collision_load_adapter(u8 room, u8 a, u8 b);
 void Player_Step(DrawObjFull *obj);
 void func_00341EB0(DrawObjFull *obj);
-void func_00637D30(DrawObjFull *obj, u16 npc);
+void initialize_custom_actor_health_and_modifiers_from_id_lookup_and_owned_bands_candidate(DrawObjFull *obj, u16 npc);
 s16 Char_GetHeldWeaponKind(DrawObjFull *obj);
-s32 func_0062E0F0(DrawObjFull *obj);
+s32 refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *obj);
 void func_005A5FC0(DrawObjFull *obj);
-u8 func_006BC9D0(DrawObjFull *obj);
-void func_005BB710(s32 slot, DrawObjFull *obj);
-void func_001B0730(void *model);
-void func_001B0FB0(void);
+u8 select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(DrawObjFull *obj);
+void release_actor_model_resource_slot_candidate(s32 slot, DrawObjFull *obj);
+void release_model_and_conditionally_release_node_ownership_candidate(void *model);
+void release_six_motion_store_pairs_and_reset_id_map_candidate(void);
 void func_005BB110(s32 a, s32 b);
 
-void func_005BB4B0(s32 slot, DrawObjFull *obj, s32 tex) {
+void release_actor_model_and_group_candidate(s32 slot, DrawObjFull *obj, s32 tex) {
     u8 **buf = &D_0047FCD8[slot].buf;
 
     if (*buf != NULL) {
-        func_001B0450(&D_0047F4D0[slot]);
+        destroy_model_resources_nodes_and_part_array_candidate(&D_0047F4D0[slot]);
     }
     if (tex == 0x1100) {
-        func_001B1320(D_003BB520[slot]);
-        func_001D0300(slot * 8 + 0x1100, 8);
+        release_active_model_record_and_clear_active_flag_candidate(D_003BB520[slot]);
+        release_first_matching_asset_for_each_key_in_range_candidate(slot * 8 + 0x1100, 8);
     } else {
-        func_001D0300(slot * 8 + 0x1000, 8);
+        release_first_matching_asset_for_each_key_in_range_candidate(slot * 8 + 0x1000, 8);
     }
     obj->visible = 0;
     *buf = NULL;
 }
 
-void func_005BB580(s32 kind) {
-    func_001B0C60(D_004A8180[kind]);
+void release_character_resource_record_tail_adapter_candidate(s32 kind) {
+    release_and_clear_character_motion_resource_record_candidate(D_004A8180[kind]);
 }
 
-void func_005BB420(s32 slot, DrawObjFull *obj) {
-    func_001D0440(slot * 8 + 0x1000);
-    func_001D5030(obj, obj->unkB98, obj->costume);
-    func_001D35E0(obj, obj->unkB98, obj->costume);
-    func_00638C00(obj, obj->unkB98);
+void initialize_actor_resource_bundle_candidate(s32 slot, DrawObjFull *obj) {
+    set_current_asset_registry_key_candidate(slot * 8 + 0x1000);
+    select_actor_texture_list_by_model_mode_identity_and_variant_candidate(obj, obj->unkB98, obj->costume);
+    prepare_actor_main_model_record_and_asset_registry_key_candidate(obj, obj->unkB98, obj->costume);
+    initialize_or_restore_actor_slot_models_statistics_collision_programs_and_pose_candidate(obj, obj->unkB98);
 }
 
-void func_005BB480(DrawObjFull *obj) {
+void conditionally_prepare_character_resource_candidate(DrawObjFull *obj) {
     if (D_0048BF60.unk28 == 0) {
         func_001D4E00(obj->unkB98);
     }
 }
 
 /* Character slot's model, reloaded when it holds another kind (or detail). */
-void func_005BB5A0(s32 slot, DrawObjFull *obj) {
+void ensure_actor_model_resource_slot_candidate(s32 slot, DrawObjFull *obj) {
     LoadedChars *p;
     s32 shared;
     u8 *kind;
@@ -165,23 +165,23 @@ void func_005BB5A0(s32 slot, DrawObjFull *obj) {
             } else {
                 tex = 0x1000;
             }
-            func_005BB4B0(slot, obj, tex);
-            func_005BB580(*kind);
+            release_actor_model_and_group_candidate(slot, obj, tex);
+            release_character_resource_record_tail_adapter_candidate(*kind);
             flCompact();
         } else {
-            func_00638C00(obj, obj->unkB98);
+            initialize_or_restore_actor_slot_models_statistics_collision_programs_and_pose_candidate(obj, obj->unkB98);
             return;
         }
     }
     if (D_00306590.unk17 == 0) {
-        func_005BB420(slot, obj);
+        initialize_actor_resource_bundle_candidate(slot, obj);
         if (shared == 0) {
-            func_005BB480(obj);
+            conditionally_prepare_character_resource_candidate(obj);
         }
     } else {
-        func_001A9A10(slot, obj);
+        load_actor_nbd_bundle_textures_and_model_resources_candidate(slot, obj);
         if (shared == 0) {
-            func_005BB480(obj);
+            conditionally_prepare_character_resource_candidate(obj);
         }
     }
     *kind = obj->unkB98;
@@ -189,7 +189,7 @@ void func_005BB5A0(s32 slot, DrawObjFull *obj) {
     flCompact();
 }
 
-void func_00639100(DrawObjFull *obj) {
+void reset_active_actor_progression_and_temporary_modifiers_from_runtime_category_table_candidate(DrawObjFull *obj) {
     if (obj->active != 0) {
         obj->unkD2C = -1;
         obj->unkD28 = -1;
@@ -198,19 +198,19 @@ void func_00639100(DrawObjFull *obj) {
         obj->unkBB6 = 0;
         obj->unkBB8 = 0;
         if (is_idle() == 1) {
-            func_008220A0(obj);
+            reset_single_actor_ai_session_state_candidate(obj);
         }
     }
 }
 
-void func_005BB2D0(u8 room, u8 a, u8 b) {
+void ensure_room_resources_for_cache_key(u8 room, u8 a, u8 b) {
     LoadedChars *p;
 
     p = &D_0070E4D0;
     if (D_0070E4D0.room != room || p->sub1 != a || p->sub2 != b) {
-        func_001B08C0(D_004700F0);
-        func_001B08C0(D_0038E774);
-        func_001D0300(0x1800, 0x800);
+        release_model_parts_auxiliary_and_part_array_keep_motion_candidate(D_004700F0);
+        release_model_parts_auxiliary_and_part_array_keep_motion_candidate(D_0038E774);
+        release_first_matching_asset_for_each_key_in_range_candidate(0x1800, 0x800);
         flCompact();
         p->room = room;
         p->sub1 = a;
@@ -218,21 +218,21 @@ void func_005BB2D0(u8 room, u8 a, u8 b) {
         if (D_00306590.unk17 == 0) {
             func_001D5110(room, a, b);
             flCompact();
-            func_001D3C30(room, a, b);
+            load_room_object_resources_candidate(room, a, b);
             flCompact();
-            func_001D3E40(room, a, b);
+            load_room_script_and_event_data(room, a, b);
             flCompact();
         } else {
             func_001A97A0(room, a, b);
-            func_001D3E40(room, a, b);
+            load_room_script_and_event_data(room, a, b);
             flCompact();
         }
-        func_001D56F0(room, a, b);
+        room_collision_load_adapter(room, a, b);
     }
 }
 
 #ifdef NON_MATCHING /* first draft; File 1: 163 instructions differ (original: 318), File 2: 171 instructions differ (original: 340) */
-void func_00638C00(DrawObjFull *obj, u8 kind) {
+void initialize_or_restore_actor_slot_models_statistics_collision_programs_and_pose_candidate(DrawObjFull *obj, u8 kind) {
     u8 slot = obj->kind;
     f32 *p;
     u16 i;
@@ -262,7 +262,7 @@ void func_00638C00(DrawObjFull *obj, u8 kind) {
             }
         }
         if (obj->unkBB4 != 0) {
-            func_00637D30(obj, obj->unkBB4);
+            initialize_custom_actor_health_and_modifiers_from_id_lookup_and_owned_bands_candidate(obj, obj->unkBB4);
         } else {
             obj->unkB99 = D_0023AE78[obj->unkB98];
 #ifndef VERSION_F2 /* File 2 has no unkB9A */
@@ -283,7 +283,7 @@ void func_00638C00(DrawObjFull *obj, u8 kind) {
             obj->unkC7C = D_002FC4D0[obj->kind].unk2E;
             obj->unkCA8 = Char_GetHeldWeaponKind(obj);
         }
-        func_0062E0F0(obj);
+        refresh_actor_b9b_class_from_flags_and_percentage_candidate(obj);
         obj->unkB9C = obj->unkB9B;
         obj->unkA8 = 0;
         obj->unkAC = 0;
@@ -318,7 +318,7 @@ void func_00638C00(DrawObjFull *obj, u8 kind) {
         obj->unk1DC = obj->unkAEC;
         obj->unkD90 = 0;
         func_005A5FC0(obj);
-        obj->unk199 = func_006BC9D0(obj);
+        obj->unk199 = select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(obj);
     } else if (D_00306590.unk18 == 0) {
         func_005A5FC0(obj);
         if (obj->unkD94[0] != 0.0f || obj->unkD94[1] != 0.0f || obj->unkD94[2] != 0.0f || obj->unkDA0 != 0) {
@@ -336,7 +336,7 @@ void func_00638C00(DrawObjFull *obj, u8 kind) {
 }
 #endif
 
-s32 func_0062E0F0(DrawObjFull *obj) {
+s32 refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *obj) {
     u8 i;
     f32 r;
 
@@ -362,7 +362,7 @@ s32 func_0062E0F0(DrawObjFull *obj) {
     return 0;
 }
 
-u8 func_006BC9D0(DrawObjFull *obj) {
+u8 select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(DrawObjFull *obj) {
     Bytes8 t = D_0023B280;
     u8 r = 0;
 
@@ -389,7 +389,7 @@ u8 func_006BC9D0(DrawObjFull *obj) {
 }
 
 #ifdef NON_MATCHING /* the original keeps the base and slot*2 apart and adds them again after the call (36 vs 42) */
-void func_005BB710(s32 slot, DrawObjFull *obj) {
+void release_actor_model_resource_slot_candidate(s32 slot, DrawObjFull *obj) {
     u8 *base = (u8 *)&D_0070E4D0;
     s32 o = slot * 2;
     u8 *high;
@@ -404,9 +404,9 @@ void func_005BB710(s32 slot, DrawObjFull *obj) {
             } else {
                 t = 0x1000;
             }
-            func_005BB4B0(slot, obj, t);
+            release_actor_model_and_group_candidate(slot, obj, t);
             kind = (u8 *)(o + (s32)base) + 4;
-            func_005BB580(*kind);
+            release_character_resource_record_tail_adapter_candidate(*kind);
             *kind = 0xFF;
             *high = 0xFF;
         } else {
@@ -416,26 +416,26 @@ void func_005BB710(s32 slot, DrawObjFull *obj) {
 }
 #endif
 
-/* With a 1 and b 1 or -1, func_001B0730 for every thing's model; then func_001B0FB0 between two
+/* With a 1 and b 1 or -1, release_model_and_conditionally_release_node_ownership_candidate for every thing's model; then release_six_motion_store_pairs_and_reset_id_map_candidate between two
    func_00687E90. */
-void func_005BB1D0(s32 a, s32 b) {
+void conditionally_release_linked_actor_models_then_reset_pools_candidate(s32 a, s32 b) {
     DrawObjFull *o = D_0023BDF4;
 
     if (a == 1 && (b == 1 || b == -1)) {
         for (; o != NULL; o = o->next) {
             if (o->model != NULL) {
-                func_001B0730(o->model);
+                release_model_and_conditionally_release_node_ownership_candidate(o->model);
             }
         }
     }
     func_00687E90();
-    func_001B0FB0();
+    release_six_motion_store_pairs_and_reset_id_map_candidate();
     func_00687E90();
 }
 
-/* func_005BB1D0 (1, -1), then func_005BB110 with 4 (a 0) or 1. */
-void func_005BB0C0(s32 a) {
-    func_005BB1D0(1, -1);
+/* conditionally_release_linked_actor_models_then_reset_pools_candidate (1, -1), then func_005BB110 with 4 (a 0) or 1. */
+void release_linked_scene_models_and_select_primary_resource_range_candidate(s32 a) {
+    conditionally_release_linked_actor_models_then_reset_pools_candidate(1, -1);
     if (a == 0) {
         func_005BB110(4, 1);
     } else {

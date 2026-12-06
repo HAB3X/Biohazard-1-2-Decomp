@@ -6,7 +6,7 @@
    declaration here. */
 
 #define mpv_ReportError MPVERR_SetCode
-#define mpvhook_Init func_0014FFB0
+#define mpvhook_Init initialize_installed_M2V_backend_pool_or_zero_candidate
 #ifdef VERSION_F2   /* File 2's names for these */
 #define mpv_cur_hn mpvlib_mpvobj
 #endif

@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
-#define mpvhook_DecodeFrm func_00150030
+#define mpvhook_DecodeFrm release_installed_M2V_handle_or_zero_candidate
 #define mpvhook_fn_DecodeFrm m2vapi_Destroy
 #include "dw4/cri/mpv.h"
 #include "dw4/cri/mpvhook.h"

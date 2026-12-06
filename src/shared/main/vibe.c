@@ -27,11 +27,11 @@ s32 sceVibSetActParam(s32 socket, s32 n, u8 *mode, s32 len, u8 *data);
 
 extern VibStep *D_00217220[9];  /* the patterns */
 
-void func_001B8D90(void) {
+void clear_singleton_controller_vibration_state_candidate(void) {
     memset(&D_002F87D0, 0, sizeof(Vibration));
 }
 
-void func_001B8DB0(s32 port) {
+void refresh_vibration_connection_and_clear_pattern_when_disconnected_candidate(s32 port) {
     Vibration *v = &D_002F87D0;
 
     if (ps2slot[port].state != 1) {
@@ -45,7 +45,7 @@ void func_001B8DB0(s32 port) {
     v->enabled = 1;
 }
 
-void func_001B8F10(s32 port, u8 *motor) {
+void pack_and_submit_two_actuator_vibration_bytes_for_connected_port_candidate(s32 port, u8 *motor) {
     PadPort *pp = &ps2slot[port];
     u8 mode;
     u16 d;
@@ -57,12 +57,12 @@ void func_001B8F10(s32 port, u8 *motor) {
     }
 }
 
-void func_001B8EB0(s32 port) {
+void send_zero_vibration_payload_and_clear_active_pattern_candidate(s32 port) {
     u8 off[2];
 
     off[0] = 0;
     off[1] = 0;
-    func_001B8F10(port, off);
+    pack_and_submit_two_actuator_vibration_bytes_for_connected_port_candidate(port, off);
     D_002F87D0.timer = 0;
     D_002F87D0.step = 0;
     D_002F87D0.pattern = NULL;
@@ -70,7 +70,7 @@ void func_001B8EB0(s32 port) {
 }
 
 #ifdef NON_MATCHING   /* the pointer to the state is set a little earlier in the original */
-void func_001B8F90(s32 port) {
+void advance_vibration_pattern_by_original_clock_step_candidate(s32 port) {
     Vibration *v = &D_002F87D0;
 
     if (D_002F87D0.enabled != 0 && v->pattern != NULL) {
@@ -80,29 +80,29 @@ void func_001B8F90(s32 port) {
         }
         v->timer = v->pattern[v->step].frames;
         if (v->timer != 0) {
-            func_001B8F10(port, v->pattern[v->step].motor);
+            pack_and_submit_two_actuator_vibration_bytes_for_connected_port_candidate(port, v->pattern[v->step].motor);
             v->step++;
             return;
         }
     }
-    func_001B8EB0(port);
+    send_zero_vibration_payload_and_clear_active_pattern_candidate(port);
 }
 #endif
 
 void func_001B8D00(Task *t) {
     switch (t->step) {
     case 0:
-        func_001B8D90();
+        clear_singleton_controller_vibration_state_candidate();
         D_0023BB5C = 0;
         D_0023BB58 = 0;
         t->step++;
     case 1:
-        func_001B8DB0(0);
+        refresh_vibration_connection_and_clear_pattern_when_disconnected_candidate(0);
         switch (D_002F87D0.playing) {
         case 0:
             break;
         case 1:
-            func_001B8F90(0);
+            advance_vibration_pattern_by_original_clock_step_candidate(0);
             break;
         }
         break;
@@ -110,7 +110,7 @@ void func_001B8D00(Task *t) {
 }
 
 /* Start vibration pattern n (when vibration is on and the pad has a motor). */
-void func_001B8E00(s32 port, s32 n) {
+void start_vibration_pattern_if_saved_option_and_connection_allow_candidate(s32 port, s32 n) {
     Vibration *v = &D_002F87D0;
 
     if (D_00306590.vibration != 0 && v->enabled != 0 && n < 9) {
@@ -121,7 +121,7 @@ void func_001B8E00(s32 port, s32 n) {
     }
 }
 
-void func_001B8E60(s32 port, s32 n) {
+void start_connected_vibration_pattern_without_saved_option_gate_candidate(s32 port, s32 n) {
     Vibration *v = &D_002F87D0;
 
     if (D_002F87D0.enabled != 0 && n < 9) {
@@ -132,10 +132,10 @@ void func_001B8E60(s32 port, s32 n) {
     }
 }
 
-void func_001B9060(s32 n) {
-    func_001B8E00(0, n);
+void request_port_zero_vibration_pattern_with_saved_option_gate_candidate(s32 n) {
+    start_vibration_pattern_if_saved_option_and_connection_allow_candidate(0, n);
 }
 
-void func_001B8F00(void) {
-    func_001B8EB0(0);
+void stop_port_zero_controller_vibration_candidate(void) {
+    send_zero_vibration_payload_and_clear_active_pattern_candidate(0);
 }

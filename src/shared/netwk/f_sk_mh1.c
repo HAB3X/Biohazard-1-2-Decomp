@@ -88,14 +88,14 @@ extern u8 *D_0023C050;
 void func_005A73C0(void);
 
 #ifdef VERSION_F2
-void func_001B6F00(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 void func_005544F0(void) {
     u8 *w = D_0023C050;
     s32 *wait;
 
     if (w[0x160] != 0) {
         func_005A73C0();
-        func_001B6F00(1);
+        request_bank_twelve_sound_by_event_second_entry_candidate(1);
         return;
     }
     wait = (s32 *)(w + 0x48);
@@ -103,12 +103,12 @@ void func_005544F0(void) {
         if (*wait < 0) {
             *wait = 0;
         } else {
-            func_001B6F00(5);
+            request_bank_twelve_sound_by_event_second_entry_candidate(5);
             return;
         }
     }
     D_0023C050[0x36] = 1;
-    func_001B6F00(1);
+    request_bank_twelve_sound_by_event_second_entry_candidate(1);
 }
 #else
 void func_005544F0(void) {
@@ -125,7 +125,7 @@ void func_005544F0(void) {
 void sk_disp_palette_set();
 void sk_palette_cursor_set();
 void sk_set_yn_kigou_f();
-void func_001B6F00(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 /* Switches the soft keyboard to the other half/full width palette, keeping the cursor; sounds 5 if there is none. */
 void func_005542C0(void) {
     s32 se = 5;
@@ -145,11 +145,11 @@ void func_005542C0(void) {
         D_0023C050[0x29] = y;
         se = 1;
     }
-    func_001B6F00(se);
+    request_bank_twelve_sound_by_event_second_entry_candidate(se);
 }
 
 #ifdef NON_MATCHING   /* the second branch does not reload lpSKey and uses other registers */
-void func_001B6F00(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 s32 Sjis_PrevCharSize(u8 *, u16);
 void func_00553790(s32, s32);
 char *strcat(char *, const char *);
@@ -165,7 +165,7 @@ void func_00554360(void) {
     if (SKB(BY_GAME(0x1D, 0x21)) != 0xC && SKB(BY_GAME(0x1D, 0x21)) != 0xD && SKB(BY_GAME(0x158, 0x160)) == 0
         && SKB(BY_GAME(0x44, 0x4C)) == 0) {
         SKB(BY_GAME(0x32, 0x36)) = 1;
-        func_001B6F00(2);
+        request_bank_twelve_sound_by_event_second_entry_candidate(2);
         return;
     }
     if (SKB(BY_GAME(0x2F, 0x33)) == 0) {
@@ -196,7 +196,7 @@ void func_00554360(void) {
                 }
             done:
                 SKB(BY_GAME(0x28, 0x2C)) = 0;
-                func_001B6F00(0);
+                request_bank_twelve_sound_by_event_second_entry_candidate(0);
             }
         }
     } else {
@@ -207,7 +207,7 @@ void func_00554360(void) {
             *(u16 *)(lpSKey + SKO(BY_GAME(0x2C, 0x30))) = 0;
             SKB(BY_GAME(0x158, 0x160)) = 0;
         }
-        func_001B6F00(0);
+        request_bank_twelve_sound_by_event_second_entry_candidate(0);
     }
 }
 #endif
@@ -250,10 +250,10 @@ void func_00554530(s32 back) {
     if (ok == 0) {
         SKB(BY_GAME(0x1E, 0x22)) = e;
         SKB(BY_GAME(0x1F, 0x23)) = f;
-        func_001B6F00(5);
+        request_bank_twelve_sound_by_event_second_entry_candidate(5);
     } else {
         SKB(BY_GAME(0x35, 0x39)) = 0;
-        func_001B6F00(1);
+        request_bank_twelve_sound_by_event_second_entry_candidate(1);
     }
     if (SKB(BY_GAME(0x1E, 0x22)) == 4) {
         func_00555E50();
