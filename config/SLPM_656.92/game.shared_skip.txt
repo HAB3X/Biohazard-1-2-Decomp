@@ -98,14 +98,14 @@ Scr_LoopStart  # bytes: links, but differs
 Scr_ReleaseCamera  # bytes: links, but differs
 Scr_SetExamine  # try.py: 2 of 44 instructions differ
 Scr_SetVar  # try.py: 1 of 15 instructions differ
-Scr_Skip  # bytes: links, but differs
+Scr_Skip  # try.py: 18 of 4 instructions differ (22 here)
 Scr_Sleep  # bytes: links, but differs
 Script_Load  # bytes: links, but differs
 Script_RunRoomRoutine1  # bytes: links, but differs
 Script_RunRoomStart  # bytes: links, but differs
 Script_RunThread  # bytes: links, but differs
 Script_SkipElse  # bytes: links, but differs
-Script_SkipFalseIf  # bytes: links, but differs
+Script_SkipFalseIf  # try.py: 79 of 48 instructions differ (127 here)
 Script_Update  # try.py: 31 of 34 instructions differ (29 here)
 TalkCond_Random  # bytes: links, but differs
 TalkCond_State  # try.py: 8 of 90 instructions differ
@@ -187,6 +187,7 @@ dispatch_actor_context_callback_and_consume_d92_notification_candidate  # try.py
 dispatch_actor_secondary_action_immediately_candidate  # try.py: 26 of 34 instructions differ (8 here)
 dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate  # try.py: 153 of 189 instructions differ (176 here)
 dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_candidate  # try.py: 378 of 420 instructions differ (290 here)
+dispatch_falling_motion_24_with_descriptor_53_and_initial_speed_minus_twelve  # try.py: 1 of 14 instructions differ
 dispatch_scenario_phase  # try.py: 36 of 80 instructions differ (74 here)
 dispatch_scene_record_operation_by_seven_numeric_scenarios  # try.py: 45 of 40 instructions differ (53 here)
 dispatch_twenty_three_active_entity_category_callbacks_candidate  # try.py: 154 of 18 instructions differ (158 here)
@@ -258,6 +259,7 @@ func_0068E6C0  # try.py: 1 of 40 instructions differ
 func_006A7BE0  # try.py: 81 of 80 instructions differ (92 here)
 func_006AB4B0  # try.py: 5 of 12 instructions differ
 func_006AE930  # try.py: 21 of 68 instructions differ (64 here)
+func_006AEF40  # try.py: 1 of 48 instructions differ
 func_006B6330  # link: uses a discarded function
 func_006B9390  # try.py: 13 of 42 instructions differ (36 here)
 func_006BBB60  # try.py: 3 of 19 instructions differ
@@ -302,6 +304,7 @@ publish_action_request_then_directly_select_state_one_b_without_initializer  # t
 publish_actor_category_model_variant_and_pose_dirty_bytes  # try.py: 1 of 6 instructions differ
 publish_changed_local_actor_action_payloads_once_per_service  # link: undefined reference to `D_0048BFF8'
 publish_room_grid_object_center_for_masked_slot_adapter_candidate  # try.py: 8 of 7 instructions differ (9 here)
+publish_scene_primary_color_adjustment_and_light_block_candidate  # try.py: 58 of 44 instructions differ (102 here)
 publish_selected_notification_ID_duration_and_active_record_candidate  # link: undefined reference to `D_003AEF55'
 pulse_and_reset_actor_c39_counter_after_clock_scaled_threshold_candidate  # try.py: 3 of 29 instructions differ
 queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate  # link: undefined reference to `D_00343340'
