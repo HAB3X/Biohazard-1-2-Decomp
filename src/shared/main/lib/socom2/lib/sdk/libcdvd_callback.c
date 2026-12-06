@@ -1,6 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libcdvd.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
+   The functions below compile to the same bytes as Outbreak's, in both games. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 

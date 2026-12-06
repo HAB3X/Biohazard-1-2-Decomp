@@ -180,22 +180,22 @@ s32 func_00182670();
 s32 func_00182278();
 s32 func_00182208();
 
-#ifdef NON_MATCHING /* 5 differ: the original keeps the result in a0 and the error word in v1 (registers swapped) */
-/* The result of func_00182B88 with its top bit cleared; -1 sets the error 0x81010059, and an error already set
-   gives 0. */
+/* The result of func_00182B88 with its top bit cleared; the end mark -1 sets the error 0x81010059, and an error already
+   set gives 0. */
 u32 func_00182BD0(s32 a, s32 b, s32 *err) {
-    u32 r = func_00182B88(a, b, err);
+    u32 r;
 
+    r = func_00182B88(a, b, err);
     if (*err != 0) {
         return 0;
     }
     if (r == 0xFFFFFFFF) {
         *err = 0x81010059;
-        return 0xFFFFFFFF;
+        return r;
     }
-    return r & 0x7FFFFFFF;
+    r &= 0x7FFFFFFF;
+    return r;
 }
-#endif
 
 s32 func_00184048(s32 a, s32 b, s32 c) {
     if (func_00182670(a, b) == 0 || func_00182278(c) == 0) {

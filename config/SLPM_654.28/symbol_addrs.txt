@@ -1,4 +1,5 @@
 _start = 0x00100008; // type:func
+sceCdCallback = 0x00100230; // type:func
 
 // Sony libc (identified by behaviour; see src/SLPM_654.28/main/cdfile.c)
 sprintf = 0x0010A570; // type:func
