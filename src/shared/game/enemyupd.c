@@ -2,6 +2,7 @@
    (D_006E49E0, by action). */
 
 #include "common.h"
+#include "ver.h"
 #include "thing.h"
 #include "options.h"
 #include "game.h"
@@ -465,7 +466,7 @@ void hold_motion_38_until_roster_trigger_then_delay_state_four_five(Thing *t) {
     case 0:
         t->act[2]++;
         t->unkBA3 = 6;
-        func_00678E60(t, 0x38, 0);
+        func_00678E60(t, VER(0x38, 0x16), 0);
         break;
     case 1:
         if (D_0071A030[t->set].unk2E != 0) {

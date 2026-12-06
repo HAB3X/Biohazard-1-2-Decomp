@@ -1,6 +1,7 @@
 /* GAME.BIN: more action states of the character families and the resource, effect and route services behind them (primary four states, action five dispatchers and the like). */
 
 #include "common.h"
+#include "ver.h"
 #include "object.h"
 #include "game.h"
 #include "zonerec.h"
@@ -618,7 +619,7 @@ void func_0055EE70(DrawObjFull *o) {
             activate_actor_animation_track_banks(o);
             break;
         default:
-            tick_actor_animation_tracks_candidate(o, D_006F4DC0[FIELD(o, u8, 0xBA1)].speed);
+            tick_actor_animation_tracks_candidate(o, D_006F4DC0[FIELD(o, u8, VER(0xBA1, 0xBB9))].speed);
             break;
         }
     }
@@ -753,8 +754,8 @@ u16 read_relative_target_bearing_or_actor_override_candidate(DrawObjFull *o, s8 
     if (o == NULL) {
         return 0;
     }
-    if (FIELD(o, u32, 0xC94) & 0x80) {
-        return FIELD(o, u16, 0xBD8);
+    if (FIELD(o, u32, VER(0xC94, 0xCB0)) & 0x80) {
+        return FIELD(o, u16, VER(0xBD8, 0xBF4));
     }
     return D_385494[k & 3][FIELD(o, u8, 6) * 4] + 0x7FFF + 1 - o->unk92;
 }
@@ -1214,4 +1215,410 @@ void update_actor_peer_flag_mask_and_last_new_flagged_slot(u8 *a) {
             }
         }
     }
+}
+
+extern u16 D_006DD932[][16];
+extern u16 D_006DD934[][16];
+extern u8 D_004747C1[];
+extern u8 D_00476DC5[];
+s32 gate_control_request_consumption_by_local_input_candidate(DrawObjFull *o);
+u16 Char_GetNetId(DrawObjFull *o);
+void clear_room_flag_slot_three_and_notify(u8 row, u8 bit);
+void *Zone_FindDoor(u8 id);
+
+s32 leave_motion2004_family_by_input_and_surface_candidate(DrawObjFull *o) {
+    u32 f = FIELD(o, u32, 0xF80);
+
+    if (!(f & 1)) {
+        if (FIELD(o, u8, 0xB9B) >= 2) {
+            o->act[2] = 0xFF;
+            return 1;
+        }
+        if (FIELD(o, u8, 0x174) == 1) {
+            o->act[2] = 0xFF;
+            return 1;
+        }
+        o->act[0] = 1;
+        o->act[1] = 0x32;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    if (!(f & 0x10)) {
+        o->act[0] = 1;
+        o->act[1] = 0x32;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    return 0;
+}
+
+s32 test_mode_selected_active_actor_ba4_flag_one_thousand_candidate(void) {
+    u8 who;
+
+    if (is_idle() == 1) {
+        if (D_00476DD0[0].active != 0 && (D_00476DD0[0].unkBA4 & 0x1000)) {
+            return 1;
+        }
+    } else {
+        who = D_0048BF7D[0];
+        if (D_00476DD0[who].active != 0 && (D_00476DD0[who].unkBA4 & 0x1000)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 transition_directional_substate_phase_one_for_flag2000(DrawObjFull *o, u8 dir) {
+    u32 f;
+
+    if (!(o->unkBA0 & 0x2000)) {
+        return 0;
+    }
+    f = FIELD(o, u32, 0xF80);
+    if (f & 8) {
+        o->act[0] = 1;
+        o->act[1] = D_006DD932[dir][0];
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    if (f & 4) {
+        o->act[0] = 1;
+        o->act[1] = D_006DD934[dir][0];
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    return 0;
+}
+
+s32 Char_TakeMotionChange(DrawObjFull *o);
+s32 Char_CheckObstacle(DrawObjFull *o);
+s32 Char_CheckZonesAndIdle(DrawObjFull *o);
+s32 Char_CheckTurn(DrawObjFull *o, u8 set);
+void request_room_owner_by_session_mode_candidate(s32 id);
+s32 Npc_GetLifeState(void *n);
+void tick_actor_related_record_retry_sequence_candidate(void *n, void *b);
+void publish_zero_actor_transition_payload_candidate(u8 slot);
+void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(void *o, u8 kind);
+void resolve_owner_resource_visual_content_delay_then_create_and_follow_joint_f_candidate(u8 *t);
+s32 ItemObj_Free(void *o);
+s32 func_005436F0(void *p);
+
+void hide_zero_health_actor_without_authority_event_zero_publication_candidate(DrawObjFull *o) {
+    o->unk54A |= 0x1F;
+    o->unk31[1] = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->visible = 0;
+        o->unk54F = 0xA0;
+        o->unkBA0 |= 0x1120;
+        FIELD(o, u8, 0xD10) = 1;
+        o->unk544 = 0;
+        Char_SaveStart(o);
+        FIELD(o, s32, 0x4E4) = 0;
+        FIELD(o, s32, 0x4E8) = 0;
+        FIELD(o, s32, 0x4EC) = 0;
+        if (o->type == 0) {
+            request_room_owner_by_session_mode_candidate(o->kind);
+        }
+        break;
+    case 1:
+        break;
+    }
+}
+
+void route_actor_command_transition_result_or_retry_related_record_candidate(Npc *o) {
+    s32 r = Npc_GetLifeState(o);
+
+    if (r == 0) {
+        if (!(o->unkBA0 & 0x80000)) {
+            if (o->unkFB7 != 0) {
+                o->act[0] = 0;
+                o->act[1] = 0;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                o->unkFB8[0] = 0;
+            }
+            o->unkFB7 = 0;
+            o->visible = 1;
+        }
+        tick_actor_related_record_retry_sequence_candidate(o, (u8 *)o + 0x10A4);
+        return;
+    }
+    if (r == 1) {
+        o->unkFCF = 3;
+    } else {
+        o->unkFCF = 4;
+        o->unk544 = 0;
+        publish_zero_actor_transition_payload_candidate(o->slot);
+    }
+    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(o, 0);
+}
+
+s32 preempt_actor_reduced_control_chain_or_select_secondary74_when_f80_bit2_clear_candidate(DrawObjFull *o) {
+    if (o->type == 0 && Char_CheckObstacle(o)) {
+        return 1;
+    }
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+        return 1;
+    }
+    if (o->type == 0 && Char_CheckTurn(o, 2)) {
+        return 1;
+    }
+    if (!(FIELD(o, u32, 0xF80) & 2)) {
+        o->act[0] = 1;
+        o->act[1] = 0x74;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    return 0;
+}
+
+s32 adjust_actor_signed_health_with_mode_clamp_and_zero_result_candidate(DrawObjFull *o, s32 delta, s32 mode) {
+    switch ((s8)mode) {
+    case 0:
+        if (o->unkBA0 & 0x400000) {
+            return 0;
+        }
+        o->unk544 -= (s16)delta;
+        if (o->unk544 <= 0) {
+            o->unk544 = 0;
+            return 1;
+        }
+        if (o->unk546 < o->unk544) {
+            o->unk544 = o->unk546;
+        }
+        return 0;
+    case 1:
+        o->unk544 += (s16)delta;
+        if (o->unk546 < o->unk544) {
+            o->unk544 = o->unk546;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+void expire_resource_visual_task_when_timer_or_owner_action_gate_fails_candidate(u8 *t) {
+    u8 *owner = *(u8 **)(t + 0x28);
+    s16 n;
+
+    n = *(s16 *)(t + 0xC) - 1;
+    *(s16 *)(t + 0xC) = n;
+    if (n < 0) {
+        t[8] = 0xFF;
+    }
+    if (owner[8] != 1 || (owner[9] != 0x3E && owner[9] != 0x3F && owner[9] != 0x38 && owner[9] != 0x40)) {
+        t[8] = 0xFF;
+    } else {
+        resolve_owner_resource_visual_content_delay_then_create_and_follow_joint_f_candidate(t);
+    }
+    if (t[8] == 0xFF) {
+        if (*(void **)(t + 0x2C) != NULL) {
+            ItemObj_Free(*(void **)(t + 0x2C));
+        }
+        func_005436F0(t);
+    }
+}
+
+extern u8 D_0023BF7C;
+s32 actor_primary_transition_disabled_zero_stub_e950(DrawObjFull *o);
+s32 transition_directional_substate_phase_one_for_flag2000(DrawObjFull *o, u8 dir);
+s32 test_first_room_owner_by_session_mode_candidate(u8 player);
+s32 adjust_actor_signed_health_with_mode_clamp_and_zero_result_candidate(DrawObjFull *o, s32 delta, s32 mode);
+void refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *o);
+u16 func_001ADEF0(s32 n);
+void func_006290E0(DrawObjFull *t, s32 act, s32 step);
+
+s32 preempt_actor_control_or_select_secondary74_or7a_by_f80_bit2_candidate(DrawObjFull *o) {
+    if (o->type == 0 && Char_CheckObstacle(o)) {
+        return 1;
+    }
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+        return 1;
+    }
+    if (!(*(u32 *)((s32)o + 0xF80) & 2)) {   /* match: the first read of the flags is by integer address, so the later read doesn't share its address register */
+        o->act[0] = 1;
+        o->act[1] = 0x74;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    if (o->type == 0 && Char_CheckTurn(o, 2)) {
+        return 1;
+    }
+    if (FIELD(o, u32, 0xF80) & 2) {
+        o->act[0] = 1;
+        o->act[1] = 0x7A;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    return 0;
+}
+
+s32 preempt_actor_control_chain_or_select_secondary74_when_f80_bit1_clear_candidate(DrawObjFull *o) {
+    if (o->type == 0 && actor_primary_transition_disabled_zero_stub_e950(o)) {
+        return 1;
+    }
+    if (o->type == 0 && Char_CheckObstacle(o)) {
+        return 1;
+    }
+    if (o->type == 0 && gate_control_request_consumption_by_local_input_candidate(o)) {
+        return 1;
+    }
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+        return 1;
+    }
+    if (o->type == 0 && Char_CheckTurn(o, 2)) {
+        return 1;
+    }
+    if (!(FIELD(o, u32, 0xF80) & 1)) {
+        if (transition_directional_substate_phase_one_for_flag2000(o, 2)) {
+            return 1;
+        }
+        o->act[0] = 1;
+        o->act[1] = 0x74;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    return 0;
+}
+
+s8 gate_actor_health_adjustment_and_refresh_remote_class_candidate(DrawObjFull *o, s32 delta, s32 mode) {
+    s8 r;
+
+    switch (o->type) {
+    case 0:
+        if (o->kind != D_0048BF7D[0]) {
+            return 0;
+        }
+        break;
+    case 1:
+        if (is_session_submode_1_or_2() == 1 && test_first_room_owner_by_session_mode_candidate(D_0048BF7D[0]) == 0) {
+            return 0;
+        }
+        break;
+    }
+    r = adjust_actor_signed_health_with_mode_clamp_and_zero_result_candidate(o, delta, mode);
+    if (FIELD(o, u16, 0x1E2) != D_003065AC[0]) {
+        if (r == 1) {
+            o->unkBA0 |= 0x18;
+        }
+        refresh_actor_b9b_class_from_flags_and_percentage_candidate(o);
+    }
+    return r;
+}
+
+void hide_c37_actor_and_periodically_request_state_e_under_room_owner_gate_candidate(DrawObjFull *o) {
+    s16 n;
+
+    if (FIELD(o, u8, 0xC37) != 0) {
+        if (!(o->act[0] == 1 && o->act[1] == 0xD)) {
+            o->visible = 0;
+            o->unk31[1] = 0xFF;
+            if (D_0048BF7D[0] == get_first_room_owner_with_local_room_fallback_candidate(FIELD(o, u16, 0x1E2))) {
+                /* match: integer-address access to the counter so the later store doesn't share an address register */
+                n = *(s16 *)((s32)o + 0x12) - 1;
+                *(s16 *)((s32)o + 0x12) = n;
+                if (n < 0) {
+                    if ((func_001ADEF0(1) & 1) && FIELD(o, u8, 0xC36) == 0) {
+                        func_006290E0(o, 1, 0xE);
+                    } else {
+                        FIELD(o, s16, 0x12) = 600 / D_0023BF7C;
+                    }
+                }
+            }
+        }
+    }
+}
+
+extern u32 D_006D67A0[];
+extern u16 D_0048AFB2[][6];
+extern u8 D_004747C2[];
+s32 resource_use_flag4_admission_returns_one(ItemSlot *s);
+s32 resource_use_flag1_admission_returns_one(ItemSlot *s);
+s32 resource_use_flag40_admission_returns_one(ItemSlot *s);
+s32 test_type3201_deployment_count_admission_candidate(u8 *rec);
+void route_resource_operation_state_message_candidate(u16 a, u8 b, u8 c);
+void ItemSlot_UseOne(DrawObjFull *o, s32 slot);
+
+s8 test_owned_resource_use_by_template_flag_priority_candidate(u8 slot) {
+    s8 r = 0;
+    ItemSlot *s = &D_003967D0[slot];
+    u32 fl;
+
+    if (FIELD(s, s8, 0) == 0 || s->unk24 <= 0) {
+        return 0;
+    }
+    if (FIELD(s, u16, 0x28) != 0) {
+        fl = ItemSlot_TypeInfo(s)->flags;
+        if (fl & 4) {
+            r = resource_use_flag4_admission_returns_one(s);
+        } else if (fl & 1) {
+            r = resource_use_flag1_admission_returns_one(s);
+        } else if (fl & 8) {
+            r = test_type3201_deployment_count_admission_candidate((u8 *)s);
+        } else if (fl & 0x40) {
+            r = resource_use_flag40_admission_returns_one(s);
+        }
+    }
+    return r;
+}
+
+void set_first_matching_selected_owner_callback_phase_by_category_and_exact_handler_candidate(u8 *o, s32 cat, u8 phase) {
+    u8 *rec;
+    s32 i;
+
+    if (is_idle() == 1) {
+        rec = D_387670 + o[3] * 0xAA0;
+    } else {
+        rec = D_387670;
+    }
+    if (o[3] == D_0048BF7D[0]) {
+        for (i = 0; i < 10; rec += 0x110, i++) {
+            if (rec[0] == 1 && rec[2] == cat && *(u32 *)(rec + 0x1C) == D_006D67A0[cat]) {
+                rec[4] = phase;
+                break;
+            }
+        }
+    }
+}
+
+void collision_proxy_mark_kind_zero_scene_slot_and_actor_transition_flag_candidate(u8 *p) {
+    u8 *z = *(u8 **)(p + 0x40);
+    DrawObjFull *a = *(DrawObjFull **)(p + 0x34);
+
+    switch (a->type) {
+    case 0:
+        if (is_locally_controlled_actor_candidate(a)) {
+            D_0048AFB2[D_003065AC[0]][0] |= (u16)(1 << *(s32 *)(z + 0x40));
+            a->unkBA4 |= 0x20000;
+        }
+        if (is_idle() == 1) {
+            a->unkBA4 |= 0x20000;
+        }
+        break;
+    case 1:
+    case 2:
+        break;
+    }
+    D_004747C2[*(s32 *)(z + 0x40) * 0x60] = 1;
 }

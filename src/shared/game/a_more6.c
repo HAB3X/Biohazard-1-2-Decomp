@@ -1,6 +1,7 @@
 /* GAME.BIN: the secondary-actor handler groups (5fa, 60bd20, 60f710, 61c3e0): the dispatchers that jump through a handler table by the primary state, and the tick handlers that follow them. */
 
 #include "common.h"
+#include "ver.h"
 #include "thing.h"
 #include "game.h"
 #include "object.h"
@@ -357,12 +358,12 @@ void func_005EE410(Thing *t) {
 }
 
 void func_005D6B80(Thing *t) {
-    FIELD(t, s32, 0xC94) |= 0x201;
+    FIELD(t, s32, VER(0xC94, 0xCB0)) |= 0x201;
     t->unk54A |= 4;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, 0x26, 0.0f);
+        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, VER(0x26, 0x22), 0.0f);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
@@ -1441,20 +1442,20 @@ void tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_can
     case 0:
         t->act[2]++;
         t->visible = 1;
-        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, 8, 0.0f);
+        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, VER(8, 7), 0.0f);
         activate_actor_animation_track_banks(t);
-        t->unkE = FIELD(t, u8, 0xBAC) * 60 / D_0023BF7C;
+        t->unkE = FIELD(t, u8, VER(0xBAC, 0xBC4)) * 60 / D_0023BF7C;
         break;
     case 1:
         n = t->unkE - 1;
         t->unkE = n;
         if (n < 0) {
-            FIELD(t, u8, 0xC2B) = 0;
+            FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
             D_0071A05A[t->set * 0x60] = 0;
             conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
             choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
         }
-        tick_actor_animation_tracks_candidate(t, D_006F4DC4[FIELD(t, u8, 0xBA1)][0]);
+        tick_actor_animation_tracks_candidate(t, D_006F4DC4[FIELD(t, u8, VER(0xBA1, 0xBB9))][0]);
         break;
     }
 }
