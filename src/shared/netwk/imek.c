@@ -609,7 +609,17 @@ s32 func_0059FC90(s32 start, s32 end) {
     return i - start;
 }
 
-typedef struct NetChar { u8 unk0[0x14]; struct NetChar *next; } NetChar;
+/* A loaded character: one of a set's list (HCHAR.ch). */
+typedef struct NetChar {
+    s16 unk0;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4[4];
+    u64 unk8;
+    u16 unk10;
+    u8 unk12[2];
+    struct NetChar *next;       /* 0x14 */
+} NetChar;
 
 /* Appends c to character set i's list of loaded characters. */
 void func_005A0390(s32 i, NetChar *c) {
@@ -619,4 +629,81 @@ void func_005A0390(s32 i, NetChar *c) {
         p = &(*p)->next;
     }
     *p = c;
+}
+
+/* the packed definition a list of characters is made from */
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2[2];
+    u16 unk4;
+} NetCharPart;
+typedef struct {
+    s16 unk0;
+    u8 unk2[6];
+    u64 unk8;
+    u8 unk10[4];
+    s16 count;                  /* 0x14 */
+    NetCharPart part[1];        /* 0x16 */
+} NetCharDef;
+NetChar *func_005A2AB0();
+
+/* Makes a list of def's count characters, one a part; returns the first. */
+NetChar *func_005A02D0(s32 unused, NetCharDef *def) {
+    s16 unk0 = def->unk0;
+    u64 unk8 = def->unk8;
+    s32 n = def->count;
+    NetChar *q;
+    NetCharPart *part = def->part;
+    NetChar *head = 0;
+    NetChar *prev = 0;
+
+    while (n-- != 0) {
+        q = func_005A2AB0();
+        if (q == 0) {
+            break;
+        }
+        if (head == 0) {
+            head = q;
+        }
+        q->unk0 = unk0;
+        q->unk2 = part->unk0;
+        q->unk3 = part->unk1;
+        q->unk8 = unk8;
+        q->unk10 = part->unk4;
+        q->next = 0;
+        if (prev != 0) {
+            prev->next = q;
+        }
+        prev = q;
+        part++;
+    }
+    return head;
+}
+
+/* x moved on for the glyph pair (a, then b): some pairs take extra space. */
+
+s32 func_005A34B0(u8 a, u8 b, s32 x) {
+    if (a >= 0x14 && a < 0x19) {
+        if (b >= 0x14 && b < 0x19) {
+            return x + 3;
+        }
+        return x;
+    }
+    if (a == 0x1F && b == 0x1F) {
+        return x + 0xF;
+    }
+    if (a == 0x21 || a == 0x26 || a == 0x27) {
+        return x + 0x14;
+    }
+    if (a == 0x20 || a == 0x22) {
+        return x + 0xF;
+    }
+    if (a == 0x1B && b == 0x1C) {
+        return x + 0x14;
+    }
+    if (a == 0x1A && b == 0x1A) {
+        return x + 5;
+    }
+    return x;
 }

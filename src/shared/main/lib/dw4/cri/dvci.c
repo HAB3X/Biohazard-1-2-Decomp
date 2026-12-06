@@ -15,6 +15,10 @@
 #define dvci_err_func dvg_ci_err_func
 #define dvci_lock dvci_execserver_enter_flg
 #endif
+#ifdef VERSION_F2   /* File 2's names for these */
+#define dvCiExecHndl func_00139390
+#define dvci_err_obj dvg_ci_err_obj
+#endif
 #include "dw4/cri/cri_cvfs.h"
 #include "dw4/stdlib.h"
 #include "dw4/string.h"

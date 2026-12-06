@@ -148,6 +148,126 @@ void func_005542C0(void) {
     func_001B6F00(se);
 }
 
+#ifdef NON_MATCHING   /* the second branch does not reload lpSKey and uses other registers */
+void func_001B6F00(s32);
+s32 Sjis_PrevCharSize(u8 *, u16);
+void func_00553790(s32, s32);
+char *strcat(char *, const char *);
+/* The keyboard's delete-back key: while converting, cancels the conversion; else removes the character before the
+   cursor, of the romaji being typed or of the text. With both empty, closes the keyboard unless in mode 12 or 13. */
+// src: MH1 sk/sk_nm.c sk_backspace
+void func_00554360(void) {
+    u8 *s;
+    u16 n;
+    s32 len;
+    u8 *t;
+
+    if (SKB(BY_GAME(0x1D, 0x21)) != 0xC && SKB(BY_GAME(0x1D, 0x21)) != 0xD && SKB(BY_GAME(0x158, 0x160)) == 0
+        && SKB(BY_GAME(0x44, 0x4C)) == 0) {
+        SKB(BY_GAME(0x32, 0x36)) = 1;
+        func_001B6F00(2);
+        return;
+    }
+    if (SKB(BY_GAME(0x2F, 0x33)) == 0) {
+        s = lpSKey + SKO(BY_GAME(0x158, 0x160));
+        if (SKB(BY_GAME(0x158, 0x160)) != 0) {
+            n = *(u16 *)(lpSKey + SKO(BY_GAME(0x2C, 0x30)));
+            if (n != 0) {
+                t = s + n;
+                t[-2] = 0;
+                strcat((char *)s, (char *)t);
+                *(u16 *)(lpSKey + SKO(BY_GAME(0x2C, 0x30))) -= 2;
+                if (*(u16 *)(lpSKey + SKO(BY_GAME(0x2C, 0x30))) == 0) {
+                    func_00553790(0, 0);
+                }
+                goto done;
+            }
+        } else {
+            n = *(u16 *)(lpSKey + SKO(BY_GAME(0x2A, 0x2E)));
+            s = lpSKey + SKO(BY_GAME(0x44, 0x4C));
+            if (n != 0) {
+                len = Sjis_PrevCharSize(s, n);
+                t = s + n;
+                t[-len] = 0;
+                strcat((char *)s, (char *)t);
+                *(u16 *)(lpSKey + SKO(BY_GAME(0x2A, 0x2E))) = *(u16 *)(lpSKey + SKO(BY_GAME(0x2A, 0x2E))) - len;
+                if (*(u16 *)(lpSKey + SKO(BY_GAME(0x2A, 0x2E))) == 0) {
+                    func_00553790(0, 0);
+                }
+            done:
+                SKB(BY_GAME(0x28, 0x2C)) = 0;
+                func_001B6F00(0);
+            }
+        }
+    } else {
+        SKB(BY_GAME(0x2F, 0x33)) = 0;
+        SKB(BY_GAME(0x28, 0x2C)) = 0;
+        SKB(BY_GAME(0x26, 0x2A)) = 0;
+        if (*(s8 *)(lpSKey + SKO(BY_GAME(0x36, 0x3A))) != 0) {
+            *(u16 *)(lpSKey + SKO(BY_GAME(0x2C, 0x30))) = 0;
+            SKB(BY_GAME(0x158, 0x160)) = 0;
+        }
+        func_001B6F00(0);
+    }
+}
+#endif
+
+s32 palette_ng_sub(s32, u8 *, u8 *);
+void func_00555E50(void);
+void sk_disp_palette_set(void);
+void sk_palette_cursor_set(void);
+void sk_set_etc_data(void);
+void sk_set_yn_kigou_f(void);
+void func_005BE590(void);
+void func_00553790(s32, s32);
+
+/* Steps the keyboard's palette board forward or back (of four) to the next allowed one; sounds 5 if none is. */
+// src: MH1 sk/sk_nm.c sk_pltchange
+void func_00554530(s32 back) {
+    s32 tries = 0;
+    s32 ok = 0;
+    u8 e;
+    s8 p;
+    u8 f;
+
+    f = SKB(BY_GAME(0x1F, 0x23));
+    p = f;
+    e = SKB(BY_GAME(0x1E, 0x22));
+
+    while (tries < 4) {
+        if (back != 0) {
+            p--;
+        } else {
+            p++;
+        }
+        p = (p + 4) % 4;
+        if (palette_ng_sub((u8)p, &SKB(BY_GAME(0x1F, 0x23)), &SKB(BY_GAME(0x1E, 0x22))) == 0) {
+            ok = 1;
+            break;
+        }
+        tries++;
+    }
+    if (ok == 0) {
+        SKB(BY_GAME(0x1E, 0x22)) = e;
+        SKB(BY_GAME(0x1F, 0x23)) = f;
+        func_001B6F00(5);
+    } else {
+        SKB(BY_GAME(0x35, 0x39)) = 0;
+        func_001B6F00(1);
+    }
+    if (SKB(BY_GAME(0x1E, 0x22)) == 4) {
+        func_00555E50();
+    }
+    sk_disp_palette_set();
+    sk_palette_cursor_set();
+    sk_set_etc_data();
+    sk_set_yn_kigou_f();
+    if (*(s8 *)(lpSKey + SKO(BY_GAME(0x36, 0x3A))) != 0) {
+        func_005BE590();
+        func_00553790(0, 0);
+    }
+}
+
 // src: MH1 0x00262490
 s8 sk_daisyo_check(u8 a) {
     int t = daisyo_tbl_1423[a];

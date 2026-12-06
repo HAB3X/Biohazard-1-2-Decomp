@@ -113,12 +113,78 @@ extern char gPageCommentKeywords_42[16];
 
 s32 Html_ReadQuoted(char *dst, s32 max, s32 skipNewlines);
 
-s32 Html_ReadQuotedText(char *dst, s32 max);
-
 s32 Html_ReadQuotedRaw(char *dst, s32 max);
 
 /* Html_PageKeyword: the value of the keyword at s (upper-cased, up to '>')
  * in a table of size bytes; 0 when none. */
+/* The next quoted item into dst (at most max characters, CR and LF dropped), moving the parse position past its
+   closing quote; 0 when read, 1 at a tag, -1 at the page's end. */
+void rescache2_release_by_handle(s32);
+
+extern u8 *D_0023C08C;
+/* Releases the cached resources the page holds (the count at 0x609C0, their handles from 0x607C0). */
+void func_005763A0(void) {
+    s32 i;
+
+    for (i = 0; i < *(s8 *)(D_0023C08C + 0x609C0); i++) {
+        if (*(s32 *)(D_0023C08C + i * 4 + 0x607C0) != 0) {
+            rescache2_release_by_handle(*(s32 *)(D_0023C08C + i * 4 + 0x607C0));
+            *(s32 *)(D_0023C08C + i * 4 + 0x607C0) = 0;
+        }
+    }
+    *(s8 *)(D_0023C08C + 0x609C0) = 0;
+}
+
+// src: MH2 html_parse.c Html_ReadQuoted
+s32 Html_ReadQuotedText(char *dst, s32 max) {
+    u8 *src;
+    s32 state = 1;
+    s32 count;
+    s32 ch;
+
+    src = gHtml->cur;
+    count = 0;
+
+    while ((ch = *src) != 0) {
+        switch (state) {
+        case 1:
+            if (ch == '"') {
+                state = 2;
+            } else if (ch == '<') {
+                return 1;
+            }
+            break;
+        case 2:
+            if (ch == '"') {
+                *dst = 0;
+                gHtml->cur = src + 1;
+                return 0;
+            }
+            if (ch == '\r') {
+                src++;
+            }
+            if (*src == '\n') {
+                src++;
+            }
+            *dst++ = *src;
+            count++;
+            if (max < count + 1) {
+                *dst = 0;
+                state = 3;
+            }
+            break;
+        case 3:
+            if (ch == '"') {
+                gHtml->cur = src + 1;
+                return 0;
+            }
+            break;
+        }
+        src++;
+    }
+    return -1;
+}
+
 // src: MH2 0x00742450
 u8 Html_PageKeyword(u8 *text, HtmlKeyword *tbl, u32 size) {
     u8 buf[32];

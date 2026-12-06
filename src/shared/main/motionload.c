@@ -9,6 +9,9 @@
 #include "model.h"
 
 extern char D_00238490[];
+#ifdef VERSION_F2   /* File 2's name */
+#define D_48C070 D_0048C070
+#endif
 extern u8 D_48C070[];
 s32 sprintf(char *buf, const char *fmt, ...);
 

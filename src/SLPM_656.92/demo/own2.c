@@ -1,6 +1,9 @@
 /* File 2's own functions (no File 1 twin), first drafted with m2c, matching. Names and types are placeholders until
    someone works out what they do. */
 #include "common.h"
+#include "system.h"
+#include "ps2mem.h"
+#include "sprite2d.h"
 
 extern f32 D_0024B098;
 extern f32 D_0024B09C;
@@ -64,5 +67,48 @@ void func_00564340(void) {
         func_001AE430(4, 5);
         func_0054E6B0(D_0024B098, D_00568710);
         func_0054E6B0(D_0024B09C, D_00568710);
+    }
+}
+
+void func_00189618(u128 *src, u128 *dst, s32 n);
+s32 flPS2psAddQueue(u32 *pkt);
+u32 func_001982C0(u32 c, s32 alphaOnly);
+extern u32 D_005688C0[];        /* the filled rectangle's packet */
+
+/* A filled rectangle at depth z (0 is the far plane, negative wraps to the near end), x scaled to the screen's
+   width; as func_00548EB0 without a texture. */
+void func_0054E4B0(Rect2D *r, s32 z) {
+    s32 ox;
+    s32 oy;
+    s32 x0;
+    s32 y0;
+    s32 x1;
+    s32 y1;
+    f32 sx;
+    u32 c;
+
+    if (flPs2State.unk3F4 == 0) {
+        ox = (0x1000 - flPs2State.width) / 2 * 16;
+        oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
+        sx = flPs2State.width / 640.0f;
+        x0 = 16.0f * (r->x0 * sx);
+        y0 = r->y0 * 16;
+        x1 = 16.0f * (r->x1 * sx);
+        y1 = r->y1 * 16;
+        if (flPs2State.field == 0) {
+            y0 >>= 1;
+            y1 >>= 1;
+        }
+        x0 += ox;
+        x1 += ox;
+        y0 += oy;
+        y1 += oy;
+        func_00189618((u128 *)D_005688C0, (u128 *)PS2_SPR(0x70000000), 3);
+        c = func_001982C0(r->color, 1);
+        *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
+                                       ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) | ((u64)1 << 32);
+        *(u64 *)PS2_SPR(0x70000030) = ((u64)(u32)z << 32) | ((s64)x0 | ((s64)y0 << 16));
+        *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)z << 32) | ((s64)x1 | ((s64)y1 << 16));
+        flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     }
 }

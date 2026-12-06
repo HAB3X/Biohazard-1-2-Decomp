@@ -8,6 +8,9 @@
 #define mwlSfdExecDecSvrPlaying func_00163930
 #define mwply_UpdateStat func_00163628
 #define mwsfsvr_CheckStmErr func_00163A30
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_00163628 mwlSfdExecDecSvrPrep
+#endif
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/cri_mwsfd_ob.h" /* Outbreak's layout */

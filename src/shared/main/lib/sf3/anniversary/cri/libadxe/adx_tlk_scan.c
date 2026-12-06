@@ -5,6 +5,9 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
 #define adxt_def_svrfreq D_001FDCD8
+#ifdef VERSION_F2   /* File 2's names for these */
+#define D_001FDCD8 adxt_def_svrfreq
+#endif
 #include "sf3/common.h"
 #include "sf3/private/libadxe/adx_amp.h"
 #include "sf3/private/libadxe/adx_crs.h"

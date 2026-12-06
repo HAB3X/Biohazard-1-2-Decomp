@@ -19,7 +19,7 @@ M2C_UNK R_time_free(s32);
 
 s32 R_time_cmp(s32, s32);
 
-M2C_UNK mpvhook_IsDecodable(s32, s32, M2C_UNK, s32);
+M2C_UNK R_time_import(s32, s32, M2C_UNK, s32);
 
 // src: PES6 src/overlays/https/func_00BDDF98.c func_00BDDF98
 s32 X509_cmp_current_time(void *asn1Time) {
@@ -31,7 +31,7 @@ s32 X509_cmp_current_time(void *asn1Time) {
     when = R_time_new();
     R_time(now);
     if (((Asn1Str *)asn1Time)->type == 0x17) {
-        mpvhook_IsDecodable(((Asn1Str *)asn1Time)->data, ((Asn1Str *)asn1Time)->length, 1, when);
+        R_time_import(((Asn1Str *)asn1Time)->data, ((Asn1Str *)asn1Time)->length, 1, when);
     }
     result = R_time_cmp(when, now);
     R_time_free(when);

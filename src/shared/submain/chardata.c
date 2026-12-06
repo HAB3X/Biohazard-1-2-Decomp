@@ -6,16 +6,6 @@
 /* SUBMAIN.BIN: each character's 0x1324-byte data block (D_0023BCD0: players 0-3, NPCs 4, enemy
    types from 5), loaded from the files D_00358310 names and pointed to by the character's model. */
 
-/* File 2's options have 0x10 bytes more before 0x4C (its code reads File 1's 0x4C at 0x5C and 0xB0 at
-   0xC0), so File 2 reaches them by those offsets. */
-#ifdef VERSION_F2
-#define OPT_WORK D_00306590.rdtSize
-#define OPT_CHARDATA ((&D_00306590.charData)[4])
-#else
-#define OPT_WORK D_00306590.unk4C
-#define OPT_CHARDATA D_00306590.charData
-#endif
-
 extern u8 *D_0023BCD0;
 extern char **D_00358310[];
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
@@ -54,7 +44,7 @@ void func_00347240(f32 *pos, s32 angle, f32 dist) {
 
 /* The block's address, kept in D_0023BCD0. Static: func_00347340 relies on it leaving a1 alone. */
 static u8 *func_00347320(void) {
-    D_0023BCD0 = OPT_CHARDATA;
+    D_0023BCD0 = D_00306590.charData;
     return D_0023BCD0;
 }
 
@@ -75,9 +65,9 @@ s32 func_00347340(DrawObjFull *o, s8 table, s32 index) {
         index = o->kind;
         ((ModelData *)o->model)->data = NULL;
         ((ModelData *)o->model)->data74 = NULL;
-        n = gfx_decode_image_dispatch(D_00358310[0][o->unkB98], (void *)OPT_WORK, 1, 0);
+        n = gfx_decode_image_dispatch(D_00358310[0][o->unkB98], (void *)D_00306590.unk4C, 1, 0);
         if (n > 0) {
-            flMemcpy(D_0023BCD0 + index * 0x1324, (void *)OPT_WORK, 0x1324);
+            flMemcpy(D_0023BCD0 + index * 0x1324, (void *)D_00306590.unk4C, 0x1324);
             func_00347590(o, index);
         }
         return n;
@@ -87,9 +77,9 @@ s32 func_00347340(DrawObjFull *o, s8 table, s32 index) {
 
         ((ModelData *)o->model)->data = NULL;
         ((ModelData *)o->model)->data74 = NULL;
-        n = gfx_decode_image_dispatch(D_00358310[0][0], (void *)OPT_WORK, 1, 0);
+        n = gfx_decode_image_dispatch(D_00358310[0][0], (void *)D_00306590.unk4C, 1, 0);
         if (n > 0) {
-            flMemcpy(D_0023BCD0 + 0x4C90, (void *)OPT_WORK, 0x1324);
+            flMemcpy(D_0023BCD0 + 0x4C90, (void *)D_00306590.unk4C, 0x1324);
             func_00347590(o, 4);
         }
         return n;
@@ -105,15 +95,15 @@ s32 func_00347340(DrawObjFull *o, s8 table, s32 index) {
             return 0;
         }
         index = def->data;
-        n = gfx_decode_image_dispatch(D_00358310[0][index], (void *)OPT_WORK, 1, 0);
+        n = gfx_decode_image_dispatch(D_00358310[0][index], (void *)D_00306590.unk4C, 1, 0);
         if (n > 0) {
-            flMemcpy(D_0023BCD0 + (index + 5) * 0x1324, (void *)OPT_WORK, 0x1324);
+            flMemcpy(D_0023BCD0 + (index + 5) * 0x1324, (void *)D_00306590.unk4C, 0x1324);
             func_00347590(o, index + 5);
         }
         return n;
     }
     default:
-        return gfx_decode_image_dispatch(D_00358310[table][index], (void *)OPT_WORK, 1, 0);
+        return gfx_decode_image_dispatch(D_00358310[table][index], (void *)D_00306590.unk4C, 1, 0);
     }
 }
 

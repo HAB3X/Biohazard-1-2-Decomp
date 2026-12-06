@@ -13,6 +13,9 @@
 #define sfxcnv_MakeColAdjTbl func_0017C650
 #define sfxcnv_MakeYuv422ColAdjTbl func_0017C668
 #define sfxcnv_MakeZTbl func_0017C500
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_0017C448 sfxcnv_IsNeedUpdateTbl
+#endif
 #include "dw4/cri/sfx_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfx.h"
 

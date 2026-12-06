@@ -488,3 +488,61 @@ int inflate_trees_bits(uIntf *c, uIntf *bb, inflate_huft **tb, inflate_huft *hp,
     ZFREE(z, v);
     return r;
 }
+
+#ifdef NON_MATCHING   /* one instruction more: the second huft_build call sets its arguments in another order */
+/* The length and distance tables of RFC 1951 (zlib's cplens, cplext, cpdist, cpdext). */
+extern const uInt D_005FAE10[], D_005FAE90[], D_005FAF10[], D_005FAF90[];
+extern char D_005FB070[], D_005FB0A0[], D_005FB0C0[], D_005FB0E0[], D_005FB100[];
+// src: MH2 0x00756DA0 (zlib inftrees.c)
+/* inflate_trees_dynamic: the literal/length and distance trees of a
+ * dynamic block. */
+int inflate_trees_dynamic(uInt nl, uInt nd, uIntf *c, uIntf *bl, uIntf *bd, inflate_huft **tl,
+                  inflate_huft **td, inflate_huft *hp, z_streamp z)
+{
+    int r;
+    uInt hn = 0; /* hufts used in space */
+    uIntf *v;    /* work area for huft_build */
+
+    /* allocate work area */
+    if ((v = (uIntf *)ZALLOC(z, 288, sizeof(uInt))) == Z_NULL)
+        return Z_MEM_ERROR;
+
+    /* build literal/length tree */
+    r = huft_build(c, nl, 257, D_005FAE10, D_005FAE90, tl, bl, hp, &hn, v);
+    if (r != Z_OK || *bl == 0)
+    {
+        if (r == Z_DATA_ERROR)
+            z->msg = (char *)D_005FB070 /* "oversubscribed literal/length tree" */;
+        else if (r != Z_MEM_ERROR)
+        {
+            z->msg = (char *)D_005FB0A0 /* "incomplete literal/length tree" */;
+            r = Z_DATA_ERROR;
+        }
+        ZFREE(z, v);
+        return r;
+    }
+
+    /* build distance tree */
+    r = huft_build(c + nl, nd, 0, D_005FAF10, D_005FAF90, td, bd, hp, &hn, v);
+    if (r != Z_OK || (*bd == 0 && nl > 257))
+    {
+        if (r == Z_DATA_ERROR)
+            z->msg = (char *)D_005FB0C0 /* "oversubscribed distance tree" */;
+        else if (r == Z_BUF_ERROR) {
+            z->msg = (char *)D_005FB0E0 /* "incomplete distance tree" */;
+            r = Z_DATA_ERROR;
+        }
+        else if (r != Z_MEM_ERROR)
+        {
+            z->msg = (char *)D_005FB100 /* "empty distance tree with lengths" */;
+            r = Z_DATA_ERROR;
+        }
+        ZFREE(z, v);
+        return r;
+    }
+
+    /* done */
+    ZFREE(z, v);
+    return Z_OK;
+}
+#endif

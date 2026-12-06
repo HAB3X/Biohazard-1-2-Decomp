@@ -2,28 +2,7 @@
 /* DEMO.BIN, File 2: its own title screen functions that compile from the C of File 1's in src/shared/demo/title.c,
    renamed and pointed at File 2's own callees. The declarations and notes below are that file's. */
 #include "common.h"
-
-/* A screen element (0x48 bytes). */
-typedef struct {
-    s16 used;
-    s16 visible;        /* 0x02 */
-    u8 anim;            /* 0x04 */
-    u8 unk5[3];
-    s16 timer;          /* 0x08 */
-    u8 unkA[4];
-    s16 frame;          /* 0x0E */
-    s32 alpha;          /* 0x10 */
-    s32 phase;          /* 0x14 */
-    u8 unk18[8];
-    s16 x, y, w, h;     /* 0x20 */
-    s16 u0, v0, u1, v1; /* 0x28 */
-    s32 page;           /* 0x30 */
-    s32 b;              /* 0x34 */
-    s16 c;              /* 0x38 */
-    s16 d;              /* 0x3A */
-    s16 bx, by, bw, bh; /* 0x3C: where it started */
-    u32 color;          /* 0x44 */
-} UiElem;               /* 0x48 */
+#include "demoui.h"
 
 /* The work of a screen task: only its step is used here. */
 typedef struct {

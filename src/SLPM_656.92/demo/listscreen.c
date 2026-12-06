@@ -224,11 +224,8 @@ void func_00548840(void) {
     D_0024B074->unk20E4[2] = 0.0f;
 }
 
-#ifdef NON_MATCHING   /* the work pointer's register */
 /* Starts the count from the points (at most 999999999), then runs it. */
 void func_00549BB0(void) {
-    u32 points;
-
     switch (D_0024B078->step) {
     case 0:
         D_0024B078->step++;
@@ -236,17 +233,12 @@ void func_00549BB0(void) {
         D_0024B078->timer = 30;
         D_0024B078->done = 0;
         D_0024B078->unk10 = 0;
-        points = D_00311D34[0];
-        if (points >= 1000000000) {
-            points = 999999999;
-        }
-        D_0024B078->points = points;
+        D_0024B078->points = D_00311D34[0] > 999999999U ? 999999999U : D_00311D34[0];
     case 1:
         func_00549C50(D_0024B078);
         break;
     }
 }
-#endif
 
 /* The shop screen's frame: opens (its drawing turned on), waits, then runs its state. */
 void func_00549C50(ShopWork *w) {

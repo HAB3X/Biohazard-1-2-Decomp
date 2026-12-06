@@ -11,7 +11,7 @@
 
 struct sceHTTPClient;
 
-typedef int (*http_request_cb)(struct sceHTTPClient *conn, int result, int arg);
+typedef void (*http_request_cb)(struct sceHTTPClient *conn, int result, int arg);
 typedef void (*http_progress_cb)(struct sceHTTPClient *conn, long long bytes, int arg);
 typedef void (*http_chunk_cb)(struct sceHTTPClient *conn, char *data, int len, int arg);
 typedef int (*http_write_fn)(int fd, const void *buf, int len);
@@ -68,38 +68,37 @@ struct sceHTTPClient {
     /* 0x2C */ int redirect_flag;  /* redirection enabled */
     /* 0x30 */ int ka_timeout;  /* Keep-Alive timeout=, -1 = default */
     /* 0x34 */ int ka_max;  /* Keep-Alive max= */
-    /* 0x38 */ int unk_38;  /* option 9, stored negated */
+    /* 0x38 */ int request_async;  /* option 9, stored negated: sceHTTPRequest works on its own thread */
     /* 0x3C */ int abort_flag;  /* 1 = aborted */
-    /* 0x40 */ int unk_40;  /* option 21, -1 by default */
+    /* 0x40 */ int connect_timeout;  /* option 21: seconds sceHTTPOpen's connect may take, -1 = none */
     /* 0x44 */ int connect_sema;  /* PS2: signalled by calarm_handler */
-    char pad_48[0x50 - 0x48];
+    /* 0x48 */ int connect_done_sema;  /* PS2: signalled when the connect thread is done */
+    /* 0x4C */ int connect_alarm_secs;  /* the connect_timeout the alarm was set with */
     /* 0x50 */ int connect_alarm;  /* PS2: that alarm's id */
     /* 0x54 */ int thread_stack;  /* option 12: stack size of an internal thread */
     /* 0x58 */ int thread_prio;  /* option 12: its priority */
     /* 0x5C */ int request_id;  /* thread doing the request, -1 = none */
-    /* 0x60 the request thread's stack (freed after the thread) */
-    void *unk60;
-    char pad_64[0x68 - 0x64];
+    /* 0x60 */ void *request_stack;  /* freed after the thread */
+    /* 0x64 */ int request_result;  /* what the request thread's transaction returned */
     /* 0x68 */ http_request_cb request_cb;  /* called with the result of sceHTTPRequest */
     /* 0x6C */ int request_cb_arg;
-    char pad_70[0x74 - 0x70];
+    /* 0x70 */ void *request_gp;  /* the global pointer request_cb runs with */
     /* 0x74 */ int request_busy;  /* 1 = request in progress */
     /* 0x78 */ http_progress_cb progress_cb;  /* called with the total bytes transferred */
     /* 0x7C */ int progress_arg;
-    char pad_80[0x84 - 0x80];
+    /* 0x80 */ void *progress_gp;  /* the global pointer progress_cb runs with */
     /* 0x84 */ int block_size;  /* bytes per send/recv and per progress call, 1024 by default */
     /* 0x88 */ unsigned int sent;  /* bytes of the body sent so far */
-    /* 0x8C */ int max_body;  /* bytes, -1 = no limit */
+    /* 0x8C */ unsigned int max_body;  /* bytes, -1 = no limit */
     /* 0x90 */ struct sceHTTPParsedURI *proxy_uri;  /* 0 = no proxy */
-    /* 0x94 */ int thread_stack2;  /* option 12, as thread_stack */
-    /* 0x98 */ int thread_prio2;
-    /* 0x9C a second thread's id and 0xA0 its stack, as request_id and unk60 (-1 = none) */
-    int unk9C;
-    void *unkA0;
-    /* 0xA4 */ int unk_A4;  /* option 23 */
-    /* 0xA8 */ int unk_A8;
-    char pad_AC[0xB0 - 0xAC];
-    /* 0xB0 */ int unk_B0;  /* option 22, stored negated */
+    /* 0x94 */ int open_stack_size;  /* option 12, as thread_stack, for the thread sceHTTPOpen works on */
+    /* 0x98 */ int open_prio;
+    /* 0x9C */ int open_thread;  /* -1 = none */
+    /* 0xA0 */ void *open_stack;
+    /* 0xA4 */ http_request_cb open_cb;  /* option 23: called with the result of an asynchronous sceHTTPOpen */
+    /* 0xA8 */ int open_cb_arg;
+    /* 0xAC */ void *open_gp;
+    /* 0xB0 */ int open_async;  /* option 22, stored negated: sceHTTPOpen works on its own thread */
     /* 0xB4 */ int method;  /* index in g_http_methods (3 = POST, 4 = PUT) */
     /* 0xB8 */ struct sceHTTPParsedURI *uri;  /* request URI */
     /* 0xBC */ struct sceHTTPHeaderList *headers;  /* request headers */
@@ -108,13 +107,13 @@ struct sceHTTPClient {
     /* 0xC8 */ int post_flags;  /* 1 = URL-escape the data, 2 = data owned by the caller */
     /* 0xCC */ int out_fd;  /* fd the body is written to, -1 = keep it in memory */
     /* 0xD0 */ http_write_fn write_fn;  /* writes to out_fd, write() by default */
-    char pad_D4[0xD8 - 0xD4];
+    /* 0xD4 */ void *write_gp;  /* the global pointer write_fn runs with */
     /* 0xD8 */ int std_headers;  /* standard headers to add, 15 by default */
     char pad_DC[0xE0 - 0xDC];
     /* 0xE0 */ struct sceHTTPResponse response;  /* response of the last request */
     /* 0x120 */ http_chunk_cb chunk_cb;  /* called for each chunk of a chunked body */
     /* 0x124 */ int chunk_arg;
-    char pad_128[0x12C - 0x128];
+    /* 0x128 */ void *chunk_gp;
     /* 0x12C the receive and send threads and their stacks */
     int recv_thread;
     int send_thread;
@@ -140,7 +139,10 @@ struct sceHTTPClient {
     /* 0x170 */ void *ssl;  /* SSL * */
     /* 0x174 */ int
         ssl_flags; /* 0x01 = verify the peer, 0x04 = check the host name, 0x18 = check the dates, 0x40 = verbose */
-}; /* size = 0x178 */
+    char pad_178[0x17C - 0x178];
+    /* 0x17C */ int write_arg;  /* option 24: given with write_fn, 0 with option 18 */
+    char pad_180[0x210 - 0x180];
+}; /* size = 0x210 */
 
 /* A cookie, as passed to the sceHTTPFilterCookieList callback. */
 struct sceHTTPCookie {
@@ -248,7 +250,8 @@ enum {
     SCE_HTTP_METHOD_UNLOCK
 };
 
-/* The options of sceHTTPSetOption and sceHTTPGetOption (9 and 21 to 23 set unnamed fields). */
+/* The options of sceHTTPSetOption and sceHTTPGetOption. Sony's names for 9 and 21 to 24 are not known: they are
+   named here for what they set. */
 enum {
     SCE_HTTP_OPT_USER_AGENT = 0, /* char * */
     SCE_HTTP_OPT_HTTP11 = 1, /* int: HTTP/1.1 */
@@ -259,6 +262,7 @@ enum {
     SCE_HTTP_OPT_POST_DATA = 6, /* POST data and length */
     SCE_HTTP_OPT_TIMEOUT = 7, /* int */
     SCE_HTTP_OPT_TRANSFER_TIMEOUT = 8, /* int */
+    SCE_HTTP_OPT_REQUEST_ASYNC = 9, /* int: 0 = sceHTTPRequest works on its own thread */
     SCE_HTTP_OPT_REQUEST_CB = 10, /* callback and argument */
     SCE_HTTP_OPT_CHUNK_CB = 11, /* callback and argument */
     SCE_HTTP_OPT_THREAD = 12, /* stack size and priority of the threads */
@@ -269,7 +273,11 @@ enum {
     SCE_HTTP_OPT_OUT_FD = 17, /* int: the body goes to this file */
     SCE_HTTP_OPT_WRITE_FN = 18, /* the write function of the body */
     SCE_HTTP_OPT_DEL_HEADER = 19, /* name of a header to delete (set only) */
-    SCE_HTTP_OPT_STD_HEADERS = 20 /* int */
+    SCE_HTTP_OPT_STD_HEADERS = 20, /* int */
+    SCE_HTTP_OPT_CONNECT_TIMEOUT = 21, /* int: seconds */
+    SCE_HTTP_OPT_OPEN_ASYNC = 22, /* int: 0 = sceHTTPOpen works on its own thread */
+    SCE_HTTP_OPT_OPEN_CB = 23, /* callback and argument */
+    SCE_HTTP_OPT_WRITE_FN_ARG = 24 /* the write function and its argument */
 };
 
 /* The library errors of a connection (client_error, sceHTTPGetClientError). */

@@ -184,6 +184,47 @@ void sftim_Tc2Time59N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate)  {
 }
 
 // src: DW4 src/cri/sftim.c SFTIM_Pause
+/* Drop-frame time code at 23.976 frames a second, in ticks of 1/1000 frame. */
+/* likely: sftim_Tc2Time23D (high; DW4's constants and shape, without its field term) */
+void func_001768B8(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
+    int minute, fromSeconds, fromHoursMinutes, frames;
+
+    minute = tc->minute;
+    fromHoursMinutes = tc->hour * 86292 + minute * 1438;
+    frames = tc->frame + tc->add;
+    fromSeconds = (tc->second * 12 + minute / 10) * 2;
+    *ticks = (fromSeconds + fromHoursMinutes + frames) * 1000;
+    *out_rate = rate;
+}
+
+/* Drop-frame time code at 29.97 frames a second. */
+/* likely: sftim_Tc2Time29D (high; DW4's constants and shape, without its field term) */
+void func_00176938(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
+    int minute, fromSeconds, fromHoursMinutes, frames;
+
+    minute = tc->minute;
+    fromHoursMinutes = tc->hour * 107892 + minute * 1798;
+    frames = tc->frame + tc->add;
+    fromSeconds = (tc->second * 15 + minute / 10) * 2;
+    *ticks = (fromSeconds + fromHoursMinutes + frames) * 1000;
+    *out_rate = rate;
+}
+
+/* Drop-frame time code at 59.94 frames a second. */
+/* likely: sftim_Tc2Time59D (high; DW4's constants and shape, without its field term) */
+void func_001769B8(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
+    /* match: the declaration order; other orders swap the registers */
+    int frames = tc->frame + tc->add;
+    int hour = tc->hour;
+    int second = tc->second;
+    int minute = tc->minute;
+    int fromSeconds = (second * 30 + minute / 10) * 2;
+    int fromHoursMinutes = hour * 215892 + minute * 3598;
+
+    *ticks = (fromSeconds + fromHoursMinutes + frames) * 1000;
+    *out_rate = rate;
+}
+
 void SFTIM_Pause(void *sfd, unsigned int kind)  {
     SfdPly *hn = sfd;
     int pos;

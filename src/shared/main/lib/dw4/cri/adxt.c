@@ -7,6 +7,9 @@
 #ifdef VERSION_F2   /* File 2's names for these */
 #define E02080810_ADXT_StartMemIdx_parameter_error D_0021D2E0
 #endif
+#ifdef VERSION_F2   /* File 2's names for these */
+#define E8101207_can_t_create_sj_ADXT_StartMemIdx D_0021D310
+#endif
 #include "dw4/cri/adxsjd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/adxstm_ob.h" /* Outbreak's layout */
 #include "dw4/cri/cri_adxt.h"

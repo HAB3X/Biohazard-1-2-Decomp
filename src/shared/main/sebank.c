@@ -1,5 +1,8 @@
 /* Sound effect banks (.snd files in partition 3): a queue of banks to load, read with ADXF and sent
    to the sound driver one per frame. */
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_5445D0 func_005445D0
+#endif
 #include "cri.h"
 #include "sce.h"
 #include "object.h"

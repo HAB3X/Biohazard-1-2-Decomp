@@ -69,10 +69,12 @@ typedef struct {
     u8 unk9[3];
     s32 sel;                /* 0x000C */
     s32 unk10;              /* 0x0010 */
-    u8 unk14[0x34 - 0x14];
+    u8 unk14[0x24 - 0x14];
+    s32 unk24;              /* 0x0024: frames to wait */
+    u8 unk28[0x34 - 0x28];
     u16 pressed;            /* 0x0034: pad buttons */
     u16 unk36;              /* 0x0036: held buttons (func_005488F0) */
-    u8 unk38[2];
+    u16 unk38;              /* 0x0038: more buttons (the task's 0x5A) */
     u16 stick;              /* 0x003A: the left stick as d-pad bits */
     u8 unk3C;               /* 0x003C */
     u8 unk3D;               /* 0x003D */
@@ -156,7 +158,7 @@ typedef struct {
     u32 *unk2234[2];        /* 0x2234: where each packet's drawing part starts */
     s32 queueSide;          /* 0x223C */
     s32 unk2240;            /* 0x2240 */
-    u8 unk2244[4];
+    u32 *unk2244;           /* 0x2244: the loaded list file: pairs of an offset and a count */
     CollectionEntry *unk2248;   /* 0x2248 */
     u32 unk224C;            /* 0x224C: and its count */
     CollectionFile *unk2250;    /* 0x2250 */
@@ -168,9 +170,18 @@ typedef struct {
     CollectionRow *unk2268; /* 0x2268 */
     u32 unk226C;            /* 0x226C */
     u8 *unk2270;            /* 0x2270: a file's load buffer */
-    u8 unk2274[0x22B0 - 0x2274];
+    u8 *unk2274;            /* 0x2274: after the file, six arrays of unk224C and unk2254 bytes by turns */
+    u8 *unk2278;
+    u8 unk227C[0xC];
+    u8 *unk2288;
+    u8 *unk228C;
+    u8 unk2290[0xC];
+    u8 *unk229C;
+    u8 *unk22A0;
+    u8 unk22A4[0xC];
     void *unk22B0;          /* 0x22B0 */
-    u8 unk22B4[0x22C0 - 0x22B4];
+    u8 unk22B4[8];
+    s32 unk22BC;            /* 0x22BC: the work's end, from its start */
     u8 unk22C0[4];          /* 0x22C0: a notice (0x14 bytes): */
     s32 unk22C4;            /* 0x22C4: its subtitle's line */
     s16 unk22C8;            /* 0x22C8: its frames left */
@@ -180,7 +191,8 @@ typedef struct {
     u8 *unk22D8;            /* 0x22D8: the subtitle records */
     s32 *unk22DC;           /* 0x22DC: the subtitle text file */
     s32 unk22E0;            /* 0x22E0: frames */
-} CollectionWork;
+    u8 unk22E4[4];
+} CollectionWork;         /* 0x22E8 */
 
 /* A group of a shop list's (0x128 bytes). */
 typedef struct {

@@ -881,7 +881,8 @@ void McActLoadSet(s32 port, s32 buf) {
 
 /* Starts job 4: write the save from buf. */
 #ifdef VERSION_F2
-/* Starts job 4: write the save from buf, which holds files 4-6 one after another. */
+/* Starts job 4: write the save from buf, which holds files 4-6 one after another.
+   match: the loop and the last store go through a pointer, the first stores through the name. */
 void McActSaveSet(s32 port, s32 buf) {
     s32 i;
     McJob *mc = &MemcardWork;

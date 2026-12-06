@@ -5,6 +5,9 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
 #define SFBUF_GetTermFlg func_00167A40
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_00167A40 SFBUF_GetTermFlg
+#endif
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */

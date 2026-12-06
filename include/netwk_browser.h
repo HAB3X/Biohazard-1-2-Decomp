@@ -73,6 +73,14 @@ typedef struct NetBsReq {
     u8 unk125;                              /* 0x125 */
 } NetBsReq;
 
+/* One of the browser's text colour palettes. */
+typedef struct {
+    u8 used;                                /* 0x0 */
+    u8 flag;                                /* 0x1: the base is the colour itself */
+    u8 unk2[2];
+    u32 color;                              /* 0x4 */
+} NetBsColor;
+
 typedef struct NetBrowserWork {
     u8 unk00000[0x4BF5C];
     u8 unk4BF5C[0x1000];                    /* 0x4BF5C */
@@ -101,7 +109,10 @@ typedef struct NetBrowserWork {
     u32 texHandle[20];                      /* 0x68DD8: the page textures, as MH2's BrowserWork.texHandle */
     s16 texWidth[20];                       /* 0x68E28: their sizes (func_00577960 draws a whole texture) */
     s16 texHeight[20];                      /* 0x68E50 */
-    u8 unk68E78[0x68E7E - 0x68E78];
+    u8 unk68E78[0x68E7A - 0x68E78];
+    s8 unk68E7A;                            /* 0x68E7A: which account fields the page edits (func_005D57A0) */
+    s8 unk68E7B;                            /* 0x68E7B: func_005D5960's step */
+    u8 unk68E7C[0x68E7E - 0x68E7C];
     u8 unk68E7E;                            /* 0x68E7E: this and the bytes after it: the state of the window drawn on layer 0, 1, ... */
     u8 unk68E7F;                            /* 0x68E7F */
     u8 unk68E80;
@@ -112,7 +123,8 @@ typedef struct NetBrowserWork {
     u8 unk68E85;                            /* 0x68E85 */
     u8 unk68E86;                            /* 0x68E86 */
     u8 unk68E87;                            /* 0x68E87 */
-    u8 unk68E88[0x69014 - 0x68E88];
+    u8 unk68E88[0x68F94 - 0x68E88];
+    NetBsColor colors[16];                  /* 0x68F94: the text colours in palettes 0xD on (func_005634A0) */
     s32 unk69014;                           /* 0x69014 */
     u8 unk69018[0x6A000 - 0x69018];
 } NetBrowserWork;

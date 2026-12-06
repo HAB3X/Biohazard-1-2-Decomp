@@ -51,6 +51,7 @@ extern char D_00224258[];   /* "r%03d.dir" */
 #define D_002958B0 D_002A4F80
 #define D_00295760 D_002A4E50
 #define D_002955D0 D_002A4E00
+#define ADXF_LoadPartitionNw func_001283D0
 #endif
 extern char D_00224520[];   /* "%snetbio00.dat" */
 extern char D_00224530[];   /* "%snetbio01.dat" */

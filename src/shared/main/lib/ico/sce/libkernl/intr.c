@@ -8,6 +8,11 @@
 #define _iDisableIntc func_00114110
 #define _iEnableDmac func_00114120
 #define _iEnableIntc func_00114100
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_00114100 _iEnableIntc
+#define func_00114120 _iEnableDmac
+#define func_00114130 _iDisableDmac
+#endif
 #include "ico/eekernel.h"
 #include "ico/eeregs.h"
 #include "ico/libkernl_internal.h"

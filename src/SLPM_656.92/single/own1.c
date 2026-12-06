@@ -3,6 +3,7 @@
 #include "common.h"
 #include "object.h"
 #include "item.h"
+#include "zone.h"
 
 typedef struct {
     f32 x, y, z;
@@ -19,7 +20,7 @@ extern f32 D_002492A4;
 void func_007D4900(void);
 void func_007D50F0(void);
 void func_00838070(void);
-s32 func_007E37F0(f32 *p);
+Zone *func_007E37F0(f32 *pos);
 u16 func_001ADEF0(s32 a);
 void func_0082A690(DrawObjFull *o, u16 v);
 s32 func_00823780(DrawObjFull *o);
@@ -224,7 +225,7 @@ s32 func_007E3A20(DrawObjFull *o) {
     if (FIELD(o, u16, 0x106E) != 0) {    /* (File 2; object.h has no field there) */
         return 0;
     }
-    if (func_007E37F0(p) == 0) {
+    if (func_007E37F0(p) == NULL) {
         return 0;
     }
     return func_001ADEF0(1) % 100 < 50;
@@ -668,4 +669,153 @@ s32 func_007EE0E0(DrawObjFull *o, u8 *p) {
         }
     }
     return Char_FindItemSlot(o, who + 0x19E);
+}
+
+extern Zone *D_0023BD90;        /* the room's zones */
+f32 flvecCalcDistance(const f32 *a, const f32 *b);
+
+#ifdef NON_MATCHING   /* the 10000 range is converted at run time and the walk is entered at its test (15) */
+/* Whether height y is within zone z (200 under it at most). */
+static inline s32 ZoneAtHeight(Zone *z, f32 y) {
+    s32 r = 0;
+
+    if (z->top > y) {
+        if (z->top <= 200.0f + y) {
+            r = 1;
+        }
+    } else if (z->top < y) {
+        if (!(z->bottom < y)) {
+            r = 1;
+        }
+    } else {
+        r = 1;
+    }
+    return r;
+}
+
+/* The nearest on kind 7 zone of id 4 at pos's height (within 10000); pos moves to its centre. */
+#pragma push
+#pragma optimize_for_size off
+Zone *func_007E37F0(f32 *pos) {
+    Zone *z;
+    Zone *found = NULL;
+    f32 min = 10000;
+    Vec3 at;
+    Vec3 best;
+    f32 d;
+
+    best = *(Vec3 *)pos;
+    z = D_0023BD90;
+    while (z != NULL) {
+        if (z->on == 0) {
+            z = z->next;
+            continue;
+        }
+        if (z->unk3D != 0) {
+            z = z->next;
+            continue;
+        }
+        if (z->kind != 7) {
+            z = z->next;
+            continue;
+        }
+        if (z->unk4C != 4) {
+            z = z->next;
+            continue;
+        }
+        if (ZoneAtHeight(z, pos[1])) {
+            at.x = (z->corner[0][0] + z->corner[1][0] + z->corner[2][0] + z->corner[3][0]) / 4;
+            at.y = z->top;
+            at.z = (z->corner[0][1] + z->corner[1][1] + z->corner[2][1] + z->corner[3][1]) / 4;
+            d = flvecCalcDistance(pos, &at.x);
+            if (d <= min) {
+                min = d;
+                found = z;
+                best = at;
+            }
+        }
+        z = z->next;
+    }
+    *(Vec3 *)pos = best;
+    return found;
+}
+#pragma pop
+#endif
+
+/* A partner's remark table entry (D_007F1640, 0x23 bytes): by danger level three remarks and the chance of one
+   for each character. */
+typedef struct {
+    s8 kind;                /* 0x00: 1: half the time with a gesture, 2: always */
+    s8 unk1;                /* 0x01 */
+    u8 say[3][3];           /* 0x02: per danger level (0 ends) */
+    s8 chance[3][8];        /* 0x0B: percent, per level and character */
+} Remark2;
+
+/* The partner's remark fields as this sets them (File 2's layout). */
+typedef struct {
+    u8 unk0[0x10BD];
+    u8 unk10BD;             /* 0x10BD */
+    u8 unk10BE;             /* 0x10BE */
+    u8 unk10BF;
+    s16 unk10C0;            /* 0x10C0 */
+    s16 unk10C2;            /* 0x10C2 */
+} RemarkOrder;
+
+extern Remark2 D_007F1640[];
+extern u8 D_003137AC[];         /* (File 2's options, +0xC) 1: 30 frames a second */
+
+/* Has the partner make remark id (bit 0x80: remark 9 straight away), by chance for its character and danger
+   level; with a gesture (7) when the entry's kind asks. */
+void func_007EDED0(DrawObjFull *obj, s32 id) {
+    RemarkOrder *o = (RemarkOrder *)obj;
+    s32 gesture;
+    Remark2 *r = &D_007F1640[id & 0x7F];
+    u8 say = 0;
+    s32 next;
+
+    /* match: the chance read summed in this order; chance[unk1077][unkB98] adds the row first */
+    if (func_001ADEF0(1) % 100 < *(r->chance[0] + obj->unkB98 + obj->unk1077 * 8)) {
+        switch (r->kind) {
+        default:
+            gesture = 0;
+            break;
+        case 1:
+            gesture = func_001ADEF0(1) & 1;
+            break;
+        case 2:
+            gesture = 1;
+            break;
+        }
+        if (id & 0x80) {
+            say = 9;
+        } else if ((next = r->say[obj->unk1077][0]) != 0) {
+            say = next;
+            if (func_001ADEF0(1) % 100 >= 70) {
+                if ((next = r->say[obj->unk1077][1]) != 0) {
+                    say = next;
+                    if (func_001ADEF0(1) % 100 >= 70) {
+                        next = r->say[obj->unk1077][2];
+                        if (next == 0) {
+                            say = r->say[obj->unk1077][0];
+                        } else {
+                            say = next;
+                        }
+                    }
+                }
+            }
+        }
+        if (say != 0) {
+            if (gesture != 0) {
+                o->unk10BD = 7;
+                o->unk10C0 = r->unk1;
+                o->unk10BE = say;
+                o->unk10C2 = D_003137AC[0] != 0 ? 0x1F : 0x3E;
+            } else {
+                o->unk10BD = say;
+                o->unk10C0 = r->unk1;
+                o->unk10BE = 0;
+                o->unk10C2 = 0;
+            }
+        }
+    }
 }

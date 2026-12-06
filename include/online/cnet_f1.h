@@ -104,7 +104,8 @@ typedef struct CNET_SYS {
     u16 last_id;                /* 0x90F8 id of the last received plaza/lobby/room item (MH1 0x6CEC) */
     u16 last_ja;                /* 0x90FA joined users of the last item */
 #ifdef VERSION_F2
-    u8 _pad90FC[0x10];          /* the item has MH1's extra halfword */
+    u16 last_jb;                /* 0x90FC the item has MH1's extra halfword */
+    u8 _pad90FE[0xE];
 #else
     u8 _pad90FC[0xE];
 #endif

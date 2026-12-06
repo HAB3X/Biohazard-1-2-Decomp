@@ -5,6 +5,9 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
 #define MWSFD_SetFlowLimit func_0015FC58
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_0015FC58 MWSFD_SetFlowLimit
+#endif
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/cri_mwsfd_ob.h" /* Outbreak's layout */

@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "openbn/http/scehttp.h"
+#include "nethttp/libhttp_gp.h"
 
 extern void *(*sceHTTPLibMallocFunction)(size_t);
 
@@ -159,6 +160,116 @@ int sceHTTPInitMemory(unsigned int pool, unsigned int size) {
     return 0;
 }
 
+/* Returns a piece of the smallest fitting size class, or a run of whole pages for sizes over 2048; 0 if none is
+   free. */
+// src: OPENBN src/http/scehttp_mem.c pool_malloc
+void *pool_malloc(size_t size) {
+    char *ret = 0;
+    int *chunk = 0;
+    unsigned int i, j;
+    int k, shift;
+
+    if (pool_head == -1) {
+        return 0;
+    }
+    WaitSema(pool_lock);
+    if (size > 2048) {
+        k = (size + 4095) >> 12;
+        size = k << 12;
+        for (i = pool_head; i != -1; i = pool_table[i].next) {
+            j = pool_table[i].count;
+            if (k < j) {
+                int n = i + j - k;
+
+                ret = pool_data + (n << 12);
+                pool_table[n].type = 1;
+                pool_table[n].count = k;
+                pool_table[i].count = j - k;
+                pool_table[n - 1].type = 2;
+                *(int *)(pool_data + ((n - 1) << 12)) = i;
+                break;
+            }
+            if (j == k) {
+                ret = pool_data + (i << 12);
+                pool_table[i].type = 1;
+                pool_table[i].count = j;
+                j = pool_table[i].next;
+                if (j != -1) {
+                    pool_table[j].prev = pool_table[i].prev;
+                }
+                j = pool_table[i].prev;
+                if (j == -1) {
+                    pool_head = pool_table[i].next;
+                } else {
+                    pool_table[j].next = pool_table[i].next;
+                }
+                break;
+            }
+        }
+        if (i == -1) {
+            goto fail;
+        }
+        j = ((unsigned int)(ret - pool_data) >> 12) + k - 1;
+        pool_table[j].type = 1;
+    } else {
+        for (shift = 4; shift < 12 && (1 << shift) < size; shift++) {
+        }
+        size = 1 << shift;
+        k = pool_free_list[shift - 4];
+        if (k != -1) {
+            ret = pool_data + (k << 12) + pool_table[k].prev;
+            pool_table[k].prev = *(int *)ret;
+            if (*(int *)ret != -1) {
+                ((int *)(pool_data + (k << 12) + *(int *)ret))[1] = -1;
+            } else {
+                pool_free_list[shift - 4] = pool_table[k].next;
+            }
+            pool_table[k].count--;
+        } else {
+            int n;
+
+            i = pool_head;
+            k = pool_table[i].count;
+            if (k > 1) {
+                pool_table[i].count = k - 1;
+                n = i + k;
+                pool_table[n - 2].type = 2;
+                *(int *)(pool_data + ((n - 2) << 12)) = i;
+                i = n - 1;
+            } else {
+                j = pool_table[i].next;
+                if (j != -1) {
+                    pool_table[j].prev = -1;
+                }
+                pool_head = pool_table[i].next;
+            }
+            ret = pool_data + (i << 12);
+            pool_table[i].type = shift;
+            pool_table[i].prev = size;
+            pool_table[i].count = (1 << (12 - shift)) - 1;
+            pool_free_list[shift - 4] = i;
+            pool_table[i].next = -1;
+            for (i = size; i < 4096; i += size) {
+                chunk = (int *)(ret + i);
+                chunk[0] = i + size;
+                chunk[1] = i - size;
+            }
+            chunk[0] = -1;
+            ((int *)(ret + size))[1] = -1;
+        }
+    }
+    pool_avail -= size;
+    if (pool_avail < pool_low) {
+        pool_low = pool_avail;
+    }
+    SignalSema(pool_lock);
+    return ret;
+
+fail:
+    SignalSema(pool_lock);
+    return 0;
+}
+
 /* Grows by allocate-copy-free; a block that is big enough is kept. */
 // src: OPENBN src/http/scehttp_mem.c pool_realloc
 void *pool_realloc(void *p, size_t size) {
@@ -219,8 +330,6 @@ int sceHTTPGetMemoryStatus(unsigned int *out_free, unsigned int *out_min) {
 
 /* The application's allocators run with its own global pointer: the hooks save the caller's, switch, call and
    switch back. */
-#define GET_GP(v) __asm__ __volatile__("move %0, $gp" : "=r"(v)) /* match: only asm reads or writes $gp */
-#define SET_GP(v) __asm__ __volatile__("move $gp, %0" : : "r"(v))
 
 extern void *(*raw_malloc)(size_t);
 

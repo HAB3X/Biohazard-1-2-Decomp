@@ -22,6 +22,20 @@ extern char E02120502_mwsfcre_AttachPicUsrBuf_usrdatbuf_is_short[];
 
 /* hands the current picture user buffer to SFD; it must hold (nfrmPoolWk + 4) units */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_AttachPicUsrBuf
+/* Gives the player its own picture user buffer: `unit` bytes of work at buf, the rest as the buffer. */
+void mwsfcre_SetupInnerPicUsrBuf(MwsfdPly *ply, char *buf, int size, int unit) {
+    MwsfdPicUsrBuf *pu = &ply->sysPicUsrBuf;
+
+    ply->udbuf = buf;
+    ply->udbufsize = unit;
+    ply->ud = 0;
+    ply->udsize = 0;
+    pu->addr = buf + unit;
+    pu->size = size - unit;
+    pu->unit = unit;
+    ply->picUsrBuf = pu;
+}
+
 void mwsfcre_AttachPicUsrBuf(MwsfdPly *ply)  {
     MwsfdPicUsrBuf *buf = ply->picUsrBuf;
     char *addr;

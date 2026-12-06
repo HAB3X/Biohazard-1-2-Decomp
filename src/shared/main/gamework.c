@@ -16,6 +16,11 @@ void cScriptBase_sm_printf(const char *fmt, ...);     /* debug print, empty */
 extern char D_00231C80[];
 extern char D_00231CA0[];
 u8 *record_pool_reserve(s32 count, s32 owner);
+#ifdef VERSION_F2   /* File 2's names */
+#define D_0048B9B8 D_48B9B8
+#define D_0048B9BA D_48B9BA
+#define D_0048B5B0 D_490810
+#endif
 extern u16 D_0048B9B8[];    /* the player motion set loaded */
 extern s16 D_0048B9BA[];
 extern u16 D_0048B5B0[];    /* per scenario: its player motion set */

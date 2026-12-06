@@ -99,6 +99,179 @@ void func_005D1AE0(u8 *b) {
     }
 }
 
+void ui_sound_play_a(s32, s32);
+void func_00548020(void);
+void func_00544090(void);
+void func_00550EC0(s32);
+s32 ui_sound_is_idle(void);
+s32 input_pressed(s32);
+void func_00551170(s32);
+
+/* Waits for the message's sound, then up to 0x708 frames or a button, and returns to screen 11. */
+#ifdef VERSION_F2
+/* File 2 does not wait for the message sounds. */
+void SoftKeyboard_exit(void);
+void func_005D20C0(NetFrontWork *w) {
+    switch (w->unk10) {
+    case 0:
+        SoftKeyboard_exit();
+        func_00550EC0(-0x52);
+        w->unk10++;
+        break;
+    case 1:
+        w->unk10++;
+        w->unk16 = 8;
+        break;
+    case 2:
+        if (--w->unk16 < 0) {
+            w->unk10++;
+            w->unk16 = 0x708;
+        }
+        break;
+    case 3:
+        if (--w->unk16 < 0 || input_pressed(0x30) != 0) {
+            w->unk10++;
+        }
+        break;
+    case 4:
+        func_00551170(0x4C);
+        func_005D0110((NetFrontWork *)D_0062E230);
+        break;
+    }
+}
+#else
+void func_005D20C0(NetFrontWork *w) {
+    switch (w->unk10) {
+    case 0:
+        ui_sound_play_a(0, 0xA);
+        func_00548020();
+        func_00544090();
+        func_00550EC0(-0x52);
+        w->unk10++;
+        break;
+    case 1:
+        if (ui_sound_is_idle() != 0) {
+            w->unk10++;
+            w->unk16 = 8;
+        }
+        break;
+    case 2:
+        if (--w->unk16 < 0) {
+            w->unk10++;
+            w->unk16 = 0x708;
+        }
+        break;
+    case 3:
+        if (--w->unk16 < 0 || input_pressed(0x30) != 0) {
+            w->unk10++;
+        }
+        break;
+    case 4:
+        if (ui_sound_is_idle() != 0) {
+            func_00551170(0x4C);
+            func_005D0110((NetFrontWork *)D_0062E230);
+        }
+        break;
+    }
+}
+#endif
+
+#ifdef NON_MATCHING   /* the floor index and player count take other temporary registers; one nop more */
+/* One song of the lobby's table, as far as its id. */
+typedef struct { s32 id; u8 unk4[20]; } NetSong;
+extern NetSong D_005DB040[];
+extern u8 D_0030659C[];
+extern NetPlazaInfo PlazaInfo[];
+s32 cnLbc_CheckInFloorOrder(s32);
+void ui_sound_play_a(s32, s32);
+void ui_sound_play_b(s32, s32);
+void func_001AD680(s32, s32, s32);
+void timeout_counter_reset(void);
+void timeout_counter_tick(void);
+void func_0055FA80(s32, void (*)(NetResult));
+void func_005D33E0(NetResult);
+void func_00549200(s32);
+void func_00549870(s32);
+void func_001ACCC0(s32, s32, s32);
+void func_005440F0(s32, s32, s32);
+void func_00546A10(void);
+#define PLAYER_ID(i) (((NetMiniData *)((NetListedView *)w)->rec[i].info)->id)
+/* The match-start steps (unk10): fades out, asks the server, plays the floor's music and speaks the lines of the
+   other players, then ours, and arms the countdown (unk95C) when waiting. */
+void func_005D22C0(NetFrontWork *w) {
+    s32 i;
+    u16 *count;
+    s32 floor;
+
+    switch (w->unk10) {
+    case 0:
+        ui_sound_play_b(0, 1);
+        func_001AD680(0, 0, 0x10);
+        w->unk16 = 0x10;
+        w->unk10++;
+        w->unk49C = 0;
+        /* fallthrough */
+    case 1:
+        if (--w->unk16 < 0) {
+            w->unk16 = 0;
+            w->unk10++;
+        }
+        break;
+    case 2:
+        timeout_counter_reset();
+        w->unk42B = 0x16;
+        func_0055FA80(1, func_005D33E0);
+        w->unk10++;
+        break;
+    case 3:
+        timeout_counter_tick();
+        break;
+    case 4:
+        func_00549200(w->unk6);
+        func_00549870(w->unk6);
+        func_001ACCC0(0, D_005DB040[w->unk6].id, 0);
+        func_001AD680(0, 0x7F, 1);
+        floor = cnLbc_CheckInFloorOrder(2) - 1;
+        count = &PlazaInfo[floor].unk2;
+        for (i = 0; i < *count; i++) {
+            if (w->unkC != PLAYER_ID(i)) {
+                func_005440F0(-1, PLAYER_ID(i), 0);
+            }
+        }
+        w->unk10++;
+        w->unk16 = 0x3C;
+        func_00546A10();
+        /* fallthrough */
+    case 5:
+        if (--w->unk16 < 0) {
+            ui_sound_play_a(0, 0x10);
+            floor = cnLbc_CheckInFloorOrder(2) - 1;
+            for (i = 0; i < PlazaInfo[floor].unk2; i++) {
+                if (w->unkC == PLAYER_ID(i)) {
+                    func_005440F0(0, PLAYER_ID(i), 1);
+                    break;
+                }
+            }
+            w->unk10++;
+            w->unk16 = 0xB4;
+        }
+        break;
+    case 6:
+        if (w->unk94E != 0) {
+            w->unk95C = (D_0030659C[0] != 0 ? 0x708 : 0xE10) * 2;
+            w->unkF++;
+        } else {
+            w->unkF++;
+        }
+        w->unk10 = 0;
+        w->unk456 = 1;
+        break;
+    case 7:
+        break;
+    }
+}
+#endif
+
 void func_005D2780(void) {
     D_0062E23E[0] = 0;
     D_0062E23F[0] = 0;
@@ -257,11 +430,20 @@ void func_005D2D10(NetResult res) {
             func_0055A630((u16 *)D_0062DCC2);
             for (i = 0; i < *(u16 *)D_0062DCC2; i++) {
                 NetPlazaInfo *p = &PlazaInfo[i];
+#ifdef VERSION_F2
+                u8 *counts = (u8 *)&p->unk2;
+#endif
 
                 p->unk0 = i + 1;
+#ifdef VERSION_F2
+                func_0055A700(i + 1, counts);
+#endif
                 cnLBS_Read_PlazaName(i + 1, &p->unkE);
                 cnLBS_Get_LobbyStatus(i + 1, &p->unkF);
                 cnLBS_Get_RoomProperty(i + 1, &p->unk14);
+#ifdef VERSION_F2
+                func_0055A700(i + 1, counts);
+#endif
             }
             D_0062E65B[0] = 0;
             D_0062E23F[0] = 1;
@@ -504,6 +686,137 @@ void func_005D3880(u8 *w, s32 n) {
     }
 }
 
+#ifdef NON_MATCHING   /* the constants load in another order and one nop differs (-O4) */
+/* The room carousel's slide (the screen work): the eight rooms' places and speeds. */
+typedef struct {
+    u8 unk0[0x16];
+    s8 back;                        /* 0x16: sliding backwards */
+    u8 wrap;                        /* 0x17: a slot goes round the end */
+    u8 unk18[0x736 - 0x18];
+    s16 unk736;                     /* 0x736 */
+    u8 unk738[0x77E - 0x738];
+    s16 unk77E;                     /* 0x77E */
+    u8 unk780[0x22A4 - 0x780];
+    s32 order[9];                   /* 0x22A4: each room's slot */
+    f32 from[9];                    /* 0x22C8 */
+    f32 to[9];                      /* 0x22EC */
+    s32 unk2310[9];                 /* 0x2310 */
+    s32 unk2334[9];                 /* 0x2334 */
+    f32 speed[9];                   /* 0x2358 */
+} NetSlideWork;
+/* One carousel picture, as far as its width. */
+typedef struct { u8 unk0[0x24]; s16 width; } NetSlidePic;
+#pragma push
+#pragma optimization_level 4
+/* Starts the carousel's slide by one slot: each room's old and new x (D_005ED2C0) and its speed for 8 frames; the
+   one going round the end also crosses its own width and the screen's 640. */
+void func_005D39D0(NetSlideWork *w) {
+    s32 i;
+    s32 k;
+    s32 next;
+    f32 d;
+    NetSlidePic *o;
+
+    for (i = 0; i < 8; i++) {
+        if (w->back == 0) {
+            k = w->order[i];
+            next = (k + 1) & 7;
+        } else {
+            k = w->order[i];
+            next = (k - 1) & 7;
+        }
+        w->from[i] = D_005ED2C0[k].x;
+        w->to[i] = D_005ED2C0[next].x;
+        w->unk2310[i] = 0;
+        o = (NetSlidePic *)((u8 *)w + (i + 9) * 0x48 + 0xBC);
+        if (w->back == 0) {
+            if (w->order[i] == 7) {
+                w->wrap = 1;
+                d = ((640.0f + o->width) - w->from[i]) + (w->to[i] + o->width);
+            } else {
+                d = w->to[i] - w->from[i];
+            }
+            w->speed[i] = 2.0f * (d / 8.0f);
+        } else {
+            if (w->order[i] == 0) {
+                w->wrap = 1;
+                d = w->from[i] + ((640.0f - w->to[i]) + o->width);
+            } else {
+                d = w->from[i] - w->to[i];
+            }
+            w->speed[i] = -1.0f * (2.0f * (d / 8.0f));
+        }
+        w->unk2334[i] = 0x1000;
+    }
+    w->unk736 = 0;
+    w->unk77E = 0;
+}
+#pragma pop
+#endif
+
+#ifdef NON_MATCHING   /* 3 instructions: the picture's address is computed through another register */
+/* One picture of the carousel (0x48 bytes). */
+typedef struct { u8 unk0[0x24]; s16 width; u8 unk26[0x3C - 0x26]; s16 x; u8 unk3E[0x48 - 0x3E]; } NetSwingPic;
+/* The room carousel's slide (the screen work): the eight rooms' places, speeds and swing. */
+typedef struct {
+    u8 unk0[0x16];
+    s8 back;                        /* 0x16: sliding backwards */
+    s8 wrap;                        /* 0x17: a slot goes round the end */
+    u8 unk18[0xBC - 0x18];
+    NetSwingPic pic[17];            /* 0xBC: the rooms' own are from 9 on */
+    u8 unk584[0x22A4 - 0xBC - 17 * 0x48];
+    s32 order[9];                   /* 0x22A4: each room's slot */
+    f32 from[9];                    /* 0x22C8: where each is */
+    f32 to[9];                      /* 0x22EC */
+    s32 angle[9];                   /* 0x2310 */
+    s32 turn[9];                    /* 0x2334 */
+    f32 speed[9];                   /* 0x2358 */
+} NetSwingWork;
+
+extern f32 D_00239E18;
+f32 func_00191B60(f32);
+/* One frame of the carousel's slide: moves each room by its speed times the sine of its swing, wrapping the end one
+   round the screen, and stops each at its new place. */
+void func_005D3B80(NetSwingWork *w) {
+    s32 i;
+    NetSwingPic *o;
+    f32 *from;
+    f32 *speed;
+    s32 *turn;
+
+    for (i = 0; i < 8; i++) {
+        turn = &w->turn[i];
+        speed = &w->speed[i];
+        from = &w->from[i];
+        o = &w->pic[i + 9];
+        w->angle[i] = (w->angle[i] + *turn) & 0x7FFF;
+        *from += *speed * func_00191B60(D_00239E18 * (u32)*(u16 *)&w->angle[i] / 65536.0f);
+        if (w->back == 0) {
+            if (w->order[i] == 7 && 640.0f <= *from) {
+                *from = -1.0f * o->width;
+                w->wrap = 0;
+            }
+            if (w->wrap == 0 && !(*from < w->to[i])) {
+                *from = w->to[i];
+                *speed = 0.0f;
+                *turn = 0;
+            }
+        } else {
+            if (w->order[i] == 0 && !(-1.0f * o->width < *from)) {
+                *from = 640.0f;
+                w->wrap = 0;
+            }
+            if (w->wrap == 0 && *from <= w->to[i]) {
+                *from = w->to[i];
+                *speed = 0.0f;
+                *turn = 0;
+            }
+        }
+        o->x = *from;
+    }
+}
+#endif
+
 void func_005D3DA0(NetSlotWork *w) {
     s32 i;
     s32 k;
@@ -518,6 +831,63 @@ void func_005D3DA0(NetSlotWork *w) {
     for (i = 0; i < 8; i++) {
         *(s16 *)((u8 *)w + (k + 9) * 0x48 + 0xF8) = D_005ED2C0[i].x;
         k = (k + 1) & 7;
+    }
+}
+
+/* One picture of the boot screen's carousel, as its glow reads it. */
+typedef struct {
+    u8 unk0[2];
+    s16 shown;                      /* 0x2 */
+    u8 step;                        /* 0x4 */
+    u8 unk5[3];
+    s16 wait;                       /* 0x8 */
+    u8 unkA[6];
+    s32 alpha;                      /* 0x10 */
+    s32 angle;                      /* 0x14: 0x10000 a turn */
+    u8 unk18[0x44 - 0x18];
+    s32 color;                      /* 0x44 */
+} NetGlowPic;
+extern f32 D_00239E18;
+f32 func_00191B60(f32);
+
+/* Pictures 0x17 and 0x18 glow in a sine: up to full, held for 16 frames, down to nothing, and again. */
+void func_005D3E30(NetGlowPic *p, s32 n) {
+    if (n == 0x17 || n == 0x18) {
+        switch (p->step) {
+        case 0:
+            p->shown = 1;
+            p->alpha = 0;
+            p->angle = 0;
+            p->step++;
+            break;
+        case 1:
+            p->alpha = 255.0f * func_00191B60(D_00239E18 * (u32)*(u16 *)&p->angle / 65536.0f);
+            if (p->alpha >= 0xFF) {
+                p->alpha = 0xFF;
+                p->wait = 0x10;
+                p->angle = 0x4000;
+                p->step++;
+            } else {
+                p->angle = (p->angle + 0x400) & 0xFFFF;
+            }
+            break;
+        case 2:
+            if (--p->wait == 0) {
+                p->step++;
+            }
+            break;
+        case 3:
+            p->alpha = 255.0f * func_00191B60(D_00239E18 * (u32)*(u16 *)&p->angle / 65536.0f);
+            if (p->alpha <= 0) {
+                p->alpha = 0;
+                p->angle = 0;
+                p->step = 1;
+            } else {
+                p->angle = (p->angle + 0x400) & 0xFFFF;
+            }
+            break;
+        }
+        p->color = (p->alpha << 24) | 0xFFFFFF;
     }
 }
 
@@ -547,6 +917,70 @@ void func_005D4A10(s32 v) {
     }
 }
 
+/* The screen work at D_003065FC as func_005D4A70 reads it. */
+typedef struct {
+    u8 unk0[0x14];
+    s8 step;                        /* 0x14 */
+    u8 unk15;
+    s8 unk16;                       /* 0x16 */
+    u8 unk17[0x1CC - 0x17];
+    s16 frames;                     /* 0x1CC */
+    u8 unk1CE[0x214 - 0x1CE];
+    s32 unk214;                     /* 0x214: set to skip the menu */
+} NetBootWork;
+extern u8 D_002F88B3[];
+void func_005D4C70(NetBootWork *);
+s32 func_0034B080(u8);
+void func_0034ABF0(s32);
+void func_0034AAE0(void);
+void func_001BA7A0(s32);
+void func_001D54D0(void);
+void func_001BA870(void);
+static inline void StartFadeOut(NetBootWork *w) {
+    w->step++;
+    w->frames = 0;
+    func_0034ABF0(func_0034B080(D_002F88B3[0]));
+    func_001BA7A0(0xA);
+}
+
+/* A screen's steps: waits for its menu (unless skipped) to choose 5, plays out for 0x78 frames and returns 1. */
+s32 func_005D4A70(void) {
+    NetBootWork *w = (NetBootWork *)D_003065FC[0];
+
+    switch (w->step) {
+    case 0:
+        if (w->unk214 == 0) {
+            func_005D4C70(w);
+            if (w->unk16 == 5) {
+                StartFadeOut(w);
+            }
+        } else {
+            StartFadeOut(w);
+        }
+        break;
+    case 1:
+        w->frames++;
+        if (w->frames == 0x6E) {
+            func_001BA7A0(9);
+        }
+        if (w->frames >= 0x78) {
+            func_0034AAE0();
+            w->step++;
+        }
+        break;
+    case 2:
+        if (w->unk214 == 0) {
+            func_001D54D0();
+        }
+        w->step++;
+        /* fallthrough */
+    case 3:
+        func_001BA870();
+        return 1;
+    }
+    return 0;
+}
+
 /* The same code as func_005415E0, other symbols. */
 void func_005D4BD0(s32 tex, Sprite2D *s) {
     if (tex != 0) {
@@ -560,6 +994,114 @@ void func_005D4BD0(s32 tex, Sprite2D *s) {
         flSetRenderState(4, tex);
         func_001AE430(4, 5);
         func_001AAB10(s);
+    }
+}
+
+/* The browser page's account fields (D_0023C090). */
+typedef struct {
+    u8 unk0[0x55D];
+    char id[0x11];                  /* 0x55D */
+    char pass[0x11];                /* 0x56E */
+    char newId[0x11];               /* 0x57F */
+    char newPass[0x11];             /* 0x590 */
+    char name[0x11];                /* 0x5A1 */
+    char word[0x11];                /* 0x5B2 */
+} NetAccountPage;
+extern u8 *D_0023C090;
+extern char D_005FEBF8[];
+char *strcpy(char *, const char *);
+#define ACCOUNT ((NetAccountPage *)D_0023C090)
+
+/* Sets up the new account fields from the typed ones for the page chosen (unk68E7A); page 0x52 clears them all. */
+void func_005D57A0(void) {
+    switch (D_0023C08C->unk68E7A) {
+    case 0xB:
+        strcpy(ACCOUNT->newId, ACCOUNT->id);
+        strcpy(ACCOUNT->newPass, D_005FEBF8);
+        break;
+    case 0xC:
+        strcpy(ACCOUNT->newId, ACCOUNT->id);
+        strcpy(ACCOUNT->newPass, ACCOUNT->pass);
+        break;
+    case 0x1F:
+        strcpy(ACCOUNT->newId, ACCOUNT->name);
+        strcpy(ACCOUNT->newPass, D_005FEBF8);
+        break;
+    case 0x20:
+        strcpy(ACCOUNT->newId, ACCOUNT->name);
+        strcpy(ACCOUNT->newPass, ACCOUNT->word);
+        break;
+    case 0x33:
+        strcpy(ACCOUNT->newId, ACCOUNT->id);
+        strcpy(ACCOUNT->newPass, D_005FEBF8);
+        break;
+    case 0x34:
+        strcpy(ACCOUNT->newPass, ACCOUNT->word);
+        break;
+    case 0x50:
+        break;
+    case 0x52:
+        memset(ACCOUNT->newId, 0, 0x11);
+        memset(ACCOUNT->newPass, 0, 0x11);
+        memset(ACCOUNT->id, 0, 0x11);
+        memset(ACCOUNT->pass, 0, 0x11);
+        break;
+    }
+}
+
+extern u8 D_0035E270[];
+extern u8 D_006BF0C0[], D_006BF0D0[];
+void *memcpy(void *, const void *, unsigned int);
+void func_005D57A0(void);
+s32 func_00595B30(void);
+void func_00566BC0(void);
+
+/* Writes the changed account into the save file (at 0x960 and 0x96B), keeping the old fields to put back if the
+   save (func_00595B30) fails. */
+void func_005D5960(void) {
+    u8 *file = D_0035E270;
+
+    switch (D_0023C08C->unk68E7B) {
+    case 0:
+        D_0023C08C->unk68E7B++;
+        break;
+    case 1:
+        D_0023C08C->unk68E7B++;
+        break;
+    case 2:
+        D_0023C08C->unk68E7B++;
+        break;
+    case 3:
+        memcpy(D_006BF0D0, file + 0x960, 0xB);
+        memcpy(D_006BF0C0, file + 0x96B, 9);
+        func_005D57A0();
+        memcpy(file + 0x960, D_0023C090 + 0x57F, 0xB);
+        memcpy(file + 0x96B, D_0023C090 + 0x590, 9);
+        D_0023C08C->unk68E7B++;
+        break;
+    case 4:
+        switch (func_00595B30()) {
+        case 0:
+            break;
+        case 1:
+            D_0023C08C->unk68E7B++;
+            break;
+        case -1:
+            memcpy(file + 0x960, D_006BF0D0, 0xB);
+            memcpy(file + 0x96B, D_006BF0C0, 9);
+            func_00566BC0();
+            break;
+        }
+        break;
+    case 5:
+        func_00566BC0();
+        break;
+    case 0x64:
+        D_0023C08C->unk68E7B++;
+        break;
+    case 0x65:
+        func_00566BC0();
+        break;
     }
 }
 
@@ -615,6 +1157,53 @@ void func_00542E30(void);
 void func_00542E50(void);
 void func_00542E70(void);
 s32 func_00595450(void);
+
+/* A friend list row (0x30 bytes). */
+typedef struct { char name[8]; char comment[0x10]; s32 unk18; u8 unk1C[0x14]; } NetFriend;
+typedef struct { s8 step; u8 unk1[4]; s8 count; } NetFriendStep;
+extern char D_008B9120[];
+s32 func_00824140(s8, s8 *, s8 *, char *, char *);
+s32 func_005BA240(void *, u8, char *);
+int strcmp(const char *, const char *);
+char *strncpy(char *, const char *, int);
+
+/* Takes in the four players of the match: their comment into the friend list (counting the meeting), or, for a new
+   one that func_00824140 allows, a row of the new-friend list D_006BF0E0. */
+s32 func_005D5C70(void *front, NetFriendStep *s) {
+    s8 a;
+    s8 b;
+    char name[0x1E];
+    char comment[0x20];
+    s32 i;
+    s32 n;
+    s32 add;
+
+    func_00542E70();
+    s->count = 0;
+    for (i = 0; i < 4; i++) {
+        add = func_00824140(i, &a, &b, name, comment);
+        if (name[0] != 0 && strcmp(D_008B9120, name) != 0) {
+            n = func_005BA240(tmp_friend_data, 0x32, name);
+            if (n != -1) {
+                NetFriend *f = &((NetFriend *)tmp_friend_data)[n];
+                s32 *met;
+
+                strncpy(f->comment, comment, 0x10);
+                met = &f->unk18;
+                if (*met != -1) {
+                    (*met)++;
+                }
+            } else if (add != 0) {
+                strncpy(((NetFriend *)D_006BF0E0)[s->count].name, name, 8);
+                strncpy(((NetFriend *)D_006BF0E0)[s->count].comment, comment, 0x10);
+                ((NetFriend *)D_006BF0E0)[s->count].unk18 = 0;
+                s->count++;
+            }
+        }
+    }
+    s->step++;
+    return 0;
+}
 
 /* Waits for func_00595450 and closes the window as it answered; 1 once done. */
 s32 presence_list_net_tick(s32 unused, s8 *state) {

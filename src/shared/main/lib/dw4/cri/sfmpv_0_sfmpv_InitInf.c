@@ -77,3 +77,25 @@ void sfmpv_InitFrmObj(SfdSlot *slot, int *ids, int count);
 void sfmpv_InitPicAtr(M2vPicAtr *info);
 
 void sfmpv_InitPicUsr(SfdBufPool *pool);
+
+void sfmpv_InitPicAtr(M2vPicAtr *info);
+
+/* Sets up the video driver's decoded frames over the given picture buffers. */
+void sfmpv_InitFrmObj(SfdSlot *slot, int *ids, int count) {
+    int i;
+
+    for (i = 0; i < count; i++) {
+        slot->buf = (void *)ids[i];
+        slot->state = 0;
+        slot->refs = 0;
+        slot->ftime = 0;
+        slot->tunit = 1;
+        slot->errcnt = 0;
+        slot->rcvcnt = 0;
+        slot->concat_cnt = 0;
+        slot->time_per_file = 0;
+        slot->cat_time = 0;
+        sfmpv_InitPicAtr(&slot->info);
+        slot++;
+    }
+}

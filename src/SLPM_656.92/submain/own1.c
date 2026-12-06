@@ -683,3 +683,65 @@ f32 func_00350DC0(u8 mode, u8 k) {
     }
     return mode == 1 ? f2_D_0035B700[D_003896A7[0]] : f2_D_0035B720[D_003896A7[0]];
 }
+
+extern s32 D_0024B044;          /* which message set these two leave behind */
+
+/* Replaces the shown messages before first with two headers (0x1E, then 0x16 with first's speaker) and moves
+   those after first up behind them (it copies one past the end). */
+void func_0034CFD0(s32 first, s32 n) {
+    u8 rest[16][3];
+    s32 i;
+    s32 j;
+    u8 who;
+
+    for (j = 0, i = first + 1; i < n; i++, j++) {
+        rest[j][0] = D_0048BF60.msgs[i][0];
+        rest[j][1] = D_0048BF60.msgs[i][1];
+        rest[j][2] = D_0048BF60.msgs[i][2];
+    }
+    who = D_0048BF60.msgs[first][2];
+    D_0048BF60.msgs[0][0] = 0x1E;
+    D_0048BF60.msgs[0][1] = 0;
+    D_0048BF60.msgs[0][2] = 0;
+    D_0048BF60.msgs[1][0] = 0x16;
+    D_0048BF60.msgs[1][1] = 0;
+    D_0048BF60.msgs[1][2] = who;
+    for (i = 0; i < j + 1; i++) {
+        D_0048BF60.msgs[i + 2][0] = rest[i][0];
+        D_0048BF60.msgs[i + 2][1] = rest[i][1];
+        D_0048BF60.msgs[i + 2][2] = rest[i][2];
+    }
+    D_0048BF60.unk3B = 2;
+    D_0024B044 = 1;
+}
+
+/* The same with a third header: 0x1E, 0x16 (first's speaker) and 0x1E. */
+void func_0034D0F0(s32 first, s32 n) {
+    u8 rest[16][3];
+    s32 i;
+    s32 j;
+    u8 who;
+
+    for (j = 0, i = first + 1; i < n; i++, j++) {
+        rest[j][0] = D_0048BF60.msgs[i][0];
+        rest[j][1] = D_0048BF60.msgs[i][1];
+        rest[j][2] = D_0048BF60.msgs[i][2];
+    }
+    who = D_0048BF60.msgs[first][2];
+    D_0048BF60.msgs[0][0] = 0x1E;
+    D_0048BF60.msgs[0][1] = 0;
+    D_0048BF60.msgs[0][2] = 0;
+    D_0048BF60.msgs[1][0] = 0x16;
+    D_0048BF60.msgs[1][1] = 0;
+    D_0048BF60.msgs[1][2] = who;
+    D_0048BF60.msgs[2][0] = 0x1E;
+    D_0048BF60.msgs[2][1] = 1;
+    D_0048BF60.msgs[2][2] = 0;
+    for (i = 0; i < j + 1; i++) {
+        D_0048BF60.msgs[i + 3][0] = rest[i][0];
+        D_0048BF60.msgs[i + 3][1] = rest[i][1];
+        D_0048BF60.msgs[i + 3][2] = rest[i][2];
+    }
+    D_0024B044 = 0;
+    D_0048BF60.unk3B = 3;
+}

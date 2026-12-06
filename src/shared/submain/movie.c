@@ -838,47 +838,43 @@ s32 func_0034A2F0(void) {
 
 extern char D_0035BBC0[], D_0035BBE0[], D_0035BC00[], D_0035BC20[];   /* PS2title1/2_jpn/eng.sfd */
 
-#ifdef NON_MATCHING   /* first draft */
-/* The title movie: part 1 once, then part 2 over and over. */
+/* The title movie (D_003065CD picks the language): part 1, then part 2 five times, without looping. */
 void func_0034A7E0(void) {
-    s32 fid1, fid2;
-    void *ply;
+    s32 fid1;
+    s32 fid2;
 
-    if (func_001B6980(0xE) == 0) {
-        D_0023BC70 = &D_003209B0;
-        ply = D_0023BC70->ply;
-        D_003065CC[0] = 2;
-        if (ply == NULL) {
-            func_003498B0(0x200, 0x1C0);
-            if (D_0023BC70->ply == NULL) {
-                D_003065CC[0] = 0;
-                return;
-            }
-        }
-        if (D_003065CD[0] == 0) {
-            fid1 = func_001AA5C0(D_0035BBC0);
-            fid2 = func_001AA5C0(D_0035BBE0);
-        } else {
-            fid1 = func_001AA5C0(D_0035BC00);
-            fid2 = func_001AA5C0(D_0035BC20);
-        }
-        if (fid1 == -1 || fid2 == -1) {
-            func_00349E20();
-            return;
-        }
-        mwPlyEntryAfs(D_0023BC70->ply, 3, fid1);
-        mwPlyEntryAfs(D_0023BC70->ply, 3, fid2);
-        mwPlyEntryAfs(D_0023BC70->ply, 3, fid2);
-        mwPlyEntryAfs(D_0023BC70->ply, 3, fid2);
-        mwPlyEntryAfs(D_0023BC70->ply, 3, fid2);
-        mwPlyEntryAfs(D_0023BC70->ply, 3, fid2);
-        mwPlySetLpFlg(D_0023BC70->ply, 0);
-        mwPlyStartSeamless(D_0023BC70->ply);
-    } else {
+    if (func_001B6980(0xE) != 0) {
         return;
     }
+    D_003065CC[0] = 2;
+    D_0023BC70 = &D_003209B0;
+    if (D_0023BC70->ply == NULL) {
+        func_003498B0(0x200, 0x1C0);
+        if (D_0023BC70->ply == NULL) {
+            D_003065CC[0] = 0;
+            return;
+        }
+    }
+    if (D_003065CD[0] == 0) {
+        fid1 = func_001AA5C0(D_0035BBC0);
+        fid2 = func_001AA5C0(D_0035BBE0);
+    } else {
+        fid1 = func_001AA5C0(D_0035BC00);
+        fid2 = func_001AA5C0(D_0035BC20);
+    }
+    if (fid1 == -1 || fid2 == -1) {
+        func_00349E20();
+        return;
+    }
+    mwPlyEntryAfs(D_0023BC70->ply, 3, fid1);
+    mwPlyEntryAfs(D_0023BC70->ply, 3, fid2);
+    mwPlyEntryAfs(D_0023BC70->ply, 3, fid2);
+    mwPlyEntryAfs(D_0023BC70->ply, 3, fid2);
+    mwPlyEntryAfs(D_0023BC70->ply, 3, fid2);
+    mwPlyEntryAfs(D_0023BC70->ply, 3, fid2);
+    mwPlySetLpFlg(D_0023BC70->ply, 0);
+    mwPlyStartSeamless(D_0023BC70->ply);
 }
-#endif
 
 void func_0034A970(void);
 /* The menu background: part 2 of the title movie, looping. */
@@ -1052,6 +1048,55 @@ void func_0034ABF0(s32 fid) {
 
 extern char D_0035BC48[], D_0035BC58[];     /* PS2demo01/02.sfd */
 
+#ifndef VERSION_F2
+/* As func_003498B0 with a fixed 3 Mbps player held (unk91) at the start; -1 when it can't be made. */
+s32 func_0034AE10(s16 w, s16 h) {
+    MwsfdCrePrm *c;
+
+    D_0023BD20 = 0;
+    func_00349780(w, h);
+    D_0023BC70 = &D_003209B0;
+    D_0023BC70->width = w;
+    D_0023BC70->height = h;
+    c = &D_0023BC70->cprm;
+    memset(c, 0, sizeof(MwsfdCrePrm));
+    c->unk20 = 0x11;
+    c->ftype = 3;
+    c->nfrmPool = 2;
+    c->maxBps = 3000000;
+    c->maxWidth = (u16)D_0023BD28->width;
+    c->maxHeight = (u16)D_0023BD28->height;
+    c->unk14 = 2;
+    c->workSize = mwPlyCalcWorkCprmSfd(c);
+    if (c->workSize >= D_0023BD28->workSize) {
+        D_0023BD28 = NULL;
+        return -1;
+    }
+    D_0023BC74 = D_0023BD28->work;
+    c->work = D_0023BC74;
+    func_00348DB0((u16)D_0023BD28->width, (u16)D_0023BD28->height);
+    if (D_003065D5[0] != 2) {
+        D_0023BD28 = NULL;
+        return -1;
+    }
+    D_0048BF9C[0] = 0;
+    D_0023BD24 = 0;
+    D_003065A5[0] = 1;
+    D_0023BD28->vram = 0;
+    func_00349700(0, (u16)D_0023BD28->width, (u16)D_0023BD28->height);
+    D_0023BC70->ply = mwPlyCreateSofdec(c);
+    if (D_0023BC70->ply == NULL) {
+        D_0023BD28 = NULL;
+        D_003065A5[0] = 0;
+        return -1;
+    }
+    D_0023BC70->unk91 = 1;
+    D_0023BC70->errFrames = 0;
+    D_0035D350[0] = 0;
+    return 0;
+}
+#endif
+
 /* An attract-mode movie. */
 void func_0034AFB0(s32 which) {
     s32 fid;
@@ -1084,6 +1129,56 @@ extern char D_0035BB88[];
 extern char D_0035BBA0[];
 void func_001ACDD0(s32 a, const char *name);
 void func_001AD190(s32 n);
+
+#ifndef VERSION_F2
+extern char D_0035BB58[], D_0035BB68[];
+
+/* Plays the opening movie once: full size (D_0035BB58), or with english the 0x140-high one (D_0035BB68). */
+void func_0034A480(s32 english) {
+    s32 fid;
+
+    if (func_001B6980(0xE) != 0) {
+        return;
+    }
+    D_003065CC[0] = 2;
+    if (english == 0) {
+        D_0023BC70 = &D_003209B0;
+        if (D_0023BC70->ply == NULL) {
+            func_003498B0(0x200, 0x1C0);
+            if (D_0023BC70->ply == NULL) {
+                D_003065CC[0] = 0;
+                return;
+            }
+        }
+        fid = func_001AA5C0(D_0035BB58);
+        if (fid == -1) {
+            func_00349E20();
+        } else {
+            mwPlyEntryAfs(D_0023BC70->ply, 3, fid);
+        }
+    } else {
+        D_0023BC70 = &D_003209B0;
+        if (D_0023BC70->ply == NULL) {
+            func_003498B0(0x200, 0x140);
+            if (D_0023BC70->ply == NULL) {
+                D_003065CC[0] = 0;
+                return;
+            }
+        }
+        fid = func_001AA5C0(D_0035BB68);
+        if (fid == -1) {
+            func_00349E20();
+        } else {
+            mwPlyEntryAfs(D_0023BC70->ply, 3, fid);
+        }
+    }
+    mwPlySetLpFlg(D_0023BC70->ply, 0);
+    mwPlyStartSeamless(D_0023BC70->ply);
+    mwPlyReleaseSeamless(D_0023BC70->ply);
+    D_0023BC70->unk91 = 0;
+    func_001AE8E0(0);
+}
+#endif
 
 /* Starts the movie D_0035BB78 once (not while slot 0xE runs). */
 void func_0034A600(void) {

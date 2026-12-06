@@ -1,7 +1,11 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* DEMO.BIN, File 2 only: helpers of its list screens (from 0x551FC0 on): picked lists, unlock files, saved
    options and music. */
 #include "common.h"
+#include "collection.h"
 #include "demopages.h"
+#include "demoui.h"
+#include "game.h"
 void *memset(void *p, s32 c, u32 n);
 #include "options.h"
 
@@ -36,7 +40,15 @@ typedef struct {
     u8 unk0[4];
     void *unk4;
     s8 step;                /* 0x8 */
-    u8 unk9[0x8F8 - 9];
+    u8 unk9[0xC - 9];
+    u16 held;               /* 0xC: the pad */
+    u16 pressed;            /* 0xE */
+    u16 nav;                /* 0x10: pressed or repeating */
+    u8 unk12[0x14 - 0x12];
+    s32 wait;               /* 0x14 */
+    u8 unk18[0x24 - 0x18];
+    s32 wait2;              /* 0x24 */
+    u8 unk28[0x8F8 - 0x28];
     u8 unk8F8[0x871C - 0x8F8];  /* 0x8F8 */
     s32 unk871C;            /* 0x871C */
     s32 unk8720;            /* 0x8720 */
@@ -47,7 +59,7 @@ extern ScreenWork *D_0024B080;
 extern s32 D_0024B084;
 extern u8 D_00301D60[];         /* the system save */
 extern s32 D_00565540[];
-extern s16 D_00569F70[];
+extern s16 D_00569F70[][2];   /* the wheel's places: position, and another value */
 s32 func_0034A2F0(void);
 void func_001ADD90(s32 n);
 void func_001AD420(s32 n);
@@ -117,6 +129,40 @@ void func_00551FC0(u8 *w, s32 k) {
     }
 }
 #endif
+
+extern u8 D_00308076[];
+
+/* The wheel screen's view of the screen work: its step direction, the ten entries' places and moves
+   and each row's pick count. */
+typedef struct {
+    u8 unk0[8];
+    s8 state;               /* 0x8 */
+    u8 unk9;
+    s8 back;                /* 0xA: nonzero steps to the previous row or entry */
+    s8 wrapped;             /* 0xB: set when an entry moves around the end */
+    u8 unkC[0x14 - 0xC];
+    s32 unk14;              /* 0x14 */
+    u8 unk18[0x2D98 - 0x18];
+    UiElem elems[0x1A];     /* 0x2D98 */
+    u8 unk34E8[0x759C - 0x34E8];
+    s32 unk759C;            /* 0x759C */
+    u8 unk75A0[0x77CC - 0x75A0];
+    s32 place[10];          /* 0x77CC: each entry's place on the wheel */
+    f32 from[10];           /* 0x77F4: where its move starts */
+    f32 to[10];             /* 0x781C: and ends */
+    s32 phase[10];          /* 0x7844: each move's easing angle */
+    f32 angle[10];          /* 0x786C */
+    s32 phaseStep[10];      /* 0x7894 */
+    f32 step[10];           /* 0x78BC: per frame */
+    s32 near[10];           /* 0x78E4: the move is shorter than 100 */
+    s32 n;                  /* 0x790C: entries */
+    s32 unk7910;            /* 0x7910 */
+    u8 unk7914[0x8B40 - 0x7914];
+    s32 count[8];           /* 0x8B40: as PickWork's */
+    s32 shown;              /* 0x8B60: the row's count on show */
+    u8 unk8B64[0xACF4 - 0x8B64];
+    s32 unkACF4;            /* 0xACF4: as RowsWork's */
+} WheelListWork;
 
 /* Adds id to row's picked list unless it is there; full lists stay. */
 static void func_005520A0(PickWork *w, s32 row, s32 id) {
@@ -346,6 +392,123 @@ void func_005403B0(void *w);
 void func_0055F720(void);
 void func_005442B0(void);
 
+/* The options screen's task and its work (at 0x228, D_0024B08C). */
+typedef struct {
+    u8 unk0;
+    s8 sub;             /* 0x01 */
+    u8 unk2[0x18 - 2];
+    s32 unk18;          /* 0x18: the textures */
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    s32 unk28;
+    s32 unk2C;
+    s32 unk30;
+    u8 unk34[0x58 - 0x34];
+    u16 pressed;        /* 0x58: buttons pressed */
+    u16 held;           /* 0x5A */
+    u8 unk5C[0x228 - 0x5C];
+    u8 menu[0x624];     /* 0x228 */
+} OptionTask;
+
+typedef struct {
+    u8 unk0[0x20];
+    s32 unk20;
+    s32 unk24;
+    s32 unk28;
+    s32 unk2C;
+    s32 unk30;
+    s32 unk34;
+    u8 unk38[0x170 - 0x38];
+    s32 unk170;
+    s32 unk174;
+    u8 unk178[0x184 - 0x178];
+    s32 unk184;
+    s32 unk188;
+    u8 unk18C[4];
+    s32 unk190;
+    s32 unk194;
+} OptionMenu;
+
+#define OPT ((OptionMenu *)D_0024B08C)
+
+extern u8 D_0031387C[];
+extern u8 D_003137B1[];
+extern u8 D_003137DD[];
+s32 func_001B6980(s32 id);
+void func_001C2A50(s32 a, s32 b);
+s32 func_001C2E20(void);
+void func_0055C590(void);
+void func_0055C7D0(OptionTask *w, u16 pressed, u16 held);
+
+/* File 2's options screen: sets its work up from the task (keeping the option unk3D and picking unk170 and unk174 by
+   flag 0x52 and D_003137B1), runs it (func_0055C7D0), then leaves, through func_001C2A50 when D_0031387C
+   is set; the background scrolls meanwhile. */
+void func_00549690(OptionTask *w) {
+    u16 pressed = w->pressed;
+    u16 held = w->held;
+
+    D_0024B098 += D_00249198;
+    if (D_0024B098 >= 512.0f) {
+        D_0024B098 -= 512.0f;
+    }
+    D_0024B09C += D_002491EC;
+    if (D_0024B09C >= 512.0f) {
+        D_0024B09C -= 512.0f;
+    }
+    switch (w->sub) {
+    default:
+        return;
+    case 0:
+        D_0024B08C = (PageMenu *)w->menu;
+        D_0031387C[0] = 0;
+        memset(D_0024B08C, 0, sizeof(w->menu));
+        func_0055C590();
+        OPT->unk20 = w->unk18;
+        OPT->unk24 = w->unk1C;
+        OPT->unk28 = w->unk24;
+        OPT->unk2C = w->unk28;
+        OPT->unk30 = w->unk2C;
+        OPT->unk34 = w->unk30;
+        OPT->unk194 = D_00306590.unk3D;
+        OPT->unk190 = D_00306590.unk3D;
+        func_001B39B0(7);
+        if (func_001B6980(0x52) != 0) {
+            OPT->unk170 = 6;
+        } else if (D_003137B1[0] >= 2) {
+            OPT->unk170 = 8;
+            OPT->unk174 = 1;
+        } else {
+            OPT->unk170 = 7;
+            OPT->unk174 = 0;
+        }
+        w->sub++;
+        break;
+    case 1:
+        func_0055C7D0(w, pressed, held);
+        if (func_001B6980(0x52) == 0) {
+            OPT->unk184 = 0;
+            OPT->unk188 = 0;
+        }
+        break;
+    case 2:
+        if (D_0031387C[0] != 0) {
+            w->sub++;
+            func_001C2A50(1, 1);
+        } else {
+            func_0055F720();
+            func_005403B0(w);
+        }
+        break;
+    case 3:
+        if (func_001C2E20() == 0) {
+            func_0055F720();
+            func_005403B0(w);
+        }
+        break;
+    }
+}
+
 /* File 2's demo screen pages: sets its work up, runs the pages (func_0054C370) until page 100, then
    goes back to the title; the background scrolls meanwhile. */
 void func_0054CBB0(PageTask *w) {
@@ -475,6 +638,962 @@ void func_00549AC0(void);
 void func_0055F650(void);
 void func_0055F250(void);
 
+/* The choice screen's view of the screen work (D_0023BE40). */
+typedef struct {
+    u8 unk0;
+    u8 chosen;              /* 0x1: sel's box is lit */
+    u8 unk2[2];
+    u16 sel;                /* 0x4 */
+    u8 unk6[0x170 - 6];
+    s32 nChoices;           /* 0x170 */
+    s32 other;              /* 0x174: the second layout */
+} ChoiceWork;
+
+#define CHW ((ChoiceWork *)D_0023BE40)
+
+extern u8 D_0056A4C0[];
+typedef struct {
+    s16 a, b;
+} ChoicePair;
+typedef struct {
+    ChoicePair p[3];
+} ChoiceBox;
+extern u8 D_0056A508[];          /* a choice's box, as three pairs */
+typedef struct {
+    s16 x, y, w, h;
+} ChoicePos;
+extern ChoicePos D_0056A520[];  /* each choice's box: y and h */
+extern ChoicePos D_0056A570[];
+extern s16 D_0056A560[];        /* each line's y */
+extern s16 D_0056A5B0[];
+extern u32 D_002496B0;
+char **func_001C1BC0(void);
+
+/* The choice screen: its frame, then the question and under it each choice's line in a box (sel's lit while
+   chosen). In the first layout the question has an extra line before it when there are no choices. */
+/* match: level 4 for the loop bound's register order */
+#pragma push
+#pragma optimization_level 4
+void func_0055CB80(void) {
+    ChoicePos *pos;
+    ChoiceBox box;
+    s32 i;
+    char **msg;
+    s32 w;
+    s32 size;
+    s32 y;
+
+    func_0054BFF0((Item12 *)D_0056A4C0, 6, -1);
+    box = *(ChoiceBox *)D_0056A508;
+    if (CHW->other == 0) {
+        pos = D_0056A520;
+    } else {
+        pos = D_0056A570;
+    }
+    func_001B4340(-2);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    msg = func_001C1BC0();
+    for (i = 0; i < CHW->nChoices + 1; i++) {
+        if (CHW->other == 0) {
+            if (i == CHW->nChoices) {
+                msg++;
+            }
+        }
+        size = i == 0 ? 0x18 : 0x14;
+        func_001B4300(size);
+        {
+            s32 chars = measure_text_width(*msg);       /* match: a local, for the multiply's operand order */
+
+            w = chars * (size / 2);
+        }
+        if (i != 0) {
+            box.p[1].b = pos->y;
+            box.p[2].b = pos->h;
+            pos++;
+            box.p[1].a = (0x280 - (w + 0x28)) / 2;
+            box.p[2].a = w + 0x28;
+            if (i - 1 == CHW->sel && CHW->chosen != 0) {
+                func_0054BFF0((Item12 *)&box, 1, D_002496B4);
+            } else {
+                func_0054BFF0((Item12 *)&box, 1, D_002496B0);
+            }
+        }
+        if (CHW->other == 0) {
+            y = D_0056A560[i];
+        } else {
+            y = D_0056A5B0[i];
+        }
+        func_001B4320((0x280 - w) / 2, y);
+        func_001B43C0(*msg++);
+    }
+}
+#pragma pop
+
+/* The screen position screen's view of the screen work (D_0023BE40). */
+typedef struct {
+    u8 unk0[2];
+    u8 step;                /* 0x2 */
+    u8 unk3[0x1A - 3];
+    s8 adjustX;             /* 0x1A */
+    s8 adjustY;             /* 0x1B */
+    u8 unk1C[0x164 - 0x1C];
+    s32 unk164;             /* 0x164 */
+    s32 timer;              /* 0x168 */
+} AdjustWork;
+
+#define AW ((AdjustWork *)D_0023BE40)
+
+extern u8 D_0031387C[];
+void func_001AE9D0(s32 x, s32 y);
+void func_0054A0C0(void);
+void func_0055E5B0(void);
+
+#ifdef NON_MATCHING   /* the change test on leaving takes other registers (8) */
+/* The screen position screen: Circle (0x10) accepts, 0x4000 centres; held left and right (4, 8) move it across,
+   up and down (1, 2) down in twos; on leaving, a changed position is kept and applied. */
+void func_0055E310(void *unused, u16 pressed, u16 held) {
+    switch (AW->step) {
+    default:
+        return;
+    case 0:
+        AW->unk164 = 0;
+        AW->timer = 10;
+        func_001BA7A0(10);
+        func_001AEC40(func_0055E5B0);
+        AW->step++;
+        break;
+    case 1:
+        if (--AW->timer == 0) {
+            AW->step++;
+        }
+        break;
+    case 2:
+        if (pressed & 0x10) {
+            func_001B6EF0(1);
+            AW->step++;
+        } else {
+            if (pressed & 0x4000) {
+                func_001B6EF0(4);
+                AW->adjustX = 0;
+                AW->adjustY = 0;
+            }
+            if (held & 8) {
+                if (AW->adjustX < 10) {
+                    AW->adjustX++;
+                    func_001B6EF0(2);
+                }
+            }
+            if (held & 4) {
+                if (AW->adjustX > -10) {
+                    AW->adjustX--;
+                    func_001B6EF0(2);
+                }
+            }
+            if (held & 2) {
+                if (AW->adjustY < 10) {
+                    AW->adjustY += 2;
+                    func_001B6EF0(2);
+                }
+            }
+            if (held & 1) {
+                if (AW->adjustY > -10) {
+                    AW->adjustY -= 2;
+                    func_001B6EF0(2);
+                }
+            }
+            func_001AE9D0(AW->adjustX, AW->adjustY);
+        }
+        break;
+    case 3:
+        AW->timer = 10;
+        func_001BA7A0(9);
+        AW->step++;
+        break;
+    case 4:
+        if (--AW->timer == 0) {
+            AdjustWork *w;
+
+            func_001AECB0(func_0055E5B0);
+            w = AW;
+            if (D_00306590.adjustX != w->adjustX || D_00306590.adjustY != w->adjustY) {
+                D_00306590.adjustX = w->adjustX;
+                D_00306590.adjustY = w->adjustY;
+                func_0054A0C0();
+                D_0031387C[0] = 1;
+                func_00549AC0();
+            } else {
+                func_00549AC0();
+            }
+        }
+        break;
+    }
+}
+#endif
+
+/* The sound settings screen's view of the screen work (D_0023BE40). */
+typedef struct {
+    u8 unk0[2];
+    u8 step;                /* 0x2 */
+    u8 unk3[3];
+    u16 line;               /* 0x6: the picked line */
+    u8 unk8[0x17 - 8];
+    u8 unk17;               /* 0x17: below 6 */
+    u8 vibration;           /* 0x18 */
+    u8 unk19[0x168 - 0x19];
+    s32 timer;              /* 0x168 */
+} SettingWork;
+
+#define SW_ ((SettingWork *)D_0023BE40)
+
+s32 func_0055D3C0(u16 pad, s32 cur, s32 n, s32 step);
+s32 func_0055D4B0(u16 pad, s32 cur, s32 n, s32 step);
+s32 func_0054A680(u16 pad, s32 cur, s32 n, s32 step);
+void func_001B8E60(s32 a, s32 b);
+void func_0055D7A0(void);
+
+/* The sound screen's view of the screen work (D_0023BE40). */
+typedef struct {
+    u8 unk0[2];
+    u8 step;                /* 0x2 */
+    u8 unk3[3];
+    u16 line;               /* 0x6 */
+    u8 unk8[0x14 - 8];
+    u8 sound;               /* 0x14 */
+    u8 bgmVol;              /* 0x15 */
+    u8 seVol;               /* 0x16 */
+    u8 unk17[0x168 - 0x17];
+    s32 timer;              /* 0x168 */
+} SoundWork;
+
+#define SND ((SoundWork *)D_0023BE40)
+
+void func_001B87F0(s32 a, s32 b, s32 c);
+void func_001AD470(void);
+void func_001B6D70(s32 sound);
+void func_001B6E30(s32 vol);
+void func_001B6DA0(s32 vol);
+void func_001B9A70(s32 a, s32 b);
+void func_0055DF80(void);
+
+#ifdef NON_MATCHING   /* the change test on leaving takes other registers (12) */
+/* The sound screen: Circle (0x10) accepts, 0x4000 restores the defaults; up and down pick output, music and
+   effect volume, left and right change them (applied at once); on leaving, changes are kept. */
+void func_0055DC20(void *unused, u16 pressed, u16 held) {
+    switch (SND->step) {
+    case 0:
+        SND->timer = 0x14;
+        func_001BA7A0(8);
+        SND->step++;
+        func_001AEC40(func_0055DF80);
+        break;
+    case 1:
+        if (--SND->timer == 0) {
+            SND->step++;
+        }
+        break;
+    case 2:
+        func_001B87F0(0, 1, 0);
+        SND->step++;
+    case 3:
+        if (pressed & 0x10) {
+            func_001B6EF0(1);
+            func_001AD470();
+            SND->step++;
+        } else if (pressed & 0x4000) {
+            func_001B6EF0(4);
+            SND->sound = 0;
+            SND->seVol = 7;
+            SND->bgmVol = 7;
+            func_001B6D70(SND->sound);
+            func_001B6E30(SND->bgmVol);
+            func_001B6DA0(SND->seVol);
+        } else {
+            s32 pad = held | pressed;
+            s32 v = func_0055D3C0(pad, SND->line, 3, 1);
+
+            if (v != SND->line) {
+                SND->line = v;
+            } else {
+                switch (SND->line) {
+                default:
+                    return;
+                case 0:
+                    v = func_0054A680(pad, SND->sound, 2, 1);
+                    if (v != SND->sound) {
+                        SND->sound = v;
+                        func_001B6D70(SND->sound);
+                    }
+                    break;
+                case 1:
+                    v = func_0055D4B0(pad, SND->bgmVol, 8, 1);
+                    if (SND->bgmVol != v) {
+                        SND->bgmVol = v;
+                        func_001B6E30(SND->bgmVol);
+                    }
+                    break;
+                case 2:
+                    v = func_0055D4B0(pad, SND->seVol, 8, 1);
+                    if (SND->seVol != v) {
+                        func_001B9A70(0, 0);
+                        SND->seVol = v;
+                        func_001B6DA0(SND->seVol);
+                    }
+                    break;
+                case 3:
+                    break;
+                }
+            }
+        }
+        break;
+    case 4:
+        SND->timer = 10;
+        func_001BA7A0(9);
+        SND->step++;
+        break;
+    case 5:
+        if (--SND->timer == 0) {
+            SoundWork *w;
+
+            func_001AECB0(func_0055DF80);
+            func_001AD470();
+            w = SND;
+            if (D_00306590.sound != w->sound || D_00306590.seVol != w->seVol || D_00306590.bgmVol != w->bgmVol) {
+                D_00306590.sound = w->sound;
+                D_00306590.seVol = SND->seVol;
+                D_00306590.bgmVol = SND->bgmVol;
+                func_0054A0C0();
+                D_0031387C[0] = 1;
+                func_00549AC0();
+            } else {
+                func_00549AC0();
+            }
+        }
+        break;
+    }
+}
+#endif
+
+#ifdef NON_MATCHING   /* the change test on leaving takes other registers (9) */
+/* The two-line settings screen: Circle (0x10) accepts, 0x4000 restores the defaults, up and down pick a line,
+   left and right change it (turning vibration on rumbles the pad); on leaving, changes are kept and applied. */
+void func_0055D520(void *unused, u16 pressed, u16 held) {
+    switch (SW_->step) {
+    default:
+        return;
+    case 0:
+        SW_->timer = 10;
+        func_001BA7A0(10);
+        SW_->step++;
+        func_001AEC40(func_0055D7A0);
+        break;
+    case 1:
+        if (--SW_->timer == 0) {
+            SW_->step++;
+        }
+        break;
+    case 2:
+        if (pressed & 0x10) {
+            func_001B6EF0(1);
+            SW_->step++;
+        } else if (pressed & 0x4000) {
+            func_001B6EF0(4);
+            SW_->unk17 = 0;
+            SW_->vibration = 1;
+        } else {
+            s32 pad = held | pressed;
+            s32 v = func_0055D3C0(pad, SW_->line, 2, 1);
+
+            if (v != SW_->line) {
+                SW_->line = v;
+            } else {
+                switch (SW_->line) {
+                case 0:
+                    v = func_0054A680(pad, SW_->unk17, 6, 1);
+                    if (v != SW_->unk17) {
+                        SW_->unk17 = v;
+                    }
+                    break;
+                case 1:
+                    v = func_0055D4B0(pad, SW_->vibration, 2, 1);
+                    if (v != SW_->vibration) {
+                        SW_->vibration = v;
+                        if (SW_->vibration == 1) {
+                            func_001B8E60(0, 2);
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        break;
+    case 3:
+        SW_->timer = 10;
+        func_001BA7A0(9);
+        SW_->step++;
+        break;
+    case 4:
+        if (--SW_->timer == 0) {
+            SettingWork *w;
+
+            func_001AECB0(func_0055D7A0);
+            w = SW_;
+            if (D_00306590.unk2C != w->unk17 || D_00306590.vibration != w->vibration) {
+                D_00306590.unk2C = w->unk17;
+                D_00306590.vibration = w->vibration;
+                func_0054A0C0();
+                D_0031387C[0] = 1;
+                func_00549AC0();
+            } else {
+                func_00549AC0();
+            }
+        }
+        break;
+    }
+}
+#endif
+
+/* A box of the adjust screen (0xC bytes), lit (D_002496B0) or plain. */
+typedef struct {
+    u8 unk0[2];
+    s8 lit;                 /* 0x2 */
+    u8 unk3[0xC - 3];
+} LitBox;
+
+extern LitBox D_0056A9F0[];
+extern s16 D_0056AAF8[][2];     /* the title lines' places */
+extern char D_0056C608[], D_0056C610[], D_0056C618[], D_0056C620[], D_0056C628[], D_0056C630[];
+char **func_001C1C40(void);
+char *strcpy(char *dst, const char *src);
+s32 sprintf(char *buf, const char *fmt, ...);
+
+/* The screen position screen: its boxes, a centred title and two lines, then the position across and down (down
+   shown halved). */
+void func_0055E5B0(void) {
+    s32 y;
+    char buf[0x10];
+    s32 i;
+    char **msg;
+    LitBox *b;
+    s32 size;
+    s32 v;
+    s32 x;
+
+    msg = func_001C1C40();
+    for (b = D_0056A9F0, i = 0; i < 0x16; i++, b++) {
+        if (b->lit == 0) {
+            func_0054BFF0((Item12 *)b, 1, -1);
+        } else {
+            func_0054BFF0((Item12 *)b, 1, D_002496B0);
+        }
+    }
+    func_001B4340(-2);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    for (i = 0; i < 3; i++) {
+        size = i == 0 ? 0x18 : 0x14;
+        x = D_0056AAF8[i][0];
+        y = D_0056AAF8[i][1];
+        if (i == 0) {
+            s32 chars = measure_text_width(msg[i]);
+
+            chars *= size / 2;
+            x = (0x280 - chars) / 2;
+        }
+        func_001B4300(size);
+        func_001B4320(x, y);
+        func_001B43C0(msg[i]);
+    }
+    func_001B4320(0x120, 0xE8);
+    v = D_0023BE40->adjustX;
+    if (v == 0) {
+        strcpy(buf, D_0056C608);
+    } else if (v > 0) {
+        sprintf(buf, D_0056C610, v);
+    } else {
+        sprintf(buf, D_0056C618, v);
+    }
+    func_001B43C0(buf);
+    func_001B4320(0x120, 0x108);
+    v = D_0023BE40->adjustY;
+    if (v == 0) {
+        strcpy(buf, D_0056C620);
+    } else if (v > 0) {
+        sprintf(buf, D_0056C628, v / 2);
+    } else {
+        sprintf(buf, D_0056C630, v / 2);
+    }
+    func_001B43C0(buf);
+}
+
+#ifdef NON_MATCHING   /* below 0x80 the marker's old place is loaded one instruction later (7) */
+/* The brightness screen's view of D_0024B08C. */
+typedef struct {
+    u8 unk0[0x19];
+    u8 brightness;          /* 0x19: being set */
+} BrightMenu;
+
+#define BRIGHT ((BrightMenu *)D_0024B08C)
+
+extern LitBox D_0056A8E0[];
+extern s16 D_0056A9D0[][2];     /* the text lines' places */
+extern f32 D_00249220;          /* the marker's travel per step */
+extern char D_0056C5B8[], D_0056C5C0[], D_0056C5C8[];
+char **func_001C1C20(void);
+void func_0054C240(void);
+void func_001BBDA0(void);
+
+/* How far the brightness marker moves for v steps. */
+static inline s16 Travel(s32 v) {
+    return D_00249220 * v;
+}
+
+/* The brightness screen: its boxes (the sixth lit brighter), the marker moved by the brightness being set (shown
+   as it goes), seven lines of text (the first centred and bigger) and the value from 0x80 (halved below it). */
+void func_0055D0C0(void) {
+    LitBox *b;
+    s32 i;
+    Item12 box;
+    s32 v;
+    char **msg;
+    char buf[0x10];
+
+    msg = func_001C1C20();
+    D_00306590.brightness = BRIGHT->brightness;
+    for (b = D_0056A8E0, i = 0; i < 0x11; i++, b++) {
+        if (b->lit == 0) {
+            func_0054BFF0((Item12 *)b, 1, -1);
+        } else if (i == 5) {
+            func_0054BFF0((Item12 *)b, 1, D_002496B4);
+        } else {
+            func_0054BFF0((Item12 *)b, 1, D_002496B0);
+        }
+    }
+    box = *(Item12 *)b;
+    b++;
+    v = BRIGHT->brightness - 0x80;
+    if (v != 0) {
+        if (v > 0) {
+            s32 d = Travel(v);
+
+            box.v[2] += d;
+        } else {
+            s32 d = Travel(-v / 2);
+
+            box.v[2] -= d;
+        }
+    }
+    func_0054BFF0(&box, 1, -1);
+    for (i = 0; i < 2; i++, b++) {
+        func_0054BFF0((Item12 *)b, 1, -1);
+    }
+    func_0054C240();
+    func_001B4340(-2);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    for (i = 0; i < 7; i++) {
+        s32 size = i == 0 ? 0x18 : 0x14;
+        s32 x = D_0056A9D0[i][0];
+        s32 y = D_0056A9D0[i][1];
+
+        if (i == 0) {
+            s32 chars = measure_text_width(msg[i]);
+
+            chars *= size / 2;
+            x = (0x280 - chars) / 2;
+        }
+        func_001B4300(size);
+        func_001B4320(x, y);
+        func_001B43C0(msg[i]);
+    }
+    if (v == 0) {
+        sprintf(buf, D_0056C5B8, v);
+    } else if (v > 0) {
+        sprintf(buf, D_0056C5C0, v);
+    } else {
+        sprintf(buf, D_0056C5C8, v / 2);
+    }
+    func_001B4320(0x20C, 0x158);
+    func_001B43C0(buf);
+    func_001BBDA0();
+}
+#undef BRIGHT
+#endif
+
+/* The save-data screen's view of the screen work (D_0023BE40). */
+typedef struct {
+    u8 unk0[2];
+    u8 step;                /* 0x2 */
+    u8 yes;                 /* 0x3: which answer func_001C2A50's question starts on */
+    u8 unk4[2];
+    u16 line;               /* 0x6: 0 and 1 ask, 2 the setting */
+    u8 unk8[0x164 - 8];
+    s32 unk164;             /* 0x164 */
+    s32 timer;              /* 0x168 */
+    u8 unk16C[0x190 - 0x16C];
+    s32 unk190;             /* 0x190 */
+} DataWork;
+
+#define DW ((DataWork *)D_0023BE40)
+
+extern u8 D_00313866[];         /* (File 2's options, +0xC6) */
+extern u8 D_003137DD[];
+extern s32 D_00313890[], D_00313894[], D_00313898[];
+void func_001C2A50();
+s32 func_001C2E20(void);
+void func_0055C590(void);
+void func_0055EB50(void);
+void func_001DD9A0(void);
+s32 func_001DD9C0(s32 a, s32 b, s32 c);
+void func_001C69D0(void);
+
+/* The three-line data screen: Circle (0x10) leaves; 0x20 on line 0 or 1 asks about it (func_001C2A50), up and
+   down move, and line 2 is a switch (D_00313866) that 8 and 4 turn. */
+void func_0055E7F0(void *unused, u16 pressed, u16 held) {
+    switch (DW->step) {
+    case 0:
+        DW->unk164 = 0;
+        DW->timer = 10;
+        func_001BA7A0(10);
+        DW->step++;
+        func_001AEC40(func_0055EB50);
+        break;
+    case 1:
+        if (--DW->timer == 0) {
+            DW->step++;
+        }
+        break;
+    case 2:
+        if (pressed & 0x10) {
+            func_001B6EF0(1);
+            DW->step = 8;
+        } else if (pressed & 0x20) {
+            switch (DW->line) {
+            case 0:
+                func_001B6EF0(4);
+                DW->step = 3;
+                DW->yes = 0;
+                break;
+            case 1:
+                func_001B6EF0(4);
+                DW->step = 4;
+                DW->yes = 1;
+                break;
+            case 2:
+                break;
+            }
+        } else if (held & 1) {
+            DataWork *w = DW;
+
+            if (w->line != 0) {
+                w->line--;
+                func_001B6EF0(2);
+            }
+        } else if (held & 2) {
+            if (DW->line <= 0) {
+                func_001B6EF0(2);
+                DW->line++;
+            }
+        } else if (DW->line == 2) {
+            if (pressed & 8) {
+                if (D_00313866[0] == 0) {
+                    D_00313866[0] = 1;
+                    func_001B6EF0(2);
+                    DW->step = 6;
+                }
+            } else if (pressed & 4) {
+                if (D_00313866[0] == 1) {
+                    D_0031387C[0] = 1;
+                    D_00313866[0] = 0;
+                    func_001B6EF0(2);
+                }
+            }
+        }
+        break;
+    case 3:
+        func_001C2A50(1, 1);
+        DW->step = 5;
+        break;
+    case 4:
+        func_001C2A50(1, 2);
+        DW->step = 7;
+        break;
+    case 5:
+        if (func_001C2E20() == 0) {
+            func_0055C590();
+            DW->step = 2;
+        }
+        break;
+    case 6:
+        func_001C2A50(1, 3);
+        DW->step = 5;
+        break;
+    case 7:
+        if (func_001C2E20() == 0) {
+            func_0055C590();
+            DW->unk190 = D_003137DD[0];
+            DW->step = 10;
+            func_001DD9A0();
+        }
+        break;
+    case 8:
+        DW->timer = 10;
+        func_001BA7A0(9);
+        DW->step++;
+        break;
+    case 9:
+        if (--DW->timer == 0) {
+            func_001AECB0(func_0055EB50);
+            func_00549AC0();
+        }
+        break;
+    case 10:
+        if (func_001DD9C0(D_00313890[0], D_00313894[0], D_00313898[0]) != 0) {
+            DW->step = 2;
+            func_001C69D0();
+        }
+        break;
+    }
+}
+
+extern u8 D_0056AB10[];         /* the sound screen's boxes (0xC apart) */
+extern s16 D_0056AC20[][2];     /* each line's place */
+char **func_001C1C60(void);
+
+#ifdef NON_MATCHING   /* the counter and the message pointer swap s-registers (31 to 57) */
+/* The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last
+   two boxes, then the lines (mono or stereo, as sound says). */
+void func_0055DF80(void) {
+    char **msg;
+    u8 *p;
+    ChoiceBox box;
+    s32 i;
+    s32 size;
+    s32 x;
+    s32 y;
+    s32 w;
+
+    msg = func_001C1C60();
+    for (p = D_0056AB10, i = 0; i < 13; i++, p += 0xC) {
+        if (((LitBox *)p)->lit == 0) {
+            func_0054BFF0((Item12 *)p, 1, -1);
+        } else if (i >= 8 && i < 11) {
+            if (i - 8 == SND->line) {
+                func_0054BFF0((Item12 *)p, 1, D_002496B4);
+            } else {
+                func_0054BFF0((Item12 *)p, 1, D_002496B0);
+            }
+        } else {
+            func_0054BFF0((Item12 *)p, 1, D_002496B0);
+        }
+    }
+    for (; i < 20; i++, p += 0xC) {
+        box = *(ChoiceBox *)p;
+        if (i - 13 < SND->bgmVol) {
+            func_0054BFF0((Item12 *)&box, 1, -1);
+        } else {
+            func_0054BFF0((Item12 *)&box, 1, 0xFF404040);
+        }
+        box.p[1].b += 0x30;
+        func_0054BFF0((Item12 *)&box, 1, 0xFF404040);
+        if (i - 13 < SND->seVol) {
+            func_0054BFF0((Item12 *)&box, 1, -1);
+        } else {
+            func_0054BFF0((Item12 *)&box, 1, 0xFF404040);
+        }
+    }
+    for (; i < 22; i++, p += 0xC) {
+        box = *(ChoiceBox *)p;
+        func_0054BFF0((Item12 *)&box, 1, -1);
+    }
+    func_001B4340(-2);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    for (i = 0; i < 12; i++) {
+        size = i == 0 ? 0x18 : 0x14;
+        if (i == 2 && SND->sound != 0) {
+            continue;
+        }
+        if (i == 3 && SND->sound == 0) {
+            continue;
+        }
+        x = D_0056AC20[i][0];
+        y = D_0056AC20[i][1];
+        w = measure_text_width(msg[i]) * (size / 2);
+        switch (i) {
+        case 0:
+            x = (0x280 - w) / 2;
+            break;
+        case 1:
+        case 2:
+        case 3:
+            x += (0x68 - w) / 2;
+            break;
+        case 4:
+        case 5:
+            x += (0xBC - w) / 2;
+            break;
+        }
+        func_001B4300(size);
+        func_001B4320(x, y);
+        func_001B43C0(msg[i]);
+    }
+}
+#endif
+
+extern u8 D_0056AC50[], D_0056ACD4[], D_0056ACE0[];
+extern u8 D_0056AC98[];         /* the two answers' boxes (0xC apart) */
+extern s16 D_0056ADA0[][2];     /* each line's place */
+char **func_001C1C80(void);
+
+#ifdef NON_MATCHING   /* the box width is read back and two address registers swap (14) */
+/* The data screen: in the menu steps its two answer boxes (the picked line's lit) and lines 0-2 and 6; in the
+   asking steps the frame and the question for the picked line. The lines 3-5 and the third box the code allows
+   for never come up. */
+void func_0055EB50(void) {
+    s32 size;
+    s32 i;
+    s32 x;
+    char **msg;
+    s32 right;
+    s32 w;
+    ChoiceBox box;
+    u8 *p;
+    s32 y;
+
+    msg = func_001C1C80();
+    switch (DW->step) {
+    case 0:
+    case 1:
+    case 2:
+    case 8:
+    case 9:
+        func_0054BFF0((Item12 *)D_0056AC50, 6, -1);
+        for (i = 6, p = D_0056AC98; i < 8; i++, p += 0xC) {
+            box = *(ChoiceBox *)p;
+            w = measure_text_width(msg[i - 5]);
+            if (i == 8) {
+                right = w;
+                w += 6;
+            }
+            box.p[2].a = w * 10 + 0x28;
+            box.p[1].a = (0x280 - box.p[2].a) / 2;
+            if (i == 8) {
+                right = box.p[1].a + ((right + 2) * 12 + 0xC);
+            }
+            if (i - 6 == DW->line) {
+                func_0054BFF0((Item12 *)&box, 1, D_002496B4);
+            } else {
+                func_0054BFF0((Item12 *)&box, 1, D_002496B0);
+            }
+        }
+        func_0054BFF0((Item12 *)D_0056ACD4, 1, -1);
+        func_001B4340(-2);
+        func_001B4370(0);
+        func_001B4380(0x80808080);
+        for (i = 0; i < 7; i++) {
+            size = i == 0 ? 0x18 : 0x14;
+            if (i < 3 || i >= 6) {
+                x = D_0056ADA0[i][0];
+                y = D_0056ADA0[i][1];
+                w = measure_text_width(msg[i]);
+                switch (i) {
+                case 0:
+                case 1:
+                case 2:
+                    x = (0x280 - w * (size / 2)) / 2;
+                    break;
+                case 3:
+                    x = (0x280 - (w + 6) * (size / 2)) / 2;
+                    right = x + (w + 2) * (size / 2);
+                    break;
+                case 4:
+                case 5:
+                    x = right;
+                    x += (0x30 - w * (size / 2)) / 2;
+                    break;
+                case 6:
+                    break;
+                }
+                func_001B4300(size);
+                func_001B4320(x, y);
+                func_001B43C0(msg[i]);
+            }
+        }
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 10:
+        func_0054BFF0((Item12 *)D_0056ACE0, 0xF, -1);
+        func_001B4340(-2);
+        func_001B4300(0x18);
+        func_001B4370(0);
+        func_001B4380(0x80808080);
+        y = D_0056ADA0[0][1];
+        w = measure_text_width(msg[DW->line + 1]);
+        func_001B4320((0x280 - w * 24 / 2) / 2, y);
+        func_001B43C0(msg[DW->line + 1]);
+        break;
+    }
+}
+#endif
+
+void func_0055F0D0(void);
+void func_001BC600(s32 yes);
+
+/* The confirmation prompt: draws it (func_0055F0D0) once faded in, picks with left and right (D_00313867),
+   Circle (0x10) accepts; then fades out and leaves (func_00549AC0). */
+void func_0055EF20(void *unused, u16 pressed) {
+    switch (CW->step) {
+    default:
+        return;
+    case 0:
+        func_001AD470();
+        CW->unk164 = 0;
+        CW->timer = 10;
+        func_001BA7A0(10);
+        CW->step++;
+        func_001AEC40(func_0055F0D0);
+        return;
+    case 1:
+        if (--CW->timer == 0) {
+            CW->step++;
+        }
+        break;
+    case 2:
+        if (pressed & 0x10) {
+            func_001B6EF0(1);
+            func_001BC600(D_00313867[0]);
+            CW->step = 3;
+        } else if (pressed & 8) {
+            if (D_00313867[0] == 1) {
+                func_001B6EF0(2);
+                D_00313867[0] = 0;
+            }
+        } else if (pressed & 4) {
+            if (D_00313867[0] == 0) {
+                func_001B6EF0(2);
+                D_00313867[0] = 1;
+            }
+        }
+        break;
+    case 3:
+        CW->timer = 10;
+        func_001BA7A0(9);
+        CW->step++;
+        break;
+    case 4:
+        if (--CW->timer == 0) {
+            func_001AECB0(func_0055F0D0);
+            func_00549AC0();
+        }
+        break;
+    }
+}
+
 /* A confirmation prompt's boxes and lines (D_00313867 picks the second set). */
 void func_0055F0D0(void) {
     s32 i;
@@ -509,6 +1628,72 @@ void func_0055F0D0(void) {
     func_001B43C0(msg[D_00313867[0] * 2 + 4]);
     func_001B43C0(msg[D_00313867[0] * 2 + 5]);
 }
+
+extern char D_0056C6C0[];       /* a format with two answers */
+extern char D_00560F68[];       /* between the answers */
+char *func_001C0140(s32 n);
+s32 sprintf(char *buf, const char *fmt, ...);
+
+/* Where msg starts to stand centred, 10 pixels a character. */
+static inline s32 CentreX(char *msg) {
+    s32 w = measure_text_width(msg);
+
+    return (0x280 - w * 10) / 2;
+}
+
+#ifdef NON_MATCHING   /* the first x and the first answer swap s-registers (7) */
+/* The question screen: three title lines, the two answers (the picked one by yes) and four lines under them.
+   @bug: the answers are also formatted into line, which is never drawn. */
+void func_0055F250(void) {
+    char line[0x80];
+    char **msg;
+    char *a;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    func_0054BFF0((Item12 *)D_0056B020, 6, -1);
+    msg = func_001C1CA0();
+    func_001B4340(-2);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    func_001B4300(0x14);
+    func_001B4320(CentreX(msg[8]), D_0056B010[0][1]);
+    func_001B43C0(msg[8]);
+    func_001B4300(0x14);
+    x = CentreX(msg[9]);
+    y = D_0056B010[1][1];
+    func_001B4320(x, y);
+    func_001B43C0(msg[9]);
+    func_001B4320(x, y + 0x14);
+    func_001B43C0(msg[10]);
+    a = func_001C0140(0);
+    sprintf(line, D_0056C6C0, a, func_001C0140(1));
+    func_001B4320(x + 0xA0, y + 0x28);
+    if (CW->yes == 0) {
+        func_001B4380(0x80808080);
+    } else {
+        func_001B4380(0x80000080);
+    }
+    func_001B43C0(func_001C0140(0));
+    func_001B4380(0x80808080);
+    func_001B43C0(D_00560F68);
+    if (CW->yes == 0) {
+        func_001B4380(0x80000080);
+    } else {
+        func_001B4380(0x80808080);
+    }
+    func_001B43C0(func_001C0140(1));
+    func_001B4380(0x80008080);
+    func_001B4300(0x14);
+    x = CentreX(msg[11]);
+    y = D_0056B010[2][1] + 0x50;
+    for (i = 11; i < 15; i++, y += 0x14) {
+        func_001B4320(x, y);
+        func_001B43C0(msg[i]);
+    }
+}
+#endif
 
 /* The yes/no steps: fade in, choose (8 and 4 switch, 0x20 takes it), fade out, then act. */
 #ifdef NON_MATCHING   /* the last read of yes takes v0 where the original takes v1 */
@@ -673,35 +1858,30 @@ void func_00560730(void) {
     func_001B43C0(msg[0]);
 }
 
-/* A menu item (as title.c's File 2 MenuText2). */
-typedef struct {
-    s16 v[7];               /* 0: picture id, 3: x */
-} DigitItem;                /* 0xE */
-
-extern DigitItem D_005659F4;
+extern MenuText2 D_005658C0[];
 
 typedef struct {
     u8 unk0[0x24];
     s32 value;              /* 0x24 */
 } ValueWork;
 
-#ifdef NON_MATCHING   /* the original copies the item halfword by halfword */
-/* Draws value in digits (D_005659F4's picture ids from 0x15), right to left. */
+/* Draws value in digits (D_005658C0[22]'s picture ids from 0x15), right to left. */
 void func_0054B8E0(ValueWork *w) {
-    DigitItem item = D_005659F4;
-    s32 v = w->value;
+    MenuText2 item = D_005658C0[22];
+    s32 v;
+    s16 *x = &item.x;
 
+    v = w->value;
     if (v < 0) {
         v = 0;
     }
     do {
-        item.v[0] = v % 10 + 0x15;
+        item.id = v % 10 + 0x15;
         func_0054BDB0(&item, D_00565540, 1, -1);
+        *x -= 0x10;
         v /= 10;
-        item.v[3] -= 0x10;
     } while (v > 0);
 }
-#endif
 
 typedef struct {
     u8 unk0[8];
@@ -743,6 +1923,59 @@ void func_00552250(RowWork *w) {
 }
 #endif
 
+typedef struct {
+    u8 unk0[0xC];
+    u8 first;               /* 0xC */
+    u8 unkD;                /* 0xD */
+} WheelState;
+
+void func_00545A70(WheelListWork *w);
+void func_001B6EF0(s32 a);
+void func_0055B3B0(WheelState *s, WheelListWork *w);
+
+/* Starts the wheel moving to the new entry. */
+static inline void StartWheelMove(WheelState *s, WheelListWork *w) {
+    func_00545A70(w);
+    func_001B6EF0(5);
+    w->wrapped = 0;
+    func_0055B3B0(s, w);
+    w->unk14 = 8;
+    w->unk7910 = 0;
+}
+
+/* When the wheel's row has no picks, steps to the next row (back: the previous one) and, if it moved,
+   switches to it: 1 then. Otherwise shows the row's count: 0. */
+s32 func_00558EB0(WheelState *s, WheelListWork *w) {
+    s32 n;
+    s32 cur;
+
+    s->unkD = 0;
+    cur = s->first;
+    n = cur;
+    if (w->count[cur] == 0) {
+        do {
+            if (w->back == 0) {
+                if (++n > 7) {
+                    n = 0;
+                }
+            } else {
+                if (--n < 0) {
+                    n = 7;
+                }
+            }
+            if (cur == n) {
+                return 0;
+            }
+        } while (n == cur);
+        if (n != cur) {
+            StartWheelMove(s, w);
+            return 1;
+        }
+    }
+    w->shown = w->count[(u8)cur];   /* match: cur masked again; a u8 cur re-extends it in the loop too */
+    return 0;
+}
+
 #ifdef NON_MATCHING   /* the count pointer's registers (10 instructions) */
 /* Takes id out of row's picked list, closing the gap. */
 void func_00558FB0(PickWork *w, s32 row, s32 unused, s32 id) {
@@ -770,38 +2003,178 @@ void func_00558FB0(PickWork *w, s32 row, s32 unused, s32 id) {
 }
 #endif
 
-typedef struct {
-    u8 unk0[0xC];
-    u8 first;               /* 0xC */
-    u8 unkD;                /* 0xD */
-} WheelState;
+extern f32 D_002491B4;          /* a turn of 0x10000 in radians */
+f32 func_00191B60(f32 x);       /* sin */
 
-typedef struct {
-    u8 unk0[0x77CC];
-    s32 place[0x28];        /* 0x77CC: each entry's place on the wheel */
-    f32 angle[0x28];        /* 0x786C */
-    u8 unk790C[0];
-} WheelWork;
+/* Moves each wheel entry a frame, eased by a sine: past the end it comes back round (forward at 680 to -40,
+   back the other way); entries stop on their new place. */
+/* match: level 4, or the entry's element addresses are not kept in registers */
+#pragma push
+#pragma optimization_level 4
+void func_0055B570(WheelState *s, WheelListWork *w) {
+    s32 i;
+    s32 n;
+    s32 last;
+
+    n = w->n;
+    last = n - 1;
+    for (i = 0; i < n; i++) {
+        w->phase[i] = (w->phase[i] + w->phaseStep[i]) & 0x7FFF;
+        w->from[i] += w->step[i] * func_00191B60(D_002491B4 * (f32)(u32)(u16)w->phase[i] / 65536.0f);
+        if (w->back == 0) {
+            if (w->place[i] == last) {
+                if (680.0f <= w->from[i]) {
+                    w->from[i] = -40.0f;
+                    w->wrapped = 0;
+                }
+                if (w->wrapped == 0) {
+                    if (!(w->from[i] < w->to[i])) {
+                        w->from[i] = w->to[i];
+                        w->step[i] = 0.0f;
+                        w->phaseStep[i] = 0;
+                    }
+                }
+            } else if (!(w->from[i] < w->to[i])) {
+                if (w->near[i] != 0) {
+                    w->from[i] = w->to[i];
+                    w->step[i] = 0.0f;
+                    w->phaseStep[i] = 0;
+                }
+            }
+        } else {
+            if (w->place[i] == 0) {
+                if (!(-40.0f < w->from[i])) {
+                    w->from[i] = 680.0f;
+                    w->wrapped = 0;
+                }
+                if (w->wrapped == 0) {
+                    if (w->from[i] <= w->to[i]) {
+                        w->from[i] = w->to[i];
+                        w->step[i] = 0.0f;
+                        w->phaseStep[i] = 0;
+                    }
+                }
+            } else if (w->from[i] <= w->to[i]) {
+                if (w->near[i] != 0) {
+                    w->from[i] = w->to[i];
+                    w->step[i] = 0.0f;
+                    w->phaseStep[i] = 0;
+                }
+            }
+        }
+        w->angle[i] = (s32)w->from[i];
+    }
+}
+#pragma pop
+
+extern s16 D_00569F72[][2];     /* D_00569F70's second column, addressed on its own */
+
+/* Sets wheel element n up (as func_00544FA0 for File 2's list screen): entries 0-8 hidden off the wheel's
+   third place, 9-0x12 hidden on their own places, and the rest of its pieces shown or sized. */
+void func_0055AF60(UiElem *e, s32 n) {
+    switch (n) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        e->visible = 0;
+        e->bx = D_00569F70[2][0] - 0x23;
+        e->by = D_00569F70[2][1];
+        break;
+    case 9:
+    case 0xA:
+    case 0xB:
+    case 0xC:
+    case 0xD:
+    case 0xE:
+    case 0xF:
+    case 0x10:
+    case 0x11:
+    case 0x12:
+        n -= 9;
+        e->visible = 0;
+        e->bx = D_00569F70[n][0];
+        e->by = D_00569F72[n][0];
+        break;
+    case 0x13:
+        e->visible = 1;
+        break;
+    case 0x18:
+    case 0x19:
+        e->bw = 0x1E;
+        e->bh = 0x1E;
+        break;
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0x1A:
+    case 0x1B:
+    case 0x1C:
+    case 0x1D:
+    case 0x1E:
+    case 0x1F:
+    case 0x20:
+    case 0x21:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+    case 0x25:
+    case 0x26:
+    case 0x27:
+    case 0x28:
+    case 0x29:
+    case 0x2A:
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x2E:
+    case 0x2F:
+    case 0x30:
+    case 0x31:
+    case 0x32:
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+    case 0x5E:
+    case 0x5F:
+    case 0x60:
+    case 0x37:
+    case 0x38:
+    case 0x61:
+        e->visible = 1;
+        break;
+    default:
+        e->visible = 0;
+        break;
+    }
+}
 
 #ifdef NON_MATCHING   /* the loop's reload of the first entry */
 /* Puts the wheel's n entries at their places from entry 0. */
-void func_0055B7C0(WheelState *s, u8 *w) {
+void func_0055B7C0(WheelState *s, WheelListWork *w) {
     s32 n;
     s32 i;
     s32 k;
 
-    n = *(s32 *)(w + 0x790C);
+    n = w->n;
     s->first = 0;
     s->unkD = 0;
     for (i = 0; i < n; i++) {
-        ((WheelWork *)w)->place[i] = i - s->first;
-        if (((WheelWork *)w)->place[i] < 0) {
-            ((WheelWork *)w)->place[i] += n;
+        w->place[i] = i - s->first;
+        if (w->place[i] < 0) {
+            w->place[i] += n;
         }
     }
     k = s->first;
     for (i = 0; i < n; i++) {
-        ((WheelWork *)w)->angle[i] = D_00569F70[k];
+        w->angle[i] = D_00569F70[k][0];
         k++;
         if (k > n - 1) {
             k = 0;
@@ -809,6 +2182,405 @@ void func_0055B7C0(WheelState *s, u8 *w) {
     }
 }
 #endif
+
+extern UiDef D_005692A0[];      /* the wheel's entry pictures, from entry 9 */
+extern UiDef D_00569E00[];
+extern u8 D_0056941C[];
+extern SpriteBox D_0056A030[];  /* the screen's 15 pieces */
+
+/* Fills the wheel's pictures, elements 9 on, from two entries before the picked one around to it, and
+   the one in the middle (element 19); hides elements 0-8. */
+void func_0055B260(WheelState *s, WheelListWork *w) {
+    UiElem *e;
+    UiDef *d;
+    s32 i;
+    s32 first = s->first - 2;
+    s32 end;
+    s32 n = w->n;
+    s32 k;
+
+    end = n + 9;
+    if (first < 0) {
+        first += n;
+    }
+    e = &w->elems[9];
+    /* match: element 9 is hidden from the loop's condition; as a statement before the body the original's jump
+       to the end of the function and back is lost */
+    while (e->visible = 0, 1) {
+        for (i = 9; i < end; i++) {
+            /* match: the byte read as volatile, or it is read once before the loop */
+            if (w->unk759C != 0 && w->n - 1 == first && w->state == 10 && *(volatile u8 *)D_00308076 != 0) {
+                d = D_00569E00;
+            } else {
+                d = &D_005692A0[first + 9];
+            }
+            if (d->page == 0xFF) {
+                break;
+            }
+            e->page = d->page;
+            first++;
+            e->w = d->w;
+            e->h = d->h;
+            e->u0 = d->u0;
+            e->v0 = d->v0;
+            e->u1 = d->u1;
+            e->v1 = d->v1;
+            e++;
+            if (first >= n) {
+                first = 0;
+            }
+            k = i - 9;
+            w->place[k] = k;
+        }
+        w->elems[19].page = D_0056941C[0];
+        for (i = 0; i < 9; i++) {
+            w->elems[i].anim = 0;
+            w->elems[i].visible = 0;
+        }
+        return;
+    }
+}
+
+#ifdef NON_MATCHING   /* the float constants are loaded in another order and i and n - 1 swap registers */
+/* Starts each wheel entry's move to the next place (back: the previous one): from and to on the wheel
+   (680 around, entries 40 apart past the end), the step per frame, and whether it's a short one. */
+void func_0055B3B0(WheelState *s, WheelListWork *w) {
+    s32 i;
+    s32 next;
+    s32 n;
+    f32 d;
+
+    n = w->n;
+    for (i = 0; i < n; i++) {
+        if (w->back == 0) {
+            next = w->place[i] + 1;
+            if (next > n - 1) {
+                next = 0;
+            }
+        } else {
+            next = w->place[i] - 1;
+            if (next < 0) {
+                next = n - 1;
+            }
+        }
+        w->from[i] = D_00569F70[w->place[i]][0];
+        w->to[i] = D_00569F70[next][0];
+        w->phase[i] = 0;
+        if (w->back == 0) {
+            if (w->place[i] == n - 1) {
+                d = (680.0f - w->from[i]) + (40.0f + w->to[i]);
+                w->wrapped = 1;
+            } else {
+                d = w->to[i] - w->from[i];
+            }
+            w->step[i] = 2.0f * (d / 8.0f);
+        } else {
+            if (w->place[i] == 0) {
+                d = w->from[i] + (40.0f + (680.0f - w->to[i]));
+                w->wrapped = 1;
+            } else {
+                d = w->from[i] - w->to[i];
+            }
+            w->step[i] = -1.0f * (2.0f * (d / 8.0f));
+        }
+        if (d < 100.0f) {
+            w->near[i] = 1;
+        } else {
+            w->near[i] = 0;
+        }
+        w->phaseStep[i] = 0x1000;
+    }
+    w->elems[24].visible = 0;
+    w->elems[25].visible = 0;
+}
+#endif
+
+extern u8 D_00308075[];
+extern u8 D_00308078[];
+extern s16 D_00308080[];
+extern u8 D_00308088[];
+extern s16 D_0030808C[];
+s32 func_00552060(u8 *w);
+
+#ifdef NON_MATCHING   /* func_00552060 is static in the original (it keeps n and i in registers over it); its other callers are still asm */
+/* Steps the wheel off an entry that shouldn't stay picked (9 never moves; 8 only with picks): off one of
+   the two entries the options name once their ids are gone, and off 6 while unkACF4 is set. 1 when it moved. */
+s32 func_00555E70(WheelState *s, WheelListWork *w) {
+    s32 i;
+    s32 n;
+    s32 start;
+
+    n = w->n;
+    s->unkD = 0;
+    i = s->first;
+    if (i == 9) {
+        return 0;
+    }
+    if (i == 8 && func_00552060((u8 *)w) == 0) {
+        return 0;
+    }
+    if ((i == D_00308078[0] && D_00308080[0] == 0) ||
+        (i == D_00308088[0] && D_0030808C[0] == 0 && D_00308075[0] != 0)) {
+        start = i;
+        do {
+            if (w->back == 0) {
+                if (++i > n - 1) {
+                    i = 0;
+                }
+            } else {
+                if (--i < 0) {
+                    i = n - 1;
+                }
+            }
+            if (start == i) {
+                return 0;
+            }
+        } while (i == s->first);
+        if (i != s->first) {
+            StartWheelMove(s, w);
+            return 1;
+        }
+    } else if (w->unkACF4 != 0) {
+        if (i == 6) {
+            StartWheelMove(s, w);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
+void func_001BC200(void);
+u32 rescache_lookup_current(s32 n);
+void func_001AE290(void);
+void func_0019CD60(s32 n, s32 *handles);
+void func_001AE430(s32 a, s32 b);
+void flSetRenderState(s32 cmd, u32 arg);
+s32 func_001AAB10(SpriteBox *s);
+
+/* Draws D_0056A030's pieces (u1 and v1 given as sizes) with the resource cache's picture 0xC. */
+void func_0055BB20(void) {
+    s32 tex;
+    SpriteBox s;
+    s32 i;
+    SpriteBox *p;
+
+    func_001BC200();
+    tex = rescache_lookup_current(0xC);
+    if (tex != 0) {
+        func_001AE290();
+        flSetRenderState(0xD, 0);
+        flSetRenderState(0x5F, 5);
+        flSetRenderState(0x60, 0);
+        flSetRenderState(0x63, 0);
+        flSetRenderState(0x6C, 0);
+        func_0019CD60(1, &tex);
+        flSetRenderState(4, tex);
+        func_001AE430(4, 5);
+        for (p = D_0056A030, i = 0; i < 15; i++) {
+            s = *p;
+            p++;
+            s.u1 += s.u0;
+            s.v1 += s.v0;
+            func_001AAB10(&s);
+        }
+    }
+}
+
+extern u8 D_003137DC[];         /* movie kind (File 1's D_003065CC) */
+extern void *D_0029B0B8[];      /* ADXT handles */
+extern char D_0056C4A0[];       /* the music's file names */
+extern char D_0056C4C0[];
+extern char D_0056C4E0[];
+extern char D_0056C500[];
+void func_001ADA60(s32 stream, s32 a, s32 name, s32 b);
+void func_0034E310(void);
+void func_0034DC50(s32 n);
+void func_00349D00(s32 english);
+s32 func_001AA5C0(const char *name);
+void ADXT_EntryAfs(void *adxt, s32 patid, s32 fid);
+void func_001ADD00(s32 n);
+void func_001AD190(s32 n);
+char *strcpy(char *dst, const char *src);
+
+/* Starts the music for kind (0 and 1 under the movie, 2 an ADX file picked by pick[1]'s language) and notes
+   how in D_0024B084 (for func_0055C190). */
+void func_0055BE10(s32 kind, s8 *pick) {
+    char path[0x80];
+    s32 id;
+
+    D_003137DC[0] = 2;
+    switch (kind) {
+    case 0:
+        func_001ADA60(0, 0, (s32)D_0056C4A0, 0);
+        func_0034E310();
+        D_0024B084 = 2;
+        break;
+    case 1:
+        if (pick[1] == 1) {
+            func_001ADA60(0, 0, (s32)D_0056C4C0, 0);
+            func_0034DC50(0);
+        } else {
+            func_0034DC50(pick[3] + 1);
+        }
+        D_0024B084 = 2;
+        break;
+    case 2:
+        if (pick[1] == 0) {
+            func_00349D00(0);
+            strcpy(path, D_0056C4E0);
+        } else {
+            func_00349D00(1);
+            strcpy(path, D_0056C500);
+        }
+        D_0024B084 = 0;
+        id = func_001AA5C0(path);
+        if (id >= 0) {
+            ADXT_EntryAfs(D_0029B0B8[0], 3, id);
+            func_001ADD00(0);
+            func_001AD190(0);
+            D_0024B084 = 1;
+        }
+        break;
+    }
+}
+
+extern s32 D_003063E8[];        /* the pad: held, and (D_003063F8) repeating */
+extern s32 D_003063E0[];
+extern u16 D_003063F8[];
+extern u8 D_00313878[];
+extern u8 D_00308092[];
+void func_001C2A50();
+s32 func_001C2E20(void);
+void func_0055BB20(void);
+
+#ifdef NON_MATCHING   /* the button combination loads in the other order; the step takes another register */
+/* The pick screen's task step: fades in, runs func_001C2A50 until func_001C2E20 is done, then leaves (or, with
+   D_00313878 set, sets D_00308092 and the task's unk70). */
+void func_0055BC70(u8 *task) {
+    ScreenWork *w = D_0024B080;
+
+    w->held = D_003063E8[0];
+    w->pressed = D_003063E0[0];
+    w->nav = D_003063F8[0] | w->pressed;
+    switch (w->step) {
+    default:
+        return;
+    case 0:
+        D_00313878[0] = 0;
+        func_001BA7A0(10);
+        w->wait = 10;
+        w->step++;
+        func_001AEC40(func_0055BB20);
+        break;
+    case 1:
+        if (--w->wait == 0) {
+            func_001C2A50();
+            w->step++;
+        }
+        break;
+    case 2:
+        if (func_001C2E20() == 0) {
+            w->step = 0xC;
+        }
+        break;
+    case 3:
+        break;
+    case 0xC:
+        w->step++;
+        w->wait2 = 0x14;
+        func_001BA7A0(7);
+        break;
+    case 0xD:
+        if (--w->wait2 == 0) {
+            func_001AECB0(func_0055BB20);
+            func_001BA870();
+            if (D_00313878[0] == 0) {
+                func_005403B0(task);
+            } else {
+                D_00313878[0] = 0;
+                D_00308092[0] = 1;
+                *(s32 *)(task + 0x70) = 1;
+            }
+        }
+        break;
+    }
+}
+#endif
+
+extern u16 D_003137BA[];        /* the stage */
+extern u8 D_003137A0[];
+extern s32 D_0024B088;
+extern char D_0056C520[], D_0056C538[];
+s32 func_0034E4B0(u16 stage);
+void func_001AA640(void);
+void func_001AA600(u16 stage);
+void func_0034D220(void);
+u32 strlen(const char *s);
+char *strcat(char *dst, const char *src);
+
+/* Starts a recorded scene (rec: stage, two numbers, a letter; stage -1: none, -1): early stages play their
+   music (func_0055BE10), later ones show the line's message (stage 6's 9-2 and 10 add a second) and its voice
+   file. */
+s32 func_0055BF40(s8 *rec) {
+    char path[0x80];
+    s32 id;
+
+    D_0024B088 = 0;
+    if (rec[0] == -1) {
+        return -1;
+    }
+    D_003137BA[0] = rec[0];
+    if (func_0034E4B0(D_003137BA[0]) == -1 || D_003137BA[0] < 6) {
+        func_0055BE10(D_003137BA[0], rec);
+        return 0;
+    }
+    func_001AA640();
+    func_001AA600(D_003137BA[0]);
+    if (D_003137BA[0] == 6 && rec[1] == 9 && rec[2] == 2) {
+        D_0048BF60.unk3B = 2;
+        D_0048BF60.msgs[0][0] = rec[1];
+        D_0048BF60.msgs[0][1] = rec[2];
+        D_0048BF60.msgs[0][2] = rec[3];
+        D_0048BF60.msgs[1][0] = 0x17;
+        D_0048BF60.msgs[1][1] = 0;
+        D_0048BF60.msgs[1][2] = rec[3];
+    } else if (D_003137BA[0] == 6 && rec[1] == 10) {
+        D_0048BF60.unk3B = 2;
+        D_0048BF60.msgs[0][0] = rec[1];
+        D_0048BF60.msgs[0][1] = rec[2];
+        D_0048BF60.msgs[0][2] = 0;
+        D_0048BF60.msgs[1][0] = 0x17;
+        D_0048BF60.msgs[1][1] = 0;
+        D_0048BF60.msgs[1][2] = rec[3];
+    } else {
+        D_0048BF60.unk3B = 1;
+        D_0048BF60.msgs[0][0] = rec[1];
+        D_0048BF60.msgs[0][1] = rec[2];
+        D_0048BF60.msgs[0][2] = rec[3];
+    }
+    D_003137A0[0] = 1;
+    D_003137DC[0] = 1;
+    func_0034D220();
+    D_0024B084 = 0;
+    sprintf(path, D_0056C520, rec[0], rec[1], rec[2]);
+    {
+        s32 letter = rec[3];
+        u32 n = strlen(path);
+
+        path[n] = letter + 'a';
+        path[n + 1] = 0;
+    }
+    strcat(path, D_0056C538);
+    id = func_001AA5C0(path);
+    if (id >= 0) {
+        ADXT_EntryAfs(D_0029B0B8[0], 3, id);
+        func_001ADD00(0);
+        func_001AD190(0);
+        D_0024B084 = 1;
+    }
+    return 0;
+}
 
 /* Stops the screen's music once its movie is over (func_0034A2F0 is 0): 1 then. */
 s32 func_0055C190(void) {

@@ -2,42 +2,28 @@
 # (settle.py) in the hab3x workspace. try.py: the C compiles to other instructions here (in File 2 mostly a
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 ObjAttach_FreeUnkept  # try.py: 87 of 94 instructions differ (67 here)
-Prim_DrawSprite  # try.py: 18 of 55 instructions differ (57 here)
+Prim_DrawSprite  # link: undefined reference to `func_00574550'
 func_00540820  # try.py: 92 of 77 instructions differ (102 here)
-func_00542890  # try.py: 54 of 81 instructions differ (69 here)
-func_00542BF0  # try.py: 44 of 54 instructions differ (45 here)
+func_00542BF0  # link: undefined reference to `func_001B7130'
+func_00543AC0  # try.py: 156 of 157 instructions differ (115 here)
 func_00543F30  # try.py: 122 of 125 instructions differ (5 here)
-func_00547650  # try.py: 36 of 59 instructions differ (57 here)
 func_00547A60  # link: undefined reference to `D_0023C1DC'
-func_00548140  # try.py: 91 of 103 instructions differ (82 here)
-func_0054B920  # try.py: 49 of 37 instructions differ (66 here)
-func_0054D270  # try.py: 57 of 72 instructions differ (76 here)
+func_0054D270  # link: undefined reference to `D_005DE3F0'
+func_00550EC0  # link: multiple definition of `func_00550EC0'; build/SLPM_656.92/netwk/c/src_shared_netwk_online_front_end_
 func_00551020  # try.py: 52 of 63 instructions differ (50 here)
 func_00552660  # try.py: 129 of 133 instructions differ (54 here)
 func_00553470  # try.py: 109 of 131 instructions differ (103 here)
-func_0056E600  # try.py: 60 of 76 instructions differ (75 here)
-func_00599AE0  # try.py: 55 of 48 instructions differ (57 here)
-func_005A9570  # try.py: 49 of 76 instructions differ (72 here)
-func_005A9690  # try.py: 2 of 119 instructions differ
-func_005AB620  # try.py: 63 of 67 instructions differ (32 here)
-func_005AC260  # try.py: 46 of 56 instructions differ (38 here)
-func_005AC490  # link: uses a discarded function
-func_005ACEE0  # try.py: 57 of 122 instructions differ
-func_005AD980  # try.py: 141 of 147 instructions differ (138 here)
-func_005AE130  # try.py: 79 of 152 instructions differ (116 here)
-func_005AE300  # try.py: 75 of 18 instructions differ (84 here)
+func_0056E600  # link: undefined reference to `func_005C5AD0'
+func_00599AE0  # link: undefined reference to `D_002F88B6'
+func_005A7CE0  # try.py: 92 of 153 instructions differ (157 here)
+func_005A9280  # try.py: 147 of 209 instructions differ (184 here)
 func_005B16C0  # try.py: 107 of 107 instructions differ (68 here)
-func_005B1920  # try.py: 60 of 68 instructions differ (45 here)
 func_005B2040  # try.py: 176 of 221 instructions differ (205 here)
-func_005B4D60  # try.py: 51 of 83 instructions differ
 func_005BD4D0  # link: undefined reference to `D_0023C1DC'
-func_005BD590  # try.py: 72 of 86 instructions differ (97 here)
 func_005BDAC0  # try.py: 126 of 136 instructions differ (141 here)
-func_005BE050  # try.py: 4 of 4 instructions differ (3 here)
 func_005BF880  # try.py: 15 of 17 instructions differ (21 here)
 func_005BF8E0  # try.py: 181 of 187 instructions differ (47 here)
 func_005CB870  # try.py: 160 of 185 instructions differ (132 here)
 func_005CC750  # try.py: 264 of 287 instructions differ (244 here)
 func_005CD380  # try.py: 1 of 115 instructions differ
 sce_cbfunc  # link: undefined reference to `func_00114390'
-sk_reibun_input  # try.py: 27 of 39 instructions differ (33 here)

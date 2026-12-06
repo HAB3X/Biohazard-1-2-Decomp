@@ -1527,6 +1527,62 @@ void func_005B2800(void);
 void func_005D2940(void);
 
 /* Runs whichever screen overlays the front end; 1 while one does. */
+#ifdef VERSION_F2
+/* File 2 has a screen more (2) and screen 14 for File 1's 13. */
+void func_005C6D00(void);
+void mode8_object_init(u8 *w, s32 arg);
+void goto_dialog_screen(u8 *w, s32 kind);
+void func_005AC140(u8 *w, s32 kind);
+void func_005B2800(void);
+void func_005D1840(u8 *w, s32 kind);
+s32 func_00542890(u8 *w) {
+    if ((s8)w[0x45A] != 0) {
+        if ((s8)w[0x455] != 0) {
+            func_005C6D00();
+            return 1;
+        }
+        if ((s8)w[0x989] == 1) {
+            mode8_object_init(w, 0);
+            return 1;
+        }
+        if ((s8)w[0x989] == 2) {
+            mode8_object_init(w, 1);
+            return 1;
+        }
+        switch ((s8)w[0]) {
+        case 2:
+            if ((s8)w[0x45B] == 1 || (s8)w[0x45C] == 1) {
+                goto_dialog_screen(w, 1);
+                return 1;
+            }
+            break;
+        case 3:
+            if ((s8)w[0x45C] == 1) {
+                func_005AC140(w, 1);
+                return 1;
+            }
+            if ((s8)w[0x45D] == 1) {
+                func_005AC140(w, 2);
+                return 1;
+            }
+            break;
+        case 4:
+            if ((s8)w[0x45D] == 1) {
+                func_005B2800();
+                return 1;
+            }
+            break;
+        case 0xE:
+            if ((s8)w[0x45D] == 1) {
+                func_005D1840(w, 0);
+                return 1;
+            }
+            break;
+        }
+    }
+    return 0;
+}
+#else
 s32 func_00542890(u8 *w) {
     if ((s8)w[0x456] != 0) {
         if ((s8)w[0x451] != 0) {
@@ -1568,6 +1624,7 @@ s32 func_00542890(u8 *w) {
     }
     return 0;
 }
+#endif
 
 s32 CpInetGetStatus(void);
 void func_005BE050(s32 *);
@@ -1655,6 +1712,32 @@ void func_001B5F80(s32);
 void func_001B5F60(s32, s32);
 void func_001B5FB0(char *);
 
+#ifdef VERSION_F2
+/* File 2 has a fourth alignment. */
+void func_001B7130(char *s);
+void func_00542BF0(s32 x, s32 y, s8 align, void *s) {
+    switch ((u8)align) {
+    case 0:
+        func_001B5F80(-0x22);
+        func_001B4350(1);
+        break;
+    case 1:
+        func_001B5F80(-0x12);
+        func_001B4350(1);
+        break;
+    case 2:
+        func_001B5F80(-2);
+        func_001B4350(1);
+        break;
+    case 3:
+        func_001B5F80(-0x1E);
+        func_001B4350(1);
+        break;
+    }
+    func_001B5F60(x, y);
+    func_001B7130((char *)s);
+}
+#else
 void func_00542BF0(s32 x, s32 y, s8 align, void *s) {
     switch ((u8)align) {
     case 0:
@@ -1673,6 +1756,7 @@ void func_00542BF0(s32 x, s32 y, s8 align, void *s) {
     func_001B5F60(x, y);
     func_001B5FB0((char *)s);
 }
+#endif
 
 void func_00542CB0(s32 x, s32 y, u8 align, char *s) {
     switch (align) {
@@ -3216,6 +3300,54 @@ void func_00554E60(s32 mode);
 
 /* Draws the menu tasks: first those with an own layer (0x30), then the others, then the boxes and the software
    keyboard. */
+#ifdef VERSION_F2
+/* File 2 draws a third layer of widgets (unk30 2) over the message, and two of its own steps. */
+extern s8 D_0062E237[], f2_D_0062E23E[];
+extern s16 D_0062E77C[];
+void func_00549970(void);
+void func_001AF7B0(void);
+void func_00548140(void) {
+    s32 i;
+    MenuTask *t;
+    MenuTask *u;
+    MenuTask *v;
+    s32 k;
+    s32 m;
+
+    func_001AE290();
+    flSetRenderState(0x6C, 1);
+    flSetRenderState(0x63, 0x10000);
+    if (*(u8 *)D_0062E237 != 0) {
+        func_00549970();
+    }
+    for (t = D_00639AF0, i = 0; i < 0x40; i++, t++) {
+        if ((t->active & t->unk1) && *(s32 *)((u8 *)t + 0x30) == 1) {
+            func_00548290(t);
+        }
+    }
+    for (u = D_00639AF0, k = 0; k < 0x40; k++, u++) {
+        if ((u->active & u->unk1) && *(s32 *)((u8 *)u + 0x30) == 0) {
+            func_00548290(u);
+        }
+    }
+    if (D_0062EBA8[0] != 0) {
+        func_00548610();
+    }
+    for (v = D_00639AF0, m = 0; m < 0x40; m++, v++) {
+        if ((v->active & v->unk1) && *(s32 *)((u8 *)v + 0x30) == 2) {
+            func_00548290(v);
+        }
+    }
+    flSetRenderState(0x63, 0);
+    flSetRenderState(0x6C, 1);
+    if (SoftKeyboard_alive_check() != 0 && D_0062E77C[0] == 0) {
+        func_00554E60(0);
+    }
+    if (f2_D_0062E23E[0] != 0) {
+        func_001AF7B0();
+    }
+}
+#else
 void func_00548140(void) {
     s32 i;
     MenuTask *t;
@@ -3248,6 +3380,7 @@ void func_00548140(void) {
         func_00554E60(0);
     }
 }
+#endif
 
 /* Draws the black boxes of the list D_005DA054. */
 void func_00548610(void) {
@@ -3785,6 +3918,29 @@ s32 func_0054EFD0(void);
 
 /* Leaves the lobby's connect screen: step 1 records from func_0054EFD0 which way it was reached (D_008B90A3,
    D_008B90A5), then enters screen mode 0 the first time, else sends the widget on to state 6. */
+#ifdef VERSION_F2
+extern u8 D_0023C0C0;
+void func_0054B920(u8 *obj) {
+    switch (((s8 *)obj)[0xF]) {
+    case 0:
+        break;
+    case 1:
+        func_00548020();
+        func_00552740();
+        cnLbc_Init_NgServerId();
+        if (D_008B90A5[0] == 0) {
+            D_008B90A5[0] = 1;
+            if (D_0023C0C0 != 1) {
+                enter_screen_mode(0);
+            }
+        } else {
+            obj[0xE] = 6;
+            obj[0xF] = 0;
+        }
+        break;
+    }
+}
+#else
 void func_0054B920(u8 *obj) {
     switch (((s8 *)obj)[0xF]) {
     case 0:
@@ -3814,6 +3970,7 @@ void func_0054B920(u8 *obj) {
         break;
     }
 }
+#endif
 
 s32 func_0054C1B0(u8 *w) {
     s8 *step = (s8 *)(w + BY_GAME(0x8D0, 0x8F8));
@@ -4014,7 +4171,9 @@ void func_0054D270(s8 id) {
         o->unk28 = D_005DE4F0[d->pos].y;
         o->unk2 = id;
         o->unk30 = 0;
+#ifndef VERSION_F2
         o->unk34 = -0x1A;
+#endif
     }
     for (d = D_005DE4C0[id]; d->kind >= 0; d++) {
         o = (NetWidget *)alloc_menu_widget_obj(d);
@@ -4025,7 +4184,9 @@ void func_0054D270(s8 id) {
         o->unk28 = D_005DE4F0[d->pos].y;
         o->unk2 = id;
         o->unk30 = 0;
+#ifndef VERSION_F2
         o->unk34 = -0x1A;
+#endif
     }
 }
 
@@ -4298,6 +4459,21 @@ extern s32 *D_005DE180[];
 extern f32 D_005DE510[][2];
 extern f32 D_005DE514[][2];
 void func_005500E0(f32 x, f32 y, f32 unk8, f32 a, f32 b, u8 *text);
+
+void func_0054F110(u8, u8, u8);
+
+void func_0054F0E0(u8 *w) {
+    u8 *row = *(u8 **)(w + 0x10);
+    u8 table = w[3];
+    u8 idx;
+
+    if (row == 0) {
+        idx = 0;
+    } else {
+        idx = *row;
+    }
+    func_0054F110(table, w[0x38], idx);
+}
 
 /* Draws the picture a2 of table a0 at the place a1 of D_005DE510, while D_0062E680 is set. */
 void func_0054F110(u8 table, u8 place, u8 index) {
@@ -5075,6 +5251,25 @@ s8 func_00552E80(s8 i) {
     return ((s8 *)(D_00301D60 + i * 12))[0x4157];
 }
 
+void ui_draw_set_color(s16);
+
+void func_00552FD0(s32 kind) {
+    s32 colour;
+
+    switch (kind) {
+    case 0:
+        colour = 0;
+        break;
+    case 4:
+        colour = 4;
+        break;
+    default:
+        colour = kind;
+        break;
+    }
+    ui_draw_set_color(colour);
+}
+
 void func_00553010(void) {
     func_001B5F40(0x14, 0x14);
 }
@@ -5157,6 +5352,28 @@ s32 kbd_insert(void *, char *, u16, u16);
 typedef struct { u8 unk0[0xC]; char *unkC; } NetReibunText;
 typedef struct { u8 unk0[0xC]; NetReibunText *unkC; } NetReibunRef;
 
+#ifdef VERSION_F2
+/* File 2 sounds 5 for an empty example. */
+void sk_reibun_input(void) {
+    char text[0x100];
+    char *src;
+    s32 n;
+
+    if (((NetReibunRef *)D_0023C050)->unkC != 0) {
+        func_005A73C0();
+        src = (char *)((NetReibunRef *)D_0023C050)->unkC->unkC;
+        if (src == 0) {
+            func_001B6F00(5);
+        } else {
+            strcpy(text, src);
+            n = kbd_insert(D_0023C050 + 0x4C, text, *(u16 *)(D_0023C050 + 0x2E), *(u16 *)(D_0023C050 + 0x3E));
+            *(u16 *)(D_0023C050 + 0x2E) = *(u16 *)(D_0023C050 + 0x2E) + n;
+            D_0023C050[0x2D] = (*(u8 **)D_0023C050)[0x10] & 0x7F;
+            func_001B6F00(1);
+        }
+    }
+}
+#else
 void sk_reibun_input(void) {
     char text[0x100];
     s32 n;
@@ -5170,6 +5387,7 @@ void sk_reibun_input(void) {
         func_001B6F00(1);
     }
 }
+#endif
 
 extern s8 D_0062E673[];
 extern s8 D_0062DCBE[];
@@ -5295,6 +5513,56 @@ void txn_set_action_6();
 void txn_set_action_7();
 void func_00547D10();
 /* Runs the menu entry chosen in w[0x42D]. */
+#ifdef VERSION_F2
+void func_005B1A30(void);
+void func_00548020(void);
+void msg_task_init_state2(s8 *w);
+void func_005CCF30(s8 *w);
+void func_00548EC0(s8 *w);
+void func_00547650(s8 *w) {
+    w[0x42C] = 0;
+    switch (w[0x42D]) {
+    case 2:
+        func_005B1A30();
+        func_00548020();
+        break;
+    case 1:
+        func_005D0110(w);
+        break;
+    case 3:
+        msg_task_init_state2(w);
+        break;
+    case 4:
+        func_005CCF30(w);
+        break;
+    case 5:
+    case 10:
+        w[0x42C] = 1;
+        msgbox_task_notice(w);
+        break;
+    case 6:
+        w[0x42C] = 1;
+        msgbox_task_yesno(w);
+        break;
+    case 8:
+        txn_set_action_6(w);
+        break;
+    case 9:
+        txn_set_action_7(w);
+        break;
+    case 11:
+        enter_screen_mode(2);
+        break;
+    case 12:
+        w[0x42C] = 1;
+        func_00548EC0(w);
+        break;
+    case 0:
+    case 7:
+        break;
+    }
+}
+#else
 void func_00547650(s8 *w) {
     w[0x42C] = 0;
     switch (w[0x42D]) {
@@ -5337,6 +5605,7 @@ void func_00547650(s8 *w) {
         break;
     }
 }
+#endif
 
 /* A message that waits, takes a button and closes. */
 void msgbox_task_notice(s8 *w) {

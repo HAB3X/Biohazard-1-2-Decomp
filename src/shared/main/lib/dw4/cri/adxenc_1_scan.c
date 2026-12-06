@@ -5,6 +5,9 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
 #define AdxGainDataMax D_001FACD8
+#ifdef VERSION_F2   /* File 2's names for these */
+#define D_001FACD8 AdxGainDataMax
+#endif
 #include "dw4/string.h"
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/cri/adxenc.h"

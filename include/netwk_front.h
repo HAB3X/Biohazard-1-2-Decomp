@@ -64,7 +64,12 @@ typedef struct NetFrontWork {
     u16 unk452;                     /* 0x452 */
     u16 unk454;                     /* 0x454 */
     u8 unk456;                      /* 0x456 */
-    u8 unk457[0x49D - 0x457];
+    u8 unk457[0x498 - 0x457];
+    s8 unk498;                      /* 0x498: three bytes of cnLBS_Get_MatchInfomation's answer */
+    s8 unk499;                      /* 0x499 */
+    s8 unk49A;                      /* 0x49A */
+    s8 unk49B;                      /* 0x49B */
+    u8 unk49C;
     u8 unk49D;                      /* 0x49D: the room's scenario (func_005AE300) */
     u8 unk49E[0x53C - 0x49E + BY_GAME(0, 0x10)];
     s32 unk53C;                     /* 0x53C: a countdown (func_005429B0) */
@@ -79,15 +84,18 @@ typedef struct NetFrontWork {
     u8 unk547[0x5C8 - 0x547];
     u8 unk5C8[0x8D0 - 0x5C8 + BY_GAME(0, 0xC)]; /* 0x5C8 */
     u8 unk8D0[0x20];                /* 0x8D0 */
-    u8 unk8F0[0x94C - 0x8F0];
+    u8 unk8F0[0x94B - 0x8F0];
+    u8 unk94B;                      /* 0x94B: how the connection ended (func_005A9050, play_transition_sfx) */
     s8 unk94C;                      /* 0x94C: the chosen entry (func_005AEC50) */
     u8 unk94D;
-    u8 unk94E;                      /* 0x94E */
+    s8 unk94E;                      /* 0x94E: the room holds a match (four menu entries) */
     s8 unk94F;                      /* 0x94F: the members changed */
     s32 unk950;                     /* 0x950 */
     s32 unk954;                     /* 0x954 */
     s32 unk958;                     /* 0x958 */
-    u8 unk95C[0x962 - 0x95C];
+    s32 unk95C;                     /* 0x95C: the countdown to the match (func_005D22C0) */
+    u8 unk960;                      /* 0x960: the rooms listed */
+    u8 unk961;
     u8 unk962;                      /* 0x962 */
     s8 unk963;                      /* 0x963 */
     s16 unk964;                     /* 0x964 */
@@ -138,9 +146,25 @@ typedef struct NetRoomRec {
     u8 unk0[0x280];
     char name[8];                   /* 0x280 */
     char unk288[0x14];              /* 0x288 */
-    u8 info[0xD0];                  /* 0x29C: copied to D_003065F4 + 0xDD6C0 for the match */
-    u8 unk36C[0x3A8 - 0x36C];
+    u8 info[0xF0];                  /* 0x29C: its first 0xD0 are copied to D_003065F4 + 0xDD6C0 for the match */
+    u8 unk38C;                      /* 0x38C */
+    u8 unk38D[0x3A4 - 0x38D];
+    s32 unk3A4;                     /* 0x3A4 */
 } NetRoomRec;
+
+/* The chat window's lines, in the match work at 0xD7640 (File 2: 0xC2100): 50 entries used as a ring. */
+typedef struct {
+    char from[50][0x10];            /* 0x0 */
+    char name[50][0x11];            /* 0x320 */
+    char line[50][0x29];            /* 0x672 */
+    s32 next;                       /* 0xE74: the entry being filled (func_005A7F60 moves it on) */
+    s32 unkE78;
+    s32 unkE7C;
+    s8 unkE80[50];                  /* 0xE80 */
+    s8 unkEB2[50];                  /* 0xEB2 */
+    s8 unkEE4[50];                  /* 0xEE4 */
+    s8 unkF16[50];                  /* 0xF16 */
+} NetChatLog;
 
 /* The front end work as the room list screens see it: the four listed rooms and the one picked. */
 typedef struct NetListedView {
@@ -155,7 +179,12 @@ typedef struct NetListedView {
     s8 unk8D8;                      /* 0x8D8 */
     u8 unk8D9[0x19DC - 0x8D9 + BY_GAME(0, 0x21F)];
     char own[0x10];                 /* 0x19DC: compared with the rooms' names to find ours (func_005B2C10) */
-    u8 unk19EC[0x29A4 - 0x19EC];
+    u8 unk19EC[0x1AC0 - 0x19EC];
+    s16 unk1AC0;                    /* 0x1AC0: copied to the front work's unkC (func_005CF950) */
+    s16 unk1AC2;                    /* 0x1AC2: to unk9 */
+    s16 unk1AC4;                    /* 0x1AC4: to unk8 */
+    u8 unk1AC6[0x1B04 - 0x1AC6];
+    NetRoomRec match[4];            /* 0x1B04: the rooms of cnLBS_Get_MatchInfomation's answer (func_005CFBF0) */
     NetRoomRec rec[4];              /* 0x29A4 */
     NetRoomRec picked;              /* 0x3844 */
 } NetListedView;
@@ -196,9 +225,9 @@ typedef struct {
     u8 unk0[0x56];
     char name[0x41];                /* 0x56 */
     u8 count;                       /* 0x97 */
-    u8 unk98;
+    u8 unk98;                       /* 0x98: this row's value can be moved (arealist_cursor_move) */
     u8 unk99;
-    u8 unk9A;
+    u8 unk9A;                       /* 0x9A: the value picked, from unk9B to unk9C */
     u8 unk9B[0xBD - 0x9B];
     char member[0x4F][0x41];        /* 0xBD */
 } NetFoundRoom;

@@ -415,7 +415,7 @@ int sceHTTPSetDefaultThreadValue(int stack_size, int prio) {
 
 // src: OPENBN src/http/scehttp.c sceHTTPAbortRequest
 int sceHTTPAbortRequest(struct sceHTTPClient *conn) {
-    if (conn->unk_38 == 0) {
+    if (conn->request_async == 0) {
         HTTP_SET_ERROR(conn, -1004);
         return -1;
     }

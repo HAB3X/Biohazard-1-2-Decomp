@@ -1,5 +1,8 @@
 /* The game's object pools, cleared for each game: model blocks, materials, the packet groups and memory
    handles in use and the motion sets; loading a model's materials and parts, and freeing models. */
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_341B20 func_00341B20
+#endif
 #include "common.h"
 #include "game.h"
 #include "options.h"
@@ -64,6 +67,11 @@ void func_001B0CB0(u16 *anims);
 extern s8 D_48BF88[];
 extern u8 *D_360104[];
 extern u16 D_48D994[], D_48CD04[], D_48C074[];
+#ifdef VERSION_F2   /* File 2's names for these */
+#define D_48C070 D_0048C070
+#define D_48CD00 D_0048CD00
+#define D_48D990 D_0048D990
+#endif
 extern u8 D_48D990[], D_48CD00[], D_48C070[];
 
 /* 0x480 blocks of 0x190 bytes, handed out from a stack of pointers. */
@@ -922,6 +930,7 @@ void func_001B0EF0(void) {
 
     func_001B0E90();
     func_001B0EC0();
+    /* match: one chain across both sets gives the original's store order and widths */
     ((MotionSet *)D_004B7BA0)->unk1F46 = 0;
     ((MotionSet *)D_004B9AF0)->count = ((MotionSet *)D_004B9AF0)->per = ((MotionSet *)D_004B9AF0)->unk1F44 =
         ((MotionSet *)D_004B9AF0)->unk1F46 = ((MotionSet *)D_004B7BA0)->count = ((MotionSet *)D_004B7BA0)->per =

@@ -175,7 +175,6 @@ lobby_state2_dispatch = 0x005D1C10; // type:func
 // src: PAL-SERVER netwk 0x0062DAE0 GUESS (confidence: high)
 roomlist_select_scan = 0x005D1DA0; // type:func
 // src: PAL-SERVER netwk 0x0062E2A0 GUESS (confidence: high)
-lobby_exit_teardown_sm = 0x005D2560; // type:func
 // src: PAL-SERVER netwk 0x0062F500 GUESS (confidence: high)
 room_ui_build_tasks = 0x005D37E0; // type:func
 // src: PAL-SERVER netwk 0x0062F990 GUESS (confidence: high)

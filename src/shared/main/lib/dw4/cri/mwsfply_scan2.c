@@ -95,3 +95,29 @@ void MWSFPLY_ReqStartFname(char *ply, const char *fname) {
     *(int *)(ply + 0x120) = 0;
     *(int *)(ply + 0x124) = 0xFFFFF;
 }
+
+extern char E2003_mwSfdStop_cant_stop_SFD[] __asm__("D_00220E00");
+void mwlSfdSleepDecSvr(MwsfdPly *ply);
+int SFD_Stop(void *sfd);
+int MWSFLIB_SetErrCode(int code);
+void MWSFSVM_Error(const char *format, ...);
+void mwsst_Stop(MwsfdSst *sst);
+
+/* Stops the player's Sofdec handle, its sound stream feeder and any file read. */
+void mwSfdStopDec(MwsfdPly *ply) {
+    void *sfd = ply->sfd;
+
+    if (sfd != 0) {
+        mwlSfdSleepDecSvr(ply);
+        ply->stat = 0;
+        if (SFD_Stop(sfd) != 0) {
+            MWSFLIB_SetErrCode(-308);
+            MWSFSVM_Error(E2003_mwSfdStop_cant_stop_SFD);
+        }
+        mwsst_Stop(&ply->sst);
+        ply->rsv = 0;
+        if (ply->stm != 0) {
+            MWSTM_ReqStop(ply->stm);
+        }
+    }
+}

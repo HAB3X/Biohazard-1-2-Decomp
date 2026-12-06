@@ -391,6 +391,49 @@ s32 func_00823F60(u8 id) {
 
 /* Copies the name (8 bytes at 8) and the 0x10 bytes at 0x10 of the in-use lbShop entry (of 4) whose id byte is id;
  * 0 if there is none. */
+/* the item table at D_00358F00 (12 bytes, ends at id 999) */
+typedef struct {
+    u16 id;
+    u8 val;
+    u8 unk3[9];
+} AqItem;
+extern AqItem D_00358F00[];
+extern u8 D_008B4BB1[][0x24];
+extern u8 lbShop[][0x24];
+extern s8 D_008B4BB2[][0x24], D_008B4BB4[][0x24], D_008B4BB5[][0x24];
+
+#pragma push
+/* match: -O3 swaps the table base and temporary registers */
+#pragma optimization_level 4
+/* Fills lbShop entry id (0 to 3): marks it used, with kind (or, with flag set, the byte D_00358F00 lists for
+   kind - 1), the name and the 0x14 bytes after it. */
+void func_00823FF0(int id, int kind, int flag, void *name, void *second) {
+    s32 n = (s8)id;
+    u16 i;
+    u8 *e;
+
+    if (n < 4) {
+        if (flag != 0) {
+            for (i = 0; D_00358F00[i].id != 999; i++) {
+                if ((u8)kind - 1 == D_00358F00[i].id) {
+                    D_008B4BB1[n][0] = D_00358F00[i].val;
+                    break;
+                }
+            }
+        } else {
+            D_008B4BB1[n][0] = kind;
+        }
+        e = lbShop[n];
+        e[0] = 1;
+        D_008B4BB2[n][0] = 1;
+        D_008B4BB4[n][0] = flag;
+        D_008B4BB5[n][0] = kind;
+        memcpy(e + 8, name, 8);
+        memcpy(e + 0x10, second, 0x14);
+    }
+}
+#pragma pop
+
 /* Copies lbShop entry id's fields out (two bytes, the name and the 0x10 bytes after it); returns its byte 3. */
 s32 func_00824140(s8 id, s8 *a, s8 *b, void *name, void *second) {
     *a = D_008B4BB5[id][0];

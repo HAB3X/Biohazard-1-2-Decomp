@@ -1947,14 +1947,26 @@ s32 func_008267D0(DrawObjFull *obj, s32 id, s32 unused, s32 place) {
 #pragma pop
 
 s8 func_00833250(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at);
-#ifdef NON_MATCHING   /* first draft: registers, the loop's layout */
+#ifdef VERSION_F2
+s32 func_007E4B20(DrawObjFull *obj, ItemSlot *it);
+#endif
+/* match: the owner read as u16 */
 s8 func_00833250(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
     s8 r = 0;
+    u8 k;
     s32 i;
     Zone *z;
-    u8 k;
     ItemSlot *it;
 
+#ifdef VERSION_F2   /* File 2: not with flag 0x2000000 or its unk10BA 1, and asks func_007E4B20 instead of the item's
+                       info byte 0x16 */
+    if (obj->unkBA4 & 0x2000000) {
+        return 0;
+    }
+    if (obj->f2_unk10BA & 1) {
+        return 0;
+    }
+#endif
     if (D_003065AC[0] != obj->unk1E2) {
         return 0;
     }
@@ -1966,15 +1978,21 @@ s8 func_00833250(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
         }
         k = *(u8 *)&z->u;
         it = &D_003967D0[k];
-        if (k == 0 || *(s8 *)it == 0 || it->owner != 0) {
+        if (k == 0 || *(s8 *)it == 0 || *(u16 *)&it->owner != 0) {
             continue;
         }
         if (!func_00562BF0(z, obj)) {
             continue;
         }
-        if (it->owner == 0 && ItemSlot_GetInfo(k)[0x16] != 0) {
+#ifdef VERSION_F2
+        if (!(s8)func_007E4B20(obj, it)) {
             continue;
         }
+#else
+        if (*(u16 *)&it->owner == 0 && ItemSlot_GetInfo(k)[0x16] != 0) {
+            continue;
+        }
+#endif
         if (!Item_CanTake(obj->kind, k)) {
             continue;
         }
@@ -1983,15 +2001,13 @@ s8 func_00833250(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
             continue;
         }
         *found = z;
-        if (r != 2) {
-            return r;
+        if (r == 2) {
+            r = func_00833740(obj, k, at);
         }
-        r = func_00833740(obj, k, at);
         break;
     }
     return r;
 }
-#endif
 typedef struct {
     u16 v[5];
 } ItemIds5;
@@ -2549,6 +2565,110 @@ s32 func_00833C90(DrawObjFull *obj, u8 item, u8 *at) {
     }
     return 0;
 }
+#else
+/* File 2 splits func_00833C90 in two: func_007E4640 the cures, func_007E4960 the ammunition. */
+typedef struct {
+    s16 v[2];
+} ItemIds2;
+typedef struct {
+    s16 v[10];
+} ItemIds10s;
+extern ItemIds6 D_007EFF40;     /* by condition, in the order asked for */
+extern ItemIds10s D_007EFF50;
+extern ItemIds2 D_0024AB58;
+s32 func_00836BD0(DrawObjFull *obj, u8 *slots, s32 max);
+s8 func_008366A0(DrawObjFull *obj, u8 *slots, s32 n);
+s8 func_00584800(u8 slot);
+
+/* 1 when a cure (item flag 4) helps what ails the partner (bleeding, status 1, the virus level, or health
+   under its character's share). */
+s32 func_007E4640(DrawObjFull *obj, u8 item) {
+    s32 i;
+    PartnerHeal *h;
+
+    if (ItemSlot_TestFlags(item, 4)) {
+        if ((obj->unkBA0 & 2) && D_003967D0[item].unk6 == 0x137) {
+            return 1;
+        }
+        if (obj->unkBA0 & 1) {
+            ItemIds6 cure = D_007EFF40;
+
+            for (i = 0; i < 6; i++) {
+                if (D_003967D0[item].unk6 == cure.v[D_0083A1B0[obj->unkB98].flags & 1 ? 5 - i : i]) {
+                    return 1;
+                }
+            }
+        }
+        if (!(obj->unkBA4 & 0x1000) && obj->unkBB6 == 0 && obj->unkBB8 == 0 && obj->unkBBA == 0) {
+            h = &D_0083A1B0[obj->unkB98];
+            if (!(Player_GetVirusPercent() < h->hp)) {
+                ItemIds2 heal = D_0024AB58;
+
+                for (i = 0; i < 2; i++) {
+                    if (D_003967D0[item].unk6 == heal.v[h->flags & 2 ? 1 - i : i]) {
+                        return 1;
+                    }
+                }
+            }
+        }
+        if (100.0f * ((f32)obj->unk544 / (f32)obj->unk546) <= D_0083A1B0[obj->unkB98].pct) {
+            ItemIds10s rest = D_007EFF50;
+
+            for (i = 0; i < 10; i++) {
+                if (D_003967D0[item].unk6 == rest.v[D_0083A1B0[obj->unkB98].flags & 4 ? 9 - i : i]) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+/* For ammunition (item flags 0xC02): when the weapon picked from what the partner holds takes it
+   (Item_GetCombineKind 1, 7, 0xC or 0x16), 2 with the weapon in *ammo and the fullest such stack in *at. */
+s32 func_007E4960(DrawObjFull *obj, u8 item, u8 *ammo, u8 *at) {
+    u8 slots[8];
+    s32 t;
+    u8 best;
+    u8 weapon;
+    s32 i;
+    s32 n;
+    s16 count;
+
+    if (ItemSlot_TestFlags(item, 0xC02)) {
+        best = 0;
+        n = func_00836BD0(obj, slots, 8);
+        weapon = slots[(s8)func_008366A0(obj, slots, n)];
+        if (weapon > 0) {
+            t = func_00584800(weapon);
+            count = -1;
+            if (t > 0 && (D_006E5940[t].flags & 0x10)) {
+                slots[n] = item;
+                for (i = 0; i < n + 1; i++) {
+                    u8 *p = &slots[i];
+
+                    switch ((s16)Item_GetCombineKind(weapon, *p)) {
+                    case 1:
+                    case 7:
+                    case 0xC:
+                    case 0x16:
+                        if (count < D_003967D0[*p].unk24) {
+                            count = D_003967D0[*p].unk24;
+                            best = *p;
+                        }
+                        break;
+                    }
+                }
+                if (best > 0) {
+                    *ammo = weapon;
+                    *at = best;
+                    return 2;
+                }
+            }
+        }
+    }
+    return 0;
+}
 #endif
 
 s8 ItemSlot_PickUp(u8 item, u8 who);
@@ -2910,27 +3030,37 @@ s32 func_008356E0(DrawObjFull *obj, u8 *item) {
 
 s16 func_008363A0(DrawObjFull *obj, u8 slot);
 
+#ifdef VERSION_F2
+u8 func_007E8930(DrawObjFull *obj, u8 item);     /* (defined taking an s32) */
+#endif
 /* The weapon the partner should hold (the best func_00836150 ranks of the weapons it has, not
    0x135 or 0x20) into *item: 1 to change to it, 2 an empty one it keeps in hand at the range of its
    enemy (D_0083A290), 0 none. */
 s32 func_00835300(DrawObjFull *obj, u8 *item);
-#ifdef NON_MATCHING   /* registers and stack slots differ (244 vs 245) */
 s32 func_00835300(DrawObjFull *obj, u8 *item) {
     u8 slots[8];
     RangeBits bits;
     f32 dist;
     s32 i;
     s32 n;
-    s32 rank;
-    s8 r;
+    u8 rank = 0xFF;
+    s32 r;
     u8 best;
     u8 c;
     s8 k;
     s8 bit;
 
-    rank = 0xFF;
     r = 0;
     best = 0;
+#ifdef VERSION_F2   /* File 2: not with flag 0x2000000 or its unk10BA 4; it leaves out items 0x13 and 0x6C instead
+                       of 0x20, and ranks items 0xF-0x12 by func_007E8930 */
+    if (obj->unkBA4 & 0x2000000) {
+        return 0;
+    }
+    if (obj->f2_unk10BA & 4) {
+        return 0;
+    }
+#endif
     *item = obj->unkC7C;
     if ((s8)func_008356E0(obj, item) != 0) {
         return 1;
@@ -2959,9 +3089,20 @@ s32 func_00835300(DrawObjFull *obj, u8 *item) {
         u8 *p = &slots[i];
         if (*p != 0 && ItemSlot_TestFlags(*p, 1) != 0) {
             u16 id = D_003967D0[*p].unk6;
+#ifdef VERSION_F2
+            if (id != 0x135 && id != 0x13 && id != 0x6C) {
+                u8 v;
+
+                if (id >= 0xF && id < 0x13) {
+                    v = func_007E8930(obj, *p);
+                } else {
+                    v = func_00836150(obj, *p);
+                }
+#else
             if (id != 0x135 && id != 0x20) {
-                s32 v = func_00836150(obj, *p) & 0xFF;
-                if (v < (rank & 0xFF)) {
+                u8 v = func_00836150(obj, *p);
+#endif
+                if (v < rank) {
                     best = *p;
                     rank = v;
                 }
@@ -2974,14 +3115,15 @@ s32 func_00835300(DrawObjFull *obj, u8 *item) {
     if (D_003967D0[best].unk24 <= 0) {
         k = func_00584800(best);
         if (k != 0 && (D_006E5940[k].flags & 0x10)) {
-            bits = D_0083A290;
             dist = 10000;
+            bits = D_0083A290;
             if ((u8)obj->unk106E != 0xFF) {
                 dist = D_00385490[obj->kind][(u8)obj->unk106E].dist;
             }
-            k = func_008363A0(obj, best);
-            if (k >= 3) {
-                k = 3;
+            {
+                s16 q = func_008363A0(obj, best);
+
+                k = q < 3 ? q : 3;
             }
             if (dist == 10000) {
                 bit = obj->unkB98 * 4 + 3;
@@ -2995,8 +3137,8 @@ s32 func_00835300(DrawObjFull *obj, u8 *item) {
             if ((1 << bit) & bits.v[k]) {
                 r = 2;
             }
-            if (r == 2) {
-                return obj->unkC7C == 0 ? 0 : 2;
+            if ((s8)r == 2) {     /* match: r held as a word and read as its low byte */
+                return obj->unkC7C != 0 ? 2 : 0;
             }
             if (obj->unkC7C == 0) {
                 return 0;
@@ -3009,7 +3151,6 @@ s32 func_00835300(DrawObjFull *obj, u8 *item) {
     }
     return r;
 }
-#endif
 /* Whether the partner should load the weapon in hand (the ammunition func_00836490 finds into
    *at): with no enemy, or with few rounds left and its enemy out of D_0083A1F0's range. */
 s32 func_008359A0(DrawObjFull *obj, u8 *item, u8 *at);
@@ -3017,6 +3158,18 @@ s32 func_008359A0(DrawObjFull *obj, u8 *item, u8 *at) {
     s32 r = 0;
     u8 a;
 
+#ifdef VERSION_F2
+    if (obj->unkBA4 & 0x2000000) {
+        return 0;
+    }
+    if (obj->f2_unk10BA & 8) {
+        return 0;
+    }
+    if (*at != 0 && Item_GetCombineKind(obj->unkC7C, *at)) {
+        *item = obj->unkC7C;
+        return 1;
+    }
+#endif
     if ((u8)obj->unk106E == 0xFF) {
         if (obj->unkC7C != 0) {
             a = func_00836490(obj, obj->unkC7C);
@@ -4353,8 +4506,8 @@ void func_0082BB30(DrawObjFull *obj, s32 how);
 void func_0082AB20(DrawObjFull *obj) {
     s32 r = -1;
     u16 dir;
-    Zone *z;
     s32 k;
+    Zone *z;
     s32 id;
 
     z = func_0082A030(obj, (obj->unk1054 >> 8) & 0xFF);
@@ -4375,6 +4528,11 @@ void func_0082AB20(DrawObjFull *obj) {
         obj->unk103A = 1;
         /* fall through */
     case 1:
+#ifdef VERSION_F2
+        if (z->kind == 2 && k == 6) {
+            obj->unk103A = 0;
+        }
+#endif
         r = func_0082B870(obj, (obj->unk1054 >> 8) & 0xFF);
         if (r == 0) {
             break;
@@ -4476,6 +4634,10 @@ void func_0082BB30(DrawObjFull *obj, s32 how);
 void func_00637AF0(DrawObjFull *obj);
 u16 func_00340140(const f32 *from, const f32 *to);
 
+#ifdef VERSION_F2
+extern u8 D_003137AC[];         /* (File 2's options, +0xC) 1: 30 frames a second */
+#endif
+
 /* Following step toward the first player, by unk100B: 0 (and others) while the status 8 holds,
    1 while that player is in action 0x30 with flag 0x1000000, 2 while in 0x25 (100 away at most, else
    80). Once it faces the player: 0 func_00637AF0, else holds the stick's second button. */
@@ -4506,6 +4668,14 @@ void func_0082B3D0(DrawObjFull *obj) {
         }
         limit = 100.0f;
         break;
+#ifdef VERSION_F2   /* File 2: unk1008[3] 3, while the player isn't in danger */
+    case 3:
+        if (p->unkB9B != 2) {
+            stop = 1;
+        }
+        limit = 80.0f;
+        break;
+#endif
     }
     if (obj->unk1E2 != p->unk1E2) {
         stop = 1;
@@ -4519,6 +4689,38 @@ void func_0082B3D0(DrawObjFull *obj) {
     }
     obj->unk1038 = func_00340140(obj->unk38, p->unk38);
     r = func_0082B870(obj, -2);
+#ifdef VERSION_F2   /* File 2: then waits out the u16 at 0x10D6 before stopping; holding 0x16, it starts that
+                       wait (600-1199 frames, half at 30 a second) instead of calling func_00637AF0 */
+    switch (obj->unk1008[0]) {
+    case 0:
+        if ((u16)((u16)((u16)D_00386110[obj->kind][p->kind].angle - obj->unk1038) + 0x4000) < 0x8000) {
+            switch (obj->unk1008[3]) {
+            case 0:
+            case 3:
+                if (obj->unk54F == 0x16) {
+                    obj->unk1008[0]++;
+                    FIELD(obj, u16, 0x10D6) = D_003137AC[0] != 0 ? ((func_001ADEF0(1) & 0xFFFF) % 600 + 600) / 2
+                                                                 : (func_001ADEF0(1) & 0xFFFF) % 600 + 600;
+                } else {
+                    func_00637AF0(obj);
+                }
+                break;
+            case 1:
+            case 2:
+            default:
+                obj->unk1008[0]++;
+                obj->unkFF2[1] = 1;
+                break;
+            }
+        }
+        break;
+    default:
+        if (FIELD(obj, u16, 0x10D6) == 0) {
+            func_0082A690(obj, 0);
+        }
+        break;
+    }
+#else
     if ((u16)((u16)((u16)D_00386110[obj->kind][p->kind].angle - obj->unk1038) + 0x4000) < 0x8000) {
         switch (obj->unk1008[3]) {
         case 0:
@@ -4531,6 +4733,7 @@ void func_0082B3D0(DrawObjFull *obj) {
             break;
         }
     }
+#endif
     func_0082BB30(obj, r);
 }
 
@@ -6518,13 +6721,19 @@ f32 func_00340100(s16 a);
 s32 func_00829D50(f32 r, DrawObjFull *obj, f32 *pos, Zone **out);
 
 /* func_00829D50 at a point by the partner (by its action: where it stands, or ahead). */
-#ifdef NON_MATCHING   /* the original branches for m (if/return 1 fold), the rest follows */
 s32 func_00829B70(DrawObjFull *obj, Zone **a) {
     s32 r;
     f32 v[3];
     u8 m;
 
-    m = obj->unk54F != 0x1A ? 1 : 0;
+    switch (obj->unk54F) {
+    default:
+        m = 1;
+        break;
+    case 0x1A:
+        m = 0;
+        break;
+    }
     switch (m) {
     case 0:
         v[0] = obj->unk38[0];
@@ -6552,7 +6761,6 @@ s32 func_00829B70(DrawObjFull *obj, Zone **a) {
     }
     return r;
 }
-#endif
 
 s32 func_00340DB0(Zone *z, s32 *p, s32 n, f32 r);
 s32 func_00340940(Zone *z, s32 *p, s32 n);
@@ -6744,25 +6952,41 @@ void func_0082BE00(DrawObjFull *obj);
 void func_00637240(DrawObjFull *obj, u8 a);
 void func_006CCDA0(DrawObjFull *obj);
 
+#ifdef VERSION_F2
+#define STATUS_HELD 0x40    /* the status bit skipping func_0082C640 (File 1: 0x20) */
+#define STATUS_KEEP 0xD7FFE7FF
+void func_00635950(DrawObjFull *obj);
+#else
+#define STATUS_HELD 0x20
+#define STATUS_KEEP 0xDBD7FFFF
+#endif
 /* A partner entering (in our scenario's room) or leaving the room; mode 1 also resets its AI
    (func_006CCDA0). */
 void func_00822150(DrawObjFull *obj, s32 mode) {
+#ifdef VERSION_F2   /* File 2 also calls func_00635950 at the end, and tests other status bits */
+    /* match: the saved flag held as u16 (passed on unwidened) and the room read first */
+    u16 old = obj->unk105B;
+    u16 room = obj->unk1E2;
+
+    if (room != D_00306590.unk1C) {
+#else
     u8 old = obj->unk105B;
 
     if (obj->unk1E2 != D_00306590.unk1C) {
+#endif
         obj->unk105B = 1;
-        if (old == 0) {
-            FIELD(obj, s32, 0x1060) = 0x1C2;
-            if (!(obj->unkBA0 & 0x20)) {
+        if ((u8)old == 0) {
+            obj->unk1060 = 0x1C2;
+            if (!(obj->unkBA0 & STATUS_HELD)) {
                 func_0082C640(obj);
             }
             func_0082BE00(obj);
         }
     } else {
         obj->unk105B = 0;
-        if (old == 1) {
+        if ((u8)old == 1) {
             if (mode == 0) {
-                if (!(obj->unkBA0 & 0x20)) {
+                if (!(obj->unkBA0 & STATUS_HELD)) {
                     func_0082C640(obj);
                 }
                 func_00637240(obj, obj->unk54F);
@@ -6773,17 +6997,20 @@ void func_00822150(DrawObjFull *obj, s32 mode) {
     }
     if (mode == 1) {
         func_006CCDA0(obj);
-        if (FIELD(obj, s8, 0x105A) == 1) {
+        if (obj->unk105A == 1) {
             func_0082A690(obj, 0);
         }
     }
     obj->unk1064 = 1;
     obj->unk103A = 0;
     obj->unkBD0 = 0;
-    obj->unkBA0 &= 0xDBD7FFFF;
+    obj->unkBA0 &= STATUS_KEEP;
     obj->unk548 &= ~1;
     obj->unkB90 = 0.0f;
     obj->unk520 = 0;
+#ifdef VERSION_F2
+    func_00635950(obj);
+#endif
 }
 
 extern ItemSlot D_003967D0[];
@@ -7549,40 +7776,29 @@ void func_0082C2D0(DrawObjFull *obj) {
     }
 }
 
-#ifdef NON_MATCHING   /* the point copy is ld + lwc1 in the original; a 16-byte struct copy is ld + ld (9 differ) */
 void func_00827130(f32 *pos, s32 id, s32 place);
 s32 func_008333F0(DrawObjFull *obj, u8 item, u8 *at);
-
-typedef struct {
-    u64 xy;
-    f32 z;
-} XyPair;
-
-/* Copies a point, x and y as one doubleword. */
-static inline void CopyXyz(XyPair *d, const XyPair *s) {
-    *d = *s;
-}
 
 /* Looks for a free item of the room lying where the partner stands (within 50 across, from 20 above
    the item's height to 180 below it) and notes it with where it is. */
 void func_0082C330(DrawObjFull *obj) {
-    f32 pos[4];
-    f32 stand[4];
-    f32 at[4];
+    Vec3 pos;
+    Vec3 stand;
+    Vec3 at;
     f32 dy;
     s32 i;
     ItemSlot *s = D_003967D0;
 
-    func_00827130(pos, obj->unk1E2, obj->unk100C);
-    CopyXyz((XyPair *)stand, (XyPair *)pos);
-    stand[1] = 0;
+    func_00827130(&pos.x, obj->unk1E2, obj->unk100C);
+    stand = pos;
+    stand.y = 0;
     obj->unk1095 = 0;
     for (i = 0; i < 0x100; i++, s++) {
         if (s->active != 0 && (u8)s->unk1 == obj->unk1E2 && (s->flags & 1) && (u16)s->owner == 0) {
-            *(F3 *)at = *(F3 *)s->pos;
-            at[1] = 0;
-            if (flvecCalcDistance(stand, at) <= 50.0f) {
-                dy = 20.0f + (pos[1] - s->pos[1]);
+            at = *(Vec3 *)s->pos;
+            at.y = 0;
+            if (flvecCalcDistance(&stand.x, &at.x) <= 50.0f) {
+                dy = 20.0f + (pos.y - s->pos[1]);
                 if (dy <= 200.0f && dy >= 0.0f) {
                     obj->unk1090 = s->index;
                     obj->unk1095 = func_008333F0(obj, (u8)obj->unk1090, &obj->unk1094);
@@ -7592,10 +7808,9 @@ void func_0082C330(DrawObjFull *obj) {
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING   /* two registers swapped, two delay slots unfilled; the original reads func_00825D10 as int */
-u8 func_00825D10(s32 key, s32 a, s32 b, s32 col);
+#ifdef NON_MATCHING   /* obj and the count take each other's saved registers */
+s32 func_00825D10(s32 key, s32 a, s32 b, s32 col);
 extern u16 D_003065AA[];
 extern u8 D_0048C01A[];
 extern s8 D_0023B978[4];         /* by unk10A8: the step func_0062E5B0 counts */
@@ -7606,7 +7821,6 @@ void func_008358D0(DrawObjFull *obj, u8 item);
 s32 func_008359A0(DrawObjFull *obj, u8 *item, u8 *at);
 s32 func_00835BD0(DrawObjFull *obj, u8 item);
 #ifdef VERSION_F2
-void func_007E6BC0(DrawObjFull *obj, s32 n);    /* File 2's own func_00835DE0 */
 s32 func_0062E5B0(DrawObjFull *o, s16 dmg, s32 a);
 #else
 s32 func_0062E5B0(DrawObjFull *o, u16 dmg, s32 a);
@@ -7614,13 +7828,16 @@ s32 func_0062E5B0(DrawObjFull *o, u16 dmg, s32 a);
 
 /* A random number below n (0 when n is). */
 static inline s32 RandBelow(s32 n) {
-    s32 r = n;
-
     if (n != 0) {
-        r = func_001ADEF0(1) & 0xFFFF;
-        r = r != 0 ? r % n : 0;
+        s32 r = func_001ADEF0(1) & 0xFFFF;
+
+        if (r != 0) {
+            n = r % n;
+        } else {
+            n = 0;
+        }
     }
-    return r;
+    return n;
 }
 
 /* The partner on entering room (unless it is the room we're in and unk1060 holds it): takes a random
@@ -7635,11 +7852,7 @@ void func_0082C4B0(DrawObjFull *obj, s32 room, s32 here) {
     }
     n = func_00825D10(D_003065AA[0], room, D_0048AEB0[room], D_0048C01A[0]) * 2 + 1;
     if ((v = RandBelow(n)) > 1) {
-#ifdef VERSION_F2
-        func_007E6BC0(obj, v - 1);
-#else
         func_00835DE0(obj, v - 1);
-#endif
     }
     step = D_0023B978[(u8)obj->unk10A8];
     if ((n = RandBelow(n)) > 1) {
@@ -9037,6 +9250,13 @@ s32 func_008301B0(DrawObjFull *obj) {
     return eft01_set(obj, 1);
 }
 
+#ifdef VERSION_F2
+/* eft01_set kind 2. */
+s32 func_007E0410(DrawObjFull *obj) {
+    return eft01_set(obj, 2);
+}
+#endif
+
 /* Sub-step: func_00832FE0, then wait for func_00832280. */
 s32 func_008301D0(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
@@ -9951,12 +10171,18 @@ static inline s8 DoneVal(s8 v) {
     return v;
 }
 
-/* Runs func_00581A00 on the item in hand up to n times (2: the item is used up); 1 when it did anything. */
+/* Runs func_00581A00 on the item in hand up to n times (2: the item is used up); 1 when it did anything.
+   File 2: nothing while flag 0x2000000 is set, and a finished item of kind 0x1C2 is dropped. */
 s8 func_00835DE0(DrawObjFull *obj, s32 n) {
     s8 done = 0;
     s32 r;
     s32 i;
 
+#ifdef VERSION_F2
+    if (obj->unkBA4 & 0x2000000) {
+        return 0;
+    }
+#endif
     if (obj->unkC7C == 0) {
         return 0;
     }
@@ -9977,6 +10203,14 @@ s8 func_00835DE0(DrawObjFull *obj, s32 n) {
             break;
         case 3:
             done = 1;
+#ifdef VERSION_F2
+            if (D_003967D0[obj->unkC7C].unk6 == 0x1C2) {
+                ItemSlot_PutAway(obj->unkC7C);
+                obj->unkC7C = 0;
+                obj->unkCA8 = Char_GetHeldWeaponKind(obj);
+                Char_TidyItems(obj);
+            }
+#endif
             break;
         }
         if ((s8)r != 1) {
@@ -10195,6 +10429,9 @@ s8 func_00836B00(DrawObjFull *obj, u8 *items, s32 n) {
 typedef struct {
     u8 a;
     u8 b;
+#ifdef VERSION_F2
+    u8 f2_unk2;
+#endif
     u8 val[4];
 } WayRow;
 
@@ -10205,9 +10442,20 @@ typedef struct {
 
 extern WayTable D_008391A0[];
 
+/* The value in column col of the first row from r that is for (a, b); 0 when there is none. */
+/* match: kept apart as an inline; written in one body, 0xFF isn't loaded once before the loop */
+static inline s32 WayValue(WayRow *r, s32 a, s32 b, s32 col) {
+    while (r->a != 0xFF) {
+        if (r->a == a && r->b == b) {
+            return r->val[col];
+        }
+        r++;
+    }
+    return 0;
+}
+
 /* The value in column col for (a, b) under key; 0 when there is none. */
-#ifdef NON_MATCHING   /* the original loads 0xFF once before the second loop */
-u8 func_00825D10(s32 key, s32 a, s32 b, s32 col) {
+s32 func_00825D10(s32 key, s32 a, s32 b, s32 col) {
     WayTable *t;
     WayRow *r = NULL;
 
@@ -10220,15 +10468,8 @@ u8 func_00825D10(s32 key, s32 a, s32 b, s32 col) {
     if (r == NULL) {
         return 0;
     }
-    while (r->a != 0xFF) {
-        if (r->a == a && r->b == b) {
-            return r->val[col];
-        }
-        r++;
-    }
-    return 0;
+    return WayValue(r, a, b, col);
 }
-#endif
 
 /* What the way into place of room is: 4, 5, 8, 9 or 11 from the ways of the places it leads to, else by its
    switch; -1 when nothing. */
@@ -10284,7 +10525,7 @@ s32 func_00829690(s32 room, s32 place) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* one instruction short and two registers swapped */
+#ifdef NON_MATCHING   /* the first switch's shape and registers differ */
 s32 func_00551C20(s32 id);
 void func_006C6170(DrawObjFull *obj, u16 room, u8 id, u8 kind);
 void Player_RoomStartOwn(DrawObjFull *obj);
@@ -10381,6 +10622,8 @@ s32 func_00829830(DrawObjFull *obj, s32 how) {
         return -1;
     }
     switch (how) {
+    default:
+        return room;
     case 0:
         break;
     case 1:

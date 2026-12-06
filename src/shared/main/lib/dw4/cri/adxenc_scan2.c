@@ -4,7 +4,9 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
+#ifndef VERSION_F2    /* File 2 lists pflt_get_rsig itself */
 #define pflt_get_rsig func_0012E290
+#endif
 #include "dw4/string.h"
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/cri/adxenc.h"

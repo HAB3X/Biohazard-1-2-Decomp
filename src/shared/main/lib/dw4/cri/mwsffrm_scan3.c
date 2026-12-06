@@ -24,6 +24,16 @@ int MWSFD_GetFrmSync(MwsfdPly *ply)  {
     return ply->frmSync;
 }
 
+void MWSFTAG_UpdateTagInf(MwsfdPly *ply);
+
+/* Reads the tag information again when the frame starts a later concatenated file. */
+void mwsffrm_CheckAinf(MwsfdPly *ply, SfdFrameInfo *frm) {
+    if (ply->usrBuf.concatCnt < frm->concat_cnt) {
+        MWSFTAG_UpdateTagInf(ply);
+    }
+    ply->usrBuf.concatCnt = frm->concat_cnt;
+}
+
 void mwsffrm_CheckColAdjByFrm(MwsfdPly *ply) {
     int use = MWSFD_IsEnablePicUsr(ply);
 

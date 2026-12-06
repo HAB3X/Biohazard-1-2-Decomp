@@ -12,6 +12,9 @@
 #define sfply_StatPrep func_001724A8
 #define sfply_StatStby func_00172808
 #define sfply_StatStop func_00172478
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_001771B0 SFTMR_AddTsum
+#endif
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */

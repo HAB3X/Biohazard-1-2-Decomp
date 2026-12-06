@@ -10,6 +10,9 @@
 #define htci_files htg_ci_obj
 #define htci_lock htci_execserver_enter_flg
 #endif
+#ifdef VERSION_F2   /* File 2's names for these */
+#define htci_err_obj htg_ci_err_obj
+#endif
 #include "dw4/cri/cri_cvfs.h"
 #include "dw4/string.h"
 #include "dw4/cri/svm.h"

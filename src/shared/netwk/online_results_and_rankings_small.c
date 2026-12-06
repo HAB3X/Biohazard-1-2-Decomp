@@ -123,12 +123,75 @@ s32 func_005A80E0(void) {
     return 0;
 }
 
+#ifdef NON_MATCHING   /* 10 instructions: the lead-byte test keeps the byte and flag in other registers */
+extern s32 D_003065F4[];
+void func_005A7F60(void);
+char *strcpy(char *, const char *);
+u32 strlen(const char *);
+
+static inline s32 IsLead0(s8 c) {
+    return ((u8)c >= 0x80 && (u8)c < 0xA0) || ((u8)c >= 0xE0 && (u8)c < 0x100);
+}
+/* Adds a chat message to the window: a line of at most 0x40 columns counting the sender's name, the rest on the
+   next line. */
+void func_005A81D0(char *from, char *name, char *text, s32 a, s32 b, s32 c, s32 d) {
+    char buf[0x30];
+    NetChatLog *log = (NetChatLog *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100));
+    s32 width;
+    s32 room;
+    s32 n;
+
+    strcpy(log->from[log->next], from);
+    strcpy(log->name[log->next], name);
+    log->unkE80[log->next] = a;
+    log->unkEB2[log->next] = b;
+    log->unkEE4[log->next] = c;
+    log->unkF16[log->next] = d;
+    if (*from != 0) {
+        width = strlen(name) + 7 + strlen(text);
+        room = 0x40 - (strlen(name) + 0xD);
+    } else {
+        width = strlen(name) + 1 + strlen(text);
+        room = 0x40 - (strlen(name) + 1);
+    }
+    n = 0;
+    if (width > 0x40) {
+        do {
+            s8 ch = *text;
+
+            if (IsLead0(ch)) {
+                if (n + 1 >= room) {
+                    break;
+                }
+                buf[n] = ch;
+                buf[n + 1] = text[1];
+                n += 2;
+                text += 2;
+            } else {
+                text++;
+                buf[n] = ch;
+                n++;
+            }
+        } while (n < room);
+        buf[n] = 0;
+        strcpy(log->line[log->next], buf);
+        func_005A7F60();
+        log->name[log->next][0] = 0;
+        strcpy(log->line[log->next], text);
+        func_005A7F60();
+    } else {
+        strcpy(log->line[log->next], text);
+        func_005A7F60();
+    }
+}
+#endif
+
 void Lb_shop_tag_init(void) {
     memset((void *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100)), 0, 0xF48);
 }
 
-void func_005A9050();
-void func_005A9280();
+void func_005A9050(NetFrontWork *);
+void func_005A9280(NetFrontWork *);
 void func_005A8B20(s8 *);
 
 extern s32 D_003065F4[];
@@ -231,14 +294,218 @@ void connect_flow_router(u8 *o) {
     case 0:
     case 1:
     case 2:
-        func_005A9050(o);
+        func_005A9050((NetFrontWork *)o);
         break;
     case 3:
     case 4:
     case 5:
     case 6:
     case 7:
-        func_005A9280(o);
+        func_005A9280((NetFrontWork *)o);
+        break;
+    }
+}
+
+void func_001AD680(s32, s32, s32);
+void ui_sound_play_a(s32, s32);
+void ui_sound_play_b(s32, s32);
+void func_0034AAE0(void);
+s32 ui_sound_is_idle(void);
+void func_00549860(void);
+void func_00548020(void);
+void func_00544090(void);
+void func_00551170(s32);
+void reset_wait_overlay_state(u8 *);
+void play_transition_sfx(s8);
+s32 func_005A9690(NetFrontWork *, u8);
+void clr_move_work(void);
+
+/* The fade-out sound; File 2 leaves it out while func_00546100 holds. */
+#ifdef VERSION_F2
+s32 func_00546100(void);
+#define FADE_OUT_SOUND()             \
+    if (!func_00546100()) {          \
+        ui_sound_play_b(0, 0xA);     \
+    }
+#else
+#define FADE_OUT_SOUND() ui_sound_play_b(0, 0xA)
+#endif
+
+/* The connection-lost steps (unk11): fades, plays the reason's sound, leaves the lobby and closes the socket,
+   then goes back by the reason: to the memory card save (0 and 2) or out of the online mode (1). */
+void func_005A9050(NetFrontWork *w) {
+    switch (w->unk11) {
+    case 0:
+        if (w->unk94B != 0) {
+            w->unk11++;
+            func_001AD680(0, 0, 0x10);
+            FADE_OUT_SOUND();
+        } else {
+            w->unk11 = 2;
+            func_001AD680(0, 0, 0x10);
+            func_0034AAE0();
+        }
+        break;
+    case 1:
+        if (ui_sound_is_idle() != 0) {
+            func_0034AAE0();
+            func_00549860();
+            w->unk11 = 2;
+        }
+        break;
+    case 2:
+        w->unk11 = 3;
+        func_00548020();
+#ifndef VERSION_F2
+        func_00544090();
+#endif
+        reset_wait_overlay_state((u8 *)w);
+        if (w->unk94B == 1) {
+            w->unk16 = 0x10;
+            play_transition_sfx(w->unk94B);
+            ui_sound_play_a(0, 1);
+        } else {
+            w->unk16 = 1;
+        }
+        break;
+    case 3:
+        if (--w->unk16 > 0) {
+            break;
+        }
+        w->unk11 = 4;
+        /* fallthrough */
+    case 4:
+        if (func_005A9690(w, w->unk94B) != 0) {
+            w->unk11++;
+            CpInetTcpAbort(D_0031E814[0]);
+            CpInetTcpDelete(D_0031E814);
+        }
+        break;
+    case 5:
+        w->unk11++;
+        FADE_OUT_SOUND();
+        break;
+    case 6:
+        if (ui_sound_is_idle() != 0) {
+            func_00548020();
+#ifndef VERSION_F2
+            func_00544090();
+#endif
+            func_00551170(0x4C);
+            func_0034AAE0();
+            func_00549860();
+            w->unk11++;
+        }
+        break;
+    case 7:
+        if (w->unk94B == 0 || w->unk94B == 2) {
+            func_005BDD00();
+        } else if (w->unk94B == 1) {
+            D_0023BD3C = 0;
+            clr_move_work();
+        }
+        break;
+    }
+}
+
+void func_00542DD0(void);
+s32 input_pressed(s32);
+void func_001B6F00(s32);
+void func_00542BF0(s32, s32, s8, void *);
+extern char **D_005DE1F4[];
+
+/* The error screen's steps (unk11, from 3): shows the message, leaves the lobby, closes the socket, waits for the
+   decide button (kind 7 waits 0x5A frames instead) and goes back to the memory card save or out of online mode. */
+void func_005A9280(NetFrontWork *w) {
+    switch (w->unk11) {
+    case 0:
+        w->unk11++;
+        func_001AD680(0, 0, 0x10);
+        func_00542DD0();
+        ui_sound_play_a(0, 1);
+        w->unk11 = 4;
+        break;
+    case 1:
+        w->unk11++;
+        func_00548020();
+        func_00544090();
+        func_0034AAE0();
+        func_00549860();
+        break;
+    case 2:
+        w->unk11++;
+        w->unk456 = 0;
+        break;
+    case 3:
+        w->unk456 = 1;
+        w->unk11++;
+        ui_sound_play_a(0, 1);
+        break;
+    case 4:
+        w->unk11++;
+        reset_wait_overlay_state((u8 *)w);
+        break;
+    case 5:
+        w->unk11++;
+        func_00548020();
+        func_00544090();
+        w->unk16 = 0x10;
+        play_transition_sfx(w->unk94B);
+        break;
+    case 6:
+        if (--w->unk16 > 0) {
+            break;
+        }
+        w->unk11 = 7;
+        /* fallthrough */
+    case 7:
+        if (func_005A9690(w, w->unk94B) != 0) {
+            if (w->unk94B == 7) {
+                w->unk11 = 9;
+                w->unk16 = 0x5A;
+            } else {
+                w->unk11++;
+            }
+            CpInetTcpAbort(D_0031E814[0]);
+            CpInetTcpDelete(D_0031E814);
+        }
+        break;
+    case 8:
+        if (input_pressed(0x20) != 0) {
+            w->unk11 = 0xA;
+            func_001B6F00(1);
+            ui_sound_play_b(0, 0xA);
+        }
+        if ((u32)(w->unk94B - 3) <= 1 || w->unk94B == 6) {
+            ui_draw_set_color(4);
+            func_00542BF0(0xD2, 0x11B, 2, D_005DE1F4[0][0]);
+        }
+        break;
+    case 9:
+        if (--w->unk16 <= 0) {
+            w->unk11++;
+            ui_sound_play_b(0, 0xA);
+        }
+        break;
+    case 10:
+        if (ui_sound_is_idle() != 0) {
+            func_00548020();
+            func_00544090();
+            func_00551170(0x4C);
+            func_0034AAE0();
+            w->unk11++;
+            w->unk16 = 4;
+        }
+        break;
+    case 11:
+        if (--w->unk16 <= 0) {
+            if (w->unk94B == 7) {
+                func_005BDD00();
+            } else {
+                D_0023BD3C = 0;
+                clr_move_work();
+            }
+        }
         break;
     }
 }
@@ -272,7 +539,7 @@ s32 func_005A9690(NetFrontWork *w, u8 kind) {
         case 2:
         case 7:
             w->unk429 = 2;
-            w->unk42B = 0x1F;
+            w->unk42B = BY_GAME(0x1F, 0x20);
             cnLBS_LogoutLobbyServer(func_005A98C0);
             break;
         case 1:
@@ -280,7 +547,7 @@ s32 func_005A9690(NetFrontWork *w, u8 kind) {
         case 4:
         case 5:
             w->unk429 = 2;
-            w->unk42B = 0x1F;
+            w->unk42B = BY_GAME(0x1F, 0x20);
             LobbyReq_LobbyLeave(func_005A98C0);
             break;
         case 6:
@@ -586,6 +853,52 @@ void func_005AB6A0();
 void func_005B68B0();
 void func_005B97E0();
 /* Runs the step byte 0x1 of o selects. */
+#ifdef VERSION_F2
+/* File 2's room screens use its own steps. */
+s32 func_00542890(u8 *w);
+void func_005A4180(u8 *w);
+void func_005A5AA0(u8 *w);
+void func_005B1B40(u8 *w);
+s32 func_005CFB40(u8 *w);
+void func_005CFAD0(u8 *w, s32 on);
+s32 charsel_room_task_dispatch(u8 *w);
+void charsel_task_reset(u8 *w);
+void member_op23_task_dispatch(u8 *w);
+s32 playerlist_ui_dispatch(void);
+void func_005AB620(u8 *o) {
+    s32 r;
+
+    if (func_00542890(o) == 0) {
+        switch (*(s8 *)(o + 0x1)) {
+        case 0:
+            func_005A5AA0(o);
+            break;
+        case 2:
+            if (func_005CFB40(o) != 0) {
+                func_005CFAD0(o, 0);
+            }
+            break;
+        case 3:
+            r = charsel_room_task_dispatch(o);
+            if (r == 1 || r == -2) {
+                charsel_task_reset(o);
+            }
+            break;
+        case 1:
+            func_005B1B40(o);
+            break;
+        case 9:
+            member_op23_task_dispatch(o);
+            break;
+        case 10:
+            if (playerlist_ui_dispatch() != 0) {
+                func_005A4180(o);
+            }
+            break;
+        }
+    }
+}
+#else
 void func_005AB620(u8 *o) {
     switch (*(s8 *)(o + 0x1)) {
     case 0:
@@ -602,6 +915,7 @@ void func_005AB620(u8 *o) {
         break;
     }
 }
+#endif
 
 void func_005AD680();
 void func_005AD980();
@@ -613,7 +927,7 @@ void func_005AE450();
 
 typedef struct { s16 a, b, c; } NetTabDef;
 extern NetTabDef D_005E97B0[];
-void func_005ABAB0();
+void func_005ABAB0(NetWidget *o);
 void spawn_menu_widgets_from_table();
 void func_0054F080(s32, s32, void *);
 void func_005AB360(void);
@@ -655,6 +969,63 @@ void set_prompt_state(s32);
 
 /* Step 1 of joining a room: the plaza list's cursor (unk444, unk445); circle goes on by the chosen plaza's state
    (D_0062960E): 3 to room entry, 1 to the plaza, else the state's prompt (D_005E97D8); cross goes back. */
+extern NetListLine *D_005DDFC0[];
+extern u16 D_0062DB5E[];
+extern s8 D_0062E230[], D_0062E777[];
+extern u8 D_0062EBB0[];
+extern char D_005FA380[], D_005FA388[];
+void ui_draw_set_size(s32);
+void func_005A8650(s32);
+int sprintf(char *, const char *, ...);
+
+/* The member list's widgets: with unk2 0 the floor's name and how many of its members are marked; with unk2 1 the
+   chat window's arrow. */
+void func_005ABAB0(NetWidget *o) {
+    char buf[0x50];
+    NetListLine *line;
+    s32 count;
+    s32 marked;
+    u8 kind;
+    s32 i;
+
+    switch (o->unk4) {
+    case 0:
+        o->unk4++;
+        /* fallthrough */
+    case 1:
+        kind = o->unk2;
+        if (kind == 0) {
+            line = D_005DDFC0[0];
+            ui_draw_set_size(line[0].size);
+            ui_draw_set_color((s8)line[0].unk2);
+            sprintf(buf, D_005FA380, D_0062DB5E[0], line[0].text);
+            func_00542BF0(line[0].x, line[0].y, line[0].align, buf);
+            ui_draw_set_size(line[1].size);
+            ui_draw_set_color((s8)line[1].unk2);
+            count = D_0062EBB0[0];
+            for (i = 0, marked = 0; i < count; i++) {
+                if (((u8 *)D_0062E230)[i * 0x9D + 0x984] != 0) {
+                    marked++;
+                }
+            }
+            sprintf(buf, D_005FA388, marked, i);
+            func_00542BF0(line[1].x, line[1].y, line[1].align, buf);
+            func_005A8650(0);
+        } else if ((u8)(s32)kind == 1) {
+            if (D_0062E777[0] != 0) {
+                o->unk1 = 0;
+            } else {
+                o->unk1 = 1;
+                o->unk22 = 0x35;
+            }
+        }
+        break;
+    case 2:
+        func_005480D0(o);
+        break;
+    }
+}
+
 void func_005AC490(NetFrontWork *w) {
     s32 row;
 
@@ -871,6 +1242,64 @@ int cnLBS_Send_UserMiniData();
 
 /* Step 3 of making a room: sends our short record, makes the room from the search screen's name, password and
    picks, sets its attributes (scenario and, by D_003065A1, bit 16 or 17) and waits (func_005B1820). */
+#ifdef VERSION_F2
+/* File 2 sends the attributes before it makes the room. */
+void func_00555FB0(void *, s32, void (*)());
+void func_005AC770(void);
+void func_005AA770();
+void func_005AA7C0();
+void func_005ACEE0(NetFrontWork *w) {
+    NetListView *v = (NetListView *)w;
+    NetMiniData *d;
+    NetRoomMake make;
+    u32 attr;
+    s32 i;
+
+    switch (w->unk10) {
+    case 0:
+        w->unk10 = 1;
+        timeout_counter_reset();
+        w->unk42B = 0xD;
+        d = (NetMiniData *)((u8 *)w + 0x1C40);
+        memset(d, 0, sizeof(NetMiniData));
+        func_00822A30(d);
+        /* match: as File 1, the entry read through the byte view */
+        d->id = v->e[*(s16 *)&D_0062E230[4]].id;
+        d->kind = (s8)v->e[*(s16 *)&D_0062E230[4]].kind;
+        d->sub = (s8)v->e[*(s16 *)&D_0062E230[4]].sub;
+        d->scenario = D_00306645[0];
+        func_00555FB0(d, sizeof(NetMiniData), func_005AFA90);
+        break;
+    case 2:
+        timeout_counter_reset();
+        w->unk42B = 0xE;
+        attr = D_003065A1[0] == 2 ? 0x20000 : 0x10000;
+        attr |= D_00306645[0] << 20;
+        func_0055B230(attr | w->unk6, (int)func_005AA7C0);
+        w->unk10 = 3;
+        break;
+    case 4:
+        w->unk10 = 5;
+        timeout_counter_reset();
+        w->unk42B = 0xC;
+        strcpy(make.name, (char *)D_005FFF52);
+        strcpy(make.pass, (char *)D_005FFF42);
+        for (i = 0; i < D_005FFF94[0]; i++) {
+            make.pick[i] = ((NetFoundRoom *)(D_005FFF40 + i * 0x14A8))->unk9A;
+        }
+        create_slot_sm_arm(&make, func_005AA770);
+        break;
+    case 6:
+        func_005AC770();
+        break;
+    case 1:
+    case 3:
+    case 5:
+        timeout_counter_tick();
+        break;
+    }
+}
+#else
 void func_005ACEE0(NetFrontWork *w) {
     NetListView *v = (NetListView *)w;
     NetMiniData *d;
@@ -922,6 +1351,7 @@ void func_005ACEE0(NetFrontWork *w) {
         break;
     }
 }
+#endif
 
 void func_005AD5D0(s8 *w) {
     switch (w[0xF]) {
@@ -1058,6 +1488,77 @@ void func_001B6F00(s32);
 
 /* The scenario list screen: its entry cursor and page tabs (unk11), 0x200 for the details page, 0x10 back to the
    room list. */
+#ifdef VERSION_F2
+/* File 2 opens the chosen room's page at once (func_005A88F0) and reads both shoulder buttons apart. */
+s32 func_005AEA60(void);
+s32 func_005A88F0(NetFrontWork *w, s32 row);
+void func_005A8B70(NetFrontWork *w);
+void func_005AD980(NetFrontWork *w) {
+    switch (w->unk10) {
+    case 0:
+        w->unk10++;
+        w->unk11 = 1;
+        w->unk428 = 0;
+        func_005AFDC0(w->unk11);
+        w->unk8D0[9] = 0;
+        if (func_005A88F0(w, w->unk4) != 0) {
+            w->unkF = 8;
+            w->unk10 = 0;
+        } else {
+            func_005A8B70(w);
+        }
+        break;
+    case 1:
+        if (func_005AEA60() != 0) {
+            w->unkF = 4;
+            w->unk10 = 0;
+        } else if (cursor_nav_byte((s8 *)&w->unk8D0[9], 1, 2) == 0) {
+            if (input_pressed(0x10) != 0) {
+                w->unkE = 1;
+                w->unkF = 0;
+                w->unk10 = 0;
+                w->unk11 = 0;
+                w->unk444 = 0;
+                w->unk445 = 0;
+                w->unk94C = 1;
+                func_005AEE70();
+            } else if (input_pressed(0x800) != 0 || input_pressed(0x400) != 0) {
+                w->unk11 ^= 1;
+                func_005AFDC0(w->unk11);
+            } else if (input_pressed(0x200) != 0) {
+                w->unk10++;
+                w->unk11 = 0;
+                func_005AFDC0(3);
+            } else if ((s8)w->unk8D0[9] == 0) {
+                if (cursor_nav_byte((s8 *)&w->unk4, (u8)(((NetListView *)w)->count - 1), 1) == 0) {
+                    if (input_pressed(0x200) != 0) {
+                        w->unk10++;
+                        w->unk11 = 0;
+                        func_005AFDC0(3);
+                    }
+                } else {
+                    func_005A8B70(w);
+                }
+            } else if (input_pressed(0x20) != 0) {
+                w->unkF++;
+                w->unk10 = 0;
+                w->unk11 = 0;
+                func_001B6F00(1);
+            }
+        }
+        break;
+    case 2:
+        if (func_005AEA60() != 0) {
+            w->unkF = 4;
+            w->unk10 = 0;
+        } else if (input_pressed(0x210) != 0) {
+            w->unk10 = 0;
+            w->unk11 = 0;
+        }
+        break;
+    }
+}
+#else
 void func_005AD980(NetFrontWork *w) {
     s16 prev;
 
@@ -1121,6 +1622,7 @@ void func_005AD980(NetFrontWork *w) {
         break;
     }
 }
+#endif
 
 /* the id table D_00358F00 ends with id 999; ids there are stored minus 1 */
 s32 lookup_id_to_byte(s32 id) {
@@ -1184,6 +1686,95 @@ extern s8 D_0062E230[];
 
 /* Enters the chosen room: sends our short record (func_00822A30 and the entry's settings), asks to enter and waits
    up to 0x708 frames for the answer (unk979: 0 yes, 1 no). */
+#ifdef VERSION_F2
+/* File 2 sends the record with its own call and has more steps. */
+s32 func_005AEA60(void);
+void func_00555FB0(void *, s32, void (*)());
+void func_005AC770(void);
+void func_005AAA40();
+s32 cnLbc_CheckInFloorOrder(s32);
+void func_005AE130(u8 *b) {
+    NetFrontWork *w = (NetFrontWork *)b;
+    NetListView *v = (NetListView *)b;
+    NetMiniData *d;
+
+    switch (w->unk10) {
+    case 0:
+        w->unk10 = 1;
+        timeout_counter_reset();
+        w->unk42B = 0xD;
+        d = (NetMiniData *)(b + 0x1C40);
+        memset(d, 0, sizeof(NetMiniData));
+        func_00822A30(d);
+        /* match: as File 1, the entry read through the byte view */
+        d->id = v->e[*(s16 *)&D_0062E230[4]].id;
+        d->kind = (s8)v->e[*(s16 *)&D_0062E230[4]].kind;
+        d->sub = (s8)v->e[*(s16 *)&D_0062E230[4]].sub;
+        d->scenario = D_00306645[0];
+        func_00555FB0(d, sizeof(NetMiniData), func_005AFA90);
+        /* fallthrough */
+    case 1:
+        timeout_counter_tick();
+        break;
+    case 2:
+        w->unk10++;
+        timeout_counter_reset();
+        w->unk42B = 0x11;
+        w->unk974 = 0x708;
+        w->unk979 = -1;
+        cnLBS_RoomEntry((u16)cnLbc_CheckInFloorOrder(2), D_005FFF42, func_005AFD40);
+        break;
+    case 3:
+    case 6:
+    case 9:
+        timeout_counter_tick();
+        break;
+    case 4:
+        if (func_005AEA60() != 0) {
+            w->unkF = 3;
+            w->unk10 = 8;
+            w->unk11 = 0;
+            break;
+        }
+        w->unk974--;
+        if (w->unk979 == 0) {
+            func_005AC770();
+        } else if (w->unk979 == 1) {
+            w->unk10++;
+        } else if (w->unk979 == 2) {
+            w->unkF = 3;
+            w->unk10 = 8;
+            w->unk11 = 1;
+        } else if (w->unk974 <= 0) {
+            w->unk10++;
+        }
+        break;
+    case 5:
+    case 8:
+        w->unk10++;
+        timeout_counter_reset();
+        w->unk42B = 0x14;
+        func_0055B020(func_005AAA40);
+        break;
+    case 7:
+        w->unkF = 0;
+        w->unk10 = 0;
+        w->unk11 = 0;
+        w->unk979 = -1;
+        break;
+    case 10:
+        if (w->unk11 == 0) {
+            w->unkF = 4;
+        } else {
+            w->unkF = 7;
+        }
+        w->unk10 = 0;
+        w->unk11 = 0;
+        w->unk979 = -1;
+        break;
+    }
+}
+#else
 void func_005AE130(u8 *b) {
     NetFrontWork *w = (NetFrontWork *)b;
     NetListView *v = (NetListView *)b;
@@ -1236,7 +1827,20 @@ void func_005AE130(u8 *b) {
         break;
     }
 }
+#endif
 
+#ifdef VERSION_F2
+/* File 2 goes straight on: its rooms are not tied to a scenario file. */
+void func_005AE300(NetFrontWork *w) {
+    if (func_005AEA60() != 0) {
+        w->unkF = 4;
+        w->unk10 = 0;
+    } else {
+        w->unkF++;
+        w->unk10 = 0;
+    }
+}
+#else
 void func_005AE300(NetFrontWork *w) {
     u32 scenario;
     s32 n;
@@ -1279,6 +1883,7 @@ void func_005AE300(NetFrontWork *w) {
         break;
     }
 }
+#endif
 
 extern u8 D_003065A1[];
 extern NetRoomAttr D_00629614[];
@@ -2206,6 +2811,43 @@ void prepare_ctx_state_machine(u8 *, s32);
 void func_005B68B0(u8 *);
 void func_005A9930(u8 *);
 
+#ifdef VERSION_F2
+void lobby_substate_dispatch(u8 *w);
+void prepare_ctx_state_machine(u8 *w, s32 other);
+void func_005B1920(u8 *w) {
+    s32 r;
+
+    if (func_00542890(w) == 0) {
+        switch (*(s8 *)(w + 1)) {
+        case 0:
+            lobby_substate_dispatch(w);
+            break;
+        case 1:
+            func_005B1B40(w);
+            break;
+        case 7:
+            prepare_ctx_state_machine(w, 0);
+            break;
+        case 6:
+            prepare_ctx_state_machine(w, 1);
+            break;
+        case 3:
+            r = charsel_room_task_dispatch(w);
+            if (r == 1 || r == -2) {
+                charsel_task_reset(w);
+                w[0xF] = 6;
+            }
+            break;
+        case 10:
+            if (playerlist_ui_dispatch() != 0) {
+                func_005A4180(w);
+                w[0xF] = 6;
+            }
+            break;
+        }
+    }
+}
+#else
 void func_005B1920(u8 *w) {
     if (func_00542890(w) == 0) {
         switch (*(s8 *)(w + 1)) {
@@ -2230,6 +2872,7 @@ void func_005B1920(u8 *w) {
         }
     }
 }
+#endif
 
 /* Runs the step byte 0xf of o selects. */
 void lobby_substate_dispatch(u8 *o) {
@@ -2643,7 +3286,7 @@ void func_005B2380(NetFrontWork *w) {
     NetListedView *l = (NetListedView *)w;
     s32 n;
 
-    if ((s8)w->unk94E != 0) {
+    if (w->unk94E != 0) {
         cursor_nav_byte(&l->choice, 3, 3);
         if (input_pressed(0x20) != 0) {
             switch (l->choice) {
@@ -3109,7 +3752,7 @@ void func_005B4430(NetFrontWork *w) {
     }
     menu->unk0 = 1;
     menu->unk1 = 1;
-    if ((s8)w->unk94E != 0) {
+    if (w->unk94E != 0) {
         menu->unk22 = 0x51;
         func_0054F080(9, 2, &l->choice);
     } else {
@@ -3117,7 +3760,7 @@ void func_005B4430(NetFrontWork *w) {
         func_0054F080(0xA, 2, &l->choice);
     }
     menu->unk30 = 1;
-    if ((s8)w->unk94E != 0) {
+    if (w->unk94E != 0) {
         l->choice = 1;
         spawn_menu_widgets_from_table(0xE, 0, (u8 *)&l->choice, 4);
     } else {
@@ -3203,7 +3846,7 @@ void func_005B45B0(NetFrontWork *w) {
     }
     menu->unk0 = 1;
     menu->unk1 = 1;
-    if ((s8)w->unk94E != 0) {
+    if (w->unk94E != 0) {
         menu->unk22 = 0x51;
         func_0054F080(7, 2, &l->choice);
     } else {
@@ -3211,7 +3854,7 @@ void func_005B45B0(NetFrontWork *w) {
         func_0054F080(8, 2, &l->choice);
     }
     menu->unk30 = 1;
-    if ((s8)w->unk94E != 0) {
+    if (w->unk94E != 0) {
         l->choice = 1;
         spawn_menu_widgets_from_table(0x1E, 0, (u8 *)&l->choice, 4);
     } else {
@@ -3237,6 +3880,72 @@ void func_005B45B0(NetFrontWork *w) {
 }
 
 /* The room detail page after choosing a room: its text, our menu and the two side panels. */
+#ifdef VERSION_F2
+/* File 2's menu has no room picture, and adds the chat lines. */
+void func_005B01C0();
+void func_005B1930();
+void chatlog_spawn_line_objs(s32);
+void func_005B4D60(NetFrontWork *w) {
+    NetListedView *l = (NetListedView *)w;
+    NetWidget *o;
+
+    w->unk43D = -1;
+    l->choice = l->unk8D8;
+    func_00548020();
+    o = (NetWidget *)func_00548050();
+    if (o == NULL) {
+        return;
+    }
+    o->unk0 = 1;
+    o->unk1 = 1;
+    o->unk22 = 0x8A;
+    o->unk30 = 1;
+    o->unk2 = 0;
+    o->unkC = (void *)func_005B01C0;
+    o = (NetWidget *)func_00548050();
+    if (o == NULL) {
+        return;
+    }
+    o->unk0 = 1;
+    o->unk1 = 1;
+    o->unk22 = 0x8A;
+    func_0054F080(0xC, 3, &l->choice);
+    l->choice = 0;
+    spawn_menu_widgets_from_table(0x1B, 0, (u8 *)&l->choice, 3);
+    o = (NetWidget *)func_00548050();
+    if (o == NULL) {
+        return;
+    }
+    o->unk0 = 1;
+    o->unk1 = 1;
+    o->unk22 = 0x37;
+    o->unk30 = 0;
+    o->unk34 = -0x1A;
+    o->unkC = (void *)func_005B5330;
+    o->unk3 = 1;
+    o = (NetWidget *)func_00548050();
+    if (o == NULL) {
+        return;
+    }
+    o->unk0 = 1;
+    o->unk1 = 1;
+    o->unk30 = 0;
+    o->unk34 = -0x1A;
+    o->unkC = (void *)func_005B6670;
+    o->unk3 = 1;
+    o = (NetWidget *)func_00548050();
+    if (o == NULL) {
+        return;
+    }
+    o->unk0 = 1;
+    o->unk1 = 1;
+    o->unk30 = 0;
+    o->unk2 = 0;
+    o->unkC = (void *)func_005B1930;
+    chatlog_spawn_line_objs(1);
+    func_00552740();
+}
+#else
 void func_005B4D60(NetFrontWork *w) {
     NetListedView *l = (NetListedView *)w;
     NetWidget *o;
@@ -3297,6 +4006,7 @@ void func_005B4D60(NetFrontWork *w) {
     func_005A8AA0(1);
     func_00552740();
 }
+#endif
 
 void func_00548020(void);
 void func_005AB360(void);
@@ -3410,6 +4120,88 @@ u8 *emit_display_list_line(u8 *o, s16 kind, char *s) {
     }
     D_0062EBAA[0]++;
     return o + 0x80;
+}
+
+extern s16 D_005E9AD0[];    /* a texture per scenario, three sub-scenarios each */
+
+/* A name of the scrolling name list, in the match work at 0xDC688. */
+typedef struct {
+    s16 color;
+    char name[0x7E];
+} NetNameRow;
+extern s8 D_0062EBAA[], D_0062EBAE[];
+void ui_draw_set_size(s32);
+
+/* Draws up to nine names of the list from the first one shown, each in its colour. */
+void draw_scrolling_name_list(void) {
+    s32 count;
+    NetNameRow *row;
+    s32 i;
+
+    ui_draw_set_size(0x12);
+    row = (NetNameRow *)(D_003065F4[0] + BY_GAME(0xDC688, 0xC7148));
+    row += D_0062EBAE[0];
+    count = D_0062EBAA[0];
+    if (count > 9) {
+        count = 9;
+    }
+    for (i = 0; i < count; i++, row++) {
+        ui_draw_set_color(row->color);
+        func_00542BF0(0x34, i * 0x14 + 0x92, 0, row->name);
+    }
+}
+
+void func_005B6760(s8 *w) {
+    NetMiniData *info = (NetMiniData *)(D_003065F4[0] + BY_GAME(0xDD6C0, 0xC9180));
+    s32 kind;
+    s32 side;
+    s16 x;
+    s16 width;
+
+    switch (w[4]) {
+    case 0:
+        w[4]++;
+        w[1] = 1;
+        w[3] = 0;
+    case 1:
+        if (info->kind == 0) {
+            kind = info->id;
+            side = info->sub;
+            width = D_005E9AD0[side + kind * 3];
+            switch (kind) {
+            case 0: case 1: case 4: case 5: case 6:
+                *(s16 *)(w + 0x26) = 0x35;
+                break;
+            case 2:
+                if (side != 0) {
+                    *(s16 *)(w + 0x26) = 0x31;
+                } else {
+                    *(s16 *)(w + 0x26) = 0x3A;
+                }
+                break;
+            case 3:
+                if (side != 0) {
+                    *(s16 *)(w + 0x26) = 0x44;
+                } else {
+                    *(s16 *)(w + 0x26) = 0x2A;
+                }
+                break;
+            case 7:
+                if (side != 0) {
+                    *(s16 *)(w + 0x26) = 0x3A;
+                } else {
+                    *(s16 *)(w + 0x26) = 0x35;
+                }
+                break;
+            }
+        } else {
+            *(s16 *)(w + 0x26) = 0x31;
+            width = 0xB8;
+        }
+        *(s16 *)(w + 0x28) = 0xE5;
+        *(s16 *)(w + 0x22) = width;
+        break;
+    }
 }
 
 void func_005B6880(u8 *o) {
@@ -3888,7 +4680,16 @@ void func_005B82F0();
 void func_005B8340();
 void func_005B8380();
 void func_005B8400();
-void func_005B8510();
+/* The state of a screen waiting to enter the chosen room (func_005B8510's second argument). */
+typedef struct {
+    u8 unk0[2];
+    s8 step;                        /* 0x2 */
+    u8 unk3[0x11];
+    s16 msg;                        /* 0x14: the message when entry is refused */
+    u8 unk16[2];
+    s32 wait;                       /* 0x18 */
+} RoomEnterStep;
+void func_005B8510(NetFrontWork *, RoomEnterStep *);
 
 s32 func_005B8030(void *w, s8 *p) {
     switch (p[1]) {
@@ -3911,7 +4712,7 @@ s32 func_005B8030(void *w, s8 *p) {
         func_005B8400();
         break;
     case 6:
-        func_005B8510();
+        func_005B8510((NetFrontWork *)w, (RoomEnterStep *)p);
         break;
     }
     return -1;
@@ -4024,6 +4825,108 @@ void func_005B8380(u8 *w, s8 *p) {
     case 2:
         p[1] = 6;
         p[2] = 0;
+        break;
+    }
+}
+
+extern u16 D_0062F1DC[];
+void func_005B87F0(NetResult);
+void func_005B8890(NetResult);
+s32 cnLBS_Read_RoomAllocation();
+void func_005B8C80(NetFrontWork *);
+void func_005AC0C0(void);
+
+/* Asks for the chosen room's allocation and checks its attributes against this disc and scenario file, then waits
+   up to 0x708 frames for the answer; refusals show a message and go back (func_005AC0C0). */
+void func_005B8510(NetFrontWork *w, RoomEnterStep *s) {
+    s32 attr;
+    u32 disc;
+
+    switch (s->step) {
+    case 0:
+        timeout_counter_reset();
+        w->unk42B = 8;
+        cnLBS_Read_RoomAllocation(0, 0x80, func_005B87F0);
+        s->step++;
+        break;
+    case 1:
+        timeout_counter_tick();
+        break;
+    case 2:
+        cnLbc_CheckInFloorOrder(2);
+        cnLBS_Get_RoomProperty(D_0062F1DC[0], &attr);
+        if (w->unk0 != 4 || w->unkFAC == 0) {
+            s->step = 4;
+            s->msg = 0xAA;
+            break;
+        }
+        disc = (u32)(attr & 0xF00000) >> 20;
+        if (disc != D_00306645[0]) {
+            s->step = 4;
+            s->msg = 0xA5;
+            w->unk49D = disc;
+            break;
+        }
+        if (attr & 0x10000) {
+            if (D_003065A1[0] == 2) {
+                s->step = 4;
+                s->msg = 0xA8;
+                break;
+            }
+        } else if ((attr & 0x20000) && D_003065A1[0] != 2) {
+            s->step = 4;
+            s->msg = 0xA6;
+            break;
+        }
+        s->step++;
+        w->unk974 = 0x708;
+        break;
+    case 3:
+        w->unk974--;
+        if (w->unk979 == 0) {
+            func_005B8C80(w);
+        } else if ((s8)(s32)w->unk979 == 1) {
+            s->step = 4;
+            s->msg = 0xA9;
+        } else if (w->unk974 <= 0) {
+            s->step = 4;
+            s->msg = 0xA9;
+        }
+        break;
+    case 4:
+        s->step++;
+        s->wait = 4;
+        func_00551170(0x4C);
+        break;
+    case 5:
+        s->wait--;
+        if (s->wait <= 0) {
+            s->step++;
+            s->wait = 0x88;
+            func_00550EC0((s8)s->msg);
+            timeout_counter_reset();
+            w->unk42B = 0x13;
+            func_0055B020(func_005B8890);
+        }
+        break;
+    case 6:
+        timeout_counter_tick();
+        break;
+    case 7:
+        s->wait--;
+        if (s->wait <= 0) {
+            s->step++;
+            func_00551170(0x4C);
+        }
+        break;
+    case 8:
+        s->wait--;
+        if (s->wait <= 0) {
+            s->step++;
+        }
+        break;
+    case 9:
+        func_005AC0C0();
         break;
     }
 }
@@ -4201,6 +5104,61 @@ void func_00542BF0(s32, s32, s8, void *);
 
 /* The friend list: its title (D_005DDD14) and up to 7 rows of name, comment, number and the friend's s32 at 0x18,
    from row D_0062EB00[7], the chosen one (D_0062EB06) lit. */
+extern s8 D_0062E230[], D_0062EB0C[];
+extern char D_0062F13A[], D_0062F142[];
+extern s16 D_005E9C00[][2];
+extern char **D_005DE234[], **D_005DE23C[], **D_005DE240[];
+void func_001B6310(const char *, char *);
+void func_0054FFC0(f32, f32, f32, u8 *);
+
+/* Draws a message's screen: the sender, the date and subject, then the body, four lines of 0x30 columns or the
+   page func_0054FFC0 draws. */
+void func_005B8DD0(void) {
+    char buf[0x80];
+    u8 *w = (u8 *)D_0062E230;
+    s32 i;
+    s32 n;
+
+    ui_draw_set_size(0x14);
+    ui_draw_set_color(0);
+    ui_draw_set_size(0x10);
+    func_00542BF0(D_005E9C00[0][0], D_005E9C00[0][1], 0, D_005DE234[0][0]);
+    ui_draw_set_size(0x12);
+    ui_draw_set_color(0x10);
+    func_001B6310(D_0062F13A, buf);
+    func_00542BF0(D_005E9C00[0][0] + 0x34, D_005E9C00[0][1] + 2, 0, buf);
+    ui_draw_set_color(0);
+    ui_draw_set_size(0x10);
+    func_00542BF0(D_005E9C00[1][0], D_005E9C00[1][1], 0, D_005DE23C[0][0]);
+    ui_draw_set_color(0x11);
+    ui_draw_set_size(0x12);
+    strlen(D_0062F142);
+    func_00542BF0(D_005E9C00[1][0] + 0x34, D_005E9C00[1][1] + 2, 0, D_0062F142);
+    ui_draw_set_color(0);
+    ui_draw_set_size(0x10);
+    func_00542BF0(D_005E9C00[3][0], D_005E9C00[3][1], 0, D_005DE240[0][0]);
+    if (D_0062EB0C[0] == 0) {
+        ui_draw_set_color(0);
+        ui_draw_set_size(0x14);
+        n = strlen((char *)w + 0xF26);
+        for (i = 0; i < 4; i++) {
+            memset(buf, 0, 0x80);
+            if (n <= 0) {
+                break;
+            }
+            if (n < 0x30) {
+                strncpy(buf, (char *)w + i * 0x30 + 0xF26, n);
+            } else {
+                strncpy(buf, (char *)w + i * 0x30 + 0xF26, 0x30);
+            }
+            n -= 0x30;
+            func_00542BF0(D_005E9C00[2][0], D_005E9C00[2][1] + 22.0f * i, 0, buf);
+        }
+    } else {
+        func_0054FFC0(70.0f, 136.0f, 0.0f, w + 0xFB0);
+    }
+}
+
 void func_005B9040(void) {
     u8 *title = D_005DDD14[0];
     char buf[0x80];
@@ -5717,6 +6675,50 @@ void func_001B6F00(s32);
 
 /* The mail folder menu (D_0023C1DC folders listed in D_006A7CD0): 0x20 opens the chosen one when it holds mail
    (its count at D_008B5BB0 + 0x266C), 0x10 goes back; answers 0 once opened, -2 on leaving, -1 meanwhile. */
+#ifdef VERSION_F2
+/* File 2 lists the folders in order (their count in D_0023C0C0) rather than through D_006A7CD0. */
+extern u8 D_0023C0C0;
+/* File 2's folder cursor is the byte after File 1's. */
+s32 func_005BD590(s8 *screen, s8 *state) {
+    NetFrontWork *w = (NetFrontWork *)screen;
+    NetFriendMenu *m = (NetFriendMenu *)state;
+
+    (*(s16 *)(state + 0x14))++;
+    switch (m->step) {
+    case 0:
+        cursor_nav_byte((s8 *)&m->unk7[0], (u8)(D_0023C0C0 - 1), 1);
+        if (input_pressed(0x20) != 0) {
+            if (atoi(D_008B5BB0 + (s8)m->unk7[0] * 0x21 + 0x266C) != 0) {
+                m->step++;
+                D_008B90A3[0] = 0;
+                func_001B6F00(1);
+                w->unk450 = 0;
+                m->wait = 8;
+            } else {
+                func_001B6F00(2);
+            }
+        } else if (input_pressed(0x10) != 0) {
+            m->screen = 4;
+            m->step = 0;
+            func_001B6F00(2);
+        }
+        break;
+    case 1:
+        m->wait--;
+        if (m->wait < 0) {
+            return 0;
+        }
+        break;
+    case 2:
+        m->wait--;
+        if (m->wait < 0) {
+            return -2;
+        }
+        break;
+    }
+    return -1;
+}
+#else
 s32 func_005BD590(s8 *screen, s8 *state) {
     NetFrontWork *w = (NetFrontWork *)screen;
     NetFriendMenu *m = (NetFriendMenu *)state;
@@ -5756,6 +6758,7 @@ s32 func_005BD590(s8 *screen, s8 *state) {
     }
     return -1;
 }
+#endif
 
 s32 input_pressed(s32);
 void func_001B6F00(s32);
@@ -6042,28 +7045,39 @@ void func_005BDD20(void) {
     }
 }
 
+#ifdef VERSION_F2
+extern s32 D_0062E348[];
+void func_005BE050(s32 *arg0) {
+    *arg0 = D_0062E348[0];
+}
+#else
 void func_005BE050(s32 *arg0) {
     *arg0 = 0xD2F0;
 }
+#endif
 
 void func_823FD0(void);
+#ifdef VERSION_F2
+void func_823FF0(s8, s8, s8, u8 *, u8 *);
+#else
 void func_823FF0(s8, u8, s8, u8 *, u8 *);
+#endif
 extern s16 D_008B90A8[];
 extern s8 D_008B90AA[], D_008B90A7[], D_008B90AB[];
 
+/* The match room's chosen member data to netaq's lbShop entries, and the list's three settings to D_008B90A8. */
+#define MATCH(i) (((NetListedView *)w)->match[i])
 void func_005BE060(u8 *w) {
     s32 i;
 
     func_823FD0();
-    for (i = 0; i < w[0x960]; i++) {
-        u8 *e = w + i * 0x3A8;
-
-        func_823FF0(i, e[0x1E68], *(s8 *)(e + 0x1E6A), e + 0x1D84, e + 0x1D8C);
+    for (i = 0; i < ((NetFrontWork *)w)->unk960; i++) {
+        func_823FF0(i, MATCH(i).info[0xC8], *(s8 *)&MATCH(i).info[0xCA], (u8 *)MATCH(i).name, (u8 *)MATCH(i).unk288);
     }
-    D_008B90A8[0] = *(s16 *)(w + 0x1AC0);
-    D_008B90AA[0] = *(s16 *)(w + 0x1AC2);
-    D_008B90A7[0] = *(s16 *)(w + 0x1AC4);
-    D_008B90AB[0] = *(s16 *)(w + 6);
+    D_008B90A8[0] = ((NetListedView *)w)->unk1AC0;
+    D_008B90AA[0] = ((NetListedView *)w)->unk1AC2;
+    D_008B90A7[0] = ((NetListedView *)w)->unk1AC4;
+    D_008B90AB[0] = ((NetFrontWork *)w)->unk6;
 }
 
 s8 func_005BE100(void) {
@@ -7064,6 +8078,9 @@ void func_005AAB20(s8 *w) {
 }
 
 /* The caption beside the chosen button. */
+#ifdef VERSION_F2
+void ui_draw_set_size(s32);
+#endif
 void func_005A9570(s32 other, u8 kind) {
     f32 y;
 
@@ -7080,6 +8097,9 @@ void func_005A9570(s32 other, u8 kind) {
             return;
         }
         ui_draw_set_color(4);
+#ifdef VERSION_F2
+        ui_draw_set_size(0x14);
+#endif
         func_00542BF0(0xBE, y, 2, D_005FA1B0);
     } else {
         switch (kind) {
@@ -7094,6 +8114,9 @@ void func_005A9570(s32 other, u8 kind) {
             return;
         }
         ui_draw_set_color(4);
+#ifdef VERSION_F2
+        ui_draw_set_size(0x14);
+#endif
         func_00542BF0(0xDC, y, 2, D_005FA1D0);
     }
 }

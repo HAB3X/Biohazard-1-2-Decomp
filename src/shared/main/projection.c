@@ -1,5 +1,8 @@
 /* The projection: a perspective matrix into one of the scratchpad's matrix slots, then the
    matrices the renderer derives from it. */
+#ifdef VERSION_F2   /* File 2's names for these */
+#define D_00277220 flACRVIEWPORT
+#endif
 #include "common.h"
 #include "ps2mem.h"
 #include "system.h"

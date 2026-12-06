@@ -37,24 +37,53 @@ void *memset(void *p, s32 c, u32 n);
 #define OTHER_STATUS 0x200057FB
 #endif
 
+/* Four angles, copied as one. */
+typedef struct {
+    s16 v[4];
+} Angles;
+
 /* A player as the saved game state keeps it. */
 typedef struct {
-    u8 unk0[0x14];
+    Vec3 pos;           /* 0x00: to o->unk38 */
+    Angles unkC;        /* 0x0C: to o->unk90-96 */
     u16 unk14;          /* to o->unk1E2; player 0's is also D_003065AC */
-    u8 unk16[2];
+    s16 unk16;          /* to o->unk544 */
     u8 unk18;           /* to o->unkB98 */
-    u8 unk19;
+    u8 unk19;           /* to o->unkB9B */
     u16 unk1A;          /* to o->unkBB4 */
     u8 unk1C;           /* to o->costume */
-    u8 unk1D[3];
+    u8 unk1D;           /* to o->unk10A8 */
+    u8 unk1E;           /* to o->mode, then func_008223C0 */
+    u8 unk1F;           /* to o->unkFF1 */
     u32 unk20;          /* bits for o->unkBA0 */
     u32 unk24;          /* bits for o->unkBA4 */
-    u8 unk28[0x3A - 0x28];
-    u8 unk3A;
-    u8 unk3B[0x10C - 0x3B];
+    s32 unk28;          /* to o->unkBAC */
+    f32 unk2C;          /* to o->unkBB0 */
+    u16 unk30;          /* to o->unkBB6 */
+    u16 unk32;          /* to o->unkBB8 */
+    u16 unk34;          /* to o->unkBBA */
+    u16 unk36;          /* to o->unkC5A */
+    u16 unk38;          /* to o->unkC62 */
+    u8 unk3A;           /* to o->unkC7C */
+    s8 unk3B;           /* to o->unk100C */
+    u8 unk3C[4];        /* to o->unkC84 */
+    u8 unk40[0x20];     /* to o->unkC88 */
+    u16 unk60;          /* to o+0xD14 */
+    u16 unk62;          /* to o+0xD16 */
+    u8 unk64[0x10];     /* to o+0xD18 */
+    s32 unk74;          /* to o->unkD28 */
+    s32 unk78;          /* to o->unkD2C */
+    u16 unk7C;          /* to o+0xD30 */
+    u8 unk7E;           /* to o->unkD32 */
+    u8 unk7F;           /* to o+0xD33 */
+    u8 unk80[0x20];     /* to o+0xD34 */
+    u8 unkA0[0x20];     /* to o+0xD54 */
+    u8 unkC0[0x40];     /* to o->unkFB0 on */
+    s32 unk100;         /* to o->unk109C */
+    s32 unk104;         /* to o->unk10A0 */
+    s32 unk108;         /* to o->unk1034 */
 } SavedPlayer;          /* 0x10C */
 
-#ifndef VERSION_F2
 /* The saved copies of D_003614F0's, D_0071A030's, D_003967D0's and D_00395720's entries. */
 typedef struct {
     u16 unk0;
@@ -66,7 +95,16 @@ typedef struct {
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-} SavedThing;           /* 0x20 */
+#ifdef VERSION_F2
+    u8 unk20;
+    u8 unk21;
+    u8 unk22;
+    u8 unk23;
+    u16 unk24;
+    u8 unk26[2];
+    u32 unk28;
+#endif
+} SavedThing;           /* 0x20 (File 2: 0x2C) */
 
 typedef struct {
     u32 unk0;
@@ -111,15 +149,21 @@ typedef struct {
 typedef struct {
     u8 unk0;
     u8 unk1;
-    u8 unk2[2];
+    u8 unk2;
+    u8 unk3;
     u16 unk4;
     u8 unk6;
     u8 unk7;
     Vec3 pos;           /* 0x08 */
     u16 unk14;
-    u8 unk16[0x22 - 0x16];
+    u16 unk16;
+    u8 unk18[8];
+    u8 unk20;
+    u8 unk21;
     u16 unk22;
-    u8 unk24[0x38 - 0x24];
+    u8 unk24[4];
+    u32 unk28;
+    u8 unk2C[0x38 - 0x2C];
     u32 unk38;
     u32 unk3C;
     u32 unk40;
@@ -131,10 +175,10 @@ typedef struct {
     u32 unk10;
     u32 unk14;
     u32 unk18;
-    u16 unk1C;
+    s16 unk1C;
     u8 unk1E[2];
     u8 unk20;
-    u8 unk21;
+    s8 unk21;
     u8 unk22;
     u8 unk23[0x2A - 0x23];
     u8 unk2A;
@@ -153,13 +197,13 @@ typedef struct {
     u8 unk2;
     s8 unk3;
     u16 unk4;
-    s16 unk6;
+    u16 unk6;
     Vec3 pos;           /* 0x08 */
     u16 unk14;
     u16 unk16;
     u32 flags;          /* 0x18 */
     u8 unk1C[0x24 - 0x1C];
-    u16 unk24;
+    s16 unk24;
     u8 unk26[2];
     u16 unk28;
     u8 unk2A;
@@ -170,16 +214,38 @@ typedef struct {
 } ItemView;             /* 0x3C */
 
 typedef struct {
-    u8 unk0;
+    s8 unk0;
     u8 unk1[2];
     u8 unk3;
+#ifdef VERSION_F2
+    u8 unk4[0x16 - 4];
+    s8 unk16;
+    s8 unk17;
+    u8 unk18[0x20 - 0x18];
+    u32 unk20;
+    u8 unk24[0x40 - 0x24];
+} DoorView;             /* File 2: 0x40 */
+#else
     u8 unk4[0x18 - 4];
-    u8 unk18;
-    u8 unk19;
+    s8 unk18;
+    s8 unk19;
     u8 unk1A[0x24 - 0x1A];
     u32 unk24;
     u8 unk28[0x3C - 0x28];
 } DoorView;             /* 0x3C */
+#endif
+
+/* The saved copies of D_0048BF00 and the three blocks after it. */
+typedef struct {
+    u8 unk0[0x18];
+    u8 unk18[0x10];
+    u8 unk28[0x10];
+#ifdef VERSION_F2
+    u8 unk38[0x20];
+} SavedTimes;           /* 0x58 */
+#else
+    u8 unk38[0x10];
+} SavedTimes;           /* 0x48 */
 #endif
 
 /* The saved game state (D_002FAD60), as far as this restores it. */
@@ -196,10 +262,39 @@ typedef struct {
     u8 unk18C[0x40];    /* 0x018C: D_0048AD90 */
     u8 unk1CC[0x40];    /* 0x01CC: D_0048ADD0 */
 #ifdef VERSION_F2
-    u8 unk20C[0x224 - 0x20C];
+    u8 unk20C[0x10];    /* 0x020C: D_0048AE10 */
+    u8 unk21C[2];
+    u8 unk21E;          /* 0x021E: D_0048AEA9 */
+    u8 unk21F[3];
+    u16 unk222;         /* 0x0222: D_0048AEAA */
     u8 unk225[0x80];    /* File 2: 0x0224: D_0048AEB0 */
-    u8 unk2A4[0x1DE4 - 0x2A4];
+    u8 unk2A5[0x80];    /* File 2: 0x02A4: D_0048AF30 */
+    u8 unk326[0x600];   /* File 2: 0x0324: D_0048AFB0 */
+    u8 unk926[0x400];   /* File 2: 0x0924: D_0048B5B0 */
+    u8 unkD26[0x200];   /* File 2: 0x0D24: D_0048B9C0 */
+    u8 unkF24[0x100];
+    u8 unkF28[0x20];    /* File 2: 0x1024: D_0048BBC0 */
+    u16 unkF48;         /* File 2: 0x1044: D_0048BDE0 */
+    u8 unk1046[2];
+    u8 unkF4A[0x20];    /* File 2: 0x1048: D_0048BDE2 */
+    u8 unkF6A[0x10];    /* File 2: 0x1068: D_0048BE02 */
+    s8 unkF7A[0x80][4];         /* File 2: 0x1078 */
+    u8 unk1278[0x200];  /* 0x1278: D_00490F44 */
+    u16 unk117A[0x80];          /* File 2: 0x1478 */
+    s8 unk127A[0x80][16];       /* File 2: 0x1578 */
+    u8 unk1D78[4];      /* 0x1D78: D_0049010C */
+    u8 unk1D7C[8];      /* 0x1D7C: D_00491188 */
+    u16 unk1D84;        /* 0x1D84: D_00491190 */
+    u8 unk1D86[2];
+    u8 unk167C[0x5C];           /* File 2: 0x1D88: D_00389650 */
     SavedPlayer player[3];      /* 0x1DE4 */
+    SavedThing thing[0x40];     /* 0x2108 */
+    SavedEnemy enemy[0x160];    /* 0x2C08 */
+    SavedItem item[0x100];      /* 0x4D08 */
+    SavedDoor door[0x10];       /* 0x6D08 */
+    SavedTimes match;           /* 0x6D88 */
+    u8 unk6548[0x800];          /* File 2: 0x6DE0: func_006AB0C0's */
+    u8 unk75E0[0x80];           /* 0x75E0: D_0035D430, then D_0035D3F0 (written here) */
 #else
     u8 unk20C[0x10];    /* 0x020C: D_0048AE10 */
     u8 unk21C;          /* 0x021C: D_0048AEA4 */
@@ -219,13 +314,19 @@ typedef struct {
     u16 unkF48;         /* 0x0F48: D_0048BDE0 */
     u8 unkF4A[0x20];    /* 0x0F4A: D_0048BDE2 */
     u8 unkF6A[0x10];    /* 0x0F6A: D_0048BE02 */
-    u8 unkF7A[0x1764 - 0xF7A];
+    s8 unkF7A[0x80][4];         /* 0x0F7A: per room and entry: func_00826420's n (-1: leave) */
+    u16 unk117A[0x80];          /* 0x117A: per room: a bit per RoomTimers.unk0 to set */
+    s8 unk127A[0x80][8];        /* 0x127A: per room: RoomTimers.unk20, in 0x100s (0 as 1, negative as 0) */
+    u8 unk167A[2];
+    u8 unk167C[0xE8];           /* 0x167C: D_00389650 */
     SavedPlayer player[3];      /* 0x1764 */
     SavedThing thing[0x40];     /* 0x1A88 */
     u8 unk2288[0x78];           /* 0x2288: thing kind 0x1D's, kept whole */
     SavedEnemy enemy[0x160];    /* 0x2300 */
     SavedItem item[0x100];      /* 0x4400 */
     SavedDoor door[0x20];       /* 0x6400 */
+    SavedTimes match;           /* 0x6500 */
+    u8 unk6548[4];              /* 0x6548: func_006AB0C0's */
 #endif
 } SavedGame;
 
@@ -242,12 +343,17 @@ extern u16 D_003065AC[];
 extern u16 D_003065AE[];
 void *memcpy(void *to, const void *from, u32 n);
 
-#ifndef VERSION_F2
 extern ThingView D_003614F0[0x40];
 extern EnemyView D_0071A030[];
 extern ItemView D_003967D0[0x100];
 extern DoorView D_00395720[0x20];
 extern u8 D_0048AE10[];
+#ifdef VERSION_F2
+extern u8 D_0049010C[];
+extern u8 D_00490F44[];
+extern u8 D_00491188[];
+extern u16 D_00491190[];
+#endif
 extern u8 D_0048AEA4[];
 extern u8 D_0048AEA5[];
 extern u16 D_0048AEAA[];
@@ -261,7 +367,6 @@ extern u8 D_0048BDE2[];
 extern u8 D_0048BE02[];
 u8 func_00583D60(s16 id);
 void func_00635390(DrawObjFull *o, u8 v);
-#endif
 
 extern SavedRecord D_008B4C40[];
 extern s32 D_0023C28C;
@@ -775,7 +880,6 @@ void func_0034E9E0(void) {
     }
 }
 
-#ifndef VERSION_F2
 /* Takes the rest of the saved game state back: the flags, the room's things, enemies, items, doors
    and the three players' unk3A. */
 void func_0034EBC0(void) {
@@ -794,24 +898,41 @@ void func_0034EBC0(void) {
     memcpy(D_0048AD90, D_002FAD60.unk18C, 0x40);
     memcpy(D_0048ADD0, D_002FAD60.unk1CC, 0x40);
     memcpy(D_0048AE10, D_002FAD60.unk20C, 0x10);
+#ifdef VERSION_F2
+    D_0048AEA9[0] = D_002FAD60.unk21E;
+    D_0048AEAA[0] = D_002FAD60.unk222;
+#else
     D_0048AEA4[0] = D_002FAD60.unk21C;
     D_0048AEA5[0] = D_002FAD60.unk21D;
     D_0048AEA9[0] = D_002FAD60.unk21E;
     D_0048AEAA[0] = D_002FAD60.unk220;
+#endif
     memcpy(D_0048AF30, D_002FAD60.unk2A5, 0x80);
     memcpy(D_0048AFB0, D_002FAD60.unk326, 0x600);
     memcpy(D_0048B5B0, D_002FAD60.unk926, 0x400);
     memcpy(D_0048B9C0, D_002FAD60.unkD26, 0x200);
+#ifdef VERSION_F2
+    memcpy(D_0048BBC0, D_002FAD60.unkF28, 0x20);
+    memcpy(D_00490F44, D_002FAD60.unk1278, 0x200);
+#else
     memcpy(D_0048BBC0, D_002FAD60.unkF28, 0x40);
+#endif
     D_0048BDE0[0] = D_002FAD60.unkF48;
     memcpy(D_0048BDE2, D_002FAD60.unkF4A, 0x20);
     memcpy(D_0048BE02, D_002FAD60.unkF6A, 0x10);
+#ifdef VERSION_F2
+    memcpy(D_0049010C, D_002FAD60.unk1D78, 4);
+    memcpy(D_00491188, D_002FAD60.unk1D7C, 8);
+    D_00491190[0] = D_002FAD60.unk1D84;
+#endif
     for (t = D_003614F0, st = D_002FAD60.thing, i = 0; i < 0x40; i++, t++, st++) {
         if (t->unk0 != 0) {
+#ifndef VERSION_F2
             if (D_003065AA[0] == 1 && t->unk4 == 0x1D) {
                 memcpy(t, D_002FAD60.unk2288, 0x78);
                 continue;
             }
+#endif
             t->unk4 = st->unk0;
             t->unk7 = st->unk2;
             t->unk1 = st->unk3;
@@ -821,6 +942,14 @@ void func_0034EBC0(void) {
             t->unk38 = st->unk14;
             t->unk3C = st->unk18;
             t->unk40 = st->unk1C;
+#ifdef VERSION_F2
+            t->unk0 = st->unk20;
+            t->unk3 = st->unk21;
+            t->unk20 = st->unk22;
+            t->unk6 = st->unk23;
+            t->unk16 = st->unk24;
+            t->unk28 = st->unk28;
+#endif
         }
     }
     for (e = D_0071A030, se = D_002FAD60.enemy, i = 0; i < D_0048BF60.unkBE; i++, se++, e++) {
@@ -858,6 +987,15 @@ void func_0034EBC0(void) {
     for (i = 0; i < 3; i++) {
         func_00635390(&D_00476DD0[i], D_002FAD60.player[i].unk3A);
     }
+#ifdef VERSION_F2
+    for (d = D_00395720, sd = D_002FAD60.door, i = 0; i < 0x10; i++, sd++, d++) {
+        d->unk0 = sd->unk0;
+        d->unk3 = sd->unk1;
+        d->unk16 = sd->unk2;
+        d->unk17 = sd->unk3;
+        d->unk20 = (d->unk20 & ~0x407D) | (sd->unk4 & 0x407D);
+    }
+#else
     for (d = D_00395720, sd = D_002FAD60.door, i = 0; i < 0x20; i++, sd++, d++) {
         d->unk0 = sd->unk0;
         d->unk3 = sd->unk1;
@@ -865,7 +1003,326 @@ void func_0034EBC0(void) {
         d->unk19 = sd->unk3;
         d->unk24 = (d->unk24 & ~0x403D) | (sd->unk4 & 0x403D);
     }
+#endif
 }
+
+#ifdef VERSION_F2
+#define ROOM_WAITS 16
+#define LATE(x) ((x) + 4)       /* File 2's fields past unkD00 sit 4 higher */
+extern u8 D_0035D3F0[];
+extern u8 D_0035D430[];
+#else
+#define ROOM_WAITS 8
+#define LATE(x) (x)
+#endif
+
+/* Per room (0x80 of them) in GAME.BIN's room data, 0x2F00 in. */
+typedef struct {
+    s16 unk0[16];
+    s16 unk20[ROOM_WAITS];
+} RoomTimers;           /* 0x30 (File 2: 0x40) */
+
+typedef struct {
+    u8 unk0[0x2F00];
+    RoomTimers room[0x80];      /* 0x2F00 */
+} RoomTimersView;
+
+extern RoomTimersView D_00470090;
+extern u8 D_0048BF00[];
+extern u8 D_0048BF18[];
+extern u8 D_0048BF28[];
+extern u8 D_0048BF38[];
+s32 func_005C1240(DrawObjFull *o);
+void func_008223C0(DrawObjFull *o, s32 mode);
+void func_00826420(s32 room, s32 entry, s32 n);  /* SINGLE.BIN */
+void func_00650000(void *saved, s32 a);
+void func_006AB0C0(void *saved);
+
+/* Takes the records, the first three players, D_0048BF00's blocks and the rooms' entry states and timers
+   back from the saved game state. File 2 also takes D_0035D430 from it, and puts D_0035D3F0 into it. */
+/* match: level 4; at the file's level the saved-state address is formed anew in each loop */
+#pragma push
+#pragma optimization_level 4
+void func_0034F050(void) {
+    SavedTimes *m;
+    s32 i;
+    DrawObjFull *o;
+    SavedPlayer *p;
+    s32 j;
+    SavedGame *g;
+#ifdef VERSION_F2
+    u8 *last;
+#endif
+
+    memcpy(&D_00389650, D_002FAD60.unk167C, sizeof(D_002FAD60.unk167C));
+    for (o = D_00476DD0, p = D_002FAD60.player, i = 0; i < 3; i++, p++, o++) {
+        *(Vec3 *)o->unk38 = p->pos;
+        *(Angles *)&o->unk90 = p->unkC;
+        o->unk1E2 = p->unk14;
+        o->unk544 = p->unk16;
+        o->unkB9B = p->unk19;
+        o->unkBAC = p->unk28;
+        o->unkBB0 = p->unk2C;
+        o->unkBB6 = p->unk30;
+        o->unkBB8 = p->unk32;
+        o->unkBBA = p->unk34;
+        o->unkC5A = p->unk36;
+#ifndef VERSION_F2
+        o->unkC62 = p->unk38;
+#endif
+        o->unkC7C = p->unk3A;
+        o->unkCA8 = func_005C1240(o);
+        memcpy(o->unkC84, p->unk3C, 4);
+        memcpy(o->unkC88, p->unk40, 0x20);
+        FIELD(o, u16, LATE(0xD14)) = p->unk60;
+        FIELD(o, u16, LATE(0xD16)) = p->unk62;
+        memcpy((u8 *)o + LATE(0xD18), p->unk64, 0x10);
+        o->unkD28 = p->unk74;
+        o->unkD2C = p->unk78;
+        FIELD(o, u16, LATE(0xD30)) = p->unk7C;
+        o->unkD32 = p->unk7E;
+        FIELD(o, u8, LATE(0xD33)) = p->unk7F;
+        memcpy((u8 *)o + LATE(0xD34), p->unk80, 0x20);
+        memcpy((u8 *)o + LATE(0xD54), p->unkA0, 0x20);
+        memcpy(o->unkFB0, p->unkC0, 0x40);
+        o->unk100C = p->unk3B;
+        o->unk10A8 = p->unk1D;
+        o->mode = p->unk1E;
+        func_008223C0(o, (u8)o->mode);
+        o->unkFF1 = p->unk1F;
+#ifdef VERSION_F2   /* File 2 puts these two 4 bytes further on */
+        o->unk10A0 = p->unk100;
+        FIELD(o, s32, 0x10C8) = p->unk104;
+#else
+        o->unk109C = p->unk100;
+        o->unk10A0 = p->unk104;
+#endif
+        o->unk1034 = p->unk108;
+    }
+    m = &D_002FAD60.match;
+    memcpy(D_0048BF00, m->unk0, 0x18);
+    memcpy(D_0048BF18, m->unk18, 0x10);
+    memcpy(D_0048BF28, m->unk28, 0x10);
+    memcpy(D_0048BF38, m->unk38, sizeof(m->unk38));
+    func_00650000(&D_002FAD60.enemy[0x100], 1);
+    func_006AB0C0(D_002FAD60.unk6548);
+    g = &D_002FAD60;
+    for (i = 0; i < 0x80; i++) {
+        for (j = 0; j < 4; j++) {
+            if (g->unkF7A[i][j] != -1) {
+                func_00826420(i, j, g->unkF7A[i][j]);
+            }
+        }
+    }
+    for (i = 0; i < 0x80; i++) {
+        u16 *bits = &g->unk117A[i];      /* match: indexed in the loop, the address isn't kept */
+
+        for (j = 0; j < 16; j++) {
+            if (*bits & (1 << j)) {
+                D_00470090.room[i].unk0[j] = 500;
+            }
+        }
+        for (j = 0; j < ROOM_WAITS; j++) {
+            if (g->unk127A[i][j] < 0) {
+                D_00470090.room[i].unk20[j] = 0;
+            } else if (g->unk127A[i][j] == 0) {
+                D_00470090.room[i].unk20[j] = 1;
+            } else {
+                D_00470090.room[i].unk20[j] = (s16)g->unk127A[i][j] << 8;
+            }
+        }
+    }
+#ifdef VERSION_F2
+    last = D_002FAD60.unk75E0;
+    memcpy(D_0035D430, last, 0x40);
+    memcpy(last + 0x40, D_0035D3F0, 0x40);
+#endif
+}
+#pragma pop
+
+#ifdef NON_MATCHING   /* the player loop is entered at its test, and a room address is formed in another order */
+#ifndef VERSION_F2
+s32 func_008264C0(s32 room, s32 entry);     /* SINGLE.BIN */
+void func_006AB010(void *saved);
+
+/* Puts the whole game state into D_002FAD60: the flags, the rooms' entry states and timers, the records, the
+   first three players, the room's things, the enemies, the items, the doors and D_0048BF00's blocks. */
+void func_0034E1C0(void) {
+    s32 i;
+    s32 j;
+    SavedGame *g;
+    DrawObjFull *o;
+    SavedPlayer *p;
+    ThingView *t;
+    SavedThing *st;
+    EnemyView *e;
+    SavedEnemy *se;
+    ItemView *it;
+    SavedItem *si;
+    DoorView *d;
+    SavedDoor *sd;
+    SavedTimes *m;
+
+    memset(&D_002FAD60, 0, 0x7000);
+    g = &D_002FAD60;
+    D_002FAD60.unk4 = D_003065AA[0];
+    D_002FAD60.unk5 = D_0048BF60.unkBA;
+    D_002FAD60.unk6 = D_0023BBA0;
+    D_002FAD60.unk8 = D_0023BB28;
+    D_002FAD60.time = D_0048BF60.unk18;
+    D_002FAD60.unkA = D_0048BF60.unkC6;
+    D_002FAD60.unkB = *(u8 *)&D_0048BF60.unkBF;      /* match: read unsigned */
+    memcpy(D_002FAD60.unkC, D_0048AC10, 0xC0);
+    memcpy(D_002FAD60.unkCC, D_0048ACD0, 0xC0);
+    memcpy(D_002FAD60.unk18C, D_0048AD90, 0x40);
+    memcpy(D_002FAD60.unk1CC, D_0048ADD0, 0x40);
+    memcpy(D_002FAD60.unk20C, D_0048AE10, 0x10);
+    D_002FAD60.unk21C = D_0048AEA4[0];
+    D_002FAD60.unk21D = D_0048AEA5[0];
+    D_002FAD60.unk21E = D_0048AEA9[0];
+    D_002FAD60.unk220 = D_0048AEAA[0];
+    memcpy(D_002FAD60.unk225, D_0048AEB0, 0x80);
+    memcpy(D_002FAD60.unk2A5, D_0048AF30, 0x80);
+    memcpy(D_002FAD60.unk326, D_0048AFB0, 0x600);
+    memcpy(D_002FAD60.unk926, D_0048B5B0, 0x400);
+    memcpy(D_002FAD60.unkD26, D_0048B9C0, 0x200);
+    memcpy(D_002FAD60.unkF28, D_0048BBC0, 0x20);
+    D_002FAD60.unkF48 = D_0048BDE0[0];
+    memcpy(D_002FAD60.unkF4A, D_0048BDE2, 0x20);
+    memcpy(D_002FAD60.unkF6A, D_0048BE02, 0x10);
+    for (i = 0; i < 0x80; i++) {
+        for (j = 0; j < 4; j++) {
+            s32 n = func_008264C0(i, j);
+
+            if (n == -1) {
+                g->unkF7A[i][j] = -1;
+            } else {
+                g->unkF7A[i][j] = n;
+            }
+        }
+    }
+    for (i = 0; i < 0x80; i++) {
+        RoomTimers *r = &D_00470090.room[i];
+        u16 *bits = &g->unk117A[i];
+
+        for (j = 0; j < 16; j++) {
+            if (r->unk0[j] <= 500) {
+                *bits |= (u16)(1 << j);
+            }
+        }
+        for (j = 0; j < 8; j++) {
+            if (D_00470090.room[i].unk20[j] == 0) {
+                g->unk127A[i][j] = -1;
+            } else {
+                g->unk127A[i][j] = D_00470090.room[i].unk20[j] >> 8;
+            }
+        }
+    }
+    memcpy(D_002FAD60.unk167C, &D_00389650, 0xE8);
+    for (o = D_00476DD0, p = D_002FAD60.player, i = 0; i < 3; i++, p++, o++) {
+        p->pos = *(Vec3 *)o->unk38;
+        p->unkC = *(Angles *)&o->unk90;
+        p->unk14 = o->unk1E2;
+        p->unk16 = o->unk544;
+        p->unk18 = o->unkB98;
+        p->unk19 = o->unkB9B;
+        p->unk1C = o->costume;
+        p->unk1A = o->unkBB4;
+        if (i == 0) {
+            p->unk20 = o->unkBA0 & OWN_STATUS;
+        } else {
+            p->unk20 = o->unkBA0 & OTHER_STATUS;
+        }
+        p->unk24 = o->unkBA4 & 0x1038;
+        p->unk28 = o->unkBAC;
+        p->unk2C = o->unkBB0;
+        p->unk30 = o->unkBB6;
+        p->unk32 = o->unkBB8;
+        p->unk34 = o->unkBBA;
+        p->unk36 = o->unkC5A;
+        p->unk38 = o->unkC62;
+        p->unk3A = o->unkC7C;
+        memcpy(p->unk3C, o->unkC84, 4);
+        memcpy(p->unk40, o->unkC88, 0x20);
+        p->unk60 = FIELD(o, u16, 0xD14);
+        p->unk62 = FIELD(o, u16, 0xD16);
+        memcpy(p->unk64, (u8 *)o + 0xD18, 0x10);
+        p->unk74 = o->unkD28;
+        p->unk78 = o->unkD2C;
+        p->unk7C = FIELD(o, u16, 0xD30);
+        p->unk7E = o->unkD32;
+        p->unk7F = FIELD(o, u8, 0xD33);
+        memcpy(p->unk80, (u8 *)o + 0xD34, 0x20);
+        memcpy(p->unkA0, (u8 *)o + 0xD54, 0x20);
+        memcpy(p->unkC0, o->unkFB0, 0x40);
+        p->unk3B = o->unk100C;
+        p->unk1D = *(u8 *)&o->unk10A8;           /* (read unsigned) */
+        p->unk1E = *(u8 *)&o->mode;
+        p->unk1F = o->unkFF1;
+        p->unk100 = o->unk109C;
+        p->unk104 = o->unk10A0;
+        p->unk108 = o->unk1034;
+    }
+    for (t = D_003614F0, st = D_002FAD60.thing, i = 0; i < 0x40; i++, t++, st++) {
+        if (t->unk0 != 0) {
+            st->unk0 = t->unk4;
+            st->unk2 = t->unk7;
+            st->unk3 = t->unk1;
+            st->pos = t->pos;
+            st->unk10 = t->unk14;
+            st->unk12 = t->unk22;
+            st->unk14 = t->unk38;
+            st->unk18 = t->unk3C;
+            st->unk1C = t->unk40;
+            if (D_003065AA[0] == 1 && t->unk4 == 0x1D) {
+                memcpy(D_002FAD60.unk2288, t, 0x78);
+            }
+        }
+    }
+    for (e = D_0071A030, se = D_002FAD60.enemy, i = 0; i < D_0048BF60.unkBE; i++, se++, e++) {
+        se->unk0 = e->unk10;
+        se->unk4 = e->unk14;
+        se->unk8 = e->unk18;
+        se->unkC = e->unk1C;
+        se->unkE = e->unk20;
+        se->unkF = e->unk21;
+        se->unk10 = e->unk22;
+        se->unk11 = e->unk2A;
+        se->unk12 = e->unk2E;
+        se->unk13 = e->unk40;
+        se->unk14 = e->unk45 & 7;
+    }
+    func_00650000(&D_002FAD60.enemy[0x100], 0);
+    for (it = D_003967D0, si = D_002FAD60.item, i = 0; i < 0x100; i++, it++, si++) {
+        si->unk0 = it->active;
+        si->unk1 = it->unk1;
+        si->unk2 = it->unk2;
+        si->unk3 = it->unk3;
+        si->pos = it->pos;
+        si->unk10 = it->unk4;
+        si->unk12 = it->unk6;
+        si->unk14 = it->flags & 0x202A0C01;
+        si->unk18 = it->unk24;
+        si->unk1A = it->unk28;
+        si->unk1C = it->unk2C;
+        si->unk1D = it->unk2D;
+        si->unk1E = it->unk16;
+    }
+    for (d = D_00395720, sd = D_002FAD60.door, i = 0; i < 0x20; i++, sd++, d++) {
+        sd->unk0 = d->unk0;
+        sd->unk1 = d->unk3;
+        sd->unk2 = d->unk18;
+        sd->unk3 = d->unk19;
+        sd->unk4 = d->unk24 & 0x403D;
+    }
+    m = &D_002FAD60.match;
+    memcpy(m->unk0, D_0048BF00, 0x18);
+    memcpy(m->unk18, D_0048BF18, 0x10);
+    memcpy(m->unk28, D_0048BF28, 0x10);
+    memcpy(m->unk38, D_0048BF38, 0x10);
+    func_006AB010(D_002FAD60.unk6548);
+}
+#endif
 #endif
 
 /* Copies the record log into D_008B4C40 (D_0023C28C entries); of its entries with id 0x26 only the

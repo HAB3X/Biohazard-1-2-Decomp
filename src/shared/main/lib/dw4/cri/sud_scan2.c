@@ -5,6 +5,9 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
 #define utytmr_unit D_00211F00
+#ifdef VERSION_F2   /* File 2's names for these */
+#define D_00211F00 utytmr_unit
+#endif
 #include "dw4/stdio.h"
 #include "dw4/stdlib.h"
 #include "dw4/string.h"

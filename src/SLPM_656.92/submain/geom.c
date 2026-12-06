@@ -115,3 +115,44 @@ void func_0034A0E0(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbone, s16 *ang
         *(Angles4 *)ang = out;
     }
 }
+
+extern Vec3 D_00353200;         /* up */
+void flvecNormalize(f32 *v);
+f32 flvecInnerProduct(const f32 *a, const f32 *b);
+void flvecOuterProduct(f32 *out, const f32 *a, const f32 *b);
+
+/* Where the line from p along d crosses the one from q along e, on the ground plane: 1 with it in out (z 0),
+   0 when either direction is zero or they are parallel. */
+s32 func_00344340(f32 *out, const f32 *p, const f32 *d, const f32 *q, const f32 *e) {
+    Vec3 a;
+    f32 t;
+    Vec3 b;
+    Vec3 n;
+    f32 c;
+    f32 end;
+    f32 off;
+    Vec3 up = D_00353200;
+
+    if (d[0] == 0.0f && d[1] == 0.0f && d[2] == 0.0f) {
+        return 0;
+    }
+    if (e[0] == 0.0f && e[1] == 0.0f && e[2] == 0.0f) {
+        return 0;
+    }
+    a = *(const Vec3 *)d;
+    b = *(const Vec3 *)e;
+    flvecNormalize(&a.x);
+    flvecNormalize(&b.x);
+    c = flvecInnerProduct(&a.x, &b.x);
+    if (c == 1.0f || c == -1.0f) {
+        return 0;
+    }
+    flvecOuterProduct(&n.x, &up.x, &b.x);
+    off = flvecInnerProduct(p, &n.x);
+    end = flvecInnerProduct(q, &n.x);
+    t = (end - off) / flvecInnerProduct(d, &n.x);
+    out[0] = p[0] + t * d[0];
+    out[1] = p[1] + t * d[1];
+    out[2] = 0.0f;
+    return 1;
+}

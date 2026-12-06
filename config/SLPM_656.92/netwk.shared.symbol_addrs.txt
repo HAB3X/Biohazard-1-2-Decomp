@@ -2837,8 +2837,6 @@ f2_D_005F8C88 = 0x005F8C88;
 f2_D_005F8C90 = 0x005F8C90;
 jtbl_005FA120 = 0x005F8CA0;
 jtbl_005FA140 = 0x005F8CC0;
-f2_D_005F8D40 = 0x005F8D40;
-f2_D_005F8D60 = 0x005F8D60;
 jtbl_005FA1F0 = 0x005F8D80;
 jtbl_005FA210 = 0x005F8DA0;
 jtbl_005FA230 = 0x005F8DC0;
@@ -4242,3 +4240,49 @@ D_0031E83A = 0x0032BE7A;
 D_006A7C90 = 0x00696D90;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
 net_common_w = 0x006AE220;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+func_00543AC0 = 0x00547F80; // type:func
+D_005E97D8 = 0x005E8228;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+func_005BE060 = 0x005B6410; // type:func
+func_823FD0 = 0x007D67E0;
+func_823FF0 = 0x007D6830;
+D_008B90A7 = 0x0086BD57;
+D_008B90A8 = 0x0086BD58;
+D_008B90AA = 0x0086BD5A;
+D_008B90AB = 0x0086BD5B;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+func_005D0820 = 0x005C8110; // type:func
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_005FA1B0 = 0x005F8D40;
+D_005FA1D0 = 0x005F8D60;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+D_00306645 = 0x00313865;
+D_0062E348 = 0x0062E348;
+D_008B9110 = 0x0086BDC0;
+D_0086BDF0 = 0x0086BDF0;
+D_0086BDF1 = 0x0086BDF1;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+func_00553610 = 0x00552D20; // type:func
+D_005DF450 = 0x005DE340;
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+func_005D20C0 = 0x005D2560; // type:func
+func_005D2D10 = 0x005D3050; // type:func
+D_0031F866 = 0x0032CEA6;
+func_00822A20 = 0x007D4B20; // type:func
+func_008229F0 = 0x007D4AF0; // type:func
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+func_005599D0 = 0x005595A0; // type:func
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+func_0055A0C0 = 0x00559D30; // type:func
+// File 2 addresses of symbols shared C names, read from File 2's code (online branch)
+func_0055A730 = 0x0055A3C0; // type:func
+f2_D_00671A20 = 0x00671A20;
+f2_D_00671A24 = 0x00671A24;
+f2_D_006354A0 = 0x006354A0;
+D_0024B4E4 = 0x0024B4E4;
+f2_D_006AE420 = 0x006AE420;
+f2_func_001A9030 = 0x001A9030; // type:func
+f2_D_005FF660 = 0x005FF660;
+f2_D_0062CAE0 = 0x0062CAE0;
+f2_D_005E88B0 = 0x005E88B0;

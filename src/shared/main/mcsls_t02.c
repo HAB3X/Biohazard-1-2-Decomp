@@ -15,7 +15,8 @@ int CCnNetMsg_CnWriteNetTime(CNMSG *, f32);
 void InetDbgPrint(int level, int id, int flags, char *format, ...);
 extern char D_00243950[];
 
-/* File 2 prints the counts it compares. */
+/* File 2 prints the counts it compares.
+   match: the two counts are read into locals, need first, and read again after the print. */
 int mcsls_check_syncflag(int flag) {
     int i;
     int ret = 1;

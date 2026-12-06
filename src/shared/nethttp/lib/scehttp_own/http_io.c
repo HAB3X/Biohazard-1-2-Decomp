@@ -69,16 +69,16 @@ int sceHTTPClose(struct sceHTTPClient *conn) {
         sceNetGlueThreadTerminate(conn->request_id);
         TerminateThread(conn->request_id);
         DeleteThread(conn->request_id);
-        xfree(conn->unk60);
+        xfree(conn->request_stack);
         conn->request_id = -1;
         conn->redirect_flag = 0;
     }
-    if (conn->unk9C != -1) {
-        sceNetGlueThreadTerminate(conn->unk9C);
-        TerminateThread(conn->unk9C);
-        DeleteThread(conn->unk9C);
-        xfree(conn->unkA0);
-        conn->unk9C = -1;
+    if (conn->open_thread != -1) {
+        sceNetGlueThreadTerminate(conn->open_thread);
+        TerminateThread(conn->open_thread);
+        DeleteThread(conn->open_thread);
+        xfree(conn->open_stack);
+        conn->open_thread = -1;
     }
     conn->abort_flag = 0;
     conn->request_busy = 0;

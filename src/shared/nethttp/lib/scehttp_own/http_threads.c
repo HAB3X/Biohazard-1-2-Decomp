@@ -2,27 +2,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp), its I/O threads on the PS2: one receives and one sends while the
    caller waits on a semaphore, with a kernel alarm for the timeout. Written from the original code. */
 #include "openbn/http/scehttp.h"
-
-struct SemaParam {
-    int currentCount;
-    int maxCount;
-    int initCount;
-    int numWaitThreads;
-    unsigned int attr;
-    unsigned int option;
-};
-
-struct ThreadParam {
-    int status;
-    void *entry;
-    void *stack;
-    int stackSize;
-    void *gpReg;
-    int initPriority;
-    int currentPriority;
-    unsigned int attr;
-    unsigned int option;
-};
+#include "nethttp/libhttp_kernel.h"
 
 int CreateSema(struct SemaParam *param);
 int WaitSema(int id);
@@ -256,60 +236,60 @@ fail:
     return -1;
 }
 
-/* Opens the connection: at once, or on a thread of its own when unk_B0 is set. */
-#ifdef NON_MATCHING /* after StartThread fails the compiler stores its result as the thread id's -1 and keeps a third saved
-                         register; the original compares with and stores the -1 it already holds. A 64-bit or unsigned
-                         comparison frees the register but loads the -1 again */
+/* Opens the connection: at once, or on a thread of its own when open_async is set. */
 int sceHTTPOpen(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
-    int id;
+    /* match: holds the -1 the thread ids are compared with and reset to; written as literals, the compiler takes
+       StartThread's result for it after the failure test and keeps one register more */
+    int none;
 
     if (conn->request_busy != 0) {
         HTTP_SET_ERROR(conn, -1013);
-        goto fail;
+        return -1;
     }
-    if (conn->unk_B0 == 0) {
+    if (conn->open_async == 0) {
         return http_open(conn);
     }
-    if (conn->unk9C != -1) {
-        TerminateThread(conn->unk9C);
-        DeleteThread(conn->unk9C);
-        xfree(conn->unkA0);
-        conn->unk9C = -1;
+    none = -1;
+    if (conn->open_thread != none) {
+        TerminateThread(conn->open_thread);
+        DeleteThread(conn->open_thread);
+        xfree(conn->open_stack);
+        conn->open_thread = none;
     }
-    if ((conn->unkA0 = xmalloc(conn->thread_stack2)) == 0) {
-        HTTP_SET_ERROR(conn, -1002);
+    /* match: here and below the error is stored without HTTP_SET_ERROR, whose loop note keeps the store out of the
+       following delay slot */
+    conn->open_stack = xmalloc(conn->open_stack_size);
+    if (conn->open_stack == 0) {
+        conn->client_error = -1002;
         goto check;
     }
     thread.entry = http_open;
-    thread.stack = (void *)(((int)conn->unkA0 + 15) & ~15);
-    thread.stackSize = conn->thread_stack2 - 16;
-    thread.initPriority = conn->thread_prio2;
-    thread.option = (unsigned int)D_0071A480;
+    thread.stack = (void *)(((int)conn->open_stack + 15) & ~15);
+    thread.stackSize = conn->open_stack_size - 16;
+    thread.initPriority = conn->open_prio;
     thread.gpReg = 0;
-    id = CreateThread(&thread);
-    conn->unk9C = id;
-    if (id == -1) {
-        HTTP_SET_ERROR(conn, -1001);
+    thread.option = (unsigned int)D_0071A480;
+    conn->open_thread = CreateThread(&thread);
+    if (conn->open_thread == none) {
+        conn->client_error = -1001;
         goto release;
     }
     conn->request_busy = 1;
-    if (StartThread(id, conn) != -1) {
+    if (StartThread(conn->open_thread, conn) != none) {
         return 0;
     }
     conn->request_busy = 0;
-    HTTP_SET_ERROR(conn, -1001);
-    TerminateThread(conn->unk9C);
-    DeleteThread(conn->unk9C);
-    conn->unk9C = -1;
+    conn->client_error = -1001;
+    TerminateThread(conn->open_thread);
+    DeleteThread(conn->open_thread);
+    conn->open_thread = none;
 release:
-    xfree(conn->unkA0);
+    xfree(conn->open_stack);
 check:
     if (conn->client_error == -1011) {
-        conn->request_busy = 0;
         conn->abort_flag = 0;
+        conn->request_busy = 0;
     }
-fail:
     return -1;
 }
-#endif

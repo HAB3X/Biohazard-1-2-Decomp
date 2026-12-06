@@ -174,21 +174,41 @@ int func_005599A0(int idx, u16 *d) {
 }
 
 void func_0055E6A0();
+#ifdef VERSION_F2
+void f2_func_0055E350(s32 n, u16 *id, u16 *vals);
+#endif
+#pragma push
+#pragma optimization_level 4 /* match: File 2 reloads nothing it already holds */
 /* The server tells how many users a plaza has. */
 void func_005599D0(void) {
     u16 id;
+#ifdef VERSION_F2
+    struct { u16 ja, jb; } ja;
+#else
     u16 ja;
+#endif
 
     if (CnetSys_w.rres == 0) {
+#ifdef VERSION_F2
+        f2_func_0055E350(2, &id, &ja.ja);
+        CnetSys_w.plaza[id - 1].id = id;
+        CnetSys_w.plaza[id - 1].ja = ja.ja;
+        CnetSys_w.plaza[id - 1].jb = ja.jb;
+        CnetSys_w.last_id = id;
+        CnetSys_w.last_ja = ja.ja;
+        CnetSys_w.last_jb = ja.jb;
+#else
         func_0055E6A0(&id, &ja);
         CnetSys_w.plaza[id - 1].id = id;
         CnetSys_w.plaza[id - 1].ja = ja;
         CnetSys_w.last_id = id;
         CnetSys_w.last_ja = ja;
+#endif
         CnetSys_w.plaza[id - 1].flags |= 1;
     }
     _cnet_Return_CallBack(0xf);
 }
+#pragma pop
 
 /* Starts burst request 3 with a 4-bit value and a callback; -1 while it is busy. */
 int func_00559DC0(int unused, int val, int cb) {
@@ -217,21 +237,38 @@ int func_0055A090(int idx, u16 *d) {
     return 0;
 }
 
+#pragma push
+#pragma optimization_level 4 /* match: File 2 reloads nothing it already holds */
 /* The server tells how many users a lobby has. */
 void func_0055A0C0(void) {
     u16 id;
+#ifdef VERSION_F2
+    struct { u16 ja, jb; } ja;
+#else
     u16 ja;
+#endif
 
     if (CnetSys_w.rres == 0) {
+#ifdef VERSION_F2
+        f2_func_0055E350(2, &id, &ja.ja);
+        CnetSys_w.lobby[id - 1].id = id;
+        CnetSys_w.lobby[id - 1].ja = ja.ja;
+        CnetSys_w.lobby[id - 1].jb = ja.jb;
+        CnetSys_w.last_id = id;
+        CnetSys_w.last_ja = ja.ja;
+        CnetSys_w.last_jb = ja.jb;
+#else
         func_0055E6A0(&id, &ja);
         CnetSys_w.lobby[id - 1].id = id;
         CnetSys_w.lobby[id - 1].ja = ja;
         CnetSys_w.last_id = id;
         CnetSys_w.last_ja = ja;
+#endif
         CnetSys_w.lobby[id - 1].flags |= 1;
     }
     _cnet_Return_CallBack(0x14);
 }
+#pragma pop
 
 /* A lobby's status from its table entry (n - 1). */
 int func_0055A1D0(int idx, u8 *d) {
@@ -259,21 +296,38 @@ int func_0055A700(int idx, u16 *d) {
     return 0;
 }
 
+#pragma push
+#pragma optimization_level 4 /* match: File 2 reloads nothing it already holds */
 /* The server tells how many users a room has. */
 void func_0055A730(void) {
     u16 id;
+#ifdef VERSION_F2
+    struct { u16 ja, jb; } ja;
+#else
     u16 ja;
+#endif
 
     if (CnetSys_w.rres == 0) {
+#ifdef VERSION_F2
+        f2_func_0055E350(2, &id, &ja.ja);
+        CnetSys_w.room[id - 1].id = id;
+        CnetSys_w.room[id - 1].ja = ja.ja;
+        CnetSys_w.room[id - 1].jb = ja.jb;
+        CnetSys_w.last_id = id;
+        CnetSys_w.last_ja = ja.ja;
+        CnetSys_w.last_jb = ja.jb;
+#else
         func_0055E6A0(&id, &ja);
         CnetSys_w.room[id - 1].id = id;
         CnetSys_w.room[id - 1].ja = ja;
         CnetSys_w.last_id = id;
         CnetSys_w.last_ja = ja;
+#endif
         CnetSys_w.room[id - 1].flags |= 1;
     }
     _cnet_Return_CallBack(0x19);
 }
+#pragma pop
 
 /* A room's status from its table entry (n - 1). */
 int cnLBS_Read_PlazaName(int idx, u8 *d) {

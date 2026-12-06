@@ -3,6 +3,10 @@
 #include "mh1/types.h"
 #include "netwk_front.h"
 #include "netwk_ver.h"
+#include "netwk_widget.h"
+
+typedef struct { u32 unk0; u32 unk4; u32 unk8; u32 unkC; u32 unk10; u32 unk14; u8 unk18; u8 unk19; u8 unk1A; } NetPadState;
+extern NetPadState D_0062DCD0;
 
 extern s8 D_0062E243[];
 extern s8 D_0062E244[];
@@ -33,6 +37,81 @@ extern u32 D_003065F4[];
 extern s8 D_0062E777[];
 typedef struct { u8 pad[0xE74]; s32 unkE74; s32 unkE78; s32 unkE7C; } NetScroll;
 
+extern s8 D_0062E777[], D_0062E243[], D_0062E244[];
+extern char D_0062E778[];
+extern u8 D_00306645[];
+s8 SoftKeyboard_alive_check(void);
+void SoftKeyboard_pos_set(f32, s16);
+void func_00553470(s32, u8, u16, char *);
+s32 func_00553820();
+s32 func_005A8E20(char *);
+void func_00560AF0();
+void SoftKeyboard_exit(void);
+void func_001B70B0(s32, s32);
+void func_001B6F00(s32);
+s32 input_pressed(s32);
+void *memset(void *, int, unsigned int);
+unsigned strlen(const char *);
+/* Sends what the keyboard holds as a chat line. */
+static inline void SendChat(void) {
+    func_00560AF0((u8)(D_00306645[0] + 1), D_0062E778, (u16)strlen(D_0062E778));
+}
+
+/* The chat line: while the keyboard is up, sends the line on OK (Enter also checks it first) and returns 1; else
+   button 0x100 turns the chat window on and off and 0x10 closes it. */
+s32 func_005A7CE0(void) {
+    if (D_0062E243[0] != 0) {
+        if (D_0062E244[0] == 0) {
+            D_0062E244[0]++;
+            memset(D_0062E778, 0, 0x80);
+            SoftKeyboard_pos_set(76.0f, 0x118);
+            func_00553470(0, 0, 0x24, D_0062E778);
+            func_001B70B0(0, 0x42);
+        } else {
+            if (!SoftKeyboard_alive_check()) {
+                D_0062E243[0] = 0;
+                D_0062E244[0] = 0;
+                return 1;
+            }
+            switch ((s8)func_00553820(D_0062E778, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
+            case 0:
+                if (strlen(D_0062E778) != 0) {
+                    SendChat();
+                    memset(D_0062E778, 0, 0x80);
+                    D_0062E243[0] = 0;
+                    D_0062E244[0] = 0;
+                    SoftKeyboard_exit();
+                }
+                break;
+            case 1:
+                if (func_005A8E20(D_0062E778) != 0 && strlen(D_0062E778) != 0) {
+                    SendChat();
+                }
+                D_0062E243[0] = 0;
+                D_0062E244[0] = 0;
+                /* fallthrough */
+            case -1:
+                SoftKeyboard_exit();
+                break;
+            }
+        }
+        return 1;
+    }
+    if (input_pressed(0x100) != 0) {
+        D_0062E777[0] ^= 1;
+        if (D_0062E777[0] == 0) {
+            func_001B6F00(2);
+        } else {
+            func_001B6F00(1);
+        }
+    } else if (D_0062E777[0] != 0 && input_pressed(0x10) != 0) {
+        D_0062E777[0] = 0;
+        func_001B6F00(2);
+        return 1;
+    }
+    return D_0062E777[0];
+}
+
 void func_005A7F60(void) {
     NetScroll *s = (NetScroll *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100));
 
@@ -53,8 +132,6 @@ void func_005A7F60(void) {
     }
 }
 
-typedef struct { u32 unk0; u32 unk4; u32 unk8; u8 unkC[0xC]; u8 unk18; u8 unk19; u8 unk1A; } NetPadState;
-extern NetPadState D_0062DCD0;
 extern u8 D_0023C1BC;
 
 /* The list's "next" key with key repeat: 1 for a step of one, 5 for a page, 0 for nothing. */
@@ -105,7 +182,7 @@ void func_005AC0C0(void);
 void func_00551170(s32);
 
 u8 *func_00548050();
-void func_005ABC90(void);
+void func_005ABC90(NetWidget *o);
 extern s8 D_0062DCBE[];
 extern u8 D_0062E677[];
 void spawn_menu_widgets_from_table(s32, s32, void *, s32);
@@ -121,10 +198,69 @@ void func_005ABC10(void) {
         *(s16 *)(t + 0x22) = 0x3C;
         *(s32 *)(t + 0x30) = 1;
         t[2] = 0;
-        *(void (**)(void))(t + 0xC) = func_005ABC90;
+        *(void **)(t + 0xC) = (void *)func_005ABC90;
         spawn_menu_widgets_from_table(6, 0, D_0062E677, D_0062DCBE[0]);
         spawn_room_header_widget(6);
         func_00552740();
+    }
+}
+
+extern NetListLine *D_005DDFC4[];
+extern s16 D_005E97C8[];
+extern s8 D_0062E676[];
+/* A view of a per-floor count of the plaza list at its address (one every 0x15C). */
+typedef struct { u16 unk0; u8 unk2[0x15A]; } NetFloorCount;
+extern NetFloorCount D_0062BED2[];
+extern char D_005FA390[];
+void ui_draw_set_size(s32);
+void ui_draw_set_color(s16);
+void func_00542BF0(s32, s32, s8, void *);
+int sprintf(char *, const char *, ...);
+void func_005480D0();
+
+/* The room list's widgets: the cursor bar and marks (by unk2), and with unk2 0 the selected floor's name and
+   number under their captions. */
+void func_005ABC90(NetWidget *o) {
+    char buf[0x50];
+    NetListLine *line;
+    s32 n;
+
+    switch (o->unk4) {
+    case 0:
+        o->unk4++;
+        o->unk28 = 0;
+        o->unk26 = 0;
+        switch (o->unk2) {
+        case 2:
+            o->unk2C = 0xFF804000;
+            o->unk3A = 1;
+            /* fallthrough */
+        case 1:
+            o->unk28 = D_005E97C8[o->unk3];
+            break;
+        }
+        /* fallthrough */
+    case 1:
+        o->unk1 = 0;
+        if (o->unk3 < *(u16 *)D_0062DCBE) {
+            o->unk1 = 1;
+            if (o->unk2 == 0) {
+                line = D_005DDFC4[0];
+                n = D_0062E676[0] + (s8)D_0062E677[0];
+                ui_draw_set_size(line[0].size);
+                ui_draw_set_color((s8)line[0].unk2);
+                func_00542BF0(line[0].x, line[0].y, line[0].align, line[0].text);
+                sprintf(buf, D_005FA390, D_0062BED2[n].unk0, line[1].text);
+                func_00542BF0(line[1].x, line[1].y, line[1].align, buf);
+                ui_draw_set_size(line[2].size);
+                ui_draw_set_color((s8)line[2].unk2);
+                func_00542BF0(line[2].x, line[2].y, line[2].align, line[2].text);
+            }
+        }
+        break;
+    case 2:
+        func_005480D0(o);
+        break;
     }
 }
 
@@ -238,12 +374,41 @@ void func_005B97E0(u8 *);
 void func_005B68B0(u8 *);
 void func_005A9930(u8 *);
 
+#ifdef VERSION_F2
+void func_005B1B40(u8 *w);
+s32 func_005CFB40(u8 *w);
+void func_005CFAD0(u8 *w, s32 on);
+s32 charsel_room_task_dispatch(u8 *w);
+void charsel_task_reset(u8 *w);
+void member_op23_task_dispatch(u8 *w);
+#endif
 void func_005AC260(u8 *w) {
     if (func_00542890(w) == 0) {
         switch (*(s8 *)(w + 1)) {
         case 0:
             roomlist_page_router(w);
             break;
+#ifdef VERSION_F2
+        case 1:
+            func_005B1B40(w);
+            break;
+        case 2:
+            if (func_005CFB40(w) != 0) {
+                func_005CFAD0(w, 1);
+            }
+            break;
+        case 3: {
+            s32 r = charsel_room_task_dispatch(w);
+
+            if (r == 1 || r == -2) {
+                charsel_task_reset(w);
+            }
+            break;
+        }
+        case 9:
+            member_op23_task_dispatch(w);
+            break;
+#else
         case 1:
             func_005B97E0(w);
             break;
@@ -253,6 +418,7 @@ void func_005AC260(u8 *w) {
         case 3:
             func_005A9930(w);
             break;
+#endif
         }
     }
 }

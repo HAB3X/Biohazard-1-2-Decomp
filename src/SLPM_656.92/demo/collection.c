@@ -4,6 +4,8 @@
 #include "common.h"
 #include "options.h"
 #include "collection.h"
+#include "demoui.h"
+#include "object.h"
 
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 extern ShopWork *D_0024B078;
@@ -41,7 +43,7 @@ void func_00549DA0(void);
 void func_00545F80(void);
 void func_00548CE0(void);
 void func_005458B0(void);
-void func_00545700(s32 a, s32 b, s32 c, s32 d);
+void func_00545700(s32 x, s32 y, s32 w, s32 h);
 void func_005466E0(void);
 void func_0054EED0(void);
 s32 func_00549A20(s32 row, s32 n);
@@ -96,12 +98,6 @@ typedef struct {
 } SubtitleAdd;
 
 typedef struct {
-    s16 x, y, w, h;
-    u32 color;
-    s16 u0, v0, u1, v1;
-} SpriteBox;
-
-typedef struct {
     u8 unk0[0xC];
     u8 unkC;
 } CardMsgWork;
@@ -132,7 +128,7 @@ char **func_001C1D40(void);
 void func_00546170();
 void func_00546190();
 void func_005461B0();
-void func_005459A0();
+void func_005459A0(void *w);
 void func_00544D10();
 int sprintf(char *s, const char *fmt, ...);
 extern char D_0056BC80[];       /* a text file's name from an entry's */
@@ -154,6 +150,341 @@ s32 ADXF_GetStat(void *adxf);
 void ADXF_Close(void *adxf);
 void *memcpy(void *dst, const void *src, u32 n);
 void func_005485F0(s32 a);
+
+extern char D_0056BC50[];
+void *Mem_Alloc(u32 size, s32 mode);
+u32 flPS2GetSystemBuffAdrs(void *handle);
+void func_005447E0(void);
+void func_00544B40(void);
+void func_001B1910(s32 a);
+void func_00547C50(s32 a);
+
+/* Starts the Collection menu in the task's memory: the shop's work, then its own (D_0024B074) with the draw
+   buffers, and the list file loaded after them with the arrays its counts ask for; then the file loads. */
+void func_005448B0(u8 *w) {
+    u8 *buf;
+    u32 queue;
+    s32 size;
+
+    func_001AEFE0(0);
+    func_005447E0();
+    D_0024B078 = (ShopWork *)w;
+    memset(D_0024B078, 0, sizeof(ShopWork));
+    D_0024B074 = (CollectionWork *)(w + 0xB40);
+    memset(D_0024B074, 0, sizeof(CollectionWork));
+    D_0024B074->unk40 = Mem_Alloc(0x38283F, 1);
+    D_0024B074->pics = (CollectionPic *)((flPS2GetSystemBuffAdrs(D_0024B074->unk40) + 0x3F) & ~0x3F);
+    /* match: added as a number (seven CollectionPic slots in) */
+    D_0024B074->unk2114 = (u8 *)((u32)D_0024B074->pics + 7 * sizeof(CollectionPic));
+    queue = (u32)(w + 0xB40 + sizeof(CollectionWork) + 0x3F) & ~0x3F;
+    buf = (u8 *)((queue + 0x4BF) & ~0x3F);
+    D_0024B074->queue[0] = queue;
+    D_0024B074->queue[1] = queue + 0x240;
+    D_0024B074->unk2244 = (u32 *)buf;
+    size = gfx_decode_image_dispatch(D_0056BC50, D_0024B074->unk2244, 0x10001, 0);
+    if (size != 0) {
+        u8 *p = (u8 *)D_0024B074->unk2244;    /* match: the header and then the arrays through one pointer */
+
+        D_0024B074->unk2248 = (CollectionEntry *)(p + ((u32 *)p)[0]);
+        D_0024B074->unk224C = ((u32 *)p)[1];
+        D_0024B074->unk2250 = (CollectionFile *)((u8 *)D_0024B074->unk2244 + ((u32 *)p)[2]);
+        D_0024B074->unk2254 = ((u32 *)p)[3];
+        D_0024B074->unk2258 = (CollectionRow *)((u8 *)D_0024B074->unk2244 + ((u32 *)p)[4]);
+        D_0024B074->unk225C = ((u32 *)p)[5];
+        D_0024B074->unk2260 = (CollectionRow *)((u8 *)D_0024B074->unk2244 + ((u32 *)p)[6]);
+        D_0024B074->unk2264 = ((u32 *)p)[7];
+        D_0024B074->unk2268 = (CollectionRow *)((u8 *)D_0024B074->unk2244 + ((u32 *)p)[8]);
+        D_0024B074->unk226C = ((u32 *)p)[9];
+        p = (u8 *)D_0024B074->unk2244 + size;
+        D_0024B074->unk2274 = p;
+        p += D_0024B074->unk224C;
+        D_0024B074->unk2278 = p;
+        p += D_0024B074->unk2254;
+        D_0024B074->unk2288 = p;
+        p += D_0024B074->unk224C;
+        D_0024B074->unk228C = p;
+        p += D_0024B074->unk2254;
+        D_0024B074->unk229C = p;
+        p += D_0024B074->unk224C;
+        D_0024B074->unk22A0 = p;
+        p += D_0024B074->unk2254;
+        buf = (u8 *)(((u32)p + 0x3F) & ~0x3F);
+        D_0024B074->unk2270 = buf;
+        buf += 0x100000;        /* the load buffer's size */
+        func_00544B40();
+    }
+    D_0024B074->unk22D8 = D_0024B074->unk2270;
+    D_0024B074->unk22DC = (s32 *)((u32)D_0024B074->unk22D8 + 0x8000);
+    D_0024B074->unk22BC = buf - (w + 0xB40);
+    func_001B1910(0x400);
+    D_0024B074->unkE8 = 0;
+    func_00547C50(0);
+    func_001B39B0(7);
+    func_001B3920();
+}
+
+extern u8 D_00568530[];
+extern u8 D_00568570[], D_005685B6[], D_005685C4[];
+extern SpriteBox D_005685E0[];
+char **func_001C1DA0(void);
+void func_0054C050(void *items, void *font, s32 n, u32 color);
+
+/* The Collection menu's screen: its title and two entries (the one not picked by sel greyed), the frame
+   (D_005685E0, u1 and v1 given as sizes), the centred heading and the picked entry's four lines. unk22B0's
+   kinds 4 and 5 leave out the frame and the lines. */
+void func_00543C40(void) {
+    /* match: this declaration order */
+    s32 y;
+    s8 *o;
+    s32 i;
+    s32 tex;
+    char **lines;
+    CollectionWork *w;
+    char **msg;
+    SpriteBox *p;
+    SpriteBox s;
+
+    func_0054C050(D_00568570, D_00568530, 5, -1);
+    w = D_0024B074;
+    o = w->unk22B0;
+    if (o == NULL || !((u32)(o[2] - 4) <= 1)) {
+        if (w->sel == 0) {
+            func_0054C050(D_005685B6, D_00568530, 1, -1);
+            func_0054C050(D_005685C4, D_00568530, 1, 0xFF505050);
+        } else {
+            func_0054C050(D_005685B6, D_00568530, 1, 0xFF505050);
+            func_0054C050(D_005685C4, D_00568530, 1, -1);
+        }
+        tex = rescache_lookup_current(0xC);
+        if (tex != 0) {
+            flSetRenderState(0xD, 0);
+            flSetRenderState(0x5F, 5);
+            flSetRenderState(0x60, 0);
+            flSetRenderState(0x63, 0);
+            flSetRenderState(0x6C, 0);
+            func_0019CD60(1, &tex);
+            flSetRenderState(4, tex);
+            func_001AE430(4, 5);
+            for (p = D_005685E0, i = 0; i < 15; i++) {
+                s = *p;
+                p++;
+                s.u1 += s.u0;
+                s.v1 += s.v0;
+                func_001AAB10(&s);
+            }
+        }
+    }
+    msg = func_001C1DA0();
+    func_001B4340(-2);
+    func_001B4300(0x18);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    {
+        s32 chars = measure_text_width(msg[4]);     /* match: a local, for the multiply's registers */
+
+        func_001B4320((0x280 - chars * 12) / 2, 0x32);
+    }
+    func_001B43C0(msg[4]);
+    o = D_0024B074->unk22B0;
+    if (o != NULL && (o[2] == 4 || o[2] == 5)) {
+        return;
+    }
+    y = 0x130;
+    func_001B4380(0x80008080);
+    func_001B4300(0x14);
+    lines = D_0024B074->sel == 0 ? &msg[5] : &msg[9];
+    for (i = 0; i < 4; i++, y += 0x16) {
+        func_001B4320(0x74, y);
+        func_001B43C0(*lines++);
+    }
+}
+
+extern f32 D_0024B098, D_0024B09C;      /* the background's scroll */
+extern f32 D_00249198, D_002491EC;      /* its speeds */
+void func_001B6EF0(s32 id);
+void func_001C2A50(s32 a, s32 b);
+s32 func_001C2E20(void);
+s32 McActResult(void);
+void func_00544250(s32 w);      /* (own1.c; the task's address) */
+void func_00543C40(void);
+
+/* The Collection menu's task (its step at 2; the work from 0x228): fades in, waits for a choice (buttons 1 and 2
+   pick, 0x20 takes it, 0x10 leaves), fades out through func_001C2A50, then goes back unless McActResult is good
+   for the second entry. The background scrolls once set up. */
+void func_00543F50(s8 *w) {
+    if (w[2] != 0) {
+        D_0024B074->unk22B0 = w;
+        D_0024B098 += D_00249198;
+        if (D_0024B098 >= 512.0f) {
+            D_0024B098 -= 512.0f;
+        }
+        D_0024B09C += D_002491EC;
+        if (D_0024B09C >= 512.0f) {
+            D_0024B09C -= 512.0f;
+        }
+    }
+    switch (w[2]) {
+    case 0:
+        func_001B39B0(7);
+        D_0024B074 = (CollectionWork *)(w + 0x228);
+        memset(D_0024B074, 0, sizeof(CollectionWork));
+        func_001AEC40(func_005442B0);
+        func_001AEC40(func_00543C40);
+        func_001BA7A0(8);
+        D_0024B074->unk22B0 = w;
+        D_0024B074->unk24 = 0x14;
+        w[2]++;
+        break;
+    case 1:
+        if (--D_0024B074->unk24 == 0) {
+            w[2]++;
+        }
+        break;
+    case 2: {
+        u16 pad = *(u16 *)(w + 0x58);
+
+        if ((pad & 1) && D_0024B074->sel != 0) {
+            func_001B6EF0(2);
+            D_0024B074->sel = 0;
+        } else if ((pad & 2) && D_0024B074->sel == 0) {
+            func_001B6EF0(2);
+            D_0024B074->sel = 1;
+        } else {
+            u16 hit = *(u16 *)(w + 0x52);
+
+            if (hit & 0x20) {
+                func_001B6EF0(4);
+                w[2]++;
+            } else if (hit & 0x10) {
+                func_001B6EF0(1);
+                func_001BA7A0(7);
+                D_0024B074->unk24 = 0x14;
+                w[2] = 0x63;
+            }
+        }
+        break;
+    }
+    case 3:
+        if (D_0024B074->sel == 0) {
+            func_001C2A50(5, 1);
+        } else {
+            func_001C2A50(5, 2);
+        }
+        w[2]++;
+        break;
+    case 4:
+        if (func_001C2E20() == 0) {
+            if (D_0024B074->sel == 1 && McActResult() >= 0) {
+                func_001C2A50(1, 1);
+                w[2]++;
+            } else {
+                D_0024B074->unk24 = 5;
+                w[2] = 1;
+            }
+        }
+        break;
+    case 5:
+        if (func_001C2E20() == 0) {
+            D_0024B074->unk24 = 5;
+            w[2] = 1;
+        }
+        break;
+    case 0x63:
+        if (--D_0024B074->unk24 == 0) {
+            func_00544250((s32)w);
+        }
+        break;
+    }
+}
+
+void func_00546290(void);
+void func_00546420(void);
+void func_00544690(u8 *w);
+void func_005448B0(u8 *w);
+void func_005403B0(void *w);
+void func_001DAC90(void);
+void func_001B89B0(void);
+void func_001DAC60(void);
+void func_001AECB0(void (*fn)(void));
+void func_00549BB0(s8 *w);      /* (the screens: some take no argument) */
+void func_005450A0(s8 *w);
+void func_00545B20(s8 *w);
+void func_00546180(s8 *w);
+void func_005461A0(s8 *w);
+void func_005461C0(s8 *w);
+
+/* The Collection's task (its step at 2): sets the menu's work up at 0x228, waits for the task's unk68 before
+   going to the menu (func_00544690), then runs the screen D_0024B074->mode picks with the pad's buttons, and
+   leaves. The background scrolls once set up. */
+void f2_func_00544370(s8 *w) {
+    if (w[2] != 0) {
+        D_0024B074->unk22B0 = w;
+        D_0024B098 += D_00249198;
+        if (D_0024B098 >= 512.0f) {
+            D_0024B098 -= 512.0f;
+        }
+        D_0024B09C += D_002491EC;
+        if (D_0024B09C >= 512.0f) {
+            D_0024B09C -= 512.0f;
+        }
+    }
+    switch (w[2]) {
+    default:
+        return;
+    case 0:
+        func_001DAC90();
+        func_001B89B0();
+        func_005448B0((u8 *)w + 0x228);
+        func_001AEC40(func_005442B0);
+        w[2]++;
+        break;
+    case 1:
+        D_0024B074->pressed = *(u16 *)(w + 0x58);
+        D_0024B074->unk36 = *(u16 *)(w + 0x56);
+        D_0024B074->unk38 = *(u16 *)(w + 0x5A);
+        if (*(s32 *)(w + 0x68) == 0) {
+            func_00544690((u8 *)w);
+        }
+        break;
+    case 2:
+        D_0024B074->pressed = *(u16 *)(w + 0x58);
+        D_0024B074->unk36 = *(u16 *)(w + 0x56);
+        D_0024B074->unk38 = *(u16 *)(w + 0x5A);
+        switch (D_0024B074->mode) {
+        case 0:
+            break;
+        case 1:
+            func_00549BB0(w);
+            break;
+        case 2:
+            func_005450A0(w);
+            break;
+        case 3:
+            func_00545B20(w);
+            break;
+        case 4:
+            func_00546180(w);
+            break;
+        case 5:
+            func_005461A0(w);
+            break;
+        case 6:
+            func_005461C0(w);
+            break;
+        }
+        func_00546290();
+        break;
+    case 3:
+        break;
+    case 4:
+        func_001B39B0(6);
+        func_001DAC60();
+        func_001AECB0(func_005442B0);
+        func_00546420();
+        func_005403B0(w);
+        break;
+    }
+}
 
 void func_005445A0(void) {
     clr_eft_work();
@@ -367,6 +698,115 @@ void func_005458B0(void) {
     }
 }
 
+/* A box of the menu's background (0xE bytes): what to draw, its place and its size. */
+typedef struct {
+    s16 v[3];
+    s16 x;                  /* 0x6 */
+    s16 y;                  /* 0x8 */
+    s16 w;                  /* 0xA */
+    s16 h;                  /* 0xC */
+} MenuBox;
+
+extern MenuBox D_005673A0[];    /* the boxes for mode 2 */
+extern MenuBox D_00567410[];    /* and the others */
+extern char *D_005684D0[];      /* the lines under them, NULL-ended */
+extern char *D_005684F0[];
+extern u8 D_00567250[];
+void func_0054BDB0(void *items, void *font, s32 n, u32 color);
+
+/* The NULL-ended lines from (x, y), 0x16 apart. match: y before x in the list, and the call adds the offsets into
+   the frame's own x and y; otherwise x + 0x1D6 is added inside the loop. */
+static inline void DrawMenuLines(char **lines, s32 y, s32 x) {
+    for (; *lines != NULL; lines++, y += 0x16) {
+        func_001B4320(x, y);
+        func_001B43C0(*lines);
+    }
+}
+
+/* The menu's frame at (x, y): its boxes, the first w by h, then its lines. */
+void func_00545700(s32 x, s32 y, s32 w, s32 h) {
+    s32 i;
+    s32 n;
+    char **lines;
+    MenuBox *boxes;
+    MenuBox b;
+
+    if (D_0024B074->mode == 2) {
+        lines = D_005684D0;
+        boxes = D_005673A0;
+        n = 7;
+    } else {
+        lines = D_005684F0;
+        boxes = D_00567410;
+        n = 8;
+    }
+    for (i = 0; i < n; i++) {
+        u32 color = i == 0 ? 0xB0FFFFFF : -1;
+
+        b = *boxes++;
+        b.x += x;
+        b.y += y;
+        if (i == 0) {
+            b.w = w;
+            b.h = h;
+        }
+        func_0054BDB0(&b, D_00567250, 1, color);
+    }
+    func_001B4340(-2);
+    func_001B4300(0x10);
+    func_001B4370(0);
+    func_001B4380(0x80808080);
+    DrawMenuLines(lines, y += 0x120, x += 0x1D6);
+}
+
+extern MenuBox D_0056734A[];
+extern MenuBox D_00567480[];
+extern MenuBox D_00567320[];
+extern MenuBox D_00567360[];
+extern MenuBox D_0056736E[];
+extern MenuBox D_00567380[];
+extern MenuBox D_0056738E[];
+void func_0054B0A0(ShopWork *w);
+void func_001A0170(s32 a, s32 b);
+void func_00545EE0(void);
+
+/* Draws the collection menu: the list (func_0054B0A0), the frame, in step 4 its picture, and unless unk3D is 2
+   the menu's boxes for unk3C and (unless unk3D is 1) its frame lines. */
+void func_00545F80(void) {
+    flSetRenderState(0x6C, 0);
+    func_0054BDB0(D_0056734A, D_00567250, 1, 0x40FFFFFF);
+    func_0054B0A0(D_0024B078);
+    flSetRenderState(0x6C, 1);
+    func_0054BDB0(D_00567480, D_00567250, 4, 0xFF000000);
+    if (D_0024B074->unk8 == 4) {
+        func_00548CE0();
+    }
+    flSetRenderState(0x6C, 1);
+    func_001A0170(0, 0);
+    flSetRenderState(0x6C, 0);
+    if (D_0024B074->unk3D != 2) {
+        func_0054BDB0(D_00567320, D_00567250, 3, -1);
+        switch (D_0024B074->unk3C) {
+        case 0:
+            func_0054BDB0(D_00567360, D_00567250, 1, -1);
+            func_0054BDB0(D_0056736E, D_00567250, 1, -1);
+            func_00545EE0();
+            break;
+        case 1:
+            func_0054BDB0(D_00567360, D_00567250, 1, -1);
+            func_0054BDB0(D_0056738E, D_00567250, 1, -1);
+            break;
+        case 2:
+            func_0054BDB0(D_00567380, D_00567250, 1, -1);
+            func_0054BDB0(D_0056736E, D_00567250, 1, -1);
+            break;
+        }
+        if (D_0024B074->unk3D != 1) {
+            func_00545700(0, 0, 0xF2, 0x94);
+        }
+    }
+}
+
 void func_00545940(void) {
     D_0024B074->entries = D_0024B074->unk2248;
     D_0024B074->unk4C = D_0024B074->unk224C;
@@ -378,7 +818,7 @@ void func_00545940(void) {
     func_001AEC40(func_00545F80);
 }
 
-void func_005459A0(void) {
+void func_005459A0(void *w) {
     D_0024B078->sel = D_0024B074->sel;
     D_0024B078->top = D_0024B078->sel / 16 * 16;
     func_0054A190(D_0024B078);
@@ -390,8 +830,8 @@ void func_005459A0(void) {
 }
 
 #ifdef NON_MATCHING   /* registers: the item pointer, count and index */
-/* Takes the picked entry's items (four bytes each) into the menu. */
-void func_00545A20(void) {
+/* Takes the picked entry's items (four bytes each) into the menu; how many. */
+s32 func_00545A20(void) {
     CollectionEntry *e = D_0024B074->unk2248 + D_0024B074->sel;
     u8 *p;
     s32 i;
@@ -417,8 +857,138 @@ void func_00545A20(void) {
         D_0024B074->unk3F = 0;
         D_0024B074->unk10 = 0;
     }
+    return n;
 }
 #endif
+
+s32 func_00545A20(void);
+void func_00545940(void);
+s32 func_005463F0(void);
+void func_005488F0(void);
+void func_00548840(void);
+s32 func_00548370(DrawObjFull *o);
+void func_00548AC0(DrawObjFull *o);
+void func_00549040(DrawObjFull *o);
+
+/* The Collection's preview screen (D_0024B074->unk8 is its step): shows the picked entry's items, loading them
+   one model at a time, then turns them (buttons 0x40 and 0x80), toggles unk3D (0x200), moves to the previous
+   or next entry that func_00549A20 accepts (0x800, 0x400), or leaves (func_005463F0). */
+void func_00545B20(s8 *w) {
+    func_00544E20();
+    switch (D_0024B074->unk8) {
+    case 0:
+        func_00545940();
+        D_0024B074->unk8++;
+        /* fallthrough */
+    case 1:
+        D_0024B074->unkA0 = D_0024B074->sel;
+        D_0024B074->unk8++;
+        D_0024B074->unk24 = 3;
+        break;
+    case 2:
+        if (--D_0024B074->unk24 != 0) {
+            break;
+        }
+        D_0024B074->unk8++;
+        if (func_00545A20() == 0) {
+            D_0024B074->unk8 = 5;
+            break;
+        }
+        func_00547C50(1);
+        func_00548840();
+        /* fallthrough */
+    case 3: {
+        /* match: &objs[unk3F] added as a number */
+        DrawObjFull *o = (DrawObjFull *)((u32)D_0024B074->objs + D_0024B074->unk3F * sizeof(DrawObjFull));
+
+        if (D_0024B074->unk3F != D_0024B074->unk3E) {
+            D_0024B074->unkA8 = D_0024B074->unkAC[D_0024B074->unk3F];
+            D_0024B074->unkA9[0] = D_0024B074->unkB4[D_0024B074->unk3F];
+            D_0024B074->unkA9[1] = D_0024B074->unkBC[D_0024B074->unk3F];
+            D_0024B074->unkA9[2] = D_0024B074->unkC4[D_0024B074->unk3F];
+            if (func_00548370(o) != 0) {
+                D_0024B074->unk8 = 1;
+            } else {
+                func_00548AC0(D_0024B074->objs);
+                func_00549040(D_0024B074->objs);
+                D_0024B074->unk3F++;
+            }
+            break;
+        }
+        D_0024B074->unk8 = 4;
+        func_001AE8E0(0);
+        D_0024B074->unk3C = 0;
+    }
+        /* fallthrough */
+    case 4: {
+        DrawObjFull *o;
+        s32 i;
+        s32 sel;
+
+        if (func_005463F0() != 0) {
+            func_001B6EF0(7);
+            func_005459A0(w);
+            func_00544690((u8 *)w);
+            break;
+        }
+        o = D_0024B074->objs;
+        func_005488F0();
+        for (i = 0; i < D_0024B074->unk3E; i++, o++) {
+            if (D_0024B074->unk36 & 0x40) {
+                o->unk92 += 0x80;
+            }
+            if (D_0024B074->unk36 & 0x80) {
+                o->unk92 -= 0x80;
+            }
+            func_00548AC0(o);
+            func_00549040(o);
+        }
+        if (D_0024B074->pressed & 0x200) {
+            D_0024B074->unk3D ^= 1;
+            func_001B6EF0(0);
+        }
+        sel = D_0024B074->sel;
+        if (D_0024B074->pressed & 0x800) {
+            do {
+                s32 *p = &D_0024B074->sel;      /* match: the address held over the test */
+
+                if (*p == 0) {
+                    *p = D_0024B074->unk224C - 1;
+                } else {
+                    (*p)--;
+                }
+                if (sel == D_0024B074->sel) {
+                    return;
+                }
+            } while (func_00549A20(1, D_0024B074->sel) == 0);
+            D_0024B074->unk3C = 2;
+        }
+        if (D_0024B074->pressed & 0x400) {
+            do {
+                D_0024B074->sel++;
+                if (D_0024B074->sel == D_0024B074->unk224C) {
+                    D_0024B074->sel = 0;
+                }
+                if (sel == D_0024B074->sel) {
+                    return;
+                }
+            } while (func_00549A20(1, D_0024B074->sel) == 0);
+            D_0024B074->unk3C = 1;
+        }
+        if (sel != D_0024B074->sel) {
+            D_0024B074->unk8 = 1;
+            func_005485F0(1);
+            func_001AE8E0(0);
+            func_001B6EF0(4);
+        }
+        break;
+    }
+    case 0x63:
+        func_005459A0(w);
+        w[1] = 1;
+        break;
+    }
+}
 
 /* Prints the picked entry's text. */
 void func_00545EE0(void) {
@@ -699,16 +1269,17 @@ void func_0054D8F0(s32 bits) {
     D_00311D53[0] |= (u8)bits;
 }
 
-#ifdef NON_MATCHING   /* the bit and the two addresses are set up in another order */
 /* Sets flag n in both D_003130BC and D_00312758. */
+#pragma push
+#pragma optimization_level 4    /* match: at the file's level the bit and the addresses are set up in another order */
 void func_0054D910(s32 n) {
-    s32 w = n / 32;
+    s32 w = n >> 5;
     u32 bit = 1 << (n % 32);
 
     D_003130BC[w] |= bit;
     D_00312758[w] |= bit;
 }
-#endif
+#pragma pop
 
 /* The same as func_0054D140 for the first list. */
 void func_0054DC70(u8 *w, u32 i) {

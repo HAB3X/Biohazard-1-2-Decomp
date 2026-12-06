@@ -13,7 +13,7 @@ void func_00545B30(void);
 void func_005AA770(void);
 void func_005AA7C0(void);
 void func_005AE320(void);
-void func_005C8110(void);
+void func_005D0820(void);
 void func_005D2EA0(void);
 void func_005D2EF0(void);
 
@@ -40,13 +40,6 @@ void func_005AA7C0(void) {
 void func_005AE320(void) {
     if (D_0062E230[0] != 6) {
         D_0062E242[0] += 1;
-    }
-}
-
-void func_005C8110(void) {
-    if ((D_0062E230[0] != 6) && (D_0062E65B[0] == 0x1b)) {
-        D_0062E65B[0] = 0;
-        D_0062E23F[0] += 1;
     }
 }
 

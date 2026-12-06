@@ -1,4 +1,7 @@
 /* Pictures decoded by the IPU (the PS2's MPEG decoder) frame by frame. */
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_349E20 func_00349E20
+#endif
 #include "common.h"
 #include "options.h"
 #include "ps2mem.h"

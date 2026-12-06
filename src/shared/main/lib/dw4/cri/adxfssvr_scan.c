@@ -5,6 +5,9 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
 #define ADXT_ExecFsSvr func_00129D60
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_00129D60 ADXT_ExecFsSvr
+#endif
 #include "dw4/cri/adxstm_ob.h" /* Outbreak's layout */
 #include "dw4/cri/cri_adxt.h"
 #include "dw4/cri/cri_cvfs.h"

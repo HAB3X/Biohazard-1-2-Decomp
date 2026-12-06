@@ -532,7 +532,8 @@ typedef struct {
     s32 tex[4];         /* 0x18: the title's textures */
     u8 unk28[0x58 - 0x28];
     u16 pressed;        /* 0x58: buttons pressed (sticks too) */
-    u8 unk5A[0x224 - 0x5A];
+    u16 held;           /* 0x5A: passed on with pressed */
+    u8 unk5C[0x224 - 0x5C];
     u8 demo[0x188];     /* 0x224: D_0023BE40 */
 } DemoTask;
 extern u8 *D_003065DC[];            /* (Options) work buffer */
@@ -544,6 +545,109 @@ void func_001BA870(void);
 void func_001AE7E0(void);
 void func_005403B0(DemoTask *w);
 void func_0054BFE0(void);
+
+/* The options screen's work (D_0023BE40, at the task's 0x224). */
+typedef struct {
+    u8 unk0[0x18];
+    s32 unk18;          /* 0x18: the textures */
+    s32 unk1C;
+    s32 unk20;
+    u8 unk24[0x15C - 0x24];
+    s32 unk15C;
+    u8 unk160[0x168 - 0x160];
+    s32 unk168;
+    s32 unk16C;
+    u8 unk170[0x17C - 0x170];
+    s32 unk17C;         /* 0x17C: frames counted while unk15C is set (and flag 0x52 clear) */
+    s32 unk180;
+    u8 unk184[4];
+} OptionWork;           /* 0x188 */
+
+#define OPT ((OptionWork *)D_0023BE40)
+
+extern u8 D_003065A1[];
+extern u8 D_0030665C[];
+s32 func_001B6980(s32 id);
+void func_001C0940(s32 a, s32 b);
+s32 func_001C0C20(void);
+void func_00349E20(void);
+void func_0034AB10(void);
+void func_005498E0(void);
+void func_00549B00(DemoTask *w, u16 pressed, u16 held);
+
+/* The options screen: sets its work up from the task (picking unk168 and unk16C by flag 0x52 and D_003065A1),
+   runs it (func_00549B00); while unk15C is set it counts frames, calling func_00349E20 after 108000 and
+   func_0034AB10 ten later, over again. It leaves through func_001C0940 when D_0030665C is set. */
+void func_00549690(DemoTask *w) {
+    u16 pressed = w->pressed;
+    u16 held = w->held;
+
+    switch (w->sub) {
+    default:
+        return;
+    case 0:
+        D_0023BE40 = w->demo;
+        D_0030665C[0] = 0;
+        memset(D_0023BE40, 0, sizeof(OptionWork));
+        func_005498E0();
+        OPT->unk18 = w->tex[0];
+        OPT->unk1C = w->tex[1];
+        OPT->unk20 = w->tex[3];
+        if (func_001B6980(0x52) != 0) {
+            OPT->unk168 = 6;
+        } else if (D_003065A1[0] >= 2) {
+            OPT->unk168 = 7;
+            OPT->unk16C = 1;
+        } else {
+            OPT->unk168 = 6;
+            OPT->unk16C = 0;
+        }
+        w->sub++;
+        break;
+    case 1:
+        func_00549B00(w, pressed, held);
+        if (func_001B6980(0x52) == 0) {
+            if (OPT->unk15C != 0) {
+                OPT->unk17C++;
+                switch (OPT->unk180) {
+                case 0:
+                    if (OPT->unk17C >= 108000) {
+                        func_00349E20();
+                        OPT->unk180 = 1;
+                    }
+                    break;
+                case 1:
+                    if (OPT->unk17C >= 108010) {
+                        func_0034AB10();
+                        OPT->unk17C = 0;
+                        OPT->unk180 = 0;
+                    }
+                    break;
+                }
+            } else {
+                OPT->unk17C = 0;
+                OPT->unk180 = 0;
+            }
+        }
+        break;
+    case 2:
+        if (D_0030665C[0] != 0) {
+            w->sub++;
+            func_001C0940(1, 1);
+        } else {
+            func_0054BFE0();
+            func_005403B0(w);
+        }
+        break;
+    case 3:
+        if (func_001C0C20() == 0) {
+            func_0054BFE0();
+            func_005403B0(w);
+        }
+        break;
+    }
+}
+#undef OPT
 
 /* The demo screen's pages: sets its work up, runs the pages (func_0054C370) until page 100, then
    goes back to the title. */

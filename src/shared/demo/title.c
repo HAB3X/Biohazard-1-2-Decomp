@@ -6,6 +6,7 @@
 #include "system.h"
 #include "ps2mem.h"
 #include "demopages.h"
+#include "demoui.h"
 
 /* DEMO.BIN: the title screen and its menus, attract mode. Its task runs in slot 4. */
 
@@ -1505,33 +1506,6 @@ void func_00550D00(void) {
 
 /* --- the player select screen (select.tex) --- */
 
-/* A picture on the select screen, from a UiDef table entry */
-typedef struct {
-    u8 page, b, c, d;
-    s16 x, y, w, h;
-    s16 u0, v0, u1, v1;
-} UiDef;                /* 0x14 */
-
-typedef struct {
-    s16 used;
-    s16 visible;        /* 0x02 */
-    u8 anim;            /* 0x04 */
-    u8 unk5[3];
-    s16 timer;          /* 0x08 */
-    u8 unkA[4];
-    s16 frame;          /* 0x0E */
-    s32 alpha;          /* 0x10 */
-    s32 phase;          /* 0x14 */
-    u8 unk18[8];
-    s16 x, y, w, h;     /* 0x20 */
-    s16 u0, v0, u1, v1; /* 0x28 */
-    s32 page;           /* 0x30 */
-    s32 b;              /* 0x34 */
-    s16 c;              /* 0x38 */
-    s16 d;              /* 0x3A */
-    s16 bx, by, bw, bh; /* 0x3C: where it started */
-    u32 color;          /* 0x44 */
-} UiElem;               /* 0x48 */
 
 #define UI_SET(e, def)              \
     do {                            \
@@ -5161,7 +5135,6 @@ void func_0054BFF0(void *items, s32 n, u32 color);
 
 /* The sliding puzzle drawn: n by n tiles from the picture (-1: the hole), 32 or 40 pixels, and while
    frame is set the corner frame. */
-#ifdef NON_MATCHING   /* two instructions: i = 0 and the tile size's sign extension swap places */
 void func_0054D050(void) {
     Sprite2D *q;
     s32 id;
@@ -5190,8 +5163,8 @@ void func_0054D050(void) {
         s.color = -1;
         q = &s;
         y = 0xF0;
+        i = 0;      /* match: set before the tile size is stored */
         s.w = size;
-        i = 0;
         s.h = size;
         u = D_0023BE40->u;
         v = D_0023BE40->v;
@@ -5222,7 +5195,6 @@ void func_0054D050(void) {
         }
     }
 }
-#endif
 
 void func_001B6EF0(s32 id);
 

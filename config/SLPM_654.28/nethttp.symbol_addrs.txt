@@ -1940,7 +1940,8 @@ R_time_get_cmp_func = 0x006F08F0; // type:func
 // src: MH1-SYM dnas_net 0x00A37598
 R_time_set_cmp_func = 0x006F0900; // type:func
 // src: MH1-SYM dnas_net 0x00A375A8
-mpvhook_IsDecodable = 0x006F0910; // type:func
+// name: open-bn's r_time.c R_time_import, the same code between R_time_set_cmp_func and R_time_get_import_func
+R_time_import = 0x006F0910; // type:func
 // src: MH1-SYM dnas_net 0x00A375E0
 R_time_get_import_func = 0x006F0948; // type:func
 // src: MH1-SYM dnas_net 0x00A375F0
@@ -2813,8 +2814,8 @@ X509_check_private_key = 0x0070D150; // type:func
 X509_verify = 0x0070D2E0; // type:func
 // src: MH1-SYM lobby 0x0058B830
 X509_EXTENSION_dup = 0x0070D318; // type:func
-// src: MH1-SYM dnas_net 0x00A53738
-d2i_X509_CRL_bio = 0x0070D348; // type:func
+// name: hands X509_new and d2i_X509 to ASN1_d2i_bio
+d2i_X509_bio = 0x0070D348; // type:func
 // src: MH1-SYM dnas_net 0x00A537C8
 X509_digest = 0x0070D408; // type:func
 // src: MH1-SYM dnas_net 0x00A53800
@@ -3179,7 +3180,8 @@ free_type = 0x00720720;
 // src: PES6
 // src: PES6
 // src: PES6
-func_0070D378 = 0x0070D378; // type:func
+// name: hands X509_CRL_new and d2i_X509_CRL to ASN1_d2i_bio
+d2i_X509_CRL_bio = 0x0070D378; // type:func
 // src: PES6
 // src: PES6
 // src: PES6
@@ -3425,6 +3427,9 @@ HttpTaskPull = 0x00712950; // type:func
 HttpTaskPullCheck = 0x007129E0; // type:func
 // src: MH1-SYM Monster Hunter's name; follows HttpTaskPush as there and dispatches on the state through the table of http_test_NN
 http_test_proc = 0x00712A60; // type:func
+// name: libhttp's open callback (sceHTTPSetOption 23 passes it), 8 bytes after the dispatcher
+func_00712A80 = 0x00712A80; // type:func
+func_00712A90 = 0x00712A90; // type:func
 // src: MH1-SYM entry 0 of http_test_proc's table, whose entries 1 2 6 15 16 17 19 20 already carry Monster Hunter's names of those numbers
 http_test_00 = 0x00712B00; // type:func
 // src: MH1-SYM entry 3 of http_test_proc's table (as the other http_test_NN)

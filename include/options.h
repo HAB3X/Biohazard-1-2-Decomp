@@ -77,8 +77,13 @@ typedef struct {
     s32 *message;       /* 0x7C: the room's messages (r%03d.bin) */
     u8 unk80[0x84 - 0x80];
     u8 *unk84;          /* 0x84: 0xA8 entries of 0x70 bytes */
+#ifdef VERSION_F2
+    u8 *roomBuf;        /* File 2: the word before File 1's offset + 0x10 (func_001A9510) */
+    u8 f2_unk9C[4];
+#else
     u8 unk88[0x8C - 0x88];
     u8 *roomBuf;        /* 0x8C */
+#endif
     u8 *mapBuf;         /* 0x90: the room map file (Map_LoadFile) */
     u8 unk94[0x98 - 0x94];
     u8 *door;           /* 0x98: the room's door%03d.dat (0x4000 bytes) */

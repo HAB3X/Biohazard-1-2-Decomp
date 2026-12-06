@@ -310,24 +310,9 @@ s32 func_001CE5C0(void) {
     return 0;
 }
 
-/* likely: CCnNetMsg_CnReadU8 (high; forwards to CngNet_MSG_ReadU8; mh1 symbols neighbour) */
-void func_001CE810(void) {
-    CngNet_MSG_ReadU8();
-}
-
-/* likely: CCnNetMsg_CnReadNetTime (high; forwards to CngNet_MSG_ReadFloat32; mh1 symbols neighbour) */
-void func_001CE820(void) {
-    CngNet_MSG_ReadFloat32();
-}
-
 /* likely: CngExitSession_online (medium; forwards to CnInetNetworkCleanup_online; mh1 symbols neighbour) */
 void func_001CF870(void) {
     CnInetNetworkCleanup_online();
-}
-
-/* likely: CngIsHost (high; returns the session host flag, as File 1 CngIsHost) */
-s8 func_001CFC40(CNGP2P *s) {
-    return s->host;
 }
 
 void func_001D30B0(void) {

@@ -12,9 +12,8 @@ struct PsTm {
     /* 0x18 */ int tm_yday;
 };
 
-extern const unsigned short __mon_yday[2][13];
-
 /* days before each month, [leap year][month] */
+extern const unsigned short __mon_yday[2][13];
 
 /* The days of the year before day mday (from 0) of month mon, plus mday. */
 int get_yday(int year, int mon, int mday) {
@@ -22,6 +21,8 @@ int get_yday(int year, int mon, int mday) {
 }
 
 long mktime(const struct PsTm *tm);
+
+long ydhms_tm_diff(int year, int yday, int hour, int min, int sec, const struct PsTm *tm);
 
 int sceCdReadClock(unsigned char *clock);
 
@@ -46,6 +47,69 @@ long sceGetTime(void) {
 }
 
 extern int date_timer;
+
+/* Seconds since 1970 of a broken-down UTC time, a month outside 0 to 11 carried into the year and the seconds held
+   to 0 to 59. */
+long mktime(const struct PsTm *tm) {
+    struct PsTm epoch;
+    int sec = tm->tm_sec;
+    int min = tm->tm_min;
+    int hour = tm->tm_hour;
+    int mday = tm->tm_mday;
+    int mon = tm->tm_mon;
+    int year = tm->tm_year;
+    int rest = mon % 12;
+    int negative = rest < 0;
+    int requested; /* the year, since 1900, with whole years of months moved into it */
+    int month;
+    int full;
+    int yday;
+
+    month = negative * 12 + rest;
+    requested = year + (mon / 12 - negative);
+    full = requested + 1900;
+    yday = __mon_yday[full % 4 == 0 && (full % 100 != 0 || full % 400 == 0)][month] + mday - 1;
+    if (sec < 0) {
+        sec = 0;
+    }
+    if (sec > 59) {
+        sec = 59;
+    }
+    epoch.tm_sec = 0;
+    epoch.tm_min = 0;
+    epoch.tm_hour = 0;
+    epoch.tm_year = 70;
+    epoch.tm_yday = 0;
+    return ydhms_tm_diff(requested, yday, hour, min, sec, &epoch);
+}
+
+/* The seconds from the time *tm to the time of the given year (since 1900), day of the year, hour, minute and second;
+   1 without tm. The leap days between the two years are counted by fours, hundreds and four hundreds.
+   The computation is the one of the GNU C library's mktime.c, whose name the symbol list gives it; this C was written
+   from the disassembly. */
+long ydhms_tm_diff(int year, int yday, int hour, int min, int sec, const struct PsTm *tm) {
+    int to_fours, from_fours, to_hundreds, from_hundreds;
+
+    if (tm == 0) {
+        return 1;
+    }
+    /* the fours, hundreds and four hundreds of years before each year, counted from the year 0 */
+    to_fours = (year >> 2) + (1900 >> 2) - !(year & 3);
+    from_fours = (tm->tm_year >> 2) + (1900 >> 2) - !(tm->tm_year & 3);
+    to_hundreds = to_fours / 25 - (to_fours % 25 < 0);
+    from_hundreds = from_fours / 25 - (from_fours % 25 < 0);
+    {
+        int to_cycles = to_hundreds >> 2;
+        int from_cycles = from_hundreds >> 2;
+        int leap_days = (to_fours - from_fours) - (to_hundreds - from_hundreds) + (to_cycles - from_cycles);
+        long years = year - (long)tm->tm_year;
+        long days = 365 * years + leap_days + (yday - tm->tm_yday);
+        long hours = 24 * days + (hour - tm->tm_hour);
+        long minutes = 60 * hours + (min - tm->tm_min);
+
+        return 60 * minutes + (sec - tm->tm_sec);
+    }
+}
 
 /* The alarm that ends a wait for the clock. */
 int handler(int id, int scheduled, int actual, int *expired) {

@@ -560,10 +560,6 @@ void func_005B1A30(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0x11) = 0;
 }
 
-void func_005BE050(s32 *arg0) {
-    *arg0 = D_0062E348[0];
-}
-
 void func_005B65C0(void) {
     if (D_0062E6D4[0] != 0) {
         if (*(u8 *)0x3131A0 != (D_0062E6D4[0] & 0xFF)) {

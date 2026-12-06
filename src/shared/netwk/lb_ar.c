@@ -44,6 +44,29 @@ void func_0019CD60(s32 stage, s32 *tex);
 void func_00574550(BSSPRITE *s);
 
 /* Draws a textured rectangle with the texture tex; the second corner's texels end one before u1 and v1. */
+#ifdef VERSION_F2
+/* File 2 takes the texture's far corner as it is. */
+void Prim_DrawSprite(s32 color, s32 tex, s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s16 u1, s16 v1) {
+    BSSPRITE s;
+
+
+    func_001AE430(4, 5);
+    func_00195970(0x63, 0x10000);
+    func_00195970(0x6C, 0);
+    func_0019CD60(1, &tex);
+    func_00195970(4, tex);
+    s.color = color;
+    s.x = x;
+    s.y = y;
+    s.w = w;
+    s.h = h;
+    s.u1 = u1;
+    s.v1 = v1;
+    s.u0 = u;
+    s.v0 = v;
+    func_00574550(&s);
+}
+#else
 void Prim_DrawSprite(s32 color, s32 tex, s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 u1, s32 v1) {
     BSSPRITE s;
 
@@ -64,6 +87,7 @@ void Prim_DrawSprite(s32 color, s32 tex, s32 x, s32 y, s32 w, s32 h, s32 u, s32 
     s.v0 = v;
     func_00574550(&s);
 }
+#endif
 
 // src: MH1 0x005D93A0
 void BsParseInitialize(void) {

@@ -127,6 +127,163 @@ void hk_key_f3(void *a);
 
 void hk_key_f4(void *a);
 
+s32 func_005A5B10(void);
+void func_001B6F00(s32);
+extern u8 *D_0023C050;
+
+/* The keyboard's other-kana button: swaps the page between its two halves (page ^ 8) where flag word 0x24 allows,
+   or picks the first allowed one. */
+void func_005A5DE0(void) {
+    s32 flags;
+
+    switch (D_0023C050[0x22]) {
+    case 2:
+    case 7:
+        if (D_0023C050[0x37] & 1) {
+            return;
+        }
+        if (!func_005A5B10()) {
+            return;
+        }
+        if (*(s32 *)(D_0023C050 + 0x24) & (1 << (D_0023C050[0x22] + 8))) {
+            return;
+        }
+        D_0023C050[0x22] |= 8;
+        break;
+    case 10:
+    case 15:
+        if (D_0023C050[0x37] & 1) {
+            return;
+        }
+        if (!func_005A5B10()) {
+            return;
+        }
+        if (*(s32 *)(D_0023C050 + 0x24) & (1 << (D_0023C050[0x22] - 8))) {
+            return;
+        }
+        D_0023C050[0x22] ^= 8;
+        break;
+    case 0:
+    case 1:
+    case 6:
+    case 8:
+    case 9:
+    case 14:
+        if (!func_005A5B10()) {
+            flags = *(s32 *)(D_0023C050 + 0x24);
+            if (!(flags & 4)) {
+                D_0023C050[0x22] = 2;
+            } else if (!(flags & 0x400)) {
+                D_0023C050[0x22] = 0xA;
+            } else if (!(flags & 0x80)) {
+                D_0023C050[0x22] = 7;
+            } else if (!(flags & 0x8000)) {
+                D_0023C050[0x22] = 0xF;
+            } else {
+                return;
+            }
+        }
+        break;
+    default:
+        return;
+    }
+    sk_disp_palette_set();
+    sk_palette_cursor_set();
+    sk_set_etc_data();
+    func_001B6F00(1);
+}
+
+s32 sk_yn_check(void);
+s32 sk_zenkaku_ck(void);
+void func_005A6D40(void);
+void func_005BE590(void);
+void func_005BE3D0(void);
+void func_005BE190(void);
+s32 func_005BE2A0(void);
+void func_005BEA10(void);
+s32 apiask_33_LongerKouho(void *, void *);
+
+s32 apiask_21_NextKouho(void *, void *);
+/* Converts the clause to hiragana, or while it is a single candidate steps to the next. */
+static inline void ConvertHira(void) {
+    if (*(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) > 1) {
+        apiask_38_FirstHenkanToHira(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
+        func_005BE190();
+        *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
+        func_005BEA10();
+    } else {
+        *(s32 *)(D_0023C050 + BY_GAME(0x150, 0x154)) = apiask_21_NextKouho(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
+        *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
+        func_005BEA10();
+    }
+}
+
+/* The keyboard's hiragana button. */
+void func_005A6180(void) {
+    s32 se = 5;
+    s32 n;
+
+    if (sk_yn_check() == 1) {
+        if ((s8)D_0023C050[0x3A] == 0) {
+            func_005A6D40();
+            goto sound;
+        }
+    } else if (!sk_zenkaku_ck() || D_0023C050[BY_GAME(0x15C, 0x160)] == 0) {
+        goto sound;
+    }
+    if (D_0023C050[0x33] == 0) {
+        if ((s8)D_0023C050[0x3A] != 0) {
+            func_005BE590();
+            return;
+        }
+        func_005BE3D0();
+        while ((n = apiask_33_LongerKouho(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560))) != 0) {
+            *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = n;
+        }
+        ConvertHira();
+        se = 0;
+    } else if ((s8)D_0023C050[0x3A] == 0) {
+        ConvertHira();
+        se = 0;
+    }
+sound:
+    func_001B6F00(se);
+}
+
+/* Turns what is being typed into katakana: at full width, first takes in the longer candidates. */
+void func_005A6340(void) {
+    s32 se = 5;
+    s32 n;
+
+    if (sk_yn_check() == 1) {
+        if ((s8)D_0023C050[0x3A] == 0) {
+            func_005A6D40();
+            goto sound;
+        }
+    } else if (!sk_zenkaku_ck() || D_0023C050[BY_GAME(0x15C, 0x160)] == 0) {
+        goto sound;
+    }
+    if (D_0023C050[0x33] == 0) {
+        if ((s8)D_0023C050[0x3A] != 0) {
+            func_005BE590();
+            return;
+        }
+        func_005BE3D0();
+        while ((n = apiask_33_LongerKouho(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560))) != 0) {
+            *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = n;
+        }
+    }
+    if ((s8)D_0023C050[0x3A] == 0) {
+        apiask_37_FirstHenkanToKata(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
+        func_005BE190();
+        *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
+        func_005BEA10();
+        se = 0;
+    }
+sound:
+    func_001B6F00(se);
+}
+
 // src: MH1 0x00265880
 void delete_all(char *s, int n) {
     if (n < (int)strlen(s)) {
@@ -192,6 +349,106 @@ void func_005A65E0(s16 dir) {
         sk_get_key_code();
     } while (old == (s8)D_0023C050[0x32]);
     func_001B6F00(0);
+}
+
+s32 func_005A5B20(void);
+void func_005BEF30(void);
+void func_005BEE50(void);
+s32 apiask_34_ShorterKouho(void *, void *);
+s32 Sjis_CharSizeAt(u8 *, u16);
+s32 Sjis_PrevCharSize(u8 *, u16);
+static inline s32 CursorBefore(u16 pos, u8 *text) {
+    return pos < strlen((char *)text);
+}
+
+/* The keyboard's cursor right: moves along the text, or while converting lengthens the clause. */
+void func_005A6760(void) {
+    s32 n;
+
+    if (func_005A66F0() == 1) {
+        func_005A65E0(1);
+        return;
+    }
+    if (D_0023C050[0x33] == 0) {
+        if (D_0023C050[BY_GAME(0x15C, 0x160)] != 0) {
+            if (CursorBefore(*(u16 *)(D_0023C050 + 0x30), D_0023C050 + BY_GAME(0x15C, 0x160))) {
+                if (!func_005A5B20()) {
+                    *(u16 *)(D_0023C050 + 0x30) += 2;
+                } else {
+                    *(u16 *)(D_0023C050 + 0x30) = strlen((char *)D_0023C050 + BY_GAME(0x15C, 0x160));
+                }
+                D_0023C050[0x2C] = 0;
+                func_001B6F00(0);
+            }
+        } else if (*(u16 *)(D_0023C050 + 0x2E) < (u16)strlen((char *)D_0023C050 + BY_GAME(0x48, 0x4C))) {
+            if (!func_005A5B20()) {
+                u16 *cursor = (u16 *)(D_0023C050 + 0x2E);
+
+                *cursor = *cursor + Sjis_CharSizeAt(D_0023C050 + BY_GAME(0x48, 0x4C), *cursor);
+            } else {
+                *(u16 *)(D_0023C050 + 0x2E) = strlen((char *)D_0023C050 + BY_GAME(0x48, 0x4C));
+            }
+            D_0023C050[0x2C] = 0;
+            func_001B6F00(0);
+        }
+    } else if ((s8)D_0023C050[0x34] == 0 && !func_005A5B10()) {
+        func_005BEF30();
+        func_001B6F00(0);
+    } else {
+        n = apiask_33_LongerKouho(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
+        if (n > 0) {
+            *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = n;
+            func_005BE190();
+            *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
+            func_005BEA10();
+            func_001B6F00(0);
+        }
+    }
+}
+
+/* The keyboard's cursor left: moves back along the text, or while converting shortens the clause. */
+void func_005A6910(void) {
+    s32 n;
+
+    if (func_005A66F0() == 1) {
+        func_005A65E0(0);
+        return;
+    }
+    if (D_0023C050[0x33] == 0) {
+        if (D_0023C050[BY_GAME(0x15C, 0x160)] != 0) {
+            if (*(u16 *)(D_0023C050 + 0x30) != 0) {
+                if (!func_005A5B20()) {
+                    *(u16 *)(D_0023C050 + 0x30) -= 2;
+                } else {
+                    *(u16 *)(D_0023C050 + 0x30) = 0;
+                }
+                D_0023C050[0x2C] = 0;
+                func_001B6F00(0);
+            }
+        } else if (*(u16 *)(D_0023C050 + 0x2E) != 0) {
+            if (!func_005A5B20()) {
+                u16 *cursor = (u16 *)(D_0023C050 + 0x2E);
+
+                *cursor = *cursor - Sjis_PrevCharSize(D_0023C050 + BY_GAME(0x48, 0x4C), *cursor);
+            } else {
+                *(u16 *)(D_0023C050 + 0x2E) = 0;
+            }
+            D_0023C050[0x2C] = 0;
+            func_001B6F00(0);
+        }
+    } else if ((s8)D_0023C050[0x34] == 0 && !func_005A5B10()) {
+        func_005BEE50();
+        func_001B6F00(0);
+    } else {
+        n = apiask_34_ShorterKouho(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
+        if (n > 0) {
+            *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = n;
+            func_005BE190();
+            *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
+            func_005BEA10();
+            func_001B6F00(0);
+        }
+    }
 }
 
 void func_005A6A90(void) {
@@ -341,6 +598,95 @@ void *memset(void *, int, int);
 
 /* Replaces the last two characters typed with row n of D_005E9CB8 when the last four read as "..Ny" would not: none
    of the three pairs matches the row, the second starts with N and the third does not start with Y. */
+#ifdef NON_MATCHING   /* 11 instructions: the spelling pointer and the table offset swap registers, as do two at the end */
+/* A romaji spelling and the kana it stands for in each of the three modes. */
+typedef struct { char *spell; char *kana[3]; } RomaEntry;
+extern RomaEntry D_005E8480[];
+extern char D_005F8B60[], D_005F8B68[], D_005F8B70[];
+/* The keyboard work as the romaji converter sees it. */
+typedef struct {
+    u8 unk0[0x30];
+    u16 cursor;                     /* 0x30: in the typed text */
+    u8 unk32[BY_GAME(0x15C, 0x160) - 0x32];
+    u8 text[0x100];                 /* 0x15C: the text being typed */
+} SKeyText;
+#define SKT ((SKeyText *)D_0023C050)
+static inline s32 IsRomaLead(u8 c) {
+    return (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
+}
+
+/* likely: roma_ck_sub (high; the code of mh1-xbox's non-matching roma_ck_sub) */
+// src: MH1 hk/hk_nm.c roma_ck_sub
+/* Takes the romaji typed just before the cursor (full-width letters in src) and, when it spells a syllable, replaces
+   it in the keyboard's text with the mode's kana. A doubled consonant leaves a small tsu (or, mode 2, one byte). */
+s32 func_005A6EB0(s32 mode, char *src) {
+    char buf[8];
+    s32 i;
+    s32 len;
+    s32 blen;
+    s32 j;
+    SKeyText *sk;
+    s32 n;
+    char *d;
+    char *a;
+    char *e;
+
+    len = strlen(src);
+    if (len == 0) {
+        return 0;
+    }
+    d = buf;
+    a = src;
+    while (*a != 0) {
+        if (IsRomaLead(*(u8 *)a)) {
+            return 0;
+        }
+        *d = *a;
+        if (*d >= 0x41 && *d < 0x5B) {
+            *d = *d + 0x20;
+        }
+        d++;
+        a += 2;
+    }
+    *d = 0;
+    blen = strlen(buf);
+    for (i = 0; i < 0xEE; i++) {
+        char *t = D_005E8480[i].spell;
+
+        if (strlen(t) == blen && strncmp(buf, t, blen) == 0) {
+            *(D_0023C050 + (SKT->cursor - len) + BY_GAME(0x15C, 0x160)) = 0;
+            e = D_005E8480[i].kana[mode];
+            for (j = 0x7F; (sk = SKT)->cursor < j; j--) {
+                sk->text[j] = sk->text[j - 1];
+            }
+            strcat((char *)SKT->text, e);
+            strcat((char *)SKT->text, (char *)&SKT->text[SKT->cursor + 1]);
+            if (strncmp(src, src - 2, 2) == 0) {
+                switch (mode) {
+                case 0:
+                    strncpy((char *)&SKT->text[SKT->cursor - len - 2], D_005F8B60, 2);
+                    break;
+                case 1:
+                    strncpy((char *)&SKT->text[SKT->cursor - len - 2], D_005F8B68, 2);
+                    break;
+                case 2:
+                    strncpy((char *)&SKT->text[SKT->cursor - len - 2], D_005F8B70, 1);
+                    *(D_0023C050 + (SKT->cursor - len) + BY_GAME(0x15B, 0x15F)) = 0;
+                    j = SKT->cursor - len;
+                    strcat((char *)&SKT->text[j - 1], (char *)&SKT->text[j]);
+                    break;
+                }
+            }
+            n = len - strlen(e);
+            sk = SKT;
+            sk->cursor = sk->cursor - n;
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
 s32 func_005A71B0(s32 n) {
     char buf[10];
     u16 len;

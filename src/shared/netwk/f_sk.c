@@ -185,6 +185,73 @@ void kbd_plt1_move(u8 *c, int a, void *b);
 extern u8 *D_0023C050;
 int strlen();
 
+extern s32 D_005DF450[];
+
+/* Sets the keyboard's input mode: its allowed-page flags (inp_mask_tbl), the starting page and the fixed bits at 0x37,
+   then redraws the keys. */
+// src: MH1 sk/sk_nm.c sk_init_mode
+void sk_init_mode(u8 mode) {
+    SKB(BY_GAME(0x1D, 0x21)) = mode;
+    SKS32(BY_GAME(0x20, 0x24)) = D_005DF450[mode];
+    switch (mode) {
+    case 0:
+    case 12:
+    case 13:
+    case 14:
+        if (sk_zenkaku_ck() == 0) {
+            SKB(BY_GAME(0x1E, 0x22)) = 0;
+        }
+        SKB(BY_GAME(0x33, 0x37)) = 0;
+        break;
+#ifndef VERSION_F2
+    case 1:
+        SKB(BY_GAME(0x1E, 0x22)) = 0xF;
+        SKB(BY_GAME(0x33, 0x37)) = 0;
+        break;
+#endif
+    case 3:
+        if (SKS32(BY_GAME(0x20, 0x24)) & (1 << SKB(BY_GAME(0x1E, 0x22)))) {
+            SKB(BY_GAME(0x1E, 0x22)) = 0;
+        }
+        SKB(BY_GAME(0x33, 0x37)) = 0;
+        break;
+#ifdef VERSION_F2
+    case 1:
+#endif
+    case 2:
+    case 5:
+        SKB(BY_GAME(0x1E, 0x22)) = 0xF;
+        SKB(BY_GAME(0x33, 0x37)) = BY_GAME(0, 2);
+        break;
+    case 9:
+    case 10:
+        SKB(BY_GAME(0x1E, 0x22)) = 7;
+        SKB(BY_GAME(0x33, 0x37)) = 0;
+        break;
+    case 4:
+        SKB(BY_GAME(0x1E, 0x22)) = 0x10;
+        SKB(BY_GAME(0x33, 0x37)) = 0x10;
+        break;
+    case 6:
+        SKB(BY_GAME(0x1E, 0x22)) = 7;
+        SKB(BY_GAME(0x33, 0x37)) = 0x4C;
+        break;
+    case 7:
+        SKB(BY_GAME(0x1E, 0x22)) = 0x10;
+        SKB(BY_GAME(0x33, 0x37)) = 0x89;
+        break;
+    case 8:
+        SKB(BY_GAME(0x1E, 0x22)) = 0;
+        /* fallthrough */
+    default:
+        SKB(BY_GAME(0x33, 0x37)) = 0;
+        break;
+    }
+    sk_disp_palette_set();
+    sk_palette_cursor_set();
+    sk_set_yn_kigou_f();
+}
+
 /* Replaces the two bytes before the cursor with their pair in table (4-byte entries: a code, then its swap). */
 // src: MH2 Kana_SwapBeforeCursor
 int func_00554AE0(char *t) {

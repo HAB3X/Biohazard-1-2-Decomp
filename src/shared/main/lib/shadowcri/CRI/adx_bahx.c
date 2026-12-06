@@ -5,6 +5,9 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
 #define ahxexecfunc D_001EDCB4
+#ifdef VERSION_F2   /* File 2's names for these */
+#define D_001EDCB4 ahxexecfunc
+#endif
 #include "shadowcri/CRI/adx_b.h"
 
 extern void (*ahxexecfunc)(ADXB adxb);

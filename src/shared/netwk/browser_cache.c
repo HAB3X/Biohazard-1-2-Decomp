@@ -35,6 +35,7 @@
 #define Url_Copy BsUrlCopy_SS
 #define Url_GetScheme BsUrlSchemeGet
 
+#include "netwk_ver.h"
 #include "mh2/common.h"
 #include "mh2/net_mode.h"
 #include "mh2/item.h"
@@ -821,10 +822,10 @@ retry:
     texResult = -3;
     switch ((u8)Url_FileType(img->node.name)) {
     case 2:
-        texResult = func_005C5AD0((s32)img->data, img->size, 3, (s16 *)&img->w, (s16 *)&img->h);
+        texResult = func_005C5AD0((s32)img->data, img->size, BY_GAME(3, 4), (s16 *)&img->w, (s16 *)&img->h);
         break;
     case 3:
-        texResult = func_005C6420((s32)img->data, 3, (s16 *)&img->w, (s16 *)&img->h);
+        texResult = func_005C6420((s32)img->data, BY_GAME(3, 4), (s16 *)&img->w, (s16 *)&img->h);
         break;
     }
     switch (texResult) {

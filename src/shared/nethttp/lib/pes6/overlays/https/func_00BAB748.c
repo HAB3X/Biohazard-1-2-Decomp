@@ -75,7 +75,7 @@ extern s32 X509_check_private_key(X509 *cert, EVP_PKEY *key);
 
 extern X509 *PEM_read_bio_X509(RcomFile *file, X509 **cert, RcomPasswordCallback password);
 
-extern X509 *d2i_X509_CRL_bio(BIO *bio, X509 **cert);
+extern X509 *d2i_X509_bio(BIO *bio, X509 **cert);
 
 extern X509_STORE *X509_STORE_new(void);
 
@@ -161,7 +161,7 @@ s32 SSLCERT_normal_setup(void) {
     SSLCERT_set_field(0x1e, (RcomApiFunction)sslcert_do_verify_cb);
     SSLCERT_set_field(0x20, (RcomApiFunction)X509_check_private_key);
     SSLCERT_set_field(0x21, (RcomApiFunction)PEM_read_bio_X509);
-    SSLCERT_set_field(0x22, (RcomApiFunction)d2i_X509_CRL_bio);
+    SSLCERT_set_field(0x22, (RcomApiFunction)d2i_X509_bio);
     SSLCERT_set_field(0x23, (RcomApiFunction)X509_STORE_new);
     SSLCERT_set_field(0x24, (RcomApiFunction)X509_STORE_free);
     SSLCERT_set_field(0x25, (RcomApiFunction)X509_STORE_load_locations);

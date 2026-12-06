@@ -1,4 +1,7 @@
 /* Disc file helpers: build "cdrom0:\NAME;1" paths and query file sizes. */
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_349E20 func_00349E20
+#endif
 #include "common.h"
 
 extern char D_00224268[];   /* "cdrom0:" */

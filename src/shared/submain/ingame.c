@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 #include "common.h"
 #include "options.h"
 #include "camera.h"
@@ -847,6 +848,7 @@ extern Mat44 D_003062E0;        /* the camera's view matrix */
 #pragma push
 #pragma optimize_for_size off
 #ifdef NON_MATCHING   /* the loop is entered through a guard; the original branches to the test at the end */
+void flmatInvert(Mat44 *out, const Mat44 *m);
 void func_00345960(Vec3 *pts, const Vec3 *center, s32 n, const f32 *angles, s32 camera) {
     f32 out[4];
     f32 d[4];
@@ -1049,8 +1051,7 @@ extern s32 D_0024B004;          /* which of File 2's two packet areas this frame
 void func_003479A0(void);
 
 /* Once a frame: draws the queued effects into a packet of their own and queues it. File 2 builds it in one
-   of two areas in turn, and in in-game state 2 draws with nothing queued too. (File 2's options sit 0x10
-   higher from here on: its unk45 and unk4C are at 0x55 and 0x5C.) */
+   of two areas in turn, and in in-game state 2 draws with nothing queued too. */
 void func_003479E0(void) {
     s16 i;
     u32 start;
@@ -1058,7 +1059,7 @@ void func_003479E0(void) {
     s32 obj;
     s32 n;
 
-    if ((&D_00306590.unk45)[0x10] == 1 && D_002821A4[0] == 0) {
+    if (D_00306590.unk45 == 1 && D_002821A4[0] == 0) {
         if (D_00306590.unk10[2] != 0) {
             D_0024B004 = 0;
             func_003479A0();
@@ -1071,7 +1072,7 @@ void func_003479E0(void) {
                 D_0023BCE4 = 0;
                 D_0023BCE0 = 0;
                 D_0023BCEC = flPs2State.width;
-                D_0023BCF8 = D_0023BCF0 = D_0023BCF4 = D_00306590.rdtSize + ((u32)D_0024B004 << 18);
+                D_0023BCF8 = D_0023BCF0 = D_0023BCF4 = D_00306590.unk4C + ((u32)D_0024B004 << 18);
                 start = D_0023BCF4;
                 if (D_0023BCD4 != 0) {
                     func_00348680();
@@ -1692,6 +1693,88 @@ void func_00342740(void *e0) {
     func_0018BC50(pt->model, 0);
 }
 #endif
+
+/* One part of an effect queued for sorted drawing (a DrawCb's arg). */
+typedef struct {
+    u8 unk0;
+    u8 part;            /* 0x01: its part within the frame */
+    u16 frame;          /* 0x02 */
+    u32 flags;          /* 0x04 */
+    EffDraw *eff;       /* 0x08 */
+    f32 col[3];         /* 0x0C */
+    u8 unk18[4];
+    f32 uv[2];          /* 0x1C */
+    u8 unk24[0x50 - 0x24];
+    f32 alpha[0x20];    /* 0x50: per material */
+} EffPart;
+
+void func_00621370(EffDraw *e, EffPart *p, u32 flags, Mat44 *m);
+
+/* Draws one queued part of an effect: its scroll, materials and matrix. */
+void func_00343030(DrawCb *cb) {
+    EffDraw *e;
+    EffPart *p;
+    EffDef *def;
+    u8 *md;
+    s16 k;
+    s32 i;
+    Mat44 m;
+    Mat44 m2;
+    Mat44 m3;
+    EffMat mat;
+
+    func_0067F290(1);
+    p = cb->arg;
+    e = p->eff;
+    func_00344FF0();
+    def = e->def;
+    md = def->model;
+    flmatInit(&m);
+    flSetRenderState(0x5F, 5);
+    flSetRenderState(0x60, (u32)NULL);
+    flmatMakeTrans(&m3, p->uv[0], p->uv[1], 0.0f);
+    flSetRenderState(0x19, (u32)&m3);
+    if (p->flags & 0x400) {
+        func_001AE430(4, 1);
+    } else {
+        func_001AE430(4, 5);
+    }
+    if (e->active != 0 && e->visible != 0 && (p->flags & 0x8000)) {
+        k = ((s16 (*)[16])(def->model + 0x1024))[p->frame][p->part];    /* the frame's part numbers */
+        if ((*(RoomPart **)(md + 0x808))[k].model != -1 && (*(RoomPart **)(md + 0x808))[k].model != 0) {
+            if ((*(RoomPart **)(md + 0x808))[k].unk88 != 0) {
+                func_00344960(&(*(RoomPart **)(md + 0x808))[k], NULL);
+            }
+            for (i = 0; i < (*(RoomPart **)(md + 0x808))[k].nTex; i++) {
+                memcpy(&mat, D_004BEEF0[*(u16 *)(md + 8 + (*(RoomPart **)(md + 0x808))[k].tex[i] * 2)], 0x4C);
+                if (p->flags & 0x80) {
+                    mat.col[3] = p->alpha[i];
+                }
+                if (p->flags & 0x40) {
+                    mat.col[0] = p->col[0];
+                    mat.col[1] = p->col[1];
+                    mat.col[2] = p->col[2];
+                }
+                flSetRenderState((u8)(i + 0x3A), (u32)&mat);
+            }
+            func_00621370(e, p, p->flags, &m2);
+            flSetRenderState(0x1A, (u32)&m2);
+            if ((*(RoomPart **)(md + 0x808))[k].unk90[0] == 2) {
+                func_00680BC0(e->unk238, 1);
+            } else {
+                func_00680BC0(e->unk238, 0);
+            }
+            if (p->flags & 0x10000) {
+                flSetRenderState(0x6C, (u32)NULL);
+                func_0018BC50((*(RoomPart **)(md + 0x808))[k].model, 0);
+                flSetRenderState(0x6C, 1);
+            } else {
+                flSetRenderState(0x6C, 1);
+                func_0018BC50((*(RoomPart **)(md + 0x808))[k].model, 0);
+            }
+        }
+    }
+}
 
 void func_001CF7B0(void);
 

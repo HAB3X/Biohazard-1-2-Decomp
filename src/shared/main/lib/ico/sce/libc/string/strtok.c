@@ -5,6 +5,9 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 #define _impure_ptr D_001EBD70
 #define strtok_r func_0010C558
+#ifdef VERSION_F2   /* File 2's names for these */
+#define D_001EBD70 _impure_ptr
+#endif
 #include "ico/stdlib.h"
 #include "ico/string.h"
 #include "ico/reent.h"

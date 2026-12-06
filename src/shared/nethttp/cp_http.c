@@ -93,7 +93,9 @@ void func_0018D2A0(char *path, unsigned char *buf, int size);
 int is_sjis(CpHttp *http, unsigned char *s, int n);
 int func_001A9730(int n, unsigned char *buf);
 void http_test_proc(CpHttp *http);
-/* libhttp's request callback: stores its result in the byte given as the argument. */
+extern void (*jtbl_00719EF0[])(CpHttp *http); /* http_test_00 to http_test_20 */
+/* libhttp's open and request callbacks: store their result in the byte given as the argument */
+void func_00712A80(int unused, unsigned char value, unsigned char *dst);
 void func_00712A90(int unused, unsigned char value, unsigned char *dst);
 struct sceHTTPHeaderList *sceHTTPAddHeaderList(struct sceHTTPHeaderList *list, const char *name, const char *value);
 void SetSendCommand(unsigned char *buf, int cmd);
@@ -129,9 +131,6 @@ int rand(void);
 int sprintf(char *s, const char *fmt, ...);
 extern const char D_0071FBE0[];
 
-void func_00712A90(int unused, unsigned char value, unsigned char *dst) {
-    *dst = value;
-}
 
 /* Clears the header lists and the first transfer slot, starts libhttp with the browser's allocator and loads the one CA
    certificate for libhttps. Returns 0, or -1 when either fails. */
@@ -184,6 +183,19 @@ int HttpTaskPullCheck(void) {
         }
     }
     return 0;
+}
+
+/* A transfer's `run`: calls the handler of its state. */
+void http_test_proc(CpHttp *http) {
+    jtbl_00719EF0[http->state](http);
+}
+
+void func_00712A80(int unused, unsigned char value, unsigned char *dst) {
+    *dst = value;
+}
+
+void func_00712A90(int unused, unsigned char value, unsigned char *dst) {
+    *dst = value;
 }
 
 int is_sjis(CpHttp *http, unsigned char *s, int n) {
@@ -755,8 +767,7 @@ void http_test_03(CpHttp *http) {
             CP_HTTP_END(http, 3, 2, 0xB);
             return;
         }
-        /* the same code as func_00712A90, inside http_test_proc's piece of the asm */
-        if (sceHTTPSetOption(http->client, 0x17, (char *)http_test_proc + 0x20, &http->result) < 0) {
+        if (sceHTTPSetOption(http->client, 0x17, func_00712A80, &http->result) < 0) {
             CP_HTTP_END(http, 3, 2, 0xB);
             return;
         }

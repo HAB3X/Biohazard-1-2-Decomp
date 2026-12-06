@@ -1,4 +1,7 @@
 /* The task slots and the code overlays (PROG/*.BIN) the tasks live in. */
+#ifdef VERSION_F2   /* File 2's names for these */
+#define D_540080 screen_gfx_reset
+#endif
 #include "sce.h"
 #include "task.h"
 #include "options.h"

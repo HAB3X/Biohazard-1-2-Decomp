@@ -60,3 +60,58 @@ void func_00570ED0(u8 a, u8 b) {
     D_0023C094[2] = b;
     D_0023C094[1] = 3;
 }
+
+extern BSSYS *bsSys;
+extern u8 *D_0023C090;
+int strcmp();
+void func_00570ED0(u8, u8);
+
+/* A key on the account entry page: moves the field focus (0x33) and opens the confirm window func_00570ED0 asks for
+   (4 password mismatch, 5 and 6 entries). */
+void func_00570F10(s8 key) {
+    D_0023C090[0x35] = key;
+    switch (key) {
+    case 0:
+        D_0023C090[0x33] = 1;
+        break;
+    case 1:
+        D_0023C090[0x31] = 1;
+        if (D_0023C090[0x33] != 0) {
+            if (strcmp(D_0023C090 + 0x57F, D_0023C090 + 0x55D) != 0) {
+                func_00570ED0(4, 1);
+                break;
+            }
+            D_0023C090[0x33] = 0;
+        }
+        break;
+    case 6:
+        if (D_0023C090[0x57F] != 0) {
+            u8 *typed = &D_0023C090[0x33];
+
+            if (*typed != 0) {
+                *typed = 0;
+            func_00570ED0(5, 2);
+            }
+        }
+        break;
+    case 3:
+        D_0023C090[0x31] = 1;
+        func_00570ED0(4, 1);
+        D_0023C090[0x33] = 0;
+        break;
+    case 4:
+        D_0023C090[0x33] = 1;
+        break;
+    case 5:
+        func_00570ED0(4, 1);
+        D_0023C090[0x33] = 0;
+        break;
+    case 8:
+        func_00570ED0(6, 1);
+        break;
+    case 2:
+    case 7:
+    case 9:
+        break;
+    }
+}

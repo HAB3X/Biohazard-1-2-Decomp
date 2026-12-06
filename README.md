@@ -4,7 +4,7 @@ A matching decompilation of **Biohazard Outbreak** and **Biohazard Outbreak File
 source rebuilds both Japanese executables byte for byte, from one shared source tree.
 
 * Games: Biohazard Outbreak (SLPM-65428), Biohazard Outbreak File 2 (SLPM-65692)
-* Progress: File 1 70.7%, File 2 61.8% of functions ([PROGRESS.md](PROGRESS.md))
+* Progress: File 1 71.3%, File 2 63.7% of functions ([PROGRESS.md](PROGRESS.md))
 * PC port: [Biohazard Outbreak PC](https://github.com/HAB3X/Biohazard-Outbreak-PC) (macOS, Windows, Linux)
 * License: CC0 1.0 ([LICENSE](LICENSE)); see [Credits and licences](#credits-and-licences)
 
@@ -17,32 +17,34 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 <!-- progress -->
 | Game | Functions | Matching | Left |
 |---|---|---|---|
-| File 1 | 14,499 | 10,253 (70.7%) | 4,246 |
-| File 2 | 15,470 | 9,562 (61.8%) | 5,908 |
+| File 1 | 14,500 | 10,343 (71.3%) | 4,157 |
+| File 2 | 15,472 | 9,853 (63.7%) | 5,619 |
 
 ### By part of the program
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 4,800 / 5,359 (89.6%) | 559 | 4,537 / 5,461 (83.1%) | 924 |
+| main | engine, sound, video, system libraries | 4,807 / 5,359 (89.7%) | 552 | 4,642 / 5,461 (85.0%) | 819 |
 | game | gameplay: enemies, items, scenarios | 1,246 / 4,414 (28.2%) | 3,168 | 904 / 5,098 (17.7%) | 4,194 |
-| netwk | online lobby and networking | 2,047 / 2,386 (85.8%) | 339 | 1,885 / 2,395 (78.7%) | 510 |
-| nethttp | HTTPS library | 1,510 / 1,551 (97.4%) | 41 | 1,510 / 1,551 (97.4%) | 41 |
-| single | offline mode | 297 / 329 (90.3%) | 32 | 291 / 347 (83.9%) | 56 |
-| submain | helper code | 162 / 190 (85.3%) | 28 | 152 / 191 (79.6%) | 39 |
-| demo | title and demo screens | 130 / 172 (75.6%) | 42 | 224 / 312 (71.8%) | 88 |
-| netaq | network extras | 61 / 68 (89.7%) | 7 | 57 / 72 (79.2%) | 15 |
-| DNAS | online disc check | original code | — | original code | — |
+| netwk | online lobby and networking | 2,085 / 2,386 (87.4%) | 301 | 1,987 / 2,395 (83.0%) | 408 |
+| nethttp | HTTPS library | 1,528 / 1,552 (98.5%) | 24 | 1,528 / 1,552 (98.5%) | 24 |
+| single | offline mode | 302 / 329 (91.8%) | 27 | 307 / 348 (88.2%) | 41 |
+| submain | helper code | 167 / 190 (87.9%) | 23 | 164 / 191 (85.9%) | 27 |
+| demo | title and demo screens | 132 / 172 (76.7%) | 40 | 248 / 312 (79.5%) | 64 |
+| netaq | network extras | 62 / 68 (91.2%) | 6 | 57 / 72 (79.2%) | 15 |
+| netdnas | DNAS online disc check (Sony) | 14 / 30 (46.7%) | 16 | 14 / 34 (41.2%) | 20 |
+| insdnas | DNAS installer (Sony, File 2) | 0 / 0 (—) | 0 | 2 / 9 (22.2%) | 7 |
 
 ### By kind of code
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left |
 |---|---|---|---|---|
-| Capcom game code | 5,418 / 9,177 (59.0%) | 3,759 | 4,860 / 10,049 (48.4%) | 5,189 |
-| CRI ADX and Sofdec | 2,668 / 2,892 (92.3%) | 224 | 2,569 / 2,898 (88.6%) | 329 |
-| HTTPS library | 1,510 / 1,551 (97.4%) | 41 | 1,510 / 1,551 (97.4%) | 41 |
-| Sony runtime libraries | 625 / 814 (76.8%) | 189 | 544 / 818 (66.5%) | 274 |
-| Other | 32 / 35 (91.4%) | 3 | 77 / 111 (69.4%) | 34 |
+| Capcom game code | 5,469 / 9,177 (59.6%) | 3,708 | 5,028 / 10,050 (50.0%) | 5,022 |
+| CRI ADX and Sofdec | 2,675 / 2,892 (92.5%) | 217 | 2,657 / 2,898 (91.7%) | 241 |
+| HTTPS library | 1,528 / 1,552 (98.5%) | 24 | 1,528 / 1,552 (98.5%) | 24 |
+| Sony runtime libraries | 625 / 814 (76.8%) | 189 | 548 / 818 (67.0%) | 270 |
+| Sony DNAS | 14 / 30 (46.7%) | 16 | 16 / 43 (37.2%) | 27 |
+| Other | 32 / 35 (91.4%) | 3 | 76 / 111 (68.5%) | 35 |
 <!-- /progress -->
 
 **Done**

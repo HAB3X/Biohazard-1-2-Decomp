@@ -32,7 +32,7 @@ typedef struct x509_lookup_st {
 
 extern int X509_STORE_add_cert(X509_STORE *ctx, X509 *x);
 
-extern X509 *d2i_X509_CRL_bio(BIO *bp, X509 *x509);
+extern X509 *d2i_X509_bio(BIO *bp, X509 *x509);
 
 extern void X509_free(X509 *a);
 
@@ -74,7 +74,7 @@ int X509_load_cert_file(X509_LOOKUP *ctx, char *file, int type) {
 
         ret = count;
     } else if (type == 2) {
-        x = d2i_X509_CRL_bio(in, (void *)0);
+        x = d2i_X509_bio(in, (void *)0);
         if (x == ((void *)0)) {
             ERR_put_error(11, 224, 2061, (void *)0, 0);
             goto err;
