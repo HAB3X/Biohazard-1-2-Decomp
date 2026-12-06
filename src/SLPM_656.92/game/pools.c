@@ -25,12 +25,12 @@
     pt = *(AreaVec *)p;                                                                     \
     pt.v[1] += 10.0f
 
-void PointToPoint(f32 *out, const f32 *a, const f32 *b);
+void func_00340410(f32 *out, const f32 *a, const f32 *b);
 
 /* Whether p is in front of the plane through q with normal n. */
 s32 func_00595E50(f32 *p, f32 *q, f32 *n) {
     f32 w[4];
 
-    PointToPoint(w, p, q);
+    func_00340410(w, p, q);
     return flvecInnerProduct(w, n) > 0.0f;
 }

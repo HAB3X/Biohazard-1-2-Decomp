@@ -1,4 +1,4 @@
-/* GAME.BIN: roster interrupts, control request chains, loader and list helpers. */
+/* GAME.BIN: roster interrupts, route edge services, action dispatchers with jump tables, state machines, effect spawners and loader helpers. */
 
 #include "common.h"
 #include "ver.h"
@@ -9,6 +9,13 @@
 #include "effect.h"
 
 extern DrawObjFull D_00476DD0[];
+extern s8 D_006FC010[];
+extern u8 D_0071A054[];
+extern u8 D_0071A05A[];
+extern u8 D_0023BF7C;
+u8 ItemObj_FindNearestPickup(f32 *pos, f32 *out);
+void save_actor_primary_state_replace_it_and_initialize_new_state_timer(DrawObjFull *o, s32 a, s32 b);
+void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *o, s32 a);
 extern u32 D_0048AC18[];
 extern u32 D_0048AD90[];
 extern u8 D_47B150[];
@@ -19,6 +26,30 @@ void Char_SaveStart(DrawObjFull *o);
 void select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(DrawObjFull *o, s32 a);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 void dispatch_linked_sequence_or_timed_fallback_by_secondary_byte(DrawObjFull *o);
+extern u8 *D_0023BEA4;
+extern s16 D_0023AAA0[4];
+extern u8 D_006D98A8[];
+extern u8 D_006D9580[];
+extern u8 D_006D9688[];
+extern u8 D_006D96A0[];
+extern u8 D_006D9540[][12];
+extern u32 D_006D9524[];
+void flSetRenderState(int state, u32 value);
+void func_005D1B20(void *s, s32 n, u32 color, s32 opaque);
+void draw_ui_background_then_fixed_border_candidate(void);
+void set_active_font_draw_order_word78_candidate(s32 a);
+void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
+s32 set_active_font_palette_index_word_candidate(s32 a);
+void set_active_font_packed_rgba_candidate(u32 a);
+void set_active_font_cursor_xy_candidate(s32 x, s32 y);
+void func_1B43C0(char *s);
+extern u32 D_0048AD94[];
+void cache_parent_xyz_then_animate_two_by_four_uv_grid_after_twenty_two_count_delay(Obj250L *p);
+void apply_variant_delayed_render_scalar_ramp_and_two_by_four_uv_sequence(Obj250L *p, f32 *v);
+void animate_follow_variant_five_render_scalar_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
+void animate_follow_variant_six_scalar_y_scale_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
+void animate_follow_variant_seven_scalar_y_scale_and_shorter_first_curve_loop(Obj250L *p, f32 *v);
+s32 func_00620530(Obj250L *p);
 
 typedef struct {
     u32 flags;
@@ -32,41 +63,69 @@ s16 Char_GetHeldWeaponKind(void *o);
 s32 select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
 s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFull *o);
 s32 check_inventory_content_198_and_remove_inactive_first_match(DrawObjFull *o);
-extern u8 D_00360000[];
-extern u8 D_00360001[];
-extern u8 D_00360002[];
-extern s8 D_003065A7[];
+s32 choose_record_interaction_substate_or_prepare_route_relocation(void *a, void *b);
+s32 func_005A1250(void);
+s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(void *a, void *b);
+s32 initialize_record_route_work_phase_from_flags_candidate(void *a, void *b);
+s32 service_record_route_substates_waits_point_progress_and_pose_transitions(void *a, void *b);
+s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(void *a, void *b);
+s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(void *a, void *b);
+s32 advance_record_route_work_phase_and_select_next_segment_candidate(void *a, void *b);
+extern u8 D_006DE480[];
+Obj250L *create_child_render_work_with_default_callback_tail_adapter_candidate(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags);
+extern s32 D_006D81E0[];
+extern void *D_006D81E4[];
+Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags, void *update);
+void func_005BA250(Obj250L *p);
+extern u16 D_003065AC[];
+s32 is_idle(void);
+void func_00829830(DrawObjFull *o, s32 a);
+s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, s32 a);
+void ItemSlot_PutAway(u8 i);
+extern u8 D_0071A05E[];
+extern u8 D_0071A071[];
+s32 get_first_room_owner_with_local_room_fallback_candidate(u16 slot);
+void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(DrawObjFull *o, s32 a, s32 b);
+extern u8 D_003065C2[];
+void clear_session_byte_3243CD(void);
+void clear_float_overlay_state_and_status_candidate(void);
+void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
+void initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(s32 a);
+void start_letterbox_alpha_ramp_with_selected_direction_candidate(s32 a, s32 b);
+void func_005CD880(void);
+void load_two_item_message_tables_then_scenario_map_at_aligned_buffer_tail_candidate(void);
+void release_scene_caches_and_auxiliary_services_variant_candidate(void);
+void replace_slot_four_with_external5ba1f0_then_request_modes_three_eight_candidate(void);
+void clr_shell_work(void);
+void clr_item_work(void);
+void func_340560(f32 *a, f32 *b, f32 *c);
+f32 flvecCalcLength(f32 *v);
+extern u32 D_006E6C70[];
 extern u16 D_003065AA[];
-extern char D_0070A1E0[];
-extern char D_0070A210[];
-extern u8 *D_003065F8[];
-extern u8 *D_0023BD50;
-extern s16 D_0023BB98;
-extern s8 D_008B90A3[];
-extern u8 D_006DA330[];
-extern char *D_0023AAC8;
-extern char *D_0023AACC;
-void *memset(void *p, s32 c, u32 n);
-s32 sprintf(char *dst, const char *fmt, ...);
-s32 file_size_query(const char *name);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-s32 load_current_scenario_member_by_name(const char *name, void *buf);
-s32 func_005C08C0(u8 *p);
-s32 rescache_lookup_current(s32 id);
-void set_rgb_palette_entry_and_publish_opaque_color(s32 i);
-void initialize_render_state_if_flag_clear_candidate(void);
-void flSetRenderState(int state, u32 value);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, u32 *tex);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
-void emit_textured_sprite_from_signed_halfword_descriptor_candidate(void *d);
-s32 get_session_mode_byte(void);
-void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
-s32 set_active_font_palette_index_word_candidate(s32 a);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
-void set_active_font_packed_rgba_candidate(u32 a);
-void func_1B43C0(char *s);
+extern u8 D_003AEF55[];
+void Char_RunAction(DrawObjFull *o);
 s32 Char_TakeMotionChange(DrawObjFull *o);
+void request_room_owner_by_session_mode_candidate(s32 id);
 s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
+void set_variant_f_action_state_and_initialize_counters_candidate(DrawObjFull *t, s32 a, s32 b);
+void Char_StartMotion(DrawObjFull *o, s32 id, f32 a, f32 b);
+void Char_DropHeldItems(DrawObjFull *o, s32 a);
+void func_34B7D0(s32 a, s32 b, s32 c);
+s32 tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate(DrawObjFull *o);
+s32 initialize_and_tick_action_four_terminal_motion_1043_or_1044_candidate(DrawObjFull *o);
+void enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate(DrawObjFull *o);
+s32 tick_zero_health_fall_motion_then_terminal_orientation_and_authority_event_zero_candidate(DrawObjFull *o);
+s32 enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_and_publish_authority_event_zero_for_action_four_variant_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_and_publish_authority_event_zero_second_entry_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_without_authority_event_zero_publication_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_and_publish_authority_event_zero_third_entry_candidate(DrawObjFull *o);
+s32 delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vector_candidate(DrawObjFull *o);
+s32 enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_candidate(DrawObjFull *o);
+s32 enter_zero_health_terminal_actor_and_request_authority_sound_zero_second_variant_candidate(DrawObjFull *o);
+extern s16 D_003967F4[][0x1E];
+s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
 void toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate(void);
 void choose_actor_ba4_flag800000_from_category_probability_or_default_candidate(DrawObjFull *o);
 s32 actor_action_three_default_zero_stub(DrawObjFull *o);
@@ -91,60 +150,21 @@ s32 initialize_action_five_metric_from_71b9f8_and_latch_544_one_flag(DrawObjFull
 s32 service_action_five_metric_71ba00_until_state_five_publication(DrawObjFull *o);
 s32 service_action_five_metric_71ba08_until_state_five_publication(DrawObjFull *o);
 s32 func_00564DC0(DrawObjFull *o);
-extern u8 *D_0023BEA4;
-extern s16 D_0023AAA0[4];
-extern u8 D_006D98A8[];
-extern u8 D_006D9580[];
-extern u8 D_006D9688[];
-extern u8 D_006D96A0[];
-extern u8 D_006D9540[][12];
-extern u32 D_006D9524[];
-void func_005D1B20(void *s, s32 n, u32 color, s32 opaque);
-void draw_ui_background_then_fixed_border_candidate(void);
-void set_active_font_draw_order_word78_candidate(s32 a);
-extern u32 D_006E6C70[];
-extern u16 D_003065AC[];
-extern u8 D_003AEF55[];
-extern u8 D_0071A05A[];
-void Char_RunAction(DrawObjFull *o);
-void request_room_owner_by_session_mode_candidate(s32 id);
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *o, s32 a);
-void set_variant_f_action_state_and_initialize_counters_candidate(DrawObjFull *t, s32 a, s32 b);
-s32 is_idle(void);
-void Char_StartMotion(DrawObjFull *o, s32 id, f32 a, f32 b);
-void ItemSlot_PutAway(u8 i);
-void Char_DropHeldItems(DrawObjFull *o, s32 a);
-void func_34B7D0(s32 a, s32 b, s32 c);
-s32 tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate(DrawObjFull *o);
-s32 initialize_and_tick_action_four_terminal_motion_1043_or_1044_candidate(DrawObjFull *o);
-void enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate(DrawObjFull *o);
-s32 tick_zero_health_fall_motion_then_terminal_orientation_and_authority_event_zero_candidate(DrawObjFull *o);
-s32 enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidate(DrawObjFull *o);
-s32 hide_zero_health_actor_and_publish_authority_event_zero_for_action_four_variant_candidate(DrawObjFull *o);
-s32 hide_zero_health_actor_and_publish_authority_event_zero_second_entry_candidate(DrawObjFull *o);
-s32 hide_zero_health_actor_without_authority_event_zero_publication_candidate(DrawObjFull *o);
-s32 hide_zero_health_actor_and_publish_authority_event_zero_third_entry_candidate(DrawObjFull *o);
-s32 delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vector_candidate(DrawObjFull *o);
-s32 enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_candidate(DrawObjFull *o);
-s32 enter_zero_health_terminal_actor_and_request_authority_sound_zero_second_variant_candidate(DrawObjFull *o);
-extern s16 D_003967F4[][0x1E];
-s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
-extern s8 D_006FC010[];
-extern u8 D_0071A054[];
-extern u8 D_0023BF7C;
-u8 ItemObj_FindNearestPickup(f32 *pos, f32 *out);
-void save_actor_primary_state_replace_it_and_initialize_new_state_timer(DrawObjFull *o, s32 a, s32 b);
+extern u8 D_0030659C[];
+s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, s32 a);
-s32 test_selected_resource_template_flag_one_is_absent_candidate(DrawObjFull *o, s32 a);
-void DemoCameraRequest(s32 id, s32 bank);
+extern s16 D_0023A7C0[4];
+extern u8 D_0023BE2C;
+extern u8 D_004BEEF0[];
+extern u16 D_0038E77C[];
+s32 rescache_lookup_current(s32 id);
+extern DrawObjFull *D_00360100[];
+extern DrawObjFull *D_0023BE04;
+void func_0064A530(DrawObjFull *o);
+void Char_UpdateFace(DrawObjFull *o);
 extern u8 *D_0023AAD0;
+s32 get_session_mode_byte(void);
 void set_scenario_primary_and_clear_three_subphases_and_timer_candidate(s8 state);
-void clear_float_overlay_state_and_status_candidate(void);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
-void initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(s32 a);
-void start_letterbox_alpha_ramp_with_selected_direction_candidate(s32 a, s32 b);
 void func_1CFC50(void);
 void func_005CFA30(void);
 s32 func_005CFB00(void);
@@ -180,23 +200,6 @@ void clear_four_large_callback_records(void);
 void clear_contact_registry_and_auxiliary_collision_boundary_candidate(void);
 void trim_inactive_model_part_arena_tail_after_highest_marked_span(void);
 void flCompact(void);
-extern u32 D_0048AD94[];
-void func_006050D0(DrawObjFull *o);
-s32 Thing_PickTarget(DrawObjFull *o, s32 range);
-void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(DrawObjFull *o, s32 a, s32 b);
-extern u8 D_0048BF9E[];
-extern u8 D_0048BFC2[];
-u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
-extern u8 D_0071A05E[];
-extern u8 D_0071A071[];
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 slot);
-void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(DrawObjFull *o, s32 a, s32 b);
-extern s16 D_0023A7C0[4];
-extern u8 D_0023BE2C;
-extern u8 D_004BEEF0[];
-extern u16 D_0038E77C[];
-void func_00829830(DrawObjFull *o, s32 a);
 void modelcache_bulk_clear_by_flags(s32 flags, s32 a);
 void texset_bulk_clear_by_flags(s32 flags, s32 a);
 void group_table_free_all(void);
@@ -211,13 +214,21 @@ extern u8 D_0070AA30[];
 extern u8 D_0070AA60[];
 extern u8 D_0070AA90[];
 extern s32 D_006DA2F0[];
+void *memset(void *p, s32 c, u32 n);
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 void set_current_asset_registry_key_candidate(s32 base);
 void lz_decompress_halfwords(void *src, void *dst);
 void rescache_alloc_load_variantA(s32 id, void *buf);
 void func_006AB4E0(s32 a);
 void func_1D6CF0(void);
 void func_34BBC0(s32 a);
+extern u16 D_006DC3CE[];
+extern u16 D_006DC3D6[];
+extern u8 D_006DC3C8[];
+extern u8 D_006DC3D0[];
+void Char_StartMotionRef(DrawObjFull *o, void *m);
 s32 refresh_resource_class_and_consume_primary_or_character_action_request(DrawObjFull *o);
+/* match: the weapon row index is read as (u16) (the field is s16, the original loads it with lhu). */
 s32 interrupt_resource_state_on_quantity_input_loss_or_broad_control_request(DrawObjFull *o);
 s32 interrupt_resource_state_on_quantity_input_loss_or_narrow_control_request(DrawObjFull *o);
 s32 allow_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawObjFull *o);
@@ -233,33 +244,45 @@ s32 select_animation_window_followup_phase_before_narrow_control_interrupt(DrawO
 s32 allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawObjFull *o);
 s32 actor_category_zero_transition_predicate_candidate_005F7EC0(DrawObjFull *o);
 s32 steer_actor_yaw_in_phasesa_b_and_end_on_request_release_candidate(DrawObjFull *o);
+/* match: the flag byte is first read through an integer address, so the store does not share an address register with it. */
 s32 gate_actor_phase4_5_exit_by_gauge_cap_and_ce2_pair_candidate(DrawObjFull *o);
 s32 route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_005F8110(DrawObjFull *o);
 s32 actor_category_zero_transition_predicate_candidate_005F81F0(DrawObjFull *o);
 s32 actor_category_zero_transition_predicate_candidate_005F8230(DrawObjFull *o);
 s32 end_actor_phase4_when_f80_bit10_released_candidate(DrawObjFull *o);
 s32 actor_category_zero_transition_predicate_candidate_005F82E0(DrawObjFull *o);
-s32 choose_record_interaction_substate_or_prepare_route_relocation(void *a, void *b);
-s32 func_005A1250(void);
-s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(void *a, void *b);
-s32 initialize_record_route_work_phase_from_flags_candidate(void *a, void *b);
-s32 service_record_route_substates_waits_point_progress_and_pose_transitions(void *a, void *b);
-s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(void *a, void *b);
-s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(void *a, void *b);
-s32 advance_record_route_work_phase_and_select_next_segment_candidate(void *a, void *b);
-void cache_parent_xyz_then_animate_two_by_four_uv_grid_after_twenty_two_count_delay(Obj250L *p);
-void apply_variant_delayed_render_scalar_ramp_and_two_by_four_uv_sequence(Obj250L *p, f32 *v);
-void animate_follow_variant_five_render_scalar_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
-void animate_follow_variant_six_scalar_y_scale_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
-void animate_follow_variant_seven_scalar_y_scale_and_shorter_first_curve_loop(Obj250L *p, f32 *v);
-s32 func_00620530(Obj250L *p);
-extern u8 D_0030659C[];
-s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
-extern u16 D_006DC3CE[];
-extern u16 D_006DC3D6[];
-extern u8 D_006DC3C8[];
-extern u8 D_006DC3D0[];
-void Char_StartMotionRef(DrawObjFull *o, void *m);
+s32 test_selected_resource_template_flag_one_is_absent_candidate(DrawObjFull *o, s32 a);
+void DemoCameraRequest(s32 id, s32 bank);
+f32 func_00341860(f32 x);
+void func_006050D0(DrawObjFull *o);
+s32 Thing_PickTarget(DrawObjFull *o, s32 range);
+void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(DrawObjFull *o, s32 a, s32 b);
+extern u8 D_0048BF9E[];
+extern u8 D_0048BFC2[];
+u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
+s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+extern u8 D_00360000[];
+extern u8 D_00360001[];
+extern u8 D_00360002[];
+extern s8 D_003065A7[];
+extern char D_0070A1E0[];
+extern char D_0070A210[];
+extern u8 *D_003065F8[];
+extern u8 *D_0023BD50;
+extern s16 D_0023BB98;
+extern s8 D_008B90A3[];
+extern u8 D_006DA330[];
+extern char *D_0023AAC8;
+extern char *D_0023AACC;
+s32 sprintf(char *dst, const char *fmt, ...);
+s32 file_size_query(const char *name);
+s32 load_current_scenario_member_by_name(const char *name, void *buf);
+s32 func_005C08C0(u8 *p);
+void set_rgb_palette_entry_and_publish_opaque_color(s32 i);
+void initialize_render_state_if_flag_clear_candidate(void);
+void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, u32 *tex);
+void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void emit_textured_sprite_from_signed_halfword_descriptor_candidate(void *d);
 
 typedef struct {
     u8 unk0[0x10];
@@ -860,6 +883,7 @@ void func_005D2270(void) {
     }
 }
 
+/* match: one local holds both the file size and the load result (kept in s0 across the calls). */
 s32 func_005BCD80(void) {
     char name[0x80];
     s32 n;
@@ -885,6 +909,7 @@ s32 func_005BCD80(void) {
     return func_005C08C0(D_0023BD50);
 }
 
+/* match: the motion handle is held in an s32 local so the call argument is masked as in the original. */
 void func_005BC690(void) {
     s32 i;
     u8 *p;
@@ -1203,6 +1228,7 @@ void hide_secondary_actor_until_long_room_wait_then_publish_reentry_state_two_ca
     }
 }
 
+/* match: the slot halfword is addressed index first, `(k << 1) + (s32)o + 0xBF8`; the result is u8 so the exits share one move. */
 u8 choose_nearest_resource_action_or_cached_same_room_related_actor(DrawObjFull *o) {
     u8 nearest;
     u8 r = 0;
@@ -1291,6 +1317,7 @@ s32 route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_005F811
     return 0;
 }
 
+/* match: the selected-resource byte is stored through an integer address (no shared address register with the later compare). */
 s32 start_selected_resource_action_two_f_when_template_and_actor_flags_admit_candidate(DrawObjFull *o, u8 *m) {
     if (test_actor_flags_and_mode_specific_resource_action_blocking_candidate(o, 1)) {
         return 1;
@@ -1767,4 +1794,453 @@ void func_005D2390(void) {
         set_scenario_primary_and_clear_three_subphases_and_timer_candidate(0xF);
         break;
     }
+}
+
+void teardown_scenario_services_and_choose_runtime_mode_specific_callback_install_candidate(void) {
+    clear_session_byte_3243CD();
+    clear_float_overlay_state_and_status_candidate();
+    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+    initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(0);
+    start_letterbox_alpha_ramp_with_selected_direction_candidate(1, 1);
+    func_005CD880();
+    if (D_003065C2[0] == 1) {
+        load_two_item_message_tables_then_scenario_map_at_aligned_buffer_tail_candidate();
+        release_scene_caches_and_auxiliary_services_variant_candidate();
+        replace_slot_four_with_external5ba1f0_then_request_modes_three_eight_candidate();
+    } else {
+        clr_shell_work();
+        clr_item_work();
+    }
+}
+
+void apply_pose_work_to_visible_transition_actor_sets_candidate(void) {
+    s32 i;
+    DrawObjFull *p;
+
+    p = D_00360100[0];
+    if (p != NULL) {
+        for (i = 0; i < 8; i++, p++) {
+            if (p->active != 0 && p->visible != 0) {
+                func_0064A530(p);
+                Char_UpdateFace(p);
+            }
+        }
+    }
+    p = D_0023BE04;
+    while (p != NULL) {
+        if (p->active == 0 || p->visible == 0) {
+            p = p->next;
+        } else {
+            func_0064A530(p);
+            Char_UpdateFace(p);
+            p = p->next;
+        }
+    }
+}
+
+Obj250L *spawn_effect_by_id_palette_with_optional_vector_and_counter_candidate(s32 id, Mat44 *m, f32 *ofs, s32 counter) {
+    f32 zero[3] = {0.0f, 0.0f, 0.0f};
+    Obj250L *p;
+
+    if (ofs == NULL) {
+        ofs = zero;
+    }
+    p = create_child_render_work_with_default_callback_tail_adapter_candidate(m, ofs, D_006DE480[id], id, 0, 0x1A193);
+    if (p != NULL) {
+        p->unkC = counter;
+    }
+    return p;
+}
+
+Obj250L *allocate_actor_owned_surface_effect_from_mode_table_candidate(DrawObjFull *owner, s32 kind, f32 *ofs) {
+    Obj250L *p;
+    Mat44 *m;
+    s32 id;
+    void *update;
+
+    id = D_006D81E0[kind * 2];
+    m = NULL;
+    update = D_006D81E4[kind * 2];
+    if (owner != NULL) {
+        m = (Mat44 *)((u8 *)owner + 0x50);
+    }
+    p = create_child_render_work_and_optional_parent_matrix_candidate(m, ofs, D_006DE480[id], id, 0, 0x1A193, update);
+    if (p != NULL) {
+        p->unk4 = kind;
+        FIELD(p, f32, 0x88) = 0.0f;
+        FIELD(p, f32, 0x84) = 0.0f;
+        FIELD(p, f32, 0x80) = 0.0f;
+        FIELD(p, f32, 0x8C) = 1.0f;
+        p->unk23E = 0;
+        p->owner = owner;
+        func_005BA250(p);
+    }
+    return p;
+}
+
+s32 admit_cached_steering_target_inside_five_hundred_and_update_distance_band(DrawObjFull *o) {
+    f32 d;
+    s32 r = 0;
+
+    if (FIELD(o, u8, 0xCC2) == 1) {
+        switch (FIELD(o, u8, 0xCC3)) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 11:
+        case 12:
+        case 13:
+            func_340560((f32 *)((u8 *)o + 0xCB0), (f32 *)((u8 *)o + 0xCA4), (f32 *)((u8 *)o + 0x38));
+            d = flvecCalcLength((f32 *)((s32)o + 0xCB0));
+            FIELD(o, s16, 0xCC0) = FIELD(o, s16, 0xCBE) - o->unk92;
+            if (d >= 500.0f) {
+                return 0;
+            }
+            if (d <= 200.0f) {
+                FIELD(o, u8, 0xCCA) = 0;
+            } else {
+                FIELD(o, u8, 0xCCA) = 1;
+            }
+            r = 1;
+            break;
+        }
+    }
+    return r;
+}
+
+s32 admit_received_actor_command_by_opcode_distance_and_yaw_difference_candidate(DrawObjFull *o) {
+    f32 d;
+    s32 r = 0;
+
+    if (FIELD(o, u8, 0xCC2) == 1) {
+        switch (FIELD(o, u8, 0xCC3)) {
+        case 0:
+        case 1:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+            func_340560((f32 *)((u8 *)o + 0xCB0), (f32 *)((u8 *)o + 0xCA4), (f32 *)((u8 *)o + 0x38));
+            d = flvecCalcLength((f32 *)((s32)o + 0xCB0));
+            FIELD(o, s16, 0xCC0) = FIELD(o, s16, 0xCBE) - o->unk92;
+            if (d >= 500.0f) {
+                return 0;
+            }
+            if (d <= 200.0f) {
+                FIELD(o, u8, 0xCCA) = 0;
+            } else {
+                FIELD(o, u8, 0xCCA) = 1;
+            }
+            r = 1;
+            break;
+        }
+    }
+    return r;
+}
+
+s32 admit_actor_60bd20_received_command_by_state_distance_and_yaw_candidate(DrawObjFull *o) {
+    f32 d;
+    s32 r = 0;
+
+    if (FIELD(o, u8, 0xCC2) == 1) {
+        switch (FIELD(o, u8, 0xCC3)) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+            func_340560((f32 *)((u8 *)o + 0xCB0), (f32 *)((u8 *)o + 0xCA4), (f32 *)((u8 *)o + 0x38));
+            d = flvecCalcLength((f32 *)((s32)o + 0xCB0));
+            FIELD(o, s16, 0xCC0) = FIELD(o, s16, 0xCBE) - o->unk92;
+            if (d >= 500.0f) {
+                return 0;
+            }
+            if (d <= 200.0f) {
+                FIELD(o, u8, 0xCCA) = 0;
+            } else {
+                FIELD(o, u8, 0xCCA) = 1;
+            }
+            r = 1;
+            break;
+        }
+    }
+    return r;
+}
+
+s32 prepare_variant_f_saved_transform_interpolation_if_near_candidate(DrawObjFull *o) {
+    f32 d;
+    s32 r = 0;
+
+    if (FIELD(o, u8, 0xCC2) == 1) {
+        switch (FIELD(o, u8, 0xCC3)) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+            func_340560((f32 *)((u8 *)o + 0xCB0), (f32 *)((u8 *)o + 0xCA4), (f32 *)((u8 *)o + 0x38));
+            d = flvecCalcLength((f32 *)((s32)o + 0xCB0));
+            FIELD(o, s16, 0xCC0) = FIELD(o, s16, 0xCBE) - o->unk92;
+            if (d >= 500.0f) {
+                return 0;
+            }
+            if (d <= 200.0f) {
+                FIELD(o, u8, 0xCCA) = 0;
+            } else {
+                FIELD(o, u8, 0xCCA) = 1;
+            }
+            r = 1;
+            break;
+        }
+    }
+    return r;
+}
+
+s32 admit_near_actor_contact_target_and_cache_delta_bearing_and_close_range_flag(DrawObjFull *o) {
+    f32 d;
+    s32 r = 0;
+
+    if (FIELD(o, u8, 0xBA3) == 0) {
+        if (FIELD(o, u8, 0xCCB) == 0) {
+            if (FIELD(o, u8, 0xCC2) == 1) {
+                switch (FIELD(o, u8, 0xCC3)) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                    func_340560((f32 *)((u8 *)o + 0xCB0), (f32 *)((u8 *)o + 0xCA4), (f32 *)((u8 *)o + 0x38));
+                    d = flvecCalcLength((f32 *)((s32)o + 0xCB0));
+                    FIELD(o, s16, 0xCC0) = FIELD(o, s16, 0xCBE) - o->unk92;
+                    if (d >= 500.0f) {
+                        return 0;
+                    }
+                    if (d <= 200.0f) {
+                        FIELD(o, u8, 0xCCA) = 0;
+                    } else {
+                        FIELD(o, u8, 0xCCA) = 1;
+                    }
+                    r = 1;
+                    break;
+                }
+            }
+        }
+    }
+    return r;
+}
+
+/* match: the length call gets the vector through an integer address (`(s32)o + 0xCB0`); the same shape repeats in the six functions below and in the 61c3e0 one. */
+s32 prepare_short_saved_transform_reentry_delta_candidate(DrawObjFull *o) {
+    f32 d;
+    s32 r = 0;
+
+    if (FIELD(o, u8, 0xCC2) == 1) {
+        switch (FIELD(o, u8, 0xCC3)) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+            func_340560((f32 *)((u8 *)o + 0xCB0), (f32 *)((u8 *)o + 0xCA4), (f32 *)((u8 *)o + 0x38));
+            d = flvecCalcLength((f32 *)((s32)o + 0xCB0));
+            FIELD(o, s16, 0xCC0) = FIELD(o, s16, 0xCBE) - o->unk92;
+            if (d >= 500.0f) {
+                return 0;
+            }
+            if (d <= 200.0f) {
+                FIELD(o, u8, 0xCCA) = 0;
+            } else {
+                FIELD(o, u8, 0xCCA) = 1;
+            }
+            r = 1;
+            break;
+        }
+    }
+    return r;
+}
+
+s32 prepare_actor_61c3e0_saved_snapshot_interpolation_when_distance_admitted_candidate(DrawObjFull *o) {
+    f32 d;
+    s32 r = 0;
+
+    if (FIELD(o, u8, 0xBA3) == 0) {
+        if (FIELD(o, u8, 0xCCB) == 0) {
+            if (FIELD(o, u8, 0xCC2) == 1) {
+                switch (FIELD(o, u8, 0xCC3)) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 18:
+                case 19:
+                case 20:
+                    func_340560((f32 *)((u8 *)o + 0xCB0), (f32 *)((u8 *)o + 0xCA4), (f32 *)((u8 *)o + 0x38));
+                    d = flvecCalcLength((f32 *)((s32)o + 0xCB0));
+                    FIELD(o, s16, 0xCC0) = FIELD(o, s16, 0xCBE) - o->unk92;
+                    if (d <= 10.0f || d >= 500.0f) {
+                        return 0;
+                    }
+                    if (d <= 200.0f) {
+                        FIELD(o, u8, 0xCCA) = 0;
+                    } else {
+                        FIELD(o, u8, 0xCCA) = 1;
+                    }
+                    r = 1;
+                    break;
+                }
+            }
+        }
+    }
+    return r;
+}
+
+s32 condition_compare_any_other_enabled_same_room_actor_distance_against_two_hundred_candidate(TalkCond *c, DrawObjFull *me) {
+    DrawObjFull *p;
+    s32 i;
+    s32 found;
+    f32 dx;
+    f32 dz;
+    f32 d;
+
+    p = D_00476DD0;
+    found = 0;
+    for (i = 0; i < 8; i++, p++) {
+        if ((p->active & p->visible) && p != me && me->unk1E2 == p->unk1E2) {
+            dx = FIELD(p, f32, 0x38) - FIELD(me, f32, 0x38);
+            dz = FIELD(p, f32, 0x40) - FIELD(me, f32, 0x40);
+            d = func_00341860(dx * dx + dz * dz);
+            switch (c->not) {
+            case 0:
+                if (d <= 200.0f) {
+                    found = 1;
+                }
+                break;
+            case 1:
+                if (!(d <= 200.0f)) {
+                    found = 1;
+                }
+                break;
+            case 2:
+                if (d < 200.0f) {
+                    found = 1;
+                }
+                break;
+            case 3:
+                if (!(d <= 200.0f)) {
+                    found = 1;
+                }
+                break;
+            case 4:
+                if (d <= 200.0f) {
+                    found = 1;
+                }
+                break;
+            case 5:
+                if (!(d < 200.0f)) {
+                    found = 1;
+                }
+                break;
+            }
+        }
+    }
+    if (c->val == 0) {
+        return !found;
+    }
+    return found != 0;
+}
+
+s32 condition_compare_any_other_enabled_same_room_actor_distance_against_eight_hundred_candidate(TalkCond *c, DrawObjFull *me) {
+    DrawObjFull *p;
+    s32 i;
+    s32 found;
+    f32 dx;
+    f32 dz;
+    f32 d;
+
+    p = D_00476DD0;
+    found = 0;
+    for (i = 0; i < 8; i++, p++) {
+        if ((p->active & p->visible) && p != me && me->unk1E2 == p->unk1E2) {
+            dx = FIELD(p, f32, 0x38) - FIELD(me, f32, 0x38);
+            dz = FIELD(p, f32, 0x40) - FIELD(me, f32, 0x40);
+            d = func_00341860(dx * dx + dz * dz);
+            switch (c->not) {
+            case 0:
+                if (d <= 800.0f) {
+                    found = 1;
+                }
+                break;
+            case 1:
+                if (!(d <= 800.0f)) {
+                    found = 1;
+                }
+                break;
+            case 2:
+                if (d < 800.0f) {
+                    found = 1;
+                }
+                break;
+            case 3:
+                if (!(d <= 800.0f)) {
+                    found = 1;
+                }
+                break;
+            case 4:
+                if (d <= 800.0f) {
+                    found = 1;
+                }
+                break;
+            case 5:
+                if (!(d < 800.0f)) {
+                    found = 1;
+                }
+                break;
+            }
+        }
+    }
+    if (c->val == 0) {
+        return !found;
+    }
+    return found != 0;
 }

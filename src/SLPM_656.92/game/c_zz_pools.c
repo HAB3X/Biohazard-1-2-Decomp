@@ -14,7 +14,7 @@ extern Obj250L *D_0023BDC4;
 extern Obj250L *D_0023BDD0[2];
 extern Obj250L *D_0023BDD8[2];
 void func_006201F0(u8 list);
-void PointToPoint(f32 *out, const f32 *a, const f32 *b);
+void func_00340410(f32 *out, const f32 *a, const f32 *b);
 void func_006201F0(u8 list);
 void func_006200C0(void);
 s32 positive_dot_after_transform_predicate_candidate(f32 *p, f32 *q, f32 *n);
@@ -52,6 +52,6 @@ void func_006200C0(void) {
 s32 positive_dot_after_transform_predicate_candidate(f32 *p, f32 *q, f32 *n) {
     f32 w[4];
 
-    PointToPoint(w, p, q);
+    func_00340410(w, p, q);
     return flvecInnerProduct(w, n) > 0.0f;
 }

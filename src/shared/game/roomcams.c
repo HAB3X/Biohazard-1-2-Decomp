@@ -309,7 +309,6 @@ void RoomCam_SetUp(RoomCamFile *f) {
 #endif
 
 #ifdef VERSION_F2
-#define func_00340410 PointToPoint     /* SUBMAIN's PointToPoint, which File 2's lists name */
 #endif
 
 #pragma push
