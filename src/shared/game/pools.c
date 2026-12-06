@@ -312,11 +312,6 @@ typedef struct {
     s32 flags;          /* 0xC94 */
 } ThingFlags;
 
-typedef struct {
-    s16 x;
-    s16 y;
-} Pos16;
-
 extern u8 D_00476DD0[0x8700];
 extern Obj1170 D_003E8230[10];
 extern Obj1170 *D_00386BA0[10];
@@ -407,7 +402,6 @@ extern u8 D_00723F95[];
 extern u8 (*D_006FFEB0[])(DrawObjFull *o, s32 a);
 extern u8 D_0048C000[];
 extern void (*D_006DC7E0[])(ThingKindHead *t);
-extern Pos16 D_006FEDA0[];
 
 SndSlot *func_005A97C0(s32 last);
 void reset_camera_notification_duration_and_override_mode_candidate(void);
@@ -1450,20 +1444,6 @@ void func_006B6330(void *a, u8 *src, s32 from, s32 to) {
     memcpy(buf, src + from, n);
     buf[n] = 0;
     func_006AB960(buf, a);
-}
-
-/* Draws sprite 0x12 (0x28 by 0x10) at entry i of D_006FEDA0. */
-void func_006B5440(s32 i) {
-    Sprite2 s;
-
-    s.id = 0x12;
-    s.kind = 0;
-    s.flip = 0;
-    s.x = D_006FEDA0[i].x;
-    s.y = D_006FEDA0[i].y;
-    s.w = 0x28;
-    s.h = 0x10;
-    draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(&s, 1, -1);
 }
 
 /* Clears bit 0x80 of the first of D_00724030's 0x40 entries that has it with id in its byte

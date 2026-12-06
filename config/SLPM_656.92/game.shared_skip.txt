@@ -122,7 +122,9 @@ Thing_UpdateTargetDistance  # try.py: 2 of 21 instructions differ
 Thing_UpdateTargetRelation  # try.py: 6 of 34 instructions differ
 Zone_CheckFloorSwitches  # try.py: 1 of 82 instructions differ
 accumulate_actor_contact_response_score_from_damage_word_and_difficulty_candidate  # try.py: 39 of 40 instructions differ (31 here)
+activate_first_type1e_primary_five_pool_record_at_position_yaw_countdown_candidate  # try.py: 2 of 34 instructions differ
 actor_action_one_primary_state1d_to_1e_input_transition  # try.py: 1 of 24 instructions differ
+actor_action_one_state30_clear_actor_active1_candidate  # try.py: 2 of 35 instructions differ
 actor_action_three_state64_resource_adapter  # try.py: 1 of 14 instructions differ
 adjust_child_position_relative_to_camera_candidate  # try.py: 5 of 30 instructions differ
 adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate  # try.py: 1 of 70 instructions differ
@@ -213,6 +215,7 @@ func_00543580  # link: undefined reference to `D_003E6A30'
 func_00543600  # link: undefined reference to `D_003E6A30'
 func_005436F0  # link: undefined reference to `D_0023BDE4'
 func_0055F430  # try.py: 1 of 15 instructions differ
+func_00575030  # try.py: 34 of 42 instructions differ (31 here)
 func_005902F0  # try.py: 31 of 42 instructions differ
 func_005903A0  # link: undefined reference to `D_003AEF56'
 func_00590B40  # link: undefined reference to `D_003AEF52'
@@ -277,6 +280,7 @@ initialize_actor_6d75d0_variant_three_disabled_fields_candidate  # try.py: 6 of 
 initialize_actor_6ed9c0_record_flags_and_command_one_candidate  # try.py: 8 of 23 instructions differ
 initialize_actor_command_state_one_and_mark_slot_record_candidate  # try.py: 1 of 40 instructions differ
 initialize_actor_primary_four_motion_or_current_action_variant_candidate  # try.py: 1 of 27 instructions differ
+initialize_descriptor64_then_tick_animation_in_two_phases_candidate  # link: uses a discarded function
 initialize_idle_clip_then_enter_action_two_six_on_target_flag  # try.py: 2 of 35 instructions differ
 initialize_related_actor_default_or_action_four_motion_candidate  # link: uses a discarded function
 initialize_related_actor_transition_counter_or_random_variant_candidate  # try.py: 2 of 46 instructions differ

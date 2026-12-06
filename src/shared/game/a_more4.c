@@ -358,8 +358,9 @@ extern f32 *D_006FC040[];
 extern f32 D_00239E1C;
 
 void initialize_category_ten_work_matrix_then_service_state_one_model_update(u8 *t);
+typedef struct XMover XMover;
 void integrate_clamped_x_velocity_and_update_sliding_bounds_candidate(void *t);
-void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(void *t);
+void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(XMover *o);
 s32 test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(u8 n);
 
 void service_active_category_ten_model_records_in_fixed_sixteen_slot_bank(void) {
@@ -440,7 +441,7 @@ void begin_negative_x_acceleration_after_signed_timer_expiry_candidate(DrawObjFu
         o->unkC = 0xB4;
     } else {
         integrate_clamped_x_velocity_and_update_sliding_bounds_candidate(o);
-        apply_x_displacement_to_bound_pose_and_linked_entity_candidate(o);
+        apply_x_displacement_to_bound_pose_and_linked_entity_candidate((XMover *)o);
     }
 }
 
@@ -453,4 +454,339 @@ s32 copy_room_position_candidate_when_signed_index_in_range_candidate(f32 *out, 
         return 1;
     }
     return 0;
+}
+
+u16 func_001ADEF0(s32 n);
+u32 strlen(const char *s);
+void emit_grid_sized_rectangle_from_signed_coordinates_candidate(s16 x, s16 y, s16 w, s16 h, u32 color);
+
+extern u8 D_00386310[];
+extern u8 D_006F75E0[4][8][8];
+extern s8 D_006F7700[][8];
+extern u8 D_0023BF7C;
+extern s32 D_00387650[];
+extern u8 *D_0023BEA4;
+
+
+
+void func_00575030(void) {
+    u8 *e = (u8 *)D_00387650[1];
+
+    if (e != NULL && D_00387650[0] != 0) {
+        if (FIELD(e, s16, 0xC) == 0) {
+            emit_grid_sized_rectangle_from_signed_coordinates_candidate(0x188, 0x198, 2, 1, 0xC0C00000);
+        } else {
+            emit_grid_sized_rectangle_from_signed_coordinates_candidate(0x1D0, 0x198, 3, 1, 0xC0C00000);
+        }
+        D_00387650[0] = 0;
+    }
+}
+
+
+u8 *func_005D1F70(s32 page, s32 line) {
+    s8 *src = *(s8 **)(D_0023BEA4 + 0x4C);
+    u8 *dst = D_0023BEA4 + 0x50;
+    s32 i;
+    s32 n;
+
+    src += page * 0x1000;
+    src += line * 0x40;
+    n = strlen((char *)src);
+
+    for (i = 0; i < n; i++) {
+        *dst++ = *src++ ^ 0xFF;
+    }
+    *dst = 0;
+    return D_0023BEA4 + 0x50;
+}
+
+void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055BC70(DrawObjFull *o, s32 motion, f32 start, f32 blend);
+void activate_actor_animation_track_banks(DrawObjFull *o);
+s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(DrawObjFull *t, s32 motion);
+void choose_postreaction_state_from_health_and_secondary_or_stochastic_recovery_policy(DrawObjFull *o);
+
+void initialize_descriptor64_then_tick_animation_in_two_phases_candidate(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        select_all_track_motion_from_actor_bank51c_adapter_candidate_0055BC70(o, 0x64, 0.0f, 0.0f);
+        activate_actor_animation_track_banks(o);
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(o, 1.0f);
+        break;
+    }
+}
+
+void play_reaction_motion20_until_completion_then_select_health_dependent_recovery(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(o, 0x20);
+        break;
+    case 1:
+        if ((s8)tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+            choose_postreaction_state_from_health_and_secondary_or_stochastic_recovery_policy(o);
+        }
+        break;
+    }
+}
+
+void play_reaction_motion21_until_completion_then_enter_primary4_secondary0(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(o, 0x21);
+        break;
+    case 1:
+        if ((s8)tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+            func_006290E0(o, 4, 0);
+        }
+        break;
+    }
+}
+
+void Char_Recover(DrawObjFull *o, s32 cond);
+void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+void request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(DrawObjFull *o, s32 a);
+void set_actor_action_one_secondary_b6_snapshot_and_publish_selector_1(void *o);
+void set_actor_action_one_secondary_b8_snapshot_and_publish_selector_1(void *o);
+void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
+
+void restore_action_one_base_motion_after_actor_status_helper_three_candidate(DrawObjFull *o) {
+    FIELD(o, u8, 0x32) = 0xFF;
+    Char_Recover(o, 3);
+    o->unk54F = 0;
+    o->unk548 &= ~1;
+    o->act[0] = 1;
+    o->act[1] = 0;
+    o->act[2] = 1;
+    o->act[3] = 0;
+    Char_SaveStart(o);
+    Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+    activate_actor_animation_track_banks(o);
+}
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+} Angles16;
+
+void rotate_xyz_by_three_packed_signed16_angles_candidate(Angles16 ang, f32 *v, f32 *out) {
+    Vec3 in;
+    f32 res[3];
+    Mat44 m;
+
+    in = *(Vec3 *)v;
+    func_00340310(ang.x, ang.y, ang.z, &m);
+    flvecApplyMat33(res, (f32 *)&in, (f32 *)&m);
+    *(Vec3 *)out = *(Vec3 *)res;
+}
+
+/* The fields route_actor_f78_flag_to_d10_mode_and_optional_secondary6e_candidate reads. */
+typedef struct {
+    u8 unk0[8];
+    u8 act[4];
+    u8 unkC[0xD10 - 0xC];
+    u8 unkD10;
+    u8 unkD11[0xF78 - 0xD11];
+    u32 unkF78;
+} ActorF78;
+
+s32 route_actor_f78_flag_to_d10_mode_and_optional_secondary6e_candidate(ActorF78 *o) {
+    if (o->unkF78 != 0) {
+        o->unkD10 = 5;
+        request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate((DrawObjFull *)o, 0);
+    } else {
+        o->unkD10 = 1;
+    }
+    if (o->unkF78 & 0x20) {
+        o->act[0] = 1;
+        o->act[1] = 0x6E;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart((DrawObjFull *)o);
+        return 1;
+    }
+    return 0;
+}
+
+void set_actor_ad5_selected_action_snapshot_and_publish_selector_three_candidate(DrawObjFull *o, u8 sel) {
+    switch (FIELD(o, u8, 0xAD5)) {
+    case 0xD:
+        sel = 0x71;
+        break;
+    case 0xE:
+        sel = 0x72;
+        break;
+    }
+    o->act[0] = 1;
+    o->act[1] = sel;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    Char_SaveStart(o);
+    serialize_actor_state_message_candidate(o, 3);
+}
+
+typedef struct Victim Victim;
+s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, Victim *p, u32 range, s32 a, f32 far);
+s32 test_actor_and_related_flag176_bit_zero_candidate(Thing *t);
+void choose_secondary_actor_attack_approach_or_wait_policy_from_current_target_candidate(Thing *t);
+s8 *find_route_graph_node_list_by_signed_id_candidate(s8 from, s8 *tbl);
+void *create_child_render_work_with_default_callback_tail_adapter_candidate(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
+void spawn_table_counted_directional_type19_effect_burst_candidate(f32 *pos, s32 yaw, s32 n);
+void func_00340210(s16 rx, s16 ry, s16 rz, Mat44 *m);
+
+extern u8 *D_0070E2A4[];
+extern u8 D_0023A820[2];
+extern s8 D_006D8190[];
+extern u32 D_0048ADD0[];
+extern u8 D_006DE4DC[];
+extern s8 *D_006D8EB0[];
+
+
+
+void switch_secondary_actor_to_target_policy_or_substate_seven_candidate(Thing *t) {
+    void *target = t->target;
+
+    if (target == NULL) {
+        return;
+    }
+    switch (t->act[1]) {
+    case 8:
+        return;
+    }
+    FIELD(t, s16, 0xD2E) = 0;
+    if (!(FIELD(target, u32, 0xBA0) & 2)) {
+        choose_secondary_actor_attack_approach_or_wait_policy_from_current_target_candidate(t);
+        return;
+    }
+    t->unkBE8[0] = t->act[0];
+    t->unkBE8[1] = t->act[1];
+    t->act[0] = 1;
+    t->act[1] = 7;
+    t->act[2] = 0;
+    t->act[3] = 0;
+    t->unkC36 = 1;
+}
+
+
+void spawn_yaw_effect5c_then_selector5_directional_burst_candidate(f32 *pos, s32 yaw) {
+    Mat44 m;
+
+    flmatInit((f32 *)&m);
+    func_00340210(0, yaw, 0, &m);
+    create_child_render_work_with_default_callback_tail_adapter_candidate(&m, pos, D_006DE4DC[0], 0x5C, 0, 0x1A193);
+    spawn_table_counted_directional_type19_effect_burst_candidate(pos, yaw, 5);
+}
+
+s32 gate_control_request_consumption_by_local_input_candidate(DrawObjFull *o);
+s32 transition_substates_0f_10_34_from_selector_gates_candidate(DrawObjFull *o);
+s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
+s32 Char_TakeMotionChange(DrawObjFull *o);
+void flmatCopy(Mat44 *dst, Mat44 *src);
+extern u8 D_00470090[];
+
+s32 activate_first_type1e_primary_five_pool_record_at_position_yaw_countdown_candidate(f32 *pos, s16 yaw, s16 countdown) {
+    s32 found = 0;
+    s32 i;
+    Thing *t = D_003FFCA0;
+
+    for (i = 0; i < 50; i++, t++) {
+        if (t->active != 0 && t->kind == 0x1E && t->act[0] == 5) {
+            found = 1;
+            FIELD(t, u8, 0xC2B) = 1;
+            *(Vec3 *)t->pos = *(Vec3 *)pos;
+            t->rot[1] = yaw;
+            t->unkE = countdown;
+            break;
+        }
+    }
+    return found;
+}
+
+s32 actor_action_one_primary_states_0f_10_34_priorities(DrawObjFull *o) {
+    if (o->type == 0 && gate_control_request_consumption_by_local_input_candidate(o)) {
+        return 1;
+    }
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+        return 1;
+    }
+    if (o->type == 0 && transition_substates_0f_10_34_from_selector_gates_candidate(o)) {
+        return 1;
+    }
+    return 0;
+}
+
+
+void actor_action_one_state30_clear_actor_active1_candidate(DrawObjFull *o) {
+    o->unk54A |= 0x1F;
+    FIELD(o, u8, 0x32) = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->unk54F = 0x18;
+        FIELD(o, u8, 0xD10) = 1;
+        Char_SaveStart(o);
+        FIELD(o, f32, 0xBA8) = 1.0f;
+    case 1:
+        FIELD(o, u8, 1) = 0;
+        break;
+    }
+}
+
+typedef struct {
+    s8 live;            /* 0x00 */
+    s8 shown;           /* 0x01 */
+    u8 unk2[0x38 - 2];
+    f32 x;              /* 0x38 */
+} XLink;
+
+typedef struct {
+    u8 unk0[0x30];
+    f32 x;              /* 0x30 */
+    u8 unk34[0x64 - 0x34];
+    XLink *link;        /* 0x64 */
+} XBound;
+
+struct XMover {
+    u8 unk0[6];
+    u8 index;           /* 0x06 */
+    u8 unk7[0xD8 - 7];
+    f32 dx;             /* 0xD8 */
+    u8 unkDC[0xC40 - 0xDC];
+    XBound *bound;      /* 0xC40 */
+};
+
+void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(XMover *o) {
+    flmatCopy((Mat44 *)o->bound, (Mat44 *)(D_00470090 + o->index * 64 + 0xB20));
+    o->bound->x += o->dx;
+    if (o->bound->link != NULL && o->bound->link->live != 0 && o->bound->link->shown != 0) {
+        o->bound->link->x = o->dx;
+    }
+}
+
+
+extern DrawObjFull D_00476DD0[];
+extern u32 D_0023BE14;
+extern DrawObjFull *D_0023BE58;
+extern DrawObjFull *D_0023BF98;
+
+
+void func_0055F470(DrawObjFull *o) {
+    DrawObjFull *p;
+
+    if ((D_0023BE58 = D_0023BF98) != NULL) {
+        p = D_0023BE58;
+        if (p->type == 2 && FIELD(p, u8, 3) == 0x13) {
+            *(Vec3 *)o->unk38 = *(Vec3 *)(FIELD(FIELD(p, u8 *, 0x34), u8 *, 0x864) + 0x30);
+            *(Mat44 *)((u8 *)o + 0x50) = *(Mat44 *)FIELD(FIELD(p, u8 *, 0x34), u8 *, 0x864);
+        }
+    }
 }
