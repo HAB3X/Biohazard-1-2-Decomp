@@ -138,6 +138,7 @@ choose_actor_60bd20_target_approach_or_contact_state_candidate  # try.py: 8 of 9
 choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate  # try.py: 35 of 42 instructions differ (32 here)
 choose_actor_60f710_next_target_action_or_secondary_three_candidate  # try.py: 58 of 67 instructions differ (43 here)
 choose_actor_61c3e0_descriptor_action_with_near_bearing_interposition_candidate  # try.py: 94 of 96 instructions differ (100 here)
+choose_actor_6c_primary_one_secondary_e_and_reset_timers_candidate  # try.py: 3 of 17 instructions differ
 choose_actor_auxiliary_geometry_or_ground_effect_by_four_packed_policies_candidate  # try.py: 1 of 125 instructions differ
 choose_actor_family_next_state_from_contact_policy_and_target_geometry_candidate  # try.py: 143 of 184 instructions differ (195 here)
 choose_actor_initial_substate_nineteen_or_one_a_by_random_low_bit_candidate  # try.py: 3 of 28 instructions differ
@@ -191,6 +192,7 @@ draw_difficulty_bucket_value_into_actor_owner_control_slot_candidate  # try.py: 
 draw_visible_auxiliary_actor_callbacks_and_optional_scene_attachment  # try.py: 1 of 58 instructions differ
 emit_motion212_specific_frame_events_set_a_candidate  # try.py: 345 of 368 instructions differ (237 here)
 enqueue_render_work_bank_one_candidate  # link: undefined reference to `D_00343330'
+ensure_actor_6c_motion_without_blend_then_advance_one_step_candidate  # link: uses a discarded function
 enter_action_two_state15_for_selected_character_one_candidate  # try.py: 2 of 37 instructions differ
 enter_actor_6edec0_primary_three_and_classify_byte140_candidate  # try.py: 18 of 7 instructions differ (18 here)
 enter_actor_6f18a0_primary_four_or_seven_from_bba_candidate  # try.py: 2 of 11 instructions differ
@@ -263,8 +265,10 @@ func_006D3980  # try.py: 66 of 68 instructions differ (61 here)
 func_006D4380  # bytes: links, but differs
 gate_related_actor_admission_by_room_owner_authority_candidate  # try.py: 11 of 33 instructions differ (31 here)
 get_resource_template_signed_byte_a_when_flag10_candidate  # try.py: 17 of 43 instructions differ (39 here)
+hold_animation_and_enter_target_action_two_five_within_distance_and_yaw_window  # try.py: 3 of 37 instructions differ
 hold_motion_38_until_roster_trigger_then_delay_state_four_five  # try.py: 9 of 87 instructions differ
 initialize_actor_6d75d0_variant_three_disabled_fields_candidate  # try.py: 6 of 8 instructions differ
+initialize_actor_6ed9c0_record_flags_and_command_one_candidate  # try.py: 8 of 23 instructions differ
 initialize_actor_command_state_one_and_mark_slot_record_candidate  # try.py: 1 of 40 instructions differ
 initialize_actor_primary_four_motion_or_current_action_variant_candidate  # try.py: 1 of 27 instructions differ
 initialize_idle_clip_then_enter_action_two_six_on_target_flag  # try.py: 2 of 35 instructions differ
@@ -386,6 +390,7 @@ test_inventory_primary_modal_action_sixteen_candidate  # link: undefined referen
 test_numeric_inventory_content_subset_for_detail_candidate  # try.py: 1 of 38 instructions differ
 test_saved_primary_cc2_equals_one  # try.py: 1 of 4 instructions differ
 tick_actor_61c3e0_intermediate_motion15_16_17_phases_candidate  # try.py: 1 of 76 instructions differ
+tick_actor_6edec0_delayed_near_link_transition_candidate  # try.py: 1 of 32 instructions differ
 tick_actor_animation_tracks_candidate  # try.py: 1 of 85 instructions differ
 tick_actor_related_record_retry_sequence_candidate  # try.py: 6 of 97 instructions differ
 tick_continuous_route_walk_goal_turn_and_animation  # try.py: 3 of 19 instructions differ
