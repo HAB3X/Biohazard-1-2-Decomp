@@ -7,12 +7,10 @@
 
 #ifdef VERSION_F2
 /* File 2's symbol lists name these routines D_<File 1 address>. */
-#define func_006C9900 D_006C9900
 #define func_006C9CE8 D_006C9CE8
 #define func_0072A320 D_0072A320
 #define func_0072B0C0 D_0072B0C0
 #define func_0072B378 D_0072B378
-#define func_0072E218 D_0072E218
 #endif
 
 extern DnasStatus D_00754830; /* _sce_dnas2_symbol110.unk10700 */

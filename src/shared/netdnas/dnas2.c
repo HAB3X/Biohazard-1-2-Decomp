@@ -7,8 +7,6 @@
 /* File 2's symbol lists name these routines D_<File 1 address>. */
 #define func_006C1100 D_006C1100
 #define func_006C34A0 D_006C34A0
-#define func_0072E218 D_0072E218
-#define func_00732FA8 D_00732FA8
 #endif
 
 extern char _gp[];
