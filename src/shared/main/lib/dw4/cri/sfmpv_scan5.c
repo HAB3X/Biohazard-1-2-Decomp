@@ -280,3 +280,32 @@ void Sofdec_repack_seven_video_timecode_metadata_words_candidate(int *src, int *
     dst[5] = src[11];
     dst[6] = src[5];
 }
+
+#ifdef NON_MATCHING   /* 3 words off: the loads of time and unit and the store of valid come in another order */
+int sfmpv_IsDefect(SfdPly *player, int kind);
+int sfmpv_IsPtypeSkip(SfdPly *player, unsigned int kind);
+
+/* Records the start offset of the video: the time code of the current picture less the stream's start time. */
+/* likely: sfmpv_SetStartTtu (medium; God Hand's body of that name does the same with other types) */
+void Sofdec_latch_first_published_picture_baseline_with_B_reference_policy_candidate(SfdPly *player) {
+    SfdTimeRec *rec = &player->tim.vofst;
+    SfdTimeRec *start = &player->tim.state;
+
+    if (rec->valid == 0) {
+        SfdTimeCode tc = player->tim.cur.tc;
+        int time;
+        int unit;
+
+        if (sfmpv_IsDefect(player, 3) == 0) {
+            if (sfmpv_IsPtypeSkip(player, 3) == 0) {
+                tc.add = 0;
+            }
+        }
+        SFTIM_Tc2Time(&tc, &time, &unit);
+        rec->tc = tc;
+        rec->time = time - start->time;
+        rec->valid = 1;
+        rec->unit = unit;
+    }
+}
+#endif

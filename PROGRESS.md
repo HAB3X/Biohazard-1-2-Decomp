@@ -8,8 +8,8 @@ partly decompiled; its code is reproduced as it is, with nothing bypassed or cha
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
-| File 1 | 14,500 | 154 | 11,011 (76.8%) | 3,335 |
-| File 2 | 15,471 | 155 | 10,513 (68.6%) | 4,803 |
+| File 1 | 14,500 | 154 | 11,080 (77.2%) | 3,266 |
+| File 2 | 15,471 | 155 | 10,556 (68.9%) | 4,760 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -18,8 +18,8 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 4,965 / 5,206 (95.4%) | 241 | 4,920 / 5,306 (92.7%) | 386 | 154 / 155 |
-| game | gameplay: enemies, items, scenarios | 1,655 / 4,414 (37.5%) | 2,759 | 1,033 / 5,098 (20.3%) | 4,065 | 0 / 0 |
+| main | engine, sound, video, system libraries | 4,973 / 5,206 (95.5%) | 233 | 4,928 / 5,306 (92.9%) | 378 | 154 / 155 |
+| game | gameplay: enemies, items, scenarios | 1,716 / 4,414 (38.9%) | 2,698 | 1,068 / 5,098 (20.9%) | 4,030 | 0 / 0 |
 | netwk | online lobby and networking | 2,140 / 2,386 (89.7%) | 246 | 2,177 / 2,395 (90.9%) | 218 | 0 / 0 |
 | nethttp | HTTPS library | 1,530 / 1,552 (98.6%) | 22 | 1,530 / 1,552 (98.6%) | 22 | 0 / 0 |
 | single | offline mode | 311 / 329 (94.5%) | 18 | 321 / 348 (92.2%) | 27 | 0 / 0 |
@@ -33,8 +33,8 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 5,983 / 9,177 (65.2%) | 3,194 | 5,465 / 10,050 (54.4%) | 4,585 | 0 / 0 |
-| CRI ADX and Sofdec | 2,810 / 2,892 (97.2%) | 82 | 2,791 / 2,898 (96.3%) | 107 | 0 / 0 |
+| Capcom game code | 6,044 / 9,177 (65.9%) | 3,133 | 5,500 / 10,050 (54.7%) | 4,550 | 0 / 0 |
+| CRI ADX and Sofdec | 2,818 / 2,892 (97.4%) | 74 | 2,799 / 2,898 (96.6%) | 99 | 0 / 0 |
 | HTTPS library | 1,530 / 1,552 (98.6%) | 22 | 1,530 / 1,552 (98.6%) | 22 | 0 / 0 |
 | Sony runtime libraries | 628 / 661 (95.0%) | 33 | 602 / 663 (90.8%) | 61 | 154 / 155 |
 | Sony DNAS | 28 / 29 (96.6%) | 1 | 39 / 42 (92.9%) | 3 | 0 / 0 |

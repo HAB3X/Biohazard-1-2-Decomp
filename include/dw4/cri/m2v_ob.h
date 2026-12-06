@@ -132,20 +132,21 @@ typedef struct Mpeg2Ext {
     int vertical_size;  /* +712 */
     int mb_width;  /* +716 */
     int mb_height;  /* +720 */
-    char pad724[36];  /* +724: Outbreak's */
+    char pad724[20];  /* +724: Outbreak's */
+    double unk744;  /* +744: val_picrate[frame_rate_code], set by the sequence extension */
+    double unk752;  /* +752: that rate times (frame_rate_extension_n + 1) / (frame_rate_extension_d + 1) */
     int bit_rate;  /* +760 */
     int vbv_buffer_size;  /* +764 */
     char pad768[40];  /* +768 */
     int ext_state;  /* +808: reset by parseSec (DW4's +776 and 32 more here) */
     int expected_ext_id;  /* +812 */
-    char pad816[44];  /* +816: with these, dc_dct_pred_reset is at +876 (76 more than DW4's +800) */
-    int scalable_seen;  /* +784 */
-    int spatial_scalable_seen;  /* +788 */
-    int blocks_per_macroblock;  /* +792 */
-    char pad796[4];  /* +796 */
-    int dc_dct_pred_reset;  /* +800 */
+    int scalable_seen;  /* +816 (DW4: +784) */
+    int spatial_scalable_seen;  /* +820 */
+    int blocks_per_macroblock;  /* +824 */
+    char pad828[48];  /* +828: with these, dc_dct_pred_reset is at +876 (76 more than DW4's +800) */
+    int dc_dct_pred_reset;  /* +876 */
     char pad804[12];  /* +804 */
-    int intra_dc_mult;  /* +816 */
+    int intra_dc_mult;  /* +892 */
     char pad820[144];  /* +896: 16 bytes more in Outbreak (second_field is at +1056) */
     int padded_width;  /* +948 */
     int padded_height;  /* +952 */

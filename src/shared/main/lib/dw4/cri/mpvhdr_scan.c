@@ -8,6 +8,10 @@
 #define mpv_DecSeqHdr mpvhdec_DecShcSj
 #define mpv_ReportError MPVERR_SetCode
 #define mpv_StartLower MPVM2V_DecodePicAtr
+#define mpvhook_SetUsrSj M2V_SetUsrSj
+#define mpvhook_SetPicUsrBuf M2V_SetPicUsrBuf
+#define mpvhook_DecodePicAtr M2V_DecodePicAtr
+#define mpvhook_GetPicUsr M2V_GetPicUsr
 #include "dw4/cri/mpv_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mpv.h"
 #include "dw4/cri/mpvbits.h"
@@ -327,4 +331,28 @@ int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type) {
     sj->vtbl->ungetChunk(sj, 1, &rest);
     MPV_GoNextDelimSj(sj);
     return ret;
+}
+
+void MPV_publish_M2V_metadata_bitrate_VBV_and_GOP_fields_candidate(MpvHn *hn);
+
+/* Hands the handle's four user-data sinks and the picture user buffer to the lower decoder, decodes one picture
+   attribute record and publishes the lower decoder's picture data; -1 without a lower decoder. The retail code
+   does not check the lower decoder's result (the donor returns -2 then). */
+// src: DW4 src/cri/mpv.c mpv_StartLower
+int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj) {
+    M2vUsrSj *ent;
+    int i;
+
+    if (mpvhook_IsInstalled() != 0) {
+        for (i = 0, ent = hn->bufEnt; i < 4; i++) {
+            mpvhook_SetUsrSj(hn->lower, i, ent->sj, ent->fn, ent->obj);
+            ent++;
+        }
+        mpvhook_SetPicUsrBuf(hn->lower, hn->picusr.buf, hn->picusr.size);
+        mpvhook_DecodePicAtr(hn->lower, sj);
+        mpvhook_GetPicUsr(hn->lower, 0, &hn->picusr.len);
+        MPV_publish_M2V_metadata_bitrate_VBV_and_GOP_fields_candidate(hn);
+        return 0;
+    }
+    return -1;
 }

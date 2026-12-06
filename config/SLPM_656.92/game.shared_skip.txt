@@ -131,6 +131,7 @@ adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candid
 advance_actor_6d6de0_scenario_sequence_clear_substates  # try.py: 5 of 7 instructions differ
 advance_room_route_script_phase_and_clear_local_subphase_state_candidate  # try.py: 5 of 7 instructions differ
 advance_three_phase_control_gate_and_session_notification_candidate  # try.py: 1 of 81 instructions differ
+apply_376cf0_to_eight_active_transition_actor_records_candidate  # try.py: 1 of 23 instructions differ
 apply_actor_damage_and_classify_authorized_death_or_accumulated_response_candidate  # try.py: 81 of 93 instructions differ (64 here)
 apply_model_style_override_and_advance_interaction_records_candidate  # try.py: 81 of 83 instructions differ (70 here)
 blend_motion_when_requested_differs_but_write_current_id_to520_candidate  # link: undefined reference to `select_all_track_motion_from_actor_bank51c_adapter_candidate_0055BC70'
@@ -189,6 +190,7 @@ enqueue_render_work_bank_one_candidate  # link: undefined reference to `D_003433
 enter_action_two_state15_for_selected_character_one_candidate  # try.py: 2 of 37 instructions differ
 enter_actor_6edec0_primary_three_and_classify_byte140_candidate  # try.py: 18 of 7 instructions differ (18 here)
 enter_actor_6f18a0_primary_four_or_seven_from_bba_candidate  # try.py: 2 of 11 instructions differ
+enter_resource_state_one_on_low_control_bits_else_run_policy_but_return_zero  # try.py: 2 of 35 instructions differ
 enter_substate_b7_from_flag80_and_f78_bit20  # try.py: 1 of 24 instructions differ
 finalize_room_loading_and_recreate_actor_resource_instances_candidate  # try.py: 92 of 93 instructions differ (76 here)
 find_first_byte_id_in_sixteen_entry_current_resource_lookup  # bytes: links, but differs
@@ -207,6 +209,7 @@ func_00590BF0  # try.py: 1 of 49 instructions differ
 func_00590CC0  # link: undefined reference to `D_00386410'
 func_005A9080  # link: undefined reference to `D_0048AEA0'
 func_005A9D20  # try.py: 29 of 30 instructions differ (32 here)
+func_005ABAA0  # link: relocation truncated to fit: R_MIPS_GPREL16 against `D_0023A09C'
 func_005ABB80  # try.py: 1 of 24 instructions differ
 func_005BA2B0  # try.py: 1 of 56 instructions differ
 func_005BA390  # try.py: 2 of 129 instructions differ
@@ -319,6 +322,8 @@ save_actor_6c_state_and_initialize_requested_action_candidate  # try.py: 4 of 28
 save_actor_6d_state_and_initialize_requested_action_candidate  # try.py: 3 of 19 instructions differ
 save_actor_prior_state_then_route_initial_authority_bank_candidate  # try.py: 2 of 48 instructions differ
 save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate  # try.py: 3 of 19 instructions differ
+scenario1c_motion64a64b_kind0_audio_sequences_candidate  # try.py: 50 of 69 instructions differ (61 here)
+scenario_one_motion640_position_audio34_at_frame60_candidate  # try.py: 1 of 22 instructions differ
 schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate  # try.py: 2 of 65 instructions differ
 script_op_condition_sequence_state_four_candidate  # bytes: links, but differs
 script_op_condition_session_mode_zero_or_one  # bytes: links, but differs

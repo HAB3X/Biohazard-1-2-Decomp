@@ -74,15 +74,15 @@ typedef struct MpsSysHdInf {
 #define MPS_PES_PADDING 3
 #define MPS_PES_OTHER 4
 
-/* the fields of the last PES packet header */
+/* the fields of the last PES packet header (32 bytes in Outbreak: the time stamps are cut to 32 bits) */
 typedef struct MpsPesInf {
-    long long pts;
-    long long dts;
     int streamId;
     int streamKind;      /* MPS_PES_* */
     int streamNo;        /* the number of the stream within its kind */
     int packetLength;
     int stdBufferSize;   /* P-STD buffer size, in bytes */
+    int pts;             /* the presentation time stamp, bits 32 to 2 */
+    int dts;             /* the decoding time stamp, same cut */
     int dataSize;        /* the packet's bytes after the header */
 } MpsPesInf;
 
@@ -99,7 +99,7 @@ struct MpsHn {
     MpsPackHd pack;           /* 20 */
     MpsSysHd sysHd;           /* 32: the last system header */
     MpsSysHd sysHdKind[3];    /* 64: the last system header of each kind */
-    char ob160[32];           /* 160: the PES information and the callbacks */
+    MpsPesInf pes;            /* 160: the last PES packet header */
 };
 
 /* the work area MPS_Init is given: the library's own error callback and the handles */

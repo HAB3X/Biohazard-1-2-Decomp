@@ -491,6 +491,7 @@ void func_00547A10(void) {
 }
 
 void func_00548970(DrawObjFull *o) {
+    /* match: the s16 temporary gives the original's sign re-extension of the decremented halfword. */
     s16 n = o->unkC - 1;
 
     o->unkC = n;
@@ -641,6 +642,7 @@ void func_0055EF20(DrawObjFull *o) {
 }
 
 s32 actor_action_three_state64_resource_adapter(DrawObjFull *o) {
+    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[2]) {
     case 0:
         remap_special_resource_content_and_detach_matching_current_item_candidate(o, 0, FIELD(o, u8, 0xC7C));
@@ -649,7 +651,7 @@ s32 actor_action_three_state64_resource_adapter(DrawObjFull *o) {
     return 0;
 }
 
-void spawn_node41_effect_on_bank_one_animation_crossing_candidate(s32 frame, DrawObjFull *o, f32 speed) {
+void spawn_node41_effect_on_bank_one_animation_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
     if (animation_event_crosses_frame_candidate_00543460(o, 1, (f32)frame, speed)) {
         spawn_effect41_at_actor_node_xz_and_actor_height_candidate(o);
     }
@@ -1143,6 +1145,7 @@ void dispatch_actor_60f710_primary_one_cached_target_and_thirteen_states_candida
 }
 
 s32 initialize_action_five_metric_from_71b9c8_and_latch_544_one_flag(DrawObjFull *o) {
+    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[2]) {
     case 0:
         o->unkBA4 &= ~0x800000;
@@ -1158,6 +1161,7 @@ s32 initialize_action_five_metric_from_71b9c8_and_latch_544_one_flag(DrawObjFull
 }
 
 s32 initialize_action_five_metric_from_71b9d0_and_latch_544_one_flag(DrawObjFull *o) {
+    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[2]) {
     case 0:
         o->unkBA4 &= ~0x800000;
@@ -1173,6 +1177,7 @@ s32 initialize_action_five_metric_from_71b9d0_and_latch_544_one_flag(DrawObjFull
 }
 
 s32 initialize_action_five_metric_from_71b9f8_and_latch_544_one_flag(DrawObjFull *o) {
+    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[2]) {
     case 0:
         o->unkBA4 &= ~0x800000;

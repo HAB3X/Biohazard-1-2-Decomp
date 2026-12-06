@@ -268,7 +268,10 @@ void drain_single_control_packet_slots_candidate(s32 n) {
         pp->unk7 = r->flags;
         dst = pp->data;
         src = r->data;
-        /* match: the original's copy loop is not rotated (the test sits below the body, entered by a jump) */
+        /* match: the original's copy loop is not rotated (the test sits below the body, entered by a jump).
+           Natural forms tried: while, for with pointer steps, for with an index, for (;;) with the test at the top,
+           a copy inside a static inline, a 0xF4-byte struct assignment (mwcc unrolls it two bytes at a time, 39
+           words off), per-function optimisation levels 0 to 4 and the optimisation pragmas (12 to 54 words off). */
         i = 0;
         goto check;
     again:
@@ -310,7 +313,7 @@ void drain_single_gameplay_packet_slots_candidate(s32 n) {
         pp->unk7 = r->flags;
         dst = pp->data;
         src = r->data;
-        /* match: the original's copy loop is not rotated (the test sits below the body, entered by a jump) */
+        /* match: the original's copy loop is not rotated; the natural forms are listed at the first one above. */
         i = 0;
         goto check;
     again:
@@ -684,7 +687,7 @@ void append_single_packet_to_fixed_local_slot(MsgRec *m) {
     d->flags = m->flags;
     src = m->data;
     dst = d->data;
-    /* match: the original's copy loop is not rotated (the test sits below the body, entered by a jump) */
+    /* match: the original's copy loop is not rotated; the natural forms are listed at the first one above. */
     i = 0;
     goto check;
 again:
