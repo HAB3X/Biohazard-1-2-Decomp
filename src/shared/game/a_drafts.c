@@ -24,8 +24,8 @@ void flmatInit(f32 *m);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void flvecApplyMat33(f32 *out, f32 *in, f32 *m);
 void EvFlag_PutAsOurs(s32 id, s32 on);
-void initialize_auxiliary_descriptor_route_request_timers_or_scenario_operation(void);
-void initialize_compact_resource_record_route_request_timers_or_scenario_operation(void);
+void initialize_auxiliary_descriptor_route_request_timers_or_scenario_operation(u8 *o);
+void initialize_compact_resource_record_route_request_timers_or_scenario_operation(u8 *o);
 void *memcpy(void *dst, const void *src, u32 n);
 void ItemSlot_SetItem(void *slot, s32 id);
 void ItemSlot_UseUp(u8 slot);
@@ -58,44 +58,18 @@ void restore_packet_response_serial_and_clear_primary_related_contact_identity_p
 }
 #endif
 
-#ifdef NON_MATCHING   /* compare chain: the original tests 0, 2, 1 in that order, no case order tried gives it */
 void initialize_scene_record_request_by_target_bank_kind_one_or_two(DrawObjFull *o) {
-    switch (o->visible) {
+    switch (FIELD(o, u8, 1)) {
     case 1:
-        initialize_auxiliary_descriptor_route_request_timers_or_scenario_operation();
+        initialize_auxiliary_descriptor_route_request_timers_or_scenario_operation((u8 *)o);
         break;
     case 2:
-        initialize_compact_resource_record_route_request_timers_or_scenario_operation();
+        initialize_compact_resource_record_route_request_timers_or_scenario_operation((u8 *)o);
         break;
     case 0:
         break;
     }
 }
-#endif
-
-#ifdef NON_MATCHING   /* the original loads the alpha byte and the divisor in another order */
-void fade_linked_sequence_rgba_until_hidden_terminal_state_four(DrawObjFull *o) {
-    s32 step = (D_0023A7EC - D_0023A7E8) / 2;
-    s32 per;
-    u8 alpha;
-    u8 next;
-
-    alpha = FIELD(o, u8, 0xCCF);
-    per = 0xFF / step;
-
-    if (alpha < per) {
-        o->visible = 0;
-        o->act[0] = 4;
-    } else {
-        next = alpha - (u8)per;
-        FIELD(o, u8, 0xCCF) = next;
-        next = FIELD(o, u8, 0xCCF);
-        FIELD(o, u8, 0xCCE) = next;
-        FIELD(o, u8, 0xCCD) = next;
-        FIELD(o, u8, 0xCCC) = next;
-    }
-}
-#endif
 
 #ifdef NON_MATCHING   /* one instruction short: the original keeps one more size term in a register */
 void copy_packed_three_span_scene_parameter_data_and_rebase_views_candidate(s32 *src, s32 *view, u8 *buf) {
@@ -317,24 +291,14 @@ void collision_proxy_publish_grid_object_interaction_mode_one_candidate(GridProx
 }
 #endif
 
-#ifdef NON_MATCHING   /* declarations of the three drafts below */
+#ifdef NON_MATCHING   /* declarations of the two drafts below */
 #include "game.h"
 #include "talkcond.h"
 u16 func_001ADEF0(s32 n);
 u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
-extern u8 D_00386310[];
-extern u8 D_006F75E0[4][8][8];
 extern s8 D_006F7700[][8];
 extern u8 D_0023BF7C;
 extern DrawObjFull *D_0023BE04;
-#endif
-
-#ifdef NON_MATCHING   /* register order of the difficulty byte, row offset and table base (9 words differ) */
-void draw_difficulty_bucket_value_into_explicit_owner_control_slot_candidate(u8 slot, u8 row) {
-    u16 r = func_001ADEF0(1);
-
-    D_00386310[slot] = D_006F75E0[D_0048BF60.unkBA & 3][row][r & 7];
-}
 #endif
 
 #ifdef NON_MATCHING   /* the division's operand registers (v0/v1 swapped) and the order of the masks */
@@ -424,24 +388,6 @@ void rewrite_four_digit_resource_codes_and_selection_style_candidate(u8 *job) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* the original keeps `id` in a2 across the call: its callee is static in the original's unit */
-s8 *find_route_graph_node_list_by_signed_id_candidate(s8 from, s8 *tbl);
-extern s8 *D_006D8EB0[];
-
-s32 test_scene_route_node_edges_for_signed_byte_neighbor_candidate(s8 from, s8 id) {
-    s8 *p = find_route_graph_node_list_by_signed_id_candidate(from, D_006D8EB0[D_00306590.unk1A]);
-
-    if (p != NULL) {
-        for (; p[0] != -1; p += 3) {
-            if (p[1] == id) {
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-#endif
-
 #ifdef NON_MATCHING   /* the F80 test is bnez; nop; b exit in the original (the open branch-over class; 15 words differ) */
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
@@ -486,53 +432,3 @@ s16 choose_unit_turn_step_inside_signed_limit_or_limit_step_outside_candidate(s1
 }
 #endif
 
-#ifdef NON_MATCHING   /* register numbering of the loop bound, table and counter (21 words differ) */
-extern DrawObjFull D_00476DD0[];
-extern u32 D_0023BE14;
-
-u8 count_other_visual_state8_actors_sharing_room_object_id_candidate(DrawObjFull *o, s32 self) {
-    u8 n = 0;
-    u8 i;
-
-    for (i = 0; i < D_0023BE14; i++) {
-        if (FIELD(o, u8, 3) != self) {
-            DrawObjFull *p = &D_00476DD0[i];
-
-            if (p->unk54F == 8 && FIELD(p, u8, 0xCB0) == FIELD(o, u8, 0xCB0)) {
-                n++;
-            }
-        }
-    }
-    return n;
-}
-#endif
-
-#ifdef NON_MATCHING   /* the original loads the table first and tests the owner a second time at the end (34 vs 33 words) */
-/* A resource record of D_003967D0 (0x3C bytes). */
-typedef struct {
-    s8 live;            /* 0x00 */
-    u8 group;           /* 0x01 */
-    u8 unk2[4];
-    u16 content;        /* 0x06 */
-    u8 unk8[0x18 - 8];
-    u32 flags;          /* 0x18 */
-    u8 unk1C[0x28 - 0x1C];
-    u16 owner;          /* 0x28 */
-    u8 unk2A[0x3C - 0x2A];
-} ResourceRec;
-
-extern ResourceRec D_003967D0[256];
-
-
-u8 find_unowned_flagged_resource_id_by_group_and_content_candidate(u8 group, u16 content) {
-    s32 i;
-    ResourceRec *r = D_003967D0;
-
-    for (i = 0; i < 0x100; i++, r++) {
-        if (r->live != 0 && r->owner == 0 && (r->flags & 1) && r->group == group && r->content == content) {
-            return i;
-        }
-    }
-    return 0;
-}
-#endif

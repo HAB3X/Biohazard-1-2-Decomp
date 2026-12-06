@@ -297,7 +297,7 @@ void func_005CE900(void);
 void func_005CECA0(void);
 void func_005D25D0(void);
 void func_005D2A90(void);
-s8 *find_route_graph_node_list_by_signed_id_candidate(s8 from, s8 *tbl);
+static s8 *find_route_graph_node_list_by_signed_id_candidate(s8 from, s8 *tbl);
 s8 func_005CCF30(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
 void func_001B69A0();
 void set_session_byte_3243CD(void);
@@ -2121,7 +2121,7 @@ u16 func_005D1FF0(u16 id) {
 
 /* The byte after the first byte of the first string in list (NULL ends it) that starts with v;
    NULL when none does. */
-s8 *find_route_graph_node_list_by_signed_id_candidate(s8 v, s8 *strings) {
+static s8 *find_route_graph_node_list_by_signed_id_candidate(s8 v, s8 *strings) {
     s8 **list = (s8 **)strings;
     s8 *p;
 
@@ -2131,6 +2131,21 @@ s8 *find_route_graph_node_list_by_signed_id_candidate(s8 v, s8 *strings) {
         }
     }
     return NULL;
+}
+
+/* Whether the node list of from (in the scenario's route table) names the neighbour id. The callee above is static
+   so that its registers are known here (the original keeps id in a2 across the call). */
+s32 test_scene_route_node_edges_for_signed_byte_neighbor_candidate(s8 from, s8 id) {
+    s8 *p = find_route_graph_node_list_by_signed_id_candidate(from, D_006D8EB0[D_003065AA[0]]);
+
+    if (p != NULL) {
+        for (; p[0] != -1; p += 3) {
+            if (p[1] == id) {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 /* Counts in unk526 of D_0023BEA4's work the first three entries whose bit of unk525 is set and

@@ -1,0 +1,343 @@
+/* GAME.BIN: item content lookups, resource instance and operation routing, talk-condition counts, variant E and effect helpers. */
+
+#include "common.h"
+#include "ver.h"
+#include "object.h"
+#include "item.h"
+#include "talkcond.h"
+#include "game.h"
+
+extern DrawObjFull D_00476DD0[];
+DrawObjFull *func_00651300(s32 i);
+void ItemSlot_RemoveObj(u8 i);
+ItemObj *ItemObj_New(s32 id, s32 a);
+void ItemSlot_UseOne(DrawObjFull *o, s32 slot);
+s32 is_session_submode_1_or_2(void);
+s32 consume_or_transform_resource_by_template_flags_candidate(DrawObjFull *o, s32 slot);
+s32 remove_compact_and_destroy_actor_resource_candidate(DrawObjFull *o, s32 slot);
+void convert_type3201_to_unowned_type3200_at_position_candidate(DrawObjFull *o, s32 slot, f32 *pos);
+void release_and_destroy_resource_when_content3200_candidate(s32 slot);
+s32 transform_resource_to_template_half_a_when_flag80000_candidate(DrawObjFull *o, s32 slot);
+
+typedef struct ContentProps {
+    u16 unk0;
+    u16 unk2;
+    u16 unk4;
+    u16 unk6;
+} ContentProps;
+
+extern u8 D_00716510[600];
+extern ContentProps D_00716100[];
+extern u8 D_0048BF7D[];
+extern u8 *D_0023BDF4;
+extern u8 D_0071A075[];
+extern s16 D_0023A7E8;
+extern s16 D_0023A7EC;
+extern u16 D_003065AA[];
+extern void *D_006DA3A0[];
+extern void *D_006D4F20[];
+extern void *D_006FD7C0[];
+extern void *D_006FD720[];
+extern void *D_00707F30[];
+extern u8 D_003E8230[][0x1170];
+extern u32 D_0023BE14;
+extern u8 D_0023BF7C;
+extern u8 D_00386310[];
+extern u8 D_0048C01A[];
+extern u8 D_006F75E0[4][8][8];
+extern u8 D_006F76E0[][8];
+u16 func_001ADEF0(s32 n);
+s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, void *t, s8 mode, s32 sound);
+
+void mark_joint_effect_for_thirty_count_fade_when_owner_status_or_identity_is_invalid(u8 *e) {
+    u8 *owner = *(u8 **)(e + 0x24);
+    u8 id = owner[0xB98];
+    s32 flags = D_0071A075[id * 0x60] & 8;
+
+    if (e[0x32] == 0 && e[4] != 3) {
+        if (flags == 0 || owner == NULL || (s8)owner[0] == 0 || e[0x33] != id) {
+            e[0x32] = 1;
+            e[9] = 1;
+            *(s16 *)(e + 0x12) = 0x1E;
+        }
+    }
+}
+
+void fade_linked_sequence_rgba_until_hidden_terminal_state_four(u8 *o) {
+    s32 step = (D_0023A7EC - D_0023A7E8) / 2;
+    s32 v = 0xFF / step;
+
+    if (o[0xCCF] < v) {
+        o[1] = 0;
+        o[8] = 4;
+    } else {
+        o[0xCCF] = o[0xCCF] - (u8)v;
+        o[0xCCC] = o[0xCCD] = o[0xCCE] = o[0xCCF];
+    }
+}
+
+u16 get_content_property_unsigned_half_two_candidate(u16 id) {
+    u16 r = 0;
+    s16 key;
+    s16 type;
+    s16 inner;
+
+    if (id >= 10000) {
+        inner = id % 100 + 500;
+    } else {
+        inner = id;
+    }
+    key = inner;
+    if (key >= 0 && key < 600) {
+        type = D_00716510[key];
+        r = D_00716100[type].unk2;
+    }
+    return r;
+}
+
+u16 get_content_property_unsigned_half_four_candidate(u16 id) {
+    u16 r = 0;
+    s16 key;
+    s16 type;
+    s16 inner;
+
+    if (id >= 10000) {
+        inner = id % 100 + 500;
+    } else {
+        inner = id;
+    }
+    key = inner;
+    if (key >= 0 && key < 600) {
+        type = D_00716510[key];
+        r = D_00716100[type].unk4;
+    }
+    return r;
+}
+
+u8 find_unowned_flagged_resource_id_by_group_and_content_candidate(u8 group, u16 content) {
+    s32 i;
+    u8 r = 0;
+    ItemSlot *it = D_003967D0;
+
+    for (i = 0; i < 0x100; i++, it++) {
+        if (it->active != 0 && (u16)it->owner == 0 && (it->flags & 1) != 0 && (u8)it->unk1 == group && it->unk6 == content &&
+            (u16)it->owner == 0) {
+            r = i;
+            break;
+        }
+    }
+    return r;
+}
+
+void *recreate_resource_instance_with_flag_refresh_candidate(u8 slot) {
+    ItemSlot *it = &D_003967D0[slot];
+    ItemObj *obj;
+
+    if (it->active == 0) {
+        return NULL;
+    }
+    ItemSlot_RemoveObj(slot);
+    it->flags &= ~0x20000;
+    if (it->obj == NULL) {
+        it->flags |= 0x20000;
+        it->obj = ItemObj_New(it->unk6, 0);
+        obj = it->obj;
+        if (obj != NULL) {
+            obj->flags = it->flags;
+            ((ItemObj *)it->obj)->index = it->index;
+        }
+    }
+    return it->obj;
+}
+
+void dispatch_routed_resource_operation_to_actor_candidate(s32 slot, u8 who, u8 op, f32 *pos) {
+    DrawObjFull *o;
+
+    if (is_session_submode_1_or_2()) {
+        if (who < 4) {
+            o = &D_00476DD0[who];
+        } else {
+            o = func_00651300(who - 4);
+        }
+        switch (op) {
+        case 0:
+            ItemSlot_UseOne(o, slot);
+            break;
+        case 1:
+            consume_or_transform_resource_by_template_flags_candidate(o, slot);
+            break;
+        case 2:
+            remove_compact_and_destroy_actor_resource_candidate(o, slot);
+            break;
+        case 3:
+            convert_type3201_to_unowned_type3200_at_position_candidate(o, slot, pos);
+            break;
+        case 4:
+            release_and_destroy_resource_when_content3200_candidate(slot);
+            break;
+        case 5:
+            transform_resource_to_template_half_a_when_flag80000_candidate(o, slot);
+            break;
+        }
+    }
+}
+
+s32 condition_compare_active_other_actor_count_without_room_or_enable_gate_candidate(TalkCond *c) {
+    u8 mine = D_0048BF7D[0];
+    u8 n = 0;
+    u8 i;
+
+    for (i = 0; i < 8; i++) {
+        if (FIELD(&D_00476DD0[i], s8, 0) != 0 && FIELD(&D_00476DD0[i], u8, 3) != mine) {
+            n++;
+        }
+    }
+    switch (c->not) {
+    case 0:
+        return n == c->val;
+    case 1:
+        return n != c->val;
+    case 2:
+        return n < c->val;
+    case 3:
+        return n > c->val;
+    case 4:
+        return n <= c->val;
+    case 5:
+        return n >= c->val;
+    default:
+        return 0;
+    }
+}
+
+s32 condition_compare_active_enabled_linked_count_with_nonstandard_operation_one_candidate(TalkCond *c) {
+    u8 *p;
+    s32 n = 0;
+
+    for (p = D_0023BDF4; p != NULL; p = *(u8 **)(p + 0x1C)) {
+        if ((s8)p[0] != 0 && (s8)p[1] != 0 && (FIELD(p, s16, 0x548) & 1) == 0) {
+            n++;
+        }
+    }
+    switch (c->not) {
+    case 0:
+        if (n == c->val) {
+            return 1;
+        }
+        break;
+    case 1:
+        if (n > c->val) {
+            return 1;
+        }
+        break;
+    case 2:
+        if (n < c->val) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (n > c->val) {
+            return 1;
+        }
+        break;
+    case 4:
+        if (n <= c->val) {
+            return 1;
+        }
+        break;
+    case 5:
+        if (n >= c->val) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+u8 count_other_visual_state8_actors_sharing_room_object_id_candidate(u8 *o) {
+    u8 n = 0;
+    u8 i;
+    u8 *p;
+
+    for (i = 0; i < D_0023BE14; i++) {
+        if (o[3] != i) {
+            p = (u8 *)&D_00476DD0[i];
+            if (p[0x54F] == 8 && o[0xCB0] == p[0xCB0]) {
+                n++;
+            }
+        }
+    }
+    return n;
+}
+
+/* match: the difficulty byte is read as D_0048C01A[0] (the same address as D_0048BF60.unkBA, which gives other registers). */
+void draw_difficulty_bucket_value_into_explicit_owner_control_slot_candidate(u8 owner, u8 kind) {
+    u8 r = func_001ADEF0(1) & 7;
+
+    D_00386310[owner] = D_006F75E0[D_0048C01A[0] & 3][kind][r];
+}
+
+s16 mark_actor_contact_flag_and_draw_clock_scaled_duration_candidate(u8 *o) {
+    s16 a;
+    s16 b;
+
+    FIELD(o, u32, 0xC94) |= 0x20;
+    a = D_006F76E0[func_001ADEF0(2) & 3][func_001ADEF0(0) & 7];
+    b = 60 / D_0023BF7C;
+    return a * b;
+}
+
+s32 resolve_variant_e_contact_actor_and_publish_related_pointer_candidate(u8 *o) {
+    u8 *p;
+
+    switch (o[0x117]) {
+    case 0:
+        p = (u8 *)&D_00476DD0[o[0x118]];
+        break;
+    case 1:
+        p = D_003E8230[o[0x118]];
+        break;
+    default:
+        p = NULL;
+        break;
+    }
+    if (p == NULL) {
+        o[0xB1E] = 0;
+        return 0;
+    }
+    o[0xC26] = o[0xB1D];
+    *(u8 **)(o + 0xB24) = p;
+    *(u8 **)(o + 0x24) = p;
+    return 1;
+}
+
+void route_variant_e_motion_specific_callback_parameters_candidate(u8 *o) {
+    switch (*(u16 *)(o + 0x1F2)) {
+    case 0xC8:
+        crossing_gated_collision_flag_and_descriptor_update_candidate(0x36, o, 0, 0x2A);
+        break;
+    case 0x82:
+        if (o[8] == 7 || o[8] == 8) {
+            crossing_gated_collision_flag_and_descriptor_update_candidate(0x44, o, 0, 0x3D);
+        } else {
+            crossing_gated_collision_flag_and_descriptor_update_candidate(0x44, o, 0, 0x2B);
+        }
+        break;
+    }
+}
+
+void *resolve_scenario_callback_pointer(u8 idx) {
+    switch (D_003065AA[0]) {
+    case 1:
+        return D_006DA3A0[idx];
+    case 2:
+        return D_006D4F20[idx];
+    case 0x1C:
+        return D_006FD7C0[idx];
+    case 0x23:
+        return D_006FD720[idx];
+    case 0x29:
+        return D_00707F30[idx];
+    }
+    return NULL;
+}

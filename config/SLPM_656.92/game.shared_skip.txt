@@ -235,6 +235,8 @@ lookup_actor_motion_variant_through_current_descriptor_adapter_candidate  # link
 maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate  # try.py: 164 of 177 instructions differ (182 here)
 map_signed_response_kind_to_motion8_9_or_zero_and_activate  # try.py: 34 of 33 instructions differ (42 here)
 mark_actor_6c_record_reaction_bit_and_dispatch_secondary_sequence_candidate  # link: undefined reference to `D_006FC180'
+mark_actor_contact_flag_and_draw_clock_scaled_duration_candidate  # try.py: 2 of 37 instructions differ
+mark_joint_effect_for_thirty_count_fade_when_owner_status_or_identity_is_invalid  # try.py: 1 of 33 instructions differ
 mark_selected_actor_context_notification_bit80_candidate  # try.py: 15 of 18 instructions differ (20 here)
 motion_event_callback_5a09d0_no_op  # try.py: 24 of 24 instructions differ (2 here)
 motion_event_callback_5a0a20_no_op  # try.py: 26 of 26 instructions differ (2 here)
@@ -256,7 +258,7 @@ preempt_actor_control_chain_or_select_secondary74_when_f80_bit1_clear_candidate 
 preempt_actor_control_chain_or_select_secondary74_when_f80_maskc_clear_candidate  # try.py: 1 of 74 instructions differ
 preempt_actor_control_or_select_secondary74_or7a_by_f80_bit2_candidate  # try.py: 2 of 60 instructions differ
 preempt_actor_reduced_control_chain_or_select_secondary74_when_f80_bit2_clear_candidate  # try.py: 1 of 47 instructions differ
-publish_changed_local_actor_action_payloads_once_per_service  # link: undefined reference to `D_0048BFF8'
+publish_changed_local_actor_action_payloads_once_per_service  # link: undefined reference to `D_0048BFFC'
 publish_room_grid_object_center_for_masked_slot_adapter_candidate  # try.py: 8 of 7 instructions differ (9 here)
 publish_scene_primary_color_adjustment_and_light_block_candidate  # try.py: 58 of 44 instructions differ (102 here)
 queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate  # bytes: links, but differs
@@ -278,6 +280,7 @@ reset_collision_proxy_type_five_contact_status_fields_candidate  # try.py: 4 of 
 reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate  # try.py: 3 of 90 instructions differ
 reset_pools_initialize_roster_and_session_actor_flags_candidate  # try.py: 23 of 31 instructions differ (22 here)
 reset_variant_f_base_motion_with_action4_special_case_candidate  # link: uses a discarded function
+resolve_scenario_callback_pointer  # try.py: 58 of 62 instructions differ (53 here)
 resolve_state_one_pattern_sentinel_and_update_literal_cursor  # try.py: 7 of 35 instructions differ
 restart_current_scene_program_curve_group_at_existing_cursor_candidate  # try.py: 4 of 21 instructions differ
 restart_scene_slot_curve_from_direct_remap_selector_candidate  # try.py: 2 of 17 instructions differ
