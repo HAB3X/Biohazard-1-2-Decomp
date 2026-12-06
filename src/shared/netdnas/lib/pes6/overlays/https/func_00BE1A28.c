@@ -2,6 +2,17 @@
 /* netdnas: allocates an empty to-be-signed part of a certificate revocation list. SSL-C 2.1.0, the overlay's SSL
    library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE1A28.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_006E3848 func_006D2F80
+#define D_00710B90 func_007002C8
+#define func_006CFFC0 func_006BF6F8
+#define func_006D08D8 func_006C0010
+#define func_006F09F0 func_006E0128
+#define func_0070F0D0 func_006FE808
+#define func_00709688 func_006F8DC0
+#endif
+
 #include "netdnas_sslc.h"
 
 extern ASN1_STRING *func_006CFFC0(int type);                /* likely ASN1_STRING_type_new; 0x17 is UTCTime */

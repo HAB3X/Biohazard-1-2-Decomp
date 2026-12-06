@@ -2,6 +2,13 @@
 /* netdnas: removes a session from the context's cache under the context lock; sessions with no identifier are left
    alone. The source path is ./ssl/ssl_sess.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8E58.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_00708B00 func_006F8238
+#define func_006F0700 func_006DFE38
+#define D_007793C8 f2_D_0074F6C8
+#endif
+
 #include "netdnas_sslc.h"
 
 /* only the member this file reads */

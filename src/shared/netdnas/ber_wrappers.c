@@ -4,8 +4,6 @@
 #ifdef VERSION_F2
 /* File 2's lists name these routines after File 2's addresses. */
 #define BERDecodeBitString f2_func_00706D70
-#define DEREncodeUint4 f2_func_00707340
-#define DEREncodeUnsignedInt f2_func_00707478
 #define func_00717328 f2_func_00706830
 #define func_007178E0 f2_func_00706DE8
 #define func_00717AB0 f2_func_00706FB8

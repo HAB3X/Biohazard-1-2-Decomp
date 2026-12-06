@@ -2,6 +2,11 @@
 /* netdnas: base64-encodes a block, four characters for every three bytes with '=' padding, and ends it with a zero.
    Returns the number of characters. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2CE8.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define D_00756010 f2_D_00741E10
+#endif
+
 
 /* "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/" */
 extern unsigned char D_00756010[65];

@@ -2,6 +2,20 @@
 /* netdnas: DER-encodes the to-be-signed part of an X.509 certificate; with pp null only the length is computed. SSL-C
    2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE02C8.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_006CFCE0 func_006BF418
+#define func_006CD698 func_006BCDD0
+#define func_006CE6F8 func_006BDE30
+#define func_006CFB38 func_006BF270
+#define func_006D03D8 func_006BFB10
+#define func_006D0AD8 func_006C0210
+#define func_0070EE08 func_006FE540
+#define func_00711010 func_00700748
+#define func_00711A28 func_00701160
+#define D_00710BD0 func_00700308
+#endif
+
 #include "netdnas_sslc.h"
 
 typedef struct x509_cinf_st {

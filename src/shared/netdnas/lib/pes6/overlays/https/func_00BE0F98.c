@@ -2,6 +2,21 @@
 /* netdnas: DER-encodes the to-be-signed part of a certificate revocation list, sorting the revoked entries first; with
    pp null only the length is computed. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE0F98.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define D_00710BB8 func_007002F0
+#define func_006CEAE0 func_006BE218
+#define D_0070FB18 func_006FF250
+#define D_00710BD0 func_00700308
+#define func_006CE6F8 func_006BDE30
+#define func_006CF560 func_006BEC98
+#define func_006CFB38 func_006BF270
+#define func_006CFCE0 func_006BF418
+#define func_006D03D8 func_006BFB10
+#define func_0070EE08 func_006FE540
+#define func_006D0AD8 func_006C0210
+#endif
+
 #include "netdnas_sslc.h"
 
 extern void qsort(void *base, size_t count, size_t size, int (*compare)(const void *, const void *));

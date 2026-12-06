@@ -485,3 +485,6 @@ func_006C4C10 = 0x006c4c10; // type:func size:0x7c
 func_006C4C90 = 0x006c4c90; // type:func
 func_006C4D00 = 0x006c4d00; // type:func size:0x4c
 func_006C8E58 = 0x006c8e58; // type:func
+func_006C3280 = 0x006c3280; // type:func size:0xd4
+func_006C3358 = 0x006c3358; // type:func
+func_006B5F08 = 0x006b5f08; // type:func

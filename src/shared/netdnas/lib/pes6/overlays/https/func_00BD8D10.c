@@ -3,6 +3,18 @@
    instead. When the cache is over its limit, the oldest sessions are removed. Returns 1 when the session is new. The
    source path is ./ssl/ssl_sess.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8D10.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_006F0730 func_006DFE68
+#define func_006E61C0 func_006D58F8
+#define func_00708B90 func_006F82C8
+#define func_007091A8 func_006F88E0
+#define func_006FDF00 func_006ED638
+#define func_00708B00 func_006F8238
+#define func_006F0700 func_006DFE38
+#define D_007793C8 f2_D_0074F6C8
+#endif
+
 #include "netdnas_sslc.h"
 
 typedef struct ssl_ctx_st SSL_CTX;

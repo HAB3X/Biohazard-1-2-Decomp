@@ -3,6 +3,22 @@
    cipher lists, default certificate, client CA names and extra certificates. The source path is ./ssl/ssl_lib.c. SSL-C
    2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE720.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_006F0A40 func_006E0178
+#define D_006DC358 func_006CBA90
+#define D_006DC878 func_006CBFB0
+#define func_006DCCD0 func_006CC408
+#define func_006E5488 func_006D4BC0
+#define func_006E6138 func_006D5870
+#define func_006F0730 func_006DFE68
+#define func_00708FB8 func_006F86F0
+#define func_00709250 func_006F8988
+#define func_00709C28 func_006F9360
+#define func_00709C50 func_006F9388
+#define D_00777F50 f2_D_0074E250
+#endif
+
 #include "netdnas_sslc.h"
 #include "pes6/https/ssl_lifetime.h"
 

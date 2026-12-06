@@ -2,6 +2,19 @@
 /* netdnas: adds a certificate to a certificate store. Returns 0, with an error reported, when memory runs out or the
    store already holds it. The source path is ./crypto/x509/x509_st.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD788.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_006E3848 func_006D2F80
+#define func_0070CD30 func_006FC468
+#define func_0070CD50 func_006FC488
+#define D_00779728 f2_D_0074FA28
+#define func_006E61C0 func_006D58F8
+#define func_006E62B0 func_006D59E8
+#define func_006F0700 func_006DFE38
+#define func_006F0A40 func_006E0178
+#define func_006F09F0 func_006E0128
+#endif
+
 #include "netdnas_sslc.h"
 
 extern void func_0070CD30(X509_OBJECT *object); /* likely X509_OBJECT_up_ref_count */

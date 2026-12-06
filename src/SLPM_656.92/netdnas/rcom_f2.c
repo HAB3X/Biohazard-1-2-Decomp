@@ -3,11 +3,10 @@
 
 #define ASN_DecodeAny f2_func_00709488
 #define B_MemoryPoolAdoptData f2_func_0070B908
-#define B_MemoryPoolAdoptHelper func_0070B970
 #define B_MemoryPoolAlloc f2_func_0070B838
 #define B_MemoryPoolAllocAndCopy func_0070B8B0
-#define T_free func_007143C0
 #define _A_DecodeType func_00709CF8
+#define T_free func_007143C0
 
 #include "openbn/rcom-1.1.0/asn.h"
 #include "openbn/rcom-1.1.0/bsafe.h"

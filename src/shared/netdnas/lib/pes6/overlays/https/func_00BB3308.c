@@ -2,6 +2,14 @@
 /* netdnas: frees the error library's string table, under the error lock. RCOM 1.1.0, the crypto library under the
    overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB3308.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define D_00776038 f2_D_0074C338
+#define func_006E6138 func_006D5870
+#define func_006F0700 func_006DFE38
+#define func_006DD668 func_006CCDA0
+#endif
+
 #include "netdnas_sslc.h"
 
 typedef struct {

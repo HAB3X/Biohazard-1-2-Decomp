@@ -3,6 +3,16 @@
    (data, short name, long name, number). Returns its number, or 0. RCOM 1.1.0, the crypto library under the overlay's
    SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7FF0.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define D_00757B70 f2_D_00743970
+#define func_006E61C0 func_006D58F8
+#define func_006E7EA0 func_006D75D8
+#define func_006F09F0 func_006E0128
+#define func_006F0A40 func_006E0178
+#define func_006E89B8 func_006D80F0
+#endif
+
 #include "netdnas_sslc.h"
 
 typedef struct added_obj_st {

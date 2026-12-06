@@ -1,6 +1,12 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
 /* netdnas: records a block and its destructor in a pool, growing the pool's list ten entries at a time. */
 
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define T_free func_007143C0
+#define T_malloc func_00714330
+#endif
+
 #include "netdnas_bsafe.h"
 
 // src: PES6 src/overlays/https/func_00BED380.c func_00BED380

@@ -2,6 +2,13 @@
 /* netdnas: picks the cipher and the digest for an SSL cipher suite from the bits of its algorithm word. Returns 1 when
    both are found. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD73A8.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define D_00758A80 f2_D_00744880
+#define func_006E2E58 func_006D2590
+#define D_00758A60 f2_D_00744860
+#endif
+
 
 typedef struct env_md_st EVP_MD;
 typedef struct evp_cipher_st EVP_CIPHER;

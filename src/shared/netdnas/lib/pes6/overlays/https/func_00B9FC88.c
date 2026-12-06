@@ -2,6 +2,22 @@
 /* netdnas: decodes a DER X.509 name (a SEQUENCE of SETs of name entries), numbering each entry with the SET it came
    from, and keeps a copy of the encoded bytes. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9FC88.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_006E3848 func_006D2F80
+#define D_006D0218 func_006BF950
+#define func_006CF900 func_006BF038
+#define func_006CFD68 func_006BF4A0
+#define func_006CFDE8 func_006BF520
+#define func_006D00D8 func_006BF810
+#define func_006D08D8 func_006C0010
+#define func_006D0970 func_006C00A8
+#define func_006D0C00 func_006C0338
+#define func_006DAAA8 func_006CA1E0
+#define func_00709B20 func_006F9258
+#define D_006D0A28 func_006C0160
+#endif
+
 #include "netdnas_sslc.h"
 
 /* SSLeay's names for these calls (same call sites in its x_name.c): likely, not proven */

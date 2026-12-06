@@ -3,6 +3,28 @@
    from the store, reports what is missing through the verify callback, and runs the verification. The source path is
    ./crypto/x509/x509_vfy.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEF90.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_006E3848 func_006D2F80
+#define func_0070CD50 func_006FC488
+#define D_0070DE40 func_006FD578
+#define D_00779838 f2_D_0074FB38
+#define func_006F0730 func_006DFE68
+#define func_007095F0 func_006F8D28
+#define func_00709688 func_006F8DC0
+#define func_00709828 func_006F8F60
+#define func_00709B20 func_006F9258
+#define func_0070C770 func_006FBEA8
+#define func_0070CD70 func_006FC4A8
+#define func_00709C50 func_006F9388
+#define func_0070C540 func_006FBC78
+#define func_0070C550 func_006FBC88
+#define func_0070C570 func_006FBCA8
+#define func_0070D950 func_006FD088
+#define func_0070E310 func_006FDA48
+#define func_00709AB0 func_006F91E8
+#endif
+
 #include "netdnas_sslc.h"
 
 typedef struct x509_store_state_st {

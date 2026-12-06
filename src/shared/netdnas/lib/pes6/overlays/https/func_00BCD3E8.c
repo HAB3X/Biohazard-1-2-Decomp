@@ -2,6 +2,16 @@
 /* netdnas: drops one reference to an SSL certificate holder and frees its temporary keys, its five certificate and key
    pairs and its chain when none is left. The source path is ./ssl/ssl_cert.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD3E8.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_006F0A40 func_006E0178
+#define D_006DC358 func_006CBA90
+#define func_006DD330 func_006CCA68
+#define func_006F0730 func_006DFE68
+#define func_00709C28 func_006F9360
+#define D_00777DA8 f2_D_0074E0A8
+#endif
+
 #include "netdnas_sslc.h"
 
 typedef struct cert_pkey_st {

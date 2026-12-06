@@ -2,6 +2,13 @@
 /* netdnas: looks a name up in the object name table, following up to ten aliases unless the caller asks for the alias
    entry itself (bit 0x8000 of type). RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7948.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_006E6368 func_006D5AA0
+#define func_006E7678 func_006D6DB0
+#define D_00756690 f2_D_00742490
+#endif
+
 #include "pes6/https/object_names.h"
 
 extern LHASH *D_00756690;                           /* the name table */

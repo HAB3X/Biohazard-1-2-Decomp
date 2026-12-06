@@ -78,6 +78,11 @@
 
 #ifdef VERSION_F2
 /* File 2's lists name these routines after File 2's addresses. */
+#define T_free func_007143C0
+#define T_malloc func_00714330
+#define func_00720968 func_0070FE70
+#define func_00719A88 f2_func_00708F90
+#define func_0071BDD0 func_0070B2D8
 #define ASN_DecodeAny f2_func_00709488
 #define AlgorithmWrapCheck f2_func_00704C00
 #define B_KeyGetInfo func_0070B5B8
@@ -85,12 +90,9 @@
 #define B_MemoryPoolAdoptData f2_func_0070B908
 #define B_MemoryPoolAlloc f2_func_0070B838
 #define B_MemoryPoolRealloc f2_func_0070BA88
-#define DEREncodeUnsignedInt f2_func_00707478
 #define D_007596B8 f2_D_007454B8
 #define D_0075AA00 f2_D_007467A0
 #define RandomAlgorithmCheck f2_func_00704C38
-#define T_free func_007143C0
-#define T_malloc func_00714330
 #define T_realloc func_00714350
 #define func_00712EF0 func_00702628
 #define func_00712F30 func_00702668
@@ -100,7 +102,6 @@
 #define func_00716868 f2_func_00705D70
 #define func_00718990 f2_func_00707E98
 #define func_00718BF8 f2_func_00708100
-#define func_00719210 f2_func_00708718
 #define func_00719520 f2_func_00708A28
 #define func_00719FE0 f2_func_007094E8
 #define func_0071ADC0 func_0070A2C8
@@ -247,7 +248,6 @@ void B_DestroyAlgorithmObject(BsafeAlgorithmObj **pObj)
     *pObj = 0;
 }
 
-#ifdef VERSION_F1
 // src: OPENBN ref/rcom-1.1.0 B_SetAlgorithmInfo
 int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *info)
 {
@@ -259,7 +259,6 @@ int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *
         return BE_KEY_OPERATION_UNKNOWN;
     return B_AlgorithmSetInfo(obj, typeId, info);
 }
-#endif /* VERSION_F1 */
 
 // src: OPENBN ref/rcom-1.1.0 B_GetAlgorithmInfo
 int B_GetAlgorithmInfo(void *info, BsafeAlgorithmObj *obj, BsafeInfoChooser infoType)
@@ -458,7 +457,6 @@ int DEREncodeBool(void *ctx, unsigned int tag, unsigned char *tagBytes, int *dat
     return ASN_AddElement(ctx, tag, tagBytes, &b, 1);
 }
 
-#ifdef VERSION_F1
 // src: OPENBN ref/rcom-1.1.0 der_encode_gentime_body
 /* Serializes a BerTime as GeneralizedTime "YYYYMMDDhhmmss[.ffffff]Z", without the trailing zeros
  * of the fraction. */
@@ -503,7 +501,6 @@ int der_encode_gentime_body(unsigned char *buf, unsigned int *outlen,
     *outlen = len;
     return 0;
 }
-#endif /* VERSION_F1 */
 
 // src: OPENBN ref/rcom-1.1.0 ASN_Decode
 /* Decodes data/len with template e into values; *outVal, when not 0, gets the length of the
@@ -847,7 +844,6 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
     return rc;
 }
 
-#ifdef VERSION_F1
 // src: OPENBN ref/rcom-1.1.0 CMP_UpdateCoefficients
 /* One step of the coefficient recurrence: (A, B) <- (B, A - q * B) on the signed pairs (A, signA)
  * and (B, signB), T and C as scratch: an add when the signs differ, an absolute difference when they
@@ -880,7 +876,6 @@ int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
     } while (0);
     return rc;
 }
-#endif /* VERSION_F1 */
 
 // src: OPENBN ref/rcom-1.1.0 B_DestroyKeyObject
 void B_DestroyKeyObject(BsafeKeyObj **pKey)

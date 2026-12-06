@@ -3,6 +3,14 @@
    source path it passes to the lock routine is ./pubkey/dh/dh_meth.c. RCOM 1.1.0, the crypto library under the
    overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB1A28.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_006F0A40 func_006E0178
+#define func_006EDD20 func_006DD458
+#define func_006F0730 func_006DFE68
+#define D_00775FC0 f2_D_0074C2C0
+#endif
+
 #include "netdnas_sslc.h"
 
 extern void func_006EDD20(void *context); /* likely PK_CTX_free */

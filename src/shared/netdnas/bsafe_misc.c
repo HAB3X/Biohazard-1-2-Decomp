@@ -3,9 +3,8 @@
 
 #ifdef VERSION_F2
 /* File 2's lists name these routines after File 2's addresses. */
-#define D_0075EF80 f2_D_0074AD20
 #define T_free func_007143C0
-#define U_MemPoolMalloc f2_func_00713418
+#define D_0075EF80 f2_D_0074AD20
 #define func_00721B98 f2_func_007110A0
 #define func_00723E58 f2_func_00713360
 #define func_00724048 f2_func_00713550

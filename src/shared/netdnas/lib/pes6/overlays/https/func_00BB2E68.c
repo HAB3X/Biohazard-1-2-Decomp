@@ -3,6 +3,12 @@
    each full line. Returns -1 for bad input, 0 at the end of the data, 1 when more is expected; *outl is the number of
    bytes written. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define D_00756058 f2_D_00741E58
+#define func_006E3558 func_006D2C90
+#endif
+
 #include "netdnas_sslc.h"
 
 /* class of each 7-bit character: its base64 value, or 0xE0 white space, 0xF0 line feed, 0xF1 carriage return,
