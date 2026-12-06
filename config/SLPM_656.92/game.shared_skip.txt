@@ -163,6 +163,7 @@ ensure_actor_6c_motion_without_blend_then_advance_one_step_candidate  # link: us
 enter_action_two_state15_for_selected_character_one_candidate  # try.py: 2 of 37 instructions differ
 enter_actor_6edec0_primary_three_and_classify_byte140_candidate  # try.py: 18 of 7 instructions differ (18 here)
 enter_actor_primary_four_response_from_category_health_and_roster_candidate  # try.py: 4 of 55 instructions differ
+enter_character_specific_secondary_action_fourteen_to_twentyseven  # try.py: 33 of 96 instructions differ (95 here)
 face_target_or_enter_state_two_five_when_close_and_admitted  # try.py: 7 of 44 instructions differ
 finalize_room_loading_and_recreate_actor_resource_instances_candidate  # try.py: 92 of 93 instructions differ (76 here)
 finish_actor_interaction_and_clear_room_flags_candidate  # link: undefined reference to `D_004747C0'
@@ -184,9 +185,12 @@ func_005B5380  # link: uses a discarded function
 func_005BA2B0  # try.py: 1 of 56 instructions differ
 func_005BA390  # try.py: 2 of 129 instructions differ
 func_005BA9D0  # try.py: 99 of 121 instructions differ (104 here)
+func_005BCD80  # link: undefined reference to `D_00360000'
 func_005BF080  # try.py: 70 of 103 instructions differ (96 here)
 func_005C0C60  # link: undefined reference to `D_0048BF9E'
+func_005CCF30  # try.py: 54 of 80 instructions differ (76 here)
 func_005D6B80  # link: multiple definition of `func_005D6B80'; build/SLPM_656.92/game/c/src_shared_game_a_more6.c.o:(.text.
+func_005D74E0  # try.py: 5 of 88 instructions differ
 func_005ED1A0  # link: uses a discarded function
 func_005F3C90  # try.py: 147 of 258 instructions differ (247 here)
 func_006200C0  # link: multiple definition of `func_006200C0'; build/SLPM_656.92/game/c/src_shared_game_pools.c.o:(.text.fu
@@ -230,6 +234,7 @@ hold_variant_motion_3a_or_3b_until_roster_trigger_then_state_four_six  # try.py:
 initialize_action3b_then_play_descriptor7101a8_and_park_in_phase_three  # try.py: 1 of 68 instructions differ
 initialize_actor_61c3e0_motion_from_primary_four_recovery_state_candidate  # link: uses a discarded function
 initialize_actor_command_state_one_and_mark_slot_record_candidate  # try.py: 1 of 40 instructions differ
+initialize_actor_parity_idle_motion64_and_shape_candidate  # link: uses a discarded function
 initialize_actor_primary_four_motion_or_current_action_variant_candidate  # try.py: 1 of 27 instructions differ
 initialize_actor_zero_health_flags_motion2050_and_publish_selector_one_candidate  # try.py: 2 of 40 instructions differ
 initialize_descriptor64_then_tick_animation_in_two_phases_candidate  # link: uses a discarded function

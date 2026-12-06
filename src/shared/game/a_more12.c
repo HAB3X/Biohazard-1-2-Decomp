@@ -6,24 +6,16 @@
 #include "item.h"
 #include "talkcond.h"
 #include "game.h"
+#include "effect.h"
 
-
-typedef struct {
-    u32 flags;
-    u8 unk4[0x40];
-} ActionWeaponRow;
-
-extern ActionWeaponRow D_006E5940[];
-extern s16 D_003967F4[][0x1E];
-s32 Char_CheckZonesAndIdle(DrawObjFull *o);
-void Char_SaveStart(DrawObjFull *o);
-s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
 extern DrawObjFull D_00476DD0[];
 extern u32 D_0048AC18[];
 extern u32 D_0048AD90[];
 extern u8 D_47B150[];
 s32 actor_primary_transition_disabled_zero_stub_f680(DrawObjFull *o);
 s32 gate_control_request_consumption_by_local_input_candidate(DrawObjFull *o);
+s32 Char_CheckZonesAndIdle(DrawObjFull *o);
+void Char_SaveStart(DrawObjFull *o);
 void select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(DrawObjFull *o, s32 a);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 void dispatch_linked_sequence_or_timed_fallback_by_secondary_byte(DrawObjFull *o);
@@ -32,17 +24,119 @@ extern u8 D_0048BF9E[];
 extern u8 D_0048BFC2[];
 u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+extern s16 D_0023A7C0[4];
+extern u8 D_0023BE2C;
+extern u8 D_004BEEF0[];
+extern u16 D_0038E77C[];
+s32 rescache_lookup_current(s32 id);
+extern u16 D_006DC3CE[];
+extern u16 D_006DC3D6[];
+extern u8 D_006DC3C8[];
+extern u8 D_006DC3D0[];
+void Char_StartMotionRef(DrawObjFull *o, void *m);
+s32 choose_record_interaction_substate_or_prepare_route_relocation(void *a, void *b);
+s32 func_005A1250(void);
+s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(void *a, void *b);
+s32 initialize_record_route_work_phase_from_flags_candidate(void *a, void *b);
+s32 service_record_route_substates_waits_point_progress_and_pose_transitions(void *a, void *b);
+s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(void *a, void *b);
+s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(void *a, void *b);
+s32 advance_record_route_work_phase_and_select_next_segment_candidate(void *a, void *b);
+extern u32 D_0048AD94[];
+extern s8 D_006FC010[];
+extern u8 *D_0023BEA4;
+extern s16 D_0023AAA0[4];
+extern u8 D_006D98A8[];
+extern u8 D_006D9580[];
+extern u8 D_006D9688[];
+extern u8 D_006D96A0[];
+extern u8 D_006D9540[][12];
+extern u32 D_006D9524[];
+void flSetRenderState(int state, u32 value);
+void func_005D1B20(void *s, s32 n, u32 color, s32 opaque);
+void draw_ui_background_then_fixed_border_candidate(void);
+void set_active_font_draw_order_word78_candidate(s32 a);
+void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
+s32 set_active_font_palette_index_word_candidate(s32 a);
+void set_active_font_packed_rgba_candidate(u32 a);
+void set_active_font_cursor_xy_candidate(s32 x, s32 y);
+void func_1B43C0(char *s);
+extern u8 D_00360000[];
+extern u8 D_00360001[];
+extern u8 D_00360002[];
+extern s8 D_003065A7[];
+extern u16 D_003065AA[];
+extern char D_0070A1E0[];
+extern char D_0070A210[];
+extern u8 *D_003065F8[];
+extern u8 *D_0023BD50;
+extern s16 D_0023BB98;
+extern s8 D_008B90A3[];
+extern u8 D_006DA330[];
+extern char *D_0023AAC8;
+extern char *D_0023AACC;
+void *memset(void *p, s32 c, u32 n);
+s32 sprintf(char *dst, const char *fmt, ...);
+s32 file_size_query(const char *name);
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+s32 load_current_scenario_member_by_name(const char *name, void *buf);
+s32 func_005C08C0(u8 *p);
+void set_rgb_palette_entry_and_publish_opaque_color(s32 i);
+void initialize_render_state_if_flag_clear_candidate(void);
+void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, u32 *tex);
+void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void emit_textured_sprite_from_signed_halfword_descriptor_candidate(void *d);
+s32 get_session_mode_byte(void);
+
+typedef struct {
+    u32 flags;
+    u8 unk4[0x40];
+} ActionWeaponRow;
+
+extern ActionWeaponRow D_006E5940[];
+extern u8 D_0048BF7D[];
+void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth);
+s16 Char_GetHeldWeaponKind(void *o);
+s32 select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
+s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFull *o);
+s32 check_inventory_content_198_and_remove_inactive_first_match(DrawObjFull *o);
+extern u8 *D_00360104[];
+extern u8 D_0048D990[];
+extern u8 D_0048CD00[];
+extern u8 D_0048C070[];
+extern u8 D_0048D994[];
+extern u8 D_0048CD04[];
+extern u8 D_0048C074[];
+void release_ten_secondary_actor_models_and_select_resource_range_candidate(s32 a);
+void release_asset_key_range_from_pair_table_candidate(s32 a);
+void release_model_and_conditionally_release_node_ownership_candidate(void *m);
+void flReleaseMotionSetHandle(u16 h);
+void release_all_character_motion_families_and_deactivate_stores_candidate(void);
+void zero_init_block_0x640(void *p);
+void func_00651040(void);
+void func_00687E90(void);
+void func_00551DB0(void);
+void func_005A9740(void);
+void func_00590B60(void);
+void reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate(void);
+void func_006AC300(void);
+void func_006200C0(void);
+void func_00543580(void);
+void clear_four_large_callback_records(void);
+void clear_contact_registry_and_auxiliary_collision_boundary_candidate(void);
+void trim_inactive_model_part_arena_tail_after_highest_marked_span(void);
+void flCompact(void);
+extern s16 D_003967F4[][0x1E];
+s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
 extern u8 D_0030659C[];
 s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void modelcache_bulk_clear_by_flags(s32 flags, s32 a);
 void texset_bulk_clear_by_flags(s32 flags, s32 a);
 void group_table_free_all(void);
-void flCompact(void);
 extern DrawObjFull *D_0023BDF4;
 s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(DrawObjFull *t);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *t, s32 a);
-extern u8 *D_0023BEA4;
 extern u8 *D_003065F4[];
 extern u8 *D_003065FC[];
 extern u8 *D_003065DC[];
@@ -51,15 +145,48 @@ extern u8 D_0070AA30[];
 extern u8 D_0070AA60[];
 extern u8 D_0070AA90[];
 extern s32 D_006DA2F0[];
-void *memset(void *p, s32 c, u32 n);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 void set_current_asset_registry_key_candidate(s32 base);
 void lz_decompress_halfwords(void *src, void *dst);
 void rescache_alloc_load_variantA(s32 id, void *buf);
-s32 rescache_lookup_current(s32 id);
 void func_006AB4E0(s32 a);
 void func_1D6CF0(void);
 void func_34BBC0(s32 a);
+extern u8 D_0071A054[];
+extern u8 D_0071A05A[];
+extern u8 D_0023BF7C;
+u8 ItemObj_FindNearestPickup(f32 *pos, f32 *out);
+void save_actor_primary_state_replace_it_and_initialize_new_state_timer(DrawObjFull *o, s32 a, s32 b);
+void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *o, s32 a);
+extern u8 D_0071A05E[];
+extern u8 D_0071A071[];
+s32 get_first_room_owner_with_local_room_fallback_candidate(u16 slot);
+void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(DrawObjFull *o, s32 a, s32 b);
+void func_006050D0(DrawObjFull *o);
+s32 Thing_PickTarget(DrawObjFull *o, s32 range);
+void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(DrawObjFull *o, s32 a, s32 b);
+
+typedef struct {
+    u8 unk0[0x10];
+    s16 unk10;
+    s16 unk12;
+    u8 unk14[2];
+    s16 unk16;
+    u8 unk18;
+} RouteEdgeWork;
+
+extern s8 D_006D71B0[];
+s8 lookup_direct_or_recursive_route_neighbor_and_edge_candidate(s8 from, s8 to, s8 *next);
+s32 test_route_edge_bit_in_node_halfword_offset_six_candidate(u16 row, u8 bit);
+s32 test_route_edge_bit_in_node_halfword_offset_zero_candidate(u16 row, u8 bit);
+s16 read_record_type_route_wait_parameter_candidate(void *e);
+s32 write_actor_roster_status_selected_scenario_flag_candidate(s32 a, s32 b);
+s8 sample_first_route_point_with_unrestricted_following_node_candidate(f32 *pos, s8 to, s8 from);
+s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
+s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
+u16 func_001ADEF0(s32 n);
+void send_type3a_record_state_auxiliary_position_event_candidate(void *e, s32 to, s32 edge, s32 r);
+s32 read_record_type_route_auxiliary_parameter_candidate(u8 *r);
+void apply_route_edge_auxiliary_value_and_serialize_type30_candidate(u8 id, u8 edge, s32 value);
 
 s32 func_005C0C60(void) {
     s32 i;
@@ -459,4 +586,554 @@ void wait_for_actor_states_d7_d8_then_link_model_sequence_or_start_global_fallba
         FIELD(o, s16, 0x10) = 0x41;
         select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(o, 2);
     }
+}
+
+void select_actor_resource_action_exit_by_locality_and_flag2_candidate(DrawObjFull *o) {
+    if (o->kind == D_0048BF7D[0] || o->type == 1) {
+        if (!(D_006E5940[(u16)o->unkCA8].flags & 2)) {
+            o->act[0] = 2;
+            o->act[1] = 1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        } else {
+            update_local_actor_resource_pose_pitch_candidate(o, 1);
+            o->act[0] = 2;
+            o->act[1] = 9;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        }
+    } else {
+        o->act[0] = 2;
+        o->act[1] = 7;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+    }
+}
+
+s32 refresh_resource_class_and_consume_primary_or_character_action_request(DrawObjFull *o) {
+    o->unkCA8 = Char_GetHeldWeaponKind(o);
+    o->unkBA4 &= ~0x800;
+    if (!(o->ctrl.cur & 0x440)) {
+        return 1;
+    }
+    if (o->ctrl.pressed & 0x20) {
+        if (!(D_006E5940[(u16)o->unkCA8].flags & 2)) {
+            update_local_actor_resource_pose_pitch_candidate(o, 0);
+            if (select_resource_use_action_from_quantity_class_template_and_character_flags(o)) {
+                return 1;
+            }
+        }
+    }
+    if (o->ctrl.pressed & 0x10) {
+        if (enter_character_specific_secondary_action_fourteen_to_twentyseven(o)) {
+            o->unkBA4 &= ~0x800;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFull *o) {
+    switch (FIELD(o, u8, 0xB98)) {
+    case 0:
+        o->act[0] = 2;
+        o->act[1] = 0x14;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    case 1:
+        o->act[0] = 2;
+        o->act[1] = 0x15;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    case 2:
+        o->act[0] = 2;
+        o->act[1] = 0x16;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    case 3:
+        o->act[0] = 2;
+        o->act[1] = 0x17;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    case 4:
+        if (check_inventory_content_198_and_remove_inactive_first_match(o)) {
+            o->act[0] = 2;
+            o->act[1] = 0x18;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            return 1;
+        }
+        break;
+    case 5:
+        o->act[0] = 2;
+        o->act[1] = 0x19;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    case 6:
+        o->act[0] = 2;
+        o->act[1] = 0x1A;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    case 7:
+        o->act[0] = 2;
+        o->act[1] = 0x1B;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    return 0;
+}
+
+s8 admit_route_node_progress_from_numeric_node_and_scenario_flag_mask(s8 n) {
+    s8 r = 0;
+
+    switch (n) {
+    case 1:
+        if (D_0048AD94[0] & 0x4000) {
+            r = 1;
+        }
+        break;
+    case 5:
+        if (D_0048AD94[0] & 0x8000) {
+            r = 1;
+        }
+        break;
+    case 0xB:
+        if (D_0048AD94[0] & 0x10000) {
+            r = 1;
+        }
+        break;
+    case 0xD:
+        if (D_0048AD94[0] & 0x400000) {
+            r = 1;
+        }
+        break;
+    case 2:
+        r = 1;
+        break;
+    }
+    return r;
+}
+
+void func_005D2270(void) {
+    u32 tex;
+
+    tex = rescache_lookup_current(0x2600);
+    if (tex != 0) {
+        set_rgb_palette_entry_and_publish_opaque_color(0);
+        initialize_render_state_if_flag_clear_candidate();
+        flSetRenderState(0xD, 0);
+        flSetRenderState(0x5F, 5);
+        flSetRenderState(0x60, 0);
+        flSetRenderState(0x63, 0);
+        flSetRenderState(0x6C, 0);
+        tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+        flSetRenderState(4, tex);
+        publish_combined_render_mode_from_two_lookup_tables(4, 5);
+        emit_textured_sprite_from_signed_halfword_descriptor_candidate(D_006DA330);
+        if (get_session_mode_byte() == 1) {
+            if (D_0048BF60.unkA6 == 0 || D_0048BF60.unkA7 == 0) {
+                if (D_008B90A3[0] == 0) {
+                    set_active_font_line_and_glyph_advance_size_candidate(0x14);
+                    set_active_font_palette_index_word_candidate(0);
+                    set_active_font_cursor_xy_candidate(0x46, 0x168);
+                    set_active_font_packed_rgba_candidate(0x80008000);
+                    func_1B43C0(D_0023AAC8);
+                    func_1B43C0(D_0023AACC);
+                }
+            }
+        }
+    }
+}
+
+s32 func_005BCD80(void) {
+    char name[0x80];
+    s32 n;
+
+    if (D_0023BB98 != 1) {
+        D_0023BD50 = D_003065F8[0] + 0x40000;
+        memset(name, 0, 0x80);
+        if (D_003065A7[0] == 0) {
+            sprintf(name, D_0070A1E0, D_003065AA[0], D_00360000[0], D_00360001[0], D_00360002[0] + 0x61);
+            n = file_size_query(name);
+            if (gfx_decode_image_dispatch(name, D_0023BD50, 1, n) == 0) {
+                return 1;
+            }
+        } else {
+            sprintf(name, D_0070A210, D_00360000[0], D_00360001[0], D_00360002[0] + 0x61);
+            n = load_current_scenario_member_by_name(name, D_0023BD50);
+            if (n == 0) {
+                return 1;
+            }
+        }
+        *(s32 *)(D_0023BD50 + n) = -1;
+    }
+    return func_005C08C0(D_0023BD50);
+}
+
+void func_005BC690(void) {
+    s32 i;
+    u8 *p;
+    s32 h;
+
+    release_ten_secondary_actor_models_and_select_resource_range_candidate(0);
+    release_asset_key_range_from_pair_table_candidate(0x10);
+    p = D_00360104[0];
+    for (i = 0; i < 16; i++, p += 0x11A0) {
+        if (FIELD(p, s32, 0x878) != 0) {
+            release_model_and_conditionally_release_node_ownership_candidate(p + 0x70);
+            h = FIELD(p, u16, 0x1170);
+            if (h != 0) {
+                flReleaseMotionSetHandle(h);
+            }
+        }
+    }
+    release_all_character_motion_families_and_deactivate_stores_candidate();
+    zero_init_block_0x640(D_0048D994);
+    D_0048D990[0] = 0;
+    D_0048D990[1] = 0;
+    zero_init_block_0x640(D_0048CD04);
+    D_0048CD00[0] = 0;
+    D_0048CD00[1] = 0;
+    zero_init_block_0x640(D_0048C074);
+    D_0048C070[0] = 0;
+    D_0048C070[1] = 0;
+    func_00651040();
+    func_00687E90();
+    func_00551DB0();
+    func_005A9740();
+    func_00590B60();
+    reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate();
+    func_006AC300();
+    func_006200C0();
+    func_00543580();
+    clear_four_large_callback_records();
+    clear_contact_registry_and_auxiliary_collision_boundary_candidate();
+    trim_inactive_model_part_arena_tail_after_highest_marked_span();
+    flCompact();
+}
+
+void func_005DD110(DrawObjFull *o) {
+    DrawObjFull *t = FIELD(o, DrawObjFull *, 0x24);
+
+    if (t != NULL) {
+        FIELD(o, u8, 0xBA5) = 1;
+        FIELD(o, u8, 0xC82) = 1;
+        FIELD(o, u8, 0x32) = 0xFF;
+        FIELD(o, u32, 0xC94) |= 0x301;
+        switch (o->act[1]) {
+        case 0:
+            o->act[1]++;
+            o->visible = 0;
+            FIELD(o, s16, 0x544) = 0;
+            func_006050D0(o);
+            FIELD(o, u8, 0xC2B) = 0;
+            D_0071A05A[o->unkB98 * 0x60] = 0;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(o, 0x32);
+            break;
+        case 1:
+            if (FIELD(o, u8, 0xC2B) != 0) {
+                o->act[1]++;
+            }
+            break;
+        case 2:
+            if (--FIELD(o, s16, 0xE) < 0) {
+                if (Thing_PickTarget(o, 0xFA) != 0 && t != NULL && !(FIELD(t, u32, 0xBA0) & 0x2000000)) {
+                    save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(o, 2, 2);
+                } else {
+                    save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(o, 1, 0);
+                }
+            }
+            break;
+        }
+    }
+}
+
+void func_00547530(DrawObjFull *o) {
+    u8 *a;
+    u8 *row;
+    s32 v;
+
+    switch (o->act[0]) {
+    case 0:
+        o->act[0]++;
+        o->unkC = o->unkE = D_0023A7C0[FIELD(o, s8, 0x13C)];
+        o->unkC = o->unkE = FIELD(o, s8, 0x13C);
+    case 1:
+        if (--*(s16 *)o->unk10 <= 0) {
+            o->act[0]++;
+            *(s16 *)o->unk10 = 0;
+        } else {
+            break;
+        }
+    case 2:
+        if (o->unkC <= 0) {
+            o->unkC = o->unkE;
+            a = &FIELD(o, u8, 0x13F);
+            ++*a;
+            if (FIELD(o, u8, 0x13F) > FIELD(o, u8, 0x13E)) {
+                *a = FIELD(o, u8, 0x13D);
+            }
+            row = D_004BEEF0 + D_0038E77C[FIELD(o, u8, 0x13B)] * 0x4C;
+            v = rescache_lookup_current((D_0023BE2C << 7) + 0x1800 + *a);
+            if (v != 0) {
+                FIELD(row, s32, 0x44) = v;
+            }
+        }
+        o->unkC--;
+        break;
+    }
+}
+
+void func_005D0370(void) {
+    flSetRenderState(0x6C, 0);
+    func_005D1B20(D_006D98A8, 1, 0x30000060, 0);
+    draw_ui_background_then_fixed_border_candidate();
+    flSetRenderState(0x6C, 0);
+    func_005D1B20(D_006D98A8, 1, 0, 0);
+    func_005D1B20(D_006D9580, 0x16, -1, 0);
+    func_005D1B20(D_006D9688, 2, 0xFFB712FF, 0);
+    func_005D1B20(D_006D96A0, 0xA, -1, 0);
+    func_005D1B20(D_006D9540[FIELD(D_0023BEA4, s32, 0x1CC)], 1, -1, 1);
+    set_active_font_draw_order_word78_candidate(-2);
+    set_active_font_line_and_glyph_advance_size_candidate(0x12);
+    set_active_font_palette_index_word_candidate(0);
+    set_active_font_packed_rgba_candidate(D_006D9524[0]);
+    set_active_font_cursor_xy_candidate(D_0023AAA0[0], D_0023AAA0[1]);
+    func_1B43C0((char *)D_0023BEA4 + 0x320);
+    set_active_font_cursor_xy_candidate(D_0023AAA0[2], D_0023AAA0[3]);
+    func_1B43C0((char *)D_0023BEA4 + 0x360);
+}
+
+void func_005D74E0(DrawObjFull *o) {
+    FIELD(o, u16, 0x54A) |= 5;
+    FIELD(o, u8, 0xBA5) = 1;
+    FIELD(o, u8, 0xC82) = 1;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->visible = 0;
+        break;
+    case 1:
+        if (D_0048BF7D[0] == get_first_room_owner_with_local_room_fallback_candidate(o->unk1E2)) {
+            if (D_0071A05E[o->unkB98 * 0x60] != 0) {
+                o->act[2]++;
+                o->unkE = (s16)D_0071A071[o->unkB98 * 0x60] * 60 / D_0023BF7C;
+            }
+        }
+        break;
+    case 2:
+        if (--o->unkE < 0) {
+            FIELD(o, u8, 0xC2B) = 4;
+            D_0071A05A[o->unkB98 * 0x60] = 4;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(o, 0x32);
+            save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(o, 5, 3);
+        }
+        break;
+    }
+}
+
+s32 override_actor_motion_for_flag80_candidate(DrawObjFull *o, s16 id) {
+    switch (id) {
+    case 0x2050:
+    case 0x2002:
+    case 0x2051:
+        if (FIELD(o, u16, 0x1F2) != D_006DC3CE[0]) {
+            Char_StartMotionRef(o, D_006DC3C8);
+        }
+        return 1;
+    case 0x2003:
+    case 0x2005:
+    case 0x2010:
+    case 0x2011:
+    case 0x2012:
+    case 0x2013:
+    case 0x2014:
+    case 0x2015:
+        if (FIELD(o, u16, 0x1F2) != D_006DC3D6[0]) {
+            Char_StartMotionRef(o, D_006DC3D0);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+s32 dispatch_actor_resource_operation_by_family_and_mode_candidate(void *a, void *b, u8 kind, u8 mode) {
+    s32 r = 0;
+
+    if (mode == 0) {
+        switch (kind) {
+        case 0:
+            r = choose_record_interaction_substate_or_prepare_route_relocation(a, b);
+            break;
+        case 1:
+            r = func_005A1250();
+            break;
+        case 2:
+            r = publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(a, b);
+            break;
+        case 3:
+            r = initialize_record_route_work_phase_from_flags_candidate(a, b);
+            break;
+        }
+    }
+    if (mode == 1) {
+        switch (kind) {
+        case 0:
+            r = service_record_route_substates_waits_point_progress_and_pose_transitions(a, b);
+            break;
+        case 1:
+            r = advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(a, b);
+            break;
+        case 2:
+            r = publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(a, b);
+            break;
+        case 3:
+            r = advance_record_route_work_phase_and_select_next_segment_candidate(a, b);
+            break;
+        }
+    }
+    return r;
+}
+
+s32 publish_next_route_node_transition_after_edge_lookup_and_optional_resampling(u8 *e, RouteEdgeWork *w, s8 to) {
+    f32 pos[3];
+    s8 edge;
+    s8 from;
+    s8 a;
+
+    if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate(e[0x22], to, &edge) < 0) {
+        return 0;
+    }
+    w->unk18 = 0;
+    write_actor_roster_status_selected_scenario_flag_candidate(e[0], 1);
+    from = e[0x22];
+    a = D_006D71B0[to];
+    w->unk16 = sample_first_route_point_with_unrestricted_following_node_candidate(pos, to, from);
+    if (a >= 0 && w->unk16 >= 0) {
+        w->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, to, a, from);
+        w->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, to, a, from, (s8)w->unk10);
+    }
+    send_type3a_record_state_auxiliary_position_event_candidate(e, (u8)to, (u8)edge, (s16)(func_001ADEF0(1) & 7));
+    return 1;
+}
+
+s32 wait_for_route_edge_then_transition_or_return_blocked_with_type_wait(u8 *e, RouteEdgeWork *w, s8 to) {
+    s8 from = e[0x22];
+    s32 r = 0;
+    u8 edge;
+
+    if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate(from, to, (s8 *)&edge) < 0) {
+        return 0;
+    }
+    if (--w->unk12 <= 0) {
+        if (test_route_edge_bit_in_node_halfword_offset_six_candidate((u16)from, edge) != 0 || test_route_edge_bit_in_node_halfword_offset_zero_candidate((u16)from, edge) != 0) {
+            w->unk12 = read_record_type_route_wait_parameter_candidate(e);
+            r = -1;
+        } else if (publish_next_route_node_transition_after_edge_lookup_and_optional_resampling(e, w, to) != 0) {
+            r = 1;
+        }
+    }
+    return r;
+}
+
+s32 service_bidirectional_route_edge_auxiliary_updates_before_node_transition(u8 *e, RouteEdgeWork *w, s8 to) {
+    s8 from = e[0x22];
+    s32 r = 0;
+    u8 edgeA;
+    u8 edgeB;
+    s32 aux;
+
+    if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate(from, to, (s8 *)&edgeA) < 0) {
+        return 0;
+    }
+    if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate(to, from, (s8 *)&edgeB) < 0) {
+        return 0;
+    }
+    if (--w->unk12 <= 0) {
+        aux = (s16)read_record_type_route_auxiliary_parameter_candidate(e);
+        w->unk12 = read_record_type_route_wait_parameter_candidate(e);
+        apply_route_edge_auxiliary_value_and_serialize_type30_candidate(from, edgeA, aux);
+        apply_route_edge_auxiliary_value_and_serialize_type30_candidate(to, edgeB, aux);
+    }
+    if (test_route_edge_bit_in_node_halfword_offset_six_candidate((u16)to, edgeA) == 0 && test_route_edge_bit_in_node_halfword_offset_zero_candidate((u16)to, edgeA) == 0) {
+        if (publish_next_route_node_transition_after_edge_lookup_and_optional_resampling(e, w, to) != 0) {
+            r = 1;
+        }
+    }
+    return r;
+}
+
+void hide_secondary_actor_until_long_room_wait_then_publish_reentry_state_two_candidate(DrawObjFull *o) {
+    FIELD(o, u16, 0x54A) |= 0x1F;
+    o->visible = 0;
+    FIELD(o, u8, 0xC82) = 1;
+    switch (o->act[2]) {
+    case 0:
+        if (D_006FC010[o->unk1E2] > 0) {
+            o->act[2]++;
+            o->unkE = 0xE10 / D_0023BF7C;
+            D_0071A054[o->unkB98 * 0x60] = 0;
+        } else {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 1:
+        if (--o->unkE < 0) {
+            FIELD(o, u8, 0xC2B) = 2;
+            D_0071A05A[o->unkB98 * 0x60] = 2;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(o, 0x32);
+            save_actor_primary_state_replace_it_and_initialize_new_state_timer(o, 5, 1);
+        }
+        break;
+    }
+}
+
+u8 choose_nearest_resource_action_or_cached_same_room_related_actor(DrawObjFull *o) {
+    u8 nearest;
+    u8 r = 0;
+    s8 k;
+    DrawObjFull *p;
+
+    if (o->act[1] >= 8) {
+        return 0;
+    }
+    nearest = ItemObj_FindNearestPickup((f32 *)((u8 *)o + 0x38), (f32 *)((u8 *)o + 0xD00));
+    if (nearest != 0) {
+        save_actor_primary_state_replace_it_and_initialize_new_state_timer(o, 1, 8);
+        FIELD(o, u8, 0xC38) = nearest;
+        r = 1;
+        o->act[3] = nearest;
+    } else {
+        k = FIELD(o, s8, 0xD32);
+        if (k != 0xFF) {
+            if (D_00476DD0[k].active != 0 && D_00476DD0[k].visible != 0 && o->unk1E2 == D_00476DD0[k].unk1E2) {
+                p = &D_00476DD0[k];
+                FIELD(o, DrawObjFull *, 0x24) = p;
+                FIELD(o, u8, 0xC25) = 0;
+                FIELD(o, u8, 0xC26) = k;
+                *(s16 *)((k << 1) + (s32)o + 0xBF8) = 0x1FFF;
+                r = 1;
+            }
+        }
+    }
+    return r;
 }

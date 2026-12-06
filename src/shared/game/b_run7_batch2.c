@@ -1,0 +1,171 @@
+/* GAME.BIN (both games) */
+
+#include "common.h"
+#include "ver.h"
+#include "thing.h"
+
+void func_00678E60(Thing *t, s32 motion, s8 mode);
+s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+
+typedef struct {
+    s32 active;       /* 0x00 */
+    u8 pad04[0x1C];
+    u32 tagA[2];      /* 0x20 */
+    u32 *bufA[2];     /* 0x28 */
+    s32 sideA;        /* 0x30 */
+    u32 *curA;        /* 0x34 */
+    u8 pad38[0x10];
+    s32 pendingA;     /* 0x48 */
+    s32 prevPendingA; /* 0x4C */
+    u8 pad50[0x5C];
+    u32 tagB[2];      /* 0xAC */
+    u32 *bufB[2];     /* 0xB4 */
+    s32 sideB;        /* 0xBC */
+    u32 *curB;        /* 0xC0 */
+    u8 padC4[0xC];
+    s32 pendingB;     /* 0xD0 */
+} MapDraw;
+
+extern MapDraw D_00720AA0;
+extern u32 flPs2VIF1Control[];
+s32 flPS2DmaAddQueue(u32 entry, void *q);
+void flSetRenderState(s32 id, s32 value);
+
+void enqueue_file_icon_packet_then_swap_second_buffers_candidate(void) {
+    MapDraw *d = &D_00720AA0;
+    u32 *p;
+
+    if (*(u8 *)VER(0x3065D5, 0x3137F5) != 1) {
+        D_00720AA0.active = 0;
+    } else if (d->pendingB != 0) {
+        flSetRenderState(0x63, 0x10000);
+        flSetRenderState(0x5F, 5);
+        flSetRenderState(0x60, 0);
+        flSetRenderState(0x6C, 0);
+        p = d->curB;
+        p[0] = 0xF0000000;
+        p[1] = 0;
+        p[2] = 0;
+        p[3] = 0;
+        flPS2DmaAddQueue(d->tagB[d->sideB] & 0x0FFFFFFF, flPs2VIF1Control);
+        flSetRenderState(0x6C, 1);
+    }
+    d->pendingB = 0;
+    d->sideB ^= 1;
+    d->curB = d->bufB[d->sideB];
+}
+
+void enqueue_item_icon_map_packets_then_swap_draw_buffers_candidate(void) {
+    MapDraw *d = &D_00720AA0;
+    u32 *p;
+
+    if (*(u8 *)VER(0x3065D5, 0x3137F5) != 1) {
+        D_00720AA0.active = 0;
+    } else if (d->active != 0 && d->pendingA != 0) {
+        flSetRenderState(0x63, 0x10000);
+        flSetRenderState(0x5F, 5);
+        flSetRenderState(0x60, 0);
+        flSetRenderState(0x6C, 0);
+        p = d->curA;
+        p[0] = 0xF0000000;
+        p[1] = 0;
+        p[2] = 0;
+        p[3] = 0;
+        flPS2DmaAddQueue(d->tagA[d->sideA] & 0x0FFFFFFF, flPs2VIF1Control);
+        flSetRenderState(0x6C, 1);
+    }
+    d->sideA ^= 1;
+    d->curA = d->bufA[d->sideA];
+    d->prevPendingA = d->pendingA;
+    d->pendingA = 0;
+}
+
+typedef struct {
+    s32 v;
+    u8 pad[0x5C];
+} I60;
+
+extern I60 D_0071A040[];
+extern I60 D_0071A048[];
+extern Vec3 D_006E5548;
+extern f32 D_00239E18;
+void flvecRotY(f32 angle, f32 *v);
+void activate_actor_animation_track_banks(Thing *t);
+
+void step_roster_approach_until_frame_eighteen_then_snap_and_select_motion_6b(Thing *t) {
+    Vec3 v;
+
+    t->unk32 = 0xFF;
+    t->pos[0] = t->pos[0] + t->unkCC;
+    t->pos[2] = t->pos[2] + FIELD(t, f32, 0xD4);
+    tick_actor_animation_tracks_candidate(t, 1.0f);
+    if (!(FIELD(t, f32, 0x1E4) < 18.0f)) {
+        t->act[2]++;
+        FIELD(t, s8, VER(0xB1E, 0xB36)) = 0;
+        FIELD(t, u8, 0x115) &= 0xFE;
+        func_00678E60(t, VER(0x6B, 0x3A), 0);
+        activate_actor_animation_track_banks(t);
+        v = D_006E5548;
+        flvecRotY(D_00239E18 * (f32)(s32)FIELD(t, u16, 0x92) / 65536.0f, &v.x);
+        t->pos[0] = v.x + D_0071A040[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
+        t->pos[2] = v.z + D_0071A048[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
+    }
+}
+
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+
+typedef struct {
+    f32 v[4];
+} Quad;
+extern Quad *D_0023B028;
+void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s32 motion, f32 start, f32 blend);
+
+void initialize_actor_parity_idle_motion64_and_shape_candidate(Thing *t) {
+    Quad *p;
+
+    t->act[0]++;
+    t->visible = 1;
+    FIELD(t, s8, VER(0x553, 0x54F)) = 0;
+    t->unkF0 = 1.0f;
+    FIELD(t, s8, VER(0xC80, 0xC9C)) = 0;
+    p = D_0023B028;
+    FIELD(t, Quad, VER(0xC70, 0xC8C)) = *p;
+    FIELD(t, Quad, 0x1AC) = FIELD(t, Quad, VER(0xC70, 0xC8C));
+    FIELD(t, Quad, 0x1BC) = FIELD(t, Quad, 0x1AC);
+    t->unk190 = 0x20FFFF;
+    FIELD(t, u32, 0x194) = 0;
+    func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+    t->act[1] = 0;
+    t->act[2] = 0;
+    t->act[3] = 0;
+    configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x64, 0.0f, 0.0f);
+    activate_actor_animation_track_banks(t);
+}
+
+void func_006C5950(Thing *t, void *rec, s32 kind);
+void place_actor_from_last_matching_category_one_scene_record_candidate(Thing *t, void *rec);
+void place_actor_from_category_six_record_selected_by_id_and_side_bit_candidate(Thing *t, void *rec);
+void refresh_single_actor_active_room_transition_candidate(Thing *t, s32 a);
+
+void initialize_actor_room_and_dispatch_matching_scene_placement_candidate(Thing *t, s16 id, void *rec, s32 kind) {
+    if (*(u16 *)VER(0x3065AC, 0x3137BC) == (u16)id) {
+        switch ((u8)kind) {
+        case 1:
+        case 5:
+            func_006C5950(t, rec, kind);
+            break;
+        case 2:
+            place_actor_from_last_matching_category_one_scene_record_candidate(t, rec);
+            break;
+        case 4:
+            place_actor_from_category_six_record_selected_by_id_and_side_bit_candidate(t, rec);
+            break;
+        case 6:
+            place_actor_from_last_matching_category_one_scene_record_candidate(t, rec);
+            break;
+        }
+    }
+    FIELD(t, s16, 0x1E2) = id;
+    refresh_single_actor_active_room_transition_candidate(t, 1);
+}
+

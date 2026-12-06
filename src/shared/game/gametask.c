@@ -2119,6 +2119,37 @@ u16 func_005D1FF0(u16 id) {
     return r;
 }
 
+extern s8 D_0070E650[];
+
+/* Depth-first search of the scenario's route graph from room `from` to `to`: D_0070E650 holds the rooms on the way, so a
+   room already on it is not entered again. Gives the neighbour to take next, and in *steps the door to use plus one
+   (0 while nothing is found). */
+s8 func_005CCF30(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps) {
+    s32 i;
+    s8 *p;
+
+    for (i = 0; i < depth; i++) {
+        if (D_0070E650[i] == from) {
+            return -1;
+        }
+    }
+    D_0070E650[depth] = from;
+    if ((p = find_route_graph_node_list_by_signed_id_candidate(from, tbl)) != NULL) {
+        for (; p[0] != -1 && *steps == 0; p += 3) {
+            if (to == p[0]) {
+                *steps = p[1] + 1;
+            } else if (depth + 1 < 0x80) {
+                func_005CCF30(p[0], to, tbl, depth + 1, steps);
+            }
+        }
+        if (*steps != 0) {
+            *steps = p[-1] + 1;
+            return p[-3];
+        }
+    }
+    return -1;
+}
+
 /* The byte after the first byte of the first string in list (NULL ends it) that starts with v;
    NULL when none does. */
 static s8 *find_route_graph_node_list_by_signed_id_candidate(s8 v, s8 *strings) {
