@@ -88,7 +88,7 @@ void func_006CF640(Thing *t) {
     jtbl_0074C860[t->act[1]](t);
 }
 
-void func_006F04A0(Thing *t) {
+void dispatch_actor_snapshot_pose_policy_predicate_by_class_candidate(Thing *t) {
     jtbl_0074E790[FIELD(t, u8, 0x3)](t);
 }
 

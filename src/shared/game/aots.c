@@ -1085,7 +1085,8 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
 
 /* Sets flag n when it is not set yet: an event flag (which 0, told to the others) or one of
    D_0048AC10's first row. */
-#ifdef NON_MATCHING   /* the second half keeps the flag number and its word index in other registers (5 off) */
+#pragma push
+#pragma optimization_level 4 /* match: -O4 for this function (the flag number and word index take the original's registers) */
 void set_missing_session_flag_or_notify_missing_primary_flag_candidate(s32 which, s32 n) {
     u32 w;
     s32 k;
@@ -1105,7 +1106,7 @@ void set_missing_session_flag_or_notify_missing_primary_flag_candidate(s32 which
         }
     }
 }
-#endif
+#pragma pop
 
 /* The state (2 or 6) of the first type-6 area whose unk54 is id that is in one of those states;
    -1 when there is none (or all 0x80 areas are in use). */

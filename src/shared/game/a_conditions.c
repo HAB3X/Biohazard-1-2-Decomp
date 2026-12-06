@@ -5,6 +5,8 @@
 #include "object.h"
 #include "talkcond.h"
 
+extern DrawObjFull *D_0023BE04;     /* the NPCs in use */
+
 s32 test_actor_inventory_resource_predicate_by_selector_candidate(DrawObjFull *p, s32 sel);
 s32 pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(DrawObjFull *p);
 s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundred_candidate_005C8AB0(DrawObjFull *p);
@@ -348,6 +350,40 @@ s32 condition_compare_nonnegative_fixed_target_identifier_when_target_kind_negat
     }
     if (c->not == 1) {
         return c->val != id;
+    }
+    return 0;
+}
+
+/* Same code as TalkCond_TalksToNpc: the NPC in use that has p's linked character number, compared with val. */
+s32 condition_find_nonnegative_linked_target_identifier_and_compare_candidate(TalkCond *c, DrawObjFull *p) {
+    DrawObjFull *q;
+    s16 m;
+
+    if (p->unkDC7 < 0) {
+        return 0;
+    }
+    m = p->unkDC2;
+    if (m < 0) {
+        return 0;
+    }
+    q = D_0023BE04;
+    while (q != NULL) {
+        /* (an inactive one in the list keeps it here, as in the original) */
+        if (q->active != 0) {
+            if (q->unkBB4 == m) {
+                break;
+            }
+            q = q->next;
+        }
+    }
+    if (q == NULL) {
+        return 0;
+    }
+    if (c->not== 0) {
+        return c->val == q->unkBB4;
+    }
+    if (c->not== 1) {
+        return c->val != q->unkBB4;
     }
     return 0;
 }

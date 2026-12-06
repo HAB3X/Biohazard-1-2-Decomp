@@ -116,6 +116,133 @@ typedef struct Thing {
     u8 padAAC[0xAEC - 0xAAC];
     u8 unkAEC[4]; /* 0xAEC */
     u8 padAF0[0xB1D - 0xAF0];
+/* File 2 lays out the rest of a thing differently (offsets in the comments are File 1's). Its member offsets were measured from
+   the two games' same functions (each load and store); members no function has shown yet are shifted like their nearest
+   measured neighbour, so one of them may still be off. */
+#ifdef VERSION_F2
+    u8 f2padB1D[0x18];
+    u8 unkB1D; /* 0xB1D: (Thing_TakeCandidateTarget) the candidate's number */
+    u8 unkB1E; /* 0xB1E */
+    u8 f2padB37[0x5];
+    void *unkB24; /* 0xB24: a candidate target */
+    f32 unkB28[3]; /* 0xB28: carried along (0x54A bit 5) */
+    u8 f2padB4C[0x64];
+    u8 set; /* 0xB98: its D_0071A030 entry */
+    u8 f2padBB1[0x1];
+    u8 unkB9A; /* 0xB9A */
+    u8 unkB9B; /* 0xB9B */
+    u8 unkB9C; /* 0xB9C */
+    u8 unkB9D; /* 0xB9D */
+    u8 unkB9E; /* 0xB9E */
+    s8 unkB9F; /* 0xB9F */
+    u8 unkBA0; /* 0xBA0: (choose_variant_e_state7_or_rotate_followup_candidate) its next step */
+    u8 unkBA1; /* 0xBA1 */
+    u8 f2padBBA[0x1];
+    u8 unkBA3; /* 0xBA3 */
+    u8 unkBA4; /* 0xBA4 */
+    u8 unkBA5; /* 0xBA5 */
+    s8 unkBA6; /* 0xBA6 */
+    u8 unkBA7; /* 0xBA7 */
+    u8 unkBA8; /* 0xBA8 */
+    u8 unkBA9; /* 0xBA9 */
+    u8 unkBAA; /* 0xBAA */
+    u8 f2padBC3[0x1];
+    u8 unkBAC[10]; /* 0xBAC */
+    u8 unkBB6[4]; /* 0xBB6 */
+    u16 def; /* 0xBBA: its D_00357500[kind].defs entry */
+    u8 f2padBD4[0x10];
+    f32 unkBCC; /* 0xBCC */
+    f32 unkBD0; /* 0xBD0 */
+    f32 unkBD4; /* 0xBD4: distance to its target */
+    u8 f2padBF0[0x4];
+    s16 unkBD8; /* 0xBD8: its target's direction, relative to its heading */
+    s16 unkBDA; /* 0xBDA */
+    s16 unkBDC; /* 0xBDC */
+    u8 f2padBFA[0x2];
+    u8 unkBE8[4]; /* 0xBE8 */
+    s16 unkBF8[2][10]; /* 0xBF8 */
+    u8 f2padC28[0x15];
+    s8 unkC20; /* 0xC20 */
+    s8 unkC21; /* 0xC21 */
+    s8 unkC22; /* 0xC22 */
+    s8 unkC23; /* 0xC23 */
+    u8 unkC24; /* 0xC24 */
+    s8 unkC25; /* 0xC25 */
+    u8 unkC26; /* 0xC26 */
+    u8 unkC27; /* 0xC27 */
+    u8 unkC28; /* 0xC28 */
+    u8 unkC29; /* 0xC29 */
+    u8 unkC2A; /* 0xC2A */
+    u8 f2padC48[0x1];
+    u8 unkC2B; /* 0xC2B */
+    u8 unkC2C; /* 0xC2C: told the others (send_once_actor_event_from_four_scenario_tables_candidate) */
+    u8 f2padC4B[0x1];
+    s16 unkC2E; /* 0xC2E */
+    s16 unkC30; /* 0xC30 */
+    f32 unkC40; /* 0xC40: the start frame of the next motion 0x1A */
+    s8 unkC36; /* 0xC36 */
+    u8 unkC37; /* 0xC37 */
+    u8 f2padC56[0x1];
+    u8 unkC39; /* 0xC39: its route point (unkC44) is set */
+    f32 unkC3C; /* 0xC3C: unkBD4 last frame */
+    u8 unkC44[0xC70 - 0xC44]; /* 0xC44: (its route, Nav_GetNodePos) */
+    u8 f2padC88[0x4];
+    Vec4f unkC70; /* 0xC70 */
+    u8 unkC80; /* 0xC80 */
+    u8 f2padC9D[0x1];
+    u8 unkC82; /* 0xC82 */
+    u8 unkC83; /* 0xC83: its target is out of view */
+    s8 unkC84; /* 0xC84 */
+    u8 unkC85; /* 0xC85 */
+    u8 unkC86; /* 0xC86 */
+    u8 unkC87; /* 0xC87 */
+    u8 unkC88; /* 0xC88 */
+    u8 unkC89; /* 0xC89 */
+    u8 unkC8A; /* 0xC8A */
+    u8 unkC8B; /* 0xC8B */
+    s32 unkC8C; /* 0xC8C */
+    s32 unkC90; /* 0xC90 */
+    s32 unkC94; /* 0xC94 */
+    s8 unkC98; /* 0xC98 */
+    u8 f2padCB5[0x1];
+    u8 unkC9A; /* 0xC9A */
+    u8 unkC9B; /* 0xC9B */
+    u8 unkC9C; /* 0xC9C */
+    s8 unkC9D; /* 0xC9D: frames to the next look at its target */
+    u8 f2padCBA[0x2];
+    s8 unkCA0; /* 0xCA0 */
+    u8 unkCA1; /* 0xCA1 */
+    u8 f2padCBE[0x26];
+    u8 color[4]; /* 0xCCC */
+    u8 f2padCE8[0x16];
+    u8 unkCE6; /* 0xCE6 */
+    u8 f2padCFF[0x11];
+    ThingPush pushA; /* 0xCF8 */
+    ThingPush pushB; /* 0xD0A */
+    u8 unkD1C[0x10]; /* 0xD1C */
+    u8 unkD2C; /* 0xD2C */
+    u8 f2padD45[0x13];
+    u8 unkD40; /* 0xD40 */
+    u8 f2padD59[0x4];
+    s8 unkD45; /* 0xD45 */
+    u8 f2padD5E[0x2];
+    s16 unkD48; /* 0xD48 */
+    u8 f2padD62[0x4];
+    s16 unkD4E; /* 0xD4E: the hp it staggers at */
+    u8 f2padD68[0x5];
+    u8 unkD55; /* 0xD55 */
+    u8 f2padD6E[0x13];
+    u8 unkD65; /* 0xD65 */
+    u8 f2padD82[0x2];
+    u8 unkD68; /* 0xD68 */
+    u8 f2padD85[0xf];
+    u8 unkD78; /* 0xD78 */
+    u8 f2padD95[0x2];
+    u8 unkD7B; /* 0xD7B: (func_006651B0) tries */
+    u8 f2padD98[0x1];
+    u8 unkD7D; /* 0xD7D: standing on a kind-0x81 floor */
+    u8 f2padD9A[0x12];
+#else
     u8 unkB1D; /* 0xB1D: (Thing_TakeCandidateTarget) the candidate's number */
     u8 unkB1E; /* 0xB1E */
     u8 padB1F[0xB24 - 0xB1F];
@@ -236,6 +363,7 @@ typedef struct Thing {
     u8 padD7C;
     u8 unkD7D; /* 0xD7D: standing on a kind-0x81 floor */
     u8 padD7E[0xD90 - 0xD7E];
+#endif
 } Thing;                /* 0xD90 */
 
 #endif

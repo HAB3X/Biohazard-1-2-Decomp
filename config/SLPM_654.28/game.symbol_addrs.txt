@@ -4145,10 +4145,13 @@ apply_actor_damage_and_classify_authorized_death_or_accumulated_response_candida
 dispatch_actor_snapshot_pose_policy_predicate_by_class_candidate = 0x0060F1E0; // type:func
 // src: COMMUNITY unverified community label (high)
 dispatch_actor_snapshot_pose_application_by_class_candidate = 0x0060F200; // type:func
+func_0060F220 = 0x0060F220; // type:func
 // src: COMMUNITY unverified community label (high)
 dispatch_actor_snapshot_room_interaction_recovery_by_class_candidate = 0x0060F230; // type:func
+func_0060F250 = 0x0060F250; // type:func
 // src: COMMUNITY unverified community label (high)
 dispatch_actor_snapshot_response_packet_by_class_candidate = 0x0060F260; // type:func
+func_0060F280 = 0x0060F280; // type:func
 // src: COMMUNITY unverified community label (high)
 dispatch_actor_snapshot_terminal_auxiliary_event_by_class_candidate = 0x0060F290; // type:func
 // src: COMMUNITY unverified community label (high)
