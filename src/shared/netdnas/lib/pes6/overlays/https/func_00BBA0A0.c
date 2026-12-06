@@ -3,6 +3,17 @@
    stack, applies the options, feeds it the buffer (func_006E91E8) and then runs the operation (func_006E9F40). The
    first failing step's result is returned. Part of the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA0A0.c. */
+#ifdef VERSION_F2
+/* File 2's lists name these after File 2's addresses. */
+#define func_006E91E8 func_006D8920
+#define D_006E8B78 func_006D82B0
+#define func_006E8DC8 func_006D8500
+#define func_006E8DD8 func_006D8510
+#define func_006E9088 func_006D87C0
+#define func_006E9110 func_006D8848
+#define func_006E9F40 func_006D9678
+#define func_006E8D98 func_006D84D0
+#endif
 #include "netdnas_sslc.h"
 
 extern s32 D_006E8B78(void *, void *, u64 *, s32, void *, s32); /* the callback a temporary context is given */

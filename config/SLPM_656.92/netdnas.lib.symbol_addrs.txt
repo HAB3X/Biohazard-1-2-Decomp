@@ -1491,3 +1491,5 @@ func_00714330 = 0x00714330; // type:func size:0x1c
 func_00714350 = 0x00714350; // type:func size:0x70
 func_007143C0 = 0x007143c0; // type:func size:0x24
 func_007143E8 = 0x007143e8; // type:func
+func_007108C8 = 0x007108c8; // type:func size:0xe0
+func_007109A8 = 0x007109a8; // type:func

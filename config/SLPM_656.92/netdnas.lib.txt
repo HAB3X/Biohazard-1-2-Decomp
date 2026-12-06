@@ -1442,6 +1442,7 @@
 0x00714330 T_malloc src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/bsafe_t.c
 0x00714350 T_realloc src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/bsafe_t.c
 0x007143c0 T_free src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/bsafe_t.c
+0x007108c8 CMP_ShiftRight1BitNotInPlace src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/cmp_shl.c
 = AHChooseBlockCryptorConstructor 0x00702320
 = AHChooseBlockCryptorDestructor 0x007023a8
 = AHChooseEncryptConstructor2 0x00702570
