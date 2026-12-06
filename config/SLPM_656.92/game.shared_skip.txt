@@ -137,6 +137,7 @@ Thing_UpdateTargetRelation  # try.py: 6 of 34 instructions differ
 Zone_CheckFloorSwitches  # try.py: 1 of 82 instructions differ
 Zone_FindDoor  # link: undefined reference to `D_0023BD88'
 Zone_FindDoorSub  # link: undefined reference to `D_0023BD88'
+actor_action_three_state64_resource_adapter  # try.py: 1 of 14 instructions differ
 adjust_child_position_relative_to_camera_candidate  # try.py: 5 of 30 instructions differ
 adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate  # try.py: 1 of 70 instructions differ
 admit_flag68_timer_callback_and_publish_render_registration_one_candidate  # link: undefined reference to `D_0048BF7E'
@@ -169,11 +170,13 @@ clear_all_eight_primary_actor_slots_8700_bytes_candidate  # try.py: 1 of 5 instr
 clear_auxiliary_work_bits_for_type_b_collision_proxies_in_state_one  # link: undefined reference to `D_0023BD88'
 clear_class_zero_actor_d2c_word_candidate  # try.py: 1 of 8 instructions differ
 clear_contact_registry_and_auxiliary_collision_boundary_candidate  # link: uses a discarded function
+clear_control_gates_and_tail_cleanup_candidate  # link: undefined reference to `D_0048C00E'
 clear_current_notification_and_refresh_camera_view_dispatch_candidate  # link: undefined reference to `D_003AEF75'
 clear_cutscene_transition_tables_and_counts_candidate  # try.py: 8 of 22 instructions differ (17 here)
 clear_first_script_flag_in_selected_or_all_three_banks  # link: undefined reference to `D_0048AC50'
 clear_indexed_upper_scene_render_mask_bit_candidate  # link: undefined reference to `D_003938E8'
 clear_second_script_flag_in_selected_or_all_three_banks  # link: undefined reference to `D_0048AD10'
+conditionally_set_actor_secondary_e0_from_type2b_and_state6d_candidate  # try.py: 1 of 19 instructions differ
 construct_actor_attached_type32_effect_unless_definition_excludes_candidate  # try.py: 1 of 40 instructions differ
 construct_context_attached_type15_effect_with_random_counter_candidate  # link: undefined reference to `D_00341EB0'
 construct_secondary_follow_work_with_parent_variant_and_shared_render_callback  # link: undefined reference to `D_00341EB0'
@@ -213,6 +216,7 @@ func_005437C0  # link: undefined reference to `D_0023BDE8'
 func_00550E90  # link: undefined reference to `D_0023BD88'
 func_0055F430  # try.py: 1 of 15 instructions differ
 func_005902F0  # try.py: 31 of 42 instructions differ
+func_005903A0  # link: undefined reference to `D_003AEF56'
 func_00590B40  # link: undefined reference to `D_003AEF75'
 func_00590B60  # try.py: 16 of 31 instructions differ (33 here)
 func_00590BF0  # try.py: 1 of 49 instructions differ
@@ -291,13 +295,17 @@ initialize_variant_f_vertical_flight_count_from_height_candidate_005B85F0  # try
 initialize_variant_f_vertical_flight_count_from_height_candidate_005DDCD0  # try.py: 1 of 41 instructions differ
 instantiate_scene_global_color_program_workers_candidate  # link: undefined reference to `D_003639A4'
 lookup_actor_current_descriptor_motion_variant_entry_candidate  # link: undefined reference to `lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate'
+lookup_actor_motion_variant_through_current_descriptor_adapter_candidate  # link: undefined reference to `lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate'
 lookup_halfword_from_one_of_two_matching_type_banks_candidate  # try.py: 1 of 30 instructions differ
 maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate  # try.py: 168 of 177 instructions differ (182 here)
 map_signed_response_kind_to_motion8_9_or_zero_and_activate  # try.py: 34 of 33 instructions differ (42 here)
 mark_selected_actor_context_notification_bit80_candidate  # try.py: 15 of 18 instructions differ (20 here)
+motion_event_callback_5a09d0_no_op  # try.py: 24 of 24 instructions differ (2 here)
+motion_event_callback_5a0a20_no_op  # try.py: 26 of 26 instructions differ (2 here)
 pack_actor_transition_selector_message_and_update_local_record_mirror_candidate  # try.py: 356 of 356 instructions differ (333 here)
 positive_dot_after_transform_predicate_candidate  # link: undefined reference to `func_00340410'
 prepare_current_scenario_resource_subsystems_candidate  # link: undefined reference to `load_current_scenario_common_sound_bank_into_slot_one_candidate'
+publish_actor_category_model_variant_and_pose_dirty_bytes  # try.py: 1 of 6 instructions differ
 publish_changed_local_actor_action_payloads_once_per_service  # link: undefined reference to `D_0048BFF8'
 publish_selected_notification_ID_duration_and_active_record_candidate  # link: undefined reference to `D_003AEF56'
 pulse_and_reset_actor_c39_counter_after_clock_scaled_threshold_candidate  # try.py: 3 of 29 instructions differ
@@ -311,6 +319,7 @@ refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate  # t
 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate  # link: undefined reference to `select_nearest_same_room_flagged_actor_priority_target_candidate'
 release_character_resource_record_tail_adapter_candidate  # try.py: 1 of 6 instructions differ
 request_or_release_timed_claim_slot_using_local_session_owner  # try.py: 19 of 106 instructions differ (102 here)
+request_scenario_exit_primary_c_when_control_byte_f9_set_candidate  # link: undefined reference to `D_0048BF89'
 reset_actor_contact_result_and_enqueue_collision_shape_with_cooldown_candidate  # try.py: 29 of 34 instructions differ (33 here)
 reset_actor_family_to_primary_one_with_random_idle_choice_candidate  # try.py: 30 of 60 instructions differ (64 here)
 reset_camera_notification_duration_and_override_mode_candidate  # try.py: 4 of 7 instructions differ (5 here)
@@ -322,6 +331,8 @@ resolve_global_scene_track_header_and_relative_group_pointer  # link: undefined 
 resolve_resource_byte_id_table32  # bytes: links, but differs
 restart_current_scene_program_curve_group_at_existing_cursor_candidate  # try.py: 4 of 21 instructions differ
 restart_scene_slot_curve_from_direct_remap_selector_candidate  # try.py: 2 of 17 instructions differ
+resume_substate09_phase_one_from_f80_bit2  # try.py: 1 of 17 instructions differ
+retain_actor_61c3e0_primary_five_hidden_disabled_motion_state_candidate  # try.py: 2 of 8 instructions differ
 route_actor_61c3e0_health_or_motion_completion_candidate  # try.py: 2 of 29 instructions differ
 route_actor_authority_to_alternate_control_bank_or_local_default_candidate  # try.py: 2 of 48 instructions differ
 route_actor_target_gate_to_controlled_reset_or_category_idle_candidate  # try.py: 1 of 29 instructions differ
@@ -365,7 +376,9 @@ send_or_apply_scenario_flag_owner_byte_update_candidate  # try.py: 1 of 51 instr
 sequence_scenario_initial_primary_zero_mode_and_restore_admission_candidate  # bytes: links, but differs
 service_auxiliary_descriptor_delayed_route_periodic_position_or_scenario_request  # link: undefined reference to `D_3614F0'
 set_actor_60f710_primary_one_secondary_three_and_reseed_candidate  # try.py: 30 of 31 instructions differ (21 here)
+set_actor_command_pending_flag_and_global_notification_byte  # link: undefined reference to `D_0048AEA8'
 set_actor_family_primary_substate_and_reinitialize_phase_timer  # try.py: 3 of 19 instructions differ
+set_actor_flag400_and_reset_motion_candidate  # try.py: 1 of 5 instructions differ
 set_actor_flag_10000_and_local_status_byte_on_authority_candidate  # try.py: 1 of 15 instructions differ
 set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate  # try.py: 1 of 41 instructions differ
 set_first_script_flag_in_selected_or_all_three_banks  # link: undefined reference to `D_0048AC50'
@@ -401,4 +414,6 @@ update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidate  # 
 update_local_actor_resource_pose_pitch_candidate  # try.py: 2 of 182 instructions differ
 update_resource_instance_list_and_conditional_followup_candidate  # try.py: 14 of 30 instructions differ (26 here)
 update_surface_and_probe_signed_offset_state_candidate  # try.py: 11 of 89 instructions differ (91 here)
+variant_f_hide_and_suppress_motion_terminal_action_candidate  # try.py: 2 of 14 instructions differ
 walk_secondary_actor_list_apply_collision_and_surface_state_candidate  # try.py: 7 of 70 instructions differ
+write_gs_register67_alpha_when_actor_selector_matches_candidate  # try.py: 2 of 18 instructions differ
