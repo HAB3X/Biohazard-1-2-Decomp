@@ -188,6 +188,7 @@ emit_motion212_specific_frame_events_set_a_candidate  # try.py: 345 of 368 instr
 enqueue_render_work_bank_one_candidate  # link: undefined reference to `D_00343330'
 enter_action_two_state15_for_selected_character_one_candidate  # try.py: 2 of 37 instructions differ
 enter_actor_6edec0_primary_three_and_classify_byte140_candidate  # try.py: 18 of 7 instructions differ (18 here)
+enter_actor_6f18a0_primary_four_or_seven_from_bba_candidate  # try.py: 2 of 11 instructions differ
 enter_substate_b7_from_flag80_and_f78_bit20  # try.py: 1 of 24 instructions differ
 finalize_room_loading_and_recreate_actor_resource_instances_candidate  # try.py: 92 of 93 instructions differ (76 here)
 find_first_byte_id_in_sixteen_entry_current_resource_lookup  # bytes: links, but differs
@@ -228,6 +229,8 @@ func_00658520  # try.py: 15 of 68 instructions differ
 func_00658760  # try.py: 52 of 52 instructions differ (51 here)
 func_00659BF0  # try.py: 22 of 15 instructions differ (24 here)
 func_0065C570  # try.py: 2 of 35 instructions differ
+func_0065CD90  # link: undefined reference to `D_0023BD90'
+func_0065CDF0  # link: undefined reference to `D_0023BD90'
 func_00678E60  # try.py: 259 of 264 instructions differ (261 here)
 func_00679280  # try.py: 92 of 92 instructions differ (60 here)
 func_00679370  # try.py: 39 of 37 instructions differ (46 here)
@@ -320,9 +323,12 @@ schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_cand
 script_op_condition_sequence_state_four_candidate  # bytes: links, but differs
 script_op_condition_session_mode_zero_or_one  # bytes: links, but differs
 script_op_ed_condition_first_set_second_clear_context_flag_candidate  # bytes: links, but differs
+script_op_enable_records_matching_two_words  # link: undefined reference to `D_0023BD90'
 script_op_f6_activate_category_d_scene_record_with_parameter_candidate  # link: undefined reference to `D_0023BD90'
 script_op_restart_type_five_with_byte6e  # link: undefined reference to `D_0023BD90'
 script_op_set_type_five_indexed_halfword  # try.py: 3 of 49 instructions differ
+script_op_set_type_four_word68  # link: undefined reference to `D_0023BD90'
+script_op_set_type_one_halfword86  # link: undefined reference to `D_0023BD90'
 select_actor_60bd20_health_counter_recovery_or_target_decision_candidate  # try.py: 1 of 29 instructions differ
 select_actor_60f710_primary_three_strong_reaction_by_airborne_hitclass_candidate  # try.py: 9 of 43 instructions differ
 select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate  # try.py: 66 of 60 instructions differ (67 here)
@@ -365,10 +371,12 @@ test_actor_flags_and_mode_specific_resource_action_blocking_candidate  # try.py:
 test_actor_primary_three_substates_two_three_four_six_eight_candidate  # try.py: 15 of 33 instructions differ (28 here)
 test_and_apply_related_actor_interaction_admission_candidate  # try.py: 106 of 124 instructions differ (55 here)
 test_cached_primary_state_is_one_or_five_candidate  # try.py: 1 of 10 instructions differ
+test_inventory_primary_modal_action_sixteen_candidate  # link: undefined reference to `D_00389744'
 test_saved_primary_cc2_equals_one  # try.py: 1 of 4 instructions differ
 tick_actor_61c3e0_intermediate_motion15_16_17_phases_candidate  # try.py: 1 of 76 instructions differ
 tick_actor_animation_tracks_candidate  # try.py: 1 of 85 instructions differ
 tick_actor_related_record_retry_sequence_candidate  # try.py: 6 of 97 instructions differ
+tick_motion_59_until_positive_result_then_route_authority  # link: uses a discarded function
 tick_registered_actor_collision_shapes_and_auxiliary_boundary_candidate  # try.py: 76 of 89 instructions differ (69 here)
 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate  # try.py: 109 of 2 instructions differ (109 here)
 transform_terminated_collision_points_by_actor_matrix50_candidate  # try.py: 53 of 58 instructions differ (62 here)
