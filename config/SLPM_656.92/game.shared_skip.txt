@@ -136,6 +136,7 @@ construct_context_attached_type15_effect_with_random_counter_candidate  # bytes:
 construct_secondary_follow_work_with_parent_variant_and_shared_render_callback  # bytes: links, but differs
 construct_type17_effect_for_each_fixed_actor_candidate  # bytes: links, but differs
 consume_actor_cooperation_request_kind2_candidate  # try.py: 193 of 250 instructions differ (240 here)
+consume_control_requests_then_choose_d0_d1_or_primary_three_state14  # try.py: 2 of 70 instructions differ
 consume_matching_primary_inventory_content_with_flag200_candidate  # try.py: 1 of 59 instructions differ
 create_child_render_work_and_optional_parent_matrix_candidate  # try.py: 49 of 75 instructions differ (69 here)
 create_render_work_for_resolved_resource_candidate  # link: uses a discarded function
@@ -184,12 +185,13 @@ func_005BA2B0  # try.py: 1 of 56 instructions differ
 func_005BA390  # try.py: 2 of 129 instructions differ
 func_005BA9D0  # try.py: 99 of 121 instructions differ (104 here)
 func_005BF080  # try.py: 70 of 103 instructions differ (96 here)
-func_005D6B80  # try.py: 3 of 38 instructions differ
+func_005C0C60  # link: undefined reference to `D_0048BF9E'
+func_005D6B80  # link: multiple definition of `func_005D6B80'; build/SLPM_656.92/game/c/src_shared_game_a_more6.c.o:(.text.
 func_005ED1A0  # link: uses a discarded function
 func_005F3C90  # try.py: 147 of 258 instructions differ (247 here)
 func_006200C0  # link: multiple definition of `func_006200C0'; build/SLPM_656.92/game/c/src_shared_game_pools.c.o:(.text.fu
 func_00620610  # bytes: links, but differs
-func_006290E0  # link: multiple definition of `func_006290E0'; build/SLPM_656.92/game/c/src_shared_game_thingmot.c.o:(.text
+func_006290E0  # link: first defined here
 func_00651040  # try.py: 4 of 39 instructions differ
 func_00651660  # try.py: 16 of 50 instructions differ (46 here)
 func_00656330  # try.py: 2 of 30 instructions differ
@@ -235,6 +237,7 @@ initialize_directional_reaction_21_or_22_then_route_target_gate_on_completion  #
 initialize_related_actor_default_or_action_four_motion_candidate  # link: uses a discarded function
 initialize_scenario_service_state_model_arena_and_cleanup_callback_candidate  # try.py: 20 of 33 instructions differ (30 here)
 initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate  # try.py: 47 of 58 instructions differ (67 here)
+interrupt_resource_state_on_quantity_input_loss_or_narrow_control_request  # try.py: 3 of 88 instructions differ
 lookup_actor_current_descriptor_motion_variant_entry_candidate  # link: undefined reference to `lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate'
 lookup_actor_motion_variant_through_current_descriptor_adapter_candidate  # link: undefined reference to `lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate'
 maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate  # try.py: 164 of 177 instructions differ (182 here)
@@ -264,7 +267,6 @@ preempt_actor_control_chain_or_select_secondary74_when_f80_bit1_clear_candidate 
 preempt_actor_control_chain_or_select_secondary74_when_f80_maskc_clear_candidate  # try.py: 1 of 74 instructions differ
 preempt_actor_control_or_select_secondary74_or7a_by_f80_bit2_candidate  # try.py: 2 of 60 instructions differ
 preempt_actor_reduced_control_chain_or_select_secondary74_when_f80_bit2_clear_candidate  # try.py: 1 of 47 instructions differ
-publish_changed_local_actor_action_payloads_once_per_service  # link: undefined reference to `D_0048BFFC'
 publish_room_grid_object_center_for_masked_slot_adapter_candidate  # try.py: 8 of 7 instructions differ (9 here)
 publish_scene_primary_color_adjustment_and_light_block_candidate  # try.py: 58 of 44 instructions differ (102 here)
 queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate  # bytes: links, but differs
@@ -364,7 +366,7 @@ tick_actor_61c3e0_primary_one_secondary_four_target_bearing_alignment_candidate 
 tick_actor_61c3e0_primary_one_secondary_zero_idle_loop_candidate  # try.py: 1 of 79 instructions differ
 tick_actor_61c3e0_primary_three_motion23_recoil_to_ground_candidate  # link: uses a discarded function
 tick_actor_animation_tracks_candidate  # try.py: 1 of 85 instructions differ
-tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_candidate  # try.py: 4 of 67 instructions differ
+tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_candidate  # link: multiple definition of `tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_cand
 tick_actor_stat_threshold_notification_state_candidate  # link: undefined reference to `start_or_extend_actor_stat_notification_candidate'
 tick_chase_goal_and_turn_until_near_centered_target_or_target_flag_loss  # try.py: 5 of 47 instructions differ
 tick_direct_target_chase_entry_and_admit_loop_on_animation_result  # try.py: 12 of 77 instructions differ
