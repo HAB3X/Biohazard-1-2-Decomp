@@ -5,6 +5,7 @@
 
 void Ncm_spr_kill_all_ex_BG(void);
 void Ncm_err_mssage_disp_req(u8);
+extern s8 D_0031F86F[];
 extern f32 D_00249198, D_002491EC;   /* match: float literals in small data, kept as data */
 extern u8 f2_D_005E5730[];
 extern char D_005FCFC0[];
@@ -368,11 +369,11 @@ s32 func_005CA4E0(void) {
     return r;
 }
 
-/* Marks the work by the byte at 0x360701 (2: unkC clear) and returns the settings file's byte 0xC81. */
+/* Marks the work by the settings file's byte 0xC81 (2: unkC clear) and returns the settings file's byte 0xC81. */
 s32 func_005CA660(void) {
     u8 *file = D_0035E270;       /* match: the file's address is taken first */
 
-    if (*(s8 *)0x360701 == 2) {
+    if ((s8)D_0035E270[0xC81] == 2) {
         D_0024B4E4->unk12 = 1;
         D_0024B4E4->unkC = 0;
         D_0024B4E4->unkC = 0;
@@ -499,7 +500,7 @@ s32 f2_func_005CA910(void) {
     return 0;
 }
 
-/* A card error page: opens it, shows the message for the library's error byte at 0x32CEAF for 0x258 frames (a button
+/* A card error page: opens it, shows the message for the library's error byte D_0031F86F for 0x258 frames (a button
    ends it after the first 0x78), then returns 1. */
 s32 func_005CAA60(void) {
     s32 r = 0;
@@ -519,7 +520,7 @@ s32 func_005CAA60(void) {
         }
         break;
     case 2:
-        switch (*(s8 *)0x32CEAF) {
+        switch (D_0031F86F[0]) {
         case -2:
             Ncm_err_mssage_disp_req(3);
             break;

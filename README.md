@@ -18,7 +18,7 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
 | File 1 | 14,500 | 153 | 10,365 (72.2%) | 3,982 |
-| File 2 | 15,472 | 155 | 10,000 (65.3%) | 5,317 |
+| File 2 | 15,472 | 155 | 10,002 (65.3%) | 5,315 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -27,7 +27,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 4,829 / 5,206 (92.8%) | 377 | 4,668 / 5,306 (88.0%) | 638 | 153 / 155 |
+| main | engine, sound, video, system libraries | 4,829 / 5,206 (92.8%) | 377 | 4,670 / 5,306 (88.0%) | 636 | 153 / 155 |
 | game | gameplay: enemies, items, scenarios | 1,246 / 4,414 (28.2%) | 3,168 | 904 / 5,098 (17.7%) | 4,194 | 0 / 0 |
 | netwk | online lobby and networking | 2,085 / 2,386 (87.4%) | 301 | 2,100 / 2,395 (87.7%) | 295 | 0 / 0 |
 | nethttp | HTTPS library | 1,528 / 1,552 (98.5%) | 24 | 1,528 / 1,552 (98.5%) | 24 | 0 / 0 |
@@ -47,7 +47,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 | HTTPS library | 1,528 / 1,552 (98.5%) | 24 | 1,528 / 1,552 (98.5%) | 24 | 0 / 0 |
 | Sony runtime libraries | 625 / 661 (94.6%) | 36 | 548 / 663 (82.7%) | 115 | 153 / 155 |
 | Sony DNAS | 14 / 30 (46.7%) | 16 | 16 / 43 (37.2%) | 27 | 0 / 0 |
-| Other | 32 / 35 (91.4%) | 3 | 76 / 111 (68.5%) | 35 | 0 / 0 |
+| Other | 32 / 35 (91.4%) | 3 | 78 / 111 (70.3%) | 33 | 0 / 0 |
 <!-- /progress -->
 
 **Done**

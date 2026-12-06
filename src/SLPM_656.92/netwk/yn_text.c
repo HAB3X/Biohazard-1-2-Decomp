@@ -1,6 +1,7 @@
 /* NETWK.BIN, File 2: text of the network settings screens: the card slot message and a string cut for display. */
 #include "common.h"
 #include "mh1/types.h"
+#include "options.h"
 #define NULL 0
 
 extern u8 *D_0024B4D0;
@@ -33,7 +34,7 @@ void func_005C42D0(s16 x, s16 y, char *msg) {
         strcat(out, D_005FC9B0);
         rest = p + 2;
         sprintf(mark, D_005FDDC0, yn_mc_get_current(D_0024B4D0 + 0x10D8) + 1);
-        if (*(u8 *)0x3137DD == 0) {
+        if (D_00306590.unk3D == 0) {
             func_001B6310(mark, name);
         } else {
             strcpy(name, mark);

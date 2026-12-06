@@ -2,6 +2,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "netwk_f2.h"
+#include "options.h"
 
 typedef struct {
     u8 unk0[0x2E6C];
@@ -116,7 +117,7 @@ void func_005B6640(void) {
         (*step)++;
         FlushCache(0);
         memset(D_0068C4A0, 0, 0x100);
-        func_005749A0(*(s32 *)0x3137FC + 0x2FF000);
+        func_005749A0(D_00306590.unk4C + 0x2FF000);
         D_0024AEF8 = 0;
         D_0024B394 = 0;
         strcpy((char *)D_0068C4A0, D_005FA930);

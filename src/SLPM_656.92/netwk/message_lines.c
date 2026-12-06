@@ -2,6 +2,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "netwk_widget.h"
+#include "options.h"
 #define NULL 0
 
 extern NetListLine *D_005DB930[];
@@ -93,7 +94,7 @@ void draw_message_line(s16 x, s16 y, char *msg) {
         strcat(out, f2_D_005F13A0);
         rest = p + 2;
         strcpy(mark, D_005F1338);
-        if (*(u8 *)0x3137DD == 0) {
+        if (D_00306590.unk3D == 0) {
             func_001B6310(mark, name);
         } else {
             strcpy(name, mark);

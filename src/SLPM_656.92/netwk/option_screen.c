@@ -2,6 +2,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "netwk_widget.h"
+#include "netwk_f2.h"
 #define NULL 0
 
 typedef struct { u32 color[10]; } F2PickColors;
@@ -19,12 +20,9 @@ typedef struct {
 } F2Options;
 
 extern F2PickColors D_005E89A0;
-extern s8 D_0062EB00[];
 extern s8 D_0062E28F[], D_0062E291[], D_0062E292[], D_0062E293[], D_0062E294[], D_0062E295[], D_0062E296[],
     D_0062E297[], D_0062E298[], D_0062E299[];
 extern F2Options D_002F88B0;
-extern s8 D_0062E6F2[], D_0062EB08[], D_0062EB06[];
-extern s16 D_0062EB14[];
 extern char f2_D_005F94B8[], f2_D_005F94C0[];
 
 void func_007D4EC0(s8, s8);
@@ -38,7 +36,7 @@ void func_00542BF0(s32, s32, s32, char *);
    @bug: the clamp lets index 0xA read past the ten colours. */
 void draw_cb_pick_position_by_sel(NetWidget *w) {
     F2PickColors c = D_005E89A0;
-    s8 *area = D_0062EB00;
+    s8 *area = D_0062EB00.b;
     s32 n;
 
     switch (w->unk4) {
@@ -99,19 +97,19 @@ void func_005B8CF0(NetWidget *w) {
         w->unk3C = 0x10;
         w->unk3E = 0x90;
     case 1:
-        if (D_0062EB08[0] <= D_0062E6F2[0]) {
+        if (D_0062EB00.m.unk9 <= D_0062EB00.m.unkA) {
             r = 1.0f;
         } else {
-            r = (f32)D_0062E6F2[0] / (f32)D_0062EB08[0];
+            r = (f32)D_0062EB00.m.unkA / (f32)D_0062EB00.m.unk9;
         }
-        n = D_0062EB08[0] - D_0062E6F2[0];
+        n = D_0062EB00.m.unk9 - D_0062EB00.m.unkA;
         h = 304.0f * r;
         if (n <= 0) {
             step = 0;
         } else {
             step = (0x130 - h) / (s16)n;
         }
-        w->unk28 = (f32)(step * D_0062EB06[0] + 0x48) - D_0062EB14[0] / 100.0f * step;
+        w->unk28 = (f32)(step * D_0062EB00.m.unk7 + 0x48) - D_0062EB00.m.unk14 / 100.0f * step;
         w->unk3E = h;
         break;
     }
@@ -120,7 +118,7 @@ void func_005B8CF0(NetWidget *w) {
 /* Widget task: prints the area number at the top right. */
 void func_005B8E60(NetWidget *w) {
     char buf[0x80];
-    s8 *area = D_0062EB00;
+    s8 *area = D_0062EB00.b;
 
     switch (w->unk4) {
     case 0:

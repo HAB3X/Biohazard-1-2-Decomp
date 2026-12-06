@@ -9217,3 +9217,4 @@ SFX_CnvFrmARGB8888FromDivField = 0x0017A4F0; // type:func
 sfxcnv_CnvYcc420mbToArgb8888 = 0x0017AF48; // type:func
 sfxcnv_CnvYcc420mbToArgb8888mb = 0x0017B548; // type:func
 SFX_CnvFrmRGB888FromDivField = 0x0017C6E8; // type:func
+D_0048C070 = 0x004913D0;

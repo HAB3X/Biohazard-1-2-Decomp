@@ -1,6 +1,7 @@
 /* File 2's own functions (no File 1 twin), first drafted with m2c, matching. Names and types are placeholders until
    someone works out what they do. */
 #include "common.h"
+#include "netwk_f2.h"
 
 extern s32 D_0062B670[];
 extern s8 D_0062DCBC[];
@@ -13,7 +14,6 @@ extern s8 D_0062E240[];
 extern s8 D_0062E241[];
 extern s32 D_0062E682[];
 extern s32 D_0062E684[];
-extern s32 D_0062EB00[];
 s32 cnLBS_Get_MatchEntryJoinUser(u16, s32 *, s32 *);
 s32 cnetGet_Room_LastRecvNumber(u16 *);
 s32 func_00542840(s8 *);
@@ -41,7 +41,7 @@ void func_005A57D0(void) {
     D_0062DCBC[0] = 0;
     D_0062DCC0[0] = 0;
     memset(D_0062B670, 0, 0x1464);
-    memset(D_0062EB00, 0, 0x20);
+    memset((s32 *)&D_0062EB00, 0, 0x20);
 }
 
 void lobby_state_reset_enter(s32 arg0) {

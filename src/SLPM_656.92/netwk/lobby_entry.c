@@ -2,6 +2,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "netwk_f2.h"
+#include "options.h"
 #define NULL 0
 
 /* a downloaded file as cnLBS_Get_FileDownloadInfo lists it */
@@ -156,7 +157,7 @@ void func_005457D0(NetF2Work *w) {
     case 1:
         w->unk76B2++;
         timeout_counter_reset();
-        async_request_begin(*(u32 *)0x313814 + 0x2100, func_00545B30);
+        async_request_begin((u32)D_00306590.script + 0x2100, func_00545B30);
         break;
     case 2:
         timeout_counter_tick();

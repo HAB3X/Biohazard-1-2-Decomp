@@ -2,6 +2,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "netwk_widget.h"
+#include "netwk_f2.h"
 
 typedef struct { s16 y[10]; } F2BarRows;
 typedef struct { u16 pos[10][2]; } F2CursorRows;
@@ -15,7 +16,6 @@ typedef struct {
 
 extern F2BarRows D_005D40E0;
 extern F2CursorRows D_005D41C0;
-extern s8 D_0062EB06[], D_0062EB00[];
 
 /* Widget task: the bar behind the chosen floor row, eased to a new row over 8 frames and pulsing while it stays. */
 void widget_cb_selection_marquee(NetWidget *w) {
@@ -28,12 +28,12 @@ void widget_cb_selection_marquee(NetWidget *w) {
         w->unk24 |= 0x80;
         w->unk2C = 0x4CFFFFFF;
         w->unk4++;
-        w->unk28 = rows.y[D_0062EB06[0]];
+        w->unk28 = rows.y[D_0062EB00.m.unk7];
     case 1:
-        if ((u8)w->unk38 != D_0062EB06[0]) {
-            f->step = (w->unk28 - (f32)rows.y[D_0062EB06[0]]) / 8.0f;
-            /* match: the row through D_0062EB00 + 7 (File 2's D_0062EB06) where mwcc would reuse a read */
-            w->unk38 = D_0062EB00[7];
+        if ((u8)w->unk38 != D_0062EB00.m.unk7) {
+            f->step = (w->unk28 - (f32)rows.y[D_0062EB00.m.unk7]) / 8.0f;
+            /* match: the row reread through .b where mwcc would reuse a read */
+            w->unk38 = D_0062EB00.b[7];
             w->unk4++;
             w->unk9 = 8;
             w->unkA = 8;
@@ -41,11 +41,11 @@ void widget_cb_selection_marquee(NetWidget *w) {
         }
         break;
     case 2:
-        if ((u8)w->unk38 != D_0062EB06[0]) {
-            w->unk38 = D_0062EB06[0];
+        if ((u8)w->unk38 != D_0062EB00.m.unk7) {
+            w->unk38 = D_0062EB00.m.unk7;
             w->unk2C = 0x4CFFFFFF;
             w->unk4 = 1;
-            f->step = (w->unk28 - (f32)rows.y[D_0062EB00[7]]) / 8.0f;
+            f->step = (w->unk28 - (f32)rows.y[D_0062EB00.b[7]]) / 8.0f;
             w->unkA = 8;
         } else if (--w->unk9 <= 0) {
             w->unk4++;
@@ -61,22 +61,22 @@ void widget_cb_selection_marquee(NetWidget *w) {
         }
         break;
     case 3:
-        if ((u8)w->unk38 != D_0062EB06[0]) {
-            w->unk38 = D_0062EB06[0];
+        if ((u8)w->unk38 != D_0062EB00.m.unk7) {
+            w->unk38 = D_0062EB00.m.unk7;
             w->unk2C = 0x4CFFFFFF;
             w->unk4 = 1;
-            f->step = (w->unk28 - (f32)rows.y[D_0062EB00[7]]) / 8.0f;
+            f->step = (w->unk28 - (f32)rows.y[D_0062EB00.b[7]]) / 8.0f;
             w->unkA = 8;
         } else if (--w->unk8 < 0) {
             w->unk4++;
         }
         break;
     case 4:
-        if ((u8)w->unk38 != D_0062EB06[0]) {
-            w->unk38 = D_0062EB06[0];
+        if ((u8)w->unk38 != D_0062EB00.m.unk7) {
+            w->unk38 = D_0062EB00.m.unk7;
             w->unk2C = 0x4CFFFFFF;
             w->unk4 = 1;
-            f->step = (w->unk28 - (f32)rows.y[D_0062EB00[7]]) / 8.0f;
+            f->step = (w->unk28 - (f32)rows.y[D_0062EB00.b[7]]) / 8.0f;
             w->unkA = 8;
         } else if (--w->unk9 <= 0) {
             w->unk4 = 1;
@@ -93,7 +93,7 @@ void widget_cb_selection_marquee(NetWidget *w) {
         (*(s8 *)&w->unkA)--;
         w->unk28 = w->unk28 - f->step;
         if (*(s8 *)&w->unkA == 0) {
-            w->unk28 = rows.y[D_0062EB06[0]];
+            w->unk28 = rows.y[D_0062EB00.m.unk7];
         }
     }
 }
@@ -109,18 +109,18 @@ void widget_cb_cursor_slide(NetWidget *w) {
         w->unk4++;
         if (w->unk3 == 0) {
             w->unk26 = 0;
-            w->unk28 = rows.pos[D_0062EB06[0]][1];
+            w->unk28 = rows.pos[D_0062EB00.m.unk7][1];
         } else {
-            w->unk26 = rows.pos[D_0062EB06[0]][0];
+            w->unk26 = rows.pos[D_0062EB00.m.unk7][0];
             w->unk28 = 0;
         }
         w->unk2C = 0x80FF0000;
-        /* match: the row through D_0062EB00 + 7 (File 2's D_0062EB06), so it is read again */
-        w->unk38 = D_0062EB00[7];
+        /* match: the row reread through .b, so it is loaded again */
+        w->unk38 = D_0062EB00.b[7];
     case 1:
     check:
-        if ((u8)w->unk38 != D_0062EB06[0]) {
-            w->unk38 = D_0062EB06[0];
+        if ((u8)w->unk38 != D_0062EB00.m.unk7) {
+            w->unk38 = D_0062EB00.m.unk7;
             w->unk4++;
             if (w->unk3 == 0) {
                 w->unk8 = 5;
@@ -136,15 +136,15 @@ void widget_cb_cursor_slide(NetWidget *w) {
         }
         break;
     case 2:
-        if ((u8)w->unk38 != D_0062EB06[0]) {
+        if ((u8)w->unk38 != D_0062EB00.m.unk7) {
             if (w->unk3 == 0) {
-                w->unk28 = rows.pos[D_0062EB06[0]][1];
+                w->unk28 = rows.pos[D_0062EB00.m.unk7][1];
             } else {
-                w->unk26 = rows.pos[D_0062EB06[0]][0];
+                w->unk26 = rows.pos[D_0062EB00.m.unk7][0];
             }
             w->unk4 = 1;
-            /* match: the row through D_0062EB00 + 7 (File 2's D_0062EB06), so it is read again */
-            w->unk38 = D_0062EB00[7];
+            /* match: the row reread through .b, so it is loaded again */
+            w->unk38 = D_0062EB00.b[7];
             goto check;
         } else if (w->unk8 != 0) {
             w->unk8--;

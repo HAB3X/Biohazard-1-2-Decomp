@@ -67,7 +67,7 @@ func_001AF340  # link: undefined reference to `func_00821C30'
 func_001AF3C0  # link: undefined reference to `func_00821C80'
 func_001AFBB0  # link: undefined reference to `D_00476DD0'
 func_001AFC60  # link: undefined reference to `D_0048BF7D'
-func_001B10C0  # link: undefined reference to `D_0048D990'
+func_001B10C0  # link: undefined reference to `D_0048CD00'
 func_001B2D00  # link: undefined reference to `func_006AE930'
 func_001B3720  # link: undefined reference to `func_006AC490'
 func_001B6850  # link: undefined reference to `screen_gfx_reset'
@@ -101,8 +101,6 @@ htci_get_finf  # link: uses a discarded function
 iDisableIntc  # link: multiple definition of `iDisableIntc'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_ico_sce_lib
 iEnableIntc  # link: multiple definition of `iEnableIntc'; build/SLPM_656.92/main/c/src_shared_main_lib_ico_sce_libkernl_
 libsnap_send_op04_create_slot  # link: undefined reference to `D_00389750'
-load_asset_with_callback  # link: undefined reference to `func_0065A2B0'
-load_demo_bg_motion  # link: undefined reference to `D_0048C070'
 m2v_GetErrInf  # link: uses a discarded function
 m2v_SetErrFunc  # link: uses a discarded function
 mwPlyGetNumSkipDisp  # link: multiple definition of `mwPlyGetNumSkipDisp'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_

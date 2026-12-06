@@ -1,6 +1,7 @@
 /* File 2's own functions (no File 1 twin), first drafted with m2c, matching. Names and types are placeholders until
    someone works out what they do. */
 #include "common.h"
+#include "netwk_f2.h"
 
 extern u8 CnetSys_w[];
 extern u8 D_0024AEF8;
@@ -22,7 +23,6 @@ extern s8 D_0062E64A[];
 extern s8 D_0062E64B[];
 extern u8 D_0062E6D4[];
 extern u8 D_0062E6D5[];
-extern u8 D_0062EB06[];
 extern u8 D_0062EE36[];
 extern s32 D_006357F0[];
 extern s32 D_00635844[];
@@ -267,7 +267,7 @@ void enter_screen2(void) {
     D_0062E23F[0] = 0;
     D_0062E240[0] = 0;
     D_0062E241[0] = 0;
-    D_0062EB06[0] = D_0062EE36[0];
+    D_0062EB00.m.unk7 = D_0062EE36[0];
     ui_sound_play_a(0, 0xA);
     net_action_if_link_ready(3);
 }
@@ -560,13 +560,14 @@ void func_005B1A30(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0x11) = 0;
 }
 
+/* match: the tries are reread as (u8); with a u8 array mwcc keeps the first load */
 void func_005B65C0(void) {
     if (D_0062E6D4[0] != 0) {
-        if (*(u8 *)0x3131A0 != (D_0062E6D4[0] & 0xFF)) {
-            *(u8 *)0x3131A0 = (u8) D_0062E6D4[0];
-            *(u8 *)0x3131A1 = D_0062E6D5[0];
+        if ((u8)D_003131A0[0] != (D_0062E6D4[0] & 0xFF)) {
+            D_003131A0[0] = D_0062E6D4[0];
+            D_003131A0[1] = D_0062E6D5[0];
         }
-        *(u8 *)0x3131A1 = (u8) (*(u8 *)0x3131A1 - 1);
+        D_003131A0[1] = (u8)D_003131A0[1] - 1;
     }
 }
 

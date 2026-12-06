@@ -213,14 +213,13 @@ s32 func_005D0BE0(NetF2Work *w) {
     if (ClassInfo_by39[0] != w->cur.cls) {
         n = func_005522F0(w->cur.cls - 1);
         if (n != 0) {
-            /* match: 0x3131A0 and 0x3131A1 are read by address; through a symbol mwcc drops the second read of
-               0x3131A1 */
-            if ((n & 0xFF) == *(u8 *)0x3131A0) {
-                if (*(u8 *)0x3131A1 <= 0) {
+            /* match: tries left is read as *(u8 *)&; with a u8 array or a plain read mwcc drops the second load */
+            if ((n & 0xFF) == (u8)D_003131A0[0]) {
+                if (*(u8 *)&D_003131A0[1] <= 0) {
                     return 1;
                 }
-                w->unk8E4 = *(u8 *)0x3131A0;
-                w->unk8E5 = *(u8 *)0x3131A1;
+                w->unk8E4 = D_003131A0[0];
+                w->unk8E5 = *(u8 *)&D_003131A0[1];
             } else {
                 w->unk8E4 = n;
                 w->unk8E5 = func_00552330(w->cur.cls - 1);

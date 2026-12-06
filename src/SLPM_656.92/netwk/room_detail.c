@@ -272,8 +272,8 @@ void func_005A6810(NetWidget *w) {
                     w->unk28 = f2_D_005E8172[w->unk3][0];
                     w->unk22 = D_005E81D0[w->unk3];
                     if (w->unk3 == 0) {
-                        /* match: D_0062DCC0 through D_0062DCBC + 4; by one name mwcc reuses the first read */
-                        if (D_0062DCBC[4] != 0) {
+                        /* match: the floor read again through a pointer; a plain D_0062DCC0[0] reuses the first load */
+                        if (*(u8 *)&D_0062DCC0[0] != 0) {
                             w->unk1 = 0;
                         } else {
                             w->unk1 = 1;

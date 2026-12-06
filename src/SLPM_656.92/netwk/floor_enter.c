@@ -3,6 +3,7 @@
 #include "mh1/types.h"
 #include "netwk_front.h"
 #include "netwk_f2.h"
+#include "options.h"
 
 extern u8 D_0062CAEE[];
 extern u8 ClassInfo_by39[];
@@ -136,15 +137,15 @@ s32 func_00543EE0(NetF2Work *w, s32 n) {
         w->unk8E4 = 0;
         w->unk8E5 = 0;
         if (k != 0) {
-            /* match: 0x3131A0 and 0x3131A1 are read by address; through a symbol mwcc drops a read */
-            if ((k & 0xFF) == *(u8 *)0x3131A0) {
-                if (*(u8 *)0x3131A1 <= 0) {
+            /* match: tries left is read as *(u8 *)&; with a u8 array or a plain read mwcc drops the second load */
+            if ((k & 0xFF) == (u8)D_003131A0[0]) {
+                if (*(u8 *)&D_003131A0[1] <= 0) {
                     w->unk10 = 4;
                     w->unk11 = 0;
                     break;
                 }
-                w->unk8E4 = *(u8 *)0x3131A0;
-                w->unk8E5 = *(u8 *)0x3131A1;
+                w->unk8E4 = D_003131A0[0];
+                w->unk8E5 = *(u8 *)&D_003131A0[1];
             } else {
                 w->unk8E4 = k;
                 w->unk8E5 = func_00552330(n);
@@ -152,8 +153,8 @@ s32 func_00543EE0(NetF2Work *w, s32 n) {
         }
         kind = (s8)func_005521B0(n);
         if (kind == 2) {
-            if (*(u8 *)0x3137B1 != 2) {
-                if (*(u8 *)0x3137B1 != 0) {
+            if (D_00306590.unk10[1] != 2) {
+                if (D_00306590.unk10[1] != 0) {
                     w->unk10 = 1;
                     w->unk11 = 0;
                 } else {
@@ -163,7 +164,7 @@ s32 func_00543EE0(NetF2Work *w, s32 n) {
                 break;
             }
         } else if (kind == 1) {
-            if (*(u8 *)0x3137B1 == 2) {
+            if (D_00306590.unk10[1] == 2) {
                 w->unk10 = 2;
                 w->unk11 = 0;
                 break;

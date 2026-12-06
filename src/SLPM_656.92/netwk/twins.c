@@ -3,6 +3,7 @@
 #include "mh1/lbnet_proto.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
+#include "netwk_f2.h"
 
 extern s8 D_0062E230[];
 extern u8 D_0062E7F8[];
@@ -1788,13 +1789,12 @@ void func_00543980(u8 *w, u8 x) {
     SoftKeyboard_exit();
 }
 
-extern s8 D_0062EB06[];
 void func_0054FFC0(f32, f32, f32, u8 *);
 
-/* Draws the message of the plaza D_0062EB06 selects. */
+/* Draws the message of the plaza chosen. */
 void f2_func_00546C60(u8 *w) {
     *(s16 *)(w + 0x22) = 0x136;
-    func_0054FFC0(40.0f, 350.0f, 0.0f, D_0062CAE0 + D_0062EB06[0] * 0x15C + 0x59);
+    func_0054FFC0(40.0f, 350.0f, 0.0f, D_0062CAE0 + D_0062EB00.m.unk7 * 0x15C + 0x59);
 }
 
 s8 func_005660D0(void) {

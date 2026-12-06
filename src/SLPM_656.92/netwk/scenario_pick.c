@@ -3,6 +3,7 @@
 #include "mh1/types.h"
 #include "netwk_f2.h"
 
+extern u32 D_00312758[];
 extern u8 ClassInfo_by39[];
 
 void *memset(void *, int, unsigned int);
@@ -18,7 +19,7 @@ void func_005AC450(NetF2Work *w) {
 
     memset(w->pick, -1, sizeof(w->pick));
     w->picks = 0;
-    mask = *(u32 *)0x312758 >> 1;
+    mask = D_00312758[0] >> 1;
     mask &= func_005521F0(ClassInfo_by39[0] - 1);
     mask |= func_00552230(ClassInfo_by39[0] - 1);
     for (i = 1; i <= 0xB; i++) {

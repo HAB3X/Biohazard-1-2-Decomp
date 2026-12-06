@@ -150,4 +150,23 @@ typedef struct {
     u8 unk15[3];
 } NetF2Dialog; /* 0x18 */
 
+/* The choosing state of the lobby screens: 0x20 bytes at D_0062EB00, cleared whole by memset (own3.c).
+   match: .b is the same bytes again; widgets that reread .m.unk7 as .b[7] would otherwise reuse the first read. */
+typedef union {
+    struct {
+        s8 unk0[7];
+        s8 unk7;                    /* 0x7: the row chosen */
+        s8 unk8;                    /* 0x8 */
+        s8 unk9;                    /* 0x9: rows listed */
+        s8 unkA;                    /* 0xA: rows shown */
+        s8 unkB[9];
+        s16 unk14;                  /* 0x14: scroll left to ease, in hundredths of a row */
+        s8 unk16[0xA];
+    } m;
+    s8 b[0x20];
+} NetF2Choice; /* 0x20 */
+
+extern NetF2Choice D_0062EB00;
+extern s8 D_003131A0[];             /* main's bss, File 2 only: [0] a lobby class remembered, [1] its tries left */
+
 #endif

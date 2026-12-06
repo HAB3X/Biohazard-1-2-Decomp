@@ -3,6 +3,7 @@
 #include "mh1/types.h"
 #include "netwk_front.h"
 #include "netwk_f2.h"
+#include "options.h"
 
 /* the front-end work seen from room i * 0x3A8 on: one of the four rooms it lists */
 typedef struct {
@@ -102,7 +103,7 @@ void func_0054D2D0(NetResult res) {
         memset(D_00631968, 0, 0xF0);
         flags = 0;
         if (D_0062E230[0] == 0xE && D_0062EB7E[0] != 0) {
-            flags |= *(u8 *)0x3137B1 == 2 ? 0x20000 : 0x10000;
+            flags |= D_00306590.unk10[1] == 2 ? 0x20000 : 0x10000;
             func_0055B230(flags, 0);
         }
     }

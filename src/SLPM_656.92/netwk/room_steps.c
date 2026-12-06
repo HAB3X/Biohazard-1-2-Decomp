@@ -4,8 +4,8 @@
 #include "netwk_front.h"
 #include "netwk_widget.h"
 #include "netwk_f2.h"
+#include "options.h"
 
-extern s8 D_0062EB00[];
 extern u16 D_005E81A0[][2], D_005E81A2[][2];
 extern u16 D_0024AA00[2], D_0024AA04[2];
 extern u8 D_0062E231[], f2_D_0062E239[], f2_D_0062E23C[], D_0062E680[], D_0062E674[];
@@ -61,7 +61,7 @@ char *strncpy(char *, const char *, unsigned int);
 
 /* Widget task: the cursor over the area list, hidden unless the first area is chosen. */
 void func_005A6B90(NetWidget *w) {
-    s8 *area = D_0062EB00;
+    s8 *area = D_0062EB00.b;
 
     switch (w->unk4) {
     case 0:
@@ -211,7 +211,7 @@ void roomlist_select_scan(NetF2Work *w) {
     u8 kind;
 
     w->unk45A = 1;
-    kind = *(u8 *)0x3137B1;
+    kind = D_00306590.unk10[1];
     for (i = 0; i < D_0062DCC2[0]; i++) {
         if (PlazaInfo[i].unkE == 3 && w->unk9A4[i] == 0) {
             if (PlazaInfo[i].unk14 & 0x20000) {
@@ -286,7 +286,7 @@ void func_005D2710(NetF2Work *w) {
         break;
     case 7:
         if (w->unk976 != 0) {
-            w->unk984 = *(u8 *)0x3137AC != 0 ? 0x708 : 0xE10;
+            w->unk984 = D_00306590.unkC != 0 ? 0x708 : 0xE10;
             w->unkF++;
         } else {
             w->unkF++;

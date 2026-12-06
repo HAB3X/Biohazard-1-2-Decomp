@@ -2,6 +2,7 @@
 #include "common.h"
 #include "mh1/types.h"
 #include "netwk_widget.h"
+#include "netwk_f2.h"
 
 /* a widget as the row highlight tasks use it (NetWidget's layout, with the fade fields after it) */
 typedef struct {
@@ -26,12 +27,11 @@ extern F2RowPos D_005D41F0, D_005D4100;
 extern f32 D_0024A630[2];
 extern NetF2Widget D_006357F0[2];
 void *memset(void *, int, unsigned int);
-extern s8 D_0062EB06[], D_0062EB00[];
 
 void widget_alpha_fade_out(F2FadeWidget *w);
 void widget_alpha_fade_in(F2FadeWidget *w);
 
-/* Widget task: the cursor beside the row D_0062EB06 chooses; widget 0 scrolls it. */
+/* Widget task: the cursor beside the chosen row; widget 0 scrolls it. */
 void func_00546CA0(NetWidget *w) {
     F2RowPos at = D_005D4100;
 
@@ -52,21 +52,20 @@ void func_00546CA0(NetWidget *w) {
             w->unk40 = w->unk40 - w->unk3A;
             w->unk40 &= 0x3F;
         } else {
-            if (D_0062EB06[0] < 5) {
+            if (D_0062EB00.m.unk7 < 5) {
                 w->unk22 = 0x133;
             } else {
                 w->unk22 = 0x134;
             }
         }
-        /* match: the same row through D_0062EB00 + 7 (File 2's D_0062EB06), then by name; by one name mwcc
-           reads it once */
-        w->unk26 = at.pos[D_0062EB00[7]][0];
-        w->unk28 = at.pos[D_0062EB06[0]][1];
+        /* match: the row through .b, then through .m; by one expression mwcc reuses the first read */
+        w->unk26 = at.pos[D_0062EB00.b[7]][0];
+        w->unk28 = at.pos[D_0062EB00.m.unk7][1];
         break;
     }
 }
 
-/* Widget task: a row's highlight, bright while it is the row D_0062EB06 chooses. unk5 says which way it fades. */
+/* Widget task: a row's highlight, bright while it is the chosen row. unk5 says which way it fades. */
 void widget_cb_row_highlight(NetWidget *w) {
     F2RowPos at = D_005D41F0;
 
@@ -75,7 +74,7 @@ void widget_cb_row_highlight(NetWidget *w) {
         w->unk4++;
         w->unk5[1] = 0;
         w->unk24 |= 0x80;
-        if (w->unk3 == D_0062EB06[0]) {
+        if (w->unk3 == D_0062EB00.m.unk7) {
             w->unk2C = -1;
             w->unk5[0] = 0;
         } else {
@@ -99,7 +98,7 @@ void widget_cb_row_highlight(NetWidget *w) {
 void widget_alpha_fade_out(F2FadeWidget *f) {
     switch (f->sub) {
     case 0:
-        if (f->unk3 != D_0062EB06[0]) {
+        if (f->unk3 != D_0062EB00.m.unk7) {
             f->sub++;
             f->alpha = 255.0f;
             f->step = 16.0f;
@@ -123,7 +122,7 @@ void widget_alpha_fade_out(F2FadeWidget *f) {
 void widget_alpha_fade_in(F2FadeWidget *f) {
     switch (f->sub) {
     case 0:
-        if (f->unk3 == D_0062EB06[0]) {
+        if (f->unk3 == D_0062EB00.m.unk7) {
             f->sub++;
             f->alpha = 0.0f;
             f->step = 16.0f;
