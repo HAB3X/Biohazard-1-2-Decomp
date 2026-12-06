@@ -74,6 +74,30 @@ int SUD_AnalyTypeCcs(char *header, int size)  {
     return strncmp(header + 19, D_002231C8 /* "C" */, 1) == 0;
 }
 
+extern char D_002231E0[];
+extern char D_002231F0[];
+
+/* The two version bytes at offset 16 of a SUD header. */
+typedef struct SudVersion {
+    char c[2];
+} SudVersion;
+
+/* Whether the header's interlace tag (offset 20) reads as set. A header whose version bytes equal D_002231F0 has no
+   tag, which gives 0. The version is copied as a pair, as the original does (a struct copy, not two byte moves). */
+// src: DW4 src/cri/sud.c SUD_AnalyTypeInterlace
+int SUD_AnalyTypeInterlace(char *header, int size) {
+    SudVersion ver;
+
+    if (header == 0 || size < 0) {
+        return 0;
+    }
+    ver = *(SudVersion *)(header + 16);
+    if (strncmp(ver.c, D_002231F0, 2) == 0) {
+        return 0;
+    }
+    return strncmp(header + 20, D_002231E0, 1) == 0;
+}
+
 int sud_GetSudDatSize(char *header);
 
 extern char D_00223180[];

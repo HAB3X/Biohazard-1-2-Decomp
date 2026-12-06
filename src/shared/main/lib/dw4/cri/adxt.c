@@ -245,3 +245,95 @@ void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
     ADXCRS_Unlock();
 }
 
+extern char D_0021CB28[];
+extern int adxt_def_svrfreq;
+
+/* A handle in the first free adxt_obj slot, with its ring buffers carved from work (64-byte aligned): the output
+   buffers (0x40C0 bytes per channel), the input buffer, and the file name buffer after it. Outbreak's version has no
+   "too many handles" message and no CRS lock around it. */
+// src: DW4 src/cri/adxt.c ADXT_Create
+AdxtObj *ADXT_Create(int maxnch, char *work, int worksize) {
+    AdxtObj *adxt;
+    char *buf;
+    int rest;
+    int i;
+    int id;
+
+    buf = (char *)(((int)work + 63) & ~63);
+    rest = worksize - (buf - work);
+    if (maxnch < 0 || work == 0 || worksize < 0) {
+        ADXERR_CallErrFunc1(D_0021CB28);
+        return 0;
+    }
+    for (id = 0; id < ADXT_MAX_OBJ; id++) {
+        if (adxt_obj[id].used == 0) {
+            break;
+        }
+    }
+    if (id == ADXT_MAX_OBJ) {
+        return 0;
+    }
+    adxt = &adxt_obj[id];
+    memset(adxt, 0, sizeof(AdxtObj));
+    adxt->maxnch = maxnch;
+    adxt->ibuf = buf + maxnch * 0x40C0;
+    adxt->obuf = buf;
+    adxt->obufsize = 0x2000;
+    adxt->obufdist = 0x2060;
+    adxt->ibufbsize = (rest - maxnch * 0x40C0 - 0x124) / 2048 * 2048;
+    adxt->ibufxsize = 0x24;
+    adxt->fnbuf = adxt->ibuf + (adxt->ibufbsize + adxt->ibufxsize);
+    adxt->sji = 0;
+    adxt->sjf = SJRBF_Create(adxt->ibuf, adxt->ibufbsize, adxt->ibufxsize);
+    if (adxt->sjf == 0) {
+        goto fail;
+    }
+    adxt->stm = ADXSTM_Create(adxt->sjf, 0);
+    if (adxt->stm == 0) {
+        goto fail;
+    }
+    for (i = 0; i < maxnch; i++) {
+        adxt->sjo[i] = SJRBF_Create(adxt->obuf + adxt->obufdist * i * 2, adxt->obufsize * 2,
+                                    (adxt->obufdist - adxt->obufsize) * 2);
+        if (adxt->sjo[i] == 0) {
+            goto fail;
+        }
+    }
+    adxt->sjd = ADXSJD_Create(adxt->sjf, maxnch, adxt->sjo);
+    if (adxt->sjd == 0) {
+        goto fail;
+    }
+    adxt->rna = ADXRNA_Create(adxt->sjo, maxnch);
+    if (adxt->rna == 0) {
+        goto fail;
+    }
+    adxt->lsc = LSC_Create(adxt->sjf);
+    if (adxt->lsc == 0) {
+fail:
+        ADXT_Destroy(adxt);
+        return 0;
+    }
+    LSC_SetStmHndl(adxt->lsc, adxt->stm);
+    adxt->svrfreq = adxt_def_svrfreq;
+    adxt->outvol = 0;
+    adxt->maxsct = adxt->ibufbsize / ADXT_SCT_LEN;
+    adxt->minsct = (float)adxt->maxsct * 0.85f;
+    for (i = 0; i < maxnch; i++) {
+        adxt->outpan[i] = -128;
+    }
+    adxt->outbalance = 0;
+    adxt->lpflg = 1;
+    adxt->trp = 0;
+    adxt->wpos = 0;
+    adxt->mofst = 0;
+    adxt->ercode = 0;
+    adxt->edecpos = 0;
+    adxt->edeccnt = 0;
+    adxt->eshrtcnt = 0;
+    adxt->autorcvr = 1;
+    adxt->pause_flag = 0;
+    adxt->time_ofst = 0;
+    adxt->lnkflg = 0;
+    adxt->used = 1;
+    return adxt;
+}

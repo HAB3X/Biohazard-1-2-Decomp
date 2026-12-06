@@ -151,3 +151,66 @@ char *get_second_default_character_name_table_unchecked_candidate(s32 n) {
 char *get_inventory_action_menu_label_unchecked_candidate(s32 n) {
     return D_002177F0[n];
 }
+
+#ifdef VERSION_F2
+/* File 2's per-language string tables, one getter each: entry n of the current language's table. */
+extern char **D_0021EB00[];
+extern char **D_0021EB40[];
+extern char **D_0021EB80[];
+extern char **D_0021EBA0[];
+extern char **D_0021EC00[];
+extern char **D_0021ED00[];
+extern char **D_0021ED20[];
+extern char **D_0021F020[];
+extern char **D_0021F040[];
+extern char **f2_D_0021F080[];
+extern char **D_0021ECE0[];
+
+char *func_001C16E0(s32 n) {
+    return D_0021EB00[D_003065CD[0]][n];
+}
+
+char *func_001C1740(s32 n) {
+    return D_0021EB40[D_003065CD[0]][n];
+}
+
+char *func_001C17A0(s32 n) {
+    return D_0021EB80[D_003065CD[0]][n];
+}
+
+char *func_001C17D0(s32 n) {
+    return D_0021EBA0[D_003065CD[0]][n];
+}
+
+char *func_001C1A40(s32 n) {
+    return D_0021EC00[D_003065CD[0]][n];
+}
+
+char *func_001C1A70(s32 n) {
+    return D_0021ED00[D_003065CD[0]][n];
+}
+
+char *func_001C1AA0(s32 n) {
+    return D_0021ED20[D_003065CD[0]][n];
+}
+
+char *func_001C1EC0(s32 n) {
+    return D_0021F020[D_003065CD[0]][n];
+}
+
+char *func_001C1EF0(s32 n) {
+    return D_0021F040[D_003065CD[0]][n];
+}
+
+char *func_001C1F40(s32 n) {
+    return f2_D_0021F080[D_003065CD[0]][n];
+}
+
+/* The same, for the 93 numbered entries; NULL for a number outside them. */
+char *func_001C1850(s32 n) {
+    if (n < 0 || n >= 93) {
+        return NULL;
+    }
+    return D_0021ECE0[D_003065CD[0]][n];
+}
+#endif

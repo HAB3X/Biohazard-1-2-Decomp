@@ -382,3 +382,163 @@ void ADXSJE_ExecHndl(AdxEnc *e)
         adxsje_encode_exec(e);
     }
 }
+
+extern char *cri_str;
+
+/* Writes n items of size 1, 2 or 4 bytes to the output stream, the 2- and 4-byte ones byte-swapped (big-endian ADX
+   files). Returns n, or 0 when the stream has no room. In this file, ahead of its caller below, so that caller's
+   branches keep their delay slots as the original has them. */
+// src: DW4 src/cri/adxenc.c adxsje_write68
+int adxsje_write68(void *src, int size, int n, SfdSj *sj) {
+    SfdSjChunk ck;
+    int nbyte;
+    int i;
+    int *s4;
+    int *d4;
+    short *s2;
+    short *d2;
+    int w;
+
+    nbyte = size * n;
+    sj->vtbl->getChunk(sj, 0, nbyte, &ck);
+    if (ck.len < nbyte) {
+        sj->vtbl->ungetChunk(sj, 0, &ck);
+        return 0;
+    }
+    if (size == 4) {
+        s4 = src;
+        d4 = (int *)ck.data;
+        for (i = 0; i < n; i++) {
+            w = *s4++;
+            *d4++ = ((w >> 24) & 0xff) | ((w >> 8) & 0xff00) | ((w << 8) & 0xff0000) | (w << 24);
+        }
+    } else if (size == 2) {
+        s2 = src;
+        d2 = (short *)ck.data;
+        for (i = 0; i < n; i++) {
+            *d2++ = ((*s2 >> 8) & 0xff) | ((*s2 << 8) & 0xff00);
+            s2++;
+        }
+    } else if (size == 1) {
+        memcpy(ck.data, src, (unsigned short)n);
+    } else {
+        for (;;) {
+        }
+    }
+    sj->vtbl->putChunk(sj, 1, &ck);
+    return n;
+}
+
+/* Writes the ADX header: the fixed part, the loop records, the AINF chunk (Outbreak's has no CINF chunk), zero
+   padding and the copyright string. Returns its size, or 0 when the output stream has no room or a write falls short. */
+// src: DW4 src/cri/adxenc.c adxsje_output_header
+int adxsje_output_header(AdxEnc *e, SfdSj *sj) {
+    SfdSjChunk ck;
+    int i4;
+    unsigned short tag;
+    short hdr;
+    short i2;
+    signed char i1;
+    int padlen;
+    int crilen;
+    int room;
+    int len;
+    int i;
+
+    crilen = strlen(cri_str);
+    sj->vtbl->getChunk(sj, 0, 0x7fffffff, &ck);
+    room = ck.len;
+    sj->vtbl->ungetChunk(sj, 0, &ck);
+    if (room < e->hdinfo_size + 4) {
+        return 0;
+    }
+    tag = 0x8000;
+    if (adxsje_write68(&tag, 2, 1, sj) != 1) {
+        goto err;
+    }
+    hdr = e->hdinfo_size;
+    if (adxsje_write68(&hdr, 2, 1, sj) != 1) {
+        goto err;
+    }
+    len = 0;
+    i1 = e->code;
+    ADXSJE_PUT(&i1, 1, 1);
+    i1 = e->blklen;
+    ADXSJE_PUT(&i1, 1, 1);
+    i1 = e->bps;
+    ADXSJE_PUT(&i1, 1, 1);
+    i1 = e->nch;
+    ADXSJE_PUT(&i1, 1, 1);
+    i4 = e->sfreq;
+    ADXSJE_PUT(&i4, 4, 1);
+    i4 = e->encd_nsmpl;
+    ADXSJE_PUT(&i4, 4, 1);
+    i2 = e->cof;
+    ADXSJE_PUT(&i2, 2, 1);
+    i1 = 4;
+    ADXSJE_PUT(&i1, 1, 1);
+    if ((short)e->key == 0) {  /* matching construct: the key is read signed */
+        i1 = 0;
+    } else {
+        i1 = 8;
+    }
+    ADXSJE_PUT(&i1, 1, 1);
+    i4 = 0;
+    ADXSJE_PUT(&i4, 4, 1);
+    i2 = e->idly0[0];
+    ADXSJE_PUT(&i2, 2, 1);
+    i2 = e->idly1[0];
+    ADXSJE_PUT(&i2, 2, 1);
+    i2 = e->idly0[1];
+    ADXSJE_PUT(&i2, 2, 1);
+    i2 = e->idly1[1];
+    ADXSJE_PUT(&i2, 2, 1);
+    if (e->nloop > 0) {
+        i2 = e->ins_nsmpl;
+        ADXSJE_PUT(&i2, 2, 1);
+        i2 = e->nloop;
+        ADXSJE_PUT(&i2, 2, 1);
+        for (i = 0; i < e->nloop; i++) {
+            i2 = i;
+            ADXSJE_PUT(&i2, 2, 1);
+            i2 = 1;
+            ADXSJE_PUT(&i2, 2, 1);
+            i4 = e->lp_spos;
+            ADXSJE_PUT(&i4, 4, 1);
+            i4 = e->lp_sofst;
+            ADXSJE_PUT(&i4, 4, 1);
+            i4 = e->lp_epos;
+            ADXSJE_PUT(&i4, 4, 1);
+            i4 = e->lp_eofst;
+            ADXSJE_PUT(&i4, 4, 1);
+        }
+    }
+    if (e->ainf_flg == 1) {
+        if (e->nloop == 0) {
+            i4 = 0;
+            ADXSJE_PUT(&i4, 4, 1);
+        }
+        i4 = 0x41494e46;  /* "AINF" */
+        ADXSJE_PUT(&i4, 4, 1);
+        i4 = 24;
+        ADXSJE_PUT(&i4, 4, 1);
+        ADXSJE_PUT(e->dataid, 1, 16);
+        i2 = e->outvol;
+        ADXSJE_PUT(&i2, 2, 1);
+        i2 = 0;
+        ADXSJE_PUT(&i2, 2, 1);
+        i2 = e->outpan[0];
+        ADXSJE_PUT(&i2, 2, 1);
+        i2 = e->outpan[1];
+        ADXSJE_PUT(&i2, 2, 1);
+    }
+    i1 = 0;
+    padlen = e->hdinfo_size - crilen;
+    while (len < padlen) {
+        ADXSJE_PUT(&i1, 1, 1);
+    }
+    ADXSJE_PUT(cri_str, 1, crilen);
+    return len + 4;
+err:
+    return 0;
+}

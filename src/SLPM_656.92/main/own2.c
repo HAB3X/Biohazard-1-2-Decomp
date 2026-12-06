@@ -72,3 +72,29 @@ void func_001AFED0(u32 *bits, s32 n) {
 char *func_001C1980(s32 n) {
     return D_0021EC60[D_003065CD[0]][n];
 }
+
+extern char *D_0021F0A0[];
+void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
+void set_active_font_packed_rgba_candidate(u32 color);
+void set_active_font_cursor_xy_candidate(s32 x, s32 y);
+void func_001B5030(s32 a);
+void func_001B43C0(char *s);
+
+/* Draws the list D_0021F0A0 (ends at a NULL) as 20-pixel lines from y = 180 at x = 30. */
+void func_001C1F70(void) {
+    char **p;
+    s32 y;
+
+    set_active_font_line_and_glyph_advance_size_candidate(0x14);
+    set_active_font_packed_rgba_candidate(0x80808080);
+    func_001B5030(1);
+    p = D_0021F0A0;
+    y = 0xB4;
+    while (*p != NULL) {
+        set_active_font_cursor_xy_candidate(0x1E, y);
+        func_001B43C0(*p);
+        p++;
+        y += 0x14;
+    }
+    func_001B5030(0);
+}
