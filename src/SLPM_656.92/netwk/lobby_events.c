@@ -1,0 +1,109 @@
+/* NETWK.BIN, File 2: handlers of the lobby's pushed events: a received message and a room member leaving. */
+#include "common.h"
+#include "mh1/types.h"
+#include "netwk_front.h"
+#include "netwk_f2.h"
+
+/* the front-end work seen from room i * 0x3A8 on: one of the four rooms it lists */
+typedef struct {
+    u8 unk0[0x2E6C];
+    char id[8];                     /* 0x2E6C */
+    char name[0x14];                /* 0x2E74 */
+    u8 data[0xF0];                  /* 0x2E88 */
+} F2RoomAt;
+#define F2_ROOM(i) ((F2RoomAt *)(D_0062E230 + (i) * 0x3A8))
+
+extern s8 D_0062E230[];
+extern s8 D_0062EB7E[];
+extern char D_0063194C[], D_00631954[];
+extern u8 D_00631968[];
+
+void cnLBS_Get_RoomLeaveUser(char *);
+int strcmp(const char *, const char *);
+char *strcpy(char *, const char *);
+void *memset(void *, int, unsigned int);
+void *memcpy(void *, const void *, unsigned int);
+void func_0055B230(u32, s32);
+
+/* a received message as cnLBS_Get_RecvMessage fills it */
+typedef struct {
+    char id[8];                     /* 0x00 */
+    char name[0x14];                /* 0x08 */
+    char text[0x80];                /* 0x1C */
+} F2Recv; /* 0x9C */
+
+extern u8 D_008B5440[];
+extern char D_0062EBB4[], D_0062E7C3[], D_0062E7D7[];
+extern s8 D_0062E7B8[], D_0062E7B7[], D_0062E7B9[];
+extern u8 D_0062EBB0[];
+
+void cnLBS_Get_RecvMessage(char *, char *, char *);
+s32 func_005BA240(u8 *, s32, char *);
+char *strncpy(char *, const char *, unsigned int);
+void func_001B6F00(s32);
+
+/* A received message from someone not in the list D_008B5440: moves the kept lines down and puts it first. */
+void func_0054CAC0(NetResult res) {
+    F2Recv m;
+    s32 j;
+    s32 i;
+
+    memset(&m, 0, sizeof(m));
+    cnLBS_Get_RecvMessage(m.id, m.name, m.text);
+    if (func_005BA240(D_008B5440, 0x1E, m.id) == -1) {
+        for (j = 6, i = 7; i > 0; i--, j--) {
+            ((NetF2Work *)D_0062E230)->line[i] = ((NetF2Work *)D_0062E230)->line[j];
+        }
+        strncpy(D_0062EBB4 + 1, m.id, 8);
+        strncpy(D_0062E7C3, m.name, 0x10);
+        strncpy(D_0062E7D7, m.text, 0x80);
+        D_0062EBB4[0] = 1;
+        D_0062E7B8[0] = -0x20;
+        D_0062E7B7[0] = 1;
+        D_0062E7B9[0] = 1;
+        D_0062EBB0[0]++;
+        if (D_0062EBB0[0] > 8) {
+            D_0062EBB0[0] = 8;
+        }
+        func_001B6F00(3);
+    }
+}
+
+/* A member left a listed room (screens 4 and 0xE): drops that room, moves the ones after it up and clears the last;
+   on screen 0xE with D_0062EB7E set, reads the room list again. */
+void func_0054D2D0(NetResult res) {
+    char id[0x110];
+    s32 i;
+    s32 j;
+    u32 flags;
+
+    if (D_0062E230[0] == 4 || D_0062E230[0] == 0xE) {
+        cnLBS_Get_RoomLeaveUser(id);
+        for (i = 0; i < 4; i++) {
+            F2RoomAt *r = F2_ROOM(i);
+
+            if (strcmp(r->id, id) == 0) {
+                memset(r->id, 0, 8);
+                memset(r->name, 0, 0x10);
+                memset(r->data, 0, 0xF0);
+                break;
+            }
+        }
+        for (j = i + 1; i < 4; i++, j++) {
+            F2RoomAt *from = F2_ROOM(j);
+            F2RoomAt *to = F2_ROOM(i);
+
+            strcpy(to->id, from->id);
+            strcpy(to->name, from->name);
+            memcpy(to->data, from->data, 0xF0);
+        }
+        memset(D_0063194C, 0, 8);
+        memset(D_00631954, 0, 0x10);
+        memset(D_00631968, 0, 0xF0);
+        flags = 0;
+        if (D_0062E230[0] == 0xE && D_0062EB7E[0] != 0) {
+            flags |= *(u8 *)0x3137B1 == 2 ? 0x20000 : 0x10000;
+            func_0055B230(flags, 0);
+        }
+    }
+}

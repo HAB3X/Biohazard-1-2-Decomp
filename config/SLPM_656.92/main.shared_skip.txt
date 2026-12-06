@@ -31,15 +31,12 @@ MWSFLSC_GetStmFname  # link: multiple definition of `MWSFLSC_GetStmFname'; build
 MWSFSFX_IsFrmCcs  # link: multiple definition of `MWSFSFX_IsFrmCcs'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsf
 MWSFSFX_SetColAdj  # link: first defined here
 MWSST_Destroy  # link: multiple definition of `MWSST_Destroy'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst
+Math_AcosKernel  # bytes: links, but differs
 McActConChk  # link: undefined reference to `D_00308D74'
 Newlib_OpenR  # link: uses a discarded function
-PS2RNA_SetStartSmpl  # link: undefined reference to `D_0021F518'
-PS2RNA_Start  # link: undefined reference to `D_0021F4A8'
 SFD_Finish  # link: multiple definition of `SFD_Finish'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_sfdlib.c.o
 SFD_IsHnSize  # link: multiple definition of `SFD_IsHnSize'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_sfdlib_s
 SFTST_SetTstFlg  # link: multiple definition of `SFTST_SetTstFlg'; build/SLPM_656.92/main/c/src_shared_main_browser_urls.c.o:
-SFX_MakeTblZ16  # link: undefined reference to `D_00222F48'
-SFX_MakeTblZ32  # link: undefined reference to `D_00222F78'
 SdrGetStateSend  # link: undefined reference to `D_00292F40'
 SdrInit  # link: undefined reference to `D_00292F40'
 SdrSendReq  # link: uses a discarded function
@@ -50,8 +47,6 @@ _lseek_r  # link: uses a discarded function
 _sceSifLoadElfPart  # link: multiple definition of `_sceSifLoadElfPart'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_l
 ascii2sjis_sce  # link: undefined reference to `D_00216C50'
 clr_item_work  # link: undefined reference to `screen_gfx_reset'
-cvFsGetFileSize  # link: undefined reference to `cvFsGetFileSize_4_vtbl_error'
-cvFsGetFileSizeEx  # link: undefined reference to `cvFsGetFileSizeEx_3_device_not_found'
 dvCiExecServer  # link: multiple definition of `dvCiExecServer'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_dvci.c
 dvCiGetNumTr  # link: uses a discarded function
 dvCiGetStat  # link: multiple definition of `dvCiGetStat'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_dvci.c.o:

@@ -1,0 +1,186 @@
+/* NETWK.BIN, File 2: the friend list screen: copies the entries into the shown list in order of their key, lets the
+   player flag them, and its widgets. */
+#include "common.h"
+#include "mh1/types.h"
+#include "netwk_widget.h"
+#include "netwk_f2.h"
+
+/* one entry of the friend list (D_005FE6C0) and of the shown copy (D_00695410) */
+typedef struct {
+    char name[0x20];
+    u32 key;                        /* 0x20: the shown list is sorted by it */
+    u32 flag;                       /* 0x24: bit 0 set by the player, bit 7 that it changed */
+} F2FriendEntry; /* 0x28 */
+typedef struct { u32 flag; u8 unk4[0x24]; } F2FriendFlag;
+
+typedef struct {
+    u8 state;                       /* 0x0 */
+    u8 unk1[7];
+    s16 shown;                      /* 0x8: entries copied */
+    s16 count;                      /* 0xA */
+    s16 sel;                        /* 0xC: the cursor's line */
+    s16 top;                        /* 0xE: the first line shown */
+} F2FriendView;
+
+extern F2FriendEntry D_00695410[100], D_005FE6C0[100];
+extern F2FriendFlag D_00695434[];
+
+void *memset(void *, int, unsigned int);
+void *memcpy(void *, const void *, unsigned int);
+int strncmp(const char *, const char *, unsigned int);
+s32 input_pressed(s32);
+void func_001B6F00(s32);
+void func_00543AC0(s16 *, s16 *, u8, s32, s32);
+void build_roster_display_list(F2FriendView *);
+void func_005A44A0(F2FriendView *d, F2FriendEntry *e);
+
+extern s16 D_005E8118[], D_005E8128[];
+extern NetListLine *D_005DC728[];
+extern char f2_D_005F8C90[];
+extern f32 D_002492E0;           /* match: the float literal in small data, kept as data */
+void ui_draw_set_size(s32);
+void ui_draw_set_color(s32);
+void func_00542BF0(s32, s32, s32, char *);
+int sprintf(char *, const char *, ...);
+unsigned int strlen(const char *);
+f32 func_00191B60(f32);
+
+/* Leaves the screen: writes the changed flags back into the friend list, by the first 8 characters of the name. */
+void func_005A4180(NetF2Work *w) {
+    s32 i;
+    s32 j;
+    F2FriendEntry *f;
+    F2FriendEntry *e;
+    u32 *flag;
+
+    w->unk1 = 0;
+    w->unkE = 0;
+    w->unkF = 0;
+    w->unk10 = 0;
+    w->unk11 = 0;
+    for (i = 0; i < 100; i++) {
+        e = &D_00695410[i];
+        if (*(flag = &e->flag) & 0x80) {
+            f = D_005FE6C0;
+            for (j = 0; j < 100; j++, f++) {
+                if (strncmp(f->name, e->name, 8) == 0) {
+                    f->flag = *flag & 0x7F;
+                }
+            }
+        }
+    }
+}
+
+/* Builds the shown list: the flagged entries, then the others that have a key. */
+void func_005A42B0(F2FriendView *d) {
+    s32 i;
+
+    d->count = 0;
+    memset(D_00695410, 0, sizeof(D_00695410));
+    d->shown = 0;
+    for (i = 0; i < 100; i++) {
+        if (D_005FE6C0[i].flag != 0) {
+            func_005A44A0(d, &D_005FE6C0[i]);
+        }
+    }
+    for (i = 0; i < 100; i++) {
+        if (D_005FE6C0[i].flag == 0 && D_005FE6C0[i].key != 0) {
+            func_005A44A0(d, &D_005FE6C0[i]);
+        }
+    }
+    d->state++;
+    build_roster_display_list(d);
+}
+
+#ifdef NON_MATCHING   /* the name check adds the two list offsets in the other order */
+/* Steps the list: left and right flag the chosen entry; button 0x10 leaves (returns 1). */
+s32 func_005A43A0(F2FriendView *d) {
+    func_00543AC0(&d->top, &d->sel, d->count, 7, 2);
+    if (input_pressed(0x40004) != 0 || input_pressed(0x80008) != 0) {
+        if (D_00695410[d->top + d->sel].name[0] != 0) {
+            D_00695434[d->sel + d->top].flag ^= 1;
+            D_00695434[d->sel + d->top].flag |= 0x80;
+            func_001B6F00(0);
+        }
+    }
+    if (input_pressed(0x10) != 0) {
+        func_001B6F00(2);
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+/* Widget task: a blinking mark beside the list's chosen line. */
+void func_005A4790(NetWidget *w) {
+    F2FriendView *d = w->unk10;
+    f32 a;
+
+    switch (w->unk4) {
+    case 0:
+        w->unk4++;
+        w->unk8 = 0x14;
+        w->unk9 = 0;
+        *(s8 *)&w->unkA = -1;
+        w->unk3A = 0;
+        w->unk24 |= 0x80;
+    case 1:
+        w->unk28 = D_005E8128[d->sel];
+        w->unk3A = (u16)w->unk3A + 0x400;
+        w->unk3A = (u16)w->unk3A & 0x7FFF;
+        if (w->unk9 != 0) {
+            w->unk3A = 0x4000;
+            w->unk9 = 0;
+        }
+        a = 255.0f * func_00191B60(D_002492E0 * (f32)(s32)(u16)w->unk3A / 65536.0f);
+        w->unk2C &= 0xFFFFFF;
+        w->unk2C |= (u32)a << 24;
+        break;
+    }
+}
+
+#ifdef NON_MATCHING   /* the widget, line number and entry pointer take other saved registers */
+/* Widget task: one line of the shown friend list: its number, name, second string and flag caption. */
+/* @bug: with nothing shown, unk26 takes an unset value. */
+void func_005A4A60(NetWidget *w) {
+    char buf[0x40];
+    F2FriendView *d;
+    s16 x;
+    s16 n;
+
+    w->unk30 = 0;
+    d = w->unk10;
+    n = d->top + w->unk3;
+    w->unk26 = 0x28;
+    w->unk28 = D_005E8118[w->unk3];
+    w->unk1 = 0;
+    if (d->shown != 0) {
+        NetListLine *l;
+
+        ui_draw_set_size(0x12);
+        ui_draw_set_color(0);
+        sprintf(buf, f2_D_005F8C90, n + 1);
+        func_00542BF0(w->unk26 + 0x26, w->unk28 + 7, 0, buf);
+        ui_draw_set_size(0x12);
+        ui_draw_set_color(0x10);
+        memset(buf, 0, 0x40);
+        memcpy(buf, D_00695410[n].name, 8);
+        func_00542BF0(w->unk26 + 0x70, w->unk28 + 7, 0, buf);
+        ui_draw_set_color(0x11);
+        memset(buf, 0, 0x40);
+        memcpy(buf, D_00695410[n].name + 0xC, 0x10);
+        func_00542BF0(w->unk26 + 0xD8, w->unk28 + 7, 0, buf);
+        x = w->unk26 + 0xDE + (s16)strlen(buf) * 9;
+        if (d->sel == w->unk3) {
+            ui_draw_set_color(0xF);
+        } else {
+            ui_draw_set_color(0);
+        }
+        l = D_005DC728[0] + (D_00695434[n].flag & 1);
+        ui_draw_set_size(l->size);
+        func_00542BF0(l->x, w->unk28 + 7, l->align, l->text);
+    }
+    w->unk26 = x;
+    w->unk28 += 8;
+}
+#endif

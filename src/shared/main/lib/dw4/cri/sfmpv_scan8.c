@@ -33,3 +33,47 @@ int sfmpv_GetTermDst(SfdPly *player)  {
 int sfmpv_GetTermSrc(SfdPly *player)  {
     return SFBUF_GetTermFlg(player, player->trn[2].bufIn);
 }
+
+/* Reports the decoder's status: 0 is fine, -2 and -3 only when nothing was read, anything else as `code`. */
+int sfmpv_ChkMpvErr(SfdPly *player, unsigned int status, int n, int code) {
+    switch (status) {
+    case 0:
+        return 0;
+    case 0xFFFFFFFE:
+        if (n > 0) {
+            return 0;
+        }
+        return sfd_ReportError(player, status);
+    case 0xFFFFFFFD:
+        if (n > 0) {
+            return 0;
+        }
+        return sfd_ReportError(player, status);
+    default:
+        return sfd_ReportError(player, code);
+    }
+}
+
+int sfmpv_ComplementPts(SfdTim *timer, SfdPtsComp *comp, M2vPicAtr *pic, SfdItem *entry, int newGop);
+
+/* The picture's time from the time stamp queued at its picture header, or -1. */
+void sfmpv_ReadPtsQue(SfdPly *player, M2vPicAtr *pic, SfdSjChunk *chunk, int *time, int newGop) {
+    SfdTrnSlot *slot = &player->trn[2];
+    SfdMpv *mpv;
+    int index;
+    char *pos;
+    SfdItem entry;
+
+    mpv = slot->hn.mpv;
+    index = slot->bufIn;
+    *time = -1;
+    pos = MPV_SearchDelim(chunk->data, chunk->len, 4);
+    if (pos == 0) {
+        return;
+    }
+    SFPTS_ReadPtsQue(player, index, (unsigned int)pos, &entry);
+    if (entry.pos < 0) {
+        return;
+    }
+    *time = sfmpv_ComplementPts(&player->tim, &mpv->ptscomp, pic, &entry, newGop);
+}

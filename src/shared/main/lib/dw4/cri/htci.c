@@ -296,6 +296,32 @@ HtCiFile *htci_alloc(void)  {
 }
 
 // src: DW4 src/cri/htci.c htci_free
+extern char D_0021ED18[];
+extern int htg_ci_dbg_out_lv;
+void htCiStopTr(HtCiFile *h);
+void htci_free(HtCiFile *h);
+
+/* Stops any read, closes the host file unless it came from the file cache, and frees the handle. */
+void htCiClose(HtCiFile *h) {
+    int result;
+
+    if (h != 0) {
+        if ((unsigned char)h->state >= 2) {
+            htCiStopTr(h);
+        }
+        if (h->cached == 0) {
+            SRD_SetHistory(0x5000);
+            result = SRD_SceClose(h->fd);
+            SRD_SetHistory(0x5001);
+            if (result < 0 && htg_ci_dbg_out_lv == 0) {
+                scePrintf(D_0021ED18);
+            }
+        }
+        h->used = 0;
+        htci_free(h);
+    }
+}
+
 void htci_free(HtCiFile *h)  {
     memset(h, 0, sizeof(HtCiFile));
 }

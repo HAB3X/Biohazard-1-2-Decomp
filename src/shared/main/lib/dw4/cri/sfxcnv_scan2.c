@@ -16,6 +16,9 @@
 #ifdef VERSION_F2   /* File 2's names for these */
 #define func_0017C448 sfxcnv_IsNeedUpdateTbl
 #endif
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_0017C650 sfxcnv_MakeColAdjTbl
+#endif
 #include "dw4/cri/sfx_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfx.h"
 

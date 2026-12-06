@@ -680,6 +680,11 @@ void func_00575F00(u8 *);
 s32 func_00575DC0(char *, u8 *);
 char *BsRouteCurrent(void);
 s32 url_ext_to_content_type(char *);
+#ifdef VERSION_F2
+/* File 2's lists name these two */
+#define func_005C5AD0 load_png_texture
+#define func_005C6420 load_bmp_texture
+#endif
 s32 func_005C5AD0(s32, s32, s32, s16 *, s16 *);
 s32 func_005C6420(s32, s32, s16 *, s16 *);
 

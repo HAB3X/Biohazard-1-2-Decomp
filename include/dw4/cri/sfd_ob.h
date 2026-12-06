@@ -801,7 +801,7 @@ int SFTIM_GetTimeSub(void *sfd, int *time, int *unit);
 int SFTIM_GetTime(void *sfd, int *time, int *unit);
 int SFTIM_ChkRegularTime(void *sfd, int *time, int *unit);
 int SFD_CmpTime(int num0, int den0, int num1, int den1);
-int SFD_SetExtClockFn(void *sfd, SfdExtClockFn get, int wrap, int ctx);
+int SFD_SetExtClockFn(void *sfd, SfdExtClockFn get);
 int SFD_SetUsrIsSkipFn(void *sfd, SfdIsSkipFn fn);
 int SFD_SetUsrTimeFn(void *sfd, SfdTimeFn fn);
 int SFD_UpdateTime(void *sfd);

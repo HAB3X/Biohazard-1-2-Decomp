@@ -41,6 +41,9 @@ typedef struct {
 void func_001AE430(s32 a, s32 b);
 void func_00195970(s32 state, s32 value);
 void func_0019CD60(s32 stage, s32 *tex);
+#ifdef VERSION_F2
+#define func_00574550 func_00575600     /* File 2's sprite call keeps its own address name */
+#endif
 void func_00574550(BSSPRITE *s);
 
 /* Draws a textured rectangle with the texture tex; the second corner's texels end one before u1 and v1. */

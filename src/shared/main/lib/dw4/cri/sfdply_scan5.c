@@ -15,6 +15,9 @@
 #ifdef VERSION_F2   /* File 2's names for these */
 #define func_001771B0 SFTMR_AddTsum
 #endif
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_0017E5B0 UTY_GetTmr
+#endif
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfdply_ob.h" /* Outbreak's layout */
 #include "dw4/cri/mwply_ob.h" /* Outbreak's layout */

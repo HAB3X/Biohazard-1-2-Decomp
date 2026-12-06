@@ -680,6 +680,50 @@ void func_001B0730(Slot1468 *m) {
     func_001B0A70(m);
 }
 
+s32 member_list_intersects_active_group_dup(Slot1468 *m);
+
+/* As func_001B0620, with the model's group shared when member_list_intersects_active_group_dup says so; then frees
+   what func_001B0730 frees. */
+void func_001B0780(Slot1468 *m) {
+    s32 i;
+    s32 g;
+    s32 shared;
+    s32 off;
+
+    if (m->buf == NULL) {
+        shared = 1;
+    } else {
+        if (member_list_intersects_active_group_dup(m) == 1) {
+            shared = 1;
+        } else {
+            shared = 0;
+        }
+        for (i = 0; i < m->nparts; i++) {
+            off = i * 0x98;
+            g = ((ModelPart *)(m->buf + off))->group;
+            if (g != -1 && g != 0) {
+                if (!shared) {
+                    func_0018BF70(g);
+                    func_001B0120(((ModelPart *)(m->buf + off))->group);
+                }
+                ((ModelPart *)(m->buf + off))->group = 0;
+            }
+        }
+        if (m->unk80C != 0) {
+            flReleaseInitMotionSetHandle(m->unk80C);
+            handle_table64_remove(m->unk80C);
+            m->unk80C = 0;
+        }
+        func_001B1BF0(m->buf);
+        m->buf = NULL;
+        m->nparts = 0;
+    }
+    if (shared != 1) {
+        func_001B0B30(m);
+    }
+    func_001B0A70(m);
+}
+
 void func_001B08C0(Slot1468 *m) {
     s32 i;
     s32 g;

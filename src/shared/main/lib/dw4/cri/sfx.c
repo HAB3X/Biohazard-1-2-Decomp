@@ -63,6 +63,28 @@ SfxHn *sfx_SearchFreeHn(void)  {
 void SFX_SetCcirFx(int value);
 
 // src: DW4 src/cri/sfx.c SFX_SetCnvTable
+/* Clears an SFX handle and carves its four conversion tables from the work. */
+void sfx_InitHn(SfxHn *hn, int work, int wksize) {
+    int base;
+
+    memset(hn, 0, 0x90);
+    base = (work + 31) & ~31;
+    hn->width = 0;
+    hn->height = 0;
+    hn->zscale = 1;
+    hn->used = 1;
+    hn->zoffset = 0;
+    hn->tblPtn = 0;
+    hn->tbl[0] = base;
+    hn->tbl[1] = base + 0x400;
+    hn->tbl[2] = base + 0x800;
+    hn->tbl[3] = base + 0xC00;
+    hn->work = work;
+    hn->wksize = wksize;
+    hn->f100 = -1;
+    hn->compo = 0;
+}
+
 void SFX_SetCnvTable(SfxHn *hn, int index, int value)  {
     SFXSET_SetTblPtn(hn, 100);
     hn->tbl[index] = value;

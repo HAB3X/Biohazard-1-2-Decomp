@@ -415,7 +415,12 @@ void func_00823FF0(int id, int kind, int flag, void *name, void *second) {
     if (n < 4) {
         if (flag != 0) {
             for (i = 0; D_00358F00[i].id != 999; i++) {
+#ifdef VERSION_F2
+                /* File 2 compares the two as signed bytes */
+                if ((s8)kind - 1 == (s8)D_00358F00[i].id) {
+#else
                 if ((u8)kind - 1 == D_00358F00[i].id) {
+#endif
                     D_008B4BB1[n][0] = D_00358F00[i].val;
                     break;
                 }

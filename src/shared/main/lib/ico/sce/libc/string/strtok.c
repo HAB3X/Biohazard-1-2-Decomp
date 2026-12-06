@@ -8,6 +8,9 @@
 #ifdef VERSION_F2   /* File 2's names for these */
 #define D_001EBD70 _impure_ptr
 #endif
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_0010C558 strtok_r
+#endif
 #include "ico/stdlib.h"
 #include "ico/string.h"
 #include "ico/reent.h"

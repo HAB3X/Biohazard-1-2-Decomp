@@ -830,6 +830,51 @@ u8 *func_001B4960(DrawList *dl, s32 glyph) {
     return start;
 }
 
+#ifdef NON_MATCHING   /* register use and the order of the set-up differ */
+/* Expands glyph g's 2-bit pixels to 4-bit ones at dst, turned a quarter when unk84 is set; returns the end. */
+u8 *func_001B4A60(DrawList *dl, u32 g, u8 *dst) {
+    u8 pix[20][20];
+    u8 rot[20][20];
+    s32 n;
+    u8 *src;
+    u16 *out;
+    s32 i;
+    s32 x;
+    u8 c;
+
+    out = (u16 *)dst;
+    src = D_0029CD80.font + g * D_0029CD80.glyphBytes;
+    n = (u32)(D_0029CD80.glyphSize * ((D_0029CD80.glyphSize + 3) & ~3)) >> 2;
+    if (dl->unk84 == 0) {
+        for (i = 0; i < n; i++) {
+            c = *src++;
+            *out++ = ((c & 0xC0) >> 6) | (c & 0x30) | ((c & 0xC) << 6) | ((c & 3) << 12);
+        }
+    } else {
+        for (i = 0; i < 20; i++) {
+            for (x = 0; x < 20; x += 4) {
+                c = *src++;
+                pix[i][x] = (c & 0xC0) >> 6;
+                pix[i][x + 1] = (c & 0x30) >> 4;
+                pix[i][x + 2] = (c & 0xC) >> 2;
+                pix[i][x + 3] = c & 3;
+            }
+        }
+        for (i = 0; i < 20; i++) {
+            for (x = 19; x >= 0; x--) {
+                rot[x][19 - i] = pix[i][x];
+            }
+        }
+        for (i = 0; i < 20; i++) {
+            for (x = 0; x < 20; x += 4) {
+                *out++ = rot[i][x] | (rot[i][x + 1] << 4) | (rot[i][x + 2] << 8) | (rot[i][x + 3] << 12);
+            }
+        }
+    }
+    return dst + D_0029CD80.uploadBytes;
+}
+#endif
+
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 /* GS packet: upload the glyph and draw it as a sprite at the list's position */
@@ -958,6 +1003,113 @@ void func_001B43C0(u8 *s) {
 }
 #endif
 
+extern u8 D_003065BB[];
+u8 *func_001B4A60(DrawList *dl, u32 glyph, u8 *dst);
+
+/* Expands the glyph pictures of s, one after another, into the buffer at p, and returns its new end. Dashes and
+   brackets are turned a quarter (unk84). */
+u8 *func_001B4600(char *s, u8 *p) {
+    DrawList *dl = &D_0029CCD0;
+    u32 c;
+    u32 g;
+    u8 c2;
+
+    if (D_003065BB[0] == 0) {
+        return p;
+    }
+    for (;;) {
+        dl->unk84 = 0;
+        c = (u8)*s++;
+        if (c == 0) {
+            break;
+        }
+        if (c == '\n') {
+            continue;
+        }
+        if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
+            c2 = *s++;
+            if (c2 == 0) {
+                break;
+            }
+            c = (c << 8) | c2;
+            if (c == 0x815B || c == 0x815C || c == 0x8160 || c == 0x8175 || c == 0x8176) {
+                dl->unk84 = 1;
+            }
+        } else {
+            c = func_001B5160((u8)c, dl->encoding);
+        }
+        g = func_001B50D0(c, dl->encoding);
+        if (g < dl->glyphs) {
+            p = func_001B4A60(dl, g, p);
+        }
+    }
+    return p;
+}
+
+u32 *func_001B55A0(u32 *p, s32 size);
+u32 *func_001B5860(DrawList *dl, u32 *p);
+u32 *func_001B58E0(DrawList *dl, u32 *p, u8 *glyph, s32 half);
+u32 *func_001B5BE0(u32 *p, u32 n);
+u8 *func_001B4960(DrawList *dl, s32 glyph);
+
+/* Draws s at the main list's pen without a shadow, if its buffer has room. A newline goes back to the starting x;
+   single-byte characters advance half a cell. */
+void func_001B47A0(char *s) {
+    u32 *p;
+    s32 x0;
+    s32 half;
+    DrawList *dl;
+    u32 *head;
+    u32 c;
+    u32 g;
+    u8 c2;
+
+    dl = &D_0029CD80;
+    if ((u32)D_0029CD80.unk50 < 0x170) {
+        return;
+    }
+    p = dl->ptr;
+    p = func_001B5BE0(func_001B5860(dl, func_001B55A0(p, dl->glyphSize)), (u32)p);
+    head = p;
+    dl->unk50 -= 0x170;
+    x0 = dl->x;
+    for (;;) {
+        if ((u32)dl->unk50 < 0x130) {
+            return;
+        }
+        c = (u8)*s++;
+        if (c == 0) {
+            break;
+        }
+        if (c == '\n') {
+            dl->x = x0;
+            dl->y += dl->size;
+            continue;
+        }
+        if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
+            c2 = *s++;
+            if (c2 == 0) {
+                break;
+            }
+            half = 0;
+            c = (c << 8) | c2;
+        } else {
+            c = func_001B5160((u8)c, dl->encoding);
+            half = 1;
+        }
+        g = func_001B50D0(c, dl->encoding);
+        if (g < (u32)dl->glyphs) {
+            p = func_001B58E0(dl, p, func_001B4960(dl, g), half);
+            dl->unk50 -= 0x120;
+            dl->count++;
+        }
+        dl->x += dl->size >> half;
+    }
+    p = func_001B5BE0(p, (u32)head);
+    dl->unk50 -= 0x10;
+    dl->ptr = p;
+}
+
 /* The glyph for a Unicode character: a 256-entry page table at the start of the font, then
    pages of 256 u16 glyph numbers (+1, 0 = none). Missing ones become '?' when the font has
    all of Unicode. */
@@ -1071,6 +1223,68 @@ void func_001B5F90(s32 clut) {
 
 void flSndOutputMode(u32 color) {
     D_00239F80->color = color;
+}
+
+/* Draws s at the main list's pen: with a shadow when the list is drawn straight (unk0), else glyph by glyph
+   while there is room. */
+void func_001B5FB0(char *s) {
+    s32 x0;
+    u32 *p;
+    s32 half;
+    DrawList *dl;
+    u32 c;
+    u32 g;
+    u8 c2;
+
+    dl = &D_0029CD80;
+    if (D_00306590.unk16 == 0 && D_00306590.unk2A == 0) {
+        return;
+    }
+    if (dl->unk0 != 0) {
+        flSetRenderState(0x5F, 5);
+        flSetRenderState(0x60, 0);
+        if (dl->unkA0 != 0) {
+            flSetRenderState(0x6C, 1);
+        } else {
+            flSetRenderState(0x6C, 0);
+        }
+        func_001B47A0(s);
+        return;
+    }
+    x0 = dl->x;
+    p = dl->ptr;
+    for (;;) {
+        c = (u8)*s++;
+        if (c == 0) {
+            break;
+        }
+        if (c == '\n') {
+            dl->x = x0;
+            dl->y += dl->size;
+            continue;
+        }
+        if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
+            c2 = *s++;
+            if (c2 == 0) {
+                break;
+            }
+            half = 0;
+            c = (c << 8) | c2;
+        } else {
+            c = func_001B5160((u8)c, dl->encoding);
+            half = 1;
+        }
+        g = func_001B50D0(c, dl->encoding);
+        if (g < (u32)dl->glyphs) {
+            if (dl->count >= dl->maxGlyphs) {
+                break;
+            }
+            p = func_001B58E0(dl, p, func_001B4960(dl, g), half);
+            dl->count++;
+        }
+        dl->x += dl->size >> half;
+    }
+    dl->ptr = p;
 }
 
 /* printf through func_001B5FB0. */

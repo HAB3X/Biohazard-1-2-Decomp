@@ -3,6 +3,10 @@
 #ifdef VERSION_F2   /* File 2's names for these */
 #define D_00277220 flACRVIEWPORT
 #endif
+#ifdef VERSION_F2   /* File 2's names for these */
+#define D_0023BA4C flViewportDX
+#define func_00196C20 flPS2SendRenderState_SCISSOR
+#endif
 #include "common.h"
 #include "ps2mem.h"
 #include "system.h"

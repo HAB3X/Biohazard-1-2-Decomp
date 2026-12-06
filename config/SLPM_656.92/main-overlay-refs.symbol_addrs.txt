@@ -46,3 +46,5 @@ D_48C024 = 0x00491364;            // submain bss (func_001B3400)
 D_00216C40 = 0x0021C510;          // main data (kata1, ascii2sjis_sce)
 // main's own function, which the demo and single lists name for their own targets
 func_001B43C0 = 0x001B5090; // type:func (identical code to File 1's)
+// the game overlay (load_asset_with_callback calls it)
+func_0065A2B0 = 0x0066B670;

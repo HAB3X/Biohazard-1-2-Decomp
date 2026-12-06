@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* The per-frame system step: set-up on the first frame, then each frame's work, flip and debug text. */
 #include "mh2/ee_stdarg.h"
 #include "system.h"
@@ -7,8 +8,22 @@
 #include "task.h"
 
 #include "object.h"
+#include "sprite2d.h"
 
-void func_001B2400(u32 a, f32 b);
+void func_001B2400(u32 m, f32 scale);
+
+typedef struct {
+    f32 v0[3], v1[3];
+} AxisLine;             /* 0x18 */
+
+typedef struct {
+    f32 x, y, z;
+} Xyz;
+
+extern AxisLine D_00216930[3];      /* the unit axes */
+void flSetRenderState(u32 state, u32 value);
+void func_001919D0(Mat44 *dst, s32 n);
+s32 func_00194960(WorldLine *l);
 
 extern f32 D_0023BB60;
 extern s32 D_0023BB64;
@@ -324,6 +339,38 @@ void func_001B2960(const char *fmt, ...) {
     p += vsprintf(p, fmt, ap);
     *p = 0;
     func_001B29F0(buf);
+}
+
+/* Draws the three axes of model matrix m, scale long, in red, green and blue. */
+void func_001B2400(u32 m, f32 scale) {
+    WorldLine l;
+    Mat44 world;
+    u32 i;
+
+    flSetRenderState(0x6C, 1);
+    func_001919D0(&world, 0);
+    flSetRenderState(0x1A, m);
+    for (i = 0; i < 3; i++) {
+        *(Xyz *)l.v0 = *(Xyz *)D_00216930[i].v0;
+        l.v0[0] *= scale;
+        l.v0[1] *= scale;
+        l.v0[2] *= scale;
+        *(Xyz *)l.v1 = *(Xyz *)D_00216930[i].v1;
+        switch (i) {
+        case 0:
+            l.color[0] = l.color[1] = 0x80FF0000;
+            break;
+        case 1:
+            l.color[0] = l.color[1] = 0x8000FF00;
+            break;
+        case 2:
+            l.color[0] = l.color[1] = 0x800000FF;
+            break;
+        }
+        l.color[1] |= 0x7F7F7F;
+        func_00194960(&l);
+    }
+    flSetRenderState(0x1A, (u32)&world);
 }
 
 /* Runs func_001B2400 with 20.0f on each of the model's entries. */

@@ -67,7 +67,8 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
 extern float Math_Sqrtf(float x);
 
 // src: SYPHON src/lib/libgcc/libgcc_2.c Math_AcosKernel
-float Math_AcosKernel(float x) __asm__("__ieee754_acosf");
+/* fdlibm's float arc cosine; the symbol lists call it Math_Atan2Kernel. */
+float Math_AcosKernel(float x) __asm__("Math_Atan2Kernel");
 
 float Math_AcosKernel(float x)  {
 	const float

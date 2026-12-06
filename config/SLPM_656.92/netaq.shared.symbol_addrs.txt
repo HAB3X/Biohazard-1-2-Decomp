@@ -131,3 +131,9 @@ func_0067D0C0 = 0x0068AA90;
 func_0067D110 = 0x0068AAE0;
 func_0067E0F0 = 0x0068B700;
 func_0067E290 = 0x0068B880;
+// File 2 twins of File 1's AQ functions and the symbols they and File 2's item code use (online branch)
+func_00823FF0 = 0x007D6830; // type:func
+D_00358F00 = 0x0035A080;
+D_008B4BB1 = 0x00866E31;
+D_008B4BB2 = 0x00866E32;
+D_0048BF60 = 0x004912A0;

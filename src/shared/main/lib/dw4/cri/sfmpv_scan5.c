@@ -58,6 +58,202 @@ int sfmpv_DetectTcErr(SfdPly *player, M2vPicAtr *pic);
 void sfmpv_DoReformTc(SfdPly *player, M2vPicAtr *pic, long long id, int flag);
 
 // src: DW4 src/cri/sfmpv.c SFMPV_Destroy
+extern int sfmpv_fps_round[];
+void func_0016DF30(int *src, int *dst);
+/* match: unprototyped, so sfmpv_DoReformTc passes its 64-bit PTS whole; sfmpv_Pts2Tc takes an int */
+void sfmpv_Pts2Tc();
+int UTY_MulDivRound(int a, int b, int c);
+extern int SFTIM_prate[];
+extern int sfmpv_conv_29_97[], sfmpv_conv_59_94[];
+void sfmpv_NextTc(SfdTimeCode *src, int rate, int drop, SfdTimeCode *dst);
+
+/* Whether pic's time code is not within condition 53's seconds after the last decoded frame's. */
+int sfmpv_DetectTcErr(SfdPly *player, M2vPicAtr *pic) {
+    SfdTimeCode tc;
+    int now;
+    int rate;
+    int start;
+    int span;
+
+    if (player->tim.best.valid == 0) {
+        return 0;
+    }
+    func_0016DF30((int *)pic, (int *)&tc);
+    SFTIM_Tc2Time(&tc, &now, &rate);
+    SFTIM_Tc2Time(&player->tim.best.tc, &start, &rate);
+    span = SFSET_GetCond(player, 53) * rate;
+    if (now <= start) {
+        return 1;
+    }
+    if (now < start + span) {
+        return 0;
+    }
+    return 1;
+}
+
+/* Replaces pic's time code: from the PTS when asked and present, else the one after the last decoded frame's, or
+   that one with the temporal reference unwrapped; zeroed with nothing decoded and no seek record. */
+void sfmpv_DoReformTc(SfdPly *player, M2vPicAtr *pic, long long pts, int flag) {
+    int rate = pic->frame_rate_code;
+    int tmpref = pic->temporal_reference;
+    int drop = pic->drop_frame_flag;
+    SfdTimeCode *last = &player->tim.best.tc;
+    int *valid = &player->tim.best.valid;
+    SfdTimeCode tc;
+
+    if (flag != 0 && pts >= 0) {
+        sfmpv_Pts2Tc(pts, rate, drop, tmpref, &tc);
+        pic->time_code_hours = tc.hour;
+        pic->time_code_minutes = tc.minute;
+        pic->time_code_seconds = tc.second;
+        pic->time_code_pictures = tc.frame;
+    } else if (*valid == 0) {
+        if (player->see.rec == 0) {
+            pic->drop_frame_flag = 0;
+            pic->time_code_hours = 0;
+            pic->time_code_minutes = 0;
+            pic->time_code_seconds = 0;
+            pic->time_code_pictures = 0;
+        }
+    } else if (flag != 0) {
+        sfmpv_NextTc(last, rate, drop, &tc);
+        pic->time_code_hours = tc.hour;
+        pic->time_code_minutes = tc.minute;
+        pic->time_code_seconds = tc.second;
+        pic->time_code_pictures = tc.frame;
+    } else {
+        pic->time_code_hours = last->hour;
+        pic->time_code_minutes = last->minute;
+        pic->time_code_seconds = last->second;
+        pic->time_code_pictures = last->frame;
+        pic->temporal_reference = tmpref + (last->add - tmpref + 0x337) / 1024 * 1024;
+    }
+}
+
+/* The time code of the time pts (in 1/22500000 s) less tmpref frames, at frame rate `prate`; drop-frame codes at
+   29.97 and 59.94 use the tables of frames per hour, ten minutes and minute. */
+void sfmpv_Pts2Tc(int pts, int prate, int drop, int tmpref, SfdTimeCode *tc) {
+    int rate = SFTIM_prate[prate];
+    int rnd = sfmpv_fps_round[prate];
+    int *tbl;
+    int fno;
+    int hour;
+    int ten;
+    int min;
+    int sec;
+    int frm;
+    int sec_tot;
+    int min_tot;
+
+    fno = UTY_MulDivRound(pts, rate, 22500000) - tmpref;
+    fno = (fno < 0) ? 0 : fno;
+    if (drop != 0 && (rate == 29970 || rate == 59940)) {
+        tbl = (rate == 29970) ? sfmpv_conv_29_97 : sfmpv_conv_59_94;
+        hour = fno / tbl[0];
+        fno = fno % tbl[0];
+        ten = fno / tbl[1];
+        fno = fno % tbl[1];
+        if (fno < tbl[2]) {
+            min = 0;
+            sec = fno / tbl[5];
+            frm = fno % tbl[5];
+        } else {
+            fno -= tbl[2];
+            min = fno / tbl[3] + 1;
+            fno = fno % tbl[3];
+            if (fno < tbl[4]) {
+                sec = 0;
+                frm = fno + tbl[7];
+            } else {
+                fno -= tbl[4];
+                sec = fno / tbl[5] + 1;
+                frm = fno % tbl[5];
+            }
+        }
+        min += tbl[6] * ten;
+    } else {
+        sec_tot = fno / rnd;
+        frm = fno % rnd;
+        min_tot = sec_tot / 60;
+        sec = sec_tot % 60;
+        hour = min_tot / 60;
+        min = min_tot % 60;
+    }
+    tc->hour = hour;
+    tc->minute = min;
+    tc->second = sec;
+    tc->frame = frm;
+}
+
+/* The time code of the frame after src, at frame rate `rate`; drop-frame codes skip frames 0 and 1 of a minute. */
+void sfmpv_NextTc(SfdTimeCode *src, int rate, int drop, SfdTimeCode *dst) {
+    int round;
+    int frame;
+    int hour;
+    int minute;
+    int second;
+
+    round = sfmpv_fps_round[rate];
+    frame = src->frame + src->add + 1;
+    hour = src->hour;
+    minute = src->minute;
+    second = src->second;
+    second += frame / round;
+    frame %= round;
+    minute += second / 60;
+    second %= 60;
+    hour += minute / 60;
+    minute %= 60;
+    if (drop != 0 && second == 0 && minute % 10 != 0 && (frame == 0 || frame == 1)) {
+        frame = 2;
+    }
+    dst->hour = hour;
+    dst->minute = minute;
+    dst->second = second;
+    dst->frame = frame;
+}
+
+/* Records the first picture's time code (its temporal reference left out) as the stream's start, once. */
+/* likely: sfmpv_SetHeadTtu (high; DW4's body, taking the time code from func_0016DF30) */
+void func_0016DD78(SfdPly *player, M2vPicAtr *pic) {
+    SfdTimeRec *state = &player->tim.state;
+    SfdTimeCode tc;
+    int time;
+    int unit;
+
+    if (state->valid != 0) {
+        return;
+    }
+    func_0016DF30((int *)pic, (int *)&tc);
+    tc.add = 0;
+    SFTIM_Tc2Time(&tc, &time, &unit);
+    state->tc = tc;
+    state->time = time;
+    state->unit = unit;
+    state->valid = 1;
+}
+
+/* Records the decoded picture's time since the stream's start, and keeps the latest one. */
+/* likely: sfmpv_SetDecTtu (high; DW4's body, taking the time code from func_0016DF30) */
+void func_0016DE20(SfdPly *player, M2vPicAtr *pic) {
+    SfdTimeRec *state = &player->tim.state;
+    SfdTimeRec *cur = &player->tim.cur;
+    SfdTimeRec *best = &player->tim.best;
+    SfdTimeCode tc;
+    int time;
+    int unit;
+
+    func_0016DF30((int *)pic, (int *)&tc);
+    SFTIM_Tc2Time(&tc, &time, &unit);
+    cur->tc = tc;
+    cur->time = time - state->time;
+    cur->valid = 1;
+    cur->unit = unit;
+    if (cur->time >= best->time) {
+        *best = *cur;
+    }
+}
+
 int SFMPV_Destroy(SfdPly *player)  {
     SfdMpv *mpv = player->trn[2].hn.mpv;
     void *dec = mpv->handle;
