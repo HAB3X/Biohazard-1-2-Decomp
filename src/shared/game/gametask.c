@@ -314,8 +314,8 @@ void func_001ADC30(s32 a);
 void func_00349E20(void);
 void Script_RunRoomStart(void);
 void func_005D2920(s16 a);
-void func_005BF6E0();           /* (s16, unused: one call passes nothing) */
-void func_005BDC20(void);
+void Msg_ShowNext();           /* (s16, unused: one call passes nothing) */
+void Msg_Finish(void);
 void func_00349B40(void);
 void func_005BDC80(void);
 s32 func_001AF500(void);
@@ -340,7 +340,7 @@ void func_001AFBB0(void);
 void func_00639180(void);
 void func_00561870(void);
 void func_0067B2C0(void);
-void func_0065A9A0(void);
+void Script_RunRoomRoutine1(void);
 void func_00574B40(void);
 void func_001D7150(void);
 void func_001D76A0(void);
@@ -364,7 +364,7 @@ void func_00639100(DrawObjFull *obj);
 /* Entering a room: its data, then everything in it. */
 void func_001AC9F0(void);
 
-void func_0065A620(void);
+void Script_StartIdleThreads(void);
 void func_005BB2D0(u8 room, u8 a, u8 b);
 void func_001D7320(void);
 void func_005BB5A0(s32 slot, DrawObjFull *obj);
@@ -377,8 +377,8 @@ void func_005A9C70(void);
 void func_001D6960(void);
 void func_005BAED0(void);
 void Players_RoomStart(void);
-void func_00561570(void);
-void func_0067B1F0(void);
+void ItemObj_RemakeRoom(void);
+void RoomObj_SetUpRoom(void);
 void func_00546E30(void);
 void func_001B7D60(void);
 void func_001AF190(void);
@@ -404,7 +404,7 @@ void func_005BB710(s32 slot, DrawObjFull *obj);
 void func_001B0E90(void);
 void func_001B2CC0(void);
 void func_003419C0(void);
-void func_006880C0(void);
+void Enemy_SaveRoomToSets(void);
 void func_00652360(void);
 void func_005BAF70(void);
 void func_005BAFB0(s32 keep);
@@ -776,7 +776,7 @@ void func_005D2A90(void) {
             break;
         }
         while (D_0023BD7C != D_0023BD78) {
-            func_005BF6E0(D_0023BD7C);
+            Msg_ShowNext(D_0023BD7C);
         }
         g->unk28 = 0;
         g->unkCA = 0;
@@ -787,8 +787,8 @@ void func_005D2A90(void) {
         if (func_001ADBA0(1) != 0) {
             D_00306590.unk3C = 1;
             if (D_0023BD7C != D_0023BD78) {
-                func_005BF6E0(D_0023BD7C);
-                func_005BDC20();
+                Msg_ShowNext(D_0023BD7C);
+                Msg_Finish();
                 func_00349B40();
             }
             g->step++;
@@ -1011,7 +1011,7 @@ void func_005BA9D0(void) {
     func_001D7720();
     func_00688640();
     load_asset_with_callback();
-    func_0065A9A0();
+    Script_RunRoomRoutine1();
     func_001D7090();
     func_00574B40();
     func_001D7150();
@@ -1098,7 +1098,7 @@ void func_005BAB70(void) {
     func_001AB8E0();
     func_005BB840();
     func_001D4C40();
-    func_0065A620();
+    Script_StartIdleThreads();
     func_005BB2D0(D_00306590.unk1A, D_00306590.unk1C, D_00306590.unk1E);
     func_001D7320();
     for (i = 0, obj = D_00476DD0; i < (s32)D_0023BE14; i++, obj++) {
@@ -1126,8 +1126,8 @@ void func_005BAC20(void) {
     func_005BAED0();
     flCompact();
     Players_RoomStart();
-    func_00561570();
-    func_0067B1F0();
+    ItemObj_RemakeRoom();
+    RoomObj_SetUpRoom();
     func_00651340();
     Players_Update();
     func_00346810();
@@ -1172,7 +1172,7 @@ void func_005BAD50(void) {
         o->visible = 0;
     }
     D_00470090[1] = 0;
-    func_006880C0();
+    Enemy_SaveRoomToSets();
     func_00652360();
     if (D_0023BB98 == 1) {
         func_005BAF70();
@@ -1245,7 +1245,7 @@ s32 func_005BC430(void) {
     s32 j;
 
     if (D_0035FFD0.kind == 1) {
-        func_005BCEA0(0);
+        Msg_LoadShown(0);
         return 0;
     }
     if (func_005BCD80() != 0) {
@@ -1815,7 +1815,7 @@ s32 func_005BDA70(void) {
         }
         func_001AD420(1);
         func_001AD420(2);
-        func_005BF6E0();
+        Msg_ShowNext();
         if (D_0035FFD0.item == 0) {
             D_0035FFD0.owner = 0;
         } else {
@@ -1859,7 +1859,7 @@ void func_005BC140(void) {
         D_0048BF60.unkCA = 0;
         return;
     }
-    func_005BF6E0(D_0023BD7C);
+    Msg_ShowNext(D_0023BD7C);
     D_0048BF60.unk28 = 1;
     D_0048BF60.unkCA = 1;
     func_005C05B0();
@@ -2055,7 +2055,7 @@ void func_005CE2F0(void) {
         func_005CE710(2);
         AdxDelete__Fv();
         func_001B2C90();
-        func_005811A0();
+        ItemSlot_ClearAllReservations();
         func_0064F8C0();
         break;
     }

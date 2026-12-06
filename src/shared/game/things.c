@@ -134,18 +134,18 @@ s8 func_006BC9D0(Thing *t);
 void func_0060F2B0(void);
 void func_0060F2C0(void);
 void func_00577060(EnemySet *e, s16 i, u8 *timer);
-void func_0062CB30(Thing *t);
+void Char_UpdateMatrix(Thing *t);
 void func_00346B90(Thing *t);
-void func_005A9AC0(Thing *t);
-void func_005E5AF0(Thing *t, f32 *p, s32 want);
+void Char_MoveCollSphere(Thing *t);
+void Char_FindFloor(Thing *t, f32 *p, s32 want);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-s32 func_00634640(DrawObjFull *o, s32 a);
+s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 s32 func_00636F60(DrawObjFull *o);
 u8 func_005797A0(Thing *t, s8 p);
-f32 func_005794A0(Thing *t, s8 p);
-f32 func_00579870(Thing *t, s8 n);
+f32 Thing_MeasurePlayerDistance(Thing *t, s8 p);
+f32 Thing_MeasureNpcDistance(Thing *t, s8 n);
 s32 Thing_IsInView(Thing *t, f32 *to, u32 range);
 void Coll_PutOnFloor(const f32 *p, f32 *m, s32 want);
 u32 flConvertRtoS(f32 rad);
@@ -175,7 +175,7 @@ u8 func_0068E0F0(Thing *t);
 void func_0068E200(Thing *t);
 s8 func_0055C030(Thing *t, f32 speed);
 u16 func_0055D050(Thing *t, u16 id);
-u16 func_005796E0(Thing *t, s8 p);
+u16 Thing_GetPlayerDirection(Thing *t, s8 p);
 s32 func_0068E9D0(Thing *t);
 u16 func_006038B0(Thing *t, Thing *target);
 s16 func_00603420(void);
@@ -657,7 +657,7 @@ void func_006897A0(void) {
             D_0071A030[t->set].unk45 &= ~0x10;
             ((void (*)(Thing *, u8))t->update)(t, t->set);
             if (!(t->unkC94 & 4)) {
-                func_0062CB30(t);
+                Char_UpdateMatrix(t);
             }
             if (t->unkC8B == 0) {
                 t->unkC8B = 1;
@@ -679,14 +679,14 @@ s16 S16_ClampAbs(s16 v, s16 lim) {
     }
 }
 
-/* Whether t notices o: not when o is out of play (func_00634640, func_00636F60, status 8) or range
+/* Whether t notices o: not when o is out of play (Char_IsOutOfGame, func_00636F60, status 8) or range
    is 0; o within far, in t's view of range, and seen (func_005797A0) unless near (300) with
    status 0x20000000. */
 s8 Thing_Notices(Thing *t, void *p, s32 range, s32 b, f32 far) {
     DrawObjFull *o = p;
     f32 d;
 
-    if (func_00634640(o, 0)) {
+    if (Char_IsOutOfGame(o, 0)) {
         return 0;
     }
     if (o->unkBA0 & 8) {
@@ -700,10 +700,10 @@ s8 Thing_Notices(Thing *t, void *p, s32 range, s32 b, f32 far) {
     }
     switch (o->type) {
     case 0:
-        d = func_005794A0(t, o->kind);
+        d = Thing_MeasurePlayerDistance(t, o->kind);
         break;
     case 1:
-        d = func_00579870(t, o->kind);
+        d = Thing_MeasureNpcDistance(t, o->kind);
         break;
     }
     if (!(far < d)) {
@@ -800,7 +800,7 @@ void func_00606150(Thing *t, s8 *s) {
     f32 w[3];
     u8 kind;
 
-    func_005E5AF0(t, t->pos, 0xFF);
+    Char_FindFloor(t, t->pos, 0xFF);
     if (t->unk174 == 1) {
         t->unk170 = Coll_GetFloorHeight(t->pos, &kind, 1);
     }
@@ -871,11 +871,11 @@ s32 Thing_PickTarget(Thing *t, s32 range) {
     if (D_0023BEEC == 0) {
         t->target = D_00476DD0[D_0023BEF0];
         t->unkBD8 = func_00579660(t, D_00476DD0[D_0023BEF0][3]);
-        t->unkBD4 = func_005794A0(t, D_00476DD0[D_0023BEF0][3]);
+        t->unkBD4 = Thing_MeasurePlayerDistance(t, D_00476DD0[D_0023BEF0][3]);
     } else {
         t->target = D_003E8230[D_0023BEF0];
         t->unkBD8 = func_005799C0(t, D_003E8230[D_0023BEF0][3]);
-        t->unkBD4 = func_00579870(t, D_003E8230[D_0023BEF0][3]);
+        t->unkBD4 = Thing_MeasureNpcDistance(t, D_003E8230[D_0023BEF0][3]);
     }
     t->unkC94 |= 0x800;
     return 1;
@@ -1068,7 +1068,7 @@ void func_0060DE90(Thing *t, s32 a) {
     func_006352F0(p);
 }
 
-/* The things' moves: carried (0x54A bit 5) or into the walls (func_005A9AC0), then their floor
+/* The things' moves: carried (0x54A bit 5) or into the walls (Char_MoveCollSphere), then their floor
    (kinds 1, 0x29 and 0x2D their own way). */
 void func_00606030(void) {
     Thing *t;
@@ -1080,7 +1080,7 @@ void func_00606030(void) {
             t->pos[1] += t->unkB28[1];
             t->pos[2] += t->unkB28[2];
         } else {
-            func_005A9AC0(t);
+            Char_MoveCollSphere(t);
         }
         switch (t->kind) {
         case 1:
@@ -1093,7 +1093,7 @@ void func_00606030(void) {
             func_00606150(t, (s8 *)t + 0xD24);
             break;
         default:
-            func_005E5AF0(t, t->pos, 0xFF);
+            Char_FindFloor(t, t->pos, 0xFF);
             if (t->unk174 == 1) {
                 t->unk170 = Coll_GetFloorHeight(t->pos, &kind, 1);
             }
@@ -1243,7 +1243,7 @@ s32 func_0060E0D0(Thing *t, u16 *list) {
 
 /* The direction from player target to t (the relation table's, turned round). */
 s16 func_00603990(Thing *t, Thing *target) {
-    return (s16)func_005796E0(t, (s8)target->kind) ^ -0x8000;
+    return (s16)Thing_GetPlayerDirection(t, (s8)target->kind) ^ -0x8000;
 }
 
 /* Clears o's unkFD0, unkFD2 and unkFD3 and counts unk1150 up. */
@@ -1294,7 +1294,7 @@ s32 func_00679430(Thing *t) {
    quarter turn. */
 #ifdef NON_MATCHING /* the original keeps the angle in a0 and the heading term in v0 (4 off) */
 u16 func_006038B0(Thing *t, Thing *target) {
-    u16 a = func_005796E0(t, (s8)target->kind);
+    u16 a = Thing_GetPlayerDirection(t, (s8)target->kind);
 
     return (s16)a - (t->rot[1] - 0x4000);
 }

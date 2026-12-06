@@ -78,6 +78,73 @@ void func_00550C90(ScreenWork *w) {
     }
 }
 
+/* The wheel screen's work: how many entries it has, the one picked, and its elements. */
+typedef struct {
+    u8 unk0[0x260];
+    s32 count;              /* 0x260 */
+    s32 cur;                /* 0x264 */
+    u8 unk268[0x998 - 0x268];
+    UiElem elems[0x64];     /* 0x998 */
+} WheelWork;
+
+/* Where the 0x23 shown entries go: x, y, width and height. */
+extern s16 D_005593B0[];
+extern s16 D_00559400[];
+extern s16 D_00559450[];
+extern s16 D_005594A0[];
+
+/* Lays the wheel out from the picked entry (those off screen hidden, the picked one in its own colour), and
+   shows the entry before it when it reaches onto the screen. Static: func_0055AAF0 keeps w in t9 over it. */
+static void func_0055A1B0(WheelWork *w) {
+    UiElem *e;
+    s32 i;
+    s32 k;
+    s16 *x;
+    s16 *y;
+    s16 *wd;
+    s16 *ht;
+
+    k = w->cur;
+    x = D_005593B0;
+    y = D_00559400;
+    wd = D_00559450;
+    ht = D_005594A0;
+    for (i = 0; i < 0x23; i++) {
+        e = &w->elems[k];
+        if (e->used != 0) {
+            e->visible = 1;
+            e->bx = *x++;
+            e->by = *y++;
+            e->bw = *wd++;
+            e->bh = *ht++;
+            if (e->bx < 0) {
+                if (e->bx + e->bw <= 0) {
+                    e->visible = 0;
+                }
+            } else if (e->bx >= 0x280) {
+                e->visible = 0;
+            }
+            if (k == w->cur) {
+                e->color = -1;
+            } else {
+                e->color = 0xFF808080;
+            }
+            k++;
+            if (k == 0x23) {
+                k = 0;
+            }
+        }
+    }
+    k = w->cur - 1;
+    if (k >= 0) {
+        e = &w->elems[k];
+        if (e->bx + e->bw > 0 && e->used == 1) {
+            e->visible = 1;
+            e->color = 0xFF808080;
+        }
+    }
+}
+
 /* Fades element 0x24 or 0x25 in and out (as func_005440C0). */
 void func_0055A8A0(UiElem *e, s32 n) {
     if (n == 0x24 || n == 0x25) {
@@ -117,6 +184,36 @@ void func_0055A8A0(UiElem *e, s32 n) {
         }
         e->color = (e->alpha << 24) | 0xFFFFFF;
     }
+}
+
+/* Lays the wheel out, then shows entries 0x24 on for as many as there are, 0x23-0x3D, and hides 0x3E-0x63
+   and the two fading ones (0x24, 0x25). */
+void func_0055AAF0(WheelWork *w) {
+    s32 i;
+    UiElem *e;
+
+    func_0055A1B0(w);
+    e = &w->elems[0x24];
+    for (i = 0; i < w->count; i++, e++) {
+        e->visible = 1;
+    }
+    for (; i < 0x23; i++, e++) {
+        e->visible = 0;
+    }
+    for (; i < 0x3B; i++, e++) {
+        e->visible = 1;
+    }
+    e = &w->elems[0x3E];
+    for (i = 0x3E; i < 0x63; i++, e++) {
+        e->visible = 0;
+    }
+    w->elems[0x63].visible = 0;
+    e = &w->elems[0x23];
+    for (i = 0x23; i < 0x3E; i++, e++) {
+        e->visible = 1;
+    }
+    w->elems[0x24].visible = 0;
+    w->elems[0x25].visible = 0;
 }
 
 /* The same for element 0x18 or 0x19. */

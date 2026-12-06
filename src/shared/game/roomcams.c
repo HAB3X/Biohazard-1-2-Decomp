@@ -35,7 +35,7 @@ typedef struct {
 } RoomCamDef;
 
 typedef struct RoomCam {
-    u8 off;             /* 0x000 */
+    u8 on;              /* 0x000: taken into the choice (script ops 0x10-0x12) */
     u8 type;            /* 0x001 */
     u8 unk2;
     u8 unk3;            /* 0x003 */
@@ -173,7 +173,7 @@ extern f32 D_00239EAC;
 
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *d, const void *s, u32 n);
-void func_0058DE60(RoomCamFile *f);
+void RoomCam_SetUp(RoomCamFile *f);
 void RoomCam_CalcEnd(RoomCam *c, s32 which);
 void func_00341140(f32 *a, f32 *b, f32 *c, f32 *out);
 void func_00340410(f32 *out, const f32 *a, const f32 *b);
@@ -187,10 +187,8 @@ f32 func_00341550(f32 from, f32 to, f32 t, f32 ease);
 f32 func_00590AE0(f32 lens);
 
 /* Sets the room's cameras up from f. */
-/* likely: RoomCam_SetUp (high; builds the room cameras D_003AEF50 from the room data;
-   not applied: another overlay has its own function at this address) */
 #ifdef NON_MATCHING /* first draft; 155 instructions differ (original: 338) */
-void func_0058DE60(RoomCamFile *f) {
+void RoomCam_SetUp(RoomCamFile *f) {
     RoomCams *t = &D_003AEF50;
     u16 n;
     u16 i;
@@ -233,7 +231,7 @@ void func_0058DE60(RoomCamFile *f) {
         case 8:
         case 9:
             c = &t->cams[i];
-            c->off = 0;
+            c->on = 0;
             c->type = d->type;
             c->unk4[0] = d->unkC[0];
             c->unk4[1] = d->unkC[1];
@@ -374,7 +372,7 @@ s32 UnitNormalVectorCCW(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
 }
 
 /* Whether p is in front of the plane through q with normal n. */
-s32 func_0058F6C0(f32 *p, f32 *q, f32 *n) {
+s32 Plane_IsInFront(f32 *p, f32 *q, f32 *n) {
     f32 w[4];
 
     func_00340410(w, p, q);
@@ -392,27 +390,27 @@ s8 RoomCam_IsPlayerInside(u16 i, RoomCam *c) {
     DrawObjFull *p = &D_00476DD0[D_003AEF50.unk24];
 
     CAM_FACE(0, 0, 3, 1);
-    if (func_0058F6C0(pt.v, q[0].v, n[0])) {
+    if (Plane_IsInFront(pt.v, q[0].v, n[0])) {
         return 0;
     }
     CAM_FACE(1, 0, 1, 4);
-    if (func_0058F6C0(pt.v, q[1].v, n[1])) {
+    if (Plane_IsInFront(pt.v, q[1].v, n[1])) {
         return 0;
     }
     CAM_FACE(2, 0, 4, 3);
-    if (func_0058F6C0(pt.v, q[2].v, n[2])) {
+    if (Plane_IsInFront(pt.v, q[2].v, n[2])) {
         return 0;
     }
     CAM_FACE(3, 6, 7, 5);
-    if (func_0058F6C0(pt.v, q[3].v, n[3])) {
+    if (Plane_IsInFront(pt.v, q[3].v, n[3])) {
         return 0;
     }
     CAM_FACE(4, 6, 2, 7);
-    if (func_0058F6C0(pt.v, q[4].v, n[4])) {
+    if (Plane_IsInFront(pt.v, q[4].v, n[4])) {
         return 0;
     }
     CAM_FACE(5, 6, 5, 2);
-    return func_0058F6C0(pt.v, q[5].v, n[5]) == 0;
+    return Plane_IsInFront(pt.v, q[5].v, n[5]) == 0;
 }
 #endif
 
@@ -653,10 +651,8 @@ void RoomCam_SetPath(RoomCam *c) {
    zone our player is in, keeping the current one among equals); a new camera waits up to 8
    frames when it ranks below the old one, then gets its lights, the room parts it shows and its
    switches, and starts by its type. */
-/* likely: RoomCam_Choose (high; once a frame picks the room camera by priority and zone;
-   not applied: another overlay has its own function at this address) */
 #ifdef NON_MATCHING /* first draft; File 1: 133 instructions differ (original: 228), File 2: 135 instructions differ (original: 231) */
-void func_0058E7B0(void) {
+void RoomCam_Choose(void) {
     RoomCams *t = &D_003AEF50;
     RoomCam *c;
     u16 i;
@@ -674,7 +670,7 @@ void func_0058E7B0(void) {
     } else {
         for (i = 0, best = sel; i < t->count; i++) {
             c = &t->cams[i];
-            if (c->off == 0 || RoomCam_IsPlayerInside(i, c) != 1) {
+            if (c->on == 0 || RoomCam_IsPlayerInside(i, c) != 1) {
                 continue;
             }
             if (best == 0xFF) {

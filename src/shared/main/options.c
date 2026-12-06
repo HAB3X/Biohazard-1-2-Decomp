@@ -273,6 +273,23 @@ s32 func_001AD350(s32 n, s32 vol) {
 }
 
 /* SE volume (0-7) */
+#ifdef VERSION_F2
+void func_001B6DA0(s32 vol) {
+    s32 i;
+
+    for (i = 1; i < 3; i++) {
+        func_001AD350(i, (s32)(127.0f * ((f32)vol / 7.0f)));
+    }
+}
+
+/* BGM volume (0-7); File 2 sets the streams' volume here */
+void func_001B6E30(s32 vol) {
+    f32 f = (f32)vol / 7.0f;
+
+    func_001AC160(-1, (s32)(256.0f * f));
+    func_001AD350(0, (s32)(127.0f * f));
+}
+#else
 void func_001B6DA0(s32 vol) {
     f32 f = (f32)vol / 7.0f;
     s32 i;
@@ -287,6 +304,7 @@ void func_001B6DA0(s32 vol) {
 void func_001B6E30(s32 vol) {
     func_001AD350(0, (s32)(127.0f * ((f32)vol / 7.0f)));
 }
+#endif
 
 void func_001B69C0(void) {
     func_001AC160(-1, (s32)(256.0f * (D_00306590.seVol / 7.0f)));
@@ -936,6 +954,11 @@ s32 func_001AD570(s32 n, s32 what) {
     return r;
 }
 
+#ifdef VERSION_F2   /* File 2's callers go through its wrapper (stubs.c) */
+s32 func_001B98E0(s32 n, s32 fid, s32 ptid);
+#define func_001ACCC0 func_001B98E0
+#endif
+
 /* Plays music `bgm` on stream n; if it's already playing (paused), fades it back in. */
 s32 func_001B87F0(s32 n, s32 bgm, s32 c) {
     s32 r;
@@ -959,6 +982,10 @@ s32 func_001B87F0(s32 n, s32 bgm, s32 c) {
     }
     return 0;
 }
+
+#ifdef VERSION_F2
+#undef func_001ACCC0
+#endif
 
 /* Starts file `fid` of partition ptid (0 if negative) on stream n at its set volume. */
 s32 func_001ACCC0(s32 n, s32 fid, s32 ptid) {

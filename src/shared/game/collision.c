@@ -75,7 +75,7 @@ typedef struct {
 } GridCell;
 
 /* The probes of func_0054BF70 round the next cell boundary: blocked (2 and up) or not. */
-#define GRID_BLOCKED(c, q, floor) (func_0067E790(c, q, floor) >= 2)
+#define GRID_BLOCKED(c, q, floor) (RoomObj_ProbeGridFor(c, q, floor) >= 2)
 
 /* The head every character and thing shares. */
 typedef struct {
@@ -130,10 +130,10 @@ s32 func_005E55D0(CollSweep *s, const f32 *n, const f32 *p, f32 *out);
 void func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
 s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n);
 s8 func_005E8180(CollSweep *s, f32 *out, s8 k);
-s8 func_0067E490(GridCell *c, const f32 *p);
-s8 func_0067E570(GridCell *c, const f32 *p);
-s8 func_0067E790(GridCell *c, const f32 *p, s8 floor);
-void func_0067DA50(s8 *floor, const f32 *p);
+s8 RoomObj_GetCell(GridCell *c, const f32 *p);
+s8 RoomObj_ProbeGrid(GridCell *c, const f32 *p);
+s8 RoomObj_ProbeGridFor(GridCell *c, const f32 *p, s8 floor);
+void RoomObj_FindUnder(s8 *floor, const f32 *p);
 
 /* Whether p is over grid 1 (in x/z). */
 s32 Coll_IsOverGrid1(const f32 *p) {
@@ -387,7 +387,7 @@ s32 Coll_Grid1CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
 /* The same for grid 0, in steps of 0.4 cells. */
 /* likely: Coll_Grid0CellsOnSegment (high; the grid 0 cells a segment crosses;
    not applied: another overlay has its own function at this address) */
-s32 func_00549610(const f32 *from, const f32 *to, s32 **out) {
+s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
     f32 step;
     s32 cx;
     f32 v[3];
@@ -582,7 +582,7 @@ s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mas
 
     end = *(Vec3 *)to;
     *kind = 0;
-    n = func_00549610(from, &end.x, cells);
+    n = Coll_Grid0CellsOnSegment(from, &end.x, cells);
     cells[n] = D_0070E6D0;
     for (i = 0; i < n + 1; i++) {
         if (func_00549020((CollTri **)cells[i], from, &end.x, &tmp.x, normal, mask, b, &k)) {
@@ -598,12 +598,12 @@ s32 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mas
 /* Whether anything blocks from-to on grid 0 (or among the objects' triangles). */
 /* likely: Coll_IsBlockedOnGrid0 (high; whether anything on grid 0 or the object triangles blocks a segment;
    not applied: another overlay has its own function at this address) */
-s8 func_00549860(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which) {
+s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which) {
     s32 *cells[256];
     s32 n;
     s32 i;
 
-    n = func_00549610(from, to, cells);
+    n = Coll_Grid0CellsOnSegment(from, to, cells);
     cells[n] = D_0070E6D0;
     for (i = 0; i < n + 1; i++) {
         if (func_00549930((CollTri **)cells[i], from, to, kind, a, which)) {
@@ -1508,7 +1508,7 @@ void func_0054BF70(f32 *to, f32 *from, f32 *out) {
         *(Vec3f *)out = *(Vec3f *)to;
         return;
     }
-    if (D_0023BF48 != 0 && !(from[1] - D_00395EA0.y <= 50.0f) && func_0067E490(&cell, from) == 1) {
+    if (D_0023BF48 != 0 && !(from[1] - D_00395EA0.y <= 50.0f) && RoomObj_GetCell(&cell, from) == 1) {
         lift = 1;
         r = 20.0f;
     }
@@ -1522,11 +1522,11 @@ void func_0054BF70(f32 *to, f32 *from, f32 *out) {
     e[0] = from[0] + dir[0] * r;
     e[1] = from[1];
     e[2] = from[2] + dir[2] * r;
-    if (func_0067E570(&cell, e) >= 2) {
+    if (RoomObj_ProbeGrid(&cell, e) >= 2) {
         best = 10000;
         *(Vec3f *)out = *(Vec3f *)to;
         side = -1;
-        k = func_0067D8B0(cell.x, cell.z);
+        k = RoomObj_AtCell(cell.x, cell.z);
         if (k < 0) {
             return;
         }
@@ -1559,7 +1559,7 @@ void func_0054BF70(f32 *to, f32 *from, f32 *out) {
     }
     if (to[0] + r < D_00395EA0.x || !(to[0] - r < D_00395EA0.x + 50.0f * D_00395EA0.w) || to[2] + r < D_00395EA0.z ||
         !(to[2] - r < D_00395EA0.z + 50.0f * D_00395EA0.d)) {
-        if (lift != 0 && func_0067E570(&cell, to) == 3) {
+        if (lift != 0 && RoomObj_ProbeGrid(&cell, to) == 3) {
             *(Vec3f *)out = *(Vec3f *)from;
         } else {
             *(Vec3f *)out = *(Vec3f *)to;
@@ -1587,7 +1587,7 @@ void func_0054BF70(f32 *to, f32 *from, f32 *out) {
     e[2] = 0.0f;
     e[0] = 0.0f;
     e[1] = q[1] = from[1];
-    func_0067DA50(&floor, from);
+    RoomObj_FindUnder(&floor, from);
     dz0 = d0.z;
     do {
         bz = 0.0f;

@@ -16,7 +16,7 @@ extern Npc D_003E8230[10];
 extern Thing D_003FFCA0[50];
 
 s16 func_00346C50(const f32 *from, const f32 *to);
-s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a);
+s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a);
 s8 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 a, s32 b);
 
 /* Sorts n distances, and their ids alike, nearest first. */
@@ -108,7 +108,7 @@ void func_006A3B60(void) {
             to[2] = pos[2];
             r->angle = func_00346C50(from, to);
             if (r->dist < 3000.0f) {
-                r->hidden = func_00549860(from, to, 0x4FFFF, 0);
+                r->hidden = Coll_IsBlockedOnGrid0(from, to, 0x4FFFF, 0);
             } else {
                 r->hidden = 1;
             }

@@ -88,7 +88,7 @@ typedef struct {
     DrawObjFull *o;     /* 0x4 */
 } CharRequest;
 
-/* Action 1's step tables (0x20 bytes per set, by func_0061C490's a). */
+/* Action 1's step tables (0x20 bytes per set, by Char_CheckWalk's a). */
 typedef struct {
     u16 s[16];          /* 1, 2 turning (left, right); 3 forward; 4, 5 turning on the spot (or
                            walking: 8 and 4); 6 running; 9 backing away (5: while aiming); 7, 8,
@@ -134,7 +134,7 @@ typedef struct {
     u8 unk38[0xC];
 } WeaponInfo;
 
-/* An enemy set slot as func_00631920 sees it (0x60 bytes). */
+/* An enemy set slot as Char_Get sees it (0x60 bytes). */
 typedef struct {
     u8 unk0;
     u8 thing;           /* 0x01: its thing in D_003FFCA0 */
@@ -158,7 +158,7 @@ typedef struct {
     s32 w[8];
 } MotLayer32;
 
-/* The motion layers as func_0063A4D0 sees them (cf. objmot.c ObjLayer at 0x1E4). */
+/* The motion layers as Char_StepWalkLayer sees them (cf. objmot.c ObjLayer at 0x1E4). */
 typedef struct {
     u8 unk0[0x1E4];
     f32 frame0;         /* 0x1E4: the first layer's frame */
@@ -180,11 +180,11 @@ typedef struct {
     (o)->act[1] = 0; \
     (o)->act[2] = 1; \
     (o)->act[3] = 0; \
-    func_00635920(o); \
-    func_005A4490(o, 0x2050, 0.0f, 10.0f); \
+    Char_SaveStart(o); \
+    Char_StartMotion(o, 0x2050, 0.0f, 10.0f); \
     func_0055C4E0(o)
 
-/* The task that hides the item being taken in hand (func_00641190) for timer frames. */
+/* The task that hides the item being taken in hand (Char_StepTakeInHand) for timer frames. */
 typedef struct {
     s8 active;          /* 0x00 */
     u8 unk1[7];
@@ -348,38 +348,38 @@ void func_00192C00(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz);
 void Char_TurnHead(DrawObjFull *o, s16 *ang);
 void func_0055C480(DrawObjFull *o, s32 bone, s16 *ang);
 void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
-void func_0062F9B0(DrawObjFull *o, u8 mode);
+void Char_UpdateHeadLook(DrawObjFull *o, u8 mode);
 void func_00633C10(DrawObjFull *o, s32 flags);
 void func_00633C60(DrawObjFull *o, s32 flags);
 u32 func_005859B0(s8 who, u8 *items, s32 n);
 void *memset(void *p, s32 c, u32 n);
-void func_00635920(DrawObjFull *o);
+void Char_SaveStart(DrawObjFull *o);
 void func_00340410(f32 *out, f32 *a, f32 *b);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 void flmatGetTrans(f32 *out, const f32 *m);
 void func_00192BE0(FlBone *b, f32 *parent);
 void func_00340560(f32 *out, const f32 *a, const f32 *b);
-void func_005E9600(DrawObjFull *o, u8 n);
-s32 func_005E9EE0(f32 *p, CapsuleInfo *c, f32 *out, f32 r);
-void func_005EA470(DrawObjFull *o);
-void func_005E9390(DrawObjFull *o);
+void Face_UpdateEyes(DrawObjFull *o, u8 n);
+s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r);
+void Char_UpdateHangingBones(DrawObjFull *o);
+void Char_UpdateFace(DrawObjFull *o);
 s32 func_00340940(Zone *z, s32 *xz, s32 n);
 void func_005910F0(Zone *z);
 s32 func_00340DB0(Zone *z, s32 *xz, s32 n, f32 r);
 s32 func_005924E0(Zone *z, DrawObjFull *o);
-s32 func_0067E9C0(DrawObjFull *o, u8 item);
-void func_005ABBE0(f32 r, f32 *pos, DrawObjFull *o, s32 kind);
+s32 RoomObj_IsAtPushSide(DrawObjFull *o, u8 item);
+void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind);
 s16 func_00346F20(s32 from, s32 to, s32 n);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-void func_005A9AC0(DrawObjFull *o);
+void Char_MoveCollSphere(DrawObjFull *o);
 u16 func_005445D0(f32 *p);
-void func_00631F60(DrawObjFull *o, f32 *to, f32 *step, u32 frames);
-void func_00632140(DrawObjFull *o, s16 *to, s16 *step, u32 frames);
-s32 func_00633D80(DrawObjFull *o);
+void Char_GetStepTo(DrawObjFull *o, f32 *to, f32 *step, u32 frames);
+void Char_GetTurnStepTo(DrawObjFull *o, s16 *to, s16 *step, u32 frames);
+s32 Char_TiltToGround(DrawObjFull *o);
 void func_00634260(DrawObjFull *o, s32 a);
 s32 func_0062E5B0(DrawObjFull *o, u16 dmg, s32 a);
 s32 func_0062E880(DrawObjFull *o);
-void func_0062EBF0(DrawObjFull *o, s32 cond);
+void Char_Recover(DrawObjFull *o, s32 cond);
 void func_0064C620(DrawObjFull *o, s32 kind);
 s32 func_001AF540(DrawObjFull *o);
 s32 QuestNet_IsRunning(DrawObjFull *o);
@@ -387,17 +387,17 @@ void func_0062E2D0(DrawObjFull *o);
 void func_0062E2F0(DrawObjFull *o, s32 a);
 void func_00636440(DrawObjFull *o, u32 from, u32 to);
 void func_0082C640(DrawObjFull *o);     /* SINGLE.BIN */
-s32 func_006359D0(DrawObjFull *o);
+s32 Player_UpdateVirus(DrawObjFull *o);
 s32 func_00585EF0(DrawObjFull *o);
 s32 func_001AF510(void);
 void func_0062E6A0(DrawObjFull *o, u16 a, s32 b);
 void func_0062ED10(DrawObjFull *o, s32 a);
 void func_0055C520(DrawObjFull *o);
-void func_005A4490(DrawObjFull *o, s16 id, f32 a, f32 b);
+void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 s8 func_0055C030(DrawObjFull *o, f32 speed);
 s32 func_005C0E20(DrawObjFull *o, u16 item);
 s32 func_005C0F30(DrawObjFull *o, u8 what);
-s32 func_00637810(DrawObjFull *o, u8 item);
+s32 Char_StartPickUp(DrawObjFull *o, u8 item);
 s32 func_0062CDE0(DrawObjFull *o, u8 item);
 void func_0062CF10(DrawObjFull *o, u8 item);
 s8 func_00582220(u8 item, DrawObjFull *o);
@@ -414,32 +414,32 @@ s32 func_00583140(u8 item, u8 other, u8 holder);
 s32 func_005C1430(DrawObjFull *o, u8 slot);
 void Char_TidyItems(DrawObjFull *p);
 void func_00346DE0(DrawObjFull *o, DrawObjFull *p, s16 *ang);
-void func_0062F130(DrawObjFull *o);
+void Char_TakePendingHit(DrawObjFull *o);
 void func_005C41A0(DrawObjFull *o);
 void func_0062E1E0(DrawObjFull *o, s32 a);
-s32 func_0061D9A0(DrawObjFull *o);
+s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 s32 func_0061D090(DrawObjFull *o);
 s32 func_0061E810(DrawObjFull *o);
-s32 func_0061D0F0(DrawObjFull *o);
+s32 Char_CheckStickFlick(DrawObjFull *o);
 s32 func_0061DEF0(DrawObjFull *o);
 s32 func_0061D1E0(DrawObjFull *o);
-s32 func_0061D1F0(DrawObjFull *o);
+s32 Char_CheckObstacle(DrawObjFull *o);
 s32 func_0061DE60(DrawObjFull *o);
 s32 func_0061E3E0(DrawObjFull *o);
 s32 func_0061E3F0(DrawObjFull *o);
-s32 func_0061CE50(DrawObjFull *o);
-s32 func_0061CF40(DrawObjFull *o);
-s32 func_0061D000(DrawObjFull *o);
+s32 Char_CheckAim(DrawObjFull *o);
+s32 Char_CheckQuickTurn(DrawObjFull *o);
+s32 Char_CheckUseHandItem(DrawObjFull *o);
 s32 func_0061C580(DrawObjFull *o, s32 a);
 s32 func_0062D3B0(DrawObjFull *o, f32 range);
-s32 func_0062D6A0(DrawObjFull *o);
+s32 Char_PickAimTarget(DrawObjFull *o);
 s32 func_005561A0(DrawObjFull *o, u8 item);
-s32 func_0061DB40(DrawObjFull *o);
+s32 Char_CheckActionButton(DrawObjFull *o);
 f32 func_003400C0(s16 a);
 u8 func_005494C0(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 s32 func_00635500(DrawObjFull *o, s32 angle, f32 dist);
 s32 func_0067D6C0(DrawObjFull *o);
-s32 func_0061D7A0(DrawObjFull *o, u8 b);
+s32 Char_DoZoneAction(DrawObjFull *o, u8 b);
 void func_005AC0F0(f32 *pos, DrawObjFull *o, u8 a);
 void func_00630E90(DrawObjFull *o);
 s8 func_00630FC0(DrawObjFull *o);
@@ -448,28 +448,28 @@ void func_006373F0(DrawObjFull *o);
 void func_0064E360(DrawObjFull *o, s32 a, u8 b);
 s32 func_006332D0(DrawObjFull *o);
 void func_006321D0(DrawObjFull *o);
-s32 func_00632DC0(DrawObjFull *o);
+s32 Char_StepNetPush(DrawObjFull *o);
 u16 func_005C1210(u8 item);
 void flmatInit(f32 *m);
 void flvecNormalize(f32 *v);
-void func_006313A0(DrawObjFull *o, u8 item, s32 bone);
+void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone);
 void func_005A6630(DrawObjFull *o, s32 a);
 void func_0062E0F0(DrawObjFull *o);
-DrawObjFull *func_006350A0(DrawObjFull *o);
+DrawObjFull *Char_GetLinked(DrawObjFull *o);
 void func_0061DF90(DrawObjFull *o, s32 k);
-u16 func_00635120(DrawObjFull *o);
+u16 Char_GetNetId(DrawObjFull *o);
 void func_0055C4E0(DrawObjFull *o);
-s32 func_005C5A90(DrawObjFull *o, s32 a);
+s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 void func_00639D50(DrawObjFull *o);
-void func_0058C240(DrawObjFull *o);
+void Npc_StepWay(DrawObjFull *o);
 void func_005C4EE0(DrawObjFull *o, s32 a, u8 b);
-void func_0062CDA0(DrawObjFull *o);
+void Player_PutAwayHandItem(DrawObjFull *o);
 void func_00634BE0(DrawObjFull *o);
 void func_00635340(DrawObjFull *o);
 void func_00636F90(DrawObjFull *o);
 s32 func_0062EFC0(DrawObjFull *o);
-void func_0058C380(DrawObjFull *o);
-void func_0058C6B0(DrawObjFull *o);
+void Npc_WayStand(DrawObjFull *o);
+void Npc_WayWalkTo(DrawObjFull *o);
 void func_0058C880(DrawObjFull *o);
 void func_0058CA60(DrawObjFull *o);
 void func_0058CCB0(DrawObjFull *o);
@@ -483,64 +483,64 @@ void func_0058D420(DrawObjFull *o);
 void func_0058D500(DrawObjFull *o);
 void func_0058D740(DrawObjFull *o);
 void func_0058D8F0(DrawObjFull *o);
-u8 func_0058DAB0(DrawObjFull *o, f32 *to, s16 tol);
-f32 func_006343D0(DrawObjFull *o, f32 *to);
-void func_0058C4C0(DrawObjFull *o, s32 a);
-void func_00639DF0(DrawObjFull *o);
+u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol);
+f32 Char_GetFloorDistance(DrawObjFull *o, f32 *to);
+void Char_TurnToward(DrawObjFull *o, s32 a);
+void Char_RunKindStep(DrawObjFull *o);
 s16 func_346C50(f32 *from, f32 *to);
 void func_005E91A0(DrawObjFull *o);
-s32 func_00635970(DrawObjFull *o);
+s32 Char_TakeMotionChange(DrawObjFull *o);
 
 /* The actions a character may start this frame, first come first served (players only for
    most). */
-s32 func_0061DF00(DrawObjFull *o);
+s32 Char_CheckConditionChange(DrawObjFull *o);
 
-void func_00635950(DrawObjFull *o);
-void func_00639E20(DrawObjFull *o);
-s16 func_0062DBC0(DrawObjFull *o);
-f32 func_005A41B0(DrawObjFull *o, u16 motion, s32 a);
+void Char_ClearStart(DrawObjFull *o);
+void Char_StepStand(DrawObjFull *o);
+s16 Char_GetTurnSpeed(DrawObjFull *o);
+f32 Char_GetMotionLoopFrame(DrawObjFull *o, u16 motion, s32 a);
 DrawObjFull *func_00634C00(s32 i);
 
 /* What o holds on to (0xC66: a player, or with 0x8000 a thing; 0xFFFF: nothing). */
 
 u8 func_005A6070(DrawObjFull *o);
-f32 func_005A42B0(DrawObjFull *o, u16 id, s32 c);
+f32 Char_MapFrameToMotion(DrawObjFull *o, u16 id, s32 c);
 void func_005A3B60(DrawObjFull *o, s32 a);
-void func_0063A240(DrawObjFull *o, u8 n);
-void func_0063A4D0(DrawObjFull *o);
-f32 func_005A6FF0(DrawObjFull *o, u16 motion);
-void func_005A7320(DrawObjFull *o);
-u8 func_00635160(DrawObjFull *o, f32 *out);
+void Char_StartWalkMotion(DrawObjFull *o, u8 n);
+void Char_StepWalkLayer(DrawObjFull *o);
+f32 Char_GetStrideFrame(DrawObjFull *o, u16 motion);
+void Char_TakeStepMove(DrawObjFull *o);
+u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out);
 s8 func_0055BC80(void *l, f32 speed);
 void func_192BD0(f32 frame, s32 a, s32 b);
 s32 flCalcTransVelocity(f32 t0, f32 t1, f32 *out, void *b);
 s32 func_0061CCF0(DrawObjFull *o, u8 set);
 s32 func_0061EDC0(DrawObjFull *o);
-s32 func_0061EA40(DrawObjFull *o);
-s32 func_0061EDF0(DrawObjFull *o);
-s32 func_0061E8B0(DrawObjFull *o);
-s32 func_0061EE40(DrawObjFull *o);
+s32 Char_CheckStopTurn(DrawObjFull *o);
+s32 Char_CheckResumeWalk(DrawObjFull *o);
+s32 Char_CheckWalkTurn(DrawObjFull *o);
+s32 Char_CheckResumeRun(DrawObjFull *o);
 s32 func_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
 DrawObjFull *func_00651300(s32 i);
-void func_005810E0(u8 item, u8 who);
+void ItemSlot_Release(u8 item, u8 who);
 s32 func_005C3C70(DrawObjFull *o, s32 a);
 s32 func_008340C0(DrawObjFull *o, u8 item, u8 at, s8 how);
-void func_0063B470(DrawObjFull *o);
-void *func_005813A0(u8 slot);
+void Char_StepPickUp(DrawObjFull *o);
+void *ItemSlot_ShowInHand(u8 slot);
 s16 Char_GetHeldWeaponKind(void *o);
-void func_00641190(DrawObjFull *o);
+void Char_StepTakeInHand(DrawObjFull *o);
 s32 func_0061F060(DrawObjFull *o);
 void func_0061EF30(DrawObjFull *o, s32 a);
 void func_00540080(s32 n);
 s32 func_0067D590(u8 thing, DrawObjFull *o);
-s32 func_0063C1B0(DrawObjFull *o, u8 how);
+s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 void func_00540260(DrawObjFull *o, u8 model);
-void func_00633D00(DrawObjFull *o, s32 a, s32 b);
-void func_0063CAD0(DrawObjFull *o);
-s32 func_0063BCB0(DrawObjFull *o);
+void Char_StartColorFade(DrawObjFull *o, s32 a, s32 b);
+void Char_StepDoor(DrawObjFull *o);
+s32 Char_SlideToDoorSpot(DrawObjFull *o);
 s16 flConvertRtoS(f32 rad);
-CmMotRef *func_005A3E60(DrawObjFull *o, u16 motion);
-void func_005A3D10(DrawObjFull *o, CmMotInfo *info, CmMotRef *m);
+CmMotRef *Char_GetMotionRef(DrawObjFull *o, u16 motion);
+void Char_UnpackMotionRef(DrawObjFull *o, CmMotInfo *info, CmMotRef *m);
 void func_0055BB70(DrawObjFull *o, s16 frame, s32 a, f32 start, f32 blend);
 void func_005A4D20(DrawObjFull *o, u16 a, u16 b, f32 c);
 s8 func_005A4F70(DrawObjFull *o, f32 speed, f32 w);
@@ -549,10 +549,11 @@ s8 func_0055CE10(DrawObjFull *o, s32 a, s32 b, f32 speed);
 void func_0055CB30(DrawObjFull *o, s32 a, f32 w, f32 inv);
 s32 func_0055BE60(DrawObjFull *o, u16 layer, f32 speed);
 void func_00634420(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
-void func_00634580(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
+void Angle_Ease(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
 
-/* The point at 0x1AC: last frame's kept, then moved towards its target over unkCB2 frames. */
-void func_0062CD00(DrawObjFull *o) {
+/* The collision sphere (0x1AC): keeps last frame's, then moves it towards its target (0xCB8)
+   over the frames left in 0xCB2. */
+void Char_StepCollSphere(DrawObjFull *o) {
     *(F32x4 *)o->unk1BC = *(F32x4 *)o->unk1AC;
     if (o->unkCB1[1] == 0) {
         return;
@@ -566,6 +567,8 @@ void func_0062CD00(DrawObjFull *o) {
     *(F32x4 *)o->unk1AC = *(F32x4 *)(u32)o->unkCB8;
 }
 
+/* Unless D_0048BF60.unk28 is 1 or 0x54A bit 2: queues request (1, 0) for another player or an
+   enemy that isn't idle, else (1, 3). */
 void func_0062CC50(DrawObjFull *o) {
     if (D_0048BF60.unk28 != 1 && !(o->unk54A & 4)) {
         if (is_idle() == 0 && o->type == 0 && o->kind != D_0048BF60.unk1D) {
@@ -690,14 +693,14 @@ void Char_TurnHead(DrawObjFull *o, s16 *ang) {
 void Char_ReadHeadTurn(DrawObjFull *o) {
     u8 *m = (u8 *)o->model;
 
-    FIELD(o, s16, 0xBD8) = 0.5f + 65536.0f * FIELD(FIELD(m, u8 *, 0x874), f32, 0x110) / D_00239E18;
-    FIELD(o, s16, 0xBDA) = 0.5f + 65536.0f * FIELD(FIELD(m, u8 *, 0x874), f32, 0x114) / D_00239E18;
-    FIELD(o, s16, 0xBD6) = 0;
-    FIELD(o, s16, 0xBD4) = 0;
+    o->unkBD8[0] = 0.5f + 65536.0f * FIELD(FIELD(m, u8 *, 0x874), f32, 0x110) / D_00239E18;
+    o->unkBD8[1] = 0.5f + 65536.0f * FIELD(FIELD(m, u8 *, 0x874), f32, 0x114) / D_00239E18;
+    o->unkBD4[1] = 0;
+    o->unkBD4[0] = 0;
     o->unkBD1 = 0;
-    FIELD(o, s16, 0xBD2) = 0;
-    FIELD(o, s16, 0xC30) = 0;
-    FIELD(o, s32, 0xBE0) = 0;
+    o->unkBD2 = 0;
+    o->unkC30 = 0;
+    o->unkBE0 = NULL;
 }
 
 /* Where the head looks (mode, from the caller; forced to 0 while hurt (0xBA0 0x8038), and on
@@ -706,7 +709,7 @@ void Char_ReadHeadTurn(DrawObjFull *o) {
    along the room's point D_00477EE8 (170 up), 4 at 0xB48's target for 0xB60 frames, 5 by the
    left stick, 6 at the room's origin (170 up). */
 #ifdef NON_MATCHING   /* register allocation; ang[1] through a pointer in the original */
-void func_0062F9B0(DrawObjFull *o, u8 mode) {
+void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
     f32 m[4][4];
     s16 ang[3];
     Vec3 from;
@@ -775,7 +778,7 @@ void func_0062F9B0(DrawObjFull *o, u8 mode) {
         near = (DrawObjFull *)Char_FindThingInView(o, 1, -0x8000, 0, 1000.0f);
         if (o->unkBD1 == 0) {
             if (o->unkBD2 != 0) {
-                func_0062F9B0(o, 0);
+                Char_UpdateHeadLook(o, 0);
                 break;
             }
             if (o->unkC30 == 0) {
@@ -833,7 +836,7 @@ void func_0062F9B0(DrawObjFull *o, u8 mode) {
         t = o->unkBE0;
         if (t == NULL) {
             o->unkBD1 = 1;
-            func_0062F9B0(o, 0);
+            Char_UpdateHeadLook(o, 0);
             break;
         }
         Char_GetBonePos(t, t->unk552, &tgt.x);
@@ -912,7 +915,7 @@ void func_0062F9B0(DrawObjFull *o, u8 mode) {
             Char_TurnHead(o, ang);
             break;
         }
-        func_0062F9B0(o, 0);
+        Char_UpdateHeadLook(o, 0);
         break;
     case 5:
         if (o->unkBD1 != 5) {
@@ -959,6 +962,7 @@ void func_0062F9B0(DrawObjFull *o, u8 mode) {
 }
 #endif
 
+/* Runs func_00633C10 for flag 0x4000 (unkBA4), else func_00633C60 for 0x8000. */
 void func_00633BC0(DrawObjFull *o) {
     s32 f = o->unkBA4;
 
@@ -974,6 +978,8 @@ void func_00633BC0(DrawObjFull *o) {
 
 /* Moves a character by its velocity (0x4E4, in its own frame: through its rotation and its
    x/z scale, times its speed factor). */
+
+/* likely: Char_ApplyVelocity (high; moves a character by its velocity 0x4E4; not applied: a netwk comment names it, and the rename tool would add the symbol to netwk) */
 void func_0062CA30(DrawObjFull *o) {
     f32 v[4];
     f32 m[16];
@@ -996,9 +1002,9 @@ void func_0062CA30(DrawObjFull *o) {
 }
 
 /* Drops what character o holds (a: 0 our own player only, 1 the others only, else any): puts
-   away the item in hand, then once (0x2000000) drops the effects' items (unkC84, and unkC88 for
+   away the item in hand, then once (0x2000000) drops the extra items (unkC84, and unkC88 for
    character 6). Returns how many dropped, -1 when nothing. */
-s32 func_005C5A90(DrawObjFull *o, s32 a) {
+s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
     s32 n;
     s32 m;
 
@@ -1019,7 +1025,7 @@ s32 func_005C5A90(DrawObjFull *o, s32 a) {
         break;
     }
     if (o->unkC7C != 0) {
-        func_00581560(o->unkC7C);
+        ItemSlot_PutAway(o->unkC7C);
         o->unkC7C = 0;
         o->unkCA8 = 0;
     }
@@ -1045,7 +1051,7 @@ s32 func_005C5A90(DrawObjFull *o, s32 a) {
 
 /* o was hit by its attacker (unkB24) on behalf of player 0x149 (or 0x14B): an online hit counts
    (D_00389692) and is reported (messages 7 and 8) unless both are on the same team. */
-void func_00635610(DrawObjFull *o) {
+void Net_ReportHit(DrawObjFull *o) {
     DrawObjFull *q;
     DrawObjFull *p = FIELD(o, DrawObjFull *, 0xB24);
 
@@ -1089,7 +1095,7 @@ void func_00637B90(DrawObjFull *o) {
     }
 }
 
-/* Status bits (unkBA0) func_00637C60 reads (what sets them isn't known yet); File 2 numbers them otherwise. */
+/* Status bits (unkBA0) Player_StepHeldStill reads (what sets them isn't known yet); File 2 numbers them otherwise. */
 #ifdef VERSION_F2
 #define ST_HOLD_ANY 0x160       /* any of these, with flag 0x80 (unkBA4), sets ST_HOLD_SET */
 
@@ -1109,7 +1115,7 @@ void func_00637B90(DrawObjFull *o) {
 #endif
 
 /* Our player's control step while it is held still (ST_HOLD): hidden, or shown standing (action 4, 1). */
-void func_00637C60(DrawObjFull *o) {
+void Player_StepHeldStill(DrawObjFull *o) {
     s32 f;
 
     if ((o->unkBA4 & 0x80) && (o->unkBA0 & ST_HOLD_ANY)) {
@@ -1128,18 +1134,18 @@ void func_00637C60(DrawObjFull *o) {
     }
     o->visible = 1;
     if (o->act[0] != 4 || o->act[1] != 1) {
-        func_005C5A90(o, 0);
+        Char_DropHeldItems(o, 0);
         o->unk54F = 0xA0;
         o->act[0] = 4;
         o->act[1] = 1;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
     }
 }
 
 /* Links the face's bones (a list ended by 0xFF) to their parents. */
-void func_005E9CF0(void *bones, void *face, u8 n) {
+void Face_LinkBones(void *bones, void *face, u8 n) {
     u8 **b = bones;
     BoneLink *l = face;
     u8 *p;
@@ -1164,7 +1170,9 @@ void func_005E9CF0(void *bones, void *face, u8 n) {
     }
 }
 
-void func_005E9220(DrawObjFull *o) {
+/* Links the bones of the character's face, picked by kind, costume, NPC model and the zombie
+   form (0x54D); nothing for a character without one (0xFF). */
+void Char_LinkFace(DrawObjFull *o) {
     u8 n;
 
     if (o->active != 0 && o->visible != 0 && !(o->unk54A & 0x40)) {
@@ -1212,13 +1220,13 @@ void func_005E9220(DrawObjFull *o) {
             }
             break;
         }
-        func_005E9CF0((u8 *)o->model + 0x820, D_006DB880[n], n);
+        Face_LinkBones((u8 *)o->model + 0x820, D_006DB880[n], n);
     }
 }
 
 /* How far p lies inside a sphere of radius r about c along the direction dir: when it is (or
    is behind it), out is the push along dir (dot + r) and 1. */
-s32 func_006BDDF0(f32 *p, f32 *c, f32 *dir, f32 *out, f32 r) {
+s32 Coll_PushOutOfSphereAlong(f32 *p, f32 *c, f32 *dir, f32 *out, f32 r) {
     f32 t[3];
     f32 n[3];
     f32 dot;
@@ -1238,7 +1246,7 @@ s32 func_006BDDF0(f32 *p, f32 *c, f32 *dir, f32 *out, f32 r) {
 /* Turns face n's eyes: each bone of each eye toward a point ahead of the head, pulled by its
    motion and drifting (0xE58), within its limits. */
 #ifdef NON_MATCHING   /* stack layout and register allocation; logic follows the asm */
-void func_005E9600(DrawObjFull *o, u8 n) {
+void Face_UpdateEyes(DrawObjFull *o, u8 n) {
     f32 m[16];
     f32 pm[16];
     f32 hm[16];
@@ -1338,7 +1346,7 @@ void func_005E9600(DrawObjFull *o, u8 n) {
                 flvecApplyMat33_2(d, m);
                 flvecNormalize(d);
             } else {
-                if (func_006BDDF0(tgt, bones[0x15]->world[3], c, out, D_006DB850[(*dp)->reach][j])) {
+                if (Coll_PushOutOfSphereAlong(tgt, bones[0x15]->world[3], c, out, D_006DB850[(*dp)->reach][j])) {
                     func_003404F0(tgt, tgt, out);
                 }
                 func_00340410(d, wpos, tgt);
@@ -1411,7 +1419,7 @@ u8 hit_sphr_sphr(f32 *a, f32 *b, f32 ra, f32 rb) {
 /* Whether a sphere at p of radius r touches capsule c; if so out is where p is pushed out to
    (c's radius from its axis, or from the end it is past). */
 #ifdef NON_MATCHING   /* register allocation (radius and distance swap f20/f21) */
-s32 func_005E9EE0(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
+s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
     f32 dist;
     f32 n[3];
     f32 t[3];
@@ -1522,7 +1530,7 @@ s32 func_005E9EE0(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
    bones 0 and 2 toward the matching points on the other one, and kept out of the capsules
    between bones 0-1 and 2-3. */
 #ifdef NON_MATCHING   /* register allocation (the original spills bone 2 to the stack) */
-void func_005EA470(DrawObjFull *o) {
+void Char_UpdateHangingBones(DrawObjFull *o) {
     f32 d[3];
     f32 v[3];
     FlBone *a[4];
@@ -1574,7 +1582,7 @@ void func_005EA470(DrawObjFull *o) {
             b[i]->world[3][0] = v[0] + p[i][0];
             b[i]->world[3][1] = v[1] + p[i][1];
             b[i]->world[3][2] = v[2] + p[i][2];
-            if (func_005E9EE0(b[i]->world[3], &m0, v, 1.0f)) {
+            if (Coll_SphereCapsule(b[i]->world[3], &m0, v, 1.0f)) {
                 b[i]->world[3][0] = v[0];
                 b[i]->world[3][1] = v[1];
                 b[i]->world[3][2] = v[2];
@@ -1586,7 +1594,7 @@ void func_005EA470(DrawObjFull *o) {
             b[i + 2]->world[3][0] = v[0] + p[i + 2][0];
             b[i + 2]->world[3][1] = v[1] + p[i + 2][1];
             b[i + 2]->world[3][2] = v[2] + p[i + 2][2];
-            if (func_005E9EE0(b[i + 2]->world[3], &m1, v, 1.0f)) {
+            if (Coll_SphereCapsule(b[i + 2]->world[3], &m1, v, 1.0f)) {
                 b[i + 2]->world[3][0] = v[0];
                 b[i + 2]->world[3][1] = v[1];
                 b[i + 2]->world[3][2] = v[2];
@@ -1596,10 +1604,10 @@ void func_005EA470(DrawObjFull *o) {
 }
 #endif
 
-/* Sets up the character's face for its expression table (as func_005E9220, with the other
+/* Sets up the character's face for its expression table (as Char_LinkFace, with the other
    links; online players by 0xFAC, the zombie forms by 0x54D). */
 #ifdef NON_MATCHING   /* the early returns' branch layout */
-void func_005E9390(DrawObjFull *o) {
+void Char_UpdateFace(DrawObjFull *o) {
     u8 n;
     u8 k;
 
@@ -1641,7 +1649,7 @@ void func_005E9390(DrawObjFull *o) {
             }
             switch (k) {
             case 0:
-                func_005EA470(o);
+                Char_UpdateHangingBones(o);
                 n = D_0023ABA0[o->unkB98];
                 if (n == 0xFF || o->costume != 0) {
                     return;
@@ -1654,7 +1662,7 @@ void func_005E9390(DrawObjFull *o) {
                 }
                 break;
             case 3:
-                func_005EA470(o);
+                Char_UpdateHangingBones(o);
                 n = D_0023ABA8[o->unkB98];
                 if (n == 0xFF) {
                     return;
@@ -1669,14 +1677,14 @@ void func_005E9390(DrawObjFull *o) {
             }
             break;
         }
-        func_005E9600(o, n);
-        func_005E9CF0((u8 *)o->model + 0x820, D_006DB890[n], n);
+        Face_UpdateEyes(o, n);
+        Face_LinkBones((u8 *)o->model + 0x820, D_006DB890[n], n);
     }
 }
 #endif
 
 /* The floor switches (zones of kind 0x85 whose switch is armed) a character steps on. */
-void func_005516D0(DrawObjFull *o) {
+void Zone_CheckFloorSwitches(DrawObjFull *o) {
     s32 hit;
     s32 xz[2];
     f32 y;
@@ -1720,7 +1728,7 @@ void func_005516D0(DrawObjFull *o) {
 
 /* Whether p stands in zone z: inside its outline (func_00340940) and between its bottom and up to
    200 below its top. */
-s32 func_005AC010(Zone *z, f32 *p) {
+s32 Zone_Contains(Zone *z, f32 *p) {
     s32 xz[2];
     f32 y;
     f32 top;
@@ -1749,19 +1757,19 @@ s32 func_005AC010(Zone *z, f32 *p) {
 }
 
 /* (Item zones, kind 0x81) whether o sets the zone off: anyone but a player does; a player
-   when func_0067E9C0 says so for the zone's item. */
-s32 func_005953D0(Zone *z, DrawObjFull *o) {
+   when RoomObj_IsAtPushSide says so for the zone's item. */
+s32 Zone_ItemAllows(Zone *z, DrawObjFull *o) {
     if (o->type != 0) {
         return 1;
     }
-    return func_0067E9C0(o, ((ItemObj *)z->u.def)->index) != 0;
+    return RoomObj_IsAtPushSide(o, ((ItemObj *)z->u.def)->index) != 0;
 }
 
 /* Sets off the trigger zone (the lowest unk32 of those it is in, within 200 below to its
    bottom) that who of the given kind (0 player, 2 ...) at pos sets off; r is the reach for
    the round ones (0x80, 0x81). */
 #ifdef NON_MATCHING   /* close: s-register choices; one store through a pointer */
-void func_005ABBE0(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
+void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
     u8 k = kind;
     s32 xz[2];
     s32 oxz[2];
@@ -1845,7 +1853,7 @@ void func_005ABBE0(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
             }
             break;
         case 0x81:
-            if (!func_005953D0(z, o)) {
+            if (!Zone_ItemAllows(z, o)) {
                 z = z->next;
                 continue;
             }
@@ -1909,7 +1917,7 @@ void func_005ABBE0(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
 /* Moves o's collision sphere (0x1AC: its offset and radius) with it, from where it was (its
    last position plus the offset then, 0x1CC) to where it is, and pushes o out of the walls it
    meets (0x16C bit 0, with what func_005E63E0 found at 0x154 and 0x160). */
-void func_005A9AC0(DrawObjFull *o) {
+void Char_MoveCollSphere(DrawObjFull *o) {
     f32 *sph = o->unk1AC;
     f32 from[4];
     f32 to[4];
@@ -1953,9 +1961,9 @@ void func_005A9AC0(DrawObjFull *o) {
 #pragma pop
 
 /* A character's move for the frame (ours, or anyone's with D_0048BF88): the step itself
-   (func_005A9AC0, noting how far it went in 0xCF4), the floor it ends on (its height, kept
+   (Char_MoveCollSphere, noting how far it went in 0xCF4), the floor it ends on (its height, kept
    halfway on stairs unless 0xBA4 has 0x80) and the walls (func_0054BF70). */
-void func_00631CA0(DrawObjFull *o) {
+void Char_StepMove(DrawObjFull *o) {
     MoveVec v;
     FlBone **b;
     f32 y;
@@ -1974,12 +1982,12 @@ void func_00631CA0(DrawObjFull *o) {
         if (o->unkBA0 & 0x80) {
             o->unk190 = 0x41FFFF;
         }
-        func_005A9AC0(o);
+        Char_MoveCollSphere(o);
         o->unkCF4[0] = o->unk38[0] - o->unkCF4[0];
         o->unkCF4[1] = o->unk38[1] - o->unkCF4[1];
         o->unkCF4[2] = o->unk38[2] - o->unkCF4[2];
     } else {
-        func_005A9AC0(o);
+        Char_MoveCollSphere(o);
     }
     if (!(o->unk54A & 2)) {
         if (o->unk54F != 0x14) {
@@ -2034,7 +2042,7 @@ void func_00631CA0(DrawObjFull *o) {
 }
 
 #ifdef NON_MATCHING   /* close: the length's two loads go through the pointers */
-void func_00631F60(DrawObjFull *o, f32 *to, f32 *step, u32 frames) {
+void Char_GetStepTo(DrawObjFull *o, f32 *to, f32 *step, u32 frames) {
     f32 d[3];
     f32 *dy;
     f32 *dz;
@@ -2071,7 +2079,7 @@ static inline s32 S16Val(s16 v) {
 }
 
 /* The turn per frame from o's heading to to over frames frames. */
-void func_00632140(DrawObjFull *o, s16 *to, s16 *step, u32 frames) {
+void Char_GetTurnStepTo(DrawObjFull *o, s16 *to, s16 *step, u32 frames) {
     if (frames == 0) {
         *step = 0;
         return;
@@ -2080,14 +2088,14 @@ void func_00632140(DrawObjFull *o, s16 *to, s16 *step, u32 frames) {
 }
 
 /* Sets up o's push (0xD74 and 0xD8C over 0xD90 frames). */
-void func_00632180(DrawObjFull *o) {
-    func_00631F60(o, o->unkD74, o->unkD80, o->unkD90);
-    func_00632140(o, &o->unkD8C, &o->unkD8E, o->unkD90);
+void Char_SetUpPush(DrawObjFull *o) {
+    Char_GetStepTo(o, o->unkD74, o->unkD80, o->unkD90);
+    Char_GetTurnStepTo(o, &o->unkD8C, &o->unkD8E, o->unkD90);
 }
 
 /* The character's world matrix (at 0x50) from its angles and position, its facing (0xA8), and
    the frame's pushes (0xD8 in its own frame, 0xE4 in the world's) applied. */
-void func_0062CB30(DrawObjFull *o) {
+void Char_UpdateMatrix(DrawObjFull *o) {
     f32 d[4];
     f32 z[4];
     f32 r[16];
@@ -2111,7 +2119,7 @@ void func_0062CB30(DrawObjFull *o) {
     o->unkE4[2] = 0.0f;
     o->unkE4[1] = 0.0f;
     o->unkE4[0] = 0.0f;
-    func_00633D80(o);
+    Char_TiltToGround(o);
     m[12] = o->unk38[0];
     m[13] = o->unk38[1];
     m[14] = o->unk38[2];
@@ -2122,15 +2130,15 @@ void func_0062CB30(DrawObjFull *o) {
 void func_0062E1E0(DrawObjFull *o, s32 step) {
     if ((o->unkBA0 & 0x800) || (FIELD(o, u8, 0x143) & 8)) {
         o->unkBA0 |= 0x40000800;
-        func_005C5A90(o, 0);
-        FIELD(o, u8, 0x54F) = 0xA0;
+        Char_DropHeldItems(o, 0);
+        o->unk54F = 0xA0;
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = step;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         func_0064C620(o, 1);
-        func_005C5A90(o, 0);
+        Char_DropHeldItems(o, 0);
     } else {
         o->unkBA0 &= ~0xA8;
         o->unkBA0 |= 0x18;
@@ -2138,7 +2146,7 @@ void func_0062E1E0(DrawObjFull *o, s32 step) {
         o->act[1] = 0x60;
         o->act[2] = step;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         func_0064C620(o, 1);
     }
 }
@@ -2146,7 +2154,7 @@ void func_0062E1E0(DrawObjFull *o, s32 step) {
 /* Bleeding (0xBA0 & 1: 1 damage every 20 frames) and poison (& 2: 5 every 60, for a random
    40-150 seconds, then it wears off), while above 1 health; 0x18 cleared while alive. Counts
    are halved at 30 fps (Options.unkC). */
-void func_0062E950(DrawObjFull *o) {
+void Char_UpdateBleedPoison(DrawObjFull *o) {
     u16 bleed = D_00306590.unkC ? 10 : 20;
     u16 hurt = D_00306590.unkC ? 30 : 60;
     s32 lo = D_00306590.unkC ? 1200 : 2400;
@@ -2203,7 +2211,7 @@ void func_0062E950(DrawObjFull *o) {
         if (--o->unkC5A == 0 || o->unk544 < 2) {
             o->unkC5A = 0;
             o->unkC58 = 0;
-            func_0062EBF0(o, 3);
+            Char_Recover(o, 3);
         }
     }
 }
@@ -2213,7 +2221,7 @@ void func_0062E950(DrawObjFull *o) {
    anti-virus timers (0xBB6-0xBBA, set by 0xBA4 8, 0x10, 0x20) hold back. At 100% it turns:
    1 when it did. */
 #ifdef NON_MATCHING   /* close: the rate's live ranges get other registers; daddiu for the step */
-s32 func_006359D0(DrawObjFull *o) {
+s32 Player_UpdateVirus(DrawObjFull *o) {
     f32 cur = (f32)(u32)o->unkBAC;
     f32 hold1 = 100.0f;
     f32 rate = 0.0f;
@@ -2333,37 +2341,37 @@ s32 func_006359D0(DrawObjFull *o) {
             case 0:
                 if (o->isNpc && o->unk1E2 != D_00306590.unk1C) {
                     o->unkBA0 |= 0x60;
-                    func_005C5A90(o, 0);
+                    Char_DropHeldItems(o, 0);
                     o->unk54F = 0xA0;
                     o->act[0] = 4;
                     o->act[1] = 1;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    func_00635920(o);
+                    Char_SaveStart(o);
                     func_0082C640(o);
                 } else {
                     o->unkBA0 |= 0x20;
                     if (is_idle() == 1) {
                         o->unkBA0 |= 0x40000000;
                     }
-                    func_005C5A90(o, 0);
+                    Char_DropHeldItems(o, 0);
                     o->unk54F = 0xA0;
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    func_00635920(o);
+                    Char_SaveStart(o);
                 }
                 break;
             case 1:
                 o->unkBA0 |= 0x40;
-                func_005C5A90(o, 0);
+                Char_DropHeldItems(o, 0);
                 o->unk54F = 0xA0;
                 o->act[0] = 4;
                 o->act[1] = 1;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 break;
             }
         } else {
@@ -2383,7 +2391,7 @@ s32 func_006359D0(DrawObjFull *o) {
 
 /* Character o is hit by kind: our own player (or, online, a character we run) takes damage from
    the kind's sets, picked at random by difficulty, and staggers by its chance (in %). */
-void func_00636770(DrawObjFull *o, u8 kind) {
+void Char_TakeHitByKind(DrawObjFull *o, u8 kind) {
     u16 dmg;
     u16 dmg2;
     f32 chance;
@@ -2421,7 +2429,7 @@ void func_00636770(DrawObjFull *o, u8 kind) {
 
 /* Damage factor of o's hit with item: 2 on a critical (the weapon's chance plus o's unkBB0, sure
    with status 0x800), else 1. */
-f32 func_00636990(DrawObjFull *o, u8 *item) {
+f32 Char_GetCritFactor(DrawObjFull *o, u8 *item) {
     f32 c;
 
     if (item[0xD] >= 100) {
@@ -2452,19 +2460,19 @@ f32 func_00636990(DrawObjFull *o, u8 *item) {
 
 /* o is knocked down: facing the hit (from model point 0x874) or not picks the motion; already
    hurt (unk544) or out (status 0x80) it goes to action 3 step 0x11 / 0x10 instead. */
-void func_00636AD0(DrawObjFull *o) {
+void Char_KnockDown(DrawObjFull *o) {
     s32 front = (u16)((s16)func_00346C50(o->unk38, (f32 *)(FIELD(FIELD(o, u8 *, 0x34), u8 *, 0x874) + 0x30)) -
                       o->unk92 + 0x4000) < 0x8000;
 
     if (o->unk544 == 0 && !(o->unkBA0 & 0x80)) {
         if (o->type == 1) {
-            func_005C5A90(o, 0);
-            FIELD(o, u8, 0x54F) = 0xA0;
+            Char_DropHeldItems(o, 0);
+            o->unk54F = 0xA0;
             o->act[0] = 4;
             o->act[1] = 0;
             o->act[2] = 10;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
         } else {
             func_0062E1E0(o, 10);
         }
@@ -2478,9 +2486,9 @@ void func_00636AD0(DrawObjFull *o) {
         default:
             func_0055C520(o);
             if (front) {
-                func_005A4490(o, 0x1043, 0.0f, 10.0f);
+                Char_StartMotion(o, 0x1043, 0.0f, 10.0f);
             } else {
-                func_005A4490(o, 0x1044, 0.0f, 10.0f);
+                Char_StartMotion(o, 0x1044, 0.0f, 10.0f);
             }
             break;
         }
@@ -2489,7 +2497,7 @@ void func_00636AD0(DrawObjFull *o) {
         o->act[1] = front ? 0x11 : 0x10;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
     }
     func_0064C620(o, 1);
 }
@@ -2503,20 +2511,20 @@ void func_00636CF0(DrawObjFull *o) {
 
 /* Infected for good (0xBA4 & 0x1000): no virus gauge, and once dying (0xBA0 & 0x18) it turns
    after 3 (6 at 60 fps) minutes. */
-void func_00636D50(DrawObjFull *o) {
+void Player_UpdateDyingInfection(DrawObjFull *o) {
     if ((o->unkBA4 & 0x1000) && o->act[0] != 4) {
         o->unkBAC = 0;
         if (o->unkBA0 & 0x18) {
             if (o->unkC62 != 0) {
                 if (--o->unkC62 == 0) {
                     o->unkBA0 |= 0x40000000;
-                    func_005C5A90(o, 0);
+                    Char_DropHeldItems(o, 0);
                     o->unk54F = 0xA0;
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    func_00635920(o);
+                    Char_SaveStart(o);
                 }
             } else {
                 o->unkC62 = D_00306590.unkC ? 10800 : 21600;
@@ -2530,11 +2538,11 @@ s32 func_00636F60(DrawObjFull *o) {
     if (o->unkB98 != 2) {
         return 0;
     }
-    return FIELD(o, u8, 0x54F) == 0x41;
+    return o->unk54F == 0x41;
 }
 
 /* o starts to use item (motion 0x17, action 1/0x2F) unless it's gone or o can't now. */
-s32 func_00637510(DrawObjFull *o, u8 item) {
+s32 Char_StartUseItem(DrawObjFull *o, u8 item) {
     if (D_003967D0[item].active == 0) {
         return 1;
     }
@@ -2547,7 +2555,7 @@ s32 func_00637510(DrawObjFull *o, u8 item) {
     o->act[1] = 0x2F;
     o->act[2] = 0;
     o->act[3] = 0;
-    func_00635920(o);
+    Char_SaveStart(o);
     return 0;
 }
 
@@ -2557,7 +2565,7 @@ s32 func_00637510(DrawObjFull *o, u8 item) {
 
 /* o starts to pick up item (motion 9, action 1/0x16) at the height it lies (or 2: carried by
    someone); 1 if it can't. */
-s32 func_00637810(DrawObjFull *o, u8 item) {
+s32 Char_StartPickUp(DrawObjFull *o, u8 item) {
     u32 i;
     f32 h;
 
@@ -2572,7 +2580,7 @@ s32 func_00637810(DrawObjFull *o, u8 item) {
     o->act[1] = 0x16;
     o->act[2] = 0;
     o->act[3] = 0;
-    func_00635920(o);
+    Char_SaveStart(o);
     o->unkC7A = item;
     if ((u16)D_003967D0[item].owner != 0) {
         o->unkC79 = 2;
@@ -2595,15 +2603,15 @@ s32 func_00637810(DrawObjFull *o, u8 item) {
 /* (Offline) a player not in our scenario: kept still. */
 void func_00637B40(DrawObjFull *o) {
     o->unkBA4 |= 0x100;
-    func_0062E950(o);
-    func_006359D0(o);
+    Char_UpdateBleedPoison(o);
+    Player_UpdateVirus(o);
     func_00636CF0(o);
-    func_00636D50(o);
-    func_00637C60(o);
+    Player_UpdateDyingInfection(o);
+    Player_StepHeldStill(o);
 }
 
 /* The item in hand's per-frame work (bit 31 of unkBA0 asked for it). */
-void func_0062D2C0(DrawObjFull *o) {
+void Char_UpdateHeldItem(DrawObjFull *o) {
     u8 item = o->unkC7C;
 
     o->unkBA0 &= 0x7FFFFFFF;
@@ -2643,20 +2651,20 @@ void func_005A9CC0(DrawObjFull *o, s32 a, s32 b) {
 
 /* Starts o's colour fade (status 0x8000): alpha a over b frames, as 0xFFFFFF | a << 24 and the
    step (a / b) << 24. */
-void func_00633D00(DrawObjFull *o, s32 a, s32 b) {
+void Char_StartColorFade(DrawObjFull *o, s32 a, s32 b) {
     u8 k = a;
 
     o->unkBA4 |= 0x8000;
-    FIELD(o, u32, 0xCE8) = (k << 24) | 0xFFFFFF;
-    FIELD(o, u32, 0xCF0) = b;
-    FIELD(o, u32, 0xCEC) = (k / FIELD(o, u32, 0xCF0)) << 24;
+    o->unkCE8 = (k << 24) | 0xFFFFFF;
+    o->unkCF0 = b;
+    o->unkCEC = (k / (u32)o->unkCF0) << 24;
 }
 
 /* Tilts o to the ground under it (when 0x548 bit 0 is on; players and NPCs start it when 0xBA0
    bit 3 is set): three floor heights around it give the slope, and the matrix is blended toward
    it by unkB90 (which runs 0-1 by unkB94). Gives up on steps over 80 or slopes too steep. */
 #ifdef NON_MATCHING   /* first draft: stack layout and the type branch */
-s32 func_00633D80(DrawObjFull *o) {
+s32 Char_TiltToGround(DrawObjFull *o) {
     f32 m2[16];
     f32 m[16];
     Vec3 up;
@@ -2766,7 +2774,7 @@ void func_00634670(DrawObjFull *o) {
                 o->act[1] = D_006DD930[0].s[i];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 o->unkCE2 |= 0x20;
                 break;
             case 3:
@@ -2787,7 +2795,7 @@ void func_00634670(DrawObjFull *o) {
                 o->act[1] = D_006DD930[1].s[i];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 o->unkCE2 |= 0x20;
                 break;
             }
@@ -2809,7 +2817,7 @@ void func_00634670(DrawObjFull *o) {
                 o->act[1] = D_006DD930[0].s[i];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 o->unkCE2 |= 0x20;
                 break;
             case 3:
@@ -2825,7 +2833,7 @@ void func_00634670(DrawObjFull *o) {
                 o->act[1] = D_006DD930[1].s[i];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 o->unkCE2 |= 0x20;
                 break;
             }
@@ -2834,7 +2842,7 @@ void func_00634670(DrawObjFull *o) {
 }
 
 /* *h eased (Hermite, 0 to 1) from *from to *to over n frames, t in. */
-void func_00634580(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n) {
+void Angle_Ease(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n) {
     f32 r;
 
     if (n == 0.0f) {
@@ -2850,9 +2858,8 @@ void func_00634580(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n) {
     }
 }
 
-/* Remembers o's position and heading as where it started. */
 /* Whether the character is out of the game (gone, or status 0x5E0); with a != 0 always 0. */
-u8 func_00634640(DrawObjFull *p, s32 a) {
+u8 Char_IsOutOfGame(DrawObjFull *p, s32 a) {
     u8 r;
 
     if (a != 0) {
@@ -2865,13 +2872,14 @@ u8 func_00634640(DrawObjFull *p, s32 a) {
     return r;
 }
 
-void func_00635920(DrawObjFull *o) {
+/* Remembers o's position and heading as where its action started. */
+void Char_SaveStart(DrawObjFull *o) {
     *(Vec3 *)o->unkD94 = *(Vec3 *)o->unk38;
     o->unkDA0 = o->unk92;
 }
 
-/* Clears o's turn request (0xD94-0xDA0). */
-void func_00635950(DrawObjFull *o) {
+/* Clears the remembered start (0xD94-0xDA0). */
+void Char_ClearStart(DrawObjFull *o) {
     FIELD(o, s32, 0xD94) = 0;
     FIELD(o, s32, 0xD98) = 0;
     FIELD(o, s32, 0xD9C) = 0;
@@ -2880,7 +2888,7 @@ void func_00635950(DrawObjFull *o) {
 
 /* Takes o's pending motion change (unkBA4 4): 0 none (or the step is 0xFF), 2 with flag 0x80,
    else 1. */
-s32 func_00635970(DrawObjFull *o) {
+s32 Char_TakeMotionChange(DrawObjFull *o) {
     if (o->unkBA4 & 4) {
         o->unkBA4 &= ~4;
         o->unk520 = 0;
@@ -2901,7 +2909,7 @@ u8 func_00551690(u8 model) {
 }
 
 /* The floor under p for character o (its height, normal, kind, sub-kind and id). */
-void func_005E5AF0(DrawObjFull *o, f32 *p, s32 want) {
+void Char_FindFloor(DrawObjFull *o, f32 *p, s32 want) {
     f32 m[16];
 
     o->unk170 = Coll_FindFloor(p, o->unk178, m, &o->unk174, want, &o->unk175, &o->unk176, 0);
@@ -2910,16 +2918,16 @@ void func_005E5AF0(DrawObjFull *o, f32 *p, s32 want) {
 /* The floor under a character (50 above its feet), and its fall: on kind-3 ground the height it
    falls from (0x170) is reset; when it is hit (status 0x88) there, it goes back to where it was
    last frame (0x44, heading 0xA0). */
-void func_00634A10(DrawObjFull *o) {
+void Char_UpdateFloor(DrawObjFull *o) {
     Vec3 p;
 
     p = *(Vec3 *)o->unk38;
     p.y += 50.0f;
-    func_005E5AF0(o, &p.x, 0xFF);
+    Char_FindFloor(o, &p.x, 0xFF);
     switch (o->unk174) {
     case 3:
         o->unk174 = 3;
-        FIELD(o, u8, 0x553) = 0;
+        o->unk553 = 0;
         if (o->unk188 != 0) {
             o->unk170 = o->unk184;
         } else {
@@ -2938,8 +2946,8 @@ void func_00634A10(DrawObjFull *o) {
     }
 }
 
-/* Squashes the model when its head is under something low (0x874's height): the root's 0x74
-   by how far, scaled to the character. */
+/* While the head bone is more than D_00239E8C above the feet, sets bone 1's 0x74 from how far,
+   scaled by 0xAA8 and the character's size (never below the scaled 0xAA8). */
 void func_005A6720(DrawObjFull *o) {
     ModelBones *b;
     f32 h;
@@ -2975,7 +2983,7 @@ void func_005A6720(DrawObjFull *o) {
 
 /* Breathing: while alive and not busy, sets two bones' 0x74 from the curve at the timer, then
    advances it by s (looping). */
-void func_005A61C0(DrawObjFull *o, f32 s) {
+void Char_Breathe(DrawObjFull *o, f32 s) {
     BreathKey *k;
     ModelBones *b;
 
@@ -3035,7 +3043,7 @@ void func_006352F0(DrawObjFull *o) {
 }
 
 /* Runs o's action handler (D_006DEC90). */
-void func_00639D30(DrawObjFull *o) {
+void Char_RunAction(DrawObjFull *o) {
     D_006DEC90[o->act[0]](o);
 }
 
@@ -3049,7 +3057,7 @@ void func_005C4260(void) {
    others (an NPC, type 1, always). Returns func_00583140's result (0 nothing, 1 done, 2/3 item or
    other used up: removed and the inventory redrawn), or -1 when it isn't o's turn. Outside mode 1
    the use is recorded in unkD92 (0x1000) and unkDA2-4 for the network. */
-s8 func_005C4270(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder) {
+s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder) {
     s8 r = 0;
     s8 k;
 
@@ -3097,7 +3105,7 @@ s8 func_005C4270(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder) {
 
 /* Whether p is in front of o: by p's heading (how 0) or by the direction to it (1), within 90
    degrees either way of o's heading. */
-s32 func_0062DA50(DrawObjFull *o, DrawObjFull *p, s8 how) {
+s32 Char_IsInFrontOf(DrawObjFull *o, DrawObjFull *p, s8 how) {
     s16 ang[4];
 
     switch (how) {
@@ -3110,14 +3118,14 @@ s32 func_0062DA50(DrawObjFull *o, DrawObjFull *p, s8 how) {
 }
 
 /* Counts a hit on player o (unkD30, up to 0xFFFF). */
-void func_006352B0(DrawObjFull *o) {
+void Player_CountHit(DrawObjFull *o) {
     if (o != NULL && o->type == 0 && *(u16 *)o->unkD30 < 0xFFFF) {
         (*(u16 *)o->unkD30)++;
     }
 }
 
 /* Our own player puts its item in hand away: kept in unkC7F, item event 0x20 (unkD92) for it. */
-void func_0062CDA0(DrawObjFull *o) {
+void Player_PutAwayHandItem(DrawObjFull *o) {
     if (o->type == 0 && o->kind == D_0048BF60.unk1D) {
         o->unkC7F = o->unkC7C;
         o->unkD92 |= 0x20;
@@ -3132,6 +3140,7 @@ void func_00635310(DrawObjFull *o) {
     }
 }
 
+/* A player's second frame counter (0xD28), as func_00635310's. */
 void func_00635360(DrawObjFull *o) {
     if (o != NULL && o->type == 0 && o->unkD28 != -1) {
         o->unkD28++;
@@ -3181,7 +3190,7 @@ one:
 #endif
 
 /* Restores o's health (1), clears status bits 1 / 2, or both, by what; then func_0064C620 0xE. */
-void func_0062EBF0(DrawObjFull *o, s32 what) {
+void Char_Recover(DrawObjFull *o, s32 what) {
     switch ((u8)what) {
     case 0:
         break;
@@ -3225,7 +3234,7 @@ void func_0062EBF0(DrawObjFull *o, s32 what) {
 /* Out of health, standing or walking (action 1, 2): NPCs die at once (action 4/0); players
    die (4/3, 0xBA0 |= 0x120) unless something holds them (0x1F0: 0x80 waits 0xC5E frames for
    0xBA4 & 0x100, 0x10 stops it). */
-void func_0062EE10(DrawObjFull *o) {
+void Char_CheckDeath(DrawObjFull *o) {
     s32 f;
 
     if (D_0048BF88[0] == 0 && D_0023BB98 != 1 && o->unk544 == 0) {
@@ -3235,13 +3244,13 @@ void func_0062EE10(DrawObjFull *o) {
             f = o->unkBA0;
             if (!(f & 0x1F0)) {
                 if (o->type == 1) {
-                    func_005C5A90(o, 0);
+                    Char_DropHeldItems(o, 0);
                     o->unk54F = 0xA0;
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    func_00635920(o);
+                    Char_SaveStart(o);
                 } else if (o->unkBA4 & 0x100) {
                     func_0062E1E0(o, 0);
                 }
@@ -3251,23 +3260,23 @@ void func_0062EE10(DrawObjFull *o) {
                 }
                 if (o->unkC5E == 0 && (o->unkBA4 & 0x100)) {
                     o->unkBA0 |= 0x120;
-                    func_005C5A90(o, 0);
+                    Char_DropHeldItems(o, 0);
                     o->unk54F = 0xA0;
                     o->act[0] = 4;
                     o->act[1] = 3;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    func_00635920(o);
+                    Char_SaveStart(o);
                 }
             } else if (!(f & 0x10)) {
                 o->unkBA0 = f | 0x120;
-                func_005C5A90(o, 0);
+                Char_DropHeldItems(o, 0);
                 o->unk54F = 0xA0;
                 o->act[0] = 4;
                 o->act[1] = 3;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
             }
             break;
         }
@@ -3276,6 +3285,8 @@ void func_0062EE10(DrawObjFull *o) {
 
 /* Drops what the player was doing for a reaction: 0x200000 and the motion's hold cleared, and
    (when 0xBD0 held the controls) the buttons let go. */
+
+/* likely: Player_CancelForReaction (medium; clears 0x200000 and lets the buttons go before a reaction) */
 void func_005F4C20(DrawObjFull *o) {
     D_0048AEA8[0] = 0;
     o->unkBA0 &= ~0x200000;
@@ -3295,7 +3306,7 @@ s32 func_00632420(DrawObjFull *o, f32 range);
 
 /* Picks the aim's target: the nearest within the weapon's range (its byte 0xA, in metres of 100). File 2 picks
    it its own way for the guns of items 0xF-0x12 and 0x135 (and keeps the target's kind, 0xFF none). */
-s32 func_0062D6A0(DrawObjFull *o) {
+s32 Char_PickAimTarget(DrawObjFull *o) {
     u8 *t;
 
     if ((u16)o->unkCA8 != 0) {
@@ -3317,7 +3328,7 @@ s32 func_0062D6A0(DrawObjFull *o) {
     return func_00632420(o, 100.0f * D_006E5940[(u16)o->unkCA8].unk6[4]);
 }
 #else
-s32 func_0062D6A0(DrawObjFull *o) {
+s32 Char_PickAimTarget(DrawObjFull *o) {
     return func_0062D3B0(o, 100.0f * D_006E5940[(u16)o->unkCA8].unk6[4]);
 }
 #endif
@@ -3325,20 +3336,20 @@ s32 func_0062D6A0(DrawObjFull *o) {
 /* The standing step's checks: each starts its action (1 when it did). */
 
 /* Walking forward (up). */
-s32 func_0061C490(DrawObjFull *o, u8 set) {
+s32 Char_CheckWalk(DrawObjFull *o, u8 set) {
     if (o->ctrl.cur & 1) {
         o->act[0] = 1;
         o->act[1] = D_006DD930[set].s[3];
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
 }
 
 /* Running (up with run held). */
-s32 func_0061C4F0(DrawObjFull *o, u8 set) {
+s32 Char_CheckRun(DrawObjFull *o, u8 set) {
     u32 c;
 
     if (o->unkBA0 & 8) {
@@ -3350,25 +3361,26 @@ s32 func_0061C4F0(DrawObjFull *o, u8 set) {
         o->act[1] = D_006DD930[set].s[6];
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
 }
 
+/* One of the action checks: never starts anything. */
 s32 func_0061C580(DrawObjFull *o, s32 a) {
     return 0;
 }
 
 /* Backing away (down). */
-s32 func_0061C590(DrawObjFull *o, u8 set) {
+s32 Char_CheckBackAway(DrawObjFull *o, u8 set) {
     if (o->unkBA0 & 0x80) {
         if (o->ctrl.cur & 2) {
             o->act[0] = 1;
             o->act[1] = D_006DD930[set].s[5];
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         return 0;
@@ -3378,14 +3390,14 @@ s32 func_0061C590(DrawObjFull *o, u8 set) {
         o->act[1] = D_006DD930[set].s[9];
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
 }
 
 /* Aiming (0x400 at the nearest target, 0x40 at nothing): action 2. */
-s32 func_0061CE50(DrawObjFull *o) {
+s32 Char_CheckAim(DrawObjFull *o) {
     if (o->unkBA0 & 0x98) {
         return 0;
     }
@@ -3393,12 +3405,12 @@ s32 func_0061CE50(DrawObjFull *o) {
         return 0;
     }
     if (o->ctrl.cur & 0x400) {
-        o->unk24 = func_0062D6A0(o);
+        o->unk24 = Char_PickAimTarget(o);
         o->act[0] = 2;
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     if (o->ctrl.cur & 0x40) {
@@ -3408,14 +3420,14 @@ s32 func_0061CE50(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
 }
 
 /* The quick turn (run pressed while backing away). */
-s32 func_0061CF40(DrawObjFull *o) {
+s32 Char_CheckQuickTurn(DrawObjFull *o) {
     if (o->unkBA0 & 0x98) {
         return 0;
     }
@@ -3430,14 +3442,14 @@ s32 func_0061CF40(DrawObjFull *o) {
         o->act[1] = 0x15;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
 }
 
 /* Using the item in hand (0x800). */
-s32 func_0061D000(DrawObjFull *o) {
+s32 Char_CheckUseHandItem(DrawObjFull *o) {
     if (o->unkBA0 & 0x98) {
         return 0;
     }
@@ -3446,7 +3458,7 @@ s32 func_0061D000(DrawObjFull *o) {
         o->act[1] = 0x38;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
@@ -3464,12 +3476,12 @@ s32 func_0061D090(DrawObjFull *o) {
     o->act[1] = 0xB7;
     o->act[2] = 0;
     o->act[3] = 0;
-    func_00635920(o);
+    Char_SaveStart(o);
     return 1;
 }
 
 /* The right stick flicked (0xF00000): up for step 0x11, down for 0x3C. */
-s32 func_0061D0F0(DrawObjFull *o) {
+s32 Char_CheckStickFlick(DrawObjFull *o) {
     s32 q;
 
     if (o->unkBA0 & 0x98) {
@@ -3487,7 +3499,7 @@ s32 func_0061D0F0(DrawObjFull *o) {
         o->act[1] = 0x11;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     if (q == 2 && o->unk54F != 0x42) {
@@ -3495,17 +3507,18 @@ s32 func_0061D0F0(DrawObjFull *o) {
         o->act[1] = 0x3C;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
 }
 
+/* One of the action checks: never starts anything. */
 s32 func_0061D1E0(DrawObjFull *o) {
     return 0;
 }
 
-/* 0x20 pressed (or a partner): func_0061DB40's, unless ours with 0x8000 and no map request. */
+/* 0x20 pressed (or a partner): Char_CheckActionButton's, unless ours with 0x8000 and no map request. */
 s32 func_0061DE60(DrawObjFull *o) {
     if (o->type == 0 && !(o->ctrl.pressed & 0x20)) {
         return 0;
@@ -3513,17 +3526,20 @@ s32 func_0061DE60(DrawObjFull *o) {
     if (func_001AF540(o) == 1 && (o->ctrl.pressed & 0x8000) && D_0048BF7E[0] == 0) {
         return 0;
     }
-    return func_0061DB40(o) != 0;
+    return Char_CheckActionButton(o) != 0;
 }
 
+/* One of the action checks: never starts anything. */
 s32 func_0061DEF0(DrawObjFull *o) {
     return 0;
 }
 
+/* One of the action checks: never starts anything. */
 s32 func_0061E3E0(DrawObjFull *o) {
     return 0;
 }
 
+/* One of the action checks: never starts anything. */
 s32 func_0061E3F0(DrawObjFull *o) {
     return 0;
 }
@@ -3540,7 +3556,7 @@ s32 func_0061E810(DrawObjFull *o) {
         o->act[1] = 0x15;
         o->act[2] = 10;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
@@ -3548,7 +3564,7 @@ s32 func_0061E810(DrawObjFull *o) {
 
 /* Probes dist ahead of o (10 up) for what is there (mask, 0: all but walls): its kind (0x528 the
    point, 0x534 the surface), 0 for nothing. */
-u16 func_0062DAE0(DrawObjFull *o, s32 mask, s32 b, f32 dist) {
+u16 Char_ProbeAhead(DrawObjFull *o, s32 mask, s32 b, f32 dist) {
     s32 kind;
     f32 p[3];
 
@@ -3566,7 +3582,7 @@ u16 func_0062DAE0(DrawObjFull *o, s32 mask, s32 b, f32 dist) {
 }
 
 /* Character n of type 0 (a player), 1 (an NPC) or 2 (the thing of enemy set slot n). */
-void *func_00631920(u8 type, u8 n) {
+void *Char_Get(u8 type, u8 n) {
     void *p = NULL;
 
     switch (type) {
@@ -3602,7 +3618,7 @@ s8 func_00631060(DrawObjFull *o) {
 
 /* Sets off the trigger zones at the player (what 0), just ahead of it (1, 3) or what is in
    front of it (2, func_005AC0F0), for zone kind kind. */
-void func_00631760(DrawObjFull *o, u8 what, s32 kind) {
+void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind) {
     f32 p[3];
 
     switch (what) {
@@ -3610,13 +3626,13 @@ void func_00631760(DrawObjFull *o, u8 what, s32 kind) {
         p[0] = o->unk38[0];
         p[1] = o->unk38[1];
         p[2] = o->unk38[2];
-        func_005ABBE0(50.0f, p, o, kind);
+        Zone_Trigger(50.0f, p, o, kind);
         break;
     case 1:
         p[0] = o->unk38[0] + (46.0f + o->unk1B4[0]) * func_003400C0(o->unk92);
         p[2] = o->unk38[2] + (46.0f + o->unk1B4[0]) * func_00340100(o->unk92);
         p[1] = o->unk38[1];
-        func_005ABBE0(50.0f, p, o, kind);
+        Zone_Trigger(50.0f, p, o, kind);
         break;
     case 2:
         p[0] = o->unk38[0] + 46.0f * func_003400C0(o->unk92);
@@ -3628,17 +3644,17 @@ void func_00631760(DrawObjFull *o, u8 what, s32 kind) {
         p[0] = o->unk38[0] + o->unk1B4[0] * func_003400C0(o->unk92);
         p[2] = o->unk38[2] + o->unk1B4[0] * func_00340100(o->unk92);
         p[1] = o->unk38[1];
-        func_005ABBE0(60.0f, p, o, kind);
+        Zone_Trigger(60.0f, p, o, kind);
         break;
     }
 }
 
-/* What is ahead (func_0062DAE0's kinds, 55 ahead, 75 in danger, behind when backing): 0x20 at
+/* What is ahead (Char_ProbeAhead's kinds, 55 ahead, 75 in danger, behind when backing): 0x20 at
    a step, ledge or the like starts climbing it (1/0x13, 0x47, 0x14, 0x3B, 0x56-0x58); then a
-   wall 96 ahead pushed against for a second (ours) func_00631760 and func_0061D7A0. 1 when an
+   wall 96 ahead pushed against for a second (ours) Char_TouchZones and Char_DoZoneAction. 1 when an
    action started. */
 #ifdef NON_MATCHING   /* close: the push-against-a-wall tail's branches and one delay slot */
-s32 func_0061D1F0(DrawObjFull *o) {
+s32 Char_CheckObstacle(DrawObjFull *o) {
     f32 v[3];
     f32 d;
     f32 a;
@@ -3659,7 +3675,7 @@ s32 func_0061D1F0(DrawObjFull *o) {
     if (o->unk54F == 2) {
         d = -d;
     }
-    k = func_0062DAE0(o, -1, 0, d);
+    k = Char_ProbeAhead(o, -1, 0, d);
     switch ((u16)k) {
     case 4:
     case 0x10:
@@ -3669,13 +3685,13 @@ s32 func_0061D1F0(DrawObjFull *o) {
                 o->act[1] = 0x13;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
             } else {
                 o->act[0] = 1;
                 o->act[1] = 0x47;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
             }
             func_0064C620(o, 6);
             return 1;
@@ -3693,13 +3709,13 @@ s32 func_0061D1F0(DrawObjFull *o) {
                     o->act[1] = 0x14;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    func_00635920(o);
+                    Char_SaveStart(o);
                 } else {
                     o->act[0] = 1;
                     o->act[1] = 0x3B;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    func_00635920(o);
+                    Char_SaveStart(o);
                 }
                 func_0064C620(o, 6);
                 return 1;
@@ -3715,7 +3731,7 @@ s32 func_0061D1F0(DrawObjFull *o) {
             o->act[1] = 0x56;
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             func_0064C620(o, 6);
             return 1;
         }
@@ -3729,7 +3745,7 @@ s32 func_0061D1F0(DrawObjFull *o) {
             o->act[1] = 0x58;
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             func_0064C620(o, 6);
             return 1;
         }
@@ -3743,7 +3759,7 @@ s32 func_0061D1F0(DrawObjFull *o) {
             o->act[1] = 0x57;
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             func_0064C620(o, 6);
             return 1;
         }
@@ -3757,7 +3773,7 @@ s32 func_0061D1F0(DrawObjFull *o) {
             o->act[1] = 0x56;
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             func_0064C620(o, 6);
             return 1;
         }
@@ -3771,13 +3787,13 @@ s32 func_0061D1F0(DrawObjFull *o) {
             o->act[1] = 0x57;
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             func_0064C620(o, 6);
             return 1;
         }
         break;
     }
-    w = func_0062DAE0(o, -1, 0, o->unk54F == 2 ? -96.0f : 96.0f);
+    w = Char_ProbeAhead(o, -1, 0, o->unk54F == 2 ? -96.0f : 96.0f);
     if (w != 2) {
         o->unkCDE = 0;
     }
@@ -3796,9 +3812,9 @@ s32 func_0061D1F0(DrawObjFull *o) {
                 } else {
                     o->unkCDE++;
                     if (o->unkCDE >= (D_00306590.unkC ? 30 : 60)) {
-                        func_00631760(o, 1, 5);
+                        Char_TouchZones(o, 1, 5);
                         o->unkCDE = 0;
-                        if (func_0061D7A0(o, 0)) {
+                        if (Char_DoZoneAction(o, 0)) {
                             func_0064C620(o, 3);
                             return 1;
                         }
@@ -3818,7 +3834,7 @@ s32 func_0061D1F0(DrawObjFull *o) {
    busy only some), or with b 0 and not walking, func_00637B90/func_006373F0 and func_001AF240.
    1 when it acted. */
 #ifdef NON_MATCHING   /* close: an extra mask of the zone action before the compares; one branch order */
-s32 func_0061D7A0(DrawObjFull *o, u8 b) {
+s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
     s32 k;
 
     if (!o->unkAB8) {
@@ -3848,7 +3864,7 @@ s32 func_0061D7A0(DrawObjFull *o, u8 b) {
     o->act[1] = D_006DD9B0[o->unkAB9][b];
     o->act[2] = 0;
     o->act[3] = 0;
-    func_00635920(o);
+    Char_SaveStart(o);
     switch (o->unkAB9) {
     case 0:
         return 1;
@@ -3859,7 +3875,7 @@ s32 func_0061D7A0(DrawObjFull *o, u8 b) {
             o->act[1] = o->unkABA ? 0x17U : 0x18U;
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
         }
         break;
     }
@@ -3867,14 +3883,14 @@ s32 func_0061D7A0(DrawObjFull *o, u8 b) {
 }
 #endif
 
-/* (Also with the map up) the item and pick-up checks (func_0061D7A0), held 0xAB8 (in motion
+/* (Also with the map up) the item and pick-up checks (Char_DoZoneAction), held 0xAB8 (in motion
    0x16: step 0xDD), and standing idle (0xBBD frames; 20/40 in motions 1, 3 starts step 0xAE
    for 900/1800 frames). 1 when an action started. */
-s32 func_0061D9A0(DrawObjFull *o) {
+s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
     u8 old = o->unkBBD;
 
-    func_00631760(o, 3, 7);
-    func_00631760(o, 3, 1);
+    Char_TouchZones(o, 3, 7);
+    Char_TouchZones(o, 3, 1);
     if (o->unkAD4) {
         o->unkAB8 = 0;
         return 1;
@@ -3890,11 +3906,11 @@ s32 func_0061D9A0(DrawObjFull *o) {
             o->act[1] = 0xDD;
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
     }
-    if (func_0061D7A0(o, 0)) {
+    if (Char_DoZoneAction(o, 0)) {
         func_0064C620(o, 3);
         return 1;
     }
@@ -3910,7 +3926,7 @@ s32 func_0061D9A0(DrawObjFull *o) {
             o->act[1] = 0xAE;
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             func_0064E360(o, 3, o->unkCB0);
             return 1;
         }
@@ -3920,7 +3936,7 @@ s32 func_0061D9A0(DrawObjFull *o) {
 
 /* Turning (left 8, right 4 in 0xF80): standing turns at once; walking and the other motions
    turn their way, pressed (0xF78) for a quick turn, held (act[2] 1) to keep turning. */
-s32 func_0061C650(DrawObjFull *o, u8 set) {
+s32 Char_CheckTurn(DrawObjFull *o, u8 set) {
     u32 c;
     u32 p;
 
@@ -3934,14 +3950,14 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
             o->act[1] = D_006DD930[set].s[1];
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         } else if (c & 4) {
             o->act[0] = 1;
             o->act[1] = D_006DD930[set].s[2];
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         break;
@@ -3955,7 +3971,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
                 o->act[1] = D_006DD930[set].s[4];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
             if (p & 4) {
@@ -3963,7 +3979,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
                 o->act[1] = D_006DD930[set].s[5];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
         }
@@ -3973,7 +3989,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
             o->act[1] = D_006DD930[set].s[4];
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         if (c & 4) {
@@ -3981,7 +3997,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
             o->act[1] = D_006DD930[set].s[5];
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         break;
@@ -3995,7 +4011,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
                 o->act[1] = D_006DD930[set].s[4];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
             if (c & 4) {
@@ -4003,7 +4019,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
                 o->act[1] = D_006DD930[set].s[5];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
             break;
@@ -4015,7 +4031,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
                 o->act[1] = D_006DD930[set].s[11];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
             if (p & 4) {
@@ -4023,7 +4039,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
                 o->act[1] = D_006DD930[set].s[10];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
         }
@@ -4033,7 +4049,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
             o->act[1] = D_006DD930[set].s[11];
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         if (c & 4) {
@@ -4041,7 +4057,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
             o->act[1] = D_006DD930[set].s[10];
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         break;
@@ -4054,7 +4070,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
                 o->act[1] = D_006DD930[set].s[7];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
             if (p & 4) {
@@ -4062,7 +4078,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
                 o->act[1] = D_006DD930[set].s[8];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
         }
@@ -4072,7 +4088,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
             o->act[1] = D_006DD930[set].s[7];
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         if (c & 4) {
@@ -4080,7 +4096,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
             o->act[1] = D_006DD930[set].s[8];
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         break;
@@ -4092,7 +4108,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
                 o->act[1] = D_006DD930[set].s[13];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
             if (p & 4) {
@@ -4100,7 +4116,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
                 o->act[1] = D_006DD930[set].s[14];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
         }
@@ -4110,7 +4126,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
             o->act[1] = D_006DD930[set].s[13];
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         if (c & 4) {
@@ -4118,7 +4134,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
             o->act[1] = D_006DD930[set].s[14];
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         break;
@@ -4129,7 +4145,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
             o->act[1] = D_006DD930[set].s[1];
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         if (c & 4) {
@@ -4137,7 +4153,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
             o->act[1] = D_006DD930[set].s[2];
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         break;
@@ -4150,7 +4166,7 @@ s32 func_0061C650(DrawObjFull *o, u8 set) {
    none (out of those steps it is put at the end at once). 0x54A & 0x4000: func_006332D0 says it
    can't be pushed (any push is dropped). */
 #ifdef NON_MATCHING /* same code; ours merges the two copies of the put-at-the-end tail and fills the case delay slots */
-s32 func_00632DC0(DrawObjFull *o) {
+s32 Char_StepNetPush(DrawObjFull *o) {
     f32 *vy;
     f32 *vz;
 
@@ -4249,7 +4265,7 @@ s32 func_00632DC0(DrawObjFull *o) {
         case 0x81:
         case 0x82:
         case 0x83:
-            func_00632180(o);
+            Char_SetUpPush(o);
             vy = &o->unkD80[1];
             vz = &o->unkD80[2];
             o->unk38[0] += o->unkD80[0];
@@ -4292,7 +4308,7 @@ s32 func_00632DC0(DrawObjFull *o) {
 /* Puts the item in o's hand on bone bone (15: the left hand, mirrored): its matrix from the
    bone's, turned and moved as the weapon table says for the character. */
 #ifdef NON_MATCHING /* close: the item slot's address operand order; the three angles' evaluation order */
-void func_006313A0(DrawObjFull *o, u8 item, s32 bone) {
+void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
     f32 m[16];
     f32 p[3];
     ItemObj *it;
@@ -4380,13 +4396,13 @@ void func_006313A0(DrawObjFull *o, u8 item, s32 bone) {
 
 /* Action 1's standing step: the first of the player's possible actions that starts (each
    func_0061Cxxx-func_0061Exxx checks its buttons and starts it); 1 when one did. With the map
-   screen up only func_0061D9A0's. */
-s32 func_006198F0(DrawObjFull *o) {
+   screen up only Char_CheckZonesAndIdle's. */
+s32 Char_CheckStandActions(DrawObjFull *o) {
     if (o->type != 0) {
         return 0;
     }
     if (func_001AF540(o) == 1 && func_006AC490()) {
-        if (o->type == 0 && func_0061D9A0(o)) {
+        if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
             return 1;
         }
         return 0;
@@ -4398,7 +4414,7 @@ s32 func_006198F0(DrawObjFull *o) {
     if (o->type == 0 && func_0061E810(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D0F0(o)) {
+    if (o->type == 0 && Char_CheckStickFlick(o)) {
         return 1;
     }
     if (func_0061DEF0(o)) {
@@ -4407,13 +4423,13 @@ s32 func_006198F0(DrawObjFull *o) {
     if (o->type == 0 && func_0061D1E0(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D1F0(o)) {
+    if (o->type == 0 && Char_CheckObstacle(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061DE60(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D9A0(o)) {
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061E3E0(o)) {
@@ -4422,42 +4438,42 @@ s32 func_006198F0(DrawObjFull *o) {
     if (o->type == 0 && func_0061E3F0(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061CE50(o)) {
+    if (o->type == 0 && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061CF40(o)) {
+    if (o->type == 0 && Char_CheckQuickTurn(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061C580(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C4F0(o, 0)) {
+    if (o->type == 0 && Char_CheckRun(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C490(o, 0)) {
+    if (o->type == 0 && Char_CheckWalk(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C590(o, 0)) {
+    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C650(o, 0)) {
+    if (o->type == 0 && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D000(o)) {
+    if (o->type == 0 && Char_CheckUseHandItem(o)) {
         return 1;
     }
     return 0;
 }
 
 /* Action 1 (standing, walking): its step, unless held (0xBA4 & 4). */
-void func_006197E0(DrawObjFull *o) {
+void Char_RunStep(DrawObjFull *o) {
     if (!(o->unkBA4 & 4)) {
         D_006DDB30[o->act[1]](o);
     }
 }
 
 /* A pending reaction (0xAD4, which 0xAD5) starts, unless the player is busy (0xBA0 & 0x80). */
-void func_006196E0(DrawObjFull *o) {
+void Char_StartReaction(DrawObjFull *o) {
     if (o->unkAD4) {
         o->unkAD4 = 0;
         if (!(o->unkBA0 & 0x80)) {
@@ -4471,7 +4487,7 @@ void func_006196E0(DrawObjFull *o) {
 /* Turns the player's left stick into direction buttons (0xF80's low 4 bits: 1 forward, 2 back,
    4 and 8 turning; 0x10 running), by the stick's angle against the camera and the heading:
    8 ways for the motions that use them, otherwise by sectors (D_006DEBF0). */
-/* What func_006307E0 reads where the games differ: the status bits (unkBA0) for the stick being out and for
+/* What Player_SetStickButtons reads where the games differ: the status bits (unkBA0) for the stick being out and for
    (meaning not known yet) the free turn on a held back button, the computer-partner flag, and the nearest-target
    search (File 2's own, as Char_FindThingInView). File 2 also waits out a floor of kind 3, keeps the stick's heading
    (unkBCE) turning with it across a camera cut, and leaves it in action 2, 0x32. */
@@ -4495,7 +4511,7 @@ Thing *func_006328D0(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
 #define WALK_NEAR Char_FindThingInView
 #endif
 
-void func_006307E0(DrawObjFull *o) {
+void Player_SetStickButtons(DrawObjFull *o) {
     s32 dir;
     u8 eight;
     u16 d;
@@ -4712,6 +4728,8 @@ void func_006307E0(DrawObjFull *o) {
 }
 
 /* Whether the player may be interrupted (by act/step) in its current action. */
+
+/* likely: Char_IsMinorStepChange (medium; Player_Step sends no message for these changes) */
 s32 func_006337C0(DrawObjFull *o, u8 act, u8 step) {
     switch (o->act[0]) {
     case 1:
@@ -4827,6 +4845,8 @@ s32 func_006337C0(DrawObjFull *o, u8 act, u8 step) {
 
 /* Our player, every 30 ticks while standing or walking (action 1 and these steps): the
    func_0064C620 2 message. */
+
+/* likely: Player_SendWalkUpdate (medium; every 30 frames func_0064C620(o, 2) while walking) */
 void func_00633530(DrawObjFull *o) {
     if (D_0048BF88[0] == 0 && D_0048BF93[0] % 30 == 0 && o->kind == D_0048BF7D[0]) {
         switch (o->act[0]) {
@@ -4893,9 +4913,9 @@ void func_00633530(DrawObjFull *o) {
 
 /* A player's frame: the position and angles before the move kept, controls and the action's
    step (for those we run), then the after-step, breathing and 0xBA0 & 0x80's func_005A6630. */
-void func_006399A0(DrawObjFull *o) {
+void Player_Step(DrawObjFull *o) {
     func_00634B40(o);
-    func_00634A10(o);
+    Char_UpdateFloor(o);
     *(Vec3 *)o->unk44 = *(Vec3 *)o->unk38;
     *(Rot4 *)o->unkA0 = *(Rot4 *)&o->unk90;
     func_00635310(o);
@@ -4904,28 +4924,28 @@ void func_006399A0(DrawObjFull *o) {
         D_0023BF14 = o->act[0];
         D_0023BF10 = o->act[1];
         func_005C41A0(o);
-        func_0062E950(o);
-        func_0062EE10(o);
-        func_0062F130(o);
-        func_006359D0(o);
+        Char_UpdateBleedPoison(o);
+        Char_CheckDeath(o);
+        Char_TakePendingHit(o);
+        Player_UpdateVirus(o);
         func_00636CF0(o);
-        func_00636D50(o);
+        Player_UpdateDyingInfection(o);
         if (o->type == 0) {
-            func_006196E0(o);
-            func_006307E0(o);
+            Char_StartReaction(o);
+            Player_SetStickButtons(o);
             func_0061E020(o);
             if (func_001AF540(o) == 1) {
                 if (D_0048BF7E[0] == 0) {
                     jtbl_006DEC90[o->act[0]](o);
                 } else {
-                    func_0061D9A0(o);
+                    Char_CheckZonesAndIdle(o);
                 }
             } else {
                 jtbl_006DEC90[o->act[0]](o);
             }
             if (o->act[0] != D_0023BF14 || o->act[1] != D_0023BF10 || o->act[2] == 0xFF) {
                 if (o->act[2] == 0xFF) {
-                    func_00635920(o);
+                    Char_SaveStart(o);
                 }
                 switch (o->act[0]) {
                 case 3:
@@ -4956,23 +4976,23 @@ void func_006399A0(DrawObjFull *o) {
     if (o->unkBD0) {
         o->unkBA4 &= ~0x100;
     }
-    func_005A61C0(o, 1.0f);
+    Char_Breathe(o, 1.0f);
     if (o->unkBA0 & 0x80) {
         func_005A6630(o, 3);
     }
 }
 
-/* A character's per-frame movement, collision and animation steps. */
+/* The reduced per-frame step: the floor, a pending event, death and the action, breathing. */
 void func_00639CE0(DrawObjFull *o) {
-    func_00634A10(o);
+    Char_UpdateFloor(o);
     func_0061E020(o);
     func_0058C0C0(o);
-    func_005A61C0(o, 1.0f);
+    Char_Breathe(o, 1.0f);
 }
 
 /* Whether o's condition changed since its motion started (then action 1/0x62 plays the
    change; not while bleeding). */
-s32 func_0061DF00(DrawObjFull *o) {
+s32 Char_CheckConditionChange(DrawObjFull *o) {
     u8 cond;
 
     if (o->unkBA0 & 0x80) {
@@ -4989,13 +5009,15 @@ s32 func_0061DF00(DrawObjFull *o) {
         o->act[1] = 0x62;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
 }
 
 /* A character's pending hit (unkC64 2): what hit it (unkC65) decides the reaction. */
+
+/* likely: Char_StartPendingEvent (medium; starts the reaction the pending event 0xC64 asks for) */
 s32 func_0061E020(DrawObjFull *o) {
     s32 k;
 
@@ -5006,7 +5028,7 @@ s32 func_0061E020(DrawObjFull *o) {
         o->unkC64 = 0;
         switch (o->unkC65) {
         case 1:
-            k = (s32)func_006350A0(o);
+            k = (s32)Char_GetLinked(o);
             if ((D_0048BF60.unkB9 & 2) || (o->unkB9B != 2 && !(o->unkBA0 & 8)) || (o->unkBA4 & 0x10000) ||
                 o->unkBD0 != 0) {
                 func_0061DF90(o, k);
@@ -5037,7 +5059,7 @@ s32 func_0061E020(DrawObjFull *o) {
                         case 0:
                             o->unkC64 = 2;
                             o->unkC65 = 3;
-                            o->unkC66 = func_00635120((DrawObjFull *)k);
+                            o->unkC66 = Char_GetNetId((DrawObjFull *)k);
                             func_0064C620(o, 8);
                             break;
                         case 1:
@@ -5046,13 +5068,13 @@ s32 func_0061E020(DrawObjFull *o) {
                     }
                     o->unkC64 = 0;
                     o->unkC65 = 0;
-                    o->unkC66 = func_00635120((DrawObjFull *)k);
+                    o->unkC66 = Char_GetNetId((DrawObjFull *)k);
                     o->unkBA0 |= 0x80000;
                     o->act[0] = 1;
                     o->act[1] = 0xAC;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    func_00635920(o);
+                    Char_SaveStart(o);
                     break;
                 default:
                     func_0061DF90(o, k);
@@ -5070,7 +5092,7 @@ s32 func_0061E020(DrawObjFull *o) {
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             func_0064C620(o, 1);
             o->unk54F = 0;
             o->unk548 &= ~1;
@@ -5078,8 +5100,8 @@ s32 func_0061E020(DrawObjFull *o) {
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
-            func_005A4490(o, 0x2050, 0.0f, 10.0f);
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
             func_0055C4E0(o);
             return 1;
         case 3:
@@ -5088,7 +5110,7 @@ s32 func_0061E020(DrawObjFull *o) {
                 o->act[1] = 0xA1;
                 o->act[2] = 2;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 func_0064C620(o, 1);
             }
             break;
@@ -5098,7 +5120,7 @@ s32 func_0061E020(DrawObjFull *o) {
                 o->act[1] = 0xA2;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 func_0064C620(o, 1);
             }
             break;
@@ -5115,6 +5137,8 @@ s32 func_0061E020(DrawObjFull *o) {
 
 /* Death (health 0: falls, action 4), then the action's step: actions 3 and up (dying, down)
    on their own, else the usual movement. */
+
+/* likely: Npc_Step (medium; death check then the action or the way of moving) */
 void func_0058C0C0(DrawObjFull *o) {
     if (o->unk544 == 0) {
         switch (o->act[0]) {
@@ -5125,27 +5149,27 @@ void func_0058C0C0(DrawObjFull *o) {
         default:
             if (o->unkBA4 & 2) {
                 o->unkBA0 |= 0x60;
-                func_005C5A90(o, 0);
+                Char_DropHeldItems(o, 0);
                 o->unk54F = 0xA0;
                 o->act[0] = 4;
                 o->act[1] = 1;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
             } else {
-                func_005C5A90(o, 0);
+                Char_DropHeldItems(o, 0);
                 o->unk54F = 0xA0;
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
             }
             break;
         }
     }
-    func_00637C60(o);
-    func_0062F130(o);
+    Player_StepHeldStill(o);
+    Char_TakePendingHit(o);
     if (o->act[0] >= 3) {
         o->unkBA0 |= 0x100000;
         func_00639D50(o);
@@ -5161,7 +5185,7 @@ void func_0058C0C0(DrawObjFull *o) {
         if (o->unkBA0 & 0x80000) {
             func_00639D50(o);
         } else {
-            func_0058C240(o);
+            Npc_StepWay(o);
         }
     }
 }
@@ -5169,7 +5193,7 @@ void func_0058C0C0(DrawObjFull *o) {
 /* A hit taken this frame (0x13F set): falls in a pit (kind-2 floor, 9), bleeds (status 0x80),
    or takes the damage (0x138) and reacts with action 3 (or 5 for strong hits, 0x13D >= 0x80). */
 #ifdef NON_MATCHING /* first draft; 257 instructions differ (original: 385) */
-void func_0062F130(DrawObjFull *o) {
+void Char_TakePendingHit(DrawObjFull *o) {
     s16 hp;
     s32 id;
 
@@ -5186,13 +5210,13 @@ void func_0062F130(DrawObjFull *o) {
         o->unkBA0 |= 0x40000800;
         o->unk544 = 0;
         o->unkBA0 |= 0x20;
-        func_005C5A90(o, 0);
+        Char_DropHeldItems(o, 0);
         o->unk54F = 0xA0;
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         FIELD(o, u8, 0x115) |= 1;
         func_0064C620(o, 5);
         return;
@@ -5219,7 +5243,7 @@ void func_0062F130(DrawObjFull *o) {
         o->act[1] = FIELD(o, u8, 0x13D);
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         FIELD(o, u8, 0x115) |= 1;
         return;
     }
@@ -5244,17 +5268,17 @@ void func_0062F130(DrawObjFull *o) {
         } else {
             id = o->unkBB4 + 5;
         }
-        if ((u16)D_003967D0[FIELD(o, u8, 0xC7A)].owner != id) {
-            func_0064E360(o, 2, FIELD(o, u8, 0xC7A));
+        if ((u16)D_003967D0[o->unkC7A].owner != id) {
+            func_0064E360(o, 2, o->unkC7A);
         }
     }
     if (o->type == 0 && o->act[0] == 1 && o->act[1] == 0x24) {
-        func_0064E360(o, 1, FIELD(o, u8, 0xC7F));
-        func_005C4EE0(o, 0, FIELD(o, u8, 0xC7F));
+        func_0064E360(o, 1, o->unkC7F);
+        func_005C4EE0(o, 0, o->unkC7F);
     }
     if (o->type == 0 && o->act[0] == 2 && o->act[1] == 0xB) {
         o->unkBA0 |= 0x80000000;
-        func_0062CDA0(o);
+        Player_PutAwayHandItem(o);
     }
     func_00634BE0(o);
     func_00635340(o);
@@ -5282,7 +5306,7 @@ void func_0062F130(DrawObjFull *o) {
         o->act[1] = FIELD(o, s8, 0x13D) - 0x80;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         memset(&FIELD(o, u8, 0xB1C), 0, 0x18);
     } else {
         hp = o->unk544;
@@ -5304,7 +5328,7 @@ void func_0062F130(DrawObjFull *o) {
         o->act[1] = FIELD(o, u8, 0x13D);
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         func_0064C620(o, 5);
     }
     FIELD(o, u8, 0x115) |= 1;
@@ -5317,13 +5341,13 @@ void func_0062F130(DrawObjFull *o) {
 #endif
 
 /* The movement step of a character's current way of moving (0xFB7). */
-void func_0058C240(DrawObjFull *o) {
+void Npc_StepWay(DrawObjFull *o) {
     switch (o->way) {
     case 0:
-        func_0058C380(o);
+        Npc_WayStand(o);
         break;
     case 1:
-        func_0058C6B0(o);
+        Npc_WayWalkTo(o);
         break;
     case 2:
         func_0058C880(o);
@@ -5372,9 +5396,9 @@ void func_0058C240(DrawObjFull *o) {
     }
 }
 
-/* Way 1: walking to 0xFDC (func_0058DAB0 picks the step: 3 there, 1/2 turning, 0x15 ...), then
+/* Way 1: walking to 0xFDC (Char_GetStepToward picks the step: 3 there, 1/2 turning, 0x15 ...), then
    standing once within 20. */
-void func_0058C6B0(DrawObjFull *o) {
+void Npc_WayWalkTo(DrawObjFull *o) {
     u8 old = o->act[1];
 
     switch (o->wayStep) {
@@ -5383,7 +5407,7 @@ void func_0058C6B0(DrawObjFull *o) {
     case 1:
         o->wayStep++;
         o->act[0] = 1;
-        o->act[1] = func_0058DAB0(o, o->unkFDC, 0x600);
+        o->act[1] = Char_GetStepToward(o, o->unkFDC, 0x600);
         switch (o->act[1]) {
         case 3:
             o->wayStep = 4;
@@ -5401,13 +5425,13 @@ void func_0058C6B0(DrawObjFull *o) {
         if (o->act[1] != old) {
             o->act[3] = 0;
             o->act[2] = 0;
-            func_00639DF0(o);
+            Char_RunKindStep(o);
         }
         break;
     case 2:
-        func_00639DF0(o);
+        Char_RunKindStep(o);
         o->act[0] = 1;
-        o->act[1] = func_0058DAB0(o, o->unkFDC, 0x600);
+        o->act[1] = Char_GetStepToward(o, o->unkFDC, 0x600);
         if (o->act[1] == 3) {
             o->wayStep = 4;
             o->act[3] = 0;
@@ -5415,7 +5439,7 @@ void func_0058C6B0(DrawObjFull *o) {
         }
         break;
     case 3:
-        func_00639DF0(o);
+        Char_RunKindStep(o);
         if (o->act[1] != 0x15) {
             o->wayStep = 4;
             o->act[0] = 1;
@@ -5425,18 +5449,18 @@ void func_0058C6B0(DrawObjFull *o) {
         }
         break;
     case 4:
-        if (func_006343D0(o, o->unkFDC) < 20.0f) {
+        if (Char_GetFloorDistance(o, o->unkFDC) < 20.0f) {
             o->unkFCC = 0;
         }
-        func_0058C4C0(o, 0);
-        func_00639DF0(o);
+        Char_TurnToward(o, 0);
+        Char_RunKindStep(o);
         break;
     }
 }
 
 /* The step that turns the character toward `to`: 3 already facing it (within tol), 1 turning
    left (0xA000 and over), 2 right (under 0x6000), 0x15 turning round. */
-u8 func_0058DAB0(DrawObjFull *o, f32 *to, s16 tol) {
+u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol) {
     u16 d = func_346C50(o->unk38, to) - o->unk92;
 
     if (d >= (u16)-tol || d < (u16)tol) {
@@ -5452,7 +5476,7 @@ u8 func_0058DAB0(DrawObjFull *o, f32 *to, s16 tol) {
 }
 
 /* Turns the character toward 0xFDC (mode 2: away from it), eased, at most 0x400 a frame. */
-void func_0058C4C0(DrawObjFull *o, s32 mode) {
+void Char_TurnToward(DrawObjFull *o, s32 mode) {
     u16 step;
     u16 target;
     s16 ds;
@@ -5485,12 +5509,13 @@ void func_0058C4C0(DrawObjFull *o, s32 mode) {
     }
 }
 
+/* Runs the action's after-step (jtbl_006DECD0 by act[0]). */
 void func_00639D50(DrawObjFull *o) {
     jtbl_006DECD0[o->act[0]](o);
 }
 
 /* Action 0: the character appears (then the action's kind runs at once). */
-void func_00639D70(DrawObjFull *o) {
+void Char_ActAppear(DrawObjFull *o) {
     o->act[0]++;
     o->visible = 1;
     func_005E91A0(o);
@@ -5499,23 +5524,24 @@ void func_00639D70(DrawObjFull *o) {
         o->unkBD0 = 0;
     }
     func_001AF1C0(o->kind);
-    func_00639DF0(o);
+    Char_RunKindStep(o);
 }
 
-void func_00639DF0(DrawObjFull *o) {
+/* Runs the handler of the action's step (act[1], jtbl_006DED10), with status 0x200 cleared. */
+void Char_RunKindStep(DrawObjFull *o) {
     o->unkBA0 &= ~0x200;
     jtbl_006DED10[o->act[1]](o);
 }
 
 /* Kind 0: standing (its motion started, then looped). */
 #ifdef NON_MATCHING /* first draft: delay slots in the case tests */
-void func_00639E20(DrawObjFull *o) {
+void Char_StepStand(DrawObjFull *o) {
     o->unkBA4 |= 0x100;
     o->unk548 &= ~1;
-    if (func_00635970(o)) {
+    if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
-    if (func_0061DF00(o)) {
+    if (Char_CheckConditionChange(o)) {
         return;
     }
     switch (o->act[2]) {
@@ -5523,25 +5549,25 @@ void func_00639E20(DrawObjFull *o) {
         o->act[2]++;
         o->unk54F = 0;
         o->unkD10[0] = 0;
-        func_00635950(o);
+        Char_ClearStart(o);
         o->unkC0[0] = 0.0f;
         o->unkC0[1] = 0.0f;
         o->unkC0[2] = 0.0f;
         o->unkBA8 = 1.0f;
-        func_005A4490(o, 0x2050, 0.0f, 0.0f);
+        Char_StartMotion(o, 0x2050, 0.0f, 0.0f);
         func_0055C4E0(o);
         break;
     case 1:
         o->act[2] = 10;
         o->unk54F = 0;
         o->unkD10[0] = 0;
-        func_00635950(o);
+        Char_ClearStart(o);
         o->unkBA8 = 1.0f;
     case 10:
         if (func_0055C030(o, 1.0f) == 1) {
             o->act[2]++;
             if (o->unk520 != 0x2001) {
-                func_005A4490(o, 0x2051, 0.0f, 8.0f);
+                Char_StartMotion(o, 0x2051, 0.0f, 8.0f);
                 func_0055C4E0(o);
             }
         }
@@ -5556,7 +5582,7 @@ void func_00639E20(DrawObjFull *o) {
 /* Way 0 (standing about): after two frames, a character not busy with something (actions 3-5,
    7) goes back to standing. */
 #ifdef NON_MATCHING /* branch layout of the case-1 test and delay slots */
-void func_0058C380(DrawObjFull *o) {
+void Npc_WayStand(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
         o->wayStep++;
@@ -5574,10 +5600,10 @@ void func_0058C380(DrawObjFull *o) {
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
-            func_005A4490(o, 0x2050, 0.0f, 10.0f);
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
             func_0055C4E0(o);
-            func_00639DF0(o);
+            Char_RunKindStep(o);
             break;
         case 3:
         case 4:
@@ -5599,7 +5625,7 @@ void func_0058C380(DrawObjFull *o) {
 /* How fast the character turns this frame (0x10000 a turn): by its action, condition and
    weapon, doubled at 30 fps; while aiming (0xBA0 & 0x2000) scaled by how far it has to turn. */
 #ifdef NON_MATCHING /* close: delay slots in the action switch and the tail's returns */
-s16 func_0062DBC0(DrawObjFull *o) {
+s16 Char_GetTurnSpeed(DrawObjFull *o) {
     s16 sp;
     u8 cond;
     s16 t;
@@ -5710,7 +5736,7 @@ s16 func_0062DBC0(DrawObjFull *o) {
     case 5:
     case 7:
     case 8:
-        if (FIELD(o, f32, 0x1E4) < FIELD(o, f32, 0x1EC)) {
+        if (o->unk1E4 < FIELD(o, f32, 0x1EC)) {
             sp *= 2;
         }
         break;
@@ -5741,33 +5767,33 @@ s16 func_0062DBC0(DrawObjFull *o) {
 #endif
 
 /* Kind 1/2 of action 1: turning on the spot (act[1] 1 one way, else the other). */
-void func_00639FA0(DrawObjFull *o) {
+void Char_StepTurn(DrawObjFull *o) {
     s16 m;
 
     o->unkBA4 |= 0x100;
-    if (func_00635970(o)) {
+    if (Char_TakeMotionChange(o)) {
         o->unk54F = 0;
         o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        func_00635920(o);
-        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
         func_0055C4E0(o);
         return;
     }
     if (o->act[1] == 1) {
-        o->unk92 -= func_0062DBC0(o);
+        o->unk92 -= Char_GetTurnSpeed(o);
     } else {
-        o->unk92 += func_0062DBC0(o);
+        o->unk92 += Char_GetTurnSpeed(o);
     }
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
         o->unk54F = 0;
         o->unkD10[0] = 1;
-        func_00635950(o);
+        Char_ClearStart(o);
         o->unkBA8 = 1.0f;
         if (o->unkBA0 & 8) {
             o->unkBA8 = 1.0f;
@@ -5791,7 +5817,7 @@ void func_00639FA0(DrawObjFull *o) {
                 break;
             }
             if (o->unk520 != m) {
-                func_005A4490(o, m, func_005A41B0(o, m, 0), 14.0f);
+                Char_StartMotion(o, m, Char_GetMotionLoopFrame(o, m, 0), 14.0f);
                 func_0055C4E0(o);
             } else {
                 func_0055C030(o, o->unkBA8);
@@ -5818,15 +5844,15 @@ void func_00639FA0(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        func_00635920(o);
-        func_005A4490(o, 0x2050, 0.0f, 12.0f);
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 12.0f);
         func_0055C4E0(o);
         break;
     }
 }
 
 /* How far pos is from o. */
-f32 func_00634380(DrawObjFull *o, f32 *pos) {
+f32 Char_GetDistance(DrawObjFull *o, f32 *pos) {
     f32 d[3];
 
     d[0] = pos[0] - o->unk38[0];
@@ -5836,7 +5862,7 @@ f32 func_00634380(DrawObjFull *o, f32 *pos) {
 }
 
 /* How far pos is from o across the floor (the height left out). */
-f32 func_006343D0(DrawObjFull *o, f32 *pos) {
+f32 Char_GetFloorDistance(DrawObjFull *o, f32 *pos) {
     Vec3 d;
     f32 *p = &d.x;
 
@@ -5847,7 +5873,8 @@ f32 func_006343D0(DrawObjFull *o, f32 *pos) {
     return flvecCalcLength(p);
 }
 
-DrawObjFull *func_006350A0(DrawObjFull *o) {
+/* The character 0xC66 names (a player's number, or with 0x8000 func_00634C00's); NULL for 0xFFFF. */
+DrawObjFull *Char_GetLinked(DrawObjFull *o) {
     DrawObjFull *r = NULL;
     u16 h = o->unkC66;
 
@@ -5866,7 +5893,7 @@ DrawObjFull *func_006350A0(DrawObjFull *o) {
 }
 
 /* o's identity for the network: a player's number, or an NPC's model + 1 with bit 0x8000. */
-u16 func_00635120(DrawObjFull *o) {
+u16 Char_GetNetId(DrawObjFull *o) {
     switch (o->type) {
     case 0:
         return o->kind;
@@ -5877,7 +5904,7 @@ u16 func_00635120(DrawObjFull *o) {
 
 /* Whether the floor 30 ahead of o (50 up; behind it when it moves backwards, 0x4EC < 0) is of
    kind 1; out gets the point. */
-u8 func_00635160(DrawObjFull *o, f32 *out) {
+u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out) {
     u8 kind;
     u8 r = 0xFF;
 
@@ -5904,7 +5931,7 @@ u8 func_00635160(DrawObjFull *o, f32 *out) {
    the walk kind is the same; on a floor of another kind (or while walk motion 0x2010-0x2015
    plays) it uses the first condition's motion. */
 #ifdef NON_MATCHING /* the original leaves nops in two branch delay slots; the jump table's addi */
-void func_0063A240(DrawObjFull *o, u8 n) {
+void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
     f32 frame;
     u8 kind;
     u8 r;
@@ -5914,7 +5941,7 @@ void func_0063A240(DrawObjFull *o, u8 n) {
     if (o->act[2] == 0xFF) {
         return;
     }
-    r = func_00635160(o, tmp);
+    r = Char_IsFloorKind1Ahead(o, tmp);
     switch (n) {
     case 0:
         kind = 1;
@@ -5933,7 +5960,7 @@ void func_0063A240(DrawObjFull *o, u8 n) {
             return;
         }
         if (o->unk54F == kind) {
-            frame = func_005A42B0(o, *id, 0);
+            frame = Char_MapFrameToMotion(o, *id, 0);
             *(MotLayer32 *)((u8 *)o + 0x364) = *(MotLayer32 *)((u8 *)o + 0x1E4);
             func_005A3B60(o, 0);
         } else {
@@ -5943,7 +5970,7 @@ void func_0063A240(DrawObjFull *o, u8 n) {
         o->unkBA8 = 1.0f;
         o->unkBA8 *= o->unkBC0;
         func_0055C520(o);
-        func_005A4490(o, *id, frame, 30.0f);
+        Char_StartMotion(o, *id, frame, 30.0f);
         func_0055C4E0(o);
         o->unk54F = kind;
         o->act[2] = 2;
@@ -5957,13 +5984,13 @@ void func_0063A240(DrawObjFull *o, u8 n) {
     case 0x2014:
     case 0x2015:
         id = &D_006E7C10[0][n];
-        frame = func_005A42B0(o, *id, 0);
+        frame = Char_MapFrameToMotion(o, *id, 0);
         *(MotLayer32 *)((u8 *)o + 0x364) = *(MotLayer32 *)((u8 *)o + 0x1E4);
         func_005A3B60(o, 0);
         o->unkBA8 = 1.0f;
         o->unkBA8 *= o->unkBC0;
         func_0055C520(o);
-        func_005A4490(o, *id, frame, 30.0f);
+        Char_StartMotion(o, *id, frame, 30.0f);
         func_0055C4E0(o);
         o->unk54F = kind;
         o->act[2] = 2;
@@ -5972,22 +5999,21 @@ void func_0063A240(DrawObjFull *o, u8 n) {
 }
 #endif
 
-/* Kinds 3-8 of action 1: walking (6), and walking while turning (7, 8). */
 /* Action 1, steps 3-5: walking (turning left 4, right 5), its motion 0x2003 at the walking speed. */
-void func_0063A5F0(DrawObjFull *o) {
+void Char_StepWalk(DrawObjFull *o) {
     f32 start = 0.0f;
     u8 r;
     f32 tmp[4];
 
-    if (func_00635970(o)) {
+    if (Char_TakeMotionChange(o)) {
         o->unk54F = 0;
         o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        func_00635920(o);
-        func_005A4490(o, 0x2050, start, 10.0f);
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, start, 10.0f);
         func_0055C4E0(o);
         return;
     }
@@ -6002,14 +6028,14 @@ void func_0063A5F0(DrawObjFull *o) {
     case 3:
         break;
     case 4:
-        o->unk92 -= func_0062DBC0(o);
+        o->unk92 -= Char_GetTurnSpeed(o);
         break;
     case 5:
-        o->unk92 += func_0062DBC0(o);
+        o->unk92 += Char_GetTurnSpeed(o);
         break;
     }
-    r = func_00635160(o, tmp);
-    func_0063A240(o, 0);
+    r = Char_IsFloorKind1Ahead(o, tmp);
+    Char_StartWalkMotion(o, 0);
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
@@ -6017,15 +6043,15 @@ void func_0063A5F0(DrawObjFull *o) {
             switch (o->unk54F) {
             case 3:
             case 4:
-                func_0063A4D0(o);
-                start = func_005A6FF0(o, 0x2003);
+                Char_StepWalkLayer(o);
+                start = Char_GetStrideFrame(o, 0x2003);
                 break;
             }
         }
         o->unk54F = 1;
         o->unkD10[0] = 1;
         if (o->unk520 != 0x2003) {
-            func_005A4490(o, 0x2003, start, 10.0f);
+            Char_StartMotion(o, 0x2003, start, 10.0f);
         }
         break;
     case 1:
@@ -6033,7 +6059,7 @@ void func_0063A5F0(DrawObjFull *o) {
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
-            func_005A4490(o, 0x2003, 0.0f, 10.0f);
+            Char_StartMotion(o, 0x2003, 0.0f, 10.0f);
         }
         o->act[2]++;
         o->unk54F = 1;
@@ -6045,7 +6071,7 @@ void func_0063A5F0(DrawObjFull *o) {
         case 6:
         case 7:
         case 8:
-            func_00635950(o);
+            Char_ClearStart(o);
             break;
         }
         func_0055C4E0(o);
@@ -6055,7 +6081,7 @@ void func_0063A5F0(DrawObjFull *o) {
         }
         o->unkBA8 *= o->unkBC0;
     case 2:
-        func_0063A4D0(o);
+        Char_StepWalkLayer(o);
         func_0055C030(o, o->unkBA8);
         break;
     case 0xFF:
@@ -6066,26 +6092,26 @@ void func_0063A5F0(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        func_00635920(o);
-        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
         func_0055C4E0(o);
         break;
     }
-    func_005A7320(o);
+    Char_TakeStepMove(o);
 }
 
 /* Action 1, step 0x15 (?): turning round on the spot (motion 0x200A, then 0x200B), then
    standing. */
-void func_0063B2C0(DrawObjFull *o) {
-    if (func_00635970(o)) {
+void Char_StepTurnRound(DrawObjFull *o) {
+    if (Char_TakeMotionChange(o)) {
         o->unk54F = 0;
         o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        func_00635920(o);
-        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
         func_0055C4E0(o);
         return;
     }
@@ -6095,13 +6121,13 @@ void func_0063B2C0(DrawObjFull *o) {
         o->act[2]++;
         o->unk54F = 5;
         o->unkD10[0] = 1;
-        func_00635950(o);
+        Char_ClearStart(o);
         o->unkBA8 = 1.0f;
-        func_005A4490(o, 0x200A, 0.0f, 10.0f);
+        Char_StartMotion(o, 0x200A, 0.0f, 10.0f);
         break;
     case 1:
         if (func_0055C030(o, o->unkBA8) > 0) {
-            func_005A4490(o, 0x200B, 0.0f, 0.0f);
+            Char_StartMotion(o, 0x200B, 0.0f, 0.0f);
             o->unk92 += 0x8000;
             o->act[2]++;
         }
@@ -6114,29 +6140,29 @@ void func_0063B2C0(DrawObjFull *o) {
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
-            func_005A4490(o, 0x2050, 0.0f, 12.0f);
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 12.0f);
             func_0055C4E0(o);
         }
         break;
     }
 }
 
-void func_0063A940(DrawObjFull *o) {
+void Char_StepRun(DrawObjFull *o) {
     f32 start = 0.0f;
     u8 r;
     f32 tmp[4];
 
     o->unkBA4 |= 0x100;
-    if (func_00635970(o)) {
+    if (Char_TakeMotionChange(o)) {
         o->unk54F = 0;
         o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        func_00635920(o);
-        func_005A4490(o, 0x2050, start, 10.0f);
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, start, 10.0f);
         func_0055C4E0(o);
         return;
     }
@@ -6151,22 +6177,22 @@ void func_0063A940(DrawObjFull *o) {
     case 6:
         break;
     case 7:
-        o->unk92 -= func_0062DBC0(o);
+        o->unk92 -= Char_GetTurnSpeed(o);
         break;
     case 8:
-        o->unk92 += func_0062DBC0(o);
+        o->unk92 += Char_GetTurnSpeed(o);
         break;
     }
-    r = func_00635160(o, tmp);
-    func_0063A240(o, 2);
+    r = Char_IsFloorKind1Ahead(o, tmp);
+    Char_StartWalkMotion(o, 2);
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
         if (r != 1) {
             switch (o->unk54F) {
             case 1:
-                func_0063A4D0(o);
-                start = func_005A6FF0(o, 0x2005);
+                Char_StepWalkLayer(o);
+                start = Char_GetStrideFrame(o, 0x2005);
                 break;
             }
         }
@@ -6175,15 +6201,15 @@ void func_0063A940(DrawObjFull *o) {
         if (o->unk520 != 0x2005) {
             if (o->unkB98 == 0 && o->unk520 != 0x2003 && start < 1.0f) {
                 func_0055C520(o);
-                func_005A4490(o, 0x2005, start, -10.0f);
+                Char_StartMotion(o, 0x2005, start, -10.0f);
             } else {
-                func_005A4490(o, 0x2005, start, 10.0f);
+                Char_StartMotion(o, 0x2005, start, 10.0f);
             }
         }
         break;
     case 1:
         if (r != 1 && o->unk520 != 0x2005) {
-            func_005A4490(o, 0x2005, 0.0f, 10.0f);
+            Char_StartMotion(o, 0x2005, 0.0f, 10.0f);
         }
         o->act[2]++;
         o->unk54F = 3;
@@ -6195,7 +6221,7 @@ void func_0063A940(DrawObjFull *o) {
         case 6:
         case 7:
         case 8:
-            func_00635950(o);
+            Char_ClearStart(o);
             break;
         }
         o->unkBA8 = 1.0f;
@@ -6205,7 +6231,7 @@ void func_0063A940(DrawObjFull *o) {
         o->unkBA8 *= o->unkBC0;
         func_0055C4E0(o);
     case 2:
-        func_0063A4D0(o);
+        Char_StepWalkLayer(o);
         func_0055C030(o, o->unkBA8);
         break;
     case 0xFF:
@@ -6216,12 +6242,12 @@ void func_0063A940(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        func_00635920(o);
-        func_005A4490(o, 0x2050, 0.0f, 10.0f);
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
         func_0055C4E0(o);
         break;
     }
-    func_005A7320(o);
+    Char_TakeStepMove(o);
 }
 
 #ifdef NON_MATCHING /* first draft; 73 instructions differ (original: 204) */
@@ -6236,11 +6262,11 @@ extern PhaseMap *D_006EFA60[4][4]; /* fine and caution, by walking/running motio
 
 extern PhaseMap *D_00719F00[4][4]; /* danger */
 
-f32 func_005A40D0(DrawObjFull *o, u16 id, s32 c);
+f32 Char_GetMotionEndFrame(DrawObjFull *o, u16 id, s32 c);
 
 /* The frame a switch to motion (0x2003, 0x2005, 0x2010, 0x2013) starts on, keeping the stride's
-   phase from the current one; else func_005A42B0's. */
-f32 func_005A6FF0(DrawObjFull *o, u16 motion) {
+   phase from the current one; else Char_MapFrameToMotion's. */
+f32 Char_GetStrideFrame(DrawObjFull *o, u16 motion) {
     MotLayers *l = (MotLayers *)o;
     f32 f = 0.0f;
     s32 from;
@@ -6250,7 +6276,7 @@ f32 func_005A6FF0(DrawObjFull *o, u16 motion) {
     s32 i;
 
     if (o->unkCA8 != 0 && D_006E5940[(u16)o->unkCA8].unk4 != 0) {
-        return func_005A42B0(o, motion, 0);
+        return Char_MapFrameToMotion(o, motion, 0);
     }
     switch (o->unk520) {
     case 0x2003:
@@ -6266,7 +6292,7 @@ f32 func_005A6FF0(DrawObjFull *o, u16 motion) {
         from = 3;
         break;
     default:
-        return func_005A42B0(o, motion, 0);
+        return Char_MapFrameToMotion(o, motion, 0);
     }
     switch (motion) {
     case 0x2003:
@@ -6282,7 +6308,7 @@ f32 func_005A6FF0(DrawObjFull *o, u16 motion) {
         to = 3;
         break;
     default:
-        return func_005A42B0(o, motion, 0);
+        return Char_MapFrameToMotion(o, motion, 0);
     }
     switch (o->unkB9B) {
     case 0:
@@ -6294,14 +6320,14 @@ f32 func_005A6FF0(DrawObjFull *o, u16 motion) {
         break;
     case 3:
     default:
-        return func_005A42B0(o, motion, 0);
+        return Char_MapFrameToMotion(o, motion, 0);
     }
     if (m == NULL) {
-        return func_005A42B0(o, motion, 0);
+        return Char_MapFrameToMotion(o, motion, 0);
     }
     m += o->unkB98;
     if (m->ranges == NULL) {
-        return func_005A42B0(o, motion, 0);
+        return Char_MapFrameToMotion(o, motion, 0);
     }
     for (i = 0; i < m->n; i += 2) {
         r = &m->ranges[i * 2];
@@ -6310,24 +6336,24 @@ f32 func_005A6FF0(DrawObjFull *o, u16 motion) {
         }
     }
     if (f == 0.0f) {
-        return func_005A42B0(o, motion, 0);
+        return Char_MapFrameToMotion(o, motion, 0);
     }
-    if (f <= func_005A40D0(o, motion, 0)) {
+    if (f <= Char_GetMotionEndFrame(o, motion, 0)) {
         return f;
     }
-    return func_005A42B0(o, motion, 0);
+    return Char_MapFrameToMotion(o, motion, 0);
 }
 #endif
 
 /* Steps an extra motion layer along with the main one (twice as fast with D_30659C set). */
-void func_0063A4D0(DrawObjFull *o) {
+void Char_StepWalkLayer(DrawObjFull *o) {
     MotLayers *l = (MotLayers *)o;
     f32 tmp[4];
     f32 len;
     f32 k;
     s32 a;
 
-    if (func_00635160(o, tmp) == 1) {
+    if (Char_IsFloorKind1Ahead(o, tmp) == 1) {
         len = l->len;
         if (len != 0.0f && (l->flags0 & 8)) {
             k = 1.0f;
@@ -6348,38 +6374,39 @@ void func_0063A4D0(DrawObjFull *o) {
     }
 }
 
+/* Another chain of the action checks (cf. func_0061A1F0): 1 once one starts. */
 s32 func_00619C00(DrawObjFull *o) {
     if (o->type == 0 && func_0061D090(o) != 0) {
         return 1;
     }
-    if (func_0061DF00(o) != 0) {
+    if (Char_CheckConditionChange(o) != 0) {
         return 1;
     }
     if (o->type == 0 && func_0061D1E0(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && func_0061D1F0(o) != 0) {
+    if (o->type == 0 && Char_CheckObstacle(o) != 0) {
         return 1;
     }
     if (o->type == 0 && func_0061DE60(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && func_0061D9A0(o) != 0) {
+    if (o->type == 0 && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && func_0061CE50(o) != 0) {
+    if (o->type == 0 && Char_CheckAim(o) != 0) {
         return 1;
     }
     if (o->type == 0 && func_0061C580(o, 0) != 0) {
         return 1;
     }
-    if (o->type == 0 && func_0061C4F0(o, 0) != 0) {
+    if (o->type == 0 && Char_CheckRun(o, 0) != 0) {
         return 1;
     }
-    if (o->type == 0 && func_0061C490(o, 0) != 0) {
+    if (o->type == 0 && Char_CheckWalk(o, 0) != 0) {
         return 1;
     }
-    if (o->type == 0 && func_0061C590(o, 0) != 0) {
+    if (o->type == 0 && Char_CheckBackAway(o, 0) != 0) {
         return 1;
     }
     if (o->type == 0 && func_0061CCF0(o, 0) != 0) {
@@ -6396,40 +6423,40 @@ s32 func_00619DF0(DrawObjFull *o) {
     if (o->type == 0 && func_0061D090(o)) {
         return 1;
     }
-    if (func_0061DF00(o)) {
+    if (Char_CheckConditionChange(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061D1E0(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D1F0(o)) {
+    if (o->type == 0 && Char_CheckObstacle(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061DE60(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D9A0(o)) {
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061CE50(o)) {
+    if (o->type == 0 && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061CF40(o)) {
+    if (o->type == 0 && Char_CheckQuickTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C4F0(o, 0)) {
+    if (o->type == 0 && Char_CheckRun(o, 0)) {
         return 1;
     }
     if (o->type == 0 && func_0061C580(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C590(o, 0)) {
+    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C650(o, 0)) {
+    if (o->type == 0 && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061E8B0(o)) {
+    if (o->type == 0 && Char_CheckWalkTurn(o)) {
         return 1;
     }
     return 0;
@@ -6440,81 +6467,81 @@ s32 func_00619FE0(DrawObjFull *o) {
     if (o->type == 0 && func_0061D090(o)) {
         return 1;
     }
-    if (func_0061DF00(o)) {
+    if (Char_CheckConditionChange(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061D1E0(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D1F0(o)) {
+    if (o->type == 0 && Char_CheckObstacle(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061DE60(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D9A0(o)) {
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061CE50(o)) {
+    if (o->type == 0 && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061CF40(o)) {
+    if (o->type == 0 && Char_CheckQuickTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C4F0(o, 0)) {
+    if (o->type == 0 && Char_CheckRun(o, 0)) {
         return 1;
     }
     if (o->type == 0 && func_0061C580(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C590(o, 0)) {
+    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061E8B0(o)) {
+    if (o->type == 0 && Char_CheckWalkTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C650(o, 0)) {
+    if (o->type == 0 && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061EDF0(o)) {
+    if (o->type == 0 && Char_CheckResumeWalk(o)) {
         return 1;
     }
     return 0;
 }
 
-/* A shorter chain of the action checks (cf. func_006198F0): 1 once one starts. */
+/* A shorter chain of the action checks (cf. Char_CheckStandActions): 1 once one starts. */
 s32 func_0061A1F0(DrawObjFull *o) {
     if (o->type == 0 && func_0061D090(o)) {
         return 1;
     }
-    if (func_0061DF00(o)) {
+    if (Char_CheckConditionChange(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061D1E0(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D1F0(o)) {
+    if (o->type == 0 && Char_CheckObstacle(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061DE60(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D9A0(o)) {
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061CE50(o)) {
+    if (o->type == 0 && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061CF40(o)) {
+    if (o->type == 0 && Char_CheckQuickTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C590(o, 0)) {
+    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C650(o, 0)) {
+    if (o->type == 0 && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061EA40(o)) {
+    if (o->type == 0 && Char_CheckStopTurn(o)) {
         return 1;
     }
     return 0;
@@ -6525,34 +6552,34 @@ s32 func_0061A3A0(DrawObjFull *o) {
     if (o->type == 0 && func_0061D090(o)) {
         return 1;
     }
-    if (func_0061DF00(o)) {
+    if (Char_CheckConditionChange(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061D1E0(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D1F0(o)) {
+    if (o->type == 0 && Char_CheckObstacle(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061DE60(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D9A0(o)) {
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061CE50(o)) {
+    if (o->type == 0 && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C590(o, 0)) {
+    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061EA40(o)) {
+    if (o->type == 0 && Char_CheckStopTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C650(o, 0)) {
+    if (o->type == 0 && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061EE40(o)) {
+    if (o->type == 0 && Char_CheckResumeRun(o)) {
         return 1;
     }
     return 0;
@@ -6564,8 +6591,8 @@ s32 func_005A5130(DrawObjFull *o) {
 }
 
 /* Walking: turning (0x8 left, 0x4 right: action 1's step from the floor's step set) unless
-   0xBA0 & 0x2000 (then func_0061C650 for players); else carrying on (func_005A5130). */
-s32 func_0061E8B0(DrawObjFull *o) {
+   0xBA0 & 0x2000 (then Char_CheckTurn for players); else carrying on (func_005A5130). */
+s32 Char_CheckWalkTurn(DrawObjFull *o) {
     u32 c = o->ctrl.cur;
     u8 k;
 
@@ -6596,7 +6623,7 @@ s32 func_0061E8B0(DrawObjFull *o) {
                 o->act[1] = D_006DD930[k].s[1];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
             if (c & 4) {
@@ -6604,10 +6631,10 @@ s32 func_0061E8B0(DrawObjFull *o) {
                 o->act[1] = D_006DD930[k].s[2];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 return 1;
             }
-        } else if (o->type == 0 && func_0061C650(o, 0)) {
+        } else if (o->type == 0 && Char_CheckTurn(o, 0)) {
             return 1;
         }
         if (!func_005A5130(o)) {
@@ -6620,26 +6647,26 @@ s32 func_0061E8B0(DrawObjFull *o) {
 }
 
 /* With 0x1 held: walking (action 1, step 3). */
-s32 func_0061EDF0(DrawObjFull *o) {
+s32 Char_CheckResumeWalk(DrawObjFull *o) {
     if (o->ctrl.cur & 1) {
         o->act[0] = 1;
         o->act[1] = 3;
         o->act[2] = 1;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
 }
 
 /* With 0x1 held: running (action 1, step 6). */
-s32 func_0061EE40(DrawObjFull *o) {
+s32 Char_CheckResumeRun(DrawObjFull *o) {
     if (o->ctrl.cur & 1) {
         o->act[0] = 1;
         o->act[1] = 6;
         o->act[2] = 1;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
@@ -6647,7 +6674,7 @@ s32 func_0061EE40(DrawObjFull *o) {
 
 /* Turning on the spot from the controls (0x8 left, 0x4 right: action 1's step from the floor's
    step set); with 0x1 held, backing (step 3) unless 0x10. */
-s32 func_0061EA40(DrawObjFull *o) {
+s32 Char_CheckStopTurn(DrawObjFull *o) {
     u32 c = o->ctrl.cur;
     u8 k;
 
@@ -6677,7 +6704,7 @@ s32 func_0061EA40(DrawObjFull *o) {
             o->act[1] = D_006DD930[k].s[1];
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         }
         if (c & 4) {
@@ -6685,7 +6712,7 @@ s32 func_0061EA40(DrawObjFull *o) {
             o->act[1] = D_006DD930[k].s[2];
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
             return 1;
         } else {
             o->act[2] = 0xFF;
@@ -6696,7 +6723,7 @@ s32 func_0061EA40(DrawObjFull *o) {
         o->act[1] = 3;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
@@ -6709,7 +6736,7 @@ s32 func_0061CCF0(DrawObjFull *o, u8 set) {
         o->act[1] = D_006DD930[set].s[1];
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     if (o->ctrl.pressed & 4) {
@@ -6717,7 +6744,7 @@ s32 func_0061CCF0(DrawObjFull *o, u8 set) {
         o->act[1] = D_006DD930[set].s[2];
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         return 1;
     }
     return 0;
@@ -6732,20 +6759,20 @@ s32 func_0061EDC0(DrawObjFull *o) {
     return 0;
 }
 
-/* Whether a player (not an NPC) is in func_0061D9A0's state. */
+/* Whether a player (not an NPC) is in Char_CheckZonesAndIdle's state. */
 s32 func_0061AC60(DrawObjFull *o) {
-    if (o->type == 0 && func_0061D9A0(o) != 0) {
+    if (o->type == 0 && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
     }
     return 0;
 }
 
-/* Action 1/0x16: picking up item unkC7A (func_00637810): (0-2) the motion for its height (or a
+/* Action 1/0x16: picking up item unkC7A (Char_StartPickUp): (0-2) the motion for its height (or a
    carried one's), (3) until the frame it's taken, then asks for it (online: the server answers
    in unkB34, 4), (5) partners wait and take it (func_008340C0), players until func_005C3C70 says,
    (6) the rest of the motion, (7) back to standing. */
 #ifdef NON_MATCHING /* a first draft (508 vs 526): the finishing block is shared in the original, registers differ */
-void func_0063B470(DrawObjFull *o) {
+void Char_StepPickUp(DrawObjFull *o) {
     u8 cond = o->unkB9B;
     u8 own;
     DrawObjFull *q;
@@ -6766,7 +6793,7 @@ void func_0063B470(DrawObjFull *o) {
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
                 func_0064C620(o, 1);
                 PICKUP_DONE(o);
                 return;
@@ -6775,7 +6802,7 @@ void func_0063B470(DrawObjFull *o) {
             func_0064C620(o, 1);
         }
     }
-    if (func_00635970(o) != 0) {
+    if (Char_TakeMotionChange(o) != 0) {
         PICKUP_DONE(o);
         return;
     }
@@ -6784,7 +6811,7 @@ void func_0063B470(DrawObjFull *o) {
         o->act[2]++;
         o->unk54F = 9;
         o->unkD10[0] = 1;
-        func_00635920(o);
+        Char_SaveStart(o);
         o->unkE = D_00306590.unkC != 0 ? 900 : 1800;
         if (o->type == 0 && is_idle() == 1 && o->isNpc != 0) {
             o->unkE = D_00306590.unkC != 0 ? 15 : 30;
@@ -6799,10 +6826,10 @@ void func_0063B470(DrawObjFull *o) {
         func_0055C520(o);
         if ((u16)D_003967D0[o->unkC7A].owner != 0) {
             o->unkC79 = 2;
-            func_005A4490(o, 0x2036, 0.0f, 10.0f);
+            Char_StartMotion(o, 0x2036, 0.0f, 10.0f);
             o->act[3] = 5;
         } else {
-            func_005A4490(o, D_006E77E0[o->unkC79], 0.0f, 10.0f);
+            Char_StartMotion(o, D_006E77E0[o->unkC79], 0.0f, 10.0f);
             o->act[3] = o->unkC79;
         }
         if (o->type == 1) {
@@ -6837,7 +6864,7 @@ void func_0063B470(DrawObjFull *o) {
                     func_0064C620(o, 1);
                     if (is_idle() == 1) {
                         o->unkB34 = 0;
-                        func_005810E0(o->unkC7A, o->kind);
+                        ItemSlot_Release(o->unkC7A, o->kind);
                     }
                     break;
                 }
@@ -6848,7 +6875,7 @@ void func_0063B470(DrawObjFull *o) {
                     func_0064C620(o, 1);
                     if (is_idle() == 1) {
                         o->unkB34 = 0;
-                        func_005810E0(o->unkC7A, o->kind);
+                        ItemSlot_Release(o->unkC7A, o->kind);
                     }
                     break;
                 }
@@ -6907,7 +6934,7 @@ void func_0063B470(DrawObjFull *o) {
     case 6:
         o->act[2]++;
         func_0055C520(o);
-        func_005A4490(o, D_006E77E0[o->act[3]], D_006E76F0[o->unkB99][cond][o->act[3]], 10.0f);
+        Char_StartMotion(o, D_006E77E0[o->act[3]], D_006E76F0[o->unkB99][cond][o->act[3]], 10.0f);
         o->unk31[1] = 0;
         if ((s8)func_0055C030(o, o->unkBA8) <= 0) {
             break;
@@ -6922,7 +6949,7 @@ void func_0063B470(DrawObjFull *o) {
 
 /* The same check as func_0061AC60 (another action's). */
 s32 func_00619840(DrawObjFull *o) {
-    if (o->type == 0 && func_0061D9A0(o) != 0) {
+    if (o->type == 0 && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
     }
     return 0;
@@ -6930,7 +6957,7 @@ s32 func_00619840(DrawObjFull *o) {
 
 /* Each frame: the item in the owner's hand stays hidden (unk1 0) until the time's up or it's no
    longer taking it (motion 0x17), then shows again and the task ends. */
-void func_005A9680(HandTask *t) {
+void Task_HideTakenItem(HandTask *t) {
     DrawObjFull *o = t->owner;
     ItemObj *g;
 
@@ -6957,16 +6984,16 @@ void func_005A9680(HandTask *t) {
     }
 }
 
-/* Action 1/0x2F: taking item unkC7F in hand (func_00637510): (0) the motion, the item into the
+/* Action 1/0x2F: taking item unkC7F in hand (Char_StartUseItem): (0) the motion, the item into the
    hand (or put away if it's the one held), its effect's frames; (1) until the motion ends, then
    standing (or action 0x40 if asked). */
 #ifdef NON_MATCHING /* first draft; 60 instructions differ (original: 182) */
-void func_00641190(DrawObjFull *o) {
+void Char_StepTakeInHand(DrawObjFull *o) {
     s16 *e;
     s32 n;
 
     o->unk54A |= 0xC;
-    if (func_00635970(o) != 0) {
+    if (Char_TakeMotionChange(o) != 0) {
         PICKUP_DONE(o);
         return;
     }
@@ -6975,10 +7002,10 @@ void func_00641190(DrawObjFull *o) {
         o->act[2]++;
         o->unk54F = 0x17;
         o->unkD10[0] = 1;
-        func_00635920(o);
+        Char_SaveStart(o);
         o->unkBA8 = 1.0f;
-        func_005A4490(o, 0x2051, 0.0f, 10.0f);
-        func_005A4490(o, 0x2055, 0.0f, 10.0f);
+        Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
+        Char_StartMotion(o, 0x2055, 0.0f, 10.0f);
         if (func_001AF510() == 1 && o->kind != D_0048BF60.unk1D) {
             break;
         }
@@ -6987,12 +7014,12 @@ void func_00641190(DrawObjFull *o) {
         }
         if (o->unkC7C != 0) {
             if (o->unkC7C == o->unkC7F) {
-                func_00581560(o->unkC7C);
+                ItemSlot_PutAway(o->unkC7C);
                 o->unkC7C = 0;
                 o->unkCA8 = 0;
                 break;
             }
-            func_00581560(o->unkC7C);
+            ItemSlot_PutAway(o->unkC7C);
         }
         o->unkC7C = o->unkC7F;
         if (o->type == 0) {
@@ -7001,9 +7028,9 @@ void func_00641190(DrawObjFull *o) {
             n = o->unkBB4 + 5;
         }
         D_003967D0[o->unkC7C].owner = n;
-        func_005813A0(o->unkC7C);
+        ItemSlot_ShowInHand(o->unkC7C);
         o->unkCA8 = Char_GetHeldWeaponKind(o);
-        e = func_00543800(o, func_005A9680);
+        e = func_00543800(o, Task_HideTakenItem);
         if (e != NULL) {
             if (D_00306590.unkC != 0) {
                 n = o->unkB9B == 2 ? 0x22 : 0x1A;
@@ -7018,19 +7045,19 @@ void func_00641190(DrawObjFull *o) {
         if (*(f32 *)&o->unk204[0] < *(f32 *)&o->unk204[4]) {
             break;
         }
-        func_005A4490(o, 0x2051, 0.0f, 20.0f);
+        Char_StartMotion(o, 0x2051, 0.0f, 20.0f);
         if (o->act[3] == 0x40) {
             o->act[0] = 1;
             o->act[1] = 0x40;
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
         } else {
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            func_00635920(o);
+            Char_SaveStart(o);
         }
         break;
     }
@@ -7045,13 +7072,13 @@ s32 func_0061AA50(DrawObjFull *o) {
     if (o->unk1E4 < 6.0f) {
         return 0;
     }
-    if (o->type == 0 && func_0061D1F0(o)) {
+    if (o->type == 0 && Char_CheckObstacle(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061DE60(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061D9A0(o)) {
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061E3E0(o)) {
@@ -7060,35 +7087,35 @@ s32 func_0061AA50(DrawObjFull *o) {
     if (o->type == 0 && func_0061E3F0(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061CE50(o)) {
+    if (o->type == 0 && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && func_0061CF40(o)) {
+    if (o->type == 0 && Char_CheckQuickTurn(o)) {
         return 1;
     }
     if (o->type == 0 && func_0061C580(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C4F0(o, 0)) {
+    if (o->type == 0 && Char_CheckRun(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C490(o, 0)) {
+    if (o->type == 0 && Char_CheckWalk(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C590(o, 0)) {
+    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && func_0061C650(o, 0)) {
+    if (o->type == 0 && Char_CheckTurn(o, 0)) {
         return 1;
     }
     return 0;
 }
 
 /* The action button's requests (unkC78, unkC74) when o may act: a reaction pending, online
-   func_0061F060's, func_0061D7A0's (3), a pick-up (1: action 1/0x16) or 3, then the things to
+   func_0061F060's, Char_DoZoneAction's (3), a pick-up (1: action 1/0x16) or 3, then the things to
    open or push (unkC75 1: action 0x36, 2: 0x37, told to the server). 1 if one was taken. */
 #ifdef NON_MATCHING /* branch layout (a b the original keeps after the 0x1A test, the request switches) */
-s32 func_0061DB40(DrawObjFull *o) {
+s32 Char_CheckActionButton(DrawObjFull *o) {
     s32 a;
     u8 k;
 
@@ -7102,9 +7129,9 @@ s32 func_0061DB40(DrawObjFull *o) {
     if (o->unk54F != 0x1A) {
         k = 1;
     }
-    func_00631760(o, k, 0);
+    Char_TouchZones(o, k, 0);
     if (o->unkBA0 & 0x4000) {
-        func_00631760(o, 2, 0);
+        Char_TouchZones(o, 2, 0);
     }
     if (o->unkAD4 != 0) {
         o->unkAB8 = 0;
@@ -7119,7 +7146,7 @@ s32 func_0061DB40(DrawObjFull *o) {
         o->unkC74 = 0;
         return 1;
     }
-    if (func_0061D7A0(o, 0) != 0) {
+    if (Char_DoZoneAction(o, 0) != 0) {
         o->unkC78 = 0;
         o->unkC74 = 0;
         func_0064C620(o, 3);
@@ -7137,7 +7164,7 @@ s32 func_0061DB40(DrawObjFull *o) {
                 o->act[1] = 0x16;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                func_00635920(o);
+                Char_SaveStart(o);
             }
             func_0064C620(o, 4);
             return 1;
@@ -7166,7 +7193,7 @@ s32 func_0061DB40(DrawObjFull *o) {
         o->act[1] = 0x36;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         o->act[3] = o->unkC76;
         func_0064E360(o, 5, o->unkCB0);
         func_0064C620(o, 1);
@@ -7179,7 +7206,7 @@ s32 func_0061DB40(DrawObjFull *o) {
         o->act[1] = 0x37;
         o->act[2] = 0;
         o->act[3] = 0;
-        func_00635920(o);
+        Char_SaveStart(o);
         o->act[3] = o->unkAC8 >> 8;
         func_0064E360(o, 6, o->unkCB0);
         func_0064C620(o, 1);
@@ -7190,19 +7217,19 @@ s32 func_0061DB40(DrawObjFull *o) {
 #endif
 
 /* Going through a door (func_00591160 set it up): (0) stands where it should,
-   (1-3) func_0063C1B0 until (4) the door motion (D_006E78F0 by unkAB9), (5) its root moves
+   (1-3) Char_StepToDoorSpot until (4) the door motion (D_006E78F0 by unkAB9), (5) its root moves
    start, (6) until the door opens (func_00540260) and the motion's done (then it's moved by the
-   root moves, func_00633D00), (7) the room change (online the partner waits, func_006373F0),
+   root moves, Char_StartColorFade), (7) the room change (online the partner waits, func_006373F0),
    then standing. */
 #ifdef NON_MATCHING /* first draft; File 1: 191 instructions differ (original: 376), File 2: 192 instructions differ (original: 376) */
-void func_0063CAD0(DrawObjFull *o) {
+void Char_StepDoor(DrawObjFull *o) {
     f32 m[16];
     f32 v[4];
 
     o->unk54A |= 0xD;
     o->unkBA4 |= 0x10000;
     o->unk31[1] = 0xFF;
-    if (func_00635970(o) != 0) {
+    if (Char_TakeMotionChange(o) != 0) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
@@ -7210,16 +7237,16 @@ void func_0063CAD0(DrawObjFull *o) {
         o->act[2]++;
         o->unk54F = 0x38;
         o->unkD10[0] = 1;
-        func_00635920(o);
+        Char_SaveStart(o);
         o->unkBA8 = 1.0f;
         o->unkC34[0] = o->unkABC[0];
         o->unkC34[2] = o->unkABC[2];
         o->unkC34[1] = o->unk38[1];
         o->unkC4C = o->unkAC8;
-        func_0063C1B0(o, 1);
+        Char_StepToDoorSpot(o, 1);
         return;
     default:
-        if (func_0063C1B0(o, 1) != 0) {
+        if (Char_StepToDoorSpot(o, 1) != 0) {
             o->act[2] = 4;
             o->unk54F = 10;
         }
@@ -7234,9 +7261,9 @@ void func_0063CAD0(DrawObjFull *o) {
         o->unkBA8 = 1.0f;
         func_0055C520(o);
         if (o->unk520 == 0x201C || o->unk520 == 0x201B) {
-            func_005A4490(o, D_006E78F0[o->unkAB9].motion, 0.0f, -10.0f);
+            Char_StartMotion(o, D_006E78F0[o->unkAB9].motion, 0.0f, -10.0f);
         } else {
-            func_005A4490(o, D_006E78F0[o->unkAB9].motion, 0.0f, 2.0f);
+            Char_StartMotion(o, D_006E78F0[o->unkAB9].motion, 0.0f, 2.0f);
         }
         if (o->unkABA != 0 && o->type == 0) {
             func_001AF240(o->kind);
@@ -7265,7 +7292,7 @@ void func_0063CAD0(DrawObjFull *o) {
             o->unk38[1] += v[1];
             o->unk38[2] += v[2];
             o->act[2]++;
-            func_00633D00(o, 0xFF, D_00306590.unkC != 0 ? 15 : 30);
+            Char_StartColorFade(o, 0xFF, D_00306590.unkC != 0 ? 15 : 30);
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
@@ -7286,8 +7313,8 @@ void func_0063CAD0(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        func_00635920(o);
-        func_005A4490(o, 0x2050, 0.0f, 20.0f);
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 20.0f);
         func_0055C4E0(o);
         break;
     }
@@ -7299,7 +7326,7 @@ void func_0063CAD0(DrawObjFull *o) {
 /* Getting o to the spot (unkC34) and heading (unkC4C) before a door's motion (how: 0 walking,
    1 ..., 2 / 3 other motions): turning on the spot if it's near (0xF2: in unk12 frames), else
    turning towards it (0xF0) and walking there (0xF1); 1 once it's there (0xF3). */
-s32 func_0063C1B0(DrawObjFull *o, u8 how) {
+s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
     f32 d[3];
     f32 a[3];
     f32 b[3];
@@ -7320,23 +7347,23 @@ s32 func_0063C1B0(DrawObjFull *o, u8 how) {
     o->unk54A |= 0x4000;
     o->unk54A &= ~2;
     if (how == 1 || (o->unkBA0 & 0x80)) {
-        return func_0063BCB0(o);
+        return Char_SlideToDoorSpot(o);
     }
     switch (o->act[2]) {
     case 0:
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
-        FIELD(o, s16, 0xBCE) = o->unkC4C;
+        o->unkBCE = o->unkC4C;
         FIELD(o, s16, 0x12) = 0;
         a[0] = o->unkC34[0] - o->unk38[0];
         a[2] = o->unkC34[2] - o->unk38[2];
         if (!(func_00341860(a[0] * a[0] + a[2] * a[2]) < 20.0f) && how != 2 && how != 3) {
             o->act[2] = 0xF0;
-            func_005A4490(o, 0x2001, 0.0f, -20.0f);
+            Char_StartMotion(o, 0x2001, 0.0f, -20.0f);
             break;
         }
-        FIELD(o, s16, 0xC4E) = func_0062DBC0(o);
+        FIELD(o, s16, 0xC4E) = Char_GetTurnSpeed(o);
         if (FIELD(o, s16, 0xC4E) == 0) {
             FIELD(o, s16, 0x12) = 0.0f;
         } else {
@@ -7349,13 +7376,13 @@ s32 func_0063C1B0(DrawObjFull *o, u8 how) {
         switch (how) {
         case 0:
         case 1:
-            func_005A4490(o, 0x2003, 0.0f, 10.0f);
+            Char_StartMotion(o, 0x2003, 0.0f, 10.0f);
             break;
         case 2:
-            func_005A4490(o, 0x2021, 0.0f, 10.0f);
+            Char_StartMotion(o, 0x2021, 0.0f, 10.0f);
             break;
         case 3:
-            func_005A4490(o, 0x1011, 0.0f, 20.0f);
+            Char_StartMotion(o, 0x1011, 0.0f, 20.0f);
             break;
         }
         if (sgn == -1) {
@@ -7398,8 +7425,8 @@ s32 func_0063C1B0(DrawObjFull *o, u8 how) {
         case 0:
             break;
         case 1:
-            ref = *func_005A3E60(o, D_006E78F0[o->unkAB9].motion);
-            func_005A3D10(o, &info, &ref);
+            ref = *Char_GetMotionRef(o, D_006E78F0[o->unkAB9].motion);
+            Char_UnpackMotionRef(o, &info, &ref);
             func_0055BB70(o, info.frame1, 1, 0.0f, -1.0f * FIELD(o, f32, 0x1E8));
             FIELD(o, s32, 0x388) = 0;
             break;
@@ -7474,10 +7501,10 @@ s32 func_0063C1B0(DrawObjFull *o, u8 how) {
 
 #ifdef NON_MATCHING /* first draft; 184 instructions differ (original: 319) */
 
-/* (func_0063C1B0's how 1, or when 0xBA0 & 0x80) Getting to a door's spot by sliding there: near
+/* (Char_StepToDoorSpot's how 1, or when 0xBA0 & 0x80) Getting to a door's spot by sliding there: near
    enough (40) in 8 / 16 frames with the door's motion (0xF0), else walking the start motion's
    frames (0xF1); 1 once there. */
-s32 func_0063BCB0(DrawObjFull *o) {
+s32 Char_SlideToDoorSpot(DrawObjFull *o) {
     f32 d[3];
     CmMotRef ref;
     CmMotInfo info;
@@ -7492,7 +7519,7 @@ s32 func_0063BCB0(DrawObjFull *o) {
         o->unkC40[2] = o->unk38[2];
         FIELD(o, s16, 0xC4E) = o->unk92;
         if (o->unkBA0 & 0x80) {
-            func_005A4490(o, 0x2003, 0.0f, -16.0f);
+            Char_StartMotion(o, 0x2003, 0.0f, -16.0f);
             FIELD(o, s16, 0x12) = D_00306590.unkC != 0 ? 8 : 16;
             o->act[2] = 0xF0;
             break;
@@ -7521,16 +7548,16 @@ s32 func_0063BCB0(DrawObjFull *o) {
         d[1] = o->unkC34[1] - o->unk38[1];
         d[2] = o->unkC34[2] - o->unk38[2];
         if (flAbs(flvecCalcLength(d)) <= 40.0f) {
-            func_005A4490(o, D_006E78F0[o->unkAB9].motion, 0.0f, -16.0f);
+            Char_StartMotion(o, D_006E78F0[o->unkAB9].motion, 0.0f, -16.0f);
             FIELD(o, s16, 0x12) = D_00306590.unkC != 0 ? 8 : 16;
             o->act[2] = 0xF0;
             break;
         }
-        func_005A4490(o, m, 0.0f, 2.0f);
+        Char_StartMotion(o, m, 0.0f, 2.0f);
         w = *(u32 *)&D_006E78F0[o->unkAB9];
         if (w & 0xF000) {
-            ref = *func_005A3E60(o, w & 0xFFFF);
-            func_005A3D10(o, &info, &ref);
+            ref = *Char_GetMotionRef(o, w & 0xFFFF);
+            Char_UnpackMotionRef(o, &info, &ref);
             func_0055BB70(o, info.frame1, 1, 0.0f, -1.0f * FIELD(o, f32, 0x1E8));
             FIELD(o, s32, 0x388) = 0;
         } else if (w & 0xFFF) {
@@ -7558,7 +7585,7 @@ s32 func_0063BCB0(DrawObjFull *o) {
             }
             FIELD(o, s16, 0x12)--;
             func_00634420(o->unk38, o->unkC40, o->unkC34, n - FIELD(o, s16, 0x12), n);
-            func_00634580(&o->unk92, &FIELD(o, s16, 0xC4E), &o->unkC4C, n - FIELD(o, s16, 0x12), n);
+            Angle_Ease(&o->unk92, &FIELD(o, s16, 0xC4E), &o->unkC4C, n - FIELD(o, s16, 0x12), n);
             if (FIELD(o, s16, 0x12) == 0) {
                 o->unk38[0] = o->unkC34[0];
                 o->unk38[1] = o->unkC34[1];

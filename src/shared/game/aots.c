@@ -74,7 +74,7 @@ typedef struct {
     u8 once;            /* 0x6E */
     u8 unk6F;
     s32 val;            /* 0x70 */
-    s32 mode;           /* 0x74: -1 none, 0 func_005403E0, 1 PlayerFlag_Put */
+    s32 mode;           /* 0x74: -1 none, 0 EvFlag_PutAsOurs, 1 PlayerFlag_Put */
 } ZoneMsg;
 
 /* A kind-3 zone (a sound where a player steps in) as func_005939C0 sees it. */
@@ -83,7 +83,7 @@ typedef struct {
     DrawObjFull *who;   /* 0x34 */
     u8 unk38[0x40 - 0x38];
     s32 snd;            /* 0x40: (low 9 bits) */
-    s32 mode;           /* 0x44: 0 func_005403E0, 1 PlayerFlag_Put (ours, or for all), 2 and a message, 3 both */
+    s32 mode;           /* 0x44: 0 EvFlag_PutAsOurs, 1 PlayerFlag_Put (ours, or for all), 2 and a message, 3 both */
     s32 unk48;
     s32 test;           /* 0x4C: 1 the player number is (or isn't) val, 2 the character, 3 online and not
                            ours, 4 ours */
@@ -161,7 +161,7 @@ void Map_ShowLevel(s32 n);
 s32 func_005409B0(u16 id);
 void func_00540970(u16 id);
 void func_00588D30(u8 slot, u8 kind, void (*fn)(Job *j), u8 player);
-void func_005403E0(s32 id, s32 arg);
+void EvFlag_PutAsOurs(s32 id, s32 arg);
 void PlayerFlag_Put(s32 id, s32 arg, s32 arg2);
 void func_00540120(u16 msg, s32 a, s32 b);
 void func_0058EB70(u8 a, u16 b);
@@ -671,7 +671,7 @@ void func_005939C0(ZoneSnd *z) {
     }
     switch (z->mode) {
     case 0:
-        func_005403E0(id, 1);
+        EvFlag_PutAsOurs(id, 1);
         break;
     case 1:
         if (is_idle() == 1) {
@@ -681,7 +681,7 @@ void func_005939C0(ZoneSnd *z) {
         }
         break;
     case 2:
-        func_005403E0(id, 1);
+        EvFlag_PutAsOurs(id, 1);
         if (z->msg != 0xFFFF && func_001AF540(o)) {
             func_00540120(z->msg, 0x3C, 4);
         }
@@ -754,7 +754,7 @@ void func_00593FE0(ZoneMsg *z) {
     }
     if (z->mode != -1 && z->count >= z->max) {
         if (z->mode == 0) {
-            func_005403E0(z->val, 1);
+            EvFlag_PutAsOurs(z->val, 1);
         } else if (z->mode == 1) {
             if (is_idle() == 1) {
                 PlayerFlag_Put(z->val, 1, o->kind);
@@ -1094,7 +1094,7 @@ void func_00593920(s32 which, s32 n) {
     if (which == 0) {
         w = D_0048AD90[(u32)(u16)n >> 5];
         if (!(w & (1 << ((u16)n & 0x1F)))) {
-            func_005403E0((u16)n, 1);
+            EvFlag_PutAsOurs((u16)n, 1);
         }
     } else {
         k = (u16)n;

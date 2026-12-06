@@ -850,7 +850,7 @@ void func_00549040(DrawObjFull *o) {
 void func_00340210(s32 rx, s32 ry, s32 rz, f32 *m);
 void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
 
-/* As GAME's func_0062CB30, without its pose call: the character's world matrix (at 0x50) from its angles
+/* As GAME's Char_UpdateMatrix, without its pose call: the character's world matrix (at 0x50) from its angles
    and position, with the frame's pushes applied. */
 void func_00549180(DrawObjFull *o) {
     f32 d[4];

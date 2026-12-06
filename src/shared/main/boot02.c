@@ -67,6 +67,33 @@ void LobbyToMcsInitSocket(s32 sock) {
 }
 
 // src: MH1 0x0022FF50
+#ifdef VERSION_F2
+extern u8 D_0032CE82[];     /* File 2 keeps the counts after InetGame's two bytes apart */
+
+void LobbyToMcsInit(s8 a, s8 b, char *name) {
+    *(s32 *)(PppStatusv + 8) = 0x1863C;
+    switch (*CurDevice) {
+    case 2:
+    case 3:
+        CpInetPppGetStatus(PppStatusv);
+        break;
+    default:
+        break;
+    }
+    InetGame[0] = a;
+    InetGame[1] = b;
+    D_0032CE82[0] = 0;
+    D_0032CE82[1] = 0;
+    *(s16 *)(D_0032CE82 + 2) = 0;
+    *(s16 *)(D_0032CE82 + 4) = 0;
+    *(s16 *)(D_0032CE82 + 6) = 0;
+    *(s16 *)(D_0032CE82 + 8) = 0;
+    *(s16 *)(D_0032CE82 + 10) = 0;
+    *(s16 *)(D_0032CE82 + 12) = 0;
+    *(s16 *)(D_0032CE82 + 14) = 0;
+    *(s16 *)(D_0032CE82 + 16) = *(s32 *)(PppStatusv + 8) / 100;
+}
+#else
 void LobbyToMcsInit(s8 a, s8 b, char *name) {
     *(s32 *)(PppStatusv + 8) = 0x1863C;
     switch (*CurDevice) {
@@ -91,6 +118,7 @@ void LobbyToMcsInit(s8 a, s8 b, char *name) {
     *(s16 *)(InetGame + 18) = *(s32 *)(PppStatusv + 8) / 100;
     atoi(name + 5);
 }
+#endif
 
 /* Starts the DNS resolver with the servers set by hand, or else the ones PPP or DHCP gave. Monster Hunter's
    InetDnsSetAll (mh1-xbox netdev2_nm.c, a draft there), with Outbreak's address names for the globals. */

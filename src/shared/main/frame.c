@@ -1,6 +1,7 @@
 /* The per-frame system step: set-up on the first frame, then each frame's work, flip and debug text. */
 #include "mh2/ee_stdarg.h"
 #include "system.h"
+#include "options.h"
 #include "ps2mem.h"
 #include "libgraph.h"
 #include "task.h"
@@ -114,6 +115,33 @@ void func_001A8470(void) {
 
 /* End of frame: ask the v-blank handler to flip, and wait until it has (when the frame took no longer than
    its v-blank budget). */
+#ifdef VERSION_F2
+void func_001AC140(s32 a);     /* File 2's sound control (stubs.c) */
+void func_001A8960(void);      /* File 2: asks for the swap unless D_0024AC1C counts down (own1.c) */
+
+void flmwFlip(void) {
+    func_001AC140(1);
+    if (flPs2State.vcount <= flPs2State.swapWait) {
+        u64 csr = HW_REG64(GS_CSR);
+        flPs2State.vsync = (csr >> 13) & 1;
+        func_001A8960();
+        do {
+            if (D_0023BAF4 != 0) {
+                mwPlySwitchToIdle();
+            } else {
+                sceGsSyncV(0);
+            }
+        } while (flPs2State.swapRequest != 0);
+    } else {
+        func_001A8960();
+        if (D_0023BAF4 != 0) {
+            mwPlySwitchToIdle();
+        } else {
+            sceGsSyncV(0);
+        }
+    }
+}
+#else
 void flmwFlip(void) {
     flSndControll(1);
     if (flPs2State.vcount <= flPs2State.swapWait) {
@@ -136,6 +164,7 @@ void flmwFlip(void) {
         }
     }
 }
+#endif
 
 s32 func_001AE800(void) {
     return 0;
@@ -151,11 +180,20 @@ s32 func_001A8580(s32 a, s32 b, s32 c, ...) {
     return 1;
 }
 
+#ifdef VERSION_F2
+extern s32 D_0024AC1C;      /* cleared while the options' first byte is set (dmaq.c sets 2) */
+#endif
+
 /* Run `frames` frames of system work. */
 void func_001B9140(s32 frames) {
     s32 i;
 
     for (i = 0; i < frames; i++) {
+#ifdef VERSION_F2
+        if (D_00306590.unk0) {
+            D_0024AC1C = 0;
+        }
+#endif
         flFlip(0);
     }
     D_003065C4[0] = func_001AB8E0();

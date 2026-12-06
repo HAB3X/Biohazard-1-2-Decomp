@@ -45,6 +45,13 @@ extern char D_00224220[];   /* "pfs1:\\0flist.dir" */
 extern char D_00224238[];   /* "0flist.dir" */
 extern char D_00224248[];   /* "%s\\r%03d.dir" */
 extern char D_00224258[];   /* "r%03d.dir" */
+#ifdef VERSION_F2   /* File 2's names for the loader's strings and buffers */
+#define D_00224520 f2_D_0022A9B0
+#define D_00224530 D_0022A9C0
+#define D_002958B0 D_002A4F80
+#define D_00295760 D_002A4E50
+#define D_002955D0 D_002A4E00
+#endif
 extern char D_00224520[];   /* "%snetbio00.dat" */
 extern char D_00224530[];   /* "%snetbio01.dat" */
 extern char D_00224540[];   /* "%snetbio02.dat" */
@@ -177,10 +184,12 @@ void func_001A8BD0(void) {
     ADXF_LoadPartitionNw(13, path, NULL, D_00295760);
     do {
     } while (ADXF_GetPtStat(13) != 3);
+#ifndef VERSION_F2
     sprintf(path, D_00224540, D_00293300);
     ADXF_LoadPartitionNw(14, path, NULL, D_00295620);
     do {
     } while (ADXF_GetPtStat(14) != 3);
+#endif
     memset(D_002955D0, 0, sizeof(D_002955D0));
     D_0023BAFC = &D_002955D0[0];
     D_0023BB00 = &D_002955D0[1];
@@ -254,6 +263,11 @@ s32 func_001A8EF0(const char *path) {
     return -1;
 }
 
+#ifdef VERSION_F2
+s32 func_001A8FD0(const char *path) {
+    return -1;      /* File 2 never looks the name up */
+}
+#else
 s32 func_001A8FD0(const char *path) {
     char name[0x20];
     char *p;
@@ -284,6 +298,7 @@ s32 func_001A8FD0(const char *path) {
     }
     return -1;
 }
+#endif
 
 /* Make partition `ptid` out of the archive `name` inside NETBIO0x.DAT (`afs` 0, 1 or 2) and wait
    for it. */
@@ -344,8 +359,13 @@ void func_001A9450(void) {
     func_001AA5A0();
 }
 
-/* The two sound archives that stay loaded: ADXSND.AFS and BGM.AFS (partitions 0 and 1). */
+/* The two sound archives that stay loaded: ADXSND.AFS and BGM.AFS (partitions 0 and 1).
+   File 2's addresses of this function and the next are the other way round. */
+#ifdef VERSION_F2
+void func_001AA5A0(void) {
+#else
 void func_001AA690(void) {
+#endif
     s32 i = 0;
     u8 *ptinfo = D_002939D0;
 
@@ -356,7 +376,11 @@ void func_001AA690(void) {
     } while (i < 2);
 }
 
+#ifdef VERSION_F2
+void func_001AA690(void) {
+#else
 void func_001AA5A0(void) {
+#endif
     func_001A8E10(D_002319C0, D_00294E20, 3, 1);
 }
 

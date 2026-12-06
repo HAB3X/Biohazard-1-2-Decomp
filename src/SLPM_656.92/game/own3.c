@@ -13,7 +13,7 @@ extern u8 D_0071A008[];
 s32 f2_func_006A4C70(u8 *);
 s32 func_005400E0(u16, s32);
 s32 func_00551590(s32, s32, s32);
-s32 func_00588E30(void *);
+s32 Job_Clear(void *);
 s32 func_0058DD50(void *);
 s32 func_0058EB60();
 s32 Npc_GetLifeState();
@@ -23,7 +23,7 @@ s32 func_005F4BE0(void *);
 s32 func_005F4C10(void *);
 s32 func_00639CE0(void *);
 s32 func_00652B50(u8 *, s32);
-s32 func_0067CA80();
+s32 RoomObj_AddAllCollision();
 s32 func_00688950(void *);
 s32 func_00689F40();
 s32 func_00692FA0(u8 *);
@@ -122,7 +122,7 @@ void func_0068C460(s32 arg0) {
         if ((*(s32 *)((u8 *)temp_a0 + 0x20) & 1) && (*(u8 *)((u8 *)temp_a0 + 1) == *(u16 *)0x3137BC)) {
             func_00688950(temp_a0);
         }
-        func_0067CA80();
+        RoomObj_AddAllCollision();
     }
 }
 
@@ -354,7 +354,7 @@ void func_006FB020(void *arg0) {
         *(s8 *)0x491359 = 3;
     }
     func_005400E0(*(u16 *)((u8 *)arg0 + 0x68), 0x3C);
-    func_00588E30(arg0);
+    Job_Clear(arg0);
 }
 
 void func_006FE870(void *arg0) {

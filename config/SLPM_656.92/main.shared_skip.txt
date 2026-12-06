@@ -10,8 +10,8 @@ ADXRNA_GetOutVol  # link: undefined reference to `func_0013EE28'
 ADXRNA_GetSfreq  # link: undefined reference to `func_0013EE20'
 ADXRNA_SetBitPerSmpl  # link: multiple definition of `ADXRNA_SetBitPerSmpl'; build/SLPM_656.92/main/c/src_shared_main_lib_shadowcr
 ADXRNA_SetNumChan  # link: multiple definition of `ADXRNA_SetNumChan'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_adx
-ADXSJD_GetBlkSmpl  # link: uses a discarded function
-ADXSJD_GetSfreq  # link: uses a discarded function
+ADXSJD_GetBlkSmpl  # link: multiple definition of `ADXSJD_GetBlkSmpl'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_sf3_an
+ADXSJD_GetSfreq  # link: multiple definition of `ADXSJD_GetSfreq'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_sf3_anni
 ADXSJD_Init  # link: uses a discarded function
 ADXSJD_SetInSj  # link: multiple definition of `ADXSJD_SetInSj'; build/SLPM_656.92/main/c/src_shared_main_lib_dmc3_lib_cri_a
 ADXSJE_ExecServer  # link: multiple definition of `ADXSJE_ExecServer'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_cr
@@ -32,10 +32,8 @@ CnInetNetworkAveTcpPoll  # link: uses a discarded function
 CngNetAQIsHost  # link: uses a discarded function
 CngNetAQSessionExit  # link: undefined reference to `CngExitSession'
 CngNetAQSessionExit_online  # link: undefined reference to `CngExitSession_online'
-CngNetMcsP2PInit  # try.py: 28 of 29 instructions differ (28 here)
 Gs_ResetState  # link: uses a discarded function
 InitSystemCallTableAddress  # link: multiple definition of `InitSystemCallTableAddress'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_l
-LobbyToMcsInit  # try.py: 60 of 57 instructions differ (62 here)
 M2VERR_SetCode  # link: uses a discarded function
 MPVLIB_CheckHn  # link: undefined reference to `mpv_cur_hn'
 MPVM2V_Create  # import: doesn't link
@@ -53,9 +51,6 @@ MWSFSFX_SetColAdj  # link: first defined here
 MWSFSVM_LockSync  # link: uses a discarded function
 MWSST_Destroy  # link: multiple definition of `MWSST_Destroy'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst
 McActConChk  # link: undefined reference to `D_00308D74'
-McActInit  # try.py: 17 of 19 instructions differ (9 here)
-McActSave0Set  # try.py: 16 of 47 instructions differ (40 here)
-McActSaveSet  # try.py: 43 of 44 instructions differ (43 here)
 Newlib_OpenR  # link: uses a discarded function
 SFBUF_RingGetWrite  # link: undefined reference to `func_00166D40'
 SFD_Finish  # link: multiple definition of `SFD_Finish'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_sfdlib.c.o
@@ -98,61 +93,39 @@ flPS2ReleaseSystemMemory  # link: uses a discarded function
 flmatMakeViewport  # link: undefined reference to `D_00277220'
 flmatrMakeProjection  # link: undefined reference to `D_00277220'
 flmatrMakeViewport  # link: undefined reference to `D_00277220'
-flmwFlip  # try.py: 34 of 48 instructions differ (50 here)
 func_00128400  # link: multiple definition of `func_00128400'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_cri_ad
 func_0012D9F8  # link: uses a discarded function
 func_001787B8  # link: uses a discarded function
 func_00178840  # link: uses a discarded function
 func_00189790  # link: undefined reference to `U32Val'
 func_001A5940  # link: undefined reference to `D_00239CB0'
-func_001A8990  # try.py: 36 of 81 instructions differ (79 here)
-func_001A8BD0  # try.py: 45 of 66 instructions differ (85 here)
-func_001A8FD0  # try.py: 53 of 2 instructions differ (53 here)
+func_001A8BD0  # link: undefined reference to `ADXF_LoadPartitionNw'
 func_001A9510  # bytes: links, but differs
-func_001AA5A0  # try.py: 34 of 34 instructions differ (7 here)
-func_001AA640  # try.py: 31 of 33 instructions differ (17 here)
-func_001AA690  # try.py: 34 of 7 instructions differ (34 here)
-func_001AE5C0  # try.py: 5 of 13 instructions differ (15 here)
 func_001AE710  # link: undefined reference to `func_341B20'
 func_001AEEA0  # link: undefined reference to `func_00820200'
 func_001AEF80  # link: undefined reference to `func_00820820'
 func_001AF340  # link: undefined reference to `func_00821C30'
 func_001AF3C0  # link: undefined reference to `func_00821C80'
-func_001AF710  # try.py: 26 of 40 instructions differ (37 here)
 func_001AFBB0  # link: undefined reference to `D_00476DD0'
-func_001AFC60  # try.py: 1 of 137 instructions differ
-func_001B0C60  # try.py: 9 of 21 instructions differ (18 here)
-func_001B0D50  # try.py: 41 of 16 instructions differ (41 here)
-func_001B0EC0  # try.py: 9 of 2 instructions differ (9 here)
-func_001B0EF0  # try.py: 31 of 36 instructions differ (28 here)
-func_001B10C0  # link: undefined reference to `D_48BF88'
+func_001AFC60  # link: undefined reference to `D_0048BF7D'
 func_001B1D60  # link: undefined reference to `D_0048B9B8'
-func_001B1E30  # bytes: links, but differs
 func_001B2D00  # link: undefined reference to `func_006AE930'
 func_001B3400  # link: undefined reference to `D_48C024'
 func_001B3720  # link: undefined reference to `func_006AC490'
 func_001B63C0  # link: undefined reference to `D_48BF7C'
 func_001B6850  # link: undefined reference to `D_540080'
 func_001B6D70  # link: undefined reference to `func_001ADDB0'
-func_001B6DA0  # try.py: 35 of 29 instructions differ (35 here)
-func_001B6E30  # try.py: 27 of 28 instructions differ (14 here)
-func_001B6F10  # try.py: 79 of 83 instructions differ (46 here)
 func_001B71C0  # link: undefined reference to `D_00724131'
 func_001B7730  # link: undefined reference to `func_5445D0'
 func_001B7760  # link: undefined reference to `func_584790'
 func_001B7950  # try.py: 1 of 12 instructions differ
 func_001B7980  # try.py: 1 of 11 instructions differ
-func_001B87F0  # bytes: links, but differs
 func_001B8BA0  # try.py: 1 of 48 instructions differ
-func_001B9140  # try.py: 19 of 26 instructions differ (23 here)
 func_001B91A0  # link: uses a discarded function
 func_001B91F0  # link: uses a discarded function
 func_001B9240  # link: uses a discarded function
-func_001B9CC0  # try.py: 42 of 66 instructions differ (54 here)
-func_001BACB0  # try.py: 12 of 25 instructions differ (26 here)
+func_001B9CC0  # link: uses a discarded function
 func_001BAE10  # link: undefined reference to `func_001BAE80'
-func_001BB420  # try.py: 17 of 62 instructions differ (53 here)
-func_001BB610  # try.py: 85 of 94 instructions differ (50 here)
 func_001BC6C0  # try.py: 194 of 2 instructions differ (194 here)
 func_001BC8F0  # link: undefined reference to `func_349E20'
 func_001C07C0  # link: uses a discarded function
@@ -161,16 +134,11 @@ func_001C9680  # link: uses a discarded function
 func_001CF7B0  # link: undefined reference to `func_00349E20'
 func_001D2B90  # try.py: 1 of 50 instructions differ
 func_001D3C30  # link: undefined reference to `D_00470090'
-func_001D4C40  # try.py: 23 of 36 instructions differ (34 here)
-func_001D4CD0  # try.py: 68 of 25 instructions differ (71 here)
 func_001D4E00  # try.py: 36 of 36 instructions differ (2 here)
-func_001D5170  # try.py: 32 of 46 instructions differ (35 here)
 func_001D5320  # try.py: 53 of 57 instructions differ (43 here)
 func_001D6230  # try.py: 143 of 139 instructions differ (148 here)
-func_001D6EF0  # try.py: 48 of 33 instructions differ (49 here)
 func_001D7090  # link: undefined reference to `D_008534C0'
 func_001D7B80  # link: undefined reference to `func_5998C0'
-func_001D80A0  # try.py: 67 of 74 instructions differ (70 here)
 get_fp_from_fname  # link: uses a discarded function
 get_fstate  # link: uses a discarded function
 htCiEntryErrFunc  # link: undefined reference to `htci_err_func'
@@ -197,7 +165,6 @@ libsnap_send_op04_create_slot  # link: undefined reference to `D_00389750'
 load_asset_with_callback  # link: undefined reference to `func_0065A370'
 m2v_GetErrInf  # link: uses a discarded function
 m2v_SetErrFunc  # link: uses a discarded function
-mcsls_check_syncflag  # try.py: 80 of 81 instructions differ (61 here)
 mwPlyGetNumSkipDisp  # link: multiple definition of `mwPlyGetNumSkipDisp'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_
 mwPlyGetNumSkipEmptyB  # link: multiple definition of `mwPlyGetNumSkipEmptyB'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw
 mwSfdExecDecSvrHndl  # link: undefined reference to `func_00163628'
@@ -263,4 +230,3 @@ sfvom_ChkTermFlg  # link: undefined reference to `func_001779A0'
 sfxcnv_MakeTable  # link: undefined reference to `func_0017C448'
 sfxcnv_MakeYuv422ColAdjTbl  # link: uses a discarded function
 strtok  # link: undefined reference to `D_001EBD70'
-system_work_init  # try.py: 12 of 62 instructions differ (61 here)

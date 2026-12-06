@@ -1,8 +1,6 @@
 // symbols that live in the game overlay
 
 // functions reached only through tables of function pointers, right after a tail call
-func_00639D70 = 0x00639D70; // type:func
-func_00639E20 = 0x00639E20; // type:func
 
 // Names from other decomps' C for the same code (tools/both-games, names.py)
 // src: MH1 0x001009B0
@@ -361,3 +359,599 @@ Npc_SetState = 0x005F4BB0; // type:func
 Npc_GetLifeState = 0x005F4080; // type:func
 // src: BEHAVIOUR whether the NPC is within 170 of a spot
 Npc_IsNearSpot = 0x0068A700; // type:func
+// src: BEHAVIOUR eases the collision sphere 0x1AC to its target over 0xCB2 frames and keeps the last one (descriptive name)
+Char_StepCollSphere = 0x0062CD00; // type:func
+// src: BEHAVIOUR chooses where the head looks by mode and turns it (Char_TurnHead) (descriptive name)
+Char_UpdateHeadLook = 0x0062F9B0; // type:func
+// src: BEHAVIOUR puts away the item in hand and drops the effects' items (descriptive name)
+Char_DropHeldItems = 0x005C5A90; // type:func
+// src: BEHAVIOUR counts an online hit and sends messages 7 and 8 (descriptive name)
+Net_ReportHit = 0x00635610; // type:func
+// src: BEHAVIOUR our player's step while held still: hidden or shown standing (descriptive name)
+Player_StepHeldStill = 0x00637C60; // type:func
+// src: BEHAVIOUR links a face's bones to their parents from a BoneLink list (descriptive name)
+Face_LinkBones = 0x005E9CF0; // type:func
+// src: BEHAVIOUR picks the character's face and links its bones (descriptive name)
+Char_LinkFace = 0x005E9220; // type:func
+// src: BEHAVIOUR how far a point lies inside a sphere along a direction (descriptive name)
+Coll_PushOutOfSphereAlong = 0x006BDDF0; // type:func
+// src: BEHAVIOUR turns each bone of a face's eyes toward a point ahead of the head (descriptive name)
+Face_UpdateEyes = 0x005E9600; // type:func
+// src: BEHAVIOUR whether a sphere touches a capsule and where it is pushed out to (descriptive name)
+Coll_SphereCapsule = 0x005E9EE0; // type:func
+// src: BEHAVIOUR hangs two pairs of Cindy's bones and keeps them out of two capsules (descriptive name)
+Char_UpdateHangingBones = 0x005EA470; // type:func
+// src: BEHAVIOUR each frame: the eyes (Face_UpdateEyes) and the face's links (descriptive name)
+Char_UpdateFace = 0x005E9390; // type:func
+// src: BEHAVIOUR a character stepping on an armed floor switch zone (kind 0x85) sets it off (descriptive name)
+Zone_CheckFloorSwitches = 0x005516D0; // type:func
+// src: BEHAVIOUR whether a point stands inside a zone's outline and height (descriptive name)
+Zone_Contains = 0x005AC010; // type:func
+// src: BEHAVIOUR whether a character may set off an item zone (kind 0x81) (descriptive name)
+Zone_ItemAllows = 0x005953D0; // type:func
+// src: BEHAVIOUR finds and sets off the trigger zone a character is in (descriptive name)
+Zone_Trigger = 0x005ABBE0; // type:func
+// src: BEHAVIOUR moves the collision sphere with the character and pushes it out of walls (descriptive name)
+Char_MoveCollSphere = 0x005A9AC0; // type:func
+// src: BEHAVIOUR a character's move for the frame: sphere then floor then walls (descriptive name)
+Char_StepMove = 0x00631CA0; // type:func
+// src: BEHAVIOUR the step per frame from the position to a point over n frames (descriptive name)
+Char_GetStepTo = 0x00631F60; // type:func
+// src: BEHAVIOUR the turn per frame from the heading to another over n frames (descriptive name)
+Char_GetTurnStepTo = 0x00632140; // type:func
+// src: BEHAVIOUR sets the per-frame move and turn of a push from its end and frames (descriptive name)
+Char_SetUpPush = 0x00632180; // type:func
+// src: BEHAVIOUR builds the world matrix from angles and position and applies the pushes (descriptive name)
+Char_UpdateMatrix = 0x0062CB30; // type:func
+// src: BEHAVIOUR bleeding and poison damage over time (descriptive name)
+Char_UpdateBleedPoison = 0x0062E950; // type:func
+// src: BEHAVIOUR our player's virus gauge for the frame; 1 when it turns (descriptive name)
+Player_UpdateVirus = 0x006359D0; // type:func
+// src: BEHAVIOUR damage and stagger picked from the tables for a hit kind (descriptive name)
+Char_TakeHitByKind = 0x00636770; // type:func
+// src: BEHAVIOUR 2.0 on a critical hit of the item else 1.0 (descriptive name)
+Char_GetCritFactor = 0x00636990; // type:func
+// src: BEHAVIOUR knocks a character down facing toward or away from the hit (descriptive name)
+Char_KnockDown = 0x00636AD0; // type:func
+// src: BEHAVIOUR infected for good: turns some minutes after it starts dying (descriptive name)
+Player_UpdateDyingInfection = 0x00636D50; // type:func
+// src: BEHAVIOUR starts taking an item in hand to use it (action 1/0x2F) (descriptive name)
+Char_StartUseItem = 0x00637510; // type:func
+// src: BEHAVIOUR starts picking up an item at its height (action 1/0x16) (descriptive name)
+Char_StartPickUp = 0x00637810; // type:func
+// src: BEHAVIOUR the per-frame work of the item in hand (descriptive name)
+Char_UpdateHeldItem = 0x0062D2C0; // type:func
+// src: BEHAVIOUR starts a colour fade of the character (descriptive name)
+Char_StartColorFade = 0x00633D00; // type:func
+// src: BEHAVIOUR blends the matrix toward the slope of the ground (descriptive name)
+Char_TiltToGround = 0x00633D80; // type:func
+// src: BEHAVIOUR eases an angle from one to another along a Hermite curve (descriptive name)
+Angle_Ease = 0x00634580; // type:func
+// src: BEHAVIOUR gone or status 0x5E0 (descriptive name)
+Char_IsOutOfGame = 0x00634640; // type:func
+// src: BEHAVIOUR remembers the position and heading an action started at (descriptive name)
+Char_SaveStart = 0x00635920; // type:func
+// src: BEHAVIOUR clears the remembered start position and heading (descriptive name)
+Char_ClearStart = 0x00635950; // type:func
+// src: BEHAVIOUR takes the pending motion change flag 0xBA4 & 4 (descriptive name)
+Char_TakeMotionChange = 0x00635970; // type:func
+// src: BEHAVIOUR the floor under a point stored in the character (descriptive name)
+Char_FindFloor = 0x005E5AF0; // type:func
+// src: BEHAVIOUR the floor under a character and its fall height (descriptive name)
+Char_UpdateFloor = 0x00634A10; // type:func
+// src: BEHAVIOUR moves two bones along the breathing curve (descriptive name)
+Char_Breathe = 0x005A61C0; // type:func
+// src: BEHAVIOUR runs the action handler of act[0] (descriptive name)
+Char_RunAction = 0x00639D30; // type:func
+// src: BEHAVIOUR uses an item and records it for the network (descriptive name)
+Char_UseItem = 0x005C4270; // type:func
+// src: BEHAVIOUR whether another character is within 90 degrees of the heading (descriptive name)
+Char_IsInFrontOf = 0x0062DA50; // type:func
+// src: BEHAVIOUR counts a hit on a player (0xD30) (descriptive name)
+Player_CountHit = 0x006352B0; // type:func
+// src: BEHAVIOUR our player's item in hand is put away and recorded in 0xD92 (descriptive name)
+Player_PutAwayHandItem = 0x0062CDA0; // type:func
+// src: BEHAVIOUR restores health and clears bleeding and poison by a selector (descriptive name)
+Char_Recover = 0x0062EBF0; // type:func
+// src: BEHAVIOUR a standing or walking character out of health dies (descriptive name)
+Char_CheckDeath = 0x0062EE10; // type:func
+// src: BEHAVIOUR picks the aim's target within the weapon's range (descriptive name)
+Char_PickAimTarget = 0x0062D6A0; // type:func
+// src: BEHAVIOUR starts walking forward when up is held (descriptive name)
+Char_CheckWalk = 0x0061C490; // type:func
+// src: BEHAVIOUR starts running when up and run are held (descriptive name)
+Char_CheckRun = 0x0061C4F0; // type:func
+// src: BEHAVIOUR starts backing away when down is held (descriptive name)
+Char_CheckBackAway = 0x0061C590; // type:func
+// src: BEHAVIOUR starts aiming (action 2) from the controls (descriptive name)
+Char_CheckAim = 0x0061CE50; // type:func
+// src: BEHAVIOUR starts the quick turn from the controls (descriptive name)
+Char_CheckQuickTurn = 0x0061CF40; // type:func
+// src: BEHAVIOUR starts using the item in hand from the controls (descriptive name)
+Char_CheckUseHandItem = 0x0061D000; // type:func
+// src: BEHAVIOUR starts step 0x11 or 0x3C on a right stick flick (descriptive name)
+Char_CheckStickFlick = 0x0061D0F0; // type:func
+// src: BEHAVIOUR what is ahead: starts climbing or pushing against it (descriptive name)
+Char_CheckObstacle = 0x0061D1F0; // type:func
+// src: BEHAVIOUR starts the step the zone action asks for (descriptive name)
+Char_DoZoneAction = 0x0061D7A0; // type:func
+// src: BEHAVIOUR zone actions then the standing idle step (descriptive name)
+Char_CheckZonesAndIdle = 0x0061D9A0; // type:func
+// src: BEHAVIOUR starts the turning step from the controls (descriptive name)
+Char_CheckTurn = 0x0061C650; // type:func
+// src: BEHAVIOUR probes a distance ahead and returns what is there (descriptive name)
+Char_ProbeAhead = 0x0062DAE0; // type:func
+// src: BEHAVIOUR the player or NPC or thing by type and number (descriptive name)
+Char_Get = 0x00631920; // type:func
+// src: BEHAVIOUR sets off the trigger zones at or ahead of the character (descriptive name)
+Char_TouchZones = 0x00631760; // type:func
+// src: BEHAVIOUR steps another player's online push (descriptive name)
+Char_StepNetPush = 0x00632DC0; // type:func
+// src: BEHAVIOUR sets the matrix of the item on a hand bone (descriptive name)
+Char_PlaceHandItem = 0x006313A0; // type:func
+// src: BEHAVIOUR the first of the standing actions that starts (descriptive name)
+Char_CheckStandActions = 0x006198F0; // type:func
+// src: BEHAVIOUR runs the step handler of action 1 (act[1]) (descriptive name)
+Char_RunStep = 0x006197E0; // type:func
+// src: BEHAVIOUR starts a pending reaction (descriptive name)
+Char_StartReaction = 0x006196E0; // type:func
+// src: BEHAVIOUR turns the left stick into direction buttons (descriptive name)
+Player_SetStickButtons = 0x006307E0; // type:func
+// src: BEHAVIOUR a player's frame: controls then action then after-step (descriptive name)
+Player_Step = 0x006399A0; // type:func
+// src: BEHAVIOUR plays the condition change when the condition changed (descriptive name)
+Char_CheckConditionChange = 0x0061DF00; // type:func
+// src: BEHAVIOUR takes the damage and reaction of a hit taken this frame (descriptive name)
+Char_TakePendingHit = 0x0062F130; // type:func
+// src: BEHAVIOUR the movement step of the current way of moving (0xFB7) (descriptive name)
+Npc_StepWay = 0x0058C240; // type:func
+// src: BEHAVIOUR way 1: walks to the point 0xFDC (descriptive name)
+Npc_WayWalkTo = 0x0058C6B0; // type:func
+// src: BEHAVIOUR the step that turns a character toward a point (descriptive name)
+Char_GetStepToward = 0x0058DAB0; // type:func
+// src: BEHAVIOUR turns the heading toward (or from) the point 0xFDC (descriptive name)
+Char_TurnToward = 0x0058C4C0; // type:func
+// src: BEHAVIOUR action 0: the character appears (descriptive name)
+Char_ActAppear = 0x00639D70; // type:func
+// src: BEHAVIOUR runs the step handler by act[1] (descriptive name)
+Char_RunKindStep = 0x00639DF0; // type:func
+// src: BEHAVIOUR standing: starts and loops the standing motion (descriptive name)
+Char_StepStand = 0x00639E20; // type:func
+// src: BEHAVIOUR turning on the spot (descriptive name)
+Char_StepTurn = 0x00639FA0; // type:func
+// src: BEHAVIOUR way 0: goes back to standing (descriptive name)
+Npc_WayStand = 0x0058C380; // type:func
+// src: BEHAVIOUR how far the character turns this frame (descriptive name)
+Char_GetTurnSpeed = 0x0062DBC0; // type:func
+// src: BEHAVIOUR distance from the character to a point (descriptive name)
+Char_GetDistance = 0x00634380; // type:func
+// src: BEHAVIOUR distance across the floor to a point (descriptive name)
+Char_GetFloorDistance = 0x006343D0; // type:func
+// src: BEHAVIOUR a player's number or an NPC's model + 1 with bit 15 (descriptive name)
+Char_GetNetId = 0x00635120; // type:func
+// src: BEHAVIOUR the character named by the net id in 0xC66 (descriptive name)
+Char_GetLinked = 0x006350A0; // type:func
+// src: BEHAVIOUR whether the floor just ahead is of kind 1 (descriptive name)
+Char_IsFloorKind1Ahead = 0x00635160; // type:func
+// src: BEHAVIOUR starts a walk motion keeping the frame (descriptive name)
+Char_StartWalkMotion = 0x0063A240; // type:func
+// src: BEHAVIOUR action 1 steps 3-5: walking and turning while walking (descriptive name)
+Char_StepWalk = 0x0063A5F0; // type:func
+// src: BEHAVIOUR action 1 steps 6-8: running (motion 0x2005) (descriptive name)
+Char_StepRun = 0x0063A940; // type:func
+// src: BEHAVIOUR turning round on the spot (descriptive name)
+Char_StepTurnRound = 0x0063B2C0; // type:func
+// src: BEHAVIOUR the start frame that keeps the stride's phase between walk motions (descriptive name)
+Char_GetStrideFrame = 0x005A6FF0; // type:func
+// src: BEHAVIOUR steps an extra motion layer along with the main one (descriptive name)
+Char_StepWalkLayer = 0x0063A4D0; // type:func
+// src: BEHAVIOUR walking: turning from the controls (descriptive name)
+Char_CheckWalkTurn = 0x0061E8B0; // type:func
+// src: BEHAVIOUR with up held: walking again (descriptive name)
+Char_CheckResumeWalk = 0x0061EDF0; // type:func
+// src: BEHAVIOUR with up held: running again (descriptive name)
+Char_CheckResumeRun = 0x0061EE40; // type:func
+// src: BEHAVIOUR turning on the spot or walking from the controls (descriptive name)
+Char_CheckStopTurn = 0x0061EA40; // type:func
+// src: BEHAVIOUR action 1/0x16: picking up an item (descriptive name)
+Char_StepPickUp = 0x0063B470; // type:func
+// src: BEHAVIOUR keeps the item being taken in hand hidden until the timer ends (descriptive name)
+Task_HideTakenItem = 0x005A9680; // type:func
+// src: BEHAVIOUR action 1/0x2F: taking an item in hand (descriptive name)
+Char_StepTakeInHand = 0x00641190; // type:func
+// src: BEHAVIOUR takes the action button's requests (descriptive name)
+Char_CheckActionButton = 0x0061DB40; // type:func
+// src: BEHAVIOUR going through a door (descriptive name)
+Char_StepDoor = 0x0063CAD0; // type:func
+// src: BEHAVIOUR walks to the spot and heading in front of a door (descriptive name)
+Char_StepToDoorSpot = 0x0063C1B0; // type:func
+// src: BEHAVIOUR gets to a door's spot by sliding there (descriptive name)
+Char_SlideToDoorSpot = 0x0063BCB0; // type:func
+// src: BEHAVIOUR the motion reference for a motion id by weapon and condition (descriptive name)
+Char_GetMotionRef = 0x005A3E60; // type:func
+// src: BEHAVIOUR starts a motion by id with the variants for condition and weapon (descriptive name)
+Char_StartMotion = 0x005A4490; // type:func
+// src: BEHAVIOUR unpacks a motion reference (descriptive name)
+Char_UnpackMotionRef = 0x005A3D10; // type:func
+// src: BEHAVIOUR notes which character's motion set a motion comes from (descriptive name)
+Char_NoteMotionSource = 0x005A3C10; // type:func
+// src: BEHAVIOUR the motion set a set number means for a character (descriptive name)
+Char_GetMotionSet = 0x005A3FB0; // type:func
+// src: BEHAVIOUR the frame a motion loops back to (flGetMotionSetLoopInfo) (descriptive name)
+Char_GetMotionLoopFrame = 0x005A41B0; // type:func
+// src: BEHAVIOUR the length of a motion (flGetMotionSetTime) (descriptive name)
+Char_GetMotionEndFrame = 0x005A40D0; // type:func
+// src: BEHAVIOUR maps a layer's frame onto another motion's loop (descriptive name)
+Char_MapFrameToMotion = 0x005A42B0; // type:func
+// src: BEHAVIOUR records the id and starts a motion reference (descriptive name)
+Char_StartMotionRef = 0x005A4880; // type:func
+// src: BEHAVIOUR starts a motion reference: move per frame and layers (descriptive name)
+Char_ApplyMotionRef = 0x005A4890; // type:func
+// src: BEHAVIOUR motion event: footstep sounds when layer 1 passes a frame (descriptive name)
+MotEvent_Footstep = 0x00565790; // type:func
+// src: BEHAVIOUR motion event: footstep sounds when layer 0 passes a frame (descriptive name)
+MotEvent_Footstep0 = 0x00565820; // type:func
+// src: BEHAVIOUR motion event: a sound or one of n at a frame (descriptive name)
+MotEvent_Sound = 0x005658B0; // type:func
+// src: BEHAVIOUR motion event: the hit of an attack at a frame (descriptive name)
+MotEvent_Attack = 0x00565C80; // type:func
+// src: BEHAVIOUR motion event: a hit effect at a frame (descriptive name)
+MotEvent_Effect = 0x00565DA0; // type:func
+// src: BEHAVIOUR moves the root's forward travel of a step motion into 0x4EC (descriptive name)
+Char_TakeStepMove = 0x005A7320; // type:func
+// src: BEHAVIOUR a fired weapon makes a shot from its muzzle (descriptive name)
+Shot_Fire = 0x005521B0; // type:func
+// src: BEHAVIOUR a shot's frame: ends or flies by its kind (descriptive name)
+Shot_Update = 0x00552940; // type:func
+// src: BEHAVIOUR whether a point is in front of a plane (descriptive name)
+Plane_IsInFront = 0x0058F6C0; // type:func
+// src: BEHAVIOUR clears the room objects and their types (descriptive name)
+RoomObj_ClearAll = 0x0067ACB0; // type:func
+// src: BEHAVIOUR takes a free room object (descriptive name)
+RoomObj_New = 0x0067AD30; // type:func
+// src: BEHAVIOUR makes a room object from its placement (descriptive name)
+RoomObj_Place = 0x0067AE00; // type:func
+// src: BEHAVIOUR loads the placements from r%03d.sto (descriptive name)
+RoomObj_LoadPlacements = 0x0067B310; // type:func
+// src: BEHAVIOUR loads the types from obj%03d.dat (descriptive name)
+RoomObj_LoadTypes = 0x0067B420; // type:func
+// src: BEHAVIOUR a new thing for a room object type (descriptive name)
+RoomObj_NewThing = 0x0067B6A0; // type:func
+// src: BEHAVIOUR makes and sets up a room object's thing (descriptive name)
+RoomObj_MakeThing = 0x0067B7A0; // type:func
+// src: BEHAVIOUR makes the room's objects when the room starts (descriptive name)
+RoomObj_SetUpRoom = 0x0067B1F0; // type:func
+// src: BEHAVIOUR builds the grid the solid objects block per floor (descriptive name)
+RoomObj_BuildBlockedGrid = 0x0067C6E0; // type:func
+// src: BEHAVIOUR counts a character moving from one object onto another (descriptive name)
+RoomObj_MoveChar = 0x0067D7C0; // type:func
+// src: BEHAVIOUR the object under a point on top of one (descriptive name)
+RoomObj_FindUnder = 0x0067DA50; // type:func
+// src: BEHAVIOUR how high an object lifts who stands on it (descriptive name)
+RoomObj_GetLift = 0x0067DAF0; // type:func
+// src: BEHAVIOUR what is at a point on the walkable grid (descriptive name)
+RoomObj_ProbeGrid = 0x0067E570; // type:func
+// src: BEHAVIOUR RoomObj_ProbeGrid where a full object counts as blocked (descriptive name)
+RoomObj_ProbeGridFor = 0x0067E790; // type:func
+// src: BEHAVIOUR builds the room cameras D_003AEF50 from the room data (descriptive name)
+RoomCam_SetUp = 0x0058DE60; // type:func
+// src: BEHAVIOUR once a frame picks the room camera by priority and zone (descriptive name)
+RoomCam_Choose = 0x0058E7B0; // type:func
+// src: BEHAVIOUR sets or clears an event flag and sends it as our player (descriptive name)
+EvFlag_PutAsOurs = 0x005403E0; // type:func
+// src: BEHAVIOUR sets or clears an event flag and sends it as the scene (descriptive name)
+EvFlag_PutAsScene = 0x00540450; // type:func
+// src: BEHAVIOUR sets bit n of a player flag block D_0048AC10 (descriptive name)
+PlayerFlag_Set = 0x005404B0; // type:func
+// src: BEHAVIOUR the grid 0 cells a segment crosses (descriptive name)
+Coll_Grid0CellsOnSegment = 0x00549610; // type:func
+// src: BEHAVIOUR whether anything on grid 0 or the object triangles blocks a segment (descriptive name)
+Coll_IsBlockedOnGrid0 = 0x00549860; // type:func
+// src: BEHAVIOUR a player's health in four steps (descriptive name)
+Player_GetHealthLevel = 0x005C6170; // type:func
+// src: BEHAVIOUR clears the item slots D_003967D0 and the item tables (descriptive name)
+ItemSlot_ClearAll = 0x00561640; // type:func
+// src: BEHAVIOUR takes a free item slot and sets it up for an item id at a place (descriptive name)
+ItemSlot_New = 0x00561720; // type:func
+// src: BEHAVIOUR loads item%03d%02d.tbl placements with three weighted picks per spot (descriptive name)
+Item_LoadPlacesOnline = 0x00561970; // type:func
+// src: BEHAVIOUR loads item%03d%02d.tbl placements for the difficulty offline (descriptive name)
+Item_LoadPlacesOffline = 0x00561B60; // type:func
+// src: BEHAVIOUR loads item%03d.dat: types and spots (descriptive name)
+Item_LoadRoomFile = 0x00561CE0; // type:func
+// src: BEHAVIOUR copies the item types and their tables from the item file (descriptive name)
+Item_LoadTypes = 0x00561DF0; // type:func
+// src: BEHAVIOUR matches the item spots of the item file to the placed items (descriptive name)
+Item_LoadSpots = 0x00561F90; // type:func
+// src: BEHAVIOUR gives the NPCs the items D_006EF550 says they carry (descriptive name)
+Item_GiveNpcItems = 0x00562100; // type:func
+// src: BEHAVIOUR takes a cleared item thing from the pool into the list (descriptive name)
+ItemObj_Alloc = 0x00560900; // type:func
+// src: BEHAVIOUR gives an item thing back to the pool (descriptive name)
+ItemObj_Free = 0x005609F0; // type:func
+// src: BEHAVIOUR a new thing for an item id (descriptive name)
+ItemObj_New = 0x00560E80; // type:func
+// src: BEHAVIOUR makes the item things again from the slots (descriptive name)
+ItemObj_RemakeRoom = 0x00561570; // type:func
+// src: BEHAVIOUR makes the thing of the item lying in a slot with its collision (descriptive name)
+ItemSlot_MakeObj = 0x00561270; // type:func
+// src: BEHAVIOUR the footprint corners of an item in the room (descriptive name)
+ItemSlot_GetCorners = 0x00562410; // type:func
+// src: BEHAVIOUR remakes the pick-up area of an item (descriptive name)
+ItemSlot_MakeArea = 0x005614B0; // type:func
+// src: BEHAVIOUR the item at a place is placed again and its thing made (descriptive name)
+ItemPlace_Restore = 0x00562580; // type:func
+// src: BEHAVIOUR the item at a place is no longer placed (descriptive name)
+ItemPlace_Take = 0x00562630; // type:func
+// src: BEHAVIOUR removes the thing and pick-up area of a slot (descriptive name)
+ItemSlot_RemoveObj = 0x00581320; // type:func
+// src: BEHAVIOUR takes an item slot out of play and clears flag 0x20000 (descriptive name)
+ItemSlot_PutAway = 0x00581560; // type:func
+// src: BEHAVIOUR a new item a character holds (descriptive name)
+ItemSlot_NewOwned = 0x005626B0; // type:func
+// src: BEHAVIOUR shows the item at a place and makes its thing (descriptive name)
+ItemPlace_Show = 0x00562720; // type:func
+// src: BEHAVIOUR whether the item at a place has been taken (descriptive name)
+ItemPlace_IsTaken = 0x00562840; // type:func
+// src: BEHAVIOUR frees a slot (flag 0x20000000) (descriptive name)
+ItemSlot_Free = 0x00561810; // type:func
+// src: BEHAVIOUR takes an item id from whoever holds it (descriptive name)
+Item_TakeFromHolder = 0x005628C0; // type:func
+// src: BEHAVIOUR sets flag 0x800 (the glint) of the item at a place (descriptive name)
+ItemPlace_SetGlint = 0x00562970; // type:func
+// src: BEHAVIOUR sets flag 0x400 (which stops the glint) of the item at a place (descriptive name)
+ItemPlace_SetNoGlint = 0x00562A10; // type:func
+// src: BEHAVIOUR puts the item at a place back and makes its thing (descriptive name)
+ItemPlace_PutBack = 0x00562AB0; // type:func
+// src: BEHAVIOUR clears the reservation of every item slot (descriptive name)
+ItemSlot_ClearAllReservations = 0x005811A0; // type:func
+// src: BEHAVIOUR the item type flags of a mask for an item thing (descriptive name)
+ItemObj_GetTypeFlags = 0x00562B70; // type:func
+// src: BEHAVIOUR an item thing's glint timer (descriptive name)
+ItemObj_UpdateGlint = 0x005621E0; // type:func
+// src: BEHAVIOUR each frame of an item thing: visibility and glint and matrix (descriptive name)
+ItemObj_Update = 0x00562F10; // type:func
+// src: BEHAVIOUR whether a character may take an item slot (descriptive name)
+Item_CanTake = 0x00562C80; // type:func
+// src: BEHAVIOUR combine kind: one stack's count tops up another (descriptive name)
+Combine_TopUp = 0x005827B0; // type:func
+// src: BEHAVIOUR combine kind: the first becomes another item and the second is used up (descriptive name)
+Combine_ChangeUseUp = 0x00582920; // type:func
+// src: BEHAVIOUR combine kind: the first becomes another item and the second stays (descriptive name)
+Combine_ChangeKeep = 0x00582970; // type:func
+// src: BEHAVIOUR how two item slots combine and the argument (descriptive name)
+Item_FindCombine = 0x005838F0; // type:func
+// src: BEHAVIOUR how two item slot numbers combine (descriptive name)
+Item_GetCombineKind = 0x00583880; // type:func
+// src: BEHAVIOUR combines two carried item slots (descriptive name)
+Item_Combine = 0x005823A0; // type:func
+// src: BEHAVIOUR the item type of a slot (the empty one for none) (descriptive name)
+ItemSlot_TypeInfo = 0x00583DD0; // type:func
+// src: BEHAVIOUR uses up the carried item in a slot (descriptive name)
+ItemSlot_UseUp = 0x005815C0; // type:func
+// src: BEHAVIOUR shows the carried item in its holder's hand (descriptive name)
+ItemSlot_ShowInHand = 0x005813A0; // type:func
+// src: BEHAVIOUR a player reserves a slot being picked up (descriptive name)
+ItemSlot_Reserve = 0x005810A0; // type:func
+// src: BEHAVIOUR a player lets go of a slot's reservation (descriptive name)
+ItemSlot_Release = 0x005810E0; // type:func
+// src: BEHAVIOUR whether a slot is reserved by someone else (descriptive name)
+ItemSlot_IsReservedByOther = 0x00581140; // type:func
+// src: BEHAVIOUR a player picks up the item in a slot (descriptive name)
+ItemSlot_PickUp = 0x00581230; // type:func
+// src: BEHAVIOUR removes an item slot wherever it is (descriptive name)
+ItemSlot_Remove = 0x00581620; // type:func
+// src: BEHAVIOUR combine kind: two stacks of one item become one (descriptive name)
+Combine_MergeStacks = 0x00583040; // type:func
+// src: BEHAVIOUR combine kind: the first becomes another item and the second is removed (descriptive name)
+Combine_ChangeRemove = 0x005830F0; // type:func
+// src: BEHAVIOUR script op 0x07 (table D_006E3870): goes on to the next routine (descriptive name)
+Scr_NextRoutine = 0x0065B080; // type:func
+// src: BEHAVIOUR script op 0x0A (table D_006E3870): back to the loop start and the interpreter returns (descriptive name)
+Scr_LoopBackAndYield = 0x0065B1C0; // type:func
+// src: BEHAVIOUR script op 0x0D (table D_006E3870): next routine and the interpreter returns (descriptive name)
+Scr_NextRoutineAndYield = 0x0065B3B0; // type:func
+// src: BEHAVIOUR script op 0x10: switches room camera args[0] on (descriptive name)
+Scr_CameraOn = 0x0065B420; // type:func
+// src: BEHAVIOUR script op 0x11: switches room camera args[0] off (descriptive name)
+Scr_CameraOff = 0x0065B460; // type:func
+// src: BEHAVIOUR script op 0x12: switches every room camera on (descriptive name)
+Scr_AllCamerasOn = 0x0065B490; // type:func
+// src: BEHAVIOUR script op 0x15: lets go of the held camera args[0] and switches it off (descriptive name)
+Scr_ReleaseCamera = 0x0065B510; // type:func
+// src: BEHAVIOUR script op 0x17: if the current room camera is args[0] (descriptive name)
+Scr_IfCamera = 0x0065B660; // type:func
+// src: BEHAVIOUR script op 0x20: picks room light set args[0] (descriptive name)
+Scr_SelectLightSet = 0x0065B6E0; // type:func
+// src: BEHAVIOUR script op 0x23: makes entry args[0] of the light set a light (descriptive name)
+Scr_LightOn = 0x0065B700; // type:func
+// src: BEHAVIOUR script op 0x24: takes entry args[0]'s light away (descriptive name)
+Scr_LightOff = 0x0065B720; // type:func
+// src: BEHAVIOUR script op 0x25: makes all 32 entries lights (descriptive name)
+Scr_AllLightsOn = 0x0065B740; // type:func
+// src: BEHAVIOUR script op 0x30: places the item at place args[0] again (descriptive name)
+Scr_RestoreItem = 0x0065B780; // type:func
+// src: BEHAVIOUR script op 0x31: takes the item at place args[0] (descriptive name)
+Scr_TakeItem = 0x0065B7A0; // type:func
+// src: BEHAVIOUR script op 0x32: shows the item at place args[0] (descriptive name)
+Scr_ShowItem = 0x0065B7C0; // type:func
+// src: BEHAVIOUR script op 0x33: places the item at args[0] with its pick-up area (descriptive name)
+Scr_MakeItemArea = 0x0065B7E0; // type:func
+// src: BEHAVIOUR script op 0x34: if the item at place args[0] has been taken (descriptive name)
+Scr_IfItemTaken = 0x0065B800; // type:func
+// src: BEHAVIOUR script op 0x36: compares the count of an owned item (descriptive name)
+Scr_IfItemCount = 0x0065B890; // type:func
+// src: BEHAVIOUR script op 0x38: puts an effect on character args[0] (descriptive name)
+Scr_GiveCharExtraItem = 0x0065BA30; // type:func
+// src: BEHAVIOUR script op 0x39: puts an effect on the character of kind args[0] (descriptive name)
+Scr_GiveKindExtraItem = 0x0065BB60; // type:func
+// src: BEHAVIOUR script op 0x3A: puts an effect on enemy args[0] (descriptive name)
+Scr_GiveEnemyExtraItem = 0x0065BCB0; // type:func
+// src: BEHAVIOUR script op 0x62: queues a message (descriptive name)
+Scr_Message = 0x0065D090; // type:func
+// src: BEHAVIOUR script op 0x6A: clears the four per-player scene entries (descriptive name)
+Scr_ClearSceneSlots = 0x0065D440; // type:func
+// src: BEHAVIOUR script op 0x70: plays music args[0] (descriptive name)
+Scr_PlayMusic = 0x0065D5F0; // type:func
+// src: BEHAVIOUR script op 0x88: places the NPC of model args[0] (descriptive name)
+Scr_PlaceNpc = 0x0065D990; // type:func
+// src: BEHAVIOUR script op 0xE5: the endif that Script_SkipFalseIf and Script_SkipElse look for (descriptive name)
+Scr_EndIf = 0x0065F2C0; // type:func
+// src: BEHAVIOUR script op 0xEA: if a character kind is or is not one of the players (descriptive name)
+Scr_IfKindInGame = 0x0065F770; // type:func
+// src: BEHAVIOUR script op 0xEE: compares the difficulty (D_0048BF60 byte 0xBA) (descriptive name)
+Scr_IfDifficulty = 0x0065FB30; // type:func
+// src: BEHAVIOUR script op 0x110: sets script variable 0-3 (descriptive name)
+Scr_SetVar = 0x00660740; // type:func
+// src: BEHAVIOUR script op 0x114: clears the four script variables (descriptive name)
+Scr_ClearVars = 0x006609A0; // type:func
+// src: BEHAVIOUR script op 0x120: sets bit args[0] of the running timers (descriptive name)
+Scr_TimerOn = 0x006609D0; // type:func
+// src: BEHAVIOUR script op 0x121: clears bit args[0] of the running timers (descriptive name)
+Scr_TimerOff = 0x00660A00; // type:func
+// src: BEHAVIOUR script op 0x150: if a living character is or is not in room args[1] (descriptive name)
+Scr_IfPlayerInRoom = 0x00661320; // type:func
+// src: BEHAVIOUR script op 0x151: if all or none of the players still in the game are in room args[0] (descriptive name)
+Scr_IfAllPlayersInRoom = 0x00661450; // type:func
+// src: BEHAVIOUR script op 0x155: if our character is or is not kind args[0] (descriptive name)
+Scr_IfOurKind = 0x00661850; // type:func
+// src: BEHAVIOUR script op 0x164: marks enemy group args[0] gone (descriptive name)
+Scr_SetEnemyGroupGone = 0x00662380; // type:func
+// src: BEHAVIOUR puts an event message on the queue D_003839B0 (descriptive name)
+Msg_Queue = 0x005BF4C0; // type:func
+// src: BEHAVIOUR which character says a message of a kind (descriptive name)
+Msg_GetSpeaker = 0x005BF590; // type:func
+// src: BEHAVIOUR shows the next queued message and its exchange (descriptive name)
+Msg_ShowNext = 0x005BF6E0; // type:func
+// src: BEHAVIOUR clears the message work after a message (descriptive name)
+Msg_Finish = 0x005BDC20; // type:func
+// src: BEHAVIOUR finds the tables in a message file (descriptive name)
+MsgFile_GetTables = 0x005BD4C0; // type:func
+// src: BEHAVIOUR appends a message file's tables to those gathered (descriptive name)
+MsgFile_Append = 0x005BD280; // type:func
+// src: BEHAVIOUR loads the message files of the messages being shown (descriptive name)
+Msg_LoadShown = 0x005BCEA0; // type:func
+// src: BEHAVIOUR the door zone (kind 0 or 2) with an id (descriptive name)
+Zone_FindDoor = 0x00551820; // type:func
+// src: BEHAVIOUR the door zone with an id and for kind 2 a sub-id (descriptive name)
+Zone_FindDoorSub = 0x005518B0; // type:func
+// src: BEHAVIOUR clears a room job and unhooks it (descriptive name)
+Job_Clear = 0x00588E30; // type:func
+// src: BEHAVIOUR hooks a function for a job (descriptive name)
+Job_Hook = 0x0058A880; // type:func
+// src: BEHAVIOUR removes a job hook (descriptive name)
+Job_Unhook = 0x0058A8B0; // type:func
+// src: BEHAVIOUR resets the lights made from the room light sets (descriptive name)
+RoomLightSet_Reset = 0x0067FA80; // type:func
+// src: BEHAVIOUR copies the room light sets from the room data (version 4) (descriptive name)
+RoomLightSet_Load = 0x0067FB70; // type:func
+// src: BEHAVIOUR picks light set n when present (descriptive name)
+RoomLightSet_Select = 0x0067FC90; // type:func
+// src: BEHAVIOUR makes entry i of the picked set a light (descriptive name)
+RoomLightSet_LightOn = 0x0067FCD0; // type:func
+// src: BEHAVIOUR takes entry i's light away (descriptive name)
+RoomLightSet_LightOff = 0x0067FE20; // type:func
+// src: BEHAVIOUR takes the room's object grid data (descriptive name)
+RoomObj_LoadGrid = 0x0067B550; // type:func
+// src: BEHAVIOUR where a room object's thing stands from its cells (descriptive name)
+RoomObj_GetPos = 0x0067B070; // type:func
+// src: BEHAVIOUR a room object's own area corners turned by its heading (descriptive name)
+RoomObj_GetAreaCorners = 0x0067B890; // type:func
+// src: BEHAVIOUR puts a room object and its thing where it stands (descriptive name)
+RoomObj_UpdatePos = 0x0067AF70; // type:func
+// src: BEHAVIOUR remakes a room object's areas (descriptive name)
+RoomObj_MakeAreas = 0x0067BDD0; // type:func
+// src: BEHAVIOUR adds a room object's box as collision triangles (descriptive name)
+RoomObj_AddCollision = 0x0067CB00; // type:func
+// src: BEHAVIOUR the room grid: the room's cells plus the placed objects (descriptive name)
+RoomObj_BuildGrid = 0x0067C1A0; // type:func
+// src: BEHAVIOUR the room object that takes a grid cell (descriptive name)
+RoomObj_AtCell = 0x0067D8B0; // type:func
+// src: BEHAVIOUR the grid cell under a point and whether it is inside (descriptive name)
+RoomObj_GetCell = 0x0067E490; // type:func
+// src: BEHAVIOUR whether a character faces a side it may reach the object from (descriptive name)
+RoomObj_IsAtPushSide = 0x0067E9C0; // type:func
+// src: BEHAVIOUR a placed object's thing: moves a cell once pushed long enough (descriptive name)
+RoomObj_UpdateThing = 0x0067C8C0; // type:func
+// src: BEHAVIOUR adds the collision of this room's objects (descriptive name)
+RoomObj_AddAllCollision = 0x0067CA80; // type:func
+// src: BEHAVIOUR the room object whose id byte 2 is id (descriptive name)
+RoomObj_FindById = 0x0067BFA0; // type:func
+// src: BEHAVIOUR copies the scene tables out of the room script header (descriptive name)
+Script_LoadSceneTables = 0x0065A520; // type:func
+// src: BEHAVIOUR runs routine 1 of the room script on thread 0 (descriptive name)
+Script_RunRoomRoutine1 = 0x0065A9A0; // type:func
+// src: BEHAVIOUR counts down the delayed flags and sets them (descriptive name)
+Script_UpdateDelayedFlags = 0x0065A8C0; // type:func
+// src: BEHAVIOUR starts threads 1-3 and 5 on the built-in idle scripts (descriptive name)
+Script_StartIdleThreads = 0x0065A620; // type:func
+// src: BEHAVIOUR whether our player asks for an ad-lib this frame and which (descriptive name)
+Talk_CheckInput = 0x006859A0; // type:func
+// src: BEHAVIOUR each frame: who asks to talk and each character's talking and the speeches (descriptive name)
+Talk_Update = 0x00685AA0; // type:func
+// src: BEHAVIOUR a character's talk timers and the choice of what to say (descriptive name)
+Talk_UpdateChar = 0x00685D80; // type:func
+// src: BEHAVIOUR starts a character's chosen talk entry as a speech (descriptive name)
+Talk_StartSpeech = 0x00685590; // type:func
+// src: BEHAVIOUR the start of line n of a text (descriptive name)
+Talk_FindLine = 0x006873A0; // type:func
+// src: BEHAVIOUR the bytes of a line up to its end (descriptive name)
+Talk_GetLineLength = 0x006873E0; // type:func
+// src: BEHAVIOUR plays a speech on a channel letter by letter (descriptive name)
+Speech_Update = 0x00687420; // type:func
+// src: BEHAVIOUR queues a speech on a channel in order of timer (descriptive name)
+Speech_Queue = 0x00687AD0; // type:func
+// src: BEHAVIOUR ages the speeches and plays the first on each channel (descriptive name)
+Speech_UpdateAll = 0x006871E0; // type:func
+// src: BEHAVIOUR counts how long each talk entry has been going (descriptive name)
+Talk_CountSaid = 0x00685CF0; // type:func
+// src: BEHAVIOUR whether one of the two speaking is a character or an NPC model (descriptive name)
+Talk_IsSpeaker = 0x006861F0; // type:func
+// src: BEHAVIOUR a free speech marked in use (descriptive name)
+Speech_Alloc = 0x006854F0; // type:func
+// src: BEHAVIOUR says the picked talk and starts the wait before the next (descriptive name)
+Talk_SayPicked = 0x00686090; // type:func
+// src: BEHAVIOUR takes the first due picked talk entry and uses up once-only ones (descriptive name)
+Talk_ChooseSpeech = 0x006862A0; // type:func
+// src: BEHAVIOUR a character answers another whose last talk was to it (descriptive name)
+Talk_Answer = 0x00686910; // type:func
+// src: BEHAVIOUR whether a character answers someone who talked to it (descriptive name)
+Talk_AnswerLast = 0x00686840; // type:func
+// src: BEHAVIOUR the first reply entry a character may give now (descriptive name)
+Talk_PickReply = 0x00686BB0; // type:func
+// src: BEHAVIOUR runs our character's talk entries of kind 3 (descriptive name)
+Talk_RunKind3 = 0x00686CF0; // type:func
+// src: BEHAVIOUR whether a talk entry's conditions let a character say it (descriptive name)
+Talk_CheckEntry = 0x00686F80; // type:func
+// src: BEHAVIOUR who a character talks to: the nearest in front (descriptive name)
+Talk_FindListener = 0x00686530; // type:func
+// src: BEHAVIOUR talk entry i of a character from the speech data (descriptive name)
+Talk_GetEntry = 0x00685190; // type:func
+// src: BEHAVIOUR the player or NPC talking that has a given model (descriptive name)
+Talk_FindTalker = 0x00686150; // type:func
+// src: BEHAVIOUR distance to a player measured afresh at another height (descriptive name)
+Thing_MeasurePlayerDistance = 0x005794A0; // type:func
+// src: BEHAVIOUR distance to an NPC measured afresh at another height (descriptive name)
+Thing_MeasureNpcDistance = 0x00579870; // type:func
+// src: BEHAVIOUR a player's direction from a thing from the relation table (descriptive name)
+Thing_GetPlayerDirection = 0x005796E0; // type:func
+// src: BEHAVIOUR a player's direction from a thing's facing away (descriptive name)
+Thing_GetPlayerBackAngle = 0x00579590; // type:func
+// src: BEHAVIOUR measures the distance to the target keeping last frame's (descriptive name)
+Thing_UpdateTargetDistance = 0x00579AD0; // type:func
+// src: BEHAVIOUR the target's direction relative to the thing's heading (descriptive name)
+Thing_GetTargetAngle = 0x00579B30; // type:func
+// src: BEHAVIOUR updates the distance and direction to a target (descriptive name)
+Thing_UpdateTargetRelation = 0x00579A40; // type:func
+// src: BEHAVIOUR takes the candidate target when it is a player or NPC (descriptive name)
+Thing_TakeCandidateTarget = 0x00579C10; // type:func
+// src: BEHAVIOUR whether the enemy's variant is flagged as a second form (descriptive name)
+Enemy_IsSecondForm = 0x006798B0; // type:func
+// src: BEHAVIOUR applies the two pushes of an enemy for the frame (descriptive name)
+Enemy_ApplyPushes = 0x006798F0; // type:func
+// src: BEHAVIOUR on leaving a room each enemy's state goes back into its set entry (descriptive name)
+Enemy_SaveRoomToSets = 0x006880C0; // type:func
+// src: BEHAVIOUR an enemy of a withering set loses health and goes down (descriptive name)
+Enemy_Wither = 0x0067A960; // type:func
+// src: BEHAVIOUR an enemy hidden and waiting (descriptive name)
+Enemy_StepHidden = 0x00671730; // type:func

@@ -20,3 +20,9 @@ aqwork = 0x008B4850;
 // src: MH1
 lbShop = 0x008B4BB0;
 Net_RecvFlagMsg = 0x0064C130; // type:func
+// called here, defined in game
+ItemSlot_Reserve = 0x005810A0; // type:func
+// called here, defined in game
+ItemSlot_Release = 0x005810E0; // type:func
+// called here, defined in game
+ItemSlot_IsReservedByOther = 0x00581140; // type:func

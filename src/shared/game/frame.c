@@ -199,9 +199,9 @@ void func_005ABA30(void *o);
 void func_005AB840(void *o);
 void func_005AB930(void *o);
 void func_006206F0(u8 list);
-void func_00631CA0(void *o);
+void Char_StepMove(void *o);
 void func_00606030(void);
-void func_0067CA80(void);
+void RoomObj_AddAllCollision(void);
 void *memset(void *p, s32 c, u32 n);
 void func_006BCCC0(DrawObjFull *o, u8 *work, s16 i);
 void func_006BE2F0(DrawObjFull *o, u8 *work);
@@ -211,7 +211,7 @@ void func_005A9CA0(void);
 void func_00663560(void);
 void func_006833D0(u8 i);
 void func_005A7660(void);
-void *func_00551820(u8 id);
+void *Zone_FindDoor(u8 id);
 void *func_00551950(u8 id);
 void func_00682CC0(RoomSwitch *e, u8 *anim);
 void func_00540750(DrawObjFull *o);
@@ -223,7 +223,7 @@ void flmatInit(f32 *m);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void func_00683D50(f32 *pos, u8 a, u16 b);
-void func_00562F10(ItemObj *o);
+void ItemObj_Update(ItemObj *o);
 f32 func_006826A0(u8 *data, s16 frame, s32 n, s32 *end);
 void flmatSetXYZ33(f32 rx, f32 ry, f32 rz, f32 *m);
 void flmatGetTrans(f32 *out, const f32 *m);
@@ -367,10 +367,10 @@ void func_005A9D20(void) {
 
     D_0023BF48 = 1;
     for (i = 0; i < 8; i++) {
-        func_00631CA0(&D_00476DD0[i]);
+        Char_StepMove(&D_00476DD0[i]);
     }
     for (n = D_0023BE04; n != NULL; n = n->next) {
-        func_00631CA0(n);
+        Char_StepMove(n);
     }
     D_0023BF48 = 0;
     func_00606030();
@@ -388,7 +388,7 @@ void func_00560AF0(void) {
         o->update(o);
     }
     if (D_0023BF44 != 0) {
-        func_0067CA80();
+        RoomObj_AddAllCollision();
     }
 }
 
@@ -492,7 +492,7 @@ s32 func_005519C0(u8 id, u8 *kind, u8 *room, u8 *bit) {
             return 0;
         }
     } else {
-        if ((z = func_00551820(id)) == NULL) {
+        if ((z = Zone_FindDoor(id)) == NULL) {
             return 0;
         }
     }
@@ -533,7 +533,7 @@ s32 func_00551C20(s32 id) {
     if (*w & bit) {
         return 3;
     }
-    if (func_00551820(id) == NULL) {
+    if (Zone_FindDoor(id) == NULL) {
         return 0;
     }
     switch (D_004747C0[(u16)id][1]) {
@@ -558,7 +558,7 @@ void func_00683590(s32 unused, u8 n) {
     u8 *a;
 
     e = (RoomSwitch *)(D_00470090 + n * 0x60 + 0x4730);
-    z = func_00551820(n);
+    z = Zone_FindDoor(n);
     if (z == NULL) {
         return;
     }
@@ -612,7 +612,7 @@ void func_00683A80(u8 n) {
         return;
     }
     e = (RoomSwitch *)(D_00470090 + n * 0x60 + 0x4730);
-    z = func_00551820(n);
+    z = Zone_FindDoor(n);
     if (z == NULL) {
         return;
     }
@@ -892,7 +892,7 @@ void func_00682230(ItemObj *o) {
     Mat44 m;
     f32 v[6];
 
-    func_00562F10(o);
+    ItemObj_Update(o);
     if (!(o->flags & 0x20000)) {
         return;
     }

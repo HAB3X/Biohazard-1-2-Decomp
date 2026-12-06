@@ -3,8 +3,8 @@
 
 #include "common.h"
 
-/* The in-game message queue: scripts and the game queue messages (func_005BF4C0), the game task
-   shows them (func_005BF6E0). 16 entries, read at D_0023BD7C, written at D_0023BD78. */
+/* The in-game message queue: scripts and the game queue messages (Msg_Queue), the game task
+   shows them (Msg_ShowNext). 16 entries, read at D_0023BD7C, written at D_0023BD78. */
 typedef struct {
     u16 v[8];           /* kind (1 talk, 3 an item's, ...), the text (two bytes), who says it, the item */
 } EventMsg;
@@ -32,7 +32,7 @@ typedef struct {
     s32 done;           /* 0x04 */
     s32 frames;         /* 0x08: time the message has been up, in 60ths of a second */
     u8 unkC[4];
-    s32 count;          /* 0x10: entries in the loaded messages (func_005BD280's counts[0]) */
+    s32 count;          /* 0x10: entries in the loaded messages (MsgFile_Append's counts[0]) */
     s16 unk14;
     s16 unk16;
     s16 unk18;
@@ -105,6 +105,6 @@ typedef struct {
 
 extern MsgCall *D_0023BD68;
 
-void func_005BF4C0(EventMsg *m);
+void Msg_Queue(EventMsg *m);
 
 #endif

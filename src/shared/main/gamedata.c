@@ -20,7 +20,7 @@ void func_001B0EC0(void);
 
 extern u8 D_48BF9F[];                               /* (SUBMAIN.BIN) */
 extern u16 D_48B9B8[], D_48B9BA[], D_48B9BC[], D_48B9BE[];
-extern u8 D_48A810[];
+extern u8 D_0048A810[];
 
 /* In the movie picture state (D_003209B0 + 0x84, ipu.c).
    match: volatile makes both reads load from memory. */
@@ -317,18 +317,22 @@ void func_001B1DE0(void) {
     D_0048B9BC[0] = 0;
     D_0048B9BE[0] = 0;
     memset(D_0048B9C0, 0, 4);
-    memset(D_0048A810, 0xFF, sizeof(D_0048A810));
+    memset(D_0048A810, 0xFF, 0x400);
 }
 
 void func_001B1E30(void) {
+#ifdef VERSION_F2
+    D_48B9BA[0] = 0;
+    D_48B9BC[0] = 0;
+    D_48B9BE[0] = 0;
+    D_48B9B8[0] = 0;
+    memset(D_0048A810, 0xFF, 0x600);
+#else
     D_48B9BC[0] = 0;
     D_48B9BE[0] = 0;
     D_48B9B8[0] = 0;
     D_48B9BA[0] = 0;
-#ifdef VERSION_F2
-    memset(D_48A810, 0xFF, 0x600);
-#else
-    memset(D_48A810, 0xFF, 0x400);
+    memset(D_0048A810, 0xFF, 0x400);
 #endif
 }
 
@@ -713,6 +717,15 @@ void func_001B0BE0(u16 *anims, s32 first, s32 n) {
     }
 }
 
+#ifdef VERSION_F2
+/* A motion set, let go: its 2000 anims freed and its table cleared. */
+void func_001B0C60(MotionSet *set) {
+    func_001B0BE0(set->anims, 0, 2000);
+    memset(set->index, 0, sizeof(set->index));
+    set->unk1F46 = 0;
+    set->count = set->per = set->unk1F44 = 0;
+}
+#else
 /* A motion set, let go: its 2000 anims freed and its table cleared. */
 void func_001B0C60(MotionSet *set) {
     func_001B0BE0(set->anims, 0, 2000);
@@ -720,12 +733,27 @@ void func_001B0C60(MotionSet *set) {
     set->per = 0;
     set->count = 0;
 }
+#endif
 
 /* The whole motion list of a set: 500 entries. */
 void func_001B0CB0(u16 *anims) {
     func_001B0BE0(anims, 0, 0x1F4);
 }
 
+#ifdef VERSION_F2
+/* Lets go of the three sets (D_004BBA40, D_004B9AF0, D_004B7BA0) and the eight characters'. */
+void func_001B1A60(void) {
+    s32 i;
+
+    func_001B0C60((MotionSet *)D_004BBA40);
+    func_001B0C60((MotionSet *)D_004B9AF0);
+    func_001B0C60((MotionSet *)D_004B7BA0);
+    for (i = 0; i < 8; i++) {
+        func_001B0C60((MotionSet *)D_004A8180[i]);
+    }
+    D_48BF9F[0] = 0;
+}
+#else
 /* Lets go of the three sets (D_004BBA40, D_004B9AF0, D_004B7BA0). */
 void func_001B0E00(void) {
     func_001B0C60((MotionSet *)D_004BBA40);
@@ -733,7 +761,14 @@ void func_001B0E00(void) {
     func_001B0C60((MotionSet *)D_004B7BA0);
     D_48BF9F[0] = 0;
 }
+#endif
 
+#ifdef VERSION_F2
+/* Lets go of character i's motion set. */
+void func_001B1B20(s32 i) {
+    func_001B0C60((MotionSet *)D_004A8180[i]);
+}
+#else
 void func_001B0E40(void) {
     s32 i;
 
@@ -741,6 +776,7 @@ void func_001B0E40(void) {
         func_001B0C60((MotionSet *)D_004A8180[i]);
     }
 }
+#endif
 
 void func_001B0F60(void) {
     s32 i;
@@ -813,11 +849,41 @@ void zero_init_block_0x640(u16 *anims) {
     func_001B0BE0(anims, 0, 0x640);
 }
 
+#ifdef VERSION_F2
+/* Frees one end of a motion set: mode 1 the motions marked 0x8000 stay and the anims at the end go;
+   any other mode drops the marked ones and the anims from 5. */
+void func_001B1960(MotionSet *set, u8 mode) {
+    u32 i;
+
+    if (mode != 1) {
+        for (i = 0; i < 2000; i++) {
+            if (set->index[i] & 0x8000) {
+                set->index[i] = 0;
+            }
+        }
+        func_001B0BE0(set->anims, 5, set->unk1F44);
+    } else {
+        for (i = 0; i < 2000; i++) {
+            if (!(set->index[i] & 0x8000)) {
+                set->index[i] = 0;
+            }
+        }
+        func_001B0BE0(set->anims, 2000 - set->unk1F46, set->unk1F46);
+    }
+}
+#else
 void func_001B0CC0(MotionSet *set, u8 mode) {
     memset(&set->index[D_00216910[mode].index], 0, D_00216910[mode].nindex * 2);
     func_001B0BE0(set->anims, D_00216910[mode].anim, D_00216910[mode].nanim);
 }
+#endif
 
+#ifdef VERSION_F2
+void func_001B0D50(u8 mode) {
+    func_001B1960((MotionSet *)D_004B9AF0, mode);
+    func_001B1960((MotionSet *)D_004B7BA0, mode);
+}
+#else
 void func_001B0D50(u8 mode) {
     MotionSet *set;
     s32 i;
@@ -832,17 +898,39 @@ void func_001B0D50(u8 mode) {
         }
     }
 }
+#endif
 
 void func_001B0E90(void) {
     func_001B0D50(0);
     D_0048BF60.unk3F = 0;
 }
 
+#ifdef VERSION_F2
+void func_001B0EC0(void) {
+    func_001B0D50(1);
+}
+#else
 void func_001B0EC0(void) {
     func_001B0D50(1);
     func_001B0D50(2);
 }
+#endif
 
+#ifdef VERSION_F2
+void func_001B0EF0(void) {
+    u32 i;
+
+    func_001B0E90();
+    func_001B0EC0();
+    ((MotionSet *)D_004B7BA0)->unk1F46 = 0;
+    ((MotionSet *)D_004B9AF0)->count = ((MotionSet *)D_004B9AF0)->per = ((MotionSet *)D_004B9AF0)->unk1F44 =
+        ((MotionSet *)D_004B9AF0)->unk1F46 = ((MotionSet *)D_004B7BA0)->count = ((MotionSet *)D_004B7BA0)->per =
+        ((MotionSet *)D_004B7BA0)->unk1F44 = 0;
+    for (i = 0; i < 8; i++) {
+        func_001B1B20(i);
+    }
+}
+#else
 void func_001B0EF0(void) {
     u32 i;
 
@@ -857,6 +945,7 @@ void func_001B0EF0(void) {
         D_004A8180[i][1] = 0;
     }
 }
+#endif
 
 /* The model's materials, each given a material id; their textures by the model's own texture list
    (tex) or by number from the texture base (D_0023A0C4), else texture 0xFF0. */

@@ -54,24 +54,24 @@ extern s32 D_006E3640[];
 /* Threads 1-3 and 5 start on the built-in idle scripts. */
 extern u32 D_006E34F0[];
 
-/* The scene variant: the script's table 0x18 (offsets, ending with -1) entry D_0048AEA5, at
-   Options.unk1C; -1 when there's none. */
 extern u8 D_0048AEA5[];
 
 void func_005A7450(void);
-void func_0065A520(u32 *script);
+void Script_LoadSceneTables(u32 *script);
 void func_006CCEE0(s8 t);
-void func_005403E0(s32 id, s32 arg);
+void EvFlag_PutAsOurs(s32 id, s32 arg);
 void PlayerFlag_Put(s32 id, s32 arg, s32 arg2);
 
-/* Each frame: the delayed sounds, thread 0, func_005A7630, thread 1. After 2.5 hours the game
-   is over. */
 void func_005A7630(void);
 
 void func_00551D40(void);
 void func_00687DC0(s32 mode, s32 n);
 void *memcpy(void *d, const void *s, u32 n);
 
+/* Starts the room script: resets the threads' waits and queues, turns the header's offsets (and
+   those of the tables 0x10-0x17) into pointers, and points threads 0 and 4 at their routines. */
+
+/* likely: Script_SetUpRoom (high; resets the script threads and relocates the room script; not applied: src/shared/main calls it) */
 void func_0065A370(void) {
     s32 i;
     s32 j;
@@ -115,9 +115,12 @@ void func_0065A370(void) {
     D_0048BE70.base[0] = (u32 **)buf;
     D_0048BE70.base[4] = (u32 **)buf;
     func_005A7450();
-    func_0065A520(buf);
+    Script_LoadSceneTables(buf);
 }
 
+/* The room without a script: threads 0 and 4 run the empty one. */
+
+/* likely: Script_SetUpEmpty (high; points threads 0 and 4 at the empty script; not applied: src/shared/main calls it) */
 void func_0065A2B0(void) {
     s32 i;
 
@@ -140,8 +143,9 @@ void func_0065A2B0(void) {
     }
 }
 
+/* Copies the lists the script header's entries 8-11 and 14-15 point at into the scene's tables. */
 #ifdef NON_MATCHING /* first draft; 46 instructions differ (original: 61) */
-void func_0065A520(u32 *script) {
+void Script_LoadSceneTables(u32 *script) {
     s32 k;
     s32 j;
     u16 *p;
@@ -170,6 +174,7 @@ void func_0065A520(u32 *script) {
 }
 #endif
 
+/* Fills every room's 0x18 entries from the difficulty's table. */
 void func_005A7450(void) {
     s32 i;
     s32 j;
@@ -229,20 +234,23 @@ void Script_RunThread(s8 t) {
     }
 }
 
+/* Runs routine 0 of the room script on thread 0. */
 void Script_RunRoomStart(void) {
     D_0048BE70.entry[0] = 0;
     D_0048BE70.pc[0] = ((u32 **)D_00306590.script)[D_0048BE70.entry[0]];
     Script_RunThread(0);
 }
 
-void func_0065A9A0(void) {
+/* Runs routine 1 of the room script on thread 0. */
+void Script_RunRoomRoutine1(void) {
     D_0048BE70.entry[0] = 1;
     D_0048BE70.pc[0] = ((u32 **)D_00306590.script)[D_0048BE70.entry[0]];
     Script_RunThread(0);
 }
 
-/* The script's delayed sounds. */
-void func_0065A8C0(s32 arg) {
+/* Counts down the script's eight delayed flags and sets each when its time is up (bit 15: a player
+   flag, else an event flag). */
+void Script_UpdateDelayedFlags(s32 arg) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -252,13 +260,15 @@ void func_0065A8C0(s32 arg) {
                 if (D_0048BE70.unkB8[i] & 0x8000) {
                     PlayerFlag_Put(D_0048BE70.unkB8[i] & 0x7FFF, 1, 0);
                 } else {
-                    func_005403E0(D_0048BE70.unkB8[i] & 0x7FFF, 1);
+                    EvFlag_PutAsOurs(D_0048BE70.unkB8[i] & 0x7FFF, 1);
                 }
             }
         }
     }
 }
 
+/* Each frame: the delayed flags, thread 0, func_005A7630, thread 1, then the zones of kind 11.
+   After 2.5 hours (540000 frames) the game is over. */
 void Script_Update(s32 arg) {
     if (D_0048BF60.unk18 >= 540000) {
         arg = 1;
@@ -267,7 +277,7 @@ void Script_Update(s32 arg) {
             return;
         }
     }
-    func_0065A8C0(arg);
+    Script_UpdateDelayedFlags(arg);
     Script_RunThread(0);
     func_005A7630();
     Script_RunThread(1);
@@ -284,6 +294,7 @@ u32 *Script_SkipInstructions(u32 *pc, u32 n) {
     return pc;
 }
 
+/* Whether insn opens an if-block (its opcode is in D_006E3640's list, ended by -1). */
 s32 Script_IsIfInstruction(u32 insn) {
     s32 i;
     s32 v;
@@ -366,7 +377,8 @@ void Script_SkipElse(void) {
     }
 }
 
-void func_0065A620(void) {
+/* Starts threads 1-3 on the built-in idle script and thread 5 on the empty one. */
+void Script_StartIdleThreads(void) {
     D_0048BE70.wait[1] = 0;
     D_0048BE70.wait[2] = 0;
     D_0048BE70.pc[1] = D_006E34F0;
@@ -390,7 +402,7 @@ void func_00685140(s32 n) {
 
 /* Sets or clears (bit 15) the script flag of each of the 8 words of row n of the room messages'
    table (0xFFFF: none). Mode 2 does nothing. */
-#ifdef NON_MATCHING /* the original keeps a mode == 1 branch over nothing (n << 4 twice) and adds the row offset last (12 off) */
+#ifdef NON_MATCHING /* 7 of 38 differ: the original tests mode 2 before 1 and adds the row offset to message + base */
 void func_00687DC0(s32 mode, s32 n) {
     u16 *p;
     s32 i;
@@ -398,12 +410,13 @@ void func_00687DC0(s32 mode, s32 n) {
     s32 id;
 
     switch (mode) {
-    case 1:
-        break;
     case 2:
         return;
+    case 1:
+    default:
+        break;
     }
-    p = (u16 *)((u8 *)D_00306590.message + *(u16 *)D_00306590.message + (n << 4));
+    p = ((u16 (*)[8])((u8 *)D_00306590.message + *(u16 *)D_00306590.message))[n];
     for (i = 0; i < 8; i++, p++) {
         v = *p;
         if (v != 0xFFFF) {
@@ -427,6 +440,10 @@ void func_00687E60(s32 n, s32 on) {
     }
 }
 
+/* The scene variant: byte (current room) of entry D_0048AEA5 of the script's table 0x18 (offsets
+   ending with -1); -1 when there's none. */
+
+/* likely: Script_GetSceneVariant (high; the scene variant from script table 0x18; not applied: src/shared/main calls it) */
 s32 func_00685060(void) {
     u8 i;
     u8 *script = D_00306590.script;

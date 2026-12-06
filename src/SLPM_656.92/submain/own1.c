@@ -4,6 +4,8 @@
 #include "model.h"
 #include "object.h"
 #include "syssave.h"
+#include "game.h"
+#include "recordlog.h"
 
 typedef struct {
     s16 a, b, c, d;
@@ -101,7 +103,6 @@ void func_00344C40(void) {
 }
 
 /* The angles from a to b (while both are active). */
-/* The angles from a to b (while both are active). */
 void func_0034A060(DrawObjFull *a, DrawObjFull *b, s16 *ang) {
     Angles4 out;
 
@@ -112,11 +113,9 @@ void func_0034A060(DrawObjFull *a, DrawObjFull *b, s16 *ang) {
 }
 
 extern u8 D_003137B2[];
-extern s8 D_0048BF60[];
-extern s8 D_004912A1[];
 extern s32 D_0024B000;
 extern f32 D_003134D0[3];
-void func_0034A8B0(void *obj);
+void func_003475C0(void *obj);
 
 /* An object queued with the position it was queued at. */
 typedef struct {
@@ -126,17 +125,17 @@ typedef struct {
 
 extern QueuedObj D_00541470[0x10];
 
-/* Updates obj (func_0034A8B0) and queues it at D_003134D0's position; 0 when off or the queue is full. */
+/* Remakes obj's drop shadow normals and queues it at D_003134D0's position; 0 when off or the queue is full. */
 s32 func_0034AB30(void *obj) {
     if (D_003137B2[0] != 0) {
         return 0;
     }
-    if (D_0048BF60[0] == 4) {
-        if (D_004912A1[0] == 0 || D_004912A1[0] == 1) {
+    if (D_0048BF60.state == 4) {
+        if (D_0048BF60.step == 0 || D_0048BF60.step == 1) {
             return 0;
         }
     }
-    func_0034A8B0(obj);
+    func_003475C0(obj);
     if ((u32)D_0024B000 < 0x10) {
         D_00541470[D_0024B000].obj = obj;
         D_00541470[D_0024B000].pos[0] = D_003134D0[0];
@@ -183,12 +182,81 @@ void func_0034DC50(s32 arg0) {
 }
 
 /* Whether n is one of 0x15, 0x16, 0x17, 0x1B, 0x1D and 0x1E. */
-/* Whether n is one of 0x15, 0x16, 0x17, 0x1B, 0x1D and 0x1E. */
 s32 func_0034E530(s32 n) {
     return n == 0x15 ? 1 : n == 0x16 ? 1 : n == 0x17 ? 1 : n == 0x1B ? 1 : n == 0x1D ? 1 : n == 0x1E;
 }
 
 /* Whether o is the character id names: model (id & 0xFFF) - 1, or without one the kind (id >> 12). */
+extern SavedRecord D_00866EC0[];
+extern DrawObjFull D_00476DD0[];
+extern s32 D_0024B544;
+s32 func_00351260(DrawObjFull *o, u16 id);
+
+/* File 2's record log copy: as File 1's func_0034D8B0, but a character's id 0xC entry is kept only
+   once, and of the id 0xD or else the id 0x26 entries (level 2) only the last, put at the end. */
+void func_00351000(void) {
+    RecordNode *n;
+    RecordNode *last26;
+    RecordNode *lastD;
+    SavedRecord *s = D_00866EC0;
+    s32 i;
+    u8 found26;
+    u8 foundD;
+    u8 again;
+    u8 seen[4];
+
+    memset(s, 0, 0x800);
+    D_0024B544 = 0;
+    found26 = 0;
+    foundD = 0;
+    seen[0] = seen[1] = seen[2] = seen[3] = 0;
+    if (D_0023BD30 != 0x80) {
+        n = D_0023BD38;
+        while (n != NULL) {
+            if (n->id == 0x26 && n->used == 2) {
+                last26 = n;
+                n = n->next;
+                found26 = 1;
+                continue;
+            }
+            if (n->id == 0xC) {
+                again = 0;
+                for (i = 0; i < 4; i++) {
+                    if (D_00476DD0[i].active != 0 && func_00351260(&D_00476DD0[i], n->unk12)) {
+                        if (seen[i] != 0) {
+                            again = 1;
+                        } else {
+                            seen[i] = 1;
+                        }
+                        break;
+                    }
+                }
+                if (again) {
+                    n = n->next;
+                    continue;
+                }
+            }
+            if (n->id == 0xD && n->used == 2) {
+                lastD = n;
+                n = n->next;
+                foundD = 1;
+                continue;
+            }
+            SaveRecordNode(s, n);
+            s++;
+            n = n->next;
+            D_0024B544++;
+        }
+        if (foundD) {
+            SaveRecordNode(s, lastD);
+            D_0024B544++;
+        } else if (found26) {
+            SaveRecordNode(s, last26);
+            D_0024B544++;
+        }
+    }
+}
+
 /* Whether o is the character id names: model (id & 0xFFF) - 1, or without one, the kind (id >> 12). */
 s32 func_00351260(DrawObjFull *o, u16 id) {
     u8 kind = (id & 0xF000) >> 12;
@@ -226,6 +294,188 @@ s32 func_0034FD70(void) {
     }
     return sum != 1;
 }
+
+/* The item records, as far as File 2's scores read them. */
+typedef struct {
+    u8 unk0[0x44];
+    u8 unk44;
+    u8 unk45;
+} ScoreRecords;
+
+extern ScoreRecords D_00389650;
+extern u32 D_003896A0[];            /* (inside D_00389650) the points scored */
+extern u8 D_00490109[];             /* facts collected */
+extern f32 f2_D_0035B6D0[];         /* per D_0048BF60.unkBA % 4 */
+extern f32 f2_D_0035B6B0[];         /* per flags: unk44 and unk45 still clear */
+extern f32 D_002492C0;
+extern u8 D_0049010C[];             /* per player */
+extern u8 D_00308095[];             /* a last factor in tenths (0: none) */
+f32 func_00191BD0(f32 x);
+extern u32 D_00389698[];            /* events done */
+f32 func_00350DC0(u8 mode, u8 k);
+
+#ifdef NON_MATCHING   /* the facts' 10 is loaded after the count's conversion (10 instructions) */
+extern f32 f2_D_0035B6C0[];         /* per D_0048BF60.unkBA % 4 */
+extern f32 f2_D_0035B6E0[];         /* per players down */
+extern f32 f2_D_0035B6A0[];         /* per flags: unk44 and unk45 still clear */
+extern u8 D_00308075[];
+extern DrawObjFull D_0047CE30[];
+extern DrawObjFull D_0047DF30[];
+extern f32 D_00249154;
+extern f32 D_002492C0;
+u32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
+s32 func_001B0420(void);
+
+/* File 2's version of func_0034CAD0's score: facts worth 10 each, 100 instead of 500 for k 3 after an
+   event, players down counted for its own stages, doubled by D_0048BF60.unkC6 bit 3, nothing for k 0,
+   and 10 a point of D_0049010C for k 6 to 8. */
+s32 func_0034FDF0(u8 k) {
+    ScoreRecords *rec = &D_00389650;
+    f32 bonus;
+    f32 share;
+    f32 group;
+    f32 time;
+    f32 scale;
+    f32 points;
+    f32 facts;
+    f32 rate;
+    f32 extra;
+    u8 down;
+    u8 flags;
+    s32 id;
+    f32 total;
+    f32 last;
+    s32 score;
+
+    points = D_003896A0[0];
+    facts = 10.0f * (u32)D_00490109[0];
+    scale = f2_D_0035B6C0[D_0048BF60.unkBA % 4];
+    extra = 0.0f;
+    flags = 0;
+    if (D_00389696[0] != 0) {
+        extra = 500.0f;
+        id = k;
+        if (id == 3 && (D_00389698[0] & 0x80000)) {
+            extra = 100.0f;
+        }
+        if ((id == 9) | (id == 10) | (id == 11) | (id == 7) | (id == 6) | (id == 8)) {
+            down = 5;
+        } else {
+            switch (D_00308075[0]) {
+            case 0:
+                down = 5;
+                break;
+            case 1:
+                down = 3;
+                if (Char_IsOutOfGame(D_0047CE30, 0) != 0) {
+                    down++;
+                }
+                break;
+            case 2:
+                down = 0;
+                if (Char_IsOutOfGame(D_0047CE30, 0) != 0) {
+                    down++;
+                }
+                if (Char_IsOutOfGame(D_0047DF30, 0) != 0) {
+                    down++;
+                }
+                break;
+            default:
+                down = 6;
+                break;
+            }
+        }
+        if (rec->unk44 == 0) {
+            flags |= 1;
+        }
+        if (rec->unk45 == 0) {
+            flags |= 2;
+        }
+    } else {
+        down = 6;
+    }
+    group = f2_D_0035B6E0[down];
+    share = f2_D_0035B6A0[flags];
+    time = func_00350DC0(1, k);
+    rate = (D_0048BF60.unkC6 & 1) ? D_00249154 : 1.0f;
+    if (D_0048BF60.unkC6 & 8) {
+        rate *= 2.0f;
+    }
+    if (k == 0) {
+        rate *= 0.0f;
+    }
+    if ((u32)(k - 6) <= 1 || k == 8) {
+        bonus = 10.0f * (f32)(u32)D_0049010C[D_0048BF60.unk1D];
+    } else {
+        bonus = 0.0f;
+    }
+    last = func_001B0420() != 0 ? D_002492C0 : 1.0f;
+    total = last * (rate * (share * (time * (scale * (group * (bonus + (extra + (points + facts))))))));
+    score = total;
+    if (!(func_00191BD0(total) < 0.5f)) {
+        score++;
+    }
+    return score;
+}
+#endif
+
+#ifdef NON_MATCHING   /* the 10 for the facts goes through f23 where the original uses f1 (2 instructions) */
+/* File 2's version of func_0034CD10's score: facts worth 10 each, 100 instead of 500 for k 3 after
+   an event, 10 a point of D_0049010C for k 6 to 8, doubled by D_0048BF60.unkC6 bit 3, and
+   D_00308095 tenths. */
+s32 func_003501F0(u8 k) {
+    ScoreRecords *rec = &D_00389650;
+    f32 facts;
+    f32 extra;
+    f32 scale;
+    f32 points;
+    u8 flags;
+    f32 time;
+    f32 share;
+    f32 rate;
+    f32 bonus;
+    f32 tenths;
+    f32 total;
+    s32 score;
+
+    points = D_003896A0[0];
+    facts = 10.0f;
+    facts *= (u32)D_00490109[0];
+    scale = f2_D_0035B6D0[D_0048BF60.unkBA % 4];
+    extra = 0.0f;
+    flags = 0;
+    if (D_00389696[0] != 0) {
+        extra = 500.0f;
+        if (k == 3 && (D_00389698[0] & 0x80000)) {
+            extra = 100.0f;
+        }
+        if (rec->unk44 == 0) {
+            flags |= 1;
+        }
+        if (rec->unk45 == 0) {
+            flags |= 2;
+        }
+    }
+    time = func_00350DC0(0, k);
+    rate = (D_0048BF60.unkC6 & 1) ? D_002492C0 : 1.0f;
+    share = f2_D_0035B6B0[flags];
+    if (D_0048BF60.unkC6 & 8) {
+        rate *= 2.0f;
+    }
+    if ((u32)(k - 6) <= 1 || k == 8) {
+        bonus = 10.0f * (f32)(u32)D_0049010C[D_0048BF60.unk1D];
+    } else {
+        bonus = 0.0f;
+    }
+    tenths = D_00308095[0] != 0 ? (f32)(u32)D_00308095[0] / 10.0f : 1.0f;
+    total = tenths * (rate * (share * (time * (scale * (bonus + (extra + (points + facts)))))));
+    score = total;
+    if (!(func_00191BD0(total) < 0.5f)) {
+        score++;
+    }
+    return score;
+}
+#endif
 
 /* Player's hits per 100 shots over the sixteen stages (0 without shots). */
 s8 func_00350660(u8 player) {
@@ -372,4 +622,64 @@ u8 func_00350B80(u8 player) {
         r = PERCENT(r);
     }
     return r;
+}
+
+extern u8 D_003896A7[];             /* the time band reached */
+extern u8 D_00389696[];
+extern u32 D_00389698[];            /* events done */
+extern u8 D_00306647[];
+extern s32 *f2_D_0035BD00[];        /* per D_0048BF60.unkBA % 4: rows of six band times (mode 1) */
+extern s32 *D_0035C2D0[];           /* (the other modes) */
+extern s32 *D_0035C8A0[];           /* (the other modes, while D_00306647) */
+extern f32 f2_D_0035B700[];         /* per band, mode 1 */
+extern f32 f2_D_0035B720[];
+
+/* The factor of the time played (frames) for mode and k, File 2's way: k picks a row of band times
+   (rows 12-14, 0x18 bytes each, instead for k 2, 3 and 5 after some events); the band is the first whose time the frames
+   reach. */
+f32 func_00350DC0(u8 mode, u8 k) {
+    s32 *p;
+
+    D_003896A7[0] = 0;
+    if (D_00389696[0] != 0) {
+        D_003896A7[0]++;
+        if (mode == 1) {
+            p = f2_D_0035BD00[D_0048BF60.unkBA % 4];
+        } else if (D_00306647[0] != 0) {
+            p = D_0035C8A0[D_0048BF60.unkBA % 4];
+        } else {
+            p = D_0035C2D0[D_0048BF60.unkBA % 4];
+        }
+        switch (k) {
+        case 2:
+            if (D_00389698[0] & 0x800) {
+                p += 0x48;
+            } else {
+                p += k * 6;
+            }
+            break;
+        case 3:
+            if (D_00389698[0] & 0x80000) {
+                p += 0x4E;
+            } else {
+                p += k * 6;
+            }
+            break;
+        case 5:
+            if ((D_00389698[0] & 0x400000) || (D_00389698[0] & 0x800000)) {
+                p += 0x54;
+            } else {
+                p += k * 6;
+            }
+            break;
+        default:
+            p += k * 6;
+            break;
+        }
+        while (D_0048BF60.unk18 < *p) {
+            p++;
+            D_003896A7[0]++;
+        }
+    }
+    return mode == 1 ? f2_D_0035B700[D_003896A7[0]] : f2_D_0035B720[D_003896A7[0]];
 }

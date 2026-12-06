@@ -65,7 +65,7 @@ typedef struct {
 typedef struct {
     s16 with;           /* the other item's id */
     s16 arg;
-    s16 kind;           /* how they combine (func_005823A0) */
+    s16 kind;           /* how they combine (Item_Combine) */
 } ItemCombo;
 
 extern s32 D_0023BE5C;          /* items placed */
@@ -83,8 +83,6 @@ extern char D_00709880[];   /* "item%03d.dat" */
 extern NpcItem D_006EF550[];
 extern u32 D_0023BE14;
 
-/* Each frame, an item thing: one carried (flag 0x20000) shows only while its holder is
-   drawn in our game (and isn't us aiming); otherwise its matrix from rot and scale. */
 extern DrawObjFull D_00476DD0[];
 
 extern ItemObj D_003C51B0[0x40];
@@ -100,45 +98,42 @@ void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *dst, const void *src, u32 n);
 s8 Item_TypeOfId(s16 id);
 s32 sprintf(char *dst, const char *fmt, ...);
-s32 func_00561970(u16 room);
-s32 func_00561DF0(s32 *p);
-s32 func_00561F90(s32 *p);
+s32 Item_LoadPlacesOnline(u16 room);
+s32 Item_LoadTypes(s32 *p);
+s32 Item_LoadSpots(s32 *p);
 s32 func_005620C0(s32 *p);
 s32 Char_GetItemRoom(DrawObjFull *obj);
 void Char_AddItem(DrawObjFull *obj, u8 slot);
 s16 func_00342450(s16 id);
 void flmatInit(f32 *m);
 void func_005AEA90(ItemObj *o, s32 a);
-void *func_00561270(ItemSlot *e);
+void *ItemSlot_MakeObj(ItemSlot *e);
 ItemInfo *ItemSlot_GetInfo(u8 i);
-void func_005614B0(ItemSlot *e);
+void ItemSlot_MakeArea(ItemSlot *e);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void func_00590CC0(s32 h);
 s32 func_00595CD0(s32 index, s32 (*corners)[2], s32 top, s32 bottom);
 
-/* Item e's footprint corners in the room (its shape turned by its heading, at its place). */
-void func_00562410(ItemSlot *e, s8 shape, s32 (*out)[2]);
+void ItemSlot_GetCorners(ItemSlot *e, s8 shape, s32 (*out)[2]);
 
-void func_00581320(u8 i);
-ItemSlot *func_00561720(s8 a, u16 place, u16 id);
+void ItemSlot_RemoveObj(u8 i);
+ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id);
 ItemSlot *ItemSlot_FindOwned(s16 id, u16 *who);
 DrawObjFull *func_00651300(s32 i);
 void func_005C1430(DrawObjFull *o, u8 slot);
 void Char_TidyItems(DrawObjFull *o);
 void *func_00561050(u16 id, s32 a);
 
-/* An item thing's glint: when its wait runs out it shines for 4 frames at its point (or off it
-   by unk218 along rot), then waits again. */
 f32 func_00340100(s16 a);
 
 f32 func_003400C0(s16 a);
-void func_005621E0(ItemObj *o);
+void ItemObj_UpdateGlint(ItemObj *o);
 void func_00562390(ItemObj *o);
 void func_0018FE70(f32 rx, f32 ry, f32 rz, f32 *m);
 void func_0018F9F0(f32 *m, f32 *s);
 s32 ItemSlot_TestFlags(u8 item, s32 flag);
 s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
-ItemInfo *func_00583DD0(ItemSlot *a);
+ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 s8 func_00582870(ItemSlot *a, ItemSlot *b);
 s8 func_00582B30(ItemSlot *a, ItemSlot *b);
 s8 func_00582BA0(ItemSlot *a, ItemSlot *b);
@@ -150,17 +145,18 @@ s8 func_00582E30(ItemSlot *a, ItemSlot *b, s16 arg);
 s8 func_00582EB0(ItemSlot *a, ItemSlot *b, s16 arg);
 s16 func_00583AD0(ItemSlot *a, ItemSlot *b, s16 *arg);
 void func_005861E0(s16 kind, s16 arg, s16 x, DrawObjFull *o);
-s8 func_005823A0(u8 ia, u8 ib);
+s8 Item_Combine(u8 ia, u8 ib);
 void func_001D6C30(DrawObjFull *o);
-void func_00635920(DrawObjFull *o);
-void func_00639D30(DrawObjFull *o);
+void Char_SaveStart(DrawObjFull *o);
+void Char_RunAction(DrawObjFull *o);
 s32 func_00563870(DrawObjFull *o);
-void func_00581620(u8 i);
+void ItemSlot_Remove(u8 i);
 void ItemSlot_SetItem(ItemSlot *e, s16 id);
 void func_005AE980(ItemObj *o, s32 a, s32 b);
 void ItemSlot_ClearReservations(u8 p);
 
-void func_00561640(void) {
+/* Clears the item slots, the item types and their tables, and the picked-up bits. */
+void ItemSlot_ClearAll(void) {
     s32 i;
 
     memset(D_003967D0, 0, sizeof(D_003967D0));
@@ -181,7 +177,7 @@ void func_00561640(void) {
 }
 
 /* A free item slot (not 0), set up for item id at place. */
-ItemSlot *func_00561720(s8 a, u16 place, u16 id) {
+ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id) {
     s32 i;
     ItemSlot *found = NULL;
     ItemSlot *e;
@@ -210,7 +206,7 @@ ItemSlot *func_00561720(s8 a, u16 place, u16 id) {
 
 /* Placements, online: per spot three picks {id, count, weight %}. */
 #ifdef NON_MATCHING /* first draft; 12 instructions differ (original: 124) */
-s32 func_00561970(u16 room) {
+s32 Item_LoadPlacesOnline(u16 room) {
     s32 i;
     s32 table = D_0048BF60.unkBA * 4 + (func_001ADEF0(2) & 3);
     s32 size;
@@ -251,7 +247,7 @@ s32 func_00561970(u16 room) {
             left -= pick[3];
             if (left < 0) {
                 if (*(u16 *)pick != 0xFFFF) {
-                    e = func_00561720(0, i + 1, 0);
+                    e = ItemSlot_New(0, i + 1, 0);
                     if (e != NULL) {
                         e->unk6 = *(u16 *)pick;
                         e->unk24 = (s8)pick[2];
@@ -270,7 +266,7 @@ s32 func_00561970(u16 room) {
 #endif
 
 /* Placements, offline: one {id, count} per spot (table 0x10 + difficulty). */
-s32 func_00561B60(u16 room) {
+s32 Item_LoadPlacesOffline(u16 room) {
     char name[0x40];
     ItemSlot *e;
     s32 lang = D_0048BF60.unkBA + 0x10;
@@ -302,7 +298,7 @@ s32 func_00561B60(u16 room) {
     spot = (u8 *)(buf + 2);
     for (i = 0; i < n; i++, spot += 4) {
         if (*(u16 *)spot != 0xFFFF) {
-            e = func_00561720(0, i + 1, 0);
+            e = ItemSlot_New(0, i + 1, 0);
             if (e == NULL) {
                 break;
             }
@@ -318,7 +314,7 @@ s32 func_00561B60(u16 room) {
 }
 
 /* The room's item file: {types, spots, D_00716100}, each {offset, count}. */
-void func_00561CE0(u16 room) {
+void Item_LoadRoomFile(u16 room) {
     char name[0x40];
     u8 *buf = (u8 *)D_00306590.unk4C;
     s32 *f;
@@ -340,10 +336,10 @@ void func_00561CE0(u16 room) {
     }
     f = (s32 *)D_00306590.unk60;
     if (f[0] != 0 && f[1] != 0) {
-        func_00561DF0((s32 *)((u8 *)f + f[0]));
+        Item_LoadTypes((s32 *)((u8 *)f + f[0]));
     }
     if (f[2] != 0 && f[3] != 0) {
-        func_00561F90((s32 *)(D_00306590.unk60 + f[2]));
+        Item_LoadSpots((s32 *)(D_00306590.unk60 + f[2]));
     }
     if (f[4] != 0 && f[5] != 0) {
         func_005620C0((s32 *)(D_00306590.unk60 + f[4]));
@@ -351,7 +347,7 @@ void func_00561CE0(u16 room) {
 }
 
 /* Item types: {3, n, m, k, offsets of n * 0x18 (D_00716980), n * 4, k * 4, m * 2}. */
-s32 func_00561DF0(s32 *p) {
+s32 Item_LoadTypes(s32 *p) {
     s32 t = p[0];
     s32 n = p[1];
     s32 m = p[2];
@@ -391,7 +387,8 @@ s32 func_00561DF0(s32 *p) {
     return 1;
 }
 
-s32 func_00561F90(s32 *p) {
+/* Item spots ({3, n, n spots}): each fills the slot placed at its place. */
+s32 Item_LoadSpots(s32 *p) {
     s32 i;
     s32 n = p[1];
     ItemSpot *s = (ItemSpot *)(p + 2);
@@ -421,6 +418,7 @@ s32 func_00561F90(s32 *p) {
     return 1;
 }
 
+/* Copies p's {count, count 8-byte entries} to D_00716100. */
 s32 func_005620C0(s32 *p) {
     s32 n = p[0];
 
@@ -431,7 +429,8 @@ s32 func_005620C0(s32 *p) {
     return 1;
 }
 
-void func_00562100(void) {
+/* Gives each player running an NPC model (below 0x99) the item D_006EF550 lists for it. */
+void Item_GiveNpcItems(void) {
     u16 item;
     ItemSlot *e;
     s32 i;
@@ -454,7 +453,7 @@ void func_00562100(void) {
         if (item == 0xFFFF || count == 0) {
             continue;
         }
-        e = func_00561720(0, 0, item);
+        e = ItemSlot_New(0, 0, item);
         if (e == NULL) {
             return;
         }
@@ -467,7 +466,7 @@ void func_00562100(void) {
 }
 
 /* A new (cleared) item thing, put last in the list (first when at != 0); NULL when none is free. */
-ItemObj *func_00560900(s32 at) {
+ItemObj *ItemObj_Alloc(s32 at) {
     ItemObj *o;
 
     if (D_0023BDB0 == 0) {
@@ -497,7 +496,7 @@ ItemObj *func_00560900(s32 at) {
 }
 
 /* Gives an item thing back (0 when the pool is full). */
-s32 func_005609F0(ItemObj *o) {
+s32 ItemObj_Free(ItemObj *o) {
     if (D_0023BDB0 == 0x40) {
         return 0;
     }
@@ -532,14 +531,14 @@ s32 func_005609F0(ItemObj *o) {
 }
 
 /* A new thing for item id. */
-ItemObj *func_00560E80(s32 id, s32 a) {
+ItemObj *ItemObj_New(s32 id, s32 a) {
     u8 kind = 0;
     ItemObj *o;
     u8 type;
     s32 i;
     s16 sid;
 
-    if ((o = func_00560900(1)) == NULL) {
+    if ((o = ItemObj_Alloc(1)) == NULL) {
         return NULL;
     }
     sid = id;
@@ -579,7 +578,7 @@ ItemObj *func_00560E80(s32 id, s32 a) {
 }
 
 /* The room's item things again (from the slots), and the items lying in this scenario. */
-void func_00561570(void) {
+void ItemObj_RemakeRoom(void) {
     s32 i;
     ItemSlot *e;
     u8 *o;
@@ -591,7 +590,7 @@ void func_00561570(void) {
         }
         e->obj = NULL;
         if (e->flags & 0x20000) {
-            e->obj = func_00560E80(e->unk6, 0);
+            e->obj = ItemObj_New(e->unk6, 0);
             if ((o = e->obj) != NULL) {
                 *(s32 *)(o + 0x23C) = e->flags;
                 ((u8 *)e->obj)[0x240] = (u8)e->index;
@@ -599,14 +598,14 @@ void func_00561570(void) {
         }
         e->unk20 = 0;
         if ((e->flags & 1) && (u16)e->owner == 0 && D_00306590.unk1C == (u8)e->unk1) {
-            func_00561270(e);
+            ItemSlot_MakeObj(e);
         }
     }
 }
 
 /* Makes the thing of the item lying in slot e (again): placed, raised by its type or with its
    own pose (D_006EF3A0), and its collision. */
-void *func_00561270(ItemSlot *e) {
+void *ItemSlot_MakeObj(ItemSlot *e) {
     s8 posed = 0;
     ItemObj *o;
     s8 col;
@@ -614,10 +613,10 @@ void *func_00561270(ItemSlot *e) {
     u16 v;
 
     if (e->obj != NULL) {
-        func_005609F0(e->obj);
+        ItemObj_Free(e->obj);
         e->obj = NULL;
     }
-    o = func_00560E80(e->unk6, 0);
+    o = ItemObj_New(e->unk6, 0);
     if (o == NULL) {
         return NULL;
     }
@@ -650,7 +649,7 @@ void *func_00561270(ItemSlot *e) {
             o->flags &= ~0x200000;
         }
         if (!(e->flags & 0x200000)) {
-            func_005614B0(e);
+            ItemSlot_MakeArea(e);
         }
         if (o->flags & 0x800) {
             o->unkE = (s16)(func_001ADEF0(1) & 0x1F) + 0x3C;
@@ -661,7 +660,8 @@ void *func_00561270(ItemSlot *e) {
     return o;
 }
 
-void func_00562410(ItemSlot *e, s8 shape, s32 (*out)[2]) {
+/* Item e's footprint corners in the room (its shape turned by its heading, at its place). */
+void ItemSlot_GetCorners(ItemSlot *e, s8 shape, s32 (*out)[2]) {
     f32 m[16];
     f32 v[3];
     s32 i;
@@ -678,7 +678,7 @@ void func_00562410(ItemSlot *e, s8 shape, s32 (*out)[2]) {
 }
 
 /* (Re)makes item e's pick-up area. */
-void func_005614B0(ItemSlot *e) {
+void ItemSlot_MakeArea(ItemSlot *e) {
     s32 c[4][2];
     s32 top;
     s32 bottom;
@@ -687,7 +687,7 @@ void func_005614B0(ItemSlot *e) {
     if (e == NULL) {
         return;
     }
-    func_00562410(e, e->unk2C, c);
+    ItemSlot_GetCorners(e, e->unk2C, c);
     y = e->pos[1];
     top = y + D_006EF080[(s8)e->unk2C].top;
     bottom = y + D_006EF080[(s8)e->unk2C].bottom;
@@ -717,7 +717,7 @@ static ItemSlot *func_00562520(s16 place) {
    the end otherwise, as the original does; callers don't use it). */
 
 /* The item at place is placed again (flag 1, not 0x200000): its thing made if it hasn't one. */
-ItemSlot *func_00562580(s16 place) {
+ItemSlot *ItemPlace_Restore(s16 place) {
     ItemSlot *e = func_00562520(place);
 
     if (e != NULL) {
@@ -729,7 +729,7 @@ ItemSlot *func_00562580(s16 place) {
             e->flags &= ~0x200000;
             if (e->obj == NULL || e->unk20 == 0) {
                 if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
-                    func_00561270(e);
+                    ItemSlot_MakeObj(e);
                     return;
                 }
             }
@@ -738,7 +738,7 @@ ItemSlot *func_00562580(s16 place) {
 }
 
 /* The item at place is taken: no longer placed, its thing and its (unk20) gone. */
-ItemSlot *func_00562630(s16 place) {
+ItemSlot *ItemPlace_Take(s16 place) {
     ItemSlot *e = func_00562520(place);
 
     if (e != NULL) {
@@ -748,18 +748,19 @@ ItemSlot *func_00562630(s16 place) {
         if (e->unk3 != 0) {
             e->flags &= ~0x200001;
             if (e->obj != NULL || e->unk20 != 0) {
-                func_00581320(e->index);
+                ItemSlot_RemoveObj(e->index);
             }
         }
     }
 }
 
-void func_00581320(u8 i) {
+/* Removes item slot i's thing and pick-up area. */
+void ItemSlot_RemoveObj(u8 i) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active != 0) {
         if (e->obj != NULL) {
-            func_005609F0(e->obj);
+            ItemObj_Free(e->obj);
             e->obj = NULL;
         }
         if (e->unk20 != 0) {
@@ -769,19 +770,19 @@ void func_00581320(u8 i) {
     }
 }
 
-/* Takes item slot i out of play: func_00581320, and flag 0x20000 cleared. */
-void func_00581560(u8 i) {
+/* Takes item slot i out of play: ItemSlot_RemoveObj, and flag 0x20000 cleared. */
+void ItemSlot_PutAway(u8 i) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active != 0) {
-        func_00581320(i);
+        ItemSlot_RemoveObj(i);
         e->flags &= ~0x20000;
     }
 }
 
 /* A new item id (count of it) that character who holds. */
-ItemSlot *func_005626B0(u16 who, u16 id, s16 count) {
-    ItemSlot *e = func_00561720(0, 0, id);
+ItemSlot *ItemSlot_NewOwned(u16 who, u16 id, s16 count) {
+    ItemSlot *e = ItemSlot_New(0, 0, id);
 
     if (e == NULL) {
         return NULL;
@@ -794,7 +795,7 @@ ItemSlot *func_005626B0(u16 who, u16 id, s16 count) {
 }
 
 /* The item at place: shown (lying here: its thing made). */
-ItemSlot *func_00562720(s16 place) {
+ItemSlot *ItemPlace_Show(s16 place) {
     ItemSlot *e = func_00562520(place);
 
     if (e != NULL) {
@@ -804,12 +805,13 @@ ItemSlot *func_00562720(s16 place) {
         if (e->unk3 != 0) {
             e->flags |= 0x200001;
             if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
-                func_00561270(e);
+                ItemSlot_MakeObj(e);
             }
         }
     }
 }
 
+/* The item at place is placed again (flag 1) and, lying in this room, gets its pick-up area. */
 ItemSlot *func_005627B0(s16 place) {
     ItemSlot *e = func_00562520(place);
 
@@ -821,14 +823,14 @@ ItemSlot *func_005627B0(s16 place) {
             e->flags |= 1;
             e->flags &= ~0x200000;
             if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
-                func_005614B0(e);
+                ItemSlot_MakeArea(e);
             }
         }
     }
 }
 
 /* Whether the item at place has been taken. */
-s32 func_00562840(s16 place) {
+s32 ItemPlace_IsTaken(s16 place) {
     ItemSlot *e = func_00562520(place);
 
     if (e == NULL) {
@@ -844,7 +846,7 @@ s32 func_00562840(s16 place) {
 }
 
 /* Frees slot i (flag 0x20000000: gone). */
-void func_00561810(u8 i) {
+void ItemSlot_Free(u8 i) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active != 0) {
@@ -856,14 +858,14 @@ void func_00561810(u8 i) {
 }
 
 /* Item id is taken from whoever holds it (players 0-3, then NPCs). */
-void func_005628C0(s16 id) {
+void Item_TakeFromHolder(s16 id) {
     u16 who;
     ItemSlot *e = ItemSlot_FindOwned(id, &who);
     DrawObjFull *o;
 
     if (e != NULL) {
         if (e->obj != NULL) {
-            func_00581320(e->index);
+            ItemSlot_RemoveObj(e->index);
         }
         if (who < 4) {
             o = &D_00476DD0[who];
@@ -872,12 +874,12 @@ void func_005628C0(s16 id) {
         }
         func_005C1430(o, e->index);
         Char_TidyItems(o);
-        func_00561810(e->index);
+        ItemSlot_Free(e->index);
     }
 }
 
 /* Flag 0x800 (0x400) of the item at place, and of its thing. */
-ItemSlot *func_00562970(s16 place, s32 on) {
+ItemSlot *ItemPlace_SetGlint(s16 place, s32 on) {
     ItemSlot *e = func_00562520(place);
 
     if (e != NULL) {
@@ -901,7 +903,8 @@ ItemSlot *func_00562970(s16 place, s32 on) {
     return e;
 }
 
-ItemSlot *func_00562A10(s16 place, s32 on) {
+/* Sets or clears flag 0x400 (which stops the glint) of the item at place and its thing. */
+ItemSlot *ItemPlace_SetNoGlint(s16 place, s32 on) {
     ItemSlot *e = func_00562520(place);
 
     if (e != NULL) {
@@ -926,7 +929,7 @@ ItemSlot *func_00562A10(s16 place, s32 on) {
 }
 
 /* The item at place is put (back) here: its thing made if it lies in this room. */
-ItemSlot *func_00562AB0(s16 place, s32 a) {
+ItemSlot *ItemPlace_PutBack(s16 place, s32 a) {
     ItemSlot *e = func_00562520(place);
     u8 *o;
 
@@ -952,7 +955,7 @@ ItemSlot *func_00562AB0(s16 place, s32 a) {
 }
 
 /* Clears every room item's unk2A. */
-void func_005811A0(void) {
+void ItemSlot_ClearAllReservations(void) {
     s32 i;
     ItemSlot *e;
 
@@ -964,7 +967,7 @@ void func_005811A0(void) {
 }
 
 /* The item type flags of mask that item thing o's type has. */
-u32 func_00562B70(ItemObj *o, u32 mask) {
+u32 ItemObj_GetTypeFlags(ItemObj *o, u32 mask) {
     u8 t;
 
     if (o == NULL) {
@@ -977,7 +980,9 @@ u32 func_00562B70(ItemObj *o, u32 mask) {
     return mask & D_00716980[t].flags;
 }
 
-void func_005621E0(ItemObj *o) {
+/* An item thing's glint (not for ids 0x12C-0x12E and 0x27A6): when its wait runs out it shines for
+   4 frames at its point (or off it by unk218 along rot), then waits again. */
+void ItemObj_UpdateGlint(ItemObj *o) {
     s16 z;
     f32 p[3];
 
@@ -1017,7 +1022,10 @@ void func_005621E0(ItemObj *o) {
     }
 }
 
-void func_00562F10(ItemObj *o) {
+/* Each frame of an item thing: a held one shows only while its holder is drawn in our room (and is
+   put away when the holder is gone); a lying one glints (flag 0x800 without 0x400) and its matrix
+   follows its angles and scale. */
+void ItemObj_Update(ItemObj *o) {
     s16 c;
     DrawObjFull *h;
 
@@ -1040,7 +1048,7 @@ void func_00562F10(ItemObj *o) {
             h = func_00651300(c - 4);
         }
         if (h == NULL || h->active == 0 || (h->unkBA0 & 0x5E0)) {
-            func_00581560(o->index);
+            ItemSlot_PutAway(o->index);
             return;
         }
         if (D_00306590.unk1C != h->unk1E2) {
@@ -1059,7 +1067,7 @@ void func_00562F10(ItemObj *o) {
         return;
     }
     if ((o->flags & 0x800) && !(o->flags & 0x400)) {
-        func_005621E0(o);
+        ItemObj_UpdateGlint(o);
     }
     if (o->flags & 0x100000) {
         func_00562390(o);
@@ -1076,6 +1084,8 @@ s32 func_00563260(void) {
     return 0;
 }
 
+/* Whether character o passes zone test z (0 anyone, 1 player number, 2 character; z->want says
+   whether it must match). */
 s32 func_00562BF0(ZoneWho *z, DrawObjFull *o) {
     s32 r = 0;
     s32 m;
@@ -1110,7 +1120,7 @@ s32 func_00562BF0(ZoneWho *z, DrawObjFull *o) {
 
 /* Whether character who (players 0-3, NPCs 4 on) may take item slot item: not a one-of-a-kind
    (0x8000000) it has, nor (scenario 0x23) one of the 0x34BC-0x34BE set it can't hold together. */
-s32 func_00562C80(u16 who, u8 item) {
+s32 Item_CanTake(u16 who, u8 item) {
     ItemSlot *it = &D_003967D0[item];
     DrawObjFull *o;
 
@@ -1151,7 +1161,7 @@ s32 func_00562C80(u16 who, u8 item) {
 }
 
 /* Combine kind: b's count tops up a's stack; 1, or 3 when b is used up (0: a is full already). */
-s8 func_005827B0(ItemSlot *a, ItemSlot *b) {
+s8 Combine_TopUp(ItemSlot *a, ItemSlot *b) {
     s8 r = 0;
     s16 max;
     s16 n;
@@ -1159,7 +1169,7 @@ s8 func_005827B0(ItemSlot *a, ItemSlot *b) {
     if (b->unk24 <= 0) {
         return 0;
     }
-    max = func_00583DD0(a)->max;
+    max = ItemSlot_TypeInfo(a)->max;
     if (a->unk24 < max) {
         n = a->unk24 + b->unk24;
         if (max < n) {
@@ -1172,7 +1182,7 @@ s8 func_005827B0(ItemSlot *a, ItemSlot *b) {
         b->unk24 = n;
         r = 1;
         if (b->unk24 <= 0) {
-            func_005815C0(b->index);
+            ItemSlot_UseUp(b->index);
             r = 3;
         }
     }
@@ -1180,19 +1190,19 @@ s8 func_005827B0(ItemSlot *a, ItemSlot *b) {
 }
 
 /* Combine kind: a becomes item arg, b is used up (3). */
-s8 func_00582920(ItemSlot *a, ItemSlot *b, s32 arg) {
+s8 Combine_ChangeUseUp(ItemSlot *a, ItemSlot *b, s32 arg) {
     s8 r = 0;
 
     if ((s16)arg >= 0) {
         ItemSlot_ChangeItem(a->index, arg);
-        func_005815C0(b->index);
+        ItemSlot_UseUp(b->index);
         r = 3;
     }
     return r;
 }
 
 /* Combine kind: a becomes item arg, b stays (1). */
-s8 func_00582970(ItemSlot *a, ItemSlot *b, s32 arg) {
+s8 Combine_ChangeKeep(ItemSlot *a, ItemSlot *b, s32 arg) {
     s8 r = 0;
 
     if ((s16)arg >= 0) {
@@ -1204,7 +1214,7 @@ s8 func_00582970(ItemSlot *a, ItemSlot *b, s32 arg) {
 
 /* How items a and b combine (and its arg): character 4 carrying both has her own ways for some
    (func_00583AD0); else a's entries in D_007177A0. 0: they don't. */
-s16 func_005838F0(ItemSlot *a, ItemSlot *b, s16 *arg) {
+s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
     s16 kind = 0;
     s16 *info;
     s32 first;
@@ -1236,8 +1246,8 @@ s16 func_005838F0(ItemSlot *a, ItemSlot *b, s16 *arg) {
             break;
         }
     }
-    first = func_00583DD0(a)->combo;
-    n = func_00583DD0(a)->combos;
+    first = ItemSlot_TypeInfo(a)->combo;
+    n = ItemSlot_TypeInfo(a)->combos;
     if (first < 0 || n <= 0) {
         return 0;
     }
@@ -1251,8 +1261,8 @@ s16 func_005838F0(ItemSlot *a, ItemSlot *b, s16 *arg) {
     return kind;
 }
 
-/* How item slots ia and ib combine (func_005838F0); 0 when either is empty. */
-s16 func_00583880(u8 ia, u8 ib) {
+/* How item slots ia and ib combine (Item_FindCombine); 0 when either is empty. */
+s16 Item_GetCombineKind(u8 ia, u8 ib) {
     ItemSlot *a = &D_003967D0[ia];
     ItemSlot *b = &D_003967D0[ib];
     s16 arg;
@@ -1260,13 +1270,13 @@ s16 func_00583880(u8 ia, u8 ib) {
     if (a->active == 0 || b->active == 0) {
         return 0;
     }
-    return func_005838F0(a, b, &arg);
+    return Item_FindCombine(a, b, &arg);
 }
 
-/* Combines item slots ia and ib (both carried): func_005838F0 says how, each way its function;
+/* Combines item slots ia and ib (both carried): Item_FindCombine says how, each way its function;
    0 nothing, 2 ia used up, 3 ib used up (as the combining functions say it). */
 #ifdef NON_MATCHING   /* first draft: the switch's layout and registers */
-s8 func_005823A0(u8 ia, u8 ib) {
+s8 Item_Combine(u8 ia, u8 ib) {
     ItemSlot *a = &D_003967D0[ia];
     s8 r = 0;
     s16 x = 0;
@@ -1283,13 +1293,13 @@ s8 func_005823A0(u8 ia, u8 ib) {
     if (b->owner == 0) {
         return r;
     }
-    kind = func_005838F0(a, b, &arg);
+    kind = Item_FindCombine(a, b, &arg);
     switch ((u8)kind) {
     case 1:
-        r = func_005827B0(a, b);
+        r = Combine_TopUp(a, b);
         break;
     case 2:
-        r = func_005827B0(b, a);
+        r = Combine_TopUp(b, a);
         if (r == 3) {
             r = 2;
         }
@@ -1298,13 +1308,13 @@ s8 func_005823A0(u8 ia, u8 ib) {
         r = func_00582870(a, b);
         break;
     case 4:
-        r = func_00582920(a, b, arg);
+        r = Combine_ChangeUseUp(a, b, arg);
         break;
     case 5:
-        r = func_00582920(a, b, arg);
+        r = Combine_ChangeUseUp(a, b, arg);
         break;
     case 6:
-        r = func_00582920(b, a, arg);
+        r = Combine_ChangeUseUp(b, a, arg);
         if (r == 3) {
             r = 2;
         }
@@ -1319,10 +1329,10 @@ s8 func_005823A0(u8 ia, u8 ib) {
         }
         break;
     case 9:
-        r = func_00582970(a, b, arg);
+        r = Combine_ChangeKeep(a, b, arg);
         break;
     case 10:
-        r = func_00582970(b, a, arg);
+        r = Combine_ChangeKeep(b, a, arg);
         break;
     case 11:
         r = func_00582B30(a, b);
@@ -1363,10 +1373,10 @@ s8 func_005823A0(u8 ia, u8 ib) {
         r = func_00582EB0(a, b, arg);
         break;
     case 22:
-        r = func_005827B0(a, b);
+        r = Combine_TopUp(a, b);
         break;
     case 23:
-        r = func_005827B0(b, a);
+        r = Combine_TopUp(b, a);
         if (r == 3) {
             r = 2;
         }
@@ -1387,7 +1397,7 @@ s8 func_005823A0(u8 ia, u8 ib) {
 #endif
 
 /* Slot e's item type (the empty one, D_00716980[0x80], for none). */
-ItemInfo *func_00583DD0(ItemSlot *e) {
+ItemInfo *ItemSlot_TypeInfo(ItemSlot *e) {
     if (e == NULL || e->active == 0) {
         return &D_00716980[0x80];
     }
@@ -1397,18 +1407,18 @@ ItemInfo *func_00583DD0(ItemSlot *e) {
     return &D_00716980[e->type];
 }
 
-/* Uses up the carried item in slot i (func_00581320, and its thing). */
-void func_005815C0(u8 i) {
+/* Uses up the carried item in slot i (ItemSlot_RemoveObj, and its thing). */
+void ItemSlot_UseUp(u8 i) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active != 0 && (u16)e->owner != 0) {
-        func_00581320(i);
-        func_00561810(e->index);
+        ItemSlot_RemoveObj(i);
+        ItemSlot_Free(e->index);
     }
 }
 
 /* Shows the carried item in slot i in its holder's hand (its thing, flag 0x20000); the thing. */
-ItemObj *func_005813A0(u8 i) {
+ItemObj *ItemSlot_ShowInHand(u8 i) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active == 0) {
@@ -1417,14 +1427,14 @@ ItemObj *func_005813A0(u8 i) {
     if (!((u16)e->owner > 0)) {
         return NULL;
     }
-    func_00581320(i);
+    ItemSlot_RemoveObj(i);
     e->flags |= 0x20000;
-    e->obj = func_00560E80(e->unk6, 0);
+    e->obj = ItemObj_New(e->unk6, 0);
     if (e->obj != NULL) {
         ((ItemObj *)e->obj)->flags = e->flags;
         ((ItemObj *)e->obj)->index = i;
     }
-    if (func_00583DD0(e)->flags & 1) {
+    if (ItemSlot_TypeInfo(e)->flags & 1) {
         if ((u16)e->owner <= D_0023BE14) {
             func_001D6C30(&D_00476DD0[(u16)e->owner - 1]);
         }
@@ -1433,7 +1443,7 @@ ItemObj *func_005813A0(u8 i) {
 }
 
 /* Player who reserves slot i (being picked up). */
-void func_005810A0(u8 i, u8 who) {
+void ItemSlot_Reserve(u8 i, u8 who) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active != 0) {
@@ -1442,7 +1452,7 @@ void func_005810A0(u8 i, u8 who) {
 }
 
 /* Player who (0xFF: anyone) lets go of slot i's reservation. */
-void func_005810E0(u8 i, u8 who) {
+void ItemSlot_Release(u8 i, u8 who) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active != 0) {
@@ -1456,7 +1466,7 @@ void func_005810E0(u8 i, u8 who) {
 }
 
 /* Whether slot i is reserved by someone other than who. */
-s32 func_00581140(u8 i, u8 who) {
+s32 ItemSlot_IsReservedByOther(u8 i, u8 who) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active == 0) {
@@ -1468,25 +1478,25 @@ s32 func_00581140(u8 i, u8 who) {
     return e->unk2A != who + 1;
 }
 
-/* Player who picks up the item in slot i: 2 if func_00562C80 says no; else it's carried (its
+/* Player who picks up the item in slot i: 2 if Item_CanTake says no; else it's carried (its
    thing and collision go), 1. */
-s8 func_00581230(u8 i, u16 who) {
+s8 ItemSlot_PickUp(u8 i, u16 who) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active == 0) {
         return 0;
     }
     e->flags |= 1;
-    if (func_00562C80(who, i) == 0) {
+    if (Item_CanTake(who, i) == 0) {
         return 2;
     }
     e->owner = who + 1;
     e->unk3 = 0;
     e->flags |= 0x800;
     e->flags &= ~0x400;
-    e->unk2C = func_00583DD0(e)->unkC + 2;
+    e->unk2C = ItemSlot_TypeInfo(e)->unkC + 2;
     if (e->obj != NULL) {
-        func_005609F0(e->obj);
+        ItemObj_Free(e->obj);
         e->obj = NULL;
     }
     if (e->unk20 != 0) {
@@ -1498,60 +1508,58 @@ s8 func_00581230(u8 i, u16 who) {
 
 /* For a character in sub-step 2 whose unkCE2 has 0x80 and 0x40: sets 0x20, a count of 60 (120
    at 60 fps) in unk31[1], and starts action 1; returns whether it did. */
-#ifdef NON_MATCHING /* the original's 0x80 test jumps to the shared return 0 with the 0x40 test in its delay slot (one instruction less) */
 s32 func_00563870(DrawObjFull *o) {
-    if (o->act[2] != 2) {
-        return 0;
-    }
-    if (o->unkCE2 & 0x80) {
-        if (o->unkCE2 & 0x40) {
+    /* match: a switch, as its branches to the shared return show. */
+    switch (o->act[2]) {
+    case 2:
+        if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
             o->unk31[1] = D_00306590.unkC != 0 ? 0x3CU : 0x78U;
             o->unkCE2 |= 0x20;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00635920(o);
-            func_00639D30(o);
+            Char_SaveStart(o);
+            Char_RunAction(o);
             return 1;
         }
+        break;
     }
     return 0;
 }
-#endif
 
-/* Removes item slot i: an owned one through func_005815C0; else frees its room object and
+/* Removes item slot i: an owned one through ItemSlot_UseUp; else frees its room object and
    unk20 and clears the slot. */
-void func_00581620(u8 i) {
+void ItemSlot_Remove(u8 i) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active != 0) {
         if ((u16)e->owner != 0) {
-            func_005815C0(i);
+            ItemSlot_UseUp(i);
         } else {
             if (e->obj != NULL) {
-                func_005609F0(e->obj);
+                ItemObj_Free(e->obj);
                 e->obj = NULL;
             }
             if (e->unk20 != 0) {
                 func_00590CC0(e->unk20);
                 e->unk20 = 0;
             }
-            func_00561810(e->index);
+            ItemSlot_Free(e->index);
         }
     }
 }
 
 /* Combine kind: two stacks of one item become one (a filled first, the rest left in b); 1, or
    2 when b is emptied and removed. 0 for different items. */
-s8 func_00583040(ItemSlot *a, ItemSlot *b) {
+s8 Combine_MergeStacks(ItemSlot *a, ItemSlot *b) {
     s8 r = 0;
     s16 n;
     s16 max;
 
     if (a->unk6 == b->unk6) {
         n = a->unk24 + b->unk24;
-        max = func_00583DD0(a)->max;
+        max = ItemSlot_TypeInfo(a)->max;
         if (max < n) {
             a->unk24 = max;
             b->unk24 = n - max;
@@ -1561,7 +1569,7 @@ s8 func_00583040(ItemSlot *a, ItemSlot *b) {
         }
         r = 1;
         if (b->unk24 <= 0) {
-            func_00581620(b->index);
+            ItemSlot_Remove(b->index);
             r = 2;
         }
     }
@@ -1569,12 +1577,12 @@ s8 func_00583040(ItemSlot *a, ItemSlot *b) {
 }
 
 /* Combine kind: a becomes item arg and b is removed (2). */
-s8 func_005830F0(ItemSlot *a, ItemSlot *b, s16 arg) {
+s8 Combine_ChangeRemove(ItemSlot *a, ItemSlot *b, s16 arg) {
     s8 r = 0;
 
     if (arg >= 0) {
         ItemSlot_SetItem(a, arg);
-        func_00581620(b->index);
+        ItemSlot_Remove(b->index);
         r = 2;
     }
     return r;

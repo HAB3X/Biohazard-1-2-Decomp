@@ -781,7 +781,7 @@ Thing *func_0063E0D0(u8 slot);
 
 void func_00346CD0(s16 *angle, f32 *from, f32 *to);
 
-void func_00634580(s16 *out, s16 *v, s16 *to, f32 a, f32 b);
+void Angle_Ease(s16 *out, s16 *v, s16 *to, f32 a, f32 b);
 #endif
 
 /* Our player's gun elevation (0xBC8) from the stick's up and down (ctrl bits 1, 2): eased toward +-0x1FFF when
@@ -829,7 +829,7 @@ void func_00556800(DrawObjFull *o, s32 smooth) {
                 to[1] -= 80.0f;
             }
             func_00346CD0(angle, from, to);
-            func_00634580(&o->unkBC8, &o->unkBC8, angle, 1.0f, 4.0f);
+            Angle_Ease(&o->unkBC8, &o->unkBC8, angle, 1.0f, 4.0f);
             if (o->unkBC8 > 0x2000) {
                 o->unkBC8 = 0x2000;
             }

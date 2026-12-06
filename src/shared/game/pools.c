@@ -674,10 +674,10 @@ void func_00588A80(void) {
         for (i = 0; i < 2; i++) {
             if (q->unk4 != NULL && q->unk8 != 0) {
                 if (q->unk4->active == 0 || q->unk4->unk3 == 0) {
-                    func_0058A8B0(i);
+                    Job_Unhook(i);
                 }
             } else {
-                func_0058A8B0(i);
+                Job_Unhook(i);
             }
         }
         for (i = 0; i < 3; i++) {
@@ -984,7 +984,7 @@ void func_0058EB70(u8 n, s16 v) {
 }
 
 /* Ends the current entry (D_003AEF55, 0xFF none): its state, its in-use mark and value cleared,
-   then func_0058E7B0. */
+   then RoomCam_Choose. */
 void func_0058EBC0(void) {
     u8 n = D_003AEF55[0];
 
@@ -993,7 +993,7 @@ void func_0058EBC0(void) {
         D_003AEF84[n].used = 0;
         D_003AEF55[0] = 0xFF;
         D_003AEF56[0] = 0;
-        func_0058E7B0();
+        RoomCam_Choose();
     }
 }
 

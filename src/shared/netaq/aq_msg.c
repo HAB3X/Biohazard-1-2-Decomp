@@ -171,9 +171,9 @@ void func_001B2600(int, int, int, const char *, ...);
 void func_001B27B0(s32, s32, const char *, s32);
 s32 func_001B6980(s32);
 void func_001C7FB0(s32, void *);
-void func_005810A0(u8, u8);
-void func_005810E0(u8, u8);
-int func_00581140(u8, u8);
+void ItemSlot_Reserve(u8, u8);
+void ItemSlot_Release(u8, u8);
+int ItemSlot_IsReservedByOther(u8, u8);
 void func_00637ED0(void *);
 void Net_RecvFlagMsg(u8 *d);
 void func_00820080(s32 id, u8 *d);
@@ -566,16 +566,16 @@ void func_00821670(u8 *d, int idx, int x) {
         break;
     case 1:
         kind = 2;
-        if (func_00581140(item, idx) == 0) {
+        if (ItemSlot_IsReservedByOther(item, idx) == 0) {
             if (host) {
-                func_005810A0(item, idx);
+                ItemSlot_Reserve(item, idx);
                 kind = 1;
             }
         }
         func_008206C0(idx, kind, arg);
         break;
     case 2:
-        func_005810E0(item, idx);
+        ItemSlot_Release(item, idx);
         break;
     case 3: {
 #ifdef VERSION_F2

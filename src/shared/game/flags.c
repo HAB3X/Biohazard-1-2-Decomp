@@ -35,7 +35,7 @@ void func_0064E940(s8 a, s8 b, s8 c, s16 d);
 void func_0064E600(s32 i, s32 take, s16 value);
 void Net_RecvFlagMsg(u8 *m);
 void func_005408A0(u8 a, u8 b);
-void *func_00551820(u8 id);
+void *Zone_FindDoor(u8 id);
 
 /* func_00540140 for a with c, d, mode 2. */
 void func_005400A0(s32 a, s32 c, s32 d) {
@@ -82,7 +82,7 @@ void EvFlag_Clear(u32 n) {
 /* An event flag set (on) or cleared, told to the others as ours. */
 /* likely: EvFlag_PutAsOurs (high; sets or clears an event flag and sends it to the others as our player;
    not applied: another overlay has its own function at this address) */
-void func_005403E0(s32 id, s32 on) {
+void EvFlag_PutAsOurs(s32 id, s32 on) {
     if (on != 0) {
         EvFlag_Set(id);
     } else {
@@ -94,7 +94,7 @@ void func_005403E0(s32 id, s32 on) {
 /* The same, told as the scene's. */
 /* likely: EvFlag_PutAsScene (high; sets or clears an event flag and sends it to the others as the scene;
    not applied: another overlay has its own function at this address) */
-void func_00540450(s32 id, s32 on) {
+void EvFlag_PutAsScene(s32 id, s32 on) {
     if (on != 0) {
         EvFlag_Set(id);
     } else {
@@ -106,7 +106,7 @@ void func_00540450(s32 id, s32 on) {
 /* A player's flag (online; offline the one set). */
 /* likely: PlayerFlag_Set (high; sets bit n of a player flag block D_0048AC10;
    not applied: another overlay has its own function at this address) */
-void func_005404B0(u32 n, u8 player) {
+void PlayerFlag_Set(u32 n, u8 player) {
     if (is_idle() == 1) {
         D_0048AC10[player][n >> 5] |= 1 << (n & 0x1F);
     } else {
@@ -126,7 +126,7 @@ void PlayerFlag_Clear(u32 n, u8 player) {
 /* Sets (on) or clears a player's flag. */
 void PlayerFlag_Put(u32 n, s32 on, u8 player) {
     if (on != 0) {
-        func_005404B0(n, player);
+        PlayerFlag_Set(n, player);
     } else {
         PlayerFlag_Clear(n, player);
     }
@@ -338,7 +338,7 @@ void func_00540750(u8 *o) {
         func_005408A0(D_00306590.unk1C, o[0xAD0]);
     }
     D_00476DC5[D_0048BF60.unk1D] = 0;
-    z = func_00551820(o[0xAD0]);
+    z = Zone_FindDoor(o[0xAD0]);
     if (z != NULL && z[0x30] == 0 && o[3] == D_0048BF60.unk1D) {
         func_005408A0(z[0x44], z[0x48]);
     }

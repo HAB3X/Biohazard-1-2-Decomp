@@ -15,7 +15,7 @@ extern Thing *D_0023BCCC;           /* the thing being done */
 void func_005A6720(void *o);
 void func_005A5BA0(void *o);
 void func_00346B30(void *o);
-void func_006313A0(void *o, u8 item, s32 bone);
+void Char_PlaceHandItem(void *o, u8 item, s32 bone);
 void func_0055F470(Thing *t);
 #ifdef VERSION_F2
 void func_005A39E0(void *o);        /* (File 2, GAME.BIN) */
@@ -57,8 +57,8 @@ void func_00346810(void) {
         } else {
             func_00346B30(p);
         }
-        func_006313A0(p, p->unkC7C, 0x13);
-        func_006313A0(p, p->unkC7D, 0xF);
+        Char_PlaceHandItem(p, p->unkC7C, 0x13);
+        Char_PlaceHandItem(p, p->unkC7D, 0xF);
     }
 }
 
@@ -75,7 +75,7 @@ void func_00346900(void) {
         SKEL_SCALE(n);
         func_005A6720(n);
         func_00346B30(n);
-        func_006313A0(n, n->unkC7C, 0x13);
+        Char_PlaceHandItem(n, n->unkC7C, 0x13);
     }
 }
 

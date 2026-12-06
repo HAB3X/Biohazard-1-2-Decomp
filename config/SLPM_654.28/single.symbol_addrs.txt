@@ -40,3 +40,33 @@ Char_GetItemPlace = 0x005C1570; // type:func
 Char_TakeOutItem = 0x005C13D0; // type:func
 // called here, defined in game
 Char_GetItemRoom = 0x005C1C50; // type:func
+// called here, defined in game
+Char_StartUseItem = 0x00637510; // type:func
+// called here, defined in game
+Char_StartPickUp = 0x00637810; // type:func
+// called here, defined in game
+Char_IsInFrontOf = 0x0062DA50; // type:func
+// called here, defined in game
+Coll_IsBlockedOnGrid0 = 0x00549860; // type:func
+// called here, defined in game
+Player_GetHealthLevel = 0x005C6170; // type:func
+// called here, defined in game
+ItemSlot_PutAway = 0x00581560; // type:func
+// called here, defined in game
+Item_CanTake = 0x00562C80; // type:func
+// called here, defined in game
+Item_GetCombineKind = 0x00583880; // type:func
+// called here, defined in game
+Item_Combine = 0x005823A0; // type:func
+// called here, defined in game
+ItemSlot_ShowInHand = 0x005813A0; // type:func
+// called here, defined in game
+ItemSlot_Reserve = 0x005810A0; // type:func
+// called here, defined in game
+ItemSlot_Release = 0x005810E0; // type:func
+// called here, defined in game
+ItemSlot_IsReservedByOther = 0x00581140; // type:func
+// called here, defined in game
+ItemSlot_PickUp = 0x00581230; // type:func
+ItemSlot_UseUp = 0x005815C0; // type:func
+ItemPlace_Take = 0x00562630; // type:func

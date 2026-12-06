@@ -167,7 +167,7 @@ typedef struct {
     s32 unk1D8;         /* 0x1D8 */ \
     void *unk1DC;       /* 0x1DC: -> unkAEC */ \
     u8 unk1E0[2]; \
-    u16 unk1E2;         /* 0x1E2: the player's id (Options.unk1C is ours) */ \
+    u16 unk1E2;         /* 0x1E2: the room it is in (Options.unk1C is the one we see) */ \
     f32 unk1E4;         /* 0x1E4: the motion's frame */ \
     u8 unk1E8[0x1F2 - 0x1E8]; \
     u16 unk1F2;         /* 0x1F2: the second motion's id */ \
@@ -243,7 +243,7 @@ typedef struct {
     u8 unkBCA[4]; \
     s16 unkBCE;         /* 0xBCE: (players) the stick's heading in the world */ \
     u8 unkBD0;          /* 0xBD0 */ \
-    u8 unkBD1;          /* 0xBD1: the head's look mode (func_0062F9B0) */ \
+    u8 unkBD1;          /* 0xBD1: the head's look mode (Char_UpdateHeadLook) */ \
     s16 unkBD2;         /* 0xBD2: frames left of its turn */ \
     s16 unkBD4[2];      /* 0xBD4: the turn per frame (x, y) */ \
     s16 unkBD8[2];      /* 0xBD8: the head's angles (x, y; 0x10000 a turn) */ \
@@ -286,8 +286,8 @@ typedef struct {
     u8 unkC80[2]; \
     u8 unkC82;          /* 0xC82: the item slot in hand */ \
     u8 unkC83; \
-    u8 unkC84[4];       /* 0xC84: effects on the character (script ops 0x39, 0x3A) */ \
-    u8 unkC88[0x20];    /* 0xC88: (effects 400-420) */ \
+    u8 unkC84[4];       /* 0xC84: extra items (item slot indices; script ops 0x38, 0x39) */ \
+    u8 unkC88[0x20];    /* 0xC88: (items 400-420) */ \
     s16 unkCA8;         /* 0xCA8 */ \
     u8 unkCAA[0xCB0 - 0xCAA]; \
     u8 unkCB0;          /* 0xCB0 */ \
@@ -358,7 +358,7 @@ typedef struct DrawObjFull {
     s32 unkDCC;         /* 0xDCC: frames between its last two talks */
     s32 unkDD0;         /* 0xDD0: frames since it last talked */
     u8 unkDD4[0xE58 - 0xDD4];
-    f32 unkE58[4][2][9];  /* 0xE58: the eyes' drift (func_005E9600; 3 used of each 9) */
+    f32 unkE58[4][2][9];  /* 0xE58: the eyes' drift (Face_UpdateEyes; 3 used of each 9) */
     Ctrl ctrl;          /* 0xF78: (players) the controls */
     s16 unkFA8;         /* 0xFA8: (players) the stick's angle when the camera cut */
     s8 unkFAA;          /* 0xFAA: (players) keep the old direction since the cut */
@@ -370,7 +370,7 @@ typedef struct DrawObjFull {
     u8 unkFB0[0xFB4 - 0xFB0];
     u8 held;            /* 0xFB4: (enemies) what they hold, 0xFF nothing */
     u8 unkFB5[2];
-    u8 way;             /* 0xFB7: how it moves (func_0058C240) */
+    u8 way;             /* 0xFB7: how it moves (Npc_StepWay) */
     u8 wayStep;         /* 0xFB8 */
     u8 unkFB9[0xFCC - 0xFB9];
     u8 unkFCC;          /* 0xFCC */
@@ -437,7 +437,7 @@ typedef struct DrawObjFull {
 #ifdef VERSION_F2
     u8 f2_unk1094[4];   /* File 2: from unk1078 on its fields sit 0x20 higher */
 #endif
-    u8 unk1078;         /* 0x1078: func_005C6170's */
+    u8 unk1078;         /* 0x1078: Player_GetHealthLevel's */
     u8 unk1079;         /* 0x1079: unk1078 last frame */
     u8 unk107A;         /* 0x107A: Player_GetVirusLevel's */
     u8 unk107B;         /* 0x107B: unk107A last frame */

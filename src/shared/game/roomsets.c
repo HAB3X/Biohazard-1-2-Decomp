@@ -1,6 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
-/* GAME.BIN: four room data records of 0x34-byte entries (kind unknown yet), and the tables reset
-   with them. */
+/* GAME.BIN: the room's four light sets (made lights by script ops), and the room objects' places
+   on their grid: their things, areas, collision and pushing. */
 
 #include "common.h"
 #include "options.h"
@@ -154,13 +154,13 @@ extern u8 D_0023BF44;
 
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *d, const void *s, u32 n);
-void func_0067FE20(u8 i);
+void RoomLightSet_LightOff(u8 i);
 void *func_00680D00(void *def, u8 group, u8 kind);
 s32 func_00680CA0(void *l);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 
 /* Slot s's own area: its size (w x h cells) turned by its heading, 10 units larger. */
-void func_0067B890(RoomExtraSlot *s, s32 (*out)[2]);
+void RoomObj_GetAreaCorners(RoomExtraSlot *s, s32 (*out)[2]);
 
 void func_00590CC0(s32 h);
 s32 func_00595D90(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
@@ -169,13 +169,13 @@ s32 func_00595F30(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
 void func_0067BA30(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
 void func_0067BC50(RoomExtraSlot *s, s32 (*c)[2]);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-s8 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 void Coll_AddObjectTriangle(f32 *a, f32 *b, f32 *c, f32 *n);
-void func_0067CB00(RoomExtraSlot *s);
+void RoomObj_AddCollision(RoomExtraSlot *s);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 
 /* Resets the tables that go with them. */
-void func_0067FA80(void) {
+void RoomLightSet_Reset(void) {
     s32 i;
 
     D_003062BE[0] = -1;
@@ -197,7 +197,7 @@ void func_0067FA80(void) {
 }
 
 /* Copies the records in f (version 4 only). */
-void func_0067FB70(RoomSetFile *f) {
+void RoomLightSet_Load(RoomSetFile *f) {
     s32 i;
     s32 j;
     s32 n;
@@ -220,19 +220,19 @@ void func_0067FB70(RoomSetFile *f) {
                 memcpy(&s->entries[j], d->entries[j], 0x34);
             }
         }
-        func_0067FA80();
+        RoomLightSet_Reset();
     }
 }
 
 /* Picks record n (when it's there). */
-void func_0067FC90(u8 n) {
+void RoomLightSet_Select(u8 n) {
     if (n < 4 && D_003AD380[n].unk0 != 0) {
         D_003062BE[0] = n;
     }
 }
 
 /* Makes entry i of the picked record a light (the second set, kind 1). */
-void func_0067FCD0(u8 i) {
+void RoomLightSet_LightOn(u8 i) {
     RoomSet *s = &D_003AD380[D_003062BE[0]];
     LightDef l;
 
@@ -242,7 +242,7 @@ void func_0067FCD0(u8 i) {
     if (s->entries[i].range <= 0.0f) {
         return;
     }
-    func_0067FE20(i);
+    RoomLightSet_LightOff(i);
     memcpy(l.color, s->entries[i].color, 0x10);
     memcpy(l.unk10, s->entries[i].unk10, 0x10);
     memcpy(l.pos, s->entries[i].pos, 0xC);
@@ -253,7 +253,7 @@ void func_0067FCD0(u8 i) {
 }
 
 /* Takes entry i's light away again. */
-void func_0067FE20(u8 i) {
+void RoomLightSet_LightOff(u8 i) {
     RoomSet *s = &D_003AD380[D_003062BE[0]];
 
     if (D_00712320[i] != NULL) {
@@ -263,7 +263,7 @@ void func_0067FE20(u8 i) {
 }
 
 /* With D_0023BF54: when a slot is for this room, takes d (and sets D_0023BF50). */
-void func_0067B550(RoomExtraDef *d) {
+void RoomObj_LoadGrid(RoomExtraDef *d) {
     s32 i;
     RoomExtraSlot *s;
     s32 j;
@@ -290,7 +290,7 @@ void func_0067B550(RoomExtraDef *d) {
                 break;
             }
         }
-        func_0067C6E0();
+        RoomObj_BuildBlockedGrid();
     }
 }
 
@@ -303,7 +303,7 @@ static s8 *func_0067B020(RoomExtraSlot *s) {
 
 /* Where slot s's thing stands: the room's origin plus its cells (50 units each), centred on
    what it takes up. */
-void func_0067B070(f32 *out, RoomExtraSlot *s) {
+void RoomObj_GetPos(f32 *out, RoomExtraSlot *s) {
     s8 *r;
 
     if (s == NULL || s->used == 0) {
@@ -326,7 +326,7 @@ void func_0067B070(f32 *out, RoomExtraSlot *s) {
 }
 
 #ifdef NON_MATCHING   /* element addresses (&c[2], &v[1], &v[2]) kept in s registers */
-void func_0067B890(RoomExtraSlot *s, s32 (*out)[2]) {
+void RoomObj_GetAreaCorners(RoomExtraSlot *s, s32 (*out)[2]) {
     SlotDirs dirs = D_006E5800;
     f32 m[16];
     f32 c[3];
@@ -340,7 +340,7 @@ void func_0067B890(RoomExtraSlot *s, s32 (*out)[2]) {
     }
     w = 50.0f * s->w;
     d = 50.0f * s->h;
-    func_0067B070(c, s);
+    RoomObj_GetPos(c, s);
     for (i = 0; i < 4; i++) {
         func_00340310(0, s->dir << 14, 0, m);
         v[0] = w * dirs.v[i][0];
@@ -354,25 +354,25 @@ void func_0067B890(RoomExtraSlot *s, s32 (*out)[2]) {
 #endif
 
 /* Puts slot s (and its thing) where it stands. */
-void func_0067AF70(RoomExtraSlot *s) {
+void RoomObj_UpdatePos(RoomExtraSlot *s) {
     f32 p[3];
 
     if (s == NULL || s->used == 0) {
         return;
     }
-    func_0067B070(p, s);
+    RoomObj_GetPos(p, s);
     *(SlotVec3 *)s->pos = *(SlotVec3 *)p;
     if (s->obj != NULL) {
         *(SlotVec3 *)s->obj->pos = *(SlotVec3 *)p;
         func_005E5B80(s->pos, s->obj->unk241, 0xFF);
     }
     if (s->unk2C != 0) {
-        func_0067B890(s, (s32 (*)[2])s->unk2C);
+        RoomObj_GetAreaCorners(s, (s32 (*)[2])s->unk2C);
     }
 }
 
 /* (Re)makes slot s's areas: its own, its sides and its top, by its kind. */
-void func_0067BDD0(RoomExtraSlot *s) {
+void RoomObj_MakeAreas(RoomExtraSlot *s) {
     s32 c[4][2];
     s32 b[4][2];
     s32 y;
@@ -389,7 +389,7 @@ void func_0067BDD0(RoomExtraSlot *s) {
     y = s->obj->pos[1];
     top = y + D_006EF480[shape].height * 50 - 1;
     if (D_00716000[s->kind].unk2 > 0 && (s->sides & 0xF)) {
-        func_0067B890(s, c);
+        RoomObj_GetAreaCorners(s, c);
         if (s->unk2C != 0) {
             func_00590CC0(s->unk2C);
         }
@@ -416,7 +416,7 @@ void func_0067BDD0(RoomExtraSlot *s) {
 /* Slot s's box (its cells, at least 300 units high unless it has side areas) as collision
    walls; a side with something within 90 units in front of it is pushed out by that much. */
 #ifdef NON_MATCHING   /* first draft: stack layout, &c[1]/&c[2] kept in s registers */
-void func_0067CB00(RoomExtraSlot *s) {
+void RoomObj_AddCollision(RoomExtraSlot *s) {
     SlotNormals nrm = D_006E58C0;
     SlotTris tris = D_006E58F0;
     SlotNormals dirs = D_006E5910;
@@ -485,7 +485,7 @@ void func_0067CB00(RoomExtraSlot *s) {
         c[2] = (box[(i + 3) & 7][2] + (box[(i + 2) & 7][2] + (box[i][2] + box[i + 1][2]))) / 4.0f;
         func_003405D0(dir, dirs.v[i / 2], 90.0f);
         func_003404F0(to, c, dir);
-        if (func_00549860(c, to, 0x4FFFF, 0, &hit)) {
+        if (Coll_IsBlockedOnGrid0(c, to, 0x4FFFF, 0, &hit)) {
             func_003404F0(offs[i], offs[i], dir);
             func_003404F0(offs[i + 1], offs[i + 1], dir);
             func_003404F0(offs[(i + 2) & 7], offs[(i + 2) & 7], dir);
@@ -503,7 +503,7 @@ void func_0067CB00(RoomExtraSlot *s) {
 
 /* The room grid: the room's own cells (from the room data) plus what is placed. */
 #ifdef NON_MATCHING   /* loop registers (the row pointer and y counter) */
-void func_0067C1A0(void) {
+void RoomObj_BuildGrid(void) {
     RoomExtraSlot *s;
     s32 i;
     s32 x;
@@ -539,7 +539,7 @@ void func_0067C1A0(void) {
 #endif
 
 /* The slot that takes cell (x, y) of the room grid, or -1. */
-s8 func_0067D8B0(s8 x, s8 y) {
+s8 RoomObj_AtCell(s8 x, s8 y) {
     s32 i;
     RoomExtraSlot *s;
     s8 x1;
@@ -575,7 +575,7 @@ s8 func_0067D8B0(s8 x, s8 y) {
 
 /* The room grid's cell (50 units each from its origin) under p, into cell when given: whether
    it is inside the grid. */
-s32 func_0067E490(s32 *cell, const f32 *p) {
+s32 RoomObj_GetCell(s32 *cell, const f32 *p) {
     f32 x;
     f32 z;
 
@@ -596,7 +596,7 @@ s32 func_0067E490(s32 *cell, const f32 *p) {
 
 /* Whether o, at the point it reaches (0x1AC through its matrix), is at a side of slot item's
    thing it faces from (by its heading, the slot's sides) and not on a cell of the slot. */
-s32 func_0067E9C0(DrawObjFull *o, u8 item) {
+s32 RoomObj_IsAtPushSide(DrawObjFull *o, u8 item) {
     s32 c[2];
     Vec3 p;
     s32 r;
@@ -612,7 +612,7 @@ s32 func_0067E9C0(DrawObjFull *o, u8 item) {
     }
     flvecApplyMat33(&p.x, o->unk1AC, (f32 *)((u8 *)o + 0x50));
     func_003404F0(&p.x, &p.x, o->unk38);
-    if (func_0067E490(c, &p.x) && item == (s8)func_0067D8B0((s8)c[0], (s8)c[1])) {
+    if (RoomObj_GetCell(c, &p.x) && item == (s8)RoomObj_AtCell((s8)c[0], (s8)c[1])) {
         return 0;
     }
     switch ((1 << ((((u16)o->unk92 + 0x2000) / 0x4000) & 3)) & s->sides & 0xFF) {
@@ -636,7 +636,9 @@ s32 func_0067E9C0(DrawObjFull *o, u8 item) {
     return r;
 }
 
-void func_0067C8C0(ItemObj *o) {
+/* A placed object's item update: shown unless flag 8; one with an area of its own, once pushed as
+   long as its type asks, moves a cell the way it is pushed and its areas follow. */
+void RoomObj_UpdateThing(ItemObj *o) {
     RoomExtraSlot *s = &D_00395720[o->index];
 
     if (o->flags & 8) {
@@ -647,7 +649,7 @@ void func_0067C8C0(ItemObj *o) {
     if (D_00716000[s->kind].unk2 > 0) {
         if (s->flags & 2) {
             if (s->unk2C != 0) {
-                func_0067B890(s, (s32 (*)[2])s->unk2C);
+                RoomObj_GetAreaCorners(s, (s32 (*)[2])s->unk2C);
                 *(SlotVec3 *)s->pos = *(SlotVec3 *)o->pos;
             }
         } else if (s->push >= D_00716000[s->kind].unk2) {
@@ -701,22 +703,22 @@ s32 func_0065EDA0(u8 *args) {
     return 0;
 }
 
-/* func_0067CB00 for every slot in use with flag 1 that belongs to the current room, after
+/* RoomObj_AddCollision for every slot in use with flag 1 that belongs to the current room, after
    func_005E8600. */
-void func_0067CA80(void) {
+void RoomObj_AddAllCollision(void) {
     s32 i;
     RoomExtraSlot *s;
 
     func_005E8600();
     for (s = D_00395720, i = 0; i < 32; i++, s++) {
         if (s->used != 0 && (s->flags & 1) && s->room == D_00306590.unk1C) {
-            func_0067CB00(s);
+            RoomObj_AddCollision(s);
         }
     }
 }
 
 /* The slot whose unk2 is id; NULL when there is none (or id is negative). */
-RoomExtraSlot *func_0067BFA0(s8 id) {
+RoomExtraSlot *RoomObj_FindById(s8 id) {
     RoomExtraSlot *s;
     s32 i;
 

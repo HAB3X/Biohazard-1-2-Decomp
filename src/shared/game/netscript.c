@@ -63,17 +63,17 @@ s32 Script_IsIfInstruction(u32 insn);
 void memcpy(void *dst, const void *src, s32 n);
 void func_006CCEE0(s32 t);
 s32 func_006CD410(u32 n);
-void func_005403E0(s32 id, s32 on);
-void func_00540450(s32 id, s32 on);
+void EvFlag_PutAsOurs(s32 id, s32 on);
+void EvFlag_PutAsScene(s32 id, s32 on);
 void func_008223C0(DrawObjFull *p, s32 mode);   /* SINGLE.BIN */
 void func_00823340(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
 void func_0082A690(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
-void func_005C5A90(DrawObjFull *p, s32 a);
+void Char_DropHeldItems(DrawObjFull *p, s32 a);
 void func_00827130(f32 *out, s32 id, s32 place);
 s32 func_008270C0(f32 r, f32 *pos, f32 *to);
 s32 func_006CF860(u32 *args);
 void func_00826420(s32 a, s32 b, s32 c);        /* SINGLE.BIN */
-Zone *func_005518B0(u8 id, s32 which);
+Zone *Zone_FindDoorSub(u8 id, s32 which);
 void func_005AC1F0(s32 n);
 void func_005AC1C0(s32 n);
 
@@ -337,7 +337,7 @@ s32 func_006CD950(u32 *args) {
 
     switch (kind) {
     case 0:
-        func_005403E0(n, on);
+        EvFlag_PutAsOurs(n, on);
         break;
     case 1:
         if ((u8)on == 0) {
@@ -347,7 +347,7 @@ s32 func_006CD950(u32 *args) {
         }
         break;
     case 2:
-        func_00540450(n, on);
+        EvFlag_PutAsScene(n, on);
         break;
     }
     return 0;
@@ -514,7 +514,7 @@ s32 func_006CF700(u32 *args) {
         return 0;
     }
     p->unkBA0 |= 0x5E0;
-    func_005C5A90(p, 0);
+    Char_DropHeldItems(p, 0);
     p->active = 0;
     p->visible = 0;
     return 0;
@@ -577,7 +577,7 @@ s32 func_006CF860(u32 *args) {
         }
     }
     if (hit != 0) {
-        func_005C5A90(p, 0);
+        Char_DropHeldItems(p, 0);
         p->active = 0;
         p->visible = 0;
     }
@@ -647,7 +647,7 @@ s32 func_006CEA10(u32 *args) {
     Zone *z;
 
     if (D_0023C00C == 0) {
-        z = func_005518B0(id, 0);
+        z = Zone_FindDoorSub(id, 0);
         if (z == NULL) {
             return 0;
         }
@@ -655,7 +655,7 @@ s32 func_006CEA10(u32 *args) {
             FIELD(z, s16, 0x66) = v;
         } else if (z->kind == 2) {
             v = FIELD(z, s16, 0x66) = v;
-            z = func_005518B0(id, 1);
+            z = Zone_FindDoorSub(id, 1);
             FIELD(z, s16, 0x66) = v;
         }
     }

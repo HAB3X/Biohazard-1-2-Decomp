@@ -27,7 +27,7 @@ extern u32 D_0048AC10[];        /* the scene flags */
 extern s16 D_0048BDE0;
 extern DrawObjFull D_00476DD0[];
 s32 func_005409B0(u16 id);
-u8 func_00634640(DrawObjFull *p, s32 a);
+u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 
 #define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
 
@@ -92,7 +92,7 @@ s32 func_0034B410(RoomEvent *e, u8 cond) {
         }
         break;
     case 15:
-        if (func_00634640(&D_00476DD0[D_0048BF60.unk1D], 0) == 0 &&
+        if (Char_IsOutOfGame(&D_00476DD0[D_0048BF60.unk1D], 0) == 0 &&
             !(D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x80)) {
             return 1;
         }

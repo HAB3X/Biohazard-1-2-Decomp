@@ -1260,9 +1260,9 @@ void func_00820FD0(s32 to, s32 r, s32 req) {
     func_00820940(n, (Msg *)&m, 0, 4);
 }
 s32 func_00821C30(s32 player);
-s32 func_00581140(u8 item, u8 who);
-void func_005810A0(u8 item, u8 who);
-void func_005810E0(u8 item, u8 who);
+s32 ItemSlot_IsReservedByOther(u8 item, u8 who);
+void ItemSlot_Reserve(u8 item, u8 who);
+void ItemSlot_Release(u8 item, u8 who);
 s32 func_0067E0F0(u8 item, u16 dir);
 void func_0067E290(u8 item);
 s32 func_0067D110(u8 item);
@@ -1297,14 +1297,14 @@ void func_00821D60(FwdMsg *f, s32 to, s32 c) {
     switch (kind) {
     case 1:
         r = 2;
-        if (func_00581140(item, to) == 0 && ok != 0) {
-            func_005810A0(item, to);
+        if (ItemSlot_IsReservedByOther(item, to) == 0 && ok != 0) {
+            ItemSlot_Reserve(item, to);
             r = 1;
         }
         func_00820FD0(to, r, req);
         break;
     case 2:
-        func_005810E0(item, to);
+        ItemSlot_Release(item, to);
         break;
     case 3:
         r = 2;

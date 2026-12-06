@@ -1106,20 +1106,21 @@ char *func_001C0240(s32 n);     /* menu text n */
 char *strcpy(char *dst, const char *src);
 s32 strlen(const char *s);
 
-#ifdef NON_MATCHING   /* first draft: scheduling of the centring */
 /* The menu's labels, centred, the chosen one in another colour. */
 void func_00540940(TitleWork *w, s32 first, s32 n) {
     u8 buf[0x80];
     s32 i;
     s32 x;
     s32 y;
+    s32 len;
 
     func_001B4340(-2);
     func_001B4300(0x1C);
     func_001B4370(0);
     for (y = 0x11E, i = first; i < first + n; y += 0x18, i++) {
         strcpy((char *)buf, func_001C0240(i));
-        x = (0x280 - strlen((char *)buf) * 14) / 2;
+        len = strlen((char *)buf);
+        x = (0x280 - len * 14) / 2;
         if (i == w->unkC + first) {
             func_001B4380(0x80008080);
         } else {
@@ -1129,7 +1130,6 @@ void func_00540940(TitleWork *w, s32 first, s32 n) {
         func_001B43C0(buf);
     }
 }
-#endif
 
 
 /* --- state 2: the chosen menu entry --- */
@@ -2714,8 +2714,8 @@ s32 flPS2psAddQueue(u32 *pkt);
 u32 func_001982C0(u32 c, s32 alphaOnly);
 extern u32 D_00559640[];    /* textured sprite packet */
 
-#ifdef NON_MATCHING   /* first draft, main's func_001AAB10 at depth z */
-/* A textured rectangle at depth z (0 is the far plane, negative wraps to the near end). */
+/* A textured rectangle at depth z (0 is the far plane, negative wraps to the near end), as main's
+   func_001AAB10 with its depth passed in. */
 void func_00548EB0(Sprite2D *s, s32 z) {
     s32 ox;
     s32 oy;
@@ -2727,19 +2727,20 @@ void func_00548EB0(Sprite2D *s, s32 z) {
     u32 c;
 
     if (flPs2State.unk3F4 == 0) {
-        ox = (0x1000 - flPs2State.width) / 2;
-        oy = (0x1000 - flPs2State.dispHeight) / 2;
-        y = s->y * 16;
+        /* match: the statements in this order give the original registers */
+        ox = (0x1000 - flPs2State.width) / 2 * 16;
+        oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
         sx = flPs2State.width / 640.0f;
         x = 16.0f * (s->x * sx);
+        y = s->y * 16;
         w = 16.0f * (s->w * sx);
         h = s->h * 16;
         if (flPs2State.field == 0) {
             y >>= 1;
             h >>= 1;
         }
-        x += ox * 16;
-        y += oy * 16;
+        x += ox;
+        y += oy;
         func_00189618((u128 *)D_00559640, (u128 *)PS2_SPR(0x70000000), 3);
         *(u64 *)PS2_SPR(0x70000018) = 0x535310;
         c = func_001982C0(s->color, 0);
@@ -2752,9 +2753,6 @@ void func_00548EB0(Sprite2D *s, s32 z) {
         flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     }
 }
-#else
-void func_00548EB0(Sprite2D *s, s32 z);
-#endif
 s32 net_flps0004(Rect2D *r);
 s32 func_001AB4F0(Tri2D *t);
 

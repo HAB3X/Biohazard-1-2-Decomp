@@ -3,3 +3,5 @@
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 func_00344AB0  # bytes: links, but differs
 func_00347320  # bytes: links, but differs
+func_00347340  # bytes: links, but differs
+func_003479E0  # bytes: links, but differs

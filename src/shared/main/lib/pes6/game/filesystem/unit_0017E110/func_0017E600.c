@@ -18,11 +18,19 @@ M2C_UNK func_00180FA0();
 
 
 /* extern */
+#ifdef VERSION_F2
+void func_001B1DF0(void);
+#endif
 // src: PES6 src/game/filesystem/unit_0017E110/func_0017E600.c func_0017E600
 void func_001AE5C0(void) {
     func_00180580();
     func_0017EE70();
+#ifdef VERSION_F2
+    func_001B1DF0();    /* File 2's own roster teardown, and nothing after func_00180C50 */
+    func_00180C50();
+#else
     func_0017FD90();
     func_00180C50();
     func_00180FA0();
+#endif
 }

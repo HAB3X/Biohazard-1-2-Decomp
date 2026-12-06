@@ -132,9 +132,9 @@ void func_005CDE40(void) {
     func_00543CA0();
     func_006AC510();
     func_001B7F70();
-    func_00685AA0();
+    Talk_Update();
     if (D_0023BB94 == 0) {
-        func_0067C6E0();
+        RoomObj_BuildBlockedGrid();
         func_00602160();
         func_005A9DB0();
         func_0064F8C0();

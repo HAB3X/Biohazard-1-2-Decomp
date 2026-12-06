@@ -173,7 +173,7 @@ extern RemarkRule D_007F1320[];
 extern u8 D_003967D6[][0x3C];   /* ItemSlot's item id */
 extern u32 D_00728500[];
 extern f32 D_00249154;
-u8 func_005C6170(s32 i);
+u8 Player_GetHealthLevel(s32 i);
 u8 Player_GetVirusLevel(s32 i);
 
 s32 func_00836BD0(DrawObjFull *o, u8 *slots, s32 n);
@@ -563,7 +563,7 @@ void func_007E9620(void) {
         p->unk106F = p->unk54F;
         p->unk1079 = p->unk1078;
         p->unk107B = p->unk107A;
-        p->unk1078 = func_005C6170(i);
+        p->unk1078 = Player_GetHealthLevel(i);
         p->unk107A = Player_GetVirusLevel(i);
         /* match: the index in this order. */
         r = (RemarkRule *)((u8 *)D_007F1370 + (lead->unkB98 * 9 + p->unkB98 * 72));

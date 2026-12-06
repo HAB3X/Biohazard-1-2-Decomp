@@ -11,6 +11,42 @@ extern CNMSG D_003120B0[];
 int CCnNetMsg_CnWriteNetTime(CNMSG *, f32);
 
 // src: MH1 0x00232680
+#ifdef VERSION_F2
+void InetDbgPrint(int level, int id, int flags, char *format, ...);
+extern char D_00243950[];
+
+/* File 2 prints the counts it compares. */
+int mcsls_check_syncflag(int flag) {
+    int i;
+    int ret = 1;
+    int cnt;
+    int num;
+    int need;
+
+    if ((flag & 0xFF) == 4) {
+        cnt = 0;
+        need = mcsls_w.sync_need;
+        num = mcsls_w.num;
+        for (i = 0; i < num; i++) {
+            if (mcsls_w.pl[i].alive != 0 && mcsls_w.pl[i].sync_lv >= need && mcsls_w.pl[i].nrecv != 0) {
+                cnt++;
+            }
+        }
+        InetDbgPrint(1, 7, 0, D_00243950, num, need, cnt, num - need);
+        if (cnt != mcsls_w.num - mcsls_w.sync_need) {
+            ret = 0;
+        }
+    } else {
+        for (i = 0; i < mcsls_w.num; i++) {
+            if (mcsls_w.pl[i].alive != 0 && (mcsls_w.pl[i].sync & (1 << (flag & 0xFF))) == 0) {
+                ret = 0;
+                break;
+            }
+        }
+    }
+    return ret;
+}
+#else
 int mcsls_check_syncflag(int flag) {
     int i;
     int cnt;
@@ -36,6 +72,7 @@ int mcsls_check_syncflag(int flag) {
     }
     return ret;
 }
+#endif
 
 // src: MH1 0x00232780
 void mcsls_send_command_syncfrag(int flag) {

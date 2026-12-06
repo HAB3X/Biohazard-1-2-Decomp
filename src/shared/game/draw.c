@@ -46,7 +46,7 @@ extern DrawObjFull *D_0023BDE8;     /* 0xC0-byte objects in use */
 
 s8 func_005902F0(f32 *pos, s8 range);
 void func_00343E10(s8 *held, AnimEntry *anim, void *obj);
-u32 func_00562B70(void *o, u32 mask);   /* roomitems.c (an ItemObj) */
+u32 ItemObj_GetTypeFlags(void *o, u32 mask);   /* roomitems.c (an ItemObj) */
 void func_001B1460(void (*fn)(void *), void *a, void *b);
 void func_00560D70(void *e);
 void flSetRenderState(s32 cmd, u32 arg);
@@ -114,7 +114,7 @@ void func_00560B60(void) {
         if (e->active == 0 || e->visible == 0) {
             continue;
         }
-        if (func_00562B70(e, 0x04000000) != 0) {
+        if (ItemObj_GetTypeFlags(e, 0x04000000) != 0) {
             func_001B1460(func_00560D70, e, e->unk200);
         } else if (e->flags & 0x20000) {
             p = D_003967D0[e->owner].player - 1;

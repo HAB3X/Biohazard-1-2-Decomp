@@ -137,13 +137,13 @@ extern NpcSpots D_006FB650;     /* the spots Npc_IsNearSpot checks */
 extern DrawObjFull *D_0023BDF4;     /* the things */
 
 void *memset(void *p, s32 c, u32 n);
-void func_006399A0(Npc *n);
+void Player_Step(Npc *n);
 void func_005BB7C0(u8 slot, u8 model, u8 a, u8 b);
 void func_0062E0F0(void *o);
 s8 func_006BC9D0(void *o);
 Npc *func_00651810(u16 model);
 s32 ItemSlot_TestFlags(s16 id, s32 a);
-void *func_005813A0(u8 slot);
+void *ItemSlot_ShowInHand(u8 slot);
 s16 Char_GetHeldWeaponKind(void *o);
 void func_0064FB70(s32 type, u8 id, u8 *b, u8 player);   /* (marks.c: s32s) */
 void flMemcpy(void *dst, const void *src, s32 n);
@@ -158,34 +158,34 @@ void func_00692D80(Npc *n);
 void func_00690670(Npc *n);
 void func_0068FB70(Npc *n);
 s32 func_00651EF0(void);
-void func_005516D0(Npc *n);
-void func_0062D2C0(Npc *n);
+void Zone_CheckFloorSwitches(Npc *n);
+void Char_UpdateHeldItem(Npc *n);
 void func_00634670(Npc *n);
-void func_005E9390(Npc *n);
-void func_005E9220(Npc *n);
+void Char_UpdateFace(Npc *n);
+void Char_LinkFace(Npc *n);
 void func_00346B90(void *o);
 void func_00652910(Npc *n);
-void func_005ABBE0(f32 r, f32 *pos, void *o, s32 a);
+void Zone_Trigger(f32 r, f32 *pos, void *o, s32 a);
 
 /* The NPCs' update: by state, then the common parts. */
 s32 func_001AF510(void);
 
 s32 func_0064FD50(s32 a, s32 slot);
-void func_00632180(Npc *n);
-void func_0062CB30(void *o);
+void Char_SetUpPush(Npc *n);
+void Char_UpdateMatrix(void *o);
 void func_0062CA30(void *o);
-void func_0062CD00(void *o);
+void Char_StepCollSphere(void *o);
 void func_0062CC50(void *o);
-s32 func_0067DA50(s8 *area, f32 *pos);
+s32 RoomObj_FindUnder(s8 *area, f32 *pos);
 s32 Npc_FindRecord(s32 model, s32 hp, u32 flags);
 s32 func_00652540(s32 model, s8 scenario, f32 *pos, u16 heading);
 void func_001D50F0(u8 slot, u8 model, u8 a);
 void send_room_member_op(u8 slot, u8 model, u8 a, u8 b);
 void func_00652B50(Npc *n, s32 a);
-void *func_00686150(s32 a, u16 model, s32 b);
-s32 func_006861F0(s32 a, u16 model);
+void *Talk_FindTalker(s32 a, u16 model, s32 b);
+s32 Talk_IsSpeaker(s32 a, u16 model);
 void func_0068A6E0(Npc *n);
-f32 func_00634380(Npc *n, f32 *pos);
+f32 Char_GetDistance(Npc *n, f32 *pos);
 s32 func_0068A950(Npc *n);
 void func_0068AAB0(Npc *n, s32 a);
 void func_0068AB80(Npc *n, s32 a);
@@ -196,9 +196,9 @@ s32 func_0068A9C0(Npc *n);
 void func_0068AD30(Npc *n);
 s32 func_0068ACA0(Npc *n);
 s32 func_0068A660(Npc *n);
-void func_005403E0(s32 a, s32 b);
+void EvFlag_PutAsOurs(s32 a, s32 b);
 s32 func_0068B1B0(Npc *n);
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
 /* The next point on the way from b to a through the room's route nodes (navnodes.c). */
 s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
@@ -266,7 +266,7 @@ Npc *func_00651810(u16 model) {
     n->unkBB4 = model;
     n->unk4[0] = info->shared != 0 ? 5 : 3;
     n->type = 1;
-    n->update = func_006399A0;
+    n->update = Player_Step;
     n->draw = (void *)D_00341EB0;
     n->model = (ObjModel *)D_003F3090[n->kind];
     n->unk54D = 0;
@@ -353,7 +353,7 @@ void func_00635390(DrawObjFull *o, s32 slot) {
         owner = o->unkBB4 + 5;
     }
     *(s16 *)D_003967F8[o->unkC7C] = owner;
-    func_005813A0(o->unkC7C);
+    ItemSlot_ShowInHand(o->unkC7C);
     o->unkCA8 = Char_GetHeldWeaponKind(o);
 }
 
@@ -550,13 +550,13 @@ void func_00651660(void) {
             n = n->next;
             continue;
         }
-        func_005516D0(n);
+        Zone_CheckFloorSwitches(n);
         n->unkBA4 &= ~0x80;
         if (n->unkBA0 & 0x80000000) {
-            func_0062D2C0(n);
+            Char_UpdateHeldItem(n);
         }
         func_00634670(n);
-        func_005E9390(n);
+        Char_UpdateFace(n);
         n = n->next;
     }
 }
@@ -581,7 +581,7 @@ s32 func_0058DC10(Npc *n) {
         n->unkD8E = 0;
         return 0;
     }
-    func_00632180(n);
+    Char_SetUpPush(n);
     vy = &n->unkD80[1];
     vz = &n->unkD80[2];
     n->unkD80[1] = 0.0f;
@@ -621,7 +621,7 @@ void func_00651340(void) {
             n = n->next;
             continue;
         }
-        func_005E9220(n);
+        Char_LinkFace(n);
         FIELD(n, s32, 0x190) = 0x1FFFF;
         FIELD(n, s32, 0x194) = 0;
         FIELD(n, s8, 0xC82) = 0;
@@ -662,31 +662,31 @@ void func_00651340(void) {
         } else {
             func_00652910(n);
         }
-        func_005ABBE0(50.0f, n->unk38, n, 1);
+        Zone_Trigger(50.0f, n->unk38, n, 1);
         if (func_0058DC10(n) != 0) {
-            func_0062CB30(n);
+            Char_UpdateMatrix(n);
             n->unk54A |= 4;
         } else {
             func_0062CA30(n);
-            func_0062CB30(n);
+            Char_UpdateMatrix(n);
         }
-        func_0062CD00(n);
+        Char_StepCollSphere(n);
         func_0062CC50(n);
         if (n->unkBA4 & 0x08000000) {
             n->unkBA4 &= ~0x08000000;
             func_00346B90(n);
         }
-        if (func_0067DA50(&area, n->unk38) != 0) {
+        if (RoomObj_FindUnder(&area, n->unk38) != 0) {
             n->unkBA0 |= 0x4000;
             if (FIELD(n, u8, 0xCB0) != area) {
-                func_0067D7C0(area, FIELD(n, s8, 0xCB0));
+                RoomObj_MoveChar(area, FIELD(n, s8, 0xCB0));
                 FIELD(n, u8, 0xCB0) = area;
             }
-            FIELD(n, f32, 0x170) += func_0067DAF0(FIELD(n, u8, 0xCB0));
+            FIELD(n, f32, 0x170) += RoomObj_GetLift(FIELD(n, u8, 0xCB0));
             n->unk54A |= 1;
         } else {
             if ((n->unkBA0 & 0x4000) && !(n->unk54A & 2)) {
-                func_0067D7C0(-1, FIELD(n, s8, 0xCB0));
+                RoomObj_MoveChar(-1, FIELD(n, s8, 0xCB0));
                 FIELD(n, u8, 0xCB0) = 0;
             }
             n->unkBA0 &= ~0x4000;
@@ -854,8 +854,8 @@ void func_005BB7C0(u8 slot, u8 model, u8 a, u8 b) {
     flCompact();
 }
 
-/* Steps NPC n's conversation turn b: waits for a speaker as its model (func_00686150) and the
-   length of its line (0xDBC), asks to talk (0xDA8), holds while func_006861F0 says so, then
+/* Steps NPC n's conversation turn b: waits for a speaker as its model (Talk_FindTalker) and the
+   length of its line (0xDBC), asks to talk (0xDA8), holds while Talk_IsSpeaker says so, then
    waits again. */
 void func_005F41F0(Npc *n, NpcCycle *b) {
     void *m;
@@ -863,7 +863,7 @@ void func_005F41F0(Npc *n, NpcCycle *b) {
     switch (b->state) {
     case 0:
         b->timer = 0;
-        m = func_00686150(1, n->unkBB4, 3);
+        m = Talk_FindTalker(1, n->unkBB4, 3);
         if (m != NULL) {
             b->timer = FIELD(m, s16, 0xDBC) / 2 + 0x10;
             b->state = 1;
@@ -880,7 +880,7 @@ void func_005F41F0(Npc *n, NpcCycle *b) {
         if (b->timer == 0) {
             b->timer = 0;
             b->state = 0;
-            m = func_00686150(1, n->unkBB4, 3);
+            m = Talk_FindTalker(1, n->unkBB4, 3);
             if (m != NULL) {
                 b->timer = FIELD(m, s16, 0xDBC) + 0x10;
                 b->state = 2;
@@ -895,7 +895,7 @@ void func_005F41F0(Npc *n, NpcCycle *b) {
         break;
     case 3:
         b->timer--;
-        if (func_006861F0(1, n->unkBB4) == 0) {
+        if (Talk_IsSpeaker(1, n->unkBB4) == 0) {
             b->state = 4;
         }
         break;
@@ -926,7 +926,7 @@ s32 Npc_GetLifeState(Npc *n) {
 s32 Npc_IsNearSpot(Npc *n, s32 i) {
     NpcSpots t = D_006FB650;
 
-    return 170.0f > func_00634380(n, &t.p[i].x);
+    return 170.0f > Char_GetDistance(n, &t.p[i].x);
 }
 
 /* The NPC's state becomes s (0xFCF), its steps from the start. */
@@ -1009,7 +1009,7 @@ void func_005F3C90(Npc *n) {
             if (q->active && q->unk1E2 == n->unk1E2) {
                 r = func_005F3C30(n, q);
                 if (r == 0) {
-                    d = func_00634380(n, q->unk38);
+                    d = Char_GetDistance(n, q->unk38);
                     if (!(bd <= d)) {
                         bd = d;
                         best = q;
@@ -1028,7 +1028,7 @@ void func_005F3C90(Npc *n) {
         bd = n->unkFD8;
         for (q = D_00476DD0, j = 0; j < 8; j++, q++) {
             if (q->active && q->unk1E2 == n->unk1E2) {
-                d = func_00634380(n, q->unk38);
+                d = Char_GetDistance(n, q->unk38);
                 if (bd < d) {
                     bd = d;
                     best = q;
@@ -1041,7 +1041,7 @@ void func_005F3C90(Npc *n) {
         bd = 10000;
         for (p = D_0023BDF4; p != NULL; p = p->next) {
             if (p->active) {
-                d = func_00634380(n, p->unk38);
+                d = Char_GetDistance(n, p->unk38);
                 if (!(bd <= d)) {
                     bd = d;
                     best = p;
@@ -1053,7 +1053,7 @@ void func_005F3C90(Npc *n) {
         bd = 0.0f;
         for (p = D_0023BDF4; p != NULL; p = p->next) {
             if (p->active) {
-                d = func_00634380(n, p->unk38);
+                d = Char_GetDistance(n, p->unk38);
                 if (!(bd <= d)) {
                     bd = d;
                     best = p;
@@ -1065,7 +1065,7 @@ void func_005F3C90(Npc *n) {
         bd = 10000;
         for (p = (DrawObjFull *)D_0023BE04; p != NULL; p = p->next) {
             if (p->active) {
-                d = func_00634380(n, p->unk38);
+                d = Char_GetDistance(n, p->unk38);
                 if (!(bd <= d)) {
                     bd = d;
                     best = p;
@@ -1077,7 +1077,7 @@ void func_005F3C90(Npc *n) {
         bd = 0.0f;
         for (p = (DrawObjFull *)D_0023BE04; p != NULL; p = p->next) {
             if (p->active) {
-                d = func_00634380(n, p->unk38);
+                d = Char_GetDistance(n, p->unk38);
                 if (!(bd <= d)) {
                     bd = d;
                     best = p;
@@ -1192,16 +1192,16 @@ void Npc_WalkToPlayer(Npc *n, DrawObjFull *p) {
     switch ((u8)n->unkFD0[3]) {
     case 0:
         *(Vec3 *)n->unkFDC = *(Vec3 *)p->unk38;
-        if (func_00549860(n->unk38, n->unkFDC, 0x4FFFF, 0, &hit) != 1 && !(n->unkF4[0x16C - 0xF4] & 1)) {
+        if (Coll_IsBlockedOnGrid0(n->unk38, n->unkFDC, 0x4FFFF, 0, &hit) != 1 && !(n->unkF4[0x16C - 0xF4] & 1)) {
             break;
         }
         n->unkFD0[3] = 1;
         Nav_NextPoint(n->unkFDC, n->unkFDC, n->unk38);
     case 1:
-        if (func_00549860(n->unk38, n->unkFDC, 0x4FFFF, 0, &hit) == 1 || (n->unkF4[0x16C - 0xF4] & 1)) {
+        if (Coll_IsBlockedOnGrid0(n->unk38, n->unkFDC, 0x4FFFF, 0, &hit) == 1 || (n->unkF4[0x16C - 0xF4] & 1)) {
             n->unkFD0[3] = 0;
         }
-        if (func_00634380(n, n->unkFDC) < 100.0f) {
+        if (Char_GetDistance(n, n->unkFDC) < 100.0f) {
             n->unkFD0[3] = 0;
         }
         break;
@@ -1215,16 +1215,16 @@ void Npc_WalkTo(Npc *n, f32 *to) {
     switch ((u8)n->unkFD0[3]) {
     case 0:
         *(Vec3 *)n->unkFDC = *(Vec3 *)to;
-        if (func_00549860(n->unk38, to, 0x4FFFF, 0, &hit) != 1 && !(n->unkF4[0x16C - 0xF4] & 1)) {
+        if (Coll_IsBlockedOnGrid0(n->unk38, to, 0x4FFFF, 0, &hit) != 1 && !(n->unkF4[0x16C - 0xF4] & 1)) {
             break;
         }
         n->unkFD0[3] = 1;
         Nav_NextPoint(n->unkFDC, to, n->unk38);
     case 1:
-        if (func_00549860(n->unk38, n->unkFDC, 0x4FFFF, 0, &hit) == 1 || (n->unkF4[0x16C - 0xF4] & 1)) {
+        if (Coll_IsBlockedOnGrid0(n->unk38, n->unkFDC, 0x4FFFF, 0, &hit) == 1 || (n->unkF4[0x16C - 0xF4] & 1)) {
             n->unkFD0[3] = 0;
         }
-        if (func_00634380(n, n->unkFDC) < 50.0f) {
+        if (Char_GetDistance(n, n->unkFDC) < 50.0f) {
             n->unkFD0[3] = 0;
         }
         break;
@@ -1241,7 +1241,7 @@ void Npc_FollowPlayer(Npc *n) {
     if (Npc_GetFollowedPlayer(n)) {
         p = &D_00476DD0[n->unk1020 - 1];
         if (func_0068B0A0(n) && func_0068B130(n, p)) {
-            d = func_00634380(n, p->unk38);
+            d = Char_GetDistance(n, p->unk38);
             if (d > 300.0f) {
                 Npc_StopFollowing(n);
                 NPC_WAKE(n);
@@ -1316,7 +1316,7 @@ void func_0068A170(Npc *n) {
             func_00652B50(n, 1);
             func_0068A6E0(n);
         } else if (func_0068A9B0(n)) {
-            func_005403E0(0x3E, 1);
+            EvFlag_PutAsOurs(0x3E, 1);
             func_0068A6E0(n);
         }
         break;
@@ -1363,7 +1363,7 @@ void func_0068A170(Npc *n) {
     case 14:
         NPC_WAKE(n);
         if (func_0068A660(n)) {
-            func_005403E0(0x35, 1);
+            EvFlag_PutAsOurs(0x35, 1);
             n->unk544 = 0;
             Npc_SetState(n, 4);
             func_0068A6E0(n);

@@ -60,7 +60,7 @@ void func_005A9080();
 void func_005A8EB0(void);
 void func_005A94E0(void);
 s32 func_00551600(u8 door);
-void *func_00551820(u8 id);
+void *Zone_FindDoor(u8 id);
 void flmatGetTrans(f32 *out, const f32 *m);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 void func_00340560(f32 *out, const f32 *a, const f32 *b);
@@ -113,7 +113,7 @@ void func_0058E420(void) {
         switch (f->step) {
         case 0:
             f->step++;
-            func_0058E7B0();
+            RoomCam_Choose();
         case 1:
             if (p->unk54F == 0xA) {
                 o = func_00543800(0, func_005A9080);
@@ -189,7 +189,7 @@ void func_0058E420(void) {
         }
         break;
     }
-    func_0058E7B0();
+    RoomCam_Choose();
 }
 #endif
 
@@ -254,7 +254,7 @@ void func_005A9080(CamFollow *t) {
         switch (t->step) {
         case 0:
             t->step++;
-            d = func_00551820(func_00551600((u8)p->unkABB));
+            d = Zone_FindDoor(func_00551600((u8)p->unkABB));
             flmatGetTrans(b, (f32 *)(D_00470090 + (u8)p->unkABB * 64 + 0xB20));
 #ifdef VERSION_F2
             if (p->unkB9B != 2) {

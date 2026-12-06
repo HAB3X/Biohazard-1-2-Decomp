@@ -25,7 +25,7 @@ typedef struct {
     u32 w[8];
 } MotState;
 
-/* A motion reference unpacked (func_005A3D10). */
+/* A motion reference unpacked (Char_UnpackMotionRef). */
 typedef struct {
     s8 set;             /* 0x0: which of the character's motion sets */
     u8 unk1;
@@ -79,7 +79,7 @@ typedef struct {
     u8 unk20[0x3C - 0x20];
 } HeldItem;
 
-/* The fields func_005A7320 reads: layer 0's play state and the move per frame. */
+/* The fields Char_TakeStepMove reads: layer 0's play state and the move per frame. */
 typedef struct {
     u8 unk0[0x1E4];
     f32 pos;            /* 0x1E4: layer 0's frame */
@@ -94,13 +94,13 @@ typedef struct {
     f32 start;          /* 0xCE4 */
 } StepView;
 
-/* A shot (0x1F0 bytes, pool D_003BD5B0): what a fired weapon sends out, run by func_00552940. */
+/* A shot (0x1F0 bytes, pool D_003BD5B0): what a fired weapon sends out, run by Shot_Update. */
 typedef struct Shot {
     s8 active;          /* 0x00 */
     u8 unk1;
     u8 type;            /* 0x02: 9 */
     u8 item;            /* 0x03: the weapon (D_003967D0) */
-    u8 kind;            /* 0x04: how it flies (func_00552940's cases) */
+    u8 kind;            /* 0x04: how it flies (Shot_Update's cases) */
     s8 weapon;          /* 0x05: (kind 0xF) its weapon (D_006E5940) */
     u8 index;           /* 0x06: in the pool */
     u8 unk7[0x12 - 0x7];
@@ -157,11 +157,11 @@ extern ItemObjRef D_003967EC[];
 extern WeaponSound D_006E5946[];
 
 s32 func_005A4390(DrawObjFull *o);
-void func_005A4890(DrawObjFull *o, MotRef *m, f32 a, f32 b);
+void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b);
 void func_005A50F0(DrawObjFull *o, s32 a);
 s32 func_0055B6D0(DrawObjFull *o, void *ms, s32 motion, u16 layer, f32 start, f32 blend);
 void *memset(void *p, s32 c, u32 n);
-DrawObjFull *func_00631920(u8 a, u8 b);
+DrawObjFull *Char_Get(u8 a, u8 b);
 void flmatCopy(f32 *dst, const f32 *src);
 void func_005A3A70(DrawObjFull *o, u16 layer);
 s32 func_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
@@ -172,7 +172,7 @@ void func_001B7310(DrawObjFull *o, u16 se);
 void func_005A81A0(void);
 void func_00565B30(DrawObjFull *o, s32 a);
 void func_005A9960(DrawObjFull *o, u8 a, s32 b);
-void func_005521B0(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item);
+void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item);
 void func_00682090(DrawObjFull *o, s32 a);
 void flmatMakeScale(f32 x, f32 y, f32 z, Mat44 *m);
 void flmatInit(Mat44 *m);
@@ -182,18 +182,18 @@ void flmatMul2(Mat44 *a, const Mat44 *b);
 void flmatCopy33(Mat44 *dst, void *src);
 void func_005AC3D0(s32 a, Mat44 *m, f32 *pos, s32 b);
 void func_005AC6E0(DrawObjFull *o);
-void func_0062CDA0(DrawObjFull *o);
+void Player_PutAwayHandItem(DrawObjFull *o);
 void func_005B8FB0(DrawObjFull *o, s32 b);
 void func_005B93D0(DrawObjFull *o, s32 b);
 void func_00556AE0(f32 *pos);
 void func_0055E400(DrawObjFull *o, void *mtx, s32 n);
 void *func_00620DB0(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
 void func_00622590(void *e);
-void func_00565DA0(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
+void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
 void func_00341EB0(void);       /* (SUBMAIN.BIN) the shot's draw */
 Shot *func_00551E30(s32 last);
 u32 *ItemSlot_GetInfo(u8 i);    /* (an ItemInfo: its flags first) */
-void func_00552940(Shot *s);
+void Shot_Update(Shot *s);
 void func_00552BA0(Shot *s);
 void func_00552BB0(Shot *s);
 void func_00552BF0(Shot *s);
@@ -215,7 +215,7 @@ void func_005544E0(Shot *s);
 
 /* The motion for id (0x1000s: plain, 0x2000s: by weapon and condition, 0x3000s: by
    condition; the condition is 3 when poisoned or bleeding, 0 with status 0x20). */
-MotRef *func_005A3E60(DrawObjFull *o, s32 id) {
+MotRef *Char_GetMotionRef(DrawObjFull *o, s32 id) {
     u16 n;
     u8 cond = o->unkB9B;
     u16 *tbl;
@@ -247,7 +247,7 @@ MotRef *func_005A3E60(DrawObjFull *o, s32 id) {
 }
 
 /* Starts motion id on o (a and b: the blend and the start frame, it seems). */
-void func_005A4490(DrawObjFull *o, s16 id, f32 a, f32 b) {
+void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
     MotState save;
     MotRef m;
     s16 alt;
@@ -265,12 +265,12 @@ void func_005A4490(DrawObjFull *o, s16 id, f32 a, f32 b) {
     case 0x2050:
     case 0x2051:
         if (D_006E5944[(u16)o->unkCA8].heavy == 1 && o->unkB9B < 2) {
-            m = *func_005A3E60(o, (u16)id);
-            func_005A4890(o, &m, a, b);
+            m = *Char_GetMotionRef(o, (u16)id);
+            Char_ApplyMotionRef(o, &m, a, b);
             if (flags & 2) {
                 o->unkBA4 |= 2;
             }
-            func_005A4490(o, 0x2002, 0.0f, 10.0f);
+            Char_StartMotion(o, 0x2002, 0.0f, 10.0f);
             o->unk204[0xC] = 1;
             o->unk520 = id;
             return;
@@ -279,37 +279,37 @@ void func_005A4490(DrawObjFull *o, s16 id, f32 a, f32 b) {
             save = *(MotState *)o->unk204;
             o->unkB9B = 0;
             alt = id == 0x2050 ? 0x200C : 0x200D;
-            m = *func_005A3E60(o, (u16)alt);
-            func_005A4890(o, &m, a, b);
+            m = *Char_GetMotionRef(o, (u16)alt);
+            Char_ApplyMotionRef(o, &m, a, b);
             o->unkB9B = 1;
             if (((u16 *)&save)[7] == 0x82) {
                 *(MotState *)o->unk204 = save;
                 return;
             }
-            m = *func_005A3E60(o, (u16)id);
+            m = *Char_GetMotionRef(o, (u16)id);
             if (flags & 2) {
                 o->unkBA4 |= 2;
             }
-            func_005A4890(o, &m, a, b);
+            Char_ApplyMotionRef(o, &m, a, b);
             return;
         }
-        m = *func_005A3E60(o, (u16)id);
-        func_005A4890(o, &m, a, b);
+        m = *Char_GetMotionRef(o, (u16)id);
+        Char_ApplyMotionRef(o, &m, a, b);
         return;
     case 0x2003:
         if (o->unkB98 == 5 && a < 1.0f && D_006E5944[(u16)o->unkCA8].heavy == 1 && o->unkB9B < 2) {
-            m = *func_005A3E60(o, (u16)id);
-            func_005A4890(o, &m, 62.0f, b);
+            m = *Char_GetMotionRef(o, (u16)id);
+            Char_ApplyMotionRef(o, &m, 62.0f, b);
             return;
         }
         break;
     }
-    m = *func_005A3E60(o, (u16)id);
-    func_005A4890(o, &m, a, b);
+    m = *Char_GetMotionRef(o, (u16)id);
+    Char_ApplyMotionRef(o, &m, a, b);
 }
 
 /* Unpacks motion reference m (set 0xF: the character's own entry, m's last number on). */
-void func_005A3D10(DrawObjFull *o, MotInfo *info, MotRef *m) {
+void Char_UnpackMotionRef(DrawObjFull *o, MotInfo *info, MotRef *m) {
     info->set = (((u8 *)m)[0] & 0xF0) >> 4;
     if (info->set == 0xF) {
         switch (o->type) {
@@ -346,6 +346,8 @@ void func_005A3D10(DrawObjFull *o, MotInfo *info, MotRef *m) {
 
 /* Copies the local matrices and scales of o's bones that motion layer layer moves into the
    second skeleton (model unk4). */
+
+/* likely: Char_CopyLayerBones (high; copies the bones a motion layer moves to the second skeleton; not applied: a netwk comment names it, and the rename tool would add the symbol to netwk) */
 void func_005A3A70(DrawObjFull *o, u16 layer) {
     u8 i;
     Slot1468 *m;
@@ -372,7 +374,7 @@ void func_005A3A70(DrawObjFull *o, u16 layer) {
 
 /* Notes (0xCE0, 0xCE1) which motion set a motion comes from: the shared or own (by unkB99),
    the character's (players: +2; NPCs: 10), or another character's (0xFF and its kind). */
-void func_005A3C10(DrawObjFull *o, u8 set) {
+void Char_NoteMotionSource(DrawObjFull *o, u8 set) {
     u8 a = 0;
     u8 b = 0;
     DrawObjFull *p;
@@ -408,7 +410,7 @@ void func_005A3C10(DrawObjFull *o, u8 set) {
     case 9:
     case 10:
     case 11:
-        p = func_00631920(FIELD(o, u8, 0x148), FIELD(o, u8, 0x149));
+        p = Char_Get(FIELD(o, u8, 0x148), FIELD(o, u8, 0x149));
         if (p != NULL) {
             b = p->kind;
             a = 0xFF;
@@ -417,7 +419,7 @@ void func_005A3C10(DrawObjFull *o, u8 set) {
     case 12:
     case 13:
     case 14:
-        p = func_00631920(FIELD(o, u8, 0x14A), FIELD(o, u8, 0x14B));
+        p = Char_Get(FIELD(o, u8, 0x14A), FIELD(o, u8, 0x14B));
         if (p != NULL) {
             b = p->kind;
             a = 0xFF;
@@ -429,11 +431,11 @@ void func_005A3C10(DrawObjFull *o, u8 set) {
 }
 
 /* The motion set number set means for o: its own three, or those of another character. */
-void *func_005A3FB0(DrawObjFull *o, s8 set) {
+void *Char_GetMotionSet(DrawObjFull *o, s8 set) {
     void *r;
     DrawObjFull *p;
 
-    func_005A3C10(o, set);
+    Char_NoteMotionSource(o, set);
     switch (set) {
     case 0:
     case 1:
@@ -460,7 +462,7 @@ void *func_005A3FB0(DrawObjFull *o, s8 set) {
     case 9:
     case 10:
     case 11:
-        p = func_00631920(FIELD(o, u8, 0x148), FIELD(o, u8, 0x149));
+        p = Char_Get(FIELD(o, u8, 0x148), FIELD(o, u8, 0x149));
         if (p == NULL) {
             return NULL;
         }
@@ -469,7 +471,7 @@ void *func_005A3FB0(DrawObjFull *o, s8 set) {
     case 12:
     case 13:
     case 14:
-        p = func_00631920(FIELD(o, u8, 0x14A), FIELD(o, u8, 0x14B));
+        p = Char_Get(FIELD(o, u8, 0x14A), FIELD(o, u8, 0x14B));
         if (p == NULL) {
             return NULL;
         }
@@ -487,16 +489,16 @@ void *func_005A3FB0(DrawObjFull *o, s8 set) {
 #define MOT_SLOT(set, f) (*(u16 *)((u8 *)(set) + 0xFA4 + ((f) & 0x7FFF) * 2))
 #endif
 
-/* The length (in frames, 0 or more) of motion id's layer-0 (which 0) or layer-1 (1) motion. */
-f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which) {
+/* The frame motion id's layer-0 (which 0) or layer-1 (1) motion loops back to (0 when it doesn't). */
+f32 Char_GetMotionLoopFrame(DrawObjFull *o, s32 id, u16 which) {
     MotInfo info;
     MotRef m;
     f32 len = 0.0f;
     u16 f;
     MotionSet *set;
 
-    m = *func_005A3E60(o, id);
-    func_005A3D10(o, &info, &m);
+    m = *Char_GetMotionRef(o, id);
+    Char_UnpackMotionRef(o, &info, &m);
     switch (which) {
     case 0:
         f = info.frame0;
@@ -505,7 +507,7 @@ f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which) {
         f = info.frame1;
         break;
     }
-    set = func_005A3FB0(o, info.set);
+    set = Char_GetMotionSet(o, info.set);
     if (set == NULL) {
         return 0.0f;
     }
@@ -516,15 +518,15 @@ f32 func_005A41B0(DrawObjFull *o, s32 id, u16 which) {
     return len;
 }
 
-/* The last frame of motion id's layer-0 (which 0) or layer-1 (1) motion. */
-f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which) {
+/* The length of motion id's layer-0 (which 0) or layer-1 (1) motion, in frames. */
+f32 Char_GetMotionEndFrame(DrawObjFull *o, s32 id, u16 which) {
     MotInfo info;
     MotRef m;
     u16 f;
     MotionSet *set;
 
-    m = *func_005A3E60(o, id);
-    func_005A3D10(o, &info, &m);
+    m = *Char_GetMotionRef(o, id);
+    Char_UnpackMotionRef(o, &info, &m);
     switch (which) {
     case 0:
         f = info.frame0;
@@ -533,7 +535,7 @@ f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which) {
         f = info.frame1;
         break;
     }
-    set = func_005A3FB0(o, info.set);
+    set = Char_GetMotionSet(o, info.set);
     if (set == NULL) {
         return 0.0f;
     }
@@ -541,8 +543,8 @@ f32 func_005A40D0(DrawObjFull *o, s32 id, u16 which) {
 }
 
 /* Where layer `which` is in motion id, mapped from its own frames (begin..end) onto id's
-   (func_005A41B0..func_005A40D0). */
-f32 func_005A42B0(DrawObjFull *o, s32 id, u16 which) {
+   (Char_GetMotionLoopFrame..Char_GetMotionEndFrame). */
+f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which) {
     s32 off;
     f32 end;
     f32 a;
@@ -557,8 +559,8 @@ f32 func_005A42B0(DrawObjFull *o, s32 id, u16 which) {
         t = (*(MotLayer *)(off + (s32)o + 0x1E4)).frame - begin;
     }
     end = (*(MotLayer *)((which << 5) + (s32)o + 0x1E4)).end;
-    a = func_005A41B0(o, id, which);
-    b = func_005A40D0(o, id, which);
+    a = Char_GetMotionLoopFrame(o, id, which);
+    b = Char_GetMotionEndFrame(o, id, which);
     if (end - begin <= 0.0f) {
         return 0.0f;
     }
@@ -566,14 +568,14 @@ f32 func_005A42B0(DrawObjFull *o, s32 id, u16 which) {
 }
 
 /* Starts motion m on o and records its id (m's last number) in unk520. */
-void func_005A4880(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
+void Char_StartMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
     o->unk520 = ((u16 *)m->v)[3];
-    func_005A4890(o, m, a, b);
+    Char_ApplyMotionRef(o, m, a, b);
 }
 
 /* Starts motion m on o: its move per frame, its layers' motions. */
 #ifdef NON_MATCHING /* first draft; 180 instructions differ (original: 289) */
-void func_005A4890(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
+void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
     MotInfo info;
     s32 *t30;
     MotMove **t50;
@@ -582,7 +584,7 @@ void func_005A4890(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
     u32 i;
     s8 *p;
 
-    func_005A3D10(o, &info, m);
+    Char_UnpackMotionRef(o, &info, m);
     switch (o->type) {
     case 0:
         t50 = D_006E7C50[o->unkB98];
@@ -632,7 +634,7 @@ void func_005A4890(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
     if (info.unk2 != 0) {
         func_005A50F0(o, info.unk2);
     }
-    set = func_005A3FB0(o, info.set);
+    set = Char_GetMotionSet(o, info.set);
     if (set == NULL) {
         return;
     }
@@ -644,7 +646,7 @@ void func_005A4890(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
         b = 0.0f;
     }
     func_0055B6D0(o, set, info.frame1, 1, info.frame1 != 0 ? a : FIELD(o, f32, 0x204), b);
-    func_0055B6D0(o, set, info.frame0, 0, info.frame0 != 0 ? a : FIELD(o, f32, 0x1E4), b);
+    func_0055B6D0(o, set, info.frame0, 0, info.frame0 != 0 ? a : o->unk1E4, b);
     FIELD(o, s16, 0x212) = info.frame1;
     FIELD(o, s16, 0x1F2) = info.frame0;
     func_00192500(FIELD(o->model, void *, 0x820), 2);
@@ -663,17 +665,18 @@ void func_005A4890(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
 }
 #endif
 
-/* Motion events: each fires when layer 1's (0's for func_00565820) motion passes frame. */
+/* Motion events: each fires when layer 1's (0's for MotEvent_Footstep0) motion passes frame. */
 
 /* A footstep: sound se, then one of 12/13. */
-void func_00565790(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
+void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
     if (func_00543460(o, 1, frame, speed)) {
         func_001B7410(o, se);
         func_001B7250(o, (func_001ADEF0(1) & 0xFFFF) % 2 + 12);
     }
 }
 
-void func_00565820(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
+/* MotEvent_Footstep on layer 0. */
+void MotEvent_Footstep0(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
     if (func_00543460(o, 0, frame, speed)) {
         func_001B7410(o, se);
         func_001B7250(o, (func_001ADEF0(1) & 0xFFFF) % 2 + 12);
@@ -681,7 +684,7 @@ void func_00565820(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
 }
 
 /* Sound base (or one of the n from it). */
-void func_005658B0(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
+void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
     if (func_00543460(o, 1, frame, speed)) {
         if (n != 0) {
             func_001B7250(o, (u16)base + (u16)func_001ADEF0(1) % (u16)n);
@@ -691,6 +694,7 @@ void func_005658B0(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
     }
 }
 
+/* MotEvent_Sound through func_001B71C0. */
 void func_00565950(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
     if (func_00543460(o, 1, frame, speed)) {
         if (n != 0) {
@@ -701,6 +705,7 @@ void func_00565950(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
     }
 }
 
+/* Motion event: func_001B7310's sound se. */
 void func_005659F0(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed) {
     if (func_00543460(o, 1, frame, speed)) {
         func_001B7310(o, se);
@@ -716,6 +721,7 @@ void func_00565A50(s32 frame, DrawObjFull *o, f32 speed) {
     }
 }
 
+/* Motion event: func_00565B30(o, a). */
 void func_00565BC0(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
     if (func_00543460(o, 1, frame, speed)) {
         func_00565B30(o, a);
@@ -723,7 +729,7 @@ void func_00565BC0(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
 }
 
 /* The hit of an attack (what: 0 by b, 1 the weapon's, 2 a thrust, 3 flag only). */
-void func_00565C80(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed) {
+void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed) {
     u8 k;
 
     if (func_00543460(o, 1, frame, speed)) {
@@ -735,7 +741,7 @@ void func_00565C80(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed) {
             break;
         case 2:
             o->unkF4[0x115 - 0xF4] &= ~1;
-            func_005521B0(o, (Mat44 *)((u8 *)o + 0x50), o->unk38, o->unkC7C);
+            Shot_Fire(o, (Mat44 *)((u8 *)o + 0x50), o->unk38, o->unkC7C);
             break;
         case 3:
             o->unkF4[0x115 - 0xF4] |= 1;
@@ -750,7 +756,7 @@ void func_00565C80(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed) {
 
 /* A hit or effect at a frame of the players' motion events. */
 #ifdef NON_MATCHING   /* the original keeps the unused offset vector's stores; registers */
-void func_00565DA0(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) {
+void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) {
     Mat44 **bones = (Mat44 **)((u8 *)o->model + 0x820);
     u8 *obj;
     u32 *e;
@@ -778,7 +784,7 @@ void func_00565DA0(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) {
             return;
         case 1:
             o->unkBA0 |= 0x80000000;
-            func_0062CDA0(o);
+            Player_PutAwayHandItem(o);
             break;
         case 6:
             if (D_00306590.unk1A == 0x23) {
@@ -813,6 +819,7 @@ void func_00565DA0(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) {
 }
 #endif
 
+/* Motion event: func_00682090 with 1-3 for what 2-4; what 5 runs it with 0 once, for flag 0x100000. */
 void func_00566090(s32 frame, DrawObjFull *o, s32 what, f32 speed) {
     if (func_00543460(o, 1, frame, speed)) {
         switch ((u16)what) {
@@ -838,6 +845,7 @@ void func_00566090(s32 frame, DrawObjFull *o, s32 what, f32 speed) {
     }
 }
 
+/* Motion event: func_001B6FD0's sound a at o. */
 void func_00565C20(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
     if (func_00543460(o, 1, frame, speed)) {
         func_001B6FD0(o->unk38, a);
@@ -851,35 +859,35 @@ void func_00565C20(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
 
 /* Motion events of one character's own motions (layer 1's, then layer 0's). */
 void func_005BB880(DrawObjFull *o, f32 speed) {
-    switch (FIELD(o, u16, 0x212)) {
+    switch (o->unk212) {
     case 0x65:
-        func_00565790(0x1E, o, 0, speed);
-        func_00565790(0x48, o, 0, speed);
-        func_00565790(0x7C, o, 0, speed);
-        func_00565DA0(0x1E, o, 6, 0x81, 0, speed);
-        func_00565DA0(0x48, o, 6, 0x82, 0, speed);
-        func_00565DA0(0x7C, o, 6, 0x81, 0, speed);
+        MotEvent_Footstep(0x1E, o, 0, speed);
+        MotEvent_Footstep(0x48, o, 0, speed);
+        MotEvent_Footstep(0x7C, o, 0, speed);
+        MotEvent_Effect(0x1E, o, 6, 0x81, 0, speed);
+        MotEvent_Effect(0x48, o, 6, 0x82, 0, speed);
+        MotEvent_Effect(0x7C, o, 6, 0x81, 0, speed);
         break;
     case 0x66:
-        func_00565790(0x1A, o, 0, speed);
-        func_00565790(0x48, o, 0, speed);
-        func_00565790(0x76, o, 0, speed);
-        func_00565790(0xA2, o, 0, speed);
-        func_00565DA0(0x1A, o, 6, 0x41, 0, speed);
-        func_00565DA0(0x48, o, 6, 0x42, 0, speed);
-        func_00565DA0(0x76, o, 6, 0x41, 0, speed);
-        func_00565DA0(0xA2, o, 6, 0x42, 0, speed);
+        MotEvent_Footstep(0x1A, o, 0, speed);
+        MotEvent_Footstep(0x48, o, 0, speed);
+        MotEvent_Footstep(0x76, o, 0, speed);
+        MotEvent_Footstep(0xA2, o, 0, speed);
+        MotEvent_Effect(0x1A, o, 6, 0x41, 0, speed);
+        MotEvent_Effect(0x48, o, 6, 0x42, 0, speed);
+        MotEvent_Effect(0x76, o, 6, 0x41, 0, speed);
+        MotEvent_Effect(0xA2, o, 6, 0x42, 0, speed);
         break;
     case 0x67:
-        func_00565790(0x1C, o, 1, speed);
-        func_00565790(0x32, o, 1, speed);
-        func_005658B0(0x3A, o, 2, 8, speed);
-        func_00565DA0(0x1C, o, 6, 0x81, 0, speed);
-        func_00565DA0(0x32, o, 6, 0x82, 0, speed);
+        MotEvent_Footstep(0x1C, o, 1, speed);
+        MotEvent_Footstep(0x32, o, 1, speed);
+        MotEvent_Sound(0x3A, o, 2, 8, speed);
+        MotEvent_Effect(0x1C, o, 6, 0x81, 0, speed);
+        MotEvent_Effect(0x32, o, 6, 0x82, 0, speed);
         break;
     case 0x68:
-        func_00565790(0x8, o, 0, speed);
-        func_00565790(0x12, o, 0, speed);
+        MotEvent_Footstep(0x8, o, 0, speed);
+        MotEvent_Footstep(0x12, o, 0, speed);
         break;
     case 0x6B:
     case 0x122:
@@ -893,31 +901,31 @@ void func_005BB880(DrawObjFull *o, f32 speed) {
     case 0x179:
         break;
     case 0x12D:
-        func_00565790(0x34, o, 0, speed);
-        func_005658B0(0x10, o, 2, 3, speed);
-        func_00565C80(0xE, o, 0, 0x78, speed);
-        func_00565C80(0x16, o, 3, 0, speed);
+        MotEvent_Footstep(0x34, o, 0, speed);
+        MotEvent_Sound(0x10, o, 2, 3, speed);
+        MotEvent_Attack(0xE, o, 0, 0x78, speed);
+        MotEvent_Attack(0x16, o, 3, 0, speed);
         break;
     case 0x172:
-        func_00565790(0x10, o, 0, speed);
+        MotEvent_Footstep(0x10, o, 0, speed);
         break;
     case 0x174:
-        func_00565790(0x10, o, 0, speed);
+        MotEvent_Footstep(0x10, o, 0, speed);
         break;
     }
-    switch (FIELD(o, u16, 0x1F2)) {
+    switch (o->unk1F2) {
     case 0x17A:
-        func_00565790(0xA, o, 0, speed);
+        MotEvent_Footstep(0xA, o, 0, speed);
         break;
     case 0x17B:
-        func_00565790(0x8, o, 0, speed);
+        MotEvent_Footstep(0x8, o, 0, speed);
         break;
     }
 }
 
 /* Takes the root's forward move out of the step motions into o's 0x4EC (0-10): motion 0x67
    (as layer 0) while it runs (from where it started, 0xCE4); 10 for other characters. */
-void func_005A7320(DrawObjFull *o) {
+void Char_TakeStepMove(DrawObjFull *o) {
     StepView *v = (StepView *)o;
     FlBone *root = (FlBone *)o->model->unk828;
     f32 z = root->local[3][2];
@@ -961,7 +969,7 @@ void func_005A7320(DrawObjFull *o) {
 
 /* Character o fires item (a weapon in hand): a shot from its muzzle matrix m and pos (or the item thing's own for
    weapons with flag 0x1000000 or 0x10400), with the weapon's sound. Only our own player's. */
-void func_005521B0(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
+void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
     s8 w = func_00584800(item);
     Shot *s;
     ItemObjRef *h;
@@ -985,7 +993,7 @@ void func_005521B0(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
     s->item = item;
     s->kind = 0;
     s->unk30 = 0xFF;
-    s->update = func_00552940;
+    s->update = Shot_Update;
     s->draw = func_00341EB0;
     s->owner = o;
     s->unk31 = 0x40 - D_0023BDA4;
@@ -1047,7 +1055,7 @@ void func_00554250(Shot *s);
 
 void func_005542A0(Shot *s);
 
-void func_00552940(Shot *s) {
+void Shot_Update(Shot *s) {
     if (--s->life == 0) {
         func_00552BA0(s);
         return;
@@ -1134,7 +1142,7 @@ void func_00552940(Shot *s) {
     }
 }
 #else
-void func_00552940(Shot *s) {
+void Shot_Update(Shot *s) {
     if (--s->life == 0) {
         func_00552BA0(s);
 

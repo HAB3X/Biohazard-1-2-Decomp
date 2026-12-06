@@ -375,12 +375,18 @@ s32 func_00195970(u8 cmd, u32 arg) {
     return 1;
 }
 
-#ifdef NON_MATCHING   /* the switch is laid out differently */
-/* Reads back a piece of the renderer's state (the commands of func_00195970). */
+/* Reads back a piece of the renderer's state (the commands of func_00195970).
+   match: the order of the cases and of the defaults, here and in the two inner switches, sets the compare
+   chains. */
 s32 func_001966F0(u8 cmd) {
     s32 r = 0;
 
     switch (cmd) {
+    default:
+        return 0;
+    case 0x00:
+    case 0x03:
+        break;
     case 0x01:
         return D_0023BA90 & 0xF00;
     case 0x02:
@@ -389,7 +395,12 @@ s32 func_001966F0(u8 cmd) {
     case 0x05:
     case 0x06:
     case 0x07:
-        return (&D_0023BA50)[cmd - 4];
+        return (&D_0023BA50)[(s32)(cmd - 4)];
+    case 0x08:
+    case 0x09:
+    case 0x0A:
+    case 0x0B:
+        break;
     case 0x0C:
         if ((D_0023BA90 & 0x80) == 0x80) {
             r = 1;
@@ -401,10 +412,15 @@ s32 func_001966F0(u8 cmd) {
         return D_0023BA7C;
     case 0x0F:
         return flFogColor;
+    case 0x10:
+    case 0x11:
+        break;
     case 0x12:
         if ((D_0023BA90 & 0x18000) == 0x8000) {
             r = 1;
         }
+        break;
+    case 0x13:
         break;
     case 0x14:
         return func_00196C10(0x14);
@@ -427,6 +443,8 @@ s32 func_001966F0(u8 cmd) {
         return (u8)flSystemRenderOperation;
     case 0x5F:
         switch (flSystemRenderOperation & 0x380000) {
+        case 0:
+            break;
         default:
             return 0;
         case 0x080000:
@@ -462,10 +480,14 @@ s32 func_001966F0(u8 cmd) {
         return flSystemRenderOperation & 0x10000;
     case 0x64:
         return flSystemRenderOperation & 0x60000;
+    case 0x65:
+        break;
     case 0x66:
         if ((D_0023BA90 & 0x20000) == 0x20000) {
             r = 1;
         }
+        break;
+    case 0x68:
         break;
     case 0x69:
         return D_0023BA5C;
@@ -480,6 +502,8 @@ s32 func_001966F0(u8 cmd) {
         break;
     case 0x6D:
         switch (flSystemRenderOperation & 0x7000) {
+        case 0:
+            break;
         case 0x1000:
             return 1;
         case 0x2000:
@@ -495,28 +519,11 @@ s32 func_001966F0(u8 cmd) {
         case 0x7000:
             r = 7;
             break;
-        default:
-            return 0;
         }
         break;
-    case 0x00:
-    case 0x03:
-    case 0x08:
-    case 0x09:
-    case 0x0A:
-    case 0x0B:
-    case 0x10:
-    case 0x11:
-    case 0x13:
-    case 0x65:
-    case 0x68:
-        break;
-    default:
-        return 0;
     }
     return r;
 }
-#endif
 
 /* the colour the frame is cleared to (0xAARRGGBB) */
 void func_00196C00(u32 v) {

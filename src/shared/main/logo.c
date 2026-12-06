@@ -15,6 +15,10 @@ void func_001AE430(s32 a, s32 b);
 s32 func_0019CD60(s32 n, s32 *handles);
 s32 func_001AAB10(Sprite2D *s);
 
+#ifdef VERSION_F2
+#define D_00216880 f2_D_0021BFA0
+s32 flPS2DmaWait(void);
+#endif
 extern Sprite2D D_00216880;
 void func_001B9140(s32 a);
 
@@ -44,6 +48,9 @@ void func_001AF710(void) {
 
     tex = rescache_lookup_current(0);
     if (tex != 0) {
+#ifdef VERSION_F2
+        flPS2DmaWait();
+#endif
         for (i = 0; i < 3; i++) {
             func_001B9140(1);
             func_001AE430(4, 5);

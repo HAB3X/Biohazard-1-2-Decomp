@@ -182,6 +182,27 @@ s32 func_001AA720(s32 player, s32 kind) {
 }
 #endif
 
+#ifdef VERSION_F2
+s32 func_34E4B0(u16 scenario);
+s32 func_00128400(s32 ptid, const char *name, void *dir, void *buf);
+s32 ADXF_GetPtStat(s32 ptid);
+extern const char D_0023DA28[];
+extern u8 D_541120[];
+
+/* The scenario's movie archive: partition 2, one of five. */
+void func_001AA640(void) {
+    char name[0x10];
+    s32 n = func_34E4B0(D_00306590.unk1A);
+
+    if (n <= 0 || n > 5) {
+        return;
+    }
+    sprintf(name, D_0023DA28, n);
+    func_00128400(2, name, 0, D_541120);
+    while (ADXF_GetPtStat(2) != 3) {
+    }
+}
+#else
 /* The scenario's movie archive. */
 void func_001AA640(void) {
     char name[0x10];
@@ -189,6 +210,7 @@ void func_001AA640(void) {
     sprintf(name, D_002319E0, D_00306590.unk1A);
     func_001A8E10(name, D_0035C580, 2, 2);
 }
+#endif
 
 /* The room script, from loose files or (the release) the AFS archives. */
 // src: PAL-SERVER 0x001D3240 GUESS (confidence: high)

@@ -1,4 +1,5 @@
-/* The room's objects (doors and such): types from obj%03d.dat, placements from r%03d.sto. */
+/* GAME.BIN: the room objects (doors and such): their types (obj%03d.dat) and placements
+   (r%03d.sto), their things, the walkable grid they block and who stands on them. */
 
 #include "common.h"
 #include "options.h"
@@ -99,23 +100,24 @@ extern u8 D_003967B0[8][4];
 
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *dst, const void *src, u32 n);
-RoomObj *func_0067AD30();
-RoomObj *func_0067AE00(RoomObjSpot *s);
+RoomObj *RoomObj_New();
+RoomObj *RoomObj_Place(RoomObjSpot *s);
 s32 sprintf(char *dst, const char *fmt, ...);
-ItemObj *func_0067B7A0(RoomObj *o);
-void func_0067CB00(RoomObj *o);
-ItemObj *func_00560900(s32 at);
+ItemObj *RoomObj_MakeThing(RoomObj *o);
+void RoomObj_AddCollision(RoomObj *o);
+ItemObj *ItemObj_Alloc(s32 at);
 void flmatInit(f32 *m);
 u8 func_00551690(u8 model);
 void func_005A79E0(u8 k, Mat44 *m);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-void func_0067AF70(RoomObj *o);
-void func_0067BDD0(RoomObj *o);
-s32 func_0067E490(s32 *xy, f32 *pos);
+void RoomObj_UpdatePos(RoomObj *o);
+void RoomObj_MakeAreas(RoomObj *o);
+s32 RoomObj_GetCell(s32 *xy, f32 *pos);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-s8 func_0067E570(GridXY *out, f32 *pos);
+s8 RoomObj_ProbeGrid(GridXY *out, f32 *pos);
 
-void func_0067ACB0(void) {
+/* Clears the room objects, their types and the grid. */
+void RoomObj_ClearAll(void) {
     memset(D_00395720, 0, sizeof(D_00395720));
     memset(&D_00395EA0, 0, sizeof(D_00395EA0));
     D_0023BF54 = 0;
@@ -127,7 +129,9 @@ void func_0067ACB0(void) {
     D_0023BF44 = 0;
 }
 
-RoomObj *func_0067AD30(a, b, type)
+/* Takes a free room object (1-31) for room a, id b, of type; NULL when 31 are in use.
+   @bug: it returns nothing when the loop finds no free one. */
+RoomObj *RoomObj_New(a, b, type)
 s8 a;
 s8 b;
 s16 type;
@@ -158,7 +162,9 @@ s16 type;
 
 #pragma optimization_level 4
 
-RoomObj *func_0067AE00(RoomObjSpot *s) {
+/* Makes the room object of placement s: its cell, heading, size (the type's, or with flag 4 its
+   own, as type 0x1F) and flags. */
+RoomObj *RoomObj_Place(RoomObjSpot *s) {
     u16 type;
     RoomObj *o;
 
@@ -167,7 +173,7 @@ RoomObj *func_0067AE00(RoomObjSpot *s) {
     } else {
         type = s->type;
     }
-    o = func_0067AD30(s->a, s->b, type);
+    o = RoomObj_New(s->a, s->b, type);
     if (o == NULL) {
         return NULL;
     }
@@ -191,9 +197,8 @@ RoomObj *func_0067AE00(RoomObjSpot *s) {
 
 #pragma pop
 
-/* Placements: {2, n, n spots of 0x10}. */
-#ifdef NON_MATCHING /* 11 of 66 instructions differ: the early returns around the loop are laid out differently */
-void func_0067B310(void) {
+/* Loads the room's placements (r%03d.sto: {2, n, n spots of 0x10}). */
+void RoomObj_LoadPlacements(void) {
     char name[0x40];
     s32 *buf = (s32 *)D_00306590.unk4C;
     s32 size;
@@ -217,20 +222,16 @@ void func_0067B310(void) {
     }
     n = buf[1];
     spot = (RoomObjSpot *)(buf + 2);
-    if (buf[0] == 2) {
-        if (n != 0) {
-            for (i = 0; i < n; i++, spot++) {
-                func_0067AE00(spot);
-            }
-        } else {
-            return;
-        }
+    if (buf[0] != 2 || n == 0) {
+        return;
+    }
+    for (i = 0; i < n; i++, spot++) {
+        RoomObj_Place(spot);
     }
 }
-#endif
 
 /* Types: {?, n, offset of n types, offset of n s16}. */
-void func_0067B420(u16 room) {
+void RoomObj_LoadTypes(u16 room) {
     char name[0x40];
     s32 size;
     s32 n;
@@ -265,11 +266,11 @@ void func_0067B420(u16 room) {
 }
 
 /* A new thing for a room object of type. */
-ItemObj *func_0067B6A0(u16 type) {
+ItemObj *RoomObj_NewThing(u16 type) {
     RoomObjFns fns = D_006E57F0;
     ItemObj *o;
 
-    if ((o = func_00560900(1)) == NULL) {
+    if ((o = ItemObj_Alloc(1)) == NULL) {
         return NULL;
     }
     o->active = 1;
@@ -295,14 +296,14 @@ ItemObj *func_0067B6A0(u16 type) {
 }
 
 /* Makes room object o's thing, turned and set up. */
-ItemObj *func_0067B7A0(RoomObj *r) {
+ItemObj *RoomObj_MakeThing(RoomObj *r) {
     ItemObj *o;
     u8 k;
 
     if (r->flags & 4) {
         return NULL;
     }
-    o = func_0067B6A0(r->type);
+    o = RoomObj_NewThing(r->type);
     if (o == NULL) {
         return NULL;
     }
@@ -319,13 +320,13 @@ ItemObj *func_0067B7A0(RoomObj *r) {
         }
     }
     func_00340310(0, o->rot[1], 0, o->mat);
-    func_0067AF70(r);
-    func_0067BDD0(r);
+    RoomObj_UpdatePos(r);
+    RoomObj_MakeAreas(r);
     return o;
 }
 
 /* The room's objects when the room starts. */
-void func_0067B1F0(void) {
+void RoomObj_SetUpRoom(void) {
     s32 i;
     RoomObj *o;
 
@@ -344,8 +345,8 @@ void func_0067B1F0(void) {
         o->unk1D = 0;
         o->unk1E = 0;
         if (D_0023BF50 != 0 && (o->flags & 1) && (u8)o->unk1 == D_00306590.unk1C) {
-            func_0067B7A0(o);
-            func_0067CB00(o);
+            RoomObj_MakeThing(o);
+            RoomObj_AddCollision(o);
             D_0023BF4C++;
         }
     }
@@ -357,7 +358,7 @@ static s8 *func_0067B020(RoomObj *o) {
 }
 
 /* Once a frame: the grid the room's solid objects block, per floor. */
-void func_0067C6E0(void) {
+void RoomObj_BuildBlockedGrid(void) {
     u32 *grid;
     s32 k;
     s8 *r;
@@ -375,7 +376,7 @@ void func_0067C6E0(void) {
     if (D_0023BF50 == 0) {
         return;
     }
-    func_0067C1A0();
+    RoomObj_BuildGrid();
     for (k = 1; k < 4; k++) {
         grid = (u32 *)D_00711080[k];
         memset(grid, 0xFF, 0x480);
@@ -406,14 +407,14 @@ void func_0067C6E0(void) {
     }
     for (i = 0, e = D_003967B0[0]; i < 8; i++, e += 4) {
         if ((s8)e[0] != 0) {
-            e[3] = func_0067D8B0(e[1], e[2]);
+            e[3] = RoomObj_AtCell(e[1], e[2]);
         }
     }
 }
 
-/* A character moved from the object (area) prev onto now: their counts. */
-#ifdef NON_MATCHING /* first draft; 15 instructions differ (original: 57) */
-void func_0067D7C0(s8 now, s8 prev) {
+/* A character moved from object prev onto now (-1: none): counts it off the one and onto the other (up to
+   the type's limit). */
+void RoomObj_MoveChar(s8 now, s8 prev) {
     RoomObj *o;
 
     if (now == prev) {
@@ -421,35 +422,26 @@ void func_0067D7C0(s8 now, s8 prev) {
     }
     if (now >= 0) {
         o = &D_00395720[now & 0x1F];
-        if (o == NULL) {
+        if (o == NULL || o->active == 0) {
             return;
         }
-        if (o->active != 0) {
-            if (o->unk1B < D_00716000[o->type].unk1) {
-                o->unk1B++;
-            }
-        } else {
-            return;
+        if (o->unk1B < D_00716000[(u16)o->type].unk1) {
+            o->unk1B++;
         }
     }
     if (prev >= 0) {
         o = &D_00395720[prev & 0x1F];
-        if (o == NULL) {
+        if (o == NULL || o->active == 0) {
             return;
         }
-        if (o->active != 0) {
-            if (o->unk1B > 0) {
-                o->unk1B--;
-            }
-        } else {
-            return;
+        if (o->unk1B > 0) {
+            o->unk1B--;
         }
     }
 }
-#endif
 
 /* The object (area) under pos, when pos is on top of one. */
-s32 func_0067DA50(s8 *out, f32 *pos) {
+s32 RoomObj_FindUnder(s8 *out, f32 *pos) {
     s32 xy[2];
     s32 r = 0;
     s8 i;
@@ -460,8 +452,8 @@ s32 func_0067DA50(s8 *out, f32 *pos) {
     if (pos[1] - D_00395EA0.y < 50.0f) {
         return 0;
     }
-    if (func_0067E490(xy, pos) != 0) {
-        i = func_0067D8B0(xy[0], xy[1]);
+    if (RoomObj_GetCell(xy, pos) != 0) {
+        i = RoomObj_AtCell(xy[0], xy[1]);
         *out = i;
         if (i >= 0) {
             r = 1;
@@ -471,7 +463,7 @@ s32 func_0067DA50(s8 *out, f32 *pos) {
 }
 
 /* How high the object (area) i lifts who stands on it. */
-f32 func_0067DAF0(u8 i) {
+f32 RoomObj_GetLift(u8 i) {
     RoomObj *o = &D_00395720[i & 0x1F];
 
     if (o->active == 0) {
@@ -487,7 +479,7 @@ f32 func_0067DAF0(u8 i) {
 
 #pragma optimization_level 4
 
-s8 func_0067E570(GridXY *out, f32 *pos) {
+s8 RoomObj_ProbeGrid(GridXY *out, f32 *pos) {
     s8 r = 0;
     s8 k = -1;
     s8 lvl;
@@ -510,10 +502,10 @@ s8 func_0067E570(GridXY *out, f32 *pos) {
             }
         }
     }
-    if (func_0067E490(&xy.x, pos)) {
+    if (RoomObj_GetCell(&xy.x, pos)) {
         r = 1;
         if (lvl == 0) {
-            if (func_0067D8B0(xy.x, xy.z) >= 0) {
+            if (RoomObj_AtCell(xy.x, xy.z) >= 0) {
                 r = 2;
             }
         } else if (((u32 (*)[3])D_00711080[k])[xy.x][xy.z >> 5] & (r << (xy.z & 0x1F))) {
@@ -534,15 +526,15 @@ s8 func_0067E570(GridXY *out, f32 *pos) {
 
 #pragma pop
 
-/* func_0067E570, where a cell (1) taken by an object other than skip that is full (as many
+/* RoomObj_ProbeGrid, where a cell (1) taken by an object other than skip that is full (as many
    characters on it as its type allows) counts as 2. */
-s8 func_0067E790(GridXY *out, f32 *pos, s8 skip) {
-    s8 r = func_0067E570(out, pos);
+s8 RoomObj_ProbeGridFor(GridXY *out, f32 *pos, s8 skip) {
+    s8 r = RoomObj_ProbeGrid(out, pos);
     s8 n;
     RoomObj *o;
 
     if (r == 1) {
-        n = func_0067D8B0(out->x, out->z);
+        n = RoomObj_AtCell(out->x, out->z);
         o = &D_00395720[n];
         if (skip != n) {
             if (D_00716000[(u16)o->type].unk1 <= o->unk1B) {

@@ -50,7 +50,7 @@ extern u32 D_0023BD24;      /* the frame being shown */
 extern MovieMem *D_0023BD28;
 extern s32 D_0023A148;
 extern s8 D_0035D350[];
-extern u8 D_0048BF88[];
+extern s8 D_0048BF88[];
 extern u8 D_0048BF9B[];
 extern s8 D_0048BF9C[];
 extern struct { u8 used, id; } D_0035C810[0x14];
@@ -198,10 +198,12 @@ void func_00348E60(void) {
 
 /* The upload packet: a w x h picture of psm to dbp, as 16x16 IMAGE transfers of 0x40
    quadwords each, column by column (their source addresses are filled in per frame). */
-#ifdef NON_MATCHING   /* first draft */
 u32 *func_00348EC0(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) {
-    s32 bw, bh;
-    s32 x, y;
+    s32 x;
+    s32 bh;
+    s32 bw;
+    s32 y;
+    s32 fbw = D_0023BD18 / 64;  /* match: read before the header's stores; declaration order sets the registers */
 
     p[0] = 0x10000004;
     p[1] = 0;
@@ -211,15 +213,16 @@ u32 *func_00348EC0(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) {
     ((u64 *)p)[3] = 0xE;
     ((u64 *)p)[4] = 0;
     ((u64 *)p)[5] = 0x3F;
-    ((u64 *)p)[6] = ((u64)psm << 56) | ((u64)dbp << 32) | ((u64)(D_0023BD18 / 64) << 48);
+    ((u64 *)p)[6] = ((u64)psm << 56) | (((u64)dbp << 32) | ((u64)fbw << 48));
     ((u64 *)p)[7] = 0x50;
     ((u64 *)p)[8] = 0x10 | ((u64)0x10 << 32);
     ((u64 *)p)[9] = 0x52;
+    x = 0;
     p += 20;
     D_0023BD28->blocks = p;
     bh = h / 16;
     bw = w / 16;
-    for (x = 0; x < bw; x++) {
+    for (; x < bw; x++) {
         for (y = 0; y < bh; y++) {
             p[0] = 0x10000004;
             p[1] = 0;
@@ -246,7 +249,6 @@ u32 *func_00348EC0(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) {
     p[3] = 0;
     return p + 4;
 }
-#endif
 
 /* Points the upload packet's macroblock transfers at a frame. */
 void func_00349070(u32 *p, u32 src, s32 w, s32 h) {
@@ -268,14 +270,27 @@ void func_00349070(u32 *p, u32 src, s32 w, s32 h) {
     }
 }
 
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* the packet's last values are scheduled differently (39 instructions) */
+/* A GS vertex position: x, y (12.4) and z. */
+static inline u64 GsXyz(s32 x, s32 y, s32 z) {
+    return ((u64)z << 32) | ((s64)x | ((s64)y << 16));
+}
+
 /* The sprite packet: the picture at (x, y), w x h on screen. */
 u32 *func_003490F0(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
-    s32 tw, th;
-    s32 v, r = 0;
+    s32 x1;
+    s32 x0;
+    s32 y0;
+    s32 tw;
+    s32 r;
+    s32 y1;
+    s32 u;
+    s32 v;
+    s32 th;
     s32 ox;
 
-    for (tw = 0, v = D_0023BD18; v >= 2; tw++) {
+    v = D_0023BD18;
+    for (tw = 0; v >= 2; tw++) {
         r = v % 2;
         v /= 2;
     }
@@ -306,20 +321,30 @@ u32 *func_003490F0(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     ((u64 *)p)[7] = 8;              /* TEST_1 */
     ((u64 *)p)[8] = 0;
     ((u64 *)p)[9] = 0x3F;           /* TEXFLUSH */
-    ((u64 *)p)[10] = ((u64)th << 30) | ((u64)tw << 26) | (D_0023BD28->vram | ((u64)(D_0023BD18 / 64) << 14)) |
-                     ((u64)8 << 32);
+    ((u64 *)p)[10] = D_0023BD28->vram | ((u64)(D_0023BD18 / 64) << 14) | ((u64)tw << 26) | ((u64)th << 30) |
+                     ((u64)1 << 35);
     ((u64 *)p)[11] = 6;             /* TEX0_1 */
     ((u64 *)p)[12] = 0;
     ((u64 *)p)[13] = 0x14;          /* TEX1_1 */
     ((u64 *)p)[14] = 0x8001 | ((u64)0x64000000 << 32);
     ((u64 *)p)[15] = 0x535310;
+    x0 = x * 16;
+    x1 = (x + w) * 16;
+    y0 = y * 16;
+    y1 = (y + h) * 16;
     ox = (0x1000 - D_00281DBC[0]) / 2 * 16;
+    if (D_003065CC[0] == 3) {
+        u = 0;
+        h = D_0023BD1C;
+    } else {
+        u = 0;
+    }
     ((u64 *)p)[16] = 0x116;
     ((u64 *)p)[17] = (0x80808080) | ((u64)0x3F800000 << 32);
-    ((u64 *)p)[18] = 0;
-    ((u64 *)p)[19] = ((u64)z << 32) | (s64)(ox + x * 16) | ((s64)(y * 16 + 0x7200) << 16);
-    ((u64 *)p)[20] = (D_0023BD18 * 16) | ((s64)(D_0023BD1C * 16) << 16);
-    ((u64 *)p)[21] = ((u64)z << 32) | (s64)(ox + (x + w) * 16) | ((s64)((y + h) * 16 + 0x7200) << 16);
+    ((u64 *)p)[18] = u * 16 << 16;
+    ((u64 *)p)[19] = GsXyz(ox + x0, y0 + 0x7200, z);
+    ((u64 *)p)[20] = (D_0023BD18 * 16) | ((s64)(h * 16) << 16);
+    ((u64 *)p)[21] = GsXyz(ox + x1, y1 + 0x7200, z);
     return p + 44;
 }
 #endif
@@ -434,7 +459,6 @@ void func_00349780(s16 w, s16 h) {
     D_0023BD28->height = h;
 }
 
-#ifdef NON_MATCHING   /* first draft */
 /* Creates the player for movies up to w x h. */
 void func_003498B0(s16 w, s16 h) {
     MwsfdCrePrm *c;
@@ -450,8 +474,14 @@ void func_003498B0(s16 w, s16 h) {
     c = &D_0023BC70->cprm;
     memset(c, 0, sizeof(MwsfdCrePrm));
     c->unk20 = 0x11;
-    D_0023BC70->cprm.ftype = 3;
-    if (D_003065CC[0] != 3 && D_003065CC[0] != 0) {
+    c->ftype = 3;
+    switch (D_003065CC[0]) {
+    case 0:
+    case 3:
+        c->maxBps = 1500000;
+        c->nfrmPool = 1;
+        break;
+    default:
         if (D_00306590.unk0 == 0) {
             c->nfrmPool = 2;
             c->maxBps = 4800000;
@@ -462,9 +492,7 @@ void func_003498B0(s16 w, s16 h) {
             c->nfrmPool = 2;
             c->maxBps = 3000000;
         }
-    } else {
-        c->maxBps = 1500000;
-        c->nfrmPool = 1;
+        break;
     }
     c->maxWidth = (u16)D_0023BD28->width;
     c->maxHeight = (u16)D_0023BD28->height;
@@ -496,7 +524,6 @@ void func_003498B0(s16 w, s16 h) {
     D_0023BC70->errFrames = 0;
     D_0035D350[0] = 0;
 }
-#endif
 
 extern char D_0035BA70[];
 extern char D_0035BA80[];           /* (English titles) */
@@ -707,89 +734,83 @@ extern StatNames D_00358E80;        /* state names */
 extern char D_0035BAC0[], D_0035BAD0[], D_0035BAE0[], D_0035BAF0[], D_0035BAF8[], D_0035BB08[],
     D_0035BB18[], D_0035BB28[], D_0035BB38[];
 
-#ifdef NON_MATCHING   /* first draft */
 /* Every frame while a movie plays: show its next frame. */
 void func_00349EC0(void) {
-    char s[0x100];
-    MwsfdPlyInf inf;
-    StatNames names;
+    s32 time;           /* match: the declaration order sets the stack layout */
+    s32 tunit;
     MwsfdFrmObj frm;
-    s32 time, tunit;
+    StatNames names = D_00358E80;
+    MwsfdPlyInf inf;
+    char s[0x100];
     s32 t;
     s32 line;
-    Movie *m;
 
-    names = D_00358E80;
-    m = D_0023BC70;
     D_003065CF[0] = 0;
-    if (m == NULL || m->ply == NULL) {
-        return;
-    }
-    mwPlyGetPlyInf(D_0023BC70->ply, &inf);
-    if (func_001B6980(0x76) != 0) {
-        D_0023BC70->ply->vtbl->getTime(D_0023BC70->ply, &time, &tunit);
-        t = time / tunit;
-    }
-    D_0023BC70->stat = D_0023BC70->ply->vtbl->getStat(D_0023BC70->ply);
-    switch (D_0023BC70->stat) {
-    case 0:
-        break;
-    case 1:
-        D_003065CF[0] = 1;
-        D_0023BC70->errFrames++;
-        if (D_0023BC70->errFrames >= 300) {
+    if (D_0023BC70 != NULL && D_0023BC70->ply != NULL) {
+        mwPlyGetPlyInf(D_0023BC70->ply, &inf);
+        if (func_001B6980(0x76) != 0) {
+            D_0023BC70->ply->vtbl->getTime(D_0023BC70->ply, &time, &tunit);
+            t = time / tunit;
+        }
+        D_0023BC70->stat = D_0023BC70->ply->vtbl->getStat(D_0023BC70->ply);
+        switch (D_0023BC70->stat) {
+        case 0:
+            break;
+        case 1:
+            D_003065CF[0] = 1;
+            D_0023BC70->errFrames++;
+            if (D_0023BC70->errFrames >= 300) {
+                func_00349E20();
+            }
+            break;
+        case 2:
+            mwPlyGetCurFrm(D_0023BC70->ply, &frm);
+            func_00349680(frm.bufadr, (u16)D_0023BC70->width, (u16)D_0023BC70->height);
+            if (frm.bufadr != 0) {
+                D_0023BC70->width = frm.width;
+                D_0023BC70->height = frm.height;
+                D_0023BD20 = frm.frmno;
+                D_0023BC70->frm = frm;
+                mwPlyRelCurFrm(D_0023BC70->ply);
+            }
+            break;
+        case 3:
             func_00349E20();
+            break;
+        case 4:
+            func_00349E20();
+            break;
         }
-        break;
-    case 2:
-        mwPlyGetCurFrm(D_0023BC70->ply, &frm);
-        func_00349680(frm.bufadr, (u16)D_0023BC70->width, (u16)D_0023BC70->height);
-        if (frm.bufadr != 0) {
-            D_0023BC70->width = frm.width;
-            D_0023BC70->height = frm.height;
-            D_0023BD20 = frm.frmno;
-            D_0023BC70->frm = frm;
-            mwPlyRelCurFrm(D_0023BC70->ply, &frm);
+        if (func_001B6980(0xE) != 0) {
+            func_00349DE0();
         }
-        break;
-    case 3:
-        func_00349E20();
-        break;
-    case 4:
-        func_00349E20();
-        break;
-    }
-    if (func_001B6980(0xE) != 0) {
-        func_00349DE0();
-    }
-    if (func_001B6980(0x76) != 0) {
-        sprintf(s, D_0035BAC0, t);
-        func_001B2600(0xA, 2, -1, s);
-        sprintf(s, D_0035BAD0, D_0023BD20);
-        func_001B2600(0xA, 3, -1, s);
-        sprintf(s, D_0035BAE0, names.n[D_0023BC70->stat]);
-        line = 5;
-        func_001B2600(0xA, 4, -1, s);
-        if (D_00306590.unk0 != 0) {
-            sprintf(s, D_0035BAF0, D_0035D350, D_0023A148);
-            line = 6;
-            func_001B2600(0xA, 5, -1, s);
-        }
-        if (func_001B6980(0x56) != 0) {
-            sprintf(s, D_0035BAF8, inf.dropFrm);
+        if (func_001B6980(0x76) != 0) {
+            line = 2;
+            sprintf(s, D_0035BAC0, t);
             func_001B2600(0xA, line++, -1, s);
-            sprintf(s, D_0035BB08, inf.skipDec);
+            sprintf(s, D_0035BAD0, D_0023BD20);
             func_001B2600(0xA, line++, -1, s);
-            sprintf(s, D_0035BB18, inf.skipDisp);
+            sprintf(s, D_0035BAE0, names.n[D_0023BC70->stat]);
             func_001B2600(0xA, line++, -1, s);
-            sprintf(s, D_0035BB28, inf.unkC);
-            func_001B2600(0xA, line++, -1, s);
-            sprintf(s, D_0035BB38, inf.unk10);
-            func_001B2600(0xA, line, -1, s);
+            if (D_00306590.unk0 != 0) {
+                sprintf(s, D_0035BAF0, D_0035D350, D_0023A148);
+                func_001B2600(0xA, line++, -1, s);
+            }
+            if (func_001B6980(0x56) != 0) {
+                sprintf(s, D_0035BAF8, inf.dropFrm);
+                func_001B2600(0xA, line++, -1, s);
+                sprintf(s, D_0035BB08, inf.skipDec);
+                func_001B2600(0xA, line++, -1, s);
+                sprintf(s, D_0035BB18, inf.skipDisp);
+                func_001B2600(0xA, line++, -1, s);
+                sprintf(s, D_0035BB28, inf.unkC);
+                func_001B2600(0xA, line++, -1, s);
+                sprintf(s, D_0035BB38, inf.unk10);
+                func_001B2600(0xA, line, -1, s);
+            }
         }
     }
 }
-#endif
 
 /* 2 when no movie is playing, else its Sofdec state. */
 u8 func_0034A290(void) {

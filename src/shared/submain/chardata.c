@@ -6,10 +6,28 @@
 /* SUBMAIN.BIN: each character's 0x1324-byte data block (D_0023BCD0: players 0-3, NPCs 4, enemy
    types from 5), loaded from the files D_00358310 names and pointed to by the character's model. */
 
+/* File 2's options have 0x10 bytes more before 0x4C (its code reads File 1's 0x4C at 0x5C and 0xB0 at
+   0xC0), so File 2 reaches them by those offsets. */
+#ifdef VERSION_F2
+#define OPT_WORK D_00306590.rdtSize
+#define OPT_CHARDATA ((&D_00306590.charData)[4])
+#else
+#define OPT_WORK D_00306590.unk4C
+#define OPT_CHARDATA D_00306590.charData
+#endif
+
 extern u8 *D_0023BCD0;
 extern char **D_00358310[];
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 void flMemcpy(void *dst, const void *src, s32 n);
+
+/* The enemy's variant (File 1's unkBBA). object.h's File 2 layout puts unkBBA at 0xBCE, but File 2's
+   code reads the variant two u16 further on, at 0xBD2. */
+#ifdef VERSION_F2
+#define OBJ_VARIANT(o) ((&(o)->unkBBA)[2])
+#else
+#define OBJ_VARIANT(o) ((o)->unkBBA)
+#endif
 
 typedef struct {
     u8 unk0[0x1460];
@@ -34,68 +52,77 @@ void func_00347240(f32 *pos, s32 angle, f32 dist) {
     pos[2] += v.z;
 }
 
-u8 *func_00347320(void) {
-    D_0023BCD0 = D_00306590.charData;
+/* The block's address, kept in D_0023BCD0. Static: func_00347340 relies on it leaving a1 alone. */
+static u8 *func_00347320(void) {
+    D_0023BCD0 = OPT_CHARDATA;
     return D_0023BCD0;
 }
 
-void func_00347590(DrawObjFull *o, s32 i) {
-    ((ModelData *)o->model)->data = D_0023BCD0 + i * 0x1324;
-    ((ModelData *)o->model)->data74 = D_0023BCD0 + i * 0x1324 + 0x74;
-}
+void func_00347590(DrawObjFull *o, s32 i);
 
 /* Loads o's data block (players by character, NPCs, enemies whose type has one); other types:
    just file D_00358310[table][index]. Returns the size read. */
-s32 func_00347340(DrawObjFull *o, s8 table, s32 index);
-#ifdef NON_MATCHING   /* first draft */
 s32 func_00347340(DrawObjFull *o, s8 table, s32 index) {
-    s32 n;
-    s32 k;
     ThingDef *def;
 
     if (D_0023BCD0 == NULL && func_00347320() == NULL) {
         return 0;
     }
     switch (o->type) {
-    case 0:
-        k = o->kind;
+    case 0: {
+        s32 n;
+
+        index = o->kind;
         ((ModelData *)o->model)->data = NULL;
         ((ModelData *)o->model)->data74 = NULL;
-        n = gfx_decode_image_dispatch(D_00358310[0][o->unkB98], (void *)D_00306590.unk4C, 1, 0);
+        n = gfx_decode_image_dispatch(D_00358310[0][o->unkB98], (void *)OPT_WORK, 1, 0);
         if (n > 0) {
-            flMemcpy(D_0023BCD0 + k * 0x1324, (void *)D_00306590.unk4C, 0x1324);
-            func_00347590(o, k);
-        }
-        return n;
-    case 1:
-        ((ModelData *)o->model)->data = NULL;
-        ((ModelData *)o->model)->data74 = NULL;
-        n = gfx_decode_image_dispatch(D_00358310[0][0], (void *)D_00306590.unk4C, 1, 0);
-        if (n > 0) {
-            flMemcpy(D_0023BCD0 + 0x4C90, (void *)D_00306590.unk4C, 0x1324);
-            func_00347590(o, 4);
-        }
-        return n;
-    case 2:
-        ((ModelData *)o->model)->data = NULL;
-        ((ModelData *)o->model)->data74 = NULL;
-        def = &D_00357500[o->kind].defs[o->unkBBA];
-        if (def->hasData == 0) {
-            return 0;
-        }
-        k = def->data;
-        n = gfx_decode_image_dispatch(D_00358310[0][k], (void *)D_00306590.unk4C, 1, 0);
-        if (n > 0) {
-            flMemcpy(D_0023BCD0 + (k + 5) * 0x1324, (void *)D_00306590.unk4C, 0x1324);
-            func_00347590(o, k + 5);
+            flMemcpy(D_0023BCD0 + index * 0x1324, (void *)OPT_WORK, 0x1324);
+            func_00347590(o, index);
         }
         return n;
     }
-    return gfx_decode_image_dispatch(D_00358310[table][index], (void *)D_00306590.unk4C, 1, 0);
+    case 1: {
+        s32 n;
+
+        ((ModelData *)o->model)->data = NULL;
+        ((ModelData *)o->model)->data74 = NULL;
+        n = gfx_decode_image_dispatch(D_00358310[0][0], (void *)OPT_WORK, 1, 0);
+        if (n > 0) {
+            flMemcpy(D_0023BCD0 + 0x4C90, (void *)OPT_WORK, 0x1324);
+            func_00347590(o, 4);
+        }
+        return n;
+    }
+    case 2: {
+        s32 n;
+
+        ((ModelData *)o->model)->data = NULL;
+        ((ModelData *)o->model)->data74 = NULL;
+        /* match: the offset added before the table's base (the plain index form adds them the other way round). */
+        def = (ThingDef *)(OBJ_VARIANT(o) * (s32)sizeof(ThingDef) + (s32)D_00357500[o->kind].defs);
+        if (def->hasData == 0) {
+            return 0;
+        }
+        index = def->data;
+        n = gfx_decode_image_dispatch(D_00358310[0][index], (void *)OPT_WORK, 1, 0);
+        if (n > 0) {
+            flMemcpy(D_0023BCD0 + (index + 5) * 0x1324, (void *)OPT_WORK, 0x1324);
+            func_00347590(o, index + 5);
+        }
+        return n;
+    }
+    default:
+        return gfx_decode_image_dispatch(D_00358310[table][index], (void *)OPT_WORK, 1, 0);
+    }
 }
-#endif
 
 void func_00347580(void) {
+}
+
+void func_00347590(DrawObjFull *o, s32 i) {
+    ((ModelData *)o->model)->data = D_0023BCD0 + i * 0x1324;
+    ((ModelData *)o->model)->data74 = D_0023BCD0 + i * 0x1324 + 0x74;
 }
 
 /* How far v sits off the camera's view, as two shares (sideways and up) of a turn, each

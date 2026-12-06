@@ -190,6 +190,24 @@ void decode_dual_roster_grids20(s32 *file, s32 size, u8 mode) {
 #pragma pop
 
 /* The player motions (once). */
+#ifdef VERSION_F2
+extern char D_00247680[];
+void f2_func_001B29F0(void);
+
+void func_001D4C40(void) {
+    char name[0x80];
+    u8 *buf;
+
+    if (D_0048BF60.unk3F == 0) {
+        func_001B0E90();
+        buf = D_003065DC[0];
+        sprintf(name, D_00247680, D_00306590.unk1A);
+        decode_dual_roster_grids20((s32 *)buf, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
+        f2_func_001B29F0();
+        D_0048BF60.unk3F = 1;
+    }
+}
+#else
 void func_001D4C40(void) {
     char name[0x80];
     u8 *buf;
@@ -203,8 +221,24 @@ void func_001D4C40(void) {
         D_0048BF60.unk3F = 1;
     }
 }
+#endif
 
 /* A player motion set: the shared one, then each character's own. */
+#ifdef VERSION_F2
+extern char D_002476B0[];
+
+/* File 2 loads only the character set's own motions. */
+void func_001D4CD0(u16 id) {
+    char name[0x80];
+    u8 *buf;
+
+    if (id != 0) {
+        buf = D_003065DC[0];
+        sprintf(name, D_002476B0, id);
+        decode_dual_roster_grids20((s32 *)buf, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 1);
+    }
+}
+#else
 void func_001D4CD0(u16 id) {
     char name[0x80];
     s32 size;
@@ -228,6 +262,7 @@ void func_001D4CD0(u16 id) {
         }
     }
 }
+#endif
 
 /* The room's motions. */
 void func_001D4E10(u8 room) {

@@ -229,14 +229,14 @@ void func_001AF000(s32 to, NetMsg *m, s32 kind, s32 a3);
 s32 func_001AF110(s32 i);
 void func_0064BFC0(s32 id, u8 on, s32 player);
 void func_0064EB50(void);
-s32 func_00634640(DrawObjFull *o, s32 a);
+s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 void func_0064E9F0(void);
 void func_0064C620(DrawObjFull *p, s32 what);
 void memcpy(void *dst, const void *src, s32 n);
 u8 func_0064F7A0(Mark *m);
 void func_0055D150(Mark *m, u8 state);
 void func_0055D330(Mark *m);
-SwitchZoneRef *func_00551820(u8 id);
+SwitchZoneRef *Zone_FindDoor(u8 id);
 s32 func_001AF440(u16 room);
 
 /* A mark's thing gets ... by its type (0 a player: single's func_00825DA0, 1 a D_003614F0
@@ -423,7 +423,7 @@ void func_0064E9F0(void) {
     }
     if (is_idle() == 1) {
         for (i = 0; i < 0x10; i++) {
-            if (D_0048AC10.owner[i] != 0xFF && func_00634640(&D_00476DD0[D_0048AC10.owner[i]], 0) != 0) {
+            if (D_0048AC10.owner[i] != 0xFF && Char_IsOutOfGame(&D_00476DD0[D_0048AC10.owner[i]], 0) != 0) {
                 D_0048AC10.owner[i] = 0xFF;
                 D_0048AC10.unk240[i] = -1;
                 func_0064E940(D_0048AC10.owner[i], 0xFF, 0, -1);
@@ -708,7 +708,7 @@ void func_0064EF20(void) {
                 FlagWord_SetTold(D_00306590.unk1C, i, 2);
             }
         }
-        if (i < 0x10 && (z = func_00551820(i)) != NULL && z->kind == 0 &&
+        if (i < 0x10 && (z = Zone_FindDoor(i)) != NULL && z->kind == 0 &&
             !(D_0048AC10.rooms[z->room][0] & (1 << z->bit))) {
             func_00540A30(z->room, z->bit, (s32)f);
             if (!(D_0048AC10.rooms[z->room][0] & (1 << z->bit))) {

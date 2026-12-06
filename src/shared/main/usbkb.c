@@ -17,6 +17,15 @@ s32 sceUsbKbSetArrangement(s32 no, s32 a);
 s32 sceUsbKbSync(s32 mode, s32 *result);       /* sceUsbKbSync */
 s32 sceUsbKbSetReadMode(s32 no, s32 a);
 
+#ifdef VERSION_F2   /* File 2's names for the read buffers and steps */
+#define D_00219080 D_0021FCC0
+#define localTaskNum D_0024AECC
+#define D_003225A0 D_0032FCE0
+#define D_003226C0 D_0032FE00
+#define D_00322590 D_0032FCD0
+#define D_00322598 D_0032FCD8
+#define D_0023BC98 D_0024AED8
+#endif
 extern s8 localTaskNum;       /* step */
 extern s8 D_0023BC90;       /* library started */
 extern s8 D_0023BC94;       /* a keyboard is ready */
@@ -146,6 +155,9 @@ u8 *func_001D80A0(void) {
     if (D_0023BC90 == 0) {
         return NULL;
     }
+#ifdef VERSION_F2
+    memset(D_003226C0, 0, sizeof(UsbKbData));
+#endif
     if (gUsbKbReady == 0) {
         D_00219080[localTaskNum](&localTaskNum);
         return NULL;

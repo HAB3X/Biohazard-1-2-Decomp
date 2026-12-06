@@ -10,7 +10,7 @@ s32 func_001AD1E0();
 s32 func_001ADD90();
 s32 func_005407E0();
 s32 func_00584CF0();
-s32 func_00588E30();
+s32 Job_Clear();
 s32 func_0059D490();
 s32 func_005A7D80();
 s32 func_005E3980();
@@ -242,15 +242,15 @@ s32 func_005871D0(void) {
 }
 
 s32 func_0058E210(s32 arg0) {
-    return func_00588E30(arg0);
+    return Job_Clear(arg0);
 }
 
 s32 func_0058E220(s32 arg0) {
-    return func_00588E30(arg0);
+    return Job_Clear(arg0);
 }
 
 s32 func_005905F0(s32 arg0) {
-    return func_00588E30(arg0);
+    return Job_Clear(arg0);
 }
 
 void func_0059BBC0(void) {
@@ -576,7 +576,7 @@ s32 func_006DEF60(void) {
 }
 
 s32 func_006E6F10(s32 arg0) {
-    return func_00588E30(arg0);
+    return Job_Clear(arg0);
 }
 
 void func_006EFC10(s32 arg0, s32 arg1) {
@@ -622,11 +622,11 @@ s32 func_00708350(void) {
 }
 
 s32 func_007120D0(s32 arg0) {
-    return func_00588E30(arg0);
+    return Job_Clear(arg0);
 }
 
 s32 func_00712780(s32 arg0) {
-    return func_00588E30(arg0);
+    return Job_Clear(arg0);
 }
 
 s32 func_00712FB0(s32 arg0) {

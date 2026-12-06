@@ -12,7 +12,11 @@ typedef struct {
     u8 unk3;
     u16 anims[2000];    /* 0x04 */
     u16 index[2000];    /* 0xFA4 */
-} MotionSet;            /* 0x1F44 */
+#ifdef VERSION_F2
+    u16 unk1F44;        /* 0x1F44: (File 2) anims in use from the front */
+    u16 unk1F46;        /* 0x1F46: (File 2) anims in use from the end */
+#endif
+} MotionSet;            /* 0x1F44 (File 2: 0x1F48) */
 
 /* Per load mode: the index and anim ranges it owns. */
 typedef struct {

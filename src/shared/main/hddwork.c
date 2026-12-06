@@ -227,12 +227,24 @@ void func_001BF860(void) {
     sceMc2End();
 }
 
+#ifdef VERSION_F2
+/* File 2 also keeps the layout's fifth file's name (the directory it works in). */
+void McActInit(s32 layout) {
+    MemcardWork.step = 0;
+    MemcardWork.sub = 0;
+    MemcardWork.job = 0;
+    MemcardWork.layout = layout;
+    MemcardWork.unkA4 = 0;
+    strcpy((char *)MemcardWork.f2_unk50, mc_file_tbl[layout]->files[4].name);
+}
+#else
 void McActInit(s32 layout) {
     MemcardWork.layout = layout;
     MemcardWork.step = 0;
     MemcardWork.sub = 0;
     MemcardWork.job = 0;
 }
+#endif
 
 #ifdef VERSION_F2
 #define SAVE_KB 0x480
@@ -813,6 +825,22 @@ s32 func_001C0FD0(HddWork *w) {
 
 /* Starts job 3: read the save into buf. */
 // src: MH1-SYM 0x00280180
+#ifdef VERSION_F2
+void McActSave0Set(s32 port, s32 buf, s32 flags) {
+    SaveDesc *d = mc_file_tbl[MemcardWork.layout];
+
+    MemcardWork.job = 3;
+    MemcardWork.result = -1;
+    MemcardWork.step = 0;
+    MemcardWork.sub = 0;
+    MemcardWork.port = port;
+    MemcardWork.buf = buf;
+    MemcardWork.flags = flags;
+    sprintf(MemcardWork.path, D_00232370, (char *)MemcardWork.f2_unk50, (char *)MemcardWork.f2_unk50);
+    MemcardWork.size = d->files[4].size;
+    memset((void *)MemcardWork.buf, 0, MemcardWork.size);
+}
+#else
 void McActSave0Set(s32 port, s32 buf, s32 flags) {
     SaveDesc *d = mc_file_tbl[MemcardWork.layout];
 
@@ -826,6 +854,7 @@ void McActSave0Set(s32 port, s32 buf, s32 flags) {
     sprintf(MemcardWork.path, D_00232370, d->files[0].name, d->files[0].name);
     MemcardWork.size = d->files[0].size;
 }
+#endif
 
 /* Starts job 1 (check the card in port 0). */
 void McActCheckSet(void) {
@@ -851,6 +880,30 @@ void McActLoadSet(s32 port, s32 buf) {
 }
 
 /* Starts job 4: write the save from buf. */
+#ifdef VERSION_F2
+/* Starts job 4: write the save from buf, which holds files 4-6 one after another. */
+void McActSaveSet(s32 port, s32 buf) {
+    s32 i;
+    McJob *mc = &MemcardWork;
+    SaveDesc *d = mc_file_tbl[MemcardWork.layout];
+
+    MemcardWork.result = -1;
+    MemcardWork.port = port;
+    MemcardWork.job = 4;
+    MemcardWork.step = 0;
+    MemcardWork.sub = 0;
+    MemcardWork.unk8 = 0;
+    MemcardWork.f2_unkE4 = 0;
+    for (i = 4; i < SAVE_FILES; i++) {
+        d->files[i].data = buf;
+        buf += d->files[i].size;
+        if (i != 4) {
+            mc->f2_unkE4 |= 1 << i;
+        }
+    }
+    mc->unkA8 = 1;
+}
+#else
 void McActSaveSet(s32 port, s32 buf) {
     SaveDesc *d = mc_file_tbl[MemcardWork.layout];
 
@@ -865,6 +918,7 @@ void McActSaveSet(s32 port, s32 buf) {
     MemcardWork.size = d->files[0].size;
     MemcardWork.unkA8 = 1;
 }
+#endif
 
 /* Starts job 5: format the card in port. */
 void McActFormatSet(s32 port) {

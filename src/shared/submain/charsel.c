@@ -25,7 +25,7 @@ extern u8 D_002F88B6[];
 extern u8 D_00358EE8[];             /* pairs, 0xFF-terminated */
 extern u32 D_0023BE14;              /* players in the game */
 extern DrawObjFull D_00476DD0[];
-s32 func_00634640(DrawObjFull *p, s32 a);   /* (GAME.BIN; records.c reads its result as a byte) */
+s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);   /* (GAME.BIN; records.c reads its result as a byte) */
 void *memset(void *p, s32 c, u32 n);
 
 /* The status bits each kind of player keeps through a save. */
@@ -263,18 +263,6 @@ u8 func_00583D60(s16 id);
 void func_00635390(DrawObjFull *o, u8 v);
 #endif
 
-/* An entry of the saved record log: a RecordNode's values. */
-typedef struct {
-    u32 time;           /* 0x0 */
-    u16 id;             /* 0x4 */
-    u8 used;            /* 0x6 */
-    u8 unk7;
-    u16 unk8;
-    u16 unk10;          /* 0xA */
-    u16 unk12;          /* 0xC */
-    u16 unk14;          /* 0xE */
-} SavedRecord;          /* 0x10 */
-
 extern SavedRecord D_008B4C40[];
 extern s32 D_0023C28C;
 
@@ -377,10 +365,10 @@ s32 func_0034CAD0(u8 k) {
             down = 3;
         } else {
             down = 0;
-            if ((u8)func_00634640(&D_00476DD0[1], 0) == 0) {
+            if ((u8)Char_IsOutOfGame(&D_00476DD0[1], 0) == 0) {
                 down++;
             }
-            if ((u8)func_00634640(&D_00476DD0[2], 0) == 0) {
+            if ((u8)Char_IsOutOfGame(&D_00476DD0[2], 0) == 0) {
                 down++;
             }
         }
@@ -473,7 +461,7 @@ s8 func_0034CF90(void) {
     if (D_00389696[0] != 0) {
         for (i = 0; i < D_0023BE14; i++) {
             /* match: this caller masks the result to a byte; the s32 declaration alone drops the andi. */
-            if ((u8)func_00634640(&D_00476DD0[i], 0) == 0) {
+            if ((u8)Char_IsOutOfGame(&D_00476DD0[i], 0) == 0) {
                 n++;
             }
         }
@@ -502,7 +490,7 @@ s8 func_0034D020(u8 n) {
 
 /* Whether player p may be shown: not while func_00634640 or status bit 0x80 (File 2: 0x20) holds, unless flag 0x20000000 is set. */
 s32 func_0034D0C0(DrawObjFull *p) {
-    if (func_00634640(p, 0) != 0 || (p->unkBA0 & STATUS_BIT)) {
+    if (Char_IsOutOfGame(p, 0) != 0 || (p->unkBA0 & STATUS_BIT)) {
         if (p->unkBA4 & 0x20000000) {
             return 1;
         }
@@ -879,15 +867,6 @@ void func_0034EBC0(void) {
     }
 }
 #endif
-
-static inline void SaveRecordNode(SavedRecord *s, RecordNode *n) {
-    s->time = n->time;
-    s->id = n->id;
-    s->used = n->used;
-    s->unk10 = n->unk10;
-    s->unk12 = n->unk12;
-    s->unk14 = n->unk14;
-}
 
 /* Copies the record log into D_008B4C40 (D_0023C28C entries); of its entries with id 0x26 only the
    last, put at the end. */

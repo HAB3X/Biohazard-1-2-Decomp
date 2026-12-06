@@ -133,7 +133,7 @@ void func_008223C0(DrawObjFull *obj, s32 mode);
 extern DrawObjFull D_00476DD0[8];   /* the players */
 extern u8 D_00838CD0[][2][9];       /* per character, partner or not: by unk1078 (0-3), unk107A
                                        (4-7), and 8 for 0xBA0 & 3 */
-s32 func_005C6170(s32 player);
+s32 Player_GetHealthLevel(s32 player);
 s32 Player_GetVirusLevel(s32 player);
 
 /* Every player's per-frame AI inputs: what changed since last frame and whether it is in
@@ -154,7 +154,7 @@ void func_00822290(void) {
         p->unk106F = p->unk54F;
         p->unk1079 = p->unk1078;
         p->unk107B = p->unk107A;
-        p->unk1078 = func_005C6170(i);
+        p->unk1078 = Player_GetHealthLevel(i);
         p->unk107A = Player_GetVirusLevel(i);
         t = &D_00838CD0[0][0][p->isNpc * 9 + p->unkB98 * 18];
         if (t[p->unk1078]) {
@@ -331,10 +331,10 @@ s32 func_00823B90(DrawObjFull *obj);
 void func_0082C330(DrawObjFull *obj);
 extern u16 D_003065AC[];        /* the room we're in */
 s32 func_00562BF0(Zone *z, DrawObjFull *obj);
-s32 func_00562C80(u8 who, u8 item);
+s32 Item_CanTake(u8 who, u8 item);
 u8 *ItemSlot_GetInfo(u8 item);
 u8 func_008360C0(DrawObjFull *obj, u16 id);
-s32 func_00583880(u8 a, u8 b);
+s32 Item_GetCombineKind(u8 a, u8 b);
 s32 Char_GetItemRoom(DrawObjFull *obj);
 s32 func_005C1CD0(DrawObjFull *obj, s32 item);
 s32 ItemSlot_TestFlags(u8 item, s32 flag);
@@ -362,7 +362,7 @@ s32 func_00833530(DrawObjFull *obj, u8 item, u8 *at) {
         }
     }
     k = func_008360C0(obj, D_003967D0[item].unk6);
-    if ((s32)k > 0 && (s16)func_00583880(item, k) == 3) {
+    if ((s32)k > 0 && (s16)Item_GetCombineKind(item, k) == 3) {
         *at = k;
         return 4;
     }
@@ -1614,7 +1614,7 @@ s32 func_00832370(DrawObjFull *obj) {
 
 extern s8 D_00838D60[][4];
 extern u8 D_00839AB0[];
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
 #pragma optimization_level 4
 
@@ -1667,7 +1667,7 @@ s8 func_00832580(DrawObjFull *obj, const f32 *pos, s32 which) {
     }
     r = -1;
     for (k = 0; k < count; k++) {
-        if (func_00549860(D_0084E2B0[room].places[ids[k]].pos, pos, -1, 0, &hit) == 0) {
+        if (Coll_IsBlockedOnGrid0(D_0084E2B0[room].places[ids[k]].pos, pos, -1, 0, &hit) == 0) {
             r = ids[k];
             break;
         }
@@ -1975,7 +1975,7 @@ s8 func_00833250(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
         if (it->owner == 0 && ItemSlot_GetInfo(k)[0x16] != 0) {
             continue;
         }
-        if (!func_00562C80(obj->kind, k)) {
+        if (!Item_CanTake(obj->kind, k)) {
             continue;
         }
         r = func_00833530(obj, k, at);
@@ -2019,10 +2019,10 @@ u8 func_008360C0(DrawObjFull *obj, u16 id) {
     }
     return r;
 }
-s32 func_005823A0(u8 a, u8 b);
+s32 Item_Combine(u8 a, u8 b);
 s32 func_005C1430(DrawObjFull *obj, u8 slot);
 
-/* Combines item slots a and b (func_005823A0): 2 used a up, 3 used b up (then dropped from
+/* Combines item slots a and b (Item_Combine): 2 used a up, 3 used b up (then dropped from
    the partner, func_005C1430). */
 s32 func_00834E60(DrawObjFull *obj, u8 a, u8 b) {
     s32 r;
@@ -2030,7 +2030,7 @@ s32 func_00834E60(DrawObjFull *obj, u8 a, u8 b) {
     if (a == b) {
         return 0;
     }
-    r = (s8)func_005823A0(a, b);
+    r = (s8)Item_Combine(a, b);
     if (r == 2) {
         func_005C1430(obj, a);
     } else if (r == 3) {
@@ -2083,15 +2083,15 @@ s32 func_00836BD0(DrawObjFull *obj, u8 *slots) {
 #endif
 void Char_AddItem(DrawObjFull *obj, u8 slot);
 void Char_AddExtraItem(DrawObjFull *obj, u8 slot);
-void func_005815C0(u8 slot);
-void func_00562630(s16 a);
+void ItemSlot_UseUp(u8 slot);
+void ItemPlace_Take(s16 a);
 u8 func_00836150(DrawObjFull *obj, u8 slot);
 s32 func_005C1430(DrawObjFull *obj, u8 slot);
 
 #ifndef VERSION_F2   /* File 2 has its own (own1.c's func_007E9040) */
 /* Takes item into a free slot (Char_AddItem), or character 6's extra slots; with none free first
    gives up one of its own it need not keep (the last usable one). floor above 0 goes to
-   func_00562630. 1 when taken. */
+   ItemPlace_Take. 1 when taken. */
 s32 func_00836C40(DrawObjFull *obj, u8 item, s16 floor) {
     /* match: room and extra are kept as s32 and sign-extended again at each use. */
     s8 how = 0;
@@ -2124,7 +2124,7 @@ s32 func_00836C40(DrawObjFull *obj, u8 item, s16 floor) {
             }
         }
         if (got != 0 && !func_005C1430(obj, drop)) {
-            func_005815C0(drop);
+            ItemSlot_UseUp(drop);
             how = got;
         }
     } else if ((s16)room > 0) {
@@ -2143,17 +2143,17 @@ s32 func_00836C40(DrawObjFull *obj, u8 item, s16 floor) {
         return 0;
     }
     if (floor > 0) {
-        func_00562630(floor);
+        ItemPlace_Take(floor);
     }
     return 1;
 }
 #endif
 
 s32 ItemSlot_GetFullCount(u8 slot);
-s32 func_00583880(u8 a, u8 b);
+s32 Item_GetCombineKind(u8 a, u8 b);
 
 /* The partner tidies its items: refills each of D_0083A238's from D_0083A228's, then merges
-   pairs of part-full stacks that combine (func_00583880 3). */
+   pairs of part-full stacks that combine (Item_GetCombineKind 3). */
 void func_00834800(DrawObjFull *obj) {
     ItemIds5 from = D_0083A228;
     ItemIds5 to = D_0083A238;
@@ -2193,7 +2193,7 @@ void func_00834800(DrawObjFull *obj) {
             if (!(D_003967D0[slots[j]].unk24 < (s16)ItemSlot_GetFullCount(slots[j]))) {
                 continue;
             }
-            if ((s16)func_00583880(slots[i], slots[j]) != 3) {
+            if ((s16)Item_GetCombineKind(slots[i], slots[j]) != 3) {
                 continue;
             }
             r = func_00834E60(obj, slots[i], slots[j]);
@@ -2216,7 +2216,7 @@ extern ItemIds6 D_0083A248;     /* (character 3) what goes with her item 0x195 *
 void Char_TidyItems(DrawObjFull *obj);
 
 /* The partner combines items its character knows how to: character 3's 0x195 (with
-   D_0083A248's, some only hurt or ...), character 4's 0x19A and pairs func_00583880 rates,
+   D_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item_GetCombineKind rates,
    character 7's 0x12C with 0x12E (in her extra slots). */
 void func_00834A20(DrawObjFull *obj);
 #ifdef NON_MATCHING   /* first draft: registers and loop layout */
@@ -2283,7 +2283,7 @@ void func_00834A20(DrawObjFull *obj) {
                 }
                 b = y;
                 ok = 0;
-                switch ((s16)func_00583880(a, y)) {
+                switch ((s16)Item_GetCombineKind(a, y)) {
                 case 0x11:
                     ok = 1;
                     break;
@@ -2500,7 +2500,7 @@ s32 func_00833C90(DrawObjFull *obj, u8 item, u8 *at) {
         for (i = 0; i < n; i++) {
             u8 *p = &slots[i];
 
-            if (*p != 0 && (s16)func_00583880(item, *p) == 2 && count < D_003967D0[*p].unk24) {
+            if (*p != 0 && (s16)Item_GetCombineKind(item, *p) == 2 && count < D_003967D0[*p].unk24) {
                 count = D_003967D0[*p].unk24;
                 best = *p;
             }
@@ -2551,13 +2551,13 @@ s32 func_00833C90(DrawObjFull *obj, u8 item, u8 *at) {
 }
 #endif
 
-s8 func_00581230(u8 item, u8 who);
+s8 ItemSlot_PickUp(u8 item, u8 who);
 s8 func_005816C0(u8 item, u8 at);
 s8 func_005818B0(u8 item, u8 at);
 void Char_AddItem(DrawObjFull *obj, u8 slot);
 void Char_AddExtraItem(DrawObjFull *obj, u8 slot);
 u8 Char_GetItemPlace(DrawObjFull *obj, u8 slot);
-void func_00581560(u8 slot);
+void ItemSlot_PutAway(u8 slot);
 s32 func_001AF540(DrawObjFull *o);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 extern u16 D_0038968E[];        /* (file notes) items taken from others */
@@ -2574,7 +2574,7 @@ s32 func_008341F0(DrawObjFull *obj, u8 item, u8 at) {
     u8 k;
 
     if (at == 0) {
-        if ((s8)func_00581230(item, obj->kind) == 1) {
+        if ((s8)ItemSlot_PickUp(item, obj->kind) == 1) {
             Char_AddItem(obj, item);
             if (own != 0) {
                 p = &D_00476DD0[own - 1];
@@ -2595,7 +2595,7 @@ s32 func_008341F0(DrawObjFull *obj, u8 item, u8 at) {
             obj->unkC7C = 0;
             obj->unkCA8 = 0;
         }
-        func_00581560(at);
+        ItemSlot_PutAway(at);
         if (own == 0) {
             if ((s8)func_005816C0(item, at) == 1) {
                 if (obj->unkB98 == 6) {
@@ -2631,7 +2631,7 @@ s32 func_008341F0(DrawObjFull *obj, u8 item, u8 at) {
 #endif
 s32 func_008344E0(DrawObjFull *obj, u8 item, u8 at);
 s32 func_00834630(DrawObjFull *obj, u8 item, u8 at);
-void func_005810E0(u8 item, u8 who);
+void ItemSlot_Release(u8 item, u8 who);
 
 /* The partner does what it picked up item for (how: 1 take it, 2 with at, 3, 4 ...), then the
    reservations go; func_008360B0 if it did. */
@@ -2661,10 +2661,10 @@ s32 func_008340C0(DrawObjFull *obj, u8 item, u8 at, s8 how) {
         break;
     }
     if (item != 0) {
-        func_005810E0(item, 0xFF);
+        ItemSlot_Release(item, 0xFF);
     }
     if (at != 0) {
-        func_005810E0(at, 0xFF);
+        ItemSlot_Release(at, 0xFF);
     }
     if ((s8)r != 0) {
 #ifdef VERSION_F2
@@ -2702,7 +2702,7 @@ extern RangeBits D_0083A290;    /* per rounds left (0-3): bit character * 4 + ra
 extern s16 D_0083A1F0[];         /* per character: the range to keep from its enemy */
 extern s8 D_0023B980[8];        /* per character: rounds below which to reload with the enemy near */
 /* Ammunition for the weapon in slot w when it isn't full: the fullest other weapon of its kind
-   (func_00583880 12) with more in it, else the fullest box that loads it (1 or 0x16); 0 none. */
+   (Item_GetCombineKind 12) with more in it, else the fullest box that loads it (1 or 0x16); 0 none. */
 u8 func_00836490(DrawObjFull *obj, u8 w);
 #ifdef VERSION_F2
 s32 func_007E8AD0(DrawObjFull *obj, u8 w);     /* (File 2) */
@@ -2743,7 +2743,7 @@ u8 func_00836490(DrawObjFull *obj, u8 w) {
         if (*p != 0 && *p != w) {
             e = &D_003967D0[*p];
             if (e != NULL && e->active != 0) {
-                s16 c = func_00583880(w, *p);
+                s16 c = Item_GetCombineKind(w, *p);
                 if (c == 12 && have < e->unk24 && most < e->unk24) {
                     gun = *p;
                     most = e->unk24;
@@ -4469,7 +4469,7 @@ s32 func_0082A1C0(DrawObjFull *obj) {
     return r;
 }
 
-s32 func_00637810(DrawObjFull *obj, u8 item);
+s32 Char_StartPickUp(DrawObjFull *obj, u8 item);
 
 s32 func_0082B870(DrawObjFull *obj, s32 sw);
 void func_0082BB30(DrawObjFull *obj, s32 how);
@@ -4548,7 +4548,7 @@ void func_0082B5C0(DrawObjFull *obj) {
         r = func_0082B870(obj, -2);
         if ((u16)((u16)((u16)obj->unk92 - obj->unk1038) + 0x4000) < 0x8000) {
             r = -1;
-            if (func_00637810(obj, obj->unk1090) == 0) {
+            if (Char_StartPickUp(obj, obj->unk1090) == 0) {
                 obj->unk1008[0]++;
             }
         }
@@ -4715,14 +4715,14 @@ s16 func_00346C50(const f32 *a, const f32 *b);
 /* The partner's controls for this frame by how it should turn (func_0082B870's: 0 walk the
    stick toward unk1038, 1/2 press, 3 turn, 4 turn and step; -1 nothing). */
 void func_0082BB30(DrawObjFull *obj, s32 how);
-s32 func_00637810(DrawObjFull *obj, u8 item);
+s32 Char_StartPickUp(DrawObjFull *obj, u8 item);
 
-/* Thinking step: (0) until func_00637810 says no for item unk1090 (then step 0), and on to 1 at
+/* Thinking step: (0) until Char_StartPickUp says no for item unk1090 (then step 0), and on to 1 at
    motion 9; (1) step 0 once out of motion 9; each frame func_0082BB30. */
 void func_0082B1C0(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
-        if (func_00637810(obj, obj->unk1090) != 0) {
+        if (Char_StartPickUp(obj, obj->unk1090) != 0) {
             func_0082A690(obj, 0);
             return;
         }
@@ -4739,13 +4739,13 @@ void func_0082B1C0(DrawObjFull *obj) {
     func_0082BB30(obj, -1);
 }
 
-s32 func_00637510(DrawObjFull *obj, u8 item);
+s32 Char_StartUseItem(DrawObjFull *obj, u8 item);
 
-/* Thinking step: the same with func_00637510 and motion 0x17, without func_0082BB30. */
+/* Thinking step: the same with Char_StartUseItem and motion 0x17, without func_0082BB30. */
 void func_0082B260(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
-        if (func_00637510(obj, obj->unk1090) != 0) {
+        if (Char_StartUseItem(obj, obj->unk1090) != 0) {
             func_0082A690(obj, 0);
             return;
         }
@@ -5015,7 +5015,7 @@ s32 func_00823B90(DrawObjFull *obj);
 s32 func_00829B70(DrawObjFull *obj, Zone **out);
 f32 func_00191950(u32 a);
 void flvecRotY(f32 *v, f32 angle);
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s32 func_00822EC0(DrawObjFull *obj, DrawObjFull *player, s32 a);
 extern s8 *D_00839200[];        /* per remark: the chance (in 100) per character */
 typedef struct {
@@ -5133,7 +5133,7 @@ void func_00822520(DrawObjFull *obj) {
             v[0] += obj->unk38[0];
             v[1] += 10.0f + obj->unk38[1];
             v[2] += obj->unk38[2];
-            if (func_00549860(obj->unk38, v, 0x1FFFF, 0, &hit) != 0) {
+            if (Coll_IsBlockedOnGrid0(obj->unk38, v, 0x1FFFF, 0, &hit) != 0) {
                 obj->unk10A4++;
                 if (obj->unk10A4 >= 150) {
                     obj->unk10A4 = 0;
@@ -6394,7 +6394,7 @@ s32 func_0082A2F0(f32 *from, f32 *to, u16 *hit) {
     a[1] += 10.0f;
     b[1] = a[1];
     b[1] += 10.0f;
-    if (func_00549860(a, b, 0x1FFFF, 0, (s32 *)hit) != 0) {
+    if (Coll_IsBlockedOnGrid0(a, b, 0x1FFFF, 0, (s32 *)hit) != 0) {
         switch (*hit) {
         case 0x4:
         case 0x10:
@@ -6889,7 +6889,7 @@ s32 func_0060F2D0(DrawObjFull *obj, DrawObjFull *t);
 s32 func_0082EEB0(DrawObjFull *obj);
 s32 func_0082F510(DrawObjFull *obj);
 s32 func_0082F7E0(DrawObjFull *obj);
-s32 func_0062DA50(DrawObjFull *t, DrawObjFull *obj, s32 mode);
+s32 Char_IsInFrontOf(DrawObjFull *t, DrawObjFull *obj, s32 mode);
 void func_008358D0(DrawObjFull *obj, u8 item);
 s32 func_00835BD0(DrawObjFull *obj, u8 item);
 s32 func_006375B0(DrawObjFull *obj, u8 item, u8 at);
@@ -6899,7 +6899,7 @@ s8 func_00835B00(DrawObjFull *obj);
 s32 func_00583140(u8 a, u8 b, s32 c);
 s32 func_00581A00(u8 item, DrawObjFull *obj);
 s16 Char_GetHeldWeaponKind(DrawObjFull *o);
-void func_005813A0(u8 i);
+void ItemSlot_ShowInHand(u8 i);
 s32 func_00832C20(DrawObjFull *obj, s32 id, s32 variant, s32 place, u8 *idx, s8 *na, s8 *nb, F3 *pa,
                   F3 *pb, u8 *used, s32 reverse, s32 noPaths);
 
@@ -8644,14 +8644,14 @@ s32 func_0082EEB0(DrawObjFull *obj) {
         obj->unk1040 = D_00306590.unkC ? 0x1C2 : 0x384;
         obj->unk1044 = 0;
         if (func_00832370(obj)) {
-            if (!func_0062DA50(obj->unk1068, obj, 1)) {
+            if (!Char_IsInFrontOf(obj->unk1068, obj, 1)) {
                 obj->unkFFC[2] = 1;
             } else if (obj->unk104C[4] >= 2) {
                 obj->unkFFC[2] = 1;
             } else {
                 obj->unkFFC[2] = 2;
             }
-        } else if (!func_0062DA50(obj->unk1068, obj, 1)) {
+        } else if (!Char_IsInFrontOf(obj->unk1068, obj, 1)) {
             obj->unkFFC[2] = 3;
         } else if (obj->unk104C[4] >= 2) {
             obj->unkFFC[2] = 3;
@@ -9766,11 +9766,11 @@ void func_00831DD0(DrawObjFull *obj) {
     }
 }
 
-/* The partner's score: by func_005C6170 and Player_GetVirusLevel, its status bits 1 and 2 and the item in hand. */
+/* The partner's score: by Player_GetHealthLevel and Player_GetVirusLevel, its status bits 1 and 2 and the item in hand. */
 s32 func_00831E30(DrawObjFull *obj) {
     s32 v = 0;
 
-    v += D_00839AF0[func_005C6170(obj->kind)];
+    v += D_00839AF0[Player_GetHealthLevel(obj->kind)];
     v += D_00839B00[Player_GetVirusLevel(obj->kind)];
     if (obj->unkBA0 & 2) {
         v += D_00839B10[0];
@@ -9835,7 +9835,7 @@ s32 func_008330E0(DrawObjFull *obj) {
     return 0;
 }
 
-/* Whether the partner can take room item `item` (ours or free, in reach of func_00562C80): func_00833530's
+/* Whether the partner can take room item `item` (ours or free, in reach of Item_CanTake): func_00833530's
    result (2: then func_00833740's); at gets where it goes. */
 s32 func_008333F0(DrawObjFull *obj, u8 item, u8 *at) {
     ItemSlot *it;
@@ -9867,7 +9867,7 @@ s32 func_008333F0(DrawObjFull *obj, u8 item, u8 *at) {
     } else if (obj->unk1E2 != D_00306590.unk1C) {
         return 0;
     }
-    if (!func_00562C80(obj->kind, item)) {
+    if (!Item_CanTake(obj->kind, item)) {
         return 0;
     }
     r = (s8)func_00833530(obj, item, at);
@@ -9888,14 +9888,14 @@ void func_008358D0(DrawObjFull *obj, u8 item) {
 #endif
     obj->unkC7F = item;
     if (obj->unkC7C != 0) {
-        func_00581560(obj->unkC7C);
+        ItemSlot_PutAway(obj->unkC7C);
         obj->unkC7C = 0;
         obj->unkCA8 = 0;
     }
     if (item != 0 && old != item) {
         obj->unkC7C = obj->unkC7F;
         D_003967D0[obj->unkC7C].owner = obj->type == 0 ? obj->kind + 1 : obj->unkBB4 + 5;
-        func_005813A0(obj->unkC7C);
+        ItemSlot_ShowInHand(obj->unkC7C);
         obj->unkCA8 = Char_GetHeldWeaponKind(obj);
     }
 }
@@ -10038,7 +10038,7 @@ u8 func_00836050(u8 item) {
     return score;
 }
 
-/* The rounds the partner carries that go with item (func_00583880 1 or 12). */
+/* The rounds the partner carries that go with item (Item_GetCombineKind 1 or 12). */
 s16 func_008363A0(DrawObjFull *obj, u8 item) {
     u8 slots[8];
     s32 i;
@@ -10055,7 +10055,7 @@ s16 func_008363A0(DrawObjFull *obj, u8 item) {
 
     for (i = 0; i < n; i++) {
         if (slots[i] != 0 && slots[i] != item) {
-            k = func_00583880(item, slots[i]);
+            k = Item_GetCombineKind(item, slots[i]);
             if (k == 1 || k == 0xC) {
                 sum += D_003967D0[slots[i]].unk24;
             }
@@ -10494,7 +10494,7 @@ s32 func_008344E0(DrawObjFull *obj, u8 item, u8 at) {
         return 0;
     }
     own = D_003967D0[item].owner;
-    if ((s8)func_00581230(item, obj->kind) == 1) {
+    if ((s8)ItemSlot_PickUp(item, obj->kind) == 1) {
         Char_AddExtraItem(obj, item);
         r = 1;
         if (own != 0) {

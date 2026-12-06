@@ -1,6 +1,8 @@
 /* DEMO.BIN, File 2 only: helpers of its list screens (from 0x551FC0 on): picked lists, unlock files, saved
    options and music. */
 #include "common.h"
+#include "demopages.h"
+void *memset(void *p, s32 c, u32 n);
 #include "options.h"
 
 /* The unlock files (D_0035A080, id 999 ends them). */
@@ -34,7 +36,12 @@ typedef struct {
     u8 unk0[4];
     void *unk4;
     s8 step;                /* 0x8 */
-} ScreenWork;
+    u8 unk9[0x8F8 - 9];
+    u8 unk8F8[0x871C - 0x8F8];  /* 0x8F8 */
+    s32 unk871C;            /* 0x871C */
+    s32 unk8720;            /* 0x8720 */
+    u8 unk8724[0xAD00 - 0x8724];
+} ScreenWork;                /* 0xAD00 */
 
 extern ScreenWork *D_0024B080;
 extern s32 D_0024B084;
@@ -47,7 +54,7 @@ void func_001AD420(s32 n);
 void func_0054BDB0(void *items, void *font, s32 n, u32 color);
 extern SavedOptions *D_0023BE40;
 extern u8 *D_0023BE34;
-extern s8 *D_0024B090;
+extern DemoPages *D_0024B090;
 extern u8 D_00569AC0[];
 extern u8 D_00569B30[];
 
@@ -58,6 +65,32 @@ void func_005548E0(void *w);
 void func_00560630(void);
 void func_00560730(void);
 void func_0054D050(void);
+
+extern u8 *D_0031381C[];
+extern u8 D_0030809A[];
+extern u8 D_00308071[];
+void func_001AE8E0(s32 a);
+s32 func_001D6FC0(u8 *p);
+void func_001D9290(s32 a, void *p, s32 n);
+void func_001D0440(s32 id);
+
+/* Makes the screen's work (0xAD00 bytes, 64-byte aligned past the loaded file), with task's pointer
+   and two saved values, and starts its textures. */
+void func_00551840(void *task) {
+    u8 *p;
+
+    func_001AE8E0(0);
+    p = D_0031381C[0];
+    p += func_001D6FC0(p);
+    p = (u8 *)(((u32)p + 0x3F) & ~0x3F);
+    memset(p, 0, sizeof(ScreenWork));
+    D_0024B080 = (ScreenWork *)p;
+    ((ScreenWork *)p)->unk4 = task;
+    func_001D9290(0, ((ScreenWork *)p)->unk8F8, 0x23);
+    ((ScreenWork *)p)->unk871C = D_0030809A[0];
+    ((ScreenWork *)p)->unk8720 = D_00308071[0];
+    func_001D0440(0x4200);
+}
 
 #ifdef NON_MATCHING   /* the address of the item list is formed in another order (3 instructions short) */
 /* Draws the list of kind k's first entry when its picture asks for one. */
@@ -86,7 +119,7 @@ void func_00551FC0(u8 *w, s32 k) {
 #endif
 
 /* Adds id to row's picked list unless it is there; full lists stay. */
-void func_005520A0(PickWork *w, s32 row, s32 id) {
+static void func_005520A0(PickWork *w, s32 row, s32 id) {
     s32 i;
     s32 *p;
 
@@ -251,11 +284,139 @@ void func_0055C710(void) {
 
 void func_00560350(void) {
     if ((s8)D_0023BE34[1] >= 2) {
-        if (D_0024B090[0] >= 3 && D_0024B090[0] < 11) {
+        if (D_0024B090->page >= 3 && D_0024B090->page < 11) {
             func_00560730();
         } else {
             func_00560630();
         }
+    }
+}
+
+/* The page screens' task, with its menu work after it. */
+typedef struct {
+    u8 unk0;
+    s8 sub;             /* 0x01 */
+    u8 unk2[0x18 - 2];
+    s32 unk18;          /* 0x18: the textures */
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    u8 unk28[8];
+    s32 unk30;
+    u8 unk34[0x58 - 0x34];
+    u16 pressed;        /* 0x58: buttons pressed */
+    u8 unk5A[0x228 - 0x5A];
+    u8 menu[0x624];     /* 0x228: D_0024B08C */
+} PageTask;
+
+typedef struct {
+    u8 unk0[0x20];
+    s32 unk20;
+    s32 unk24;
+    s32 unk28;
+    s32 unk2C;
+    u8 unk30[4];
+    s32 unk34;
+    u8 unk38[0x60 - 0x38];
+    s32 unk60;
+    u8 unk64[4];
+    s32 unk68;
+    u8 unk6C[0x15C - 0x6C];
+    s32 wait;           /* 0x15C */
+    u8 unk160[0x624 - 0x160];
+} PageMenu;
+
+extern PageMenu *D_0024B08C;
+extern f32 D_0024B098;
+extern f32 D_0024B09C;
+extern f32 D_00249198;
+extern f32 D_002491EC;
+extern u8 *D_003137FC[];
+void func_001B39B0(s32 n);
+void func_001AEC40(void (*fn)(void));
+void func_001AECB0(void (*fn)(void));
+void func_001BA7A0(s32 n);
+void func_001B6EF0(s32 id);
+void func_001DAC70(void);
+void flSndAllStop(void);
+void func_001BA870(void);
+void func_001DAC60(void);
+void func_001AEDF0(void);
+void func_005403B0(void *w);
+void func_0055F720(void);
+void func_005442B0(void);
+
+/* File 2's demo screen pages: sets its work up, runs the pages (func_0054C370) until page 100, then
+   goes back to the title; the background scrolls meanwhile. */
+void func_0054CBB0(PageTask *w) {
+    u16 pressed = w->pressed;
+
+    D_0024B098 += D_00249198;
+    if (D_0024B098 >= 512.0f) {
+        D_0024B098 -= 512.0f;
+    }
+    D_0024B09C += D_002491EC;
+    if (D_0024B09C >= 512.0f) {
+        D_0024B09C -= 512.0f;
+    }
+    switch (w->sub) {
+    case 0:
+        func_001B39B0(7);
+        D_0024B08C = (PageMenu *)w->menu;
+        memset(D_0024B08C, 0, sizeof(PageMenu));
+        D_0024B08C->unk20 = w->unk18;
+        D_0024B08C->unk24 = w->unk1C;
+        D_0024B08C->unk28 = w->unk20;
+        D_0024B08C->unk2C = w->unk24;
+        D_0024B08C->unk34 = w->unk30;
+        D_0024B08C->unk60 = 0;
+        D_0024B08C->unk68 = 0;
+        func_001AEC40(func_005442B0);
+        func_001AEC40(func_00560350);
+        func_001BA7A0(10);
+        D_0024B08C->wait = 10;
+        w->sub++;
+        break;
+    case 1:
+        if (--D_0024B08C->wait == 0) {
+            func_001DAC70();
+            func_001B6EF0(0);
+            D_0024B090 = (DemoPages *)D_003137FC[0];
+            memset(D_0024B090, 0, sizeof(DemoPages));
+            w->sub++;
+        }
+        break;
+    case 2:
+        D_0024B090->pressed = pressed;
+        func_0054C370(D_0024B090, w);
+        if (D_0024B090->page == 100) {
+            w->sub++;
+        }
+        break;
+    case 3:
+        func_001BA7A0(9);
+        D_0024B08C->wait = 10;
+        w->sub++;
+        break;
+    case 4:
+        if (--D_0024B08C->wait == 0) {
+            func_001AECB0(func_005442B0);
+            func_001AECB0(func_00560350);
+            func_001B39B0(6);
+            flSndAllStop();
+            func_001BA870();
+            func_001DAC60();
+            func_001AEDF0();
+            func_005403B0(w);
+            func_0055F720();
+            return;
+        }
+        break;
+    }
+    /* match: File 1 draws the page here once set up; File 2 draws from func_00560350, and only the
+       early return is left. */
+    if (w->sub < 2) {
+        return;
     }
 }
 
@@ -305,8 +466,6 @@ extern u8 D_0056B08C[];
 extern u32 D_002496B4;
 extern u8 D_00313867[];         /* (File 2's options, +0xC7) */
 char **func_001C1CA0(void);
-void func_005520A0(PickWork *w, s32 row, s32 id);
-s32 func_00552120(s32 n);
 void func_001AD470(void);
 void func_001BA7A0(s32 a);
 void func_001AEC40(void (*fn)(void));
@@ -397,6 +556,51 @@ void func_0055F4C0(void *unused, u16 pad) {
 }
 #endif
 
+extern s32 D_0028FCB0[];            /* the DMA channel and handler to remove */
+extern s32 D_0028FCB8[];
+extern s32 D_0024AC78;              /* the interrupt handler to remove */
+extern char D_0056C6F0[];           /* the program to load */
+extern char *D_002496D0;
+void func_001A83F0(void);
+void flPS2DmaWait(void);
+void sceGsSyncPath(s32 mode, u16 timeout);
+void func_001BF860(void);
+void flPADDestroy(void);
+void func_001BBAD0(void);
+void DIntr(void);
+void DisableDmac(s32 ch);
+void RemoveDmacHandler(s32 ch, s32 id);
+void DisableIntc(s32 ch);
+void RemoveIntcHandler(s32 ch, s32 id);
+void EIntr(void);
+void func_001A8430(void);
+void sceGsSyncVCallback(s32 fn);
+void sceCdInit(s32 mode);
+void sceSifExitCmd(void);
+void LoadExecPS2(const char *name, s32 argc, char **argv);
+
+/* Shuts the machine's services down and loads another program. */
+void func_0055F650(void) {
+    func_001AD470();
+    func_001A83F0();
+    flPS2DmaWait();
+    sceGsSyncPath(0, 0);
+    func_001BF860();
+    flPADDestroy();
+    func_001BBAD0();
+    DIntr();
+    DisableDmac(D_0028FCB0[0]);
+    RemoveDmacHandler(D_0028FCB0[0], D_0028FCB8[0]);
+    DisableIntc(0);
+    RemoveIntcHandler(0, D_0024AC78);
+    EIntr();
+    func_001A8430();
+    sceGsSyncVCallback(0);
+    sceCdInit(5);
+    sceSifExitCmd();
+    LoadExecPS2(D_0056C6F0, 2, &D_002496D0);
+}
+
 /* A page's boxes (six past page 10, else fifteen) and its title (func_001C0220 0x10). */
 void func_00560630(void) {
     Item12 *t = D_0056ADC0;
@@ -404,7 +608,7 @@ void func_00560630(void) {
     s32 i;
     s32 width;
 
-    if (D_0024B090[0] > 10) {
+    if (D_0024B090->page > 10) {
         for (i = 0; i < 6; i++, t++) {
             func_0054BFF0(t, 1, -1);
         }
@@ -443,8 +647,8 @@ void func_00560730(void) {
     func_001B4370(0);
     func_001B4380(0x80808080);
     func_0054BFF0(D_0056AE80, 0xF, -1);
-    if (D_0024B090[0] != 10) {
-        len = *(f32 *)(D_0024B090 + 0x2C);
+    if (D_0024B090->page != 10) {
+        len = D_0024B090->percent;
         if (len < 0.0f) {
             len = 0.0f;
         }
@@ -539,7 +743,7 @@ void func_00552250(RowWork *w) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* registers */
+#ifdef NON_MATCHING   /* the count pointer's registers (10 instructions) */
 /* Takes id out of row's picked list, closing the gap. */
 void func_00558FB0(PickWork *w, s32 row, s32 unused, s32 id) {
     s32 *count = &w->count[row];
@@ -549,18 +753,19 @@ void func_00558FB0(PickWork *w, s32 row, s32 unused, s32 id) {
 
     if (n > 0) {
         p = w->list[row];
-        for (i = 0; i < n; i++, p++) {
+        for (i = 0; i < n; p++, i++) {
             if (*p == id) {
                 break;
             }
         }
-        if (i != n) {
-            for (; i < n - 1; i++, p++) {
-                p[0] = p[1];
-            }
-            *p = -1;
-            (*count)--;
+        if (i == n) {
+            return;
         }
+        for (; i < n - 1; p++, i++) {
+            p[0] = p[1];
+        }
+        *p = -1;
+        (*count)--;
     }
 }
 #endif
@@ -627,31 +832,128 @@ s32 func_0055C190(void) {
     return 0;
 }
 
-/* Empties the pick lists and, unless step 0xA with nothing, lists the opened entries. */
-#ifdef NON_MATCHING   /* the original keeps its values in caller-saved registers: its callees were static */
-void func_00552160(PickWork *w) {
+extern u32 D_00311D40[];
+
+/* Flag n of D_00311D40. Static, as func_005520A0: func_00552160 keeps values in registers over both. */
+static u32 func_00552120(s32 n) {
+    u32 w = D_00311D40[n >> 5];
+
+    return w & (1 << (n % 32));
+}
+
+/* Empties the pick lists and, unless step 0xA with nothing, lists the opened entries. Static: func_00556020
+   keeps its mode in t4 over it. */
+static void func_00552160(PickWork *w) {
     UnlockWork *u = (UnlockWork *)w;
     s32 i;
     s32 j;
+    s32 n;
 
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 0x20; j++) {
-            w->list[i][j] = -1;
+            w->list[0][i * 0x20 + j] = -1;   /* match: the lists indexed as one array */
         }
         w->count[i] = 0;
     }
     u->nOpen = 0;
     if (u->step != 0xA || u->unk759C != 0) {
+        UnlockFile *files = D_0035A080;
+
         for (i = 0; i < 0x80; i++) {
             if (func_00552120(i) != 0) {
+                n = files[i].unk2[0];            /* match: read before the stores */
                 u->open[u->nOpen] = i;
                 u->nOpen++;
-                func_005520A0(w, D_0035A080[i].unk2[0], i);
+                func_005520A0(w, n, i);
             }
         }
     }
 }
-#endif
+
+/* The list screen's rows and counts (views of the screen work). */
+typedef struct {
+    u8 unk0[0x759C];
+    s32 unk759C;            /* 0x759C */
+    u8 unk75A0[0x790C - 0x75A0];
+    s32 unk790C;            /* 0x790C */
+    u8 unk7910[0x8B80 - 0x7910];
+    s32 unk8B80;            /* 0x8B80 */
+    u8 unk8B84[0xACF4 - 0x8B84];
+    s32 unkACF4;            /* 0xACF4 */
+} RowsWork;
+
+extern u8 D_00308076[];
+extern u8 D_00308078[];
+extern s16 D_00308080[];
+extern u8 D_00308088[];
+extern s16 D_0030808C[];
+extern s16 D_0030808E[];
+s32 func_00552060(u8 *w);
+
+/* Eight rows, and one more for the picked entries' total when there are any. */
+static inline void CountRows(PickWork *w) {
+    ((RowsWork *)w)->unk790C = 8;
+    if (func_00552060((u8 *)w) != 0) {
+        ((RowsWork *)w)->unk8B80 = ((RowsWork *)w)->unk790C;
+        ((RowsWork *)w)->unk790C++;
+    } else {
+        ((RowsWork *)w)->unk8B80 = -1;
+    }
+}
+
+/* Rebuilds the pick lists for mode (0 a plain count; 1-3 also take out the ids the options name, and id
+   0x5B from row 6 while unkACF4 is set), then counts the rows. */
+void func_00556020(PickWork *w, s32 mode) {
+    RowsWork *r = (RowsWork *)w;
+
+    func_00552160(w);
+    switch (mode) {
+    case 0:
+        r->unkACF4 = 0;
+        if (D_00308076[0] == 0) {
+            r->unk790C = 8;
+            r->unk8B80 = -1;
+        } else {
+            CountRows(w);
+        }
+        return;
+    case 1:
+        if (D_0030808C[0] == 0x5B) {
+            r->unkACF4 = 0;
+        }
+        if (D_00308080[0] != 0) {
+            func_00558FB0(w, D_00308078[0], 0, func_005553F0(w, D_00308080[0]));
+        }
+        if (r->unkACF4 != 0) {
+            func_00558FB0(w, 6, 0, func_005553F0(w, 0x5B));
+        }
+        break;
+    case 2:
+    case 3:
+        if (D_0030808E[0] == 0x5B) {
+            r->unkACF4 = 0;
+        }
+        if (D_00308080[0] != 0) {
+            func_00558FB0(w, D_00308078[0], 0, func_005553F0(w, D_00308080[0]));
+        }
+        if (D_0030808C[0] != 0) {
+            func_00558FB0(w, D_00308088[0], 0, func_005553F0(w, D_0030808C[0]));
+        }
+        if (r->unkACF4 != 0) {
+            func_00558FB0(w, 6, 0, func_005553F0(w, 0x5B));
+        }
+        break;
+    }
+    if (D_00308076[0] != 0) {
+        CountRows(w);
+        if (r->unk759C != 0) {
+            r->unk790C++;
+        }
+    } else {
+        r->unk790C = 8;
+        r->unk8B80 = -1;
+    }
+}
 
 /* The records screen's view of the screen work (D_0023BE40). */
 typedef struct {

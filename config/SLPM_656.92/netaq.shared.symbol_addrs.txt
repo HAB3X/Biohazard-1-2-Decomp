@@ -123,9 +123,9 @@ D_00825D2C = 0x007D7FAC;
 D_00825D34 = 0x007D7FB4;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
 D_00476FB2 = 0x0047BF12;
-func_005810A0 = 0x00585B80;
-func_005810E0 = 0x00585BE0;
-func_00581140 = 0x00585C40;
+ItemSlot_Reserve = 0x00585B80;
+ItemSlot_Release = 0x00585BE0;
+ItemSlot_IsReservedByOther = 0x00585C40;
 func_0067D060 = 0x0068AA40;
 func_0067D0C0 = 0x0068AA90;
 func_0067D110 = 0x0068AAE0;

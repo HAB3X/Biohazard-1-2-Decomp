@@ -116,7 +116,7 @@ typedef struct Thing {
     u8 padAAC[0xAEC - 0xAAC];
     u8 unkAEC[4]; /* 0xAEC */
     u8 padAF0[0xB1D - 0xAF0];
-    u8 unkB1D; /* 0xB1D: (func_00579C10) the candidate's number */
+    u8 unkB1D; /* 0xB1D: (Thing_TakeCandidateTarget) the candidate's number */
     u8 unkB1E; /* 0xB1E */
     u8 padB1F[0xB24 - 0xB1F];
     void *unkB24; /* 0xB24: a candidate target */

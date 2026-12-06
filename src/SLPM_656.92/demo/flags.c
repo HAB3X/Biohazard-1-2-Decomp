@@ -5,7 +5,6 @@ extern u32 D_003130D8[][5];     /* 0xA0 flags per row */
 extern u32 D_0031313C[][5];
 extern u32 D_00311D80[][2];
 extern u32 D_00311D58[];
-extern u32 D_00311D40[];
 
 /* A row's records (0x964 bytes): sixteen blocks of 0x90 bytes. */
 typedef struct {
@@ -56,12 +55,6 @@ u16 func_00551780(s32 row, s32 block, s32 i) {
 
 u32 func_005517C0(s32 n) {
     u32 w = D_00311D58[n / 32];
-
-    return w & (1 << (n % 32));
-}
-
-u32 func_00552120(s32 n) {
-    u32 w = D_00311D40[n >> 5];
 
     return w & (1 << (n % 32));
 }

@@ -334,7 +334,7 @@ void ItemSlot_UseOne(DrawObjFull *o, s32 slot) {
             if (e->unk24 <= 0) {
                 func_005C1430(o, slot);
                 Char_TidyItems(o);
-                func_005815C0(slot);
+                ItemSlot_UseUp(slot);
             }
         }
     }

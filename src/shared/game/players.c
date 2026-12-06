@@ -57,36 +57,36 @@ void func_00825E30(s32 a);
 void func_00822150(DrawObjFull *p, s32 a);
 void func_006B9BE0(u8 a);
 void func_006B9CC0(u16 scenario);
-void func_0061D7A0(DrawObjFull *p, s32 a);
+void Char_DoZoneAction(DrawObjFull *p, s32 a);
 void func_0064C620(DrawObjFull *p, s32 a);
-void func_005C5A90(DrawObjFull *p, s32 a);
-void func_00635920(DrawObjFull *p);
+void Char_DropHeldItems(DrawObjFull *p, s32 a);
+void Char_SaveStart(DrawObjFull *p);
 void func_0062E1E0(DrawObjFull *p, s32 a);
-void func_005A4490(DrawObjFull *p, s16 id, f32 a, f32 b);
+void Char_StartMotion(DrawObjFull *p, s16 id, f32 a, f32 b);
 void func_0055C4E0(DrawObjFull *p);
 void func_00556BD0(DrawObjFull *p);
 void func_005AEDB0(DrawObjFull *p);
 void func_00822290(void);
 void func_00822440(DrawObjFull *p);
 void func_00637B40(DrawObjFull *p);
-void func_005E9220(void *o);
+void Char_LinkFace(void *o);
 void func_001AFC60(DrawObjFull *p);
-void func_00637C60(DrawObjFull *p);
-void func_006399A0(void *o);
-s32 func_00632DC0(DrawObjFull *p);
-void func_0062CB30(void *o);
+void Player_StepHeldStill(DrawObjFull *p);
+void Player_Step(void *o);
+s32 Char_StepNetPush(DrawObjFull *p);
+void Char_UpdateMatrix(void *o);
 void func_0062CA30(void *o);
-void func_0062CD00(void *o);
+void Char_StepCollSphere(void *o);
 void func_0062CC50(void *o);
 void func_00346B90(void *o);
-s32 func_0067DA50(s8 *area, f32 *pos);
+s32 RoomObj_FindUnder(s8 *area, f32 *pos);
 void func_00633BC0(DrawObjFull *p);
-void func_005516D0(void *o);
+void Zone_CheckFloorSwitches(void *o);
 void func_00634670(void *o);
-void func_0062D2C0(void *o);
+void Char_UpdateHeldItem(void *o);
 void Char_ReadHeadTurn(DrawObjFull *p, s32 a);
-void func_0062F9B0(DrawObjFull *p, u8 mode);
-void func_005E9390(void *o);
+void Char_UpdateHeadLook(DrawObjFull *p, u8 mode);
+void Char_UpdateFace(void *o);
 s32 func_001AF540(DrawObjFull *p);
 void flMemcpy(void *dst, void *src, s32 size);
 
@@ -95,14 +95,14 @@ void Player_RoomStartOwn(DrawObjFull *p) {
     p->unk1E2 = D_00306590.unk1C;
     p->visible = 1;
     if (is_idle() == 1) {
-        func_005811A0();
+        ItemSlot_ClearAllReservations();
     }
     if (p->unkB98 == 2 && p->isNpc == 0) {
         func_006B9BE0(p->unkB98);
         func_006B9CC0(p->unk1E2);
     }
     if (p->unkAB8 != 0) {
-        func_0061D7A0(p, 1);
+        Char_DoZoneAction(p, 1);
         func_0064C620(p, 3);
         func_0064C620(p, 1);
         return;
@@ -126,13 +126,13 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             return;
         }
         if (p->unkBA0 & 0x4A0) {
-            func_005C5A90(p, 0);
+            Char_DropHeldItems(p, 0);
             p->unk54F = 0xA0;
             p->act[0] = 4;
             p->act[1] = 8;
             p->act[2] = 0;
             p->act[3] = 0;
-            func_00635920(p);
+            Char_SaveStart(p);
             p->unkBA0 |= 0x1000;
             func_0064C620(p, 1);
             return;
@@ -147,7 +147,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             p->act[1] = 0;
             p->act[2] = 0;
             p->act[3] = 0;
-            func_00635920(p);
+            Char_SaveStart(p);
             func_0064C620(p, 1);
             return;
         }
@@ -167,8 +167,8 @@ void Player_RoomStartOther(DrawObjFull *p) {
         p->act[1] = 0;
         p->act[2] = 1;
         p->act[3] = 0;
-        func_00635920(p);
-        func_005A4490(p, 0x2050, 0.0f, 0.0f);
+        Char_SaveStart(p);
+        Char_StartMotion(p, 0x2050, 0.0f, 0.0f);
         func_0055C4E0(p);
         return;
     }
@@ -183,7 +183,7 @@ void Player_RoomStartOther(DrawObjFull *p) {
             p->act[1] = 0;
             p->act[2] = 0;
             p->act[3] = 0;
-            func_00635920(p);
+            Char_SaveStart(p);
             return;
         }
     }
@@ -214,7 +214,7 @@ void Player_RoomStartOther(DrawObjFull *p) {
                 p->act[1] = 0;
                 p->act[2] = 0;
                 p->act[3] = 0;
-                func_00635920(p);
+                Char_SaveStart(p);
                 return;
             case 6:
             case 7:
@@ -395,22 +395,22 @@ void Players_Update(void) {
                 p->visible = 1;
             }
         }
-        func_005E9220(p);
+        Char_LinkFace(p);
         func_001AFC60(p);
         p->unkBA4 &= 0xFA9DFFFF;
         if (func_001AF510() == 1 && p->kind != D_0048BF60.unk1D) {
             memset(&p->ctrl, 0, sizeof(Ctrl));
         }
-        func_00637C60(p);
+        Player_StepHeldStill(p);
         func_00640410(p);
         if (func_00638990(p) != 0) {
-            func_0062CB30(p);
+            Char_UpdateMatrix(p);
             p->unk54A |= 4;
         } else {
             func_0062CA30(p);
-            func_0062CB30(p);
+            Char_UpdateMatrix(p);
         }
-        func_0062CD00(p);
+        Char_StepCollSphere(p);
         func_0062CC50(p);
         if (p->unkBA4 & 0x08000000) {
             p->unkBA4 &= ~0x08000000;
@@ -509,38 +509,38 @@ void Players_Update(void) {
                 p->visible = 1;
             }
         }
-        func_005E9220(p);
+        Char_LinkFace(p);
         func_001AFC60(p);
         p->unkBA4 &= 0xFA9DFFFF;
         if (func_001AF510() == 1 && p->kind != D_0048BF60.unk1D) {
             memset(&p->ctrl, 0, sizeof(Ctrl));
         }
-        func_00637C60(p);
-        func_006399A0(p);
-        if (func_00632DC0(p) != 0) {
-            func_0062CB30(p);
+        Player_StepHeldStill(p);
+        Player_Step(p);
+        if (Char_StepNetPush(p) != 0) {
+            Char_UpdateMatrix(p);
             p->unk54A |= 4;
         } else {
             func_0062CA30(p);
-            func_0062CB30(p);
+            Char_UpdateMatrix(p);
         }
-        func_0062CD00(p);
+        Char_StepCollSphere(p);
         func_0062CC50(p);
         if (p->unkBA4 & 0x08000000) {
             p->unkBA4 &= ~0x08000000;
             func_00346B90(p);
         }
-        if (func_0067DA50(&area, p->unk38) != 0) {
+        if (RoomObj_FindUnder(&area, p->unk38) != 0) {
             p->unkBA0 |= 0x4000;
             if (p->unkCB0 != area) {
-                func_0067D7C0(area, p->unkCB0);
+                RoomObj_MoveChar(area, p->unkCB0);
                 p->unkCB0 = area;
             }
-            p->unk170 += func_0067DAF0(p->unkCB0);
+            p->unk170 += RoomObj_GetLift(p->unkCB0);
             p->unk54A |= 1;
         } else {
             if ((p->unkBA0 & 0x4000) && !(p->unk54A & 2)) {
-                func_0067D7C0(-1, p->unkCB0);
+                RoomObj_MoveChar(-1, p->unkCB0);
                 p->unkCB0 = 0;
             }
             p->unkBA0 &= ~0x4000;
@@ -580,12 +580,12 @@ void func_00638850(void) {
         }
         p->unkBA4 &= ~0x80;
         if (p->unkBA0 & 0x80000000) {
-            func_0062D2C0(p);
+            Char_UpdateHeldItem(p);
         }
         if (p->unk1E2 != D_00306590.unk1C) {
             continue;
         }
-        func_005516D0(p);
+        Zone_CheckFloorSwitches(p);
         func_00634670(p);
         if (p->type == 0) {
             if (p->act[0] == 1 && !(p->unkBA0 & 0x80)) {
@@ -594,18 +594,18 @@ void func_00638850(void) {
                     if (p->act[1] != 0) {
                         Char_ReadHeadTurn(p, 1);
                     } else {
-                        func_0062F9B0(p, 1);
+                        Char_UpdateHeadLook(p, 1);
                     }
                     break;
                 case 1:
                 case 3:
                 case 25:
-                    func_0062F9B0(p, 1);
+                    Char_UpdateHeadLook(p, 1);
                     break;
                 case 2:
                     switch (p->unk520) {
                     default:
-                        func_0062F9B0(p, 1);
+                        Char_UpdateHeadLook(p, 1);
                         break;
                     case 0x2011:
                     case 0x2014:
@@ -621,7 +621,7 @@ void func_00638850(void) {
                 Char_ReadHeadTurn(p, 1);
             }
         }
-        func_005E9390(p);
+        Char_UpdateFace(p);
         if (func_001AF540(p) == 1 && !(p->unkBA0 & 4)) {
             D_00389650.dist += flAbs(*(f32 *)&p->unk4E4[2]);
             if (p->unkBA0 & 1) {

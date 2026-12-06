@@ -4,6 +4,7 @@
 #include "room.h"
 #include "object.h"
 #include "system.h"
+#include "game.h"
 #include "drawcb.h"
 
 /* SUBMAIN.BIN: setting up the in-game screen. */
@@ -704,30 +705,42 @@ void func_00344960(RoomPart *p, s32 *a) {
     flSetRenderState(0x6C, (u32)p->unk8F);
 }
 
-#ifdef NON_MATCHING   /* first draft */
+/* A room's model slot (at 0x60 in Room): texture slots and parts, as in Slot1468. */
+typedef struct {
+    u8 unk0[8];
+    u16 texId[0x400];   /* 0x008 */
+    RoomPart *parts;    /* 0x808 */
+} RoomModel;
+
+/* Draws a room's shown parts, group by group, each lit at its group's place, with its textures and
+   through its own matrix (or the override pointer's), moved by the room's offset. */
 void func_003421D0(void *obj) {
     Room *r = obj;
+    RoomModel *model;
     s32 g;
     s32 j;
     s32 k;
     s32 part;
-    u8 f;
+    u8 *first;
+    u8 *count;
     RoomPart *p;
     Mat44 m;
 
     if (r->visible == 0) {
         return;
     }
+    model = (RoomModel *)&r->unk20[0x40];
     func_00344FF0();
     for (g = 0; g < r->nGroups; g++) {
         func_00680AB0((f32 *)&D_00470090.groupPos[g], D_00470090.groupArg[g]);
-        for (j = 0; j < r->groupCount[g]; j++) {
-            part = r->groupFirst[g] + j;
-            f = r->partFlags[part];
-            if (!(f & 1) || (f & 0x80)) {
+        first = &r->groupFirst[g];
+        count = &r->groupCount[g];
+        for (j = 0; j < *count; j++) {
+            part = *first + j;
+            if (!(r->partFlags[part] & 1) || (r->partFlags[part] & 0x80)) {
                 continue;
             }
-            p = &r->parts[part];
+            p = &model->parts[part];
             if (p->model == -1 || p->model == 0) {
                 continue;
             }
@@ -738,18 +751,16 @@ void func_003421D0(void *obj) {
             }
             flmatAddTrans2(&m, D_00470090.offset);
             flSetRenderState(0x1A, (u32)&m);
-            p = &r->parts[part];
-            if (p->unk88 != 0) {
-                func_00344960(p, &r->unk920[part]);
+            if (model->parts[part].unk88 != 0) {
+                func_00344960(&model->parts[part], &r->unk920[part]);
             }
-            for (k = 0; k < r->parts[part].nTex; k++) {
-                flSetRenderState(0x3A + k, (u32)D_004BEEF0[r->texId[r->parts[part].tex[k]]]);
+            for (k = 0; k < model->parts[part].nTex; k++) {
+                flSetRenderState((u8)(k + 0x3A), (u32)D_004BEEF0[model->texId[model->parts[part].tex[k]]]);
             }
-            func_0018BC50(r->parts[part].model, 0);
+            func_0018BC50(model->parts[part].model, 0);
         }
     }
 }
-#endif
 
 extern u8 D_003AEF74[];         /* (GAME.BIN) */
 extern u8 D_0048AEA0[];
@@ -985,7 +996,7 @@ s32 func_00347BB0(DrawObjFull *o);
 void func_00348880(u16 a);
 s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q);
 s32 flPS2SendRenderState_ALPHA(s32 flags, s32 ctx);
-extern u16 D_003062CC;          /* (Scene) */
+extern u16 D_003062CC[];          /* (Scene) */
 
 void func_003475C0(void *obj);
 extern f32 D_003062C0[3];       /* (Scene) */
@@ -1004,10 +1015,85 @@ s32 func_00347830(void *obj) {
     return 0;
 }
 
-#ifdef NON_MATCHING   /* first draft */
+/* The effect requests queued this frame, each drawn as its object's drop shadow at its point. */
+#define DRAW_EFFECT_REQS()                          \
+    for (i = 0; i < D_0023BCD4; i++) {              \
+        e = &D_0035C8D0[i];                         \
+        obj = e->obj;                               \
+        if (obj != 0) {                             \
+            e->obj = 0;                             \
+            D_0035C8C0[0] = e->x;                   \
+            D_0035C8C0[1] = e->y;                   \
+            D_0035C8C0[2] = e->z;                   \
+            D_0035C8C0[3] = 1.0f;                   \
+            func_00347BB0((DrawObjFull *)obj);      \
+        }                                           \
+    }
+
+/* Ends the packet begun at start (a DMA tag, VIF NOPs and a GIF tag over what was added) and queues it. */
+#define SEND_EFFECT_PACKET()                                                            \
+    if (D_0023BCF4 < D_0023BCF8) {                                                      \
+        n = (s32)(D_0023BCF8 - D_0023BCF4) / 16 - 1;                                    \
+        ((u64 *)D_0023BCF4)[0] = (u32)((n + 0x70000000) | 0x80000000);                  \
+        ((u32 *)D_0023BCF4)[2] = 0x13000000;                                            \
+        ((u32 *)D_0023BCF4)[3] = n | 0x50000000;                                        \
+        ((u64 *)D_0023BCF4)[2] = (u32)(n - 1) | (0x8000 | ((u64)0x10000000 << 32));     \
+        ((u64 *)D_0023BCF4)[3] = 0xE;                                                   \
+        flPS2DmaAddQueue(start & 0x0FFFFFFF, &flPs2VIF1Control);                        \
+        flPS2SendRenderState_ALPHA(flSystemRenderOperation, 2);                         \
+    }
+
+#ifdef VERSION_F2
+extern s32 D_002821A4[];        /* (nonzero: nothing is drawn) */
+extern s32 D_0024B004;          /* which of File 2's two packet areas this frame builds in */
+void func_003479A0(void);
+
+/* Once a frame: draws the queued effects into a packet of their own and queues it. File 2 builds it in one
+   of two areas in turn, and in in-game state 2 draws with nothing queued too. (File 2's options sit 0x10
+   higher from here on: its unk45 and unk4C are at 0x55 and 0x5C.) */
 void func_003479E0(void) {
-    u32 start;
     s16 i;
+    u32 start;
+    EffectReq *e;
+    s32 obj;
+    s32 n;
+
+    if ((&D_00306590.unk45)[0x10] == 1 && D_002821A4[0] == 0) {
+        if (D_00306590.unk10[2] != 0) {
+            D_0024B004 = 0;
+            func_003479A0();
+            return;
+        }
+        if (D_0048BF60.state == 2 || D_0023BCD4 != 0) {
+            if (D_0048BF60.state != 4 || (u32)D_0048BF60.step > 1) {
+                flSetRenderState(0x63, 0x10000);
+                D_0023BCE8 = 0x1C0;
+                D_0023BCE4 = 0;
+                D_0023BCE0 = 0;
+                D_0023BCEC = flPs2State.width;
+                D_0023BCF8 = D_0023BCF0 = D_0023BCF4 = D_00306590.rdtSize + ((u32)D_0024B004 << 18);
+                start = D_0023BCF4;
+                if (D_0023BCD4 != 0) {
+                    func_00348680();
+                    DRAW_EFFECT_REQS();
+                    D_0023BCD4 = 0;
+                    func_00348880(D_003062CC[0]);
+                } else if (D_0048BF60.state == 2) {
+                    func_00348680();
+                    func_00348880(D_003062CC[0]);
+                }
+                SEND_EFFECT_PACKET();
+            }
+            D_0024B004 ^= 1;
+            D_0023BCD4 = 0;
+        }
+    }
+}
+#else
+/* Once a frame: draws the queued effects into a packet of their own and queues it. */
+void func_003479E0(void) {
+    s16 i;
+    u32 start;
     EffectReq *e;
     s32 obj;
     s32 n;
@@ -1020,37 +1106,16 @@ void func_003479E0(void) {
     D_0023BCE4 = 0;
     D_0023BCE0 = 0;
     D_0023BCEC = flPs2State.width;
-    D_0023BCF4 = D_00306590.unk4C + (flPs2State.dispBuffer << 18);
+    /* match: the shift unsigned, so unk4C is loaded first */
+    D_0023BCF8 = D_0023BCF0 = D_0023BCF4 = D_00306590.unk4C + ((u32)flPs2State.dispBuffer << 18);
     start = D_0023BCF4;
-    D_0023BCF0 = D_0023BCF4;
-    D_0023BCF8 = D_0023BCF4;
     if (D_0023BCD4 != 0) {
         func_00348680();
-        for (i = 0; (u32)i < D_0023BCD4; i++) {
-            e = &D_0035C8D0[i];
-            obj = e->obj;
-            if (obj != 0) {
-                e->obj = 0;
-                D_0035C8C0[0] = e->x;
-                D_0035C8C0[1] = e->y;
-                D_0035C8C0[2] = e->z;
-                D_0035C8C0[3] = 1.0f;
-                func_00347BB0((DrawObjFull *)obj);
-            }
-        }
+        DRAW_EFFECT_REQS();
         D_0023BCD4 = 0;
-        func_00348880(D_003062CC);
+        func_00348880(D_003062CC[0]);
     }
-    if (D_0023BCF4 < D_0023BCF8) {
-        n = (s32)(D_0023BCF8 - D_0023BCF4) / 16 - 1;
-        ((u64 *)D_0023BCF4)[0] = (u32)((n + 0x70000000) | 0x80000000);
-        ((u32 *)D_0023BCF4)[2] = 0x13000000;
-        ((u32 *)D_0023BCF4)[3] = n | 0x50000000;
-        ((u64 *)D_0023BCF4)[2] = (u32)(n - 1) | (0x8000 | ((u64)0x10000000 << 32));
-        ((u64 *)D_0023BCF4)[3] = 0xE;
-        flPS2DmaAddQueue(start & 0x0FFFFFFF, &flPs2VIF1Control);
-        flPS2SendRenderState_ALPHA(flSystemRenderOperation, 2);
-    }
+    SEND_EFFECT_PACKET();
 }
 #endif
 
@@ -1073,6 +1138,79 @@ typedef struct {
     ShadowPart *parts;                      /* 0x1460 */
     ShadowPoint *points;                    /* 0x1464 */
 } ShadowModel;
+
+extern f32 D_0035D150[4];       /* the face's normal */
+extern f32 D_0035D160[4];       /* its edges */
+extern f32 D_0035D170[4];
+extern f32 D_0035D2D0[4];       /* its corners */
+extern f32 D_0035D2E0[4];
+extern f32 D_0035D2F0[4];
+void sceVu0OuterProduct(f32 *d, f32 *a, f32 *b);
+void sceVu0Normalize(f32 *d, f32 *s);
+
+/* The drop shadow's normals: at each of a strip's first four points, the normal of the face from it to the
+   point 4 on and the next of the four, stored 8 points on. */
+void func_003475C0(void *obj) {
+    DrawObjFull *o = obj;
+    s32 i;              /* match: this declaration order. */
+    ShadowPart *parts;
+    s32 j;
+    s32 k;
+    s32 n;
+    s32 base;
+    u16 *nstrips;
+    ShadowPoint *points;
+    ShadowPoint *a;
+    ShadowPoint *b;
+
+    parts = (*(ShadowModel **)&o->model)->parts;
+    points = (*(ShadowModel **)&o->model)->points;
+#ifdef VERSION_F2
+    if (parts == NULL || points == NULL) {
+        return;
+    }
+#endif
+    for (i = 0; i < 0x13; i++) {
+        nstrips = &parts[i].nstrips;
+        if (*nstrips != 0) {
+            base = parts[i].first;
+            for (j = 0; j < *nstrips; base += 0xD, j++) {
+                n = 0;
+                for (k = 0; k < 4; k++) {
+                    n++;
+                    if (n == 4) {
+                        n = 0;
+                    }
+                    a = &points[base + k];
+                    b = &points[base + n];
+                    D_0035D2D0[0] = a->v[0];
+                    D_0035D2D0[1] = a->v[1];
+                    D_0035D2D0[2] = a->v[2];
+                    D_0035D2E0[0] = a[4].v[0];
+                    D_0035D2E0[1] = a[4].v[1];
+                    D_0035D2E0[2] = a[4].v[2];
+                    D_0035D2F0[0] = b->v[0];
+                    D_0035D2F0[1] = b->v[1];
+                    D_0035D2F0[2] = b->v[2];
+                    D_0035D160[0] = D_0035D2E0[0] - D_0035D2D0[0];
+                    D_0035D160[1] = D_0035D2E0[1] - D_0035D2D0[1];
+                    D_0035D160[2] = D_0035D2E0[2] - D_0035D2D0[2];
+                    D_0035D170[0] = D_0035D2F0[0] - D_0035D2E0[0];
+                    D_0035D170[1] = D_0035D2F0[1] - D_0035D2E0[1];
+                    D_0035D170[2] = D_0035D2F0[2] - D_0035D2E0[2];
+                    D_0035D160[3] = 1.0f;
+                    D_0035D170[3] = 1.0f;
+                    sceVu0OuterProduct(D_0035D150, D_0035D160, D_0035D170);
+                    sceVu0Normalize(D_0035D150, D_0035D150);
+                    a[8].v[0] = D_0035D150[0];
+                    a[8].v[1] = D_0035D150[1];
+                    a[8].v[2] = D_0035D150[2];
+                }
+            }
+        }
+    }
+}
+
 
 extern u8 *D_0023BD00;
 extern u8 *D_0023BD10;

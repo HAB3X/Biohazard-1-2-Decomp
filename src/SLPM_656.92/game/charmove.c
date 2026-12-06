@@ -25,8 +25,8 @@ typedef void (*CharStep)(DrawObjFull *o);
     (o)->act[1] = 0; \
     (o)->act[2] = 1; \
     (o)->act[3] = 0; \
-    func_00635920(o); \
-    func_005A4490(o, 0x2050, 0.0f, 10.0f); \
+    Char_SaveStart(o); \
+    Char_StartMotion(o, 0x2050, 0.0f, 10.0f); \
     func_0055C4E0(o)
 
 #define DOOR_ROOT(o) \
@@ -66,13 +66,13 @@ extern void (*jtbl_006DECD0[])(DrawObjFull *o);    /* per action: after the step
 /* Moves a character by its velocity (0x4E4, in its own frame: through its rotation and its
    x/z scale, times its speed factor). */
 
-void func_00635920(DrawObjFull *o);
+void Char_SaveStart(DrawObjFull *o);
 
 /* Cindy's hanging bones (kind 7 in her first costume): two pairs, each hung from two points on
    bones 0 and 2 toward the matching points on the other one, and kept out of the capsules
    between bones 0-1 and 2-3. */
 
-/* Sets up the character's face for its expression table (as func_005E9220, with the other
+/* Sets up the character's face for its expression table (as Char_LinkFace, with the other
    links; online players by 0xFAC, the zombie forms by 0x54D). */
 
 /* The floor switches (zones of kind 0x85 whose switch is armed) a character steps on. */
@@ -127,21 +127,21 @@ void func_0055C4E0(DrawObjFull *o);
 /* Kinds 3-8 of action 1: walking (6), and walking while turning (7, 8). */
 /* Action 1, steps 3-5: walking (turning left 4, right 5), its motion 0x2003 at the walking speed. */
 
-/* Whether a player (not an NPC) is in func_0061D9A0's state. */
+/* Whether a player (not an NPC) is in Char_CheckZonesAndIdle's state. */
 
-/* Action 1/0x16: picking up item unkC7A (func_00637810): (0-2) the motion for its height (or a
+/* Action 1/0x16: picking up item unkC7A (Char_StartPickUp): (0-2) the motion for its height (or a
    carried one's), (3) until the frame it's taken, then asks for it (online: the server answers
    in unkB34, 4), (5) partners wait and take it (func_008340C0), players until func_005C3C70 says,
    (6) the rest of the motion, (7) back to standing. */
 
-/* Action 1/0x2F: taking item unkC7F in hand (func_00637510): (0) the motion, the item into the
+/* Action 1/0x2F: taking item unkC7F in hand (Char_StartUseItem): (0) the motion, the item into the
    hand (or put away if it's the one held), its effect's frames; (1) until the motion ends, then
    standing (or action 0x40 if asked). */
 
 /* Going through a door (func_00591160 set it up): (0) stands where it should,
-   (1-3) func_0063C1B0 until (4) the door motion (D_006E78F0 by unkAB9), (5) its root moves
+   (1-3) Char_StepToDoorSpot until (4) the door motion (D_006E78F0 by unkAB9), (5) its root moves
    start, (6) until the door opens (func_00540260) and the motion's done (then it's moved by the
-   root moves, func_00633D00), (7) the room change (online the partner waits, func_006373F0),
+   root moves, Char_StartColorFade), (7) the room change (online the partner waits, func_006373F0),
    then standing. */
 
 /* Character odds and ends run each frame. */

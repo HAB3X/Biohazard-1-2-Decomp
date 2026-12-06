@@ -70,6 +70,21 @@ int DeviceModuleInitialize_blocking(void) {
 extern u8 D_003183B0[], D_0031A3B0[], D_0031C3B0[];
 
 /* Sets up the peer-to-peer session's three message queues (8 KiB each) and clears its state. */
+#ifdef VERSION_F2
+void f2_func_001CC130(void);
+extern u8 aRecvBuff[], aSendBuff[], aRecvUserBuff[];     /* File 2's message buffers */
+
+void CngNetMcsP2PInit(CNGP2P *p) {
+    f2_func_001CC130();
+    CngNet_MSG_Init(&p->rxm, aRecvBuff, 0x2000);
+    CngNet_MSG_Init(&p->txm, aSendBuff, 0x2000);
+    CngNet_MSG_Init(&p->usrm, aRecvUserBuff, 0x2000);
+    p->state = 0;
+    p->id = -1;
+    p->ip[0] = 0;
+    p->x17C = 0;
+}
+#else
 void CngNetMcsP2PInit(CNGP2P *p) {
     CngNet_MSG_Init(&p->rxm, D_0031C3B0, 0x2000);
     CngNet_MSG_Init(&p->txm, D_0031A3B0, 0x2000);
@@ -79,6 +94,7 @@ void CngNetMcsP2PInit(CNGP2P *p) {
     p->ip[0] = 0;
     p->x17C = 0;
 }
+#endif
 
 /* Joins the session the server set up: the members in order, ourselves, and the mcs session on its socket. */
 // src: mh1-xbox CngSessionStart_online

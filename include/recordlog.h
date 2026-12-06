@@ -22,4 +22,25 @@ extern s16 D_0023BD30;          /* free */
 extern RecordNode *D_0023BD34;  /* last */
 extern RecordNode *D_0023BD38;  /* first */
 
+/* An entry of the saved record log: a RecordNode's values. */
+typedef struct {
+    u32 time;           /* 0x0 */
+    u16 id;             /* 0x4 */
+    u8 used;            /* 0x6 */
+    u8 unk7;
+    u16 unk8;
+    u16 unk10;          /* 0xA */
+    u16 unk12;          /* 0xC */
+    u16 unk14;          /* 0xE */
+} SavedRecord;          /* 0x10 */
+
+static inline void SaveRecordNode(SavedRecord *s, RecordNode *n) {
+    s->time = n->time;
+    s->id = n->id;
+    s->used = n->used;
+    s->unk10 = n->unk10;
+    s->unk12 = n->unk12;
+    s->unk14 = n->unk14;
+}
+
 #endif

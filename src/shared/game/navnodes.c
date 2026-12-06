@@ -29,7 +29,7 @@ void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *d, const void *s, u32 n);
 s8 Bone_InitTree(const f32 *pos, s8 group, s16 ang, s32 flags);
 s32 func_00346C50(const f32 *a, const f32 *b);
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s8 flGetHierarchySI(const f32 *pos, s8 group);
 s8 func_00602170(NavNode *n);
 
@@ -162,7 +162,7 @@ s8 Bone_InitTree(const f32 *pos, s8 group, s16 ang, s32 flags) {
         }
         d = flvecCalcDistance(n->pos, pos);
         if (d < bestd) {
-            if ((flags & 2) && func_00549860(n->pos, pos, -1, 0, &hit) != 0) {
+            if ((flags & 2) && Coll_IsBlockedOnGrid0(n->pos, pos, -1, 0, &hit) != 0) {
                 continue;
             }
             best = i;
@@ -335,7 +335,7 @@ s8 func_00602B40(u8 *o, s32 unused, f32 *out, f32 *a, f32 *b) {
         return -1;
     }
     if (from == to) {
-        if (func_00549860((f32 *)(o + 0x38), a, 0x20FFFF, 0, &hit) == 0) {
+        if (Coll_IsBlockedOnGrid0((f32 *)(o + 0x38), a, 0x20FFFF, 0, &hit) == 0) {
             *(Vec3 *)out = *(Vec3 *)a;
         } else {
             Nav_GetNodePos(out, to);
@@ -344,7 +344,7 @@ s8 func_00602B40(u8 *o, s32 unused, f32 *out, f32 *a, f32 *b) {
     }
     next = Nav_GetNextNode(from, to);
     Nav_GetNodePos(p, next);
-    if (func_00549860((f32 *)(o + 0x38), p, 0x20FFFF, 0, &hit) != 0) {
+    if (Coll_IsBlockedOnGrid0((f32 *)(o + 0x38), p, 0x20FFFF, 0, &hit) != 0) {
         next = from;
     }
     if (next == 0xFF) {
@@ -372,7 +372,7 @@ s8 func_00602CF0(u8 *o, f32 *out, f32 *a, f32 *b) {
         return -1;
     }
     if (from == to) {
-        if (func_00549860((f32 *)(o + 0x38), a, 0x20FFFF, 0, &hit) == 0) {
+        if (Coll_IsBlockedOnGrid0((f32 *)(o + 0x38), a, 0x20FFFF, 0, &hit) == 0) {
             *(Vec3 *)out = *(Vec3 *)a;
         } else {
             Nav_GetNodePos(out, to);
@@ -381,7 +381,7 @@ s8 func_00602CF0(u8 *o, f32 *out, f32 *a, f32 *b) {
     }
     next = Nav_GetNextNode(from, to);
     Nav_GetNodePos(p, next);
-    if (func_00549860((f32 *)(o + 0x38), p, 0x20FFFF, 0, &hit) != 0) {
+    if (Coll_IsBlockedOnGrid0((f32 *)(o + 0x38), p, 0x20FFFF, 0, &hit) != 0) {
         next = from;
     }
     if (next == 0xFF) {

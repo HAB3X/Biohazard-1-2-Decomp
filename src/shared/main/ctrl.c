@@ -42,12 +42,6 @@ s32 is_idle(void);
 extern s8 D_0023BB38[8];        /* per character: its pad */
 extern u8 D_0048BF7D[];         /* our player number */
 
-#ifdef VERSION_F2
-#define CTRL_IS_NPC(p) ((p)->unkB9C)    /* File 2 reads its computer-partner flag there */
-#else
-#define CTRL_IS_NPC(p) ((p)->isNpc)
-#endif
-
 extern u32 D_48C020[];          /* (SUBMAIN.BIN) menu buttons */
 
 /* Radians to the game's angle units (0x10000 a turn). */
@@ -198,7 +192,7 @@ void func_001AFC60(DrawObjFull *p) {
         }
     } else if (is_idle() == 0) {
         pad = D_0023BB38[p->kind];
-    } else if (CTRL_IS_NPC(p)) {
+    } else if (p->isNpc) {
         return;
     }
     n = pad;

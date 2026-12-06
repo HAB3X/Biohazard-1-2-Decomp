@@ -96,7 +96,7 @@ void func_001D3C30(u8 room, u8 a, u8 b);
 void func_001D3E40(u8 room, u8 a, u8 b);
 void func_001A97A0(u8 room, u8 a, u8 b);
 void func_001D56F0(u8 room, u8 a, u8 b);
-void func_006399A0(DrawObjFull *obj);
+void Player_Step(DrawObjFull *obj);
 void func_00341EB0(DrawObjFull *obj);
 void func_00637D30(DrawObjFull *obj, u16 npc);
 s16 Char_GetHeldWeaponKind(DrawObjFull *obj);
@@ -244,7 +244,7 @@ void func_00638C00(DrawObjFull *obj, u8 kind) {
         obj->unk6 = slot;
         obj->unkB98 = kind;
         obj->type = 0;
-        obj->update = func_006399A0;
+        obj->update = Player_Step;
         obj->draw = (void (*)(DrawObjFull *))func_00341EB0;
         obj->model = (ObjModel *)&D_0047F4D0[obj->kind];
         obj->unk30 = obj->unkB98;

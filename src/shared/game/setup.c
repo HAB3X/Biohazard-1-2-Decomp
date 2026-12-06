@@ -230,11 +230,11 @@ s32 sprintf(char *buf, const char *fmt, ...);
 u8 func_00688C10(void);
 void func_00689DF0(EnemySlot *s);
 void func_001B1DE0(void);
-void func_00561640(void);
-void func_00561970(u16 room);
-void func_00561B60(u16 room);
-void func_00561CE0(u16 room);
-void func_00562100(void);
+void ItemSlot_ClearAll(void);
+void Item_LoadPlacesOnline(u16 room);
+void Item_LoadPlacesOffline(u16 room);
+void Item_LoadRoomFile(u16 room);
+void Item_GiveNpcItems(void);
 s32 ItemSlot_TestFlags(u8 i, s32 mask);
 char *func_001C0020(s32 id);
 u32 strlen(const char *s);
@@ -242,7 +242,7 @@ void func_00574C40(s32 msg, u16 color, s32 mode);
 void func_00574E70(u16 color);
 void func_001B3720(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
 void func_00575030(SideJob *j);
-void func_0058A880(s32 a, SideJob *j, void (*fn)(SideJob *j));
+void Job_Hook(s32 a, SideJob *j, void (*fn)(SideJob *j));
 void DemoCameraRequest(s32 id, s32 bank);
 void func_0064F710(u8 type, s32 id);
 void func_0064F390(u8 i, s8 v);
@@ -644,13 +644,13 @@ void func_00561870(void) {
     s32 i;
     ItemSlot *e;
 
-    func_00561640();
+    ItemSlot_ClearAll();
     if (is_idle() == 1) {
-        func_00561B60(room);
+        Item_LoadPlacesOffline(room);
     } else {
-        func_00561970(room);
+        Item_LoadPlacesOnline(room);
     }
-    func_00561CE0(room);
+    Item_LoadRoomFile(room);
     if (is_idle() == 1 && (D_0048BF60.unkC6 & 1)) {
         for (i = 0, e = D_003967D0; i < 0x100; i++, e++) {
             if (e->active != 0 && e->unk6 != 0x20 && ItemSlot_TestFlags(i, 1) != 0 &&
@@ -659,7 +659,7 @@ void func_00561870(void) {
             }
         }
     }
-    func_00562100();
+    Item_GiveNpcItems();
 }
 
 void func_00574B40(void) {
@@ -711,7 +711,7 @@ void func_00574ED0(SideJob *j, s8 side) {
     j->timer = 0xF;
     D_0070E280[side][2] = 0x37;
     D_0070E280[side ^ 1][2] = 0x37;
-    func_0058A880(0, j, func_00575030);
+    Job_Hook(0, j, func_00575030);
 }
 
 /* The yes/no choice of job j: after its timer, up and down (or the 0x10 button) pick a side,
@@ -744,7 +744,7 @@ s8 func_00574F30(SideJob *j, s8 yes, s8 no) {
         }
     }
     D_00387650[0] = 1;
-    func_0058A880(0, j, func_00575030);
+    Job_Hook(0, j, func_00575030);
     return j->result;
 }
 

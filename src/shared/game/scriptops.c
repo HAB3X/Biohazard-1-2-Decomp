@@ -54,7 +54,7 @@ typedef struct {
     u8 unk50[0x78 - 0x50];
 } Unk3614F0;
 
-/* A message file's tables, found by func_005BD4C0. */
+/* A message file's tables, found by MsgFile_GetTables. */
 typedef struct {
     s32 unk0;           /* the file's word 0x20 */
     s32 n1;             /* 0x04: entries in t1 (0x18 bytes each) */
@@ -220,43 +220,43 @@ extern s8 D_003967B0[][4];
 extern PlacedView D_00395720[32];
 
 u32 *Script_SkipInstructions(u32 *pc, u32 n);
-void func_005403E0(s32 id, u8 arg);
-void func_00540450(s32 id, u8 arg);
+void EvFlag_PutAsOurs(s32 id, u8 arg);
+void EvFlag_PutAsScene(s32 id, u8 arg);
 void func_0058EB70(u8 a, u16 b);
 void func_0058EC30(f32 scale, s16 a, u8 b, s16 c);
-void func_0067FC90(u8 a);
-void func_0067FCD0(u8 a);
-void func_0067FE20(u8 a);
-void func_00562580(s16 a);
-void func_00562630(s16 a);
-void func_00562720(s16 a);
+void RoomLightSet_Select(u8 a);
+void RoomLightSet_LightOn(u8 a);
+void RoomLightSet_LightOff(u8 a);
+void ItemPlace_Restore(s16 a);
+void ItemPlace_Take(s16 a);
+void ItemPlace_Show(s16 a);
 void func_005627B0(s16 a);
-s8 func_00562840(s16 a);
-void func_005628C0(s16 a);
+s8 ItemPlace_IsTaken(s16 a);
+void Item_TakeFromHolder(s16 a);
 Unk584500 *ItemSlot_FindOwned(s16 id, s16 *out);
-void func_00562970(s16 a, s8 b);
-ItemSlot *func_005626B0(u16 owner, u16 id, s16 arg);
+void ItemPlace_SetGlint(s16 a, s8 b);
+ItemSlot *ItemSlot_NewOwned(u16 owner, u16 id, s16 arg);
 void Script_SkipElse(void);
 s32 Scr_IfFlagAB(u32 *args);
 void func_006ABBA0(void);
 void func_006ABD70(u8 a, u8 b, s32 c, s32 d);
-void func_005BF6E0(s16 unused);
+void Msg_ShowNext(s16 unused);
 void *memset(void *p, s32 c, u32 n);
-s32 func_005BCEA0(s32 mode);
+s32 Msg_LoadShown(s32 mode);
 s32 sprintf(char *s, const char *fmt, ...);
 void flMemcpy(void *dst, const void *src, s32 n);
-s32 func_005BD4C0(u8 *file, MsgFile *out);
+s32 MsgFile_GetTables(u8 *file, MsgFile *out);
 void func_005BF080(void);
 void func_005BF2A0(void);
 void func_005BF200(void);
 void func_001B3720(s32 a, s32 b, u8 *c, s16 d, s32 e, u8 *f);
 void func_001BA160(MsgAction *e);
 void func_00588D30(u8 slot, u8 kind, void (*fn)(Job *j), u8 player);
-DrawObjFull *func_006350A0(DrawObjFull *o);
+DrawObjFull *Char_GetLinked(DrawObjFull *o);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 void func_005D3F50(void *t);
 u8 func_00551690(u8 model);
-void func_00588E30(Job *j);
+void Job_Clear(Job *j);
 void FlagWord_Clear(s32 row, s32 bit, s32 col);
 void FlagWord_Set(s32 row, s32 bit, s32 col);
 void Char_AddExtraItem(DrawObjFull *p, u8 slot);
@@ -275,7 +275,7 @@ void func_001B2C80(void);
 s32 func_001B87F0(s32 n, s32 bgm, s32 c);
 void func_00540CC0(DrawObjFull *o, s32 a);
 void func_00589FB0(Job *j);
-void func_0058A880(s32 a, Job *j, void (*fn)(Job *j));
+void Job_Hook(s32 a, Job *j, void (*fn)(Job *j));
 void func_001AAB10(SpriteQuad *q);
 void func_001AEC40(void (*fn)(Job *j));
 void func_001AECB0(void (*fn)(Job *j));
@@ -331,7 +331,7 @@ s32 Scr_StopTimer(u32 *args) {
 }
 
 /* Op 0x07: on to the next routine */
-s32 func_0065B080(u32 *args) {
+s32 Scr_NextRoutine(u32 *args) {
     D_0048BE70.entry[CUR]++;
     D_0048BE70.pc[CUR] = D_0048BE70.base[CUR][D_0048BE70.entry[CUR]];
     return 1;
@@ -361,19 +361,19 @@ s32 Scr_IfEventFlag(u32 *args) {
 }
 
 /* Op 0x0A: back to the loop start */
-s32 func_0065B1C0(u32 *args) {
+s32 Scr_LoopBackAndYield(u32 *args) {
     D_0048BE70.pc[CUR] = D_0048BE70.loop[CUR];
     return 1;
 }
 
-/* Op 0x0B: args[0] 0: func_005403E0, 1: sets/clears a scene bit, 2: func_00540450 */
+/* Op 0x0B: args[0] 0: EvFlag_PutAsOurs, 1: sets/clears a scene bit, 2: EvFlag_PutAsScene */
 s32 Scr_FlagOp(u32 *args) {
     u32 n = args[1];
     u8 v = args[2];
 
     switch (args[0]) {
     case 0:
-        func_005403E0(n, v);
+        EvFlag_PutAsOurs(n, v);
         break;
     case 1:
         if (v == 0) {
@@ -383,7 +383,7 @@ s32 Scr_FlagOp(u32 *args) {
         }
         break;
     case 2:
-        func_00540450(n, v);
+        EvFlag_PutAsScene(n, v);
         break;
     }
     return 0;
@@ -409,26 +409,26 @@ s32 Scr_SetFlag(u32 *args) {
 }
 
 /* Op 0x0D. */
-s32 func_0065B3B0(u32 *args) {
+s32 Scr_NextRoutineAndYield(u32 *args) {
     D_0048BE70.entry[CUR]++;
     D_0048BE70.pc[CUR] = D_0048BE70.base[CUR][D_0048BE70.entry[CUR]];
     return 1;
 }
 
 /* Op 0x10. */
-s32 func_0065B420(u32 *args) {
+s32 Scr_CameraOn(u32 *args) {
     D_003AEF50[args[0]].unk34 = 1;
     return 0;
 }
 
 /* Op 0x11. */
-s32 func_0065B460(u32 *args) {
+s32 Scr_CameraOff(u32 *args) {
     D_003AEF50[args[0]].unk34 = 0;
     return 0;
 }
 
 /* Op 0x12. */
-s32 func_0065B490(u32 *args) {
+s32 Scr_AllCamerasOn(u32 *args) {
     Unk3AEF50 *p = D_003AEF50;
     s32 i;
 
@@ -445,7 +445,7 @@ s32 func_0065B4E0(u32 *args) {
 }
 
 /* Op 0x15. */
-s32 func_0065B510(u32 *args) {
+s32 Scr_ReleaseCamera(u32 *args) {
     u8 cur = D_003AEF50[0].cur;
 
     if (cur == *(u8 *)args) {
@@ -481,7 +481,7 @@ s32 func_0065B5F0(u32 *args) {
 }
 
 /* Op 0x17: if (D_003AEF50.unk3 == args[0]) is args[1] */
-s32 func_0065B660(u32 *args) {
+s32 Scr_IfCamera(u32 *args) {
     s32 a = args[0];
     s32 b = args[1];
 
@@ -494,63 +494,63 @@ s32 func_0065B660(u32 *args) {
 }
 
 /* Op 0x20. */
-s32 func_0065B6E0(u32 *args) {
-    func_0067FC90(*(u8 *)args);
+s32 Scr_SelectLightSet(u32 *args) {
+    RoomLightSet_Select(*(u8 *)args);
     return 0;
 }
 
 /* Op 0x23. */
-s32 func_0065B700(u32 *args) {
-    func_0067FCD0(*(u8 *)args);
+s32 Scr_LightOn(u32 *args) {
+    RoomLightSet_LightOn(*(u8 *)args);
     return 0;
 }
 
 /* Op 0x24. */
-s32 func_0065B720(u32 *args) {
-    func_0067FE20(*(u8 *)args);
+s32 Scr_LightOff(u32 *args) {
+    RoomLightSet_LightOff(*(u8 *)args);
     return 0;
 }
 
 /* Op 0x25. */
-s32 func_0065B740(u32 *args) {
+s32 Scr_AllLightsOn(u32 *args) {
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        func_0067FCD0(i);
+        RoomLightSet_LightOn(i);
     }
     return 0;
 }
 
 /* Op 0x30. */
-s32 func_0065B780(u32 *args) {
-    func_00562580(*(s16 *)args);
+s32 Scr_RestoreItem(u32 *args) {
+    ItemPlace_Restore(*(s16 *)args);
     return 0;
 }
 
 /* Op 0x31. */
-s32 func_0065B7A0(u32 *args) {
-    func_00562630(*(s16 *)args);
+s32 Scr_TakeItem(u32 *args) {
+    ItemPlace_Take(*(s16 *)args);
     return 0;
 }
 
 /* Op 0x32. */
-s32 func_0065B7C0(u32 *args) {
-    func_00562720(*(s16 *)args);
+s32 Scr_ShowItem(u32 *args) {
+    ItemPlace_Show(*(s16 *)args);
     return 0;
 }
 
 /* Op 0x33. */
-s32 func_0065B7E0(u32 *args) {
+s32 Scr_MakeItemArea(u32 *args) {
     func_005627B0(*(s16 *)args);
     return 0;
 }
 
-/* Op 0x34: if func_00562840(args[0]) */
-s32 func_0065B800(u32 *args) {
+/* Op 0x34: if ItemPlace_IsTaken(args[0]) */
+s32 Scr_IfItemTaken(u32 *args) {
     s16 a = *(s16 *)args;
 
     D_0048BE70.unk78[CUR]++;
-    if (func_00562840(a) == 0) {
+    if (ItemPlace_IsTaken(a) == 0) {
         Script_SkipFalseIf();
         return 2;
     }
@@ -559,12 +559,12 @@ s32 func_0065B800(u32 *args) {
 
 /* Op 0x35. */
 s32 func_0065B870(u32 *args) {
-    func_005628C0(*(s16 *)args);
+    Item_TakeFromHolder(*(s16 *)args);
     return 0;
 }
 
 /* Op 0x36: compares ItemSlot_FindOwned(args[0])->unk24 with args[1] (args[2]: ==, !=, >=, <=, <, >) */
-s32 func_0065B890(u32 *args) {
+s32 Scr_IfItemCount(u32 *args) {
     s16 v = *(s16 *)&args[1];
     s16 mode = *(s16 *)&args[2];
     s16 tmp;
@@ -618,12 +618,13 @@ s32 func_0065B890(u32 *args) {
 
 /* Op 0x37. */
 s32 func_0065BA00(u32 *args) {
-    func_00562970((s16)args[0], (s8)args[1]);
+    ItemPlace_SetGlint((s16)args[0], (s8)args[1]);
     return 0;
 }
 
-/* Op 0x38: puts effect args[1] on character args[0] */
-s32 func_0065BA30(u32 *args) {
+/* Op 0x38: makes item args[1] for character args[0] and adds it to the character's extra items (unkC84, or unkC88 for
+   items 400-420) */
+s32 Scr_GiveCharExtraItem(u32 *args) {
     s16 n = *(s16 *)&args[0];
     s16 id = *(s16 *)&args[1];
     s16 c = *(s16 *)&args[2];
@@ -634,7 +635,7 @@ s32 func_0065BA30(u32 *args) {
     if (n < 0 || id < 0) {
         return 0;
     }
-    e = func_005626B0(n, id, c);
+    e = ItemSlot_NewOwned(n, id, c);
     if (e == NULL) {
         return 0;
     }
@@ -662,8 +663,8 @@ s32 func_0065BA30(u32 *args) {
     return 0;
 }
 
-/* Op 0x39: puts effect args[1] on the character of kind args[0] */
-s32 func_0065BB60(u32 *args) {
+/* Op 0x39: as op 0x38, for every active character of kind args[0] */
+s32 Scr_GiveKindExtraItem(u32 *args) {
     s32 i;
     s16 id = *(s16 *)&args[1];
     s32 n;
@@ -680,7 +681,7 @@ s32 func_0065BB60(u32 *args) {
         if (obj->active == 0 || obj->unkB98 != kind) {
             continue;
         }
-        e = func_005626B0(n, id, arg);
+        e = ItemSlot_NewOwned(n, id, arg);
         if (e == NULL) {
             return 0;
         }
@@ -703,8 +704,8 @@ s32 func_0065BB60(u32 *args) {
     return 0;
 }
 
-/* Op 0x3A: puts effect args[1] on enemy args[0] */
-s32 func_0065BCB0(u32 *args) {
+/* Op 0x3A: makes item args[1] for enemy args[0] and adds it to the enemy's extra items (unk4C) */
+s32 Scr_GiveEnemyExtraItem(u32 *args) {
     s32 k;
     ItemSlot *e;
     s32 i;
@@ -716,7 +717,7 @@ s32 func_0065BCB0(u32 *args) {
     if (n < 0 || id < 0) {
         return 0;
     }
-    e = func_005626B0(n + 4, id, arg);
+    e = ItemSlot_NewOwned(n + 4, id, arg);
     if (e == NULL) {
         return 0;
     }
@@ -735,7 +736,7 @@ s32 func_0065BCB0(u32 *args) {
 }
 
 /* Queue an event message. */
-void func_005BF4C0(EventMsg *m) {
+void Msg_Queue(EventMsg *m) {
     D_003839B0[D_0023BD78].v[0] = m->v[0];
     D_003839B0[D_0023BD78].v[1] = m->v[1];
     D_003839B0[D_0023BD78].v[2] = m->v[2];
@@ -749,7 +750,7 @@ void func_005BF4C0(EventMsg *m) {
 }
 
 /* Op 0x62: a message (args[0..4]); a stock one when our character is in no state to (status 0x80) */
-s32 func_0065D090(u32 *args) {
+s32 Scr_Message(u32 *args) {
     EventMsg m;
 
     if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x80) {
@@ -773,7 +774,7 @@ s32 func_0065D090(u32 *args) {
         m.v[7] = 0;
         m.v[6] = 0;
         m.v[5] = 0;
-        func_005BF4C0(&m);
+        Msg_Queue(&m);
     }
     if (D_0048BF60.unkA7 != 0) {
         func_00635780(0);
@@ -783,7 +784,7 @@ s32 func_0065D090(u32 *args) {
 }
 
 /* Op 0xEA: if character kind args[0] is (args[1] 1) or isn't (0) one of the players */
-s32 func_0065F770(u32 *args) {
+s32 Scr_IfKindInGame(u32 *args) {
     u8 kind = *(u8 *)&args[0];
     u32 i;
     u8 v = *(u8 *)&args[1];
@@ -810,7 +811,7 @@ s32 Scr_Else(u32 *args) {
 }
 
 /* Op 0x155: if our character is (args[1] != 0) or isn't kind args[0] */
-s32 func_00661850(u32 *args) {
+s32 Scr_IfOurKind(u32 *args) {
     u8 kind = *(u8 *)&args[0];
     s32 v = args[1];
 
@@ -830,13 +831,13 @@ s32 func_00661850(u32 *args) {
 }
 
 #ifdef PLATFORM_PC
-u8 func_00634640(DrawObjFull *p, s32 a);
+u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 #else
-s32 func_00634640(DrawObjFull *p, s32 a);   /* (returns u8, but this file saw s32: no masking) */
+s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);   /* (returns u8, but this file saw s32: no masking) */
 #endif
 
 /* Op 0x150: if character args[0] (4: ours) is (args[2] != 0) or isn't player args[1], and alive */
-s32 func_00661320(u32 *args) {
+s32 Scr_IfPlayerInRoom(u32 *args) {
     s32 n = args[0];
     u16 id = args[1];
     s32 v = args[2];
@@ -846,11 +847,11 @@ s32 func_00661320(u32 *args) {
     }
     D_0048BE70.unk78[CUR]++;
     if (v != 0) {
-        if ((u8)func_00634640(&D_00476DD0[n], 0) == 0 && id == D_00476DD0[n].unk1E2) {
+        if ((u8)Char_IsOutOfGame(&D_00476DD0[n], 0) == 0 && id == D_00476DD0[n].unk1E2) {
             return 0;
         }
     } else {
-        if ((u8)func_00634640(&D_00476DD0[n], 0) != 0 || id != D_00476DD0[n].unk1E2) {
+        if ((u8)Char_IsOutOfGame(&D_00476DD0[n], 0) != 0 || id != D_00476DD0[n].unk1E2) {
             return 0;
         }
     }
@@ -858,8 +859,9 @@ s32 func_00661320(u32 *args) {
     return 2;
 }
 
-/* Op 0xE5: an if that's always true */
-s32 func_0065F2C0(u32 *args) {
+/* Op 0xE5: endif. It counts the depth up, not down; the skips only compare depths, so it does no
+   harm. */
+s32 Scr_EndIf(u32 *args) {
     D_0048BE70.unk78[CUR]++;
     return 0;
 }
@@ -920,7 +922,7 @@ s32 Scr_IfFlagAB(u32 *args) {
 }
 
 /* Op 0xEE: if D_0048BF60.unkBA compares with (byte) args[0] by (byte) args[1]: ==, !=, >=, <=, >, < */
-s32 func_0065FB30(u32 *args) {
+s32 Scr_IfDifficulty(u32 *args) {
     u8 v = *(u8 *)&args[0];
     u8 op = *(u8 *)&args[1];
 
@@ -963,7 +965,7 @@ s32 func_0065FB30(u32 *args) {
 
 /* Who says a message of this kind: 2 our character, 3 the item's holder (or us), 1 and 5 whether
    the item's holder (unkB99) ... */
-s32 func_005BF590(s32 kind) {
+s32 Msg_GetSpeaker(s32 kind) {
     u32 n;
     s32 r = 0;
 
@@ -998,8 +1000,8 @@ s32 func_005BF590(s32 kind) {
 }
 
 /* Show the next queued message, with the ones of the same exchange after it. */
-#ifdef NON_MATCHING   /* keeps registers across func_005BF590, which has to match first */
-void func_005BF6E0(s16 unused) {
+#ifdef NON_MATCHING   /* keeps registers across Msg_GetSpeaker, which has to match first */
+void Msg_ShowNext(s16 unused) {
     s16 r = D_0023BD7C;
     s32 i;
     s16 k;
@@ -1012,7 +1014,7 @@ void func_005BF6E0(s16 unused) {
     D_0035FFD0.item = D_003839B0[r].v[4];
     D_0023BD7C = r + 1;
     D_0023BD7C &= 0xF;
-    D_0035FFD0.who = func_005BF590(D_0035FFD0.who);
+    D_0035FFD0.who = Msg_GetSpeaker(D_0035FFD0.who);
     if (D_0035FFD0.kind == 3) {
         D_0035FFD0.kind = 1;
     }
@@ -1033,7 +1035,7 @@ void func_005BF6E0(s16 unused) {
             }
             D_0048BF60.msgs[D_0048BF60.unk3B][0] = D_003839B0[k].v[1];
             D_0048BF60.msgs[D_0048BF60.unk3B][1] = D_003839B0[k].v[2];
-            D_0048BF60.msgs[D_0048BF60.unk3B][2] = func_005BF590(D_003839B0[k].v[3]);
+            D_0048BF60.msgs[D_0048BF60.unk3B][2] = Msg_GetSpeaker(D_003839B0[k].v[3]);
             k = (k + 1) & 0xF;
             D_0048BF60.unk3B++;
         }
@@ -1049,18 +1051,18 @@ void func_005BF6E0(s16 unused) {
 }
 #endif
 
-/* After a message: its work cleared, func_005BCEA0(1), the fade reset. */
-void func_005BDC20(void) {
+/* After a message: its work cleared, Msg_LoadShown(1), the fade reset. */
+void Msg_Finish(void) {
     D_0048BF60.unk3A = 0;
     D_0048BF60.unk1E[0] = 0;
     memset(&D_0035FFD0, 0, sizeof(D_0035FFD0));
-    func_005BCEA0(1);
+    Msg_LoadShown(1);
     func_001BA0F0(0xFF000000);
     func_001B9C30(1, 0xFF000000);
 }
 
 /* Find the tables in a message file. */
-s32 func_005BD4C0(u8 *file, MsgFile *f) {
+s32 MsgFile_GetTables(u8 *file, MsgFile *f) {
     s32 n;
     s32 i;
     s32 j;
@@ -1114,7 +1116,7 @@ s32 func_005BD4C0(u8 *file, MsgFile *f) {
 
 /* Append a message file's tables (src) to the ones gathered so far (acc): a table's closing
    entry (0xFFFF) is dropped first, and the new entries' indices (field 2) are moved past acc's. */
-s32 func_005BD280(MsgFile *src, MsgFile *acc) {
+s32 MsgFile_Append(MsgFile *src, MsgFile *acc) {
     s32 base = acc->unk0;
     u8 *q;
     s32 i;
@@ -1163,7 +1165,7 @@ s32 func_005BD280(MsgFile *src, MsgFile *acc) {
 
 /* Load the messages being shown (D_0048BF60.msgs: file dm<text><text><speaker>.bin each) and
    merge their tables in work memory. mode 0 uses unk4C/unk68's memory, 1 unk6C's. */
-s32 func_005BCEA0(s32 mode) {
+s32 Msg_LoadShown(s32 mode) {
     s32 i;
     char name[0x80];
     u8 *p;
@@ -1208,8 +1210,8 @@ s32 func_005BCEA0(s32 mode) {
                 continue;
             }
         }
-        if (func_005BD4C0(buf, &f) == 0) {
-            func_005BD280(&f, &acc);
+        if (MsgFile_GetTables(buf, &f) == 0) {
+            MsgFile_Append(&f, &acc);
         }
     }
     D_0023BD70 = 0;
@@ -1529,7 +1531,7 @@ void func_00571D30(Job *j) {
 
     for (i = 0; i < 8; i++) {
         o = &D_00476DD0[i];
-        h = func_006350A0(o);
+        h = Char_GetLinked(o);
         if (o->active == 0 || o->kind != D_0048BF60.unk1D) {
             continue;
         }
@@ -1570,7 +1572,7 @@ void func_00573CD0(Job *j) {
         }
         break;
     case 2:
-        func_00588E30(j);
+        Job_Clear(j);
         break;
     }
 }
@@ -1809,7 +1811,7 @@ s32 func_00662BB0(u32 *args) {
             count = 3 - n;
         }
         for (k = 0; k < count; k++) {
-            e = func_005626B0(who, id, 1);
+            e = ItemSlot_NewOwned(who, id, 1);
             if (e == NULL) {
                 return 0;
             }
@@ -1912,7 +1914,7 @@ s32 func_0065DC50(u32 *args) {
 }
 
 /* Op 0x110: Script variable args[0] (0-3, at 0xC8) = args[1] */
-s32 func_00660740(u32 *args) {
+s32 Scr_SetVar(u32 *args) {
     s32 i = args[0];
 
     if ((u32)i > 3) {
@@ -1923,7 +1925,7 @@ s32 func_00660740(u32 *args) {
 }
 
 /* Op 0x114. */
-s32 func_006609A0(u32 *args) {
+s32 Scr_ClearVars(u32 *args) {
     s32 i;
 
     for (i = 3; i >= 0; i--) {
@@ -1933,13 +1935,13 @@ s32 func_006609A0(u32 *args) {
 }
 
 /* Op 0x120. */
-s32 func_006609D0(u32 *args) {
+s32 Scr_TimerOn(u32 *args) {
     func_00687E60(args[0], 1);
     return 0;
 }
 
 /* Op 0x121. */
-s32 func_00660A00(u32 *args) {
+s32 Scr_TimerOff(u32 *args) {
     func_00687E60(args[0], 0);
     return 0;
 }
@@ -2022,7 +2024,7 @@ void func_00551D40(void) {
 }
 
 /* The zone of kind 0 or 2 with id `id` (the last one first), or NULL. */
-void *func_00551820(u8 id) {
+void *Zone_FindDoor(u8 id) {
     Zone *z;
 
     if (D_0023BD88 == 0x80) {
@@ -2049,7 +2051,7 @@ void *func_00551820(u8 id) {
 
 /* The zone of kind 0 with id `id`, or of kind 2 with id `id` and sub-id `sub` (the last one
    first), or NULL. */
-Zone *func_005518B0(u8 id, u8 sub) {
+Zone *Zone_FindDoorSub(u8 id, u8 sub) {
     Zone *z;
 
     if (D_0023BD88 == 0x80) {
@@ -2293,7 +2295,7 @@ s32 func_00660A70(u32 *args) {
 }
 
 /* Op 0x88: The NPC of model args[0] placed at (args[1..3]). */
-s32 func_0065D990(u32 *args) {
+s32 Scr_PlaceNpc(u32 *args) {
     u32 id = args[0];
 
     if (id >= 200) {
@@ -2304,7 +2306,7 @@ s32 func_0065D990(u32 *args) {
 }
 
 /* Op 0x164: Enemy group args[0] gone (its bit in D_0048BBC0). */
-s32 func_00662380(u32 *args) {
+s32 Scr_SetEnemyGroupGone(u32 *args) {
     u32 n = args[0];
 
     D_0048BBC0[n >> 5] |= 1 << (n & 0x1F);
@@ -2319,7 +2321,7 @@ s32 func_00662460(u32 *args) {
 
 /* Op 0x151: if every player still in the game is in room args[0] (args[1] 1) / none is (args[1] 0);
    false when nobody is left */
-s32 func_00661450(u32 *args) {
+s32 Scr_IfAllPlayersInRoom(u32 *args) {
     s32 n = 0;
     u16 room = args[0];
     s32 v = args[1];
@@ -2330,7 +2332,7 @@ s32 func_00661450(u32 *args) {
     if (v != 0) {
         for (i = 0; i < *(s32 *)&D_0023BE14; i++) {
             p = &D_00476DD0[i];
-            if (func_00634640(p, 0) == 0) {
+            if (Char_IsOutOfGame(p, 0) == 0) {
                 if (room != p->unk1E2) {
                     Script_SkipFalseIf();
                     return 2;
@@ -2341,7 +2343,7 @@ s32 func_00661450(u32 *args) {
     } else {
         for (i = 0; i < *(s32 *)&D_0023BE14; i++) {
             p = &D_00476DD0[i];
-            if (func_00634640(p, 0) == 0) {
+            if (Char_IsOutOfGame(p, 0) == 0) {
                 if (room == p->unk1E2) {
                     Script_SkipFalseIf();
                     return 2;
@@ -2420,7 +2422,7 @@ s32 func_0065E410(u32 *args) {
 }
 
 /* Op 0x70: plays music args[0] */
-s32 func_0065D5F0(u32 *args) {
+s32 Scr_PlayMusic(u32 *args) {
     func_001B87F0(0, args[0], 0);
     return 0;
 }
@@ -2467,7 +2469,7 @@ s32 func_00589B70(u8 *j, u8 v, s32 mode) {
 /* Room job: once scene bit args[2] is set (and no menu is up), hands over to func_00589FB0. */
 void func_00589EF0(Job *j) {
     if (!BIT_TEST(D_0048AC10, j->args[2])) {
-        func_00588E30(j);
+        Job_Clear(j);
         return;
     }
     switch (j->step) {
@@ -2479,7 +2481,7 @@ void func_00589EF0(Job *j) {
             break;
         }
         D_00387650[1].unk0 = 1;
-        func_0058A880(1, j, func_00589FB0);
+        Job_Hook(1, j, func_00589FB0);
     case 2:
         j->step = 1;
         break;
@@ -2523,16 +2525,16 @@ void func_00660E90(s8 col, s8 pic) {
 }
 
 /* Clears a job, unhooking it first. */
-void func_00588E30(Job *j) {
+void Job_Clear(Job *j) {
     if (D_00387650[0].j == j) {
-        func_0058A8B0(0);
+        Job_Unhook(0);
     } else if (D_00387650[1].j == j) {
-        func_0058A8B0(1);
+        Job_Unhook(1);
     }
     memset(j, 0, sizeof(Job));
 }
 
-void func_0058A880(s32 a, Job *j, void (*fn)(Job *j)) {
+void Job_Hook(s32 a, Job *j, void (*fn)(Job *j)) {
     JobHook *h = &D_00387650[a];
 
     h->j = j;
@@ -2540,7 +2542,7 @@ void func_0058A880(s32 a, Job *j, void (*fn)(Job *j)) {
     func_001AEC40(fn);
 }
 
-void func_0058A8B0(s32 a) {
+void Job_Unhook(s32 a) {
     JobHook *h = &D_00387650[a];
 
     if (h->fn != NULL) {
@@ -2591,7 +2593,7 @@ s32 Scr_ResetExamine(u32 *args) {
 }
 
 /* Op 0x6A: clears the four entries at D_0048AC10 + 0x280. */
-s32 func_0065D440(u32 *args) {
+s32 Scr_ClearSceneSlots(u32 *args) {
     u32 i;
 
     for (i = 0; i < 4; i++) {

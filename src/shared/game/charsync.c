@@ -175,7 +175,7 @@ s32 func_006332D0(DrawObjFull *o) {
 /* Player i's health in four steps: 0 from 75%, 1 from 50%, 2 from 25%, 3 below. */
 /* likely: Player_GetHealthLevel (high; a player's health in four steps;
    not applied: another overlay has its own function at this address) */
-s32 func_005C6170(s32 i) {
+s32 Player_GetHealthLevel(s32 i) {
     DrawObjFull *p = &D_00476DD0[i];
     f32 v;
 
@@ -1069,12 +1069,12 @@ s32 func_005C1430(DrawObjFull *o, u8 slot) {
         return 1;
     }
     if (o->unkC7D == slot) {
-        func_00581560(slot);
+        ItemSlot_PutAway(slot);
         o->unkC7D = 0;
         o->unkCA8 = 0;
     }
     if (o->unkC7C == slot) {
-        func_00581560(slot);
+        ItemSlot_PutAway(slot);
         o->unkC7C = 0;
         o->unkCA8 = 0;
     }

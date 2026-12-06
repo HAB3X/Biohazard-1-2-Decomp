@@ -83,6 +83,9 @@ typedef struct {
     s32 f2_unkDC;       /* File 2 only */
 #endif
     s32 unkA8;
+#ifdef VERSION_F2
+    u32 f2_unkE4;       /* File 2: (McActSaveSet) bit per file after the first one saved */
+#endif
 } McJob;
 
 extern McJob MemcardWork;

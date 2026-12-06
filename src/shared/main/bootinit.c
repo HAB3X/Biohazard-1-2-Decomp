@@ -407,6 +407,32 @@ TexSlot *rescache_alloc_load_variantB(s32 id, u32 addr) {
 }
 
 /* Loads the textures shared by the demo screens (texture 0) unless they're loaded. */
+#ifdef VERSION_F2
+extern char D_00247810[];     /* "data\\rom\\scene\\pit_tex\\demo_com.tex" */
+
+/* File 2 loads only the archive's last entry. */
+void func_001D5170(void) {
+    char name[0x100];
+    u32 out;
+    u32 buf;
+    u32 *e;
+    s32 i;
+
+    if (rescache_lookup_current(0) == 0) {
+        buf = (u32)D_003065DC[0];
+        out = buf + 0x100000;
+        strcpy(name, D_00247810);
+        if (gfx_decode_image_dispatch(name, (u8 *)buf, 1, 0) != 0) {
+            e = (u32 *)buf + 2;
+            for (i = 0; i < ((s32 *)buf)[1] - 1; i++) {
+                e += 2;
+            }
+            lz_decompress_halfwords((u16 *)(buf + e[0]), (u16 *)out);
+            rescache_alloc_load_variantA(0, out);
+        }
+    }
+}
+#else
 void func_001D5170(void) {
     char name[0x100];
     u32 out;
@@ -422,6 +448,7 @@ void func_001D5170(void) {
         }
     }
 }
+#endif
 
 /* System start after the save check. */
 void func_001BB190(void) {

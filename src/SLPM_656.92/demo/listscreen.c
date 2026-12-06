@@ -167,7 +167,6 @@ extern char *D_005684B4[];
 extern char D_0056BF60[];       /* the cost's format */
 void func_001B6310(char *src, char *dst);
 
-#ifdef NON_MATCHING   /* the entry pointer and the counter swap registers */
 /* Loads the screen's pictures (rescache 0x2600 on) from its packed file. */
 void func_005447E0(void) {
     u8 *out;
@@ -189,7 +188,6 @@ void func_005447E0(void) {
         }
     }
 }
-#endif
 
 /* Frees the screen's models (those it made when keep is 0) and its textures. */
 void func_005485F0(s32 keep) {

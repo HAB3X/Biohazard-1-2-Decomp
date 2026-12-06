@@ -19,6 +19,14 @@ typedef struct {
 
 void MWo3_Init(void *image, s32 size);   /* Metrowerks runtime: clears bss, runs static initialisers */
 
+#ifdef VERSION_F2
+#define D_00239F30 D_002493B0
+#define D_00239F34 D_002493B4
+#define D_00239F38 D_002493B8
+#define D_002136F0 D_00217740
+extern const char D_0022A798[];    /* "BIN\\%d.DAT": File 2 names its overlays by number */
+int sprintf(char *buf, const char *format, ...);
+#endif
 extern const char *D_002136C0[];   /* overlay file names */
 extern u32 D_002136F0[];           /* where each is read to */
 extern s8 D_00239F30;              /* overlay at 0x540000, -1 none */
@@ -60,6 +68,65 @@ s32 func_001A88F0(const char *name, void *buf) {
     return 1;
 }
 
+#ifdef VERSION_F2
+void func_001A8990(u32 ovl) {
+    s8 *slot;
+    void *buf;
+    s32 ok;
+    char path[0x20];
+
+    switch (ovl) {
+    case 0:
+        D_00239F30 = -1;
+        D_00239F34 = -1;
+        D_00239F38 = -1;
+        break;
+    case 1:
+    case 2:
+    case 3:
+        slot = &D_00239F30;
+        if (ovl == D_00239F30) {
+            return;
+        }
+        if (ovl == 2) {
+            D_00239F38 = -1;
+        }
+        break;
+    case 4:
+    case 6:
+        /* not while GAME covers its range */
+        if (D_00239F30 != 3 && D_00239F30 != 1 && D_00239F30 != -1) {
+            return;
+        }
+        slot = &D_00239F38;
+        break;
+    case 5:
+        /* NETHTTP: only with NETWK */
+        if (D_00239F30 != 3) {
+            return;
+        }
+        slot = &D_00239F38;
+        break;
+    case 7:
+    case 8:
+    case 9:
+        slot = &D_00239F34;
+        if (ovl == D_00239F34) {
+            return;
+        }
+        break;
+    }
+    buf = PS2_RAM(D_002136F0[ovl]);
+    sprintf(path, D_0022A798, ovl);
+    if (func_001A88F0(path, buf) != 0) {
+        ok = func_001A8870(buf);
+        func_001D9810(ovl + 1);
+        if (ovl != 0 && ok == 1) {
+            *slot = ovl;
+        }
+    }
+}
+#else
 void func_001A8990(u32 ovl) {
     s8 *slot;
     void *buf;
@@ -114,6 +181,7 @@ void func_001A8990(u32 ovl) {
         }
     }
 }
+#endif
 
 /* Loads SINGLE.BIN/NETAQ.BIN's slot (overlay 4). */
 void func_001A8B40(void) {

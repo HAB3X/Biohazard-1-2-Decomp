@@ -513,6 +513,24 @@ s32 rpc_call_sync_2arg(u8 *snd, u32 slot) {
 }
 
 /* Load a .snd file into bank `slot` now. */
+#ifdef VERSION_F2
+extern char D_002479E0[], D_002479F8[];     /* the bank's directory and extension */
+char *strcat(char *dst, const char *src);
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 mode, s32 size);
+
+void func_001D6EF0(const char *name, u32 slot) {
+    char path[0x80];
+    u8 *buf;
+
+    strcpy(path, D_002479E0);
+    strcat(path, name);
+    strcat(path, D_002479F8);
+    buf = D_003065DC[0];
+    if (gfx_decode_image_dispatch(path, buf, 1, 0) > 0) {
+        rpc_call_sync_2arg(buf, slot);
+    }
+}
+#else
 void func_001D6EF0(const char *name, u32 slot) {
     char path[0x80];
     s32 fid;
@@ -536,6 +554,7 @@ void func_001D6EF0(const char *name, u32 slot) {
     ADXF_Close(adxf);
     rpc_call_sync_2arg(buf, slot);
 }
+#endif
 
 void Execute__8CItemCtlFv(void) {
     func_001D6EF0(D_002385E8, 0);
@@ -939,6 +958,47 @@ void func_001B6F00(s32 id) {
 }
 
 /* Bank 2's sound as the scenario has it (scenarios 1, 2, 0x1C, 0x23, 0x29 remap theirs). */
+#ifdef VERSION_F2
+extern s16 D_73D0D0[], D_73D290[], D_73D450[], D_73D610[], D_73D990[], D_73D7D0[], D_73DB50[], D_73DD10[];     /* (GAME.BIN) per scenario */
+
+/* File 2's scenarios and tables. */
+s32 func_001B6F10(s32 sound) {
+    switch (D_003065AA[0]) {
+    case 0x28:
+        sound = D_73D0D0[sound];
+        break;
+    case 6:
+        sound = D_73D290[sound];
+        break;
+    case 0xA:
+        sound = D_73D450[sound];
+        break;
+    case 0xF:
+        sound = D_73D610[sound];
+        break;
+    case 0x15:
+    case 0x16:
+    case 0x17:
+        sound = D_73D990[sound];
+        break;
+    case 0x1A:
+        sound = D_73D7D0[sound];
+        break;
+    case 0x1B:
+    case 0x1D:
+    case 0x1E:
+        sound = D_73DB50[sound];
+        break;
+    case 0x14:
+        sound = D_73DD10[sound];
+        break;
+    default:
+        sound = 0;
+        break;
+    }
+    return sound;
+}
+#else
 s32 func_001B6F10(s32 sound) {
     switch (D_003065AA[0]) {
     case 1:
@@ -959,6 +1019,7 @@ s32 func_001B6F10(s32 sound) {
     }
     return sound;
 }
+#endif
 
 /* Plays a sound effect of bank 2 (func_001B6F10 picks it; 0xFF: none), at pos if given. */
 void func_001B6FD0(f32 *pos, s32 id) {

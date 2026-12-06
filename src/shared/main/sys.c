@@ -50,6 +50,14 @@ extern s32 D_0023BA94;
 extern s32 gTexCount;
 extern void *D_0023BAD0;    /* free() for the engine */
 extern void *D_0023BAD4;    /* malloc() for the engine */
+#ifdef VERSION_F2   /* File 2's names */
+#define D_0023BAD0 D_0024ACD8
+#define D_0023BAD4 D_0024ACDC
+#define D_0023BA94 D_0024AC9C
+extern void *D_0024ACD8, *D_0024ACDC;
+extern s32 D_0024AC9C;
+extern s32 D_0024AC1C;       /* (dmaq.c, frame.c) */
+#endif
 extern s32 D_0023BAA8;
 void mflInit(u32 base, u32 size, s32 align);
 void flPS2SystemTmpBuffFlush(void);
@@ -164,6 +172,9 @@ s32 system_work_init(void) {
     D_0023BAD0 = free;
     gModelCount = 0;
     D_0023BA94 = 100;
+#ifdef VERSION_F2
+    D_0024AC1C = 0;
+#endif
     flPs2State.unk3EC = -1;
     D_0023BA90 = 0x202;
     flSystemRenderOperation = 0x0138B032;

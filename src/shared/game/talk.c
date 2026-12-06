@@ -1,5 +1,5 @@
-/* The characters' ad-libs (the R2 "talk" commands): who wants to talk this frame, and the
-   speech that follows. */
+/* GAME.BIN: the characters' ad-libs (the R2 "talk" commands): who wants to talk this frame, which
+   talk entry is picked, and the speech that follows. */
 
 #include "common.h"
 #include "game.h"
@@ -8,10 +8,8 @@
 #include "options.h"
 #include "gamedecl.h"
 
-/* Whether our player p asks for an ad-lib this frame (L2 or a right-stick direction), and
-   which (the second set while R1 is held; online, not the 0x82 one). */
 
-/* The character's talk entries (func_00685190: id, then kind); D_007194C0 seen from here. */
+/* The character's talk entries (Talk_GetEntry: id, then kind); D_007194C0 seen from here. */
 typedef struct {
     s16 id;             /* 0x0: (negative: none) */
     s8 kind;            /* 0x2 */
@@ -106,35 +104,35 @@ extern f32 D_00239CF0;          /* 0.3 */
 extern u8 *D_0023AFB8;          /* the letter shown for a garbled one (two bytes) */
 extern Pair16 D_00717B20[0x3E8];
 
-s32 func_006859A0(DrawObjFull *p);
-void func_00686CF0(void);
-void func_00685D80(DrawObjFull *p);
-void func_00686090(DrawObjFull *p);
-void func_006871E0(void);
-void func_00685CF0(void);
-TalkEntry *func_00685190(s32 who, s32 i, s32 alt);
+s32 Talk_CheckInput(DrawObjFull *p);
+void Talk_RunKind3(void);
+void Talk_UpdateChar(DrawObjFull *p);
+void Talk_SayPicked(DrawObjFull *p);
+void Speech_UpdateAll(void);
+void Talk_CountSaid(void);
+TalkEntry *Talk_GetEntry(s32 who, s32 i, s32 alt);
 s8 TalkCond_Check(u8 *cond, DrawObjFull *p);
 void func_00686DF0(s32 a);
 
-/* Each frame, character p's talking: its timers, and when it asks to talk (func_006859A0),
-   picks what to say: a reply, a call, or one of its entries. */
 s16 func_00346C50(const f32 *from, const f32 *to);
 
-f32 func_00634380(DrawObjFull *p, f32 *pos);
+f32 Char_GetDistance(DrawObjFull *p, f32 *pos);
 s32 func_00687130(DrawObjFull *p);
 void func_00686F10(void);
-s32 func_006862A0(DrawObjFull *p);
+s32 Talk_ChooseSpeech(DrawObjFull *p);
 void func_00686F30(void);
-s32 func_00685590(DrawObjFull *p);
+s32 Talk_StartSpeech(DrawObjFull *p);
 void func_0064C620(DrawObjFull *o, u8 kind);
-void func_00687AD0(Speech *s, s32 ch);
-void func_00687420(Speech *s, s32 ch);
+void Speech_Queue(Speech *s, s32 ch);
+void Speech_Update(Speech *s, s32 ch);
 s32 sprintf(char *dst, const char *fmt, ...);
 s32 func_001B88D0(DrawObjFull *who, s32 a, s32 b);
 void func_001B38B0(u8 *buf);
 void func_001B37E0(s32 x, s32 y, s32 timer, s32 size, u8 *text, u8 alpha);
 
-s32 func_006859A0(DrawObjFull *p) {
+/* Whether our player p asks for an ad-lib this frame (L2 or a right-stick direction), and
+   which (the second set while R1 is held; online, not the 0x82 one). */
+s32 Talk_CheckInput(DrawObjFull *p) {
     s32 r;
     u32 dir;
 
@@ -165,8 +163,10 @@ s32 func_006859A0(DrawObjFull *p) {
     return r;
 }
 
+/* Each frame: our player (online: each) asks to talk or not (a computer partner by its unk1098),
+   then the kind-3 entries, every character's talking, and the speeches. */
 #ifdef NON_MATCHING /* first draft; File 1: 102 instructions differ (original: 146), File 2: 154 instructions differ (original: 203) */
-void func_00685AA0(void) {
+void Talk_Update(void) {
     DrawObjFull *p;
     Npc *n;
     u32 i;
@@ -174,63 +174,63 @@ void func_00685AA0(void) {
 
     if (is_idle() == 0) {
         p = &D_00476DD0[D_0048BF60.unk1D];
-        if (func_006859A0(p) == 0 && (FIELD(&D_0048BF60, u32, 0xC0) & 0x100)) {
-            FIELD(&D_00476DD0[D_0048BF60.unk1D], s8, 0xDA8) = 1;
-            FIELD(&D_00476DD0[D_0048BF60.unk1D], s8, 0xDA9) = 0;
+        if (Talk_CheckInput(p) == 0 && (FIELD(&D_0048BF60, u32, 0xC0) & 0x100)) {
+            D_00476DD0[D_0048BF60.unk1D].talk = 1;
+            D_00476DD0[D_0048BF60.unk1D].talkCmd = 0;
         }
     } else {
         for (i = 0, p = D_00476DD0; i < D_0023BE14; i++, p++) {
             if (p->kind == 0) {
-                if (func_006859A0(p) == 0 && (FIELD(&D_0048BF60, u32, 0xC0) & 0x100)) {
-                    FIELD(p, s8, 0xDA8) = 1;
-                    FIELD(p, s8, 0xDA9) = 0;
+                if (Talk_CheckInput(p) == 0 && (FIELD(&D_0048BF60, u32, 0xC0) & 0x100)) {
+                    p->talk = 1;
+                    p->talkCmd = 0;
                 }
-            } else if (FIELD(p, u8, 0x1098) != 0) {
-                FIELD(p, s8, 0xDA8) = 1;
-                v = D_006EF7B0[FIELD(p, u8, 0x1098) - 1];
-                FIELD(p, s8, 0xDA9) = v;
+            } else if (p->unk1098 != 0) {
+                p->talk = 1;
+                v = D_006EF7B0[p->unk1098 - 1];
+                p->talkCmd = v;
                 if (v < 0) {
-                    FIELD(p, s8, 0xDA8) = 0;
-                    FIELD(p, s8, 0xDA9) = 0;
+                    p->talk = 0;
+                    p->talkCmd = 0;
                 }
-                FIELD(p, u8, 0x1098) = 0;
+                p->unk1098 = 0;
             }
         }
     }
-    func_00686CF0();
+    Talk_RunKind3();
     if (is_idle() == 1) {
         for (i = 0, p = D_00476DD0; i < D_0023BE14; i++, p++) {
-            func_00685D80(p);
-            func_00686090(p);
+            Talk_UpdateChar(p);
+            Talk_SayPicked(p);
         }
     } else {
-        func_00685D80(&D_00476DD0[D_0048BF60.unk1D]);
+        Talk_UpdateChar(&D_00476DD0[D_0048BF60.unk1D]);
         for (i = 0, p = D_00476DD0; i < D_0023BE14; i++, p++) {
-            func_00686090(p);
+            Talk_SayPicked(p);
         }
     }
     for (n = D_0023BE04; n != NULL; n = n->next) {
-        func_00685D80((DrawObjFull *)n);
-        func_00686090((DrawObjFull *)n);
+        Talk_UpdateChar((DrawObjFull *)n);
+        Talk_SayPicked((DrawObjFull *)n);
     }
-    func_006871E0();
-    func_00685CF0();
+    Speech_UpdateAll();
+    Talk_CountSaid();
 }
 #endif
 
 /* The one talking (which: 1 the player, 2 the NPC) as model, when its 0xDC7 >= 0 is a. */
-void *func_00686150(s32 a, s32 model, s32 which) {
+void *Talk_FindTalker(s32 a, s32 model, s32 which) {
     DrawObjFull *o;
 
     if (which & 1) {
         o = D_00719578[0];
-        if (o != NULL && (FIELD(o, s8, 0xDC7) >= 0) == a && FIELD(o, s16, 0xDC2) == model) {
+        if (o != NULL && (o->unkDC7 >= 0) == a && o->unkDC2 == model) {
             return o;
         }
     }
     if (which & 2) {
         o = D_00719574[0];
-        if (o != NULL && (FIELD(o, s8, 0xDC7) >= 0) == a && FIELD(o, s16, 0xDC2) == model) {
+        if (o != NULL && (o->unkDC7 >= 0) == a && o->unkDC2 == model) {
             return o;
         }
     }
@@ -243,7 +243,7 @@ static inline s32 S32Val(s32 v) {
 }
 
 /* Talk entry i of character who (8: the room's own, slot 4), from the room's speech data. */
-TalkEntry *func_00685190(s32 who, s32 i, s32 alt) {
+TalkEntry *Talk_GetEntry(s32 who, s32 i, s32 alt) {
     s32 *tbl;
     TalkEntry *r;
 
@@ -281,7 +281,7 @@ TalkEntry *func_00685190(s32 who, s32 i, s32 alt) {
 /* Whether talk entry e may be said by p: its conditions (anded or ored as e->ops say), not
    blocked by its entry for p's character, and (unk3 2) not said to this player before; the
    kind's slot gets e->id + 1 then, else 0. */
-void func_00686F80(DrawObjFull *p, TalkEntry *e) {
+void Talk_CheckEntry(DrawObjFull *p, TalkEntry *e) {
     TalkEntry *c;
     s32 i;
     s32 ok;
@@ -300,9 +300,9 @@ void func_00686F80(DrawObjFull *p, TalkEntry *e) {
         }
     }
     if (p->type == 0) {
-        c = func_00685190(p->unkB98, e->id, 1);
+        c = Talk_GetEntry(p->unkB98, e->id, 1);
     } else {
-        c = func_00685190(8, e->id, 1);
+        c = Talk_GetEntry(8, e->id, 1);
     }
     if (c != NULL) {
         if (c->unk8 != 0) {
@@ -323,15 +323,15 @@ void func_00686F80(DrawObjFull *p, TalkEntry *e) {
 }
 
 /* Runs our character's kind-3 talk entries. */
-void func_00686CF0(void) {
+void Talk_RunKind3(void) {
     TalkEntry *e;
     s32 i;
 
     D_007194C0.unkE4[0] = -1;
     for (i = 0; i < 5000; i++) {
-        e = func_00685190(D_00476DD0[D_0048BF60.unk1D].unkB98, i, 0);
+        e = Talk_GetEntry(D_00476DD0[D_0048BF60.unk1D].unkB98, i, 0);
         if (e != NULL && e->id >= 0 && e->kind == 3) {
-            func_00686F80(&D_00476DD0[D_0048BF60.unk1D], e);
+            Talk_CheckEntry(&D_00476DD0[D_0048BF60.unk1D], e);
             if (D_007194C0.unkC4[e->kind] != 0) {
                 func_00686DF0(D_007194C0.unkC4[e->kind]);
             }
@@ -341,7 +341,7 @@ void func_00686CF0(void) {
 
 /* Who p talks to: the nearest shown character or NPC in front of it (within a quarter turn
    each way) in its game, unless the last one (unkDC5) is still within 300. */
-void func_00686530(DrawObjFull *p) {
+void Talk_FindListener(DrawObjFull *p) {
     s16 n;
     DrawObjFull *o;
     s16 i;
@@ -377,7 +377,7 @@ void func_00686530(DrawObjFull *p) {
             continue;
         }
         if (flAbs((s16)(func_00346C50(p->unk38, q->unk38) - p->unk92)) < 24576.0f) {
-            f32 d = func_00634380(p, q->unk38);
+            f32 d = Char_GetDistance(p, q->unk38);
 
             if (!(best <= d)) {
                 best = d;
@@ -393,12 +393,12 @@ void func_00686530(DrawObjFull *p) {
     }
     if (p->unkDC5 != 0) {
         if (p->unkDC7 < 0) {
-            if (p->unkDC2 >= 0 && func_00634380(p, D_00476DD0[p->unkDC2].unk38) < 300.0f) {
+            if (p->unkDC2 >= 0 && Char_GetDistance(p, D_00476DD0[p->unkDC2].unk38) < 300.0f) {
                 return;
             }
         } else {
             for (o = (DrawObjFull *)D_0023BE04; o != NULL; o = o->next) {
-                if (o->active != 0 && o->unkBB4 == p->unkDC2 && func_00634380(p, o->unk38) < 300.0f) {
+                if (o->active != 0 && o->unkBB4 == p->unkDC2 && Char_GetDistance(p, o->unk38) < 300.0f) {
                     return;
                 }
             }
@@ -436,7 +436,7 @@ s32 func_00687130(DrawObjFull *p) {
     if (n == 0) {
         return 0x63;
     }
-    e = func_00685190(D_00476DD0[me].unkB98, (s16)n - 1, 1);
+    e = Talk_GetEntry(D_00476DD0[me].unkB98, (s16)n - 1, 1);
     if (e == NULL) {
         return 0x63;
     }
@@ -444,7 +444,7 @@ s32 func_00687130(DrawObjFull *p) {
 }
 
 /* Replies (kind 6): the first p's character may give now; 1 if it is to talk. */
-s32 func_00686BB0(DrawObjFull *p) {
+s32 Talk_PickReply(DrawObjFull *p) {
     TalkEntry *e;
     s32 i;
     s32 r;
@@ -455,17 +455,17 @@ s32 func_00686BB0(DrawObjFull *p) {
         if (p->type != 0) {
             continue;
         }
-        e = func_00685190(p->unkB98, i, 0);
+        e = Talk_GetEntry(p->unkB98, i, 0);
         if (e == NULL || e->id < 0 || e->kind != 6) {
             continue;
         }
         if (p->type == 0) {
-            f = func_00685190(p->unkB98, e->id, 1);
+            f = Talk_GetEntry(p->unkB98, e->id, 1);
         } else {
-            f = func_00685190(8, e->id, 1);
+            f = Talk_GetEntry(8, e->id, 1);
         }
         if (f == NULL || func_00687130(p) > f->unkA) {
-            func_00686F80(p, e);
+            Talk_CheckEntry(p, e);
             if (D_007194C0.unkC4[6] != 0) {
                 p->unkDB4 = D_007194C0.unkC4[6];
                 D_007194C0.unkC4[6] = 0;
@@ -484,8 +484,8 @@ s32 func_00686BB0(DrawObjFull *p) {
 
 /* Says the first talk picked (D_007194C0.unkC4, by kind; kind 3 not for NPCs) that is due and
    whose listener can hear; once-only talks are used up. 1 if one was said. */
-#ifdef NON_MATCHING /* keeps &unkC4[k] in a3 across func_00685190 (a leaf, once that matches) */
-s32 func_006862A0(DrawObjFull *p) {
+#ifdef NON_MATCHING /* keeps &unkC4[k] in a3 across Talk_GetEntry (a leaf, once that matches) */
+s32 Talk_ChooseSpeech(DrawObjFull *p) {
     s32 k;
     s32 r;
     s32 *c;
@@ -501,14 +501,14 @@ s32 func_006862A0(DrawObjFull *p) {
             continue;
         }
         if (p->type == 0) {
-            e = func_00685190(p->unkB98, *c - 1, 0);
-            f = func_00685190(p->unkB98, *c - 1, 1);
+            e = Talk_GetEntry(p->unkB98, *c - 1, 0);
+            f = Talk_GetEntry(p->unkB98, *c - 1, 1);
         } else {
             if (k == 3) {
                 continue;
             }
-            e = func_00685190(8, *c - 1, 0);
-            f = func_00685190(8, *c - 1, 1);
+            e = Talk_GetEntry(8, *c - 1, 0);
+            f = Talk_GetEntry(8, *c - 1, 1);
         }
         if (f != NULL && !(func_00687130(p) > f->unkA)) {
             continue;
@@ -557,7 +557,7 @@ s32 func_006862A0(DrawObjFull *p) {
 
 /* p answers o when o's last talk was to p (or to everyone): with one of the kind-4 entries
    o's talk lists as its replies. */
-s32 func_00686910(DrawObjFull *p, DrawObjFull *o) {
+s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
     s32 r;
     u8 match;
     TalkEntry *f;
@@ -599,13 +599,13 @@ s32 func_00686910(DrawObjFull *p, DrawObjFull *o) {
         }
         if (p->type == 0) {
             if (o->type == 0) {
-                f = func_00685190(o->unkB98, r - 1, 1);
+                f = Talk_GetEntry(o->unkB98, r - 1, 1);
             } else {
-                f = func_00685190(8, r - 1, 1);
+                f = Talk_GetEntry(8, r - 1, 1);
             }
         } else {
             if (o->type == 0) {
-                f = func_00685190(o->unkB98, r - 1, 1);
+                f = Talk_GetEntry(o->unkB98, r - 1, 1);
             } else {
                 return 0;
             }
@@ -619,12 +619,12 @@ s32 func_00686910(DrawObjFull *p, DrawObjFull *o) {
                 continue;
             }
             if (p->type == 0) {
-                e = func_00685190(p->unkB98, id & 0xFFFF, 0);
+                e = Talk_GetEntry(p->unkB98, id & 0xFFFF, 0);
             } else {
-                e = func_00685190(8, id & 0xFFFF, 0);
+                e = Talk_GetEntry(8, id & 0xFFFF, 0);
             }
             if (e != NULL && e->id >= 0 && e->kind == 4 && D_007194C0.unkC4[e->kind] == 0) {
-                func_00686F80(p, e);
+                Talk_CheckEntry(p, e);
             }
         }
         if (D_007194C0.unkC4[4] != 0) {
@@ -639,7 +639,7 @@ s32 func_00686910(DrawObjFull *p, DrawObjFull *o) {
                 o->unkDB4 = 0;
             }
         }
-        func_006862A0(p);
+        Talk_ChooseSpeech(p);
         if (p->unkDC0) {
             p->unkDC0 = 2;
         }
@@ -650,27 +650,29 @@ s32 func_00686910(DrawObjFull *p, DrawObjFull *o) {
 
 /* Whether p answers someone who talked to it: our player answers the last talker (others
    answer us); NPCs answer unkB8, then unkB4. */
-s32 func_00686840(DrawObjFull *p) {
+s32 Talk_AnswerLast(DrawObjFull *p) {
     if (p->type == 0) {
         if (p->kind == D_0048BF60.unk1D) {
-            if (func_00686910(p, D_007194C0.unkB4) != 0) {
+            if (Talk_Answer(p, D_007194C0.unkB4) != 0) {
                 return 1;
             }
-        } else if (func_00686910(p, &D_00476DD0[D_0048BF60.unk1D]) != 0) {
+        } else if (Talk_Answer(p, &D_00476DD0[D_0048BF60.unk1D]) != 0) {
             return 1;
         }
     } else {
-        if (func_00686910(p, D_007194C0.unkB8) != 0) {
+        if (Talk_Answer(p, D_007194C0.unkB8) != 0) {
             return 1;
         }
-        if (func_00686910(p, D_007194C0.unkB4) != 0) {
+        if (Talk_Answer(p, D_007194C0.unkB4) != 0) {
             return 1;
         }
     }
     return 0;
 }
 
-void func_00685D80(DrawObjFull *p) {
+/* Each frame, character p's talking: its timers, and when it asks to talk (Talk_CheckInput),
+   picks what to say: a reply, a call, or one of its entries. */
+void Talk_UpdateChar(DrawObjFull *p) {
     s32 i;
     s32 k;
     u32 j;
@@ -731,7 +733,7 @@ void func_00685D80(DrawObjFull *p) {
         p->talkCmd = 0;
         return;
     }
-    func_00686530(p);
+    Talk_FindListener(p);
     D_007194C0.unkC4[7] = 0;
     D_007194C0.unkC4[6] = 0;
     D_007194C0.unkC4[5] = 0;
@@ -744,34 +746,35 @@ void func_00685D80(DrawObjFull *p) {
     p->unkDC8 = 1;
     p->unkDCC = p->unkDD0;
     p->unkDD0 = 0;
-    if (func_00686BB0(p) == 0) {
+    if (Talk_PickReply(p) == 0) {
         if (p->kind == D_0048BF60.unk1D) {
             func_00686F10();
         }
-        if (func_00686840(p) == 0) {
+        if (Talk_AnswerLast(p) == 0) {
             n = p->type == 0 ? 5000 : 6000;
             for (i = 0; i < n; i++) {
                 if (p->type == 0) {
-                    e = func_00685190(p->unkB98, i, 0);
+                    e = Talk_GetEntry(p->unkB98, i, 0);
                 } else {
-                    e = func_00685190(8, i, 0);
+                    e = Talk_GetEntry(8, i, 0);
                 }
                 if (e != NULL && e->id >= 0 && e->kind < 3 && D_007194C0.unkC4[e->kind] == 0) {
-                    func_00686F80(p, e);
+                    Talk_CheckEntry(p, e);
                 }
             }
-            func_006862A0(p);
+            Talk_ChooseSpeech(p);
         }
     }
     p->talk = 0;
 }
 
+/* Empty (called with 1 or 2 by Talk_SayPicked). */
 void func_00686290(DrawObjFull *p, s32 n) {
 }
 
-/* Each frame after the talk is picked: says it (func_00685590) when one was chosen; our player
+/* Each frame after the talk is picked: says it (Talk_StartSpeech) when one was chosen; our player
    then waits a second (half online) before the next. */
-void func_00686090(DrawObjFull *p) {
+void Talk_SayPicked(DrawObjFull *p) {
     s32 r;
 
     if (p->unkDC0) {
@@ -779,7 +782,7 @@ void func_00686090(DrawObjFull *p) {
             p->unkDC1 = 1;
         }
         func_00686290(p, 2);
-        r = func_00685590(p);
+        r = Talk_StartSpeech(p);
         if (p->type == 0) {
             if (p->kind == D_0048BF60.unk1D && r != 0) {
                 p->talkWait = D_00306590.unkC != 0 ? 30 : 60;
@@ -794,7 +797,7 @@ void func_00686090(DrawObjFull *p) {
 }
 
 /* A free speech (marked in use, reset), or NULL. */
-Speech *func_006854F0(void) {
+Speech *Speech_Alloc(void) {
     s32 i;
 
     for (i = 0; i < 0x10; i++) {
@@ -814,7 +817,7 @@ Speech *func_006854F0(void) {
    only within 200 in height), its text from the room's speech data (players' or NPCs' part),
    its colour and name; 1 unless the text starts with D_0070BF08's mark. */
 #ifdef NON_MATCHING /* first draft: the speech data's address arithmetic, registers */
-s32 func_00685590(DrawObjFull *p) {
+s32 Talk_StartSpeech(DrawObjFull *p) {
     TalkEntry *e;
     Speech *s;
     u8 *base;
@@ -836,7 +839,7 @@ s32 func_00685590(DrawObjFull *p) {
     if (!p->active) {
         return 0;
     }
-    if (800.0f < func_00634380(p, D_00476DD0[D_0048BF60.unk1D].unk38)) {
+    if (800.0f < Char_GetDistance(p, D_00476DD0[D_0048BF60.unk1D].unk38)) {
         return 0;
     }
     if (p->unk1E2 != D_00476DD0[D_0048BF60.unk1D].unk1E2 &&
@@ -844,14 +847,14 @@ s32 func_00685590(DrawObjFull *p) {
         return 0;
     }
     if (p->type == 0) {
-        e = func_00685190(p->unkB98, p->unkDB4 - 1, 1);
+        e = Talk_GetEntry(p->unkB98, p->unkDB4 - 1, 1);
     } else {
-        e = func_00685190(8, p->unkDB4 - 1, 1);
+        e = Talk_GetEntry(8, p->unkDB4 - 1, 1);
     }
     if (e == NULL) {
         return 0;
     }
-    s = func_006854F0();
+    s = Speech_Alloc();
     if (s == NULL) {
         return 0;
     }
@@ -917,7 +920,7 @@ s32 func_00685590(DrawObjFull *p) {
 #endif
 
 /* The start of line n of text. */
-u8 *func_006873A0(u8 *text, s32 n) {
+u8 *Talk_FindLine(u8 *text, s32 n) {
     s32 i = 0;
     u8 c;
 
@@ -935,7 +938,7 @@ loop:
 }
 
 /* The bytes of a line (to its end, '\n' or '\r'). */
-s32 func_006873E0(u8 *line) {
+s32 Talk_GetLineLength(u8 *line) {
     s32 n = 0;
     u8 c;
 
@@ -964,7 +967,7 @@ s32 check_code(u8 c) {
    letter by letter (some letters garbled when the speaker's unkDB8 is set), holds it, fades it out,
    and goes on to the next line. */
 #ifdef NON_MATCHING /* registers and scheduling differ throughout (405 vs 409) */
-void func_00687420(Speech *s, s32 ch) {
+void Speech_Update(Speech *s, s32 ch) {
     DrawObjFull *who = s->who;
     u8 *p;
     s8 n;
@@ -997,7 +1000,7 @@ void func_00687420(Speech *s, s32 ch) {
         s->shown = 0;
         s->unk4 = s->unk6;
         memset(s->buf, 0, 0x40);
-        s->len = func_006873E0(func_006873A0(s->text, s->line));
+        s->len = Talk_GetLineLength(Talk_FindLine(s->text, s->line));
         s->x = 0x140 - s->len * 10 / 2;
         if (ch == 1) {
             func_001B88D0(s->who, 0, s->unk58);
@@ -1148,12 +1151,11 @@ void func_00687420(Speech *s, s32 ch) {
 #endif
 
 /* Queues speech s on channel ch, kept in order of timer (largest first); 16 at most. */
-/* Built at optimization level 4. */
 #pragma push
 
 #pragma optimization_level 4
 
-void func_00687AD0(Speech *s, s32 ch) {
+void Speech_Queue(Speech *s, s32 ch) {
     s16 *n;
     s32 i;
     s32 j;
@@ -1185,7 +1187,9 @@ void func_00687AD0(Speech *s, s32 ch) {
 
 #pragma pop
 
-void func_006871E0(void) {
+/* Each frame (not in a replay of a message): ages the speeches, queues them per channel, keeps the
+   one with the highest age on each and plays it, noting who speaks. */
+void Speech_UpdateAll(void) {
     s32 i;
     s32 j;
     Speech *s;
@@ -1201,7 +1205,7 @@ void func_006871E0(void) {
         for (i = 0, s = D_00718B40; i < 0x10; i++, s++) {
             if (s->active != 0) {
                 s->timer++;
-                func_00687AD0(s, s->unkD);
+                Speech_Queue(s, s->unkD);
             }
         }
         for (i = 0; i < 2; i++) {
@@ -1216,14 +1220,14 @@ void func_006871E0(void) {
         D_007194C0.unkB4 = NULL;
         D_007194C0.unkA8 = 0;
         if ((s = D_00718AC0[0][0]) != NULL) {
-            func_00687420(s, 0);
+            Speech_Update(s, 0);
             D_007194C0.unkA8 = s->unk60;
             D_007194C0.unkB4 = s->who;
         }
         D_007194C0.unkB8 = NULL;
         D_007194C0.unkAA = 0;
         if ((s = D_00718AC0[1][0]) != NULL) {
-            func_00687420(s, 1);
+            Speech_Update(s, 1);
             D_007194C0.unkAA = s->unk60;
             D_007194C0.unkB8 = s->who;
         }
@@ -1231,7 +1235,7 @@ void func_006871E0(void) {
 }
 
 /* Counts how long each talk entry has been going (0 once it stops). */
-void func_00685CF0(void) {
+void Talk_CountSaid(void) {
     s32 i;
 
     for (i = 0; i < 0x200; i++) {
@@ -1245,7 +1249,7 @@ void func_00685CF0(void) {
 
 /* Whether one of the two speaking now (D_007194C0.unkB8, unkB4) is character id (by == 0) or the
    NPC of model id (+ 1). */
-s32 func_006861F0(s32 by, s32 id) {
+s32 Talk_IsSpeaker(s32 by, s32 id) {
     if (by == 0) {
         if (D_007194C0.unkB8 != NULL && D_007194C0.unkB8->unkB98 == id) {
             return 1;

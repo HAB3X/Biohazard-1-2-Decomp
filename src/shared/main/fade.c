@@ -493,6 +493,32 @@ void func_001BA0F0(u32 color) {
     D_002F884C.y0 = 0;
 }
 
+#ifdef VERSION_F2
+extern u8 D_48BF88[];
+void func_001B9CC0(void) {
+    if (func_001B6980(0x58) != 0) {
+        return;
+    }
+    if (D_00306590.unk0 != 0 && *(s8 *)D_48BF88 != 0 && (D_002F884C.color & 0xFF000000)) {
+        flSetRenderState(0xD, 0);
+        flSetRenderState(0x5F, 5);
+        flSetRenderState(0x60, 0);
+        flSetRenderState(0x6C, 0);
+        func_001AE430(4, 5);
+        net_flps0004(&D_002F884C);
+    }
+    if (D_002F8860.mode != 0) {
+        flSetRenderState(0xD, 0);
+        flSetRenderState(0x5F, 5);
+        flSetRenderState(0x60, 0);
+        flSetRenderState(0x6C, 0);
+        func_001AE430(4, 5);
+        net_flps0004(&D_002F8860.top);
+        net_flps0004(&D_002F8860.bottom);
+    }
+    func_001B9DA0();
+}
+#else
 void func_001B9CC0(void) {
     if (func_001B6980(0x58) != 0) {
         return;
@@ -512,6 +538,7 @@ void func_001B9CC0(void) {
     }
     func_001B9DA0();
 }
+#endif
 
 void func_001B9DA0(void) {
     LevelFade *f = &D_002F8890;

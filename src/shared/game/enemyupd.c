@@ -33,13 +33,13 @@ extern Vec3f D_006E5670;        /* a step forward */
 extern u8 D_0023BF7C;           /* frames per game frame */
 extern Thing *D_0023BDF4;       /* the enemies in use */
 
-void func_00579A40(Thing *t, void *target);
+void Thing_UpdateTargetRelation(Thing *t, void *target);
 s32 func_00678750(Thing *t, s32 n);
 void func_006782F0(Thing *t);
 void func_00576690(Thing *t, s8 n);
 void Coll_GetFloorHeight(f32 *p, u8 *kind, s32 want);
-void func_0067A960(Thing *t);
-void func_005516D0(Thing *t);
+void Enemy_Wither(Thing *t);
+void Zone_CheckFloorSwitches(Thing *t);
 void func_0062CA30(Thing *t);
 void func_005A9CC0(Thing *t, s32 a, s32 b);
 void func_00577870(Thing *t, void *defs, void *ks);
@@ -73,7 +73,7 @@ void func_006031B0(Thing *t) {
 }
 
 /* Applies t's two pushes; they last only one frame unless 0xD45 is set. */
-void func_006798F0(Thing *t) {
+void Enemy_ApplyPushes(Thing *t) {
     if (t->pushA.v != 0) {
         func_0055C450(t, t->pushA.arg, &t->pushA);
     }
@@ -112,6 +112,8 @@ void func_0060EB00(Thing *t) {
     }
 }
 
+/* One enemy's frame: keeps the position, runs the bookkeeping, the handler of its action
+   (D_006E49E0) and the movement, and sends it to action 5 step 0x11 when its set's room isn't ours. */
 void func_00664290(Thing *t) {
     f32 p[3];
     u8 kind;
@@ -123,7 +125,7 @@ void func_00664290(Thing *t) {
     t->unkC82 = 0;
     t->unk32 = 0;
     t->unkC36 = 0;
-    func_00579A40(t, t->target);
+    Thing_UpdateTargetRelation(t, t->target);
     func_0060EB00(t);
     if (t->parts[0x13F - 0xF4] != 0 && func_00678750(t, 0) != 0) {
         func_006782F0(t);
@@ -139,7 +141,7 @@ void func_00664290(Thing *t) {
     } else {
         t->unkD7D = 0;
     }
-    func_0067A960(t);
+    Enemy_Wither(t);
     t->unkC29 = t->unkBA3;
     if (t->hp <= 0 || ((t->unkB9B & 1) && t->unkBAC[2] != 0)) {
         t->unkC94 |= 1;
@@ -158,14 +160,14 @@ void func_00664290(Thing *t) {
     }
     D_006E49E0[t->act[0]](t);
     if (t->visible == 1) {
-        func_005516D0(t);
+        Zone_CheckFloorSwitches(t);
     }
     if (t->unkC82 == 0) {
         func_0062CA30(t);
     }
     func_006031B0(t);
     func_00577870(t, D_006E4C78, t->unkD1C);
-    func_006798F0(t);
+    Enemy_ApplyPushes(t);
     func_00576690(t, t->unkC36);
     func_00664570(t);
     if (t->act[0] != 0 && (t->act[0] != 5 || t->act[1] != 0x11) && D_00306590.unk1C != D_0071A030[t->set].room) {
@@ -179,7 +181,7 @@ void func_00664290(Thing *t) {
 /* While its enemy set is flagged (0x8) to wither: a thing standing (action 1, or 2 at step 7)
    loses 5 hp a frame and, when that would kill it (and func_0060EF30 allows), goes down. */
 #ifdef NON_MATCHING   /* branch layout around the hp checks */
-void func_0067A960(Thing *t) {
+void Enemy_Wither(Thing *t) {
     s32 die = 0;
     u8 m;
     s16 hp;
@@ -238,7 +240,7 @@ void func_0067A960(Thing *t) {
 #endif
 
 /* Whether t's variant is flagged (unk5) as a second form. */
-s32 func_006798B0(Thing *t) {
+s32 Enemy_IsSecondForm(Thing *t) {
     return D_00357500[t->kind].defs[t->def].unk5 == 1;
 }
 
@@ -271,7 +273,7 @@ void func_00664600(Thing *t) {
     t->unkC9B = 0xFF;
     t->unk190 = 0x20FFFF;
     t->unk194 = 0;
-    if (func_006798B0(t)) {
+    if (Enemy_IsSecondForm(t)) {
         if (t->unk4 == 9) {
             if (is_idle() == 1) {
                 t->unk1A8 = D_006E0450[5];
@@ -515,7 +517,7 @@ void func_00670410(Thing *t) {
 }
 
 /* A hidden, waiting enemy (state 0x1F). */
-void func_00671730(Thing *t) {
+void Enemy_StepHidden(Thing *t) {
     t->visible = 0;
     t->unk54A = 0x1F;
     t->unk32 = 0xFF;
@@ -526,7 +528,7 @@ void func_00671730(Thing *t) {
 
 /* Leaving a room (not as a guest online): each enemy's place, health and target go back into
    its set entry, for when the room is entered again. */
-void func_006880C0(void) {
+void Enemy_SaveRoomToSets(void) {
     Thing *t;
     EnemySet *e;
 

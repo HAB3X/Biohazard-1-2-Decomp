@@ -20,10 +20,10 @@ s32 func_001AF540(void *);
 s32 func_00548370();
 s32 func_00552BA0();
 s32 func_0055FD20();
-s32 func_00562580(s16);
+s32 ItemPlace_Restore(s16);
 s32 func_00562600();
-s32 func_00562630(s16);
-s32 func_00562720(s16);
+s32 ItemPlace_Take(s16);
+s32 ItemPlace_Show(s16);
 s32 func_0056A380();
 s32 func_00576690(void *, s8);
 s32 func_00577E00(u8 *, u8 *, s8);
@@ -41,12 +41,12 @@ s32 func_005FCB30();
 s32 func_005FD3D0(u8 *);
 s32 func_0062ECA0(u8 *);
 void *func_00634C00(s32, s32);
-s32 func_00635920();
+s32 Char_SaveStart();
 s32 func_0064C620(void *, s32);
 s32 func_00659200();
-s32 func_0067FC90(u8);
-s32 func_0067FCD0(u8);
-s32 func_0067FE20(u8);
+s32 RoomLightSet_Select(u8);
+s32 RoomLightSet_LightOn(u8);
+s32 RoomLightSet_LightOff(u8);
 s32 func_1B0CE0();
 s32 func_1D6FA0(s32);
 s32 func_1D6FE0(s32);
@@ -148,7 +148,7 @@ void func_0054D5E0(void *arg0) {
     *(u8 *)((u8 *)arg0 + 9) = 0xDA;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -157,7 +157,7 @@ void func_0054D650(void *arg0) {
     *(u8 *)((u8 *)arg0 + 9) = 0xDC;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -180,7 +180,7 @@ void func_00558140(void *arg0) {
     *(u8 *)((u8 *)arg0 + 9) = 0xCE;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -189,7 +189,7 @@ void func_0055B810(void *arg0) {
     *(u8 *)((u8 *)arg0 + 9) = 0xC2;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -198,7 +198,7 @@ void func_0055B860(void *arg0) {
     *(u8 *)((u8 *)arg0 + 9) = 0xC3;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -660,7 +660,7 @@ void func_00601460(void *arg0) {
     *(s8 *)((u8 *)arg0 + 9) = 0x1D;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -669,7 +669,7 @@ void func_006014B0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 9) = 0x1A;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -678,7 +678,7 @@ void func_00601730(void *arg0) {
     *(s8 *)((u8 *)arg0 + 9) = 0x6B;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -687,7 +687,7 @@ void func_00601860(void *arg0) {
     *(s8 *)((u8 *)arg0 + 9) = 0x61;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -696,7 +696,7 @@ void func_00601940(void *arg0) {
     *(s8 *)((u8 *)arg0 + 9) = 0x39;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -705,7 +705,7 @@ void func_00601990(void *arg0) {
     *(s8 *)((u8 *)arg0 + 9) = 0x7F;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -723,7 +723,7 @@ void func_00601BB0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 9) = 0;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     *(s32 *)((u8 *)arg0 + 0xBB8) = (s32)(*(s32 *)((u8 *)arg0 + 0xBB8) | 0x1000);
     *(s8 *)((u8 *)arg0 + 0xBE8) = 1;
     func_0064C620(arg0, 1);
@@ -734,7 +734,7 @@ void func_00601C10(void *arg0) {
     *(s8 *)((u8 *)arg0 + 9) = 0x41;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 3);
 }
 
@@ -743,7 +743,7 @@ void func_00601CC0(void *arg0) {
     *(u8 *)((u8 *)arg0 + 9) = 0xB6;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
-    func_00635920();
+    Char_SaveStart();
     func_0064C620(arg0, 1);
 }
 
@@ -887,31 +887,31 @@ void func_0066B3A0(void *arg0) {
 }
 
 s32 func_0066CAD0(u8 *arg0) {
-    func_0067FC90(*arg0);
+    RoomLightSet_Select(*arg0);
     return 0;
 }
 
 s32 func_0066CAF0(u8 *arg0) {
-    func_0067FCD0(*arg0);
+    RoomLightSet_LightOn(*arg0);
     return 0;
 }
 
 s32 func_0066CB10(u8 *arg0) {
-    func_0067FE20(*arg0);
+    RoomLightSet_LightOff(*arg0);
     return 0;
 }
 
 s32 func_0066CB70(s16 *arg0) {
-    func_00562580(*arg0);
+    ItemPlace_Restore(*arg0);
     return 0;
 }
 
 s32 func_0066CB90(s16 *arg0) {
-    func_00562630(*arg0);
+    ItemPlace_Take(*arg0);
     return 0;
 }
 
 s32 func_0066CBB0(s16 *arg0) {
-    func_00562720(*arg0);
+    ItemPlace_Show(*arg0);
     return 0;
 }

@@ -8661,11 +8661,8 @@ D_0048A010 = 0x0048F070;
 D_0048A810 = 0x0048F870;
 D_0048BFB4 = 0x004912F4;
 D_0048C030 = 0x00491380;
-D_0048C070 = 0x004913D0;
 D_0048C074 = 0x004913D4;
-D_0048CD00 = 0x00492060;
 D_0048CD04 = 0x00492064;
-D_0048D990 = 0x00492CF0;
 D_0048D994 = 0x00492CF4;
 D_0048E620 = 0x00493980;
 D_0048FDB0 = 0x00495110;
@@ -9142,3 +9139,21 @@ SdrPortClr = 0x001A7590; // type:func
 makebuff8 = 0x001A7C50; // type:func
 makebuff_ext = 0x001A7E70; // type:func
 func_001C9680 = 0x001CD0B0; // type:func
+// File 2 addresses of the motion set and roster flags (read from the twin functions)
+D_48BF88 = 0x004912C8;
+D_48D990 = 0x00492CF0;
+D_48CD00 = 0x00492060;
+D_48C070 = 0x004913D0;
+D_48BF9F = 0x004912DF;
+D_360104 = 0x00361914;
+D_003065C4 = 0x003137D4; // options + 0x34 (File 2's frame wait)
+// File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
+// order (identical code with addresses masked) and reading the symbol each instruction names
+// File 2 addresses of data File 2's code reaches as literals (read from the twin functions)
+// File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
+// order (identical code with addresses masked) and reading the symbol each instruction names
+// File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
+// order (identical code with addresses masked) and reading the symbol each instruction names
+// File 2 addresses of data File 2's code reaches as literals (read from the twin functions)
+// File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
+// order (identical code with addresses masked) and reading the symbol each instruction names

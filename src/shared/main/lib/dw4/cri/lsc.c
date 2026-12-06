@@ -5,6 +5,7 @@
    Everything else of the file is a
    declaration here. */
 
+#include "dw4/cri/adxstm_ob.h" /* Outbreak's layout */
 #include "dw4/cri/lsc.h"
 #include "dw4/string.h"
 #include "dw4/cri/adxstm.h"
@@ -407,5 +408,44 @@ void lsc_EndStm(LscObj *lsc)  {
     }
     if (lsc->loop == 1) {
         LSC_EntryFileRange(lsc, fname, dir, ofst, nsct);
+    }
+}
+
+extern char D_0021F118[];
+
+// src: DW4 src/cri/lsc.c lsc_StatRead
+void lsc_StatRead(LscObj *lsc)  {
+    LscStm *stm;
+    int stat;
+
+    if (lsc->stm == 0) {
+        LSC_CallErrFunc(D_0021F118 /* "E0007: lsc->fp=NULL\n" */);
+        return;
+    }
+    stm = &lsc->stms[lsc->rpos];
+    stat = ADXSTM_GetStat(lsc->stm); /* Outbreak's tests the error first */
+    if (stat == 4) {
+        lsc->stat = LSC_STAT_ERROR;
+    } else if (stat == 2) {
+        stm->rdsct = ADXSTM_Tell(lsc->stm);
+    } else if (stat == 3) {
+        stm->rdsct = lsc->stm_size;
+        stm->stat = LSC_STM_STAT_END;
+    }
+}
+
+// src: DW4 src/cri/lsc.c lsc_ExecHndl
+void lsc_ExecHndl(LscObj *lsc)
+{
+    if (lsc->pause != 1 && lsc->stat == LSC_STAT_EXEC && lsc->nstm > 0) {
+        if (lsc->stms[lsc->rpos].stat == LSC_STM_STAT_READ) {
+            lsc_StatRead(lsc);
+        }
+        if (lsc->stms[lsc->rpos].stat == LSC_STM_STAT_END) {
+            lsc_EndStm(lsc);
+        }
+        if (lsc->stms[lsc->rpos].stat == LSC_STM_STAT_WAIT) {
+            lsc_StatWait(lsc);
+        }
     }
 }

@@ -4,6 +4,16 @@
 
 extern char D_002238D0[];   /* "Can't load module %s" */
 
+#ifdef VERSION_F2   /* File 2's names for the module paths and arguments */
+#define D_002320F0 D_0023DF08
+#define D_00232100 D_0023DF10
+#define D_00232120 D_0023DF30
+#define D_00232140 D_0023DF50
+#define D_00232160 D_0023DF70
+#define D_00217368 D_0021CC58
+#define D_00217380 D_0021CC70
+extern u8 D_0024ADD0;       /* File 2: the argument of its second hdd0: control */
+#endif
 extern s32 D_00239FE0;      /* hdd0: status (3: no HDD) */
 extern s32 D_0023BBB4;      /* game data on the HDD: 0 no, 1 yes, 2 out of date */
 extern char D_002320F0[];   /* "dev9" */
@@ -75,6 +85,9 @@ void func_001BB420(void) {
     }
     func_001BB570();
     D_00239FE0 = sceDevctl(D_00232180, 0x4807, NULL, 0, NULL, 0);
+#ifdef VERSION_F2
+    sceDevctl(D_00232180, 0x4803, &D_0024ADD0, 1, NULL, 0);
+#endif
     func_001BB6F0();
 }
 
@@ -101,6 +114,40 @@ void func_001BB570(void) {
 
 /* The power-off thread: once woken, sends devctls to pfs:, dev9x: and cdrom0: (the last two until they take)
    and switches the console off. */
+#ifdef VERSION_F2
+void func_34DA60(void);        /* GAME.BIN */
+extern char D_0023DF98[], D_0023DFA0[], D_0023DFB8[];
+extern s32 D_0024ADD4;         /* File 2: the power-off request's drive status */
+
+/* File 2 powers the console down itself: the hard disk idle (or shut), then the expansion bay off. */
+void func_001BB610(void *sema) {
+    WaitSema((s32)sema);
+    func_34DA60();
+    if (sceSifSearchModuleByName(D_0023DF98) >= 0) {
+        D_0024ADD4 = sceDevctl(D_0023DFA0, 0x4807, NULL, 0, NULL, 0);
+        switch (D_0024ADD4) {
+        case 3:
+            while (sceDevctl(D_00232190, 0x4402, NULL, 0, NULL, 0) < 0) {
+            }
+            break;
+        default:
+            sceDevctl(D_00232188, 0x5003, NULL, 0, NULL, 0);
+            while (sceDevctl(D_0023DFA0, 0x4806, NULL, 0, NULL, 0) < 0) {
+            }
+            break;
+        }
+    } else {
+        while (sceDevctl(D_00232190, 0x4402, NULL, 0, NULL, 0) < 0) {
+        }
+    }
+    while (sceDevctl(D_0023DFB8, 0x4328, NULL, 0, NULL, 0) < 0) {
+    }
+    while (sceDevctl(D_0023DFB8, 0x4323, NULL, 0, NULL, 0) < 0) {
+    }
+    for (;;) {
+    }
+}
+#else
 void func_001BB610(void *sema) {
     WaitSema((s32)sema);
     func_34A320();
@@ -114,6 +161,7 @@ void func_001BB610(void *sema) {
     for (;;) {
     }
 }
+#endif
 
 /* The CD/DVD library's power-off callback: wakes the thread. */
 void func_001BB6E0(void *sema) {

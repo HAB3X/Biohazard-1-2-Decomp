@@ -134,8 +134,8 @@ u8 func_006BC150(DrawObjFull *o, HitShape *w, u16 mask, s8 i);
 void func_006BE610(PushWall *w);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void func_00680EF0(f32 *p, s32 group);
-void func_0067ACB0(void);
-void func_0067B420(u16 room);
+void RoomObj_ClearAll(void);
+void RoomObj_LoadTypes(u16 room);
 void func_00681FD0(void);
 void *func_00680880(void);
 
@@ -1364,12 +1364,12 @@ void func_00681440(void) {
 }
 
 void func_0067B2C0(void) {
-    func_0067ACB0();
-    func_0067B420(D_00306590.unk1A);
+    RoomObj_ClearAll();
+    RoomObj_LoadTypes(D_00306590.unk1A);
     D_007160FA[0] = 0;
     D_007160F9[0] = 4;
     D_007160FC[0] = 0;
-    func_0067B310();
+    RoomObj_LoadPlacements();
 }
 
 void func_00680BC0(u8 g, u8 own) {

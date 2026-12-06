@@ -85,7 +85,7 @@ typedef struct {
 u32 mwPlyCalcWorkCprmSfd(MwsfdCrePrm *cprm);
 MwPly *mwPlyCreateSofdec(MwsfdCrePrm *cprm);
 void mwPlyGetCurFrm(MwPly *ply, MwsfdFrmObj *frm);
-void mwPlyRelCurFrm(MwPly *ply, MwsfdFrmObj *frm);
+void mwPlyRelCurFrm(MwPly *ply);   /* (one argument, as in the CRI header and main's copy) */
 void mwPlyStartAfs(MwPly *ply, s32 ptid, s32 fid);
 void mwPlyGetPlyInf(MwPly *ply, MwsfdPlyInf *inf);
 void mwPlyStartSeamless(MwPly *ply);

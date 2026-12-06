@@ -48,6 +48,23 @@ void func_001BAC60(Task *t) {
     }
 }
 
+#ifdef VERSION_F2
+void func_001BC740();
+void func_001BEF00(void);
+void flSetRenderState(s32 cmd, u32 arg);
+
+void func_001BACB0(Task *t) {
+    t->step++;
+    t->sub = 0;
+    func_001A8990(0);
+    func_001B67A0(0, func_001BC740);
+    func_001BEF00();
+    D_0023BB90 = 1;
+    func_001B2C90();
+    Execute__8CItemCtlFv();
+    flSetRenderState(0x14, 0xFF000000);
+}
+#else
 void func_001BACB0(Task *t) {
     t->step++;
     t->sub = 0;
@@ -59,6 +76,7 @@ void func_001BACB0(Task *t) {
     func_001B2C90();
     Execute__8CItemCtlFv();
 }
+#endif
 
 void func_001BAE50(void) {
     if (D_0023BBB0 == 0) {

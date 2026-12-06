@@ -21,7 +21,7 @@ typedef struct {
     s8 index;           /* 0x3 */
 } ObjHead;
 
-/* A character as func_00579C10 sees it. */
+/* A character as Thing_TakeCandidateTarget sees it. */
 typedef struct {
     u8 unk0[2];
     u8 type;            /* 0x02: 0 a player, 1 an NPC */
@@ -49,7 +49,7 @@ u16 Thing_GetPlayerAngle(Thing *t, s8 p) {
 }
 
 /* Which way player p is from t, from t's facing away. */
-u16 func_00579590(Thing *t, s8 p) {
+u16 Thing_GetPlayerBackAngle(Thing *t, s8 p) {
     if (t == NULL) {
         return 0;
     }
@@ -88,7 +88,7 @@ u16 Thing_GetNpcAngle(Thing *t, s8 n) {
 
 /* Takes t's candidate target (unkB24) when it is a player or an NPC (its number in unkB1D);
    otherwise clears unkB1E. Returns whether it did. */
-s32 func_00579C10(Thing *t) {
+s32 Thing_TakeCandidateTarget(Thing *t) {
     TargetHead *p = t->unkB24;
     s32 ok = 0;
 
@@ -107,7 +107,7 @@ s32 func_00579C10(Thing *t) {
 }
 
 /* Updates t's distance (keeping last frame's) and direction to target. */
-void func_00579A40(Thing *t, ObjHead *target) {
+void Thing_UpdateTargetRelation(Thing *t, ObjHead *target) {
     if (target != NULL) {
         t->unkC3C = t->unkBD4;
         if (target->type == 0) {
@@ -122,7 +122,7 @@ void func_00579A40(Thing *t, ObjHead *target) {
 
 /* How far player p is from t: measured afresh when t's flag 0x40 is set and the player is not
    at t's height, else from the relation table. */
-f32 func_005794A0(Thing *t, s8 p) {
+f32 Thing_MeasurePlayerDistance(Thing *t, s8 p) {
     f32 dx;
     f32 dz;
 
@@ -138,7 +138,7 @@ f32 func_005794A0(Thing *t, s8 p) {
 }
 
 /* The same for NPC n. */
-f32 func_00579870(Thing *t, s8 n) {
+f32 Thing_MeasureNpcDistance(Thing *t, s8 n) {
     f32 dx;
     f32 dz;
 
@@ -154,7 +154,7 @@ f32 func_00579870(Thing *t, s8 n) {
 }
 
 /* Player p's direction from t, as the relation table has it. */
-u16 func_005796E0(Thing *t, s8 p) {
+u16 Thing_GetPlayerDirection(Thing *t, s8 p) {
     if (t == NULL) {
         return 0;
     }
@@ -169,8 +169,8 @@ u8 Thing_IsPlayerHidden(Thing *t, s8 p) {
     return D_00385490[p & 3][t->index].hidden;
 }
 
-/* t's distance to target, measured (func_005794A0 / func_00579870); keeps last frame's. */
-f32 func_00579AD0(Thing *t, ObjHead *target) {
+/* t's distance to target, measured (Thing_MeasurePlayerDistance / Thing_MeasureNpcDistance); keeps last frame's. */
+f32 Thing_UpdateTargetDistance(Thing *t, ObjHead *target) {
     f32 d = t->unkBD4;
 
     if (target == NULL) {
@@ -178,15 +178,15 @@ f32 func_00579AD0(Thing *t, ObjHead *target) {
     }
     t->unkC3C = d;
     if (target->type == 0) {
-        d = func_005794A0(t, target->index);
+        d = Thing_MeasurePlayerDistance(t, target->index);
     } else if (target->type == 1) {
-        d = func_00579870(t, target->index);
+        d = Thing_MeasureNpcDistance(t, target->index);
     }
     return d;
 }
 
 /* target's direction relative to t's heading. */
-s16 func_00579B30(Thing *t, ObjHead *target) {
+s16 Thing_GetTargetAngle(Thing *t, ObjHead *target) {
     s16 a = t->unkBD8;
 
     if (target == NULL) {

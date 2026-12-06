@@ -146,7 +146,7 @@ s32 func_005765B0(Thing *t, Victim *p, u32 range, s32 a, f32 far);
 /* Thing think helpers and steps (callees of the functions below). */
 
 s32 func_00575E40(Thing *t, s32 range, s32 a, f32 far);
-s32 func_00579590(Thing *t, s8 p);
+s32 Thing_GetPlayerBackAngle(Thing *t, s8 p);
 s32 func_00579C60(Thing *t);
 s32 func_0057E3E0(Thing *t);
 s32 func_0059F8D0(Thing *t);
@@ -190,7 +190,7 @@ void func_00191D30(const f32 *a, const f32 *b, f32 *out);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 void flvecNormalize(f32 *v);
 void func_00577870(Thing *t, KnockDef *defs, Knock *ks);
-void *func_00631920(u8 type, u8 n);
+void *Char_Get(u8 type, u8 n);
 void func_0067A370(Thing *t, s32 n);
 void func_00629340(Thing *t);
 void func_005E4000(Thing *t);
@@ -218,7 +218,7 @@ void func_005CC1C0(Thing *t);
 s8 Thing_Notices(Thing *t, Victim *p, u32 range, s32 a, f32 far);
 void func_005B3E00(Thing *t);
 void func_005B41C0(Thing *t);
-void func_006352B0(void *p);
+void Player_CountHit(void *p);
 void func_0060EA80(Thing *t);
 s32 func_00688C10(Thing *t);
 void func_00604870(Thing *t, f32 c, s32 a, f32 d, s32 b);
@@ -236,8 +236,8 @@ s32 func_0062C010(Thing *t);
 u8 Nav_NeighbourToward(u8 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
 s32 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
 void Thing_RotateVector(Thing *t, f32 *v, f32 *out);
-void func_005ABBE0(f32 r, f32 *pos, Thing *t, s32 kind);
-s32 func_00549860(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+void Zone_Trigger(f32 r, f32 *pos, Thing *t, s32 kind);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s32 func_005E6370(s32 hit);
 void func_005E3C10(Thing *t, s16 *v);
 void func_0061FBC0(Thing *t, f32 speed);
@@ -477,9 +477,9 @@ s32 func_005780F0(Thing *t) {
 
     if (FIELD(t, u8, 0x116) != 0) {
         if (FIELD(t, u8, 0x11A) != 0xFF) {
-            r = func_00631920(FIELD(t, u8, 0x119), FIELD(t, u8, 0x11A));
+            r = Char_Get(FIELD(t, u8, 0x119), FIELD(t, u8, 0x11A));
         } else {
-            r = func_00631920(FIELD(t, u8, 0x117), FIELD(t, u8, 0x118));
+            r = Char_Get(FIELD(t, u8, 0x117), FIELD(t, u8, 0x118));
         }
         if (r != NULL) {
             return 1;
@@ -1316,7 +1316,7 @@ void func_0059EE40(Thing *t) {
         return;
     }
     if ((p->unkBA0 & 0x20000000) && t->unkBD4 <= 350.0f &&
-        func_005E6200(t, off.v, (s16)func_00579590(t, p->kind), hit, normal) == 2) {
+        func_005E6200(t, off.v, (s16)Thing_GetPlayerBackAngle(t, p->kind), hit, normal) == 2) {
         func_0059F150(t, 1, 0xE);
         return;
     }
@@ -1851,7 +1851,7 @@ void func_005B3F70(Thing *t) {
 }
 
 /* t takes its damage (the s16 at 0x138) unless it can't die (hp 0x7FFF); killed, ours dies
-   (func_006352B0 for the killer p: 1) and another's stays at 1 hp. Then, ours and alive,
+   (Player_CountHit for the killer p: 1) and another's stays at 1 hp. Then, ours and alive,
    func_0060EA80: 2 once unkC2E reaches lim. */
 s32 func_0060F0C0(Thing *t, void *p, s16 lim) {
     s32 r = 0;
@@ -1868,7 +1868,7 @@ s32 func_0060F0C0(Thing *t, void *p, s16 lim) {
     }
     if (dead) {
         if (func_0060EF30(t)) {
-            func_006352B0(p);
+            Player_CountHit(p);
             r = 1;
         } else {
             t->hp = 1;
@@ -2376,9 +2376,9 @@ void func_0060E2D0(Thing *t, s32 restart) {
         v[1] = t->pos[1] + off[1];
         v[2] = t->pos[2] + off[2];
         t->unkC9C = 0;
-        func_005ABBE0(50.0f, v, t, 1);
+        Zone_Trigger(50.0f, v, t, 1);
         blocked = 0;
-        ray = func_00549860(from, to, 0x20FFFF, 0, &hit);
+        ray = Coll_IsBlockedOnGrid0(from, to, 0x20FFFF, 0, &hit);
         if (ray == 1) {
             if (func_005E6370(hit) != 2) {
                 blocked = 1;

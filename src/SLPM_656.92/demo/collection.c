@@ -477,12 +477,12 @@ void func_00546290(void) {
     }
 }
 
-#ifdef NON_MATCHING   /* the picture pointer's register; func_00546590 needs it static */
 /* Takes slot's loaded picture: its size and pixels, halving the CLUT's alphas to the GS's range. */
-void func_00546480(s32 slot) {
+static void func_00546480(s32 slot) {
     CollectionPic *pic;
     u8 *p;
     s32 i;
+    s32 n;
 
     D_0024B074->w[slot] = 0;
     D_0024B074->h[slot] = 0;
@@ -492,9 +492,11 @@ void func_00546480(s32 slot) {
         pic = &D_0024B074->pics[slot];
         D_0024B074->w[slot] = pic->w;
         D_0024B074->h[slot] = pic->h;
+        n = D_0024B074->w[slot] * D_0024B074->h[slot];     /* match: read before pixels is stored */
         D_0024B074->pixels = pic->data;
-        D_0024B074->clut = D_0024B074->pixels + D_0024B074->w[slot] * D_0024B074->h[slot];
-        p = D_0024B074->clut + 3;
+        D_0024B074->clut = D_0024B074->pixels + n;
+        p = D_0024B074->clut;
+        p += 3;                             /* match: adds in p's register */
         for (i = 0; i < 0x100; i++, p += 4) {
             if (*p != 0) {
                 if (*p == 0xFF) {
@@ -509,7 +511,6 @@ void func_00546480(s32 slot) {
         }
     }
 }
-#endif
 
 /* Draws the picture's GS packet (two buffers in turn) when there is one. */
 void func_005466E0(void) {
@@ -597,7 +598,6 @@ u32 *func_00546820(u32 *p) {
                          D_0024B074->h[D_0024B074->unk54]);
 }
 
-#ifdef NON_MATCHING   /* 6 instructions differ until func_00546480 matches and is static */
 /* Builds both draw packets for slot unk54's picture once it is loaded. */
 void func_00546590(void) {
     u32 *p;
@@ -633,7 +633,6 @@ void func_00546590(void) {
     D_0024B074->queueSide = 0;
     D_0024B074->unk2240 = 1;
 }
-#endif
 
 void func_005467A0(void *arg) {
     func_00546870(D_0024B074->unk2234[0], arg);
