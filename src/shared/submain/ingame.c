@@ -599,7 +599,8 @@ void func_003435F0(void *obj, u8 *shown, AnimEntry *anim, void (*extra)(void *, 
 
 /* Queues what a character holds (held + 4) for sorted drawing: each part with a packet group, placed by the
    bone of the character that anim->alphaXf names for it. */
-#ifdef NON_MATCHING   /* register choice for SORTED's address */
+#pragma push
+#pragma optimization_level 4
 void func_00343E10(s8 *held, void *tbl, void *obj) {
     DrawObjFull *o = obj;
     Slot1468 *model = (Slot1468 *)(held + 4);
@@ -612,7 +613,10 @@ void func_00343E10(s8 *held, void *tbl, void *obj) {
 
     for (i = 0; i < model->nparts; i++) {
         part = &((ModelPart *)model->buf)[i];
-        if (part->group == -1 || part->group == 0) {
+        if (part->group == -1) {
+            continue;
+        }
+        if (part->group == 0) {
             continue;
         }
         if (D_0023BCC8 < 0x100) {
@@ -644,7 +648,7 @@ void func_00343E10(s8 *held, void *tbl, void *obj) {
         }
     }
 }
-#endif
+#pragma pop
 
 #define OBJ_COLOR(o) ((o)->color[2] | ((o)->color[1] << 8 | ((o)->color[3] << 24 | (o)->color[0] << 16)))
 
@@ -1950,7 +1954,9 @@ void func_00344D50(f32 *pos, s16 *rot, f32 *mat) {
 
 /* A sorted part's drawing (a draw callback): lit by where its object is (players and enemies by a bone,
    things by 100 above their place), then its materials, through its own matrix. */
-#ifdef NON_MATCHING   /* 9 instructions differ: the part address registers (index and base) in two places */
+#ifdef NON_MATCHING   /* one instruction differs: the loop test's part address adds index and base the other way round */
+#pragma push
+#pragma optimization_level 4
 void func_00344190(DrawCb *cb) {
     Slot1468 *model;
     SortedPart *s;
@@ -1975,7 +1981,8 @@ void func_00344190(DrawCb *cb) {
         select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(pos, o->unk175);
         break;
     }
-    part = &((ModelPart *)model->buf)[s->part];
+    part = (ModelPart *)model->buf;
+    part += s->part;
     if ((u8)part->lit != 0) {
         func_00344960((RoomPart *)part, NULL);
     } else {
@@ -1995,13 +2002,16 @@ void func_00344190(DrawCb *cb) {
     flSetRenderState(0x6C, 1);
     func_0018BC50(((ModelPart *)model->buf)[s->part].group, 0);
 }
+#pragma pop
 #endif
 
 /* As func_00344190, for a skinned part: it hands the part's glow work area over instead of a matrix. */
-#ifdef NON_MATCHING   /* as func_00344190 */
+#ifdef NON_MATCHING   /* one instruction differs: the part address adds index and base the other way round */
+#pragma push
+#pragma optimization_level 4
 void func_003443A0(DrawCb *cb) {
-    SortedPart *s;
     Slot1468 *model;
+    SortedPart *s;
     DrawObjFull *o;
     ModelPart *part;
     f32 pos[4];
@@ -2023,7 +2033,8 @@ void func_003443A0(DrawCb *cb) {
         select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(pos, o->unk175);
         break;
     }
-    part = &((ModelPart *)model->buf)[s->part];
+    part = (ModelPart *)model->buf;
+    part += s->part;
     if ((u8)part->lit != 0) {
         func_00344960((RoomPart *)part, NULL);
     } else {
@@ -2042,6 +2053,7 @@ void func_003443A0(DrawCb *cb) {
     gather_indexed_palette_matrices_into_scratchpad(model->unk818 + s->part * 0x42, func_00344AB0(s->glow));
     func_0018BC50(((ModelPart *)model->buf)[s->part].group, 0);
 }
+#pragma pop
 #endif
 
 typedef struct {

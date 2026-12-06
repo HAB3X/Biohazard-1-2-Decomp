@@ -271,6 +271,112 @@ void set_active_font_draw_order_word78_candidate(s32 a);
 void set_active_font_palette_index_word_candidate(s32 a);
 void set_active_font_packed_rgba_candidate(u32 color);
 void func_001B43C0(char *s);
+void func_0034ABE0(void);
+void func_00549AC0(void);
+void func_001BC600(s32 install);
+void func_001BA7A0(s32 n);
+void stop_three_stream_channels_in_status_three_candidate(void);
+void request_bank_twelve_sound_by_event_candidate(s32 id);
+extern MenuPos D_0055A4A0[];        /* where each line's text goes */
+extern MenuText D_0055A4B0[];       /* the boxes (6, one lit, the rest) */
+extern MenuText D_0055A4F8[];
+extern MenuText D_0055A504[];
+extern MenuText D_0055A510[];
+extern MenuText D_0055A51C[];
+extern char *D_0055B1E0[];          /* the lines' text */
+extern char *D_0055B1F0[][2];       /* per setting: the two prompt lines (first) ... */
+extern char *D_0055B1F4[][2];       /* ... and (second) */
+extern u8 D_00306647[];             /* the setting this screen changes */
+
+/* The work of the two-way setting screen: its step and the frames a fade takes. */
+typedef struct {
+    u8 unk0[2];
+    u8 step;            /* 0x02 */
+    u8 unk3[0x15C - 3];
+    s32 unk15C;         /* 0x15C */
+    s32 timer;          /* 0x160 */
+} SettingWork;
+#define SET_ ((SettingWork *)D_0023BE40)
+
+/* The setting screen's step: fade in, choose (0x10 takes it, 4 and 8 switch it), fade out, then leave; the screen drawn. */
+void func_0054BCE0(void *unused, u16 pressed);
+#ifdef NON_MATCHING   /* registers: the work pointer and step take other registers (a2/v1 for a3/a2); 189 of 191 instructions */
+void func_0054BCE0(void *unused, u16 pressed) {
+    s32 i;
+    SettingWork *w = SET_;
+
+    switch (w->step) {
+    case 0:
+        func_0034ABE0();
+        stop_three_stream_channels_in_status_three_candidate();
+        SET_->unk15C = 0;
+        SET_->timer = 10;
+        func_001BA7A0(10);
+        SET_->step++;
+        break;
+    case 1:
+        if (--w->timer == 0) {
+            SET_->step++;
+        }
+        break;
+    case 2:
+        if (pressed & 0x10) {
+            request_bank_twelve_sound_by_event_candidate(1);
+            func_001BC600(D_00306647[0]);
+            SET_->step = 3;
+        } else if (pressed & 8) {
+            if (D_00306647[0] == 1) {
+                request_bank_twelve_sound_by_event_candidate(2);
+                D_00306647[0] = 0;
+            }
+        } else if (pressed & 4) {
+            if (D_00306647[0] == 0) {
+                request_bank_twelve_sound_by_event_candidate(2);
+                D_00306647[0] = 1;
+            }
+        }
+        break;
+    case 3:
+        w->timer = 10;
+        func_001BA7A0(9);
+        SET_->step++;
+        break;
+    case 4:
+        if (--w->timer == 0) {
+            func_00549AC0();
+            return;
+        }
+        break;
+    }
+    func_0054BFF0(D_0055A4B0, 6, -1);
+    func_0054BFF0(D_0055A4F8, 1, D_0023A44C);
+    if (D_00306647[0] == 0) {
+        func_0054BFF0(D_0055A504, 1, -1);
+    } else {
+        func_0054BFF0(D_0055A510, 1, -1);
+    }
+    func_0054BFF0(D_0055A51C, 0xA, -1);
+    set_active_font_draw_order_word78_candidate(-2);
+    set_active_font_line_and_glyph_advance_size_candidate(0x18);
+    set_active_font_palette_index_word_candidate(0);
+    set_active_font_packed_rgba_candidate(0x80808080);
+    for (i = 0; i < 4; i++) {
+        if (D_00306647[0] == 1 && i == 1) {
+            continue;
+        }
+        if (D_00306647[0] != 1 && i == 2) {
+            continue;
+        }
+        set_active_font_cursor_xy_candidate(D_0055A4A0[i].x, D_0055A4A0[i].y);
+        func_001B43C0(D_0055B1E0[i]);
+    }
+    set_active_font_line_and_glyph_advance_size_candidate(0x14);
+    set_active_font_cursor_xy_candidate(0x88, 0xD4);
+    func_001B43C0(D_0055B1F0[D_00306647[0]][0]);
+    func_001B43C0(D_0055B1F4[D_00306647[0]][0]);
+}
+#endif
+
 
 /* The records menu drawn: its boxes, the picked line lit, title and prompts (as File 2's
    func_00563000). */

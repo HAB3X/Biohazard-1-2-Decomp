@@ -5227,18 +5227,21 @@ typedef struct {
     s8 chance;          /* the chance (in 100) to say 0xB instead (5-8: the strongest feeling wanted) */
 } Remark;
 extern Remark D_008391D0[];     /* per remark */
+extern Remark D_008391D1[];     /* the same table by its say byte ... */
+extern Remark D_008391D2[];     /* ... and its chance byte, which the original addresses through their own symbols (read as .delay) */
 u16 func_001ADEF0(s32 n);
 
 /* Queues a remark (what, 0-12) for the partner, by chance: 0x109A frames on, it says 0x1099. 5-8
    ask for its strongest feeling (0x10C8): otherwise 0xB (3, fear) or 0xA. */
 void queue_single_actor_reaction_from_policy_candidate(DrawObjFull *obj, u32 what);
-#ifdef NON_MATCHING   /* registers (obj in s2), and the Remark fields' relocations (the original folds each field into its own hi/lo) */
+#pragma push
+#pragma optimization_level 4
 void queue_single_actor_reaction_from_policy_candidate(DrawObjFull *obj, u32 what) {
     s8 *t;
     s8 *e;
-    u8 max;
-    u8 best;
     s32 i;
+    u8 best;
+    u8 max;
 
     switch (what) {
     case 0:
@@ -5254,8 +5257,8 @@ void queue_single_actor_reaction_from_policy_candidate(DrawObjFull *obj, u32 wha
             break;
         }
         obj->unk109A = D_008391D0[what].delay;
-        obj->unk1099 = D_008391D0[what].say;
-        e = &D_008391D0[what].chance;
+        obj->unk1099 = D_008391D1[what].delay;
+        e = &D_008391D2[what].delay;
         if (*e != 0 && (func_001ADEF0(1) & 0xFFFF) % 100 <= *e) {
             obj->unk1099 = 0xB;
         }
@@ -5272,12 +5275,12 @@ void queue_single_actor_reaction_from_policy_candidate(DrawObjFull *obj, u32 wha
                 best = i;
             }
         }
-        if (best == D_008391D0[what].chance) {
+        if (best == D_008391D2[what].delay) {
             t = D_00839200[what];
             if ((func_001ADEF0(1) & 0xFFFF) % 100 > t[obj->unkB98]) {
                 break;
             }
-            obj->unk1099 = D_008391D0[what].say;
+            obj->unk1099 = D_008391D1[what].delay;
             obj->unk109A = D_008391D0[what].delay;
         } else if (best == 3) {
             obj->unk1099 = 0xB;
@@ -5289,11 +5292,12 @@ void queue_single_actor_reaction_from_policy_candidate(DrawObjFull *obj, u32 wha
         break;
     case 12:
         obj->unk109A = D_008391D0[what].delay;
-        obj->unk1099 = D_008391D0[what].say;
+        obj->unk1099 = D_008391D1[what].delay;
         break;
     }
 }
-#endif
+
+#pragma pop
 s32 Char_FindItemSlot(DrawObjFull *obj, u16 a);
 
 /* A partner's look at the scene each frame: where it waits, whether it is stuck, how it

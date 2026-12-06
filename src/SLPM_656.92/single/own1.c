@@ -992,7 +992,6 @@ void func_007E99D0(u8 *arg0) {
     }
 }
 
-#ifdef NON_MATCHING   /* n and ok take each other's registers */
 extern s8 D_007F15E0[];
 extern f32 D_0024925C;     /* two of .lit4's constants */
 extern f32 D_00249238;
@@ -1001,10 +1000,10 @@ extern f32 D_00249238;
    once per room. */
 s32 func_007EA580(DrawObjFull *o, DrawObjFull *other, s32 k) {
     f32 chance = (D_007F15E0 + o->unk1077 + other->unkB98 * 12)[k * 3];
-    s32 ok;
     s32 here;
-    u16 r;
     s32 n;
+    u16 r;
+    s32 ok;
 
     if (k == 3) {
         here = 0;
@@ -1039,7 +1038,6 @@ s32 func_007EA580(DrawObjFull *o, DrawObjFull *other, s32 k) {
     }
     return 0;
 }
-#endif
 
 /* The partner's thinking step 0xB: waits for unkFF8 to clear, then picks by 0xCBE. */
 s32 func_007EDB70(DrawObjFull *o) {
