@@ -679,7 +679,7 @@ u8 func_007E8AD0(DrawObjFull *o, u8 item) {
 
 /* For a lead's request item (0x136, 0x137, 0x13A, 0x13C), picks the partner's item among its 0xF-0x12
    (the one asked for first, an empty one at once) into *out; 1 when the item picked isn't needed. */
-#ifdef NON_MATCHING   /* build.py cannot place its .lit4 constants; registers also differ */
+#ifdef NON_MATCHING   /* registers: the element pointer and the id take each other's (a2/t0); the .lit4 constants are fine now */
 u8 func_007E8BA0(DrawObjFull *o, u8 item, u8 *out) {
     u8 r = 0;
     u8 state = 3;

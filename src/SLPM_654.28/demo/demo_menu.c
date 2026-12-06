@@ -988,7 +988,6 @@ u8 func_0034D4C0(u8 n);
 /* The record pages, each filling D_00563F80's lines for one file's block of the save and returning how
    many there are. First: the play time, the money, the share of each kind of enemy beaten, the
    distance, the items, the shares of func_0034D120 and func_0034D4C0. */
-#ifdef NON_MATCHING   /* the cap on the distance is a float literal in .lit4, which the build cannot place */
 #pragma push
 #pragma optimization_level 4
 static inline s32 PlayPage(s32 file) {
@@ -1040,7 +1039,6 @@ s32 func_0054D8D0(void) {
     return PlayPage(1);
 }
 #pragma pop
-#endif
 
 /* Each of the five scenarios' two counts, its records' nine counts in four columns, and its items. */
 static inline s32 ScenarioPage(s32 file) {
@@ -1274,14 +1272,12 @@ s32 format_single_play_special_item_collection_records(void) {
 }
 
 /* File 0's pages. */
-#ifdef NON_MATCHING   /* as func_0054D8D0 */
 #pragma push
 #pragma optimization_level 4
 s32 func_0054F660(void) {
     return PlayPage(0);
 }
 #pragma pop
-#endif
 
 s32 format_network_play_scenario_clear_and_secret_records(void) {
     return ScenarioPage(0);
