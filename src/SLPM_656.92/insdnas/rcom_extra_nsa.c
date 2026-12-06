@@ -11,6 +11,7 @@
 #define CMP_GetBitsAtIndex func_006BEC40
 #define CMP_ShiftRightByBits func_006C1B60
 #define CMP_ShiftRightByCMPWords func_006C1B08
+#define T_free func_006C8E58
 
 #include "openbn/rcom-1.1.0/ah.h"
 #include "openbn/rcom-1.1.0/bsafe.h"
@@ -257,6 +258,32 @@ int CMP_ShiftRightByBits(int bits, CMPInt *x)
     if (p[top] == 0) {
         if (top != 0)
             x->length--;
+    }
+    return 0;
+}
+
+// src: OPENBN ref/rcom-1.1.0 B_MemoryPoolAdoptHelper (the same code; this copy takes the size before the block)
+/* Records the block `data` of `size` bytes, with its destructor, in the pool; grows the table of entries by ten when it is
+   full. 600 when the table cannot grow. */
+int func_006C4A20(BsafeMemoryPool *pool, unsigned int size, void *data, BsafeDestructorFn destructor)
+{
+    if (pool->capacity < pool->count + 1) {
+        unsigned int newCapacity = pool->count + 10;
+        void *newBuf = T_malloc(newCapacity * sizeof(BsafePoolEntry));
+        if (newBuf == 0)
+            return 600;
+        T_memcpy(newBuf, pool->entries, pool->count * sizeof(BsafePoolEntry));
+        T_free(pool->entries);
+        pool->entries = newBuf;
+        pool->capacity = newCapacity;
+    }
+    pool->entries[pool->count].dataPtr = data;
+    pool->entries[pool->count].size = size;
+    {
+        unsigned int cnt = pool->count;
+        pool->entries[cnt].destructor = destructor;
+        cnt++;
+        pool->count = cnt;
     }
     return 0;
 }
