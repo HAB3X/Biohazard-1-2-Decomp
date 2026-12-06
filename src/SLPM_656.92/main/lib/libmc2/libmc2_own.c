@@ -221,7 +221,7 @@ s32 func_00182858(s32 i) {
     return 1;
 }
 
-u32 func_00182B88();
+u32 func_00182B88();   /* (a, b, *err): reads a FAT entry */
 s32 func_00182670();
 s32 func_00182278();
 s32 func_00182208();
@@ -230,7 +230,7 @@ s32 func_00182208();
 /* The result of func_00182B88 with its top bit cleared; -1 sets the error 0x81010059, and an error already set
    gives 0. */
 u32 func_00182BD0(s32 a, s32 b, s32 *err) {
-    u32 r = func_00182B88(a, b);
+    u32 r = func_00182B88(a, b, err);
 
     if (*err != 0) {
         return 0;
@@ -248,4 +248,215 @@ s32 func_00184048(s32 a, s32 b, s32 c) {
         return 0x81010016;
     }
     return func_00182208(c) != 0 ? 0 : 0x8101005B;
+}
+
+extern s32 D_00216320;
+extern char D_00229FD8[];
+
+typedef struct Mc2SemaParam {
+    s32 unk0;
+    s32 maxCount;
+    s32 initCount;
+    s32 unkC;
+    s32 unk10;
+    s32 option;
+} Mc2SemaParam;
+
+s32 CreateSema();
+
+/* Creates the semaphore D_0026DDC4 and sets up the two Dbc socket slots; 0 when the semaphore can't be made. */
+s32 func_00187730(void) {
+    Mc2SemaParam sp;
+    s32 i;
+
+    D_00216320 = 0;
+    sp.maxCount = 0x7F;
+    sp.option = (s32)D_00229FD8;
+    sp.initCount = 0;
+    D_0026DDC4 = CreateSema(&sp);
+    if (D_0026DDC4 < 0) {
+        return 0;
+    }
+    for (i = 0; i < 2; i++) {
+        D_0027D048[i].used = 0;
+        D_0027D048[i].unk8.w[0] = 0x200;
+        D_0027D048[i].unk8.w[1] = 0x10;
+        D_0027D048[i].unk8.w[2] = 0x4000;
+    }
+    return 1;
+}
+
+#ifdef NON_MATCHING /* 8 differ: the original returns the error word through a register copy in the loop's first test */
+/* Follows the FAT chain that starts at entry b and counts its entries; an error from func_00182B88 is returned
+   as it is, a chain entry without the top bit (and not the end mark) is the error 0x81019002. */
+s32 func_001830F0(s32 a, u32 b) {
+    s32 err;
+    s32 n;
+    u32 r;
+
+    if (b == 0xFFFFFFFF) {
+        return 0;
+    }
+    n = 1;
+    for (;;) {
+        r = func_00182B88(a, b, &err);
+        if (err != 0) {
+            return err;
+        }
+        if (r == 0xFFFFFFFF) {
+            return n;
+        }
+        if ((s32)r >= 0) {
+            return 0x81019002;
+        }
+        n++;
+        b = r & 0x7FFFFFFF;
+    }
+}
+#endif
+
+extern s32 D_00216010;
+extern s32 D_0026B1AC;
+extern s32 D_0026B1A4;
+
+typedef struct Mc2Request {
+    s32 unk0;
+    s32 unk4;
+} Mc2Request;
+
+extern Mc2Request D_0026AC80;
+
+s32 func_00188758();
+s32 WaitSema();
+s32 SignalSema();
+s32 func_00188530(s32 i);
+s32 func_00186B50();
+s32 func_00186B70();
+void func_00187D40();
+
+/* Queues one request: returns 0 once it is stored and the worker's semaphore signalled, or an error word. */
+s32 func_00181018(s32 a) {
+    if (D_00216010 == 0) {
+        return 0x81018001;
+    }
+    a = func_00188758(a);
+    if (a < 0) {
+        return 0x81018002;
+    }
+    WaitSema(D_0026B1AC);
+    if (D_0026AC80.unk4 != 0) {
+        SignalSema(D_0026B1AC);
+        return 0x81010010;
+    }
+    D_0026AC80.unk0 = a;
+    D_0026AC80.unk4 = 0x64;
+    SignalSema(D_0026B1A4);
+    SignalSema(D_0026B1AC);
+    return 0;
+}
+
+s32 func_00183FA0(s32 port) {
+    if (func_00188530(port) == 0) {
+        return 0x81010013;
+    }
+    if (func_00186B50(port) == 0 || D_002772C8[port].unk888 == 1) {
+        return 0x81019003;
+    }
+    if (D_002772C8[port].unk88C == 0) {
+        return 0x8101002F;
+    }
+    if (func_00186B70(port) == 0) {
+        return 0x81010013;
+    }
+    func_00187D40(port);
+    return 0;
+}
+
+extern Mc2Reply D_0027F1C0;
+extern s32 D_00216324;
+typedef struct Mc2Send {
+    s32 unk0[5];
+    s32 unk14;
+    s32 unk18;
+} Mc2Send;
+
+extern Mc2Send D_0027D0C0;
+
+/* Picks the newer of the two reply buffers (D_0027F140 and the one 0x80 bytes after it) once the semaphore says a
+   reply is in; D_00216320 holds the last count taken. Gives the first buffer, with its 8 member cleared, when
+   neither is newer. */
+Mc2Reply *func_001875D8(void) {
+    Mc2Reply *a = &D_0027F140;
+    Mc2Reply *b = (Mc2Reply *)((char *)&D_0027F140 + 0x80);
+
+    D_00216320 = 0;
+    WaitSema(D_0026DDC4);
+    SyncDCache(a, (char *)a + 0xFF);
+    if (D_00216320 < a->unk0 && b->unk0 < a->unk0) {
+        D_00216320 = a->unk0;
+        return a;
+    }
+    if (b->unk0 > D_00216320 && a->unk0 < b->unk0) {
+        D_00216320 = b->unk0;
+        return &D_0027F1C0;
+    }
+    a->unk8 = 0;
+    return a;
+}
+
+s32 sceDbcSendData3();
+void *memset();
+void sceMc2SifCallback();
+
+#ifdef NON_MATCHING /* 8 differ: the original keeps the request block's address and the table's in saved registers */
+/* Sends the reply request to the socket of slot i and returns the 8 member of the reply; 0 when the socket's
+   connection is not up (3). */
+s32 func_00187B78(s32 i) {
+    s32 *h = &D_0027D048[i].unk4;
+    s32 req;
+
+    if (sceDbcGetConnection(*h) == 3) {
+        return 0;
+    }
+    D_0027D0C0.unk14 = 0;
+    D_0027D0C0.unk18 = 0;
+    req = 0x2080;
+    memset(&D_0027F140, 0, 0x100);
+    D_00216324 = 0xD;
+    do {
+    } while (sceDbcSendData3(*h, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1);
+    return func_001875D8()->unk8;
+}
+#endif
+
+s32 func_00184320();
+s32 func_00184918();
+
+/* Runs the four steps of a read in turn (check the port, look the file up, read its entry, load the data); each
+   step's error word stops it. 0x81010011 from the entry read means more data follows. */
+s32 func_00186A30(s32 port, s32 name) {
+    u32 info[0x80];
+    u32 buf[0x20];
+    s32 err;
+
+    err = func_00183FA0(port);
+    if (err != 0) {
+        return err;
+    }
+    err = func_00184048(port, name, buf);
+    if (err != 0) {
+        return err;
+    }
+    err = func_00184320(port, buf, info, 0, 0);
+    if (err != 0x81010011) {
+        return err;
+    }
+    if (!(*(u16 *)info & 0x20)) {
+        return 0x81010014;
+    }
+    {
+        s32 r = func_00184918(port, info[4], info[1], &err);
+
+        return err != 0 ? err : r;
+    }
 }
