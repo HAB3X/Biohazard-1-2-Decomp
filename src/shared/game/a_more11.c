@@ -7,19 +7,6 @@
 #include "talkcond.h"
 #include "game.h"
 
-extern u8 D_004747C0[][0x60];
-extern u8 D_00476DC5[];
-extern u8 D_0048BF7D[];
-extern u16 D_003065AC[];
-void clear_room_flag_slot_three_and_notify(u8 row, u8 bit);
-void *Zone_FindDoor(u8 id);
-void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
-extern u16 D_0048AFB0[][6];
-extern u8 D_0071A075[];
-extern s16 D_0023A7E8;
-extern s16 D_0023A7EC;
-s32 Char_CheckZonesAndIdle(DrawObjFull *o);
-extern u16 D_3844F4[][200];
 extern DrawObjFull D_00476DD0[];
 DrawObjFull *func_00651300(s32 i);
 void ItemSlot_RemoveObj(u8 i);
@@ -31,24 +18,24 @@ s32 remove_compact_and_destroy_actor_resource_candidate(DrawObjFull *o, s32 slot
 void convert_type3201_to_unowned_type3200_at_position_candidate(DrawObjFull *o, s32 slot, f32 *pos);
 void release_and_destroy_resource_when_content3200_candidate(s32 slot);
 s32 transform_resource_to_template_half_a_when_flag80000_candidate(DrawObjFull *o, s32 slot);
-extern u16 D_003065AA[];
-extern void *D_006DA3A0[];
-extern void *D_006D4F20[];
-extern void *D_006FD7C0[];
-extern void *D_006FD720[];
-extern void *D_00707F30[];
+extern u8 D_004747C0[][0x60];
+extern u8 D_00476DC5[];
+extern u8 D_0048BF7D[];
+extern u16 D_003065AC[];
+void clear_room_flag_slot_three_and_notify(u8 row, u8 bit);
+void *Zone_FindDoor(u8 id);
+void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
+extern u8 D_0048C026[];
+s32 is_idle(void);
+void configure_resource_instance_use_vectors_and_flags_candidate(s32 slot, void *a, void *b);
+s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg);
+s8 Combine_MergeStacks(ItemSlot *a, ItemSlot *b);
+s8 Combine_ChangeRemove(ItemSlot *a, ItemSlot *b, s16 arg);
 extern u8 *D_0023BDF4;
-extern u8 D_003E8230[][0x1170];
-extern u32 D_0023BE14;
-extern u8 D_0023BF7C;
-extern u8 D_00386310[];
-extern u8 D_0048C01A[];
-extern u8 D_006F75E0[4][8][8];
-extern u8 D_006F76E0[][8];
-u16 func_001ADEF0(s32 n);
-s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, void *t, s8 mode, s32 sound);
+extern u16 D_3844F4[][200];
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 void ItemSlot_UseUp(u8 i);
+extern u16 D_0048AFB0[][6];
 
 typedef struct ContentProps {
     u16 unk0;
@@ -59,9 +46,31 @@ typedef struct ContentProps {
 
 extern u8 D_00716510[600];
 extern ContentProps D_00716100[];
+s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 s32 Char_CheckUseHandItem(DrawObjFull *o);
 void Char_SaveStart(DrawObjFull *o);
 void Char_RunAction(DrawObjFull *o);
+extern u8 D_0071A075[];
+extern s16 D_0023A7E8;
+extern s16 D_0023A7EC;
+void *memcpy(void *d, const void *s, u32 n);
+void *memset(void *p, s32 c, u32 n);
+extern u16 D_003065AA[];
+extern void *D_006DA3A0[];
+extern void *D_006D4F20[];
+extern void *D_006FD7C0[];
+extern void *D_006FD720[];
+extern void *D_00707F30[];
+extern u8 D_007177A0[0x300];
+extern u8 D_003E8230[][0x1170];
+extern u32 D_0023BE14;
+extern u8 D_0023BF7C;
+extern u8 D_00386310[];
+extern u8 D_0048C01A[];
+extern u8 D_006F75E0[4][8][8];
+extern u8 D_006F76E0[][8];
+u16 func_001ADEF0(s32 n);
+s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, void *t, s8 mode, s32 sound);
 
 void mark_joint_effect_for_thirty_count_fade_when_owner_status_or_identity_is_invalid(u8 *e) {
     u8 *owner = *(u8 **)(e + 0x24);
@@ -447,4 +456,160 @@ u16 read_secondary_relative_bearing_or_actor_override_candidate(u8 *o, s8 k) {
         return FIELD(o, u16, 0xBD8);
     }
     return D_3844F4[k][o[6] * 4] + 0x8000 - FIELD(o, s16, 0x92);
+}
+
+s32 lookup_resource_compatibility_type_and_extra_halfword_candidate(ItemSlot *it, s16 id, s16 *out) {
+    s32 r = 0;
+    s32 first;
+    s32 i;
+    s32 n;
+    s16 *p;
+
+    if (it == NULL) {
+        return 0;
+    }
+    first = ItemSlot_TypeInfo(it)->combo;
+    n = ItemSlot_TypeInfo(it)->combos;
+    if (first < 0 || n <= 0) {
+        return 0;
+    }
+    p = (s16 *)D_007177A0 + first;
+    for (i = 0; i < n; i++, p += 3) {
+        if (id == p[2]) {
+            r = p[0];
+            *out = p[1];
+            break;
+        }
+    }
+    return r;
+}
+
+s32 transfer_resource_quantity_to_capacity_variant_d_candidate(ItemSlot *dst, ItemSlot *src, s16 amount) {
+    s32 r = 0;
+    s16 amt = amount;
+    s32 cur;
+    s32 max;
+    s32 space;
+
+    max = ItemSlot_TypeInfo(dst)->max;
+    cur = dst->unk24;
+    space = max - cur;
+    if (space < amt) {
+        amt = space;
+    }
+    if (cur < max) {
+        if (amt > 0 && src != NULL && src->unk24 > 0) {
+            if (amt <= src->unk24) {
+                dst->unk24 += amt;
+                src->unk24 -= amt;
+            } else {
+                dst->unk24 += src->unk24;
+                src->unk24 = 0;
+            }
+            r = 1;
+            if (src->unk24 <= 0) {
+                ItemSlot_UseUp(src->index);
+                r = 3;
+            }
+        }
+    }
+    return r;
+}
+
+s32 transfer_resource_quantity_to_capacity_variant_one_candidate(ItemSlot *dst, ItemSlot *src, s16 amount) {
+    s32 r = 0;
+    s16 amt = amount;
+    s32 cur;
+    s32 max;
+    s32 space;
+
+    max = ItemSlot_TypeInfo(dst)->max;
+    cur = dst->unk24;
+    space = max - cur;
+    if (space < amt) {
+        amt = space;
+    }
+    if (cur < max) {
+        if (amt > 0 && src != NULL && src->unk24 > 0) {
+            if (amt <= src->unk24) {
+                dst->unk24 += amt;
+                src->unk24 -= amt;
+            } else {
+                dst->unk24 += src->unk24;
+                src->unk24 = 0;
+            }
+            r = 1;
+            if (src->unk24 <= 0) {
+                ItemSlot_UseUp(src->index);
+                r = 3;
+            }
+        }
+    }
+    return r;
+}
+
+s32 use_resource_instance_and_decrement_quantity_unless_mode_override_candidate(s32 slot, void *a, void *b) {
+    ItemSlot *it = &D_003967D0[(u8)slot];
+
+    if (it->active == 0) {
+        return 0;
+    }
+    if (is_idle() == 1 && (D_0048C026[0] & 1) != 0) {
+        configure_resource_instance_use_vectors_and_flags_candidate(slot, a, b);
+        return 2;
+    }
+    it->unk24--;
+    configure_resource_instance_use_vectors_and_flags_candidate(slot, a, b);
+    return it->unk24 <= 0 ? 1 : 2;
+}
+
+s32 apply_active_resource_pair_recipe_types_three_four_candidate(u8 first, u8 second) {
+    s32 r = 0;
+    ItemSlot *x = &D_003967D0[first];
+    ItemSlot *y = &D_003967D0[second];
+    s16 arg;
+    s16 kind;
+
+    if (x->active == 0 || y->active == 0) {
+        return 0;
+    }
+    x->flags |= 1;
+    y->flags |= 1;
+    kind = Item_FindCombine(x, y, &arg);
+    switch ((u8)kind) {
+    case 3:
+        r = Combine_MergeStacks(x, y);
+        break;
+    case 4:
+        r = Combine_ChangeRemove(x, y, arg);
+        break;
+    }
+    return r;
+}
+
+void configure_resource_instance_use_vectors_and_flags_candidate(s32 slot, void *vecA, void *vecB) {
+    ItemSlot *it = &D_003967D0[(u8)slot];
+    ItemObj *o;
+
+    if (it->active == 0) {
+        return;
+    }
+    it->flags &= ~0x20000;
+    o = it->obj;
+    if (o == NULL) {
+        return;
+    }
+    o->flags &= ~0x20800;
+    o->flags |= 0x180000;
+    FIELD(o, s16, 0xC) = 0;
+    if (vecA != NULL) {
+        memcpy((u8 *)o + 0x20C, vecA, 0xC);
+    } else {
+        memset((u8 *)o + 0x20C, 0, 0xC);
+    }
+    if (vecB != NULL) {
+        memcpy((u8 *)o + 0x224, vecB, 8);
+    } else {
+        memset((u8 *)o + 0x224, 0, 8);
+    }
 }
