@@ -239,6 +239,7 @@ func_006B6330  # link: uses a discarded function
 func_006B9390  # try.py: 13 of 42 instructions differ (36 here)
 func_006BB420  # link: undefined reference to `func_006BBF30'
 func_006BBB60  # bytes: links, but differs
+func_006BBF30  # link: uses a discarded function
 func_006C4300  # try.py: 56 of 66 instructions differ (65 here)
 func_006C4410  # try.py: 5 of 48 instructions differ (47 here)
 func_006D36F0  # try.py: 70 of 80 instructions differ (65 here)

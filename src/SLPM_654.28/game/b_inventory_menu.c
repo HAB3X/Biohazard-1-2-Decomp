@@ -156,6 +156,31 @@ s32 handle_inventory_item_confirm_or_cancel_and_close_candidate(UiScreen *scr, C
     return 1;
 }
 
+s32 handle_inventory_alternate_confirm_or_cancel_and_close_candidate(UiScreen *scr, Choice *c) {
+    D_00723F94[0] = 1;
+    if (scr->pad & 0x20) {
+        if (D_003967D0[c->item].used != 0) {
+            route_or_apply_selected_actor_resource_notification_and_peer_cache(D_0048BF7D[0], D_0023BFBC->sel, c->id, c->item, 1);
+            request_bank_zero_sound_event_zero_candidate();
+        } else {
+            request_bank_zero_sound_event_one_candidate();
+        }
+        D_00389744[0]--;
+        clear_scene_text_counter_and_first_byte_candidate();
+        if (D_003967D0[c->item].used != 0) {
+            func_006AD3A0(&D_00476DD0[D_0023BFBC->sel], 1);
+        }
+        func_006AE930();
+    }
+    if (scr->pad & 0x10) {
+        request_bank_zero_sound_event_one_candidate();
+        D_00389744[0]--;
+        clear_scene_text_counter_and_first_byte_candidate();
+        return 0;
+    }
+    return 1;
+}
+
 void func_006AB0C0(Restore *r) {
     memcpy(D_00720990[0], r->src0, r->len);
     memcpy(D_007209A8[0], r->src1, 0x80);
