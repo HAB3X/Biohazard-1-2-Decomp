@@ -57,6 +57,50 @@ void spawn_message_widget_with_data(s32 id, s32 arg, void *data) {
     }
 }
 
+void deco_widget_cb(void);
+
+/* Opens the two cursor widgets of a modal choice (owner 2: the other pair of pictures). */
+void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
+    NetWidget *w;
+    u32 ownerSide; /* match: the sign-extended owner lives in its own local, declared between w and k */
+    u8 k;
+
+    D_0062E66F[0] = 0;
+    w = allocate_first_free_overlay_callback_slot();
+    if (w != NULL) {
+        w->unk0 = 1;
+        w->unk30 = 0;
+        w->unk34 = -0x1A;
+        ownerSide = (s8)owner;
+        if ((s8)owner == 2) {
+            w->unk22 = 0x7F;
+        } else {
+            w->unk22 = 0x7B;
+        }
+        k = kind;
+        w->unk2 = kind;
+        w->unk3 = owner;
+        w->unk10 = (void *)obj;
+        w->unkC = deco_widget_cb;
+        w = allocate_first_free_overlay_callback_slot();
+        if (w != NULL) {
+            w->unk0 = 1;
+            w->unk30 = 0;
+            w->unk34 = -0x1A;
+            if (ownerSide == 2) {
+                w->unk22 = 0x80;
+            } else {
+                w->unk22 = 0x7C;
+            }
+            w->unk2 = k;
+            w->unk3 = owner;
+            w->unk38 = 1;
+            w->unk10 = (void *)obj;
+            w->unkC = deco_widget_cb;
+        }
+    }
+}
+
 /* Splits a play time in frames into hours (99 at most), minutes and seconds. */
 void func_00551B90(u32 frames, u32 *hours, u32 *minutes, u32 *seconds) {
     u32 h;

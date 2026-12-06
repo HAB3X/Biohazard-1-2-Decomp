@@ -3,6 +3,7 @@
 #include "mh1/types.h"
 #include "object.h"
 #include "mh1/sk_g.h"
+#include "netwk_personal.h"
 #include "netwk_front.h"
 #include "model.h"
 #include "options.h"
@@ -583,11 +584,6 @@ void func_00540CB0(void) {
     reset_to_frontend_mode_eleven_with_connection_dependent_subphase();
 }
 
-/* the player's personal data as the server keeps it */
-typedef struct {
-    u128 q[0x1D];
-} NetPersonalData;
-extern NetPersonalData D_008B59E0, D_0064A810;
 extern char D_0068C4A0[], D_005ED4F0[];
 char *strcpy(char *, const char *);
 s32 memcmp(const void *, const void *, u32);

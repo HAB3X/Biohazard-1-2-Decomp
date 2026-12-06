@@ -4124,6 +4124,9 @@ _cnet_RecvFromLbs_BothRoomName = 0x0055A670; // type:func
 _cnet_RecvFromLbs_BothRoomExplain = 0x0055A7A0; // type:func
 __cnet_Recv_PieceName = 0x0055E310; // type:func
 func_005A5B60 = 0x005A0B00; // type:func
+f2_D_0024B308 = 0x0024B308;
+f2_D_0024B30C = 0x0024B30C;
+f2_D_0024B310 = 0x0024B310;
 f2_D_0024B328 = 0x0024B328;
 f2_D_005F18E0 = 0x005F18E0;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)

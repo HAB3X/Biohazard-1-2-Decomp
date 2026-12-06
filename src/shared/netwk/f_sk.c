@@ -479,6 +479,77 @@ void func_00555BC0(void) {
 #endif
 }
 
+#ifdef VERSION_F2
+/* File 2's keyboard also keeps three bytes for the USB keyboard (as MH2's Kbd_Open does): f2_D_0024B308 is set to 1
+   (MH2: gKbdDelay), f2_D_0024B30C takes the key held at the open unless it is Enter, Escape or Backspace (MH2:
+   gKbdReplayKey) and f2_D_0024B310 the byte 3 after it. The offsets are File 2's own (SKO keeps them as they are). */
+extern u8 f2_D_0024B308, f2_D_0024B30C, f2_D_0024B310;
+extern u8 f2_D_005DE100[][0x30];
+void Kbd_OpenConv(void);
+s32 sceUsbKbSetRepeat(s32, s32, s32);
+
+void func_00553470(int type, u8 mode, u16 maxlen, char *init) {
+    int o = type * 0x30;
+    u8 key;
+
+    SKP(0x10) = f2_D_005DE100[0] + o;
+    sk_kbd_act_kill(o);
+    sk_skb_kill();
+    if (maxlen > 0x100) {
+        maxlen = 0x100;
+    }
+    SKS16(0x3E) = maxlen;
+    f2_D_0024B308 = 1;
+    key = SKB(0x660);
+    switch (key) {
+    case 0x28:
+    case 0x29:
+    case 0x2A:
+        f2_D_0024B30C = 0;
+        f2_D_0024B310 = 0;
+        break;
+    default:
+        f2_D_0024B30C = key;
+        f2_D_0024B310 = SKB(0x663);
+        break;
+    }
+    SKB(0x22) = *(SKP(0x10) + 0x1D);
+    SKS8(0x38) = 0;
+    SKS8(0x39) = 0;
+    SKS8(0x3A) = 0;
+    sk_init_mode(mode);
+    sk_board_ptr_replace();
+    setup_rw_sub(0);
+    setup_rw_sub(8);
+    setup_rw_moji();
+    SKS8(0x28) = 1;
+    SKS8(0x29) = 0;
+    sk_get_key_code();
+    SKS8(0x33) = 0;
+    SKS8(0x36) = 0;
+    SKS8(0x3A) = 0;
+    SKS8(0x2A) = 0;
+    SKS8(0x2B) = 1;
+    SKS8(0x2C) = 0;
+    SKS16(0x30) = 0;
+    SKS32(0x40) = 0;
+    if (init == 0) {
+        SKS16(0x2E) = 0;
+        SKS8(0x4C) = 0;
+        SKS8(0x2D) = -1;
+    } else {
+        strcpy((char *)lpSKey + 0x4C, init);
+        SKS16(0x2E) = strlen(init);
+    }
+    sk_key_repeat(0, 0);
+    sk_skb_exec();
+    sk_kbd_act_exec();
+    sk_conv_init(init);
+    Kbd_OpenConv();
+    memset(lpSKey + 0x660, 0, 0xA);
+    sceUsbKbSetRepeat(0, 0x14, 4);
+}
+#else
 void func_00553470(int type, u8 mode, s16 maxlen, char *init) {
     int o = type * 0x30;
 
@@ -521,6 +592,7 @@ void func_00553470(int type, u8 mode, s16 maxlen, char *init) {
     sk_conv_init(init);
     memset(lpSKey + SKO(0x658), 0, 0xA);
 }
+#endif
 
 void func_005A7610(void);
 void func_005A73C0(void);

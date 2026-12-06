@@ -618,6 +618,35 @@ void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag) {
 
 u8 *ins_wds(u8 *p, u8 *rt, int len, int total);
 
+#ifdef NON_MATCHING   /* 2 instructions differ: the delay slot after the odd-address test stays empty in the original */
+// src: MH1 0x002415A0
+u8 *ins_wds(u8 *p, u8 *rt, int len, int total)
+{
+    u8 *end;
+
+    end = p + total;
+    while (p < end) {
+        if (*(u16 *)(p + 2) < (int)rt) {
+            break;
+        }
+        p += 5;
+        while (*p++ != 0) {
+        }
+        if ((u32)p & 1) {
+            p++;
+        }
+    }
+    if (p < end) {
+        rt = end - 1;
+        while (rt >= p) {
+            rt[len] = *rt;
+            rt--;
+        }
+    }
+    return p;
+}
+#endif
+
 int dic_learn(u64 id, int code, u64 *list, int n);
 
 void clear_rtime(u8 *ent);

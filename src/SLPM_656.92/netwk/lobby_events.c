@@ -150,3 +150,52 @@ void func_0054D2D0(NetResult res) {
         }
     }
 }
+
+extern s32 D_003065F4[];
+
+/* A member leaving the room (screen 0xC): removes it from the room's member list and from the 0x820-byte records at
+   0xC3048 of the data D_003065F4 points to, closing the gap. */
+void func_0054E9D0(NetResult res) {
+    char id[0x110];
+    s32 i;
+    s32 j;
+    u8 *p;
+    u8 *q;
+
+    if (D_0062E230[0] == 0xC) {
+        cnLBS_Get_RoomLeaveUser(id);
+        for (i = 0; i < 4; i++) {
+            F2RoomAt *r = F2_ROOM(i);
+
+            if (strcmp(r->id, id) == 0) {
+                memset(r->id, 0, 8);
+                memset(r->name, 0, 0x10);
+                memset(r->data, 0, 0xF0);
+                break;
+            }
+        }
+        for (j = i + 1; i < 4; i++, j++) {
+            F2RoomAt *from = F2_ROOM(j);
+            F2RoomAt *to = F2_ROOM(i);
+
+            strcpy(to->id, from->id);
+            strcpy(to->name, from->name);
+            memcpy(to->data, from->data, 0xF0);
+        }
+        memset(D_0063194C, 0, 8);
+        memset(D_00631954, 0, 0x10);
+        memset(D_00631968, 0, 0xF0);
+        p = (u8 *)(D_003065F4[0] + 0xC3048);
+        for (i = 0; i < 4; i++, p += 0x820) {
+            if (strcmp((char *)p + 4, id) == 0) {
+                memset(p, 0, 0x820);
+                break;
+            }
+        }
+        q = p + 0x820;
+        for (j = i + 1; i < 4; i++, j++, p += 0x820, q += 0x820) {
+            memcpy(p, q, 0x820);
+        }
+        memset((u8 *)(D_003065F4[0] + 0xC3048) + 0x1860, 0, 0x820);
+    }
+}

@@ -144,6 +144,87 @@ void func_005A44A0(F2FriendView *d, F2FriendEntry *e) {
     }
 }
 
+NetWidget *allocate_first_free_overlay_callback_slot(void);
+void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void spawn_menu_widgets_from_table(s32, s32, s8 *, s8);
+void spawn_room_header_widget(s32);
+void enable_special_black_overlay_pass(void);
+void func_005A48F0(NetWidget *);
+void func_005A4A20(NetWidget *);
+void func_005A4A60(NetWidget *);
+
+/* Builds the friend list screen's widgets: its frame, a line and a mark for each of up to 7 friends, the two
+   scroll arrows and, with friends shown, the menu. */
+void build_roster_display_list(F2FriendView *d) {
+    NetWidget *w;
+    s32 i;
+    s32 n;
+
+    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    if ((w = allocate_first_free_overlay_callback_slot()) != NULL) {
+        w->unk0 = 1;
+        w->unk1 = 1;
+        w->unk22 = 0x13A;
+        w->unk30 = 1;
+        w->unk2 = 0;
+        if ((w = allocate_first_free_overlay_callback_slot()) != NULL) {
+            w->unk0 = 1;
+            w->unk1 = 1;
+            w->unk22 = 0x13B;
+            w->unk34 = -0x1A;
+            n = d->shown;
+            if (n > 7) {
+                n = 7;
+            }
+            for (i = 0; i < n; i++) {
+                if ((w = allocate_first_free_overlay_callback_slot()) == NULL) {
+                    return;
+                }
+                w->unk0 = 1;
+                w->unk1 = 1;
+                w->unk22 = 0x6C;
+                w->unk30 = 1;
+                w->unk26 = 0x28;
+                w->unk28 = D_005E8118[i];
+                w->unkC = func_005A4A20;
+                w->unk3 = i;
+                w->unk10 = d;
+                if ((w = allocate_first_free_overlay_callback_slot()) == NULL) {
+                    return;
+                }
+                w->unk0 = 1;
+                w->unk30 = 1;
+                w->unkC = func_005A4A60;
+                w->unk3 = i;
+                w->unk10 = d;
+            }
+            if ((w = allocate_first_free_overlay_callback_slot()) != NULL) {
+                w->unk0 = 1;
+                w->unk1 = 0;
+                w->unk22 = 0x6D;
+                w->unk30 = 1;
+                w->unk2 = 0;
+                w->unkC = func_005A48F0;
+                w->unk10 = d;
+                if ((w = allocate_first_free_overlay_callback_slot()) != NULL) {
+                    w->unk0 = 1;
+                    w->unk1 = 0;
+                    w->unk22 = 0x6E;
+                    w->unk30 = 1;
+                    w->unk2 = 1;
+                    w->unkC = func_005A48F0;
+                    w->unk10 = d;
+                    if (d->shown != 0) {
+                        spawn_menu_widgets_from_table(0x22, 0, (s8 *)d, 2);
+                    }
+                    spawn_room_header_widget(0x24);
+                    enable_special_black_overlay_pass();
+                }
+            }
+        }
+    }
+}
+
 /* Widget task: a blinking mark beside the list's chosen line. */
 void func_005A4790(NetWidget *w) {
     F2FriendView *d = w->unk10;
@@ -172,7 +253,6 @@ void func_005A4790(NetWidget *w) {
     }
 }
 
-#ifdef NON_MATCHING   /* the widget, line number and entry pointer take other saved registers */
 /* Widget task: one line of the shown friend list: its number, name, second string and flag caption. */
 /* @bug: with nothing shown, unk26 takes an unset value. */
 void func_005A4A60(NetWidget *w) {
@@ -180,6 +260,7 @@ void func_005A4A60(NetWidget *w) {
     F2FriendView *d;
     s16 x;
     s16 n;
+    s16 len;
 
     w->unk30 = 0;
     d = w->unk10;
@@ -203,20 +284,21 @@ void func_005A4A60(NetWidget *w) {
         memset(buf, 0, 0x40);
         memcpy(buf, D_00695410[n].name + 0xC, 0x10);
         func_00542BF0(w->unk26 + 0xD8, w->unk28 + 7, 0, buf);
-        x = w->unk26 + 0xDE + (s16)strlen(buf) * 9;
+        len = (s16)strlen(buf); /* match: the length is its own local */
+        x = w->unk26 + 0xDE + len * 9;
         if (d->sel == w->unk3) {
             ui_draw_set_color(0xF);
         } else {
             ui_draw_set_color(0);
         }
-        l = D_005DC728[0] + (D_00695434[n].flag & 1);
+        l = D_005DC728[0]; /* match: the flag's offset is added in a second step */
+        l = l + (D_00695434[n].flag & 1);
         ui_draw_set_size(l->size);
         func_00542BF0(l->x, w->unk28 + 7, l->align, l->text);
     }
     w->unk26 = x;
     w->unk28 += 8;
 }
-#endif
 
 #ifdef NON_MATCHING   /* 9 instructions differ: the second loop swaps the offset and entry registers */
 extern char D_0062FC0C[];

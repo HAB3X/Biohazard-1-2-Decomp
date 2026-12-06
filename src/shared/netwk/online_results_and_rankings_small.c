@@ -416,6 +416,123 @@ extern char **D_005DE1F4[];
 
 /* The error screen's steps (unk11, from 3): shows the message, leaves the lobby, closes the socket, waits for the
    decide button (kind 7 waits 0x5A frames instead) and goes back to the memory card save or out of online mode. */
+#ifdef VERSION_F2
+extern char **D_005DCD94[];
+void ui_draw_set_size(s32);
+void func_005B6620(void);
+void draw_overlay_pool_in_two_layer_passes_then_avatar_scene(void);
+void register_unique_render_callback_up_to_eight(void (*)(void));
+
+void func_005A9280(NetFrontWork *w) {
+    s32 kind;
+
+    switch (w->unk11) {
+    case 0:
+        w->unk11++;
+        configure_stream_channel_level_ramp_candidate(0, 0, 0x10);
+        func_00542DD0();
+        ui_sound_play_a(0, 1);
+        w->unk11 = 4;
+        break;
+    case 1:
+        w->unk11++;
+        clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+        func_0034AAE0();
+        release_audio_channel_zero_adapter();
+        break;
+    case 2:
+        w->unk11++;
+        w->unk456 = 0;
+        break;
+    case 3:
+        w->unk456 = 1;
+        w->unk11++;
+        ui_sound_play_a(0, 1);
+        break;
+    case 4:
+        w->unk11++;
+        reset_wait_overlay_state((u8 *)w);
+        break;
+    case 5:
+        w->unk11++;
+        clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+        w->unk16 = 0x10;
+        play_transition_sfx(w->unk94B);
+        break;
+    case 6:
+        if (--w->unk16 > 0) {
+            break;
+        }
+        w->unk11 = 7;
+        /* fallthrough */
+    case 7:
+        if (func_005A9690(w, w->unk94B) != 0) {
+            if (w->unk94B == 7) {
+                w->unk11 = 9;
+                w->unk16 = 0x5A;
+            } else {
+                w->unk11++;
+            }
+            CpInetTcpAbort(D_0031E814[0]);
+            CpInetTcpDelete(D_0031E814);
+        }
+        break;
+    case 8:
+        if (input_pressed(0x20) != 0) {
+            w->unk11 = 0xA;
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            ui_sound_play_b(0, 0xA);
+            clr_eft_work();
+            break;
+        }
+        if ((u32)(w->unk94B - 3) <= 1 || w->unk94B == 6) {
+            ui_draw_set_color(4);
+            ui_draw_set_size(0x14);
+            func_00542BF0(0xD2, 0x11B, 2, D_005DCD94[0][0]);
+        }
+        break;
+    case 9:
+        if (--w->unk16 <= 0) {
+            w->unk11++;
+            ui_sound_play_b(0, 0xA);
+            clr_eft_work();
+        }
+        break;
+    case 10:
+        if (ui_sound_is_idle() != 0) {
+            clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+            request_modal_close_by_id_or_all_marker(0x4C);
+            w->unk11++;
+            w->unk16 = 4;
+        }
+        break;
+    case 11:
+        if (--w->unk16 != 0) {
+            break;
+        }
+        func_0034AAE0();
+        w->unk16 = 0xA;
+        w->unk11++;
+        /* fallthrough */
+    case 12:
+        if (--w->unk16 <= 0) {
+            kind = w->unk94B;
+            if (kind == 7) {
+                func_005BDD00();
+                clr_eft_work();
+                register_unique_render_callback_up_to_eight(draw_overlay_pool_in_two_layer_passes_then_avatar_scene);
+            } else if (kind == 3) {
+                D_0023BD3C = 0;
+                clr_move_work();
+            } else {
+                D_0023BD3C = 0;
+                func_005B6620();
+            }
+        }
+        break;
+    }
+}
+#else
 void func_005A9280(NetFrontWork *w) {
     switch (w->unk11) {
     case 0:
@@ -509,6 +626,7 @@ void func_005A9280(NetFrontWork *w) {
         break;
     }
 }
+#endif
 
 void reset_wait_overlay_state(u8 *o) {
     o[0x429] = 0;
@@ -3186,6 +3304,101 @@ extern s32 D_003065F4[];
 
 /* The room's member screen: asks for the members again when they change (unk94F), lists them, lets the shown entry
    be browsed (0x80 and 0x40 turn its page, unk97B) and starts the match. */
+#ifdef VERSION_F2
+void func_005AF620(NetFrontWork *);
+void func_005AF780(NetFrontWork *);
+void func_005B05D0(NetFrontWork *);
+void func_005AD3A0(NetFrontWork *);
+s32 func_005AEB90(NetFrontWork *);
+void softkbd_try_open(void);
+
+void func_005B2040(NetFrontWork *w) {
+    NetListedView *l = (NetListedView *)w;
+
+    if (w->unk94F != 0) {
+        w->unk94F = 0;
+        func_0055C6A0(D_0062DCC0[0], func_005B3DB0);
+    }
+    switch (w->unk10) {
+    case 0:
+        w->unk10++;
+        if (w->unk11 == 0) {
+            func_005AF620(w);
+        } else {
+            func_005AF780(w);
+        }
+        w->unk97E = 0;
+        l->cur = w->unk448;
+        w->unk16 = 0xA;
+        func_005B05D0(w);
+        memcpy((void *)(D_003065F4[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
+        memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
+        break;
+    case 1:
+        w->unk16--;
+        if (w->unk16 < 0) {
+            w->unk10++;
+            w->unk450 = 1;
+        }
+        func_005B05D0(w);
+        memcpy((void *)(D_003065F4[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
+        memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
+        break;
+    case 2:
+        w->unk962 = 1;
+        if (w->unk11 == 0) {
+            softkbd_try_open();
+            if (func_005A7CE0() == 0) {
+                func_005AD3A0(w);
+            }
+            break;
+        }
+        if (func_005AEB90(w) != 0) {
+            memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
+            memcpy((void *)(D_003065F4[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
+        } else if (input_pressed(0x80) != 0) {
+            (*(s8 *)&w->unk97B)++;
+            *(s8 *)&w->unk97B &= 3;
+            w->unk97E = 0;
+        } else if (input_pressed(0x40) != 0) {
+            (*(s8 *)&w->unk97B)--;
+            *(s8 *)&w->unk97B &= 3;
+            w->unk97E = 0;
+        } else if (D_0062EBAA[0] > 9) {
+            if (cursor_nav_byte((s8 *)&w->unk97E, (u8)(D_0062EBAA[0] - 9), 2) == 0) {
+                func_005AD3A0(w);
+            }
+        } else {
+            func_005AD3A0(w);
+        }
+        func_005B05D0(w);
+        break;
+    case 3:
+        w->unk16--;
+        if (w->unk16 < 0) {
+            w->unkF++;
+            w->unk10 = 0;
+            w->unk443 = 2;
+        }
+        break;
+    case 4:
+        w->unk16--;
+        if (w->unk16 < 0) {
+            w->unk10++;
+            w->unk443 = 1;
+            w->unk16 = 0x384;
+            cnLBS_MatchStart();
+        }
+        break;
+    case 5:
+        w->unk16--;
+        if (w->unk16 < 0) {
+            w->unk10 = 0;
+        }
+        break;
+    }
+}
+#else
 void func_005B2040(NetFrontWork *w) {
     NetListedView *l = (NetListedView *)w;
 
@@ -3271,6 +3484,7 @@ void func_005B2040(NetFrontWork *w) {
         break;
     }
 }
+#endif
 
 /* a view of the room list's member counts at their address */
 typedef struct { u16 v; u8 pad[0x15A]; } NetRoomCount;
