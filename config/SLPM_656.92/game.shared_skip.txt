@@ -100,10 +100,12 @@ accumulate_actor_contact_response_score_from_damage_word_and_difficulty_candidat
 activate_first_type1e_primary_five_pool_record_at_position_yaw_countdown_candidate  # try.py: 2 of 34 instructions differ
 actor_action_one_state18_align_and_timed_request_candidate  # try.py: 10 of 146 instructions differ
 actor_action_one_states21_22_motion_sequence_candidate  # try.py: 10 of 141 instructions differ
+actor_action_six_secondary_initialize_and_tick  # try.py: 3 of 61 instructions differ
 actor_interaction_completion_dispatch_candidate  # link: multiple definition of `actor_interaction_completion_dispatch_candidate'; build/SLPM_656.92/game/c/s
 adjust_actor_signed_health_with_mode_clamp_and_zero_result_candidate  # try.py: 67 of 76 instructions differ (45 here)
 adjust_child_position_relative_to_camera_candidate  # try.py: 5 of 30 instructions differ
 adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate  # bytes: links, but differs
+admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate  # try.py: 2 of 85 instructions differ
 advance_three_phase_control_gate_and_session_notification_candidate  # try.py: 1 of 81 instructions differ
 allocate_actor_owned_surface_effect_from_mode_table_candidate  # try.py: 44 of 46 instructions differ (48 here)
 apply_actor_damage_and_classify_authorized_death_or_accumulated_response_candidate  # try.py: 81 of 93 instructions differ (64 here)
@@ -352,6 +354,7 @@ spawn_effect41_at_actor_node_xz_and_actor_height_candidate  # try.py: 29 of 5 in
 spawn_effect_by_id_palette_with_optional_vector_and_counter_candidate  # try.py: 36 of 2 instructions differ (36 here)
 spawn_surface81_effect_at_query_height_with_optional_scale_candidate  # try.py: 18 of 43 instructions differ (41 here)
 start_motion_4b_at_frame_forty_six_then_enter_state_four_nine  # try.py: 5 of 50 instructions differ
+start_owned_resource_action_nine_and_request_remote_actor_voice_then_cleanup_models_candidate  # try.py: 85 of 109 instructions differ (81 here)
 start_selected_resource_action_two_f_when_template_and_actor_flags_admit_candidate  # try.py: 5 of 59 instructions differ
 switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate  # link: uses a discarded function
 switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate  # try.py: 74 of 75 instructions differ (50 here)
