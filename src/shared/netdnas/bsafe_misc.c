@@ -79,22 +79,6 @@ u8 *func_00740CB8(u8 *a, u8 *b) {
     return b;
 }
 
-s32 func_00729150(s32 key, s32 n, s32 *list) {
-    s32 i;
-    for (i = 0; i < n; i++) if (key == list[i]) return 0;
-    return 1;
-}
-
 #ifdef VERSION_F1
-s32 func_0073ADE8(s32 key, s32 n, s32 *list) {
-    s32 i;
-    for (i = 0; i < n; i++) if (key == list[i]) return 0;
-    return 1;
-}
 
-s32 func_00742928(s32 key, s32 n, s32 *list) {
-    s32 i;
-    for (i = 0; i < n; i++) if (key == list[i]) return 0;
-    return 1;
-}
 #endif /* VERSION_F1 */

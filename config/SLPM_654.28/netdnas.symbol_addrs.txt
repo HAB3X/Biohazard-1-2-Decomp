@@ -310,7 +310,6 @@ func_00724328 = 0x00724328; // type:func size:0x4c
 func_00724378 = 0x00724378; // type:func size:0x24
 func_007286F0 = 0x007286f0; // type:func size:0x30
 func_00728720 = 0x00728720; // type:func
-func_00729150 = 0x00729150; // type:func size:0x40
 func_00729190 = 0x00729190; // type:func
 func_0072E200 = 0x0072e200; // type:func size:0x14
 func_0072E218 = 0x0072e218; // type:func size:0x64
@@ -347,7 +346,6 @@ func_00734650 = 0x00734650; // type:func size:0x14
 func_00734668 = 0x00734668; // type:func size:0x14
 func_00734680 = 0x00734680; // type:func size:0x14
 func_00734698 = 0x00734698; // type:func
-func_0073ADE8 = 0x0073ade8; // type:func size:0x40
 func_0073AE28 = 0x0073ae28; // type:func
 func_0073E538 = 0x0073e538; // type:func size:0x14
 func_0073E550 = 0x0073e550; // type:func size:0x64
@@ -401,5 +399,8 @@ func_00741840 = 0x00741840; // type:func size:0x1c
 func_00741860 = 0x00741860; // type:func
 func_007418C0 = 0x007418c0; // type:func size:0x1c
 func_007418E0 = 0x007418e0; // type:func
-func_00742928 = 0x00742928; // type:func size:0x40
 func_00742968 = 0x00742968; // type:func
+// DNAS run 7: functions in C (src/shared/netdnas, src/SLPM_654.28/netdnas) and the starts after them
+func_00725068 = 0x00725068; // type:func
+// DNAS run 7: functions in C (src/shared/netdnas, src/SLPM_654.28/netdnas) and the starts after them
+func_0071E4F0 = 0x0071e4f0; // type:func size:0xe0

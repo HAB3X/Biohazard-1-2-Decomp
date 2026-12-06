@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* netdnas: functions of the RSA RCOM library that the library list can't link (they call a function of their own object that is still asm). */
+/* netdnas: functions of the RSA RCOM library that the library list does not link: the bodies are the library's own, and the #defines below stand for this overlay's names. */
 
 #define AHChooseEncryptDecryptInit func_00712F80
 #define AHChooseEncryptEncryptInit func_00712F30

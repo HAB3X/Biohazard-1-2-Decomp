@@ -59,15 +59,3 @@ u8 *func_006D5E08(u8 *a, u8 *b) {
     for (i = 0; i < 8; i++) b[i] ^= a[i];
     return b;
 }
-
-s32 func_006CFF38(s32 key, s32 n, s32 *list) {
-    s32 i;
-    for (i = 0; i < n; i++) if (key == list[i]) return 0;
-    return 1;
-}
-
-s32 func_006D7A78(s32 key, s32 n, s32 *list) {
-    s32 i;
-    for (i = 0; i < n; i++) if (key == list[i]) return 0;
-    return 1;
-}

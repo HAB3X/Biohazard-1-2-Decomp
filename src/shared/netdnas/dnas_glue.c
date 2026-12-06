@@ -4,17 +4,11 @@
 #ifdef VERSION_F2
 /* File 2's lists name these routines after File 2's addresses. */
 #define D_00754870 f2_D_00740670
-#define D_007548F4 D_007548F4
 #define D_007548F8 f2_D_007406F8
 #define D_007548FC f2_D_007406FC
 #define D_00754900 f2_D_00740700
-#define D_00754908 D_00754908
-#define D_00754910 D_00754910
 #define D_0078BB18 f2_D_00761918
 #define func_006C9628 f2_func_006B8D60
-#define func_006CA340 func_006CA340
-#define func_006CA3B8 func_006CA3B8
-#define func_006FD900 func_006FD900
 #define func_006FDD58 func_006ED490
 #define func_007338B0 f2_func_0071F7F0
 #endif

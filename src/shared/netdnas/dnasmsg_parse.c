@@ -5,9 +5,7 @@
 
 #ifdef VERSION_F2
 /* File 2's lists name these routines after File 2's addresses. */
-#define D_00744564 D_00744564
 #define D_007547E8 f2_D_007405E8
-#define func_006C29C8 func_006C29C8
 #define func_006C2B08 f2_func_006B2240
 #define func_006C2F20 f2_func_006B2658
 #define func_006C3020 f2_func_006B2758

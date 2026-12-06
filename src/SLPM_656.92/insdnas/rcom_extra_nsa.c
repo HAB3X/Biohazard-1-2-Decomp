@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* insdnas: functions of the RSA RCOM library that the library list can't link (they call a function of their own object that is still asm). */
+/* insdnas: functions of the RSA RCOM library that the library list does not link: the bodies are the library's own, and the #defines below stand for this overlay's names. */
 
 #define AHChooseEncryptDecryptFinal AHChooseEncryptEncryptFinal
 #define AHChooseEncryptDecryptUpdate func_006B39F0

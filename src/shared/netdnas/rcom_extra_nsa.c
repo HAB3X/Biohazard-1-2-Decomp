@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* netdnas: functions of the RSA RCOM library that the library list can't link (they call a function of their own object that is still asm). */
+/* netdnas: functions of the RSA RCOM library that the library list does not link: the bodies are the library's own, and the #defines below stand for this overlay's names. */
 
 #define CMP_BitLengthOfCMPInt func_0071CD90
 #define CMP_ComputeWindowTable func_0071E0D0
@@ -25,7 +25,6 @@
 #define func_0071E268 func_0070D770
 #define func_0071E398 func_0070D8A0
 #define func_0071E3A8 func_0070D8B0
-#define func_0071E4F0 f2_func_0070D9F8
 #define func_0071F0B0 func_0070E5B8
 #define func_0071FAB0 f2_func_0070EFB8
 #endif

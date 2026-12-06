@@ -210,7 +210,6 @@ f2_func_00714288 = 0x00714288; // type:func size:0x24
 f2_func_007142B0 = 0x007142b0; // type:func size:0x24
 f2_func_00714300 = 0x00714300; // type:func size:0x2c
 func_007286F0 = 0x00714630; // type:func size:0x30
-func_00729150 = 0x00715090; // type:func size:0x40
 func_0072E200 = 0x0071a140; // type:func size:0x14
 func_0072E218 = 0x0071a158; // type:func size:0x64
 func_0072E500 = 0x0071a440; // type:func size:0x40
@@ -263,7 +262,6 @@ f2_func_007094E8 = 0x007094e8; // type:func
 f2_func_0070B908 = 0x0070b908; // type:func
 f2_func_0070CB60 = 0x0070cb60; // type:func
 f2_func_0070D440 = 0x0070d440; // type:func
-f2_func_0070D9F8 = 0x0070d9f8; // type:func
 f2_func_0070EA70 = 0x0070ea70; // type:func
 f2_func_0070EFB8 = 0x0070efb8; // type:func
 f2_func_007110A0 = 0x007110a0; // type:func
@@ -323,3 +321,8 @@ func_0071BA28 = 0x0071ba28; // type:func
 func_0071D8E0 = 0x0071d8e0; // type:func
 func_0071E908 = 0x0071e908; // type:func
 func_0071EF50 = 0x0071ef50; // type:func
+// DNAS run 7: File 1's names for the File 2 twins of the new C, and the symbols they use
+func_0071C840 = 0x0070bd48; // type:func size:0x194
+// DNAS run 7: File 1's names for the File 2 twins of the new C, and the symbols they use
+func_0071E3F8 = 0x0070d900; // type:func size:0xf8
+func_0071E4F0 = 0x0070d9f8; // type:func size:0xe0
