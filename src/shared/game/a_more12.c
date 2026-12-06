@@ -19,48 +19,19 @@ void Char_SaveStart(DrawObjFull *o);
 void select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(DrawObjFull *o, s32 a);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 void dispatch_linked_sequence_or_timed_fallback_by_secondary_byte(DrawObjFull *o);
-s32 is_idle(void);
-extern u8 D_0048BF9E[];
-extern u8 D_0048BFC2[];
-u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
-extern s16 D_0023A7C0[4];
-extern u8 D_0023BE2C;
-extern u8 D_004BEEF0[];
-extern u16 D_0038E77C[];
-s32 rescache_lookup_current(s32 id);
-extern u16 D_006DC3CE[];
-extern u16 D_006DC3D6[];
-extern u8 D_006DC3C8[];
-extern u8 D_006DC3D0[];
-void Char_StartMotionRef(DrawObjFull *o, void *m);
-s32 choose_record_interaction_substate_or_prepare_route_relocation(void *a, void *b);
-s32 func_005A1250(void);
-s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(void *a, void *b);
-s32 initialize_record_route_work_phase_from_flags_candidate(void *a, void *b);
-s32 service_record_route_substates_waits_point_progress_and_pose_transitions(void *a, void *b);
-s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(void *a, void *b);
-s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(void *a, void *b);
-s32 advance_record_route_work_phase_and_select_next_segment_candidate(void *a, void *b);
-extern u32 D_0048AD94[];
-extern s8 D_006FC010[];
-extern u8 *D_0023BEA4;
-extern s16 D_0023AAA0[4];
-extern u8 D_006D98A8[];
-extern u8 D_006D9580[];
-extern u8 D_006D9688[];
-extern u8 D_006D96A0[];
-extern u8 D_006D9540[][12];
-extern u32 D_006D9524[];
-void flSetRenderState(int state, u32 value);
-void func_005D1B20(void *s, s32 n, u32 color, s32 opaque);
-void draw_ui_background_then_fixed_border_candidate(void);
-void set_active_font_draw_order_word78_candidate(s32 a);
-void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
-s32 set_active_font_palette_index_word_candidate(s32 a);
-void set_active_font_packed_rgba_candidate(u32 a);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
-void func_1B43C0(char *s);
+
+typedef struct {
+    u32 flags;
+    u8 unk4[0x40];
+} ActionWeaponRow;
+
+extern ActionWeaponRow D_006E5940[];
+extern u8 D_0048BF7D[];
+void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth);
+s16 Char_GetHeldWeaponKind(void *o);
+s32 select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
+s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFull *o);
+s32 check_inventory_content_198_and_remove_inactive_first_match(DrawObjFull *o);
 extern u8 D_00360000[];
 extern u8 D_00360001[];
 extern u8 D_00360002[];
@@ -81,25 +52,108 @@ s32 file_size_query(const char *name);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 s32 load_current_scenario_member_by_name(const char *name, void *buf);
 s32 func_005C08C0(u8 *p);
+s32 rescache_lookup_current(s32 id);
 void set_rgb_palette_entry_and_publish_opaque_color(s32 i);
 void initialize_render_state_if_flag_clear_candidate(void);
+void flSetRenderState(int state, u32 value);
 void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, u32 *tex);
 void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
 void emit_textured_sprite_from_signed_halfword_descriptor_candidate(void *d);
 s32 get_session_mode_byte(void);
-
-typedef struct {
-    u32 flags;
-    u8 unk4[0x40];
-} ActionWeaponRow;
-
-extern ActionWeaponRow D_006E5940[];
-extern u8 D_0048BF7D[];
-void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth);
-s16 Char_GetHeldWeaponKind(void *o);
-s32 select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
-s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFull *o);
-s32 check_inventory_content_198_and_remove_inactive_first_match(DrawObjFull *o);
+void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
+s32 set_active_font_palette_index_word_candidate(s32 a);
+void set_active_font_cursor_xy_candidate(s32 x, s32 y);
+void set_active_font_packed_rgba_candidate(u32 a);
+void func_1B43C0(char *s);
+s32 Char_TakeMotionChange(DrawObjFull *o);
+s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate(void);
+void choose_actor_ba4_flag800000_from_category_probability_or_default_candidate(DrawObjFull *o);
+s32 actor_action_three_default_zero_stub(DrawObjFull *o);
+s32 service_action_five_metric_variant_71b990_and_recovery_state_seven(DrawObjFull *o);
+s32 service_action_five_secondary_one_two_metric_and_extended_recovery_states(DrawObjFull *o);
+s32 service_action_five_high_bit_branch_five_seven_and_six_eight_recovery(DrawObjFull *o);
+s32 service_action_five_metric_71b9c0_and_recovery_state_seven(DrawObjFull *o);
+s32 service_action_five_metric_71ba18_and_recovery_state_six(DrawObjFull *o);
+s32 service_action_five_metric_71b9b8_and_recovery_state_eight(DrawObjFull *o);
+s32 service_action_five_flagged_metric_branch_and_recovery_states_six_ten(DrawObjFull *o);
+s32 service_action_five_metric_high_bit_to_state_seven_and_six_recovery(DrawObjFull *o);
+s32 dispatch_action_five_metric_to_state_four_six_and_five_seven_recovery(DrawObjFull *o);
+s32 service_action_five_metric_to_state_three_five_and_four_six_recovery(DrawObjFull *o);
+s32 service_action_five_metric_102_and_state_three_publish_ten(DrawObjFull *o);
+s32 service_action_five_metric_to_state_ten_and_eleven_recovery(DrawObjFull *o);
+s32 initialize_action_five_metric_from_71b9c8_and_latch_544_one_flag(DrawObjFull *o);
+s32 initialize_action_five_metric_from_71b9d0_and_latch_544_one_flag(DrawObjFull *o);
+s32 service_action_five_metric_71b9f0_until_state_five_publication(DrawObjFull *o);
+s32 dispatch_action_five_twelve_states_with_ten_counter_clear_and_eleven_recovery(DrawObjFull *o);
+s32 service_action_five_metric_71ba28_until_state_five_publication(DrawObjFull *o);
+s32 initialize_action_five_metric_from_71b9f8_and_latch_544_one_flag(DrawObjFull *o);
+s32 service_action_five_metric_71ba00_until_state_five_publication(DrawObjFull *o);
+s32 service_action_five_metric_71ba08_until_state_five_publication(DrawObjFull *o);
+s32 func_00564DC0(DrawObjFull *o);
+extern u8 *D_0023BEA4;
+extern s16 D_0023AAA0[4];
+extern u8 D_006D98A8[];
+extern u8 D_006D9580[];
+extern u8 D_006D9688[];
+extern u8 D_006D96A0[];
+extern u8 D_006D9540[][12];
+extern u32 D_006D9524[];
+void func_005D1B20(void *s, s32 n, u32 color, s32 opaque);
+void draw_ui_background_then_fixed_border_candidate(void);
+void set_active_font_draw_order_word78_candidate(s32 a);
+extern u32 D_006E6C70[];
+extern u16 D_003065AC[];
+extern u8 D_003AEF55[];
+extern u8 D_0071A05A[];
+void Char_RunAction(DrawObjFull *o);
+void request_room_owner_by_session_mode_candidate(s32 id);
+void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
+void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *o, s32 a);
+void set_variant_f_action_state_and_initialize_counters_candidate(DrawObjFull *t, s32 a, s32 b);
+s32 is_idle(void);
+void Char_StartMotion(DrawObjFull *o, s32 id, f32 a, f32 b);
+void ItemSlot_PutAway(u8 i);
+void Char_DropHeldItems(DrawObjFull *o, s32 a);
+void func_34B7D0(s32 a, s32 b, s32 c);
+s32 tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate(DrawObjFull *o);
+s32 initialize_and_tick_action_four_terminal_motion_1043_or_1044_candidate(DrawObjFull *o);
+void enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate(DrawObjFull *o);
+s32 tick_zero_health_fall_motion_then_terminal_orientation_and_authority_event_zero_candidate(DrawObjFull *o);
+s32 enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_and_publish_authority_event_zero_for_action_four_variant_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_and_publish_authority_event_zero_second_entry_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_without_authority_event_zero_publication_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_and_publish_authority_event_zero_third_entry_candidate(DrawObjFull *o);
+s32 delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vector_candidate(DrawObjFull *o);
+s32 enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_candidate(DrawObjFull *o);
+s32 enter_zero_health_terminal_actor_and_request_authority_sound_zero_second_variant_candidate(DrawObjFull *o);
+extern s16 D_003967F4[][0x1E];
+s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
+extern s8 D_006FC010[];
+extern u8 D_0071A054[];
+extern u8 D_0023BF7C;
+u8 ItemObj_FindNearestPickup(f32 *pos, f32 *out);
+void save_actor_primary_state_replace_it_and_initialize_new_state_timer(DrawObjFull *o, s32 a, s32 b);
+void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
+s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, s32 a);
+s32 test_selected_resource_template_flag_one_is_absent_candidate(DrawObjFull *o, s32 a);
+void DemoCameraRequest(s32 id, s32 bank);
+extern u8 *D_0023AAD0;
+void set_scenario_primary_and_clear_three_subphases_and_timer_candidate(s8 state);
+void clear_float_overlay_state_and_status_candidate(void);
+void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
+void initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(s32 a);
+void start_letterbox_alpha_ramp_with_selected_direction_candidate(s32 a, s32 b);
+void func_1CFC50(void);
+void func_005CFA30(void);
+s32 func_005CFB00(void);
+void func_005D21E0(void);
+void func_1BA7A0(s32 a);
+void func_1C0940(s32 a, s32 b);
+void func_005D2270(void);
+s32 func_1C0C20(void);
+void func_005D2240(void);
 extern u8 *D_00360104[];
 extern u8 D_0048D990[];
 extern u8 D_0048CD00[];
@@ -126,11 +180,23 @@ void clear_four_large_callback_records(void);
 void clear_contact_registry_and_auxiliary_collision_boundary_candidate(void);
 void trim_inactive_model_part_arena_tail_after_highest_marked_span(void);
 void flCompact(void);
-extern s16 D_003967F4[][0x1E];
-s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
-extern u8 D_0030659C[];
-s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
+extern u32 D_0048AD94[];
+void func_006050D0(DrawObjFull *o);
+s32 Thing_PickTarget(DrawObjFull *o, s32 range);
+void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(DrawObjFull *o, s32 a, s32 b);
+extern u8 D_0048BF9E[];
+extern u8 D_0048BFC2[];
+u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
+s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+extern u8 D_0071A05E[];
+extern u8 D_0071A071[];
+s32 get_first_room_owner_with_local_room_fallback_candidate(u16 slot);
+void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(DrawObjFull *o, s32 a, s32 b);
+extern s16 D_0023A7C0[4];
+extern u8 D_0023BE2C;
+extern u8 D_004BEEF0[];
+extern u16 D_0038E77C[];
+void func_00829830(DrawObjFull *o, s32 a);
 void modelcache_bulk_clear_by_flags(s32 flags, s32 a);
 void texset_bulk_clear_by_flags(s32 flags, s32 a);
 void group_table_free_all(void);
@@ -151,19 +217,49 @@ void rescache_alloc_load_variantA(s32 id, void *buf);
 void func_006AB4E0(s32 a);
 void func_1D6CF0(void);
 void func_34BBC0(s32 a);
-extern u8 D_0071A054[];
-extern u8 D_0071A05A[];
-extern u8 D_0023BF7C;
-u8 ItemObj_FindNearestPickup(f32 *pos, f32 *out);
-void save_actor_primary_state_replace_it_and_initialize_new_state_timer(DrawObjFull *o, s32 a, s32 b);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *o, s32 a);
-extern u8 D_0071A05E[];
-extern u8 D_0071A071[];
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 slot);
-void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(DrawObjFull *o, s32 a, s32 b);
-void func_006050D0(DrawObjFull *o);
-s32 Thing_PickTarget(DrawObjFull *o, s32 range);
-void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(DrawObjFull *o, s32 a, s32 b);
+s32 refresh_resource_class_and_consume_primary_or_character_action_request(DrawObjFull *o);
+s32 interrupt_resource_state_on_quantity_input_loss_or_broad_control_request(DrawObjFull *o);
+s32 interrupt_resource_state_on_quantity_input_loss_or_narrow_control_request(DrawObjFull *o);
+s32 allow_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawObjFull *o);
+s32 interrupt_direction_eight_state_on_control_loss_primary_request_or_target_reset(DrawObjFull *o);
+s32 interrupt_direction_four_state_on_control_loss_primary_request_or_target_reset(DrawObjFull *o);
+s32 leave_resource_action_for_primary_idle_on_extended_control_mask(DrawObjFull *o);
+s32 actor_category_zero_transition_predicate_candidate_00555BF0(DrawObjFull *o);
+s32 enter_resource_state_one_on_low_control_bits_else_run_policy_but_return_zero(DrawObjFull *o);
+s32 actor_action_two_default_zero_stub(DrawObjFull *o);
+s32 allow_narrow_action_interrupt_only_when_ce2_bit80_and_control_mask440(DrawObjFull *o);
+s32 actor_category_zero_transition_predicate_candidate_00555D50(DrawObjFull *o);
+s32 select_animation_window_followup_phase_before_narrow_control_interrupt(DrawObjFull *o);
+s32 allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawObjFull *o);
+s32 actor_category_zero_transition_predicate_candidate_005F7EC0(DrawObjFull *o);
+s32 steer_actor_yaw_in_phasesa_b_and_end_on_request_release_candidate(DrawObjFull *o);
+s32 gate_actor_phase4_5_exit_by_gauge_cap_and_ce2_pair_candidate(DrawObjFull *o);
+s32 route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_005F8110(DrawObjFull *o);
+s32 actor_category_zero_transition_predicate_candidate_005F81F0(DrawObjFull *o);
+s32 actor_category_zero_transition_predicate_candidate_005F8230(DrawObjFull *o);
+s32 end_actor_phase4_when_f80_bit10_released_candidate(DrawObjFull *o);
+s32 actor_category_zero_transition_predicate_candidate_005F82E0(DrawObjFull *o);
+s32 choose_record_interaction_substate_or_prepare_route_relocation(void *a, void *b);
+s32 func_005A1250(void);
+s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(void *a, void *b);
+s32 initialize_record_route_work_phase_from_flags_candidate(void *a, void *b);
+s32 service_record_route_substates_waits_point_progress_and_pose_transitions(void *a, void *b);
+s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(void *a, void *b);
+s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(void *a, void *b);
+s32 advance_record_route_work_phase_and_select_next_segment_candidate(void *a, void *b);
+void cache_parent_xyz_then_animate_two_by_four_uv_grid_after_twenty_two_count_delay(Obj250L *p);
+void apply_variant_delayed_render_scalar_ramp_and_two_by_four_uv_sequence(Obj250L *p, f32 *v);
+void animate_follow_variant_five_render_scalar_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
+void animate_follow_variant_six_scalar_y_scale_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
+void animate_follow_variant_seven_scalar_y_scale_and_shorter_first_curve_loop(Obj250L *p, f32 *v);
+s32 func_00620530(Obj250L *p);
+extern u8 D_0030659C[];
+s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
+extern u16 D_006DC3CE[];
+extern u16 D_006DC3D6[];
+extern u8 D_006DC3C8[];
+extern u8 D_006DC3D0[];
+void Char_StartMotionRef(DrawObjFull *o, void *m);
 
 typedef struct {
     u8 unk0[0x10];
@@ -1136,4 +1232,539 @@ u8 choose_nearest_resource_action_or_cached_same_room_related_actor(DrawObjFull 
         }
     }
     return r;
+}
+
+s32 test_actor_inactive_flagged_or_selected_action_one_response_states_candidate(DrawObjFull *o) {
+    if (o->visible == 0) {
+        return 1;
+    }
+    if (o->unkBA0 & 0x178) {
+        return 1;
+    }
+    if (o->act[0] != 1) {
+        return 0;
+    }
+    switch (o->unk54F) {
+    case 8:
+    case 0xA:
+    case 0xB:
+    case 0xD:
+    case 0x1A:
+    case 0x21:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+    case 0x27:
+    case 0x2B:
+    case 0x30:
+    case 0x31:
+        return 1;
+    }
+    return 0;
+}
+
+s32 route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_005F8110(DrawObjFull *o) {
+    u32 f;
+
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+        return 1;
+    }
+    switch (o->act[2]) {
+    case 2:
+        f = o->ctrl.cur;
+        if (!(f & 0x10) || !(f & 0x440)) {
+            o->act[2] = 5;
+            serialize_actor_state_message_candidate(o, 1);
+        }
+        break;
+    case 3:
+        f = o->ctrl.cur;
+        if (!(f & 0x10) || !(f & 0x440)) {
+            o->act[0] = 2;
+            o->act[1] = 0xF;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 start_selected_resource_action_two_f_when_template_and_actor_flags_admit_candidate(DrawObjFull *o, u8 *m) {
+    if (test_actor_flags_and_mode_specific_resource_action_blocking_candidate(o, 1)) {
+        return 1;
+    }
+    switch ((u8)test_selected_resource_template_flag_one_is_absent_candidate(o, m[0])) {
+    case 0:
+        if ((o->unkBA0 & 0x1B8) == 0 && o->act[1] != 0x2F) {
+            *(u8 *)((s32)o + 0xC7F) = m[0];
+            FIELD(o, u16, 0xD92) |= 0x40;
+            o->act[0] = 1;
+            o->act[1] = 0x2F;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            serialize_actor_state_message_candidate(o, 1);
+            if (o->unkC7C != FIELD(o, u8, 0xC7F)) {
+                DemoCameraRequest(6, 0);
+            }
+        }
+        break;
+    case 1:
+    case 2:
+        break;
+    }
+    return 1;
+}
+
+s32 gate_actor_phase4_5_exit_by_gauge_cap_and_ce2_pair_candidate(DrawObjFull *o) {
+    u8 f;
+
+    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+        return 1;
+    }
+    switch (o->act[2]) {
+    case 4:
+        if (FIELD(o, u32, 0xBAC) >= D_006E6C70[o->unkB98]) {
+            o->act[2] = 0xFF;
+        } else if (!(o->ctrl.cur & 0x10)) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 5:
+        if (FIELD(o, u32, 0xBAC) < D_006E6C70[o->unkB98]) {
+            f = *(u8 *)((s32)o + 0xCE2);
+            if ((f & 0x80) && (f & 0x40)) {
+                FIELD(o, u8, 0xCE2) = f | 0x20;
+                o->act[0] = 1;
+                o->act[1] = 0;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+                Char_RunAction(o);
+                return 1;
+            }
+        }
+        break;
+    }
+    return 0;
+}
+
+void enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate(DrawObjFull *o) {
+    FIELD(o, u16, 0x54A) |= 0x1F;
+    FIELD(o, u8, 0x32) = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    if (o->visible != 0) {
+        switch (o->act[2]) {
+        case 0:
+            o->act[2]++;
+            o->unk54F = 0xA0;
+            o->unkBA0 |= 0x120;
+            FIELD(o, u8, 0xD10) = 1;
+            FIELD(o, s16, 0x544) = 0;
+            Char_SaveStart(o);
+            FIELD(o, u32, 0x4E4) = 0;
+            FIELD(o, u32, 0x4E8) = 0;
+            FIELD(o, u32, 0x4EC) = 0;
+            if (o->type == 0) {
+                request_room_owner_by_session_mode_candidate(o->kind);
+            }
+            if (is_locally_controlled_actor_candidate(o) == 1) {
+                D_0048BF60.unkA7 = 1;
+                request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+            }
+            break;
+        case 1:
+            break;
+        }
+    }
+}
+
+void hide_variant_f_actor_on_scenario1c_room21_phase6_candidate(DrawObjFull *o) {
+    if (o->visible != 0) {
+        if (o->act[0] == 5 && o->act[1] == 0xA) {
+            return;
+        }
+        if (D_003065AA[0] == 0x1C && D_003065AC[0] == 0x21 && D_003AEF55[0] == 6) {
+            o->visible = 0;
+            FIELD(o, u8, 0xC2B) = 0xB;
+            D_0071A05A[o->unkB98 * 0x60] = 0xB;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(o, 0x32);
+            set_variant_f_action_state_and_initialize_counters_candidate(o, 5, 0xA);
+        }
+    }
+}
+
+void execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(DrawObjFull *o) {
+    if (is_idle() != 0 && FIELD(o, u8, 0xABA) != 0 && o->type == 0 && o->kind != 0) {
+        FIELD(o, u8, 0xBD0) = 0;
+        func_00829830(o, 1);
+        if (o->unk1E2 != D_003065AC[0]) {
+            o->visible = 0;
+            o->unkBA4 &= 0xFFFF3FFF;
+            FIELD(o, u32, 0xCEC) = 0;
+            FIELD(o, u32, 0xCF0) = 0;
+            FIELD(o, s32, 0xCE8) = -1;
+        }
+        o->unkBA0 &= 0xFFFEFFFF;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+    }
+}
+
+s32 admit_owner_periodic_effect_for_flagged_motion_states_except_substate34(DrawObjFull *o) {
+    if (!(o->unkBA0 & 2)) {
+        return 0;
+    }
+    if (o->unkBA4 & 0x10000) {
+        return 0;
+    }
+    switch (o->unk54F) {
+    case 0x1A:
+        if (o->act[1] == 0x34) {
+            break;
+        }
+    case 1:
+    case 2:
+    case 3:
+    case 7:
+    case 0x2E:
+    case 0x2F:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+        return 1;
+    }
+    return 0;
+}
+
+s32 test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(DrawObjFull *o) {
+    if (o->act[0] != 1) {
+        return 1;
+    }
+    if (o->type == 0 && is_idle() == 1 && FIELD(o, u8, 0xFF0) != 0) {
+        switch (o->act[1]) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 0xA:
+        case 0xB:
+            return 0;
+        default:
+            return 1;
+        }
+    }
+    switch (o->act[1]) {
+    case 0x1A:
+    case 0x34:
+    case 0x4A:
+    case 0x6D:
+    case 0x74:
+    case 0x81:
+    case 0x98:
+    case 0xA3:
+    case 0xC5:
+    case 0xCD:
+        return 1;
+    }
+    return 0;
+}
+
+void dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers(Obj250L *p) {
+    switch (p->unk4) {
+    case 0:
+        cache_parent_xyz_then_animate_two_by_four_uv_grid_after_twenty_two_count_delay(p);
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        apply_variant_delayed_render_scalar_ramp_and_two_by_four_uv_sequence(p, &p->unkF0);
+        break;
+    case 5:
+        animate_follow_variant_five_render_scalar_and_two_looped_parameter_curves(p, &p->unkF0);
+        break;
+    case 6:
+        animate_follow_variant_six_scalar_y_scale_and_two_looped_parameter_curves(p, &p->unkF0);
+        break;
+    case 7:
+        animate_follow_variant_seven_scalar_y_scale_and_shorter_first_curve_loop(p, &p->unkF0);
+        break;
+    default:
+        func_00620530(p);
+        break;
+    }
+}
+
+s32 actor_action_five_primary_dispatch(DrawObjFull *o) {
+    s32 r;
+
+    if ((r = Char_TakeMotionChange(o)) != 0) {
+        o->unkBA4 |= 4;
+        return r;
+    }
+    if (is_locally_controlled_actor_candidate(o) == 1) {
+        toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate();
+    }
+    if (o->act[2] == 0) {
+        choose_actor_ba4_flag800000_from_category_probability_or_default_candidate(o);
+    }
+    switch (o->act[1]) {
+    case 0:
+        return service_action_five_metric_variant_71b990_and_recovery_state_seven(o);
+    case 1:
+        return service_action_five_secondary_one_two_metric_and_extended_recovery_states(o);
+    case 2:
+        return service_action_five_secondary_one_two_metric_and_extended_recovery_states(o);
+    case 3:
+        return service_action_five_high_bit_branch_five_seven_and_six_eight_recovery(o);
+    case 4:
+        return service_action_five_metric_71b9c0_and_recovery_state_seven(o);
+    case 5:
+        return service_action_five_metric_71ba18_and_recovery_state_six(o);
+    case 6:
+        return service_action_five_metric_71b9b8_and_recovery_state_eight(o);
+    case 7:
+        return service_action_five_flagged_metric_branch_and_recovery_states_six_ten(o);
+    case 8:
+        return service_action_five_metric_high_bit_to_state_seven_and_six_recovery(o);
+    case 9:
+        return dispatch_action_five_metric_to_state_four_six_and_five_seven_recovery(o);
+    case 10:
+        return service_action_five_metric_to_state_three_five_and_four_six_recovery(o);
+    case 11:
+        return service_action_five_metric_102_and_state_three_publish_ten(o);
+    case 12:
+        return service_action_five_metric_to_state_ten_and_eleven_recovery(o);
+    case 13:
+        return initialize_action_five_metric_from_71b9c8_and_latch_544_one_flag(o);
+    case 14:
+        return initialize_action_five_metric_from_71b9d0_and_latch_544_one_flag(o);
+    case 15:
+        return service_action_five_metric_71b9f0_until_state_five_publication(o);
+    case 16:
+        return dispatch_action_five_twelve_states_with_ten_counter_clear_and_eleven_recovery(o);
+    case 17:
+        return service_action_five_metric_71ba28_until_state_five_publication(o);
+    case 18:
+        return initialize_action_five_metric_from_71b9f8_and_latch_544_one_flag(o);
+    case 19:
+        return service_action_five_metric_71ba00_until_state_five_publication(o);
+    case 20:
+        return service_action_five_metric_71ba08_until_state_five_publication(o);
+    case 21:
+        return func_00564DC0(o);
+    default:
+        return actor_action_three_default_zero_stub(o);
+    }
+}
+
+s32 actor_action_two_primary_dispatch(DrawObjFull *o) {
+    s32 r;
+
+    if ((r = Char_TakeMotionChange(o)) != 0) {
+        o->unkBA4 |= 4;
+        return r;
+    }
+    switch (o->act[1]) {
+    case 0:
+        return refresh_resource_class_and_consume_primary_or_character_action_request(o);
+    case 1:
+        return apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o);
+    case 2:
+        return interrupt_resource_state_on_quantity_input_loss_or_broad_control_request(o);
+    case 3:
+        return interrupt_resource_state_on_quantity_input_loss_or_narrow_control_request(o);
+    case 4:
+        return allow_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(o);
+    case 5:
+        return interrupt_direction_eight_state_on_control_loss_primary_request_or_target_reset(o);
+    case 6:
+        return interrupt_direction_four_state_on_control_loss_primary_request_or_target_reset(o);
+    case 7:
+        return leave_resource_action_for_primary_idle_on_extended_control_mask(o);
+    case 8:
+        return actor_category_zero_transition_predicate_candidate_00555BF0(o);
+    case 9:
+        return enter_resource_state_one_on_low_control_bits_else_run_policy_but_return_zero(o);
+    case 10:
+        return actor_action_two_default_zero_stub(o);
+    case 11:
+        return allow_narrow_action_interrupt_only_when_ce2_bit80_and_control_mask440(o);
+    case 12:
+        return actor_category_zero_transition_predicate_candidate_00555D50(o);
+    case 13:
+        return select_animation_window_followup_phase_before_narrow_control_interrupt(o);
+    case 14:
+        return interrupt_resource_state_on_quantity_input_loss_or_narrow_control_request(o);
+    case 15:
+        return allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(o);
+    case 16:
+        return allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(o);
+    case 17:
+        return interrupt_resource_state_on_quantity_input_loss_or_narrow_control_request(o);
+    case 18:
+        return actor_action_two_default_zero_stub(o);
+    case 19:
+        return actor_action_two_default_zero_stub(o);
+    case 20:
+        return actor_category_zero_transition_predicate_candidate_005F7EC0(o);
+    case 21:
+        return steer_actor_yaw_in_phasesa_b_and_end_on_request_release_candidate(o);
+    case 22:
+        return gate_actor_phase4_5_exit_by_gauge_cap_and_ce2_pair_candidate(o);
+    case 23:
+        return route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_005F8110(o);
+    case 24:
+        return actor_category_zero_transition_predicate_candidate_005F81F0(o);
+    case 25:
+        return actor_category_zero_transition_predicate_candidate_005F8230(o);
+    case 26:
+        return end_actor_phase4_when_f80_bit10_released_candidate(o);
+    case 27:
+        return actor_category_zero_transition_predicate_candidate_005F82E0(o);
+    default:
+        return actor_action_two_default_zero_stub(o);
+    }
+}
+
+void actor_action_four_secondary_dispatch(DrawObjFull *o) {
+    o->unkBA0 |= 0x20000;
+    if (o->unkC7C != 0) {
+        ItemSlot_PutAway(o->unkC7C);
+        o->unkC7C = 0;
+        o->unkCA8 = 0;
+    }
+    if (!(o->unkBA4 & 0x2000000)) {
+        Char_DropHeldItems(o, 0);
+    }
+    if (o->act[1] != 7 && o->act[1] > 0 && o->act[2] == 0 && is_locally_controlled_actor_candidate(o) == 1) {
+        func_34B7D0(0x26, 0, 0);
+    }
+    switch (o->act[1]) {
+    case 0:
+        tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate(o);
+        break;
+    case 1:
+        initialize_and_tick_action_four_terminal_motion_1043_or_1044_candidate(o);
+        break;
+    case 2:
+        enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate(o);
+        break;
+    case 3:
+        tick_zero_health_fall_motion_then_terminal_orientation_and_authority_event_zero_candidate(o);
+        break;
+    case 4:
+        enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidate(o);
+        break;
+    case 5:
+        hide_zero_health_actor_and_publish_authority_event_zero_for_action_four_variant_candidate(o);
+        break;
+    case 6:
+        hide_zero_health_actor_and_publish_authority_event_zero_second_entry_candidate(o);
+        break;
+    case 7:
+        hide_zero_health_actor_without_authority_event_zero_publication_candidate(o);
+        break;
+    case 8:
+        hide_zero_health_actor_and_publish_authority_event_zero_third_entry_candidate(o);
+        break;
+    case 9:
+        delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vector_candidate(o);
+        break;
+    case 10:
+        enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_candidate(o);
+        break;
+    case 11:
+        enter_zero_health_terminal_actor_and_request_authority_sound_zero_second_variant_candidate(o);
+        break;
+    default:
+        o->unk54F = 0;
+        FIELD(o, s16, 0x548) &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(o);
+        break;
+    }
+}
+
+void func_005D2390(void) {
+    switch (FIELD(D_0023AAD0, s8, 1)) {
+    case 0:
+        clear_float_overlay_state_and_status_candidate();
+        cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+        initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(0);
+        start_letterbox_alpha_ramp_with_selected_direction_candidate(1, 1);
+        func_1CFC50();
+        FIELD(D_0023AAD0, s8, 1)++;
+        break;
+    case 1:
+        func_005CFA30();
+        FIELD(D_0023AAD0, s8, 1)++;
+    case 2:
+        if (func_005CFB00() != 0) {
+            FIELD(D_0023AAD0, s8, 1)++;
+            FIELD(D_0023AAD0, s8, 2) = 1;
+        }
+        break;
+    case 3:
+        if (--FIELD(D_0023AAD0, s8, 2) == 0) {
+            FIELD(D_0023AAD0, s8, 1)++;
+            FIELD(D_0023AAD0, s8, 2) = 1;
+        }
+        break;
+    case 4:
+        if (--FIELD(D_0023AAD0, s8, 2) == 0) {
+            func_005D21E0();
+            func_1BA7A0(0xA);
+            FIELD(D_0023AAD0, s8, 2) = 0xA;
+            FIELD(D_0023AAD0, s8, 1)++;
+        }
+        break;
+    case 5:
+        if (--FIELD(D_0023AAD0, s8, 2) == 0) {
+            func_1C0940(2, 1);
+            FIELD(D_0023AAD0, s8, 1)++;
+        }
+        func_005D2270();
+        break;
+    case 6:
+        if (func_1C0C20() == 0) {
+            FIELD(D_0023AAD0, s8, 1)++;
+            func_1BA7A0(9);
+            FIELD(D_0023AAD0, s8, 2) = 0xA;
+        }
+        func_005D2270();
+        break;
+    case 7:
+        if (--FIELD(D_0023AAD0, s8, 2) == 0) {
+            cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+            func_005D2240();
+            FIELD(D_0023AAD0, s8, 2) = 0xA;
+            FIELD(D_0023AAD0, s8, 1)++;
+        } else {
+            func_005D2270();
+        }
+        break;
+    case 8:
+        set_scenario_primary_and_clear_three_subphases_and_timer_candidate(0xF);
+        break;
+    }
 }

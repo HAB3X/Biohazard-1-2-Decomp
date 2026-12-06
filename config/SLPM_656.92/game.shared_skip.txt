@@ -110,6 +110,7 @@ apply_model_style_override_and_advance_interaction_records_candidate  # try.py: 
 apply_signal_dependent_small_health_reduction_or_cycle_timeout_partner_release  # try.py: 13 of 69 instructions differ
 bind_effect_resource_id_model_index_and_selected_variant  # try.py: 2 of 33 instructions differ
 blend_motion_when_requested_differs_but_write_current_id_to520_candidate  # link: uses a discarded function
+calculate_actor_6c_target_heading_in_selected_alignment_frame_candidate  # link: undefined reference to `D_006FC280'
 calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate  # try.py: 4 of 37 instructions differ
 choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate  # try.py: 33 of 42 instructions differ (32 here)
 choose_actor_60f710_next_target_action_or_secondary_three_candidate  # try.py: 56 of 67 instructions differ (43 here)
@@ -129,6 +130,7 @@ clear_actor_transient_command_and_restore_saved_word_candidate  # try.py: 16 of 
 clear_all_eight_primary_actor_slots_8700_bytes_candidate  # try.py: 1 of 5 instructions differ
 clear_contact_registry_and_auxiliary_collision_boundary_candidate  # link: uses a discarded function
 clear_cutscene_transition_tables_and_counts_candidate  # try.py: 8 of 22 instructions differ (17 here)
+compute_actor_6d_target_heading_in_alignment_frame_candidate  # link: undefined reference to `D_006FD210'
 condition_compare_indexed_actor_d18_halfword_candidate  # try.py: 6 of 59 instructions differ
 condition_compare_indexed_actor_fb0_byte_candidate  # try.py: 6 of 53 instructions differ
 construct_actor_attached_type32_effect_unless_definition_excludes_candidate  # bytes: links, but differs
@@ -164,6 +166,8 @@ enter_action_two_state15_for_selected_character_one_candidate  # try.py: 2 of 37
 enter_actor_6edec0_primary_three_and_classify_byte140_candidate  # try.py: 18 of 7 instructions differ (18 here)
 enter_actor_primary_four_response_from_category_health_and_roster_candidate  # try.py: 4 of 55 instructions differ
 enter_character_specific_secondary_action_fourteen_to_twentyseven  # try.py: 33 of 96 instructions differ (95 here)
+enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate  # try.py: 5 of 57 instructions differ
+execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate  # try.py: 5 of 50 instructions differ
 face_target_or_enter_state_two_five_when_close_and_admitted  # try.py: 7 of 44 instructions differ
 finalize_room_loading_and_recreate_actor_resource_instances_candidate  # try.py: 92 of 93 instructions differ (76 here)
 finish_actor_interaction_and_clear_room_flags_candidate  # link: undefined reference to `D_004747C0'
@@ -228,6 +232,7 @@ func_006D36F0  # try.py: 70 of 80 instructions differ (65 here)
 func_006D3980  # try.py: 66 of 68 instructions differ (61 here)
 func_006D4380  # link: multiple definition of `func_006D4380'; build/SLPM_656.92/game/c/src_shared_game_thingmot.c.o:(.text
 gate_actor_health_adjustment_and_refresh_remote_class_candidate  # try.py: 1 of 59 instructions differ
+gate_actor_phase4_5_exit_by_gauge_cap_and_ce2_pair_candidate  # try.py: 4 of 72 instructions differ
 gate_related_actor_admission_by_room_owner_authority_candidate  # try.py: 11 of 33 instructions differ (31 here)
 get_resource_template_signed_byte_a_when_flag10_candidate  # try.py: 17 of 43 instructions differ (39 here)
 hold_variant_motion_3a_or_3b_until_roster_trigger_then_state_four_six  # try.py: 13 of 97 instructions differ
@@ -342,12 +347,14 @@ show_motion_eight_then_hold_control_override_with_continuous_animation  # try.py
 spawn_effect41_at_actor_node_xz_and_actor_height_candidate  # try.py: 29 of 5 instructions differ (29 here)
 spawn_surface81_effect_at_query_height_with_optional_scale_candidate  # try.py: 18 of 43 instructions differ (41 here)
 start_motion_4b_at_frame_forty_six_then_enter_state_four_nine  # try.py: 5 of 50 instructions differ
+start_selected_resource_action_two_f_when_template_and_actor_flags_admit_candidate  # try.py: 5 of 59 instructions differ
 switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate  # link: uses a discarded function
 switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate  # try.py: 74 of 75 instructions differ (50 here)
 test_actor_and_related_flag176_bit_zero_candidate  # try.py: 14 of 26 instructions differ (20 here)
 test_actor_c94_bit8_clear_candidate  # try.py: 1 of 7 instructions differ
 test_actor_current_player_target_score_against_class_threshold_candidate  # try.py: 1 of 28 instructions differ
 test_actor_flags_and_mode_specific_resource_action_blocking_candidate  # try.py: 58 of 83 instructions differ (75 here)
+test_actor_inactive_flagged_or_selected_action_one_response_states_candidate  # try.py: 42 of 64 instructions differ (56 here)
 test_actor_primary_three_substates_two_three_four_six_eight_candidate  # try.py: 15 of 33 instructions differ (28 here)
 test_and_apply_related_actor_interaction_admission_candidate  # try.py: 106 of 124 instructions differ (55 here)
 test_any_type1e_primary_five_record_in_fifty_slot_actor_pool_candidate  # try.py: 1 of 25 instructions differ
