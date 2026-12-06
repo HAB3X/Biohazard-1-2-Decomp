@@ -421,7 +421,7 @@ int sfmpv_IsSkip(SfdPly *player, SfdSjChunk *chunk) {
     if (SFSET_GetCond(player, 39) == 1) {
         return 0;
     }
-    if (mpv->tmpref_adj != 0) {
+    if (mpv->pendfrm != 0) {
         return 0;
     }
     type = pic->picture_coding_type;

@@ -52,9 +52,9 @@ int sfmpv_InitInf(SfdPly *player, SfdMpv *mpv)  {
     mpv->refidx_fwd = 0;
     mpv->termflg = 0;
     mpv->gopstat = 0;
-    mpv->skipret = 0; /* Outbreak's work has no first, second or pending frame */
+    mpv->skipret = 0; /* Outbreak's work has no first or second frame */
     mpv->dlmwait = 0;
-    mpv->tmpref_adj = 0;
+    mpv->pendfrm = 0;
     sfmpv_InitFrmObj(mpv->slots, mpv->bufs.w, 16);
     mpv->nskip = 0;
     mpv->nconcat = 0;

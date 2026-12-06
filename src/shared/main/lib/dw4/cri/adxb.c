@@ -192,3 +192,48 @@ void ADXB_ExecOneAdx(AdxbObj *w) {
         }
     }
 }
+
+/* Ends the decode of one block run: takes the decoder's block count, advances the write position by what was
+   decoded (less the lead-in samples on a loop) and, past the end of the buffer, copies the overflow back to its
+   start. The same code as DW4's ADXB_EndDecode, without the player-2 case. */
+// src: DW4 src/cri/adxb.c ADXB_EndDecode
+void collect_ADX_predictor_result_and_copy_PCM_wrap_overflow_candidate(AdxbObj *d)
+{
+    AdxDecPara *b = &d->dp;
+    int blk;
+    int nch;
+    int t;
+    int r;
+    int q;
+    int done;
+    int n;
+    int pos;
+    int size;
+    int a;
+    int blklen;
+    short *dst;
+    blk = b->blknsmpl;
+    t = b->lp_nsmpl + blk - 1;
+    size = d->pcmbsize;
+    dst = b->pcmbuf;
+    a = d->pcmbdist;
+    blklen = b->blksize;
+    q = t / blk;
+    r = blk - t % blk - 1;
+    pos = b->wpos;
+    done = ADXPD_GetNumBlk(d->xpd);
+    nch = b->nch;
+    n = done * blk / nch;
+    n = (done < q * nch) ? n : n - r;
+    pos += n;
+    d->ndeclen = done * blklen;
+    d->ndecsmpl = n;
+    if (pos >= size) {
+        pos -= size;
+        if (b->nch == 2) {
+            ADXB_CopyExtraBufSte(dst, size, a, pos);
+        } else {
+            ADXB_CopyExtraBufMono(dst, size, a, pos);
+        }
+    }
+}

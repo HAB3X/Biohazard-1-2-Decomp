@@ -139,3 +139,78 @@ int sfmpv_ComplementPts(SfdTim *timer, SfdPtsComp *comp, M2vPicAtr *pic, SfdItem
     }
     return time;
 }
+
+void sfmpv_PeekPicUsr(SfdSj *source, int *kind, char **data, int *size);
+void sfmpv_CopyPicUsr(SfdSjChunk *dst, SfdSjChunk *src);
+
+/* Keeps the picture user data a reference picture carried, and gives a B picture the user data that came with
+   the stream. The same code as DW4's sfmpv_SetFrmPicUsr. */
+// src: DW4 src/cri/sfmpv.c sfmpv_SetFrmPicUsr
+void Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate(SfdPly *player, SfdSlot *slot, void *source) {
+    SfdMpv *mpv = player->trn[2].hn.mpv;
+    int kind;
+    char *data;
+    int size;
+    if ((unsigned int)(slot->info.picture_coding_type - 1) < 2) {
+        sfmpv_CopyPicUsr(&mpv->pool.slot[1], slot->blob);
+    }
+    sfmpv_PeekPicUsr(source, &kind, &data, &size);
+    if (kind == 3) {
+        memcpy(slot->blob->data, data, size);
+        slot->blob->len = size;
+    } else {
+        sfmpv_CopyPicUsr(slot->blob, &mpv->pool.slot[1]);
+    }
+}
+
+/* Stamps a decoded picture's display time from the movie's current time record (the DW4 code takes the picture's own
+   record) and moves the furthest decoded time on. */
+// src: DW4 src/cri/sfmpv.c sfmpv_SetFrmTime
+void Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate(SfdPly *player, SfdSlot *slot) {
+    SfdTim *timer = &player->tim;
+    SfdTimeRec *in = &timer->cur;
+    int t;
+    int rate;
+    slot->tunit = in->unit;
+    slot->ftime = in->time - player->tim.vofst.time + timer->tally.total;
+    slot->time_per_file = in->time;
+    slot->cat_time = in->time + timer->tally.total;
+    if (SFMPVP_IsSceMpegUsed(player) != 0) {
+        rate = SFTIM_prate[slot->info.frame_rate_code];
+        t = UTY_MulDiv(in->unit, (SFMPVP_GetFrameCount(player) - timer->concat_frmcnt) * 1000, rate);
+        slot->time_per_file = t;
+        slot->ftime = slot->cat_time = t + timer->tally.total;
+    }
+    if (timer->dec_time < slot->ftime) {
+        timer->dec_time = slot->ftime;
+        timer->dec_unit = slot->tunit;
+    }
+}
+
+void SFLIB_LockCs(void *guard);
+void SFLIB_UnlockCs(void *guard);
+
+/* Takes the first picture slot nobody uses or refers to, and marks it in use; null when all 16 are taken. */
+// src: DW4 src/cri/sfmpv.c SFMPVF_AllocFrm
+SfdSlot *Sofdec_reserve_first_idle_unreferenced_picture_descriptor_candidate(SfdPly *player) {
+    char guard[16];
+    SfdMpv *mpv;
+    SfdSlot *slot;
+    int i;
+    int n;
+    SFLIB_LockCs(guard);
+    mpv = player->trn[2].hn.mpv;
+    n = mpv->slotCount;
+    slot = mpv->slots;
+    for (i = 0; i < n; i++, slot++) {
+        if (slot->state == 0 && slot->refs == 0) {
+            slot->state = 1;
+            break;
+        }
+    }
+    if (i == n) {
+        slot = 0;
+    }
+    SFLIB_UnlockCs(guard);
+    return slot;
+}

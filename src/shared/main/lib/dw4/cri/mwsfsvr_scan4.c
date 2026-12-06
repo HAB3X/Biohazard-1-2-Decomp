@@ -112,3 +112,30 @@ int mwsfsvr_StartStream(MwsfdPly *ply) {
     MWSFCRE_SetSupplySj(ply);
     return 1;
 }
+
+int MWSFSVM_Lock(void);
+void mwsfsvr_UnlockEtc(int lock);
+void mwsfsvr_StartPlayback(MwsfdPly *ply);
+
+/* The server's step for a player still preparing: starts the file read when one is waiting, starts playback, and
+   marks the player prepared once its SFD handle is ready or playing. */
+// src: GODHAND src/cod/00348d58.c mwlSfdExecDecSvrPrep
+void mwlSfdExecDecSvrPrep(MwsfdPly *ply) {
+    int pending = ply->stmReq;
+    void *sfd = ply->sfd;
+    int lock;
+    int stat;
+
+    if (pending == 1) {
+        lock = MWSFSVM_Lock();
+        if (mwsfsvr_StartStream(ply) == pending) {
+            ply->stmReq = 0;
+        }
+        mwsfsvr_UnlockEtc(lock);
+    }
+    mwsfsvr_StartPlayback(ply);
+    stat = SFD_GetHnStat(sfd);
+    if (stat == 4 || stat == 6) {
+        ply->stat = 2;
+    }
+}

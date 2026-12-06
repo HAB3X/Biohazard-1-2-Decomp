@@ -140,3 +140,81 @@ int sfadxt_InitInf(SfdPly *h, SfdAdxCtx *ctx)  {
     UTY_InitTmr(SFSET_GetCond(h, 61));
     return 0;
 }
+
+extern SfdAdxCfg sfadxt_para;
+int SFPLY_GetResetFlg(void);
+int SFADXT_Stop(SfdPly *h);
+int sfadxt_DestroySub(AdxtObj *adxt);
+int sfadxt_SaveAdxtHn(AdxtObj *adxt);
+AdxtObj *sfadxt_CreateEx(SfdAdxCfg *cfg);
+void sfadxt_WaitStart(SfdPly *h, int value);
+void sfadxt_SetTimeFn(SfdPly *h);
+void MWSFD_set_child_ADXT_output_pan_adapter_candidate(SfdPly *hn, int ch, int pan);
+int MWSFD_get_child_ADXT_output_pan_adapter_candidate(SfdPly *hn, int ch);
+void MWSFD_set_child_ADXT_output_volume_adapter_candidate(SfdPly *hn, int vol);
+int MWSFD_get_child_ADXT_output_volume_adapter_candidate(SfdPly *hn);
+void SFADXT_SetSpeed(SfdPly *h, int speed);
+
+/* Ends the movie's audio: takes the ADXT handle down, or on a reset hands it to the next player to reuse. The
+   same code as DW4's SFADXT_Destroy, which also stops a timer. */
+// src: DW4 src/cri/sfadx.c SFADXT_Destroy
+int Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate(SfdPly *h) {
+    SfdAdxCtx *ctx = h->trn[3].hn.adxt;
+    AdxtObj *adxt = ctx->adxt;
+    SfdSj *sj = ctx->sj;
+    int ret;
+    if (adxt == 0)
+        return 0;
+    sfadxt_para = ctx->cfg;
+    if (SFPLY_GetResetFlg() != 1) {
+        ret = sfadxt_DestroySub(adxt);
+    } else {
+        SFADXT_Stop(h);
+        ret = sfadxt_SaveAdxtHn(adxt);
+    }
+    sj->vtbl->destroy(sj);
+    return ret;
+}
+
+/* Starts the movie's audio: the ADXT handle, its ring buffer, and the audio interface (pan, volume, speed) the
+   movie player calls. The same code as DW4's SFADXT_Create. */
+// src: DW4 src/cri/sfadx.c SFADXT_Create
+int Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate(SfdPly *h) {
+    SfdAdxCtx *ctx = &h->adxt;
+    SfdAdxCfg *cfg = &ctx->cfg;
+    SfdAoap *iface;
+    void *adxt;
+    SfdSj *sj;
+    int ret;
+
+    if (SFSET_GetCond(h, SFD_COND_AUDIO) == 0) {
+        return 0;
+    }
+    h->trn[3].hn.adxt = ctx;
+    ret = sfadxt_InitInf(h, ctx);
+    if (ret != 0) {
+        return ret;
+    }
+    adxt = sfadxt_CreateEx(cfg);
+    if (adxt == 0) {
+        return sfd_ReportError(h, 0xFF000C04);
+    }
+    sj = SJRBF_Create(cfg->buf, cfg->bsize, cfg->xsize);
+    if (sj == 0) {
+        return sfd_ReportError(h, 0xFF000C05);
+    }
+    ctx->adxt = adxt;
+    ctx->sj = sj;
+    iface = &h->aoap;
+    h->trn[7].hn.aoap = iface;
+    iface->rna = (int)((AdxtObj *)adxt)->rna;
+    iface->setOutPan = MWSFD_set_child_ADXT_output_pan_adapter_candidate;
+    iface->getOutPan = MWSFD_get_child_ADXT_output_pan_adapter_candidate;
+    iface->setOutVol = MWSFD_set_child_ADXT_output_volume_adapter_candidate;
+    iface->getOutVol = MWSFD_get_child_ADXT_output_volume_adapter_candidate;
+    iface->setSpeed = SFADXT_SetSpeed;
+    ADXT_StartSj(adxt, sj);
+    sfadxt_WaitStart(h, 1);
+    sfadxt_SetTimeFn(h);
+    return 0;
+}

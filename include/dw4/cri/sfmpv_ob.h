@@ -184,10 +184,10 @@ typedef struct SfdMpv {
     SfdPtsComp ptscomp;      /* 236 */
     int refidx_fwd;          /* 260: the forward and backward reference planes */
     int refidx_bwd;          /* 264 */
-    SfdPlanes planes[2];     /* 268: Outbreak's work has no first, second or pending frame (sfmpv_InitInf) */
+    SfdPlanes planes[2];     /* 268: Outbreak's work has no first or second frame (sfmpv_InitInf) */
     int skipret;             /* 300 */
     int dlmwait;             /* 304 */
-    int tmpref_adj;          /* 308: a picture arrived out of temporal order */
+    SfdSlot *pendfrm;        /* 308: the frame whose second field has not come yet (sfmpv_DecodeFrm sets it, sfmpv_IsSkip tests it) */
     int slotCount;           /* 312 */
     SfdSlot slots[16];       /* 316 */
     SfdBufPool pool;         /* 2364 */

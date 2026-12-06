@@ -212,3 +212,63 @@ void sfmps_SetTermDst(char *sfd, int flg, int a) {
     SFBUF_SetTermFlg(sfd, term[7], flg);
     SFMPVP_Flush(sfd, a);
 }
+
+/* The parts of the handle that sfmps_ChkSupply reads, in Outbreak's layout (this file's SfdPly is DW4's). */
+typedef struct SfmpsPrmView {
+    char pad0[0x30];
+    int endcode;            /* 0x30: the last start code seen was an end code */
+} SfmpsPrmView;
+
+typedef struct SfmpsSlotView {
+    char pad0[8];
+    SfmpsPrmView *prm;      /* 0x8: the module's work */
+    char padC[4];
+    int bufIn;              /* 0x10 */
+    char pad14[12];
+    int readTot;            /* 0x20: the bytes read from the input; -1 when unknown */
+} SfmpsSlotView;
+
+typedef struct SfmpsPlyView {
+    char pad0[0x28];
+    int unit;               /* 0x28: the input's sector size */
+    char pad2C[0x1AE4 - 0x2C];
+    SfmpsSlotView slot;     /* 0x1AE4: the second stream slot, the system module's */
+} SfmpsPlyView;
+
+/* Whether the demuxer may take more input now: 0 when an end code or the end of the supply ended the stream,
+   1 when a full sector is there or no pack header starts it. */
+// src: GODHAND src/cod/0034f4c0.c sfmps_ChkSupply
+int sfmps_ChkSupply(SfdPly *hn, unsigned char *addr, int len, int total) {
+    SfmpsPlyView *view = (SfmpsPlyView *)hn;
+    SfmpsSlotView *slot = &view->slot;
+    SfmpsPrmView *prm = slot->prm;
+    int ring = slot->bufIn;
+    int unit = view->unit;
+    int code;
+
+    if (len >= 4) {
+        code = MPS_GetStartCodeKind(addr);
+        if (code == MPS_SC_END) {
+            if (slot->readTot < 0) {
+                slot->readTot = SFBUF_GetRTot(hn, ring) + 4;
+            }
+            prm->endcode = 1;
+        } else if (code != 0) {
+            prm->endcode = 0;
+        }
+    } else {
+        code = 0;
+    }
+    if (sfmps_IsEffectiveEndcode(hn, code) != 0) {
+        sfmps_SetTermDst((char *)hn, 1, 1);
+        return 0;
+    }
+    if (total < 4 && SFBUF_GetTermFlg(hn, ring) == 1) {
+        sfmps_SetTermDst((char *)hn, 1, prm->endcode);
+        return 0;
+    }
+    if (len < unit) {
+        return code != MPS_SC_PACK;
+    }
+    return 1;
+}

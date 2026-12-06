@@ -265,3 +265,108 @@ void SFTIM_InitTcode(SfdTimeCode *tc) {
     tc->frame = 0;
     tc->add = 0;
 }
+
+int SFTIM_ChkRegularTime(void *sfd, int *time, int *unit);
+
+/* The time of the external clock: the clock the user hooked in, summed over its reads while the movie runs.
+   The same code as DW4's sftim_GetTimeExtClock, without the clock's wrap value. */
+// src: DW4 src/cri/sftim.c sftim_GetTimeExtClock
+int query_external_movie_clock_with_optional_delta_accumulation_candidate(void *sfd, int *time, int *unit)
+{
+    SfdPly *hn = sfd;
+    SfdTim *tim;
+    int ret;
+    int now;
+    int rate;
+    if (SFTIM_ChkRegularTime(hn, time, unit) == 0) {
+        return 0;
+    }
+    tim = &hn->tim;
+    if (tim->clock_get == 0) {
+        *time = -2;
+        *unit = 1;
+        return 0;
+    }
+    ret = tim->clock_get(hn, &now, &rate);
+    if (sftim_IsTimeIncre(hn) != 0 && (*(volatile int *)&tim->clock_last) != -5) {
+        (*(volatile int *)&tim->decoded_pos) += now - (*(volatile int *)&tim->clock_last);
+    }
+    tim->clock_last = now;
+    (*(volatile int *)&tim->rate) = rate;
+    *time = (*(volatile int *)&tim->decoded_pos);
+    *unit = tim->rate;
+    return ret;
+}
+
+void SFTIM_SetTimeFn(void *sfd, SfdTimeFn fn, int index);
+void SFTIM_InitTtu(SfdTimeRec *rec, int time);
+int sftim_GetTimeNone(void *sfd, int *time, int *unit);
+int sftim_GetTimeVsync(void *sfd, int *time, int *unit);
+int sftim_GetTimeUfrm(void *sfd, int *time, int *unit);
+
+/* Sets a movie's clock to its start: the six clock sources (none, vsync, the user's, frame count, a user clock,
+   an external clock), empty time records and the sync history. The same code as DW4's SFTIM_InitHn, which also
+   sets a time code and a wrap value. */
+// src: DW4 src/cri/sftim.c SFTIM_InitHn
+void Sofdec_initialize_clock_callbacks_rational_records_and_prediction_state_candidate(void *sfd, SfdTim *tim)
+{
+    SfdPly *hn = sfd;
+    int i;
+
+    SFTIM_SetTimeFn(hn, sftim_GetTimeNone, 0);
+    SFTIM_SetTimeFn(hn, sftim_GetTimeVsync, 1);
+    SFTIM_SetTimeFn(hn, 0, 2);
+    SFTIM_SetTimeFn(hn, sftim_GetTimeUfrm, 3);
+    SFTIM_SetTimeFn(hn, 0, 4);
+    SFTIM_SetTimeFn(hn, query_external_movie_clock_with_optional_delta_accumulation_candidate, 5);
+    tim->isSkipFn = 0;
+    SFTIM_InitTtu(&tim->cur, 0);
+    SFTIM_InitTtu(&tim->state, 0x7FFFFFFF);
+    SFTIM_InitTtu(&tim->best, -1);
+    SFTIM_InitTtu(&tim->tot, -1);
+    SFTIM_InitTtu(&tim->latest, -1);
+    SFTIM_InitTtu(&tim->vofst, 0x7FFFFFFF);
+    tim->astart_smpl = 0;
+    tim->astart_sfreq = 0;
+    tim->baseTime = -1;
+    tim->ofsTime = -1;
+    tim->concat_frmcnt = 0;
+    tim->tally.total = 0;
+    tim->tally.count = 0;
+    for (i = 0; i < 32; i++) {
+        tim->tally.history[i] = 0;
+    }
+    tim->queue.last = 1;
+    tim->queue.samples = 0;
+    tim->queue.wr = 0;
+    tim->queue.rd = 0;
+    for (i = 0; i < 32; i++) {
+        tim->queue.items[i] = 0;
+    }
+    tim->base = -5;
+    tim->base_frames = 1;
+    tim->dec_time = -5;
+    tim->dec_unit = 1;
+    tim->cached_pos = -5;
+    tim->cached_rate = 1;
+    tim->last = -5;
+    tim->estimate = 0x7FFFFFFF;
+    tim->largest = 0;
+    tim->smallest = 0x7FFFFFFF;
+    tim->usr_frm_sync = 0;
+    tim->stream_pos = 0;
+    tim->speed = 1000;
+    tim->disp_sync_cnt = 0;
+    tim->disp_sync_time = 0;
+    tim->disp_sync_unit = 1;
+    tim->sync_count = 100;
+    tim->sync_pending = -1.0f;
+    tim->sync_last = 0;
+    tim->sync_time = -1.0f;
+    *(volatile int *)&tim->count = -1;
+    tim->chg_base = *(volatile int *)&tim->stream_pos;
+    tim->clock_get = 0;
+    *(volatile int *)&tim->clock_last = -5;
+    *(volatile int *)&tim->decoded_pos = 0;
+    *(volatile int *)&tim->rate = 1;
+}

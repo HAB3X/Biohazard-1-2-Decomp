@@ -19,3 +19,13 @@ int MPV_GetBitRate(MpvHn *mpv, int *bitRate)  {
     *bitRate = mpv->bitRate;
     return 0;
 }
+
+/* Copies the stream's picture attributes (84 bytes) to the caller. */
+// src: DW4 src/cri/mpvapi.c MPV_GetPicAtr
+int MPV_copy_public_video_metadata_84_bytes_candidate(MpvHn *mpv, M2vPicAtr *picatr)  {
+    if (MPVLIB_CheckHn(mpv) != 0) {
+        return mpv_ReportError(0, 0xFF03020C);
+    }
+    *picatr = mpv->picInf;
+    return 0;
+}

@@ -106,7 +106,7 @@ void mwsffrm_SfhColAdj(MwsfdPly *ply, SfhHn *sfh) {
 extern char D_002208D0[]; /* the invalid-handle message */
 void mwsffrm_CheckColAdj(MwsfdPly *ply);
 void mwsffrm_SaveFrmDetail(MwsfdPly *ply, void *frm);
-void mwl_convFrmInfFromSFD(MwsfdPly *ply, void *frm, MwsfdFrm *out);
+void mwl_convFrmInfFromSFD(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out);
 void mwsffrm_SavePicUsrDat(MwsfdPly *ply, SfdFrameInfo *frm);
 void mwsffrm_CheckColAdjByFrm(MwsfdPly *ply);
 int mwsffrm_DecideFrmType(MwsfdPly *ply, SfdFrameInfo *frm);
@@ -199,4 +199,88 @@ void mwsffrm_SavePicUsrDat(MwsfdPly *ply, SfdFrameInfo *frm) {
         ply->udsize = 0;
     }
     MWSFSFX_SetPicUsrDat(ply, ply->ud, ply->udsize);
+}
+
+int mwsffrm_AnalyTotalFrm(SfhHn *hdr);
+
+/* Reads the frame count from the Sofdec headers at the start of a stream (the second and third sector), -1 when none
+   parses. */
+// src: DW4 src/cri/mwsffrm.c MWSFFRM_AnalyTotalFrmNum
+void MWSFFRM_AnalyTotalFrmNum(char *buf, unsigned int size, MwsfdHdrInf *hdr) {
+    SfhHn *sfh;
+    int sect;
+    int ok;
+    int off;
+
+    hdr->frmnum = -1;
+    if (size < 2048 || buf == 0) {
+        return;
+    }
+    for (sect = 2; sect < 4; sect++) {
+        off = (sect << 11) - 2048;
+        sfh = SFH_Create(buf + off, size - off);
+        if (sfh == 0) {
+            continue;
+        }
+        if (SFH_IsSfdHeader(sfh, &ok) == 0 || ok == 0) {
+            SFH_Destroy(sfh);
+            continue;
+        }
+        hdr->frmnum = mwsffrm_AnalyTotalFrm(sfh);
+        SFH_Destroy(sfh);
+        break;
+    }
+}
+
+extern char D_00220900[];
+int mwl_convBufFmtFromSFD(unsigned int ptype);
+int mwl_convPtypeFromSFD(unsigned int ptype);
+int mwsffrm_CalcFrmCnt(int time, int fps, int tunit);
+void mwsffrm_SetPicUsrInf(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out);
+
+/* Turns the Sofdec frame information into the player's frame record: the types in the player's form, the frame
+   numbers from the times and the frame rate, and the picture user data. The same code as DW4's mwply_SetFrmInf. */
+// src: DW4 src/cri/mwsffrm.c mwply_SetFrmInf
+void mwl_convFrmInfFromSFD(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out)
+{
+    void *sfd = ply->sfd;
+    unsigned char *bufadr = frm->buf;
+    int buffmt = mwl_convBufFmtFromSFD(frm->bufFmt);
+    int width = frm->width;
+    int height = frm->height;
+    int x_mb = frm->x_mb;
+    int y_mb = frm->y_mb;
+    int ptype = mwl_convPtypeFromSFD(frm->picType);
+    int tunit = frm->unit;
+    int time = frm->cat_time;
+    int time_per_file = frm->time_per_file;
+    int concat_cnt = frm->concat_cnt;
+    int errcnt = frm->errcnt;
+    int rcvcnt = frm->rcvcnt;
+    int fps;
+    int fno;
+    int fno_per_file;
+
+    if (SFD_GetFps(sfd, &fps) != 0) {
+        MWSFSVM_Error(D_00220900);
+    }
+    fno = mwsffrm_CalcFrmCnt(time, fps, tunit);
+    fno_per_file = mwsffrm_CalcFrmCnt(time_per_file, fps, tunit);
+    out->bufadr = bufadr;
+    out->buffmt = buffmt;
+    out->width = width;
+    out->height = height;
+    out->x_mb = x_mb;
+    out->y_mb = y_mb;
+    out->ptype = ptype;
+    out->fps = fps;
+    out->fno = fno;
+    out->time = time;
+    out->tunit = tunit;
+    out->concat_cnt = concat_cnt;
+    out->time_per_file = time_per_file;
+    out->fno_per_file = fno_per_file;
+    out->errcnt = errcnt;
+    out->rcvcnt = rcvcnt;
+    mwsffrm_SetPicUsrInf(ply, frm, out);
 }
