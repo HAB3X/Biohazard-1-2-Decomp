@@ -964,8 +964,9 @@ s32 Scr_IfDifficulty(u32 *args) {
 }
 
 /* Who says a message of this kind: 2 our character, 3 the item's holder (or us), 1 and 5 whether
-   the item's holder (unkB99) ... */
-s32 Msg_GetSpeaker(s32 kind) {
+   the item's holder (unkB99) ...
+   match: static (only Msg_ShowNext calls it), so that Msg_ShowNext keeps its loop counters in a1/a2 across the calls. */
+static s32 Msg_GetSpeaker(s32 kind) {
     u32 n;
     s32 r = 0;
 
@@ -1000,11 +1001,10 @@ s32 Msg_GetSpeaker(s32 kind) {
 }
 
 /* Show the next queued message, with the ones of the same exchange after it. */
-#ifdef NON_MATCHING   /* keeps registers across Msg_GetSpeaker, which has to match first */
 void Msg_ShowNext(s16 unused) {
     s16 r = D_0023BD7C;
     s32 i;
-    s16 k;
+    s32 k;
 
     D_0035FFD0.kind = D_003839B0[r].v[0];
     D_0035FFD0.a = D_003839B0[r].v[1];
@@ -1036,7 +1036,8 @@ void Msg_ShowNext(s16 unused) {
             D_0048BF60.msgs[D_0048BF60.unk3B][0] = D_003839B0[k].v[1];
             D_0048BF60.msgs[D_0048BF60.unk3B][1] = D_003839B0[k].v[2];
             D_0048BF60.msgs[D_0048BF60.unk3B][2] = Msg_GetSpeaker(D_003839B0[k].v[3]);
-            k = (k + 1) & 0xF;
+            k++;                /* match: two statements give addiu then andi on one register */
+            k &= 0xF;
             D_0048BF60.unk3B++;
         }
         D_0023BD7C = k;
@@ -1049,7 +1050,6 @@ void Msg_ShowNext(s16 unused) {
         func_006ABD70(D_0035FFD0.a, D_0035FFD0.b, 0, 0);
     }
 }
-#endif
 
 /* After a message: its work cleared, Msg_LoadShown(1), the fade reset. */
 void Msg_Finish(void) {

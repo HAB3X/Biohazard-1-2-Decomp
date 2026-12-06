@@ -7114,7 +7114,6 @@ s32 actor_action_one_primary_state15_motion200b_priorities(DrawObjFull *o) {
 /* The action button's requests (unkC78, unkC74) when o may act: a reaction pending, online
    select_nearby_eligible_related_actor_and_record_request_candidate's, Char_DoZoneAction's (3), a pick-up (1: action 1/0x16) or 3, then the things to
    open or push (unkC75 1: action 0x36, 2: 0x37, told to the server). 1 if one was taken. */
-#ifdef NON_MATCHING /* branch layout (a b the original keeps after the 0x1A test, the request switches) */
 s32 Char_CheckActionButton(DrawObjFull *o) {
     s32 a;
     u8 k;
@@ -7125,9 +7124,13 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
     if (o->unk544 == 0) {
         return 0;
     }
-    k = 0;
-    if (o->unk54F != 0x1A) {
+    switch (o->unk54F) {   /* match: a switch gives the original's branch to the next instruction */
+    case 0x1A:
+        k = 0;
+        break;
+    default:
         k = 1;
+        break;
     }
     Char_TouchZones(o, k, 0);
     if (o->unkBA0 & 0x4000) {
@@ -7152,69 +7155,72 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
         serialize_actor_state_message_candidate(o, 3);
         return 1;
     }
-    if (o->type == 0 && !(o->unkBA0 & 0x80) && o->isNpc == 0) {
-        switch (o->unkC78) {
-        case 1:
-            o->unkC78 = 0;
-            o->unkC74 = 0;
-            if (o->act[1] == 0x1A) {
-                o->act[2] = 0x1E;
-            } else {
-                o->act[0] = 1;
-                o->act[1] = 0x16;
-                o->act[2] = 0;
-                o->act[3] = 0;
-                Char_SaveStart(o);
+    if (o->type == 0) {
+        if (!(o->unkBA0 & 0x80) && o->isNpc == 0) {
+            switch (o->unkC78) {
+            case 1:
+                o->unkC78 = 0;
+                o->unkC74 = 0;
+                if (o->act[1] == 0x1A) {
+                    o->act[2] = 0x1E;
+                } else {
+                    o->act[0] = 1;
+                    o->act[1] = 0x16;
+                    o->act[2] = 0;
+                    o->act[3] = 0;
+                    Char_SaveStart(o);
+                }
+                serialize_actor_state_message_candidate(o, 4);
+                return 1;
+            case 3:
+                o->unkC78 = 0;
+                o->unkC74 = 0;
+                request_mode2_spk_text_with_sixty_lifetime_and_priority_one(0xD);
+                return 1;
             }
-            serialize_actor_state_message_candidate(o, 4);
-            return 1;
-        case 3:
+        } else {
             o->unkC78 = 0;
-            o->unkC74 = 0;
-            request_mode2_spk_text_with_sixty_lifetime_and_priority_one(0xD);
-            return 1;
         }
     } else {
         o->unkC78 = 0;
     }
-    if (o->unkC74 != 1) {
-        return 0;
-    }
-    o->unkC74 = 0;
-    if (o->unkBA0 & 0x88) {
-        return 0;
-    }
-    switch (o->unkC75) {
-    case 1:
-        if (is_session_submode_1_or_2() == 0 && (s8)derive_room_grid_object_entry_half_height_and_conditionally_count_candidate(o->unkCB0, o) == 0) {
+    if (o->unkC74 == 1) {
+        o->unkC74 = 0;
+        if (o->unkBA0 & 0x88) {
+            return 0;
+        }
+        switch (o->unkC75) {
+        case 1:
+            if (is_session_submode_1_or_2() == 0 && (s8)derive_room_grid_object_entry_half_height_and_conditionally_count_candidate(o->unkCB0, o) == 0) {
+                break;
+            }
+            o->act[0] = 1;
+            o->act[1] = 0x36;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            o->act[3] = o->unkC76;
+            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 5, o->unkCB0);
+            serialize_actor_state_message_candidate(o, 1);
+            break;
+        case 2:
+            if (is_session_submode_1_or_2() == 0 && (s8)derive_room_grid_object_exit_half_height_and_conditionally_uncount_candidate(o) == 0) {
+                break;
+            }
+            o->act[0] = 1;
+            o->act[1] = 0x37;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            o->act[3] = o->unkAC8 >> 8;
+            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 6, o->unkCB0);
+            serialize_actor_state_message_candidate(o, 1);
             break;
         }
-        o->act[0] = 1;
-        o->act[1] = 0x36;
-        o->act[2] = 0;
-        o->act[3] = 0;
-        Char_SaveStart(o);
-        o->act[3] = o->unkC76;
-        clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 5, o->unkCB0);
-        serialize_actor_state_message_candidate(o, 1);
-        break;
-    case 2:
-        if (is_session_submode_1_or_2() == 0 && (s8)derive_room_grid_object_exit_half_height_and_conditionally_uncount_candidate(o) == 0) {
-            break;
-        }
-        o->act[0] = 1;
-        o->act[1] = 0x37;
-        o->act[2] = 0;
-        o->act[3] = 0;
-        Char_SaveStart(o);
-        o->act[3] = o->unkAC8 >> 8;
-        clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 6, o->unkCB0);
-        serialize_actor_state_message_candidate(o, 1);
-        break;
+        return 1;
     }
-    return 1;
+    return 0;
 }
-#endif
 
 /* Going through a door (collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_candidate set it up): (0) stands where it should,
    (1-3) Char_StepToDoorSpot until (4) the door motion (D_006E78F0 by unkAB9), (5) its root moves

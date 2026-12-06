@@ -976,7 +976,7 @@ void reset_camera_notification_duration_and_override_mode_candidate(void) {
 }
 
 /* Starts entry n with value v: marks it used and sets the state to 4. */
-void publish_selected_notification_ID_duration_and_active_record_candidate(u8 n, s16 v) {
+void publish_selected_notification_ID_duration_and_active_record_candidate(u8 n, u16 v) {
     D_003AEF56[0] = v;
     D_003AEF55[0] = n;
     D_003AEF75[0] = 4;

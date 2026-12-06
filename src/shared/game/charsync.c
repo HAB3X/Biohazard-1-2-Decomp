@@ -7,6 +7,7 @@
 #include "object.h"
 #include "item.h"
 #include "gamedecl.h"
+#include "talkcond.h"
 
 typedef struct {
     u8 kind;            /* 0x00 */
@@ -44,13 +45,6 @@ typedef struct {
 #define M32(off) (*(s32 *)&m.data[(off) - 0x54])
 #define MF(off) (*(f32 *)&m.data[(off) - 0x54])
 
-/* A talk condition: its kind (TalkCond_Check), whether it's negated, and a value. */
-typedef struct {
-    u8 kind;
-    u8 not;             /* 0x1: (or the comparison) */
-    u16 arg;            /* 0x2 */
-    s32 val;            /* 0x4 */
-} TalkCond;
 
 extern s8 D_0048BF88;
 extern u16 D_0023BF0C;          /* the last kind sent */
