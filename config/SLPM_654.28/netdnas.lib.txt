@@ -1301,6 +1301,7 @@
 0x0071eed8 CMP_MontProduct src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/cmp_mont.c
 0x0071f0b0 CMP_Multiply src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/cmp_div.c
 0x0071f838 CMP_AppendWord src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/cmp_div.c
+0x00720968 CMP_AbsDifference src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/cmp_div.c
 0x007209f8 CMP_AddInPlace src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/cmp_addinplace.c
 0x00720ce0 CMP_SubtractSigned src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/cmp_shl.c
 0x00720df8 CMP_ShiftLeftByCMPWords src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/cmp_shl.c

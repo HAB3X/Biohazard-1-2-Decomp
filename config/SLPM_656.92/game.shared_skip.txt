@@ -111,6 +111,7 @@ apply_model_style_override_and_advance_interaction_records_candidate  # try.py: 
 apply_signal_dependent_small_health_reduction_or_cycle_timeout_partner_release  # try.py: 13 of 69 instructions differ
 bind_effect_resource_id_model_index_and_selected_variant  # try.py: 2 of 33 instructions differ
 blend_motion_when_requested_differs_but_write_current_id_to520_candidate  # link: uses a discarded function
+calculate_actor_6c_target_heading_in_selected_alignment_frame_candidate  # link: undefined reference to `D_006FC280'
 calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate  # try.py: 4 of 37 instructions differ
 choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate  # try.py: 33 of 42 instructions differ (32 here)
 choose_actor_60f710_next_target_action_or_secondary_three_candidate  # try.py: 56 of 67 instructions differ (43 here)
@@ -129,6 +130,7 @@ clear_actor_transient_command_and_restore_saved_word_candidate  # try.py: 16 of 
 clear_all_eight_primary_actor_slots_8700_bytes_candidate  # try.py: 1 of 5 instructions differ
 clear_contact_registry_and_auxiliary_collision_boundary_candidate  # link: uses a discarded function
 clear_cutscene_transition_tables_and_counts_candidate  # try.py: 8 of 22 instructions differ (17 here)
+compute_actor_6d_target_heading_in_alignment_frame_candidate  # link: undefined reference to `D_006FD210'
 condition_compare_indexed_actor_d18_halfword_candidate  # try.py: 6 of 59 instructions differ
 condition_compare_indexed_actor_fb0_byte_candidate  # try.py: 6 of 53 instructions differ
 construct_actor_attached_type32_effect_unless_definition_excludes_candidate  # bytes: links, but differs
@@ -186,17 +188,17 @@ func_005B5380  # link: uses a discarded function
 func_005BA2B0  # try.py: 1 of 56 instructions differ
 func_005BA390  # try.py: 2 of 129 instructions differ
 func_005BA9D0  # try.py: 99 of 121 instructions differ (104 here)
-func_005BCD80  # link: undefined reference to `D_00360000'
+func_005BCD80  # link: undefined reference to `D_00360002'
 func_005BF080  # try.py: 70 of 103 instructions differ (96 here)
 func_005C0C60  # link: undefined reference to `D_0048BF9E'
 func_005CCF30  # try.py: 54 of 80 instructions differ (76 here)
-func_005D6B80  # link: multiple definition of `func_005D6B80'; build/SLPM_656.92/game/c/src_shared_game_a_more6.c.o:(.text.
+func_005D6B80  # link: first defined here
 func_005D74E0  # try.py: 5 of 88 instructions differ
 func_005ED1A0  # link: uses a discarded function
 func_005F3C90  # try.py: 147 of 258 instructions differ (247 here)
 func_006200C0  # bytes: links, but differs
 func_00620610  # bytes: links, but differs
-func_006290E0  # link: first defined here
+func_006290E0  # link: multiple definition of `func_006290E0'; build/SLPM_656.92/game/c/src_shared_game_thingmot.c.o:(.text
 func_00651040  # try.py: 4 of 39 instructions differ
 func_00651660  # try.py: 16 of 50 instructions differ (46 here)
 func_00656330  # try.py: 2 of 30 instructions differ
@@ -243,6 +245,7 @@ initialize_directional_reaction_21_or_22_then_route_target_gate_on_completion  #
 initialize_related_actor_default_or_action_four_motion_candidate  # link: uses a discarded function
 initialize_scenario_service_state_model_arena_and_cleanup_callback_candidate  # try.py: 20 of 33 instructions differ (30 here)
 initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate  # try.py: 47 of 58 instructions differ (67 here)
+interpolate_received_actor_transform_over_twenty_ticks_and_restore_command_state_candidate  # try.py: 31 of 106 instructions differ
 interrupt_resource_state_on_quantity_input_loss_or_narrow_control_request  # try.py: 3 of 88 instructions differ
 lookup_actor_current_descriptor_motion_variant_entry_candidate  # link: undefined reference to `lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate'
 lookup_actor_motion_variant_through_current_descriptor_adapter_candidate  # link: undefined reference to `lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate'
@@ -306,7 +309,7 @@ route_actor_authority_to_category_control_handler_or_local_default_state_candida
 route_actor_command_transition_result_or_retry_related_record_candidate  # try.py: 122 of 122 instructions differ (45 here)
 run_periodic_random_effect_until_encoded_owner_flag_is_set_candidate  # try.py: 102 of 104 instructions differ (66 here)
 save_actor_60f710_state_transition_and_select_event_code_candidate  # link: undefined reference to `clear_actor_60f710_timers_and_seed_primary_one_secondary_countdowns_candidat
-save_actor_6c_state_and_dispatch_variant_default_action_candidate  # link: first defined here
+save_actor_6c_state_and_dispatch_variant_default_action_candidate  # link: multiple definition of `save_actor_6c_state_and_dispatch_variant_default_action_candidate'; build/SL
 scenario1c_motion64a64b_kind0_audio_sequences_candidate  # try.py: 50 of 69 instructions differ (61 here)
 schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate  # try.py: 2 of 65 instructions differ
 script_op_1aa_condition_single_actor_at_room_entry_within_30_candidate  # link: undefined reference to `copy_single_room_node_xyz'

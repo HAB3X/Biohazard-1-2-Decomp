@@ -177,12 +177,18 @@ def source_dirs(label):
     return [(ROOT / "src" / VERSIONS[base_key(key)]["elf"] / target, False), (SHARED / target, True)]
 
 
-def shared_links(label, asm):
-    """The functions of src/shared/<target>/ this game links: those its asm has (by name; File 2's twins carry File
-    1's names, config/<ELF>/*.shared.symbol_addrs.txt), less config/<ELF>/<target>.shared_skip.txt (twins whose
-    shared C doesn't build this game's bytes yet, each with its reason)."""
+def text_files(loads):
+    """The asm files of a target's code, in address order: one per `asm` subsegment of its splat config (a data
+    subsegment in the middle of the code, as netdnas has, makes more than one)."""
+    return [s for *_, objs, _ in loads for s, sec, _ in objs if sec == ".text"]
+
+
+def shared_links(label, texts):
+    """The functions of src/shared/<target>/ this game links: those its asm (`texts`, text_files) has (by name; File
+    2's twins carry File 1's names, config/<ELF>/*.shared.symbol_addrs.txt), less config/<ELF>/<target>.shared_skip.txt
+    (twins whose shared C doesn't build this game's bytes yet, each with its reason)."""
     key, _, target = label.partition(".")
-    have = set(re.findall(r"(?m)^[ga]label (\w+)$", (asm / "text.s").read_text()))
+    have = {n for t in texts for n in re.findall(r"(?m)^[ga]label (\w+)$", t.read_text())}
     skip = ROOT / "config" / VERSIONS[base_key(key)]["elf"] / f"{target}.shared_skip.txt"
     skipped = {line.split("#")[0].strip() for line in skip.read_text().splitlines()} if skip.exists() else set()
     return have - skipped
@@ -333,19 +339,21 @@ def literal_mismatches(label, out, ranges):
     return bad
 
 
-# netdnas and nethttp both statically link the same crypto library: netdnas builds some of nethttp's sources too
-LIBRARY_SHARING = {"netdnas": "nethttp"}
+# netdnas, insdnas and nethttp all statically link the same crypto library: netdnas and insdnas build some of nethttp's
+# sources too (config/<ELF>/<target>.lib.txt lists which functions, and where)
+LIBRARY_SHARING = {"netdnas": "nethttp", "insdnas": "nethttp"}
 
 
 class Library:
-    """config/<ELF>/netdnas.lib.txt (tools/overlay_lib.py writes it): the functions netdnas builds from nethttp's
-    sources. Each is linked as the netdnas function at the address the list gives, under that function's name, and
-    every symbol its C uses at netdnas's address, under a prefix so that it can't meet a netdnas symbol by name.
-    The byte comparison below checks them like any other C."""
+    """config/<ELF>/<target>.lib.txt (tools/overlay_lib.py writes it; `jt` lines give a function's jump table its
+    address): the functions a target in LIBRARY_SHARING builds from its lender's sources. Each is linked as the
+    target's function at the address the list gives, under that function's name, and every symbol its C uses at the
+    target's address, under a prefix so that it can't meet one of the target's symbols by name. The byte comparison
+    below checks them like any other C."""
 
     PREFIX = "lib__"
 
-    def __init__(self, label, asm):
+    def __init__(self, label, texts):
         key, _, target = label.partition(".")
         elf = VERSIONS[base_key(key)]["elf"]
         self.path = ROOT / "config" / elf / f"{target}.lib.txt"
@@ -366,7 +374,7 @@ class Library:
                 sys.exit(f"{self.path.relative_to(ROOT)}: {f[2]} isn't one of {lender}'s sources")
             else:
                 self.funcs.setdefault(f[2], {})[f[1]] = int(f[0], 16)
-        self.pieces = {a: n for a, n, _ in split_text(asm / "text.s")[1]}
+        self.pieces = {a: n for t in texts for a, n, _ in split_text(t)[1]}
 
     def adapt(self, src, obj):
         """The object to link for one of the lender's sources, compiled as `obj`: the listed functions renamed after
@@ -412,7 +420,7 @@ class Library:
         return [f"PROVIDE({self.PREFIX}{n} = {a:#x});" for n, a in sorted(self.symbols.items())]
 
 
-def compile_sources(label, o, b, library):
+def compile_sources(label, o, b, library, texts):
     """Compile src/<ELF>/<target>/**.c, src/shared/<target>/**.c and the lender's sources `library` lists. Returns
     {name: (obj, section, size)} of the functions to link."""
     key, _, target = label.partition(".")
@@ -429,7 +437,7 @@ def compile_sources(label, o, b, library):
     for src, origin in sources:
         shared = origin == "shared"
         if shared and links is None:
-            links = shared_links(label, ROOT / o["asm_path"])
+            links = shared_links(label, texts)
         cc, flags = compiler_for(src, vkey)
         rel = src.relative_to(ROOT)
         raw = b / "c" / (rel.as_posix().replace("/", "_") + ".raw.o")
@@ -656,8 +664,9 @@ def build_target(label, cfgp, quiet=False):
     LIT_USES.clear()
     RODATA_CHECKS.clear()
     SHARED_RODATA.clear()
-    library = Library(label, asm)
-    cfuncs = compile_sources(label, o, b, library)
+    texts = text_files(loads)
+    library = Library(label, texts)
+    cfuncs = compile_sources(label, o, b, library, texts)
     abs_syms, n_c, c_bytes = [], 0, 0
     if cfuncs:
         new_loads = []

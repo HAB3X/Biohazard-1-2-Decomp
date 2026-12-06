@@ -3369,33 +3369,6 @@ void initialize_variant_f_vertical_flight_count_from_height_candidate_005B85F0(T
     t->unkE = (v + func_00341860(v * v + 2.0f * step * h)) / step;
 }
 
-/* Makes effect kind of D_006D81E0 at pos, on t's matrix when t is given; owned by t. */
-#ifdef NON_MATCHING   /* the two table words' addresses are computed one after the other in the original (12 off) */
-Obj250L *allocate_actor_owned_surface_effect_from_mode_table_candidate(Thing *t, s32 kind, f32 *pos) {
-    s32 id = D_006D81E0[kind][0];
-    void *update = (void *)D_006D81E0[kind][1];
-    Mat44 *m;
-    Obj250L *e;
-
-    m = NULL;
-    if (t != NULL) {
-        m = (Mat44 *)t->mtx;
-    }
-    e = create_child_render_work_and_optional_parent_matrix_candidate(m, pos, D_006DE480[id], id, 0, 0x1A193, update);
-    if (e != NULL) {
-        e->unk4 = kind;
-        e->unk50.m[3][2] = 0.0f;
-        e->unk50.m[3][1] = 0.0f;
-        e->unk50.m[3][0] = 0.0f;
-        e->unk50.m[3][3] = 1.0f;
-        e->unk23E = 0;
-        e->owner = (DrawObjFull *)t;
-        func_005BA250(e);
-    }
-    return e;
-}
-#endif
-
 /* Makes effect kind on the floor under pos when that floor is of kind 0x81; scale (when given)
    becomes its velocity, with flag 4. */
 void spawn_surface81_effect_at_query_height_with_optional_scale_candidate(u8 *pos, f32 *scale, s32 kind) {

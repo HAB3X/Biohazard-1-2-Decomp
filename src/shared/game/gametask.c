@@ -1287,30 +1287,6 @@ s32 func_005BC430(void) {
     return 0;
 }
 
-/* Everyone has seen the message to its end (offline: we have). */
-#ifdef NON_MATCHING   /* ours folds both return 1/0 tests into set-if */
-s32 func_005C0C60(void) {
-    s32 i;
-    s32 n;
-
-    if (is_idle() == 1) {
-        if (D_0048BF60.unk3D[1] == 0) {
-            return 0;
-        }
-        return 1;
-    }
-    for (n = 0, i = 0; i < (u8)D_0048BF60.unk62; i++) {
-        if (D_0048BF60.unk3D[1] & (1 << i)) {
-            n++;
-        }
-    }
-    if (n != (u8)D_0048BF60.unk62) {
-        return 0;
-    }
-    return 1;
-}
-#endif
-
 /* The demo stream (1) resumes. */
 void call_stream_channel_operation1adf50_for_channel_one_candidate(void) {
     restore_channel_current_level_clear_pause_flag_and_unpause_candidate(1);

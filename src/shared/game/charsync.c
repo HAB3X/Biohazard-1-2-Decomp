@@ -924,50 +924,6 @@ u8 Char_FindItemSlot(DrawObjFull *o, u16 id) {
     return 0;
 }
 
-/* Whether o is busy (not standing, or in an action that can't be cut) for picking up item: a
-   partner offline is free in actions 0-11, anyone in all but nine. */
-#ifdef NON_MATCHING /* delay slots of the action compares filled differently */
-s32 test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(DrawObjFull *o, u8 item) {
-    if (o->act[0] != 1) {
-        return 1;
-    }
-    if (o->type == 0 && is_idle() == 1 && o->isNpc != 0) {
-        switch (o->act[1]) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-            return 0;
-        default:
-            return 1;
-        }
-    }
-    switch (o->act[1]) {
-    case 0x1A:
-    case 0x34:
-    case 0x4A:
-    case 0x6D:
-    case 0x74:
-    case 0x81:
-    case 0x98:
-    case 0xA3:
-    case 0xC5:
-        return 1;
-    case 0xCD:
-        return 1;
-    }
-    return 0;
-}
-#endif
-
 /* Whether o can't do what now (1 pick up, 3 / 9 / 6 / 7 ...): its status, not standing, or
    test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate busy (7 also on floor kind 1). */
 s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, u8 what) {

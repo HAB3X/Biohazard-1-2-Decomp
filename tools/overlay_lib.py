@@ -92,11 +92,14 @@ class Overlay:
         data = (ROOT / o["target_path"]).read_bytes()
         mwo_text = struct.unpack_from("<I", data, 12)[0]
         self.base = code["vram"]
+        # one asm file per `asm` subsegment (a data subsegment inside the code, as File 1's netdnas has, splits it)
+        self.texts = [self.asm / f"{sub[2]}.s" for sub in code["subsegments"]
+                      if not isinstance(sub, dict) and sub[1] == "asm"]
         self.words = list(struct.unpack_from(f"<{mwo_text // 4}I", data, code["start"]))
 
     def pieces(self):
         """{address: name} of splat's function pieces"""
-        text = (self.asm / "text.s").read_text()
+        text = "".join(t.read_text() for t in self.texts)
         out = {}
         for p in re.split(r"(?m)^(?=nonmatching )", text)[1:]:
             name = re.match(r"nonmatching ([\w.$]+)", p).group(1)

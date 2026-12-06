@@ -473,22 +473,6 @@ Obj250L *create_child_render_work_with_default_callback_tail_adapter_candidate(M
     return create_child_render_work_and_optional_parent_matrix_candidate(m, ofs, mask, id, variant, flags, update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes);
 }
 
-/* Effect kind (its mask from D_006DE480) on matrix m at ofs (or 0), its 0xC set to c. */
-#ifdef NON_MATCHING   /* 7 off: kind is passed on unextended (as an s16 parameter would be) yet indexes the table */
-void spawn_effect_by_id_palette_with_optional_vector_and_counter_candidate(s16 kind, Mat44 *m, f32 *ofs, s16 c) {
-    f32 zero[3] = {0};
-    Obj250L *e;
-
-    if (ofs == NULL) {
-        ofs = zero;
-    }
-    e = create_child_render_work_with_default_callback_tail_adapter_candidate(m, ofs, D_006DE480[kind], kind, 0, 0x1A193);
-    if (e != NULL) {
-        e->unkC = c;
-    }
-}
-#endif
-
 /* (A poisoned player) its effect. */
 void construct_context_attached_type15_effect_with_random_counter_candidate(DrawObjFull *player) {
     Obj250L *p;

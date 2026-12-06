@@ -42,6 +42,12 @@ segments:
     bss_size: 0xa2600
     subsegments:
       - [0x40, asm, text]
+      # One word of the obfuscated block, 0x738168 (0x0450A220). The disassembler reads it as a branch-and-link
+      # (bltzal) to 0x7209EC, takes that for a function call and starts a function there, which cuts CMP_AbsDifference
+      # (func_00720968, 0x720968-0x7209F4) in two; symbol sizes, ignore and label entries do not stop that scan. Data
+      # is never scanned for calls. The word is data to the build too: its bytes are the same, only the split moves.
+      - [0x78168, data, obf1]
+      - [0x7816C, asm, text2]
       - [0x84100, data, data]
       - { start: 0xba280, type: bss, name: bss0, vram: 0x77a280 }
 

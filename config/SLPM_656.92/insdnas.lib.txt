@@ -1,0 +1,8 @@
+# Functions of insdnas built from another overlay's C: the overlays link the same library.
+# tools/build.py's byte comparison checks every line. Written by hand: tools/overlay_lib.py reads only the functions
+# the lender links, and this one (alga.c) is linked by nethttp's sibling netdnas only.
+#   <address here> <function> <source file>
+#   = <symbol the C uses> <its address here>
+#   jt <function> <address of its read-only data here> <source file>
+0x006b5a50 ConvertAlgaeError src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/alga.c
+jt ConvertAlgaeError 0x006e02c0 src/shared/nethttp/lib/openbn/rcom-1.1.0/netdnas/alga.c

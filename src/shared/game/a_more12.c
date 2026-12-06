@@ -8,84 +8,12 @@
 #include "game.h"
 #include "effect.h"
 
-extern DrawObjFull D_00476DD0[];
-extern s8 D_006FC010[];
-extern u8 D_0071A054[];
-extern u8 D_0071A05A[];
-extern u8 D_0023BF7C;
-u8 ItemObj_FindNearestPickup(f32 *pos, f32 *out);
-void save_actor_primary_state_replace_it_and_initialize_new_state_timer(DrawObjFull *o, s32 a, s32 b);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *o, s32 a);
-extern u32 D_0048AC18[];
-extern u32 D_0048AD90[];
-extern u8 D_47B150[];
-s32 actor_primary_transition_disabled_zero_stub_f680(DrawObjFull *o);
-s32 gate_control_request_consumption_by_local_input_candidate(DrawObjFull *o);
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 void Char_SaveStart(DrawObjFull *o);
-void select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(DrawObjFull *o, s32 a);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-void dispatch_linked_sequence_or_timed_fallback_by_secondary_byte(DrawObjFull *o);
-extern u8 *D_0023BEA4;
-extern s16 D_0023AAA0[4];
-extern u8 D_006D98A8[];
-extern u8 D_006D9580[];
-extern u8 D_006D9688[];
-extern u8 D_006D96A0[];
-extern u8 D_006D9540[][12];
-extern u32 D_006D9524[];
-void flSetRenderState(int state, u32 value);
-void func_005D1B20(void *s, s32 n, u32 color, s32 opaque);
-void draw_ui_background_then_fixed_border_candidate(void);
-void set_active_font_draw_order_word78_candidate(s32 a);
-void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
-s32 set_active_font_palette_index_word_candidate(s32 a);
-void set_active_font_packed_rgba_candidate(u32 a);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
-void func_1B43C0(char *s);
-extern u32 D_0048AD94[];
-void cache_parent_xyz_then_animate_two_by_four_uv_grid_after_twenty_two_count_delay(Obj250L *p);
-void apply_variant_delayed_render_scalar_ramp_and_two_by_four_uv_sequence(Obj250L *p, f32 *v);
-void animate_follow_variant_five_render_scalar_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
-void animate_follow_variant_six_scalar_y_scale_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
-void animate_follow_variant_seven_scalar_y_scale_and_shorter_first_curve_loop(Obj250L *p, f32 *v);
-s32 func_00620530(Obj250L *p);
-
-typedef struct {
-    u32 flags;
-    u8 unk4[0x40];
-} ActionWeaponRow;
-
-extern ActionWeaponRow D_006E5940[];
-extern u8 D_0048BF7D[];
-void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth);
-s16 Char_GetHeldWeaponKind(void *o);
-s32 select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
-s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFull *o);
-s32 check_inventory_content_198_and_remove_inactive_first_match(DrawObjFull *o);
-s32 choose_record_interaction_substate_or_prepare_route_relocation(void *a, void *b);
-s32 func_005A1250(void);
-s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(void *a, void *b);
-s32 initialize_record_route_work_phase_from_flags_candidate(void *a, void *b);
-s32 service_record_route_substates_waits_point_progress_and_pose_transitions(void *a, void *b);
-s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(void *a, void *b);
-s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(void *a, void *b);
-s32 advance_record_route_work_phase_and_select_next_segment_candidate(void *a, void *b);
-extern u8 D_006DE480[];
-Obj250L *create_child_render_work_with_default_callback_tail_adapter_candidate(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags);
-extern s32 D_006D81E0[];
-extern void *D_006D81E4[];
-Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags, void *update);
-void func_005BA250(Obj250L *p);
-extern u16 D_003065AC[];
-s32 is_idle(void);
-void func_00829830(DrawObjFull *o, s32 a);
+void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, s32 a);
-void ItemSlot_PutAway(u8 i);
-extern u8 D_0071A05E[];
-extern u8 D_0071A071[];
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 slot);
-void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(DrawObjFull *o, s32 a, s32 b);
+s32 test_selected_resource_template_flag_one_is_absent_candidate(DrawObjFull *o, s32 a);
+void DemoCameraRequest(s32 id, s32 bank);
 extern u8 D_003065C2[];
 void clear_session_byte_3243CD(void);
 void clear_float_overlay_state_and_status_candidate(void);
@@ -98,34 +26,40 @@ void release_scene_caches_and_auxiliary_services_variant_candidate(void);
 void replace_slot_four_with_external5ba1f0_then_request_modes_three_eight_candidate(void);
 void clr_shell_work(void);
 void clr_item_work(void);
-void func_340560(f32 *a, f32 *b, f32 *c);
-f32 flvecCalcLength(f32 *v);
-extern u32 D_006E6C70[];
-extern u16 D_003065AA[];
-extern u8 D_003AEF55[];
-void Char_RunAction(DrawObjFull *o);
+extern DrawObjFull D_00476DD0[];
+extern u8 D_0030659C[];
+s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
+
+typedef struct {
+    u8 unk0[0x10];
+    s16 unk10;
+    s16 unk12;
+    u8 unk14[2];
+    s16 unk16;
+    u8 unk18;
+} RouteEdgeWork;
+
+extern s8 D_006D71B0[];
+s8 lookup_direct_or_recursive_route_neighbor_and_edge_candidate(s8 from, s8 to, s8 *next);
+s32 test_route_edge_bit_in_node_halfword_offset_six_candidate(u16 row, u8 bit);
+s32 test_route_edge_bit_in_node_halfword_offset_zero_candidate(u16 row, u8 bit);
+s16 read_record_type_route_wait_parameter_candidate(void *e);
+s32 write_actor_roster_status_selected_scenario_flag_candidate(s32 a, s32 b);
+s8 sample_first_route_point_with_unrestricted_following_node_candidate(f32 *pos, s8 to, s8 from);
+s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
+s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
+u16 func_001ADEF0(s32 n);
+void send_type3a_record_state_auxiliary_position_event_candidate(void *e, s32 to, s32 edge, s32 r);
+s32 read_record_type_route_auxiliary_parameter_candidate(u8 *r);
+void apply_route_edge_auxiliary_value_and_serialize_type30_candidate(u8 id, u8 edge, s32 value);
+void cache_parent_xyz_then_animate_two_by_four_uv_grid_after_twenty_two_count_delay(Obj250L *p);
+void apply_variant_delayed_render_scalar_ramp_and_two_by_four_uv_sequence(Obj250L *p, f32 *v);
+void animate_follow_variant_five_render_scalar_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
+void animate_follow_variant_six_scalar_y_scale_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
+void animate_follow_variant_seven_scalar_y_scale_and_shorter_first_curve_loop(Obj250L *p, f32 *v);
+s32 func_00620530(Obj250L *p);
 s32 Char_TakeMotionChange(DrawObjFull *o);
-void request_room_owner_by_session_mode_candidate(s32 id);
 s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
-void set_variant_f_action_state_and_initialize_counters_candidate(DrawObjFull *t, s32 a, s32 b);
-void Char_StartMotion(DrawObjFull *o, s32 id, f32 a, f32 b);
-void Char_DropHeldItems(DrawObjFull *o, s32 a);
-void func_34B7D0(s32 a, s32 b, s32 c);
-s32 tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate(DrawObjFull *o);
-s32 initialize_and_tick_action_four_terminal_motion_1043_or_1044_candidate(DrawObjFull *o);
-void enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate(DrawObjFull *o);
-s32 tick_zero_health_fall_motion_then_terminal_orientation_and_authority_event_zero_candidate(DrawObjFull *o);
-s32 enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidate(DrawObjFull *o);
-s32 hide_zero_health_actor_and_publish_authority_event_zero_for_action_four_variant_candidate(DrawObjFull *o);
-s32 hide_zero_health_actor_and_publish_authority_event_zero_second_entry_candidate(DrawObjFull *o);
-s32 hide_zero_health_actor_without_authority_event_zero_publication_candidate(DrawObjFull *o);
-s32 hide_zero_health_actor_and_publish_authority_event_zero_third_entry_candidate(DrawObjFull *o);
-s32 delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vector_candidate(DrawObjFull *o);
-s32 enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_candidate(DrawObjFull *o);
-s32 enter_zero_health_terminal_actor_and_request_authority_sound_zero_second_variant_candidate(DrawObjFull *o);
-extern s16 D_003967F4[][0x1E];
-s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
 void toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate(void);
 void choose_actor_ba4_flag800000_from_category_probability_or_default_candidate(DrawObjFull *o);
 s32 actor_action_three_default_zero_stub(DrawObjFull *o);
@@ -150,20 +84,102 @@ s32 initialize_action_five_metric_from_71b9f8_and_latch_544_one_flag(DrawObjFull
 s32 service_action_five_metric_71ba00_until_state_five_publication(DrawObjFull *o);
 s32 service_action_five_metric_71ba08_until_state_five_publication(DrawObjFull *o);
 s32 func_00564DC0(DrawObjFull *o);
-extern u8 D_0030659C[];
-s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-extern s16 D_0023A7C0[4];
-extern u8 D_0023BE2C;
-extern u8 D_004BEEF0[];
-extern u16 D_0038E77C[];
+extern u8 D_00360000[];
+extern u8 D_00360001[];
+extern u8 D_00360002[];
+extern s8 D_003065A7[];
+extern u16 D_003065AA[];
+extern char D_0070A1E0[];
+extern char D_0070A210[];
+extern u8 *D_003065F8[];
+extern u8 *D_0023BD50;
+extern s16 D_0023BB98;
+extern s8 D_008B90A3[];
+extern u8 D_006DA330[];
+extern char *D_0023AAC8;
+extern char *D_0023AACC;
+void *memset(void *p, s32 c, u32 n);
+s32 sprintf(char *dst, const char *fmt, ...);
+s32 file_size_query(const char *name);
+s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
+s32 load_current_scenario_member_by_name(const char *name, void *buf);
+s32 func_005C08C0(u8 *p);
 s32 rescache_lookup_current(s32 id);
-extern DrawObjFull *D_00360100[];
-extern DrawObjFull *D_0023BE04;
-void func_0064A530(DrawObjFull *o);
-void Char_UpdateFace(DrawObjFull *o);
-extern u8 *D_0023AAD0;
+void set_rgb_palette_entry_and_publish_opaque_color(s32 i);
+void initialize_render_state_if_flag_clear_candidate(void);
+void flSetRenderState(int state, u32 value);
+void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, u32 *tex);
+void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void emit_textured_sprite_from_signed_halfword_descriptor_candidate(void *d);
 s32 get_session_mode_byte(void);
+void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
+s32 set_active_font_palette_index_word_candidate(s32 a);
+void set_active_font_cursor_xy_candidate(s32 x, s32 y);
+void set_active_font_packed_rgba_candidate(u32 a);
+void func_1B43C0(char *s);
+void func_3404F0(f32 *out, f32 *a, f32 *b);
+void Char_StartMotion(DrawObjFull *o, s32 id, f32 a, f32 b);
+void activate_actor_animation_track_banks(DrawObjFull *o);
+void ItemSlot_PutAway(u8 i);
+void Char_DropHeldItems(DrawObjFull *o, s32 a);
+void func_34B7D0(s32 a, s32 b, s32 c);
+s32 tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate(DrawObjFull *o);
+s32 initialize_and_tick_action_four_terminal_motion_1043_or_1044_candidate(DrawObjFull *o);
+void enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate(DrawObjFull *o);
+s32 tick_zero_health_fall_motion_then_terminal_orientation_and_authority_event_zero_candidate(DrawObjFull *o);
+s32 enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_and_publish_authority_event_zero_for_action_four_variant_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_and_publish_authority_event_zero_second_entry_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_without_authority_event_zero_publication_candidate(DrawObjFull *o);
+s32 hide_zero_health_actor_and_publish_authority_event_zero_third_entry_candidate(DrawObjFull *o);
+s32 delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vector_candidate(DrawObjFull *o);
+s32 enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_candidate(DrawObjFull *o);
+s32 enter_zero_health_terminal_actor_and_request_authority_sound_zero_second_variant_candidate(DrawObjFull *o);
+void func_340560(f32 *a, f32 *b, f32 *c);
+f32 flvecCalcLength(f32 *v);
+extern u32 D_0048AD90[];
+extern u32 D_0048AD94[];
+extern s8 D_006FC010[];
+extern u8 *D_0023BEA4;
+extern s16 D_0023AAA0[4];
+extern u8 D_006D98A8[];
+extern u8 D_006D9580[];
+extern u8 D_006D9688[];
+extern u8 D_006D96A0[];
+extern u8 D_006D9540[][12];
+extern u32 D_006D9524[];
+void func_005D1B20(void *s, s32 n, u32 color, s32 opaque);
+void draw_ui_background_then_fixed_border_candidate(void);
+void set_active_font_draw_order_word78_candidate(s32 a);
+
+typedef struct {
+    u32 flags;
+    u8 unk4[0x40];
+} ActionWeaponRow;
+
+extern ActionWeaponRow D_006E5940[];
+extern s16 D_003967F4[][0x1E];
+s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
+extern u8 D_006DE480[];
+Obj250L *create_child_render_work_with_default_callback_tail_adapter_candidate(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags);
+extern s32 D_006D81E0[];
+extern void *D_006D81E4[];
+Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags, void *update);
+void func_005BA250(Obj250L *p);
+s32 choose_record_interaction_substate_or_prepare_route_relocation(void *a, void *b);
+s32 func_005A1250(void);
+s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(void *a, void *b);
+s32 initialize_record_route_work_phase_from_flags_candidate(void *a, void *b);
+s32 service_record_route_substates_waits_point_progress_and_pose_transitions(void *a, void *b);
+s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(void *a, void *b);
+s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(void *a, void *b);
+s32 advance_record_route_work_phase_and_select_next_segment_candidate(void *a, void *b);
+extern u16 D_0048AFB8[][6];
+extern u16 D_003065AC[];
+extern u8 D_004747CB[];
+void choose_scene_program_1d_plus_descriptor_and_resource_mode_candidate(s32 a);
+void choose_scene_program_c_plus_descriptor_and_resource_mode_candidate(s32 a);
+extern u8 *D_0023AAD0;
 void set_scenario_primary_and_clear_three_subphases_and_timer_candidate(s8 state);
 void func_1CFC50(void);
 void func_005CFA30(void);
@@ -174,6 +190,45 @@ void func_1C0940(s32 a, s32 b);
 void func_005D2270(void);
 s32 func_1C0C20(void);
 void func_005D2240(void);
+extern u8 D_0071A05A[];
+void func_006050D0(DrawObjFull *o);
+void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *o, s32 a);
+s32 Thing_PickTarget(DrawObjFull *o, s32 range);
+void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(DrawObjFull *o, s32 a, s32 b);
+extern s16 D_0023A7C0[4];
+extern u8 D_0023BE2C;
+extern u8 D_004BEEF0[];
+extern u16 D_0038E77C[];
+extern DrawObjFull *D_00360100[];
+extern DrawObjFull *D_0023BE04;
+void func_0064A530(DrawObjFull *o);
+void Char_UpdateFace(DrawObjFull *o);
+
+typedef struct {
+    u8 pad0[0xCA4];
+    f32 savedPos[3];    /* 0xCA4 */
+    f32 delta[3];       /* 0xCB0 */
+    s16 count;          /* 0xCBC */
+    s16 savedYaw;       /* 0xCBE */
+    s16 turn;           /* 0xCC0 */
+    u8 saved[4];        /* 0xCC2 */
+    s16 savedC;         /* 0xCC6 */
+    s16 savedE;         /* 0xCC8 */
+    u8 flag;            /* 0xCCA */
+} ActorLerp;
+
+void switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(DrawObjFull *o, s32 a);
+s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+extern f32 D_006D5E00[][3];
+extern s16 D_006D5E40[];
+extern s32 D_006D5E50[];
+void spawn_yaw_pair_and_surface_adjusted_effect3e_candidate(f32 *pos, s32 yaw, s32 a);
+void Job_Clear(void *j);
+s32 is_idle(void);
+extern u8 D_0048BF9E[];
+extern u8 D_0048BFC2[];
+u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
+s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
 extern u8 *D_00360104[];
 extern u8 D_0048D990[];
 extern u8 D_0048CD00[];
@@ -200,33 +255,12 @@ void clear_four_large_callback_records(void);
 void clear_contact_registry_and_auxiliary_collision_boundary_candidate(void);
 void trim_inactive_model_part_arena_tail_after_highest_marked_span(void);
 void flCompact(void);
-void modelcache_bulk_clear_by_flags(s32 flags, s32 a);
-void texset_bulk_clear_by_flags(s32 flags, s32 a);
-void group_table_free_all(void);
-extern DrawObjFull *D_0023BDF4;
-s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(DrawObjFull *t);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *t, s32 a);
-extern u8 *D_003065F4[];
-extern u8 *D_003065FC[];
-extern u8 *D_003065DC[];
-extern u8 D_0070AA00[];
-extern u8 D_0070AA30[];
-extern u8 D_0070AA60[];
-extern u8 D_0070AA90[];
-extern s32 D_006DA2F0[];
-void *memset(void *p, s32 c, u32 n);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-void set_current_asset_registry_key_candidate(s32 base);
-void lz_decompress_halfwords(void *src, void *dst);
-void rescache_alloc_load_variantA(s32 id, void *buf);
-void func_006AB4E0(s32 a);
-void func_1D6CF0(void);
-void func_34BBC0(s32 a);
-extern u16 D_006DC3CE[];
-extern u16 D_006DC3D6[];
-extern u8 D_006DC3C8[];
-extern u8 D_006DC3D0[];
-void Char_StartMotionRef(DrawObjFull *o, void *m);
+extern u32 D_0048AC18[];
+extern u8 D_47B150[];
+s32 actor_primary_transition_disabled_zero_stub_f680(DrawObjFull *o);
+s32 gate_control_request_consumption_by_local_input_candidate(DrawObjFull *o);
+void select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(DrawObjFull *o, s32 a);
+void dispatch_linked_sequence_or_timed_fallback_by_secondary_byte(DrawObjFull *o);
 s32 refresh_resource_class_and_consume_primary_or_character_action_request(DrawObjFull *o);
 /* match: the weapon row index is read as (u16) (the field is s16, the original loads it with lhu). */
 s32 interrupt_resource_state_on_quantity_input_loss_or_broad_control_request(DrawObjFull *o);
@@ -251,62 +285,81 @@ s32 actor_category_zero_transition_predicate_candidate_005F81F0(DrawObjFull *o);
 s32 actor_category_zero_transition_predicate_candidate_005F8230(DrawObjFull *o);
 s32 end_actor_phase4_when_f80_bit10_released_candidate(DrawObjFull *o);
 s32 actor_category_zero_transition_predicate_candidate_005F82E0(DrawObjFull *o);
-s32 test_selected_resource_template_flag_one_is_absent_candidate(DrawObjFull *o, s32 a);
-void DemoCameraRequest(s32 id, s32 bank);
-f32 func_00341860(f32 x);
-void func_006050D0(DrawObjFull *o);
-s32 Thing_PickTarget(DrawObjFull *o, s32 range);
-void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(DrawObjFull *o, s32 a, s32 b);
-extern u8 D_0048BF9E[];
-extern u8 D_0048BFC2[];
-u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
-extern u8 D_00360000[];
-extern u8 D_00360001[];
-extern u8 D_00360002[];
-extern s8 D_003065A7[];
-extern char D_0070A1E0[];
-extern char D_0070A210[];
-extern u8 *D_003065F8[];
-extern u8 *D_0023BD50;
-extern s16 D_0023BB98;
-extern s8 D_008B90A3[];
-extern u8 D_006DA330[];
-extern char *D_0023AAC8;
-extern char *D_0023AACC;
-s32 sprintf(char *dst, const char *fmt, ...);
-s32 file_size_query(const char *name);
-s32 load_current_scenario_member_by_name(const char *name, void *buf);
-s32 func_005C08C0(u8 *p);
-void set_rgb_palette_entry_and_publish_opaque_color(s32 i);
-void initialize_render_state_if_flag_clear_candidate(void);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, u32 *tex);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
-void emit_textured_sprite_from_signed_halfword_descriptor_candidate(void *d);
+extern u8 D_0048BF7D[];
+void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth);
+s16 Char_GetHeldWeaponKind(void *o);
+s32 select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
+s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFull *o);
+s32 check_inventory_content_198_and_remove_inactive_first_match(DrawObjFull *o);
+extern u8 D_0071A05E[];
+extern u8 D_0071A071[];
+extern u8 D_0023BF7C;
+s32 get_first_room_owner_with_local_room_fallback_candidate(u16 slot);
+void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(DrawObjFull *o, s32 a, s32 b);
+void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(DrawObjFull *o, s32 id);
+void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(DrawObjFull *o, s32 id, f32 blend);
+void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(DrawObjFull *o, s32 id, f32 blend);
+void switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(DrawObjFull *o, s32 id, f32 blend);
+void switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(DrawObjFull *o, s32 id, f32 blend);
 
 typedef struct {
-    u8 unk0[0x10];
-    s16 unk10;
-    s16 unk12;
-    u8 unk14[2];
-    s16 unk16;
-    u8 unk18;
-} RouteEdgeWork;
+    f32 v[4];
+} Quad4;
 
-extern s8 D_006D71B0[];
-s8 lookup_direct_or_recursive_route_neighbor_and_edge_candidate(s8 from, s8 to, s8 *next);
-s32 test_route_edge_bit_in_node_halfword_offset_six_candidate(u16 row, u8 bit);
-s32 test_route_edge_bit_in_node_halfword_offset_zero_candidate(u16 row, u8 bit);
-s16 read_record_type_route_wait_parameter_candidate(void *e);
-s32 write_actor_roster_status_selected_scenario_flag_candidate(s32 a, s32 b);
-s8 sample_first_route_point_with_unrestricted_following_node_candidate(f32 *pos, s8 to, s8 from);
-s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
-s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
-u16 func_001ADEF0(s32 n);
-void send_type3a_record_state_auxiliary_position_event_candidate(void *e, s32 to, s32 edge, s32 r);
-s32 read_record_type_route_auxiliary_parameter_candidate(u8 *r);
-void apply_route_edge_auxiliary_value_and_serialize_type30_candidate(u8 id, u8 edge, s32 value);
 
+typedef struct {
+    u8 pad0[4];
+    Quad4 *src;         /* 0x04 */
+} QuadSource;
+
+extern s32 D_0023AB5C[];
+extern QuadSource *D_006F4CA4[];
+void request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(DrawObjFull *o, s32 motion);
+void save_actor_5fa_state_install_explicit_primary_secondary_and_reset_timing_candidate(DrawObjFull *o, s32 primary, s32 secondary);
+void choose_actor_5fa_side_step_motion_by_two_bounded_lateral_surface_probes_candidate(DrawObjFull *o, s32 a);
+void request_actor_motion_without_blend_or_advance_when_already_current_candidate_005CC6A0(DrawObjFull *o, s32 motion);
+extern u8 D_003AEF55[];
+extern s16 D_003AEF56[];
+extern u8 D_003AEF84[][0x198];
+void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
+void PlayerFlag_Put(s32 id, s32 on, u8 player);
+extern u32 D_006E6C70[];
+void Char_RunAction(DrawObjFull *o);
+void request_room_owner_by_session_mode_candidate(s32 id);
+void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
+void set_variant_f_action_state_and_initialize_counters_candidate(DrawObjFull *t, s32 a, s32 b);
+void func_00829830(DrawObjFull *o, s32 a);
+extern u8 D_0071A054[];
+u8 ItemObj_FindNearestPickup(f32 *pos, f32 *out);
+void save_actor_primary_state_replace_it_and_initialize_new_state_timer(DrawObjFull *o, s32 a, s32 b);
+extern u16 D_006DC3CE[];
+extern u16 D_006DC3D6[];
+extern u8 D_006DC3C8[];
+extern u8 D_006DC3D0[];
+void Char_StartMotionRef(DrawObjFull *o, void *m);
+void modelcache_bulk_clear_by_flags(s32 flags, s32 a);
+void texset_bulk_clear_by_flags(s32 flags, s32 a);
+void group_table_free_all(void);
+extern DrawObjFull *D_0023BDF4;
+s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(DrawObjFull *t);
+void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *t, s32 a);
+extern u8 *D_003065F4[];
+extern u8 *D_003065FC[];
+extern u8 *D_003065DC[];
+extern u8 D_0070AA00[];
+extern u8 D_0070AA30[];
+extern u8 D_0070AA60[];
+extern u8 D_0070AA90[];
+extern s32 D_006DA2F0[];
+void set_current_asset_registry_key_candidate(s32 base);
+void lz_decompress_halfwords(void *src, void *dst);
+void rescache_alloc_load_variantA(s32 id, void *buf);
+void func_006AB4E0(s32 a);
+void func_1D6CF0(void);
+void func_34BBC0(s32 a);
+f32 func_00341860(f32 x);
+
+/* Everyone has seen the message to its end (offline: we have). */
 s32 func_005C0C60(void) {
     s32 i;
     s32 cnt;
@@ -1838,6 +1891,7 @@ void apply_pose_work_to_visible_transition_actor_sets_candidate(void) {
     }
 }
 
+/* Effect kind (its mask from D_006DE480) on matrix m at ofs (or 0), its 0xC set to counter. */
 Obj250L *spawn_effect_by_id_palette_with_optional_vector_and_counter_candidate(s32 id, Mat44 *m, f32 *ofs, s32 counter) {
     f32 zero[3] = {0.0f, 0.0f, 0.0f};
     Obj250L *p;
@@ -1852,6 +1906,7 @@ Obj250L *spawn_effect_by_id_palette_with_optional_vector_and_counter_candidate(s
     return p;
 }
 
+/* Makes effect kind of D_006D81E0 at ofs, on the owner's matrix when one is given; owned by the owner. */
 Obj250L *allocate_actor_owned_surface_effect_from_mode_table_candidate(DrawObjFull *owner, s32 kind, f32 *ofs) {
     Obj250L *p;
     Mat44 *m;
@@ -2243,4 +2298,367 @@ s32 condition_compare_any_other_enabled_same_room_actor_distance_against_eight_h
         return !found;
     }
     return found != 0;
+}
+
+void func_005DB7E0(DrawObjFull *o) {
+    ActorLerp *l = (ActorLerp *)o;
+
+    FIELD(o, s16, 0x54A) = 5;
+    FIELD(o, u8, 0xC82) = 1;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        l->count = 0x14;
+        l->delta[0] /= l->count;
+        l->delta[1] /= l->count;
+        l->delta[2] /= l->count;
+        l->turn /= l->count;
+        if (l->flag != 0) {
+            switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(o, 4);
+            activate_actor_animation_track_banks(o);
+        } else {
+            switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(o, 3);
+            activate_actor_animation_track_banks(o);
+        }
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(o, 1.0f);
+        func_3404F0((f32 *)((u8 *)o + 0x38), l->delta, (f32 *)((u8 *)o + 0x38));
+        o->unk92 = o->unk92 + l->turn;
+        if (--l->count <= 0) {
+            *(Vec3 *)o->unk38 = *(Vec3 *)l->savedPos;
+            o->unk92 = l->savedYaw;
+            o->act[0] = l->saved[0];
+            o->act[1] = l->saved[1];
+            o->act[2] = l->saved[2];
+            o->act[3] = l->saved[3];
+            o->unkC = l->savedC;
+            o->unkE = l->savedE;
+        }
+        break;
+    }
+}
+
+void interpolate_actor_to_received_pose_over_twenty_updates_then_restore_saved_state_tuple(DrawObjFull *o) {
+    ActorLerp *l = (ActorLerp *)o;
+
+    FIELD(o, s16, 0x54A) = 5;
+    FIELD(o, u8, 0xC82) = 1;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        l->count = 0x14;
+        l->delta[0] /= l->count;
+        l->delta[1] /= l->count;
+        l->delta[2] /= l->count;
+        l->turn /= l->count;
+        if (l->flag != 0) {
+            select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(o, 9);
+            activate_actor_animation_track_banks(o);
+        } else {
+            select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(o, 8);
+            activate_actor_animation_track_banks(o);
+        }
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(o, 1.0f);
+        func_3404F0((f32 *)((u8 *)o + 0x38), l->delta, (f32 *)((u8 *)o + 0x38));
+        o->unk92 = o->unk92 + l->turn;
+        if (--l->count <= 0) {
+            *(Vec3 *)o->unk38 = *(Vec3 *)l->savedPos;
+            o->unk92 = l->savedYaw;
+            o->act[0] = l->saved[0];
+            o->act[1] = l->saved[1];
+            o->act[2] = l->saved[2];
+            o->act[3] = l->saved[3];
+            o->unkC = l->savedC;
+            o->unkE = l->savedE;
+        }
+        break;
+    }
+}
+
+void tick_actor_61c3e0_primary_one_secondary_twenty_one_twenty_step_snapshot_restore_candidate(DrawObjFull *o) {
+    ActorLerp *l = (ActorLerp *)o;
+
+    FIELD(o, s16, 0x54A) = 5;
+    FIELD(o, u8, 0xC82) = 1;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        l->count = 0x14;
+        l->delta[0] /= l->count;
+        l->delta[1] /= l->count;
+        l->delta[2] /= l->count;
+        l->turn /= l->count;
+        if (l->flag != 0) {
+            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(o, 7, 0.0f);
+            activate_actor_animation_track_banks(o);
+        } else {
+            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(o, 6, 0.0f);
+            activate_actor_animation_track_banks(o);
+        }
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(o, 1.0f);
+        func_3404F0((f32 *)((u8 *)o + 0x38), l->delta, (f32 *)((u8 *)o + 0x38));
+        o->unk92 = o->unk92 + l->turn;
+        if (--l->count <= 0) {
+            *(Vec3 *)o->unk38 = *(Vec3 *)l->savedPos;
+            o->unk92 = l->savedYaw;
+            o->act[0] = l->saved[0];
+            o->act[1] = l->saved[1];
+            o->act[2] = l->saved[2];
+            o->act[3] = l->saved[3];
+            o->unkC = l->savedC;
+            o->unkE = l->savedE;
+        }
+        break;
+    }
+}
+
+void variant_f_twenty_update_saved_transform_interpolation_candidate(DrawObjFull *o) {
+    ActorLerp *l = (ActorLerp *)o;
+
+    FIELD(o, s16, 0x54A) = 5;
+    FIELD(o, u8, 0xC82) = 1;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        l->count = 0x14;
+        l->delta[0] /= l->count;
+        l->delta[1] /= l->count;
+        l->delta[2] /= l->count;
+        l->turn /= l->count;
+        if (l->flag != 0) {
+            select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(o, 2, 0.0f);
+            activate_actor_animation_track_banks(o);
+        } else {
+            select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(o, 1, 0.0f);
+            activate_actor_animation_track_banks(o);
+        }
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(o, 1.0f);
+        func_3404F0((f32 *)((u8 *)o + 0x38), l->delta, (f32 *)((u8 *)o + 0x38));
+        o->unk92 = o->unk92 + l->turn;
+        if (--l->count <= 0) {
+            *(Vec3 *)o->unk38 = *(Vec3 *)l->savedPos;
+            o->unk92 = l->savedYaw;
+            o->act[0] = l->saved[0];
+            o->act[1] = l->saved[1];
+            o->act[2] = l->saved[2];
+            o->act[3] = l->saved[3];
+            o->unkC = l->savedC;
+            o->unkE = l->savedE;
+        }
+        break;
+    }
+}
+
+void func_0059CEB0(DrawObjFull *o) {
+    ActorLerp *l = (ActorLerp *)o;
+
+    FIELD(o, s16, 0x54A) = 5;
+    FIELD(o, u8, 0xC82) = 1;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        l->count = 0x14;
+        l->delta[0] /= l->count;
+        l->delta[1] /= l->count;
+        l->delta[2] /= l->count;
+        l->turn /= l->count;
+        if (l->flag != 0) {
+            switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(o, 3, 0.0f);
+            activate_actor_animation_track_banks(o);
+        } else {
+            switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(o, 2, 0.0f);
+            activate_actor_animation_track_banks(o);
+        }
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(o, 1.0f);
+        func_3404F0((f32 *)((u8 *)o + 0x38), l->delta, (f32 *)((u8 *)o + 0x38));
+        o->unk92 = o->unk92 + l->turn;
+        if (--l->count <= 0) {
+            *(Vec3 *)o->unk38 = *(Vec3 *)l->savedPos;
+            o->unk92 = l->savedYaw;
+            o->act[0] = l->saved[0];
+            o->act[1] = l->saved[1];
+            o->act[2] = l->saved[2];
+            o->act[3] = l->saved[3];
+            o->unkC = l->savedC;
+            o->unkE = l->savedE;
+        }
+        break;
+    }
+}
+
+void interpolate_received_actor_transform_over_twenty_ticks_and_restore_command_state_candidate(DrawObjFull *o) {
+    ActorLerp *l = (ActorLerp *)o;
+
+    FIELD(o, s16, 0x54A) = 5;
+    FIELD(o, u8, 0xC82) = 1;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        l->count = 0x14;
+        l->delta[0] /= l->count;
+        l->delta[1] /= l->count;
+        l->delta[2] /= l->count;
+        l->turn /= l->count;
+        if (l->flag != 0) {
+            switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(o, 8, 0.0f);
+            activate_actor_animation_track_banks(o);
+        } else {
+            switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(o, 5, 0.0f);
+            activate_actor_animation_track_banks(o);
+        }
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(o, 1.0f);
+        func_3404F0((f32 *)((u8 *)o + 0x38), l->delta, (f32 *)((u8 *)o + 0x38));
+        o->unk92 = o->unk92 + l->turn;
+        if (--l->count <= 0) {
+            *(Vec3 *)o->unk38 = *(Vec3 *)l->savedPos;
+            o->unk92 = l->savedYaw;
+            o->act[0] = l->saved[0];
+            o->act[1] = l->saved[1];
+            o->act[2] = l->saved[2];
+            o->act[3] = l->saved[3];
+            o->unkC = l->savedC;
+            o->unkE = l->savedE;
+        }
+        break;
+    }
+}
+
+void sequence_actor_5fa_primary_three_motion_a_c_vertical_recoil_and_recovery_candidate(DrawObjFull *o) {
+    FIELD(o, s32, 0x1D8) = D_0023AB5C[0];
+    *(Quad4 *)((u8 *)o + 0xC70) = *D_006F4CA4[0]->src;
+    *(Quad4 *)((u8 *)o + 0x1AC) = *(Quad4 *)((u8 *)o + 0xC70);
+    *(Quad4 *)((u8 *)o + 0x1BC) = *(Quad4 *)((u8 *)o + 0x1AC);
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(o, 0xA);
+        activate_actor_animation_track_banks(o);
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            o->act[2]++;
+            request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(o, 0xC);
+            activate_actor_animation_track_banks(o);
+        }
+        break;
+    case 2:
+        o->unk38[1] = o->unk38[1] - 4.0f;
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            if (FIELD(o, s16, 0x544) < 0) {
+                save_actor_5fa_state_install_explicit_primary_secondary_and_reset_timing_candidate(o, 3, 6);
+            } else {
+                o->act[2]++;
+                choose_actor_5fa_side_step_motion_by_two_bounded_lateral_surface_probes_candidate(o, 1);
+            }
+        }
+        break;
+    case 3:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            o->unk92 = o->unk92 + 0x7FFF + 1;
+            FIELD(o, u8, 0xBA3) = 1;
+            request_actor_motion_without_blend_or_advance_when_already_current_candidate_005CC6A0(o, 5);
+            activate_actor_animation_track_banks(o);
+            save_actor_5fa_state_install_explicit_primary_secondary_and_reset_timing_candidate(o, 1, 2);
+        }
+        break;
+    }
+}
+
+void sequence_actor_5fa_primary_three_motion_b_c_faster_vertical_recoil_candidate(DrawObjFull *o) {
+    FIELD(o, s32, 0x1D8) = D_0023AB5C[0];
+    *(Quad4 *)((u8 *)o + 0xC70) = *D_006F4CA4[0]->src;
+    *(Quad4 *)((u8 *)o + 0x1AC) = *(Quad4 *)((u8 *)o + 0xC70);
+    *(Quad4 *)((u8 *)o + 0x1BC) = *(Quad4 *)((u8 *)o + 0x1AC);
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(o, 0xB);
+        activate_actor_animation_track_banks(o);
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            o->act[2]++;
+            request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(o, 0xC);
+            activate_actor_animation_track_banks(o);
+        }
+        break;
+    case 2:
+        o->unk38[1] = o->unk38[1] - 8.0f;
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            if (FIELD(o, s16, 0x544) < 0) {
+                save_actor_5fa_state_install_explicit_primary_secondary_and_reset_timing_candidate(o, 3, 6);
+            } else {
+                o->act[2]++;
+                choose_actor_5fa_side_step_motion_by_two_bounded_lateral_surface_probes_candidate(o, 1);
+            }
+        }
+        break;
+    case 3:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            o->unk92 = o->unk92 + 0x7FFF + 1;
+            FIELD(o, u8, 0xBA3) = 1;
+            request_actor_motion_without_blend_or_advance_when_already_current_candidate_005CC6A0(o, 5);
+            activate_actor_animation_track_banks(o);
+            save_actor_5fa_state_install_explicit_primary_secondary_and_reset_timing_candidate(o, 1, 2);
+        }
+        break;
+    }
+}
+
+void refresh_current_room_object_scene_program_from_flag_channel_four(u8 room, s32 chan) {
+    u16 w;
+
+    if ((u8)chan < 0x10) {
+        w = D_0048AFB8[room][0];
+        if (w & (1 << (u8)chan)) {
+            if (room == D_003065AC[0]) {
+                D_004747CB[(u8)chan * 0x60] = 0;
+                choose_scene_program_1d_plus_descriptor_and_resource_mode_candidate(chan);
+            }
+        } else if (room == D_003065AC[0]) {
+            D_004747CB[(u8)chan * 0x60] = 0;
+            choose_scene_program_c_plus_descriptor_and_resource_mode_candidate(chan);
+        }
+    }
+}
+
+void close_selected_task_resource_and_clear_actor_session_state_candidate_00572BF0(u8 *job) {
+    s32 id = FIELD(job, s32, 0x6C);
+
+    if (id != 0xFF) {
+        if (D_003AEF55[0] == id) {
+            D_003AEF56[0] = 0;
+            D_003AEF84[D_003AEF55[0]][0] = 0;
+        }
+    }
+    publish_actor_pending_interaction_code_candidate(&D_00476DD0[D_0048BF7D[0]], 0);
+    PlayerFlag_Put(FIELD(job, s32, 0x60), 0, FIELD(job, u8, 0x100));
+    Job_Clear(job);
+}
+
+/* match: the job word is read index first (`i * 4 + (s32)job + 0x60`) to get the original's address order. */
+void emit_up_to_five_table_selected_yaw_pair_effects_candidate(u8 *job) {
+    s32 i;
+    s32 id;
+    s32 k;
+
+    for (i = 0; i < 5; i++) {
+        id = *(s32 *)(i * 4 + (s32)job + 0x60);
+        if (id != 0) {
+            k = id - 1;
+            spawn_yaw_pair_and_surface_adjusted_effect3e_candidate(D_006D5E00[k], D_006D5E40[k], D_006D5E50[k]);
+        }
+    }
+    Job_Clear(job);
 }
