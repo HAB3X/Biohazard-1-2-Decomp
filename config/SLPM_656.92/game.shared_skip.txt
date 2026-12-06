@@ -199,6 +199,7 @@ func_006AE930  # try.py: 21 of 68 instructions differ (64 here)
 func_006AEF40  # try.py: 1 of 48 instructions differ
 func_006B6330  # link: uses a discarded function
 func_006B9390  # try.py: 13 of 42 instructions differ (36 here)
+func_006BB970  # link: undefined reference to `D_0023B250'
 func_006BBB60  # bytes: links, but differs
 func_006BBF30  # link: uses a discarded function
 func_006C4300  # try.py: 56 of 66 instructions differ (65 here)
@@ -221,6 +222,7 @@ lookup_actor_current_descriptor_motion_variant_entry_candidate  # link: undefine
 lookup_actor_motion_variant_through_current_descriptor_adapter_candidate  # link: undefined reference to `lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate'
 maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate  # try.py: 164 of 177 instructions differ (182 here)
 map_signed_response_kind_to_motion8_9_or_zero_and_activate  # try.py: 34 of 33 instructions differ (42 here)
+mark_actor_6c_record_reaction_bit_and_dispatch_secondary_sequence_candidate  # link: undefined reference to `D_006FC180'
 mark_selected_actor_context_notification_bit80_candidate  # try.py: 15 of 18 instructions differ (20 here)
 motion_event_callback_5a09d0_no_op  # try.py: 24 of 24 instructions differ (2 here)
 motion_event_callback_5a0a20_no_op  # try.py: 26 of 26 instructions differ (2 here)
@@ -261,6 +263,7 @@ route_actor_authority_to_alternate_control_bank_or_local_default_candidate  # by
 route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260  # bytes: links, but differs
 run_periodic_random_effect_until_encoded_owner_flag_is_set_candidate  # try.py: 102 of 104 instructions differ (66 here)
 save_actor_60f710_state_transition_and_select_event_code_candidate  # link: undefined reference to `clear_actor_60f710_timers_and_seed_primary_one_secondary_countdowns_candidat
+save_actor_6c_state_and_dispatch_variant_default_action_candidate  # link: undefined reference to `D_0023B070'
 scenario1c_motion64a64b_kind0_audio_sequences_candidate  # try.py: 50 of 69 instructions differ (61 here)
 schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate  # try.py: 2 of 65 instructions differ
 script_op_1aa_condition_single_actor_at_room_entry_within_30_candidate  # link: undefined reference to `copy_single_room_node_xyz'

@@ -3400,8 +3400,15 @@ func_005B5380 = 0x005BAD20; // type:func
 func_005DB980 = 0x005E2F60; // type:func
 func_005B4530 = 0x005B9EF0; // type:func
 initialize_actor_61c3e0_motion_from_primary_four_recovery_state_candidate = 0x005FEF60; // type:func
-
 D_006DACF8 = 0x0071CB60;
 D_006DAD20 = 0x0071CB38;
 D_006F78C0 = 0x00737830;
 func_005D6B80 = 0x005DD560; // type:func
+func_0066D890 = 0x0067C440; // type:func
+func_0068D840 = 0x006A21B0; // type:func
+func_00695D10 = 0x006A8480; // type:func
+func_00696AA0 = 0x006A9390; // type:func
+func_00697430 = 0x006A9D30; // type:func
+func_006BB9C0 = 0x006CB800; // type:func
+func_006C3C20 = 0x006D4060; // type:func
+func_006D3370 = 0x006DD840; // type:func
