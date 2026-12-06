@@ -7,7 +7,6 @@
 #define D_0075EF80 f2_D_0074AD20
 #define func_00721B98 f2_func_007110A0
 #define func_00723E58 f2_func_00713360
-#define func_00724048 f2_func_00713550
 #define func_00732710 f2_func_0071E650
 #endif
 

@@ -10,7 +10,6 @@
 #define func_006C35A0 D_006C35A0
 #define func_006C3688 D_006C3688
 #define func_006C5260 D_006C5260
-#define func_006C7B20 D_006C7B20
 #define func_0072AB00 D_0072AB00
 #endif
 

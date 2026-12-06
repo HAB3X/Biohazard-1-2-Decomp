@@ -98,7 +98,6 @@
 #define func_00712F30 func_00702668
 #define func_00712F80 func_007026B8
 #define func_00715340 func_00704A78
-#define func_00716500 f2_func_00705A08
 #define func_00716868 f2_func_00705D70
 #define func_00718990 f2_func_00707E98
 #define func_00718BF8 f2_func_00708100

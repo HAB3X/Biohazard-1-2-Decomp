@@ -25,6 +25,7 @@
 #define func_00575690 BsUrlParse
 #define func_00575AB0 BsUrlSchemeGet
 #define D_0068B540 send_work
+#define D_0068AF30 recv_work
 #define SetSendData16 D_00558D10 /* the name File 2's list gives that address */
 #define CP_CMD_URL 0xCB
 #define CP_CMD_FORM 0xCC
@@ -58,8 +59,13 @@ typedef struct {
     /* 0xE */ unsigned short unk_E; /* the seed lbs_encode_ex takes */
 } CpRecv;
 extern CpRecv D_0064C690;
+extern int D_0062EB70[];
+extern unsigned char D_0068B534[], D_0068B535[]; /* the length the server announced, big-endian */
+extern signed char D_0068B538[];
+extern unsigned char D_0068AF30[]; /* the part of the reply just received */
 
 void *memset(void *p, int c, unsigned int n);
+void *memmove(void *d, const void *s, unsigned int n);
 void CpInetHttpInitialize(void);
 void func_00574AF0(void);
 void func_00574C70(void);
@@ -894,4 +900,69 @@ void http_test_13(CpHttp *http) {
     D_0064C690.unk_D = 1;
     http->state++;
     D_0023C248 = http;
+}
+
+/* State 14: when the first word of D_0062EB70 is negative or the caller set abort, marks the request as failed
+   (unk_D 2, error 0x11, nothing to release) and goes to state 16. */
+void http_test_14(CpHttp *http) {
+    if (D_0062EB70[0] < 0) {
+        D_0064C690.unk_D = 2;
+        http->error = 0x11;
+        http->error_stage = 0;
+        http->state = 0x10;
+        return;
+    } else if (http->abort) {
+        D_0064C690.unk_D = 2;
+        http->error = 0x11;
+        http->error_stage = 0;
+        http->state = 0x10;
+        return;
+    }
+}
+
+/* Takes in a part of the lobby server's reply (the size is the rest of the announced length, 0x600 while more parts
+   follow, and always leaves a byte for the terminator). With the last part (status 1) it goes on to the next state,
+   or ends the transfer with error 0x11 when D_0068B538 is set. Otherwise it drops the first length-prefixed record and
+   keeps the second as the body, converted to Shift-JIS when convert is set. */
+void func_00714A40(void) {
+    unsigned short n;
+    CpHttp *http;
+    unsigned short k;
+    unsigned char *p;
+
+    http = D_0023C248;
+    if (D_0064C690.status >= 2) {
+        n = 0x600;
+    } else {
+        n = D_0068B534[0] << 8;
+        n += D_0068B535[0];
+        n -= http->len;
+    }
+    if (http->buf_size - http->len <= n) {
+        n = http->buf_size - http->len - 1;
+    }
+    memcpy(http->buf + http->len, D_0068AF30, n);
+    http->len += n;
+    http->buf[http->len] = 0;
+    if (D_0064C690.status == 1) {
+        D_0064C690.unk_D = 0;
+        http->state++;
+        if (D_0068B538[0] != 0) {
+            CP_HTTP_END(http, 0x11, 0, 0x10);
+        } else {
+            k = http->buf[0] << 8;
+            k += http->buf[1];
+            p = http->buf + (k + 2);
+            n = p[0] << 8;
+            n += p[1];
+            memmove(http->buf, p + 2, n);
+            http->len = n;
+            if (http->convert != 0) {
+                if (is_sjis(http, http->buf, http->len) == 0) {
+                    convert_euc_jp_style_string_to_shift_jis_in_place(http->buf);
+                }
+                http->len = strlen((char *)http->buf);
+            }
+        }
+    }
 }

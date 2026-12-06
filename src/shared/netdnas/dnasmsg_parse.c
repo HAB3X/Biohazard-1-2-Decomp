@@ -13,7 +13,6 @@
 #define func_006C6A40 f2_func_006B6178
 #define func_006C6B30 f2_func_006B6268
 #define func_006C6C90 f2_func_006B63C8
-#define func_006C7B20 D_006C7B20
 #define func_0072A430 f2_func_00716370
 #define func_0072ADA8 f2_func_00716CE8
 #define func_0072AEC0 f2_func_00716E00

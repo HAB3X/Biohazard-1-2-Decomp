@@ -411,3 +411,6 @@ func_007228A8 = 0x007228a8; // type:func size:0xd4
 func_00722980 = 0x00722980; // type:func
 func_00724238 = 0x00724238; // type:func size:0x7c
 func_007242B8 = 0x007242b8; // type:func
+func_00724160 = 0x00724160; // type:func
+func_007182D0 = 0x007182d0; // type:func
+func_006E5100 = 0x006e5100; // type:func
