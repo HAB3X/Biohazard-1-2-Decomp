@@ -88,6 +88,9 @@ char *strncpy(char *d, const char *s, unsigned int n);
 void CpInetInterfaceProblemEnable(int on);
 int CpInetInterfaceGetStatus(void);
 int sceHTTPAbort(struct sceHTTPClient *client);
+int sceHTTPOpen(struct sceHTTPClient *client);
+int sceHTTPRequest(struct sceHTTPClient *client);
+void CpInetHttpSignalThread(void);
 int sceHTTPClose(struct sceHTTPClient *client);
 int sceHTTPGetClientError(struct sceHTTPClient *client);
 int func_00575AB0(char *url);
@@ -964,5 +967,166 @@ void func_00714A40(void) {
                 http->len = strlen((char *)http->buf);
             }
         }
+    }
+}
+
+/* State 4: opens the connection, step 0, and waits for libhttp to answer, step 1; steps 10 and 11 leave the error. */
+void http_test_04(CpHttp *http) {
+    switch (http->step) {
+    case 0:
+        if (http->abort) {
+            CP_HTTP_END(http, 0x11, 2, 0xB);
+            return;
+        }
+        http->step++;
+        http->timer = 0xE10;
+        http->result = 1;
+        if (sceHTTPOpen(http->client) < 0) {
+            CP_HTTP_END(http, 4, 3, 0xB);
+            return;
+        }
+        return;
+    case 1:
+        if (http->abort) {
+            sceHTTPAbort(http->client);
+            http->step = 0xA;
+            http->timer = 0;
+            return;
+        }
+        if (http->timer-- < 0) {
+            sceHTTPAbort(http->client);
+            http->step = 0xB;
+            http->timer = 0;
+            return;
+        }
+        CpInetHttpSignalThread();
+        switch (http->result) {
+        case 0:
+            http->step++;
+            http->timer = 0;
+            return;
+        case 1:
+            return;
+        case -1:
+            http->step = 0;
+            http->timer = 0;
+            CP_HTTP_END(http, 4, 3, 0xB);
+            return;
+        }
+        break;
+    case 2:
+        http->step++;
+        http->timer = 0;
+        return;
+    case 3:
+        http->state++;
+        http->step = 0;
+        http->timer = 0;
+        http->unk_44 = 0;
+        return;
+    case 10:
+        switch (http->result) {
+        case 1:
+            return;
+        case 0:
+            CP_HTTP_END(http, 0x11, 3, 0xB);
+            return;
+        case -1:
+            CP_HTTP_END(http, 0x11, 3, 0xB);
+            return;
+        }
+        break;
+    case 11:
+        switch (http->result) {
+        case 1:
+            return;
+        case 0:
+            CP_HTTP_END(http, 6, 3, 0xB);
+            return;
+        case -1:
+            CP_HTTP_END(http, 6, 3, 0xB);
+            return;
+        }
+        break;
+    }
+}
+
+/* State 5: sends the request, step 0, and waits for libhttp to answer, step 1; steps 10 and 11 leave the error. */
+void http_test_05(CpHttp *http) {
+    switch (http->step) {
+    case 0:
+        if (http->abort) {
+            CP_HTTP_END(http, 0x11, 3, 0xB);
+            return;
+        }
+        http->step++;
+        http->timer = 0xE10;
+        http->result = 1;
+        if (sceHTTPRequest(http->client) < 0) {
+            CP_HTTP_END(http, 5, 3, 0xB);
+            return;
+        }
+        return;
+    case 1:
+        if (http->abort) {
+            sceHTTPAbort(http->client);
+            http->step = 0xA;
+            http->timer = 0;
+            return;
+        }
+        if (http->timer-- < 0) {
+            sceHTTPAbort(http->client);
+            http->step = 0xB;
+            http->timer = 0;
+            return;
+        }
+        CpInetHttpSignalThread();
+        switch (http->result) {
+        case 0:
+            http->step++;
+            http->timer = 0;
+            return;
+        case 1:
+            return;
+        case -1:
+            http->step = 0;
+            http->timer = 0;
+            CP_HTTP_END(http, 5, 3, 0xB);
+            return;
+        }
+        break;
+    case 2:
+        http->step++;
+        http->timer = 0;
+        return;
+    case 3:
+        http->state++;
+        http->step = 0;
+        http->timer = 0;
+        return;
+    case 10:
+        switch (http->result) {
+        case 1:
+            return;
+        case 0:
+            CP_HTTP_END(http, 0x11, 3, 0xB);
+            return;
+        case -1:
+            CP_HTTP_END(http, 0x11, 3, 0xB);
+            return;
+        }
+        break;
+    case 11:
+        switch (http->result) {
+        case 1:
+            return;
+        case 0:
+            CP_HTTP_END(http, 6, 3, 0xB);
+            return;
+        case -1:
+            CP_HTTP_END(http, 6, 3, 0xB);
+            return;
+        }
+        break;
     }
 }

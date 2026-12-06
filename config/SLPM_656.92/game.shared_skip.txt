@@ -389,6 +389,8 @@ test_cached_primary_state_is_one_or_five_candidate  # try.py: 1 of 10 instructio
 test_inventory_primary_modal_action_sixteen_candidate  # link: undefined reference to `D_00389744'
 test_numeric_inventory_content_subset_for_detail_candidate  # try.py: 1 of 38 instructions differ
 test_saved_primary_cc2_equals_one  # try.py: 1 of 4 instructions differ
+tick_FB7_five_substate_10_approach_until_full_distance_below_fifty_candidate  # try.py: 8 of 53 instructions differ
+tick_FB7_four_substate_F_approach_until_full_distance_below_fifty_candidate  # try.py: 8 of 53 instructions differ
 tick_actor_61c3e0_intermediate_motion15_16_17_phases_candidate  # try.py: 1 of 76 instructions differ
 tick_actor_6edec0_delayed_near_link_transition_candidate  # try.py: 1 of 32 instructions differ
 tick_actor_animation_tracks_candidate  # try.py: 1 of 85 instructions differ
@@ -415,6 +417,8 @@ update_local_actor_resource_pose_pitch_candidate  # try.py: 2 of 182 instruction
 update_resource_instance_list_and_conditional_followup_candidate  # try.py: 14 of 30 instructions differ (26 here)
 update_surface_and_probe_signed_offset_state_candidate  # try.py: 11 of 89 instructions differ (91 here)
 variant_f_hide_and_suppress_motion_terminal_action_candidate  # try.py: 2 of 14 instructions differ
+variant_f_motion0_boundary_count_or_contact_transition_candidate  # link: uses a discarded function
+variant_f_motion1_countdown_with_selected_animation_rate_candidate  # try.py: 2 of 50 instructions differ
 wait_motion_33_nonpositive_recheck_timer_and_continue_animation  # try.py: 1 of 27 instructions differ
 walk_secondary_actor_list_apply_collision_and_surface_state_candidate  # try.py: 7 of 70 instructions differ
 write_gs_register67_alpha_when_actor_selector_matches_candidate  # try.py: 2 of 18 instructions differ

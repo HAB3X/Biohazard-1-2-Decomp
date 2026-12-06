@@ -107,30 +107,6 @@ void copy_packed_three_span_scene_parameter_data_and_rebase_views_candidate(s32 
 }
 #endif
 
-#ifdef NON_MATCHING   /* branch layout of the return values */
-s32 test_type3201_deployment_count_admission_candidate(u8 *rec) {
-    if (FIELD(rec, u16, 6) == 0x3201) {
-        if ((s8)count_active_type3200_instances_with_active_resource_records_candidate() < 0xB) {
-            return 1;
-        }
-        return 0;
-    }
-    return 1;
-}
-#endif
-
-#ifdef NON_MATCHING   /* branch layout of the return values */
-s32 replace_target_content_when_first_type195_candidate(u8 *rec, void *slot, s32 item) {
-    if (FIELD(rec, u16, 6) == 0x195) {
-        if ((s16)item >= 0) {
-            ItemSlot_SetItem(slot, item);
-            return 1;
-        }
-    }
-    return 0;
-}
-#endif
-
 #ifdef NON_MATCHING   /* the original reloads the timer from memory after the store */
 s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(u8 *owner, u8 *work) {
     (*(s16 *)(work + 0x14))++;

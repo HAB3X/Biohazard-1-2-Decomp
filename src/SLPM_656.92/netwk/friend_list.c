@@ -92,13 +92,17 @@ void func_005A42B0(F2FriendView *d) {
     build_roster_display_list(d);
 }
 
-#ifdef NON_MATCHING   /* the name check adds the two list offsets in the other order */
 /* Steps the list: left and right flag the chosen entry; button 0x10 leaves (returns 1). */
 s32 func_005A43A0(F2FriendView *d) {
+    s32 n;
+
     func_00543AC0(&d->top, &d->sel, d->count, 7, 2);
     if (input_pressed(0x40004) != 0 || input_pressed(0x80008) != 0) {
-        if (D_00695410[d->top + d->sel].name[0] != 0) {
-            D_00695434[d->sel + d->top].flag ^= 1;
+        n = d->sel + d->top;
+        if (D_00695410[n].name[0] != 0) {
+            D_00695434[n].flag ^= 1;
+            /* match: the sum sits in n for the name test and the first update, and the second update adds the
+               offsets again; one n for all three, or the sum written out each time, gives other code */
             D_00695434[d->sel + d->top].flag |= 0x80;
             request_bank_twelve_sound_by_event_second_entry_candidate(0);
         }
@@ -109,7 +113,6 @@ s32 func_005A43A0(F2FriendView *d) {
     }
     return 0;
 }
-#endif
 
 /* Adds entry e to the shown friend list in the place its key gives (the list is kept in ascending order of key): puts
    it at the end, then moves it up past the entries with a bigger key. */
