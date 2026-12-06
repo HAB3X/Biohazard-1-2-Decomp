@@ -14,7 +14,7 @@ extern u8 *D_003065DC[];
 extern char D_002478B0[];
 extern char D_00247810[];
 
-#ifdef NON_MATCHING /* 25 differ: the constant 0x100000 is built by lui v0,0x10 in the original, and the locals sit in other slots */
+#ifdef NON_MATCHING /* about 25 differ: the constant 0x100000 is built by lui v0,0x10 in the original, and the locals sit in other slots */
 /* Loads the pictures of the init.tex bundle into the resource cache: at most four, the last one under the id 0xA. */
 void func_001D9040(void) {
     char path[0x100];
@@ -110,7 +110,7 @@ s32 func_001C7230(u8 *buf, s32 len, s32 mode) {
 }
 #endif
 
-#ifdef NON_MATCHING /* 54 words: not scored this run */
+#ifdef NON_MATCHING /* about 45 differ */
 
 s32 is_idle(void);
 void func_543780(void *p);
@@ -184,7 +184,7 @@ void func_001B96E0(u8 *o) {
 }
 #endif
 
-#ifdef NON_MATCHING /* 38 differ: the original reads D_003065AA once and lays the two branches out differently */
+#ifdef NON_MATCHING /* 38 differ: the original reads D_003065AA once and lays the two branches out differently (permuter best: 6 words) */
 extern u16 D_003065AA[];
 extern s16 D_47C270[];
 extern s16 D_47C272[];
@@ -218,7 +218,6 @@ void func_001B82A0(s32 flag, s32 unused, u8 who) {
 
 #endif
 
-#ifdef NON_MATCHING /* 22 differ: the original keeps the table base and the byte in swapped registers */
 extern s8 D_00247710[];
 extern char D_00247720[];
 extern u8 D_004948D0[];
@@ -229,11 +228,12 @@ s32 decode_roster_into_grid20();
    the roster grid, from the file named after the id and its place in the list. */
 void load_npc_motion_table_if_allowed(u8 id) {
     char name[0x80];
+    s8 *list;
     u8 *buf;
     s32 i;
 
-    for (i = 0; D_00247710[i] != -1; i++) {
-        if (id == D_00247710[i]) {
+    for (i = 0, list = D_00247710; list[i] != -1; i++) {
+        if (id == list[i]) {
             break;
         }
     }
@@ -243,9 +243,8 @@ void load_npc_motion_table_if_allowed(u8 id) {
         decode_roster_into_grid20(buf, D_004948D0, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
     }
 }
-#endif
 
-#ifdef NON_MATCHING /* 35 differ: the original keeps the character count, the text pointer and the tag pointer in other saved registers, and its tag copy loop is laid out differently */
+#ifdef NON_MATCHING /* 35 differ: the original keeps the character count in s2, the text pointer in s1 and the tag pointer in s0 (here s0, s2, s1), and its tag copy loop is laid out differently */
 extern char D_00231CB8[];
 extern char D_00231CC0[];
 s32 strcmp();
@@ -351,7 +350,7 @@ void func_001B90E0(void) {
 s32 func_001ADEF0();
 void encode_fixed_length_save_payload_with_rng_seed_and_halfword_checksum_candidate();
 
-#ifdef NON_MATCHING /* first draft: not scored */
+#ifdef NON_MATCHING /* 33 differ: the original keeps buf in s1 and len in s0, here the other way round */
 /* Encodes a profile container in place (the decoder is func_001C7230): 16 random bytes, the header halfwords, then each
    halfword of the rest is added to the checksum at 4 and xored with a running key (the key at 2). Mode 5 has an encoder
    of its own. */
@@ -387,5 +386,101 @@ void func_001C7050(u8 *buf, s32 len, s32 mode) {
         }
         key = (key * 0xB0) % 65363;
     }
+}
+#endif
+
+extern s32 D_0021C954[];
+extern u8 D_48C001[];
+extern s16 D_47BF12[];
+s32 func_001B7B50();
+s32 query_stream_channel_status_level_or_control_field_candidate();
+s32 request_stream_identifier_or_begin_prior_stream_transition_candidate();
+void set_stream_channel_scaled_level_and_cancel_ramp_candidate();
+
+/* Starts the stream with this id on channel ch + 1 for the object o, from the stream slot the object names (4 when its
+   byte 2 is set), and sets the channel's level from the object's distance, a third of it when the object's id at 0x1E2
+   is not the player's. -1 when the slot is off, the id is negative or the channel is busy. */
+s32 func_001B98F0(u8 *o, s32 ch, s32 id) {
+    s32 level;
+    s32 pan;
+    s32 st;
+    s32 slot;
+
+    if (id < 0) {
+        return -1;
+    }
+    slot = 4;
+    if (o[2] == 0) {
+        slot = o[3];
+    }
+    if (D_48C001[slot] == 0) {
+        return -1;
+    }
+    if (id > 0xC7) {
+        id = 0;
+    }
+    st = query_stream_channel_status_level_or_control_field_candidate(ch + 1, 0);
+    if (st == 1 || st == 2) {
+        return -1;
+    }
+    if (request_stream_identifier_or_begin_prior_stream_transition_candidate(ch + 1, id, slot + 5) == 0) {
+        if (func_001B7B50(o + 0x38, D_0021C954[0], &level, &pan) == 0) {
+            set_stream_channel_scaled_level_and_cancel_ramp_candidate(ch + 1, 0);
+        } else {
+            if (*(u16 *)(o + 0x1E2) != *(u16 *)((u8 *)D_47BF12 + *(u8 *)0x4912BD * 0x1100)) {
+                level = level / 3;
+            }
+            set_stream_channel_scaled_level_and_cancel_ramp_candidate(ch + 1, level);
+        }
+    }
+    return 0;
+}
+
+typedef struct F2BundleEntry {
+    s32 offset;
+    s32 size;
+} F2BundleEntry;
+
+extern char D_002474D0[];
+extern char D_00247500[];
+extern s32 D_00313868[];
+extern s32 D_0031386C[];
+void *memcpy();
+s32 sprintf();
+
+#ifdef NON_MATCHING /* about 40 differ: the saved registers of dst, the total and the entry pointer are allocated differently */
+/* Loads the last picture of one archive and the fourth of the language's own archive into the memory at dst
+   (the second one 0x40-aligned after the first); the total size. */
+s32 func_001D6FE0(s32 dst) {
+    char name[0x100];
+    u8 *buf = D_003065DC[0];
+    F2BundleEntry *e;
+    s32 total = 0;
+    s32 n;
+    s32 i;
+
+    D_0031386C[0] = dst;
+    if (gfx_decode_image_dispatch(D_002474D0, buf, 1, 0) != 0) {
+        e = (F2BundleEntry *)(buf + 8);
+        for (i = 0; i < *(s32 *)(buf + 4) - 1; i++) {
+            e++;
+        }
+        n = e->size;
+        total = n;
+        memcpy((void *)dst, buf + e->offset, n);
+        dst = (n + dst + 0x3F) & ~0x3F;
+    }
+    D_00313868[0] = dst;
+    sprintf(name, D_00247500, D_003065AA[0]);
+    if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) != 0) {
+        e = (F2BundleEntry *)(buf + 8);
+        for (i = 0; i < 3; i++) {
+            e++;
+        }
+        n = e->size;
+        total += n;
+        memcpy((void *)dst, buf + e->offset, n);
+    }
+    return total;
 }
 #endif

@@ -9,7 +9,7 @@ partly decompiled; its code is reproduced as it is, with nothing bypassed or cha
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
 | File 1 | 14,500 | 154 | 10,602 (73.9%) | 3,744 |
-| File 2 | 15,471 | 155 | 10,382 (67.8%) | 4,934 |
+| File 2 | 15,471 | 155 | 10,384 (67.8%) | 4,932 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -18,7 +18,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 4,965 / 5,206 (95.4%) | 241 | 4,918 / 5,306 (92.7%) | 388 | 154 / 155 |
+| main | engine, sound, video, system libraries | 4,965 / 5,206 (95.4%) | 241 | 4,920 / 5,306 (92.7%) | 386 | 154 / 155 |
 | game | gameplay: enemies, items, scenarios | 1,246 / 4,414 (28.2%) | 3,168 | 904 / 5,098 (17.7%) | 4,194 | 0 / 0 |
 | netwk | online lobby and networking | 2,140 / 2,386 (89.7%) | 246 | 2,177 / 2,395 (90.9%) | 218 | 0 / 0 |
 | nethttp | HTTPS library | 1,530 / 1,552 (98.6%) | 22 | 1,530 / 1,552 (98.6%) | 22 | 0 / 0 |
@@ -33,12 +33,12 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 5,574 / 9,177 (60.7%) | 3,603 | 5,335 / 10,050 (53.1%) | 4,715 | 0 / 0 |
+| Capcom game code | 5,574 / 9,177 (60.7%) | 3,603 | 5,336 / 10,050 (53.1%) | 4,714 | 0 / 0 |
 | CRI ADX and Sofdec | 2,810 / 2,892 (97.2%) | 82 | 2,791 / 2,898 (96.3%) | 107 | 0 / 0 |
 | HTTPS library | 1,530 / 1,552 (98.6%) | 22 | 1,530 / 1,552 (98.6%) | 22 | 0 / 0 |
 | Sony runtime libraries | 628 / 661 (95.0%) | 33 | 602 / 663 (90.8%) | 61 | 154 / 155 |
 | Sony DNAS | 28 / 29 (96.6%) | 1 | 39 / 42 (92.9%) | 3 | 0 / 0 |
-| Other | 32 / 35 (91.4%) | 3 | 85 / 111 (76.6%) | 26 | 0 / 0 |
+| Other | 32 / 35 (91.4%) | 3 | 86 / 111 (77.5%) | 25 | 0 / 0 |
 <!-- /progress -->
 
 ## Left to do

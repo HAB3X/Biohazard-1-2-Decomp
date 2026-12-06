@@ -17,7 +17,7 @@ extern unsigned int strlen(const char *);
 extern int func_002BB2D0(int, void *, int, int);
 extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
 
-#ifdef NON_MATCHING /* 25 differ: the original keeps the position in s5 and the entry count in s6, and its returns sit after the loop test */
+#ifdef NON_MATCHING /* 5 differ: the original keeps the entry count in s5 and the position pointer in s6 (here the other way round); the decl order of all 7 locals was tried */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry
 int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl, int n) {
     MC2Dirent buf[2];
@@ -77,8 +77,8 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl,
         cl &= 0x7FFFFFFF;
     }
     return 0x81019002;
+    } while (0);
 nf:
     return 0x81010002;
-    } while (0);
 }
 #endif
