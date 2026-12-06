@@ -6,7 +6,6 @@
 
 void func_00195970(u8 cmd, ...);
 s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q);
-void func_001B4390();    /* (s32 alt); called once with a stray second argument */
 void func_6AC010(void);          /* GAME.BIN */
 s32 flPS2DmaWait(void);
 void Loading_Request(void);
@@ -15,6 +14,18 @@ void Loading_Request(void);
 
 extern u8 *D_00239F84;            /* double-byte forms of the single-byte characters */
 void copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(u8 *src, u8 *dst);
+
+/* Chooses the list that text and primitives are added to: 0 the main list, anything else the second one.
+ * Static and defined before func_001B4730, as in the original unit: the compiler then knows this function only
+ * writes v1, so func_001B4730 keeps v0 free of its own temporaries (a call to an unknown function would have
+ * taken v0 for them). */
+static void func_001B4390(s32 alt) {
+    if (alt == 0) {
+        D_00239F80 = &D_0029CD80;
+    } else {
+        D_00239F80 = &D_0029CCD0;
+    }
+}
 
 /* Close the main list and queue it, then flip its buffers. */
 void publish_type_seven_font_packet_chain_and_switch_buffer_candidate(void) {
@@ -45,7 +56,6 @@ void publish_type_seven_font_packet_chain_and_switch_buffer_candidate(void) {
     }
 }
 
-#ifdef NON_MATCHING   /* the end tag's constant goes in v0, the original's in v1 */
 /* Build the second list (GAME.BIN fills it) and close it. */
 void func_001B4730(void) {
     DrawList *gl = &D_0029CCD0;
@@ -61,9 +71,8 @@ void func_001B4730(void) {
     p[1] = 0;
     p[2] = 0;
     p[3] = 0;
-    func_001B4390(0, p);
+    func_001B4390(0);
 }
-#endif
 
 /* Send the frame's lists. When the second list is on, it goes straight to the GIF now and the main
    list waits. */

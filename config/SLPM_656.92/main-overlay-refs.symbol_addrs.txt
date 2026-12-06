@@ -49,3 +49,5 @@ func_001B43C0 = 0x001B5090; // type:func (identical code to File 1's)
 // the game overlay (load_asset_with_callback calls it)
 func_0065A2B0 = 0x0066B670;
 D_0048D990 = 0x00492CF0;
+// the game overlay (func_001B4730 calls the second list's filler; File 2's twin calls 0x006BB7E0)
+func_6AC010 = 0x006BB7E0;

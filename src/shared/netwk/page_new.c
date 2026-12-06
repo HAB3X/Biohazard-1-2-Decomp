@@ -10,7 +10,7 @@ void *memset(void *dst, s32 c, u32 n);
 void func_00561F90(void);
 void func_00561E10(void);
 int stockTitle(char *s);
-void BsSetRenderState(s32 state, u32 value);
+int BsSetRenderState(s32 state, u32 value);
 
 /* Clears the keyboard text, the page's objects, textures and draw commands (an empty title first), the page's view
  * (at 0, 0, 0x248 by 0x17C), its kind and the focus, then sets the page's render state. Same steps and order as
@@ -49,16 +49,14 @@ void Page_New(void) {
     BsSetRenderState(0x63, 0x10000);
 }
 
-void func_00195970(u8, u32);
+int func_00195970(u8, u32);
 
-#ifdef NON_MATCHING   /* 2 instructions differ: the constants and the second branch take other registers */
-/* Passes the render states 1 and 0x14 on to the graphics library (as its byte). */
-void BsSetRenderState(s32 state, u32 value) {
-    switch (state) {
-    case 1:
-    case 0x14:
-        func_00195970((u8)state, value);
-        break;
+/* Passes the render states 1 and 0x14 on to the graphics library (as its byte) and returns its result; any other
+ * state is left alone and answers 1 (the original's exit holds the constant 1 in v0, which only a return value of 1
+ * on that path explains: a void function would have taken v1 for the compared constants). */
+int BsSetRenderState(s32 state, u32 value) {
+    if (state != 0x14 && state != 1) {
+        return 1;
     }
+    return func_00195970((u8)state, value);
 }
-#endif

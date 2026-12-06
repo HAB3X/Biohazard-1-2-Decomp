@@ -10,7 +10,7 @@
 extern u8 ParseCk_ret[4];
 extern s8 ParseReq;
 
-void BsSetRenderState();
+int BsSetRenderState();
 void net_flps0004();
 typedef struct BSQUAD { s16 x, y, x2, y2; s32 color; } BSQUAD;
 

@@ -197,7 +197,7 @@ void func_00565C00(void) {
 }
 
 extern void (*D_005E19E0[])(void);
-void BsSetRenderState(s32, u32);
+int BsSetRenderState(s32, u32);
 
 void func_00565C80(void) {
     D_005E19E0[D_0023C090[2]]();

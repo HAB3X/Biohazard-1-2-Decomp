@@ -4465,6 +4465,7 @@ typedef struct {
 } DemoWork;             /* 0x188 */
 extern DemoWork *D_0023BE40;
 
+#ifndef VERSION_F2      /* File 2 builds it static in lists.c, before its callers */
 /* Clears the demo work's counters. */
 void func_00549AC0(void) {
     D_0023BE40->unk3 = 0;
@@ -4474,6 +4475,7 @@ void func_00549AC0(void) {
     D_0023BE40->unk8 = 0;
     D_0023BE40->unk6 = 0;
 }
+#endif
 
 void *memcpy(void *dst, const void *src, u32 n);
 void func_001B9410(void);

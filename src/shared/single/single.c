@@ -661,8 +661,9 @@ static u8 *get_single_resource_tail_aligned_base(s32 i) {
 }
 
 
-/* Queues a message for its receiver (offline, everything stays in this machine). */
-void append_single_packet_to_fixed_local_slot(MsgRec *m) {
+/* Queues a message for its receiver (offline, everything stays in this machine). Static, as in the original unit:
+ * wrap_and_append_single_outgoing_message_candidate's registers depend on the compiler knowing what this uses. */
+static void append_single_packet_to_fixed_local_slot(MsgRec *m) {
     MsgRec *d;
     MsgQueue *q;
     u8 *dst;
@@ -703,7 +704,6 @@ check:
 
 extern char D_0083B0B8[];
 
-#ifdef NON_MATCHING   /* first draft */
 /* Sends a message: kind 0 to one receiver, 1 to everyone. */
 void wrap_and_append_single_outgoing_message_candidate(s32 to, Msg *msg, s32 kind, s32 a3) {
     MsgRec r;
@@ -716,10 +716,9 @@ void wrap_and_append_single_outgoing_message_candidate(s32 to, Msg *msg, s32 kin
     } else {
         return;
     }
-    {
-        if (msg->len > 0xF0U) {
-            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xD, 5, 0xFFFF0000, D_0083B0B8);
-        } else {
+    if (msg->len > 0xF0U) {
+        format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xD, 5, 0xFFFF0000, D_0083B0B8);
+    } else {
         r.kind = a3;
         p = &r;
         r.len = msg->len;
@@ -741,10 +740,8 @@ void wrap_and_append_single_outgoing_message_candidate(s32 to, Msg *msg, s32 kin
         D_0084E040.unk24++;
         D_0084E040.unk28 += p->len + 0x10;
         append_single_packet_to_fixed_local_slot(p);
-        }
     }
 }
-#endif
 
 /* A Msg with room for the most changes one message carries: 2 header bytes and 8 changes of 5 bytes. */
 typedef struct {

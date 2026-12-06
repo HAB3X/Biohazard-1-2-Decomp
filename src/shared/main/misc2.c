@@ -47,14 +47,6 @@ s32 flEndRender(void) {
     return 1;
 }
 
-void func_001B4390(s32 alt) {
-    if (alt == 0) {
-        D_00239F80 = &D_0029CD80;
-    } else {
-        D_00239F80 = &D_0029CCD0;
-    }
-}
-
 s32 return_disabled_resident_feature_query_zero_candidate(void) {
     return 0;
 }

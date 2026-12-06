@@ -127,7 +127,7 @@ void To_BodyMain_ActDsp(void) {
     D_0023C090[2] = 5;
 }
 
-void BsSetRenderState(s32, u32);
+int BsSetRenderState(s32, u32);
 
 void To_QuitMain_Init(u8 mode) {
     D_0023C090[0x2E] = mode;

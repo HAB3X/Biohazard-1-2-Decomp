@@ -25,7 +25,7 @@ void BsRequestTask();
 void BsCheckInetProblem();
 void TransReset();
 void BsCsMain();
-void BsSetRenderState();
+int BsSetRenderState();
 void BsPosterMode(void);
 void BsPosterMain(void);
 

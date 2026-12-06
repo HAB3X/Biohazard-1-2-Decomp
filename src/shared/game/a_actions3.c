@@ -1154,3 +1154,637 @@ void actor_action_one_states21_22_motion_sequence_candidate(DrawObjFull *o) {
         break;
     }
 }
+
+s32 is_session_submode_1_or_2(void);
+s32 test_first_room_owner_by_session_mode_candidate(u8 player);
+void decrement_room_grid_object_capacity_counter_if_positive_candidate(u8 id);
+void increment_room_grid_object_capacity_counter_candidate(u8 id);
+f32 RoomObj_GetLift(u8 i);
+
+void actor_action_one_state37_disable_flag4000_and_finish_candidate(DrawObjFull *o) {
+    o->unk54A |= 0xF;
+    o->unk31[1] = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0xB;
+        o->unkD10[0] = 1;
+        Char_SaveStart(o);
+        o->unkBA8 = 1.0f;
+        o->unk92 = (s16)o->act[3] << 8;
+        o->act[2] = 2;
+    case 2:
+        o->act[2]++;
+        o->unkBA0 &= ~0x4000;
+        if (is_session_submode_1_or_2() == 1 && !test_first_room_owner_by_session_mode_candidate(FIELD(o, u8, 3))) {
+            decrement_room_grid_object_capacity_counter_if_positive_candidate(FIELD(o, u8, 0xCB0));
+        }
+        switch ((u32)RoomObj_GetLift(FIELD(o, u8, 0xCB0))) {
+        case 100:
+            o->unkBA8 = 1.0f;
+            Char_StartMotion(o, 0x202C, 0.0f, 0.0f);
+            break;
+        case 200:
+            o->unkBA8 = 1.0f;
+            Char_StartMotion(o, 0x2054, 0.0f, 0.0f);
+            break;
+        }
+        break;
+    case 3:
+        if (tick_actor_animation_tracks_candidate(o, o->unkBA8) > 0) {
+            o->act[2]++;
+            FIELD(o, u8, 0xCB0) = 0;
+        }
+        break;
+    case 4:
+        RETURN_TO_ACTION_ONE_IDLE(o, 10.0f);
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+        break;
+    }
+}
+
+void set_actor_room_grid_object_approach_coordinate_and_facing_candidate(DrawObjFull *o, u8 id);
+
+void actor_action_one_state36_align_and_enable_flag4000_candidate(DrawObjFull *o) {
+    o->unk54A |= 0x1F;
+    o->unk31[1] = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0xB;
+        o->unkD10[0] = 1;
+        Char_SaveStart(o);
+        o->unkBA8 = 1.0f;
+        /* match: the first stores at 0xABC and 0xAC4 as integer addresses, so the reads below do not share a base register */
+        *(f32 *)((s32)o + 0xABC) = o->unk38[0];
+        *(f32 *)((s32)o + 0xAC4) = o->unk38[2];
+        FIELD(o, u8, 0xC76) = o->act[3];
+        set_actor_room_grid_object_approach_coordinate_and_facing_candidate(o, FIELD(o, u8, 0xCB0));
+        FIELD(o, f32, 0xC34) = FIELD(o, f32, 0xABC);
+        FIELD(o, f32, 0xC3C) = FIELD(o, f32, 0xAC4);
+        FIELD(o, f32, 0xC38) = o->unk38[1];
+        FIELD(o, s16, 0xC4C) = FIELD(o, s32, 0xAC8);
+        o->act[3] = 0;
+        Char_StepToDoorSpot(o, 0);
+        break;
+    default:
+    case 1:
+        if (Char_StepToDoorSpot(o, 0)) {
+            if (is_session_submode_1_or_2() == 1) {
+                o->act[2] = 2;
+                o->unkC = 0x12C;
+            } else {
+                o->act[2] = 4;
+            }
+        }
+        break;
+    case 2:
+        o->act[2]++;
+        Char_StartMotion(o, 0x2001, 0.0f, 6.0f);
+        break;
+    case 3:
+        tick_actor_animation_tracks_candidate(o, o->unkBA8);
+        break;
+    case 4:
+        o->act[2]++;
+        o->unk54F = 0xB;
+        o->unkBA0 |= 0x4000;
+        if (is_session_submode_1_or_2() == 1 && !test_first_room_owner_by_session_mode_candidate(FIELD(o, u8, 3))) {
+            increment_room_grid_object_capacity_counter_candidate(FIELD(o, u8, 0xCB0));
+        }
+        switch ((u32)RoomObj_GetLift(FIELD(o, u8, 0xCB0))) {
+        case 100:
+            o->unkBA8 = 1.0f;
+            Char_StartMotion(o, 0x202B, 0.0f, 0.0f);
+            break;
+        case 200:
+            o->unkBA8 = 1.0f;
+            Char_StartMotion(o, 0x2053, 0.0f, 0.0f);
+            break;
+        }
+        break;
+    case 5:
+        if (tick_actor_animation_tracks_candidate(o, o->unkBA8) > 0) {
+            o->act[2]++;
+        }
+        break;
+    case 6:
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+        RETURN_TO_ACTION_ONE_IDLE(o, 10.0f);
+        break;
+    }
+}
+
+void Char_RunKindStep(DrawObjFull *o);
+s32 Char_DoZoneAction(DrawObjFull *o, u8 b);
+void dispatch_actor_secondary_action_immediately_candidate(DrawObjFull *o);
+
+void tick_FB7_nine_enter_action_two_and_acknowledge_dispatch_phase_candidate(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        if (o->act[0] != 2) {
+            if (o->act[0] == 1) {
+                o->act[0] = 2;
+                o->act[1] = 0;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+            } else {
+                o->wayStep = 3;
+            }
+        }
+        break;
+    case 2:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+    case 3:
+        o->unkFCC = 0;
+        break;
+    }
+}
+
+void tick_FB7_six_interaction_request_and_substate_completion_candidate(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        Char_DoZoneAction(o, 1);
+        Char_RunKindStep(o);
+    case 2:
+        Char_RunKindStep(o);
+        switch (o->act[1]) {
+        case 0:
+        case 0x34:
+            o->wayStep++;
+            o->unkFCC = 0;
+            break;
+        }
+        break;
+    case 3:
+        Char_RunKindStep(o);
+        break;
+    }
+}
+
+void tick_FB7_eight_action_one_48_or_49_with_command_halfword_candidate(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        FIELD(o, s16, 0x522) = FIELD(o, s16, 0xFD4);
+        if (FIELD(o, s8, 0x1155) == 0) {
+            o->act[0] = 1;
+            o->act[1] = 0x48;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        } else {
+            o->act[0] = 1;
+            o->act[1] = 0x49;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        }
+    case 2:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        break;
+    case 3:
+        o->unkFCC = 0;
+        break;
+    }
+}
+
+void tick_FB7_eleven_action_two_substate_seven_until_return_to_action_one_candidate(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        if (o->act[0] == 2) {
+            o->act[0] = 2;
+            o->act[1] = 7;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        } else {
+            o->wayStep = 4;
+        }
+        break;
+    case 2:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (o->act[0] == 1) {
+            o->wayStep++;
+        }
+        break;
+    case 3:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+    case 4:
+        o->unkFCC = 0;
+        break;
+    }
+}
+
+void select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
+
+void tick_FB7_ten_action_two_refresh_then_wait_for_substate_one_candidate(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        if (o->act[0] == 2) {
+            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            o->wayStep = 3;
+        } else if (o->act[0] == 1) {
+            o->act[0] = 2;
+            o->act[1] = 0;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        } else {
+            o->wayStep = 5;
+        }
+        break;
+    case 2:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (o->act[1] == 1) {
+            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            o->wayStep++;
+        }
+        break;
+    case 3:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (o->act[1] == 1) {
+            o->wayStep++;
+        }
+        break;
+    case 4:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+    case 5:
+        o->unkFCC = 0;
+        break;
+    }
+}
+
+s32 classify_explicit_target_yaw_against_actor_into_four_action_codes_candidate(DrawObjFull *o, s16 ang, s16 w);
+
+void tick_FB7_thirteen_align_explicit_command_yaw_and_clear_acknowledgement_candidate(DrawObjFull *o) {
+    u8 before = o->act[1];
+
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        o->act[0] = 1;
+        o->act[1] = classify_explicit_target_yaw_against_actor_into_four_action_codes_candidate(o, (s16)o->unkFF4, 0x400);
+        switch (o->act[1]) {
+        case 3:
+            o->wayStep = 4;
+            break;
+        case 1:
+            o->wayStep = 2;
+            break;
+        case 2:
+            o->wayStep = 2;
+            break;
+        case 0x15:
+            o->wayStep = 3;
+            break;
+        }
+        if (o->act[1] != before) {
+            o->act[3] = 0;
+            o->act[2] = 0;
+            Char_RunKindStep(o);
+        }
+        break;
+    case 2:
+        Char_RunKindStep(o);
+        o->act[0] = 1;
+        o->act[1] = classify_explicit_target_yaw_against_actor_into_four_action_codes_candidate(o, (s16)o->unkFF4, 0x400);
+        if (o->act[1] == 3) {
+            o->wayStep = 4;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 3:
+        Char_RunKindStep(o);
+        if (o->act[1] != 0x15) {
+            o->wayStep = 4;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 4:
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[3] = 0;
+        o->act[2] = 0;
+        o->unkFCC = 0;
+        break;
+    }
+}
+
+u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol);
+f32 Char_GetFloorDistance(DrawObjFull *o, f32 *to);
+void Char_TurnToward(DrawObjFull *o, s32 a);
+
+void tick_FB7_two_point_approach_using_substate_six_candidate(DrawObjFull *o) {
+    u8 before = o->act[1];
+
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        o->act[0] = 1;
+        o->act[1] = Char_GetStepToward(o, o->unkFDC, 0x600);
+        switch (o->act[1]) {
+        case 3:
+            o->wayStep = 4;
+            o->act[1] = 6;
+            break;
+        case 1:
+            o->wayStep = 2;
+            break;
+        case 2:
+            o->wayStep = 2;
+            break;
+        case 0x15:
+            o->wayStep = 3;
+            break;
+        }
+        if (o->act[1] != before) {
+            o->act[3] = 0;
+            o->act[2] = 0;
+            Char_RunKindStep(o);
+        }
+        break;
+    case 2:
+        Char_RunKindStep(o);
+        o->act[0] = 1;
+        o->act[1] = Char_GetStepToward(o, o->unkFDC, 0x600);
+        if (o->act[1] == 3) {
+            o->act[1] = 6;
+        }
+        if (o->act[1] == 6) {
+            o->wayStep = 4;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 3:
+        Char_RunKindStep(o);
+        if (o->act[1] != 0x15) {
+            o->wayStep = 4;
+            o->act[0] = 1;
+            o->act[1] = 6;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 4:
+        if (Char_GetFloorDistance(o, o->unkFDC) < 20.0f) {
+            o->unkFCC = 0;
+        }
+        Char_TurnToward(o, 1);
+        Char_RunKindStep(o);
+        break;
+    }
+}
+
+void tick_FB7_seven_reverse_point_approach_then_face_away_candidate(DrawObjFull *o) {
+    u8 before = o->act[1];
+
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        o->act[0] = 1;
+        o->act[1] = Char_GetStepToward(o, o->unkFDC, 0x600);
+        switch (o->act[1]) {
+        case 3:
+            o->wayStep = 3;
+            o->act[1] = 0x15;
+            break;
+        case 1:
+            o->wayStep = 2;
+            o->act[1] = 2;
+            break;
+        case 2:
+            o->wayStep = 2;
+            o->act[1] = 1;
+            break;
+        case 0x15:
+            o->wayStep = 4;
+            o->act[1] = 9;
+            break;
+        }
+        if (o->act[1] != before) {
+            o->act[3] = 0;
+            o->act[2] = 0;
+            Char_RunKindStep(o);
+        }
+        break;
+    case 2:
+        Char_RunKindStep(o);
+        o->act[0] = 1;
+        o->act[1] = Char_GetStepToward(o, o->unkFDC, 0x600);
+        switch (o->act[1]) {
+        case 3:
+            o->act[1] = 0x15;
+            break;
+        case 1:
+            o->act[1] = 2;
+            break;
+        case 2:
+            o->act[1] = 1;
+            break;
+        case 0x15:
+            o->act[1] = 9;
+            o->act[3] = 0;
+            o->act[2] = 0;
+            o->wayStep = 4;
+            break;
+        }
+        break;
+    case 3:
+        Char_RunKindStep(o);
+        if (o->act[1] != 0x15) {
+            o->wayStep = 4;
+            o->act[0] = 1;
+            o->act[1] = 9;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 4:
+        if (Char_GetFloorDistance(o, o->unkFDC) < 20.0f) {
+            o->unkFCC = 0;
+        }
+        Char_TurnToward(o, 2);
+        Char_RunKindStep(o);
+        break;
+    }
+}
+
+void tick_FB7_fifteen_classify_command_yaw_then_point_steer_substate_six_candidate(DrawObjFull *o) {
+    u8 before = o->act[1];
+
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        o->act[0] = 1;
+        o->act[1] = classify_explicit_target_yaw_against_actor_into_four_action_codes_candidate(o, (s16)o->unkFF4, 0x600);
+        switch (o->act[1]) {
+        case 3:
+            o->wayStep = 4;
+            o->act[1] = 6;
+            break;
+        case 1:
+            o->wayStep = 2;
+            break;
+        case 2:
+            o->wayStep = 2;
+            break;
+        case 0x15:
+            o->wayStep = 3;
+            break;
+        }
+        if (o->act[1] != before) {
+            o->act[3] = 0;
+            o->act[2] = 0;
+            Char_RunKindStep(o);
+        }
+        break;
+    case 2:
+        Char_RunKindStep(o);
+        o->act[0] = 1;
+        o->act[1] = classify_explicit_target_yaw_against_actor_into_four_action_codes_candidate(o, (s16)o->unkFF4, 0x600);
+        if (o->act[1] == 3) {
+            o->act[1] = 6;
+        }
+        if (o->act[1] == 6) {
+            o->wayStep = 4;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 3:
+        Char_RunKindStep(o);
+        if (o->act[1] != 0x15) {
+            o->wayStep = 4;
+            o->act[0] = 1;
+            o->act[1] = 6;
+            o->act[3] = 0;
+            o->act[2] = 0;
+        }
+        break;
+    case 4:
+        Char_TurnToward(o, 1);
+        Char_RunKindStep(o);
+        break;
+    }
+}
+
+s32 Char_PickAimTarget(DrawObjFull *o);
+s32 gate_control_request_consumption_by_local_input_candidate(DrawObjFull *o);
+
+void tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(DrawObjFull *o) {
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        if (o->act[0] == 2) {
+            o->unk24 = Char_PickAimTarget(o);
+            if (o->act[1] == 1) {
+                select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+                o->wayStep = 3;
+            } else {
+                o->act[0] = 2;
+                o->act[1] = 0;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+            }
+        } else if (o->act[0] == 1) {
+            o->act[0] = 2;
+            o->act[1] = 0;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        } else {
+            o->wayStep = 7;
+        }
+        break;
+    case 2:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (o->act[1] == 1) {
+            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            o->wayStep++;
+        }
+        break;
+    case 3:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (o->act[1] == 1) {
+            o->wayStep++;
+        }
+        if (o->act[0] == 1) {
+            if (o->act[1] == 0x3F) {
+                o->wayStep = 8;
+            }
+        }
+        break;
+    case 4:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (--FIELD(o, u8, 0x113C) != 0) {
+            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            o->wayStep = 3;
+            o->unk24 = Char_PickAimTarget(o);
+        } else {
+            o->wayStep++;
+            o->act[0] = 2;
+            o->act[1] = 7;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        }
+        break;
+    case 5:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (o->act[0] == 1) {
+            o->wayStep++;
+        }
+        break;
+    case 6:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+    case 7:
+        o->unkFCC = 0;
+        break;
+    case 8:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (o->act[1] != 0x3F) {
+            o->wayStep = 0;
+        }
+        break;
+    }
+}

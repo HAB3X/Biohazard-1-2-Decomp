@@ -43,7 +43,7 @@ int afs_file_length();
 void http_test_18(u8 *p);
 
 typedef struct BSQUAD { s16 x, y, x2, y2; s32 color; } BSQUAD;
-void BsSetRenderState();
+int BsSetRenderState();
 void net_flps0004();
 
 

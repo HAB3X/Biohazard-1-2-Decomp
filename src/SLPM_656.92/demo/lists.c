@@ -605,10 +605,15 @@ typedef struct {
 
 /* A yes/no step in the screen's work (D_0023BE40). */
 typedef struct {
-    u8 unk0[2];
+    u8 unk0;
+    u8 unk1;
     u8 step;                /* 0x2 */
     u8 yes;                 /* 0x3 */
-    u8 unk4[0x164 - 4];
+    u8 unk4[2];
+    u16 unk6;
+    u16 unk8;
+    u16 unkA;
+    u8 unkC[0x164 - 0xC];
     s32 unk164;
     s32 timer;              /* 0x168 */
 } ConfirmWork;
@@ -629,7 +634,19 @@ void func_001BA7A0(s32 a);
 void register_unique_render_callback_up_to_eight(void (*fn)(void));
 void unregister_first_render_callback_and_compact(void (*fn)(void));
 void request_bank_twelve_sound_by_event_candidate(s32 a);
-void func_00549AC0(void);
+
+/* Clears the screen work's counters (the same function as in the shared title.c, which File 2 leaves out). It is
+ * static and defined before its callers, as in the original unit: the compiler then knows it only writes v1, and
+ * the callers keep v0 free of their own temporaries (a call to an unknown function would take v0 for them). */
+static void func_00549AC0(void) {
+    CW->yes = 0;
+    CW->step = 0;
+    CW->unk1 = 0;
+    CW->unkA = 0;
+    CW->unk8 = 0;
+    CW->unk6 = 0;
+}
+
 void func_0055F650(void);
 void func_0055F250(void);
 
@@ -1689,7 +1706,6 @@ void func_0055F250(void) {
 }
 
 /* The yes/no steps: fade in, choose (8 and 4 switch, 0x20 takes it), fade out, then act. */
-#ifdef NON_MATCHING   /* the last read of yes takes v0 where the original takes v1 */
 void func_0055F4C0(void *unused, u16 pad) {
     switch (CW->step) {
     case 0:
@@ -1732,7 +1748,6 @@ void func_0055F4C0(void *unused, u16 pad) {
         break;
     }
 }
-#endif
 
 extern s32 D_0028FCB0[];            /* the DMA channel and handler to remove */
 extern s32 D_0028FCB8[];
