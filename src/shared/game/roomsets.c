@@ -732,3 +732,140 @@ RoomExtraSlot *RoomObj_FindById(s8 id) {
     }
     return NULL;
 }
+
+/* Whether the cells just past one edge of slot s's footprint are on the grid and free. x and y are the grid's two
+   axes (D_00395EA0.unkC and unkE bound them); the footprint is (w, h) with its own size, else the cells of its
+   shape (the static resolver above, as the callers keep values in a/t registers across it). */
+extern u32 D_00710C00[][3];
+
+s32 test_room_grid_object_positive_x_leading_edge_clear_candidate(RoomExtraSlot *s) {
+    s8 *r;
+    s32 x;
+    s32 z;
+    s32 zmax;
+    s32 nz;
+    u32 *row;
+
+    if (s->flags & 4) {
+        x = s->x + s->w;
+        z = s->y;
+        zmax = s->y + (s->h - 1);
+    } else {
+        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+        x = s->x + r[2];
+        z = s->y + r[1];
+        zmax = s->y + (r[3] - 1);
+    }
+    if (x >= D_00395EA0.unkC) {
+        return 0;
+    }
+    nz = D_00395EA0.unkE;
+    row = D_00710C00[x];
+    for (; z <= zmax; z++) {
+        if (z < 0 || z >= nz) {
+            return 0;
+        }
+        if ((1 << (z & 0x1F)) & row[z >> 5]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+s32 test_room_grid_object_negative_x_leading_edge_clear_candidate(RoomExtraSlot *s) {
+    s8 *r;
+    s32 x;
+    s32 z;
+    s32 zmax;
+    s32 n;
+    u32 *row;
+
+    if (s->flags & 4) {
+        x = s->x - 1;
+        z = s->y;
+        zmax = s->y + (s->h - 1);
+    } else {
+        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+        x = s->x + r[0] - 1;
+        z = s->y + r[1];
+        zmax = s->y + (r[3] - 1);
+    }
+    if (x < 0) {
+        return 0;
+    }
+    n = D_00395EA0.unkE;
+    row = D_00710C00[x];
+    for (; z <= zmax; z++) {
+        if (z < 0 || z >= n) {
+            return 0;
+        }
+        if ((1 << (z & 0x1F)) & row[z >> 5]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+s32 test_room_grid_object_positive_z_leading_edge_clear_candidate(RoomExtraSlot *s) {
+    s8 *r;
+    s32 x;
+    s32 z;
+    s32 xmax;
+    s32 nx;
+
+    if (s->flags & 4) {
+        x = s->x;
+        xmax = s->x + (s->w - 1);
+        z = s->y + s->h;
+    } else {
+        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+        x = s->x + r[0];
+        xmax = s->x + (r[2] - 1);
+        z = s->y + r[3];
+    }
+    if (z >= D_00395EA0.unkE) {
+        return 0;
+    }
+    nx = D_00395EA0.unkC;
+    for (; x <= xmax; x++) {
+        if (x < 0 || x >= nx) {
+            return 0;
+        }
+        if ((1 << (z & 0x1F)) & D_00710C00[x][z >> 5]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+s32 test_room_grid_object_negative_z_leading_edge_clear_candidate(RoomExtraSlot *s) {
+    s8 *r;
+    s32 x;
+    s32 z;
+    s32 xmax;
+    s32 nx;
+
+    if (s->flags & 4) {
+        x = s->x;
+        xmax = s->x + (s->w - 1);
+        z = s->y - 1;
+    } else {
+        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+        x = s->x + r[0];
+        xmax = s->x + (r[2] - 1);
+        z = s->y + r[1] - 1;
+    }
+    if (z < 0) {
+        return 0;
+    }
+    nx = D_00395EA0.unkC;
+    for (; x <= xmax; x++) {
+        if (x < 0 || x >= nx) {
+            return 0;
+        }
+        if ((1 << (z & 0x1F)) & D_00710C00[x][z >> 5]) {
+            return 0;
+        }
+    }
+    return 1;
+}
