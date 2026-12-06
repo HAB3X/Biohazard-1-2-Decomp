@@ -111,6 +111,7 @@ choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate  # try.py: 33 of 4
 choose_actor_60f710_next_target_action_or_secondary_three_candidate  # try.py: 56 of 67 instructions differ (43 here)
 choose_actor_61c3e0_descriptor_action_with_near_bearing_interposition_candidate  # try.py: 94 of 96 instructions differ (100 here)
 choose_actor_6c_primary_one_secondary_e_and_reset_timers_candidate  # try.py: 1 of 17 instructions differ
+choose_actor_6d_random_primary_one_substate_candidate  # try.py: 37 of 42 instructions differ (45 here)
 choose_actor_auxiliary_geometry_or_ground_effect_by_four_packed_policies_candidate  # try.py: 1 of 125 instructions differ
 choose_actor_family_next_state_from_contact_policy_and_target_geometry_candidate  # try.py: 138 of 184 instructions differ (195 here)
 choose_variant_f_random_primary_one_state_zero_to_two_candidate  # try.py: 23 of 29 instructions differ (31 here)
@@ -263,6 +264,8 @@ save_actor_60f710_state_transition_and_select_event_code_candidate  # link: unde
 scenario1c_motion64a64b_kind0_audio_sequences_candidate  # try.py: 50 of 69 instructions differ (61 here)
 schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate  # try.py: 2 of 65 instructions differ
 script_op_1aa_condition_single_actor_at_room_entry_within_30_candidate  # link: undefined reference to `copy_single_room_node_xyz'
+script_op_condition_byte_index_flag_bank  # bytes: links, but differs
+script_op_condition_flag_bank_4b9a80  # bytes: links, but differs
 script_op_condition_halfword_mask  # bytes: links, but differs
 script_op_condition_predicate_equals_one  # bytes: links, but differs
 script_op_condition_predicate_nonzero  # bytes: links, but differs
