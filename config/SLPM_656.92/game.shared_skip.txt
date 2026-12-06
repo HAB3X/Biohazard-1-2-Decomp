@@ -107,6 +107,7 @@ advance_three_phase_control_gate_and_session_notification_candidate  # try.py: 1
 apply_actor_damage_and_classify_authorized_death_or_accumulated_response_candidate  # try.py: 81 of 93 instructions differ (64 here)
 apply_model_style_override_and_advance_interaction_records_candidate  # try.py: 81 of 83 instructions differ (70 here)
 blend_motion_when_requested_differs_but_write_current_id_to520_candidate  # link: uses a discarded function
+calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate  # try.py: 4 of 37 instructions differ
 choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate  # try.py: 33 of 42 instructions differ (32 here)
 choose_actor_60f710_next_target_action_or_secondary_three_candidate  # try.py: 56 of 67 instructions differ (43 here)
 choose_actor_61c3e0_descriptor_action_with_near_bearing_interposition_candidate  # try.py: 94 of 96 instructions differ (100 here)
@@ -130,6 +131,7 @@ condition_compare_indexed_actor_fb0_byte_candidate  # try.py: 6 of 53 instructio
 construct_actor_attached_type32_effect_unless_definition_excludes_candidate  # bytes: links, but differs
 construct_context_attached_type15_effect_with_random_counter_candidate  # bytes: links, but differs
 construct_secondary_follow_work_with_parent_variant_and_shared_render_callback  # bytes: links, but differs
+construct_type17_effect_for_each_fixed_actor_candidate  # bytes: links, but differs
 consume_actor_cooperation_request_kind2_candidate  # try.py: 193 of 250 instructions differ (240 here)
 create_child_render_work_and_optional_parent_matrix_candidate  # try.py: 49 of 75 instructions differ (69 here)
 create_render_work_for_resolved_resource_candidate  # link: uses a discarded function
@@ -150,15 +152,19 @@ dispatch_twenty_three_active_entity_category_callbacks_candidate  # try.py: 154 
 draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate  # try.py: 34 of 132 instructions differ (130 here)
 draw_difficulty_bucket_value_into_actor_owner_control_slot_candidate  # link: undefined reference to `D_0048C01A'
 draw_visible_auxiliary_actor_callbacks_and_optional_scene_attachment  # link: undefined reference to `D_0048AEA3'
+emit_model_node_audio_selected_by_kind_and_surface_table_candidate  # try.py: 35 of 16 instructions differ (35 here)
 emit_motion212_specific_frame_events_set_a_candidate  # try.py: 345 of 368 instructions differ (237 here)
 enqueue_render_work_bank_one_candidate  # bytes: links, but differs
 ensure_actor_6c_motion_without_blend_then_advance_one_step_candidate  # link: uses a discarded function
 enter_action_two_state15_for_selected_character_one_candidate  # try.py: 2 of 37 instructions differ
 enter_actor_6edec0_primary_three_and_classify_byte140_candidate  # try.py: 18 of 7 instructions differ (18 here)
 finalize_room_loading_and_recreate_actor_resource_instances_candidate  # try.py: 92 of 93 instructions differ (76 here)
+func_00547A50  # try.py: 12 of 20 instructions differ (8 here)
 func_00547F30  # try.py: 112 of 120 instructions differ (8 here)
 func_005488B0  # try.py: 39 of 47 instructions differ (8 here)
+func_0055EE70  # try.py: 1 of 38 instructions differ
 func_0055F560  # try.py: 91 of 99 instructions differ (8 here)
+func_005719B0  # try.py: 64 of 23 instructions differ (64 here)
 func_00575030  # try.py: 34 of 42 instructions differ (31 here)
 func_0057B020  # try.py: 64 of 72 instructions differ (8 here)
 func_005902F0  # try.py: 31 of 42 instructions differ
@@ -236,6 +242,7 @@ publish_changed_local_actor_action_payloads_once_per_service  # link: undefined 
 publish_room_grid_object_center_for_masked_slot_adapter_candidate  # try.py: 8 of 7 instructions differ (9 here)
 publish_scene_primary_color_adjustment_and_light_block_candidate  # try.py: 58 of 44 instructions differ (102 here)
 queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate  # bytes: links, but differs
+read_relative_target_bearing_or_actor_override_candidate  # try.py: 2 of 31 instructions differ
 read_selected_active_spk_metadata_priority_or_default_99_candidate  # link: uses a discarded function
 refresh_actor_control_and_store_explicit_substate_candidate  # link: undefined reference to `D_0048C01A'
 refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate  # try.py: 53 of 82 instructions differ (78 here)

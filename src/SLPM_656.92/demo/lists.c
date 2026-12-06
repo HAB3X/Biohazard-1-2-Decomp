@@ -761,7 +761,6 @@ void tail_adapter_to_198C60(s32 x, s32 y);
 void func_0054A0C0(void);
 void func_0055E5B0(void);
 
-#ifdef NON_MATCHING   /* the change test on leaving takes other registers (8) */
 /* The screen position screen: Circle (0x10) accepts, 0x4000 centres; held left and right (4, 8) move it across,
    up and down (1, 2) down in twos; on leaving, a changed position is kept and applied. */
 void func_0055E310(void *unused, u16 pressed, u16 held) {
@@ -824,12 +823,14 @@ void func_0055E310(void *unused, u16 pressed, u16 held) {
         break;
     case 4:
         if (--AW->timer == 0) {
+            s8 x;
             AdjustWork *w;
 
             unregister_first_render_callback_and_compact(func_0055E5B0);
             w = AW;
-            if (D_00306590.adjustX != w->adjustX || D_00306590.adjustY != w->adjustY) {
-                D_00306590.adjustX = w->adjustX;
+            x = w->adjustX;
+            if (x != D_00306590.adjustX || w->adjustY != D_00306590.adjustY) {
+                D_00306590.adjustX = x;
                 D_00306590.adjustY = w->adjustY;
                 func_0054A0C0();
                 D_0031387C[0] = 1;
@@ -841,7 +842,6 @@ void func_0055E310(void *unused, u16 pressed, u16 held) {
         break;
     }
 }
-#endif
 
 /* The sound settings screen's view of the screen work (D_0023BE40). */
 typedef struct {
@@ -888,7 +888,6 @@ void func_001B6DA0(s32 vol);
 void func_001B9A70(s32 a, s32 b);
 void func_0055DF80(void);
 
-#ifdef NON_MATCHING   /* the change test on leaving takes other registers (12) */
 /* The sound screen: Circle (0x10) accepts, 0x4000 restores the defaults; up and down pick output, music and
    effect volume, left and right change them (applied at once); on leaving, changes are kept. */
 void func_0055DC20(void *unused, u16 pressed, u16 held) {
@@ -965,13 +964,15 @@ void func_0055DC20(void *unused, u16 pressed, u16 held) {
         break;
     case 5:
         if (--SND->timer == 0) {
+            u8 x;
             SoundWork *w;
 
             unregister_first_render_callback_and_compact(func_0055DF80);
             stop_three_stream_channels_in_status_three_candidate();
             w = SND;
-            if (D_00306590.sound != w->sound || D_00306590.seVol != w->seVol || D_00306590.bgmVol != w->bgmVol) {
-                D_00306590.sound = w->sound;
+            x = w->sound;
+            if (D_00306590.sound != x || D_00306590.seVol != w->seVol || D_00306590.bgmVol != w->bgmVol) {
+                D_00306590.sound = x;
                 D_00306590.seVol = SND->seVol;
                 D_00306590.bgmVol = SND->bgmVol;
                 func_0054A0C0();
@@ -984,9 +985,7 @@ void func_0055DC20(void *unused, u16 pressed, u16 held) {
         break;
     }
 }
-#endif
 
-#ifdef NON_MATCHING   /* the change test on leaving takes other registers (9) */
 /* The two-line settings screen: Circle (0x10) accepts, 0x4000 restores the defaults, up and down pick a line,
    left and right change it (turning vibration on rumbles the pad); on leaving, changes are kept and applied. */
 void func_0055D520(void *unused, u16 pressed, u16 held) {
@@ -1046,12 +1045,14 @@ void func_0055D520(void *unused, u16 pressed, u16 held) {
         break;
     case 4:
         if (--SW_->timer == 0) {
+            u8 x;
             SettingWork *w;
 
             unregister_first_render_callback_and_compact(func_0055D7A0);
             w = SW_;
-            if (D_00306590.unk2C != w->unk17 || D_00306590.vibration != w->vibration) {
-                D_00306590.unk2C = w->unk17;
+            x = w->unk17;
+            if (D_00306590.unk2C != x || D_00306590.vibration != w->vibration) {
+                D_00306590.unk2C = x;
                 D_00306590.vibration = w->vibration;
                 func_0054A0C0();
                 D_0031387C[0] = 1;
@@ -1063,7 +1064,6 @@ void func_0055D520(void *unused, u16 pressed, u16 held) {
         break;
     }
 }
-#endif
 
 /* A box of the adjust screen (0xC bytes), lit (D_002496B0) or plain. */
 typedef struct {

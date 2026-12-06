@@ -110,16 +110,14 @@ void copy_packed_three_span_scene_parameter_data_and_rebase_views_candidate(s32 
 }
 #endif
 
-#ifdef NON_MATCHING   /* the original reloads the timer from memory after the store */
 s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(u8 *owner, u8 *work) {
     (*(s16 *)(work + 0x14))++;
-    if (work[8] * 30 < *(s16 *)(work + 0x14)) {
+    if (*(s16 *)(work + 0x14) > work[8] * 30) {
         EvFlag_PutAsOurs((s8)D_006D7190[owner[1]] + 0x32, 1);
         work[6] = 0;
     }
     return 0;
 }
-#endif
 
 #ifdef NON_MATCHING   /* three instructions longer than the original */
 s32 consume_type19a_quantity_to_replace_target_content_candidate(SlotView *rec, void *slot, s32 item) {
