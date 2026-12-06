@@ -521,3 +521,58 @@ void func_00553470(int type, u8 mode, s16 maxlen, char *init) {
     sk_conv_init(init);
     memset(lpSKey + SKO(0x658), 0, 0xA);
 }
+
+void func_005A7610(void);
+void func_005A73C0(void);
+void func_00555E50(void);
+void func_005542C0(void);
+void sk_set_yn_kigou_f(void);
+/* The palette key was pressed: switches the keyboard to the page the key names and redraws it. */
+// src: MH1 sk/f_sk.c kbd_plt1_move
+void func_00555560(u8 *c) {
+    if (palette_ng_sub2(c[3], lpSKey + SKO(BY_GAME(0x1F, 0x23)), lpSKey + SKO(BY_GAME(0x1E, 0x22))) != 0) {
+        request_bank_twelve_sound_by_event_second_entry_candidate(5);
+        return;
+    }
+    SKS8(BY_GAME(0x35, 0x39)) = 0;
+    sk_set_yn_kigou_f();
+    switch (c[3]) {
+    case 4:
+        sk_disp_palette_set();
+        sk_palette_cursor_set();
+        func_00555E50();
+        sk_set_etc_data();
+        break;
+    case 3:
+        sk_disp_palette_set();
+        sk_palette_cursor_set();
+        if (SKS8(BY_GAME(0x36, 0x3A)) != 0) {
+            func_005A7610();
+            sk_key_repeat(0, 0);
+        }
+        sk_set_etc_data();
+        break;
+    case 5:
+        func_005A73C0();
+    case 0:
+        sk_disp_palette_set();
+        sk_palette_cursor_set();
+        sk_set_etc_data();
+        break;
+    case 1:
+    case 2:
+        sk_disp_palette_set();
+        sk_palette_cursor_set();
+        sk_set_etc_data();
+        break;
+    case 6:
+    case 7:
+        func_005542C0();
+        break;
+    case 8:
+    case 9:
+        func_00555BC0();
+        break;
+    }
+    request_bank_twelve_sound_by_event_second_entry_candidate(1);
+}

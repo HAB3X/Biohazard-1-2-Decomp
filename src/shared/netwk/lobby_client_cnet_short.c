@@ -151,3 +151,67 @@ void func_0055B730(void) {
     }
     _cnet_Return_CallBack(0);
 }
+
+typedef struct {
+    s32 unk0;
+    void (*done)(CNET_RES, s8 *);        /* 0x04: what was asked for reports to it */
+    u8 unk8[4];
+    s32 next;                       /* 0xC: the next of the listed users to ask about */
+    u8 unk10[0x10];
+    u8 active;                      /* 0x20 */
+    u8 phase;                       /* 0x21 */
+    u8 wait;                        /* 0x22 */
+} NetUserQuery;
+#define QUERY ((NetUserQuery *)D_0064C5E8)
+
+/* The step of the request func_00556F20 starts: asks about each listed user in turn (phase 1; File 2 asks only once
+   per user, with a byte counter), waits until as many frames have passed as there are users, twice as many in File 1
+   (phase 2), then reports to its callback (phase 3). */
+void func_00557740(void) {
+    CNET_RES reply;
+    s32 i;
+    u8 *id;
+    u8 k;
+    NetUserQuery *q = (NetUserQuery *)D_0064C5E8;
+
+    if (q->active != 0) {
+        switch (q->phase) {
+        case 0:
+            q->phase++;
+            q->wait = 0;
+            q->next = 0;
+            break;
+        case 1:
+#ifdef VERSION_F2
+            k = q->next;
+            func_00557020(0, k);
+            q->next++;
+            k++;
+            if (k >= D_006876D8[0]) {
+                q->phase++;
+            }
+#else
+            i = q->next;
+            id = &D_006876D9[i];
+            func_00557020(0, *id);
+            func_00557020(1, *id);
+            q->next++;
+            if (i + 1 >= D_006876D8[0]) {
+                q->phase++;
+            }
+#endif
+            break;
+        case 2:
+            if (q->wait >= BY_GAME(D_006876D8[0] * 2, D_006876D8[0])) {
+                q->phase++;
+            }
+            break;
+        case 3:
+            q->active = 0;
+            q->phase = 0;
+            reply.val = 0;
+            q->done(reply, &reply.val);
+            break;
+        }
+    }
+}

@@ -149,7 +149,8 @@ extern u8 power[8];
 extern CNTAB cntab[114];
 extern u8 offsetmap[256];
 extern ASKROM gAskRom;
-extern u8 *ask_load_adrs;
+extern u8 *D_0023C110;
+extern int D_0023C10C;
 extern int dic_rw, dic_fd;
 
 int PatchExecCS();
@@ -256,7 +257,6 @@ int FAskRom_Open();
 int FAskRom_Close();
 int FAskRom_Read();
 int FAskRom_Write();
-int FAskRom_Seek();
 int seek_dic();
 u8 *set_num();
 void init_page_tab();
@@ -503,6 +503,42 @@ int n; {
     gAskRom.rest = gAskRom.rest - len;
     gAskRom.cur = gAskRom.cur + len;
     return len;
+}
+
+// src: MH1 0x0023FA20
+int FAskRom_Seek(fd, off, whence)
+int fd;
+s64 off;
+int whence;
+{
+    s64 r;
+
+    switch (whence) {
+    case 0:
+        if (off < 0) {
+            return -1;
+        }
+        gAskRom.rest = D_0023C10C - off;
+        gAskRom.cur = D_0023C110 + off;
+        break;
+    case 1:
+        r = gAskRom.rest - off;
+        if (r < 0 || r > D_0023C10C) {
+            return -1;
+        }
+        gAskRom.rest = r;
+        gAskRom.cur = gAskRom.cur + off;
+        break;
+    case 2:
+        if (off > 0) {
+            return -1;
+        }
+        gAskRom.rest = 0 - off;
+        gAskRom.cur = D_0023C110 + D_0023C10C + off - 1;
+        break;
+    }
+    r = gAskRom.cur - D_0023C110;
+    return r;
 }
 
 // src: MH1 0x0023FB40

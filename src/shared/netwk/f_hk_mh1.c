@@ -351,6 +351,27 @@ void func_005A65E0(s16 dir) {
     request_bank_twelve_sound_by_event_second_entry_candidate(0);
 }
 
+/* 1 when the keyboard takes hardware input: not while unk34 or unk33 are set, and only for kind 5, or kind 4 with
+   the low four flags of unk39 clear. */
+s32 func_005A66F0(void) {
+    u8 *k = D_0023C050;
+    s32 kind;
+
+    if ((s8)k[0x34] == 0) {
+        if (k[0x33] != 0) {
+            return 0;
+        }
+        kind = k[0x23];
+        if (kind == 4 && (k[0x39] & 0xF) == 0) {
+            return 1;
+        }
+        if (kind == 5) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 s32 func_005A5B20(void);
 void func_005BEF30(void);
 void func_005BEE50(void);

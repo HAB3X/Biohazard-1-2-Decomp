@@ -4,6 +4,7 @@
 #include "mh1/types.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
+#include "netwk_browser.h"
 
 extern s8 D_0062E230[];
 extern u8 *D_0023BAB8, *D_0023C050;
@@ -666,4 +667,95 @@ void room_ui_build_tasks(void *owner) {
             w->unk34 = -0x1F;
         }
     }
+}
+
+extern u8 *D_0023C090;
+extern char *D_0023C098;
+extern s8 D_0024B324, D_0024AEF8;
+extern u8 f2_D_0024B328;
+extern char D_005F2F68[], D_005F2F70[];
+s32 strcmp(const char *, const char *);
+s32 func_0056E070(char *, char *);
+void func_0056DFE0(void *);
+void BsUrlSet(void *, char *);
+void SetNextURL(char *);
+void func_005783D0(void);
+
+/* The browser's request to open the account page: while File 2's flag is set and the record at D_0023C098 has a
+   page address, starts it (the account id first, if it is not the record's own); else puts the window states of the
+   account entry up and the page part on 1. */
+void func_00565BA0(void) {
+    char *url;
+    char *id;
+
+    if (D_0024B324 != 0) {
+        D_0024AEF8 = 0;
+        url = D_0023C098 + 0x11D;
+        if (*(u8 *)url != 0) {
+            SetNextURL(url);
+            id = (char *)D_0023C090 + 0x55D;
+            if (*(u8 *)id != 0 && strcmp(id, D_0023C098) != 0) {
+                func_0056E070(D_005F2F68, (char *)D_0023C090 + 0x55D);
+            } else {
+                func_0056E070(D_005F2F68, D_0023C098);
+            }
+            func_0056E070(D_005F2F70, D_0023C098 + 0x11);
+            BsUrlSet(D_0023C08C->unk4F97C, D_0023C098 + 0x11D);
+            func_0056DFE0(D_0023C08C->unk4F97C);
+            f2_D_0024B328 = 1;
+            D_0023C08C->unk68E85 = 3;
+            D_0023C090[2] = 4;
+            return;
+        }
+    }
+    D_0023C08C->unk60DC4 = 0;
+    D_0023C08C->unk68E7E = 4;
+    D_0023C08C->unk68E7F = 5;
+    D_0023C08C->unk68E82 = 5;
+    D_0023C08C->unk68E81 = 5;
+    D_0023C08C->unk68E80 = 5;
+    D_0023C08C->unk68E83 = 2;
+    D_0023C08C->unk68E84 = 3;
+    D_0023C08C->unk68E85 = 0xC;
+    D_0023C08C->unk68E86 = 3;
+    if ((s8)D_0023C090[0x36] == 0) {
+        func_005783D0();
+    }
+    D_0023C090[2] = 1;
+}
+
+extern char D_005F16A0[];
+char *strncpy(char *, const char *, u32);
+s32 strncmp(const char *, const char *, u32);
+
+/* 1 if the keyboard may not take this two-byte character: in modes 0 and 1 a first byte of one of these eleven values,
+   in any mode a character spelling D_005F16A0's text. */
+s32 func_005556C0(u8 *s) {
+    char buf[4];
+    s32 r;
+
+    r = 0;
+    if (D_0023C050[0x22] == 0 || D_0023C050[0x22] == 1) {
+        switch (s[0]) {
+        case 0x98:
+        case 0x99:
+        case 0xA8:
+        case 0xB5:
+        case 0xB6:
+        case 0xB7:
+        case 0xB8:
+        case 0xB9:
+        case 0xE0:
+        case 0xE1:
+        case 0xF3:
+            r = 1;
+            break;
+        }
+    }
+    strncpy(buf, (char *)s + 2, 2);
+    buf[3] = 0;
+    if (strncmp(buf, D_005F16A0, 2) == 0) {
+        r = 1;
+    }
+    return r;
 }

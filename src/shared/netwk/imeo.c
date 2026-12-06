@@ -4,6 +4,17 @@
    Everything else of MH1's file is
    a declaration here. */
 
+#define kouho_rest D_005E8248
+#define kouho_head D_0023B7A8
+#define top_kh D_0023C178
+#define cur_pos D_0023C124
+#define gun_nkh D_0023C170
+#define func_mode D_0023C1B0
+#define cur_len D_0023C120
+#define gun_num D_0023C174
+#define kwin_len D_0023C17C
+#define lit_485_0036E088 D_005F81A8
+
 #include "mh1/types.h"
 
 typedef long long s64;
@@ -367,7 +378,6 @@ int syn_2to3();
 void wd_learn();
 u8 *select_tostr();
 u8 *select_subtostr();
-void init_kouho();
 extern u8 rmspec[39];
 extern u8 rmtab[528];
 extern u8 prmtab[108];
@@ -551,6 +561,43 @@ void all_kouho(void);
 
 KH *get_kouholist(BS *b);
 
+
+/* Puts the candidate list on the clause at cur_pos, starting at entry idx of its groups (the rest of an earlier
+   group carries over to the next one); from the first group again when idx is past the last. With flag 1 it first
+   makes all the candidates and, outside the function screens, draws them. */
+// src: MH1 0x00245E70
+void init_kouho(int idx, int flag) {
+    KH *k;
+    int n;
+
+    if (flag == 1) {
+        all_kouho();
+    }
+    k = hchar[cur_pos].kh;
+    if (func_mode > 0) {
+        kwin_len = 0x50;
+    } else {
+        kwin_len = kwin_length(cur_pos * 0x1C, cur_pos);
+    }
+    n = inc_gun(k);
+    while (idx >= n) {
+        idx -= n;
+        while (n-- != 0) {
+            k = kh_followed(k);
+        }
+        if ((n = inc_gun(k)) == 0) {
+            init_kouho(0, 0);
+            goto done;
+        }
+    }
+    top_kh = k;
+    gun_nkh = idx;
+    gun_num = n;
+done:
+    if (flag == 1 && func_mode == 0) {
+        disp_kouho();
+    }
+}
 
 // src: MH1 0x00246280
 void free_kouholists(KL *l) {
@@ -760,4 +807,41 @@ KH *take_kouho(KH *k, int n) {
         k = kh_followed(k);
     }
     return k;
+}
+
+/* Draws the candidate window: the count of those left, then each candidate of the group with its number, the chosen
+   one (gun_nkh) in the selected style; the rest of the window up to kwin_len is blanked. */
+// src: MH1 0x00246C10
+void disp_kouho() {
+    int i;
+    KH *k;
+    int pos;
+    int len;
+    u16 *q;
+
+    kouho_set_num(kh_count(top_kh) - gun_nkh - 1, kouho_rest + 5);
+    sstrtom(meanbuf, kouho_rest, 0);
+    pos = 0xA;
+    k = top_kh;
+    i = 0;
+    while (i < gun_num) {
+        kouho_head[2] = i + 0x31;
+        pos += sstrtom(meanbuf + pos, kouho_head, 0);
+        q = meanbuf + pos;
+        len = kouho_makedisp(cur_pos, cur_len, k, q);
+        if (i == gun_nkh) {
+            change_kind(q, len, 7);
+        } else {
+            change_kind(q, len, 0);
+        }
+        pos += len;
+        if ((k = kh_followed(k)) == 0) {
+            break;
+        }
+        i++;
+    }
+    while (pos < kwin_len) {
+        sstrtom(meanbuf + pos, lit_485_0036E088, 0);
+        pos++;
+    }
 }

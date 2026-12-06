@@ -89,3 +89,34 @@ int *mpslib_InitHn(int *hn) {
     mpslib_InitPket(hn + 40);
     return hn;
 }
+
+int MPSDEL_CheckDelim(unsigned char *p);
+void mpsdec_DecPackHd(MpsPackHd *out, unsigned char *p, int *len);
+void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len);
+void mpsdec_DecPketHd(void *out, unsigned char *p, int *len, int mode);
+
+/* Decodes the header at p by its start code kind (left in *kind, the bytes taken in *len); 1 for a pack or
+   system header, 0 for a packet or no header. */
+int mpsdec_DecOneHd(MpsHn *mps, unsigned char *p, int unused, int *len, int *kind) {
+    int ret;
+    unsigned int k;
+
+    *len = 0;
+    k = MPSDEL_CheckDelim(p);
+    *kind = k;
+    ret = 0;
+    switch (k) {
+    case MPS_SC_PACK:
+        ret = 1;
+        mpsdec_DecPackHd(&mps->pack, p, len);
+        break;
+    case MPS_SC_SYSHDR:
+        ret = 1;
+        mpsdec_DecSysHd(&mps->sysHd, p, len);
+        break;
+    case MPS_SC_PES:
+        mpsdec_DecPketHd(&mps->ob160, p, len, mps->pesSw);
+        break;
+    }
+    return ret;
+}

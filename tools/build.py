@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -72,6 +73,74 @@ def load_segments(cfg, asm):
         out.append((seg["name"], seg["vram"], seg["start"], objs, bss))
     return out
 
+
+
+# A compiled-object cache shared by every worktree (BUILD_CACHE=0 turns it off, BUILD_CACHE=DIR moves it, and
+# BUILD_CACHE_AUDIT=1 recompiles each hit and fails if the bytes differ). An object is keyed by its path, the compiler
+# command and the text of its source and of every header it includes, so a hit is the object the compiler would make.
+# Headers are followed through their #include lines; a file with an include that can't be followed isn't cached.
+_cache_env = os.environ.get("BUILD_CACHE", "")
+OBJ_CACHE = None if _cache_env == "0" else Path(_cache_env or Path.home() / "Developer/outbreak-decomp/objcache")
+INCLUDE_LINE = re.compile(r'(?m)^[ \t]*#[ \t]*include[ \t]*[<"]([^>"\n]+)[>"]')
+ODD_INCLUDE = re.compile(r'(?m)^[ \t]*#[ \t]*include[ \t]+[^<"\s]')
+_header_memo = {}
+
+
+def _header_info(path):
+    """(sha1 of the file, [names it includes], True if it has an include that can't be followed)"""
+    if path not in _header_memo:
+        text = path.read_text(errors="surrogateescape")
+        _header_memo[path] = (hashlib.sha1(text.encode(errors="surrogateescape")).hexdigest(),
+                              INCLUDE_LINE.findall(text), bool(ODD_INCLUDE.search(text)))
+    return _header_memo[path]
+
+
+def source_key(src):
+    """sha1 over src and every header it reaches (as `include/NAME`, next to the file, or from the root: the compiler's
+    search), or None when some include can't be followed."""
+    seen, todo, parts = set(), [src], []
+    while todo:
+        f = todo.pop()
+        if f in seen:
+            continue
+        seen.add(f)
+        digest, names, odd = _header_info(f)
+        if odd:
+            return None
+        parts.append(f"{f.relative_to(ROOT) if f.is_relative_to(ROOT) else f}={digest}")
+        for n in names:
+            found = [c for c in (ROOT / "include" / n, f.parent / n, ROOT / n) if c.is_file()]
+            if not found:
+                parts.append(f"missing:{n}")
+            todo.extend(found)
+    return hashlib.sha1("\n".join(sorted(parts)).encode()).hexdigest()
+
+
+def object_key(rel, cmd, src):
+    if OBJ_CACHE is None:
+        return None
+    k = source_key(src)
+    return None if k is None else hashlib.sha1(f"{rel.as_posix()}\0{cmd}\0{k}".encode()).hexdigest()
+
+
+def cache_file(key):
+    return OBJ_CACHE / key[:2] / f"{key}.o"
+
+
+def cache_get(key, obj):
+    f = cache_file(key)
+    if not f.exists():
+        return False
+    shutil.copyfile(f, obj)
+    return True
+
+
+def cache_put(key, obj):
+    f = cache_file(key)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_name(f"{f.name}.{os.getpid()}.tmp")
+    shutil.copyfile(obj, tmp)
+    os.replace(tmp, f)
 
 
 def compiler_for(src, versions_key):
@@ -260,7 +329,7 @@ def compile_sources(label, o, b, library):
     cdir = ROOT / "tools/compilers"
     defines = [f"-DVERSION_{vkey.upper()}", *(["-DENGLISH"] if english else [])]
     links = None
-    srcs, gcc_jobs = [], []
+    srcs, gcc_jobs, made = [], [], []
     sources = [(src, "shared" if shared else "own") for sdir, shared in source_dirs(label)
                for src in sorted(sdir.rglob("*.c"))]
     sources += [(ROOT / path, "library") for path in sorted(library.funcs)]
@@ -275,17 +344,28 @@ def compile_sources(label, o, b, library):
         raw.parent.mkdir(parents=True, exist_ok=True)
         stamp = obj.with_suffix(".cmd")
         cmd = f"{cc} {flags} {' '.join(defines)}"
-        if shared:   # which functions are weakened below depends on the game's asm and skip list
-            cmd += " links:" + hashlib.sha1(" ".join(sorted(links)).encode()).hexdigest()
+        key = object_key(rel, cmd, src)
+        stamp_text = cmd + (f" key:{key}" if key else "")   # the skip list isn't part of it: weakening is redone below
         srcs.append((rel, obj, origin))
-        if obj.exists() and obj.stat().st_mtime >= src.stat().st_mtime and stamp.exists() and \
-                stamp.read_text() == cmd:
+        weak, pre = obj.with_suffix(".weak"), obj.with_suffix(".pre")
+        if weak.exists() and not pre.exists():   # weakened by an older build.py, which left no unweakened copy
+            obj.unlink(missing_ok=True)
+        if obj.exists() and stamp.exists() and stamp.read_text() == stamp_text and \
+                (key or obj.stat().st_mtime >= src.stat().st_mtime):
             continue
-        stamp.with_suffix(".weak").unlink(missing_ok=True)
+        weak.unlink(missing_ok=True)
+        pre.unlink(missing_ok=True)
+        audit = None
+        if key and cache_file(key).exists():
+            if not os.environ.get("BUILD_CACHE_AUDIT"):
+                cache_get(key, obj)
+                stamp.write_text(stamp_text)
+                continue
+            audit = cache_file(key).read_bytes()
         if eegcc.is_eegcc(cc):
             # Sony's and CRI's libraries: GNU names each function's section itself (-ffunction-sections)
             gcc_jobs.append((cc, flags, str(rel), str(obj), defines))
-            stamp.write_text(cmd)
+            made.append((obj, key, audit, stamp, stamp_text))
             continue
         exe = cdir / cc / "mwccps2.exe"
         if not exe.exists():
@@ -298,13 +378,20 @@ def compile_sources(label, o, b, library):
             sys.stderr.write(r.stdout + r.stderr)
             sys.exit(f"[{label}] {rel} failed to compile")
         mwo_sections.rename(raw, obj)
-        stamp.write_text(cmd)
+        made.append((obj, key, audit, stamp, stamp_text))
+        stamp.write_text(stamp_text)
     failed = eegcc.run_batch(gcc_jobs)
     if failed:
         for objp, err in failed.items():
             Path(objp).with_suffix(".cmd").unlink(missing_ok=True)
             sys.stderr.write(err)
         sys.exit(f"[{label}] {len(failed)} ee-gcc file(s) failed to compile")
+    for obj, key, audit, stamp, stamp_text in made:
+        if audit is not None and obj.read_bytes() != audit:
+            sys.exit(f"[{label}] build cache audit: {obj.name} differs from the cached object")
+        if key and audit is None:
+            cache_put(key, obj)
+        stamp.write_text(stamp_text)
     borrowed = {}
     for rel, obj, origin in srcs:
         shared = origin == "shared"
@@ -317,13 +404,19 @@ def compile_sources(label, o, b, library):
             borrowed.update(funcs)
             DISCARDED.extend(drop)
             continue
-        weak = obj.with_suffix(".weak")
-        unlinked = [n.split(".", 2)[2] for n, _ in mwo_sections.sections(obj)
-                    if shared and n.startswith(".text.") and n.split(".", 2)[2] not in links]
-        if unlinked and not weak.exists():
-            # their names stay defined here but weak: the asm's definitions are the ones every caller links to
-            run([f"{CROSS}objcopy", *(f"--weaken-symbol={n}" for n in unlinked), obj])
-            weak.write_text("")
+        weak, pre = obj.with_suffix(".weak"), obj.with_suffix(".pre")
+        if shared and not weak.exists():
+            shutil.copyfile(obj, pre)   # the object as compiled: the skip list can change under it
+        unlinked = sorted(n.split(".", 2)[2] for n, _ in mwo_sections.sections(obj)
+                          if shared and n.startswith(".text.") and n.split(".", 2)[2] not in links)
+        want = hashlib.sha1(" ".join(unlinked).encode()).hexdigest()
+        if shared and (not weak.exists() or weak.read_text() != want):
+            if weak.exists():
+                shutil.copyfile(pre, obj)
+            if unlinked:
+                # their names stay defined here but weak: the asm's definitions are the ones every caller links to
+                run([f"{CROSS}objcopy", *(f"--weaken-symbol={n}" for n in unlinked), obj])
+            weak.write_text(want)
         for name, size in mwo_sections.sections(obj):
             if name.startswith((".text.", ".rodata.")) and shared and name.split(".", 2)[2] not in links:
                 DISCARDED.append((obj, name))  # not linked here: ld would otherwise place it as an orphan

@@ -111,6 +111,39 @@ s32 func_005A43A0(F2FriendView *d) {
 }
 #endif
 
+/* Adds entry e to the shown friend list in the place its key gives (the list is kept in ascending order of key): puts
+   it at the end, then moves it up past the entries with a bigger key. */
+void func_005A44A0(F2FriendView *d, F2FriendEntry *e) {
+    F2FriendEntry tmp;
+    s32 i;
+    s32 n;
+    u32 *kp;
+    F2FriendEntry *prev;
+    F2FriendEntry *cur;
+
+    if (d->count < 100) {
+        memcpy(&D_00695410[d->count], e, sizeof(F2FriendEntry));
+        d->count++;
+        d->shown++;
+        i = d->shown - 2;
+        if (i >= 0) {
+            n = d->shown - 1;
+            cur = &D_00695410[n];
+            prev = &D_00695410[n - 1];
+            /* match: the key of the entry before cur is read through a pointer made from cur. */
+            kp = (u32 *)((u8 *)cur - 8);
+            do {
+                if (!(e->key < *kp)) {
+                    break;
+                }
+                memcpy(&tmp, prev, sizeof(F2FriendEntry));
+                memcpy(prev, e, sizeof(F2FriendEntry));
+                memcpy(cur, &tmp, sizeof(F2FriendEntry));
+            } while (--i >= 0);
+        }
+    }
+}
+
 /* Widget task: a blinking mark beside the list's chosen line. */
 void func_005A4790(NetWidget *w) {
     F2FriendView *d = w->unk10;

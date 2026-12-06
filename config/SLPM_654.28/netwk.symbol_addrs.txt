@@ -3339,3 +3339,4 @@ collect_four_external_member_identities_into_contact_reconciliation = 0x005D5C70
 upsert_pending_contact_rows_and_increment_their_counters = 0x005D5DF0; // type:func
 // called here, defined in netaq
 configure_network_backend_mode_1_11 = 0x00822A20; // type:func
+HttpTaskCleanup = 0x00712920; // type:func

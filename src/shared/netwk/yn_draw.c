@@ -103,6 +103,8 @@ void func_005CD260(void) {
     forward_network_font_draw_order(-0x10);
 }
 
+extern f32 D_00239EB0;     /* pi, kept as data in small data */
+
 /* A screen part: its sprites, then the ones that pulse. */
 void func_005CD380(s32 part, s32 x, s32 y) {
     YnSprite *sprite;
@@ -117,7 +119,7 @@ void func_005CD380(s32 part, s32 x, s32 y) {
         flSetRenderState(0x5E, 0x12);
         sprite = &D_005EB380[D_005EBC90[part].pulseFirst];
         frame = D_0023C224->unk29;
-        level = 128.0f + 127.0f * func_00191B60(3.1415927f * (f32)frame / 2.0f / 16.0f);
+        level = 128.0f + 127.0f * func_00191B60(D_00239EB0 * (f32)frame / 2.0f / 16.0f);
         func_005CD550(sprite, count, x, y, ((u8)(u32)level << 24) | 0xFFFFFF);
         flSetRenderState(0x5E, 0x32);
     }

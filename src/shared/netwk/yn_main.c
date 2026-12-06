@@ -456,6 +456,57 @@ void func_005CCBD0(void) {
     }
 }
 
+/* Copies src to dst for printing: doubles each % sign, keeps two-byte characters whole and, when src is over max
+   bytes, cuts it near max - 3 and ends it with dots: File 1 fills up to max, File 2 (as in MH2) puts two. A NULL
+   src gives an empty dst. */
+// src: MH2 0x00ACDBF0
+void Yn_CopyForPrint(char *dst, u8 *src, s32 max) {
+    s32 cut;
+    s32 n;
+    s32 ch;
+#ifdef VERSION_F2
+    s32 i;
+#endif
+
+    if (src != NULL) {
+        cut = 0;
+        if ((u32)strlen((char *)src) > max) {
+            cut = 1;
+        }
+        n = 0;
+        while ((ch = *src) != 0) {
+            if (ch >= 128) {
+                dst[0] = ch;
+                n += 2;
+                dst[1] = src[1];
+                src += 2;
+                dst += 2;
+            } else {
+                if (ch == '%') {
+                    *dst++ = '%';
+                }
+                n++;
+                *dst++ = *src++;
+            }
+            if (cut != 0 && n > max - 3) {
+#ifdef VERSION_F2
+                for (i = 0; i < 2; i++) {
+                    *dst++ = '.';
+                }
+#else
+                while (n < max) {
+                    *dst++ = '.';
+                    n++;
+                }
+#endif
+                *dst = 0;
+                return;
+            }
+        }
+    }
+    *dst = 0;
+}
+
 /* strcpy that gives an empty dst when src is NULL. */
 // src: MH2 0x00ACDD00
 // src: MH1 0x0053A100

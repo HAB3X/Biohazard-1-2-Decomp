@@ -2608,7 +2608,6 @@ s32 find_nearby_lobby_interaction_trigger_and_store_id(u8 *w) {
     return 0;
 }
 
-#ifdef NON_MATCHING /* keeps &v.y in a register for its two stores; the original addresses sp+0x14 twice */
 /* the distance between a and b in the horizontal plane (y ignored) */
 f32 distance_between_points_ignoring_y(f32 *a, f32 *b) {
     VEC3 v;
@@ -2616,10 +2615,10 @@ f32 distance_between_points_ignoring_y(f32 *a, f32 *b) {
     v.x = b[0] - a[0];
     v.y = b[1] - a[1];
     v.z = b[2] - a[2];
-    v.y = 0.0f;
+    /* match: y is cleared through the array view; as v.y the compiler would keep &v.y in a register for both stores. */
+    ((s32 *)&v)[1] = 0;
     return flvecCalcLength(&v.x);
 }
-#endif
 
 void rotate_avatar_heading_by_fixed_lateral_input_step(u8 *o) {
     s32 b = F(s32, o, 0xF80);

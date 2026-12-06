@@ -2,5 +2,3 @@
 # (settle.py) in the hab3x workspace. try.py: the C compiles to other instructions here (in File 2 mostly a
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 create_predefined_modal_text_callback  # link: multiple definition of `create_predefined_modal_text_callback'; build/SLPM_654.28/netwk/c/src_shared_netwk_online_front_end_
-func_00561350  # link: undefined reference to `HttpTaskCleanup'
-func_005CD380  # try.py: 1 of 115 instructions differ

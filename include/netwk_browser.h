@@ -103,7 +103,9 @@ typedef struct NetBrowserWork {
     u8 unk60790[0x607C0 - 0x60790];
     s32 pageTex[0x80];                      /* 0x607C0: PageTex_Get */
     s8 pageTexCount;                        /* 0x609C0 */
-    u8 unk609C1[0x68DD0 - 0x609C1];
+    u8 unk609C1[0x60DC4 - 0x609C1];
+    u8 unk60DC4;                            /* 0x60DC4: cleared when the account page window is put up (File 2's func_00565BA0) */
+    u8 unk60DC5[0x68DD0 - 0x60DC5];
     char *unk68DD0;                         /* 0x68DD0: the page to parse */
     u8 unk68DD4[0x68DD8 - 0x68DD4];
     u32 texHandle[20];                      /* 0x68DD8: the page textures, as MH2's BrowserWork.texHandle */

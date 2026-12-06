@@ -4,6 +4,9 @@
    Everything else of MH1's file is
    a declaration here. */
 
+/* the same code as MH1's ask_jis2sjis (not matched yet) */
+#define ask_jis2sjis convert_row_cell_coordinates_to_external_two_byte_code
+
 #include "mh1/types.h"
 
 typedef long long s64;
@@ -161,7 +164,6 @@ void free_khmemlist();
 void free_mem();
 KH *kh_followed();
 KH *kh_skip();
-int meantosjis();
 int dic_learn();
 int dic_newlearn();
 struct WD *raw_newwd();
@@ -175,7 +177,6 @@ void add_prevwd();
 int api_funcent();
 void free_hchar();
 int ask_jis2sjis();
-int ask_sjis2jis();
 u16 to_zenkaku();
 int to_hankaku();
 int can_daku();
@@ -567,4 +568,78 @@ int is_jiskig(int x) {
         return is_kata(x, 0) ? 0 : 1;
     }
     return 0;
+}
+
+/* Turns the display buffer (16-bit codes: the high nibble of the high byte is 0 for a one-byte character, odd for the
+   first half of a two-byte one) into n bytes of Shift-JIS at dst; returns the length. */
+/* @bug: a code whose high nibble is even and not 0 is never skipped, so the loop does not end. */
+// src: MH1 0x00247710
+int meantosjis(u16 *src, u8 *dst, int n) {
+    u16 v;
+    int cnt;
+    int hi;
+    u16 c2;
+    u8 *d;
+    u16 c;
+    int t;
+
+    cnt = 0;
+    d = dst;
+    while (cnt < n) {
+        c = *src;
+        hi = (c >> 8) & 0xF;
+        if (hi == 0) {
+            d[0] = c;
+            src++;
+            d++;
+            cnt++;
+        } else if (hi & 1) {
+            src++;
+            c2 = *src;
+            t = (c << 8) & 0xFFFF;
+            cnt++;
+            if (((c2 >> 8) & 0xF) == hi + 1) {
+                src++;
+                cnt++;
+                v = (t | (c2 & 0xFF)) & 0xFFFF;
+                if (is_jis(v) != 0) {
+                    v = ask_jis2sjis(v) & 0xFFFF;
+                }
+                d[0] = v >> 8;
+                d[1] = v;
+                d += 2;
+            }
+        }
+    }
+    *d = 0;
+    return d - dst;
+}
+
+/* Shift-JIS to JIS X 0208: row byte first, cell byte second; 0 for a code outside the table. */
+/* match: c is u16 (the cell byte is cut off it, the result reuses it). */
+// src: MH1 0x00247830
+int ask_sjis2jis(u16 c) {
+    int hi;
+
+    hi = ((c & 0xFFFF) >> 8) & 0xFF;
+    c &= 0xFF;
+    if (c < 0x40 || c >= 0xFD || c == 0x7F) {
+        return 0;
+    }
+    if ((hi & 0xFF) >= 0xE0) {
+        hi = (hi - 0x40) & 0xFF;
+    }
+    hi = (((hi & 0xFF) - 0x81) * 2 + 0x21) & 0xFF;
+    if (c >= 0x9F) {
+        hi = (hi + 1) & 0xFF;
+        c -= 0x7E;
+        c &= 0xFF;
+    } else {
+        if (c >= 0x80) {
+            c = (c - 0x20) & 0xFF;
+        } else {
+            c = (c - 0x1F) & 0xFF;
+        }
+    }
+    return (((hi & 0xFF) << 8) | (c & 0xFF)) & 0xFFFF;
 }

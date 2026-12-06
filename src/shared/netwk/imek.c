@@ -631,6 +631,25 @@ void append_base_candidate_chain_to_slot_word4(s32 i, NetChar *c) {
     *p = c;
 }
 
+NetChar *allocate_base_candidate_from_shared_composition_pool();
+
+/* Adds a character of one literal code to character set slot's list: its key is all ones, the set's byte at 0x17
+   (the next code) is code + 1. */
+void append_literal_base_candidate_with_all_ones_key(s32 slot, s32 code, s32 kind) {
+    NetChar *c;
+
+    if ((c = allocate_base_candidate_from_shared_composition_pool()) != 0) {
+        c->unk0 = code;
+        c->unk2 = kind;
+        c->unk3 = 0;
+        c->unk8 = -1;
+        c->unk10 = 0;
+        c->next = 0;
+        hchar[slot].x17 = code + 1;
+        append_base_candidate_chain_to_slot_word4(slot, c);
+    }
+}
+
 /* the packed definition a list of characters is made from */
 typedef struct {
     u8 unk0;
@@ -646,7 +665,6 @@ typedef struct {
     s16 count;                  /* 0x14 */
     NetCharPart part[1];        /* 0x16 */
 } NetCharDef;
-NetChar *allocate_base_candidate_from_shared_composition_pool();
 
 /* Makes a list of def's count characters, one a part; returns the first. */
 NetChar *construct_base_candidate_chain_from_six_byte_class_results(s32 unused, NetCharDef *def) {

@@ -168,7 +168,25 @@ int read_shared_vblank_counter_without_advancing_game_state(void);
 int get_session_mode_byte(void);
 int is_session_submode_1_or_2(void);
 void format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(int, int, int, const char *, ...);
-void format_and_draw_white_debug_text_at_grid_cursor(s32, s32, const char *, s32);
+void format_and_draw_white_debug_text_at_grid_cursor(s32 x, s32 line, const char *fmt, ...);
+void emit_changed_room_owner_rows_candidate(void);
+s32 func_1CAAE0(void);
+void func_64EE00(void);
+void func_64E9F0(void);
+void func_007D4440(void);
+extern s32 D_00825D48[];
+extern s32 D_00825D4C[];
+extern s32 D_0023C26C;
+extern char *D_00824580[];
+extern u8 D_003065A2[];
+extern u16 D_003065AC[];
+extern u8 D_0048BF89[];
+extern char D_00824818[];
+extern char D_00824830[];
+extern char D_00824850[];
+extern char D_00824868[];
+extern char D_00824878[];
+extern char D_00824880[];
 s32 return_disabled_resident_feature_query_zero_candidate(s32);
 void copy_packet_into_fixed_slot_send_queue(s32, void *);
 void ItemSlot_Reserve(u8, u8);
@@ -454,6 +472,67 @@ void emit_changed_room_owner_rows_candidate(void) {
     }
 }
 
+/* Player `player` (0-3) joining: with mode zero, this console's player tells the others (message 4); otherwise the
+   host adds the player to the row of D_00825410 and takes him out of every other row. */
+void func_00821130(int player, int row, int mode) {
+    if (player < 4) {
+        if (mode == 0) {
+            u16 v = D_00476DD0[player].unk_0x1E2;
+
+            if (v < 0x80) {
+                u8 me = D_0048BF7D[0];
+
+                if (player == me) {
+                    u8 m[16];
+
+                    m[1] = 8;
+                    m[6] = v;
+                    m[0] = 4;
+                    m[2] = me;
+                    m[5] = me;
+                    m[3] = 4;
+                    m[4] = 0;
+                    m[7] = 0;
+                    wrap_and_enqueue_outgoing_network_message_candidate(7, m, 0, 4);
+                }
+            }
+        } else if (D_00825CF5[0] != 0) {
+            s32 i;
+            s32 j;
+            u8 *e;
+            u8 *p;
+            u8 *q;
+
+            for (i = 0, p = e = D_00825410[row]; i < 4; i++, p++) {
+                if (*p == (u8)player) {
+                    return;
+                }
+            }
+            for (i = 0; i < 4; i++, e++) {
+                if (*e == 0xFF) {
+                    *e = player;
+                    break;
+                }
+            }
+            p = D_00825410[0];
+            for (i = 0; i < 0x200; i++, p++) {
+                if (i / 4 != row && *p == (u8)player) {
+                    q = D_00825410[i / 4];
+                    for (j = 0; j < 4; j++, q++) {
+                        if (*q == (u8)player) {
+                            break;
+                        }
+                    }
+                    for (; j < 3; j++, q++) {
+                        q[0] = q[1];
+                    }
+                    *q = 0xFF;
+                }
+            }
+        }
+    }
+}
+
 /* Player `player` (0-3) leaving: with a2 zero, this console's player tells the others (message 4 with its state);
    otherwise the host takes the player out of the list D_00825410 gives for a1. */
 void func_008212F0(int player, int a1, int a2) {
@@ -687,6 +766,107 @@ void func_00821B50(int host) {
     }
     empty_adjacent_archive_startup_hook_candidate();
     D_003065CA[0] = 1;
+}
+
+/* The session's step with its debug display: while the debug switch of return_disabled_resident_feature_query_zero_candidate
+   (always off) is on, shows the traffic counters, the current id's table rows and the first set bit of unk_0x10;
+   then polls while joining, or once running does func_00822180's step and, for the host's side, sends. */
+void func_00821D60(void) {
+    AQSTATE *s;
+    s32 i;
+    s32 n;
+    s32 bits;
+
+    if (is_session_submode_1_or_2() != 0 && D_003065CA[0] != 0 && D_003065A2[0] == 0) {
+        s = &D_00825CF0;
+        if (return_disabled_resident_feature_query_zero_candidate(0) != 0
+            && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
+            format_and_draw_white_debug_text_at_grid_cursor(0x1E, 1, D_00824818, D_00825D48[0], D_00825D4C[0]);
+            if (s->unk_0x28 > D_0023C26C) {
+                D_0023C26C = s->unk_0x28;
+            }
+            if (s->unk_0x28 >= 0x200) {
+                format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 4, 0xFFFF0000, D_00824830,
+                                                                                   D_003065A2[0], s->unk_0x28);
+            } else {
+                format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 4, -1, D_00824850,
+                                                                                   D_003065A2[0], s->unk_0x28,
+                                                                                   D_0023C26C);
+            }
+            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(
+                0x26, 3, 0xFFFF0000, D_00824868, D_00825810[D_003065AC[0]][0], D_00825810[D_003065AC[0]][1],
+                D_00825810[D_003065AC[0]][2], D_00825810[D_003065AC[0]][3]);
+            if (D_00825CF5[0] != 0) {
+                format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(
+                    0x26, 4, 0xFFFF0000, D_00824868, D_00825610[D_003065AC[0]][0], D_00825610[D_003065AC[0]][1],
+                    D_00825610[D_003065AC[0]][2], D_00825610[D_003065AC[0]][3]);
+            }
+            bits = *(s32 *)s->unk_0x10;
+            for (i = 0, n = 1; i < 8; i++) {
+                if (bits & 1) {
+                    break;
+                }
+                n++;
+                bits >>= 1;
+            }
+            if (i == 8) {
+                n = 0;
+            }
+            format_and_draw_white_debug_text_at_grid_cursor(0x23, 5, D_00824878, D_00824580[n]);
+            format_and_draw_white_debug_text_at_grid_cursor(0x23, 6, D_00824880, func_1CAAE0());
+        }
+        switch (s->mode) {
+        case 0:
+            break;
+        case 1:
+            CngNetAQPoll(D_0023B9B8);
+            break;
+        case 2:
+            if (D_00825CF4[0] != 0) {
+                s->unk_0x4C = read_shared_vblank_counter_without_advancing_game_state();
+                s->unk_0x50 += s->unk_0x40;
+                s->unk_0x54 += s->unk_0x44;
+                s->unk_0x40 = 0;
+                s->unk_0x44 = 0;
+                if ((u32)(s->unk_0x4C - s->unk_0x48) >= 0xE10) {
+                    s->unk_0x48 = s->unk_0x4C;
+                    s->unk_0x58 = s->unk_0x50;
+                    s->unk_0x5C = s->unk_0x54;
+                    s->unk_0x50 = 0;
+                    s->unk_0x54 = 0;
+                }
+                D_0023C274 = CngNetAQNetTimeGet(D_0023B9B8);
+                s->time = D_0023C274;
+                s->unk_0x8++;
+                CngNetAQPoll(D_0023B9B8);
+                s->unk_0x3 = CngNetAQBuffCheck(D_0023B9B8);
+                s->unk_0x24 = 0;
+                s->unk_0x28 = 0;
+                func_00822430();
+                if (D_00825CF4[0] == 0) {
+                    break;
+                }
+            }
+            if (D_003065A2[0] == 0) {
+                memcpy(D_00825410, D_00825610, 0x200);
+                drain_nine_channel_receive_descriptors_candidate(1);
+                drain_nine_channel_receive_descriptors_candidate(0);
+                emit_changed_room_owner_rows_candidate();
+#ifdef VERSION_F2
+                func_007D4440();
+#endif
+            }
+            if (D_0048BF60[0] != 0 && D_0048BF60[0] != 7) {
+                func_64EE00();
+                func_64E9F0();
+            }
+            break;
+        case 3:
+            reset_network_overlay_state_and_owner_accumulators();
+            D_0048BF89[0] = 1;
+            break;
+        }
+    }
 }
 
 /* The session's step, once per new value of read_shared_vblank_counter_without_advancing_game_state: polls while joining; once running, adds up the traffic

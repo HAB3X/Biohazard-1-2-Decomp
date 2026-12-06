@@ -285,6 +285,37 @@ void func_00572A80(char *msg, s16 len, s32 color) {
     func_00553470(0, color, len, msg);
 }
 
+extern s16 D_003064D8[];
+extern u32 D_003064D0[];
+void set_active_font_horizontal_and_vertical_glyph_sizes_candidate(s32, s32);
+s32 func_00553820(u8 *, s32, s32);
+void func_00554E60(s32);
+void SoftKeyboard_exit(void);
+void SoftKeyboard_pos_set(f32 x, s16 y);
+
+/* The soft keyboard's page while a name is typed on screen: puts the keyboard up (0), or on its answer ends it and
+   returns the name field of the browser's work (1 accepted, -1 cancelled: the field's first byte is then -1), else 0. */
+void *func_00572B30(void) {
+    s8 r;
+
+    set_active_font_horizontal_and_vertical_glyph_sizes_candidate(0x16, 0x16);
+    r = func_00553820(&D_0023C08C->unk68E88[1], D_003064D8[0], (s16)(D_003064D0[0] % 0xFFFF));
+    switch (r) {
+    case 1:
+        SoftKeyboard_exit();
+        return &D_0023C08C->unk68E88[1];
+    case -1:
+        SoftKeyboard_exit();
+        *(s8 *)&D_0023C08C->unk68E88[1] = -1;
+        return &D_0023C08C->unk68E88[1];
+    case 0:
+        SoftKeyboard_pos_set(64.0f, 0x12C);
+        func_00554E60(0);
+        break;
+    }
+    return 0;
+}
+
 /* The same code as _cnet_RecvFromLbs_NoticeAnnexCommer, other symbols. */
 void BsSoftKbdTrans(void) {
     PageObj_DrawLayer(4);

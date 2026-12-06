@@ -16,6 +16,10 @@
 #define D_00221740 f2_D_00228340
 #define D_00221778 D_00228378
 #define D_002217B0 D_002283B0
+#define D_00221C48 D_00228848
+#define D_00221C80 f2_D_00228880
+#define D_00221CB8 D_002288B8
+#define D_00221CF0 D_002288F0
 #endif
 #include "dw4/cri/sfx_ob.h" /* Outbreak's layout */
 #include "dw4/cri/sfd_ob.h" /* Outbreak's layout */
@@ -260,4 +264,40 @@ void SFX_GetTypeInterlace(void *sfx);
 
 void MWSFD_IsFrmInterlace(void *hn) {
     SFX_GetTypeInterlace(*(void **)((char *)hn + 0xA8));
+}
+
+extern char D_00221C48[], D_00221C80[], D_00221CB8[], D_00221CF0[];
+void SFX_CnvFrmClipARGB8888(SfxHn *sfx, SfxFrame *prm, void *out, int x, int y, int w, int h);
+void SFX_CnvFrmClipYUV422(SfxHn *sfx, SfxFrame *prm, void *out, int x, int y, int w, int h);
+
+/* Converts the part of a frame (left x, top y, w by h) to ARGB8888. */
+void MWSFD_CnvFrmClipARGB8888(MwsfdPly *ply, MwsfdFrm *frm, void *out, int x, int y, int w, int h) {
+    SfxFrame prm;
+    void *sfx;
+
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(D_00221C48);
+    } else if (frm->bufadr == 0) {
+        MWSFSVM_Error(D_00221C80);
+    } else {
+        sfx = MWSFSFX_GetSfxHn(ply);
+        mwsfsfx_CnvFrmInfToSfx(ply, frm, &prm);
+        SFX_CnvFrmClipARGB8888(sfx, &prm, out, x, y, w, h);
+    }
+}
+
+/* The same to YUV422. */
+void MWSFD_CnvFrmClipYUV422(MwsfdPly *ply, MwsfdFrm *frm, void *out, int x, int y, int w, int h) {
+    SfxFrame prm;
+    void *sfx;
+
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(D_00221CB8);
+    } else if (frm->bufadr == 0) {
+        MWSFSVM_Error(D_00221CF0);
+    } else {
+        sfx = MWSFSFX_GetSfxHn(ply);
+        mwsfsfx_CnvFrmInfToSfx(ply, frm, &prm);
+        SFX_CnvFrmClipYUV422(sfx, &prm, out, x, y, w, h);
+    }
 }

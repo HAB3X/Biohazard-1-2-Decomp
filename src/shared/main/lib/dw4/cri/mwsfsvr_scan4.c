@@ -55,3 +55,60 @@ int mwSfdExecDecSvrHndl(MwsfdPly *ply)  {
 }
 
 void mwsfsvr_CheckStmErr(MwsfdPly *ply);
+
+extern char mwply_lnk_err_msg[];
+extern char D_00222150[];
+int SFD_GetHnStat(void *sfd);
+int mwsst_GetStat(MwsfdSst *sst);
+void mwsst_Pause(MwsfdSst *sst, int on);
+void mwSfdPause(MwsfdPly *ply, int on);
+int SFD_SetConcatPlay(void *sfd);
+void mwsfsvr_SyncStartSst(MwsfdPly *ply);
+int mwsfsvr_StartStream(MwsfdPly *ply);
+
+/* SFD prepared (state 3) and the SST input stopped or its SJ empty: starts SFD. */
+// src: DW4 src/cri/mwsfsvr.c mwply_CheckPreparedSst
+void mwsfsvr_SyncStartSst(MwsfdPly *ply) {
+    MwsfdSst *sst = &ply->sst;
+    int st = SFD_GetHnStat(ply->sfd);
+    int sstStat = mwsst_GetStat(sst);
+
+    if (st == 3) {
+        if (sstStat == 2 || sst->sj->vtbl->getNumData(sst->sj, 1) == 0) {
+            mwPlySfdStart(ply);
+            if (ply->pause == 0) {
+                mwSfdPause(ply, 0);
+            }
+            if (ply->linkReq == 1 && SFD_SetConcatPlay(ply->sfd) != 0) {
+                MWSFSVM_Error(mwply_lnk_err_msg);
+            }
+            if (ply->pause == 0) {
+                mwsst_Pause(sst, 0);
+            }
+        }
+    }
+}
+
+/* Starts the read of the player's file range on its stream; 1, or -1 when the stream is in error or will not start. */
+// src: DW4 src/cri/mwsfsvr.c mwsfsvr_StartStm
+int mwsfsvr_StartStream(MwsfdPly *ply) {
+    SfdSj *sj;
+
+    if (MWSTM_GetStat(ply->stm) == 2) {
+        return -1;
+    }
+    sj = ply->sj;
+    if (sj != 0) {
+        sj->vtbl->reset(sj);
+    }
+    MWSTM_SetFileRange(ply->stm, ply->fname, ply->stmDir, ply->stmOfst, ply->stmNsct);
+    if (MWSTM_ReqStart(ply->stm) == -1) {
+        ply->stat = 4;
+        MWSFLIB_SetErrCode(-102);
+        MWSFSVM_Error(D_00222150, ply->fname);
+        ply->stmReq = 0;
+        return -1;
+    }
+    MWSFCRE_SetSupplySj(ply);
+    return 1;
+}

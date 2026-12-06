@@ -41,3 +41,30 @@ void decode_xor_ff_obfuscated_terminated_string(s8 *src, s8 *dst) {
     }
     *dst = 0;
 }
+
+extern u8 *D_00306648[];
+extern s8 D_0068C850[];
+
+/* The label of record `id` of the 0x7F records of 0x58 bytes in the file at D_00306648 (the offset of the first is
+   at 8 of the file): its text, stored as inverted bytes, is decoded into D_0068C850. 0 if the file is not loaded or
+   no record has the id. */
+s8 *lookup_obfuscated_88_byte_record_label_by_byte_id(u16 id) {
+    s32 i;
+    u8 *p;
+
+    i = 0;
+    if (D_00306648[0] == 0) {
+        return 0;
+    }
+    p = D_00306648[0] + *(s32 *)(D_00306648[0] + 8);
+    id &= 0xFF;
+    while (p[1] != id) {
+        i++;
+        p += 0x58;
+        if (i >= 0x7F) {
+            return 0;
+        }
+    }
+    decode_xor_ff_obfuscated_terminated_string((s8 *)(p + 8), D_0068C850);
+    return D_0068C850;
+}

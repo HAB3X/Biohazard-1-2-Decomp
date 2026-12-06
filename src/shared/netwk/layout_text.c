@@ -8,6 +8,7 @@
 #define Layout_PenNewLine pos_cr
 
 #define Layout_Input func_00583720
+#define Layout_CellInput func_00588490
 #define gHtml D_0023C0A8
 #define Layout_WrapBefore tag_button_x_over_check
 #define Draw_TextInput stockTextField
@@ -259,6 +260,52 @@ void Layout_Input(u16 x, u16 y, u16 *runX, u16 *penX, u16 w)
         break;
     }
     *runX = *penX = *runX + pw;
+}
+
+/* <INPUT ...>'s ">": the control's width (characters, or pixels for an image) and its layout. A hidden field is
+   handed to the page's form (Draw_Hidden) and then, as in the image case, takes the picture's width. */
+void Layout_InputEnd(void) {
+    u16 w = 0;
+
+    switch (gHtml->input.type) {
+    case HTML_INPUT_TEXT:
+    case HTML_INPUT_PASSWORD:
+        if (gHtml->input.size) {
+            w = gHtml->input.size;
+        } else {
+            w = 16;
+        }
+        break;
+    case HTML_INPUT_SUBMIT:
+    case HTML_INPUT_RESET:
+    case HTML_INPUT_RADIO:
+    case HTML_INPUT_CHECKBOX:
+        if (gHtml->input.size) {
+            w = gHtml->input.size;
+        } else {
+            w = strlen(gHtml->input.value);
+        }
+        break;
+    case HTML_INPUT_HIDDEN:
+        if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
+            Draw_Hidden((u8 *) gHtml->input.name, (u8 *) gHtml->input.value);
+        }
+        /* falls through */
+    case HTML_INPUT_IMAGE:
+        w = gHtml->input.width;
+        break;
+    default:
+        return;
+    }
+    if (gHtml->tableDepth != 0) {
+        Layout_CellInput(w);
+        return;
+    }
+    Layout_Input(gHtml->indent + gHtml->pen.runX, gHtml->pen.runY, &gHtml->pen.runX,
+                  &gHtml->pen.x, w);
+    if (gHtml->measure == HTML_PASS_MEASURE) {
+        Html_MaxU16(&gHtml->pageWidth, gHtml->pen.left + gHtml->pen.x);
+    }
 }
 
 /* </SELECT>: the list's box (8 pixels a character of the longest option,

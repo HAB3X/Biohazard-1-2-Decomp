@@ -107,7 +107,7 @@ extern char D_002208D0[]; /* the invalid-handle message */
 void mwsffrm_CheckColAdj(MwsfdPly *ply);
 void mwsffrm_SaveFrmDetail(MwsfdPly *ply, void *frm);
 void mwl_convFrmInfFromSFD(MwsfdPly *ply, void *frm, MwsfdFrm *out);
-void mwsffrm_SavePicUsrDat(MwsfdPly *ply, void *frm);
+void mwsffrm_SavePicUsrDat(MwsfdPly *ply, SfdFrameInfo *frm);
 void mwsffrm_CheckColAdjByFrm(MwsfdPly *ply);
 int mwsffrm_DecideFrmType(MwsfdPly *ply, SfdFrameInfo *frm);
 int mwPlyIsNextFrmReady(MwsfdPly *ply);
@@ -159,4 +159,44 @@ void mwPlyGetCurFrm(MwsfdPly *ply, MwsfdFrm *out) {
         }
     }
     out->bufadr = 0;
+}
+
+int MWSFD_GetUsePicUsr(void);
+void SUD_SearchSudDat(char *text, int length, char **found, int *value);
+void MWSFSFX_SetPicUsrDat(MwsfdPly *ply, char *ud, int size);
+
+/* Copies the frame's picture user data (the part the SUD tag holds) into the player's buffer and passes it on. */
+// src: DW4 src/cri/mwsffrm.c mwply_UpdatePicUsrData
+void mwsffrm_SavePicUsrDat(MwsfdPly *ply, SfdFrameInfo *frm) {
+    SfdSjChunk *usr = frm->picUsr;
+    char *addr = usr->data;
+    int size = usr->len;
+    char *data;
+    int len;
+
+    if (MWSFD_GetUsePicUsr() != 1) {
+        return;
+    }
+    if (ply->udbuf == 0) {
+        return;
+    }
+    if (addr != 0 && size >= 5) {
+        SUD_SearchSudDat(addr + 4, size - 4, &data, &len);
+    } else {
+        data = 0;
+        len = 0;
+    }
+    if (data != 0 && len > 0) {
+        if (ply->udbufsize < len) {
+            len = ply->udbufsize;
+        }
+        memset(ply->udbuf, 0, ply->udbufsize);
+        memcpy(ply->udbuf, data, len);
+        ply->ud = ply->udbuf;
+        ply->udsize = len;
+    } else {
+        ply->ud = 0;
+        ply->udsize = 0;
+    }
+    MWSFSFX_SetPicUsrDat(ply, ply->ud, ply->udsize);
 }

@@ -4,6 +4,7 @@
    Everything else of MH1's file is
    a declaration here. */
 #define cur_pos D_0023C124
+#define cur_len D_0023C120
 #define func_mode D_0023C1B0
 #define gun_nkh D_0023C170
 #define sel_job D_0023C118
@@ -475,6 +476,35 @@ int Load_overlay(int arg0, int arg1);
 
 int disp_select(void);
 
+
+/* Draws the conversion's clauses into the display buffer: the chosen clause (cur_pos) in the selected style, the
+   others in the plain one; returns the number of characters. */
+// src: MH1 0x0023E630
+int disp_select(void) {
+    u16 *p;
+    int k;
+    int total;
+    int pos;
+    int len;
+
+    total = 0;
+    pos = 0;
+    p = meanbuf;
+    while ((len = bunsetu_len(pos)) != 0) {
+        if (pos == cur_pos) {
+            k = current_makedisp(pos, len, p);
+            cur_len = len;
+            change_kind(p, k, 7);
+        } else {
+            k = first_makedisp(pos, len, p);
+            change_kind(p, k, 6);
+        }
+        pos += len;
+        p += k;
+        total += k;
+    }
+    return total;
+}
 
 // src: MH1 0x0023E720
 int current_makedisp(pos, len, buf)

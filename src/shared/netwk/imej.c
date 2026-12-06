@@ -4,6 +4,11 @@
    Everything else of MH1's file is
    a declaration here. */
 
+#define dic_fd D_0023B798
+#define temp_page D_0023C158
+#define temp_end D_0023C150
+#define temp_top D_0023C154
+
 #include "mh1/types.h"
 
 typedef long long s64;
@@ -736,7 +741,48 @@ u8 *load_temp(int off) {
     return temp_pages[(s16)(off >> 12)] + (s16)(off & 0xFFF);
 }
 
-int read_temp(void);
+/* Reads the temporary dictionary's eight pages from the dictionary file and puts every record of them in the key
+   tree; -1 when the file cannot be read. The page the tree is currently filling gets its top and end. */
+// src: MH1 0x002437B0
+int read_temp(void) {
+    NODE *nd;
+    NODE **link;
+    NODE *n;
+    u8 *p;
+    int i;
+    u8 *pg;
+    s16 klen;
+    u8 key[0x50];
+
+    if (seek_dic(0x1400) == -1) {
+        return -1;
+    }
+    if (d_read(dic_fd, temp_pages, 0x2000) != 0x2000) {
+        return -1;
+    }
+    for (i = 0; i < 8; i++) {
+        pg = temp_pages[i];
+        p = pg;
+        while (ELEN(p) != 0) {
+            klen = p[2];
+            if (klen != 0) {
+                strncpy(key, p + 3, (int)klen);
+                key[(s16)klen] = 0;
+                link = srch_node(key, klen, &nd);
+                n = alloc_node();
+                n->rec = p;
+                n->next = nd;
+                *link = n;
+            }
+            p += ELEN(p);
+        }
+        if (temp_page == i) {
+            temp_top = p;
+            temp_end = pg + 0x400;
+        }
+    }
+    return 0;
+}
 
 int write_temp(void);
 

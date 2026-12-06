@@ -11,6 +11,7 @@ extern char lit_270_00665FB0[];
 extern char lit_288_00665FB8[];
 extern char lit_289_00665FC0[];
 extern char lit_548_00665FC8[];
+extern u8 *D_0023C090;
 u32 strlen();
 int strcmp();
 char *strcpy();
@@ -24,6 +25,15 @@ int AppendWork(int, int, int, int, int, int, int, int, int, int, void *, void *,
 void stockDrawEndpoint(int x, int y) {
     UpdateEndpoint(x & 0xFFFF, y & 0xFFFF);
 }
+/* Keeps the page's login id at 0x55D of the account entry work (Html_Csv's page sets it). */
+void func_00570E90(u8 *id) {
+    strcpy(D_0023C090 + 0x55D, id);
+    /* match: the byte read stays only with a return after the test. */
+    if (id != 0 && id[0] == 0) {
+        return;
+    }
+}
+
 int stockTitle(char *s, int b, int c);
 int stockPlainText(int x, int y, int a2, int a3, int x2, int y2, char *text, int t3);
 int stockLinkText(int x, int y, int c1, int c2, int x2, int y2, char *s6, char *s7, u8 a8);

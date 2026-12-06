@@ -4288,3 +4288,5 @@ f2_D_0062CAE0 = 0x0062CAE0;
 f2_D_005E88B0 = 0x005E88B0;
 D_0066A802 = 0x0066A802;
 D_0066A803 = 0x0066A803;
+// File 2 addresses of symbols shared C names, read from File 2's code (online run 9)
+D_00306648 = 0x00313868;

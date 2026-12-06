@@ -8275,3 +8275,27 @@ s32 dispatch_seven_member_lookup_modal_phases(s8 *screen, s8 *state) {
     }
     return -1;
 }
+
+/* One step of the room's two-button prompt (w->0xE is its phase, a signed byte): phase 0 sets the prompt up, phase 1
+   leaves on confirm or cancel, or on a shoulder button asks for the other action (6 or 7, by `other`). */
+void prepare_ctx_state_machine(u8 *w, s32 other) {
+    switch (*(s8 *)(w + 0xE)) {
+    case 0:
+        (*(s8 *)(w + 0xE))++;
+        func_005BAD00(w, other);
+        break;
+    case 1:
+        if (input_pressed(0x20) != 0 || input_pressed(0x10) != 0) {
+            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            restore_frontend_after_auxiliary_member_modes((s8 *)w);
+        } else if (input_pressed(0x400) != 0 || input_pressed(0x800) != 0) {
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            if (other == 0) {
+                txn_set_action_6((u8 *)w);
+            } else {
+                txn_set_action_7((u8 *)w);
+            }
+        }
+        break;
+    }
+}

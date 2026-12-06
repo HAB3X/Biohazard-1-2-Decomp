@@ -43,6 +43,48 @@ s32 find_first_fixed_width_name_in_bounded_56_byte_rows(u8 *, s32, char *);
 char *strncpy(char *, const char *, unsigned int);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 
+/* a chat line as cnLBS_Get_ChatMessage fills it */
+typedef struct {
+    char id[8];                     /* 0x000 */
+    char name[0x14];                /* 0x008 */
+    char text[0x100];               /* 0x01C */
+    u8 kind;                        /* 0x11C: 4 is a room's line */
+    u8 unk11D;
+    u8 unk11E;
+    u8 unk11F;
+} F2Chat;
+
+void cnLBS_Get_ChatMessage(F2Chat *);
+void func_005A31F0(char *, char *, char *, s32, s32, s32, s32);
+
+/* A pushed chat line is shown unless its kind does not belong to the screen: on screen 4 only a line of kind 4 from
+   one of the four listed rooms, elsewhere none of kind 4. */
+void func_0054C9F0(NetResult res) {
+    F2Chat m;
+    s32 i;
+    s32 kind;
+
+    cnLBS_Get_ChatMessage(&m);
+    kind = m.kind;
+    if (kind != 0) {
+        if (D_0062E230[0] == 4) {
+            if ((u8)kind != 4) {
+                return;
+            }
+            for (i = 0; i < 4; i++) {
+                if (F2_ROOM(i)->id[0] != 0 && strcmp(F2_ROOM(i)->id, m.id) == 0) {
+                    goto show;
+                }
+            }
+            return;
+        } else if ((u8)kind == 4) {
+            return;
+        }
+    }
+show:
+    func_005A31F0(m.id, m.name, m.text, m.kind, m.unk11D, m.unk11E, m.unk11F);
+}
+
 /* A received message from someone not in the list D_008B5440: moves the kept lines down and puts it first. */
 void func_0054CAC0(NetResult res) {
     F2Recv m;

@@ -92,3 +92,65 @@ void mwPlyInitSfdFx(MwsfdInitPrm *iprm)  {
     }
     mwsfd_init_cnt++;
 }
+
+extern int mwsfd_err_mwsfdhn;
+extern int mwsfd_err_sfdhn;
+extern int mwg_sfd_errcnt;
+extern int mwg_sfd_errcode[];
+extern char mwg_sfd_errstr[];
+extern char D_00220B98[], D_00220BB0[], D_00220BC8[], D_00220C00[], D_00220C60[];
+void *mwPlyGetSfdHn(MwsfdPly *ply);
+char *SFD_GetSceErrMessage(void *sfd);
+
+/* The SFD error callback: keeps the player and SFD handles it was raised for and the code in the history, then
+   reports the code with the text for it. */
+// src: DW4 src/cri/mwsfd.c MWSFLIB_SfdErrFunc
+void MWSFLIB_SfdErrFunc(void *obj, int code) {
+    MwsfdPly *ply;
+    void *sfd;
+    char *msg = 0;
+
+    if (obj != 0) {
+        ply = obj;
+        sfd = mwPlyGetSfdHn(ply);
+        mwsfd_err_mwsfdhn = (int)ply;
+        mwsfd_err_sfdhn = (int)sfd;
+    } else {
+        ply = 0;
+        sfd = 0;
+        mwsfd_err_mwsfdhn = (int)ply;
+        mwsfd_err_sfdhn = (int)sfd;
+    }
+    if (code != 0) {
+        mwg_sfd_errcode[mwg_sfd_errcnt] = code;
+        if (mwg_sfd_errcnt < 15) {
+            mwg_sfd_errcnt++;
+        }
+    }
+    switch ((unsigned int)code) {
+    case -3:
+    case -2:
+        sprintf(mwg_sfd_errstr, D_00220B98, code);
+        break;
+    case 0xff000f40:
+        sprintf(mwg_sfd_errstr, D_00220BB0, 0xff000f40);
+        if (sfd != 0) {
+            msg = SFD_GetSceErrMessage(sfd);
+        }
+        if (msg != 0) {
+            strncat(mwg_sfd_errstr, msg, 105);
+        }
+        break;
+    case 0xff000f17:
+    case 0xff000f18:
+        sprintf(mwg_sfd_errstr, D_00220BC8, code);
+        break;
+    case 0xff000f1c:
+        sprintf(mwg_sfd_errstr, D_00220C00, 0xff000f1c);
+        break;
+    default:
+        sprintf(mwg_sfd_errstr, D_00220C60, code);
+        break;
+    }
+    MWSFSVM_Error(mwg_sfd_errstr);
+}

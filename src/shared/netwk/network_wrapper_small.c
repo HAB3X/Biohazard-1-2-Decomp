@@ -254,6 +254,18 @@ void func_0058D680(void) {
     clear_pause_work__Fv();
 }
 
+extern u32 D_0023B620[2];
+void begin_fullscreen_color_fade_with_reciprocal_step_candidate(s32, u32, s32);
+
+/* Starts the full-screen fade towards (in 1) or away from the colour D_0023B620[id], over half of `frames`. */
+s32 func_0058D690(s16 id, s32 frames, s16 in) {
+    s32 color = D_0023B620[id];
+    s32 half = frames / 2;
+
+    begin_fullscreen_color_fade_with_reciprocal_step_candidate(in, color, half);
+    return 1;
+}
+
 void Net_fade_kill(void) {
     Ncm_spr_kill_all();
 }

@@ -512,3 +512,46 @@ u8 *getrda2(u16 *a, u16 *b) {
     }
     return 0;
 }
+
+extern u8 D_005E6C91[];
+extern u8 *D_005E6EA0[];
+
+/* Looks up the text of a one- or two-letter input in a table with one list of 11-byte entries per first letter (A-Z, any
+   case): an entry is the second letter, then its 10 bytes of result. Returns the result, or 0 when there is none. An empty input
+   gives a fixed default (D_005E6C91). */
+u8 *func_005A3EC0(u16 *a, u16 *b) {
+    int n = b - a;
+    int k;
+    u8 *p;
+    u8 *end;
+    int t;
+
+    if (n == 0) {
+        return D_005E6C91;
+    }
+    if (n == 1 || n == 2) {
+        k = *(u8 *)a;
+        if (k >= 'a' && k < '{') {
+            k -= 'a';
+        } else if (k >= 'A' && k < '[') {
+            k -= 'A';
+        } else {
+            return 0;
+        }
+        p = D_005E6EA0[k];
+        if (n == 1) {
+            return p + 1;
+        }
+        do {
+            k++;
+            end = D_005E6EA0[k];
+        } while (end == 0);
+        t = ToUpper(((u8 *)a)[2]) & 0xFF;
+        for (p += 0xB; p < end; p += 0xB) {
+            if (*p == t) {
+                return p + 1;
+            }
+        }
+    }
+    return 0;
+}
