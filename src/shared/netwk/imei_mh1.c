@@ -522,3 +522,46 @@ int dic_delete(WD *w) {
     update_nowpage();
     return 3;
 }
+
+int delwd(u8 *p, WD *w) {
+    u8 buf[0x80];
+    int len;
+    int n;
+    int cl;
+    u8 *ent;
+    u8 *end;
+    u8 *q;
+    u8 *start;
+    int tot;
+
+    setkbuf(w->tango, buf);
+    len = setkbuflen(w->tango);
+    ent = p;
+    buf[len] = 0;
+    tot = ELEN(ent);
+    end = ent + tot;
+    p = ent + ent[2] + 3;
+    while ((start = p, p < end)) {
+        p += 2;
+        if (*p < 0xC) {
+            p++;
+        }
+        q = p;
+        p = next_wd(p, end);
+        cl = p - q;
+        if (*start == w->x07 && cl == len && ask_strncmp(q, buf, cl) == 0) {
+            break;
+        }
+    }
+    n = p - start;
+    if (n > 0) {
+        if (start == ent + ent[2] + 3 && p == end) {
+            return -1;
+        }
+        shiftpage(p, end, -n);
+        tot -= n;
+        ent[0] = tot % 256;
+        ent[1] = tot / 256;
+    }
+    return n;
+}

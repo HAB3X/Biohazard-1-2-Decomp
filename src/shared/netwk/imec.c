@@ -4,6 +4,13 @@
    Everything else of MH1's file is
    a declaration here. */
 
+#define kh_learn collect_distinct_candidate_keys_then_route_composition_commit
+#define cur_pos D_0023C124
+#define sel_job D_0023C118
+#define func_mode D_0023C1B0
+#define im_state D_0023C0F0
+#define top_kh D_0023C178
+#define gun_nkh D_0023C170
 #include "mh1/types.h"
 
 typedef long long s64;
@@ -483,5 +490,36 @@ void prev_learn(KH *kh) {
         }
         wd.tango = prev_tango;
         dic_tmptouroku(&wd);
+    }
+}
+
+void wd_learn(int pos, int end) {
+    HCHAR *h;
+    KH *kh;
+    int len;
+
+    while (pos < end && (len = bunsetu_len(pos)) != 0) {
+        h = &hchar[pos];
+        if (pos == cur_pos && (sel_job == 1 || func_mode >= 3)) {
+            kh = take_kouho(top_kh, gun_nkh);
+        } else {
+            kh = take_kouho(h->kh, 0);
+        }
+        if (im_state != 3 && func_mode < 3) {
+learn:
+            kh_learn(pos, len, kh, h->bs);
+            pos += len;
+        } else if (h->x16 != 0 && (s8)(s32)h->x16 != h->x15) {
+            add_prevwd(pos, len, kh, 1);
+            kh_learn(pos, len, kh, h->bs);
+            pos += len;
+        } else if (prev_yomi[0] == 0) {
+            goto learn;
+        } else {
+            add_prevwd(pos, len, kh, 0);
+            prev_learn(kh);
+            clear_prevwd();
+            pos += len;
+        }
     }
 }

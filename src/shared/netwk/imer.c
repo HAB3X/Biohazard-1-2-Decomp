@@ -4,6 +4,7 @@
    Everything else of MH1's file is
    a declaration here. */
 
+#define henkan_mode D_0023C160
 #include "mh1/types.h"
 
 typedef long long s64;
@@ -605,4 +606,36 @@ int calc_point(int pos, BS *b, BS *next) {
     }
     pri = b->x0A;
     return f * 0x32 + (pri + (c * 0x10 + a * 0x11) + setu_point(b, next));
+}
+
+int bs_point(BS *b, int pos, int end) {
+    BS *n;
+    u16 best;
+    u16 v;
+    s32 p;
+    s32 len;
+
+    if (ignore_syn(b) != 0) {
+        b->x08 = 0;
+        return 0;
+    }
+    len = b->len;
+    if (b->x02 == 0xFF || (p = pos + len) >= end) {
+        best = calc_point(pos, b, 0);
+    } else {
+        n = hchar[p].bs;
+        if (n == 0 && henkan_mode >= 3) {
+            return -1;
+        }
+        best = 0;
+        while (n != 0) {
+            v = calc_point(pos, b, n);
+            if (best < v) {
+                best = v;
+            }
+            n = n->next;
+        }
+    }
+    b->x08 = best;
+    return 0;
 }

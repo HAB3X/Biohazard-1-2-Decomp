@@ -15,13 +15,11 @@ func_005A9280  # try.py: 147 of 209 instructions differ (184 here)
 func_005B2040  # try.py: 176 of 221 instructions differ (205 here)
 func_005BD4D0  # link: undefined reference to `D_0023C1DC'
 func_005BDAC0  # try.py: 126 of 136 instructions differ (141 here)
-func_005BE110  # link: undefined reference to `D_005EB130'
 func_005BF880  # try.py: 15 of 17 instructions differ (21 here)
 func_005BF8E0  # try.py: 181 of 187 instructions differ (47 here)
 func_005CB870  # try.py: 160 of 185 instructions differ (132 here)
 func_005CC750  # try.py: 264 of 287 instructions differ (244 here)
 initialize_header_sprite_or_draw_text_header_label  # try.py: 129 of 133 instructions differ (54 here)
 instantiate_two_twelve_byte_overlay_layout_lists  # link: undefined reference to `D_005DE3F0'
-sce_cbfunc  # link: undefined reference to `func_00114390'
 select_fifteen_byte_system_menu_definition_by_session_mode  # link: undefined reference to `D_0023C1DC'
 test_requested_held_menu_input_mask  # try.py: 122 of 125 instructions differ (5 here)

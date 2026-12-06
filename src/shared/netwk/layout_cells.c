@@ -10,6 +10,7 @@
 #define Layout_CellInput func_00588490
 #define Layout_Input func_00583720
 #define gHtml D_0023C0A8
+#define Layout_SpreadColumns ui_column_width_distribute
 #include "mh2/common.h"
 #include "mh2/html.h"
 #include "mh2/arena.h"
@@ -198,6 +199,138 @@ void *zcalloc(void *opaque, u32 items, u32 size);
 
 /* Layout_InputEnd in a cell: an <INPUT> of w characters (measuring: widens
  * the cell). */
+u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
+    HtmlCol minCols[HTML_COLS];
+    HtmlCol maxCols[HTML_COLS];
+    HtmlCol rowMin[HTML_COLS];
+    HtmlCol rowMax[HTML_COLS];
+    HtmlCell *curRow;
+    s32 n;
+    u16 xmin;
+    u16 spanMin;
+    u16 xmax;
+    u16 spanMax;
+    HtmlCell *cell;
+    s32 i;
+    s32 k;
+    u16 wmin;
+    u16 wmax;
+    u16 x;
+
+    if (gHtml->measure != measure) {
+        return 0;
+    }
+    if (row->rowNo != 0) {
+        return 0;
+    }
+    memset(minCols, 0, sizeof(minCols));
+    memset(maxCols, 0, sizeof(maxCols));
+    curRow = row;
+    n = 0;
+    do {
+        memset(rowMin, 0, sizeof(rowMin));
+        memset(rowMax, 0, sizeof(rowMax));
+        i = 0;
+        xmin = xmax = 0;
+        cell = curRow->first;
+        if (cell != NULL) {
+            do {
+                if (cell->colSpan > 1) {
+                    wmin = wmax = 0;
+                    spanMin = cell->minW;
+                    spanMax = cell->maxW;
+                    if (spanMin) {
+                        wmin = (cell->minW - (cell->colSpan - 1) * (cell->spacing + cell->padding * 2)) / cell->colSpan;
+                    }
+                    if (spanMax) {
+                        wmax = (spanMax - (cell->colSpan - 1) * (cell->spacing + cell->padding * 2)) / cell->colSpan;
+                    }
+                    if (wmin > wmax || (cell->sizeFlags & HTML_SIZE_WIDTH)) {
+                        wmax = wmin;
+                        spanMax = spanMin;
+                    }
+                    spanMin += xmin;
+                    spanMax += xmax;
+                    for (k = 0; k < cell->colSpan - 1; k++) {
+                        xmin += (u16)(wmin + (row->spacing + row->padding * 2));
+                        xmax += (u16)(wmax + (row->spacing + row->padding * 2));
+                        rowMin[i].x = xmin;
+                        rowMin[i].flags = HTML_SIZE_SPANNED;
+                        rowMax[i].x = xmax;
+                        rowMax[i].flags = cell->sizeFlags | HTML_SIZE_SPANNED;
+                        cell = cell->next;
+                        if (cell == NULL) {
+                            return 0;
+                        }
+                        if (++i >= HTML_COLS) {
+                            return 0;
+                        }
+                    }
+                    xmin = spanMin + (row->spacing + row->padding * 2);
+                    rowMin[i].x = xmin;
+                    rowMin[i].flags = cell->sizeFlags;
+                    xmax = spanMax + (row->spacing + row->padding * 2);
+                    rowMax[i].x = xmax;
+                    rowMax[i].flags = cell->sizeFlags;
+                } else {
+                    wmin = cell->minW + (row->spacing + row->padding * 2);
+                    wmax = cell->maxW + (row->spacing + row->padding * 2);
+                    if (wmin > wmax || (cell->sizeFlags & HTML_SIZE_WIDTH)) {
+                        wmax = wmin;
+                    }
+                    xmin += wmin;
+                    xmax += wmax;
+                    rowMin[i].x = xmin;
+                    rowMin[i].flags = HTML_SIZE_WIDTH;
+                    rowMax[i].x = xmax;
+                    rowMax[i].flags = cell->sizeFlags;
+                }
+                if (++i >= HTML_COLS) {
+                    return 0;
+                }
+                cell = cell->next;
+            } while (cell != NULL);
+        }
+        if (n < i) {
+            n = i;
+        }
+        Layout_MergeColumns(minCols, rowMin, n);
+        Layout_MergeColumns(maxCols, rowMax, n);
+        curRow = curRow->next;
+    } while (curRow != NULL);
+    Layout_SpreadColumns(row->parent, minCols, maxCols, n);
+    curRow = row;
+    do {
+        i = 0;
+        x = 0;
+        cell = curRow->first;
+        if (cell != NULL) {
+            xmin = cell->x;
+            do {
+                if (cell->colSpan) {
+                    i += cell->colSpan - 1;
+                }
+                cell->x = xmin;
+                cell->w = minCols[i].x - x - (row->spacing + row->padding * 2);
+                xmin += (u16)(minCols[i].x - x);
+                x = minCols[i].x;
+                if (cell->colSpan) {
+                    for (k = 0; k < cell->colSpan - 1; k++) {
+                        if (cell->next == NULL) {
+                            break;
+                        }
+                        cell = cell->next;
+                    }
+                }
+                cell = cell->next;
+                i++;
+            } while (cell != NULL);
+        }
+        curRow = curRow->next;
+    } while (curRow != NULL);
+    return minCols[n - 1].x;
+}
+
 void Layout_CellInput(u16 w)
 {
     u16 base = 0;
