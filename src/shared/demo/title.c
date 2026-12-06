@@ -4602,12 +4602,130 @@ s32 func_005491A0(void) {
     return 0;
 }
 
+/* The demo's cut scenes: a room, the movie's two numbers, and the voices and music queued after it
+   (three bytes each, -1 ends the list). */
+typedef struct {
+    u8 unk0[4];
+    s32 room;               /* 0x04 */
+    s16 movie;              /* 0x08 */
+    s16 scene;              /* 0x0A */
+    s8 *voices;             /* 0x0C: id, two numbers; id 0x63 is func_00349AF0 */
+    s8 *tracks;             /* 0x10 */
+} DemoCut;                  /* 0x14 */
+
+extern DemoCut D_0055AAC0[];
+extern s32 D_0023BE3C;          /* which part of the demo's music is playing */
+extern u8 D_003065CC[];
+extern char D_00560A88[];       /* a voice's file name format */
+extern char D_00560AA0[];       /* a music file's */
+extern char D_00560AB8[];       /* its extension */
+typedef struct MwPly MwPly;
+extern struct {
+    MwPly *ply;
+} *D_0023BC70;                  /* the movie player (src/shared/submain/movie.c's Movie) */
+void format_current_movie_archive_and_initialize_descriptor_candidate(void);
+void format_scenario_environment_archive_and_initialize_descriptor_candidate(u16 room);
+s32 func_0034AE10(s32 a, s32 b);
+extern u16 D_003065AA[];        /* the scenario */
+void mwPlyEntryAfs(MwPly *ply, s32 ptid, s32 fid);
+void mwPlyStartSeamless(MwPly *ply);
+void mwPlyReleaseSeamless(MwPly *ply);
+void func_00349AF0(void);
+s32 func_003418C0(const char *name);
+
+/* Starts the demo's cut scene n (0 and 0x46: the title's music files): its room, movie, and the voices and
+   music queued after it. -1 when there is none or a file is missing. */
+s32 func_00549210(s32 n) {
+    char buf[0x80];
+    DemoCut *c;
+    s32 count;
+    s32 room;
+    s8 *s;
+    s32 id;
+    s32 a;
+    s32 b;
+    char *p;
+    s32 movie;
+    s32 scene;
+
+    D_0023BE3C = 0;
+    if (n == 0) {
+        return func_00549130();
+    }
+    if (n == 0x46) {
+        return func_005491A0();
+    }
+    if (n < 0 || n > 0x46) {
+        return -1;
+    }
+    c = D_0055AAC0;
+    c += n;
+    movie = c->movie;
+    scene = c->scene;
+    if (movie == 0 || scene == 0) {
+        return -1;
+    }
+    room = c->room;
+    D_003065AA[0] = room;
+    format_current_movie_archive_and_initialize_descriptor_candidate();
+    format_scenario_environment_archive_and_initialize_descriptor_candidate(D_003065AA[0]);
+    D_003065CC[0] = 1;
+    if (func_0034AE10(movie, scene) == -1) {
+        return -1;
+    }
+    count = 0;
+    for (s = c->voices; (id = s[0]) != -1;) {
+        a = s[1];
+        b = s[2];
+        s += 3;
+        if (id == 0x63) {
+            func_00349AF0();
+            count++;
+        } else {
+            sprintf(buf, D_00560A88, id, a, b);
+            id = func_003418C0(buf);
+            if (id != -1) {
+                mwPlyEntryAfs(D_0023BC70->ply, 2, id);
+                count++;
+            }
+        }
+    }
+    if (count == 0) {
+        func_00349E20();
+        return -1;
+    }
+    D_0023BE38 = 0;
+    count = 0;
+    for (s = c->tracks; (id = s[0]) != -1;) {
+        a = s[1];
+        b = s[2];
+        s += 3;
+        sprintf(buf, D_00560AA0, room, id, a);
+        p = &buf[strlen(buf)];
+        p[0] = b + 'a';
+        p[1] = 0;
+        strcat(buf, D_00560AB8);
+        id = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(buf);
+        if (id >= 0) {
+            ADXT_EntryAfs(D_0029B0B8[1], 3, id);
+            count++;
+        }
+    }
+    if (count != 0) {
+        restart_retained_stream_backend_and_restore_level_candidate(1);
+        pause_ADXT_channel_and_set_engine_pause_flag_candidate(1);
+        D_0023BE38 = 1;
+    }
+    mwPlyStartSeamless(D_0023BC70->ply);
+    mwPlyReleaseSeamless(D_0023BC70->ply);
+    return 0;
+}
+
 
 s32 func_0034A2F0(void);
 s32 query_prepared_stream_channel_start_readiness_candidate(s32 a);
 void conditionally_release_stream_start_wait_candidate(s32 stream);
 void restore_channel_current_level_clear_pause_flag_and_unpause_candidate(s32 a);
-extern s32 D_0023BE3C;          /* which part of the demo's music is playing */
 
 /* Moves the demo's music on while func_0034A2F0 is 0: 1 once it is done with. */
 s32 func_00549470(void) {

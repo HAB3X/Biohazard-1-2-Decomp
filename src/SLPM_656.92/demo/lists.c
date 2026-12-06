@@ -2151,8 +2151,11 @@ void func_0055AF60(UiElem *e, s32 n) {
     }
 }
 
-#ifdef NON_MATCHING   /* registers in the two loops */
 /* Puts the wheel's n entries at their places from entry 0. */
+/* match: level 4 with lifetimes off gives the original's registers in the two loops */
+#pragma push
+#pragma optimization_level 4
+#pragma opt_lifetimes off
 void func_0055B7C0(WheelState *s, WheelListWork *w) {
     s32 i;
     s32 j;
@@ -2179,7 +2182,7 @@ void func_0055B7C0(WheelState *s, WheelListWork *w) {
         }
     }
 }
-#endif
+#pragma pop
 
 extern UiDef D_005692A0[];      /* the wheel's entry pictures, from entry 9 */
 extern UiDef D_00569E00[];

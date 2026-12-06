@@ -895,8 +895,7 @@ extern Mat44 D_003062E0;        /* the camera's view matrix */
 /* Turns n points about center by the three angles (0x10000 per turn); with camera set, relative to the
    view. */
 #pragma push
-#pragma optimize_for_size off
-#ifdef NON_MATCHING   /* the loop is entered through a guard; the original branches to the test at the end */
+#pragma optimize_for_size on
 void flmatInvert(Mat44 *out, const Mat44 *m);
 void func_00345960(Vec3 *pts, const Vec3 *center, s32 n, const f32 *angles, s32 camera) {
     f32 out[4];
@@ -923,7 +922,6 @@ void func_00345960(Vec3 *pts, const Vec3 *center, s32 n, const f32 *angles, s32 
         pts->z = out[2] + center->z;
     }
 }
-#endif
 #pragma pop
 
 void emit_float_screen_sprite_with_shared_rgbq_candidate(void *p);

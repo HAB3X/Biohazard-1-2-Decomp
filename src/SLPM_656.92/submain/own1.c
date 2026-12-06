@@ -745,3 +745,158 @@ void func_0034D0F0(s32 first, s32 n) {
     D_0024B044 = 0;
     D_0048BF60.unk3B = 3;
 }
+
+/* The unlock files (D_0035A080, id 999 ends them). */
+typedef struct {
+    u16 id;
+    u8 unk2[0xA];
+} UnlockFile;               /* 0xC */
+extern UnlockFile D_0035A080[];
+
+/* The record these entries are kept in, as far as they set it. */
+typedef struct {
+    u8 unk0[0x8];
+    u8 unk8[0x23 - 0x8];
+    u8 unk23;               /* 0x023 */
+    u8 unk24;
+    u8 unk25;               /* 0x025 */
+    u8 unk26[0xA28 - 0x26];
+    u32 unkA28;             /* 0xA28 */
+    u8 unkA2C[0x138C - 0xA2C];
+    u32 unk138C;            /* 0x138C */
+    u8 unk1390[0x13A8 - 0x1390];
+    u32 fresh[5][5];        /* 0x13A8: by kind, a bit per entry got and not yet shown */
+    u32 got[5][5];          /* 0x140C: by kind, a bit per entry got */
+} EntryRecord;
+
+extern u8 D_002493F8[];             /* per kind, its number of entries */
+extern u32 **D_0035DA40[];          /* per kind, each entry's steps (0xFF in the low byte ends; the next its argument) */
+extern u8 D_0035DB00[][2];          /* kind 1's entries below 0x16: the byte of the record from 0x8 on ... */
+extern u8 D_0035DB01[][2];          /* ... and its bit (the same table, addressed by its own symbol) */
+extern u8 D_0035DB30[][5];          /* and from 0x16 on: up to five unlock files each (0xFF none) */
+extern u16 D_0038AE28[];
+void func_7D4ED0(s8 *kind, s8 *num);
+
+/* Gets the entry func_7D4ED0 names: marks it, and gives what kinds 1 and 4 give. */
+void func_00351B60(EntryRecord *r) {
+    u8 arg;
+    s8 kind;
+    s8 num;
+    s32 m;
+    s32 c;
+    u32 *p;
+    u32 *w2;
+    EntryRecord *e;
+    u32 w;
+    u8 op;
+    u32 bit;
+    s32 idx;
+    s32 off;
+    u32 *q;
+    u32 i;
+    s32 n;
+    u8 k;
+    u8 file;
+    UnlockFile *u;
+
+    func_7D4ED0(&kind, &num);
+    if (kind == -1 || num == -1) {
+        return;
+    }
+    c = kind;
+    m = num;
+    if (c >= 5) {
+        return;
+    }
+    if (m >= D_002493F8[c]) {
+        return;
+    }
+    p = D_0035DA40[c][m];
+    p++;
+    w = *p;
+    op = w & 0xFF;
+    arg = (u8)(w >> 8);
+    while (op != 0xFF) {
+        p++;
+        w = *p;
+        op = w & 0xFF;
+        arg = (u8)(w >> 8);
+    }
+    /* match: the three partial sums are separate integers (index first), as the original adds them */
+    off = c * 0x14;
+    idx = (m >> 5) * 4;
+    q = (u32 *)(off + (s32)r);
+    e = (EntryRecord *)(idx + (s32)q);
+    w2 = e->got[0];
+    bit = 1 << (m & 0x1F);
+    if (!(*w2 & bit)) {
+        e->fresh[0][0] |= bit;
+        *w2 |= bit;
+        D_0038AE28[0] |= (u16)(1 << arg);
+    }
+    switch (c) {
+    case 1:
+        if (m < 0x16) {
+            r->unk8[D_0035DB00[m][0]] |= (u8)(1 << D_0035DB01[m][0]);
+        } else {
+            n = m - 0x16;
+            for (i = 0; i < 5; i++) {
+                file = D_0035DB30[n][i];
+                if (file != 0xFF) {
+                    for (u = D_0035A080, k = 0; u->id != 999; k++, u++) {
+                        if (u->id == (u16)file) {
+                            break;
+                        }
+                    }
+                    if (u->id != 999) {
+                        D_00301D60.unk10[k >> 5] |= 1 << (k % 32);
+                    }
+                }
+            }
+        }
+        break;
+    case 4:
+        switch (m) {
+        case 0:
+            r->unk25 |= 2;
+            break;
+        case 1:
+            r->unk25 |= 3;
+            break;
+        case 2:
+            r->unk23 |= 4;
+            break;
+        case 3:
+            r->unk23 |= 1;
+            break;
+        case 4:
+            r->unk23 |= 8;
+            break;
+        case 5:
+            r->unk138C |= 0x40;
+            r->unkA28 |= 0x40;
+            break;
+        case 6:
+            r->unk138C |= 0x80;
+            r->unkA28 |= 0x80;
+            break;
+        case 7:
+            r->unk138C |= 0x100;
+            r->unkA28 |= 0x100;
+            break;
+        case 8:
+            r->unk138C |= 0x200;
+            r->unkA28 |= 0x200;
+            break;
+        case 9:
+            r->unk138C |= 0x400;
+            r->unkA28 |= 0x400;
+            break;
+        case 10:
+            r->unk138C |= 0x800;
+            r->unkA28 |= 0x800;
+            break;
+        }
+        break;
+    }
+}

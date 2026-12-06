@@ -929,16 +929,15 @@ void func_00549180(DrawObjFull *o) {
 
 /* Moves a viewer character's root up while its bone 21 is above it (by its model's height, or
    unkAA8 alone for type 2). */
-#ifdef NON_MATCHING   /* the switch's default jumps past the divisor's load, which the original doesn't */
 void func_005490B0(DrawObjFull *o) {
     ObjAnim *a = (ObjAnim *)((u8 *)o->model + 0x820);
     FlBone *b = ((FlBone **)a)[21];
     f32 lift;
-    f32 scale = 0.0f;
+    f32 scale;
     f32 v;
 
     lift = (b->world[3][1] - o->unk38[1]) - D_00249214;
-    if (lift <= scale) {
+    if (lift <= 0.0f) {
         return;
     }
     switch (o->type) {
@@ -949,6 +948,9 @@ void func_005490B0(DrawObjFull *o) {
     case 2:
         scale = o->unkAA8;
         break;
+    default:
+        scale = 0.0f;
+        break;
     }
     v = lift * scale / D_00249218;
     if (v < scale) {
@@ -956,7 +958,6 @@ void func_005490B0(DrawObjFull *o) {
     }
     a->root->delta.y = v;
 }
-#endif
 
 /* A motion set: byte 1 its layers; at 0xFA4 each motion's first track (bit 15 apart). Whether any
    of the layers has a track for motion. */

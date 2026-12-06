@@ -1269,10 +1269,16 @@ s32 test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate
 void increment_room_grid_object_capacity_counter_candidate(u8 item);
 void decrement_room_grid_object_capacity_counter_if_positive_candidate(u8 item);
 
+/* The first byte of D_00476DD0's element unk1E2, which the original reaches through its own symbol D_00476FB2. */
+typedef struct {
+    u8 v;
+    u8 pad[0x10DF];
+} DrawObjByte;
+extern DrawObjByte D_00476FB2[];
+
 /* (Offline, standing in for the server) an item request from player to (clear_actor_action_latches_and_send_compact_sequenced_event_candidate's kinds),
    answered (enqueue_single_peer_action_result_candidate: 1 yes, 2 no); with c, ours is only granted when func_00821C30 says. */
 void func_00821D60(FwdMsg *f, s32 to, s32 c);
-#ifdef NON_MATCHING   /* registers differ; the original repeats the switch's range test for the c branch */
 void func_00821D60(FwdMsg *f, s32 to, s32 c) {
     s32 r;
     s32 kind;
@@ -1287,9 +1293,10 @@ void func_00821D60(FwdMsg *f, s32 to, s32 c) {
     req = f->data[6];
 
     if (c != 0) {
-        ok = 0;
-        if (who == *(u8 *)&D_00476DD0[D_0048BF60.unk1D].unk1E2) {
+        if (who == D_00476FB2[D_0048BF60.unk1D].v) {
             ok = func_00821C30(D_0048BF60.unk1D);
+        } else {
+            ok = 0;
         }
     } else {
         ok = 1;
@@ -1330,7 +1337,6 @@ void func_00821D60(FwdMsg *f, s32 to, s32 c) {
         break;
     }
 }
-#endif
 void enqueue_single_local_actor_transform_candidate(s32 to);
 /* Takes rooms' scenario flags from a message: (len - 6) / 5 entries of a room and its 4 bytes. */
 void apply_single_received_owner_deltas(u8 *data) {

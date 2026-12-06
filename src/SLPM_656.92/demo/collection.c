@@ -829,14 +829,15 @@ void func_005459A0(void *w) {
     D_0024B074->unk8 = 0;
 }
 
-#ifdef NON_MATCHING   /* registers: the item pointer, count and index */
 /* Takes the picked entry's items (four bytes each) into the menu; how many. */
 s32 func_00545A20(void) {
-    CollectionEntry *e = D_0024B074->unk2248 + D_0024B074->sel;
+    CollectionEntry *e;
     u8 *p;
     s32 i;
     s32 n;
 
+    e = D_0024B074->unk2248;
+    e += D_0024B074->sel;
     for (i = 0; i < 8; i++) {
         D_0024B074->unkAC[i] = 0xFF;
         D_0024B074->unkB4[i] = 0;
@@ -859,7 +860,6 @@ s32 func_00545A20(void) {
     }
     return n;
 }
-#endif
 
 s32 func_00545A20(void);
 void func_00545940(void);

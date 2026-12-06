@@ -2025,7 +2025,6 @@ void draw_collection_costume_preview_and_description(MenuState *m) {
 
 /* The record list window (unk35 1: without its list): the picked line lit with its scroll bar,
    four records with the number of times each was seen, and the prompts. */
-#ifdef NON_MATCHING   /* four instructions: the original forms the last string's address after the other arguments */
 #pragma push
 #pragma opt_loop_invariants off
 void draw_collection_sound_browser_track_rows_and_controls(MenuState *m) {
@@ -2095,7 +2094,6 @@ void draw_collection_sound_browser_track_rows_and_controls(MenuState *m) {
     }
 }
 #pragma pop
-#endif
 
 /* The same for the second set of pages. */
 s32 func_0054F660(void);

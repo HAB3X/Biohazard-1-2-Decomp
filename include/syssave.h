@@ -26,7 +26,8 @@ typedef struct {
 } PlayerBlock;              /* 0x964 */
 
 typedef struct {
-    u8 unk0[0x50];
+    u8 unk0[0x10];
+    u32 unk10[0x10];        /* 0x10: a bit per D_0035A080 entry */
     s32 itemBits[0x10][2];  /* 0x50: per scenario, a bit per item found (func_0034D610); 0x10 is not proven */
     u8 itemCount[0x10];     /* 0xD0: per scenario, how many items it has */
     u8 unkE0[0xE8 - 0xE0];
