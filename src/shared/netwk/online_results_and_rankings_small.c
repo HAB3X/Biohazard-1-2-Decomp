@@ -123,7 +123,6 @@ s32 func_005A80E0(void) {
     return 0;
 }
 
-#ifdef NON_MATCHING   /* 10 instructions: the lead-byte test keeps the byte and flag in other registers */
 extern s32 D_003065F4[];
 void func_005A7F60(void);
 char *strcpy(char *, const char *);
@@ -132,6 +131,7 @@ u32 strlen(const char *);
 static inline s32 IsLead0(s8 c) {
     return ((u8)c >= 0x80 && (u8)c < 0xA0) || ((u8)c >= 0xE0 && (u8)c < 0x100);
 }
+
 /* Adds a chat message to the window: a line of at most 0x40 columns counting the sender's name, the rest on the
    next line. */
 void func_005A81D0(char *from, char *name, char *text, s32 a, s32 b, s32 c, s32 d) {
@@ -157,19 +157,17 @@ void func_005A81D0(char *from, char *name, char *text, s32 a, s32 b, s32 c, s32 
     n = 0;
     if (width > 0x40) {
         do {
-            s8 ch = *text;
-
-            if (IsLead0(ch)) {
+            if (IsLead0(*text)) {
                 if (n + 1 >= room) {
                     break;
                 }
-                buf[n] = ch;
+                buf[n] = *text;
                 buf[n + 1] = text[1];
                 n += 2;
                 text += 2;
             } else {
+                buf[n] = *text;
                 text++;
-                buf[n] = ch;
                 n++;
             }
         } while (n < room);
@@ -184,7 +182,6 @@ void func_005A81D0(char *from, char *name, char *text, s32 a, s32 b, s32 c, s32 
         func_005A7F60();
     }
 }
-#endif
 
 void Lb_shop_tag_init(void) {
     memset((void *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100)), 0, 0xF48);

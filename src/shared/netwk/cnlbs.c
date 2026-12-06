@@ -1399,7 +1399,7 @@ void _cnet_RecvFromLbs_MatchOpponentStatus(void) {
     }
 }
 
-#ifdef NON_MATCHING   /* 7 instructions: the room test's flag word and "all ok" byte take swapped registers, and the room count product has its operands swapped */
+#ifdef NON_MATCHING   /* 1 instruction: the room count product (count * b->cnt) has its two operands swapped */
 /* From MH1's cnlbs_nm.c: reads the room count, then the properties of each room of the chosen lobbies one request
    at a time, and checks that every room has the wanted flags. */
 void __cnet_bgProg_ReadRoomAllocation(void) {
@@ -1514,8 +1514,9 @@ void __cnet_bgProg_ReadRoomAllocation(void) {
         case 4: {
             int i;
             int n;
-            int ok;
+            int mask;
             int k;
+            int ok;
             n = CNW(u16, CN_ROOM_COUNT);
             ok = 1;
             for (k = 0, i = 0; i < 30; i++) {
@@ -1523,7 +1524,8 @@ void __cnet_bgProg_ReadRoomAllocation(void) {
                 if (k > n) {
                     break;
                 }
-                if (b->val != (b->val & CnetSys_w.room[k - 1].flags)) {
+                mask = b->val;
+                if (mask != (mask & CnetSys_w.room[k - 1].flags)) {
                     ok = 0;
                     break;
                 }
@@ -1553,7 +1555,7 @@ void __cnet_bgProg_ReadRoomAllocation(void) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* 8 instructions differ: the room-count product takes its two operands in swapped registers, and the "all ok" flag and the mask copy swap two registers */
+#ifdef NON_MATCHING   /* 1 instruction (both games): the plaza count product has its two operands swapped */
 /* From MH1's cnlbs_nm.c __cnet_bgProg_ReadPlazaAllocation: the same steps as the room allocation reader for the plazas. */
 #define cnLBS_Read_PlazaName LobbyReq_Level0Kind
 #define __cnet_bgProg_ReadPlazaAllocation func_0055C880
@@ -1580,7 +1582,7 @@ void func_0055C880(void) {
             }
             CNW(u16, 0x1032) = 0;
             CNW(u16, 0x404E) = 0;
-            memset(CnetSys_w.plaza, 0, 0xDE8);
+            memset(CnetSys_w.plaza, 0, BY_GAME(712, 0xDE8));
             cnLBS_Read_PlazaCount((int)__cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20);
             break;
         }
@@ -1629,7 +1631,7 @@ void func_0055C880(void) {
             }
             n = k + 1;
             b->a0C++;
-            if (n > CNW(u16, 0x404E) || n > 2) {
+            if (n > CNW(u16, 0x404E) || n > BY_GAME(2, 10)) {
                 b->x21++;
             }
             break;
@@ -1637,16 +1639,18 @@ void func_0055C880(void) {
         case 4: {
             int i;
             int n;
-            int ok;
+            int mask;
             int k;
+            int ok;
             n = CNW(u16, 0x404E);
             ok = 1;
-            for (k = 0, i = 0; i < 2; i++) {
+            for (k = 0, i = 0; i < BY_GAME(2, 10); i++) {
                 k++;
                 if (k > n) {
                     break;
                 }
-                if (b->val != (b->val & CnetSys_w.plaza[k - 1].flags)) {
+                mask = b->val;
+                if (mask != (mask & CnetSys_w.plaza[k - 1].flags)) {
                     ok = 0;
                     break;
                 }

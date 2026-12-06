@@ -180,3 +180,317 @@ void func_005A2900(Thing *t) {
         t->rot[1] = t->rot[1] + r;
     }
 }
+
+void func_005B4600(Thing *t, s32 motion, f32 start);
+void activate_actor_animation_track_banks(Thing *t);
+void set_variant_e_action_and_initialize_transition_candidate(Thing *t, s32 act, s32 step);
+void choose_variant_e_state7_or_rotate_followup_candidate(Thing *t);
+void rotate_variant_e_followup_state_using_category_cycle_candidate(Thing *t);
+s16 func_00603480(void);
+s16 sample_factor_scaled_actor_timer_from_eight_value_row_candidate(u8 row);
+
+void variant_e_motion7_frame20_pause_candidate(Thing *t) {
+    t->unkC82 = 1;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        func_005B4600(t, 7, 0.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        if (!(FIELD(t, f32, 0x1E4) < 20.0f)) {
+            t->unkC82 = 0;
+            set_variant_e_action_and_initialize_transition_candidate(t, 1, 8);
+        }
+        break;
+    }
+}
+
+void variant_e_motion1_boundary_or_contact_wait_candidate(Thing *t) {
+    s16 n;
+
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        func_005B4600(t, 1, 0.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        if (FIELD(t, s16, 0x12) != 0) {
+            choose_variant_e_state7_or_rotate_followup_candidate(t);
+            break;
+        }
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+            rotate_variant_e_followup_state_using_category_cycle_candidate(t);
+            break;
+        }
+        if (Thing_PickTarget(t, 0xFA)) {
+            t->act[2]++;
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xC86));
+        }
+        break;
+    case 2:
+        if (FIELD(t, s16, 0x12) != 0) {
+            choose_variant_e_state7_or_rotate_followup_candidate(t);
+        } else {
+            n = FIELD(t, s16, 0xC) - 1;
+            FIELD(t, s16, 0xC) = n;
+            if (n < 0) {
+                if (Thing_PickTarget(t, 0xFA)) {
+                    choose_variant_e_state7_or_rotate_followup_candidate(t);
+                } else {
+                    t->act[2] = 1;
+                }
+            }
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    }
+}
+
+void variant_e_motion2_boundary_or_contact_wait_candidate(Thing *t) {
+    s16 n;
+
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        func_005B4600(t, 2, 0.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        if (FIELD(t, s16, 0x12) != 0) {
+            choose_variant_e_state7_or_rotate_followup_candidate(t);
+            break;
+        }
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+            rotate_variant_e_followup_state_using_category_cycle_candidate(t);
+            break;
+        }
+        if (Thing_PickTarget(t, 0xFA)) {
+            t->act[2]++;
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xC86));
+        }
+        break;
+    case 2:
+        if (FIELD(t, s16, 0x12) != 0) {
+            choose_variant_e_state7_or_rotate_followup_candidate(t);
+        } else {
+            n = FIELD(t, s16, 0xC) - 1;
+            FIELD(t, s16, 0xC) = n;
+            if (n < 0) {
+                if (Thing_PickTarget(t, 0xFA)) {
+                    choose_variant_e_state7_or_rotate_followup_candidate(t);
+                } else {
+                    t->act[2] = 1;
+                }
+            }
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    }
+}
+
+void variant_e_idle_motion0_with_counted_boundaries_candidate(Thing *t) {
+    s16 n;
+
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkE = func_00603480();
+        func_005B4600(t, 0, 0.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        if (FIELD(t, s16, 0x12) != 0) {
+            choose_variant_e_state7_or_rotate_followup_candidate(t);
+            break;
+        }
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+            n = t->unkE - 1;
+            t->unkE = n;
+            if (n < 0) {
+                rotate_variant_e_followup_state_using_category_cycle_candidate(t);
+            }
+            break;
+        }
+        if (Thing_PickTarget(t, 0xFA)) {
+            t->act[2]++;
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xC86));
+        }
+        break;
+    case 2:
+        if (FIELD(t, s16, 0x12) != 0) {
+            choose_variant_e_state7_or_rotate_followup_candidate(t);
+        } else {
+            n = FIELD(t, s16, 0xC) - 1;
+            FIELD(t, s16, 0xC) = n;
+            if (n < 0) {
+                if (Thing_PickTarget(t, 0xFA)) {
+                    choose_variant_e_state7_or_rotate_followup_candidate(t);
+                } else {
+                    t->act[2] = 1;
+                }
+            }
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    }
+}
+
+void variant_e_motion6_with_counted_boundaries_candidate(Thing *t) {
+    s16 n;
+
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkE = func_00603480();
+        func_005B4600(t, 6, 0.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        if (FIELD(t, s16, 0x12) != 0) {
+            choose_variant_e_state7_or_rotate_followup_candidate(t);
+            break;
+        }
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+            n = t->unkE - 1;
+            t->unkE = n;
+            if (n < 0) {
+                rotate_variant_e_followup_state_using_category_cycle_candidate(t);
+            }
+            break;
+        }
+        if (Thing_PickTarget(t, 0xFA)) {
+            t->act[2]++;
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xC86));
+        }
+        break;
+    case 2:
+        if (FIELD(t, s16, 0x12) != 0) {
+            choose_variant_e_state7_or_rotate_followup_candidate(t);
+        } else {
+            n = FIELD(t, s16, 0xC) - 1;
+            FIELD(t, s16, 0xC) = n;
+            if (n < 0) {
+                if (Thing_PickTarget(t, 0xFA)) {
+                    choose_variant_e_state7_or_rotate_followup_candidate(t);
+                } else {
+                    t->act[2] = 1;
+                }
+            }
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    }
+}
+
+
+extern u8 D_0071A05A[];
+void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
+void set_variant_f_action_state_and_initialize_counters_candidate(Thing *t, s32 act, s32 step);
+
+void variant_f_hidden_wait_until_related_distance_below200_candidate(Thing *t) {
+    t->unk54A |= 1;
+    t->unkBA5 = 1;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->visible = 0;
+        break;
+    case 1:
+        if (FIELD(t, s32, 0x24) != 0 && FIELD(t, f32, 0xBD4) < 200.0f) {
+            FIELD(t, u8, 0xC2B) = 8;
+            D_0071A05A[t->set * 0x60] = 8;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+            set_variant_f_action_state_and_initialize_counters_candidate(t, 5, 7);
+        }
+        break;
+    }
+}
+
+extern u8 D_386310[];
+void func_006050D0(Thing *t);
+void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
+void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(Thing *t, s32 motion, f32 start);
+void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(Thing *t, s32 a, s32 b);
+
+void tick_actor_61c3e0_primary_four_motion2c_timed_registry_wait_candidate(Thing *t) {
+    s16 n;
+
+    FIELD(t, u8, 0x32) = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unk54A |= 4;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x2C, 0.0f);
+        activate_actor_animation_track_banks(t);
+        func_006050D0(t);
+        if (t->unkE < 0 || t->hp <= 0) {
+            refresh_actor_control_and_snapshot_current_substate_candidate(t);
+            t->act[2] = 2;
+            t->hp = 0;
+        }
+        break;
+    case 1:
+        n = t->unkE - 1;
+        t->unkE = n;
+        if (n < 0) {
+            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 1);
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    case 2:
+        if (D_386310[t->set] == 0xFF) {
+            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 1);
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    case 5:
+        t->act[2] = 2;
+        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x2C, 0.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    }
+}
+
+void tick_actor_61c3e0_primary_four_motion30_timed_registry_ff_wait_candidate(Thing *t) {
+    s16 n;
+
+    FIELD(t, u8, 0x32) = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unk54A |= 4;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x30, 0.0f);
+        activate_actor_animation_track_banks(t);
+        func_006050D0(t);
+        if (t->unkE < 0 || t->hp <= 0) {
+            refresh_actor_control_and_snapshot_current_substate_candidate(t);
+            t->act[2] = 2;
+            t->hp = 0;
+        }
+        break;
+    case 1:
+        n = t->unkE - 1;
+        t->unkE = n;
+        if (n < 0) {
+            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 5);
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    case 2:
+        if (D_386310[t->set] == 0xFF) {
+            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 5);
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    case 5:
+        t->act[2] = 2;
+        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x30, 0.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    }
+}

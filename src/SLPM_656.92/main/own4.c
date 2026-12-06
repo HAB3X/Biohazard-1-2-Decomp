@@ -110,8 +110,6 @@ s32 func_001C7230(u8 *buf, s32 len, s32 mode) {
 }
 #endif
 
-#ifdef NON_MATCHING /* about 45 differ */
-
 s32 is_idle(void);
 void func_543780(void *p);
 
@@ -122,15 +120,13 @@ extern u8 D_47BD30[];
 
 void f2_func_001AFC60(void) {
     u32 i;
-    u8 *q;
     u8 cur;
 
     if (is_idle() == 1) {
         for (i = 0; i < D_0023BE14; i++) {
-            q = D_4747E0 + i;
-            if (q[0x7545] != 0) {
+            if (D_4747E0[i + 0x7545] != 0) {
                 func_543780(D_47BD30 + i * 0x1100);
-                q[0x7545] = 0;
+                D_4747E0[i + 0x7545] = 0;
             }
         }
         return;
@@ -141,7 +137,6 @@ void f2_func_001AFC60(void) {
         D_47BD25[*(u8 *)0x4912BD] = 0;
     }
 }
-#endif
 
 #ifdef NON_MATCHING /* 23 differ: the original frame has 8 more bytes of locals before the position */
 

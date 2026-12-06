@@ -496,3 +496,238 @@ void play_descriptor2e3_turn_half_circle_and_enter_state74_candidate(DrawObjFull
         break;
     }
 }
+
+extern u8 D_006DC3C0[];
+extern u8 D_006DC220[];
+extern f32 D_00239DDC;
+
+void play_visual37_descriptorf6_at_owned_speed_then_return_base_candidate(DrawObjFull *o) {
+    if (Char_TakeMotionChange(o)) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(o);
+    } else {
+        switch (o->act[2]) {
+        case 0:
+            o->unk54F = 0x37;
+            FIELD(o, u8, 0xD10) = 1;
+            Char_SaveStart(o);
+            o->act[2]++;
+            FIELD(o, u32, 0x4E4) = 0;
+            FIELD(o, u32, 0x4E8) = 0;
+            FIELD(o, u32, 0x4EC) = 0;
+        case 1:
+            o->act[2]++;
+            or_primary_animation_track_flags_82(o);
+            Char_StartMotionRef(o, D_006DC3C0, 0.0f, 10.0f);
+            break;
+        case 2:
+            if (tick_actor_animation_tracks_candidate(o, D_00239DDC) == 1) {
+                o->act[2]++;
+            }
+            break;
+        case 3:
+        case 0xFF:
+            o->unk54F = 0;
+            o->unk548 &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+            activate_actor_animation_track_banks(o);
+            break;
+        }
+    }
+}
+
+extern u8 D_006D5820[];
+extern u8 D_006D5920[];
+
+void play_single_descriptor10_transition_then_return_primary_one_state_cd(DrawObjFull *o) {
+    o->unk54A |= 0x1F;
+    o->unkBA0 |= 0x800000;
+    o->unk31[1] = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x27;
+        FIELD(o, u8, 0xD10) = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        FIELD(o, u32, 0x4E4) = 0;
+        FIELD(o, u32, 0x4E8) = 0;
+        FIELD(o, u32, 0x4EC) = 0;
+    case 1:
+        o->act[2]++;
+        or_primary_animation_track_flags_82(o);
+        Char_StartMotionRef(o, D_006D5820, 0.0f, 10.0f);
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 0xFF:
+        or_primary_animation_track_flags_82(o);
+        o->act[0] = 1;
+        o->act[1] = 0xCD;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        break;
+    }
+}
+
+void play_numeric_action2a_descriptor_then_enter_primary_one_state_ba_on_any_tick_result(DrawObjFull *o) {
+    o->unk54A |= 0x1F;
+    o->unk31[1] = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x2A;
+        FIELD(o, u8, 0xD10) = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        FIELD(o, u32, 0x4E4) = 0;
+        FIELD(o, u32, 0x4E8) = 0;
+        FIELD(o, u32, 0x4EC) = 0;
+    case 1:
+        o->act[2]++;
+        or_primary_animation_track_flags_82(o);
+        Char_StartMotionRef(o, D_006D5920, 0.0f, 10.0f);
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f)) {
+            o->act[0] = 1;
+            o->act[1] = 0xBA;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        }
+        break;
+    }
+}
+
+extern u8 D_006DC128[];
+void create_actor_bound_callback_task_candidate(DrawObjFull *o, u8 a, s32 b);
+
+void play_descriptor2d6_with_bound_task3_and_return_base_candidate(DrawObjFull *o) {
+    o->unk54A |= 0x1F;
+    o->unkBA4 |= 0x40;
+    o->unk31[1] = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x2B;
+        FIELD(o, u8, 0xD10) = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        FIELD(o, u32, 0x4E4) = 0;
+        FIELD(o, u32, 0x4E8) = 0;
+        FIELD(o, u32, 0x4EC) = 0;
+    case 1:
+        o->act[2]++;
+        or_primary_animation_track_flags_82(o);
+        Char_StartMotionRef(o, D_006DC128, 0.0f, 20.0f);
+        activate_actor_animation_track_banks(o);
+        create_actor_bound_callback_task_candidate(o, FIELD(o, u8, 0xABB), 3);
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            o->act[2]++;
+        }
+        break;
+    case 3:
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(o);
+        break;
+    }
+}
+
+extern u8 D_006DC328[];
+extern u8 D_006DC138[];
+void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 a, s32 b);
+
+void initialize_action3b_then_play_descriptor7101a8_and_park_in_phase_three(DrawObjFull *o) {
+    o->unk54A |= 0x1C;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    o->unk31[1] = 0xFF;
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x3B;
+        FIELD(o, u8, 0xD10) = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        FIELD(o, u32, 0x4E4) = 0;
+        FIELD(o, u32, 0x4E8) = 0;
+        FIELD(o, u32, 0x4EC) = 0;
+        break;
+    case 1:
+        o->act[2]++;
+        or_primary_animation_track_flags_82(o);
+        Char_StartMotionRef(o, D_006DC328, 0.0f, 20.0f);
+        activate_actor_animation_track_banks(o);
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            o->act[2]++;
+        }
+        break;
+    case 3:
+        break;
+    }
+}
+
+void initialize_resource_flag_and_loop_descriptor64_candidate(DrawObjFull *o) {
+    o->unk54A |= 0x1F;
+    o->unkBA4 |= 0x40;
+    o->unk31[1] = 0xFF;
+    o->unk553 = 0;
+    o->unkBA0 |= 0x20000000;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x2B;
+        FIELD(o, u8, 0xD10) = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        FIELD(o, u32, 0x4E4) = 0;
+        FIELD(o, u32, 0x4E8) = 0;
+        FIELD(o, u32, 0x4EC) = 0;
+        set_resource_instance_high_flag_from_signed_byte_switch_candidate(FIELD(o, u8, 0xC7C), 0);
+    case 1:
+        o->act[2]++;
+        or_primary_animation_track_flags_82(o);
+        Char_StartMotionRef(o, D_006DC138, 0.0f, 0.0f);
+        activate_actor_animation_track_banks(o);
+        break;
+    case 2:
+        tick_actor_animation_tracks_candidate(o, 1.0f);
+        break;
+    }
+}
