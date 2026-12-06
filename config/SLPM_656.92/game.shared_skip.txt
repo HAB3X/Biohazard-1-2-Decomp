@@ -58,7 +58,6 @@ QuestNet_IsRunning  # bytes: links, but differs
 RoomLightSet_LightOff  # try.py: 3 of 33 instructions differ
 RoomLightSet_LightOn  # try.py: 9 of 84 instructions differ
 RoomLightSet_Select  # try.py: 1 of 14 instructions differ
-RoomLight_SetCurrent  # link: undefined reference to `D_00306250'
 RoomObj_AddAllCollision  # try.py: 3 of 30 instructions differ
 RoomObj_BuildBlockedGrid  # try.py: 111 of 33 instructions differ (119 here)
 RoomObj_FindById  # try.py: 2 of 22 instructions differ
@@ -67,8 +66,8 @@ RoomObj_IsAtPushSide  # try.py: 130 of 138 instructions differ (140 here)
 RoomObj_LoadGrid  # try.py: 2 of 82 instructions differ
 RoomObj_MakeThing  # try.py: 53 of 61 instructions differ (57 here)
 Scr_AllCamerasOn  # try.py: 1 of 18 instructions differ
-Scr_CameraOff  # bytes: links, but differs
-Scr_CameraOn  # bytes: links, but differs
+Scr_CameraOff  # link: multiple definition of `Scr_CameraOff'; build/SLPM_656.92/game/c/src_shared_game_scriptops.c.o:(.tex
+Scr_CameraOn  # link: multiple definition of `Scr_CameraOn'; build/SLPM_656.92/game/c/src_shared_game_scriptops.c.o:(.text
 Scr_IfAllPlayersInRoom  # bytes: links, but differs
 Scr_IfCamera  # bytes: links, but differs
 Scr_IfDifficulty  # bytes: links, but differs
@@ -82,7 +81,7 @@ Scr_IfPlayerInRoom  # bytes: links, but differs
 Scr_LoopStart  # bytes: links, but differs
 Scr_NextRoutineAndYield  # bytes: links, but differs
 Scr_ReleaseCamera  # bytes: links, but differs
-Scr_SetEnemyGroupGone  # bytes: links, but differs
+Scr_SetEnemyGroupGone  # link: multiple definition of `Scr_SetEnemyGroupGone'; build/SLPM_656.92/game/c/src_shared_game_scriptops.c
 Scr_SetExamine  # try.py: 2 of 44 instructions differ
 Scr_SetVar  # try.py: 1 of 15 instructions differ
 Scr_Skip  # try.py: 18 of 4 instructions differ (22 here)
@@ -129,7 +128,6 @@ clear_actor_c2b_and_publish_position_dependent_action_record_candidate  # try.py
 clear_actor_transient_command_and_restore_saved_word_candidate  # try.py: 16 of 17 instructions differ (18 here)
 clear_all_eight_primary_actor_slots_8700_bytes_candidate  # try.py: 1 of 5 instructions differ
 clear_contact_registry_and_auxiliary_collision_boundary_candidate  # link: uses a discarded function
-clear_control_gates_and_tail_cleanup_candidate  # link: undefined reference to `D_0048C00C'
 clear_cutscene_transition_tables_and_counts_candidate  # try.py: 8 of 22 instructions differ (17 here)
 condition_compare_indexed_actor_d18_halfword_candidate  # try.py: 6 of 59 instructions differ
 condition_compare_indexed_actor_fb0_byte_candidate  # try.py: 6 of 53 instructions differ
@@ -143,7 +141,7 @@ create_child_render_work_and_optional_parent_matrix_candidate  # try.py: 49 of 7
 create_render_work_for_resolved_resource_candidate  # link: uses a discarded function
 create_render_work_with_callback_and_owner_candidate  # bytes: links, but differs
 destroy_first_matching_inventory_content_with_class6_secondary_scan_candidate  # try.py: 65 of 24 instructions differ (68 here)
-dispatch_actor_pose_request_task_with_abort_predicate_candidate  # link: undefined reference to `D_006D5E70'
+dispatch_actor_pose_request_task_with_abort_predicate_candidate  # link: uses a discarded function
 dispatch_actor_secondary_action_immediately_candidate  # try.py: 26 of 34 instructions differ (8 here)
 dispatch_actor_secondary_table712550_and_run_internal_motion12_descriptor17_callback  # try.py: 53 of 66 instructions differ (17 here)
 dispatch_actor_snapshot_pose_policy_predicate_by_class_candidate  # link: undefined reference to `D_006DC7E0'
@@ -157,8 +155,6 @@ dispatch_scenario_phase  # try.py: 36 of 80 instructions differ (74 here)
 dispatch_scene_record_operation_by_seven_numeric_scenarios  # try.py: 45 of 40 instructions differ (53 here)
 dispatch_twenty_three_active_entity_category_callbacks_candidate  # try.py: 154 of 18 instructions differ (158 here)
 draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate  # try.py: 34 of 132 instructions differ (130 here)
-draw_difficulty_bucket_value_into_actor_owner_control_slot_candidate  # link: undefined reference to `D_0048C01A'
-draw_visible_auxiliary_actor_callbacks_and_optional_scene_attachment  # link: undefined reference to `D_0048AEA3'
 emit_model_node_audio_selected_by_kind_and_surface_table_candidate  # try.py: 35 of 16 instructions differ (35 here)
 emit_motion212_specific_frame_events_set_a_candidate  # try.py: 345 of 368 instructions differ (237 here)
 enqueue_render_work_bank_one_candidate  # bytes: links, but differs
@@ -191,9 +187,9 @@ func_005BF080  # try.py: 70 of 103 instructions differ (96 here)
 func_005D6B80  # try.py: 3 of 38 instructions differ
 func_005ED1A0  # link: uses a discarded function
 func_005F3C90  # try.py: 147 of 258 instructions differ (247 here)
-func_006200C0  # bytes: links, but differs
+func_006200C0  # link: multiple definition of `func_006200C0'; build/SLPM_656.92/game/c/src_shared_game_pools.c.o:(.text.fu
 func_00620610  # bytes: links, but differs
-func_006290E0  # bytes: links, but differs
+func_006290E0  # link: multiple definition of `func_006290E0'; build/SLPM_656.92/game/c/src_shared_game_thingmot.c.o:(.text
 func_00651040  # try.py: 4 of 39 instructions differ
 func_00651660  # try.py: 16 of 50 instructions differ (46 here)
 func_00656330  # try.py: 2 of 30 instructions differ
@@ -207,7 +203,6 @@ func_00678E60  # try.py: 259 of 264 instructions differ (261 here)
 func_00679280  # try.py: 92 of 92 instructions differ (60 here)
 func_00679370  # try.py: 39 of 37 instructions differ (46 here)
 func_00679430  # try.py: 11 of 14 instructions differ (12 here)
-func_00682750  # link: undefined reference to `D_0070BEE0'
 func_00687E90  # try.py: 19 of 31 instructions differ (34 here)
 func_0068DF20  # try.py: 29 of 30 instructions differ (25 here)
 func_0068DF90  # try.py: 64 of 85 instructions differ (87 here)
@@ -219,13 +214,13 @@ func_006B6330  # link: uses a discarded function
 func_006B9390  # try.py: 13 of 42 instructions differ (36 here)
 func_006BB450  # try.py: 1 of 35 instructions differ
 func_006BB970  # link: undefined reference to `D_0023B250'
-func_006BBB60  # bytes: links, but differs
+func_006BBB60  # link: multiple definition of `func_006BBB60'; build/SLPM_656.92/game/c/src_shared_game_thingmot.c.o:(.text
 func_006BBF30  # link: uses a discarded function
 func_006C4300  # try.py: 56 of 66 instructions differ (65 here)
 func_006C4410  # try.py: 5 of 48 instructions differ (47 here)
 func_006D36F0  # try.py: 70 of 80 instructions differ (65 here)
 func_006D3980  # try.py: 66 of 68 instructions differ (61 here)
-func_006D4380  # bytes: links, but differs
+func_006D4380  # link: multiple definition of `func_006D4380'; build/SLPM_656.92/game/c/src_shared_game_thingmot.c.o:(.text
 gate_actor_health_adjustment_and_refresh_remote_class_candidate  # try.py: 1 of 59 instructions differ
 gate_related_actor_admission_by_room_owner_authority_candidate  # try.py: 11 of 33 instructions differ (31 here)
 get_resource_template_signed_byte_a_when_flag10_candidate  # try.py: 17 of 43 instructions differ (39 here)
@@ -276,14 +271,12 @@ queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_can
 read_relative_target_bearing_or_actor_override_candidate  # link: multiple definition of `read_relative_target_bearing_or_actor_override_candidate'; build/SLPM_656.92
 read_secondary_relative_bearing_or_actor_override_candidate  # try.py: 2 of 30 instructions differ
 read_selected_active_spk_metadata_priority_or_default_99_candidate  # link: uses a discarded function
-refresh_actor_control_and_store_explicit_substate_candidate  # link: undefined reference to `D_0048C01A'
 refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate  # try.py: 53 of 82 instructions differ (78 here)
 refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate  # try.py: 5 of 82 instructions differ
 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate  # link: undefined reference to `select_nearest_same_room_flagged_actor_priority_target_candidate'
 related_actor_variant_motion_dispatch_with_class_flag_candidate  # try.py: 35 of 53 instructions differ (18 here)
 release_character_resource_record_tail_adapter_candidate  # try.py: 1 of 6 instructions differ
 request_or_release_timed_claim_slot_using_local_session_owner  # try.py: 19 of 106 instructions differ (102 here)
-request_scenario_exit_primary_c_when_control_byte_f9_set_candidate  # link: undefined reference to `D_0048BF89'
 reset_actor_contact_result_and_enqueue_collision_shape_with_cooldown_candidate  # try.py: 29 of 34 instructions differ (33 here)
 reset_actor_family_to_primary_one_with_random_idle_choice_candidate  # try.py: 28 of 60 instructions differ (64 here)
 reset_actor_progression_modifiers_for_configured_actor_count_candidate  # link: uses a discarded function
