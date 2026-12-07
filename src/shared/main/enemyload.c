@@ -528,15 +528,18 @@ void mark_null_destination_model_acquisition_with_owner_bit31_candidate(Slot1468
 
 /* Loads a model (load & 0x7F >= 2: its mesh, then its skeleton when for an object; 0x80: the _N
    variant, without one). */
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
+/* match: opt_propagation off for this function (it keeps the path and the model name in the original's registers); `alt` is
+   declared before `base`, and q is set in an if/else. */
+#pragma push
+#pragma opt_propagation off
 void populate_cached_model_geometry_and_optional_skeleton_from_amo_or_nbd_candidate(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group, Slot1468 *owner) {
     char name[0x100];
     char *path;
     char *p;
     char *q;
     u8 *buf;
-    s32 base = D_0023A0C4;
     s32 alt = (load & 0x80) != 0;
+    s32 base = D_0023A0C4;
 
     path = func_001D0960(base, id, 1, 0);
     if (path == NULL) {
@@ -547,9 +550,10 @@ void populate_cached_model_geometry_and_optional_skeleton_from_amo_or_nbd_candid
         if (p != NULL) {
             p++;
         }
-        q = p;
         if (*p == 'H') {
             q = p + 1;
+        } else {
+            q = p;
         }
         if (*q == 'E') {
             sprintf(name, D_00238138, p);
@@ -590,7 +594,7 @@ void populate_cached_model_geometry_and_optional_skeleton_from_amo_or_nbd_candid
         }
     }
 }
-#endif
+#pragma pop
 
 /* Whether two models share a part group. */
 // src: PAL-SERVER 0x001CE360 GUESS (confidence: high)

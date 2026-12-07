@@ -189,7 +189,7 @@ force_recovery_flags_play_motion_25_and_enter_state_four_eight  # try.py: 5 of 5
 func_00547A50  # try.py: 12 of 20 instructions differ (8 here)
 func_00547F30  # try.py: 112 of 120 instructions differ (8 here)
 func_005488B0  # try.py: 39 of 47 instructions differ (8 here)
-func_0055EE70  # link: first defined here
+func_0055EE70  # link: multiple definition of `func_0055EE70'; build/SLPM_656.92/game/c/src_shared_game_a_more7.c.o:(.text.
 func_0055F560  # try.py: 91 of 99 instructions differ (8 here)
 func_005719B0  # try.py: 64 of 23 instructions differ (64 here)
 func_00575030  # try.py: 34 of 42 instructions differ (31 here)
@@ -205,7 +205,6 @@ func_005B7E40  # try.py: 47 of 117 instructions differ (132 here)
 func_005BA2B0  # try.py: 1 of 56 instructions differ
 func_005BA390  # try.py: 2 of 129 instructions differ
 func_005BA9D0  # try.py: 99 of 121 instructions differ (104 here)
-func_005BCD80  # link: undefined reference to `D_00360002'
 func_005BF080  # try.py: 70 of 103 instructions differ (96 here)
 func_005CCF30  # try.py: 54 of 80 instructions differ (76 here)
 func_005D6B80  # link: multiple definition of `func_005D6B80'; build/SLPM_656.92/game/c/src_shared_game_a_more6.c.o:(.text.

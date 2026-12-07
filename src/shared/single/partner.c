@@ -2683,17 +2683,19 @@ void Char_AddExtraItem(DrawObjFull *obj, u8 slot);
 u8 Char_GetItemPlace(DrawObjFull *obj, u8 slot);
 void ItemSlot_PutAway(u8 slot);
 s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
-void func_0034B7D0(s32 a, s32 b, s32 c);
+void func_0034B7D0(s32 a, u16 b, s32 c);
 extern u16 D_0038968E[];        /* (file notes) items taken from others */
 extern u16 D_00389690[];        /* items given */
 
 /* The partner takes item (at 0) or combines it with at: from the floor or from the player who
    holds it (unkD92 says which, for the others online). */
-s32 acquire_or_replace_single_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 at);
-#ifdef NON_MATCHING   /* registers differ (187 vs 188) */
-s32 acquire_or_replace_single_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 at) {
-    u16 own = D_003967D0[item].owner;
-    s32 r = 0;
+s8 acquire_or_replace_single_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 at);
+static inline u16 U16Val(u16 v) { return v; }
+/* match: the result is an s8 (callers cast it anyway), the owner is read through U16Val (a load before the item's other
+   reads), and func_0034B7D0 takes its second argument as u16. */
+s8 acquire_or_replace_single_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 at) {
+    s8 r = 0;
+    u16 own = U16Val(D_003967D0[item].owner);
     DrawObjFull *p;
     u8 k;
 
@@ -2752,7 +2754,6 @@ s32 acquire_or_replace_single_inventory_item_candidate(DrawObjFull *obj, u8 item
     }
     return r;
 }
-#endif
 s32 acquire_single_character_six_extra_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 at);
 s32 combine_single_inventory_item_with_partner_candidate(DrawObjFull *obj, u8 item, u8 at);
 void ItemSlot_Release(u8 item, u8 who);
