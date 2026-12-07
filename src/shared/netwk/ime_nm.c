@@ -1076,3 +1076,41 @@ two:
     return 2;
 }
 #endif
+
+#ifdef NON_MATCHING   /* about 20 words off: the original sign-extends off >> 12 before the comparison and keeps off in s4, the record pointer in s5 */
+/* Moves a record out of the temporary page that is being replaced into the new page's free space. */
+// src: MH1 main/ime/ime_nm.c shift_temp
+void shift_temp(s32 off)
+{
+    u8 *dst;
+    s16 pg;
+    u8 *src;
+    NODE *nd;
+    s32 len;
+    u8 *old;
+    u8 key[0x50];
+
+    pg = off >> 12;
+    if (temp_page != pg) {
+        old = load_temp(temp_page);
+        src = old;
+        len = ELEN(old);
+        dst = alloc_record(len);
+        if (pg != temp_page) {
+            pg = src[2];
+            strncpy(key, src + 3, pg);
+            key[pg] = 0;
+            srch_node(key, pg, &nd);
+            if (nd->rec == src) {
+                nd->rec = dst;
+                len--;
+                while (len-- != 0) {
+                    *dst++ = *src++;
+                }
+                old[2] = 0;
+                clear_entid_tmp(off);
+            }
+        }
+    }
+}
+#endif

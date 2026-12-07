@@ -862,3 +862,181 @@ void actor_action_two_states0f_10_event_followup_descriptor_candidate(DrawObjFul
         break;
     }
 }
+
+/* Sends the item record's type to the actor command that handles it: 0x193 to the b6 snapshot, 0x3201 to the b8 one; returns 1 for those two.
+   match: the two commands are declared with the item index as a second argument, which the original's caller leaves in a1. */
+void set_actor_action_one_secondary_b6_snapshot_and_publish_selector_1(DrawObjFull *o, u8 id);
+void set_actor_action_one_secondary_b8_snapshot_and_publish_selector_1(DrawObjFull *o, u8 id);
+
+s32 route_two_item_record_types_to_b6_or_b8_actor_command_candidate(DrawObjFull *o, u8 id) {
+    switch (D_003967D0[id].unk6) {
+    case 0x193:
+        set_actor_action_one_secondary_b6_snapshot_and_publish_selector_1(o, id);
+        break;
+    case 0x3201:
+        set_actor_action_one_secondary_b8_snapshot_and_publish_selector_1(o, id);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+
+/* Ticks a delayed resource instance's counter (the byte at 1 is cleared first); when it reaches exactly 0 and the item slot it names is
+   active, a slot of this room (D_003065AC) without an owner gets its object made (and, if the pending flag 0x200000 was set, its area),
+   any other slot just loses the flag.
+   match: the NULL test and the active test are one `||` condition (the original's branch over a return). */
+extern u16 D_003065AC[];
+void *ItemSlot_MakeObj(ItemSlot *e);
+void ItemSlot_MakeArea(ItemSlot *e);
+
+void activate_delayed_resource_instance_only_at_exact_zero_counter_candidate(void *o) {
+    ItemSlot *s;
+    s32 n;
+
+    FIELD(o, u8, 1) = 0;
+    n = FIELD(o, s16, 0x10) - 1;
+    FIELD(o, s16, 0x10) = n;
+    if ((s16)n == 0) {
+        s = &D_003967D0[FIELD(o, u8, 0x240)];
+        if (s == NULL || s->active == 0) {
+            return;
+        }
+        if (D_003065AC[0] == (u8)s->unk1 && s->owner == 0) {
+            ItemSlot_MakeObj(s);
+            if (s->flags & 0x200000) {
+                s->flags &= ~0x200000;
+                if (s->owner == 0) {
+                    ItemSlot_MakeArea(s);
+                }
+            }
+        } else {
+            s->flags &= ~0x200000;
+        }
+    }
+}
+
+/* Adds the actor's local velocity (0xC0), turned by its three angles (0x90 to 0x94), to its position. */
+void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
+void flmatInit(f32 *m);
+
+/* match: IdF32 around the y and z velocity loads it before the position, like the original. */
+void add_rotated_local_velocity_to_pose_work_xyz(DrawObjFull *o) {
+    Mat44 m;
+    f32 v[3];
+
+    flmatInit((f32 *)&m);
+    func_00340310(FIELD(o, s16, 0x90), FIELD(o, s16, 0x92), FIELD(o, s16, 0x94), &m);
+    flvecApplyMat33(v, (f32 *)((u8 *)o + 0xC0), (f32 *)&m);
+    o->unk38[0] = o->unk38[0] + v[0];
+    o->unk38[1] += IdF32(v[1]);
+    o->unk38[2] += IdF32(v[2]);
+}
+
+/* The model node pointer of scene entity idx: from the scene pool D_00360104 (flag set) or from the model of the entity in D_0036010C
+   (0x8C bytes each), node at 0x820 + node * 4. */
+extern s32 D_00360104[];
+extern u8 D_0036010C[];
+
+void *get_scene_entity_model_node_candidate(s32 idx, s32 node, s32 flag) {
+    if (flag) {
+        idx = idx * 0x11A0;
+        return *(void **)(*(s32 *)(D_00360104[0] + idx + 0x70) + node * 4);
+    }
+    return *(void **)(*(s32 *)(*(s32 *)(D_0036010C + idx * 140) + 0x34) + node * 4 + 0x820);
+}
+
+#ifdef NON_MATCHING /* 4 words (2 with ItemSlot_PutAway(s32 i), which clashes with the u8 prototype here): the masked slot and the loaded field swap v0/v1 in the compare */
+s32 admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate(DrawObjFull *o, s32 slot);
+s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, u8 what);
+void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, s32 a, s32 b);
+
+s32 admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate(DrawObjFull *o, s32 slot) {
+    if (D_003967D0[(u8)slot].active == 0) {
+        return 1;
+    }
+    if (test_actor_flags_and_mode_specific_resource_action_blocking_candidate(o, 6)) {
+        return 1;
+    }
+    o->unkC7F = slot;
+    if ((u8)slot == o->unkC7C) {
+        ItemSlot_PutAway(slot);
+        o->unkC7C = 0;
+        o->unkCA8 = 0;
+    }
+    o->unk54F = 0x15;
+    o->act[0] = 1;
+    o->act[1] = 0x24;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    Char_SaveStart(o);
+    clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, slot);
+    return 0;
+}
+#endif
+
+#ifdef NON_MATCHING /* 8 words: the original builds the two row addresses in other registers (a0/v1 swapped) and starts the loop counter with `andi s5,zero,0xFF` */
+extern u16 D_006F1730[];
+extern u16 D_006F1770[];
+s32 lookup_actor_current_descriptor_motion_variant_entry_candidate(DrawObjFull *o, s32 id);
+u16 func_001ADEF0(s32 a);
+void *memset(void *p, s32 c, u32 n);
+
+u16 select_admitted_response_motion_avoiding_previous_candidate_from_direction_and_impact_class(DrawObjFull *o, u8 dir) {
+    u16 cand[4];
+    u8 cls;
+    u8 i;
+    u8 n;
+    u16 *ids;
+    u16 *motions;
+    u8 cnt;
+
+    if (o->act[1] == 0x40) {
+        cls = 3;
+    } else {
+        cls = FIELD(o, u8, 0x140);
+        if (FIELD(o, u8, 0x143) & 1) {
+            return 0x1049;
+        }
+    }
+    memset(cand, 0, 8);
+    n = 0;
+    ids = (u16 *)((s32)D_006F1730 + (cls << 3) + (dir << 5));
+    i = 0;
+    motions = (u16 *)((s32)D_006F1770 + (cls << 3) + (dir << 5));
+    for (; (u8)i < 4; i++) {
+        if (ids[i] != 0 && lookup_actor_current_descriptor_motion_variant_entry_candidate(o, ids[i]) != 0 && FIELD(o, u16, 0xC32) != motions[i]) {
+            cand[n++] = motions[i];
+        }
+    }
+    cnt = n;
+    if (cnt == 0) {
+        return FIELD(o, u16, 0xC32);
+    }
+    return cand[func_001ADEF0(1) % cnt];
+}
+#endif
+
+#ifdef NON_MATCHING /* 3 words: the final sum builds slot * 20 in the other register */
+typedef struct {
+    u8 key1;
+    u8 key2;
+    u16 unk2;
+    u16 offset;
+    u16 unk6;
+} RecordRow;
+
+extern RecordRow *D_0030663C[];
+
+u8 *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 slot) {
+    RecordRow *row;
+
+    for (row = D_0030663C[0]; row->key1 != 0xFF; row++) {
+        if (row->key1 == a && row->key2 == b) {
+            return (u8 *)D_0030663C[0] + row->offset + slot * 20;
+        }
+    }
+    return NULL;
+}
+
+#endif

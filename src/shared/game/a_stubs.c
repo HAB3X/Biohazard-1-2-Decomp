@@ -3,12 +3,34 @@
 
 #include "common.h"
 
-s32 optional_handler_zero_stub_a(void) {
+static s32 optional_handler_zero_stub_a(void *a, void *b) {
     return 0;
 }
 
-s32 optional_handler_zero_stub_b(void) {
+static s32 optional_handler_zero_stub_b(void *a, void *b) {
     return 0;
+}
+
+/* Runs the optional handler stub chosen by y (0: a, 1: b) when x is 0; both stubs do nothing and return 0.
+   match: the stubs are static and take the two pointers, so the dispatcher keeps them live and masks y in its own register. */
+s32 dispatch_optional_zero_stubs(void *a, void *b, u8 x, u8 y) {
+    s32 r = 0;
+
+    if (y == 0) {
+        switch (x) {
+        case 0:
+            r = optional_handler_zero_stub_a(a, b);
+            break;
+        }
+    }
+    if (y == 1) {
+        switch (x) {
+        case 0:
+            r = optional_handler_zero_stub_b(a, b);
+            break;
+        }
+    }
+    return r;
 }
 
 void effect_family_noop(void) {

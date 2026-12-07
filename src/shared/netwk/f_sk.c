@@ -14,6 +14,16 @@
 #define softkey_setup D_005DF210
 #define sk_init_mode func_00553610
 #define sk_key_repeat func_00553790
+#define sk_cursor_mv func_00553BB0
+#define sk_moji_input func_00553F30
+#define cmd_kakutei_all func_005A73C0
+#ifdef VERSION_F2
+#define yn_mask_char_check func_005556C0
+#define lit_628_0036E5C0 D_005F16A0
+#else
+#define yn_mask_char_check func_00555EB0
+#define lit_628_0036E5C0 D_005F2DC0
+#endif
 #define sk_conv_init func_005BE140
 #define kbd_wait_timer D_0023C04C
 #include "mh1/types.h"
@@ -63,7 +73,7 @@ int Softkey_free_1(void *, void *, int);
 void hk_key_f3(void *);
 void hk_key_f4(void *);
 void hk_key_space(int);
-void kbd_plt1_move(u8 *);
+void kbd_plt1_move(u8 *, int, void *);
 void kbd_reibun_input_sub(int, int, void *);
 void sk_backspace(int, int, void *);
 void sk_cmd_input(u8 *);
@@ -180,7 +190,7 @@ void disp_keybase2(f32 x, s16 y, int col);
 
 void DispSoftkeyboard(int scale);
 
-void kbd_plt1_move(u8 *c);
+void kbd_plt1_move(u8 *c, int a, void *b);
 
 extern u8 *D_0023C050;
 int strlen();
@@ -655,7 +665,295 @@ void func_005544F0(void);
 void func_00554360(s32);
 void func_005A5C10(s32);
 
-#ifdef NON_MATCHING   /* 17 words off: the original lays the countdown's else block before the body, and fills three call delay slots differently */
+#ifdef NON_MATCHING   /* 4 words off: the original sign-extends y (an s16) before it masks the two table bytes */
+extern u8 D_005E10D1[];
+
+/* Draws the box of the key the palette's cursor is on, unless the cursor is there already. */
+void func_00554D10(s32 y, s32 color, f32 x) {
+    SkQuad q;
+    u8 *w;
+    u8 a = palette_set_tbl[SKB(0x1F) * 2];
+    u8 b = D_005E10D1[SKB(0x1F) * 2];
+    SkKey *k;
+    s32 top;
+    s8 idx;
+
+    if (SKS8(0x30) == 1 && SKB(0x26) == 0 && a == SKB(0x24) && b == SKB(0x25)) {
+        return;
+    }
+    w = lpSKey;
+    top = y;
+    idx = *(s8 *)(*(u8 **)(*(u8 **)w + 8) + (a * 4 + b));
+    k = (SkKey *)(*(u8 **)(*(u8 **)w + 4) + idx * 8);
+    q.color = color;
+    q.x0 = (s32)(x + k->width * *(f32 *)(w + 0x14));
+    q.x1 = (s32)(x + *(f32 *)(w + 0x14) * (k->width + D_005DF490[k->kind][0]));
+    q.y0 = top + k->y;
+    q.y1 = top + k->y + D_005DF494[k->kind][0];
+    emit_scaled_browser_solid_rectangle_packet_with_caller_depth(&q, -0x1C);
+}
+#endif
+
+#ifdef NON_MATCHING   /* 22 words off: the original loads the keyboard pointer into v1 first, a2/a3 and the loop's temporaries shift */
+/* Moves the soft keyboard's cursor for the pad bits in k (up 0x10001, down 0x20002, left 0x40004, right 0x80008):
+   on the key grid, or through the candidate and clause cursors of the conversion; sw & 0x800 picks the clause ones. */
+// src: MH1 main/sk/sk_nm.c sk_cursor_mv
+void sk_cursor_mv(s32 k, s32 sw) {
+    s8 cur = SKS8(0x2E);
+
+    if (SKB(0x26) == 0) {
+        while (1) {
+            if (k & 0x40004) {
+                if (SKB(0x24) <= 0) {
+                    SKB(0x24) = 0x14;
+                } else {
+                    SKB(0x24)--;
+                }
+            } else if (k & 0x80008) {
+                SKB(0x24)++;
+                if (SKB(0x24) > 0x14) {
+                    SKB(0x24) = 0;
+                }
+            }
+            if (k & 0x10001) {
+                if (SKB(0x25) == 0) {
+                    SKB(0x26) = 1;
+                    SKS8(0x28) = 0;
+                    return;
+                }
+                {
+                    u8 *p = &SKB(0x25);
+                    *p = *p - 1;
+                }
+            } else if (k & 0x20002) {
+                if (SKB(0x25) == 3) {
+                    SKB(0x26) = 1;
+                    SKS8(0x28) = 0;
+                    return;
+                }
+                {
+                    u8 *p = &SKB(0x25);
+                    *p = *p + 1;
+                }
+            }
+            sk_get_key_code();
+            if (cur != SKS8(0x2E)) {
+                return;
+            }
+        }
+    } else if (SKB(0x2F) != 0) {
+        if (sw & 0x800) {
+            if (k & 0x40004) {
+                cmd_prev_bun(k, cur, lpSKey);
+            } else if (k & 0x80008) {
+                cmd_next_bun(k, cur, lpSKey);
+            }
+        } else {
+            if (k & 0x80008) {
+                hk_key_r_cursor(k, cur, lpSKey);
+            } else if (k & 0x40004) {
+                hk_key_l_cursor(k, cur, lpSKey);
+            } else if (k & 0x10001) {
+                cmd_prev_kouho(k, cur, lpSKey);
+            } else if (k & 0x20002) {
+                cmd_next_kouho(k, cur, lpSKey);
+            }
+        }
+    } else {
+        if (k & 0x10001) {
+            SKB(0x25) = 3;
+            SKB(0x26) = 0;
+            sk_get_key_code(k, cur, lpSKey);
+        } else if (k & 0x20002) {
+            SKB(0x25) = 0;
+            SKB(0x26) = 0;
+            sk_get_key_code(k, cur, lpSKey);
+        } else if (k & 0x40004) {
+            hk_key_l_cursor(k, cur, lpSKey);
+        } else if (k & 0x80008) {
+            hk_key_r_cursor(k, cur, lpSKey);
+        }
+    }
+}
+#endif
+
+/* Puts the key's character into the keyboard's text: a full-width character, or one byte, or a (han)dakuten mark joined to
+   the one before it, then sounds the reply. */
+// src: MH1 main/sk/sk_nm.c sk_moji_input (File 2 keeps MH1's mode test; File 1 dropped it and sounds other replies)
+#ifdef VERSION_F2
+/* File 2's keyboard state: from 0x1D on 4 up from MH1's, from 0x44 on 8 up */
+#define SKX(o) ((o) < 0x1D ? (o) : (o) < 0x44 ? (o) + 4 : (o) + 8)
+#define XB(o) (*(u8 *)(lpSKey + SKX(o)))
+#define XS8(o) (*(s8 *)(lpSKey + SKX(o)))
+#define XU16(o) (*(u16 *)(lpSKey + SKX(o)))
+#define XP(o) (*(u8 **)(lpSKey + SKX(o)))
+void sk_moji_input(u8 *key) {
+    char buf[4];
+    s32 n;
+    s32 added;
+    s8 dk = 0;
+    u8 m;
+    u8 *a = key;
+
+    if (sk_yn_check() != 0) {
+        if (yn_mask_char_check(a) != 0) {
+            request_bank_twelve_sound_by_event_second_entry_candidate(5);
+            return;
+        }
+    } else {
+        m = XB(0x1D);
+        switch (m) {
+        case 1:
+        case 5:
+        case 2:
+            if (*key == 0xE3) {
+                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                return;
+            }
+        }
+    }
+    if (sk_zenkaku_ck() == 0) {
+        strncpy(buf, (char *)key + 2, 1);
+        buf[1] = 0;
+        if (XB(0x158) != 0) {
+            cmd_kakutei_all();
+            sk_key_repeat(0, 0);
+        }
+ins:
+        added = kbd_insert(lpSKey + SKX(0x44), buf, XU16(0x2A), XU16(0x3A));
+        XU16(0x2A) = XU16(0x2A) + added;
+        request_bank_twelve_sound_by_event_second_entry_candidate(6);
+        goto done;
+    }
+    strncpy(buf, (char *)key + 2, 2);
+    buf[2] = 0;
+    if (strncmp(buf, lit_628_0036E5C0, 2) == 0) {
+        if (XB(0x2F) == 0) {
+            if (XB(0x158) == 0) {
+                goto ins;
+            }
+            return;
+        }
+        goto kak;
+    }
+    m = XB(0x1E);
+    if (m > 1U && m != 6) {
+        if (XB(0x1F) == 4 && (XB(0x35) & 0xF)) {
+            goto dk_;
+        }
+    } else {
+dk_:
+        n = dakuten_ck_sub(key);
+        switch (n) {
+        case 0:
+            break;
+        case 1:
+            if (dakuten_ck(ten_moji) != 0) {
+                dk = 1;
+            }
+            break;
+        case 2:
+            if (dakuten_ck(maru_moji) != 0) {
+                dk = 1;
+            }
+            break;
+        }
+    }
+    if (dk == 0) {
+        if (XB(0x2F) != 0) {
+kak:
+            cmd_kakutei_all();
+            sk_key_repeat(0, 0);
+        } else {
+            added = kbd_insert(lpSKey + SKX(0x158), buf, XU16(0x2C), 0x48);
+            XU16(0x2C) = XU16(0x2C) + added;
+        }
+    }
+    request_bank_twelve_sound_by_event_second_entry_candidate(6);
+done:
+    if (added != 0) {
+        XS8(0x28) = 0;
+    }
+    XS8(0x29) = *(XP(0) + 0x10) & 0x7F;
+}
+#else
+void sk_moji_input(u8 *key) {
+    char buf[4];
+    s32 n;
+    s32 added;              /* never set on the path that applies a dakuten mark: the original reads it as it is */
+    s8 dk = 0;
+    u8 m;
+    u8 *a = key;
+
+    if (sk_yn_check() != 0) {
+        if (yn_mask_char_check(a) != 0) {
+            request_bank_twelve_sound_by_event_second_entry_candidate(5);
+            return;
+        }
+    }
+    if (sk_zenkaku_ck() == 0) {
+        strncpy(buf, (char *)key + 2, 1);
+        buf[1] = 0;
+        if (SKB(0x158) != 0) {
+            cmd_kakutei_all();
+            sk_key_repeat(0, 0);
+        }
+ins:
+        added = kbd_insert(lpSKey + SKO(0x44), buf, SKU16(0x2A), SKU16(0x3A));
+        SKU16(0x2A) = SKU16(0x2A) + added;
+        request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x40);
+        goto done;
+    }
+    strncpy(buf, (char *)key + 2, 2);
+    buf[2] = 0;
+    if (strncmp(buf, lit_628_0036E5C0, 2) == 0) {
+        if (SKB(0x158) == 0) {
+            goto ins;
+        }
+        return;
+    }
+    m = SKB(0x1E);
+    if (m > 1U && m != 6) {
+        if (SKB(0x1F) == 4 && (SKB(0x35) & 0xF)) {
+            goto dk_;
+        }
+    } else {
+dk_:
+        n = dakuten_ck_sub(key);
+        switch (n) {
+        case 0:
+            break;
+        case 1:
+            if (dakuten_ck(ten_moji) != 0) {
+                dk = 1;
+            }
+            break;
+        case 2:
+            if (dakuten_ck(maru_moji) != 0) {
+                dk = 1;
+            }
+            break;
+        }
+    }
+    if (dk == 0) {
+        if (SKB(0x2F) != 0) {
+            cmd_kakutei_all();
+            sk_key_repeat(0, 0);
+        } else {
+            added = kbd_insert(lpSKey + SKO(0x158), buf, SKU16(0x2C), 0x2C);
+            SKU16(0x2C) = SKU16(0x2C) + added;
+        }
+    }
+    request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x40);
+done:
+    if (added != 0) {
+        SKS8(0x28) = 0;
+    }
+    SKS8(0x29) = *(SKP(0) + 0x10) & 0x7F;
+}
+#endif
+
+#ifdef NON_MATCHING   /* 4 words off: three call delay slots are filled differently (move a0,a2 sits in the other slot) */
 /* The keyboard's per-frame step (MH1's SoftKeyboard_move, as sk_nm.c has it: Outbreak sounds its replies with
    request_bank_twelve_sound... and ends with a call to func_001B5F90). */
 // src: MH1 sk/sk_nm.c SoftKeyboard_move
@@ -696,7 +994,7 @@ s8 func_00553820(char *out, s32 sw, s32 hold) {
                 case 0:
                     break;
                 case 1:
-                    kbd_plt1_move(c);
+                    kbd_plt1_move(c, f, c);
                     break;
                 case 2:
                     switch (c[3]) {

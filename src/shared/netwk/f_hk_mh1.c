@@ -133,7 +133,7 @@ extern u8 *D_0023C050;
 
 /* The keyboard's other-kana button: swaps the page between its two halves (page ^ 8) where flag word 0x24 allows,
    or picks the first allowed one. */
-void func_005A5DE0(void) {
+void func_005A5DE0() {
     s32 flags;
 
     switch (D_0023C050[0x22]) {
@@ -219,7 +219,7 @@ static inline void ConvertHira(void) {
 }
 
 /* The keyboard's hiragana button. */
-void func_005A6180(void) {
+void func_005A6180() {
     s32 se = 5;
     s32 n;
 
@@ -251,7 +251,7 @@ sound:
 }
 
 /* Turns what is being typed into katakana: at full width, first takes in the longer candidates. */
-void func_005A6340(void) {
+void func_005A6340() {
     s32 se = 5;
     s32 n;
 
@@ -300,7 +300,7 @@ void func_005BEBA0(void);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 extern u8 *D_0023C050;
 
-void func_005A6570(void) {
+void func_005A6570() {
     s32 se = 5;
 
     if (D_0023C050[0x33] == 0 && D_0023C050[0x15C] != 0) {
@@ -383,7 +383,7 @@ static inline s32 CursorBefore(u16 pos, u8 *text) {
 }
 
 /* The keyboard's cursor right: moves along the text, or while converting lengthens the clause. */
-void func_005A6760(void) {
+void func_005A6760() {
     s32 n;
 
     if (func_005A66F0() == 1) {
@@ -428,7 +428,7 @@ void func_005A6760(void) {
 }
 
 /* The keyboard's cursor left: moves back along the text, or while converting shortens the clause. */
-void func_005A6910(void) {
+void func_005A6910() {
     s32 n;
 
     if (func_005A66F0() == 1) {
@@ -472,7 +472,7 @@ void func_005A6910(void) {
     }
 }
 
-void func_005A6A90(void) {
+void func_005A6A90() {
     if (func_005A66F0() == 1) {
         func_005A65E0(2);
     } else if (D_0023C050[0x33] != 0) {
@@ -483,7 +483,7 @@ void func_005A6A90(void) {
 
 void func_005BED10(void);
 
-void func_005A6AF0(void) {
+void func_005A6AF0() {
     if (func_005A66F0() == 1) {
         func_005A65E0(3);
     } else if (D_0023C050[0x33] != 0) {
@@ -514,7 +514,7 @@ void sk_set_yn_kigou_f(void);
 
 /* The keyboard's page switch: with func_005A5B00 runs func_005A5B40; else, unless on page 6 or flagged (0x24 bits 1
    and 2), goes to page 1 while func_005A5B10, back to page 0 otherwise. */
-void func_005A6B50(void) {
+void func_005A6B50() {
     if (func_005A5B00()) {
         func_005A5B40();
         request_bank_twelve_sound_by_event_second_entry_candidate(1);
@@ -547,7 +547,7 @@ void func_005A6B50(void) {
 }
 
 /* The keyboard's decide button. */
-void func_005A6C60(void) {
+void func_005A6C60() {
     if (sk_yn_check() == 1 && (s8)D_0023C050[0x3A] == 0) {
         func_005A6D40();
         return;
@@ -573,7 +573,7 @@ void func_005A6C60(void) {
     }
 }
 
-void func_005A6D40(void) {
+void func_005A6D40() {
     if (sk_zenkaku_ck() != 0 && D_0023C050[BY_GAME(0x15C, 0x160)] != 0) {
         request_bank_twelve_sound_by_event_second_entry_candidate(1);
         if (D_0023C050[0x33] == 0) {
@@ -821,7 +821,7 @@ void func_00555560(u8 *, u8 *);
 void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(s32, s32);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 
-#ifdef NON_MATCHING   /* register numbers only (about 69 words off): the original keeps lpSKey in v1 and numbers the range-test temporaries and case constants from a1 */
+#ifdef NON_MATCHING   /* register numbers only (25 words off, the instruction count is right): the original keeps lpSKey in v1 and numbers the range-test temporaries and case constants from a1 */
 /* A key of the hard (USB) keyboard was typed: the keys that edit or move go to their own handler (MH1's hk_kbd_input), the
    enter key presses the key under the soft keyboard's cursor, any other key is typed. */
 // src: MH1 hk/hk_nm.c hk_kbd_input
@@ -838,7 +838,7 @@ void func_005A51C0(void) {
     }
     k = lpSKey;
     code = k[SKO(BY_GAME(0x660, 0x664))];
-    if (code < 4 || (code >= 0x41 && code < 0x49) || (code >= 0x53 && code < 0x87) || code >= 0x8C) {
+    if (code < 4 || (code >= 0x41 && code <= 0x48) || (code >= 0x53 && code <= 0x86) || code >= 0x8C) {
         return;
     }
     switch (code) {
@@ -879,23 +879,23 @@ void func_005A51C0(void) {
     case 0x2F: func_005A5D40(code, 0x2F); return;
     case 0x30: func_005A5D90(code, 0x30); return;
     case 0x35: func_005A6E50(code, 0x35); return;
-    case 0x39: ((void (*)(u8, s32))func_005A5DE0)(code, 0x39); return;
+    case 0x39: func_005A5DE0(code, 0x39); return;
     case 0x3A: func_005A5FC0(code, 0x3A); return;
     case 0x3B: func_005A6000(code, 0x3B); return;
     case 0x3C: func_005A6040(code, 0x3C); return;
     case 0x3D: func_005A60E0(code, 0x3D); return;
-    case 0x3F: ((void (*)(u8, s32))func_005A6180)(code, 0x3F); return;
-    case 0x40: ((void (*)(u8, s32))func_005A6340)(code, 0x40); return;
+    case 0x3F: func_005A6180(code, 0x3F); return;
+    case 0x40: func_005A6340(code, 0x40); return;
     case 0x4A: func_005A6450(code, 0x4A); return;
     case 0x4C: func_005A6490(code, 0x4C); return;
-    case 0x4D: ((void (*)(u8, s32))func_005A6570)(code, 0x4D); return;
-    case 0x4F: ((void (*)(u8, s32))func_005A6760)(code, 0x4F); return;
-    case 0x50: ((void (*)(u8, s32))func_005A6910)(code, 0x50); return;
-    case 0x51: ((void (*)(u8, s32))func_005A6AF0)(code, 0x51); return;
-    case 0x52: ((void (*)(u8, s32))func_005A6A90)(code, 0x52); return;
-    case 0x88: ((void (*)(u8, s32))func_005A6B50)(code, 0x88); return;
-    case 0x8A: ((void (*)(u8, s32))func_005A6C60)(code, 0x8A); return;
-    case 0x8B: ((void (*)(u8, s32))func_005A6D40)(code, 0x8B); return;
+    case 0x4D: func_005A6570(code, 0x4D); return;
+    case 0x4F: func_005A6760(code, 0x4F); return;
+    case 0x50: func_005A6910(code, 0x50); return;
+    case 0x51: func_005A6AF0(code, 0x51); return;
+    case 0x52: func_005A6A90(code, 0x52); return;
+    case 0x88: func_005A6B50(code, 0x88); return;
+    case 0x8A: func_005A6C60(code, 0x8A); return;
+    case 0x8B: func_005A6D40(code, 0x8B); return;
     default:
         func_00553EA0(*(u8 **)(k + 8));
         break;
