@@ -165,7 +165,8 @@ s32 Talk_CheckInput(DrawObjFull *p) {
 
 /* Each frame: our player (online: each) asks to talk or not (a computer partner by its unk1098),
    then the kind-3 entries, every character's talking, and the speeches. */
-#ifdef NON_MATCHING /* first draft; File 1: 102 instructions differ (original: 146), File 2: 154 instructions differ (original: 203) */
+#pragma push
+#pragma optimization_level 4
 void Talk_Update(void) {
     DrawObjFull *p;
     Npc *n;
@@ -216,7 +217,7 @@ void Talk_Update(void) {
     Speech_UpdateAll();
     Talk_CountSaid();
 }
-#endif
+#pragma pop
 
 /* The one talking (which: 1 the player, 2 the NPC) as model, when its 0xDC7 >= 0 is a. */
 void *Talk_FindTalker(s32 a, s32 model, s32 which) {
