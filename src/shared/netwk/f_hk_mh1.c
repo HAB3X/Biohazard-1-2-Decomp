@@ -792,3 +792,113 @@ void func_005A7610(void) {
         request_bank_twelve_sound_by_event_second_entry_candidate(0);
     }
 }
+
+void func_005A5B60();
+void func_005A5B70();
+void func_005A5CA0();
+void func_005A5D40();
+void func_005A5D90();
+void func_005A6E50();
+void func_005A5FC0();
+void func_005A6000();
+void func_005A6040();
+void func_005A60E0();
+void func_005A6340();
+void func_005A6450();
+void func_005A6490();
+void func_005A6570();
+void func_005A6760();
+void func_005A6910();
+void func_005A6AF0();
+void func_005A6B50();
+void func_005A6C60();
+void func_005A6D40();
+void func_005A5C10();
+void func_00553380(void *, void *, int);
+void func_00553EA0(u8 *);
+void func_005544F0(void);
+void func_00555560(u8 *, u8 *);
+void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(s32, s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+
+#ifdef NON_MATCHING   /* register numbers only (about 69 words off): the original keeps lpSKey in v1 and numbers the range-test temporaries and case constants from a1 */
+/* A key of the hard (USB) keyboard was typed: the keys that edit or move go to their own handler (MH1's hk_kbd_input), the
+   enter key presses the key under the soft keyboard's cursor, any other key is typed. */
+// src: MH1 hk/hk_nm.c hk_kbd_input
+void func_005A51C0(void) {
+    s32 moved = 0;
+    u8 code;
+    u8 *c;
+    u8 *k;
+
+    SKS8(BY_GAME(0x26, 0x2A)) = 1;
+    if (SKS8(BY_GAME(0x30, 0x34)) != 0) {
+        sk_skb_kill(1);
+        func_005A5B60();
+    }
+    k = lpSKey;
+    code = k[SKO(BY_GAME(0x660, 0x664))];
+    if (code < 4 || (code >= 0x41 && code < 0x49) || (code >= 0x53 && code < 0x87) || code >= 0x8C) {
+        return;
+    }
+    switch (code) {
+    case 0x3E:
+    case 0x49:
+    case 0x4B:
+    case 0x4E:
+        return;
+    case 0x28:
+        if ((s8)k[SKO(BY_GAME(0x36, 0x3A))] != 0) {
+            func_005A7610();
+            moved = 1;
+        } else if (func_005A66F0() == 1) {
+            c = SKP(8);
+            if (c[2] == 1) {
+                func_00555560(c, lpSKey);
+                moved = 1;
+            } else if (SKB(BY_GAME(0x1F, 0x23)) == 4) {
+                func_00553380(lpSKey + SKO(BY_GAME(0x44, 0x48)), lpSKey + SKO(BY_GAME(0x2A, 0x2E)), c[3]);
+            } else {
+                kbd_reibun_input_sub(c, lpSKey);
+            }
+        } else {
+            func_005544F0();
+        }
+        if (moved == 0) {
+            if (SKS8(BY_GAME(0x32, 0x36)) != 0) {
+                request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x40);
+                return;
+            }
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            return;
+        }
+        return;
+    case 0x29: func_005A5B70(code, 0x29); return;
+    case 0x2A: func_005A5CA0(code, 0x2A); return;
+    case 0x2C: func_005A5C10(0, 0x2C); return;
+    case 0x2F: func_005A5D40(code, 0x2F); return;
+    case 0x30: func_005A5D90(code, 0x30); return;
+    case 0x35: func_005A6E50(code, 0x35); return;
+    case 0x39: ((void (*)(u8, s32))func_005A5DE0)(code, 0x39); return;
+    case 0x3A: func_005A5FC0(code, 0x3A); return;
+    case 0x3B: func_005A6000(code, 0x3B); return;
+    case 0x3C: func_005A6040(code, 0x3C); return;
+    case 0x3D: func_005A60E0(code, 0x3D); return;
+    case 0x3F: ((void (*)(u8, s32))func_005A6180)(code, 0x3F); return;
+    case 0x40: ((void (*)(u8, s32))func_005A6340)(code, 0x40); return;
+    case 0x4A: func_005A6450(code, 0x4A); return;
+    case 0x4C: func_005A6490(code, 0x4C); return;
+    case 0x4D: ((void (*)(u8, s32))func_005A6570)(code, 0x4D); return;
+    case 0x4F: ((void (*)(u8, s32))func_005A6760)(code, 0x4F); return;
+    case 0x50: ((void (*)(u8, s32))func_005A6910)(code, 0x50); return;
+    case 0x51: ((void (*)(u8, s32))func_005A6AF0)(code, 0x51); return;
+    case 0x52: ((void (*)(u8, s32))func_005A6A90)(code, 0x52); return;
+    case 0x88: ((void (*)(u8, s32))func_005A6B50)(code, 0x88); return;
+    case 0x8A: ((void (*)(u8, s32))func_005A6C60)(code, 0x8A); return;
+    case 0x8B: ((void (*)(u8, s32))func_005A6D40)(code, 0x8B); return;
+    default:
+        func_00553EA0(*(u8 **)(k + 8));
+        break;
+    }
+}
+#endif

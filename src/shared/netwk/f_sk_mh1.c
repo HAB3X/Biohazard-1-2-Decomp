@@ -47,6 +47,92 @@ static s8 sk_zen_han_check(u8 a) {
 
 int palette_ng_sub(int pal, u8 *f, u8 *e);
 
+#ifdef NON_MATCHING   /* about 80 words off: the original keeps the switch value (andi v1) apart from the default value (andi t2); MH1 keeps this function as raw bytes too */
+/* The software keyboard's palette check (MH1 keeps this one as raw bytes): palette pal may be entered when the
+   allowed-palettes word (lpSKey + 0x24) has its bit and the bits of the palettes tied to it (pal | 8, pal + 5,
+   pal + 13, or the same one); *f gets pal and *e the first palette in the chain that is not allowed. */
+int palette_ng_sub(int pal, u8 *f, u8 *e) {
+    u8 dummy;
+    u8 a;
+    u8 b;
+    u8 c;
+    u8 d;
+    s32 mask;
+
+    if (f == 0) {
+        f = &dummy;
+    } else if ((u8)pal == *f) {
+        return 0;
+    }
+    if (e == 0) {
+        e = &dummy;
+    }
+    c = pal;
+    switch ((u8)pal) {
+    case 0:
+        d = b = c = (u8)pal;
+        a = (u8)pal | 8;
+        break;
+    case 1:
+        a = (u8)pal | 8;
+        d = b = (u8)pal + 5;
+        c = (u8)pal + 13;
+        break;
+    case 2:
+        b = (u8)pal + 5;
+        d = 0x10;
+        a = (u8)pal | 8;
+        c = (u8)pal + 13;
+        break;
+    case 3:
+        a = c = (u8)pal;
+        d = b = (u8)pal + 8;
+        break;
+    case 4:
+        if (*(s32 *)(*(u8 **)(lpSKey + 0x10) + 0x20) == 0) {
+            return 1;
+        }
+        goto plain;
+    case 5:
+        if (*(s32 *)(*(u8 **)(lpSKey + 0x10) + 0x28) == 0) {
+            return 1;
+        }
+    plain:
+        c = pal;
+    default:
+        a = d = b = c;
+        break;
+    }
+    mask = *(s32 *)(lpSKey + 0x24);
+    if (!(mask & (1 << (u8)pal))) {
+        *f = pal;
+        *e = pal;
+        return 0;
+    }
+    if (!(mask & (1 << a))) {
+        *f = pal;
+        *e = a;
+        return 0;
+    }
+    if (!(mask & (1 << b))) {
+        *f = pal;
+        *e = b;
+        return 0;
+    }
+    if (!(mask & (1 << c))) {
+        *f = pal;
+        *e = c;
+        return 0;
+    }
+    if (!(mask & (1 << d))) {
+        *f = pal;
+        *e = d;
+        return 0;
+    }
+    return 1;
+}
+#endif
+
 // src: MH1 0x00262350
 int palette_ng_sub2(p, f, e)
 int p;

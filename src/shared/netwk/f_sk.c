@@ -56,18 +56,18 @@ void sk_disp_palette_set(void);
 void sk_palette_cursor_set(void);
 void sk_set_yn_kigou_f(void);
 int sk_zenkaku_ck();
-s16 sk_key_repeat(s16, s16);
+s32 sk_key_repeat(s32, s32);
 void sk_init_mode(u8);
 void HardKeyboard_move(void);
 int Softkey_free_1(void *, void *, int);
 void hk_key_f3(void *);
 void hk_key_f4(void *);
 void hk_key_space(int);
-void kbd_plt1_move(u8 *, int, void *);
+void kbd_plt1_move(u8 *);
 void kbd_reibun_input_sub(int, int, void *);
 void sk_backspace(int, int, void *);
 void sk_cmd_input(u8 *);
-void sk_cursor_mv(s16, s16);
+void sk_cursor_mv(s32, s32);
 void sk_henkan_sub(void *, int, void *);
 void sk_pltchange(int);
 void sk_speaking(int, int, void *);
@@ -146,11 +146,11 @@ void SoftKeyboard_init(void);
 
 void sk_init_mode(u8 mode);
 
-s16 sk_key_repeat(s16 now, s16 hold);
+s32 sk_key_repeat(s32 now, s32 hold);
 
-s8 SoftKeyboard_move(char *out, s16 sw, s16 hold);
+s8 func_00553820(char *out, s32 sw, s32 hold);
 
-void sk_cursor_mv(s16 k, s16 sw);
+void sk_cursor_mv(s32 k, s32 sw);
 
 void sk_cmd_input(u8 *key);
 
@@ -180,7 +180,7 @@ void disp_keybase2(f32 x, s16 y, int col);
 
 void DispSoftkeyboard(int scale);
 
-void kbd_plt1_move(u8 *c, int a, void *b);
+void kbd_plt1_move(u8 *c);
 
 extern u8 *D_0023C050;
 int strlen();
@@ -648,3 +648,122 @@ void func_00555560(u8 *c) {
     }
     request_bank_twelve_sound_by_event_second_entry_candidate(1);
 }
+
+void sk_cursor_mv_hold(s32, s32);
+void func_005A5140(void);
+void func_005544F0(void);
+void func_00554360(s32);
+void func_005A5C10(s32);
+
+#ifdef NON_MATCHING   /* 17 words off: the original lays the countdown's else block before the body, and fills three call delay slots differently */
+/* The keyboard's per-frame step (MH1's SoftKeyboard_move, as sk_nm.c has it: Outbreak sounds its replies with
+   request_bank_twelve_sound... and ends with a call to func_001B5F90). */
+// src: MH1 sk/sk_nm.c SoftKeyboard_move
+s8 func_00553820(char *out, s32 sw, s32 hold) {
+    s32 k;
+    u8 f;
+    u8 *c;
+
+    SKU16(0x18)++;
+    SKB(BY_GAME(0x28, 0x2C))++;
+    if (kbd_wait_timer <= 0) {
+        kbd_wait_timer = 0;
+        func_005A5140();
+        k = sk_key_repeat(sw, hold);
+        if (k != 0 && SKS8(BY_GAME(0x30, 0x34)) == 0) {
+            sk_skb_exec();
+            sk_key_repeat(0, 0);
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            return 0;
+        }
+        if (k & 0xF000F) {
+            sk_cursor_mv(k, sw);
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        }
+        if (k & 0x20) {
+            f = SKB(BY_GAME(0x2F, 0x33));
+            c = SKP(8);
+            if (f == 0) {
+                if (*(u16 *)(c + 2) == 0) {
+                    request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                } else {
+                    u8 t = c[2];
+                    switch (t) {
+                    case 0:
+                        break;
+                    case 1:
+                        kbd_plt1_move(c);
+                        break;
+                    case 2:
+                        switch (c[3]) {
+                        case 0:
+                            func_00554360(1);
+                            break;
+                        case 1:
+                            if (f != 0) {
+                                sk_cmd_input(c);
+                            } else {
+                                sk_henkan_sub(c, f, c);
+                            }
+                            break;
+                        case 3:
+                            func_005544F0();
+                            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                            break;
+                        }
+                        break;
+                    case 3:
+                        kbd_reibun_input_sub(t, f, c);
+                        break;
+                    case 4:
+                        Softkey_free_1(lpSKey + SKO(BY_GAME(0x44, 0x48)), lpSKey + SKO(BY_GAME(0x2A, 0x2E)), c[3]);
+                        break;
+                    }
+                }
+            } else {
+                sk_cmd_input(c);
+                SKB(BY_GAME(0x28, 0x2C)) = 0;
+            }
+        } else {
+            if (hold & 0x8000) {
+                func_005544F0();
+                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            } else if (k & 0x10) {
+                func_00554360(0);
+            } else if (hold & 0x100) {
+                func_005A5C10(1);
+                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            } else if (hold & 0x200) {
+                func_005544F0();
+                request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x40);
+            } else if (SKB(BY_GAME(0x2F, 0x33)) == 0) {
+                if (k & 0x400) {
+                    sk_pltchange(0);
+                } else if (k & 0x40) {
+                    sk_daisyo_chg();
+                } else if (k & 0x80) {
+                    sk_zen_han_chg();
+                }
+            }
+        }
+        if (SKS8(BY_GAME(0x32, 0x36)) != 0) {
+            if (SKS8(BY_GAME(0x32, 0x36)) == 1) {
+                strcpy(out, (char *)lpSKey + SKO(BY_GAME(0x44, 0x48)));
+            }
+            if (SKB(BY_GAME(0x1D, 0x21)) == 0xB) {
+                SKS8(BY_GAME(0x32, 0x36)) = 0;
+                SKB(BY_GAME(0x28, 0x2C)) = 0;
+                SKS16(BY_GAME(0x2C, 0x30)) = 0;
+                SKS32(BY_GAME(0x3C, 0x40)) = 0;
+                SKS16(BY_GAME(0x2A, 0x2E)) = 0;
+                SKS8(BY_GAME(0x44, 0x48)) = 0;
+                sk_conv_init(out);
+            }
+        }
+        func_001B5F90(0);
+        return SKS8(BY_GAME(0x32, 0x36));
+    }
+    kbd_wait_timer--;
+    return 0;
+}
+#endif

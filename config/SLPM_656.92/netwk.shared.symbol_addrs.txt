@@ -3868,6 +3868,10 @@ func_005BDD00 = 0x005B60A0;
 // File 2 twins found by aligning the two games' code (online branch)
 start_ADXT_archive_member_and_unpause_engine_channel_candidate = 0x001B98E0;
 D_0023C200 = 0x0024B4B8;
+D_0023C038 = 0x0024B2FC;
+D_0023C03A = 0x0024B2FE;
+D_0023C03C = 0x0024B300;
+D_0023C03E = 0x0024B302;
 func_00540F30 = 0x00544FF0; // type:func
 func_00542E90 = 0x005461E0; // type:func
 func_0054D9A0 = 0x0054C9B0; // type:func

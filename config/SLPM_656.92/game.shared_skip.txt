@@ -119,6 +119,7 @@ allocate_actor_owned_surface_effect_from_mode_table_candidate  # try.py: 44 of 4
 allocate_eight_moving_work_variants_only_in_scenario1_room17  # link: multiple definition of `allocate_eight_moving_work_variants_only_in_scenario1_room17'; build/SLPM_65
 apply_actor_damage_and_classify_authorized_death_or_accumulated_response_candidate  # try.py: 81 of 93 instructions differ (64 here)
 apply_model_style_override_and_advance_interaction_records_candidate  # try.py: 81 of 83 instructions differ (70 here)
+apply_owned_resource_effect_by_exact_template_mask_candidate  # try.py: 79 of 102 instructions differ (106 here)
 apply_signal_dependent_small_health_reduction_or_cycle_timeout_partner_release  # try.py: 13 of 69 instructions differ
 bind_effect_resource_id_model_index_and_selected_variant  # try.py: 2 of 33 instructions differ
 blend_motion_when_requested_differs_but_write_current_id_to520_candidate  # link: uses a discarded function

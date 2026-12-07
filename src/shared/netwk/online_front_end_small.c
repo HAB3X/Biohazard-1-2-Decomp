@@ -2069,6 +2069,171 @@ s32 cursor_nav_short(s16 *cursor, s32 max, s32 which) {
     return 0;
 }
 
+extern u16 D_0023C038;
+extern u16 D_0023C03A;
+extern u16 D_0023C03C;
+extern u16 D_0023C03E;
+extern u8 D_0062DCE8[];
+extern u8 D_0062DCEB[];
+s32 test_requested_held_menu_input_mask();
+s32 input_pressed(s32);
+void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+
+/* match: the locals are declared in the order the registers want (found by search), the repeat counter is read into a u16 local
+   (the original masks it), and the two step blocks follow the key tests in the order forward, back. */
+/* cursor_nav_byte with auto repeat: a fresh press waits 0x14 frames, a held one steps every 10 (D_0023C038 counts
+   the up and down axis, D_0023C03A the other). */
+s32 func_00543610(s8 *cursor, s8 max, s32 which) {
+    u8 axis = which;
+    u16 *rep;
+    u16 t;
+    s32 back;
+    s32 forward;
+    s32 backKey;
+    s32 forwardKey;
+
+    if ((axis == 0) | (axis == 2)) {
+        back = 0x10001;
+        forward = 0x20002;
+        backKey = 0x52;
+        forwardKey = 0x51;
+        rep = &D_0023C038;
+    } else {
+        back = 0x40004;
+        forward = 0x80008;
+        backKey = 0x50;
+        forwardKey = 0x4F;
+        rep = &D_0023C03A;
+    }
+    if (input_pressed(back) != 0 || D_0062DCEA[0] == backKey) {
+        *rep = 0x14;
+        goto stepBack;
+    }
+    if (input_pressed(forward) != 0 || D_0062DCEA[0] == forwardKey) {
+        *rep = 0x14;
+        goto stepForward;
+    }
+    if ((t = *rep) != 0) {
+        *rep = t - 1;
+        return 0;
+    }
+    if (test_requested_held_menu_input_mask(back) != 0 || D_0062DCE8[0] == backKey) {
+        *rep = 10;
+        goto stepBack;
+    }
+    if (test_requested_held_menu_input_mask(forward) != 0 || D_0062DCE8[0] == forwardKey) {
+        *rep = 10;
+        goto stepForward;
+    }
+    return 0;
+stepForward:
+    if (axis < 2) {
+        if (*cursor == (u8)max) {
+            *cursor = 0;
+        } else {
+            (*cursor)++;
+        }
+    } else {
+        if (*cursor == (u8)max) {
+            return 0;
+        }
+        (*cursor)++;
+    }
+    request_bank_twelve_sound_by_event_second_entry_candidate(0);
+    return 1;
+stepBack:
+    if (axis < 2) {
+        if (*cursor == 0) {
+            *cursor = max;
+        } else {
+            (*cursor)--;
+        }
+    } else {
+        if (*cursor == 0) {
+            return 0;
+        }
+        (*cursor)--;
+    }
+    request_bank_twelve_sound_by_event_second_entry_candidate(0);
+    return 1;
+}
+
+s32 func_00543840(s8 *cursor, s8 max, s32 which) {
+    u8 axis = which;
+    u16 *rep;
+    u16 t;
+    s32 back;
+    s32 forward;
+    s32 backKey;
+    s32 forwardKey;
+
+    if ((axis == 0) | (axis == 2)) {
+        back = 0x10001;
+        forward = 0x20002;
+        backKey = 0x52;
+        forwardKey = 0x51;
+        rep = &D_0023C03C;
+    } else {
+        back = 0x40004;
+        forward = 0x80008;
+        backKey = 0x50;
+        forwardKey = 0x4F;
+        rep = &D_0023C03E;
+    }
+    if (input_pressed(back) != 0 || D_0062DCEA[0] == backKey || (D_0062DCEA[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
+        *rep = 0x14;
+        goto stepBack;
+    }
+    if (input_pressed(forward) != 0 || D_0062DCEA[0] == forwardKey || D_0062DCEA[0] == 0x2B) {
+        *rep = 0x14;
+        goto stepForward;
+    }
+    if ((t = *rep) != 0) {
+        *rep = t - 1;
+        return 0;
+    }
+    if (test_requested_held_menu_input_mask(back) != 0 || D_0062DCE8[0] == backKey
+        || (D_0062DCE8[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
+        *rep = 10;
+        goto stepBack;
+    }
+    if (test_requested_held_menu_input_mask(forward) != 0 || D_0062DCE8[0] == forwardKey || D_0062DCE8[0] == 0x2B) {
+        *rep = 10;
+        goto stepForward;
+    }
+    return 0;
+stepForward:
+    if (axis < 2) {
+        if (*cursor == (u8)max) {
+            *cursor = 0;
+        } else {
+            (*cursor)++;
+        }
+    } else {
+        if (*cursor == (u8)max) {
+            return 0;
+        }
+        (*cursor)++;
+    }
+    request_bank_twelve_sound_by_event_second_entry_candidate(0);
+    return 1;
+stepBack:
+    if (axis < 2) {
+        if (*cursor == 0) {
+            *cursor = max;
+        } else {
+            (*cursor)--;
+        }
+    } else {
+        if (*cursor == 0) {
+            return 0;
+        }
+        (*cursor)--;
+    }
+    request_bank_twelve_sound_by_event_second_entry_candidate(0);
+    return 1;
+}
+
 extern u16 D_0023C040;
 s32 test_requested_held_menu_input_mask();
 s32 input_pressed(s32);
