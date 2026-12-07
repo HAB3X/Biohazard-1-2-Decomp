@@ -1,0 +1,241 @@
+/* GAME.BIN (both games): actor and route-record functions, File 1 addresses 0x66xxxx to 0x69xxxx. */
+
+#include "common.h"
+#include "ver.h"
+#include "thing.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    s16 unk10;
+    u8 pad12[4];
+    s16 unk16;
+    u8 unk18;
+} RouteEdgeWork;
+
+s8 *lookup_record_route_sequence_for_type_bank_and_selector_candidate(u8 *rec);
+void clear_record_route_cursor_and_publish_ff_candidate(u8 *rec);
+s8 find_signed_byte_in_negative_terminated_route_sequence_candidate(s8 room, s8 *list);
+void build_previous_current_next_route_node_triplet_candidate(u8 *o, s8 *ring, s8 at, s8 *out);
+s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
+s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
+void seed_record_route_work_timer_from_ten_times_parameter_candidate(u8 *rec, u8 *place);
+void write_record_xyz2a40_with_optional_type4f_event_candidate(u8 *rec, f32 *pos, s32 a, s32 b);
+
+typedef struct {
+    u8 pad0[0xBA0];
+    u8 sel;
+    u8 padBA1[0xBF8 - 0xBA1];
+    s16 tab[1][10];
+} RouteTabView;
+
+void save_actor_6c_state_and_dispatch_variant_default_action_candidate(Thing *t);
+void initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate(Thing *t);
+
+s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+s32 unpack_linked_interaction_proxy_endpoint_bank_and_id_candidate(u8 id, u8 *bank, u8 *out, u8 *unused);
+void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(Thing *t, s32 act, s32 step);
+void route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(Thing *t);
+void advance_actor_route_and_publish_randomized_interaction_transition_candidate(Thing *t, u8 a, u8 b);
+
+typedef struct {
+    u8 pad0[0xAD0];
+    u8 link;
+} LinkView;
+
+typedef struct {
+    u16 v[3];
+} List3;
+typedef struct {
+    u16 v[2];
+} List2;
+extern List3 D_0023AE48;
+extern List3 D_0023AE50;
+extern List2 D_0023AE58;
+extern List2 D_0023AE5C;
+s32 choose_random_predicate_admitted_u16_from_ffff_terminated_list_candidate(Thing *t, void *list);
+void request_spatial_actor_sound_in_bank_twelve_candidate(Thing *t, s32 a, s32 b);
+
+extern s16 D_00707EBE[];
+void func_006C4300(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void func_006C4410(Thing *t);
+
+typedef struct {
+    u8 pad0[2];
+    u8 type;
+    u8 pad3[0x1C - 3];
+    s16 unk1C;
+    u8 pad1E[0x2A - 0x1E];
+    u8 owner;
+    u8 pad2B[4];
+    u8 armed;
+    s8 unk30;
+    s8 unk31;
+    u8 pad32[0x60 - 0x32];
+} Slot60;
+extern Slot60 D_0071A030[0x100];
+extern Thing D_003FFCA0[50];
+
+u16 func_001ADEF0(s32 n);
+
+typedef struct {
+    u8 pad0[VER(0xB98, 0xBB0)];
+    u8 row;
+} RowView;
+typedef struct {
+    u8 v;
+    u8 pad[0x5F];
+} Row60;
+extern Row60 D_0071A05E[];
+extern Row60 D_0071A071[];
+extern u8 D_0023BF7C;
+s32 flGetHierarchySI(const f32 *pos, s8 group);
+void Nav_GetNodePos(u8 *route, u8 node);
+void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
+
+void initialize_record_route_from_integer_xyz_or_clear_cursor_candidate(u8 *rec, RouteEdgeWork *w) {
+    f32 pos[3];
+    s8 tri[3];
+    s8 *seq;
+    s8 at;
+    s8 *p1;
+    s8 *p2;
+
+    if ((seq = lookup_record_route_sequence_for_type_bank_and_selector_candidate(rec)) == NULL) {
+        clear_record_route_cursor_and_publish_ff_candidate(rec);
+        return;
+    }
+    at = find_signed_byte_in_negative_terminated_route_sequence_candidate((s8)rec[0x22], seq);
+    if (at < 0) {
+        clear_record_route_cursor_and_publish_ff_candidate(rec);
+        return;
+    }
+    build_previous_current_next_route_node_triplet_candidate(rec, seq, (s8)rec[0x40], tri);
+    p1 = &tri[1];
+    if (rec[0x22] == *p1) {
+        at = (s8)rec[0x40];
+    }
+    build_previous_current_next_route_node_triplet_candidate(rec, seq, at, tri);
+    p2 = &tri[2];
+    pos[0] = *(s32 *)(rec + 0x10);
+    pos[1] = *(s32 *)(rec + 0x14);
+    pos[2] = *(s32 *)(rec + 0x18);
+    w->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, *p1, *p2, tri[0]);
+    w->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, *p1, *p2, tri[0], (s8)w->unk10);
+    seed_record_route_work_timer_from_ten_times_parameter_candidate(rec, (u8 *)w);
+    write_record_xyz2a40_with_optional_type4f_event_candidate(rec, pos, 0, (u8)at);
+    w->unk18 = 0;
+}
+
+extern u32 D_0048AD90[];
+static inline u32 FlagTest(u32 *flags, s32 n) {
+    u32 w = flags[n >> 5];
+    return w & (1 << (n & 0x1F));
+}
+void func_006782F0(Thing *t);
+void publish_actor_category_dependent_c36_event_selector_candidate(Thing *t, s32 a);
+void build_rotated_actor_displacement_candidate_0062CA30(void *o);
+extern void (*D_0023B018[2])(Thing *t);
+typedef struct {
+    s16 v[4];
+} Rot4;
+
+void choose_actor_category_six_control_from_indexed_runtime_bit_candidate(Thing *t) {
+    FIELD(t, u8, VER(0xBE8, 0xBFC)) = t->act[0];
+    FIELD(t, u8, VER(0xBE9, 0xBFD)) = t->act[1];
+    t->act[2] = 0;
+    t->act[3] = 0;
+    if (!FlagTest(D_0048AD90, FIELD(t, u8, VER(0xBAF, 0xBC7)))) {
+        t->act[0] = 1;
+        t->act[1] = 0x18;
+    } else {
+        t->act[0] = 2;
+        t->act[1] = 7;
+    }
+    func_006782F0(t);
+    publish_actor_category_dependent_c36_event_selector_candidate(t, 0);
+}
+
+void tick_actor_parity_primary_dispatch_and_optional_post_collision_candidate(Thing *t) {
+    *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
+    *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
+    FIELD(t, s16, VER(0x54A, 0x546)) = 0x14;
+    FIELD(t, s8, VER(0xBA5, 0xBBD)) = 0;
+    t->unk32 = 0xFF;
+    FIELD(t, s32, VER(0xC94, 0xCB0)) |= 0x301;
+    D_0023B018[t->act[0] & 1](t);
+    if (FIELD(t, u8, VER(0xC82, 0xC9E)) == 0) {
+        build_rotated_actor_displacement_candidate_0062CA30(t);
+    }
+}
+
+void tick_actor_6f18a0_primary_three_fixed_descriptor_ten_candidate(Thing *t) {
+    u8 step;
+
+    t->unk32 = 0xFF;
+    step = t->act[2];
+    switch (step) {
+    case 0:
+    case 0xFF:
+        if (D_00707EBE[0] == FIELD(t, u16, 0x1F2)) {
+            if (!(FIELD(t, f32, 0x1E4) < 40.0f)) {
+                t->rot[1] = t->rot[1] - 0x8000;
+                flmatInit33((f32 *)(FIELD(t->model, s32, 0x824) + 0x40));
+            }
+        }
+        func_006C4300(t, 0x10, 0, 0.0f, 10.0f);
+        if (t->act[2] == 0xFF) {
+            FIELD(t, s8, VER(0xC36, 0xC54)) = 0x3E;
+        }
+        t->act[2] = 1;
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        if (FIELD(t, s8, 0x1F1) & 0x40) {
+            if (FIELD(t, s32, VER(0xC94, 0xCB0)) & 0x20) {
+                FIELD(t, s8, VER(0xC36, 0xC54)) = 0x58;
+            }
+            func_006C4410(t);
+        }
+        break;
+    }
+}
+
+void randomize_actor_6d_phase_b_for_state_one_two_candidate_0069F560(Thing *t) {
+    if (t->act[0] == 1) {
+        switch (t->act[1]) {
+        default:
+            return;
+        case 2:
+            t->act[3] = func_001ADEF0(1) & 1;
+            break;
+        }
+    }
+}
+
+void func_00696F70(Thing *t) {
+    s16 secs;
+
+    FIELD(t, s16, VER(0x54A, 0x546)) = 5;
+    t->unk32 = 0xFF;
+    FIELD(t, s32, VER(0xC94, 0xCB0)) |= 0x201;
+    FIELD(t, s8, VER(0xBA5, 0xBBD)) = 1;
+    switch (t->act[2]) {
+    default:
+        return;
+    case 0:
+    t->visible = 0;
+    FIELD(t, s8, VER(0xBA3, 0xBBB)) = 3;
+    if (D_0071A05E[((RowView *)t)->row].v != 0) {
+        t->act[0] = 1;
+        t->act[1] = 9;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        secs = D_0071A071[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
+        t->unkE = secs * 0x3C / D_0023BF7C;
+        FIELD(t, s8, VER(0xC2B, 0xC48)) = 0;
+        Nav_GetNodePos((u8 *)t + VER(0xC44, 0xC60), flGetHierarchySI(t->pos, -1));
+        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x1E);
+    }
+        break;
+    }
+}

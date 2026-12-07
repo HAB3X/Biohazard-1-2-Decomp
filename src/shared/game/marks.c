@@ -1312,6 +1312,59 @@ void invalidate_registry_owner_for_selected_session_member(u8 player) {
     }
 }
 
+s32 dispatch_scene_record_operation_by_seven_numeric_scenarios(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+
+/* match: the unk7 == 1 test is a one-case switch (the original branches over a jump). */
+void initialize_auxiliary_descriptor_route_request_timers_or_scenario_operation(Mark *m) {
+    Rec3614F0 *r = &D_003614F0[m->id];
+
+    switch (m->state) {
+    case 0:
+        break;
+    case 1:
+        switch (m->unk7) {
+        case 1:
+            m->unk12 = m->unk9[0] * 30;
+            break;
+        }
+        break;
+    case 2:
+        m->unk10 = 0;
+        m->unk12 = 0x96;
+        break;
+    case 3:
+        m->unk10 = 0;
+        m->unk12 = 0;
+        dispatch_scene_record_operation_by_seven_numeric_scenarios((EnemySetRoom *)r, m, m->unk7, 0);
+        break;
+    }
+}
+
+void initialize_compact_resource_record_route_request_timers_or_scenario_operation(Mark *m) {
+    EnemySetRoom *r = &D_0071A030[m->id];
+
+    switch (m->state) {
+    case 0:
+        break;
+    case 1:
+        switch (m->unk7) {
+        case 1:
+            m->unk12 = m->unk9[0] * 30;
+            break;
+        }
+        break;
+    case 2:
+        m->unk10 = 0;
+        m->unk12 = 0x96;
+        break;
+    case 3:
+        m->unk10 = 0;
+        m->unk12 = 0;
+        dispatch_scene_record_operation_by_seven_numeric_scenarios(r, m, m->unk7, 0);
+        break;
+    }
+}
+
 /* The scenario's own handler for a mark (by D_00306590.unk1A); 0 when it has none. */
 s32 dispatch_scene_record_operation_by_seven_numeric_scenarios(EnemySetRoom *e, Mark *m, u8 a, s32 b) {
     s32 r = 0;
