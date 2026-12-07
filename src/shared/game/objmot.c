@@ -68,7 +68,7 @@ extern MotWeapon D_006E5940[];
 
 void flCalcTransVelocity(f32 from, f32 to, f32 *out, AnimRoot *root);
 void flSetMotionEx(void *anim, s32 id, u16 layer);
-void func_00192BD0(void *anim, u16 layer, f32 frame);
+void func_00192BD0(void *anim, f32 frame, u16 layer); /* frame before layer: the order the original's call sites evaluate them in */
 void copy_track_specific_model_node_transforms_to_secondary_bank_candidate(DrawObjFull *o, u16 layer);
 void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a);
 u8 blend_actor_animation_track_and_root_motion_candidate_0055C190(DrawObjFull *o, u16 layer);
@@ -106,10 +106,11 @@ void dispatch_actor_6b4420_control_on_frame_crossing_candidate(s32 frame, DrawOb
 void dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(DrawObjFull *o, f32 speed);
 
 /* Starts motion (in ms) on layer of o from frame start, blending over blend frames. 1 when
-   there's no such motion (layer 2's is then cleared). */
-#ifdef NON_MATCHING   /* close: register choices and two operand orders */
+   there's no such motion (layer 2's is then cleared).
+   match: the layer's address and the index-table read (the 0x7D0 entries behind ids) are written as byte-address sums so the
+   operands join in the original's order; the type test is a switch. */
 s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend) {
-    ObjLayer *l = &((ObjLayer *)&o->unk1E4)[layer];
+    ObjLayer *l = (ObjLayer *)((s32)o + ((u32)layer << 5) + 0x1E4);
     ObjAnim *a = *(ObjAnim **)o->model;
     f32 speed;
     f32 scale;
@@ -127,7 +128,7 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
         id = ms->ids[(layer - ms->first) + (motion / 100 * 200 + motion % 100 * ms->nlayers)];
         break;
     case 1:
-        id = ms->ids[ms->ids[0x7D0 + (motion & 0x7FFF)] + layer];
+        id = ms->ids[*(u16 *)((u8 *)ms + 0xFA4 + (motion & 0x7FFF) * 2) + layer];
         if (id == 0 && layer == 2) {
             find_and_clear_animation_track_links(a->anim, layer);
             memset(l, 0, sizeof(ObjLayer));
@@ -165,7 +166,7 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
     }
     id = (u16)id;
     flSetMotionEx(a->anim, id, layer);
-    func_00192BD0(a->anim, layer, start);
+    func_00192BD0(a->anim, start, layer);
     if (layer == 0) {
         if (start < speed) {
             R(o)[9] = 0.0f;
@@ -173,10 +174,13 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
             R(o)[11] = 0.0f;
             consume_model_root_translation_delta(o, a);
         } else {
-            if (o->type != 1 && o->type != 0) {
-                scale = 1.0f;
-            } else {
+            switch (o->type) {
+            case 0:
+            case 1:
                 scale = o->unkBA8;
+                break;
+            default:
+                scale = 1.0f;
             }
             flCalcTransVelocity(start - speed * scale, start, R(o), a->root);
             *(Vec3f *)&R(o)[9] = a->root->delta;
@@ -200,7 +204,6 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
     }
     return 0;
 }
-#endif
 
 /* Mixes layer's motion into o's other motion by w (and inv), when it has one. */
 void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, u16 layer, f32 w, f32 inv) {
@@ -445,7 +448,7 @@ s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u
     r = advance_animation_track_frame_and_boundary_flags(l, speed);
     if (r >= 2 && layer == 0) {
         if (l->start != 0.0f) {
-            func_00192BD0((*m)->anim, layer, l->start);
+            func_00192BD0((*m)->anim, l->start, layer);
             flCalcTransVelocity(prev, l->unk4, &tmp.x, (*m)->root);
             flCalcTransVelocity(l->unk8, l->start, R(o), (*m)->root);
             R(o)[0] += tmp.x;
@@ -462,7 +465,7 @@ s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u
         R(o)[10] = 0.0f;
         R(o)[11] = 0.0f;
     }
-    func_00192BD0((*m)->anim, layer, l->start);
+    func_00192BD0((*m)->anim, l->start, layer);
     if (layer == 0) {
         consume_model_root_translation_delta(o, *m);
     }
@@ -527,7 +530,7 @@ s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o
         speed *= 2.0f;
     }
     r = advance_animation_track_frame_and_boundary_flags(l, speed);
-    func_00192BD0(anim, layer, l->start);
+    func_00192BD0(anim, l->start, layer);
     return r;
 }
 
@@ -1862,7 +1865,7 @@ u8 tick_related_actor_blended_motion_and_consume_root_delta_candidate_005F2C80(D
 void initialize_scalar_frame_record_bind_motion_and_cache_duration_loop_start(void *anim, ObjLayer *l, s32 ms, f32 start) {
     l->start = start;
     flSetMotionEx(anim, ms, 0);
-    func_00192BD0(anim, 0, l->start);
+    func_00192BD0(anim, l->start, 0);
     l->unk4 = flGetMotionSetTime(ms);
     l->unkC = flGetMotionSetLoopInfo(ms, &l->unk8);
     if (l->unk8 < 0.0f) {

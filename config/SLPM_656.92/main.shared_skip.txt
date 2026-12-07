@@ -52,8 +52,6 @@ allocate_clay_render_resource_copy_optional_source_and_initialize_candidate  # l
 ascii2sjis_sce  # link: undefined reference to `D_00216C50'
 begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero  # link: multiple definition of `begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_cri_ad
 clr_item_work  # link: undefined reference to `screen_gfx_reset'
-compute_stick_angle_and_magnitude  # link: undefined reference to `D_00239CB0'
-copy_mapped_input_to_actor  # link: undefined reference to `D_0048BF7D'
 create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate  # link: undefined reference to `func_006AC490'
 draw_gated_ui_overlay_blocks_candidate  # link: uses a discarded function
 dvCiExecServer  # link: multiple definition of `dvCiExecServer'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_dvci.c
@@ -69,6 +67,7 @@ func_001B6D70  # link: undefined reference to `func_001ADDB0'
 func_001B91A0  # link: uses a discarded function
 func_001B91F0  # link: uses a discarded function
 func_001B9240  # link: uses a discarded function
+func_001BC2A0  # bytes: links, but differs
 func_001BC6C0  # try.py: 194 of 2 instructions differ (194 here)
 func_001CF7B0  # link: undefined reference to `func_00349E20'
 func_001D4E00  # try.py: 36 of 36 instructions differ (2 here)

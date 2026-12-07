@@ -54,6 +54,7 @@ PlayerFlag_Set  # try.py: 37 of 41 instructions differ (38 here)
 Player_GetVirusPercent  # try.py: 43 of 9 instructions differ (44 here)
 Player_SetStickButtons  # try.py: 2 of 463 instructions differ
 Player_UpdateDyingInfection  # try.py: 2 of 50 instructions differ
+Player_UpdateVirus  # try.py: 646 of 630 instructions differ (666 here)
 QuestNet_IsRunning  # bytes: links, but differs
 RoomLightSet_LightOff  # try.py: 3 of 33 instructions differ
 RoomLightSet_LightOn  # try.py: 9 of 84 instructions differ
@@ -75,8 +76,8 @@ Scr_IfEventFlag  # bytes: links, but differs
 Scr_IfFlagAB  # bytes: links, but differs
 Scr_IfFlagB  # bytes: links, but differs
 Scr_IfItemTaken  # bytes: links, but differs
-Scr_IfKindInGame  # bytes: links, but differs
-Scr_IfOurKind  # bytes: links, but differs
+Scr_IfKindInGame  # link: multiple definition of `Scr_IfKindInGame'; build/SLPM_656.92/game/c/src_shared_game_scriptops.c.o:(.
+Scr_IfOurKind  # link: multiple definition of `Scr_IfOurKind'; build/SLPM_656.92/game/c/src_shared_game_scriptops.c.o:(.tex
 Scr_IfPlayerInRoom  # bytes: links, but differs
 Scr_LoopStart  # bytes: links, but differs
 Scr_NextRoutineAndYield  # bytes: links, but differs
@@ -145,6 +146,7 @@ clear_cutscene_transition_tables_and_counts_candidate  # try.py: 8 of 22 instruc
 clear_interaction_flags_play_ab9_pair_descriptor_plus_two_and_return_candidate  # try.py: 5 of 102 instructions differ
 condition_compare_indexed_actor_d18_halfword_candidate  # try.py: 6 of 59 instructions differ
 condition_compare_indexed_actor_fb0_byte_candidate  # try.py: 6 of 53 instructions differ
+configure_actor_animation_track_candidate  # try.py: 260 of 276 instructions differ (294 here)
 construct_actor_attached_type32_effect_unless_definition_excludes_candidate  # bytes: links, but differs
 construct_context_attached_type15_effect_with_random_counter_candidate  # bytes: links, but differs
 construct_secondary_follow_work_with_parent_variant_and_shared_render_callback  # bytes: links, but differs

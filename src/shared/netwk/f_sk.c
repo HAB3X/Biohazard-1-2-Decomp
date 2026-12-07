@@ -668,102 +668,103 @@ s8 func_00553820(char *out, s32 sw, s32 hold) {
     SKB(BY_GAME(0x28, 0x2C))++;
     if (kbd_wait_timer <= 0) {
         kbd_wait_timer = 0;
-        func_005A5140();
-        k = sk_key_repeat(sw, hold);
-        if (k != 0 && SKS8(BY_GAME(0x30, 0x34)) == 0) {
-            sk_skb_exec();
-            sk_key_repeat(0, 0);
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
-            return 0;
-        }
-        if (k & 0xF000F) {
-            sk_cursor_mv(k, sw);
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
-        }
-        if (k & 0x20) {
-            f = SKB(BY_GAME(0x2F, 0x33));
-            c = SKP(8);
-            if (f == 0) {
-                if (*(u16 *)(c + 2) == 0) {
-                    request_bank_twelve_sound_by_event_second_entry_candidate(5);
-                } else {
-                    u8 t = c[2];
-                    switch (t) {
+    } else {
+        kbd_wait_timer--;
+        return 0;
+    }
+    func_005A5140();
+    k = sk_key_repeat(sw, hold);
+    if (k != 0 && SKS8(BY_GAME(0x30, 0x34)) == 0) {
+        sk_skb_exec();
+        sk_key_repeat(0, 0);
+        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        return 0;
+    }
+    if (k & 0xF000F) {
+        sk_cursor_mv(k, sw);
+        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+    }
+    if (k & 0x20) {
+        f = SKB(BY_GAME(0x2F, 0x33));
+        c = SKP(8);
+        if (f == 0) {
+            if (*(u16 *)(c + 2) == 0) {
+                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+            } else {
+                u8 t = c[2];
+                switch (t) {
+                case 0:
+                    break;
+                case 1:
+                    kbd_plt1_move(c);
+                    break;
+                case 2:
+                    switch (c[3]) {
                     case 0:
+                        func_00554360(1);
                         break;
                     case 1:
-                        kbd_plt1_move(c);
-                        break;
-                    case 2:
-                        switch (c[3]) {
-                        case 0:
-                            func_00554360(1);
-                            break;
-                        case 1:
-                            if (f != 0) {
-                                sk_cmd_input(c);
-                            } else {
-                                sk_henkan_sub(c, f, c);
-                            }
-                            break;
-                        case 3:
-                            func_005544F0();
-                            request_bank_twelve_sound_by_event_second_entry_candidate(1);
-                            break;
+                        if (f != 0) {
+                            sk_cmd_input(c);
+                        } else {
+                            sk_henkan_sub(c, f, c);
                         }
                         break;
                     case 3:
-                        kbd_reibun_input_sub(t, f, c);
-                        break;
-                    case 4:
-                        Softkey_free_1(lpSKey + SKO(BY_GAME(0x44, 0x48)), lpSKey + SKO(BY_GAME(0x2A, 0x2E)), c[3]);
+                        func_005544F0();
+                        request_bank_twelve_sound_by_event_second_entry_candidate(1);
                         break;
                     }
+                    break;
+                case 3:
+                    kbd_reibun_input_sub(t, f, c);
+                    break;
+                case 4:
+                    Softkey_free_1(lpSKey + SKO(BY_GAME(0x44, 0x48)), lpSKey + SKO(BY_GAME(0x2A, 0x2E)), c[3]);
+                    break;
                 }
-            } else {
-                sk_cmd_input(c);
-                SKB(BY_GAME(0x28, 0x2C)) = 0;
             }
         } else {
-            if (hold & 0x8000) {
-                func_005544F0();
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
-            } else if (k & 0x10) {
-                func_00554360(0);
-            } else if (hold & 0x100) {
-                func_005A5C10(1);
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
-            } else if (hold & 0x200) {
-                func_005544F0();
-                request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x40);
-            } else if (SKB(BY_GAME(0x2F, 0x33)) == 0) {
-                if (k & 0x400) {
-                    sk_pltchange(0);
-                } else if (k & 0x40) {
-                    sk_daisyo_chg();
-                } else if (k & 0x80) {
-                    sk_zen_han_chg();
-                }
+            sk_cmd_input(c);
+            SKB(BY_GAME(0x28, 0x2C)) = 0;
+        }
+    } else {
+        if (hold & 0x8000) {
+            func_005544F0();
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        } else if (k & 0x10) {
+            func_00554360(0);
+        } else if (hold & 0x100) {
+            func_005A5C10(1);
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        } else if (hold & 0x200) {
+            func_005544F0();
+            request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x40);
+        } else if (SKB(BY_GAME(0x2F, 0x33)) == 0) {
+            if (k & 0x400) {
+                sk_pltchange(0);
+            } else if (k & 0x40) {
+                sk_daisyo_chg();
+            } else if (k & 0x80) {
+                sk_zen_han_chg();
             }
         }
-        if (SKS8(BY_GAME(0x32, 0x36)) != 0) {
-            if (SKS8(BY_GAME(0x32, 0x36)) == 1) {
-                strcpy(out, (char *)lpSKey + SKO(BY_GAME(0x44, 0x48)));
-            }
-            if (SKB(BY_GAME(0x1D, 0x21)) == 0xB) {
-                SKS8(BY_GAME(0x32, 0x36)) = 0;
-                SKB(BY_GAME(0x28, 0x2C)) = 0;
-                SKS16(BY_GAME(0x2C, 0x30)) = 0;
-                SKS32(BY_GAME(0x3C, 0x40)) = 0;
-                SKS16(BY_GAME(0x2A, 0x2E)) = 0;
-                SKS8(BY_GAME(0x44, 0x48)) = 0;
-                sk_conv_init(out);
-            }
-        }
-        func_001B5F90(0);
-        return SKS8(BY_GAME(0x32, 0x36));
     }
-    kbd_wait_timer--;
-    return 0;
+    if (SKS8(BY_GAME(0x32, 0x36)) != 0) {
+        if (SKS8(BY_GAME(0x32, 0x36)) == 1) {
+            strcpy(out, (char *)lpSKey + SKO(BY_GAME(0x44, 0x48)));
+        }
+        if (SKB(BY_GAME(0x1D, 0x21)) == 0xB) {
+            SKS8(BY_GAME(0x32, 0x36)) = 0;
+            SKB(BY_GAME(0x28, 0x2C)) = 0;
+            SKS16(BY_GAME(0x2C, 0x30)) = 0;
+            SKS32(BY_GAME(0x3C, 0x40)) = 0;
+            SKS16(BY_GAME(0x2A, 0x2E)) = 0;
+            SKS8(BY_GAME(0x44, 0x48)) = 0;
+            sk_conv_init(out);
+        }
+    }
+    func_001B5F90(0);
+    return SKS8(BY_GAME(0x32, 0x36));
 }
 #endif

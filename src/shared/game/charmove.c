@@ -377,7 +377,7 @@ s32 admit_owner_periodic_effect_for_flagged_motion_states_except_substate34(Draw
 void Char_Recover(DrawObjFull *o, s32 cond);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 kind);
 s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
-s32 QuestNet_IsRunning(DrawObjFull *o);
+s32 QuestNet_IsRunning(void);
 void set_actor_flag400_and_reset_motion_candidate(DrawObjFull *o);
 void actor_recovery_or_action_four_transition_candidate(DrawObjFull *o, s32 a);
 void notify_progression_gauge_threshold_crossings_candidate(DrawObjFull *o, u32 from, u32 to);
@@ -2215,16 +2215,17 @@ void Char_UpdateBleedPoison(DrawObjFull *o) {
    (every frame, faster, while 0x10 or the character's grapple holds it), less what the three
    anti-virus timers (0xBB6-0xBBA, set by 0xBA4 8, 0x10, 0x20) hold back. At 100% it turns:
    1 when it did. */
-#ifdef NON_MATCHING   /* 4 words with opt_lifetimes off: the original does not reload a0 for QuestNet_IsRunning(o) after is_locally_controlled_actor_candidate (a static callee there?) and loads the 100.0f constant later */
+/* match: opt_lifetimes off (the add amount stays in a saved register across the calls, as in the original). The declaration order
+   gives the original's load order of the constants. */
 #pragma push
 #pragma opt_lifetimes off
 s32 Player_UpdateVirus(DrawObjFull *o) {
     f32 cur = (f32)(u32)o->unkBAC;
     f32 hold1 = 100.0f;
     f32 rate = 0.0f;
-    u8 step = 60;
     f32 hold2 = hold1;
     u32 add = D_006E6C90[o->unkB98];
+    u8 step = 60;
     f32 hold3 = hold1;
     f32 t;
     u32 max;
@@ -2319,7 +2320,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
         cur = (f32)max;
     }
     if (!(cur < (f32)max)) {
-        if (is_locally_controlled_actor_candidate(o) == 1 && !QuestNet_IsRunning(o)) {
+        if (is_locally_controlled_actor_candidate(o) == 1 && !QuestNet_IsRunning()) {
             clear_gameplay_ui_owner_gate_and_close_candidate();
         }
         set_actor_flag400_and_reset_motion_candidate(o);
@@ -2385,7 +2386,6 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
     return 0;
 }
 #pragma pop
-#endif
 
 /* Character o is hit by kind: our own player (or, online, a character we run) takes damage from
    the kind's sets, picked at random by difficulty, and staggers by its chance (in %). */
@@ -5189,8 +5189,9 @@ void update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidat
 }
 
 /* A hit taken this frame (0x13F set): falls in a pit (kind-2 floor, 9), bleeds (status 0x80),
-   or takes the damage (0x138) and reacts with action 3 (or 5 for strong hits, 0x13D >= 0x80). */
-#ifdef NON_MATCHING /* 1 word: the owner compare is `beq v0,a0` in the original (the id first here); fields in a view struct */
+   or takes the damage (0x138) and reacts with action 3 (or 5 for strong hits, 0x13D >= 0x80).
+   match: HitView names the fields the function reads at many offsets (one address register per FIELD otherwise); the slot's owner
+   is read into `cur` before the compare so it joins the compare first. */
 typedef struct {
     u8 pad115[0x115];
     u8 f115;
@@ -5289,8 +5290,12 @@ void Char_TakePendingHit(DrawObjFull *o) {
         } else {
             id = o->unkBB4 + 5;
         }
-        if (id != (u16)D_003967D0[o->unkC7A].owner) {
-            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->unkC7A);
+        {
+            u16 cur = D_003967D0[o->unkC7A].owner;
+
+            if (cur != id) {
+                clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->unkC7A);
+            }
         }
     }
     if (o->type == 0 && o->act[0] == 1 && o->act[1] == 0x24) {
@@ -5367,7 +5372,6 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->unkBA0 &= ~0x10000000;
     }
 }
-#endif
 
 /* The movement step of a character's current way of moving (0xFB7). */
 void Npc_StepWay(DrawObjFull *o) {

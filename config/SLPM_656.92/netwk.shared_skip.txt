@@ -6,7 +6,6 @@ build_character_choice_descriptors_from_eight_base_ids_and_unlock_bits  # try.py
 create_predefined_modal_text_callback  # link: multiple definition of `create_predefined_modal_text_callback'; build/SLPM_656.92/netwk/c/src_shared
 create_two_modal_choice_cursor_callbacks  # try.py: 52 of 63 instructions differ (50 here)
 func_00540820  # try.py: 92 of 77 instructions differ (102 here)
-func_00543AC0  # try.py: 156 of 157 instructions differ (115 here)
 func_005A7CE0  # try.py: 92 of 153 instructions differ (157 here)
 func_005BDAC0  # try.py: 126 of 136 instructions differ (141 here)
 func_005BF880  # try.py: 15 of 17 instructions differ (21 here)

@@ -13,7 +13,9 @@ typedef struct YnEntry {
 } YnEntry;
 
 typedef struct ObYnWork {
-    u8 unk00[0x10];
+    u8 unk00[8];
+    s32 unk8;           /* 0x8 */
+    s32 unkC;           /* 0xC */
     s8 unk10;           /* 0x10 */
     u8 unk11[2];
     s8 unk13;           /* 0x13 */
@@ -24,12 +26,16 @@ typedef struct ObYnWork {
     s8 unk1F;           /* 0x1F */
     s8 unk20;           /* 0x20 */
     s8 unk21;           /* 0x21 */
-    u8 unk22;
+    s8 unk22;           /* 0x22 */
     s8 unk23;           /* 0x23 */
     s8 unk24;           /* 0x24: how many settings entries there are */
     u8 unk25[0x29 - 0x25];
     u8 unk29;           /* 0x29 */
-    u8 unk2A[0x30 - 0x2A];
+    u8 unk2A[2];
+    s8 unk2C;           /* 0x2C */
+    u8 unk2D;
+    u8 unk2E;           /* 0x2E */
+    u8 unk2F;
     s32 unk30;          /* 0x30 */
     u8 unk34[0x40 - 0x34];
     s8 numDigitPos;     /* 0x40 */
@@ -42,7 +48,9 @@ typedef struct ObYnWork {
     u8 unk4C;
     s8 unk4D;           /* 0x4D: which screen's fields are drawn */
     s8 unk4E;           /* 0x4E: the message or dialog on screen */
-    u8 unk4F[0x258 - 0x4F];
+    u8 unk4F;           /* 0x4F */
+    u8 unk50;           /* 0x50 */
+    u8 unk51[0x258 - 0x51];
     YnEntry entries[4]; /* 0x258 */
     u8 unk2A8[0x1180 - 0x2A8];
     u8 unk1180[0x1AEC0 - 0x1180];   /* 0x1180: the settings file's entries */

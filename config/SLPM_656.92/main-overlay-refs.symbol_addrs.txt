@@ -2,6 +2,7 @@
 // main only: an overlay's address here can be another overlay's mid-function (single and netaq share a slot, and
 // File 1's func_00820860 is a different function in each). Read off the two games' twin functions' calls/loads.
 D_0048BF60 = 0x004912A0;            // submain bss (func_001AF540 reads +0x1D)
+D_0048BF7D = 0x004912BD;            // the game overlay's online player byte (copy_mapped_input_to_actor reads it)
 func_00820860 = 0x007D28A0;         // netaq (func_001AF000)
 func_00820F20 = 0x007D2F60;         // netaq (func_001AF0A0)
 func_008212F0 = 0x007D3320;         // netaq (func_001AF240)

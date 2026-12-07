@@ -409,7 +409,11 @@ s32 adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gat
     }
 }
 
-#ifdef NON_MATCHING /* two address sums (the model + kind * 4 + 0x820 and + 0x81C struct copies) add their operands in the other order (2 words) */
+/* Each frame of the owner's motion 0x15F / 0x160 windows (the owner's byte 0xF6 is set while this task runs): copies the target's
+   anchor matrix into the owner's model slot (0x820 + kind * 4), scales it over the window, and after the delay counter runs out
+   copies it into the slot at 0x81C + kind * 4 with the target's yaw-turned offset added; ends (0xFF) when the window is over.
+   match: IdU32 is an identity inline around the model pointers (the pointer joins the slot address after the index like the
+   original); the matrix copies go through src and dst locals. */
 static inline u32 IdU32(u32 v) { return v; }
 void task_copy_anchor_matrices_and_delay_offset_for_f6_motion_windows_candidate(DrawObjFull *o) {
     f32 scale = 1.0f;
@@ -429,7 +433,12 @@ void task_copy_anchor_matrices_and_delay_offset_for_f6_motion_windows_candidate(
         target = (DrawObjFull *)owner->unk24;
         o->unk24 = (s32)target;
     case 1:
-        *(Mat44 *)*(Mat44 **)((s32)owner->model + (o->kind << 2) + 0x820) = **(Mat44 **)((s32)target->model + 0x870);
+        {
+            Mat44 *src = *(Mat44 **)(IdU32((s32)target->model) + 0x870);
+            Mat44 *dst = *(Mat44 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x820);
+
+            *dst = *src;
+        }
         frame = owner->unk1E4;
         if (owner->unk1F2 == 0x15F && frame < 16.0f) {
             if (frame < 10.0f) {
@@ -457,24 +466,28 @@ void task_copy_anchor_matrices_and_delay_offset_for_f6_motion_windows_candidate(
             flmatScale33(scale, *(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x820));
         }
         if (--o->unkC < 0) {
-            **(Mat44 **)((s32)owner->model + (o->kind << 2) + 0x81C) = **(Mat44 **)((s32)target->model + 0x870);
+            {
+                Mat44 *src = *(Mat44 **)(IdU32((s32)target->model) + 0x870);
+                Mat44 *dst = *(Mat44 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C);
+
+                *dst = *src;
+            }
             flvecRotY(&v.x, D_00239E18 * (f32)(s32)(u16)target->unk92 / 65536.0f);
             (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[12] += v.x * target->unkB4[0];
             (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[13] += v.y * target->unkB4[1];
             (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[14] += v.z * target->unkB4[2];
         }
-        if ((s8)owner->unkD32 != 0) {
+        if (FIELD(owner, s8, VER(0xD32, 0xD4A)) != 0) {
             o->act[0] = 0xFF;
         }
         break;
     default:
-        FIELD(owner, u8, 0xD32) = 1;
+        FIELD(owner, u8, VER(0xD32, 0xD4A)) = 1;
         FIELD(owner, u8, 0xF6) = 0;
         func_005436F0(o);
         break;
     }
 }
-#endif
 
 /* Sweeps the point `ref` (on the actor's skeleton, or its own bone) from where the record last saw it to where it is now:
    against the actor grid (kind 1, twice with different masks) and then the scene grid (kind 2); a hit sets rec->hit and *hit, an

@@ -2240,7 +2240,95 @@ s32 input_pressed(s32);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 
 /* Moves a cursor through a list of count entries that shows lines at a time (top is the first shown, row the cursor
-   among them), with the up and down pad bits and auto repeat. 1 when it moved. */
+   among them), with the up and down pad bits and auto repeat. 1 when it moved. File 2's version takes a fifth
+   argument: below 2 the cursor wraps round from one end of the list to the other, from 2 on it stops at the ends. */
+#ifdef VERSION_F2
+s32 func_00543AC0(s8 *top, u8 *row, u8 count, s32 lines, s32 mode) {
+    s32 last;
+    s32 n;
+
+    if (input_pressed(0x10001) != 0) {
+        D_0023C040 = 0x14;
+        goto up;
+    }
+    if (input_pressed(0x20002) != 0) {
+        D_0023C040 = 0x14;
+        goto down;
+    }
+    if (D_0023C040 != 0) {
+        D_0023C040--;
+        return 0;
+    }
+    if (test_requested_held_menu_input_mask(0x10001) != 0) {
+        D_0023C040 = 5;
+        goto up;
+    }
+    if (test_requested_held_menu_input_mask(0x20002) != 0) {
+        D_0023C040 = 5;
+        goto down;
+    }
+    return 0;
+up:
+    (*row)--;
+    if ((s8)*row < 0) {
+        if (*top == 0) {
+            if ((u8)mode < 2) {
+                n = (u8)count;
+                if (n >= (u8)lines) {
+                    *top = n - (u8)lines;
+                    *row = (u8)lines - 1;
+                } else {
+                    *top = 0;
+                    *row = n - 1;
+                    if (n < 2) {
+                        return 1;
+                    }
+                }
+                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            } else {
+                *row = 0;
+            }
+        } else {
+            (*top)--;
+            *row = 0;
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        }
+    } else {
+        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+    }
+    return 1;
+down:
+    (*row)++;
+    last = (u8)lines - 1;
+    if (last < *row) {
+        if (*row + *top >= (u8)count) {
+            if ((u8)mode < 2) {
+                *top = 0;
+                *row = 0;
+            } else {
+                *row = last;
+                return 1;
+            }
+        } else {
+            (*top)++;
+            *row = last;
+        }
+    } else if (*row + *top >= (u8)count) {
+        if ((u8)mode < 2) {
+            *top = 0;
+            *row = 0;
+            if ((u8)count < 2) {
+                return 1;
+            }
+        } else {
+            (*row)--;
+            return 1;
+        }
+    }
+    request_bank_twelve_sound_by_event_second_entry_candidate(0);
+    return 1;
+}
+#else
 s32 func_00543AC0(s8 *top, u8 *row, s32 count, s32 lines) {
     s32 last;
 
@@ -2296,6 +2384,7 @@ down:
     request_bank_twelve_sound_by_event_second_entry_candidate(0);
     return 1;
 }
+#endif
 
 s32 input_pressed_L(void) {
     if ((D_0062DCE0[0] | D_0062DCD8[0]) & 0x20 || D_0062DCEA[0] == 0x28) {
