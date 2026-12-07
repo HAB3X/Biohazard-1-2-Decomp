@@ -303,7 +303,6 @@ void func_005A4A60(NetWidget *w) {
     w->unk28 += 8;
 }
 
-#ifdef NON_MATCHING   /* 9 instructions differ: the second loop swaps the offset and entry registers */
 extern char D_0062FC0C[];
 extern u32 D_0062E210[];
 
@@ -317,6 +316,9 @@ static inline void SeenName(F2FriendEntry *e, char *id, char *name) {
 /* Marks the player id (called name) in the friend list as seen at D_0062E210; returns whether a known entry has
    a flag set. A new player takes a free entry, else the unflagged one with the latest key. Our own id (D_0062FC0C)
    and calls with skip set do nothing. */
+/* match: only -O4 allocates the second loop's offset and entry registers as the original does. */
+#pragma push
+#pragma optimization_level 4
 s32 func_005A3F20(char *id, char *name, s32 skip) {
     s32 i;
     s32 pick;
@@ -356,4 +358,4 @@ s32 func_005A3F20(char *id, char *name, s32 skip) {
     }
     return 0;
 }
-#endif
+#pragma pop

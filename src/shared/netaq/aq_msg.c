@@ -1059,8 +1059,6 @@ void wrap_and_enqueue_outgoing_network_message_candidate(int chan, u8 *msg, int 
     }
 }
 
-#ifdef NON_MATCHING   /* the last loop computes the record's offset in v1 and the output's in a0, the original the
-                         other way round (5 instructions) */
 /* one of the 0x30 records of the game's tally at D_00301D60 + 0x6D4 */
 typedef struct {
     u16 unk_0x0;            /* 0x00 */
@@ -1102,9 +1100,139 @@ typedef struct {
     u8 unk_0xC3;
     u8 unk_0xC4[4];
 } AQSUMMARY;
+#ifdef VERSION_F2
+/* File 2's tally: the 16 records are 0x90 bytes each, from +0xE8, with the four slots' two counts, times and two sets of
+   flags in each. */
+typedef struct {
+    u16 unk_0x0[4];         /* 0x00 */
+    u16 unk_0x8[4];         /* 0x08 */
+    u32 unk_0x10[4];        /* 0x10 times */
+    u8 unk_0x20[0x60];
+    u16 unk_0x80[4];        /* 0x80 */
+    u16 unk_0x88[4];        /* 0x88 */
+} AQTALLYREC2;              /* 0x90 bytes */
+typedef struct {
+    u32 unk_0x0;
+    u8 unk_0x4[0xDC];
+    u32 unk_0xE0;
+    u32 unk_0xE4;
+    AQTALLYREC2 rec[16];    /* 0xE8 */
+    u8 unk_0x9E8[0x20];
+    u32 unk_0xA08;
+    u32 unk_0xA0C[4];
+    u16 unk_0xA1C;
+    u16 unk_0xA1E[5];
+    u8 unk_0xA28[8];
+    u16 unk_0xA30[9];
+} AQTALLY2;
+extern AQTALLY2 D_00301D60;
+void func_350770(int, void *);
+#else
 extern AQTALLY D_00301D60;
 void func_0034D120(int, void *);
+#endif
 
+#ifdef VERSION_F2
+#ifdef NON_MATCHING   /* 3 instructions: the last loop's record pointer and the 0x3C element pointer swap temporaries (t1, t3) */
+/* File 2's version of func_00822A30 (func_007D4B30): fills the summary sent for the tally at D_00301D60. */
+#pragma push
+#pragma optimization_level 4
+void func_007D4B30(AQSUMMARY *out) {
+    AQTALLY2 *t = &D_00301D60;
+    s32 total = 0;
+    s32 cleared = 0;
+    s32 sum;
+    s32 i;
+    s32 j;
+    u32 best;
+    u32 v;
+    u8 flags;
+    u16 *p3;
+    u16 *p1;
+
+    for (i = 0; i < 16; i++) {
+        for (j = 0; j < 4; j++) {
+            total += t->rec[i].unk_0x0[j];
+            cleared += t->rec[i].unk_0x8[j];
+        }
+    }
+    sum = 0;
+    for (i = 0; i < 4; i++) {
+        sum += t->unk_0xA0C[i];
+    }
+    out->unk_0x0 = t->unk_0xE0;
+    out->unk_0x4 = t->unk_0x0;
+    for (i = 0; i < 9; i++) {
+        out->unk_0xB8[i] = 0;
+    }
+    if (total != 0) {
+        for (i = 0; i < 9; i++) {
+            out->unk_0xB8[i] = t->unk_0xA30[i] * 100 / total;
+        }
+    }
+    out->unk_0x8 = t->unk_0xE4;
+    out->unk_0xC2 = 0;
+    if (total != 0) {
+        out->unk_0xC2 = cleared * 100 / total;
+    }
+    func_350770(0, out->unk_0xC);
+    out->unk_0xC3 = 0;
+    if (total != 0) {
+        out->unk_0xC3 = t->unk_0xA08 / total;
+    }
+    out->unk_0xB6 = t->unk_0xA1C;
+    if (sum != 0) {
+        for (i = 0; i < 4; i++) {
+            out->unk_0xC4[i] = t->unk_0xA0C[i] * 100 / sum;
+        }
+    }
+    out->unk_0xAC[0] = t->unk_0xA1E[0];
+    out->unk_0xAC[1] = t->unk_0xA1E[1];
+    out->unk_0xAC[2] = t->unk_0xA1E[2];
+    out->unk_0xAC[3] = t->unk_0xA1E[3];
+    out->unk_0xAC[4] = t->unk_0xA1E[4];
+    for (i = 0; i < 16; i++) {
+        for (best = 0, j = 0; j < 4; j++) {
+            v = t->rec[i].unk_0x10[j];
+            if (v != 0) {
+                if (best == 0) {
+                    best = v;
+                } else if (v < best) {
+                    best = v;
+                }
+            }
+        }
+        out->unk_0x5C[i] = best;
+    }
+    for (i = 0; i < 16; i++) {
+        flags = 0;
+        for (j = 0; j < 4; j++) {
+            if (t->rec[i].unk_0x80[j] != 0) {
+                flags |= (u8)(1 << (j + 4));
+            }
+            if (t->rec[i].unk_0x88[j] != 0) {
+                flags |= (u8)(1 << j);
+            }
+        }
+        out->unk_0x9C[i] = flags;
+    }
+    for (i = 0; i < 16; i++) {
+        out->unk_0x3C[i] = 0;
+        out->unk_0x1C[i] = 0;
+        p3 = &out->unk_0x3C[i];
+        p1 = &out->unk_0x1C[i];
+        for (j = 0; j < 4; j++) {
+            *p1 += t->rec[i].unk_0x0[j];
+            *p3 += t->rec[i].unk_0x8[j];
+        }
+    }
+}
+#pragma pop
+#endif
+#else
+/* match: only -O4 puts the last loop's record offset and output offset in the original's registers. */
+#pragma push
+#pragma optimization_level 4
 /* Fills the summary sent for the tally at D_00301D60: totals, percentages and the best (lowest nonzero) time of
    each of the first 16 records. */
 void func_00822A30(AQSUMMARY *out) {
@@ -1181,6 +1309,7 @@ void func_00822A30(AQSUMMARY *out) {
         out->unk_0x3C[i] = t->rec[i].unk_0x2;
     }
 }
+#pragma pop
 #endif
 
 /* Writes line `n` of the text of the results at r: walks the records, counting each one's lines, until the line is
