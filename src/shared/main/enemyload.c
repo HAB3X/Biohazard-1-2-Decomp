@@ -43,7 +43,7 @@ extern char D_00238098[];   /* ".AMO" */
 extern char D_002380A0[];   /* ".AHI" */
 extern char D_00238148[];   /* "_N.AMO" */
 void zero_init_block_0x640(u16 *anims);
-void decode_roster_into_grid8(u16 *file, EnemyMotions *out, s32 size, s32 per, s32 base);
+void decode_roster_into_grid8(u16 *file, EnemyMotions *out, u32 size, s32 per, s32 base);
 extern char D_00238150[];   /* "%se%02d_%03d.bin" */
 extern char D_00238170[];   /* "..\\data\\rom\\motion\\enemy\\" */
 void flCompact(void);
@@ -734,7 +734,7 @@ static EnemyMotionSlot *group_slot_find_by_id(u16 type, s32 kind) {
 
 /* A copy of type's motions. */
 // src: PAL-SERVER 0x001CE6D0 GUESS (confidence: medium)
-s32 group_roster_update_by_id(EnemyMotions *dst, u16 type, s32 kind, s16 a) {
+s32 group_roster_update_by_id(EnemyMotions *dst, u16 type, s32 kind, u16 a) {
     EnemyMotionSlot *s = group_slot_find_by_id(type, kind);
 
     if (s == NULL) {
@@ -1014,16 +1014,16 @@ void decode_roster_grid8_state2(u16 *file, EnemyMotions500 *out, s32 size) {
 
 /* Enemy type's motions into a free bank (copied from a loaded slot, or read), and its extra
    motions. */
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
+/* match: the local declaration order was found by search; group_roster_update_by_id takes its last argument as u16 and
+   decode_roster_into_grid8 its size as u32. */
 void assign_six_slot_enemy_motion_bank_and_optional_second_bank_candidate(s32 unused, u8 type, u8 variant) {
+    s32 size;
     u8 *bank = &D_0048C030[type];
     s32 i;
-    ThingDef *defs;
-    EnemyMotions *m;
+    s32 k;
     u8 *buf;
-    s32 size;
-    u8 k;
+    EnemyMotions *m;
+    ThingDef *defs;
 
     if (*bank != 0xFF) {
         return;
@@ -1046,14 +1046,17 @@ void assign_six_slot_enemy_motion_bank_and_optional_second_bank_candidate(s32 un
     }
     buf = (u8 *)D_00306590.unk4C;
     k = defs[variant].unk2;
+#ifdef VERSION_F2
+    if (k < 27) {
+#else
     if (k < 50) {
+#endif
         size = gfx_decode_image_dispatch(D_00358110[k], buf, 1, 0);
         if (size > 0) {
             decode_roster_grid8_state2((u16 *)buf, &D_0048E620[i], size);
         }
     }
 }
-#endif
 
 /* NPC slot's model (textures 0x1400 + slot * 8; 0x1600 for kind 1, which also gets its held
    item). */

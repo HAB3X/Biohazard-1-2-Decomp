@@ -138,19 +138,20 @@ void f2_func_001AFC60(void) {
     }
 }
 
-#ifdef NON_MATCHING /* 23 differ: the original frame has 8 more bytes of locals before the position */
 
 extern s32 D_00217080[];
 extern s8 D_00249429;
 void change_linked_sound_descriptor_events_candidate(s32 a, u8 b, s32 c, s32 d, s32 e, s32 f);
 s32 func_001B7B50(f32 *pos, s32 a, s32 *out1, s32 *out2);
 
+/* match: pos is f32[3] (8-aligned in the frame), the countdown is re-extended from a local (s16)t, and `default:` shares case 2's return. */
 void func_001B96E0(u8 *o) {
-    f32 pos[4];
+    f32 pos[3];
     s32 out1;
     s32 out2;
     s32 found;
-    s8 sel = D_00249429;
+    s32 t;
+    s32 sel = D_00249429;
 
     found = copy_sound_source_position_by_runtime_object_class_candidate(*(s32 *)(o + 0x24), pos);
     switch (*(s8 *)(o + 4)) {
@@ -165,8 +166,9 @@ void func_001B96E0(u8 *o) {
         *(s16 *)(o + 8) = 4;
         /* fallthrough */
     case 1:
-        *(s16 *)(o + 8) -= 1;
-        if (*(s16 *)(o + 8) < 0) {
+        t = *(s16 *)(o + 8) - 1;
+        *(s16 *)(o + 8) = t;
+        if ((s16)t < 0) {
             *(s16 *)(o + 8) = 4;
             if (func_001B7B50(pos, D_00217080[sel], &out1, &out2) != 0) {
                 change_linked_sound_descriptor_events_candidate(2, o[2], 0, out1, out2, 0x2000);
@@ -174,10 +176,10 @@ void func_001B96E0(u8 *o) {
         }
         /* fallthrough */
     case 2:
+    default:
         return;
     }
 }
-#endif
 
 #ifdef NON_MATCHING /* 38 differ: the original reads D_003065AA once and lays the two branches out differently (permuter best: 6 words) */
 extern u16 D_003065AA[];

@@ -148,18 +148,21 @@ void func_005542C0(void) {
     request_bank_twelve_sound_by_event_second_entry_candidate(se);
 }
 
-#ifdef NON_MATCHING   /* the second branch does not reload lpSKey and uses other registers */
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
-s32 Sjis_PrevCharSize(u8 *, u16);
+s32 Sjis_PrevCharSize(u8 *, s32);
 void func_00553790(s32, s32);
 char *strcat(char *, const char *);
 /* The keyboard's delete-back key: while converting, cancels the conversion; else removes the character before the
    cursor, of the romaji being typed or of the text. With both empty, closes the keyboard unless in mode 12 or 13. */
 // src: MH1 sk/sk_nm.c sk_backspace
+/* match: -O4 for this function (the second branch keeps lpSKey's buffer in the original's registers); n is an int and
+   Sjis_PrevCharSize takes an int, so the call and the sum use n unmasked. */
+#pragma push
+#pragma optimization_level 4
 void func_00554360(void) {
-    u8 *s;
-    u16 n;
+    s32 n;
     s32 len;
+    u8 *s;
     u8 *t;
 
     if (SKB(BY_GAME(0x1D, 0x21)) != 0xC && SKB(BY_GAME(0x1D, 0x21)) != 0xD && SKB(BY_GAME(0x158, 0x160)) == 0
@@ -210,7 +213,7 @@ void func_00554360(void) {
         request_bank_twelve_sound_by_event_second_entry_candidate(0);
     }
 }
-#endif
+#pragma pop
 
 s32 palette_ng_sub(s32, u8 *, u8 *);
 void func_00555E50(void);

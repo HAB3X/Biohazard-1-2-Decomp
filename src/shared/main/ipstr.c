@@ -4,14 +4,14 @@
 s32 atoi();
 u32 strlen();
 
-#ifdef NON_MATCHING /* 3 differ: the original keeps two of the octets in the other pair of temporaries (the permuter reached it only by reusing the counter dots as a temporary) */
+/* match: the first octet is a u16 local (a u32 puts two of the octets in the other pair of temporaries). */
 /* "a.b.c.d" with one to three digits in each part: a | b << 8 | c << 16 | d << 24, or 0 for anything else. */
 u32 parse_ipv4_string(char *s) {
     s32 dots = 0;
     s32 digits = 0;
     char *p;
     u32 i;
-    u32 a;
+    u16 a;
     u32 b;
     u32 c;
     u32 d;
@@ -61,4 +61,3 @@ u32 parse_ipv4_string(char *s) {
     d = atoi(s + i) & 0xFF;
     return (((d & 0xFF) << 24) & 0xFF000000) | ((((c & 0xFF) << 16) & 0xFF0000) | ((a & 0xFF) | (((b & 0xFF) << 8) & 0xFF00)));
 }
-#endif
