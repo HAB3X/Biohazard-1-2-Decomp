@@ -317,7 +317,7 @@ extern void (*jtbl_006DECD0[])(DrawObjFull *o);    /* per action: after the step
 extern u8 D_0023BF14;           /* the action before the step */
 extern u8 D_0023BF10;           /* its sub-step */
 extern s16 D_0023AE70[];
-extern s8 D_00389694;
+extern s8 D_00389694[];
 extern CharStep jtbl_006DECD0[];
 extern CharStep jtbl_006DED10[];
 extern WeaponTurn D_006E5944[];
@@ -2215,12 +2215,14 @@ void Char_UpdateBleedPoison(DrawObjFull *o) {
    (every frame, faster, while 0x10 or the character's grapple holds it), less what the three
    anti-virus timers (0xBB6-0xBBA, set by 0xBA4 8, 0x10, 0x20) hold back. At 100% it turns:
    1 when it did. */
-#ifdef NON_MATCHING   /* close: the rate's live ranges get other registers; daddiu for the step */
+#ifdef NON_MATCHING   /* 4 words with opt_lifetimes off: the original does not reload a0 for QuestNet_IsRunning(o) after is_locally_controlled_actor_candidate (a static callee there?) and loads the 100.0f constant later */
+#pragma push
+#pragma opt_lifetimes off
 s32 Player_UpdateVirus(DrawObjFull *o) {
     f32 cur = (f32)(u32)o->unkBAC;
     f32 hold1 = 100.0f;
     f32 rate = 0.0f;
-    u32 step = 60;
+    u8 step = 60;
     f32 hold2 = hold1;
     u32 add = D_006E6C90[o->unkB98];
     f32 hold3 = hold1;
@@ -2382,6 +2384,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
     o->unkBAC = add;
     return 0;
 }
+#pragma pop
 #endif
 
 /* Character o is hit by kind: our own player (or, online, a character we run) takes damage from
@@ -5187,21 +5190,44 @@ void update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidat
 
 /* A hit taken this frame (0x13F set): falls in a pit (kind-2 floor, 9), bleeds (status 0x80),
    or takes the damage (0x138) and reacts with action 3 (or 5 for strong hits, 0x13D >= 0x80). */
-#ifdef NON_MATCHING /* first draft; 257 instructions differ (original: 385) */
+#ifdef NON_MATCHING /* 1 word: the owner compare is `beq v0,a0` in the original (the id first here); fields in a view struct */
+typedef struct {
+    u8 pad115[0x115];
+    u8 f115;
+    u8 pad138[0x22];
+    s32 f138;
+    u8 pad13D[0x1];
+    u8 f13D;
+    u8 pad13F[0x1];
+    u8 f13F;
+    u8 f140;
+    u8 pad143[0x2];
+    u8 f143;
+    u8 pad148[0x4];
+    u8 f148;
+    u8 f149;
+    u8 pad14E[0x4];
+    u16 f14E;
+    u8 f150;
+    u8 padC5E[0xC5E - 0x151];
+    u16 fC5E;
+} HitView;
+
 void Char_TakePendingHit(DrawObjFull *o) {
+    HitView *h = (HitView *)o;
     s16 hp;
     s32 id;
 
     if (D_0048BF60.unk28 != 0) {
-        FIELD(o, u8, 0x13F) = 0;
+        h->f13F = 0;
         return;
     }
-    if (FIELD(o, u8, 0x13F) == 0) {
+    if (h->f13F == 0) {
         return;
     }
-    FIELD(o, u8, 0x13F) = 0;
-    FIELD(o, u8, 0x115) |= 1;
-    if (o->type == 0 && FIELD(o, u8, 0x150) == 2 && FIELD(o, u8, 0x13D) == 9) {
+    h->f13F = 0;
+    h->f115 |= 1;
+    if (o->type == 0 && h->f150 == 2 && h->f13D == 9) {
         o->unkBA0 |= 0x40000800;
         o->unk544 = 0;
         o->unkBA0 |= 0x20;
@@ -5212,7 +5238,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
-        FIELD(o, u8, 0x115) |= 1;
+        h->f115 |= 1;
         serialize_actor_state_message_candidate(o, 5);
         return;
     }
@@ -5222,33 +5248,33 @@ void Char_TakePendingHit(DrawObjFull *o) {
     if (o->type == 1 && test_first_room_owner_by_session_mode_candidate(D_0048BF60.unk1D) == 0) {
         return;
     }
-    if (o->unkBD0 != 0 && FIELD(o, u8, 0x148) == 0) {
+    if (o->unkBD0 != 0 && h->f148 == 0) {
         return;
     }
     if (o->unkBA0 & 0x80) {
-        if ((s16)FIELD(o, u16, 0xC5E) - D_0023AE70[FIELD(o, u8, 0x140)] <= 0) {
-            FIELD(o, u16, 0xC5E) = 1;
+        if ((s16)h->fC5E - D_0023AE70[h->f140] <= 0) {
+            h->fC5E = 1;
         } else {
-            FIELD(o, u16, 0xC5E) -= D_0023AE70[FIELD(o, u8, 0x140)];
+            h->fC5E -= D_0023AE70[h->f140];
         }
-        if (FIELD(o, u8, 0x13D) >= 0x10) {
-            FIELD(o, u8, 0x13D) = 1;
+        if (h->f13D >= 0x10) {
+            h->f13D = 1;
         }
         o->act[0] = 3;
-        o->act[1] = FIELD(o, u8, 0x13D);
+        o->act[1] = h->f13D;
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
-        FIELD(o, u8, 0x115) |= 1;
+        h->f115 |= 1;
         return;
     }
-    if (FIELD(o, u8, 0x148) == 0 && is_locally_controlled_actor_candidate(o) == 1 && (D_00476DD0[FIELD(o, u8, 0x149) & 3].unkBA0 & 0x80)) {
-        func_0034B7D0(0x25, D_00476DD0[FIELD(o, u8, 0x149)].unkB98, 0);
+    if (h->f148 == 0 && is_locally_controlled_actor_candidate(o) == 1 && (D_00476DD0[h->f149 & 3].unkBA0 & 0x80)) {
+        func_0034B7D0(0x25, D_00476DD0[h->f149].unkB98, 0);
     }
-    if ((FIELD(o, u8, 0x143) & 2) && !(o->unkBA0 & 0x400000)) {
+    if ((h->f143 & 2) && !(o->unkBA0 & 0x400000)) {
         set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 1);
     }
-    if ((FIELD(o, u8, 0x143) & 4) && !(o->unkBA0 & 0x400000)) {
+    if ((h->f143 & 4) && !(o->unkBA0 & 0x400000)) {
         set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 2);
     }
     o->unkC64 = 0;
@@ -5263,7 +5289,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         } else {
             id = o->unkBB4 + 5;
         }
-        if ((u16)D_003967D0[o->unkC7A].owner != id) {
+        if (id != (u16)D_003967D0[o->unkC7A].owner) {
             clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->unkC7A);
         }
     }
@@ -5277,17 +5303,17 @@ void Char_TakePendingHit(DrawObjFull *o) {
     }
     clear_actor_ba0_bit_80000(o);
     clear_nonnull_class_zero_actor_d28_word(o);
-    if (FIELD(o, u16, 0x14E) != 0) {
-        adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gates(o, FIELD(o, u16, 0x14E), 0);
+    if (h->f14E != 0) {
+        adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gates(o, h->f14E, 0);
     }
     if (is_locally_controlled_actor_candidate(o) == 1) {
         start_or_extend_actor_stat_notification_candidate();
     }
     func_00636F90(o);
-    if (is_locally_controlled_actor_candidate(o) == 1 && !(FIELD(o, u8, 0x143) & 1)) {
-        D_00389694 = 1;
+    if (is_locally_controlled_actor_candidate(o) == 1 && !(h->f143 & 1)) {
+        D_00389694[0] = 1;
     }
-    if (FIELD(o, u8, 0x13D) >= 0x80) {
+    if (h->f13D >= 0x80) {
         if (o->unkBA0 & 0x800000) {
             return;
         }
@@ -5298,35 +5324,43 @@ void Char_TakePendingHit(DrawObjFull *o) {
             return;
         }
         o->act[0] = 5;
-        o->act[1] = FIELD(o, s8, 0x13D) - 0x80;
+        o->act[1] = (s8)h->f13D - 0x80;
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
         memset(&FIELD(o, u8, 0xB1C), 0, 0x18);
     } else {
         hp = o->unk544;
-        if (FIELD(o, s32, 0x138) > 0) {
+        if (h->f138 > 0) {
             request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 3);
         }
-        if (gate_actor_health_adjustment_and_refresh_remote_class_candidate(o, FIELD(o, s32, 0x138), 0) != 0) {
+        if (gate_actor_health_adjustment_and_refresh_remote_class_candidate(o, h->f138, 0) != 0) {
             o->unk544 = 0;
             if (override_pending_hit_response_for_selected_54f_action_classes_candidate(o) != 0) {
                 return;
             }
-            if (hp >= 2) {
+            if (hp > 1) {
                 o->unk544 = 1;
             }
-        } else if (override_pending_hit_response_for_selected_54f_action_classes_candidate(o) != 0) {
-            return;
+            o->act[0] = 3;
+            o->act[1] = h->f13D;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            serialize_actor_state_message_candidate(o, 5);
+        } else {
+            if (override_pending_hit_response_for_selected_54f_action_classes_candidate(o) != 0) {
+                return;
+            }
+            o->act[0] = 3;
+            o->act[1] = h->f13D;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            serialize_actor_state_message_candidate(o, 5);
         }
-        o->act[0] = 3;
-        o->act[1] = FIELD(o, u8, 0x13D);
-        o->act[2] = 0;
-        o->act[3] = 0;
-        Char_SaveStart(o);
-        serialize_actor_state_message_candidate(o, 5);
     }
-    FIELD(o, u8, 0x115) |= 1;
+    h->f115 |= 1;
     if (is_session_submode_1_or_2() == 1 && o->type == 1) {
         o->unkBA0 |= 0x10000000;
         serialize_actor_state_message_candidate(o, 5);

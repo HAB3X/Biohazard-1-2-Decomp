@@ -38,6 +38,65 @@ s32 func_005436F0(void *p);
 extern Vec3 D_006D54A0;
 extern u8 D_0030659C[];
 extern f32 D_00239E18;
+typedef struct {
+    u8 unk0[0x14];
+    u8 *info;           /* 0x14: byte 0x16 is a mask of the contact kinds that do nothing */
+    u8 unk18;
+    u8 flags;           /* 0x19: 0x10 */
+    u8 unk1A;
+    u8 hit;             /* 0x1B: 0 none, 1 actor grid, 2 scene grid */
+    f32 hitPos[3];      /* 0x1C */
+    u8 unk28;           /* 0x28: counts the frames with a hit */
+    u8 unk29[2];
+    u8 hasLast;         /* 0x2B */
+    u8 unk2C[4];
+    f32 last[3];        /* 0x30: where the point was last time */
+} ContactRec;
+typedef struct {
+    f32 v[3];           /* 0x00 */
+    u16 radius;         /* 0x0C */
+    u16 bone;           /* 0x0E: 0xFFFF the actor's own */
+} SweepPoint;
+typedef struct {
+    u8 unk0[4];
+    SweepPoint *pt;     /* 0x04 */
+} SweepRef;
+static inline s32 IdS32(s32 v) { return v; }
+static inline f32 IdF32(f32 v) { return v; }
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+s32 func_0054AB30(f32 r, ContactRec *rec, f32 *prev, f32 *cur);
+s32 query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate(f32 r, f32 *prev, f32 *cur, f32 *hit, f32 *nrm, u32 mask, s32 b, u32 *flags);
+s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d, u8 *kind);
+void dispatch_class_zero_owner_contact_effect_basis_by_scene_event_candidate(ContactRec *rec, f32 *a, f32 *b, f32 *c, s32 kind);
+extern u8 D_004747C1[];
+s32 Char_TakeMotionChange(DrawObjFull *o);
+void Char_SaveStart(DrawObjFull *o);
+void *Char_Get(u8 type, u8 n);
+void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
+s32 func_00346C50(const f32 *a, const f32 *b);
+f32 flAbs(f32 x);
+void Char_KnockDown(DrawObjFull *o);
+void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
+extern u8 D_006D6ED0[];
+extern f32 D_00239CDC;
+extern f32 D_00239DD8;
+extern u8 D_006DC4A8[];
+
+typedef struct {
+    u8 unk0[5];
+    u8 pose;            /* 0x05 */
+    u8 unk6[0x44 - 6];
+} State8Row;
+
+extern State8Row D_006E5940[];
+extern s16 D_006F17C4[][16];
+void select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(DrawObjFull *o, s32 a);
+s32 tick_actor_directional_pose_four_track_combinations_candidate(DrawObjFull *o, f32 speed);
+extern u8 D_006E5945[];
+extern s16 D_006F17B2[][16];
+void or_primary_animation_track_flags_82(DrawObjFull *o);
 
 /* Action step 0 starts motion descriptor 0x64 on every track, later steps tick the tracks. */
 void initialize_model_work_bank_motion64_then_advance_unit_step_candidate(DrawObjFull *o) {
@@ -416,3 +475,377 @@ void task_copy_anchor_matrices_and_delay_offset_for_f6_motion_windows_candidate(
     }
 }
 #endif
+
+/* Sweeps the point `ref` (on the actor's skeleton, or its own bone) from where the record last saw it to where it is now:
+   against the actor grid (kind 1, twice with different masks) and then the scene grid (kind 2); a hit sets rec->hit and *hit, an
+   actor of type 9 is told the hit position, normal and the scene hit kind 0x81. Returns 1 or 2 for the grid a-contact kinds that
+   the caller reacts to, 0 otherwise.
+   match: IdF32 around the first addend and IdS32 around the bone offset are identity inlines (load order, address sum order);
+   found is tested with `& 0xFF`; the vector copies are struct assignments through casts. */
+s32 query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate(ContactRec *rec, DrawObjFull *a, SweepRef *ref, u32 *out, s32 *hit) {
+    u8 kind;
+    u32 flags;
+    Vec3 prev;
+    Vec3 cur;
+    f32 nrm[3];
+    f32 pa[3];
+    f32 pb[3];
+    u8 found;
+    SweepPoint *p;
+    f32 *m;
+    s32 ret = 0;
+
+    p = ref->pt;
+    if (a->type == 2 && a->act[0] == 3) {
+        return 0;
+    }
+    if (p->bone == 0xFFFF) {
+        flvecApplyMat33(&cur.x, p->v, (f32 *)((u8 *)a + 0x50));
+        cur.x += IdF32(a->unk38[0]);
+        cur.y += a->unk38[1];
+        cur.z += a->unk38[2];
+    } else {
+        m = *(f32 **)((s32)a->model + IdS32(p->bone << 2) + 0x820);
+        flvecApplyMat33(&cur.x, p->v, m);
+        cur.x += IdF32(m[12]);
+        cur.y += m[13];
+        cur.z += m[14];
+    }
+    if (rec->hasLast == 0) {
+        prev = cur;
+        rec->hasLast = 1;
+    } else {
+        prev = *(Vec3 *)rec->last;
+    }
+    *(Vec3 *)rec->last = cur;
+    if (func_0054AB30((f32)(u32)p->radius, rec, &prev.x, &cur.x) == 0) {
+        if (rec->flags & 0x10) {
+            found = 0;
+            if (!(rec->info[0x16] & 8)) {
+                if (query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate((f32)(u32)p->radius, &prev.x, &cur.x, rec->hitPos, nrm, 0x24002, 0, &flags) == 1) {
+                    *out = ((flags & 0xFFFF0000) >> 16 & 0xF00) >> 8;
+                    if (flags & 2) {
+                        if (D_004747C1[*out * 0x60] == 0) {
+                            ret = 1;
+                        }
+                    } else {
+                        ret = 2;
+                        *out += 0x10;
+                    }
+                    rec->hit = 1;
+                    *hit = 1;
+                    if (a != NULL) {
+                        if (a->type == 9) {
+                            FIELD(a, Vec3, 0x154) = *(Vec3 *)rec->hitPos;
+                            FIELD(a, Vec3, 0x160) = *(Vec3 *)nrm;
+                        }
+                    }
+                    found = 1;
+                }
+            }
+            if (!(found & 0xFF)) {
+                if (query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate((f32)(u32)p->radius, &prev.x, &cur.x, rec->hitPos, nrm, 0x2FFFF, 0x4002, &flags) == 1) {
+                    rec->hit = 1;
+                    *hit = 1;
+                    if (a != NULL) {
+                        if (a->type == 9) {
+                            FIELD(a, Vec3, 0x154) = *(Vec3 *)rec->hitPos;
+                            FIELD(a, Vec3, 0x160) = *(Vec3 *)nrm;
+                        }
+                    }
+                }
+            }
+        }
+        if (rec->hit == 0) {
+            if (query_grid_b_first_list_with_triangle_segment_hit_candidate(&prev.x, &cur.x, pa, pb, 0, 0, &kind) == 1) {
+                rec->hit = 2;
+                *hit = 1;
+                if (a->type == 9) {
+                    if (kind == 0x81) {
+                        FIELD(a, u8, 0x188) = 1;
+                    }
+                }
+            }
+        }
+        if (rec->hit != 0) {
+            if (!(rec->info[0x16] & (1 << rec->hit))) {
+                dispatch_class_zero_owner_contact_effect_basis_by_scene_event_candidate(rec, pa, nrm, pb, kind);
+            }
+        }
+    } else {
+        *hit = 1;
+    }
+    if (*hit != 0) {
+        rec->unk28++;
+    }
+    return ret;
+}
+
+void tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candidate(DrawObjFull *o) {
+    u8 *p;
+    s16 d;
+    s16 idx;
+
+    o->unk54A |= 8;
+    o->unk31[1] = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->unk54F = 0x90;
+        FIELD(o, u8, 0xD10) = 1;
+        Char_SaveStart(o);
+        p = Char_Get(FIELD(o, u8, 0x148), FIELD(o, u8, 0x149));
+        if (p == NULL) {
+            o->unk54F = 0;
+            FIELD(o, s16, 0x548) &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+            activate_actor_animation_track_banks(o);
+        } else {
+            d = func_00346C50((f32 *)((u8 *)o + 0x38), (f32 *)(p + 0x38));
+            if (flAbs((f32)(s16)(d - o->unk92)) < 16384.0f) {
+                idx = FIELD(o, u8, 0xB99) * 2;
+                o->unk92 = d;
+                o->act[3] = 0;
+            } else {
+                idx = FIELD(o, u8, 0xB99) * 2 + 1;
+                o->unk92 = d + 0x8000;
+                o->act[3] = 1;
+            }
+            Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6ED0 + idx * 8);
+            request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+        }
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f)) {
+            o->act[2]++;
+        }
+        break;
+    case 2:
+        FIELD(o, u8, 0x32) = D_0030659C[0] ? 0x1E : 0x3C;
+        if (o->act[3] == 0) {
+            o->unk92 -= 0x4000;
+            flmatRotY33(D_00239CDC, (f32 *)(FIELD(o->model, u32, 0x824) + 0x40));
+        } else {
+            o->unk92 += 0x4000;
+            flmatRotY33(D_00239DD8, (f32 *)(FIELD(o->model, u32, 0x824) + 0x40));
+        }
+        Char_KnockDown(o);
+        break;
+    }
+}
+
+/* Action two, step 8: the resource's directional return. Step 0 and 1 start the pose motion (or the resource pair), step 2 waits for it and
+   goes on to step 7 (or 1 for the local player or an NPC of type 1). */
+void actor_action_two_state8_directional_resource_return_candidate(DrawObjFull *o) {
+    s32 pose = D_006E5940[(u16)o->unkCA8].pose;
+    s16 *row;
+    s32 k;
+    s32 flags = *(s32 *)&D_006E5940[(u16)o->unkCA8];
+
+    if (Char_TakeMotionChange(o)) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->unk54F = 0x80;
+        FIELD(o, u8, 0xD10) = 1;
+        Char_SaveStart(o);
+        o->unkBA8 = 1.0f;
+    case 1:
+        o->act[2]++;
+        if (flags & 2) {
+            select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 1);
+        } else {
+            Char_StartMotion(o, ((s16 *)D_006F17C4[(u16)pose])[FIELD(o, u8, 0xBCD)], 0.0f, 4.0f);
+        }
+        break;
+    case 2:
+        if (flags & 2) {
+            if ((u8)tick_actor_directional_pose_four_track_combinations_candidate(o, o->unkBA8) > 0) {
+                if (o->kind == D_0048BF7D[0] || o->type == 1) {
+                    o->act[0] = 2;
+                    o->act[1] = 1;
+                    o->act[2] = 0;
+                    o->act[3] = 0;
+                    Char_SaveStart(o);
+                    return;
+                }
+                o->act[0] = 2;
+                o->act[1] = 7;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+                return;
+            }
+        } else if ((s8)tick_actor_animation_tracks_candidate(o, o->unkBA8) > 0) {
+            if (o->kind == D_0048BF7D[0] || o->type == 1) {
+                o->act[0] = 2;
+                o->act[1] = 1;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+                return;
+            }
+            o->act[0] = 2;
+            o->act[1] = 7;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        }
+        break;
+    }
+}
+
+/* Action two, step 9: the same with the pose table D_006F17B2 and a second check of flag 8 of unk1F1. */
+void actor_action_two_state9_directional_pose_transition_candidate(DrawObjFull *o) {
+    s32 pose = D_006E5945[(u16)o->unkCA8 * 0x44];
+
+    if (Char_TakeMotionChange(o)) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->unk54F = 0x80;
+        FIELD(o, u8, 0xD10) = 1;
+        Char_SaveStart(o);
+        o->unkBA8 = 1.0f;
+    case 1:
+        o->act[2]++;
+        or_primary_animation_track_flags_82(o);
+        Char_StartMotion(o, ((s16 *)D_006F17B2[(u16)pose])[FIELD(o, u8, 0xBCD)], 0.0f, 14.0f);
+        break;
+    case 2:
+        if ((s8)tick_actor_animation_tracks_candidate(o, o->unkBA8) > 0) {
+            if (o->kind == D_0048BF7D[0] || o->type == 1) {
+                o->act[0] = 2;
+                o->act[1] = 1;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+            } else {
+                o->act[0] = 2;
+                o->act[1] = 7;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+            }
+        }
+        if (!(FIELD(o, s8, 0x1F1) & 8)) {
+            if (o->kind == D_0048BF7D[0] || o->type == 1) {
+                o->act[0] = 2;
+                o->act[1] = 1;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+                return;
+            }
+            o->act[0] = 2;
+            o->act[1] = 7;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        }
+        break;
+    }
+}
+
+/* Action two, steps 0xF and 0x10: plays D_006DC4A8, then waits for the event byte 0x116 and plays 0x3089 before going back to idle.
+   match: the byte 0x116 is read through FIELD and cleared through an integer address (one address register otherwise). */
+void actor_action_two_states0f_10_event_followup_descriptor_candidate(DrawObjFull *o) {
+    if (Char_TakeMotionChange(o)) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->unk54F = 0x80;
+        FIELD(o, u8, 0xD10) = 1;
+        Char_SaveStart(o);
+        o->unkBA8 = 1.0f;
+        FIELD(o, u8, 0xD32) = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        FIELD(o, u32, 0x4E4) = 0;
+        FIELD(o, u32, 0x4E8) = 0;
+        FIELD(o, u32, 0x4EC) = 0;
+        o->unkBC8 = 0;
+    case 1:
+        o->act[2]++;
+        or_primary_animation_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4A8);
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            o->unk54F = 0;
+            o->unk548 &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+            activate_actor_animation_track_banks(o);
+        }
+        if (FIELD(o, u8, 0x116) != 0) {
+            (*(u8 *)((s32)o + 0x116)) = 0;
+            FIELD(o, u8, 0x115) |= 1;
+            o->act[2] = 3;
+        }
+        break;
+    case 3:
+        o->act[2]++;
+        or_primary_animation_track_flags_82(o);
+        Char_StartMotion(o, 0x3089, 0.0f, 10.0f);
+        break;
+    case 4:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            o->unk54F = 0;
+            o->unk548 &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+            activate_actor_animation_track_banks(o);
+        }
+        break;
+    }
+}
