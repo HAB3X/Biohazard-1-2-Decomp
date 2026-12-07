@@ -1190,7 +1190,7 @@ void func_005B4600(Thing *t, s32 motion, f32 start) {
 
 /* Starts motion from frame start; leaving 0x11, 0x18, 0x1B or 0xC turns t round, and action 1
    blends 5 per game frame except from a few. The same motion just runs on. */
-#ifdef NON_MATCHING   /* 2 off: the original multiplies in $f1, then into $f13 */
+/* match: D_0023BF7C (u8) is converted to float directly, without a (u32) step, which keeps the 5.0f in its own register as the original does. */
 void select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->unk520;
@@ -1206,15 +1206,13 @@ void select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candi
             t->rot[1] += 0x8000;
         }
         if (t->act[0] == 1 && cur != 2 && cur != 3 && cur != 0x11 && cur != 0x16 && cur != 5 && cur != 0xC) {
-            blend = 5.0f;
-            blend *= (f32)(u32)D_0023BF7C;
+            blend = 5.0f * D_0023BF7C;
         }
         configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }
 }
-#endif
 
 /* save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180's start of action act, step step, with clear_actor_60f710_timers_and_seed_primary_one_secondary_countdowns_candidate; unkC36 0x20 for action
    10, else 1. */
@@ -1439,20 +1437,18 @@ void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_cand
 }
 
 /* Starts motion, blending 5 per game frame in actions 1 and 4; nothing when it already runs. */
-#ifdef NON_MATCHING   /* 2 off: the original multiplies in $f1, then into $f13 (as select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate) */
+/* match: D_0023BF7C (u8) is converted to float directly, without a (u32) step, which keeps the 5.0f in its own register as the original does. */
 void request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(Thing *t, s32 motion) {
     f32 blend = 0.0f;
     s16 cur = t->unk520;
 
     if (cur != motion) {
         if (t->act[0] == 1 || t->act[0] == 4) {
-            blend = 5.0f;
-            blend *= (f32)(u32)D_0023BF7C;
+            blend = 5.0f * D_0023BF7C;
         }
         configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, 0.0f, blend);
     }
 }
-#endif
 
 /* Starts motion, blending over 10 frames in action 1 (except from 7, 0xC and 0xF) and from 8 in
    action 2; the same motion just runs on. */

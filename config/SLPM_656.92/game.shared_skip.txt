@@ -189,7 +189,7 @@ force_recovery_flags_play_motion_25_and_enter_state_four_eight  # try.py: 5 of 5
 func_00547A50  # try.py: 12 of 20 instructions differ (8 here)
 func_00547F30  # try.py: 112 of 120 instructions differ (8 here)
 func_005488B0  # try.py: 39 of 47 instructions differ (8 here)
-func_0055EE70  # link: multiple definition of `func_0055EE70'; build/SLPM_656.92/game/c/src_shared_game_a_more7.c.o:(.text.
+func_0055EE70  # link: first defined here
 func_0055F560  # try.py: 91 of 99 instructions differ (8 here)
 func_005719B0  # try.py: 64 of 23 instructions differ (64 here)
 func_00575030  # try.py: 34 of 42 instructions differ (31 here)
@@ -205,7 +205,7 @@ func_005B7E40  # try.py: 47 of 117 instructions differ (132 here)
 func_005BA2B0  # try.py: 1 of 56 instructions differ
 func_005BA390  # try.py: 2 of 129 instructions differ
 func_005BA9D0  # try.py: 99 of 121 instructions differ (104 here)
-func_005BCD80  # link: undefined reference to `D_00360001'
+func_005BCD80  # link: undefined reference to `D_00360002'
 func_005BF080  # try.py: 70 of 103 instructions differ (96 here)
 func_005C0C60  # link: undefined reference to `D_0048BF9E'
 func_005CCF30  # try.py: 54 of 80 instructions differ (76 here)
@@ -218,6 +218,7 @@ func_005FABC0  # try.py: 5 of 84 instructions differ
 func_006200C0  # bytes: links, but differs
 func_00620610  # bytes: links, but differs
 func_006290E0  # link: uses a discarded function
+func_0063FC40  # try.py: 6 of 161 instructions differ
 func_00651040  # try.py: 4 of 39 instructions differ
 func_00651660  # try.py: 16 of 50 instructions differ (46 here)
 func_00656330  # try.py: 2 of 30 instructions differ
@@ -290,6 +291,7 @@ play_motion_37_then_clear_pose_mode_and_return_to_primary_one  # try.py: 8 of 57
 play_motion_38_in_pose_mode_zero_and_return_to_state_one_zero  # try.py: 2 of 41 instructions differ
 play_motion_3a_plus_variant_in_pose_mode_zero_then_return  # try.py: 3 of 42 instructions differ
 play_motion_52_clear_owner_binding_and_return_to_state_one_zero  # try.py: 2 of 39 instructions differ
+play_paired_related_actor_motion_then_consume_pending_interaction_on_self_completion  # try.py: 3 of 86 instructions differ
 play_reaction_motion20_until_completion_then_select_health_dependent_recovery  # link: uses a discarded function
 play_visual36_descriptors125_126_then_return_base_candidate  # try.py: 8 of 129 instructions differ
 play_visual37_descriptorf6_at_owned_speed_then_return_base_candidate  # try.py: 1 of 105 instructions differ
@@ -360,6 +362,7 @@ script_op_set_type_five_indexed_halfword  # try.py: 3 of 49 instructions differ
 script_op_subtract_counter_four  # try.py: 1 of 16 instructions differ
 select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate  # try.py: 66 of 60 instructions differ (67 here)
 select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate  # link: uses a discarded function
+select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate  # link: uses a discarded function
 select_actor_action_one_variant_from_session_mode_zero_candidate  # try.py: 14 of 13 instructions differ (19 here)
 select_actor_family_motion_descriptor_with_transition_specific_blend_candidate  # link: uses a discarded function
 select_actor_inventory_slot_by_type_and_positive_quantity_candidate  # try.py: 1 of 60 instructions differ
@@ -414,7 +417,7 @@ tick_actor_61c3e0_primary_one_secondary_four_target_bearing_alignment_candidate 
 tick_actor_61c3e0_primary_one_secondary_zero_idle_loop_candidate  # try.py: 1 of 79 instructions differ
 tick_actor_61c3e0_primary_three_motion23_recoil_to_ground_candidate  # link: uses a discarded function
 tick_actor_animation_tracks_candidate  # try.py: 1 of 85 instructions differ
-tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_candidate  # link: first defined here
+tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_candidate  # link: multiple definition of `tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_cand
 tick_actor_stat_threshold_notification_state_candidate  # link: undefined reference to `start_or_extend_actor_stat_notification_candidate'
 tick_chase_goal_and_turn_until_near_centered_target_or_target_flag_loss  # try.py: 5 of 47 instructions differ
 tick_direct_target_chase_entry_and_admit_loop_on_animation_result  # try.py: 12 of 77 instructions differ

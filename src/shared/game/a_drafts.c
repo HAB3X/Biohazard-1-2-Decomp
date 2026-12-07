@@ -28,6 +28,9 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(void *o);
 s32 count_active_type3200_instances_with_active_resource_records_candidate(void);
 
+/* Reads a value through a call so the original's load order comes out (see the match notes). */
+static inline s32 S32Val(s32 v) { return v; }
+
 
 #ifdef NON_MATCHING   /* one instruction short: the original keeps the linked record test in the delay slot */
 void restore_packet_response_serial_and_clear_primary_related_contact_identity_pairs_candidate(u8 *p) {
@@ -283,15 +286,12 @@ void collision_proxy_publish_grid_object_interaction_mode_one_candidate(GridProx
 }
 #endif
 
-#ifdef NON_MATCHING   /* declarations of the two drafts below */
-#include "game.h"
 #include "talkcond.h"
 u16 func_001ADEF0(s32 n);
 u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 extern s8 D_006F7700[][8];
 extern u8 D_0023BF7C;
 extern DrawObjFull *D_0023BE04;
-#endif
 
 #ifdef NON_MATCHING   /* the division's operand registers (v0/v1 swapped) and the order of the masks */
 s16 draw_signed_byte_row_value_divide_clock_factor_and_replace_zero_candidate(u8 row) {
@@ -304,7 +304,7 @@ s16 draw_signed_byte_row_value_divide_clock_factor_and_replace_zero_candidate(u8
 }
 #endif
 
-#ifdef NON_MATCHING   /* both returns branch to the shared exit; ours lays the second out inline (one word more) */
+/* match: the second test reads c->not through an identity inline (S32Val): that gives the original's xor against zero and its two exits with filled delay slots. */
 s32 func_005C7210(TalkCond *c) {
     DrawObjFull *p;
 
@@ -313,12 +313,11 @@ s32 func_005C7210(TalkCond *c) {
             if (Char_IsOutOfGame(p, 0)) {
                 return c->not == 1;
             }
-            return c->not == 0;
+            return S32Val(c->not) == 0;
         }
     }
     return 0;
 }
-#endif
 
 #ifdef NON_MATCHING   /* float register numbering of the height and zero (3 words differ) */
 extern s8 D_006D8190[];
@@ -338,11 +337,11 @@ s32 set_room_gated_effect_visibility_and_return_height_candidate(Thing *o) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* the second test is bnez; nop; b exit in the original (13 words differ) */
 typedef struct Victim Victim;
 s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, Victim *p, u32 range, s32 a, f32 far);
 s32 test_actor_and_related_flag176_bit_zero_candidate(Thing *t);
 
+/* match: three separate early returns, the last a plain 'return 1' after the apply call; that gives the original's branch over the second return. */
 s32 test_related_actor_flag_admission_then_apply_request_8000_value_hundred(Thing *t) {
     void *target = t->target;
 
@@ -352,9 +351,11 @@ s32 test_related_actor_flag_admission_then_apply_request_8000_value_hundred(Thin
     if (!(s8)test_actor_and_related_flag176_bit_zero_candidate(t)) {
         return 0;
     }
-    return (s8)test_and_apply_related_actor_interaction_admission_candidate(t, (Victim *)target, 0x8000, 0x15, 100.0f) != 0;
+    if ((s8)test_and_apply_related_actor_interaction_admission_candidate(t, (Victim *)target, 0x8000, 0x15, 100.0f)) {
+        return 1;
+    }
+    return 0;
 }
-#endif
 
 #ifdef NON_MATCHING   /* the style loop's registers (23 words differ) */
 extern u8 *D_0070E2A4[];

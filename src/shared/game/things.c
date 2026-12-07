@@ -1291,16 +1291,6 @@ s32 func_00679430(Thing *t) {
     return r;
 }
 
-/* The direction from player target to t (the relation table's), relative to t's heading less a
-   quarter turn. */
-#ifdef NON_MATCHING /* the original keeps the angle in a0 and the heading term in v0 (4 off) */
-u16 return_cached_target_bearing_relative_to_source_yaw_minus4000_candidate(Thing *t, Thing *target) {
-    u16 a = Thing_GetPlayerDirection(t, (s8)target->kind);
-
-    return (s16)a - (t->rot[1] - 0x4000);
-}
-#endif
-
 /* While test_actor_room_owner_authority_when_session_submode_requires_it_candidate holds: counts unkC39 up; past a second it is cleared and 1 returned. */
 s32 pulse_and_reset_actor_c39_counter_after_clock_scaled_threshold_candidate(Thing *t) {
     u8 n;
