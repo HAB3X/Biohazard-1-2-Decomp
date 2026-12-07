@@ -1399,7 +1399,27 @@ void _cnet_RecvFromLbs_MatchOpponentStatus(void) {
     }
 }
 
-#ifdef NON_MATCHING   /* 1 instruction: the room count product (count * b->cnt) has its two operands swapped */
+/* match: the burst count is read through this function; with a plain read the compiler puts the count first in the
+   room and plaza count products, the original has the room count there. */
+static inline u32 U8Val(u8 v) { return v; }
+
+/* MH1's names for the room reads, mapped onto the names the asm calls them by (the same in both games). */
+#define cnLBS_Read_RoomCount LobbyReq_Level2Count
+#define cnLBS_Read_RoomJoinUser LobbyReq_Level2Name
+#define cnLBS_Read_RoomStatus func_0055A7D0
+#define cnLBS_Read_RoomJoinInfo func_0055AB90
+#define cnLBS_Read_RoomPasswordInfo func_0055B7F0
+#define cnLBS_Read_MatchEntryJoinUser func_0055F0E0
+#define cnLBS_Read_RoomProperty func_0055B090
+#define cnLBS_Read_PlazaCount cnLBS_PlazaExit
+int LobbyReq_Level2Count();
+int LobbyReq_Level2Name();
+int func_0055A7D0();
+int func_0055B7F0();
+int func_0055F0E0();
+int func_0055B090();
+int cnLBS_PlazaExit();
+
 /* From MH1's cnlbs_nm.c: reads the room count, then the properties of each room of the chosen lobbies one request
    at a time, and checks that every room has the wanted flags. */
 void __cnet_bgProg_ReadRoomAllocation(void) {
@@ -1433,7 +1453,7 @@ void __cnet_bgProg_ReadRoomAllocation(void) {
             if (b->res == 1) {
                 b->x21++;
                 b->res = 0;
-                CNW(u16, 0x1032) = b->cnt * CNW(u16, CN_ROOM_COUNT);
+                CNW(u16, 0x1032) = U8Val(b->cnt) * CNW(u16, CN_ROOM_COUNT);
                 res.val = 2;
                 res.id = 0xA;
                 b->cb(res, &res);
@@ -1553,9 +1573,7 @@ void __cnet_bgProg_ReadRoomAllocation(void) {
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING   /* 1 instruction (both games): the plaza count product has its two operands swapped */
 /* From MH1's cnlbs_nm.c __cnet_bgProg_ReadPlazaAllocation: the same steps as the room allocation reader for the plazas. */
 #define cnLBS_Read_PlazaName LobbyReq_Level0Kind
 #define __cnet_bgProg_ReadPlazaAllocation func_0055C880
@@ -1583,14 +1601,14 @@ void func_0055C880(void) {
             CNW(u16, 0x1032) = 0;
             CNW(u16, 0x404E) = 0;
             memset(CnetSys_w.plaza, 0, BY_GAME(712, 0xDE8));
-            cnLBS_Read_PlazaCount((int)__cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20);
+            cnLBS_Read_PlazaCount((int)func_0055C7E0);
             break;
         }
         case 1:
             if (b->res == 1) {
                 b->x21++;
                 b->res = 0;
-                CNW(u16, 0x1032) = b->cnt * CNW(u16, 0x404E);
+                CNW(u16, 0x1032) = U8Val(b->cnt) * CNW(u16, 0x404E);
                 res.val = 2;
                 res.id = 0xA;
                 b->cb(res, &res);
@@ -1678,4 +1696,3 @@ void func_0055C880(void) {
         }
     }
 }
-#endif

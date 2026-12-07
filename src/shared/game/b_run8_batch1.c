@@ -92,6 +92,18 @@ s32 flGetHierarchySI(const f32 *pos, s8 group);
 void Nav_GetNodePos(u8 *route, u8 node);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 
+typedef struct {
+    s32 v;
+    u8 pad[0x5C];
+} I60;
+extern I60 D_0071A040[];
+extern I60 D_0071A048[];
+extern Vec3 D_006E5568;
+extern f32 D_00239E18;
+void flvecRotY(f32 angle, f32 *v);
+void func_00678E60(Thing *t, s32 motion, s8 mode);
+void activate_actor_animation_track_banks(Thing *t);
+
 void initialize_record_route_from_integer_xyz_or_clear_cursor_candidate(u8 *rec, RouteEdgeWork *w) {
     f32 pos[3];
     s8 tri[3];
@@ -237,5 +249,26 @@ void func_00696F70(Thing *t) {
         conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x1E);
     }
         break;
+    }
+}
+
+void func_0066CC60(Thing *t) {
+    Vec3 v;
+
+    v = D_006E5568;
+    flvecRotY(D_00239E18 * (f32)(s32)FIELD(t, u16, 0x92) / 65536.0f, &v.x);
+    t->pos[0] = v.x + D_0071A040[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
+    t->pos[2] = v.z + D_0071A048[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
+    if (FIELD(t, u8, VER(0xB1E, 0xB36)) == 6) {
+        t->act[2] = 5;
+        func_00678E60(t, VER(0x23, 0x3E), 0);
+        t->unk32 = 0xFF;
+        return;
+    }
+    if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        t->act[2]++;
+        t->unkE = 5;
+        func_00678E60(t, VER(0x70, 0x3C), 0);
+        activate_actor_animation_track_banks(t);
     }
 }

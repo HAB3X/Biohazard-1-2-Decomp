@@ -1954,7 +1954,6 @@ void func_00344D50(f32 *pos, s16 *rot, f32 *mat) {
 
 /* A sorted part's drawing (a draw callback): lit by where its object is (players and enemies by a bone,
    things by 100 above their place), then its materials, through its own matrix. */
-#ifdef NON_MATCHING   /* one instruction differs: the loop test's part address adds index and base the other way round */
 #pragma push
 #pragma optimization_level 4
 void func_00344190(DrawCb *cb) {
@@ -1962,6 +1961,7 @@ void func_00344190(DrawCb *cb) {
     SortedPart *s;
     DrawObjFull *o;
     ModelPart *part;
+    s32 off;
     f32 pos[4];
     s32 i;
 
@@ -1981,8 +1981,11 @@ void func_00344190(DrawCb *cb) {
         select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(pos, o->unk175);
         break;
     }
+    /* match: the part's offset is a named local, which the compiler puts first in the sum */
+    /* match: as in func_00344190 */
+    off = s->part * sizeof(ModelPart);
     part = (ModelPart *)model->buf;
-    part += s->part;
+    part = (ModelPart *)(off + (s32)part);
     if ((u8)part->lit != 0) {
         func_00344960((RoomPart *)part, NULL);
     } else {
@@ -2003,10 +2006,8 @@ void func_00344190(DrawCb *cb) {
     func_0018BC50(((ModelPart *)model->buf)[s->part].group, 0);
 }
 #pragma pop
-#endif
 
 /* As func_00344190, for a skinned part: it hands the part's glow work area over instead of a matrix. */
-#ifdef NON_MATCHING   /* one instruction differs: the part address adds index and base the other way round */
 #pragma push
 #pragma optimization_level 4
 void func_003443A0(DrawCb *cb) {
@@ -2014,6 +2015,7 @@ void func_003443A0(DrawCb *cb) {
     SortedPart *s;
     DrawObjFull *o;
     ModelPart *part;
+    s32 off;
     f32 pos[4];
     s32 i;
 
@@ -2033,8 +2035,9 @@ void func_003443A0(DrawCb *cb) {
         select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(pos, o->unk175);
         break;
     }
+    off = s->part * sizeof(ModelPart);
     part = (ModelPart *)model->buf;
-    part += s->part;
+    part = (ModelPart *)(off + (s32)part);
     if ((u8)part->lit != 0) {
         func_00344960((RoomPart *)part, NULL);
     } else {
@@ -2054,7 +2057,6 @@ void func_003443A0(DrawCb *cb) {
     func_0018BC50(((ModelPart *)model->buf)[s->part].group, 0);
 }
 #pragma pop
-#endif
 
 typedef struct {
     s16 v[4];

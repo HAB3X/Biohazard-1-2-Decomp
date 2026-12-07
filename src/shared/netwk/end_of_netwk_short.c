@@ -686,7 +686,6 @@ void initialize_sprite_visibility_and_positions_by_sixty_way_layout_id(u8 *w, s3
     }
 }
 
-#ifdef NON_MATCHING   /* the constants load in another order and one nop differs (-O4) */
 /* The room carousel's slide (the screen work): the eight rooms' places and speeds. */
 typedef struct {
     u8 unk0[0x16];
@@ -731,16 +730,16 @@ void initialize_character_carousel_sine_motion_and_wrap_edges(NetSlideWork *w) {
         o = (NetSlidePic *)((u8 *)w + (i + 9) * 0x48 + 0xBC);
         if (w->back == 0) {
             if (w->order[i] == 7) {
-                w->wrap = 1;
                 d = ((640.0f + o->width) - w->from[i]) + (w->to[i] + o->width);
+                w->wrap = 1;
             } else {
                 d = w->to[i] - w->from[i];
             }
             w->speed[i] = 2.0f * (d / 8.0f);
         } else {
             if (w->order[i] == 0) {
-                w->wrap = 1;
                 d = w->from[i] + ((640.0f - w->to[i]) + o->width);
+                w->wrap = 1;
             } else {
                 d = w->from[i] - w->to[i];
             }
@@ -752,9 +751,7 @@ void initialize_character_carousel_sine_motion_and_wrap_edges(NetSlideWork *w) {
     w->unk77E = 0;
 }
 #pragma pop
-#endif
 
-#ifdef NON_MATCHING   /* 3 instructions: the picture's address is computed through another register */
 /* One picture of the carousel (0x48 bytes). */
 typedef struct { u8 unk0[0x24]; s16 width; u8 unk26[0x3C - 0x26]; s16 x; u8 unk3E[0x48 - 0x3E]; } NetSwingPic;
 /* The room carousel's slide (the screen work): the eight rooms' places, speeds and swing. */
@@ -786,10 +783,10 @@ void advance_eight_character_carousel_sine_offsets_and_clamp_targets(NetSwingWor
 
     for (i = 0; i < 8; i++) {
         turn = &w->turn[i];
-        speed = &w->speed[i];
-        from = &w->from[i];
         o = &w->pic[i + 9];
         w->angle[i] = (w->angle[i] + *turn) & 0x7FFF;
+        speed = &w->speed[i];
+        from = &w->from[i];
         *from += *speed * func_00191B60(D_00239E18 * (u32)*(u16 *)&w->angle[i] / 65536.0f);
         if (w->back == 0) {
             if (w->order[i] == 7 && 640.0f <= *from) {
@@ -815,7 +812,6 @@ void advance_eight_character_carousel_sine_offsets_and_clamp_targets(NetSwingWor
         o->x = *from;
     }
 }
-#endif
 
 void restore_saved_character_index_and_carousel_positions(NetSlotWork *w) {
     s32 i;

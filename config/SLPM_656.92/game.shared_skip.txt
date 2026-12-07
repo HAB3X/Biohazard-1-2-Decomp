@@ -352,6 +352,7 @@ send_once_actor_event_from_four_scenario_tables_candidate  # try.py: 2 of 45 ins
 send_or_apply_scenario_flag_owner_byte_update_candidate  # try.py: 1 of 51 instructions differ
 sequence_scenario_initial_primary_zero_mode_and_restore_admission_candidate  # bytes: links, but differs
 set_actor_60f710_primary_one_secondary_three_and_reseed_candidate  # try.py: 30 of 31 instructions differ (21 here)
+set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate  # try.py: 65 of 73 instructions differ (64 here)
 set_actor_flag_10000_and_local_status_byte_on_authority_candidate  # try.py: 1 of 15 instructions differ
 set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate  # try.py: 1 of 41 instructions differ
 show_motion_eight_then_hold_control_override_with_continuous_animation  # try.py: 8 of 40 instructions differ
@@ -361,6 +362,8 @@ spawn_surface81_effect_at_query_height_with_optional_scale_candidate  # try.py: 
 start_motion_4b_at_frame_forty_six_then_enter_state_four_nine  # try.py: 5 of 50 instructions differ
 start_owned_resource_action_nine_and_request_remote_actor_voice_then_cleanup_models_candidate  # try.py: 85 of 109 instructions differ (81 here)
 start_selected_resource_action_two_f_when_template_and_actor_flags_admit_candidate  # try.py: 5 of 59 instructions differ
+steer_states77_78_79_and_advance_descriptor2de_candidate  # try.py: 1 of 85 instructions differ
+steer_states7a_7b_7c_and_advance_descriptor2df_candidate  # try.py: 1 of 85 instructions differ
 switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate  # link: uses a discarded function
 switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate  # try.py: 74 of 75 instructions differ (50 here)
 test_actor_and_related_flag176_bit_zero_candidate  # try.py: 14 of 26 instructions differ (20 here)
