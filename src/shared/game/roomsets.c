@@ -7,6 +7,7 @@
 #include "item.h"
 #include "object.h"
 #include "gamedecl.h"
+#include "thing.h"
 
 /* A light as the records give it (scene.c's RoomLight from 0x04). */
 typedef struct {
@@ -78,7 +79,7 @@ typedef struct {
     s8 x;               /* 0x18 */
     s8 y;               /* 0x19 */
     u8 sides;           /* 0x1A: which sides it is reached from (by turn) */
-    u8 unk1B;
+    s8 unk1B;           /* 0x1B: (> 0) it cannot be moved (test_room_grid_object_allowed_direction...) */
     s8 push;            /* 0x1C: how long it has been pushed */
     u8 move;            /* 0x1D: the way it is pushed (1 +y, 2 +x, 4 -y, 8 -x) */
     u8 unk1E;
@@ -868,4 +869,79 @@ s32 test_room_grid_object_negative_z_leading_edge_clear_candidate(RoomExtraSlot 
         }
     }
     return 1;
+}
+
+void rebuild_room_grid_combined_object_and_actor_occupancy_candidate(void);
+
+/* Whether a push towards dir (a way bit) is allowed: the leading edge of the object's footprint is clear.
+   match: the result is narrowed to s8 as the original does (dsll32/dsra32 into the result register). */
+static s32 test_room_grid_object_allowed_direction_with_combined_occupancy_candidate(s32 id, s32 dir) {
+    s32 r;
+    RoomExtraSlot *s;
+    s32 d;
+
+    s = &D_00395720[(u8)id & 0x1F];
+    r = 0;
+    if (s->used == 0 || (d = (u8)dir) == 0) {
+        return 0;
+    }
+    if (s->flags & 0x10) {
+        return 0;
+    }
+    if (s->unk1B > 0) {
+        return 0;
+    }
+    if (D_00716000[s->kind].unk2 <= 0) {
+        return 0;
+    }
+    rebuild_room_grid_combined_object_and_actor_occupancy_candidate();
+    switch (s->sides & d) {
+    case 1:
+        r = (s8)test_room_grid_object_positive_z_leading_edge_clear_candidate(s);
+        break;
+    case 2:
+        r = (s8)test_room_grid_object_positive_x_leading_edge_clear_candidate(s);
+        break;
+    case 4:
+        r = (s8)test_room_grid_object_negative_z_leading_edge_clear_candidate(s);
+        break;
+    case 8:
+        r = (s8)test_room_grid_object_negative_x_leading_edge_clear_candidate(s);
+        break;
+    }
+    return r;
+}
+
+s32 classify_actor_room_grid_object_direction_interaction_candidate(s32 id, Thing *t) {
+    s32 r;
+    RoomExtraSlot *s;
+    u8 m;
+    u8 v;
+
+    r = 1;
+    s = &D_00395720[(u8)id & 0x1F];
+    if (s->used == 0) {
+        return r;
+    }
+    if (s->flags & 0x10) {
+        return r;
+    }
+    if (s->flags & 2) {
+        return 4;
+    }
+    if (s->flags & 0x20) {
+        return 3;
+    }
+    m = (1 << (((s32)(u16)t->rot[1] + 0x2000) / 0x4000 & 3)) & s->sides;
+    if (test_room_grid_object_allowed_direction_with_combined_occupancy_candidate(id, m) != 0) {
+        v = s->move;
+        if (v == 0) {
+            return 0;
+        }
+        r = 2;
+        if (v == m) {
+            r = 0;
+        }
+    }
+    return r;
 }

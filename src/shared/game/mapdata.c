@@ -267,7 +267,6 @@ s32 strcmp(const char *a, const char *b);
 char *lookup_scene_adx_basename_by_scenario_and_scene_key_candidate(char *key);
 void append_consecutive_item_icon_uploads_and_sprites_candidate(s32 a, s32 b, s32 c, s32 d, s32 e);
 void func_006B42E0(s32 a, s32 b, s32 c, s32 d, s32 e);
-void func_006B4400(s32 unused, s32 b, s32 c, u8 *e);
 s32 test_byte_bank_flag_unbounded(u32 n);
 int flSetRenderState(int state, u32 value);
 void emit_full_viewport_colored_primitive_packet_candidate(s32 a, s32 b);
@@ -1258,33 +1257,6 @@ char *lookup_scene_adx_basename_by_scenario_and_scene_key_candidate(char *key) {
     }
     return NULL;
 }
-
-/* For an entry in use whose record (unk94) names something (its byte 1 not 0xFF):
-   append_consecutive_item_icon_uploads_and_sprites_candidate, or func_006B42E0 when the entry's unk4D is set, with the record's three bytes. */
-#ifdef NON_MATCHING /* b is kept in t1 where the original uses t2 (3 off) */
-void func_006B4400(s32 unused, s32 b, s32 c, u8 *e) {
-    u8 *d;
-    s32 x;
-    s32 y;
-    s32 n;
-
-    if (e[0] != 0) {
-        d = FIELD(e, u8 *, 0x94);
-        if (d != NULL) {
-            x = d[1];
-            if (x != 0xFF) {
-                y = d[0];
-                n = d[2];
-                if (e[0x4D] == 0) {
-                    append_consecutive_item_icon_uploads_and_sprites_candidate(x, y, n + 1, b, c);
-                } else {
-                    func_006B42E0(x, y, n + 1, b, c);
-                }
-            }
-        }
-    }
-}
-#endif
 
 /* The index of id in D_00358F00; -1 when it is not there. */
 s32 func_006AAFC0(s32 id) {

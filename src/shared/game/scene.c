@@ -1353,6 +1353,26 @@ static void add_rgb_vectors_and_saturate_each_component_zero_one(Vec3 *out, Vec3
     out->z = out->z < 0.0f ? 0.0f : out->z > 1.0f ? 1.0f : out->z;
 }
 
+/* Hands the renderer the enabled lights: command 0x5A gets mode 2's first light moved by unk304, 0x5B and
+   0x5C get mode 0's second and third as they are; then no mode is current. */
+void publish_global_light_parameter_blocks_with_rgb_offsets_candidate(void) {
+    Light l;
+
+    if (D_00305FA0.enable[3] != 0) {
+        memcpy(&l, &D_00305FA0.b[0], sizeof(Light));
+        add_rgb_vectors_and_saturate_each_component_zero_one((Vec3 *)&l.w[1], (Vec3 *)&D_00305FA0.b[0].w[1], &D_00305FA0.unk304);
+        add_rgb_vectors_and_saturate_each_component_zero_one((Vec3 *)&l.w[9], (Vec3 *)&D_00305FA0.b[0].w[9], &D_00305FA0.unk304);
+        flSetRenderState(0x5A, (u32)&l);
+    }
+    if (D_00305FA0.enable[1] != 0) {
+        flSetRenderState(0x5B, (u32)&D_00305FA0.a[1]);
+    }
+    if (D_00305FA0.enable[2] != 0) {
+        flSetRenderState(0x5C, (u32)&D_00305FA0.a[2]);
+    }
+    D_00305FA0.mode = -1;
+}
+
 /* Restores the renderer's first light (mode 2's, moved by unk304). */
 void publish_base_lighting_block_with_shared_rgb_offset_saturation_candidate(void) {
     Light l;

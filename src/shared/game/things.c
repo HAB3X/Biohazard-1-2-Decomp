@@ -1248,11 +1248,41 @@ s16 flip_cached_target_bearing_half_turn_and_return_signed16_candidate(Thing *t,
 }
 
 /* Clears o's unkFD0, unkFD2 and unkFD3 and counts unk1150 up. */
-void advance_room_route_script_phase_and_clear_local_subphase_state_candidate(void *o) {
+static void advance_room_route_script_phase_and_clear_local_subphase_state_candidate(void *o) {
     FIELD(o, u8, VER(0xFD0, 0xFEC)) = 0;
     FIELD(o, s32, VER(0x1150, 0x1168))++;
     FIELD(o, u8, VER(0xFD2, 0xFEE)) = 0;
     FIELD(o, u8, VER(0xFD3, 0xFEF)) = 0;
+}
+
+typedef struct {
+    u8 pad[VER(0xFD2, 0xFEE)];
+    u8 phase;           /* 0 and 1 are handled here */
+} ScenView;
+
+/* match: unkFB7 is read through FIELD and cleared through an integer address; the phase as a view member. */
+/* Phase 0 of the scenario 29 actor: when unkBA0 does not say otherwise, drops what it held (its action, unkFB7 and
+   unkFB8) and shows it; then, as phase 1, advances the room route script. */
+void initialize_idle_and_immediately_advance_scenario29_phase_candidate(Thing *t) {
+    ScenView *v = (ScenView *)t;
+    switch (FIELD(t, u8, VER(0xFD2, 0xFEE))) {
+    case 0:
+        if (!(FIELD(t, u32, VER(0xBA0, 0xBB8)) & VER(0x80000, 0x8000000))) {
+            if (FIELD(t, u8, VER(0xFB7, 0xFD3)) != 0) {
+                t->act[0] = 0;
+                t->act[1] = 0;
+                t->act[2] = 0;
+                t->act[3] = 0;
+                FIELD(t, u8, VER(0xFB8, 0xFD4)) = 0;
+            }
+            *(u8 *)((s32)t + VER(0xFB7, 0xFD3)) = 0;
+            t->visible = 1;
+        }
+        v->phase++;
+    case 1:
+        advance_room_route_script_phase_and_clear_local_subphase_state_candidate(t);
+        return;
+    }
 }
 
 /* Unless enter_idle_action_with_random_timer_when_global_640640_disallows_candidate says otherwise, starts a random one of D_006FB920's 16 actions (sub-step

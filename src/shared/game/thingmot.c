@@ -3826,7 +3826,7 @@ void map_signed_response_kind_to_motion8_9_or_zero_and_activate(Thing *t, s8 k) 
 }
 
 /* Whether t is in action 3 at step 2, 3, 4, 6 or 8. */
-s32 test_actor_primary_three_substates_two_three_four_six_eight_candidate(Thing *t) {
+static s32 test_actor_primary_three_substates_two_three_four_six_eight_candidate(Thing *t) {
     if (t->act[0] != 3) {
         return 0;
     }
@@ -3843,6 +3843,37 @@ s32 test_actor_primary_three_substates_two_three_four_six_eight_candidate(Thing 
         return 1;
     }
     return t->act[1] == 8;
+}
+
+/* Whether t is neither in action 3 at step 2, 3, 4, 6 or 8 nor in action 4 at step 0, 2 or 7 to 11. */
+s32 test_actor_state_outside_specific_primary_three_four_actions_candidate(Thing *t) {
+    if (test_actor_primary_three_substates_two_three_four_six_eight_candidate(t)) {
+        return 0;
+    }
+    if (t->act[0] == 4) {
+        if (t->act[1] == 0) {
+            return 0;
+        }
+        if (t->act[1] == 2) {
+            return 0;
+        }
+        if (t->act[1] == 7) {
+            return 0;
+        }
+        if (t->act[1] == 8) {
+            return 0;
+        }
+        if (t->act[1] == 9) {
+            return 0;
+        }
+        if (t->act[1] == 10) {
+            return 0;
+        }
+        if (t->act[1] == 11) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 /* Keeps t in motion: starts it (blend 10, the old one noted in unk520) when layer 0 holds

@@ -4,6 +4,7 @@
    Everything else of MH1's file is
    a declaration here. */
 #define power D_0023B790
+#define goku_connect test_character_pair_class_against_owned_compressed_bitset
 #define dic_fd D_0023B798
 #define dic_rw D_0023B79C
 
@@ -664,12 +665,12 @@ int srch_ucode(int code) {
 }
 
 // src: MH1 0x0023FED0
-int getbit(s16 n) {
+static int getbit(s16 n) {
     return bitpool[n >> 3] & power[n & 7];
 }
 
 // src: MH1 0x0023FF10
-int g2jodo(int c) {
+static int g2jodo(int c) {
     c = c & 0xFF;
     if (c > 0 && c < 0xE) {
         return (c + 0x7F) & 0xFF;
@@ -677,7 +678,34 @@ int g2jodo(int c) {
     return 0;
 }
 
-int goku_connect(int a, int b, int c);
+// src: MH1 0x0023FF50
+int goku_connect(int a, int b, int c) {
+    s16 om;
+    CNTAB *cn;
+
+    if ((u8)c < 0x80) {
+        return 0;
+    }
+    if ((u8)a < 0x2D && b != 0) {
+        a = g2jodo(a) & 0xFF;
+        if (a == 0) {
+            return 0;
+        }
+    }
+    om = offsetmap[a & 0xFF];
+    if (om == 0xFF) {
+        return 0;
+    }
+    if ((u8)c >= 0xC0) {
+        cn = &cntab[(u8)c - 0xC0];
+    } else {
+        cn = &cntab[(u8)c - 0x41];
+    }
+    if ((u8)a < 0x80 || (u8)a >= 0xC0) {
+        return getbit(cn->a + (s16)om);
+    }
+    return getbit(cn->b + (s16)om + (b & 0xFF) - 1);
+}
 
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 int dic_open(char *name)

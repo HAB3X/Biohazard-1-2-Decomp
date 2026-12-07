@@ -29,4 +29,22 @@ extern Map3C68 *D_00322784;
 
 #endif /* merge_units */
 #define D_00322784 (*(Map3C68 **)&D_00322784) /* merge_units */
+
+extern unsigned short sceUsbKbCnvRawCode(int,unsigned char,unsigned char,unsigned short);
+
+// src: SYPHON src/lib/usbkb/usbkb_7.c cnv_keycode
+int cnv_keycode(int map,unsigned char a,unsigned char b,int count,unsigned short *src,unsigned short *dst)
+{
+ Map3C68 *p=&D_00322784[map];
+ int n=0,i;
+ switch(p->mode){
+ case 0:
+  for(i=0;i<count && src[i];i++)dst[i]=src[i];
+  n=i;break;
+ case 1:
+  for(i=0;i<count && src[i];i++)dst[i]=sceUsbKbCnvRawCode(p->table,a,b,src[i]);
+  n=i;break;
+ }
+ return n;
+}
 #undef D_00322784 /* merge_units */

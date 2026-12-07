@@ -391,6 +391,7 @@ test_actor_current_player_target_score_against_class_threshold_candidate  # try.
 test_actor_flags_and_mode_specific_resource_action_blocking_candidate  # try.py: 58 of 83 instructions differ (75 here)
 test_actor_inactive_flagged_or_selected_action_one_response_states_candidate  # try.py: 42 of 64 instructions differ (56 here)
 test_actor_primary_three_substates_two_three_four_six_eight_candidate  # try.py: 15 of 33 instructions differ (28 here)
+test_actor_state_outside_specific_primary_three_four_actions_candidate  # link: uses a discarded function
 test_and_apply_related_actor_interaction_admission_candidate  # try.py: 106 of 124 instructions differ (55 here)
 test_any_type1e_primary_five_record_in_fifty_slot_actor_pool_candidate  # try.py: 1 of 25 instructions differ
 tick_FB7_eight_action_one_48_or_49_with_command_halfword_candidate  # try.py: 34 of 52 instructions differ (54 here)
