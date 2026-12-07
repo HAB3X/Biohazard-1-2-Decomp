@@ -107,6 +107,7 @@ void func_006B4C70(void);
 void draw_and_count_down_inventory_transient_message_candidate(void);
 void func_006B7020(void);
 void func_006B6F00(void);
+void append_consecutive_item_icon_uploads_and_sprites_candidate(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
 void reset_ui_state_for_previous_subpage(void);
 void request_bank_zero_sound_event_two_candidate(void);
 s32 resolve_and_decode_item_name_for_obtained_notification_candidate(s32 item);
@@ -251,6 +252,32 @@ void func_006B42E0(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
         s.u1 = s.u0 + 0x30;
         s.v1 = s.v0 + 0x30;
         emit_textured_sprite_from_signed_halfword_descriptor_candidate(&s);
+    }
+}
+
+/* For an entry in use whose record (the pointer at 0x94) names an icon (its byte 1 is not 0xFF): draws that icon with
+   append_consecutive_item_icon_uploads_and_sprites_candidate, or with func_006B42E0 when the entry's byte 0x4D is
+   set. The sixth parameter is passed on unchanged. */
+void func_006B4400(s32 unused, s32 x, s32 y, u8 *e, s32 unused2, s32 mode) {
+    u8 *d;
+    s32 id;
+    s32 b;
+    s32 n;
+
+    if (e[0] != 0) {
+        d = FIELD(e, u8 *, 0x94);
+        if (d != NULL) {
+            id = d[1];
+            if (id != 0xFF) {
+                b = d[0];
+                n = d[2];
+                if (e[0x4D] == 0) {
+                    append_consecutive_item_icon_uploads_and_sprites_candidate(id, b, n + 1, x, y, mode);
+                } else {
+                    func_006B42E0(id, b, n + 1, x, y, mode);
+                }
+            }
+        }
     }
 }
 
