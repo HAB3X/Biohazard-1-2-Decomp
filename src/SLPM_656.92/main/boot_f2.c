@@ -20,7 +20,7 @@ void func_001BA7A0(s16 id);
 void func_001BC1A0(Task *t);
 void func_001BC1B0();
 s32 func_001B0720(Task *t);
-s32 func_001B0CE0(Task *t);
+s32 func_001B0CE0(void);
 s32 func_001BB210(Task *t);
 s32 func_001C2E20(Task *t);
 s32 func_001DBDC0(Task *t);
@@ -29,8 +29,9 @@ extern s32 D_0024ADC0;
 extern s16 D_00313884[];
 extern s32 D_003064D0[];
 
-#ifdef NON_MATCHING   /* 1 word: the delay slot of the pad test in state 11 stays empty here, the original fills it with the lui of Tsk_Execute's first argument */
-void func_001BC2A0(Task *t) {
+/* Steps the boot sequence through its screens and fades. */
+/* match: func_001B0CE0 takes no argument (a0 holds the next call's lui when it runs). */
+void boot_sequence_step(Task *t) {
     s8 r;
 
     switch (t->sub) {
@@ -143,7 +144,7 @@ void func_001BC2A0(Task *t) {
         break;
     case 11:
         if (t->count == 0) {
-            if (func_001B0CE0(t) != 0) {
+            if (func_001B0CE0() != 0) {
                 t->count = 1;
             }
         } else if (D_003064D0[0] & 0x20) {
@@ -155,7 +156,7 @@ void func_001BC2A0(Task *t) {
             unregister_first_render_callback_and_compact(func_001C1F70);
             register_unique_render_callback_up_to_eight(func_001BBFB0);
             register_unique_render_callback_up_to_eight(draw_gated_ui_overlay_blocks_candidate);
-        } else if (func_001B0CE0(t) == 0) {
+        } else if (func_001B0CE0() == 0) {
             t->count = 0;
         }
         break;
@@ -164,4 +165,3 @@ void func_001BC2A0(Task *t) {
         func_001BC1B0();
     }
 }
-#endif

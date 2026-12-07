@@ -37,7 +37,7 @@ extern u8 D_003137AB[];
 s32 f2_func_001AD420();
 s32 SdrSendReq();
 s32 func_001AD1B0();
-s32 func_001BC2A0();
+s32 boot_sequence_step();
 void func_001DD9A0();
 
 /* likely: flSetFPS (high; follows flInitPhaseFinished as in File 1 sys.c and stores the v-blank wait) */
@@ -123,7 +123,7 @@ void func_001BC1A0(void) {
 }
 
 s32 func_001BC6C0(s32 arg0) {
-    return func_001BC2A0(arg0);
+    return boot_sequence_step(arg0);
 }
 
 /* likely: mc_act_stop (medium; empty, mh1 symbols neighbour) */

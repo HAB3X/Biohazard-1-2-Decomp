@@ -1688,7 +1688,7 @@ s32 softkbd_try_open(void) {
 
 extern s32 D_0062DCD0[], D_0062DCD8[], D_0062DCE0[];
 extern u8 D_0062E673[];
-s32 func_00553820(u8 *, s32, s32);
+s32 SoftKeyboard_move(u8 *, s32, s32);
 void SoftKeyboard_exit(void);
 
 /* As func_005B7880 (online_results_and_rankings_small.c): types into 0xF6C of the lobby's work, then goes back to
@@ -1701,7 +1701,7 @@ s32 func_005CEF30(u8 *w, u8 *step) {
         step[1]++;
         break;
     case 1:
-        switch ((s8)func_00553820(w + 0xF6C, D_0062DCD0[0], D_0062DCD8[0] | D_0062DCE0[0])) {
+        switch ((s8)SoftKeyboard_move(w + 0xF6C, D_0062DCD0[0], D_0062DCD8[0] | D_0062DCE0[0])) {
         case 0:
             break;
         case 1:

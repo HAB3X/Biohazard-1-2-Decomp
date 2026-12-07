@@ -10,7 +10,7 @@ void publish_forced_selected_actor_terminal_state_with_optional_partial_state_re
 void func_005479C0(s32 n);
 void func_00547A10(s32 n);
 void enable_room_grid_object_by_id_and_rebuild_collision_candidate(s32 id);
-void disable_room_grid_object_and_release_instance_then_rebuild_candidate(s32 id);
+void disable_grid_object(s32 id);
 void clear_indexed_upper_scene_render_mask_bit_candidate(s32 n);
 void set_indexed_upper_scene_render_mask_bit_candidate(s32 n);
 void invalidate_local_registry_ownership_and_route_release_notice(void);
@@ -51,7 +51,7 @@ s32 script_op_signed_byte_adapter_6ae310(s8 *args) {
 }
 
 s32 script_op_signed_byte_adapter_6ae390(s8 *args) {
-    disable_room_grid_object_and_release_instance_then_rebuild_candidate(args[0]);
+    disable_grid_object(args[0]);
     return 0;
 }
 

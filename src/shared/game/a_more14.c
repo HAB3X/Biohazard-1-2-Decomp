@@ -36,7 +36,7 @@ typedef struct {
     u8 unkFF0;
 } TimedClaimOwner;
 
-void request_or_release_timed_claim_slot_with_explicit_owner_fallback(s32 slot, s32 a, s32 b, s32 owner);
+void claim_timed_slot(s32 slot, s32 a, s32 b, s32 owner);
 s32 classify_timed_claim_slot_with_explicit_owner_fallback(s32 slot, s32 owner);
 void request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(u16 text, s32 life, s32 delay);
 
@@ -45,7 +45,7 @@ void func_00571820(TimedClaimWork *w, TimedClaimOwner *p) {
     s32 slot = w->unk68;
 
     if (w->unk5 == 0) {
-        request_or_release_timed_claim_slot_with_explicit_owner_fallback(slot, 1, 300, p->unk3);
+        claim_timed_slot(slot, 1, 300, p->unk3);
         w->unk5++;
         w->unk8 = 1;
         return;

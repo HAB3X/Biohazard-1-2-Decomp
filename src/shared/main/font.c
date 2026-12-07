@@ -932,26 +932,29 @@ u32 *append_font_texture_reference_and_textured_glyph_packet_candidate(DrawList 
 #ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Add a string's characters to the list (with a black shadow unless turned off). */
 void func_001B43C0(u8 *s) {
-    DrawList *dl = &D_0029CD80;
-    u32 *p;
-    u8 *glyph;
-    s32 x0;
-    s32 half;
-    u32 g;
-    s32 ch;
-    u8 c;
-    u8 c2;
-    s32 sx;
     s32 sy;
+    u32 c;
+    u32 g;
     s32 sz;
+    u32 *p;
+    s32 ch;
+    s32 half;
+    s32 x0;
+    s32 sx;
+    DrawList *dl = &D_0029CD80;
+    u8 c2;
     u32 scol;
+    u8 *glyph;
 
     if (D_00306590.unk16 == 0 && D_00306590.unk2A == 0) {
         return;
     }
     x0 = dl->x;
     p = dl->ptr;
-    while (dl->count < dl->maxGlyphs) {
+    for (;;) {
+        if (dl->count >= dl->maxGlyphs) {
+            break;
+        }
         c = *s++;
         if (c == 0) {
             break;
@@ -961,7 +964,7 @@ void func_001B43C0(u8 *s) {
             dl->y += dl->size;
             continue;
         }
-        if (SJIS_LEAD(c)) {
+        if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
             c2 = *s++;
             if (c2 == 0) {
                 break;
@@ -969,7 +972,7 @@ void func_001B43C0(u8 *s) {
             half = 0;
             ch = (c << 8) | c2;
         } else {
-            ch = dispatch_single_byte_font_code_remap_by_format_candidate(c, dl->encoding);
+            ch = dispatch_single_byte_font_code_remap_by_format_candidate((u8)c, dl->encoding);
             half = 1;
         }
         g = map_font_character_pair_to_94_column_glyph_index_candidate(ch, dl->encoding);

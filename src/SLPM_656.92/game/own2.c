@@ -60,7 +60,7 @@ s32 Char_SaveStart();
 s32 service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(void *);
 s32 serialize_actor_state_message_candidate(void *, s32);
 s32 enable_room_grid_object_by_id_and_rebuild_collision_candidate(s8);
-s32 disable_room_grid_object_and_release_instance_then_rebuild_candidate(s8);
+s32 disable_grid_object(s8);
 s32 initialize_command_state_one_without_activation_or_phase_reset_candidate();
 s32 consume_actor_6c_alignment_local_world_deltas_and_commit_matrix_candidate(u8 *);
 s32 consume_actor_6d_alignment_local_and_world_deltas_and_commit_matrix_candidate_0069FC90(u8 *);
@@ -327,7 +327,7 @@ s32 func_006700C0(s8 *arg0) {
 }
 
 s32 func_006700E0(s8 *arg0) {
-    disable_room_grid_object_and_release_instance_then_rebuild_candidate(*arg0);
+    disable_grid_object(*arg0);
     return 0;
 }
 

@@ -111,7 +111,7 @@ void func_005CCF50(ObUnk18 *p) {
     D_0023C224->unk30 = p->unk18;
 }
 
-s32 func_00553820(u8 *, s32, s32);
+s32 SoftKeyboard_move(u8 *, s32, s32);
 void SoftKeyboard_exit(void);
 void func_005CD140(u8 *, s32);
 extern u32 D_003063E0[];
@@ -119,7 +119,7 @@ extern s16 D_003063E8[];
 extern s32 D_0023C228;
 
 s32 func_005CD070(void) {
-    switch ((s8)func_00553820((u8 *)D_0023C224 + 0x58, D_003063E8[0], (s16)(D_003063E0[0] % 0xFFFF))) {
+    switch ((s8)SoftKeyboard_move((u8 *)D_0023C224 + 0x58, D_003063E8[0], (s16)(D_003063E0[0] % 0xFFFF))) {
     case 0:
         D_0023C228 = 1;
         break;

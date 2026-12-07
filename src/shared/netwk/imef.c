@@ -741,3 +741,65 @@ int dic_open(char *name)
     }
     return 3;
 }
+
+#ifdef NON_MATCHING   /* about 6 words off: the compare chain of the second case group is scheduled with filled delay slots in the original; the callee g2jodo is static above (the original's register use) */
+/* MH1's setu_end: a character code (a0) is tested against lists of codes, with the kind byte flag deciding the answer. */
+// src: MH1 main/ime/ime_nm.c setu_end
+int setu_end(int a0, int flag)
+{
+    if ((a0 & 0xFF) >= 0xC0) {
+        return 1;
+    }
+    if ((a0 & 0xFF) <= 0x7F) {
+        if ((a0 & 0xFF) <= 0x2C && (flag & 0xFF)) {
+            a0 = g2jodo(a0) & 0xFF;
+            if (a0 == 0) {
+                return 0;
+            }
+        } else {
+            if ((a0 & 0xFF) == 0xD || ((a0 & 0xFF) >= 0x13 && (a0 & 0xFF) <= 0x34) || (a0 & 0xFF) == 0x38) {
+                return 1;
+            }
+            return 0;
+        }
+    }
+    switch (a0 & 0xFF) {
+    case 0x8B:
+    case 0x8D:
+    case 0x93:
+    case 0x96:
+    case 0x99:
+    case 0x9A:
+    case 0x9B:
+    case 0x9E:
+    case 0xA1:
+    case 0xA2:
+    case 0xA7:
+    case 0xA8:
+    case 0xB1:
+        if (((flag & 0xFF) > 4 && (flag & 0xFF) <= 8) || (flag & 0xFF) >= 0xA) {
+            return 1;
+        }
+        return 0;
+    case 0x97:
+        if ((flag & 0xFF) == 8) {
+            return 0;
+        }
+    case 0x8E:
+    case 0x92:
+    case 0x94:
+    case 0x95:
+    case 0x98:
+    case 0xA0:
+        if ((flag & 0xFF) > 4) {
+            return 1;
+        }
+        return 0;
+    default:
+        if ((flag & 0xFF) == 4 || (u32)((flag & 0xFF) - 7) < 2 || (flag & 0xFF) > 0x9) {
+            return 1;
+        }
+        return 0;
+    }
+}
+#endif

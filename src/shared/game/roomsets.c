@@ -168,7 +168,7 @@ s32 create_active_type81_proxy_with_owner_byte240_snapshot_candidate(ItemObj *o,
 s32 create_active_type82_proxy_with_owner_snapshot_and_extra_byte_candidate(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32 side);
 s32 create_active_type83_proxy_with_contact_flag_one_candidate(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
 void build_room_grid_object_pair_of_offset_quads_candidate(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
-void build_room_grid_object_rotated_exact_quad_candidate(RoomExtraSlot *s, s32 (*c)[2]);
+void build_grid_object_quad(RoomExtraSlot *s, s32 (*c)[2]);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 void Coll_AddObjectTriangle(f32 *a, f32 *b, f32 *c, f32 *n);
@@ -406,7 +406,7 @@ void RoomObj_MakeAreas(RoomExtraSlot *s) {
         }
         s->unk30 = create_active_type82_proxy_with_owner_snapshot_and_extra_byte_candidate(s->obj, c, y, top, 0);
         s->unk34 = create_active_type82_proxy_with_owner_snapshot_and_extra_byte_candidate(s->obj, b, y, top, 1);
-        build_room_grid_object_rotated_exact_quad_candidate(s, c);
+        build_grid_object_quad(s, c);
         if (s->unk38 != 0) {
             func_00590CC0(s->unk38);
         }
@@ -673,7 +673,7 @@ void RoomObj_UpdateThing(ItemObj *o) {
                     build_room_grid_object_pair_of_offset_quads_candidate(s, (s32 (*)[2])s->unk30, (s32 (*)[2])s->unk34);
                 }
                 if (s->unk38 != 0) {
-                    build_room_grid_object_rotated_exact_quad_candidate(s, (s32 (*)[2])s->unk38);
+                    build_grid_object_quad(s, (s32 (*)[2])s->unk38);
                 }
                 s->flags |= 2;
                 s->move = 0;

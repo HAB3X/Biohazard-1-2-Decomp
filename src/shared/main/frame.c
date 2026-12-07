@@ -61,7 +61,7 @@ void func_001B9760(void);
 void delegate_named_sound_bank_queue_load_install_ack_service(void);
 void func_001CF550(void);
 s32 flPS2DmaWait(void);
-void func_0018CF10(void);
+void start_dma_send(void);
 void flPS2SystemTmpBuffFlush(void);
 void flPS2DrawPreparation(void);
 extern s32 D_0023BA98;       /* frames sent */
@@ -254,7 +254,7 @@ s32 flFlip(s32 unused) {
     HW_REG32(T0_COUNT) = 0;
     flPs2State.vcount = 0;
     D_0023BA98++;
-    func_0018CF10();
+    start_dma_send();
     flPS2SystemTmpBuffFlush();
     flPS2DrawPreparation();
     flPs2State.unk3F0 = 0;

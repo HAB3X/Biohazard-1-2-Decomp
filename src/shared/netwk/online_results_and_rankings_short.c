@@ -43,7 +43,7 @@ extern u8 D_00306645[];
 s8 SoftKeyboard_alive_check(void);
 void SoftKeyboard_pos_set(f32, s16);
 void func_00553470(s32, u8, u16, char *);
-s32 func_00553820();
+s32 SoftKeyboard_move();
 s32 func_005A8E20(char *);
 void read_local_room_wait_duration_halfword();
 void SoftKeyboard_exit(void);
@@ -73,7 +73,7 @@ s32 func_005A7CE0(void) {
                 D_0062E244[0] = 0;
                 return 1;
             }
-            switch ((s8)func_00553820(D_0062E778, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
+            switch ((s8)SoftKeyboard_move(D_0062E778, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
             case 0:
                 if (strlen(D_0062E778) != 0) {
                     SendChat();

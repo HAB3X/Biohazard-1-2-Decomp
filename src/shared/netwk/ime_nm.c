@@ -5,6 +5,7 @@
    a declaration here. */
 
 #define srch_pword match_raw_prefix_against_owned_reverse_pattern_table
+#define null_chmem D_005E8230
 #include "mh1/types.h"
 
 typedef long long s64;
@@ -690,7 +691,7 @@ void upd_record(u8 *r, int add, WD *w, int rt);
 
 int tmp_touroku(u8 *key, WD *w, int rt);
 
-int tmp_snssyn(u8 *key, int len0, SRCH *r);
+int tmp_snssyn();
 
 // src: MH1 0x00243E80
 int tmp_getsyn(u8 *key, int len, SRCH *r) {
@@ -1041,6 +1042,197 @@ void merge_extended_candidate_chain_into_slot_sorted_list(s32 i, BS *n) {
     D_00694668[i].head = head;
 }
 
+int func_0059FC90(int pos, int end);
+
+/* Builds the segment list for a position from each of its readings, then from the unconverted text. */
+// src: MH1 main/ime/ime_nm.c bs_check
+int bs_check(int pos, int end)
+{
+    HCHAR *h;
+    CH *c;
+    BS *r;
+    BS *r2;
+    BS *b;
+
+    h = &hchar[pos];
+    c = h->ch;
+    if (c != (CH *)-1) {
+        while (c != 0) {
+            r = make_bsmem(pos, end, c);
+            if (r == (BS *)-1) {
+                if (h->bs != 0) {
+                    free_bsmemlist(h->bs);
+                    h->bs = 0;
+                }
+                return 0;
+            }
+            if (r != 0) {
+                merge_extended_candidate_chain_into_slot_sorted_list(pos, r);
+            }
+            c = c->next;
+        }
+    }
+    r2 = make_bsmem(pos, end, &null_chmem);
+    if (r2 == (BS *)-1) {
+        if (h->bs != 0) {
+            free_bsmemlist(h->bs);
+            h->bs = 0;
+        }
+        return 0;
+    }
+    if (r2 != 0) {
+        merge_extended_candidate_chain_into_slot_sorted_list(pos, r2);
+    }
+    if (h->bs == 0) {
+        if ((b = alloc_bsmem()) == 0) {
+            return -1;
+        }
+        b->len = func_0059FC90(pos, end);
+        b->x02 = 0x28;
+        b->x03 = 0;
+        b->pw = 0;
+        b->x08 = 0;
+        b->x0A = 0;
+        b->next = 0;
+        h->bs = b;
+        return 1;
+    }
+    return 1;
+}
+
+
+/* MH1's setu_match: a rank bonus (0, 0xF or 0x14) chosen by the value a (nine cases) and the byte b, added to base and extra. */
+// src: MH1 main/ime/ime_nm.c setu_match
+int setu_match(a, b, c, base, extra)
+int a;
+u8 b;
+u8 c;
+int base;
+int extra;
+{
+    int r;
+
+    r = 0;
+    switch (a & 0xFF) {
+    case 0:
+        if ((b >= 0x14 && b <= 0x19) || b == 0x32) {
+            r = 0xF;
+        }
+        break;
+    case 1:
+        if (b == 0x1A) {
+            r = 0xF;
+        }
+        break;
+    case 2:
+        if (b == 0x1B || b == 0x1C) {
+            r = 0x14;
+        }
+        break;
+    case 3:
+        if (b == 0x1F || b == 0x38) {
+            r = 0x14;
+        }
+        break;
+    case 4:
+        if (b == 0x16) {
+            r = 0x14;
+        }
+        break;
+    case 5:
+        if (c == 0xFF) {
+            if (b > 0 && b < 0xE) {
+                r = 0xF;
+            }
+        } else if ((b >= 0x80 && b < 0x8C && c == 4) || (b == 0xD && c == 0)) {
+            r = 0xF;
+        }
+        break;
+    case 6:
+        if (b >= 0x14 && b < 0x1A) {
+            r = 0xF;
+        } else if (b == 0x1F || b == 0x38) {
+            r = 0x14;
+        }
+        break;
+    case 7:
+        if (b == 0x1D) {
+            r = 0xF;
+        }
+        break;
+    case 8:
+        if ((b >= 0x14 && b <= 0x19) || (b > 0 && b < 0xE)) {
+            r = 0x14;
+        }
+        break;
+    }
+    if (r == 0) {
+        return base;
+    }
+    return extra + (base + r);
+}
+
+/* Adds a word to the main dictionary, or updates its entry when the reading is already there. */
+// src: MH1 main/ime/ime_nm.c dic_touroku
+int dic_touroku(WD *w)
+{
+    u8 *base;
+    s16 klen;
+    u8 *e;
+    int c;
+    u8 *end;
+    u8 buf[0x50];
+    int isnew;
+    int need;
+
+    isnew = 1;
+    if (dic_fd == -1) {
+        return -3;
+    }
+    if (dic_rw == 0x8000) {
+        return -6;
+    }
+    strncpy(buf, w->yomi, w->len);
+    buf[w->len] = 0;
+    base = load_page(srch_page(buf));
+    end = end_page(base);
+    e = base;
+    while (e < end) {
+        klen = e[2];
+        c = ask_strncmp(e + 3, buf, klen);
+        if (c == 0) {
+            if (klen == w->len) {
+                isnew = 0;
+                break;
+            }
+        } else if (c > 0) {
+            break;
+        }
+        e += ELEN(e);
+    }
+    if (isnew != 0) {
+        need = newwdlen(w);
+    } else {
+        need = updwdlen(w);
+    }
+    if ((u32)(base + 0x3FE - need) < (u32)end) {
+        return -5;
+    }
+    if (isnew != 0) {
+        shiftpage(e, end + 2, need);
+        set_record(e, need, w, 0);
+        if (w->len < 3) {
+            set_entry2(buf, w->len);
+        }
+    } else {
+        shiftpage(e + ELEN(e), end + 2, need);
+        upd_record(e, need, w, max_rtime(e) + 1);
+    }
+    init_entid_tab();
+    update_nowpage();
+    return 3;
+}
+
 #ifdef NON_MATCHING   /* 3 instructions: the original loads 0x2574, 0x2575 and 0x2576 into c with daddiu, here addiu */
 /* Packs the character c and its kind (the high four bits) into one or two 16-bit words at out; returns how many. */
 int setmean(u16 *out, int c, int kind) {
@@ -1111,6 +1303,388 @@ void shift_temp(s32 off)
                 clear_entid_tmp(off);
             }
         }
+    }
+}
+#endif
+
+#ifdef NON_MATCHING   /* about 40 words off: the original keeps the page and the byte in three registers (a1, v1, a0) and masks at each use */
+/* Row and cell of a JIS X 0208 code (0x2121 to 0x7E7E) turned into the Shift-JIS code, 0 when out of range. */
+int convert_row_cell_coordinates_to_external_two_byte_code(int c)
+{
+    int w;
+    int lo;
+    int hi;
+    u8 a;
+    u8 b;
+
+    w = c & 0xFFFF;
+    lo = c & 0xFF;
+    hi = (w >> 8) & 0xFF;
+    if (w < 0x2121 || w >= 0x7E7F) {
+        return 0;
+    }
+    a = lo;
+    if (a < 0x21 || a >= 0x7F) {
+        return 0;
+    }
+    a = a + 0x1F;
+    if (hi & 1) {
+        b = hi >> 1;
+    } else {
+        a = a + 0x5E;
+        b = (hi >> 1) - 1;
+    }
+    if (a >= 0x7F) {
+        a = a + 1;
+    }
+    if (b < 0x2F) {
+        b = b + 0x71;
+    } else {
+        b = b + 0xB1;
+    }
+    return ((b << 8) | a) & 0xFFFF;
+}
+#endif
+
+#ifdef NON_MATCHING   /* 18 words off: register numbers (pw and first swap t0/t1) */
+// src: MH1 main/ime/ime_nm.c kh_learn
+void collect_distinct_candidate_keys_then_route_composition_commit(int pos, int len, KH *kh, BS *list)
+{
+    u64 *out;
+    PW *pw;
+    u64 last;
+    u64 first;
+    int n;
+
+    pw = 0;
+    if (kh->x0C != -1) {
+        pw = kh->pw;
+        if (pw == 0) {
+            return;
+        }
+    }
+    out = wdsbuf;
+    if (list == 0 || list == (BS *)-1) {
+        if (pw != 0) {
+            *out++ = pw->id;
+        }
+    } else {
+        first = -1;
+        do {
+            if (list->pw != 0) {
+                last = list->pw->id;
+                if (last != -1 && last != first) {
+                    *out = last;
+                    first = last;
+                    out++;
+                }
+            }
+            list = list->next;
+        } while (list != 0);
+    }
+    if (pw == 0) {
+        dic_newlearn(raw_newwd(pos, len, kh), wdsbuf, out - wdsbuf);
+        return;
+    }
+    dic_learn(pw->id, kh->x0C, wdsbuf, out - wdsbuf);
+}
+#endif
+
+/* Looks a reading up in the words learned this session. */
+// src: MH1 main/ime/ime_nm.c tmp_snssyn
+/* match: len is an s16 parameter of a K&R definition, so the original does not sign-extend it at entry. */
+int tmp_snssyn(key, len, r)
+u8 *key;
+s16 len;
+SRCH *r;
+{
+    int c;
+    NODE *n;
+    u8 *e;
+    u8 *hit;
+    s16 pre;
+    s16 best;
+    s16 maxp;
+    s16 klen;
+
+    hit = 0;
+    maxp = best = 0;
+    r->x06 = 0;
+    r->x04 = 0;
+    n = hash_tab[hashfunc(key)];
+    while (n != 0) {
+        e = n->rec;
+        klen = e[2];
+        pre = prefix(e + 3, key, klen);
+        if (pre >= maxp) {
+            maxp = pre + 1;
+        }
+        c = ask_strncmp(e + 3, key, klen);
+        if (c == 0) {
+            best = klen;
+            if (best == len) {
+                return 2;
+            }
+            hit = e;
+        } else if (c > 0) {
+            if (ask_strncmp(e + 3, key, len) == 0) {
+                return 2;
+            }
+            break;
+        }
+        n = n->next;
+    }
+    if (best == 0) {
+        r->off = -1;
+        return 0;
+    }
+    r->page = 0;
+    r->off = tmpoffset(hit);
+    r->x04 = best;
+    r->x06 = maxp;
+    r->ent = hit;
+    return 1;
+}
+
+#ifdef NON_MATCHING   /* 19 words off: register numbers (first sits in a1 in the original) */
+// src: MH1 main/ime/ime_nm.c roman_makedisp
+int roman_makedisp(int pos, int n, u16 *buf, int flag)
+{
+    KANA *p;
+    u16 *o;
+    int k;
+    KANA *end;
+    u16 c;
+    int first;
+    u16 *ip;
+    u16 d;
+
+    p = kana_buf + pos;
+    end = kana_buf + (pos + n);
+    o = buf;
+    first = 0;
+    while (p < end) {
+        if (p == pkana_buf) {
+            for (ip = qinpc_buf; ip < pinpc_buf; ip++) {
+                c = *ip;
+                d = c & 0xFF;
+                if (c & 0x4000) {
+                    d = to_zenkaku(c);
+                }
+                if (flag != 0 && ip == cinpc_buf) {
+                    k = setmean(o, d, 8);
+                    flag = 0;
+                } else {
+                    k = setmean(o, d, 4);
+                }
+                o += k;
+            }
+            first = 1;
+        }
+        if (p >= ekana_buf) {
+            break;
+        }
+        if (flag != 0 && first != 0) {
+            k = setmean(o, p->ch, 8);
+            flag = 0;
+        } else {
+            k = setmean(o, p->ch, 4);
+        }
+        o += k;
+        first = 0;
+        p++;
+    }
+    if (flag != 0) {
+        o += setmean(o, 0x20, 8);
+    }
+    return o - buf;
+}
+#endif
+
+#ifdef NON_MATCHING   /* 38 text-diff lines: the original loads the first key with lhu and keeps the sub-kind in a u16 */
+// src: MH1 main/ime/ime_nm.c to_roman
+int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
+{
+    u16 *p;
+    u8 t;
+    int step;
+    int kind;
+    u8 *r;
+    u16 v;
+    int c;
+    int sub;
+    u8 *e;
+
+    step = 1;
+    kind = rmtype[src[0] & 0xFF] & 0xF;
+    *cnt = 1;
+    if (kind < 0xA) {
+        if (kind < 6) {
+            p = src;
+            e = rmtab + 1;
+            goto got;
+        }
+        if (kind <= 8 || roman_japan == 0) {
+            out[0] = to_zenkaku(src[0] & 0xFF);
+        } else {
+            out[0] = to_zenkaku_spec(src[0] & 0xFF);
+        }
+        return 1;
+    }
+    v = 0;
+    if (kind < 0xD) {
+        if (kind == 0xC) {
+            out[0] = ext_jis(0x73, src[0] & 0xFF);
+            v = 1;
+        } else {
+            out[0] = to_zenkaku(src[0] & 0xFF);
+            v = 2;
+            if (kind != 0xA) {
+                v = 3;
+            }
+        }
+    }
+    if (n == 1) {
+        return -((v & 0xFFFF) != 0);
+    }
+    t = src[1];
+    c = t & 0xFF;
+    p = src + 1;
+    if (src[0] == c) {
+        if (kind == 0xC) {
+            return 2;
+        }
+        if (kind >= 0xD) {
+            out[0] = ext_jis(0x43, t);
+            return 1;
+        }
+    }
+    sub = v & 0xFFFF;
+    if (sub == 1 && c == 0x27) {
+        return 2;
+    }
+    kind = rmtype[c & 0xFF] & 0xF;
+    if (kind == 7 && sub == 3) {
+        out[0] = out[0] + 2;
+        return 2;
+    }
+    if (kind == 6 && sub >= 2) {
+        out[0] = out[0] + 1;
+        if (src[0] == 0xB3) {
+            out[0] = ext_jis(0x74, src[1]);
+        }
+        return 2;
+    }
+    if (sub >= 2 || (kind > 5 && kind < 0xF && sub == 1)) {
+        return 1;
+    }
+    step = 2;
+    for (;;) {
+        if (kind < 6) {
+            r = getrda2(src, p + 1);
+            e = r;
+            if (r == 0) {
+                r = getrda1(src, p);
+                e = r;
+                if (r == 0) {
+                    return -2;
+                }
+got:
+                e = e + (kind - 1) * 2;
+            }
+            out[0] = ext_jis(e[0], *p);
+            if (e[1] != 0) {
+                out[1] = ext_jis(e[1], *p);
+                *cnt = 2;
+            }
+            return step;
+        }
+        step++;
+        if (step >= n) {
+            return 0;
+        }
+        p++;
+        kind = rmtype[*p] & 0xF;
+        if (kind >= 6 && kind < 0xD) {
+            return -2;
+        }
+        if (step >= 5) {
+            return -2;
+        }
+    }
+}
+#endif
+
+#ifdef NON_MATCHING   /* 5 words off: the original keeps page unextended; len is a K&R s16 parameter as in tmp_snssyn */
+// src: MH1 main/ime/ime_nm.c main_snssyn
+int search_dictionary_prefix_with_shortening_retry_and_three_statuses(key, len, r)
+u8 *key;
+s16 len;
+SRCH *r;
+{
+    s16 plen;
+    s16 pre;
+    s16 klen;
+    u8 *base;
+    int page;
+    int c;
+    s16 best;
+    s16 maxp;
+    u8 *e;
+    int more;
+    u8 *hit;
+
+    more = 1;
+    r->x06 = 0;
+    r->x04 = 0;
+    hit = 0;
+    page = srch_page(key);
+    if (page_fix(page, key) == 0) {
+        return 2;
+    }
+    maxp = 0;
+    for (;;) {
+        base = load_page(page);
+        e = base;
+        plen = calc_pulen(page, key);
+        best = 0;
+        while (ELEN(e) != 0) {
+            klen = e[2];
+            pre = prefix(e + 3, key, klen);
+            if (pre >= maxp) {
+                maxp = pre + 1;
+            }
+            c = ask_strncmp(e + 3, key, klen);
+            if (c == 0) {
+                if (klen == len && more != 0) {
+                    return 2;
+                }
+                best = klen;
+                hit = e;
+            } else if (c > 0) {
+                if (ask_strncmp(e + 3, key, len) == 0 && more != 0) {
+                    return 2;
+                }
+                break;
+            }
+            e += ELEN(e);
+        }
+        if (best > 0) {
+            r->page = page;
+            r->off = hit - base;
+            r->x04 = best;
+            r->x06 = maxp;
+            r->ent = hit;
+            return 1;
+        }
+        if (plen < 2) {
+            r->off = -1;
+            return 0;
+        }
+        len = plen - 1;
+        key[len] = 0;
+        page = srch_page(key);
+        more = 0;
     }
 }
 #endif

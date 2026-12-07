@@ -3042,11 +3042,11 @@ test_character_pair_class_against_owned_compressed_bitset = 0x0059B8A0; // type:
 // src: COMMUNITY unverified community label (confirmed/static)
 search_dictionary_prefix_with_shortening_retry_and_three_statuses = 0x0059BF20; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-find_maximum_candidate_score_byte_in_dictionary_record = 0x0059CE80; // type:func
+max_rtime = 0x0059CE80; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-insert_or_extend_primary_dictionary_reading_record = 0x0059CF20; // type:func
+dic_touroku = 0x0059CF20; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-search_secondary_reading_prefix_and_report_retry_length = 0x0059F0B0; // type:func
+tmp_snssyn = 0x0059F0B0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 construct_base_candidate_chain_from_six_byte_class_results = 0x005A02D0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3054,7 +3054,7 @@ append_base_candidate_chain_to_slot_word4 = 0x005A0390; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 append_literal_base_candidate_with_all_ones_key = 0x005A03E0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-build_extended_candidates_for_all_base_choices_and_fallback = 0x005A0470; // type:func
+bs_check = 0x005A0470; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 insert_extended_candidate_into_descending_length_list = 0x005A0770; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3074,7 +3074,7 @@ adjust_transition_rank_for_midrange_class_pairs = 0x005A34B0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 adjust_transition_rank_for_high_raw_code_classes_and_base_shape = 0x005A35B0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-adjust_rank_by_nine_case_modifier_dispatch_table = 0x005A37B0; // type:func
+setu_match = 0x005A37B0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 convert_command_text_to_external_two_byte_romanization = 0x005A4270; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3342,3 +3342,7 @@ upsert_pending_contact_rows_and_increment_their_counters = 0x005D5DF0; // type:f
 // called here, defined in netaq
 configure_network_backend_mode_1_11 = 0x00822A20; // type:func
 HttpTaskCleanup = 0x00712920; // type:func
+SoftKeyboard_move = 0x00553820; // type:func
+kbd_plt1_move = 0x00555560; // type:func
+dic_fd = 0x0023B798;
+dic_rw = 0x0023B79C;

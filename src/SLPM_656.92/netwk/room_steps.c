@@ -54,7 +54,7 @@ void func_005AB530(void);
 s32 input_pressed(s32);
 s32 cursor_nav_byte(void *, s32, s32);
 void room_ui_build_tasks(void *);
-s32 func_00553820(char *, s32, s32);
+s32 SoftKeyboard_move(char *, s32, s32);
 s32 find_first_fixed_width_name_in_bounded_56_byte_rows(void *, s32, char *);
 void *memset(void *, int, unsigned int);
 char *strncpy(char *, const char *, unsigned int);
@@ -157,7 +157,7 @@ void func_005AC770(void) {
 s32 func_005D16A0(NetF2Work *w, s32 unused, NetF2Target *t) {
     s32 i;
 
-    switch ((s8)func_00553820(t->id, D_0062DCD0[0], D_0062DCD8[0] | D_0062DCE0[0])) {
+    switch ((s8)SoftKeyboard_move(t->id, D_0062DCD0[0], D_0062DCD8[0] | D_0062DCE0[0])) {
     case 0:
         break;
     case 1:

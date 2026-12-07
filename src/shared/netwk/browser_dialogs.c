@@ -288,7 +288,7 @@ void func_00572A80(char *msg, s16 len, s32 color) {
 extern s16 D_003064D8[];
 extern u32 D_003064D0[];
 void set_active_font_horizontal_and_vertical_glyph_sizes_candidate(s32, s32);
-s32 func_00553820(u8 *, s32, s32);
+s32 SoftKeyboard_move(u8 *, s32, s32);
 void func_00554E60(s32);
 void SoftKeyboard_exit(void);
 void SoftKeyboard_pos_set(f32 x, s16 y);
@@ -299,7 +299,7 @@ void *func_00572B30(void) {
     s8 r;
 
     set_active_font_horizontal_and_vertical_glyph_sizes_candidate(0x16, 0x16);
-    r = func_00553820((u8 *)D_0023C08C->kbdText, D_003064D8[0], (s16)(D_003064D0[0] % 0xFFFF));
+    r = SoftKeyboard_move((u8 *)D_0023C08C->kbdText, D_003064D8[0], (s16)(D_003064D0[0] % 0xFFFF));
     switch (r) {
     case 1:
         SoftKeyboard_exit();

@@ -16,7 +16,7 @@ extern u128 D_00212360;         /* VIF code MSKPATH3 0 */
 #define VIF1_STAT 0x10003C00
 #define VIF1_FIFO 0x10005000
 #define GS_INTC 0
-void func_0018CF10(void);
+void start_dma_send(void);
 
 void flPS2DmaInitControl(DmaQueue *q, s32 size, s32 (*handler)(s32)) {
     s32 i;
@@ -136,11 +136,10 @@ s32 IntGsStoreImageHandler(s32 cause) {
 }
 
 /* DMA-end interrupt of the queue's channel, and the kick. */
-#ifdef NON_MATCHING   /* written with a shared helper the original has inlined */
-static void send_entry(sceDmaChan *chan, u32 entry, s32 inInterrupt) {
-    u32 *packet = (u32 *)(entry & 0x0FFFFFFF);
+/* match: the original inlines the sending switch into flPS2DmaInterrupt and into start_dma_send; q is passed in as the caller's pointer, the packet address is recomputed from entry at each use. */
+static inline void send_entry(DmaQueue *q, sceDmaChan *chan, u32 entry, s32 inInterrupt) {
 
-    switch (entry >> 28) {
+    switch ((entry & 0xF0000000) >> 28) {
     case 0:
     case 1:
     case 3:
@@ -151,11 +150,11 @@ static void send_entry(sceDmaChan *chan, u32 entry, s32 inInterrupt) {
         if (!inInterrupt) {
             FlushCache(0);
         }
-        sceDmaSend(chan, packet);
+        sceDmaSend(chan, (void *)(entry & 0x0FFFFFFF));
         break;
     case 2:
-        adxt = packet[0x20];
-        D_0023BA04 = packet[0x21];
+        adxt = ((u32 *)(entry & 0x0FFFFFFF))[0x20];
+        D_0023BA04 = ((u32 *)(entry & 0x0FFFFFFF))[0x21];
         HW_REG64(GS_CSR) = 2;               /* clear FINISH */
         D_0023BA08 = HW_REG64(GS_IMR);
         HW_REG64(GS_IMR) = ~(u64)0x200;     /* let FINISH through */
@@ -164,17 +163,18 @@ static void send_entry(sceDmaChan *chan, u32 entry, s32 inInterrupt) {
         } else {
             EnableIntc(GS_INTC);
         }
-        flPs2VIF1Control.flags |= 1;
+        q->flags |= 1;
         chan->chcr.TTE = 0;
         chan->chcr.TIE = 0;
         if (!inInterrupt) {
             FlushCache(0);
         }
-        sceDmaSend(chan, packet);
+        sceDmaSend(chan, (void *)(entry & 0x0FFFFFFF));
         break;
     }
 }
 
+#ifdef NON_MATCHING   /* about 110 words off: the interrupt handler's inlined send is not written like the original yet */
 s32 flPS2DmaInterrupt(s32 channel) {
     DmaQueue *q = &flPs2VIF1Control;
     u32 chcr;
@@ -212,7 +212,7 @@ s32 flPS2DmaInterrupt(s32 channel) {
             entry = list[q->rd[b]];
             q->current = entry;
             if ((entry & 0x0FFFFFFF) != 0) {
-                send_entry(flPs2State.dmaChan[q->channel], entry, 1);
+                send_entry(q, flPs2State.dmaChan[q->channel], entry, 1);
             }
         }
     }
@@ -221,11 +221,15 @@ done:
     return 0;
 }
 
+#endif
+
 /* Start sending the frame just built (and switch to filling the other buffer). */
-void func_0018CF10(void) {
+void start_dma_send(void) {
     DmaQueue *q = &flPs2VIF1Control;
     s32 b;
     u32 *list;
+    u32 entry;
+    sceDmaChan *chan;
 
     q->lastTag = 0;
     q->lastPtr = NULL;
@@ -234,11 +238,12 @@ void func_0018CF10(void) {
     if (q->count[b] == 0) {
         return;
     }
+    chan = flPs2State.dmaChan[q->channel];
     list = (u32 *)flPS2GetSystemBuffAdrs(q->handle[b]);
-    q->current = list[q->rd[b]];
-    send_entry(flPs2State.dmaChan[q->channel], q->current, 0);
+    entry = list[q->rd[b]];
+    q->current = entry;
+    send_entry(q, chan, entry, 0);
 }
-#endif
 
 /* Wait until the frame being drawn has been sent. */
 // src: MH1 0x0016EFD0
@@ -266,7 +271,7 @@ s32 flPS2DmaTerminate(void) {
     if (flPs2VIF1Control.count[flPs2State.bufIndex] == 0) {
         return 0;
     }
-    func_0018CF10();
+    start_dma_send();
     flPS2DmaWait();
     flPS2SystemTmpBuffFlush();
 #ifdef VERSION_F2

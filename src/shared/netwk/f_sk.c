@@ -25,6 +25,14 @@
 #define lit_628_0036E5C0 D_005F2DC0
 #endif
 #define sk_conv_init func_005BE140
+#define sk_cmd_input func_00553EA0
+#define sk_henkan_sub func_005BE590
+#define sk_pltchange func_00554530
+#define sk_daisyo_chg func_00555BC0
+#define sk_zen_han_chg func_005542C0
+#ifndef VERSION_F2
+#define Softkey_free_1 func_00553380
+#endif
 #define kbd_wait_timer D_0023C04C
 #include "mh1/types.h"
 #include "mh1/g_alias.h"
@@ -73,10 +81,9 @@ int Softkey_free_1(void *, void *, int);
 void hk_key_f3(void *);
 void hk_key_f4(void *);
 void hk_key_space(int);
-void kbd_plt1_move(u8 *, int, void *);
 void kbd_reibun_input_sub(int, int, void *);
 void sk_backspace(int, int, void *);
-void sk_cmd_input(u8 *);
+void sk_cmd_input();
 void sk_cursor_mv(s32, s32);
 void sk_henkan_sub(void *, int, void *);
 void sk_pltchange(int);
@@ -158,11 +165,11 @@ void sk_init_mode(u8 mode);
 
 s32 sk_key_repeat(s32 now, s32 hold);
 
-s8 func_00553820(char *out, s32 sw, s32 hold);
+s8 SoftKeyboard_move(char *out, s32 sw, s32 hold);
 
 void sk_cursor_mv(s32 k, s32 sw);
 
-void sk_cmd_input(u8 *key);
+void sk_cmd_input();
 
 void sk_moji_input(u8 *key);
 
@@ -190,7 +197,6 @@ void disp_keybase2(f32 x, s16 y, int col);
 
 void DispSoftkeyboard(int scale);
 
-void kbd_plt1_move(u8 *c, int a, void *b);
 
 extern u8 *D_0023C050;
 int strlen();
@@ -611,7 +617,7 @@ void func_005542C0(void);
 void sk_set_yn_kigou_f(void);
 /* The palette key was pressed: switches the keyboard to the page the key names and redraws it. */
 // src: MH1 sk/f_sk.c kbd_plt1_move
-void func_00555560(u8 *c) {
+void kbd_plt1_move(c) u8 *c; {
     if (palette_ng_sub2(c[3], lpSKey + SKO(BY_GAME(0x1F, 0x23)), lpSKey + SKO(BY_GAME(0x1E, 0x22))) != 0) {
         request_bank_twelve_sound_by_event_second_entry_candidate(5);
         return;
@@ -665,31 +671,31 @@ void func_005544F0(void);
 void func_00554360(s32);
 void func_005A5C10(s32);
 
-#ifdef NON_MATCHING   /* 4 words off: the original sign-extends y (an s16) before it masks the two table bytes */
+#ifdef NON_MATCHING   /* 8 words off (register numbers: w and the sign-extended y swap t1/t2); y is an s16, a * 4 goes through its own local */
 extern u8 D_005E10D1[];
 
 /* Draws the box of the key the palette's cursor is on, unless the cursor is there already. */
-void func_00554D10(s32 y, s32 color, f32 x) {
+void func_00554D10(s16 y, s32 color, f32 x) {
     SkQuad q;
     u8 *w;
     u8 a = palette_set_tbl[SKB(0x1F) * 2];
     u8 b = D_005E10D1[SKB(0x1F) * 2];
     SkKey *k;
-    s32 top;
     s8 idx;
+    s32 ai;
 
     if (SKS8(0x30) == 1 && SKB(0x26) == 0 && a == SKB(0x24) && b == SKB(0x25)) {
         return;
     }
     w = lpSKey;
-    top = y;
-    idx = *(s8 *)(*(u8 **)(*(u8 **)w + 8) + (a * 4 + b));
+    ai = a * 4;
+    idx = *(s8 *)(*(u8 **)(*(u8 **)w + 8) + (ai + b));
     k = (SkKey *)(*(u8 **)(*(u8 **)w + 4) + idx * 8);
     q.color = color;
     q.x0 = (s32)(x + k->width * *(f32 *)(w + 0x14));
     q.x1 = (s32)(x + *(f32 *)(w + 0x14) * (k->width + D_005DF490[k->kind][0]));
-    q.y0 = top + k->y;
-    q.y1 = top + k->y + D_005DF494[k->kind][0];
+    q.y0 = y + k->y;
+    q.y1 = y + k->y + D_005DF494[k->kind][0];
     emit_scaled_browser_solid_rectangle_packet_with_caller_depth(&q, -0x1C);
 }
 #endif
@@ -953,11 +959,156 @@ done:
 }
 #endif
 
-#ifdef NON_MATCHING   /* 4 words off: three call delay slots are filled differently (move a0,a2 sits in the other slot) */
-/* The keyboard's per-frame step (MH1's SoftKeyboard_move, as sk_nm.c has it: Outbreak sounds its replies with
-   request_bank_twelve_sound... and ends with a call to func_001B5F90). */
+#ifdef VERSION_F2
+#ifdef NON_MATCHING   /* 7 words off: the original keeps 3 in v1 and the second switch value in v0 (here a3 and v1) */
+#define K2B(o) (*(u8 *)(lpSKey + (o)))
+#define K2S8(o) (*(s8 *)(lpSKey + (o)))
+int f2_func_00553370();
+void func_005A5140();
+void func_005A0BB0(s32);
+void func_00552A00(void *, void *, int);
+void func_00554360();
+void func_001B5F90(s32);
+void sceUsbKbClearRbuf(s32);
+s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
+    s32 k;
+    s32 f;
+    u8 *c;
+
+    *(u16 *)(lpSKey + 0x18) += 1;
+    K2B(0x2C)++;
+    if (*(s32 *)(lpSKey + 0x48) != 0) {
+        *(s32 *)(lpSKey + 0x48) -= 1;
+    }
+    if (*(s8 *)&f2_D_0024B308 <= 0) {
+        *(s8 *)&f2_D_0024B308 = 0;
+        if (*(s8 *)&f2_D_0024B30C != 0) {
+            memset(lpSKey + 0x660, 0, 10);
+            K2B(0x662) = K2B(0x660) = *(s8 *)&f2_D_0024B30C;
+            K2B(0x665) = K2B(0x663) = *(s8 *)&f2_D_0024B310;
+            *(s8 *)&f2_D_0024B310 = 0;
+            *(s8 *)&f2_D_0024B30C = 0;
+        }
+    } else {
+        *(s8 *)&f2_D_0024B308 -= 1;
+        func_001B5F90(0);
+        return 0;
+    }
+    func_005A5140(out);
+    k = func_00553790(sw, hold);
+    if (k != 0 && K2S8(0x34) == 0) {
+        sk_skb_exec();
+        func_00553790(0, 0);
+        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        func_001B5F90(0);
+        return 0;
+    }
+    if (k & 0xF000F) {
+        f2_func_00553370(k, sw);
+        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+    }
+    if (k & 0x20) {
+        f = K2B(0x33);
+        c = *(u8 **)(lpSKey + 8);
+        if (f == 0) {
+            if (K2S8(0x34) == 1 && K2B(0x2A) == 1) {
+                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+            } else if (*(u16 *)(c + 2) == 0) {
+                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+            } else {
+                u8 t = c[2];
+                switch (t) {
+                case 0:
+                    break;
+                case 1:
+                    kbd_plt1_move(c);
+                    break;
+                case 2:
+                    switch (c[3]) {
+                    case 0:
+                        func_00554360();
+                        break;
+                    case 1:
+                        if (f != 0) {
+                            func_00553EA0();
+                        } else {
+                            sk_henkan_sub(c, f, c);
+                        }
+                        break;
+                    case 3:
+                        func_005544F0();
+                        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                        break;
+                    }
+                    break;
+                case 3:
+                    kbd_reibun_input_sub(t, f, c);
+                    break;
+                case 4:
+                    func_00552A00(lpSKey + 0x4C, lpSKey + 0x2E, c[3]);
+                    break;
+                default:
+                    goto cmd;
+                }
+            }
+        } else {
+        cmd:
+            func_00553EA0(c);
+            K2B(0x2C) = 0;
+        }
+    } else {
+        if (hold & 0x8000) {
+            func_005544F0();
+            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        } else if (k & 0x10) {
+            func_00554360(0);
+        } else if (hold & 0x100) {
+            func_005A0BB0(1);
+            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        } else if (hold & 0x200) {
+            func_005544F0();
+            request_bank_twelve_sound_by_event_second_entry_candidate(8);
+        } else if (K2B(0x33) == 0) {
+            if (k & 0x400) {
+                func_00554530(0);
+            } else if (k & 0x40) {
+                func_00555BC0();
+            } else if (k & 0x80) {
+                func_005542C0();
+            }
+        }
+    }
+    if (K2S8(0x36) != 0) {
+        if (K2S8(0x36) == 1) {
+            strcpy(out, (char *)lpSKey + 0x4C);
+        }
+        if (K2B(0x21) == 0xB) {
+            s8 *p;
+            K2B(0x2C) = 0;
+            *(s16 *)(lpSKey + 0x30) = 0;
+            *(s32 *)(lpSKey + 0x40) = 0;
+            *(s16 *)(lpSKey + 0x2E) = 0;
+            K2B(0x4C) = 0;
+            p = (s8 *)(lpSKey + 0x36);
+            if (*p != -1) {
+                *p = 0;
+                K2S8(0x36) = 0;
+                func_005BE140(out);
+            }
+        } else {
+            sceUsbKbClearRbuf(0);
+        }
+    }
+    func_001B5F90(0);
+    return K2S8(0x36);
+}
+/* Runs the soft keyboard for one frame: moves the cursor, presses keys and returns the result (0 while open). */
 // src: MH1 sk/sk_nm.c SoftKeyboard_move
-s8 func_00553820(char *out, s32 sw, s32 hold) {
+#endif
+#else
+/* Runs the soft keyboard for one frame: moves the cursor, presses keys and returns the result (0 while open). */
+// src: MH1 sk/sk_nm.c SoftKeyboard_move
+s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
     s32 k;
     u8 f;
     u8 *c;
@@ -1003,7 +1154,7 @@ s8 func_00553820(char *out, s32 sw, s32 hold) {
                         break;
                     case 1:
                         if (f != 0) {
-                            sk_cmd_input(c);
+                            sk_cmd_input(); /* match: no argument written; a0 already holds c from the branch's delay slot */
                         } else {
                             sk_henkan_sub(c, f, c);
                         }
@@ -1020,9 +1171,12 @@ s8 func_00553820(char *out, s32 sw, s32 hold) {
                 case 4:
                     Softkey_free_1(lpSKey + SKO(BY_GAME(0x44, 0x48)), lpSKey + SKO(BY_GAME(0x2A, 0x2E)), c[3]);
                     break;
+                default: /* a case value above 4 runs the else block's command input */
+                    goto cmd;
                 }
             }
         } else {
+        cmd:
             sk_cmd_input(c);
             SKB(BY_GAME(0x28, 0x2C)) = 0;
         }

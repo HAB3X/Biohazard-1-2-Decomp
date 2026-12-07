@@ -2398,7 +2398,7 @@ enter_secondary_three_forced_zero_health_action_four_and_notify_candidate = 0x00
 // src: COMMUNITY unverified community label (confirmed)
 restore_action_one_base_motion_after_actor_status_helper_three_candidate = 0x005973C0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-tick_secondary_three_getup_motion_103F_or_1041_and_restore_base_candidate = 0x00597440; // type:func
+Char_StepGetUp = 0x00597440; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 tick_secondary_three_fall_with_vertical_gravity_and_ground_snap_candidate = 0x005976D0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -2416,7 +2416,7 @@ tick_related_actor_facing_motion_then_zero_health_action_four_substate_four_cand
 // src: COMMUNITY unverified community label (confirmed)
 secondary_three_second_response_alias_to_directional_ballistic_handler_candidate = 0x00598B30; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-tick_related_actor_side_selected_two_motion_drop_and_substate_4A_candidate = 0x00598B40; // type:func
+Char_StepSideDrop = 0x00598B40; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 tick_secondary_three_ballistic_response_using_parameter_rows_two_and_three_candidate = 0x005990B0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -3956,7 +3956,7 @@ play_visual34_descriptor16e_then_return_base_candidate = 0x005FB500; // type:fun
 // src: COMMUNITY unverified community label (high)
 enter_reciprocal_actor_pair_control_with_alignment_and_dual_motion_candidate = 0x005FB660; // type:func
 // src: COMMUNITY unverified community label (high)
-release_actor_pair_statesa2_b5_dd_through_descriptorac_candidate = 0x005FC5B0; // type:func
+Char_StepReleasePair = 0x005FC5B0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 service_partner_statesa3_throughac_with_link_phase_and_recovery_candidate = 0x005FC940; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -4691,7 +4691,7 @@ actor_action_one_state24_request_wait_and_motion_candidate = 0x0063E8D0; // type
 // src: COMMUNITY unverified community label (probable)
 actor_action_one_state25_completion_motion_candidate = 0x0063EBA0; // type:func
 // src: COMMUNITY unverified community label (probable)
-actor_action_one_states26_29_69_6a_align_and_frame_request_candidate = 0x0063ECD0; // type:func
+Char_StepDoorMotion = 0x0063ECD0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 actor_action_one_state2d_snap_and_motion2054_candidate = 0x00640580; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -4829,7 +4829,6 @@ set_actor_room_object_reply_code_and_request_token_when_session_admitted = 0x006
 // src: COMMUNITY unverified community label (high)
 request_or_release_timed_claim_slot_using_local_session_owner = 0x0064E600; // type:func
 // src: COMMUNITY unverified community label (high)
-request_or_release_timed_claim_slot_with_explicit_owner_fallback = 0x0064E7A0; // type:func
 // src: COMMUNITY unverified community label (high)
 route_claim_slot_owner_timer_update_message = 0x0064E940; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -5093,7 +5092,6 @@ script_op_clear_alternate_actor_mapping_flag80 = 0x0065E6F0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 script_op_set_alternate_actor_mapping_flag80 = 0x0065E730; // type:func
 // src: COMMUNITY unverified community label (probable)
-script_op_adjust_mapped_actor_matrix_candidate = 0x0065E770; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 script_op_condition_strided_halfword_bank_plus4 = 0x0065E940; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -5107,7 +5105,6 @@ script_op_condition_mapped_resource_type = 0x0065EB20; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 script_op_condition_mapped_resource_presence = 0x0065EBE0; // type:func
 // src: COMMUNITY unverified community label (probable)
-script_op_set_resource_pair_and_refresh_candidate = 0x0065ECA0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 script_op_set_resource_flag10 = 0x0065EDA0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -5665,7 +5662,6 @@ advance_actor_wait_then_rearm_interaction_motion_and_matrix_binding_candidate = 
 // src: COMMUNITY unverified community label (high)
 enter_actor_interaction_motion58_and_reset_periodic_record_counter_candidate = 0x00675660; // type:func
 // src: COMMUNITY unverified community label (high)
-tick_actor_interaction_motion58_pose_hold_and_periodic_record_publication_candidate = 0x006756C0; // type:func
 // src: COMMUNITY unverified community label (high)
 advance_actor_completion_to_next_phase_and_motion_zero_candidate = 0x00675850; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -5789,11 +5785,9 @@ resolve_room_grid_object_rotated_footprint_descriptor_candidate = 0x0067B020; //
 // src: COMMUNITY unverified community label (high)
 build_room_grid_object_pair_of_offset_quads_candidate = 0x0067BA30; // type:func
 // src: COMMUNITY unverified community label (high)
-build_room_grid_object_rotated_exact_quad_candidate = 0x0067BC50; // type:func
 // src: COMMUNITY unverified community label (high)
 enable_room_grid_object_by_id_and_rebuild_collision_candidate = 0x0067C000; // type:func
 // src: COMMUNITY unverified community label (high)
-disable_room_grid_object_and_release_instance_then_rebuild_candidate = 0x0067C080; // type:func
 // src: COMMUNITY unverified community label (high)
 rebuild_room_grid_combined_object_and_actor_occupancy_candidate = 0x0067C2D0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -5949,7 +5943,6 @@ zero_scene_auxiliary_sixteen_record_pool_and_two_pointer_banks_candidate = 0x006
 // src: COMMUNITY unverified community label (high)
 return_without_actor_spk_trigger_side_effects_candidate = 0x00686290; // type:func
 // src: COMMUNITY unverified community label (high)
-choose_spk_history_key_by_lowest_use_count_then_lowest_key_candidate = 0x00686DF0; // type:func
 // src: COMMUNITY unverified community label (high)
 find_or_claim_first_free_spk_history_halfword_pair_candidate = 0x00686EA0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -7113,3 +7106,14 @@ func_0066F4A0 = 0x0066F4A0; // type:func
 func_00665830 = 0x00665830; // type:func
 func_00665850 = 0x00665850; // type:func
 func_00665870 = 0x00665870; // type:func
+Char_StepShoved = 0x00598E30; // type:func guess
+Char_StepDoorHit = 0x00597990; // type:func guess
+Char_StepSideRoll = 0x00557A20; // type:func guess
+claim_timed_slot = 0x0064E7A0; // type:func guess
+script_op_adjust_actor_matrix = 0x0065E770; // type:func guess
+script_op_set_grid_object_pos = 0x0065ECA0; // type:func guess
+tick_interaction_pose_hold = 0x006756C0; // type:func guess
+build_grid_object_quad = 0x0067BC50; // type:func guess
+disable_grid_object = 0x0067C080; // type:func guess
+choose_speech_history_key = 0x00686DF0; // type:func guess
+filter_kind_by_distance = 0x006C22E0; // type:func guess

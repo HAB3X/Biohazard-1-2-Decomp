@@ -112,7 +112,7 @@ void Speech_UpdateAll(void);
 void Talk_CountSaid(void);
 TalkEntry *Talk_GetEntry(s32 who, s32 i, s32 alt);
 s8 TalkCond_Check(u8 *cond, DrawObjFull *p);
-void choose_spk_history_key_by_lowest_use_count_then_lowest_key_candidate(s32 a);
+void choose_speech_history_key(s32 a);
 
 s16 func_00346C50(const f32 *from, const f32 *to);
 
@@ -334,7 +334,7 @@ void Talk_RunKind3(void) {
         if (e != NULL && e->id >= 0 && e->kind == 3) {
             Talk_CheckEntry(&D_00476DD0[D_0048BF60.unk1D], e);
             if (D_007194C0.unkC4[e->kind] != 0) {
-                choose_spk_history_key_by_lowest_use_count_then_lowest_key_candidate(D_007194C0.unkC4[e->kind]);
+                choose_speech_history_key(D_007194C0.unkC4[e->kind]);
             }
         }
     }

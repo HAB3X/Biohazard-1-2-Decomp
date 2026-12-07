@@ -12087,3 +12087,4 @@ replace_lobby_room_texture_key_4010_from_resolved_room_number_candidate = 0x001D
 load_four_selected_lobby_player_textures_from_signed_byte_indices_candidate = 0x001D7CA0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 load_selected_lobby_sound_bank_and_enqueue_2500_cue_candidate = 0x001D7D70; // type:func
+start_dma_send = 0x0018CF10; // type:func

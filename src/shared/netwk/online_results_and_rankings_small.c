@@ -1196,7 +1196,7 @@ void select_room_status_and_route_create_join_or_error_flow(NetFrontWork *w) {
 extern u8 D_005FFF42[], D_005FFF52[];
 void SoftKeyboard_pos_set(f32, s16);
 void func_00553470(s32, u8, u16, char *);
-s32 func_00553820();
+s32 SoftKeyboard_move();
 s32 func_005A8E20(char *);
 void SoftKeyboard_exit(void);
 
@@ -1311,7 +1311,7 @@ void func_005ACCE0(NetFrontWork *w) {
         }
         break;
     case 2:
-        switch ((s8)func_00553820(D_005FFF52, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
+        switch ((s8)SoftKeyboard_move(D_005FFF52, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
         case 0:
             break;
         case 1:
@@ -1324,7 +1324,7 @@ void func_005ACCE0(NetFrontWork *w) {
         }
         break;
     case 3:
-        switch ((s8)func_00553820(D_005FFF42, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
+        switch ((s8)SoftKeyboard_move(D_005FFF42, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
         case 0:
             break;
         case 1:
@@ -4585,12 +4585,12 @@ void func_005B7880();
 void func_005B7970();
 void func_005B7D30();
 
-s32 func_00553820();
+s32 SoftKeyboard_move();
 
 void func_005B7590(u8 *w, s8 *step) {
     s32 i;
     NetPadState *pad = &D_0062DCD0;
-    s32 r = func_00553820(w + 0xF0A, pad->unk0, pad->unk8 | pad->unk10);
+    s32 r = SoftKeyboard_move(w + 0xF0A, pad->unk0, pad->unk8 | pad->unk10);
 
     switch ((s8)r) {
     case 0:
@@ -7777,7 +7777,7 @@ void func_005B7880(u8 *screen, s8 *state) {
         func_00553470(0, 0, 0x60, (char *)screen + 0xF26);
         break;
     case 1:
-        switch ((s8)func_00553820(screen + 0xF26, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
+        switch ((s8)SoftKeyboard_move(screen + 0xF26, D_0062DCD0.unk0, D_0062DCD0.unk8 | D_0062DCD0.unk10)) {
         case 0:
             break;
         case 1:

@@ -67,7 +67,6 @@ func_001B6D70  # link: undefined reference to `func_001ADDB0'
 func_001B91A0  # link: uses a discarded function
 func_001B91F0  # link: uses a discarded function
 func_001B9240  # link: uses a discarded function
-func_001BC2A0  # bytes: links, but differs
 func_001BC6C0  # try.py: 194 of 2 instructions differ (194 here)
 func_001CF7B0  # link: undefined reference to `func_00349E20'
 func_001D4E00  # try.py: 36 of 36 instructions differ (2 here)

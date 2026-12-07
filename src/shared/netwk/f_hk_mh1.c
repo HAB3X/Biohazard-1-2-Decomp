@@ -62,7 +62,7 @@ void cmd_delete(void);
 void hk_kanainp_chg(void);
 void cmd_kakutei_all(void);
 void Softkey_free_1(void *, void *, int);
-void kbd_plt1_move(void *, void *);
+void kbd_plt1_move();
 void kbd_reibun_input_sub(void *, void *);
 void sk_cmd_input(u8 *);
 int sk_letlenU(void *, int, ...);
@@ -619,7 +619,7 @@ void *memset(void *, int, int);
 
 /* Replaces the last two characters typed with row n of D_005E9CB8 when the last four read as "..Ny" would not: none
    of the three pairs matches the row, the second starts with N and the third does not start with Y. */
-#ifdef NON_MATCHING   /* 11 instructions: the spelling pointer and the table offset swap registers, as do two at the end */
+#ifdef NON_MATCHING   /* 7 words off: the spelling pointer and the table offset swap registers (s5, s6); strlen goes through a static inline */
 /* A romaji spelling and the kana it stands for in each of the three modes. */
 typedef struct { char *spell; char *kana[3]; } RomaEntry;
 extern RomaEntry D_005E8480[];
@@ -640,6 +640,10 @@ static inline s32 IsRomaLead(u8 c) {
 // src: MH1 hk/hk_nm.c roma_ck_sub
 /* Takes the romaji typed just before the cursor (full-width letters in src) and, when it spells a syllable, replaces
    it in the keyboard's text with the mode's kana. A doubled consonant leaves a small tsu (or, mode 2, one byte). */
+static inline u32 StrLen(char *s) {
+    return strlen(s);
+}
+
 s32 func_005A6EB0(s32 mode, char *src) {
     char buf[8];
     s32 i;
@@ -670,11 +674,11 @@ s32 func_005A6EB0(s32 mode, char *src) {
         a += 2;
     }
     *d = 0;
-    blen = strlen(buf);
+    blen = StrLen(buf);
     for (i = 0; i < 0xEE; i++) {
         char *t = D_005E8480[i].spell;
 
-        if (strlen(t) == blen && strncmp(buf, t, blen) == 0) {
+        if (StrLen(t) == blen && strncmp(buf, t, blen) == 0) {
             *(D_0023C050 + (SKT->cursor - len) + BY_GAME(0x15C, 0x160)) = 0;
             e = D_005E8480[i].kana[mode];
             for (j = 0x7F; (sk = SKT)->cursor < j; j--) {
@@ -698,7 +702,7 @@ s32 func_005A6EB0(s32 mode, char *src) {
                     break;
                 }
             }
-            n = len - strlen(e);
+            n = len - StrLen(e);
             sk = SKT;
             sk->cursor = sk->cursor - n;
             return 1;
@@ -817,7 +821,7 @@ void func_005A5C10();
 void func_00553380(void *, void *, int);
 void func_00553EA0(u8 *);
 void func_005544F0(void);
-void func_00555560(u8 *, u8 *);
+void kbd_plt1_move();
 void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(s32, s32);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 
@@ -854,7 +858,7 @@ void func_005A51C0(void) {
         } else if (func_005A66F0() == 1) {
             c = SKP(8);
             if (c[2] == 1) {
-                func_00555560(c, lpSKey);
+                kbd_plt1_move(c, lpSKey);
                 moved = 1;
             } else if (SKB(BY_GAME(0x1F, 0x23)) == 4) {
                 func_00553380(lpSKey + SKO(BY_GAME(0x44, 0x48)), lpSKey + SKO(BY_GAME(0x2A, 0x2E)), c[3]);

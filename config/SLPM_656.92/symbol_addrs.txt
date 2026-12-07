@@ -570,3 +570,4 @@ read_network_cursor_halfword_tail_adapter = 0x001CE820; // type:func
 set_network_supervisor_configuration_word = 0x001D0560; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 network_supervisor_readiness_probe_stub_return_one_001D0990 = 0x001D0990; // type:func
+boot_sequence_step = 0x001BC2A0; // type:func
