@@ -1,6 +1,7 @@
 /* GAME.BIN: more character action states: held and played action-30 descriptors, the visual-34 plays, variant E and F states, the primary-two states, secondary-actor motion ticks of the 60bd20 and 61c3e0 handler groups, the target chase and retreat states and the interrupts on control loss. */
 
 #include "common.h"
+#include "ver.h"
 #include "object.h"
 #include "game.h"
 
@@ -1176,11 +1177,11 @@ void variant_f_hide_until_room_class_gate_then_state1_candidate(DrawObjFull *o) 
 }
 
 void tick_FB7_four_substate_F_approach_until_full_distance_below_fifty_candidate(DrawObjFull *o) {
-    switch (*(u8 *)((s32)o + 0xFB8)) {   /* match: integer address arithmetic, so that the later reads of 0xFB8 do not share its address */
+    switch (*(u8 *)((s32)o + VER(0xFB8, 0xFD4))) {   /* match: integer address arithmetic, so that the later reads of 0xFB8 do not share its address */
     case 0:
-        FIELD(o, u8, 0xFB8)++;
+        FIELD(o, u8, VER(0xFB8, 0xFD4))++;
     case 1:
-        FIELD(o, u8, 0xFB8)++;
+        FIELD(o, u8, VER(0xFB8, 0xFD4))++;
         if (o->act[1] == 0xF) {
             break;
         }
@@ -1190,9 +1191,9 @@ void tick_FB7_four_substate_F_approach_until_full_distance_below_fifty_candidate
         o->act[2] = 0;
     case 2:
         Char_RunKindStep(o);
-        if (Char_GetDistance(o, (f32 *)((u8 *)o + 0xFDC)) < 50.0f) {
-            FIELD(o, u8, 0xFCC) = 0;
-            FIELD(o, u8, 0xFB8)++;
+        if (Char_GetDistance(o, (f32 *)((u8 *)o + VER(0xFDC, 0xFFC))) < 50.0f) {
+            FIELD(o, u8, VER(0xFCC, 0xFE8)) = 0;
+            FIELD(o, u8, VER(0xFB8, 0xFD4))++;
         }
         break;
     case 3:
@@ -1202,11 +1203,11 @@ void tick_FB7_four_substate_F_approach_until_full_distance_below_fifty_candidate
 }
 
 void tick_FB7_five_substate_10_approach_until_full_distance_below_fifty_candidate(DrawObjFull *o) {
-    switch (*(u8 *)((s32)o + 0xFB8)) {   /* match: integer address arithmetic, so that the later reads of 0xFB8 do not share its address */
+    switch (*(u8 *)((s32)o + VER(0xFB8, 0xFD4))) {   /* match: integer address arithmetic, so that the later reads of 0xFB8 do not share its address */
     case 0:
-        FIELD(o, u8, 0xFB8)++;
+        FIELD(o, u8, VER(0xFB8, 0xFD4))++;
     case 1:
-        FIELD(o, u8, 0xFB8)++;
+        FIELD(o, u8, VER(0xFB8, 0xFD4))++;
         if (o->act[1] == 0x10) {
             break;
         }
@@ -1216,9 +1217,9 @@ void tick_FB7_five_substate_10_approach_until_full_distance_below_fifty_candidat
         o->act[2] = 0;
     case 2:
         Char_RunKindStep(o);
-        if (Char_GetDistance(o, (f32 *)((u8 *)o + 0xFDC)) < 50.0f) {
-            FIELD(o, u8, 0xFCC) = 0;
-            FIELD(o, u8, 0xFB8)++;
+        if (Char_GetDistance(o, (f32 *)((u8 *)o + VER(0xFDC, 0xFFC))) < 50.0f) {
+            FIELD(o, u8, VER(0xFCC, 0xFE8)) = 0;
+            FIELD(o, u8, VER(0xFB8, 0xFD4))++;
         }
         break;
     case 3:

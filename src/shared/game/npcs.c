@@ -1494,7 +1494,7 @@ void initialize_actor_command_state_one_and_mark_slot_record_candidate(Npc *n) {
     n->unkFB8[0] = 0;
     n->unkFB7 = 0;
     n->unkFCF = 1;
-    if (!(n->unkBA0 & 0x80000)) {
+    if (!(n->unkBA0 & VER(0x80000, 0x8000000))) {
         if (n->unkFB7 != 0) {
             n->act[0] = 0;
             n->act[1] = 0;

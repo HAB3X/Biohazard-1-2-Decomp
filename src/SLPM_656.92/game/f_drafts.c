@@ -7,10 +7,11 @@
 #include "item.h"
 #include "gamedecl.h"
 #include "sce.h"
+#include "actorf2.h"
 
 #ifdef NON_MATCHING
 
-/* Sets up the two display packet buffers of the GS list. Same structure; the saved registers and constant registers differ (68 words by alignment). */
+/* Sets up the two display packet buffers of the GS list. Same structure; the constant registers and the order of the global reads differ (55 words by alignment). */
 typedef struct {
     u8 pad0[4];
     s32 unk4;
@@ -54,16 +55,18 @@ s32 func_006B54D0(s32 u0, u8 *buf, s32 u2, s32 val) {
     GsBuf *g;
     s32 j;
     u8 *q;
+    u8 mode;
 
     g = &D_00720AA0;
     D_00767114[0] = 0x30;
     D_0076711C[0] = 0x81;
     D_00767120[0] = 0x900;
-    D_00767154[0] = 0x28;
     D_00767124[0] = 2;
+    D_00767154[0] = 0x28;
     D_00720AB8[0] = D_0076A6EC[0];
+    mode = *(u8 *)0x49134C;
     D_0076712C[0] = (D_0076A6EC[0] + D_00767120[0] * D_0076711C[0] + 0x3F) & ~0x3F;
-    if ((*(u8 *)0x49134C) == 2) {
+    if (mode == 2) {
         p = g->unk1C + 3;
         for (i = 0; i < (g->unk14 << 8); i++) {
             c = *p;
@@ -140,6 +143,64 @@ void func_00648FB0(DrawObjFull *o, ItemSlot *item, s32 nextState) {
             o->act[2] = nextState;
         }
     }
+}
+
+
+extern u8 D_0048AFB2[];
+extern ActorF2 *D_24B2C4;
+extern void (*D_00750340[])(ActorF2 *);
+void func_001AF000(s32 cmd, u8 *data, s32 a, s32 size);
+s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
+void func_0070AB80(ActorF2 *a);
+
+/* Sends the 5-byte message (id, 8, local player, 0, local player) with command 6. 3 words off: the stores to the message are scheduled differently. */
+void func_00660FD0(u8 id) {
+    u8 msg[5];
+    u8 me;
+
+    msg[1] = 8;
+    me = *(u8 *)0x4912BD;
+    msg[0] = id;
+    msg[3] = 0;
+    msg[2] = me;
+    msg[4] = me;
+    func_001AF000(6, msg, 0, 4);
+}
+
+/* Script op: sets bit args[0] in the 12-byte row of D_0048AFB2 for the current area. 7 words off: the shift amount is in a0 here and in a2 in the original. */
+s32 func_0066DB80(s32 *args) {
+    s32 bit = args[0];
+    u16 *flags = (u16 *)(D_0048AFB2 + *(u16 *)0x3137BC * 12);
+
+    *flags |= (u16)(1 << bit);
+    return 0;
+}
+
+/* Returns 1 when the player record in D_24B2C4 is in play and not busy, or the actor's byte at 0xC4A when that record's type is not 0 or 1. 2 words off: the original has a second epilogue. func_0069AF10, func_00705B40 and func_006D2500 are the same function with another gp pointer. */
+u8 func_006FFCC0(ActorF2 *a) {
+    if (D_24B2C4->type != 1 && D_24B2C4->type != 0) {
+        return a->unkC4A;
+    }
+    if (Char_IsOutOfGame(D_24B2C4, 0) == 0 && !(D_24B2C4->unkBB8 & 0x400) && D_24B2C4->unk54B != 0xA && !(D_24B2C4->unkBB8 & 8)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Saves the actor's previous position and rotation, then runs its action handler. 8 words off: the original loads all four rotation halves before storing any. */
+void func_0070A0A0(ActorF2 *a) {
+    a->unk546 = 0x17;
+    a->unk32 = 0xFF;
+    a->unkBBD = 1;
+    a->prevPos[0] = a->pos[0];
+    a->prevPos[1] = a->pos[1];
+    a->prevPos[2] = a->pos[2];
+    a->prevRot[0] = a->rot[0];
+    a->prevRot[1] = a->rot[1];
+    a->prevRot[2] = a->rot[2];
+    a->prevRot[3] = a->unk96;
+    D_00750340[a->act[0]](a);
+    func_0070AB80(a);
 }
 
 #endif

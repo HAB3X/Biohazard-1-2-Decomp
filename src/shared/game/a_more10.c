@@ -1,6 +1,7 @@
 /* GAME.BIN: the confirmation prompt tasks (message, notification, event flag, player flag outcome), the related-actor request states and the played descriptor states of action one. */
 
 #include "common.h"
+#include "ver.h"
 #include "object.h"
 #include "game.h"
 
@@ -339,19 +340,19 @@ void poll_actor_command_transition_and_route_primary_state_candidate(Npc *o) {
     s32 r;
 
     /* match: integer-address read of the step byte, so the later accesses don't share its address register */
-    switch (*(s8 *)((s32)o + 0x1140)) {
+    switch (*(s8 *)((s32)o + VER(0x1140, 0x1158))) {
     case 0:
         if (is_session_submode_1_or_2() == 1 && test_registry_entity_owned_by_current_local_actor(1, o->slot)) {
             pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(o, 1);
         }
-        FIELD(o, s8, 0x1140) += 1;
+        FIELD(o, s8, VER(0x1140, 0x1158)) += 1;
         break;
     case 1:
         r = Npc_GetLifeState(o);
         if (r == 0) {
-            FIELD(o, u8, 0x1140) = 0;
+            FIELD(o, u8, VER(0x1140, 0x1158)) = 0;
             o->unkFCF = 2;
-            if (!(o->unkBA0 & 0x80000)) {
+            if (!(o->unkBA0 & VER(0x80000, 0x8000000))) {
                 if (o->unkFB7 != 0) {
                     o->act[0] = 0;
                     o->act[1] = 0;
@@ -366,7 +367,7 @@ void poll_actor_command_transition_and_route_primary_state_candidate(Npc *o) {
                 pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(o, 1);
             }
         } else if (r == 2) {
-            FIELD(o, u8, 0x1140) = 0;
+            FIELD(o, u8, VER(0x1140, 0x1158)) = 0;
             o->unkFCF = 4;
             publish_zero_actor_transition_payload_candidate(o->slot);
             pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(o, 6);
@@ -395,7 +396,7 @@ void play_descriptor2dd_then_enter_state74_candidate(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->unk54F = 0x2D;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -428,7 +429,7 @@ void play_descriptor2e1_then_return_base_candidate(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->unk54F = 0x2D;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -468,7 +469,7 @@ void play_descriptor2e3_turn_half_circle_and_enter_state74_candidate(DrawObjFull
     switch (o->act[2]) {
     case 0:
         o->unk54F = 0x2D;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -516,7 +517,7 @@ void play_visual37_descriptorf6_at_owned_speed_then_return_base_candidate(DrawOb
         switch (o->act[2]) {
         case 0:
             o->unk54F = 0x37;
-            FIELD(o, u8, 0xD10) = 1;
+            FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
             Char_SaveStart(o);
             o->act[2]++;
             FIELD(o, u32, 0x4E4) = 0;
@@ -633,7 +634,7 @@ void play_descriptor2d6_with_bound_task3_and_return_base_candidate(DrawObjFull *
     switch (o->act[2]) {
     case 0:
         o->unk54F = 0x2B;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -678,7 +679,7 @@ void initialize_action3b_then_play_descriptor7101a8_and_park_in_phase_three(Draw
     switch (o->act[2]) {
     case 0:
         o->unk54F = 0x3B;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;

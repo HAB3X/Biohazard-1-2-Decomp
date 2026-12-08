@@ -140,7 +140,7 @@ void steer_states77_78_79_and_advance_descriptor2de_candidate(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         o->unk54F = 0x2E;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_ClearStart(o);
         if (o->unk520 != 0x2DE) {
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC188);
@@ -179,7 +179,7 @@ void steer_states7a_7b_7c_and_advance_descriptor2df_candidate(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         o->unk54F = 0x2F;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_ClearStart(o);
         if (o->unk520 != 0x2DF) {
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC190);
@@ -581,7 +581,7 @@ u8 select_actor_inventory_slot_by_type_and_positive_quantity_candidate(DrawObjFu
         break;
     }
     for (i = 0; i < 4; i++) {
-        slot = FIELD((u8 *)o + i, u8, 0xC84);
+        slot = FIELD((u8 *)o + i, u8, VER(0xC84, 0xC94));
         if (slot != 0) {
             e = &D_003967D0[slot];
             if (id == e->unk6) {
@@ -656,8 +656,8 @@ extern u8 D_006DC3B8[];
 void play_visual36_descriptors125_126_then_return_base_candidate(DrawObjFull *o) {
     o->unk54A |= 7;
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -669,8 +669,8 @@ void play_visual36_descriptors125_126_then_return_base_candidate(DrawObjFull *o)
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x36;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x36;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -696,8 +696,8 @@ void play_visual36_descriptors125_126_then_return_base_candidate(DrawObjFull *o)
         }
         break;
     case 5:
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -819,8 +819,8 @@ void clear_interaction_flags_play_ab9_pair_descriptor_plus_two_and_return_candid
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x32;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x32;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -839,8 +839,8 @@ void clear_interaction_flags_play_ab9_pair_descriptor_plus_two_and_return_candid
         }
         break;
     case 0xFF:
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -858,8 +858,8 @@ void loop_ab9_pair_descriptor_plus_three_candidate(DrawObjFull *o) {
     base = FIELD(o, u8, 0xAB9) == 0x18 ? 0 : 5;
     o->unk54A |= 0x1F;
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -871,8 +871,8 @@ void loop_ab9_pair_descriptor_plus_three_candidate(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x32;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x32;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -900,8 +900,8 @@ void play_ab9_pair_descriptor_plus_four_then_return_base_candidate(DrawObjFull *
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x32;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x32;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -919,8 +919,8 @@ void play_ab9_pair_descriptor_plus_four_then_return_base_candidate(DrawObjFull *
         }
         break;
     case 3:
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1273,13 +1273,13 @@ void align_state64_play_two_descriptors_turn_and_enter34_candidate(DrawObjFull *
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x1A;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x1A;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
-        FIELD(o, f32, 0xC34) = FIELD(o, f32, 0xABC);
-        FIELD(o, f32, 0xC3C) = FIELD(o, f32, 0xAC4);
-        FIELD(o, f32, 0xC38) = FIELD(o, f32, 0x3C);
-        FIELD(o, s16, 0xC4C) = FIELD(o, s32, 0xAC8);
+        FIELD(o, f32, VER(0xC34, 0xC44)) = FIELD(o, f32, 0xABC);
+        FIELD(o, f32, VER(0xC3C, 0xC4C)) = FIELD(o, f32, 0xAC4);
+        FIELD(o, f32, VER(0xC38, 0xC48)) = FIELD(o, f32, 0x3C);
+        FIELD(o, s16, VER(0xC4C, 0xC5C)) = FIELD(o, s32, 0xAC8);
         Char_StepToDoorSpot(o, 2);
         break;
     default:
@@ -1674,8 +1674,8 @@ void func_005FABC0(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x1D;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x1D;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -1693,8 +1693,8 @@ void func_005FABC0(DrawObjFull *o) {
         }
         break;
     case 3:
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1714,8 +1714,8 @@ void play_hidden_flag_action30_descriptor709290_then_enter_secondary_c8(DrawObjF
     FIELD(o, u8, 0x32) = 0xFF;
     o->unk553 = 0;
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1727,8 +1727,8 @@ void play_hidden_flag_action30_descriptor709290_then_enter_secondary_c8(DrawObjF
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x30;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x30;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -1806,8 +1806,8 @@ extern u8 D_0023AC50;
 
 void actor_action_two_state1b_descriptor710378_completion_candidate(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1819,14 +1819,14 @@ void actor_action_two_state1b_descriptor710378_completion_candidate(DrawObjFull 
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x41;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x41;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, 0xBC8) = 0;
+        FIELD(o, s16, VER(0xBC8, 0xBE0)) = 0;
         FIELD(o, u8, 0x32) = D_00306590.unkC ? 0x1EU : 0x3CU;
     case 1:
         o->act[2]++;
@@ -1839,8 +1839,8 @@ void actor_action_two_state1b_descriptor710378_completion_candidate(DrawObjFull 
         }
         break;
     case 3:
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1858,8 +1858,8 @@ extern u8 D_0023AC60[];
 
 void actor_action_two_state11_descriptor710388_completion_candidate(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1871,14 +1871,14 @@ void actor_action_two_state11_descriptor710388_completion_candidate(DrawObjFull 
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x80;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x80;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, 0xBC8) = 0;
+        FIELD(o, s16, VER(0xBC8, 0xBE0)) = 0;
     case 1:
         o->act[2]++;
         or_primary_animation_track_flags_82(o);
@@ -1891,8 +1891,8 @@ void actor_action_two_state11_descriptor710388_completion_candidate(DrawObjFull 
         }
         break;
     case 3:
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1911,8 +1911,8 @@ extern u8 D_006DC4D0[];
 void actor_action_two_state19_short_descriptor_completion_candidate(DrawObjFull *o) {
     o->unk54A |= 0x10;
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1924,15 +1924,15 @@ void actor_action_two_state19_short_descriptor_completion_candidate(DrawObjFull 
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x41;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x41;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, 0xBC8) = 0;
-        FIELD(o, u8, 0x32) = D_00306590.unkC ? 5U : 0xAU;
+        FIELD(o, s16, VER(0xBC8, 0xBE0)) = 0;
+        FIELD(o, u8, 0x32) = D_00306590.unkC ? VER(5U, 12U) : VER(0xAU, 24U);
     case 1:
         o->act[2]++;
         or_primary_animation_track_flags_82(o);
@@ -1945,8 +1945,8 @@ void actor_action_two_state19_short_descriptor_completion_candidate(DrawObjFull 
         }
         break;
     case 0xFF:
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1969,8 +1969,8 @@ void initialize_numeric_action27_contact_alignment_then_tick_selected_motion(Dra
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x27;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x27;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -2004,9 +2004,9 @@ void enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidat
     case 0:
         o->act[2]++;
         o->unk54F = 0xA0;
-        o->unkBA0 |= 0x120;
-        FIELD(o, u8, 0xD10) = 1;
-        FIELD(o, s16, 0x544) = 0;
+        o->unkBA0 |= VER(0x120, 0x140);
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
+        FIELD(o, s16, VER(0x544, 0x540)) = 0;
         Char_SaveStart(o);
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
@@ -2176,8 +2176,8 @@ extern u8 D_0023AC58;
 
 void play_visual42_descriptore3_at_unit_rate_then_return_base_candidate(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2190,12 +2190,12 @@ void play_visual42_descriptore3_at_unit_rate_then_return_base_candidate(DrawObjF
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        FIELD(o, u8, 0x54F) = 0x42;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x42;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
     case 1:
         o->act[2]++;
-        FIELD(o, f32, 0xBA8) = 1.0f;
+        FIELD(o, f32, VER(0xBA8, 0xBC0)) = 1.0f;
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_0023AC58);
         break;
     case 2:
@@ -2204,8 +2204,8 @@ void play_visual42_descriptore3_at_unit_rate_then_return_base_candidate(DrawObjF
         }
         break;
     case 3:
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2224,8 +2224,8 @@ void consume_actor_content_one_nine_eight_with_parameterized_instance_paths_cand
 
 void actor_action_two_state18_frame16_resource_request_candidate(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2237,14 +2237,14 @@ void actor_action_two_state18_frame16_resource_request_candidate(DrawObjFull *o)
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x41;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x41;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, 0xBC8) = 0;
+        FIELD(o, s16, VER(0xBC8, 0xBE0)) = 0;
     case 1:
         o->act[2]++;
         or_primary_animation_track_flags_82(o);
@@ -2261,8 +2261,8 @@ void actor_action_two_state18_frame16_resource_request_candidate(DrawObjFull *o)
         }
         break;
     case 0xB:
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2448,8 +2448,8 @@ void actor_action_two_state15_descriptor_hold_and_exit_candidate(DrawObjFull *o)
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54F) = 0x41;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x41;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
@@ -2466,14 +2466,14 @@ void actor_action_two_state15_descriptor_hold_and_exit_candidate(DrawObjFull *o)
         }
         break;
     case 0xA:
-        FIELD(o, u8, 0x54F) = 0x41;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x41;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, 0xBC8) = 0;
+        FIELD(o, s16, VER(0xBC8, 0xBE0)) = 0;
         or_primary_animation_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC448);
         activate_actor_animation_track_banks(o);
@@ -2492,8 +2492,8 @@ void actor_action_two_state15_descriptor_hold_and_exit_candidate(DrawObjFull *o)
         }
         break;
     case 6:
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2882,11 +2882,11 @@ extern u8 D_006DC418[];
 
 
 void hold_visual1e_secondary_descriptor_then_external_ff_release_candidate(DrawObjFull *o) {
-    u8 saved = FIELD(o, u8, 0xB9B);
+    u8 saved = FIELD(o, u8, VER(0xB9B, 0xBB2));
 
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, 0x54F) = 0;
-        FIELD(o, s16, 0x548) &= ~1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
+        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2899,12 +2899,12 @@ void hold_visual1e_secondary_descriptor_then_external_ff_release_candidate(DrawO
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        FIELD(o, u8, 0x54F) = 0x1E;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x1E;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
     case 1:
         o->act[2]++;
-        FIELD(o, f32, 0xBA8) = 1.0f;
+        FIELD(o, f32, VER(0xBA8, 0xBC0)) = 1.0f;
         o->unkB9B = 0;
         Char_StartMotion(o, 0x2051, 0.0f, -12.0f);
         o->unkB9B = saved;
@@ -2913,11 +2913,11 @@ void hold_visual1e_secondary_descriptor_then_external_ff_release_candidate(DrawO
         break;
     case 2:
     case 3:
-        tick_actor_animation_tracks_candidate(o, FIELD(o, f32, 0xBA8));
+        tick_actor_animation_tracks_candidate(o, FIELD(o, f32, VER(0xBA8, 0xBC0)));
         break;
     case 0xFF:
         o->act[2] = 4;
-        FIELD(o, f32, 0xBA8) = 1.0f;
+        FIELD(o, f32, VER(0xBA8, 0xBC0)) = 1.0f;
         o->unkB9B = 0;
         Char_StartMotion(o, 0x2051, 0.0f, 0.0f);
         o->unkB9B = saved;

@@ -2,6 +2,7 @@
 /* GAME.BIN: the game's main task (slot 4) and its top-level states. */
 
 #include "common.h"
+#include "ver.h"
 #include "options.h"
 #include "task.h"
 #include "game.h"
@@ -660,7 +661,7 @@ void sequence_scenario_initial_primary_zero_mode_and_restore_admission_candidate
             break;
         }
         func_001B69A0(1);
-        if (D_002F88B0[0x20] != 0) {
+        if (D_002F88B0[VER(0x20, 0x22)] != 0) {
             if (D_00306590.unk19 != 0) {
                 D_0048BF60.unk29 = 0;
                 D_00306590.unk19 = 0;

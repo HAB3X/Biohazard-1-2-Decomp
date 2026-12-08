@@ -14,7 +14,9 @@ typedef struct ActorF2 {
     u8 act[4]; /* 0x008: action, its step and sub-steps */
     s16 unkC; /* 0x00C */
     s16 unkE; /* 0x00E */
-    u8 pad010[0x1C - 0x10];
+    u8 pad010[0x12 - 0x10];
+    s16 unk12; /* 0x012 */
+    u8 pad014[0x1C - 0x14];
     void *next; /* 0x01C */
     u8 pad020[0x24 - 0x20];
     void *target; /* 0x024: the player or enemy it goes for */
@@ -60,7 +62,9 @@ typedef struct ActorF2 {
     u8 unk54F; /* 0x54F */
     u8 pad550[0xAC8 - 0x550];
     s32 unkAC8; /* 0xAC8 */
-    u8 padACC[0xB37 - 0xACC];
+    u8 padACC[0xAD0 - 0xACC];
+    u8 unkAD0; /* 0xAD0 */
+    u8 padAD1[0xB37 - 0xAD1];
     u8 unkB37; /* 0xB37 */
     u8 padB38[0xBB0 - 0xB38];
     u8 unkBB0; /* 0xBB0 */
@@ -114,10 +118,14 @@ typedef struct ActorF2 {
     u8 padCE8[0xCFF - 0xCE8];
     u8 unkCFF; /* 0xCFF */
     u8 unkD00; /* 0xD00 */
-    u8 padD01[0xD20 - 0xD01];
+    u8 padD01[0xD0A - 0xD01];
+    u8 unkD0A; /* 0xD0A */
+    u8 padD0B[0xD20 - 0xD0B];
     f32 unkD20[3]; /* 0xD20 */
     s16 unkD2C; /* 0xD2C */
-    u8 padD2E[0xD3D - 0xD2E];
+    u8 padD2E[0xD39 - 0xD2E];
+    u8 unkD39; /* 0xD39 */
+    u8 padD3A[0xD3D - 0xD3A];
     u8 unkD3D; /* 0xD3D */
     s16 unkD3E; /* 0xD3E */
     u8 padD40[0xD4F - 0xD40];

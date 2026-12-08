@@ -447,7 +447,7 @@ s32 admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(Dr
     if (test_actor_flags_and_mode_specific_resource_action_blocking_candidate(o, 9) != 0) {
         return 1;
     }
-    FIELD(o, u8, 0x54F) = 0x12;
+    FIELD(o, u8, VER(0x54F, 0x54B)) = 0x12;
     o->act[0] = 1;
     o->act[1] = 0x21;
     o->act[2] = 0;
@@ -455,7 +455,7 @@ s32 admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(Dr
     Char_SaveStart(o);
     func_00346DE0(o, p, (s16 *)ang);
     o->unkC = D_0030659C[0] ? 5 : 10;
-    FIELD(o, s16, 0xC4E) = (s16)(ang[1] - FIELD(o, u16, 0x92)) / o->unkC;
+    FIELD(o, s16, VER(0xC4E, 0xC5E)) = (s16)(ang[1] - FIELD(o, u16, 0x92)) / o->unkC;
     r = apply_owned_resource_effect_by_exact_template_mask_candidate(slot, p);
     switch (r) {
     case 0:
@@ -522,7 +522,7 @@ void service_scripted_motion_callback_only_for_secondary23(DrawObjFull *o);
 void actor_action_six_secondary_initialize_and_tick(DrawObjFull *o) {
     u8 i;
 
-    switch (*(s8 *)((s32)o + 0xB38)) {
+    switch (*(s8 *)((s32)o + VER(0xB38, 0xB50))) {
     case 0:
         o->act[0] = 6;
         o->act[1] = 0;
@@ -537,7 +537,7 @@ void actor_action_six_secondary_initialize_and_tick(DrawObjFull *o) {
         break;
     case 1:
         o->visible = 1;
-        FIELD(o, s8, 0xB38)++;
+        FIELD(o, s8, VER(0xB38, 0xB50))++;
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;

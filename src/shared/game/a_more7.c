@@ -1376,7 +1376,7 @@ s32 preempt_actor_reduced_control_chain_or_select_secondary74_when_f80_bit2_clea
     if (o->type == 0 && Char_CheckTurn(o, 2)) {
         return 1;
     }
-    if (!(FIELD(o, u32, 0xF80) & 2)) {
+    if (!(FIELD(o, u32, VER(0xF80, 0xF90)) & 2)) {
         o->act[0] = 1;
         o->act[1] = 0x74;
         o->act[2] = 0;
@@ -1450,7 +1450,7 @@ s32 preempt_actor_control_or_select_secondary74_or7a_by_f80_bit2_candidate(DrawO
     if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (!(*(u32 *)((s32)o + 0xF80) & 2)) {   /* match: the first read of the flags is by integer address, so the later read doesn't share its address register */
+    if (!(*(u32 *)((s32)o + VER(0xF80, 0xF90)) & 2)) {   /* match: the first read of the flags is by integer address, so the later read doesn't share its address register */
         o->act[0] = 1;
         o->act[1] = 0x74;
         o->act[2] = 0;
@@ -1461,7 +1461,7 @@ s32 preempt_actor_control_or_select_secondary74_or7a_by_f80_bit2_candidate(DrawO
     if (o->type == 0 && Char_CheckTurn(o, 2)) {
         return 1;
     }
-    if (FIELD(o, u32, 0xF80) & 2) {
+    if (FIELD(o, u32, VER(0xF80, 0xF90)) & 2) {
         o->act[0] = 1;
         o->act[1] = 0x7A;
         o->act[2] = 1;
@@ -1488,7 +1488,7 @@ s32 preempt_actor_control_chain_or_select_secondary74_when_f80_bit1_clear_candid
     if (o->type == 0 && Char_CheckTurn(o, 2)) {
         return 1;
     }
-    if (!(FIELD(o, u32, 0xF80) & 1)) {
+    if (!(FIELD(o, u32, VER(0xF80, 0xF90)) & 1)) {
         if (transition_directional_substate_phase_one_for_flag2000(o, 2)) {
             return 1;
         }
@@ -1520,7 +1520,7 @@ s8 gate_actor_health_adjustment_and_refresh_remote_class_candidate(DrawObjFull *
     r = adjust_actor_signed_health_with_mode_clamp_and_zero_result_candidate(o, delta, mode);
     if (FIELD(o, u16, 0x1E2) != D_003065AC[0]) {
         if (r == 1) {
-            o->unkBA0 |= 0x18;
+            o->unkBA0 |= VER(0x18, 0x8);
         }
         refresh_actor_b9b_class_from_flags_and_percentage_candidate(o);
     }

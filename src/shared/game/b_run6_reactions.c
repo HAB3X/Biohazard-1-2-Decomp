@@ -20,12 +20,12 @@ void initialize_directional_reaction_21_or_22_then_route_target_gate_on_completi
     switch (v->step) {
     case 0:
         v->step++;
-        probabilistically_bind_cached_target_and_prime_score_hold_timers_candidate(t, FIELD(t, u8, 0xC24));
-        if (FIELD(t, u8, 0xB1F) == 0) {
-            func_00678E60(t, 0x21, 0);
+        probabilistically_bind_cached_target_and_prime_score_hold_timers_candidate(t, FIELD(t, u8, VER(0xC24, 0xC41)));
+        if (FIELD(t, u8, VER(0xB1F, 0xB37)) == 0) {
+            func_00678E60(t, VER(0x21, 0xB), 0);
             break;
         }
-        func_00678E60(t, 0x22, 0);
+        func_00678E60(t, VER(0x22, 0xC), 0);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {

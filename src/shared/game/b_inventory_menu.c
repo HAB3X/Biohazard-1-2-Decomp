@@ -1,6 +1,7 @@
 /* GAME.BIN: the inventory menu: cursor moves, the two confirm handlers, the state machine that picks up an item, and the snapshot restore */
 
 #include "uiscreen.h"
+#include "ver.h"
 #include "object.h"
 
 extern DrawObjFull D_00476DD0[];
@@ -24,7 +25,7 @@ s32 func_006AEF40(void) {
         return 0;
     }
     p = &D_00476DD0[sel];
-    if (p->unkBA0 & 0x120) {
+    if (p->unkBA0 & VER(0x120, 0x140)) {
         func_006AE930();
         return 1;
     }

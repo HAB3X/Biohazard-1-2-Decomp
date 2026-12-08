@@ -33,17 +33,9 @@ typedef struct {
 extern u8 D_00470090[0x6D40];
 extern u8 *D_006ED840[];
 extern u8 D_006ED800[];
-void clear_active_byte_in_sixteen_interaction_records(void);
+
 void restart_current_scene_program_curve_group_at_existing_cursor_candidate(u8 i);
 void restart_scene_slot_curve_from_direct_remap_selector_candidate(u8 v, u8 i);
-
-void clear_active_byte_in_sixteen_interaction_records(void) {
-    s32 i;
-
-    for (i = 0xF; i >= 0; i--) {
-        (D_00470090 + 0x4F40 + i * 0x60)[2] = 0;
-    }
-}
 
 void restart_current_scene_program_curve_group_at_existing_cursor_candidate(u8 i) {
     RoomSwitch *e = SWITCH(i);

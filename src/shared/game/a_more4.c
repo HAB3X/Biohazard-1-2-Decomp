@@ -397,7 +397,7 @@ s32 test_actor_current_player_target_score_against_class_threshold_candidate(s32
     } else {
         limit = 0xFA;
     }
-    if (((s16 *)((u8 *)t + 0xBF8))[target[3]] < limit) {
+    if (((s16 *)((u8 *)t + VER(0xBF8, 0xC00)))[target[3]] < limit) {
         return 0;
     }
     return 1;

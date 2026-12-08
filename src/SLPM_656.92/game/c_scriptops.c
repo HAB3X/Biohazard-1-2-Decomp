@@ -37,7 +37,7 @@ extern u32 D_0048BFA0[];
 
 s32 Scr_SetEnemyGroupGone(u32 *args);
 s32 Scr_SetExamine(u32 *args);
-s32 Scr_SetVar(u32 *args);
+
 s32 func_0065C570(u32 *args);
 s32 script_op_set_type_five_indexed_halfword(u32 *args);
 
@@ -96,16 +96,6 @@ s32 Scr_SetExamine(u32 *args) {
             z = z->next;
         }
     }
-    return 0;
-}
-
-s32 Scr_SetVar(u32 *args) {
-    s32 i = args[0];
-
-    if ((u32)i > 7) {
-        return 0;
-    }
-    (&D_0048BE70.unkC8)[i] = args[1];
     return 0;
 }
 

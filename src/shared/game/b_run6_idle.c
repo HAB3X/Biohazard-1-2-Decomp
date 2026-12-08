@@ -93,7 +93,7 @@ s32 enter_idle_action_with_random_timer_when_global_640640_disallows_candidate(T
 void func_006BB450(Thing *t) {
     if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
         FIELD(t, u8, 0xA)++;
-        FIELD(t, s8, 0xB1E) = 0;
+        FIELD(t, s8, VER(0xB1E, 0xB36)) = 0;
         FIELD(t, u8, 0x115) &= 0xFE;
         FIELD(t, s16, 0xE) = 0;
         func_006BBF30(t, func_001ADEF0(1) % 3);

@@ -23,6 +23,7 @@ s16 func_00603480(u8 a, u8 b);
 /* Does nothing for this kind except read the target and action bytes. */
 static void func_006F1D00(ActorF2 *a) {
     if (a->target != NULL) {
+        /* match: the unused read of the action byte is what the original leaf compiles to; volatile keeps it */
         (void)*(volatile u8 *)&a->act[2];
     }
 }
@@ -54,6 +55,7 @@ void func_006F1D20(ActorF2 *a) {
 /* Does nothing for this kind except read the target and action bytes. */
 static void func_006CB9F0(ActorF2 *a) {
     if (a->target != NULL) {
+        /* match: the unused read of the action byte is what the original leaf compiles to; volatile keeps it */
         (void)*(volatile u8 *)&a->act[2];
     }
 }

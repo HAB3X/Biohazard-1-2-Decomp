@@ -1918,7 +1918,7 @@ s32 script_op_store_indexed_byte_4b9da0(u32 *args) {
 s32 Scr_SetVar(u32 *args) {
     s32 i = args[0];
 
-    if ((u32)i > 3) {
+    if ((u32)i > VER(3, 7)) {
         return 0;
     }
     (&D_0048BE70.unkC8)[i] = args[1];

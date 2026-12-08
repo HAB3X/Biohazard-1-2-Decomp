@@ -2,6 +2,7 @@
    for their condition and for carrying a heavy weapon. */
 
 #include "common.h"
+#include "ver.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -221,10 +222,10 @@ MotRef *Char_GetMotionRef(DrawObjFull *o, s32 id) {
     u16 *tbl;
     u16 x;
 
-    if (o->unkBA0 & 0x18) {
+    if (o->unkBA0 & VER(0x18, 0x8)) {
         cond = 3;
     }
-    if (o->unkBA0 & 0x20) {
+    if (o->unkBA0 & VER(0x20, 0x40)) {
         cond = 0;
     }
     x = id;
@@ -401,7 +402,7 @@ void Char_NoteMotionSource(DrawObjFull *o, u8 set) {
     case 6:
     case 7:
     case 8:
-        p = FIELD(o, DrawObjFull *, 0xB24);
+        p = FIELD(o, DrawObjFull *, VER(0xB24, 0xB3C));
         if (p != NULL) {
             b = p->kind;
             a = 0xFF;
@@ -453,7 +454,7 @@ void *Char_GetMotionSet(DrawObjFull *o, s8 set) {
     case 6:
     case 7:
     case 8:
-        p = FIELD(o, DrawObjFull *, 0xB24);
+        p = FIELD(o, DrawObjFull *, VER(0xB24, 0xB3C));
         if (p == NULL) {
             return NULL;
         }

@@ -35,11 +35,11 @@ void play_paired_related_actor_motion_then_consume_pending_interaction_on_self_c
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
-    o->unkBA0 |= 0x80000;
+    o->unkBA0 |= VER(0x80000, 0x8000000);
     switch (o->act[2]) {
     case 0:
         o->unk54F = 0x16;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
     case 1:
@@ -50,7 +50,7 @@ void play_paired_related_actor_motion_then_consume_pending_interaction_on_self_c
     case 2:
         tick_actor_animation_tracks_candidate(r, 1.0f);
         if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
-            o->unkBA0 &= ~0x80000;
+            o->unkBA0 &= ~VER(0x80000, 0x8000000);
             Char_DoZoneAction(o, 0);
         }
         break;

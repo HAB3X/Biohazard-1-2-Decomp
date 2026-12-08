@@ -426,7 +426,7 @@ void clear_active_byte_in_sixteen_interaction_records(void) {
     s32 i;
 
     for (i = 0xF; i >= 0; i--) {
-        (D_00470090 + 0x4730 + i * 0x60)[2] = 0;
+        (D_00470090 + VER(0x4730, 0x4F40) + i * 0x60)[2] = 0;
     }
 }
 

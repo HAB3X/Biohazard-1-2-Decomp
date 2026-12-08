@@ -81,7 +81,7 @@ s32 actor_action_one_primary_state1a_phase_gated_transition(DrawObjFull *o) {
         }
     case 0x20:
     case 0x21:
-        if (FIELD(o, u32, 0xF78) & 0x20) {
+        if (FIELD(o, u32, VER(0xF78, 0xF88)) & 0x20) {
             o->act[0] = 1;
             o->act[1] = 0x1B;
             o->act[2] = 0;
@@ -538,8 +538,8 @@ void func_0057D780(Thing *t) {
         break;
     case 4:
         if (t->act[1] == 0 || t->act[1] == 3 || t->act[1] == 6) {
-            if (FIELD(t, s16, 0x544) > 0) {
-                t->unkE = sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(t, FIELD(t, u8, 0xC2A));
+            if (FIELD(t, s16, VER(0x544, 0x540)) > 0) {
+                t->unkE = sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(t, FIELD(t, u8, VER(0xC2A, 0xC47)));
             } else {
                 t->unkE = -1;
             }

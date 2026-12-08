@@ -2913,284 +2913,6 @@ void func_00545A70(SelectWork *s) {
     }
 }
 
-#ifdef NON_MATCHING   /* first draft from m2c */
-void func_00545AB0(TitleWork *w, SelectWork *s) {
-    s32 n;
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 v;
-    u8 c;
-    u8 *pair;
-
-    if (--s->blink < 0) {
-        s->blink += 0x20;
-    }
-    s->frames++;
-    switch (s->sel) {
-    case 0:
-        D_002F88B0[4] = 1;
-        s->unk24 = 0;
-        if (s->back != 0) {
-            func_00545A70(s);
-            for (i = 9; i < 0x38; i++) {
-                s->elems[128 + i].visible = 1;
-            }
-            *(s16 *)(D_002F88B0 + 0x10) = 0;
-            D_002F88B0[5] = 0;
-            s->back = 0;
-            s->timer2 = 1;
-            s->sel++;
-            s->frames = 0;
-        } else {
-            s->extraCount = 0;
-            for (i = 0; i < 0x80; i++) {
-                if (((s32 *)(D_00301D60 + 0xC))[i >> 5] & (1 << (i & 0x1F))) {
-                    s->extras[s->extraCount] = i;
-                    s->extraCount++;
-                }
-            }
-            for (i = 0; i < 8; i++) {
-                s->costumes[i] = 0;
-                s->costume[i][0] = 1;
-                for (j = 0; j < 2; j++) {
-                    if (D_00301D60[i + 4] & (1 << j)) {
-                        s->costume[i][j + 1] = 1;
-                    } else {
-                        s->costume[i][j + 1] = 0;
-                    }
-                }
-                for (k = 0; k < 3; k++) {
-                    if (s->costume[i][k] != 0) {
-                        s->costumes[i]++;
-                    }
-                }
-            }
-            for (i = 0; i < 0x38; i++) {
-                func_00544FA0(&s->elems[128 + i], i);
-            }
-            w->unkC = 0;
-            w->unkD[0] = 0;
-            func_00545290(w, s);
-            func_00545780(w, s);
-            s->timer2 = 0x14;
-            func_001BA7A0(8);
-            s->sel++;
-            s->frames = 0;
-            func_00348DA0();
-        }
-        break;
-    case 1:
-        if (s->timer2 != 0) {
-            s->timer2--;
-        } else if (s->pressed & 0x200) {
-            s->sel = 6;
-            func_00544570(s);
-            request_bank_twelve_sound_by_event_candidate(2);
-        } else {
-            n = (s->extraCount == 0) ? 8 : 9;
-            c = w->unkC;
-            if (s->nav & 4) {
-                c++;
-                if (n - 1 < c) {
-                    c = 0;
-                }
-                s->sub = 0;
-            } else if (s->nav & 8) {
-                c--;
-                if ((s8)c < 0) {
-                    c = n - 1;
-                }
-                s->sub = 1;
-            }
-            if (c != w->unkC) {
-                func_00545A70(s);
-                request_bank_twelve_sound_by_event_candidate(5);
-                s->unk7 = 0;
-                func_00545350(w, s);
-                s->timer = 8;
-                s->sel++;
-                s->frames = 0;
-            } else {
-                if (w->unkC == 8) {
-                    v = s->extraCount;
-                } else {
-                    v = s->costumes[w->unkC];
-                }
-                if (w->unkC == 8 || v != 1) {
-                    if (s->nav & 1) {
-                        if (w->unkD[0] != 0) {
-                            w->unkD[0]--;
-                        } else {
-                            w->unkD[0] = v - 1;
-                        }
-                        request_bank_twelve_sound_by_event_candidate(2);
-                    }
-                    if (s->nav & 2) {
-                        if (w->unkD[0] != v - 1) {
-                            w->unkD[0]++;
-                        } else {
-                            w->unkD[0] = 0;
-                        }
-                        request_bank_twelve_sound_by_event_candidate(2);
-                    }
-                }
-                if (s->pressed & 0x10) {
-                    func_00545A70(s);
-                    request_bank_twelve_sound_by_event_candidate(1);
-                    s->unk24 = 1;
-                    s->sel = 4;
-                    s->timer2 = 0x14;
-                    func_001BA7A0(7);
-                } else if (s->pressed & 0x20) {
-                    func_00545A70(s);
-                    request_bank_twelve_sound_by_event_candidate(w->unkC + 8);
-                    s->sel = 3;
-                    func_001BA7A0(4);
-                    s->timer2 = 8;
-                } else if (s->sel == 1) {
-                    func_00545840(&s->elems[151], 0x17);
-                    func_00545840(&s->elems[152], 0x18);
-                    s->elems[151].visible = 1;
-                    s->elems[152].visible = 1;
-                    for (i = 0; i < 8; i++) {
-                        func_00545840(&s->elems[128 + i], i);
-                        s->elems[128 + i].visible = 1;
-                    }
-                }
-            }
-        }
-        break;
-    case 2:
-        n = 8;
-        if (s->extraCount != 0) {
-            n = 9;
-        }
-        if (--s->timer == 0) {
-            if (s->sub == 0) {
-                v = w->unkC - 1;
-                if (v < 0) {
-                    v += n;
-                }
-                w->unkC = v;
-                for (i = 0; i < n; i++) {
-                    if (n - 1 < ++s->wheel[i]) {
-                        s->wheel[i] = 0;
-                    }
-                }
-            } else {
-                v = w->unkC + 1;
-                if (v >= n) {
-                    v = 0;
-                }
-                w->unkC = v;
-                for (i = 0; i < n; i++) {
-                    if (--s->wheel[i] < 0) {
-                        s->wheel[i] += n;
-                    }
-                }
-            }
-            w->unkD[0] = 0;
-            s->sel--;
-        } else {
-            func_00545530(w, s);
-        }
-        break;
-    case 3:
-        if (--s->timer2 == 0) {
-            if (s->unk24 == 1) {
-                s->timer2 = 0x14;
-                func_001BA7A0(7);
-                s->sel++;
-            } else {
-                s->timer2 = 1;
-                s->sel = 5;
-            }
-        } else if (s->unk24 != 1) {
-            for (i = 0; i < 0x80; i++) {
-                if (i != 0x16 && i != 0x15 && i != 0x14 && i != 0x13 && i != 0x12) {
-                    s->elems[128 + i].visible = 0;
-                } else {
-                    s->elems[128 + i].visible = 1;
-                }
-            }
-        }
-        break;
-    case 4:
-        if (--s->timer2 == 0) {
-            v = 1;
-            if (s->unk24 == 1) {
-            } else if (return_disabled_resident_feature_query_zero_candidate(0xE) != 0) {
-                v = 1;
-            } else {
-                func_00349E20();
-                v = 10;
-            }
-            s->timer2 = v;
-            s->sel++;
-            return;
-        }
-        break;
-    case 5:
-        if (--s->timer2 == 0) {
-            if (s->unk24 == 1) {
-                func_005442F0(s);
-                return;
-            }
-            if (w->unkC == 8) {
-                D_002F88B0[8] = D_00358F00[s->extras[w->unkD[0]] * 12 + 2];
-                D_002F88B0[0xC] = 0;
-                *(s16 *)(D_002F88B0 + 0x10) = *(s16 *)(D_00358F00 + s->extras[w->unkD[0]] * 12) + 1;
-            } else {
-                k = 0;
-                D_002F88B0[8] = w->unkC;
-                for (j = 0; j < 3; j++) {
-                    if (s->costume[w->unkC][j] != 0) {
-                        if (k == w->unkD[0]) {
-                            break;
-                        }
-                        k++;
-                    }
-                }
-                D_002F88B0[0xC] = j;
-            }
-            D_002F88B0[5] = 0;
-            for (i = 0; i < 4; i++) {
-                D_002F88B0[0x18 + i] = 0;
-                D_002F88B0[0x1A + i] = 0;
-                ((s16 *)(D_002F88B0 + 0x1C))[i] = 0;
-            }
-            D_002F88B0[5] = 2;
-            pair = D_00558300[D_002F88B0[6]] + D_002F88B0[8] * 2;
-            D_002F88B0[0x18] = pair[0];
-            D_002F88B0[0x19] = pair[1];
-            func_00546500(w, s);
-            func_00544330(s);
-            return;
-        }
-        return;
-    case 6:
-        if (s->pressed & 0x200) {
-            s->sel = 1;
-            func_00544540(s);
-            request_bank_twelve_sound_by_event_candidate(2);
-        } else if (s->nav & 1) {
-            if (s->scroll > 0) {
-                s->scroll--;
-                request_bank_twelve_sound_by_event_candidate(2);
-            }
-        } else if (s->nav & 2) {
-            if (s->scroll + 12 < s->itemCount[s->cur]) {
-                s->scroll++;
-                request_bank_twelve_sound_by_event_candidate(2);
-            }
-        }
-        break;
-    }
-    func_00546500(w, s);
-}
-#endif
-
 
 void func_005442F0(SelectWork *s) {
     s->state = 8;
@@ -3365,38 +3087,6 @@ void func_00545290(TitleWork *w, SelectWork *s) {
     s->elems[146].page = D_005589C0[18].page;
 }
 
-#ifdef NON_MATCHING   /* first draft from m2c */
-/* The character wheel at rest, the first character in front. */
-void func_00545780(TitleWork *w, SelectWork *s) {
-    s32 last = 7;
-    s32 n;
-    s32 i;
-    u8 t;
-
-    if (s->extraCount != 0) {
-        last = 8;
-        n = 9;
-    } else {
-        n = 8;
-    }
-    w->unkC = 0;
-    w->unkD[0] = 0;
-    for (i = 0; i < n; i++) {
-        s->wheel[i] = i - w->unkC;
-        if (s->wheel[i] < 0) {
-            s->wheel[i] += n;
-        }
-    }
-    t = w->unkC;
-    for (i = 0; i < n; i++) {
-        s->elems[137 + t].bx = D_005594F0[i][0];
-        t++;
-        if (last < t) {
-            t = 0;
-        }
-    }
-}
-#endif
 
 /* The character wheel's arrows (pictures 0x17, 0x18): fade in, hold, fade out. */
 void func_00545840(UiElem *e, s32 n) {
@@ -3438,6 +3128,378 @@ void func_00545840(UiElem *e, s32 n) {
         e->color = (e->alpha << 24) | 0xFFFFFF;
     }
 }
+
+
+/* Built at optimization level 4. */
+#pragma push
+#pragma optimization_level 4
+/* One frame of the character wheel's turn. */
+void func_00545530(TitleWork *w, SelectWork *s) {
+    s32 i;
+    UiElem *e;
+    s32 last;
+    s32 n;
+
+    if (s->extraCount != 0) {
+        last = 8;
+        n = 9;
+    } else {
+        last = 7;
+        n = 8;
+    }
+    for (i = 0; i < n; i++) {
+        e = &(&s->elems[128])[i + 9];
+        s->cangle[i] = (s->cangle[i] + s->cspeed[i]) & 0x7FFF;
+        s->cfx[i] += s->cdx[i] * func_00191B60(D_00239CB8 * (f32)(u16)s->cangle[i] / 65536.0f);
+        if (s->sub == 0) {
+            if (s->wheel[i] == last && (f32)0x28A <= s->cfx[i]) {
+                s->cfx[i] = -1.0f * (f32)e->w;
+                s->unk7 = 0;
+            }
+            if (s->unk7 == 0 && !(s->cfx[i] < s->ctx[i])) {
+                s->cfx[i] = s->ctx[i];
+                s->cdx[i] = 0.0f;
+                s->cspeed[i] = 0;
+            }
+        } else {
+            if (s->wheel[i] == 0 && !(-1.0f * (f32)e->w < s->cfx[i])) {
+                s->cfx[i] = 0x28A;
+                s->unk7 = 0;
+            }
+            if (s->unk7 == 0 && s->cfx[i] <= s->ctx[i]) {
+                s->cfx[i] = s->ctx[i];
+                s->cdx[i] = 0.0f;
+                s->cspeed[i] = 0;
+            }
+        }
+        e->bx = s->cfx[i];
+    }
+}
+#pragma pop
+
+#ifdef NON_MATCHING   /* about 60 hunks of registers off: the original also has the callees above it static, which needs their other callers (the select screens below) in C; the save view struct and the pointer loops are the original's */
+/* The character select screen's tick: its cases are the steps (choose, turn the wheel, confirm, leave, item list). */
+typedef struct {
+    u8 unk0[4];
+    u8 costumeBits[8];  /* 0x04: per character, a bit per extra costume */
+    s32 extra[4];       /* 0x0C: a bit per extra character unlocked */
+} SaveView;
+
+void func_00545AB0(TitleWork *w, SelectWork *s) {
+    s32 n;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 v;
+    s32 c;
+    s32 ch;
+    u8 *pair;
+    UiElem *e;
+    s32 bits;
+
+    s->blink--;
+    if (s->blink < 0) {
+        s->blink += 0x20;
+    }
+    s->frames++;
+    switch (s->sel) {
+    case 0:
+        D_002F88B0[4] = 1;
+        s->unk24 = 0;
+        if (s->back != 0) {
+            func_00545A70(s);
+            for (i = 9, e = &s->elems[128 + 9]; i < 0x38; i++, e++) {
+                e->visible = 1;
+            }
+            *(s16 *)(D_002F88B0 + 0x10) = 0;
+            D_002F88B0[5] = 0;
+            s->back = 0;
+            s->timer2 = 1;
+            s->sel++;
+            s->frames = 0;
+        } else {
+            s->extraCount = 0;
+            for (i = 0; i < 0x80; i++) {
+                if (((SaveView *)D_00301D60)->extra[i >> 5] & (1 << (i % 32))) {
+                    s->extras[s->extraCount] = i;
+                    s->extraCount++;
+                }
+            }
+            for (ch = 0; ch < 8; ch++) {
+                s->costumes[ch] = 0;
+                s->costume[ch][0] = 1;
+                bits = ((SaveView *)D_00301D60)->costumeBits[ch];
+                for (j = 0; j < 2; j++) {
+                    if (bits & (1 << j)) {
+                        s->costume[ch][j + 1] = 1;
+                    } else {
+                        s->costume[ch][j + 1] = 0;
+                    }
+                }
+                for (k = 0; k < 3; k++) {
+                    if (s->costume[ch][k] != 0) {
+                        s->costumes[ch]++;
+                    }
+                }
+            }
+            for (i = 0, e = &s->elems[128]; i < 0x38; i++, e++) {
+                func_00544FA0(e, i);
+            }
+            w->unkC = 0;
+            w->unkD[0] = 0;
+            func_00545290(w, s);
+            func_00545780(w, s);
+            s->timer2 = 0x14;
+            func_001BA7A0(8);
+            s->sel++;
+            s->frames = 0;
+            func_00348DA0();
+        }
+        break;
+    case 1:
+        if (s->timer2 != 0) {
+            s->timer2--;
+        } else if (s->pressed & 0x200) {
+            s->sel = 6;
+            func_00544570(s);
+            request_bank_twelve_sound_by_event_candidate(2);
+        } else {
+            n = (s->extraCount != 0) ? 9 : 8;
+            c = w->unkC;
+            if (s->nav & 4) {
+                c++;
+                if (n - 1 < c) {
+                    c = 0;
+                }
+                s->sub = 0;
+            } else if (s->nav & 8) {
+                c--;
+                if (c < 0) {
+                    c = n - 1;
+                }
+                s->sub = 1;
+            }
+            if (c != w->unkC) {
+                func_00545A70(s);
+                request_bank_twelve_sound_by_event_candidate(5);
+                s->unk7 = 0;
+                func_00545350(w, s);
+                s->timer = 8;
+                s->sel++;
+                s->frames = 0;
+            } else {
+                if (w->unkC == 8) {
+                    v = s->extraCount;
+                } else {
+                    v = s->costumes[w->unkC];
+                }
+                if (w->unkC == 8 || v != 1) {
+                    if (s->nav & 1) {
+                        if (w->unkD[0] != 0) {
+                            w->unkD[0]--;
+                        } else {
+                            w->unkD[0] = v - 1;
+                        }
+                        request_bank_twelve_sound_by_event_candidate(2);
+                    }
+                    if (s->nav & 2) {
+                        if (w->unkD[0] != v - 1) {
+                            w->unkD[0]++;
+                        } else {
+                            w->unkD[0] = 0;
+                        }
+                        request_bank_twelve_sound_by_event_candidate(2);
+                    }
+                }
+                if (s->pressed & 0x10) {
+                    func_00545A70(s);
+                    request_bank_twelve_sound_by_event_candidate(1);
+                    s->unk24 = 1;
+                    s->sel = 4;
+                    s->timer2 = 0x14;
+                    func_001BA7A0(7);
+                } else if (s->pressed & 0x20) {
+                    func_00545A70(s);
+                    request_bank_twelve_sound_by_event_candidate(w->unkC + 8);
+                    s->sel = 3;
+                    func_001BA7A0(4);
+                    s->timer2 = 8;
+                } else if (s->sel == 1) {
+                    func_00545840(&s->elems[151], 0x17);
+                    func_00545840(&s->elems[152], 0x18);
+                    s->elems[151].visible = 1;
+                    s->elems[152].visible = 1;
+                    for (i = 0; i < 8; i++) {
+                        e = &s->elems[128 + i];
+                        func_00545840(e, i);
+                        e->visible = 1;
+                    }
+                }
+            }
+        }
+        break;
+    case 2:
+        n = 8;
+        if (s->extraCount != 0) {
+            n = 9;
+        }
+        if (--s->timer == 0) {
+            if (s->sub == 0) {
+                v = w->unkC - 1;
+                if (v < 0) {
+                    v += n;
+                }
+                w->unkC = v;
+                for (i = 0; i < n; i++) {
+                    if (n - 1 < ++s->wheel[i]) {
+                        s->wheel[i] = 0;
+                    }
+                }
+            } else {
+                v = w->unkC + 1;
+                if (v >= n) {
+                    v = 0;
+                }
+                w->unkC = v;
+                for (i = 0; i < n; i++) {
+                    if (--s->wheel[i] < 0) {
+                        s->wheel[i] += n;
+                    }
+                }
+            }
+            w->unkD[0] = 0;
+            s->sel--;
+        } else {
+            func_00545530(w, s);
+        }
+        break;
+    case 3:
+        if (--s->timer2 == 0) {
+            if (s->unk24 == 1) {
+                s->timer2 = 0x14;
+                func_001BA7A0(7);
+                s->sel++;
+            } else {
+                s->timer2 = 1;
+                s->sel = 5;
+            }
+        } else if (s->unk24 != 1) {
+            for (i = 0, e = &s->elems[128]; i < 0x80; i++, e++) {
+                if (i != 0x16 && i != 0x15 && i != 0x14 && i != 0x13 && i != 0x12) {
+                    e->visible = 0;
+                } else {
+                    e->visible = 1;
+                }
+            }
+        }
+        break;
+    case 4:
+        if (--s->timer2 == 0) {
+            v = 1;
+            if (s->unk24 == 1) {
+            } else if (return_disabled_resident_feature_query_zero_candidate(0xE) != 0) {
+                v = 1;
+            } else {
+                func_00349E20();
+                v = 10;
+            }
+            s->timer2 = v;
+            s->sel++;
+            return;
+        }
+        break;
+    case 5:
+        if (--s->timer2 == 0) {
+            if (s->unk24 == 1) {
+                func_005442F0(s);
+                return;
+            }
+            if (w->unkC == 8) {
+                D_002F88B0[8] = D_00358F00[s->extras[w->unkD[0]] * 12 + 2];
+                D_002F88B0[0xC] = 0;
+                *(s16 *)(D_002F88B0 + 0x10) = *(s16 *)(D_00358F00 + s->extras[w->unkD[0]] * 12) + 1;
+            } else {
+                k = 0;
+                D_002F88B0[8] = w->unkC;
+                for (j = 0; j < 3; j++) {
+                    if (s->costume[w->unkC][j] != 0) {
+                        if (k == w->unkD[0]) {
+                            break;
+                        }
+                        k++;
+                    }
+                }
+                D_002F88B0[0xC] = j;
+            }
+            D_002F88B0[5] = 0;
+            for (i = 0; i < 4; i++) {
+                D_002F88B0[0x18 + i] = 0;
+                D_002F88B0[0x1A + i] = 0;
+                ((s16 *)(D_002F88B0 + 0x1C))[i] = 0;
+            }
+            D_002F88B0[5] = 2;
+            pair = D_00558300[D_002F88B0[6]] + D_002F88B0[8] * 2;
+            D_002F88B0[0x18] = pair[0];
+            D_002F88B0[0x19] = pair[1];
+            func_00546500(w, s);
+            func_00544330(s);
+            return;
+        }
+        return;
+    case 6:
+        if (s->pressed & 0x200) {
+            s->sel = 1;
+            func_00544540(s);
+            request_bank_twelve_sound_by_event_candidate(2);
+        } else if (s->nav & 1) {
+            if (s->scroll > 0) {
+                s->scroll--;
+                request_bank_twelve_sound_by_event_candidate(2);
+            }
+        } else if (s->nav & 2) {
+            if (s->scroll + 12 < s->itemCount[s->cur]) {
+                s->scroll++;
+                request_bank_twelve_sound_by_event_candidate(2);
+            }
+        }
+        break;
+    }
+    func_00546500(w, s);
+}
+#endif
+
+#ifdef NON_MATCHING   /* first draft from m2c */
+/* The character wheel at rest, the first character in front. */
+void func_00545780(TitleWork *w, SelectWork *s) {
+    s32 last = 7;
+    s32 n;
+    s32 i;
+    u8 t;
+
+    if (s->extraCount != 0) {
+        last = 8;
+        n = 9;
+    } else {
+        n = 8;
+    }
+    w->unkC = 0;
+    w->unkD[0] = 0;
+    for (i = 0; i < n; i++) {
+        s->wheel[i] = i - w->unkC;
+        if (s->wheel[i] < 0) {
+            s->wheel[i] += n;
+        }
+    }
+    t = w->unkC;
+    for (i = 0; i < n; i++) {
+        s->elems[137 + t].bx = D_005594F0[i][0];
+        t++;
+        if (last < t) {
+            t = 0;
+        }
+    }
+}
+#endif
 
 #ifdef NON_MATCHING   /* first draft from m2c */
 /* Starts a turn of the character wheel (sub 0: to the right). */
@@ -3496,52 +3558,6 @@ void func_00545350(TitleWork *w, SelectWork *s) {
 }
 #endif
 
-/* Built at optimization level 4. */
-#pragma push
-#pragma optimization_level 4
-/* One frame of the character wheel's turn. */
-void func_00545530(TitleWork *w, SelectWork *s) {
-    s32 i;
-    UiElem *e;
-    s32 last;
-    s32 n;
-
-    if (s->extraCount != 0) {
-        last = 8;
-        n = 9;
-    } else {
-        last = 7;
-        n = 8;
-    }
-    for (i = 0; i < n; i++) {
-        e = &(&s->elems[128])[i + 9];
-        s->cangle[i] = (s->cangle[i] + s->cspeed[i]) & 0x7FFF;
-        s->cfx[i] += s->cdx[i] * func_00191B60(D_00239CB8 * (f32)(u16)s->cangle[i] / 65536.0f);
-        if (s->sub == 0) {
-            if (s->wheel[i] == last && (f32)0x28A <= s->cfx[i]) {
-                s->cfx[i] = -1.0f * (f32)e->w;
-                s->unk7 = 0;
-            }
-            if (s->unk7 == 0 && !(s->cfx[i] < s->ctx[i])) {
-                s->cfx[i] = s->ctx[i];
-                s->cdx[i] = 0.0f;
-                s->cspeed[i] = 0;
-            }
-        } else {
-            if (s->wheel[i] == 0 && !(-1.0f * (f32)e->w < s->cfx[i])) {
-                s->cfx[i] = 0x28A;
-                s->unk7 = 0;
-            }
-            if (s->unk7 == 0 && s->cfx[i] <= s->ctx[i]) {
-                s->cfx[i] = s->ctx[i];
-                s->cdx[i] = 0.0f;
-                s->cspeed[i] = 0;
-            }
-        }
-        e->bx = s->cfx[i];
-    }
-}
-#pragma pop
 
 extern s16 D_00559520[5];       /* the costume arrows' places */
 extern s16 D_0055952A[5];

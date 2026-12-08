@@ -1583,8 +1583,8 @@ void Char_DropHeldItems(DrawObjFull *o, s32 a);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 
 void initialize_actor_zero_health_flags_motion2050_and_publish_selector_one_candidate(DrawObjFull *o) {
-    o->unkBA0 &= ~0xA8;
-    o->unkBA0 |= 0x18;
+    o->unkBA0 &= ~VER(0xA8, 0x68);
+    o->unkBA0 |= VER(0x18, 8);
     o->unkB9C = 3;
     o->unkB9B = 3;
     o->unk544 = 0;

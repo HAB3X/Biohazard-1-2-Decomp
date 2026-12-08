@@ -53,13 +53,23 @@ def is_jump(w):
     return op == 0 and (w & 0x3F) in (8, 9)                   # jr, jalr
 
 
+NATIVE_B52 = Path(os.environ.get("MWCC_NATIVE_B52", Path.home() / "Developer/outbreak-decomp/native-mwcc/b52/mwccps2"))
+
+
+def mwcc_command(cdir, cc, exe):
+    """wibo + the exe, or the native arm64 mwcps2-3.0b52 when MWCC_NATIVE=1 (see tools/build.py)."""
+    if os.environ.get("MWCC_NATIVE") == "1" and cc == "mwcps2-3.0b52-030722" and NATIVE_B52.exists():
+        return [str(NATIVE_B52)]
+    return [str(cdir / "wibo"), str(exe)]
+
+
 def compile_c(src, cc, flags, out):
     cdir = ROOT / "tools/compilers"
     exe = cdir / cc / "mwccps2.exe"
     if not exe.exists():
         sys.exit(f"{exe.relative_to(ROOT)} missing: python configure.py --compilers")
     env = dict(os.environ, MWCIncludes=".")
-    r = subprocess.run([str(cdir / "wibo"), str(exe), "-c", *flags.split(), "-nostdinc", "-Iinclude",
+    r = subprocess.run([*mwcc_command(cdir, cc, exe), "-c", *flags.split(), "-nostdinc", "-Iinclude",
                         "-o", str(out), str(src)], cwd=ROOT, env=env, capture_output=True, text=True)
     msgs = [l for l in (r.stdout + r.stderr).splitlines() if l.strip() and "MWCIncludes" not in l
             and not l.startswith("#   Environment")]

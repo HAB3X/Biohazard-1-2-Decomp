@@ -42,6 +42,17 @@ ADDR_NAME = re.compile(r"(func|D)_([0-9A-F]{6,8})")
 AS_FLAGS = ["-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-Iinclude"]
 
 
+NATIVE_B52 = Path(os.environ.get("MWCC_NATIVE_B52", Path.home() / "Developer/outbreak-decomp/native-mwcc/b52/mwccps2"))
+
+
+def mwcc_command(cdir, cc, exe):
+    """The command that runs Metrowerks compiler `cc`: the native arm64 build of mwcps2-3.0b52 when MWCC_NATIVE=1 and
+    it exists (about 6 times faster than wibo; objects checked identical on 392 of 393 files), else wibo + the exe."""
+    if os.environ.get("MWCC_NATIVE") == "1" and cc == "mwcps2-3.0b52-030722" and NATIVE_B52.exists():
+        return [str(NATIVE_B52)]
+    return [str(cdir / "wibo"), str(exe)]
+
+
 def run(cmd):
     r = subprocess.run([str(c) for c in cmd], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
@@ -472,7 +483,7 @@ def compile_sources(label, o, b, library, texts):
         if not exe.exists():
             sys.exit(f"[{label}] compiler {cc} missing: python configure.py --compilers")
         env = dict(os.environ, MWCIncludes=".")
-        r = subprocess.run([str(cdir / "wibo"), str(exe), "-c", *flags.split(), "-nostdinc", "-Iinclude",
+        r = subprocess.run([*mwcc_command(cdir, cc, exe), "-c", *flags.split(), "-nostdinc", "-Iinclude",
                             *defines, "-o", str(raw), str(rel)], cwd=ROOT, env=env, capture_output=True,
                            text=True)
         if r.returncode:

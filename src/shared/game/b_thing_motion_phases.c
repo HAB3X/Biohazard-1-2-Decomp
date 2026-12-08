@@ -86,8 +86,8 @@ void play_motion_52_clear_owner_binding_and_return_to_state_one_zero(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, u8, 0xBA3) = 1;
-        func_00678E60(t, 0x52, 0);
+        FIELD(t, u8, VER(0xBA3, 0xBBB)) = 1;
+        func_00678E60(t, VER(0x52, 0x2E), 0);
         D_00386310[t->set] = 0xFF;
         break;
     case 1:
@@ -103,8 +103,8 @@ void play_motion_38_in_pose_mode_zero_and_return_to_state_one_zero(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, u8, 0xBA3) = 0;
-        func_00678E60(t, 0x38, 0);
+        FIELD(t, u8, VER(0xBA3, 0xBBB)) = 0;
+        func_00678E60(t, VER(0x38, 0x16), 0);
         D_00386310[t->set] = 0xFF;
         break;
     case 1:
@@ -185,8 +185,8 @@ void play_motion_3a_plus_variant_in_pose_mode_zero_then_return(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, u8, 0xBA3) = 0;
-        func_00678E60(t, FIELD(t, u8, 0xBB1) + 0x3A, 0);
+        FIELD(t, u8, VER(0xBA3, 0xBBB)) = 0;
+        func_00678E60(t, FIELD(t, u8, VER(0xBB1, 0xBC9)) + VER(0x3A, 0x17), 0);
         D_00386310[t->set] = 0xFF;
         break;
     case 1:

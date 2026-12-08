@@ -22,23 +22,6 @@ void Char_SaveStart(DrawObjFull *o);
 s32 enter_action_two_state15_for_selected_character_one_candidate(DrawObjFull *o);
 s32 Char_ProbeAhead(DrawObjFull *o, s32 mask, s32 b, f32 dist);
 
-s32 enter_action_two_state15_for_selected_character_one_candidate(DrawObjFull *o) {
-    u32 c;
-
-    if (o->unkBA0 & 0x28) {
-        return 0;
-    }
-    if (o->unkB98 == 1 && o->kind == D_0048BF7D[0] && ((c = o->ctrl.cur) & 0x10) && (c & 0x440)) {
-        o->act[0] = 2;
-        o->act[1] = 0x1F;
-        o->act[2] = 10;
-        o->act[3] = 0;
-        Char_SaveStart(o);
-        return 1;
-    }
-    return 0;
-}
-
 s32 Char_ProbeAhead(DrawObjFull *o, s32 mask, s32 b, f32 dist) {
     s32 kind;
     f32 p[3];

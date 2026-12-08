@@ -1,6 +1,7 @@
 /* GAME.BIN: the held and played motion states of action one (the character's base action): enter a motion, wait for it, return to the idle motion. */
 
 #include "common.h"
+#include "ver.h"
 #include "object.h"
 #include "game.h"
 #include "doormot.h"
@@ -1052,12 +1053,12 @@ void actor_action_one_state18_align_and_timed_request_candidate(DrawObjFull *o) 
         o->unkD10[0] = 1;
         Char_SaveStart(o);
         o->unkBA8 = 1.0f;
-        FIELD(o, f32, 0xC34) = FIELD(o, f32, 0xABC);
-        FIELD(o, f32, 0xC3C) = FIELD(o, f32, 0xAC4);
-        FIELD(o, f32, 0xC38) = o->unk38[1];
-        FIELD(o, s16, 0xC4C) = FIELD(o, s32, 0xAC8);
+        FIELD(o, f32, VER(0xC34, 0xC44)) = FIELD(o, f32, 0xABC);
+        FIELD(o, f32, VER(0xC3C, 0xC4C)) = FIELD(o, f32, 0xAC4);
+        FIELD(o, f32, VER(0xC38, 0xC48)) = o->unk38[1];
+        FIELD(o, s16, VER(0xC4C, 0xC5C)) = FIELD(o, s32, 0xAC8);
         Char_StepToDoorSpot(o, 1);
-        o->unkBA0 |= 0x10000;
+        o->unkBA0 |= VER(0x10000, 0x2000000);
         break;
     default:
         if (Char_StepToDoorSpot(o, 1)) {
@@ -1068,8 +1069,8 @@ void actor_action_one_state18_align_and_timed_request_candidate(DrawObjFull *o) 
     case 2:
         o->act[2]++;
         o->unk54F = 0xA;
-        *(Vec3 *)o->unk38 = *(Vec3 *)((u8 *)o + 0xC34);
-        o->unk92 = FIELD(o, s16, 0xC4C);
+        *(Vec3 *)o->unk38 = *(Vec3 *)((u8 *)o + VER(0xC34, 0xC44));
+        o->unk92 = FIELD(o, s16, VER(0xC4C, 0xC5C));
         o->unkBA8 = 1.0f;
         or_primary_animation_track_flags_82(o);
         Char_StartMotion(o, D_006E78F0[o->unkAB9].motion, 0.0f, 4.0f);
@@ -1083,7 +1084,7 @@ void actor_action_one_state18_align_and_timed_request_candidate(DrawObjFull *o) 
         }
         break;
     case 0xFF:
-        o->unkBA0 &= ~0x10000;
+        o->unkBA0 &= ~VER(0x10000, 0x2000000);
         RETURN_TO_ACTION_ONE_IDLE(o, 10.0f);
         break;
     }

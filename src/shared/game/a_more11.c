@@ -74,7 +74,7 @@ s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, voi
 
 void mark_joint_effect_for_thirty_count_fade_when_owner_status_or_identity_is_invalid(u8 *e) {
     u8 *owner = *(u8 **)(e + 0x24);
-    u8 id = owner[0xB98];
+    u8 id = owner[VER(0xB98, 0xBB0)];
     s32 flags = D_0071A075[id * 0x60] & 8;
 
     if (e[0x32] == 0 && e[4] != 3) {
@@ -304,7 +304,7 @@ s16 mark_actor_contact_flag_and_draw_clock_scaled_duration_candidate(u8 *o) {
     s16 a;
     s16 b;
 
-    FIELD(o, u32, 0xC94) |= 0x20;
+    FIELD(o, u32, VER(0xC94, 0xCB0)) |= 0x20;
     a = D_006F76E0[func_001ADEF0(2) & 3][func_001ADEF0(0) & 7];
     b = 60 / D_0023BF7C;
     return a * b;
@@ -452,8 +452,8 @@ u16 read_secondary_relative_bearing_or_actor_override_candidate(u8 *o, s8 k) {
     if (o == NULL) {
         return 0;
     }
-    if ((FIELD(o, u32, 0xC94) & 0x80) != 0) {
-        return FIELD(o, u16, 0xBD8);
+    if ((FIELD(o, u32, VER(0xC94, 0xCB0)) & 0x80) != 0) {
+        return FIELD(o, u16, VER(0xBD8, 0xBF4));
     }
     return D_3844F4[k][o[6] * 4] + 0x8000 - FIELD(o, s16, 0x92);
 }

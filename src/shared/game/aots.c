@@ -4,6 +4,7 @@
    parameters whose layout depends on it. */
 
 #include "common.h"
+#include "ver.h"
 #include "item.h"
 #include "options.h"
 #include "object.h"
@@ -507,11 +508,11 @@ void reset_collision_proxy_type_five_contact_status_fields_candidate(Aot *a) {
     a->p.b[0x2E] = 0;           /* 0x6E */
     a->p.h[8] = 0;              /* 0x50 */
     a->p.h[9] = 0xFFFF;         /* 0x52 */
-    a->p.b[0x19] = 0;           /* 0x59 */
-    a->p.h[0x15] = 0;           /* 0x6A */
-    a->p.h[0x16] = 0;           /* 0x6C */
+    a->p.b[VER(0x19, 0x2D)] = 0;           /* 0x59 */
+    a->p.h[VER(0x15, 0x14)] = 0;           /* 0x6A */
+    a->p.h[VER(0x16, 0x15)] = 0;           /* 0x6C */
     a->p.w[0xD] = -1;           /* 0x74 */
-    a->p.b[0x18] = 0xFF;        /* 0x58 */
+    a->p.b[VER(0x18, 0x2C)] = 0xFF;        /* 0x58 */
     a->p.h[0xB] = 0;            /* 0x56 */
 }
 

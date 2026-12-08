@@ -26,7 +26,7 @@ void choose_actor_6c_primary_one_secondary_e_and_reset_timers_candidate(Thing *t
     t->act[0] = 1;
     t->act[1] = t->unkBA0;
     initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate(t);
-    FIELD(t, u8, 0xC36) = 1;
+    FIELD(t, u8, VER(0xC36, 0xC54)) = 1;
 }
 
 void ensure_actor_6c_motion_without_blend_then_advance_one_step_candidate(Thing *t, s32 motion, f32 start) {

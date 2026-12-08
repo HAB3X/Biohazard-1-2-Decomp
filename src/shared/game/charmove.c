@@ -1084,7 +1084,7 @@ void Net_ReportHit(DrawObjFull *o) {
 /* o stops (unkBD0) with status 0x10000; for our own player D_003065A8 is set. */
 void set_actor_flag_10000_and_local_status_byte_on_authority_candidate(DrawObjFull *o) {
     o->unkBD0 = 0;
-    o->unkBA0 |= 0x10000;
+    o->unkBA0 |= VER(0x10000, 0x2000000);
     if (is_locally_controlled_actor_candidate(o) == 1) {
         D_003065A8[0] = 1;
     }
@@ -1694,7 +1694,7 @@ void Zone_CheckFloorSwitches(DrawObjFull *o) {
     xz[1] = o->unk38[2];
     while (z != NULL) {
         if (z->kind == 0x85) {
-            if (D_00470090[0x4731 + z->u.def[0x10] * 0x60] == 2 && func_00340940(z, xz, 4) == 1) {
+            if (D_00470090[VER(0x4731, 0x4F41) + z->u.def[0x10] * 0x60] == 2 && func_00340940(z, xz, 4) == 1) {
                 top = z->top;
                 y = o->unk38[1];
                 hit = 0;
@@ -2512,10 +2512,10 @@ void actor_auxiliary_tick_unless_ui_or_state15(DrawObjFull *o) {
 void Player_UpdateDyingInfection(DrawObjFull *o) {
     if ((o->unkBA4 & 0x1000) && o->act[0] != 4) {
         o->unkBAC = 0;
-        if (o->unkBA0 & 0x18) {
+        if (o->unkBA0 & VER(0x18, 0x8)) {
             if (o->unkC62 != 0) {
                 if (--o->unkC62 == 0) {
-                    o->unkBA0 |= 0x40000000;
+                    o->unkBA0 |= VER(0x40000000, 0x10000);
                     Char_DropHeldItems(o, 0);
                     o->unk54F = 0xA0;
                     o->act[0] = 4;
@@ -3240,7 +3240,7 @@ void Char_CheckDeath(DrawObjFull *o) {
         case 1:
         case 2:
             f = o->unkBA0;
-            if (!(f & 0x1F0)) {
+            if (!(f & VER(0x1F0, 0x1E8))) {
                 if (o->type == 1) {
                     Char_DropHeldItems(o, 0);
                     o->unk54F = 0xA0;
@@ -3252,12 +3252,12 @@ void Char_CheckDeath(DrawObjFull *o) {
                 } else if (o->unkBA4 & 0x100) {
                     select_terminal_or_recovery_action_from_ba0_and_actor143_flags_candidate(o, 0);
                 }
-            } else if (f & 0x80) {
+            } else if (f & VER(0x80, 0x20)) {
                 if (o->unkC5E != 0) {
                     o->unkC5E--;
                 }
                 if (o->unkC5E == 0 && (o->unkBA4 & 0x100)) {
-                    o->unkBA0 |= 0x120;
+                    o->unkBA0 |= VER(0x120, 0x140);
                     Char_DropHeldItems(o, 0);
                     o->unk54F = 0xA0;
                     o->act[0] = 4;
@@ -3266,8 +3266,8 @@ void Char_CheckDeath(DrawObjFull *o) {
                     o->act[3] = 0;
                     Char_SaveStart(o);
                 }
-            } else if (!(f & 0x10)) {
-                o->unkBA0 = f | 0x120;
+            } else if (!(f & VER(0x10, 0x8))) {
+                o->unkBA0 = f | VER(0x120, 0x140);
                 Char_DropHeldItems(o, 0);
                 o->unk54F = 0xA0;
                 o->act[0] = 4;
@@ -3546,12 +3546,12 @@ s32 actor_primary_transition_disabled_zero_stub_fb80(DrawObjFull *o) {
 s32 enter_action_two_state15_for_selected_character_one_candidate(DrawObjFull *o) {
     u32 c;
 
-    if (o->unkBA0 & 0x98) {
+    if (o->unkBA0 & VER(0x98, 0x28)) {
         return 0;
     }
     if (o->unkB98 == 1 && o->kind == D_0048BF7D[0] && ((c = o->ctrl.cur) & 0x10) && (c & 0x440)) {
         o->act[0] = 2;
-        o->act[1] = 0x15;
+        o->act[1] = VER(0x15, 0x1F);
         o->act[2] = 10;
         o->act[3] = 0;
         Char_SaveStart(o);
@@ -4474,9 +4474,9 @@ void Char_RunStep(DrawObjFull *o) {
 void Char_StartReaction(DrawObjFull *o) {
     if (o->unkAD4) {
         o->unkAD4 = 0;
-        if (!(o->unkBA0 & 0x80)) {
+        if (!(o->unkBA0 & VER(0x80, 0x20))) {
             clear_actor_transient_command_and_restore_saved_word_candidate(o);
-            o->unkBA0 &= ~0x80000;
+            o->unkBA0 &= ~VER(0x80000, 0x8000000);
             D_006DDA80[o->unkAD5](o);
         }
     }

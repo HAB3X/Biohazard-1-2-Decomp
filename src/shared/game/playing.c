@@ -1,6 +1,7 @@
 /* State 2: playing. */
 
 #include "common.h"
+#include "ver.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -277,7 +278,7 @@ void advance_three_phase_control_gate_and_session_notification_candidate(void) {
     case 1:
         func_001BA7A0(5);
         configure_stream_channel_level_ramp_candidate(0, 0, 0xA);
-        configure_stream_channel_level_ramp_candidate(1, 0, 0xA);
+        configure_stream_channel_level_ramp_candidate(VER(1, 0), 0, 0xA);
         FIELD(g, s8, 0xAA)++;
         FIELD(g, s8, 0xAB) = 0x50;
         break;

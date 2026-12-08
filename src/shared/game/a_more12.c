@@ -540,7 +540,7 @@ s32 interrupt_resource_state_on_quantity_input_loss_or_narrow_control_request(Dr
         return 1;
     }
     if (D_006E5940[(u16)o->unkCA8].flags & 8) {
-        f = FIELD(o, u32, 0xF80);
+        f = FIELD(o, u32, VER(0xF80, 0xF90));
         if (!(f & 0x20)) {
             o->act[0] = 2;
             o->act[1] = 8;
@@ -566,8 +566,8 @@ s32 interrupt_resource_state_on_quantity_input_loss_or_narrow_control_request(Dr
             return 1;
         }
     }
-    if ((FIELD(o, u8, 0xCE2) & 0x80) != 0) {
-        if ((FIELD(o, u32, 0xF80) & 0x440) == 0) {
+    if ((FIELD(o, u8, VER(0xCE2, 0xCEA)) & 0x80) != 0) {
+        if ((FIELD(o, u32, VER(0xF80, 0xF90)) & 0x440) == 0) {
             return 0;
         }
         if (apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o) != 0) {
@@ -702,7 +702,7 @@ s32 consume_control_requests_then_choose_d0_d1_or_primary_three_state14(DrawObjF
     if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    f = FIELD(o, u32, 0xF80);
+    f = FIELD(o, u32, VER(0xF80, 0xF90));
     if (f & 8) {
         o->act[0] = 1;
         o->act[1] = 0xD0;
@@ -719,7 +719,7 @@ s32 consume_control_requests_then_choose_d0_d1_or_primary_three_state14(DrawObjF
         Char_SaveStart(o);
         return 1;
     }
-    if (FIELD(o, u32, 0xF78) & 0x440) {
+    if (FIELD(o, u32, VER(0xF78, 0xF88)) & 0x440) {
         o->act[0] = 3;
         o->act[1] = 0x14;
         o->act[2] = 1;
@@ -1406,17 +1406,17 @@ s32 gate_actor_phase4_5_exit_by_gauge_cap_and_ce2_pair_candidate(DrawObjFull *o)
     }
     switch (o->act[2]) {
     case 4:
-        if (FIELD(o, u32, 0xBAC) >= D_006E6C70[o->unkB98]) {
+        if (FIELD(o, u32, VER(0xBAC, 0xBC4)) >= D_006E6C70[o->unkB98]) {
             o->act[2] = 0xFF;
         } else if (!(o->ctrl.cur & 0x10)) {
             o->act[2] = 0xFF;
         }
         break;
     case 5:
-        if (FIELD(o, u32, 0xBAC) < D_006E6C70[o->unkB98]) {
-            f = *(u8 *)((s32)o + 0xCE2);
+        if (FIELD(o, u32, VER(0xBAC, 0xBC4)) < D_006E6C70[o->unkB98]) {
+            f = *(u8 *)((s32)o + VER(0xCE2, 0xCEA));
             if ((f & 0x80) && (f & 0x40)) {
-                FIELD(o, u8, 0xCE2) = f | 0x20;
+                FIELD(o, u8, VER(0xCE2, 0xCEA)) = f | 0x20;
                 o->act[0] = 1;
                 o->act[1] = 0;
                 o->act[2] = 0;
