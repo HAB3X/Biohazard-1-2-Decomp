@@ -2422,7 +2422,7 @@ enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_candid
 // src: COMMUNITY unverified community label (confirmed)
 enter_zero_health_terminal_actor_and_request_authority_sound_zero_second_variant_candidate = 0x0059AFB0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-update_secondary_actor_5cb710_health_room_state_motion_and_publication_candidate = 0x0059B090; // type:func
+update_secondary_actor = 0x0059B090; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 initialize_secondary_actor_5cb710_material_motion_defaults_and_room_restore_candidate = 0x0059B280; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -2546,7 +2546,7 @@ configure_actor_motion_with_node_layout_admission_candidate = 0x005A17B0; // typ
 // src: COMMUNITY unverified community label (probable)
 advance_actor_motion_with_temporary_node_track_ids_candidate = 0x005A1AD0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-service_emd_category_nine_actor_snapshots_scores_contacts_and_primary_action = 0x005A1BC0; // type:func
+update_category_nine_actor = 0x005A1BC0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 select_targeted_category_nine_behavior = 0x005A2000; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
@@ -5041,7 +5041,7 @@ script_op_secondary_noop_192 = 0x00662E80; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 script_op_call_681c70 = 0x00662E90; // type:func
 // src: COMMUNITY unverified community label (high)
-initialize_or_tick_table_placed_sinusoidal_components = 0x00662EB0; // type:func
+tick_table_sway_actor = 0x00662EB0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 tick_simple_component_sinusoidal_x_displacements = 0x00663060; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -6688,7 +6688,7 @@ clear_first_script_flag_in_selected = 0x006CD5E0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 clear_second_script_flag_in_selected = 0x006CD690; // type:func guess
 // src: COMMUNITY unverified community label (high)
-script_op_spawn_actor_bound_callback_after_room_counter_and_flag_admission_candidate = 0x006CD740; // type:func
+script_op_start_actor_callback = 0x006CD740; // type:func guess
 // src: COMMUNITY unverified community label (high)
 script_op_route_global = 0x006CD950; // type:func guess
 // src: COMMUNITY unverified community label (high)
@@ -7192,3 +7192,7 @@ resolve_sphere_overlap = 0x006BCEF0; // type:func
 MotionEvents_006C5480 = 0x006C5480; // type:func
 setup_file_image_packet_buffers = 0x006A5F20; // type:func guess
 draw_options_screen = 0x006B89A0; // type:func guess
+Scr_SetFlagByZone = 0x0065F3C0; // type:func guess
+Scr_IfPlayerTest = 0x00661930; // type:func guess
+Scr_SetFlagWhenInZone = 0x00661C30; // type:func guess
+load_loading_message = 0x006ABA70; // type:func guess

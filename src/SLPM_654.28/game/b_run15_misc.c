@@ -66,6 +66,41 @@ s32 script_op_give_slot_partner_item(GiveItemArgs *args) {
     return 0;
 }
 
+/* Script op: gives the item args[2] (count args[6]) to the computer-controlled partner whose character is args[0]. */
+s32 script_op_give_partner_item(s16 *args) {
+    s8 who = args[0];
+    s16 arg = args[4];
+    s16 count = args[6];
+    DrawObjFull *obj = NULL;
+    ItemSlot *item;
+    s32 i;
+    s16 id = args[2];
+
+    if (id < 0) {
+        return 0;
+    }
+    if (who < 0 || who > 7) {
+        return 0;
+    }
+    for (i = 0; i < D_0023BE14; i++) {
+        DrawObjFull *p = &D_00476DD0[i];
+
+        if (p->active != 0 && who == p->unkB98) {
+            obj = p;
+            break;
+        }
+    }
+    if (obj == NULL || obj->active == 0 || obj->isNpc == 0) {
+        return 0;
+    }
+    item = ItemSlot_NewOwned(i, id, arg);
+    if (item == NULL) {
+        return 0;
+    }
+    func_00836C40(obj, item->index, count);
+    return 0;
+}
+
 /* Tells whether the thing stands inside the rectangle the actor selected from the room's rectangle lists; an actor with
    none selected accepts everything. */
 s32 test_target_inside_zone_rect(ActorRectRef *a, Thing *t) {

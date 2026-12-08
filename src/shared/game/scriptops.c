@@ -372,6 +372,12 @@ void Npc_FindRecord(u16 id, s32 a, s32 flags);
 void reset_collision_proxy_type_five_contact_status_fields_candidate(Zone *z);
 void clear_scene_auxiliary_work_bit_by_signed_index_candidate(s32 n);
 s32 is_locally_controlled_actor(DrawObjFull *o);
+#ifdef PLATFORM_PC
+u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
+#else
+s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);   /* (returns u8, but this file saw s32: no masking) */
+#endif
+s32 Zone_Contains(Zone *z, f32 *p);
 void create_flag_gated_periodic_effect_task_at_source_payload_xyz_candidate(Zone *z);
 void set_first_matching_record2e_and_emit(u8 a, u8 b, u8 c);
 s32 get_first_room_owner(s32 room);
@@ -888,6 +894,138 @@ s32 Scr_Message(u32 *args) {
     return 0;
 }
 
+/* Op 0xE7: sets event flag args[0] once the kind 3 zone with that id holds every player (args[1] 0: players out of the
+   game count as inside) or no player (args[1] 1). */
+s32 Scr_SetFlagByZone(u32 *args) {
+    s32 id = args[0];
+    s32 found;
+    u32 i;
+    Zone *z;
+    s32 n;
+    DrawObjFull *p;
+
+    switch (args[1]) {
+    case 0:
+        if (D_0023BD88 == 0x80) {
+            return 0;
+        }
+        z = D_0023BD90;
+        found = 0;
+        while (z != NULL) {
+            if (z->kind == 3 && (z->unk44 == 0 || z->unk44 == 2)) {
+                if (z->u.id == id) {
+                    found = 1;
+                    break;
+                }
+                z = z->next;
+            } else {
+                z = z->next;
+            }
+        }
+        n = 0;
+        if (found != 0) {
+            for (i = 0; i < *(u32 *)&D_0023BE14; i++) {
+                p = &D_00476DD0[i];
+                if (Char_IsOutOfGame(p, 0) != 0) {
+                    n++;
+                } else if (Zone_Contains(z, p->unk38) != 0) {
+                    n++;
+                }
+            }
+            if (*(u32 *)&D_0023BE14 == n) {
+                EvFlag_PutAsOurs(id, 1);
+            }
+        }
+        break;
+    case 1:
+        if (D_0023BD88 == 0x80) {
+            return 0;
+        }
+        z = D_0023BD90;
+        found = 0;
+        while (z != NULL) {
+            if (z->kind == 3 && (z->unk44 == 0 || z->unk44 == 2)) {
+                if (z->u.id == id) {
+                    found = 1;
+                    break;
+                }
+                z = z->next;
+            } else {
+                z = z->next;
+            }
+        }
+        n = 0;
+        if (found != 0) {
+            for (i = 0; i < *(u32 *)&D_0023BE14; i++) {
+                p = &D_00476DD0[i];
+                if (Char_IsOutOfGame(p, 0) == 0 && Zone_Contains(z, p->unk38) != 0) {
+                    n++;
+                }
+            }
+            if (n == 0) {
+                EvFlag_PutAsOurs(id, 1);
+            }
+        }
+        break;
+    }
+    return 0;
+}
+
+/* Op 0x157: arms the kind 12 zone args[0] and, when the player picked by slot (args[3] 0, 4: ours) or by character
+   args[4] stands in it, raises the flag args[2] (as our event flag when args[1] is 0, else in the scene's flags). */
+s32 Scr_SetFlagWhenInZone(u32 *args) {
+    u32 flag;
+    s32 scene;
+    u8 who;
+    s32 id;
+    s32 bySlot;
+    Zone *z;
+    DrawObjFull *p;
+
+    id = args[0];
+    scene = args[1];
+    flag = args[2];
+    bySlot = args[3];
+    who = args[4];
+
+    if (D_0023BD88 == 0x80) {
+        return 0;
+    }
+    z = D_0023BD90;
+    while (z != NULL) {
+        if (z->kind == 0xC && z->u.id == 0 && z->unk44 == id) {
+            break;
+        }
+        z = z->next;
+    }
+    if (z != NULL) {
+        z->on = 1;
+        if (bySlot == 0) {
+            if (who == 4) {
+                who = D_0048BF60.unk1D;
+            }
+            p = &D_00476DD0[who];
+        } else {
+            for (p = D_00476DD0; p < &D_00476DD0[4]; p++) {
+                if (p->unkB98 == who) {
+                    break;
+                }
+            }
+        }
+        if (p > &D_00476DD0[3] || (u8)Char_IsOutOfGame(p, 0) != 0) {
+            return 0;
+        }
+        if (Zone_Contains(z, p->unk38) == 1) {
+            if (scene == 0) {
+                EvFlag_PutAsOurs(flag, 1);
+            } else {
+                D_0048AC10[flag >> 5] |= 1 << (flag & 0x1F);
+            }
+        }
+    }
+    return 0;
+}
+
 /* Op 0xEA: if character kind args[0] is (args[1] 1) or isn't (0) one of the players */
 s32 Scr_IfKindInGame(u32 *args) {
     u8 kind = *(u8 *)&args[0];
@@ -935,11 +1073,103 @@ s32 Scr_IfOurKind(u32 *args) {
     return 0;
 }
 
-#ifdef PLATFORM_PC
-u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
-#else
-s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);   /* (returns u8, but this file saw s32: no masking) */
-#endif
+/* Op 0x156: if the player picked by slot (args[0] 0, 4: ours) or by character (args[0] 1) passes test args[2] with
+   the value args[3] is (args[4] 1) or isn't (0) true; test 0 is the character's number, 1 its kind, 2 a state byte,
+   3 out of the game, 4 in room args[3], 5 who set event flag args[3], 6 a status bit, 7 a computer-controlled partner */
+s32 Scr_IfPlayerTest(u32 *args) {
+    u32 by = args[0];
+    u32 key = args[1];
+    u32 test = args[2];
+    s32 val = args[3];
+    s32 want = args[4];
+    u32 i;
+    u32 idx = 0xFF;
+    DrawObjFull *p;
+    s32 hit;
+
+    D_0048BE70.unk78[CUR]++;
+    if (by == 0) {
+        idx = key;
+        if (key == 4) {
+            idx = D_0048BF60.unk1D;
+        }
+    } else if (by == 1) {
+        for (i = 0; i < *(u32 *)&D_0023BE14; i++) {
+            if (key == D_00476DD0[i].unkB98) {
+                idx = i;
+                break;
+            }
+        }
+    }
+    hit = 0;
+    if (idx < *(u32 *)&D_0023BE14) {
+        p = &D_00476DD0[idx];
+        switch (test) {
+        case 0:
+            if (val & 0x80000000) {
+                if ((val & 0xF) & (1 << p->kind)) {
+                    hit = 1;
+                }
+            } else if (p->kind == val) {
+                hit = 1;
+            }
+            break;
+        case 1:
+            if (val & 0x80000000) {
+                if ((val & 0xFF) & (1 << p->unkB98)) {
+                    hit = 1;
+                }
+            } else if (p->unkB98 == val) {
+                hit = 1;
+            }
+            break;
+        case 2:
+            if ((u8)p->unkB99 == val) {
+                hit = 1;
+            }
+            break;
+        case 6:
+            if (is_idle() == 1) {
+                if (p->unkBA0 & 0x20) {
+                    hit = 1;
+                }
+            } else if (p->unkBA0 & 0x100) {
+                hit = 1;
+            }
+            break;
+        case 4:
+            if ((u8)Char_IsOutOfGame(p, 0) == 0 && p->unk1E2 == val) {
+                hit = 1;
+            }
+            break;
+        case 5:
+            if (p->kind + 1 == D_0048BBE0[val]) {
+                hit = 1;
+            }
+            break;
+        case 3:
+            if (Char_IsOutOfGame(p, 0) != 0) {
+                hit = 1;
+            }
+            if (val == 1 && hit == 0 && (p->unkBA0 & 8)) {
+                hit = 1;
+            }
+            break;
+        case 7:
+            if (is_idle() == 1 && p->isNpc != 0) {
+                hit = 1;
+            }
+            break;
+        }
+    } else {
+        hit = want ^ 1;
+    }
+    if (hit == want) {
+        return 0;
+    }
+    Script_SkipFalseIf();
+    return 2;
+}
 
 /* Op 0x150: if character args[0] (4: ours) is (args[2] != 0) or isn't player args[1], and alive */
 s32 Scr_IfPlayerInRoom(u32 *args) {

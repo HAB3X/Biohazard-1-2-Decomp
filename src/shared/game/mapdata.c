@@ -938,6 +938,51 @@ void func_006AB4E0(s32 which) {
 }
 #endif
 
+extern char D_0070DB70[];
+extern char D_0070DB98[];
+
+/* Points the load message area (D_0023BFC8) at the room's dlmsg%03d.dat (1 to 0x2000 bytes, from the disc or the scenario
+   archive) in mode 0, or at the room's map in any other mode, and sets the text window area D_0023BFCC. The original reads
+   the options by absolute address. */
+/* match: D_00306590's members are read at their absolute addresses (the original has no symbol there) */
+void load_loading_message(s32 mode) {
+    char name[0x100];
+    u8 *buf;
+    s32 size;
+    s32 base;
+
+    if (D_0023BB98 != 1) {
+        memset(D_007209B0, 0, sizeof(D_007209B0));
+        base = *(s32 *)0x3065D8;
+        D_0023BFCC = base + 0x236000;
+        if (mode == 0) {
+            buf = (u8 *)(base + 0x214000);
+            if (*(s8 *)0x3065A7 == 0) {
+                sprintf(name, D_0070DB70, *(u16 *)0x3065AA);
+                size = gfx_decode_image_dispatch(name, buf, 1, 0);
+                if (size != 0 && (u32)size <= 0x2000) {
+                    D_0023BFC8 = (s32)buf;
+                } else {
+                    D_0023BFC8 = 0;
+                }
+            } else {
+                sprintf(name, D_0070DB98, *(u16 *)0x3065AA);
+                size = load_current_scenario_member_by_name(name, buf);
+                if (size != 0 && (u32)size <= 0x2000) {
+                    D_0023BFC8 = (s32)buf;
+                } else {
+                    D_0023BFC8 = 0;
+                }
+            }
+        } else {
+            D_0023BFC8 = *(s32 *)0x3065DC;
+            if (Map_LoadFile((void *)D_0023BFC8) == 0) {
+                D_0023BFC8 = 0;
+            }
+        }
+    }
+}
+
 /* Removes the interface callback and clears two interface flags. */
 void reset_ui_aux_flags_and_callback(void) {
     unregister_render_callback(func_006B7020);

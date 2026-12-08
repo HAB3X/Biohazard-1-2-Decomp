@@ -198,6 +198,7 @@ script_op_condition_predicate_equals_one  # bytes: links, but differs
 script_op_condition_predicate_nonzero  # bytes: links, but differs
 script_op_e3_condition_first_context  # bytes: links, but differs
 script_op_ed_condition_first_flag  # bytes: links, but differs
+script_op_random_filtered_type_five  # try.py: 88 of 117 instructions differ (125 here)
 script_op_set_scaled_parameters  # try.py: 6 of 90 instructions differ
 select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate  # try.py: 66 of 60 instructions differ (67 here)
 select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate  # link: uses a discarded function
