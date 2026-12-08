@@ -130,3 +130,6 @@ func_006F5A60 = 0x006F5A60; // type:func
 func_006F6550 = 0x006F6550; // type:func
 func_00701AC0 = 0x00701AC0; // type:func
 func_00707F10 = 0x00707F10; // type:func
+Char_TakePendingHit = 0x00634720; // type:func
+Char_ChangeVirusGauge = 0x00633950; // type:func guess
+query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate = 0x005ACEF0; // type:func

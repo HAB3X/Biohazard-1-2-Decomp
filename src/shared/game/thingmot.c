@@ -166,7 +166,7 @@ void func_0059F200(Thing *t);
 void choose_variant_f_random_primary_one_state_zero_to_two_candidate(Thing *t);
 void func_005B7E40(Thing *t);
 void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(Thing *t, s32 act, s32 step);
-void func_005DD260(Thing *t);
+void pick_random_step(Thing *t);
 void func_005DD730(Thing *t);
 void select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate(Thing *t);
 void func_005F0900(Thing *t);
@@ -1574,7 +1574,7 @@ void func_006C4410(Thing *t) {
     func_006C45B0(t);
 }
 
-/* Think with a target: up close func_005DD260; attack (action 2) when test_and_apply_related_actor_interaction_admission_candidate allows, walk
+/* Think with a target: up close pick_random_step; attack (action 2) when test_and_apply_related_actor_interaction_admission_candidate allows, walk
    (step 5/6) when far, else turn (7) or stand (4). */
 void choose_actor_60bd20_target_approach_or_contact_state_candidate(Thing *t) {
     s8 next = 0;
@@ -1587,7 +1587,7 @@ void choose_actor_60bd20_target_approach_or_contact_state_candidate(Thing *t) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
     if (t->unkBF8[(u8)t->unkC25][t->unkC26] < 250) {
-        func_005DD260(t);
+        pick_random_step(t);
         return;
     }
     if (test_and_apply_related_actor_interaction_admission_candidate(t, (Victim *)p, 0x3FFC, 0xB, 300.0f)) {

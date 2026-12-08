@@ -697,7 +697,7 @@ def build_target(label, cfgp, quiet=False):
             sys.exit(f"[{label}] C functions not found in the asm: {', '.join(sorted(missing))}")
     srcs = [s_ for *_, objs, _ in loads for s_, sec, _ in objs if not sec.startswith(".text.")] + \
            [s_ for *_, bss in loads for s_, _, _ in bss]
-    with ThreadPoolExecutor() as ex:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("BUILD_JOBS", "3"))) as ex:
         objmap = dict(zip(srcs, ex.map(lambda s_: assemble(s_, b), srcs)))
     for *_, objs, _ in loads:
         for s_, sec, _ in objs:

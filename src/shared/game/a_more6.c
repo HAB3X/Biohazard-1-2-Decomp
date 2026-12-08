@@ -1396,7 +1396,7 @@ void tick_actor_6055e0_secondary_twelve_timed_turn_then_saved_variant_candidate(
 
 void switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(Thing *t, s32 motion);
 void choose_actor_60bd20_target_approach_or_contact_state_candidate(Thing *t);
-void func_005DD260(Thing *t);
+void pick_random_step(Thing *t);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 extern u8 D_0071A05A[];
 extern u8 D_00386310[];
@@ -1428,7 +1428,7 @@ void tick_actor_60bd20_secondary_two_motion1_then_motion2_idle_cycle_candidate(T
         break;
     case 2:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            func_005DD260(t);
+            pick_random_step(t);
         }
         break;
     }

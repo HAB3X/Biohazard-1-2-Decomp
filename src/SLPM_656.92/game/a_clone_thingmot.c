@@ -28,7 +28,7 @@ void choose_secondary_actor_idle_substate_from_cached_route_and_random_nibble_ca
 void func_0059F200(Thing *t);
 void choose_variant_f_random_primary_one_state_zero_to_two_candidate(Thing *t);
 void func_005B7E40(Thing *t);
-void func_005DD260(Thing *t);
+void pick_random_step(Thing *t);
 void func_005DD730(Thing *t);
 void select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate(Thing *t);
 void func_005F0900(Thing *t);

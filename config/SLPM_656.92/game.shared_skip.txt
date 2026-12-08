@@ -24,6 +24,7 @@ Char_StartMotion  # try.py: 199 of 255 instructions differ (249 here)
 Char_StartMotionRef  # try.py: 3 of 4 instructions differ (3 here)
 Char_StartReaction  # try.py: 2 of 30 instructions differ
 Char_StepWalk  # try.py: 126 of 204 instructions differ (209 here)
+Char_TakePendingHit  # try.py: 466 of 493 instructions differ (381 here)
 Char_TakeStepMove  # try.py: 3 of 75 instructions differ
 Char_TouchZones  # try.py: 114 of 119 instructions differ (112 here)
 Char_TurnToward  # try.py: 3 of 124 instructions differ
@@ -281,6 +282,7 @@ mark_selected_actor_context_notification_bit80_candidate  # try.py: 15 of 18 ins
 motion_event_callback_5a09d0_no_op  # try.py: 24 of 24 instructions differ (2 here)
 motion_event_callback_5a0a20_no_op  # try.py: 26 of 26 instructions differ (2 here)
 pack_actor_transition_selector_message_and_update_local_record_mirror_candidate  # try.py: 356 of 356 instructions differ (333 here)
+pick_random_step  # try.py: 43 of 45 instructions differ (47 here)
 play_ab9_pair_descriptor_plus_four_then_return_base_candidate  # try.py: 5 of 102 instructions differ
 play_descriptor2d6_with_bound_task3_and_return_base_candidate  # try.py: 1 of 97 instructions differ
 play_descriptor2dd_then_enter_state74_candidate  # try.py: 1 of 70 instructions differ
@@ -307,6 +309,7 @@ preempt_actor_reduced_control_chain_or_select_secondary74_when_f80_bit2_clear_ca
 prepare_actor_61c3e0_saved_snapshot_interpolation_when_distance_admitted_candidate  # try.py: 12 of 60 instructions differ
 publish_room_grid_object_center_for_masked_slot_adapter_candidate  # try.py: 8 of 7 instructions differ (9 here)
 publish_scene_primary_color_adjustment_and_light_block_candidate  # try.py: 58 of 44 instructions differ (102 here)
+query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate  # try.py: 204 of 326 instructions differ (297 here)
 queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate  # bytes: links, but differs
 randomize_actor_6d_phase_b_for_state_one_two_candidate_0069F560  # link: multiple definition of `randomize_actor_6d_phase_b_for_state_one_two_candidate_0069F560'; build/SLPM
 randomize_actor_family_secondary_variant_for_selected_states_candidate  # try.py: 42 of 50 instructions differ (53 here)
@@ -416,7 +419,6 @@ tick_actor_61c3e0_primary_one_secondary_eight_motion_completion_selection_candid
 tick_actor_61c3e0_primary_one_secondary_four_target_bearing_alignment_candidate  # try.py: 3 of 77 instructions differ
 tick_actor_61c3e0_primary_one_secondary_zero_idle_loop_candidate  # try.py: 1 of 79 instructions differ
 tick_actor_61c3e0_primary_three_motion23_recoil_to_ground_candidate  # link: uses a discarded function
-tick_actor_animation_tracks_candidate  # try.py: 1 of 85 instructions differ
 tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_candidate  # link: multiple definition of `tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_cand
 tick_actor_stat_threshold_notification_state_candidate  # link: undefined reference to `start_or_extend_actor_stat_notification_candidate'
 tick_chase_goal_and_turn_until_near_centered_target_or_target_flag_loss  # try.py: 5 of 47 instructions differ

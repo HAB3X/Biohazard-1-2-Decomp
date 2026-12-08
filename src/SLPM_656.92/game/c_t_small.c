@@ -108,7 +108,7 @@ void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_cand
 s32 Char_CheckTurn(DrawObjFull *o, u8 set);
 void Player_StepHeldStill(DrawObjFull *o);
 void Npc_StepWay(DrawObjFull *o);
-void func_00634720(DrawObjFull *o);
+void Char_TakePendingHit(DrawObjFull *o);
 s32 return_disabled_resident_feature_query_zero_candidate(s32 flag);
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 extern s8 D_0070E650[];
@@ -837,7 +837,7 @@ void update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidat
     if (return_disabled_resident_feature_query_zero_candidate(8)) {
         o->unkBA0 |= 0x10000000;
     }
-    func_00634720(o);
+    Char_TakePendingHit(o);
     if (o->act[0] >= 3) {
         dispatch_actor_secondary_action_immediately_candidate(o);
         if (o->act[0] < 3) {

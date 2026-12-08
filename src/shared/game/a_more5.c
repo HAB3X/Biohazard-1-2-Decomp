@@ -801,7 +801,7 @@ void tick_actor_60bd20_primary_four_secondary_five_motion12_and_resume_candidate
 }
 
 void Thing_TurnBy(Thing *t, s32 a, s32 limit);
-void func_005DD260(Thing *t);
+void pick_random_step(Thing *t);
 s16 Thing_GetPlayerBackAngle(Thing *t, s32 a);
 void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(Thing *t, s32 act, s32 step);
 
@@ -837,7 +837,7 @@ void tick_actor_60bd20_secondary_one_motion0_idle_counter_candidate(Thing *t) {
 
             t->unkE = n;
             if (n < 0) {
-                func_005DD260(t);
+                pick_random_step(t);
             }
         } else if (Thing_PickTarget(t, 0xFA) != 0) {
             choose_actor_60bd20_target_approach_or_contact_state_candidate(t);

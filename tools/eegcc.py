@@ -52,7 +52,7 @@ def run_batch(jobs):
                      f"> {shlex.quote(str(out))}.log 2>&1")
     script = Path(jobs[0][3]).parent / "eegcc_jobs.txt"
     script.write_text("\0".join(lines))
-    run = ["sh", "-c", f"xargs -0 -P8 -n1 sh -c < {shlex.quote(str(script))}"]
+    run = ["sh", "-c", f"xargs -0 -P{int(os.environ.get('BUILD_JOBS', '3'))} -n1 sh -c < {shlex.quote(str(script))}"]
     if sys.platform == "darwin":
         vm = os.environ.get("EEGCC_VM", "bh-linux")
         if not shutil.which("limactl"):

@@ -1,6 +1,7 @@
 /* GAME.BIN: starting a motion on one layer of a character (players, NPCs, enemies alike). */
 
 #include "common.h"
+#include "ver.h"
 #include "object.h"
 #include "options.h"
 #include "game.h"
@@ -495,7 +496,7 @@ s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed) {
         if (o->unkCE3 != 0) {
             o->unkCE2 = (FIELD(o, f32, 0x1E4) >= (f32)(u32)o->unkCE3) ? 0x80 : 0;
             if (o->kind == D_0048BF60.unk1D) {
-                o->unkCE2 |= (u8)((FIELD(o, s32, 0xF80) & 0xF3F) ? 0x40 : 0);
+                o->unkCE2 |= (u8)((FIELD(o, s32, VER(0xF80, 0xF90)) & 0xF3F) ? 0x40 : 0);
             }
         } else {
             o->unkCE2 = 0;
