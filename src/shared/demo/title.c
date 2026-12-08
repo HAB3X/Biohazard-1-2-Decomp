@@ -3250,7 +3250,6 @@ void func_00545530(TitleWork *w, SelectWork *s) {
 }
 #pragma pop
 
-#ifdef NON_MATCHING   /* REG-ONLY, same 660 words as the original, 6 words of registers off: in the second wheel loop the row pointer and the pointer kept for the store swap registers (a2/v1); needs the static callees func_005442F0 and func_00544330 */
 /* The character select screen's tick: its cases are the steps (choose, turn the wheel, confirm, leave, item list). */
 typedef struct {
     u8 unk0[4];
@@ -3264,11 +3263,11 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
     s32 k;
     s32 v;
     s32 c;
-    s32 ch;
     u8 *pair;
     UiElem *e;
     s32 bits;
     s32 *wp;
+    s32 *wq;
     s32 i;
 
     s->blink--;
@@ -3437,11 +3436,13 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
                     v = 0;
                 }
                 w->unkC = v;
+                /* match: wp is the row pointer here and wq the store pointer; the two names and this order make the compiler colour them as the original did */
                 for (i = 0; i < n; i++) {
-                    wp = &s->wheel[i];
-                    s->wheel[i]--;
-                    if (s->wheel[i] < 0) {
-                        *wp += n;
+                    wp = (s32 *)s + i;
+                    wq = &s->wheel[i];
+                    ((SelectWork *)wp)->wheel[0]--;
+                    if (((SelectWork *)wp)->wheel[0] < 0) {
+                        *wq += n;
                     }
                 }
             }
@@ -3551,18 +3552,19 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
     }
     func_00546500(w, s);
 }
-#endif
 
-#ifdef NON_MATCHING   /* REG-ONLY, 12 words off in 8 hunks: same code as the original, the limit and the loop counter swap registers (t1/t3); optimization level 4 as the original, all 720 orders of the six locals tried */
-/* The character wheel at rest, the first character in front. */
+/* The character wheel at rest, the first character in front. Built at optimization level 4. */
+/* match: the store pointer is a declared local and `front` is an s32, in this declaration order: that fixes the order the compiler colours them in */
+#pragma push
 #pragma optimization_level 4
 void func_00545780(TitleWork *w, SelectWork *s) {
     s32 i;
-    s32 t;
-    s32 n;
+    s32 front;
+    s32 *wp;
     s32 last = 7;
+    s32 n;
+    s32 t;
     s32 place;
-    u8 front;
 
     if (s->extraCount != 0) {
         last = 8;
@@ -3574,9 +3576,10 @@ void func_00545780(TitleWork *w, SelectWork *s) {
     w->unkD[0] = 0;
     front = w->unkC;
     for (i = 0; i < n; i++) {
+        wp = &s->wheel[i];
         s->wheel[i] = i - front;
         if (s->wheel[i] < 0) {
-            s->wheel[i] += n;
+            *wp += n;
         }
     }
     t = w->unkC;
@@ -3589,8 +3592,7 @@ void func_00545780(TitleWork *w, SelectWork *s) {
         }
     }
 }
-#pragma optimization_level reset
-#endif
+#pragma pop
 
 #ifdef NON_MATCHING   /* not matching */
 /* Starts a turn of the character wheel (sub 0: to the right). */
